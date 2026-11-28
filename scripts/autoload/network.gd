@@ -79,10 +79,21 @@ func apply_dev_args() -> void:
 	dev_bot = "--bot" in args
 	dev_log_positions = "--log" in args
 	for arg in args:
+		if arg.begins_with("--shot="):
+			_save_screenshot_later(arg.get_slice("=", 1))
+	for arg in args:
 		if arg == "--host":
 			host_game()
 		elif arg.begins_with("--join"):
 			join_game(arg.get_slice("=", 1) if "=" in arg else "127.0.0.1")
+
+
+## Dev: save a PNG of the window after a few seconds (for automated visual checks).
+func _save_screenshot_later(path: String) -> void:
+	await get_tree().create_timer(4.0).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
+	print("[dev] screenshot saved: ", path)
 
 
 func _on_connected_to_server() -> void:
