@@ -45,6 +45,16 @@ Rules:
 - **Loot** is physical: bags slow you down, can be thrown, dropped, stolen by teammates.
 - **Escape**: van timer starts after the vault opens. Leave on time or get left behind.
 
+### M2 implementation notes (the bank)
+
+- Level is built in code (`scripts/gameplay/heist.gd`) from a simple box layout: hall, security office, vault antechamber, vault, street with van. Navmesh is baked at load for guards.
+- **Guards** (3): patrol routes; vision cone 80° / 11 m (shown by their flashlight); suspicion "?" builds faster up close; full = alarm. On alarm they chase at 4.0 m/s and catch within 1.2 m.
+- **Cameras** (2): sweep ±40°, 52° cone / 13 m, ~0.8 s to spot. Disabled at the office security panel (4 s hold).
+- **Vault**: 6 s hold to crack. 6 bags inside ($2.5k–$7.5k) + 2 cash drawers in the office ($1k).
+- **Speeds**: walk 4.5, sprint 7.0, carrying 3.4 (no sprint/jump) — guards (4.0) catch loot carriers, so dropping loot is a real decision.
+- **Alarm** → 90 s police timer. Lose if the timer runs out or everyone is caught. Win by leaving in the van with at least one crew member in the green zone.
+- All rules run on the host; clients send `request_interact` / `request_drop` RPCs which the host re-validates (range, state).
+
 ## 6. Progression (meta)
 
 - Cash → unlock gadgets (lockpicks, EMP, decoy duck), new vault themes (bank, museum, casino, space station), new objective cards.

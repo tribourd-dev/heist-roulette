@@ -1,0 +1,114 @@
+extends Node3D
+## A wall-mounted security camera that sweeps side to side. Simulated on the
+## host. Seeing a player for long enough raises the alarm. Turned off from the
+## security panel in the office.
+
+const NetUtil := preload("res://scripts/net_util.gd")
+
+const RANGE := 13.0
+const HALF_ANGLE := 26.0
+const SWEEP := 40.0        # degrees either side of base_yaw
+const SWEEP_SPEED := 0.45
+const PITCH := -25.0
+
+var heist   # heist.gd, set by the level builder
+var base_yaw := 0.0
+
+# Synced
+var suspicion := 0.0
+
+var _t := 0.0
+var _head: Node3D
+var _light: SpotLight3D
+var _led: MeshInstance3D
+var _led_mat: StandardMaterial3D
+
+
+func _ready() -> void:
+	rotation.y = base_yaw
+
+	var mount := MeshInstance3D.new()
+	var mount_mesh := BoxMesh.new()
+	mount_mesh.size = Vector3(0.15, 0.4, 0.15)
+	mount.mesh = mount_mesh
+	mount.position.y = 0.2
+	add_child(mount)
+
+	_head = Node3D.new()
+	_head.name = "Head"
+	_head.rotation.x = deg_to_rad(PITCH)
+	add_child(_head)
+
+	var body := MeshInstance3D.new()
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = Vector3(0.3, 0.25, 0.55)
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = Color(0.85, 0.85, 0.82)
+	body_mesh.material = body_mat
+	body.mesh = body_mesh
+	_head.add_child(body)
+
+	_led = MeshInstance3D.new()
+	var led_mesh := SphereMesh.new()
+	led_mesh.radius = 0.05
+	led_mesh.height = 0.1
+	_led_mat = StandardMaterial3D.new()
+	_led_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	led_mesh.material = _led_mat
+	_led.mesh = led_mesh
+	_led.position = Vector3(0.1, 0.08, -0.28)
+	_head.add_child(_led)
+
+	_light = SpotLight3D.new()
+	_light.position.z = -0.3
+	_light.spot_angle = HALF_ANGLE
+	_light.spot_range = RANGE
+	_light.light_energy = 2.0
+	_head.add_child(_light)
+
+	NetUtil.add_sync(self, [".:rotation", ".:suspicion"])
+
+
+func reset() -> void:
+	_t = 0.0
+	suspicion = 0.0
+	rotation.y = base_yaw
+
+
+func _process(_delta: float) -> void:
+	var on: bool = heist != null and heist.cameras_on
+	_light.visible = on
+	var alert: bool = heist != null and (heist.is_alarm() or suspicion > 0.3)
+	_light.light_color = Color(1, 0.3, 0.3) if alert else Color(0.75, 0.85, 1.0)
+	_led_mat.albedo_color = (Color(1, 0.1, 0.1) if alert else Color(0.2, 1, 0.3)) if on else Color(0.1, 0.1, 0.1)
+
+
+func _physics_process(delta: float) -> void:
+	if heist == null or not multiplayer.is_server() or not heist.is_active():
+		return
+	_t += delta
+	rotation.y = base_yaw + deg_to_rad(SWEEP) * sin(_t * SWEEP_SPEED)
+
+	if not heist.cameras_on or heist.is_alarm():
+		suspicion = 0.0
+		return
+	if _sees_player():
+		suspicion = minf(1.0, suspicion + delta * 1.25)
+		if suspicion >= 1.0:
+			heist.raise_alarm("A security camera spotted the crew!")
+	else:
+		suspicion = maxf(0.0, suspicion - delta * 0.5)
+
+
+func _sees_player() -> bool:
+	var eye := _head.global_position
+	var forward := -_head.global_basis.z
+	var space := get_world_3d().direct_space_state
+	for p: Node3D in heist.get_free_players():
+		var target := p.global_position + Vector3(0, 1.2, 0)
+		var to := target - eye
+		if to.length() > RANGE or rad_to_deg(forward.angle_to(to)) > HALF_ANGLE:
+			continue
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1)).is_empty():
+			return true
+	return false
