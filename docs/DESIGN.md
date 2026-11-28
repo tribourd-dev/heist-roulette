@@ -1,6 +1,6 @@
 # Heist Roulette — Design Doc
 
-> Status: v0.1 draft · Engine: Godot 4.7 · Target: Steam (PC), 2–4 player online co-op
+> Status: v0.2 draft · Engine: Godot 4.7 · Target: Steam (PC), 2–4 player online co-op · **First-person**
 
 ## 1. Pitch
 
@@ -12,7 +12,7 @@ Pull off procedurally generated vault jobs with friends. Before each heist, ever
 
 1. **Paranoia is fun** — every mistake *might* be sabotage. Accusations are the content.
 2. **Short, punchy runs** — a heist is 8–15 minutes. Always "one more job".
-3. **Readable chaos** — top-down / low-poly so streamers' audiences instantly understand what's happening.
+3. **Up close and personal** — first-person, low-poly. You only see what *you* see, so a teammate slipping out of view is suspicious, and a streamer's audience shares their paranoia.
 4. **Friends-first** — no matchmaking needed; Steam invites, host-run games, no servers.
 
 ## 3. Core loop
@@ -75,6 +75,6 @@ Rules:
 
 ## 9. Open questions
 
-- Top-down 2D vs low-poly 3D? (Leaning low-poly 3D top-down camera — better clips.)
-- Proximity voice chat? Huge for streamer content but adds scope — revisit after M3.
+- ~~Top-down vs first-person?~~ **Decided: first-person**, low-poly 3D. Consider a third-person "spectate" view for caught players.
+- Proximity voice chat? Even more valuable in first-person and huge for streamer content, but adds scope — revisit after M3.
 - Price point: $9.99–$14.99 with a 4-pack bundle discount.

@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://scenes/main_menu.tscn" id="2_menu"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.11, 0.12, 0.15, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.65, 0.75, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.25, 0.27, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="StandardMaterial3D" id="WallMat"]
+albedo_color = Color(0.45, 0.47, 0.55, 1)
+
+[sub_resource type="BoxMesh" id="WallMeshX"]
+material = SubResource("WallMat")
+size = Vector3(20, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="WallShapeX"]
+size = Vector3(20, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="WallMeshZ"]
+material = SubResource("WallMat")
+size = Vector3(0.5, 3, 20)
+
+[sub_resource type="BoxShape3D" id="WallShapeZ"]
+size = Vector3(0.5, 3, 20)
+
+[sub_resource type="StandardMaterial3D" id="CrateMat"]
+albedo_color = Color(0.91, 0.73, 0.19, 1)
+
+[sub_resource type="BoxMesh" id="CrateMesh"]
+material = SubResource("CrateMat")
+size = Vector3(1.2, 1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="CrateShape"]
+size = Vector3(1.2, 1.2, 1.2)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.383, 0.321, 0, 0.643, 0.766, -0.5, -0.663, 0.557, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.555, 0.832, 0, -0.832, 0.555, 0, 12, 8)
+fov = 50.0
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Level/Floor"]
+shape = SubResource("FloorShape")
+
+[node name="WallNorth" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/WallNorth"]
+mesh = SubResource("WallMeshX")
+
+[node name="Shape" type="CollisionShape3D" parent="Level/WallNorth"]
+shape = SubResource("WallShapeX")
+
+[node name="WallSouth" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/WallSouth"]
+mesh = SubResource("WallMeshX")
+
+[node name="Shape" type="CollisionShape3D" parent="Level/WallSouth"]
+shape = SubResource("WallShapeX")
+
+[node name="WallWest" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/WallWest"]
+mesh = SubResource("WallMeshZ")
+
+[node name="Shape" type="CollisionShape3D" parent="Level/WallWest"]
+shape = SubResource("WallShapeZ")
+
+[node name="WallEast" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/WallEast"]
+mesh = SubResource("WallMeshZ")
+
+[node name="Shape" type="CollisionShape3D" parent="Level/WallEast"]
+shape = SubResource("WallShapeZ")
+
+[node name="Crate1" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.6, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Crate1"]
+mesh = SubResource("CrateMesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Level/Crate1"]
+shape = SubResource("CrateShape")
+
+[node name="Crate2" type="StaticBody3D" parent="Level"]
+transform = Transform3D(0.924, 0, 0.383, 0, 1, 0, -0.383, 0, 0.924, 4, 0.6, -5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Crate2"]
+mesh = SubResource("CrateMesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Level/Crate2"]
+shape = SubResource("CrateShape")
+
+[node name="Crate3" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.6, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Crate3"]
+mesh = SubResource("CrateMesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Level/Crate3"]
+shape = SubResource("CrateShape")
+
+[node name="Players" type="Node3D" parent="."]
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../Players")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="MainMenu" parent="UI" instance=ExtResource("2_menu")]
