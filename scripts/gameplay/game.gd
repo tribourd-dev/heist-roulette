@@ -15,16 +15,16 @@ const SPAWN_POINTS: Array[Vector3] = [
 @onready var _spawner: MultiplayerSpawner = $PlayerSpawner
 @onready var _overview_camera: Camera3D = $Camera3D
 @onready var _menu: Control = $UI/MainMenu
+@onready var _hud: Hud = $UI/Hud
+@onready var _pause: PauseMenu = $UI/PauseMenu
 
-var _hud: Label
-var _crosshair: Control
-var _pause: Control
 var _log_timer := 0.0
 
 
 func _ready() -> void:
 	_spawner.add_spawnable_scene(PLAYER_SCENE.resource_path)
-	_build_hud()
+	_pause.resume_pressed.connect(_set_playing.bind(true))
+	_pause.leave_pressed.connect(Network.leave_game)
 	Network.session_started.connect(_on_session_started)
 	Network.session_ended.connect(_on_session_ended)
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -34,62 +34,12 @@ func _ready() -> void:
 
 # --- UI ----------------------------------------------------------------------
 
-func _build_hud() -> void:
-	_hud = Label.new()
-	_hud.position = Vector2(16, 12)
-	_hud.add_theme_font_size_override("font_size", 18)
-	_hud.add_theme_constant_override("outline_size", 6)
-	_hud.add_theme_color_override("font_outline_color", Color.BLACK)
-	_hud.hide()
-	$UI.add_child(_hud)
-
-	# Small dot in the middle of the screen.
-	_crosshair = ColorRect.new()
-	_crosshair.color = Color(1, 1, 1, 0.85)
-	_crosshair.set_anchors_preset(Control.PRESET_CENTER)
-	_crosshair.offset_left = -2
-	_crosshair.offset_right = 2
-	_crosshair.offset_top = -2
-	_crosshair.offset_bottom = 2
-	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_crosshair.hide()
-	$UI.add_child(_crosshair)
-
-	# Pause panel: Resume / Leave.
-	_pause = ColorRect.new()
-	(_pause as ColorRect).color = Color(0, 0, 0, 0.6)
-	_pause.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_pause.hide()
-	$UI.add_child(_pause)
-	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.offset_left = -120
-	box.offset_right = 120
-	box.offset_top = -60
-	box.offset_bottom = 60
-	box.add_theme_constant_override("separation", 10)
-	_pause.add_child(box)
-	var title := Label.new()
-	title.text = "PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 28)
-	box.add_child(title)
-	var resume := Button.new()
-	resume.text = "Resume"
-	resume.pressed.connect(_set_playing.bind(true))
-	box.add_child(resume)
-	var leave := Button.new()
-	leave.text = "Leave game"
-	leave.pressed.connect(Network.leave_game)
-	box.add_child(leave)
-
-
 ## true = mouse captured, controls live. false = mouse free, pause panel shown.
 func _set_playing(playing: bool) -> void:
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if playing else Input.MOUSE_MODE_VISIBLE
 	_pause.visible = not playing
-	_crosshair.visible = playing
+	_hud.set_crosshair_visible(playing)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -153,10 +103,10 @@ func _spawn_player(id: int) -> void:
 func _process(delta: float) -> void:
 	if not Network.is_online():
 		return
-	_hud.text = "%s  ·  %d/%d crew  ·  WASD move · Mouse look · Shift sprint · Space jump · Esc pause" % [
+	_hud.set_status("%s  ·  %d/%d crew  ·  WASD move · Mouse look · Shift sprint · Space jump · Esc pause" % [
 		"Hosting" if multiplayer.is_server() else "Connected",
 		_players.get_child_count(), Network.MAX_PLAYERS,
-	]
+	])
 	if Network.dev_log_positions:
 		_log_timer += delta
 		if _log_timer >= 1.0:
