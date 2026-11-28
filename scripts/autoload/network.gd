@@ -10,15 +10,29 @@ signal player_disconnected(peer_id: int)
 signal connection_succeeded
 signal connection_failed
 signal server_disconnected
+## Emitted when this machine is in a game (hosting, or joined successfully).
+signal session_started
+## Emitted when this machine leaves a game for any reason.
+signal session_ended
 
 const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 4
+
+## Dev/test flags, set from command-line user args (after `--`):
+##   --host            start hosting immediately
+##   --join[=ADDRESS]  join immediately (default 127.0.0.1)
+##   --bot             local player walks in a circle on its own
+##   --log             print every player's position once per second
+var dev_bot := false
+var dev_log_positions := false
+
+var _in_session := false
 
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(func(id: int) -> void: player_connected.emit(id))
 	multiplayer.peer_disconnected.connect(func(id: int) -> void: player_disconnected.emit(id))
-	multiplayer.connected_to_server.connect(func() -> void: connection_succeeded.emit())
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 
@@ -30,6 +44,8 @@ func host_game(port: int = DEFAULT_PORT) -> Error:
 	if err != OK:
 		return err
 	multiplayer.multiplayer_peer = peer
+	_in_session = true
+	session_started.emit()
 	return OK
 
 
@@ -46,10 +62,33 @@ func leave_game() -> void:
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if _in_session:
+		_in_session = false
+		session_ended.emit()
 
 
 func is_online() -> bool:
-	return not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer)
+	var peer := multiplayer.multiplayer_peer
+	return peer != null and not (peer is OfflineMultiplayerPeer) \
+		and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+## Reads the dev flags above. Called by the game scene once it is ready.
+func apply_dev_args() -> void:
+	var args := OS.get_cmdline_user_args()
+	dev_bot = "--bot" in args
+	dev_log_positions = "--log" in args
+	for arg in args:
+		if arg == "--host":
+			host_game()
+		elif arg.begins_with("--join"):
+			join_game(arg.get_slice("=", 1) if "=" in arg else "127.0.0.1")
+
+
+func _on_connected_to_server() -> void:
+	_in_session = true
+	connection_succeeded.emit()
+	session_started.emit()
 
 
 func _on_connection_failed() -> void:

@@ -16,10 +16,16 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.05, 0.05, 0.08, 0.85)
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.custom_minimum_size = Vector2(360, 0)
-	box.position = Vector2(-180, -140)
+	box.offset_left = -180
+	box.offset_right = 180
+	box.offset_top = -140
+	box.offset_bottom = 140
 	box.add_theme_constant_override("separation", 12)
 	add_child(box)
 
