@@ -18,3 +18,8 @@ steam_appid.txt
 Thumbs.db
 .vscode/
 *.tmp
+
+# Local dev tooling
+.godot-bin
+.smoke/
+.claude/settings.local.json

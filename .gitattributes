@@ -11,3 +11,7 @@
 *.blend binary
 *.ttf binary
 *.otf binary
+
+# Scripts must keep LF so bash runs them on Windows too
+*.sh text eol=lf
+*.uid text
