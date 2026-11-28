@@ -6,6 +6,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 GODOT_BIN="$(godot_bin)" || exit 1
+godot_import "$GODOT_BIN" || exit 1
 
 out="$REPO_ROOT/.smoke"
 rm -rf "$out"
@@ -18,6 +19,18 @@ run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --host --log 
 	> "$host_log" 2>&1 &
 host_pid=$!
 sleep 2
+
+# If the host couldn't bind the port, another game is running. Don't start the
+# bot client: it would join that game instead.
+if grep -q "Couldn't create an ENet host" "$host_log"; then
+	kill "$host_pid" 2>/dev/null
+	wait "$host_pid" 2>/dev/null
+	echo "FAIL host could not bind port 7777. Is a game already running on this machine?"
+	echo "===== host.log ====="; cat "$host_log"
+	echo "SMOKE TEST FAILED"
+	exit 1
+fi
+
 run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --join --bot --log --quit-after=10 \
 	> "$client_log" 2>&1
 wait "$host_pid" 2>/dev/null

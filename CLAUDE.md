@@ -38,7 +38,7 @@ New dev flags go in `Network.parse_dev_args()` (with a test in `tests/unit/test_
 4. `tools/check.sh` → `CHECK PASSED`. Push, then `gh pr create` with `Closes #N` in the body (the PR template has the sections).
 5. **Merge it yourself**, but only when **both** hold:
    - `gh pr checks` is all green, **and**
-   - the branch is up to date with `main`. If `main` moved, `git pull --rebase origin main`, re-run `tools/check.sh`, push, and wait for CI again. Two PRs that pass separately can still break `main` together.
+   - the branch is up to date with `main`. If `main` moved, `git pull --rebase origin main`, re-run `tools/check.sh`, then `git push --force-with-lease` (your own branch only; a rebased branch needs it) and wait for CI again. Two PRs that pass separately can still break `main` together.
 
    Then: `gh pr merge --squash --delete-branch`.
 

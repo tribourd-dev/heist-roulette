@@ -34,7 +34,7 @@ Dev flags (`--host`, `--join`, `--bot`, `--log`, `--shot=PATH`, `--quit-after=SE
 3. **Branch** from up-to-date `main`: `N-short-slug`.
 4. **Verify**: `tools/check.sh` must pass.
 5. **Open a PR** with `Closes #N`. CI runs the same checks.
-6. **Merge** (squash) once CI is green **and** your branch is up to date with `main`. If `main` moved since CI ran, rebase, push, and let CI run again. Use `gh pr merge --squash --delete-branch`.
+6. **Merge** (squash) once CI is green **and** your branch is up to date with `main`. If `main` moved since CI ran, `git pull --rebase origin main`, re-run `tools/check.sh`, `git push --force-with-lease` (your own branch only), and let CI run again. Use `gh pr merge --squash --delete-branch`.
 
 There are no required reviews. Ask for one if you want a second opinion.
 
