@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 GODOT_BIN="$(godot_bin)"
 
 # Import first so class_name scripts and GUT's own classes are registered.
-"$GODOT_BIN" --headless --path "$REPO_ROOT" --import >/dev/null 2>&1
+godot_import "$GODOT_BIN"
 
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT

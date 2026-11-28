@@ -33,7 +33,19 @@ godot_bin() {
 	return 1
 }
 
-# run_with_timeout SECONDS CMD... (macOS has no `timeout` unless coreutils is installed)
+# Headless import so class_name scripts are registered (needed after a pull that
+# adds one, or in a fresh checkout/worktree). Prints a hint and fails on error.
+godot_import() {
+	local bin="$1"
+	if ! "$bin" --headless --path "$REPO_ROOT" --import >/dev/null 2>&1; then
+		echo "Godot import failed. Run: \"$bin\" --headless --path \"$REPO_ROOT\" --import" >&2
+		return 1
+	fi
+}
+
+# run_with_timeout SECONDS CMD... : run CMD, kill it if it runs longer than SECONDS.
+# Uses `timeout`/`gtimeout` when present; stock macOS has neither, so fall back to
+# a portable bash watchdog.
 run_with_timeout() {
 	local secs="$1"; shift
 	if command -v timeout >/dev/null 2>&1; then
@@ -41,6 +53,19 @@ run_with_timeout() {
 	elif command -v gtimeout >/dev/null 2>&1; then
 		gtimeout "$secs" "$@"
 	else
-		"$@"
+		_run_with_timeout_portable "$secs" "$@"
 	fi
+}
+
+_run_with_timeout_portable() {
+	local secs="$1"; shift
+	"$@" &
+	local pid=$!
+	( sleep "$secs"; kill "$pid" 2>/dev/null ) &
+	local watchdog=$!
+	local rc=0
+	wait "$pid" || rc=$?
+	kill "$watchdog" 2>/dev/null
+	wait "$watchdog" 2>/dev/null
+	return "$rc"
 }
