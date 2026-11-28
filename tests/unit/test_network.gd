@@ -1,0 +1,65 @@
+extends GutTest
+## Unit tests for the Network autoload: dev-flag parsing and session signals.
+
+const TEST_PORT := 17777  # not the game's 7777, so a running game doesn't clash
+
+
+func after_each() -> void:
+	Network.leave_game()
+
+
+func test_parse_empty() -> void:
+	var a := Network.parse_dev_args(PackedStringArray())
+	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
+		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false})
+
+
+func test_parse_bare_join_defaults_to_localhost() -> void:
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--join"])).join, "127.0.0.1")
+
+
+func test_parse_join_with_ip() -> void:
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--join=10.0.0.5"])).join, "10.0.0.5")
+
+
+func test_parse_flags() -> void:
+	var a := Network.parse_dev_args(PackedStringArray(["--host", "--bot", "--log", "--shot=x.png", "--quit-after=12.5"]))
+	assert_true(a.host)
+	assert_true(a.bot)
+	assert_true(a.log)
+	assert_eq(a.shot, "x.png")
+	assert_eq(a.quit_after, 12.5)
+
+
+func test_parse_port() -> void:
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--port=9000"])).port, 9000)
+
+
+func test_parse_start_at() -> void:
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--start-at=3.5,-2"])).start_at, Vector3(3.5, 0.1, -2))
+
+
+func test_parse_heist_run() -> void:
+	assert_true(Network.parse_dev_args(PackedStringArray(["--dev-heist-run"])).heist_run)
+
+
+func test_offline_by_default() -> void:
+	assert_false(Network.is_online())
+
+
+func test_host_and_leave_emit_session_signals() -> void:
+	watch_signals(Network)
+	assert_eq(Network.host_game(TEST_PORT), OK)
+	assert_signal_emitted(Network, "session_started")
+	assert_true(Network.is_online())
+	Network.leave_game()
+	assert_signal_emitted(Network, "session_ended")
+	assert_false(Network.is_online())
+
+
+func test_host_on_busy_port_fails_cleanly() -> void:
+	assert_eq(Network.host_game(TEST_PORT), OK)
+	var second := ENetMultiplayerPeer.new()
+	assert_ne(second.create_server(TEST_PORT, 1), OK)
+	# ENet logs this engine error when the bind fails; it is the expected outcome.
+	assert_engine_error('Parameter "host" is null')
