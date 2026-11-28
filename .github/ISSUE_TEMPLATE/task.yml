@@ -1,0 +1,33 @@
+name: Task
+description: A piece of work someone (or their Claude) can claim
+labels: []
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should exist or work when this is done, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Concrete, checkable outcomes. Include how to verify (test, smoke run, screenshot).
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files / area likely touched
+      description: Helps others see whether this overlaps their work.
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options:
+        - M2 Core heist
+        - M3 The Roulette
+        - M4 Procedural vaults
+        - M5 Meta progression
+        - M6 Steam + Demo
