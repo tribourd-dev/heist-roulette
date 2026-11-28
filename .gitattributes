@@ -1,0 +1,13 @@
+# Normalize text files so Windows/macOS/Linux collaborators don't fight over line endings
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.glb binary
+*.blend binary
+*.ttf binary
+*.otf binary

@@ -1,0 +1,80 @@
+# Heist Roulette — Design Doc
+
+> Status: v0.1 draft · Engine: Godot 4.7 · Target: Steam (PC), 2–4 player online co-op
+
+## 1. Pitch
+
+**A co-op heist where everyone spins a secret wheel before the job — and some of you are working for the other side.**
+
+Pull off procedurally generated vault jobs with friends. Before each heist, every player secretly spins the Roulette and gets a personal objective. Most are harmless ("steal the golden duck"), some are chaotic ("trip at least 3 alarms"), and some are pure betrayal ("make sure the crew escapes with less than $10k").
+
+## 2. Pillars
+
+1. **Paranoia is fun** — every mistake *might* be sabotage. Accusations are the content.
+2. **Short, punchy runs** — a heist is 8–15 minutes. Always "one more job".
+3. **Readable chaos** — top-down / low-poly so streamers' audiences instantly understand what's happening.
+4. **Friends-first** — no matchmaking needed; Steam invites, host-run games, no servers.
+
+## 3. Core loop
+
+```
+Lobby → Spin the Roulette (secret objectives) → Plan (pick loadout, see blueprint)
+  → Heist (sneak / loot / escape) → The Reveal (objectives exposed, payouts, accusations)
+  → Spend cash on unlocks → next job
+```
+
+## 4. The Roulette
+
+Each player draws one objective from a weighted pool. Objectives come in three colours:
+
+| Type | Share | Examples | Payout |
+|------|-------|----------|--------|
+| **Loyal** (green) | ~60% | Steal a specific item; escape with no damage; crack the vault yourself | Bonus cash |
+| **Chaos** (yellow) | ~30% | Trip 3 alarms; carry the heaviest loot bag; knock out every guard | Bonus cash + cosmetic token |
+| **Saboteur** (red) | 0–1 per game | Crew escapes with < $X; a specific teammate gets caught; destroy the main prize | Big bonus — but only if not voted out |
+
+Rules:
+- Max one Saboteur per game (sometimes zero — this keeps paranoia alive).
+- Mid-heist **Accuse**: once per heist the crew can vote to "cuff" someone. Wrong vote = penalty.
+- **The Reveal** screen is the hero moment: wheels re-spin dramatically, objectives flip one by one. Design this for clips.
+
+## 5. Heist structure
+
+- **Vaults** are built from hand-authored room chunks (entrance, security office, corridors, vault, escape route) assembled procedurally.
+- **Guards** follow patrol routes with vision cones; cameras and laser grids are the main hazards.
+- **Loot** is physical: bags slow you down, can be thrown, dropped, stolen by teammates.
+- **Escape**: van timer starts after the vault opens. Leave on time or get left behind.
+
+## 6. Progression (meta)
+
+- Cash → unlock gadgets (lockpicks, EMP, decoy duck), new vault themes (bank, museum, casino, space station), new objective cards.
+- Cosmetics: masks, outfits, van paint — the main long-term chase.
+- No microtransactions at launch.
+
+## 7. Tech plan
+
+| Area | Choice |
+|------|--------|
+| Engine | Godot 4.7, GDScript |
+| Networking | Host-authoritative, `MultiplayerSynchronizer` / RPCs. ENet for dev, GodotSteam P2P for release — both behind `Network` autoload |
+| Lobby | Steam lobbies + friend invites (GodotSteam) |
+| Procgen | Room-chunk graph with seeded RNG (seed shared by host so all clients build the same map) |
+| Testing | GUT unit tests for objectives/procgen; multiple local instances for netcode |
+| Art | Kenney placeholders → low-poly style pass later |
+
+## 8. Milestones
+
+| # | Milestone | Done when… |
+|---|-----------|------------|
+| **M1** | Networking skeleton | 2–4 players host/join over LAN, move around in one room, positions in sync |
+| M2 | Core heist | One hand-made vault: guards, loot bags, alarm, escape van, win/lose |
+| M3 | The Roulette | Secret objectives, Saboteur, Accuse vote, Reveal screen |
+| M4 | Procedural vaults | Chunk-based generation, 2 themes |
+| M5 | Meta progression | Cash, unlocks, cosmetics, save data |
+| M6 | Steam + Demo | GodotSteam lobbies/invites, achievements, Next Fest demo build |
+
+## 9. Open questions
+
+- Top-down 2D vs low-poly 3D? (Leaning low-poly 3D top-down camera — better clips.)
+- Proximity voice chat? Huge for streamer content but adds scope — revisit after M3.
+- Price point: $9.99–$14.99 with a 4-pack bundle discount.

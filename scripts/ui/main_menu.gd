@@ -1,0 +1,66 @@
+extends Control
+## Placeholder main menu: Host / Join over LAN so we can prove networking first.
+
+var _address: LineEdit
+var _status: Label
+
+
+func _ready() -> void:
+	_build_ui()
+	Network.player_connected.connect(func(id: int) -> void: _log("Player %d joined" % id))
+	Network.player_disconnected.connect(func(id: int) -> void: _log("Player %d left" % id))
+	Network.connection_succeeded.connect(func() -> void: _log("Connected! My id: %d" % multiplayer.get_unique_id()))
+	Network.connection_failed.connect(func() -> void: _log("Connection failed"))
+	Network.server_disconnected.connect(func() -> void: _log("Host closed the game"))
+
+
+func _build_ui() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.custom_minimum_size = Vector2(360, 0)
+	box.position = Vector2(-180, -140)
+	box.add_theme_constant_override("separation", 12)
+	add_child(box)
+
+	var title := Label.new()
+	title.text = "HEIST ROULETTE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 40)
+	box.add_child(title)
+
+	var host_btn := Button.new()
+	host_btn.text = "Host"
+	host_btn.pressed.connect(_on_host_pressed)
+	box.add_child(host_btn)
+
+	_address = LineEdit.new()
+	_address.text = "127.0.0.1"
+	_address.placeholder_text = "Host IP address"
+	box.add_child(_address)
+
+	var join_btn := Button.new()
+	join_btn.text = "Join"
+	join_btn.pressed.connect(_on_join_pressed)
+	box.add_child(join_btn)
+
+	_status = Label.new()
+	_status.text = "Not connected"
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
+	box.add_child(_status)
+
+
+func _on_host_pressed() -> void:
+	var err := Network.host_game()
+	_log("Hosting on port %d" % Network.DEFAULT_PORT if err == OK else "Could not host (error %d)" % err)
+
+
+func _on_join_pressed() -> void:
+	var err := Network.join_game(_address.text.strip_edges())
+	_log("Connecting to %s..." % _address.text if err == OK else "Could not join (error %d)" % err)
+
+
+func _log(msg: String) -> void:
+	_status.text = msg
+	print("[menu] ", msg)
