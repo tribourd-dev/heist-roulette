@@ -12,7 +12,7 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the full design.
 
 ## Test multiplayer locally
 
-In the editor: **Debug → Customize Run Instances…** → enable multiple instances → set to 2. Press F5, click **Host** in one window and **Join** in the other. Move with **WASD** or arrow keys, **Esc** to leave.
+In the editor: **Debug → Customize Run Instances…** → enable multiple instances → set to 2. Press F5, click **Host** in one window and **Join** in the other. Click into the window, then: **WASD** move · **mouse** look · **Shift** sprint · **Space** jump · **Esc** pause (Resume / Leave game).
 
 Dev flags (add after `--` on the command line, or in each run instance's arguments):
 

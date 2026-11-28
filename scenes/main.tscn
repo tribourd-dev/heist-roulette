@@ -25,17 +25,17 @@ albedo_color = Color(0.45, 0.47, 0.55, 1)
 
 [sub_resource type="BoxMesh" id="WallMeshX"]
 material = SubResource("WallMat")
-size = Vector3(20, 2, 0.5)
+size = Vector3(20, 3, 0.5)
 
 [sub_resource type="BoxShape3D" id="WallShapeX"]
-size = Vector3(20, 2, 0.5)
+size = Vector3(20, 3, 0.5)
 
 [sub_resource type="BoxMesh" id="WallMeshZ"]
 material = SubResource("WallMat")
-size = Vector3(0.5, 2, 20)
+size = Vector3(0.5, 3, 20)
 
 [sub_resource type="BoxShape3D" id="WallShapeZ"]
-size = Vector3(0.5, 2, 20)
+size = Vector3(0.5, 3, 20)
 
 [sub_resource type="StandardMaterial3D" id="CrateMat"]
 albedo_color = Color(0.91, 0.73, 0.19, 1)
@@ -73,7 +73,7 @@ mesh = SubResource("FloorMesh")
 shape = SubResource("FloorShape")
 
 [node name="WallNorth" type="StaticBody3D" parent="Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -10)
 
 [node name="Mesh" type="MeshInstance3D" parent="Level/WallNorth"]
 mesh = SubResource("WallMeshX")
@@ -82,7 +82,7 @@ mesh = SubResource("WallMeshX")
 shape = SubResource("WallShapeX")
 
 [node name="WallSouth" type="StaticBody3D" parent="Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10)
 
 [node name="Mesh" type="MeshInstance3D" parent="Level/WallSouth"]
 mesh = SubResource("WallMeshX")
@@ -91,7 +91,7 @@ mesh = SubResource("WallMeshX")
 shape = SubResource("WallShapeX")
 
 [node name="WallWest" type="StaticBody3D" parent="Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Level/WallWest"]
 mesh = SubResource("WallMeshZ")
@@ -100,7 +100,7 @@ mesh = SubResource("WallMeshZ")
 shape = SubResource("WallShapeZ")
 
 [node name="WallEast" type="StaticBody3D" parent="Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Level/WallEast"]
 mesh = SubResource("WallMeshZ")
