@@ -569,6 +569,10 @@ msgid "Equipped"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+msgid "Escape during the police assault."
+msgstr ""
+
+#: scripts/gameplay/achievements.gd
 msgid "Escape from every target."
 msgstr ""
 
@@ -590,6 +594,11 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Escape without the alarm ever going off."
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "Escaped during the assault! The crew got away with $%s."
 msgstr ""
 
 #: scripts/gameplay/teller.gd
@@ -729,6 +738,10 @@ msgstr ""
 msgid "Glass cutter"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Go, go, go!"
+msgstr ""
+
 #: scripts/autoload/steam_service.gd
 msgid "GodotSteam isn't loaded"
 msgstr ""
@@ -847,6 +860,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Hands behind your back!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Hands where I can see them!"
 msgstr ""
 
 #: scripts/gameplay/difficulty.gd
@@ -988,6 +1005,10 @@ msgstr ""
 #: scripts/ui/main_menu.gd
 #, c-format
 msgid "Hosting on port %d"
+msgstr ""
+
+#: scripts/gameplay/achievements.gd
+msgid "Hot Exit"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1452,6 +1473,10 @@ msgstr ""
 msgid "PAY PHONE"
 msgstr ""
 
+#: scripts/gameplay/guard.gd
+msgid "POLICE"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Pack mule"
 msgstr ""
@@ -1551,6 +1576,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Police"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Police! Get down!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1732,6 +1761,10 @@ msgstr ""
 
 #: scripts/gameplay/game.gd
 msgid "STEALTH — stay out of sight of guards and cameras"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "SWAT sealed the building. The crew is busted."
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -1927,6 +1960,11 @@ msgstr ""
 
 #: scripts/levels/training_level.gd
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
+msgstr ""
+
+#: scripts/gameplay/game.gd
+#, c-format
+msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
 msgstr ""
 
 #: scripts/gameplay/civilian.gd
@@ -2509,6 +2547,10 @@ msgstr ""
 
 #: scripts/ui/captions.gd
 msgid "[Handcuffs click]"
+msgstr ""
+
+#: scripts/ui/captions.gd
+msgid "[Police burst in]"
 msgstr ""
 
 #: scripts/ui/captions.gd

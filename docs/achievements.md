@@ -12,7 +12,8 @@
 | PASS_IT_ON | Pass It On | Take a loot bag from a teammate. |
 | HOUDINI | Houdini | Get freed after being caught or tied, then escape. |
 | CROWD_CONTROL | Crowd Control | Tie up 3 people in one heist. |
-| PHOTO_FINISH | Photo Finish | Escape with less than 10 seconds on the police timer. |
+| PHOTO_FINISH | Photo Finish | Escape with less than 10 seconds on the police timer (not during the assault). |
+| HOT_EXIT | Hot Exit | Escape during the police assault. |
 | SAFECRACKER | Safecracker | Drill open a vault or a safe. |
 | LIGHTS_OUT | Lights Out | Turn off the security cameras. |
 | HARD_BOILED | Hard Boiled | Win as crew on Hard. |

@@ -136,7 +136,7 @@ func _ready() -> void:
 		band.position.y = 1.15
 		add_child(band)
 		var tag := Label3D.new()
-		tag.text = "POLICE"
+		tag.text = tr("POLICE")
 		tag.position.y = 2.1
 		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		tag.font_size = 40

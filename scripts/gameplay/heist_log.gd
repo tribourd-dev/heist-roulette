@@ -13,6 +13,7 @@ const HEADER := "date,level,players,saboteur,winner,duration_s,alarm_source,cash
 var _level: Node
 var _started_ms := 0
 var _alarm_source := "none"
+var _assault := false  # the police assault happened (#226)
 
 
 func _ready() -> void:
@@ -28,9 +29,12 @@ func _ready() -> void:
 func _on_heist_started() -> void:
 	_started_ms = Time.get_ticks_msec()
 	_alarm_source = "none"
+	_assault = false
 
 
 func _on_heist_event(kind: String, _data: Dictionary) -> void:
+	if kind == "assault_started":
+		_assault = true
 	if kind == "alarm_raised" and _alarm_source == "none":
 		_alarm_source = alarm_source(_level.alarm_reason)
 
@@ -51,6 +55,7 @@ func _on_reveal(reveal: Dictionary) -> void:
 		"cash": _level.cash,
 		"objectives_done": counts[0],
 		"objectives_total": counts[1],
+		"assault": _assault,
 	}
 	append_row(PATH, data)
 	Telemetry.record_heist(data, str(_level.get("difficulty")))  # only with the stats consent (#91)

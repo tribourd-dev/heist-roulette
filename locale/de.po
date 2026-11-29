@@ -433,6 +433,9 @@ msgstr "Ausrüsten"
 msgid "Equipped"
 msgstr "Ausgerüstet"
 
+msgid "Escape during the police assault."
+msgstr "Entkomme während des Polizeisturms."
+
 msgid "Escape from every target."
 msgstr "Entkomme aus jedem Ziel."
 
@@ -450,6 +453,10 @@ msgstr ""
 
 msgid "Escape without the alarm ever going off."
 msgstr "Entkomme, ohne dass jemals der Alarm losgeht."
+
+#, c-format
+msgid "Escaped during the assault! The crew got away with $%s."
+msgstr "Während des Sturms entkommen! Die Crew ist mit %s $ davon."
 
 #, c-format
 msgid "Escorting the %s — bring them to the %s"
@@ -554,6 +561,9 @@ msgstr "Eine Sekunde..."
 msgid "Glass cutter"
 msgstr "Glasschneider"
 
+msgid "Go, go, go!"
+msgstr "Los, los, los!"
+
 msgid "GodotSteam isn't loaded"
 msgstr "GodotSteam ist nicht geladen"
 
@@ -643,6 +653,9 @@ msgstr "GEISELN"
 
 msgid "Hands behind your back!"
 msgstr "Hände auf den Rücken!"
+
+msgid "Hands where I can see them!"
+msgstr "Hände so, dass ich sie sehe!"
 
 msgid "Hard"
 msgstr "Schwer"
@@ -751,6 +764,9 @@ msgstr "Host"
 #, c-format
 msgid "Hosting on port %d"
 msgstr "Hoste auf Port %d"
+
+msgid "Hot Exit"
+msgstr "Heißer Abgang"
 
 msgid "Houdini"
 msgstr "Houdini"
@@ -1099,6 +1115,9 @@ msgstr "PAUSE"
 msgid "PAY PHONE"
 msgstr ""
 
+msgid "POLICE"
+msgstr "POLIZEI"
+
 msgid "Pack mule"
 msgstr ""
 
@@ -1175,6 +1194,9 @@ msgstr "Bitte, lasst mich los!"
 
 msgid "Police"
 msgstr "Polizei"
+
+msgid "Police! Get down!"
+msgstr "Polizei! Runter!"
 
 msgid "Police? There's a robbery!"
 msgstr "Polizei? Hier ist ein Überfall!"
@@ -1313,6 +1335,9 @@ msgstr "VORBEREITUNG — %d/%d Crew am Transporter"
 
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr "UNAUFFÄLLIG — bleib außer Sicht von Wachen und Kameras"
+
+msgid "SWAT sealed the building. The crew is busted."
+msgstr "Das SEK hat das Gebäude abgeriegelt. Die Crew ist geschnappt."
 
 #, c-format
 msgid "Safe: %s"
@@ -1458,6 +1483,10 @@ msgstr "DER JOB"
 
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
 msgstr "DER PLAN\n1. Dietriche → Büro\n2. Laptop → Kamerapanel\n3. Bohrer → Tresor\n4. Schneider → Käfig\n5. Säcke → Transporter!"
+
+#, c-format
+msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
+msgstr "DIE POLIZEI STÜRMT DAS GEBÄUDE!  %d s"
 
 msgid "TIED"
 msgstr "GEFESSELT"
@@ -1897,6 +1926,9 @@ msgstr "[Kameras schalten ab]"
 
 msgid "[Handcuffs click]"
 msgstr "[Handschellen klicken]"
+
+msgid "[Police burst in]"
+msgstr "[Polizei stürmt herein]"
 
 msgid "[Police sirens all around]"
 msgstr "[Polizeisirenen ringsum]"

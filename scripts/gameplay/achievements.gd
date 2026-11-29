@@ -24,6 +24,7 @@ const LIST := {
 	"HOUDINI": ["Houdini", "Get freed after being caught or tied, then escape."],
 	"CROWD_CONTROL": ["Crowd Control", "Tie up 3 people in one heist."],
 	"PHOTO_FINISH": ["Photo Finish", "Escape with less than 10 seconds on the police timer."],
+	"HOT_EXIT": ["Hot Exit", "Escape during the police assault."],
 	"SAFECRACKER": ["Safecracker", "Drill open a vault or a safe."],
 	"LIGHTS_OUT": ["Lights Out", "Turn off the security cameras."],
 	"HARD_BOILED": ["Hard Boiled", "Win as crew on Hard."],
@@ -46,6 +47,7 @@ const PHOTO_FINISH_SECONDS := 10.0
 ## Host: peer -> counters for the running heist.
 var _counts := {}
 var _alarm := false
+var _assault := false  # the police assault happened (#226)
 var _level: Node
 ## This peer: what's arrived for the heist that just ended.
 var _facts := {}
@@ -93,8 +95,10 @@ static func earned(f: Dictionary) -> Array[String]:
 			out.append("NO_ONE_LEFT_BEHIND")
 		if f.get("freed", false):
 			out.append("HOUDINI")
-		if f.get("alarm", false) and float(f.get("time_left", 999.0)) < PHOTO_FINISH_SECONDS:
+		if f.get("alarm", false) and not f.get("assault", false) and float(f.get("time_left", 999.0)) < PHOTO_FINISH_SECONDS:
 			out.append("PHOTO_FINISH")
+		if f.get("assault", false):
+			out.append("HOT_EXIT")  # #226
 		if f.get("difficulty", "") == "hard":
 			out.append("HARD_BOILED")
 	if int(s.get("escapes", 0)) >= 25:
@@ -185,11 +189,14 @@ static func _flag(counts: Dictionary, peer: int, key: String) -> void:
 func _on_heist_started() -> void:
 	_counts = {}
 	_alarm = false
+	_assault = false
 
 
 func _on_heist_event(kind: String, data: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
+	if kind == "assault_started":
+		_assault = true
 	if kind == "alarm_raised":
 		_alarm = true
 	count_event(_counts, kind, data)
@@ -206,7 +213,7 @@ func _on_reveal(reveal: Dictionary) -> void:
 		var id: int = p.name.to_int()
 		if id != saboteur and not id in escaped:
 			all_crew = false
-	var shared := {"alarm": _alarm, "all_crew_escaped": all_crew and not escaped.is_empty(),
+	var shared := {"alarm": _alarm, "assault": _assault, "all_crew_escaped": all_crew and not escaped.is_empty(),
 		"time_left": float(_level.time_left), "difficulty": str(_level.difficulty),
 		"level": str(_level.level_id)}
 	for p in _level.get_players():

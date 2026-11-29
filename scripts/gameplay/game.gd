@@ -259,7 +259,9 @@ func _on_heist_state_changed(new_state: int) -> void:
 ## (_stats_text).
 func _banner_text(my_id: int) -> String:
 	var headline := ""
-	if _heist.is_alarm():
+	if _heist.is_assault():
+		headline = assault_headline(_heist.assault_left)
+	elif _heist.is_alarm():
 		var t := int(ceil(_heist.time_left))
 		headline = tr("ALARM!  %s  Police arrive in %d:%02d") % [I18n.show(_heist.alarm_reason), t / 60, t % 60]
 	elif _heist.is_unmasked(my_id):
@@ -295,6 +297,11 @@ func _banner_text(my_id: int) -> String:
 		elif tool_id != "":
 			holding = Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % Tools.name_of(tool_id)
 	return compose_banner(headline, urgent, caught, notes, holding)
+
+
+## The banner's headline during the police assault (#226).
+static func assault_headline(seconds_left: float) -> String:
+	return I18n.t("THE POLICE ARE STORMING THE BUILDING!  %d s") % int(ceil(seconds_left))
 
 
 ## Pure (tested): the headline, then the first of: the timed warnings (all of

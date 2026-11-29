@@ -54,7 +54,7 @@ func _ready() -> void:
 
 ## "day" or "lockdown" for a heist state.
 static func mode_for(state: int) -> String:
-	return "lockdown" if state == HeistScript.State.ALARM or state == HeistScript.State.FAILED else "day"
+	return "lockdown" if state in [HeistScript.State.ALARM, HeistScript.State.FAILED, HeistScript.State.ASSAULT] else "day"
 
 
 ## Light settings at `blend` (0 = day, 1 = lockdown). `police` 0..1 is how far
@@ -86,8 +86,8 @@ func _process(delta: float) -> void:
 	var police := 0.0
 	if _heist.state == HeistScript.State.ALARM and _heist.police_time() > 0.0:
 		police = 1.0 - _heist.time_left / _heist.police_time()
-	elif _heist.state == HeistScript.State.FAILED:
-		police = 1.0
+	elif _heist.state == HeistScript.State.FAILED or _heist.state == HeistScript.State.ASSAULT:
+		police = 1.0  # they're here
 	apply(params(_blend, Palette.enabled(), police))
 
 

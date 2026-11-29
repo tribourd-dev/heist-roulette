@@ -624,5 +624,5 @@ static func _random_input(r: ScenarioRunner) -> void:
 			bad_pos = true
 	r.check("position stayed finite", false, bad_pos)
 	r.check("never fell below the floor (lowest y)", ">-1", snappedf(lowest, 0.01), lowest > -1.0)
-	r.check("heist in a valid state", true, h.state in [HeistScript.State.CASING, HeistScript.State.ALARM,
+	r.check("heist in a valid state", true, h.state in [HeistScript.State.CASING, HeistScript.State.ALARM, HeistScript.State.ASSAULT,
 		HeistScript.State.ESCAPED, HeistScript.State.FAILED])

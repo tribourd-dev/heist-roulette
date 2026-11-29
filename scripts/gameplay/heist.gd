@@ -1094,6 +1094,8 @@ func _escape() -> void:
 		_end(State.FAILED, I18n.pack("The van left without anyone in it."))
 	elif saboteur != -1 and Array(escaped) == [saboteur]:
 		_end(State.FAILED, I18n.pack("The van left without the crew."))
+	elif is_assault():
+		_end(State.ESCAPED, I18n.pack("Escaped during the assault! The crew got away with $%s.", [money(cash)]))
 	elif cash > 0:
 		_end(State.ESCAPED, I18n.pack("Clean getaway! The crew escaped with $%s.", [money(cash)]))
 	else:

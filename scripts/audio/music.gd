@@ -33,6 +33,7 @@ var _pending := ""
 var _beat_clock := 0.0
 var _players := {}  # phase -> Array[AudioStreamPlayer] (one per layer)
 var _stinger: AudioStreamPlayer
+var _last_state := -1
 
 
 func _ready() -> void:
@@ -49,7 +50,7 @@ static func phase_for(state: int, has_heist: bool) -> String:
 		return "lounge"
 	match state:
 		HeistScript.State.CASING: return "casing"
-		HeistScript.State.ALARM: return "alarm"
+		HeistScript.State.ALARM, HeistScript.State.ASSAULT: return "alarm"
 		HeistScript.State.ESCAPED: return "getaway"
 		HeistScript.State.FAILED: return "busted"
 	return "lounge"
@@ -70,6 +71,11 @@ static func tension_from(s: Dictionary) -> int:
 	return int(s.get("guard_near", false)) + int(s.get("camera_seeing", false)) + int(s.get("loot_moving", false))
 
 
+## A one-shot sting for a state change, or "": the police storming in (#226).
+static func stinger_for(before: int, now: int) -> String:
+	return "assault" if now == HeistScript.State.ASSAULT and before != now else ""
+
+
 ## Seconds until the next beat boundary, given time since the clock started.
 static func until_next_beat(clock: float) -> float:
 	var r := fmod(clock, BEAT)
@@ -85,6 +91,12 @@ static func stem_path(phase: String, layer: int) -> String:
 func _process(delta: float) -> void:
 	_beat_clock += delta
 	var heist := get_tree().get_first_node_in_group("heist")
+	var now_state: int = heist.state if heist else -1
+	var sting := stinger_for(_last_state, now_state)
+	_last_state = now_state
+	if sting != "" and ResourceLoader.exists(stem_path(sting, 0)):
+		_stinger.stream = load(stem_path(sting, 0))
+		_stinger.play()
 	var want := phase_for(heist.state if heist else 0, heist != null)
 	if want != _phase and want != _pending:
 		_pending = want
