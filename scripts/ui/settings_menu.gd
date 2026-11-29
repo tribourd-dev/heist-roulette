@@ -52,6 +52,7 @@ func _ready() -> void:
 func open() -> void:
 	_refresh_bindings()
 	show()
+	UiFocus.focus_first(self)  # gamepad navigation (Phase 10)
 
 
 func close() -> void:
