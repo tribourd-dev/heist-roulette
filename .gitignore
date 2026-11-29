@@ -7,6 +7,8 @@
 /build/
 /export/
 *.exe
+# ...except the Sentry crash handler, which the game ships (#155)
+!addons/sentry/bin/windows/x86_64/crashpad_handler.exe
 *.pck
 *.zip
 

@@ -4,7 +4,8 @@ name: export
 # Linux (Steam Deck). Runs on version tags (vX.Y.Z, vX.Y.Z-rcN) and by hand:
 #   gh workflow run export.yml
 # The Sentry DSN (#155) is baked in from the SENTRY_DSN secret; forks and dev
-# builds never get it. Builds are uploaded as workflow artifacts; uploading
+# builds never get it. Native debug symbols go to Sentry when the
+# SENTRY_AUTH_TOKEN secret is set. Builds are uploaded as workflow artifacts; uploading
 # to Steam is a manual step (docs/release/launch-checklist.md §5).
 on:
   workflow_dispatch:
@@ -55,8 +56,48 @@ jobs:
           fi
           echo "version $VERSION, DSN $([ -n "$SENTRY_DSN" ] && echo set || echo not set)"
 
+      # Windows builds use our template with debug symbols (godot-templates.yml)
+      # instead of the stripped official one, so Sentry can read engine frames.
+      # Without that release (e.g. a fork) the official template is used.
+      - name: Use the Windows template with debug symbols
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/tpl" && cd "$RUNNER_TEMP/tpl"
+          if ! gh release download godot-templates-4.7.2 -R "$GITHUB_REPOSITORY" -p windows_release_x86_64.exe -p SHA256SUMS.txt; then
+            echo "::warning::godot-templates-4.7.2 release not found: Windows builds use the official (stripped) template"; exit 0
+          fi
+          grep windows_release_x86_64.exe SHA256SUMS.txt | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          # Point the release template of every Windows preset at it.
+          awk -v t="$RUNNER_TEMP/tpl/windows_release_x86_64.exe" '
+            /^\[preset\.[0-9]+\]$/ { win = 0 }
+            /^platform="Windows Desktop"$/ { win = 1 }
+            win && /^custom_template\/release=/ { $0 = "custom_template/release=\"" t "\"" }
+            { print }' export_presets.cfg > export_presets.tmp && mv export_presets.tmp export_presets.cfg
+          grep -n 'custom_template/release' export_presets.cfg
+
       - name: Export
         run: bash tools/export.sh
+
+      # Native symbols for Sentry (#155): the Sentry SDK's own libraries and the
+      # Linux release template (the official one keeps symtab + unwind info).
+      # The Windows template's .pdb is uploaded once, by godot-templates.yml.
+      # Skipped without the SENTRY_AUTH_TOKEN secret (forks).
+      - name: Upload debug symbols to Sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: wiley-swikit
+          SENTRY_PROJECT: heist-roulette
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "SENTRY_AUTH_TOKEN not set: skipping symbol upload"; exit 0
+          fi
+          templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          npx -y @sentry/cli@3.8.2 debug-files upload \
+            addons/sentry/bin/linux/x86_64 \
+            addons/sentry/bin/windows/x86_64 \
+            "$templates/linux_release.x86_64"
 
       - uses: actions/upload-artifact@v4
         with:

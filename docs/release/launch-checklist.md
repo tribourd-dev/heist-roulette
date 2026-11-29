@@ -44,6 +44,7 @@ The same branch rules as `main` apply: PRs only, CI green, never force-push.
 - [ ] `tools/check.sh` prints `CHECK PASSED` on the tag; CI green.
 - [ ] Exported with the CI export job (#89) for **Windows x86_64** and **Linux x86_64**, from the tag, with release export templates (not debug).
 - [ ] The build carries the Sentry DSN (from the `SENTRY_DSN` secret) and its native symbols are uploaded (#155). Run `gh workflow run sentry-check.yml` on the tag: it must pass.
+- [ ] The export log shows `windows_release_x86_64.exe: OK` (the Windows template with debug symbols, not the official one) and the "Upload debug symbols to Sentry" step uploaded files. Run the Windows build with `-- --telemetry --native-crash-test`: Sentry gets a minidump whose engine frames have file and line (#155). After a Godot upgrade, first run `gh workflow run godot-templates.yml`.
 - [ ] Demo builds only: only the demo's targets are reachable (#89).
 
 ### Play (QA)

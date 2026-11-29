@@ -122,6 +122,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
 | `--telemetry` | Start crash reporting / stats in a dev build, using the `SENTRY_DSN` environment variable (see `docs/privacy.md`) |
 | `--crash-test` | With `--telemetry`: send one test error to Sentry at start-up and print its id |
+| `--native-crash-test` | With `--telemetry`: crash the engine 2 s after start-up, to check native crash reports and their debug symbols in Sentry |
 | `--demo` | Behave like the Next Fest demo build: bank only (plus the tutorial), wishlist button on the results screen |
 | `--quit-after=SECONDS` | Leave the game and quit after that long (clean exit for scripts/CI) |
 

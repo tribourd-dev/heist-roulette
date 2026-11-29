@@ -248,7 +248,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -320,6 +320,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.telemetry = true
 		elif arg == "--crash-test":
 			result.crash_test = true
+		elif arg == "--native-crash-test":
+			result.native_crash_test = true
 		elif arg == "--demo":
 			result.demo = true
 		elif arg.begins_with("--join-lobby="):
