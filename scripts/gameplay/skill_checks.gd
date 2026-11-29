@@ -14,8 +14,10 @@ extends Node
 ## Lockpick pins (the picker's own client, like every hold): the hold pauses
 ## at PINS points; a needle sweeps a gauge and a press of interact while it's
 ## inside the sweet spot sets the pin. A miss costs MISS_COST seconds of
-## progress. The rules are here (pure); player.gd runs them, the HUD draws
-## the gauge.
+## progress. Once the pick has reached a pin, letting go of E pauses it rather
+## than starting over (pressing is how you set pins). The spots and the
+## needle's start vary with the layout seed. The rules are here (pick_step,
+## pure); player.gd runs them, the HUD draws the gauge.
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -25,6 +27,12 @@ const JAM_MAX := 0.75
 const JAM_WINDOW := 5.0
 const RE_ENGAGE_TIME := 1.0
 const LATE_PENALTY := 4.0
+## Extra seconds the host allows on top of the shown window: the request only
+## arrives after the RE_ENGAGE_TIME hold and a network trip.
+const WINDOW_GRACE := 0.75
+## A drilling request may arrive at most this much sooner than its hold takes
+## (anything quicker is a stale or forged request, and is ignored).
+const HOLD_TOLERANCE := 0.5
 
 const PINS := 3
 const ZONE := 0.24          # the sweet spot's width, as a fraction of the gauge
@@ -62,10 +70,16 @@ static func needle_at(t: float) -> float:
 	return x if x <= 1.0 else 2.0 - x
 
 
-## The sweet spot's centre for pin `pin` of lock `target` (the same for everyone).
-static func zone_centre(target: String, pin: int) -> float:
-	var h := absi(hash("%s:%d" % [target, pin]))
+## The sweet spot's centre for pin `pin` of lock `target` on layout `layout_seed`.
+static func zone_centre(target: String, pin: int, layout_seed := 0) -> float:
+	var h := absi(hash("%s:%d:%d" % [target, pin, layout_seed]))
 	return lerpf(ZONE / 2.0 + 0.05, 1.0 - ZONE / 2.0 - 0.05, float(h % 1000) / 999.0)
+
+
+## Where the needle's sweep starts (seconds into needle_at) for that pin.
+static func needle_start(target: String, pin: int, layout_seed := 0) -> float:
+	var h := absi(hash("needle:%s:%d:%d" % [target, pin, layout_seed]))
+	return float(h % 1000) / 1000.0 * 2.0 / NEEDLE_SPEED
 
 
 static func pin_hit(needle: float, centre: float) -> bool:
@@ -75,6 +89,45 @@ static func pin_hit(needle: float, centre: float) -> bool:
 ## The hold progress (0..1) at which pin `i` (0-based) stops the pick.
 static func pin_point(i: int) -> float:
 	return float(i + 1) / float(PINS + 1)
+
+
+## One frame of picking a lock (pure, player.gd runs it). `s` is
+## {hold, pins_set, pin_t, reached} (empty = fresh); `down` = E held, `pressed`
+## = E pressed this frame. Returns the new state plus `gauge` ({} or
+## {needle, lo, hi}) and `done` (the lock is picked).
+static func pick_step(s: Dictionary, down: bool, pressed: bool, delta: float, time: float,
+		pins: int, target: String, layout_seed := 0) -> Dictionary:
+	var hold: float = s.get("hold", 0.0)
+	var pins_set: int = s.get("pins_set", 0)
+	var reached: bool = s.get("reached", false)
+	var out := {"hold": hold, "pins_set": pins_set, "pin_t": s.get("pin_t", -1.0), "reached": reached,
+		"gauge": {}, "done": false}
+	if pins_set < pins and hold > 0.0 and hold >= time * pin_point(pins_set):
+		# Stopped at a pin: the needle sweeps; a press is a try.
+		out.reached = true
+		var pin_t: float = out.pin_t
+		if pin_t < 0.0:
+			pin_t = needle_start(target, pins_set, layout_seed)
+		pin_t += delta
+		var needle := needle_at(pin_t)
+		var centre := zone_centre(target, pins_set, layout_seed)
+		out.gauge = {"needle": needle, "lo": centre - ZONE / 2.0, "hi": centre + ZONE / 2.0}
+		out.pin_t = pin_t
+		if pressed:
+			if pin_hit(needle, centre):
+				out.pins_set = pins_set + 1
+			else:
+				out.hold = maxf(0.0, hold - MISS_COST)  # slipped: lose a little progress
+			out.pin_t = -1.0
+		return out
+	if down:
+		out.hold = hold + delta
+	elif not reached:
+		out.hold = 0.0  # let go before the first pin: start over, like any hold
+		out.pins_set = 0
+	# else: let go between pins: the pick waits where it is
+	out.done = out.hold >= time and out.pins_set >= pins
+	return out
 
 
 # --- Host: drill jams ----------------------------------------------------------------
@@ -115,26 +168,36 @@ func drill_offer(target: String, base: Dictionary) -> Dictionary:
 	return out
 
 
-## Host: `peer` finished holding E on drill target `target`. True when the
-## drilling is really done (open it); false when it jammed or was re-engaged.
-func drill_use(target: String, peer: int) -> bool:
+## Host: `peer` finished holding E on drill target `target` (whose full drilling
+## takes `base_time`). True when the drilling is really done (open it); false
+## when it jammed, was re-engaged, or the request came too soon to be the
+## rest of the drilling (a stale re-engage after lag, or a forged one).
+func drill_use(target: String, peer: int, base_time := 0.0) -> bool:
 	var st: Dictionary = drills.get(target, {})
 	if st.is_empty():
 		return true
 	match st.state:
 		"fresh":
 			if st.jam_at > 0.0:
-				_update(target, {"state": "jammed", "left": JAM_WINDOW})
+				_update(target, {"state": "jammed", "left": JAM_WINDOW, "since": _now()})
 				print("[heist] the drill jammed at %s (%d%%)" % [target, int(st.jam_at * 100)])
 				heist.heist_event.emit("drill_jammed", {"by": peer, "target": target})
 				return false
 		"jammed":
-			var late: bool = st.left <= 0.0
-			_update(target, {"state": "resume", "late": late})
+			var late: bool = st.left <= -(RE_ENGAGE_TIME + WINDOW_GRACE)
+			_update(target, {"state": "resume", "late": late, "since": _now()})
 			print("[heist] drill re-engaged at %s%s" % [target, " (late)" if late else ""])
 			heist.heist_event.emit("drill_restarted", {"by": peer, "target": target, "late": late})
 			return false
+		"resume":
+			var need := resume_time(base_time, st.jam_at, st.late) - HOLD_TOLERANCE
+			if base_time > 0.0 and _now() - float(st.get("since", 0.0)) < need:
+				return false  # too soon to have drilled the rest: ignore it
 	return true
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 
 func is_jammed(target: String) -> bool:
@@ -152,10 +215,11 @@ func _physics_process(delta: float) -> void:
 		return
 	for t: String in drills:
 		var st: Dictionary = drills[t]
-		if st.state == "jammed" and st.left > 0.0:
+		var floor_left := -(RE_ENGAGE_TIME + WINDOW_GRACE)  # past this, re-engaging is late
+		if st.state == "jammed" and st.left > floor_left:
 			# Whole seconds only go over the network (the prompt shows them).
-			var left := maxf(0.0, st.left - delta)
-			if ceil(left) != ceil(st.left) or left == 0.0:
+			var left := maxf(floor_left, st.left - delta)
+			if ceil(left) != ceil(st.left) or left == floor_left:
 				_update(t, {"left": left})
 			else:
 				st.left = left  # host-local until the next whole second

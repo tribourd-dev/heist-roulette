@@ -129,10 +129,10 @@ func test_re_engaging_late_costs_time() -> void:
 	_jam("vault", 0.5)
 	skill.drill_use("vault", 1)
 	var t := 0.0
-	while t < SC.JAM_WINDOW + 0.2:
+	while t < SC.JAM_WINDOW + SC.RE_ENGAGE_TIME + SC.WINDOW_GRACE + 0.2:
 		skill._physics_process(0.1)
 		t += 0.1
-	assert_eq(skill.drills.vault.left, 0.0, "the window ran out")
+	assert_almost_eq(float(skill.drills.vault.left), -(SC.RE_ENGAGE_TIME + SC.WINDOW_GRACE), 0.001, "the window and its grace ran out")
 	assert_string_contains(skill.drill_offer("vault", {"prompt": "x", "time": 6.0}).prompt, "cooled")
 	skill.drill_use("vault", 1)
 	assert_almost_eq(skill.drill_offer("vault", {"prompt": "x", "time": 6.0}).time, 3.0 + SC.LATE_PENALTY, 0.001)
@@ -192,3 +192,121 @@ func test_bar_and_gauge_sit_under_every_prompt_line() -> void:
 	const HudScript := preload("res://scripts/ui/hud.gd")
 	assert_gt(HudScript.bar_top(1), HudScript.PROMPT_TOP + HudScript.PROMPT_LINE * 0.9, "under a one-line prompt")
 	assert_gt(HudScript.bar_top(2), HudScript.PROMPT_TOP + HudScript.PROMPT_LINE * 1.9, "under the pin line too")
+
+
+# --- Review fixes ---
+
+## Run pick_step until the pick stops at a pin (holding E), returning the state.
+func _hold_to_pin(s: Dictionary, time := 3.0) -> Dictionary:
+	for i in 400:
+		s = SC.pick_step(s, true, false, 1.0 / 60.0, time, SC.PINS, "office_door", 7)
+		if not s.gauge.is_empty():
+			return s
+	return s
+
+
+## Wait at the pin until the needle is in the sweet spot, then press.
+func _press_in_zone(s: Dictionary, down: bool, time := 3.0) -> Dictionary:
+	for i in 400:
+		var g: Dictionary = s.gauge
+		if not g.is_empty() and g.needle >= g.lo + 0.01 and g.needle <= g.hi - 0.01:
+			return SC.pick_step(s, down, true, 1.0 / 60.0, time, SC.PINS, "office_door", 7)
+		s = SC.pick_step(s, down, false, 1.0 / 60.0, time, SC.PINS, "office_door", 7)
+	return s
+
+
+func test_tapping_at_a_pin_keeps_the_progress() -> void:
+	var s := _hold_to_pin({})
+	var at := float(s.hold)
+	s = SC.pick_step(s, false, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)  # let go to tap...
+	s = _press_in_zone(s, false)  # ...and tap in the gold (E released again straight after)
+	assert_eq(s.pins_set, 1, "pin set")
+	s = SC.pick_step(s, false, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
+	assert_almost_eq(float(s.hold), at, 0.05, "letting go after a pin pauses the pick, it doesn't start over")
+	assert_eq(s.pins_set, 1)
+
+
+func test_a_whole_pick_by_hold_and_tap() -> void:
+	var s := {}
+	var done := false
+	for pin in SC.PINS:
+		s = _hold_to_pin(s)
+		s = _press_in_zone(s, false)
+	for i in 400:
+		s = SC.pick_step(s, true, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
+		if s.done:
+			done = true
+			break
+	assert_true(done, "the lock opens")
+	assert_eq(s.pins_set, SC.PINS)
+
+
+func test_a_miss_costs_a_little_not_everything() -> void:
+	var s := _hold_to_pin({})
+	var at := float(s.hold)
+	# Press when the needle is clearly outside the spot.
+	for i in 400:
+		var g: Dictionary = s.gauge
+		if g.needle < g.lo - 0.05 or g.needle > g.hi + 0.05:
+			break
+		s = SC.pick_step(s, true, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
+	s = SC.pick_step(s, true, true, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
+	assert_eq(s.pins_set, 0)
+	assert_almost_eq(float(s.hold), at - SC.MISS_COST, 0.05, "lost MISS_COST seconds")
+
+
+func test_letting_go_before_the_first_pin_starts_over() -> void:
+	var s := SC.pick_step({}, true, false, 0.3, 3.0, SC.PINS, "office_door", 7)
+	s = SC.pick_step(s, false, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
+	assert_eq(s.hold, 0.0)
+
+
+func test_pick_timing_changes_with_the_layout() -> void:
+	var same := true
+	for s in [11, 12, 13, 14]:
+		if SC.zone_centre("office_door", 0, s) != SC.zone_centre("office_door", 0, 10) \
+				or SC.needle_start("office_door", 0, s) != SC.needle_start("office_door", 0, 10):
+			same = false
+	assert_false(same, "not the same three presses every heist")
+
+
+func test_the_jam_window_allows_for_the_re_engage_hold() -> void:
+	_jam("vault", 0.5)
+	skill.drill_use("vault", 1, 6.0)
+	var t := 0.0
+	while t < SC.JAM_WINDOW + 0.5:  # the shown window just ran out...
+		skill._physics_process(0.1)
+		t += 0.1
+	skill.drill_use("vault", 1, 6.0)
+	assert_false(skill.drills.vault.late, "...but a re-engage started in time still counts")
+
+
+func test_a_stale_re_engage_cant_skip_the_rest() -> void:
+	_jam("vault", 0.5)
+	skill.drill_use("vault", 1, 6.0)  # jams
+	skill.drill_use("vault", 1, 6.0)  # re-engaged
+	assert_false(skill.drill_use("vault", 1, 6.0), "a second 1 s request right away isn't 3 s of drilling")
+	skill.drills.vault.since -= 3.0  # as if the rest had been drilled
+	assert_true(skill.drill_use("vault", 1, 6.0))
+
+
+func test_the_vault_request_jams_instead_of_opening() -> void:
+	_jam("vault", 0.5)
+	var me: Node3D = heist.get_player(multiplayer.get_unique_id())
+	me.global_position = Vector3(8, 0.1, -12.8)
+	for t in heist.get_tools():
+		if t.tool_id == "drill":
+			t.carried_by = multiplayer.get_unique_id()
+	watch_signals(heist)
+	heist.request_interact("vault")
+	assert_false(heist.vault_open, "jammed, still shut")
+	assert_true(skill.is_jammed("vault"))
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["drill_jammed", {"by": multiplayer.get_unique_id(), "target": "vault"}])
+
+
+func test_seeded_levels_list_their_drill_targets() -> void:
+	heist.reset_state()
+	heist.layout_seed = 4821
+	assert_true("vault" in heist.drill_targets(), "bank: the vault")
+	heist.level_id = "training"
+	assert_eq(heist.drill_targets(), [] as Array[String], "training: none")

@@ -581,7 +581,7 @@ func request_interact(target: String) -> void:
 	elif target == "tier_sign":
 		set_difficulty(Difficulty.next_id(difficulty))
 	elif target == "vault":
-		if _skill and not _skill.drill_use("vault", sender):
+		if _skill and not _skill.drill_use("vault", sender, VAULT_CRACK_TIME):
 			return  # it jammed, or was just re-engaged
 		vault_open = true
 		print("[heist] vault cracked")

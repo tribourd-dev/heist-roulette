@@ -20,7 +20,7 @@ func _offer(peer: int) -> Dictionary:
 
 func _use(peer: int) -> void:
 	var skill = heist.get_skill_checks() if heist.has_method("get_skill_checks") else null
-	if skill and not skill.drill_use(interact_id, peer):
+	if skill and not skill.drill_use(interact_id, peer, DRILL_TIME):
 		return  # it jammed, or was just re-engaged
 	print("[heist] safe drilled")
 	heist.heist_event.emit("safe_drilled", {"by": peer})

@@ -31,8 +31,10 @@ func _use(peer: int) -> void:
 	var tool: String = heist.carried_tool(peer)
 	if tool == "drill":
 		var skill = heist.get_skill_checks() if heist.has_method("get_skill_checks") else null
-		if skill and not skill.drill_use(interact_id, peer):
-			heist.make_noise(global_position, NOISE_RADIUS)  # a jammed drill is just as loud
+		var was_fresh: bool = skill != null and skill.drills.get(interact_id, {}).get("state", "") == "fresh"
+		if skill and not skill.drill_use(interact_id, peer, DRILL_TIME):
+			if was_fresh and skill.is_jammed(interact_id):
+				heist.make_noise(global_position, NOISE_RADIUS)  # the jam: a loud clunk (the re-engage is quiet)
 			return
 		heist.make_noise(global_position, NOISE_RADIUS)
 	heist.heist_event.emit("truck_opened", {"by": peer, "truck": interact_id, "empty": not loaded, "tool": tool})
