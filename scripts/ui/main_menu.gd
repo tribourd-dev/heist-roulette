@@ -1,8 +1,10 @@
 extends Control
-## Placeholder main menu: Host / Join over LAN so we can prove networking first.
+## Main menu: host or join online through Steam (friends' lobbies, #61), or on
+## the LAN by IP.
 
 var _address: LineEdit
 var _status: Label
+var _friends_box: VBoxContainer
 
 
 func _ready() -> void:
@@ -10,7 +12,14 @@ func _ready() -> void:
 	Network.player_connected.connect(func(id: int) -> void: _log("Player %d joined" % id))
 	Network.player_disconnected.connect(func(id: int) -> void: _log("Player %d left" % id))
 	Network.connection_succeeded.connect(func() -> void: _log("Connected! My id: %d" % multiplayer.get_unique_id()))
-	Network.connection_failed.connect(func() -> void: _log("Connection failed"))
+	Network.connection_failed.connect(func() -> void:
+		_log(Network.join_failed_reason if Network.join_failed_reason != "" else "Connection failed"))
+	# The Steam overlay's "Join game" / an accepted invite, while we're in the menu.
+	SteamService.join_requested.connect(func(lobby_id: int) -> void:
+		if not Network.is_online():
+			_join_lobby(lobby_id))
+	# The friends list refreshes on its button only: listing friends starts Steam,
+	# which must not happen just because the menu is showing (#125).
 	Network.server_disconnected.connect(func() -> void: _log(Network.host_end_message(Network.host_end_reason)))
 
 
@@ -56,6 +65,20 @@ func _build_ui() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(_status)
 
+	# Online through Steam (#61): host a friends-only lobby, or join a friend's.
+	var host_steam := Button.new()
+	host_steam.text = "Host online (Steam)"
+	host_steam.disabled = not SteamService.available
+	host_steam.pressed.connect(_on_host_steam_pressed)
+	box.add_child(host_steam)
+	_friends_box = VBoxContainer.new()
+	box.add_child(_friends_box)
+	var refresh := Button.new()
+	refresh.text = "Refresh friends' games"
+	refresh.disabled = not SteamService.available
+	refresh.pressed.connect(_refresh_friends)
+	box.add_child(refresh)
+
 	# Whether online play through Steam is possible right now (#125).
 	var steam_line := Label.new()
 	steam_line.text = SteamService.status_line()
@@ -77,6 +100,39 @@ func _build_ui() -> void:
 func _on_host_pressed() -> void:
 	var err := Network.host_game()
 	_log("Hosting on port %d" % Network.DEFAULT_PORT if err == OK else "Could not host (error %d)" % err)
+
+
+func _on_host_steam_pressed() -> void:
+	var err := Network.host_steam()
+	_log("Creating a Steam lobby..." if err == OK else SteamService.status_line())
+
+
+## Friends playing Heist Roulette in a lobby, each with a Join button.
+func _refresh_friends() -> void:
+	if _friends_box == null:
+		return
+	for c in _friends_box.get_children():
+		c.queue_free()
+	if not SteamService.available:
+		return
+	var lobbies := SteamService.friend_lobbies()
+	if lobbies.is_empty():
+		var none := Label.new()
+		none.text = "No friends hosting right now"
+		none.modulate = Color(0.7, 0.7, 0.75)
+		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_friends_box.add_child(none)
+	for l in lobbies:
+		var b := Button.new()
+		b.text = "Join %s" % l.name
+		b.pressed.connect(_join_lobby.bind(l.lobby_id))
+		_friends_box.add_child(b)
+
+
+func _join_lobby(lobby_id: int) -> void:
+	Network.join_failed_reason = ""
+	var err := Network.join_steam_lobby(lobby_id)
+	_log("Joining over Steam..." if err == OK else SteamService.status_line())
 
 
 func _on_join_pressed() -> void:

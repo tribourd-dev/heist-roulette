@@ -307,8 +307,8 @@ func _lose_host(reason: String) -> void:
 	if _status == MultiplayerPeer.CONNECTION_DISCONNECTED:
 		return
 	_status = MultiplayerPeer.CONNECTION_DISCONNECTED
+	closed_by_host.emit(reason)  # first, so Network knows why before Godot's server_disconnected
 	peer_disconnected.emit(1)
-	closed_by_host.emit(reason)
 
 
 ## Host: forget `sid` and tell Godot and everyone else.

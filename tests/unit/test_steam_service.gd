@@ -94,7 +94,7 @@ func test_nothing_outside_steam_service_names_the_steam_singleton() -> void:
 		if path.ends_with("steam_service.gd"):
 			continue
 		var text := FileAccess.get_file_as_string(path)
-		var re := RegEx.create_from_string("(?<![A-Za-z_])Steam\\.")
+		var re := RegEx.create_from_string("(?<![A-Za-z_])Steam\\.[A-Za-z_]")  # a call, not "...on Steam."
 		if re.search(text) != null:
 			offenders.append(path)
 	assert_eq(offenders, [], "only SteamService may use Steam.*")

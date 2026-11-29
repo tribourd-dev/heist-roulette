@@ -40,6 +40,13 @@ func _ready() -> void:
 	_locker_btn.pressed.connect(func() -> void: _locker.show())
 	box.add_child(_locker_btn)
 
+	# Steam games (#61): open the Steam overlay's invite dialog for our lobby.
+	var invite := Button.new()
+	invite.text = "Invite friends (Steam)"
+	invite.pressed.connect(func() -> void: SteamService.open_invite_overlay(Network.steam_lobby_id))
+	box.add_child(invite)
+	visibility_changed.connect(func() -> void: invite.visible = Network.transport == "steam")
+
 	var leave := Button.new()
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)

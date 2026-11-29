@@ -8,11 +8,19 @@ extends RefCounted
 
 ## Like GodotSteam's: someone wants to start a Steam Networking Messages session.
 signal network_messages_session_request(remote_steam_id: int)
+## Like GodotSteam's lobby callbacks (fired immediately here, not on a later frame).
+signal lobby_created(connect: int, lobby_id: int)
+signal lobby_joined(lobby: int, permissions: int, locked: bool, response: int)
+## The Steam overlay: a friend's "Join game" or an accepted invite.
+signal join_requested(lobby_id: int, steam_id: int)
 
 
 class Hub:
 	extends RefCounted
 	var users := {}  # steam id -> fake
+	## lobby id -> {owner, members: Array[int], data: {}, max, type}
+	var lobbies := {}
+	var next_lobby := 109775240000000001
 
 
 var hub: Hub
@@ -26,6 +34,11 @@ var friend_names := {}  # steam id -> name
 var inbox := {}  # channel -> Array[Dictionary]
 var sent: Array = []  # every sendMessageToUser call, for assertions
 var accepted: Array = []  # acceptSessionWithUser calls
+var invite_dialogs: Array = []  # activateGameOverlayInviteDialog calls
+var global_config := {}  # setGlobalConfigValueInt32 calls
+## The app this user is playing (getFriendGamePlayed): ours unless a test says otherwise.
+var game_app_id := 480
+var current_lobby := 0
 
 
 func _init(the_hub: Hub, id: int, name := "Player") -> void:
@@ -84,3 +97,78 @@ func receiveMessagesOnChannel(channel: int, max_messages: int) -> Array:
 func acceptSessionWithUser(remote_steam_id: int) -> bool:
 	accepted.append(remote_steam_id)
 	return true
+
+
+func setGlobalConfigValueInt32(config: int, value: int) -> bool:
+	global_config[config] = value
+	return true
+
+
+func createLobby(lobby_type: int, max_members: int) -> void:
+	var id: int = hub.next_lobby
+	hub.next_lobby += 1
+	hub.lobbies[id] = {"owner": steam_id, "members": [steam_id], "data": {}, "max": max_members, "type": lobby_type}
+	current_lobby = id
+	lobby_created.emit(1, id)
+
+
+## Responses like Steam's EChatRoomEnterResponse: 1 success, 2 doesn't exist, 4 full.
+func joinLobby(lobby_id: int) -> void:
+	if not hub.lobbies.has(lobby_id):
+		lobby_joined.emit(lobby_id, 0, false, 2)
+		return
+	var lobby: Dictionary = hub.lobbies[lobby_id]
+	if lobby.members.size() >= lobby.max:
+		lobby_joined.emit(lobby_id, 0, false, 4)
+		return
+	lobby.members.append(steam_id)
+	current_lobby = lobby_id
+	lobby_joined.emit(lobby_id, 0, false, 1)
+
+
+func leaveLobby(lobby_id: int) -> void:
+	if hub.lobbies.has(lobby_id):
+		hub.lobbies[lobby_id].members.erase(steam_id)
+	if current_lobby == lobby_id:
+		current_lobby = 0
+
+
+func setLobbyData(lobby_id: int, key: String, value: String) -> bool:
+	hub.lobbies[lobby_id].data[key] = value
+	return true
+
+
+func getLobbyData(lobby_id: int, key: String) -> String:
+	return hub.lobbies.get(lobby_id, {}).get("data", {}).get(key, "")
+
+
+func getNumLobbyMembers(lobby_id: int) -> int:
+	return hub.lobbies.get(lobby_id, {}).get("members", []).size()
+
+
+func getLobbyMemberByIndex(lobby_id: int, member: int) -> int:
+	return hub.lobbies[lobby_id].members[member]
+
+
+func getLobbyOwner(lobby_id: int) -> int:
+	return hub.lobbies.get(lobby_id, {}).get("owner", 0)
+
+
+func activateGameOverlayInviteDialog(lobby_id: int) -> void:
+	invite_dialogs.append(lobby_id)
+
+
+## Everyone else on the hub is a friend.
+func getFriendCount(_flags: int) -> int:
+	return hub.users.size() - 1
+
+
+func getFriendByIndex(index: int, _flags: int) -> int:
+	return hub.users.keys().filter(func(id: int) -> bool: return id != steam_id)[index]
+
+
+func getFriendGamePlayed(id: int) -> Dictionary:
+	var other = hub.users.get(id)
+	if other == null:
+		return {}
+	return {"id": other.game_app_id, "lobby": other.current_lobby}
