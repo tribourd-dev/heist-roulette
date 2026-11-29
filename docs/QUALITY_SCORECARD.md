@@ -60,7 +60,7 @@ Ranked by player benefit × exposure × severity, against effort and risk.
 
 **Release blockers** (before a public demo or early access):
 1. A real Steam app id, and a two-machine Steam lobby test (K14). Owner.
-2. ~~Run a release-template export and play the shipped build.~~ **Done 2026-11-29.** All four presets build. The Windows full game and demo pass `tools/release_check.sh`: connect, every scripted run, the demo lock, and a windowed run at 59 fps. Linux runs on CI (`release-check`). Still open: Sentry from a release build with a real DSN, and a Steam lobby (K14).
+2. ~~Run a release-template export and play the shipped build.~~ **Done 2026-11-29.** All four presets build. The Windows full game and demo pass `tools/release_check.sh`: connect, every scripted run, the demo lock, and a windowed run at 59 fps. The Linux full game and demo pass too, on CI (`release-check`). Still open: Sentry from a release build with a real DSN, and a Steam lobby (K14).
 3. Client RPC validation (K15).
 4. Human playtests: solo and 4-player, including a 30+ minute online session.
 5. The police assault (K4), and art and audio for the vertical slice (#70, #71–#73, #68, #69).

@@ -92,9 +92,10 @@ The official 4.7.2 export templates were installed locally (`tools/install_expor
 
 | Build | Result |
 |---|---|
-| Windows, full game | **Passed**: every run, plus `--window` |
+| Windows, full game | **Passed**: every run, plus `--window` (also re-run after the K15 hold change) |
 | Windows, demo | **Passed** |
-| Linux, full and demo | Run on CI (`release-check` workflow, no secrets): see the PR |
+| Linux, full game | **Passed** on CI (`release-check` workflow, Ubuntu, no secrets; PR #256) |
+| Linux, demo | **Passed** on CI |
 
 **Windowed release run** (bank, seed 0, RTX 2060): 59 fps, frame p95 18.1 ms, p99 29.2 ms (1% low 34), 302 draw calls, 255 MB video. This is the same as the editor build, so the 1% low isn't a debug-build cost.
 - Memory reads `n/a (release build)`: Godot counts static memory in debug builds only. It used to print a misleading `0.0 MB`.
