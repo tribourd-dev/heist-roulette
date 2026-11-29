@@ -59,8 +59,15 @@ var dev_net_delay_ms := 0.0
 ## connection closed) or "timeout" (the host went silent; set by the Steam
 ## transport, #61). "" for anything else. Read by the main menu.
 var host_end_reason := ""
+## Why the last Steam join failed (shown by the main menu), "" otherwise.
+var join_failed_reason := ""
 ## From --start-heist-in=SECONDS: (host) start the heist that long after hosting.
 var dev_start_heist_in := 0.0
+
+## "enet" (LAN, dev, CI) or "steam" (online through Steam lobbies, #61).
+var transport := "enet"
+## The Steam lobby we're in (host or client), 0 when not on Steam.
+var steam_lobby_id := 0
 
 var _in_session := false
 
@@ -96,6 +103,29 @@ func join_game(address: String, port: int = DEFAULT_PORT) -> Error:
 	return OK
 
 
+## Host online: create a friends-only Steam lobby, then serve it over SteamPeer.
+## session_started fires once the lobby exists. ERR_UNAVAILABLE without Steam.
+func host_steam() -> Error:
+	host_end_reason = ""
+	if not SteamService.ensure_init():
+		return ERR_UNAVAILABLE
+	if not SteamService.lobby_created.is_connected(_on_steam_lobby_created):
+		SteamService.lobby_created.connect(_on_steam_lobby_created, CONNECT_ONE_SHOT)
+	SteamService.create_lobby()
+	return OK
+
+
+## Join a friend's Steam lobby; connects to its owner over SteamPeer.
+func join_steam_lobby(lobby_id: int) -> Error:
+	host_end_reason = ""
+	if not SteamService.ensure_init():
+		return ERR_UNAVAILABLE
+	if not SteamService.lobby_joined.is_connected(_on_steam_lobby_joined):
+		SteamService.lobby_joined.connect(_on_steam_lobby_joined, CONNECT_ONE_SHOT)
+	SteamService.join_lobby(lobby_id)
+	return OK
+
+
 func leave_game() -> void:
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
@@ -103,6 +133,10 @@ func leave_game() -> void:
 	if _in_session:
 		_in_session = false
 		session_ended.emit()
+	if steam_lobby_id != 0:
+		SteamService.leave_lobby(steam_lobby_id)
+		steam_lobby_id = 0
+	transport = "enet"
 
 
 func is_online() -> bool:
@@ -124,7 +158,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": ""}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -166,6 +200,10 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.net_delay = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg.begins_with("--start-heist-in="):
 			result.start_heist_in = maxf(0.0, arg.get_slice("=", 1).to_float())
+		elif arg == "--steam":
+			result.steam = true
+		elif arg.begins_with("--join-lobby="):
+			result.join_lobby = arg.get_slice("=", 1).to_int()
 	return result
 
 
@@ -187,8 +225,12 @@ func apply_dev_args() -> void:
 		_save_screenshot_later(args.shot)
 	if args.quit_after > 0.0:
 		_quit_later(args.quit_after)
-	if args.host:
+	if args.host and args.steam:
+		host_steam()
+	elif args.host:
 		host_game(args.port)
+	elif args.join_lobby != 0:
+		join_steam_lobby(args.join_lobby)
 	elif args.join != "":
 		join_game(args.join, args.port)
 
@@ -220,6 +262,42 @@ func _on_connection_failed() -> void:
 
 
 func _on_server_disconnected() -> void:
-	host_end_reason = "bye"
+	if host_end_reason == "":
+		host_end_reason = "bye"  # a Steam host's "timeout" (set just before) wins
 	leave_game()
 	server_disconnected.emit()
+
+
+# --- Steam (#61) -----------------------------------------------------------------------
+
+func _on_steam_lobby_created(lobby_id: int) -> void:
+	steam_lobby_id = lobby_id
+	var peer := SteamPeer.new()
+	peer.create_host(func() -> Array[int]: return SteamService.lobby_members(steam_lobby_id))
+	multiplayer.multiplayer_peer = peer
+	transport = "steam"
+	_in_session = true
+	print("[steam] lobby=%d" % lobby_id)
+	session_started.emit()
+
+
+func _on_steam_lobby_joined(lobby_id: int, ok: bool, reason: String) -> void:
+	if not ok:
+		print("[steam] join failed: %s" % reason)
+		join_failed_reason = reason
+		connection_failed.emit()
+		return
+	steam_lobby_id = lobby_id
+	var peer := SteamPeer.new()
+	peer.closed_by_host.connect(_on_steam_closed_by_host)
+	peer.rejected.connect(func(why: String) -> void:
+		join_failed_reason = "The host turned us away (%s)" % why
+		leave_game()
+		connection_failed.emit())
+	peer.create_client(SteamService.lobby_owner(lobby_id))
+	multiplayer.multiplayer_peer = peer
+	transport = "steam"
+
+
+func _on_steam_closed_by_host(reason: String) -> void:
+	host_end_reason = reason

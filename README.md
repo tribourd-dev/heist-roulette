@@ -77,6 +77,8 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |
 | `--level=ID` | (host) Start on target ID: `bank` or `jewelry` (see `scripts/levels/levels.gd`) |
 | `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |
+| `--steam` | (with `--host`) Host online: create a friends-only Steam lobby (prints `[steam] lobby=<id>`) |
+| `--join-lobby=ID` | Join a Steam lobby by id (use the id the host printed) |
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
 | `--quit-after=SECONDS` | Leave the game and quit after that long (clean exit for scripts/CI) |
 
