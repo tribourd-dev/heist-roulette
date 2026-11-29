@@ -21,7 +21,7 @@ A 1–4 player co-op heist with a hidden saboteur. The bank is the most complete
 | 9 | **System sprawl versus onboarding.** About 20 interacting systems (casing, masks, tapes, phones, negotiation, weapons…) and the tutorial covers only the original basics. | `tutorial.gd` steps against the README controls table. | New players drown. The fun is buried under rules. |
 | 10 | **No real automated playtesting.** Dev runs teleport through scripted steps. Nothing *plays* the game, so there are no metrics on detection, time to alarm or the escape rate. | `dev_*_run.gd`. | We can't measure fun or balance, only "it didn't crash". |
 
-Also seen (not a gameplay weakness): in a windowed run the **process time averages 36 ms (p95 74 ms)** against a 17 ms frame. Performance gets its own pass (#97).
+~~Also seen: windowed process time 36 ms.~~ **Correction:** windowed process times include the vsync wait (`docs/qa/performance.md`), so this isn't a cost. The headless host simulation is about 1.4 ms (`docs/PERFORMANCE.md`).
 
 ## Roadmap: polish the bank vertical slice first
 

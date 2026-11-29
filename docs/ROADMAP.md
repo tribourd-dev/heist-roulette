@@ -71,6 +71,23 @@
 | M11 Beta & polish | Settings, localisation, the tutorial, the performance budget and the Deck fixes are in. Left: accessibility review, the Deck hardware pass, P0/P1 bugs from the beta |
 | M12 Launch | The launch checklist and hotfix process (#100, #101) and the post-launch plan below |
 
+### Improvement project (from 2026-11-29)
+
+The game is a **playable prototype** (`docs/QUALITY_SCORECARD.md`). Polish the **bank vertical slice** before adding scope. The phased plan:
+
+1. Phase 1, audit and baseline (`docs/audit/2026-11-29-baseline.md`).
+2. Tools.
+3. Runtime playtesting.
+4. Architecture.
+5. Game feel and interactions.
+6. NPC intelligence.
+7. Creative depth and replayability.
+8. Presentation.
+9. Performance and release.
+10. An independent studio review.
+
+The ranked gameplay and technical backlogs are in the baseline doc. Progress is recorded in `docs/PROGRESS.md`.
+
 ### After 1.0 (post-launch roadmap, #102)
 
 Post-launch is driven by what the beta and launch data say: heist logs, opt-in stats, reviews and the community. These are the candidates in priority order, each a milestone of its own once 1.0 ships. The order gets revisited monthly.

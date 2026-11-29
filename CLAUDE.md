@@ -2,6 +2,36 @@
 
 Heist Roulette is a first-person co-op heist game in **Godot 4.7.2 / GDScript**. Several people work on it in parallel, each with their own Claude on their own machine. GitHub is the only shared space. Design: `docs/DESIGN.md`. Production plan (milestones, disciplines, definition of done, how to find work): `docs/ROADMAP.md`. Each milestone has a `type:epic` issue listing its tasks; anything bigger than a few files starts as a `type:design` spec.
 
+## Permanent rules (improvement project, 2026-11-29)
+
+This is an existing, substantially built game: improve it, don't restart it.
+
+1. **Preserve working systems.** Inspect before changing. Rewrite only with evidence that the replacement is better; keep a rollback path (`baseline-2026-11-29` tag; small PRs).
+2. **Fun first:** enjoyment, originality, responsiveness and replayability beat feature count. Comedic caper; fictional abstractions, never real-world criminal procedure.
+3. **Verified or it isn't done:** a test **and** a real run (`docs/TESTING.md`). Never claim a result you didn't observe, and say what a test couldn't cover.
+4. **No visual asset generation** (ComfyUI handles that, outside this repo). Placeholders are fine; record what's needed in `docs/ASSET_MANIFEST.md`.
+5. **Dependencies:** check the licence, maintenance, Godot 4.7.2 compatibility, install scripts and permissions first; pin versions; no paid services without approval (`docs/DEPENDENCIES.md`).
+6. **Ask only** for irreversible decisions, external permissions, costs or a major change of creative direction. Otherwise work independently in reversible steps.
+
+**Per feature:** inspect → weaknesses → design → measurable acceptance criteria → implement → tests → launch and observe → independent review (`.claude/agents/qa-reviewer.md`) → fix → retest → document → commit.
+
+**End of every phase, report:** what changed, what was preserved, what was tested and the results, limitations, remaining problems, the commit, and the recommended next phase.
+
+**Project memory** (read only what the task needs):
+
+| Doc | What |
+|---|---|
+| `docs/GAME_DESIGN.md` → `docs/DESIGN.md` | Identity, pillars, loop → full design |
+| `docs/ARCHITECTURE.md` | Engine, autoloads, scene tree, patterns, debt |
+| `docs/ROADMAP.md`, `docs/audit/` | Milestones; the latest audit, feature inventory and backlog |
+| `docs/PROGRESS.md`, `docs/DECISIONS.md` | What's done and verified; why we chose things |
+| `docs/KNOWN_ISSUES.md`, `docs/PLAYTEST_REPORT.md`, `docs/QUALITY_SCORECARD.md` | Verified problems, observations, assessment with evidence |
+| `docs/TESTING.md`, `docs/PERFORMANCE.md` | How to verify; baselines |
+| `docs/DEPENDENCIES.md`, `docs/ASSET_MANIFEST.md` | What we depend on; what art and audio is needed |
+| `.claude/README.md` | Specialist agents and skills; load only the relevant ones |
+
+**Credit efficiency:** targeted searches, not whole-project reads; load skills only when relevant; use at most a few specialist agents per task; prefer `--log`/`--perf` telemetry over screenshots; batch related changes and tests; record results in the docs above instead of re-deriving them.
+
 ## Commands (bash; on Windows use Git Bash)
 
 | Command | What it does |
