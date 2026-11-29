@@ -40,6 +40,7 @@ var role_name := "civilian"
 var staff := false
 ## Out cold after a takedown (#184): seconds left (synced through cstate OUT).
 var down_left := 0.0
+var _body_seen := false  # host: a body in view this tick (#185)
 
 ## A training mannequin (#151): can be grabbed, tied and dragged, but never
 ## notices, reports or panics.
@@ -193,7 +194,9 @@ func _let_go() -> void:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
-	_think(delta, _seen_acting_player())
+	var seen := _seen_acting_player()
+	_body_seen = seen == 0 and _sees_body()
+	_think(delta, seen)
 
 
 ## One host tick, given who (if anyone) they can see acting right now.
@@ -222,6 +225,12 @@ func _think(delta: float, seen: int) -> void:
 					_noticed.append(seen)
 					heist.heist_event.emit("witnessed", {"civilian": str(name), "on": seen})
 				_face(heist.get_player(seen).global_position, delta)
+				if witness >= 1.0:
+					cstate = CState.RUN
+				return
+			if _body_seen:  # someone out cold or tied up (#185)
+				cstate = CState.WITNESS
+				witness = minf(1.0, witness + delta / witness_time())
 				if witness >= 1.0:
 					cstate = CState.RUN
 				return
@@ -315,6 +324,16 @@ func can_see_point(point: Vector3) -> bool:
 
 
 ## Peer id of a crew member acting in their view cone, with nothing solid in the way; 0 if none.
+## Host: can they see a body (#185)? Only while casing.
+func _sees_body() -> bool:
+	if heist == null or heist.state != heist.State.CASING:
+		return false
+	for b in heist.get_bodies():
+		if b != self and can_see_point(b.global_position + Vector3(0, 0.4, 0)):
+			return true
+	return false
+
+
 func _seen_acting_player() -> int:
 	if heist == null or heist.state != heist.State.CASING:
 		return 0

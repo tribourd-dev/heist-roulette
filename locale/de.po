@@ -42,6 +42,9 @@ msgstr "Ein Glasschneider öffnet sie leise"
 msgid "A guard came round and called it in!"
 msgstr ""
 
+msgid "A guard found someone tied up!"
+msgstr ""
+
 msgid "A guard spotted the crew!"
 msgstr "Eine Wache hat die Crew entdeckt!"
 
