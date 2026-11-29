@@ -56,7 +56,7 @@ const SPAWN_POINTS: Array[Vector3] = [
 
 # --- Synced state (host -> everyone) -----------------------------------------
 var state: int = State.STAGING
-var time_left := POLICE_TIME
+var time_left := POLICE_TIME  # reset to police_time() for the tier
 var cameras_on := true
 var vault_open := false
 var office_door_open := false
@@ -73,6 +73,8 @@ var players_root: Node3D
 var level: Level
 ## Synced: which target is loaded. Clients rebuild when it changes (job board).
 var level_id := Levels.DEFAULT
+## Synced: the difficulty tier (#85), a Difficulty.ORDER id. Picked at staging.
+var difficulty := Difficulty.DEFAULT
 ## Synced: the van paint (#78): the host's equipped one (it's their van).
 var van_paint := "van_white"
 var _painted := ""
@@ -83,6 +85,8 @@ var _panel: StaticBody3D
 var _van_door: Area3D
 var _brief_board: Label3D
 var _job_board: Area3D
+var _tier_sign: Area3D
+var _tier_label: Label3D
 var _hostages: Hostages
 ## Client: the level we last told the host we have built.
 var _acked_level := ""
@@ -100,7 +104,7 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
-	NetUtil.add_sync(self, [".:level_id", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
+	NetUtil.add_sync(self, [".:level_id", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
@@ -278,6 +282,9 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if target == "van" and peer == 1:
 			return {"prompt": "Start heist", "time": START_TIME}
 		# The host picks the target at the job board (levels + hostages spec).
+		if target == "tier_sign" and peer == 1:
+			return {"prompt": "Difficulty: %s → %s" % [Difficulty.get_tier(difficulty).name,
+				Difficulty.get_tier(Difficulty.next_id(difficulty)).name], "time": JOB_TIME}
 		if target == "job_board" and peer == 1 and Levels.ORDER.size() > 1:
 			return {"prompt": "Next job: %s" % Levels.display_name_of(Levels.next_id(level_id)), "time": JOB_TIME}
 		return {}
@@ -326,8 +333,11 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 
 
 ## The HUD banner during staging: crew count, the job brief, then what to do next.
-static func staging_banner(crew: int, max_crew: int, is_host: bool, brief_lines: Array[String]) -> String:
-	var lines := PackedStringArray(["STAGING — %d/%d crew at the van" % [crew, max_crew], ""])
+static func staging_banner(crew: int, max_crew: int, is_host: bool, brief_lines: Array[String], tier := "") -> String:
+	var head := "STAGING — %d/%d crew at the van" % [crew, max_crew]
+	if tier != "":
+		head += "   ·   " + tier
+	var lines := PackedStringArray([head, ""])
 	lines.append_array(PackedStringArray(brief_lines))
 	lines.append("")
 	lines.append("Hold E on the van to start the heist" if is_host else "Waiting for the host to start the heist")
@@ -360,6 +370,8 @@ func request_interact(target: String) -> void:
 
 	if target == "job_board":
 		set_level(Levels.next_id(level_id))
+	elif target == "tier_sign":
+		set_difficulty(Difficulty.next_id(difficulty))
 	elif target == "vault":
 		vault_open = true
 		print("[heist] vault cracked")
@@ -504,7 +516,7 @@ func raise_alarm(reason: String, by := 0) -> void:
 	if not multiplayer.is_server() or state != State.CASING:
 		return
 	state = State.ALARM
-	time_left = POLICE_TIME
+	time_left = police_time()
 	alarm_reason = reason
 	print("[heist] ALARM: ", reason)
 	heist_event.emit("alarm_raised", {"by": by})
@@ -582,7 +594,7 @@ func start_heist() -> void:
 ## Back to a fresh heist in STAGING: everything reset, guards and cameras idle.
 func reset_state() -> void:
 	state = State.STAGING
-	time_left = POLICE_TIME
+	time_left = police_time()
 	cameras_on = true
 	vault_open = false
 	office_door_open = false
@@ -762,6 +774,8 @@ func _target_position(target: String):
 		return _van_door.global_position
 	if target == "job_board":
 		return _job_board.global_position
+	if target == "tier_sign":
+		return _tier_sign.global_position
 	var item = _item_for_target(target)
 	if item != null:
 		return item.global_position
@@ -788,8 +802,8 @@ func _process(delta: float) -> void:
 	if _painted != van_paint + level_id and level != null:
 		_painted = van_paint + level_id
 		level.paint_van(Unlocks.get_def(van_paint).get("look", {}).get("color", Color(0.85, 0.85, 0.88)))
-	if not multiplayer.is_server() and level_id != level.level_id():
-		_swap_level(level_id)  # the host switched targets (or we joined after it did)
+	if not multiplayer.is_server() and (level_id != level.level_id() or difficulty != level.built_difficulty):
+		_swap_level(level_id)  # the host switched targets or tiers (or we joined after it did)
 	if not multiplayer.is_server() and _online() and _acked_level != level.level_id():
 		_acked_level = level.level_id()
 		_level_built.rpc_id(1, _acked_level)
@@ -809,6 +823,23 @@ func _process(delta: float) -> void:
 ## The current target's job brief (for the staging banner).
 func brief() -> Array[String]:
 	return level.brief()
+
+
+## Seconds until the police arrive once the alarm trips, for this tier.
+func police_time() -> float:
+	return Difficulty.value(difficulty, "police")
+
+
+## Host, during staging: pick the difficulty tier. The level is rebuilt (Hard
+## adds a guard) and the crew goes back to the van.
+func set_difficulty(id: String) -> void:
+	if not multiplayer.is_server() or not is_staging() or not Difficulty.TABLE.has(id):
+		return
+	difficulty = id
+	_swap_level(level_id)
+	reset_state()
+	_respawn_players.rpc()
+	print("[heist] difficulty: %s" % Difficulty.get_tier(id).name)
 
 
 ## Host, during staging: switch to target `id` (job board, --level). Clients
@@ -878,6 +909,7 @@ func _load_level(id: String) -> void:
 	_teller = level.keyholder
 	_brief_board.text = "THE JOB\n" + "\n".join(PackedStringArray(level.brief()))
 	_job_label.text = "JOB: %s" % level.display_name()
+	_tier_label.text = "TIER: %s\n(host: hold E)" % Difficulty.get_tier(difficulty).name
 	if Levels.ORDER.size() > 1:
 		_job_label.text += "\n(host: hold E for the next job)"
 
@@ -922,6 +954,28 @@ func _build_shared() -> void:
 	_job_label.position = Vector3(-1.26, 1.3, 12.2)
 	_job_label.rotation.y = deg_to_rad(-90)
 	add_child(_job_label)
+
+	# The tier sign, under the job board: the host picks the difficulty (#85).
+	_tier_sign = Area3D.new()
+	_tier_sign.name = "TierSign"
+	_tier_sign.position = Vector3(-1.3, 0.45, 12.2)
+	_tier_sign.collision_layer = 4
+	_tier_sign.collision_mask = 0
+	_tier_sign.set_meta("interact_id", "tier_sign")
+	var tier_shape := CollisionShape3D.new()
+	var tier_box := BoxShape3D.new()
+	tier_box.size = Vector3(0.1, 0.5, 1.0)
+	tier_shape.shape = tier_box
+	_tier_sign.add_child(tier_shape)
+	add_child(_tier_sign)
+	_tier_label = Label3D.new()
+	_tier_label.name = "TierLabel"
+	_tier_label.font_size = 28
+	_tier_label.outline_size = 8
+	_tier_label.modulate = Color(0.6, 0.9, 1.0)
+	_tier_label.position = Vector3(-1.26, 0.5, 12.2)
+	_tier_label.rotation.y = deg_to_rad(-90)
+	add_child(_tier_label)
 
 	# The tool rack: a low table along the van's left side, by the back doors.
 	# (Inside the van body the tools couldn't be targeted.)

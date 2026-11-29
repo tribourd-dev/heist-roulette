@@ -35,6 +35,11 @@ func objective_ids() -> Array[String]:
 	return ids
 
 
+## Hard: a guard walking the front of the hall, right by the back door.
+func extra_guard_route() -> Array[Vector3]:
+	return [Vector3(-12, 0, -1.5), Vector3(12, 0, -1.5)]
+
+
 func level_id() -> String:
 	return "bank"
 

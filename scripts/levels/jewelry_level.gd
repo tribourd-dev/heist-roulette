@@ -44,6 +44,11 @@ const SAFE_VALUE := 4000
 var manager: Node3D
 
 
+## Hard: a guard inside the manager's office, by the safe.
+func extra_guard_route() -> Array[Vector3]:
+	return [Vector3(9, 0, -14), Vector3(3, 0, -16)]
+
+
 func level_id() -> String:
 	return "jewelry"
 

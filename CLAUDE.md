@@ -34,6 +34,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step (clients: `--start-at=-2,2.5` / `-1,2.5`, plus `--log`) |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |
+| `--difficulty=ID` | (host) Start on a tier: `easy`, `normal` or `hard` |
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |
 | `--level=ID` | (host) Start on target ID: `bank` or `jewelry` (see `scripts/levels/levels.gd`) |
 | `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |

@@ -170,6 +170,7 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		"winner": reveal.get("winner", "none"), "escaped_ids": Array(outcome.get("escaped_ids", [])),
 		"crew_ids": crew, "objective_id": reveal.get("objectives", {}).get(peer, ""),
 		"objective_done": reveal.get("completed", {}).get(peer, false),
+		"payout_mult": Difficulty.value(Difficulty.of(level), "payout"),
 	}
 
 

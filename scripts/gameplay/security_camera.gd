@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var seen := _seen_player()
 	if seen != 0:
-		suspicion = minf(1.0, suspicion + delta * 1.25)
+		suspicion = minf(1.0, suspicion + delta * 1.25 * float(Difficulty.value(Difficulty.of(heist), "detect")))
 		if suspicion >= 1.0:
 			heist.raise_alarm("A security camera spotted the crew!", seen)
 	else:
