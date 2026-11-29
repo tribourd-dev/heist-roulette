@@ -43,6 +43,8 @@ var _interp := NetInterp.new()
 var _wp := 0
 var _home := Vector3.ZERO
 var _agent: NavigationAgent3D
+var _skip_to := -1  # host: path index steer_point moved on to (K11)
+var _skip_goal := Vector3.INF
 var _label: Label3D
 var _light: SpotLight3D
 
@@ -144,6 +146,8 @@ const SEARCH_MIN := 0.15
 const WALK_GIVE_UP := 10.0
 ## How far a spot may be snapped onto the walkable floor (navmesh).
 const SNAP_MAX := 3.0
+## Seconds of patrolling without getting anywhere before skipping the waypoint.
+const STUCK_TIME := 3.0
 
 # Host only: walking to a noise (e.g. the office door being broken), then
 # looking around there for a while before going back to the patrol route.
@@ -155,9 +159,12 @@ var _called := false   # already called the others for this sighting
 ## the tell, not just the host.
 var searching := false
 var _walk_left := 0.0  # host: seconds left to reach the spot before looking around anyway
+var _stuck_for := 0.0  # host: seconds patrolling without moving
 
 
 func reset() -> void:
+	_stuck_for = 0.0
+	_skip_to = -1
 	down_left = 0.0
 	tied = false
 	surrendered = false
@@ -418,6 +425,7 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 			call_nearby(seen.global_position)
 		_face(seen.global_position, delta)
 		velocity = Vector3.ZERO  # stops and stares
+		_stuck_for = 0.0
 		if suspicion >= 1.0:
 			heist.raise_alarm("A guard spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen.name.to_int())
 		return
@@ -434,6 +442,7 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		suspicion = minf(1.0, suspicion + delta * body_rate)
 		_face(body.global_position, delta)
 		velocity = Vector3.ZERO  # stops and stares
+		_stuck_for = 0.0
 		if suspicion >= 1.0:
 			heist.raise_alarm(BODY_ALARM_TEXT)
 		return
@@ -442,13 +451,21 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	if suspicion <= 0.05:
 		_called = false  # calmed down: a new sighting may call again
 	if _investigate_point != null:
+		_stuck_for = 0.0
 		_step_investigate(delta)
 		return
 	if waypoints.is_empty():
 		return
 	if _flat(global_position).distance_to(_flat(waypoints[_wp])) < 0.6:
 		_wp = (_wp + 1) % waypoints.size()
+	# Stuck safety net (Phase 6): no progress for STUCK_TIME (a prop or a body
+	# in the way) moves on to the next waypoint instead of pushing forever.
+	var before := global_position
 	_move_to(waypoints[_wp], WALK_SPEED, delta)
+	_stuck_for = _stuck_for + delta if _flat(global_position).distance_to(_flat(before)) < WALK_SPEED * delta * 0.2 else 0.0
+	if _stuck_for >= STUCK_TIME:
+		_stuck_for = 0.0
+		_wp = (_wp + 1) % waypoints.size()
 
 
 ## A rail guard during the alarm: stays put and stares at whoever it can see.
@@ -477,7 +494,17 @@ func _chase(delta: float, free_players: Array[Node3D]) -> void:
 
 func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	_agent.target_position = goal
-	var next := _agent.get_next_path_position()
+	# Once we've stepped past a point, keep heading for the one after it until
+	# the agent catches up (else at the 0.1 m edge we'd flip back and forth).
+	var agent_next := _agent.get_next_path_position()  # also (re)computes the path
+	var idx := maxi(_agent.get_current_navigation_path_index(), _skip_to if _skip_goal == goal else -1)
+	var path := _agent.get_current_navigation_path()
+	var next := steer_point(global_position, path[idx] if idx < path.size() else agent_next, path, idx)
+	for i in range(idx, path.size()):
+		if path[i] == next:
+			_skip_to = i
+			_skip_goal = goal
+			break
 	var dir := next - global_position
 	dir.y = 0.0
 	if dir.length() < 0.05:  # navmesh not ready yet: head straight there
@@ -489,6 +516,21 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	if dir.length_squared() > 0.01:
 		_face(global_position + dir, delta)
 
+
+
+## Pure: where to steer, from the agent's next path point. The agent only moves
+## past a point once within path_desired_distance in 3D, and path points sit
+## about 0.5 m above our feet, so standing on one it can still report it as
+## "next" (K11). Then steer for the point after it instead of straight at the
+## goal, which walks into walls. `index` is the current path index.
+static func steer_point(pos: Vector3, next: Vector3, path: PackedVector3Array, index: int) -> Vector3:
+	if Vector2(next.x - pos.x, next.z - pos.z).length() >= 0.1:
+		return next
+	for i in range(index + 1, path.size()):
+		var p := path[i]
+		if Vector2(p.x - pos.x, p.z - pos.z).length() >= 0.1:
+			return p
+	return next
 
 func _face(point: Vector3, delta: float) -> void:
 	var d := point - global_position

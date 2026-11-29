@@ -40,6 +40,21 @@ const ALARM_TEXT := "A civilian alerted security!"
 ## Mobile phones (#205).
 const MOBILE_ALARM_TEXT := "Someone called the police on a mobile phone!"
 const SNEAK_DELAY := 12.0
+## Temperaments (Phase 6): how a civilian reacts, picked per layout seed so each
+## heist's crowd differs but every peer agrees. Unmasked crew can read them while
+## casing (crowd_read.gd).
+##   calm:    as always: a full meter runs to a guard or a phone.
+##   nervous: the meter fills faster, but a full meter makes them scream and
+##            cower (guards within SCREAM_RADIUS come to look) instead of reporting.
+##   bold:    the meter fills faster and they run to report faster.
+##   nosy:    walks over to look at loud noises (NOSY_MIN_RADIUS and up).
+const TEMPERAMENTS: Array[String] = ["calm", "nervous", "bold", "nosy"]
+const SCREAM_RADIUS := 9.0
+const NOSY_MIN_RADIUS := 5.0  # a walk (3 m) isn't interesting; a sprint (9 m) or a door is
+const NOSY_LOOK_TIME := 5.0
+## A scream: cowering this long, then back to normal (without an alarm).
+const SCREAM_RECOVER := 9.0
+const SCREAM_ALARM_TEXT := "A screaming customer alerted a guard!"
 const WATCH_RANGE := 4.0
 
 var heist: Node
@@ -86,10 +101,17 @@ var _home := Vector3.ZERO
 var _wp := 0
 var _pause := 0.0
 var _agent: NavigationAgent3D
+var _skip_to := -1  # host: path index steer_point moved on to (K11)
+var _skip_goal := Vector3.INF
 var _body: MeshInstance3D
 var _label: Label3D
 var _rng := RandomNumberGenerator.new()
 var _noticed: Array[int] = []  # host: crew members this civilian has half-noticed
+## Synced (set by the host from the layout seed): one of TEMPERAMENTS.
+var temperament := "calm"
+var _curious_point = null  # host: a noise a nosy civilian is going to look at
+var _curious_left := 0.0
+var _scream_left := 0.0  # host: cowering after a scream (no alarm), then back to IDLE
 
 
 func _ready() -> void:
@@ -133,8 +155,9 @@ func _ready() -> void:
 	add_child(_agent)
 
 	net_position = position
+	_pick_temperament()
 	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness", ".:surrendered",
-		".:frisked", ".:phone_taken", ".:sneaking_call"])
+		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament"])
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
@@ -160,13 +183,80 @@ func reset() -> void:
 	_noticed.clear()
 	_wp = 0
 	_pause = 0.0
+	_curious_point = null
+	_scream_left = 0.0
+	_pick_temperament()
+
+
+## Host: this layout's temperament (on creation, since a new layout builds new
+## civilians, and on every reset).
+func _pick_temperament() -> void:
+	if heist != null and multiplayer.is_server() and not staff:
+		temperament = temperament_for(int(heist.get("layout_seed")), name)
+
+
+## Pure: the temperament of civilian `who` in layout `layout_seed`. Seed 0 (the
+## original layout: tests, scripted dev runs) keeps everyone calm, as drill jams do.
+static func temperament_for(layout_seed: int, who: String) -> String:
+	if layout_seed == 0:
+		return "calm"
+	return TEMPERAMENTS[absi(hash("%s:%d" % [who, layout_seed])) % TEMPERAMENTS.size()]
+
+
+## Running to report: bold people are quicker.
+func run_speed() -> float:
+	return RUN_SPEED * (1.3 if temperament == "bold" else 1.0)
+
+
+## Pure: how much faster (< 1) or slower the witness meter fills.
+static func witness_factor(t: String) -> float:
+	match t:
+		"nervous":
+			return 0.6
+		"bold":
+			return 0.75
+	return 1.0
+
+
+## Host, from heist.make_noise: a nosy civilian goes to have a look. Like the
+## guards, `through_walls` false means a wall in between muffles it.
+func hear(point: Vector3, radius: float, through_walls := true) -> void:
+	if temperament != "nosy" or radius < NOSY_MIN_RADIUS or cstate != CState.IDLE:
+		return
+	if global_position.distance_to(point) > radius:
+		return
+	if not through_walls and is_inside_tree():
+		var q := PhysicsRayQueryParameters3D.create(point + Vector3(0, 1.0, 0), global_position + Vector3(0, 1.0, 0), DoorSwing.SIGHT_MASK)
+		if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			return
+	_curious_point = point
+	_curious_left = NOSY_LOOK_TIME
+
+
+## Host: a nervous civilian's full meter: a scream. A guard who can see them
+## raises the alarm at once; otherwise guards in earshot come to look, and the
+## civilian cowers for SCREAM_RECOVER before calming down.
+func _scream() -> void:
+	cstate = CState.PANIC
+	witness = 0.0
+	velocity = Vector3.ZERO
+	_scream_left = SCREAM_RECOVER
+	heist.heist_event.emit("civilian_screamed", {"civilian": str(name)})
+	for g in heist.get_guards():
+		if is_instance_valid(g) and not g.is_down() \
+				and g.global_position.distance_to(global_position) <= SCREAM_RADIUS \
+				and g.sees(global_position + Vector3(0, 1.2, 0)):
+			heist.raise_alarm(SCREAM_ALARM_TEXT)
+			return
+	heist.make_noise(global_position, SCREAM_RADIUS)
 
 
 # --- Hostage hooks (#55) -------------------------------------------------------------
 
-## Seconds to fill the meter: WITNESS_TIME on Normal, per the tier otherwise.
+## Seconds to fill the meter: WITNESS_TIME on Normal, per the tier otherwise,
+## and quicker for nervous and bold people.
 func witness_time() -> float:
-	return float(Difficulty.value(Difficulty.of(heist), "witness"))
+	return float(Difficulty.value(Difficulty.of(heist), "witness")) * witness_factor(temperament)
 
 
 ## Host: `by` grabbed them (0 = let go).
@@ -319,18 +409,21 @@ func _think(delta: float, seen: int) -> void:
 					heist.heist_event.emit("witnessed", {"civilian": str(name), "on": seen})
 				_face(heist.get_player(seen).global_position, delta)
 				if witness >= 1.0:
-					cstate = CState.RUN
+					_meter_full()
 				return
 			if _body_seen:  # someone out cold or tied up (#185)
 				cstate = CState.WITNESS
 				witness = minf(1.0, witness + delta / witness_time())
 				if witness >= 1.0:
-					cstate = CState.RUN
+					_meter_full()
 				return
 			if cstate == CState.WITNESS:
 				witness = maxf(0.0, witness - delta * DRAIN_RATE)
 				if witness <= 0.0:
 					cstate = CState.IDLE
+				return
+			if _curious_point != null:
+				_step_curious(delta)
 				return
 			_wander(delta)
 		CState.RUN:
@@ -342,6 +435,32 @@ func _think(delta: float, seen: int) -> void:
 			_step_call(delta)
 		CState.PANIC:
 			velocity = Vector3.ZERO
+			if _scream_left > 0.0:  # cowering after a scream; the alarm case returned above
+				_scream_left -= delta
+				if _scream_left <= 0.0:
+					cstate = CState.IDLE
+
+
+## A full witness meter: report it, or (nervous) scream.
+func _meter_full() -> void:
+	if temperament == "nervous":
+		_scream()
+	else:
+		cstate = CState.RUN
+
+
+## Nosy: walk over to the noise, look around, then carry on.
+func _step_curious(delta: float) -> void:
+	var p: Vector3 = _curious_point
+	if Vector2(global_position.x - p.x, global_position.z - p.z).length() > 1.5:
+		_move_to(p, WALK_SPEED, delta)
+		_curious_left -= delta * 0.25  # don't walk forever towards somewhere unreachable
+	else:
+		velocity = Vector3.ZERO
+		rotation.y += delta * 0.9
+		_curious_left -= delta
+	if _curious_left <= 0.0:
+		_curious_point = null
 
 
 func _wander(delta: float) -> void:
@@ -380,7 +499,7 @@ func _run_to_guard(delta: float) -> void:
 			call_left = phone.CALL_TIME
 			velocity = Vector3.ZERO
 			return
-		_move_to(phone.global_position, RUN_SPEED, delta)
+		_move_to(phone.global_position, run_speed(), delta)
 		return
 	if guard == null and any_guards:
 		cstate = CState.PANIC  # nobody left to tell
@@ -391,7 +510,7 @@ func _run_to_guard(delta: float) -> void:
 		heist.raise_alarm(ALARM_TEXT, reporting_on)
 		cstate = CState.PANIC
 		return
-	_move_to(guard.global_position, RUN_SPEED, delta)
+	_move_to(guard.global_position, run_speed(), delta)
 
 
 func _start_mobile_call() -> void:
@@ -452,7 +571,17 @@ func _flat_dist(p: Vector3) -> float:
 
 func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	_agent.target_position = goal
-	var next := _agent.get_next_path_position()
+	# Once we've stepped past a point, keep heading for the one after it until
+	# the agent catches up (else at the 0.1 m edge we'd flip back and forth).
+	var agent_next := _agent.get_next_path_position()  # also (re)computes the path
+	var idx := maxi(_agent.get_current_navigation_path_index(), _skip_to if _skip_goal == goal else -1)
+	var path := _agent.get_current_navigation_path()
+	var next := steer_point(global_position, path[idx] if idx < path.size() else agent_next, path, idx)
+	for i in range(idx, path.size()):
+		if path[i] == next:
+			_skip_to = i
+			_skip_goal = goal
+			break
 	var dir := next - global_position
 	dir.y = 0.0
 	if dir.length() < 0.05:  # navmesh not ready yet: head straight there
@@ -465,6 +594,21 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	if dir.length_squared() > 0.01:
 		_face(global_position + dir, delta)
 
+
+
+## Pure: where to steer, from the agent's next path point. The agent only moves
+## past a point once within path_desired_distance in 3D, and path points sit
+## about 0.5 m above our feet, so standing on one it can still report it as
+## "next" (K11). Then steer for the point after it instead of straight at the
+## goal, which walks into walls. `index` is the current path index.
+static func steer_point(pos: Vector3, next: Vector3, path: PackedVector3Array, index: int) -> Vector3:
+	if Vector2(next.x - pos.x, next.z - pos.z).length() >= 0.1:
+		return next
+	for i in range(index + 1, path.size()):
+		var p := path[i]
+		if Vector2(p.x - pos.x, p.z - pos.z).length() >= 0.1:
+			return p
+	return next
 
 func _face(point: Vector3, delta: float) -> void:
 	var d := point - global_position

@@ -78,8 +78,14 @@ msgstr "Un écarteur hydraulique l'ouvre en silence"
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
 
+msgid "A screaming customer alerted a guard!"
+msgstr ""
+
 msgid "A security camera spotted the crew!"
 msgstr "Une caméra de sécurité a repéré l'équipe !"
+
+msgid "AAAAH! Robbers!"
+msgstr ""
 
 #, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
@@ -143,6 +149,9 @@ msgstr "Noir"
 msgid "Black out a camera with the EMP or the jammer."
 msgstr "Aveuglez une caméra avec l'IEM ou le brouilleur."
 
+msgid "Bold — notices fast, runs to report fast"
+msgstr ""
+
 msgid "Bolt cutters"
 msgstr "Coupe-boulons"
 
@@ -200,6 +209,9 @@ msgstr "ÉQUIPE"
 
 msgid "CREW WINS"
 msgstr "L'ÉQUIPE GAGNE"
+
+msgid "Calm — sees a crime, goes and tells a guard"
+msgstr ""
 
 #, c-format
 msgid "Camera jammed (%d s)"
@@ -628,6 +640,9 @@ msgstr "Heist Roulette envoie des rapports de plantage pour nous aider à corrig
 msgid "Help!"
 msgstr "À l'aide !"
 
+msgid "Help! HELP!"
+msgstr ""
+
 msgid "Hey! Stop right there!"
 msgstr "Hé ! Pas un geste !"
 
@@ -958,6 +973,9 @@ msgstr "Des crochets l'ouvrent en silence"
 msgid "Neon"
 msgstr "Néon"
 
+msgid "Nervous — screams if they see a crime: a guard in sight raises the alarm"
+msgstr ""
+
 #, c-format
 msgid "Next job: %s"
 msgstr "Casse suivant : %s"
@@ -976,6 +994,9 @@ msgstr "Personne n'a besoin d'être blessé !"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Nosy — comes over to look at any loud noise"
+msgstr ""
 
 msgid "Not connected"
 msgstr "Non connecté"
@@ -1324,6 +1345,9 @@ msgstr "Fumigène"
 
 msgid "Somebody call the cops!"
 msgstr "Appelez la police !"
+
+msgid "Somebody do something!"
+msgstr ""
 
 msgid "Someone called the police on a mobile phone!"
 msgstr ""

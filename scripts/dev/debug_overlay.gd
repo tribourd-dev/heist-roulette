@@ -126,7 +126,8 @@ func npc_states() -> PackedStringArray:
 	var out := PackedStringArray()
 	for n in _npcs():
 		var tag := " STUCK" if is_stuck(n) else ""
-		out.append("%s %s%s (%.1f, %.1f)%s" % [n.name, state_of(n),
+		var temper: String = " " + n.temperament if n.get("temperament") != null else ""
+		out.append("%s %s%s%s (%.1f, %.1f)%s" % [n.name, state_of(n), temper,
 			" sus %.2f" % n.suspicion if n.get("suspicion") != null else "",
 			n.global_position.x, n.global_position.z, tag])
 	return out
