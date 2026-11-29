@@ -396,6 +396,34 @@ func surface_at(point: Vector3) -> String:
 	return OUTDOOR_SURFACE
 
 
+## Where officers come in during the police assault (#226): floor points, already
+## mirrored, at least 12 m from the van's green zone. None by default (training).
+func police_entries() -> Array[Vector3]:
+	return []
+
+
+## Host and every peer: the assault started: kick in any breach gaps.
+func open_breaches() -> void:
+	for b in find_children("Breach*", "StaticBody3D", true, false):
+		b.collision_layer = 0
+		b.visible = false
+
+
+## A breach (#226): a door-sized gap in a wall, baked into the navmesh as open
+## floor, but shut by a blocker (not part of the navmesh) until the assault.
+func _add_breach(n: String, center: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Breach" + n
+	body.position = _m(center)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	_visual_box(body, Vector3.ZERO, size, Color(0.45, 0.42, 0.4))
+	add_child(body, true)
+
+
 func _wall_x(z: float, x1: float, x2: float) -> void:
 	_box(_nav, "Wall", Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T), C_WALL)
 	_note_wall(Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T))

@@ -43,6 +43,12 @@ func display_name() -> String:
 	return I18n.pack("The Golden Ace")  # translated where shown
 
 
+## The police assault (#226): the staff door and the security office (the main
+## entrance is too close to the van).
+func police_entries() -> Array[Vector3]:
+	return [_m(Vector3(-11, 0, -1.5)), _m(Vector3(-15, 0, -19))]
+
+
 func brief() -> Array[String]:
 	return BRIEF
 
