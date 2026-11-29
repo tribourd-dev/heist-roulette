@@ -59,6 +59,12 @@ Everyone starts **staging at the van**: guards are idle until the host holds E o
 - **The count room** is a keycard door, then **lasers** in front of two heavy carts. The laptop on the security panel turns the cameras *and* the lasers off; an EMP darkens them for 20 s.
 - **Hostages** go in the staff room.
 
+**Ironclad Depot** (`depot`):
+- **The yard**: an open yard with a chained gate (bolt cutters, or force it), a guard booth, a yard camera, and guards on patrol.
+- **The trucks**: three armoured trucks in the garage, and **only one is loaded**. The **hydraulic spreader** opens one quietly (10 s); the drill opens one loudly (12 s); or walk the **driver** to his own truck (10 s, trips the alarm).
+- **The office**: the **dispatch board** there tells everyone which truck it is (2 s).
+- **Hostages** go in the break room.
+
 **Every heist is a little different.** The tier sign under the job board sets the difficulty (Easy, Normal or Hard: detection speed, police timer, an extra guard on Hard, the payout). Each Play again picks a new **layout**: other guard routes, where the best loot is, and sometimes the whole target mirrored left to right. The results screen shows the layout number; replay one with `--seed=N`.
 
 **More tools** (on the second row of the rack):
