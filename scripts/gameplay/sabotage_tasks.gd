@@ -14,6 +14,15 @@ const BY_LEVEL := {
 		"Make sure the drill never reaches the vault.",
 		"Leave a tool somewhere the crew won't find it.",
 	],
+	"jewelry": [
+		"Smash a display case: the alarm goes off at once.",
+		"Make sure the bolt cutters never reach the gate (force it instead: it's loud).",
+		"Make sure the glass cutter stays at the van.",
+		"Grab the manager: it trips the alarm.",
+		"Make sure the drill never reaches the safe.",
+		"Get an innocent crew member tied up.",
+		"Make the crew wait at the van (be the last one there).",
+	],
 }
 
 

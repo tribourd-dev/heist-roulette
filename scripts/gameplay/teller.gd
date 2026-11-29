@@ -12,6 +12,10 @@ extends CharacterBody3D
 ##   the grabber for objectives only) and emits teller_grabbed.
 ## - She doesn't use the escort's hand slot, can't be tied, and guards ignore her.
 ## - The level spawns her on every peer; the host simulates and syncs her.
+##
+## A *keyholder* in general (levels + hostages spec): the Jewelry Store's manager
+## is the same NPC with another name, open time and alarm text, who opens the
+## safe instead (set `opens` to an obstacle with is_open() / open_by_keyholder()).
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -24,6 +28,16 @@ const SPEED := 4.5
 const VAULT_RANGE := 2.5
 const OPEN_TIME := 20.0
 const ALARM_TEXT := "The teller hit the panic button!"
+
+# --- Set by the level before _ready (defaults: the bank's teller) ------------------
+## Interact target and what players call her ("Grab the teller").
+var interact_id := "teller"
+var role_name := "teller"
+var open_time := OPEN_TIME
+var alarm_text := ALARM_TEXT
+## The obstacle she opens, or null for the bank's vault (heist.gd's vault rules).
+var opens: Node3D = null
+var color := Color(0.85, 0.85, 0.9)  # bank-uniform grey-white
 
 # --- Synced (host -> everyone) ---------------------------------------------------
 ## Peer escorting her, or 0.
@@ -48,7 +62,7 @@ func _ready() -> void:
 	_home = position
 	collision_layer = 2  # same as players: solid, and hit by the interact ray
 	collision_mask = 1
-	set_meta("interact_id", "teller")
+	set_meta("interact_id", interact_id)
 
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -65,12 +79,12 @@ func _ready() -> void:
 	body.mesh = mesh
 	body.position.y = 0.85
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.85, 0.85, 0.9)  # bank-uniform grey-white
+	mat.albedo_color = color
 	body.material_override = mat
 	add_child(body)
 
 	var tag := Label3D.new()
-	tag.text = "TELLER"
+	tag.text = role_name.to_upper()
 	tag.position.y = 2.0
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.font_size = 64
@@ -93,11 +107,11 @@ func reset() -> void:
 # --- Interaction provider -----------------------------------------------------------
 
 func get_interaction(target: String, peer: int) -> Dictionary:
-	if target != "teller" or heist == null or not heist.is_active():
+	if target != interact_id or heist == null or not heist.is_active():
 		return {}
 	if escorted_by != 0 or (grabbing_by != 0 and grabbing_by != peer):
 		return {}
-	return {"prompt": "Grab the teller", "time": GRAB_TIME, "hold_action": "grab"}
+	return {"prompt": "Grab the " + role_name, "time": GRAB_TIME, "hold_action": "grab"}
 
 
 ## The teller has no one-shot interactions (see hold_action).
@@ -123,8 +137,8 @@ func request_action_end() -> void:
 func hold_status(peer: int) -> Dictionary:
 	if escorted_by == peer:
 		if opening > 0.0:
-			return {"prompt": "The teller is opening the vault… keep holding E", "progress": opening}
-		return {"prompt": "Escorting the teller — bring her to the vault", "progress": 0.0}
+			return {"prompt": "The %s is opening the %s… keep holding E" % [role_name, _lock_name()], "progress": opening}
+		return {"prompt": "Escorting the %s — bring them to the %s" % [role_name, _lock_name()], "progress": 0.0}
 	if grabbing_by == peer:
 		return {"prompt": "Grabbing the teller…", "progress": grab_progress}
 	return {}
@@ -133,7 +147,7 @@ func hold_status(peer: int) -> Dictionary:
 # --- Host logic -----------------------------------------------------------------------
 
 func _start(peer: int, kind: String) -> void:
-	if kind != "grab" or get_interaction("teller", peer).is_empty():
+	if kind != "grab" or get_interaction(interact_id, peer).is_empty():
 		return
 	grabbing_by = peer
 	grab_progress = 0.0
@@ -175,7 +189,7 @@ func _step_grab(delta: float) -> void:
 	grab_progress = 0.0
 	if not _alarm_tripped:
 		_alarm_tripped = true
-		heist.raise_alarm(ALARM_TEXT, escorted_by)
+		heist.raise_alarm(alarm_text, escorted_by)
 		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
 
 
@@ -187,15 +201,19 @@ func _step_escort(delta: float) -> void:
 		return
 	_follow(escort.global_position, delta)
 
-	var vault: Vector3 = heist.vault_door_position()
+	var vault: Vector3 = opens.global_position if opens else heist.vault_door_position()
 	var both_near := _flat_dist(escort.global_position, vault) <= VAULT_RANGE \
 		and _flat_dist(global_position, vault) <= VAULT_RANGE
-	if heist.vault_open or not both_near:
+	var already: bool = opens.is_open() if opens else heist.vault_open
+	if already or not both_near:
 		opening = 0.0
 		return
-	opening = minf(1.0, opening + delta / OPEN_TIME)
+	opening = minf(1.0, opening + delta / open_time)
 	if opening >= 1.0:
-		heist.open_vault_by_teller(escorted_by)
+		if opens:
+			opens.open_by_keyholder(escorted_by)
+		else:
+			heist.open_vault_by_teller(escorted_by)
 		opening = 0.0
 
 
@@ -232,6 +250,10 @@ func _release() -> void:
 	opening = 0.0
 	_grab_t = 0.0
 	velocity = Vector3.ZERO
+
+
+func _lock_name() -> String:
+	return str(opens.get("lock_name")) if opens else "vault"
 
 
 func _sender() -> int:

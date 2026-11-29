@@ -37,6 +37,8 @@ var alarm_lights: Array[OmniLight3D] = []
 ## interact_id -> the node players aim at ("vault", "panel", "office_door", ...).
 var obstacles := {}
 var van_door: Area3D
+## The NPC who opens this level's big lock when escorted to it (teller.gd), or null.
+var keyholder: Node3D
 
 var _nav: NavigationRegion3D
 var _materials := {}
@@ -55,6 +57,14 @@ func display_name() -> String:
 ## The job brief (#47): what the target involves, never naming a tool.
 func brief() -> Array[String]:
 	return []
+
+
+## Crew objectives that make sense here (Objectives.POOL ids). Default: all.
+func objective_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for id: String in Objectives.POOL:
+		ids.append(id)
+	return ids
 
 
 ## Walls, cover, obstacles, guards, cameras, loot and NPCs. The navmesh region
@@ -125,15 +135,21 @@ func _add_camera(n: String, pos: Vector3, yaw: float) -> void:
 	cameras.append(c)
 
 
-func _add_loot(n: String, pos: Vector3, value: int, kind: String) -> void:
+## A loot bag. `light`: jewelry (no slowdown). `locked`: behind an obstacle,
+## which unlocks it (Obstacle.locked_bags).
+func _add_loot(n: String, pos: Vector3, value: int, kind: String, light := false, locked := false):
 	var bag = LootScript.new()
 	bag.name = n
 	bag.heist = heist
 	bag.value = value
 	bag.kind = kind
+	bag.light = light
+	bag.starts_locked = locked
+	bag.locked = locked
 	bag.position = pos
 	add_child(bag)
 	bags.append(bag)
+	return bag
 
 
 func _add_alarm_light(pos: Vector3) -> void:
@@ -150,6 +166,26 @@ func _add_alarm_light(pos: Vector3) -> void:
 func _add_obstacle(id: String, n: String, center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
 	var body := _box(self, n, center, size, color)
 	body.set_meta("interact_id", id)
+	obstacles[id] = body
+	return body
+
+
+## Registers a scripted obstacle (scripts/gameplay/obstacles/): `body` gets its
+## name, shape, mesh and interact id, and is added to obstacles.
+func _add_scripted_obstacle(body: StaticBody3D, id: String, n: String, center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
+	body.name = n
+	body.position = center
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	var mesh := _visual_box(body, Vector3.ZERO, size, color)
+	mesh.name = "Mesh"
+	body.set_meta("interact_id", id)
+	body.set("interact_id", id)
+	body.set("heist", heist)
+	add_child(body, true)
 	obstacles[id] = body
 	return body
 

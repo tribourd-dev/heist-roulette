@@ -135,3 +135,14 @@ func test_job_board() -> void:
 		assert_string_starts_with(info.prompt, "Next job: ")
 	else:
 		assert_eq(info, {}, "nothing to pick with one target")
+
+
+func test_level_syncs_wait_for_each_peer() -> void:
+	var heist := _heist()
+	var syncs: Array[MultiplayerSynchronizer] = heist._level_syncs()
+	assert_gt(syncs.size(), 0)
+	for sync in syncs:
+		assert_false(sync.public_visibility, "%s hidden until the peer has built the level" % sync.get_parent().name)
+	heist.set_level("bank")
+	for sync in heist._level_syncs():
+		assert_false(sync.public_visibility, "and again after a switch")

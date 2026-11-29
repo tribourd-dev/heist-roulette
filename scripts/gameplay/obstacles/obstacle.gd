@@ -1,0 +1,93 @@
+class_name Obstacle
+extends StaticBody3D
+## Base for a level obstacle that opens once (levels + hostages spec): a solid
+## box players aim at, and its own interaction provider, so a new kind of
+## obstacle needs no code in heist.gd.
+##
+## The level creates it with Level._add_scripted_obstacle(), which sets the
+## shape, a "Mesh" child, `interact_id` and `heist`. Subclasses override
+## _offer() (what to show the player) and _use() (what happens on the host).
+## `open` is synced; open obstacles are walk-through and offer nothing.
+## Loot listed in `locked_bags` unlocks when it opens. Play again closes it.
+
+const NetUtil := preload("res://scripts/net_util.gd")
+const INTERACT_RANGE := 3.5  # heist.gd's
+
+var interact_id := ""
+var heist: Node
+## Loot bags behind this obstacle: locked until it opens.
+var locked_bags: Array = []
+
+# Synced
+var open := false
+
+
+func _ready() -> void:
+	add_to_group("interaction_providers")
+	collision_layer = 1
+	NetUtil.add_sync(self, [".:open"])
+
+
+func reset() -> void:
+	open = false
+	for b in locked_bags:
+		b.locked = true
+
+
+## Is it open? (A keyholder asks this.)
+func is_open() -> bool:
+	return open
+
+
+# --- Interaction provider -------------------------------------------------------------
+
+func get_interaction(target: String, peer: int) -> Dictionary:
+	if target != interact_id or open or heist == null or not heist.is_active() or heist.is_cuffed(peer):
+		return {}
+	return _offer(peer)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_interact(target: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var info := get_interaction(target, sender)
+	var p: Node3D = heist.get_player(sender) if heist else null
+	if p == null or info.is_empty() or info.get("info_only", false):
+		return
+	if Vector2(p.global_position.x, p.global_position.z).distance_to(
+			Vector2(global_position.x, global_position.z)) > INTERACT_RANGE + 1.0:
+		return
+	_use(sender)
+
+
+# --- For subclasses -------------------------------------------------------------------
+
+## {prompt, time, [hint], [info_only]} for `peer`, who is free and the obstacle is shut.
+func _offer(_peer: int) -> Dictionary:
+	return {}
+
+
+## Host: `peer` finished the interaction (already checked).
+func _use(_peer: int) -> void:
+	pass
+
+
+## Host: open it and unlock what it guarded.
+func _open() -> void:
+	open = true
+	for b in locked_bags:
+		b.locked = false
+
+
+func _process(_delta: float) -> void:
+	collision_layer = 0 if open else 1
+	var mesh := get_node_or_null("Mesh") as Node3D
+	if mesh:
+		mesh.visible = not open
+
+
+func _sender() -> int:
+	var id := multiplayer.get_remote_sender_id()
+	return id if id != 0 else multiplayer.get_unique_id()

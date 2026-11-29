@@ -67,8 +67,9 @@ static func payload_for(peer: int, deal: Dictionary, level_id: String) -> Dictio
 
 ## Objectives.deal(), with an optional forced saboteur (peer id, or -1 for none).
 ## A forced id that isn't in the game means no saboteur.
-static func deal_with(player_ids: Array[int], forced: int, rng: RandomNumberGenerator) -> Dictionary:
-	var deal := Objectives.deal(player_ids, rng)
+static func deal_with(player_ids: Array[int], forced: int, rng: RandomNumberGenerator,
+		allowed: Array[String] = []) -> Dictionary:
+	var deal := Objectives.deal(player_ids, rng, allowed)
 	if forced == NOT_FORCED:
 		return deal
 	var saboteur := forced if forced in player_ids else -1
@@ -77,7 +78,7 @@ static func deal_with(player_ids: Array[int], forced: int, rng: RandomNumberGene
 	if natural != -1 and natural != saboteur:
 		# The randomly picked saboteur is crew after all: give them an unused objective.
 		for id in Objectives.POOL:
-			if not id in objectives.values():
+			if not id in objectives.values() and (allowed.is_empty() or id in allowed):
 				objectives[natural] = id
 				break
 	objectives.erase(saboteur)
@@ -105,7 +106,7 @@ func _on_heist_started() -> void:
 	ids.sort()
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_deal = deal_with(ids, Network.dev_saboteur, rng)
+	_deal = deal_with(ids, Network.dev_saboteur, rng, _objective_ids())
 	_left.clear()
 	if Network.dev_log_positions:
 		print("[roles] saboteur=%d" % _deal.saboteur)
@@ -149,6 +150,14 @@ func _send_role(peer: int, payload: Dictionary) -> void:
 func _clear() -> void:
 	_deal = {}
 	_left.clear()
+
+
+## The loaded level's objective ids, or [] (the whole pool).
+func _objective_ids() -> Array[String]:
+	var lvl = _level.get("level") if _level else null
+	if lvl != null and lvl.has_method("objective_ids"):
+		return lvl.objective_ids()
+	return []
 
 
 func _level_id() -> String:

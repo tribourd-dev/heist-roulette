@@ -5,8 +5,9 @@ extends RefCounted
 
 const ALL := {
 	"bank": preload("res://scripts/levels/bank_level.gd"),
+	"jewelry": preload("res://scripts/levels/jewelry_level.gd"),
 }
-const ORDER: Array[String] = ["bank"]
+const ORDER: Array[String] = ["bank", "jewelry"]
 const DEFAULT := "bank"
 
 

@@ -10,6 +10,10 @@ extends Node
 ##   5. grab the teller and walk her to the vault (guards parked: the grab trips
 ##      the alarm, and they'd catch the escort before the 20 s opening is done)
 ## It ends with the vault open both ways.
+##
+## With --level=jewelry it runs the Jewelry Store instead: bolt cutters -> gate,
+## glass cutter -> a case (and its bag to the van), lockpicks -> office, laptop ->
+## panel, drill -> safe, restart, the manager opens the safe, a smashed case.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
@@ -29,6 +33,9 @@ static func start(parent: Node, heist: Node, me: Node3D) -> void:
 
 func _run() -> void:
 	await _wait(1.0)
+	if _heist.level_id == "jewelry":
+		await _run_jewelry()
+		return
 	await _use_tool("lockpicks", "office_door", Vector3(-8, 0.1, -8.6))
 	_say("1 lockpicks -> office door: open=%s" % _heist.office_door_open)
 	await _use_tool("laptop", "panel", Vector3(-8, 0.1, -20.5))
@@ -57,7 +64,77 @@ func _use_tool(tool: String, target: String, stand: Vector3) -> void:
 			await _teleport(Vector3(t.global_position.x - 1.0, 0.1, t.global_position.z))
 			_heist.request_interact("item:" + t.name)
 	await _teleport(stand)
-	_heist.request_interact(target)
+	_interact(target)
+
+
+## Scripted obstacles (gate, cases, safe) are their own providers; the rest is heist.gd.
+func _interact(target: String) -> void:
+	var o = _heist.level.obstacles.get(target)
+	if o is Obstacle:
+		o.request_interact(target)
+	else:
+		_heist.request_interact(target)
+
+
+func _run_jewelry() -> void:
+	var obstacles: Dictionary = _heist.level.obstacles
+	await _use_tool("bolt_cutters", "gate", Vector3(0, 0.1, 1.2))
+	_say("1 bolt cutters -> gate: open=%s state=%s" % [obstacles.gate.open, _state()])
+	await _use_tool("glass_cutter", "case:0", Vector3(-6, 0.1, -5.8))
+	_heist.request_drop()
+	await _teleport(Vector3(-6, 0.1, -5.9))
+	_heist.request_interact("item:Jewel0")
+	var bag = _heist.carried_bag(1)
+	_say("2 glass cutter -> case: open=%s alarm=%s carrying=%s light=%s" % [
+		obstacles["case:0"].open, _heist.is_alarm(), bag != null, bag != null and bag.light])
+	await _teleport(Vector3(0, 0.1, 5.5))
+	await _wait(0.3)
+	_say("2b at the van: cash=$%d" % _heist.cash)
+	await _use_tool("lockpicks", "office_door", Vector3(5, 0.1, -10.8))
+	_say("3 lockpicks -> office door: open=%s" % _heist.office_door_open)
+	await _use_tool("laptop", "panel", Vector3(3, 0.1, -16.5))
+	_say("4 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
+	await _use_tool("drill", "safe", Vector3(8, 0.1, -15.8))
+	_say("5 drill -> safe: open=%s state=%s" % [obstacles.safe.open, _state()])
+	var drilled: bool = obstacles.safe.open
+
+	_heist.restart_heist()
+	await _wait(0.3)
+	_heist.start_heist()
+	obstacles = _heist.level.obstacles
+	_say("6 restart: gate=%s case0=%s safe=%s Jewel0 locked=%s" % [
+		obstacles.gate.open, obstacles["case:0"].open, obstacles.safe.open, _heist.level.bags[0].locked])
+
+	var by_manager := await _keyholder_route(Vector3(6.5, 0.1, -13.4), [Vector3(8, 0.1, -16.2)],
+		func() -> bool: return obstacles.safe.open)
+	_say("7 manager -> safe: open=%s alarm=%s" % [obstacles.safe.open, _heist.alarm_reason])
+	if _heist.carried_item(1) != null:
+		_heist.request_drop()
+	await _teleport(Vector3(0, 0.1, -6.3))
+	_interact("case:1")
+	_say("8 smash case: open=%s state=%s" % [obstacles["case:1"].open, _state()])
+	_say("done: safe opened by drill=%s, by manager=%s" % [drilled, by_manager])
+
+
+## Grab the keyholder from `stand`, walk `path`, hold until `is_open` says so.
+func _keyholder_route(stand: Vector3, path: Array, is_open: Callable) -> bool:
+	for g in _heist._guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	var k: Node3D = _heist.get_teller()
+	await _teleport(stand)
+	k.request_action_start("grab", 0)
+	await _wait(k.GRAB_TIME + 0.2)
+	_say("   grabbed the %s: escorted_by=%d state=%s" % [k.role_name, k.escorted_by, _state()])
+	for p in path:
+		await _walk_to(p)
+	var t := 0.0
+	while not is_open.call() and t < k.open_time + 3.0 and k.escorted_by == 1:
+		await _wait(0.5)
+		t += 0.5
+	k.request_action_end()
+	for g in _heist._guards:
+		g.process_mode = Node.PROCESS_MODE_INHERIT
+	return is_open.call()
 
 
 ## Grab the teller, walk her to the vault door, hold until she opens it. True if she did.

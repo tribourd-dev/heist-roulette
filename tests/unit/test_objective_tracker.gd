@@ -141,3 +141,20 @@ func test_results_cover_every_assigned_peer() -> void:
 	var r: Dictionary = tracker.results({"state": ESCAPED, "escaped_ids": [A, B]},
 		{A: "vault_cracker", B: "panel_pro"}, [A, B])
 	assert_eq(r, {A: true, B: false})
+
+
+func test_jewel_runner_needs_three_jewelry_bags() -> void:
+	for i in 2:
+		_rec("bag_secured", {"by": A, "bag": "Jewel%d" % i, "kind": "jewelry", "value": 2000, "max_value": 4000})
+	_rec("bag_secured", {"by": A, "bag": "Safe0", "kind": "safe", "value": 4000, "max_value": 4000})
+	assert_false(_ok("jewel_runner", A), "safe cash isn't jewelry")
+	_rec("bag_secured", {"by": A, "bag": "Jewel2", "kind": "jewelry", "value": 3000, "max_value": 4000})
+	assert_true(_ok("jewel_runner", A))
+	assert_false(_ok("jewel_runner", B))
+
+
+func test_case_smasher() -> void:
+	_rec("case_cut", {"by": B, "case": "case:0"})
+	assert_false(_ok("case_smasher", B), "cutting it quietly doesn't count")
+	_rec("case_smashed", {"by": A, "case": "case:1"})
+	assert_true(_ok("case_smasher", A))

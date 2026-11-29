@@ -219,7 +219,7 @@ func _physics_process(delta: float) -> void:
 	var tied := _is_tied(id)
 	var free := not (caught or held or tied)
 	# Loot slows you and blocks sprint/jump; drop (G) and throw (Q) work on anything you hold.
-	var carrying: bool = _heist != null and _heist.carried_bag(id) != null
+	var carrying: bool = _heist != null and _heist.carrying_heavy(id)
 	var holding: bool = _heist != null and _heist.carried_item(id) != null
 	var mouse_captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var controls_active := mouse_captured and may_move and free
