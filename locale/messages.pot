@@ -35,6 +35,10 @@ msgstr ""
 msgid "A civilian alerted security!"
 msgstr ""
 
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "A civilian called the police!"
+msgstr ""
+
 #: scripts/gameplay/obstacles/keycard_door.gd
 msgid "A cloned keycard opens it quietly"
 msgstr ""
@@ -155,6 +159,10 @@ msgstr ""
 msgid "Bolt cutters"
 msgstr ""
 
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Bolt cutters cut the line quietly"
+msgstr ""
+
 #: scripts/gameplay/obstacles/chained_gate.gd
 msgid "Bolt cutters open it quietly"
 msgstr ""
@@ -190,6 +198,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "CAGE — keycard access"
+msgstr ""
+
+#: scripts/gameplay/civilian.gd
+msgid "CALLING…"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -363,6 +375,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
 msgid "Cut the glass"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Cut the phone line"
 msgstr ""
 
 #: scripts/gameplay/obstacles/dispatch_board.gd
@@ -893,6 +909,10 @@ msgstr ""
 msgid "Keycard cloner"
 msgstr ""
 
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "LINE CUT"
+msgstr ""
+
 #: scripts/gameplay/game.gd
 msgid "LOCKED"
 msgstr ""
@@ -1210,6 +1230,10 @@ msgstr ""
 msgid "PAUSED"
 msgstr ""
 
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "PAY PHONE"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
@@ -1382,6 +1406,10 @@ msgstr ""
 
 #: scripts/ui/pause_menu.gd
 msgid "Resume"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Rip out the phone (loud)"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd

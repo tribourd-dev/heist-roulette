@@ -96,6 +96,8 @@ func build_target() -> void:
 	for i in 5:
 		_box(_nav, "Slots", Vector3(-16.4, 0.8, -2.5 - i * 2.3), Vector3(0.8, 1.6, 1.0), C_SLOT)
 	_box(_nav, "Bar", Vector3(3.5, 0.55, -12.2), Vector3(5, 1.1, 0.8), C_PROP)
+	# Pay phone (#186) on the wall by the bar.
+	_add_pay_phone(Vector3(8, 1.3, -13.75), true)
 	_box(_nav, "CageCounter", Vector3(13, 0.55, -7), Vector3(5, 1.1, 0.6), C_PROP)
 	_box(_nav, "OfficeDesk", Vector3(-11, 0.5, -19), Vector3(3, 1, 1.2), C_PROP)
 	_box(_nav, "Lockers", Vector3(-5.4, 1, -20), Vector3(0.6, 2, 3), C_STEEL)

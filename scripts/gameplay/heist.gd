@@ -275,6 +275,21 @@ func get_civilians() -> Array:
 	return level.civilians if level else []
 
 
+## The level's pay phone (#186), or null.
+func get_pay_phone():
+	return level.pay_phone if level != null and is_instance_valid(level.pay_phone) else null
+
+
+## Host (#186): a civilian got through to the police. The alarm goes, and the
+## police are already `head_start` seconds closer.
+func police_called(civilian: String, by: int, head_start: float, reason: String) -> void:
+	if not multiplayer.is_server() or state != State.CASING:
+		return
+	raise_alarm(reason, by)
+	time_left = maxf(10.0, police_time() - head_start)
+	heist_event.emit("police_called", {"civilian": civilian, "on": by})
+
+
 ## Bodies (#185): guards and civilians who are out cold or tied up. Guards who
 ## see one get suspicious; civilians who see one run for help.
 func get_bodies() -> Array[Node3D]:

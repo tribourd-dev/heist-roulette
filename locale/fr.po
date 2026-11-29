@@ -30,6 +30,9 @@ msgstr "(garde d'entraînement)"
 msgid "A civilian alerted security!"
 msgstr "Un civil a alerté la sécurité !"
 
+msgid "A civilian called the police!"
+msgstr ""
+
 msgid "A cloned keycard opens it quietly"
 msgstr "Une carte clonée l'ouvre en silence"
 
@@ -119,6 +122,9 @@ msgstr "Aveuglez une caméra avec l'IEM ou le brouilleur."
 msgid "Bolt cutters"
 msgstr "Coupe-boulons"
 
+msgid "Bolt cutters cut the line quietly"
+msgstr ""
+
 msgid "Bolt cutters open it quietly"
 msgstr "Un coupe-boulons l'ouvre en silence"
 
@@ -146,6 +152,9 @@ msgstr "CAGE — grille cadenassée devant la palette"
 
 msgid "CAGE — keycard access"
 msgstr "CAGE — accès par carte"
+
+msgid "CALLING…"
+msgstr ""
 
 msgid "CAMERAS — wired to the office panel"
 msgstr "CAMÉRAS — reliées au panneau du bureau"
@@ -278,6 +287,9 @@ msgstr "Couper la chaîne"
 
 msgid "Cut the glass"
 msgstr "Découper le verre"
+
+msgid "Cut the phone line"
+msgstr ""
 
 msgid "DISPATCH\n(hold E to read)"
 msgstr "RÉPARTITION\n(maintenir E pour lire)"
@@ -679,6 +691,9 @@ msgstr "Restez loin de l'équipe et du garde."
 msgid "Keycard cloner"
 msgstr "Cloneur de carte"
 
+msgid "LINE CUT"
+msgstr ""
+
 msgid "LOCKED"
 msgstr "VERROUILLÉ"
 
@@ -916,6 +931,9 @@ msgstr "Possédé"
 msgid "PAUSED"
 msgstr "PAUSE"
 
+msgid "PAY PHONE"
+msgstr ""
+
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
 
@@ -1048,6 +1066,9 @@ msgstr "Rétablir les commandes par défaut"
 
 msgid "Resume"
 msgstr "Reprendre"
+
+msgid "Rip out the phone (loud)"
+msgstr ""
 
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
 msgstr "Rook était le saboteur : il a rallumé la caméra et ligoté Ace. N'importe qui peut être le saboteur. Surveillez qui est seul."

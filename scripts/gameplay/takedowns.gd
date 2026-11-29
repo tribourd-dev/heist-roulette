@@ -176,7 +176,7 @@ func _can_be_taken_down(npc: Node3D) -> bool:
 func _notices(npc: Node3D, p: Node3D) -> bool:
 	if npc is Civilian:
 		var c: Civilian = npc
-		if c.cstate == Civilian.CState.WITNESS or c.cstate == Civilian.CState.RUN:
+		if c.cstate in [Civilian.CState.WITNESS, Civilian.CState.RUN, Civilian.CState.CALL]:
 			return true
 		return c.can_see_point(p.global_position + Vector3(0, 1.2, 0))
 	if npc.suspicion >= SUSPICION_LIMIT:

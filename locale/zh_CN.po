@@ -30,6 +30,9 @@ msgstr "（训练保安）"
 msgid "A civilian alerted security!"
 msgstr "一名平民通知了保安！"
 
+msgid "A civilian called the police!"
+msgstr ""
+
 msgid "A cloned keycard opens it quietly"
 msgstr "克隆的门卡可以悄悄打开"
 
@@ -119,6 +122,9 @@ msgstr "用电磁脉冲或干扰器让摄像头失灵。"
 msgid "Bolt cutters"
 msgstr "断线钳"
 
+msgid "Bolt cutters cut the line quietly"
+msgstr ""
+
 msgid "Bolt cutters open it quietly"
 msgstr "断线钳可以悄悄打开"
 
@@ -146,6 +152,9 @@ msgstr "铁笼——托盘前上了锁链的门"
 
 msgid "CAGE — keycard access"
 msgstr "铁笼——门卡进入"
+
+msgid "CALLING…"
+msgstr ""
 
 msgid "CAMERAS — wired to the office panel"
 msgstr "摄像头——连接办公室控制面板"
@@ -278,6 +287,9 @@ msgstr "剪断锁链"
 
 msgid "Cut the glass"
 msgstr "切开玻璃"
+
+msgid "Cut the phone line"
+msgstr ""
 
 msgid "DISPATCH\n(hold E to read)"
 msgstr "调度板\n（按住 E 阅读）"
@@ -679,6 +691,9 @@ msgstr "远离团伙和保安。"
 msgid "Keycard cloner"
 msgstr "门卡克隆器"
 
+msgid "LINE CUT"
+msgstr ""
+
 msgid "LOCKED"
 msgstr "锁定"
 
@@ -916,6 +931,9 @@ msgstr "已拥有"
 msgid "PAUSED"
 msgstr "已暂停"
 
+msgid "PAY PHONE"
+msgstr ""
+
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
 
@@ -1048,6 +1066,9 @@ msgstr "恢复默认按键"
 
 msgid "Resume"
 msgstr "继续"
+
+msgid "Rip out the phone (loud)"
+msgstr ""
 
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
 msgstr "Rook 是内鬼：他重新打开了摄像头，还绑住了 Ace。任何人都可能是内鬼。留意谁在单独行动。"
