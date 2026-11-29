@@ -28,11 +28,13 @@ const MAX_PLAYERS := 4
 ##   --port=N          host/join on port N instead of DEFAULT_PORT
 ##   --start-at=X,Z    put your player here when it spawns
 ##   --dev-heist-run   (host) teleport through a scripted successful heist
+##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
 var dev_bot := false
 var dev_log_positions := false
 ## Vector3 from --start-at, or null.
 var dev_start_at = null
 var dev_heist_run := false
+var dev_restraint_run := false
 
 var _in_session := false
 
@@ -84,7 +86,7 @@ func is_online() -> bool:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "restraint_run": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -107,6 +109,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.start_at = Vector3(xz[0].to_float(), 0.1, xz[1].to_float())
 		elif arg == "--dev-heist-run":
 			result.heist_run = true
+		elif arg == "--dev-restraint-run":
+			result.restraint_run = true
 	return result
 
 
@@ -117,6 +121,7 @@ func apply_dev_args() -> void:
 	dev_log_positions = args.log
 	dev_start_at = args.start_at
 	dev_heist_run = args.heist_run
+	dev_restraint_run = args.restraint_run
 	if args.shot != "":
 		_save_screenshot_later(args.shot)
 	if args.quit_after > 0.0:
