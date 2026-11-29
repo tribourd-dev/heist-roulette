@@ -211,6 +211,8 @@ func _on_reveal(reveal: Dictionary) -> void:
 		"level": str(_level.level_id)}
 	for p in _level.get_players():
 		var id: int = p.name.to_int()
+		if Network.is_bot(id):
+			continue  # tutorial bots (#152) have no machine or Steam account
 		var f := facts_for(id, _counts, shared)
 		if id == multiplayer.get_unique_id():
 			_receive_facts(f)
