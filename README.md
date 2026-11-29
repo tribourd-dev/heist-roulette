@@ -57,6 +57,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall) |
 | `--shot=PATH` | Save a PNG screenshot after 4 s |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results |
+| `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
 | `--quit-after=SECONDS` | Leave the game and quit after that long (clean exit for scripts/CI) |
 
 ## Layout

@@ -26,6 +26,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--start-at=X,Z` | Spawn your player at X,Z |
 | `--shot=PATH` | Save a screenshot after ~4 s (needs a window, not `--headless`) |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results |
+| `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step (clients: `--start-at=-2,2.5` / `-1,2.5`, plus `--log`) |
 | `--quit-after=SECONDS` | Leave and quit cleanly after that long |
 
 New dev flags go in `Network.parse_dev_args()` (with a test in `tests/unit/test_network.gd`) and in this table and the README's.

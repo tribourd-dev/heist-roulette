@@ -214,6 +214,16 @@ func cuff(id: int) -> void:
 	print("[heist] %d was caught" % id)
 
 
+## Host: `id` drops whatever loot they carry, where they stand (e.g. on being tied up).
+func drop_bag_of(id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var bag = carried_bag(id)
+	var p := get_player(id)
+	if bag != null and p != null:
+		_drop_bag(bag, p.global_position)
+
+
 func reset_state() -> void:
 	state = State.CASING
 	time_left = POLICE_TIME
