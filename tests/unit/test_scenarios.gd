@@ -1,0 +1,99 @@
+extends GutTest
+## The Phase 3 test harness: scenario list, report helpers, debug overlay state.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+
+
+func test_scenarios_are_listed_with_timeouts() -> void:
+	for n in ["new_game", "movement", "pause_settings", "bank_stealth", "jewelry_heist", "loud_fail", "random_input"]:
+		assert_true(Scenarios.has(n), n)
+		assert_gt(Scenarios.timeout_of(n), 0.0, n)
+	assert_false(Scenarios.has("nope"))
+
+
+func test_every_scenario_has_a_body() -> void:
+	var src: String = load("res://scripts/dev/scenarios.gd").source_code
+	for n in Scenarios.names():
+		assert_string_contains(src, '"%s":\n\t\t\tawait _' % n, "match arm for " + n)
+
+
+func test_status_of() -> void:
+	var ok := {"pass": true}
+	var bad := {"pass": false}
+	assert_eq(ScenarioRunner.status_of([], []), "unverified")
+	assert_eq(ScenarioRunner.status_of([ok], []), "pass")
+	assert_eq(ScenarioRunner.status_of([ok, bad], []), "fail")
+	assert_eq(ScenarioRunner.status_of([ok], ["boom"]), "fail", "an engine error fails a passing run")
+
+
+func test_look_inverts_settings_look_delta() -> void:
+	# look() turns (yaw, pitch) into mouse counts; look_delta must turn them back.
+	for invert in [false, true]:
+		var yaw := 0.3
+		var pitch := -0.2
+		var sens := 1.7
+		var scale := Settings.BASE_MOUSE * sens
+		var rel := Vector2(-yaw / scale, -pitch / scale)
+		if invert:
+			rel.y = -rel.y
+		var back := Settings.look_delta(rel, sens, invert)
+		assert_almost_eq(back.x, yaw, 0.0001)
+		assert_almost_eq(back.y, pitch, 0.0001)
+
+
+func test_perf_summary() -> void:
+	assert_eq(ScenarioRunner.perf_summary([]), {"frames": 0})
+	var s := ScenarioRunner.perf_summary([10.0, 20.0, 30.0, 40.0])
+	assert_eq(s.frames, 4)
+	assert_almost_eq(s.avg_ms, 25.0, 0.01)
+	assert_almost_eq(s.worst_ms, 40.0, 0.01)
+	assert_true(s.p95_ms >= 30.0 and s.p95_ms <= 40.0)
+
+
+func test_commit_id_is_hex_or_empty() -> void:
+	var c := ScenarioRunner.commit_id()
+	assert_true(c == "" or c.is_valid_hex_number(), "got '%s'" % c)
+
+
+func _bank_guard() -> Node3D:
+	var h: Node = HeistScript.new()
+	add_child_autofree(h)
+	h.players_root = Node3D.new()
+	add_child_autofree(h.players_root)
+	h.reset_state()
+	for g in h.get_guards():
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	return h.get_guards()[0]
+
+
+func test_overlay_state_names() -> void:
+	var g := _bank_guard()
+	assert_eq(DebugOverlay.state_of(g), "PATROL")
+	g.suspicion = 0.4
+	assert_eq(DebugOverlay.state_of(g), "SUSPICIOUS")
+	g.alerted = true
+	assert_eq(DebugOverlay.state_of(g), "CHASE")
+	g.tied = true
+	assert_eq(DebugOverlay.state_of(g), "TIED")
+
+
+func test_overlay_lines_without_and_with_a_heist() -> void:
+	var o := DebugOverlay.install(self, null, false)
+	assert_true(o.lines().size() >= 2, "engine lines without a heist")
+	var h: Node = HeistScript.new()
+	add_child_autofree(h)
+	o.heist = h
+	var text := "\n".join(o.lines())
+	assert_string_contains(text, "heist STAGING")
+	assert_string_contains(text, "NPCs")
+	o.queue_free()
+
+
+func test_overlay_flags_a_stuck_npc() -> void:
+	var o := DebugOverlay.install(self, null, false)
+	var g := _bank_guard()
+	o._last_pos[g] = [g.global_position, DebugOverlay.STUCK_TIME + 0.1]
+	assert_true(o.is_stuck(g))
+	o._last_pos[g] = [g.global_position, 0.5]
+	assert_false(o.is_stuck(g))
+	o.queue_free()

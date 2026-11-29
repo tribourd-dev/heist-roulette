@@ -93,6 +93,16 @@ var dev_tutorial := false
 var dev_tutorial_run := false
 ## From --perf: seconds to sample performance for (#97), or 0.
 var dev_perf := 0.0
+## --scenario=NAME: an input-driven end-to-end scenario (scripts/dev/scenarios.gd).
+var dev_scenario := ""
+## --report=PATH: where the scenario writes its JSON report.
+var dev_report := ""
+## --debug-overlay: start with the F3 developer overlay on (debug builds only).
+var dev_debug_overlay := false
+## The port for hosting from the menu (--port=N), so parallel runs don't collide.
+var dev_port := DEFAULT_PORT
+## Headless scenarios: stands in for a captured mouse while playing (game.gd).
+var dev_virtual_capture := false
 
 var _in_session := false
 ## Steam names seen this session (peer id -> name), so someone who left is
@@ -238,7 +248,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false, "perf": 0.0, "crouch": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -270,6 +280,12 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-tools-run":
 			result.tools_run = true
 			result.start_heist = true
+		elif arg.begins_with("--scenario="):
+			result.scenario = arg.get_slice("=", 1)
+		elif arg == "--debug-overlay":
+			result.debug_overlay = true
+		elif arg.begins_with("--report="):
+			result.report = arg.get_slice("=", 1)
 		elif arg.begins_with("--perf="):
 			result.perf = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--tutorial":
@@ -332,6 +348,10 @@ func apply_dev_args() -> void:
 	dev_start_heist_in = args.start_heist_in
 	dev_saboteur = args.saboteur
 	dev_net_delay_ms = args.net_delay
+	dev_scenario = args.scenario
+	dev_report = args.report
+	dev_debug_overlay = args.debug_overlay
+	dev_port = args.port if args.port > 0 and args.port < 65536 else DEFAULT_PORT
 	if args.shot != "":
 		_save_screenshot_later(args.shot)
 	if args.quit_after > 0.0:

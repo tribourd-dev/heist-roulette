@@ -35,4 +35,9 @@ if ! "$TOOLS/session_check.sh"; then
 	echo "CHECK FAILED: session check"; exit 1
 fi
 
+echo "== Input-driven scenarios, quick set (tools/playtest.sh)"
+if ! "$TOOLS/playtest.sh" new_game movement pause_settings; then
+	echo "CHECK FAILED: playtest"; exit 1
+fi
+
 echo "CHECK PASSED"

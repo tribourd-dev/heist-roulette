@@ -400,7 +400,7 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and _mouse_captured():
 		_look(Settings.look_delta(event.relative, Settings.get_value("mouse_sensitivity"), Settings.get_value("invert_y")))
 
 
@@ -429,7 +429,7 @@ func _physics_process(delta: float) -> void:
 	# Loot slows you and blocks sprint/jump; drop (G) and throw (Q) work on anything you hold.
 	var carrying: bool = _heist != null and _heist.carrying_heavy(id)
 	var holding: bool = _heist != null and _heist.carried_item(id) != null
-	var mouse_captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var mouse_captured := _mouse_captured()
 	var controls_active := mouse_captured and may_move and free
 
 	var input := Vector2.ZERO
@@ -740,6 +740,11 @@ func _end_takedown() -> void:
 	_td_provider = null
 	_td_target = ""
 	_unlatch("takedown")
+
+
+## The mouse is captured (playing), or a headless scenario stands in for it.
+func _mouse_captured() -> bool:
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Network.dev_virtual_capture
 
 
 ## Pure: hold-to-toggle (#94). A press flips "holding"; no press keeps it.

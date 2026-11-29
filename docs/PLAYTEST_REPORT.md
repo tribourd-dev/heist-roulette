@@ -26,6 +26,19 @@
 - Pacing: boring stretches, the length of the police timer, whether surprises land.
 - Whether the robbery extras (tapes, negotiation, phones, hires) add decisions or just add rules.
 
+## 2026-11-29: Phase 3, input-driven scenarios (automated, by Claude)
+
+Seven scenarios played the game through real input events: `docs/TESTING.md`, `docs/qa/phase3-capabilities.md`. A full jewellers heist, from the main menu to Play again, passed both windowed and headless.
+
+**Observed:**
+- A patient scripted player can't sneak a bank cash drawer out solo. The hall guard's loop covers the hall, and the alarm fills in 0.4–0.8 s once a masked player is seen.
+- Loud escapes end at the van (K10).
+- The office guard gets stuck in the hall (K11).
+- Captions cover the results buttons (K12).
+- The results screen of a failed heist says "Job done +$500", which reads oddly for a failure.
+
+These are automation observations; they still need confirming with people.
+
 ## Human playtest protocol (draft, to run first)
 
 - **Who and how:** 4 players, 3 heists each on the bank. Then a 10-minute interview.

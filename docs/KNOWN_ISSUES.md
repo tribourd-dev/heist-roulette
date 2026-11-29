@@ -1,6 +1,6 @@
 # Known issues
 
-> Verified problems only. Each says how it was observed. Fixed items move to `PROGRESS.md`. Updated 2026-11-29 (Phase 1).
+> Verified problems only. Each says how it was observed. Fixed items move to `PROGRESS.md`. Updated 2026-11-29 (Phase 3).
 
 ## Gameplay and UX
 
@@ -14,6 +14,9 @@
 | K6 | **Every interaction is "hold E, wait"**: no skill, no failure state. | `get_interaction` returns `{prompt, time}` | Medium |
 | K7 | **No animation system.** Capsules, no first-person hands, nothing held in hand. | No AnimationPlayer or AnimationTree in the project | High for polish; needs assets (#68, #69) |
 | K8 | **Progression is cosmetic only**: rank and cash buy looks. | `unlocks.gd` | Medium: long-term motivation |
+| K10 | **A loud solo escape barely ever works.** A guard chasing at 4 m/s covers 8 m during the 2 s "leave in the van" hold. | `jewelry_heist` scenario: caught at the van in 4 of 4 runs, even holding E while running in (`docs/qa/phase3-capabilities.md`) | High: the loud half feels unwinnable solo |
+| K11 | **The bank office guard can end up stuck in the hall.** With the office door open he follows footstep noise out, then stands still in PATROL for 4.5 s or more, unable to path back. | `bank_stealth` scenario note; the F3 overlay | Medium: NPCs look broken; it can block the door |
+| K12 | **Captions cover the results-screen buttons** (Play again, Leave). | Windowed `jewelry_heist` screenshot | Medium: the most important buttons after a heist |
 | K9 | **System count versus onboarding.** About 20 systems; the tutorial teaches only the original basics (no masks, takedowns, tapes, phones or negotiation). | `tutorial.gd` steps against the README controls | Medium |
 
 ## Technical
@@ -23,9 +26,9 @@
 | T1 | `civilian.gd:199` and `guard.gd:220` set `velocity = step / delta` before `move_and_slide()`. That's only correct inside the physics frame, so tests that step them manually can be timing-dependent (same bug as the teller flake fixed in #211). | Code; CI flake history | Low to medium (a test-flake risk) |
 | T2 | `heist.gd` is 1,407 lines and holds rules, the van boards, the tool rack and level wiring. | `wc -l` | Medium (maintainability) |
 | T3 | Every synchronizer uses `REPLICATION_MODE_ALWAYS`, including dictionaries that rarely change. | `net_util.gd` | Low now; watch at 4 players online |
-| T4 | Dev runs teleport and call host functions. There's **no end-to-end test through real input**. | `dev_*_run.gd` | Medium (Phase 3) |
-| T5 | No GDScript lint or format check in CI. | `.github/workflows/ci.yml` runs only `tools/check.sh` | Low |
-| T6 | No runtime debug overlay (NPC state, paths, interaction zones). Debugging is via `--log` prints and floating labels. | Code | Medium for AI work (Phase 3) |
+| T4 | ~~No end-to-end test through real input.~~ Fixed in Phase 3: input-driven scenarios (`tools/playtest.sh`). Gamepad stick look is still untested. | `docs/qa/phase3-capabilities.md` | Low |
+| T5 | ~~No GDScript lint in CI.~~ Fixed in Phase 2 (`tools/lint.sh`, gdtoolkit 4.5.0). There's no formatter on purpose: 68 files would change for cosmetics only. | — | — |
+| T6 | ~~No runtime debug overlay.~~ Fixed in Phase 3: the F3 overlay (NPC states, stuck flags, heist state, errors). Navigation paths and interaction zones aren't drawn yet. | `scripts/dev/debug_overlay.gd` | Low |
 
 ## Not issues (checked)
 

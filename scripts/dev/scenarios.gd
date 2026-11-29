@@ -1,0 +1,492 @@
+class_name Scenarios
+extends RefCounted
+## The input-driven scenarios run by ScenarioRunner (`--scenario=NAME`).
+## Each one starts at the main menu and plays through normal controls: menu
+## clicks, WASD/mouse, hold E, the mask key. See docs/TESTING.md for the list.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const PlayerScript := preload("res://scripts/gameplay/player.gd")
+
+## From outside the back door to the office door, round the west desk.
+const TO_OFFICE_DOOR: Array[Vector3] = [Vector3(0, 0, -1.5), Vector3(-4.5, 0, -1.5), Vector3(-4.5, 0, -7.6), Vector3(-8, 0, -8.4)]
+
+const DEFS := {
+	"new_game": {"timeout": 20.0, "about": "Main menu -> Host game -> spawned at the van in staging"},  # i18n-ignore
+	"movement": {"timeout": 40.0, "about": "Walk, sprint, crouch and jump speeds through WASD/Shift/C/Space"},  # i18n-ignore
+	"bank_stealth": {"timeout": 170.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
+	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, smash the case by the back door, sprint the jewels to the van, escape, play again"},  # i18n-ignore
+	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
+	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
+	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
+}
+
+
+static func names() -> Array:
+	return DEFS.keys()
+
+
+static func has(n: String) -> bool:
+	return DEFS.has(n)
+
+
+static func timeout_of(n: String) -> float:
+	return DEFS[n].timeout
+
+
+static func run(n: String, r: ScenarioRunner) -> void:
+	r.note(DEFS[n].about)
+	match n:
+		"new_game":
+			await _new_game(r)
+		"movement":
+			await _movement(r)
+		"bank_stealth":
+			await _bank_stealth(r)
+		"jewelry_heist":
+			await _jewelry_heist(r)
+		"pause_settings":
+			await _pause_settings(r)
+		"loud_fail":
+			await _loud_fail(r)
+		"random_input":
+			await _random_input(r)
+
+
+# --- Shared steps ----------------------------------------------------------------
+
+## Main menu: answer the privacy notice if it's up, then click "Host game".
+static func host_from_menu(r: ScenarioRunner) -> bool:
+	await r.wait(0.5)
+	if await r.click_button("OK"):
+		r.note("answered the first-launch privacy notice")
+	var clicked := await r.click_button("Host game")
+	r.check("clicked Host game", true, clicked)
+	var spawned := await r.wait_for(func() -> bool: return r.player() != null, 5.0)
+	r.check("player spawned", true, spawned)
+	await r.frames(10)
+	return spawned
+
+
+## In staging: walk to the van's back door and hold E until the heist starts.
+static func start_heist_at_van(r: ScenarioRunner) -> bool:
+	var h := r.heist()
+	await r.walk_to(Vector3(0, 0, 6.0), [], 0.5)
+	await r.aim_at(Vector3(0, 1.2, 7.5))
+	var started := await r.hold("interact", func() -> bool: return h.state != HeistScript.State.STAGING, 4.0)
+	return r.check("heist started from the van (hold E)", true, started)
+
+
+static func mask_up(r: ScenarioRunner) -> bool:
+	var h := r.heist()
+	var me := r.player()
+	if not h.is_unmasked(me.name.to_int()):
+		return r.check("masked (casing off)", true, true)
+	var ok := await r.hold("mask", func() -> bool: return not h.is_unmasked(me.name.to_int()), 3.0)
+	return r.check("masked up (hold the mask key)", true, ok)
+
+
+## Walk to the van rack and hold E on `tool_id` until it's in hand.
+static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
+	var h := r.heist()
+	var me := r.player()
+	var tool: Node3D = null
+	for t in h.get_tools():
+		if t.tool_id == tool_id:
+			tool = t
+	if tool == null:
+		return r.check("%s on the rack" % tool_id, true, false)
+	# Stand between the van and the rack (the rack's table is in the way from the west).
+	var stand := Vector3(tool.global_position.x + 1.0, 0, minf(tool.global_position.z, 7.0))
+	await r.walk_to(stand, [], 0.35, 8.0)
+	await r.aim_at(tool.global_position)
+	var ok := await r.hold("interact", func() -> bool: return h.carried_tool(me.name.to_int()) == tool_id, 3.0)
+	return r.check("picked up %s (hold E)" % tool_id, true, ok)
+
+
+## Lockpicking (#228): hold E; at each pin the HUD gauge shows a needle and a
+## gold zone. Like a player watching it: let go, then press again as the needle
+## crosses the middle of the gold. Returns whether `done` became true.
+static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float) -> bool:
+	r.press("interact")
+	var t := 0.0
+	var presses := 0
+	while t < max_s and not done.call():
+		await r.get_tree().physics_frame
+		t += r.get_physics_process_delta_time()
+		var me := r.player()
+		if me == null:
+			break
+		var g: Dictionary = me.interact_gauge
+		if g.is_empty():
+			continue
+		var mid: float = (g.lo + g.hi) / 2.0
+		if absf(g.needle - mid) < (g.hi - g.lo) * 0.25:
+			r.release("interact")
+			await r.get_tree().process_frame
+			await r.get_tree().physics_frame
+			r.press("interact")
+			presses += 1
+			for i in 6:  # let the pin register before looking again
+				await r.get_tree().physics_frame
+	r.release("interact")
+	await r.frames(2)
+	r.note("lockpick presses at pins: %d" % presses)
+	return done.call()
+
+
+## Like a careful player: is any standing guard looking at `point`, or a camera at me?
+static func watched(r: ScenarioRunner, point: Vector3) -> bool:
+	var h := r.heist()
+	for g in h.get_guards():
+		if not g.is_down() and g.sees(point):
+			return true
+	if h.cameras_on:
+		for c in r.get_tree().get_nodes_in_group("security_cameras"):
+			if c.in_view(r.player()):
+				return true
+	return false
+
+
+## Waits (up to `max_s`) until nobody watches me for `calm_s` seconds in a row.
+static func wait_unwatched(r: ScenarioRunner, calm_s: float, max_s: float) -> bool:
+	var t := 0.0
+	var calm := 0.0
+	while t < max_s:
+		var me := r.player()
+		calm = calm + r.get_physics_process_delta_time() if not watched(r, me.global_position + Vector3(0, 1.2, 0)) else 0.0
+		if calm >= calm_s:
+			return true
+		await r.get_tree().physics_frame
+		t += r.get_physics_process_delta_time()
+	return false
+
+
+## Like a player peeking round a corner: no standing guard within 7 m of the
+## route or able to see any point on it, and no camera covering it.
+## The last point is where we'll stand and work, so a guard must be 12 m from it.
+static func route_clear(r: ScenarioRunner, points: Array, spot_dist := 12.0) -> bool:
+	var h := r.heist()
+	for g in h.get_guards():
+		if g.is_down():
+			continue
+		var spot: Vector3 = points[-1]
+		if Vector2(g.global_position.x, g.global_position.z).distance_to(Vector2(spot.x, spot.z)) < spot_dist and not _walled_off(r, g, spot):
+			return false
+		for p in points:
+			var at: Vector3 = p + Vector3(0, 1.2, 0)
+			if g.global_position.distance_to(p) < minf(7.0, spot_dist + 1.0) or g.sees(at):
+				return false
+	return true
+
+
+## A wall between the guard and `spot` (different rooms): his distance doesn't matter.
+static func _walled_off(r: ScenarioRunner, g: Node3D, spot: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(g.global_position + Vector3(0, 1.6, 0), spot + Vector3(0, 1.2, 0), 1)
+	return not r.player().get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Could any camera see `point` at some angle of its sweep (range, cone, walls)?
+static func camera_covers(r: ScenarioRunner, point: Vector3, ignore: Node = null) -> bool:
+	if not r.heist().cameras_on:
+		return false
+	for c in r.get_tree().get_nodes_in_group("security_cameras"):
+		if c == ignore or c.is_jammed():
+			continue
+		var eye: Vector3 = c._head.global_position
+		var to := point - eye
+		if to.length() > c.RANGE:
+			continue
+		var yaw: float = c.base_yaw
+		var forward := Vector2(-sin(yaw), -cos(yaw))
+		if absf(rad_to_deg(forward.angle_to(Vector2(to.x, to.z)))) > c.HALF_ANGLE + c.SWEEP:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(eye, point, 1)
+		if r.player().get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			return true
+	return false
+
+
+static func wait_clear(r: ScenarioRunner, points: Array, max_s: float, spot_dist := 12.0) -> bool:
+	return await r.wait_for(func() -> bool: return route_clear(r, points, spot_dist), max_s)
+
+
+# --- Scenarios -------------------------------------------------------------------
+
+static func _new_game(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	r.check("state is STAGING", "STAGING", HeistScript.State.keys()[h.state])
+	var me := r.player()
+	r.check("spawned by the van", true, me.global_position.z > 2.0)
+	await r.shot("staging")
+
+
+static func _movement(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var me := r.player()
+	# Face west (open street) and measure each gait over 1 s after a 0.3 s ramp.
+	await r.look(PI / 2 - me.global_rotation.y, 0.0)
+	await r.frames(3)
+	var walk := await _speed(r, [])
+	r.check("walk speed m/s", PlayerScript.WALK_SPEED, snappedf(walk, 0.1), absf(walk - PlayerScript.WALK_SPEED) < 0.5)
+	await r.look(PI, 0.0)  # turn round so the next run stays on the street
+	var sprint := await _speed(r, ["sprint"])
+	r.check("sprint speed m/s", PlayerScript.SPRINT_SPEED, snappedf(sprint, 0.1), absf(sprint - PlayerScript.SPRINT_SPEED) < 0.6)
+	await r.tap("crouch")
+	r.check("C toggles crouch on", true, me.crouching)
+	await r.look(PI, 0.0)
+	var crouch := await _speed(r, [])
+	r.check("crouch speed m/s", PlayerScript.CROUCH_SPEED, snappedf(crouch, 0.1), absf(crouch - PlayerScript.CROUCH_SPEED) < 0.4)
+	await r.tap("crouch")
+	r.check("C toggles crouch off", false, me.crouching)
+	var y0 := me.global_position.y
+	r.press("jump")
+	var peak := y0
+	for i in 30:
+		await r.frames(1)
+		peak = maxf(peak, me.global_position.y)
+	r.release("jump")
+	r.check("Space jumps (peak rise m)", ">0.5", snappedf(peak - y0, 0.01), peak - y0 > 0.5)
+	await r.wait(1.0)
+	r.check("landed again", true, me.is_on_floor())
+
+
+## Holds W (plus `extra`) for 1.3 s; returns the speed over the last 1 s.
+static func _speed(r: ScenarioRunner, extra: Array) -> float:
+	var me := r.player()
+	for a in extra:
+		r.press(a)
+	r.press("move_up")
+	await r.wait(0.3)
+	var p0 := me.global_position
+	var t0 := Time.get_ticks_msec()
+	await r.wait(1.0)
+	var dist := (me.global_position - p0) * Vector3(1, 0, 1)
+	var secs := (Time.get_ticks_msec() - t0) / 1000.0
+	r.release("move_up")
+	for a in extra:
+		r.release(a)
+	await r.wait(0.6)
+	return dist.length() / secs
+
+
+## Quiet half: lockpicks from the van, wait for the hall guard, pick the office
+## door with no alarm. (Solo stealth past both office guards isn't something a
+## patient scripted player manages: see docs/PLAYTEST_REPORT.md, Phase 3.)
+static func _bank_stealth(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	var id := r.player().name.to_int()
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	if not await take_tool(r, "lockpicks"):
+		return
+	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
+	r.check("hall clear to run for the office door", true, await wait_clear(r, TO_OFFICE_DOOR, 90.0))
+	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
+	await r.aim_at(Vector3(-8, 1.3, -10))
+	var picked := await pick_lock(r, func() -> bool: return h.office_door_open, 20.0)
+	r.check("office door picked open (hold E with lockpicks)", true, picked)
+	r.check("no alarm after picking the lock", false, h.is_alarm())
+	await r.tap("drop")
+	r.check("G drops the lockpicks", "", h.carried_tool(id))
+	await r.shot("office_door_open")
+	# Watch the office guard for a while from the street: does he stay on his route?
+	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(-4.5, 0, -7.6), Vector3(-4.5, 0, -1.5), Vector3(0, 0, -1.5)], 0.5, 10.0, true)
+	var g: Node3D = null
+	for gg in h.get_guards():
+		if gg.name == "GuardOffice":
+			g = gg
+	var still := 0.0
+	var last := g.global_position
+	var worst := 0.0
+	for i in 40:
+		await r.wait(0.5)
+		if g.global_position.distance_to(last) < 0.2 and not g.is_investigating():
+			still += 0.5
+			if still == 1.5:
+				r.note("office guard still at (%.1f, %.1f) yaw %d, state %s" % [g.global_position.x, g.global_position.z, int(rad_to_deg(g.global_rotation.y)), DebugOverlay.state_of(g)])
+			worst = maxf(worst, still)
+		else:
+			still = 0.0
+		last = g.global_position
+	# KNOWN_ISSUES K11: he can follow noise out of the office and then not path
+	# back. Recorded here; Phase 6 turns it into a check.
+	r.note("K11 office guard longest still off-duty after the door opened: %.1f s" % worst)
+
+
+## A whole heist, loud: break the office door, grab a cash drawer, sprint to the
+## van (guards chase at 4 m/s, a sprint is 7 m/s, a drawer is light), escape,
+## then Play again.
+## A whole heist at the jewellers, quietly: pick it on the job board, bolt
+## cutters on the gate, the glass cutter on a case, the jewels to the van, escape.
+static func _jewelry_heist(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	var id := r.player().name.to_int()
+	# The job board, by the van: hold E until it shows the jewellers.
+	var board: Node3D = h._job_board
+	# It hangs on the van's left side, near the front: go round the tool rack.
+	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-3.8, 0, 4.0)], 0.4, 10.0)
+	await r.aim_at(board.global_position)
+	var picked_job := await r.hold("interact", func() -> bool: return h.level_id == "jewelry", 4.0)
+	r.check("picked the jewellers on the job board (hold E)", true, picked_job)
+	await r.frames(10)
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var obstacles: Dictionary = h.level.obstacles
+	if not r.check("the jewellers' gate exists", true, obstacles.has("gate")):
+		return
+	if not await take_tool(r, "bolt_cutters"):
+		return
+	await r.walk_to(Vector3(0, 0, 1.3), [Vector3(0, 0, 3)], 0.35)
+	await r.aim_at(obstacles.gate.global_position)
+	var cut := await r.hold("interact", func() -> bool: return obstacles.gate.open, 6.0)
+	r.check("gate chain cut (hold E with bolt cutters)", true, cut)
+	await r.tap("drop")
+	# Every case is on camera (by design), so this run goes loud: the case by the
+	# back door, smashed (no tool), jewels in hand (light: full sprint), out.
+	var case_i := 1
+	var case_node: Node3D = obstacles.get("case:%d" % case_i)
+	if not r.check("the case by the back door exists", true, case_node != null):
+		return
+	var stand := Vector3(case_node.global_position.x, 0, case_node.global_position.z + 0.9)
+	var route := [Vector3(0, 0, 3), Vector3(0, 0, 0), Vector3(0, 0, -3), Vector3(0, 0, -4.8), stand]
+	await r.walk_to(Vector3(0, 0, -2.5), route.slice(0, 2), 0.4)
+	r.check("guard away from the case", true, await wait_clear(r, route.slice(3), 90.0, 12.0))
+	await r.walk_to(stand, route.slice(2, -1), 0.3, 6.0, true)
+	await r.aim_at(case_node.global_position + Vector3(0, 0.3, 0))
+	var opened := await r.hold("interact", func() -> bool: return case_node.open, 8.0)
+	r.check("case smashed (hold E, no tool)", true, opened)
+	var jewel: Node3D = null
+	for it in h.get_items():
+		if it.name == "Jewel%d" % case_i:
+			jewel = it
+	await r.aim_at(jewel.global_position)
+	var got := await r.hold("interact", func() -> bool: return h.carried_item(id) == jewel, 3.0)
+	r.check("took the jewels (hold E)", true, got)
+	await r.shot("jewels")
+	var out: Array = route.duplicate()
+	out.reverse()
+	await r.walk_to(Vector3(0, 0, 3.0), out.slice(1), 0.5, 20.0, true)
+	# Like a player under pursuit: look at the van door and hold E while
+	# running into the green zone, so the 2 s count starts on arrival.
+	await r.aim_at(Vector3(0, 1.2, 7.5))
+	r.press("interact")
+	await r.walk_to(Vector3(0, 0, 5.4), [], 0.5, 4.0, true)
+	r.release("interact")
+	var secured := await r.wait_for(func() -> bool: return h.cash > 0, 3.0)
+	r.check("jewels secured at the van (cash > 0)", true, secured)
+	r.note("alarm: %s (%s)" % [h.is_alarm(), h.alarm_reason])
+	await r.aim_at(Vector3(0, 1.2, 7.5))
+	await r.hold("interact", func() -> bool: return h.state in [HeistScript.State.ESCAPED, HeistScript.State.FAILED], 4.0)
+	# Escaping under pursuit is recorded, not asserted: the chasing guard covers
+	# 8 m during the 2 s van hold (KNOWN_ISSUES K10, Phase 7).
+	r.check("the heist ended at the van (escaped or caught)", true, h.state in [HeistScript.State.ESCAPED, HeistScript.State.FAILED])
+	r.note("escape under pursuit: %s" % HeistScript.State.keys()[h.state])
+	await r.wait(1.0)
+	await r.shot("results")
+	await _play_again(r)
+
+
+static func _play_again(r: ScenarioRunner) -> void:
+	var h := r.heist()
+	var clicked := await r.click_button("Play again")
+	r.check("clicked Play again", true, clicked)
+	var back := await r.wait_for(func() -> bool: return h.state == HeistScript.State.STAGING, 5.0)
+	r.check("back in staging after Play again", true, back)
+	var respawned := await r.wait_for(func() -> bool: return r.player() != null, 3.0)
+	r.check("player respawned", true, respawned)
+
+
+static func _pause_settings(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var pause: Control = r.game.get_node("UI/PauseMenu")
+	await r.tap("ui_cancel")
+	r.check("Esc opens the pause menu", true, pause.visible)
+	await r.shot("paused")
+	var opened := await r.click_button("Settings")
+	r.check("clicked Settings in the pause menu", true, opened)
+	var sm := r.get_tree().get_first_node_in_group("settings_menu")
+	r.check("settings menu visible", true, sm != null and sm.visible)
+	await r.shot("settings")
+	await r.tap("ui_cancel")
+	if sm != null and sm.visible:
+		await r.click_button("Back")
+	r.check("settings menu closed", false, sm != null and sm.visible)
+	r.note("after closing settings: pause visible=%s" % pause.visible)
+	if pause.visible:
+		await r.tap("ui_cancel")
+	r.note("after Esc: pause visible=%s, settings visible=%s" % [pause.visible, sm.visible])
+	r.check("Esc resumes", false, pause.visible)
+	var me := r.player()
+	var p0 := me.global_position
+	r.press("move_up")
+	await r.wait(0.5)
+	r.release("move_up")
+	r.check("moving works after resume", true, me.global_position.distance_to(p0) > 1.0)
+
+
+static func _loud_fail(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
+	await wait_clear(r, TO_OFFICE_DOOR, 90.0)
+	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4)
+	await r.aim_at(Vector3(-8, 1.3, -10))
+	var broke := await r.hold("interact", func() -> bool: return h.office_door_open, h.DOOR_BREAK_TIME + 3.0)
+	r.check("office door broken open without lockpicks", true, broke)
+	var alarm := await r.wait_for(func() -> bool: return h.is_alarm(), 20.0)
+	r.check("the noise raises the alarm", true, alarm)
+	var failed := await r.wait_for(func() -> bool: return h.state == HeistScript.State.FAILED, 200.0)
+	r.check("heist fails (caught or police timer)", true, failed)
+	await r.shot("failed")
+	await r.wait(1.0)
+	await _play_again(r)
+
+
+static func _random_input(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not await start_heist_at_van(r):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12345
+	r.note("input seed 12345")
+	var actions := ["move_up", "move_down", "move_left", "move_right", "sprint", "crouch", "jump",
+		"interact", "drop", "throw", "mask", "takedown", "take"]
+	var me := r.player()
+	var t := 0.0
+	var lowest := 99.0
+	var bad_pos := false
+	while t < 40.0:
+		var a: String = actions[rng.randi() % actions.size()]
+		r.press(a)
+		r.look(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.2, 0.2))
+		var dur := rng.randf_range(0.05, 0.6)
+		await r.wait(dur)
+		r.release(a)
+		t += dur
+		me = r.player()
+		if me == null:
+			break
+		var p := me.global_position
+		lowest = minf(lowest, p.y)
+		if not (is_finite(p.x) and is_finite(p.y) and is_finite(p.z)):
+			bad_pos = true
+	r.check("position stayed finite", false, bad_pos)
+	r.check("never fell below the floor (lowest y)", ">-1", snappedf(lowest, 0.01), lowest > -1.0)
+	r.check("heist in a valid state", true, h.state in [HeistScript.State.CASING, HeistScript.State.ALARM,
+		HeistScript.State.ESCAPED, HeistScript.State.FAILED])

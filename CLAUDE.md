@@ -44,6 +44,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 | `tools/check_audio.sh` | Loudness of audio files vs the audio spec's targets (needs ffmpeg; warns only). |
 | `python3 tools/i18n/extract.py` | Collect player-facing text into `locale/` (run after adding text; `--check` is part of `check.sh`). See `docs/localisation.md`. |
 | `tools/export.sh` | Release builds of every preset (full game + demo, Windows + Linux) into `build/`. Needs `tools/install_export_templates.sh` once. CI: the `export` workflow (tags `v*` or `gh workflow run export.yml`). |
+| `tools/playtest.sh [NAME…]` | Input-driven scenarios, headless and in parallel; JSON reports in `.smoke/reports/`. `check.sh` runs the quick three. |
 | `tools/lint.sh` | GDScript lint (gdtoolkit 4.5.0, `gdlintrc`). `pip install gdtoolkit==4.5.0` once; skipped locally if missing, required on CI. |
 | `tools/check.sh` | Asset check + lint + unit tests + smoke test + session check. **Must print `CHECK PASSED` before every PR.** CI runs the same thing. |
 
@@ -70,6 +71,9 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step (clients: `--start-at=-2,2.5` / `-1,2.5`, plus `--log`) |
 | `--dev-stealth-run` | (host) Scripted stealth run on the bank: laptop → panel, silent takedown of a guard, tie and drag him, bolt cutters → pay phone, lockpicks → a cash drawer → van (implies `--start-heist`). Ends `done: … alarm=false`, then a restart for the weapons: hold-up, taser, warning shot, taser on a chasing guard |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |
+| `--scenario=NAME` | Play an input-driven end-to-end scenario (real key, mouse and menu-click events; `--scenario=list` lists them) and quit with 0 (pass) or 1 (fail). Debug builds only. See `docs/TESTING.md` |
+| `--report=PATH` | Where `--scenario` writes its JSON report (default `user://reports/NAME.json`) |
+| `--debug-overlay` | Start with the F3 developer overlay on: frame times, memory, NPC states (stuck flags), heist state, seed, recent errors. Debug builds only |
 | `--perf=SECONDS` | Sample frame, process and physics times for that long and print average / p95 / worst (see `docs/qa/performance.md`) |
 | `--tutorial` | Host the solo tutorial: the practice warehouse with 3 bots (Rook, Ace, Mouse) |
 | `--dev-tutorial-run` | Play both tutorial parts headless and print each step (implies `--tutorial`) |

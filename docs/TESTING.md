@@ -1,6 +1,6 @@
 # Testing
 
-> How we know the game works. The rule: **a feature is verified only by a test plus a real run** (headless or windowed). Compiling isn't verification. Phase 3 extends this with runtime control, structured JSON reports and end-to-end input tests.
+> How we know the game works. The rule: **a feature is verified only by a test plus a real run** (headless or windowed). Compiling isn't verification. Capability report: `docs/qa/phase3-capabilities.md`.
 
 ## The gate: `tools/check.sh`
 
@@ -9,14 +9,40 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 | Step | Script | What it proves |
 |---|---|---|
 | Assets | `tools/check_assets.sh` | Folder layout, names, Git LFS under `assets/` |
+| Lint | `tools/lint.sh` | gdtoolkit 4.5.0: parse errors, naming, suspicious code |
 | Localisation | `python3 tools/i18n/extract.py --check` | Player-facing text is translatable, and `locale/` is current |
 | Unit tests | `tools/test.sh` | GUT, `tests/unit/` (146 files, about 700 tests), headless |
 | Smoke | `tools/smoke_test.sh` | A headless host and a bot client connect and sync (logs in `.smoke/`) |
 | Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host |
+| Playtest (quick) | `tools/playtest.sh new_game movement pause_settings` | The menu, movement speeds and the pause menu through real input |
 
 Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`.
 
-## Scripted runtime runs (the real game, headless)
+## Input-driven scenarios (Phase 3): the real game through real controls
+
+`tools/playtest.sh [NAME…]` runs them headless in parallel (own port and profile each) and writes `.smoke/reports/NAME.json` and `.log`. One run: `"$G" --headless --path . -- --scenario=NAME --report=PATH`. Add `--debug-overlay` and drop `--headless` to watch it.
+
+**How input is driven.** Keys and buttons are `InputEventAction` through `Input.parse_input_event`. Mouse look is `InputEventMouseMotion` and menu clicks are `InputEventMouseButton`, pushed into the viewport (`Viewport.push_input`): headless has no window to route mouse events. While a headless scenario plays, `Network.dev_virtual_capture` stands in for the captured mouse. Nothing sets objectives directly. Scenarios read game state to *observe* (positions, whether a guard can see a point), as a player watches the screen.
+
+| Scenario | Covers | Status (2026-11-29) |
+|---|---|---|
+| `new_game` | Privacy notice if shown → **Host game** click → spawned at the van in staging | Pass |
+| `movement` | W/Shift/C/Space: walk 4.5, sprint 7.1, crouch 2.2 m/s; jump 0.95 m; lands | Pass |
+| `pause_settings` | Esc pauses → **Settings** click → Esc closes it → Esc resumes → moving works | Pass |
+| `bank_stealth` | Hold E at the van → mask key → lockpicks → wait for the hall guard → pick the office door with no alarm → G drops | Pass. Records K11 |
+| `jewelry_heist` | Job board (hold E) → start → mask → bolt cutters on the gate → smash the case by the back door → jewels to the van (cash secured) → leave → **Play again** | Pass. The escape under pursuit is recorded, not asserted (K10) |
+| `loud_fail` | Break the office door without lockpicks → alarm → the heist fails → **Play again** → staging | Pass |
+| `random_input` | 40 s of seeded random actions and mouse look in a live heist: no errors, finite position, never below the floor, valid state | Pass |
+
+**Report fields:** `scenario`, `kind` (`end_to_end_input`), `status` (pass, fail or unverified), `game_version`, `commit`, `godot`, `seed`, `level`, `duration_s`, `checks` (expected, actual, pass), `inputs` (every action, mouse move and click, timed), `events` (every `heist_event`), `errors` (engine and script errors caught by a `Logger`), `notes`, `performance` (frames, avg, p95, worst ms) and `screenshots` (windowed runs).
+
+**Softlock and stuck detection:** every scenario has a time limit. If it hasn't finished, the check `finished within N s` fails and the report keeps the last heist events. The F3 overlay flags any NPC that should be walking but hasn't moved 0.25 m in 3 s.
+
+## Developer overlay (F3)
+
+Debug builds only (`OS.is_debug_build()`); a release export never creates it. It shows fps, frame, process and physics ms, static memory, node, object and draw-call counts, awake physics bodies, the heist state, level, seed, difficulty, alarm, police timer and cash, every NPC's state, suspicion, position and stuck flag, and the last 5 errors. Labels above each NPC repeat its state.
+
+## Scripted runtime runs (component level: they teleport and call host functions)
 
 | Run | Covers | Pass line |
 |---|---|---|
@@ -29,7 +55,7 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 
 Run several at once on different `--port`s. On Git Bash `timeout` doesn't kill Godot: run in the background and `kill` after N seconds.
 
-**Limitations (Phase 1 baseline):** dev runs **teleport and call host functions**. They prove the rules, not the controls. Nothing yet drives the game through real keyboard or mouse input end to end. That's Phase 3.
+**Limitations:** these dev runs prove the rules, not the controls; the scenarios above prove the controls. Neither proves feel or fun.
 
 ## Visual checks
 
