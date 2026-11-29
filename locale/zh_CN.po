@@ -52,13 +52,13 @@ msgid "Accessibility"
 msgstr "辅助功能"
 
 msgid "Ace got tied up while nobody was looking! Hold E on Ace to untie him."
-msgstr ""
+msgstr "趁没人注意，Ace 被绑起来了！对 Ace 按住 E 给他松绑。"
 
 msgid "Ace is holding a bag. Hold T on Ace to take it, then secure it."
-msgstr ""
+msgstr "Ace 拿着一个袋子。对 Ace 按住 T 拿过来，然后存放好。"
 
 msgid "Ace left the laptop by the office panel."
-msgstr ""
+msgstr "Ace 把笔记本电脑留在了办公室面板旁边。"
 
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr "警报响起后：拖慢团伙。丢下赃物，把保安引向队友，给错误的人松绑。"
@@ -79,7 +79,7 @@ msgid "Back"
 msgstr "返回"
 
 msgid "Bags are in the vault. G drops one if a guard is coming."
-msgstr ""
+msgstr "袋子在金库里。如果保安过来，按 G 丢下一个。"
 
 #, c-format
 msgid "Bank: $%s"
@@ -170,7 +170,7 @@ msgid "Career Criminal"
 msgstr "职业罪犯"
 
 msgid "Carry a bag to the green zone behind the van. Loot slows you down."
-msgstr ""
+msgstr "把一个袋子带到货车后面的绿色区域。赃物会让你变慢。"
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)"
@@ -302,10 +302,10 @@ msgid "Drill the safe"
 msgstr "钻开保险箱"
 
 msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
-msgstr ""
+msgstr "丢下开锁器（G），拿起笔记本电脑，在办公室面板关闭摄像头。"
 
 msgid "Drop with G; the drill is on the rack. The vault is at the back of the warehouse."
-msgstr ""
+msgstr "按 G 丢下；电钻在架子上。金库在仓库最里面。"
 
 msgid "EMP"
 msgstr "电磁脉冲"
@@ -357,7 +357,7 @@ msgid "Flower power"
 msgstr "花之力"
 
 msgid "Follow the orange arrows to the office door."
-msgstr ""
+msgstr "跟着橙色箭头走到办公室门口。"
 
 msgid "Force a keycard door open: it's loud."
 msgstr "强行打开门卡门：很吵。"
@@ -447,7 +447,7 @@ msgid "Grab the manager: it trips the alarm."
 msgstr "抓住经理：会触发警报。"
 
 msgid "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it."
-msgstr ""
+msgstr "抓住人体模型（按住 E）。你抓着时 Mouse 会把它绑起来。"
 
 #, c-format
 msgid "Grabbing %s…"
@@ -489,19 +489,19 @@ msgstr "Heist Roulette 会发送崩溃报告，帮助我们修复错误。报告
 
 #, c-format
 msgid "Hint: %s"
-msgstr ""
+msgstr "提示：%s"
 
 msgid "Hold E on the van to start the heist"
 msgstr "在货车上按住 E 开始行动"
 
 msgid "Hold E on the van's back doors once you're in the green zone."
-msgstr ""
+msgstr "进入绿色区域后，在货车后门按住 E。"
 
 msgid "Hold E on the van's back doors to start the heist."
-msgstr ""
+msgstr "在货车后门按住 E 开始行动。"
 
 msgid "Hold E on the van's back doors."
-msgstr ""
+msgstr "在货车后门按住 E。"
 
 #, c-format
 msgid "Hold E — %s"
@@ -594,7 +594,7 @@ msgid "Joining over Steam..."
 msgstr "正在通过 Steam 加入..."
 
 msgid "Keep away from the crew and the guard."
-msgstr ""
+msgstr "远离团伙和保安。"
 
 msgid "Keycard cloner"
 msgstr "门卡克隆器"
@@ -655,10 +655,10 @@ msgid "Lockpicks"
 msgstr "开锁器"
 
 msgid "Look at Ace and hold T."
-msgstr ""
+msgstr "看着 Ace 并按住 T。"
 
 msgid "Look at the van's back doors and hold E."
-msgstr ""
+msgstr "看着货车后门并按住 E。"
 
 msgid "Lose as the saboteur."
 msgstr "作为内鬼失败。"
@@ -762,7 +762,7 @@ msgid "Not connected"
 msgstr "未连接"
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
-msgstr ""
+msgstr "现在去触发警报：让杆子上的摄像头看到你。"
 
 msgid "OFF"
 msgstr "关闭"
@@ -819,7 +819,7 @@ msgid "PAUSED"
 msgstr "已暂停"
 
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van."
-msgstr ""
+msgstr "第 2 部分：这次你是内鬼。你的任务在角落里（Tab）。到货车旁开始行动。"
 
 msgid "Pass It On"
 msgstr "传过来"
@@ -927,10 +927,10 @@ msgid "Resume"
 msgstr "继续"
 
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
-msgstr ""
+msgstr "Rook 是内鬼：他重新打开了摄像头，还绑住了 Ace。任何人都可能是内鬼。留意谁在单独行动。"
 
 msgid "Run out the clock! When the police arrive, the saboteur wins."
-msgstr ""
+msgstr "拖延时间！警察一到，内鬼就赢了。"
 
 msgid "SABOTAGE — only you can see this"
 msgstr "破坏任务——只有你能看到"
@@ -1036,13 +1036,13 @@ msgid "Sound captions"
 msgstr "声音字幕"
 
 msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
-msgstr ""
+msgstr "被发现了！在真正的行动中这会启动警察倒计时。（训练：取消。）"
 
 msgid "Spread the rear doors"
 msgstr "撑开后门"
 
 msgid "Stand in front of the camera by the roller door."
-msgstr ""
+msgstr "站到卷帘门旁的摄像头前面。"
 
 msgid "Start heist"
 msgstr "开始行动"
@@ -1068,7 +1068,7 @@ msgid "Stick sensitivity"
 msgstr "摇杆灵敏度"
 
 msgid "Swap the laptop for the drill and crack the mock vault."
-msgstr ""
+msgstr "把笔记本电脑换成电钻，钻开模拟金库。"
 
 msgid "Swipe the cloned card"
 msgstr "刷克隆的门卡"
@@ -1094,7 +1094,7 @@ msgstr "难度：%s\n（房主：按住 E）"
 
 #, c-format
 msgid "TRAINING %d/2 — %s"
-msgstr ""
+msgstr "训练 %d/2——%s"
 
 msgid "TRAINING — the crew's practice course"
 msgstr "训练——团伙的练习场"
@@ -1109,7 +1109,7 @@ msgid "Take something out of a teammate's hands."
 msgstr "从队友手里拿走某样东西。"
 
 msgid "Take the lockpicks from the tool rack (hold E), then pick the office lock."
-msgstr ""
+msgstr "从工具架上拿开锁器（按住 E），然后撬开办公室的锁。"
 
 #, c-format
 msgid "Take their %s"
@@ -1132,13 +1132,13 @@ msgid "The Golden Ace"
 msgstr "The Golden Ace"
 
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
-msgstr ""
+msgstr "摄像头又开了，说明有人把它打开了。警报响了：带所有人回货车离开！"
 
 msgid "The crew secures at least $30,000."
 msgstr "团伙存放至少 $30,000。"
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
-msgstr ""
+msgstr "团伙关掉了摄像头。等他们走开后，偷偷溜过去用笔记本电脑把它重新打开。"
 
 msgid "The driver hit the panic button!"
 msgstr "司机按下了紧急按钮！"
@@ -1157,7 +1157,7 @@ msgid "The manager hit the panic button!"
 msgstr "经理按下了紧急按钮！"
 
 msgid "The panel is on the office's back wall."
-msgstr ""
+msgstr "面板在办公室的后墙上。"
 
 msgid "The pit boss hit the panic button!"
 msgstr "赌场主管按下了紧急按钮！"
@@ -1174,13 +1174,13 @@ msgid "The saboteur was: %s"
 msgstr "内鬼是：%s"
 
 msgid "The saboteur wins. Now try it with friends!"
-msgstr ""
+msgstr "内鬼获胜。现在和朋友一起试试吧！"
 
 msgid "The teller hit the panic button!"
 msgstr "柜员按下了紧急按钮！"
 
 msgid "The van is right behind you."
-msgstr ""
+msgstr "货车就在你身后。"
 
 msgid "The van left without anyone in it."
 msgstr "货车开走了，车上没人。"
@@ -1241,10 +1241,10 @@ msgid "Turn the security cameras back on after someone disables them."
 msgstr "有人关闭监控摄像头后，把它们重新打开。"
 
 msgid "Tutorial complete! Leave from the pause menu, or play again."
-msgstr ""
+msgstr "教程完成！从暂停菜单离开，或者再玩一次。"
 
 msgid "Tying takes two people unless they're cowering in an alarm."
-msgstr ""
+msgstr "捆绑需要两个人，除非对方在警报中蜷缩着。"
 
 msgid "Tying them up…"
 msgstr "正在捆绑…"
@@ -1279,7 +1279,7 @@ msgid "Untying %s…"
 msgstr "正在给 %s 松绑…"
 
 msgid "Untying takes one person, 5 seconds."
-msgstr ""
+msgstr "松绑只需一个人，5 秒。"
 
 msgid "Untying…"
 msgstr "正在松绑…"
@@ -1319,7 +1319,7 @@ msgid "Waiting for the host to start the heist"
 msgstr "等待房主开始行动"
 
 msgid "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump."
-msgstr ""
+msgstr "走到货车后面的绿色区域。WASD 移动，Shift 冲刺，空格跳跃。"
 
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr "浪费电磁脉冲：把它扔到没用的地方。"
@@ -1401,7 +1401,7 @@ msgid "[Cameras power down]"
 msgstr "[摄像头断电]"
 
 msgid "[F2] Skip this step"
-msgstr ""
+msgstr "[F2] 跳过这一步"
 
 msgid "[Handcuffs click]"
 msgstr "[手铐咔嗒一声]"

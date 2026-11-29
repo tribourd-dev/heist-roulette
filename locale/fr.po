@@ -52,13 +52,13 @@ msgid "Accessibility"
 msgstr "Accessibilité"
 
 msgid "Ace got tied up while nobody was looking! Hold E on Ace to untie him."
-msgstr ""
+msgstr "Ace a été ligoté pendant que personne ne regardait ! Maintenez E sur Ace pour le détacher."
 
 msgid "Ace is holding a bag. Hold T on Ace to take it, then secure it."
-msgstr ""
+msgstr "Ace tient un sac. Maintenez T sur Ace pour le prendre, puis mettez-le à l'abri."
 
 msgid "Ace left the laptop by the office panel."
-msgstr ""
+msgstr "Ace a laissé l'ordinateur portable près du panneau du bureau."
 
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr "Après l'alarme : ralentissez l'équipe. Lâchez du butin, attirez les gardes vers les autres, détachez les mauvaises personnes."
@@ -79,7 +79,7 @@ msgid "Back"
 msgstr "Retour"
 
 msgid "Bags are in the vault. G drops one if a guard is coming."
-msgstr ""
+msgstr "Les sacs sont dans la chambre forte. G en lâche un si un garde arrive."
 
 #, c-format
 msgid "Bank: $%s"
@@ -170,7 +170,7 @@ msgid "Career Criminal"
 msgstr "Criminel de carrière"
 
 msgid "Carry a bag to the green zone behind the van. Loot slows you down."
-msgstr ""
+msgstr "Portez un sac jusqu'à la zone verte derrière le fourgon. Le butin vous ralentit."
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)"
@@ -302,10 +302,10 @@ msgid "Drill the safe"
 msgstr "Percer le coffre-fort"
 
 msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
-msgstr ""
+msgstr "Lâchez les crochets (G), prenez le portable et coupez la caméra au panneau du bureau."
 
 msgid "Drop with G; the drill is on the rack. The vault is at the back of the warehouse."
-msgstr ""
+msgstr "Lâchez avec G ; la perceuse est sur le râtelier. La chambre forte est au fond de l'entrepôt."
 
 msgid "EMP"
 msgstr "IEM"
@@ -357,7 +357,7 @@ msgid "Flower power"
 msgstr "Flower power"
 
 msgid "Follow the orange arrows to the office door."
-msgstr ""
+msgstr "Suivez les flèches orange jusqu'à la porte du bureau."
 
 msgid "Force a keycard door open: it's loud."
 msgstr "Forcez une porte à carte : c'est bruyant."
@@ -447,7 +447,7 @@ msgid "Grab the manager: it trips the alarm."
 msgstr "Attrapez le gérant : ça déclenche l'alarme."
 
 msgid "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it."
-msgstr ""
+msgstr "Attrapez le mannequin (gardez E enfoncé). Mouse le ligotera pendant que vous le tenez."
 
 #, c-format
 msgid "Grabbing %s…"
@@ -489,19 +489,19 @@ msgstr "Heist Roulette envoie des rapports de plantage pour nous aider à corrig
 
 #, c-format
 msgid "Hint: %s"
-msgstr ""
+msgstr "Astuce : %s"
 
 msgid "Hold E on the van to start the heist"
 msgstr "Maintenez E sur le fourgon pour lancer le casse"
 
 msgid "Hold E on the van's back doors once you're in the green zone."
-msgstr ""
+msgstr "Maintenez E sur les portes arrière du fourgon une fois dans la zone verte."
 
 msgid "Hold E on the van's back doors to start the heist."
-msgstr ""
+msgstr "Maintenez E sur les portes arrière du fourgon pour lancer le casse."
 
 msgid "Hold E on the van's back doors."
-msgstr ""
+msgstr "Maintenez E sur les portes arrière du fourgon."
 
 #, c-format
 msgid "Hold E — %s"
@@ -594,7 +594,7 @@ msgid "Joining over Steam..."
 msgstr "Connexion via Steam..."
 
 msgid "Keep away from the crew and the guard."
-msgstr ""
+msgstr "Restez loin de l'équipe et du garde."
 
 msgid "Keycard cloner"
 msgstr "Cloneur de carte"
@@ -655,10 +655,10 @@ msgid "Lockpicks"
 msgstr "Crochets"
 
 msgid "Look at Ace and hold T."
-msgstr ""
+msgstr "Regardez Ace et maintenez T."
 
 msgid "Look at the van's back doors and hold E."
-msgstr ""
+msgstr "Regardez les portes arrière du fourgon et maintenez E."
 
 msgid "Lose as the saboteur."
 msgstr "Perdez en tant que saboteur."
@@ -762,7 +762,7 @@ msgid "Not connected"
 msgstr "Non connecté"
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
-msgstr ""
+msgstr "Maintenant, déclenchez l'alarme : laissez la caméra sur le poteau vous voir."
 
 msgid "OFF"
 msgstr "ÉTEINTES"
@@ -819,7 +819,7 @@ msgid "PAUSED"
 msgstr "PAUSE"
 
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van."
-msgstr ""
+msgstr "Partie 2 : cette fois, c'est VOUS le saboteur. Vos tâches sont dans le coin (Tab). Lancez le casse au fourgon."
 
 msgid "Pass It On"
 msgstr "Fais passer"
@@ -927,10 +927,10 @@ msgid "Resume"
 msgstr "Reprendre"
 
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
-msgstr ""
+msgstr "Rook était le saboteur : il a rallumé la caméra et ligoté Ace. N'importe qui peut être le saboteur. Surveillez qui est seul."
 
 msgid "Run out the clock! When the police arrive, the saboteur wins."
-msgstr ""
+msgstr "Jouez la montre ! Quand la police arrive, le saboteur gagne."
 
 msgid "SABOTAGE — only you can see this"
 msgstr "SABOTAGE — vous seul le voyez"
@@ -1036,13 +1036,13 @@ msgid "Sound captions"
 msgstr "Sous-titres des sons"
 
 msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
-msgstr ""
+msgstr "Repéré ! Dans un vrai casse, ça lance le chrono de la police. (Entraînement : on annule.)"
 
 msgid "Spread the rear doors"
 msgstr "Écarter les portes arrière"
 
 msgid "Stand in front of the camera by the roller door."
-msgstr ""
+msgstr "Placez-vous devant la caméra près du rideau métallique."
 
 msgid "Start heist"
 msgstr "Lancer le casse"
@@ -1068,7 +1068,7 @@ msgid "Stick sensitivity"
 msgstr "Sensibilité du stick"
 
 msgid "Swap the laptop for the drill and crack the mock vault."
-msgstr ""
+msgstr "Échangez le portable contre la perceuse et percez la fausse chambre forte."
 
 msgid "Swipe the cloned card"
 msgstr "Passer la carte clonée"
@@ -1094,7 +1094,7 @@ msgstr "NIVEAU : %s\n(hôte : maintenir E)"
 
 #, c-format
 msgid "TRAINING %d/2 — %s"
-msgstr ""
+msgstr "ENTRAÎNEMENT %d/2 — %s"
 
 msgid "TRAINING — the crew's practice course"
 msgstr "ENTRAÎNEMENT — le parcours d'exercice de l'équipe"
@@ -1109,7 +1109,7 @@ msgid "Take something out of a teammate's hands."
 msgstr "Prenez quelque chose des mains d'un équipier."
 
 msgid "Take the lockpicks from the tool rack (hold E), then pick the office lock."
-msgstr ""
+msgstr "Prenez les crochets sur le râtelier (maintenez E), puis crochetez la serrure du bureau."
 
 #, c-format
 msgid "Take their %s"
@@ -1132,13 +1132,13 @@ msgid "The Golden Ace"
 msgstr "The Golden Ace"
 
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
-msgstr ""
+msgstr "La caméra est RALLUMÉE, quelqu'un l'a donc remise en marche. L'alarme sonne : ramenez tout le monde au fourgon et partez !"
 
 msgid "The crew secures at least $30,000."
 msgstr "L'équipe met au moins $30,000 à l'abri."
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
-msgstr ""
+msgstr "L'équipe coupe la caméra. Une fois qu'ils sont passés, faufilez-vous et RALLUMEZ-la avec le portable."
 
 msgid "The driver hit the panic button!"
 msgstr "Le chauffeur a appuyé sur le bouton d'alarme !"
@@ -1157,7 +1157,7 @@ msgid "The manager hit the panic button!"
 msgstr "Le gérant a appuyé sur le bouton d'alarme !"
 
 msgid "The panel is on the office's back wall."
-msgstr ""
+msgstr "Le panneau est sur le mur du fond du bureau."
 
 msgid "The pit boss hit the panic button!"
 msgstr "Le chef de salle a appuyé sur le bouton d'alarme !"
@@ -1174,13 +1174,13 @@ msgid "The saboteur was: %s"
 msgstr "Le saboteur était : %s"
 
 msgid "The saboteur wins. Now try it with friends!"
-msgstr ""
+msgstr "Le saboteur gagne. Maintenant, essayez avec des amis !"
 
 msgid "The teller hit the panic button!"
 msgstr "Le guichetier a appuyé sur le bouton d'alarme !"
 
 msgid "The van is right behind you."
-msgstr ""
+msgstr "Le fourgon est juste derrière vous."
 
 msgid "The van left without anyone in it."
 msgstr "Le fourgon est parti sans personne."
@@ -1241,10 +1241,10 @@ msgid "Turn the security cameras back on after someone disables them."
 msgstr "Rallumez les caméras après que quelqu'un les a coupées."
 
 msgid "Tutorial complete! Leave from the pause menu, or play again."
-msgstr ""
+msgstr "Tutoriel terminé ! Quittez depuis le menu pause, ou rejouez."
 
 msgid "Tying takes two people unless they're cowering in an alarm."
-msgstr ""
+msgstr "Ligoter demande deux personnes, sauf si la cible se terre pendant une alarme."
 
 msgid "Tying them up…"
 msgstr "Vous le ligotez…"
@@ -1279,7 +1279,7 @@ msgid "Untying %s…"
 msgstr "Vous détachez %s…"
 
 msgid "Untying takes one person, 5 seconds."
-msgstr ""
+msgstr "Détacher demande une personne, 5 secondes."
 
 msgid "Untying…"
 msgstr "Vous détachez…"
@@ -1319,7 +1319,7 @@ msgid "Waiting for the host to start the heist"
 msgstr "En attente que l'hôte lance le casse"
 
 msgid "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump."
-msgstr ""
+msgstr "Allez jusqu'à la zone verte derrière le fourgon. ZQSD pour bouger, Maj pour sprinter, Espace pour sauter."
 
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr "Gaspillez l'IEM : lancez-la là où elle ne sert à rien."
@@ -1401,7 +1401,7 @@ msgid "[Cameras power down]"
 msgstr "[Les caméras s'éteignent]"
 
 msgid "[F2] Skip this step"
-msgstr ""
+msgstr "[F2] Passer cette étape"
 
 msgid "[Handcuffs click]"
 msgstr "[Clic des menottes]"
