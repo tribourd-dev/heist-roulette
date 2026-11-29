@@ -23,6 +23,12 @@ func _line(result: Dictionary, prefix: String) -> int:
 	return 0
 
 
+func test_a_bust_pays_a_consolation_not_a_job_done() -> void:
+	var r := Progression.payout(A, _ctx({"state": 4}))  # heist.gd State.FAILED
+	assert_eq(_line(r, "Consolation"), 500)
+	assert_eq(_line(r, "Job done"), 0, "no 'job done' after a bust")
+
+
 func test_crew_split_the_take() -> void:
 	var r := Progression.payout(A, _ctx())
 	assert_eq(_line(r, "Your cut"), 4000)

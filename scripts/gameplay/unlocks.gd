@@ -7,8 +7,8 @@ extends RefCounted
 ## character and prop work (#68, #69) replaces the meshes behind the same ids, so
 ## saves and the shop don't change. Nothing here affects gameplay.
 
-const KINDS: Array[String] = ["mask", "outfit", "van", "tool_skin"]
-const KIND_NAMES := {"mask": "Masks", "outfit": "Outfits", "van": "Van paint", "tool_skin": "Tool skins"}
+const KINDS: Array[String] = ["mask", "outfit", "van", "tool_skin", "perk"]
+const KIND_NAMES := {"mask": "Masks", "outfit": "Outfits", "van": "Van paint", "tool_skin": "Tool skins", "perk": "Perks"}
 
 ## id -> {kind, name, rank, price, look}
 ##   mask look: {shape: box|sphere|prism|capsule, color, metal, glow}
@@ -40,6 +40,17 @@ const CATALOGUE := {
 	"skin_rainbow_laptop": {"kind": "tool_skin", "name": "Rainbow laptop", "rank": 22, "price": 20000, "look": {"tool": "laptop", "color": Color(0.9, 0.3, 0.9)}},
 	"skin_chrome_lockpicks": {"kind": "tool_skin", "name": "Chrome lockpicks", "rank": 9, "price": 8000, "look": {"tool": "lockpicks", "color": Color(0.9, 0.92, 0.95), "metal": 1.0}},
 	"skin_camo_jammer": {"kind": "tool_skin", "name": "Camo jammer", "rank": 26, "price": 22000, "look": {"tool": "jammer", "color": Color(0.36, 0.4, 0.26)}},
+	# Gear perks (#231): one equipped; they change how you play (Perks has the numbers).
+	"perk_soft_soles": {"kind": "perk", "name": "Soft soles", "rank": 3, "price": 3000,
+		"text": "Your walk is heard 1.5 m away instead of 3 m", "look": {"color": Color(0.35, 0.6, 0.85)}},
+	"perk_cool_head": {"kind": "perk", "name": "Cool head", "rank": 5, "price": 5000,
+		"text": "Civilians take 25% longer to notice you", "look": {"color": Color(0.4, 0.8, 0.7)}},
+	"perk_smooth_talker": {"kind": "perk", "name": "Smooth talker", "rank": 7, "price": 7000,
+		"text": "Casing: staff-only rooms draw half the usual suspicion", "look": {"color": Color(0.85, 0.7, 0.35)}},
+	"perk_quick_hands": {"kind": "perk", "name": "Quick hands", "rank": 11, "price": 12000,
+		"text": "Pick up loot 30% faster", "look": {"color": Color(0.85, 0.45, 0.35)}},
+	"perk_pack_mule": {"kind": "perk", "name": "Pack mule", "rank": 15, "price": 16000,
+		"text": "Faster with heavy loot (3.7 m/s instead of 3.4)", "look": {"color": Color(0.55, 0.5, 0.4)}},
 }
 
 

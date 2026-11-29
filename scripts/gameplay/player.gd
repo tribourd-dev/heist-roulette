@@ -192,7 +192,8 @@ func _add_profile_sync() -> void:
 ## Owner: share our rank (and later cosmetics) with everyone.
 func _publish_profile() -> void:
 	public_profile = {"rank": Profile.rank(), "mask": Profile.data.equipped.get("mask", "mask_plain"),
-		"outfit": Profile.data.equipped.get("outfit", "outfit_charcoal")}
+		"outfit": Profile.data.equipped.get("outfit", "outfit_charcoal"),
+		"perk": Profile.data.equipped.get("perk", "")}  # gear perks (#231) are public
 	_apply_cosmetics()
 
 
@@ -465,7 +466,7 @@ func _physics_process(delta: float) -> void:
 		crouching = false
 	var speed := WALK_SPEED
 	if carrying:
-		speed = CARRY_SPEED
+		speed = Perks.PACK_MULE_SPEED if Perks.has(self, "perk_pack_mule") else CARRY_SPEED
 	elif sprinting:
 		speed = SPRINT_SPEED
 	if crouching:

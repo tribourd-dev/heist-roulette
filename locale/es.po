@@ -244,6 +244,9 @@ msgstr "Lleva una bolsa a la zona verde detrás de la furgoneta. El botín te fr
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
 msgstr ""
 
+msgid "Casing: staff-only rooms draw half the usual suspicion"
+msgstr ""
+
 msgid "Charcoal"
 msgstr "Carbón"
 
@@ -252,6 +255,10 @@ msgstr "Ganzúas cromadas"
 
 msgid "Civilian"
 msgstr "Civil"
+
+#, c-format
+msgid "Civilians take 25% longer to notice you"
+msgstr ""
 
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
@@ -295,8 +302,14 @@ msgstr "Conectando con %s..."
 msgid "Connection failed"
 msgstr "Fallo de conexión"
 
+msgid "Consolation"
+msgstr ""
+
 msgid "Controller"
 msgstr "Mando"
+
+msgid "Cool head"
+msgstr ""
 
 #, c-format
 msgid "Could not host (error %d)"
@@ -444,6 +457,9 @@ msgstr "Escoltando: %s — llévalo a: %s"
 
 msgid "FLOOR — crowded and watched"
 msgstr "SALA — llena y vigilada"
+
+msgid "Faster with heavy loot (3.7 m/s instead of 3.4)"
+msgstr ""
 
 msgid "Field of view"
 msgstr "Campo de visión"
@@ -842,8 +858,9 @@ msgstr "Deja una herramienta donde la banda no la encuentre."
 msgid "Leave game"
 msgstr "Salir de la partida"
 
-msgid "Leave in the van (everyone in the green zone escapes)"
-msgstr "Irse en la furgoneta (escapan todos los de la zona verde)"
+#, c-format
+msgid "Leave in the van — %d of %d aboard (everyone in the green zone escapes)"
+msgstr ""
 
 msgid "Leave the gate chained (force it instead: it's loud)."
 msgstr "Deja la reja con la cadena (fuérzala en su lugar: hace ruido)."
@@ -1070,6 +1087,9 @@ msgstr "PAUSA"
 msgid "PAY PHONE"
 msgstr ""
 
+msgid "Pack mule"
+msgstr ""
+
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
 
@@ -1078,6 +1098,9 @@ msgstr "Pásalo"
 
 msgid "Payout cap"
 msgstr "Límite de pago"
+
+msgid "Perks"
+msgstr ""
 
 msgid "Phone tap"
 msgstr ""
@@ -1094,6 +1117,10 @@ msgstr "Coger"
 #, c-format
 msgid "Pick up %s"
 msgstr "Coger: %s"
+
+#, c-format
+msgid "Pick up loot 30% faster"
+msgstr ""
 
 #, c-format
 msgid "Pin %d/%d — press {interact} when the needle is in the gold"
@@ -1175,6 +1202,9 @@ msgstr "Pseudo (pruebas)"
 
 msgid "Push to talk (V)"
 msgstr "Pulsar para hablar (V)"
+
+msgid "Quick hands"
+msgstr ""
 
 #, c-format
 msgid "RANK UP → %d!"
@@ -1342,6 +1372,12 @@ msgstr "Romper la vitrina (¡alarma!)"
 
 msgid "Smoke grenade"
 msgstr "Granada de humo"
+
+msgid "Smooth talker"
+msgstr ""
+
+msgid "Soft soles"
+msgstr ""
 
 msgid "Somebody call the cops!"
 msgstr "¡Que alguien llame a la policía!"
@@ -1831,6 +1867,9 @@ msgstr "Tu versión del juego no coincide con la del anfitrión"
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
 msgstr "No se pudo leer tu perfil, así que se creó uno nuevo. El archivo antiguo se guardó como %s."
+
+msgid "Your walk is heard 1.5 m away instead of 3 m"
+msgstr ""
 
 msgid "Zzz"
 msgstr ""

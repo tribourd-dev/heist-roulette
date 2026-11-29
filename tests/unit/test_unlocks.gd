@@ -20,7 +20,7 @@ func after_each() -> void:
 
 
 func test_catalogue_matches_spec() -> void:
-	assert_eq(Unlocks.CATALOGUE.size(), 25, "the 24 from the spec + the tutorial's Graduate mask")
+	assert_eq(Unlocks.CATALOGUE.size(), 25 + Perks.IDS.size(), "the 24 from the spec + the tutorial's Graduate mask + the gear perks (#231)")
 	assert_eq(Unlocks.ids_of("mask").size(), 9)
 	assert_eq(Unlocks.ids_of("outfit").size(), 8)
 	assert_eq(Unlocks.ids_of("van").size(), 4)

@@ -106,6 +106,25 @@ The tuning knobs (`PROGRESSION` constants in one file) are checked against this 
 
 It comes after the reveal, on the results screen. Each player sees **their own** lines (Take, Objective, Saboteur, Job done, Total), XP gained with a rank bar, and "RANK UP → 12" when it happens, plus the crew's total take. Other players' payouts aren't shown individually [call]: comparing cuts is fun, but showing them would reveal objectives to everyone.
 
+## Gear perks (#231, added 2026-11-29)
+
+There's one perk slot. Perks are bought and equipped in the locker like cosmetics (kind `perk`), and the numbers live in `scripts/gameplay/perks.gd`. Each perk changes a tactic, not your power. Perks are public (`public_profile.perk`), so they're never a tell.
+
+| Perk | Rank | Price | Effect |
+|---|---|---|---|
+| Soft soles | 3 | $3,000 | Your walk is heard 1.5 m away instead of 3 m. A sprint is as loud as ever |
+| Cool head | 5 | $5,000 | Civilians' "!" meter fills 25% slower on you |
+| Smooth talker | 7 | $7,000 | Casing: staff-only rooms draw half the suspicion |
+| Quick hands | 11 | $12,000 | Picking up loot takes 70% of the time |
+| Pack mule | 15 | $16,000 | Heavy loot: 3.7 m/s instead of 3.4 (the owner applies it to its own movement, like all movement) |
+
+A second press in the locker takes a perk off. Perks can't change once a heist has started, and the host ignores ids it doesn't know.
+
+**Balance:**
+- A typical crew cut is about $2–6k a heist, so the first perk comes after 1 or 2 heists and the last after about 6 to 10 more.
+- None changes payouts, detection by guards or cameras, or the saboteur's tasks.
+- The biggest stealth effect, Soft soles, still leaves sprinting at 9 m, so it rewards patience rather than removing a risk.
+
 ## Testing
 
 - `test_payouts.gd`: every line of the table, the cap, leavers, the rounding, solo and duo heists.

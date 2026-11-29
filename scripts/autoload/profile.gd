@@ -43,7 +43,7 @@ static func fresh() -> Dictionary:
 	return {
 		"version": VERSION, "name": "", "xp": 0, "cash": 0,
 		"owned": STARTERS.duplicate(),
-		"equipped": {"mask": "mask_plain", "outfit": "outfit_charcoal", "van": "van_white", "tool_skins": []},
+		"equipped": {"mask": "mask_plain", "outfit": "outfit_charcoal", "van": "van_white", "tool_skins": [], "perk": ""},
 		"stats": stats,
 		"tutorial_prompted": false,
 		"tutorial_done": 0,
@@ -125,11 +125,19 @@ func buy(id: String) -> bool:
 	return true
 
 
-## Equips an owned item. Tool skins toggle (one per tool); the rest replace the slot.
+## Equips an owned item. Tool skins and perks toggle (a second press takes it
+## off); the rest replace the slot. Perks can't change mid-heist (#231).
 func equip(id: String) -> bool:
 	var d := Unlocks.get_def(id)
 	if d.is_empty() or not id in data.owned:
 		return false
+	if d.kind == "perk":
+		if _heist_running():
+			return false
+		data.equipped.perk = "" if data.equipped.get("perk", "") == id else id
+		save_profile()
+		changed.emit()
+		return true
 	if d.kind == "tool_skin":
 		var skins: Array = data.equipped.get("tool_skins", [])
 		if id in skins:
@@ -145,6 +153,14 @@ func equip(id: String) -> bool:
 	save_profile()
 	changed.emit()
 	return true
+
+
+## A heist is under way (not staging): perks are locked in.
+func _heist_running() -> bool:
+	if not is_inside_tree():
+		return false
+	var h := get_tree().get_first_node_in_group("heist")
+	return h != null and h.has_method("is_active") and h.is_active()
 
 
 func is_equipped(id: String) -> bool:

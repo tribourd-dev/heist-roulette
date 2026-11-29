@@ -320,6 +320,10 @@ msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
+msgid "Casing: staff-only rooms draw half the usual suspicion"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
 msgid "Charcoal"
 msgstr ""
 
@@ -329,6 +333,11 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Civilian"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+#, c-format
+msgid "Civilians take 25% longer to notice you"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -386,8 +395,16 @@ msgstr ""
 msgid "Connection failed"
 msgstr ""
 
+#: scripts/gameplay/progression.gd
+msgid "Consolation"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Controller"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+msgid "Cool head"
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -582,6 +599,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "FLOOR — crowded and watched"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+msgid "Faster with heavy loot (3.7 m/s instead of 3.4)"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1110,7 +1131,8 @@ msgid "Leave game"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
-msgid "Leave in the van (everyone in the green zone escapes)"
+#, c-format
+msgid "Leave in the van — %d of %d aboard (everyone in the green zone escapes)"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -1414,6 +1436,10 @@ msgstr ""
 msgid "PAY PHONE"
 msgstr ""
 
+#: scripts/gameplay/unlocks.gd
+msgid "Pack mule"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
@@ -1424,6 +1450,10 @@ msgstr ""
 
 #: scripts/gameplay/progression.gd
 msgid "Payout cap"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+msgid "Perks"
 msgstr ""
 
 #: scripts/gameplay/planning.gd
@@ -1445,6 +1475,11 @@ msgstr ""
 #: scripts/gameplay/tool_item.gd
 #, c-format
 msgid "Pick up %s"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+#, c-format
+msgid "Pick up loot 30% faster"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -1551,6 +1586,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Push to talk (V)"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+msgid "Quick hands"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -1774,6 +1813,14 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "Smoke grenade"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+msgid "Smooth talker"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+msgid "Soft soles"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -2422,6 +2469,10 @@ msgstr ""
 #: scripts/autoload/profile.gd
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+msgid "Your walk is heard 1.5 m away instead of 3 m"
 msgstr ""
 
 #: scripts/gameplay/guard.gd

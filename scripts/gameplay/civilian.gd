@@ -403,7 +403,8 @@ func _think(delta: float, seen: int) -> void:
 			if seen != 0:
 				cstate = CState.WITNESS
 				reporting_on = seen
-				witness = minf(1.0, witness + delta / witness_time())
+				var cool: float = Perks.COOL_HEAD if Perks.has(heist.get_player(seen), "perk_cool_head") else 1.0
+				witness = minf(1.0, witness + delta / (witness_time() * cool))
 				if witness >= 0.5 and not seen in _noticed:  # once per crew member per heist
 					_noticed.append(seen)
 					heist.heist_event.emit("witnessed", {"civilian": str(name), "on": seen})

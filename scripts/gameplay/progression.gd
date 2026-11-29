@@ -59,7 +59,9 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 		var obj: String = ctx.get("objective_id", "")
 		if obj != "" and ctx.get("objective_done", false):
 			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), int(Objectives.get_def(obj).get("payout", 0))])
-	lines.append([I18n.pack("Job done"), int(JOB_DONE * float(ctx.get("payout_mult", 1.0)))])
+	# Everyone is paid for turning up; after a bust it's a consolation, not a "job done".
+	var turn_up := I18n.pack("Job done") if ctx.get("state", -1) == STATE_ESCAPED else I18n.pack("Consolation")
+	lines.append([turn_up, int(JOB_DONE * float(ctx.get("payout_mult", 1.0)))])
 	var total := 0
 	for l in lines:
 		total += int(l[1])

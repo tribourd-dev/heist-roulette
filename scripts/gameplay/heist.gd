@@ -78,6 +78,10 @@ var unmasked_ids := PackedInt32Array()
 ## Set by the game for real sessions: start_heist() unmasks everyone.
 var casing_enabled := false
 const MASK_TIME := 1.0
+## Leaving in the van: a deliberate 2 s while casing, 0.75 s once the alarm
+## rings (K10: a guard chasing at 4 m/s covered 8 m during a 2 s hold).
+const VAN_TIME := 2.0
+const VAN_ALARM_TIME := 0.75
 const TRESPASS_RATE := 0.5
 const SNOOPING_ALARM_TEXT := "A guard caught someone snooping!"
 ## Security tapes (#203): players whose face a camera recorded while unmasked. Synced.
@@ -188,7 +192,7 @@ func spot_factor(p: Node3D) -> float:
 	if not is_unmasked(p.name.to_int()):
 		return 1.0
 	if level != null and level.is_restricted(p.global_position):
-		return TRESPASS_RATE
+		return TRESPASS_RATE * (Perks.SMOOTH_TALKER if Perks.has(p, "perk_smooth_talker") else 1.0)
 	return 0.0
 
 
@@ -525,13 +529,22 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if cash <= 0:
 			# Otherwise the saboteur could end the heist in the first second.
 			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
-		return {"prompt": "Leave in the van (everyone in the green zone escapes)", "time": 2.0}
+		# The alarm is ringing: the driver has the engine running (K10). The
+		# prompt says who's aboard, so a quick exit doesn't strand anyone.
+		var free := get_free_players()
+		var aboard := 0
+		for p in free:
+			if in_van_zone(p.global_position):
+				aboard += 1
+		return {"prompt": tr("Leave in the van — %d of %d aboard (everyone in the green zone escapes)") % [aboard, free.size()],
+			"time": VAN_ALARM_TIME if is_alarm() else VAN_TIME}
 	var item = _item_for_target(target)
 	if item != null:
 		# One free hand: nothing to pick up while you're holding something.
 		if not item.is_pickable() or _hands_full(peer):
 			return {}
-		return {"prompt": item.pickup_prompt(), "time": item.PICKUP_TIME}
+		var pick_time: float = item.PICKUP_TIME * (Perks.QUICK_HANDS if item in _bags and Perks.has(get_player(peer), "perk_quick_hands") else 1.0)
+		return {"prompt": item.pickup_prompt(), "time": pick_time}
 	if target.begins_with("player:"):
 		var id := target.substr(7).to_int()
 		if id != peer and is_cuffed(id):

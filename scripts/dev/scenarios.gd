@@ -431,11 +431,10 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	r.check("jewels secured at the van (cash > 0)", true, secured)
 	r.note("alarm: %s (%s)" % [h.is_alarm(), h.alarm_reason])
 	await r.aim_at(Vector3(0, 1.2, 7.5))
-	await r.hold("interact", func() -> bool: return h.state in [HeistScript.State.ESCAPED, HeistScript.State.FAILED], 4.0)
-	# Escaping under pursuit is recorded, not asserted: the chasing guard covers
-	# 8 m during the 2 s van hold (KNOWN_ISSUES K10, Phase 7).
-	r.check("the heist ended at the van (escaped or caught)", true, h.state in [HeistScript.State.ESCAPED, HeistScript.State.FAILED])
-	r.note("escape under pursuit: %s" % HeistScript.State.keys()[h.state])
+	var escaped := await r.hold("interact", func() -> bool: return h.state == HeistScript.State.ESCAPED, 3.0)
+	# K10 (fixed in Phase 7): the van leaves 0.75 s after E during the alarm,
+	# so a chasing guard no longer reaches you while you hold it.
+	r.check("escaped in the van under pursuit (hold E)", true, escaped)
 	await r.wait(1.0)
 	await r.shot("results")
 	await _play_again(r)
