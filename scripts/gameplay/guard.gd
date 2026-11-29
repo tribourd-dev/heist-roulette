@@ -295,7 +295,8 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	if seen:
 		var close := global_position.distance_to(seen.global_position) < 4.0
 		var factor: float = heist.spot_factor(seen)  # casing: unmasked trespassers, half as fast
-		var rate := (2.5 if close else 1.2) * float(Difficulty.value(Difficulty.of(heist), "detect")) * factor
+		var focus: float = heist.guard_focus() if heist.has_method("guard_focus") else 1.0  # shift change (#207)
+		var rate := (2.5 if close else 1.2) * float(Difficulty.value(Difficulty.of(heist), "detect")) * factor * focus
 		suspicion = minf(1.0, suspicion + delta * rate)
 		_face(seen.global_position, delta)
 		velocity = Vector3.ZERO  # stops and stares

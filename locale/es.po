@@ -75,6 +75,9 @@ msgstr ""
 msgid "A hydraulic spreader opens it quietly"
 msgstr "Un separador hidráulico la abre sin ruido"
 
+msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
+msgstr ""
+
 msgid "A security camera spotted the crew!"
 msgstr "¡Una cámara de seguridad ha visto a la banda!"
 
@@ -1109,6 +1112,9 @@ msgstr "Policía"
 msgid "Police? There's a robbery!"
 msgstr "¿Policía? ¡Hay un atraco!"
 
+msgid "Power flicker: the cameras are down"
+msgstr ""
+
 msgid "Practice Warehouse"
 msgstr "Almacén de prácticas"
 
@@ -1281,6 +1287,9 @@ msgstr "Enviar informes de errores"
 
 msgid "Settings"
 msgstr "Ajustes"
+
+msgid "Shift change: the guards are distracted"
+msgstr ""
 
 msgid "Shots fired!"
 msgstr ""

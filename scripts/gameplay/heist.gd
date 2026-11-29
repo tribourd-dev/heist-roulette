@@ -119,6 +119,9 @@ var _takedowns: Takedowns
 var _weapons: Weapons
 var _negotiation: Negotiation
 var _planning: Planning
+var _surprises: Surprises
+## Set by the game for real sessions (#207): one random surprise per heist.
+var surprises_enabled := false
 ## Client: the level we last told the host we have built.
 var _acked_level := ""
 var _job_label: Label3D
@@ -226,6 +229,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append(tr("Your face is on the security tapes — take them before you leave"))
 	if _negotiation != null:
 		out.append_array(_negotiation.banner_lines())
+	if _surprises != null:
+		out.append_array(_surprises.banner_lines())
 	return out
 
 
@@ -235,6 +240,21 @@ func get_negotiation() -> Negotiation:
 
 func get_planning() -> Planning:
 	return _planning
+
+
+func get_surprises() -> Surprises:
+	return _surprises
+
+
+## Seconds until the police arrive if the alarm trips now: the tier's, halved
+## while a patrol car is cruising past (#207).
+func alarm_police_time() -> float:
+	return police_time() * (_surprises.police_factor() if _surprises != null else 1.0)
+
+
+## How fast guards grow suspicious right now (a shift change halves it, #207).
+func guard_focus() -> float:
+	return _surprises.guard_focus() if _surprises != null else 1.0
 
 
 ## Any peer: put my mask on (after holding the key MASK_TIME). One-way.
@@ -385,7 +405,7 @@ func police_called(civilian: String, by: int, head_start: float, reason: String)
 	if not multiplayer.is_server() or state != State.CASING:
 		return
 	raise_alarm(reason, by)
-	time_left = maxf(10.0, police_time() - head_start)
+	time_left = maxf(10.0, alarm_police_time() - head_start)
 	heist_event.emit("police_called", {"civilian": civilian, "on": by})
 
 
@@ -682,7 +702,7 @@ func raise_alarm(reason: String, by := 0) -> void:
 	if not multiplayer.is_server() or state != State.CASING:
 		return
 	state = State.ALARM
-	time_left = police_time()
+	time_left = alarm_police_time()
 	alarm_reason = reason
 	print("[heist] ALARM: ", reason)
 	heist_event.emit("alarm_raised", {"by": by})
@@ -890,6 +910,8 @@ func reset_state() -> void:
 		_weapons.reset()
 	if _negotiation:
 		_negotiation.reset()
+	if _surprises:
+		_surprises.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1269,6 +1291,11 @@ func _build_shared() -> void:
 	_planning.name = "Planning"
 	_planning.heist = self
 	add_child(_planning)
+	# Mid-heist surprises (#207).
+	_surprises = Surprises.new()
+	_surprises.name = "Surprises"
+	_surprises.heist = self
+	add_child(_surprises)
 	# Visual effects for heist events (#119).
 	var vfx := Vfx.new()
 	vfx.name = "Vfx"
