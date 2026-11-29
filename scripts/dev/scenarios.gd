@@ -15,6 +15,7 @@ const DEFS := {
 	"movement": {"timeout": 40.0, "about": "Walk, sprint, crouch and jump speeds through WASD/Shift/C/Space"},  # i18n-ignore
 	"bank_stealth": {"timeout": 170.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
 	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, smash the case by the back door, sprint the jewels to the van, escape, play again"},  # i18n-ignore
+	"crowd_read": {"timeout": 60.0, "about": "Casing unmasked in the bank hall: looking at a customer reads their temperament"},  # i18n-ignore
 	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
 	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
@@ -44,6 +45,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _bank_stealth(r)
 		"jewelry_heist":
 			await _jewelry_heist(r)
+		"crowd_read":
+			await _crowd_read(r)
 		"pause_settings":
 			await _pause_settings(r)
 		"loud_fail":
@@ -329,7 +332,10 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 	r.check("G drops the lockpicks", "", h.carried_tool(id))
 	await r.shot("office_door_open")
 	# Watch the office guard for a while from the street: does he stay on his route?
-	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(-4.5, 0, -7.6), Vector3(-4.5, 0, -1.5), Vector3(0, 0, -1.5)], 0.5, 10.0, true)
+	var back: Array = TO_OFFICE_DOOR.duplicate()
+	back.reverse()
+	await wait_clear(r, back, 40.0)
+	await r.walk_to(Vector3(0, 0, 1.4), back, 0.5, 10.0)
 	var g: Node3D = null
 	for gg in h.get_guards():
 		if gg.name == "GuardOffice":
@@ -337,19 +343,26 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 	var still := 0.0
 	var last := g.global_position
 	var worst := 0.0
+	var watched_s := 0.0
 	for i in 40:
 		await r.wait(0.5)
+		if h.state != HeistScript.State.CASING:
+			break  # an alarm: everyone chases, so "off duty" doesn't apply any more
+		watched_s += 0.5
 		if g.global_position.distance_to(last) < 0.2 and not g.is_investigating():
 			still += 0.5
+			worst = maxf(worst, still)
 			if still == 1.5:
 				r.note("office guard still at (%.1f, %.1f) yaw %d, state %s" % [g.global_position.x, g.global_position.z, int(rad_to_deg(g.global_rotation.y)), DebugOverlay.state_of(g)])
-			worst = maxf(worst, still)
 		else:
 			still = 0.0
 		last = g.global_position
-	# KNOWN_ISSUES K11: he can follow noise out of the office and then not path
-	# back. Recorded here; Phase 6 turns it into a check.
-	r.note("K11 office guard longest still off-duty after the door opened: %.1f s" % worst)
+	# K11 (fixed in Phase 6; test_guard_return.gd proves it): he used to follow
+	# noise out of the office and then press into a wall.
+	if watched_s >= 10.0:
+		r.check("office guard never stands still off-duty after the door opens (longest, s)", "<3", worst, worst < 3.0)
+	else:
+		r.note("K11 watch cut short by an alarm after %.1f s: not measured this run" % watched_s)
 
 
 ## A whole heist, loud: break the office door, grab a cash drawer, sprint to the
@@ -426,6 +439,38 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	await r.wait(1.0)
 	await r.shot("results")
 	await _play_again(r)
+
+
+## Casing, unmasked: walk into the bank hall, look at a customer, and the prompt
+## reads their temperament (Phase 6, crowd_read.gd).
+static func _crowd_read(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not await start_heist_at_van(r):
+		return
+	var id := r.player().name.to_int()
+	r.check("still unmasked (casing)", true, h.is_unmasked(id))
+	await r.walk_to(Vector3(0, 0, -1.5), [Vector3(0, 0, 3)], 0.5)
+	var civ: Node3D = null
+	var best := INF
+	for c in h.get_civilians():
+		var d: float = c.global_position.distance_to(r.player().global_position)
+		if not c.staff and d < best:
+			best = d
+			civ = c
+	await r.walk_to(civ.global_position + (r.player().global_position - civ.global_position).normalized() * 2.5, [], 0.6, 6.0)
+	var read := ""
+	for i in 90:  # keep looking at them as they wander
+		await r.aim_at(civ.global_position + Vector3(0, 1.2, 0))
+		var p: String = r.player().interact_prompt
+		if p.find("—") >= 0 and (p.find("Calm") >= 0 or p.find("Nervous") >= 0 or p.find("Bold") >= 0 or p.find("Nosy") >= 0):
+			read = p
+			break
+	r.note("prompt: " + read.replace("\n", " | "))
+	r.check("looking at a customer while casing reads them", true, read != "")
+	r.check("the read matches their temperament", true, read.to_lower().find(civ.temperament) >= 0)
+	r.note("layout %d: %s" % [h.layout_seed, civ.temperament])
 
 
 static func _play_again(r: ScenarioRunner) -> void:

@@ -76,6 +76,7 @@ const EVENTS := {
 	"vault_opened_by_teller": {"sound": "vault_open", "at": "by"},
 	"warning_shot": {"sound": "gunshot", "at": "by"},
 	"witnessed": {"sound": "civilian_gasp", "at": "civilian"},
+	"civilian_screamed": {"sound": "civilian_gasp", "at": "civilian"},
 }
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
 const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}

@@ -25,7 +25,7 @@ Inspirations, used as references only: Payday 2 (mission structure, progression)
 ## Signature mechanics
 
 - **The saboteur reveal**: secret objectives (loyal or chaos) and deniable sabotage tasks.
-- **Casing unmasked**: the first beat of a heist; scouting has a cost (the security tapes).
+- **Casing unmasked**: the first beat of a heist; scouting has a cost (the security tapes). Scouting also reads the crowd (Phase 6). Civilians are calm, nervous (they scream and guards come), bold (they report fast) or nosy (they come to look at loud noises). That changes who you grab first, where you sprint, and whether you deal with that customer before masking up.
 
 ## Feature list
 

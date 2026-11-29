@@ -68,6 +68,31 @@ A "Camera motion" slider scales all of it, and 0% switches it off.
 
 **Not observed:** whether the bob feels good or makes anyone queasy. That needs people.
 
+## 2026-11-29: Phase 6, NPCs (automated)
+
+**Navigation:**
+- The guard and civilian steering bug behind K11 is fixed: they no longer walk at walls when a path bends.
+- A guard pulled into the bank hall now walks back through the doorway into his office within 10 s (`test_guard_return.gd`, which fails on the old code).
+
+**Temperaments:** civilians are calm, nervous, bold or nosy, picked per layout. While casing unmasked, looking at someone within 5 m tells you which.
+- A nervous civilian's scream raises the alarm if a guard can see them. Otherwise nearby guards come to look, and the civilian calms down after 9 s.
+- Nosy civilians don't hear through walls that guards can't.
+- In the `crowd_read` scenario, seeds 0 and 2 read "Calm", seed 3 "Nervous" and seed 5 "Nosy". The suite runs it on seed 3 and checks for "Nervous".
+- Before the fix, every layout read "Calm": civilians built by a level swap never got one. A unit test missed that, and the end-to-end scenario caught it.
+
+**Cost:** unchanged. On seed 3, the jewellers take 0.63 ms process plus 0.78 ms physics with 7 civilians; the bank takes 0.59 plus 0.70.
+
+**After the independent review:**
+- Fixed: the scream state never ended; nosy civilians heard through walls; the steering could flip between two points; the stuck counter wasn't cleared.
+- Made nervous a real threat near guards.
+- The reviewer's main criticism stands: bold has no visible tell. A posture or bark per temperament is the next step and needs no art.
+
+**Not observed:**
+- Whether players notice and use the reads.
+- Whether a screaming civilian feels fair.
+
+Both need people.
+
 ## Human playtest protocol (draft, to run first)
 
 - **Who and how:** 4 players, 3 heists each on the bank. Then a 10-minute interview.

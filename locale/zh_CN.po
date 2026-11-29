@@ -78,8 +78,14 @@ msgstr "液压扩张器可以悄悄打开"
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
 
+msgid "A screaming customer alerted a guard!"
+msgstr ""
+
 msgid "A security camera spotted the crew!"
 msgstr "监控摄像头发现了团伙！"
+
+msgid "AAAAH! Robbers!"
+msgstr ""
 
 #, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
@@ -143,6 +149,9 @@ msgstr "黑色"
 msgid "Black out a camera with the EMP or the jammer."
 msgstr "用电磁脉冲或干扰器让摄像头失灵。"
 
+msgid "Bold — notices fast, runs to report fast"
+msgstr ""
+
 msgid "Bolt cutters"
 msgstr "断线钳"
 
@@ -200,6 +209,9 @@ msgstr "团伙"
 
 msgid "CREW WINS"
 msgstr "团伙获胜"
+
+msgid "Calm — sees a crime, goes and tells a guard"
+msgstr ""
 
 #, c-format
 msgid "Camera jammed (%d s)"
@@ -628,6 +640,9 @@ msgstr "Heist Roulette 会发送崩溃报告，帮助我们修复错误。报告
 msgid "Help!"
 msgstr "救命！"
 
+msgid "Help! HELP!"
+msgstr ""
+
 msgid "Hey! Stop right there!"
 msgstr "嘿！站住！"
 
@@ -958,6 +973,9 @@ msgstr "开锁器可以悄悄打开"
 msgid "Neon"
 msgstr "霓虹"
 
+msgid "Nervous — screams if they see a crime: a guard in sight raises the alarm"
+msgstr ""
+
 #, c-format
 msgid "Next job: %s"
 msgstr "下一单：%s"
@@ -976,6 +994,9 @@ msgstr "没人需要受伤！"
 
 msgid "Normal"
 msgstr "普通"
+
+msgid "Nosy — comes over to look at any loud noise"
+msgstr ""
 
 msgid "Not connected"
 msgstr "未连接"
@@ -1324,6 +1345,9 @@ msgstr "烟雾弹"
 
 msgid "Somebody call the cops!"
 msgstr "快报警！"
+
+msgid "Somebody do something!"
+msgstr ""
 
 msgid "Someone called the police on a mobile phone!"
 msgstr ""

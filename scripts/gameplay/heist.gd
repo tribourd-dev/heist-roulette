@@ -864,6 +864,9 @@ func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
 			if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
 				continue
 		g.investigate(point)
+	for c in get_civilians():  # nosy civilians come and look (Phase 6)
+		if is_instance_valid(c):
+			c.hear(point, radius, through_walls)
 
 
 func cuff(id: int) -> void:
@@ -1341,6 +1344,11 @@ func _build_shared() -> void:
 	_skill.name = "SkillChecks"
 	_skill.heist = self
 	add_child(_skill)
+	# Reading the crowd while casing (Phase 6): civilians' temperaments.
+	var crowd := CrowdRead.new()
+	crowd.name = "CrowdRead"
+	crowd.heist = self
+	add_child(crowd)
 	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
 	_footsteps = Footsteps.new()
 	_footsteps.name = "Footsteps"

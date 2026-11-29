@@ -98,9 +98,17 @@ msgstr ""
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
 
+#: scripts/gameplay/civilian.gd
+msgid "A screaming customer alerted a guard!"
+msgstr ""
+
 #: scripts/gameplay/security_camera.gd
 #: scripts/gameplay/tutorial.gd
 msgid "A security camera spotted the crew!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "AAAAH! Robbers!"
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -186,6 +194,10 @@ msgstr ""
 msgid "Black out a camera with the EMP or the jammer."
 msgstr ""
 
+#: scripts/gameplay/crowd_read.gd
+msgid "Bold — notices fast, runs to report fast"
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Bolt cutters"
 msgstr ""
@@ -261,6 +273,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "CREW WINS"
+msgstr ""
+
+#: scripts/gameplay/crowd_read.gd
+msgid "Calm — sees a crime, goes and tells a guard"
 msgstr ""
 
 #: scripts/gameplay/jammer.gd
@@ -829,6 +845,10 @@ msgid "Help!"
 msgstr ""
 
 #: scripts/audio/barks.gd
+msgid "Help! HELP!"
+msgstr ""
+
+#: scripts/audio/barks.gd
 msgid "Hey! Stop right there!"
 msgstr ""
 
@@ -1264,6 +1284,10 @@ msgstr ""
 msgid "Neon"
 msgstr ""
 
+#: scripts/gameplay/crowd_read.gd
+msgid "Nervous — screams if they see a crime: a guard in sight raises the alarm"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Next job: %s"
@@ -1287,6 +1311,10 @@ msgstr ""
 
 #: scripts/gameplay/difficulty.gd
 msgid "Normal"
+msgstr ""
+
+#: scripts/gameplay/crowd_read.gd
+msgid "Nosy — comes over to look at any loud noise"
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -1750,6 +1778,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Somebody call the cops!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Somebody do something!"
 msgstr ""
 
 #: scripts/gameplay/civilian.gd

@@ -31,6 +31,7 @@ const LINES := {
 		"grabbed": ["Help!", "Please, let me go!", "Don't hurt me!"],
 		"report": ["Police? There's a robbery!", "Somebody call the cops!", "Security! Over here!"],
 		"tied": ["This isn't happening...", "Mmmph!", "I'll stay quiet, I promise!"],
+		"scream": ["AAAAH! Robbers!", "Help! HELP!", "Somebody do something!"],
 	},
 	"staff": {
 		"grabbed": ["Okay, okay!", "Don't shoot! I'll do it!", "Just take what you want!"],
@@ -82,6 +83,7 @@ static func guard_bark(before: String, now: String) -> String:
 static func event_bark(kind: String) -> Array:
 	match kind:
 		"witnessed": return ["civilian", "witness"]
+		"civilian_screamed": return ["civilian", "scream"]
 		"civilian_grabbed": return ["civilian", "grabbed"]
 		"civilian_reported": return ["civilian", "report"]
 		"hostage_tied": return ["civilian", "tied"]
