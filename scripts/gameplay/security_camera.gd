@@ -106,7 +106,7 @@ func _seen_player() -> int:
 	var eye := _head.global_position
 	var forward := -_head.global_basis.z
 	var space := get_world_3d().direct_space_state
-	for p: Node3D in heist.get_free_players():
+	for p: Node3D in heist.get_visible_players():  # tied/held players can be seen too
 		var target := p.global_position + Vector3(0, 1.2, 0)
 		var to := target - eye
 		if to.length() > RANGE or rad_to_deg(forward.angle_to(to)) > HALF_ANGLE:

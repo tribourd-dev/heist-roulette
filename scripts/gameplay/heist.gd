@@ -117,12 +117,50 @@ func get_player(id: int) -> Node3D:
 	return players_root.get_node_or_null(str(id)) as Node3D
 
 
+## Still in the game: not guard-caught and not tied up. A merely *held* player
+## still counts (otherwise one grab could end the heist). Used for end
+## conditions and for who escapes in the van.
 func get_free_players() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for p in get_players():
+		var id := p.name.to_int()
+		if not is_cuffed(id) and not _is_tied(id):
+			out.append(p as Node3D)
+	return out
+
+
+## Who guards and cameras can spot: everyone except guard-caught players.
+## Tied or held players can still be seen, so getting tied up in view of a
+## camera is a deniable way to trip the alarm.
+func get_visible_players() -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for p in get_players():
 		if not is_cuffed(p.name.to_int()):
 			out.append(p as Node3D)
 	return out
+
+
+## Who guards chase and catch: not caught, tied or held.
+func get_catchable_players() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for p in get_players():
+		var id := p.name.to_int()
+		if not is_cuffed(id) and not _is_tied(id) and not _is_held(id):
+			out.append(p as Node3D)
+	return out
+
+
+## Who won, given how the heist ended. Pure.
+## s = {state, saboteur (peer id or -1), escaped_ids}.
+static func decide_winner(s: Dictionary) -> String:
+	var saboteur: int = s.saboteur
+	if saboteur == -1:
+		return "none"
+	if s.state == State.ESCAPED:
+		for id in s.escaped_ids:
+			if id != saboteur:
+				return "crew"
+	return "saboteur"
 
 
 ## The loot bag `peer` is carrying, or null.
@@ -155,8 +193,13 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	if target == "vault":
 		return {} if vault_open else {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME}
 	if target == "panel":
-		return {"prompt": "Disable security cameras", "time": PANEL_HACK_TIME} if cameras_on else {}
+		# Works both ways: anyone can turn the cameras back on (a deniable sabotage).
+		var prompt := "Disable security cameras" if cameras_on else "Turn security cameras back on"
+		return {"prompt": prompt, "time": PANEL_HACK_TIME}
 	if target == "van":
+		if cash <= 0:
+			# Otherwise the saboteur could end the heist in the first second.
+			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
 		return {"prompt": "Leave in the van (everyone in the green zone escapes)", "time": 2.0}
 	if target.begins_with("bag:"):
 		var bag = _bag_by_name(target.substr(4))
@@ -198,13 +241,13 @@ func request_interact(target: String) -> void:
 		print("[heist] vault cracked")
 		heist_event.emit("vault_cracked", {"by": sender})
 	elif target == "panel":
-		cameras_on = false
-		print("[heist] cameras disabled")
-		heist_event.emit("cameras_disabled", {"by": sender})
+		cameras_on = not cameras_on
+		print("[heist] cameras %s" % ("enabled" if cameras_on else "disabled"))
+		heist_event.emit("cameras_enabled" if cameras_on else "cameras_disabled", {"by": sender})
 	elif target == "van":
 		if is_staging():
 			start_heist()
-		else:
+		elif cash > 0:
 			_escape()
 	elif target.begins_with("bag:"):
 		var bag = _bag_by_name(target.substr(4))
@@ -337,8 +380,14 @@ func _physics_process(delta: float) -> void:
 		elif in_van_zone(p.global_position):
 			_secure(bag)
 
-	if not get_players().is_empty() and get_free_players().is_empty():
-		_end(State.FAILED, "The whole crew got caught.")
+	# Everyone who isn't the saboteur is tied up or caught at the same time.
+	var saboteur := _saboteur()
+	var crew_free := 0
+	for p in get_free_players():
+		if p.name.to_int() != saboteur:
+			crew_free += 1
+	if not get_players().is_empty() and crew_free == 0:
+		_end(State.FAILED, "The whole crew got caught or tied up.")
 
 
 func _escape() -> void:
@@ -347,8 +396,11 @@ func _escape() -> void:
 		if in_van_zone(p.global_position):
 			escaped.append(p.name.to_int())
 	escaped_ids = escaped
+	var saboteur := _saboteur()
 	if escaped.is_empty():
 		_end(State.FAILED, "The van left without anyone in it.")
+	elif saboteur != -1 and Array(escaped) == [saboteur]:
+		_end(State.FAILED, "The van left without the crew.")
 	elif cash > 0:
 		_end(State.ESCAPED, "Clean getaway! The crew escaped with $%s." % money(cash))
 	else:
@@ -358,8 +410,29 @@ func _escape() -> void:
 func _end(new_state: int, text: String) -> void:
 	state = new_state
 	result_text = text
-	print("[heist] END (%s): %s" % [State.keys()[new_state], text])
-	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids})
+	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids})
+	print("[heist] END (%s, winner %s): %s" % [State.keys()[new_state], winner, text])
+	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner})
+
+
+## The saboteur's peer id (host only, from Roles), or -1 if there is none or
+## they left the game: a saboteur who left counts as no saboteur.
+func _saboteur() -> int:
+	var roles := get_tree().get_first_node_in_group("roles")
+	if roles == null:
+		return -1
+	var id: int = roles.saboteur_id()
+	return id if id != -1 and get_player(id) != null else -1
+
+
+func _is_tied(id: int) -> bool:
+	var r := get_tree().get_first_node_in_group("restraints")
+	return r != null and r.is_tied(id)
+
+
+func _is_held(id: int) -> bool:
+	var r := get_tree().get_first_node_in_group("restraints")
+	return r != null and r.is_held(id)
 
 
 func _drop_bag(bag, pos: Vector3) -> void:
