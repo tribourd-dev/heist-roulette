@@ -1,25 +1,75 @@
 # Quality scorecard
 
-> Assessments with evidence, no invented numbers. Confidence is how sure we are given the evidence we have. "Human playtest needed" means automation can't settle it. Baseline 2026-11-29 (Phase 1); update it at the end of every phase.
+> Assessments with evidence, no invented numbers. Confidence is how sure we are given the evidence we have. "Human playtest needed" means automation can't settle it.
+>
+> **Updated 2026-11-29 (Phase 10)** from an independent studio review by three reviewer groups:
+> - design and experience;
+> - presentation and accessibility;
+> - engineering and release.
+>
+> They used input-driven scenarios, windowed screenshots, telemetry, the code and the docs. **No human has playtested the game.** The Phase 1 baseline is in git history (`baseline-2026-11-29`).
 
-| Category | Current assessment | Evidence | Main weaknesses | Next improvement | Effort | Confidence | Human playtest needed? |
+| Category | Current assessment | Evidence | Main weaknesses | Next improvement | Effort | Confidence | Human playtest? |
 |---|---|---|---|---|---|---|---|
-| Fun and engagement | Promising concept, unproven | The saboteur and secret objectives create social tension on paper; no sessions recorded | The loud half is an anticlimax (K4); detection resets easily (K5) | A police assault phase; guard search | M–L | Low | **Yes** |
-| Originality | Good | A hidden saboteur in a co-op heist, plus casing unmasked and secret chaos objectives: an uncommon mix | Many mechanics are familiar on their own | Deepen saboteur-specific play | M | Medium | Yes |
-| Game feel | Basic | Code: walk/sprint/jump/crouch only; no head bob, lean or footstep audio; screenshots | No animation; all interactions are timers (K6) | Hands and held-item feedback (needs assets); interaction feedback | M | Medium | **Yes** |
-| Gameplay depth | Wide, shallow | About 20 systems (README controls); each is one hold or meter | Few decisions inside each system | Skill or risk in interactions; guards that adapt | M–L | Medium | Yes |
-| Replayability | Moderate | 4 targets × mirrored layouts × 2-way variants; random surprises; a random saboteur and objectives | The primary goal never changes | A randomized primary objective per heist | M | Medium | Yes |
-| NPC intelligence | Functional, predictable | `guard.gd`: patrol, suspicion, chase, investigating noises; civilians run a 9-state machine | No search, no shared alerts, no personalities | Last-known-position search; alerting nearby guards | M | High | Partly |
-| Physics interaction | Minimal | Bags on a scripted arc; doors vanish; no RigidBody props | Nothing to knock over or push; no physical comedy | Physics props that make noise; swinging doors | M | High | Partly |
-| Level design | Solid greybox | 4 distinct targets with restricted areas, variants and routes; dev runs finish on all | No ceilings (K2), no landmarks or dressing; built in code | Readability pass on the bank; ceilings and lights | M | Medium | Yes |
-| Immersion | Low | Screenshots: capsules, flat boxes, sky indoors, text labels everywhere | Greybox; placeholder audio | Ceilings and lighting; fewer floating labels | M (plus assets) | High | Yes |
-| Animation | Absent | No AnimationPlayer or AnimationTree | Everything is static capsules | Blocked on #68/#69 assets; procedural squash only | L | High | No |
-| Audio | Placeholder | `sfx.gd` plays pitched blips per event; music stems missing | No footsteps or ambience; no spatial mix verified | Wire footsteps and spatial SFX hooks; the audio director in Phase 8 | M (plus assets) | High | Yes |
-| UI and UX | Functional, cluttered | Screenshots: role card overlap (K1), a multi-line banner (K3) | Text-heavy; no directional detection indicator | Fix the overlap; trim the banner; a detection arc | S–M | High | Yes |
-| Accessibility | Good foundation | `docs/accessibility.md`: rebinding, gamepad, captions, colour-blind palette, hold/toggle, UI scale | Crouch is toggle only; visual noise indicator missing | A noise and stance indicator; a hold-crouch option | S | Medium | Partly |
-| Stability | Good | `tools/check.sh` green; about 700 tests; no runtime warnings on 5 levels; smoke and session checks | One timing-flaky pattern left (T1) | Fix T1 | S | High | No |
-| Performance | Good for greybox | Host sim 1.4–1.6 ms of a 4 ms budget; 58 fps vsync-bound windowed | No GPU or art-load data yet | Re-baseline with art; Deck pass (#97) | M | Medium | No |
-| Maintainability | Fair | Modules, tests and docs per feature; `heist.gd` is 1,407 lines (T2) | Hub file; code-built levels | Keep extracting modules | M | Medium | No |
-| Commercial readiness | Early | Steam, telemetry, export and localisation are in place; greybox art; no human playtests | Art, animation, audio and fun are all unproven | A polished bank vertical slice | L | Medium | **Yes** |
+| Fun and engagement | Promising, unproven | Hidden saboteur, secret objectives, casing that reads the crowd; a full heist plays end to end through real input (`jewelry_heist`) | The loud half has no climax yet (K4; police assault #226 being built); solo bank stealth wasn't achievable by a patient bot | Land #226; a 4-player bank playtest | L | Low | **Yes** |
+| Originality | Good | A saboteur in a co-op heist; temperament reading while casing; public perks | The traitor pillar lives in voice chat (no ping, no accusation) | A ping or mark key; then an accuse-at-the-van vote (needs owner sign-off) | S / M | Medium | Yes |
+| Game feel | Solid mechanics, feel unverified | Movement scenario at 30, 60 and 144 fps: walk 4.5, sprint 7.0, crouch 2.2; bob, landing dip and sprint FOV; jump buffer and coyote time | No hands or held items (K7); most interactions are holds, part offset by pins and jams (#228) | Placeholder viewmodel; a small kick on takedowns and alarms | M | Medium | **Yes** |
+| Gameplay depth | Wide, deepening | Pins, jams, temperaments, perks, guard search, surprises, hostages, negotiation | The same job every heist until #227; no challenges | The job (#227); challenges | M | Medium | Yes |
+| Replayability | Moderate | Seeded layouts with mirroring, variants, temperaments per seed, surprises, random saboteur and objectives | Only 5 perks; programmer-art unlocks; no long-term goals | The job; challenges and achievements players can see | M | Medium | Yes |
+| NPC intelligence | Functional, more believable | Search and call (#224); the K11 steering fix (walls at corners), with a test; stuck recovery; temperaments | All three bank guards converge within about 3 s of an alarm; bold has no tell; tuned by bot only | Stagger responses by distance; temperament tells (posture, barks) | S–M | Medium | **Yes** |
+| Physics interaction | Stable, light | Props and swinging doors (#229); jump and landing checks; no stuck NPCs in reachability tests | No stress test of throws and drags; lag behaviour untested at 4 players | A throw and drag scenario; a `--net-delay` 4-player run | S | Medium | Partly |
+| Level design | Solid greybox | 5 levels; reachability for every target and layout (`test_mission_reachability.gd`); ceilings per building | Bank hall guard covers the hall (solo); tuned by bot, not people | Solo guard tuning after a human solo test | S–M | Low–Medium | **Yes** |
+| Immersion | Low (greybox) | Ceilings hide the sky; captions; adaptive music hooks | Capsules, generated blips, no room acoustics, no ambience | Art and audio per `ASSET_MANIFEST.md`; a reverb bus and a muffle through walls | L (+ assets) | High | Yes |
+| Animation | Absent | No AnimationPlayer or AnimationTree; capsules (K7) | Nothing animates state changes | Procedural lean, turn and pops now; rigs per the manifest briefs | M / L | High | Partly |
+| Audio | Architecture ahead of content | Buses with ducking, captioned barks, adaptive music layers (#71, #72, #120); footsteps per surface | Placeholder SFX; no reverb or occlusion; mix unheard | Deliver assets; add the reverb bus; audition the mix | M (+ assets) | Medium | **Yes** |
+| UI and UX | Readable, crowded at the start | K12 fixed (captions clear of the results); the results backdrop is solid; menus scale at 3 resolutions; gamepad focus (Phase 10) | The role card covers about 25% of the view in the first seconds (K1 partly fixed); a text-heavy HUD (K3) | Auto-fade or shrink the role card; shorten the status line | S | Medium–High | Yes |
+| Accessibility | Strong | Rebinding, colour-blind palette, UI scale, hold-to-toggle, captions, camera motion 0–100%, flashing ≤3 Hz, graphics presets, **gamepad menu focus** (Phase 10) | No caption size or background option; no text-size audit; no haptics | A caption size setting; an 18 px minimum text pass | S | Medium–High | Partly |
+| Stability | Good locally | About 850 tests; lint; smoke and session checks; 9 scenarios; `level_soak` (16 swaps, no node or orphan leak, +0.12 MB a cycle); `random_input` | No real-network, long-session or reconnect test; client RPCs unaudited (K15) | An RPC validation audit; a 30–60 min 4-player soak over a real network | M | Medium | **Yes** |
+| Performance | Good on one machine | Idle host 1.0–1.5 ms of 4 ms; windowed bank 59 fps, 251 draw calls; the pack check | 1% low about 32 fps (slow frames spread through the run, cause open); one dev machine; presets unmeasured | Profile the slow frames; bench a weak and an integrated GPU; set a minimum spec and a default preset | S–M | Medium | Partly |
+| Maintainability | Fair | Modules, tests and docs per feature; lint in CI; specialist agents and skills | `heist.gd` 1,464 lines (T2); several contributors change it in parallel | Extract the van and tool rack when it's quiet | M | Medium | No |
+| Commercial readiness | Early | Steam, telemetry, export presets, localisation, release-safety tests, a demo build | Steam app id 480 (K14); no release-template build run; no human playtests; greybox | Owner: a real app id, an export run, playtests | L | Medium | **Yes** |
 
-**Overall stage: playable prototype.** The systems are complete enough to play every target start to finish, and automated checks are green. Presentation is greybox, and fun has not been validated with players.
+## Prioritized improvements (Phase 10)
+
+Ranked by player benefit × exposure × severity, against effort and risk.
+
+| # | Improvement | Who and when |
+|---|---|---|
+| 1 | The police assault (K4) | WildE-dev, in progress (#244) |
+| 2 | Human playtests: solo bank, 4-player bank | Owner (protocol in `PLAYTEST_REPORT.md`) |
+| 3 | Gamepad menu navigation (K13) | **Done in Phase 10** |
+| 4 | Role card auto-fade or shrink (K1) | Small; touches #225's banner design: offer to its owner |
+| 5 | Client RPC validation audit (K15) | M; before public online play |
+| 6 | Stagger the guard response; solo guard tuning | S each, after the human playtest |
+| 7 | Ping or mark key | S; a new issue |
+| 8 | Profile the 1% low; set a minimum spec and a default preset | S–M |
+
+## Release assessment
+
+**Stage: playable prototype, close to a vertical slice on the bank.**
+- **Playable prototype:**
+  - Every target plays start to finish, with real input (scenarios).
+  - The automated checks are green.
+  - Stability and performance are good on the dev machine.
+  - Systems are deep and tested.
+- **Not yet a polished vertical slice:**
+  - Greybox art and placeholder audio.
+  - No animation.
+  - The loud climax isn't in yet.
+  - Fun has never been tested by people.
+
+**Release blockers** (before a public demo or early access):
+1. A real Steam app id, and a two-machine Steam lobby test (K14). Owner.
+2. Run a release-template export and play the shipped build: the native Steam and Sentry libraries, the smoke and session checks. Needs about 1 GB of templates or the CI export workflow, which uploads to Sentry. Owner's go-ahead.
+3. Client RPC validation (K15).
+4. Human playtests: solo and 4-player, including a 30+ minute online session.
+5. The police assault (K4), and art and audio for the vertical slice (#70, #71–#73, #68, #69).
+6. A minimum spec and a default graphics preset measured on it.
+
+**Optional:**
+- the `heist.gd` split;
+- physics interpolation;
+- on-change replication (T3);
+- a formatter;
+- signing the Windows build;
+- the memory slope (about 30 KB per level swap).

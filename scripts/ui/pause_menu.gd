@@ -80,6 +80,9 @@ func _ready() -> void:
 	_locker.hide()
 	add_child(_locker)
 	visibility_changed.connect(_update_locker)
+	visibility_changed.connect(func() -> void:
+		if visible:
+			UiFocus.focus_first(self))  # gamepad navigation (Phase 10)
 
 
 ## The Locker only opens at staging: cosmetics never change mid-heist.

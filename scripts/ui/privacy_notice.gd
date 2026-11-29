@@ -49,6 +49,7 @@ func _ready() -> void:
 	ok.text = "OK"
 	ok.pressed.connect(confirm)
 	box.add_child(ok)
+	ok.call_deferred("grab_focus")  # gamepad: OK is the answer to give (Phase 10)
 
 
 ## Whether the notice still needs answering.

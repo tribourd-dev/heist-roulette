@@ -26,6 +26,12 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Gamepad navigation (Phase 10): the first button takes focus whenever the
+	# menu shows (the privacy notice, when it's up, takes it from there).
+	visibility_changed.connect(func() -> void:
+		if visible:
+			UiFocus.focus_first(self))
+	(func() -> void: UiFocus.focus_first(self)).call_deferred()
 	_add_privacy_notice.call_deferred()
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(0.05, 0.05, 0.08, 0.85)

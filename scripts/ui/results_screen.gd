@@ -87,6 +87,7 @@ func show_result(success: bool, is_host: bool) -> void:
 	_play_again.visible = is_host
 	_waiting.visible = not is_host
 	show()
+	UiFocus.focus_first(self)  # gamepad navigation (Phase 10)
 
 
 ## Roles.reveal_received: who won, the saboteur, everyone's objectives.
