@@ -73,6 +73,9 @@ var transport := "enet"
 var steam_lobby_id := 0
 
 var _in_session := false
+## Steam names seen this session (peer id -> name), so someone who left is
+## still named in the reveal. Cleared when the session ends.
+var _name_cache := {}
 
 
 func _ready() -> void:
@@ -133,6 +136,7 @@ func leave_game() -> void:
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	_name_cache.clear()
 	if _in_session:
 		_in_session = false
 		session_ended.emit()
@@ -146,6 +150,42 @@ func is_online() -> bool:
 	var peer := multiplayer.multiplayer_peer
 	return peer != null and not (peer is OfflineMultiplayerPeer) \
 		and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+# --- Names (#128) ---------------------------------------------------------------------
+
+const NAME_MAX := 16
+
+
+## How to name `peer_id` everywhere (nameplates, reveal, spectator banner...):
+## the Steam persona name in Steam games, "Host" / "Crew N" otherwise.
+func display_name(peer_id: int) -> String:
+	var map := {}
+	if transport == "steam" and multiplayer.multiplayer_peer is SteamPeer:
+		map = multiplayer.multiplayer_peer.steam_to_peer
+	return resolve_name(peer_id, map, SteamService.persona_name, _name_cache)
+
+
+## The LAN rule: "Host" for peer 1, "Crew N" (last 3 digits) for everyone else.
+static func lan_name(peer_id: int) -> String:
+	return "Host" if peer_id == 1 else "Crew %d" % (peer_id % 1000)
+
+
+## Pure: the name for `peer_id`. steam_to_peer: Steam id -> peer id ({} off Steam);
+## persona(steam_id) -> String; `cache` remembers names of peers who left.
+static func resolve_name(peer_id: int, steam_to_peer: Dictionary, persona: Callable, cache: Dictionary) -> String:
+	for sid in steam_to_peer:
+		if steam_to_peer[sid] == peer_id:
+			var n: String = String(persona.call(sid)).strip_edges()
+			if n != "":
+				cache[peer_id] = short_name(n)
+			break
+	return cache.get(peer_id, lan_name(peer_id))
+
+
+## At most NAME_MAX characters, cut with an ellipsis.
+static func short_name(n: String) -> String:
+	return n if n.length() <= NAME_MAX else n.substr(0, NAME_MAX - 1) + "…"
 
 
 ## The main menu's message for host_end_reason.

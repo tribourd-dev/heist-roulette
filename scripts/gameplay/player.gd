@@ -246,9 +246,10 @@ func display_name() -> String:
 	return name_for(name.to_int())
 
 
-## Display name for a peer id, also for players whose node is gone (left the game).
+## Display name for a peer id, also for players whose node is gone (left the game):
+## Steam names in Steam games, "Host" / "Crew N" on LAN (Network.display_name, #128).
 static func name_for(id: int) -> String:
-	return "Host" if id == 1 else "Crew %d" % (id % 1000)
+	return Network.display_name(id)
 
 
 static func color_for_peer(id: int) -> Color:
