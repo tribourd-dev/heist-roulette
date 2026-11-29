@@ -239,19 +239,116 @@ func test_tied_player_follows_dragged_by() -> void:
 	assert_eq(Hostages.follow_step(Vector3(0, 0, 0), Vector3(1, 0, 0), 1.0), Vector3.ZERO, "already close")
 
 
+func _real_restraints() -> Node:
+	var r = preload("res://scripts/gameplay/restraints.gd").new()
+	r.heist = heist
+	add_child_autofree(r)
+	return r
+
+
 func test_tied_player_drag_and_no_time() -> void:
-	var r = get_tree().get_first_node_in_group("restraints")
-	if r == null:
-		pass_test("no Restraints node in the unit-test tree; covered by the dragger rules below")
-		return
-	r.tied_ids.append(B)
+	var r := _real_restraints()
+	r.tied_ids = PackedInt32Array([B])
+	other.global_position = me.global_position + Vector3(1, 0, 0)
 	heist.request_take_target("player:%d" % B)
 	assert_eq(hostages.dragger_of_player(B), _id())
 	heist.raise_alarm("test")
 	var start: float = heist.time_left
-	other.global_position = Vector3(heist.level.hostage_area().get_center().x, 0.1, heist.level.hostage_area().get_center().z)
+	var c: Vector3 = heist.level.hostage_area().get_center()
+	other.global_position = Vector3(c.x, 0.1, c.z)
+	me.global_position = Vector3(c.x + 1, 0.1, c.z)
 	hostages._host_step(0.0)
 	assert_eq(heist.time_left, start, "tied players add no time")
+	assert_eq(hostages.dragger_of_player(B), _id(), "still dragging")
+
+
+func test_dragged_player_left_far_behind_is_let_go() -> void:
+	var r := _real_restraints()
+	r.tied_ids = PackedInt32Array([B])
+	other.global_position = me.global_position + Vector3(1, 0, 0)
+	heist.request_take_target("player:%d" % B)
+	me.global_position += Vector3(20, 0, 0)
+	hostages._host_step(0.1)
+	assert_eq(hostages.dragger_of_player(B), 0)
+
+
+# --- Fixes from the code review --------------------------------------------------------
+
+func test_untie_of_a_hostage_past_the_cap_takes_nothing() -> void:
+	heist._swap_level("jewelry")
+	heist.reset_state()
+	heist.start_heist()
+	hostages = heist.get_hostages()
+	heist.raise_alarm("test")
+	var c: Vector3 = heist.level.hostage_area().get_center()
+	var civs: Array = heist.get_civilians()
+	for i in 4:
+		civs[i].process_mode = Node.PROCESS_MODE_DISABLED
+		civs[i].set_tied(true)
+		civs[i].global_position = Vector3(c.x, 0, c.z)
+		hostages._host_step(0.0)  # one at a time: the 4th arrives after the cap
+	var capped: float = heist.time_left
+	other.global_position = Vector3(c.x + 1, 0.1, c.z)
+	hostages._start(B, "untie_civ:" + civs[3].name)
+	var t := 0.0
+	while t < Hostages.UNTIE_TIME + 0.2:
+		hostages._host_step(0.1)
+		t += 0.1
+	assert_eq(civs[3].cstate, Civilian.CState.RUN if not heist.is_alarm() else Civilian.CState.PANIC)
+	assert_eq(heist.time_left, capped, "the 4th bought no time, so untying it takes none")
+
+
+func test_two_grabbers_only_one_wins() -> void:
+	hostages._start(_id(), "grab_civ:" + civ.name)
+	hostages._start(B, "grab_civ:" + civ.name)
+	watch_signals(heist)
+	_step(Hostages.GRAB_TIME + 0.3)
+	assert_eq(get_signal_emit_count(heist, "heist_event"), 1, "one civilian_grabbed")
+	assert_eq(hostages.actions.size(), 1, "the loser's hold ended")
+
+
+func test_new_hold_ends_the_previous_one() -> void:
+	var civs: Array = heist.get_civilians()
+	hostages._start(_id(), "grab_civ:" + civ.name)
+	_step(Hostages.GRAB_TIME + 0.2)
+	assert_eq(civ.cstate, Civilian.CState.HELD)
+	me.global_position = civs[1].global_position + Vector3(1, 0.1, 0)
+	hostages._start(_id(), "grab_civ:" + civs[1].name)
+	assert_eq(civ.cstate, Civilian.CState.RUN, "the first one was let go, not left frozen")
+
+
+func test_hostage_taking_counts_as_acting() -> void:
+	assert_false(heist.is_acting(_id()))
+	hostages._start(_id(), "grab_civ:" + civ.name)
+	_step(0.1)
+	assert_true(heist.is_acting(_id()), "grabbing a civilian is noticed")
+
+
+func test_tied_player_cant_act_on_the_host() -> void:
+	var r := _real_restraints()
+	r.tied_ids = PackedInt32Array([_id()])
+	assert_false(heist.can_act(_id()))
+	assert_eq(hostages.get_interaction(_target(), _id()), {})
+	assert_eq(heist.get_interaction("item:" + heist.get_tools()[0].name, _id()), {})
+	assert_eq(heist.get_teller().get_interaction("teller", _id()), {})
+	r.tied_ids = PackedInt32Array()
+	assert_true(heist.can_act(_id()))
+
+
+func test_play_again_unties_everyone() -> void:
+	var r := _real_restraints()
+	r.tied_ids = PackedInt32Array([B])
+	r.held_by = {_id(): B}
+	heist.reset_state()
+	assert_eq(r.tied_ids.size(), 0)
+	assert_true(r.held_by.is_empty())
+
+
+func test_manager_prompt_uses_his_name() -> void:
+	heist._swap_level("jewelry")
+	var m = heist.get_teller()
+	m.grabbing_by = _id()
+	assert_eq(m.hold_status(_id()).prompt, "Grabbing the manager…")
 
 
 func test_drag_target_disconnect_frees_hand() -> void:

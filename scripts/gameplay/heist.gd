@@ -127,6 +127,13 @@ func is_cuffed(id: int) -> bool:
 	return id in cuffed_ids
 
 
+## Host-side gate for every action a player asks for: not caught by a guard,
+## not tied up, not held by a teammate. (player.gd blocks these locally too, but
+## the host can't trust a client.)
+func can_act(peer: int) -> bool:
+	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer)
+
+
 func get_players() -> Array[Node]:
 	if players_root == null:
 		return []
@@ -211,6 +218,8 @@ func is_acting(peer: int) -> bool:
 	var r := get_tree().get_first_node_in_group("restraints")
 	if r != null and (r.actions.has(peer) or peer in r.held_by.values()):
 		return true
+	if _hostages != null and (_hostages.actions.has(peer) or _hostages.dragging(peer) != ""):
+		return true  # grabbing, tying, untying or dragging a civilian
 	return _teller != null and (_teller.escorted_by == peer or _teller.grabbing_by == peer)
 
 
@@ -269,7 +278,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if target == "job_board" and peer == 1 and Levels.ORDER.size() > 1:
 			return {"prompt": "Next job: %s" % Levels.display_name_of(Levels.next_id(level_id)), "time": JOB_TIME}
 		return {}
-	if not is_active() or is_cuffed(peer) or target == "":
+	if not is_active() or not can_act(peer) or target == "":
 		return {}
 	if target in ["vault", "office_door", "panel"] and not level.obstacles.has(target):
 		return {}
@@ -471,7 +480,7 @@ func request_throw() -> void:
 	var sender := _sender()
 	var bag = carried_item(sender)
 	var p := get_player(sender)
-	if bag == null or p == null:
+	if bag == null or p == null or not can_act(sender):
 		return
 	var head := p.get_node_or_null("Head") as Node3D
 	var aim: Node3D = head if head != null else p
@@ -592,6 +601,10 @@ func reset_state() -> void:
 		c.reset()
 	if _hostages:
 		_hostages.reset()
+	# Nobody stays tied or held into the next heist (Play again, job switch).
+	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
+	if r != null and multiplayer.is_server():
+		r.clear_all()
 	if level:
 		for o in level.obstacles.values():
 			if o.has_method("reset"):

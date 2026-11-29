@@ -23,6 +23,12 @@ class FakeRoles extends Node:
 class FakeRestraints extends Node:
 	var held: Array[int] = []
 	var tied: Array[int] = []
+	var actions := {}
+	var held_by := {}
+	var cleared := 0
+
+	func clear_all() -> void:
+		cleared += 1
 
 	func _ready() -> void:
 		add_to_group("restraints")
