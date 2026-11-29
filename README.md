@@ -39,7 +39,7 @@ Click into the window, then:
 
 ## The bank job (M2)
 
-Sneak in the back door, find the **security panel** in the office (west) to kill the cameras, crack the **vault** (north-east, 6 s hold), and carry loot bags out to the **green zone** behind the van. Hold E on the van's back door to leave — everyone standing in the green zone escapes.
+Everyone starts **staging at the van**: guards are idle until the host holds E on the van to **start the heist** (Play again brings everyone back to the van). Then sneak in the back door, find the **security panel** in the office (west) to kill the cameras, crack the **vault** (north-east, 6 s hold), and carry loot bags out to the **green zone** behind the van. Hold E on the van's back door to leave — everyone standing in the green zone escapes.
 
 Guards build suspicion (**?**) when they see you; full suspicion or a camera spotting you sets off the **alarm**: guards chase and catch anyone they reach, and the police arrive in 90 s. Carrying loot makes you slower than a chasing guard — drop it (G) to outrun them. Caught teammates can be freed by holding E on them.
 
@@ -56,7 +56,8 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--log` | Print every player's position and the heist state once a second |
 | `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall) |
 | `--shot=PATH` | Save a PNG screenshot after 4 s |
-| `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results |
+| `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |
+| `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
 | `--quit-after=SECONDS` | Leave the game and quit after that long (clean exit for scripts/CI) |
 

@@ -11,7 +11,7 @@ func after_each() -> void:
 func test_parse_empty() -> void:
 	var a := Network.parse_dev_args(PackedStringArray())
 	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "restraint_run": false})
+		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false})
 
 
 func test_parse_bare_join_defaults_to_localhost() -> void:
@@ -45,6 +45,14 @@ func test_parse_heist_run() -> void:
 
 func test_parse_restraint_run() -> void:
 	assert_true(Network.parse_dev_args(PackedStringArray(["--dev-restraint-run"])).restraint_run)
+
+
+func test_parse_start_heist() -> void:
+	assert_true(Network.parse_dev_args(PackedStringArray(["--start-heist"])).start_heist)
+
+
+func test_heist_run_implies_start_heist() -> void:
+	assert_true(Network.parse_dev_args(PackedStringArray(["--dev-heist-run"])).start_heist)
 
 
 func test_offline_by_default() -> void:

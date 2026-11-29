@@ -4,8 +4,17 @@ extends Node3D
 ## Host-authoritative: only the host changes heist state. Clients read the
 ## synced variables below and ask the host to act through RPCs
 ## (request_interact / request_drop), which the host re-checks.
+##
+## Every session and every Play again starts in STAGING: the crew gathers at the
+## van, guards and cameras are idle, and only the host can start the heist
+## (hold E on the van). See docs/superpowers/specs/2026-11-28-saboteur-design.md.
 
-enum State { CASING, ALARM, ESCAPED, FAILED }
+## Host only: the heist went from STAGING to CASING. Roles are dealt on this.
+signal heist_started
+## Host only: the heist ended. outcome = {state, result_text, escaped_ids}.
+signal heist_ended(outcome: Dictionary)
+
+enum State { STAGING, CASING, ALARM, ESCAPED, FAILED }
 
 const NetUtil := preload("res://scripts/net_util.gd")
 const GuardScript := preload("res://scripts/gameplay/guard.gd")
@@ -17,6 +26,7 @@ const INTERACT_RANGE := 3.5
 const VAULT_CRACK_TIME := 6.0
 const PANEL_HACK_TIME := 4.0
 const FREE_TIME := 3.0
+const START_TIME := 1.0
 const WALL_H := 3.5
 const WALL_T := 0.3
 ## Players standing in this box (behind the van) count as "in the van".
@@ -32,7 +42,7 @@ const C_PROP := Color(0.45, 0.30, 0.20)
 const C_STEEL := Color(0.35, 0.38, 0.42)
 
 # --- Synced state (host -> everyone) -----------------------------------------
-var state: int = State.CASING
+var state: int = State.STAGING
 var time_left := POLICE_TIME
 var cameras_on := true
 var vault_open := false
@@ -68,8 +78,18 @@ func _ready() -> void:
 
 # --- Queries (safe on every peer) ----------------------------------------------
 
+## True while the heist is running (guards, cameras and heist actions are live).
 func is_active() -> bool:
 	return state == State.CASING or state == State.ALARM
+
+
+func is_staging() -> bool:
+	return state == State.STAGING
+
+
+## True while players may walk around: staging at the van, or a running heist.
+func can_move() -> bool:
+	return state == State.STAGING or is_active()
 
 
 func is_alarm() -> bool:
@@ -120,6 +140,11 @@ func spawn_point(index: int) -> Vector3:
 ## Targets are the "interact_id" metadata on colliders: vault, panel, van,
 ## bag:<name>, player:<peer id>.
 func get_interaction(target: String, peer: int) -> Dictionary:
+	if is_staging():
+		# The only thing to do at the van before the job: the host starts it.
+		if target == "van" and peer == 1:
+			return {"prompt": "Start heist", "time": START_TIME}
+		return {}
 	if not is_active() or is_cuffed(peer) or target == "":
 		return {}
 	if target == "vault":
@@ -170,7 +195,10 @@ func request_interact(target: String) -> void:
 		cameras_on = false
 		print("[heist] cameras disabled")
 	elif target == "van":
-		_escape()
+		if is_staging():
+			start_heist()
+		else:
+			_escape()
 	elif target.begins_with("bag:"):
 		_bag_by_name(target.substr(4)).carried_by = sender
 	elif target.begins_with("player:"):
@@ -224,8 +252,19 @@ func drop_bag_of(id: int) -> void:
 		_drop_bag(bag, p.global_position)
 
 
-func reset_state() -> void:
+## Host: STAGING -> CASING. Guards and cameras come alive, and roles get dealt
+## (by whoever listens to heist_started).
+func start_heist() -> void:
+	if not multiplayer.is_server() or state != State.STAGING:
+		return
 	state = State.CASING
+	print("[heist] started")
+	heist_started.emit()
+
+
+## Back to a fresh heist in STAGING: everything reset, guards and cameras idle.
+func reset_state() -> void:
+	state = State.STAGING
 	time_left = POLICE_TIME
 	cameras_on = true
 	vault_open = false
@@ -243,7 +282,7 @@ func reset_state() -> void:
 		c.reset()
 
 
-## Host: reset everything and put every player back at the start.
+## Host: reset everything and put every player back at the van, in STAGING.
 func restart_heist() -> void:
 	if not multiplayer.is_server():
 		return
@@ -306,6 +345,7 @@ func _end(new_state: int, text: String) -> void:
 	state = new_state
 	result_text = text
 	print("[heist] END (%s): %s" % [State.keys()[new_state], text])
+	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids})
 
 
 func _drop_bag(bag, pos: Vector3) -> void:
