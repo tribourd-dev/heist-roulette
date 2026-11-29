@@ -55,13 +55,37 @@ func test_role_card_stays_clear_of_the_prompt() -> void:
 	assert_lt(RoleCardScript.BAND_BOTTOM, HudScript.PROMPT_TOP, "above the prompt")
 
 
+func test_role_card_fits_at_every_ui_scale() -> void:
+	for screen in [Vector2(1280, 720), Vector2(1920, 1080), Vector2(853, 480)]:  # 480 = 720 at ui_scale 1.5
+		var f := RoleCardScript.fit_band(screen, 190.0)  # spin + title + a wrapped objective
+		assert_eq(f.bottom, RoleCardScript.BAND_BOTTOM, "%s: never pushed down onto the prompt" % screen)
+		var top_on_screen: float = screen.y / 2.0 + f.bottom - (f.bottom - f.top) * f.scale
+		assert_gte(top_on_screen, 0.0, "%s: not off the top" % screen)
+		assert_lte(f.half_width * 2.0, screen.x, "%s: not wider than the screen" % screen)
+	assert_eq(RoleCardScript.fit_band(Vector2(1280, 720), 190.0).scale, 1.0, "full size at 720p")
+	assert_lt(RoleCardScript.fit_band(Vector2(853, 480), 190.0).scale, 1.0, "shrunk to fit at ui_scale 1.5")
+
+
+func test_stats_sit_beside_the_banner_only_when_there_is_room() -> void:
+	assert_eq(HudScript.stats_top(1280.0), 12.0, "720p: top right, beside the banner")
+	assert_gt(HudScript.stats_top(853.0), 100.0, "ui_scale 1.5: below the 2-line banner")
+
+
 func test_banner_is_at_most_two_lines() -> void:
-	var extras: Array[String] = ["Your face is on the security tapes — take them before you leave", "NEGOTIATOR: release a hostage"]
-	var text := GameScript.compose_banner("STEALTH — stay out of sight of guards and cameras", extras, "YOU'VE BEEN CAUGHT", "Carrying $5,000")
+	var none: Array[String] = []
+	var demand: Array[String] = ["NEGOTIATOR: release a hostage out the front (20 s), or they move in early"]
+	var tapes: Array[String] = ["Your face is on the security tapes — take them before you leave"]
+	var text := GameScript.compose_banner("ALARM!", demand, "YOU'VE BEEN CAUGHT", tapes, "Carrying $5,000")
 	assert_eq(text.split("\n").size(), 2)
-	assert_true(text.ends_with("YOU'VE BEEN CAUGHT"), "being caught matters most")
-	text = GameScript.compose_banner("STEALTH", extras, "", "Carrying $5,000")
-	assert_true(text.ends_with(extras[0]), "then the heist's own warnings")
-	text = GameScript.compose_banner("STEALTH", [] as Array[String], "", "Carrying $5,000")
+	assert_true(text.ends_with(demand[0]), "a timed team-wide demand beats everything")
+	text = GameScript.compose_banner("ALARM!", none, "YOU'VE BEEN CAUGHT", tapes, "Carrying $5,000")
+	assert_true(text.ends_with("YOU'VE BEEN CAUGHT"), "then being caught")
+	text = GameScript.compose_banner("STEALTH", none, "", tapes, "Carrying $5,000")
+	assert_true(text.ends_with(tapes[0]), "then a standing note")
+	text = GameScript.compose_banner("STEALTH", none, "", none, "Carrying $5,000")
 	assert_true(text.ends_with("Carrying $5,000"), "then what you hold")
-	assert_eq(GameScript.compose_banner("STEALTH", [] as Array[String], "", ""), "STEALTH", "one line when there's nothing else")
+	var two: Array[String] = [demand[0], "Patrol car outside: police arrive faster  (12 s)"]
+	text = GameScript.compose_banner("ALARM!", two, "", none, "")
+	assert_eq(text.split("\n").size(), 2, "two timed warnings share the second line")
+	assert_true(text.contains("Patrol car"), "both shown")
+	assert_eq(GameScript.compose_banner("STEALTH", none, "", none, ""), "STEALTH", "one line when there's nothing else")

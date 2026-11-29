@@ -254,8 +254,23 @@ func _banner_text(my_id: int) -> String:
 		headline = tr("CASING — look around like a customer; staff-only rooms draw attention")
 	else:
 		headline = tr("STEALTH — stay out of sight of guards and cameras")
-	var extras: Array[String] = []
-	extras.assign(_heist.banner_extras(my_id))  # tapes, negotiator, surprises
+	# Timed, team-wide warnings (a negotiator's demand, a surprise's countdown)
+	# outrank everything; standing notes (your face on the tapes, the
+	# negotiator's hint) come after being caught.
+	var urgent: Array[String] = []
+	var notes: Array[String] = []
+	var extras: PackedStringArray = _heist.banner_extras(my_id)  # tapes first (when taped), then negotiator, then surprises
+	var i := 0
+	if _heist.is_taped(my_id) and _heist.is_active() and not extras.is_empty():
+		notes.append(extras[0])
+		i = 1
+	var neg = _heist.get_negotiation()
+	var neg_lines: PackedStringArray = neg.banner_lines() if neg != null else PackedStringArray()
+	for line in extras.slice(i):
+		if line in neg_lines and neg.demand_left <= 0.0:
+			notes.append(line)  # "drag a tied hostage out": a standing hint
+		else:
+			urgent.append(line)
 	var caught := ""
 	var holding := ""
 	if _heist.is_cuffed(my_id):
@@ -267,15 +282,17 @@ func _banner_text(my_id: int) -> String:
 			holding = Glyphs.fill(tr("Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)")) % HeistScript.money(bag.value)
 		elif tool_id != "":
 			holding = Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % Tools.name_of(tool_id)
-	return compose_banner(headline, extras, caught, holding)
+	return compose_banner(headline, urgent, caught, notes, holding)
 
 
-## Pure (tested): the headline, then the first of: being caught, the heist's
-## own warnings (tapes, negotiator, surprises), what you're holding.
-static func compose_banner(headline: String, extras: Array[String], caught: String, holding: String) -> String:
-	var second := caught
-	if second == "" and not extras.is_empty():
-		second = extras[0]
+## Pure (tested): the headline, then the first of: the timed warnings (all of
+## them, joined), being caught, a standing note, what you're holding.
+static func compose_banner(headline: String, urgent: Array[String], caught: String, notes: Array[String], holding: String) -> String:
+	var second := "   ·   ".join(PackedStringArray(urgent))
+	if second == "":
+		second = caught
+	if second == "" and not notes.is_empty():
+		second = notes[0]
 	if second == "":
 		second = holding
 	return headline if second == "" else headline + "\n" + second
