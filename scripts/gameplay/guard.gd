@@ -11,6 +11,8 @@ const NetUtil := preload("res://scripts/net_util.gd")
 const WALK_SPEED := 2.2
 const CHASE_SPEED := 4.0  # a bit slower than a walking player, faster than one carrying loot
 const VIEW_RANGE := 11.0
+## A crouched player is seen from only this share of VIEW_RANGE (audit P1).
+const CROUCH_VIEW := 0.6
 const VIEW_HALF_ANGLE := 40.0
 const CATCH_RANGE := 1.2
 
@@ -371,9 +373,11 @@ func _visible_player(free_players: Array[Node3D]) -> Node3D:
 	for p in free_players:
 		if heist.spot_factor(p) <= 0.0:
 			continue  # casing: an unmasked customer in public
-		var target := p.global_position + Vector3(0, 1.2, 0)
+		# Stealth movement (audit P1): crouched you're lower and harder to pick out.
+		var low: bool = p.get("crouching") == true
+		var target := p.global_position + Vector3(0, 0.7 if low else 1.2, 0)
 		var to := target - eye
-		if to.length() > VIEW_RANGE:
+		if to.length() > VIEW_RANGE * (CROUCH_VIEW if low else 1.0):
 			continue
 		if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 			continue

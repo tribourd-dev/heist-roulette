@@ -39,6 +39,7 @@ Click into the window, then:
 | **E (hold), staging, host** | At the van: start the heist, pick the next job and the difficulty, and hire help on the van's east side (inside man, phone tap, cleaner; each costs a share of the take) |
 | **G** | Drop what you're holding (a tool, loot or a dragged hostage: one hand) |
 | **Q** | Throw what you're holding where you're looking (it lands as a dropped bag; landing in the green zone doesn't secure it) |
+| **C** (R3) | Crouch / stand: slow, low and silent. Walking is heard by guards within 4 m and sprinting within 9 m once you're masked; crouched you make no noise and guards spot you from only 60% as far |
 | **X (hold 1 s)** | Mask up. Every heist starts unmasked: walk in like a customer and case the place (guards only mind you in staff-only areas), but you can't do anything until your mask is on |
 | **F (hold), empty hands** | Take someone down (silent from behind and unseen, loud otherwise). On a held, tied or out-cold civilian: frisk them for a mobile phone |
 | **F (hold), weapon in hand** | Pistol: aim at someone within 8 m to hold them up (they surrender for 20 s; tie them to keep them), or at nobody for a warning shot (in stealth: the alarm; chasing guards take cover). Taser: knock someone out from 7 m, even a chasing guard (3 charges) |
@@ -95,6 +96,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--join[=IP]` | Join immediately (default `127.0.0.1`) |
 | `--port=N` | Use port N instead of 7777 |
 | `--bot` | Your player walks forward in a circle by itself |
+| `--crouch` | Your player starts crouched (stealth movement checks, screenshots) |
 | `--log` | Print every player's position, the heist state and level, and the guards' positions once a second |
 | `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall) |
 | `--shot=PATH` | Save a PNG screenshot after 4 s |

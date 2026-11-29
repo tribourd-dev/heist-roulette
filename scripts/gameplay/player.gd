@@ -14,6 +14,11 @@ extends CharacterBody3D
 const WALK_SPEED := 4.5
 const SPRINT_SPEED := 7.0
 const CARRY_SPEED := 3.4
+## Stealth movement (audit P1): crouched you're slow, low and silent.
+const CROUCH_SPEED := 2.2
+const HEAD_STAND := 1.6
+const HEAD_CROUCH := 0.95
+const STANCE_LERP := 12.0
 const ACCEL := 40.0
 const GRAVITY := 20.0
 const JUMP_VELOCITY := 6.0
@@ -35,6 +40,8 @@ var interact_progress := 0.0
 var net_position := Vector3.ZERO
 var net_yaw := 0.0
 var net_pitch := 0.0
+## Synced from the owner: crouched (C / R3 toggles; sprinting or jumping stands up).
+var crouching := false
 var _interp := NetInterp.new()
 ## Synced (owner -> everyone): what others may know about us from our profile:
 ## crew rank (#77) and, with #78, equipped cosmetics. Its own synchronizer, made
@@ -100,6 +107,7 @@ func _ready() -> void:
 			print("[spawn] %d at (%.2f, %.2f)" % [name.to_int(), position.x, position.z])
 		if Network.dev_start_at != null:
 			global_position = Network.dev_start_at
+		crouching = Network.dev_crouch
 	else:
 		_camera.current = false
 
@@ -133,6 +141,10 @@ func _add_bands() -> void:
 	_trim.position.y = 0.6
 	_trim.visible = false
 	add_child(_trim)
+	if is_multiplayer_authority():
+		# Our own bands, like our body: shadow only (a crouched camera sits at their height).
+		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		_trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
 ## " [12]" for a rank-12 player, or "" before their profile arrives.
@@ -314,7 +326,24 @@ func respawn(pos: Vector3) -> void:
 	rotation = Vector3.ZERO
 	_head.rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
+	crouching = false
 	_publish()
+
+
+## Every peer: ease the head (and the body others see) to the stance's height.
+func _update_stance(delta: float) -> void:
+	var target := HEAD_CROUCH if crouching else HEAD_STAND
+	_head.position.y = lerpf(_head.position.y, target, clampf(STANCE_LERP * delta, 0.0, 1.0))
+	var body := get_node_or_null("Body") as Node3D
+	if body != null:
+		var s := _head.position.y / HEAD_STAND
+		body.scale.y = s
+		body.position.y = 0.9 * s
+	var band := get_node_or_null("ColourBand") as Node3D
+	if band != null:
+		band.position.y = 1.15 * _head.position.y / HEAD_STAND
+	if _trim != null:
+		_trim.position.y = 0.6 * _head.position.y / HEAD_STAND
 
 
 ## Owner: copy the real transform into the synced fields.
@@ -341,6 +370,7 @@ func _render_remote(now_ms: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_stance(_delta)
 	if _mask != null and _heist != null:
 		_mask.visible = not _heist.is_unmasked(name.to_int())  # casing: the mask goes on
 	if is_multiplayer_authority():
@@ -407,11 +437,21 @@ func _physics_process(delta: float) -> void:
 		rotation.y = _bot_time * 0.8  # turn slowly while walking forward
 		input = Vector2(0, -1)
 
+	# Crouch (audit P1): a toggle; sprinting or jumping stands you up.
+	if not free:
+		crouching = false
+	elif controls_active and Input.is_action_just_pressed("crouch"):
+		crouching = not crouching
+	var sprinting := controls_active and not carrying and Input.is_action_pressed("sprint") and input != Vector2.ZERO
+	if sprinting:
+		crouching = false
 	var speed := WALK_SPEED
 	if carrying:
 		speed = CARRY_SPEED
-	elif controls_active and Input.is_action_pressed("sprint"):
+	elif sprinting:
 		speed = SPRINT_SPEED
+	if crouching:
+		speed = minf(speed, CROUCH_SPEED)
 	var dir := transform.basis * Vector3(input.x, 0.0, input.y)
 	velocity.x = move_toward(velocity.x, dir.x * speed, ACCEL * delta)
 	velocity.z = move_toward(velocity.z, dir.z * speed, ACCEL * delta)
@@ -427,6 +467,9 @@ func _physics_process(delta: float) -> void:
 
 	if is_on_floor():
 		var jump := controls_active and not carrying and Input.is_action_just_pressed("jump")
+		if jump and crouching:
+			crouching = false  # jump stands you up first
+			jump = false
 		velocity.y = JUMP_VELOCITY if jump else 0.0
 	else:
 		velocity.y -= GRAVITY * delta
