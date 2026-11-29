@@ -240,6 +240,15 @@ func _physics_process(delta: float) -> void:
 	var dir := transform.basis * Vector3(input.x, 0.0, input.y)
 	velocity.x = move_toward(velocity.x, dir.x * speed, ACCEL * delta)
 	velocity.z = move_toward(velocity.z, dir.z * speed, ACCEL * delta)
+	if tied:
+		# A tied player being dragged (#55) moves themselves after the dragger.
+		var hostages = _heist.get_hostages() if _heist != null else null
+		var dragger: int = hostages.dragger_of_player(id) if hostages != null else 0
+		var leader: Node3D = _heist.get_player(dragger) if dragger != 0 else null
+		if leader != null:
+			var step := Hostages.follow_step(global_position, leader.global_position, delta)
+			velocity.x = step.x / delta
+			velocity.z = step.z / delta
 
 	if is_on_floor():
 		var jump := controls_active and not carrying and Input.is_action_just_pressed("jump")
@@ -258,7 +267,8 @@ func _physics_process(delta: float) -> void:
 		interact_prompt = _take_prompt if interact_prompt == "" else interact_prompt + "\n" + _take_prompt
 		if _take_progress > 0.0:
 			interact_progress = _take_progress
-	if controls_active and holding and Input.is_action_just_pressed("drop"):
+	var dragging: bool = _heist != null and _heist.get_hostages() != null and _heist.get_hostages().dragging(id) != ""
+	if controls_active and (holding or dragging) and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
 	elif controls_active and holding and Input.is_action_just_pressed("throw"):
 		_heist.request_throw.rpc_id(1)
@@ -381,7 +391,7 @@ func _update_take(delta: float, target: String) -> void:
 		_take_hold += delta
 	_take_progress = clampf(_take_hold / info.time, 0.0, 1.0)
 	if _take_hold >= info.time:
-		_heist.request_take.rpc_id(1, target.substr(7).to_int())
+		_heist.request_take_target.rpc_id(1, target)
 		_take_hold = 0.0
 		_take_need_release = true
 

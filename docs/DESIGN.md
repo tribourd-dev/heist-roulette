@@ -96,6 +96,13 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 - New obstacles are their own interaction providers in `scripts/gameplay/obstacles/` (`Obstacle` base: opens once, unlocks the loot behind it, resets on Play again): `ChainedGate`, `DisplayCase`, `Safe`. The bank's vault, office door and panel are still rules in `heist.gd`. Any level that registers an `office_door` or `panel` obstacle gets those rules too.
 - **Lumière Jewellers**: a chained back gate (bolt cutters 2 s quiet, or force it 4 s with noise for guards within 12 m); 6 display cases ($1.5k–$3k, light bags; glass cutter 3 s quiet, or smash 1 s = alarm); a locked office (lockpicks or break) with the safe (2 × $4k; drill 8 s, or the manager: a keyholder like the teller, 15 s) and the camera panel (laptop); one guard; two cameras (front door, showroom). Objectives drop `vault_cracker` and `drawer_thief` and add `jewel_runner` (secure 3 jewelry bags) and `case_smasher` (smash a case).
 - **Civilians** (`scripts/gameplay/civilian.gd`): host-simulated, synced like guards. IDLE (wander with 3–8 s pauses) → WITNESS (9 m, 70° cone, line of sight; only crew who are *acting*: carrying a tool or loot, restraining someone, or escorting staff; `heist.is_acting()`) → a 1.5 s "!" meter (drains at 0.5/s out of sight) → RUN at 4 m/s to the nearest guard → the alarm ("A civilian alerted security!", event `civilian_reported`). During the alarm they PANIC (cower). They only witness while CASING. Guards and cameras ignore them. The bank has 2 customers. The Jewelry Store has 2 clerks, 3 customers and 2 window-shoppers on the side street. HELD/TIED hooks are ready for the hostages (#55).
+- **Hostages** (`scripts/gameplay/hostages.gd`, created by heist.gd):
+  - Grab a civilian: E, 0.5 s, then keep holding; they follow you.
+  - Tie: 3 s, one person, on a civilian someone else is holding or one cowering in the alarm.
+  - Untie: 3 s.
+  - Drag: T on a tied civilian or tied player. It uses your hand slot and carry speed; G puts them down. A dragged tied player's own machine moves them, following the synced drags.
+  - Hostage area: `Level.hostage_area()`, a red floor zone (bank: behind the counter; jewelry: the stock room). During the alarm, each tied civilian there adds +10 s the first time, capped at +30 s per heist. Untying a counted one there takes 10 s off, once. Tied players add no time.
+  - Events: `civilian_grabbed`, `hostage_tied`, `hostage_untied`, `hostage_bonus`. Each level's sabotage tasks include untying a hostage.
 - The teller and the manager stay separate keyholder NPCs (`teller.gd`); they don't witness.
 
 ## 6. Progression (meta)

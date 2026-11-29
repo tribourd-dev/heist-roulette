@@ -13,6 +13,7 @@ const BY_LEVEL := {
 		"Make the crew wait at the van (be the last one there).",
 		"Make sure the drill never reaches the vault.",
 		"Leave a tool somewhere the crew won't find it.",
+		"Untie a hostage in the hostage area: the police get their time back.",
 	],
 	"jewelry": [
 		"Smash a display case: the alarm goes off at once.",
@@ -22,6 +23,7 @@ const BY_LEVEL := {
 		"Make sure the drill never reaches the safe.",
 		"Get an innocent crew member tied up.",
 		"Make the crew wait at the van (be the last one there).",
+		"Untie a hostage in the hostage area: the police get their time back.",
 	],
 }
 

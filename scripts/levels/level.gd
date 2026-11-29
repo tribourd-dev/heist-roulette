@@ -43,6 +43,7 @@ var van_door: Area3D
 var keyholder: Node3D
 
 var _nav: NavigationRegion3D
+var _hostage_area := AABB()
 var _materials := {}
 
 
@@ -59,6 +60,11 @@ func display_name() -> String:
 ## The job brief (#47): what the target involves, never naming a tool.
 func brief() -> Array[String]:
 	return []
+
+
+## Where hostages buy police time (#55). Empty: this level has none.
+func hostage_area() -> AABB:
+	return _hostage_area
 
 
 ## Crew objectives that make sense here (Objectives.POOL ids). Default: all.
@@ -160,12 +166,29 @@ func _add_civilian(n: String, pos: Vector3, wander: Array[Vector3], color: Color
 	c.name = n
 	c.heist = heist
 	c.color = color
+	c.role_name = n.rstrip("0123456789").to_lower()  # "Customer1" -> "customer"
 	var route: Array[Vector3] = [pos]
 	route.append_array(wander)
 	c.wander = route
 	c.position = pos
 	add_child(c)
 	civilians.append(c)
+
+
+## The hostage area: a dim red floor zone with a label (#55).
+func _add_hostage_area(area: AABB) -> void:
+	_hostage_area = area
+	var c := area.get_center()
+	_visual_box(self, Vector3(c.x, 0.03, c.z), Vector3(area.size.x, 0.02, area.size.z), Color(0.8, 0.15, 0.15, 0.25))
+	var label := Label3D.new()
+	label.name = "HostageLabel"
+	label.text = "HOSTAGES"
+	label.font_size = 64
+	label.outline_size = 10
+	label.modulate = Color(1, 0.4, 0.4)
+	label.position = Vector3(c.x, 0.05, c.z)
+	label.rotation.x = deg_to_rad(-90)  # painted on the floor
+	add_child(label)
 
 
 func _add_alarm_light(pos: Vector3) -> void:

@@ -80,6 +80,7 @@ var _panel: StaticBody3D
 var _van_door: Area3D
 var _brief_board: Label3D
 var _job_board: Area3D
+var _hostages: Hostages
 ## Client: the level we last told the host we have built.
 var _acked_level := ""
 var _job_label: Label3D
@@ -195,6 +196,8 @@ func carried_bag(peer: int):
 
 ## True if `peer` carries loot that slows them down (not light jewelry).
 func carrying_heavy(peer: int) -> bool:
+	if _hostages != null and _hostages.dragging(peer) != "":
+		return true  # dragging a hostage: carry speed, no sprint or jump
 	var bag = carried_bag(peer)
 	return bag != null and not bag.light
 
@@ -209,6 +212,15 @@ func is_acting(peer: int) -> bool:
 	if r != null and (r.actions.has(peer) or peer in r.held_by.values()):
 		return true
 	return _teller != null and (_teller.escorted_by == peer or _teller.grabbing_by == peer)
+
+
+func get_hostages() -> Hostages:
+	return _hostages
+
+
+## Dragging someone (#55) fills your one free hand too.
+func _hands_full(peer: int) -> bool:
+	return carried_item(peer) != null or (_hostages != null and _hostages.dragging(peer) != "")
 
 
 func get_civilians() -> Array:
@@ -291,7 +303,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	var item = _item_for_target(target)
 	if item != null:
 		# One free hand: nothing to pick up while you're holding something.
-		if not item.is_pickable() or carried_item(peer) != null:
+		if not item.is_pickable() or _hands_full(peer):
 			return {}
 		return {"prompt": item.pickup_prompt(), "time": item.PICKUP_TIME}
 	if target.begins_with("player:"):
@@ -379,6 +391,9 @@ func request_drop() -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
+	if _hostages.dragging(sender) != "":
+		_hostages.stop_drag(sender)  # G puts a dragged hostage down
+		return
 	var item = carried_item(sender)
 	var p := get_player(sender)
 	if item != null and p != null:
@@ -391,10 +406,14 @@ func request_drop() -> void:
 ## because E on a player is grab/tie). You must be free and empty-handed; they
 ## must be carrying and not guard-caught (being held is fine).
 func get_take(target: String, peer: int) -> Dictionary:
+	if _hostages != null:
+		var drag := _hostages.get_drag(target, peer)  # T on a tied civilian or player: drag them
+		if not drag.is_empty():
+			return drag
 	if not is_active() or not target.begins_with("player:"):
 		return {}
 	var from := target.substr(7).to_int()
-	if from == peer or is_cuffed(peer) or _is_tied(peer) or _is_held(peer) or carried_item(peer) != null:
+	if from == peer or is_cuffed(peer) or _is_tied(peer) or _is_held(peer) or _hands_full(peer):
 		return {}
 	if is_cuffed(from) or _is_tied(from):
 		return {}
@@ -406,9 +425,28 @@ func get_take(target: String, peer: int) -> Dictionary:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_take(from: int) -> void:
+	if multiplayer.is_server():
+		_take(_sender(), from)
+
+
+## Hold T on `target` (what player.gd sends): drag a tied civilian or player
+## (#55), or take what a teammate holds.
+@rpc("any_peer", "call_local", "reliable")
+func request_take_target(target: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
+	if not _hostages.get_drag(target, sender).is_empty():
+		var p := get_player(sender)
+		var at = _target_position(target)
+		if p != null and at != null and _flat_dist(p.global_position, at) <= INTERACT_RANGE:
+			_hostages.start_drag(sender, target)
+		return
+	if target.begins_with("player:"):
+		_take(sender, target.substr(7).to_int())
+
+
+func _take(sender: int, from: int) -> void:
 	var p := get_player(sender)
 	var q := get_player(from)
 	if p == null or q == null or get_take("player:%d" % from, sender).is_empty():
@@ -552,6 +590,8 @@ func reset_state() -> void:
 		_teller.reset()
 	for c in get_civilians():
 		c.reset()
+	if _hostages:
+		_hostages.reset()
 	if level:
 		for o in level.obstacles.values():
 			if o.has_method("reset"):
@@ -712,6 +752,10 @@ func _target_position(target: String):
 	if target.begins_with("player:"):
 		var p := get_player(target.substr(7).to_int())
 		return p.global_position if p != null else null
+	if target.begins_with("civ:"):
+		for c in get_civilians():
+			if is_instance_valid(c) and c.name == target.substr(4):
+				return c.global_position
 	return null
 
 
@@ -821,6 +865,12 @@ func _load_level(id: String) -> void:
 ## the brief board above it. (The ground, van and green zone are in Level,
 ## because the navmesh needs them.)
 func _build_shared() -> void:
+	# Hostages (#55): grab/tie/drag civilians and the hostage-area bonus.
+	_hostages = Hostages.new()
+	_hostages.name = "Hostages"
+	_hostages.heist = self
+	add_child(_hostages)
+
 	# The job brief, painted on the van's side above the rack.
 	_brief_board = Label3D.new()
 	_brief_board.name = "BriefBoard"
