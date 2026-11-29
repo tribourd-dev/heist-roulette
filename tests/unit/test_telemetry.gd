@@ -29,6 +29,7 @@ func before_each() -> void:
 	telemetry.profile = profile
 	telemetry.settings = settings
 	telemetry.backend = fake
+	telemetry.use_sdk = false
 	telemetry.forced = true  # tests run in a dev build...
 	telemetry.headless = false  # ...headless
 	ProjectSettings.set_setting(TelemetryScript.DSN_SETTING, "https://key@example.invalid/1")
@@ -47,6 +48,7 @@ func test_should_start_rules() -> void:
 	assert_false(s.call(true, true, "", true, false, false), "no DSN (forks, dev builds)")
 	assert_false(s.call(true, true, "dsn", false, false, false), "dev build")
 	assert_true(s.call(true, true, "dsn", false, false, true), "--telemetry forces a dev build")
+	assert_true(s.call(true, false, "dsn", false, false, true), "...and a dev's own run skips the notice")
 	assert_false(s.call(true, true, "dsn", true, true, true), "never headless")
 
 
@@ -85,6 +87,8 @@ func test_stats_event_is_anonymous() -> void:
 
 
 func test_nothing_starts_before_the_notice() -> void:
+	telemetry.forced = false
+	telemetry.release_build = true
 	add_child_autofree(telemetry)
 	assert_false(fake.started, "crash reports default on, but the notice comes first")
 	telemetry.answer_notice(true, false)
@@ -165,3 +169,16 @@ func _scripts(dir: String) -> Array[String]:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_scripts(dir.path_join(d)))
 	return out
+
+
+func test_sentry_backend_loads_without_crashing() -> void:
+	# The real SDK is in addons/sentry; with no DSN it stays a no-op.
+	var b = preload("res://scripts/autoload/sentry_backend.gd").new(func(t: String) -> String: return t)
+	assert_eq(b.available(), Engine.has_singleton("SentrySDK"))
+	assert_true(b.has_method("start") and b.has_method("capture") and b.has_method("close"))
+
+
+func test_auto_init_is_off() -> void:
+	assert_false(ProjectSettings.get_setting("sentry/options/auto_init", true), "Telemetry starts Sentry, only with consent")
+	assert_false(ProjectSettings.get_setting("sentry/options/send_default_pii", true))
+	assert_false(ProjectSettings.get_setting("sentry/options/attach_log", true), "the log can contain player names")

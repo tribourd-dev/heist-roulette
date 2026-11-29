@@ -62,6 +62,8 @@ var dev_saboteur := NOT_FORCED
 var dev_net_delay_ms := 0.0
 ## --telemetry: start crash reporting even in a dev build (Telemetry, #91).
 var dev_telemetry := false
+## --crash-test: send one test error through Telemetry at start-up.
+var dev_crash_test := false
 
 ## Why the last session ended on the host's side: "bye" (the host left or the
 ## connection closed) or "timeout" (the host went silent; set by the Steam
@@ -206,7 +208,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -256,6 +258,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.steam = true
 		elif arg == "--telemetry":
 			result.telemetry = true
+		elif arg == "--crash-test":
+			result.crash_test = true
 		elif arg.begins_with("--join-lobby="):
 			result.join_lobby = arg.get_slice("=", 1).to_int()
 	return result
@@ -278,6 +282,7 @@ func apply_dev_args() -> void:
 	dev_saboteur = args.saboteur
 	dev_net_delay_ms = args.net_delay
 	dev_telemetry = args.telemetry
+	dev_crash_test = args.crash_test
 	if args.shot != "":
 		_save_screenshot_later(args.shot)
 	if args.quit_after > 0.0:

@@ -24,11 +24,19 @@ Profile="*res://scripts/autoload/profile.gd"
 Settings="*res://scripts/autoload/settings.gd"
 Telemetry="*res://scripts/autoload/telemetry.gd"
 
+[debug]
+
+settings/gdscript/always_track_call_stacks=true
+
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 [importer_defaults]
 
@@ -103,6 +111,9 @@ jump={
 ]
 }
 
-[editor_plugins]
+[sentry]
 
-enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+options/auto_init=false
+options/send_default_pii=false
+options/attach_log=false
+schema_version=5
