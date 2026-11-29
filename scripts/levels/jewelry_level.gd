@@ -71,7 +71,7 @@ func objective_ids() -> Array[String]:
 
 
 func build_target() -> void:
-	_visual_box(self, Vector3(0, 0.01, -11), Vector3(20, 0.02, 14), Color(0.45, 0.42, 0.48))
+	_floor(Vector3(0, 0.01, -11), Vector3(20, 0.02, 14), Color(0.45, 0.42, 0.48), "carpet")
 
 	# The fenced back yard, with the chained gate (x -1..1) facing the street.
 	_fence_x(0, -10, -1)

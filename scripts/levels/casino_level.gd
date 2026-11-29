@@ -62,7 +62,7 @@ func extra_guard_route() -> Array[Vector3]:
 
 
 func build_target() -> void:
-	_visual_box(self, Vector3(0, 0.01, -12), Vector3(34, 0.02, 24), Color(0.4, 0.12, 0.14))  # red carpet
+	_floor(Vector3(0, 0.01, -12), Vector3(34, 0.02, 24), Color(0.4, 0.12, 0.14), "carpet")  # red carpet
 
 	# Outer walls: the staff door (x -12..-10, locked) and the public entrance (x -2..2).
 	_wall_x(0, -17, -12)

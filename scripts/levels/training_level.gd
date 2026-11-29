@@ -51,7 +51,7 @@ func objective_ids() -> Array[String]:
 
 
 func build_target() -> void:
-	_visual_box(self, Vector3(0, 0.01, -10), Vector3(24, 0.02, 20), Color(0.42, 0.42, 0.44))  # concrete
+	_floor(Vector3(0, 0.01, -10), Vector3(24, 0.02, 20), Color(0.42, 0.42, 0.44), "concrete")  # concrete
 
 	# Outer walls with the roller door (x -2..2) facing the van.
 	_wall_x(0, -12, -2)

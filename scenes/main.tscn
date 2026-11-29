@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/audio/sfx.gd" id="17_sfx"]
 [ext_resource type="Script" path="res://scripts/audio/music.gd" id="20_music"]
 [ext_resource type="Script" path="res://scripts/audio/barks.gd" id="21_barks"]
+[ext_resource type="Script" path="res://scripts/audio/footstep_audio.gd" id="22_footsteps"]
 [ext_resource type="Script" path="res://scripts/gameplay/jammer.gd" id="12_jammer"]
 [ext_resource type="Script" path="res://scripts/gameplay/session.gd" id="13_session"]
 [ext_resource type="Script" path="res://scripts/gameplay/spectator_camera.gd" id="14_spectator_cam"]
@@ -81,6 +82,9 @@ script = ExtResource("20_music")
 
 [node name="Barks" type="Node" parent="."]
 script = ExtResource("21_barks")
+
+[node name="FootstepAudio" type="Node" parent="."]
+script = ExtResource("22_footsteps")
 
 [node name="Players" type="Node3D" parent="."]
 

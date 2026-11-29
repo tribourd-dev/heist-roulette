@@ -26,6 +26,8 @@ const C_FLOOR := Color(0.36, 0.33, 0.30)
 const C_WALL := Color(0.62, 0.60, 0.56)
 const C_PROP := Color(0.45, 0.30, 0.20)
 const C_STEEL := Color(0.35, 0.38, 0.42)
+## What the street and yards sound like underfoot.
+const OUTDOOR_SURFACE := "concrete"
 
 ## The rules (heist.gd). Set before the level enters the tree.
 var heist: Node
@@ -57,6 +59,9 @@ var _van: StaticBody3D
 var _hostage_area := AABB()
 ## Casing: areas the public doesn't go (floor boxes, already mirrored).
 var restricted: Array[AABB] = []
+## Footstep surfaces (FootstepAudio): [AABB, surface] for each indoor floor,
+## already mirrored. Anywhere else (the street) is OUTDOOR_SURFACE.
+var floors: Array = []
 var _materials := {}
 
 
@@ -342,6 +347,23 @@ func _add_scripted_obstacle(body: StaticBody3D, id: String, n: String, center: V
 	add_child(body, true)
 	obstacles[id] = body
 	return body
+
+
+## An indoor floor: the visual slab plus its footstep surface ("tile",
+## "carpet", "concrete", ...; see FootstepAudio.SURFACES).
+func _floor(center: Vector3, size: Vector3, color: Color, surface: String) -> void:
+	var c := _m(center)
+	_visual_box(self, c, size, color)
+	floors.append([AABB(c - size / 2 - Vector3(0, 0.5, 0), size + Vector3(0, 4.0, 0)), surface])
+
+
+## The footstep surface at `point`: the first floor containing it, else outdoors.
+func surface_at(point: Vector3) -> String:
+	for f: Array in floors:
+		var box: AABB = f[0]
+		if point.x >= box.position.x and point.x <= box.end.x and point.z >= box.position.z and point.z <= box.end.z:
+			return f[1]
+	return OUTDOOR_SURFACE
 
 
 func _wall_x(z: float, x1: float, x2: float) -> void:

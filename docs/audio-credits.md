@@ -36,10 +36,26 @@ Every audio file under `assets/audio/` and `assets/music/` is listed here: file,
 | `assets/audio/shared/sfx_safe_open.ogg` | Kenney RPG Audio: `doorOpen_1.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/sfx_vault_open.ogg` | Kenney RPG Audio: `doorOpen_2.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/sfx_truck_doors.ogg` | Kenney Impact Sounds: `impactPlate_heavy_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_tile_1.ogg` | Kenney RPG Audio: `footstep00.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_tile_2.ogg` | Kenney RPG Audio: `footstep01.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_tile_3.ogg` | Kenney RPG Audio: `footstep02.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_tile_4.ogg` | Kenney RPG Audio: `footstep03.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_tile_5.ogg` | Kenney RPG Audio: `footstep04.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_carpet_1.ogg` | Kenney Impact Sounds: `footstep_carpet_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_carpet_2.ogg` | Kenney Impact Sounds: `footstep_carpet_001.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_carpet_3.ogg` | Kenney Impact Sounds: `footstep_carpet_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_carpet_4.ogg` | Kenney Impact Sounds: `footstep_carpet_003.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_carpet_5.ogg` | Kenney Impact Sounds: `footstep_carpet_004.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_concrete_1.ogg` | Kenney Impact Sounds: `footstep_concrete_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_concrete_2.ogg` | Kenney Impact Sounds: `footstep_concrete_001.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_concrete_3.ogg` | Kenney Impact Sounds: `footstep_concrete_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_concrete_4.ogg` | Kenney Impact Sounds: `footstep_concrete_003.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/footstep_concrete_5.ogg` | Kenney Impact Sounds: `footstep_concrete_004.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 
 Sounds not listed here are still generated placeholder tones (`scripts/audio/sfx.gd`). The Kenney files were peak-normalised to −3 dBFS (`sfx_door_unlock.ogg`: −5 dBFS, its source clips) and re-encoded (Vorbis q5).
 
 ## Naming
 
 - Heist event sounds: `assets/audio/shared/sfx_<sound>.ogg` (or `.wav`), where `<sound>` is the id in `Sfx.EVENTS`. Dropping a file with that name in replaces the placeholder; no code change needed.
+- Footsteps: `assets/audio/shared/footstep_<surface>_<1..5>.ogg` for each surface in `FootstepAudio.SURFACES`; a level picks a floor's surface with `_floor(..., surface)`.
 - Check loudness with `tools/check_audio.sh` before committing.
