@@ -22,8 +22,22 @@ Every audio file under `assets/audio/` and `assets/music/` is listed here: file,
 | `assets/audio/shared/sfx_door_break.ogg` | Kenney Interface/Sci-Fi Sounds: `impactMetal_003.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/sfx_door_force.ogg` | Kenney Interface/Sci-Fi Sounds: `impactMetal_004.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/sfx_gate_force.ogg` | Kenney Interface/Sci-Fi Sounds: `impactMetal_001.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_alarm_bell.ogg` | Kenney Impact Sounds: `impactBell_heavy_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_bag_pickup.ogg` | Kenney RPG Audio: `cloth1.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_bag_secure.ogg` | Kenney RPG Audio: `dropLeather.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_bag_handover.ogg` | Kenney RPG Audio: `handleSmallLeather.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_bag_throw.ogg` | Kenney Impact Sounds: `impactSoft_heavy_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_glass_cut.ogg` | Kenney Impact Sounds: `impactGlass_light_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_glass_smash.ogg` | Kenney Impact Sounds: `impactGlass_heavy_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_bolt_cut.ogg` | Kenney Impact Sounds: `impactMetal_light_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_zip_tie.ogg` | Kenney RPG Audio: `beltHandle2.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_untie.ogg` | Kenney RPG Audio: `clothBelt2.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_door_unlock.ogg` | Kenney RPG Audio: `metalLatch.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_safe_open.ogg` | Kenney RPG Audio: `doorOpen_1.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_vault_open.ogg` | Kenney RPG Audio: `doorOpen_2.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_truck_doors.ogg` | Kenney Impact Sounds: `impactPlate_heavy_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 
-Sounds not listed here are still generated placeholder tones (`scripts/audio/sfx.gd`). The Kenney files were peak-normalised to −3 dBFS and re-encoded (Vorbis q5).
+Sounds not listed here are still generated placeholder tones (`scripts/audio/sfx.gd`). The Kenney files were peak-normalised to −3 dBFS (`sfx_door_unlock.ogg`: −5 dBFS, its source clips) and re-encoded (Vorbis q5).
 
 ## Naming
 
