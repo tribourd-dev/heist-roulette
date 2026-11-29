@@ -107,7 +107,7 @@ func reset() -> void:
 # --- Interaction provider -----------------------------------------------------------
 
 func get_interaction(target: String, peer: int) -> Dictionary:
-	if target != interact_id or heist == null or not heist.is_active():
+	if target != interact_id or heist == null or not heist.is_active() or not heist.can_act(peer):
 		return {}
 	if escorted_by != 0 or (grabbing_by != 0 and grabbing_by != peer):
 		return {}
@@ -140,7 +140,7 @@ func hold_status(peer: int) -> Dictionary:
 			return {"prompt": "The %s is opening the %s… keep holding E" % [role_name, _lock_name()], "progress": opening}
 		return {"prompt": "Escorting the %s — bring them to the %s" % [role_name, _lock_name()], "progress": 0.0}
 	if grabbing_by == peer:
-		return {"prompt": "Grabbing the teller…", "progress": grab_progress}
+		return {"prompt": "Grabbing the %s…" % role_name, "progress": grab_progress}
 	return {}
 
 

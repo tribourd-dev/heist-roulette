@@ -42,7 +42,7 @@ func is_open() -> bool:
 # --- Interaction provider -------------------------------------------------------------
 
 func get_interaction(target: String, peer: int) -> Dictionary:
-	if target != interact_id or open or heist == null or not heist.is_active() or heist.is_cuffed(peer):
+	if target != interact_id or open or heist == null or not heist.is_active() or not heist.can_act(peer):
 		return {}
 	return _offer(peer)
 

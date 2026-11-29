@@ -226,11 +226,16 @@ func _banner_text(my_id: int) -> String:
 		lines.append("ALARM!  %s  Police arrive in %d:%02d" % [_heist.alarm_reason, t / 60, t % 60])
 	else:
 		lines.append("STEALTH — stay out of sight of guards and cameras")
-	lines.append("Secured: $%s   ·   Cameras: %s   ·   Vault: %s" % [
-		HeistScript.money(_heist.cash),
-		"ON" if _heist.cameras_on else "OFF",
-		"OPEN" if _heist.vault_open else "LOCKED",
-	])
+	var parts := PackedStringArray(["Secured: $%s" % HeistScript.money(_heist.cash),
+		"Cameras: %s" % ("ON" if _heist.cameras_on else "OFF")])
+	var obstacles: Dictionary = _heist.level.obstacles
+	if obstacles.has("vault"):
+		parts.append("Vault: %s" % ("OPEN" if _heist.vault_open else "LOCKED"))
+	if obstacles.has("safe"):
+		parts.append("Safe: %s" % ("OPEN" if obstacles.safe.open else "LOCKED"))
+	if _heist.get_hostages() != null and _heist.get_hostages().hostage_bonus > 0.0:
+		parts.append("Hostages: +%d s" % int(_heist.get_hostages().hostage_bonus))
+	lines.append("   ·   ".join(parts))
 	if _heist.is_cuffed(my_id):
 		lines.append("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)")
 	else:

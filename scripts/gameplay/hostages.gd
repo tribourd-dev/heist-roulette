@@ -45,7 +45,8 @@ var actions := {}
 
 # --- Host only ------------------------------------------------------------------------
 var _active := {}  # actor -> {kind, civ, t}
-var _counted: Array[String] = []
+## civilian name -> seconds they added (0 once the cap was reached)
+var _counted := {}
 var _penalized: Array[String] = []
 
 
@@ -184,6 +185,10 @@ func stop_drag(peer: int) -> void:
 # --- Host logic ---------------------------------------------------------------------------
 
 func _start(actor: int, kind: String) -> void:
+	_end(actor)  # one hold at a time: a new start ends the previous one
+	var r := _restraints()
+	if r != null and r.actions.has(actor):
+		return  # busy grabbing or tying a player
 	var parts := kind.split(":", true, 1)
 	if parts.size() != 2:
 		return
@@ -242,8 +247,8 @@ func _step_action(actor: int, a: Dictionary, delta: float) -> bool:
 					return false
 				civ.follow(p.global_position, delta)
 				return true
-			if dist > GRAB_RANGE:
-				return false
+			if dist > GRAB_RANGE or civ.is_restrained():
+				return false  # someone else got them first (or they're tied)
 			a.t += delta
 			if a.t >= GRAB_TIME:
 				a.done = true
@@ -277,10 +282,11 @@ func _step_action(actor: int, a: Dictionary, delta: float) -> bool:
 
 func _untie(civ: Civilian, by: int) -> void:
 	var n := str(civ.name)
-	if n in _counted and not n in _penalized and _in_area(civ.global_position):
-		_penalized.append(n)
-		heist.time_left = maxf(0.0, heist.time_left - BONUS)
-		heist.heist_event.emit("hostage_bonus", {"seconds": -BONUS})
+	var added: float = _counted.get(n, 0.0)
+	if added > 0.0 and not n in _penalized and _in_area(civ.global_position):
+		_penalized.append(n)  # take back exactly what they bought, once
+		heist.time_left = maxf(0.0, heist.time_left - added)
+		heist.heist_event.emit("hostage_bonus", {"seconds": -added})
 	for dragger in drags.keys():
 		if drags[dragger] == "civ:" + n:
 			stop_drag(dragger)
@@ -304,8 +310,10 @@ func _step_drags(delta: float) -> void:
 		else:
 			var id := target.substr(7).to_int()
 			var r := _restraints()
-			if heist.get_player(id) == null or r == null or not r.is_tied(id):
-				stop_drag(dragger)
+			var them: Node3D = heist.get_player(id)
+			if them == null or r == null or not r.is_tied(id) \
+					or _flat(p.global_position, them.global_position) > BREAK_RANGE + 2.0:
+				stop_drag(dragger)  # gone, untied, or stuck far behind
 
 
 ## While the police are coming: tied civilians in the hostage area buy time.
@@ -316,10 +324,10 @@ func _step_area() -> void:
 		if not is_instance_valid(civ) or civ.cstate != Civilian.CState.TIED:
 			continue
 		var n := str(civ.name)
-		if n in _counted or not _in_area(civ.global_position):
+		if _counted.has(n) or not _in_area(civ.global_position):
 			continue
-		_counted.append(n)
 		var add := minf(BONUS, MAX_BONUS - hostage_bonus)
+		_counted[n] = add
 		if add > 0.0:
 			hostage_bonus += add
 			heist.time_left += add
@@ -363,14 +371,9 @@ func _civ_dragger(civ: Civilian) -> int:
 	return 0
 
 
-## Can `peer` act: not caught, held or tied, and not busy with another hold here.
+## Can `peer` act: not caught, held or tied.
 func _free(peer: int) -> bool:
-	if heist.is_cuffed(peer):
-		return false
-	var r := _restraints()
-	if r != null and (r.is_held(peer) or r.is_tied(peer)):
-		return false
-	return true
+	return heist.can_act(peer)
 
 
 func _in_area(pos: Vector3) -> bool:
