@@ -79,6 +79,11 @@ func _build_ui() -> void:
 	refresh.pressed.connect(_refresh_friends)
 	box.add_child(refresh)
 
+	var settings_btn := Button.new()
+	settings_btn.text = "Settings"
+	settings_btn.pressed.connect(func() -> void: get_tree().call_group("settings_menu", "open"))
+	box.add_child(settings_btn)
+
 	# Whether online play through Steam is possible right now (#125).
 	var steam_line := Label.new()
 	steam_line.text = SteamService.status_line()

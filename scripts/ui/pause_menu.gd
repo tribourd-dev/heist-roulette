@@ -40,6 +40,11 @@ func _ready() -> void:
 	_locker_btn.pressed.connect(func() -> void: _locker.show())
 	box.add_child(_locker_btn)
 
+	var settings_btn := Button.new()
+	settings_btn.text = "Settings"
+	settings_btn.pressed.connect(func() -> void: get_tree().call_group("settings_menu", "open"))
+	box.add_child(settings_btn)
+
 	# Steam games (#61): open the Steam overlay's invite dialog for our lobby.
 	var invite := Button.new()
 	invite.text = "Invite friends (Steam)"

@@ -40,6 +40,8 @@ Click into the window, then:
 | Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
 | Esc | Pause (Resume / **Locker** at staging: buy and equip cosmetics / Leave game) |
 
+Controllers work too (Steam Deck): left stick move, right stick look, A jump, X use, B drop, Y throw, RB take, L3 sprint, Back secret corner, Start pause. **Settings** (main menu or pause menu) has graphics, audio volumes, mouse/stick sensitivity, invert Y, field of view, key rebinding and the voice mode; changes apply at once and are saved in your profile.
+
 ## The bank job
 
 Everyone starts **staging at the van**: guards are idle until the host holds E on the van to **start the heist** (Play again brings everyone back to the van). The **job board** on the van's side shows the target; once there's more than one, the host holds E on it to pick the next job. Before starting, grab what the job needs from the **tool rack** by the van's back doors. The brief on the van's side lists it. You have one hand, so a tool *or* a loot bag. Then sneak in the back door:
