@@ -49,8 +49,10 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 - Loyal vs Chaos at 2:1. No objective is dealt twice in one game. The saboteur gets no pool objective.
 - **Loyal** ($1.5k–2.5k): crack the vault yourself; secure 2 bags yourself; escape with no alarm; disable the cameras yourself; whole crew escapes.
 - **Chaos** ($2k–3k + cosmetic token): set off the alarm; secure the most valuable bag; grab both cash drawers; get caught then freed by a teammate.
+- `Objectives.deal(player_ids, rng)` returns `{saboteur, objectives}`:
+  - `saboteur` is one random player with 3+ players (`MIN_PLAYERS_FOR_SABOTEUR`), or `-1` with 1–2.
+  - `objectives` maps every other player to their objective id.
 - The deal takes a seeded `RandomNumberGenerator`, so the host can reproduce a game's deal from its seed.
-- *Changing (Task 2 of the saboteur plan)*: today's code still has `SABOTEUR_CHANCE` and three Saboteur pool objectives. These are being replaced by the "exactly one saboteur with 3+ players" deal.
 
 ### Later projects (need their own design)
 
