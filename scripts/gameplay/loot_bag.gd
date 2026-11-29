@@ -7,6 +7,8 @@ const NetUtil := preload("res://scripts/net_util.gd")
 
 var heist   # heist.gd, set by the level builder
 var value := 2500
+## "vault" or "drawer" (office cash drawer), for objectives like drawer_thief.
+var kind := "vault"
 var home := Vector3.ZERO
 
 # Synced

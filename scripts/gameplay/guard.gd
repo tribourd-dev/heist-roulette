@@ -128,7 +128,7 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		velocity = Vector3.ZERO
 		move_and_slide()
 		if suspicion >= 1.0:
-			heist.raise_alarm("A guard spotted the crew!")
+			heist.raise_alarm("A guard spotted the crew!", seen.name.to_int())
 		return
 
 	suspicion = maxf(0.0, suspicion - delta * 0.35)

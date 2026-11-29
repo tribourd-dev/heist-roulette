@@ -116,7 +116,15 @@ func _on_heist_started() -> void:
 func _on_heist_ended(outcome: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
-	_show_reveal.rpc(build_reveal(outcome.get("winner", "none")))
+	var reveal := build_reveal(outcome.get("winner", "none"))
+	# Crew objective ✓/✗ (#11): peer id -> completed, from the ObjectiveTracker.
+	var tracker := get_tree().get_first_node_in_group("objective_tracker")
+	if tracker != null and _level != null:
+		var ids: Array = []
+		for p in _level.get_players():
+			ids.append(p.name.to_int())
+		reveal["completed"] = tracker.results(outcome, reveal.objectives, ids)
+	_show_reveal.rpc(reveal)
 	_clear()
 
 
