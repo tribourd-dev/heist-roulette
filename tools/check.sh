@@ -4,6 +4,11 @@
 set -uo pipefail
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+echo "== Asset conventions (tools/check_assets.sh)"
+if ! "$TOOLS/check_assets.sh"; then
+	echo "CHECK FAILED: assets"; exit 1
+fi
+
 echo "== Unit tests (tools/test.sh)"
 if ! "$TOOLS/test.sh"; then
 	echo "CHECK FAILED: unit tests"; exit 1

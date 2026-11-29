@@ -96,8 +96,10 @@ The workflow in [`CLAUDE.md`](../CLAUDE.md) applies to everything: claim, branch
 4. **Bugs**: label `bug`, plus a priority in the title: **P0** (crash/blocker: fix before anything else, per the main-is-red rule), **P1** (broken feature), **P2** (minor).
 5. **Assets** (from M7):
    - Source files (`.blend`, `.wav` masters) live outside the repo for now.
-   - Exported `.glb`/`.ogg`/`.png` go in `assets/<type>/<level-or-shared>/`, named `snake_case`.
-   - Large binaries move to Git LFS when the first art lands (a task in M7).
+   - Exported files go in `assets/<type>/<shared|level id>/<snake_case_name>.<ext>`. Types and what they hold: `models` (.glb), `textures` (.png .jpg .webp), `materials` (.tres), `audio` (.ogg .wav), `music` (.ogg), `fonts` (.ttf .otf .woff2), `ui` (.png .svg), `vfx` (.tres .tscn .png). Commit the `.import` file with each asset.
+   - Binaries under `assets/` go through **Git LFS** (`.gitattributes`; `tools/setup.sh` installs the hooks and pulls). `tools/check_assets.sh`, run by `tools/check.sh`, enforces the folders, the names and LFS.
+   - Import defaults (`project.godot`): models generate LODs and bake static lighting; textures are VRAM-compressed with mipmaps, which suits 3D. **UI art** should be switched to *Lossless* in the Import dock, which writes it into its `.import` file.
+   - `assets/*/shared/sample_*` are the pipeline's test fixtures; leave them in.
 6. **No scope creep inside a milestone.** New ideas become issues in a later milestone, or `M12 Launch 1.0` → "post-launch".
 
 ## 5. Risks

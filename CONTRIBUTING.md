@@ -6,6 +6,7 @@ Several of us work on this at once, usually each with our own Claude Code instan
 
 - **Git**. On Windows install [Git for Windows](https://git-scm.com/download/win); all `tools/` scripts run in **Git Bash**.
 - **GitHub CLI**: [cli.github.com](https://cli.github.com), then `gh auth login`.
+- **Git LFS**: [git-lfs.com](https://git-lfs.com) (Git for Windows includes it). Game assets under `assets/` are LFS files; `tools/setup.sh` installs the hooks and pulls them.
 - Write access to `tribourd-dev/heist-roulette` (ask the owner to add you as a collaborator).
 
 ## Setup

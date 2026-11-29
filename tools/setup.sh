@@ -76,6 +76,16 @@ fi
 printf '%s\n' "$bin" > "$REPO_ROOT/.godot-bin"
 echo "Saved Godot path to .godot-bin"
 
+# Git LFS: game assets under assets/ are LFS files (docs/ROADMAP.md §4).
+if git lfs version >/dev/null 2>&1; then
+	git -C "$REPO_ROOT" lfs install --local >/dev/null
+	git -C "$REPO_ROOT" lfs pull
+	echo "Git LFS: hooks installed, assets pulled."
+else
+	echo "WARNING: Git LFS is not installed. Assets under assets/ will be pointer files"
+	echo "  and won't import. Install: https://git-lfs.com  then re-run tools/setup.sh"
+fi
+
 echo "Importing project ..."
 "$bin" --headless --path "$REPO_ROOT" --import >/dev/null 2>&1 || {
 	echo "Godot import failed. Run: \"$bin\" --headless --path \"$REPO_ROOT\" --import" >&2

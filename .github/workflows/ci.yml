@@ -22,6 +22,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Git LFS (assets/): restore objects from the cache and only download
+      # what changed, so CI doesn't spend the repo's LFS bandwidth every run.
+      - name: List LFS objects
+        run: git lfs ls-files --long | cut -d' ' -f1 | sort > .lfs-ids
+      - name: Cache LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+          restore-keys: lfs-
+      - name: Pull LFS objects
+        run: git lfs pull
+
       - name: Cache Godot
         uses: actions/cache@v4
         with:

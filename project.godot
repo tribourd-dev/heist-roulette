@@ -26,6 +26,17 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
+[importer_defaults]
+
+scene={
+"meshes/generate_lods": true,
+"meshes/light_baking": 1
+}
+texture={
+"compress/mode": 2,
+"mipmaps/generate": true
+}
+
 [input]
 
 move_left={
