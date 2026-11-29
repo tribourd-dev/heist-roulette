@@ -234,6 +234,24 @@ static func _movement(r: ScenarioRunner) -> void:
 	await r.look(PI, 0.0)  # turn round so the next run stays on the street
 	var sprint := await _speed(r, ["sprint"])
 	r.check("sprint speed m/s", PlayerScript.SPRINT_SPEED, snappedf(sprint, 0.1), absf(sprint - PlayerScript.SPRINT_SPEED) < 0.6)
+	# Camera feel (Phase 5): a sprint widens the view and walking bobs the camera.
+	var cam := r.get_viewport().get_camera_3d()
+	var base_fov: float = Settings.get_value("fov")
+	await r.look(PI, 0.0)
+	r.press("sprint")
+	r.press("move_up")
+	var widest := 0.0
+	var lowest := 0.0
+	for i in 60:
+		await r.frames(1)
+		widest = maxf(widest, cam.fov - base_fov)
+		lowest = minf(lowest, cam.position.y)
+	r.release("move_up")
+	r.release("sprint")
+	await _sim_wait(r, 0.8)
+	r.check("sprinting widens the view (degrees)", ">3", snappedf(widest, 0.1), widest > 3.0)
+	r.check("the camera bobs while moving (lowest offset m)", "<-0.01", snappedf(lowest, 0.001), lowest < -0.01)
+	r.check("view back to normal after stopping", base_fov, snappedf(cam.fov, 0.1), absf(cam.fov - base_fov) < 0.5)
 	await r.tap("crouch")
 	r.check("C toggles crouch on", true, me.crouching)
 	await r.look(PI, 0.0)
@@ -251,30 +269,45 @@ static func _movement(r: ScenarioRunner) -> void:
 	r.check("Space jumps (peak rise m)", ">0.5", snappedf(peak - y0, 0.01), peak - y0 > 0.5)
 	await r.wait(1.0)
 	r.check("landed again", true, me.is_on_floor())
+	# Jump buffer (Phase 5): a press 0.08 s before touching down still jumps.
+	await r.tap("jump")
+	var y_land := me.global_position.y
+	await _sim_wait(r, 0.52)  # airtime is 2 x 6 / 20 = 0.6 s
+	await r.tap("jump")
+	var second_peak := y_land
+	for i in 50:
+		await r.frames(1)
+		second_peak = maxf(second_peak, me.global_position.y)
+	r.check("an early jump press is buffered (second peak m)", ">0.5", snappedf(second_peak - y_land, 0.01), second_peak - y_land > 0.5)
+	await r.wait(1.0)
 
 
-## Holds W (plus `extra`) for 1.3 s; returns the speed over the last 1 s.
+## Holds W (plus `extra`) for 1.3 s of game time; returns the speed over the
+## last 1 s. Game time, not the wall clock, so forced frame rates measure right.
 static func _speed(r: ScenarioRunner, extra: Array) -> float:
 	var me := r.player()
 	for a in extra:
 		r.press(a)
 	r.press("move_up")
-	await r.wait(0.3)
+	await _sim_wait(r, 0.3)
 	var p0 := me.global_position
-	var t0 := Time.get_ticks_msec()
-	await r.wait(1.0)
+	var secs := await _sim_wait(r, 1.0)
 	var dist := (me.global_position - p0) * Vector3(1, 0, 1)
-	var secs := (Time.get_ticks_msec() - t0) / 1000.0
 	r.release("move_up")
 	for a in extra:
 		r.release(a)
-	await r.wait(0.6)
+	await _sim_wait(r, 0.6)
 	return dist.length() / secs
 
 
-## Quiet half: lockpicks from the van, wait for the hall guard, pick the office
-## door with no alarm. (Solo stealth past both office guards isn't something a
-## patient scripted player manages: see docs/PLAYTEST_REPORT.md, Phase 3.)
+static func _sim_wait(r: ScenarioRunner, seconds: float) -> float:
+	var t := 0.0
+	while t < seconds:
+		await r.get_tree().physics_frame
+		t += r.get_physics_process_delta_time()
+	return t
+
+
 static func _bank_stealth(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
 		return

@@ -13,6 +13,7 @@ What Heist Roulette offers today (#93, #94), checked against the [Xbox Accessibi
 | Key rebinding | Controls | Every gameplay action, keyboard or mouse; gamepad bindings stay |
 | Full controller support | Controls | Every action on a gamepad / Steam Deck, stick sensitivity |
 | Mouse / stick sensitivity, invert Y, field of view 60–110° | Controls | |
+| Camera motion 0–100% (head bob, landing dip, sprint field of view); 0% turns all of it off, for motion sickness | Controls | Phase 5 |
 | Separate volumes | Audio | Master, effects, music, voice chat |
 | Push-to-talk or open mic | Voice | |
 

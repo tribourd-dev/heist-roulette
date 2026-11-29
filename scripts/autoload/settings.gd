@@ -29,6 +29,7 @@ const DEFAULTS := {
 	"stick_sensitivity": 1.0,
 	"invert_y": false,
 	"fov": 80.0,
+	"camera_motion": 1.0,  # head bob, landing dip, sprint FOV (CameraFeel); 0 = off
 	"voice_mode": "push_to_talk",  # or "open_mic" (voice, #62)
 	"ui_scale": 1.0,  # accessibility (#94): menus and HUD size
 	"colorblind": false,  # Palette's red-green safe colours
@@ -45,6 +46,7 @@ const RANGES := {
 	"mouse_sensitivity": [0.1, 3.0],
 	"stick_sensitivity": [0.1, 3.0],
 	"fov": [60.0, 110.0],
+	"camera_motion": [0.0, 1.0],
 	"ui_scale": [0.75, 1.5],
 }
 const CHOICES := {
