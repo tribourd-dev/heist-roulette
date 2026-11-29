@@ -118,6 +118,18 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 	return lines
 
 
+## One player's outcome. van_left: the van drove off (with anyone in it), so a
+## free player who wasn't aboard was left behind, even if the heist failed.
+static func player_status(escaped: bool, caught: bool, tied: bool, van_left: bool) -> String:
+	if escaped:
+		return "escaped"
+	if caught:
+		return "caught"
+	if tied:
+		return "tied"
+	return "left behind" if van_left else "busted"
+
+
 ## {text, color} for the winner, or {} to keep the heist's own title ("none").
 static func title_for(winner: String) -> Dictionary:
 	match winner:

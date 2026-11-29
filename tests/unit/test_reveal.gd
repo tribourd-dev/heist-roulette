@@ -77,3 +77,26 @@ func test_title_for_saboteur_win() -> void:
 
 func test_title_for_none_keeps_heist_title() -> void:
 	assert_eq(ResultsScreen.title_for("none"), {})
+
+
+# --- player_status: one player's outcome line ---------------------------------
+
+func test_status_escaped() -> void:
+	assert_eq(ResultsScreen.player_status(true, false, false, true), "escaped")
+
+
+func test_status_caught_beats_left_behind() -> void:
+	assert_eq(ResultsScreen.player_status(false, true, false, true), "caught")
+
+
+func test_status_tied() -> void:
+	assert_eq(ResultsScreen.player_status(false, false, true, true), "tied")
+
+
+func test_status_left_behind_when_van_left_without_you() -> void:
+	# Also when the heist counts as failed (the van left with only the saboteur).
+	assert_eq(ResultsScreen.player_status(false, false, false, true), "left behind")
+
+
+func test_status_busted_when_van_never_left() -> void:
+	assert_eq(ResultsScreen.player_status(false, false, false, false), "busted")

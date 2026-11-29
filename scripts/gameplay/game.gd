@@ -228,15 +228,8 @@ func _player_outcomes() -> Array:
 	var out := []
 	for p in _players.get_children():
 		var pid := p.name.to_int()
-		var status := "busted"
-		if pid in _heist.escaped_ids:
-			status = "escaped"
-		elif _heist.is_cuffed(pid):
-			status = "caught"
-		elif restraints and restraints.is_tied(pid):
-			status = "tied"
-		elif _heist.state == HeistScript.State.ESCAPED:
-			status = "left behind"
+		var status := ResultsScreen.player_status(pid in _heist.escaped_ids, _heist.is_cuffed(pid),
+			restraints != null and restraints.is_tied(pid), not _heist.escaped_ids.is_empty())
 		out.append({"id": pid, "name": p.display_name(), "status": status})
 	return out
 
