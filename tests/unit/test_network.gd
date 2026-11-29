@@ -76,8 +76,13 @@ func test_host_and_leave_emit_session_signals() -> void:
 
 
 func test_host_on_busy_port_fails_cleanly() -> void:
-	assert_eq(Network.host_game(TEST_PORT), OK)
-	var second := ENetMultiplayerPeer.new()
-	assert_ne(second.create_server(TEST_PORT, 1), OK)
+	# Something else (e.g. a running game) already holds the port.
+	var blocker := ENetMultiplayerPeer.new()
+	assert_eq(blocker.create_server(TEST_PORT, 1), OK)
+	watch_signals(Network)
+	assert_ne(Network.host_game(TEST_PORT), OK, "hosting on a taken port returns an error")
+	assert_signal_not_emitted(Network, "session_started")
+	assert_false(Network.is_online(), "still offline")
+	blocker.close()
 	# ENet logs this engine error when the bind fails; it is the expected outcome.
 	assert_engine_error('Parameter "host" is null')

@@ -51,9 +51,15 @@ else
 		trap 'rm -rf "$tmp"' EXIT
 		curl -fsSL -o "$tmp/$asset" "$RELEASE_URL/$asset"
 		curl -fsSL -o "$tmp/SHA512-SUMS.txt" "$RELEASE_URL/SHA512-SUMS.txt"
-		expected="$(grep " $asset\$" "$tmp/SHA512-SUMS.txt" | cut -d' ' -f1)"
+		# `|| true`: under set -e a missing entry would otherwise exit silently here.
+		expected="$( (grep " $asset\$" "$tmp/SHA512-SUMS.txt" || true) | cut -d' ' -f1)"
+		if [[ -z "$expected" ]]; then
+			echo "$asset is not listed in SHA512-SUMS.txt for Godot $GODOT_VERSION; not installing." >&2
+			echo "Check $RELEASE_URL/ (was the release renamed?)" >&2
+			exit 1
+		fi
 		actual="$(sha512 "$tmp/$asset")"
-		if [[ -z "$expected" || "$expected" != "$actual" ]]; then
+		if [[ "$expected" != "$actual" ]]; then
 			echo "Checksum mismatch for $asset; not installing." >&2
 			exit 1
 		fi

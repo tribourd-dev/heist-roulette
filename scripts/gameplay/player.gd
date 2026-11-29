@@ -70,6 +70,9 @@ func _ready() -> void:
 		_mask.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		_label.hide()
 		_camera.make_current()
+		if Network.dev_log_positions:
+			# Where the spawner put us (before --start-at). The smoke test checks it (#30).
+			print("[spawn] %d at (%.2f, %.2f)" % [name.to_int(), position.x, position.z])
 		if Network.dev_start_at != null:
 			global_position = Network.dev_start_at
 	else:

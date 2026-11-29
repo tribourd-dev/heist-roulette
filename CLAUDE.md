@@ -12,6 +12,7 @@ Heist Roulette is a first-person co-op heist game in **Godot 4.7.2 / GDScript**.
 | `tools/check.sh` | Unit tests + smoke test. **Must print `CHECK PASSED` before every PR.** CI runs the same thing. |
 
 - Godot binary: `source tools/lib.sh; godot_bin` (or set `GODOT=/path/to/godot`).
+- **New git worktree?** Run `tools/setup.sh` in it first. `.godot-bin` and the `.godot/` import cache are per checkout. It finds the installed Godot (no download) and takes seconds.
 - **Never** use `godot --check-only` to verify scripts. It skips autoloads and falsely reports `Identifier not found: Network`. Use `tools/check.sh` or a headless run.
 
 Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --log --quit-after=10`:
