@@ -67,6 +67,20 @@ func test_restraint_prompt_on_another_player() -> void:
 	assert_eq(me.interact_prompt, "Hold E — Grab")
 
 
+func test_carrying_teammate_offers_grab_on_e_and_take_on_t() -> void:
+	var me := _bank_with_player(Vector3(0, 0.1, 3.0))
+	var other: CharacterBody3D = load("res://scenes/player.tscn").instantiate()
+	other.name = "777"
+	me.get_parent().add_child(other)
+	other.global_position = Vector3(0, 0.1, 1.8)
+	var heist = get_tree().get_first_node_in_group("heist")
+	heist._bags[0].carried_by = 777  # they carry a $2,500 bag
+	await wait_physics_frames(2)
+	me._update_interaction(0.016, true)
+	assert_eq(me.interact_prompt, "Hold E — Grab")
+	assert_eq(me._take_prompt, "Hold T — Take their loot ($2,500)")
+
+
 func test_providers_are_ordered_restraints_first() -> void:
 	var level := Node.new()
 	level.add_to_group("interaction_providers")
