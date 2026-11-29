@@ -22,4 +22,23 @@ func _use(peer: int) -> void:
 	else:
 		heist.heist_event.emit("case_smashed", data)
 		heist.raise_alarm(ALARM_TEXT, peer)
+		if marked and heist.has_method("get_job") and heist.get_job():
+			heist.get_job().mark_lost()  # the Star cracked (#227)
 	_open()
+
+
+## The job's marked case (#227): the Star is in here. A gold label shows it.
+var marked := false
+
+
+func mark_job() -> void:
+	marked = true
+	var tag := Label3D.new()
+	tag.name = "StarTag"
+	tag.text = tr("THE STAR")
+	tag.position.y = 0.75
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 40
+	tag.outline_size = 8
+	tag.modulate = Color(1, 0.8, 0.2)
+	add_child(tag)

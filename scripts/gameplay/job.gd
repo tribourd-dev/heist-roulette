@@ -11,6 +11,11 @@ extends Node
 ## crates) and "action" (hold E at a place).
 
 const NetUtil := preload("res://scripts/net_util.gd")
+## Seconds of holding E for an action job.
+const ACTION_TIME := 3.0
+const ACTION_RANGE := 3.5
+## Where a frisk job's item waits, out of sight, until the guard is frisked.
+const HIDDEN := Vector3(0, -20, 0)
 
 var heist: Node
 ## The picked job ({} = none: training, the tutorial). Same on every peer.
@@ -25,6 +30,7 @@ var lost := false
 
 
 func _ready() -> void:
+	add_to_group("interaction_providers")  # action jobs: hold E at the spot
 	NetUtil.add_sync(self, [".:done", ".:lost"])
 
 
@@ -51,11 +57,41 @@ func setup(level: Node, layout_seed: int) -> void:
 		return
 	var jobs: Array[Dictionary] = level.jobs()
 	var i := pick_index(layout_seed, jobs.size())
-	if i < 0:
-		return
-	current = jobs[i]
-	if current.kind == "item":
-		bag = _spawn_bag(level, current.pos)
+	if i >= 0:
+		setup_index(level, i)
+
+
+## Set the job to `level`'s job number `i` (setup's pick; tests force one).
+func setup_index(level: Node, i: int) -> void:
+	done = false
+	lost = false
+	if bag != null and is_instance_valid(bag) and bag.name == "JobItem":
+		level.bags.erase(bag)
+		bag.free()
+	bag = null
+	var old := level.get_node_or_null("JobSpot")
+	if old:
+		old.free()
+	current = level.jobs()[i]
+	match current.kind:
+		"item":
+			bag = _spawn_bag(level, current.pos)
+		"frisk":
+			bag = _spawn_bag(level, HIDDEN)
+			bag.starts_locked = true
+			bag.locked = true
+		"case":
+			var case = level.obstacles.get(current.case)
+			if case:
+				case.mark_job()
+				bag = case.locked_bags[0]
+				bag.mark_job()
+		"crate":
+			bag = level.find_child(current.crate, true, false)
+			if bag:
+				bag.mark_job()
+		"action":
+			_spawn_spot(level, current.pos)
 
 
 ## A job bag in `level` at `pos` (already mirrored), built the same way on every peer.
@@ -71,6 +107,69 @@ func _spawn_bag(level: Node, pos: Vector3) -> Node3D:
 	level.add_child(b)
 	level.bags.append(b)
 	return b
+
+
+## The thing to hold E on for an action job (a small box the interact ray finds).
+func _spawn_spot(level: Node, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "JobSpot"
+	body.collision_layer = 4  # "interactables": the player's interact ray finds it
+	body.collision_mask = 0
+	body.set_meta("interact_id", "job")
+	body.position = pos + Vector3(0, 1.1, 0)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 0.4, 0.5)
+	shape.shape = box
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = box.size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1, 0.8, 0.2)
+	bm.material = mat
+	mesh.mesh = bm
+	body.add_child(mesh)
+	level.add_child(body)
+
+
+## Host: the frisk job's guard was frisked: drop the item at his feet.
+func drop_frisk_item(guard: Node3D) -> void:
+	if bag == null or not multiplayer.is_server() or current.get("kind", "") != "frisk":
+		return
+	bag.locked = false
+	bag.global_position = guard.global_position + Vector3(0.4, 0.25, 0.4)
+	print("[heist] frisked the job's item off %s" % guard.name)
+	heist.heist_event.emit("frisked", {"by": 0, "guard": str(guard.name), "found": true})
+
+
+## Has the frisk job's guard been frisked yet? (Synced through the bag.)
+func frisked() -> bool:
+	return bag != null and not bag.locked
+
+
+# --- Interaction provider: action jobs ----------------------------------------------
+
+func get_interaction(target: String, peer: int) -> Dictionary:
+	if target != "job" or current.get("kind", "") != "action" or done or heist == null \
+			or not heist.is_active() or not heist.can_act(peer):
+		return {}
+	var p: Node3D = heist.get_player(peer)
+	if p == null or Vector2(p.global_position.x - current.pos.x, p.global_position.z - current.pos.z).length() > ACTION_RANGE:
+		return {}
+	return {"prompt": current.get("action", "Do the job"), "time": ACTION_TIME}
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_interact(target: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if sender == 0:
+		sender = multiplayer.get_unique_id()
+	if get_interaction(target, sender).is_empty():
+		return
+	mark_done(sender)
 
 
 func reset() -> void:

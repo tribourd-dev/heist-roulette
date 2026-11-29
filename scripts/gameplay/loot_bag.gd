@@ -22,8 +22,21 @@ var locked := false
 
 func _ready() -> void:
 	super._ready()
-	if job:  # a gold JOB tag over the job's item (#227)
+	if job:
+		_add_job_tag()
+
+
+## Make this bag the job's item (#227): the marked case's jewels, the marked crate.
+func mark_job() -> void:
+	job = true
+	if is_inside_tree() and not has_node("JobTag"):
+		_add_job_tag()
+
+
+func _add_job_tag() -> void:
+	if true:  # a gold JOB tag over the job's item (#227)
 		var tag := Label3D.new()
+		tag.name = "JobTag"
 		tag.text = tr("JOB")
 		tag.position.y = 0.55
 		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
