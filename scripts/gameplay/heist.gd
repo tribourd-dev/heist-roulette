@@ -131,6 +131,8 @@ var _footsteps: Footsteps
 var _skill: SkillChecks
 var _police: Police
 var _job: Job
+## Host: sender -> {target, t}: when each player started holding E (K15, HoldGate).
+var _hold_starts := {}
 ## Host: peer -> the level id they last confirmed building (_level_built).
 var _built_peers := {}
 ## Set by the game for real sessions (#207): one random surprise per heist.
@@ -627,6 +629,22 @@ static func money(v: int) -> String:
 
 # --- Requests from players (run on the host) ---------------------------------------
 
+## Any peer -> host: I started holding E on `target` (K15: the host times holds).
+@rpc("any_peer", "call_local", "reliable")
+func request_hold_start(target: String) -> void:
+	if multiplayer.is_server() and target.length() <= 128:
+		HoldGate.record(_hold_starts, _sender(), target, Time.get_ticks_msec() / 1000.0)
+
+
+## Host: did `sender` really hold E on `target` for `time` seconds? The host
+## and tutorial bots act through the host and aren't timed (K15, HoldGate).
+## A passing check uses the hold up.
+func hold_ok(sender: int, target: String, time: float) -> bool:
+	if time <= 0.0 or sender == multiplayer.get_unique_id() or Network.is_bot(sender):
+		return true
+	return HoldGate.consume(_hold_starts, sender, target, time, Time.get_ticks_msec() / 1000.0)
+
+
 @rpc("any_peer", "call_local", "reliable")
 func request_interact(target: String) -> void:
 	if not multiplayer.is_server():
@@ -639,6 +657,8 @@ func request_interact(target: String) -> void:
 	var target_pos = _target_position(target)
 	if target_pos == null or _flat_dist(p.global_position, target_pos) > INTERACT_RANGE + 1.0:
 		return
+	if not hold_ok(sender, target, float(info.get("time", 0.0))):
+		return  # the hold wasn't really held (K15)
 
 	if target == "job_board":
 		set_level(Levels.next_id(level_id))

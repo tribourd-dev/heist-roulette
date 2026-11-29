@@ -168,8 +168,9 @@ func request_interact(target: String) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if sender == 0:
 		sender = multiplayer.get_unique_id()
-	if get_interaction(target, sender).is_empty():
-		return
+	var info := get_interaction(target, sender)
+	if info.is_empty() or not heist.hold_ok(sender, target, float(info.get("time", 0.0))):
+		return  # nothing to do, or the hold wasn't really held (K15)
 	mark_done(sender)
 
 

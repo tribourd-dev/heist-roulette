@@ -159,6 +159,8 @@ func request_interact(target: String) -> void:
 		return
 	if _flat(p.global_position, civ.global_position) > CLONE_RANGE:
 		return
+	if not heist.hold_ok(peer, target, float(info.get("time", 0.0))):
+		return  # the hold wasn't really held (K15)
 	heist.carried_item(peer).card = true
 	print("[heist] keycard cloned from %s" % civ.name)
 	heist.heist_event.emit("keycard_cloned", {"by": peer, "civilian": str(civ.name)})

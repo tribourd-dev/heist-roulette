@@ -59,6 +59,8 @@ func request_interact(target: String) -> void:
 	if Vector2(p.global_position.x, p.global_position.z).distance_to(
 			Vector2(global_position.x, global_position.z)) > INTERACT_RANGE + 1.0:
 		return
+	if not heist.hold_ok(sender, target, float(info.get("time", 0.0))):
+		return  # the hold wasn't really held (K15)
 	_use(sender)
 
 
