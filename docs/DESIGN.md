@@ -107,9 +107,21 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 
 ## 6. Progression (meta)
 
-- Cash → unlock gadgets (lockpicks, EMP, decoy duck), new vault themes (bank, museum, casino, space station), new objective cards.
-- Cosmetics: masks, outfits, van paint — the main long-term chase.
-- No microtransactions at launch.
+Spec: `docs/superpowers/specs/2026-11-29-progression-economy-design.md`. Progress is **cosmetic and social only**: nothing you earn changes a gameplay number.
+
+- **Payouts** (`scripts/gameplay/progression.gd`), computed by the host at the reveal and sent privately:
+  - The crew split the secured cash; anyone left behind gets half.
+  - A completed objective pays its bonus.
+  - The saboteur gets a fixed $6k for a win or $1.5k for a loss.
+  - Everyone gets $500 for finishing, and $0 for leaving early.
+  - One heist pays at most $25k.
+- **Crew rank**: XP = payout ÷ 10 + 100, + 150 for a win. Rank `r` needs `500 × r^1.6` XP, up to rank 50. It's shown next to names as `[12]`.
+- **Unlocks** (`scripts/gameplay/unlocks.gd`): 24 cosmetics (8 masks, 8 outfits, 4 van paints, 4 tool skins), each gated by rank and bought with cash in the **Locker** (pause menu, staging only).
+  - Masks and outfits sync to everyone. Each player also wears a band in their own colour, so they stay easy to tell apart.
+  - The van shows the host's paint. Tool skins only show in your own hands.
+  - The looks are programmer art for now; M7 replaces the meshes behind the same ids.
+- **Save**: `user://profile.json` (`Profile` autoload). It's versioned and migrated, recovers from corruption, and is written atomically. Use `--profile=NAME` to keep separate saves on one machine. Steam Cloud comes with M6.
+- No microtransactions, ever.
 
 ## 7. Tech plan
 

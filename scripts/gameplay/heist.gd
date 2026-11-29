@@ -73,6 +73,9 @@ var players_root: Node3D
 var level: Level
 ## Synced: which target is loaded. Clients rebuild when it changes (job board).
 var level_id := Levels.DEFAULT
+## Synced: the van paint (#78): the host's equipped one (it's their van).
+var van_paint := "van_white"
+var _painted := ""
 
 var _vault_door: StaticBody3D
 var _office_door: StaticBody3D
@@ -97,7 +100,7 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
-	NetUtil.add_sync(self, [".:level_id", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
+	NetUtil.add_sync(self, [".:level_id", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
@@ -780,6 +783,11 @@ static func _flat_dist(a: Vector3, b: Vector3) -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if multiplayer.is_server():
+		van_paint = Profile.data.get("equipped", {}).get("van", "van_white")
+	if _painted != van_paint + level_id and level != null:
+		_painted = van_paint + level_id
+		level.paint_van(Unlocks.get_def(van_paint).get("look", {}).get("color", Color(0.85, 0.85, 0.88)))
 	if not multiplayer.is_server() and level_id != level.level_id():
 		_swap_level(level_id)  # the host switched targets (or we joined after it did)
 	if not multiplayer.is_server() and _online() and _acked_level != level.level_id():

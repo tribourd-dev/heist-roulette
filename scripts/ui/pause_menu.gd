@@ -1,10 +1,14 @@
 class_name PauseMenu
 extends ColorRect
-## Pause panel shown while the mouse is free: Resume / Leave game.
-## Emits signals; the game scene decides what they do.
+## Pause panel shown while the mouse is free: Resume / Locker (staging only,
+## #78) / Leave game. Emits signals; the game scene decides what Resume and
+## Leave do. The Locker is a child panel it opens itself.
 
 signal resume_pressed
 signal leave_pressed
+
+var _locker_btn: Button
+var _locker: Locker
 
 
 func _ready() -> void:
@@ -15,8 +19,8 @@ func _ready() -> void:
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.offset_left = -120
 	box.offset_right = 120
-	box.offset_top = -60
-	box.offset_bottom = 60
+	box.offset_top = -80
+	box.offset_bottom = 80
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 
@@ -31,7 +35,26 @@ func _ready() -> void:
 	resume.pressed.connect(resume_pressed.emit)
 	box.add_child(resume)
 
+	_locker_btn = Button.new()
+	_locker_btn.text = "Locker"
+	_locker_btn.pressed.connect(func() -> void: _locker.show())
+	box.add_child(_locker_btn)
+
 	var leave := Button.new()
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)
 	box.add_child(leave)
+
+	_locker = Locker.new()
+	_locker.hide()
+	add_child(_locker)
+	visibility_changed.connect(_update_locker)
+
+
+## The Locker only opens at staging: cosmetics never change mid-heist.
+func _update_locker() -> void:
+	var heist := get_tree().get_first_node_in_group("heist")
+	var staging: bool = heist != null and heist.is_staging()
+	_locker_btn.visible = staging
+	if not visible or not staging:
+		_locker.hide()

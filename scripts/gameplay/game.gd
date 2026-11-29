@@ -185,9 +185,9 @@ func _process(delta: float) -> void:
 		if _log_timer >= 1.0:
 			_log_timer = 0.0
 			for p: Node3D in _players.get_children():
-				print("[pos] me=%d player=%s at (%.2f, %.2f) yaw=%.0f state=%s level=%s" % [
+				print("[pos] me=%d player=%s at (%.2f, %.2f) yaw=%.0f state=%s level=%s profile=%s" % [
 					my_id, p.name, p.position.x, p.position.z, rad_to_deg(p.rotation.y),
-					HeistScript.State.keys()[_heist.state], _heist.level.level_id()])
+					HeistScript.State.keys()[_heist.state], _heist.level.level_id(), p.get("public_profile")])
 			for g: Node3D in _heist.level.guards:
 				print("[guard] me=%d %s at (%.2f, %.2f)" % [my_id, g.name, g.position.x, g.position.z])
 

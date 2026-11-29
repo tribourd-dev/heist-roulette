@@ -8,6 +8,9 @@ var tool_id := "drill"
 ## item, so handing the jammer over keeps the recharge.
 var recharge_left := 0.0
 
+var _mat: StandardMaterial3D
+var _skinned := false
+
 
 func extra_sync() -> Array[String]:
 	return [".:recharge_left"]
@@ -24,6 +27,20 @@ func _physics_process(delta: float) -> void:
 		recharge_left = maxf(0.0, recharge_left - delta)
 
 
+## Tool skins (#78) only change how it looks in *your* hands.
+func _process(delta: float) -> void:
+	super(delta)
+	if _mat == null:
+		return
+	var mine := carried_by != 0 and carried_by == multiplayer.get_unique_id()
+	var look: Dictionary = Unlocks.tool_skin_look(Profile.data.get("equipped", {}).get("tool_skins", []), tool_id) if mine else {}
+	if look.is_empty() == not _skinned:
+		return
+	_skinned = not look.is_empty()
+	_mat.albedo_color = look.get("color", Tools.color_of(tool_id))
+	_mat.metallic = look.get("metal", 0.0)
+
+
 func pickup_prompt() -> String:
 	return "Pick up " + Tools.name_of(tool_id)
 
@@ -36,9 +53,9 @@ func _build_visual() -> void:
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(0.45, 0.2, 0.3)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Tools.color_of(tool_id)
-	box.material = mat
+	_mat = StandardMaterial3D.new()
+	_mat.albedo_color = Tools.color_of(tool_id)
+	box.material = _mat
 	mesh.mesh = box
 	add_child(mesh)
 

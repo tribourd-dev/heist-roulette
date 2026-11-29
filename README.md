@@ -38,7 +38,7 @@ Click into the window, then:
 | **Q** | Throw what you're holding where you're looking (it lands as a dropped bag; landing in the green zone doesn't secure it) |
 | **T (hold)** | Drag a tied civilian or tied teammate (G puts them down), or take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
 | Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
-| Esc | Pause (Resume / Leave game) |
+| Esc | Pause (Resume / **Locker** at staging: buy and equip cosmetics / Leave game) |
 
 ## The bank job
 
