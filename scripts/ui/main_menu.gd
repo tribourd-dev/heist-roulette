@@ -25,6 +25,7 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_add_privacy_notice.call_deferred()
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(0.05, 0.05, 0.08, 0.85)
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -148,3 +149,12 @@ func _on_join_pressed() -> void:
 func _log(msg: String) -> void:
 	_status.text = msg
 	print("[menu] ", msg)
+
+
+## First launch: the privacy notice (#91) over the menu, until it's answered.
+## Never in headless runs (CI, smoke tests).
+func _add_privacy_notice() -> void:
+	var notice: PrivacyNotice = preload("res://scenes/ui/privacy_notice.tscn").instantiate()
+	add_child(notice)
+	if notice.should_show() and DisplayServer.get_name() != "headless":
+		notice.open()

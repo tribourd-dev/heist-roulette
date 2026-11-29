@@ -34,6 +34,8 @@ const DEFAULTS := {
 	"colorblind": false,  # Palette's red-green safe colours
 	"hold_to_toggle": false,  # one press starts a "hold E/T", the next stops it
 	"captions": true,  # [Alarm blaring] etc. (Captions)
+	"crash_reports": true,  # Telemetry (#91): on by default, disclosed at first launch
+	"heist_stats": false,  # anonymous heist stats: opt-in
 	"bindings": {},  # action -> event_to_dict(), keyboard/mouse only
 }
 const RANGES := {

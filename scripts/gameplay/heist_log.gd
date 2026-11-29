@@ -4,7 +4,8 @@ extends Node
 ## CSV row per finished heist is appended to user://heist_log.csv: when, which
 ## level, how many players, whether there was a saboteur, who won, how long it
 ## took, what tripped the alarm, cash, and crew objectives completed.
-## Local only: nothing is uploaded. How to read it: docs/qa/heist-log.md.
+## Kept locally; also sent, anonymised, through Telemetry only if the player
+## opted in to heist stats (#91). How to read it: docs/qa/heist-log.md.
 
 const PATH := "user://heist_log.csv"
 const HEADER := "date,level,players,saboteur,winner,duration_s,alarm_source,cash,objectives_done,objectives_total"
@@ -52,6 +53,7 @@ func _on_reveal(reveal: Dictionary) -> void:
 		"objectives_total": counts[1],
 	}
 	append_row(PATH, data)
+	Telemetry.record_heist(data, str(_level.get("difficulty")))  # only with the stats consent (#91)
 	_started_ms = 0
 	if Network.dev_log_positions:
 		print("[heist_log] wrote: ", row(data))
