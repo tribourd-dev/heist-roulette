@@ -1,0 +1,171 @@
+extends Node
+## Crash reporting and opt-in heist stats (#91, spec
+## docs/superpowers/specs/2026-11-29-crash-reporting-design.md). Autoload
+## `Telemetry`: the only code that talks to the crash service.
+##
+## - Talks to a small **backend** object, never to the Sentry SDK directly:
+##   start(dsn, release), set_context(name, data), capture(event), close().
+##   The real Sentry backend arrives with #155; tests use FakeSentry. With no
+##   backend (CI, dev machines without the SDK) everything is a no-op.
+## - Starts only with consent, a DSN, and in an exported release build (or with
+##   the --telemetry dev flag), never headless, and never before the player has
+##   answered the first-launch privacy notice.
+## - Every event is scrubbed first: no user / IP fields, no home directory, no
+##   player names. Heist stats are anonymous and sent only with the stats consent.
+
+## Set at export time from the SENTRY_DSN secret (#155). Empty = never send.
+const DSN_SETTING := "heist_roulette/telemetry/dsn"
+## Fields Sentry might fill that identify a person or machine.
+const PERSONAL_KEYS := ["user", "ip_address", "server_name", "username", "email"]
+## The only keys a heist stats event may carry.
+const STATS_KEYS := ["level", "difficulty", "players", "saboteur", "winner", "duration_s",
+	"alarm_source", "cash", "objectives_done", "objectives_total"]
+
+## The crash service backend (see above), or null.
+var backend: Object = null
+## The profile / settings to read (the autoloads; tests set their own).
+var profile: Node
+var settings: Node
+## --telemetry: start even in a dev build (for testing against a test project).
+var forced := false
+## Overridable for tests (which run headless in a dev build).
+var headless := DisplayServer.get_name() == "headless"
+var release_build := OS.has_feature("template") and not OS.is_debug_build()
+
+var _started := false
+
+
+func _ready() -> void:
+	if profile == null:
+		profile = get_node_or_null("/root/Profile")
+	if settings == null:
+		settings = get_node_or_null("/root/Settings")
+	if settings:
+		settings.changed.connect(_on_setting_changed)
+	forced = forced or Network.dev_telemetry
+	refresh()
+
+
+# --- Pure rules (unit-tested) -------------------------------------------------------
+
+## Whether the backend may run at all.
+static func should_start(consent: bool, notice_seen: bool, dsn: String, release_build: bool,
+		headless: bool, force: bool) -> bool:
+	if not consent or not notice_seen or dsn == "" or headless:
+		return false
+	return release_build or force
+
+
+## A copy of `event` with personal fields removed, `home` replaced by "~" and
+## each of `names` replaced by "[player]", in every string at any depth.
+static func scrub(event, home: String, names: Array):
+	match typeof(event):
+		TYPE_DICTIONARY:
+			var out := {}
+			for k in event:
+				if str(k) in PERSONAL_KEYS:
+					continue
+				out[k] = scrub(event[k], home, names)
+			return out
+		TYPE_ARRAY:
+			var arr := []
+			for v in event:
+				arr.append(scrub(v, home, names))
+			return arr
+		TYPE_STRING, TYPE_STRING_NAME:
+			var s := str(event)
+			if home != "":
+				s = s.replace(home, "~").replace(home.replace("/", "\\"), "~")
+			for n in names:
+				if str(n).length() >= 2:
+					s = s.replace(str(n), "[player]")
+			return s
+	return event
+
+
+## The anonymous heist stats event for one HeistLog row (plus difficulty):
+## only STATS_KEYS, no date, no ids.
+static func stats_event(row: Dictionary, difficulty: String) -> Dictionary:
+	var d := row.duplicate()
+	d["duration_s"] = roundi(float(row.get("duration", 0.0)))
+	d["difficulty"] = difficulty
+	var data := {}
+	for k in STATS_KEYS:
+		if d.has(k):
+			data[k] = d[k]
+	return {"message": "heist_stats", "level": "info", "tags": {"kind": "heist_stats"}, "extra": data}
+
+
+# --- Running ---------------------------------------------------------------------------
+
+## Start or stop the backend to match consent and build. Called at start-up,
+## when the settings change, and when the privacy notice is answered.
+func refresh() -> void:
+	var want := backend != null and should_start(
+		_crash_consent() or _stats_consent(), notice_seen(), dsn(), release_build, headless, forced)
+	if want and not _started:
+		backend.start(dsn(), str(ProjectSettings.get_setting("application/config/version", "dev")))
+		backend.set_context("game", {"protocol": Network.PROTOCOL_VERSION, "os": OS.get_name(),
+			"gpu": RenderingServer.get_video_adapter_name()})
+		_started = true
+	elif not want and _started:
+		backend.close()
+		_started = false
+
+
+func is_running() -> bool:
+	return _started
+
+
+func notice_seen() -> bool:
+	return profile != null and bool(profile.data.get("privacy_seen", false))
+
+
+## The player answered the first-launch notice.
+func answer_notice(crash_reports: bool, heist_stats: bool) -> void:
+	if settings:
+		settings.set_value("crash_reports", crash_reports)
+		settings.set_value("heist_stats", heist_stats)
+	if profile:
+		profile.data["privacy_seen"] = true
+		profile.save_profile()
+	refresh()
+
+
+func dsn() -> String:
+	return str(ProjectSettings.get_setting(DSN_SETTING, ""))
+
+
+## Send an error/crash event (scrubbed), if crash reports are on.
+func capture(event: Dictionary) -> void:
+	if _started and _crash_consent():
+		backend.capture(_scrubbed(event))
+
+
+## Host: one finished heist (HeistLog's row), if the stats consent is on.
+func record_heist(row: Dictionary, difficulty: String) -> void:
+	if _started and _stats_consent():
+		backend.capture(_scrubbed(stats_event(row, difficulty)))
+
+
+# --- Internals ---------------------------------------------------------------------------
+
+func _crash_consent() -> bool:
+	return settings != null and bool(settings.get_value("crash_reports"))
+
+
+func _stats_consent() -> bool:
+	return settings != null and bool(settings.get_value("heist_stats"))
+
+
+func _scrubbed(event: Dictionary) -> Dictionary:
+	var names := []
+	if multiplayer.has_multiplayer_peer():
+		for id in [multiplayer.get_unique_id()] + Array(multiplayer.get_peers()):
+			names.append(Network.display_name(id))
+	return scrub(event, OS.get_environment("USERPROFILE") if OS.get_name() == "Windows" else OS.get_environment("HOME"), names)
+
+
+func _on_setting_changed(key: String) -> void:
+	if key in ["crash_reports", "heist_stats"]:
+		refresh()

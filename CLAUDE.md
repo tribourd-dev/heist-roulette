@@ -42,6 +42,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--steam` | (with `--host`) Host online: create a friends-only Steam lobby (prints `[steam] lobby=<id>`) |
 | `--join-lobby=ID` | Join a Steam lobby by id (use the id the host printed) |
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
+| `--telemetry` | Start crash reporting / stats in a dev build (needs the Sentry backend and a DSN; see `docs/privacy.md`) |
 | `--quit-after=SECONDS` | Leave and quit cleanly after that long |
 
 New dev flags go in `Network.parse_dev_args()` (with a test in `tests/unit/test_network.gd`) and in this table and the README's.

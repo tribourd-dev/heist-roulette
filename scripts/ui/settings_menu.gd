@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends ColorRect
 ## The settings screen (#93): Graphics, Audio, Controls (with rebinding),
-## Voice and Accessibility (#94). Opened from the main menu and the pause menu (group "settings_menu").
+## Voice, Accessibility (#94) and Privacy (#91). Opened from the main menu and the pause menu (group "settings_menu").
 ## Every control writes straight to the Settings autoload, which applies and
 ## saves it at once.
 
@@ -41,6 +41,7 @@ func _ready() -> void:
 	_tabs.add_child(_controls_tab())
 	_tabs.add_child(_voice_tab())
 	_tabs.add_child(_accessibility_tab())
+	_tabs.add_child(_privacy_tab())
 
 	var back := Button.new()
 	back.text = "Back"
@@ -132,6 +133,15 @@ func _accessibility_tab() -> Control:
 	_check(g, "Colour-blind colours", "colorblind")
 	_check(g, "Press once instead of holding (E / T)", "hold_to_toggle")
 	_check(g, "Sound captions", "captions")
+	return g
+
+
+func _privacy_tab() -> Control:
+	var g := _grid("Privacy")
+	_check(g, "Send crash reports", "crash_reports")
+	_check(g, "Send anonymous heist stats", "heist_stats")
+	g.add_child(_label(""))
+	g.add_child(_label("No names, Steam IDs or IP addresses. Details: docs/privacy.md"))
 	return g
 
 

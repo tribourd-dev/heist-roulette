@@ -150,7 +150,7 @@ func test_stick_look_scales_with_time_and_sensitivity() -> void:
 func test_settings_menu_builds_every_section() -> void:
 	var menu: SettingsMenu = preload("res://scenes/ui/settings_menu.tscn").instantiate()
 	add_child_autofree(menu)
-	assert_eq(menu.tab_count(), 5, "Graphics, Audio, Controls, Voice, Accessibility")
+	assert_eq(menu.tab_count(), 6, "Graphics, Audio, Controls, Voice, Accessibility, Privacy")
 	for action in SettingsScript.REBINDABLE:
 		assert_not_null(menu.rebind_button(action), "%s can be rebound" % action)
 	menu.open()
