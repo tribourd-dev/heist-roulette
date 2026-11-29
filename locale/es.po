@@ -609,6 +609,13 @@ msgstr "Agarrar: %s"
 msgid "Grab the driver: it trips the alarm."
 msgstr "Agarra al conductor: hace saltar la alarma."
 
+msgid "Grab the job"
+msgstr "Coger el objetivo"
+
+#, c-format
+msgid "Grab the job: %s"
+msgstr "Coger el objetivo: %s"
+
 msgid "Grab the manager: it trips the alarm."
 msgstr "Agarra al encargado: hace saltar la alarma."
 

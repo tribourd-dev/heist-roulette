@@ -67,6 +67,7 @@ const EVENTS := {
 	"demand_failed": {"sound": "", "at": ""},
 	"hostage_released": {"sound": "untie", "at": "by"},
 	"frisked": {"sound": "frisk", "at": "by"},
+	"job_frisked": {"sound": "frisk", "at": "by"},
 	"surprise": {"sound": "surprise_sting", "at": ""},
 	"face_taped": {"sound": "", "at": ""},
 	"tapes_taken": {"sound": "tape_eject", "at": "by"},

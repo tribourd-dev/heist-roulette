@@ -121,3 +121,28 @@ func test_stat_and_result_lines() -> void:
 	heist.start_heist()
 	heist._end(HeistScript.State.ESCAPED, I18n.pack("test"))
 	assert_string_contains(I18n.show(heist.result_text), "The job: The marked deposit box ✓")
+
+
+# --- Final review fixes ---
+
+func test_staging_banner_shows_the_job_line_unpacked() -> void:
+	var text: String = HeistScript.staging_banner(1, 4, true, heist.brief())
+	assert_string_contains(text, "MAIN JOB: The marked deposit box, vault")
+	assert_false(text.contains("%s"), "no raw placeholders")
+	assert_false(text.contains(String.chr(0x1f)), "no packing separators")
+
+
+func test_van_leaves_once_the_job_is_done_even_with_no_cash() -> void:
+	heist.start_heist()
+	heist.get_job().done = true
+	me.global_position = Vector3(0, 0.1, 5.5)
+	var offer: Dictionary = heist.get_interaction("van", multiplayer.get_unique_id())
+	assert_false(offer.get("info_only", false), "the brief asked for the job, not cash")
+	heist.request_interact("van")
+	assert_eq(heist.state, HeistScript.State.ESCAPED)
+
+
+func test_job_bag_prompt_and_pop_name_the_job() -> void:
+	var bag := _job_bag()
+	assert_string_contains(bag.pickup_prompt(), "The marked deposit box")
+	assert_false(bag.pickup_prompt().contains("$0"))

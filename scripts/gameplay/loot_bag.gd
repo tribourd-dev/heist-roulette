@@ -57,6 +57,9 @@ func is_pickable() -> bool:
 
 
 func pickup_prompt() -> String:
+	if job and value <= 0:  # the job's item (#227): name it, it's worth nothing on its own
+		var j = heist.get_job() if heist.has_method("get_job") else null
+		return tr("Grab the job: %s") % tr(str(j.current.get("name", ""))) if j else tr("Grab the job")
 	return (tr("Grab jewelry ($%s)") if kind == "jewelry" else tr("Grab loot ($%s)")) % heist.money(value)
 
 

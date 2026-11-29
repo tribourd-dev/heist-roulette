@@ -168,10 +168,10 @@ func _frisk(actor: int, target: String) -> void:
 
 
 ## Host: frisked the job's guard (#227): the key card drops at his feet.
-func _frisk_guard(_actor: int, target: String) -> void:
+func _frisk_guard(actor: int, target: String) -> void:
 	var g := _npc(target)
 	if g != null and heist.get_job():
-		heist.get_job().drop_frisk_item(g)
+		heist.get_job().drop_frisk_item(g, actor)
 
 
 static func _time_of(kind: String) -> float:

@@ -71,6 +71,8 @@ func resolve(kind: String, data: Dictionary) -> Dictionary:
 			if b.name == data.get("bag", ""):
 				node = b
 		text = "+$" + heist.money(int(data.get("value", 0)))
+		if data.get("kind", "") == "job" and int(data.get("value", 0)) <= 0:
+			text = "✓"  # the job's item (#227), not "+$0"  # i18n-ignore (a mark)
 	if node == null:
 		return {}
 	return {"effect": e[0], "pos": node.global_position, "text": text}

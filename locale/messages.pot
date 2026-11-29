@@ -802,6 +802,15 @@ msgstr ""
 msgid "Grab the driver: it trips the alarm."
 msgstr ""
 
+#: scripts/gameplay/loot_bag.gd
+msgid "Grab the job"
+msgstr ""
+
+#: scripts/gameplay/loot_bag.gd
+#, c-format
+msgid "Grab the job: %s"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Grab the manager: it trips the alarm."
 msgstr ""

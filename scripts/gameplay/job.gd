@@ -134,13 +134,14 @@ func _spawn_spot(level: Node, pos: Vector3) -> void:
 
 
 ## Host: the frisk job's guard was frisked: drop the item at his feet.
-func drop_frisk_item(guard: Node3D) -> void:
+func drop_frisk_item(guard: Node3D, by := 0) -> void:
 	if bag == null or not multiplayer.is_server() or current.get("kind", "") != "frisk":
 		return
 	bag.locked = false
 	bag.global_position = guard.global_position + Vector3(0.4, 0.25, 0.4)
+	bag.home = bag.position  # lost over an edge, it comes back here, not under the floor
 	print("[heist] frisked the job's item off %s" % guard.name)
-	heist.heist_event.emit("frisked", {"by": 0, "guard": str(guard.name), "found": true})
+	heist.heist_event.emit("job_frisked", {"by": by, "guard": str(guard.name)})
 
 
 ## Has the frisk job's guard been frisked yet? (Synced through the bag.)
@@ -175,6 +176,8 @@ func request_interact(target: String) -> void:
 func reset() -> void:
 	done = false
 	lost = false
+	if bag != null and is_instance_valid(bag) and current.get("kind", "") == "frisk":
+		bag.home = HIDDEN  # hidden again until the guard is frisked
 
 
 ## Host: the job is done (`by` secured its item or finished its action).

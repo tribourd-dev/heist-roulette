@@ -127,3 +127,25 @@ func test_gps_tracker_action() -> void:
 	job.request_interact("job")
 	assert_true(job.done)
 	assert_true(job.get_interaction("job", id).is_empty(), "done: nothing more to do")
+
+
+func test_frisked_card_falls_back_to_where_it_dropped() -> void:
+	var job := _on("bank", "key_card")
+	var guard: Node3D = heist.level.find_child(job.current.guard, true, false)
+	guard.knock_out(30.0)
+	heist.get_takedowns()._frisk_guard(id, "guard:" + guard.name)
+	assert_gt(job.bag.home.y, -1.0, "lost over an edge, it comes back to the drop spot, not under the floor")
+	heist.reset_state()
+	assert_lt(job.bag.home.y, -10.0, "Play again hides it again")
+	assert_true(job.bag.locked)
+
+
+func test_frisking_the_card_isnt_a_phone() -> void:
+	var job := _on("bank", "key_card")
+	var guard: Node3D = heist.level.find_child(job.current.guard, true, false)
+	guard.knock_out(30.0)
+	watch_signals(heist)
+	heist.get_takedowns()._frisk_guard(id, "guard:" + guard.name)
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["job_frisked", {"by": id, "guard": str(guard.name)}])
+	for i in get_signal_emit_count(heist, "heist_event"):
+		assert_ne(get_signal_parameters(heist, "heist_event", i)[0], "frisked", "not counted as a phone found")

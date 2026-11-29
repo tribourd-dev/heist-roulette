@@ -609,6 +609,13 @@ msgstr "抓住：%s"
 msgid "Grab the driver: it trips the alarm."
 msgstr "抓住司机：会触发警报。"
 
+msgid "Grab the job"
+msgstr "拿走任务目标"
+
+#, c-format
+msgid "Grab the job: %s"
+msgstr "拿走任务目标：%s"
+
 msgid "Grab the manager: it trips the alarm."
 msgstr "抓住经理：会触发警报。"
 

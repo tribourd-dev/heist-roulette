@@ -343,6 +343,11 @@ func get_job() -> Job:
 	return _job
 
 
+## Is this heist's job done? (Leaving with it counts, even with no cash.)
+func job_done() -> bool:
+	return _job != null and _job.done
+
+
 ## The police assault's officers (#226).
 func get_police() -> Police:
 	return _police
@@ -572,7 +577,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
 		return {"prompt": prompt, "time": PANEL_HACK_TIME}
 	if target == "van":
-		if cash <= 0 and not is_assault():  # overtime: leaving with nothing is a way out (#226)
+		if cash <= 0 and not is_assault() and not job_done():  # overtime, or the job done: a way out (#226, #227)
 			# Otherwise the saboteur could end the heist in the first second.
 			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
 		# The alarm is ringing: the driver has the engine running (K10). The
@@ -605,7 +610,7 @@ static func staging_banner(crew: int, max_crew: int, is_host: bool, brief_lines:
 		head += "   ·   " + I18n.t(tier)
 	var lines := PackedStringArray([head, ""])
 	for b in brief_lines:
-		lines.append(I18n.t(b))
+		lines.append(I18n.show(b))  # plain lines translate the same; packed ones (the job, #227) unpack
 	lines.append("")
 	lines.append(Glyphs.fill(I18n.t("Hold {interact} on the van to start the heist")) if is_host else I18n.t("Waiting for the host to start the heist"))
 	return "\n".join(lines)
@@ -661,7 +666,7 @@ func request_interact(target: String) -> void:
 	elif target == "van":
 		if is_staging():
 			start_heist()
-		elif cash > 0 or is_assault():
+		elif cash > 0 or is_assault() or job_done():
 			heist_event.emit("van_left", {"by": sender})
 			_escape()
 	elif _item_for_target(target) != null:
@@ -992,6 +997,8 @@ func reset_state() -> void:
 	alarm_reason = ""
 	result_text = ""
 	_secured_count = 0
+	if _job:
+		_job.reset()  # first: a frisked card's home goes back under the floor (#227)
 	for it in _items:
 		it.reset()
 	for g in _guards:
@@ -1021,8 +1028,6 @@ func reset_state() -> void:
 		_skill.drills = {}
 	if _police:
 		_police.reset()
-	if _job:
-		_job.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():

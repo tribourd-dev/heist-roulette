@@ -609,6 +609,13 @@ msgstr "Packen: %s"
 msgid "Grab the driver: it trips the alarm."
 msgstr "Pack den Fahrer: das löst den Alarm aus."
 
+msgid "Grab the job"
+msgstr "Auftrag einsacken"
+
+#, c-format
+msgid "Grab the job: %s"
+msgstr "Auftrag einsacken: %s"
+
 msgid "Grab the manager: it trips the alarm."
 msgstr "Pack den Geschäftsführer: das löst den Alarm aus."
 
