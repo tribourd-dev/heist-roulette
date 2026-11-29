@@ -1,11 +1,21 @@
 class_name Hud
 extends Control
-## In-game HUD: status line (top left), heist banner (top centre), crosshair
-## dot (screen centre), the "Hold E" prompt with its progress bar, and the
-## secret corner (bottom left) with your objective or the saboteur's tasks.
+## In-game HUD: status line (top left), heist banner (top centre, at most 2
+## lines), heist stats (top right), crosshair dot (screen centre) with the
+## detection arcs around it (#225), the "Hold E" prompt with its progress bar,
+## and the secret corner (bottom left) with your objective or the saboteur's tasks.
 ## The game scene shows/hides the whole HUD via `visible` and feeds it text.
 
+const DetectionIndicatorScript := preload("res://scripts/ui/detection_indicator.gd")
+
+## The prompt's top edge, in pixels below the screen centre (the role card stays above it).
+const PROMPT_TOP := 40.0
+## The banner's half width and the stats block's width (pixels).
+const BANNER_HALF := 400.0
+const STATS_WIDTH := 220.0
+
 var _status: Label
+var _stats: Label
 var _banner: Label
 var _crosshair: ColorRect
 var _prompt: Label
@@ -35,10 +45,22 @@ func _ready() -> void:
 	_status.position = Vector2(16, 12)
 	add_child(_status)
 
+	# Heist stats (secured cash, cameras, vault...), top right, out of the banner.
+	_stats = _make_label(17)
+	_stats.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_stats.offset_left = -16 - STATS_WIDTH
+	_stats.offset_right = -16
+	_stats.offset_top = 12
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_stats)
+	resized.connect(func() -> void: _stats.offset_top = stats_top(size.x))
+
+	add_child(DetectionIndicatorScript.new())
+
 	_banner = _make_label(20)
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_banner.offset_left = -400
-	_banner.offset_right = 400
+	_banner.offset_left = -BANNER_HALF
+	_banner.offset_right = BANNER_HALF
 	_banner.offset_top = 40
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_banner)
@@ -60,7 +82,7 @@ func _ready() -> void:
 	_prompt.set_anchors_preset(Control.PRESET_CENTER)
 	_prompt.offset_left = -300
 	_prompt.offset_right = 300
-	_prompt.offset_top = 40
+	_prompt.offset_top = PROMPT_TOP
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_prompt)
 
@@ -114,6 +136,18 @@ func set_banner(text: String, alarm := false) -> void:
 	_banner.text = text
 	_banner.visible = text != ""
 	_banner.modulate = Palette.danger(Palette.enabled()) if alarm else Color.WHITE
+
+
+## Pure (tested): the stats block's top edge for a screen `width` wide. Beside
+## the banner when there's room; below it on narrow screens (big UI scale).
+static func stats_top(width: float) -> float:
+	return 12.0 if width / 2.0 - BANNER_HALF >= STATS_WIDTH + 20.0 else 112.0
+
+
+## Heist stats, top right. Empty text hides it.
+func set_stats(text: String) -> void:
+	_stats.text = text
+	_stats.visible = text != ""
 
 
 ## "Hold E — ..." under the crosshair. Empty text hides it; the bar shows while progress > 0.

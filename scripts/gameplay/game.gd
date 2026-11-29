@@ -193,6 +193,7 @@ func _process(delta: float) -> void:
 	elif _heist.is_active():
 		banner = _banner_text(my_id)
 	_hud.set_banner(banner, _heist.is_alarm())
+	_hud.set_stats(_stats_text() if _heist.is_active() and not _session.is_spectator(my_id) else "")
 	if me:
 		_hud.set_prompt(me.interact_prompt, me.interact_progress)
 	else:
@@ -241,15 +242,64 @@ func _on_heist_state_changed(new_state: int) -> void:
 		_apply_mouse()
 
 
+## The banner (#225): at most 2 lines. The heist state first, then the one
+## thing that matters most to you right now. The stats live top right
+## (_stats_text).
 func _banner_text(my_id: int) -> String:
-	var lines := PackedStringArray()
+	var headline := ""
 	if _heist.is_alarm():
 		var t := int(ceil(_heist.time_left))
-		lines.append(tr("ALARM!  %s  Police arrive in %d:%02d") % [I18n.show(_heist.alarm_reason), t / 60, t % 60])
+		headline = tr("ALARM!  %s  Police arrive in %d:%02d") % [I18n.show(_heist.alarm_reason), t / 60, t % 60]
 	elif _heist.is_unmasked(my_id):
-		lines.append(tr("CASING — look around like a customer; staff-only rooms draw attention"))
+		headline = tr("CASING — look around like a customer; staff-only rooms draw attention")
 	else:
-		lines.append(tr("STEALTH — stay out of sight of guards and cameras"))
+		headline = tr("STEALTH — stay out of sight of guards and cameras")
+	# Timed, team-wide warnings (a negotiator's demand, a surprise's countdown)
+	# outrank everything; standing notes (your face on the tapes, the
+	# negotiator's hint) come after being caught.
+	var urgent: Array[String] = []
+	var notes: Array[String] = []
+	var extras: PackedStringArray = _heist.banner_extras(my_id)  # tapes first (when taped), then negotiator, then surprises
+	var i := 0
+	if _heist.is_taped(my_id) and _heist.is_active() and not extras.is_empty():
+		notes.append(extras[0])
+		i = 1
+	var neg = _heist.get_negotiation()
+	var neg_lines: PackedStringArray = neg.banner_lines() if neg != null else PackedStringArray()
+	for line in extras.slice(i):
+		if line in neg_lines and neg.demand_left <= 0.0:
+			notes.append(line)  # "drag a tied hostage out": a standing hint
+		else:
+			urgent.append(line)
+	var caught := ""
+	var holding := ""
+	if _heist.is_cuffed(my_id):
+		caught = tr("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)")
+	else:
+		var bag = _heist.carried_bag(my_id)
+		var tool_id: String = _heist.carried_tool(my_id)
+		if bag != null:
+			holding = Glyphs.fill(tr("Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)")) % HeistScript.money(bag.value)
+		elif tool_id != "":
+			holding = Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % Tools.name_of(tool_id)
+	return compose_banner(headline, urgent, caught, notes, holding)
+
+
+## Pure (tested): the headline, then the first of: the timed warnings (all of
+## them, joined), being caught, a standing note, what you're holding.
+static func compose_banner(headline: String, urgent: Array[String], caught: String, notes: Array[String], holding: String) -> String:
+	var second := "   ·   ".join(PackedStringArray(urgent))
+	if second == "":
+		second = caught
+	if second == "" and not notes.is_empty():
+		second = notes[0]
+	if second == "":
+		second = holding
+	return headline if second == "" else headline + "\n" + second
+
+
+## Heist stats for the top-right corner: secured cash, cameras, vault/safe, hostage time.
+func _stats_text() -> String:
 	var parts := PackedStringArray([tr("Secured: $%s") % HeistScript.money(_heist.cash),
 		tr("Cameras: %s") % (tr("ON") if _heist.cameras_on else tr("OFF"))])
 	var obstacles: Dictionary = _heist.level.obstacles
@@ -259,18 +309,7 @@ func _banner_text(my_id: int) -> String:
 		parts.append(tr("Safe: %s") % (tr("OPEN") if obstacles.safe.open else tr("LOCKED")))
 	if _heist.get_hostages() != null and _heist.get_hostages().hostage_bonus > 0.0:
 		parts.append(tr("Hostages: +%d s") % int(_heist.get_hostages().hostage_bonus))
-	lines.append("   ·   ".join(parts))
-	lines.append_array(_heist.banner_extras(my_id))  # tapes, negotiator, surprises
-	if _heist.is_cuffed(my_id):
-		lines.append(tr("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)"))
-	else:
-		var bag = _heist.carried_bag(my_id)
-		var tool_id: String = _heist.carried_tool(my_id)
-		if bag != null:
-			lines.append(Glyphs.fill(tr("Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)")) % HeistScript.money(bag.value))
-		elif tool_id != "":
-			lines.append(Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % Tools.name_of(tool_id))
-	return "\n".join(lines)
+	return "\n".join(parts)
 
 
 ## [{id, name, status}] for the results screen.

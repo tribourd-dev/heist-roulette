@@ -13,10 +13,20 @@ const COLOR_SABOTEUR := Palette.NORMAL_DANGER
 const CREW_TITLE := "You are CREW — pull off the heist, and watch your back."
 const SABOTEUR_TITLE := "You are the SABOTEUR — get the alarm tripped, then run out the clock."
 
+## The card's band ends this far above the screen centre: above the crosshair,
+## the detection arcs and the "Hold E" prompt (#225), so it never covers them.
+## It grows upwards to fit its text and is scaled down if the screen is too
+## short (big UI scale), never pushed down (fit_band).
+const BAND_BOTTOM := -90.0
+const BAND_HALF_WIDTH := 520.0
+const BAND_PAD := 24.0
+const SCREEN_MARGIN := 8.0
 const SPIN_TIME := 1.5   # the roulette flicker
 const SHOW_TIME := 5.0   # total time on screen
 const FADE_TIME := 0.5
 
+var _band: ColorRect
+var _box: VBoxContainer
 var _spin: Label
 var _title: Label
 var _objective: Label
@@ -62,12 +72,13 @@ func _ready() -> void:
 	var band := ColorRect.new()
 	band.color = Color(0, 0, 0, 0.7)
 	band.set_anchors_preset(Control.PRESET_CENTER)
-	band.offset_left = -520
-	band.offset_right = 520
-	band.offset_top = -110
-	band.offset_bottom = 110
+	band.offset_left = -BAND_HALF_WIDTH
+	band.offset_right = BAND_HALF_WIDTH
+	band.offset_top = BAND_BOTTOM - 200.0
+	band.offset_bottom = BAND_BOTTOM
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(band)
+	_band = band
 
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -75,6 +86,7 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 10)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.add_child(box)
+	_box = box
 
 	_spin = _make_label(54)
 	box.add_child(_spin)
@@ -85,6 +97,27 @@ func _ready() -> void:
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(_objective)
 	hide()
+
+
+## Pure (tested): where the band goes on a `screen` (logical size) for text
+## `content_h` tall. {top, bottom, half_width} in pixels from the centre, and
+## `scale` (< 1 when the text doesn't fit above BAND_BOTTOM).
+static func fit_band(screen: Vector2, content_h: float) -> Dictionary:
+	var need := content_h + BAND_PAD
+	var room := screen.y / 2.0 + BAND_BOTTOM - SCREEN_MARGIN
+	return {"top": BAND_BOTTOM - need, "bottom": BAND_BOTTOM,
+		"half_width": minf(BAND_HALF_WIDTH, screen.x / 2.0 - 16.0),
+		"scale": minf(1.0, room / need) if need > 0.0 else 1.0}
+
+
+func _fit() -> void:
+	var f := fit_band(size, _box.get_combined_minimum_size().y)
+	_band.offset_left = -f.half_width
+	_band.offset_right = f.half_width
+	_band.offset_top = f.top
+	_band.offset_bottom = f.bottom
+	_band.pivot_offset = Vector2(_band.size.x / 2.0, _band.size.y)  # shrink towards its bottom edge
+	_band.scale = Vector2(f.scale, f.scale)
 
 
 ## Spin, then show this player's role. `objective_id` is "" for the saboteur.
@@ -107,6 +140,7 @@ func _process(delta: float) -> void:
 	if _t < 0.0:
 		return
 	_t += delta
+	_fit()
 	if _t < SPIN_TIME:
 		# Flicker between the two outcomes, slowing down towards the end.
 		var step := 0.06 + 0.12 * (_t / SPIN_TIME)

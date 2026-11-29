@@ -496,27 +496,34 @@ func _face(point: Vector3, delta: float) -> void:
 
 ## First free player inside the vision cone with nothing solid in the way.
 func _visible_player(free_players: Array[Node3D]) -> Node3D:
+	for p in free_players:
+		if can_spot(p):
+			return p
+	return null
+
+
+## Could this guard spot player `p` right now (and so fill its meter on them)?
+## The same rules on every peer, so the HUD's detection arcs (#225) match:
+## casing customers in public don't count, crouching shortens the range, and
+## walls and smoke block the view.
+func can_spot(p: Node3D) -> bool:
+	if not is_inside_tree() or heist.spot_factor(p) <= 0.0:
+		return false  # casing: an unmasked customer in public
 	var eye := global_position + Vector3(0, 1.6, 0)
 	var forward := -global_basis.z
 	forward.y = 0.0
-	var space := get_world_3d().direct_space_state
-	for p in free_players:
-		if heist.spot_factor(p) <= 0.0:
-			continue  # casing: an unmasked customer in public
-		# Stealth movement (audit P1): crouched you're lower and harder to pick out.
-		var low: bool = p.get("crouching") == true
-		var target := p.global_position + Vector3(0, 0.7 if low else 1.2, 0)
-		var to := target - eye
-		if to.length() > VIEW_RANGE * (CROUCH_VIEW if low else 1.0):
-			continue
-		if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
-			continue
-		if heist.smoke_blocks(eye, target):
-			continue
-		var query := PhysicsRayQueryParameters3D.create(eye, target, 1)
-		if space.intersect_ray(query).is_empty():
-			return p
-	return null
+	# Stealth movement (audit P1): crouched you're lower and harder to pick out.
+	var low: bool = p.get("crouching") == true
+	var target := p.global_position + Vector3(0, 0.7 if low else 1.2, 0)
+	var to := target - eye
+	if to.length() > VIEW_RANGE * (CROUCH_VIEW if low else 1.0):
+		return false
+	if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+		return false
+	if heist.smoke_blocks(eye, target):
+		return false
+	var query := PhysicsRayQueryParameters3D.create(eye, target, 1)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 ## First body (out cold or tied, not this guard) in the cone with a clear view.
