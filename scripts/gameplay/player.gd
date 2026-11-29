@@ -39,6 +39,12 @@ var _hold_target := ""
 var _need_release := false
 ## The restraint action this player started and is holding E for: {kind, target}.
 var _active_hold := {}
+# Hold T to take a teammate's loot (separate from E, which is grab/tie on players).
+var _take_hold := 0.0
+var _take_target := ""
+var _take_need_release := false
+var _take_prompt := ""
+var _take_progress := 0.0
 
 
 func _enter_tree() -> void:
@@ -190,6 +196,10 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 
 	_update_interaction(delta, controls_active)
+	if _take_prompt != "":  # shown alongside any E prompt
+		interact_prompt = _take_prompt if interact_prompt == "" else interact_prompt + "\n" + _take_prompt
+		if _take_progress > 0.0:
+			interact_progress = _take_progress
 	if controls_active and carrying and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
 	elif controls_active and carrying and Input.is_action_just_pressed("throw"):
@@ -210,6 +220,8 @@ func _physics_process(delta: float) -> void:
 func _update_interaction(delta: float, controls_active: bool) -> void:
 	interact_prompt = ""
 	interact_progress = 0.0
+	_take_prompt = ""
+	_take_progress = 0.0
 	var e_down := Input.is_action_pressed("interact")
 
 	# A restraint action we started lasts while E is held; the host checks range and rules.
@@ -234,6 +246,8 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	var target := ""
 	if hit and hit.collider.has_meta("interact_id"):
 		target = hit.collider.get_meta("interact_id")
+
+	_update_take(delta, target)
 
 	var providers := order_providers(get_tree().get_nodes_in_group("interaction_providers"))
 	var answers: Array[Dictionary] = []
@@ -280,6 +294,31 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		provider.request_interact.rpc_id(1, target)
 		_hold = 0.0
 		_need_release = true
+
+
+## Hold T on a teammate who carries loot to take it (host: heist.get_take/request_take).
+func _update_take(delta: float, target: String) -> void:
+	var info: Dictionary = _heist.get_take(target, name.to_int()) if target != "" else {}
+	var t_down := Input.is_action_pressed("take")
+	if info.is_empty():
+		_take_hold = 0.0
+		if not t_down:
+			_take_need_release = false
+		return
+	_take_prompt = "Hold T — " + info.prompt
+	if target != _take_target:
+		_take_hold = 0.0
+		_take_target = target
+	if not t_down:
+		_take_need_release = false
+		_take_hold = 0.0
+	elif not _take_need_release:
+		_take_hold += delta
+	_take_progress = clampf(_take_hold / info.time, 0.0, 1.0)
+	if _take_hold >= info.time:
+		_heist.request_take.rpc_id(1, target.substr(7).to_int())
+		_take_hold = 0.0
+		_take_need_release = true
 
 
 ## HUD text and bar while holding E on a grab/tie/untie, from the host's synced progress.

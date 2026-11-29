@@ -33,6 +33,7 @@ const FREE_TIME := 3.0
 const START_TIME := 1.0
 const THROW_SPEED := 8.0  # along the view direction
 const THROW_LIFT := 2.5   # extra upward kick, for an arc
+const TAKE_TIME := 1.0    # hold T on a teammate to take the loot they carry
 const WALL_H := 3.5
 const WALL_T := 0.3
 ## Players standing in this box (behind the van) count as "in the van".
@@ -273,6 +274,41 @@ func request_drop() -> void:
 	var p := get_player(sender)
 	if bag != null and p != null:
 		_drop_bag(bag, p.global_position - p.global_basis.z * 0.8)
+
+
+## What `peer` can take from `target` with the T key: {prompt, time} or {}.
+## Hold-to-take a teammate's loot: a hand-off or a theft (it's a separate key
+## because E on a player is grab/tie). You must be free and empty-handed; they
+## must be carrying and not guard-caught (being held is fine).
+func get_take(target: String, peer: int) -> Dictionary:
+	if not is_active() or not target.begins_with("player:"):
+		return {}
+	var from := target.substr(7).to_int()
+	if from == peer or is_cuffed(peer) or _is_tied(peer) or _is_held(peer) or carried_bag(peer) != null:
+		return {}
+	if is_cuffed(from) or _is_tied(from):
+		return {}
+	var bag = carried_bag(from)
+	if bag == null:
+		return {}
+	return {"prompt": "Take their loot ($%s)" % money(bag.value), "time": TAKE_TIME}
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_take(from: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var p := get_player(sender)
+	var q := get_player(from)
+	if p == null or q == null or get_take("player:%d" % from, sender).is_empty():
+		return
+	if _flat_dist(p.global_position, q.global_position) > INTERACT_RANGE:
+		return
+	var bag = carried_bag(from)
+	bag.carried_by = sender
+	print("[heist] %d took $%d from %d" % [sender, bag.value, from])
+	heist_event.emit("bag_taken", {"by": sender, "from": from, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
 
 
 ## Throw the bag you're carrying where you're looking. The host aims with the
