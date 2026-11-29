@@ -93,6 +93,11 @@ static func color_for_peer(id: int) -> Color:
 	return Color.from_hsv(fmod(id * 0.618034, 1.0), 0.65, 0.95)
 
 
+## The peer id a hold action targets: "player:<id>" -> id, anything else -> 0.
+static func hold_target_id(target: String) -> int:
+	return target.substr(7).to_int() if target.begins_with("player:") else 0
+
+
 ## Index of the first provider with something to offer, or -1.
 static func pick_provider(answers: Array[Dictionary]) -> int:
 	for i in answers.size():
@@ -232,7 +237,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		if controls_active and e_down:
 			_show_active_hold()
 			return
-		_restraints.request_action_end.rpc_id(1)
+		_active_hold.provider.request_action_end.rpc_id(1)
 		_active_hold = {}
 		_need_release = e_down
 
@@ -277,9 +282,9 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		if not e_down:
 			_need_release = false
 		elif not _need_release:
-			var target_id := target.substr(7).to_int()
+			var target_id := hold_target_id(target)
 			provider.request_action_start.rpc_id(1, info.hold_action, target_id)
-			_active_hold = {"kind": info.hold_action, "target": target_id}
+			_active_hold = {"kind": info.hold_action, "target": target_id, "provider": provider}
 		return
 
 	if target != _hold_target:
@@ -326,6 +331,12 @@ func _update_take(delta: float, target: String) -> void:
 
 ## HUD text and bar while holding E on a grab/tie/untie, from the host's synced progress.
 func _show_active_hold() -> void:
+	var provider: Node = _active_hold.provider
+	if provider.has_method("hold_status"):  # e.g. the teller: the provider says what to show
+		var st: Dictionary = provider.hold_status(name.to_int())
+		interact_prompt = st.get("prompt", "")  # "" = refused or over; release E
+		interact_progress = st.get("progress", 0.0)
+		return
 	var target: int = _active_hold.target
 	var other = get_parent().get_node_or_null(str(target))
 	var who: String = other.display_name() if other != null else "them"
