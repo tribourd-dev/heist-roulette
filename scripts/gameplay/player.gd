@@ -17,7 +17,6 @@ const CARRY_SPEED := 3.4
 const ACCEL := 40.0
 const GRAVITY := 20.0
 const JUMP_VELOCITY := 6.0
-const MOUSE_SENSITIVITY := 0.0025
 const MAX_PITCH := deg_to_rad(85.0)
 const INTERACT_REACH := 2.6
 
@@ -87,6 +86,8 @@ func _ready() -> void:
 		_mask.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		_label.hide()
 		_camera.make_current()
+		_camera.fov = Settings.get_value("fov")
+		Settings.changed.connect(_on_setting_changed)  # a method: auto-disconnected when freed
 		if Network.dev_log_positions:
 			# Where the spawner put us (before --start-at). The smoke test checks it (#30).
 			print("[spawn] %d at (%.2f, %.2f)" % [name.to_int(), position.x, position.z])
@@ -355,8 +356,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
-		_head.rotation.x = clampf(_head.rotation.x - event.relative.y * MOUSE_SENSITIVITY, -MAX_PITCH, MAX_PITCH)
+		_look(Settings.look_delta(event.relative, Settings.get_value("mouse_sensitivity"), Settings.get_value("invert_y")))
+
+
+func _on_setting_changed(key: String) -> void:
+	if key == "fov":
+		_camera.fov = Settings.get_value("fov")
+
+
+## Turn by (yaw, pitch) radians: from the mouse or the right stick (Settings, #93).
+func _look(d: Vector2) -> void:
+	rotate_y(d.x)
+	_head.rotation.x = clampf(_head.rotation.x + d.y, -MAX_PITCH, MAX_PITCH)
 
 
 func _physics_process(delta: float) -> void:
@@ -379,6 +390,9 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if controls_active:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		if stick != Vector2.ZERO:
+			_look(Settings.stick_look(stick, Settings.get_value("stick_sensitivity"), Settings.get_value("invert_y"), delta))
 	if Network.dev_bot and may_move and free:
 		_bot_time += delta
 		rotation.y = _bot_time * 0.8  # turn slowly while walking forward

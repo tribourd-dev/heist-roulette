@@ -1,0 +1,211 @@
+class_name SettingsMenu
+extends ColorRect
+## The settings screen (#93): Graphics, Audio, Controls (with rebinding) and
+## Voice. Opened from the main menu and the pause menu (group "settings_menu").
+## Every control writes straight to the Settings autoload, which applies and
+## saves it at once.
+
+## While set, the next key / mouse button pressed becomes this action's binding.
+var _rebinding := ""
+var _rebind_buttons := {}  # action -> Button
+var _tabs: TabContainer
+
+
+func _ready() -> void:
+	add_to_group("settings_menu")
+	color = Color(0.03, 0.03, 0.05, 0.97)  # opaque enough that the menu below doesn't show
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	hide()
+
+	var panel := VBoxContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = -300
+	panel.offset_right = 300
+	panel.offset_top = -260
+	panel.offset_bottom = 260
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(panel)
+
+	var title := Label.new()
+	title.text = "SETTINGS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	panel.add_child(title)
+
+	_tabs = TabContainer.new()
+	_tabs.custom_minimum_size = Vector2(600, 400)
+	panel.add_child(_tabs)
+	_tabs.add_child(_graphics_tab())
+	_tabs.add_child(_audio_tab())
+	_tabs.add_child(_controls_tab())
+	_tabs.add_child(_voice_tab())
+
+	var back := Button.new()
+	back.text = "Back"
+	back.pressed.connect(close)
+	panel.add_child(back)
+
+
+func open() -> void:
+	_refresh_bindings()
+	show()
+
+
+func close() -> void:
+	_rebinding = ""
+	hide()
+
+
+## How many tabs (for tests).
+func tab_count() -> int:
+	return _tabs.get_tab_count()
+
+
+## The rebind button for `action`, or null (for tests).
+func rebind_button(action: String) -> Button:
+	return _rebind_buttons.get(action)
+
+
+# --- Tabs ---------------------------------------------------------------------------
+
+func _graphics_tab() -> Control:
+	var g := _grid("Graphics")
+	_choice(g, "Window", "window_mode", ["windowed", "fullscreen"], ["Windowed", "Fullscreen"])
+	_check(g, "V-sync", "vsync")
+	_slider(g, "Render scale", "render_scale", 0.5, 1.0, 0.05, "%d%%", 100.0)
+	_choice(g, "Frame rate cap", "max_fps", [0, 30, 60, 120, 144, 240], ["Unlimited", "30", "60", "120", "144", "240"])
+	return g
+
+
+func _audio_tab() -> Control:
+	var g := _grid("Audio")
+	for key in ["master", "sfx", "music", "voice"]:
+		_slider(g, {"master": "Master", "sfx": "Effects", "music": "Music", "voice": "Voice chat"}[key], key, 0.0, 1.0, 0.05, "%d%%", 100.0)
+	return g
+
+
+func _controls_tab() -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.name = "Controls"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var g := GridContainer.new()
+	g.columns = 2
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(g)
+	_slider(g, "Mouse sensitivity", "mouse_sensitivity", 0.1, 3.0, 0.05, "%.2fx", 1.0)
+	_slider(g, "Stick sensitivity", "stick_sensitivity", 0.1, 3.0, 0.05, "%.2fx", 1.0)
+	_check(g, "Invert look Y", "invert_y")
+	_slider(g, "Field of view", "fov", 60.0, 110.0, 1.0, "%d°", 1.0)
+	for action in Settings.REBINDABLE:
+		g.add_child(_label(action.capitalize()))
+		var b := Button.new()
+		b.custom_minimum_size.x = 220
+		b.pressed.connect(_start_rebind.bind(action))
+		g.add_child(b)
+		_rebind_buttons[action] = b
+	g.add_child(_label("Controller"))
+	g.add_child(_label("Left stick move · right stick look · A jump · X use · B drop · Y throw"))
+	var reset := Button.new()
+	reset.text = "Reset controls to defaults"
+	reset.pressed.connect(func() -> void:
+		Settings.reset_controls()
+		_refresh_bindings())
+	g.add_child(_label(""))
+	g.add_child(reset)
+	_refresh_bindings()
+	return scroll
+
+
+func _voice_tab() -> Control:
+	var g := _grid("Voice")
+	_choice(g, "Talk", "voice_mode", ["push_to_talk", "open_mic"], ["Push to talk (V)", "Open mic"])
+	g.add_child(_label(""))
+	g.add_child(_label("Proximity voice arrives with M6 (#62)."))
+	return g
+
+
+# --- Rebinding ------------------------------------------------------------------------
+
+func _start_rebind(action: String) -> void:
+	_rebinding = action
+	_rebind_buttons[action].text = "Press a key… (Esc cancels)"
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if _rebinding == "":
+		if event.is_action_pressed("ui_cancel"):  # Esc closes settings, not the pause menu below
+			get_viewport().set_input_as_handled()
+			close()
+		return
+	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) \
+		or (event is InputEventMouseButton and event.pressed)
+	if not pressed:
+		return
+	get_viewport().set_input_as_handled()
+	if not (event is InputEventKey and event.physical_keycode == KEY_ESCAPE):
+		Settings.rebind(_rebinding, event)
+	_rebinding = ""
+	_refresh_bindings()
+
+
+func _refresh_bindings() -> void:
+	for action: String in _rebind_buttons:
+		_rebind_buttons[action].text = Settings.binding_text(action)
+
+
+# --- Building blocks -------------------------------------------------------------------
+
+func _grid(tab_name: String) -> GridContainer:
+	var g := GridContainer.new()
+	g.name = tab_name
+	g.columns = 2
+	return g
+
+
+func _label(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+func _slider(g: Container, text: String, key: String, lo: float, hi: float, step: float, fmt: String, scale: float) -> void:
+	var value_label := _label("")
+	var row := HBoxContainer.new()
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.custom_minimum_size.x = 200
+	s.value = Settings.get_value(key)
+	var show_value := func(v: float) -> void: value_label.text = fmt % (v * scale)
+	show_value.call(s.value)
+	s.value_changed.connect(func(v: float) -> void:
+		Settings.set_value(key, v)
+		show_value.call(v))
+	row.add_child(s)
+	row.add_child(value_label)
+	g.add_child(_label(text))
+	g.add_child(row)
+
+
+func _check(g: Container, text: String, key: String) -> void:
+	var c := CheckBox.new()
+	c.text = "On"
+	c.button_pressed = Settings.get_value(key)
+	c.toggled.connect(func(on: bool) -> void: Settings.set_value(key, on))
+	g.add_child(_label(text))
+	g.add_child(c)
+
+
+func _choice(g: Container, text: String, key: String, values: Array, labels: Array) -> void:
+	var o := OptionButton.new()
+	for l in labels:
+		o.add_item(l)
+	o.selected = maxi(values.find(Settings.get_value(key)), 0)
+	o.item_selected.connect(func(i: int) -> void: Settings.set_value(key, values[i]))
+	g.add_child(_label(text))
+	g.add_child(o)
