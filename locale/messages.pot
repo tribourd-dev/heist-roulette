@@ -550,6 +550,10 @@ msgstr ""
 msgid "Field of view"
 msgstr ""
 
+#: scripts/gameplay/objectives.gd
+msgid "Find the phone on a hostage."
+msgstr ""
+
 #: scripts/gameplay/weapons.gd
 msgid "Fire a warning shot"
 msgstr ""
@@ -604,6 +608,14 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "Free teammate"
+msgstr ""
+
+#: scripts/gameplay/takedowns.gd
+msgid "Frisk them"
+msgstr ""
+
+#: scripts/gameplay/takedowns.gd
+msgid "Frisking…"
 msgstr ""
 
 #: scripts/gameplay/takedowns.gd
@@ -1039,6 +1051,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Leave the gate chained (force it instead: it's loud)."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Leave the phone on a hostage."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1675,6 +1691,14 @@ msgstr ""
 msgid "Somebody call the cops!"
 msgstr ""
 
+#: scripts/gameplay/civilian.gd
+msgid "Someone called the police on a mobile phone!"
+msgstr ""
+
+#: scripts/gameplay/takedowns.gd
+msgid "Someone here carries a phone"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Sound captions"
 msgstr ""
@@ -1752,6 +1776,14 @@ msgstr ""
 #: scripts/gameplay/civilian.gd
 #: scripts/gameplay/guard.gd
 msgid "TIED"
+msgstr ""
+
+#: scripts/gameplay/civilian.gd
+msgid "TIED · FRISKED"
+msgstr ""
+
+#: scripts/gameplay/civilian.gd
+msgid "TIED · PHONE TAKEN"
 msgstr ""
 
 #: scripts/gameplay/player.gd

@@ -23,7 +23,7 @@ const HANDLED := [
 	"card_shark", "dispatcher", "loudmouth", "butterfingers", "smoke_show", "freed_hostage", "hands_full",
 	"getaway_driver", "lights_out", "crowd_pleaser", "wrong_truck",
 	"silent_pro", "line_cutter", "brawler", "crowd_control", "zapper", "trigger_happy",
-	"tape_thief", "movie_star", "deal_maker",
+	"tape_thief", "movie_star", "deal_maker", "pickpocket",
 ]
 
 ## Which tool a heist event shows someone used (for tool_master).
@@ -71,7 +71,7 @@ static func new_facts() -> Dictionary:
 		"safe": [], "cloned": [], "card_door": [], "dispatch": [], "thrown": [], "smoke": [], "untied": [],
 		"silent": {}, "brute": [], "line_cut": [], "called": false, "held_up": {}, "zapped": [], "shots": [],
 		"took": [], "drove": 0, "blackout": [], "noticed": [], "reported_on": [], "empty_truck": [],
-		"tapes": 0, "taped": [], "deals": [],
+		"tapes": 0, "taped": [], "deals": [], "phones": [],
 	}
 
 
@@ -168,6 +168,9 @@ static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
 		"hostage_released":
 			if d.get("demanded", false):
 				f.deals.append(d.get("by", 0))
+		"frisked":
+			if d.get("found", false):
+				f.phones.append(d.get("by", 0))
 		"tapes_taken":
 			f.tapes = d.get("by", 0)
 			f.taped = []
@@ -272,6 +275,8 @@ static func evaluate(objective: String, peer: int, f: Dictionary, outcome: Dicti
 			return peer in f.shots
 		"deal_maker":
 			return peer in f.deals
+		"pickpocket":
+			return peer in f.phones
 		"tape_thief":
 			return f.tapes == peer
 		"movie_star":

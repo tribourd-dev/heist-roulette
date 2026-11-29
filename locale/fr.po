@@ -419,6 +419,9 @@ msgstr "SALLE — bondée et surveillée"
 msgid "Field of view"
 msgstr "Champ de vision"
 
+msgid "Find the phone on a hostage."
+msgstr ""
+
 msgid "Fire a warning shot"
 msgstr ""
 
@@ -460,6 +463,12 @@ msgstr "Limite d'images/s"
 
 msgid "Free teammate"
 msgstr "Libérer l'équipier"
+
+msgid "Frisk them"
+msgstr ""
+
+msgid "Frisking…"
+msgstr ""
 
 msgid "From behind, unseen, it's silent"
 msgstr ""
@@ -789,6 +798,9 @@ msgstr "Partir en fourgon (tous ceux dans la zone verte s'échappent)"
 
 msgid "Leave the gate chained (force it instead: it's loud)."
 msgstr "Laissez la grille cadenassée (forcez-la plutôt : c'est bruyant)."
+
+msgid "Leave the phone on a hostage."
+msgstr ""
 
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr "Stick gauche déplacer · stick droit regarder · A sauter · X utiliser · B lâcher · Y lancer"
@@ -1266,6 +1278,12 @@ msgstr "Fumigène"
 msgid "Somebody call the cops!"
 msgstr "Appelez la police !"
 
+msgid "Someone called the police on a mobile phone!"
+msgstr ""
+
+msgid "Someone here carries a phone"
+msgstr ""
+
 msgid "Sound captions"
 msgstr "Sous-titres des sons"
 
@@ -1324,6 +1342,12 @@ msgstr "LE PLAN\n1. crochets → bureau\n2. portable → panneau des caméras\n3
 
 msgid "TIED"
 msgstr "LIGOTÉ"
+
+msgid "TIED · FRISKED"
+msgstr ""
+
+msgid "TIED · PHONE TAKEN"
+msgstr ""
 
 msgid "TIED — hold E to untie"
 msgstr "LIGOTÉ — maintenir E pour détacher"

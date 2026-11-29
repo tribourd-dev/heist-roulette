@@ -175,6 +175,9 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **NEG-01** — In the alarm, drag a tied hostage out the front and let go: they vanish, the timer gains 15 s.
 - **NEG-02** — 15 s into the alarm with someone tied: "NEGOTIATOR: release a hostage…" counts down. Release one in time: +25 s. Let it run out: −15 s, and another demand 30 s later.
 - **NEG-03** — Play again: released hostages are back. The training warehouse has no negotiator.
+- **MOB-01** — Get spotted by each customer in turn: one of them calls on the spot ("CALLING…") instead of running to the phone, even with the line cut.
+- **MOB-02** — Tie that customer up and walk away for 12 s: they sneak a call. Stay close: they don't.
+- **MOB-03** — F on a tied customer: "Frisk them", 1 s → "TIED · PHONE TAKEN" or "TIED · FRISKED". A frisked carrier never calls.
 
 ## 4. Release regression checklist
 
