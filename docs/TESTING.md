@@ -32,11 +32,20 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 | `bank_stealth` | Hold E at the van → mask key → lockpicks → wait for the hall guard → pick the office door with no alarm → G drops | Pass. Records K11 |
 | `jewelry_heist` | Job board (hold E) → start → mask → bolt cutters on the gate → smash the case by the back door → jewels to the van (cash secured) → leave → **Play again** | Pass. The escape under pursuit is recorded, not asserted (K10) |
 | `loud_fail` | Break the office door without lockpicks → alarm → the heist fails → **Play again** → staging | Pass |
+| `level_soak` | The job board through every target three times (12 level swaps): nodes return to the same count, and memory plateaus after the first cycle | Pass |
 | `random_input` | 40 s of seeded random actions and mouse look in a live heist: no errors, finite position, never below the floor, valid state | Pass |
 
 **Report fields:** `scenario`, `kind` (`end_to_end_input`), `status` (pass, fail or unverified), `game_version`, `commit`, `godot`, `seed`, `level`, `duration_s`, `checks` (expected, actual, pass), `inputs` (every action, mouse move and click, timed), `events` (every `heist_event`), `errors` (engine and script errors caught by a `Logger`), `notes`, `performance` (frames, avg, p95, worst ms) and `screenshots` (windowed runs).
 
 **Softlock and stuck detection:** every scenario has a time limit. If it hasn't finished, the check `finished within N s` fails and the report keeps the last heist events. The F3 overlay flags any NPC that should be walking but hasn't moved 0.25 m in 3 s.
+
+## Benchmarks and release safety
+
+- `tools/bench.sh` runs every target headless, plus the bank in a window. It prints average, p95 and p99 (1% low) frame times, process and physics times, memory, video memory, draw calls and the machine. `docs/PERFORMANCE.md` has the baseline.
+- `test_release_safety.gd` checks three things:
+  - every export preset excludes tests, tools, docs, GUT, `.smoke` and `.claude`;
+  - the dev overlay and scenarios are installed only in debug builds;
+  - no Sentry DSN is committed.
 
 ## Developer overlay (F3)
 

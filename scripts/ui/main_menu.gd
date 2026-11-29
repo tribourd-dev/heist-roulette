@@ -46,6 +46,19 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 40)
 	box.add_child(title)
 
+	# The build id (Phase 9): the version, and in dev builds the commit, so a
+	# bug report or a screenshot says which build it came from.
+	var build := Label.new()
+	build.text = build_id()
+	build.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	build.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	build.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	build.offset_right = -10
+	build.offset_bottom = -8
+	build.modulate = Color(1, 1, 1, 0.45)
+	build.add_theme_font_size_override("font_size", 13)
+	add_child(build)
+
 	var tutorial_btn := Button.new()
 	tutorial_btn.text = "Tutorial"
 	tutorial_btn.tooltip_text = "The training heist, solo with bot crewmates (about 10 minutes)"
@@ -198,3 +211,12 @@ func _add_privacy_notice() -> void:
 	add_child(notice)
 	if notice.should_show() and DisplayServer.get_name() != "headless":
 		notice.open()
+
+
+## "v0.1.0" in a release; "v0.1.0 · dev 1a2b3c4d5e6f" in debug builds.
+static func build_id() -> String:
+	var v := "v%s" % str(ProjectSettings.get_setting("application/config/version", "0"))
+	if OS.is_debug_build():
+		var c := ScenarioRunner.commit_id()
+		v += " · dev" + (" " + c if c != "" else "")  # i18n-ignore
+	return v

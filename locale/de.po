@@ -613,6 +613,9 @@ msgstr "Absolvent"
 msgid "Graphics"
 msgstr "Grafik"
 
+msgid "Graphics quality"
+msgstr ""
+
 msgid "Guard"
 msgstr "Wache"
 
@@ -664,6 +667,9 @@ msgstr "Hey! Stehen bleiben!"
 
 msgid "Hey, you!"
 msgstr "Hey, du!"
+
+msgid "High"
+msgstr ""
 
 #, c-format
 msgid "Hint: %s"
@@ -898,6 +904,9 @@ msgstr "Verliere als Saboteur."
 msgid "Lost connection to the host."
 msgstr "Verbindung zum Host verloren."
 
+msgid "Low"
+msgstr ""
+
 msgid "Lumière Jewellers"
 msgstr "Lumière Jewellers"
 
@@ -948,6 +957,9 @@ msgstr "Gesamt"
 
 msgid "Mastermind"
 msgstr "Drahtzieher"
+
+msgid "Medium"
+msgstr ""
 
 msgid "Mirror"
 msgstr "Spiegel"

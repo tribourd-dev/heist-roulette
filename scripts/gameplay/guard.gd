@@ -66,6 +66,7 @@ var _visuals: Array[Node3D] = []
 
 
 func _ready() -> void:
+	add_to_group("quality_listeners")  # graphics quality (Phase 9): flashlight shadows
 	# "guards" (8), plus 2 so the player's interact ray can aim at them (takedowns).
 	# Players only collide with the world, so this doesn't make guards solid to them.
 	collision_layer = 8 | 2
@@ -602,3 +603,9 @@ static func _mat(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	return m
+
+
+## Settings > graphics quality (Phase 9): Low turns the flashlight's shadow off.
+func apply_quality(q: Dictionary) -> void:
+	if _light != null:
+		_light.shadow_enabled = q.get("sun_shadows", true)

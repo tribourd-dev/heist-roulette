@@ -50,6 +50,9 @@ jobs:
       - name: Unit tests + multiplayer smoke test
         run: bash tools/check.sh
 
+      - name: What would ship (export the pack, check for dev files and secrets)
+        run: bash tools/check_pack.sh
+
       - name: Upload smoke-test logs
         if: failure()
         uses: actions/upload-artifact@v4

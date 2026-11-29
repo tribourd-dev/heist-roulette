@@ -35,7 +35,9 @@ var _beacons := {}  # alarm OmniLight3D -> its SpotLight3D sweep
 
 
 func _ready() -> void:
+	add_to_group("quality_listeners")  # graphics quality (Phase 9): sun shadows
 	_sun = get_node_or_null(sun_path) as DirectionalLight3D
+	apply_quality(Settings.quality_preset(Settings.get_value("graphics_quality")))
 	var we := get_node_or_null(environment_path) as WorldEnvironment
 	_env = we.environment if we else null
 	for i in POLICE_SPOTS.size():
@@ -126,3 +128,9 @@ func _update_beacons(p: Dictionary) -> void:
 		s.light_color = p.beacon_color
 		s.light_energy = p.beacon_energy
 		s.rotation = Vector3(-0.35, _time * TAU * BEACON_TURNS, 0)
+
+
+## Settings > graphics quality (Phase 9): the sun's shadows on or off.
+func apply_quality(q: Dictionary) -> void:
+	if _sun != null:
+		_sun.shadow_enabled = q.get("sun_shadows", true)
