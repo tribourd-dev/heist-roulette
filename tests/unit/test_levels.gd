@@ -12,9 +12,10 @@ func _heist() -> Node:
 
 
 func test_registry_order_matches_all() -> void:
-	assert_eq(Levels.ORDER.size(), Levels.ALL.size())
 	for id in Levels.ORDER:
 		assert_true(Levels.has(id), id)
+	for id in Levels.ALL:
+		assert_true(id in Levels.ORDER or id == "training", "%s is on the job board (only the tutorial's warehouse isn't)" % id)
 
 
 func test_every_level_builds() -> void:

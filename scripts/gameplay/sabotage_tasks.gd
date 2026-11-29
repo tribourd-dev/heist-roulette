@@ -15,6 +15,12 @@ const BY_LEVEL := {
 		"Leave a tool somewhere the crew won't find it.",
 		"Untie a hostage in the hostage area: the police get their time back.",
 	],
+	"training": [
+		"Turn the camera back on after someone turns it off.",
+		"Get a teammate tied up.",
+		"Throw a bag where it won't get secured.",
+		"Make the crew wait at the van (be the last one there).",
+	],
 	"depot": [
 		"Open the wrong truck first.",
 		"Make sure the spreader stays in the van.",

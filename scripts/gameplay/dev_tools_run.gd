@@ -42,6 +42,9 @@ func _run() -> void:
 	if _heist.level_id == "depot":
 		await _run_depot()
 		return
+	if _heist.level_id == "training":
+		await _run_training()
+		return
 	await _use_tool("lockpicks", "office_door", Vector3(-8, 0.1, -8.6))
 	_say("1 lockpicks -> office door: open=%s" % _heist.office_door_open)
 	await _use_tool("laptop", "panel", Vector3(-8, 0.1, -20.5))
@@ -162,6 +165,38 @@ func _run_depot() -> void:
 		func() -> bool: return lvl.obstacles[loaded].open)
 	_say("6 driver -> %s: open=%s alarm=%s" % [loaded, lvl.obstacles[loaded].open, _heist.alarm_reason])
 	_say("done: quiet truck run=%s, opened by driver=%s" % [quiet, by_driver])
+
+
+## The practice warehouse course (#151): lockpicks, laptop, drill, cutters,
+## a bag to the van, then grab and tie the mannequin.
+func _run_training() -> void:
+	var o: Dictionary = _heist.level.obstacles
+	await _use_tool("lockpicks", "office_door", Vector3(-8, 0.1, -8.8))
+	_say("1 lockpicks -> office: open=%s" % _heist.office_door_open)
+	await _use_tool("laptop", "panel", Vector3(-8, 0.1, -18.5))
+	_say("2 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
+	await _use_tool("drill", "vault", Vector3(2, 0.1, -13.8))
+	_say("3 drill -> mock vault: open=%s" % _heist.vault_open)
+	await _use_tool("bolt_cutters", "gate", Vector3(5.6, 0.1, -5.8))
+	_say("4 cutters -> cage: open=%s" % o.gate.open)
+	_heist.request_drop()
+	await _teleport(Vector3(8.5, 0.1, -7.6))
+	_heist.request_interact("item:Pallet0")
+	await _teleport(Vector3(0, 0.1, 5.5))
+	await _wait(0.3)
+	_say("5 bag -> van: cash=$%d alarm=%s" % [_heist.cash, _heist.is_alarm()])
+	var dummy: Civilian = _heist.get_civilians()[0]
+	var hostages: Hostages = _heist.get_hostages()
+	for g in _heist._guards:  # parked: this step is about the tie, not the guard
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	await _teleport(dummy.global_position + Vector3(1.2, 0.1, 0))
+	dummy.set_held(2)  # a stand-in teammate holds it; we tie
+	hostages._start(1, "tie_civ:" + dummy.name)
+	await _wait(Hostages.TIE_TIME + 0.4)
+	_say("6 mannequin: state=%s alarm=%s" % [Civilian.CState.keys()[dummy.cstate], _heist.is_alarm()])
+	for g in _heist._guards:
+		g.process_mode = Node.PROCESS_MODE_INHERIT
+	_say("done: quiet course=%s" % (not _heist.is_alarm()))
 
 
 ## Drop whatever is in hand and take `tool` from the rack; returns the item.
