@@ -95,6 +95,8 @@ func _on_session_started() -> void:
 			_heist.start_heist()
 		if Network.dev_heist_run:
 			_dev_heist_run()
+		if Network.dev_tools_run:
+			DevToolsRun.start(self, _heist, _players.get_node("1"))
 	_apply_mouse()
 
 
