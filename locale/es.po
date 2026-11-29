@@ -1474,6 +1474,9 @@ msgstr "Esa no es una partida de Heist Roulette"
 msgid "The %s is opening the %s… keep holding E"
 msgstr "%s está abriendo: %s… sigue manteniendo E"
 
+msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
+msgstr "El ? sobre el guardia significa que te ha visto. Sal de su vista y se calmará; si te quedas, dará la alarma."
+
 msgid "The Golden Ace"
 msgstr "The Golden Ace"
 

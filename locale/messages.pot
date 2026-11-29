@@ -1950,6 +1950,10 @@ msgstr ""
 msgid "The %s is opening the %s… keep holding E"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "The Golden Ace"
 msgstr ""
