@@ -43,6 +43,7 @@ func _ready() -> void:
 	var roles := get_tree().get_first_node_in_group("roles")  # roles.gd (#18), if present
 	if roles:
 		roles.role_received.connect(_on_role_received)
+		roles.reveal_received.connect(_results.set_reveal)
 	Network.apply_dev_args()
 
 
@@ -162,7 +163,7 @@ func _process(delta: float) -> void:
 	else:
 		_hud.set_prompt("")
 	if _results.visible:
-		_results.set_body(_results_text())
+		_results.update_body(_heist.result_text, _player_outcomes())
 
 	if Network.dev_log_positions:
 		_log_timer += delta
@@ -193,6 +194,7 @@ func _on_heist_state_changed(new_state: int) -> void:
 		_results.show_result(new_state == HeistScript.State.ESCAPED, multiplayer.is_server())
 	else:
 		_results.hide()
+		_results.clear_reveal()
 	if ended or was_ended:
 		_apply_mouse()
 
@@ -218,19 +220,16 @@ func _banner_text(my_id: int) -> String:
 	return "\n".join(lines)
 
 
-func _results_text() -> String:
-	var lines := PackedStringArray([_heist.result_text, ""])
+## [{id, name, status}] for the results screen.
+func _player_outcomes() -> Array:
+	var restraints := get_tree().get_first_node_in_group("restraints")
+	var out := []
 	for p in _players.get_children():
 		var pid := p.name.to_int()
-		var status := "busted"
-		if pid in _heist.escaped_ids:
-			status = "escaped"
-		elif _heist.is_cuffed(pid):
-			status = "caught"
-		elif _heist.state == HeistScript.State.ESCAPED:
-			status = "left behind"
-		lines.append("%s — %s" % [p.display_name(), status])
-	return "\n".join(lines)
+		var status := ResultsScreen.player_status(pid in _heist.escaped_ids, _heist.is_cuffed(pid),
+			restraints != null and restraints.is_tied(pid), not _heist.escaped_ids.is_empty())
+		out.append({"id": pid, "name": p.display_name(), "status": status})
+	return out
 
 
 # --- Dev test ------------------------------------------------------------------------
