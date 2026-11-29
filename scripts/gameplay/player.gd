@@ -171,7 +171,9 @@ func _physics_process(delta: float) -> void:
 	var held := _is_held(id)
 	var tied := _is_tied(id)
 	var free := not (caught or held or tied)
+	# Loot slows you and blocks sprint/jump; drop (G) and throw (Q) work on anything you hold.
 	var carrying: bool = _heist != null and _heist.carried_bag(id) != null
+	var holding: bool = _heist != null and _heist.carried_item(id) != null
 	var mouse_captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var controls_active := mouse_captured and may_move and free
 
@@ -208,9 +210,9 @@ func _physics_process(delta: float) -> void:
 		interact_prompt = _take_prompt if interact_prompt == "" else interact_prompt + "\n" + _take_prompt
 		if _take_progress > 0.0:
 			interact_progress = _take_progress
-	if controls_active and carrying and Input.is_action_just_pressed("drop"):
+	if controls_active and holding and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
-	elif controls_active and carrying and Input.is_action_just_pressed("throw"):
+	elif controls_active and holding and Input.is_action_just_pressed("throw"):
 		_heist.request_throw.rpc_id(1)
 
 	# Restrained: say so on the HUD, and Space struggles while held.
