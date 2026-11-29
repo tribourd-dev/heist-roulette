@@ -1,6 +1,6 @@
 # Police assault (overtime) — design
 
-> Date: 2026-11-29 · Status: draft for approval. Issue #226 (gameplay audit P4, `docs/audit/2026-11-29-gameplay-audit.md`). The owner chose **overtime** (approach B below) and **officers that reuse the guard code** (approach A). Anything marked **[call]** is the author's proposal and can be overruled in review.
+> Date: 2026-11-29 · Status: approved (2026-11-29). Issue #226 (gameplay audit P4, `docs/audit/2026-11-29-gameplay-audit.md`). The owner chose **overtime** (approach B below) and **officers that reuse the guard code** (approach A). Anything marked **[call]** is the author's proposal and can be overruled in review.
 
 ## Intent
 
