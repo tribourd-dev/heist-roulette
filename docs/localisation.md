@@ -42,6 +42,6 @@ Lines starting `#~` are translations whose English text was removed or changed; 
 
 ## Known gaps
 
-- **Chinese needs a CJK font.** Godot's default font has no Chinese glyphs; until a font with CJK coverage (e.g. Noto Sans SC, OFL licence) is added under `assets/fonts/shared/` and set as a fallback in the theme, Chinese shows as boxes on machines without a system CJK font.
-- **Who translates** is still open: see #96.
+- Chinese uses Noto Sans SC (`assets/fonts/shared/noto_sans_sc_regular.otf`, OFL: `docs/licenses/noto-sans-sc-OFL.txt`) as a fallback of the default font, so Steam names in Chinese render in every language too.
+- **The translations are a machine-drafted first pass** (owner's decision on #96): playable, but native speakers must review them before launch. Each .po carries `X-Review-Status: machine-drafted first pass, needs native review` until then.
 - Grammatical gender and plurals: some prompts insert a role name ("Grab the %s"). Translators can reword around it; if a language needs real plural/gender forms, switch that string to `tr_n()` / separate strings.

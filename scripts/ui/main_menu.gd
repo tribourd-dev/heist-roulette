@@ -46,7 +46,7 @@ func _build_ui() -> void:
 	box.add_child(title)
 
 	var host_btn := Button.new()
-	host_btn.text = "Host"
+	host_btn.text = "Host game"
 	host_btn.pressed.connect(_on_host_pressed)
 	box.add_child(host_btn)
 
