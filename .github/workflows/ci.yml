@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# Least privilege: CI only needs to read the code.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   # Cancel superseded PR runs to save minutes, but let every push to main finish

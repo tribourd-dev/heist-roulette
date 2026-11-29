@@ -16,8 +16,11 @@ is_godot_version() {
 # Lookup order: $GODOT, then the path saved in .godot-bin by setup.sh, then `godot` on PATH.
 godot_bin() {
 	local candidate
-	if [[ -n "${GODOT:-}" ]] && is_godot_version "$GODOT"; then
-		printf '%s\n' "$GODOT"; return 0
+	if [[ -n "${GODOT:-}" ]]; then
+		if is_godot_version "$GODOT"; then
+			printf '%s\n' "$GODOT"; return 0
+		fi
+		echo "Warning: ignoring GODOT=$GODOT (not Godot $GODOT_VERSION); trying .godot-bin and PATH" >&2
 	fi
 	if [[ -f "$REPO_ROOT/.godot-bin" ]]; then
 		candidate="$(head -n 1 "$REPO_ROOT/.godot-bin")"

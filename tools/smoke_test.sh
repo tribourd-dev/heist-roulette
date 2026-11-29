@@ -37,11 +37,30 @@ fi
 # If the level changes, pick another spot no guard or camera can see.
 run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --join --bot --start-at=25,12 --log --quit-after=10 \
 	> "$client_log" 2>&1
-wait "$host_pid" 2>/dev/null
+client_rc=$?
+host_rc=0
+wait "$host_pid" 2>/dev/null || host_rc=$?
 
 failed=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; failed=1; }
+
+# Both instances quit themselves with code 0. 124 = killed by the safety-net
+# timeout (hung), >128 = died from a signal (crashed), anything else = error.
+describe_exit() {
+	case "$1" in
+		124) echo "timed out (hung at shutdown?)" ;;
+		*) if [[ "$1" -gt 128 ]]; then echo "died from signal $(($1 - 128))"; else echo "exit code $1"; fi ;;
+	esac
+}
+for who in host client; do
+	rc_var="${who}_rc"
+	if [[ "${!rc_var}" -eq 0 ]]; then
+		pass "$who exited cleanly"
+	else
+		fail "$who exited badly: $(describe_exit "${!rc_var}")"
+	fi
+done
 
 client_id="$(grep -oE 'Connected! My id: [0-9]+' "$client_log" | head -n 1 | grep -oE '[0-9]+$' || true)"
 if [[ -n "$client_id" ]]; then
@@ -54,6 +73,15 @@ if [[ -n "$client_id" ]] && grep -q "Player $client_id joined" "$host_log"; then
 	pass "host saw the client join"
 else
 	fail "host never logged 'Player <client id> joined'"
+fi
+
+# #30 guard: the client logs where it spawned (before --start-at moves it). It
+# must be a van spawn point, not the world origin.
+spawn_at="$(grep -oE "\[spawn\] ${client_id:-x} at \([-0-9.]+, [-0-9.]+\)" "$client_log" | head -n 1 | sed 's/.* at //')"
+if [[ -n "$spawn_at" && "$spawn_at" != "(0.00, 0.00)" ]]; then
+	pass "client spawned at a spawn point $spawn_at"
+else
+	fail "client did not spawn at a spawn point (got '${spawn_at:-no [spawn] line}')"
 fi
 
 positions=0
