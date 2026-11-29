@@ -5,6 +5,8 @@ extends RefCounted
 ##
 ## Several fakes share a Hub, one per simulated Steam user: messages sent with
 ## sendMessageToUser land in the receiver's inbox.
+# Method names mirror the GodotSteam API, so the naming rule is off here.
+# gdlint: disable=function-name
 
 ## Like GodotSteam's: someone wants to start a Steam Networking Messages session.
 signal network_messages_session_request(remote_steam_id: int)
