@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/role_card.tscn" id="9_role_card"]
 [ext_resource type="Script" path="res://scripts/gameplay/objective_tracker.gd" id="10_tracker"]
 [ext_resource type="Script" path="res://scripts/gameplay/heist_log.gd" id="11_heist_log"]
+[ext_resource type="Script" path="res://scripts/audio/sfx.gd" id="17_sfx"]
 [ext_resource type="Script" path="res://scripts/gameplay/jammer.gd" id="12_jammer"]
 [ext_resource type="Script" path="res://scripts/gameplay/session.gd" id="13_session"]
 [ext_resource type="Script" path="res://scripts/gameplay/spectator_camera.gd" id="14_spectator_cam"]
@@ -61,6 +62,9 @@ script = ExtResource("10_tracker")
 
 [node name="HeistLog" type="Node" parent="."]
 script = ExtResource("11_heist_log")
+
+[node name="Sfx" type="Node" parent="."]
+script = ExtResource("17_sfx")
 
 [node name="Players" type="Node3D" parent="."]
 

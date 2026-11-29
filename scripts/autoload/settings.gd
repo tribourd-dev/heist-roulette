@@ -81,6 +81,7 @@ func _ready() -> void:
 	_capture_defaults()
 	_add_gamepad_defaults()
 	_ensure_buses()
+	AudioBuses.ensure()  # World/Ambience/UI under SFX, voice ducking (#150)
 	apply_all()
 
 

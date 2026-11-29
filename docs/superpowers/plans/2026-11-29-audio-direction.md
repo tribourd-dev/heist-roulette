@@ -10,7 +10,7 @@
 
 | Issue | Task | Depends on |
 |---|---|---|
-| #150 | Audio foundations: buses, voice ducking, event → sound map (placeholders), loudness check, CREDITS.md | — |
+| #150 | Audio foundations: buses, voice ducking, event → sound map (placeholders), loudness check, docs/audio-credits.md | — |
 | #71 | SFX for every interaction (the spec's SFX list, CC0/royalty-free first pass) | #150 |
 | #72 | Adaptive music: licensed royalty-free stem pack at 112 BPM, `AudioStreamSynchronized` layers + `AudioStreamInteractive` transitions | #150 |
 | #120 | Voice barks: licensed TTS, data table shared with captions and localisation | #150 |
@@ -20,4 +20,4 @@
 - No sound differs by role; the alarm reason doesn't change the alarm sound.
 - Music −6 dB and Ambience −4 dB under audible voice; nothing ducks Voice.
 - Loudness: mix −16 LUFS, music −20, barks −18, UI −24; true peak ≤ −1 dBTP.
-- Every file's source and licence in `assets/audio/CREDITS.md`.
+- Every file's source and licence in `docs/audio-credits.md`.

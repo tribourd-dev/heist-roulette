@@ -11,6 +11,7 @@ Heist Roulette is a first-person co-op heist game in **Godot 4.7.2 / GDScript**.
 | `tools/smoke_test.sh` | Headless host + bot client; checks they connect and sync. Logs go to `.smoke/`. |
 | `tools/session_check.sh` | Headless session rules: a mid-heist joiner spectates (no body, no role); a client dropping mid-heist doesn't break the host. Logs go to `.smoke/session/`. |
 | `tools/check_assets.sh` | Asset folders, names and Git LFS under `assets/` (see ROADMAP §4). Part of `check.sh`. |
+| `tools/check_audio.sh` | Loudness of audio files vs the audio spec's targets (needs ffmpeg; warns only). |
 | `tools/check.sh` | Asset check + unit tests + smoke test + session check. **Must print `CHECK PASSED` before every PR.** CI runs the same thing. |
 
 - **Git LFS** is required for `assets/` (`tools/setup.sh` sets it up). Without it, assets are pointer files and `test_assets.gd` fails with a hint.
