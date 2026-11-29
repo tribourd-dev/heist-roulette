@@ -33,6 +33,7 @@ const MAX_PLAYERS := 4
 ##   --start-heist     (host) skip staging: start the heist as soon as you're hosting
 ##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
 ##   --dev-tools-run   (host) scripted run through every tool path and the teller route (implies --start-heist)
+##   --level=ID        (host) start on target ID (see scripts/levels/levels.gd)
 ##   --saboteur=PEER|none  (host) force who the saboteur is (testing)
 ##   --net-delay=MS    pretend synced movement arrives MS ms late (try interpolation under lag)
 var dev_bot := false
@@ -42,6 +43,8 @@ var dev_start_at = null
 var dev_heist_run := false
 var dev_restraint_run := false
 var dev_tools_run := false
+## From --level: the target to load when hosting, or "".
+var dev_level := ""
 var dev_start_heist := false
 ## From --saboteur: a peer id, -1 for none, or NOT_FORCED.
 var dev_saboteur := NOT_FORCED
@@ -98,7 +101,7 @@ func is_online() -> bool:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": ""}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -125,6 +128,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-tools-run":
 			result.tools_run = true
 			result.start_heist = true
+		elif arg.begins_with("--level="):
+			result.level = arg.get_slice("=", 1)
 		elif arg == "--start-heist":
 			result.start_heist = true
 		elif arg == "--dev-restraint-run":
@@ -146,6 +151,7 @@ func apply_dev_args() -> void:
 	dev_heist_run = args.heist_run
 	dev_restraint_run = args.restraint_run
 	dev_tools_run = args.tools_run
+	dev_level = args.level
 	dev_start_heist = args.start_heist
 	dev_saboteur = args.saboteur
 	dev_net_delay_ms = args.net_delay

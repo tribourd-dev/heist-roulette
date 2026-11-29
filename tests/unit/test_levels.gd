@@ -79,3 +79,59 @@ func test_van_tools_are_shared_not_level_content() -> void:
 	var heist := _heist()
 	for t in heist.get_tools():
 		assert_eq(t.get_parent(), heist, "%s stays with the van" % t.name)
+
+
+func test_level_swap_keeps_node_names() -> void:
+	var heist := _heist()
+	var old: Level = heist.level
+	var guard_names := []
+	for g in heist.level.guards:
+		guard_names.append(str(g.get_path()))
+	heist.set_level("bank")  # a rebuild of the same target
+	assert_ne(heist.level, old, "a fresh Level")
+	assert_false(is_instance_valid(old) and old.is_inside_tree(), "the old one is gone")
+	assert_eq(heist.level.name, "bank", "same node name, not bank2")
+	var after := []
+	for g in heist.level.guards:
+		after.append(str(g.get_path()))
+	assert_eq(after, guard_names)
+	assert_eq(heist._bags, heist.level.bags, "the rules see the new loot")
+
+
+func test_swap_resets_tools_and_state() -> void:
+	var heist := _heist()
+	var drill = heist.get_tools()[0]
+	drill.global_position = Vector3(5, 0.25, -5)  # moved off the rack
+	heist.cash = 500
+	heist.set_level("bank")
+	assert_eq(heist.cash, 0)
+	assert_almost_eq(drill.global_position.z, HeistScript.RACK_Z0, 0.01, "back on the rack")
+	assert_eq(heist.get_items().size(), heist.level.bags.size() + HeistScript.VAN_TOOLS.size())
+
+
+func test_set_level_only_in_staging() -> void:
+	var heist := _heist()
+	heist.start_heist()
+	var before: Level = heist.level
+	heist.set_level("bank")
+	assert_eq(heist.level, before, "no swaps mid-heist")
+
+
+func test_set_level_ignores_unknown_ids() -> void:
+	var heist := _heist()
+	var before: Level = heist.level
+	heist.set_level("nope")
+	assert_eq(heist.level, before)
+
+
+func test_job_board() -> void:
+	var heist := _heist()
+	var label: Label3D = heist.get_node("JobLabel")
+	assert_string_contains(label.text, "First National Bank")
+	var info: Dictionary = heist.get_interaction("job_board", 2)
+	assert_eq(info, {}, "only the host picks the job")
+	info = heist.get_interaction("job_board", 1)
+	if Levels.ORDER.size() > 1:
+		assert_string_starts_with(info.prompt, "Next job: ")
+	else:
+		assert_eq(info, {}, "nothing to pick with one target")

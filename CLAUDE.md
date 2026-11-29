@@ -30,6 +30,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step (clients: `--start-at=-2,2.5` / `-1,2.5`, plus `--log`) |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`) |
+| `--level=ID` | (host) Start on target ID (`bank`; see `scripts/levels/levels.gd`) |
 | `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
 | `--quit-after=SECONDS` | Leave and quit cleanly after that long |

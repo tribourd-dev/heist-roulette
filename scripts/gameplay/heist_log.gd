@@ -41,7 +41,7 @@ func _on_reveal(reveal: Dictionary) -> void:
 	var counts := objective_counts(reveal)
 	var data := {
 		"date": Time.get_datetime_string_from_system(),
-		"level": "bank",
+		"level": str(_level.get("level_id")),
 		"players": _level.get_players().size(),
 		"saboteur": reveal.get("saboteur", -1) != -1,
 		"winner": reveal.get("winner", "none"),

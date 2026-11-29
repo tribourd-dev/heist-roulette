@@ -42,7 +42,7 @@ Click into the window, then:
 
 ## The bank job
 
-Everyone starts **staging at the van**: guards are idle until the host holds E on the van to **start the heist** (Play again brings everyone back to the van). Before starting, grab what the job needs from the **tool rack** by the van's back doors. The brief on the van's side lists it. You have one hand, so a tool *or* a loot bag. Then sneak in the back door:
+Everyone starts **staging at the van**: guards are idle until the host holds E on the van to **start the heist** (Play again brings everyone back to the van). The **job board** on the van's side shows the target; once there's more than one, the host holds E on it to pick the next job. Before starting, grab what the job needs from the **tool rack** by the van's back doors. The brief on the van's side lists it. You have one hand, so a tool *or* a loot bag. Then sneak in the back door:
 - The **office door** (west) is locked. **Lockpicks** open it quietly; without them you can break it, but nearby guards hear that and come to look.
 - In the office, use the **laptop** on the **security panel** to kill the cameras. Or aim the **signal jammer** at one camera to blind it for 30 s.
 - The **thermal drill** cracks the **vault** (north-east, 6 s hold). No drill? **Grab the teller** behind the counter and walk her to the vault door. She opens it in 20 s, but grabbing her trips the alarm.
@@ -67,6 +67,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`) |
+| `--level=ID` | (host) Start on target ID (`bank`; see `scripts/levels/levels.gd`) |
 | `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
 | `--quit-after=SECONDS` | Leave the game and quit after that long (clean exit for scripts/CI) |
