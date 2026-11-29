@@ -342,10 +342,10 @@ func _process(_delta: float) -> void:
 	var id := name.to_int()
 	if _is_tied(id):
 		_label.text = "TIED — hold E to untie"
-		_label.modulate = Color(1, 0.3, 0.3)
+		_label.modulate = Palette.danger(Palette.enabled())
 	elif _heist != null and _heist.is_cuffed(id):
 		_label.text = "CAUGHT — hold E to free"
-		_label.modulate = Color(1, 0.3, 0.3)
+		_label.modulate = Palette.danger(Palette.enabled())
 	elif _is_held(id):
 		_label.text = display_name() + rank_tag() + " (grabbed)"
 		_label.modulate = Color(1, 0.7, 0.3)

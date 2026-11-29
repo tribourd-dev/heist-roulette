@@ -149,8 +149,8 @@ func _process(_delta: float) -> void:
 			rotation.y = s.yaw
 	if alerted:
 		_label.text = "!"
-		_label.modulate = Color(1, 0.2, 0.2)
-		_light.light_color = Color(1, 0.3, 0.3)
+		_label.modulate = Palette.danger(Palette.enabled())
+		_light.light_color = Palette.danger(Palette.enabled())
 	elif suspicion > 0.05:
 		_label.text = "?"
 		_label.modulate = Color(1, 0.85, 0.2).lerp(Color(1, 0.3, 0.1), suspicion)
