@@ -138,6 +138,12 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - Each level's `objective_ids()` offers only what its layout makes possible, and a test checks every level can deal 4 loyal + 4 chaos.
 - **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
+### Visual effects (#119)
+
+- `scripts/vfx/vfx.gd` (created by heist.gd) works like `Sfx`: the host maps each `heist_event` to an effect and a place (an obstacle, a camera, a player or a bag) and tells every peer to spawn it.
+- The effects are CPU particle bursts built from primitives: sparks (drilling and forced doors), glass shards and a glint (display cases), splinters (broken doors and forced gates), chain bits (cut gates), static (jammed cameras), a "+$" pop on secured loot, an expanding flash for the EMP, and a drifting cloud for smoke. Smoke and the EMP come from the synced `heist.effects`.
+- The art pass can swap the meshes and materials behind the same effect names.
+
 ### M11 implementation notes (tutorial)
 
 - Spec: `docs/superpowers/specs/2026-11-29-tutorial-heist-design.md`. `scripts/gameplay/tutorial.gd` runs a host step machine over the `training` warehouse.

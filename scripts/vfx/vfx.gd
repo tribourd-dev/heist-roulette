@@ -1,0 +1,195 @@
+class_name Vfx
+extends Node
+## Visual effects for heist events (#119): the picture to Sfx's sound.
+## The host hears every heist_event, picks the effect and where it happened
+## (an obstacle, a camera, a player, a bag), and tells every peer to spawn it.
+## Effects are short-lived CPU particle bursts built from primitives, so they
+## work everywhere (headless too) and need no art. The art pass can swap the
+## meshes and materials behind the same effect names.
+## Smoke and the EMP read heist.effects, so they appear where the grenade landed.
+
+## kind -> [effect, where]. where: "obstacle:<id>", "obstacle_data:<key>"
+## (the data names the obstacle), "camera" (data.camera), "by" (the player),
+## "bag" (data.bag, a loot bag), or "" for none.
+const EVENTS := {
+	"vault_cracked": ["sparks", "obstacle:vault"],
+	"safe_drilled": ["sparks", "obstacle:safe"],
+	"keycard_door_forced": ["sparks", "obstacle_data:door"],
+	"door_broken": ["splinters", "obstacle:office_door"],
+	"gate_forced": ["splinters", "obstacle:gate"],
+	"gate_cut": ["chain", "obstacle:gate"],
+	"case_smashed": ["shards", "obstacle_data:case"],
+	"case_cut": ["glint", "obstacle_data:case"],
+	"camera_jammed": ["static", "camera"],
+	"emp_hit_camera": ["static", "camera"],
+	"lasers_tripped": ["sparks", "by"],
+	"bag_secured": ["loot_pop", "bag"],
+}
+
+## Effect look: amount, lifetime (s), colour, size (m), speed range, spread (deg), gravity.
+const LOOKS := {
+	"sparks": {"amount": 40, "life": 0.6, "color": Color(1, 0.6, 0.2), "size": 0.03, "speed": [3.0, 6.0], "spread": 70.0, "gravity": -9.8, "glow": true},
+	"shards": {"amount": 30, "life": 1.2, "color": Color(0.75, 0.9, 1.0, 0.8), "size": 0.06, "speed": [2.0, 4.0], "spread": 180.0, "gravity": -9.8, "glow": false},
+	"glint": {"amount": 8, "life": 0.5, "color": Color(0.85, 0.95, 1.0), "size": 0.03, "speed": [0.5, 1.0], "spread": 180.0, "gravity": 0.0, "glow": true},
+	"splinters": {"amount": 25, "life": 1.0, "color": Color(0.45, 0.3, 0.18), "size": 0.08, "speed": [2.0, 5.0], "spread": 80.0, "gravity": -9.8, "glow": false},
+	"chain": {"amount": 12, "life": 0.6, "color": Color(0.85, 0.8, 0.25), "size": 0.04, "speed": [1.5, 3.0], "spread": 120.0, "gravity": -9.8, "glow": false},
+	"static": {"amount": 20, "life": 0.5, "color": Color(0.7, 0.85, 1.0), "size": 0.03, "speed": [0.5, 1.5], "spread": 180.0, "gravity": 0.0, "glow": true},
+	"smoke": {"amount": 70, "life": 4.0, "color": Color(0.68, 0.68, 0.7, 0.55), "size": 0.9, "speed": [0.3, 0.9], "spread": 180.0, "gravity": 0.15, "glow": false},
+}
+
+var heist: Node
+var _seen_effects := {}  # heist.effects ids already drawn (every peer)
+
+
+func _ready() -> void:
+	if heist == null:
+		heist = get_parent()
+	if multiplayer.is_server() and heist.has_signal("heist_event"):
+		heist.heist_event.connect(_on_heist_event)
+
+
+## The effect and the world position for an event, or {} if none. Host.
+func resolve(kind: String, data: Dictionary) -> Dictionary:
+	if not EVENTS.has(kind):
+		return {}
+	var e: Array = EVENTS[kind]
+	if kind == "truck_opened" and data.get("tool", "") != "drill":
+		return {}
+	var where: String = e[1]
+	var node: Node3D = null
+	var text := ""
+	if where.begins_with("obstacle:"):
+		node = heist.level.obstacles.get(where.substr(9))
+	elif where.begins_with("obstacle_data:"):
+		node = heist.level.obstacles.get(str(data.get(where.substr(14), "")))
+	elif where == "camera":
+		node = heist.level.get_node_or_null(str(data.get("camera", "")))
+	elif where == "by":
+		node = heist.get_player(int(data.get("by", 0)))
+	elif where == "bag":
+		for b in heist.level.bags:
+			if b.name == data.get("bag", ""):
+				node = b
+		text = "+$" + heist.money(int(data.get("value", 0)))
+	if node == null:
+		return {}
+	return {"effect": e[0], "pos": node.global_position, "text": text}
+
+
+func _on_heist_event(kind: String, data: Dictionary) -> void:
+	if kind == "truck_opened" and data.get("tool", "") == "drill":
+		var t: Node3D = heist.level.obstacles.get(str(data.get("truck", "")))
+		if t != null:
+			spawn.rpc("sparks", t.global_position, "")
+		return
+	var r := resolve(kind, data)
+	if not r.is_empty():
+		spawn.rpc(r.effect, r.pos, r.text)
+
+
+@rpc("authority", "call_local", "reliable")
+func spawn(effect: String, pos: Vector3, text: String) -> void:
+	if effect == "loot_pop":
+		_loot_pop(pos, text)
+	elif LOOKS.has(effect):
+		burst(effect, pos)
+
+
+## A one-shot particle burst at `pos`. Returns the node (freed when it's done).
+func burst(effect: String, pos: Vector3, duration := 0.0) -> CPUParticles3D:
+	var look: Dictionary = LOOKS[effect]
+	var p := CPUParticles3D.new()
+	p.name = "Fx_" + effect
+	p.position = pos
+	p.amount = look.amount
+	p.lifetime = look.life
+	p.one_shot = duration <= 0.0
+	p.explosiveness = 1.0 if duration <= 0.0 else 0.0
+	p.direction = Vector3.UP
+	p.spread = look.spread
+	p.initial_velocity_min = look.speed[0]
+	p.initial_velocity_max = look.speed[1]
+	p.gravity = Vector3(0, look.gravity, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.2
+	var mesh: PrimitiveMesh = BoxMesh.new() if effect in ["shards", "splinters"] else SphereMesh.new()
+	if mesh is BoxMesh:
+		(mesh as BoxMesh).size = Vector3(look.size, look.size * 0.3, look.size * 0.6)
+	else:
+		(mesh as SphereMesh).radius = look.size
+		(mesh as SphereMesh).height = look.size * 2.0
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = look.color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if look.glow else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	if look.color.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh.material = mat
+	p.mesh = mesh
+	add_child(p)
+	p.emitting = true
+	var life: float = (duration if duration > 0.0 else 0.0) + look.life + 0.5
+	get_tree().create_timer(life).timeout.connect(p.queue_free)
+	if duration > 0.0:
+		get_tree().create_timer(duration).timeout.connect(func() -> void:
+			if is_instance_valid(p):
+				p.emitting = false)
+	return p
+
+
+func _loot_pop(pos: Vector3, text: String) -> void:
+	var l := Label3D.new()
+	l.name = "Fx_loot_pop"
+	l.text = text
+	l.font_size = 72
+	l.outline_size = 12
+	l.modulate = Color(0.45, 1.0, 0.5)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.position = pos + Vector3.UP * 0.5
+	add_child(l)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "position", l.position + Vector3.UP * 1.5, 1.2)
+	tw.tween_property(l, "modulate:a", 0.0, 1.2)
+	tw.chain().tween_callback(l.queue_free)
+
+
+## Every peer: draw smoke and EMP effects from the synced heist.effects list.
+func _process(_delta: float) -> void:
+	if heist == null or heist.get("effects") == null:
+		return
+	for e in heist.effects:
+		if _seen_effects.has(e.id):
+			continue
+		_seen_effects[e.id] = true
+		if e.kind == "smoke":
+			var p := burst("smoke", e.pos + Vector3.UP * 0.3, float(e.left))
+			p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+			p.emission_sphere_radius = float(e.radius) * 0.6
+		elif e.kind == "emp":
+			_emp_flash(e.pos, float(e.radius))
+	if heist.effects.is_empty():
+		_seen_effects.clear()
+
+
+func _emp_flash(pos: Vector3, radius: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "Fx_emp"
+	var sm := SphereMesh.new()
+	sm.radius = 1.0
+	sm.height = 2.0
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = Color(0.45, 0.75, 1.0, 0.6)
+	sm.material = mat
+	mi.mesh = sm
+	mi.position = pos
+	mi.scale = Vector3.ONE * 0.2
+	add_child(mi)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(mi, "scale", Vector3.ONE * radius, 0.4)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.5)
+	tw.chain().tween_callback(mi.queue_free)
