@@ -42,6 +42,7 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 ## Benchmarks and release safety
 
 - `tools/bench.sh` runs every target headless, plus the bank in a window. It prints average, p95 and p99 (1% low) frame times, process and physics times, memory, video memory, draw calls and the machine. `docs/PERFORMANCE.md` has the baseline.
+- `tools/release_check.sh` plays the exported build (run `tools/export.sh` first; templates: `tools/install_export_templates.sh`): host and client connect, every scripted dev run succeeds, the demo stays on the bank. `--window` adds a screenshot and perf. CI runs it on Linux (`release-check` workflow) when the export setup changes.
 - `test_release_safety.gd` checks three things:
   - every export preset excludes tests, tools, docs, GUT, `.smoke` and `.claude`;
   - the dev overlay and scenarios are installed only in debug builds;
