@@ -1,11 +1,18 @@
 class_name Hud
 extends Control
-## In-game HUD: status line (top left), heist banner (top centre), crosshair
-## dot (screen centre), the "Hold E" prompt with its progress bar, and the
-## secret corner (bottom left) with your objective or the saboteur's tasks.
+## In-game HUD: status line (top left), heist banner (top centre, at most 2
+## lines), heist stats (top right), crosshair dot (screen centre) with the
+## detection arcs around it (#225), the "Hold E" prompt with its progress bar,
+## and the secret corner (bottom left) with your objective or the saboteur's tasks.
 ## The game scene shows/hides the whole HUD via `visible` and feeds it text.
 
+const DetectionIndicatorScript := preload("res://scripts/ui/detection_indicator.gd")
+
+## The prompt's top edge, in pixels below the screen centre (the role card stays above it).
+const PROMPT_TOP := 40.0
+
 var _status: Label
+var _stats: Label
 var _banner: Label
 var _crosshair: ColorRect
 var _prompt: Label
@@ -35,6 +42,17 @@ func _ready() -> void:
 	_status.position = Vector2(16, 12)
 	add_child(_status)
 
+	# Heist stats (secured cash, cameras, vault...), top right, out of the banner.
+	_stats = _make_label(17)
+	_stats.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_stats.offset_left = -560
+	_stats.offset_right = -16
+	_stats.offset_top = 12
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_stats)
+
+	add_child(DetectionIndicatorScript.new())
+
 	_banner = _make_label(20)
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.offset_left = -400
@@ -60,7 +78,7 @@ func _ready() -> void:
 	_prompt.set_anchors_preset(Control.PRESET_CENTER)
 	_prompt.offset_left = -300
 	_prompt.offset_right = 300
-	_prompt.offset_top = 40
+	_prompt.offset_top = PROMPT_TOP
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_prompt)
 
@@ -114,6 +132,12 @@ func set_banner(text: String, alarm := false) -> void:
 	_banner.text = text
 	_banner.visible = text != ""
 	_banner.modulate = Palette.danger(Palette.enabled()) if alarm else Color.WHITE
+
+
+## Heist stats, top right. Empty text hides it.
+func set_stats(text: String) -> void:
+	_stats.text = text
+	_stats.visible = text != ""
 
 
 ## "Hold E — ..." under the crosshair. Empty text hides it; the bar shows while progress > 0.

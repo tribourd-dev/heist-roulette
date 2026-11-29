@@ -13,6 +13,10 @@ const COLOR_SABOTEUR := Palette.NORMAL_DANGER
 const CREW_TITLE := "You are CREW — pull off the heist, and watch your back."
 const SABOTEUR_TITLE := "You are the SABOTEUR — get the alarm tripped, then run out the clock."
 
+## The card's band, in pixels from the screen centre: above the crosshair, the
+## detection arcs and the "Hold E" prompt (#225), so it never covers them.
+const BAND_TOP := -262.0  # at 720p this clears a 2-line banner at the top
+const BAND_BOTTOM := -90.0
 const SPIN_TIME := 1.5   # the roulette flicker
 const SHOW_TIME := 5.0   # total time on screen
 const FADE_TIME := 0.5
@@ -64,8 +68,8 @@ func _ready() -> void:
 	band.set_anchors_preset(Control.PRESET_CENTER)
 	band.offset_left = -520
 	band.offset_right = 520
-	band.offset_top = -110
-	band.offset_bottom = 110
+	band.offset_top = BAND_TOP
+	band.offset_bottom = BAND_BOTTOM
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(band)
 
