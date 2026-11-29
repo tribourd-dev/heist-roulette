@@ -112,6 +112,9 @@ func build_target() -> void:
 	add_child(teller)
 	keyholder = teller
 
+	# Hostage area (#55): the corridor behind the counter.
+	_add_hostage_area(AABB(Vector3(-5.5, -1, -9.6), Vector3(4.5, 4, 2.6)))
+
 	# Customers in the hall (#54).
 	_add_civilian("Customer1", Vector3(-4, 0, -2.5), [Vector3(-2, 0, -4.2), Vector3(4, 0, -2.0)], Color(0.55, 0.4, 0.3))
 	_add_civilian("Customer2", Vector3(5, 0, -8.5), [Vector3(9, 0, -8.0), Vector3(3.5, 0, -7.5)], Color(0.35, 0.45, 0.55))

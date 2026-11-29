@@ -33,10 +33,10 @@ Click into the window, then:
 | Mouse | Look |
 | Shift | Sprint (not while carrying loot) |
 | Space | Jump (not while carrying loot) |
-| **E (hold)** | Use: pick up a tool or loot, crack the vault (drill), work the security panel (laptop), open the office door (lockpicks, or break it loudly), jam a camera (jammer), grab and escort the teller (keep holding), free a caught teammate, leave in the van |
-| **G** | Drop what you're holding (a tool or loot: one hand) |
+| **E (hold)** | Use: pick up a tool or loot, crack the vault (drill), work the security panel (laptop), open the office door (lockpicks, or break it loudly), jam a camera (jammer), grab and escort the teller (keep holding), grab, tie up or untie a civilian, free a caught teammate, leave in the van |
+| **G** | Drop what you're holding (a tool, loot or a dragged hostage: one hand) |
 | **Q** | Throw what you're holding where you're looking (it lands as a dropped bag; landing in the green zone doesn't secure it) |
-| **T (hold)** | Take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
+| **T (hold)** | Drag a tied civilian or tied teammate (G puts them down), or take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
 | Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
 | Esc | Pause (Resume / Leave game) |
 
@@ -51,6 +51,8 @@ Everyone starts **staging at the van**: guards are idle until the host holds E o
 **The Jewelry Store** (`jewelry`): the back yard gate is chained (**bolt cutters** cut it quietly, or force it loudly). The six **display cases** hold light jewelry bags that don't slow you down: the **glass cutter** opens a case quietly, while **smashing** one trips the alarm at once. The **safe** in the locked manager's office needs the **drill**, or grab the **manager** and walk him to it (15 s, trips the alarm). The front door on the east side is open, but in view of a camera.
 
 **Civilians** (customers, clerks, window-shoppers) don't mind you walking around empty-handed. But if one sees you **carrying a tool or loot, or grabbing someone**, a **!** fills over 1.5 s. When it's full they **run to the nearest guard** (**!!**), and reaching one sets off the alarm. Get out of sight before it fills, or catch them on the way. Once the alarm is on, they cower.
+
+**Hostages**: hold E on a civilian to grab them; while you hold them, a teammate can tie them up (3 s). Civilians cowering in the alarm can be tied by one person. A tied civilian can't report you. Press T to drag one (it fills your hand, G puts them down). Every tied civilian you bring into the red **HOSTAGES** zone (bank: behind the counter; jewelry: the stock room) adds **+10 s** to the police timer once the alarm is on, up to +30 s. Untying one there takes the 10 s back off.
 
 Guards build suspicion (**?**) when they see you; full suspicion or a camera spotting you sets off the **alarm**: guards chase and catch anyone they reach, and the police arrive in 90 s. Carrying loot makes you slower than a chasing guard — drop it (G) to outrun them. Caught teammates can be freed by holding E on them.
 

@@ -1,0 +1,391 @@
+class_name Hostages
+extends Node
+## Hostages (#55): grabbing, tying, untying and dragging civilians, dragging tied
+## players, and the hostage area that buys police time.
+## Rules: docs/superpowers/specs/2026-11-28-levels-hostages-design.md
+##
+## E (interaction provider, host-timed holds like restraints.gd):
+## - a free civilian: "Grab" (0.5 s, keep holding E). They follow you. Let go
+##   and they run to report (CASING) or panic (alarm).
+## - a held civilian (someone else is holding them) or one cowering in the alarm:
+##   "Tie them up" (3 s, one person).
+## - a tied civilian: "Untie them" (3 s, anyone: a deniable sabotage).
+## T on a tied civilian or tied player: drag them (heist.get_take/request_take_target).
+##   It uses your hand slot and carry speed; G puts them down.
+## While the police are coming, each tied civilian in the level's hostage area
+## adds BONUS seconds the first time (MAX_BONUS per heist); untying one that
+## counted takes BONUS back off, once. Tied players add no time.
+##
+## Created by heist.gd. Everything is decided on the host; drags and the bonus
+## are synced for the HUD and for dragged players (who move themselves).
+
+const NetUtil := preload("res://scripts/net_util.gd")
+
+const GRAB_TIME := 0.5
+const TIE_TIME := 3.0
+const UNTIE_TIME := 3.0
+const GRAB_RANGE := 2.0
+const ACTION_RANGE := 3.0
+const BREAK_RANGE := 4.0
+const FOLLOW_DISTANCE := 1.2
+const DRAG_SPEED := 3.4
+const BONUS := 10.0
+const MAX_BONUS := 30.0
+
+## The rules (heist.gd).
+var heist: Node
+
+# --- Synced (host -> everyone) ---------------------------------------------------
+## dragger peer id -> "civ:<name>" or "player:<id>"
+var drags := {}
+## Seconds added to the police timer this heist.
+var hostage_bonus := 0.0
+## actor peer id -> [kind, civilian name, progress 0..1] (HUD)
+var actions := {}
+
+# --- Host only ------------------------------------------------------------------------
+var _active := {}  # actor -> {kind, civ, t}
+var _counted: Array[String] = []
+var _penalized: Array[String] = []
+
+
+func _ready() -> void:
+	add_to_group("hostages")
+	add_to_group("interaction_providers")
+	NetUtil.add_sync(self, [".:drags", ".:hostage_bonus", ".:actions"])
+
+
+func reset() -> void:
+	drags = {}
+	actions = {}
+	hostage_bonus = 0.0
+	_active.clear()
+	_counted.clear()
+	_penalized.clear()
+
+
+# --- Queries (every peer) ---------------------------------------------------------------
+
+## What `peer` is dragging ("civ:<name>" / "player:<id>"), or "".
+func dragging(peer: int) -> String:
+	return drags.get(peer, "")
+
+
+## Who is dragging tied player `id`, or 0.
+func dragger_of_player(id: int) -> int:
+	for dragger in drags:
+		if drags[dragger] == "player:%d" % id:
+			return dragger
+	return 0
+
+
+## Where a dragged tied player moves this frame: toward `leader`, stopping
+## FOLLOW_DISTANCE short. Returns the step to take (Vector3.ZERO when close). Pure.
+static func follow_step(pos: Vector3, leader: Vector3, delta: float) -> Vector3:
+	var to := Vector3(leader.x - pos.x, 0.0, leader.z - pos.z)
+	var gap := to.length()
+	if gap <= FOLLOW_DISTANCE + 0.05:
+		return Vector3.ZERO
+	return to / gap * minf(DRAG_SPEED * 1.3 * delta, gap - FOLLOW_DISTANCE)
+
+
+# --- Interaction provider (E) -------------------------------------------------------------
+
+func get_interaction(target: String, peer: int) -> Dictionary:
+	if heist == null or not heist.is_active() or not target.begins_with("civ:") or not _free(peer):
+		return {}
+	var civ := _civ(target.substr(4))
+	if civ == null or _civ_dragger(civ) != 0:
+		return {}
+	var held_by := _holder_of(civ)
+	if held_by == peer:
+		return {}
+	match civ.cstate:
+		Civilian.CState.TIED:
+			return {"prompt": "Untie them", "time": UNTIE_TIME, "hold_action": "untie_civ:" + civ.name}
+		Civilian.CState.HELD, Civilian.CState.PANIC:
+			return {"prompt": "Tie them up", "time": TIE_TIME, "hold_action": "tie_civ:" + civ.name}
+	if dragging(peer) != "":
+		return {}
+	return {"prompt": "Grab the " + civ.role_name, "time": GRAB_TIME, "hold_action": "grab_civ:" + civ.name}
+
+
+## What the player holding E on a civilian should see: {prompt, progress} or {} when over.
+func hold_status(peer: int) -> Dictionary:
+	var a = actions.get(peer)
+	if a == null:
+		return {}
+	match a[0]:
+		"grab_civ":
+			if a[2] >= 1.0:
+				return {"prompt": "Holding them — keep holding E (someone can tie them up)", "progress": 0.0}
+			return {"prompt": "Grabbing…", "progress": a[2]}
+		"tie_civ":
+			return {"prompt": "Tying them up…", "progress": a[2]}
+		"untie_civ":
+			return {"prompt": "Untying…", "progress": a[2]}
+	return {}
+
+
+## Hostages have no one-shot E interactions (see hold_action).
+@rpc("any_peer", "call_local", "reliable")
+func request_interact(_target: String) -> void:
+	pass
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_action_start(kind: String, _target_id: int) -> void:
+	if multiplayer.is_server():
+		_start(_sender(), kind)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_action_end() -> void:
+	if multiplayer.is_server():
+		_end(_sender())
+
+
+# --- Dragging (T / G, via heist.gd) ----------------------------------------------------------
+
+## What T on `target` offers `peer`: {prompt, time} or {}.
+func get_drag(target: String, peer: int) -> Dictionary:
+	if heist == null or not heist.is_active() or not _free(peer):
+		return {}
+	if heist.carried_item(peer) != null or dragging(peer) != "" or drags.values().has(target):
+		return {}
+	if target.begins_with("civ:"):
+		var civ := _civ(target.substr(4))
+		if civ == null or civ.cstate != Civilian.CState.TIED:
+			return {}
+	elif target.begins_with("player:"):
+		var id := target.substr(7).to_int()
+		var r := _restraints()
+		if id == peer or r == null or not r.is_tied(id):
+			return {}
+	else:
+		return {}
+	return {"prompt": "Drag them", "time": 0.5}
+
+
+## Host: start dragging (already range-checked by heist.gd).
+func start_drag(peer: int, target: String) -> void:
+	if not get_drag(target, peer).is_empty():
+		drags[peer] = target
+		drags = drags.duplicate()  # reassign so the synchronizer sees the change
+
+
+## Host: put them down (G).
+func stop_drag(peer: int) -> void:
+	if drags.has(peer):
+		drags.erase(peer)
+		drags = drags.duplicate()
+
+
+# --- Host logic ---------------------------------------------------------------------------
+
+func _start(actor: int, kind: String) -> void:
+	var parts := kind.split(":", true, 1)
+	if parts.size() != 2:
+		return
+	var civ := _civ(parts[1])
+	if civ == null:
+		return
+	var offer := get_interaction("civ:" + civ.name, actor)
+	if offer.get("hold_action", "") != kind:
+		return
+	_active[actor] = {"kind": parts[0], "civ": civ.name, "t": 0.0, "done": false}
+
+
+func _end(actor: int) -> void:
+	var a = _active.get(actor)
+	if a == null:
+		return
+	_active.erase(actor)
+	if a.kind == "grab_civ" and a.done:
+		var civ := _civ(a.civ)
+		if civ != null and civ.cstate == Civilian.CState.HELD:
+			civ.set_held(0)
+	_publish_actions()
+
+
+func _physics_process(delta: float) -> void:
+	if multiplayer.is_server():
+		_host_step(delta)
+
+
+func _host_step(delta: float) -> void:
+	if heist == null or not heist.is_active():
+		if not _active.is_empty() or not drags.is_empty():
+			_active.clear()
+			drags = {}
+			_publish_actions()
+		return
+	for actor in _active.keys():
+		if not _step_action(actor, _active[actor], delta):
+			_end(actor)
+	_step_drags(delta)
+	_step_area()
+	_publish_actions()
+
+
+## One tick of a hold. False when it's over (refused, out of range, finished).
+func _step_action(actor: int, a: Dictionary, delta: float) -> bool:
+	var civ := _civ(a.civ)
+	var p: Node3D = heist.get_player(actor)
+	if civ == null or p == null or not _free(actor):
+		return false
+	var dist := _flat(p.global_position, civ.global_position)
+	match a.kind:
+		"grab_civ":
+			if a.done:
+				if dist > BREAK_RANGE or civ.cstate != Civilian.CState.HELD:
+					return false
+				civ.follow(p.global_position, delta)
+				return true
+			if dist > GRAB_RANGE:
+				return false
+			a.t += delta
+			if a.t >= GRAB_TIME:
+				a.done = true
+				civ.set_held(actor)
+				heist.heist_event.emit("civilian_grabbed", {"by": actor, "civilian": str(civ.name)})
+			return true
+		"tie_civ":
+			var can_tie: bool = (civ.cstate == Civilian.CState.HELD and _holder_of(civ) != actor) \
+				or civ.cstate == Civilian.CState.PANIC
+			if dist > ACTION_RANGE or not can_tie:
+				return false
+			a.t += delta
+			if a.t >= TIE_TIME:
+				var holder := _holder_of(civ)
+				if holder != 0:
+					_active.erase(holder)  # their grab is over: the hostage is tied
+				civ.set_tied(true)
+				heist.heist_event.emit("hostage_tied", {"by": actor, "civilian": str(civ.name)})
+				return false
+			return true
+		"untie_civ":
+			if dist > ACTION_RANGE or civ.cstate != Civilian.CState.TIED:
+				return false
+			a.t += delta
+			if a.t >= UNTIE_TIME:
+				_untie(civ, actor)
+				return false
+			return true
+	return false
+
+
+func _untie(civ: Civilian, by: int) -> void:
+	var n := str(civ.name)
+	if n in _counted and not n in _penalized and _in_area(civ.global_position):
+		_penalized.append(n)
+		heist.time_left = maxf(0.0, heist.time_left - BONUS)
+		heist.heist_event.emit("hostage_bonus", {"seconds": -BONUS})
+	for dragger in drags.keys():
+		if drags[dragger] == "civ:" + n:
+			stop_drag(dragger)
+	civ.set_tied(false)
+	heist.heist_event.emit("hostage_untied", {"by": by, "civilian": n})
+
+
+func _step_drags(delta: float) -> void:
+	for dragger in drags.keys():
+		var p: Node3D = heist.get_player(dragger)
+		var target: String = drags[dragger]
+		if p == null or not _free(dragger):
+			stop_drag(dragger)
+			continue
+		if target.begins_with("civ:"):
+			var civ := _civ(target.substr(4))
+			if civ == null or civ.cstate != Civilian.CState.TIED or _flat(p.global_position, civ.global_position) > BREAK_RANGE + 2.0:
+				stop_drag(dragger)
+				continue
+			civ.follow(p.global_position, delta)
+		else:
+			var id := target.substr(7).to_int()
+			var r := _restraints()
+			if heist.get_player(id) == null or r == null or not r.is_tied(id):
+				stop_drag(dragger)
+
+
+## While the police are coming: tied civilians in the hostage area buy time.
+func _step_area() -> void:
+	if not heist.is_alarm():
+		return
+	for civ in heist.get_civilians():
+		if not is_instance_valid(civ) or civ.cstate != Civilian.CState.TIED:
+			continue
+		var n := str(civ.name)
+		if n in _counted or not _in_area(civ.global_position):
+			continue
+		_counted.append(n)
+		var add := minf(BONUS, MAX_BONUS - hostage_bonus)
+		if add > 0.0:
+			hostage_bonus += add
+			heist.time_left += add
+			print("[heist] police negotiating: +%d s" % add)
+			heist.heist_event.emit("hostage_bonus", {"seconds": add})
+
+
+func _publish_actions() -> void:
+	var out := {}
+	for actor in _active:
+		var a: Dictionary = _active[actor]
+		var total := GRAB_TIME if a.kind == "grab_civ" else (TIE_TIME if a.kind == "tie_civ" else UNTIE_TIME)
+		out[actor] = [a.kind, a.civ, 1.0 if a.done else clampf(a.t / total, 0.0, 1.0)]
+	if out != actions:
+		actions = out
+
+
+# --- Helpers ---------------------------------------------------------------------------------
+
+func _civ(n: String) -> Civilian:
+	for c in heist.get_civilians():
+		if is_instance_valid(c) and c.name == n:
+			return c
+	return null
+
+
+## Who is holding (a finished grab) this civilian, or 0.
+func _holder_of(civ: Civilian) -> int:
+	for actor in _active:
+		var a: Dictionary = _active[actor]
+		if a.kind == "grab_civ" and a.done and a.civ == civ.name:
+			return actor
+	# Held by someone outside this node's grabs (tests, or set_held directly).
+	return -1 if civ.cstate == Civilian.CState.HELD else 0
+
+
+func _civ_dragger(civ: Civilian) -> int:
+	for dragger in drags:
+		if drags[dragger] == "civ:" + civ.name:
+			return dragger
+	return 0
+
+
+## Can `peer` act: not caught, held or tied, and not busy with another hold here.
+func _free(peer: int) -> bool:
+	if heist.is_cuffed(peer):
+		return false
+	var r := _restraints()
+	if r != null and (r.is_held(peer) or r.is_tied(peer)):
+		return false
+	return true
+
+
+func _in_area(pos: Vector3) -> bool:
+	var area: AABB = heist.level.hostage_area()
+	return area.size != Vector3.ZERO and area.has_point(Vector3(pos.x, area.get_center().y, pos.z))
+
+
+func _restraints() -> Node:
+	return get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
+
+
+func _sender() -> int:
+	var id := multiplayer.get_remote_sender_id()
+	return id if id != 0 else multiplayer.get_unique_id()
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))

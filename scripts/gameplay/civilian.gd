@@ -34,6 +34,8 @@ var heist: Node
 ## Points to wander between (the spawn point is home and the first stop).
 var wander: Array[Vector3] = []
 var color := Color(0.55, 0.45, 0.35)
+## What players call them: "Grab the customer".
+var role_name := "civilian"
 
 # --- Synced (host -> everyone) -----------------------------------------------------
 var cstate: int = CState.IDLE
@@ -131,6 +133,20 @@ func set_tied(tied: bool) -> void:
 		witness = 0.0
 	elif cstate == CState.TIED:
 		_let_go()
+
+
+## Host: walk toward `leader`, stopping FOLLOW_DISTANCE short (held or dragged).
+func follow(leader: Vector3, delta: float) -> void:
+	var step := Hostages.follow_step(global_position, leader, delta)
+	if step == Vector3.ZERO:
+		return
+	rotation.y = atan2(-step.x, -step.z)
+	if is_inside_tree() and can_process() and delta > 0.0:
+		velocity = step / delta
+		move_and_slide()
+		velocity = Vector3.ZERO
+	else:
+		global_position += step
 
 
 func is_restrained() -> bool:

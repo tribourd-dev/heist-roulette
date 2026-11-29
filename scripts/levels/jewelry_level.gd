@@ -126,6 +126,9 @@ func build_target() -> void:
 	_add_camera("CamFront", Vector3(14.5, 3.0, -14.0), deg_to_rad(140))
 	_add_camera("CamShowroom", Vector3(-9.6, 3.0, -11.6), deg_to_rad(-120))
 
+	# Hostage area (#55): the stock room.
+	_add_hostage_area(AABB(Vector3(-8.8, -1, -17.6), Vector3(6.4, 4, 5.2)))
+
 	# Civilians (#54): clerks and customers in the showroom, window-shoppers on the side street.
 	_add_civilian("Clerk1", Vector3(-3, 0, -5.4), [Vector3(3, 0, -5.4)], Color(0.15, 0.15, 0.2))
 	_add_civilian("Clerk2", Vector3(8, 0, -6.6), [Vector3(4, 0, -8.8)], Color(0.15, 0.15, 0.2))
