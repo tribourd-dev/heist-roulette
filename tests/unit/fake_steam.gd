@@ -36,6 +36,10 @@ var sent: Array = []  # every sendMessageToUser call, for assertions
 var accepted: Array = []  # acceptSessionWithUser calls
 var invite_dialogs: Array = []  # activateGameOverlayInviteDialog calls
 var global_config := {}  # setGlobalConfigValueInt32 calls
+var achievements := {}  # api name -> true (setAchievement)
+var store_calls := 0
+## Achievement names Steamworks knows (setAchievement fails for others); empty = all.
+var known_achievements: Array = []
 ## The app this user is playing (getFriendGamePlayed): ours unless a test says otherwise.
 var game_app_id := 480
 var current_lobby := 0
@@ -96,6 +100,22 @@ func receiveMessagesOnChannel(channel: int, max_messages: int) -> Array:
 
 func acceptSessionWithUser(remote_steam_id: int) -> bool:
 	accepted.append(remote_steam_id)
+	return true
+
+
+func setAchievement(name: String) -> bool:
+	if not known_achievements.is_empty() and not name in known_achievements:
+		return false
+	achievements[name] = true
+	return true
+
+
+func getAchievement(name: String) -> Dictionary:
+	return {"ret": true, "achieved": achievements.get(name, false)}
+
+
+func storeStats() -> bool:
+	store_calls += 1
 	return true
 
 
