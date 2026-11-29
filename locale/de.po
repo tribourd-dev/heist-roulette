@@ -13,6 +13,10 @@ msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw ·
 msgstr ""
 
 #, c-format
+msgid "%s %s (%d%%)\n%s"
+msgstr ""
+
+#, c-format
 msgid "%s (%d charges)"
 msgstr ""
 
@@ -208,6 +212,10 @@ msgstr "Tarnmuster"
 msgid "Camo jammer"
 msgstr "Tarn-Störsender"
 
+#, c-format
+msgid "Cancel the %s"
+msgstr ""
+
 msgid "Career Criminal"
 msgstr "Berufsverbrecher"
 
@@ -230,6 +238,9 @@ msgstr "Zivilist"
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
 msgstr "Saubere Flucht! Die Crew entkommt mit $%s."
+
+msgid "Cleaner"
+msgstr ""
 
 msgid "Clone a keycard and open a door with it yourself."
 msgstr "Kopiere eine Keycard und öffne selbst eine Tür damit."
@@ -583,6 +594,13 @@ msgstr "COUP GESCHEITERT"
 msgid "HEIST ROULETTE"
 msgstr "HEIST ROULETTE"
 
+msgid "HIRED HELP (host: hold E) — paid from the take"
+msgstr ""
+
+#, c-format
+msgid "HIRED: %s — %s"
+msgstr ""
+
 msgid "HOSTAGES"
 msgstr "GEISELN"
 
@@ -613,6 +631,13 @@ msgstr "Hey, du!"
 #, c-format
 msgid "Hint: %s"
 msgstr "Tipp: %s"
+
+#, c-format
+msgid "Hire the %s (%d%% of the take)"
+msgstr ""
+
+msgid "Hired help"
+msgstr ""
 
 msgid "Hm?"
 msgstr "Hm?"
@@ -695,6 +720,9 @@ msgstr "Ich bleib still, versprochen!"
 
 msgid "Inside Job"
 msgstr "Insiderjob"
+
+msgid "Inside man"
+msgstr ""
 
 msgid "Interface size"
 msgstr "Oberflächengröße"
@@ -1023,6 +1051,9 @@ msgstr "Weitergeben"
 
 msgid "Payout cap"
 msgstr "Auszahlungsgrenze"
+
+msgid "Phone tap"
+msgstr ""
 
 msgid "Photo Finish"
 msgstr "Fotofinish"
@@ -1455,6 +1486,9 @@ msgstr "Der Fahrer hat den Panikknopf gedrückt!"
 msgid "The host ended the game."
 msgstr "Der Host hat das Spiel beendet."
 
+msgid "The host hires help here"
+msgstr ""
+
 #, c-format
 msgid "The host turned us away (%s)"
 msgstr "Der Host hat uns abgewiesen (%s)"
@@ -1815,6 +1849,9 @@ msgstr "Geschäftsführer"
 msgid "mannequin"
 msgstr "Schaufensterpuppe"
 
+msgid "nothing goes on the security tapes"
+msgstr ""
+
 msgid "pit boss"
 msgstr "Pit Boss"
 
@@ -1827,6 +1864,12 @@ msgstr "Safe"
 
 msgid "teller"
 msgstr "Kassierer"
+
+msgid "the office or staff door starts unlocked"
+msgstr ""
+
+msgid "the pay phone starts cut"
+msgstr ""
 
 msgid "tied"
 msgstr "gefesselt"

@@ -19,8 +19,9 @@ const HIRES := {
 const ORDER: Array[String] = ["inside_man", "phone_tap", "cleaner"]
 const TOGGLE_TIME := 0.5
 const SIGN_X := 1.3
-const SIGN_Z0 := 9.0
-const SIGN_STEP := 1.2
+const SIGN_Z := 10.0
+const SIGN_TOP := 1.75
+const SIGN_STEP := 0.55
 
 var heist: Node
 
@@ -28,14 +29,22 @@ var heist: Node
 var hires := PackedStringArray()
 
 var _labels := {}  # id -> Label3D
+var _header: Label3D
 var _hired_level := ""
 
 
 func _ready() -> void:
 	add_to_group("interaction_providers")
 	NetUtil.add_sync(self, [".:hires"])
+	_header = Label3D.new()
+	_header.font_size = 30
+	_header.outline_size = 8
+	_header.modulate = Color(1, 0.85, 0.3)
+	_header.position = Vector3(SIGN_X + 0.04, SIGN_TOP + 0.45, SIGN_Z)
+	_header.rotation.y = deg_to_rad(90)
+	add_child(_header)
 	for i in ORDER.size():
-		_add_sign(ORDER[i], Vector3(SIGN_X, 1.2, SIGN_Z0 + SIGN_STEP * i))
+		_add_sign(ORDER[i], Vector3(SIGN_X, SIGN_TOP - SIGN_STEP * i, SIGN_Z))
 	if heist != null and heist.has_signal("heist_started"):
 		heist.heist_started.connect(apply)
 
@@ -153,12 +162,12 @@ func _add_sign(id: String, pos: Vector3) -> void:
 	area.set_meta("interact_id", "plan:" + id)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.1, 0.8, 1.0)
+	box.size = Vector3(0.1, 0.45, 2.4)
 	shape.shape = box
 	area.add_child(shape)
 	add_child(area)
 	var label := Label3D.new()
-	label.font_size = 26
+	label.font_size = 24
 	label.outline_size = 8
 	label.position = pos + Vector3(0.04, 0, 0)
 	label.rotation.y = deg_to_rad(90)  # readable from the east side
@@ -167,6 +176,9 @@ func _add_sign(id: String, pos: Vector3) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _header:
+		_header.visible = heist != null and heist.is_staging() and enabled()
+		_header.text = tr("HIRED HELP (host: hold E) — paid from the take")
 	for id in _labels:
 		var label: Label3D = _labels[id]
 		var show: bool = heist != null and heist.is_staging() and available(id)

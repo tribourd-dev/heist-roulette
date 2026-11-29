@@ -13,6 +13,10 @@ msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw ·
 msgstr ""
 
 #, c-format
+msgid "%s %s (%d%%)\n%s"
+msgstr ""
+
+#, c-format
 msgid "%s (%d charges)"
 msgstr ""
 
@@ -208,6 +212,10 @@ msgstr "迷彩"
 msgid "Camo jammer"
 msgstr "迷彩干扰器"
 
+#, c-format
+msgid "Cancel the %s"
+msgstr ""
+
 msgid "Career Criminal"
 msgstr "职业罪犯"
 
@@ -230,6 +238,9 @@ msgstr "平民"
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
 msgstr "干净利落！团伙带着 $%s 逃走了。"
+
+msgid "Cleaner"
+msgstr ""
 
 msgid "Clone a keycard and open a door with it yourself."
 msgstr "克隆一张门卡并亲自用它开门。"
@@ -583,6 +594,13 @@ msgstr "行动失败"
 msgid "HEIST ROULETTE"
 msgstr "HEIST ROULETTE"
 
+msgid "HIRED HELP (host: hold E) — paid from the take"
+msgstr ""
+
+#, c-format
+msgid "HIRED: %s — %s"
+msgstr ""
+
 msgid "HOSTAGES"
 msgstr "人质"
 
@@ -613,6 +631,13 @@ msgstr "喂，你！"
 #, c-format
 msgid "Hint: %s"
 msgstr "提示：%s"
+
+#, c-format
+msgid "Hire the %s (%d%% of the take)"
+msgstr ""
+
+msgid "Hired help"
+msgstr ""
 
 msgid "Hm?"
 msgstr "嗯？"
@@ -695,6 +720,9 @@ msgstr "我会保持安静的，我保证！"
 
 msgid "Inside Job"
 msgstr "内鬼得手"
+
+msgid "Inside man"
+msgstr ""
 
 msgid "Interface size"
 msgstr "界面大小"
@@ -1023,6 +1051,9 @@ msgstr "传过来"
 
 msgid "Payout cap"
 msgstr "收益上限"
+
+msgid "Phone tap"
+msgstr ""
 
 msgid "Photo Finish"
 msgstr "千钧一发"
@@ -1455,6 +1486,9 @@ msgstr "司机按下了紧急按钮！"
 msgid "The host ended the game."
 msgstr "房主结束了游戏。"
 
+msgid "The host hires help here"
+msgstr ""
+
 #, c-format
 msgid "The host turned us away (%s)"
 msgstr "房主拒绝了我们（%s）"
@@ -1815,6 +1849,9 @@ msgstr "经理"
 msgid "mannequin"
 msgstr "人体模型"
 
+msgid "nothing goes on the security tapes"
+msgstr ""
+
 msgid "pit boss"
 msgstr "赌场主管"
 
@@ -1827,6 +1864,12 @@ msgstr "保险箱"
 
 msgid "teller"
 msgstr "柜员"
+
+msgid "the office or staff door starts unlocked"
+msgstr ""
+
+msgid "the pay phone starts cut"
+msgstr ""
 
 msgid "tied"
 msgstr "被绑"
