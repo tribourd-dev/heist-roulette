@@ -51,6 +51,10 @@ func _bank_with_player(pos: Vector3) -> CharacterBody3D:
 
 func test_level_prompt_reaches_player_through_routing() -> void:
 	var me := _bank_with_player(Vector3(-8, 0.1, -20.4))  # just south of the security panel
+	var heist = get_tree().get_first_node_in_group("heist")
+	for t in heist.get_tools():
+		if t.tool_id == "laptop":
+			t.carried_by = me.name.to_int()  # the panel needs the laptop (#43)
 	await wait_physics_frames(2)
 	me._update_interaction(0.016, true)
 	assert_eq(me.interact_prompt, "Hold E — Disable security cameras")

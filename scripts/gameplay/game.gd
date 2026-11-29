@@ -242,18 +242,27 @@ func _player_outcomes() -> Array:
 func _dev_heist_run() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var me = _players.get_node("1")
+	# [tool to fetch from the van rack first ("" = none), target, where to stand]
 	var steps := [
-		["panel", Vector3(-8, 0.1, -20.5)],
-		["vault", Vector3(8, 0.1, -12.8)],
-		["item:Loot2", Vector3(9, 0.1, -19.5)],
+		["laptop", "panel", Vector3(-8, 0.1, -20.5)],
+		["drill", "vault", Vector3(8, 0.1, -12.8)],
+		["", "item:Loot2", Vector3(9, 0.1, -19.5)],
 	]
 	for s in steps:
-		me.global_position = s[1]
+		if _heist.carried_item(1) != null:
+			_heist.request_drop()  # one free hand
+		if s[0] != "":
+			for t in _heist.get_tools():
+				if t.tool_id == s[0]:
+					me.global_position = Vector3(t.global_position.x - 1.0, 0.1, t.global_position.z)
+					await get_tree().physics_frame
+					_heist.request_interact("item:" + t.name)
+		me.global_position = s[2]
 		await get_tree().physics_frame
 		await get_tree().physics_frame
-		_heist.request_interact(s[0])
-		print("[dev] %s -> cameras_on=%s vault_open=%s carrying=%s" % [
-			s[0], _heist.cameras_on, _heist.vault_open, _heist.carried_bag(1) != null])
+		_heist.request_interact(s[1])
+		print("[dev] %s (holding %s) -> cameras_on=%s vault_open=%s carrying=%s" % [
+			s[1], s[0] if s[0] != "" else "-", _heist.cameras_on, _heist.vault_open, _heist.carried_bag(1) != null])
 	me.global_position = Vector3(0, 0.1, 5.5)
 	await get_tree().create_timer(0.3).timeout
 	print("[dev] at van -> cash=$%d carrying=%s" % [_heist.cash, _heist.carried_bag(1) != null])
