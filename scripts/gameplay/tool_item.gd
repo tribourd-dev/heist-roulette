@@ -7,18 +7,25 @@ var tool_id := "drill"
 ## Synced. Jammer only: seconds until it can be used again (#45). It belongs to the
 ## item, so handing the jammer over keeps the recharge.
 var recharge_left := 0.0
+## Synced. Consumables (EMP, smoke): 1 until thrown, then spent until Play again.
+var charges := 1
+## Synced. Keycard cloner: a card is loaded (from a staff member) and not used yet.
+var card := false
 
 var _mat: StandardMaterial3D
 var _skinned := false
 
 
 func extra_sync() -> Array[String]:
-	return [".:recharge_left"]
+	return [".:recharge_left", ".:charges", ".:card"]
 
 
 func reset() -> void:
 	super()
 	recharge_left = 0.0
+	charges = 1
+	card = false
+	visible = true
 
 
 func _physics_process(delta: float) -> void:
@@ -30,6 +37,8 @@ func _physics_process(delta: float) -> void:
 ## Tool skins (#78) only change how it looks in *your* hands.
 func _process(delta: float) -> void:
 	super(delta)
+	if is_consumable():
+		visible = charges > 0
 	if _mat == null:
 		return
 	var mine := carried_by != 0 and carried_by == multiplayer.get_unique_id()
@@ -41,12 +50,28 @@ func _process(delta: float) -> void:
 	_mat.metallic = look.get("metal", 0.0)
 
 
+func is_consumable() -> bool:
+	return tool_id in Tools.CONSUMABLES
+
+
+## A spent consumable is gone until Play again.
+func is_pickable() -> bool:
+	return super.is_pickable() and not (is_consumable() and charges <= 0)
+
+
+func _on_landed() -> void:
+	if is_consumable() and charges > 0 and thrown_by != 0 and heist != null:
+		charges = 0
+		heist.spawn_effect(tool_id, global_position, thrown_by)
+
+
 func pickup_prompt() -> String:
 	return "Pick up " + Tools.name_of(tool_id)
 
 
 func describe() -> String:
-	return Tools.name_of(tool_id).to_lower()
+	var n := Tools.name_of(tool_id).to_lower()
+	return n + " (card loaded)" if card else n
 
 
 func _build_visual() -> void:
@@ -61,8 +86,9 @@ func _build_visual() -> void:
 
 	var tag := Label3D.new()
 	tag.text = Tools.name_of(tool_id)
-	tag.font_size = 40
-	tag.outline_size = 10
+	tag.font_size = 32
+	tag.outline_size = 8
+	tag.visibility_range_end = 4.0  # only up close: ten labels at once are unreadable
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.position.y = 0.3
 	add_child(tag)

@@ -113,6 +113,13 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - Odd seeds mirror the target. Every `Level` helper applies `_m()`, and level scripts placing nodes by hand must use it too.
   - `Level.choice(name, n)` picks the other options. Bank: 2 guard route sets × 2 loot spreads. Jewelry: 2 routes × 3 jackpot cases.
   - The results show "Layout N (mirrored) · Tier".
+- **Four new tools** (10 on the rack, in two rows):
+  - **Keycard cloner**: hold E (2 s) on a *staff* civilian who isn't watching you to load a card. A loaded card opens one `KeycardDoor` (1 s, quiet). Without one you can force the door (3 s, loud), or a keyholder opens it.
+  - **Hydraulic spreader**: opens the Depot's trucks (#83).
+  - **EMP**: thrown with Q. Within 6 m, cameras are jammed and a `LaserGrid` goes dark for 20 s.
+  - **Smoke**: thrown with Q. A 5 m cloud for 15 s that guards, cameras and civilians can't see through.
+  - The EMP and smoke are one use each until Play again. The effects are synced in `heist.effects`.
+- **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
 ## 6. Progression (meta)
 

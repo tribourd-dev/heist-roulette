@@ -211,11 +211,12 @@ func _add_loot(n: String, pos: Vector3, value: int, kind: String, light := false
 
 
 ## A civilian (#54) who wanders between `pos` and the `wander` points.
-func _add_civilian(n: String, pos: Vector3, wander: Array[Vector3], color: Color) -> void:
+func _add_civilian(n: String, pos: Vector3, wander: Array[Vector3], color: Color, staff := false) -> void:
 	var c = CivilianScript.new()
 	c.name = n
 	c.heist = heist
 	c.color = color
+	c.staff = staff
 	c.role_name = n.rstrip("0123456789").to_lower()  # "Customer1" -> "customer"
 	var route: Array[Vector3] = [_m(pos)]
 	for w in wander:
@@ -244,6 +245,18 @@ func _add_hostage_area(area: AABB) -> void:
 	label.position = Vector3(c.x, 0.05, c.z)
 	label.rotation.x = deg_to_rad(-90)  # painted on the floor
 	add_child(label)
+
+
+## A laser grid (M9) across `area` (floor box; mirrored like everything else).
+func _add_laser_grid(n: String, area: AABB) -> Node3D:
+	if mirrored:
+		area.position.x = -(area.position.x + area.size.x)
+	var grid = load("res://scripts/gameplay/obstacles/laser_grid.gd").new()
+	grid.name = n
+	grid.heist = heist
+	grid.area = area
+	add_child(grid)
+	return grid
 
 
 func _add_alarm_light(pos: Vector3) -> void:

@@ -72,7 +72,7 @@ static func alarm_source(reason: String) -> String:
 	var r := reason.to_lower()
 	if r == "":
 		return "none"
-	for key in ["guard", "camera", "teller", "manager", "civilian", "case", "door"]:
+	for key in ["guard", "camera", "teller", "manager", "civilian", "case", "laser", "door"]:
 		if key in r:
 			return key
 	return "other"

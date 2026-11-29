@@ -54,6 +54,11 @@ Everyone starts **staging at the van**: guards are idle until the host holds E o
 
 **Every heist is a little different.** The tier sign under the job board sets the difficulty (Easy, Normal or Hard: detection speed, police timer, an extra guard on Hard, the payout). Each Play again picks a new **layout**: other guard routes, where the best loot is, and sometimes the whole target mirrored left to right. The results screen shows the layout number; replay one with `--seed=N`.
 
+**More tools** (on the second row of the rack):
+- The **keycard cloner** copies a staff member's card if you get close without them seeing you; the card opens one keycard door.
+- The **EMP** and the **smoke grenade** are thrown with Q. The EMP blacks out cameras and lasers nearby for 20 s; the smoke hides you from guards, cameras and civilians for 15 s.
+- The **hydraulic spreader** is for armoured trucks.
+
 **Civilians** (customers, clerks, window-shoppers) don't mind you walking around empty-handed. But if one sees you **carrying a tool or loot, or grabbing someone**, a **!** fills over 1.5 s. When it's full they **run to the nearest guard** (**!!**), and reaching one sets off the alarm. Get out of sight before it fills, or catch them on the way. Once the alarm is on, they cower.
 
 **Hostages**: hold E on a civilian to grab them; while you hold them, a teammate can tie them up (3 s). Civilians cowering in the alarm can be tied by one person. A tied civilian can't report you. Press T to drag one (it fills your hand, G puts them down). Every tied civilian you bring into the red **HOSTAGES** zone (bank: behind the counter; jewelry: the stock room) adds **+10 s** to the police timer once the alarm is on, up to +30 s. Untying one there takes the 10 s back off.
