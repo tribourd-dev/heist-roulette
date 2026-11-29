@@ -44,6 +44,26 @@ func display_name() -> String:
 	return I18n.pack("Ironclad Depot")  # translated where shown
 
 
+## The job (#227): one marked crate in the loaded truck, the office, the break
+## room, and the GPS tracker on the gate booth (an action).
+func jobs() -> Array[Dictionary]:
+	var truck_front := Vector3(0, 0, -18.5)
+	for id: String in obstacles:
+		var o = obstacles[id]
+		if o is ArmoredTruck and o.loaded:
+			truck_front = Vector3(o.global_position.x, 0, o.global_position.z + 1.5)
+	return [
+		{"id": "marked_crate", "name": "The marked crate", "where": "in the loaded truck", "kind": "crate",
+			"pos": truck_front, "value": CRATE_VALUE, "light": false, "crate": "Crate0"},
+		{"id": "manifest", "name": "The route manifest", "where": "office", "kind": "item",
+			"pos": _m(Vector3(9, 0.25, -26)), "value": 0, "light": true},
+		{"id": "driver_keys", "name": "The driver's keys", "where": "break room", "kind": "item",
+			"pos": _m(Vector3(15, 0.25, -26)), "value": 0, "light": true},
+		{"id": "gps_tracker", "name": "The GPS tracker", "where": "the gate booth", "kind": "action",
+			"pos": _m(Vector3(5.6, 0, -3)), "value": 0, "light": true, "action": "Pull the GPS tracker"},
+	]
+
+
 ## The police assault (#226): over the east and west fences, and the office.
 func police_entries() -> Array[Vector3]:
 	return [_m(Vector3(18.5, 0, -8)), _m(Vector3(-18.5, 0, -8)), _m(Vector3(10, 0, -22))]

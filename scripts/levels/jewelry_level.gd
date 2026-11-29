@@ -57,6 +57,21 @@ func display_name() -> String:
 	return I18n.pack("Lumière Jewellers")  # translated where shown
 
 
+## The job (#227): the stock room, the manager's office, the marked case (the
+## Star: cut it, don't smash it) and a courier's package out on the side street.
+func jobs() -> Array[Dictionary]:
+	return [
+		{"id": "tiara", "name": "The tiara", "where": "stock room", "kind": "item",
+			"pos": _m(Vector3(-6, 0.25, -16)), "value": 0, "light": true},
+		{"id": "client_list", "name": "The client list", "where": "manager's office", "kind": "item",
+			"pos": _m(Vector3(3, 0.25, -16.5)), "value": 0, "light": true},
+		{"id": "star", "name": "The Star", "where": "the marked display case", "kind": "case",
+			"pos": _m(CASE_SPOTS[1] + Vector3(0, 0, 0.9)), "value": 0, "light": true, "case": "case:1"},
+		{"id": "courier", "name": "The courier's package", "where": "outside the front door", "kind": "item",
+			"pos": _m(Vector3(11.5, 0.25, -10)), "value": 0, "light": true},
+	]
+
+
 ## The police assault (#226): in through the front door, and the stock room.
 func police_entries() -> Array[Vector3]:
 	return [_m(Vector3(9.0, 0, -10)), _m(Vector3(-8, 0, -16))]

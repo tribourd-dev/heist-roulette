@@ -59,6 +59,12 @@ func get_takedown(target: String, peer: int) -> Dictionary:
 	if npc != null and p != null and npc is Civilian and npc.can_frisk() \
 			and _flat(p.global_position, npc.global_position) <= BRUTE_RANGE:
 		return {"prompt": "Frisk them", "kind": "frisk", "time": FRISK_TIME, "hint": "Someone here carries a phone"}
+	# The job (#227): frisk the key card off the job's guard, out cold or held up.
+	var job = heist.get_job() if heist.has_method("get_job") else null
+	if npc != null and p != null and job != null and job.current.get("kind", "") == "frisk" \
+			and npc.name == job.current.get("guard", "") and npc.is_out() and not job.frisked() \
+			and _flat(p.global_position, npc.global_position) <= BRUTE_RANGE:
+		return {"prompt": "Frisk him", "kind": "frisk_guard", "time": FRISK_TIME}
 	if npc == null or p == null or not _can_be_taken_down(npc):
 		return {}
 	var d := _flat(p.global_position, npc.global_position)
@@ -74,7 +80,7 @@ func hold_status(peer: int) -> Dictionary:
 	var a = actions.get(peer)
 	if a == null:
 		return {}
-	if a[0] == "frisk":
+	if a[0] == "frisk" or a[0] == "frisk_guard":
 		return {"prompt": "Frisking…", "progress": a[2]}
 	if a[0] == "silent":
 		return {"prompt": "Taking them down…", "progress": a[2]}
@@ -116,7 +122,7 @@ func _host_step(delta: float) -> void:
 		var a: Dictionary = _active[actor]
 		var info := get_takedown(a.target, actor)
 		# Still possible, and (for a silent one) still unseen.
-		if info.is_empty() or info.kind != a.kind and (a.kind == "silent" or a.kind == "frisk" or info.kind == "frisk"):
+		if info.is_empty() or info.kind != a.kind and (a.kind in ["silent", "frisk", "frisk_guard"] or info.kind in ["frisk", "frisk_guard"]):
 			_active.erase(actor)
 			continue
 		a.t += delta
@@ -124,6 +130,8 @@ func _host_step(delta: float) -> void:
 			_active.erase(actor)
 			if a.kind == "frisk":
 				_frisk(actor, a.target)
+			elif a.kind == "frisk_guard":
+				_frisk_guard(actor, a.target)
 			else:
 				_take_down(actor, a.target, a.kind == "silent")
 	_publish()
@@ -159,11 +167,18 @@ func _frisk(actor: int, target: String) -> void:
 	heist.heist_event.emit("frisked", {"by": actor, "civilian": str(c.name), "found": found})
 
 
+## Host: frisked the job's guard (#227): the key card drops at his feet.
+func _frisk_guard(actor: int, target: String) -> void:
+	var g := _npc(target)
+	if g != null and heist.get_job():
+		heist.get_job().drop_frisk_item(g, actor)
+
+
 static func _time_of(kind: String) -> float:
 	match kind:
 		"silent":
 			return SILENT_TIME
-		"frisk":
+		"frisk", "frisk_guard":
 			return FRISK_TIME
 	return BRUTE_TIME
 

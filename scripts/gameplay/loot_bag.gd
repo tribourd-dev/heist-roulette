@@ -12,10 +12,38 @@ var kind := "vault"
 var light := false
 ## Starts behind an obstacle; Play again locks it again.
 var starts_locked := false
+## The job's item (#227): securing it does the job. Set before it's added.
+var job := false
 
 # Synced
 var secured := false
 var locked := false
+
+
+func _ready() -> void:
+	super._ready()
+	if job:
+		_add_job_tag()
+
+
+## Make this bag the job's item (#227): the marked case's jewels, the marked crate.
+func mark_job() -> void:
+	job = true
+	if is_inside_tree() and not has_node("JobTag"):
+		_add_job_tag()
+
+
+func _add_job_tag() -> void:
+	if true:  # a gold JOB tag over the job's item (#227)
+		var tag := Label3D.new()
+		tag.name = "JobTag"
+		tag.text = tr("JOB")
+		tag.position.y = 0.55
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.font_size = 36
+		tag.outline_size = 8
+		tag.modulate = Color(1, 0.8, 0.2)
+		add_child(tag)
 
 
 func reset() -> void:
@@ -29,6 +57,9 @@ func is_pickable() -> bool:
 
 
 func pickup_prompt() -> String:
+	if job and value <= 0:  # the job's item (#227): name it, it's worth nothing on its own
+		var j = heist.get_job() if heist.has_method("get_job") else null
+		return tr("Grab the job: %s") % tr(str(j.current.get("name", ""))) if j else tr("Grab the job")
 	return (tr("Grab jewelry ($%s)") if kind == "jewelry" else tr("Grab loot ($%s)")) % heist.money(value)
 
 

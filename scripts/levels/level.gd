@@ -396,6 +396,13 @@ func surface_at(point: Vector3) -> String:
 	return OUTDOOR_SURFACE
 
 
+## The job (#227): this level's four jobs, each
+## {id, name, where, kind, pos, value, light} (+ guard for "frisk"), `pos` mirrored.
+## None by default (training).
+func jobs() -> Array[Dictionary]:
+	return []
+
+
 ## Where officers come in during the police assault (#226): floor points, already
 ## mirrored, at least 12 m from the van's green zone. None by default (training).
 func police_entries() -> Array[Vector3]:

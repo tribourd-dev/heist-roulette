@@ -64,7 +64,7 @@ func test_jewelry_is_registered_after_the_bank() -> void:
 
 
 func test_jewelry_brief_and_tasks() -> void:
-	assert_eq(heist.brief(), JewelryLevel.BRIEF)
+	assert_eq(heist.brief().slice(1), JewelryLevel.BRIEF, "after the job's line (#227)")
 	for line in JewelryLevel.BRIEF:
 		for id in Tools.DEFS:
 			assert_false(Tools.name_of(id).to_lower() in line.to_lower(), "'%s' names a tool" % line)
@@ -81,7 +81,7 @@ func test_cases_safe_and_bags() -> void:
 	assert_true(heist.level.obstacles.has("safe"))
 	assert_true(heist.level.obstacles.has("panel"), "the generic laptop panel")
 	assert_true(heist.level.obstacles.has("office_door"), "the generic locked door")
-	assert_eq(heist.level.bags.size(), 8, "6 case bags + 2 in the safe")
+	assert_eq(heist.level.bags.filter(func(b): return b.name != "JobItem").size(), 8, "6 case bags + 2 in the safe (plus the job's item, #227)")
 
 
 # --- The gate ---------------------------------------------------------------------

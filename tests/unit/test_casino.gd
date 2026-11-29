@@ -33,7 +33,7 @@ func _id() -> int:
 func test_registered_third() -> void:
 	assert_eq(Levels.ORDER[2], "casino")
 	assert_eq(heist.level.display_name(), "The Golden Ace")
-	assert_eq(heist.brief(), CasinoLevel.BRIEF)
+	assert_eq(heist.brief().slice(1), CasinoLevel.BRIEF, "after the job's line (#227)")
 
 
 func test_layout_pieces() -> void:
@@ -48,7 +48,7 @@ func test_layout_pieces() -> void:
 			staff += 1
 	assert_eq(staff, 2, "the dealers carry keycards")
 	assert_eq(heist.level.cameras.size(), 3)
-	assert_eq(heist.level.bags.size(), 6, "4 in the cage + 2 count carts")
+	assert_eq(heist.level.bags.filter(func(b): return b.name != "JobItem").size(), 6, "4 in the cage + 2 count carts (plus the job's item, #227)")
 
 
 func test_count_room_lasers_and_the_panel() -> void:

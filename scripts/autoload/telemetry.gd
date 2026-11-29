@@ -20,7 +20,7 @@ const SentryBackend := preload("res://scripts/autoload/sentry_backend.gd")
 const PERSONAL_KEYS := ["user", "ip_address", "server_name", "username", "email"]
 ## The only keys a heist stats event may carry.
 const STATS_KEYS := ["level", "difficulty", "players", "saboteur", "winner", "duration_s",
-	"alarm_source", "cash", "objectives_done", "objectives_total", "assault"]
+	"alarm_source", "cash", "objectives_done", "objectives_total", "assault", "job", "job_done"]
 
 ## The crash service backend (see above), or null.
 var backend: Object = null

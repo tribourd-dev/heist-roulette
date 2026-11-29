@@ -26,13 +26,13 @@ func _line(result: Dictionary, prefix: String) -> int:
 func test_a_bust_pays_a_consolation_not_a_job_done() -> void:
 	var r := Progression.payout(A, _ctx({"state": 4}))  # heist.gd State.FAILED
 	assert_eq(_line(r, "Consolation"), 500)
-	assert_eq(_line(r, "Job done"), 0, "no 'job done' after a bust")
+	assert_eq(_line(r, "Heist finished"), 0, "no 'heist finished' after a bust")
 
 
 func test_crew_split_the_take() -> void:
 	var r := Progression.payout(A, _ctx())
 	assert_eq(_line(r, "Your cut"), 4000)
-	assert_eq(_line(r, "Job done"), 500)
+	assert_eq(_line(r, "Heist finished"), 500)
 	assert_eq(r.total, 4500)
 	assert_true(r.won)
 
@@ -177,4 +177,50 @@ func test_payout_context_from_a_finished_heist() -> void:
 	assert_eq(ctx.cash, 9000)
 	assert_eq(ctx.objective_id, "ghost")
 	assert_true(ctx.objective_done)
-	assert_eq(Progression.payout(A, ctx).total, 4500 + Objectives.get_def("ghost").payout + 500)
+	assert_true(ctx.job_exists, "the bank has a job (#227)")
+	assert_false(ctx.job_done)
+	assert_eq(Progression.payout(A, ctx).total, 4500 / 2 + Objectives.get_def("ghost").payout + 500, "the job wasn't done: half the take")
+
+
+# --- The job (#227) ---
+
+func test_job_done_pays_bonus_to_escapees() -> void:
+	var r := Progression.payout(A, _ctx({"job_exists": true, "job_done": true, "job_name": "The tiara"}))
+	assert_eq(_line(r, "The job"), Progression.JOB_BONUS, "escaped: the bonus")
+	assert_eq(_line(r, "Your cut"), 4000, "the full take")
+	var hard := Progression.payout(A, _ctx({"job_exists": true, "job_done": true, "payout_mult": 1.5}))
+	assert_eq(_line(hard, "The job"), int(Progression.JOB_BONUS * 1.5))
+	var left := Progression.payout(A, _ctx({"job_exists": true, "job_done": true, "escaped_ids": [B, C]}))
+	assert_eq(_line(left, "The job"), 0, "left behind: no bonus")
+
+
+func test_job_missed_halves_the_take() -> void:
+	var r := Progression.payout(A, _ctx({"cash": 10000, "crew_ids": [A, B], "escaped_ids": [A, B], "job_exists": true, "job_done": false}))
+	assert_eq(_line(r, "Your cut (the job wasn't done: half)"), 2500)
+
+
+func test_missed_and_left_behind_multiply() -> void:
+	var r := Progression.payout(A, _ctx({"cash": 12000, "escaped_ids": [B, C], "job_exists": true, "job_done": false}))
+	assert_eq(_line(r, "Your cut"), 1000, "a quarter of the 4000 share")
+
+
+func test_no_job_no_change() -> void:
+	var with := Progression.payout(A, _ctx({"job_exists": false}))
+	var without := Progression.payout(A, _ctx())
+	assert_eq(with.lines, without.lines)
+
+
+func test_heist_finished_label() -> void:
+	var r := Progression.payout(A, _ctx())
+	assert_eq(_line(r, "Heist finished"), Progression.JOB_DONE)
+	assert_eq(_line(r, "Job done"), 0, "renamed: not confused with the job (#227)")
+
+
+func test_failed_heist_with_job_done_pays_like_failed() -> void:
+	var failed := Progression.payout(A, _ctx({"state": FAILED}))
+	var failed_job := Progression.payout(A, _ctx({"state": FAILED, "job_exists": true, "job_done": true}))
+	assert_eq(failed_job.lines, failed.lines, "no take, no bonus")
+
+
+func test_saboteur_payout_unchanged_by_the_job() -> void:
+	assert_eq(Progression.payout(S, _ctx({"job_exists": true, "job_done": false})).lines, Progression.payout(S, _ctx()).lines)

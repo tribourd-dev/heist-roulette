@@ -43,6 +43,21 @@ func display_name() -> String:
 	return I18n.pack("The Golden Ace")  # translated where shown
 
 
+## The job (#227): past the lasers in the count room, the staff room lockers,
+## inside the cash cage, and the security office desk.
+func jobs() -> Array[Dictionary]:
+	return [
+		{"id": "chip_plates", "name": "Chip plates", "where": "count room", "kind": "item",
+			"pos": _m(Vector3(14, 0.25, -22)), "value": 0, "light": true},
+		{"id": "marker", "name": "The high-roller's marker", "where": "staff room lockers", "kind": "item",
+			"pos": _m(Vector3(-4.4, 0.25, -20)), "value": 0, "light": true},
+		{"id": "cage_ledger", "name": "The cage ledger", "where": "cash cage", "kind": "item",
+			"pos": _m(Vector3(15.5, 0.25, -3.5)), "value": 0, "light": true},
+		{"id": "rigged_deck", "name": "The rigged deck", "where": "security office", "kind": "item",
+			"pos": _m(Vector3(-11, 1.15, -19)), "value": 0, "light": true},
+	]
+
+
 ## The police assault (#226): the staff door and the security office (the main
 ## entrance is too close to the van).
 func police_entries() -> Array[Vector3]:
