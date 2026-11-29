@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Headless session-rule checks (#63), over ENet:
+#   A. Spectator: a client that joins a running heist spectates and has no body.
+#   B. Client drop: two clients join at staging, the heist starts, one quits
+#      mid-heist; the host deals all three and carries on without errors.
+# Logs go to .smoke/session/. Exits 0 on pass, 1 on fail.
+set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+GODOT_BIN="$(godot_bin)" || exit 1
+godot_import "$GODOT_BIN" || exit 1
+
+out="$REPO_ROOT/.smoke/session"
+rm -rf "$out"
+mkdir -p "$out"
+failed=0
+pass() { echo "PASS $1"; }
+fail() { echo "FAIL $1"; failed=1; }
+run() {  # run LOG ARGS... (each instance quits itself; timeout is a safety net)
+	local log="$1"; shift
+	run_with_timeout 30 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- "$@" > "$log" 2>&1
+}
+client_id() { grep -oE 'Connected! My id: [0-9]+' "$1" | head -n 1 | grep -oE '[0-9]+$' || true; }
+no_errors() { ! grep -qE "SCRIPT ERROR|Parse Error" "$@"; }
+
+# --- A. Spectator ------------------------------------------------------------------
+run "$out/a_host.log" --host --start-heist --saboteur=none --log --quit-after=10 &
+host_pid=$!
+sleep 2
+run "$out/a_client.log" --join --log --quit-after=7
+wait "$host_pid"
+cid="$(client_id "$out/a_client.log")"
+if [[ -n "$cid" ]] && grep -q "\[session\] spectating" "$out/a_client.log"; then
+	pass "mid-heist joiner spectates (id $cid)"
+else
+	fail "mid-heist joiner didn't log '[session] spectating'"
+fi
+if [[ -n "$cid" ]] && ! grep -q "player=$cid " "$out/a_host.log"; then
+	pass "spectator has no body on the host"
+else
+	fail "spectator got a Player node on the host"
+fi
+if grep -q "\[roles\] my role" "$out/a_client.log"; then
+	fail "spectator was dealt a role"
+else
+	pass "spectator got no role"
+fi
+no_errors "$out/a_host.log" "$out/a_client.log" && pass "A: no script errors" || fail "A: script errors"
+
+# --- B. Client drop mid-heist ---------------------------------------------------------
+run "$out/b_host.log" --host --start-heist-in=4 --log --quit-after=14 &
+host_pid=$!
+sleep 1.5
+run "$out/b_c1.log" --join --start-at=20,12 --log --quit-after=12 &
+c1_pid=$!
+sleep 0.5
+run "$out/b_c2.log" --join --start-at=22,12 --log --quit-after=7  # drops ~3 s into the heist
+wait "$c1_pid" "$host_pid"
+c2="$(client_id "$out/b_c2.log")"
+sab="$(grep -oE '\[roles\] saboteur=-?[0-9]+' "$out/b_host.log" | head -n 1 | grep -oE -- '-?[0-9]+$' || true)"
+if [[ -n "$sab" && "$sab" != "-1" ]]; then
+	pass "heist dealt between 3 players (saboteur picked)"
+else
+	fail "deal didn't include both staging joiners (saboteur=${sab:-none})"
+fi
+if [[ -n "$c2" ]] && grep -q "Player $c2 left" "$out/b_host.log"; then
+	pass "host saw the client leave mid-heist"
+else
+	fail "host never logged the client leaving"
+fi
+# The host keeps running the heist after the drop: position lines after the leave.
+after="$(awk -v id="$c2" 'found && /\[pos\]/ {n++} $0 ~ "Player " id " left" {found=1} END {print n+0}' "$out/b_host.log")"
+if [[ "$after" -ge 2 ]]; then
+	pass "host carried on after the drop"
+else
+	fail "host stopped after the drop"
+fi
+no_errors "$out/b_host.log" "$out/b_c1.log" "$out/b_c2.log" && pass "B: no script errors" || fail "B: script errors"
+
+if [[ $failed -ne 0 ]]; then
+	for f in "$out"/*.log; do echo "===== $(basename "$f") ====="; cat "$f"; done
+	echo "SESSION CHECK FAILED"
+	exit 1
+fi
+echo "SESSION CHECK PASSED"

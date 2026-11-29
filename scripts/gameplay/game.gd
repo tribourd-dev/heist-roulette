@@ -22,6 +22,8 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 @onready var _pause: PauseMenu = $UI/PauseMenu
 @onready var _results: ResultsScreen = $UI/ResultsScreen
 @onready var _role_card: RoleCard = $UI/RoleCard
+@onready var _session: Session = $Session
+@onready var _spectator_cam: SpectatorCamera = $SpectatorCamera
 
 var _last_state := -1
 var _log_timer := 0.0
@@ -44,6 +46,7 @@ func _ready() -> void:
 	if roles:
 		roles.role_received.connect(_on_role_received)
 		roles.reveal_received.connect(_results.set_reveal)
+	_spectator_cam.players_root = _players
 	Network.apply_dev_args()
 
 
@@ -95,6 +98,8 @@ func _on_session_started() -> void:
 		_spawn_player(1)
 		if Network.dev_start_heist:
 			_heist.start_heist()
+		elif Network.dev_start_heist_in > 0.0:
+			get_tree().create_timer(Network.dev_start_heist_in).timeout.connect(_heist.start_heist)
 		if Network.dev_heist_run:
 			_dev_heist_run()
 		if Network.dev_tools_run:
@@ -115,12 +120,14 @@ func _on_session_ended() -> void:
 
 
 func _on_peer_connected(id: int) -> void:
-	if multiplayer.is_server():
+	# Joining mid-heist makes you a spectator: no body until back at the van (#63).
+	if multiplayer.is_server() and not _session.admit(id):
 		_spawn_player(id)
 
 
 func _on_peer_disconnected(id: int) -> void:
 	if multiplayer.is_server():
+		_session.remove(id)
 		var p := _players.get_node_or_null(str(id))
 		if p:
 			p.queue_free()
@@ -156,7 +163,11 @@ func _process(delta: float) -> void:
 		_players.get_child_count(), Network.MAX_PLAYERS,
 	])
 	var banner := ""
-	if _heist.is_staging():
+	if _session.is_spectator(my_id):
+		var watching: Node = _players.get_node_or_null(str(_spectator_cam.target()))
+		banner = "SPECTATING %s — click to switch · you can talk to other spectators" % (
+			watching.display_name() if watching else "…")
+	elif _heist.is_staging():
 		banner = HeistScript.staging_banner(_players.get_child_count(), Network.MAX_PLAYERS, multiplayer.is_server(), _heist.brief())
 	elif _heist.is_active():
 		banner = _banner_text(my_id)
@@ -194,6 +205,10 @@ func _on_heist_state_changed(new_state: int) -> void:
 	if new_state == HeistScript.State.STAGING:
 		_hud.clear_secret()  # no stale role from the last heist
 		_role_card.hide_card()
+		if multiplayer.is_server():
+			for id in _session.take_spectators():  # spectators join the crew at the van
+				if id in multiplayer.get_peers():
+					_spawn_player(id)
 	if ended:
 		_pause.hide()
 		_results.show_result(new_state == HeistScript.State.ESCAPED, multiplayer.is_server())

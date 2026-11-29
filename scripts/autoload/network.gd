@@ -51,6 +51,13 @@ var dev_saboteur := NOT_FORCED
 ## From --net-delay: extra milliseconds added to every received movement update.
 var dev_net_delay_ms := 0.0
 
+## Why the last session ended on the host's side: "bye" (the host left or the
+## connection closed) or "timeout" (the host went silent; set by the Steam
+## transport, #61). "" for anything else. Read by the main menu.
+var host_end_reason := ""
+## From --start-heist-in=SECONDS: (host) start the heist that long after hosting.
+var dev_start_heist_in := 0.0
+
 var _in_session := false
 
 
@@ -64,6 +71,7 @@ func _ready() -> void:
 
 ## Start hosting. The host is also a player (peer id 1).
 func host_game(port: int = DEFAULT_PORT) -> Error:
+	host_end_reason = ""
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(port, MAX_PLAYERS - 1)
 	if err != OK:
@@ -75,6 +83,7 @@ func host_game(port: int = DEFAULT_PORT) -> Error:
 
 
 func join_game(address: String, port: int = DEFAULT_PORT) -> Error:
+	host_end_reason = ""
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(address, port)
 	if err != OK:
@@ -98,10 +107,20 @@ func is_online() -> bool:
 		and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 
+## The main menu's message for host_end_reason.
+static func host_end_message(reason: String) -> String:
+	match reason:
+		"bye":
+			return "The host ended the game."
+		"timeout":
+			return "Lost connection to the host."
+	return ""
+
+
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": ""}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -139,6 +158,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.saboteur = -1 if who == "none" else who.to_int()
 		elif arg.begins_with("--net-delay="):
 			result.net_delay = maxf(0.0, arg.get_slice("=", 1).to_float())
+		elif arg.begins_with("--start-heist-in="):
+			result.start_heist_in = maxf(0.0, arg.get_slice("=", 1).to_float())
 	return result
 
 
@@ -153,6 +174,7 @@ func apply_dev_args() -> void:
 	dev_tools_run = args.tools_run
 	dev_level = args.level
 	dev_start_heist = args.start_heist
+	dev_start_heist_in = args.start_heist_in
 	dev_saboteur = args.saboteur
 	dev_net_delay_ms = args.net_delay
 	if args.shot != "":
@@ -192,5 +214,6 @@ func _on_connection_failed() -> void:
 
 
 func _on_server_disconnected() -> void:
+	host_end_reason = "bye"
 	leave_game()
 	server_disconnected.emit()

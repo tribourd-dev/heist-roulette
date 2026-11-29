@@ -58,6 +58,16 @@ func build_reveal(winner: String) -> Dictionary:
 
 # --- Pure helpers (unit-tested) --------------------------------------------------
 
+## The peers a heist is dealt between: everyone connected except spectators, sorted.
+static func deal_ids(all_ids: Array[int], spectators: PackedInt32Array) -> Array[int]:
+	var ids: Array[int] = []
+	for id in all_ids:
+		if not id in spectators:
+			ids.append(id)
+	ids.sort()
+	return ids
+
+
 ## What one peer is told about its own role. Never anything about anyone else.
 static func payload_for(peer: int, deal: Dictionary, level_id: String) -> Dictionary:
 	if peer != -1 and deal.get("saboteur", -1) == peer:
@@ -100,10 +110,11 @@ static func reveal_from(deal: Dictionary, left_ids: Array, winner: String) -> Di
 func _on_heist_started() -> void:
 	if not multiplayer.is_server():
 		return
-	var ids: Array[int] = [multiplayer.get_unique_id()]
+	var all_ids: Array[int] = [multiplayer.get_unique_id()]
 	for peer in multiplayer.get_peers():
-		ids.append(peer)
-	ids.sort()
+		all_ids.append(peer)
+	var session := get_tree().get_first_node_in_group("session")
+	var ids := deal_ids(all_ids, session.spectators if session else PackedInt32Array())
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	_deal = deal_with(ids, Network.dev_saboteur, rng, _objective_ids())
@@ -129,10 +140,9 @@ func _on_heist_ended(outcome: Dictionary) -> void:
 	_clear()
 
 
-func _on_peer_connected(peer: int) -> void:
-	# Joined mid-heist: crew with no objective.
-	if multiplayer.is_server() and not _deal.is_empty():
-		_send_role(peer, payload_for(peer, {}, _level_id()))
+func _on_peer_connected(_peer: int) -> void:
+	# Joining mid-heist makes you a spectator (Session, #63): no role at all.
+	pass
 
 
 func _on_peer_disconnected(peer: int) -> void:
