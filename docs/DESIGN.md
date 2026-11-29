@@ -38,6 +38,17 @@ Rules:
 - Mid-heist **Accuse**: once per heist the crew can vote to "cuff" someone. Wrong vote = penalty.
 - **The Reveal** screen is the hero moment: wheels re-spin dramatically, objectives flip one by one. Design this for clips.
 
+### M3 implementation notes (the draw)
+
+- Pool and draw live in `scripts/gameplay/objectives.gd` (`Objectives`, pure/static, unit-tested). Objectives are written against what the M2 bank can observe.
+- **Saboteur**: in a game with 2+ players, 60% chance (`SABOTEUR_CHANCE`) that one random player is the Saboteur; otherwise nobody is. Never more than one, and a solo player never is.
+- **Everyone else**: Loyal vs Chaos at 2:1, giving roughly the 60/30 split. No objective is dealt twice in one game.
+- **Pool**:
+  - Loyal ($1.5k–2.5k): crack the vault yourself; secure 2 bags yourself; escape with no alarm; disable the cameras yourself; whole crew escapes.
+  - Chaos ($2k–3k + cosmetic token): set off the alarm; secure the most valuable bag; grab both cash drawers; get caught then freed by a teammate.
+  - Saboteur ($8k, only if not voted out): crew escapes with < $10k; heist fails; vault never cracked.
+- The draw takes a seeded `RandomNumberGenerator`, so the host can reproduce a game's draw from its seed.
+
 ## 5. Heist structure
 
 - **Vaults** are built from hand-authored room chunks (entrance, security office, corridors, vault, escape route) assembled procedurally.
