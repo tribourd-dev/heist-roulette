@@ -96,6 +96,37 @@ func _ready() -> void:
 		_camera.current = false
 
 
+var _trim: MeshInstance3D
+
+
+## A band in the player's own colour, so everyone stays easy to tell apart
+## whatever outfit they wear, and a trim band some outfits show (#78).
+func _add_bands() -> void:
+	var band := MeshInstance3D.new()
+	band.name = "ColourBand"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.415
+	cyl.bottom_radius = 0.415
+	cyl.height = 0.12
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color_for_peer(name.to_int())
+	cyl.material = mat
+	band.mesh = cyl
+	band.position.y = 1.15
+	add_child(band)
+	_trim = MeshInstance3D.new()
+	_trim.name = "TrimBand"
+	var t := CylinderMesh.new()
+	t.top_radius = 0.418
+	t.bottom_radius = 0.418
+	t.height = 0.05
+	_trim.mesh = t
+	_trim.material_override = StandardMaterial3D.new()
+	_trim.position.y = 0.6
+	_trim.visible = false
+	add_child(_trim)
+
+
 ## " [12]" for a rank-12 player, or "" before their profile arrives.
 func rank_tag() -> String:
 	var r: int = public_profile.get("rank", 0)
@@ -112,6 +143,9 @@ func _add_profile_sync() -> void:
 	sync.replication_config = cfg
 	sync.set_multiplayer_authority(name.to_int())
 	add_child(sync)
+	sync.synchronized.connect(_apply_cosmetics)
+	sync.delta_synchronized.connect(_apply_cosmetics)
+	_add_bands()
 	if is_multiplayer_authority():
 		_publish_profile()
 		Profile.changed.connect(_publish_profile)
@@ -119,7 +153,93 @@ func _add_profile_sync() -> void:
 
 ## Owner: share our rank (and later cosmetics) with everyone.
 func _publish_profile() -> void:
-	public_profile = {"rank": Profile.rank()}
+	public_profile = {"rank": Profile.rank(), "mask": Profile.data.equipped.get("mask", "mask_plain"),
+		"outfit": Profile.data.equipped.get("outfit", "outfit_charcoal")}
+	_apply_cosmetics()
+
+
+## Mask and outfit from public_profile (#78), on every peer. Programmer art:
+## the M7 character work replaces these meshes behind the same ids.
+var _applied_look := ""
+
+
+func _apply_cosmetics() -> void:
+	var key := "%s|%s" % [public_profile.get("mask", ""), public_profile.get("outfit", "")]
+	if key == _applied_look or not is_inside_tree():
+		return
+	_applied_look = key
+	var outfit := Unlocks.get_def(public_profile.get("outfit", ""))
+	if not outfit.is_empty():
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = outfit.look.color
+		mat.metallic = outfit.look.get("metal", 0.0)
+		if outfit.look.get("glow", 0.0) > 0.0:
+			mat.emission_enabled = true
+			mat.emission = outfit.look.color
+			mat.emission_energy_multiplier = outfit.look.glow
+		_body.material_override = mat
+		_trim.visible = outfit.look.has("trim")
+		if outfit.look.has("trim"):
+			(_trim.material_override as StandardMaterial3D).albedo_color = outfit.look.trim
+	var mask := Unlocks.get_def(public_profile.get("mask", ""))
+	if not mask.is_empty():
+		apply_mask_look(_mask, mask.look)
+
+
+## Builds a mask's mesh, material and extras on `mesh_node`. Static so the Locker
+## preview can reuse it.
+static func apply_mask_look(mesh_node: MeshInstance3D, look: Dictionary) -> void:
+	for c in mesh_node.get_children():
+		c.queue_free()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = look.get("color", Color.BLACK)
+	mat.metallic = look.get("metal", 0.0)
+	mat.roughness = 0.25 if look.get("metal", 0.0) > 0.5 else 0.8
+	if look.get("glow", 0.0) > 0.0:
+		mat.emission_enabled = true
+		mat.emission = look.color
+		mat.emission_energy_multiplier = look.glow
+	var m: Mesh
+	match look.get("shape", "box"):
+		"sphere":
+			var s := SphereMesh.new()
+			s.radius = 0.2
+			s.height = 0.3
+			m = s
+		"prism":
+			var p := PrismMesh.new()
+			p.size = Vector3(0.45, 0.3, 0.3)
+			m = p
+		_:
+			var b := BoxMesh.new()
+			b.size = Vector3(0.5, 0.18, 0.3)
+			m = b
+	(m as PrimitiveMesh).material = mat
+	mesh_node.mesh = m
+	if look.has("nose"):
+		var nose := SphereMesh.new()
+		nose.radius = 0.04
+		nose.height = 0.08
+		_extra(mesh_node, nose, look.nose, Vector3(0, -0.02, -0.18))
+	if look.get("eyes", false):
+		for x in [-0.1, 0.1]:
+			var eye := BoxMesh.new()
+			eye.size = Vector3(0.07, 0.05, 0.02)
+			_extra(mesh_node, eye, Color(0.05, 0.05, 0.05), Vector3(x, 0.02, -0.155))
+	if look.get("crown", false):
+		var crown := PrismMesh.new()
+		crown.size = Vector3(0.4, 0.18, 0.25)
+		_extra(mesh_node, crown, look.color, Vector3(0, 0.18, 0))
+
+
+static func _extra(parent: Node3D, mesh: PrimitiveMesh, color: Color, pos: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mesh.material = mat
+	mi.mesh = mesh
+	mi.position = pos
+	parent.add_child(mi)
 
 
 func display_name() -> String:

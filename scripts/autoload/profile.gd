@@ -107,6 +107,48 @@ func apply_heist(result: Dictionary) -> Dictionary:
 	return summary
 
 
+## Buys `id` (#78) if rank and cash allow (Unlocks.can_buy) and saves.
+func buy(id: String) -> bool:
+	if Unlocks.can_buy(data, id) != "":
+		return false
+	data.cash = int(data.cash) - int(Unlocks.get_def(id).price)
+	data.owned.append(id)
+	save_profile()
+	changed.emit()
+	return true
+
+
+## Equips an owned item. Tool skins toggle (one per tool); the rest replace the slot.
+func equip(id: String) -> bool:
+	var d := Unlocks.get_def(id)
+	if d.is_empty() or not id in data.owned:
+		return false
+	if d.kind == "tool_skin":
+		var skins: Array = data.equipped.get("tool_skins", [])
+		if id in skins:
+			skins.erase(id)  # unequip
+		else:
+			for other in skins.duplicate():  # one skin per tool
+				if Unlocks.get_def(other).get("look", {}).get("tool", "") == d.look.tool:
+					skins.erase(other)
+			skins.append(id)
+		data.equipped.tool_skins = skins
+	else:
+		data.equipped[d.kind] = id
+	save_profile()
+	changed.emit()
+	return true
+
+
+func is_equipped(id: String) -> bool:
+	var d := Unlocks.get_def(id)
+	if d.is_empty():
+		return false
+	if d.kind == "tool_skin":
+		return id in data.equipped.get("tool_skins", [])
+	return data.equipped.get(d.kind, "") == id
+
+
 ## The local player's crew rank.
 func rank() -> int:
 	return Progression.rank_for(int(data.get("xp", 0)))

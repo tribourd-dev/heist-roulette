@@ -43,6 +43,7 @@ var van_door: Area3D
 var keyholder: Node3D
 
 var _nav: NavigationRegion3D
+var _van: StaticBody3D
 var _hostage_area := AABB()
 var _materials := {}
 
@@ -104,7 +105,7 @@ func build() -> void:
 ## target "van") and the green zone (heist.gd's VAN_ZONE).
 func _build_street() -> void:
 	_box(_nav, "Ground", Vector3(0, -0.25, -6), Vector3(60, 0.5, 50), C_GROUND)
-	_box(_nav, "Van", Vector3(0, 1.25, 10), Vector3(2.4, 2.1, 5), Color(0.85, 0.85, 0.88))
+	_van = _box(_nav, "Van", Vector3(0, 1.25, 10), Vector3(2.4, 2.1, 5), Color(0.85, 0.85, 0.88))
 	for wx in [-1.1, 1.1]:
 		for wz in [8.5, 11.5]:
 			_visual_box(self, Vector3(wx, 0.35, wz), Vector3(0.4, 0.7, 0.8), Color(0.08, 0.08, 0.08))
@@ -121,6 +122,17 @@ func _build_street() -> void:
 	van_door.add_child(door_shape)
 	add_child(van_door)
 	_visual_box(self, Vector3(0, 0.02, 5.8), Vector3(5.0, 0.02, 3.6), Color(0.2, 0.9, 0.3, 0.35))
+
+
+## The van's paint (#78): the host's equipped van colour.
+func paint_van(color: Color) -> void:
+	if _van == null:
+		return
+	for c in _van.get_children():
+		if c is MeshInstance3D:
+			var m := StandardMaterial3D.new()
+			m.albedo_color = color
+			(c as MeshInstance3D).material_override = m
 
 
 func _add_guard(n: String, route: Array[Vector3]) -> void:
