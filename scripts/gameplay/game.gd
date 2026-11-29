@@ -330,6 +330,8 @@ func _stats_text() -> String:
 		parts.append(tr("Safe: %s") % (tr("OPEN") if obstacles.safe.open else tr("LOCKED")))
 	if _heist.get_hostages() != null and _heist.get_hostages().hostage_bonus > 0.0:
 		parts.append(tr("Hostages: +%d s") % int(_heist.get_hostages().hostage_bonus))
+	if _heist.get_job() != null and _heist.get_job().stat_line() != "":
+		parts.append(_heist.get_job().stat_line())  # the job (#227)
 	return "\n".join(parts)
 
 

@@ -12,10 +12,25 @@ var kind := "vault"
 var light := false
 ## Starts behind an obstacle; Play again locks it again.
 var starts_locked := false
+## The job's item (#227): securing it does the job. Set before it's added.
+var job := false
 
 # Synced
 var secured := false
 var locked := false
+
+
+func _ready() -> void:
+	super._ready()
+	if job:  # a gold JOB tag over the job's item (#227)
+		var tag := Label3D.new()
+		tag.text = tr("JOB")
+		tag.position.y = 0.55
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.font_size = 36
+		tag.outline_size = 8
+		tag.modulate = Color(1, 0.8, 0.2)
+		add_child(tag)
 
 
 func reset() -> void:

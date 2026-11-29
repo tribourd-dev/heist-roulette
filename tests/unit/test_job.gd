@@ -56,3 +56,68 @@ func test_bank_lists_four_jobs() -> void:
 	for j in jobs:
 		for k in ["id", "name", "where", "kind", "pos", "value", "light"]:
 			assert_true(j.has(k), "%s has %s" % [j.get("id", "?"), k])
+
+
+# --- Task 2: job items and "done" ---
+
+func _job_bag() -> Node3D:
+	return heist.get_job().bag
+
+
+func test_job_bag_spawns_where_the_job_says() -> void:
+	var bag := _job_bag()
+	assert_not_null(bag)
+	assert_true(bag.job)
+	assert_true(bag.light)
+	assert_eq(bag.value, 0)
+	assert_lt(bag.global_position.distance_to(heist.get_job().current.pos), 0.5)
+	assert_true(bag in heist._bags, "the rules see it like any loot")
+
+
+func test_securing_the_job_bag_marks_done() -> void:
+	heist.start_heist()
+	watch_signals(heist)
+	var bag := _job_bag()
+	bag.carried_by = multiplayer.get_unique_id()
+	heist._secure(bag)
+	assert_true(heist.get_job().done)
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["job_done", {"by": multiplayer.get_unique_id(), "job": "deposit_box"}])
+	assert_eq(heist.cash, 0, "worth nothing on its own")
+
+
+func test_job_bag_obeys_loot_rules() -> void:
+	heist.start_heist()
+	var bag := _job_bag()
+	assert_true(bag.is_pickable())
+	bag.carried_by = multiplayer.get_unique_id()
+	assert_false(bag.is_pickable(), "one carrier at a time")
+	bag.carried_by = 0
+	assert_true(bag.is_pickable(), "dropped: anyone can pick it up again")
+
+
+func test_saboteur_secures_job_it_counts() -> void:
+	heist.start_heist()
+	var bag := _job_bag()
+	bag.carried_by = 7  # whoever carries it, the job is the crew's
+	heist._secure(bag)
+	assert_true(heist.get_job().done)
+
+
+func test_play_again_resets_the_job() -> void:
+	heist.start_heist()
+	var bag := _job_bag()
+	bag.carried_by = multiplayer.get_unique_id()
+	heist._secure(bag)
+	heist.restart_heist()
+	assert_false(heist.get_job().done)
+	assert_false(_job_bag().secured)
+
+
+func test_stat_and_result_lines() -> void:
+	var job: Job = heist.get_job()
+	assert_eq(job.stat_line(), "Job: ✗")
+	job.done = true
+	assert_eq(job.stat_line(), "Job: ✓")
+	heist.start_heist()
+	heist._end(HeistScript.State.ESCAPED, I18n.pack("test"))
+	assert_string_contains(I18n.show(heist.result_text), "The job: The marked deposit box ✓")

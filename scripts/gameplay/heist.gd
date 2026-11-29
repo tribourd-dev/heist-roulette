@@ -256,6 +256,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append_array(_negotiation.banner_lines())
 	if _surprises != null:
 		out.append_array(_surprises.banner_lines())
+	if _job != null:
+		out.append_array(_job.banner_lines())  # the job is off (#227)
 	return out
 
 
@@ -1019,6 +1021,8 @@ func reset_state() -> void:
 		_skill.drills = {}
 	if _police:
 		_police.reset()
+	if _job:
+		_job.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1126,6 +1130,8 @@ func _escape() -> void:
 func _end(new_state: int, text: String) -> void:
 	state = new_state
 	result_text = "%s\n%s" % [text, layout_packed()]
+	if _job and _job.result_line() != "":
+		result_text += "\n" + _job.result_line()  # the job (#227)
 	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids})
 	print("[heist] END (%s, winner %s): %s" % [State.keys()[new_state], winner, text])
 	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner})
@@ -1172,6 +1178,8 @@ func _secure(bag) -> void:
 		most = maxi(most, b.value)
 	heist_event.emit("bag_secured", {"by": carrier, "bag": str(bag.name), "kind": bag.kind,
 		"value": bag.value, "max_value": most})
+	if bag.get("job") == true and _job:
+		_job.mark_done(carrier)  # the job's item (#227)
 
 
 func _sender() -> int:
