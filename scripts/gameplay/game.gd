@@ -147,7 +147,7 @@ func _process(delta: float) -> void:
 	if _heist.state != _last_state:
 		_on_heist_state_changed(_heist.state)
 
-	_hud.set_status("%s  ·  %d/%d crew  ·  E use · G drop · Shift sprint · Esc pause" % [
+	_hud.set_status("%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause" % [
 		"Hosting" if multiplayer.is_server() else "Connected",
 		_players.get_child_count(), Network.MAX_PLAYERS,
 	])
@@ -216,7 +216,7 @@ func _banner_text(my_id: int) -> String:
 	else:
 		var bag = _heist.carried_bag(my_id)
 		if bag != null:
-			lines.append("Carrying $%s — bring it to the green zone by the van  (G to drop)" % HeistScript.money(bag.value))
+			lines.append("Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)" % HeistScript.money(bag.value))
 	return "\n".join(lines)
 
 

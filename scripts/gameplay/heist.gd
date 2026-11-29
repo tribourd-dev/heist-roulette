@@ -31,6 +31,8 @@ const VAULT_CRACK_TIME := 6.0
 const PANEL_HACK_TIME := 4.0
 const FREE_TIME := 3.0
 const START_TIME := 1.0
+const THROW_SPEED := 8.0  # along the view direction
+const THROW_LIFT := 2.5   # extra upward kick, for an arc
 const WALL_H := 3.5
 const WALL_T := 0.3
 ## Players standing in this box (behind the van) count as "in the van".
@@ -203,7 +205,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return {"prompt": "Leave in the van (everyone in the green zone escapes)", "time": 2.0}
 	if target.begins_with("bag:"):
 		var bag = _bag_by_name(target.substr(4))
-		if bag == null or bag.carried_by != 0 or bag.secured or carried_bag(peer) != null:
+		if bag == null or bag.carried_by != 0 or bag.secured or bag.flying or carried_bag(peer) != null:
 			return {}
 		return {"prompt": "Grab loot ($%s)" % money(bag.value), "time": 0.35}
 	if target.begins_with("player:"):
@@ -271,6 +273,29 @@ func request_drop() -> void:
 	var p := get_player(sender)
 	if bag != null and p != null:
 		_drop_bag(bag, p.global_position - p.global_basis.z * 0.8)
+
+
+## Throw the bag you're carrying where you're looking. The host aims with the
+## thrower's synced head (yaw from the body, pitch from Head) and simulates the
+## flight in loot_bag.gd. A thrown bag that lands in the green zone is *not*
+## secured: only carrying it in does that.
+@rpc("any_peer", "call_local", "reliable")
+func request_throw() -> void:
+	if not multiplayer.is_server() or not is_active():
+		return
+	var sender := _sender()
+	var bag = carried_bag(sender)
+	var p := get_player(sender)
+	if bag == null or p == null:
+		return
+	var head := p.get_node_or_null("Head") as Node3D
+	var aim: Node3D = head if head != null else p
+	var forward := -aim.global_basis.z
+	var start := aim.global_position + forward * 0.6
+	if head == null:
+		start += Vector3.UP * 1.5
+	bag.launch(start, forward * THROW_SPEED + Vector3.UP * THROW_LIFT)
+	heist_event.emit("bag_thrown", {"by": sender, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
 
 
 # --- Host-only rule changes ------------------------------------------------------

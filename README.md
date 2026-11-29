@@ -35,6 +35,7 @@ Click into the window, then:
 | Space | Jump (not while carrying loot) |
 | **E (hold)** | Use: crack vault, disable cameras, grab loot, free a caught teammate, leave in the van |
 | **G** | Drop the loot you're carrying |
+| **Q** | Throw the loot you're carrying where you're looking (it lands as a dropped bag; landing in the green zone doesn't secure it) |
 | Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
 | Esc | Pause (Resume / Leave game) |
 

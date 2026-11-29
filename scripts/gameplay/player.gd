@@ -192,6 +192,8 @@ func _physics_process(delta: float) -> void:
 	_update_interaction(delta, controls_active)
 	if controls_active and carrying and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
+	elif controls_active and carrying and Input.is_action_just_pressed("throw"):
+		_heist.request_throw.rpc_id(1)
 
 	# Restrained: say so on the HUD, and Space struggles while held.
 	if tied:
