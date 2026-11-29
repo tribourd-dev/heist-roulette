@@ -56,6 +56,15 @@ func _build_ui() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(_status)
 
+	# The save system recovered a corrupt profile (#76): say so once, here.
+	if Profile.warning != "":
+		var warn := Label.new()
+		warn.text = Profile.warning
+		warn.modulate = Color(1, 0.75, 0.3)
+		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		warn.autowrap_mode = TextServer.AUTOWRAP_WORD
+		box.add_child(warn)
+
 
 func _on_host_pressed() -> void:
 	var err := Network.host_game()
