@@ -56,6 +56,14 @@ func _build_ui() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(_status)
 
+	# Whether online play through Steam is possible right now (#125).
+	var steam_line := Label.new()
+	steam_line.text = SteamService.status_line()
+	steam_line.modulate = Color(0.75, 0.8, 0.9)
+	steam_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	steam_line.add_theme_font_size_override("font_size", 14)
+	box.add_child(steam_line)
+
 	# The save system recovered a corrupt profile (#76): say so once, here.
 	if Profile.warning != "":
 		var warn := Label.new()

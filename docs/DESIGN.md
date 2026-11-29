@@ -116,7 +116,8 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 | Area | Choice |
 |------|--------|
 | Engine | Godot 4.7, GDScript |
-| Networking | Host-authoritative, `MultiplayerSynchronizer` / RPCs. ENet for dev, GodotSteam P2P for release — both behind `Network` autoload |
+| Networking | Host-authoritative, `MultiplayerSynchronizer` / RPCs. ENet for LAN/dev/CI; Steam (our own `SteamPeer` over Steam Networking Messages, relayed) for online — both behind `Network` autoload |
+| GodotSteam | **GDExtension 4.24** (Steamworks SDK 1.65), pinned in `addons/godotsteam/` via Git LFS (`addons/godotsteam/VERSION`). Only `SteamService` touches it. App ID 480 (Spacewar) until we have our own |
 | Lobby | Steam lobbies + friend invites (GodotSteam) |
 | Procgen | Room-chunk graph with seeded RNG (seed shared by host so all clients build the same map) |
 | Testing | GUT unit tests for objectives/procgen; multiple local instances for netcode |

@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Network="*res://scripts/autoload/network.gd"
+SteamService="*res://scripts/autoload/steam_service.gd"
 Profile="*res://scripts/autoload/profile.gd"
 
 [display]
