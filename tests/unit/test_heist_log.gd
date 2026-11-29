@@ -31,6 +31,9 @@ func test_alarm_source_from_reason() -> void:
 	assert_eq(HeistLog.alarm_source("A guard spotted the crew!"), "guard")
 	assert_eq(HeistLog.alarm_source("A security camera spotted the crew!"), "camera")
 	assert_eq(HeistLog.alarm_source("The teller hit the panic button!"), "teller")
+	assert_eq(HeistLog.alarm_source("The manager hit the panic button!"), "manager")
+	assert_eq(HeistLog.alarm_source("A civilian alerted security!"), "civilian")
+	assert_eq(HeistLog.alarm_source("A display case alarm went off!"), "case")
 	assert_eq(HeistLog.alarm_source(""), "none")
 	assert_eq(HeistLog.alarm_source("Something new happened"), "other")
 

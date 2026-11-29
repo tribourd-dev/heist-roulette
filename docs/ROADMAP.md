@@ -92,7 +92,7 @@ The workflow in [`CLAUDE.md`](../CLAUDE.md) applies to everything: claim, branch
    - Docs/README/CLAUDE.md are updated if controls, flags or rules changed.
    - Anything visual has a `--shot` screenshot in the PR.
    - Anything networked has been run with 2+ local instances.
-3. **Playtests**: one scheduled crew playtest per milestone, plus whenever an epic's gameplay lands. Notes go in a `type:design` issue comment. Bugs become `bug` issues.
+3. **Playtests**: one scheduled crew playtest per milestone, plus whenever an epic's gameplay lands. Run them from [`docs/qa/test-plan.md`](qa/test-plan.md) (per-feature cases, the release regression checklist, the bug-bash process). Notes go in a `type:design` issue comment. Bugs become `bug` issues.
 4. **Bugs**: label `bug`, plus a priority in the title: **P0** (crash/blocker: fix before anything else, per the main-is-red rule), **P1** (broken feature), **P2** (minor).
 5. **Assets** (from M7):
    - Source files (`.blend`, `.wav` masters) live outside the repo for now.
