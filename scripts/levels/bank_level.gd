@@ -100,6 +100,9 @@ func build_target() -> void:
 	# Security panel on the office's north wall.
 	_add_obstacle("panel", "SecurityPanel", Vector3(-8, 1.3, -21.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
 
+	# Security tapes (#203): the recorder by the panel.
+	_add_tape_recorder(Vector3(-11, 0.6, -21.6), Vector3(1.0, 1.2, 0.6))
+
 	# Alarm lights (dark until the alarm goes off).
 	for pos in [Vector3(0, 3.3, -5), Vector3(8, 3.3, -12), Vector3(-8, 3.3, -16), Vector3(0, 3.0, 4)]:
 		_add_alarm_light(pos)

@@ -526,6 +526,10 @@ msgid "Escape with the crew."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
+msgid "Escape with your face still on the security tapes."
+msgstr ""
+
+#: scripts/gameplay/objectives.gd
 msgid "Escape without the alarm ever going off."
 msgstr ""
 
@@ -1102,6 +1106,10 @@ msgid "Make sure the pay phone stays connected."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
+msgid "Make sure the security tapes stay behind."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the spreader stays in the van."
 msgstr ""
 
@@ -1511,6 +1519,10 @@ msgstr ""
 msgid "SAFE — in the manager's office"
 msgstr ""
 
+#: scripts/gameplay/obstacles/tape_recorder.gd
+msgid "SECURITY TAPES"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "SETTINGS"
 msgstr ""
@@ -1708,6 +1720,10 @@ msgstr ""
 msgid "System default"
 msgstr ""
 
+#: scripts/gameplay/obstacles/tape_recorder.gd
+msgid "TAPES TAKEN"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "THE JOB"
 msgstr ""
@@ -1769,6 +1785,14 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
+msgstr ""
+
+#: scripts/gameplay/obstacles/tape_recorder.gd
+msgid "Take the security tapes"
+msgstr ""
+
+#: scripts/gameplay/objectives.gd
+msgid "Take the security tapes."
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -2222,6 +2246,14 @@ msgstr ""
 
 #: scripts/gameplay/progression.gd
 msgid "Your cut of the take"
+msgstr ""
+
+#: scripts/gameplay/progression.gd
+msgid "Your face is on the security tapes"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "Your face is on the security tapes — take them before you leave"
 msgstr ""
 
 #: scripts/autoload/steam_service.gd

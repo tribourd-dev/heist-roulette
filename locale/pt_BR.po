@@ -400,6 +400,9 @@ msgstr "Escape com a equipe 25 vezes."
 msgid "Escape with the crew."
 msgstr "Escape com a equipe."
 
+msgid "Escape with your face still on the security tapes."
+msgstr ""
+
 msgid "Escape without the alarm ever going off."
 msgstr "Escape sem que o alarme toque."
 
@@ -835,6 +838,9 @@ msgstr "Garanta que o clonador nunca consiga um cartão."
 msgid "Make sure the pay phone stays connected."
 msgstr ""
 
+msgid "Make sure the security tapes stay behind."
+msgstr ""
+
 msgid "Make sure the spreader stays in the van."
 msgstr "Garanta que o expansor fique na van."
 
@@ -1144,6 +1150,9 @@ msgstr "O SABOTADOR VENCE"
 msgid "SAFE — in the manager's office"
 msgstr "CAIXA-FORTE — no escritório do gerente"
 
+msgid "SECURITY TAPES"
+msgstr ""
+
 msgid "SETTINGS"
 msgstr "CONFIGURAÇÕES"
 
@@ -1291,6 +1300,9 @@ msgstr "Passar o cartão clonado"
 msgid "System default"
 msgstr "Idioma do sistema"
 
+msgid "TAPES TAKEN"
+msgstr ""
+
 msgid "THE JOB"
 msgstr "O ASSALTO"
 
@@ -1336,6 +1348,12 @@ msgid "Take something out of a teammate's hands."
 msgstr "Tire algo das mãos de um colega."
 
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
+msgstr ""
+
+msgid "Take the security tapes"
+msgstr ""
+
+msgid "Take the security tapes."
 msgstr ""
 
 #, c-format
@@ -1679,6 +1697,12 @@ msgstr "Sua parte (deixado para trás: metade)"
 
 msgid "Your cut of the take"
 msgstr "Sua parte do saque"
+
+msgid "Your face is on the security tapes"
+msgstr ""
+
+msgid "Your face is on the security tapes — take them before you leave"
+msgstr ""
 
 msgid "Your game version doesn't match the host's"
 msgstr "Sua versão do jogo não é igual à do anfitrião"

@@ -103,6 +103,8 @@ func build_target() -> void:
 	_wall_z(12, -22, -18)
 	_box(_nav, "Desk", Vector3(9.5, 0.5, -23.5), Vector3(2.2, 1, 1), C_PROP)
 	_add_obstacle("panel", "SecurityPanel", Vector3(10.8, 1.3, -27.75), Vector3(1.2, 0.9, 0.2), Color(0.1, 0.55, 0.6))
+	# Security tapes (#203): the recorder against the office's west wall.
+	_add_tape_recorder(Vector3(6.6, 0.6, -26.5), Vector3(0.6, 1.2, 1.0))
 	var board: DispatchBoard = _add_scripted_obstacle(BoardScript.new(), "dispatch", "DispatchBoard",
 		Vector3(7.8, 1.6, -27.85), Vector3(1.6, 1.0, 0.1), Color(0.15, 0.15, 0.18))
 	board.answer = TRUCK_NAMES[loaded_index]

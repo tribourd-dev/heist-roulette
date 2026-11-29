@@ -297,6 +297,12 @@ func _add_pay_phone(center: Vector3, along_x: bool) -> Node3D:
 	return pay_phone
 
 
+## Security tapes (#203): the tape recorder, a cabinet of `size` at `center`.
+func _add_tape_recorder(center: Vector3, size: Vector3) -> Node3D:
+	return _add_scripted_obstacle(load("res://scripts/gameplay/obstacles/tape_recorder.gd").new(),
+		"tapes", "TapeRecorder", center, size, Color(0.22, 0.22, 0.28))
+
+
 ## A solid box players can aim at: interact_id `id`, registered in obstacles.
 func _add_obstacle(id: String, n: String, center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
 	var body := _box(self, n, center, size, color)

@@ -47,6 +47,8 @@ const POOL := {
 	# Weapons (#198):
 	"crowd_control": {"type": Type.LOYAL, "text": "Hold up 3 people.", "payout": 2000, "token": false},
 	"zapper": {"type": Type.LOYAL, "text": "Tase a guard who's chasing the crew.", "payout": 2000, "token": false},
+	# Robbery extras (#203-#207):
+	"tape_thief": {"type": Type.LOYAL, "text": "Take the security tapes.", "payout": 1500, "token": false},
 	# Chaos (yellow): harmless-ish trouble, and cover for the saboteur.
 	"alarm_raiser": {"type": Type.CHAOS, "text": "Be the one who sets off the alarm.", "payout": 2500, "token": true},
 	"heavy_lifter": {"type": Type.CHAOS, "text": "Secure the most valuable loot bag yourself.", "payout": 2500, "token": true},
@@ -57,6 +59,7 @@ const POOL := {
 	"loudmouth": {"type": Type.CHAOS, "text": "Break something open the loud way.", "payout": 1500, "token": true},
 	"butterfingers": {"type": Type.CHAOS, "text": "Throw a bag of loot.", "payout": 1500, "token": true},
 	"smoke_show": {"type": Type.CHAOS, "text": "Use a smoke grenade.", "payout": 1500, "token": true},
+	"movie_star": {"type": Type.CHAOS, "text": "Escape with your face still on the security tapes.", "payout": 1500, "token": true},
 	"freed_hostage": {"type": Type.CHAOS, "text": "Untie a hostage.", "payout": 2000, "token": true},
 	"hands_full": {"type": Type.CHAOS, "text": "Take something out of a teammate's hands.", "payout": 2000, "token": true},
 	"getaway_driver": {"type": Type.CHAOS, "text": "Be the one who drives off in the van.", "payout": 2000, "token": true},

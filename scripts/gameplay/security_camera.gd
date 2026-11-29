@@ -21,6 +21,8 @@ var suspicion := 0.0
 var jammed_left := 0.0
 
 var _t := 0.0
+var _rec_t := 0.0  # host: time since the last face check (#203)
+const RECORD_EVERY := 0.25
 var _head: Node3D
 var _light: SpotLight3D
 var _led: MeshInstance3D
@@ -75,6 +77,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	_t = 0.0
+	_rec_t = 0.0
 	suspicion = 0.0
 	jammed_left = 0.0
 	rotation.y = base_yaw
@@ -106,6 +109,11 @@ func _physics_process(delta: float) -> void:
 	if jammed_left > 0.0:
 		jammed_left = maxf(0.0, jammed_left - delta)
 
+	if heist.cameras_on and not is_jammed():
+		_rec_t += delta
+		if _rec_t >= RECORD_EVERY:
+			_rec_t = 0.0
+			_record_faces()
 	if not heist.cameras_on or heist.is_alarm() or is_jammed():
 		suspicion = 0.0
 		return
@@ -121,18 +129,29 @@ func _physics_process(delta: float) -> void:
 
 ## Peer id of a player in view, or 0.
 func _seen_player() -> int:
-	var eye := _head.global_position
-	var forward := -_head.global_basis.z
-	var space := get_world_3d().direct_space_state
 	for p: Node3D in heist.get_visible_players():  # tied/held players can be seen too
 		if heist.spot_factor(p) <= 0.0:
 			continue  # casing: an unmasked customer in public
-		var target := p.global_position + Vector3(0, 1.2, 0)
-		var to := target - eye
-		if to.length() > RANGE or rad_to_deg(forward.angle_to(to)) > HALF_ANGLE:
-			continue
-		if heist.smoke_blocks(eye, target):
-			continue
-		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1)).is_empty():
+		if in_view(p):
 			return p.name.to_int()
 	return 0
+
+
+## Security tapes (#203): every unmasked face in view goes on the tapes.
+func _record_faces() -> void:
+	for p: Node3D in heist.get_visible_players():
+		var id := p.name.to_int()
+		if heist.is_unmasked(id) and not heist.is_taped(id) and in_view(p):
+			heist.record_face(id)
+
+
+## Is player `p` in the cone, in range, and not behind a wall or smoke?
+func in_view(p: Node3D) -> bool:
+	var eye := _head.global_position
+	var target := p.global_position + Vector3(0, 1.2, 0)
+	var to := target - eye
+	if to.length() > RANGE or rad_to_deg((-_head.global_basis.z).angle_to(to)) > HALF_ANGLE:
+		return false
+	if heist.smoke_blocks(eye, target):
+		return false
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1)).is_empty()
