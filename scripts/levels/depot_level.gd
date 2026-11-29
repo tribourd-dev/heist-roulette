@@ -62,7 +62,7 @@ func extra_guard_route() -> Array[Vector3]:
 
 
 func build_target() -> void:
-	_visual_box(self, Vector3(0, 0.01, -15), Vector3(40, 0.02, 30), Color(0.3, 0.3, 0.3))  # asphalt
+	_floor(Vector3(0, 0.01, -15), Vector3(40, 0.02, 30), Color(0.3, 0.3, 0.3), "concrete")  # asphalt
 
 	# The fence, with the chained gate (x -1..1) to the street.
 	_fence(Vector3(-10.5, 1.25, 0), Vector3(19, 2.5, 0.15))

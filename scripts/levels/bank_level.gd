@@ -53,7 +53,7 @@ func brief() -> Array[String]:
 
 
 func build_target() -> void:
-	_visual_box(self, Vector3(0, 0.01, -11), Vector3(30, 0.02, 22), C_FLOOR)
+	_floor(Vector3(0, 0.01, -11), Vector3(30, 0.02, 22), C_FLOOR, "tile")
 
 	# Outer walls, with the back door in the south wall.
 	_wall_x(0, -15, -1.2)
