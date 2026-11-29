@@ -54,14 +54,15 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - `objectives` maps every other player to their objective id.
 - The deal takes a seeded `RandomNumberGenerator`, so the host can reproduce a game's deal from its seed.
 
-### Later projects (need their own design)
+### Next projects
 
-- **Van loadout / tools**: the crew arrives with a van of tools, and each level needs different ones.
-- **Levels + hostages**: different targets (bank, museum, ...) with civilians and a hostage area where tied players are taken.
+- **Van tools (M4, designed)**: the crew arrives with a van of physical tools, and each level needs different ones. Tools are hard requirements for the clean way in; every essential step also has a dirty way in (e.g. taking the teller hostage to open the vault). Spec: [`docs/superpowers/specs/2026-11-28-van-tools-design.md`](superpowers/specs/2026-11-28-van-tools-design.md). Plan: [`docs/superpowers/plans/2026-11-28-van-tools.md`](superpowers/plans/2026-11-28-van-tools.md).
+- **Levels + hostages (M5, needs its own design)**: different targets (bank, museum, ...) with civilians and a hostage area where tied players are taken. It builds on the teller and the per-level tool/brief data from M4.
 
 ## 5. Heist structure
 
-- **Vaults** are built from hand-authored room chunks (entrance, security office, corridors, vault, escape route) assembled procedurally.
+- **Levels** are hand-built targets (the bank first, more in M5), each with its own obstacles, the tools they need, and a job brief. Procedurally assembled vaults are no longer planned.
+- **Tools** (M4): physical items from the van. One hand each (a tool *or* a loot bag); G/Q/T work for both.
 - **Guards** follow patrol routes with vision cones; cameras and laser grids are the main hazards.
 - **Loot** is physical: bags slow you down, can be thrown, dropped, stolen by teammates.
 - **Escape**: hold E on the van; everyone in the green zone escapes. There's no separate van timer. The only clock is the police timer, which starts when the alarm trips.
@@ -100,9 +101,10 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 | **M1** | Networking skeleton | 2–4 players host/join over LAN, move around in one room, positions in sync |
 | M2 | Core heist | One hand-made vault: guards, loot bags, alarm, escape van, win/lose |
 | M3 | The Roulette | Staging at the van, saboteur + crew objectives, grab & tie, Reveal screen |
-| M4 | Procedural vaults | Chunk-based generation, 2 themes |
-| M5 | Meta progression | Cash, unlocks, cosmetics, save data |
-| M6 | Steam + Demo | GodotSteam lobbies/invites, achievements, Next Fest demo build |
+| M4 | Van tools | Six physical tools on the van rack, one hand slot shared with loot, tool-gated bank obstacles with dirty fallbacks (teller hostage, breaking the office door), signal jammer, job brief |
+| M5 | Levels + hostages | A second target, civilians/hostages and a hostage area (needs its own design) |
+| M6 | Meta progression | Cash, unlocks, cosmetics, save data |
+| M7 | Steam + Demo | GodotSteam lobbies/invites, achievements, Next Fest demo build |
 
 ## 9. Open questions
 

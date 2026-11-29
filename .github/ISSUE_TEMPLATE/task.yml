@@ -26,8 +26,7 @@ body:
     attributes:
       label: Milestone
       options:
-        - M2 Core heist
-        - M3 The Roulette
-        - M4 Procedural vaults
-        - M5 Meta progression
-        - M6 Steam + Demo
+        - M4 Van tools
+        - M5 Levels + hostages
+        - M6 Meta progression
+        - M7 Steam + Demo
