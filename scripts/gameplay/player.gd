@@ -2,8 +2,14 @@ extends CharacterBody3D
 ## A first-person crew member. Each player's own machine controls its movement
 ## and view (it is the node's multiplayer authority); MultiplayerSynchronizer
 ## sends position, body yaw and head pitch to everyone else.
-## Heist state (loot, being caught, the vault...) is host-authoritative in heist.gd:
-## this script only *asks* the host to do things.
+## Heist state (loot, being caught, the vault...) is host-authoritative in heist.gd,
+## and grab/tie state in restraints.gd: this script only *asks* the host to do things.
+##
+## "Hold E" goes to whichever interaction provider (group "interaction_providers",
+## Restraints first, then the level) has something to offer for what's under the
+## crosshair. Restraint actions ("hold_action") are timed on the host and last as
+## long as E is held. While held or tied you can only look around; while held,
+## Space struggles.
 
 const WALK_SPEED := 4.5
 const SPRINT_SPEED := 7.0
@@ -26,10 +32,13 @@ var interact_prompt := ""
 var interact_progress := 0.0
 
 var _heist
+var _restraints
 var _bot_time := 0.0
 var _hold := 0.0
 var _hold_target := ""
 var _need_release := false
+## The restraint action this player started and is holding E for: {kind, target}.
+var _active_hold := {}
 
 
 func _enter_tree() -> void:
@@ -42,6 +51,7 @@ func _ready() -> void:
 	collision_mask = 1   # world
 	set_meta("interact_id", "player:" + name)
 	_heist = get_tree().get_first_node_in_group("heist")
+	_restraints = get_tree().get_first_node_in_group("restraints")
 
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color_for_peer(name.to_int())
@@ -70,6 +80,34 @@ static func color_for_peer(id: int) -> Color:
 	return Color.from_hsv(fmod(id * 0.618034, 1.0), 0.65, 0.95)
 
 
+## Index of the first provider with something to offer, or -1.
+static func pick_provider(answers: Array[Dictionary]) -> int:
+	for i in answers.size():
+		if not answers[i].is_empty():
+			return i
+	return -1
+
+
+## Restraints first (grab/tie/untie a player beats the level's "free teammate"), then the rest.
+static func order_providers(nodes: Array[Node]) -> Array[Node]:
+	var ordered: Array[Node] = []
+	for n in nodes:
+		if n.is_in_group("restraints"):
+			ordered.append(n)
+	for n in nodes:
+		if not n.is_in_group("restraints"):
+			ordered.append(n)
+	return ordered
+
+
+func _is_held(id: int) -> bool:
+	return _restraints != null and _restraints.is_held(id)
+
+
+func _is_tied(id: int) -> bool:
+	return _restraints != null and _restraints.is_tied(id)
+
+
 ## Called on the owning machine when the host restarts the heist.
 func respawn(pos: Vector3) -> void:
 	global_position = pos
@@ -79,10 +117,21 @@ func respawn(pos: Vector3) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _heist and not is_multiplayer_authority():
-		var caught: bool = _heist.is_cuffed(name.to_int())
-		_label.text = "CAUGHT — hold E to free" if caught else display_name()
-		_label.modulate = Color(1, 0.3, 0.3) if caught else Color.WHITE
+	if is_multiplayer_authority():
+		return
+	var id := name.to_int()
+	if _is_tied(id):
+		_label.text = "TIED — hold E to untie"
+		_label.modulate = Color(1, 0.3, 0.3)
+	elif _heist != null and _heist.is_cuffed(id):
+		_label.text = "CAUGHT — hold E to free"
+		_label.modulate = Color(1, 0.3, 0.3)
+	elif _is_held(id):
+		_label.text = display_name() + " (grabbed)"
+		_label.modulate = Color(1, 0.7, 0.3)
+	else:
+		_label.text = display_name()
+		_label.modulate = Color.WHITE
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -101,13 +150,17 @@ func _physics_process(delta: float) -> void:
 	# Moving is allowed in staging (walk around the van) and during the heist.
 	var may_move: bool = _heist == null or _heist.can_move()
 	var caught: bool = _heist != null and _heist.is_cuffed(id)
+	var held := _is_held(id)
+	var tied := _is_tied(id)
+	var free := not (caught or held or tied)
 	var carrying: bool = _heist != null and _heist.carried_bag(id) != null
-	var controls_active := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and may_move and not caught
+	var mouse_captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var controls_active := mouse_captured and may_move and free
 
 	var input := Vector2.ZERO
 	if controls_active:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if Network.dev_bot and may_move and not caught:
+	if Network.dev_bot and may_move and free:
 		_bot_time += delta
 		rotation.y = _bot_time * 0.8  # turn slowly while walking forward
 		input = Vector2(0, -1)
@@ -136,11 +189,32 @@ func _physics_process(delta: float) -> void:
 	if controls_active and carrying and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
 
+	# Restrained: say so on the HUD, and Space struggles while held.
+	if tied:
+		interact_prompt = "You're TIED UP — talk someone into untying you"
+		interact_progress = 0.0
+	elif held:
+		if mouse_captured and Input.is_action_just_pressed("jump"):
+			_restraints.request_struggle_tap.rpc_id(1)
+		interact_prompt = "GRABBED — tap SPACE to struggle free"
+		interact_progress = _restraints.struggle.get(id, 0.0)
+
 
 ## Looks at whatever is under the crosshair and handles "hold E".
 func _update_interaction(delta: float, controls_active: bool) -> void:
 	interact_prompt = ""
 	interact_progress = 0.0
+	var e_down := Input.is_action_pressed("interact")
+
+	# A restraint action we started lasts while E is held; the host checks range and rules.
+	if not _active_hold.is_empty():
+		if controls_active and e_down:
+			_show_active_hold()
+			return
+		_restraints.request_action_end.rpc_id(1)
+		_active_hold = {}
+		_need_release = e_down
+
 	if _heist == null or not controls_active:
 		_hold = 0.0
 		return
@@ -155,24 +229,61 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if hit and hit.collider.has_meta("interact_id"):
 		target = hit.collider.get_meta("interact_id")
 
-	var info: Dictionary = _heist.get_interaction(target, name.to_int())
-	if info.is_empty():
+	var providers := order_providers(get_tree().get_nodes_in_group("interaction_providers"))
+	var answers: Array[Dictionary] = []
+	for p in providers:
+		answers.append(p.get_interaction(target, name.to_int()) if target != "" else {})
+	var idx := pick_provider(answers)
+	if idx < 0:
 		_hold = 0.0
 		_hold_target = ""
+		if not e_down:
+			_need_release = false
 		return
+	var info: Dictionary = answers[idx]
+	var provider: Node = providers[idx]
+	interact_prompt = "Hold E — " + info.prompt
+
+	if info.has("hold_action"):
+		# Timed on the host: start it now, and it runs for as long as E stays down.
+		if not e_down:
+			_need_release = false
+		elif not _need_release:
+			var target_id := target.substr(7).to_int()
+			provider.request_action_start.rpc_id(1, info.hold_action, target_id)
+			_active_hold = {"kind": info.hold_action, "target": target_id}
+		return
+
 	if target != _hold_target:
 		_hold = 0.0
 		_hold_target = target
 
-	if not Input.is_action_pressed("interact"):
+	if not e_down:
 		_need_release = false
 		_hold = 0.0
 	elif not _need_release:
 		_hold += delta
 
-	interact_prompt = "Hold E — " + info.prompt
 	interact_progress = clampf(_hold / info.time, 0.0, 1.0)
 	if _hold >= info.time:
-		_heist.request_interact.rpc_id(1, target)
+		provider.request_interact.rpc_id(1, target)
 		_hold = 0.0
 		_need_release = true
+
+
+## HUD text and bar while holding E on a grab/tie/untie, from the host's synced progress.
+func _show_active_hold() -> void:
+	var target: int = _active_hold.target
+	var other = get_parent().get_node_or_null(str(target))
+	var who: String = other.display_name() if other != null else "them"
+	var entry: Array = _restraints.actions.get(name.to_int(), [])
+	if _active_hold.kind == "grab" and _restraints.grabber_of(target) == name.to_int():
+		interact_prompt = "Holding %s — release E to let go" % who
+		interact_progress = 0.0
+		return
+	if entry.is_empty():
+		interact_prompt = ""  # the host refused or finished it; release E
+		return
+	var verbs := {"grab": "Grabbing", "tie": "Tying up", "untie": "Untying"}
+	interact_prompt = "%s %s…" % [verbs.get(_active_hold.kind, "…"), who]
+	interact_progress = entry[2]

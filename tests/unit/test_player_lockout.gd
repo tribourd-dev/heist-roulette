@@ -1,0 +1,74 @@
+extends GutTest
+## A held or tied player can't move: drives the real player scene with --bot
+## movement against a stand-in Restraints node.
+
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+
+
+class FakeRestraints extends Node:
+	var held := false
+	var tied := false
+	var struggle := {}
+	var actions := {}
+
+	func is_held(_id: int) -> bool:
+		return held
+
+	func is_tied(_id: int) -> bool:
+		return tied
+
+	func grabber_of(_id: int) -> int:
+		return 0
+
+
+var fake: FakeRestraints
+var player: CharacterBody3D
+
+
+func before_each() -> void:
+	fake = FakeRestraints.new()
+	fake.add_to_group("restraints")
+	add_child_autofree(fake)
+	player = PLAYER_SCENE.instantiate()
+	player.name = str(multiplayer.get_unique_id())  # we are its authority
+	add_child_autofree(player)
+	Network.dev_bot = true
+
+
+func after_each() -> void:
+	Network.dev_bot = false
+
+
+func _moved_after(frames: int) -> float:
+	var start := player.global_position
+	for i in frames:
+		player._physics_process(1.0 / 60.0)
+	return Vector2(player.global_position.x - start.x, player.global_position.z - start.z).length()
+
+
+func test_free_player_moves() -> void:
+	assert_gt(_moved_after(10), 0.1)
+
+
+func test_held_player_cannot_move() -> void:
+	fake.held = true
+	assert_almost_eq(_moved_after(10), 0.0, 0.001)
+
+
+func test_tied_player_cannot_move() -> void:
+	fake.tied = true
+	assert_almost_eq(_moved_after(10), 0.0, 0.001)
+
+
+func test_held_player_sees_struggle_prompt() -> void:
+	fake.held = true
+	fake.struggle[player.name.to_int()] = 0.25
+	player._physics_process(1.0 / 60.0)
+	assert_string_contains(player.interact_prompt, "SPACE")
+	assert_eq(player.interact_progress, 0.25)
+
+
+func test_tied_player_sees_tied_prompt() -> void:
+	fake.tied = true
+	player._physics_process(1.0 / 60.0)
+	assert_string_contains(player.interact_prompt, "TIED")

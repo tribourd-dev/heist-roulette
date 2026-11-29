@@ -70,6 +70,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	add_to_group("heist")
+	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
 	NetUtil.add_sync(self, [".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:cash",
 		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_level()
