@@ -1,14 +1,23 @@
 # Heist Roulette
 
+![ci](https://github.com/tribourd-dev/heist-roulette/actions/workflows/ci.yml/badge.svg)
+
 Co-op heist game with secret objectives and a possible saboteur. Built with **Godot 4.7**.
 
-See [docs/DESIGN.md](docs/DESIGN.md) for the full design.
+See [docs/DESIGN.md](docs/DESIGN.md) for the full design, and [CONTRIBUTING.md](CONTRIBUTING.md) to start working on it.
 
-## Open the project
+## Getting started
 
-1. Launch Godot (Start menu → "Godot", or run `godot` in a new terminal).
-2. **Import** → choose `D:\heist-roulette\project.godot`.
-3. Press **F5** to run.
+Needs Git (Git Bash on Windows) and, for contributing, the GitHub CLI.
+
+```bash
+git clone https://github.com/tribourd-dev/heist-roulette.git
+cd heist-roulette
+tools/setup.sh     # installs Godot 4.7.2 for your OS and imports the project
+tools/check.sh     # unit tests + multiplayer smoke test → CHECK PASSED
+```
+
+Open the editor with `"$(cat .godot-bin)" --path . -e` and press **F5** to run.
 
 ## Test multiplayer locally
 
@@ -48,17 +57,19 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall) |
 | `--shot=PATH` | Save a PNG screenshot after 4 s |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results |
+| `--quit-after=SECONDS` | Leave the game and quit after that long (clean exit for scripts/CI) |
 
 ## Layout
 
 ```
-scenes/          .tscn scenes
+scenes/          .tscn scenes (main.tscn, levels/, ui/)
 scripts/
   autoload/      global singletons (Network)
-  ui/            menus & HUD
-  gameplay/      players, guards, loot, objectives
+  ui/            menus, HUD, results screen
+  gameplay/      players, guards, cameras, loot, heist rules
 assets/          models, textures, audio, fonts
-addons/          third-party plugins (GodotSteam, GUT)
-tests/           GUT unit tests
+addons/          third-party plugins (GUT; GodotSteam later)
+tests/unit/      GUT unit tests
+tools/           setup, test, smoke-test and check scripts
 docs/            design docs
 ```

@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Cancel superseded PR runs to save minutes, but let every push to main finish
+  # so a breakage can be traced to the merge that caused it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/4.7.2
+          key: godot-4.7.2-linux
+
+      - name: Set up Godot and import project
+        run: bash tools/setup.sh
+
+      - name: Unit tests + multiplayer smoke test
+        run: bash tools/check.sh
+
+      - name: Upload smoke-test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logs
+          path: .smoke/
+          if-no-files-found: ignore

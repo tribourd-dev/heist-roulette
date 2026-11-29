@@ -23,11 +23,15 @@ const MAX_PLAYERS := 4
 ##   --join[=ADDRESS]  join immediately (default 127.0.0.1)
 ##   --bot             local player walks in a circle on its own
 ##   --log             print every player's position once per second
+##   --shot=PATH       save a screenshot of the window after ~4 s
+##   --quit-after=SEC  leave the game and quit after SEC seconds (clean exit for scripts/CI)
+##   --port=N          host/join on port N instead of DEFAULT_PORT
+##   --start-at=X,Z    put your player here when it spawns
+##   --dev-heist-run   (host) teleport through a scripted successful heist
 var dev_bot := false
 var dev_log_positions := false
-##   --start-at=X,Z    put your player here when it spawns (Vector3 or null)
+## Vector3 from --start-at, or null.
 var dev_start_at = null
-##   --dev-heist-run   (host) teleport through a scripted successful heist
 var dev_heist_run := false
 
 var _in_session := false
@@ -77,27 +81,57 @@ func is_online() -> bool:
 		and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 
-## Reads the dev flags above. Called by the game scene once it is ready.
-func apply_dev_args() -> void:
-	var args := OS.get_cmdline_user_args()
-	dev_bot = "--bot" in args
-	dev_log_positions = "--log" in args
-	dev_heist_run = "--dev-heist-run" in args
-	var port := DEFAULT_PORT
-	for arg in args:
-		if arg.begins_with("--port="):
-			port = arg.get_slice("=", 1).to_int()
-	for arg in args:
-		if arg.begins_with("--shot="):
-			_save_screenshot_later(arg.get_slice("=", 1))
-		elif arg.begins_with("--start-at="):
-			var xz := arg.get_slice("=", 1).split(",")
-			dev_start_at = Vector3(xz[0].to_float(), 0.1, xz[1].to_float())
+## Parses the dev flags above from a list of user args (pure; unit-tested).
+static func parse_dev_args(args: PackedStringArray) -> Dictionary:
+	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false}
 	for arg in args:
 		if arg == "--host":
-			host_game(port)
-		elif arg.begins_with("--join"):
-			join_game(arg.get_slice("=", 1) if "=" in arg else "127.0.0.1", port)
+			result.host = true
+		elif arg == "--join":
+			result.join = "127.0.0.1"
+		elif arg.begins_with("--join="):
+			result.join = arg.get_slice("=", 1)
+		elif arg == "--bot":
+			result.bot = true
+		elif arg == "--log":
+			result.log = true
+		elif arg.begins_with("--shot="):
+			result.shot = arg.get_slice("=", 1)
+		elif arg.begins_with("--quit-after="):
+			result.quit_after = arg.get_slice("=", 1).to_float()
+		elif arg.begins_with("--port="):
+			result.port = arg.get_slice("=", 1).to_int()
+		elif arg.begins_with("--start-at="):
+			var xz := arg.get_slice("=", 1).split(",")
+			result.start_at = Vector3(xz[0].to_float(), 0.1, xz[1].to_float())
+		elif arg == "--dev-heist-run":
+			result.heist_run = true
+	return result
+
+
+## Reads the dev flags from the command line. Called by the game scene once it is ready.
+func apply_dev_args() -> void:
+	var args := parse_dev_args(OS.get_cmdline_user_args())
+	dev_bot = args.bot
+	dev_log_positions = args.log
+	dev_start_at = args.start_at
+	dev_heist_run = args.heist_run
+	if args.shot != "":
+		_save_screenshot_later(args.shot)
+	if args.quit_after > 0.0:
+		_quit_later(args.quit_after)
+	if args.host:
+		host_game(args.port)
+	elif args.join != "":
+		join_game(args.join, args.port)
+
+
+## Dev: leave the session and quit cleanly after a delay.
+func _quit_later(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+	leave_game()
+	get_tree().quit()
 
 
 ## Dev: save a PNG of the window after a few seconds (for automated visual checks).
