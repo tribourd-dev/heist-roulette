@@ -6,6 +6,7 @@
 
 | Change | PR | Verified by |
 |---|---|---|
+| Readable native crash reports: Windows template with debug symbols, symbol upload, the missing Windows crash handler shipped, `--native-crash-test` | #221 | Export runs 46293676292 / 46294285652; a forced crash in the exported Windows build reached Sentry as a minidump with engine file:line frames (HEIST-ROULETTE-3); 708 unit tests |
 | Stealth movement: crouch, footstep gait and noise, stance-based sight | #216 | 13 unit tests, all dev runs, a crouched screenshot, an independent review (7 fixes) |
 | Claude setup: 11 specialist agents, 9 vetted skills | #214 | Source review (licences, scripts, permissions) |
 | Mid-heist surprises (patrol car, shift change, power flicker) | #212 | 8 tests, a real headless session fired one |

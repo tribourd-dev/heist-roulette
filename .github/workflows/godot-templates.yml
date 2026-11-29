@@ -10,9 +10,6 @@ name: godot-templates
 #   gh workflow run godot-templates.yml
 on:
   workflow_dispatch:
-  push: # TEMPORARY: first run from the PR branch; remove before merging
-    branches: [155-symbol-upload]
-    paths: [.github/workflows/godot-templates.yml]
 
 permissions:
   contents: write
