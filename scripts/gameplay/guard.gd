@@ -94,6 +94,15 @@ func _ready() -> void:
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
 
 
+const INVESTIGATE_SPEED := 3.0
+const INVESTIGATE_LOOK_TIME := 8.0
+
+# Host only: walking to a noise (e.g. the office door being broken), then
+# looking around there for a while before going back to the patrol route.
+var _investigate_point = null  # Vector3 or null
+var _investigate_left := 0.0
+
+
 func reset() -> void:
 	position = _home
 	rotation = Vector3.ZERO
@@ -101,6 +110,32 @@ func reset() -> void:
 	suspicion = 0.0
 	alerted = false
 	_wp = 0
+	_investigate_point = null
+
+
+## Host: go and check out a noise at `point`. Only while the heist is quiet
+## (during the alarm guards are already chasing).
+func investigate(point: Vector3) -> void:
+	if heist != null and heist.is_alarm():
+		return
+	_investigate_point = point
+	_investigate_left = INVESTIGATE_LOOK_TIME
+
+
+func is_investigating() -> bool:
+	return _investigate_point != null
+
+
+## Walk to the noise; once there, look around until the time is up.
+func _step_investigate(delta: float) -> void:
+	var point: Vector3 = _investigate_point
+	if _flat(global_position).distance_to(_flat(point)) > 1.0:
+		_move_to(point, INVESTIGATE_SPEED, delta)
+		return
+	rotation.y += delta * 1.2  # look around
+	_investigate_left -= delta
+	if _investigate_left <= 0.0:
+		_investigate_point = null
 
 
 func _process(_delta: float) -> void:
@@ -150,6 +185,9 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		return
 
 	suspicion = maxf(0.0, suspicion - delta * 0.35)
+	if _investigate_point != null:
+		_step_investigate(delta)
+		return
 	if waypoints.is_empty():
 		return
 	if _flat(global_position).distance_to(_flat(waypoints[_wp])) < 0.6:

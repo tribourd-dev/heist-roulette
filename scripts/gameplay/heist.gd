@@ -49,6 +49,9 @@ const POLICE_TIME := 90.0
 const INTERACT_RANGE := 3.5
 const VAULT_CRACK_TIME := 6.0
 const PANEL_HACK_TIME := 4.0
+const DOOR_PICK_TIME := 3.0    # office door with lockpicks: quiet
+const DOOR_BREAK_TIME := 1.5   # office door without: loud
+const DOOR_NOISE_RADIUS := 15.0
 const FREE_TIME := 3.0
 const START_TIME := 1.0
 const THROW_SPEED := 8.0  # along the view direction
@@ -73,6 +76,7 @@ var state: int = State.STAGING
 var time_left := POLICE_TIME
 var cameras_on := true
 var vault_open := false
+var office_door_open := false
 var cash := 0
 var cuffed_ids := PackedInt32Array()
 var escaped_ids := PackedInt32Array()
@@ -84,6 +88,7 @@ var players_root: Node3D
 
 var _nav: NavigationRegion3D
 var _vault_door: StaticBody3D
+var _office_door: StaticBody3D
 var _panel: StaticBody3D
 var _van_door: Area3D
 var _alarm_lights: Array[OmniLight3D] = []
@@ -101,7 +106,7 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
-	NetUtil.add_sync(self, [".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:cash",
+	NetUtil.add_sync(self, [".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_level()
 	_nav.bake_navigation_mesh(false)
@@ -246,6 +251,14 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if carried_tool(peer) != "drill":
 			return {"prompt": "Needs a thermal drill", "time": 0.0, "info_only": true}
 		return {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME}
+	if target == "office_door":
+		if office_door_open:
+			return {}
+		# Lockpicks open it quietly; anyone can break it, but guards hear that (#44).
+		if carried_tool(peer) == "lockpicks":
+			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME}
+		return {"prompt": "Break the door open (loud)", "time": DOOR_BREAK_TIME,
+			"hint": "Needs lockpicks to open quietly"}
 	if target == "panel":
 		# Needs the laptop, both ways: anyone holding it can turn the cameras back on
 		# (a deniable sabotage).
@@ -308,6 +321,15 @@ func request_interact(target: String) -> void:
 		vault_open = true
 		print("[heist] vault cracked")
 		heist_event.emit("vault_cracked", {"by": sender})
+	elif target == "office_door":
+		office_door_open = true
+		if carried_tool(sender) == "lockpicks":
+			print("[heist] office door picked")
+			heist_event.emit("door_picked", {"by": sender})
+		else:
+			print("[heist] office door broken open")
+			heist_event.emit("door_broken", {"by": sender})
+			_make_noise(_office_door.global_position, DOOR_NOISE_RADIUS)
 	elif target == "panel":
 		cameras_on = not cameras_on
 		print("[heist] cameras %s" % ("enabled" if cameras_on else "disabled"))
@@ -437,6 +459,16 @@ func vault_door_position() -> Vector3:
 	return _vault_door.global_position
 
 
+## Host: a loud noise at `point`. Guards within `radius` go to check it out
+## (only while the heist is quiet; during the alarm they're already chasing).
+func _make_noise(point: Vector3, radius: float) -> void:
+	if state != State.CASING:
+		return
+	for g in _guards:
+		if g.global_position.distance_to(point) <= radius:
+			g.investigate(point)
+
+
 func cuff(id: int) -> void:
 	if not multiplayer.is_server() or is_cuffed(id) or not is_active():
 		return
@@ -484,6 +516,7 @@ func reset_state() -> void:
 	time_left = POLICE_TIME
 	cameras_on = true
 	vault_open = false
+	office_door_open = false
 	cash = 0
 	cuffed_ids = PackedInt32Array()
 	escaped_ids = PackedInt32Array()
@@ -643,6 +676,8 @@ func _item_for_target(target: String):
 func _target_position(target: String):
 	if target == "vault":
 		return _vault_door.global_position
+	if target == "office_door":
+		return _office_door.global_position
 	if target == "panel":
 		return _panel.global_position
 	if target == "van":
@@ -666,6 +701,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	_vault_door.visible = not vault_open
 	_vault_door.collision_layer = 0 if vault_open else 1
+	_office_door.visible = not office_door_open
+	_office_door.collision_layer = 0 if office_door_open else 1
 	var flash := (sin(_time * 8.0) * 0.5 + 0.5) * 4.0 if state == State.ALARM else 0.0
 	for light in _alarm_lights:
 		light.light_energy = flash
@@ -733,6 +770,11 @@ func _build_level() -> void:
 	_visual_box(_vault_door, Vector3(0, 0, 0.3), Vector3(0.7, 0.7, 0.1), Color(0.85, 0.7, 0.2))
 
 	# Security panel on the office's north wall.
+	# Locked office door in the hall -> office doorway (x -9..-7). Not part of the
+	# navmesh, like the vault door. Opened by lockpicks (quiet) or force (loud).
+	_office_door = _box(self, "OfficeDoor", Vector3(-8, 1.5, -10), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+	_office_door.set_meta("interact_id", "office_door")
+
 	_panel = _box(self, "SecurityPanel", Vector3(-8, 1.3, -21.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
 	_panel.set_meta("interact_id", "panel")
 
