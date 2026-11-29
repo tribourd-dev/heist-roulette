@@ -1,0 +1,206 @@
+extends CharacterBody3D
+## A security guard. Simulated only on the host; everyone else sees the synced
+## position, facing, suspicion and alert state.
+##
+## Calm: walks its patrol route. If it sees a player, it stops, stares and
+##   builds suspicion ("?"), faster when they're close. Full suspicion = alarm.
+## Alarm: chases the nearest free player and catches anyone it reaches.
+
+const NetUtil := preload("res://scripts/net_util.gd")
+
+const WALK_SPEED := 2.2
+const CHASE_SPEED := 4.0  # a bit slower than a walking player, faster than one carrying loot
+const VIEW_RANGE := 11.0
+const VIEW_HALF_ANGLE := 40.0
+const CATCH_RANGE := 1.2
+
+var heist  # heist.gd, set by the level builder
+var waypoints: Array[Vector3] = []
+
+# Synced
+var suspicion := 0.0
+var alerted := false
+
+var _wp := 0
+var _home := Vector3.ZERO
+var _agent: NavigationAgent3D
+var _label: Label3D
+var _light: SpotLight3D
+
+
+func _ready() -> void:
+	collision_layer = 8  # "guards"
+	collision_mask = 1   # world only: guards walk through players
+	_home = position
+
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.4
+	capsule.height = 1.8
+	shape.shape = capsule
+	shape.position.y = 0.9
+	add_child(shape)
+
+	var body := MeshInstance3D.new()
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.4
+	body_mesh.height = 1.8
+	body_mesh.material = _mat(Color(0.12, 0.16, 0.32))
+	body.mesh = body_mesh
+	body.position.y = 0.9
+	add_child(body)
+
+	var cap := MeshInstance3D.new()
+	var cap_mesh := BoxMesh.new()
+	cap_mesh.size = Vector3(0.55, 0.12, 0.7)
+	cap_mesh.material = _mat(Color(0.05, 0.05, 0.1))
+	cap.mesh = cap_mesh
+	cap.position = Vector3(0, 1.82, -0.08)
+	add_child(cap)
+
+	# Flashlight = their vision cone, so players can read where guards are looking.
+	_light = SpotLight3D.new()
+	_light.position = Vector3(0, 1.6, -0.3)
+	_light.rotation.x = deg_to_rad(-12)
+	_light.spot_angle = VIEW_HALF_ANGLE
+	_light.spot_range = VIEW_RANGE
+	_light.light_energy = 3.0
+	_light.shadow_enabled = true
+	add_child(_light)
+
+	_label = Label3D.new()
+	_label.position.y = 2.4
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.font_size = 128
+	_label.outline_size = 24
+	_label.no_depth_test = true
+	add_child(_label)
+
+	_agent = NavigationAgent3D.new()
+	_agent.path_desired_distance = 0.5
+	_agent.target_desired_distance = 0.5
+	_agent.radius = 0.45
+	add_child(_agent)
+
+	NetUtil.add_sync(self, [".:position", ".:rotation", ".:suspicion", ".:alerted"])
+
+
+func reset() -> void:
+	position = _home
+	rotation = Vector3.ZERO
+	velocity = Vector3.ZERO
+	suspicion = 0.0
+	alerted = false
+	_wp = 0
+
+
+func _process(_delta: float) -> void:
+	if alerted:
+		_label.text = "!"
+		_label.modulate = Color(1, 0.2, 0.2)
+		_light.light_color = Color(1, 0.3, 0.3)
+	elif suspicion > 0.05:
+		_label.text = "?"
+		_label.modulate = Color(1, 0.85, 0.2).lerp(Color(1, 0.3, 0.1), suspicion)
+		_light.light_color = Color(1, 0.9, 0.5)
+	else:
+		_label.text = ""
+		_light.light_color = Color(1, 0.97, 0.88)
+
+
+func _physics_process(delta: float) -> void:
+	if heist == null or not multiplayer.is_server() or not heist.is_active():
+		return
+	alerted = heist.is_alarm()
+	var free_players: Array[Node3D] = heist.get_free_players()
+	if alerted:
+		_chase(delta, free_players)
+	else:
+		_patrol(delta, free_players)
+
+
+func _patrol(delta: float, free_players: Array[Node3D]) -> void:
+	var seen := _visible_player(free_players)
+	if seen:
+		var close := global_position.distance_to(seen.global_position) < 4.0
+		suspicion = minf(1.0, suspicion + delta * (2.5 if close else 1.2))
+		_face(seen.global_position, delta)
+		velocity = Vector3.ZERO
+		move_and_slide()
+		if suspicion >= 1.0:
+			heist.raise_alarm("A guard spotted the crew!")
+		return
+
+	suspicion = maxf(0.0, suspicion - delta * 0.35)
+	if waypoints.is_empty():
+		return
+	if _flat(global_position).distance_to(_flat(waypoints[_wp])) < 0.6:
+		_wp = (_wp + 1) % waypoints.size()
+	_move_to(waypoints[_wp], WALK_SPEED, delta)
+
+
+func _chase(delta: float, free_players: Array[Node3D]) -> void:
+	var target: Node3D = null
+	var best := INF
+	for p in free_players:
+		var d := global_position.distance_to(p.global_position)
+		if d < best:
+			best = d
+			target = p
+	if target == null:
+		return
+	if _flat(global_position).distance_to(_flat(target.global_position)) < CATCH_RANGE:
+		heist.cuff(target.name.to_int())
+		return
+	_move_to(target.global_position, CHASE_SPEED, delta)
+
+
+func _move_to(goal: Vector3, speed: float, delta: float) -> void:
+	_agent.target_position = goal
+	var next := _agent.get_next_path_position()
+	var dir := next - global_position
+	dir.y = 0.0
+	if dir.length() < 0.05:  # navmesh not ready yet: head straight there
+		dir = goal - global_position
+		dir.y = 0.0
+	dir = dir.normalized()
+	velocity = dir * speed
+	move_and_slide()
+	if dir.length_squared() > 0.01:
+		_face(global_position + dir, delta)
+
+
+func _face(point: Vector3, delta: float) -> void:
+	var d := point - global_position
+	if Vector2(d.x, d.z).length() < 0.01:
+		return
+	rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-8.0 * delta))
+
+
+## First free player inside the vision cone with nothing solid in the way.
+func _visible_player(free_players: Array[Node3D]) -> Node3D:
+	var eye := global_position + Vector3(0, 1.6, 0)
+	var forward := -global_basis.z
+	forward.y = 0.0
+	var space := get_world_3d().direct_space_state
+	for p in free_players:
+		var target := p.global_position + Vector3(0, 1.2, 0)
+		var to := target - eye
+		if to.length() > VIEW_RANGE:
+			continue
+		if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+			continue
+		var query := PhysicsRayQueryParameters3D.create(eye, target, 1)
+		if space.intersect_ray(query).is_empty():
+			return p
+	return null
+
+
+static func _flat(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
+
+
+static func _mat(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	return m

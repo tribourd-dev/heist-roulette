@@ -25,6 +25,10 @@ const MAX_PLAYERS := 4
 ##   --log             print every player's position once per second
 var dev_bot := false
 var dev_log_positions := false
+##   --start-at=X,Z    put your player here when it spawns (Vector3 or null)
+var dev_start_at = null
+##   --dev-heist-run   (host) teleport through a scripted successful heist
+var dev_heist_run := false
 
 var _in_session := false
 
@@ -78,14 +82,22 @@ func apply_dev_args() -> void:
 	var args := OS.get_cmdline_user_args()
 	dev_bot = "--bot" in args
 	dev_log_positions = "--log" in args
+	dev_heist_run = "--dev-heist-run" in args
+	var port := DEFAULT_PORT
+	for arg in args:
+		if arg.begins_with("--port="):
+			port = arg.get_slice("=", 1).to_int()
 	for arg in args:
 		if arg.begins_with("--shot="):
 			_save_screenshot_later(arg.get_slice("=", 1))
+		elif arg.begins_with("--start-at="):
+			var xz := arg.get_slice("=", 1).split(",")
+			dev_start_at = Vector3(xz[0].to_float(), 0.1, xz[1].to_float())
 	for arg in args:
 		if arg == "--host":
-			host_game()
+			host_game(port)
 		elif arg.begins_with("--join"):
-			join_game(arg.get_slice("=", 1) if "=" in arg else "127.0.0.1")
+			join_game(arg.get_slice("=", 1) if "=" in arg else "127.0.0.1", port)
 
 
 ## Dev: save a PNG of the window after a few seconds (for automated visual checks).

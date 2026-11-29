@@ -1,30 +1,38 @@
 extends Node3D
-## Root game scene. The host spawns one Player per connected peer through the
-## MultiplayerSpawner (which replicates them to every client). Each player looks
-## through their own first-person camera; the scene's Camera3D is only the
-## overview shot behind the main menu.
+## Root game scene: session flow, player spawning, mouse capture, and feeding
+## the UI scenes. Heist rules live in the level's heist.gd ($Level).
 ##
-## Mouse: captured while playing. Esc frees it and opens the pause panel.
+## The host spawns one Player per connected peer through the MultiplayerSpawner
+## (which replicates them to every client). Each player looks through their own
+## first-person camera; the scene's Camera3D is only the overview shot behind
+## the main menu.
+##
+## Mouse: captured while playing. Esc frees it and opens the pause menu.
+## The results screen also frees it.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
-const SPAWN_POINTS: Array[Vector3] = [
-	Vector3(-2, 0.1, 2), Vector3(2, 0.1, 2), Vector3(-2, 0.1, -2), Vector3(2, 0.1, -2),
-]
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
 @onready var _players: Node3D = $Players
 @onready var _spawner: MultiplayerSpawner = $PlayerSpawner
 @onready var _overview_camera: Camera3D = $Camera3D
+@onready var _heist = $Level
 @onready var _menu: Control = $UI/MainMenu
 @onready var _hud: Hud = $UI/Hud
 @onready var _pause: PauseMenu = $UI/PauseMenu
+@onready var _results: ResultsScreen = $UI/ResultsScreen
 
+var _last_state := -1
 var _log_timer := 0.0
 
 
 func _ready() -> void:
+	_heist.players_root = _players
 	_spawner.add_spawnable_scene(PLAYER_SCENE.resource_path)
-	_pause.resume_pressed.connect(_set_playing.bind(true))
+	_pause.resume_pressed.connect(_set_paused.bind(false))
 	_pause.leave_pressed.connect(Network.leave_game)
+	_results.play_again_pressed.connect(func() -> void: _heist.restart_heist())
+	_results.leave_pressed.connect(Network.leave_game)
 	Network.session_started.connect(_on_session_started)
 	Network.session_ended.connect(_on_session_ended)
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -32,31 +40,37 @@ func _ready() -> void:
 	Network.apply_dev_args()
 
 
-# --- UI ----------------------------------------------------------------------
+# --- Mouse / pause ---------------------------------------------------------------
 
-## true = mouse captured, controls live. false = mouse free, pause panel shown.
-func _set_playing(playing: bool) -> void:
+## Mouse captured + crosshair only while actually playing (online, not paused,
+## not on the results screen).
+func _apply_mouse() -> void:
+	var playing := Network.is_online() and not _pause.visible and not _results.visible
+	_hud.set_crosshair_visible(playing)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if playing else Input.MOUSE_MODE_VISIBLE
-	_pause.visible = not playing
-	_hud.set_crosshair_visible(playing)
+
+
+func _set_paused(paused: bool) -> void:
+	_pause.visible = paused
+	_apply_mouse()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not Network.is_online():
+	if not Network.is_online() or _results.visible:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		_set_playing(_pause.visible)  # toggle
+		_set_paused(not _pause.visible)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and not _pause.visible \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		_set_playing(true)  # click back into the game window
+		_apply_mouse()  # click back into the game window
 
 
 func _notification(what: int) -> void:
-	# Alt-tabbing away frees the mouse, so show the pause panel to match.
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and Network.is_online():
-		_set_playing(false)
+	# Alt-tabbing away frees the mouse, so show the pause menu to match.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and Network.is_online() and not _results.visible:
+		_set_paused(true)
 
 
 # --- Session -------------------------------------------------------------------
@@ -64,19 +78,24 @@ func _notification(what: int) -> void:
 func _on_session_started() -> void:
 	_menu.hide()
 	_hud.show()
-	_set_playing(true)
 	if multiplayer.is_server():
+		_heist.reset_state()
 		_spawn_player(1)
+		if Network.dev_heist_run:
+			_dev_heist_run()
+	_apply_mouse()
 
 
 func _on_session_ended() -> void:
 	for p in _players.get_children():
 		p.queue_free()
 	_hud.hide()
-	_set_playing(false)
 	_pause.hide()
+	_results.hide()
+	_last_state = -1
 	_overview_camera.make_current()
 	_menu.show()
+	_apply_mouse()
 
 
 func _on_peer_connected(id: int) -> void:
@@ -96,22 +115,118 @@ func _spawn_player(id: int) -> void:
 		return
 	var p := PLAYER_SCENE.instantiate()
 	p.name = str(id)
-	p.position = SPAWN_POINTS[_players.get_child_count() % SPAWN_POINTS.size()]
+	p.position = _heist.spawn_point(_players.get_child_count())
 	_players.add_child(p, true)
 
+
+# --- Per-frame UI ---------------------------------------------------------------------
 
 func _process(delta: float) -> void:
 	if not Network.is_online():
 		return
-	_hud.set_status("%s  ·  %d/%d crew  ·  WASD move · Mouse look · Shift sprint · Space jump · Esc pause" % [
+	var my_id := multiplayer.get_unique_id()
+	var me = _players.get_node_or_null(str(my_id))
+
+	if _heist.state != _last_state:
+		_on_heist_state_changed(_heist.state)
+
+	_hud.set_status("%s  ·  %d/%d crew  ·  E use · G drop · Shift sprint · Esc pause" % [
 		"Hosting" if multiplayer.is_server() else "Connected",
 		_players.get_child_count(), Network.MAX_PLAYERS,
 	])
+	_hud.set_banner(_banner_text(my_id) if _heist.is_active() else "", _heist.is_alarm())
+	if me:
+		_hud.set_prompt(me.interact_prompt, me.interact_progress)
+	else:
+		_hud.set_prompt("")
+	if _results.visible:
+		_results.set_body(_results_text())
+
 	if Network.dev_log_positions:
 		_log_timer += delta
 		if _log_timer >= 1.0:
 			_log_timer = 0.0
 			for p: Node3D in _players.get_children():
-				print("[pos] me=%d player=%s at (%.2f, %.2f) yaw=%.0f" % [
-					multiplayer.get_unique_id(), p.name, p.position.x, p.position.z,
-					rad_to_deg(p.rotation.y)])
+				print("[pos] me=%d player=%s at (%.2f, %.2f) yaw=%.0f state=%s" % [
+					my_id, p.name, p.position.x, p.position.z, rad_to_deg(p.rotation.y),
+					HeistScript.State.keys()[_heist.state]])
+
+
+func _on_heist_state_changed(new_state: int) -> void:
+	var ended := new_state == HeistScript.State.ESCAPED or new_state == HeistScript.State.FAILED
+	var was_ended := _last_state == HeistScript.State.ESCAPED or _last_state == HeistScript.State.FAILED
+	_last_state = new_state
+	if ended:
+		_pause.hide()
+		_results.show_result(new_state == HeistScript.State.ESCAPED, multiplayer.is_server())
+	else:
+		_results.hide()
+	if ended or was_ended:
+		_apply_mouse()
+
+
+func _banner_text(my_id: int) -> String:
+	var lines := PackedStringArray()
+	if _heist.is_alarm():
+		var t := int(ceil(_heist.time_left))
+		lines.append("ALARM!  %s  Police arrive in %d:%02d" % [_heist.alarm_reason, t / 60, t % 60])
+	else:
+		lines.append("STEALTH — stay out of sight of guards and cameras")
+	lines.append("Secured: $%s   ·   Cameras: %s   ·   Vault: %s" % [
+		HeistScript.money(_heist.cash),
+		"ON" if _heist.cameras_on else "OFF",
+		"OPEN" if _heist.vault_open else "LOCKED",
+	])
+	if _heist.is_cuffed(my_id):
+		lines.append("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)")
+	else:
+		var bag = _heist.carried_bag(my_id)
+		if bag != null:
+			lines.append("Carrying $%s — bring it to the green zone by the van  (G to drop)" % HeistScript.money(bag.value))
+	return "\n".join(lines)
+
+
+func _results_text() -> String:
+	var lines := PackedStringArray([_heist.result_text, ""])
+	for p in _players.get_children():
+		var pid := p.name.to_int()
+		var status := "busted"
+		if pid in _heist.escaped_ids:
+			status = "escaped"
+		elif _heist.is_cuffed(pid):
+			status = "caught"
+		elif _heist.state == HeistScript.State.ESCAPED:
+			status = "left behind"
+		lines.append("%s — %s" % [p.display_name(), status])
+	return "\n".join(lines)
+
+
+# --- Dev test ------------------------------------------------------------------------
+
+## Host only: teleports through a whole successful heist, calling the same
+## request functions a real player triggers, and prints what happened.
+func _dev_heist_run() -> void:
+	await get_tree().create_timer(1.0).timeout
+	var me = _players.get_node("1")
+	var steps := [
+		["panel", Vector3(-8, 0.1, -20.5)],
+		["vault", Vector3(8, 0.1, -12.8)],
+		["bag:Loot2", Vector3(9, 0.1, -19.5)],
+	]
+	for s in steps:
+		me.global_position = s[1]
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_heist.request_interact(s[0])
+		print("[dev] %s -> cameras_on=%s vault_open=%s carrying=%s" % [
+			s[0], _heist.cameras_on, _heist.vault_open, _heist.carried_bag(1) != null])
+	me.global_position = Vector3(0, 0.1, 5.5)
+	await get_tree().create_timer(0.3).timeout
+	print("[dev] at van -> cash=$%d carrying=%s" % [_heist.cash, _heist.carried_bag(1) != null])
+	_heist.request_interact("van")
+	print("[dev] leave -> state=%s escaped=%s" % [HeistScript.State.keys()[_heist.state], _heist.escaped_ids])
+	await get_tree().create_timer(0.5).timeout
+	_heist.restart_heist()
+	await get_tree().create_timer(0.3).timeout
+	print("[dev] restart -> state=%s cash=%d vault_open=%s player_at=%s" % [
+		HeistScript.State.keys()[_heist.state], _heist.cash, _heist.vault_open, me.global_position])

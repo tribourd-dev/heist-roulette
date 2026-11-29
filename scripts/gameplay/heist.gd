@@ -1,0 +1,541 @@
+extends Node3D
+## The bank job. Builds the level in code and owns every heist rule.
+##
+## Host-authoritative: only the host changes heist state. Clients read the
+## synced variables below and ask the host to act through RPCs
+## (request_interact / request_drop), which the host re-checks.
+
+enum State { CASING, ALARM, ESCAPED, FAILED }
+
+const NetUtil := preload("res://scripts/net_util.gd")
+const GuardScript := preload("res://scripts/gameplay/guard.gd")
+const LootScript := preload("res://scripts/gameplay/loot_bag.gd")
+const CameraScript := preload("res://scripts/gameplay/security_camera.gd")
+
+const POLICE_TIME := 90.0
+const INTERACT_RANGE := 3.5
+const VAULT_CRACK_TIME := 6.0
+const PANEL_HACK_TIME := 4.0
+const FREE_TIME := 3.0
+const WALL_H := 3.5
+const WALL_T := 0.3
+## Players standing in this box (behind the van) count as "in the van".
+const VAN_ZONE := AABB(Vector3(-2.5, -1.0, 4.0), Vector3(5.0, 5.0, 3.6))
+const SPAWN_POINTS: Array[Vector3] = [
+	Vector3(-3, 0.1, 2.5), Vector3(-1, 0.1, 2.5), Vector3(1, 0.1, 2.5), Vector3(3, 0.1, 2.5),
+]
+
+const C_GROUND := Color(0.22, 0.23, 0.25)
+const C_FLOOR := Color(0.36, 0.33, 0.30)
+const C_WALL := Color(0.62, 0.60, 0.56)
+const C_PROP := Color(0.45, 0.30, 0.20)
+const C_STEEL := Color(0.35, 0.38, 0.42)
+
+# --- Synced state (host -> everyone) -----------------------------------------
+var state: int = State.CASING
+var time_left := POLICE_TIME
+var cameras_on := true
+var vault_open := false
+var cash := 0
+var cuffed_ids := PackedInt32Array()
+var escaped_ids := PackedInt32Array()
+var alarm_reason := ""
+var result_text := ""
+
+## Set by game.gd: the node holding one Player per peer (named by peer id).
+var players_root: Node3D
+
+var _nav: NavigationRegion3D
+var _vault_door: StaticBody3D
+var _panel: StaticBody3D
+var _van_door: Area3D
+var _alarm_lights: Array[OmniLight3D] = []
+var _bags: Array = []
+var _guards: Array = []
+var _cameras: Array = []
+var _materials := {}
+var _secured_count := 0
+var _time := 0.0
+
+
+func _ready() -> void:
+	add_to_group("heist")
+	NetUtil.add_sync(self, [".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:cash",
+		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
+	_build_level()
+	_nav.bake_navigation_mesh(false)
+
+
+# --- Queries (safe on every peer) ----------------------------------------------
+
+func is_active() -> bool:
+	return state == State.CASING or state == State.ALARM
+
+
+func is_alarm() -> bool:
+	return state == State.ALARM
+
+
+func is_cuffed(id: int) -> bool:
+	return id in cuffed_ids
+
+
+func get_players() -> Array[Node]:
+	if players_root == null:
+		return []
+	return players_root.get_children()
+
+
+func get_player(id: int) -> Node3D:
+	if players_root == null:
+		return null
+	return players_root.get_node_or_null(str(id)) as Node3D
+
+
+func get_free_players() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for p in get_players():
+		if not is_cuffed(p.name.to_int()):
+			out.append(p as Node3D)
+	return out
+
+
+## The loot bag `peer` is carrying, or null.
+func carried_bag(peer: int):
+	for b in _bags:
+		if b.carried_by == peer:
+			return b
+	return null
+
+
+func in_van_zone(pos: Vector3) -> bool:
+	return VAN_ZONE.has_point(pos + Vector3(0, 0.5, 0))
+
+
+func spawn_point(index: int) -> Vector3:
+	return SPAWN_POINTS[maxi(index, 0) % SPAWN_POINTS.size()]
+
+
+## What `peer` can do with `target` right now: {prompt, time} or {} for nothing.
+## Targets are the "interact_id" metadata on colliders: vault, panel, van,
+## bag:<name>, player:<peer id>.
+func get_interaction(target: String, peer: int) -> Dictionary:
+	if not is_active() or is_cuffed(peer) or target == "":
+		return {}
+	if target == "vault":
+		return {} if vault_open else {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME}
+	if target == "panel":
+		return {"prompt": "Disable security cameras", "time": PANEL_HACK_TIME} if cameras_on else {}
+	if target == "van":
+		return {"prompt": "Leave in the van (everyone in the green zone escapes)", "time": 2.0}
+	if target.begins_with("bag:"):
+		var bag = _bag_by_name(target.substr(4))
+		if bag == null or bag.carried_by != 0 or bag.secured or carried_bag(peer) != null:
+			return {}
+		return {"prompt": "Grab loot ($%s)" % money(bag.value), "time": 0.35}
+	if target.begins_with("player:"):
+		var id := target.substr(7).to_int()
+		if id != peer and is_cuffed(id):
+			return {"prompt": "Free teammate", "time": FREE_TIME}
+	return {}
+
+
+static func money(v: int) -> String:
+	var s := str(absi(v))
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return s + out
+
+
+# --- Requests from players (run on the host) ---------------------------------------
+
+@rpc("any_peer", "call_local", "reliable")
+func request_interact(target: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var p := get_player(sender)
+	if p == null or get_interaction(target, sender).is_empty():
+		return
+	var target_pos = _target_position(target)
+	if target_pos == null or _flat_dist(p.global_position, target_pos) > INTERACT_RANGE + 1.0:
+		return
+
+	if target == "vault":
+		vault_open = true
+		print("[heist] vault cracked")
+	elif target == "panel":
+		cameras_on = false
+		print("[heist] cameras disabled")
+	elif target == "van":
+		_escape()
+	elif target.begins_with("bag:"):
+		_bag_by_name(target.substr(4)).carried_by = sender
+	elif target.begins_with("player:"):
+		var id := target.substr(7).to_int()
+		var i := cuffed_ids.find(id)
+		if i >= 0:
+			cuffed_ids.remove_at(i)
+			print("[heist] %d freed by %d" % [id, sender])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_drop() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var bag = carried_bag(sender)
+	var p := get_player(sender)
+	if bag != null and p != null:
+		_drop_bag(bag, p.global_position - p.global_basis.z * 0.8)
+
+
+# --- Host-only rule changes ------------------------------------------------------
+
+func raise_alarm(reason: String) -> void:
+	if not multiplayer.is_server() or state != State.CASING:
+		return
+	state = State.ALARM
+	time_left = POLICE_TIME
+	alarm_reason = reason
+	print("[heist] ALARM: ", reason)
+
+
+func cuff(id: int) -> void:
+	if not multiplayer.is_server() or is_cuffed(id) or not is_active():
+		return
+	cuffed_ids.append(id)
+	var bag = carried_bag(id)
+	var p := get_player(id)
+	if bag != null and p != null:
+		_drop_bag(bag, p.global_position)
+	print("[heist] %d was caught" % id)
+
+
+func reset_state() -> void:
+	state = State.CASING
+	time_left = POLICE_TIME
+	cameras_on = true
+	vault_open = false
+	cash = 0
+	cuffed_ids = PackedInt32Array()
+	escaped_ids = PackedInt32Array()
+	alarm_reason = ""
+	result_text = ""
+	_secured_count = 0
+	for b in _bags:
+		b.reset()
+	for g in _guards:
+		g.reset()
+	for c in _cameras:
+		c.reset()
+
+
+## Host: reset everything and put every player back at the start.
+func restart_heist() -> void:
+	if not multiplayer.is_server():
+		return
+	reset_state()
+	_respawn_players.rpc()
+	print("[heist] restarted")
+
+
+@rpc("authority", "call_local", "reliable")
+func _respawn_players() -> void:
+	var my_id := multiplayer.get_unique_id()
+	var me = get_player(my_id)
+	if me == null:
+		return
+	var ids: Array[int] = []
+	for p in get_players():
+		ids.append(p.name.to_int())
+	ids.sort()
+	me.respawn(spawn_point(ids.find(my_id)))
+
+
+func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server() or not is_active():
+		return
+
+	if state == State.ALARM:
+		time_left = maxf(0.0, time_left - delta)
+		if time_left <= 0.0:
+			_end(State.FAILED, "The police arrived. The crew is busted.")
+			return
+
+	for bag in _bags:
+		if bag.carried_by == 0:
+			continue
+		var p := get_player(bag.carried_by)
+		if p == null:
+			_drop_bag(bag, bag.global_position)  # carrier disconnected
+		elif in_van_zone(p.global_position):
+			_secure(bag)
+
+	if not get_players().is_empty() and get_free_players().is_empty():
+		_end(State.FAILED, "The whole crew got caught.")
+
+
+func _escape() -> void:
+	var escaped := PackedInt32Array()
+	for p in get_free_players():
+		if in_van_zone(p.global_position):
+			escaped.append(p.name.to_int())
+	escaped_ids = escaped
+	if escaped.is_empty():
+		_end(State.FAILED, "The van left without anyone in it.")
+	elif cash > 0:
+		_end(State.ESCAPED, "Clean getaway! The crew escaped with $%s." % money(cash))
+	else:
+		_end(State.ESCAPED, "You got away... with nothing. $0 secured.")
+
+
+func _end(new_state: int, text: String) -> void:
+	state = new_state
+	result_text = text
+	print("[heist] END (%s): %s" % [State.keys()[new_state], text])
+
+
+func _drop_bag(bag, pos: Vector3) -> void:
+	bag.carried_by = 0
+	bag.global_position = Vector3(pos.x, 0.25, pos.z)
+
+
+func _secure(bag) -> void:
+	bag.carried_by = 0
+	bag.secured = true
+	cash += bag.value
+	# Stack secured loot on the van roof where everyone can see it.
+	var i := _secured_count
+	bag.global_position = Vector3(-0.7 + (i % 3) * 0.7, 2.55 + (i / 9) * 0.45, 8.6 + ((i / 3) % 3) * 1.2)
+	_secured_count += 1
+	print("[heist] secured $%d (total $%d)" % [bag.value, cash])
+
+
+func _sender() -> int:
+	var id := multiplayer.get_remote_sender_id()
+	return id if id != 0 else multiplayer.get_unique_id()
+
+
+func _bag_by_name(n: String):
+	for b in _bags:
+		if b.name == n:
+			return b
+	return null
+
+
+func _target_position(target: String):
+	if target == "vault":
+		return _vault_door.global_position
+	if target == "panel":
+		return _panel.global_position
+	if target == "van":
+		return _van_door.global_position
+	if target.begins_with("bag:"):
+		var bag = _bag_by_name(target.substr(4))
+		return bag.global_position if bag != null else null
+	if target.begins_with("player:"):
+		var p := get_player(target.substr(7).to_int())
+		return p.global_position if p != null else null
+	return null
+
+
+static func _flat_dist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+
+
+# --- Visuals (every peer) ----------------------------------------------------------
+
+func _process(delta: float) -> void:
+	_time += delta
+	_vault_door.visible = not vault_open
+	_vault_door.collision_layer = 0 if vault_open else 1
+	var flash := (sin(_time * 8.0) * 0.5 + 0.5) * 4.0 if state == State.ALARM else 0.0
+	for light in _alarm_lights:
+		light.light_energy = flash
+
+
+# --- Level ---------------------------------------------------------------------------
+# Bank footprint: x -15..15, z -22..0 (north is -z). Street and van to the south.
+#
+#   z=-22 +---------------+-----------------------------+
+#         | security      | . . |  VAULT (loot)   | . . |
+#         | office        |     +-------[door]----+     |
+#         |   [panel]     |  antechamber (guard)        |
+#   z=-10 +----+ door +---+--------------+ door +-------+
+#         |          main hall (guard, camera)          |
+#   z=0   +----------------------+ back door +----------+
+#                         [green zone]  [VAN]
+
+func _build_level() -> void:
+	_nav = NavigationRegion3D.new()
+	_nav.name = "Nav"
+	var nm := NavigationMesh.new()
+	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nm.geometry_collision_mask = 1
+	nm.agent_radius = 0.5   # multiples of the 0.25 m voxel size
+	nm.agent_height = 1.75
+	_nav.navigation_mesh = nm
+	add_child(_nav)
+
+	_box(_nav, "Ground", Vector3(0, -0.25, -6), Vector3(60, 0.5, 50), C_GROUND)
+	_visual_box(self, Vector3(0, 0.01, -11), Vector3(30, 0.02, 22), C_FLOOR)
+
+	# Outer walls, with the back door in the south wall.
+	_wall_x(0, -15, -1.2)
+	_wall_x(0, 1.2, 15)
+	_wall_x(-22, -15, 15)
+	_wall_z(-15, -22, 0)
+	_wall_z(15, -22, 0)
+	# Hall | back rooms, with doorways to the office (x -9..-7) and antechamber (x 6..8).
+	_wall_x(-10, -15, -9)
+	_wall_x(-10, -7, 6)
+	_wall_x(-10, 8, 15)
+	# Office | antechamber.
+	_wall_z(-2, -22, -10)
+	# Vault room x 3..13, z -22..-14, door opening x 7..9.
+	_wall_z(3, -22, -14)
+	_wall_z(13, -22, -14)
+	_wall_x(-14, 3, 7)
+	_wall_x(-14, 9, 13)
+
+	# Cover.
+	_box(_nav, "DeskW", Vector3(-7, 0.5, -5), Vector3(3, 1, 1), C_PROP)
+	_box(_nav, "DeskE", Vector3(7, 0.5, -5), Vector3(3, 1, 1), C_PROP)
+	_box(_nav, "Counter", Vector3(0, 0.6, -6.5), Vector3(6, 1.2, 0.8), C_PROP)
+	_box(_nav, "PillarW", Vector3(-10, WALL_H / 2, -6), Vector3(0.8, WALL_H, 0.8), C_WALL)
+	_box(_nav, "PillarE", Vector3(10, WALL_H / 2, -6), Vector3(0.8, WALL_H, 0.8), C_WALL)
+	_box(_nav, "OfficeDesk1", Vector3(-10, 0.5, -15), Vector3(2.5, 1, 1.2), C_PROP)
+	_box(_nav, "OfficeDesk2", Vector3(-6, 0.5, -17), Vector3(2.5, 1, 1.2), C_PROP)
+	_box(_nav, "Lockers", Vector3(-14.4, 1, -18), Vector3(0.6, 2, 3), C_STEEL)
+	_box(_nav, "Crate1", Vector3(0, 0.6, -18), Vector3(1.2, 1.2, 1.2), C_PROP)
+	_box(_nav, "Crate2", Vector3(0.6, 0.6, -20), Vector3(1.2, 1.2, 1.2), C_PROP)
+
+	# Vault door (not part of the navmesh: guards never need to go in).
+	_vault_door = _box(self, "VaultDoor", Vector3(8, 1.5, -14), Vector3(2.2, 3, 0.5), C_STEEL)
+	_vault_door.set_meta("interact_id", "vault")
+	_visual_box(_vault_door, Vector3(0, 0, 0.3), Vector3(0.7, 0.7, 0.1), Color(0.85, 0.7, 0.2))
+
+	# Security panel on the office's north wall.
+	_panel = _box(self, "SecurityPanel", Vector3(-8, 1.3, -21.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
+	_panel.set_meta("interact_id", "panel")
+
+	# Getaway van, its back door, and the green escape zone.
+	_box(_nav, "Van", Vector3(0, 1.25, 10), Vector3(2.4, 2.1, 5), Color(0.85, 0.85, 0.88))
+	for wx in [-1.1, 1.1]:
+		for wz in [8.5, 11.5]:
+			_visual_box(self, Vector3(wx, 0.35, wz), Vector3(0.4, 0.7, 0.8), Color(0.08, 0.08, 0.08))
+	_van_door = Area3D.new()
+	_van_door.name = "VanDoor"
+	_van_door.position = Vector3(0, 1.2, 7.45)
+	_van_door.collision_layer = 4
+	_van_door.collision_mask = 0
+	_van_door.set_meta("interact_id", "van")
+	var door_shape := CollisionShape3D.new()
+	var door_box := BoxShape3D.new()
+	door_box.size = Vector3(2.2, 2.0, 0.2)
+	door_shape.shape = door_box
+	_van_door.add_child(door_shape)
+	add_child(_van_door)
+	_visual_box(self, Vector3(0, 0.02, 5.8), Vector3(5.0, 0.02, 3.6), Color(0.2, 0.9, 0.3, 0.35))
+
+	# Alarm lights (dark until the alarm goes off).
+	for pos in [Vector3(0, 3.3, -5), Vector3(8, 3.3, -12), Vector3(-8, 3.3, -16), Vector3(0, 3.0, 4)]:
+		var light := OmniLight3D.new()
+		light.position = pos
+		light.light_color = Color(1, 0.1, 0.1)
+		light.omni_range = 14.0
+		light.light_energy = 0.0
+		add_child(light)
+		_alarm_lights.append(light)
+
+	# Guards with patrol routes.
+	_add_guard("GuardHall", [Vector3(-12, 0, -3), Vector3(12, 0, -3), Vector3(12, 0, -8.6), Vector3(-12, 0, -8.6)])
+	_add_guard("GuardVault", [Vector3(-0.5, 0, -12), Vector3(14, 0, -12)])
+	_add_guard("GuardOffice", [Vector3(-13, 0, -12), Vector3(-13, 0, -20.5), Vector3(-4, 0, -20.5), Vector3(-4, 0, -12)])
+
+	# Security cameras (position, facing yaw).
+	_add_camera("CamHall", Vector3(14.4, 3.0, -9.4), deg_to_rad(135))
+	_add_camera("CamVault", Vector3(-1.4, 3.0, -13.4), deg_to_rad(-90))
+
+	# Loot: the vault, plus two cash drawers on the office desks.
+	var loot := [
+		[Vector3(5, 0.25, -20.5), 2500], [Vector3(7, 0.25, -20.5), 5000], [Vector3(9, 0.25, -20.5), 7500],
+		[Vector3(11, 0.25, -20.5), 5000], [Vector3(5, 0.25, -17), 2500], [Vector3(11, 0.25, -17), 2500],
+		[Vector3(-10, 1.25, -15), 1000], [Vector3(-6, 1.25, -17), 1000],
+	]
+	for i in loot.size():
+		var bag = LootScript.new()
+		bag.name = "Loot%d" % i
+		bag.heist = self
+		bag.value = loot[i][1]
+		bag.position = loot[i][0]
+		add_child(bag)
+		_bags.append(bag)
+
+
+func _add_guard(n: String, route: Array[Vector3]) -> void:
+	var g = GuardScript.new()
+	g.name = n
+	g.heist = self
+	g.waypoints = route
+	g.position = route[0]
+	add_child(g)
+	_guards.append(g)
+
+
+func _add_camera(n: String, pos: Vector3, yaw: float) -> void:
+	var c = CameraScript.new()
+	c.name = n
+	c.heist = self
+	c.base_yaw = yaw
+	c.position = pos
+	add_child(c)
+	_cameras.append(c)
+
+
+func _wall_x(z: float, x1: float, x2: float) -> void:
+	_box(_nav, "Wall", Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T), C_WALL)
+
+
+func _wall_z(x: float, z1: float, z2: float) -> void:
+	_box(_nav, "Wall", Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T), C_WALL)
+
+
+## A solid box: StaticBody3D (layer 1, "world") with a mesh and collision.
+func _box(parent: Node, n: String, center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = n
+	body.position = center
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	_visual_box(body, Vector3.ZERO, size, color)
+	parent.add_child(body, true)
+	return body
+
+
+func _visual_box(parent: Node, center: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	bm.material = _mat(color)
+	mi.mesh = bm
+	mi.position = center
+	parent.add_child(mi)
+	return mi
+
+
+func _mat(color: Color) -> StandardMaterial3D:
+	if not _materials.has(color):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = color
+		if color.a < 1.0:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_materials[color] = m
+	return _materials[color]

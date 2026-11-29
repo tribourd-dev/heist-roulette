@@ -2,16 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/gameplay/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/main_menu.tscn" id="2_menu"]
-[ext_resource type="PackedScene" path="res://scenes/levels/test_room.tscn" id="3_room"]
+[ext_resource type="PackedScene" path="res://scenes/levels/bank.tscn" id="3_level"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="5_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="6_results"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
-background_color = Color(0.11, 0.12, 0.15, 1)
+background_color = Color(0.09, 0.1, 0.14, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.6, 0.65, 0.75, 1)
-ambient_light_energy = 0.6
+ambient_light_energy = 0.8
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_game")
@@ -21,13 +22,14 @@ environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, -0.383, 0.321, 0, 0.643, 0.766, -0.5, -0.663, 0.557, 0, 10, 0)
+light_energy = 0.8
 shadow_enabled = true
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.555, 0.832, 0, -0.832, 0.555, 0, 12, 8)
-fov = 50.0
+transform = Transform3D(1, 0, 0, 0, 0.863, 0.505, 0, -0.505, 0.863, 0, 14, 16)
+fov = 60.0
 
-[node name="Level" parent="." instance=ExtResource("3_room")]
+[node name="Level" parent="." instance=ExtResource("3_level")]
 
 [node name="Players" type="Node3D" parent="."]
 
@@ -41,3 +43,5 @@ spawn_path = NodePath("../Players")
 [node name="Hud" parent="UI" instance=ExtResource("4_hud")]
 
 [node name="PauseMenu" parent="UI" instance=ExtResource("5_pause")]
+
+[node name="ResultsScreen" parent="UI" instance=ExtResource("6_results")]
