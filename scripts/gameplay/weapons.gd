@@ -140,6 +140,8 @@ func request_action_start(target: String) -> void:
 		return
 	var actor := _sender()
 	_active.erase(actor)
+	if not heist.move_ok(actor):
+		return  # #255
 	var info := get_takedown(target, actor)
 	if not info.is_empty():
 		_active[actor] = {"kind": info.kind, "target": target, "t": 0.0}

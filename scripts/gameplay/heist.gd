@@ -655,8 +655,8 @@ func _record_start(table: Dictionary, target: String) -> void:
 		return
 	var sender := _sender()
 	var p := get_player(sender)
-	if p == null:
-		return  # spectators and players who left have nothing to hold
+	if p == null or not move_ok(sender):
+		return  # spectators and players who left have nothing to hold; teleporters wait (#255)
 	HoldGate.record(table, sender, target, Time.get_ticks_msec() / 1000.0, p.global_position)
 
 
@@ -665,6 +665,8 @@ func _record_start(table: Dictionary, target: String) -> void:
 ## bots act through the host and aren't timed (K15, HoldGate). A passing check
 ## uses the hold up.
 func hold_ok(sender: int, target: String, time: float, take := false) -> bool:
+	if not move_ok(sender):
+		return false  # just moved further than anyone could (#255)
 	if time <= 0.0 or sender == multiplayer.get_unique_id() or Network.is_bot(sender):
 		return true
 	var p := get_player(sender)
@@ -1155,7 +1157,7 @@ func _physics_process(delta: float) -> void:
 		var p := get_player(item.carried_by)
 		if p == null:
 			_drop_item(item, item.global_position)  # carrier disconnected
-		elif item in _bags and in_van_zone(p.global_position):
+		elif item in _bags and in_van_zone(p.global_position) and move_ok(item.carried_by):
 			_secure(item)  # only loot is secured
 
 	# Everyone who isn't the saboteur is tied up or caught at the same time.
@@ -1182,8 +1184,8 @@ func _start_assault() -> void:
 func _escape() -> void:
 	var escaped := PackedInt32Array()
 	for p in get_free_players():
-		if in_van_zone(p.global_position):
-			escaped.append(p.name.to_int())
+		if in_van_zone(p.global_position) and move_ok(p.name.to_int()):
+			escaped.append(p.name.to_int())  # a teleporter misses the van (#255)
 	escaped_ids = escaped
 	var saboteur := _saboteur()
 	if escaped.is_empty():

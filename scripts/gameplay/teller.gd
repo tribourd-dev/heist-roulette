@@ -122,7 +122,7 @@ func request_interact(_target: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_action_start(kind: String, _target_id: int) -> void:
-	if multiplayer.is_server():
+	if multiplayer.is_server() and heist.move_ok(_sender()):  # #255
 		_start(_sender(), kind)
 
 
