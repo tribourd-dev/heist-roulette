@@ -31,6 +31,13 @@ const INTERACT_REACH := 2.6
 var interact_prompt := ""
 var interact_progress := 0.0
 
+## Synced (owner -> everyone): where this player is. Everyone else renders
+## these through a NetInterp buffer instead of snapping to each update (#60).
+var net_position := Vector3.ZERO
+var net_yaw := 0.0
+var net_pitch := 0.0
+var _interp := NetInterp.new()
+
 var _heist
 var _restraints
 var _bot_time := 0.0
@@ -63,6 +70,11 @@ func _ready() -> void:
 	mat.albedo_color = color_for_peer(name.to_int())
 	_body.material_override = mat
 	_label.text = display_name()
+	# Start the synced copy where the spawner put us, so nobody renders us at the origin.
+	net_position = position
+	net_yaw = rotation.y
+	if not is_multiplayer_authority():
+		$Sync.synchronized.connect(func() -> void: _on_synchronized_at(Time.get_ticks_msec()))
 
 	if is_multiplayer_authority():
 		# Our own body: invisible to us but still casts a shadow; we look through the head camera.
@@ -132,11 +144,36 @@ func respawn(pos: Vector3) -> void:
 	rotation = Vector3.ZERO
 	_head.rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
+	_publish()
+
+
+## Owner: copy the real transform into the synced fields.
+func _publish() -> void:
+	net_position = position
+	net_yaw = rotation.y
+	net_pitch = _head.rotation.x
+
+
+## Remote copy: a new synced state arrived at local time `t_ms`.
+## --net-delay=MS pretends it arrived later, to try the game under lag.
+func _on_synchronized_at(t_ms: float) -> void:
+	_interp.push(t_ms + Network.dev_net_delay_ms, net_position, net_yaw, net_pitch)
+
+
+## Remote copy: show where this player was NetInterp.DELAY_MS ago, smoothly.
+func _render_remote(now_ms: float) -> void:
+	var s := _interp.sample(now_ms)
+	if s.is_empty():
+		return
+	position = s.pos
+	rotation.y = s.yaw
+	_head.rotation.x = s.pitch
 
 
 func _process(_delta: float) -> void:
 	if is_multiplayer_authority():
 		return
+	_render_remote(Time.get_ticks_msec())
 	var id := name.to_int()
 	if _is_tied(id):
 		_label.text = "TIED — hold E to untie"
@@ -204,6 +241,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -10.0:
 		global_position = Vector3(0, 1, 2)
 		velocity = Vector3.ZERO
+	_publish()
 
 	_update_interaction(delta, controls_active)
 	if _take_prompt != "":  # shown alongside any E prompt

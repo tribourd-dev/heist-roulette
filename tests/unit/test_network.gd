@@ -11,7 +11,7 @@ func after_each() -> void:
 func test_parse_empty() -> void:
 	var a := Network.parse_dev_args(PackedStringArray())
 	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED})
+		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0})
 
 
 func test_parse_bare_join_defaults_to_localhost() -> void:
@@ -41,6 +41,11 @@ func test_parse_start_at() -> void:
 
 func test_parse_heist_run() -> void:
 	assert_true(Network.parse_dev_args(PackedStringArray(["--dev-heist-run"])).heist_run)
+
+
+func test_parse_net_delay() -> void:
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--net-delay=150"])).net_delay, 150.0)
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--net-delay=-5"])).net_delay, 0.0, "never negative")
 
 
 func test_parse_restraint_run() -> void:
