@@ -22,6 +22,9 @@ func before_each() -> void:
 	heist.reset_state()
 	heist.start_heist()
 	teller = heist.get_teller()
+	# The customers wander in real time and can walk into her path: hold them still.
+	for c in heist.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
 	events = []
 	heist.heist_event.connect(func(kind: String, data: Dictionary) -> void: events.append([kind, data]))
 

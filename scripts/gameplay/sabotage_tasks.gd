@@ -64,6 +64,7 @@ const EVERY_TARGET := [
 	"Fire a warning shot while the crew is sneaking.",
 	"Waste the taser's charges.",
 	"Make sure the security tapes stay behind.",
+	"Let the negotiator's deadline run out.",
 ]
 
 

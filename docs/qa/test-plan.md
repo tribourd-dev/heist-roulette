@@ -172,6 +172,9 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **TAP-01** — Unmasked, walk past a camera: the banner says your face is on the security tapes. Masked: no.
 - **TAP-02** — Masked, hold E on the tape recorder by the security panel 2.5 s: "TAPES TAKEN", the banner line goes away.
 - **TAP-03** — Escape with your face on tape: the results show "Your face is on the security tapes" taking half your cut.
+- **NEG-01** — In the alarm, drag a tied hostage out the front and let go: they vanish, the timer gains 15 s.
+- **NEG-02** — 15 s into the alarm with someone tied: "NEGOTIATOR: release a hostage…" counts down. Release one in time: +25 s. Let it run out: −15 s, and another demand 30 s later.
+- **NEG-03** — Play again: released hostages are back. The training warehouse has no negotiator.
 
 ## 4. Release regression checklist
 

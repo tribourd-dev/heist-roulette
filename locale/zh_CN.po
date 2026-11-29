@@ -346,6 +346,9 @@ msgstr "别开枪！我照做！"
 msgid "Double Agent"
 msgstr "双面间谍"
 
+msgid "Drag a tied hostage out the front to buy time"
+msgstr ""
+
 msgid "Drag them"
 msgstr "拖走"
 
@@ -790,6 +793,9 @@ msgstr "让大门保持上锁（改为强行打开：很吵）。"
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr "左摇杆移动 · 右摇杆视角 · A 跳跃 · X 使用 · B 丢下 · Y 投掷"
 
+msgid "Let the negotiator's deadline run out."
+msgstr ""
+
 msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
 msgstr "让赌场主管看到你动手（或抓住他：会触发警报）。"
 
@@ -879,6 +885,10 @@ msgstr "鼠标灵敏度"
 
 msgid "Music"
 msgstr "音乐"
+
+#, c-format
+msgid "NEGOTIATOR: release a hostage out the front (%d s), or they move in early"
+msgstr ""
 
 msgid "Navy"
 msgstr "海军蓝"
@@ -1119,6 +1129,9 @@ msgstr "阅读调度板。"
 
 msgid "Refresh friends' games"
 msgstr "刷新好友的游戏"
+
+msgid "Release a hostage the negotiator asked for."
+msgstr ""
 
 msgid "Render scale"
 msgstr "渲染比例"

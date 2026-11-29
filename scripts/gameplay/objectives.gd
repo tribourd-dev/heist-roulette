@@ -48,6 +48,7 @@ const POOL := {
 	"crowd_control": {"type": Type.LOYAL, "text": "Hold up 3 people.", "payout": 2000, "token": false},
 	"zapper": {"type": Type.LOYAL, "text": "Tase a guard who's chasing the crew.", "payout": 2000, "token": false},
 	# Robbery extras (#203-#207):
+	"deal_maker": {"type": Type.LOYAL, "text": "Release a hostage the negotiator asked for.", "payout": 2000, "token": false},
 	"tape_thief": {"type": Type.LOYAL, "text": "Take the security tapes.", "payout": 1500, "token": false},
 	# Chaos (yellow): harmless-ish trouble, and cover for the saboteur.
 	"alarm_raiser": {"type": Type.CHAOS, "text": "Be the one who sets off the alarm.", "payout": 2500, "token": true},

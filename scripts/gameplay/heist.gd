@@ -117,6 +117,7 @@ var _tier_label: Label3D
 var _hostages: Hostages
 var _takedowns: Takedowns
 var _weapons: Weapons
+var _negotiation: Negotiation
 ## Client: the level we last told the host we have built.
 var _acked_level := ""
 var _job_label: Label3D
@@ -222,7 +223,13 @@ func banner_extras(peer: int) -> PackedStringArray:
 	var out := PackedStringArray()
 	if is_taped(peer) and is_active():
 		out.append(tr("Your face is on the security tapes — take them before you leave"))
+	if _negotiation != null:
+		out.append_array(_negotiation.banner_lines())
 	return out
+
+
+func get_negotiation() -> Negotiation:
+	return _negotiation
 
 
 ## Any peer: put my mask on (after holding the key MASK_TIME). One-way.
@@ -876,6 +883,8 @@ func reset_state() -> void:
 		_takedowns.reset()
 	if _weapons:
 		_weapons.reset()
+	if _negotiation:
+		_negotiation.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1242,6 +1251,11 @@ func _build_shared() -> void:
 	_weapons.name = "Weapons"
 	_weapons.heist = self
 	add_child(_weapons)
+	# Hostage negotiation (#204): releases and the negotiator's demands.
+	_negotiation = Negotiation.new()
+	_negotiation.name = "Negotiation"
+	_negotiation.heist = self
+	add_child(_negotiation)
 	# Visual effects for heist events (#119).
 	var vfx := Vfx.new()
 	vfx.name = "Vfx"
