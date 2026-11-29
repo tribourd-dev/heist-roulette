@@ -1,0 +1,93 @@
+extends GutTest
+## The save system (#76): round trip, migration, corrupt-file recovery, the
+## atomic write. Uses its own file in user://, never the real profile.
+
+const ProfileScript := preload("res://scripts/autoload/profile.gd")
+
+var profile
+var path: String
+
+
+func before_each() -> void:
+	path = "user://test_profile_%d.json" % randi()
+	profile = ProfileScript.new()
+	profile.path = path  # before _ready, so it never touches the real profile
+	add_child_autofree(profile)
+	profile.load_profile(path)
+
+
+func after_each() -> void:
+	for f in DirAccess.get_files_at("user://"):
+		if f.begins_with(path.get_file().get_basename()):
+			DirAccess.remove_absolute("user://" + f)
+
+
+func test_missing_file_is_fresh() -> void:
+	assert_eq(profile.data.version, ProfileScript.VERSION)
+	assert_eq(profile.data.cash, 0)
+	assert_eq(profile.warning, "")
+
+
+func test_fresh_owns_free_starters() -> void:
+	for id in ProfileScript.STARTERS:
+		assert_has(profile.data.owned, id)
+	assert_eq(profile.data.equipped.mask, "mask_plain")
+
+
+func test_round_trip() -> void:
+	profile.data.cash = 12340
+	profile.data.xp = 777
+	profile.data.stats.heists = 3
+	assert_true(profile.save_profile())
+	var again = ProfileScript.new()
+	add_child_autofree(again)
+	again.load_profile(path)
+	assert_eq(again.data.cash, 12340)
+	assert_eq(again.data.xp, 777)
+	assert_eq(again.data.stats.heists, 3)
+
+
+func test_atomic_write_leaves_no_tmp() -> void:
+	profile.save_profile()
+	profile.data.cash = 5
+	profile.save_profile()  # over an existing file
+	assert_true(FileAccess.file_exists(path))
+	assert_false(FileAccess.file_exists(path + ".tmp"))
+
+
+func test_migrate_v0_to_v1() -> void:
+	var v0 := {"cash": 900, "xp": 120}
+	var d: Dictionary = ProfileScript.migrate(v0)
+	assert_eq(d.version, 1)
+	assert_eq(d.cash, 900)
+	assert_eq(d.xp, 120)
+	assert_has(d.owned, "mask_plain")
+	assert_eq(d.stats.heists, 0)
+
+
+func test_migrate_repairs_bad_shapes() -> void:
+	var d: Dictionary = ProfileScript.migrate({"version": 1, "cash": "lots", "owned": "x", "stats": {"heists": 2.0}})
+	assert_eq(d.owned, ProfileScript.STARTERS, "a bad list is replaced")
+	assert_eq(d.stats.heists, 2)
+	assert_typeof(d.cash, TYPE_INT)
+
+
+func test_unknown_fields_kept() -> void:
+	var d: Dictionary = ProfileScript.migrate({"version": 1, "future_thing": {"a": 1}, "owned": ["mask_plain", "mask_from_the_future"]})
+	assert_eq(d.future_thing, {"a": 1})
+	assert_has(d.owned, "mask_from_the_future")
+
+
+func test_corrupt_file_recovered() -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{this is not json")
+	f.close()
+	profile.load_profile(path)
+	assert_eq(profile.data.cash, 0, "a fresh profile")
+	assert_string_contains(profile.warning, "fresh one")
+	var aside := false
+	for name in DirAccess.get_files_at("user://"):
+		if name.begins_with(path.get_file().get_basename() + ".corrupt-"):
+			aside = true
+	assert_true(aside, "the bad file is kept aside")
+	assert_true(FileAccess.file_exists(path), "and a good one written")

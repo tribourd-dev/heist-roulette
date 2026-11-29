@@ -1,0 +1,119 @@
+extends Node
+## The local player profile (#76): cash, XP, owned and equipped cosmetics, and
+## lifetime stats, saved as versioned JSON in user://profile.json.
+## Rules: docs/superpowers/specs/2026-11-29-progression-economy-design.md
+##
+## - Writes go to a .tmp file first and are then renamed over the real one, so a
+##   crash mid-save never leaves a half-written profile.
+## - A file that won't parse is moved aside (profile.corrupt-<time>.json) and a
+##   fresh profile starts; `warning` says so (the main menu shows it). Never crashes.
+## - migrate() upgrades older versions step by step. Unknown fields (from a newer
+##   build or a future feature) are kept, not dropped.
+## Steam Cloud sync (M6) will sync this same file.
+
+signal changed
+
+const VERSION := 1
+const DEFAULT_PATH := "user://profile.json"
+## Cosmetics every new profile owns and wears (progression spec, launch tree).
+const STARTERS: Array[String] = ["mask_plain", "outfit_charcoal", "outfit_navy", "van_white"]
+const STAT_KEYS: Array[String] = ["heists", "escapes", "saboteur_games", "saboteur_wins", "cash_total", "objectives_done"]
+
+var data: Dictionary = {}
+## Set when a corrupt save was recovered; shown on the main menu.
+var warning := ""
+var path := DEFAULT_PATH
+
+
+func _ready() -> void:
+	load_profile(path)
+
+
+## A brand-new profile.
+static func fresh() -> Dictionary:
+	var stats := {}
+	for k in STAT_KEYS:
+		stats[k] = 0
+	return {
+		"version": VERSION, "name": "", "xp": 0, "cash": 0,
+		"owned": STARTERS.duplicate(),
+		"equipped": {"mask": "mask_plain", "outfit": "outfit_charcoal", "van": "van_white", "tool_skins": []},
+		"stats": stats,
+	}
+
+
+## Upgrades `d` from whatever version it is to VERSION. Unknown keys are kept. Pure.
+static func migrate(d: Dictionary) -> Dictionary:
+	var out := d.duplicate(true)
+	var v: int = int(out.get("version", 0))
+	if v < 1:
+		# v0: the dev-only format before the progression spec: just cash and xp.
+		var base := fresh()
+		for k in base:
+			if not out.has(k):
+				out[k] = base[k]
+		out.version = 1
+		v = 1
+	# Every version: make sure required fields exist and have the right shape.
+	var base1 := fresh()
+	for k in ["name", "owned", "equipped", "stats"]:
+		if not out.has(k) or typeof(out[k]) != typeof(base1[k]):
+			out[k] = base1[k]
+	for k in ["xp", "cash"]:  # JSON numbers come back as floats
+		if typeof(out.get(k)) != TYPE_INT and typeof(out.get(k)) != TYPE_FLOAT:
+			out[k] = 0
+	for k in STAT_KEYS:
+		out.stats[k] = int(out.stats.get(k, 0))
+	for k in base1.equipped:
+		if not out.equipped.has(k):
+			out.equipped[k] = base1.equipped[k]
+	for id in STARTERS:
+		if not id in out.owned:
+			out.owned.append(id)
+	out.xp = int(out.xp)
+	out.cash = int(out.cash)
+	return out
+
+
+## Loads `p` (a missing file means a fresh, unsaved profile).
+func load_profile(p := DEFAULT_PATH) -> void:
+	path = p
+	warning = ""
+	if not FileAccess.file_exists(path):
+		data = fresh()
+		changed.emit()
+		return
+	var text := FileAccess.get_file_as_string(path)
+	var json := JSON.new()  # an instance: a bad file is an error code, not a logged engine error
+	var parsed = json.data if json.parse(text) == OK else null
+	if typeof(parsed) != TYPE_DICTIONARY:
+		_quarantine()
+		data = fresh()
+		save_profile()
+	else:
+		data = migrate(parsed)
+	changed.emit()
+
+
+## Writes the profile (atomically). Returns false if it couldn't.
+func save_profile() -> bool:
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		push_warning("Profile: can't write %s" % tmp)
+		return false
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()
+	var err := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
+	if err != OK:
+		# Some filesystems won't rename over an existing file: remove it first.
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		err = DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
+	return err == OK
+
+
+func _quarantine() -> void:
+	var aside := path.get_basename() + ".corrupt-%d.json" % int(Time.get_unix_time_from_system())
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(aside))
+	warning = "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s." % aside.get_file()
+	push_warning("Profile: " + warning)
