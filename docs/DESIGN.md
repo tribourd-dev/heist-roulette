@@ -77,6 +77,19 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 - **Alarm** → 90 s police timer. Lose if the timer runs out or everyone is caught. Win by leaving in the van with at least one crew member in the green zone.
 - All rules run on the host; clients send `request_interact` / `request_drop` RPCs which the host re-validates (range, state).
 
+### M4 implementation notes (van tools and the teller)
+
+- **The van rack**: six tools on a low table by the van's back doors: thermal drill, laptop, lockpicks, bolt cutters, glass cutter, signal jammer. Hold E to pick one up. G drops it, Q throws it, T takes it from a teammate, the same as loot. You have **one hand**: a tool *or* a loot bag, so carrying loot out means putting the tool down somewhere.
+- **Hard requirements**, each with a dirty way around it:
+  - **Vault**: "Crack the vault" (6 s) needs the **drill**. Without it the prompt just says "Needs a thermal drill". The dirty way is the **teller** (below).
+  - **Security panel**: needs the **laptop**, both ways. Anyone holding it can also turn the cameras back *on*, a deniable sabotage.
+  - **Office door** (hall → office): **lockpicks** open it quietly (3 s). Anyone can **break it** (1.5 s), but that's loud: every guard within 15 m comes to look for 8 s, then goes back to their route. It doesn't trip the alarm by itself.
+  - **Signal jammer**: aim at a camera within 8 m and hold E (1 s) to blind it for **30 s**. The jammer then recharges for **60 s**. The recharge stays with the item, so handing it over doesn't reset it.
+  - Bolt cutters and the glass cutter aren't needed at the bank. They're there so the crew has to choose what to bring (later levels need them).
+- **The teller** stands behind the hall counter. Hold E to grab her (0.5 s); that **trips the alarm** at once ("The teller hit the panic button!"). Keep holding E and she follows you. With you both by the vault door, she opens it over **20 s**. Letting go, being caught or tied, or walking more than 4 m away resets her. She doesn't use your hand slot, can't be tied, and guards ignore her. It's slower and loud, but it needs no drill.
+- **Job brief**: the staging banner and the board on the van's side list what this job needs, so the crew can plan before the host starts.
+- `--dev-tools-run` (host) runs every tool path plus the teller route and prints each step.
+
 ## 6. Progression (meta)
 
 - Cash → unlock gadgets (lockpicks, EMP, decoy duck), new vault themes (bank, museum, casino, space station), new objective cards.
