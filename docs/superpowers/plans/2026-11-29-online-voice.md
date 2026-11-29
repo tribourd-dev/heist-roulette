@@ -46,7 +46,7 @@
 
 ---
 
-### Task 1: GodotSteam + `SteamService` + `FakeSteam`
+### Task 1: GodotSteam + `SteamService` + `FakeSteam` (#125)
 
 **Depends on:** nothing.
 
@@ -76,7 +76,7 @@
 - [ ] **Step 4:** Run `tools/check.sh`. Expected: `CHECK PASSED` (CI has no Steam client, so `available == false` there). Locally with Steam running, the menu shows "Steam: on".
 - [ ] **Step 5:** Commit and open a PR.
 
-### Task 2: `SteamPeer` transport
+### Task 2: `SteamPeer` transport (#126)
 
 **Depends on:** Task 1 (stub OK against `SteamService.send_message/receive_messages`).
 
@@ -112,7 +112,7 @@
 - [ ] **Step 4:** Run `tools/check.sh` (`CHECK PASSED`).
 - [ ] **Step 5:** Commit and open a PR.
 
-### Task 3: Lobbies, invites and `Network` Steam hosting
+### Task 3: Lobbies, invites and `Network` Steam hosting (#61)
 
 **Depends on:** Tasks 1 and 2.
 
@@ -139,7 +139,7 @@
 - [ ] **Step 4:** Run `tools/check.sh` (`CHECK PASSED`). Then, with Steam on two accounts (two machines, or one plus a friend), host with `--steam --host --log` and join with `--join-lobby`; the smoke-style log must show the join and movement. Notes go in the PR.
 - [ ] **Step 5:** Commit and open a PR.
 
-### Task 4: Session rules and spectators
+### Task 4: Session rules and spectators (#63)
 
 **Depends on:** nothing. It works over ENet. It reads `Network.host_end_reason` once Task 3 lands (stub OK: treat ENet `server_disconnected` as `"bye"`).
 
@@ -171,7 +171,7 @@
 - [ ] **Step 4:** Run `tools/check.sh` (`CHECK PASSED`). Add a `--shot` of the spectator view.
 - [ ] **Step 5:** Commit and open a PR.
 
-### Task 5a: Steam Voice prototype (go/no-go for *how*, not whether)
+### Task 5a: Steam Voice prototype (go/no-go for *how*, not whether) (#127)
 
 **Depends on:** Task 3.
 
@@ -183,7 +183,7 @@
 - [ ] **Step 2:** Test between two homes, then write a PR note with: measured latency (target ≤ 250 ms), clarity, choppiness, and the sample rate and chunk sizes used.
 - [ ] **Step 3:** If it falls short, keep iterating on Steam Voice (buffering, sample rate, packet size) **in this task** until it meets the target. There is no fallback (owner's decision). Merge when it does.
 
-### Task 5b: Proximity voice
+### Task 5b: Proximity voice (#62)
 
 **Depends on:** Task 5a. Task 4 for spectator routing (stub OK: `is_spectator` returns false).
 
@@ -220,7 +220,7 @@
 - [ ] **Step 4:** Run `tools/check.sh` (`CHECK PASSED`). Test across two homes with 3 people if possible (proximity and walls), and report latency in the PR.
 - [ ] **Step 5:** Commit and open a PR.
 
-### Task 6: Steam names everywhere
+### Task 6: Steam names everywhere (#128)
 
 **Depends on:** Task 3 (stub OK: without Steam, `display_name` returns "Host" / "Crew N").
 
@@ -242,7 +242,7 @@
 - [ ] **Step 4:** Run `tools/check.sh` (`CHECK PASSED`). Add a `--shot` of nameplates over Steam.
 - [ ] **Step 5:** Commit and open a PR.
 
-### Task 7: Two-homes playtest and docs
+### Task 7: Two-homes playtest and docs (#129)
 
 **Depends on:** Tasks 3, 4, 5b and 6.
 
