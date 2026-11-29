@@ -27,6 +27,8 @@ func observe(peer: int, pos: Vector3, now: float) -> void:
 	if MoveGuard.step(s, pos, now):
 		print("[move-guard] peer %d moved %.1f m in %.2f s: actions paused" % [peer,
 			Vector2(pos.x - from.x, pos.z - from.z).length(), dt])
+		if heist != null:
+			heist.on_move_violation(peer, from)
 
 
 func is_paused(peer: int, now := -1.0) -> bool:

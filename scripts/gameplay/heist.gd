@@ -680,6 +680,14 @@ func _forget_starts(peer: int) -> void:
 	_move_watch.forget(peer)
 
 
+## Host: `peer` just moved further than anyone could (#255). Whatever they
+## carry stays where they last stood honestly, so teleporting loot is pointless.
+func on_move_violation(peer: int, last_honest: Vector3) -> void:
+	var item = carried_item(peer)
+	if item != null:
+		_drop_item(item, last_honest)
+
+
 ## Host: may `sender` act? Not for a moment after moving further than any
 ## honest player could (#255). The host and tutorial bots are always trusted.
 func move_ok(sender: int) -> bool:

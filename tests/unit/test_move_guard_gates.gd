@@ -81,3 +81,21 @@ func test_every_action_entry_checks_move_ok() -> void:
 		var at := src.find("func request_action_start(")
 		assert_gt(at, -1, f)
 		assert_string_contains(src.substr(at, 400), "move_ok(", "%s request_action_start" % f)
+
+
+func test_teleporting_with_loot_drops_it_where_they_were() -> void:
+	var bag = heist._bags[2]
+	bag.carried_by = CLIENT
+	_pause_client()  # from (30, 0, 30) into the van
+	assert_eq(bag.carried_by, 0, "dropped")
+	assert_almost_eq(bag.global_position.x, 30.0, 0.5)
+	assert_almost_eq(bag.global_position.z, 30.0, 0.5)
+	assert_false(bag.secured)
+
+
+func test_restraints_start_without_a_level_reference_is_safe() -> void:
+	var r = preload("res://scripts/gameplay/restraints.gd").new()
+	add_child_autofree(r)
+	r.heist = null
+	r.request_action_start("grab", CLIENT)  # the host's first tick hasn't run yet
+	assert_true(true, "no null call")

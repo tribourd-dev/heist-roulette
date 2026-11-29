@@ -14,6 +14,8 @@ const RESERVE := 4.0     # m: updates bunched up by lag fit in this
 const PAUSE := 2.0       # s: actions refused after a violation
 const GRACE := 3.0       # s: after a respawn, any jump is accepted (covers the round trip)
 const FELL_BELOW := -5.0  # previous height under this: fell off the map, put back at spawn
+const GAP := 0.1          # s: a wait longer than this between measurements is a lag gap
+const BANK := 0.5         # s: how long a lag gap's unused allowance lasts (a burst split across frames)
 
 
 ## A new position update at host time `now`. True if it's a violation.
@@ -27,7 +29,13 @@ static func step(state: Dictionary, pos: Vector3, now: float) -> bool:
 		return false
 	# The stored allowance is capped, but the refill for this gap isn't: a
 	# long gap (lost packets, a frozen host) allows what it could honestly hold.
-	var allowance := minf(RESERVE, float(state.allowance)) + maxf(0.0, now - float(state.t)) * MAX_SPEED
+	# What's left of a gap's refill lasts BANK seconds, in case the burst of
+	# queued updates lands over two host frames.
+	var dt := maxf(0.0, now - float(state.t))
+	var stored := float(state.allowance)
+	if now >= float(state.get("bank_until", -INF)):
+		stored = minf(RESERVE, stored)
+	var allowance := stored + dt * MAX_SPEED
 	var from: Vector3 = state.pos
 	var violation := false
 	if now < float(state.get("grace_until", -INF)) or from.y < FELL_BELOW:
@@ -38,6 +46,9 @@ static func step(state: Dictionary, pos: Vector3, now: float) -> bool:
 			violation = true
 			state.paused_until = now + PAUSE
 			allowance = RESERVE  # one teleport, one pause: the new spot is the baseline
+			state.bank_until = -INF
+		elif dt > GAP and allowance > RESERVE:
+			state.bank_until = now + BANK
 	state.allowance = allowance
 	state.pos = pos
 	state.t = now

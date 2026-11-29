@@ -85,3 +85,19 @@ func test_grace_on_an_empty_state() -> void:
 
 func test_drag_speed_is_honest() -> void:
 	assert_false(_walk({}, Vector3.ZERO, Vector3.FORWARD, Hostages.DRAG_SPEED * 1.3, 1.0 / 30.0, 300, 10.0))
+
+
+func test_burst_split_across_two_frames_is_honest() -> void:
+	var s := {}
+	MoveGuard.step(s, Vector3.ZERO, 10.0)
+	# 1.5 s with no updates while sprinting (10.5 m), then half the queued
+	# updates land in one host frame and the rest in the next.
+	assert_false(MoveGuard.step(s, Vector3(5.25, 0, 0), 11.5), "first half")
+	assert_false(MoveGuard.step(s, Vector3(10.5, 0, 0), 11.516), "second half")
+
+
+func test_gap_credit_doesnt_last() -> void:
+	var s := {}
+	MoveGuard.step(s, Vector3.ZERO, 10.0)
+	MoveGuard.step(s, Vector3(1, 0, 0), 11.5)  # a long gap, barely used
+	assert_true(MoveGuard.step(s, Vector3(13, 0, 0), 12.2), "the leftover gap credit is gone a moment later")

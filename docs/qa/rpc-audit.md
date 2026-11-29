@@ -55,11 +55,12 @@ How it works now:
 Movement is owner-authoritative by design (`player.gd`): each peer sends its own position, so range checks trust it. The host can't stop a modded client teleporting, but it makes a teleport worthless:
 - `MoveWatch` (host only) feeds each remote player's synced position to `MoveGuard` once per physics frame.
 - Each player has a movement allowance: it refills at `MAX_SPEED` (9 m/s, sprint + 25 %), holds up to `RESERVE` (4 m) for lag bursts, and a long gap allows what the gap could honestly hold. Each update spends the horizontal distance moved.
-- Overdrawn: the host prints `[move-guard] peer … moved …` and `move_ok` refuses that player's actions for `PAUSE` (2 s). The player isn't moved back.
+- What's left of a lag gap's allowance lasts `BANK` (0.5 s), so a burst of queued updates split over two host frames isn't flagged.
+- Overdrawn: the host prints `[move-guard] peer … moved …`, `move_ok` refuses that player's actions for `PAUSE` (2 s), and whatever they carry is dropped where they last stood honestly (so teleporting loot to the van is pointless). The player isn't moved back.
 - Exempt: the host and tutorial bots; respawns and level builds (`GRACE`, 3 s); falling off the map.
 
 **Not covered:**
-- A cheater can still fly around and scout; they just can't act straight after.
+- A cheater can still fly around and scout, or teleport, wait out the 2 s and then act (pick up a bag, crack a lock). The pause only delays them.
 - A client that goes silent for a while can then jump `MAX_SPEED ×` the gap. That looks the same as honest lag, and they freeze on everyone's screen meanwhile.
 - Walking through walls at normal speed (needs host-side collision checks).
 - Vertical movement isn't checked (levels are near-flat).
