@@ -55,7 +55,7 @@ Every model, texture, light and UI element in Heist Roulette should look like it
 
 ### Palette
 
-One shared **palette texture** (`assets/art/palette/palette.png`, 256×256, 16×16 swatches) holds every colour. Models UV-map faces onto swatches, so the whole game uses **one material** for most things and changes colour by moving UVs, not by making new materials.
+One shared **palette texture** (`assets/textures/shared/palette.png`, 256×256, 16×16 swatches) holds every colour. Models UV-map faces onto swatches, so the whole game uses **one material** for most things and changes colour by moving UVs, not by making new materials.
 
 Rows of the palette (top to bottom):
 
