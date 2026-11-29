@@ -182,3 +182,20 @@ func test_auto_init_is_off() -> void:
 	assert_false(ProjectSettings.get_setting("sentry/options/auto_init", true), "Telemetry starts Sentry, only with consent")
 	assert_false(ProjectSettings.get_setting("sentry/options/send_default_pii", true))
 	assert_false(ProjectSettings.get_setting("sentry/options/attach_log", true), "the log can contain player names")
+
+
+## Every file the Sentry GDExtension loads or exports next to the game must be
+## in the repo (#155: `*.exe` in .gitignore once dropped crashpad_handler.exe,
+## which silently disabled native crash reports on Windows).
+func test_sentry_addon_files_are_all_present() -> void:
+	var cfg := ConfigFile.new()
+	assert_eq(cfg.load("res://addons/sentry/sentry.gdextension"), OK)
+	var files: Array[String] = []
+	for key in cfg.get_section_keys("libraries"):
+		files.append(str(cfg.get_value("libraries", key)))
+	for key in cfg.get_section_keys("dependencies"):
+		for f in (cfg.get_value("dependencies", key) as Dictionary):
+			files.append(str(f))
+	assert_true(files.size() >= 7, "read the libraries and dependencies: %s" % [files])
+	for f in files:
+		assert_true(FileAccess.file_exists(f), "missing from the repo: " + f)
