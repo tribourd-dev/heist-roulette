@@ -39,6 +39,9 @@ msgstr "展示柜的警报响了！"
 msgid "A glass cutter opens it quietly"
 msgstr "玻璃切割器可以悄悄打开"
 
+msgid "A guard came round and called it in!"
+msgstr ""
+
 msgid "A guard spotted the crew!"
 msgstr "保安发现了团伙！"
 
@@ -69,6 +72,9 @@ msgstr "警报响起后：拖慢团伙。丢下赃物，把保安引向队友，
 
 msgid "Agent of Chaos"
 msgstr "混乱特工"
+
+msgid "An untied guard raised the alarm!"
+msgstr ""
 
 msgid "Armoured grey"
 msgstr "装甲灰"
@@ -399,6 +405,9 @@ msgstr "帧率上限"
 msgid "Free teammate"
 msgstr "解救队友"
 
+msgid "From behind, unseen, it's silent"
+msgstr ""
+
 msgid "Fullscreen"
 msgstr "全屏"
 
@@ -554,6 +563,10 @@ msgstr ""
 
 #, c-format
 msgid "Hold {interact} — %s"
+msgstr ""
+
+#, c-format
+msgid "Hold {takedown} — %s"
 msgstr ""
 
 #, c-format
@@ -974,6 +987,10 @@ msgid "Press {interact} — %s"
 msgstr ""
 
 #, c-format
+msgid "Press {takedown} — %s"
+msgstr ""
+
+#, c-format
 msgid "Press {take} — %s"
 msgstr ""
 
@@ -1220,6 +1237,12 @@ msgstr "卡车——三辆，一辆装了货"
 msgid "Take a loot bag from a teammate."
 msgstr "从队友手里拿走一袋赃物。"
 
+msgid "Take down (loud)"
+msgstr ""
+
+msgid "Take down quietly"
+msgstr ""
+
 msgid "Take something out of a teammate's hands."
 msgstr "从队友手里拿走某样东西。"
 
@@ -1229,6 +1252,12 @@ msgstr ""
 #, c-format
 msgid "Take their %s"
 msgstr "拿走对方的 %s"
+
+msgid "Taking them down (loud)…"
+msgstr ""
+
+msgid "Taking them down…"
+msgstr ""
 
 msgid "Talk"
 msgstr "通话"
@@ -1547,6 +1576,9 @@ msgstr "你的游戏版本与房主的不一致"
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
 msgstr "无法读取你的存档，已新建一个。旧文件已保存为 %s。"
+
+msgid "Zzz"
+msgstr ""
 
 msgid "[Alarm blaring]"
 msgstr "[警报大作]"

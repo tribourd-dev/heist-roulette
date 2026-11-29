@@ -104,6 +104,7 @@ var _job_board: Area3D
 var _tier_sign: Area3D
 var _tier_label: Label3D
 var _hostages: Hostages
+var _takedowns: Takedowns
 ## Client: the level we last told the host we have built.
 var _acked_level := ""
 var _job_label: Label3D
@@ -250,9 +251,15 @@ func is_acting(peer: int) -> bool:
 	var r := get_tree().get_first_node_in_group("restraints")
 	if r != null and (r.actions.has(peer) or peer in r.held_by.values()):
 		return true
+	if _takedowns != null and _takedowns.actions.has(peer):
+		return true  # taking someone down
 	if _hostages != null and (_hostages.actions.has(peer) or _hostages.dragging(peer) != ""):
 		return true  # grabbing, tying, untying or dragging a civilian
 	return _teller != null and (_teller.escorted_by == peer or _teller.grabbing_by == peer)
+
+
+func get_takedowns() -> Takedowns:
+	return _takedowns
 
 
 func get_hostages() -> Hostages:
@@ -742,6 +749,8 @@ func reset_state() -> void:
 		c.reset()
 	if _hostages:
 		_hostages.reset()
+	if _takedowns:
+		_takedowns.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -914,6 +923,10 @@ func _target_position(target: String):
 	if target.begins_with("player:"):
 		var p := get_player(target.substr(7).to_int())
 		return p.global_position if p != null else null
+	if target.begins_with("guard:"):
+		for g in _guards:
+			if is_instance_valid(g) and g.name == target.substr(6):
+				return g.global_position
 	if target.begins_with("civ:"):
 		for c in get_civilians():
 			if is_instance_valid(c) and c.name == target.substr(4):
@@ -1094,6 +1107,11 @@ func _build_shared() -> void:
 	_hostages.name = "Hostages"
 	_hostages.heist = self
 	add_child(_hostages)
+	# Takedowns (#184): F on guards and civilians.
+	_takedowns = Takedowns.new()
+	_takedowns.name = "Takedowns"
+	_takedowns.heist = self
+	add_child(_takedowns)
 	# Visual effects for heist events (#119).
 	var vfx := Vfx.new()
 	vfx.name = "Vfx"

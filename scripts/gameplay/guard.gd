@@ -32,8 +32,20 @@ var _label: Label3D
 var _light: SpotLight3D
 
 
+## Takedowns (#184): seconds left out cold (0 = awake), and tied up for good.
+## Synced. An out or tied guard doesn't patrol, spot or chase.
+var down_left := 0.0
+var tied := false
+const WAKE_ALARM_TEXT := "A guard came round and called it in!"
+const UNTIED_ALARM_TEXT := "An untied guard raised the alarm!"
+var _visuals: Array[Node3D] = []
+
+
 func _ready() -> void:
-	collision_layer = 8  # "guards"
+	# "guards" (8), plus 2 so the player's interact ray can aim at them (takedowns).
+	# Players only collide with the world, so this doesn't make guards solid to them.
+	collision_layer = 8 | 2
+	set_meta("interact_id", "guard:" + name)
 	collision_mask = 1   # world only: guards walk through players
 	_home = position
 
@@ -53,6 +65,7 @@ func _ready() -> void:
 	body.mesh = body_mesh
 	body.position.y = 0.9
 	add_child(body)
+	_visuals.append(body)
 
 	var cap := MeshInstance3D.new()
 	var cap_mesh := BoxMesh.new()
@@ -61,6 +74,7 @@ func _ready() -> void:
 	cap.mesh = cap_mesh
 	cap.position = Vector3(0, 1.82, -0.08)
 	add_child(cap)
+	_visuals.append(cap)
 
 	# Flashlight = their vision cone, so players can read where guards are looking.
 	_light = SpotLight3D.new()
@@ -87,7 +101,7 @@ func _ready() -> void:
 	add_child(_agent)
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
@@ -104,6 +118,8 @@ var _investigate_left := 0.0
 
 
 func reset() -> void:
+	down_left = 0.0
+	tied = false
 	position = _home
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -120,6 +136,59 @@ func investigate(point: Vector3) -> void:
 		return
 	_investigate_point = point
 	_investigate_left = INVESTIGATE_LOOK_TIME
+
+
+# --- Takedowns (#184) ---------------------------------------------------------------------
+
+func is_down() -> bool:
+	return down_left > 0.0
+
+
+## Out of the game for now: out cold or tied.
+func is_out() -> bool:
+	return is_down() or tied
+
+
+## Host: knocked out for `seconds`.
+func knock_out(seconds: float) -> void:
+	down_left = seconds
+	suspicion = 0.0
+	velocity = Vector3.ZERO
+	_investigate_point = null
+
+
+## Host: tied up (true) or untied (false). Untied and awake, he raises the alarm.
+func set_tied(t: bool) -> void:
+	tied = t
+	if t:
+		return
+	down_left = 0.0
+	if heist != null and heist.state == heist.State.CASING:
+		heist.raise_alarm(UNTIED_ALARM_TEXT)
+
+
+## Host, while out: count down; waking up untied calls it in.
+func _step_out(delta: float) -> void:
+	velocity = Vector3.ZERO
+	alerted = false
+	if tied or down_left <= 0.0:
+		return
+	down_left = maxf(0.0, down_left - delta)
+	if down_left <= 0.0 and heist.state == heist.State.CASING:
+		heist.raise_alarm(WAKE_ALARM_TEXT)
+
+
+## Host: dragged by a crew member (Hostages): follow `leader`.
+func follow(leader: Vector3, delta: float) -> void:
+	var step := Hostages.follow_step(global_position, leader, delta)
+	if step == Vector3.ZERO:
+		return
+	if is_inside_tree() and can_process() and delta > 0.0:
+		velocity = step / delta
+		move_and_slide()
+		velocity = Vector3.ZERO
+	else:
+		global_position += step
 
 
 func is_investigating() -> bool:
@@ -147,7 +216,20 @@ func _process(_delta: float) -> void:
 		if not s.is_empty():
 			position = s.pos
 			rotation.y = s.yaw
-	if alerted:
+	_light.visible = not is_out()
+	# Lying on the floor while out: the body flat, the cap at its head end.
+	if _visuals.size() == 2:
+		_visuals[0].rotation.x = deg_to_rad(-90) if is_out() else 0.0
+		_visuals[0].position = Vector3(0, 0.4, 0) if is_out() else Vector3(0, 0.9, 0)
+		_visuals[1].rotation.x = deg_to_rad(-90) if is_out() else 0.0
+		_visuals[1].position = Vector3(0, 0.4, -0.95) if is_out() else Vector3(0, 1.82, -0.08)
+	if tied:
+		_label.text = "TIED"
+		_label.modulate = Color(1, 0.6, 0.3)
+	elif is_down():
+		_label.text = "Zzz"
+		_label.modulate = Color(0.8, 0.85, 1.0)
+	elif alerted:
 		_label.text = "!"
 		_label.modulate = Palette.danger(Palette.enabled())
 		_light.light_color = Palette.danger(Palette.enabled())
@@ -162,6 +244,9 @@ func _process(_delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active():
+		return
+	if is_out():
+		_step_out(delta)
 		return
 	alerted = heist.is_alarm()
 	if alerted:

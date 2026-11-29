@@ -57,7 +57,7 @@ const CHOICES := {
 const BUSES := {"master": "Master", "sfx": "SFX", "music": "Music", "voice": "Voice"}  # i18n-ignore
 ## Actions the player can rebind (keyboard/mouse), in menu order.
 const REBINDABLE: Array[String] = ["move_up", "move_down", "move_left", "move_right", "sprint", "jump",
-	"interact", "take", "drop", "throw", "toggle_secret"]
+	"interact", "take", "drop", "throw", "takedown", "toggle_secret"]
 ## Gamepad defaults: action -> [JoyButton] or [axis, direction].
 const GAMEPAD := {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -65,7 +65,7 @@ const GAMEPAD := {
 	"look_left": [JOY_AXIS_RIGHT_X, -1.0], "look_right": [JOY_AXIS_RIGHT_X, 1.0],
 	"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
 	"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact": [JOY_BUTTON_X], "throw": [JOY_BUTTON_Y],
-	"take": [JOY_BUTTON_RIGHT_SHOULDER], "sprint": [JOY_BUTTON_LEFT_STICK],
+	"take": [JOY_BUTTON_RIGHT_SHOULDER], "sprint": [JOY_BUTTON_LEFT_STICK], "takedown": [JOY_BUTTON_LEFT_SHOULDER],
 	"toggle_secret": [JOY_BUTTON_BACK], "ui_cancel": [JOY_BUTTON_START],
 }
 
