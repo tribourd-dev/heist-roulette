@@ -30,6 +30,7 @@ func test_every_listed_achievement_can_be_earned() -> void:
 		"owned_count": Profile.STARTERS.size() + 1})
 	var got: Array[String] = AchievementsScript.earned(crew)
 	got.append_array(AchievementsScript.earned(_crew_win({"time_left": 5.0, "objective_done": true, "objective_type": "chaos"})))
+	got.append_array(AchievementsScript.earned(_crew_win({"alarm": true, "assault": true})))  # an escape during the police assault (#226)
 	got.append_array(AchievementsScript.earned({"role": "saboteur", "won": true, "bags_secured": 1}))
 	got.append_array(AchievementsScript.earned({"role": "saboteur", "won": false}))
 	for id: String in AchievementsScript.LIST:

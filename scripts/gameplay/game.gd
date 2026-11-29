@@ -113,7 +113,7 @@ func _on_session_started() -> void:
 		_spawn_player(1)
 		# Casing (masks off at the start) for real heists, not dev runs or the tutorial.
 		_heist.casing_enabled = not (Network.dev_tutorial or Network.dev_heist_run or Network.dev_tools_run
-			or Network.dev_stealth_run or Network.dev_restraint_run)
+			or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_assault_run)
 		_heist.surprises_enabled = _heist.casing_enabled  # mid-heist surprises (#207): same sessions
 		if Network.dev_tutorial:
 			var tut := Tutorial.start(self, _heist)  # the training heist (#152)
@@ -127,6 +127,8 @@ func _on_session_started() -> void:
 			_dev_heist_run()
 		if Network.dev_tools_run:
 			DevToolsRun.start(self, _heist, _players.get_node("1"))
+		if Network.dev_assault_run:
+			preload("res://scripts/gameplay/dev_assault_run.gd").start(self, _heist, _players.get_node("1"))  # the police assault (#226)
 		if Network.dev_stealth_run:
 			DevStealthRun.start_stealth(self, _heist, _players.get_node("1"))
 	_apply_mouse()
@@ -259,7 +261,9 @@ func _on_heist_state_changed(new_state: int) -> void:
 ## (_stats_text).
 func _banner_text(my_id: int) -> String:
 	var headline := ""
-	if _heist.is_alarm():
+	if _heist.is_assault():
+		headline = assault_headline(_heist.assault_left)
+	elif _heist.is_alarm():
 		var t := int(ceil(_heist.time_left))
 		headline = tr("ALARM!  %s  Police arrive in %d:%02d") % [I18n.show(_heist.alarm_reason), t / 60, t % 60]
 	elif _heist.is_unmasked(my_id):
@@ -295,6 +299,11 @@ func _banner_text(my_id: int) -> String:
 		elif tool_id != "":
 			holding = Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % Tools.name_of(tool_id)
 	return compose_banner(headline, urgent, caught, notes, holding)
+
+
+## The banner's headline during the police assault (#226).
+static func assault_headline(seconds_left: float) -> String:
+	return I18n.t("THE POLICE ARE STORMING THE BUILDING!  %d s") % int(ceil(seconds_left))
 
 
 ## Pure (tested): the headline, then the first of: the timed warnings (all of

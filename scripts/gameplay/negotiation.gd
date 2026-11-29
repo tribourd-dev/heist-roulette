@@ -62,8 +62,8 @@ static func is_outside(pos: Vector3) -> bool:
 ## HUD lines for the banner during the alarm (every peer).
 func banner_lines() -> PackedStringArray:
 	var out := PackedStringArray()
-	if not enabled() or heist == null or not heist.is_alarm():
-		return out
+	if not enabled() or heist == null or not heist.is_alarm() or heist.is_assault():
+		return out  # nothing left to negotiate once they storm in (#226)
 	if demand_left > 0.0:
 		out.append(tr("NEGOTIATOR: release a hostage out the front (%d s), or they move in early") % int(ceil(demand_left)))
 	elif _tied_count() > 0:
@@ -72,8 +72,8 @@ func banner_lines() -> PackedStringArray:
 
 
 func _physics_process(delta: float) -> void:
-	if heist == null or not multiplayer.is_server() or not enabled() or not heist.is_alarm():
-		return
+	if heist == null or not multiplayer.is_server() or not enabled() or not heist.is_alarm() or heist.is_assault():
+		return  # once the police storm in (#226) there's nobody left to negotiate with
 	step(delta)
 
 

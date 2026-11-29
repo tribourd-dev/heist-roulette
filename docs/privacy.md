@@ -16,7 +16,7 @@ You're told about this the first time you start the game, and nothing is sent un
 
 ## Anonymous heist stats (off unless you tick it)
 
-If you opt in, the host sends one small record per finished heist: the target, difficulty, number of players, whether there was a saboteur, who won (crew or saboteur), how long it took, what tripped the alarm, cash and how many crew objectives were done. No names, no Steam IDs, no date from your computer. We use it to balance the saboteur.
+If you opt in, the host sends one small record per finished heist: the target, difficulty, number of players, whether there was a saboteur, who won (crew or saboteur), how long it took, what tripped the alarm, whether the police stormed in, cash and how many crew objectives were done. No names, no Steam IDs, no date from your computer. We use it to balance the saboteur.
 
 ## What is never sent
 

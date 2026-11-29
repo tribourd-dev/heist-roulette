@@ -433,6 +433,9 @@ msgstr "装备"
 msgid "Equipped"
 msgstr "已装备"
 
+msgid "Escape during the police assault."
+msgstr "在警方突击时逃脱。"
+
 msgid "Escape from every target."
 msgstr "从每个目标成功逃脱。"
 
@@ -450,6 +453,10 @@ msgstr ""
 
 msgid "Escape without the alarm ever going off."
 msgstr "在警报从未响起的情况下逃脱。"
+
+#, c-format
+msgid "Escaped during the assault! The crew got away with $%s."
+msgstr "在突击中逃脱！团伙带着 $%s 跑了。"
 
 #, c-format
 msgid "Escorting the %s — bring them to the %s"
@@ -554,6 +561,9 @@ msgstr "等我一下……"
 msgid "Glass cutter"
 msgstr "玻璃切割器"
 
+msgid "Go, go, go!"
+msgstr "上，上，上！"
+
 msgid "GodotSteam isn't loaded"
 msgstr "未加载 GodotSteam"
 
@@ -643,6 +653,9 @@ msgstr "人质"
 
 msgid "Hands behind your back!"
 msgstr "双手放到背后！"
+
+msgid "Hands where I can see them!"
+msgstr "把手放在我看得见的地方！"
 
 msgid "Hard"
 msgstr "困难"
@@ -751,6 +764,9 @@ msgstr "创建房间"
 #, c-format
 msgid "Hosting on port %d"
 msgstr "在端口 %d 上创建房间"
+
+msgid "Hot Exit"
+msgstr "火线脱身"
 
 msgid "Houdini"
 msgstr "胡迪尼"
@@ -1099,6 +1115,9 @@ msgstr "已暂停"
 msgid "PAY PHONE"
 msgstr ""
 
+msgid "POLICE"
+msgstr "警察"
+
 msgid "Pack mule"
 msgstr ""
 
@@ -1175,6 +1194,9 @@ msgstr "求你了，放开我！"
 
 msgid "Police"
 msgstr "警察"
+
+msgid "Police! Get down!"
+msgstr "警察！趴下！"
 
 msgid "Police? There's a robbery!"
 msgstr "警察吗？这里有抢劫！"
@@ -1313,6 +1335,9 @@ msgstr "准备中——%d/%d 名成员在货车旁"
 
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr "潜行——避开保安和摄像头的视线"
+
+msgid "SWAT sealed the building. The crew is busted."
+msgstr "特警封锁了大楼。团伙被捕了。"
 
 #, c-format
 msgid "Safe: %s"
@@ -1458,6 +1483,10 @@ msgstr "本次行动"
 
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
 msgstr "计划\n1. 开锁器 → 办公室\n2. 笔记本 → 摄像头面板\n3. 电钻 → 金库\n4. 断线钳 → 铁笼\n5. 赃物 → 货车！"
+
+#, c-format
+msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
+msgstr "警察正在冲进大楼！  %d 秒"
 
 msgid "TIED"
 msgstr "被绑"
@@ -1897,6 +1926,9 @@ msgstr "[摄像头断电]"
 
 msgid "[Handcuffs click]"
 msgstr "[手铐咔嗒一声]"
+
+msgid "[Police burst in]"
+msgstr "[警察冲了进来]"
 
 msgid "[Police sirens all around]"
 msgstr "[四周都是警笛声]"

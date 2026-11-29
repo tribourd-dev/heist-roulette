@@ -21,7 +21,8 @@ signal heist_ended(outcome: Dictionary)
 ## during the heist (e.g. who tripped the alarm stays secret until the reveal).
 signal heist_event(kind: String, data: Dictionary)
 
-enum State { STAGING, CASING, ALARM, ESCAPED, FAILED }
+## ASSAULT (#226): overtime after the police timer, last so saved numbers stay put.
+enum State { STAGING, CASING, ALARM, ESCAPED, FAILED, ASSAULT }
 
 const NetUtil := preload("res://scripts/net_util.gd")
 const ToolScript := preload("res://scripts/gameplay/tool_item.gd")
@@ -66,6 +67,8 @@ const SPAWN_POINTS: Array[Vector3] = [
 # --- Synced state (host -> everyone) -----------------------------------------
 var state: int = State.STAGING
 var time_left := POLICE_TIME  # reset to police_time() for the tier
+## Synced: seconds left in the police assault (#226); 0 outside it.
+var assault_left := 0.0
 var cameras_on := true
 var vault_open := false
 var office_door_open := false
@@ -126,6 +129,9 @@ var _planning: Planning
 var _surprises: Surprises
 var _footsteps: Footsteps
 var _skill: SkillChecks
+var _police: Police
+## Host: peer -> the level id they last confirmed building (_level_built).
+var _built_peers := {}
 ## Set by the game for real sessions (#207): one random surprise per heist.
 var surprises_enabled := false
 ## Client: the level we last told the host we have built.
@@ -144,7 +150,7 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
-	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
+	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:assault_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
@@ -154,7 +160,7 @@ func _ready() -> void:
 
 ## True while the heist is running (guards, cameras and heist actions are live).
 func is_active() -> bool:
-	return state == State.CASING or state == State.ALARM
+	return state == State.CASING or state == State.ALARM or state == State.ASSAULT
 
 
 func is_staging() -> bool:
@@ -166,8 +172,20 @@ func can_move() -> bool:
 	return state == State.STAGING or is_active()
 
 
+## True in the alarm and in the police assault that follows it (#226).
 func is_alarm() -> bool:
-	return state == State.ALARM
+	return state == State.ALARM or state == State.ASSAULT
+
+
+## The police assault (#226): overtime after the police timer ran out.
+func is_assault() -> bool:
+	return state == State.ASSAULT
+
+
+## Does running out of police time start an assault here? Not in the tutorial
+## or the practice warehouse, where it fails as before.
+func assault_enabled() -> bool:
+	return level_id != "training" and not Network.dev_tutorial
 
 
 func is_cuffed(id: int) -> bool:
@@ -308,7 +326,27 @@ func get_players() -> Array[Node]:
 
 ## The level's guards and loot bags (read-only use: music tension, #72).
 func get_guards() -> Array:
+	if _police != null and not _police.officers.is_empty():
+		var out: Array = _guards.duplicate()
+		for o in _police.officers:
+			if is_instance_valid(o):
+				out.append(o)  # officers are guards too (#226)
+		return out
 	return _guards
+
+
+## The police assault's officers (#226).
+func get_police() -> Police:
+	return _police
+
+
+## Host: the peers that have built the current level (they can take its syncs).
+func built_peers() -> Array[int]:
+	var out: Array[int] = []
+	for p: int in _built_peers:
+		if _built_peers[p] == level_id:
+			out.append(p)
+	return out
 
 
 func get_bags() -> Array:
@@ -526,7 +564,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
 		return {"prompt": prompt, "time": PANEL_HACK_TIME}
 	if target == "van":
-		if cash <= 0:
+		if cash <= 0 and not is_assault():  # overtime: leaving with nothing is a way out (#226)
 			# Otherwise the saboteur could end the heist in the first second.
 			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
 		# The alarm is ringing: the driver has the engine running (K10). The
@@ -615,7 +653,7 @@ func request_interact(target: String) -> void:
 	elif target == "van":
 		if is_staging():
 			start_heist()
-		elif cash > 0:
+		elif cash > 0 or is_assault():
 			heist_event.emit("van_left", {"by": sender})
 			_escape()
 	elif _item_for_target(target) != null:
@@ -933,6 +971,7 @@ func start_heist() -> void:
 func reset_state() -> void:
 	state = State.STAGING
 	time_left = police_time()
+	assault_left = 0.0
 	cameras_on = true
 	vault_open = false
 	office_door_open = false
@@ -972,6 +1011,8 @@ func reset_state() -> void:
 		_footsteps.reset()
 	if _skill:
 		_skill.drills = {}
+	if _police:
+		_police.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1015,7 +1056,16 @@ func _physics_process(delta: float) -> void:
 	if state == State.ALARM:
 		time_left = maxf(0.0, time_left - delta)
 		if time_left <= 0.0:
-			_end(State.FAILED, I18n.pack("The police arrived. The crew is busted."))
+			if assault_enabled():
+				_start_assault()
+			else:
+				_end(State.FAILED, I18n.pack("The police arrived. The crew is busted."))
+				return
+	elif state == State.ASSAULT:
+		assault_left = maxf(0.0, assault_left - delta)
+		if assault_left <= 0.0:
+			heist_event.emit("assault_sealed", {})
+			_end(State.FAILED, I18n.pack("SWAT sealed the building. The crew is busted."))
 			return
 
 	for item in _items:
@@ -1037,6 +1087,17 @@ func _physics_process(delta: float) -> void:
 		_end(State.FAILED, I18n.pack("The whole crew got caught or tied up."))
 
 
+## Host: the police timer ran out: they storm the building (#226).
+func _start_assault() -> void:
+	state = State.ASSAULT
+	time_left = 0.0
+	assault_left = float(Difficulty.value(difficulty, "assault"))
+	print("[heist] ASSAULT: the police are storming the building (%d s)" % int(assault_left))
+	heist_event.emit("assault_started", {})
+	if _police:
+		_police.begin()
+
+
 func _escape() -> void:
 	var escaped := PackedInt32Array()
 	for p in get_free_players():
@@ -1048,6 +1109,8 @@ func _escape() -> void:
 		_end(State.FAILED, I18n.pack("The van left without anyone in it."))
 	elif saboteur != -1 and Array(escaped) == [saboteur]:
 		_end(State.FAILED, I18n.pack("The van left without the crew."))
+	elif is_assault():
+		_end(State.ESCAPED, I18n.pack("Escaped during the assault! The crew got away with $%s.", [money(cash)]))
 	elif cash > 0:
 		_end(State.ESCAPED, I18n.pack("Clean getaway! The crew escaped with $%s.", [money(cash)]))
 	else:
@@ -1200,7 +1263,8 @@ func brief() -> Array[String]:
 static func pick_seed() -> int:
 	if Network.dev_seed >= 0:
 		return Network.dev_seed
-	if Network.dev_heist_run or Network.dev_tools_run or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_tutorial:
+	if Network.dev_heist_run or Network.dev_tools_run or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_tutorial \
+			or Network.dev_assault_run:
 		return 0
 	return randi_range(1, 99999)
 
@@ -1274,8 +1338,11 @@ func _level_built(id: String) -> void:
 	if not multiplayer.is_server() or id != level_id:
 		return  # stale: they'll ack again once they've caught up
 	var peer := multiplayer.get_remote_sender_id()
+	_built_peers[peer] = id
 	for sync in _level_syncs():
 		sync.set_visibility_for(peer, true)
+	if _police:
+		_police.replay_to(peer)  # an assault already under way (#226)
 
 
 func _level_syncs() -> Array[MultiplayerSynchronizer]:
@@ -1368,6 +1435,11 @@ func _build_shared() -> void:
 	_footsteps.heist = self
 	add_child(_footsteps)
 	# Mid-heist surprises (#207).
+	# The police assault's officers (#226).
+	_police = Police.new()
+	_police.name = "Police"
+	_police.heist = self
+	add_child(_police)
 	_surprises = Surprises.new()
 	_surprises.name = "Surprises"
 	_surprises.heist = self

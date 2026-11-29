@@ -26,6 +26,7 @@ static func cues(prev: Dictionary, now: Dictionary) -> Array[String]:
 			HeistScript.State.ALARM: out.append(I18n.t("[Alarm blaring]"))
 			HeistScript.State.ESCAPED: out.append(I18n.t("[Van doors slam, engine roars]"))
 			HeistScript.State.FAILED: out.append(I18n.t("[Police sirens all around]"))
+			HeistScript.State.ASSAULT: out.append(I18n.t("[Police burst in]"))
 	if now.vault_open and not prev.vault_open:
 		out.append(I18n.t("[Vault door grinds open]"))
 	if now.cameras_on != prev.cameras_on:

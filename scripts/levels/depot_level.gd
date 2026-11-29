@@ -44,6 +44,11 @@ func display_name() -> String:
 	return I18n.pack("Ironclad Depot")  # translated where shown
 
 
+## The police assault (#226): over the east and west fences, and the office.
+func police_entries() -> Array[Vector3]:
+	return [_m(Vector3(18.5, 0, -8)), _m(Vector3(-18.5, 0, -8)), _m(Vector3(10, 0, -22))]
+
+
 func brief() -> Array[String]:
 	return BRIEF
 

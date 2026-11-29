@@ -8,6 +8,12 @@ extends CharacterBody3D
 ##   SEARCH_TIME seconds before going back to its route. Halfway to the alarm
 ##   (CALL_AT), it calls guards within CALL_RADIUS over to look too.
 ## Alarm: chases the nearest free player and catches anyone it reaches.
+## Assault (#226): police officers are guards with `police` set (built by
+##   Police): alerted from the start, no patrol. During the assault every guard
+##   chases only players it can see (_can_track: walls, smoke and open-door
+##   panels block it); one it loses, it hunts where it last saw them; with
+##   nobody known it goes to the latest sighting any of them had (Police), or
+##   sweeps between the police entries, never camping the van.
 ## On a rail (the tutorial's cardboard guard, #152): spots and shows its tells
 ##   like a real guard, but its "?" fills at a steady RAIL_RATE (about 4 s, near
 ##   or far), so a learner has time to react; never leaves its rail (doesn't
@@ -31,6 +37,14 @@ var heist  # heist.gd, set by the level builder
 var waypoints: Array[Vector3] = []
 ## Training (#152): a cardboard guard on a rail. Set by the level builder.
 var on_rail := false
+## A police officer in the assault (#226). Set by Police before it's added.
+var police := false
+## How far an officer or chasing guard keeps track of someone in the assault.
+const TRACK_RANGE := 18.0
+var _hunt_point = null  # Vector3 or null: the last place it saw someone (assault)
+var _hunt_left := 0.0
+var _hunt_walk := 0.0
+var _sweep_i := 0  # which police entry it's sweeping towards
 
 # Synced
 var suspicion := 0.0
@@ -86,7 +100,7 @@ func _ready() -> void:
 	var body_mesh := CapsuleMesh.new()
 	body_mesh.radius = 0.4
 	body_mesh.height = 1.8
-	body_mesh.material = _mat(Color(0.12, 0.16, 0.32))
+	body_mesh.material = _mat(Color(0.04, 0.04, 0.05) if police else Color(0.12, 0.16, 0.32))
 	body.mesh = body_mesh
 	body.position.y = 0.9
 	add_child(body)
@@ -110,6 +124,27 @@ func _ready() -> void:
 	_light.light_energy = 3.0
 	_light.shadow_enabled = true
 	add_child(_light)
+
+	if police:
+		alerted = true  # storming in: no suspicion meter, no patrol
+		# Officers read apart from guards: black, a hi-vis band, a POLICE tag (#226).
+		var band := MeshInstance3D.new()
+		var band_mesh := CylinderMesh.new()
+		band_mesh.top_radius = 0.42
+		band_mesh.bottom_radius = 0.42
+		band_mesh.height = 0.16
+		band_mesh.material = _mat(Color(0.95, 0.85, 0.1))
+		band.mesh = band_mesh
+		band.position.y = 1.15
+		add_child(band)
+		var tag := Label3D.new()
+		tag.text = tr("POLICE")
+		tag.position.y = 2.1
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.font_size = 40
+		tag.outline_size = 10
+		tag.modulate = Color(0.95, 0.85, 0.1)
+		add_child(tag)
 
 	_label = Label3D.new()
 	_label.position.y = 2.4
@@ -180,6 +215,7 @@ func reset() -> void:
 	_last_seen = null
 	_called = false
 	searching = false
+	_hunt_point = null
 
 
 ## Host: go and check out a noise at `point`. Only while the heist is quiet
@@ -393,7 +429,7 @@ func _physics_process(delta: float) -> void:
 	if is_out():
 		_step_out(delta)
 		return
-	alerted = heist.is_alarm()
+	alerted = heist.is_alarm() or police
 	if alerted and searching:
 		searching = false  # the alarm turns any search into a chase
 		_investigate_point = null
@@ -402,6 +438,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 	elif alerted and on_rail:
 		_hold_on_rail(delta, heist.get_visible_players())
+	elif heist.is_assault():
+		_assault_chase(delta)
 	elif alerted:
 		# Chase and catch only players who can actually run (not held or tied).
 		_chase(delta, heist.get_catchable_players())
@@ -467,6 +505,77 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	if _stuck_for >= STUCK_TIME:
 		_stuck_for = 0.0
 		_wp = (_wp + 1) % waypoints.size()
+
+
+## The assault (#226): chase the nearest catchable player it can see; lose them
+## and hunt where it last saw them; nobody known: head for the van.
+func _assault_chase(delta: float) -> void:
+	var target: Node3D = null
+	var best := INF
+	for p in heist.get_catchable_players():
+		if _can_track(p):
+			var d := global_position.distance_to(p.global_position)
+			if d < best:
+				best = d
+				target = p
+	if target != null:
+		_last_seen = target.global_position
+		_hunt_point = null
+		if heist.get_police():
+			heist.get_police().note_sighting(target.global_position)
+		if _flat(global_position).distance_to(_flat(target.global_position)) < CATCH_RANGE:
+			heist.cuff(target.name.to_int())
+			return
+		_move_to(target.global_position, CHASE_SPEED, delta)
+		return
+	if _last_seen != null:
+		_hunt_point = _last_seen
+		_last_seen = null
+		_hunt_left = SEARCH_TIME
+		_hunt_walk = WALK_GIVE_UP
+	if _hunt_point != null:
+		var point: Vector3 = _hunt_point
+		if _hunt_walk > 0.0 and _flat(global_position).distance_to(_flat(point)) > 1.0:
+			_hunt_walk -= delta
+			_move_to(point, CHASE_SPEED, delta)
+			return
+		rotation.y += delta * 1.5  # looking around where it lost them
+		_hunt_left -= delta
+		if _hunt_left <= 0.0:
+			_hunt_point = null
+		return
+	var idle := _idle_target()
+	if _flat(global_position).distance_to(_flat(idle)) < 1.5:
+		_sweep_i += 1  # reached that entry: on to the next
+	_move_to(idle, WALK_SPEED, delta)
+
+
+## Where to go in the assault with nobody in view and no lead of its own: the
+## latest sighting anyone had, else the next police entry (a sweep through
+## the building). Never the van: the way out stays a dash, not a trap.
+func _idle_target() -> Vector3:
+	var police_node = heist.get_police()
+	if police_node:
+		var s = police_node.recent_sighting()
+		if s != null:
+			return s
+	var entries: Array[Vector3] = heist.level.police_entries() if heist.level else ([] as Array[Vector3])
+	if entries.is_empty():
+		return global_position
+	return entries[_sweep_i % entries.size()]
+
+
+## Can it keep track of player `p` in the assault: close enough, in the open,
+## no smoke or wall (or open-door panel) between? No view cone: they're looking.
+func _can_track(p: Node3D) -> bool:
+	if not is_inside_tree():
+		return false
+	var eye := global_position + Vector3(0, 1.6, 0)
+	var target := p.global_position + Vector3(0, 0.7 if p.get("crouching") == true else 1.2, 0)
+	if eye.distance_to(target) > TRACK_RANGE or heist.smoke_blocks(eye, target):
+		return false
+	var q := PhysicsRayQueryParameters3D.create(eye, target, DoorSwing.SIGHT_MASK)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 ## A rail guard during the alarm: stays put and stares at whoever it can see.

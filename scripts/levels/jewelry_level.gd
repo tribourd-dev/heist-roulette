@@ -57,6 +57,11 @@ func display_name() -> String:
 	return I18n.pack("Lumière Jewellers")  # translated where shown
 
 
+## The police assault (#226): in through the front door, and the stock room.
+func police_entries() -> Array[Vector3]:
+	return [_m(Vector3(9.0, 0, -10)), _m(Vector3(-8, 0, -16))]
+
+
 func brief() -> Array[String]:
 	return BRIEF
 

@@ -211,7 +211,7 @@ func _warning_shot(actor: int) -> void:
 		if is_instance_valid(c) and not (c.inert or c.is_out() or c.is_restrained()) \
 				and c.global_position.distance_to(at) <= PANIC_RADIUS:
 			c.cstate = Civilian.CState.PANIC
-	for g in heist.level.guards:
+	for g in heist.get_guards():  # officers too (#226)
 		if is_instance_valid(g) and not g.is_out() and g.global_position.distance_to(at) <= COVER_RADIUS:
 			g.take_cover(COVER_TIME)
 
@@ -267,7 +267,7 @@ func _people() -> Array:
 	var out: Array = []
 	if heist == null or heist.get("level") == null:
 		return out
-	for g in heist.level.guards:
+	for g in heist.get_guards():  # officers too (#226)
 		if is_instance_valid(g):
 			out.append(g)
 	for c in heist.get_civilians():
@@ -284,7 +284,7 @@ func _npc(target: String) -> Node3D:
 	if heist == null or heist.get("level") == null:
 		return null
 	if target.begins_with("guard:"):
-		for g in heist.level.guards:
+		for g in heist.get_guards():  # officers too (#226)
 			if is_instance_valid(g) and g.name == target.substr(6):
 				return g
 	elif target.begins_with("civ:"):

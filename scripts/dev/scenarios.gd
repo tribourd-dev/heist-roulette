@@ -586,7 +586,7 @@ static func _loud_fail(r: ScenarioRunner) -> void:
 	var alarm := await r.wait_for(func() -> bool: return h.is_alarm(), 20.0)
 	r.check("the noise raises the alarm", true, alarm)
 	var failed := await r.wait_for(func() -> bool: return h.state == HeistScript.State.FAILED, 200.0)
-	r.check("heist fails (caught or police timer)", true, failed)
+	r.check("heist fails (caught, or the police assault sealed the building)", true, failed)
 	await r.shot("failed")
 	await r.wait(1.0)
 	await _play_again(r)
@@ -624,5 +624,5 @@ static func _random_input(r: ScenarioRunner) -> void:
 			bad_pos = true
 	r.check("position stayed finite", false, bad_pos)
 	r.check("never fell below the floor (lowest y)", ">-1", snappedf(lowest, 0.01), lowest > -1.0)
-	r.check("heist in a valid state", true, h.state in [HeistScript.State.CASING, HeistScript.State.ALARM,
+	r.check("heist in a valid state", true, h.state in [HeistScript.State.CASING, HeistScript.State.ALARM, HeistScript.State.ASSAULT,
 		HeistScript.State.ESCAPED, HeistScript.State.FAILED])

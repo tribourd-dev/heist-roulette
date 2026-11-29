@@ -48,6 +48,11 @@ func display_name() -> String:
 	return I18n.pack("First National Bank")  # translated where shown
 
 
+## The police assault (#226): the fire exit behind the vault and the hall's side door.
+func police_entries() -> Array[Vector3]:
+	return [_m(Vector3(14, 0, -21)), _m(Vector3(14.2, 0, -5))]
+
+
 func brief() -> Array[String]:
 	return BRIEF
 
@@ -58,9 +63,16 @@ func build_target() -> void:
 	# Outer walls, with the back door in the south wall.
 	_wall_x(0, -15, -1.2)
 	_wall_x(0, 1.2, 15)
-	_wall_x(-22, -15, 15)
+	# North wall, with a fire exit behind the vault's east side (x 13.4..14.6) that
+	# the police kick in during the assault (#226).
+	_wall_x(-22, -15, 13.4)
+	_wall_x(-22, 14.6, 15)
+	_add_breach("FireExit", Vector3(14, WALL_H / 2, -22), Vector3(1.2, WALL_H, WALL_T))
 	_wall_z(-15, -22, 0)
-	_wall_z(15, -22, 0)
+	# East wall, with a side door into the hall (z -5.6..-4.4), also a breach.
+	_wall_z(15, -22, -5.6)
+	_wall_z(15, -4.4, 0)
+	_add_breach("SideDoor", Vector3(15, WALL_H / 2, -5), Vector3(WALL_T, WALL_H, 1.2))
 	# Hall | back rooms, with doorways to the office (x -9..-7) and antechamber (x 6..8).
 	_wall_x(-10, -15, -9)
 	_wall_x(-10, -7, 6)

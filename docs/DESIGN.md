@@ -147,6 +147,21 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - Each level's `objective_ids()` offers only what its layout makes possible, and a test checks every level can deal 4 loyal + 4 chaos.
 - **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
+### Police assault (#226)
+
+Spec: `docs/superpowers/specs/2026-11-29-police-assault-design.md`.
+
+- **Overtime.** When the police timer hits zero in a real heist (not training or the tutorial), the heist goes into `State.ASSAULT` instead of failing. `is_alarm()` stays true, and `is_assault()` tells the two apart.
+- **The assault clock:** 75 / 60 / 45 s (Easy / Normal / Hard). When it runs out: "SWAT sealed the building", a fail, and the saboteur wins if there is one.
+- **The van can leave with no loot** during the assault.
+- **Hostages and the negotiator add no time** once it starts.
+- **Officers** (`scripts/gameplay/police.gd`): waves of 2 / 2 / 3 every 20 s, starting at once, through each level's `police_entries()`, each at least 12 m from the van.
+  - The bank gets two breach gaps (a fire exit behind the vault, a side door in the hall) that are blocked until the assault.
+  - Officers are guards with `police = true`: black body, a hi-vis band and a POLICE tag. They're built on every peer by RPC and replayed to late joiners.
+- **During the assault every guard chases only who it can see** (18 m, line of sight; smoke, walls and open-door panels block it). Losing someone, it hunts where it last saw them for 8 s; with nobody known, it heads for the van.
+  - The taser and warning shot work on officers. Hold-ups and takedowns don't (they're off during the alarm).
+- Music: the alarm at full, plus an `assault.ogg` sting. Caption "[Police burst in]". Barks "Police! Get down!" and others as officers arrive. Achievement HOT_EXIT; Photo Finish no longer counts assault escapes.
+
 ### Visual effects (#119)
 
 - `scripts/vfx/vfx.gd` (created by heist.gd) works like `Sfx`: the host maps each `heist_event` to an effect and a place (an obstacle, a camera, a player or a bag) and tells every peer to spawn it.

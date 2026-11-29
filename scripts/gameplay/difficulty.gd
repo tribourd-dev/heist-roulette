@@ -7,12 +7,13 @@ extends RefCounted
 const ORDER: Array[String] = ["easy", "normal", "hard"]
 const DEFAULT := "normal"
 
-## detect: guard/camera suspicion speed ×; police: seconds; extra_guard: one more
+## detect: guard/camera suspicion speed ×; police: seconds; assault: seconds of
+## overtime and officers: per wave (#226); extra_guard: one more
 ## patrol; witness: seconds to fill a civilian's meter; payout: take + job done ×.
 const TABLE := {
-	"easy": {"name": "Easy", "detect": 0.7, "police": 120.0, "extra_guard": false, "witness": 2.0, "payout": 0.75},
-	"normal": {"name": "Normal", "detect": 1.0, "police": 90.0, "extra_guard": false, "witness": 1.5, "payout": 1.0},
-	"hard": {"name": "Hard", "detect": 1.35, "police": 70.0, "extra_guard": true, "witness": 1.0, "payout": 1.5},
+	"easy": {"name": "Easy", "detect": 0.7, "police": 120.0, "assault": 75.0, "officers": 2, "extra_guard": false, "witness": 2.0, "payout": 0.75},
+	"normal": {"name": "Normal", "detect": 1.0, "police": 90.0, "assault": 60.0, "officers": 2, "extra_guard": false, "witness": 1.5, "payout": 1.0},
+	"hard": {"name": "Hard", "detect": 1.35, "police": 70.0, "assault": 45.0, "officers": 3, "extra_guard": true, "witness": 1.0, "payout": 1.5},
 }
 
 

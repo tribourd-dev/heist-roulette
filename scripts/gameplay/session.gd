@@ -31,7 +31,7 @@ func _ready() -> void:
 
 ## Joining in this heist state makes you a spectator.
 static func joins_as_spectator(heist_state: int) -> bool:
-	return heist_state == HeistScript.State.CASING or heist_state == HeistScript.State.ALARM
+	return heist_state in [HeistScript.State.CASING, HeistScript.State.ALARM, HeistScript.State.ASSAULT]
 
 
 ## Host: `id` just connected. Returns true if they spectate (don't spawn a body).

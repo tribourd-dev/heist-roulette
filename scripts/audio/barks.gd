@@ -39,6 +39,7 @@ const LINES := {
 	},
 	"police": {
 		"megaphone": ["This is the police! Come out with your hands up!", "The building is surrounded!", "Nobody needs to get hurt!"],
+		"assault": ["Police! Get down!", "Hands where I can see them!", "Go, go, go!"],
 	},
 }
 ## Caption speaker names (translated where shown).
@@ -90,6 +91,7 @@ static func event_bark(kind: String) -> Array:
 		"teller_grabbed": return ["staff", "grabbed"]
 		"vault_opened_by_teller", "safe_opened_by_keyholder", "keyholder_opened": return ["staff", "opening"]
 		"caught": return ["guard", "cuffing"]
+		"officers_arrived": return ["police", "assault"]
 	return []
 
 
@@ -112,7 +114,7 @@ func _on_heist_event(kind: String, data: Dictionary) -> void:
 		return
 	var speaker: String = b[0]
 	var pos := Vector3.INF
-	var who = data.get("civilian", data.get("id", data.get("by", null)))
+	var who = data.get("civilian", data.get("id", data.get("by", data.get("officer", null))))
 	var node: Node3D = null
 	if typeof(who) == TYPE_INT:
 		node = _heist.get_player(who)
