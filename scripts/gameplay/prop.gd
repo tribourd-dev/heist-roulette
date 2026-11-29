@@ -5,9 +5,13 @@ extends StaticBody3D
 ## NOISE_RADIUS come to look at; crouched, you slip past it carefully. Once
 ## down it's flat and walk-over. Play again stands it back up.
 ##
-## The host decides (from each player's synced position and gait, like the
-## footstep noise) and syncs `knocked`; every peer animates the fall itself.
-## Lives in the level (Level._add_prop), group "props".
+## The host decides from each player's own latest position and gait (both
+## sent by that player, so a remote player's bump isn't lost to the host's
+## interpolation delay), and syncs `knocked`; every peer animates the fall.
+## A customer (unmasked, casing) knocking one over draws nobody: like their
+## footsteps, it's nobody's business. Props are on their own physics layer
+## (LAYER): players bump into them, guards and civilians walk through them,
+## so an NPC can't snag on one. Lives in the level (Level._add_prop), group "props".
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -16,6 +20,11 @@ const NOISE_RADIUS := 5.0
 ## sprinting knocks it over. Players are ~0.4 m wide, so this is a bump.
 const BUMP_RANGE := 0.85
 const FALL_TIME := 0.35
+## Physics layer: in the player's collision mask, not in NPCs'.
+const LAYER := 16
+## A player who was walking this recently still counts as walking (they may
+## have stopped dead against the prop a moment before the host checks).
+const MOVING_GRACE := 0.3
 
 var heist: Node
 ## Which way it falls (radians around y), chosen by the level so every peer agrees.
@@ -27,11 +36,12 @@ var knocked := false
 var knocked_by := 0
 
 var _fall := 0.0  # 0 standing .. 1 down (every peer)
+var _moving_until := {}  # host: peer -> time (s) until which they count as moving
 
 
 func _ready() -> void:
 	add_to_group("props")
-	collision_layer = 1
+	collision_layer = LAYER
 	NetUtil.add_sync(self, [".:knocked", ".:knocked_by"])
 
 
@@ -39,6 +49,7 @@ func reset() -> void:
 	knocked = false
 	knocked_by = 0
 	_fall = 0.0
+	_moving_until.clear()
 	_pose()
 
 
@@ -52,24 +63,38 @@ static func bumps(flat_dist: float, gait: int) -> bool:
 # --- Host -----------------------------------------------------------------------------
 
 ## Host: knock it over (`by` = the peer who bumped it, 0 = something else).
-func knock(by: int) -> void:
+## `loud` = guards come to look (false for a customer's bump).
+func knock(by: int, loud := true) -> void:
 	if knocked or heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
 	knocked = true
 	knocked_by = by
-	print("[heist] %s knocked over by %d" % [name, by])
-	heist.make_noise(global_position, NOISE_RADIUS, false)  # walls muffle a clatter
+	print("[heist] %s knocked over by %d%s" % [name, by, "" if loud else " (a customer: nobody minds)"])
+	if loud:
+		heist.make_noise(global_position, NOISE_RADIUS, false)  # walls muffle a clatter
 	heist.heist_event.emit("prop_knocked", {"by": by, "prop": str(name)})
 
 
 func _physics_process(_delta: float) -> void:
 	if knocked or heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
+	var now := Time.get_ticks_msec() / 1000.0
 	for p in heist.get_free_players():
-		var d := Vector2(p.global_position.x - global_position.x, p.global_position.z - global_position.z).length()
+		var id: int = p.name.to_int()
 		var gait = p.get("gait")
-		if gait != null and bumps(d, int(gait)):
-			knock(p.name.to_int())
+		if gait == null:
+			continue
+		if int(gait) != Footsteps.GAIT_STILL:
+			_moving_until[id] = now + MOVING_GRACE
+		elif p.get("crouching") == true:
+			_moving_until.erase(id)  # crouched: careful, whatever came before
+		# The player's own latest position, not the host's delayed interpolation.
+		var at = p.get("net_position")
+		var pos: Vector3 = at if at is Vector3 and at != Vector3.ZERO else p.global_position
+		var d := Vector2(pos.x - global_position.x, pos.z - global_position.z).length()
+		var moving: bool = float(_moving_until.get(id, 0.0)) > now
+		if bumps(d, Footsteps.GAIT_WALK if moving else Footsteps.GAIT_STILL):
+			knock(id, heist.spot_factor(p) >= 1.0)
 			return
 
 
@@ -80,7 +105,7 @@ func _process(delta: float) -> void:
 	if not is_equal_approx(_fall, target):
 		_fall = move_toward(_fall, target, delta / FALL_TIME)
 		_pose()
-	collision_layer = 0 if knocked else 1
+	collision_layer = 0 if knocked else LAYER
 
 
 ## Tip the mesh over its base edge as it falls.

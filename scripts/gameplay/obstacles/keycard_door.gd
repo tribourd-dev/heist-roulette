@@ -34,7 +34,7 @@ func _use(peer: int) -> void:
 
 ## Every peer: swing open on the hinge (#229) instead of vanishing.
 func _process(delta: float) -> void:
-	collision_layer = 0 if open else 1
+	collision_layer = DoorSwing.layer_for(open)
 	DoorSwing.step(self, open, delta)
 
 

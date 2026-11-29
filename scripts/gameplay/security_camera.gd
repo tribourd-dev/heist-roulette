@@ -154,4 +154,4 @@ func in_view(p: Node3D) -> bool:
 		return false
 	if heist.smoke_blocks(eye, target):
 		return false
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1)).is_empty()
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, DoorSwing.SIGHT_MASK)).is_empty()

@@ -522,7 +522,7 @@ func can_spot(p: Node3D) -> bool:
 		return false
 	if heist.smoke_blocks(eye, target):
 		return false
-	var query := PhysicsRayQueryParameters3D.create(eye, target, 1)
+	var query := PhysicsRayQueryParameters3D.create(eye, target, DoorSwing.SIGHT_MASK)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
@@ -546,7 +546,7 @@ func sees(point: Vector3) -> bool:
 		return false
 	if heist.smoke_blocks(eye, point):
 		return false
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, 1)).is_empty()
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, DoorSwing.SIGHT_MASK)).is_empty()
 
 
 static func _flat(v: Vector3) -> Vector2:

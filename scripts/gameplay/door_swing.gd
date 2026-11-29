@@ -1,8 +1,10 @@
 class_name DoorSwing
 extends RefCounted
-## Doors swing open instead of vanishing (#229, audit P7). Visual only: whether
-## a door blocks is still its owner's rule (open = walk-through). Every peer
-## animates its own copy from the synced open flag.
+## Doors swing open instead of vanishing (#229, audit P7). Every peer animates
+## its own copy from the synced open flag. Open, a door is walk-through (its
+## owner's rule, as before), but the swung panel still blocks sight: it moves
+## to SIGHT_LAYER, which guard, camera and civilian sight rays (SIGHT_MASK)
+## hit and movement doesn't. So hiding behind an open door works.
 ##
 ## The hinge is at one end of the door's long horizontal side; it swings
 ## OPEN_ANGLE over SWING_TIME, easing out like a shoved door. Used for the
@@ -10,6 +12,15 @@ extends RefCounted
 
 const OPEN_ANGLE := deg_to_rad(95.0)
 const SWING_TIME := 0.45
+## Physics layer of an open door's panel: blocks sight, not movement.
+const SIGHT_LAYER := 32
+## What sight (and muffled sound) rays hit: the world plus open door panels.
+const SIGHT_MASK := 1 | SIGHT_LAYER
+
+
+## The door body's collision layer: solid world when shut, sight-only when open.
+static func layer_for(open: bool) -> int:
+	return SIGHT_LAYER if open else 1
 
 
 ## The swing angle for progress `t` (0 shut .. 1 open): fast at first, settling.
@@ -41,7 +52,7 @@ static func step(body: Node3D, open: bool, delta: float) -> void:
 	var size := _size_of(body)
 	var xf := swing(size, angle_for(t))
 	for c in body.get_children():
-		if c is MeshInstance3D:
+		if c is MeshInstance3D or c is CollisionShape3D:  # the panel and its sight blocker
 			if not c.has_meta("rest"):
 				c.set_meta("rest", c.transform)
 			c.transform = xf * (c.get_meta("rest") as Transform3D)

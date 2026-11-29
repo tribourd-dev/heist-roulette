@@ -483,7 +483,7 @@ func can_see_point(point: Vector3) -> bool:
 		return false
 	if heist != null and heist.smoke_blocks(eye, point):
 		return false
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, 1)).is_empty()
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, DoorSwing.SIGHT_MASK)).is_empty()
 
 
 ## Peer id of a crew member acting in their view cone, with nothing solid in the way; 0 if none.
@@ -516,7 +516,7 @@ func _seen_acting_player() -> int:
 			continue
 		if heist.smoke_blocks(eye, target):
 			continue
-		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1)).is_empty():
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, DoorSwing.SIGHT_MASK)).is_empty():
 			return id
 	return 0
 

@@ -84,10 +84,10 @@ func build_target() -> void:
 	_box(_nav, "Lockers", Vector3(-14.4, 1, -18), Vector3(0.6, 2, 3), C_STEEL)
 	# Things to knock over (#229): off the guards' routes, where you might cut a corner.
 	_add_prop("BinHall", Vector3(4.5, 0, -4.6), Vector3(0.45, 0.8, 0.45), Color(0.25, 0.3, 0.28), PI / 2)
-	_add_prop("PlantWest", Vector3(-10, 0, -4.7), Vector3(0.5, 1.1, 0.5), Color(0.2, 0.5, 0.25), PI)
+	_add_prop("PlantWest", Vector3(-10, 0, -4.7), Vector3(0.5, 1.1, 0.5), Color(0.2, 0.5, 0.25), 0.0)
 	_add_prop("PlantEast", Vector3(10, 0, -4.7), Vector3(0.5, 1.1, 0.5), Color(0.2, 0.5, 0.25), 0.0)
-	_add_prop("OfficeChair", Vector3(-8, 0, -14), Vector3(0.5, 0.9, 0.5), Color(0.15, 0.15, 0.18), -PI / 2)
-	_add_prop("BinVault", Vector3(6, 0, -10.3), Vector3(0.45, 0.8, 0.45), Color(0.25, 0.3, 0.28), 0.0)
+	_add_prop("OfficeChair", Vector3(-5.5, 0, -13.5), Vector3(0.5, 0.9, 0.5), Color(0.15, 0.15, 0.18), PI / 2)
+	_add_prop("BinVault", Vector3(6, 0, -10.8), Vector3(0.45, 0.8, 0.45), Color(0.25, 0.3, 0.28), -PI / 2)
 	_box(_nav, "Crate1", Vector3(0, 0.6, -18), Vector3(1.2, 1.2, 1.2), C_PROP)
 	_box(_nav, "Crate2", Vector3(0.6, 0.6, -20), Vector3(1.2, 1.2, 1.2), C_PROP)
 

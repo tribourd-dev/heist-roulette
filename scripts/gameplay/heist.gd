@@ -860,7 +860,7 @@ func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
 		if g.global_position.distance_to(point) > radius:
 			continue
 		if not through_walls and is_inside_tree():
-			var q := PhysicsRayQueryParameters3D.create(point + Vector3(0, 1.0, 0), g.global_position + Vector3(0, 1.0, 0), 1)
+			var q := PhysicsRayQueryParameters3D.create(point + Vector3(0, 1.0, 0), g.global_position + Vector3(0, 1.0, 0), DoorSwing.SIGHT_MASK)
 			if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
 				continue
 		g.investigate(point)
@@ -1162,10 +1162,10 @@ func _process(delta: float) -> void:
 	# Doors swing open on their hinges (#229); open = walk-through, as before.
 	if _vault_door:
 		DoorSwing.step(_vault_door, vault_open, delta)
-		_vault_door.collision_layer = 0 if vault_open else 1
+		_vault_door.collision_layer = DoorSwing.layer_for(vault_open)
 	if _office_door:
 		DoorSwing.step(_office_door, office_door_open, delta)
-		_office_door.collision_layer = 0 if office_door_open else 1
+		_office_door.collision_layer = DoorSwing.layer_for(office_door_open)
 	# The alarm lights (beacons) are driven by Lighting (#149).
 
 

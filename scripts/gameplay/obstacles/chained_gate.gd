@@ -24,3 +24,10 @@ func _use(peer: int) -> void:
 		heist.heist_event.emit("gate_forced", {"by": peer})
 		heist.make_noise(global_position, NOISE_RADIUS)
 	_open()
+
+
+## Every peer: swing open on the hinge (#229) instead of vanishing. A chain-link
+## gate hides nobody, so open it's walk-through and see-through.
+func _process(delta: float) -> void:
+	collision_layer = 0 if open else 1
+	DoorSwing.step(self, open, delta)
