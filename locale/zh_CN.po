@@ -88,6 +88,10 @@ msgid "AAAAH! Robbers!"
 msgstr ""
 
 #, c-format
+msgid "ADVANCED TRAINING — %s"
+msgstr "进阶训练 — %s"
+
+#, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr "警报！  %s  警察将在 %d:%02d 后到达"
 
@@ -540,8 +544,8 @@ msgstr ""
 msgid "Frisking…"
 msgstr ""
 
-msgid "From behind and unseen, a takedown is silent. Crouch to sneak."
-msgstr "从背后且不被发现时，制服是无声的。蹲下潜行。"
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
+msgstr "从背后且不被发现时，制服是无声的。蹲下潜行，并留意杆子上的摄像头：用面板上的笔记本电脑可以关掉它。"
 
 msgid "From behind, unseen, it's silent"
 msgstr ""
@@ -1003,9 +1007,6 @@ msgstr ""
 
 msgid "Maroon"
 msgstr "栗色"
-
-msgid "Masked, you're a robber: do it where no camera or guard can see you. The recorder is next to the panel."
-msgstr "戴上面具你就是劫匪：要在没有摄像头和保安看到的地方戴。录像机就在面板旁边。"
 
 msgid "Masks"
 msgstr "面具"
@@ -1629,6 +1630,9 @@ msgstr "该游戏已满"
 msgid "That isn't a Heist Roulette game"
 msgstr "这不是 Heist Roulette 游戏"
 
+msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr "动静太大了。从背后且不被发现时，制服是无声的：再试一次。"
+
 msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
 msgstr "进阶课程到此结束：踩点、面具、录像带和制服。祝你好运。"
 
@@ -1723,6 +1727,9 @@ msgstr "做了标记的货箱"
 
 msgid "The marked deposit box"
 msgstr "做了标记的保险箱"
+
+msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr "办公室仅限员工：像顾客一样走进去，然后在里面、避开摄像头的地方戴上面具。录像机就在面板旁边。"
 
 msgid "The panel is on the office's back wall."
 msgstr "面板在办公室的后墙上。"

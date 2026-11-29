@@ -79,6 +79,7 @@ func test_parse_tutorial() -> void:
 	a = Network.parse_dev_args(PackedStringArray(["--dev-tutorial-run"]))
 	assert_true(a.tutorial_run)
 	assert_true(a.tutorial)
+	assert_true(a.host, "hosts on its own")
 
 
 func test_parse_seed() -> void:

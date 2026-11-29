@@ -74,9 +74,9 @@ const PART3: Array[Dictionary] = [
 	{"id": "adv_start", "prompt": "Advanced training: you start UNMASKED, like a customer. Start the heist at the van.",
 		"hint": "Hold {interact} on the van's back doors.", "done": "started"},
 	{"id": "adv_tapes", "prompt": "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel.",
-		"hint": "Masked, you're a robber: do it where no camera or guard can see you. The recorder is next to the panel.", "done": "event:tapes_taken", "any": true},
+		"hint": "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel.", "done": "event:tapes_taken", "any": true},
 	{"id": "adv_takedown", "prompt": "The training guard has his back to you. Sneak up behind him and take him down ({takedown}).",
-		"hint": "From behind and unseen, a takedown is silent. Crouch to sneak.", "done": "event:takedown", "any": true},
+		"hint": "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off.", "done": "event:takedown", "any": true},
 	{"id": "adv_done", "prompt": "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there.",
 		"hint": "", "done": "wait:8"},
 ]
@@ -251,9 +251,20 @@ func _on_event(kind: String, data: Dictionary) -> void:
 		return
 	if kind == "started" and part == 3:
 		_unmask_everyone()  # Advanced training: casing, this part only (#232)
-	# Too early an alarm in part 1: say so, then call it off so the lesson can go on.
-	if kind == "alarm_raised" and part == 1 and current().get("id", "") != "alarm":
+		heist.office_door_open = true  # the lesson is masks and tapes, not lockpicks
+	# Too early an alarm in part 1 (or any in part 3): say so, then call it off so
+	# the lesson can go on.
+	if kind == "alarm_raised" and ((part == 1 and current().get("id", "") != "alarm") or part == 3):
 		_calm_alarm()
+		return
+	# Part 3 teaches the quiet takedown: a loud one doesn't count (#232).
+	if kind == "takedown" and part == 3 and not data.get("silent", false):
+		_interject(I18n.pack("That was loud. From behind and unseen, a takedown is silent: try again."), 4.0)
+		return
+	# Part 3: the heist ended early (busted, or escaped before the end): back to
+	# the start of the course, no reward (#232).
+	if kind == "ended" and part == 3 and current().get("id", "") != "adv_done":
+		_restart_advanced.call_deferred()
 		return
 	if kind == "alarm_raised" and part == 2:
 		heist.time_left = minf(heist.time_left, 6.0 if Network.dev_tutorial_run else 30.0)
@@ -394,6 +405,23 @@ func _tool(tool_id: String) -> Node3D:
 	return null
 
 
+## Advanced training (#232): the heist ended before the course did. A fresh
+## heist, back to the first step.
+func _restart_advanced() -> void:
+	if finished or part != 3:
+		return
+	heist.restart_heist()
+	_enter(0)
+
+
+## The prompt's heading: "TRAINING 1/2 — " for the tutorial, "ADVANCED
+## TRAINING — " for Part 3 (translated).
+func heading() -> String:
+	if part == 3:
+		return tr("ADVANCED TRAINING — %s") % I18n.show(prompt_text)
+	return tr("TRAINING %d/2 — %s") % [part, I18n.show(prompt_text)]
+
+
 ## Advanced training (#232): every player starts unmasked, like a customer.
 func _unmask_everyone() -> void:
 	var ids := PackedInt32Array()
@@ -526,7 +554,7 @@ func _draw_ui() -> void:
 	if _ui == null:
 		return
 	# Prompts are synced as English keys; each player sees their own language.
-	var lines := PackedStringArray([tr("TRAINING %d/2 — %s") % [part, I18n.show(prompt_text)]])
+	var lines := PackedStringArray([heading()])
 	if hint_text != "":
 		lines.append(tr("Hint: %s") % I18n.show(hint_text))
 	if can_skip:

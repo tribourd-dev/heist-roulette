@@ -109,3 +109,40 @@ func test_parts_one_two_stay_masked() -> void:
 	add_child_autofree(t2)
 	heist.start_heist()
 	assert_false(heist.is_unmasked(_id()), "parts 1-2: masked from the start, nothing to tape")
+
+
+# --- Review fixes ---
+
+func test_alarm_in_part_three_is_called_off() -> void:
+	heist.start_heist()
+	tut._enter(tut._index_of("adv_takedown"))
+	heist.raise_alarm("the pole camera saw you")
+	await wait_seconds(3.3)
+	assert_false(heist.is_alarm(), "called off, like Part 1, so the lesson can go on")
+	assert_eq(tut.current().id, "adv_takedown")
+
+
+func test_ending_early_restarts_part_three_without_the_reward() -> void:
+	heist.start_heist()
+	heist._end(HeistScript.State.FAILED, I18n.pack("busted"))
+	await wait_process_frames(2)  # the restart waits for the end signal to finish
+	assert_false(tut.finished, "getting busted isn't finishing")
+	assert_eq(tut.current().id, "adv_start", "back to the start of the course")
+
+
+func test_hud_heading_for_part_three() -> void:
+	assert_string_contains(tut.heading(), "ADVANCED TRAINING")
+	assert_false(tut.heading().contains("3/2"))
+
+
+func test_office_open_and_staff_only_in_part_three() -> void:
+	heist.start_heist()
+	assert_true(heist.office_door_open, "the lesson is masks and tapes, not lockpicks")
+	assert_true(heist.level.is_restricted(Vector3(-8, 0, -15)), "the office is staff-only: casing has something to push against")
+
+
+func test_loud_takedown_doesnt_count() -> void:
+	heist.start_heist()
+	tut._enter(tut._index_of("adv_takedown"))
+	heist.heist_event.emit("takedown", {"by": _id(), "target": "guard:GuardCardboard", "silent": false})
+	assert_eq(tut.current().id, "adv_takedown", "from behind, quietly")

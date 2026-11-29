@@ -88,6 +88,10 @@ msgid "AAAAH! Robbers!"
 msgstr ""
 
 #, c-format
+msgid "ADVANCED TRAINING — %s"
+msgstr "TREINAMENTO AVANÇADO — %s"
+
+#, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr "ALARME!  %s  A polícia chega em %d:%02d"
 
@@ -540,8 +544,8 @@ msgstr ""
 msgid "Frisking…"
 msgstr ""
 
-msgid "From behind and unseen, a takedown is silent. Crouch to sneak."
-msgstr "Por trás e sem ser visto, a neutralização é silenciosa. Agache para andar de fininho."
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
+msgstr "Por trás e sem ser visto, a neutralização é silenciosa. Agache para andar de fininho e cuidado com a câmera no poste: o notebook no painel desliga ela."
 
 msgid "From behind, unseen, it's silent"
 msgstr ""
@@ -1003,9 +1007,6 @@ msgstr ""
 
 msgid "Maroon"
 msgstr "Vinho"
-
-msgid "Masked, you're a robber: do it where no camera or guard can see you. The recorder is next to the panel."
-msgstr "De máscara você é um ladrão: coloque onde nenhuma câmera ou guarda te veja. O gravador fica ao lado do painel."
 
 msgid "Masks"
 msgstr "Máscaras"
@@ -1629,6 +1630,9 @@ msgstr "Essa partida está cheia"
 msgid "That isn't a Heist Roulette game"
 msgstr "Isso não é uma partida de Heist Roulette"
 
+msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr "Isso fez barulho. Por trás e sem ser visto, a neutralização é silenciosa: tente de novo."
+
 msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
 msgstr "Esse é o curso avançado: reconhecimento, máscaras, fitas e neutralizações. Boa sorte lá fora."
 
@@ -1723,6 +1727,9 @@ msgstr "O caixote marcado"
 
 msgid "The marked deposit box"
 msgstr "O cofre marcado"
+
+msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr "O escritório é só para funcionários: entre como cliente e coloque a máscara lá dentro, longe da câmera. O gravador fica ao lado do painel."
 
 msgid "The panel is on the office's back wall."
 msgstr "O painel fica na parede do fundo do escritório."

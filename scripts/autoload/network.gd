@@ -306,6 +306,7 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-tutorial-run":
 			result.tutorial = true
 			result.tutorial_run = true
+			result.host = true
 		elif arg.begins_with("--tutorial-part="):
 			result.tutorial_part = 3 if arg.get_slice("=", 1).to_int() == 3 else 1
 			result.tutorial = true

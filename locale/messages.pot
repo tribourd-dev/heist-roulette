@@ -111,6 +111,11 @@ msgstr ""
 msgid "AAAAH! Robbers!"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+#, c-format
+msgid "ADVANCED TRAINING — %s"
+msgstr ""
+
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
@@ -711,7 +716,7 @@ msgid "Frisking…"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "From behind and unseen, a takedown is silent. Crouch to sneak."
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
 msgstr ""
 
 #: scripts/gameplay/takedowns.gd
@@ -1321,10 +1326,6 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Maroon"
-msgstr ""
-
-#: scripts/gameplay/tutorial.gd
-msgid "Masked, you're a robber: do it where no camera or guard can see you. The recorder is next to the panel."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -2155,6 +2156,10 @@ msgid "That isn't a Heist Roulette game"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
+msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
 msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
 msgstr ""
 
@@ -2277,6 +2282,10 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "The marked deposit box"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd

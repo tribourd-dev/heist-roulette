@@ -88,6 +88,10 @@ msgid "AAAAH! Robbers!"
 msgstr ""
 
 #, c-format
+msgid "ADVANCED TRAINING — %s"
+msgstr "ENTRENAMIENTO AVANZADO — %s"
+
+#, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr "¡ALARMA!  %s  La policía llega en %d:%02d"
 
@@ -540,8 +544,8 @@ msgstr ""
 msgid "Frisking…"
 msgstr ""
 
-msgid "From behind and unseen, a takedown is silent. Crouch to sneak."
-msgstr "Por la espalda y sin que te vean, un derribo es silencioso. Agáchate para moverte a hurtadillas."
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
+msgstr "Por la espalda y sin que te vean, un derribo es silencioso. Agáchate para moverte a hurtadillas y ojo con la cámara del poste: el portátil del panel la apaga."
 
 msgid "From behind, unseen, it's silent"
 msgstr ""
@@ -1003,9 +1007,6 @@ msgstr ""
 
 msgid "Maroon"
 msgstr "Granate"
-
-msgid "Masked, you're a robber: do it where no camera or guard can see you. The recorder is next to the panel."
-msgstr "Con la máscara eres un ladrón: póntela donde ninguna cámara ni ningún guardia te vea. La grabadora está junto al panel."
 
 msgid "Masks"
 msgstr "Máscaras"
@@ -1629,6 +1630,9 @@ msgstr "Esa partida está llena"
 msgid "That isn't a Heist Roulette game"
 msgstr "Esa no es una partida de Heist Roulette"
 
+msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr "Eso ha sido ruidoso. Por la espalda y sin que te vean, un derribo es silencioso: inténtalo otra vez."
+
 msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
 msgstr "Ese es el curso avanzado: reconocimiento, máscaras, cintas y derribos. Buena suerte ahí fuera."
 
@@ -1723,6 +1727,9 @@ msgstr "La caja marcada"
 
 msgid "The marked deposit box"
 msgstr "La caja de seguridad marcada"
+
+msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr "La oficina es solo para el personal: entra como un cliente y ponte la máscara dentro, lejos de la cámara. La grabadora está junto al panel."
 
 msgid "The panel is on the office's back wall."
 msgstr "El panel está en la pared del fondo de la oficina."
