@@ -18,6 +18,7 @@ extends Node
 const HANDLED := [
 	"vault_cracker", "bag_runner", "ghost", "panel_pro", "no_one_left",
 	"alarm_raiser", "heavy_lifter", "drawer_thief", "jailbreak",
+	"jewel_runner", "case_smasher",
 ]
 const STATE_ESCAPED := 3  # heist.gd State.ESCAPED (STAGING, CASING, ALARM, ESCAPED, FAILED)
 
@@ -51,6 +52,7 @@ static func new_facts() -> Dictionary:
 	return {
 		"vault_by": [], "cameras_by": [], "secured": {}, "drawers": {},
 		"alarm_ever": false, "alarm_by": 0, "caught": [], "jailbreak": [], "max_value": 0,
+		"jewels": {}, "smashed": [],
 	}
 
 
@@ -70,11 +72,16 @@ static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
 			var values: Array = f.secured.get(d.by, [])
 			values.append(d.get("value", 0))
 			f.secured[d.by] = values
+			if d.get("kind", "") == "jewelry":
+				f.jewels[d.by] = f.jewels.get(d.by, 0) + 1
 			f.max_value = maxi(f.max_value, d.get("max_value", 0))
 		"alarm_raised":
 			if not f.alarm_ever:
 				f.alarm_ever = true
 				f.alarm_by = d.get("by", 0)
+		"case_smashed":
+			if not d.get("by", 0) in f.smashed:
+				f.smashed.append(d.get("by", 0))
 		"caught":
 			if not d.id in f.caught:
 				f.caught.append(d.id)
@@ -110,4 +117,8 @@ static func evaluate(objective: String, peer: int, f: Dictionary, outcome: Dicti
 			return f.drawers.get(peer, []).size() >= 2
 		"jailbreak":
 			return peer in f.jailbreak
+		"jewel_runner":
+			return f.jewels.get(peer, 0) >= 3
+		"case_smasher":
+			return peer in f.smashed
 	return false

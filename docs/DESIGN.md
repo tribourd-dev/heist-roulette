@@ -90,6 +90,13 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 - **Job brief**: the staging banner and the board on the van's side list what this job needs, so the crew can plan before the host starts.
 - `--dev-tools-run` (host) runs every tool path plus the teller route and prints each step.
 
+### M5 implementation notes (levels)
+
+- Targets are `Level` scripts in `scripts/levels/` (`bank_level.gd`, `jewelry_level.gd`), registered in `levels.gd`. The host picks one at the job board on the van, or with `--level=ID`.
+- New obstacles are their own interaction providers in `scripts/gameplay/obstacles/` (`Obstacle` base: opens once, unlocks the loot behind it, resets on Play again): `ChainedGate`, `DisplayCase`, `Safe`. The bank's vault, office door and panel are still rules in `heist.gd`. Any level that registers an `office_door` or `panel` obstacle gets those rules too.
+- **Lumière Jewellers**: a chained back gate (bolt cutters 2 s quiet, or force it 4 s with noise for guards within 12 m); 6 display cases ($1.5k–$3k, light bags; glass cutter 3 s quiet, or smash 1 s = alarm); a locked office (lockpicks or break) with the safe (2 × $4k; drill 8 s, or the manager: a keyholder like the teller, 15 s) and the camera panel (laptop); one guard; two cameras (front door, showroom). Objectives drop `vault_cracker` and `drawer_thief` and add `jewel_runner` (secure 3 jewelry bags) and `case_smasher` (smash a case).
+- Civilians and the hostage area come with #54 and #55.
+
 ## 6. Progression (meta)
 
 - Cash → unlock gadgets (lockpicks, EMP, decoy duck), new vault themes (bank, museum, casino, space station), new objective cards.

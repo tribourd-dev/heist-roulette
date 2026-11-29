@@ -23,14 +23,14 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--join[=IP]` | Join immediately (default `127.0.0.1`) |
 | `--port=N` | Use port N instead of 7777 |
 | `--bot` | Your player walks forward in a circle by itself |
-| `--log` | Print every player's position and the heist state once a second |
+| `--log` | Print every player's position, the heist state and level, and the guards' positions once a second |
 | `--start-at=X,Z` | Spawn your player at X,Z |
 | `--shot=PATH` | Save a screenshot after ~4 s (needs a window, not `--headless`) |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step (clients: `--start-at=-2,2.5` / `-1,2.5`, plus `--log`) |
-| `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`) |
-| `--level=ID` | (host) Start on target ID (`bank`; see `scripts/levels/levels.gd`) |
+| `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |
+| `--level=ID` | (host) Start on target ID: `bank` or `jewelry` (see `scripts/levels/levels.gd`) |
 | `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
 | `--quit-after=SECONDS` | Leave and quit cleanly after that long |

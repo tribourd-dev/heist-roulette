@@ -80,6 +80,8 @@ var _panel: StaticBody3D
 var _van_door: Area3D
 var _brief_board: Label3D
 var _job_board: Area3D
+## Client: the level we last told the host we have built.
+var _acked_level := ""
 var _job_label: Label3D
 var _bags: Array = []   # loot only
 var _items: Array = []  # everything carryable (loot and tools), see carryable.gd
@@ -191,6 +193,12 @@ func carried_bag(peer: int):
 	return null
 
 
+## True if `peer` carries loot that slows them down (not light jewelry).
+func carrying_heavy(peer: int) -> bool:
+	var bag = carried_bag(peer)
+	return bag != null and not bag.light
+
+
 ## Whatever `peer` holds in their one free hand (loot or tool), or null.
 func carried_item(peer: int):
 	for it in _items:
@@ -234,6 +242,8 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {"prompt": "Next job: %s" % Levels.display_name_of(Levels.next_id(level_id)), "time": JOB_TIME}
 		return {}
 	if not is_active() or is_cuffed(peer) or target == "":
+		return {}
+	if target in ["vault", "office_door", "panel"] and not level.obstacles.has(target):
 		return {}
 	if target == "vault":
 		if vault_open:
@@ -322,7 +332,7 @@ func request_interact(target: String) -> void:
 		else:
 			print("[heist] office door broken open")
 			heist_event.emit("door_broken", {"by": sender})
-			_make_noise(_office_door.global_position, DOOR_NOISE_RADIUS)
+			make_noise(_office_door.global_position, DOOR_NOISE_RADIUS)
 	elif target == "panel":
 		cameras_on = not cameras_on
 		print("[heist] cameras %s" % ("enabled" if cameras_on else "disabled"))
@@ -449,12 +459,12 @@ func get_teller() -> Node3D:
 
 
 func vault_door_position() -> Vector3:
-	return _vault_door.global_position
+	return _vault_door.global_position if _vault_door else Vector3.INF
 
 
 ## Host: a loud noise at `point`. Guards within `radius` go to check it out
 ## (only while the heist is quiet; during the alarm they're already chasing).
-func _make_noise(point: Vector3, radius: float) -> void:
+func make_noise(point: Vector3, radius: float) -> void:
 	if state != State.CASING:
 		return
 	for g in _guards:
@@ -524,6 +534,10 @@ func reset_state() -> void:
 		c.reset()
 	if _teller:
 		_teller.reset()
+	if level:
+		for o in level.obstacles.values():
+			if o.has_method("reset"):
+				o.reset()
 
 
 ## Host: reset everything and put every player back at the van, in STAGING.
@@ -667,12 +681,9 @@ func _item_for_target(target: String):
 
 
 func _target_position(target: String):
-	if target == "vault":
-		return _vault_door.global_position
-	if target == "office_door":
-		return _office_door.global_position
-	if target == "panel":
-		return _panel.global_position
+	if target in ["vault", "office_door", "panel"]:
+		var o: Node3D = level.obstacles.get(target)
+		return o.global_position if o else null
 	if target == "van":
 		return _van_door.global_position
 	if target == "job_board":
@@ -696,10 +707,15 @@ func _process(delta: float) -> void:
 	_time += delta
 	if not multiplayer.is_server() and level_id != level.level_id():
 		_swap_level(level_id)  # the host switched targets (or we joined after it did)
-	_vault_door.visible = not vault_open
-	_vault_door.collision_layer = 0 if vault_open else 1
-	_office_door.visible = not office_door_open
-	_office_door.collision_layer = 0 if office_door_open else 1
+	if not multiplayer.is_server() and _online() and _acked_level != level.level_id():
+		_acked_level = level.level_id()
+		_level_built.rpc_id(1, _acked_level)
+	if _vault_door:
+		_vault_door.visible = not vault_open
+		_vault_door.collision_layer = 0 if vault_open else 1
+	if _office_door:
+		_office_door.visible = not office_door_open
+		_office_door.collision_layer = 0 if office_door_open else 1
 	var flash := (sin(_time * 8.0) * 0.5 + 0.5) * 4.0 if state == State.ALARM else 0.0
 	for light in level.alarm_lights:
 		light.light_energy = flash
@@ -730,6 +746,34 @@ func _swap_level(id: String) -> void:
 	_load_level(id)
 
 
+## Client -> host: "I've built level `id`". Until then the host keeps the level's
+## synchronizers hidden from that peer, so it never gets updates for nodes it
+## doesn't have yet (joining, or right after a job-board switch).
+@rpc("any_peer", "call_remote", "reliable")
+func _level_built(id: String) -> void:
+	if not multiplayer.is_server() or id != level_id:
+		return  # stale: they'll ack again once they've caught up
+	var peer := multiplayer.get_remote_sender_id()
+	for sync in _level_syncs():
+		sync.set_visibility_for(peer, true)
+
+
+func _level_syncs() -> Array[MultiplayerSynchronizer]:
+	var out: Array[MultiplayerSynchronizer] = []
+	var stack: Array[Node] = [level]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is MultiplayerSynchronizer:
+			out.append(n)
+		stack.append_array(n.get_children())
+	return out
+
+
+func _online() -> bool:
+	var peer := multiplayer.multiplayer_peer
+	return peer != null and not (peer is OfflineMultiplayerPeer) 		and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
 ## Builds `id` (see Levels) as the Level child and points the rules at it.
 func _load_level(id: String) -> void:
 	level_id = id if Levels.has(id) else Levels.DEFAULT
@@ -738,6 +782,8 @@ func _load_level(id: String) -> void:
 	level.heist = self
 	add_child(level)
 	level.build()
+	for sync in _level_syncs():
+		sync.public_visibility = false  # per peer, once they've built it (_level_built)
 	_guards = level.guards
 	_cameras = level.cameras
 	_bags = level.bags
@@ -746,7 +792,7 @@ func _load_level(id: String) -> void:
 	_office_door = level.obstacles.get("office_door")
 	_panel = level.obstacles.get("panel")
 	_van_door = level.van_door
-	_teller = level.get("teller")
+	_teller = level.keyholder
 	_brief_board.text = "THE JOB\n" + "\n".join(PackedStringArray(level.brief()))
 	_job_label.text = "JOB: %s" % level.display_name()
 	if Levels.ORDER.size() > 1:

@@ -90,9 +90,9 @@ func _on_session_started() -> void:
 	_hud.show()
 	if multiplayer.is_server():
 		_heist.reset_state()
-		_spawn_player(1)
 		if Network.dev_level != "":
-			_heist.set_level(Network.dev_level)
+			_heist.set_level(Network.dev_level)  # before spawning, so --start-at still applies
+		_spawn_player(1)
 		if Network.dev_start_heist:
 			_heist.start_heist()
 		if Network.dev_heist_run:
@@ -173,9 +173,11 @@ func _process(delta: float) -> void:
 		if _log_timer >= 1.0:
 			_log_timer = 0.0
 			for p: Node3D in _players.get_children():
-				print("[pos] me=%d player=%s at (%.2f, %.2f) yaw=%.0f state=%s" % [
+				print("[pos] me=%d player=%s at (%.2f, %.2f) yaw=%.0f state=%s level=%s" % [
 					my_id, p.name, p.position.x, p.position.z, rad_to_deg(p.rotation.y),
-					HeistScript.State.keys()[_heist.state]])
+					HeistScript.State.keys()[_heist.state], _heist.level.level_id()])
+			for g: Node3D in _heist.level.guards:
+				print("[guard] me=%d %s at (%.2f, %.2f)" % [my_id, g.name, g.position.x, g.position.z])
 
 
 ## Our own role for this heist (only ever ours: Roles sends it by rpc_id).

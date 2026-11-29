@@ -19,7 +19,7 @@ func _crew(n: int) -> Array[int]:
 
 func test_pool_sizes_match_design() -> void:
 	assert_between(Objectives.ids_of_type(Objectives.Type.LOYAL).size(), 4, 6, "Loyal objectives")
-	assert_between(Objectives.ids_of_type(Objectives.Type.CHAOS).size(), 3, 4, "Chaos objectives")
+	assert_between(Objectives.ids_of_type(Objectives.Type.CHAOS).size(), 3, 5, "Chaos objectives")
 
 
 func test_pool_has_only_loyal_and_chaos() -> void:
@@ -106,3 +106,11 @@ func test_loyal_to_chaos_ratio_is_two_to_one() -> void:
 
 func test_same_seed_gives_same_deal() -> void:
 	assert_eq(Objectives.deal(_crew(4), _rng(42)), Objectives.deal(_crew(4), _rng(42)))
+
+
+func test_deal_only_uses_the_levels_objectives() -> void:
+	var allowed: Array[String] = ["ghost", "panel_pro", "alarm_raiser", "jailbreak"]
+	for s in 30:
+		var deal := Objectives.deal(_crew(4), _rng(s), allowed)
+		for peer in deal.objectives:
+			assert_true(deal.objectives[peer] in allowed, deal.objectives[peer])

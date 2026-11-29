@@ -1,27 +1,35 @@
 extends "res://scripts/gameplay/carryable.gd"
 ## A bag of loot: the first kind of carryable. Adds its value, its kind
 ## ("vault" or "drawer") and whether it has been secured in the van. Carrying
-## loot slows you down (player.gd); only loot can be secured (heist.gd).
+## loot slows you down (player.gd) unless it's light (jewelry); only loot can be
+## secured (heist.gd). Loot behind an obstacle (a display case, a safe) starts
+## locked and is unlocked by that obstacle.
 
 var value := 2500
-## "vault" or "drawer" (office cash drawer), for objectives like drawer_thief.
+## "vault", "drawer" (office cash drawer), "jewelry" or "safe", for objectives.
 var kind := "vault"
+## Light loot (jewelry) doesn't slow you or block sprint and jump.
+var light := false
+## Starts behind an obstacle; Play again locks it again.
+var starts_locked := false
 
 # Synced
 var secured := false
+var locked := false
 
 
 func reset() -> void:
 	super.reset()
 	secured = false
+	locked = starts_locked
 
 
 func is_pickable() -> bool:
-	return super.is_pickable() and not secured
+	return super.is_pickable() and not secured and not locked
 
 
 func pickup_prompt() -> String:
-	return "Grab loot ($%s)" % heist.money(value)
+	return "Grab %s ($%s)" % ["jewelry" if kind == "jewelry" else "loot", heist.money(value)]
 
 
 func describe() -> String:
@@ -29,15 +37,15 @@ func describe() -> String:
 
 
 func extra_sync() -> Array[String]:
-	return [".:secured"]
+	return [".:secured", ".:locked"]
 
 
 func _build_visual() -> void:
 	var mesh := MeshInstance3D.new()
 	var bag_mesh := BoxMesh.new()
-	bag_mesh.size = Vector3(0.6, 0.45, 0.4)
+	bag_mesh.size = Vector3(0.35, 0.25, 0.3) if light else Vector3(0.6, 0.45, 0.4)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.2, 0.32, 0.18)
+	mat.albedo_color = Color(0.55, 0.2, 0.6) if light else Color(0.2, 0.32, 0.18)
 	bag_mesh.material = mat
 	mesh.mesh = bag_mesh
 	add_child(mesh)

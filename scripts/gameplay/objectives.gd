@@ -29,11 +29,13 @@ const POOL := {
 	"bag_runner": {"type": Type.LOYAL, "text": "Secure 2 loot bags in the van yourself.", "payout": 2000, "token": false},
 	"ghost": {"type": Type.LOYAL, "text": "Escape without the alarm ever going off.", "payout": 2500, "token": false},
 	"panel_pro": {"type": Type.LOYAL, "text": "Disable the security cameras yourself.", "payout": 1500, "token": false},
+	"jewel_runner": {"type": Type.LOYAL, "text": "Secure 3 jewelry bags in the van yourself.", "payout": 2000, "token": false},
 	"no_one_left": {"type": Type.LOYAL, "text": "The whole crew escapes: nobody caught or left behind.", "payout": 2000, "token": false},
 	# Chaos (yellow): harmless-ish trouble, and cover for the saboteur.
 	"alarm_raiser": {"type": Type.CHAOS, "text": "Be the one who sets off the alarm.", "payout": 2500, "token": true},
 	"heavy_lifter": {"type": Type.CHAOS, "text": "Secure the most valuable loot bag yourself.", "payout": 2500, "token": true},
 	"drawer_thief": {"type": Type.CHAOS, "text": "Grab both cash drawers in the office.", "payout": 2000, "token": true},
+	"case_smasher": {"type": Type.CHAOS, "text": "Smash a display case.", "payout": 2000, "token": true},
 	"jailbreak": {"type": Type.CHAOS, "text": "Get caught by a guard, then get freed by a teammate.", "payout": 3000, "token": true},
 }
 
@@ -44,10 +46,11 @@ static func get_def(id: String) -> Dictionary:
 
 
 ## All objective ids of one type, in pool order.
-static func ids_of_type(type: Type) -> Array[String]:
+## Only ids in `allowed` count, unless it's empty (the level's objective_ids()).
+static func ids_of_type(type: Type, allowed: Array[String] = []) -> Array[String]:
 	var ids: Array[String] = []
 	for id: String in POOL:
-		if POOL[id].type == type:
+		if POOL[id].type == type and (allowed.is_empty() or id in allowed):
 			ids.append(id)
 	return ids
 
@@ -55,13 +58,13 @@ static func ids_of_type(type: Type) -> Array[String]:
 ## Deals a heist: {"saboteur": peer id or -1, "objectives": {peer id: objective id}}.
 ## Exactly one saboteur with 3+ players (none with 1-2); every other player gets
 ## one objective, never the same one twice. Deterministic for a given player list
-## and RNG seed.
-static func deal(player_ids: Array[int], rng: RandomNumberGenerator) -> Dictionary:
+## and RNG seed. `allowed`: the level's objective ids (empty = the whole pool).
+static func deal(player_ids: Array[int], rng: RandomNumberGenerator, allowed: Array[String] = []) -> Dictionary:
 	var saboteur := -1
 	if player_ids.size() >= MIN_PLAYERS_FOR_SABOTEUR:
 		saboteur = player_ids[rng.randi_range(0, player_ids.size() - 1)]
 
-	var left := {Type.LOYAL: ids_of_type(Type.LOYAL), Type.CHAOS: ids_of_type(Type.CHAOS)}
+	var left := {Type.LOYAL: ids_of_type(Type.LOYAL, allowed), Type.CHAOS: ids_of_type(Type.CHAOS, allowed)}
 	var loyal_odds := LOYAL_WEIGHT / (LOYAL_WEIGHT + CHAOS_WEIGHT)
 	var objectives := {}
 	for peer in player_ids:

@@ -26,6 +26,15 @@ const BRIEF: Array[String] = [
 var teller: Node3D
 
 
+## Every objective but the Jewelry Store's.
+func objective_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for id in super.objective_ids():
+		if not id in ["jewel_runner", "case_smasher"]:
+			ids.append(id)
+	return ids
+
+
 func level_id() -> String:
 	return "bank"
 
@@ -101,6 +110,7 @@ func build_target() -> void:
 	teller.heist = heist
 	teller.position = Vector3(0, 0, -7.6)
 	add_child(teller)
+	keyholder = teller
 
 	# Loot: the vault, plus two cash drawers on the office desks (the last two).
 	var loot := [
