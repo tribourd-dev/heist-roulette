@@ -1,0 +1,84 @@
+extends GutTest
+## Audio foundations (#150): every heist event has a sound (or is silent on
+## purpose), placeholders, the bus layout and voice ducking.
+
+const SfxScript := preload("res://scripts/audio/sfx.gd")
+
+
+## Every event kind the game emits: literal heist_event.emit("kind" calls, the
+## cameras on/off pair, and "<consumable>_used".
+func _emitted_kinds() -> Array[String]:
+	var kinds: Array[String] = ["cameras_disabled"]
+	var re := RegEx.create_from_string(r'heist_event\.emit\("([a-z_]+)"')
+	for file in _scripts("res://scripts"):
+		for m in re.search_all(FileAccess.get_file_as_string(file)):
+			if not m.get_string(1) in kinds:
+				kinds.append(m.get_string(1))
+	for t in Tools.CONSUMABLES:
+		kinds.append(t + "_used")
+	return kinds
+
+
+func test_every_event_kind_has_a_sound_entry() -> void:
+	var missing: Array[String] = []
+	for k in _emitted_kinds():
+		if SfxScript.entry_for(k).is_empty():
+			missing.append(k)
+	assert_eq(missing, [] as Array[String], "add these to Sfx.EVENTS (sound '' = silent on purpose)")
+	assert_gt(_emitted_kinds().size(), 30, "the scan found the events")
+
+
+func test_entries_are_well_formed() -> void:
+	for k: String in SfxScript.EVENTS:
+		var e: Dictionary = SfxScript.EVENTS[k]
+		assert_true(e.has("sound") and e.has("at"), k)
+
+
+func test_alarm_is_heard_everywhere_and_never_names_a_cause() -> void:
+	assert_eq(SfxScript.entry_for("alarm_raised").at, "", "the alarm isn't positioned at whoever tripped it")
+
+
+func test_placeholder_is_a_short_distinct_tone() -> void:
+	var a: AudioStreamWAV = SfxScript.placeholder("lock_pick")
+	var b: AudioStreamWAV = SfxScript.placeholder("drill_done")
+	assert_gt(a.data.size(), 1000)
+	assert_lt(a.get_length(), 1.0)
+	assert_ne(a.data, b.data, "different sounds, different pitch")
+
+
+func test_missing_file_falls_back_to_placeholder() -> void:
+	assert_eq(SfxScript.file_for("no_such_sound"), "")
+
+
+func test_bus_layout_and_ducking() -> void:
+	AudioBuses.ensure()
+	for name in ["World", "Ambience", "UI"]:
+		var i := AudioServer.get_bus_index(name)
+		assert_gt(i, 0, name)
+		assert_eq(AudioServer.get_bus_send(i), &"SFX", "%s sends to SFX" % name)
+	assert_not_null(AudioBuses.ducker("Music"), "music ducks under voice")
+	assert_not_null(AudioBuses.ducker("Ambience"))
+	assert_null(AudioBuses.ducker("Voice"), "nothing ducks voice")
+	var count := AudioServer.get_bus_effect_count(AudioServer.get_bus_index("Music"))
+	AudioBuses.ensure()
+	assert_eq(AudioServer.get_bus_effect_count(AudioServer.get_bus_index("Music")), count, "idempotent")
+
+
+func test_play_spawns_and_frees_a_player() -> void:
+	var sfx = SfxScript.new()
+	add_child_autofree(sfx)
+	sfx.play("lock_pick", Vector3(1, 0, 2), true)
+	assert_eq(sfx.get_child_count(), 1)
+	var p := sfx.get_child(0) as AudioStreamPlayer3D
+	assert_not_null(p, "positional sounds are 3D")
+	assert_eq(p.bus, &"World")
+
+
+func _scripts(dir: String) -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_scripts(dir.path_join(d)))
+	return out

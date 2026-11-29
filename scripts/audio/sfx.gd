@@ -1,0 +1,171 @@
+class_name Sfx
+extends Node
+## Sound effects for heist events (#150, audio spec
+## docs/superpowers/specs/2026-11-29-audio-direction-design.md).
+##
+## The host hears every `heist_event`, looks the kind up in EVENTS, and tells
+## every peer to play that sound: at the player or NPC it happened to (3D, on
+## the World bus), or everywhere (the alarm). Sounds come from
+## assets/audio/shared/sfx_<sound>.ogg|.wav when that file exists; until then a
+## short generated placeholder tone plays, so every event is audible already.
+##
+## No sound depends on anyone's role, and the alarm sound doesn't depend on its
+## reason or who caused it.
+
+## kind -> {sound, at}. `at`: a data key holding a peer id ("by", "id") or an
+## NPC node name ("civilian", "camera"), or "" for a non-positional sound.
+## sound "" = deliberately silent.
+const EVENTS := {
+	"alarm_raised": {"sound": "alarm_bell", "at": ""},
+	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
+	"bag_secured": {"sound": "bag_secure", "at": "by"},
+	"bag_taken": {"sound": "bag_handover", "at": "by"},
+	"bag_thrown": {"sound": "bag_throw", "at": "by"},
+	"camera_jammed": {"sound": "camera_jam", "at": "camera"},
+	"cameras_enabled": {"sound": "cameras_on", "at": "by"},
+	"cameras_disabled": {"sound": "cameras_off", "at": "by"},
+	"case_cut": {"sound": "glass_cut", "at": "by"},
+	"case_smashed": {"sound": "glass_smash", "at": "by"},
+	"caught": {"sound": "handcuffs", "at": "id"},
+	"civilian_grabbed": {"sound": "civilian_gasp", "at": "civilian"},
+	"civilian_reported": {"sound": "phone_dial", "at": "civilian"},
+	"dispatch_read": {"sound": "", "at": ""},
+	"door_broken": {"sound": "door_break", "at": "by"},
+	"door_picked": {"sound": "lock_pick", "at": "by"},
+	"emp_hit_camera": {"sound": "camera_zap", "at": "camera"},
+	"emp_used": {"sound": "emp_blast", "at": "by"},
+	"freed": {"sound": "cuffs_off", "at": "id"},
+	"gate_cut": {"sound": "bolt_cut", "at": "by"},
+	"gate_forced": {"sound": "gate_force", "at": "by"},
+	"hostage_bonus": {"sound": "", "at": ""},
+	"hostage_tied": {"sound": "zip_tie", "at": "civilian"},
+	"hostage_untied": {"sound": "untie", "at": "civilian"},
+	"keycard_cloned": {"sound": "keycard_clone", "at": "by"},
+	"keycard_door_forced": {"sound": "door_force", "at": "by"},
+	"keycard_door_opened": {"sound": "keycard_beep", "at": "by"},
+	"keyholder_opened": {"sound": "door_unlock", "at": "by"},
+	"lasers_tripped": {"sound": "laser_trip", "at": "by"},
+	"safe_drilled": {"sound": "drill_done", "at": "by"},
+	"safe_opened_by_keyholder": {"sound": "safe_open", "at": "by"},
+	"smoke_used": {"sound": "smoke_hiss", "at": "by"},
+	"teller_grabbed": {"sound": "teller_gasp", "at": "by"},
+	"tool_dropped": {"sound": "tool_drop", "at": "by"},
+	"tool_picked": {"sound": "tool_pickup", "at": "by"},
+	"tool_taken": {"sound": "tool_handover", "at": "by"},
+	"truck_opened": {"sound": "truck_doors", "at": "by"},
+	"van_left": {"sound": "van_depart", "at": "by"},
+	"vault_cracked": {"sound": "vault_open", "at": "by"},
+	"vault_opened_by_teller": {"sound": "vault_open", "at": "by"},
+	"witnessed": {"sound": "civilian_gasp", "at": "civilian"},
+}
+## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
+const RANGES := {"glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}
+const DEFAULT_RANGE := 25.0
+const SOUND_DIR := "res://assets/audio/shared/"
+
+var _heist: Node
+var _cache := {}  # sound -> AudioStream
+
+
+func _ready() -> void:
+	_attach.call_deferred()
+
+
+func _attach() -> void:
+	_heist = get_tree().get_first_node_in_group("heist")
+	if _heist:
+		_heist.heist_event.connect(_on_heist_event)
+
+
+# --- Pure helpers (unit-tested) --------------------------------------------------------
+
+## {sound, at} for an event kind, or {} if it has none.
+static func entry_for(kind: String) -> Dictionary:
+	return EVENTS.get(kind, {})
+
+
+## The file for `sound` if one exists, else "".
+static func file_for(sound: String) -> String:
+	for ext in ["ogg", "wav"]:
+		var p := SOUND_DIR + "sfx_%s.%s" % [sound, ext]
+		if ResourceLoader.exists(p):
+			return p
+	return ""
+
+
+## A short placeholder blip (16-bit mono), pitched from the sound's name so
+## different sounds are told apart.
+static func placeholder(sound: String) -> AudioStreamWAV:
+	var rate := 22050
+	var freq := 300.0 + float(absi(hash(sound)) % 900)
+	var length := 0.6 if sound == "alarm_bell" else 0.18
+	var n := int(rate * length)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / rate
+		var env := minf(1.0, (1.0 - t / length) * 4.0)  # quick fade out
+		data.encode_s16(i * 2, int(sin(TAU * freq * t) * env * 9000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = rate
+	w.data = data
+	return w
+
+
+# --- Host: events -> every peer --------------------------------------------------------
+
+func _on_heist_event(kind: String, data: Dictionary) -> void:
+	if not multiplayer.is_server():
+		return
+	var e := entry_for(kind)
+	if e.is_empty() or e.sound == "":
+		return
+	var pos = _position(e.at, data)
+	if pos == null:
+		play.rpc(e.sound, Vector3.ZERO, false)
+	else:
+		play.rpc(e.sound, pos, true)
+
+
+func _position(at: String, data: Dictionary):
+	if at == "" or not data.has(at) or _heist == null:
+		return null
+	var v = data[at]
+	var node: Node3D = null
+	if typeof(v) == TYPE_INT:
+		node = _heist.get_player(v)
+	else:
+		node = _heist.find_child(str(v), true, false) as Node3D
+	return node.global_position if node else null
+
+
+# --- Every peer: play ---------------------------------------------------------------------
+
+@rpc("authority", "call_local", "reliable")
+func play(sound: String, pos: Vector3, positional: bool) -> void:
+	var stream := _stream(sound)
+	var player: Node
+	if positional:
+		var p3 := AudioStreamPlayer3D.new()
+		p3.max_distance = RANGES.get(sound, DEFAULT_RANGE)
+		p3.bus = "World"
+		p3.stream = stream
+		add_child(p3)
+		p3.global_position = pos
+		player = p3
+	else:
+		var p := AudioStreamPlayer.new()
+		p.bus = "World"
+		p.stream = stream
+		add_child(p)
+		player = p
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+func _stream(sound: String) -> AudioStream:
+	if not _cache.has(sound):
+		var f := file_for(sound)
+		_cache[sound] = load(f) if f != "" else placeholder(sound)
+	return _cache[sound]
