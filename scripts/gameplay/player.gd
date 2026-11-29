@@ -316,6 +316,8 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		_hold = 0.0
 		return
 	interact_prompt = "Hold E — " + info.prompt
+	if info.has("hint"):  # e.g. the office door: "Needs lockpicks to open quietly"
+		interact_prompt += "\n" + info.hint
 
 	if info.has("hold_action"):
 		# Timed on the host: start it now, and it runs for as long as E stays down.
