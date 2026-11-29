@@ -215,8 +215,11 @@ func _banner_text(my_id: int) -> String:
 		lines.append("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)")
 	else:
 		var bag = _heist.carried_bag(my_id)
+		var tool_id: String = _heist.carried_tool(my_id)
 		if bag != null:
 			lines.append("Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)" % HeistScript.money(bag.value))
+		elif tool_id != "":
+			lines.append("Holding: %s  (G drop · Q throw)" % Tools.name_of(tool_id))
 	return "\n".join(lines)
 
 

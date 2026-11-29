@@ -11,6 +11,8 @@ const BY_LEVEL := {
 		"Get an innocent crew member tied up.",
 		"After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people.",
 		"Make the crew wait at the van (be the last one there).",
+		"Make sure the drill never reaches the vault.",
+		"Leave a tool somewhere the crew won't find it.",
 	],
 }
 
