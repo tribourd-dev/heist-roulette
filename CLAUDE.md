@@ -13,6 +13,7 @@ Heist Roulette is a first-person co-op heist game in **Godot 4.7.2 / GDScript**.
 | `tools/check_assets.sh` | Asset folders, names and Git LFS under `assets/` (see ROADMAP §4). Part of `check.sh`. |
 | `tools/check_audio.sh` | Loudness of audio files vs the audio spec's targets (needs ffmpeg; warns only). |
 | `python3 tools/i18n/extract.py` | Collect player-facing text into `locale/` (run after adding text; `--check` is part of `check.sh`). See `docs/localisation.md`. |
+| `tools/export.sh` | Release builds of every preset (full game + demo, Windows + Linux) into `build/`. Needs `tools/install_export_templates.sh` once. CI: the `export` workflow (tags `v*` or `gh workflow run export.yml`). |
 | `tools/check.sh` | Asset check + unit tests + smoke test + session check. **Must print `CHECK PASSED` before every PR.** CI runs the same thing. |
 
 - **Git LFS** is required for `assets/` (`tools/setup.sh` sets it up). Without it, assets are pointer files and `test_assets.gd` fails with a hint.
@@ -48,6 +49,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
 | `--telemetry` | Start crash reporting / stats in a dev build, using the `SENTRY_DSN` environment variable (see `docs/privacy.md`) |
 | `--crash-test` | With `--telemetry`: send one test error to Sentry at start-up and print its id |
+| `--demo` | Behave like the Next Fest demo build: bank only (plus the tutorial), wishlist button on the results screen |
 | `--quit-after=SECONDS` | Leave and quit cleanly after that long |
 
 New dev flags go in `Network.parse_dev_args()` (with a test in `tests/unit/test_network.gd`) and in this table and the README's.

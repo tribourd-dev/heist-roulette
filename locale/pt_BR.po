@@ -1118,6 +1118,9 @@ msgstr "Pegar o %s dele"
 msgid "Talk"
 msgstr "Falar"
 
+msgid "Thanks for playing the Heist Roulette demo!"
+msgstr "Obrigado por jogar a demo de Heist Roulette!"
+
 msgid "That game is full"
 msgstr "Essa partida está cheia"
 
@@ -1347,6 +1350,9 @@ msgstr "Janela"
 
 msgid "Windowed"
 msgstr "Em janela"
+
+msgid "Wishlist on Steam"
+msgstr "Adicionar à lista de desejos na Steam"
 
 msgid "World Tour"
 msgstr "Volta ao mundo"

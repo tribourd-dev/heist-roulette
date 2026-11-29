@@ -1118,6 +1118,9 @@ msgstr "%s abnehmen"
 msgid "Talk"
 msgstr "Sprechen"
 
+msgid "Thanks for playing the Heist Roulette demo!"
+msgstr "Danke fürs Spielen der Heist-Roulette-Demo!"
+
 msgid "That game is full"
 msgstr "Das Spiel ist voll"
 
@@ -1347,6 +1350,9 @@ msgstr "Fenster"
 
 msgid "Windowed"
 msgstr "Fenstermodus"
+
+msgid "Wishlist on Steam"
+msgstr "Auf Steam auf die Wunschliste"
 
 msgid "World Tour"
 msgstr "Weltreise"

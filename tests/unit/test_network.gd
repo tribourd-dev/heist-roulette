@@ -11,7 +11,7 @@ func after_each() -> void:
 func test_parse_empty() -> void:
 	var a := Network.parse_dev_args(PackedStringArray())
 	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false})
+		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false})
 
 
 func test_parse_bare_join_defaults_to_localhost() -> void:
@@ -35,6 +35,7 @@ func test_parse_telemetry_flags() -> void:
 	var a := Network.parse_dev_args(PackedStringArray(["--telemetry", "--crash-test"]))
 	assert_true(a.telemetry)
 	assert_true(a.crash_test)
+	assert_true(Network.parse_dev_args(PackedStringArray(["--demo"])).demo)
 
 
 func test_parse_port() -> void:

@@ -105,7 +105,7 @@ msgstr ""
 msgid "Bags are in the vault. G drops one if a guard is coming."
 msgstr ""
 
-#: scripts/ui/results_screen.gd:124
+#: scripts/ui/results_screen.gd:140
 #, c-format
 msgid "Bank: $%s"
 msgstr ""
@@ -195,7 +195,7 @@ msgstr ""
 msgid "CREW"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:169
+#: scripts/ui/results_screen.gd:185
 msgid "CREW WINS"
 msgstr ""
 
@@ -303,7 +303,7 @@ msgstr ""
 msgid "Could not join (error %d)"
 msgstr ""
 
-#: scripts/autoload/steam_service.gd:252
+#: scripts/autoload/steam_service.gd:260
 msgid "Couldn't join that game (it may have ended)"
 msgstr ""
 
@@ -323,7 +323,7 @@ msgstr ""
 msgid "Creating a Steam lobby..."
 msgstr ""
 
-#: scripts/autoload/network.gd:199
+#: scripts/autoload/network.gd:201
 #, c-format
 msgid "Crew %d"
 msgstr ""
@@ -540,7 +540,7 @@ msgstr ""
 msgid "Glass cutter"
 msgstr ""
 
-#: scripts/autoload/steam_service.gd:278
+#: scripts/autoload/steam_service.gd:286
 msgid "GodotSteam isn't loaded"
 msgstr ""
 
@@ -610,11 +610,11 @@ msgstr ""
 msgid "Graphics"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:68
+#: scripts/ui/results_screen.gd:84
 msgid "HEIST COMPLETE"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:68
+#: scripts/ui/results_screen.gd:84
 msgid "HEIST FAILED"
 msgstr ""
 
@@ -691,7 +691,7 @@ msgstr ""
 msgid "Holo"
 msgstr ""
 
-#: scripts/autoload/network.gd:199
+#: scripts/autoload/network.gd:201
 msgid "Host"
 msgstr ""
 
@@ -830,7 +830,7 @@ msgid "Leave a tool somewhere the crew won't find it."
 msgstr ""
 
 #: scripts/ui/pause_menu.gd:56
-#: scripts/ui/results_screen.gd:61
+#: scripts/ui/results_screen.gd:72
 msgid "Leave game"
 msgstr ""
 
@@ -874,7 +874,7 @@ msgstr ""
 msgid "Lose as the saboteur."
 msgstr ""
 
-#: scripts/autoload/network.gd:225
+#: scripts/autoload/network.gd:227
 msgid "Lost connection to the host."
 msgstr ""
 
@@ -1118,7 +1118,7 @@ msgstr ""
 msgid "Plain"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:51
+#: scripts/ui/results_screen.gd:53
 msgid "Play again"
 msgstr ""
 
@@ -1174,7 +1174,7 @@ msgstr ""
 msgid "Push to talk (V)"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:122
+#: scripts/ui/results_screen.gd:138
 #, c-format
 msgid "RANK UP → %d!"
 msgstr ""
@@ -1183,7 +1183,7 @@ msgstr ""
 msgid "Rainbow laptop"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:120
+#: scripts/ui/results_screen.gd:136
 #, c-format
 msgid "Rank %d"
 msgstr ""
@@ -1242,7 +1242,7 @@ msgstr ""
 msgid "SABOTEUR"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:171
+#: scripts/ui/results_screen.gd:187
 msgid "SABOTEUR WINS"
 msgstr ""
 
@@ -1398,7 +1398,7 @@ msgstr ""
 msgid "Steam didn't start: %s"
 msgstr ""
 
-#: scripts/autoload/steam_service.gd:281
+#: scripts/autoload/steam_service.gd:289
 msgid "Steam isn't running"
 msgstr ""
 
@@ -1482,11 +1482,15 @@ msgstr ""
 msgid "Talk"
 msgstr ""
 
-#: scripts/autoload/steam_service.gd:250
+#: scripts/ui/results_screen.gd:64
+msgid "Thanks for playing the Heist Roulette demo!"
+msgstr ""
+
+#: scripts/autoload/steam_service.gd:258
 msgid "That game is full"
 msgstr ""
 
-#: scripts/autoload/steam_service.gd:254
+#: scripts/autoload/steam_service.gd:262
 msgid "That isn't a Heist Roulette game"
 msgstr ""
 
@@ -1515,11 +1519,11 @@ msgstr ""
 msgid "The driver hit the panic button!"
 msgstr ""
 
-#: scripts/autoload/network.gd:223
+#: scripts/autoload/network.gd:225
 msgid "The host ended the game."
 msgstr ""
 
-#: scripts/autoload/network.gd:384
+#: scripts/autoload/network.gd:388
 #, c-format
 msgid "The host turned us away (%s)"
 msgstr ""
@@ -1544,12 +1548,12 @@ msgstr ""
 msgid "The police arrived. The crew is busted."
 msgstr ""
 
-#: scripts/ui/results_screen.gd:147
+#: scripts/ui/results_screen.gd:163
 #, c-format
 msgid "The saboteur (%s) left the game."
 msgstr ""
 
-#: scripts/ui/results_screen.gd:149
+#: scripts/ui/results_screen.gd:165
 #, c-format
 msgid "The saboteur was: %s"
 msgstr ""
@@ -1582,7 +1586,7 @@ msgstr ""
 msgid "The whole crew got caught or tied up."
 msgstr ""
 
-#: scripts/ui/results_screen.gd:145
+#: scripts/ui/results_screen.gd:161
 msgid "There was no saboteur this time."
 msgstr ""
 
@@ -1618,7 +1622,7 @@ msgstr ""
 msgid "Tool skins"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:114
+#: scripts/ui/results_screen.gd:130
 #, c-format
 msgid "Total: $%s   ·   +%d XP"
 msgstr ""
@@ -1740,7 +1744,7 @@ msgstr ""
 msgid "Voice chat"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:56
+#: scripts/ui/results_screen.gd:58
 msgid "Waiting for the host to start again…"
 msgstr ""
 
@@ -1789,6 +1793,10 @@ msgstr ""
 msgid "Windowed"
 msgstr ""
 
+#: scripts/ui/results_screen.gd:67
+msgid "Wishlist on Steam"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd:30
 msgid "World Tour"
 msgstr ""
@@ -1809,7 +1817,7 @@ msgstr ""
 msgid "YOUR OBJECTIVE (LOYAL)"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:110
+#: scripts/ui/results_screen.gd:126
 msgid "YOUR PAYOUT"
 msgstr ""
 
@@ -1837,7 +1845,7 @@ msgstr ""
 msgid "Your cut of the take"
 msgstr ""
 
-#: scripts/autoload/steam_service.gd:256
+#: scripts/autoload/steam_service.gd:264
 msgid "Your game version doesn't match the host's"
 msgstr ""
 
@@ -1882,7 +1890,7 @@ msgstr ""
 msgid "[Vault door grinds open]"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:162
+#: scripts/ui/results_screen.gd:178
 msgid "busted"
 msgstr ""
 
@@ -1890,7 +1898,7 @@ msgstr ""
 msgid "cage"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:159
+#: scripts/ui/results_screen.gd:175
 msgid "caught"
 msgstr ""
 
@@ -1910,11 +1918,11 @@ msgstr ""
 msgid "driver"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:157
+#: scripts/ui/results_screen.gd:173
 msgid "escaped"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:162
+#: scripts/ui/results_screen.gd:178
 msgid "left behind"
 msgstr ""
 
@@ -1948,7 +1956,7 @@ msgstr ""
 msgid "teller"
 msgstr ""
 
-#: scripts/ui/results_screen.gd:161
+#: scripts/ui/results_screen.gd:177
 msgid "tied"
 msgstr ""
 

@@ -114,6 +114,13 @@ func getAchievement(name: String) -> Dictionary:
 	return {"ret": true, "achieved": achievements.get(name, false)}
 
 
+var store_overlays: Array = []
+
+
+func activateGameOverlayToStore(app_id: int, flag: int) -> void:
+	store_overlays.append([app_id, flag])
+
+
 func storeStats() -> bool:
 	store_calls += 1
 	return true

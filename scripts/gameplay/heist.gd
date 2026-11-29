@@ -301,7 +301,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if target == "tier_sign" and peer == 1:
 			return {"prompt": tr("Difficulty: %s → %s") % [tr(Difficulty.get_tier(difficulty).name),
 				Difficulty.get_tier(Difficulty.next_id(difficulty)).name], "time": JOB_TIME}
-		if target == "job_board" and peer == 1 and Levels.ORDER.size() > 1:
+		if target == "job_board" and peer == 1 and Levels.available().size() > 1:
 			return {"prompt": tr("Next job: %s") % Levels.display_name_of(Levels.next_id(level_id)), "time": JOB_TIME}
 		return {}
 	if not is_active() or not can_act(peer) or target == "":
@@ -1073,8 +1073,8 @@ func _load_level(id: String) -> void:
 		brief_lines.append(tr(b))
 	_brief_board.text = "\n".join(brief_lines)
 	_job_label.text = tr("JOB: %s") % tr(level.display_name())
-	_tier_label.text = "TIER: %s\n(host: hold E)" % Difficulty.get_tier(difficulty).name
-	if Levels.ORDER.size() > 1:
+	_tier_label.text = tr("TIER: %s\n(host: hold E)") % tr(Difficulty.get_tier(difficulty).name)
+	if Levels.available().size() > 1:
 		_job_label.text += "\n" + tr("(host: hold E for the next job)")
 
 

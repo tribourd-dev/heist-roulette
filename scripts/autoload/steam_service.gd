@@ -108,6 +108,14 @@ func persona_name(steam_id: int) -> String:
 	return _steam.getFriendPersonaName(steam_id)
 
 
+## Open our store page in the Steam overlay. Returns false without Steam.
+func open_store_page() -> bool:
+	if not ensure_init():
+		return false
+	_steam.activateGameOverlayToStore(APP_ID, 0)
+	return true
+
+
 # --- Achievements (#90) ------------------------------------------------------------------
 
 ## Unlock achievement `api_name` on Steam and store it. Does nothing without

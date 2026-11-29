@@ -1,0 +1,65 @@
+name: export
+
+# Release builds (#89): the full game and the Next Fest demo, for Windows and
+# Linux (Steam Deck). Runs on version tags (vX.Y.Z, vX.Y.Z-rcN) and by hand:
+#   gh workflow run export.yml
+# The Sentry DSN (#155) is baked in from the SENTRY_DSN secret; forks and dev
+# builds never get it. Builds are uploaded as workflow artifacts; uploading
+# to Steam is a manual step (docs/release/launch-checklist.md §5).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/4.7.2
+          key: godot-4.7.2-linux
+
+      - name: Cache export templates
+        id: templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-export-templates-4.7.2
+
+      - name: Download export templates
+        if: steps.templates.outputs.cache-hit != 'true'
+        run: bash tools/install_export_templates.sh
+
+      - name: Set up Godot and import project
+        run: bash tools/setup.sh
+
+      - name: Bake the Sentry DSN and the version into this build
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF_TYPE" == "tag" ]] || VERSION="$(grep -oP 'config/version="\K[^"]+' project.godot)-${GITHUB_SHA::7}"
+          sed -i "s/^config\/version=.*/config\/version=\"$VERSION\"/" project.godot
+          if [ -n "$SENTRY_DSN" ]; then
+            printf '\n[heist_roulette]\n\ntelemetry/dsn="%s"\n' "$SENTRY_DSN" >> project.godot
+          fi
+          echo "version $VERSION, DSN $([ -n "$SENTRY_DSN" ] && echo set || echo not set)"
+
+      - name: Export
+        run: bash tools/export.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heist-roulette-builds
+          path: build/
+          if-no-files-found: error
