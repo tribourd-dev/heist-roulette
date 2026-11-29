@@ -7,7 +7,9 @@ extends DevToolsRun
 ##   3. tie him up, then drag him a few metres
 ##   4. bolt cutters -> cut the pay phone line
 ##   5. lockpicks -> the office, a cash drawer to the van, and leave
-## It ends with "done: ... alarm=false" when everything stayed quiet.
+## It prints "done: ... alarm=false" when everything stayed quiet. Then, after a
+## restart, the weapons (#198): hold up a customer, tase a guard, a warning shot
+## (the alarm), and tase a chasing guard: "weapons: ...".
 
 
 ## Adds the run under `parent` and starts it.
@@ -73,6 +75,42 @@ func _run() -> void:
 	_say("5 van: state=%s" % _state())
 	_say("done: silent=%s tied=%s line_cut=%s alarm=%s" % [
 		g.is_out(), g.tied, not phone.works(), _heist.alarm_reason != ""])
+	await _weapons_part()
+
+
+func _weapons_part() -> void:
+	_heist.restart_heist()
+	await _wait(0.3)
+	_heist.start_heist()
+	await _wait(0.3)
+	var w: Weapons = _heist.get_weapons()
+	var civ: Civilian = _heist.get_civilians()[0]
+	await _fetch("pistol")
+	await _teleport(civ.global_position + Vector3(5, 0.1, 0))
+	w.request_action_start("civ:" + civ.name)
+	await _wait(Weapons.HOLD_UP_TIME + 0.3)
+	_say("6 pistol -> %s: hands up=%s alarm=%s" % [civ.name, civ.surrendered, _heist.is_alarm()])
+	var g: Node3D = _hall_guard()
+	await _fetch("taser")
+	await _teleport(g.global_position + g.global_basis.z * 4.0 + Vector3(0, 0.1, 0))
+	w.request_action_start("guard:" + g.name)
+	await _wait(Weapons.TASE_TIME + 0.3)
+	_say("7 taser -> %s: down=%s charges=%d" % [g.name, g.is_down(), _heist.carried_item(1).charges])
+	await _fetch("pistol")
+	await _teleport(Vector3(0, 0.1, -5))
+	w.request_action_start("shot:")
+	await _wait(Weapons.SHOT_TIME + 0.3)
+	_say("8 warning shot: alarm=%s" % _heist.alarm_reason)
+	var chaser: Node3D = null
+	for other in _heist.level.guards:
+		if not other.is_out():
+			chaser = other
+	await _fetch("taser")
+	await _teleport(chaser.global_position + Vector3(0, 0.1, 3))
+	w.request_action_start("guard:" + chaser.name)
+	await _wait(Weapons.TASE_TIME + 0.3)
+	_say("weapons: held up=%s tased=%s alarm=%s chaser down=%s (%.0f s)" % [
+		civ.surrendered, g.is_down(), _heist.is_alarm(), chaser.is_down(), chaser.down_left])
 
 
 ## The guard nearest the middle of the hall.

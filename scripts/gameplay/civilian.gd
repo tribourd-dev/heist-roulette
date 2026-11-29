@@ -44,6 +44,8 @@ var role_name := "civilian"
 var staff := false
 ## Out cold after a takedown (#184): seconds left (synced through cstate OUT).
 var down_left := 0.0
+## Weapons: held up at gunpoint (synced; the OUT state with hands up).
+var surrendered := false
 var _body_seen := false  # host: a body in view this tick (#185)
 ## Host: seconds left on the phone (#186).
 var call_left := 0.0
@@ -112,7 +114,7 @@ func _ready() -> void:
 	add_child(_agent)
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness", ".:surrendered"])
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
@@ -127,6 +129,7 @@ func reset() -> void:
 	witness = 0.0
 	reporting_on = 0
 	down_left = 0.0
+	surrendered = false
 	call_left = 0.0
 	_noticed.clear()
 	_wp = 0
@@ -177,8 +180,15 @@ func follow(leader: Vector3, delta: float) -> void:
 func knock_out(seconds: float) -> void:
 	cstate = CState.OUT
 	down_left = seconds
+	surrendered = false
 	witness = 0.0
 	velocity = Vector3.ZERO
+
+
+## Host: held up at gunpoint for `seconds` (Weapons). Tie them to keep them.
+func surrender(seconds: float) -> void:
+	knock_out(seconds)
+	surrendered = true
 
 
 func is_out() -> bool:
@@ -211,6 +221,7 @@ func _think(delta: float, seen: int) -> void:
 	if cstate == CState.OUT:
 		down_left = maxf(0.0, down_left - delta)
 		if down_left <= 0.0:
+			surrendered = false
 			_let_go()  # comes round: runs for help (or panics in the alarm)
 		return
 	if is_restrained() or inert:
@@ -425,8 +436,8 @@ func _process(_delta: float) -> void:
 			_label.text = "×"
 			_label.modulate = Color(0.8, 0.8, 1.0)
 		CState.OUT:
-			_label.text = "Zzz"
-			_label.modulate = Color(0.8, 0.85, 1.0)
+			_label.text = tr("HANDS UP") if surrendered else "Zzz"  # i18n-ignore (a sound, not a word)
+			_label.modulate = Color(1, 0.8, 0.4) if surrendered else Color(0.8, 0.85, 1.0)
 		CState.TIED:
 			_label.text = "TIED"
 			_label.modulate = Color(1, 0.6, 0.3)

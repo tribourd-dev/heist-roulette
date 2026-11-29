@@ -152,6 +152,14 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **STL-10** — Rebind F in Settings and on a gamepad (LB): the prompt shows the new key/button.
 - **STL-11** — Objectives: silent_pro (2 silent), line_cutter (cut before a call), brawler (one loud) succeed on the results screen.
 
+### 3.17 Weapons (#198)
+- **WPN-01** — Pistol and taser are on the van rack; with one in hand, F never offers a takedown.
+- **WPN-02** — Pistol at a customer 6 m away: "Hold {F} — Hold them up" (0.6 s) → "HANDS UP" for 20 s, then they run for help. Tie them → they stay.
+- **WPN-03** — Hold up a guard face to face → he kneels; after 20 s untied → "A guard you held up raised the alarm!". A patrol that sees him gets suspicious.
+- **WPN-04** — Pistol at nobody in stealth: "Fire a warning shot" with the hint → "Shots fired!", nearby civilians cower. In the alarm: chasing guards nearby stop for ~4 s. 8 s before the next shot.
+- **WPN-05** — Taser at a guard 5 m away → out cold 30 s; a guard 4 m away comes to look. During the alarm, a chasing guard is down ~10 s. After 3 uses: "taser (empty)", no prompt. Play again refills it.
+- **WPN-06** — A remote client sees the prompts, "HANDS UP" and the kneeling guard, and hears the gunshot from across the level.
+
 ## 4. Release regression checklist
 
 About 30 minutes, 3 people on LAN, before any build leaves the team. Tick every box or file a bug.

@@ -441,8 +441,7 @@ func _physics_process(delta: float) -> void:
 		if _take_progress > 0.0:
 			interact_progress = _take_progress
 	if _td_prompt != "":  # F: take down, shown alongside the rest
-		interact_prompt = _td_prompt if interact_prompt == "" else interact_prompt + "
-" + _td_prompt
+		interact_prompt = _td_prompt if interact_prompt == "" else interact_prompt + "\n" + _td_prompt
 		if _td_progress > 0.0:
 			interact_progress = _td_progress
 	var dragging: bool = _heist != null and _heist.get_hostages() != null and _heist.get_hostages().dragging(id) != ""
@@ -587,13 +586,13 @@ func _update_take(delta: float, target: String) -> void:
 ## Hold F on a guard or civilian (#184): the host times it and re-checks every
 ## tick (a silent takedown fails if they turn and see you).
 func _update_takedown(target: String) -> void:
-	var tds = _heist.get_takedowns() if _heist != null else null
-	if tds == null:
+	if _heist == null:
 		return
 	var f_down := _held("takedown")
 	if _td_target != "":
-		if f_down and target == _td_target and tds.actions.has(name.to_int()):
-			var st: Dictionary = tds.hold_status(name.to_int())
+		var prov = _td_provider
+		if prov != null and f_down and target == _td_target and prov.actions.has(name.to_int()):
+			var st: Dictionary = prov.hold_status(name.to_int())
 			_td_prompt = tr(st.get("prompt", ""))
 			_td_progress = st.get("progress", 0.0)
 			return
@@ -603,7 +602,15 @@ func _update_takedown(target: String) -> void:
 		_end_takedown()
 		_td_need_release = f_down
 		return
-	var info: Dictionary = tds.get_takedown(target, name.to_int()) if target != "" else {}
+	# Empty hands: a takedown. A weapon in hand: the weapon.
+	var info: Dictionary = {}
+	var provider = null
+	for prov in [_heist.get_takedowns(), _heist.get_weapons()]:
+		if prov != null and target != "":
+			info = prov.get_takedown(target, name.to_int())
+			if not info.is_empty():
+				provider = prov
+				break
 	if info.is_empty():
 		_unlatch("takedown")
 		if not f_down:
@@ -615,18 +622,20 @@ func _update_takedown(target: String) -> void:
 	if not f_down:
 		_td_need_release = false
 	elif not _td_need_release:
-		tds.request_action_start.rpc_id(1, target)
+		provider.request_action_start.rpc_id(1, target)
 		_td_target = target
+		_td_provider = provider
 		_td_wait = 30  # frames to wait for the host's synced progress
 
 
 var _td_wait := 0
+var _td_provider = null  # Takedowns or Weapons, while F is held
 
 
 func _end_takedown() -> void:
-	var tds = _heist.get_takedowns() if _heist != null else null
-	if tds != null:
-		tds.request_action_end.rpc_id(1)
+	if _td_provider != null:
+		_td_provider.request_action_end.rpc_id(1)
+	_td_provider = null
 	_td_target = ""
 	_unlatch("takedown")
 

@@ -39,6 +39,11 @@ var tied := false
 const WAKE_ALARM_TEXT := "A guard came round and called it in!"
 const UNTIED_ALARM_TEXT := "An untied guard raised the alarm!"
 const BODY_ALARM_TEXT := "A guard found someone tied up!"
+const HELD_UP_ALARM_TEXT := "A guard you held up raised the alarm!"
+## Weapons: held up at gunpoint (hands up, out of the game like out cold). Synced.
+var surrendered := false
+## Host: seconds left taking cover from a warning shot (chasing guards stop).
+var cover_left := 0.0
 
 var _visuals: Array[Node3D] = []
 
@@ -103,7 +108,7 @@ func _ready() -> void:
 	add_child(_agent)
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
@@ -122,6 +127,8 @@ var _investigate_left := 0.0
 func reset() -> void:
 	down_left = 0.0
 	tied = false
+	surrendered = false
+	cover_left = 0.0
 	position = _home
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -154,6 +161,7 @@ func is_out() -> bool:
 ## Host: knocked out for `seconds`.
 func knock_out(seconds: float) -> void:
 	down_left = seconds
+	surrendered = false
 	suspicion = 0.0
 	velocity = Vector3.ZERO
 	_investigate_point = null
@@ -176,8 +184,23 @@ func _step_out(delta: float) -> void:
 	if tied or down_left <= 0.0:
 		return
 	down_left = maxf(0.0, down_left - delta)
-	if down_left <= 0.0 and heist.state == heist.State.CASING:
-		heist.raise_alarm(WAKE_ALARM_TEXT)
+	if down_left > 0.0:
+		return
+	var was_held_up := surrendered
+	surrendered = false
+	if heist.state == heist.State.CASING:
+		heist.raise_alarm(HELD_UP_ALARM_TEXT if was_held_up else WAKE_ALARM_TEXT)
+
+
+## Host: held up at gunpoint for `seconds` (Weapons). Tie him to keep him.
+func surrender(seconds: float) -> void:
+	knock_out(seconds)
+	surrendered = true
+
+
+## Host: a warning shot nearby: a chasing guard stops for `seconds`.
+func take_cover(seconds: float) -> void:
+	cover_left = maxf(cover_left, seconds)
 
 
 ## Host: dragged by a crew member (Hostages): follow `leader`.
@@ -221,13 +244,18 @@ func _process(_delta: float) -> void:
 	_light.visible = not is_out()
 	# Lying on the floor while out: the body flat, the cap at its head end.
 	if _visuals.size() == 2:
-		_visuals[0].rotation.x = deg_to_rad(-90) if is_out() else 0.0
-		_visuals[0].position = Vector3(0, 0.4, 0) if is_out() else Vector3(0, 0.9, 0)
-		_visuals[1].rotation.x = deg_to_rad(-90) if is_out() else 0.0
-		_visuals[1].position = Vector3(0, 0.4, -0.95) if is_out() else Vector3(0, 1.82, -0.08)
+		var lying := is_out() and not surrendered
+		var kneel := 0.5 if surrendered and not tied else 0.0  # on his knees, hands up
+		_visuals[0].rotation.x = deg_to_rad(-90) if lying else 0.0
+		_visuals[0].position = Vector3(0, 0.4, 0) if lying else Vector3(0, 0.9 - kneel, 0)
+		_visuals[1].rotation.x = deg_to_rad(-90) if lying else 0.0
+		_visuals[1].position = Vector3(0, 0.4, -0.95) if lying else Vector3(0, 1.82 - kneel, -0.08)
 	if tied:
 		_label.text = "TIED"
 		_label.modulate = Color(1, 0.6, 0.3)
+	elif surrendered:
+		_label.text = tr("HANDS UP")
+		_label.modulate = Color(1, 0.8, 0.4)
 	elif is_down():
 		_label.text = "Zzz"
 		_label.modulate = Color(0.8, 0.85, 1.0)
@@ -251,7 +279,10 @@ func _physics_process(delta: float) -> void:
 		_step_out(delta)
 		return
 	alerted = heist.is_alarm()
-	if alerted:
+	if alerted and cover_left > 0.0:
+		cover_left = maxf(0.0, cover_left - delta)  # ducking from a warning shot
+		velocity = Vector3.ZERO
+	elif alerted:
 		# Chase and catch only players who can actually run (not held or tied).
 		_chase(delta, heist.get_catchable_players())
 	else:

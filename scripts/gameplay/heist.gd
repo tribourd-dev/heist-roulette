@@ -29,7 +29,7 @@ const ToolScript := preload("res://scripts/gameplay/tool_item.gd")
 ## Tools in this level's van (M4). The bank carries all six; only some are
 ## needed here (see docs/superpowers/specs/2026-11-28-van-tools-design.md).
 const VAN_TOOLS: Array[String] = ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer",
-	"keycard_cloner", "spreader", "emp", "smoke"]
+	"keycard_cloner", "spreader", "emp", "smoke", "pistol", "taser"]
 
 ## EMP and smoke (M9): what a thrown consumable does where it lands.
 const EMP_RADIUS := 6.0
@@ -41,7 +41,7 @@ const RACK_X := -2.0
 const RACK_Z0 := 5.4
 const RACK_STEP := 0.6
 const RACK_TOP := 0.75
-const RACK_PER_ROW := 5
+const RACK_PER_ROW := 6
 const RACK_ROW_GAP := 0.7
 
 const POLICE_TIME := 90.0
@@ -105,6 +105,7 @@ var _tier_sign: Area3D
 var _tier_label: Label3D
 var _hostages: Hostages
 var _takedowns: Takedowns
+var _weapons: Weapons
 ## Client: the level we last told the host we have built.
 var _acked_level := ""
 var _job_label: Label3D
@@ -253,6 +254,8 @@ func is_acting(peer: int) -> bool:
 		return true
 	if _takedowns != null and _takedowns.actions.has(peer):
 		return true  # taking someone down
+	if _weapons != null and _weapons.actions.has(peer):
+		return true  # holding someone up, tasing, firing
 	if _hostages != null and (_hostages.actions.has(peer) or _hostages.dragging(peer) != ""):
 		return true  # grabbing, tying, untying or dragging a civilian
 	return _teller != null and (_teller.escorted_by == peer or _teller.grabbing_by == peer)
@@ -260,6 +263,10 @@ func is_acting(peer: int) -> bool:
 
 func get_takedowns() -> Takedowns:
 	return _takedowns
+
+
+func get_weapons() -> Weapons:
+	return _weapons
 
 
 func get_hostages() -> Hostages:
@@ -781,6 +788,8 @@ func reset_state() -> void:
 		_hostages.reset()
 	if _takedowns:
 		_takedowns.reset()
+	if _weapons:
+		_weapons.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1142,6 +1151,11 @@ func _build_shared() -> void:
 	_takedowns.name = "Takedowns"
 	_takedowns.heist = self
 	add_child(_takedowns)
+	# Weapons (weapons spec): the pistol and the taser, also on F.
+	_weapons = Weapons.new()
+	_weapons.name = "Weapons"
+	_weapons.heist = self
+	add_child(_weapons)
 	# Visual effects for heist events (#119).
 	var vfx := Vfx.new()
 	vfx.name = "Vfx"

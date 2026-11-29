@@ -15,6 +15,9 @@ const DEFS := {
 	"spreader": {"name": "Hydraulic spreader", "color": Color(0.95, 0.8, 0.15)},
 	"emp": {"name": "EMP", "color": Color(0.35, 0.7, 1.0)},
 	"smoke": {"name": "Smoke grenade", "color": Color(0.6, 0.6, 0.6)},
+	# Weapons (weapons spec): used with F. Nobody gets hurt.
+	"pistol": {"name": "Pistol", "color": Color(0.2, 0.2, 0.22)},
+	"taser": {"name": "Taser", "color": Color(1.0, 0.85, 0.1)},
 }
 
 ## One use each: thrown with Q, they go off where they land (then they're
