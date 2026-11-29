@@ -652,7 +652,7 @@ func _draw_effects() -> void:
 			sm.height = e.radius * (2.0 if e.kind == "smoke" else 1.0)
 			var mat := StandardMaterial3D.new()
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			mat.albedo_color = Color(0.7, 0.7, 0.72, 0.85) if e.kind == "smoke" else Color(0.3, 0.6, 1.0, 0.18)
+			mat.albedo_color = Color(0.7, 0.7, 0.72, 0.3) if e.kind == "smoke" else Color(0.3, 0.6, 1.0, 0.18)
 			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			sm.material = mat
 			mi.mesh = sm
@@ -1094,6 +1094,11 @@ func _build_shared() -> void:
 	_hostages.name = "Hostages"
 	_hostages.heist = self
 	add_child(_hostages)
+	# Visual effects for heist events (#119).
+	var vfx := Vfx.new()
+	vfx.name = "Vfx"
+	vfx.heist = self
+	add_child(vfx)
 
 	# The job brief, painted on the van's side above the rack.
 	_brief_board = Label3D.new()
