@@ -9,6 +9,8 @@ signal leave_pressed
 
 var _locker_btn: Button
 var _locker: Locker
+var _training_btn: Button
+var _skip_btn: Button
 
 
 func _ready() -> void:
@@ -19,8 +21,8 @@ func _ready() -> void:
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.offset_left = -120
 	box.offset_right = 120
-	box.offset_top = -80
-	box.offset_bottom = 80
+	box.offset_top = -110
+	box.offset_bottom = 110
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 
@@ -39,6 +41,23 @@ func _ready() -> void:
 	_locker_btn.text = "Locker"
 	_locker_btn.pressed.connect(func() -> void: _locker.show())
 	box.add_child(_locker_btn)
+
+	# The training heist with friends (#153): the host starts it at staging.
+	_training_btn = Button.new()
+	_training_btn.text = "Training heist"
+	_training_btn.tooltip_text = "Play the tutorial heist together (no bots)"
+	_training_btn.pressed.connect(func() -> void:
+		var game := get_tree().current_scene
+		var heist := get_tree().get_first_node_in_group("heist")
+		if game != null and heist != null and get_tree().get_first_node_in_group("tutorial") == null:
+			Tutorial.start(game, heist)
+			resume_pressed.emit())
+	box.add_child(_training_btn)
+
+	_skip_btn = Button.new()
+	_skip_btn.text = "Skip tutorial"
+	_skip_btn.pressed.connect(Network.leave_game)
+	box.add_child(_skip_btn)
 
 	var settings_btn := Button.new()
 	settings_btn.text = "Settings"
@@ -68,5 +87,8 @@ func _update_locker() -> void:
 	var heist := get_tree().get_first_node_in_group("heist")
 	var staging: bool = heist != null and heist.is_staging()
 	_locker_btn.visible = staging
+	var in_tutorial := get_tree().get_first_node_in_group("tutorial") != null
+	_training_btn.visible = staging and multiplayer.is_server() and not in_tutorial and not multiplayer.get_peers().is_empty()
+	_skip_btn.visible = in_tutorial
 	if not visible or not staging:
 		_locker.hide()

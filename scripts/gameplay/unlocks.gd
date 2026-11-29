@@ -21,6 +21,8 @@ const CATALOGUE := {
 	"mask_gold": {"kind": "mask", "name": "Gold", "rank": 14, "price": 20000, "look": {"shape": "box", "color": Color(1.0, 0.78, 0.25), "metal": 0.9}},
 	"mask_mirror": {"kind": "mask", "name": "Mirror", "rank": 20, "price": 32000, "look": {"shape": "sphere", "color": Color(0.85, 0.88, 0.95), "metal": 1.0}},
 	"mask_neon": {"kind": "mask", "name": "Neon", "rank": 28, "price": 45000, "look": {"shape": "box", "color": Color(0.1, 0.95, 0.9), "glow": 2.0}},
+	"mask_graduate": {"kind": "mask", "name": "Graduate", "rank": 1, "price": 0, "reward": "tutorial",
+		"look": {"shape": "box", "color": Color(0.95, 0.95, 0.95), "crown": true}},
 	"mask_crown": {"kind": "mask", "name": "Crown", "rank": 40, "price": 75000, "look": {"shape": "box", "color": Color(1.0, 0.8, 0.2), "metal": 0.9, "crown": true}},
 	"outfit_charcoal": {"kind": "outfit", "name": "Charcoal", "rank": 1, "price": 0, "look": {"color": Color(0.18, 0.18, 0.2)}},
 	"outfit_navy": {"kind": "outfit", "name": "Navy", "rank": 1, "price": 0, "look": {"color": Color(0.12, 0.16, 0.32)}},
@@ -62,6 +64,8 @@ static func can_buy(profile: Dictionary, id: String) -> String:
 		return I18n.t("Unknown item")
 	if id in profile.get("owned", []):
 		return I18n.t("Owned")
+	if d.has("reward"):
+		return I18n.t("Earned in the training heist")
 	var rank := Progression.rank_for(int(profile.get("xp", 0)))
 	if rank < int(d.rank):
 		return I18n.t("Reach rank %d") % d.rank

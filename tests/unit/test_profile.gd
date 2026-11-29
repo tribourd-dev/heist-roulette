@@ -91,3 +91,39 @@ func test_corrupt_file_recovered() -> void:
 			aside = true
 	assert_true(aside, "the bad file is kept aside")
 	assert_true(FileAccess.file_exists(path), "and a good one written")
+
+
+# --- Tutorial completion (#153) ------------------------------------------------------------
+
+func test_fresh_profile_has_tutorial_flags() -> void:
+	assert_false(profile.data.tutorial_prompted)
+	assert_eq(profile.data.tutorial_done, 0)
+	var old: Dictionary = ProfileScript.migrate({"version": 1, "cash": 5})
+	assert_eq(old.tutorial_done, 0, "older saves get the flags")
+	assert_eq(ProfileScript.migrate({"version": 1, "tutorial_done": 9}).tutorial_done, 2, "clamped")
+
+
+func test_tutorial_rewards_once_per_part() -> void:
+	assert_true(profile.complete_tutorial(1))
+	assert_has(profile.data.owned, "mask_graduate")
+	assert_eq(profile.data.xp, ProfileScript.TUTORIAL_XP)
+	assert_false(profile.complete_tutorial(1), "replaying gives nothing more")
+	assert_eq(profile.data.xp, ProfileScript.TUTORIAL_XP)
+	assert_true(profile.complete_tutorial(2))
+	assert_eq(profile.data.tutorial_done, 2)
+	assert_eq(profile.data.xp, ProfileScript.TUTORIAL_XP * 2)
+	assert_false(profile.complete_tutorial(1), "and part 1 again after part 2: nothing")
+
+
+func test_prompted_is_saved() -> void:
+	profile.mark_tutorial_prompted()
+	var again = ProfileScript.new()
+	add_child_autofree(again)
+	again.load_profile(path)
+	assert_true(again.data.tutorial_prompted)
+
+
+func test_graduate_mask_is_earned_not_bought() -> void:
+	profile.data.cash = 999999
+	assert_eq(Unlocks.can_buy(profile.data, "mask_graduate"), "Earned in the training heist")
+	assert_false(profile.buy("mask_graduate"))

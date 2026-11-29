@@ -23,6 +23,8 @@ Open the editor with `"$(cat .godot-bin)" --path . -e` and press **F5** to run.
 
 In the editor: **Debug → Customize Run Instances…** → enable multiple instances → set to 2. Press F5, click **Host** in one window and **Join** in the other.
 
+**New here?** Press **Tutorial** in the main menu for the training heist (about 10 minutes, solo with bot crewmates). You play both sides: crew first, then saboteur.
+
 ## Controls
 
 Click into the window, then:
