@@ -153,8 +153,7 @@ func _process(delta: float) -> void:
 	])
 	var banner := ""
 	if _heist.is_staging():
-		banner = "STAGING — %d/%d crew at the van" % [_players.get_child_count(), Network.MAX_PLAYERS]
-		banner += "\nHold E on the van to start the heist" if multiplayer.is_server() else "\nWaiting for the host to start the heist"
+		banner = HeistScript.staging_banner(_players.get_child_count(), Network.MAX_PLAYERS, multiplayer.is_server())
 	elif _heist.is_active():
 		banner = _banner_text(my_id)
 	_hud.set_banner(banner, _heist.is_alarm())
