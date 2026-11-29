@@ -26,6 +26,7 @@ const C_FLOOR := Color(0.36, 0.33, 0.30)
 const C_WALL := Color(0.62, 0.60, 0.56)
 const C_PROP := Color(0.45, 0.30, 0.20)
 const C_STEEL := Color(0.35, 0.38, 0.42)
+const C_CEILING := Color(0.55, 0.54, 0.52)
 ## What the street and yards sound like underfoot.
 const OUTDOOR_SURFACE := "concrete"
 
@@ -141,6 +142,7 @@ func build() -> void:
 	mirrored = built_seed % 2 == 1
 	build_target()
 	_pick_phone_carrier()
+	_add_ceiling()
 	built_difficulty = Difficulty.of(heist)
 	var extra := extra_guard_route()
 	if Difficulty.value(built_difficulty, "extra_guard") and not extra.is_empty():
@@ -396,10 +398,45 @@ func surface_at(point: Vector3) -> String:
 
 func _wall_x(z: float, x1: float, x2: float) -> void:
 	_box(_nav, "Wall", Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T), C_WALL)
+	_note_wall(Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T))
 
 
 func _wall_z(x: float, z1: float, z2: float) -> void:
 	_box(_nav, "Wall", Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T), C_WALL)
+	_note_wall(Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T))
+
+
+## Each building's walls, unmirrored (a ceiling covers each one, K2). A level
+## with separate buildings calls _next_building() between them, so the open
+## ground in between keeps its sky.
+var buildings: Array[AABB] = []
+var _new_building := true
+
+
+func _note_wall(center: Vector3, size: Vector3) -> void:
+	var a := AABB(center - size / 2.0, size)
+	if _new_building or buildings.is_empty():
+		buildings.append(a)
+		_new_building = false
+	else:
+		buildings[-1] = buildings[-1].merge(a)
+
+
+func _next_building() -> void:
+	_new_building = true
+
+
+## A greybox ceiling over the building (K2): visual only (no collision, so
+## nothing changes for movement, throws or the navmesh). It hides the sky but
+## casts no shadow: with the sun blocked the greybox interior went flat and
+## hard to read (Phase 8 screenshots), and indoor lighting is the art pass's
+## job (#70).
+func _add_ceiling() -> void:
+	for b in buildings:
+		var c := b.get_center()
+		var roof := _visual_box(self, Vector3(c.x, WALL_H + 0.1, c.z), Vector3(b.size.x, 0.2, b.size.z), C_CEILING)
+		roof.name = "Ceiling"
+		roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## A solid box: StaticBody3D (layer 1, "world") with a mesh and collision.

@@ -29,10 +29,25 @@
 | Guards, civilians, staff | `guard.gd`, `civilian.gd`, `teller.gd` (capsules + Label3D) | States readable without labels: patrol, suspicious, chasing, out cold, tied, hands up, cowering, calling |
 | First-person hands and held tools | none (nothing is drawn in hand) | #69: an idle, use, pick-up, drop and throw pose per tool and the loot bag |
 | Crouch poses (new, P1) | `player.gd _update_stance` squashes the capsule | Crouch idle and walk for crew; others can tell a crouched player at a glance |
-| Bank, jewelry, casino, depot environments | `scripts/levels/*_level.gd` boxes, **no ceilings** | Kits per the style guide; ceilings and lights for interiors; same footprints as the code layout (gameplay geometry stays) |
+| Bank, jewelry, casino, depot environments | `scripts/levels/*_level.gd` boxes, plus a flat greybox ceiling over each building (Phase 8: `level.gd _add_ceiling`, no shadow, no collision) | Kits per the style guide; ceilings with light fittings and interior lights that keep the guards' "?" and civilians' "!" readable; same footprints as the code layout (gameplay geometry stays) |
 | Tape recorder, pay phone, planning signs, security panel | `obstacles/tape_recorder.gd`, `pay_phone.gd`, `planning.gd`, level `_add_obstacle` boxes | Each recognisable from 5 m; interaction point obvious |
 | Loot bags, tools on the rack | `loot_bag.gd`, `tool_item.gd` meshes | Value tiers distinct by shape/colour, not only by label |
 | SFX for every heist event | `scripts/audio/sfx.gd` `EVENTS` (placeholder blips by name) | One file per sound id (`sfx_<id>.ogg`); loudness per `tools/check_audio.sh`; new ids this batch: `tape_eject`, `phone_ring`, `frisk`, `surprise_sting` |
 | Footsteps (new, P1) | none | Walk/sprint sets per surface; crouch near-silent; louder sprint matches the 9 m gameplay radius |
 | Music stems | `scripts/audio/music.gd` | #72 adaptive layers: casing, stealth, alarm, escape |
 | UI art | `scripts/ui/*.gd` built in code | #73 HUD, role card, reveal, menus |
+
+## Briefs for the ComfyUI pipeline (Phase 8)
+
+Each brief has what a generated or modelled asset needs to drop in without code changes. The general import rules above apply to all of them.
+
+| Asset | Purpose and where it's used | Size and scale | Pivot and orientation | Budget | Textures and materials | Collision | Animation | LOD | Format | Placeholder | Acceptance |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `char_crew` | Crew member, third person (`scenes/player.tscn`) | 1.8 m tall, 0.7 m across the shoulders | Between the feet; faces −Z | ≤3,000 tris | Palette texture; outfit colour from `unlocks.gd` tints one material slot; the colour band is a separate slot | Code capsule (r 0.35, h 1.8) | idle, walk, run, crouch idle and walk, jump, carry (heavy), held, tied, cuffed, hands up | LOD1 must read at 20 m | `.glb` | Capsule | Silhouette distinct crouched and standing; band visible from behind |
+| `mask_*` (9) | Masks in the locker (`unlocks.gd` ids) | Fits a 0.3 m head | Head centre; faces −Z | ≤600 tris | Palette, or one metal/glow material | None | None | Auto | `.glb` | Box/sphere/prism | Each readable at 10 m; matches the locker name |
+| `fp_hands` | First-person hands and held tools (#69) | Real scale at the camera (head at 1.6 m standing) | Camera origin; −Z forward | ≤4,000 tris with a tool | Palette | None | Per tool: idle, use loop, pick up, drop, throw; lockpick pin "set" flick (#228) | None | `.glb` | Nothing drawn | Never covers the crosshair or the prompt; doesn't clip at FOV 110° |
+| `char_guard`, `char_police` | Guards and the arriving police (#226) | 1.8 m | Between the feet; −Z | ≤3,000 tris | Palette; police reads as police at a glance (colour and silhouette, not text) | Code capsule | patrol walk, suspicious look-around, chase run, cuffing, out cold, tied, hands up, search sweep (#224) | LOD1 at 25 m | `.glb` | Capsule and Label3D | States readable without labels |
+| `char_civilian_*` | Customers and staff (`civilian.gd`) | 1.7 m | Between the feet; −Z | ≤2,500 tris | Palette; per-person colour | Code capsule | idle variants, walk, witness gasp, run, cower, held, tied, calling; **temperament idles** (Phase 6): nervous fidget, bold stand-square, nosy glance | LOD1 at 20 m | `.glb` | Capsule | Temperament readable from posture at 5 m (now only from the casing read prompt) |
+| `kit_bank_ceiling` | Replaces the greybox ceiling (`level.gd _add_ceiling`) | Covers the wall AABB at 3.5 m | Bottom centre | ≤1,500 per tile set | Palette; a light-fitting variant | None (visual only) | None | Auto | `.glb` | A flat grey slab | Interiors read as indoors and stay bright enough to read NPC tells |
+| `prop_star_marker` | The job's marked item (#227) | 0.3 m icon | Centre | ≤100 tris | Emissive gold | None | A slow spin | None | `.glb` or a sprite | A Label3D | Visible through the level at 15 m, not mistaken for loot value |
+| `sfx_*` (new ids) | `civilian_screamed` (Phase 6), `police_arrived` (#226) | — | — | — | — | — | — | — | `.ogg`, 44.1 kHz | The sfx table reuses other sounds | Loudness per `tools/check_audio.sh` |

@@ -64,6 +64,8 @@ func _ready() -> void:
 ## not on the results screen).
 func _apply_mouse() -> void:
 	var playing := Network.is_online() and not _pause.visible and not _results.visible
+	# Captions move to the top while a menu or the results are up (K12).
+	get_tree().call_group("captions", "dock_top", _pause.visible or _results.visible)
 	_hud.set_crosshair_visible(playing)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if playing else Input.MOUSE_MODE_VISIBLE
@@ -242,6 +244,7 @@ func _on_heist_state_changed(new_state: int) -> void:
 				if id in multiplayer.get_peers():
 					_spawn_player(id)
 	if ended:
+		_role_card.hide_card()  # never over the results
 		_pause.hide()
 		_results.show_result(new_state == HeistScript.State.ESCAPED, multiplayer.is_server())
 	else:

@@ -21,6 +21,10 @@ Windowed (vsync): bank and casino both **58 fps**. Frame-time p95 22–25 ms, wo
 - Process time rose from about 0.42 to about 0.68 ms since the earlier baseline. The cause is the batch of host modules added since (tapes, negotiation, phones, planning, surprises, footsteps). That's still small.
 - Windowed process/physics columns include the vsync wait: don't read them as cost. (The first audit draft did; corrected.)
 
+## Phase 8 check (2026-11-29)
+
+Casino windowed with the greybox ceiling: 59 fps, frame avg 16.95 ms, p95 21.9 ms, worst 32 ms (the first second). That's no measurable change from the 58 fps baseline.
+
 ## Open questions
 
 - No GPU timing, draw-call or VRAM figures yet: greybox only. Repeat once art lands (#70, #118).

@@ -104,6 +104,20 @@ Both need people.
   - Did your perk change how you played?
   - Was the bank fair solo?
 
+## 2026-11-29: Phase 8, presentation (windowed screenshots, `docs/screenshots/phase8/`)
+
+- **Ceilings (K2).** Before, the sky showed inside all four targets. With a shaded ceiling the interior went flat and dark, because sunlight was blocked and only ambient remained, and objects were harder to read. The shipped version hides the sky and casts no shadow, so the walls keep their shading. Casino windowed: 59 fps, frame p95 21.9 ms (baseline 58 fps); the ceiling's cost is not measurable.
+- **Captions (K12).** On the results screen, the "[Van doors slam, engine roars]" caption sits at the top, under the status line, and both buttons are clear.
+- **Menus** scale cleanly at 1024×768, 1280×720 and 1920×1080 (the canvas_items stretch).
+- **After the independent review:**
+  - The depot's ceiling covered the alley between its two buildings. Each building now gets its own ceiling, and the alley shows sky (`after_depot_alley.png`).
+  - The role card stayed over the results screen. It now hides when the heist ends.
+  - The results backdrop is darker (82%, was 65%), so the text reads over any scene.
+  - The scenarios now also check that the captions don't overlap the Play again button.
+- **Still open:** the role card plus the stacked status lines dominate the first seconds of a heist. That belongs to the #225 owner's banner design.
+- **Flashing:** checked, nothing to change. `lighting.gd` already keeps every flash and pulse under 3 Hz, and the alarm also reads from motion, sound and the HUD.
+- **Not done here, because others own them:** audio direction and adaptive music (#71, #72, #120, WildE-dev) and the UI art pass (#73).
+
 ## Human playtest protocol (draft, to run first)
 
 - **Who and how:** 4 players, 3 heists each on the bank. Then a 10-minute interview.
