@@ -38,6 +38,7 @@ Click into the window, then:
 | **E (hold)** | Use: pick up a tool or loot, crack the vault (drill), work the security panel (laptop), open the office door (lockpicks, or break it loudly), jam a camera (jammer), grab and escort the teller (keep holding), grab, tie up or untie a civilian, free a caught teammate, leave in the van |
 | **G** | Drop what you're holding (a tool, loot or a dragged hostage: one hand) |
 | **Q** | Throw what you're holding where you're looking (it lands as a dropped bag; landing in the green zone doesn't secure it) |
+| **F (hold), weapon in hand** | Pistol: aim at someone within 8 m to hold them up (they surrender for 20 s; tie them to keep them), or at nobody for a warning shot (in stealth: the alarm; chasing guards take cover). Taser: knock someone out from 7 m, even a chasing guard (3 charges) |
 | **F (hold)** | Take down a guard or civilian, empty-handed: from behind and unseen it's silent (1.5 s); otherwise it's loud (0.5 s) and nearby guards come to look. They're out cold for 45 s (a guard who wakes calls it in): tie them (E) to keep them out |
 | **T (hold)** | Drag a tied civilian, an out-cold or tied guard, or a tied teammate (G puts them down), or take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
 | Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
@@ -98,7 +99,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
-| `--dev-stealth-run` | (host) Scripted stealth run on the bank: laptop → panel, silent takedown of a guard, tie and drag him, bolt cutters → pay phone, lockpicks → a cash drawer → van (implies `--start-heist`). Ends `done: … alarm=false` |
+| `--dev-stealth-run` | (host) Scripted stealth run on the bank: laptop → panel, silent takedown of a guard, tie and drag him, bolt cutters → pay phone, lockpicks → a cash drawer → van (implies `--start-heist`). Ends `done: … alarm=false`, then a restart for the weapons: hold-up, taser, warning shot, taser on a chasing guard |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |
 | `--perf=SECONDS` | Sample frame, process and physics times for that long and print average / p95 / worst (see `docs/qa/performance.md`) |
 | `--tutorial` | Host the solo tutorial: the practice warehouse with 3 bots (Rook, Ace, Mouse) |

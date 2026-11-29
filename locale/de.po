@@ -5,13 +5,24 @@ msgstr ""
 "Language: de\n"
 "X-Review-Status: machine-drafted first pass, needs native review\n"
 
+msgid "\"Hands up!\""
+msgstr ""
+
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
 
 #, c-format
+msgid "%s (%d charges)"
+msgstr ""
+
+#, c-format
 msgid "%s (card loaded)"
 msgstr "%s (Karte geladen)"
+
+#, c-format
+msgid "%s (empty)"
+msgstr ""
 
 #, c-format
 msgid "%s (grabbed)"
@@ -50,6 +61,9 @@ msgstr ""
 
 msgid "A guard spotted the crew!"
 msgstr "Eine Wache hat die Crew entdeckt!"
+
+msgid "A guard you held up raised the alarm!"
+msgstr ""
 
 msgid "A hydraulic spreader opens it quietly"
 msgstr "Ein Hydraulikspreizer öffnet sie leise"
@@ -393,6 +407,18 @@ msgstr "SAAL — voll und überwacht"
 msgid "Field of view"
 msgstr "Sichtfeld"
 
+msgid "Fire a warning shot"
+msgstr ""
+
+msgid "Fire a warning shot while the crew is sneaking."
+msgstr ""
+
+msgid "Fire a warning shot."
+msgstr ""
+
+msgid "Firing…"
+msgstr ""
+
 msgid "First National Bank"
 msgstr "First National Bank"
 
@@ -524,6 +550,9 @@ msgstr "Grafik"
 msgid "Guard"
 msgstr "Wache"
 
+msgid "HANDS UP"
+msgstr ""
+
 msgid "HEIST COMPLETE"
 msgstr "COUP GELUNGEN"
 
@@ -566,6 +595,12 @@ msgstr "Tipp: %s"
 
 msgid "Hm?"
 msgstr "Hm?"
+
+msgid "Hold them up"
+msgstr ""
+
+msgid "Hold up 3 people."
+msgstr ""
 
 msgid "Hold {interact} on the van to start the heist"
 msgstr ""
@@ -657,6 +692,9 @@ msgstr "Ironclad Depot"
 
 msgid "Is that a robbery?!"
 msgstr "Ist das ein Überfall?!"
+
+msgid "It sets off the alarm"
+msgstr ""
 
 msgid "It's opening, it's opening!"
 msgstr "Es geht auf, es geht auf!"
@@ -965,6 +1003,9 @@ msgstr "Aufheben"
 msgid "Pick up %s"
 msgstr "Aufheben: %s"
 
+msgid "Pistol"
+msgstr ""
+
 msgid "Pit boss"
 msgstr "Pit Boss"
 
@@ -1170,6 +1211,9 @@ msgstr "Absturzberichte senden"
 msgid "Settings"
 msgstr "Einstellungen"
 
+msgid "Shots fired!"
+msgstr ""
+
 msgid "Signal jammer"
 msgstr "Störsender"
 
@@ -1300,6 +1344,18 @@ msgstr ""
 
 msgid "Talk"
 msgstr "Sprechen"
+
+msgid "Tase a guard who's chasing the crew."
+msgstr ""
+
+msgid "Tase them"
+msgstr ""
+
+msgid "Taser"
+msgstr ""
+
+msgid "Tasing…"
+msgstr ""
 
 msgid "Teller"
 msgstr "Kassierer"
@@ -1536,6 +1592,9 @@ msgstr ""
 
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr "Verschwende den EMP: wirf ihn dorthin, wo er nichts bewirkt."
+
+msgid "Waste the taser's charges."
+msgstr ""
 
 msgid "Welcome to Heist Roulette"
 msgstr "Willkommen bei Heist Roulette"

@@ -23,7 +23,7 @@ func _ok(id: String, peer: int, outcome := {"state": ESCAPED, "escaped_ids": [A,
 
 
 func test_pool_is_about_thirty_and_all_judged() -> void:
-	assert_between(Objectives.POOL.size(), 28, 36)
+	assert_between(Objectives.POOL.size(), 28, 40)
 	for id in Objectives.POOL:
 		assert_has(ObjectiveTracker.HANDLED, id)
 

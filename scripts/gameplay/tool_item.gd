@@ -23,7 +23,7 @@ func extra_sync() -> Array[String]:
 func reset() -> void:
 	super()
 	recharge_left = 0.0
-	charges = 1
+	charges = Weapons.TASER_CHARGES if tool_id == "taser" else 1
 	card = false
 	visible = true
 
@@ -71,6 +71,8 @@ func pickup_prompt() -> String:
 
 func describe() -> String:
 	var n := Tools.name_of(tool_id).to_lower()
+	if tool_id == "taser":
+		return tr("%s (%d charges)") % [n, charges] if charges > 0 else tr("%s (empty)") % n
 	return tr("%s (card loaded)") % n if card else n
 
 

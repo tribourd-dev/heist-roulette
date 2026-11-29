@@ -3,6 +3,10 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: scripts/gameplay/weapons.gd
+msgid "\"Hands up!\""
+msgstr ""
+
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
@@ -10,7 +14,17 @@ msgstr ""
 
 #: scripts/gameplay/tool_item.gd
 #, c-format
+msgid "%s (%d charges)"
+msgstr ""
+
+#: scripts/gameplay/tool_item.gd
+#, c-format
 msgid "%s (card loaded)"
+msgstr ""
+
+#: scripts/gameplay/tool_item.gd
+#, c-format
+msgid "%s (empty)"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -61,6 +75,10 @@ msgstr ""
 
 #: scripts/gameplay/guard.gd
 msgid "A guard spotted the crew!"
+msgstr ""
+
+#: scripts/gameplay/guard.gd
+msgid "A guard you held up raised the alarm!"
 msgstr ""
 
 #: scripts/gameplay/obstacles/armored_truck.gd
@@ -516,6 +534,22 @@ msgstr ""
 msgid "Field of view"
 msgstr ""
 
+#: scripts/gameplay/weapons.gd
+msgid "Fire a warning shot"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Fire a warning shot while the crew is sneaking."
+msgstr ""
+
+#: scripts/gameplay/objectives.gd
+msgid "Fire a warning shot."
+msgstr ""
+
+#: scripts/gameplay/weapons.gd
+msgid "Firing…"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "First National Bank"
 msgstr ""
@@ -690,6 +724,11 @@ msgstr ""
 msgid "Guard"
 msgstr ""
 
+#: scripts/gameplay/civilian.gd
+#: scripts/gameplay/guard.gd
+msgid "HANDS UP"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "HEIST COMPLETE"
 msgstr ""
@@ -745,6 +784,14 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Hm?"
+msgstr ""
+
+#: scripts/gameplay/weapons.gd
+msgid "Hold them up"
+msgstr ""
+
+#: scripts/gameplay/objectives.gd
+msgid "Hold up 3 people."
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -864,6 +911,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Is that a robbery?!"
+msgstr ""
+
+#: scripts/gameplay/weapons.gd
+msgid "It sets off the alarm"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1275,6 +1326,10 @@ msgstr ""
 msgid "Pick up %s"
 msgstr ""
 
+#: scripts/gameplay/tools.gd
+msgid "Pistol"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Pit boss"
 msgstr ""
@@ -1547,6 +1602,10 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+#: scripts/gameplay/weapons.gd
+msgid "Shots fired!"
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Signal jammer"
 msgstr ""
@@ -1719,6 +1778,22 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Talk"
+msgstr ""
+
+#: scripts/gameplay/objectives.gd
+msgid "Tase a guard who's chasing the crew."
+msgstr ""
+
+#: scripts/gameplay/weapons.gd
+msgid "Tase them"
+msgstr ""
+
+#: scripts/gameplay/tools.gd
+msgid "Taser"
+msgstr ""
+
+#: scripts/gameplay/weapons.gd
+msgid "Tasing…"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -2033,6 +2108,10 @@ msgstr ""
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Waste the taser's charges."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Welcome to Heist Roulette"
 msgstr ""
@@ -2142,7 +2221,6 @@ msgstr ""
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
 msgstr ""
 
-#: scripts/gameplay/civilian.gd
 #: scripts/gameplay/guard.gd
 msgid "Zzz"
 msgstr ""

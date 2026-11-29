@@ -41,12 +41,12 @@ func test_defs_match_spec() -> void:
 	var ids := Tools.DEFS.keys()
 	ids.sort()
 	assert_eq(ids, ["bolt_cutters", "drill", "emp", "glass_cutter", "jammer", "keycard_cloner", "laptop",
-		"lockpicks", "smoke", "spreader"], "the 6 van tools + the 4 from the M9 spec")
+		"lockpicks", "pistol", "smoke", "spreader", "taser"], "the 6 van tools + the 4 from the M9 spec + 2 weapons")
 	assert_eq(Tools.name_of("drill"), "Thermal drill")
 
 
 func test_bank_van_has_every_tool_on_the_rack() -> void:
-	assert_eq(heist.get_tools().size(), 10)
+	assert_eq(heist.get_tools().size(), 12)
 	for t in heist.get_tools():
 		assert_eq(t.carried_by, 0)
 		assert_true(heist.VAN_ZONE.grow(1.0).has_point(t.global_position), "%s is by the van" % t.tool_id)

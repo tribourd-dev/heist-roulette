@@ -44,6 +44,9 @@ const POOL := {
 	# Takedowns and pay phones (#193):
 	"silent_pro": {"type": Type.LOYAL, "text": "Take down 2 people silently.", "payout": 2000, "token": false},
 	"line_cutter": {"type": Type.LOYAL, "text": "Cut the phone line before anyone calls.", "payout": 1500, "token": false},
+	# Weapons (#198):
+	"crowd_control": {"type": Type.LOYAL, "text": "Hold up 3 people.", "payout": 2000, "token": false},
+	"zapper": {"type": Type.LOYAL, "text": "Tase a guard who's chasing the crew.", "payout": 2000, "token": false},
 	# Chaos (yellow): harmless-ish trouble, and cover for the saboteur.
 	"alarm_raiser": {"type": Type.CHAOS, "text": "Be the one who sets off the alarm.", "payout": 2500, "token": true},
 	"heavy_lifter": {"type": Type.CHAOS, "text": "Secure the most valuable loot bag yourself.", "payout": 2500, "token": true},
@@ -61,6 +64,7 @@ const POOL := {
 	"crowd_pleaser": {"type": Type.CHAOS, "text": "Get noticed by a civilian, but never reported.", "payout": 2500, "token": true},
 	"wrong_truck": {"type": Type.CHAOS, "text": "Open a truck with nothing in it.", "payout": 1500, "token": true},
 	"brawler": {"type": Type.CHAOS, "text": "Take someone down the loud way.", "payout": 1500, "token": true},
+	"trigger_happy": {"type": Type.CHAOS, "text": "Fire a warning shot.", "payout": 1500, "token": true},
 }
 
 

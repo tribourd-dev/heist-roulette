@@ -39,6 +39,7 @@ const EVENTS := {
 	"gate_forced": {"sound": "gate_force", "at": "by"},
 	"guard_tied": {"sound": "zip_tie", "at": "by"},
 	"guard_untied": {"sound": "untie", "at": "by"},
+	"held_up": {"sound": "hands_up", "at": "by"},
 	"hostage_bonus": {"sound": "", "at": ""},
 	"hostage_tied": {"sound": "zip_tie", "at": "civilian"},
 	"hostage_untied": {"sound": "untie", "at": "civilian"},
@@ -53,6 +54,7 @@ const EVENTS := {
 	"safe_opened_by_keyholder": {"sound": "safe_open", "at": "by"},
 	"smoke_used": {"sound": "smoke_hiss", "at": "by"},
 	"takedown": {"sound": "takedown_thud", "at": "by"},
+	"tased": {"sound": "taser_zap", "at": "by"},
 	"teller_grabbed": {"sound": "teller_gasp", "at": "by"},
 	"tool_dropped": {"sound": "tool_drop", "at": "by"},
 	"tool_picked": {"sound": "tool_pickup", "at": "by"},
@@ -61,10 +63,11 @@ const EVENTS := {
 	"van_left": {"sound": "van_depart", "at": "by"},
 	"vault_cracked": {"sound": "vault_open", "at": "by"},
 	"vault_opened_by_teller": {"sound": "vault_open", "at": "by"},
+	"warning_shot": {"sound": "gunshot", "at": "by"},
 	"witnessed": {"sound": "civilian_gasp", "at": "civilian"},
 }
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
-const RANGES := {"glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}
+const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}
 const DEFAULT_RANGE := 25.0
 const SOUND_DIR := "res://assets/audio/shared/"
 
