@@ -108,6 +108,32 @@ func persona_name(steam_id: int) -> String:
 	return _steam.getFriendPersonaName(steam_id)
 
 
+# --- Achievements (#90) ------------------------------------------------------------------
+
+## Unlock achievement `api_name` on Steam and store it. Does nothing without
+## Steam (it's already saved in the profile, and sync_achievements() catches up).
+## Returns whether Steam took it.
+func unlock_achievement(api_name: String) -> bool:
+	if not ensure_init():
+		return false
+	var ok: bool = _steam.setAchievement(api_name)
+	_steam.storeStats()
+	return ok
+
+
+## Push every achievement in `ids` (the profile's) to Steam, e.g. ones earned
+## while Steam was off. Returns how many Steam accepted.
+func sync_achievements(ids: Array) -> int:
+	if not ensure_init():
+		return 0
+	var n := 0
+	for id in ids:
+		if _steam.setAchievement(str(id)):
+			n += 1
+	_steam.storeStats()
+	return n
+
+
 # --- Lobbies (#61) ----------------------------------------------------------------------
 
 ## Create a friends-only lobby for MAX_PLAYERS; lobby_created(id) follows.
