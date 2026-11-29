@@ -5,6 +5,9 @@ msgstr ""
 "Language: zh_CN\n"
 "X-Review-Status: machine-drafted first pass, needs native review\n"
 
+msgid "\"All clear…\""
+msgstr ""
+
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
@@ -80,6 +83,9 @@ msgid "Agent of Chaos"
 msgstr "混乱特工"
 
 msgid "An untied guard raised the alarm!"
+msgstr ""
+
+msgid "Answer his radio (\"All clear\")"
 msgstr ""
 
 msgid "Armoured grey"
@@ -313,6 +319,9 @@ msgstr "关闭监控摄像头"
 
 msgid "Disable the security cameras yourself."
 msgstr "亲自关闭监控摄像头。"
+
+msgid "Dispatch lost contact with a guard!"
+msgstr ""
 
 msgid "Don't hurt me!"
 msgstr "别伤害我！"
@@ -1026,6 +1035,9 @@ msgstr "伪本地化（测试）"
 
 msgid "Push to talk (V)"
 msgstr "按键说话（V）"
+
+msgid "RADIO?"
+msgstr ""
 
 #, c-format
 msgid "RANK UP → %d!"

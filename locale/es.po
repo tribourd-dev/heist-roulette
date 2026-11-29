@@ -5,6 +5,9 @@ msgstr ""
 "Language: es\n"
 "X-Review-Status: machine-drafted first pass, needs native review\n"
 
+msgid "\"All clear…\""
+msgstr ""
+
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
@@ -80,6 +83,9 @@ msgid "Agent of Chaos"
 msgstr "Agente del caos"
 
 msgid "An untied guard raised the alarm!"
+msgstr ""
+
+msgid "Answer his radio (\"All clear\")"
 msgstr ""
 
 msgid "Armoured grey"
@@ -313,6 +319,9 @@ msgstr "Desactivar las cámaras de seguridad"
 
 msgid "Disable the security cameras yourself."
 msgstr "Desactiva tú las cámaras de seguridad."
+
+msgid "Dispatch lost contact with a guard!"
+msgstr ""
 
 msgid "Don't hurt me!"
 msgstr "¡No me hagáis daño!"
@@ -1026,6 +1035,9 @@ msgstr "Pseudo (pruebas)"
 
 msgid "Push to talk (V)"
 msgstr "Pulsar para hablar (V)"
+
+msgid "RADIO?"
+msgstr ""
 
 #, c-format
 msgid "RANK UP → %d!"

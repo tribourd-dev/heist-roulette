@@ -49,6 +49,8 @@ const EVENTS := {
 	"lasers_tripped": {"sound": "laser_trip", "at": "by"},
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
+	"radio_answered": {"sound": "radio_click", "at": "by"},
+	"radio_squawk": {"sound": "radio_squawk", "at": "guard"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},
 	"safe_opened_by_keyholder": {"sound": "safe_open", "at": "by"},
 	"smoke_used": {"sound": "smoke_hiss", "at": "by"},
