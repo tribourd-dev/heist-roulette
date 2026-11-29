@@ -92,15 +92,17 @@ func _physics_process(delta: float) -> void:
 	if not heist.cameras_on or heist.is_alarm():
 		suspicion = 0.0
 		return
-	if _sees_player():
+	var seen := _seen_player()
+	if seen != 0:
 		suspicion = minf(1.0, suspicion + delta * 1.25)
 		if suspicion >= 1.0:
-			heist.raise_alarm("A security camera spotted the crew!")
+			heist.raise_alarm("A security camera spotted the crew!", seen)
 	else:
 		suspicion = maxf(0.0, suspicion - delta * 0.5)
 
 
-func _sees_player() -> bool:
+## Peer id of a player in view, or 0.
+func _seen_player() -> int:
 	var eye := _head.global_position
 	var forward := -_head.global_basis.z
 	var space := get_world_3d().direct_space_state
@@ -110,5 +112,5 @@ func _sees_player() -> bool:
 		if to.length() > RANGE or rad_to_deg(forward.angle_to(to)) > HALF_ANGLE:
 			continue
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1)).is_empty():
-			return true
-	return false
+			return p.name.to_int()
+	return 0

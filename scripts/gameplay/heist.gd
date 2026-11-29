@@ -13,6 +13,10 @@ extends Node3D
 signal heist_started
 ## Host only: the heist ended. outcome = {state, result_text, escaped_ids}.
 signal heist_ended(outcome: Dictionary)
+## Host only: something an objective might care about happened. See
+## objective_tracker.gd for the kinds and their data. Never shown to players
+## during the heist (e.g. who tripped the alarm stays secret until the reveal).
+signal heist_event(kind: String, data: Dictionary)
 
 enum State { STAGING, CASING, ALARM, ESCAPED, FAILED }
 
@@ -192,22 +196,27 @@ func request_interact(target: String) -> void:
 	if target == "vault":
 		vault_open = true
 		print("[heist] vault cracked")
+		heist_event.emit("vault_cracked", {"by": sender})
 	elif target == "panel":
 		cameras_on = false
 		print("[heist] cameras disabled")
+		heist_event.emit("cameras_disabled", {"by": sender})
 	elif target == "van":
 		if is_staging():
 			start_heist()
 		else:
 			_escape()
 	elif target.begins_with("bag:"):
-		_bag_by_name(target.substr(4)).carried_by = sender
+		var bag = _bag_by_name(target.substr(4))
+		bag.carried_by = sender
+		heist_event.emit("bag_grabbed", {"by": sender, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
 	elif target.begins_with("player:"):
 		var id := target.substr(7).to_int()
 		var i := cuffed_ids.find(id)
 		if i >= 0:
 			cuffed_ids.remove_at(i)
 			print("[heist] %d freed by %d" % [id, sender])
+			heist_event.emit("freed", {"id": id, "by": sender})
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -223,13 +232,16 @@ func request_drop() -> void:
 
 # --- Host-only rule changes ------------------------------------------------------
 
-func raise_alarm(reason: String) -> void:
+## `by` = the player who was spotted (0 if nobody in particular). It only goes to
+## heist_event for objective tracking; `reason` (shown to everyone) never names anyone.
+func raise_alarm(reason: String, by := 0) -> void:
 	if not multiplayer.is_server() or state != State.CASING:
 		return
 	state = State.ALARM
 	time_left = POLICE_TIME
 	alarm_reason = reason
 	print("[heist] ALARM: ", reason)
+	heist_event.emit("alarm_raised", {"by": by})
 
 
 func cuff(id: int) -> void:
@@ -241,6 +253,7 @@ func cuff(id: int) -> void:
 	if bag != null and p != null:
 		_drop_bag(bag, p.global_position)
 	print("[heist] %d was caught" % id)
+	heist_event.emit("caught", {"id": id})
 
 
 ## Host: `id` drops whatever loot they carry, where they stand (e.g. on being tied up).
@@ -355,6 +368,7 @@ func _drop_bag(bag, pos: Vector3) -> void:
 
 
 func _secure(bag) -> void:
+	var carrier: int = bag.carried_by
 	bag.carried_by = 0
 	bag.secured = true
 	cash += bag.value
@@ -363,6 +377,11 @@ func _secure(bag) -> void:
 	bag.global_position = Vector3(-0.7 + (i % 3) * 0.7, 2.55 + (i / 9) * 0.45, 8.6 + ((i / 3) % 3) * 1.2)
 	_secured_count += 1
 	print("[heist] secured $%d (total $%d)" % [bag.value, cash])
+	var most := 0
+	for b in _bags:
+		most = maxi(most, b.value)
+	heist_event.emit("bag_secured", {"by": carrier, "bag": str(bag.name), "kind": bag.kind,
+		"value": bag.value, "max_value": most})
 
 
 func _sender() -> int:
@@ -522,6 +541,7 @@ func _build_level() -> void:
 		bag.name = "Loot%d" % i
 		bag.heist = self
 		bag.value = loot[i][1]
+		bag.kind = "drawer" if i >= 6 else "vault"  # the last two are the office cash drawers
 		bag.position = loot[i][0]
 		add_child(bag)
 		_bags.append(bag)

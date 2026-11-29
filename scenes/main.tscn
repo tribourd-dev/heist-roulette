@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="6_results"]
 [ext_resource type="Script" path="res://scripts/gameplay/restraints.gd" id="7_restraints"]
 [ext_resource type="Script" path="res://scripts/gameplay/roles.gd" id="8_roles"]
+[ext_resource type="Script" path="res://scripts/gameplay/objective_tracker.gd" id="10_tracker"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -38,6 +39,9 @@ script = ExtResource("7_restraints")
 
 [node name="Roles" type="Node" parent="."]
 script = ExtResource("8_roles")
+
+[node name="ObjectiveTracker" type="Node" parent="."]
+script = ExtResource("10_tracker")
 
 [node name="Players" type="Node3D" parent="."]
 
