@@ -71,7 +71,11 @@ func _ready() -> void:
 
 
 func display_name() -> String:
-	var id := name.to_int()
+	return name_for(name.to_int())
+
+
+## Display name for a peer id, also for players whose node is gone (left the game).
+static func name_for(id: int) -> String:
 	return "Host" if id == 1 else "Crew %d" % (id % 1000)
 
 

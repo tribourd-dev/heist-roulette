@@ -2,6 +2,14 @@ class_name ResultsScreen
 extends ColorRect
 ## End-of-heist panel: outcome title, summary text, Play again (host only) and
 ## Leave game. Emits signals; the game scene decides what they do.
+##
+## The Reveal (#23): once Roles' reveal arrives, the title says who won and the
+## body lists each player's outcome + objective (✓/✗ when tracked, #11) and
+## unmasks the saboteur.
+
+const PlayerScript := preload("res://scripts/gameplay/player.gd")
+const GREEN := Color(0.4, 1, 0.5)
+const RED := Color(1, 0.35, 0.35)
 
 signal play_again_pressed
 signal leave_pressed
@@ -10,6 +18,8 @@ var _title: Label
 var _body: Label
 var _play_again: Button
 var _waiting: Label
+## Roles' reveal for the heist just ended, or {} until it arrives.
+var _reveal := {}
 
 
 func _ready() -> void:
@@ -23,6 +33,9 @@ func _ready() -> void:
 	box.offset_top = -150
 	box.offset_bottom = 150
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	# Reveal lines can be wider than the box: grow both ways so it stays centred.
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 
@@ -50,14 +63,76 @@ func _ready() -> void:
 ## Show the panel. Only the host gets the Play again button.
 func show_result(success: bool, is_host: bool) -> void:
 	_title.text = "HEIST COMPLETE" if success else "HEIST FAILED"
-	_title.modulate = Color(0.4, 1, 0.5) if success else Color(1, 0.35, 0.35)
+	_title.modulate = GREEN if success else RED
+	_apply_reveal_title()
 	_play_again.visible = is_host
 	_waiting.visible = not is_host
 	show()
 
 
-func set_body(text: String) -> void:
-	_body.text = text
+## Roles.reveal_received: who won, the saboteur, everyone's objectives.
+func set_reveal(reveal: Dictionary) -> void:
+	_reveal = reveal
+	_apply_reveal_title()
+
+
+## Back to a fresh heist: forget the last reveal.
+func clear_reveal() -> void:
+	_reveal = {}
+
+
+## players: [{id, name, status}] (status: escaped / caught / tied / left behind / busted).
+func update_body(result_text: String, players: Array) -> void:
+	var lines := PackedStringArray([result_text, ""])
+	if _reveal.is_empty():
+		for p in players:
+			lines.append("%s — %s" % [p.name, p.status])
+	else:
+		lines.append_array(format_reveal(_reveal, players))
+	_body.text = "
+".join(lines)
+
+
+## Body lines for the reveal: one per player, a blank, then the saboteur line.
+static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArray:
+	var saboteur: int = reveal.get("saboteur", -1)
+	var objectives: Dictionary = reveal.get("objectives", {})
+	var completed: Dictionary = reveal.get("completed", {})
+	var lines := PackedStringArray()
+	for p in players:
+		var line := "%s — %s" % [p.name, p.status]
+		if p.id == saboteur:
+			line += " · SABOTEUR"
+		elif objectives.has(p.id):
+			line += " · " + Objectives.get_def(objectives[p.id]).get("text", "?")
+			if completed.has(p.id):
+				line += " ✓" if completed[p.id] else " ✗"
+		lines.append(line)
+	lines.append("")
+	if saboteur == -1:
+		lines.append("There was no saboteur this time.")
+	elif reveal.get("saboteur_left", false):
+		lines.append("The saboteur (%s) left the game." % PlayerScript.name_for(saboteur))
+	else:
+		lines.append("The saboteur was: %s" % PlayerScript.name_for(saboteur))
+	return lines
+
+
+## {text, color} for the winner, or {} to keep the heist's own title ("none").
+static func title_for(winner: String) -> Dictionary:
+	match winner:
+		"crew":
+			return {"text": "CREW WINS", "color": GREEN}
+		"saboteur":
+			return {"text": "SABOTEUR WINS", "color": RED}
+	return {}
+
+
+func _apply_reveal_title() -> void:
+	var t := title_for(_reveal.get("winner", "none"))
+	if not t.is_empty():
+		_title.text = t.text
+		_title.modulate = t.color
 
 
 func _make_label(size: int) -> Label:
