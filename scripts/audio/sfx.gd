@@ -47,6 +47,7 @@ const EVENTS := {
 	"keycard_door_forced": {"sound": "door_force", "at": "by"},
 	"keycard_door_opened": {"sound": "keycard_beep", "at": "by"},
 	"keyholder_opened": {"sound": "door_unlock", "at": "by"},
+	"masked_up": {"sound": "mask_on", "at": "by"},
 	"lasers_tripped": {"sound": "laser_trip", "at": "by"},
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	"police_called": {"sound": "phone_dial", "at": "civilian"},

@@ -92,6 +92,8 @@ func build_target() -> void:
 	# Locked office door in the hall -> office doorway (x -9..-7). Not part of the
 	# navmesh, like the vault door. Opened by lockpicks (quiet) or force (loud).
 	_add_obstacle("office_door", "OfficeDoor", Vector3(-8, 1.5, -10), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+	# Casing: the back rooms (office, vault, antechamber) are staff only.
+	_add_restricted(AABB(Vector3(-15, -1, -22), Vector3(30, 5, 12)))
 	# Pay phone (#186) on the hall's east wall.
 	_add_pay_phone(Vector3(14.75, 1.3, -5), false)
 

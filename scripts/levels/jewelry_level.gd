@@ -96,6 +96,9 @@ func build_target() -> void:
 	_wall_x(-12, 6, 10)
 	_wall_z(0, -18, -12)
 	_add_obstacle("office_door", "OfficeDoor", Vector3(5, 1.5, -12), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+	# Casing: the stock room and the manager's office, and the fenced back yard.
+	_add_restricted(AABB(Vector3(-10, -1, -18), Vector3(20, 5, 6)))
+	_add_restricted(AABB(Vector3(-10, -1, -4), Vector3(20, 5, 4)))
 	# Pay phone (#186) outside, by the front door on the side street.
 	_add_pay_phone(Vector3(10.25, 1.3, -7), false)
 

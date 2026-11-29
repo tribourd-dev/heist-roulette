@@ -55,6 +55,8 @@ var mirrored := false
 var _nav: NavigationRegion3D
 var _van: StaticBody3D
 var _hostage_area := AABB()
+## Casing: areas the public doesn't go (floor boxes, already mirrored).
+var restricted: Array[AABB] = []
 var _materials := {}
 
 
@@ -247,6 +249,21 @@ func _add_hostage_area(area: AABB) -> void:
 	label.position = Vector3(c.x, 0.05, c.z)
 	label.rotation.x = deg_to_rad(-90)  # painted on the floor
 	add_child(label)
+
+
+## Casing: mark `area` (a floor box, mirrored like everything else) restricted.
+func _add_restricted(area: AABB) -> void:
+	if mirrored:
+		area.position.x = -(area.position.x + area.size.x)
+	restricted.append(area)
+
+
+## Casing: is `point` somewhere the public doesn't go?
+func is_restricted(point: Vector3) -> bool:
+	for a in restricted:
+		if a.grow(0.01).has_point(Vector3(point.x, a.position.y + 0.5, point.z)):
+			return true
+	return false
 
 
 ## A laser grid (M9) across `area` (floor box; mirrored like everything else).

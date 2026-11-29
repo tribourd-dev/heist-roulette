@@ -56,6 +56,9 @@ msgstr "Ein Glasschneider öffnet sie leise"
 msgid "A guard came round and called it in!"
 msgstr ""
 
+msgid "A guard caught someone snooping!"
+msgstr ""
+
 msgid "A guard found someone tied up!"
 msgstr ""
 
@@ -175,6 +178,9 @@ msgstr "KAMERAS — mit dem Büropanel verbunden"
 
 msgid "CASES — alarmed glass"
 msgstr "VITRINEN — alarmgesichertes Glas"
+
+msgid "CASING — look around like a customer; staff-only rooms draw attention"
+msgstr ""
 
 msgid "CAUGHT — hold E to free"
 msgstr "GEFASST — E halten zum Befreien"
@@ -1518,6 +1524,9 @@ msgstr "Du fesselst…"
 #, c-format
 msgid "Tying up %s…"
 msgstr "Du fesselst %s…"
+
+msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
+msgstr ""
 
 msgid "Unequip"
 msgstr "Ablegen"

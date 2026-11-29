@@ -341,6 +341,8 @@ func _render_remote(now_ms: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _mask != null and _heist != null:
+		_mask.visible = not _heist.is_unmasked(name.to_int())  # casing: the mask goes on
 	if is_multiplayer_authority():
 		return
 	_render_remote(Time.get_ticks_msec())
@@ -449,6 +451,20 @@ func _physics_process(delta: float) -> void:
 		_heist.request_drop.rpc_id(1)
 	elif controls_active and holding and Input.is_action_just_pressed("throw"):
 		_heist.request_throw.rpc_id(1)
+
+	# Casing: unmasked, hold the mask key to put it on (one-way).
+	if _heist != null and _heist.is_unmasked(id) and _heist.is_active():
+		if controls_active and Input.is_action_pressed("mask"):
+			_mask_hold += delta
+			if _mask_hold >= _heist.MASK_TIME:
+				_mask_hold = 0.0
+				_heist.request_mask_up.rpc_id(1)
+		else:
+			_mask_hold = 0.0
+		var hint := Glyphs.fill(tr("UNMASKED — you're a customer. Hold {mask} to mask up"))
+		interact_prompt = hint if interact_prompt == "" else hint + "\n" + interact_prompt
+		if _mask_hold > 0.0:
+			interact_progress = _mask_hold / _heist.MASK_TIME
 
 	# Restrained: say so on the HUD, and Space struggles while held.
 	if tied:
@@ -629,6 +645,7 @@ func _update_takedown(target: String) -> void:
 
 
 var _td_wait := 0
+var _mask_hold := 0.0  # casing: seconds the mask key has been held
 var _td_provider = null  # Takedowns or Weapons, while F is held
 
 

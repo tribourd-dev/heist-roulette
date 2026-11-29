@@ -71,6 +71,15 @@ var vault_open := false
 var office_door_open := false
 var cash := 0
 var cuffed_ids := PackedInt32Array()
+## Casing (casing spec): players still unmasked. Synced. Empty = everyone masked
+## (tests, dev runs, the tutorial). Unmasked players can't act; guards and cameras
+## ignore them in public areas.
+var unmasked_ids := PackedInt32Array()
+## Set by the game for real sessions: start_heist() unmasks everyone.
+var casing_enabled := false
+const MASK_TIME := 1.0
+const TRESPASS_RATE := 0.5
+const SNOOPING_ALARM_TEXT := "A guard caught someone snooping!"
 var escaped_ids := PackedInt32Array()
 var alarm_reason := ""
 var result_text := ""
@@ -123,7 +132,7 @@ func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
 	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
-		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
+		".:cuffed_ids", ".:unmasked_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
 
@@ -156,7 +165,36 @@ func is_cuffed(id: int) -> bool:
 ## not tied up, not held by a teammate. (player.gd blocks these locally too, but
 ## the host can't trust a client.)
 func can_act(peer: int) -> bool:
-	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer)
+	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer) and not is_unmasked(peer)
+
+
+## Casing: still unmasked (a member of the public)?
+func is_unmasked(peer: int) -> bool:
+	return peer in unmasked_ids
+
+
+## How much `p` draws a guard's or camera's suspicion: 1 masked; unmasked, 0 in
+## public and TRESPASS_RATE in a restricted area.
+func spot_factor(p: Node3D) -> float:
+	if not is_unmasked(p.name.to_int()):
+		return 1.0
+	if level != null and level.is_restricted(p.global_position):
+		return TRESPASS_RATE
+	return 0.0
+
+
+## Any peer: put my mask on (after holding the key MASK_TIME). One-way.
+@rpc("any_peer", "call_local", "reliable")
+func request_mask_up() -> void:
+	if not multiplayer.is_server() or not is_active():
+		return
+	var id := _sender()
+	var i := unmasked_ids.find(id)
+	if i < 0:
+		return
+	unmasked_ids.remove_at(i)
+	print("[heist] %s masked up" % id)
+	heist_event.emit("masked_up", {"by": id})
 
 
 func get_players() -> Array[Node]:
@@ -756,6 +794,10 @@ func start_heist() -> void:
 	if not multiplayer.is_server() or state != State.STAGING:
 		return
 	state = State.CASING
+	unmasked_ids = PackedInt32Array()
+	if casing_enabled and level_id != "training":
+		for p in get_players():
+			unmasked_ids.append(p.name.to_int())
 	print("[heist] started")
 	heist_started.emit()
 
@@ -769,6 +811,7 @@ func reset_state() -> void:
 	office_door_open = false
 	cash = 0
 	cuffed_ids = PackedInt32Array()
+	unmasked_ids = PackedInt32Array()
 	escaped_ids = PackedInt32Array()
 	effects = []
 	alarm_reason = ""
