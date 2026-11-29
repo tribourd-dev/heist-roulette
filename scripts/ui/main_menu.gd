@@ -9,6 +9,7 @@ var _friends_box: VBoxContainer
 
 func _ready() -> void:
 	_build_ui()
+	_ask_tutorial_once.call_deferred()
 	Network.player_connected.connect(func(id: int) -> void: _log(tr("Player %d joined") % id))
 	Network.player_disconnected.connect(func(id: int) -> void: _log(tr("Player %d left") % id))
 	Network.connection_succeeded.connect(func() -> void: _log(tr("Connected! My id: %d") % multiplayer.get_unique_id()))
@@ -34,8 +35,8 @@ func _build_ui() -> void:
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.offset_left = -180
 	box.offset_right = 180
-	box.offset_top = -140
-	box.offset_bottom = 140
+	box.offset_top = -160
+	box.offset_bottom = 160
 	box.add_theme_constant_override("separation", 12)
 	add_child(box)
 
@@ -44,6 +45,12 @@ func _build_ui() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 40)
 	box.add_child(title)
+
+	var tutorial_btn := Button.new()
+	tutorial_btn.text = "Tutorial"
+	tutorial_btn.tooltip_text = "The training heist, solo with bot crewmates (about 10 minutes)"
+	tutorial_btn.pressed.connect(start_tutorial)
+	box.add_child(tutorial_btn)
 
 	var host_btn := Button.new()
 	host_btn.text = "Host game"
@@ -101,6 +108,35 @@ func _build_ui() -> void:
 		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		warn.autowrap_mode = TextServer.AUTOWRAP_WORD
 		box.add_child(warn)
+
+
+## Host a solo session that starts the training heist (#152, #153).
+func start_tutorial() -> void:
+	Network.dev_tutorial = true
+	var err := Network.host_game()
+	if err != OK:
+		Network.dev_tutorial = false
+		_log(tr("Could not host (error %d)") % err)
+
+
+## First launch: ask once whether to play the training heist (#153).
+func _ask_tutorial_once() -> void:
+	if Profile.data.get("tutorial_prompted", true) or DisplayServer.get_name() == "headless":
+		return
+	# One question at a time: wait for the privacy notice to be answered first.
+	for c in get_children():
+		if c is PrivacyNotice and c.visible:
+			c.visibility_changed.connect(_ask_tutorial_once, CONNECT_ONE_SHOT)
+			return
+	Profile.mark_tutorial_prompted()
+	var dlg := ConfirmationDialog.new()
+	dlg.title = tr("Welcome to Heist Roulette")
+	dlg.dialog_text = tr("Play the training heist? (about 10 minutes)")
+	dlg.ok_button_text = tr("Play")
+	dlg.cancel_button_text = tr("Not now")
+	dlg.confirmed.connect(start_tutorial)
+	add_child(dlg)
+	dlg.popup_centered()
 
 
 func _on_host_pressed() -> void:

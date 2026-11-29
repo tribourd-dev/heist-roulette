@@ -30,6 +30,8 @@ func _ready() -> void:
 	var dev: Dictionary = Network.parse_dev_args(OS.get_cmdline_user_args())
 	if dev.profile != "":
 		path = "user://profile_%s.json" % dev.profile
+	elif dev.heist_run or dev.tools_run or dev.restraint_run or dev.tutorial_run:
+		path = "user://profile_dev.json"  # scripted runs never touch your real progress
 	load_profile(path)
 
 
@@ -43,6 +45,8 @@ static func fresh() -> Dictionary:
 		"owned": STARTERS.duplicate(),
 		"equipped": {"mask": "mask_plain", "outfit": "outfit_charcoal", "van": "van_white", "tool_skins": []},
 		"stats": stats,
+		"tutorial_prompted": false,
+		"tutorial_done": 0,
 	}
 
 
@@ -68,6 +72,9 @@ static func migrate(d: Dictionary) -> Dictionary:
 			out[k] = 0
 	for k in STAT_KEYS:
 		out.stats[k] = int(out.stats.get(k, 0))
+	if typeof(out.get("tutorial_prompted")) != TYPE_BOOL:
+		out.tutorial_prompted = false
+	out.tutorial_done = clampi(int(out.get("tutorial_done", 0)), 0, 2)
 	for k in base1.equipped:
 		if not out.equipped.has(k):
 			out.equipped[k] = base1.equipped[k]
@@ -147,6 +154,30 @@ func is_equipped(id: String) -> bool:
 	if d.kind == "tool_skin":
 		return id in data.equipped.get("tool_skins", [])
 	return data.equipped.get(d.kind, "") == id
+
+
+## One-off rewards for finishing the tutorial (#153): the Graduate mask and XP.
+const TUTORIAL_XP := 500
+
+
+## Finishing tutorial part `part` (1 or 2). Rewards only the first time each
+## part is finished, so it can't be farmed. Returns true if anything was granted.
+func complete_tutorial(part: int) -> bool:
+	if part <= int(data.get("tutorial_done", 0)):
+		return false
+	data.tutorial_done = part
+	data.xp = int(data.xp) + TUTORIAL_XP
+	if part == 1 and not "mask_graduate" in data.owned:
+		data.owned.append("mask_graduate")
+	save_profile()
+	changed.emit()
+	return true
+
+
+## Remember that the first-launch question was asked.
+func mark_tutorial_prompted() -> void:
+	data.tutorial_prompted = true
+	save_profile()
 
 
 ## The local player's crew rank.

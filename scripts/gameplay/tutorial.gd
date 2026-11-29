@@ -183,12 +183,20 @@ func _advance() -> void:
 		_enter(step + 1)
 		return
 	part_finished.emit(part)
+	_part_done.rpc(part)
 	if part == 1:
 		_setup_part(2)
 	else:
 		finished = true
 		prompt_text = I18n.pack("Tutorial complete! Leave from the pause menu, or play again.")
 		print("[tutorial] finished")
+
+
+## Every player: a part is finished. Saved to the profile, rewarded once (#153).
+@rpc("authority", "call_local", "reliable")
+func _part_done(p: int) -> void:
+	if Profile.complete_tutorial(p):
+		print("[tutorial] part %d complete: rewards granted" % p)
 
 
 ## Host: skip the current step (offered after SKIP_AFTER seconds).
@@ -271,6 +279,7 @@ func _is_tied(id: int) -> bool:
 # --- Bots ---------------------------------------------------------------------------------
 
 func _exit_tree() -> void:
+	Network.dev_tutorial = false  # a later session is a normal heist again
 	for id: int in BOTS:
 		Network.bot_ids.erase(id)
 		Network.bot_names.erase(id)

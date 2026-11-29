@@ -51,7 +51,7 @@ msgid "A hydraulic spreader opens it quietly"
 msgstr ""
 
 #: scripts/gameplay/security_camera.gd:116
-#: scripts/gameplay/tutorial.gd:342
+#: scripts/gameplay/tutorial.gd:351
 msgid "A security camera spotted the crew!"
 msgstr ""
 
@@ -84,7 +84,7 @@ msgstr ""
 msgid "Agent of Chaos"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:36
+#: scripts/gameplay/unlocks.gd:38
 msgid "Armoured grey"
 msgstr ""
 
@@ -126,7 +126,7 @@ msgstr ""
 msgid "Big Spender"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:34
+#: scripts/gameplay/unlocks.gd:36
 msgid "Black"
 msgstr ""
 
@@ -209,11 +209,11 @@ msgstr ""
 msgid "Cameras: %s"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:30
+#: scripts/gameplay/unlocks.gd:32
 msgid "Camo"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:40
+#: scripts/gameplay/unlocks.gd:42
 msgid "Camo jammer"
 msgstr ""
 
@@ -230,11 +230,11 @@ msgstr ""
 msgid "Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:25
+#: scripts/gameplay/unlocks.gd:27
 msgid "Charcoal"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:39
+#: scripts/gameplay/unlocks.gd:41
 msgid "Chrome lockpicks"
 msgstr ""
 
@@ -275,17 +275,17 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:14
+#: scripts/ui/main_menu.gd:15
 #, c-format
 msgid "Connected! My id: %d"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:146
+#: scripts/ui/main_menu.gd:182
 #, c-format
 msgid "Connecting to %s..."
 msgstr ""
 
-#: scripts/ui/main_menu.gd:16
+#: scripts/ui/main_menu.gd:17
 msgid "Connection failed"
 msgstr ""
 
@@ -293,12 +293,13 @@ msgstr ""
 msgid "Controller"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:108
+#: scripts/ui/main_menu.gd:119
+#: scripts/ui/main_menu.gd:144
 #, c-format
 msgid "Could not host (error %d)"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:146
+#: scripts/ui/main_menu.gd:182
 #, c-format
 msgid "Could not join (error %d)"
 msgstr ""
@@ -319,7 +320,7 @@ msgstr ""
 msgid "Crack the vault yourself."
 msgstr ""
 
-#: scripts/ui/main_menu.gd:113
+#: scripts/ui/main_menu.gd:149
 msgid "Creating a Steam lobby..."
 msgstr ""
 
@@ -332,7 +333,7 @@ msgstr ""
 msgid "Crowd Control"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:24
+#: scripts/gameplay/unlocks.gd:26
 msgid "Crown"
 msgstr ""
 
@@ -406,6 +407,10 @@ msgstr ""
 msgid "EMP"
 msgstr ""
 
+#: scripts/gameplay/unlocks.gd:68
+msgid "Earned in the training heist"
+msgstr ""
+
 #: scripts/gameplay/difficulty.gd:13
 msgid "Easy"
 msgstr ""
@@ -463,7 +468,7 @@ msgstr ""
 msgid "First Score"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:35
+#: scripts/gameplay/unlocks.gd:37
 msgid "Flower power"
 msgstr ""
 
@@ -548,11 +553,11 @@ msgstr ""
 msgid "Gold"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:37
+#: scripts/gameplay/unlocks.gd:39
 msgid "Gold drill"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:31
+#: scripts/gameplay/unlocks.gd:33
 msgid "Gold trim"
 msgstr ""
 
@@ -606,6 +611,10 @@ msgstr ""
 msgid "Grabbing…"
 msgstr ""
 
+#: scripts/gameplay/unlocks.gd:24
+msgid "Graduate"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd:75
 msgid "Graphics"
 msgstr ""
@@ -618,7 +627,7 @@ msgstr ""
 msgid "HEIST FAILED"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:43
+#: scripts/ui/main_menu.gd:44
 msgid "HEIST ROULETTE"
 msgstr ""
 
@@ -642,7 +651,7 @@ msgstr ""
 msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd:446
+#: scripts/gameplay/tutorial.gd:455
 #, c-format
 msgid "Hint: %s"
 msgstr ""
@@ -687,7 +696,7 @@ msgstr ""
 msgid "Holding: %s  (G drop · Q throw)"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:32
+#: scripts/gameplay/unlocks.gd:34
 msgid "Holo"
 msgstr ""
 
@@ -695,15 +704,15 @@ msgstr ""
 msgid "Host"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:55
+#: scripts/ui/main_menu.gd:62
 msgid "Host IP address"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:49
+#: scripts/ui/main_menu.gd:56
 msgid "Host game"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:71
+#: scripts/ui/main_menu.gd:78
 msgid "Host online (Steam)"
 msgstr ""
 
@@ -716,7 +725,7 @@ msgstr ""
 msgid "Hosting"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:108
+#: scripts/ui/main_menu.gd:144
 #, c-format
 msgid "Hosting on port %d"
 msgstr ""
@@ -741,7 +750,7 @@ msgstr ""
 msgid "Invert look Y"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:50
+#: scripts/ui/pause_menu.gd:69
 msgid "Invite friends (Steam)"
 msgstr ""
 
@@ -767,16 +776,16 @@ msgstr ""
 msgid "Job done"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:59
+#: scripts/ui/main_menu.gd:66
 msgid "Join"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:133
+#: scripts/ui/main_menu.gd:169
 #, c-format
 msgid "Join %s"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:141
+#: scripts/ui/main_menu.gd:177
 msgid "Joining over Steam..."
 msgstr ""
 
@@ -829,7 +838,7 @@ msgstr ""
 msgid "Leave a tool somewhere the crew won't find it."
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:56
+#: scripts/ui/pause_menu.gd:75
 #: scripts/ui/results_screen.gd:72
 msgid "Leave game"
 msgstr ""
@@ -854,7 +863,7 @@ msgstr ""
 msgid "Lights Out"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:39
+#: scripts/ui/pause_menu.gd:41
 msgid "Locker"
 msgstr ""
 
@@ -920,7 +929,7 @@ msgstr ""
 msgid "Mannequin"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:28
+#: scripts/gameplay/unlocks.gd:30
 msgid "Maroon"
 msgstr ""
 
@@ -952,11 +961,11 @@ msgstr ""
 msgid "Music"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:26
+#: scripts/gameplay/unlocks.gd:28
 msgid "Navy"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:69
+#: scripts/gameplay/unlocks.gd:73
 #, c-format
 msgid "Need $%s"
 msgstr ""
@@ -991,7 +1000,7 @@ msgstr ""
 msgid "No One Left Behind"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:127
+#: scripts/ui/main_menu.gd:163
 msgid "No friends hosting right now"
 msgstr ""
 
@@ -1003,8 +1012,12 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:64
+#: scripts/ui/main_menu.gd:71
 msgid "Not connected"
+msgstr ""
+
+#: scripts/ui/main_menu.gd:136
+msgid "Not now"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd:62
@@ -1037,7 +1050,7 @@ msgstr ""
 msgid "OPEN"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:27
+#: scripts/gameplay/unlocks.gd:29
 msgid "Olive"
 msgstr ""
 
@@ -1077,11 +1090,11 @@ msgstr ""
 msgid "Overachiever"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:64
+#: scripts/gameplay/unlocks.gd:66
 msgid "Owned"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:28
+#: scripts/ui/pause_menu.gd:30
 msgid "PAUSED"
 msgstr ""
 
@@ -1118,20 +1131,32 @@ msgstr ""
 msgid "Plain"
 msgstr ""
 
+#: scripts/ui/main_menu.gd:135
+msgid "Play"
+msgstr ""
+
 #: scripts/ui/results_screen.gd:53
 msgid "Play again"
+msgstr ""
+
+#: scripts/ui/main_menu.gd:134
+msgid "Play the training heist? (about 10 minutes)"
+msgstr ""
+
+#: scripts/ui/pause_menu.gd:48
+msgid "Play the tutorial heist together (no bots)"
 msgstr ""
 
 #: scenes/player.tscn:58
 msgid "Player"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:12
+#: scripts/ui/main_menu.gd:13
 #, c-format
 msgid "Player %d joined"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:13
+#: scripts/ui/main_menu.gd:14
 #, c-format
 msgid "Player %d left"
 msgstr ""
@@ -1179,7 +1204,7 @@ msgstr ""
 msgid "RANK UP → %d!"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:38
+#: scripts/gameplay/unlocks.gd:40
 msgid "Rainbow laptop"
 msgstr ""
 
@@ -1197,7 +1222,7 @@ msgstr ""
 msgid "Reach crew rank 10."
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:67
+#: scripts/gameplay/unlocks.gd:71
 #, c-format
 msgid "Reach rank %d"
 msgstr ""
@@ -1210,7 +1235,7 @@ msgstr ""
 msgid "Read the dispatch board."
 msgstr ""
 
-#: scripts/ui/main_menu.gd:78
+#: scripts/ui/main_menu.gd:85
 msgid "Refresh friends' games"
 msgstr ""
 
@@ -1222,7 +1247,7 @@ msgstr ""
 msgid "Reset controls to defaults"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:34
+#: scripts/ui/pause_menu.gd:36
 msgid "Resume"
 msgstr ""
 
@@ -1340,13 +1365,17 @@ msgstr ""
 msgid "Send crash reports"
 msgstr ""
 
-#: scripts/ui/main_menu.gd:84
-#: scripts/ui/pause_menu.gd:44
+#: scripts/ui/main_menu.gd:91
+#: scripts/ui/pause_menu.gd:63
 msgid "Settings"
 msgstr ""
 
 #: scripts/gameplay/tools.gd:12
 msgid "Signal jammer"
+msgstr ""
+
+#: scripts/ui/pause_menu.gd:58
+msgid "Skip tutorial"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd:19
@@ -1373,7 +1402,7 @@ msgstr ""
 msgid "Sound captions"
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd:232
+#: scripts/gameplay/tutorial.gd:240
 msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
 msgstr ""
 
@@ -1448,7 +1477,7 @@ msgstr ""
 msgid "TIER: %s\n(host: hold E)"
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd:444
+#: scripts/gameplay/tutorial.gd:453
 #, c-format
 msgid "TRAINING %d/2 — %s"
 msgstr ""
@@ -1566,6 +1595,10 @@ msgstr ""
 msgid "The teller hit the panic button!"
 msgstr ""
 
+#: scripts/ui/main_menu.gd:51
+msgid "The training heist, solo with bot crewmates (about 10 minutes)"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd:35
 msgid "The van is right behind you."
 msgstr ""
@@ -1627,6 +1660,10 @@ msgstr ""
 msgid "Total: $%s   ·   +%d XP"
 msgstr ""
 
+#: scripts/ui/pause_menu.gd:47
+msgid "Training heist"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd:34
 msgid "Trip the count room lasers."
 msgstr ""
@@ -1647,7 +1684,11 @@ msgstr ""
 msgid "Turn the security cameras back on after someone disables them."
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd:190
+#: scripts/ui/main_menu.gd:50
+msgid "Tutorial"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:191
 msgid "Tutorial complete! Leave from the pause menu, or play again."
 msgstr ""
 
@@ -1668,7 +1709,7 @@ msgstr ""
 msgid "Unequip"
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:62
+#: scripts/gameplay/unlocks.gd:64
 msgid "Unknown item"
 msgstr ""
 
@@ -1760,8 +1801,12 @@ msgstr ""
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr ""
 
-#: scripts/gameplay/unlocks.gd:29
-#: scripts/gameplay/unlocks.gd:33
+#: scripts/ui/main_menu.gd:133
+msgid "Welcome to Heist Roulette"
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd:31
+#: scripts/gameplay/unlocks.gd:35
 msgid "White"
 msgstr ""
 
@@ -1849,7 +1894,7 @@ msgstr ""
 msgid "Your game version doesn't match the host's"
 msgstr ""
 
-#: scripts/autoload/profile.gd:197
+#: scripts/autoload/profile.gd:228
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
 msgstr ""
@@ -1866,7 +1911,7 @@ msgstr ""
 msgid "[Cameras power down]"
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd:448
+#: scripts/gameplay/tutorial.gd:457
 msgid "[F2] Skip this step"
 msgstr ""
 
