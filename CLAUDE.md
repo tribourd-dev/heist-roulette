@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Heist Roulette is a first-person co-op heist game in **Godot 4.7.2 / GDScript**. Several people work on it in parallel, each with their own Claude on their own machine. GitHub is the only shared space. Design: `docs/DESIGN.md`.
+Heist Roulette is a first-person co-op heist game in **Godot 4.7.2 / GDScript**. Several people work on it in parallel, each with their own Claude on their own machine. GitHub is the only shared space. Design: `docs/DESIGN.md`. Production plan (milestones, disciplines, definition of done, how to find work): `docs/ROADMAP.md`. Each milestone has a `type:epic` issue listing its tasks; anything bigger than a few files starts as a `type:design` spec.
 
 ## Commands (bash; on Windows use Git Bash)
 

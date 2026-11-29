@@ -96,15 +96,20 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 
 ## 8. Milestones
 
+The full production plan (phases, exit criteria, disciplines, risks) is in [`ROADMAP.md`](ROADMAP.md). Summary:
+
 | # | Milestone | Done when… |
 |---|-----------|------------|
-| **M1** | Networking skeleton | 2–4 players host/join over LAN, move around in one room, positions in sync |
-| M2 | Core heist | One hand-made vault: guards, loot bags, alarm, escape van, win/lose |
-| M3 | The Roulette | Staging at the van, saboteur + crew objectives, grab & tie, Reveal screen |
-| M4 | Van tools | Six physical tools on the van rack, one hand slot shared with loot, tool-gated bank obstacles with dirty fallbacks (teller hostage, breaking the office door), signal jammer, job brief |
-| M5 | Levels + hostages | A second target, civilians/hostages and a hostage area (needs its own design) |
-| M6 | Meta progression | Cash, unlocks, cosmetics, save data |
-| M7 | Steam + Demo | GodotSteam lobbies/invites, achievements, Next Fest demo build |
+| M1–M3 | Prototype | **Done**: LAN co-op, the bank heist, saboteur mode + reveal |
+| M4 | Van tools | Six physical tools, one hand slot, tool-gated bank obstacles with dirty fallbacks, jammer, job brief |
+| M5 | Levels + hostages | Level framework + Jewelry Store; civilians witness/panic; hostages and a hostage area |
+| M6 | Online & voice | Steam lobbies/invites/P2P relay, proximity voice chat, smooth remote movement |
+| M7 | Vertical slice | The bank at final art/audio/UI quality |
+| M8 | Progression & economy | Payouts, rank, unlocks, save + Steam Cloud |
+| M9 | Content complete | 4 targets with variants, ~10 tools, ~30 objectives, difficulty tiers |
+| M10 | Steam page + demo | Store page, trailer, Next Fest demo, achievements, crash reporting |
+| M11 | Beta & polish | Settings, accessibility, tutorial, localisation, performance, Steam Deck |
+| M12 | Launch 1.0 | Release candidate, launch checklist, post-launch plan |
 
 ## 9. Open questions
 
