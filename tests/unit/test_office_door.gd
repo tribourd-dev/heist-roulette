@@ -40,7 +40,7 @@ func _investigating() -> Array:
 
 
 func test_door_blocks_until_opened() -> void:
-	var door: StaticBody3D = heist.get_node("OfficeDoor")
+	var door: StaticBody3D = heist.get_node("bank/OfficeDoor")
 	assert_eq(door.collision_layer, 1, "solid while locked")
 	heist.request_interact("office_door")
 	await wait_process_frames(3)
@@ -74,7 +74,7 @@ func test_lockpicks_open_quietly() -> void:
 
 
 func test_break_alerts_guards_within_15m_only() -> void:
-	var far = heist.get_node("GuardVault")
+	var far = heist.get_node("bank/GuardVault")
 	far.global_position = Vector3(14, 0, -12)  # ~22 m from the door
 	watch_signals(heist)
 	heist.request_interact("office_door")
@@ -94,7 +94,7 @@ func test_break_during_alarm_does_not_change_guards() -> void:
 
 
 func test_investigating_guard_goes_back_to_patrol() -> void:
-	var g = heist.get_node("GuardOffice")
+	var g = heist.get_node("bank/GuardOffice")
 	g.investigate(Vector3(-8, 0, -10.6))
 	assert_true(g.is_investigating())
 	g.global_position = Vector3(-8, 0, -10.6)  # arrived
