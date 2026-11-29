@@ -1474,6 +1474,9 @@ msgstr "这不是 Heist Roulette 游戏"
 msgid "The %s is opening the %s… keep holding E"
 msgstr "%s 正在打开：%s…继续按住 E"
 
+msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
+msgstr "保安头上的 ? 表示他看到你了。离开他的视线，他就会平静下来；如果待着不动，他就会拉响警报。"
+
 msgid "The Golden Ace"
 msgstr "The Golden Ace"
 

@@ -28,6 +28,10 @@ const BOTS := {ROOK: "Rook", ACE: "Ace", MOUSE: "Mouse"}  # i18n-ignore (names)
 const PARK := Vector3(-4.5, 0.1, 3.0)
 const HINT_AFTER := 20.0
 const SKIP_AFTER := 60.0
+## The guard lesson (spec step 4): the first time the training guard gets this
+## suspicious, the prompt explains its "?" for GUARD_TIP_TIME seconds.
+const GUARD_TIP_AT := 0.3
+const GUARD_TIP_TIME := 6.0
 
 ## done: "event:a|b" (a heist event by a player), "started", "ended", "check:<name>", "wait:<s>".
 const PART1: Array[Dictionary] = [
@@ -79,6 +83,7 @@ var game: Node
 
 var _t := 0.0
 var _busy := false  # host: a bot script is running
+var _guard_tip_shown := false  # host: once per tutorial
 var _ui: Label
 
 
@@ -237,10 +242,28 @@ func _on_event(kind: String, data: Dictionary) -> void:
 
 
 func _calm_alarm() -> void:
-	prompt_text = I18n.pack("Spotted! In a real heist that starts the police timer. (Training: calling it off.)")
+	var msg := I18n.pack("Spotted! In a real heist that starts the police timer. (Training: calling it off.)")
+	prompt_text = msg
 	await get_tree().create_timer(3.0).timeout
 	heist.cancel_alarm()
-	prompt_text = current().get("prompt", "")
+	if prompt_text == msg:  # not already replaced by the next step
+		prompt_text = current().get("prompt", "")
+
+
+## Host: show `text` in place of the step's prompt for a while, then put it back.
+func _interject(text: String, seconds: float) -> void:
+	prompt_text = text
+	await get_tree().create_timer(seconds).timeout
+	if prompt_text == text:
+		prompt_text = current().get("prompt", "")
+
+
+## Host: is a guard getting suspicious (its "?" filling) but not yet alarmed?
+func _guard_suspicious() -> bool:
+	for g in heist.get_guards():
+		if is_instance_valid(g) and not g.alerted and g.suspicion >= GUARD_TIP_AT:
+			return true
+	return false
 
 
 func _process(delta: float) -> void:
@@ -259,6 +282,9 @@ func _process(delta: float) -> void:
 		_advance()
 	elif done == "check:ace_free" and not _is_tied(ACE) and _t > 0.5:
 		_advance()
+	if not _guard_tip_shown and _guard_suspicious():
+		_guard_tip_shown = true
+		_interject(I18n.pack("The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."), GUARD_TIP_TIME)
 	_bots_tick()
 	if can_skip and (Input.is_key_pressed(KEY_F2) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)):
 		skip_step()

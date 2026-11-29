@@ -5,6 +5,10 @@ extends CharacterBody3D
 ## Calm: walks its patrol route. If it sees a player, it stops, stares and
 ##   builds suspicion ("?"), faster when they're close. Full suspicion = alarm.
 ## Alarm: chases the nearest free player and catches anyone it reaches.
+## On a rail (the tutorial's cardboard guard, #152): spots and shows its tells
+##   like a real guard, but its "?" fills at a steady RAIL_RATE (about 4 s, near
+##   or far), so a learner has time to react; never leaves its rail (doesn't
+##   chase or check out noises) and never catches anyone.
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -17,9 +21,13 @@ const CROUCH_VIEW := 0.6
 const REAIM_DISTANCE := 2.0
 const VIEW_HALF_ANGLE := 40.0
 const CATCH_RANGE := 1.2
+## A rail guard's suspicion per second while it sees you (full = alarm).
+const RAIL_RATE := 0.25
 
 var heist  # heist.gd, set by the level builder
 var waypoints: Array[Vector3] = []
+## Training (#152): a cardboard guard on a rail. Set by the level builder.
+var on_rail := false
 
 # Synced
 var suspicion := 0.0
@@ -145,7 +153,7 @@ func reset() -> void:
 ## Host: go and check out a noise at `point`. Only while the heist is quiet
 ## (during the alarm guards are already chasing).
 func investigate(point: Vector3) -> void:
-	if (heist != null and heist.is_alarm()) or is_out():
+	if (heist != null and heist.is_alarm()) or is_out() or on_rail:
 		return
 	# Already checking out a spot close by: keep going there (footsteps arrive
 	# four times a second; re-aiming each time would home in on the player).
@@ -290,6 +298,8 @@ func _physics_process(delta: float) -> void:
 	if alerted and cover_left > 0.0:
 		cover_left = maxf(0.0, cover_left - delta)  # ducking from a warning shot
 		velocity = Vector3.ZERO
+	elif alerted and on_rail:
+		_hold_on_rail(delta, heist.get_visible_players())
 	elif alerted:
 		# Chase and catch only players who can actually run (not held or tied).
 		_chase(delta, heist.get_catchable_players())
@@ -305,6 +315,8 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		var factor: float = heist.spot_factor(seen)  # casing: unmasked trespassers, half as fast
 		var focus: float = heist.guard_focus() if heist.has_method("guard_focus") else 1.0  # shift change (#207)
 		var rate := (2.5 if close else 1.2) * float(Difficulty.value(Difficulty.of(heist), "detect")) * factor * focus
+		if on_rail:
+			rate = RAIL_RATE * factor
 		suspicion = minf(1.0, suspicion + delta * rate)
 		_face(seen.global_position, delta)
 		velocity = Vector3.ZERO  # stops and stares
@@ -314,7 +326,8 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	# Bodies (#185): someone out cold or tied is as alarming as the crew up close.
 	var body := _visible_body()
 	if body:
-		suspicion = minf(1.0, suspicion + delta * 2.5 * float(Difficulty.value(Difficulty.of(heist), "detect")))
+		var body_rate := RAIL_RATE if on_rail else 2.5 * float(Difficulty.value(Difficulty.of(heist), "detect"))
+		suspicion = minf(1.0, suspicion + delta * body_rate)
 		_face(body.global_position, delta)
 		velocity = Vector3.ZERO  # stops and stares
 		if suspicion >= 1.0:
@@ -330,6 +343,14 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	if _flat(global_position).distance_to(_flat(waypoints[_wp])) < 0.6:
 		_wp = (_wp + 1) % waypoints.size()
 	_move_to(waypoints[_wp], WALK_SPEED, delta)
+
+
+## A rail guard during the alarm: stays put and stares at whoever it can see.
+func _hold_on_rail(delta: float, players: Array[Node3D]) -> void:
+	velocity = Vector3.ZERO
+	var seen := _visible_player(players)
+	if seen:
+		_face(seen.global_position, delta)
 
 
 func _chase(delta: float, free_players: Array[Node3D]) -> void:

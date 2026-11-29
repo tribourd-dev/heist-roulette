@@ -116,9 +116,10 @@ func build_target() -> void:
 	for pos in [Vector3(0, 3.3, -6), Vector3(-8, 3.3, -15), Vector3(0, 3.0, 4)]:
 		_add_alarm_light(pos)
 
-	# The training guard, pacing its "rail" across the middle of the floor.
+	# The training guard, pacing its rail across the middle of the floor.
 	# East half only, so the mannequin corner (west) is a safe place to practise.
 	_add_guard("GuardCardboard", [Vector3(3, 0, -5.5), Vector3(9, 0, -5.5)])
+	guards[-1].on_rail = true  # slow to spot, never chases or catches
 	var sign := Label3D.new()
 	sign.text = "(training guard)"
 	sign.font_size = 28
