@@ -108,7 +108,7 @@ def collect():
             for s in found:
                 u = unescape(s)
                 if u.strip() and re.search(r'[A-Za-z]', u):
-                    msgs.setdefault(u, set()).add("%s:%d" % (r, n))
+                    msgs.setdefault(u, set()).add(r)  # file only: line numbers would churn on every edit
             # Lint: texty literals on this line that weren't collected.
             if path.endswith(".gd") and not SKIP_LINE.search(raw if not path.endswith(".tscn") else line):
                 for s in ANY.findall(line):
