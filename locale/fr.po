@@ -85,6 +85,9 @@ msgstr "Agent du chaos"
 msgid "An untied guard raised the alarm!"
 msgstr ""
 
+msgid "Answer a guard's radio."
+msgstr ""
+
 msgid "Answer his radio (\"All clear\")"
 msgstr ""
 
@@ -295,6 +298,9 @@ msgid "Cut the glass"
 msgstr "Découper le verre"
 
 msgid "Cut the phone line"
+msgstr ""
+
+msgid "Cut the phone line before anyone calls."
 msgstr ""
 
 msgid "DISPATCH\n(hold E to read)"
@@ -731,6 +737,9 @@ msgstr "Plan %s (inversé) · %s"
 msgid "Layout %s · %s"
 msgstr "Plan %s · %s"
 
+msgid "Leave a body where a guard will find it."
+msgstr ""
+
 msgid "Leave a tool somewhere the crew won't find it."
 msgstr "Laissez un outil là où l'équipe ne le trouvera pas."
 
@@ -745,6 +754,9 @@ msgstr "Laissez la grille cadenassée (forcez-la plutôt : c'est bruyant)."
 
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr "Stick gauche déplacer · stick droit regarder · A sauter · X utiliser · B lâcher · Y lancer"
+
+msgid "Let a guard's radio go unanswered."
+msgstr ""
 
 msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
 msgstr "Laissez le chef de salle vous voir agir (ou attrapez-le : ça déclenche l'alarme)."
@@ -790,6 +802,9 @@ msgstr "Faites en sorte que le coupe-verre reste au fourgon."
 
 msgid "Make sure the keycard cloner never gets a card."
 msgstr "Faites en sorte que le cloneur n'obtienne jamais de carte."
+
+msgid "Make sure the pay phone stays connected."
+msgstr ""
 
 msgid "Make sure the spreader stays in the van."
 msgstr "Faites en sorte que l'écarteur reste dans le fourgon."
@@ -1276,7 +1291,13 @@ msgstr "Prenez un sac de butin à un équipier."
 msgid "Take down (loud)"
 msgstr ""
 
+msgid "Take down 2 people silently."
+msgstr ""
+
 msgid "Take down quietly"
+msgstr ""
+
+msgid "Take someone down the loud way."
 msgstr ""
 
 msgid "Take something out of a teammate's hands."
@@ -1471,6 +1492,9 @@ msgstr "Illimité"
 
 msgid "Untie"
 msgstr "Détacher"
+
+msgid "Untie a guard: he calls it in."
+msgstr ""
 
 msgid "Untie a hostage in the hostage area: the police get their time back."
 msgstr "Détachez un otage dans la zone des otages : la police récupère son temps."

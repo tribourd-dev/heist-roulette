@@ -25,8 +25,10 @@ func test_payload_for_saboteur_has_tasks_and_no_objective() -> void:
 	var p := Roles.payload_for(P3, _deal(P3), "bank")
 	assert_eq(p.role, "saboteur")
 	assert_eq(p.objective_id, "")
-	assert_eq(p.task_lines, SabotageTasks.for_level("bank"))
-	assert_gt(p.task_lines.size(), 0)
+	assert_eq(p.task_lines.size(), SabotageTasks.SHOWN)
+	for t in p.task_lines:
+		assert_true(t in SabotageTasks.for_level("bank"), t)
+	assert_eq(Roles.payload_for(P3, _deal(P3), "bank").task_lines, p.task_lines, "the same every call")
 
 
 func test_payload_for_crew_has_objective_and_no_tasks() -> void:
@@ -122,7 +124,7 @@ func test_reveal_with_no_deal_has_no_saboteur() -> void:
 # --- sabotage tasks -------------------------------------------------------------
 
 func test_bank_has_five_sabotage_tasks() -> void:
-	assert_eq(SabotageTasks.for_level("bank").size(), 8)  # 5 + 2 tool tasks (#42) + untie a hostage (#55)
+	assert_eq(SabotageTasks.for_level("bank").size(), 12)  # 5 + 2 tool tasks (#42) + untie a hostage (#55) + 4 stealth (#193)
 
 
 func test_unknown_level_has_no_tasks() -> void:

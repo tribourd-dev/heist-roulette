@@ -109,6 +109,10 @@ msgstr ""
 msgid "An untied guard raised the alarm!"
 msgstr ""
 
+#: scripts/gameplay/objectives.gd
+msgid "Answer a guard's radio."
+msgstr ""
+
 #: scripts/gameplay/hostages.gd
 msgid "Answer his radio (\"All clear\")"
 msgstr ""
@@ -387,6 +391,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "Cut the phone line"
+msgstr ""
+
+#: scripts/gameplay/objectives.gd
+msgid "Cut the phone line before anyone calls."
 msgstr ""
 
 #: scripts/gameplay/obstacles/dispatch_board.gd
@@ -962,6 +970,10 @@ msgid "Layout %s · %s"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
+msgid "Leave a body where a guard will find it."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
 msgid "Leave a tool somewhere the crew won't find it."
 msgstr ""
 
@@ -980,6 +992,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Let a guard's radio go unanswered."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -1040,6 +1056,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the keycard cloner never gets a card."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Make sure the pay phone stays connected."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -1688,8 +1708,16 @@ msgstr ""
 msgid "Take down (loud)"
 msgstr ""
 
+#: scripts/gameplay/objectives.gd
+msgid "Take down 2 people silently."
+msgstr ""
+
 #: scripts/gameplay/takedowns.gd
 msgid "Take down quietly"
+msgstr ""
+
+#: scripts/gameplay/objectives.gd
+msgid "Take someone down the loud way."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -1945,6 +1973,10 @@ msgstr ""
 
 #: scripts/gameplay/restraints.gd
 msgid "Untie"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Untie a guard: he calls it in."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
