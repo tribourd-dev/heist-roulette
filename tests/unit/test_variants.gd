@@ -28,6 +28,14 @@ func _snapshot() -> Dictionary:
 	return out
 
 
+## Every option (name, count) any level uses: add new ones here.
+func _choices() -> Array:
+	var out := []
+	for pair in [["guards", 2], ["loot", 2], ["cases", 3], ["cage", 2], ["jackpot", 3]]:
+		out.append(heist.level.choice(pair[0], pair[1]))
+	return out
+
+
 func test_seed_zero_is_the_original_layout() -> void:
 	_build("bank", 0)
 	assert_false(heist.level.mirrored)
@@ -47,12 +55,12 @@ func test_odd_seeds_mirror_everything() -> void:
 	for id in Levels.ORDER:
 		_build(id, 2)  # even: not mirrored
 		var plain := _snapshot()
-		var plain_choices := [heist.level.choice("guards", 2), heist.level.choice("loot", 2), heist.level.choice("cases", 3)]
+		var plain_choices := _choices()
 		# Find an odd seed with the same option picks, so only the mirror differs.
 		var odd := 3
 		while true:
 			_build(id, odd)
-			if [heist.level.choice("guards", 2), heist.level.choice("loot", 2), heist.level.choice("cases", 3)] == plain_choices:
+			if _choices() == plain_choices:
 				break
 			odd += 2
 		assert_true(heist.level.mirrored, id)
