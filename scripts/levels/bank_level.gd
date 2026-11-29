@@ -48,6 +48,21 @@ func display_name() -> String:
 	return I18n.pack("First National Bank")  # translated where shown
 
 
+## The job (#227): the vault (the classic), the security office, behind the
+## teller counter, and the antechamber guard's belt.
+func jobs() -> Array[Dictionary]:
+	return [
+		{"id": "deposit_box", "name": "The marked deposit box", "where": "vault", "kind": "item",
+			"pos": _m(Vector3(11, 0.25, -20.5)), "value": 0, "light": true},
+		{"id": "ledger", "name": "The manager's ledger", "where": "security office", "kind": "item",
+			"pos": _m(Vector3(-10, 1.15, -15)), "value": 0, "light": true},
+		{"id": "bonds", "name": "Bearer bonds", "where": "behind the teller counter", "kind": "item",
+			"pos": _m(Vector3(1.5, 0.25, -7.6)), "value": 0, "light": true},
+		{"id": "key_card", "name": "The vault key card", "where": "on the antechamber guard", "kind": "frisk",
+			"pos": _m(Vector3(-0.5, 0, -12)), "value": 0, "light": true, "guard": "GuardVault"},
+	]
+
+
 ## The police assault (#226): the fire exit behind the vault and the hall's side door.
 func police_entries() -> Array[Vector3]:
 	return [_m(Vector3(14, 0, -21)), _m(Vector3(14.2, 0, -5))]

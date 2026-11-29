@@ -130,6 +130,7 @@ var _surprises: Surprises
 var _footsteps: Footsteps
 var _skill: SkillChecks
 var _police: Police
+var _job: Job
 ## Host: peer -> the level id they last confirmed building (_level_built).
 var _built_peers := {}
 ## Set by the game for real sessions (#207): one random surprise per heist.
@@ -333,6 +334,11 @@ func get_guards() -> Array:
 				out.append(o)  # officers are guards too (#226)
 		return out
 	return _guards
+
+
+## The job (#227).
+func get_job() -> Job:
+	return _job
 
 
 ## The police assault's officers (#226).
@@ -1253,6 +1259,8 @@ func _process(delta: float) -> void:
 ## The current target's job brief (for the staging banner).
 func brief() -> Array[String]:
 	var lines: Array[String] = level.brief().duplicate()
+	if _job != null and _job.brief_line() != "":
+		lines.push_front(_job.brief_line())  # the job (#227) comes first
 	if _planning != null:
 		lines.append_array(_planning.brief_lines())  # hired help (#206)
 	return lines
@@ -1369,6 +1377,8 @@ func _load_level(id: String) -> void:
 	level.heist = self
 	add_child(level)
 	level.build()
+	if _job:
+		_job.setup(level, layout_seed)  # the job (#227), same on every peer
 	for sync in _level_syncs():
 		sync.public_visibility = false  # per peer, once they've built it (_level_built)
 	_guards = level.guards
@@ -1381,8 +1391,8 @@ func _load_level(id: String) -> void:
 	_van_door = level.van_door
 	_teller = level.keyholder
 	var brief_lines := PackedStringArray([tr("THE JOB")])
-	for b in level.brief():
-		brief_lines.append(tr(b))
+	for b in brief():
+		brief_lines.append(I18n.show(b))
 	_brief_board.text = "\n".join(brief_lines)
 	_job_label.text = tr("JOB: %s") % tr(level.display_name())
 	_tier_label.text = tr("TIER: %s\n(host: hold E)") % tr(Difficulty.get_tier(difficulty).name)
@@ -1435,6 +1445,11 @@ func _build_shared() -> void:
 	_footsteps.heist = self
 	add_child(_footsteps)
 	# Mid-heist surprises (#207).
+	# The job (#227): picked when each level is built.
+	_job = Job.new()
+	_job.name = "Job"
+	_job.heist = self
+	add_child(_job)
 	# The police assault's officers (#226).
 	_police = Police.new()
 	_police.name = "Police"
