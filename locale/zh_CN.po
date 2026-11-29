@@ -613,6 +613,9 @@ msgstr "毕业生"
 msgid "Graphics"
 msgstr "画面"
 
+msgid "Graphics quality"
+msgstr ""
+
 msgid "Guard"
 msgstr "保安"
 
@@ -664,6 +667,9 @@ msgstr "嘿！站住！"
 
 msgid "Hey, you!"
 msgstr "喂，你！"
+
+msgid "High"
+msgstr ""
 
 #, c-format
 msgid "Hint: %s"
@@ -898,6 +904,9 @@ msgstr "作为内鬼失败。"
 msgid "Lost connection to the host."
 msgstr "与房主的连接已断开。"
 
+msgid "Low"
+msgstr ""
+
 msgid "Lumière Jewellers"
 msgstr "Lumière Jewellers"
 
@@ -948,6 +957,9 @@ msgstr "主音量"
 
 msgid "Mastermind"
 msgstr "幕后主谋"
+
+msgid "Medium"
+msgstr ""
 
 msgid "Mirror"
 msgstr "镜面"

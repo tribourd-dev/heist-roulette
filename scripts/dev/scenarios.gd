@@ -16,6 +16,7 @@ const DEFS := {
 	"bank_stealth": {"timeout": 170.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
 	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, smash the case by the back door, sprint the jewels to the van, escape, play again"},  # i18n-ignore
 	"crowd_read": {"timeout": 60.0, "about": "Casing unmasked in the bank hall: looking at a customer reads their temperament"},  # i18n-ignore
+	"level_soak": {"timeout": 160.0, "about": "Stability: the job board through every target four times; nodes, orphans and memory per cycle"},  # i18n-ignore
 	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
 	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
@@ -47,6 +48,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _jewelry_heist(r)
 		"crowd_read":
 			await _crowd_read(r)
+		"level_soak":
+			await _level_soak(r)
 		"pause_settings":
 			await _pause_settings(r)
 		"loud_fail":
@@ -470,6 +473,55 @@ static func _crowd_read(r: ScenarioRunner) -> void:
 	r.check("looking at a customer while casing reads them", true, read != "")
 	r.check("the read matches their temperament", true, read.to_lower().find(civ.temperament) >= 0)
 	r.note("layout %d: %s" % [h.layout_seed, civ.temperament])
+
+
+## Stability (Phase 9): cycle the job board through every target three times
+## (each swap frees one level and builds the next), then check the bank comes
+## back with the same node count and memory hasn't crept up: leaks show here.
+static func _level_soak(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	var board: Node3D = h._job_board
+	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-3.8, 0, 4.0)], 0.4, 10.0)
+	await r.frames(30)
+	var start_level: String = h.level_id
+	var nodes0 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	var mem0 := Performance.get_monitor(Performance.MEMORY_STATIC)
+	var swaps := 0
+	var targets := Levels.available().size()
+	var cycle_mem: Array[float] = []  # static memory after each full cycle
+	var cycles := 4
+	var orphans0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	for i in targets * cycles:
+		var before: String = h.level_id
+		# A new layout respawns the crew by the van: walk back to the board.
+		await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-3.8, 0, 4.0)], 0.4, 10.0)
+		await r.aim_at(board.global_position)
+		var ok := await r.hold("interact", func() -> bool: return h.level_id != before, 4.0)
+		if ok:
+			swaps += 1
+		await r.frames(20)
+		if (i + 1) % targets == 0:
+			cycle_mem.append(Performance.get_monitor(Performance.MEMORY_STATIC))
+	await r.frames(60)
+	r.check("swapped levels through the job board", targets * cycles, swaps)
+	r.check("back on the first target", start_level, h.level_id)
+	var nodes1 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	var mem1 := Performance.get_monitor(Performance.MEMORY_STATIC)
+	r.note("nodes %d -> %d, static memory %.1f -> %.1f MB" % [nodes0, nodes1, mem0 / 1048576.0, mem1 / 1048576.0])
+	r.check("node count back where it was (leaked nodes)", 0, nodes1 - nodes0, absi(nodes1 - nodes0) <= 5)
+	# The first cycle loads every target once (its materials, navmesh, sounds);
+	# after that, growth per cycle is what a leak would look like.
+	var per_cycle := PackedStringArray()
+	for m in cycle_mem:
+		per_cycle.append("%.2f" % (m / 1048576.0))
+	r.note("static memory after each cycle: %s MB" % ", ".join(per_cycle))
+	var slope := (cycle_mem[-1] - cycle_mem[0]) / maxf(1.0, cycle_mem.size() - 1.0) / 1048576.0
+	r.note("growth after the first cycle: %.2f MB per cycle (%d swaps a cycle)" % [slope, targets])
+	r.check("memory growth after the first cycle under 0.5 MB a cycle", "<0.5", snappedf(slope, 0.01), slope < 0.5)
+	var orphans1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	r.check("no orphaned nodes left by the swaps", orphans0, orphans1, orphans1 <= orphans0)
 
 
 static func _play_again(r: ScenarioRunner) -> void:

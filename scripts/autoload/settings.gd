@@ -20,6 +20,7 @@ const DEFAULTS := {
 	"window_mode": "windowed",  # or "fullscreen"
 	"vsync": true,
 	"render_scale": 1.0,
+	"graphics_quality": "high",  # low / medium / high: shadows and anti-aliasing (Phase 9)
 	"max_fps": 0,  # 0 = unlimited
 	"master": 1.0,
 	"sfx": 1.0,
@@ -51,6 +52,7 @@ const RANGES := {
 }
 const CHOICES := {
 	"window_mode": ["windowed", "fullscreen"],
+	"graphics_quality": ["low", "medium", "high"],
 	"voice_mode": ["push_to_talk", "open_mic"],
 	"language": ["auto", "en", "fr", "de", "es", "pt_BR", "zh_CN", "pseudo"],
 	"max_fps": [0, 30, 60, 120, 144, 240],
@@ -125,6 +127,17 @@ static func sanitize(raw: Dictionary) -> Dictionary:
 	return out
 
 
+## Pure: what a graphics quality preset sets (Phase 9). The sun's shadows are
+## the biggest cost on a greybox level; MSAA smooths the box edges.
+static func quality_preset(id: String) -> Dictionary:
+	match id:
+		"low":
+			return {"msaa": Viewport.MSAA_DISABLED, "shadow_size": 1024, "sun_shadows": false}
+		"medium":
+			return {"msaa": Viewport.MSAA_2X, "shadow_size": 2048, "sun_shadows": true}
+	return {"msaa": Viewport.MSAA_4X, "shadow_size": 4096, "sun_shadows": true}
+
+
 # --- Applying -------------------------------------------------------------------------
 
 func apply_all() -> void:
@@ -144,6 +157,12 @@ func apply(key: String) -> void:
 		"render_scale":
 			if is_inside_tree():
 				get_viewport().scaling_3d_scale = v
+		"graphics_quality":
+			if is_inside_tree():
+				var q: Dictionary = quality_preset(v)
+				get_viewport().msaa_3d = q.msaa
+				RenderingServer.directional_shadow_atlas_set_size(q.shadow_size, true)
+				get_tree().call_group("quality_listeners", "apply_quality", q)
 		"ui_scale":
 			if is_inside_tree():
 				get_tree().root.content_scale_factor = v

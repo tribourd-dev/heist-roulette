@@ -25,6 +25,76 @@ Windowed (vsync): bank and casino both **58 fps**. Frame-time p95 22–25 ms, wo
 
 Casino windowed with the greybox ceiling: 59 fps, frame avg 16.95 ms, p95 21.9 ms, worst 32 ms (the first second). That's no measurable change from the 58 fps baseline.
 
+## Phase 9 baseline (2026-11-29): `tools/bench.sh`
+
+**Machine:**
+- CPU: AMD Ryzen 7 3700X (Godot reports 8 threads).
+- GPU: NVIDIA GeForce RTX 2060.
+- Software: Windows 10, Godot 4.7.2 stable, Forward+.
+- Window: 1280×720, vsync on, render scale 100%, graphics quality High (4× MSAA, 4096 shadow atlas).
+
+**Method:** seed 0, Normal, no saboteur, 10 s after a 2 s warm-up. This is an **idle host**: one player, no clients, no alarm or chase. Headless runs park the player on the street; the windowed run stands in the bank hall, so the two aren't comparable.
+- Headless frame times are a fixed step, so the probe prints "n/a" for them.
+- Godot refreshes the process and physics monitors about once a second, so read the **averages**: the p95 and max values are coarse.
+
+| Run | Process ms avg / p95 | Physics ms avg / p95 | Nodes | Memory |
+|---|---|---|---|---|
+| Bank, headless | 0.58 / 0.96 | 0.68 / 0.80 | 800 | 83 MB |
+| Jewellers, headless | 0.55 / 1.15 | 0.72 / 0.89 | — | — |
+| Casino, headless | 0.55 / 1.10 | 0.72 / 0.89 | — | — |
+| Depot, headless | 0.51 / 1.03 | 0.62 / 0.70 | 813 | 92 MB |
+| Training, headless | 0.55 / 1.41 | 0.41 / 0.57 | — | — |
+| **Bank, windowed** | (vsync wait) | 0.88 / 1.20 | 800 | 111 MB RAM, 194 MB video, 251 draw calls |
+
+**Windowed bank:** 59 fps average; frame p95 18.1 ms, p99 29.3 ms (a 1% low of 34 fps); worst 32.6 ms.
+
+**Reading it:**
+- **CPU:** the idle host's simulation (process plus physics averages) is 1.0–1.5 ms across the targets and runs. The host budget is 4 ms (`docs/qa/performance.md`). Nothing calls for pooling or lower update rates on these measurements. A loaded case (alarm, chases, 4 players) hasn't been measured yet.
+- **The 1% low** is the one weak number. On a re-run with timestamps, 12 frames over 25 ms (27–35 ms, about two vblanks) came **spread through the whole run** (0.6 s, 0.9 s, 2.7 s … 9.0 s), not in a burst at the start.
+  - So first-use shader compilation is unlikely: that would cluster early.
+  - Something periodic occasionally pushes a frame over 16.7 ms, or this is vsync pacing.
+  - Not resolved. Next steps: the Godot profiler on this scene, a run with vsync off, and a re-measure with art (#70).
+- **Physics interpolation** (the camera stepping at 60 Hz on high-refresh screens; Phase 5) is **deferred, deliberately**. It's a project-wide switch that interacts with the networked interpolation (`NetInterp`) and every teleport (respawns, scenario moves). Enable it only with a dedicated test pass on a 144 Hz screen.
+
+## Phase 9 stability
+
+`level_soak` cycles the job board through every target three times: 12 level swaps, each one freeing one level and building the next.
+- **Nodes:** 815 before and after, so nothing leaks.
+- **Memory** after each of 4 cycles: 93.02, 93.12, 93.24 and 93.39 MB. That's about **0.12 MB per cycle (about 30 KB per level swap)**: under the 0.5 MB-per-cycle check, but not zero. A session with 100 swaps would add about 3 MB. It's small; I haven't investigated it (candidates: material caches, Label3D fonts).
+- **Orphan nodes:** 0 before and after.
+- **Other checks:**
+  - `random_input`: 40 s of seeded random input, with no errors and no falling out of the world;
+  - the session check: a client dropping mid-heist;
+  - `test_profile.gd`: save corruption recovery.
+
+**Not tested yet:**
+- input device changes;
+- window focus and resolution changes during play (only menus at 3 resolutions);
+- sessions longer than a few minutes.
+
+## Export check (Phase 9)
+
+**What ran:** `godot --headless --export-pack "Windows" build/pcktest/HeistRoulette.pck`, which needs no export templates and produced 13.7 MB.
+- **Contents:** no files from `tests/`, `tools/`, `.smoke/` or `.claude/`.
+- **Dev scripts:** `scripts/dev/` ships, gated by `OS.is_debug_build()` (`test_release_safety.gd`).
+- **Running it** with `--main-pack` hosted and started a heist with no script errors. Steam and Sentry report their native libraries missing and carry on: those libraries sit next to the `.exe` in a full export.
+
+`tools/check_pack.sh` repeats this check on every CI run. It fails if the pack holds `tests/`, `tools/`, `.claude/`, `.smoke/`, GUT, `build/`, a `.env`, or secret-looking text.
+
+**Not verified locally:** a full release `.exe` or `.x86_64` run in release mode. That needs the official export templates, about a 1 GB download, which aren't installed here. The `export` workflow builds them, but it also uploads debug symbols to Sentry, so it wasn't run without the owner's go-ahead.
+
+## Graphics quality (Settings → Video)
+
+| Preset | Sun shadows | Shadow atlas | MSAA |
+|---|---|---|---|
+| Low | off | 1024 | off |
+| Medium | on | 2048 | 2× |
+| High (default) | on | 4096 | 4× |
+
+Low also turns the guards' flashlight shadows off. **The presets' cost hasn't been measured**, and High is the default until a minimum spec is set; with a min-spec machine, consider Medium.
+
+Window mode, v-sync, render scale and the frame-rate cap were already there.
+
 ## Open questions
 
 - No GPU timing, draw-call or VRAM figures yet: greybox only. Repeat once art lands (#70, #118).

@@ -13,6 +13,10 @@ var _t := 0.0
 ## Skip the level build: the navmesh bake shows as one ~15 ms physics frame,
 ## reported for about a second after it (see docs/qa/performance.md).
 var _warmup := 2.0
+## Frames slower than this are listed with their time, to tell a burst at the
+## start (first-use shaders, assets) from a steady rhythm (vsync, the OS).
+const SLOW_MS := 25.0
+var _slow: Array[String] = []
 
 
 static func start(parent: Node, secs: float) -> void:
@@ -28,6 +32,8 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_frame_ms.append(delta * 1000.0)
+	if delta * 1000.0 > SLOW_MS and _slow.size() < 12:
+		_slow.append("%.1fs:%.0fms" % [_t, delta * 1000.0])  # i18n-ignore (dev output)
 	_process_ms.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 	_physics_ms.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 	if _t >= seconds:
@@ -35,16 +41,25 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
-## Average / p95 / worst of a list of milliseconds. Pure.
+## Average / p95 / p99 / worst of a list of milliseconds. Pure. The 1% low
+## frame rate is 1000 / p99.
 static func stats(values: Array[float]) -> Dictionary:
 	if values.is_empty():
-		return {"avg": 0.0, "p95": 0.0, "max": 0.0}
+		return {"avg": 0.0, "p95": 0.0, "p99": 0.0, "max": 0.0}
 	var sorted := values.duplicate()
 	sorted.sort()
 	var total := 0.0
 	for v in values:
 		total += v
-	return {"avg": total / values.size(), "p95": sorted[mini(int(sorted.size() * 0.95), sorted.size() - 1)], "max": sorted[-1]}
+	return {"avg": total / values.size(), "p95": sorted[mini(int(sorted.size() * 0.95), sorted.size() - 1)],
+		"p99": sorted[mini(int(sorted.size() * 0.99), sorted.size() - 1)], "max": sorted[-1]}
+
+
+## The machine and renderer, for the record (Phase 9).
+static func machine() -> String:
+	return "%s · %d threads · %s · %s · Godot %s" % [OS.get_processor_name(), OS.get_processor_count(),  # i18n-ignore (dev output)
+		RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("rendering/renderer/rendering_method", "?"),
+		Engine.get_version_info().string]
 
 
 func report() -> String:
@@ -57,6 +72,17 @@ func report() -> String:
 	var f := stats(_frame_ms)
 	var pr := stats(_process_ms)
 	var ph := stats(_physics_ms)
-	return "[perf] %s\n[perf] frames=%d  frame ms avg %.2f p95 %.2f max %.2f  (%.0f fps)\n[perf] process ms avg %.2f p95 %.2f max %.2f | physics ms avg %.2f p95 %.2f max %.2f\n[perf] nodes=%d objects=%d" % [  # i18n-ignore (dev output)
-		what, _frame_ms.size(), f.avg, f.p95, f.max, 1000.0 / maxf(f.avg, 0.001), pr.avg, pr.p95, pr.max, ph.avg, ph.p95, ph.max,
-		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT))]
+	# Headless: the frame time is a fixed step and the render monitors are 0, so
+	# only the CPU side means anything. Godot refreshes the process and physics
+	# monitors about once a second, so their p95/max over a 10 s run are coarse:
+	# read the averages.
+	var headless := DisplayServer.get_name() == "headless"
+	var frame_line := "frame n/a (headless)" if headless else "frame ms avg %.2f p95 %.2f p99 %.2f max %.2f  (%.0f fps, 1%% low %.0f)  slow frames: %s" % [  # i18n-ignore (dev output)
+		f.avg, f.p95, f.p99, f.max, 1000.0 / maxf(f.avg, 0.001), 1000.0 / maxf(f.p99, 0.001), ", ".join(_slow) if not _slow.is_empty() else "none"]
+	var gpu_line := "" if headless else " video %.1f MB draw calls %d" % [  # i18n-ignore (dev output)
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))]
+	return "[perf] %s\n[perf] frames=%d  %s\n[perf] process ms avg %.2f p95 %.2f max %.2f | physics ms avg %.2f p95 %.2f max %.2f\n[perf] nodes=%d objects=%d orphans=%d memory %.1f MB%s\n[perf] machine %s" % [  # i18n-ignore (dev output)
+		what, _frame_ms.size(), frame_line, pr.avg, pr.p95, pr.max, ph.avg, ph.p95, ph.max,
+		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, gpu_line, machine()]

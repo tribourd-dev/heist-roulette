@@ -82,6 +82,7 @@ func _graphics_tab() -> Control:
 	_choice(g, "Language", "language", langs, lang_labels)
 	_choice(g, "Window", "window_mode", ["windowed", "fullscreen"], [tr("Windowed"), tr("Fullscreen")])
 	_check(g, "V-sync", "vsync")
+	_choice(g, "Graphics quality", "graphics_quality", ["low", "medium", "high"], [tr("Low"), tr("Medium"), tr("High")])
 	_slider(g, "Render scale", "render_scale", 0.5, 1.0, 0.05, "%d%%", 100.0)
 	_choice(g, "Frame rate cap", "max_fps", [0, 30, 60, 120, 144, 240], [tr("Unlimited"), "30", "60", "120", "144", "240"])
 	return g

@@ -807,6 +807,10 @@ msgstr ""
 msgid "Graphics"
 msgstr ""
 
+#: scripts/ui/settings_menu.gd
+msgid "Graphics quality"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Guard"
 msgstr ""
@@ -875,6 +879,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Hey, you!"
+msgstr ""
+
+#: scripts/ui/settings_menu.gd
+msgid "High"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1183,6 +1191,10 @@ msgstr ""
 msgid "Lost connection to the host."
 msgstr ""
 
+#: scripts/ui/settings_menu.gd
+msgid "Low"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "Lumière Jewellers"
 msgstr ""
@@ -1249,6 +1261,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Mastermind"
+msgstr ""
+
+#: scripts/ui/settings_menu.gd
+msgid "Medium"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
