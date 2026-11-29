@@ -80,6 +80,8 @@ var casing_enabled := false
 const MASK_TIME := 1.0
 const TRESPASS_RATE := 0.5
 const SNOOPING_ALARM_TEXT := "A guard caught someone snooping!"
+## Security tapes (#203): players whose face a camera recorded while unmasked. Synced.
+var taped_ids := PackedInt32Array()
 var escaped_ids := PackedInt32Array()
 var alarm_reason := ""
 var result_text := ""
@@ -132,7 +134,7 @@ func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
 	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
-		".:cuffed_ids", ".:unmasked_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
+		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
 
@@ -181,6 +183,46 @@ func spot_factor(p: Node3D) -> float:
 	if level != null and level.is_restricted(p.global_position):
 		return TRESPASS_RATE
 	return 0.0
+
+
+## Security tapes (#203): is `peer`'s face on the tapes?
+func is_taped(peer: int) -> bool:
+	return peer in taped_ids
+
+
+## The level's tape recorder, or null (the training warehouse has none).
+func get_tape_recorder():
+	var r = level.obstacles.get("tapes") if level != null else null
+	return r if r != null and is_instance_valid(r) else null
+
+
+## Host: a camera saw unmasked `peer`. Recorded unless the tapes are gone.
+func record_face(peer: int) -> void:
+	if not multiplayer.is_server() or not is_active() or is_taped(peer):
+		return
+	var rec = get_tape_recorder()
+	if rec == null or not rec.recording():
+		return
+	taped_ids.append(peer)
+	heist_event.emit("face_taped", {"id": peer})
+	print("[heist] %s is on the security tapes" % peer)
+
+
+## Host: `by` took the tapes. Every recorded face goes with them.
+func take_tapes(by: int) -> void:
+	if not multiplayer.is_server():
+		return
+	taped_ids = PackedInt32Array()
+	heist_event.emit("tapes_taken", {"by": by})
+
+
+## Extra HUD banner lines for `peer` from the heist's add-ons (tapes, the
+## negotiator, surprises): each module adds its own.
+func banner_extras(peer: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	if is_taped(peer) and is_active():
+		out.append(tr("Your face is on the security tapes — take them before you leave"))
+	return out
 
 
 ## Any peer: put my mask on (after holding the key MASK_TIME). One-way.
@@ -812,6 +854,7 @@ func reset_state() -> void:
 	cash = 0
 	cuffed_ids = PackedInt32Array()
 	unmasked_ids = PackedInt32Array()
+	taped_ids = PackedInt32Array()
 	escaped_ids = PackedInt32Array()
 	effects = []
 	alarm_reason = ""

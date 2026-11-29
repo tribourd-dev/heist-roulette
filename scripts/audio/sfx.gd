@@ -55,6 +55,8 @@ const EVENTS := {
 	"safe_opened_by_keyholder": {"sound": "safe_open", "at": "by"},
 	"smoke_used": {"sound": "smoke_hiss", "at": "by"},
 	"takedown": {"sound": "takedown_thud", "at": "by"},
+	"face_taped": {"sound": "", "at": ""},
+	"tapes_taken": {"sound": "tape_eject", "at": "by"},
 	"tased": {"sound": "taser_zap", "at": "by"},
 	"teller_grabbed": {"sound": "teller_gasp", "at": "by"},
 	"tool_dropped": {"sound": "tool_drop", "at": "by"},

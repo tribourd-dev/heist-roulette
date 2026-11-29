@@ -109,6 +109,8 @@ func build_target() -> void:
 
 	# The security panel (laptop): cameras off *and* the count room's lasers.
 	_add_obstacle("panel", "SecurityPanel", Vector3(-11.5, 1.3, -23.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
+	# Security tapes (#203): the recorder by the panel.
+	_add_tape_recorder(Vector3(-14.5, 0.6, -23.5), Vector3(1.0, 1.2, 0.6))
 	# The lasers across the count room, between the door and the carts.
 	_add_laser_grid("CountLasers", AABB(Vector3(1.5, 0, -19.5), Vector3(15, 3, 1.2)))
 

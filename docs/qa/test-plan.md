@@ -168,6 +168,11 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **CAS-05** — Hold X 1 s: the mask appears for everyone, the banner turns to STEALTH, and a guard who sees you gets suspicious as usual.
 - **CAS-06** — Play again: everyone unmasked again. The tutorial and `--dev-*-run` start masked.
 
+### 3.19 Robbery extras (#203–#207)
+- **TAP-01** — Unmasked, walk past a camera: the banner says your face is on the security tapes. Masked: no.
+- **TAP-02** — Masked, hold E on the tape recorder by the security panel 2.5 s: "TAPES TAKEN", the banner line goes away.
+- **TAP-03** — Escape with your face on tape: the results show "Your face is on the security tapes" taking half your cut.
+
 ## 4. Release regression checklist
 
 About 30 minutes, 3 people on LAN, before any build leaves the team. Tick every box or file a bug.

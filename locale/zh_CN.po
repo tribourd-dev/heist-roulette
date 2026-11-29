@@ -400,6 +400,9 @@ msgstr "与团伙一起逃脱 25 次。"
 msgid "Escape with the crew."
 msgstr "与团伙一起逃脱。"
 
+msgid "Escape with your face still on the security tapes."
+msgstr ""
+
 msgid "Escape without the alarm ever going off."
 msgstr "在警报从未响起的情况下逃脱。"
 
@@ -835,6 +838,9 @@ msgstr "确保门卡克隆器永远拿不到卡。"
 msgid "Make sure the pay phone stays connected."
 msgstr ""
 
+msgid "Make sure the security tapes stay behind."
+msgstr ""
+
 msgid "Make sure the spreader stays in the van."
 msgstr "确保扩张器留在货车上。"
 
@@ -1144,6 +1150,9 @@ msgstr "内鬼获胜"
 msgid "SAFE — in the manager's office"
 msgstr "保险箱——在经理办公室里"
 
+msgid "SECURITY TAPES"
+msgstr ""
+
 msgid "SETTINGS"
 msgstr "设置"
 
@@ -1291,6 +1300,9 @@ msgstr "刷克隆的门卡"
 msgid "System default"
 msgstr "系统语言"
 
+msgid "TAPES TAKEN"
+msgstr ""
+
 msgid "THE JOB"
 msgstr "本次行动"
 
@@ -1336,6 +1348,12 @@ msgid "Take something out of a teammate's hands."
 msgstr "从队友手里拿走某样东西。"
 
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
+msgstr ""
+
+msgid "Take the security tapes"
+msgstr ""
+
+msgid "Take the security tapes."
 msgstr ""
 
 #, c-format
@@ -1679,6 +1697,12 @@ msgstr "你的分成（被落下：一半）"
 
 msgid "Your cut of the take"
 msgstr "你的赃款分成"
+
+msgid "Your face is on the security tapes"
+msgstr ""
+
+msgid "Your face is on the security tapes — take them before you leave"
+msgstr ""
 
 msgid "Your game version doesn't match the host's"
 msgstr "你的游戏版本与房主的不一致"

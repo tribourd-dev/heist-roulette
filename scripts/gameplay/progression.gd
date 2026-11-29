@@ -13,6 +13,8 @@ const SABOTEUR_WIN := 6000
 const SABOTEUR_LOSS := 1500
 const JOB_DONE := 500
 const LEFT_BEHIND_SHARE := 0.5
+## Security tapes (#203): a taped face loses this share of their cut.
+const TAPE_SHARE := 0.5
 const MAX_PAYOUT := 25000
 const ROUND_TO := 10
 
@@ -47,6 +49,8 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 			var take := int(share) / ROUND_TO * ROUND_TO
 			if take > 0:
 				lines.append([I18n.pack("Your cut of the take") if escaped else I18n.pack("Your cut (left behind: half)"), take])
+				if ctx.get("taped", false):
+					lines.append([I18n.pack("Your face is on the security tapes"), -(int(take * TAPE_SHARE) / ROUND_TO * ROUND_TO)])
 		won = ctx.get("state", -1) == STATE_ESCAPED and escaped
 		var obj: String = ctx.get("objective_id", "")
 		if obj != "" and ctx.get("objective_done", false):

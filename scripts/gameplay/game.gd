@@ -258,6 +258,7 @@ func _banner_text(my_id: int) -> String:
 	if _heist.get_hostages() != null and _heist.get_hostages().hostage_bonus > 0.0:
 		parts.append(tr("Hostages: +%d s") % int(_heist.get_hostages().hostage_bonus))
 	lines.append("   ·   ".join(parts))
+	lines.append_array(_heist.banner_extras(my_id))  # tapes, negotiator, surprises
 	if _heist.is_cuffed(my_id):
 		lines.append(tr("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)"))
 	else:
