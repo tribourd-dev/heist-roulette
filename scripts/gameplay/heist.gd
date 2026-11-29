@@ -231,9 +231,17 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	if not is_active() or is_cuffed(peer) or target == "":
 		return {}
 	if target == "vault":
-		return {} if vault_open else {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME}
+		if vault_open:
+			return {}
+		# The clean way in needs the drill (#43); the dirty way is the teller (teller.gd).
+		if carried_tool(peer) != "drill":
+			return {"prompt": "Needs a thermal drill", "time": 0.0, "info_only": true}
+		return {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME}
 	if target == "panel":
-		# Works both ways: anyone can turn the cameras back on (a deniable sabotage).
+		# Needs the laptop, both ways: anyone holding it can turn the cameras back on
+		# (a deniable sabotage).
+		if carried_tool(peer) != "laptop":
+			return {"prompt": "Needs a laptop", "time": 0.0, "info_only": true}
 		var prompt := "Disable security cameras" if cameras_on else "Turn security cameras back on"
 		return {"prompt": prompt, "time": PANEL_HACK_TIME}
 	if target == "van":
@@ -271,8 +279,9 @@ func request_interact(target: String) -> void:
 		return
 	var sender := _sender()
 	var p := get_player(sender)
-	if p == null or get_interaction(target, sender).is_empty():
-		return
+	var info := get_interaction(target, sender)
+	if p == null or info.is_empty() or info.get("info_only", false):
+		return  # nothing to do, or just a hint like "Needs a thermal drill"
 	var target_pos = _target_position(target)
 	if target_pos == null or _flat_dist(p.global_position, target_pos) > INTERACT_RANGE + 1.0:
 		return

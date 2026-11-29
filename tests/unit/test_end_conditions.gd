@@ -155,6 +155,9 @@ func test_van_refuses_without_secured_loot() -> void:
 
 
 func test_panel_toggles_both_ways() -> void:
+	for t in heist.get_tools():
+		if t.tool_id == "laptop":
+			t.carried_by = A  # the panel needs the laptop (#43)
 	assert_eq(heist.get_interaction("panel", A).get("prompt"), "Disable security cameras")
 	heist.cameras_on = false
 	assert_eq(heist.get_interaction("panel", A).get("prompt"), "Turn security cameras back on")
