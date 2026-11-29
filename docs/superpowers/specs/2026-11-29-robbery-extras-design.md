@@ -45,7 +45,7 @@ Not in this batch: **staff disguises** [call]. The keycard cloner and casing alr
 
 - One surprise per real heist **[call]**, picked at random when the heist starts, and fired between 45 and 120 s into it while the crew is still sneaking. If the alarm is already on, it's skipped. Banner for 6 s, then a HUD line while it lasts.
   - **Patrol car** (30 s): "A patrol car is cruising past." If the alarm goes off during it, the police arrive in half the usual time.
-  - **Cash delivery**: "A courier dropped off a cash bag." A $3,000 loot bag appears just inside the entrance, free to take.
+  - **Power flicker** (15 s): "Power flicker: the cameras are down." Every camera goes dark, like the jammer. (Replaces a planned "cash delivery" bag: an extra hidden loot item on every level would have shifted loot counts and the most-valuable-bag objective.)
   - **Shift change** (20 s): "Shift change: the guards are distracted." Guards build suspicion at half rate.
 - Lives in `scripts/gameplay/surprises.gd`. Events `surprise {id}`. Off for dev runs and the tutorial (they need fixed timing).
 

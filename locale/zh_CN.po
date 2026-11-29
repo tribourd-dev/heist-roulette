@@ -75,6 +75,9 @@ msgstr ""
 msgid "A hydraulic spreader opens it quietly"
 msgstr "液压扩张器可以悄悄打开"
 
+msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
+msgstr ""
+
 msgid "A security camera spotted the crew!"
 msgstr "监控摄像头发现了团伙！"
 
@@ -1109,6 +1112,9 @@ msgstr "警察"
 msgid "Police? There's a robbery!"
 msgstr "警察吗？这里有抢劫！"
 
+msgid "Power flicker: the cameras are down"
+msgstr ""
+
 msgid "Practice Warehouse"
 msgstr "训练仓库"
 
@@ -1281,6 +1287,9 @@ msgstr "发送崩溃报告"
 
 msgid "Settings"
 msgstr "设置"
+
+msgid "Shift change: the guards are distracted"
+msgstr ""
 
 msgid "Shots fired!"
 msgstr ""

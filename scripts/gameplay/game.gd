@@ -105,6 +105,7 @@ func _on_session_started() -> void:
 		# Casing (masks off at the start) for real heists, not dev runs or the tutorial.
 		_heist.casing_enabled = not (Network.dev_tutorial or Network.dev_heist_run or Network.dev_tools_run
 			or Network.dev_stealth_run or Network.dev_restraint_run)
+		_heist.surprises_enabled = _heist.casing_enabled  # mid-heist surprises (#207): same sessions
 		if Network.dev_tutorial:
 			var tut := Tutorial.start(self, _heist)  # the training heist (#152)
 			if Network.dev_tutorial_run:

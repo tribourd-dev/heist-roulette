@@ -94,6 +94,10 @@ msgstr ""
 msgid "A hydraulic spreader opens it quietly"
 msgstr ""
 
+#: scripts/gameplay/surprises.gd
+msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
+msgstr ""
+
 #: scripts/gameplay/security_camera.gd
 #: scripts/gameplay/tutorial.gd
 msgid "A security camera spotted the crew!"
@@ -1465,6 +1469,10 @@ msgstr ""
 msgid "Police? There's a robbery!"
 msgstr ""
 
+#: scripts/gameplay/surprises.gd
+msgid "Power flicker: the cameras are down"
+msgstr ""
+
 #: scripts/levels/training_level.gd
 msgid "Practice Warehouse"
 msgstr ""
@@ -1693,6 +1701,10 @@ msgstr ""
 #: scripts/ui/main_menu.gd
 #: scripts/ui/pause_menu.gd
 msgid "Settings"
+msgstr ""
+
+#: scripts/gameplay/surprises.gd
+msgid "Shift change: the guards are distracted"
 msgstr ""
 
 #: scripts/gameplay/weapons.gd
