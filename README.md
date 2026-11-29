@@ -38,7 +38,8 @@ Click into the window, then:
 | **E (hold)** | Use: pick up a tool or loot, crack the vault (drill), work the security panel (laptop), open the office door (lockpicks, or break it loudly), jam a camera (jammer), grab and escort the teller (keep holding), grab, tie up or untie a civilian, free a caught teammate, leave in the van |
 | **G** | Drop what you're holding (a tool, loot or a dragged hostage: one hand) |
 | **Q** | Throw what you're holding where you're looking (it lands as a dropped bag; landing in the green zone doesn't secure it) |
-| **T (hold)** | Drag a tied civilian or tied teammate (G puts them down), or take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
+| **F (hold)** | Take down a guard or civilian, empty-handed: from behind and unseen it's silent (1.5 s); otherwise it's loud (0.5 s) and nearby guards come to look. They're out cold for 45 s (a guard who wakes calls it in): tie them (E) to keep them out |
+| **T (hold)** | Drag a tied civilian, an out-cold or tied guard, or a tied teammate (G puts them down), or take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
 | Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
 | Esc | Pause (Resume / **Locker** at staging: buy and equip cosmetics / Leave game) |
 

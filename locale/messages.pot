@@ -48,6 +48,10 @@ msgid "A glass cutter opens it quietly"
 msgstr ""
 
 #: scripts/gameplay/guard.gd
+msgid "A guard came round and called it in!"
+msgstr ""
+
+#: scripts/gameplay/guard.gd
 msgid "A guard spotted the crew!"
 msgstr ""
 
@@ -87,6 +91,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Agent of Chaos"
+msgstr ""
+
+#: scripts/gameplay/guard.gd
+msgid "An untied guard raised the alarm!"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -524,6 +532,10 @@ msgstr ""
 msgid "Free teammate"
 msgstr ""
 
+#: scripts/gameplay/takedowns.gd
+msgid "From behind, unseen, it's silent"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Fullscreen"
 msgstr ""
@@ -730,6 +742,11 @@ msgstr ""
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Hold {interact} — %s"
+msgstr ""
+
+#: scripts/gameplay/player.gd
+#, c-format
+msgid "Hold {takedown} — %s"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -1287,6 +1304,11 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 #, c-format
+msgid "Press {takedown} — %s"
+msgstr ""
+
+#: scripts/gameplay/player.gd
+#, c-format
 msgid "Press {take} — %s"
 msgstr ""
 
@@ -1584,6 +1606,7 @@ msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill �
 msgstr ""
 
 #: scripts/gameplay/civilian.gd
+#: scripts/gameplay/guard.gd
 msgid "TIED"
 msgstr ""
 
@@ -1613,6 +1636,14 @@ msgstr ""
 msgid "Take a loot bag from a teammate."
 msgstr ""
 
+#: scripts/gameplay/takedowns.gd
+msgid "Take down (loud)"
+msgstr ""
+
+#: scripts/gameplay/takedowns.gd
+msgid "Take down quietly"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Take something out of a teammate's hands."
 msgstr ""
@@ -1624,6 +1655,14 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Take their %s"
+msgstr ""
+
+#: scripts/gameplay/takedowns.gd
+msgid "Taking them down (loud)…"
+msgstr ""
+
+#: scripts/gameplay/takedowns.gd
+msgid "Taking them down…"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -2045,6 +2084,11 @@ msgstr ""
 #: scripts/autoload/profile.gd
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
+msgstr ""
+
+#: scripts/gameplay/civilian.gd
+#: scripts/gameplay/guard.gd
+msgid "Zzz"
 msgstr ""
 
 #: scripts/ui/captions.gd

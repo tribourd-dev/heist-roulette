@@ -17,7 +17,7 @@ extends CharacterBody3D
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
-enum CState { IDLE, WITNESS, RUN, PANIC, HELD, TIED }
+enum CState { IDLE, WITNESS, RUN, PANIC, HELD, TIED, OUT }
 
 const VIEW_RANGE := 9.0
 const VIEW_HALF_ANGLE := 35.0
@@ -38,6 +38,9 @@ var color := Color(0.55, 0.45, 0.35)
 var role_name := "civilian"
 ## Staff carry keycards: the keycard cloner can copy theirs (M9).
 var staff := false
+## Out cold after a takedown (#184): seconds left (synced through cstate OUT).
+var down_left := 0.0
+
 ## A training mannequin (#151): can be grabbed, tied and dragged, but never
 ## notices, reports or panics.
 var inert := false
@@ -116,6 +119,7 @@ func reset() -> void:
 	cstate = CState.IDLE
 	witness = 0.0
 	reporting_on = 0
+	down_left = 0.0
 	_noticed.clear()
 	_wp = 0
 	_pause = 0.0
@@ -161,6 +165,18 @@ func follow(leader: Vector3, delta: float) -> void:
 		global_position += step
 
 
+## Host: knocked out for `seconds`. Out cold, they can't witness or report.
+func knock_out(seconds: float) -> void:
+	cstate = CState.OUT
+	down_left = seconds
+	witness = 0.0
+	velocity = Vector3.ZERO
+
+
+func is_out() -> bool:
+	return cstate == CState.OUT
+
+
 func is_restrained() -> bool:
 	return cstate == CState.HELD or cstate == CState.TIED
 
@@ -182,6 +198,11 @@ func _physics_process(delta: float) -> void:
 
 ## One host tick, given who (if anyone) they can see acting right now.
 func _think(delta: float, seen: int) -> void:
+	if cstate == CState.OUT:
+		down_left = maxf(0.0, down_left - delta)
+		if down_left <= 0.0:
+			_let_go()  # comes round: runs for help (or panics in the alarm)
+		return
 	if is_restrained() or inert:
 		velocity = Vector3.ZERO
 		return
@@ -233,11 +254,18 @@ func _wander(delta: float) -> void:
 func _run_to_guard(delta: float) -> void:
 	var guard: Node3D = null
 	var best := INF
+	var any_guards := false
 	for g in heist.level.guards:
+		any_guards = true
+		if g.has_method("is_out") and g.is_out():
+			continue  # out cold or tied: no help
 		var d: float = global_position.distance_to(g.global_position)
 		if d < best:
 			best = d
 			guard = g
+	if guard == null and any_guards:
+		cstate = CState.PANIC  # nobody left to tell
+		return
 	if guard == null or Vector2(global_position.x - guard.global_position.x,
 			global_position.z - guard.global_position.z).length() <= REPORT_RANGE:
 		heist.heist_event.emit("civilian_reported", {"civilian": str(name), "on": reporting_on})
@@ -268,6 +296,22 @@ func _face(point: Vector3, delta: float) -> void:
 	if Vector2(d.x, d.z).length() < 0.01:
 		return
 	rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-8.0 * delta))
+
+
+## Can they see `point` right now (in their cone and range, nothing solid or
+## smoky in the way)? Host. Used for takedowns they'd witness and bodies.
+func can_see_point(point: Vector3) -> bool:
+	if not is_inside_tree():
+		return false
+	var eye := global_position + Vector3(0, 1.6, 0)
+	var forward := -global_basis.z
+	forward.y = 0.0
+	var to: Vector3 = point - eye
+	if to.length() > VIEW_RANGE or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+		return false
+	if heist != null and heist.smoke_blocks(eye, point):
+		return false
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, 1)).is_empty()
 
 
 ## Peer id of a crew member acting in their view cone, with nothing solid in the way; 0 if none.
@@ -306,7 +350,7 @@ func _process(_delta: float) -> void:
 		if not s.is_empty():
 			position = s.pos
 			rotation.y = s.yaw
-	var cower := cstate == CState.PANIC or cstate == CState.TIED
+	var cower := cstate == CState.PANIC or cstate == CState.TIED or cstate == CState.OUT
 	_body.scale.y = 0.6 if cower else 1.0
 	_body.position.y = 0.85 * _body.scale.y
 	match cstate:
@@ -319,6 +363,9 @@ func _process(_delta: float) -> void:
 		CState.PANIC:
 			_label.text = "×"
 			_label.modulate = Color(0.8, 0.8, 1.0)
+		CState.OUT:
+			_label.text = "Zzz"
+			_label.modulate = Color(0.8, 0.85, 1.0)
 		CState.TIED:
 			_label.text = "TIED"
 			_label.modulate = Color(1, 0.6, 0.3)

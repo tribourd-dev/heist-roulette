@@ -95,6 +95,15 @@ static func follow_step(pos: Vector3, leader: Vector3, delta: float) -> Vector3:
 # --- Interaction provider (E) -------------------------------------------------------------
 
 func get_interaction(target: String, peer: int) -> Dictionary:
+	if heist != null and heist.is_active() and target.begins_with("guard:") and _free(peer):
+		var g := _guard(target.substr(6))
+		if g == null or drags.values().has(target):
+			return {}
+		if g.tied:
+			return {"prompt": "Untie them", "time": UNTIE_TIME, "hold_action": "untie_guard:" + g.name}
+		if g.is_down():
+			return {"prompt": "Tie them up", "time": TIE_TIME, "hold_action": "tie_guard:" + g.name}
+		return {}
 	if heist == null or not heist.is_active() or not target.begins_with("civ:") or not _free(peer):
 		return {}
 	var civ := _civ(target.substr(4))
@@ -111,7 +120,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	match civ.cstate:
 		Civilian.CState.TIED:
 			return {"prompt": "Untie them", "time": UNTIE_TIME, "hold_action": "untie_civ:" + civ.name}
-		Civilian.CState.HELD, Civilian.CState.PANIC:
+		Civilian.CState.HELD, Civilian.CState.PANIC, Civilian.CState.OUT:
 			return {"prompt": "Tie them up", "time": TIE_TIME, "hold_action": "tie_civ:" + civ.name}
 	if dragging(peer) != "":
 		return {}
@@ -130,8 +139,10 @@ func hold_status(peer: int) -> Dictionary:
 			return {"prompt": "Grabbing…", "progress": a[2]}
 		"tie_civ":
 			return {"prompt": "Tying them up…", "progress": a[2]}
-		"untie_civ":
+		"untie_civ", "untie_guard":
 			return {"prompt": "Untying…", "progress": a[2]}
+		"tie_guard":
+			return {"prompt": "Tying them up…", "progress": a[2]}
 	return {}
 
 
@@ -175,7 +186,11 @@ func get_drag(target: String, peer: int) -> Dictionary:
 		return {}
 	if target.begins_with("civ:"):
 		var civ := _civ(target.substr(4))
-		if civ == null or civ.cstate != Civilian.CState.TIED:
+		if civ == null or not (civ.cstate == Civilian.CState.TIED or civ.cstate == Civilian.CState.OUT):
+			return {}
+	elif target.begins_with("guard:"):
+		var g := _guard(target.substr(6))
+		if g == null or not g.is_out():
 			return {}
 	elif target.begins_with("player:"):
 		var id := target.substr(7).to_int()
@@ -210,6 +225,11 @@ func _start(actor: int, kind: String) -> void:
 		return  # busy grabbing or tying a player
 	var parts := kind.split(":", true, 1)
 	if parts.size() != 2:
+		return
+	if parts[0] in ["tie_guard", "untie_guard"]:
+		var g := _guard(parts[1])
+		if g != null and get_interaction("guard:" + g.name, actor).get("hold_action", "") == kind:
+			_active[actor] = {"kind": parts[0], "civ": g.name, "guard": true, "t": 0.0, "done": false}
 		return
 	var civ := _civ(parts[1])
 	if civ == null:
@@ -254,6 +274,8 @@ func _host_step(delta: float) -> void:
 
 ## One tick of a hold. False when it's over (refused, out of range, finished).
 func _step_action(actor: int, a: Dictionary, delta: float) -> bool:
+	if a.get("guard", false):
+		return _step_guard_action(actor, a, delta)
 	var civ := _civ(a.civ)
 	var p: Node3D = heist.get_player(actor)
 	if civ == null or p == null or not _free(actor):
@@ -276,7 +298,7 @@ func _step_action(actor: int, a: Dictionary, delta: float) -> bool:
 			return true
 		"tie_civ":
 			var can_tie: bool = (civ.cstate == Civilian.CState.HELD and _holder_of(civ) != actor) \
-				or civ.cstate == Civilian.CState.PANIC
+				or civ.cstate == Civilian.CState.PANIC or civ.cstate == Civilian.CState.OUT
 			if dist > ACTION_RANGE or not can_tie:
 				return false
 			a.t += delta
@@ -322,10 +344,17 @@ func _step_drags(delta: float) -> void:
 			continue
 		if target.begins_with("civ:"):
 			var civ := _civ(target.substr(4))
-			if civ == null or civ.cstate != Civilian.CState.TIED or _flat(p.global_position, civ.global_position) > BREAK_RANGE + 2.0:
+			if civ == null or not (civ.cstate == Civilian.CState.TIED or civ.cstate == Civilian.CState.OUT) \
+					or _flat(p.global_position, civ.global_position) > BREAK_RANGE + 2.0:
 				stop_drag(dragger)
 				continue
 			civ.follow(p.global_position, delta)
+		elif target.begins_with("guard:"):
+			var g := _guard(target.substr(6))
+			if g == null or not g.is_out() or _flat(p.global_position, g.global_position) > BREAK_RANGE + 2.0:
+				stop_drag(dragger)
+				continue
+			g.follow(p.global_position, delta)
 		else:
 			var id := target.substr(7).to_int()
 			var r := _restraints()
@@ -358,7 +387,7 @@ func _publish_actions() -> void:
 	var out := {}
 	for actor in _active:
 		var a: Dictionary = _active[actor]
-		var total := GRAB_TIME if a.kind == "grab_civ" else (TIE_TIME if a.kind == "tie_civ" else UNTIE_TIME)
+		var total := GRAB_TIME if a.kind == "grab_civ" else (TIE_TIME if a.kind in ["tie_civ", "tie_guard"] else UNTIE_TIME)
 		out[actor] = [a.kind, a.civ, 1.0 if a.done else clampf(a.t / total, 0.0, 1.0)]
 	if out != actions:
 		actions = out
@@ -371,6 +400,32 @@ func _civ(n: String) -> Civilian:
 		if is_instance_valid(c) and c.name == n:
 			return c
 	return null
+
+
+func _guard(n: String) -> Node3D:
+	if heist == null or heist.get("level") == null:
+		return null
+	for g in heist.level.guards:
+		if is_instance_valid(g) and g.name == n:
+			return g
+	return null
+
+
+## Tie or untie an out-cold / tied guard (one person, like a cowering civilian).
+func _step_guard_action(actor: int, a: Dictionary, delta: float) -> bool:
+	var g := _guard(a.civ)
+	var p: Node3D = heist.get_player(actor)
+	if g == null or p == null or not _free(actor) or _flat(p.global_position, g.global_position) > ACTION_RANGE:
+		return false
+	var ok: bool = (g.is_down() and not g.tied) if a.kind == "tie_guard" else g.tied
+	if not ok:
+		return false
+	a.t += delta
+	if a.t < (TIE_TIME if a.kind == "tie_guard" else UNTIE_TIME):
+		return true
+	g.set_tied(a.kind == "tie_guard")
+	heist.heist_event.emit("guard_tied" if a.kind == "tie_guard" else "guard_untied", {"by": actor, "guard": str(g.name)})
+	return false
 
 
 ## Who is holding (a finished grab) this civilian, or 0.

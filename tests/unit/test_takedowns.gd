@@ -1,0 +1,218 @@
+extends GutTest
+## Takedowns (#184): silent from behind or loud from anywhere; out cold, then
+## awake (a guard calls it in); tie to keep them out; drag to hide them.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+
+
+class FakePlayer extends Node3D:
+	func respawn(pos: Vector3) -> void:
+		global_position = pos
+
+
+var heist
+var me: Node3D
+var tds: Takedowns
+var guard: Node3D
+var other_guard: Node3D
+
+
+func before_each() -> void:
+	heist = HeistScript.new()
+	add_child_autofree(heist)
+	heist.players_root = Node3D.new()
+	add_child_autofree(heist.players_root)
+	me = FakePlayer.new()
+	me.name = str(multiplayer.get_unique_id())
+	heist.players_root.add_child(me)
+	heist.reset_state()
+	heist.start_heist()
+	tds = heist.get_takedowns()
+	for g in heist._guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c in heist.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	guard = heist._guards[0]
+	other_guard = heist._guards[1]
+	guard.global_position = Vector3(-5, 0, -3)
+	guard.rotation.y = 0.0  # facing -z
+	other_guard.global_position = Vector3(-14, 0, -20)
+	heist._guards[2].global_position = Vector3(14, 0, -20)
+
+
+func _id() -> int:
+	return me.name.to_int()
+
+
+func _target() -> String:
+	return "guard:" + guard.name
+
+
+func _behind() -> void:
+	me.global_position = guard.global_position + Vector3(0, 0.1, 1.2)
+
+
+func _in_front() -> void:
+	me.global_position = guard.global_position + Vector3(0, 0.1, -1.2)
+
+
+func _run(seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		tds._host_step(0.1)
+		t += 0.1
+
+
+func test_silent_only_from_behind() -> void:
+	_behind()
+	assert_eq(tds.get_takedown(_target(), _id()).kind, "silent")
+	_in_front()
+	var info := tds.get_takedown(_target(), _id())
+	assert_eq(info.kind, "brute", "seen: only the loud way")
+	assert_eq(info.hint, "From behind, unseen, it's silent")
+
+
+func test_suspicious_guard_cant_be_taken_quietly() -> void:
+	_behind()
+	guard.suspicion = 0.6
+	assert_eq(tds.get_takedown(_target(), _id()).kind, "brute")
+
+
+func test_needs_empty_hands_and_range() -> void:
+	_behind()
+	heist.get_tools()[0].carried_by = _id()
+	assert_eq(tds.get_takedown(_target(), _id()), {}, "hands full")
+	heist.get_tools()[0].carried_by = 0
+	me.global_position = guard.global_position + Vector3(0, 0.1, 2.5)
+	assert_eq(tds.get_takedown(_target(), _id()), {}, "too far")
+
+
+func test_no_takedowns_on_guards_in_the_alarm() -> void:
+	_behind()
+	heist.raise_alarm("test")
+	assert_eq(tds.get_takedown(_target(), _id()), {})
+	var civ: Civilian = heist.get_civilians()[0]
+	me.global_position = civ.global_position + Vector3(0, 0.1, 1.2)
+	assert_false(tds.get_takedown("civ:" + civ.name, _id()).is_empty(), "civilians still can")
+
+
+func test_silent_takedown_is_quiet() -> void:
+	_behind()
+	other_guard.global_position = guard.global_position + Vector3(6, 0, 0)
+	watch_signals(heist)
+	tds.request_action_start(_target())
+	_run(Takedowns.SILENT_TIME + 0.2)
+	assert_true(guard.is_down())
+	assert_false(other_guard.is_investigating(), "nobody heard")
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["takedown", {"by": _id(), "target": _target(), "silent": true}])
+
+
+func test_silent_fails_if_they_turn_round() -> void:
+	_behind()
+	tds.request_action_start(_target())
+	_run(0.5)
+	guard.rotation.y = PI  # now facing you
+	_run(1.5)
+	assert_false(guard.is_down())
+
+
+func test_brute_force_is_loud() -> void:
+	_in_front()
+	other_guard.global_position = guard.global_position + Vector3(6, 0, 0)
+	tds.request_action_start(_target())
+	_run(Takedowns.BRUTE_TIME + 0.2)
+	assert_true(guard.is_down())
+	assert_true(other_guard.is_investigating(), "heard it")
+
+
+func test_witness_panics_and_runs() -> void:
+	var civ: Civilian = heist.get_civilians()[0]
+	civ.global_position = guard.global_position + Vector3(0, 0, -4)
+	civ.rotation.y = PI  # facing the guard (+z)
+	_in_front()
+	await wait_physics_frames(2)
+	tds.request_action_start(_target())
+	_run(Takedowns.BRUTE_TIME + 0.2)
+	assert_eq(civ.cstate, Civilian.CState.RUN, "saw it: running for help")
+
+
+func test_guard_wakes_and_calls_it_in() -> void:
+	guard.knock_out(Takedowns.OUT_TIME)
+	for i in 449:
+		guard._step_out(0.1)
+	assert_false(heist.is_alarm(), "still out")
+	for i in 3:
+		guard._step_out(0.1)
+	assert_true(heist.is_alarm())
+	assert_eq(heist.alarm_reason, guard.WAKE_ALARM_TEXT)
+
+
+func test_civilian_wakes_and_runs() -> void:
+	var civ: Civilian = heist.get_civilians()[0]
+	civ.knock_out(2.0)
+	assert_true(civ.is_out())
+	civ._think(1.0, 0)
+	assert_true(civ.is_out(), "still out")
+	civ._think(1.1, 0)
+	assert_eq(civ.cstate, Civilian.CState.RUN)
+
+
+func test_no_running_to_a_guard_whos_out() -> void:
+	var civ: Civilian = heist.get_civilians()[0]
+	for g in heist._guards:
+		g.knock_out(Takedowns.OUT_TIME)
+	civ.cstate = Civilian.CState.RUN
+	civ._think(0.1, 0)
+	assert_false(heist.is_alarm(), "nobody awake to tell")
+	assert_eq(civ.cstate, Civilian.CState.PANIC)
+
+
+func test_tie_keeps_a_guard_out_untie_raises_the_alarm() -> void:
+	var hostages: Hostages = heist.get_hostages()
+	guard.knock_out(Takedowns.OUT_TIME)
+	_behind()
+	assert_eq(hostages.get_interaction(_target(), _id()).prompt, "Tie them up")
+	hostages._start(_id(), "tie_guard:" + guard.name)
+	var t := 0.0
+	while t < Hostages.TIE_TIME + 0.2:
+		hostages._host_step(0.1)
+		t += 0.1
+	assert_true(guard.tied)
+	for i in 500:
+		guard._step_out(0.1)
+	assert_false(heist.is_alarm(), "tied: never wakes up into the alarm")
+	guard.set_tied(false)
+	assert_true(heist.is_alarm())
+
+
+func test_out_cold_civilian_can_be_tied_by_one() -> void:
+	var civ: Civilian = heist.get_civilians()[0]
+	civ.knock_out(Takedowns.OUT_TIME)
+	me.global_position = civ.global_position + Vector3(1, 0.1, 0)
+	assert_eq(heist.get_hostages().get_interaction("civ:" + civ.name, _id()).prompt, "Tie them up")
+
+
+func test_drag_a_guard_out_of_sight() -> void:
+	guard.knock_out(Takedowns.OUT_TIME)
+	_behind()
+	assert_eq(heist.get_take(_target(), _id()).prompt, "Drag them")
+	heist.request_take_target(_target())
+	assert_eq(heist.get_hostages().dragging(_id()), _target())
+	me.global_position += Vector3(3, 0, 0)
+	for i in 20:
+		heist.get_hostages()._host_step(0.1)
+	assert_lt(Vector2(guard.global_position.x - me.global_position.x, guard.global_position.z - me.global_position.z).length(), 2.0)
+
+
+func test_taking_down_counts_as_acting() -> void:
+	_behind()
+	tds.request_action_start(_target())
+	_run(0.2)
+	assert_true(heist.is_acting(_id()))
+
+
+func test_play_again_wakes_everyone() -> void:
+	guard.knock_out(10.0)
+	guard.set_tied(true)
+	heist.reset_state()
+	assert_false(guard.is_out())

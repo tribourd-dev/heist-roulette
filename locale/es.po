@@ -39,6 +39,9 @@ msgstr "¡Ha saltado la alarma de una vitrina!"
 msgid "A glass cutter opens it quietly"
 msgstr "Un cortavidrios la abre sin ruido"
 
+msgid "A guard came round and called it in!"
+msgstr ""
+
 msgid "A guard spotted the crew!"
 msgstr "¡Un guardia ha visto a la banda!"
 
@@ -69,6 +72,9 @@ msgstr "Tras la alarma: frena a la banda. Suelta botín, lleva a los guardias ha
 
 msgid "Agent of Chaos"
 msgstr "Agente del caos"
+
+msgid "An untied guard raised the alarm!"
+msgstr ""
 
 msgid "Armoured grey"
 msgstr "Gris blindado"
@@ -399,6 +405,9 @@ msgstr "Límite de FPS"
 msgid "Free teammate"
 msgstr "Liberar al compañero"
 
+msgid "From behind, unseen, it's silent"
+msgstr ""
+
 msgid "Fullscreen"
 msgstr "Pantalla completa"
 
@@ -554,6 +563,10 @@ msgstr ""
 
 #, c-format
 msgid "Hold {interact} — %s"
+msgstr ""
+
+#, c-format
+msgid "Hold {takedown} — %s"
 msgstr ""
 
 #, c-format
@@ -974,6 +987,10 @@ msgid "Press {interact} — %s"
 msgstr ""
 
 #, c-format
+msgid "Press {takedown} — %s"
+msgstr ""
+
+#, c-format
 msgid "Press {take} — %s"
 msgstr ""
 
@@ -1220,6 +1237,12 @@ msgstr "CAMIONES — tres, uno cargado"
 msgid "Take a loot bag from a teammate."
 msgstr "Quítale una bolsa de botín a un compañero."
 
+msgid "Take down (loud)"
+msgstr ""
+
+msgid "Take down quietly"
+msgstr ""
+
 msgid "Take something out of a teammate's hands."
 msgstr "Quítale algo de las manos a un compañero."
 
@@ -1229,6 +1252,12 @@ msgstr ""
 #, c-format
 msgid "Take their %s"
 msgstr "Quitarle su %s"
+
+msgid "Taking them down (loud)…"
+msgstr ""
+
+msgid "Taking them down…"
+msgstr ""
 
 msgid "Talk"
 msgstr "Hablar"
@@ -1547,6 +1576,9 @@ msgstr "Tu versión del juego no coincide con la del anfitrión"
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
 msgstr "No se pudo leer tu perfil, así que se creó uno nuevo. El archivo antiguo se guardó como %s."
+
+msgid "Zzz"
+msgstr ""
 
 msgid "[Alarm blaring]"
 msgstr "[Suena la alarma]"

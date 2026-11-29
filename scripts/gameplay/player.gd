@@ -56,6 +56,11 @@ var _take_need_release := false
 ## Hold-to-toggle (#94): action -> latched on.
 var _latched := {}
 var _take_prompt := ""
+# Hold F on a guard or civilian to take them down (#184): timed on the host.
+var _td_target := ""
+var _td_need_release := false
+var _td_prompt := ""
+var _td_progress := 0.0
 var _take_progress := 0.0
 
 
@@ -435,6 +440,11 @@ func _physics_process(delta: float) -> void:
 		interact_prompt = _take_prompt if interact_prompt == "" else interact_prompt + "\n" + _take_prompt
 		if _take_progress > 0.0:
 			interact_progress = _take_progress
+	if _td_prompt != "":  # F: take down, shown alongside the rest
+		interact_prompt = _td_prompt if interact_prompt == "" else interact_prompt + "
+" + _td_prompt
+		if _td_progress > 0.0:
+			interact_progress = _td_progress
 	var dragging: bool = _heist != null and _heist.get_hostages() != null and _heist.get_hostages().dragging(id) != ""
 	if controls_active and (holding or dragging) and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
@@ -458,7 +468,11 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	interact_progress = 0.0
 	_take_prompt = ""
 	_take_progress = 0.0
+	_td_prompt = ""
+	_td_progress = 0.0
 	var e_down := _held("interact")
+	if not controls_active and _td_target != "":
+		_end_takedown()
 
 	# A restraint action we started lasts while E is held; the host checks range and rules.
 	if not _active_hold.is_empty():
@@ -489,6 +503,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 			name.to_int(), from, -_camera.global_basis.z)
 
 	_update_take(delta, target)
+	_update_takedown(target)
 
 	var providers := order_providers(get_tree().get_nodes_in_group("interaction_providers"))
 	var answers: Array[Dictionary] = []
@@ -567,6 +582,53 @@ func _update_take(delta: float, target: String) -> void:
 		_take_hold = 0.0
 		_take_need_release = true
 		_unlatch("take")
+
+
+## Hold F on a guard or civilian (#184): the host times it and re-checks every
+## tick (a silent takedown fails if they turn and see you).
+func _update_takedown(target: String) -> void:
+	var tds = _heist.get_takedowns() if _heist != null else null
+	if tds == null:
+		return
+	var f_down := _held("takedown")
+	if _td_target != "":
+		if f_down and target == _td_target and tds.actions.has(name.to_int()):
+			var st: Dictionary = tds.hold_status(name.to_int())
+			_td_prompt = tr(st.get("prompt", ""))
+			_td_progress = st.get("progress", 0.0)
+			return
+		if f_down and target == _td_target and _td_wait > 0:
+			_td_wait -= 1  # the host hasn't confirmed the start yet
+			return
+		_end_takedown()
+		_td_need_release = f_down
+		return
+	var info: Dictionary = tds.get_takedown(target, name.to_int()) if target != "" else {}
+	if info.is_empty():
+		_unlatch("takedown")
+		if not f_down:
+			_td_need_release = false
+		return
+	_td_prompt = Glyphs.fill((tr("Press {takedown} — %s") if _toggle_mode() else tr("Hold {takedown} — %s")) % tr(info.prompt))
+	if info.has("hint"):
+		_td_prompt += "\n" + tr(info.hint)
+	if not f_down:
+		_td_need_release = false
+	elif not _td_need_release:
+		tds.request_action_start.rpc_id(1, target)
+		_td_target = target
+		_td_wait = 30  # frames to wait for the host's synced progress
+
+
+var _td_wait := 0
+
+
+func _end_takedown() -> void:
+	var tds = _heist.get_takedowns() if _heist != null else null
+	if tds != null:
+		tds.request_action_end.rpc_id(1)
+	_td_target = ""
+	_unlatch("takedown")
 
 
 ## Pure: hold-to-toggle (#94). A press flips "holding"; no press keeps it.
