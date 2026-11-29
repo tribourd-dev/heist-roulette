@@ -115,3 +115,23 @@ func test_status_line_for_the_menu() -> void:
 	assert_eq(svc.status_line(), "Steam: off — GodotSteam isn't loaded")
 	_with_fake()
 	assert_eq(svc.status_line(), "Steam: ready")
+
+
+# --- Steam Deck helpers (#97) ---------------------------------------------------------------
+
+func test_on_screen_keyboard_over_the_field() -> void:
+	var fake = _with_fake()
+	assert_true(svc.show_keyboard(Rect2(100, 200, 300, 40)))
+	assert_eq(fake.keyboards, [[0, 100, 200, 300, 40]])
+
+
+func test_no_keyboard_without_steam() -> void:
+	svc.use_steam(null)
+	assert_false(svc.show_keyboard(Rect2(0, 0, 10, 10)))
+
+
+func test_on_deck() -> void:
+	var fake = _with_fake()
+	assert_false(svc.on_deck())
+	fake.deck = true
+	assert_true(svc.on_deck())
