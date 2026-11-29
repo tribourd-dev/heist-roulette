@@ -52,6 +52,35 @@ const BY_LEVEL := {
 }
 
 
+## How many tasks the saboteur is dealt per heist (the HUD corner stays short).
+const SHOWN := 6
+
+
+## On every real target (#193): takedowns, bodies, the pay phone, radios.
+const EVERY_TARGET := [
+	"Untie a guard: he calls it in.",
+	"Leave a body where a guard will find it.",
+	"Make sure the pay phone stays connected.",
+	"Let a guard's radio go unanswered.",
+]
+
+
 ## The task lines for a level id, or an empty list for an unknown level.
 static func for_level(level_id: String) -> PackedStringArray:
-	return PackedStringArray(BY_LEVEL.get(level_id, []))
+	var out := PackedStringArray(BY_LEVEL.get(level_id, []))
+	if level_id != "training" and BY_LEVEL.has(level_id):
+		out.append_array(PackedStringArray(EVERY_TARGET))
+	return out
+
+
+## `count` of the level's tasks, shuffled by `seed` (the same seed, the same pick).
+static func pick(level_id: String, seed_value: int, count := SHOWN) -> PackedStringArray:
+	var all := Array(for_level(level_id))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for i in range(all.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t = all[i]
+		all[i] = all[j]
+		all[j] = t
+	return PackedStringArray(all.slice(0, count))

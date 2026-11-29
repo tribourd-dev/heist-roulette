@@ -140,6 +140,19 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **DEP-04** — The driver: escort him to his truck → it opens in 10 s, and the grab trips the alarm.
 - **DEP-05** — Play again with new layouts → the loaded truck moves between A, B and C.
 
+### 3.16 Takedowns, bodies, pay phones and radios (#184–#187, #193)
+- **STL-01** — Behind a guard, unseen, empty-handed: "Hold F — Take down quietly" (1.5 s). He drops ("Zzz"); a guard 6 m away doesn't react.
+- **STL-02** — In front of him: only "Take down (loud)" (0.5 s), with the hint. Guards within 10 m come to look; a civilian watching runs for help.
+- **STL-03** — Start a silent takedown, let him turn round → it stops.
+- **STL-04** — Leave him 45 s → he wakes and the alarm goes ("A guard came round and called it in!"). Tie him (E, 3 s) instead → he stays out; untie him → the alarm.
+- **STL-05** — Drag a downed guard (T) out of a patrol's sight. Leave one in sight → the patrol stares, "?", then "A guard found someone tied up!". A civilian who sees him runs.
+- **STL-06** — No F prompt on guards during the alarm; civilians still can be taken down.
+- **STL-07** — A running civilian heads for the pay phone when it's nearer than a guard; "CALLING…" 4 s → "A civilian called the police!" and the timer starts 20 s short. Grab or take them down mid-call → no alarm.
+- **STL-08** — Cut the line with bolt cutters (1 s, quiet) or rip it out (2.5 s, a guard 5 m away comes to look) → "LINE CUT"; civilians go to guards instead. Play again → it works again.
+- **STL-09** — Take a guard down and wait: within ~60–100 s his radio squawks ("RADIO?"). Answer it (E, 2 s) → quiet. Don't → "Dispatch lost contact with a guard!".
+- **STL-10** — Rebind F in Settings and on a gamepad (LB): the prompt shows the new key/button.
+- **STL-11** — Objectives: silent_pro (2 silent), line_cutter (cut before a call), brawler (one loud), radio_voice (answer a radio) succeed on the results screen.
+
 ## 4. Release regression checklist
 
 About 30 minutes, 3 people on LAN, before any build leaves the team. Tick every box or file a bug.
