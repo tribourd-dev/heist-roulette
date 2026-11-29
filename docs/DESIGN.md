@@ -126,6 +126,13 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - **Doors**: the staff door is the generic locked door; the public entrance is watched.
   - **Variants**: 2 guard routes × 2 cage loot spreads × mirror. Hard adds a guard in the count room.
   - `--dev-tools-run --level=casino` runs it.
+- **Ironclad Depot** (`scripts/levels/depot_level.gd`):
+  - **The yard**: a fenced yard and a `ChainedGate`; the booth, yard and garage guards; 2 cameras.
+  - **The garage**: 3 hollow trucks. Each `ArmoredTruck` door opens with the spreader (10 s, quiet), the drill (12 s, loud) or the driver keyholder (10 s, only his loaded truck). The loaded one holds 4 × $6k heavy crates.
+  - **The office**: the `DispatchBoard` (read it in 2 s: it lights up the loaded truck for everyone), the panel, and petty cash.
+  - **The break room** is the hostage area.
+  - **Variants**: which truck is loaded × 2 guard routes × mirror. Hard adds an office guard.
+  - `--dev-tools-run --level=depot` runs it.
 - **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
 ## 6. Progression (meta)

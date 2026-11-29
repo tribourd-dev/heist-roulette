@@ -7,8 +7,9 @@ const ALL := {
 	"bank": preload("res://scripts/levels/bank_level.gd"),
 	"jewelry": preload("res://scripts/levels/jewelry_level.gd"),
 	"casino": preload("res://scripts/levels/casino_level.gd"),
+	"depot": preload("res://scripts/levels/depot_level.gd"),
 }
-const ORDER: Array[String] = ["bank", "jewelry", "casino"]
+const ORDER: Array[String] = ["bank", "jewelry", "casino", "depot"]
 const DEFAULT := "bank"
 
 

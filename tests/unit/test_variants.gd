@@ -101,7 +101,7 @@ func test_every_variant_keeps_loot_inside_the_building() -> void:
 			_build(id, s)
 			for b in heist.level.bags:
 				assert_between(absf(b.position.x), 0.0, 16.0, "%s seed %d %s" % [id, s, b.name])
-				assert_between(b.position.z, -23.0, 0.0, "%s seed %d %s" % [id, s, b.name])
+				assert_between(b.position.z, -30.0, 0.0, "%s seed %d %s" % [id, s, b.name])
 
 
 func test_restart_with_a_new_seed_rebuilds() -> void:

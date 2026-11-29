@@ -39,6 +39,9 @@ func _run() -> void:
 	if _heist.level_id == "casino":
 		await _run_casino()
 		return
+	if _heist.level_id == "depot":
+		await _run_depot()
+		return
 	await _use_tool("lockpicks", "office_door", Vector3(-8, 0.1, -8.6))
 	_say("1 lockpicks -> office door: open=%s" % _heist.office_door_open)
 	await _use_tool("laptop", "panel", Vector3(-8, 0.1, -20.5))
@@ -118,6 +121,47 @@ func _run_casino() -> void:
 		func() -> bool: return obstacles.cage_door.open)
 	_say("7 pit boss -> cage: open=%s alarm=%s" % [obstacles.cage_door.open, _heist.alarm_reason])
 	_say("done: quiet cart run=%s, cage opened by pit boss=%s" % [quiet, by_boss])
+
+
+## Ironclad Depot: cut the gate, read the dispatch board, spread the loaded truck,
+## a crate to the van; restart; drill an empty truck (loud); the driver opens his.
+func _run_depot() -> void:
+	var lvl: Node = _heist.level
+	var loaded: String = "truck:" + DepotLevel.TRUCK_NAMES[lvl.loaded_index]
+	var empty: String = "truck:" + DepotLevel.TRUCK_NAMES[(lvl.loaded_index + 1) % 3]
+	await _use_tool("bolt_cutters", "gate", Vector3(0, 0.1, 1.2))
+	_say("1 bolt cutters -> gate: open=%s" % lvl.obstacles.gate.open)
+	_heist.request_drop()
+	await _teleport(Vector3(7.8, 0.1, -26.5))
+	_interact("dispatch")
+	_say("2 dispatch board: read=%s answer=%s" % [lvl.obstacles.dispatch.open, lvl.obstacles.dispatch.answer])
+	var spot: Vector3 = lvl.obstacles[loaded].global_position
+	await _use_tool("spreader", loaded, Vector3(spot.x, 0.1, spot.z + 1.2))
+	_say("3 spreader -> %s: open=%s alarm=%s" % [loaded, lvl.obstacles[loaded].open, _heist.is_alarm()])
+	_heist.request_drop()
+	await _teleport(Vector3(spot.x - 0.5, 0.1, -21.2))
+	_heist.request_interact("item:Crate0")
+	await _teleport(Vector3(0, 0.1, 5.5))
+	await _wait(0.3)
+	_say("4 crate -> van: cash=$%d" % _heist.cash)
+	var quiet: bool = not _heist.is_alarm()
+
+	_heist.restart_heist()
+	await _wait(0.3)
+	_heist.start_heist()
+	lvl = _heist.level
+	var espot: Vector3 = lvl.obstacles[empty].global_position
+	await _use_tool("drill", empty, Vector3(espot.x, 0.1, espot.z + 1.2))
+	var noisy := 0
+	for g in _heist._guards:
+		if g.is_investigating():
+			noisy += 1
+	_say("5 drill -> %s (empty): open=%s guards investigating=%d" % [empty, lvl.obstacles[empty].open, noisy])
+	spot = lvl.obstacles[loaded].global_position
+	var by_driver := await _keyholder_route(Vector3(-6, 0.1, -14.8), [Vector3(spot.x + 1.8, 0.1, -17), Vector3(spot.x + 1.8, 0.1, -20.5)],
+		func() -> bool: return lvl.obstacles[loaded].open)
+	_say("6 driver -> %s: open=%s alarm=%s" % [loaded, lvl.obstacles[loaded].open, _heist.alarm_reason])
+	_say("done: quiet truck run=%s, opened by driver=%s" % [quiet, by_driver])
 
 
 ## Drop whatever is in hand and take `tool` from the rack; returns the item.
