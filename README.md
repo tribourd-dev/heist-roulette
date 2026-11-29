@@ -106,6 +106,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
 | `--dev-stealth-run` | (host) Scripted stealth run on the bank: laptop → panel, silent takedown of a guard, tie and drag him, bolt cutters → pay phone, lockpicks → a cash drawer → van (implies `--start-heist`). Ends `done: … alarm=false`, then a restart for the weapons: hold-up, taser, warning shot, taser on a chasing guard |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |
+| `--dev-assault-run` | (host) Scripted police assault in the bank: alarm, the timer forced out, the first wave from two entries, an escape from the van; restart, then an officer catches the player deep inside (implies `--start-heist`) |
 | `--scenario=NAME` | Play an input-driven end-to-end scenario (real key, mouse and menu-click events; `--scenario=list` lists them) and quit with 0 (pass) or 1 (fail). Debug builds only. See `docs/TESTING.md` |
 | `--report=PATH` | Where `--scenario` writes its JSON report (default `user://reports/NAME.json`) |
 | `--debug-overlay` | Start with the F3 developer overlay on: frame times, memory, NPC states (stuck flags), heist state, seed, recent errors. Debug builds only |

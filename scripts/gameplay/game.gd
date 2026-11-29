@@ -113,7 +113,7 @@ func _on_session_started() -> void:
 		_spawn_player(1)
 		# Casing (masks off at the start) for real heists, not dev runs or the tutorial.
 		_heist.casing_enabled = not (Network.dev_tutorial or Network.dev_heist_run or Network.dev_tools_run
-			or Network.dev_stealth_run or Network.dev_restraint_run)
+			or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_assault_run)
 		_heist.surprises_enabled = _heist.casing_enabled  # mid-heist surprises (#207): same sessions
 		if Network.dev_tutorial:
 			var tut := Tutorial.start(self, _heist)  # the training heist (#152)
@@ -127,6 +127,8 @@ func _on_session_started() -> void:
 			_dev_heist_run()
 		if Network.dev_tools_run:
 			DevToolsRun.start(self, _heist, _players.get_node("1"))
+		if Network.dev_assault_run:
+			preload("res://scripts/gameplay/dev_assault_run.gd").start(self, _heist, _players.get_node("1"))  # the police assault (#226)
 		if Network.dev_stealth_run:
 			DevStealthRun.start_stealth(self, _heist, _players.get_node("1"))
 	_apply_mouse()
