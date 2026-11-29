@@ -36,6 +36,7 @@ const PROTOCOL_VERSION := 1
 ##   --start-heist     (host) skip staging: start the heist as soon as you're hosting
 ##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
 ##   --dev-tools-run   (host) scripted run through every tool path and the teller route (implies --start-heist)
+##   --difficulty=ID   (host) easy, normal or hard
 ##   --profile=NAME    use user://profile_NAME.json (two windows on one machine)
 ##   --level=ID        (host) start on target ID (see scripts/levels/levels.gd)
 ##   --saboteur=PEER|none  (host) force who the saboteur is (testing)
@@ -49,6 +50,8 @@ var dev_restraint_run := false
 var dev_tools_run := false
 ## From --level: the target to load when hosting, or "".
 var dev_level := ""
+## From --difficulty: the tier to start on when hosting, or "".
+var dev_difficulty := ""
 var dev_start_heist := false
 ## From --saboteur: a peer id, -1 for none, or NOT_FORCED.
 var dev_saboteur := NOT_FORCED
@@ -158,7 +161,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": ""}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -185,6 +188,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-tools-run":
 			result.tools_run = true
 			result.start_heist = true
+		elif arg.begins_with("--difficulty="):
+			result.difficulty = arg.get_slice("=", 1)
 		elif arg.begins_with("--profile="):
 			result.profile = arg.get_slice("=", 1).validate_filename()
 		elif arg.begins_with("--level="):
@@ -217,6 +222,7 @@ func apply_dev_args() -> void:
 	dev_restraint_run = args.restraint_run
 	dev_tools_run = args.tools_run
 	dev_level = args.level
+	dev_difficulty = args.difficulty
 	dev_start_heist = args.start_heist
 	dev_start_heist_in = args.start_heist_in
 	dev_saboteur = args.saboteur

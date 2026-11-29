@@ -43,6 +43,7 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 			var share := float(ctx.get("cash", 0)) / crew.size()
 			if not escaped:
 				share *= LEFT_BEHIND_SHARE
+			share *= float(ctx.get("payout_mult", 1.0))
 			var take := int(share) / ROUND_TO * ROUND_TO
 			if take > 0:
 				lines.append(["Your cut of the take" if escaped else "Your cut (left behind: half)", take])
@@ -50,7 +51,7 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 		var obj: String = ctx.get("objective_id", "")
 		if obj != "" and ctx.get("objective_done", false):
 			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), int(Objectives.get_def(obj).get("payout", 0))])
-	lines.append(["Job done", JOB_DONE])
+	lines.append(["Job done", int(JOB_DONE * float(ctx.get("payout_mult", 1.0)))])
 	var total := 0
 	for l in lines:
 		total += int(l[1])

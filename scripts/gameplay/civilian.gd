@@ -116,6 +116,11 @@ func reset() -> void:
 
 # --- Hostage hooks (#55) -------------------------------------------------------------
 
+## Seconds to fill the meter: WITNESS_TIME on Normal, per the tier otherwise.
+func witness_time() -> float:
+	return float(Difficulty.value(Difficulty.of(heist), "witness"))
+
+
 ## Host: `by` grabbed them (0 = let go).
 func set_held(by: int) -> void:
 	if by != 0:
@@ -184,7 +189,7 @@ func _think(delta: float, seen: int) -> void:
 			if seen != 0:
 				cstate = CState.WITNESS
 				reporting_on = seen
-				witness = minf(1.0, witness + delta / WITNESS_TIME)
+				witness = minf(1.0, witness + delta / witness_time())
 				_face(heist.get_player(seen).global_position, delta)
 				if witness >= 1.0:
 					cstate = CState.RUN

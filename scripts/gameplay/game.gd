@@ -96,6 +96,8 @@ func _on_session_started() -> void:
 		_heist.reset_state()
 		if Network.dev_level != "":
 			_heist.set_level(Network.dev_level)  # before spawning, so --start-at still applies
+		if Network.dev_difficulty != "":
+			_heist.set_difficulty(Network.dev_difficulty)
 		_spawn_player(1)
 		if Network.dev_start_heist:
 			_heist.start_heist()
@@ -169,7 +171,7 @@ func _process(delta: float) -> void:
 		banner = "SPECTATING %s — click to switch · you can talk to other spectators" % (
 			watching.display_name() if watching else "…")
 	elif _heist.is_staging():
-		banner = HeistScript.staging_banner(_players.get_child_count(), Network.MAX_PLAYERS, multiplayer.is_server(), _heist.brief())
+		banner = HeistScript.staging_banner(_players.get_child_count(), Network.MAX_PLAYERS, multiplayer.is_server(), _heist.brief(), Difficulty.get_tier(_heist.difficulty).name)
 	elif _heist.is_active():
 		banner = _banner_text(my_id)
 	_hud.set_banner(banner, _heist.is_alarm())

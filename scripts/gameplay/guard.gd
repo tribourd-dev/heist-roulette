@@ -176,7 +176,8 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	var seen := _visible_player(free_players)
 	if seen:
 		var close := global_position.distance_to(seen.global_position) < 4.0
-		suspicion = minf(1.0, suspicion + delta * (2.5 if close else 1.2))
+		var rate := (2.5 if close else 1.2) * float(Difficulty.value(Difficulty.of(heist), "detect"))
+		suspicion = minf(1.0, suspicion + delta * rate)
 		_face(seen.global_position, delta)
 		velocity = Vector3.ZERO
 		move_and_slide()

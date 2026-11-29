@@ -41,6 +41,9 @@ var obstacles := {}
 var van_door: Area3D
 ## The NPC who opens this level's big lock when escorted to it (teller.gd), or null.
 var keyholder: Node3D
+## The tier this level was built for (Hard adds a guard), so clients can tell
+## when the host changed it.
+var built_difficulty := Difficulty.DEFAULT
 
 var _nav: NavigationRegion3D
 var _van: StaticBody3D
@@ -76,6 +79,11 @@ func objective_ids() -> Array[String]:
 	return ids
 
 
+## The patrol Hard adds (#85), or [] for none.
+func extra_guard_route() -> Array[Vector3]:
+	return []
+
+
 ## Walls, cover, obstacles, guards, cameras, loot and NPCs. The navmesh region
 ## (_nav) and the street already exist.
 func build_target() -> void:
@@ -98,6 +106,10 @@ func build() -> void:
 	add_child(_nav)
 	_build_street()
 	build_target()
+	built_difficulty = Difficulty.of(heist)
+	var extra := extra_guard_route()
+	if Difficulty.value(built_difficulty, "extra_guard") and not extra.is_empty():
+		_add_guard("GuardExtra", extra)
 	_nav.bake_navigation_mesh(false)
 
 
