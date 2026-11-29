@@ -157,6 +157,48 @@ func test_dragged_civilian_follows() -> void:
 	assert_lt(gap, 2.0, "keeps up")
 
 
+## T1: a follow step from outside the physics frame moves exactly the step,
+## whatever the engine's own frame time is (it used to scale by it).
+func test_civilian_follow_moves_exactly_one_step() -> void:
+	civ.process_mode = Node.PROCESS_MODE_INHERIT  # follow() only slides when it can process
+	civ.global_position = Vector3(0, 0, -5)
+	var leader := Vector3(6, 0, -5)
+	var dt := 0.25  # much longer than any engine frame
+	var expected := Hostages.follow_step(civ.global_position, leader, dt)
+	var before := civ.global_position
+	civ.follow(leader, dt)
+	var moved := civ.global_position - before
+	assert_almost_eq(Vector2(moved.x, moved.z).length(), Vector2(expected.x, expected.z).length(), 0.05)
+
+
+func test_guard_follow_moves_exactly_one_step() -> void:
+	var g: Node3D = heist._guards[0]
+	g.process_mode = Node.PROCESS_MODE_INHERIT  # follow() only slides when it can process
+	g.global_position = Vector3(0, 0, -5)
+	var leader := Vector3(6, 0, -5)
+	var expected := Hostages.follow_step(g.global_position, leader, 0.25)
+	var before := g.global_position
+	g.follow(leader, 0.25)
+	var moved := g.global_position - before
+	g.process_mode = Node.PROCESS_MODE_DISABLED
+	assert_almost_eq(Vector2(moved.x, moved.z).length(), Vector2(expected.x, expected.z).length(), 0.05)
+
+
+## The game's own path: from the physics frame with the physics delta.
+func test_civilian_follow_in_the_physics_frame() -> void:
+	civ.process_mode = Node.PROCESS_MODE_INHERIT
+	civ.global_position = Vector3(0, 0, -5)
+	var leader := Vector3(6, 0, -5)
+	await get_tree().physics_frame
+	var dt := get_physics_process_delta_time()
+	var expected := Hostages.follow_step(civ.global_position, leader, dt)
+	var before := civ.global_position
+	civ.follow(leader, dt)
+	var moved := civ.global_position - before
+	civ.process_mode = Node.PROCESS_MODE_DISABLED
+	assert_almost_eq(Vector2(moved.x, moved.z).length(), Vector2(expected.x, expected.z).length(), 0.02)
+
+
 func test_only_tied_people_can_be_dragged() -> void:
 	assert_eq(heist.get_take(_target(), _id()), {})
 	assert_eq(heist.get_take("player:%d" % B, _id()), {}, "a free teammate with nothing in hand")
