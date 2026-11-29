@@ -133,6 +133,7 @@ func build() -> void:
 	built_seed = int(heist.get("layout_seed")) if heist != null and heist.get("layout_seed") != null else 0
 	mirrored = built_seed % 2 == 1
 	build_target()
+	_pick_phone_carrier()
 	built_difficulty = Difficulty.of(heist)
 	var extra := extra_guard_route()
 	if Difficulty.value(built_difficulty, "extra_guard") and not extra.is_empty():
@@ -229,6 +230,18 @@ func _add_civilian(n: String, pos: Vector3, wander: Array[Vector3], color: Color
 	c.position = _m(pos)
 	add_child(c)
 	civilians.append(c)
+
+
+## Mobile phones (#205): one civilian on every real target carries a phone,
+## picked from the layout seed so every peer agrees.
+func _pick_phone_carrier() -> void:
+	var pool: Array = []
+	for c in civilians:
+		if not c.inert:
+			pool.append(c)
+	if level_id() == "training" or pool.is_empty():
+		return
+	pool[pool.size() - 1 - choice("mobile", pool.size())].give_phone()  # seed 0: the last one
 
 
 ## The hostage area: a dim red floor zone with a label (#55).

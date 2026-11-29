@@ -24,6 +24,8 @@ const BRUTE_RANGE := 1.8
 const OUT_TIME := 45.0
 const NOISE_RADIUS := 10.0
 const SUSPICION_LIMIT := 0.5
+## Mobile phones (#205): F on a held, tied or out-cold civilian searches them.
+const FRISK_TIME := 1.0
 
 var heist: Node
 
@@ -54,6 +56,9 @@ func get_takedown(target: String, peer: int) -> Dictionary:
 		return {}
 	var npc := _npc(target)
 	var p: Node3D = heist.get_player(peer)
+	if npc != null and p != null and npc is Civilian and npc.can_frisk() \
+			and _flat(p.global_position, npc.global_position) <= BRUTE_RANGE:
+		return {"prompt": "Frisk them", "kind": "frisk", "time": FRISK_TIME, "hint": "Someone here carries a phone"}
 	if npc == null or p == null or not _can_be_taken_down(npc):
 		return {}
 	var d := _flat(p.global_position, npc.global_position)
@@ -69,6 +74,8 @@ func hold_status(peer: int) -> Dictionary:
 	var a = actions.get(peer)
 	if a == null:
 		return {}
+	if a[0] == "frisk":
+		return {"prompt": "Frisking…", "progress": a[2]}
 	if a[0] == "silent":
 		return {"prompt": "Taking them down…", "progress": a[2]}
 	return {"prompt": "Taking them down (loud)…", "progress": a[2]}
@@ -109,13 +116,16 @@ func _host_step(delta: float) -> void:
 		var a: Dictionary = _active[actor]
 		var info := get_takedown(a.target, actor)
 		# Still possible, and (for a silent one) still unseen.
-		if info.is_empty() or (a.kind == "silent" and info.kind != "silent"):
+		if info.is_empty() or info.kind != a.kind and (a.kind == "silent" or a.kind == "frisk" or info.kind == "frisk"):
 			_active.erase(actor)
 			continue
 		a.t += delta
-		if a.t >= (SILENT_TIME if a.kind == "silent" else BRUTE_TIME):
+		if a.t >= _time_of(a.kind):
 			_active.erase(actor)
-			_take_down(actor, a.target, a.kind == "silent")
+			if a.kind == "frisk":
+				_frisk(actor, a.target)
+			else:
+				_take_down(actor, a.target, a.kind == "silent")
 	_publish()
 
 
@@ -139,11 +149,30 @@ func _take_down(actor: int, target: String, silent: bool) -> void:
 			c.cstate = Civilian.CState.RUN
 
 
+## Host (#205): search a civilian; a phone they had is gone.
+func _frisk(actor: int, target: String) -> void:
+	var c = _npc(target)
+	if c == null or not c is Civilian:
+		return
+	var found: bool = c.frisk()
+	print("[heist] %s frisked: %s" % [c.name, "a phone" if found else "nothing"])
+	heist.heist_event.emit("frisked", {"by": actor, "civilian": str(c.name), "found": found})
+
+
+static func _time_of(kind: String) -> float:
+	match kind:
+		"silent":
+			return SILENT_TIME
+		"frisk":
+			return FRISK_TIME
+	return BRUTE_TIME
+
+
 func _publish() -> void:
 	var out := {}
 	for actor in _active:
 		var a: Dictionary = _active[actor]
-		out[actor] = [a.kind, a.target, clampf(a.t / (SILENT_TIME if a.kind == "silent" else BRUTE_TIME), 0.0, 1.0)]
+		out[actor] = [a.kind, a.target, clampf(a.t / _time_of(a.kind), 0.0, 1.0)]
 	if out != actions:
 		actions = out
 
