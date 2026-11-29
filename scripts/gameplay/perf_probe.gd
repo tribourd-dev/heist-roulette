@@ -10,7 +10,9 @@ var _frame_ms: Array[float] = []
 var _process_ms: Array[float] = []
 var _physics_ms: Array[float] = []
 var _t := 0.0
-var _warmup := 1.0
+## Skip the level build: the navmesh bake shows as one ~15 ms physics frame,
+## reported for about a second after it (see docs/qa/performance.md).
+var _warmup := 2.0
 
 
 static func start(parent: Node, secs: float) -> void:
