@@ -1,0 +1,164 @@
+class_name Roles
+extends Node
+## Secret roles (saboteur spec). Host-authoritative; lives in main.tscn, outside
+## any level, so it works in every level.
+##
+## On the level's `heist_started` the host deals (Objectives.deal) and sends each
+## peer ONLY its own role by rpc_id. On `heist_ended` it broadcasts one reveal.
+##
+## Secrecy: the deal never goes in a synchronizer, synced var, node/group name,
+## or a client print. Only the host knows the saboteur until the reveal. With
+## --log the host prints the saboteur and each peer prints its own role.
+
+## Fires on each peer for its own role only. role: "crew" or "saboteur".
+## objective_id is "" for the saboteur and for players who joined mid-heist.
+signal role_received(role: String, objective_id: String, task_lines: PackedStringArray)
+## Fires on every peer when the heist ends:
+## {saboteur: int, saboteur_left: bool, objectives: {peer: id}, winner: String}
+signal reveal_received(reveal: Dictionary)
+
+## --saboteur not given (see Network.dev_saboteur).
+const NOT_FORCED := -2
+const DEFAULT_LEVEL_ID := "bank"
+
+@export var level_path := NodePath("../Level")
+
+var _level: Node
+## Host only: {saboteur, objectives} for the running heist, or {} between heists.
+var _deal := {}
+## Host only: peers that disconnected during the running heist.
+var _left: Array[int] = []
+
+
+func _ready() -> void:
+	add_to_group("roles")
+	_level = get_node_or_null(level_path)
+	if _level:
+		_level.heist_started.connect(_on_heist_started)
+		_level.heist_ended.connect(_on_heist_ended)
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	Network.session_ended.connect(_clear)
+
+
+# --- Host-only API ---------------------------------------------------------------
+
+func is_saboteur(id: int) -> bool:
+	return id != -1 and _deal.get("saboteur", -1) == id
+
+
+## The saboteur's peer id, or -1 when there is none (or no heist is running).
+func saboteur_id() -> int:
+	return _deal.get("saboteur", -1)
+
+
+func build_reveal(winner: String) -> Dictionary:
+	return reveal_from(_deal, _left, winner)
+
+
+# --- Pure helpers (unit-tested) --------------------------------------------------
+
+## What one peer is told about its own role. Never anything about anyone else.
+static func payload_for(peer: int, deal: Dictionary, level_id: String) -> Dictionary:
+	if peer != -1 and deal.get("saboteur", -1) == peer:
+		return {"role": "saboteur", "objective_id": "", "task_lines": SabotageTasks.for_level(level_id)}
+	return {"role": "crew", "objective_id": deal.get("objectives", {}).get(peer, ""), "task_lines": PackedStringArray()}
+
+
+## Objectives.deal(), with an optional forced saboteur (peer id, or -1 for none).
+## A forced id that isn't in the game means no saboteur.
+static func deal_with(player_ids: Array[int], forced: int, rng: RandomNumberGenerator) -> Dictionary:
+	var deal := Objectives.deal(player_ids, rng)
+	if forced == NOT_FORCED:
+		return deal
+	var saboteur := forced if forced in player_ids else -1
+	var objectives: Dictionary = deal.objectives.duplicate()
+	var natural: int = deal.saboteur
+	if natural != -1 and natural != saboteur:
+		# The randomly picked saboteur is crew after all: give them an unused objective.
+		for id in Objectives.POOL:
+			if not id in objectives.values():
+				objectives[natural] = id
+				break
+	objectives.erase(saboteur)
+	return {"saboteur": saboteur, "objectives": objectives}
+
+
+static func reveal_from(deal: Dictionary, left_ids: Array, winner: String) -> Dictionary:
+	var saboteur: int = deal.get("saboteur", -1)
+	return {
+		"saboteur": saboteur,
+		"saboteur_left": saboteur != -1 and saboteur in left_ids,
+		"objectives": deal.get("objectives", {}),
+		"winner": winner,
+	}
+
+
+# --- Host flow ---------------------------------------------------------------------
+
+func _on_heist_started() -> void:
+	if not multiplayer.is_server():
+		return
+	var ids: Array[int] = [multiplayer.get_unique_id()]
+	for peer in multiplayer.get_peers():
+		ids.append(peer)
+	ids.sort()
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	_deal = deal_with(ids, Network.dev_saboteur, rng)
+	_left.clear()
+	if Network.dev_log_positions:
+		print("[roles] saboteur=%d" % _deal.saboteur)
+	for peer in ids:
+		_send_role(peer, payload_for(peer, _deal, _level_id()))
+
+
+func _on_heist_ended(outcome: Dictionary) -> void:
+	if not multiplayer.is_server():
+		return
+	_show_reveal.rpc(build_reveal(outcome.get("winner", "none")))
+	_clear()
+
+
+func _on_peer_connected(peer: int) -> void:
+	# Joined mid-heist: crew with no objective.
+	if multiplayer.is_server() and not _deal.is_empty():
+		_send_role(peer, payload_for(peer, {}, _level_id()))
+
+
+func _on_peer_disconnected(peer: int) -> void:
+	if multiplayer.is_server() and not _deal.is_empty() and not peer in _left:
+		_left.append(peer)
+
+
+func _send_role(peer: int, payload: Dictionary) -> void:
+	if peer == multiplayer.get_unique_id():
+		_receive_role(payload)
+	else:
+		_receive_role.rpc_id(peer, payload)
+
+
+func _clear() -> void:
+	_deal = {}
+	_left.clear()
+
+
+func _level_id() -> String:
+	var id = _level.get("level_id") if _level else null
+	return id if id is String else DEFAULT_LEVEL_ID
+
+
+# --- Received on peers -------------------------------------------------------------
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_role(payload: Dictionary) -> void:
+	if Network.dev_log_positions:
+		print("[roles] my role: %s %s" % [payload.role, payload.objective_id])
+	role_received.emit(payload.role, payload.objective_id, payload.task_lines)
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_reveal(reveal: Dictionary) -> void:
+	if Network.dev_log_positions:
+		print("[roles] reveal: %s" % reveal)
+	reveal_received.emit(reveal)

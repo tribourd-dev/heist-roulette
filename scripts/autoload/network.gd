@@ -16,6 +16,8 @@ signal session_started
 signal session_ended
 
 const DEFAULT_PORT := 7777
+## dev_saboteur value when --saboteur isn't given (-1 means "none").
+const NOT_FORCED := -2
 const MAX_PLAYERS := 4
 
 ## Dev/test flags, set from command-line user args (after `--`):
@@ -30,6 +32,7 @@ const MAX_PLAYERS := 4
 ##   --dev-heist-run   (host) teleport through a scripted successful heist (implies --start-heist)
 ##   --start-heist     (host) skip staging: start the heist as soon as you're hosting
 ##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
+##   --saboteur=PEER|none  (host) force who the saboteur is (testing)
 var dev_bot := false
 var dev_log_positions := false
 ## Vector3 from --start-at, or null.
@@ -37,6 +40,8 @@ var dev_start_at = null
 var dev_heist_run := false
 var dev_restraint_run := false
 var dev_start_heist := false
+## From --saboteur: a peer id, -1 for none, or NOT_FORCED.
+var dev_saboteur := NOT_FORCED
 
 var _in_session := false
 
@@ -88,7 +93,7 @@ func is_online() -> bool:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -116,6 +121,9 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.start_heist = true
 		elif arg == "--dev-restraint-run":
 			result.restraint_run = true
+		elif arg.begins_with("--saboteur="):
+			var who := arg.get_slice("=", 1)
+			result.saboteur = -1 if who == "none" else who.to_int()
 	return result
 
 
@@ -128,6 +136,7 @@ func apply_dev_args() -> void:
 	dev_heist_run = args.heist_run
 	dev_restraint_run = args.restraint_run
 	dev_start_heist = args.start_heist
+	dev_saboteur = args.saboteur
 	if args.shot != "":
 		_save_screenshot_later(args.shot)
 	if args.quit_after > 0.0:
