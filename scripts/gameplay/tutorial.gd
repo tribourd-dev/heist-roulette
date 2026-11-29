@@ -69,6 +69,17 @@ const PART2: Array[Dictionary] = [
 		"hint": "Keep away from the crew and the guard.", "done": "ended"},
 	{"id": "reveal_2", "prompt": "The saboteur wins. Now try it with friends!", "hint": "", "done": "wait:10"},
 ]
+## Advanced training (#232): its own entry in the main menu, no bots.
+const PART3: Array[Dictionary] = [
+	{"id": "adv_start", "prompt": "Advanced training: you start UNMASKED, like a customer. Start the heist at the van.",
+		"hint": "Hold {interact} on the van's back doors.", "done": "started"},
+	{"id": "adv_tapes", "prompt": "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel.",
+		"hint": "Masked, you're a robber: do it where no camera or guard can see you. The recorder is next to the panel.", "done": "event:tapes_taken", "any": true},
+	{"id": "adv_takedown", "prompt": "The training guard has his back to you. Sneak up behind him and take him down ({takedown}).",
+		"hint": "From behind and unseen, a takedown is silent. Crouch to sneak.", "done": "event:takedown", "any": true},
+	{"id": "adv_done", "prompt": "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there.",
+		"hint": "", "done": "wait:8"},
+]
 
 # --- Synced (host -> everyone) -------------------------------------------------------
 var part := 1
@@ -108,12 +119,15 @@ func _ready() -> void:
 		heist.heist_event.connect(_on_event)
 		heist.heist_started.connect(func() -> void: _on_event("started", {}))
 		heist.heist_ended.connect(func(outcome: Dictionary) -> void: _on_event("ended", outcome))
-		_setup_part(1)
+		_setup_part(3 if Network.tutorial_part == 3 else 1)
 
 
 ## The steps of the current part.
 func steps() -> Array[Dictionary]:
-	return PART1 if part == 1 else PART2
+	match part:
+		1: return PART1
+		3: return PART3
+	return PART2
 
 
 func current() -> Dictionary:
@@ -139,7 +153,14 @@ func _setup_part(p: int) -> void:
 	part = p
 	finished = false
 	var roles := get_tree().get_first_node_in_group("roles")
-	if p == 1:
+	if p == 3:
+		# Advanced training (#232): the warehouse as drawn, no bots, no saboteur.
+		heist.set_seed(0)
+		heist.set_level("training")
+		Network.bot_ids.clear()
+		if roles:
+			roles.forced_saboteur = -1
+	elif p == 1:
 		heist.set_seed(0)  # the warehouse as drawn: the prompts' directions stay true
 		heist.set_level("training")
 		if is_solo():
@@ -191,15 +212,23 @@ func _advance() -> void:
 	_part_done.rpc(part)
 	if part == 1:
 		_setup_part(2)
+	elif part == 3:
+		finished = true
+		prompt_text = I18n.pack("Advanced training complete! Leave from the pause menu, or play again.")
+		print("[tutorial] finished")
 	else:
 		finished = true
-		prompt_text = I18n.pack("Tutorial complete! Leave from the pause menu, or play again.")
+		prompt_text = I18n.pack("Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again.")
 		print("[tutorial] finished")
 
 
 ## Every player: a part is finished. Saved to the profile, rewarded once (#153).
 @rpc("authority", "call_local", "reliable")
 func _part_done(p: int) -> void:
+	if p == 3:
+		if Profile.complete_advanced():
+			print("[tutorial] advanced training complete: rewards granted")
+		return
 	if Profile.complete_tutorial(p):
 		print("[tutorial] part %d complete: rewards granted" % p)
 
@@ -220,6 +249,8 @@ func request_skip() -> void:
 func _on_event(kind: String, data: Dictionary) -> void:
 	if not multiplayer.is_server() or finished:
 		return
+	if kind == "started" and part == 3:
+		_unmask_everyone()  # Advanced training: casing, this part only (#232)
 	# Too early an alarm in part 1: say so, then call it off so the lesson can go on.
 	if kind == "alarm_raised" and part == 1 and current().get("id", "") != "alarm":
 		_calm_alarm()
@@ -306,6 +337,7 @@ func _is_tied(id: int) -> bool:
 
 func _exit_tree() -> void:
 	Network.dev_tutorial = false  # a later session is a normal heist again
+	Network.tutorial_part = 1
 	for id: int in BOTS:
 		Network.bot_ids.erase(id)
 		Network.bot_names.erase(id)
@@ -362,8 +394,26 @@ func _tool(tool_id: String) -> Node3D:
 	return null
 
 
+## Advanced training (#232): every player starts unmasked, like a customer.
+func _unmask_everyone() -> void:
+	var ids := PackedInt32Array()
+	for p in heist.get_players():
+		var id: int = p.name.to_int()
+		if not Network.is_bot(id):
+			ids.append(id)
+	heist.unmasked_ids = ids
+
+
+## Advanced training: the pole camera "saw" everyone who walked in unmasked.
+func _tape_the_unmasked() -> void:
+	for id: int in heist.unmasked_ids:
+		heist.record_face(id)
+
+
 ## What the bots do when a step starts (solo only).
 func _on_enter(id: String) -> void:
+	if id == "adv_tapes":
+		_tape_the_unmasked()
 	if Network.bot_ids.is_empty():
 		return
 	match id:
