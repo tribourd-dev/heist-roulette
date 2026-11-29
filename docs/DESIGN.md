@@ -4,9 +4,9 @@
 
 ## 1. Pitch
 
-**A co-op heist where everyone spins a secret wheel before the job — and some of you are working for the other side.**
+**A co-op heist where one of your crew is secretly working for the other side.**
 
-Pull off procedurally generated vault jobs with friends. Before each heist, every player secretly spins the Roulette and gets a personal objective. Most are harmless ("steal the golden duck"), some are chaotic ("trip at least 3 alarms"), and some are pure betrayal ("make sure the crew escapes with less than $10k").
+The crew rolls up in a van with their tools and hits a target. Each target is a different level, and it changes which tools you need and how the job has to be done. Before the job, one player is secretly made the **saboteur**. Everyone else gets a personal objective. The saboteur wants the alarm tripped and the clock run down until the police arrive. The crew wants the loot and the getaway, and they can grab and tie up whoever they think the traitor is.
 
 ## 2. Pillars
 
@@ -18,43 +18,51 @@ Pull off procedurally generated vault jobs with friends. Before each heist, ever
 ## 3. Core loop
 
 ```
-Lobby → Spin the Roulette (secret objectives) → Plan (pick loadout, see blueprint)
-  → Heist (sneak / loot / escape) → The Reveal (objectives exposed, payouts, accusations)
-  → Spend cash on unlocks → next job
+Staging at the van (gather; later: pick tools) → host starts the heist
+  → Role card (CREW + secret objective, or SABOTEUR + tasks)
+  → Heist (sneak / loot / grab & tie suspects / escape)
+  → Reveal (who won, the saboteur, objectives ✓/✗) → Play again → back at the van
 ```
 
-## 4. The Roulette
+## 4. The Saboteur
 
-Each player draws one objective from a weighted pool. Objectives come in three colours:
+> Full rules: [`docs/superpowers/specs/2026-11-28-saboteur-design.md`](superpowers/specs/2026-11-28-saboteur-design.md). Build plan: [`docs/superpowers/plans/2026-11-28-saboteur.md`](superpowers/plans/2026-11-28-saboteur.md).
 
-| Type | Share | Examples | Payout |
-|------|-------|----------|--------|
-| **Loyal** (green) | ~60% | Steal a specific item; escape with no damage; crack the vault yourself | Bonus cash |
-| **Chaos** (yellow) | ~30% | Trip 3 alarms; carry the heaviest loot bag; knock out every guard | Bonus cash + cosmetic token |
-| **Saboteur** (red) | 0–1 per game | Crew escapes with < $X; a specific teammate gets caught; destroy the main prize | Big bonus — but only if not voted out |
+- **One saboteur** per heist with 3+ players, picked at random when the host starts the heist. With 1–2 players there's no saboteur: a co-op practice heist.
+- **The saboteur's goal**: get the alarm tripped, which starts the 90 s police clock, then stall until the police arrive. They get a short list of deniable sabotage tasks. These are suggestions and aren't tracked.
+- **The crew's goal**: escape in the van with loot. Each crew member also has a secret **Loyal** (green) or **Chaos** (yellow) objective from the pool below.
+- **The alarm message never names anyone.** Every alarm could be sabotage, or a crew member with a Chaos objective, or an accident.
+- **No vote. Grab & tie**:
+  - Anyone can grab anyone (hold E). That freezes them while you hold.
+  - A *second* player ties them (4 s).
+  - **One** player can untie (5 s), so a tied player can talk someone into freeing them.
+  - A held player can struggle free (mash Space) unless someone is mid-tie.
+- **Win/lose**:
+  - The crew wins if the van leaves with at least one free non-saboteur in the green zone.
+  - The saboteur wins if the police arrive, if the whole crew is tied or caught at once, or if the van leaves with only the saboteur.
+  - The van can't leave until at least one bag is secured.
+- **The Reveal** is the hero moment. It shows who won, unmasks the saboteur, and flips each crew objective ✓/✗. Design it for clips.
 
-Rules:
-- Max one Saboteur per game (sometimes zero — this keeps paranoia alive).
-- Mid-heist **Accuse**: once per heist the crew can vote to "cuff" someone. Wrong vote = penalty.
-- **The Reveal** screen is the hero moment: wheels re-spin dramatically, objectives flip one by one. Design this for clips.
+### Objective pool (crew)
 
-### M3 implementation notes (the draw)
+- Pool and deal live in `scripts/gameplay/objectives.gd` (`Objectives`, pure/static, unit-tested). Objectives are written against what the M2 bank can observe.
+- Loyal vs Chaos at 2:1. No objective is dealt twice in one game. The saboteur gets no pool objective.
+- **Loyal** ($1.5k–2.5k): crack the vault yourself; secure 2 bags yourself; escape with no alarm; disable the cameras yourself; whole crew escapes.
+- **Chaos** ($2k–3k + cosmetic token): set off the alarm; secure the most valuable bag; grab both cash drawers; get caught then freed by a teammate.
+- The deal takes a seeded `RandomNumberGenerator`, so the host can reproduce a game's deal from its seed.
+- *Changing (Task 2 of the saboteur plan)*: today's code still has `SABOTEUR_CHANCE` and three Saboteur pool objectives. These are being replaced by the "exactly one saboteur with 3+ players" deal.
 
-- Pool and draw live in `scripts/gameplay/objectives.gd` (`Objectives`, pure/static, unit-tested). Objectives are written against what the M2 bank can observe.
-- **Saboteur**: in a game with 2+ players, 60% chance (`SABOTEUR_CHANCE`) that one random player is the Saboteur; otherwise nobody is. Never more than one, and a solo player never is.
-- **Everyone else**: Loyal vs Chaos at 2:1, giving roughly the 60/30 split. No objective is dealt twice in one game.
-- **Pool**:
-  - Loyal ($1.5k–2.5k): crack the vault yourself; secure 2 bags yourself; escape with no alarm; disable the cameras yourself; whole crew escapes.
-  - Chaos ($2k–3k + cosmetic token): set off the alarm; secure the most valuable bag; grab both cash drawers; get caught then freed by a teammate.
-  - Saboteur ($8k, only if not voted out): crew escapes with < $10k; heist fails; vault never cracked.
-- The draw takes a seeded `RandomNumberGenerator`, so the host can reproduce a game's draw from its seed.
+### Later projects (need their own design)
+
+- **Van loadout / tools**: the crew arrives with a van of tools, and each level needs different ones.
+- **Levels + hostages**: different targets (bank, museum, ...) with civilians and a hostage area where tied players are taken.
 
 ## 5. Heist structure
 
 - **Vaults** are built from hand-authored room chunks (entrance, security office, corridors, vault, escape route) assembled procedurally.
 - **Guards** follow patrol routes with vision cones; cameras and laser grids are the main hazards.
 - **Loot** is physical: bags slow you down, can be thrown, dropped, stolen by teammates.
-- **Escape**: van timer starts after the vault opens. Leave on time or get left behind.
+- **Escape**: hold E on the van; everyone in the green zone escapes. There's no separate van timer. The only clock is the police timer, which starts when the alarm trips.
 
 ### M2 implementation notes (the bank)
 
@@ -89,7 +97,7 @@ Rules:
 |---|-----------|------------|
 | **M1** | Networking skeleton | 2–4 players host/join over LAN, move around in one room, positions in sync |
 | M2 | Core heist | One hand-made vault: guards, loot bags, alarm, escape van, win/lose |
-| M3 | The Roulette | Secret objectives, Saboteur, Accuse vote, Reveal screen |
+| M3 | The Roulette | Staging at the van, saboteur + crew objectives, grab & tie, Reveal screen |
 | M4 | Procedural vaults | Chunk-based generation, 2 themes |
 | M5 | Meta progression | Cash, unlocks, cosmetics, save data |
 | M6 | Steam + Demo | GodotSteam lobbies/invites, achievements, Next Fest demo build |
