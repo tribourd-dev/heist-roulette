@@ -35,6 +35,7 @@ Click into the window, then:
 | Space | Jump (not while carrying loot) |
 | **E (hold)** | Use: crack vault, disable cameras, grab loot, free a caught teammate, leave in the van |
 | **G** | Drop the loot you're carrying |
+| Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
 | Esc | Pause (Resume / Leave game) |
 
 ## The bank job (M2)

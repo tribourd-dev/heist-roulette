@@ -1,7 +1,8 @@
 class_name Hud
 extends Control
 ## In-game HUD: status line (top left), heist banner (top centre), crosshair
-## dot (screen centre), and the "Hold E" prompt with its progress bar.
+## dot (screen centre), the "Hold E" prompt with its progress bar, and the
+## secret corner (bottom left) with your objective or the saboteur's tasks.
 ## The game scene shows/hides the whole HUD via `visible` and feeds it text.
 
 var _status: Label
@@ -9,11 +10,26 @@ var _banner: Label
 var _crosshair: ColorRect
 var _prompt: Label
 var _progress: ProgressBar
+var _secret: Label
+var _secret_hidden_by_player := false
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	_secret = _make_label(15)
+	_secret.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_secret.offset_left = 16
+	_secret.offset_right = 640
+	_secret.offset_top = -260
+	_secret.offset_bottom = -16
+	_secret.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	# Long task lists grow upwards from the bottom edge instead of off-screen.
+	_secret.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_secret.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_secret.hide()
+	add_child(_secret)
 
 	_status = _make_label(18)
 	_status.position = Vector2(16, 12)
@@ -59,6 +75,30 @@ func _ready() -> void:
 	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_progress.hide()
 	add_child(_progress)
+
+
+## Secret corner (bottom left): your objective, or the saboteur's tasks.
+## Tab toggles it (toggle_secret). Empty lines hide it.
+func set_secret(lines: PackedStringArray, color: Color) -> void:
+	_secret.text = "\n".join(lines)
+	_secret.modulate = color
+	_secret_hidden_by_player = false
+	_secret.visible = not lines.is_empty()
+
+
+func clear_secret() -> void:
+	set_secret(PackedStringArray(), Color.WHITE)
+
+
+func toggle_secret() -> void:
+	if _secret.text == "":
+		return
+	_secret_hidden_by_player = not _secret_hidden_by_player
+	_secret.visible = not _secret_hidden_by_player
+
+
+func is_secret_visible() -> bool:
+	return _secret.visible
 
 
 func set_status(text: String) -> void:

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="6_results"]
 [ext_resource type="Script" path="res://scripts/gameplay/restraints.gd" id="7_restraints"]
 [ext_resource type="Script" path="res://scripts/gameplay/roles.gd" id="8_roles"]
+[ext_resource type="PackedScene" path="res://scenes/ui/role_card.tscn" id="9_role_card"]
 [ext_resource type="Script" path="res://scripts/gameplay/objective_tracker.gd" id="10_tracker"]
 
 [sub_resource type="Environment" id="Env"]
@@ -57,3 +58,5 @@ spawn_path = NodePath("../Players")
 [node name="PauseMenu" parent="UI" instance=ExtResource("5_pause")]
 
 [node name="ResultsScreen" parent="UI" instance=ExtResource("6_results")]
+
+[node name="RoleCard" parent="UI" instance=ExtResource("9_role_card")]

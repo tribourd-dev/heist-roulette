@@ -21,6 +21,7 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 @onready var _hud: Hud = $UI/Hud
 @onready var _pause: PauseMenu = $UI/PauseMenu
 @onready var _results: ResultsScreen = $UI/ResultsScreen
+@onready var _role_card: RoleCard = $UI/RoleCard
 
 var _last_state := -1
 var _log_timer := 0.0
@@ -39,6 +40,9 @@ func _ready() -> void:
 	Network.session_ended.connect(_on_session_ended)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	var roles := get_tree().get_first_node_in_group("roles")  # roles.gd (#18), if present
+	if roles:
+		roles.role_received.connect(_on_role_received)
 	Network.apply_dev_args()
 
 
@@ -63,6 +67,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		_set_paused(not _pause.visible)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("toggle_secret"):
+		_hud.toggle_secret()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and not _pause.visible \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -167,10 +174,20 @@ func _process(delta: float) -> void:
 					HeistScript.State.keys()[_heist.state]])
 
 
+## Our own role for this heist (only ever ours: Roles sends it by rpc_id).
+func _on_role_received(role: String, objective_id: String, task_lines: PackedStringArray) -> void:
+	_role_card.show_role(role, objective_id)
+	var card := RoleCard.card_for(role, objective_id)
+	_hud.set_secret(RoleCard.secret_lines(role, objective_id, task_lines), card.color)
+
+
 func _on_heist_state_changed(new_state: int) -> void:
 	var ended := new_state == HeistScript.State.ESCAPED or new_state == HeistScript.State.FAILED
 	var was_ended := _last_state == HeistScript.State.ESCAPED or _last_state == HeistScript.State.FAILED
 	_last_state = new_state
+	if new_state == HeistScript.State.STAGING:
+		_hud.clear_secret()  # no stale role from the last heist
+		_role_card.hide_card()
 	if ended:
 		_pause.hide()
 		_results.show_result(new_state == HeistScript.State.ESCAPED, multiplayer.is_server())
