@@ -1118,6 +1118,9 @@ msgstr "拿走对方的 %s"
 msgid "Talk"
 msgstr "通话"
 
+msgid "Thanks for playing the Heist Roulette demo!"
+msgstr "感谢试玩 Heist Roulette 演示版！"
+
 msgid "That game is full"
 msgstr "该游戏已满"
 
@@ -1347,6 +1350,9 @@ msgstr "窗口"
 
 msgid "Windowed"
 msgstr "窗口化"
+
+msgid "Wishlist on Steam"
+msgstr "加入 Steam 愿望单"
 
 msgid "World Tour"
 msgstr "环游世界"

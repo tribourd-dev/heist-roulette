@@ -16,7 +16,14 @@ const DEFAULT := "bank"
 
 
 static func has(id: String) -> bool:
-	return ALL.has(id)
+	return ALL.has(id) and (not Demo.is_demo() or id in Demo.LEVELS)
+
+
+## The job board's targets in this build (just the bank in the demo, #89).
+static func available() -> Array[String]:
+	if not Demo.is_demo():
+		return ORDER
+	return ORDER.filter(func(id: String) -> bool: return id in Demo.LEVELS)
 
 
 ## A new, unbuilt Level for `id` (the default level for an unknown id).
@@ -34,5 +41,6 @@ static func display_name_of(id: String) -> String:
 
 ## The next target on the job board after `id`, wrapping around.
 static func next_id(id: String) -> String:
-	var i := ORDER.find(id)
-	return ORDER[(i + 1) % ORDER.size()]
+	var order := available()
+	var i := order.find(id)
+	return order[(i + 1) % order.size()]

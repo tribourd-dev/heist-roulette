@@ -18,6 +18,8 @@ signal leave_pressed
 var _title: Label
 var _body: Label
 var _play_again: Button
+## Demo builds only (#89): opens the store page.
+var _wishlist: Button
 var _waiting: Label
 ## Roles' reveal for the heist just ended, or {} until it arrives.
 var _reveal := {}
@@ -57,10 +59,24 @@ func _ready() -> void:
 	_waiting.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(_waiting)
 
+	if Demo.is_demo():
+		var thanks := _make_label(18)
+		thanks.text = "Thanks for playing the Heist Roulette demo!"
+		box.add_child(thanks)
+		_wishlist = Button.new()
+		_wishlist.text = "Wishlist on Steam"
+		_wishlist.pressed.connect(Demo.open_store)
+		box.add_child(_wishlist)
+
 	var leave := Button.new()
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)
 	box.add_child(leave)
+
+
+## The demo's wishlist button, or null in the full game (for tests).
+func wishlist_button() -> Button:
+	return _wishlist
 
 
 ## Show the panel. Only the host gets the Play again button.
