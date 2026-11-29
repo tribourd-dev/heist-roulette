@@ -81,8 +81,14 @@ func report() -> String:
 		f.avg, f.p95, f.p99, f.max, 1000.0 / maxf(f.avg, 0.001), 1000.0 / maxf(f.p99, 0.001), ", ".join(_slow) if not _slow.is_empty() else "none"]
 	var gpu_line := "" if headless else " video %.1f MB draw calls %d" % [  # i18n-ignore (dev output)
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))]
-	return "[perf] %s\n[perf] frames=%d  %s\n[perf] process ms avg %.2f p95 %.2f max %.2f | physics ms avg %.2f p95 %.2f max %.2f\n[perf] nodes=%d objects=%d orphans=%d memory %.1f MB%s\n[perf] machine %s" % [  # i18n-ignore (dev output)
+	return "[perf] %s\n[perf] frames=%d  %s\n[perf] process ms avg %.2f p95 %.2f max %.2f | physics ms avg %.2f p95 %.2f max %.2f\n[perf] nodes=%d objects=%d orphans=%d memory %s%s\n[perf] machine %s" % [  # i18n-ignore (dev output)
 		what, _frame_ms.size(), frame_line, pr.avg, pr.p95, pr.max, ph.avg, ph.p95, ph.max,
 		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
-		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, gpu_line, machine()]
+		memory_text(OS.is_debug_build(), Performance.get_monitor(Performance.MEMORY_STATIC)), gpu_line, machine()]
+
+
+## Godot only counts static memory in debug builds: a release export reports 0,
+## which would read as "no memory used". Pure.
+static func memory_text(debug_build: bool, bytes: float) -> String:
+	return "%.1f MB" % (bytes / 1048576.0) if debug_build else "n/a (release build)"  # i18n-ignore (dev output)

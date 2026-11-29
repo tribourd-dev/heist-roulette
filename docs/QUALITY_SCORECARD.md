@@ -27,7 +27,7 @@
 | Stability | Good locally | About 850 tests; lint; smoke and session checks; 9 scenarios; `level_soak` (16 swaps, no node or orphan leak, +0.12 MB a cycle); `random_input` | No real-network, long-session or reconnect test; client RPCs unaudited (K15) | An RPC validation audit; a 30–60 min 4-player soak over a real network | M | Medium | **Yes** |
 | Performance | Good on one machine | Idle host 1.0–1.5 ms of 4 ms; windowed bank 59 fps, 251 draw calls; the pack check | 1% low about 32 fps (slow frames spread through the run, cause open); one dev machine; presets unmeasured | Profile the slow frames; bench a weak and an integrated GPU; set a minimum spec and a default preset | S–M | Medium | Partly |
 | Maintainability | Fair | Modules, tests and docs per feature; lint in CI; specialist agents and skills | `heist.gd` 1,464 lines (T2); several contributors change it in parallel | Extract the van and tool rack when it's quiet | M | Medium | No |
-| Commercial readiness | Early | Steam, telemetry, export presets, localisation, release-safety tests, a demo build | Steam app id 480 (K14); no release-template build run; no human playtests; greybox | Owner: a real app id, an export run, playtests | L | Medium | **Yes** |
+| Commercial readiness | Early | Steam, telemetry, export presets, localisation, release-safety tests, a demo build | Steam app id 480 (K14); no human playtests; greybox. Release builds now built and played (`release_check.sh`) | Owner: a real app id, playtests | L | Medium | **Yes** |
 
 ## Prioritized improvements (Phase 10)
 
@@ -60,7 +60,7 @@ Ranked by player benefit × exposure × severity, against effort and risk.
 
 **Release blockers** (before a public demo or early access):
 1. A real Steam app id, and a two-machine Steam lobby test (K14). Owner.
-2. Run a release-template export and play the shipped build: the native Steam and Sentry libraries, the smoke and session checks. Needs about 1 GB of templates or the CI export workflow, which uploads to Sentry. Owner's go-ahead.
+2. ~~Run a release-template export and play the shipped build.~~ **Done 2026-11-29.** All four presets build. The Windows full game and demo pass `tools/release_check.sh`: connect, every scripted run, the demo lock, and a windowed run at 59 fps. The Linux full game and demo pass too, on CI (`release-check`). Still open: Sentry from a release build with a real DSN, and a Steam lobby (K14).
 3. Client RPC validation (K15).
 4. Human playtests: solo and 4-player, including a 30+ minute online session.
 5. The police assault (K4), and art and audio for the vertical slice (#70, #71–#73, #68, #69).

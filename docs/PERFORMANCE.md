@@ -81,7 +81,31 @@ Casino windowed with the greybox ceiling: 59 fps, frame avg 16.95 ms, p95 21.9 m
 
 `tools/check_pack.sh` repeats this check on every CI run. It fails if the pack holds `tests/`, `tools/`, `.claude/`, `.smoke/`, GUT, `build/`, a `.env`, or secret-looking text.
 
-**Not verified locally:** a full release `.exe` or `.x86_64` run in release mode. That needs the official export templates, about a 1 GB download, which aren't installed here. The `export` workflow builds them, but it also uploads debug symbols to Sentry, so it wasn't run without the owner's go-ahead.
+## Release build check (2026-11-29)
+
+The official 4.7.2 export templates were installed locally (`tools/install_export_templates.sh`, SHA512-verified against Godot's release) and `tools/export.sh` built all four presets in 40 s. Each folder holds the game, a 13.8 MB `.pck`, and the GodotSteam, Steam API, Sentry and crashpad libraries.
+
+`tools/release_check.sh` plays the **exported binary**, not the editor:
+- **Connect:** a host and a bot client connect and the client's movement reaches the host.
+- **Scripted runs:** heist, stealth, tools, police assault and tutorial; the full game also runs tools on the jewelry store, every job (16/16) and loads the casino. Each must print its success line, with no script errors.
+- **Demo:** it must refuse the casino and stay on the bank. It does: `Heist.set_level` refuses targets outside `Demo.LEVELS`, even from a dev flag.
+
+| Build | Result |
+|---|---|
+| Windows, full game | **Passed**: every run, plus `--window` (also re-run after the K15 hold change) |
+| Windows, demo | **Passed** |
+| Linux, full game | **Passed** on CI (`release-check` workflow, Ubuntu, no secrets; PR #256) |
+| Linux, demo | **Passed** on CI |
+
+**Windowed release run** (bank, seed 0, RTX 2060): 59 fps, frame p95 18.1 ms, p99 29.2 ms (1% low 34), 302 draw calls, 255 MB video. This is the same as the editor build, so the 1% low isn't a debug-build cost.
+- Memory reads `n/a (release build)`: Godot counts static memory in debug builds only. It used to print a misleading `0.0 MB`.
+- The main menu shows the privacy notice first, then "Steam: off — Steam isn't running". The GodotSteam library loaded; only the Steam client was closed.
+
+**Not verified:**
+- Sentry sending from a release build: no DSN is baked in locally, by design.
+- A Steam lobby from the release build: needs the Steam client and the real app id (K14).
+- Signing.
+- macOS (no preset).
 
 ## Graphics quality (Settings → Video)
 
