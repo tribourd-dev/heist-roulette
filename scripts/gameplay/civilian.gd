@@ -14,13 +14,14 @@ extends CharacterBody3D
 ## CALL:    at the phone, calling the police for PayPhone.CALL_TIME. Grab them or
 ##          take them down to stop it; cutting the line sends them to a guard.
 ## PANIC:   once the alarm is on, from any free state: cower where they are.
+## RELEASED: let go to the police during the alarm (#204). Gone until Play again.
 ## HELD / TIED: hostages (#55). They can't witness or report. Let go during
 ##          CASING they run to report; during the alarm they panic.
 ## Guards and cameras ignore civilians. Only while CASING do they witness.
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
-enum CState { IDLE, WITNESS, RUN, PANIC, HELD, TIED, OUT, CALL }
+enum CState { IDLE, WITNESS, RUN, PANIC, HELD, TIED, OUT, CALL, RELEASED }
 
 const VIEW_RANGE := 9.0
 const VIEW_HALF_ANGLE := 35.0
@@ -191,6 +192,19 @@ func surrender(seconds: float) -> void:
 	surrendered = true
 
 
+## Host: released to the police (#204). They walk out of the level: hidden,
+## and far below it so nothing can aim at them, until Play again.
+func release() -> void:
+	cstate = CState.RELEASED
+	witness = 0.0
+	velocity = Vector3.ZERO
+	position = Vector3(_home.x, -40.0, _home.z)
+
+
+func is_released() -> bool:
+	return cstate == CState.RELEASED
+
+
 func is_out() -> bool:
 	return cstate == CState.OUT
 
@@ -209,7 +223,7 @@ func _let_go() -> void:
 # --- Host simulation -------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	if heist == null or not multiplayer.is_server() or not heist.is_active():
+	if heist == null or not multiplayer.is_server() or not heist.is_active() or cstate == CState.RELEASED:
 		return
 	var seen := _seen_acting_player()
 	_body_seen = seen == 0 and _sees_body()
@@ -218,6 +232,8 @@ func _physics_process(delta: float) -> void:
 
 ## One host tick, given who (if anyone) they can see acting right now.
 func _think(delta: float, seen: int) -> void:
+	if cstate == CState.RELEASED:
+		return
 	if cstate == CState.OUT:
 		down_left = maxf(0.0, down_left - delta)
 		if down_left <= 0.0:
@@ -419,6 +435,8 @@ func _process(_delta: float) -> void:
 		if not s.is_empty():
 			position = s.pos
 			rotation.y = s.yaw
+	visible = cstate != CState.RELEASED
+	collision_layer = 0 if cstate == CState.RELEASED else 2
 	var cower := cstate == CState.PANIC or cstate == CState.TIED or cstate == CState.OUT
 	_body.scale.y = 0.6 if cower else 1.0
 	_body.position.y = 0.85 * _body.scale.y
