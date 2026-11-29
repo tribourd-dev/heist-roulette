@@ -1,0 +1,75 @@
+# Performance budget and Steam Deck pass (#97)
+
+The target is **60 fps on the minimum spec**, and **Steam Deck Verified**. This page has the minimum spec, the frame budgets, how to measure them, the baselines so far, and the Deck checklist. Re-capture the GPU numbers after the art pass (#70, #148, #149): today everything is greybox, so rendering is nearly free.
+
+## Minimum and recommended spec (proposal, for the store page, #87)
+
+| | Minimum (60 fps, Low) | Recommended (60 fps, High) |
+|---|---|---|
+| OS | Windows 10 64-bit, SteamOS 3 | Windows 10/11 64-bit |
+| CPU | 4 cores, ~3 GHz (Intel i5-6500 / Ryzen 3 1200) | 6 cores (Intel i5-9600K / Ryzen 5 3600) |
+| RAM | 8 GB | 16 GB |
+| GPU | GTX 960 / RX 470 (4 GB), Vulkan 1.2 | GTX 1660 / RX 5600 XT |
+| Disk | 2 GB | 2 GB SSD |
+| Network | Broadband for online play | |
+
+## Budgets (per frame, 60 fps = 16.6 ms)
+
+| Item | Budget | Why |
+|---|---|---|
+| **Host simulation** (process + physics, headless) | **≤ 4 ms** at 4 players on Hard, busiest target | The host runs every guard, camera, civilian and hostage for everyone, then renders its own frame on top |
+| **Client simulation** | ≤ 2 ms | Interpolation and visuals only |
+| **Rendering** (min spec, Low) | ≤ 10 ms | Leaves headroom for spikes |
+| **Single-frame spikes** | ≤ 33 ms, never during play | No hitch when a level loads mid-session |
+| **Scene size** | ≤ 2,000 nodes per level | Today about 700 |
+| **Draw calls** (after art) | ≤ 1,500 on Low | Check with the windowed `--perf` capture and Godot's monitors |
+| **Memory** | ≤ 2 GB | Below the Deck's shared-memory pressure |
+
+## How to measure
+
+```
+"$(godot_bin)" --headless --path . -- --host --level=casino --seed=0 --start-heist --saboteur=none --start-at=0,40 --perf=10 --quit-after=13
+```
+
+- **Headless** measures the simulation (CPU) only: process and physics times.
+  - Headless frames are paced at about 145 fps, so ignore its frame time.
+  - `--start-at=0,40` keeps the host player off the map, so guards don't chase it.
+- **Windowed** (drop `--headless`) adds rendering. It's vsync-locked: use frame time and fps, not the process and physics columns, which include the engine waiting for vsync.
+- Capture each target, on Normal and Hard, with 1 and 4 players. A 4-player capture needs clients joining (`--join`), or `--tutorial`'s bots on the warehouse.
+
+## Baselines (2026-11-29, greybox, a desktop with an RTX 2060)
+
+Headless, host only, seed 0, Normal, 10 s:
+
+| Target | Simulating | Process ms avg / p95 / max | Physics ms avg / p95 / max | Nodes |
+|---|---|---|---|---|
+| Bank | 3 guards, 2 cameras, 2 civilians | 0.42 / 1.14 / 1.93 | 0.77 / 0.53 / 17.13 | 672 |
+| Jewelry Store | 1 guard, 2 cameras, 7 civilians | 0.44 / 1.10 / 2.37 | 0.82 / 0.63 / 19.17 | 718 |
+| Casino | 2 guards, 3 cameras, 8 civilians, lasers | 0.42 / 1.34 / 2.01 | 0.79 / 0.59 / 15.02 | 726 |
+| Depot | 3 guards, 2 cameras, 2 civilians | 0.43 / 1.16 / 2.97 | 0.84 / 0.67 / 17.29 | 704 |
+
+Windowed, the bank and the casino: **58 fps** (vsync-bound) with a frame-time p95 of 18–21 ms.
+
+**What this says:**
+- The host simulation averages about **1.3 ms**, well inside its 4 ms budget, with plenty of room for 4 players and Hard.
+- Every target shows one **15–19 ms physics spike** in the capture window. Track it down before the art pass adds load: it's probably the first navigation query after a level build, or a navmesh sync.
+
+## Steam Deck checklist (Valve's "Deck Verified" criteria)
+
+| Criterion | Status |
+|---|---|
+| **Input**: the game is fully playable with the Deck's controls, with gamepad defaults for every action | Partly: gamepad defaults exist (`settings.gd`). Check aiming and look sensitivity on the sticks, and the hold-E/T interactions on face buttons |
+| **Glyphs**: on-screen prompts show controller buttons, not keys, when a controller is in use | **To do**: prompts say "Hold E" and "[F2]" (#73 UI art pass; see the asset list #117 §6) |
+| **Text input**: an on-screen keyboard where text is typed | **To do**: the Join IP field. Steam lobbies avoid typing (#139); call the Steam on-screen keyboard for the IP field |
+| **Readability**: text legible at 1280×800, with the smallest text ≥ 9 px tall | Check: the HUD and prompts at 16:10 (`canvas_items` stretch handles the scale; verify Label3D prompts in the world) |
+| **Resolution**: 1280×800 (16:10) supported by default | Check: the default is 1280×720. Make sure 16:10 doesn't crop the HUD |
+| **Performance**: a stable 30 fps or better at the default settings (aim for 60) | Re-capture after the art pass; set a "Deck" preset in Settings (lower shadows, 40 fps cap) |
+| **Launcher**: none, and no external anti-cheat | ✓ |
+| **Offline**: playable without a network (solo tutorial) | ✓ (the tutorial runs with bots, offline) |
+| **Suspend / resume**: survives a sleep without losing the session state | Check: an online session will drop; solo must resume |
+
+## Follow-ups to file when the art lands
+
+- Re-capture every target windowed on min-spec hardware, and on a Deck.
+- Find the 15–19 ms physics spike: run the probe with a per-frame log and the Godot profiler.
+- Controller glyphs in prompts, and the on-screen keyboard for the IP field.
