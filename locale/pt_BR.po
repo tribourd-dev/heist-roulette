@@ -88,6 +88,10 @@ msgid "AAAAH! Robbers!"
 msgstr ""
 
 #, c-format
+msgid "ADVANCED TRAINING — %s"
+msgstr "TREINAMENTO AVANÇADO — %s"
+
+#, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr "ALARME!  %s  A polícia chega em %d:%02d"
 
@@ -102,6 +106,15 @@ msgstr ""
 
 msgid "Ace left the laptop by the office panel."
 msgstr "O Ace deixou o notebook perto do painel do escritório."
+
+msgid "Advanced training"
+msgstr "Treinamento avançado"
+
+msgid "Advanced training complete! Leave from the pause menu, or play again."
+msgstr "Treinamento avançado concluído! Saia pelo menu de pausa ou jogue de novo."
+
+msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
+msgstr "Treinamento avançado: você começa SEM MÁSCARA, como um cliente. Comece o assalto na van."
 
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr "Depois do alarme: atrase a equipe. Largue o saque, leve os guardas até os colegas, desamarre as pessoas erradas."
@@ -530,6 +543,9 @@ msgstr ""
 
 msgid "Frisking…"
 msgstr ""
+
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
+msgstr "Por trás e sem ser visto, a neutralização é silenciosa. Agache para andar de fininho e cuidado com a câmera no poste: o notebook no painel desliga ela."
 
 msgid "From behind, unseen, it's silent"
 msgstr ""
@@ -994,6 +1010,9 @@ msgstr "Vinho"
 
 msgid "Masks"
 msgstr "Máscaras"
+
+msgid "Masks, tapes and takedowns, about 5 minutes"
+msgstr "Máscaras, fitas e neutralizações, uns 5 minutos"
 
 msgid "Master"
 msgstr "Geral"
@@ -1611,6 +1630,12 @@ msgstr "Essa partida está cheia"
 msgid "That isn't a Heist Roulette game"
 msgstr "Isso não é uma partida de Heist Roulette"
 
+msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr "Isso fez barulho. Por trás e sem ser visto, a neutralização é silenciosa: tente de novo."
+
+msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
+msgstr "Esse é o curso avançado: reconhecimento, máscaras, fitas e neutralizações. Boa sorte lá fora."
+
 #, c-format
 msgid "The %s is opening the %s… keep holding E"
 msgstr "%s está abrindo: %s… continue segurando E"
@@ -1638,6 +1663,9 @@ msgstr "O livro do caixa"
 
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "A câmera está LIGADA de novo, então alguém a ligou. O alarme está tocando: leve todo mundo para a van e vão embora!"
+
+msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
+msgstr "A câmera no poste gravou seu rosto quando você entrou. Coloque a máscara sem ninguém ver ({mask}) e pegue as fitas do gravador ao lado do painel do escritório."
 
 msgid "The client list"
 msgstr "A lista de clientes"
@@ -1700,6 +1728,9 @@ msgstr "O caixote marcado"
 msgid "The marked deposit box"
 msgstr "O cofre marcado"
 
+msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr "O escritório é só para funcionários: entre como cliente e coloque a máscara lá dentro, longe da câmera. O gravador fica ao lado do painel."
+
 msgid "The panel is on the office's back wall."
 msgstr "O painel fica na parede do fundo do escritório."
 
@@ -1731,6 +1762,9 @@ msgstr "O caixa apertou o botão de pânico!"
 
 msgid "The tiara"
 msgstr "A tiara"
+
+msgid "The training guard has his back to you. Sneak up behind him and take him down ({takedown})."
+msgstr "O guarda de treino está de costas. Chegue por trás e neutralize ele ({takedown})."
 
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr "O assalto de treino, sozinho com colegas bots (cerca de 10 minutos)"
@@ -1814,8 +1848,8 @@ msgstr "Religue as câmeras de segurança depois que alguém desligá-las."
 msgid "Tutorial"
 msgstr "Tutorial"
 
-msgid "Tutorial complete! Leave from the pause menu, or play again."
-msgstr "Tutorial concluído! Saia pelo menu de pausa ou jogue de novo."
+msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
+msgstr "Tutorial concluído! O treinamento avançado está no menu principal quando quiser. Saia pelo menu de pausa ou jogue de novo."
 
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr "Amarrar exige duas pessoas, a menos que estejam encolhidas durante um alarme."

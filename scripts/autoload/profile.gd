@@ -47,6 +47,7 @@ static func fresh() -> Dictionary:
 		"stats": stats,
 		"tutorial_prompted": false,
 		"tutorial_done": 0,
+		"advanced_done": false,  # Advanced training (#232)
 	}
 
 
@@ -75,6 +76,7 @@ static func migrate(d: Dictionary) -> Dictionary:
 	if typeof(out.get("tutorial_prompted")) != TYPE_BOOL:
 		out.tutorial_prompted = false
 	out.tutorial_done = clampi(int(out.get("tutorial_done", 0)), 0, 2)
+	out.advanced_done = bool(out.get("advanced_done", false))
 	for k in base1.equipped:
 		if not out.equipped.has(k):
 			out.equipped[k] = base1.equipped[k]
@@ -185,6 +187,18 @@ func complete_tutorial(part: int) -> bool:
 	data.xp = int(data.xp) + TUTORIAL_XP
 	if part == 1 and not "mask_graduate" in data.owned:
 		data.owned.append("mask_graduate")
+	save_profile()
+	changed.emit()
+	return true
+
+
+## Advanced training (#232) finished: tutorial XP once. Separate from the
+## tutorial's parts, so playing it first doesn't skip Part 1's reward.
+func complete_advanced() -> bool:
+	if data.get("advanced_done", false):
+		return false
+	data.advanced_done = true
+	data.xp = int(data.xp) + TUTORIAL_XP
 	save_profile()
 	changed.emit()
 	return true

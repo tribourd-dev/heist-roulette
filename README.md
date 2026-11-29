@@ -114,6 +114,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--perf=SECONDS` | Sample frame, process and physics times for that long and print average / p95 / worst (see `docs/qa/performance.md`) |
 | `--tutorial` | Host the solo tutorial: the practice warehouse with 3 bots (Rook, Ace, Mouse) |
 | `--dev-tutorial-run` | Play both tutorial parts headless and print each step (implies `--tutorial`) |
+| `--tutorial-part=N` | Start the tutorial at part N: `3` = Advanced training (masks, tapes, takedowns; #232). Implies `--tutorial`; with `--dev-tutorial-run` it plays that part |
 | `--seed=N` | (host) Layout seed: `0` = the original layout, odd = mirrored; otherwise random each heist |
 | `--difficulty=ID` | (host) Start on a tier: `easy`, `normal` or `hard` |
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |

@@ -127,3 +127,22 @@ func test_graduate_mask_is_earned_not_bought() -> void:
 	profile.data.cash = 999999
 	assert_eq(Unlocks.can_buy(profile.data, "mask_graduate"), "Earned in the training heist")
 	assert_false(profile.buy("mask_graduate"))
+
+
+func test_advanced_training_grants_xp_once() -> void:
+	assert_true(profile.complete_advanced())
+	assert_eq(profile.data.xp, ProfileScript.TUTORIAL_XP)
+	assert_true(profile.data.advanced_done)
+	assert_false(profile.complete_advanced(), "replaying gives nothing more")
+	assert_eq(profile.data.xp, ProfileScript.TUTORIAL_XP)
+
+
+func test_advanced_done_migrates() -> void:
+	assert_false(ProfileScript.migrate({"version": 1}).advanced_done, "older saves: not done")
+	assert_true(ProfileScript.migrate({"version": 1, "advanced_done": true}).advanced_done)
+
+
+func test_advanced_first_keeps_part_one_reward() -> void:
+	profile.complete_advanced()
+	assert_true(profile.complete_tutorial(1), "the tutorial still rewards part 1")
+	assert_has(profile.data.owned, "mask_graduate")

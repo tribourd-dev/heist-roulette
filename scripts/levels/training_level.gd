@@ -69,6 +69,11 @@ func build_target() -> void:
 	_add_pay_phone(Vector3(-3.75, 1.3, -14), false)
 	_add_obstacle("panel", "SecurityPanel", Vector3(-8, 1.3, -19.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
 	_box(_nav, "OfficeDesk", Vector3(-9, 0.5, -15), Vector3(2.5, 1, 1.2), C_PROP)
+	# The office is staff-only: casing (Advanced training, #232) has something to
+	# push against. Parts 1-2 are played masked, so it changes nothing there.
+	_add_restricted(AABB(Vector3(-12, -1, -20), Vector3(8, 5, 10)))
+	# Security tapes (#203) by the panel, for Advanced training (#232).
+	_add_tape_recorder(Vector3(-10.5, 0.6, -19.6), Vector3(1.0, 1.2, 0.6))
 
 	# The mock vault: a plywood box with a real (drill-only) door.
 	_wall_z(-1, -20, -15)

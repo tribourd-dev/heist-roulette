@@ -111,6 +111,11 @@ msgstr ""
 msgid "AAAAH! Robbers!"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+#, c-format
+msgid "ADVANCED TRAINING — %s"
+msgstr ""
+
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
@@ -130,6 +135,18 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Ace left the laptop by the office panel."
+msgstr ""
+
+#: scripts/ui/main_menu.gd
+msgid "Advanced training"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Advanced training complete! Leave from the pause menu, or play again."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -696,6 +713,10 @@ msgstr ""
 
 #: scripts/gameplay/takedowns.gd
 msgid "Frisking…"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
 msgstr ""
 
 #: scripts/gameplay/takedowns.gd
@@ -1309,6 +1330,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Masks"
+msgstr ""
+
+#: scripts/ui/main_menu.gd
+msgid "Masks, tapes and takedowns, about 5 minutes"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -2130,6 +2155,14 @@ msgstr ""
 msgid "That isn't a Heist Roulette game"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
+msgstr ""
+
 #: scripts/gameplay/teller.gd
 #, c-format
 msgid "The %s is opening the %s… keep holding E"
@@ -2165,6 +2198,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -2248,6 +2285,10 @@ msgid "The marked deposit box"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
+msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
 msgid "The panel is on the office's back wall."
 msgstr ""
 
@@ -2287,6 +2328,10 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "The tiara"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The training guard has his back to you. Sneak up behind him and take him down ({takedown})."
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -2399,7 +2444,7 @@ msgid "Tutorial"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Tutorial complete! Leave from the pause menu, or play again."
+msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd

@@ -147,6 +147,17 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - Each level's `objective_ids()` offers only what its layout makes possible, and a test checks every level can deal 4 loyal + 4 chaos.
 - **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
+### Advanced training (#232)
+
+Spec: `docs/superpowers/specs/2026-11-29-advanced-training-design.md`. A main-menu button, "Advanced training", hosts the practice warehouse at **Part 3** (`Tutorial.PART3`, `Network.tutorial_part`), with no bots.
+
+The steps:
+1. Start unmasked: casing is switched on for this part only.
+2. The pole camera puts you on the tapes. Mask up and take them from the recorder by the office panel.
+3. A quiet takedown on the training guard.
+
+Finishing gives tutorial XP once (`Profile.advanced_done`, kept separate from the tutorial's parts). Parts 1–2 are unchanged, except that Part 2's ending points to it.
+
 ### Police assault (#226)
 
 Spec: `docs/superpowers/specs/2026-11-29-police-assault-design.md`.

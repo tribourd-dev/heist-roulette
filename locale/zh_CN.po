@@ -88,6 +88,10 @@ msgid "AAAAH! Robbers!"
 msgstr ""
 
 #, c-format
+msgid "ADVANCED TRAINING — %s"
+msgstr "进阶训练 — %s"
+
+#, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr "警报！  %s  警察将在 %d:%02d 后到达"
 
@@ -102,6 +106,15 @@ msgstr ""
 
 msgid "Ace left the laptop by the office panel."
 msgstr "Ace 把笔记本电脑留在了办公室面板旁边。"
+
+msgid "Advanced training"
+msgstr "进阶训练"
+
+msgid "Advanced training complete! Leave from the pause menu, or play again."
+msgstr "进阶训练完成！可在暂停菜单离开，或再玩一次。"
+
+msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
+msgstr "进阶训练：你开始时没戴面具，就像个顾客。到面包车那里开始抢劫。"
 
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr "警报响起后：拖慢团伙。丢下赃物，把保安引向队友，给错误的人松绑。"
@@ -530,6 +543,9 @@ msgstr ""
 
 msgid "Frisking…"
 msgstr ""
+
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
+msgstr "从背后且不被发现时，制服是无声的。蹲下潜行，并留意杆子上的摄像头：用面板上的笔记本电脑可以关掉它。"
 
 msgid "From behind, unseen, it's silent"
 msgstr ""
@@ -994,6 +1010,9 @@ msgstr "栗色"
 
 msgid "Masks"
 msgstr "面具"
+
+msgid "Masks, tapes and takedowns, about 5 minutes"
+msgstr "面具、录像带和制服，大约 5 分钟"
 
 msgid "Master"
 msgstr "主音量"
@@ -1611,6 +1630,12 @@ msgstr "该游戏已满"
 msgid "That isn't a Heist Roulette game"
 msgstr "这不是 Heist Roulette 游戏"
 
+msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr "动静太大了。从背后且不被发现时，制服是无声的：再试一次。"
+
+msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
+msgstr "进阶课程到此结束：踩点、面具、录像带和制服。祝你好运。"
+
 #, c-format
 msgid "The %s is opening the %s… keep holding E"
 msgstr "%s 正在打开：%s…继续按住 E"
@@ -1638,6 +1663,9 @@ msgstr "账房账本"
 
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "摄像头又开了，说明有人把它打开了。警报响了：带所有人回货车离开！"
+
+msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
+msgstr "你进门时，杆子上的摄像头拍下了你的脸。在没人看见的地方戴上面具（{mask}），然后去办公室面板旁的录像机拿走录像带。"
 
 msgid "The client list"
 msgstr "客户名单"
@@ -1700,6 +1728,9 @@ msgstr "做了标记的货箱"
 msgid "The marked deposit box"
 msgstr "做了标记的保险箱"
 
+msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr "办公室仅限员工：像顾客一样走进去，然后在里面、避开摄像头的地方戴上面具。录像机就在面板旁边。"
+
 msgid "The panel is on the office's back wall."
 msgstr "面板在办公室的后墙上。"
 
@@ -1731,6 +1762,9 @@ msgstr "柜员按下了紧急按钮！"
 
 msgid "The tiara"
 msgstr "王冠"
+
+msgid "The training guard has his back to you. Sneak up behind him and take him down ({takedown})."
+msgstr "训练保安背对着你。从后面悄悄靠近，把他制服（{takedown}）。"
 
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr "训练行动：单人与机器人队友一起（约 10 分钟）"
@@ -1814,8 +1848,8 @@ msgstr "有人关闭监控摄像头后，把它们重新打开。"
 msgid "Tutorial"
 msgstr "教程"
 
-msgid "Tutorial complete! Leave from the pause menu, or play again."
-msgstr "教程完成！从暂停菜单离开，或者再玩一次。"
+msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
+msgstr "教程完成！想玩的时候，进阶训练就在主菜单里。可在暂停菜单离开，或再玩一次。"
 
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr "捆绑需要两个人，除非对方在警报中蜷缩着。"

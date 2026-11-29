@@ -71,6 +71,13 @@ func _build_ui() -> void:
 	tutorial_btn.pressed.connect(start_tutorial)
 	box.add_child(tutorial_btn)
 
+	# Advanced training (#232): Part 3 of the warehouse, on its own.
+	var advanced_btn := Button.new()
+	advanced_btn.text = "Advanced training"
+	advanced_btn.tooltip_text = "Masks, tapes and takedowns, about 5 minutes"
+	advanced_btn.pressed.connect(start_advanced_training)
+	box.add_child(advanced_btn)
+
 	var host_btn := Button.new()
 	host_btn.text = "Host game"
 	host_btn.pressed.connect(_on_host_pressed)
@@ -140,6 +147,14 @@ func start_tutorial() -> void:
 	if err != OK:
 		Network.dev_tutorial = false
 		_log(tr("Could not host (error %d)") % err)
+
+
+## Host a solo session that starts the warehouse at Part 3 (#232).
+func start_advanced_training() -> void:
+	Network.tutorial_part = 3
+	start_tutorial()
+	if not Network.dev_tutorial:
+		Network.tutorial_part = 1  # hosting failed: back to normal
 
 
 ## First launch: ask once whether to play the training heist (#153).
