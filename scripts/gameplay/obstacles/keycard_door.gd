@@ -32,6 +32,12 @@ func _use(peer: int) -> void:
 	_open()
 
 
+## Every peer: swing open on the hinge (#229) instead of vanishing.
+func _process(delta: float) -> void:
+	collision_layer = 0 if open else 1
+	DoorSwing.step(self, open, delta)
+
+
 ## Host: a keyholder opened it for `by`.
 func open_by_keyholder(by: int) -> void:
 	if not multiplayer.is_server() or open or not heist.is_active():

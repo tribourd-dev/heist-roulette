@@ -939,6 +939,9 @@ func reset_state() -> void:
 		_teller.reset()
 	for c in get_civilians():
 		c.reset()
+	if level:
+		for p in level.props:
+			p.reset()  # knocked-over props stand back up (#229)
 	if _hostages:
 		_hostages.reset()
 	if _takedowns:
@@ -1156,11 +1159,12 @@ func _process(delta: float) -> void:
 	if not multiplayer.is_server() and _online() and _acked_level != level.level_id():
 		_acked_level = level.level_id()
 		_level_built.rpc_id(1, _acked_level)
+	# Doors swing open on their hinges (#229); open = walk-through, as before.
 	if _vault_door:
-		_vault_door.visible = not vault_open
+		DoorSwing.step(_vault_door, vault_open, delta)
 		_vault_door.collision_layer = 0 if vault_open else 1
 	if _office_door:
-		_office_door.visible = not office_door_open
+		DoorSwing.step(_office_door, office_door_open, delta)
 		_office_door.collision_layer = 0 if office_door_open else 1
 	# The alarm lights (beacons) are driven by Lighting (#149).
 
