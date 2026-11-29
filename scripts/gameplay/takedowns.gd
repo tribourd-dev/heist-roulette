@@ -183,7 +183,7 @@ func _npc(target: String) -> Node3D:
 	if heist == null or heist.get("level") == null:
 		return null
 	if target.begins_with("guard:"):
-		for g in heist.level.guards:
+		for g in heist.get_guards():  # officers too (#226)
 			if is_instance_valid(g) and g.name == target.substr(6):
 				return g
 	elif target.begins_with("civ:"):

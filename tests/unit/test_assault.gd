@@ -117,3 +117,9 @@ func test_cuffed_in_zone_doesnt_escape_during_assault() -> void:
 func test_saboteur_cuffed_crew_escapes_wins() -> void:
 	var winner: String = HeistScript.decide_winner({"state": HeistScript.State.ESCAPED, "saboteur": 2, "escaped_ids": [1]})
 	assert_eq(winner, "crew", "the crew got out; the saboteur in cuffs changes nothing")
+
+
+func test_negotiator_banner_is_quiet_in_assault() -> void:
+	_to_assault()
+	heist.get_civilians()[0].cstate = Civilian.CState.TIED
+	assert_eq(heist.get_negotiation().banner_lines().size(), 0, "no time to buy once they're in")

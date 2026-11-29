@@ -12,7 +12,8 @@ extends CharacterBody3D
 ##   Police): alerted from the start, no patrol. During the assault every guard
 ##   chases only players it can see (_can_track: walls, smoke and open-door
 ##   panels block it); one it loses, it hunts where it last saw them; with
-##   nobody known it heads for the van, the crew's way out.
+##   nobody known it goes to the latest sighting any of them had (Police), or
+##   sweeps between the police entries, never camping the van.
 ## On a rail (the tutorial's cardboard guard, #152): spots and shows its tells
 ##   like a real guard, but its "?" fills at a steady RAIL_RATE (about 4 s, near
 ##   or far), so a learner has time to react; never leaves its rail (doesn't
@@ -43,6 +44,7 @@ const TRACK_RANGE := 18.0
 var _hunt_point = null  # Vector3 or null: the last place it saw someone (assault)
 var _hunt_left := 0.0
 var _hunt_walk := 0.0
+var _sweep_i := 0  # which police entry it's sweeping towards
 
 # Synced
 var suspicion := 0.0
@@ -519,6 +521,8 @@ func _assault_chase(delta: float) -> void:
 	if target != null:
 		_last_seen = target.global_position
 		_hunt_point = null
+		if heist.get_police():
+			heist.get_police().note_sighting(target.global_position)
 		if _flat(global_position).distance_to(_flat(target.global_position)) < CATCH_RANGE:
 			heist.cuff(target.name.to_int())
 			return
@@ -540,7 +544,25 @@ func _assault_chase(delta: float) -> void:
 		if _hunt_left <= 0.0:
 			_hunt_point = null
 		return
-	_move_to(heist.VAN_ZONE.get_center(), WALK_SPEED, delta)  # cut off the way out
+	var idle := _idle_target()
+	if _flat(global_position).distance_to(_flat(idle)) < 1.5:
+		_sweep_i += 1  # reached that entry: on to the next
+	_move_to(idle, WALK_SPEED, delta)
+
+
+## Where to go in the assault with nobody in view and no lead of its own: the
+## latest sighting anyone had, else the next police entry (a sweep through
+## the building). Never the van: the way out stays a dash, not a trap.
+func _idle_target() -> Vector3:
+	var police_node = heist.get_police()
+	if police_node:
+		var s = police_node.recent_sighting()
+		if s != null:
+			return s
+	var entries: Array[Vector3] = heist.level.police_entries() if heist.level else ([] as Array[Vector3])
+	if entries.is_empty():
+		return global_position
+	return entries[_sweep_i % entries.size()]
 
 
 ## Can it keep track of player `p` in the assault: close enough, in the open,

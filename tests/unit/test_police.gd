@@ -146,3 +146,55 @@ func test_get_guards_includes_officers() -> void:
 	_to_assault()
 	for o: Node3D in police.officers:
 		assert_true(o in heist.get_guards())
+
+
+# --- Final review fixes ---
+
+func test_weapons_and_takedowns_reach_officers() -> void:
+	_to_assault()
+	var o: Node3D = police.officers[0]
+	assert_true(o in heist.get_weapons()._people(), "the taser can aim at an officer")
+	assert_eq(heist.get_weapons()._npc("guard:" + o.name), o)
+	assert_eq(heist.get_takedowns()._npc("guard:" + o.name), o)
+	me.global_position = o.global_position + Vector3(0, 0, 3)
+	heist.get_weapons()._warning_shot(multiplayer.get_unique_id())
+	assert_gt(o.cover_left, 0.0, "a warning shot makes officers duck")
+
+
+func test_reset_clears_officers_and_closes_breaches() -> void:
+	_to_assault()
+	police.reset()
+	assert_eq(police.officers.size(), 0)
+	for b in heist.level.find_children("Breach*", "StaticBody3D", true, false):
+		assert_eq(b.collision_layer, 1, "the breach is shut again for the next heist")
+		assert_true(b.visible)
+
+
+func test_clients_tidy_officers_back_at_staging() -> void:
+	_to_assault()
+	police._tidy(HeistScript.State.STAGING)
+	assert_eq(police.officers.size(), 0, "a client that missed the reset still clears them")
+
+
+func test_get_guards_skips_freed_officers() -> void:
+	_to_assault()
+	var o: Node3D = police.officers[0]
+	o.free()
+	for g in heist.get_guards():
+		assert_true(is_instance_valid(g))
+
+
+func test_officer_sync_waits_for_each_peer() -> void:
+	_to_assault()
+	var sync: MultiplayerSynchronizer = police.officers[0].get_node("Sync")
+	assert_false(sync.public_visibility, "only to peers that have built this level")
+
+
+func test_idle_officers_sweep_instead_of_camping_the_van() -> void:
+	_to_assault()
+	var o: Node3D = police.officers[0]
+	var van: Vector3 = HeistScript.VAN_ZONE.get_center()
+	var t: Vector3 = o._idle_target()
+	assert_gte(Vector2(t.x - van.x, t.z - van.z).length(), 8.0, "nobody seen: not at the van")
+	police.note_sighting(Vector3(5, 0, -12))
+	assert_almost_eq(o._idle_target().distance_to(Vector3(5, 0, -12)), 0.0, 0.01, "goes where someone was last seen")

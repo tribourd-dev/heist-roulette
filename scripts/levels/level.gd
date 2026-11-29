@@ -409,6 +409,13 @@ func open_breaches() -> void:
 		b.visible = false
 
 
+## Every peer: shut the breaches again (Play again on the same layout).
+func close_breaches() -> void:
+	for b in find_children("Breach*", "StaticBody3D", true, false):
+		b.collision_layer = 1
+		b.visible = true
+
+
 ## A breach (#226): a door-sized gap in a wall, baked into the navmesh as open
 ## floor, but shut by a blocker (not part of the navmesh) until the assault.
 func _add_breach(n: String, center: Vector3, size: Vector3) -> void:

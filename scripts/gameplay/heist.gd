@@ -130,6 +130,8 @@ var _surprises: Surprises
 var _footsteps: Footsteps
 var _skill: SkillChecks
 var _police: Police
+## Host: peer -> the level id they last confirmed building (_level_built).
+var _built_peers := {}
 ## Set by the game for real sessions (#207): one random surprise per heist.
 var surprises_enabled := false
 ## Client: the level we last told the host we have built.
@@ -325,13 +327,26 @@ func get_players() -> Array[Node]:
 ## The level's guards and loot bags (read-only use: music tension, #72).
 func get_guards() -> Array:
 	if _police != null and not _police.officers.is_empty():
-		return _guards + _police.officers  # officers are guards too (#226)
+		var out: Array = _guards.duplicate()
+		for o in _police.officers:
+			if is_instance_valid(o):
+				out.append(o)  # officers are guards too (#226)
+		return out
 	return _guards
 
 
 ## The police assault's officers (#226).
 func get_police() -> Police:
 	return _police
+
+
+## Host: the peers that have built the current level (they can take its syncs).
+func built_peers() -> Array[int]:
+	var out: Array[int] = []
+	for p: int in _built_peers:
+		if _built_peers[p] == level_id:
+			out.append(p)
+	return out
 
 
 func get_bags() -> Array:
@@ -1323,8 +1338,11 @@ func _level_built(id: String) -> void:
 	if not multiplayer.is_server() or id != level_id:
 		return  # stale: they'll ack again once they've caught up
 	var peer := multiplayer.get_remote_sender_id()
+	_built_peers[peer] = id
 	for sync in _level_syncs():
 		sync.set_visibility_for(peer, true)
+	if _police:
+		_police.replay_to(peer)  # an assault already under way (#226)
 
 
 func _level_syncs() -> Array[MultiplayerSynchronizer]:
