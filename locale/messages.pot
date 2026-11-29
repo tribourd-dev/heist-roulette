@@ -52,6 +52,10 @@ msgid "A guard came round and called it in!"
 msgstr ""
 
 #: scripts/gameplay/guard.gd
+msgid "A guard found someone tied up!"
+msgstr ""
+
+#: scripts/gameplay/guard.gd
 msgid "A guard spotted the crew!"
 msgstr ""
 

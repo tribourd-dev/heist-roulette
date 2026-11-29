@@ -275,6 +275,21 @@ func get_civilians() -> Array:
 	return level.civilians if level else []
 
 
+## Bodies (#185): guards and civilians who are out cold or tied up. Guards who
+## see one get suspicious; civilians who see one run for help.
+func get_bodies() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if level == null:
+		return out
+	for g in level.guards:
+		if is_instance_valid(g) and g.is_out():
+			out.append(g)
+	for c in level.civilians:
+		if is_instance_valid(c) and (c.is_out() or c.cstate == Civilian.CState.TIED):
+			out.append(c)
+	return out
+
+
 ## Whatever `peer` holds in their one free hand (loot or tool), or null.
 func carried_item(peer: int):
 	for it in _items:

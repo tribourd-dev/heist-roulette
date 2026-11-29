@@ -38,6 +38,7 @@ var down_left := 0.0
 var tied := false
 const WAKE_ALARM_TEXT := "A guard came round and called it in!"
 const UNTIED_ALARM_TEXT := "An untied guard raised the alarm!"
+const BODY_ALARM_TEXT := "A guard found someone tied up!"
 var _visuals: Array[Node3D] = []
 
 
@@ -269,6 +270,15 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		if suspicion >= 1.0:
 			heist.raise_alarm("A guard spotted the crew!", seen.name.to_int())
 		return
+	# Bodies (#185): someone out cold or tied is as alarming as the crew up close.
+	var body := _visible_body()
+	if body:
+		suspicion = minf(1.0, suspicion + delta * 2.5 * float(Difficulty.value(Difficulty.of(heist), "detect")))
+		_face(body.global_position, delta)
+		velocity = Vector3.ZERO  # stops and stares
+		if suspicion >= 1.0:
+			heist.raise_alarm(BODY_ALARM_TEXT)
+		return
 
 	suspicion = maxf(0.0, suspicion - delta * 0.35)
 	if _investigate_point != null:
@@ -338,6 +348,29 @@ func _visible_player(free_players: Array[Node3D]) -> Node3D:
 		if space.intersect_ray(query).is_empty():
 			return p
 	return null
+
+
+## First body (out cold or tied, not this guard) in the cone with a clear view.
+func _visible_body() -> Node3D:
+	for b in heist.get_bodies():
+		if b != self and sees(b.global_position + Vector3(0, 0.4, 0)):
+			return b
+	return null
+
+
+## Can this guard see `point` (cone, range, no smoke or wall in the way)?
+func sees(point: Vector3) -> bool:
+	if not is_inside_tree():
+		return false
+	var eye := global_position + Vector3(0, 1.6, 0)
+	var forward := -global_basis.z
+	forward.y = 0.0
+	var to := point - eye
+	if to.length() > VIEW_RANGE or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+		return false
+	if heist.smoke_blocks(eye, point):
+		return false
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, 1)).is_empty()
 
 
 static func _flat(v: Vector3) -> Vector2:

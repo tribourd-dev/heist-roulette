@@ -42,6 +42,9 @@ msgstr "Um cortador de vidro abre em silêncio"
 msgid "A guard came round and called it in!"
 msgstr ""
 
+msgid "A guard found someone tied up!"
+msgstr ""
+
 msgid "A guard spotted the crew!"
 msgstr "Um guarda viu a equipe!"
 
