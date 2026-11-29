@@ -173,7 +173,7 @@ func _process(delta: float) -> void:
 	if _heist.state != _last_state:
 		_on_heist_state_changed(_heist.state)
 
-	_hud.set_status(tr("%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause") % [
+	_hud.set_status(Glyphs.fill(tr("%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause")) % [
 		tr("Hosting") if multiplayer.is_server() else tr("Connected"),
 		_players.get_child_count(), Network.MAX_PLAYERS,
 	])
@@ -257,9 +257,9 @@ func _banner_text(my_id: int) -> String:
 		var bag = _heist.carried_bag(my_id)
 		var tool_id: String = _heist.carried_tool(my_id)
 		if bag != null:
-			lines.append(tr("Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)") % HeistScript.money(bag.value))
+			lines.append(Glyphs.fill(tr("Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)")) % HeistScript.money(bag.value))
 		elif tool_id != "":
-			lines.append(tr("Holding: %s  (G drop · Q throw)") % Tools.name_of(tool_id))
+			lines.append(Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % Tools.name_of(tool_id))
 	return "\n".join(lines)
 
 

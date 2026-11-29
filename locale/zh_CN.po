@@ -6,8 +6,8 @@ msgstr ""
 "X-Review-Status: machine-drafted first pass, needs native review\n"
 
 #, c-format
-msgid "%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause"
-msgstr "%s  ·  %d/%d 名成员  ·  E 使用 · G 丢下 · Q 投掷 · Shift 冲刺 · Esc 暂停"
+msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
+msgstr ""
 
 #, c-format
 msgid "%s (card loaded)"
@@ -55,11 +55,11 @@ msgstr "警报！  %s  警察将在 %d:%02d 后到达"
 msgid "Accessibility"
 msgstr "辅助功能"
 
-msgid "Ace got tied up while nobody was looking! Hold E on Ace to untie him."
-msgstr "趁没人注意，Ace 被绑起来了！对 Ace 按住 E 给他松绑。"
+msgid "Ace got tied up while nobody was looking! Hold {interact} on Ace to untie him."
+msgstr ""
 
-msgid "Ace is holding a bag. Hold T on Ace to take it, then secure it."
-msgstr "Ace 拿着一个袋子。对 Ace 按住 T 拿过来，然后存放好。"
+msgid "Ace is holding a bag. Hold {take} on Ace to take it, then secure it."
+msgstr ""
 
 msgid "Ace left the laptop by the office panel."
 msgstr "Ace 把笔记本电脑留在了办公室面板旁边。"
@@ -82,8 +82,8 @@ msgstr "开始之前"
 msgid "Back"
 msgstr "返回"
 
-msgid "Bags are in the vault. G drops one if a guard is coming."
-msgstr "袋子在金库里。如果保安过来，按 G 丢下一个。"
+msgid "Bags are in the vault. {drop} drops one if a guard is coming."
+msgstr ""
 
 #, c-format
 msgid "Bank: $%s"
@@ -177,8 +177,8 @@ msgid "Carry a bag to the green zone behind the van. Loot slows you down."
 msgstr "把一个袋子带到货车后面的绿色区域。赃物会让你变慢。"
 
 #, c-format
-msgid "Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)"
-msgstr "携带 $%s——带到货车旁的绿色区域  （G 丢下 · Q 投掷）"
+msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
+msgstr ""
 
 msgid "Charcoal"
 msgstr "炭灰"
@@ -320,11 +320,11 @@ msgstr "钻开保险箱"
 msgid "Driver"
 msgstr "司机"
 
-msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
-msgstr "丢下开锁器（G），拿起笔记本电脑，在办公室面板关闭摄像头。"
+msgid "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel."
+msgstr ""
 
-msgid "Drop with G; the drill is on the rack. The vault is at the back of the warehouse."
-msgstr "按 G 丢下；电钻在架子上。金库在仓库最里面。"
+msgid "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse."
+msgstr ""
 
 msgid "EMP"
 msgstr "电磁脉冲"
@@ -405,8 +405,8 @@ msgstr "全屏"
 msgid "GATE — back yard chained shut"
 msgstr "大门——后院被锁链锁住"
 
-msgid "GRABBED — tap SPACE to struggle free"
-msgstr "被抓住——连按空格挣脱"
+msgid "GRABBED — tap {jump} to struggle free"
+msgstr ""
 
 msgid "Get a teammate tied up."
 msgstr "让一名队友被绑起来。"
@@ -474,8 +474,8 @@ msgstr "抓住司机：会触发警报。"
 msgid "Grab the manager: it trips the alarm."
 msgstr "抓住经理：会触发警报。"
 
-msgid "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it."
-msgstr "抓住人体模型（按住 E）。你抓着时 Mouse 会把它绑起来。"
+msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
+msgstr ""
 
 #, c-format
 msgid "Grabbing %s…"
@@ -540,25 +540,25 @@ msgstr "提示：%s"
 msgid "Hm?"
 msgstr "嗯？"
 
-msgid "Hold E on the van to start the heist"
-msgstr "在货车上按住 E 开始行动"
+msgid "Hold {interact} on the van to start the heist"
+msgstr ""
 
-msgid "Hold E on the van's back doors once you're in the green zone."
-msgstr "进入绿色区域后，在货车后门按住 E。"
+msgid "Hold {interact} on the van's back doors once you're in the green zone."
+msgstr ""
 
-msgid "Hold E on the van's back doors to start the heist."
-msgstr "在货车后门按住 E 开始行动。"
+msgid "Hold {interact} on the van's back doors to start the heist."
+msgstr ""
 
-msgid "Hold E on the van's back doors."
-msgstr "在货车后门按住 E。"
-
-#, c-format
-msgid "Hold E — %s"
-msgstr "按住 E——%s"
+msgid "Hold {interact} on the van's back doors."
+msgstr ""
 
 #, c-format
-msgid "Hold T — %s"
-msgstr "按住 T——%s"
+msgid "Hold {interact} — %s"
+msgstr ""
+
+#, c-format
+msgid "Hold {take} — %s"
+msgstr ""
 
 #, c-format
 msgid "Holding %s — release E to let go"
@@ -568,8 +568,8 @@ msgid "Holding them — keep holding E (someone can tie them up)"
 msgstr "正在抓着——继续按住 E（别人可以把他绑起来）"
 
 #, c-format
-msgid "Holding: %s  (G drop · Q throw)"
-msgstr "手持：%s  （G 丢下 · Q 投掷）"
+msgid "Holding: %s  ({drop} drop · {throw} throw)"
+msgstr ""
 
 msgid "Holo"
 msgstr "全息"
@@ -718,8 +718,8 @@ msgstr "储物柜"
 msgid "Lockpicks"
 msgstr "开锁器"
 
-msgid "Look at Ace and hold T."
-msgstr "看着 Ace 并按住 T。"
+msgid "Look at Ace and hold {take}."
+msgstr ""
 
 msgid "Look at the van's back doors and hold E."
 msgstr "看着货车后门并按住 E。"
@@ -900,8 +900,8 @@ msgstr "已拥有"
 msgid "PAUSED"
 msgstr "已暂停"
 
-msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van."
-msgstr "第 2 部分：这次你是内鬼。你的任务在角落里（Tab）。到货车旁开始行动。"
+msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
+msgstr ""
 
 msgid "Pass It On"
 msgstr "传过来"
@@ -963,19 +963,19 @@ msgstr "警察吗？这里有抢劫！"
 msgid "Practice Warehouse"
 msgstr "训练仓库"
 
-#, c-format
-msgid "Press E — %s"
-msgstr "按 E——%s"
-
-#, c-format
-msgid "Press T — %s"
-msgstr "按 T——%s"
-
 msgid "Press a key… (Esc cancels)"
 msgstr "按下一个键…（Esc 取消）"
 
 msgid "Press once instead of holding (E / T)"
 msgstr "按一下代替按住（E / T）"
+
+#, c-format
+msgid "Press {interact} — %s"
+msgstr ""
+
+#, c-format
+msgid "Press {take} — %s"
+msgstr ""
 
 msgid "Privacy"
 msgstr "隐私"
@@ -1223,8 +1223,8 @@ msgstr "从队友手里拿走一袋赃物。"
 msgid "Take something out of a teammate's hands."
 msgstr "从队友手里拿走某样东西。"
 
-msgid "Take the lockpicks from the tool rack (hold E), then pick the office lock."
-msgstr "从工具架上拿开锁器（按住 E），然后撬开办公室的锁。"
+msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
+msgstr ""
 
 #, c-format
 msgid "Take their %s"
@@ -1460,8 +1460,8 @@ msgstr "等待房主重新开始…"
 msgid "Waiting for the host to start the heist"
 msgstr "等待房主开始行动"
 
-msgid "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump."
-msgstr "走到货车后面的绿色区域。WASD 移动，Shift 冲刺，空格跳跃。"
+msgid "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump."
+msgstr ""
 
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr "浪费电磁脉冲：把它扔到没用的地方。"
@@ -1557,9 +1557,6 @@ msgstr "[摄像头重新嗡嗡作响]"
 msgid "[Cameras power down]"
 msgstr "[摄像头断电]"
 
-msgid "[F2] Skip this step"
-msgstr "[F2] 跳过这一步"
-
 msgid "[Handcuffs click]"
 msgstr "[手铐咔嗒一声]"
 
@@ -1574,6 +1571,9 @@ msgstr "[货车门砰地关上，引擎轰鸣]"
 
 msgid "[Vault door grinds open]"
 msgstr "[金库门嘎吱打开]"
+
+msgid "[{skip}] Skip this step"
+msgstr ""
 
 msgid "busted"
 msgstr "被捕"

@@ -31,32 +31,32 @@ const SKIP_AFTER := 60.0
 
 ## done: "event:a|b" (a heist event by a player), "started", "ended", "check:<name>", "wait:<s>".
 const PART1: Array[Dictionary] = [
-	{"id": "to_van", "prompt": "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump.",
+	{"id": "to_van", "prompt": "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump.",
 		"hint": "The van is right behind you.", "done": "check:in_van_zone"},
-	{"id": "start", "prompt": "Hold E on the van's back doors to start the heist.",
+	{"id": "start", "prompt": "Hold {interact} on the van's back doors to start the heist.",
 		"hint": "Look at the van's back doors and hold E.", "done": "started"},
-	{"id": "lockpicks", "prompt": "Take the lockpicks from the tool rack (hold E), then pick the office lock.",
+	{"id": "lockpicks", "prompt": "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock.",
 		"hint": "Follow the orange arrows to the office door.", "done": "event:door_picked|door_broken"},
-	{"id": "camera", "prompt": "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel.",
+	{"id": "camera", "prompt": "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel.",
 		"hint": "The panel is on the office's back wall.", "done": "event:cameras_disabled"},
 	{"id": "vault", "prompt": "Swap the laptop for the drill and crack the mock vault.",
-		"hint": "Drop with G; the drill is on the rack. The vault is at the back of the warehouse.", "done": "event:vault_cracked"},
+		"hint": "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse.", "done": "event:vault_cracked"},
 	{"id": "bag", "prompt": "Carry a bag to the green zone behind the van. Loot slows you down.",
-		"hint": "Bags are in the vault. G drops one if a guard is coming.", "done": "event:bag_secured"},
-	{"id": "take", "prompt": "Ace is holding a bag. Hold T on Ace to take it, then secure it.",
-		"hint": "Look at Ace and hold T.", "done": "event:bag_taken"},
-	{"id": "tie", "prompt": "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it.",
+		"hint": "Bags are in the vault. {drop} drops one if a guard is coming.", "done": "event:bag_secured"},
+	{"id": "take", "prompt": "Ace is holding a bag. Hold {take} on Ace to take it, then secure it.",
+		"hint": "Look at Ace and hold {take}.", "done": "event:bag_taken"},
+	{"id": "tie", "prompt": "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it.",
 		"hint": "Tying takes two people unless they're cowering in an alarm.", "done": "event:hostage_tied", "any": true},
-	{"id": "untie", "prompt": "Ace got tied up while nobody was looking! Hold E on Ace to untie him.",
+	{"id": "untie", "prompt": "Ace got tied up while nobody was looking! Hold {interact} on Ace to untie him.",
 		"hint": "Untying takes one person, 5 seconds.", "done": "check:ace_free"},
 	{"id": "alarm", "prompt": "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!",
-		"hint": "Hold E on the van's back doors once you're in the green zone.", "done": "ended"},
+		"hint": "Hold {interact} on the van's back doors once you're in the green zone.", "done": "ended"},
 	{"id": "reveal_1", "prompt": "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone.",
 		"hint": "", "done": "wait:10"},
 ]
 const PART2: Array[Dictionary] = [
-	{"id": "sab_start", "prompt": "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van.",
-		"hint": "Hold E on the van's back doors.", "done": "started"},
+	{"id": "sab_start", "prompt": "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van.",
+		"hint": "Hold {interact} on the van's back doors.", "done": "started"},
 	{"id": "sab_camera", "prompt": "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop.",
 		"hint": "Ace left the laptop by the office panel.", "done": "event:cameras_enabled"},
 	{"id": "sab_alarm", "prompt": "Now get the alarm tripped: let the camera on the pole see you.",
@@ -260,7 +260,7 @@ func _process(delta: float) -> void:
 	elif done == "check:ace_free" and not _is_tied(ACE) and _t > 0.5:
 		_advance()
 	_bots_tick()
-	if can_skip and Input.is_key_pressed(KEY_F2):
+	if can_skip and (Input.is_key_pressed(KEY_F2) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)):
 		skip_step()
 
 
@@ -454,5 +454,5 @@ func _draw_ui() -> void:
 	if hint_text != "":
 		lines.append(tr("Hint: %s") % I18n.show(hint_text))
 	if can_skip:
-		lines.append(tr("[F2] Skip this step"))
-	_ui.text = "\n".join(lines)
+		lines.append(tr("[{skip}] Skip this step"))
+	_ui.text = Glyphs.fill("\n".join(lines))  # button names for the device in use

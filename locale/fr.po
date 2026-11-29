@@ -6,8 +6,8 @@ msgstr ""
 "X-Review-Status: machine-drafted first pass, needs native review\n"
 
 #, c-format
-msgid "%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause"
-msgstr "%s  ·  %d/%d équipiers  ·  E utiliser · G lâcher · Q lancer · Maj sprint · Échap pause"
+msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
+msgstr ""
 
 #, c-format
 msgid "%s (card loaded)"
@@ -55,11 +55,11 @@ msgstr "ALARME !  %s  Police dans %d:%02d"
 msgid "Accessibility"
 msgstr "Accessibilité"
 
-msgid "Ace got tied up while nobody was looking! Hold E on Ace to untie him."
-msgstr "Ace a été ligoté pendant que personne ne regardait ! Maintenez E sur Ace pour le détacher."
+msgid "Ace got tied up while nobody was looking! Hold {interact} on Ace to untie him."
+msgstr ""
 
-msgid "Ace is holding a bag. Hold T on Ace to take it, then secure it."
-msgstr "Ace tient un sac. Maintenez T sur Ace pour le prendre, puis mettez-le à l'abri."
+msgid "Ace is holding a bag. Hold {take} on Ace to take it, then secure it."
+msgstr ""
 
 msgid "Ace left the laptop by the office panel."
 msgstr "Ace a laissé l'ordinateur portable près du panneau du bureau."
@@ -82,8 +82,8 @@ msgstr "AVANT DE COMMENCER"
 msgid "Back"
 msgstr "Retour"
 
-msgid "Bags are in the vault. G drops one if a guard is coming."
-msgstr "Les sacs sont dans la chambre forte. G en lâche un si un garde arrive."
+msgid "Bags are in the vault. {drop} drops one if a guard is coming."
+msgstr ""
 
 #, c-format
 msgid "Bank: $%s"
@@ -177,8 +177,8 @@ msgid "Carry a bag to the green zone behind the van. Loot slows you down."
 msgstr "Portez un sac jusqu'à la zone verte derrière le fourgon. Le butin vous ralentit."
 
 #, c-format
-msgid "Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)"
-msgstr "Vous portez $%s — apportez-le à la zone verte près du fourgon  (G lâcher · Q lancer)"
+msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
+msgstr ""
 
 msgid "Charcoal"
 msgstr "Anthracite"
@@ -320,11 +320,11 @@ msgstr "Percer le coffre-fort"
 msgid "Driver"
 msgstr "Chauffeur"
 
-msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
-msgstr "Lâchez les crochets (G), prenez le portable et coupez la caméra au panneau du bureau."
+msgid "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel."
+msgstr ""
 
-msgid "Drop with G; the drill is on the rack. The vault is at the back of the warehouse."
-msgstr "Lâchez avec G ; la perceuse est sur le râtelier. La chambre forte est au fond de l'entrepôt."
+msgid "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse."
+msgstr ""
 
 msgid "EMP"
 msgstr "IEM"
@@ -405,8 +405,8 @@ msgstr "Plein écran"
 msgid "GATE — back yard chained shut"
 msgstr "GRILLE — cour arrière cadenassée"
 
-msgid "GRABBED — tap SPACE to struggle free"
-msgstr "ATTRAPÉ — appuyez sur ESPACE pour vous libérer"
+msgid "GRABBED — tap {jump} to struggle free"
+msgstr ""
 
 msgid "Get a teammate tied up."
 msgstr "Faites ligoter un équipier."
@@ -474,8 +474,8 @@ msgstr "Attrapez le chauffeur : ça déclenche l'alarme."
 msgid "Grab the manager: it trips the alarm."
 msgstr "Attrapez le gérant : ça déclenche l'alarme."
 
-msgid "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it."
-msgstr "Attrapez le mannequin (gardez E enfoncé). Mouse le ligotera pendant que vous le tenez."
+msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
+msgstr ""
 
 #, c-format
 msgid "Grabbing %s…"
@@ -540,25 +540,25 @@ msgstr "Astuce : %s"
 msgid "Hm?"
 msgstr "Hein ?"
 
-msgid "Hold E on the van to start the heist"
-msgstr "Maintenez E sur le fourgon pour lancer le casse"
+msgid "Hold {interact} on the van to start the heist"
+msgstr ""
 
-msgid "Hold E on the van's back doors once you're in the green zone."
-msgstr "Maintenez E sur les portes arrière du fourgon une fois dans la zone verte."
+msgid "Hold {interact} on the van's back doors once you're in the green zone."
+msgstr ""
 
-msgid "Hold E on the van's back doors to start the heist."
-msgstr "Maintenez E sur les portes arrière du fourgon pour lancer le casse."
+msgid "Hold {interact} on the van's back doors to start the heist."
+msgstr ""
 
-msgid "Hold E on the van's back doors."
-msgstr "Maintenez E sur les portes arrière du fourgon."
-
-#, c-format
-msgid "Hold E — %s"
-msgstr "Maintenir E — %s"
+msgid "Hold {interact} on the van's back doors."
+msgstr ""
 
 #, c-format
-msgid "Hold T — %s"
-msgstr "Maintenir T — %s"
+msgid "Hold {interact} — %s"
+msgstr ""
+
+#, c-format
+msgid "Hold {take} — %s"
+msgstr ""
 
 #, c-format
 msgid "Holding %s — release E to let go"
@@ -568,8 +568,8 @@ msgid "Holding them — keep holding E (someone can tie them up)"
 msgstr "Vous le tenez — gardez E enfoncé (quelqu'un peut le ligoter)"
 
 #, c-format
-msgid "Holding: %s  (G drop · Q throw)"
-msgstr "En main : %s  (G lâcher · Q lancer)"
+msgid "Holding: %s  ({drop} drop · {throw} throw)"
+msgstr ""
 
 msgid "Holo"
 msgstr "Holo"
@@ -718,8 +718,8 @@ msgstr "Vestiaire"
 msgid "Lockpicks"
 msgstr "Crochets"
 
-msgid "Look at Ace and hold T."
-msgstr "Regardez Ace et maintenez T."
+msgid "Look at Ace and hold {take}."
+msgstr ""
 
 msgid "Look at the van's back doors and hold E."
 msgstr "Regardez les portes arrière du fourgon et maintenez E."
@@ -900,8 +900,8 @@ msgstr "Possédé"
 msgid "PAUSED"
 msgstr "PAUSE"
 
-msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van."
-msgstr "Partie 2 : cette fois, c'est VOUS le saboteur. Vos tâches sont dans le coin (Tab). Lancez le casse au fourgon."
+msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
+msgstr ""
 
 msgid "Pass It On"
 msgstr "Fais passer"
@@ -963,19 +963,19 @@ msgstr "Allô, la police ? C'est un braquage !"
 msgid "Practice Warehouse"
 msgstr "Entrepôt d'entraînement"
 
-#, c-format
-msgid "Press E — %s"
-msgstr "Appuyer sur E — %s"
-
-#, c-format
-msgid "Press T — %s"
-msgstr "Appuyer sur T — %s"
-
 msgid "Press a key… (Esc cancels)"
 msgstr "Appuyez sur une touche… (Échap annule)"
 
 msgid "Press once instead of holding (E / T)"
 msgstr "Appuyer une fois au lieu de maintenir (E / T)"
+
+#, c-format
+msgid "Press {interact} — %s"
+msgstr ""
+
+#, c-format
+msgid "Press {take} — %s"
+msgstr ""
 
 msgid "Privacy"
 msgstr "Confidentialité"
@@ -1223,8 +1223,8 @@ msgstr "Prenez un sac de butin à un équipier."
 msgid "Take something out of a teammate's hands."
 msgstr "Prenez quelque chose des mains d'un équipier."
 
-msgid "Take the lockpicks from the tool rack (hold E), then pick the office lock."
-msgstr "Prenez les crochets sur le râtelier (maintenez E), puis crochetez la serrure du bureau."
+msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
+msgstr ""
 
 #, c-format
 msgid "Take their %s"
@@ -1460,8 +1460,8 @@ msgstr "En attente que l'hôte relance…"
 msgid "Waiting for the host to start the heist"
 msgstr "En attente que l'hôte lance le casse"
 
-msgid "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump."
-msgstr "Allez jusqu'à la zone verte derrière le fourgon. ZQSD pour bouger, Maj pour sprinter, Espace pour sauter."
+msgid "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump."
+msgstr ""
 
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr "Gaspillez l'IEM : lancez-la là où elle ne sert à rien."
@@ -1557,9 +1557,6 @@ msgstr "[Les caméras se rallument]"
 msgid "[Cameras power down]"
 msgstr "[Les caméras s'éteignent]"
 
-msgid "[F2] Skip this step"
-msgstr "[F2] Passer cette étape"
-
 msgid "[Handcuffs click]"
 msgstr "[Clic des menottes]"
 
@@ -1574,6 +1571,9 @@ msgstr "[Portes du fourgon qui claquent, le moteur rugit]"
 
 msgid "[Vault door grinds open]"
 msgstr "[La porte de la chambre forte s'ouvre en grinçant]"
+
+msgid "[{skip}] Skip this step"
+msgstr ""
 
 msgid "busted"
 msgstr "arrêté"
