@@ -144,8 +144,8 @@ func _ask_tutorial_once() -> void:
 
 
 func _on_host_pressed() -> void:
-	var err := Network.host_game()
-	_log(tr("Hosting on port %d") % Network.DEFAULT_PORT if err == OK else tr("Could not host (error %d)") % err)
+	var err := Network.host_game(Network.dev_port)
+	_log(tr("Hosting on port %d") % Network.dev_port if err == OK else tr("Could not host (error %d)") % err)
 
 
 func _on_host_steam_pressed() -> void:

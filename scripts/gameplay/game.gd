@@ -51,6 +51,11 @@ func _ready() -> void:
 	Network.apply_dev_args()
 	if Network.dev_perf > 0.0:
 		PerfProbe.start(self, Network.dev_perf)  # (#97)
+	# Developer-only tools (Phase 3): never in a release export.
+	if OS.is_debug_build():
+		DebugOverlay.install(self, _heist, Network.dev_debug_overlay)
+		if Network.dev_scenario != "":
+			ScenarioRunner.start(self, Network.dev_scenario, Network.dev_report)
 
 
 # --- Mouse / pause ---------------------------------------------------------------
@@ -62,6 +67,8 @@ func _apply_mouse() -> void:
 	_hud.set_crosshair_visible(playing)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if playing else Input.MOUSE_MODE_VISIBLE
+	elif Network.dev_scenario != "" and OS.is_debug_build():
+		Network.dev_virtual_capture = playing  # headless scenarios play as if the mouse were captured
 
 
 func _set_paused(paused: bool) -> void:
