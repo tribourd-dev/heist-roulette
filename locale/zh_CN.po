@@ -205,6 +205,9 @@ msgstr "团伙获胜"
 msgid "Camera jammed (%d s)"
 msgstr "摄像头已干扰（%d 秒）"
 
+msgid "Camera motion (head bob, landing, sprint)"
+msgstr ""
+
 #, c-format
 msgid "Cameras: %s"
 msgstr "摄像头：%s"

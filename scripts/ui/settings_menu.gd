@@ -106,6 +106,7 @@ func _controls_tab() -> Control:
 	_slider(g, "Stick sensitivity", "stick_sensitivity", 0.1, 3.0, 0.05, "%.2fx", 1.0)
 	_check(g, "Invert look Y", "invert_y")
 	_slider(g, "Field of view", "fov", 60.0, 110.0, 1.0, "%d°", 1.0)
+	_slider(g, "Camera motion (head bob, landing, sprint)", "camera_motion", 0.0, 1.0, 0.05, "%d%%", 100.0)
 	for action in Settings.REBINDABLE:
 		g.add_child(_label(action.capitalize()))
 		var b := Button.new()

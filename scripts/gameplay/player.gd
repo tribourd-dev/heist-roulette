@@ -20,6 +20,11 @@ const HEAD_STAND := 1.6
 const HEAD_CROUCH := 0.95
 const STANCE_LERP := 12.0
 const ACCEL := 40.0
+## Carrying heavy loot (Phase 5): slower to get going and to stop, so it feels heavy.
+const CARRY_ACCEL := 18.0
+const CARRY_DECEL := 28.0
+const JUMP_BUFFER := 0.12
+const COYOTE_TIME := 0.1
 const GRAVITY := 20.0
 const JUMP_VELOCITY := 6.0
 const MAX_PITCH := deg_to_rad(85.0)
@@ -107,6 +112,10 @@ func _ready() -> void:
 		_label.hide()
 		_camera.make_current()
 		_camera.fov = Settings.get_value("fov")
+		_feel = CameraFeel.new()  # head bob, landing dip, sprint FOV (Phase 5): local only
+		_feel.name = "CameraFeel"
+		_feel.camera = _camera
+		add_child(_feel)
 		Settings.changed.connect(_on_setting_changed)  # a method: auto-disconnected when freed
 		if Network.dev_log_positions:
 			# Where the spawner put us (before --start-at). The smoke test checks it (#30).
@@ -119,6 +128,9 @@ func _ready() -> void:
 
 
 var _trim: MeshInstance3D
+var _feel: CameraFeel = null
+var _jump_buffer := 0.0  # seconds a jump press stays queued
+var _coyote := 0.0  # seconds a jump is still allowed after leaving the floor
 
 
 ## A band in the player's own colour, so everyone stays easy to tell apart
@@ -459,8 +471,11 @@ func _physics_process(delta: float) -> void:
 	if crouching:
 		speed = minf(speed, CROUCH_SPEED)
 	var dir := transform.basis * Vector3(input.x, 0.0, input.y)
-	velocity.x = move_toward(velocity.x, dir.x * speed, ACCEL * delta)
-	velocity.z = move_toward(velocity.z, dir.z * speed, ACCEL * delta)
+	var accel := ACCEL
+	if carrying:
+		accel = CARRY_ACCEL if dir.length_squared() > 0.01 else CARRY_DECEL
+	velocity.x = move_toward(velocity.x, dir.x * speed, accel * delta)
+	velocity.z = move_toward(velocity.z, dir.z * speed, accel * delta)
 	if tied:
 		# A tied player being dragged (#55) moves themselves after the dragger.
 		var hostages = _heist.get_hostages() if _heist != null else null
@@ -471,17 +486,32 @@ func _physics_process(delta: float) -> void:
 			velocity.x = step.x / delta
 			velocity.z = step.z / delta
 
-	if is_on_floor():
-		var jump := controls_active and not carrying and Input.is_action_just_pressed("jump")
-		if jump and crouching:
-			crouching = false  # jump stands you up first
-			jump = false
-		velocity.y = JUMP_VELOCITY if jump else 0.0
+	# Jump with a little forgiveness (Phase 5): a press up to JUMP_BUFFER early
+	# still counts on landing, and so does one up to COYOTE_TIME after stepping
+	# off an edge.
+	if controls_active and Input.is_action_just_pressed("jump"):
+		_jump_buffer = JUMP_BUFFER
+	else:
+		_jump_buffer = maxf(0.0, _jump_buffer - delta)
+	_coyote = COYOTE_TIME if is_on_floor() else maxf(0.0, _coyote - delta)
+	var jump := controls_active and not carrying and _jump_buffer > 0.0 and _coyote > 0.0 and velocity.y <= 0.0
+	if jump and crouching:
+		crouching = false  # jump stands you up first
+		jump = false
+		_jump_buffer = 0.0
+	if jump:
+		velocity.y = JUMP_VELOCITY
+		_jump_buffer = 0.0
+		_coyote = 0.0
+	elif is_on_floor():
+		velocity.y = 0.0
 	else:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
 
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
+	if _feel != null:
+		_feel.step(delta, Vector2(velocity.x, velocity.z).length(), velocity.y, is_on_floor(), gait, crouching)
 	if global_position.y < -10.0:
 		global_position = Vector3(0, 1, 2)
 		velocity = Vector3.ZERO
@@ -554,7 +584,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		_pick = {}  # paused, grabbed...: the pick starts over, pins and all
 		return
 
-	var from := _camera.global_position
+	var from := _head.global_position  # not the camera: it bobs (CameraFeel)
 	var to := from - _camera.global_basis.z * INTERACT_REACH
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1 | 2 | 4)
 	query.collide_with_areas = true

@@ -39,6 +39,35 @@ Seven scenarios played the game through real input events: `docs/TESTING.md`, `d
 
 These are automation observations; they still need confirming with people.
 
+## 2026-11-29: Phase 5, first-person feel (measured)
+
+**Before:** the camera was rigid. It didn't move with steps, it didn't react to landing, and the field of view was the same at a walk and a sprint. Movement itself was already responsive: about 0.11 s to top speed (acceleration 40 m/s²), stick dead zones of 0.2, and crouch smoothed.
+
+**After:** `CameraFeel`:
+- a head bob that follows the distance walked (3.5 cm walking, 5.5 cm sprinting, 1.8 cm crouched);
+- a landing dip of up to 14 cm that springs back within a second;
+- +6° field of view at a sprint.
+
+A "Camera motion" slider scales all of it, and 0% switches it off.
+
+**Measured in the real game** (`movement` scenario):
+- the view widens over 3° while sprinting;
+- the camera dips while moving;
+- the field of view returns to the setting after stopping.
+
+**The same scenario at forced 30, 60 and 144 fps:** identical walk (4.5), sprint (7.0) and crouch (2.2) m/s, jump 0.95 m, and the crouch toggle registers at every rate.
+
+**After the independent feel critique:**
+- The bob now lands on the footstep sounds: 2 dips a second walking and 3.1 sprinting, the same as `footstep_audio.gd`.
+- A crouched walk bobs a little. Before the fix it didn't bob at all, because a crouched walk reads as still.
+- The interaction ray casts from the head, not the bobbing camera, so prompts don't flicker.
+- Jumps forgive timing: a 0.12 s buffer and 0.1 s of coyote time. Verified: a press 0.08 s before landing jumps again (`movement` scenario).
+- Heavy loot is slower to start (acceleration 18) and to stop (28).
+
+**Deferred:** physics interpolation, so the camera doesn't step at 60 Hz on 144 Hz screens. That's a project-wide setting, so it goes to Phase 9 with measurements.
+
+**Not observed:** whether the bob feels good or makes anyone queasy. That needs people.
+
 ## Human playtest protocol (draft, to run first)
 
 - **Who and how:** 4 players, 3 heists each on the bank. Then a 10-minute interview.

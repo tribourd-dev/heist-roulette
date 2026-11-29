@@ -205,6 +205,9 @@ msgstr "DIE CREW GEWINNT"
 msgid "Camera jammed (%d s)"
 msgstr "Kamera gestört (%d s)"
 
+msgid "Camera motion (head bob, landing, sprint)"
+msgstr ""
+
 #, c-format
 msgid "Cameras: %s"
 msgstr "Kameras: %s"
