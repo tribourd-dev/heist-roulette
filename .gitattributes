@@ -15,3 +15,15 @@
 # Scripts must keep LF so bash runs them on Windows too
 *.sh text eol=lf
 *.uid text
+
+# Game assets go through Git LFS (docs/ROADMAP.md §4). Only under assets/:
+# screenshots in docs/ and the icon stay plain git. CI caches LFS objects.
+assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
+assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+assets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+assets/**/*.webp filter=lfs diff=lfs merge=lfs -text
+assets/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+assets/**/*.wav filter=lfs diff=lfs merge=lfs -text
+assets/**/*.ttf filter=lfs diff=lfs merge=lfs -text
+assets/**/*.otf filter=lfs diff=lfs merge=lfs -text
+assets/**/*.woff2 filter=lfs diff=lfs merge=lfs -text
