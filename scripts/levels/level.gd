@@ -16,6 +16,7 @@ extends Node3D
 const GuardScript := preload("res://scripts/gameplay/guard.gd")
 const CameraScript := preload("res://scripts/gameplay/security_camera.gd")
 const LootScript := preload("res://scripts/gameplay/loot_bag.gd")
+const CivilianScript := preload("res://scripts/gameplay/civilian.gd")
 
 const WALL_H := 3.5
 const WALL_T := 0.3
@@ -32,6 +33,7 @@ var heist: Node
 # Filled by build(); read by heist.gd.
 var guards: Array = []
 var cameras: Array = []
+var civilians: Array = []
 var bags: Array = []
 var alarm_lights: Array[OmniLight3D] = []
 ## interact_id -> the node players aim at ("vault", "panel", "office_door", ...).
@@ -150,6 +152,20 @@ func _add_loot(n: String, pos: Vector3, value: int, kind: String, light := false
 	add_child(bag)
 	bags.append(bag)
 	return bag
+
+
+## A civilian (#54) who wanders between `pos` and the `wander` points.
+func _add_civilian(n: String, pos: Vector3, wander: Array[Vector3], color: Color) -> void:
+	var c = CivilianScript.new()
+	c.name = n
+	c.heist = heist
+	c.color = color
+	var route: Array[Vector3] = [pos]
+	route.append_array(wander)
+	c.wander = route
+	c.position = pos
+	add_child(c)
+	civilians.append(c)
 
 
 func _add_alarm_light(pos: Vector3) -> void:
