@@ -29,6 +29,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--join[=IP]` | Join immediately (default `127.0.0.1`) |
 | `--port=N` | Use port N instead of 7777 |
 | `--bot` | Your player walks forward in a circle by itself |
+| `--crouch` | Your player starts crouched (stealth movement checks, screenshots) |
 | `--log` | Print every player's position, the heist state and level, and the guards' positions once a second |
 | `--start-at=X,Z` | Spawn your player at X,Z |
 | `--shot=PATH` | Save a screenshot after ~4 s (needs a window, not `--headless`) |

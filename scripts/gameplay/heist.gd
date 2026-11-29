@@ -120,6 +120,7 @@ var _weapons: Weapons
 var _negotiation: Negotiation
 var _planning: Planning
 var _surprises: Surprises
+var _footsteps: Footsteps
 ## Set by the game for real sessions (#207): one random surprise per heist.
 var surprises_enabled := false
 ## Client: the level we last told the host we have built.
@@ -244,6 +245,10 @@ func get_planning() -> Planning:
 
 func get_surprises() -> Surprises:
 	return _surprises
+
+
+func get_footsteps() -> Footsteps:
+	return _footsteps
 
 
 ## Seconds until the police arrive if the alarm trips now: the tier's, halved
@@ -823,12 +828,19 @@ func _draw_effects() -> void:
 
 ## Host: a loud noise at `point`. Guards within `radius` go to check it out
 ## (only while the heist is quiet; during the alarm they're already chasing).
-func make_noise(point: Vector3, radius: float) -> void:
+## Host: guards within `radius` of `point` come to look. `through_walls` false
+## (footsteps): a wall between them muffles it.
+func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
 	if state != State.CASING:
 		return
 	for g in _guards:
-		if g.global_position.distance_to(point) <= radius:
-			g.investigate(point)
+		if g.global_position.distance_to(point) > radius:
+			continue
+		if not through_walls and is_inside_tree():
+			var q := PhysicsRayQueryParameters3D.create(point + Vector3(0, 1.0, 0), g.global_position + Vector3(0, 1.0, 0), 1)
+			if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+				continue
+		g.investigate(point)
 
 
 func cuff(id: int) -> void:
@@ -912,6 +924,8 @@ func reset_state() -> void:
 		_negotiation.reset()
 	if _surprises:
 		_surprises.reset()
+	if _footsteps:
+		_footsteps.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1291,6 +1305,11 @@ func _build_shared() -> void:
 	_planning.name = "Planning"
 	_planning.heist = self
 	add_child(_planning)
+	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
+	_footsteps = Footsteps.new()
+	_footsteps.name = "Footsteps"
+	_footsteps.heist = self
+	add_child(_footsteps)
 	# Mid-heist surprises (#207).
 	_surprises = Surprises.new()
 	_surprises.name = "Surprises"

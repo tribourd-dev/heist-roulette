@@ -47,6 +47,8 @@ const PROTOCOL_VERSION := 1
 ##   --saboteur=PEER|none  (host) force who the saboteur is (testing)
 ##   --net-delay=MS    pretend synced movement arrives MS ms late (try interpolation under lag)
 var dev_bot := false
+## --crouch: your player starts crouched (screenshots and checks of the stance).
+var dev_crouch := false
 var dev_log_positions := false
 ## Vector3 from --start-at, or null.
 var dev_start_at = null
@@ -236,7 +238,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false, "perf": 0.0}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false, "perf": 0.0, "crouch": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -246,6 +248,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.join = arg.get_slice("=", 1)
 		elif arg == "--bot":
 			result.bot = true
+		elif arg == "--crouch":
+			result.crouch = true
 		elif arg == "--log":
 			result.log = true
 		elif arg.begins_with("--shot="):
@@ -311,6 +315,7 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 func apply_dev_args() -> void:
 	var args := parse_dev_args(OS.get_cmdline_user_args())
 	dev_bot = args.bot
+	dev_crouch = args.crouch
 	dev_log_positions = args.log
 	dev_start_at = args.start_at
 	dev_heist_run = args.heist_run
