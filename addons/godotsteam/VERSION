@@ -1,0 +1,7 @@
+GodotSteam GDExtension 4.24 (release v4.24-gde, Steamworks SDK 1.65, Godot 4.4+)
+Source: https://codeberg.org/godotsteam/godotsteam/releases/tag/v4.24-gde
+File: godotsteam-4.24-gdextension-plugin-4.4.zip
+SHA-256: d4358888959a03f4df0c71aafbcdca8f34b8cb9d4522aa5c8454f0e9e3debbf7
+Kept: win64, linux64, osx, godotsteam.gdextension (trimmed to those), license.md, readme.md.
+Dropped: android, linux32/arm64, win32 builds; the editor updater plugin (it checks the
+internet for updates; we pin versions on purpose). See #125.

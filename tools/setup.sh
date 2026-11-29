@@ -76,6 +76,11 @@ fi
 printf '%s\n' "$bin" > "$REPO_ROOT/.godot-bin"
 echo "Saved Godot path to .godot-bin"
 
+# Steam dev builds run as Valve's shared test app (480, "Spacewar") until we
+# have our own App ID (online & voice spec). Gitignored.
+printf '480
+' > "$REPO_ROOT/steam_appid.txt"
+
 # Git LFS: game assets under assets/ are LFS files (docs/ROADMAP.md §4).
 if git lfs version >/dev/null 2>&1; then
 	git -C "$REPO_ROOT" lfs install --local >/dev/null

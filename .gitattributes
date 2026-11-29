@@ -27,3 +27,8 @@ assets/**/*.wav filter=lfs diff=lfs merge=lfs -text
 assets/**/*.ttf filter=lfs diff=lfs merge=lfs -text
 assets/**/*.otf filter=lfs diff=lfs merge=lfs -text
 assets/**/*.woff2 filter=lfs diff=lfs merge=lfs -text
+
+# GodotSteam native libraries (addons/godotsteam, #125) also go through Git LFS.
+addons/godotsteam/**/*.dll filter=lfs diff=lfs merge=lfs -text
+addons/godotsteam/**/*.so filter=lfs diff=lfs merge=lfs -text
+addons/godotsteam/**/*.dylib filter=lfs diff=lfs merge=lfs -text
