@@ -38,6 +38,8 @@ var bags: Array = []
 var alarm_lights: Array[OmniLight3D] = []
 ## interact_id -> the node players aim at ("vault", "panel", "office_door", ...).
 var obstacles := {}
+## The pay phone (#186): civilians call the police from it. Null if none.
+var pay_phone: Node3D
 var van_door: Area3D
 ## The NPC who opens this level's big lock when escorted to it (teller.gd), or null.
 var keyholder: Node3D
@@ -267,6 +269,15 @@ func _add_alarm_light(pos: Vector3) -> void:
 	light.light_energy = 0.0
 	add_child(light)
 	alarm_lights.append(light)
+
+
+## The pay phone (#186) at `center`, on a wall: `along_x` = the wall runs
+## along x (the phone sticks out in z), otherwise it runs along z.
+func _add_pay_phone(center: Vector3, along_x: bool) -> Node3D:
+	var size := Vector3(0.5, 0.8, 0.3) if along_x else Vector3(0.3, 0.8, 0.5)
+	pay_phone = _add_scripted_obstacle(load("res://scripts/gameplay/obstacles/pay_phone.gd").new(),
+		"phone", "PayPhone", center, size, Color(0.15, 0.25, 0.55))
+	return pay_phone
 
 
 ## A solid box players can aim at: interact_id `id`, registered in obstacles.

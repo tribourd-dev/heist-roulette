@@ -8,8 +8,11 @@ extends CharacterBody3D
 ## WITNESS: a crew member is *acting* in view (heist.is_acting: carrying a tool or
 ##          loot, restraining someone, escorting staff). The "!" meter fills over
 ##          WITNESS_TIME; out of sight it drains, back to IDLE at zero.
-## RUN:     full meter: run to the nearest guard. Reaching one raises the alarm.
-##          Grabbing them on the way stops it (#55).
+## RUN:     full meter: run to the nearer of an awake guard and a working pay
+##          phone (#186). Reaching a guard raises the alarm. Grabbing them on
+##          the way stops it (#55).
+## CALL:    at the phone, calling the police for PayPhone.CALL_TIME. Grab them or
+##          take them down to stop it; cutting the line sends them to a guard.
 ## PANIC:   once the alarm is on, from any free state: cower where they are.
 ## HELD / TIED: hostages (#55). They can't witness or report. Let go during
 ##          CASING they run to report; during the alarm they panic.
@@ -17,7 +20,7 @@ extends CharacterBody3D
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
-enum CState { IDLE, WITNESS, RUN, PANIC, HELD, TIED, OUT }
+enum CState { IDLE, WITNESS, RUN, PANIC, HELD, TIED, OUT, CALL }
 
 const VIEW_RANGE := 9.0
 const VIEW_HALF_ANGLE := 35.0
@@ -26,6 +29,7 @@ const DRAIN_RATE := 0.5   # meter per second, out of sight
 const WALK_SPEED := 1.6
 const RUN_SPEED := 4.0
 const REPORT_RANGE := 1.5
+const PHONE_RANGE := 1.6
 const PAUSE_MIN := 3.0
 const PAUSE_MAX := 8.0
 const ALARM_TEXT := "A civilian alerted security!"
@@ -41,6 +45,8 @@ var staff := false
 ## Out cold after a takedown (#184): seconds left (synced through cstate OUT).
 var down_left := 0.0
 var _body_seen := false  # host: a body in view this tick (#185)
+## Host: seconds left on the phone (#186).
+var call_left := 0.0
 
 ## A training mannequin (#151): can be grabbed, tied and dragged, but never
 ## notices, reports or panics.
@@ -121,6 +127,7 @@ func reset() -> void:
 	witness = 0.0
 	reporting_on = 0
 	down_left = 0.0
+	call_left = 0.0
 	_noticed.clear()
 	_wp = 0
 	_pause = 0.0
@@ -242,6 +249,8 @@ func _think(delta: float, seen: int) -> void:
 			_wander(delta)
 		CState.RUN:
 			_run_to_guard(delta)
+		CState.CALL:
+			_step_call(delta)
 		CState.PANIC:
 			velocity = Vector3.ZERO
 
@@ -261,6 +270,10 @@ func _wander(delta: float) -> void:
 
 
 func _run_to_guard(delta: float) -> void:
+	# A working pay phone, if it's nearer than the nearest awake guard (#186).
+	var phone = heist.get_pay_phone() if heist.has_method("get_pay_phone") else null
+	if phone != null and not phone.works():
+		phone = null
 	var guard: Node3D = null
 	var best := INF
 	var any_guards := false
@@ -272,6 +285,14 @@ func _run_to_guard(delta: float) -> void:
 		if d < best:
 			best = d
 			guard = g
+	if phone != null and (guard == null or _flat_dist(phone.global_position) < best):
+		if _flat_dist(phone.global_position) <= PHONE_RANGE:
+			cstate = CState.CALL
+			call_left = phone.CALL_TIME
+			velocity = Vector3.ZERO
+			return
+		_move_to(phone.global_position, RUN_SPEED, delta)
+		return
 	if guard == null and any_guards:
 		cstate = CState.PANIC  # nobody left to tell
 		return
@@ -282,6 +303,24 @@ func _run_to_guard(delta: float) -> void:
 		cstate = CState.PANIC
 		return
 	_move_to(guard.global_position, RUN_SPEED, delta)
+
+
+## Host, on the phone: count down; a cut line sends them looking for a guard.
+func _step_call(delta: float) -> void:
+	velocity = Vector3.ZERO
+	var phone = heist.get_pay_phone()
+	if phone == null or not phone.works():
+		cstate = CState.RUN
+		return
+	_face(phone.global_position, delta)
+	call_left = maxf(0.0, call_left - delta)
+	if call_left <= 0.0:
+		cstate = CState.PANIC
+		phone.complete_call(self)
+
+
+func _flat_dist(p: Vector3) -> float:
+	return Vector2(global_position.x - p.x, global_position.z - p.z).length()
 
 
 func _move_to(goal: Vector3, speed: float, delta: float) -> void:
@@ -379,6 +418,9 @@ func _process(_delta: float) -> void:
 		CState.RUN:
 			_label.text = "!!"
 			_label.modulate = Color(1, 0.2, 0.2)
+		CState.CALL:
+			_label.text = tr("CALLING…")
+			_label.modulate = Color(1, 0.4, 0.2)
 		CState.PANIC:
 			_label.text = "×"
 			_label.modulate = Color(0.8, 0.8, 1.0)

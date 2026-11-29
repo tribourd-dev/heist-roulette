@@ -65,6 +65,8 @@ func build_target() -> void:
 	_wall_x(-10, -7, -4)
 	_wall_z(-4, -20, -10)
 	_add_obstacle("office_door", "OfficeDoor", Vector3(-8, 1.5, -10), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+	# Pay phone (#186) by the office.
+	_add_pay_phone(Vector3(-3.75, 1.3, -14), false)
 	_add_obstacle("panel", "SecurityPanel", Vector3(-8, 1.3, -19.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
 	_box(_nav, "OfficeDesk", Vector3(-9, 0.5, -15), Vector3(2.5, 1, 1.2), C_PROP)
 

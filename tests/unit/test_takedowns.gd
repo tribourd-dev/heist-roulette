@@ -161,6 +161,7 @@ func test_no_running_to_a_guard_whos_out() -> void:
 	var civ: Civilian = heist.get_civilians()[0]
 	for g in heist._guards:
 		g.knock_out(Takedowns.OUT_TIME)
+	heist.get_pay_phone()._open()  # and the phone's cut (#186)
 	civ.cstate = Civilian.CState.RUN
 	civ._think(0.1, 0)
 	assert_false(heist.is_alarm(), "nobody awake to tell")
