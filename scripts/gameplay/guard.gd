@@ -123,7 +123,7 @@ func _ready() -> void:
 	add_child(_agent)
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
@@ -137,6 +137,13 @@ const SEARCH_TIME := 8.0
 ## Suspicion at which a guard calls nearby guards over, and how far it carries.
 const CALL_AT := 0.5
 const CALL_RADIUS := 15.0
+## A glimpse below this much suspicion isn't worth a search.
+const SEARCH_MIN := 0.15
+## Seconds of walking towards a spot before a guard gives up getting closer and
+## looks around where it is (an unreachable spot can't strand it).
+const WALK_GIVE_UP := 10.0
+## How far a spot may be snapped onto the walkable floor (navmesh).
+const SNAP_MAX := 3.0
 
 # Host only: walking to a noise (e.g. the office door being broken), then
 # looking around there for a while before going back to the patrol route.
@@ -144,7 +151,10 @@ var _investigate_point = null  # Vector3 or null
 var _investigate_left := 0.0
 var _last_seen = null  # Vector3 or null: where it last saw a player
 var _called := false   # already called the others for this sighting
-var _searching := false  # the current _investigate_point is its own lead (search), not a noise
+## Synced: searching where it last saw someone (#224), so every peer can show
+## the tell, not just the host.
+var searching := false
+var _walk_left := 0.0  # host: seconds left to reach the spot before looking around anyway
 
 
 func reset() -> void:
@@ -161,7 +171,7 @@ func reset() -> void:
 	_investigate_point = null
 	_last_seen = null
 	_called = false
-	_searching = false
+	searching = false
 
 
 ## Host: go and check out a noise at `point`. Only while the heist is quiet
@@ -173,9 +183,10 @@ func investigate(point: Vector3) -> void:
 	# four times a second; re-aiming each time would home in on the player).
 	if _investigate_point != null and (_investigate_point as Vector3).distance_to(point) < REAIM_DISTANCE:
 		return
-	_investigate_point = point
+	_investigate_point = _snap(point)
 	_investigate_left = INVESTIGATE_LOOK_TIME
-	_searching = false
+	_walk_left = WALK_GIVE_UP
+	searching = false
 
 
 # --- Takedowns (#184) ---------------------------------------------------------------------
@@ -196,6 +207,9 @@ func knock_out(seconds: float) -> void:
 	suspicion = 0.0
 	velocity = Vector3.ZERO
 	_investigate_point = null
+	searching = false
+	_last_seen = null
+	_called = false
 
 
 ## Host: tied up (true) or untied (false). Untied and awake, he raises the alarm.
@@ -256,10 +270,22 @@ func is_investigating() -> bool:
 func search(point: Vector3) -> void:
 	if (heist != null and heist.is_alarm()) or is_out() or on_rail:
 		return
-	_investigate_point = point
+	_investigate_point = _snap(point)
 	_investigate_left = SEARCH_TIME
-	_searching = true
+	_walk_left = WALK_GIVE_UP
+	searching = true
 
+
+## `point` moved onto the walkable floor (a player may have stood on a counter),
+## unless the navmesh isn't ready or the nearest floor is too far.
+func _snap(point: Vector3) -> Vector3:
+	if not is_inside_tree():
+		return point
+	var map := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return point
+	var p := NavigationServer3D.map_get_closest_point(map, point)
+	return p if p.distance_to(point) <= SNAP_MAX else point
 
 ## Host: what this guard is doing, for the --log trace.
 func activity() -> String:
@@ -270,7 +296,7 @@ func activity() -> String:
 	if suspicion > 0.05 and _last_seen != null:
 		return "suspicious"
 	if _investigate_point != null:
-		return "searching" if _searching else "investigating"
+		return "searching" if searching else "investigating"
 	return "patrol"
 
 
@@ -281,22 +307,28 @@ func call_nearby(point: Vector3) -> int:
 	for g in heist.get_guards():
 		if g == self or not is_instance_valid(g) or g.is_out():
 			continue
+		if g.searching or g._last_seen != null:
+			continue  # busy with its own lead: don't pull it off
 		if g.global_position.distance_to(global_position) <= CALL_RADIUS:
 			g.investigate(point)
-			n += 1
+			if g.is_investigating():
+				n += 1
 	return n
 
 
 ## Walk to the noise; once there, look around until the time is up.
 func _step_investigate(delta: float) -> void:
 	var point: Vector3 = _investigate_point
-	if _flat(global_position).distance_to(_flat(point)) > 1.0:
+	if _walk_left > 0.0 and _flat(global_position).distance_to(_flat(point)) > 1.0:
+		_walk_left -= delta
 		_move_to(point, INVESTIGATE_SPEED, delta)
 		return
+	_walk_left = 0.0  # arrived (or gave up getting closer): look around here
 	rotation.y += delta * 1.2  # look around
 	_investigate_left -= delta
 	if _investigate_left <= 0.0:
 		_investigate_point = null
+		searching = false
 
 
 func _process(_delta: float) -> void:
@@ -334,6 +366,11 @@ func _process(_delta: float) -> void:
 		_label.text = "?"
 		_label.modulate = Color(1, 0.85, 0.2).lerp(Color(1, 0.3, 0.1), suspicion)
 		_light.light_color = Color(1, 0.9, 0.5)
+	elif searching:
+		# Searching where it last saw someone (#224): a dim "?" that stays up.
+		_label.text = "?"
+		_label.modulate = Color(1, 0.85, 0.2, 0.55)
+		_light.light_color = Color(1, 0.9, 0.5)
 	else:
 		_label.text = ""
 		_light.light_color = Color(1, 0.97, 0.88)
@@ -346,6 +383,9 @@ func _physics_process(delta: float) -> void:
 		_step_out(delta)
 		return
 	alerted = heist.is_alarm()
+	if alerted and searching:
+		searching = false  # the alarm turns any search into a chase
+		_investigate_point = null
 	if alerted and cover_left > 0.0:
 		cover_left = maxf(0.0, cover_left - delta)  # ducking from a warning shot
 		velocity = Vector3.ZERO
@@ -378,6 +418,12 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		if suspicion >= 1.0:
 			heist.raise_alarm("A guard spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen.name.to_int())
 		return
+	# Lost sight of someone it was suspicious of: go and search where they were.
+	if _last_seen != null:
+		var lost: Vector3 = _last_seen
+		_last_seen = null
+		if suspicion >= SEARCH_MIN:
+			search(lost)
 	# Bodies (#185): someone out cold or tied is as alarming as the crew up close.
 	var body := _visible_body()
 	if body:
@@ -389,14 +435,9 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 			heist.raise_alarm(BODY_ALARM_TEXT)
 		return
 
-	# Lost sight of someone it was suspicious of: go and search where they were.
-	if _last_seen != null:
-		var lost: Vector3 = _last_seen
-		_last_seen = null
-		_called = false
-		if suspicion > 0.05:
-			search(lost)
 	suspicion = maxf(0.0, suspicion - delta * 0.35)
+	if suspicion <= 0.05:
+		_called = false  # calmed down: a new sighting may call again
 	if _investigate_point != null:
 		_step_investigate(delta)
 		return
