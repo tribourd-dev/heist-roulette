@@ -10,7 +10,7 @@ var _fr: Translation
 
 func before_each() -> void:
 	_fr = Translation.new()
-	_fr.locale = "fr"
+	_fr.locale = "eo"  # a language we don't ship, so the real .po files don't interfere
 	_fr.add_message("Clean getaway! The crew escaped with $%s.", "Fuite parfaite ! L'équipe repart avec %s $.")
 	_fr.add_message("Layout %s · %s", "Plan %s · %s")
 	_fr.add_message("Hard", "Difficile")
@@ -40,7 +40,7 @@ func test_packed_host_text_is_translated_on_each_peer() -> void:
 	var packed := I18n.pack("Clean getaway! The crew escaped with $%s.", ["1,200"]) + "\n" \
 		+ I18n.pack("Layout %s · %s", ["7", "Hard"])
 	assert_eq(I18n.show(packed), "Clean getaway! The crew escaped with $1,200.\nLayout 7 · Hard", "English unchanged")
-	TranslationServer.set_locale("fr")
+	TranslationServer.set_locale("eo")
 	assert_eq(I18n.show(packed), "Fuite parfaite ! L'équipe repart avec 1,200 $.\nPlan 7 · Difficile",
 		"format and arguments both translated")
 
@@ -51,7 +51,7 @@ func test_pack_without_args_is_the_plain_text() -> void:
 
 
 func test_data_tables_are_translated_where_shown() -> void:
-	TranslationServer.set_locale("fr")
+	TranslationServer.set_locale("eo")
 	assert_eq(Tools.name_of("drill"), "Perceuse thermique")
 	assert_eq(Captions.cues({"state": 1, "vault_open": false, "cameras_on": true, "cuffed": 0, "time_left": 90.0},
 		{"state": 2, "vault_open": false, "cameras_on": true, "cuffed": 0, "time_left": 90.0}), ["[L'alarme hurle]"])
@@ -85,3 +85,21 @@ func test_project_loads_every_po_file() -> void:
 	for lang in I18n.SHIPPED:
 		if lang != "en":
 			assert_true(FileAccess.file_exists("res://locale/%s.po" % lang), lang)
+
+
+func test_chinese_font_is_a_fallback_of_the_default_font() -> void:
+	I18n.install_fallback_font()
+	I18n.install_fallback_font()  # idempotent
+	var cjk := load(I18n.CJK_FONT) as Font
+	assert_not_null(cjk, "the CJK font is in the repo (Git LFS)")
+	var base: Font = ThemeDB.fallback_font
+	assert_eq(base.fallbacks.count(cjk), 1, "added once")
+	assert_true(cjk.has_char("钻".unicode_at(0)), "has Chinese glyphs")
+
+
+func test_every_language_is_mostly_translated() -> void:
+	for f in DirAccess.get_files_at("res://locale"):
+		if not f.ends_with(".po"):
+			continue
+		var t := load("res://locale/" + f) as Translation
+		assert_gt(t.get_message_count(), 400, "%s has its first-draft translations" % f)

@@ -692,12 +692,15 @@ msgid "Holo"
 msgstr ""
 
 #: scripts/autoload/network.gd:199
-#: scripts/ui/main_menu.gd:49
 msgid "Host"
 msgstr ""
 
 #: scripts/ui/main_menu.gd:55
 msgid "Host IP address"
+msgstr ""
+
+#: scripts/ui/main_menu.gd:49
+msgid "Host game"
 msgstr ""
 
 #: scripts/ui/main_menu.gd:71

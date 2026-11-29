@@ -3,52 +3,53 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: zh_CN\n"
+"X-Review-Status: machine-drafted first pass, needs native review\n"
 
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause"
-msgstr ""
+msgstr "%s  ·  %d/%d 名成员  ·  E 使用 · G 丢下 · Q 投掷 · Shift 冲刺 · Esc 暂停"
 
 #, c-format
 msgid "%s (card loaded)"
-msgstr ""
+msgstr "%s（已载入卡片）"
 
 #, c-format
 msgid "%s (grabbed)"
-msgstr ""
+msgstr "%s（被抓住）"
 
 msgid "(host: hold E for the next job)"
-msgstr ""
+msgstr "（房主：按住 E 切换下一单）"
 
 msgid "(training guard)"
-msgstr ""
+msgstr "（训练保安）"
 
 msgid "A civilian alerted security!"
-msgstr ""
+msgstr "一名平民通知了保安！"
 
 msgid "A cloned keycard opens it quietly"
-msgstr ""
+msgstr "克隆的门卡可以悄悄打开"
 
 msgid "A display case alarm went off!"
-msgstr ""
+msgstr "展示柜的警报响了！"
 
 msgid "A glass cutter opens it quietly"
-msgstr ""
+msgstr "玻璃切割器可以悄悄打开"
 
 msgid "A guard spotted the crew!"
-msgstr ""
+msgstr "保安发现了团伙！"
 
 msgid "A hydraulic spreader opens it quietly"
-msgstr ""
+msgstr "液压扩张器可以悄悄打开"
 
 msgid "A security camera spotted the crew!"
-msgstr ""
+msgstr "监控摄像头发现了团伙！"
 
 #, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
-msgstr ""
+msgstr "警报！  %s  警察将在 %d:%02d 后到达"
 
 msgid "Accessibility"
-msgstr ""
+msgstr "辅助功能"
 
 msgid "Ace got tied up while nobody was looking! Hold E on Ace to untie him."
 msgstr ""
@@ -60,245 +61,245 @@ msgid "Ace left the laptop by the office panel."
 msgstr ""
 
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
-msgstr ""
+msgstr "警报响起后：拖慢团伙。丢下赃物，把保安引向队友，给错误的人松绑。"
 
 msgid "Agent of Chaos"
-msgstr ""
+msgstr "混乱特工"
 
 msgid "Armoured grey"
-msgstr ""
+msgstr "装甲灰"
 
 msgid "Audio"
-msgstr ""
+msgstr "音频"
 
 msgid "BEFORE YOU START"
-msgstr ""
+msgstr "开始之前"
 
 msgid "Back"
-msgstr ""
+msgstr "返回"
 
 msgid "Bags are in the vault. G drops one if a guard is coming."
 msgstr ""
 
 #, c-format
 msgid "Bank: $%s"
-msgstr ""
+msgstr "存款：$%s"
 
 msgid "Be the one who drives off in the van."
-msgstr ""
+msgstr "成为开着货车离开的那个人。"
 
 msgid "Be the one who sets off the alarm."
-msgstr ""
+msgstr "成为触发警报的那个人。"
 
 msgid "Better Luck Next Time"
-msgstr ""
+msgstr "下次好运"
 
 msgid "Big Spender"
-msgstr ""
+msgstr "挥金如土"
 
 msgid "Black"
-msgstr ""
+msgstr "黑色"
 
 msgid "Black out a camera with the EMP or the jammer."
-msgstr ""
+msgstr "用电磁脉冲或干扰器让摄像头失灵。"
 
 msgid "Bolt cutters"
-msgstr ""
+msgstr "断线钳"
 
 msgid "Bolt cutters open it quietly"
-msgstr ""
+msgstr "断线钳可以悄悄打开"
 
 #, c-format
 msgid "Bought %s."
-msgstr ""
+msgstr "已购买 %s。"
 
 msgid "Break something open the loud way."
-msgstr ""
+msgstr "用暴力方式打开某样东西。"
 
 msgid "Break the door open (loud)"
-msgstr ""
+msgstr "撞开门（很吵）"
 
 msgid "Buy"
-msgstr ""
+msgstr "购买"
 
 msgid "Buy the crew police time with a hostage you tied."
-msgstr ""
+msgstr "用你绑住的人质为团伙争取警察时间。"
 
 msgid "Buy your first unlock."
-msgstr ""
+msgstr "购买你的第一个解锁物品。"
 
 msgid "CAGE — chained gate in front of the pallet"
-msgstr ""
+msgstr "铁笼——托盘前上了锁链的门"
 
 msgid "CAGE — keycard access"
-msgstr ""
+msgstr "铁笼——门卡进入"
 
 msgid "CAMERAS — wired to the office panel"
-msgstr ""
+msgstr "摄像头——连接办公室控制面板"
 
 msgid "CASES — alarmed glass"
-msgstr ""
+msgstr "展示柜——带警报的玻璃"
 
 msgid "CAUGHT — hold E to free"
-msgstr ""
+msgstr "被捕——按住 E 解救"
 
 msgid "COUNT ROOM — keycard, then lasers"
-msgstr ""
+msgstr "点钞室——先门卡，再激光"
 
 msgid "CREW"
-msgstr ""
+msgstr "团伙"
 
 msgid "CREW WINS"
-msgstr ""
+msgstr "团伙获胜"
 
 #, c-format
 msgid "Camera jammed (%d s)"
-msgstr ""
+msgstr "摄像头已干扰（%d 秒）"
 
 #, c-format
 msgid "Cameras: %s"
-msgstr ""
+msgstr "摄像头：%s"
 
 msgid "Camo"
-msgstr ""
+msgstr "迷彩"
 
 msgid "Camo jammer"
-msgstr ""
+msgstr "迷彩干扰器"
 
 msgid "Career Criminal"
-msgstr ""
+msgstr "职业罪犯"
 
 msgid "Carry a bag to the green zone behind the van. Loot slows you down."
 msgstr ""
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)"
-msgstr ""
+msgstr "携带 $%s——带到货车旁的绿色区域  （G 丢下 · Q 投掷）"
 
 msgid "Charcoal"
-msgstr ""
+msgstr "炭灰"
 
 msgid "Chrome lockpicks"
-msgstr ""
+msgstr "镀铬开锁器"
 
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
-msgstr ""
+msgstr "干净利落！团伙带着 $%s 逃走了。"
 
 msgid "Clone a keycard and open a door with it yourself."
-msgstr ""
+msgstr "克隆一张门卡并亲自用它开门。"
 
 msgid "Clone their keycard"
-msgstr ""
+msgstr "克隆对方的门卡"
 
 msgid "Clown"
-msgstr ""
+msgstr "小丑"
 
 msgid "Colour-blind colours"
-msgstr ""
+msgstr "色盲友好配色"
 
 msgid "Complete 25 objectives."
-msgstr ""
+msgstr "完成 25 个目标。"
 
 msgid "Complete a chaos objective."
-msgstr ""
+msgstr "完成一个混乱目标。"
 
 msgid "Complete a loyal objective."
-msgstr ""
+msgstr "完成一个忠诚目标。"
 
 msgid "Connected"
-msgstr ""
+msgstr "已连接"
 
 #, c-format
 msgid "Connected! My id: %d"
-msgstr ""
+msgstr "已连接！我的 ID：%d"
 
 #, c-format
 msgid "Connecting to %s..."
-msgstr ""
+msgstr "正在连接 %s..."
 
 msgid "Connection failed"
-msgstr ""
+msgstr "连接失败"
 
 msgid "Controller"
-msgstr ""
+msgstr "手柄"
 
 #, c-format
 msgid "Could not host (error %d)"
-msgstr ""
+msgstr "无法创建房间（错误 %d）"
 
 #, c-format
 msgid "Could not join (error %d)"
-msgstr ""
+msgstr "无法加入（错误 %d）"
 
 msgid "Couldn't join that game (it may have ended)"
-msgstr ""
+msgstr "无法加入该游戏（可能已经结束）"
 
 msgid "CountLasers"
 msgstr ""
 
 msgid "Crack the vault"
-msgstr ""
+msgstr "破解金库"
 
 msgid "Crack the vault yourself."
-msgstr ""
+msgstr "亲自破解金库。"
 
 msgid "Creating a Steam lobby..."
-msgstr ""
+msgstr "正在创建 Steam 大厅..."
 
 #, c-format
 msgid "Crew %d"
-msgstr ""
+msgstr "成员 %d"
 
 msgid "Crowd Control"
-msgstr ""
+msgstr "人群控制"
 
 msgid "Crown"
-msgstr ""
+msgstr "王冠"
 
 msgid "Cut the chain"
-msgstr ""
+msgstr "剪断锁链"
 
 msgid "Cut the glass"
-msgstr ""
+msgstr "切开玻璃"
 
 msgid "DISPATCH\n(hold E to read)"
-msgstr ""
+msgstr "调度板\n（按住 E 阅读）"
 
 #, c-format
 msgid "DISPATCH\nToday: TRUCK %s"
-msgstr ""
+msgstr "调度板\n今天：卡车 %s"
 
 msgid "DISPATCH — the office knows which"
-msgstr ""
+msgstr "调度——办公室知道是哪辆"
 
 #, c-format
 msgid "Difficulty: %s → %s"
-msgstr ""
+msgstr "难度：%s → %s"
 
 msgid "Disable security cameras"
-msgstr ""
+msgstr "关闭监控摄像头"
 
 msgid "Disable the security cameras yourself."
-msgstr ""
+msgstr "亲自关闭监控摄像头。"
 
 msgid "Double Agent"
-msgstr ""
+msgstr "双面间谍"
 
 msgid "Drag them"
-msgstr ""
+msgstr "拖走"
 
 msgid "Drill a truck lock: it's loud."
-msgstr ""
+msgstr "钻开卡车的锁：很吵。"
 
 msgid "Drill open a vault or a safe."
-msgstr ""
+msgstr "钻开金库或保险箱。"
 
 msgid "Drill the lock (loud)"
-msgstr ""
+msgstr "钻开锁（很吵）"
 
 msgid "Drill the safe"
-msgstr ""
+msgstr "钻开保险箱"
 
 msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
 msgstr ""
@@ -307,191 +308,191 @@ msgid "Drop with G; the drill is on the rack. The vault is at the back of the wa
 msgstr ""
 
 msgid "EMP"
-msgstr ""
+msgstr "电磁脉冲"
 
 msgid "Easy"
-msgstr ""
+msgstr "简单"
 
 msgid "Effects"
-msgstr ""
+msgstr "音效"
 
 msgid "Equip"
-msgstr ""
+msgstr "装备"
 
 msgid "Equipped"
-msgstr ""
+msgstr "已装备"
 
 msgid "Escape from every target."
-msgstr ""
+msgstr "从每个目标成功逃脱。"
 
 msgid "Escape with less than 10 seconds on the police timer."
-msgstr ""
+msgstr "在警察倒计时不到 10 秒时逃脱。"
 
 msgid "Escape with the crew 25 times."
-msgstr ""
+msgstr "与团伙一起逃脱 25 次。"
 
 msgid "Escape with the crew."
-msgstr ""
+msgstr "与团伙一起逃脱。"
 
 msgid "Escape without the alarm ever going off."
-msgstr ""
+msgstr "在警报从未响起的情况下逃脱。"
 
 #, c-format
 msgid "Escorting the %s — bring them to the %s"
-msgstr ""
+msgstr "正在押送：%s——带到：%s"
 
 msgid "FLOOR — crowded and watched"
-msgstr ""
+msgstr "大厅——人多且有监视"
 
 msgid "Field of view"
-msgstr ""
+msgstr "视野"
 
 msgid "First National Bank"
-msgstr ""
+msgstr "First National Bank"
 
 msgid "First Score"
-msgstr ""
+msgstr "第一票"
 
 msgid "Flower power"
-msgstr ""
+msgstr "花之力"
 
 msgid "Follow the orange arrows to the office door."
 msgstr ""
 
 msgid "Force a keycard door open: it's loud."
-msgstr ""
+msgstr "强行打开门卡门：很吵。"
 
 msgid "Force the door (loud)"
-msgstr ""
+msgstr "强行开门（很吵）"
 
 msgid "Force the gate (loud)"
-msgstr ""
+msgstr "强行开大门（很吵）"
 
 msgid "Fox"
-msgstr ""
+msgstr "狐狸"
 
 msgid "Frame rate cap"
-msgstr ""
+msgstr "帧率上限"
 
 msgid "Free teammate"
-msgstr ""
+msgstr "解救队友"
 
 msgid "Fullscreen"
-msgstr ""
+msgstr "全屏"
 
 msgid "GATE — back yard chained shut"
-msgstr ""
+msgstr "大门——后院被锁链锁住"
 
 msgid "GRABBED — tap SPACE to struggle free"
-msgstr ""
+msgstr "被抓住——连按空格挣脱"
 
 msgid "Get a teammate tied up."
-msgstr ""
+msgstr "让一名队友被绑起来。"
 
 msgid "Get an innocent crew member tied up."
-msgstr ""
+msgstr "让一名无辜的团伙成员被绑起来。"
 
 msgid "Get caught by a guard, then get freed by a teammate."
-msgstr ""
+msgstr "被保安抓住，然后被队友解救。"
 
 msgid "Get freed after being caught or tied, then escape."
-msgstr ""
+msgstr "被抓或被绑后获救，然后逃脱。"
 
 msgid "Get noticed by a civilian, but never reported."
-msgstr ""
+msgstr "被平民注意到，但从未被举报。"
 
 msgid "Get the alarm tripped: be seen by a guard or a camera."
-msgstr ""
+msgstr "触发警报：让保安或摄像头看到你。"
 
 msgid "Ghost"
-msgstr ""
+msgstr "幽灵"
 
 msgid "Glass cutter"
-msgstr ""
+msgstr "玻璃切割器"
 
 msgid "GodotSteam isn't loaded"
-msgstr ""
+msgstr "未加载 GodotSteam"
 
 msgid "Gold"
-msgstr ""
+msgstr "金色"
 
 msgid "Gold drill"
-msgstr ""
+msgstr "金色电钻"
 
 msgid "Gold trim"
-msgstr ""
+msgstr "金边"
 
 msgid "Grab"
-msgstr ""
+msgstr "抓住"
 
 msgid "Grab both cash drawers in the office."
-msgstr ""
+msgstr "拿走办公室里的两个收银抽屉。"
 
 #, c-format
 msgid "Grab jewelry ($%s)"
-msgstr ""
+msgstr "拿珠宝（$%s）"
 
 #, c-format
 msgid "Grab loot ($%s)"
-msgstr ""
+msgstr "拿赃物（$%s）"
 
 #, c-format
 msgid "Grab the %s"
-msgstr ""
+msgstr "抓住：%s"
 
 msgid "Grab the driver: it trips the alarm."
-msgstr ""
+msgstr "抓住司机：会触发警报。"
 
 msgid "Grab the manager: it trips the alarm."
-msgstr ""
+msgstr "抓住经理：会触发警报。"
 
 msgid "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it."
 msgstr ""
 
 #, c-format
 msgid "Grabbing %s…"
-msgstr ""
+msgstr "正在抓住 %s…"
 
 #, c-format
 msgid "Grabbing the %s…"
-msgstr ""
+msgstr "正在抓住：%s…"
 
 msgid "Grabbing…"
-msgstr ""
+msgstr "正在抓住…"
 
 msgid "Graphics"
-msgstr ""
+msgstr "画面"
 
 msgid "HEIST COMPLETE"
-msgstr ""
+msgstr "行动成功"
 
 msgid "HEIST FAILED"
-msgstr ""
+msgstr "行动失败"
 
 msgid "HEIST ROULETTE"
-msgstr ""
+msgstr "HEIST ROULETTE"
 
 msgid "HOSTAGES"
-msgstr ""
+msgstr "人质"
 
 msgid "Hard"
-msgstr ""
+msgstr "困难"
 
 msgid "Hard Boiled"
-msgstr ""
+msgstr "硬汉"
 
 msgid "Heavy Lifter"
-msgstr ""
+msgstr "大力士"
 
 msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
-msgstr ""
+msgstr "Heist Roulette 会发送崩溃报告，帮助我们修复错误。报告不含任何个人数据：没有名字、没有 Steam ID、没有 IP 地址。\n\n你也可以发送匿名的行动统计（谁赢了、用了多久），帮助我们平衡内鬼。\n\n你可以随时在 设置 → 隐私 中更改这两项。"
 
 #, c-format
 msgid "Hint: %s"
 msgstr ""
 
 msgid "Hold E on the van to start the heist"
-msgstr ""
+msgstr "在货车上按住 E 开始行动"
 
 msgid "Hold E on the van's back doors once you're in the green zone."
 msgstr ""
@@ -504,151 +505,154 @@ msgstr ""
 
 #, c-format
 msgid "Hold E — %s"
-msgstr ""
+msgstr "按住 E——%s"
 
 #, c-format
 msgid "Hold T — %s"
-msgstr ""
+msgstr "按住 T——%s"
 
 #, c-format
 msgid "Holding %s — release E to let go"
-msgstr ""
+msgstr "正在抓着 %s——松开 E 放手"
 
 msgid "Holding them — keep holding E (someone can tie them up)"
-msgstr ""
+msgstr "正在抓着——继续按住 E（别人可以把他绑起来）"
 
 #, c-format
 msgid "Holding: %s  (G drop · Q throw)"
-msgstr ""
+msgstr "手持：%s  （G 丢下 · Q 投掷）"
 
 msgid "Holo"
-msgstr ""
+msgstr "全息"
 
 msgid "Host"
-msgstr ""
+msgstr "房主"
 
 msgid "Host IP address"
-msgstr ""
+msgstr "房主 IP 地址"
+
+msgid "Host game"
+msgstr "创建房间"
 
 msgid "Host online (Steam)"
-msgstr ""
+msgstr "在线创建房间（Steam）"
 
 #, c-format
 msgid "Hostages: +%d s"
-msgstr ""
+msgstr "人质：+%d 秒"
 
 msgid "Hosting"
-msgstr ""
+msgstr "创建房间"
 
 #, c-format
 msgid "Hosting on port %d"
-msgstr ""
+msgstr "在端口 %d 上创建房间"
 
 msgid "Houdini"
-msgstr ""
+msgstr "胡迪尼"
 
 msgid "Hydraulic spreader"
-msgstr ""
+msgstr "液压扩张器"
 
 msgid "Inside Job"
-msgstr ""
+msgstr "内鬼得手"
 
 msgid "Interface size"
-msgstr ""
+msgstr "界面大小"
 
 msgid "Invert look Y"
-msgstr ""
+msgstr "反转视角 Y 轴"
 
 msgid "Invite friends (Steam)"
-msgstr ""
+msgstr "邀请好友（Steam）"
 
 msgid "Ironclad Depot"
-msgstr ""
+msgstr "Ironclad Depot"
 
 #, c-format
 msgid "JOB: %s"
-msgstr ""
+msgstr "目标：%s"
 
 msgid "Jam this camera"
-msgstr ""
+msgstr "干扰这个摄像头"
 
 #, c-format
 msgid "Jammer recharging (%d s)"
-msgstr ""
+msgstr "干扰器充能中（%d 秒）"
 
 msgid "Job done"
-msgstr ""
+msgstr "行动完成"
 
 msgid "Join"
-msgstr ""
+msgstr "加入"
 
 #, c-format
 msgid "Join %s"
-msgstr ""
+msgstr "加入 %s"
 
 msgid "Joining over Steam..."
-msgstr ""
+msgstr "正在通过 Steam 加入..."
 
 msgid "Keep away from the crew and the guard."
 msgstr ""
 
 msgid "Keycard cloner"
-msgstr ""
+msgstr "门卡克隆器"
 
 msgid "LOCKED"
-msgstr ""
+msgstr "锁定"
 
 msgid "LOCKER"
-msgstr ""
+msgstr "储物柜"
 
 msgid "Language"
-msgstr ""
+msgstr "语言"
 
 msgid "Laptop"
-msgstr ""
+msgstr "笔记本电脑"
 
 #, c-format
 msgid "Layout %s"
-msgstr ""
+msgstr "布局 %s"
 
 #, c-format
 msgid "Layout %s (mirrored)"
-msgstr ""
+msgstr "布局 %s（镜像）"
 
 #, c-format
 msgid "Layout %s (mirrored) · %s"
-msgstr ""
+msgstr "布局 %s（镜像） · %s"
 
 #, c-format
 msgid "Layout %s · %s"
-msgstr ""
+msgstr "布局 %s · %s"
 
 msgid "Leave a tool somewhere the crew won't find it."
-msgstr ""
+msgstr "把一件工具留在团伙找不到的地方。"
 
 msgid "Leave game"
-msgstr ""
+msgstr "离开游戏"
 
 msgid "Leave in the van (everyone in the green zone escapes)"
-msgstr ""
+msgstr "乘货车离开（绿色区域内的所有人逃脱）"
 
 msgid "Leave the gate chained (force it instead: it's loud)."
-msgstr ""
+msgstr "让大门保持上锁（改为强行打开：很吵）。"
 
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
-msgstr ""
+msgstr "左摇杆移动 · 右摇杆视角 · A 跳跃 · X 使用 · B 丢下 · Y 投掷"
 
 msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
-msgstr ""
+msgstr "让赌场主管看到你动手（或抓住他：会触发警报）。"
 
 msgid "Lights Out"
-msgstr ""
+msgstr "熄灯"
 
 msgid "Locker"
-msgstr ""
+msgstr "储物柜"
 
 msgid "Lockpicks"
-msgstr ""
+msgstr "开锁器"
 
 msgid "Look at Ace and hold T."
 msgstr ""
@@ -657,270 +661,270 @@ msgid "Look at the van's back doors and hold E."
 msgstr ""
 
 msgid "Lose as the saboteur."
-msgstr ""
+msgstr "作为内鬼失败。"
 
 msgid "Lost connection to the host."
-msgstr ""
+msgstr "与房主的连接已断开。"
 
 msgid "Lumière Jewellers"
-msgstr ""
+msgstr "Lumière Jewellers"
 
 msgid "Made Man"
-msgstr ""
+msgstr "大人物"
 
 msgid "Make sure the bolt cutters never reach the gate (force it instead: it's loud)."
-msgstr ""
+msgstr "确保断线钳永远到不了大门（改为强行打开：很吵）。"
 
 msgid "Make sure the drill never reaches the safe."
-msgstr ""
+msgstr "确保电钻永远到不了保险箱。"
 
 msgid "Make sure the drill never reaches the vault."
-msgstr ""
+msgstr "确保电钻永远到不了金库。"
 
 msgid "Make sure the glass cutter stays at the van."
-msgstr ""
+msgstr "确保玻璃切割器留在货车上。"
 
 msgid "Make sure the keycard cloner never gets a card."
-msgstr ""
+msgstr "确保门卡克隆器永远拿不到卡。"
 
 msgid "Make sure the spreader stays in the van."
-msgstr ""
+msgstr "确保扩张器留在货车上。"
 
 msgid "Make the crew wait at the van (be the last one there)."
-msgstr ""
+msgstr "让团伙在货车旁等你（最后一个到）。"
 
 msgid "Mannequin"
 msgstr ""
 
 msgid "Maroon"
-msgstr ""
+msgstr "栗色"
 
 msgid "Masks"
-msgstr ""
+msgstr "面具"
 
 msgid "Master"
-msgstr ""
+msgstr "主音量"
 
 msgid "Mastermind"
-msgstr ""
+msgstr "幕后主谋"
 
 msgid "Mirror"
-msgstr ""
+msgstr "镜面"
 
 msgid "Model Employee"
-msgstr ""
+msgstr "模范员工"
 
 msgid "Mouse sensitivity"
-msgstr ""
+msgstr "鼠标灵敏度"
 
 msgid "Music"
-msgstr ""
+msgstr "音乐"
 
 msgid "Navy"
-msgstr ""
+msgstr "海军蓝"
 
 #, c-format
 msgid "Need $%s"
-msgstr ""
+msgstr "还差 $%s"
 
 msgid "Needs a hydraulic spreader"
-msgstr ""
+msgstr "需要液压扩张器"
 
 msgid "Needs a laptop"
-msgstr ""
+msgstr "需要笔记本电脑"
 
 msgid "Needs a thermal drill"
-msgstr ""
+msgstr "需要热能电钻"
 
 msgid "Needs lockpicks to open quietly"
-msgstr ""
+msgstr "开锁器可以悄悄打开"
 
 msgid "Neon"
-msgstr ""
+msgstr "霓虹"
 
 #, c-format
 msgid "Next job: %s"
-msgstr ""
+msgstr "下一单：%s"
 
 msgid "No One Left Behind"
-msgstr ""
+msgstr "一个都不能少"
 
 msgid "No friends hosting right now"
-msgstr ""
+msgstr "现在没有好友在开房间"
 
 msgid "No names, Steam IDs or IP addresses. Details: docs/privacy.md"
-msgstr ""
+msgstr "没有名字、Steam ID 或 IP 地址。详情：docs/privacy.md"
 
 msgid "Normal"
-msgstr ""
+msgstr "普通"
 
 msgid "Not connected"
-msgstr ""
+msgstr "未连接"
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr ""
 
 msgid "OFF"
-msgstr ""
+msgstr "关闭"
 
 msgid "OFFICE — keyed lock"
-msgstr ""
+msgstr "办公室——钥匙锁"
 
 msgid "OFFICE — keyed lock, the camera panel inside"
-msgstr ""
+msgstr "办公室——钥匙锁，摄像头控制面板在里面"
 
 msgid "OK"
-msgstr ""
+msgstr "确定"
 
 msgid "ON"
-msgstr ""
+msgstr "开启"
 
 msgid "OPEN"
-msgstr ""
+msgstr "已打开"
 
 msgid "Olive"
-msgstr ""
+msgstr "橄榄绿"
 
 msgid "On"
-msgstr ""
+msgstr "开启"
 
 msgid "Open a locked door or gate without making noise."
-msgstr ""
+msgstr "不发出声响地打开一扇锁着的门或大门。"
 
 msgid "Open a truck with nothing in it."
-msgstr ""
+msgstr "打开一辆空卡车。"
 
 msgid "Open mic"
-msgstr ""
+msgstr "开放麦克风"
 
 msgid "Open the safe or the loaded truck yourself."
-msgstr ""
+msgstr "亲自打开保险箱或装满货的卡车。"
 
 msgid "Open the wrong truck first."
-msgstr ""
+msgstr "先打开错误的卡车。"
 
 msgid "Or drill the lock (loud), or bring the driver"
-msgstr ""
+msgstr "或者钻开锁（很吵），或者带司机过来"
 
 msgid "Outfits"
-msgstr ""
+msgstr "服装"
 
 msgid "Overachiever"
-msgstr ""
+msgstr "优等生"
 
 msgid "Owned"
-msgstr ""
+msgstr "已拥有"
 
 msgid "PAUSED"
-msgstr ""
+msgstr "已暂停"
 
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van."
 msgstr ""
 
 msgid "Pass It On"
-msgstr ""
+msgstr "传过来"
 
 msgid "Payout cap"
-msgstr ""
+msgstr "收益上限"
 
 msgid "Photo Finish"
-msgstr ""
+msgstr "千钧一发"
 
 msgid "Pick the lock"
-msgstr ""
+msgstr "撬锁"
 
 msgid "Pick up"
-msgstr ""
+msgstr "拾取"
 
 #, c-format
 msgid "Pick up %s"
-msgstr ""
+msgstr "拾取：%s"
 
 msgid "Plain"
-msgstr ""
+msgstr "朴素"
 
 msgid "Play again"
-msgstr ""
+msgstr "再玩一次"
 
 msgid "Player"
-msgstr ""
+msgstr "玩家"
 
 #, c-format
 msgid "Player %d joined"
-msgstr ""
+msgstr "玩家 %d 加入了"
 
 #, c-format
 msgid "Player %d left"
-msgstr ""
+msgstr "玩家 %d 离开了"
 
 msgid "Practice Warehouse"
-msgstr ""
+msgstr "训练仓库"
 
 #, c-format
 msgid "Press E — %s"
-msgstr ""
+msgstr "按 E——%s"
 
 #, c-format
 msgid "Press T — %s"
-msgstr ""
+msgstr "按 T——%s"
 
 msgid "Press a key… (Esc cancels)"
-msgstr ""
+msgstr "按下一个键…（Esc 取消）"
 
 msgid "Press once instead of holding (E / T)"
-msgstr ""
+msgstr "按一下代替按住（E / T）"
 
 msgid "Privacy"
-msgstr ""
+msgstr "隐私"
 
 msgid "Proximity voice arrives with M6 (#62)."
-msgstr ""
+msgstr "近距离语音将在 M6 推出（#62）。"
 
 msgid "Pseudo (testing)"
-msgstr ""
+msgstr "伪本地化（测试）"
 
 msgid "Push to talk (V)"
-msgstr ""
+msgstr "按键说话（V）"
 
 #, c-format
 msgid "RANK UP → %d!"
-msgstr ""
+msgstr "等级提升 → %d！"
 
 msgid "Rainbow laptop"
-msgstr ""
+msgstr "彩虹笔记本"
 
 #, c-format
 msgid "Rank %d"
-msgstr ""
+msgstr "等级 %d"
 
 #, c-format
 msgid "Rank %d   ·   %s / %s XP   ·   Bank: $%s"
-msgstr ""
+msgstr "等级 %d   ·   %s / %s 经验   ·   存款：$%s"
 
 msgid "Reach crew rank 10."
-msgstr ""
+msgstr "达到团伙等级 10。"
 
 #, c-format
 msgid "Reach rank %d"
-msgstr ""
+msgstr "需要等级 %d"
 
 msgid "Read the dispatch board"
-msgstr ""
+msgstr "阅读调度板"
 
 msgid "Read the dispatch board."
-msgstr ""
+msgstr "阅读调度板。"
 
 msgid "Refresh friends' games"
-msgstr ""
+msgstr "刷新好友的游戏"
 
 msgid "Render scale"
-msgstr ""
+msgstr "渲染比例"
 
 msgid "Reset controls to defaults"
-msgstr ""
+msgstr "恢复默认按键"
 
 msgid "Resume"
-msgstr ""
+msgstr "继续"
 
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
 msgstr ""
@@ -929,312 +933,312 @@ msgid "Run out the clock! When the police arrive, the saboteur wins."
 msgstr ""
 
 msgid "SABOTAGE — only you can see this"
-msgstr ""
+msgstr "破坏任务——只有你能看到"
 
 msgid "SABOTEUR"
-msgstr ""
+msgstr "内鬼"
 
 msgid "SABOTEUR WINS"
-msgstr ""
+msgstr "内鬼获胜"
 
 msgid "SAFE — in the manager's office"
-msgstr ""
+msgstr "保险箱——在经理办公室里"
 
 msgid "SETTINGS"
-msgstr ""
+msgstr "设置"
 
 #, c-format
 msgid "SPECTATING %s — click to switch · you can talk to other spectators"
-msgstr ""
+msgstr "正在观战 %s——点击切换 · 你可以和其他观众交谈"
 
 msgid "STAFF DOOR — keyed lock"
-msgstr ""
+msgstr "员工门——钥匙锁"
 
 msgid "STAFF — a driver with keys"
-msgstr ""
+msgstr "员工——一名带着钥匙的司机"
 
 msgid "STAFF — a manager who knows the safe"
-msgstr ""
+msgstr "员工——一名知道保险箱的经理"
 
 msgid "STAFF — a pit boss with access"
-msgstr ""
+msgstr "员工——一名有权限的赌场主管"
 
 msgid "STAFF — one teller at the counter"
-msgstr ""
+msgstr "员工——柜台前的一名柜员"
 
 #, c-format
 msgid "STAGING — %d/%d crew at the van"
-msgstr ""
+msgstr "准备中——%d/%d 名成员在货车旁"
 
 msgid "STEALTH — stay out of sight of guards and cameras"
-msgstr ""
+msgstr "潜行——避开保安和摄像头的视线"
 
 #, c-format
 msgid "Safe: %s"
-msgstr ""
+msgstr "保险箱：%s"
 
 msgid "Safecracker"
-msgstr ""
+msgstr "保险箱大盗"
 
 msgid "Secure 2 loot bags in the van yourself."
-msgstr ""
+msgstr "亲自把 2 袋赃物放进货车。"
 
 msgid "Secure 3 bags of any kind in the van yourself."
-msgstr ""
+msgstr "亲自把任意 3 袋放进货车。"
 
 msgid "Secure 3 jewelry bags in the van yourself."
-msgstr ""
+msgstr "亲自把 3 袋珠宝放进货车。"
 
 msgid "Secure 5 loot bags yourself in one heist."
-msgstr ""
+msgstr "一次行动中亲自存放 5 袋赃物。"
 
 msgid "Secure a loot bag yourself and still win as the saboteur."
-msgstr ""
+msgstr "亲自存放一袋赃物，并仍以内鬼身份获胜。"
 
 msgid "Secure some loot first"
-msgstr ""
+msgstr "先存放一些赃物"
 
 msgid "Secure the most valuable loot bag yourself."
-msgstr ""
+msgstr "亲自存放最值钱的那袋赃物。"
 
 #, c-format
 msgid "Secured: $%s"
-msgstr ""
+msgstr "已存放：$%s"
 
 msgid "Send anonymous heist stats"
-msgstr ""
+msgstr "发送匿名行动统计"
 
 msgid "Send crash reports"
-msgstr ""
+msgstr "发送崩溃报告"
 
 msgid "Settings"
-msgstr ""
+msgstr "设置"
 
 msgid "Signal jammer"
-msgstr ""
+msgstr "信号干扰器"
 
 msgid "Skull"
-msgstr ""
+msgstr "骷髅"
 
 msgid "Smash a display case."
-msgstr ""
+msgstr "砸碎一个展示柜。"
 
 msgid "Smash a display case: the alarm goes off at once."
-msgstr ""
+msgstr "砸碎一个展示柜：警报会立刻响起。"
 
 msgid "Smash the case (alarm!)"
-msgstr ""
+msgstr "砸碎展示柜（警报！）"
 
 msgid "Smoke grenade"
-msgstr ""
+msgstr "烟雾弹"
 
 msgid "Sound captions"
-msgstr ""
+msgstr "声音字幕"
 
 msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
 msgstr ""
 
 msgid "Spread the rear doors"
-msgstr ""
+msgstr "撑开后门"
 
 msgid "Stand in front of the camera by the roller door."
 msgstr ""
 
 msgid "Start heist"
-msgstr ""
+msgstr "开始行动"
 
 msgid "Stay out of their sight"
-msgstr ""
+msgstr "别被他们看到"
 
 #, c-format
 msgid "Steam didn't start: %s"
-msgstr ""
+msgstr "Steam 未启动：%s"
 
 msgid "Steam isn't running"
-msgstr ""
+msgstr "Steam 未运行"
 
 #, c-format
 msgid "Steam: off — %s"
-msgstr ""
+msgstr "Steam：关闭——%s"
 
 msgid "Steam: ready"
-msgstr ""
+msgstr "Steam：就绪"
 
 msgid "Stick sensitivity"
-msgstr ""
+msgstr "摇杆灵敏度"
 
 msgid "Swap the laptop for the drill and crack the mock vault."
 msgstr ""
 
 msgid "Swipe the cloned card"
-msgstr ""
+msgstr "刷克隆的门卡"
 
 msgid "System default"
-msgstr ""
+msgstr "系统语言"
 
 msgid "THE JOB"
-msgstr ""
+msgstr "本次行动"
 
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
-msgstr ""
+msgstr "计划\n1. 开锁器 → 办公室\n2. 笔记本 → 摄像头面板\n3. 电钻 → 金库\n4. 断线钳 → 铁笼\n5. 赃物 → 货车！"
 
 msgid "TIED"
-msgstr ""
+msgstr "被绑"
 
 msgid "TIED — hold E to untie"
-msgstr ""
+msgstr "被绑——按住 E 松绑"
 
 #, c-format
 msgid "TIER: %s\n(host: hold E)"
-msgstr ""
+msgstr "难度：%s\n（房主：按住 E）"
 
 #, c-format
 msgid "TRAINING %d/2 — %s"
 msgstr ""
 
 msgid "TRAINING — the crew's practice course"
-msgstr ""
+msgstr "训练——团伙的练习场"
 
 msgid "TRUCKS — three, one loaded"
-msgstr ""
+msgstr "卡车——三辆，一辆装了货"
 
 msgid "Take a loot bag from a teammate."
-msgstr ""
+msgstr "从队友手里拿走一袋赃物。"
 
 msgid "Take something out of a teammate's hands."
-msgstr ""
+msgstr "从队友手里拿走某样东西。"
 
 msgid "Take the lockpicks from the tool rack (hold E), then pick the office lock."
 msgstr ""
 
 #, c-format
 msgid "Take their %s"
-msgstr ""
+msgstr "拿走对方的 %s"
 
 msgid "Talk"
-msgstr ""
+msgstr "通话"
 
 msgid "That game is full"
-msgstr ""
+msgstr "该游戏已满"
 
 msgid "That isn't a Heist Roulette game"
-msgstr ""
+msgstr "这不是 Heist Roulette 游戏"
 
 #, c-format
 msgid "The %s is opening the %s… keep holding E"
-msgstr ""
+msgstr "%s 正在打开：%s…继续按住 E"
 
 msgid "The Golden Ace"
-msgstr ""
+msgstr "The Golden Ace"
 
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr ""
 
 msgid "The crew secures at least $30,000."
-msgstr ""
+msgstr "团伙存放至少 $30,000。"
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr ""
 
 msgid "The driver hit the panic button!"
-msgstr ""
+msgstr "司机按下了紧急按钮！"
 
 msgid "The host ended the game."
-msgstr ""
+msgstr "房主结束了游戏。"
 
 #, c-format
 msgid "The host turned us away (%s)"
-msgstr ""
+msgstr "房主拒绝了我们（%s）"
 
 msgid "The lasers tripped the alarm!"
-msgstr ""
+msgstr "激光触发了警报！"
 
 msgid "The manager hit the panic button!"
-msgstr ""
+msgstr "经理按下了紧急按钮！"
 
 msgid "The panel is on the office's back wall."
 msgstr ""
 
 msgid "The pit boss hit the panic button!"
-msgstr ""
+msgstr "赌场主管按下了紧急按钮！"
 
 msgid "The police arrived. The crew is busted."
-msgstr ""
+msgstr "警察到了。团伙被捕。"
 
 #, c-format
 msgid "The saboteur (%s) left the game."
-msgstr ""
+msgstr "内鬼（%s）离开了游戏。"
 
 #, c-format
 msgid "The saboteur was: %s"
-msgstr ""
+msgstr "内鬼是：%s"
 
 msgid "The saboteur wins. Now try it with friends!"
 msgstr ""
 
 msgid "The teller hit the panic button!"
-msgstr ""
+msgstr "柜员按下了紧急按钮！"
 
 msgid "The van is right behind you."
 msgstr ""
 
 msgid "The van left without anyone in it."
-msgstr ""
+msgstr "货车开走了，车上没人。"
 
 msgid "The van left without the crew."
-msgstr ""
+msgstr "货车开走了，没带上团伙。"
 
 msgid "The whole crew escapes: nobody caught or left behind."
-msgstr ""
+msgstr "整个团伙都逃脱了：没有人被抓或被落下。"
 
 msgid "The whole crew got caught or tied up."
-msgstr ""
+msgstr "整个团伙都被抓住或绑起来了。"
 
 msgid "There was no saboteur this time."
-msgstr ""
+msgstr "这次没有内鬼。"
 
 msgid "Thermal drill"
-msgstr ""
+msgstr "热能电钻"
 
 msgid "Throw a bag of loot."
-msgstr ""
+msgstr "扔出一袋赃物。"
 
 msgid "Throw a bag where it won't get secured."
-msgstr ""
+msgstr "把一袋赃物扔到无法存放的地方。"
 
 msgid "Tie them up"
-msgstr ""
+msgstr "把他们绑起来"
 
 msgid "Tie up"
-msgstr ""
+msgstr "捆绑"
 
 msgid "Tie up 2 civilians."
-msgstr ""
+msgstr "绑住 2 名平民。"
 
 msgid "Tie up 3 people in one heist."
-msgstr ""
+msgstr "一次行动中绑住 3 个人。"
 
 msgid "Tool skins"
-msgstr ""
+msgstr "工具皮肤"
 
 #, c-format
 msgid "Total: $%s   ·   +%d XP"
-msgstr ""
+msgstr "总计：$%s   ·   +%d 经验"
 
 msgid "Trip the count room lasers."
-msgstr ""
+msgstr "触发点钞室的激光。"
 
 msgid "Turn off the security cameras."
-msgstr ""
+msgstr "关闭监控摄像头。"
 
 msgid "Turn security cameras back on"
-msgstr ""
+msgstr "重新打开监控摄像头"
 
 msgid "Turn the camera back on after someone turns it off."
-msgstr ""
+msgstr "有人关闭摄像头后，把它重新打开。"
 
 msgid "Turn the security cameras back on after someone disables them."
-msgstr ""
+msgstr "有人关闭监控摄像头后，把它们重新打开。"
 
 msgid "Tutorial complete! Leave from the pause menu, or play again."
 msgstr ""
@@ -1243,232 +1247,232 @@ msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr ""
 
 msgid "Tying them up…"
-msgstr ""
+msgstr "正在捆绑…"
 
 #, c-format
 msgid "Tying up %s…"
-msgstr ""
+msgstr "正在捆绑 %s…"
 
 msgid "Unequip"
-msgstr ""
+msgstr "卸下"
 
 msgid "Unknown item"
-msgstr ""
+msgstr "未知物品"
 
 msgid "Unlimited"
-msgstr ""
+msgstr "无限制"
 
 msgid "Untie"
-msgstr ""
+msgstr "松绑"
 
 msgid "Untie a hostage in the hostage area: the police get their time back."
-msgstr ""
+msgstr "在人质区给一名人质松绑：警察会拿回他们的时间。"
 
 msgid "Untie a hostage."
-msgstr ""
+msgstr "给一名人质松绑。"
 
 msgid "Untie them"
-msgstr ""
+msgstr "给他们松绑"
 
 #, c-format
 msgid "Untying %s…"
-msgstr ""
+msgstr "正在给 %s 松绑…"
 
 msgid "Untying takes one person, 5 seconds."
 msgstr ""
 
 msgid "Untying…"
-msgstr ""
+msgstr "正在松绑…"
 
 msgid "Use 3 different tools during the heist."
-msgstr ""
+msgstr "行动中使用 3 种不同的工具。"
 
 msgid "Use a smoke grenade."
-msgstr ""
+msgstr "使用一枚烟雾弹。"
 
 msgid "V-sync"
-msgstr ""
+msgstr "垂直同步"
 
 msgid "VAULT — a mock one (it still needs the drill)"
-msgstr ""
+msgstr "金库——一个模型（仍然需要电钻）"
 
 msgid "VAULT — thermal-locked door"
-msgstr ""
+msgstr "金库——热锁门"
 
 msgid "Van paint"
-msgstr ""
+msgstr "货车涂装"
 
 #, c-format
 msgid "Vault: %s"
-msgstr ""
+msgstr "金库：%s"
 
 msgid "Voice"
-msgstr ""
+msgstr "语音"
 
 msgid "Voice chat"
-msgstr ""
+msgstr "语音聊天"
 
 msgid "Waiting for the host to start again…"
-msgstr ""
+msgstr "等待房主重新开始…"
 
 msgid "Waiting for the host to start the heist"
-msgstr ""
+msgstr "等待房主开始行动"
 
 msgid "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump."
 msgstr ""
 
 msgid "Waste the EMP: throw it where it does nothing."
-msgstr ""
+msgstr "浪费电磁脉冲：把它扔到没用的地方。"
 
 msgid "White"
-msgstr ""
+msgstr "白色"
 
 msgid "Win as crew on Hard."
-msgstr ""
+msgstr "在困难难度下作为团伙获胜。"
 
 msgid "Win as crew without the alarm ever going off."
-msgstr ""
+msgstr "在警报从未响起的情况下作为团伙获胜。"
 
 msgid "Win as the saboteur 10 times."
-msgstr ""
+msgstr "作为内鬼获胜 10 次。"
 
 msgid "Win as the saboteur."
-msgstr ""
+msgstr "作为内鬼获胜。"
 
 msgid "Win with every crew member in the van."
-msgstr ""
+msgstr "所有团伙成员都在货车上时获胜。"
 
 msgid "Window"
-msgstr ""
+msgstr "窗口"
 
 msgid "Windowed"
-msgstr ""
+msgstr "窗口化"
 
 msgid "World Tour"
-msgstr ""
+msgstr "环游世界"
 
 msgid "YARD — chained gate"
-msgstr ""
+msgstr "院子——上了锁链的大门"
 
 msgid "YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)"
-msgstr ""
+msgstr "你被抓住了——自由的队友可以解救你（对你按住 E）"
 
 msgid "YOUR OBJECTIVE (CHAOS)"
-msgstr ""
+msgstr "你的目标（混乱）"
 
 msgid "YOUR OBJECTIVE (LOYAL)"
-msgstr ""
+msgstr "你的目标（忠诚）"
 
 msgid "YOUR PAYOUT"
-msgstr ""
+msgstr "你的收益"
 
 msgid "You are CREW — pull off the heist, and watch your back."
-msgstr ""
+msgstr "你是团伙成员——完成行动，并提防背后。"
 
 msgid "You are the SABOTEUR — get the alarm tripped, then run out the clock."
-msgstr ""
+msgstr "你是内鬼——让警报响起，然后拖延时间。"
 
 msgid "You got away... with nothing. $0 secured."
-msgstr ""
+msgstr "你们逃走了……却两手空空。存放了 $0。"
 
 msgid "You're TIED UP — talk someone into untying you"
-msgstr ""
+msgstr "你被绑起来了——说服别人给你松绑"
 
 msgid "Your cut (left behind: half)"
-msgstr ""
+msgstr "你的分成（被落下：一半）"
 
 msgid "Your cut of the take"
-msgstr ""
+msgstr "你的赃款分成"
 
 msgid "Your game version doesn't match the host's"
-msgstr ""
+msgstr "你的游戏版本与房主的不一致"
 
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
-msgstr ""
+msgstr "无法读取你的存档，已新建一个。旧文件已保存为 %s。"
 
 msgid "[Alarm blaring]"
-msgstr ""
+msgstr "[警报大作]"
 
 msgid "[Cameras hum back on]"
-msgstr ""
+msgstr "[摄像头重新嗡嗡作响]"
 
 msgid "[Cameras power down]"
-msgstr ""
+msgstr "[摄像头断电]"
 
 msgid "[F2] Skip this step"
 msgstr ""
 
 msgid "[Handcuffs click]"
-msgstr ""
+msgstr "[手铐咔嗒一声]"
 
 msgid "[Police sirens all around]"
-msgstr ""
+msgstr "[四周都是警笛声]"
 
 msgid "[Sirens getting closer]"
-msgstr ""
+msgstr "[警笛越来越近]"
 
 msgid "[Van doors slam, engine roars]"
-msgstr ""
+msgstr "[货车门砰地关上，引擎轰鸣]"
 
 msgid "[Vault door grinds open]"
-msgstr ""
+msgstr "[金库门嘎吱打开]"
 
 msgid "busted"
-msgstr ""
+msgstr "被捕"
 
 msgid "cage"
-msgstr ""
+msgstr "铁笼"
 
 msgid "caught"
-msgstr ""
+msgstr "被抓"
 
 msgid "civilian"
-msgstr ""
+msgstr "平民"
 
 msgid "count room"
-msgstr ""
+msgstr "点钞室"
 
 msgid "door"
-msgstr ""
+msgstr "门"
 
 msgid "driver"
-msgstr ""
+msgstr "司机"
 
 msgid "escaped"
-msgstr ""
+msgstr "已逃脱"
 
 msgid "left behind"
-msgstr ""
+msgstr "被落下"
 
 #, c-format
 msgid "loot ($%s)"
-msgstr ""
+msgstr "赃物（$%s）"
 
 msgid "manager"
-msgstr ""
+msgstr "经理"
 
 msgid "mannequin"
-msgstr ""
+msgstr "人体模型"
 
 msgid "pit boss"
-msgstr ""
+msgstr "赌场主管"
 
 #, c-format
 msgid "rank %d · %s"
-msgstr ""
+msgstr "等级 %d · %s"
 
 msgid "safe"
-msgstr ""
+msgstr "保险箱"
 
 msgid "teller"
-msgstr ""
+msgstr "柜员"
 
 msgid "tied"
-msgstr ""
+msgstr "被绑"
 
 msgid "truck"
-msgstr ""
+msgstr "卡车"
 
 msgid "vault"
-msgstr ""
+msgstr "金库"

@@ -77,7 +77,25 @@ static func locale_for(setting: String, os_locale: String) -> String:
 	return setting if setting in SHIPPED else "en"
 
 
+## Noto Sans SC (OFL, docs/licenses/noto-sans-sc-OFL.txt): Chinese glyphs.
+const CJK_FONT := "res://assets/fonts/shared/noto_sans_sc_regular.otf"
+
+
+## Add the CJK font as a fallback of the default font, so Chinese text (the
+## zh_CN translation, and Steam names in any language) renders while Latin text
+## keeps the default look. Safe to call more than once.
+static func install_fallback_font() -> void:
+	var base: Font = ThemeDB.fallback_font
+	var cjk := load(CJK_FONT) as Font
+	if base == null or cjk == null or cjk in base.fallbacks:
+		return
+	var fallbacks := base.fallbacks
+	fallbacks.append(cjk)
+	base.fallbacks = fallbacks
+
+
 ## Apply a Settings language value.
 static func apply(setting: String) -> void:
+	install_fallback_font()
 	TranslationServer.set_locale(locale_for(setting, OS.get_locale()))
 	TranslationServer.pseudolocalization_enabled = setting == "pseudo"
