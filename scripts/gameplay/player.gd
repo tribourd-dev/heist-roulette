@@ -42,6 +42,9 @@ var net_yaw := 0.0
 var net_pitch := 0.0
 ## Synced from the owner: crouched (C / R3 toggles; sprinting or jumping stands up).
 var crouching := false
+## Synced from the owner: how loud my steps are (Footsteps.GAIT_*), from my own
+## velocity, so lag and interpolation on the host can't make a walk sound like a sprint.
+var gait := 0
 var _interp := NetInterp.new()
 ## Synced (owner -> everyone): what others may know about us from our profile:
 ## crew rank (#77) and, with #78, equipped cosmetics. Its own synchronizer, made
@@ -475,6 +478,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
 
+	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
 	if global_position.y < -10.0:
 		global_position = Vector3(0, 1, 2)
 		velocity = Vector3.ZERO

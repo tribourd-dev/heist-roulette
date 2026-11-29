@@ -828,12 +828,19 @@ func _draw_effects() -> void:
 
 ## Host: a loud noise at `point`. Guards within `radius` go to check it out
 ## (only while the heist is quiet; during the alarm they're already chasing).
-func make_noise(point: Vector3, radius: float) -> void:
+## Host: guards within `radius` of `point` come to look. `through_walls` false
+## (footsteps): a wall between them muffles it.
+func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
 	if state != State.CASING:
 		return
 	for g in _guards:
-		if g.global_position.distance_to(point) <= radius:
-			g.investigate(point)
+		if g.global_position.distance_to(point) > radius:
+			continue
+		if not through_walls and is_inside_tree():
+			var q := PhysicsRayQueryParameters3D.create(point + Vector3(0, 1.0, 0), g.global_position + Vector3(0, 1.0, 0), 1)
+			if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+				continue
+		g.investigate(point)
 
 
 func cuff(id: int) -> void:

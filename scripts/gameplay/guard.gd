@@ -13,6 +13,8 @@ const CHASE_SPEED := 4.0  # a bit slower than a walking player, faster than one 
 const VIEW_RANGE := 11.0
 ## A crouched player is seen from only this share of VIEW_RANGE (audit P1).
 const CROUCH_VIEW := 0.6
+## A new noise this close to the one he is checking doesn't re-aim him.
+const REAIM_DISTANCE := 2.0
 const VIEW_HALF_ANGLE := 40.0
 const CATCH_RANGE := 1.2
 
@@ -143,7 +145,11 @@ func reset() -> void:
 ## Host: go and check out a noise at `point`. Only while the heist is quiet
 ## (during the alarm guards are already chasing).
 func investigate(point: Vector3) -> void:
-	if heist != null and heist.is_alarm():
+	if (heist != null and heist.is_alarm()) or is_out():
+		return
+	# Already checking out a spot close by: keep going there (footsteps arrive
+	# four times a second; re-aiming each time would home in on the player).
+	if _investigate_point != null and (_investigate_point as Vector3).distance_to(point) < REAIM_DISTANCE:
 		return
 	_investigate_point = point
 	_investigate_left = INVESTIGATE_LOOK_TIME

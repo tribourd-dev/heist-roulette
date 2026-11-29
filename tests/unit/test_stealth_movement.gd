@@ -66,7 +66,7 @@ func test_a_guard_hears_a_sprint_behind_him() -> void:
 func test_walking_is_heard_only_close() -> void:
 	_walk(Vector3(-1, 0, 5), 1.1)  # 4.4 m/s, 8 m away
 	assert_false(guard.is_investigating(), "too far for a walk")
-	_walk(Vector3(-1, 0, 0), 1.1)  # about 3 m away
+	_walk(Vector3(-1, 0, -1), 1.1)  # about 2 m behind him
 	assert_true(guard.is_investigating())
 
 
@@ -99,3 +99,60 @@ func test_guards_see_a_crouched_player_from_less_far() -> void:
 	assert_null(guard._visible_player(heist.get_free_players()), "crouched: not at 8 m")
 	me.global_position = Vector3(5, 0, -5)  # 4 m
 	assert_eq(guard._visible_player(heist.get_free_players()), me, "crouched: still seen up close")
+
+
+class GaitPlayer extends Node3D:
+	var crouching := false
+	var gait := 0
+
+
+func test_real_players_are_judged_by_their_own_gait() -> void:
+	var p := GaitPlayer.new()
+	p.name = "77"
+	heist.players_root.add_child(p)
+	p.global_position = Vector3(0, 0, 3)  # 6 m behind the guard, standing still
+	p.gait = Footsteps.GAIT_SPRINT  # its owner says it's sprinting
+	steps.sample(0.25)
+	assert_true(guard.is_investigating(), "no position history needed")
+	assert_eq(steps.noise_of(77), Footsteps.SPRINT_RADIUS)
+	guard.reset()
+	p.gait = Footsteps.GAIT_WALK  # a walk: jitter in its synced position doesn't matter
+	p.global_position = Vector3(3, 0, 3)
+	steps.sample(0.25)
+	assert_false(guard.is_investigating(), "a walk 6 m away isn't heard")
+
+
+func test_gait_for() -> void:
+	assert_eq(Footsteps.gait_for(4.5, false), Footsteps.GAIT_WALK)
+	assert_eq(Footsteps.gait_for(7.0, false), Footsteps.GAIT_SPRINT)
+	assert_eq(Footsteps.gait_for(2.2, true), Footsteps.GAIT_STILL)
+
+
+func test_untied_players_start_afresh() -> void:
+	me.global_position = Vector3(-1, 0, 0)
+	steps.sample(0.25)
+	heist.cuffed_ids.append(me.name.to_int())  # caught: not sampled
+	steps.sample(0.25)
+	me.global_position = Vector3(1, 0, -1)  # moved while caught
+	heist.cuffed_ids = PackedInt32Array()
+	steps.sample(0.25)
+	assert_false(guard.is_investigating(), "being moved isn't footsteps")
+
+
+func test_out_cold_guards_hear_nothing() -> void:
+	guard.knock_out(10.0)
+	_walk(Vector3(-1, 0, -1), 1.75)
+	assert_false(guard.is_investigating())
+
+
+func test_a_guard_isnt_re_aimed_by_every_step() -> void:
+	_walk(Vector3(-1, 0, -1), 1.1)
+	var first: Vector3 = guard._investigate_point
+	_walk(Vector3(0.1, 0, -1), 0.5)  # 0.6 m further on
+	assert_eq(guard._investigate_point, first)
+
+
+func test_walls_muffle_footsteps() -> void:
+	guard.global_position = Vector3(-8, 0, -12)  # in the office, behind the hall wall
+	_walk(Vector3(-9, 0, -7), 1.75)  # sprinting in the hall, about 5 m away through the wall
+	assert_false(guard.is_investigating())
