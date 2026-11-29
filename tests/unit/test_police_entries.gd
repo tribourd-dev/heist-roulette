@@ -39,8 +39,12 @@ func test_entries_are_on_the_navmesh() -> void:
 	# by side in one test world would overlap).
 	for id: String in REAL:
 		var lvl := _build(id)
-		await wait_physics_frames(2)
 		var region: RID = lvl._nav.get_rid()
+		# The region syncs to the map a few frames after the bake; until then it answers (0, 0, 0).
+		for i in 30:
+			await wait_physics_frames(1)
+			if NavigationServer3D.region_get_closest_point(region, lvl.police_entries()[0]) != Vector3.ZERO:
+				break
 		for e: Vector3 in lvl.police_entries():
 			var p := NavigationServer3D.region_get_closest_point(region, e)
 			assert_lt(Vector2(p.x - e.x, p.z - e.z).length(), 0.6, "%s entry %s" % [id, e])

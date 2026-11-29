@@ -129,6 +129,7 @@ var _planning: Planning
 var _surprises: Surprises
 var _footsteps: Footsteps
 var _skill: SkillChecks
+var _police: Police
 ## Set by the game for real sessions (#207): one random surprise per heist.
 var surprises_enabled := false
 ## Client: the level we last told the host we have built.
@@ -323,7 +324,14 @@ func get_players() -> Array[Node]:
 
 ## The level's guards and loot bags (read-only use: music tension, #72).
 func get_guards() -> Array:
+	if _police != null and not _police.officers.is_empty():
+		return _guards + _police.officers  # officers are guards too (#226)
 	return _guards
+
+
+## The police assault's officers (#226).
+func get_police() -> Police:
+	return _police
 
 
 func get_bags() -> Array:
@@ -988,6 +996,8 @@ func reset_state() -> void:
 		_footsteps.reset()
 	if _skill:
 		_skill.drills = {}
+	if _police:
+		_police.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1069,6 +1079,8 @@ func _start_assault() -> void:
 	assault_left = float(Difficulty.value(difficulty, "assault"))
 	print("[heist] ASSAULT: the police are storming the building (%d s)" % int(assault_left))
 	heist_event.emit("assault_started", {})
+	if _police:
+		_police.begin()
 
 
 func _escape() -> void:
@@ -1402,6 +1414,11 @@ func _build_shared() -> void:
 	_footsteps.heist = self
 	add_child(_footsteps)
 	# Mid-heist surprises (#207).
+	# The police assault's officers (#226).
+	_police = Police.new()
+	_police.name = "Police"
+	_police.heist = self
+	add_child(_police)
 	_surprises = Surprises.new()
 	_surprises.name = "Surprises"
 	_surprises.heist = self

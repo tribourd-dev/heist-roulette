@@ -19,6 +19,7 @@ const EVENTS := {
 	"alarm_raised": {"sound": "alarm_bell", "at": ""},
 	"assault_started": {"sound": "assault_siren", "at": ""},
 	"assault_sealed": {"sound": "", "at": ""},
+	"officers_arrived": {"sound": "door_break", "at": "officer"},
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
 	"bag_secured": {"sound": "bag_secure", "at": "by"},
 	"bag_taken": {"sound": "bag_handover", "at": "by"},
