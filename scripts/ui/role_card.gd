@@ -6,9 +6,9 @@ extends Control
 ## (see game.gd). The text helpers are pure and unit-tested.
 
 const COLOR_CREW := Color(0.85, 0.9, 1.0)
-const COLOR_LOYAL := Color(0.4, 1.0, 0.5)
-const COLOR_CHAOS := Color(1.0, 0.85, 0.25)
-const COLOR_SABOTEUR := Color(1.0, 0.3, 0.3)
+const COLOR_LOYAL := Palette.NORMAL_GOOD
+const COLOR_CHAOS := Palette.NORMAL_CHAOS
+const COLOR_SABOTEUR := Palette.NORMAL_DANGER
 
 const CREW_TITLE := "You are CREW — pull off the heist, and watch your back."
 const SABOTEUR_TITLE := "You are the SABOTEUR — get the alarm tripped, then run out the clock."
@@ -25,16 +25,19 @@ var _role := ""
 var _t := -1.0
 
 
-## Title, objective text and colour for a role. `objective_id` is "" for the
-## saboteur and for players who joined mid-heist.
-static func card_for(role: String, objective_id: String) -> Dictionary:
+## Title, objective text, colour and type label ("LOYAL" / "CHAOS", so colour
+## isn't the only signal) for a role. `objective_id` is "" for the saboteur and
+## for players who joined mid-heist. `colorblind` picks Palette's safe colours.
+static func card_for(role: String, objective_id: String, colorblind := false) -> Dictionary:
 	if role == "saboteur":
-		return {"title": SABOTEUR_TITLE, "objective": "", "color": COLOR_SABOTEUR}
+		return {"title": SABOTEUR_TITLE, "objective": "", "color": Palette.danger(colorblind), "type_label": ""}
 	var def := Objectives.get_def(objective_id)
 	if def.is_empty():
-		return {"title": CREW_TITLE, "objective": "", "color": COLOR_CREW}
-	var color := COLOR_LOYAL if def.type == Objectives.Type.LOYAL else COLOR_CHAOS
-	return {"title": CREW_TITLE, "objective": def.text, "color": color}
+		return {"title": CREW_TITLE, "objective": "", "color": COLOR_CREW, "type_label": ""}
+	var loyal: bool = def.type == Objectives.Type.LOYAL
+	return {"title": CREW_TITLE, "objective": def.text,
+		"color": Palette.loyal(colorblind) if loyal else Palette.chaos(colorblind),
+		"type_label": "LOYAL" if loyal else "CHAOS"}
 
 
 ## Lines for the HUD's secret corner: your objective, or the saboteur's tasks.
@@ -47,7 +50,7 @@ static func secret_lines(role: String, objective_id: String, task_lines: PackedS
 		return lines
 	var def := Objectives.get_def(objective_id)
 	if not def.is_empty():
-		lines.append("YOUR OBJECTIVE")
+		lines.append("YOUR OBJECTIVE (%s)" % ("LOYAL" if def.type == Objectives.Type.LOYAL else "CHAOS"))
 		lines.append(def.text)
 	return lines
 
@@ -87,7 +90,7 @@ func _ready() -> void:
 ## Spin, then show this player's role. `objective_id` is "" for the saboteur.
 func show_role(role: String, objective_id: String) -> void:
 	_role = role
-	_card = card_for(role, objective_id)
+	_card = card_for(role, objective_id, Palette.enabled())
 	_t = 0.0
 	_title.text = ""
 	_objective.text = ""
@@ -109,12 +112,12 @@ func _process(delta: float) -> void:
 		var step := 0.06 + 0.12 * (_t / SPIN_TIME)
 		var crew_now := int(_t / step) % 2 == 0
 		_spin.text = "CREW" if crew_now else "SABOTEUR"
-		_spin.modulate = COLOR_CREW if crew_now else COLOR_SABOTEUR
+		_spin.modulate = COLOR_CREW if crew_now else Palette.danger(Palette.enabled())
 		return
 	_spin.text = "SABOTEUR" if _role == "saboteur" else "CREW"
 	_spin.modulate = _card.color
 	_title.text = _card.title
-	_objective.text = _card.objective
+	_objective.text = _card.objective if _card.type_label == "" else "%s — %s" % [_card.type_label, _card.objective]
 	_objective.modulate = _card.color
 	modulate.a = clampf((SHOW_TIME - _t) / FADE_TIME, 0.0, 1.0)
 	if _t >= SHOW_TIME:

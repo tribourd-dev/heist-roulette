@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/gameplay/session.gd" id="13_session"]
 [ext_resource type="Script" path="res://scripts/gameplay/spectator_camera.gd" id="14_spectator_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="15_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/captions.tscn" id="16_captions"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -77,5 +78,7 @@ spawn_path = NodePath("../Players")
 [node name="ResultsScreen" parent="UI" instance=ExtResource("6_results")]
 
 [node name="RoleCard" parent="UI" instance=ExtResource("9_role_card")]
+
+[node name="Captions" parent="UI" instance=ExtResource("16_captions")]
 
 [node name="SettingsMenu" parent="UI" instance=ExtResource("15_settings")]

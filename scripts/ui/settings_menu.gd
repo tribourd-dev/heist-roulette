@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends ColorRect
-## The settings screen (#93): Graphics, Audio, Controls (with rebinding) and
-## Voice. Opened from the main menu and the pause menu (group "settings_menu").
+## The settings screen (#93): Graphics, Audio, Controls (with rebinding),
+## Voice and Accessibility (#94). Opened from the main menu and the pause menu (group "settings_menu").
 ## Every control writes straight to the Settings autoload, which applies and
 ## saves it at once.
 
@@ -40,6 +40,7 @@ func _ready() -> void:
 	_tabs.add_child(_audio_tab())
 	_tabs.add_child(_controls_tab())
 	_tabs.add_child(_voice_tab())
+	_tabs.add_child(_accessibility_tab())
 
 	var back := Button.new()
 	back.text = "Back"
@@ -122,6 +123,15 @@ func _voice_tab() -> Control:
 	_choice(g, "Talk", "voice_mode", ["push_to_talk", "open_mic"], ["Push to talk (V)", "Open mic"])
 	g.add_child(_label(""))
 	g.add_child(_label("Proximity voice arrives with M6 (#62)."))
+	return g
+
+
+func _accessibility_tab() -> Control:
+	var g := _grid("Accessibility")
+	_slider(g, "Interface size", "ui_scale", 0.75, 1.5, 0.05, "%d%%", 100.0)
+	_check(g, "Colour-blind colours", "colorblind")
+	_check(g, "Press once instead of holding (E / T)", "hold_to_toggle")
+	_check(g, "Sound captions", "captions")
 	return g
 
 

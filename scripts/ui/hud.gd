@@ -113,7 +113,7 @@ func set_crosshair_visible(on: bool) -> void:
 func set_banner(text: String, alarm := false) -> void:
 	_banner.text = text
 	_banner.visible = text != ""
-	_banner.modulate = Color(1, 0.35, 0.35) if alarm else Color.WHITE
+	_banner.modulate = Palette.danger(Palette.enabled()) if alarm else Color.WHITE
 
 
 ## "Hold E — ..." under the crosshair. Empty text hides it; the bar shows while progress > 0.

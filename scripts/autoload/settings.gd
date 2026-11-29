@@ -1,5 +1,5 @@
 extends Node
-## Player settings (#93): graphics, audio, controls and voice. Saved in the
+## Player settings (#93): graphics, audio, controls, voice and accessibility (#94). Saved in the
 ## profile (Profile.data.settings) and applied live. Autoload `Settings`.
 ##
 ## - Values are always sanitised: clamped to their limits, the right type, and
@@ -30,6 +30,10 @@ const DEFAULTS := {
 	"invert_y": false,
 	"fov": 80.0,
 	"voice_mode": "push_to_talk",  # or "open_mic" (voice, #62)
+	"ui_scale": 1.0,  # accessibility (#94): menus and HUD size
+	"colorblind": false,  # Palette's red-green safe colours
+	"hold_to_toggle": false,  # one press starts a "hold E/T", the next stops it
+	"captions": true,  # [Alarm blaring] etc. (Captions)
 	"bindings": {},  # action -> event_to_dict(), keyboard/mouse only
 }
 const RANGES := {
@@ -38,6 +42,7 @@ const RANGES := {
 	"mouse_sensitivity": [0.1, 3.0],
 	"stick_sensitivity": [0.1, 3.0],
 	"fov": [60.0, 110.0],
+	"ui_scale": [0.75, 1.5],
 }
 const CHOICES := {
 	"window_mode": ["windowed", "fullscreen"],
@@ -132,6 +137,9 @@ func apply(key: String) -> void:
 		"render_scale":
 			if is_inside_tree():
 				get_viewport().scaling_3d_scale = v
+		"ui_scale":
+			if is_inside_tree():
+				get_tree().root.content_scale_factor = v
 		"max_fps":
 			Engine.max_fps = v
 		"master", "sfx", "music", "voice":

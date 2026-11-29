@@ -1,0 +1,98 @@
+class_name Captions
+extends VBoxContainer
+## Sound captions (#94): short "[Alarm blaring]" lines near the bottom of the
+## screen for the heist's big audio moments, so they also reach players who
+## can't hear them. Driven by the synced heist state (works the same on every
+## peer); the Settings "captions" toggle hides them. cues() is pure and tested.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const SHOW_TIME := 4.0
+const MAX_LINES := 3
+## Police timer (seconds left) under which "sirens getting closer" is captioned once.
+const SIRENS_CLOSE := 15.0
+
+var _prev := {}
+var _lines: Array[Dictionary] = []  # {label, t}
+
+
+## Pure: caption lines for the change from snapshot `prev` to `now`
+## ({state, vault_open, cameras_on, cuffed, time_left}; see snapshot()).
+static func cues(prev: Dictionary, now: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if prev.is_empty() or now.state == HeistScript.State.STAGING:
+		return out  # first look, or a reset back to the van: nothing happened
+	if now.state != prev.state:
+		match now.state:
+			HeistScript.State.ALARM: out.append("[Alarm blaring]")
+			HeistScript.State.ESCAPED: out.append("[Van doors slam, engine roars]")
+			HeistScript.State.FAILED: out.append("[Police sirens all around]")
+	if now.vault_open and not prev.vault_open:
+		out.append("[Vault door grinds open]")
+	if now.cameras_on != prev.cameras_on:
+		out.append("[Cameras hum back on]" if now.cameras_on else "[Cameras power down]")
+	if now.cuffed > prev.cuffed:
+		out.append("[Handcuffs click]")
+	if now.state == HeistScript.State.ALARM and prev.state == HeistScript.State.ALARM \
+			and now.time_left < SIRENS_CLOSE and prev.time_left >= SIRENS_CLOSE:
+		out.append("[Sirens getting closer]")
+	return out
+
+
+## The parts of the heist's synced state that captions follow.
+static func snapshot(heist: Node) -> Dictionary:
+	return {"state": heist.state, "vault_open": heist.vault_open, "cameras_on": heist.cameras_on,
+		"cuffed": heist.cuffed_ids.size(), "time_left": heist.time_left}
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	offset_left = -320
+	offset_right = 320
+	offset_top = -170
+	offset_bottom = -90
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	alignment = BoxContainer.ALIGNMENT_END
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _process(delta: float) -> void:
+	var heist := get_tree().get_first_node_in_group("heist")
+	if heist == null:
+		_prev = {}
+		return
+	var now := snapshot(heist)
+	var on := Settings.get_value("captions") as bool
+	for text in cues(_prev, now):
+		if on:
+			add_line(text)
+	_prev = now
+	for l in _lines.duplicate():
+		l.t -= delta
+		l.label.modulate.a = clampf(l.t, 0.0, 1.0)
+		if l.t <= 0.0 or not on:
+			l.label.queue_free()
+			_lines.erase(l)
+
+
+## Show one caption line (oldest goes first past MAX_LINES).
+func add_line(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	_lines.append({"label": label, "t": SHOW_TIME})
+	while _lines.size() > MAX_LINES:
+		_lines.pop_front().label.queue_free()
+
+
+## Captions on screen right now (for tests).
+func line_texts() -> Array[String]:
+	var out: Array[String] = []
+	for l in _lines:
+		out.append(l.label.text)
+	return out
