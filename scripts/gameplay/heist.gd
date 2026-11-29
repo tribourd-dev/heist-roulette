@@ -938,9 +938,7 @@ func _process(delta: float) -> void:
 	if _office_door:
 		_office_door.visible = not office_door_open
 		_office_door.collision_layer = 0 if office_door_open else 1
-	var flash := (sin(_time * 8.0) * 0.5 + 0.5) * 4.0 if state == State.ALARM else 0.0
-	for light in level.alarm_lights:
-		light.light_energy = flash
+	# The alarm lights (beacons) are driven by Lighting (#149).
 
 
 # --- Level ---------------------------------------------------------------------------
