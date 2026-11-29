@@ -91,6 +91,8 @@ func _on_session_started() -> void:
 	if multiplayer.is_server():
 		_heist.reset_state()
 		_spawn_player(1)
+		if Network.dev_level != "":
+			_heist.set_level(Network.dev_level)
 		if Network.dev_start_heist:
 			_heist.start_heist()
 		if Network.dev_heist_run:

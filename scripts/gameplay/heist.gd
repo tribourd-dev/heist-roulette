@@ -44,6 +44,7 @@ const DOOR_BREAK_TIME := 1.5   # office door without: loud
 const DOOR_NOISE_RADIUS := 15.0
 const FREE_TIME := 3.0
 const START_TIME := 1.0
+const JOB_TIME := 0.5     # hold E on the job board: next target
 const THROW_SPEED := 8.0  # along the view direction
 const THROW_LIFT := 2.5   # extra upward kick, for an arc
 const TAKE_TIME := 1.0    # hold T on a teammate to take the loot they carry
@@ -70,6 +71,7 @@ var players_root: Node3D
 
 ## The loaded target (scripts/levels/), a child named after its id.
 var level: Level
+## Synced: which target is loaded. Clients rebuild when it changes (job board).
 var level_id := Levels.DEFAULT
 
 var _vault_door: StaticBody3D
@@ -77,6 +79,8 @@ var _office_door: StaticBody3D
 var _panel: StaticBody3D
 var _van_door: Area3D
 var _brief_board: Label3D
+var _job_board: Area3D
+var _job_label: Label3D
 var _bags: Array = []   # loot only
 var _items: Array = []  # everything carryable (loot and tools), see carryable.gd
 var _tools: Array = []  # tool items on the van rack
@@ -90,7 +94,7 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
-	NetUtil.add_sync(self, [".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
+	NetUtil.add_sync(self, [".:level_id", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
@@ -222,9 +226,12 @@ func spawn_point(index: int) -> Vector3:
 ## item:<name> (bag:<name> is an older alias), player:<peer id>.
 func get_interaction(target: String, peer: int) -> Dictionary:
 	if is_staging():
-		# The only thing to do at the van before the job: the host starts it.
+		# Before the job, only the host acts: start it at the van, or pick the target.
 		if target == "van" and peer == 1:
 			return {"prompt": "Start heist", "time": START_TIME}
+		# The host picks the target at the job board (levels + hostages spec).
+		if target == "job_board" and peer == 1 and Levels.ORDER.size() > 1:
+			return {"prompt": "Next job: %s" % Levels.display_name_of(Levels.next_id(level_id)), "time": JOB_TIME}
 		return {}
 	if not is_active() or is_cuffed(peer) or target == "":
 		return {}
@@ -301,7 +308,9 @@ func request_interact(target: String) -> void:
 	if target_pos == null or _flat_dist(p.global_position, target_pos) > INTERACT_RANGE + 1.0:
 		return
 
-	if target == "vault":
+	if target == "job_board":
+		set_level(Levels.next_id(level_id))
+	elif target == "vault":
 		vault_open = true
 		print("[heist] vault cracked")
 		heist_event.emit("vault_cracked", {"by": sender})
@@ -666,6 +675,8 @@ func _target_position(target: String):
 		return _panel.global_position
 	if target == "van":
 		return _van_door.global_position
+	if target == "job_board":
+		return _job_board.global_position
 	var item = _item_for_target(target)
 	if item != null:
 		return item.global_position
@@ -683,6 +694,8 @@ static func _flat_dist(a: Vector3, b: Vector3) -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if not multiplayer.is_server() and level_id != level.level_id():
+		_swap_level(level_id)  # the host switched targets (or we joined after it did)
 	_vault_door.visible = not vault_open
 	_vault_door.collision_layer = 0 if vault_open else 1
 	_office_door.visible = not office_door_open
@@ -697,6 +710,24 @@ func _process(delta: float) -> void:
 ## The current target's job brief (for the staging banner).
 func brief() -> Array[String]:
 	return level.brief()
+
+
+## Host, during staging: switch to target `id` (job board, --level). Clients
+## follow the synced level_id. Everything resets and the crew goes back to the van.
+func set_level(id: String) -> void:
+	if not multiplayer.is_server() or not is_staging() or not Levels.has(id):
+		return
+	_swap_level(id)
+	reset_state()
+	_respawn_players.rpc()
+	print("[heist] next job: %s" % level.display_name())
+
+
+func _swap_level(id: String) -> void:
+	if level != null:
+		remove_child(level)  # now, so the new level can take the same node names
+		level.queue_free()
+	_load_level(id)
 
 
 ## Builds `id` (see Levels) as the Level child and points the rules at it.
@@ -717,6 +748,9 @@ func _load_level(id: String) -> void:
 	_van_door = level.van_door
 	_teller = level.get("teller")
 	_brief_board.text = "THE JOB\n" + "\n".join(PackedStringArray(level.brief()))
+	_job_label.text = "JOB: %s" % level.display_name()
+	if Levels.ORDER.size() > 1:
+		_job_label.text += "\n(host: hold E for the next job)"
 
 
 ## What every target shares by the van: the tool rack with the van tools, and
@@ -731,6 +765,28 @@ func _build_shared() -> void:
 	_brief_board.position = Vector3(-1.26, 1.75, 10.6)
 	_brief_board.rotation.y = deg_to_rad(-90)  # readable from the west side, where the rack is
 	add_child(_brief_board)
+
+	# The job board, on the van's side next to the brief: the host picks the target.
+	_job_board = Area3D.new()
+	_job_board.name = "JobBoard"
+	_job_board.position = Vector3(-1.3, 1.3, 12.2)
+	_job_board.collision_layer = 4
+	_job_board.collision_mask = 0
+	_job_board.set_meta("interact_id", "job_board")
+	var board_shape := CollisionShape3D.new()
+	var board_box := BoxShape3D.new()
+	board_box.size = Vector3(0.1, 1.0, 1.0)
+	board_shape.shape = board_box
+	_job_board.add_child(board_shape)
+	add_child(_job_board)
+	_job_label = Label3D.new()
+	_job_label.name = "JobLabel"
+	_job_label.font_size = 36
+	_job_label.outline_size = 8
+	_job_label.modulate = Color(1, 0.85, 0.3)
+	_job_label.position = Vector3(-1.26, 1.3, 12.2)
+	_job_label.rotation.y = deg_to_rad(-90)
+	add_child(_job_label)
 
 	# The tool rack: a low table along the van's left side, by the back doors.
 	# (Inside the van body the tools couldn't be targeted.)
