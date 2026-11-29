@@ -191,6 +191,21 @@ func friend_lobbies() -> Array[Dictionary]:
 
 
 ## Open the Steam overlay's "invite friends" dialog for our lobby.
+## Running on a Steam Deck? (False without Steam.)
+func on_deck() -> bool:
+	return available and ensure_init() and bool(_steam.isSteamRunningOnSteamDeck())
+
+
+## Steam's floating on-screen keyboard over `rect` (screen pixels), for typing
+## with a gamepad on a Deck or in Big Picture. Returns false if Steam can't show it.
+func show_keyboard(rect: Rect2) -> bool:
+	if not available or not ensure_init():
+		return false
+	# 0 = k_EFloatingGamepadTextInputModeModeSingleLine
+	return bool(_steam.showFloatingGamepadTextInput(0, int(rect.position.x), int(rect.position.y),
+		int(rect.size.x), int(rect.size.y)))
+
+
 func open_invite_overlay(lobby_id: int) -> void:
 	if ensure_init():
 		_steam.activateGameOverlayInviteDialog(lobby_id)

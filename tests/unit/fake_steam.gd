@@ -181,6 +181,19 @@ func getLobbyOwner(lobby_id: int) -> int:
 	return hub.lobbies.get(lobby_id, {}).get("owner", 0)
 
 
+var keyboards: Array = []  # showFloatingGamepadTextInput calls: [mode, x, y, w, h]
+var deck := false
+
+
+func showFloatingGamepadTextInput(mode: int, x: int, y: int, w: int, h: int) -> bool:
+	keyboards.append([mode, x, y, w, h])
+	return true
+
+
+func isSteamRunningOnSteamDeck() -> bool:
+	return deck
+
+
 func activateGameOverlayInviteDialog(lobby_id: int) -> void:
 	invite_dialogs.append(lobby_id)
 

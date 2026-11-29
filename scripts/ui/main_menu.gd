@@ -61,6 +61,10 @@ func _build_ui() -> void:
 	_address.text = "127.0.0.1"
 	_address.placeholder_text = "Host IP address"
 	box.add_child(_address)
+	# Steam Deck / gamepad: there's no keyboard, so ask Steam for its on-screen one.
+	_address.focus_entered.connect(func() -> void:
+		if Glyphs.gamepad:
+			SteamService.show_keyboard(_address.get_global_rect()))
 
 	var join_btn := Button.new()
 	join_btn.text = "Join"

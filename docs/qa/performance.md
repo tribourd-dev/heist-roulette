@@ -60,9 +60,9 @@ Windowed, the bank and the casino: **58 fps** (vsync-bound) with a frame-time p9
 |---|---|
 | **Input**: the game is fully playable with the Deck's controls, with gamepad defaults for every action | Partly: gamepad defaults exist (`settings.gd`). Check aiming and look sensitivity on the sticks, and the hold-E/T interactions on face buttons |
 | **Glyphs**: on-screen prompts show controller buttons, not keys, when a controller is in use | ✓ (text): prompts use `{action}` tokens filled by the `Glyphs` autoload with the rebound key, or the gamepad button once a pad was used last. Icon art comes with the UI art pass (#73) |
-| **Text input**: an on-screen keyboard where text is typed | **To do**: the Join IP field. Steam lobbies avoid typing (#139); call the Steam on-screen keyboard for the IP field |
-| **Readability**: text legible at 1280×800, with the smallest text ≥ 9 px tall | Check: the HUD and prompts at 16:10 (`canvas_items` stretch handles the scale; verify Label3D prompts in the world) |
-| **Resolution**: 1280×800 (16:10) supported by default | Check: the default is 1280×720. Make sure 16:10 doesn't crop the HUD |
+| **Text input**: an on-screen keyboard where text is typed | ✓: focusing the Join IP field with a gamepad opens Steam's floating keyboard (`SteamService.show_keyboard`). Steam lobbies avoid typing anyway (#139) |
+| **Readability**: text legible at 1280×800, with the smallest text ≥ 9 px tall | ✓ for the HUD: the smallest is about 15 px at 1280×800 (`docs/screenshots/deck-1280x800.png`). Label3D signs in the world still need a look on a real Deck |
+| **Resolution**: 1280×800 (16:10) supported by default | ✓: the stretch aspect is `expand`, so 16:10 shows more of the view instead of black bars, and the anchored HUD follows |
 | **Performance**: a stable 30 fps or better at the default settings (aim for 60) | Re-capture after the art pass; set a "Deck" preset in Settings (lower shadows, 40 fps cap) |
 | **Launcher**: none, and no external anti-cheat | ✓ |
 | **Offline**: playable without a network (solo tutorial) | ✓ (the tutorial runs with bots, offline) |
