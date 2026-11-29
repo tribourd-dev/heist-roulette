@@ -108,6 +108,38 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **END-02** — The whole crew (not counting the saboteur) caught or tied at once → FAILED.
 - **LOG-01** — After each heist, the host's `heist_log.csv` gets one row with the right level, winner and alarm source.
 
+### 3.11 Progression and the Locker (M8)
+- **PROG-01** — Finish a heist → the results screen shows YOUR PAYOUT: your cut (half if you were left behind), the objective bonus if done, the saboteur's fixed pay, $500 job done, the total, XP, a rank bar, and RANK UP when it happens. Only your own lines.
+- **PROG-02** — Leave mid-heist → you get nothing. A spectator who joined mid-heist gets nothing.
+- **PROG-03** — Your rank shows as `[N]` next to your name for everyone.
+- **PROG-04** — Esc at staging → **Locker**. Each item shows its rank and price. Buy one: the bank drops, and it's equipped. Not enough rank or cash → the button says why. No Locker mid-heist.
+- **PROG-05** — Equip a mask and an outfit → the others see them, also players who join later. The host's van paint shows for everyone. A tool skin shows only in your own hands.
+- **PROG-06** — Two windows on one machine with `--profile=a` / `--profile=b` → separate saves. Corrupt `profile.json` by hand → the main menu warns, and a fresh profile starts.
+
+### 3.12 Difficulty and layouts (M9)
+- **DIFF-01** — The host holds E on the tier sign under the job board → Easy, Normal or Hard. The banner shows it. Hard adds a guard. The police timer runs 120/90/70 s. The payout's take and job-done lines scale (×0.75/1/1.5).
+- **LAY-01** — Play again a few times → guard routes and loot spots change, and sometimes the whole target is mirrored. The results show `Layout N (mirrored) · Tier`. `--seed=N` reproduces a layout exactly, also on a client.
+
+### 3.13 New tools (M9)
+- **NT-01** — **Keycard cloner**: walk up behind a staff member (dealer, clerk, mechanic) holding the cloner → "Clone their keycard" (2 s). If they turn and see you, their "!" fills. A loaded card opens one keycard door (1 s, quiet), then it's empty.
+- **NT-02** — **EMP** (Q to throw) → cameras near where it lands go dark and lasers switch off for 20 s, then it's spent until Play again.
+- **NT-03** — **Smoke** (Q) → a grey cloud for 15 s. Guards, cameras and civilians can't see you through it.
+- **NT-04** — All ten tools fit on the rack (two rows), and their labels show only up close.
+
+### 3.14 The Golden Ace (casino)
+- **CAS-01** — The public entrance is under a camera; the staff door is locked (lockpicks or break it).
+- **CAS-02** — Cage door: swipe a cloned card, force it (loud), or walk the **pit boss** to it → it opens in 12 s, and the grab trips the alarm.
+- **CAS-03** — Count room: a keycard door, then **lasers**. Step in while they're live → alarm. The laptop on the security panel (cameras off) or an EMP turns them off.
+- **CAS-04** — Crowded floor: carrying a tool past gamblers fills their "!".
+- **CAS-05** — `--dev-tools-run --level=casino` finishes both ways.
+
+### 3.15 Ironclad Depot
+- **DEP-01** — The gate: bolt cutters (quiet) or force it (loud).
+- **DEP-02** — The dispatch board (2 s) lights up the loaded truck for everyone.
+- **DEP-03** — A truck: the spreader (10 s, quiet), the drill (12 s, loud), or nothing → "Needs a hydraulic spreader". An empty truck opens with nothing inside.
+- **DEP-04** — The driver: escort him to his truck → it opens in 10 s, and the grab trips the alarm.
+- **DEP-05** — Play again with new layouts → the loaded truck moves between A, B and C.
+
 ## 4. Release regression checklist
 
 About 30 minutes, 3 people on LAN, before any build leaves the team. Tick every box or file a bug.
@@ -123,7 +155,9 @@ About 30 minutes, 3 people on LAN, before any build leaves the team. Tick every 
 - [ ] HOST-02, HOST-05, HOST-06
 - [ ] RES-01, RES-03
 - [ ] ROLE-01, ROLE-04, END-01, LOG-01
-- [ ] One full heist per target to the escape, and one ending in the police timer
+- [ ] PROG-01, PROG-04, PROG-05, DIFF-01, LAY-01
+- [ ] NT-01, NT-02, NT-03, CAS-02, CAS-03, DEP-02, DEP-03, DEP-04
+- [ ] One full heist on each of the four targets to the escape, and one ending in the police timer
 - [ ] 15 minutes of play with no crash, no soft-lock and no "Node not found" errors in any console
 - [ ] (From M6) one session over the internet, not LAN
 
@@ -148,6 +182,12 @@ A timeboxed group session to find bugs, not to play well.
 
 ### M4 Van tools (epic #51): "a 4-player playtest uses every tool"
 On the bank with 4 players, cover over one or two heists: TOOL-01, TOOL-02 (the jammer), BANK-01 to BANK-04, CAR-03, CAR-05. Everyone should have used at least one tool, and the vault should have been opened both ways (drill and teller) across the session.
+
+### M8 Progression & economy (epic #79)
+PROG-01 to PROG-06 across a 3–4 player session. Note the payouts and ranks in the epic: are they in line with the economy sheet?
+
+### M9 Content complete (epic #86)
+On the Casino and the Depot with 4 players: all of CAS and DEP, NT-01 to NT-03, DIFF-01 on Hard, and LAY-01. Write down which ways in crews chose, and the heist log's alarm sources.
 
 ### M5 Levels + hostages (epic #58)
 On both targets with 4 players: SES-03, SES-04 (a late join after a switch), all of JWL, all of CIV and HOST, and ROLE-02. The scripted runs already cover the gate, cases, safe and manager; this session is about the **people**: witnesses, interceptions, the two-person tie, dragging, and whether +10 s per hostage is worth the effort (an open question in the spec). Write down how many hostages crews actually took.
