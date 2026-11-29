@@ -29,18 +29,18 @@ Rule: no new systems until 1–4 make the bank fun. Each item has measurable acc
 
 | Priority | Item | Acceptance criteria (measurable) |
 |---|---|---|
-| **P1** | **Stealth movement:** crouch (C / B), movement noise, visibility by stance | Crouched: speed 2.2 m/s, guard view range ×0.6, makes no footstep noise. Walking: guards within 3 m hear you (`investigate`), sprinting 9 m; walls muffle it. Gait is reported by the owner, so lag can't inflate it. Unit tests for noise radii and the detection-range factor; a headless check that a guard investigates a sprinting player 8 m behind him and not a crouched one at 2 m; a screenshot of the crouched camera height. |
-| **P2** | **Guard search and alerts:** last-known-position search, plus an alerted guard calling nearby guards | After losing sight, a guard walks to the last seen spot and sweeps for 8 s before resuming patrol. A guard at full suspicion pulls guards within 15 m to investigate. Unit tests plus a `--log` trace. |
-| **P3** | **Feedback pass:** a detection arc on the HUD pointing at whoever is filling a meter; a fixed role-card/prompt overlap; a banner trimmed to 2 lines | The indicator points within 10° of the watcher in tests. Screenshots before and after. |
-| **P4** | **Police assault:** when the timer ends, police NPCs come through the entrances in waves; caught = cuffed; the van is still reachable | Timer at 0: 2 officers per wave every 20 s, from at least 2 entrances; a heist can still be escaped after the timer (scripted run). |
-| **P5** | **Randomized primary objective per heist:** e.g. "the marked deposit box", "the manager's ledger", plus a bonus target | 1 of at least 4 primary objectives per heist, seeded; shown in the brief; completing it is required for the full payout. Tests for each. |
-| **P6** | **Interactions with skill:** a drill that jams (re-engage it in time), timing-based lockpicks | A jam chance per drill run; a missed re-engage costs time. Tested rules; a screenshot of the minigame. |
-| **P7** | **Physics props:** pushable and knock-over props that make noise; swinging doors | Knocking over a prop calls `make_noise` (5 m); doors swing open. A headless check. |
-| **P8** | **Automated playtest bot:** a navmesh bot that cases, masks up and attempts the bank, logging metrics | Logs time to alarm, detections, loot and outcome over N seeds; a JSON summary in `.smoke/playtest/`. |
-| P9 | **Gameplay progression:** gear perks (quieter drill, an extra taser charge) on unlock | Data-driven and balanced against payout tables. |
-| P10 | **Onboarding:** tutorial chapters for masks, takedowns and tapes | Covered by `--dev-tutorial-run`. |
+| **P1** | **Stealth movement:** crouch (C / B), movement noise, visibility by stance (#215) | Crouched: speed 2.2 m/s, guard view range ×0.6, makes no footstep noise. Walking: guards within 3 m hear you (`investigate`), sprinting 9 m; walls muffle it. Gait is reported by the owner, so lag can't inflate it. Unit tests for noise radii and the detection-range factor; a headless check that a guard investigates a sprinting player 8 m behind him and not a crouched one at 2 m; a screenshot of the crouched camera height. |
+| **P2** | **Guard search and alerts:** last-known-position search, plus an alerted guard calling nearby guards (#224) | After losing sight, a guard walks to the last seen spot and sweeps for 8 s before resuming patrol. A guard at full suspicion pulls guards within 15 m to investigate. Unit tests plus a `--log` trace. |
+| **P3** | **Feedback pass:** a detection arc on the HUD pointing at whoever is filling a meter; a fixed role-card/prompt overlap; a banner trimmed to 2 lines (#225) | The indicator points within 10° of the watcher in tests. Screenshots before and after. |
+| **P4** | **Police assault:** when the timer ends, police NPCs come through the entrances in waves; caught = cuffed; the van is still reachable (#226) | Timer at 0: 2 officers per wave every 20 s, from at least 2 entrances; a heist can still be escaped after the timer (scripted run). |
+| **P5** | **Randomized primary objective per heist:** e.g. "the marked deposit box", "the manager's ledger", plus a bonus target (#227) | 1 of at least 4 primary objectives per heist, seeded; shown in the brief; completing it is required for the full payout. Tests for each. |
+| **P6** | **Interactions with skill:** a drill that jams (re-engage it in time), timing-based lockpicks (#228) | A jam chance per drill run; a missed re-engage costs time. Tested rules; a screenshot of the minigame. |
+| **P7** | **Physics props:** pushable and knock-over props that make noise; swinging doors (#229) | Knocking over a prop calls `make_noise` (5 m); doors swing open. A headless check. |
+| **P8** | **Automated playtest bot:** a navmesh bot that cases, masks up and attempts the bank, logging metrics (#230) | Logs time to alarm, detections, loot and outcome over N seeds; a JSON summary in `.smoke/playtest/`. |
+| P9 | **Gameplay progression:** gear perks (quieter drill, an extra taser charge) on unlock (#231) | Data-driven and balanced against payout tables. |
+| P10 | **Onboarding:** tutorial chapters for masks, takedowns and tapes (#232) | Covered by `--dev-tutorial-run`. |
 
-Owners: the specialist agents in `.claude/agents/` (see `.claude/README.md`). An independent QA reviewer signs off each item before merge.
+Each item has its own issue, linked in the table (P4 and P5 start as `type:design` specs). Owners: the specialist agents in `.claude/agents/` (see `.claude/README.md`). An independent QA reviewer signs off each item before merge.
 
 ## Verified results
 
