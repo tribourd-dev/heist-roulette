@@ -100,6 +100,10 @@ func _on_session_started() -> void:
 		if Network.dev_difficulty != "":
 			_heist.set_difficulty(Network.dev_difficulty)
 		_spawn_player(1)
+		if Network.dev_tutorial:
+			var tut := Tutorial.start(self, _heist)  # the training heist (#152)
+			if Network.dev_tutorial_run:
+				DevTutorialRun.start(self, tut, _players.get_node("1"))
 		if Network.dev_start_heist:
 			_heist.start_heist()
 		elif Network.dev_start_heist_in > 0.0:
@@ -141,6 +145,11 @@ func _spawn_player(id: int) -> void:
 	if _players.has_node(str(id)):
 		return
 	_spawner.spawn({"id": id, "pos": _heist.spawn_point(_players.get_child_count())})
+
+
+## Host: spawn a tutorial bot's body (#152). Same as a player's.
+func spawn_bot(id: int) -> void:
+	_spawn_player(id)
 
 
 ## The spawner's spawn_function: runs on every peer with the host's data.

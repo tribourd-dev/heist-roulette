@@ -25,6 +25,8 @@ const DEFAULT_LEVEL_ID := "bank"
 
 @export var level_path := NodePath("../Level")
 
+## Host: force the next deal's saboteur (the tutorial, #152), or NOT_FORCED.
+var forced_saboteur := NOT_FORCED
 var _level: Node
 ## Host only: {saboteur, objectives} for the running heist, or {} between heists.
 var _deal := {}
@@ -115,11 +117,13 @@ func _on_heist_started() -> void:
 	var all_ids: Array[int] = [multiplayer.get_unique_id()]
 	for peer in multiplayer.get_peers():
 		all_ids.append(peer)
+	all_ids.append_array(Network.bot_ids)  # tutorial bots play too (#152)
 	var session := get_tree().get_first_node_in_group("session")
 	var ids := deal_ids(all_ids, session.spectators if session else PackedInt32Array())
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_deal = deal_with(ids, Network.dev_saboteur, rng, _objective_ids())
+	var forced: int = forced_saboteur if forced_saboteur != NOT_FORCED else Network.dev_saboteur
+	_deal = deal_with(ids, forced, rng, _objective_ids())
 	_left.clear()
 	if Network.dev_log_positions:
 		print("[roles] saboteur=%d" % _deal.saboteur)
@@ -150,6 +154,8 @@ func _send_payouts(outcome: Dictionary, reveal: Dictionary) -> void:
 		return
 	for p: Node in _level.get_players():
 		var peer: int = p.name.to_int()
+		if Network.is_bot(peer):
+			continue
 		var result := Progression.payout(peer, payout_context(peer, outcome, reveal, _level))
 		if peer == multiplayer.get_unique_id():
 			_receive_payout(result)
@@ -185,10 +191,17 @@ func _on_peer_disconnected(peer: int) -> void:
 
 
 func _send_role(peer: int, payload: Dictionary) -> void:
+	if Network.is_bot(peer):
+		return  # bots have no machine to tell; the tutorial reads the deal
 	if peer == multiplayer.get_unique_id():
 		_receive_role(payload)
 	else:
 		_receive_role.rpc_id(peer, payload)
+
+
+## The saboteur of the heist in progress (host), or -1.
+func current_saboteur() -> int:
+	return _deal.get("saboteur", -1)
 
 
 func _clear() -> void:

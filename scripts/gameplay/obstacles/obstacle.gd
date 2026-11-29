@@ -89,5 +89,7 @@ func _process(_delta: float) -> void:
 
 
 func _sender() -> int:
+	if Network.bot_sender != 0:
+		return Network.bot_sender  # a tutorial bot acting (#152)
 	var id := multiplayer.get_remote_sender_id()
 	return id if id != 0 else multiplayer.get_unique_id()

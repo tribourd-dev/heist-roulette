@@ -50,6 +50,15 @@ msgstr ""
 msgid "Accessibility"
 msgstr ""
 
+msgid "Ace got tied up while nobody was looking! Hold E on Ace to untie him."
+msgstr ""
+
+msgid "Ace is holding a bag. Hold T on Ace to take it, then secure it."
+msgstr ""
+
+msgid "Ace left the laptop by the office panel."
+msgstr ""
+
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr ""
 
@@ -66,6 +75,9 @@ msgid "BEFORE YOU START"
 msgstr ""
 
 msgid "Back"
+msgstr ""
+
+msgid "Bags are in the vault. G drops one if a guard is coming."
 msgstr ""
 
 #, c-format
@@ -154,6 +166,9 @@ msgid "Camo jammer"
 msgstr ""
 
 msgid "Career Criminal"
+msgstr ""
+
+msgid "Carry a bag to the green zone behind the van. Loot slows you down."
 msgstr ""
 
 #, c-format
@@ -285,6 +300,12 @@ msgstr ""
 msgid "Drill the safe"
 msgstr ""
 
+msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
+msgstr ""
+
+msgid "Drop with G; the drill is on the rack. The vault is at the back of the warehouse."
+msgstr ""
+
 msgid "EMP"
 msgstr ""
 
@@ -332,6 +353,9 @@ msgid "First Score"
 msgstr ""
 
 msgid "Flower power"
+msgstr ""
+
+msgid "Follow the orange arrows to the office door."
 msgstr ""
 
 msgid "Force a keycard door open: it's loud."
@@ -421,6 +445,9 @@ msgstr ""
 msgid "Grab the manager: it trips the alarm."
 msgstr ""
 
+msgid "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it."
+msgstr ""
+
 #, c-format
 msgid "Grabbing %s…"
 msgstr ""
@@ -459,7 +486,20 @@ msgstr ""
 msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
 msgstr ""
 
+#, c-format
+msgid "Hint: %s"
+msgstr ""
+
 msgid "Hold E on the van to start the heist"
+msgstr ""
+
+msgid "Hold E on the van's back doors once you're in the green zone."
+msgstr ""
+
+msgid "Hold E on the van's back doors to start the heist."
+msgstr ""
+
+msgid "Hold E on the van's back doors."
 msgstr ""
 
 #, c-format
@@ -549,6 +589,9 @@ msgstr ""
 msgid "Joining over Steam..."
 msgstr ""
 
+msgid "Keep away from the crew and the guard."
+msgstr ""
+
 msgid "Keycard cloner"
 msgstr ""
 
@@ -605,6 +648,12 @@ msgid "Locker"
 msgstr ""
 
 msgid "Lockpicks"
+msgstr ""
+
+msgid "Look at Ace and hold T."
+msgstr ""
+
+msgid "Look at the van's back doors and hold E."
 msgstr ""
 
 msgid "Lose as the saboteur."
@@ -708,6 +757,9 @@ msgstr ""
 msgid "Not connected"
 msgstr ""
 
+msgid "Now get the alarm tripped: let the camera on the pole see you."
+msgstr ""
+
 msgid "OFF"
 msgstr ""
 
@@ -760,6 +812,9 @@ msgid "Owned"
 msgstr ""
 
 msgid "PAUSED"
+msgstr ""
+
+msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van."
 msgstr ""
 
 msgid "Pass It On"
@@ -867,6 +922,12 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
+msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
+msgstr ""
+
+msgid "Run out the clock! When the police arrive, the saboteur wins."
+msgstr ""
+
 msgid "SABOTAGE — only you can see this"
 msgstr ""
 
@@ -970,7 +1031,13 @@ msgstr ""
 msgid "Sound captions"
 msgstr ""
 
+msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
+msgstr ""
+
 msgid "Spread the rear doors"
+msgstr ""
+
+msgid "Stand in front of the camera by the roller door."
 msgstr ""
 
 msgid "Start heist"
@@ -996,6 +1063,9 @@ msgstr ""
 msgid "Stick sensitivity"
 msgstr ""
 
+msgid "Swap the laptop for the drill and crack the mock vault."
+msgstr ""
+
 msgid "Swipe the cloned card"
 msgstr ""
 
@@ -1018,6 +1088,10 @@ msgstr ""
 msgid "TIER: %s\n(host: hold E)"
 msgstr ""
 
+#, c-format
+msgid "TRAINING %d/2 — %s"
+msgstr ""
+
 msgid "TRAINING — the crew's practice course"
 msgstr ""
 
@@ -1028,6 +1102,9 @@ msgid "Take a loot bag from a teammate."
 msgstr ""
 
 msgid "Take something out of a teammate's hands."
+msgstr ""
+
+msgid "Take the lockpicks from the tool rack (hold E), then pick the office lock."
 msgstr ""
 
 #, c-format
@@ -1050,7 +1127,13 @@ msgstr ""
 msgid "The Golden Ace"
 msgstr ""
 
+msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
+msgstr ""
+
 msgid "The crew secures at least $30,000."
+msgstr ""
+
+msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr ""
 
 msgid "The driver hit the panic button!"
@@ -1069,6 +1152,9 @@ msgstr ""
 msgid "The manager hit the panic button!"
 msgstr ""
 
+msgid "The panel is on the office's back wall."
+msgstr ""
+
 msgid "The pit boss hit the panic button!"
 msgstr ""
 
@@ -1083,7 +1169,13 @@ msgstr ""
 msgid "The saboteur was: %s"
 msgstr ""
 
+msgid "The saboteur wins. Now try it with friends!"
+msgstr ""
+
 msgid "The teller hit the panic button!"
+msgstr ""
+
+msgid "The van is right behind you."
 msgstr ""
 
 msgid "The van left without anyone in it."
@@ -1144,6 +1236,12 @@ msgstr ""
 msgid "Turn the security cameras back on after someone disables them."
 msgstr ""
 
+msgid "Tutorial complete! Leave from the pause menu, or play again."
+msgstr ""
+
+msgid "Tying takes two people unless they're cowering in an alarm."
+msgstr ""
+
 msgid "Tying them up…"
 msgstr ""
 
@@ -1174,6 +1272,9 @@ msgstr ""
 
 #, c-format
 msgid "Untying %s…"
+msgstr ""
+
+msgid "Untying takes one person, 5 seconds."
 msgstr ""
 
 msgid "Untying…"
@@ -1211,6 +1312,9 @@ msgid "Waiting for the host to start again…"
 msgstr ""
 
 msgid "Waiting for the host to start the heist"
+msgstr ""
+
+msgid "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump."
 msgstr ""
 
 msgid "Waste the EMP: throw it where it does nothing."
@@ -1290,6 +1394,9 @@ msgid "[Cameras hum back on]"
 msgstr ""
 
 msgid "[Cameras power down]"
+msgstr ""
+
+msgid "[F2] Skip this step"
 msgstr ""
 
 msgid "[Handcuffs click]"
