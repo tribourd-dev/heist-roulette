@@ -46,15 +46,32 @@ static func snapshot(heist: Node) -> Dictionary:
 
 func _ready() -> void:
 	add_to_group("captions")
-	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	dock_top(false)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Bottom centre while playing; at the top while a menu or the results screen
+## is up, so captions never cover its buttons (K12). Called by game.gd.
+func dock_top(top: bool) -> void:
+	is_docked_top = top
+	if top:
+		set_anchors_preset(Control.PRESET_CENTER_TOP)
+		offset_top = 42  # under the HUD's status line
+		offset_bottom = 102
+		grow_vertical = Control.GROW_DIRECTION_END
+		alignment = BoxContainer.ALIGNMENT_BEGIN
+	else:
+		set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		offset_top = -170
+		offset_bottom = -90
+		grow_vertical = Control.GROW_DIRECTION_BEGIN
+		alignment = BoxContainer.ALIGNMENT_END
 	offset_left = -320
 	offset_right = 320
-	offset_top = -170
-	offset_bottom = -90
-	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	alignment = BoxContainer.ALIGNMENT_END
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+var is_docked_top := false
 
 
 func _process(delta: float) -> void:

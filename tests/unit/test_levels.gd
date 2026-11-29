@@ -147,3 +147,20 @@ func test_level_syncs_wait_for_each_peer() -> void:
 	heist.set_level("bank")
 	for sync in heist._level_syncs():
 		assert_false(sync.public_visibility, "and again after a switch")
+
+
+## K2 (Phase 8): one ceiling per building; the depot's two buildings keep the
+## alley between them open to the sky.
+func test_ceilings_per_building() -> void:
+	for id in Levels.ORDER:
+		var lvl: Level = Levels.create(id)
+		lvl.heist = _heist()
+		add_child_autofree(lvl)
+		lvl.build()
+		var roofs := lvl.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Ceiling"))
+		assert_eq(roofs.size(), lvl.buildings.size(), id)
+		assert_gt(roofs.size(), 0, "%s has a ceiling" % id)
+		if id == "depot":
+			assert_eq(lvl.buildings.size(), 2, "garage and office")
+			for b in lvl.buildings:
+				assert_false(b.has_point(Vector3(4, 1, -20)), "the alley between them stays open")

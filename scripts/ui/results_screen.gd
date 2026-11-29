@@ -28,7 +28,7 @@ var _payout := {}
 
 
 func _ready() -> void:
-	color = Color(0, 0, 0, 0.65)
+	color = Color(0, 0, 0, 0.82)  # a solid enough backing to read over any scene
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	var box := VBoxContainer.new()

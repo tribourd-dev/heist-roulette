@@ -93,7 +93,8 @@ func build_target() -> void:
 	for i in 3:
 		_add_truck(i, i == loaded_index)
 
-	# The office and the break room.
+	# The office and the break room: a second building (its own ceiling).
+	_next_building()
 	_wall_x(-28, 6, 18)
 	_wall_z(6, -28, -18)
 	_wall_z(18, -28, -18)

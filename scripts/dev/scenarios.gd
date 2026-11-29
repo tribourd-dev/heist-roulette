@@ -474,6 +474,13 @@ static func _crowd_read(r: ScenarioRunner) -> void:
 
 static func _play_again(r: ScenarioRunner) -> void:
 	var h := r.heist()
+	var cap := r.get_tree().get_first_node_in_group("captions")
+	if cap != null:  # K12: never over the results buttons
+		r.check("captions sit at the top over the results screen", true, cap.is_docked_top)
+		var play := r._find_button(r.get_tree().root, "Play again")
+		if play != null:
+			r.check("captions don't overlap the Play again button", false,
+				cap.get_global_rect().intersects(play.get_global_rect()))
 	var clicked := await r.click_button("Play again")
 	r.check("clicked Play again", true, clicked)
 	var back := await r.wait_for(func() -> bool: return h.state == HeistScript.State.STAGING, 5.0)
