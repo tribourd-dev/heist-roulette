@@ -13,6 +13,10 @@ const SABOTEUR_WIN := 6000
 const SABOTEUR_LOSS := 1500
 const JOB_DONE := 500
 const LEFT_BEHIND_SHARE := 0.5
+## The job (#227): a bonus for every crew member who escaped with it done, and
+## the share of the take paid when it wasn't done.
+const JOB_BONUS := 1500
+const JOB_MISSED_SHARE := 0.5
 ## Security tapes (#203): a taped face loses this share of their cut.
 const TAPE_SHARE := 0.5
 ## Planning (#206): hired help is paid out of every cut (ctx "hired_share").
@@ -30,7 +34,8 @@ const MAX_RANK := 50
 ## One player's payout. ctx (host-side facts about the finished heist):
 ##   state: int (heist State), cash: int (secured), saboteur: int (-1 none),
 ##   winner: String, escaped_ids: Array, crew_ids: Array (non-saboteur players
-##   still in the game), objective_id: String, objective_done: bool
+##   still in the game), objective_id: String, objective_done: bool,
+##   job_exists: bool, job_done: bool, job_name: String (the job, #227)
 ## Returns {lines: [[label, amount], ...], total: int, xp: int, won: bool}.
 static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 	var lines: Array = []
@@ -46,21 +51,30 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 			var share := float(ctx.get("cash", 0)) / crew.size()
 			if not escaped:
 				share *= LEFT_BEHIND_SHARE
+			var job_missed: bool = ctx.get("job_exists", false) and not ctx.get("job_done", false)
+			if job_missed:
+				share *= JOB_MISSED_SHARE  # the job wasn't done (#227)
 			share *= float(ctx.get("payout_mult", 1.0))
 			var take := int(share) / ROUND_TO * ROUND_TO
 			if take > 0:
-				lines.append([I18n.pack("Your cut of the take") if escaped else I18n.pack("Your cut (left behind: half)"), take])
+				var label := I18n.pack("Your cut of the take") if escaped else I18n.pack("Your cut (left behind: half)")
+				if job_missed:
+					label = I18n.pack("Your cut (the job wasn't done: half)")
+				lines.append([label, take])
 				var hired := float(ctx.get("hired_share", 0.0))
 				if hired > 0.0:
 					lines.append([I18n.pack("Hired help"), -(int(take * hired) / ROUND_TO * ROUND_TO)])
 				if ctx.get("taped", false):
 					lines.append([I18n.pack("Your face is on the security tapes"), -(int(take * TAPE_SHARE) / ROUND_TO * ROUND_TO)])
 		won = ctx.get("state", -1) == STATE_ESCAPED and escaped
+		if won and ctx.get("job_exists", false) and ctx.get("job_done", false):
+			lines.append([I18n.pack("The job: %s", [str(ctx.get("job_name", ""))]), int(JOB_BONUS * float(ctx.get("payout_mult", 1.0)))])
 		var obj: String = ctx.get("objective_id", "")
 		if obj != "" and ctx.get("objective_done", false):
 			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), int(Objectives.get_def(obj).get("payout", 0))])
 	# Everyone is paid for turning up; after a bust it's a consolation, not a "job done".
-	var turn_up := I18n.pack("Job done") if ctx.get("state", -1) == STATE_ESCAPED else I18n.pack("Consolation")
+	# "Heist finished", not "Job done": the job (#227) is something else now.
+	var turn_up := I18n.pack("Heist finished") if ctx.get("state", -1) == STATE_ESCAPED else I18n.pack("Consolation")
 	lines.append([turn_up, int(JOB_DONE * float(ctx.get("payout_mult", 1.0)))])
 	var total := 0
 	for l in lines:

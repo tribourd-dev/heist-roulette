@@ -56,6 +56,8 @@ func _on_reveal(reveal: Dictionary) -> void:
 		"objectives_done": counts[0],
 		"objectives_total": counts[1],
 		"assault": _assault,
+		"job": str(_level.get_job().current.get("id", "")) if _level.has_method("get_job") and _level.get_job() else "",
+		"job_done": _level.get_job().done if _level.has_method("get_job") and _level.get_job() else false,
 	}
 	append_row(PATH, data)
 	Telemetry.record_heist(data, str(_level.get("difficulty")))  # only with the stats consent (#91)

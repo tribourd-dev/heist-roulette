@@ -180,6 +180,10 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		"payout_mult": Difficulty.value(Difficulty.of(level), "payout"),
 		"hired_share": level.get_planning().total_share() if level.has_method("get_planning") and level.get_planning() != null else 0.0,
 		"taped": peer in Array(level.get("taped_ids") if level.get("taped_ids") != null else []),
+		# The job (#227). `level` here is the heist node.
+		"job_exists": level.has_method("get_job") and level.get_job() != null and not level.get_job().current.is_empty(),
+		"job_done": level.has_method("get_job") and level.get_job() != null and level.get_job().done,
+		"job_name": str(level.get_job().current.get("name", "")) if level.has_method("get_job") and level.get_job() != null else "",
 	}
 
 

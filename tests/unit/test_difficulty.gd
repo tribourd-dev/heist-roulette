@@ -67,7 +67,7 @@ func test_payout_multiplier_on_take_and_job_done_only() -> void:
 	for l in r.lines:
 		lines[String(l[0]).get_slice(":", 0)] = l[1]
 	assert_eq(lines["Your cut of the take"], 15000)
-	assert_eq(lines["Job done"], 750)
+	assert_eq(lines["Heist finished"], 750)
 	assert_eq(lines["Objective"], Objectives.get_def("ghost").payout, "objectives don't scale")
 
 

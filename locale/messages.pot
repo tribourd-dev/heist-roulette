@@ -178,6 +178,10 @@ msgstr ""
 msgid "Be the one who sets off the alarm."
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Bearer bonds"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Better Luck Next Time"
 msgstr ""
@@ -679,6 +683,10 @@ msgid "Free teammate"
 msgstr ""
 
 #: scripts/gameplay/takedowns.gd
+msgid "Frisk him"
+msgstr ""
+
+#: scripts/gameplay/takedowns.gd
 msgid "Frisk them"
 msgstr ""
 
@@ -882,6 +890,10 @@ msgstr ""
 msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
 msgstr ""
 
+#: scripts/gameplay/progression.gd
+msgid "Heist finished"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Help!"
 msgstr ""
@@ -1063,6 +1075,10 @@ msgstr ""
 msgid "It's opening, it's opening!"
 msgstr ""
 
+#: scripts/gameplay/loot_bag.gd
+msgid "JOB"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "JOB: %s"
@@ -1077,8 +1093,9 @@ msgstr ""
 msgid "Jammer recharging (%d s)"
 msgstr ""
 
-#: scripts/gameplay/progression.gd
-msgid "Job done"
+#: scripts/gameplay/job.gd
+#, c-format
+msgid "Job: %s"
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -1218,6 +1235,11 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "Lumière Jewellers"
+msgstr ""
+
+#: scripts/gameplay/job.gd
+#, c-format
+msgid "MAIN JOB: %s, %s"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1629,6 +1651,10 @@ msgstr ""
 msgid "Pseudo (testing)"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Pull the GPS tracker"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Push to talk (V)"
 msgstr ""
@@ -1967,6 +1993,10 @@ msgstr ""
 msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
 msgstr ""
 
+#: scripts/gameplay/obstacles/display_case.gd
+msgid "THE STAR"
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 #: scripts/gameplay/guard.gd
 msgid "TIED"
@@ -2096,8 +2126,20 @@ msgstr ""
 msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "The GPS tracker"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "The Golden Ace"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "The Star"
+msgstr ""
+
+#: scripts/gameplay/job.gd
+msgid "The Star cracked: the job is off"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -2106,6 +2148,14 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "The client list"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "The courier's package"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2129,6 +2179,10 @@ msgstr ""
 msgid "The driver hit the panic button!"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "The driver's keys"
+msgstr ""
+
 #: scripts/autoload/network.gd
 msgid "The host ended the game."
 msgstr ""
@@ -2142,12 +2196,34 @@ msgstr ""
 msgid "The host turned us away (%s)"
 msgstr ""
 
+#: scripts/gameplay/progression.gd
+#, c-format
+msgid "The job: %s"
+msgstr ""
+
+#: scripts/gameplay/job.gd
+#, c-format
+msgid "The job: %s %s"
+msgstr ""
+
 #: scripts/gameplay/obstacles/laser_grid.gd
 msgid "The lasers tripped the alarm!"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "The manager hit the panic button!"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "The manager's ledger"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "The marked crate"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "The marked deposit box"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -2160,6 +2236,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "The police arrived. The crew is busted."
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "The route manifest"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -2180,6 +2260,10 @@ msgstr ""
 msgid "The teller hit the panic button!"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "The tiara"
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr ""
@@ -2194,6 +2278,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "The van left without the crew."
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "The vault key card"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2505,6 +2593,10 @@ msgid "Your cut (left behind: half)"
 msgstr ""
 
 #: scripts/gameplay/progression.gd
+msgid "Your cut (the job wasn't done: half)"
+msgstr ""
+
+#: scripts/gameplay/progression.gd
 msgid "Your cut of the take"
 msgstr ""
 
@@ -2573,6 +2665,14 @@ msgstr ""
 msgid "[{skip}] Skip this step"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "behind the teller counter"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "break room"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "busted"
 msgstr ""
@@ -2605,6 +2705,10 @@ msgstr ""
 msgid "escaped"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "in the loaded truck"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "left behind"
 msgstr ""
@@ -2618,12 +2722,24 @@ msgstr ""
 msgid "manager"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "manager's office"
+msgstr ""
+
 #: scripts/levels/training_level.gd
 msgid "mannequin"
 msgstr ""
 
 #: scripts/gameplay/planning.gd
 msgid "nothing goes on the security tapes"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "on the antechamber guard"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "outside the front door"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -2640,8 +2756,24 @@ msgstr ""
 msgid "safe"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "security office"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "stock room"
+msgstr ""
+
 #: scripts/gameplay/teller.gd
 msgid "teller"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "the gate booth"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "the marked display case"
 msgstr ""
 
 #: scripts/gameplay/planning.gd

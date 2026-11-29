@@ -137,6 +137,9 @@ msgstr "Sei derjenige, der mit dem Transporter losfährt."
 msgid "Be the one who sets off the alarm."
 msgstr "Sei derjenige, der den Alarm auslöst."
 
+msgid "Bearer bonds"
+msgstr "Inhaberpapiere"
+
 msgid "Better Luck Next Time"
 msgstr "Nächstes Mal klappt's"
 
@@ -516,6 +519,9 @@ msgstr "Bildratenlimit"
 msgid "Free teammate"
 msgstr "Teammitglied befreien"
 
+msgid "Frisk him"
+msgstr "Durchsuch ihn"
+
 msgid "Frisk them"
 msgstr ""
 
@@ -669,6 +675,9 @@ msgstr "Schwerstarbeiter"
 msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
 msgstr "Heist Roulette sendet Absturzberichte, damit wir Fehler beheben können. Sie enthalten keine persönlichen Daten: keine Namen, keine Steam-IDs, keine IP-Adressen.\n\nDu kannst auch anonyme Coup-Statistiken senden (wer gewonnen hat, wie lange es dauerte), damit wir den Saboteur ausbalancieren können.\n\nBeides kannst du jederzeit unter Einstellungen → Datenschutz ändern."
 
+msgid "Heist finished"
+msgstr "Coup beendet"
+
 msgid "Help!"
 msgstr "Hilfe!"
 
@@ -807,6 +816,9 @@ msgstr ""
 msgid "It's opening, it's opening!"
 msgstr "Es geht auf, es geht auf!"
 
+msgid "JOB"
+msgstr "AUFTRAG"
+
 #, c-format
 msgid "JOB: %s"
 msgstr "JOB: %s"
@@ -818,8 +830,9 @@ msgstr "Diese Kamera stören"
 msgid "Jammer recharging (%d s)"
 msgstr "Störsender lädt (%d s)"
 
-msgid "Job done"
-msgstr "Job erledigt"
+#, c-format
+msgid "Job: %s"
+msgstr "Auftrag: %s"
 
 msgid "Join"
 msgstr "Beitreten"
@@ -925,6 +938,10 @@ msgstr ""
 
 msgid "Lumière Jewellers"
 msgstr "Lumière Jewellers"
+
+#, c-format
+msgid "MAIN JOB: %s, %s"
+msgstr "HAUPTAUFTRAG: %s, %s"
 
 msgid "Made Man"
 msgstr "Ehrenmann"
@@ -1234,6 +1251,9 @@ msgstr "Nähe-Sprachchat kommt mit M6 (#62)."
 msgid "Pseudo (testing)"
 msgstr "Pseudo (Test)"
 
+msgid "Pull the GPS tracker"
+msgstr "GPS-Tracker abreißen"
+
 msgid "Push to talk (V)"
 msgstr "Push-to-Talk (V)"
 
@@ -1488,6 +1508,9 @@ msgstr "DER PLAN\n1. Dietriche → Büro\n2. Laptop → Kamerapanel\n3. Bohrer �
 msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
 msgstr "DIE POLIZEI STÜRMT DAS GEBÄUDE!  %d s"
 
+msgid "THE STAR"
+msgstr "DER STERN"
+
 msgid "TIED"
 msgstr "GEFESSELT"
 
@@ -1585,14 +1608,29 @@ msgstr "%s öffnet: %s… halte E gedrückt"
 msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
 msgstr "Das ? über der Wache heißt, dass sie dich gesehen hat. Geh ihr aus dem Blickfeld, dann beruhigt sie sich; bleibst du, schlägt sie Alarm."
 
+msgid "The GPS tracker"
+msgstr "Der GPS-Tracker"
+
 msgid "The Golden Ace"
 msgstr "The Golden Ace"
+
+msgid "The Star"
+msgstr "Der Stern"
+
+msgid "The Star cracked: the job is off"
+msgstr "Der Stern ist zersprungen: Auftrag geplatzt"
 
 msgid "The building is surrounded!"
 msgstr "Das Gebäude ist umstellt!"
 
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "Die Kamera ist wieder AN, also hat sie jemand eingeschaltet. Der Alarm läuft: Bring alle zum Transporter und haut ab!"
+
+msgid "The client list"
+msgstr "Die Kundenliste"
+
+msgid "The courier's package"
+msgstr "Das Kurierpaket"
 
 msgid "The crew secures at least $30,000."
 msgstr "Die Crew sichert mindestens $30,000."
@@ -1610,6 +1648,9 @@ msgstr "Der Bohrer klemmt! Starte ihn neu (er ist abgekühlt: jetzt langsamer)"
 msgid "The driver hit the panic button!"
 msgstr "Der Fahrer hat den Panikknopf gedrückt!"
 
+msgid "The driver's keys"
+msgstr "Die Schlüssel des Fahrers"
+
 msgid "The host ended the game."
 msgstr "Der Host hat das Spiel beendet."
 
@@ -1620,11 +1661,28 @@ msgstr ""
 msgid "The host turned us away (%s)"
 msgstr "Der Host hat uns abgewiesen (%s)"
 
+#, c-format
+msgid "The job: %s"
+msgstr "Der Auftrag: %s"
+
+#, c-format
+msgid "The job: %s %s"
+msgstr "Der Auftrag: %s %s"
+
 msgid "The lasers tripped the alarm!"
 msgstr "Die Laser haben den Alarm ausgelöst!"
 
 msgid "The manager hit the panic button!"
 msgstr "Der Geschäftsführer hat den Panikknopf gedrückt!"
+
+msgid "The manager's ledger"
+msgstr "Das Kassenbuch des Filialleiters"
+
+msgid "The marked crate"
+msgstr "Die markierte Kiste"
+
+msgid "The marked deposit box"
+msgstr "Das markierte Schließfach"
 
 msgid "The panel is on the office's back wall."
 msgstr "Das Panel ist an der Rückwand des Büros."
@@ -1634,6 +1692,9 @@ msgstr "Der Pit Boss hat den Panikknopf gedrückt!"
 
 msgid "The police arrived. The crew is busted."
 msgstr "Die Polizei ist da. Die Crew ist geschnappt."
+
+msgid "The route manifest"
+msgstr "Das Routenmanifest"
 
 #, c-format
 msgid "The saboteur (%s) left the game."
@@ -1649,6 +1710,9 @@ msgstr "Der Saboteur gewinnt. Jetzt probier es mit Freunden!"
 msgid "The teller hit the panic button!"
 msgstr "Der Kassierer hat den Panikknopf gedrückt!"
 
+msgid "The tiara"
+msgstr "Das Diadem"
+
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr "Der Trainingscoup, allein mit Bot-Crewmitgliedern (etwa 10 Minuten)"
 
@@ -1660,6 +1724,9 @@ msgstr "Der Transporter ist ohne jemanden losgefahren."
 
 msgid "The van left without the crew."
 msgstr "Der Transporter ist ohne die Crew losgefahren."
+
+msgid "The vault key card"
+msgstr "Die Tresor-Schlüsselkarte"
 
 msgid "The whole crew escapes: nobody caught or left behind."
 msgstr "Die ganze Crew entkommt: niemand gefasst oder zurückgelassen."
@@ -1893,6 +1960,9 @@ msgstr "Du kommst mit mir."
 msgid "Your cut (left behind: half)"
 msgstr "Dein Anteil (zurückgelassen: halb)"
 
+msgid "Your cut (the job wasn't done: half)"
+msgstr "Dein Anteil (Auftrag nicht erledigt: halb)"
+
 msgid "Your cut of the take"
 msgstr "Dein Anteil an der Beute"
 
@@ -1945,6 +2015,12 @@ msgstr "[Tresortür öffnet sich knirschend]"
 msgid "[{skip}] Skip this step"
 msgstr ""
 
+msgid "behind the teller counter"
+msgstr "hinter dem Schalter"
+
+msgid "break room"
+msgstr "Pausenraum"
+
 msgid "busted"
 msgstr "geschnappt"
 
@@ -1969,6 +2045,9 @@ msgstr "Fahrer"
 msgid "escaped"
 msgstr "entkommen"
 
+msgid "in the loaded truck"
+msgstr "im beladenen Transporter"
+
 msgid "left behind"
 msgstr "zurückgelassen"
 
@@ -1979,11 +2058,20 @@ msgstr "Beute ($%s)"
 msgid "manager"
 msgstr "Geschäftsführer"
 
+msgid "manager's office"
+msgstr "Büro des Geschäftsführers"
+
 msgid "mannequin"
 msgstr "Schaufensterpuppe"
 
 msgid "nothing goes on the security tapes"
 msgstr ""
+
+msgid "on the antechamber guard"
+msgstr "bei der Wache im Vorraum"
+
+msgid "outside the front door"
+msgstr "vor der Eingangstür"
 
 msgid "pit boss"
 msgstr "Pit Boss"
@@ -1995,8 +2083,20 @@ msgstr "Rang %d · %s"
 msgid "safe"
 msgstr "Safe"
 
+msgid "security office"
+msgstr "Sicherheitsbüro"
+
+msgid "stock room"
+msgstr "Lager"
+
 msgid "teller"
 msgstr "Kassierer"
+
+msgid "the gate booth"
+msgstr "das Pförtnerhäuschen"
+
+msgid "the marked display case"
+msgstr "die markierte Vitrine"
 
 msgid "the office or staff door starts unlocked"
 msgstr ""

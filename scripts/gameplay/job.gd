@@ -157,7 +157,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	var p: Node3D = heist.get_player(peer)
 	if p == null or Vector2(p.global_position.x - current.pos.x, p.global_position.z - current.pos.z).length() > ACTION_RANGE:
 		return {}
-	return {"prompt": current.get("action", "Do the job"), "time": ACTION_TIME}
+	return {"prompt": current.action, "time": ACTION_TIME}  # each action job names its own prompt
 
 
 @rpc("any_peer", "call_local", "reliable")
