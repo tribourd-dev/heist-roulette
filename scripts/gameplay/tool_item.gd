@@ -4,6 +4,24 @@ extends "res://scripts/gameplay/carryable.gd"
 ## it is: `tool_id`, a key of Tools.DEFS.
 
 var tool_id := "drill"
+## Synced. Jammer only: seconds until it can be used again (#45). It belongs to the
+## item, so handing the jammer over keeps the recharge.
+var recharge_left := 0.0
+
+
+func extra_sync() -> Array[String]:
+	return [".:recharge_left"]
+
+
+func reset() -> void:
+	super()
+	recharge_left = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if recharge_left > 0.0 and multiplayer.is_server():
+		recharge_left = maxf(0.0, recharge_left - delta)
 
 
 func pickup_prompt() -> String:

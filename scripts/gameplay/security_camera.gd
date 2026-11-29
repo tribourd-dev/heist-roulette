@@ -1,7 +1,8 @@
 extends Node3D
 ## A wall-mounted security camera that sweeps side to side. Simulated on the
 ## host. Seeing a player for long enough raises the alarm. Turned off from the
-## security panel in the office.
+## security panel in the office, or blinded for a while by the signal jammer
+## (jam(), #45). Joins group "security_cameras".
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -16,6 +17,8 @@ var base_yaw := 0.0
 
 # Synced
 var suspicion := 0.0
+## Seconds left blinded by the jammer (0 = working).
+var jammed_left := 0.0
 
 var _t := 0.0
 var _head: Node3D
@@ -25,6 +28,7 @@ var _led_mat: StandardMaterial3D
 
 
 func _ready() -> void:
+	add_to_group("security_cameras")
 	rotation.y = base_yaw
 
 	var mount := MeshInstance3D.new()
@@ -66,17 +70,28 @@ func _ready() -> void:
 	_light.light_energy = 2.0
 	_head.add_child(_light)
 
-	NetUtil.add_sync(self, [".:rotation", ".:suspicion"])
+	NetUtil.add_sync(self, [".:rotation", ".:suspicion", ".:jammed_left"])
 
 
 func reset() -> void:
 	_t = 0.0
 	suspicion = 0.0
+	jammed_left = 0.0
 	rotation.y = base_yaw
 
 
+## Host: blind this camera for `seconds` (light off, can't spot anyone).
+func jam(seconds: float) -> void:
+	jammed_left = maxf(jammed_left, seconds)
+	suspicion = 0.0
+
+
+func is_jammed() -> bool:
+	return jammed_left > 0.0
+
+
 func _process(_delta: float) -> void:
-	var on: bool = heist != null and heist.cameras_on
+	var on: bool = heist != null and heist.cameras_on and not is_jammed()
 	_light.visible = on
 	var alert: bool = heist != null and (heist.is_alarm() or suspicion > 0.3)
 	_light.light_color = Color(1, 0.3, 0.3) if alert else Color(0.75, 0.85, 1.0)
@@ -88,8 +103,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	rotation.y = base_yaw + deg_to_rad(SWEEP) * sin(_t * SWEEP_SPEED)
+	if jammed_left > 0.0:
+		jammed_left = maxf(0.0, jammed_left - delta)
 
-	if not heist.cameras_on or heist.is_alarm():
+	if not heist.cameras_on or heist.is_alarm() or is_jammed():
 		suspicion = 0.0
 		return
 	var seen := _seen_player()

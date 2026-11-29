@@ -1,0 +1,142 @@
+class_name Jammer
+extends Node
+## The signal jammer (van tools spec, #45): hold E for USE_TIME while looking at a
+## security camera to blind it for JAM_TIME; then the jammer recharges for
+## RECHARGE seconds. The recharge lives on the item (tool_item.recharge_left), so
+## handing the jammer over keeps it.
+##
+## Cameras hang 3 m up, out of the player's 2.6 m interact ray, so targeting is
+## this node's own check (aim_target): the nearest camera within RANGE and within
+## HALF_ANGLE of where you look, with no wall in between. player.gd asks every
+## provider that has aim_target() when its own ray finds nothing.
+##
+## An interaction provider in main.tscn, outside any level: it finds the level
+## (group "heist") and the cameras (group "security_cameras").
+
+const USE_TIME := 1.0
+const JAM_TIME := 30.0
+const RECHARGE := 60.0
+const RANGE := 8.0
+const HALF_ANGLE := 15.0
+## The host re-checks range with a little slack for lag and the camera's sweep.
+const HOST_RANGE_SLACK := 1.5
+
+## The level (heist.gd). Found by group if not set (tests set it).
+var heist: Node
+
+
+func _ready() -> void:
+	add_to_group("interaction_providers")
+
+
+# --- Targeting --------------------------------------------------------------------
+
+## Pure: the name of the camera to jam from `eye` looking along `forward`, or "".
+## cams: [[name, position], ...]. blocked(from, to) -> true if a wall is in between.
+static func pick_target(eye: Vector3, forward: Vector3, cams: Array, blocked: Callable) -> String:
+	var best := ""
+	var best_dist := INF
+	for c in cams:
+		var to: Vector3 = c[1] - eye
+		var dist := to.length()
+		if dist > RANGE or dist >= best_dist:
+			continue
+		if rad_to_deg(forward.angle_to(to)) > HALF_ANGLE:
+			continue
+		if blocked.call(eye, c[1]):
+			continue
+		best = c[0]
+		best_dist = dist
+	return best
+
+
+## player.gd: an out-of-reach target for `peer` looking from `eye` along `forward`.
+## "camera:<name>" when they hold the jammer and look at a camera, else "".
+func aim_target(peer: int, eye: Vector3, forward: Vector3) -> String:
+	var lvl := _level()
+	if lvl == null or not lvl.is_active() or lvl.carried_tool(peer) != "jammer":
+		return ""
+	var cam_name := pick_target(eye, forward, _camera_list(), _wall_between)
+	return "camera:" + cam_name if cam_name != "" else ""
+
+
+# --- Interaction provider ------------------------------------------------------------
+
+func get_interaction(target: String, peer: int) -> Dictionary:
+	if not target.begins_with("camera:"):
+		return {}
+	var lvl := _level()
+	if lvl == null or not lvl.is_active() or lvl.carried_tool(peer) != "jammer":
+		return {}
+	var cam := _camera(target.substr(7))
+	if cam == null:
+		return {}
+	var item = lvl.carried_item(peer)
+	if item.recharge_left > 0.0:
+		return {"prompt": "Jammer recharging (%d s)" % ceili(item.recharge_left), "info_only": true}
+	if cam.is_jammed():
+		return {"prompt": "Camera jammed (%d s)" % ceili(cam.jammed_left), "info_only": true}
+	return {"prompt": "Jam this camera", "time": USE_TIME}
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_interact(target: String) -> void:
+	if not multiplayer.is_server() or not target.begins_with("camera:"):
+		return
+	var peer := multiplayer.get_remote_sender_id()
+	if peer == 0:
+		peer = multiplayer.get_unique_id()
+	var lvl := _level()
+	var cam := _camera(target.substr(7))
+	var p: Node3D = lvl.get_player(peer) if lvl != null else null
+	if cam == null or p == null:
+		return
+	var eye := p.global_position + Vector3(0, 1.6, 0)
+	var cam_pos: Vector3 = cam.get_node("Head").global_position
+	if eye.distance_to(cam_pos) > RANGE + HOST_RANGE_SLACK or _wall_between(eye, cam_pos):
+		return
+	_jam(peer, str(cam.name))
+
+
+## Host: `peer` jams camera `cam_name`, if they hold a charged jammer.
+func _jam(peer: int, cam_name: String) -> void:
+	var lvl := _level()
+	var cam := _camera(cam_name)
+	if lvl == null or cam == null or not lvl.is_active() or lvl.carried_tool(peer) != "jammer":
+		return
+	var item = lvl.carried_item(peer)
+	if item.recharge_left > 0.0 or cam.is_jammed():
+		return
+	cam.jam(JAM_TIME)
+	item.recharge_left = RECHARGE
+	print("[jammer] %s jammed" % cam_name)
+	lvl.heist_event.emit("camera_jammed", {"by": peer, "camera": cam_name})
+
+
+# --- Helpers ---------------------------------------------------------------------------
+
+func _level() -> Node:
+	if heist == null:
+		heist = get_tree().get_first_node_in_group("heist")
+	return heist
+
+
+func _camera(cam_name: String) -> Node:
+	for c in get_tree().get_nodes_in_group("security_cameras"):
+		if str(c.name) == cam_name:
+			return c
+	return null
+
+
+func _camera_list() -> Array:
+	var out := []
+	for c in get_tree().get_nodes_in_group("security_cameras"):
+		out.append([str(c.name), c.get_node("Head").global_position])
+	return out
+
+
+func _wall_between(from: Vector3, to: Vector3) -> bool:
+	var space := get_viewport().get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	# The camera's own mount isn't on layer 1, so any hit short of it is a wall.
+	return not hit.is_empty() and hit.position.distance_to(to) > 0.3

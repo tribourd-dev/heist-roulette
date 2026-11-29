@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/role_card.tscn" id="9_role_card"]
 [ext_resource type="Script" path="res://scripts/gameplay/objective_tracker.gd" id="10_tracker"]
 [ext_resource type="Script" path="res://scripts/gameplay/heist_log.gd" id="11_heist_log"]
+[ext_resource type="Script" path="res://scripts/gameplay/jammer.gd" id="12_jammer"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -35,6 +36,9 @@ transform = Transform3D(1, 0, 0, 0, 0.863, 0.505, 0, -0.505, 0.863, 0, 14, 16)
 fov = 60.0
 
 [node name="Level" parent="." instance=ExtResource("3_level")]
+
+[node name="Jammer" type="Node" parent="."]
+script = ExtResource("12_jammer")
 
 [node name="Restraints" type="Node" parent="."]
 script = ExtResource("7_restraints")
