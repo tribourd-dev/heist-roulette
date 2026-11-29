@@ -17,6 +17,14 @@ Shared, reviewed project config for everyone's Claude. Personal settings stay in
 | `performance` | Frame budgets, `--perf` measurements |
 | `playtest-automation` | Dev runs, smoke/soak tests, metric summaries |
 | `qa-reviewer` | Independent read-only review before merge |
+| `game-designer` | Loops, rules, objectives, acceptance criteria |
+| `technical-architect` | Module boundaries, sync patterns, migrations, tech debt |
+| `animation-engineer` | Procedural motion now; AnimationTree once rigs exist |
+| `ui-ux` | HUD, menus, prompts, readability, accessibility |
+| `security-dependency-reviewer` | Read-only vetting of addons, MCPs, skills, exports |
+| `release-engineer` | Exports, versioning, build ids, export validation |
+
+Use two or three per task, never all at once.
 
 Process skills (brainstorming, plans, TDD, debugging, code review, verification) come from the `superpowers` plugin, so they aren't duplicated here.
 
@@ -30,6 +38,8 @@ Process skills (brainstorming, plans, TDD, debugging, code review, verification)
 
 Copied unmodified. We checked them for shell, network and settings instructions and found only documentation links.
 
+Project-specific skills (written for this repo, 2026-11-29): `existing-system-preservation`, `godot-runtime-playtesting`, `gameplay-regression-testing`, `npc-behavior-debugging`, `physics-interaction-validation`, `mission-softlock-detection`, `level-validation`, `game-feel-evaluation`, `performance-benchmarking`, `independent-gameplay-criticism`, `asset-requirement-reporting`, `save-compatibility-testing`.
+
 Considered and **not** taken:
 - Claude-Code-Game-Studios: its `settings.json`, 15 hooks and scripts would override our workflow, and its skills run shell helpers on load.
 - claude-game-skills: web games only, and it has a bot-detection-dodging scraper.
@@ -38,4 +48,4 @@ Considered and **not** taken:
 
 ## Godot MCP (optional, per person)
 
-We recommend `godot-mcp-runtime` (MIT) for screenshots, input simulation and profiling against a running game. It's a per-user install: it is **not** in this repo's config. It temporarily adds an autoload to `project.godot`: never commit that, and stop it before running `tools/check.sh`.
+We recommend `godot-mcp-runtime` (MIT) for screenshots, input simulation and profiling against a running game. It's a per-user install: it is **not** in this repo's config. It temporarily adds an autoload to `project.godot`: never commit that, and stop it before running `tools/check.sh`. Install with `claude mcp add godot --scope local -e GODOT_PATH=<godot.exe> -- npx -y godot-mcp-runtime@4.0.1` and **restart Claude Code**. Nothing in the repo needs it: the in-repo scenario harness (`--scenario`, `tools/playtest.sh`) drives the game with real input on CI. Full evaluation: `docs/DEPENDENCIES.md`.

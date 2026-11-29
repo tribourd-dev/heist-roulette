@@ -44,6 +44,9 @@ jobs:
       - name: Set up Godot and import project
         run: bash tools/setup.sh
 
+      - name: Install GDScript lint (gdtoolkit, pinned)
+        run: pipx install gdtoolkit==4.5.0
+
       - name: Unit tests + multiplayer smoke test
         run: bash tools/check.sh
 

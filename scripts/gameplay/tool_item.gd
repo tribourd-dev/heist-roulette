@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 		return
 	var mine := carried_by != 0 and carried_by == multiplayer.get_unique_id()
 	var look: Dictionary = Unlocks.tool_skin_look(Profile.data.get("equipped", {}).get("tool_skins", []), tool_id) if mine else {}
-	if look.is_empty() == not _skinned:
+	if look.is_empty() == (not _skinned):
 		return
 	_skinned = not look.is_empty()
 	_mat.albedo_color = look.get("color", Tools.color_of(tool_id))

@@ -1,6 +1,6 @@
 # Dependencies
 
-> Everything the project runs on or was built with, with its version, licence and why it's here. Phase 2 extends this with the MCP and framework evaluations. Rule: verify the Godot version, licence, install scripts and permissions **before** adding anything; pin versions; document rollback.
+> Everything the project runs on or was built with, with its version, licence and why it's here. The Phase 2 evaluation matrix is below. Rule: verify the Godot version, licence, install scripts and permissions **before** adding anything; pin versions; document rollback.
 
 ## Runtime and engine
 
@@ -19,6 +19,7 @@
 | Git LFS | — | Asset storage | — | Required for `assets/` | `tools/check_assets.sh` |
 | Python 3 | any 3.x | `tools/i18n/extract.py` | — | System | Text extraction and checks |
 | ffmpeg | any | `tools/check_audio.sh` | — | Optional | Loudness warnings only |
+| gdtoolkit (`gdlint`) | 4.5.0, pinned (`pip install gdtoolkit==4.5.0`) | Lint (`tools/lint.sh`, `gdlintrc`) | MIT | Installed per user; CI installs it | Pure Python (lark, docopt-ng, pyyaml, radon). Catches parse errors and naming; style rules off. `gdformat` deliberately **not** applied (68 files would change for cosmetics only) |
 | GitHub Actions | — | CI (`ci.yml`, `export.yml`, `sentry-check.yml`) | — | Active | Runs `tools/check.sh` |
 
 ## Claude Code tooling (development only, not shipped)
@@ -32,7 +33,61 @@
 | Donchitos/Claude-Code-Game-Studios | — | — | MIT | **Rejected** (as an install) | Its settings.json and 15 hooks would replace our workflow, and its skills run shell helpers on load. Patterns only |
 | Xyloforge/claude-game-skills | — | — | MIT | **Rejected** | Web games only; includes a scraper that dodges bot detection |
 | bindaksu/gamedev-skills | — | — | MIT | **Rejected** | Overlaps superpowers; mobile and live-service focus |
-| Godot MCP (`godot-mcp-runtime` recommended) | — | Per-user MCP | MIT | **Not installed** | Evaluated in Phase 2. It would temporarily edit `project.godot`, so it must never be committed |
+
+## Phase 2 evaluation matrix (2026-11-29)
+
+Each was checked on GitHub for existence, licence and last activity. Installed means present in this repo or the CI image. Kinds: **R** runtime dependency, **D** development tool, **Ref** reference only.
+
+### Godot MCP and runtime tools
+
+| Repository | Purpose | Version | Status | Compatibility | Licence | Kind | Reason |
+|---|---|---|---|---|---|---|---|
+| Erodenn/godot-mcp-runtime | Runtime MCP: launch, input, screenshots, scene tree, profiling | 4.0.1 (reviewed) | **Recommended, not installed** | Godot 4.x; Node 18+ | MIT | D (per user) | The most complete runtime option. It injects an autoload into `project.godot` while running, so it must stay a per-user install and never be committed. Install: `claude mcp add godot --scope local -e GODOT_PATH=<godot.exe> -- npx -y godot-mcp-runtime@4.0.1`, then **restart Claude Code**. Our in-repo scenario harness (Phase 3) covers the same needs deterministically on CI, so nothing depends on it |
+| Coding-Solo/godot-mcp | Editor MCP: run project, debug output, create scenes | latest 2026-04 | Rejected | Godot 4.x | MIT | — | Popular, but editor-side only: no runtime input or screenshots. Would conflict with the runtime MCP (two servers) |
+| Tann2019/godot-mcp-server | MCP server | — | Rejected | Unverified | MIT | — | 1 star, unproven |
+| evangelato/godot-mcp | MCP server | — | Rejected | Unverified | **No licence** | — | Can't be used without a licence |
+| WASDEngine/WASD-Engine | Engine / tooling | — | Rejected | Not Godot-compatible as a plugin | GPL-3.0 | — | GPL would bind our distribution; overlaps the engine |
+
+### Gameplay frameworks
+
+| Repository | Purpose | Status | Licence | Kind | Reason |
+|---|---|---|---|---|---|
+| OvercastInteractive/OI-Cogito (a fork of COGITO) | Immersive-sim template: interaction, carry, doors, inventory | Reference | MIT | Ref | Single-player template with its own player and interaction system; integrating it would replace ours. Patterns used in Phase 5 (interactable components, carry/throw feel). The fork is 1 star and stale since 2024 |
+| limbonaut/limboai | Behaviour trees and HSMs (C++ module / GDExtension) | Reference (Phase 6 decision) | MIT | Ref | Actively maintained. A binary GDExtension pinned to Godot versions; our guards and civilians are tested hand-written FSMs. Phase 6 adopts its ideas (blackboard, utility) without the binary |
+| nathanhoad/godot_dialogue_manager | Branching dialogue | Rejected for now | MIT | — | We have barks and captions, no branching dialogue. Revisit if one is designed |
+| the-dunk/Godot-Destruction | Pre-fractured mesh destruction | Reference | MIT | Ref | Needs fractured art we don't have; a simple breakable-prop component covers greybox needs |
+| Stand43/godot_breakable_glass_custom | Breakable glass | Reference | MIT | Ref | The jewelry display cases already shatter; glass art comes later |
+| Whimfoome/godot-FirstPersonStarter | FPS controller | Reference | MIT | Ref | Stale since 2024; our controller is networked and tested. Head bob and landing ideas used in Phase 5 |
+| foxssake/netfox | Rollback / lag-compensated networking | Rejected | MIT | — | Multiplayer *is* the direction, but our host-authoritative co-op sync works and is tested (smoke + session checks); rollback adds complexity a co-op stealth game doesn't need |
+
+### Level design, audio, menus
+
+| Repository | Purpose | Status | Licence | Kind | Reason |
+|---|---|---|---|---|---|
+| blackears/cyclopsLevelBuilder | In-editor block level building | Rejected | MIT | — | Our levels are built in code with seeded variants and mirroring; an editor-built level format would fork the pipeline |
+| func-godot/func_godot_plugin | TrenchBroom map import | Rejected | MIT | — | Needs TrenchBroom and a .map workflow; same reason |
+| claudehohl/SpatialAudio3D | Raycast reverb and occlusion | Reference (Phase 8) | MIT | Ref | Its idea (a few raycasts for occlusion) is implemented natively in Phase 8 instead of adding a per-emitter node |
+| Maaack/Godot-Menus-Template | Menus, settings, loading screens | Reference | MIT | Ref | Our menus, settings and accessibility already exist; patterns only |
+
+### Testing and code quality
+
+| Repository | Purpose | Status | Licence | Kind | Reason |
+|---|---|---|---|---|---|
+| bitwes/Gut | Unit tests | **Installed** (9.7.1, vendored) | MIT (LICENSE.md) | D | The primary framework: about 700 tests |
+| godot-gdunit-labs/gdUnit4 | Unit tests | Rejected | MIT | — | A second framework would split the suite |
+| godot-gdunit-labs/gdUnit4-action | CI action for gdUnit4 | Rejected | MIT | — | Goes with gdUnit4 |
+| DmitriySalnikov/godot_debug_draw_3d | Debug drawing | Rejected | MIT (binaries) | — | A binary GDExtension; the Phase 3 overlay uses native `ImmediateMesh` and labels, which needs no binary or export exclusion |
+| Scony/godot-gdscript-toolkit | Lint, format | **Installed** (4.5.0) | MIT | D | See above: lint in `tools/check.sh` and CI |
+
+### Reference libraries (not imported)
+
+| Source | Use |
+|---|---|
+| godotengine/godot-demo-projects (MIT) | Look up official examples (3D, navigation, physics) when implementing |
+| Calinou/awesome-godot (CC0) | Discovery list; anything found goes through this vetting first |
+| godotengine/godot-docs, docs.godotengine.org/en/stable | The documentation for the installed version (4.7) |
+
+**Rollback for Phase 2:** delete `tools/lint.sh` and `gdlintrc` and revert their lines in `tools/check.sh` and `ci.yml`; the agents and skills are plain Markdown under `.claude/`.
 
 ## Rollback
 

@@ -117,8 +117,7 @@ func update_body(result_text: String, players: Array) -> void:
 	if not _payout.is_empty():
 		lines.append("")
 		lines.append_array(format_payout(_payout))
-	_body.text = "
-".join(lines)
+	_body.text = "\n".join(lines)
 
 
 ## The payout summary: each line, the total, XP and rank. Pure.

@@ -15,6 +15,11 @@ if ! "$(python_bin)" "$TOOLS/i18n/extract.py" --check; then
 	echo "CHECK FAILED: localisation"; exit 1
 fi
 
+echo "== GDScript lint (tools/lint.sh)"
+if ! "$TOOLS/lint.sh"; then
+	echo "CHECK FAILED: lint"; exit 1
+fi
+
 echo "== Unit tests (tools/test.sh)"
 if ! "$TOOLS/test.sh"; then
 	echo "CHECK FAILED: unit tests"; exit 1
