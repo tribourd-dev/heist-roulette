@@ -49,6 +49,8 @@ func _ready() -> void:
 		roles.payout_received.connect(_results.set_payout)
 	_spectator_cam.players_root = _players
 	Network.apply_dev_args()
+	if Network.dev_perf > 0.0:
+		PerfProbe.start(self, Network.dev_perf)  # (#97)
 
 
 # --- Mouse / pause ---------------------------------------------------------------

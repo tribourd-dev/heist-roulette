@@ -36,6 +36,7 @@ const PROTOCOL_VERSION := 1
 ##   --start-heist     (host) skip staging: start the heist as soon as you're hosting
 ##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
 ##   --dev-tools-run   (host) scripted run through every tool path and the teller route (implies --start-heist)
+##   --perf=SECONDS    sample frame/process/physics times and print a summary (#97)
 ##   --tutorial        host the solo tutorial (practice warehouse, 3 bots)
 ##   --dev-tutorial-run  play the whole tutorial headless and print each step
 ##   --seed=N          (host) layout seed (0 = the original layout; odd = mirrored)
@@ -86,6 +87,8 @@ var bot_sender := 0
 ## From --tutorial / --dev-tutorial-run (#152).
 var dev_tutorial := false
 var dev_tutorial_run := false
+## From --perf: seconds to sample performance for (#97), or 0.
+var dev_perf := 0.0
 
 var _in_session := false
 ## Steam names seen this session (peer id -> name), so someone who left is
@@ -231,7 +234,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false, "demo": false, "perf": 0.0}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -258,6 +261,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-tools-run":
 			result.tools_run = true
 			result.start_heist = true
+		elif arg.begins_with("--perf="):
+			result.perf = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--tutorial":
 			result.tutorial = true
 			result.host = true
@@ -311,6 +316,7 @@ func apply_dev_args() -> void:
 	dev_seed = args.seed
 	dev_tutorial = args.tutorial
 	dev_tutorial_run = args.tutorial_run
+	dev_perf = args.perf
 	dev_start_heist = args.start_heist
 	dev_start_heist_in = args.start_heist_in
 	dev_saboteur = args.saboteur
