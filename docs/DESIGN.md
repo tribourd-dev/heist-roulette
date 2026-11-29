@@ -133,6 +133,9 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - **The break room** is the hostage area.
   - **Variants**: which truck is loaded × 2 guard routes × mirror. Hard adds an office guard.
   - `--dev-tools-run --level=depot` runs it.
+- **Objectives**: 29 in all (15 loyal, 14 chaos), each judged from heist events in `objective_tracker.gd`.
+  - New events for them: `van_left`, `tool_taken`, `witnessed` (a civilian's meter passes half), `truck_opened.tool`, and `hostage_bonus.civilian`.
+  - Each level's `objective_ids()` offers only what its layout makes possible, and a test checks every level can deal 4 loyal + 4 chaos.
 - **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
 ## 6. Progression (meta)

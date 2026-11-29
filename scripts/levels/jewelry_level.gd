@@ -65,7 +65,7 @@ func brief() -> Array[String]:
 func objective_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for id in super.objective_ids():
-		if not id in ["vault_cracker", "drawer_thief"]:
+		if not id in ["vault_cracker", "drawer_thief", "card_shark", "dispatcher", "wrong_truck"]:
 			ids.append(id)
 	return ids
 

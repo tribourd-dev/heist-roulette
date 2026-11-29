@@ -26,9 +26,10 @@ func _offer(peer: int) -> Dictionary:
 
 
 func _use(peer: int) -> void:
-	if heist.carried_tool(peer) == "drill":
+	var tool: String = heist.carried_tool(peer)
+	if tool == "drill":
 		heist.make_noise(global_position, NOISE_RADIUS)
-	heist.heist_event.emit("truck_opened", {"by": peer, "truck": interact_id, "empty": not loaded})
+	heist.heist_event.emit("truck_opened", {"by": peer, "truck": interact_id, "empty": not loaded, "tool": tool})
 	_open()
 
 
@@ -37,5 +38,5 @@ func open_by_keyholder(by: int) -> void:
 	if not multiplayer.is_server() or open or not heist.is_active():
 		return
 	heist.heist_event.emit("keyholder_opened", {"by": by, "door": interact_id})
-	heist.heist_event.emit("truck_opened", {"by": by, "truck": interact_id, "empty": not loaded})
+	heist.heist_event.emit("truck_opened", {"by": by, "truck": interact_id, "empty": not loaded, "tool": ""})
 	_open()

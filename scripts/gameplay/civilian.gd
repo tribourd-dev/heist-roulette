@@ -55,6 +55,7 @@ var _agent: NavigationAgent3D
 var _body: MeshInstance3D
 var _label: Label3D
 var _rng := RandomNumberGenerator.new()
+var _noticed: Array[int] = []  # host: crew members this civilian has half-noticed
 
 
 func _ready() -> void:
@@ -112,6 +113,7 @@ func reset() -> void:
 	cstate = CState.IDLE
 	witness = 0.0
 	reporting_on = 0
+	_noticed.clear()
 	_wp = 0
 	_pause = 0.0
 
@@ -192,6 +194,9 @@ func _think(delta: float, seen: int) -> void:
 				cstate = CState.WITNESS
 				reporting_on = seen
 				witness = minf(1.0, witness + delta / witness_time())
+				if witness >= 0.5 and not seen in _noticed:  # once per crew member per heist
+					_noticed.append(seen)
+					heist.heist_event.emit("witnessed", {"civilian": str(name), "on": seen})
 				_face(heist.get_player(seen).global_position, delta)
 				if witness >= 1.0:
 					cstate = CState.RUN

@@ -83,7 +83,7 @@ func test_spreader_is_quiet() -> void:
 	assert_true(t.open)
 	for b in t.locked_bags:
 		assert_true(b.is_pickable())
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["truck_opened", {"by": _id(), "truck": t.interact_id, "empty": false}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["truck_opened", {"by": _id(), "truck": t.interact_id, "empty": false, "tool": "spreader"}])
 
 
 func test_drill_is_loud_and_empty_trucks_say_so() -> void:
@@ -95,7 +95,7 @@ func test_drill_is_loud_and_empty_trucks_say_so() -> void:
 	empty.request_interact(empty.interact_id)
 	assert_true(empty.open)
 	assert_true(heist._guards[2].is_investigating(), "drilling a lock is loud")
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["truck_opened", {"by": _id(), "truck": empty.interact_id, "empty": true}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["truck_opened", {"by": _id(), "truck": empty.interact_id, "empty": true, "tool": "drill"}])
 
 
 func test_driver_opens_his_truck() -> void:

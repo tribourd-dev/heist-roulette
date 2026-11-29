@@ -26,11 +26,11 @@ const BRIEF: Array[String] = [
 var teller: Node3D
 
 
-## Every objective but the Jewelry Store's.
+## Every objective the bank makes possible (no cases, safe, keycards or trucks).
 func objective_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for id in super.objective_ids():
-		if not id in ["jewel_runner", "case_smasher"]:
+		if not id in ["jewel_runner", "case_smasher", "safecracker", "card_shark", "dispatcher", "wrong_truck"]:
 			ids.append(id)
 	return ids
 
