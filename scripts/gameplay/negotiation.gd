@@ -72,8 +72,8 @@ func banner_lines() -> PackedStringArray:
 
 
 func _physics_process(delta: float) -> void:
-	if heist == null or not multiplayer.is_server() or not enabled() or not heist.is_alarm():
-		return
+	if heist == null or not multiplayer.is_server() or not enabled() or not heist.is_alarm() or heist.is_assault():
+		return  # once the police storm in (#226) there's nobody left to negotiate with
 	step(delta)
 
 

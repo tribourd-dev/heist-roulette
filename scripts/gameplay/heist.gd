@@ -21,7 +21,8 @@ signal heist_ended(outcome: Dictionary)
 ## during the heist (e.g. who tripped the alarm stays secret until the reveal).
 signal heist_event(kind: String, data: Dictionary)
 
-enum State { STAGING, CASING, ALARM, ESCAPED, FAILED }
+## ASSAULT (#226): overtime after the police timer, last so saved numbers stay put.
+enum State { STAGING, CASING, ALARM, ESCAPED, FAILED, ASSAULT }
 
 const NetUtil := preload("res://scripts/net_util.gd")
 const ToolScript := preload("res://scripts/gameplay/tool_item.gd")
@@ -66,6 +67,8 @@ const SPAWN_POINTS: Array[Vector3] = [
 # --- Synced state (host -> everyone) -----------------------------------------
 var state: int = State.STAGING
 var time_left := POLICE_TIME  # reset to police_time() for the tier
+## Synced: seconds left in the police assault (#226); 0 outside it.
+var assault_left := 0.0
 var cameras_on := true
 var vault_open := false
 var office_door_open := false
@@ -144,7 +147,7 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
-	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
+	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:assault_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
@@ -154,7 +157,7 @@ func _ready() -> void:
 
 ## True while the heist is running (guards, cameras and heist actions are live).
 func is_active() -> bool:
-	return state == State.CASING or state == State.ALARM
+	return state == State.CASING or state == State.ALARM or state == State.ASSAULT
 
 
 func is_staging() -> bool:
@@ -166,8 +169,20 @@ func can_move() -> bool:
 	return state == State.STAGING or is_active()
 
 
+## True in the alarm and in the police assault that follows it (#226).
 func is_alarm() -> bool:
-	return state == State.ALARM
+	return state == State.ALARM or state == State.ASSAULT
+
+
+## The police assault (#226): overtime after the police timer ran out.
+func is_assault() -> bool:
+	return state == State.ASSAULT
+
+
+## Does running out of police time start an assault here? Not in the tutorial
+## or the practice warehouse, where it fails as before.
+func assault_enabled() -> bool:
+	return level_id != "training" and not Network.dev_tutorial
 
 
 func is_cuffed(id: int) -> bool:
@@ -526,7 +541,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
 		return {"prompt": prompt, "time": PANEL_HACK_TIME}
 	if target == "van":
-		if cash <= 0:
+		if cash <= 0 and not is_assault():  # overtime: leaving with nothing is a way out (#226)
 			# Otherwise the saboteur could end the heist in the first second.
 			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
 		# The alarm is ringing: the driver has the engine running (K10). The
@@ -615,7 +630,7 @@ func request_interact(target: String) -> void:
 	elif target == "van":
 		if is_staging():
 			start_heist()
-		elif cash > 0:
+		elif cash > 0 or is_assault():
 			heist_event.emit("van_left", {"by": sender})
 			_escape()
 	elif _item_for_target(target) != null:
@@ -933,6 +948,7 @@ func start_heist() -> void:
 func reset_state() -> void:
 	state = State.STAGING
 	time_left = police_time()
+	assault_left = 0.0
 	cameras_on = true
 	vault_open = false
 	office_door_open = false
@@ -1015,7 +1031,16 @@ func _physics_process(delta: float) -> void:
 	if state == State.ALARM:
 		time_left = maxf(0.0, time_left - delta)
 		if time_left <= 0.0:
-			_end(State.FAILED, I18n.pack("The police arrived. The crew is busted."))
+			if assault_enabled():
+				_start_assault()
+			else:
+				_end(State.FAILED, I18n.pack("The police arrived. The crew is busted."))
+				return
+	elif state == State.ASSAULT:
+		assault_left = maxf(0.0, assault_left - delta)
+		if assault_left <= 0.0:
+			heist_event.emit("assault_sealed", {})
+			_end(State.FAILED, I18n.pack("SWAT sealed the building. The crew is busted."))
 			return
 
 	for item in _items:
@@ -1035,6 +1060,15 @@ func _physics_process(delta: float) -> void:
 			crew_free += 1
 	if not get_players().is_empty() and crew_free == 0:
 		_end(State.FAILED, I18n.pack("The whole crew got caught or tied up."))
+
+
+## Host: the police timer ran out: they storm the building (#226).
+func _start_assault() -> void:
+	state = State.ASSAULT
+	time_left = 0.0
+	assault_left = float(Difficulty.value(difficulty, "assault"))
+	print("[heist] ASSAULT: the police are storming the building (%d s)" % int(assault_left))
+	heist_event.emit("assault_started", {})
 
 
 func _escape() -> void:

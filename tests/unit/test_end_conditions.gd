@@ -146,7 +146,9 @@ func test_police_timeout_with_saboteur_is_saboteur_win() -> void:
 	watch_signals(heist)
 	heist.raise_alarm("test")
 	heist.time_left = 0.0
-	heist._physics_process(0.016)
+	heist._physics_process(0.016)  # the police storm in (#226)...
+	heist.assault_left = 0.0
+	heist._physics_process(0.016)  # ...and seal the building: the saboteur's win
 	assert_eq(get_signal_parameters(heist, "heist_ended")[0].winner, "saboteur")
 
 

@@ -366,8 +366,8 @@ func _step_drags(delta: float) -> void:
 
 ## While the police are coming: tied civilians in the hostage area buy time.
 func _step_area() -> void:
-	if not heist.is_alarm():
-		return
+	if not heist.is_alarm() or heist.is_assault():
+		return  # no time bought back once the police storm in (#226)
 	for civ in heist.get_civilians():
 		if not is_instance_valid(civ) or civ.cstate != Civilian.CState.TIED:
 			continue

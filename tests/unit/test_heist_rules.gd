@@ -52,7 +52,9 @@ func test_heist_ended_signal_carries_outcome() -> void:
 	watch_signals(heist)
 	heist.raise_alarm("test")
 	heist.time_left = 0.0
-	heist._physics_process(0.016)
+	heist._physics_process(0.016)  # the police assault starts (#226)
+	heist.assault_left = 0.0
+	heist._physics_process(0.016)  # and seals the building
 	assert_eq(heist.state, HeistScript.State.FAILED)
 	assert_signal_emitted(heist, "heist_ended")
 	var outcome: Dictionary = get_signal_parameters(heist, "heist_ended")[0]
