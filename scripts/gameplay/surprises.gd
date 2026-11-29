@@ -123,5 +123,5 @@ func guard_focus() -> float:
 func banner_lines() -> PackedStringArray:
 	var out := PackedStringArray()
 	if active != "" and heist != null and heist.is_active():
-		out.append(tr(DEFS[active].text) + "  (%d s)" % int(ceil(left)))
+		out.append(tr(DEFS[active].text) + "  (%d s)" % int(ceil(left)))  # i18n-ignore (a number)
 	return out
