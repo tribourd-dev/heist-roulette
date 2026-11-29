@@ -19,6 +19,9 @@ const DEFAULT_PORT := 7777
 ## dev_saboteur value when --saboteur isn't given (-1 means "none").
 const NOT_FORCED := -2
 const MAX_PLAYERS := 4
+## Bump whenever RPC signatures or synced properties change: peers on different
+## versions can't play together (checked in SteamPeer's handshake and lobby data).
+const PROTOCOL_VERSION := 1
 
 ## Dev/test flags, set from command-line user args (after `--`):
 ##   --host            start hosting immediately

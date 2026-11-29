@@ -6,6 +6,10 @@ extends RefCounted
 ## Several fakes share a Hub, one per simulated Steam user: messages sent with
 ## sendMessageToUser land in the receiver's inbox.
 
+## Like GodotSteam's: someone wants to start a Steam Networking Messages session.
+signal network_messages_session_request(remote_steam_id: int)
+
+
 class Hub:
 	extends RefCounted
 	var users := {}  # steam id -> fake
@@ -21,6 +25,7 @@ var init_calls: Array = []  # [app_id, embed_callbacks] per call
 var friend_names := {}  # steam id -> name
 var inbox := {}  # channel -> Array[Dictionary]
 var sent: Array = []  # every sendMessageToUser call, for assertions
+var accepted: Array = []  # acceptSessionWithUser calls
 
 
 func _init(the_hub: Hub, id: int, name := "Player") -> void:
@@ -74,3 +79,8 @@ func receiveMessagesOnChannel(channel: int, max_messages: int) -> Array:
 	var out := q.slice(0, max_messages)
 	inbox[channel] = q.slice(max_messages)
 	return out
+
+
+func acceptSessionWithUser(remote_steam_id: int) -> bool:
+	accepted.append(remote_steam_id)
+	return true

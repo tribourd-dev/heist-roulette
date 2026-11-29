@@ -24,6 +24,9 @@ signal lobby_created(lobby_id: int)
 signal lobby_joined(lobby_id: int, ok: bool, reason: String)
 signal join_requested(lobby_id: int)
 signal lobby_members_changed(lobby_id: int)
+## A Steam user wants to open a Steam Networking Messages session with us. Steam
+## drops their messages until someone calls accept_session() (SteamPeer decides).
+signal session_requested(steam_id: int)
 
 var available := false
 var unavailable_reason := ""
@@ -38,9 +41,13 @@ func _ready() -> void:
 
 ## Use `api` as the Steam object (the real singleton, a fake, or null for none).
 func use_steam(api: Object) -> void:
+	if _steam != null and _steam.has_signal("network_messages_session_request") 			and _steam.is_connected("network_messages_session_request", _on_session_request):
+		_steam.disconnect("network_messages_session_request", _on_session_request)
 	_steam = api
 	_initialised = false
 	_refresh_availability()
+	if _steam != null and _steam.has_signal("network_messages_session_request"):
+		_steam.connect("network_messages_session_request", _on_session_request)
 
 
 ## Start Steam if it isn't yet. Returns whether Steam is usable.
@@ -101,7 +108,18 @@ func receive_messages(channel: int, max_count: int) -> Array[Dictionary]:
 	return out
 
 
+## Let `steam_id`'s messages through (answer to session_requested).
+func accept_session(steam_id: int) -> void:
+	if ensure_init():
+		_steam.acceptSessionWithUser(steam_id)
+
+
 # --- Internals ---------------------------------------------------------------------------
+
+func _on_session_request(steam_id: int) -> void:
+	session_requested.emit(steam_id)
+
+
 
 func _refresh_availability() -> void:
 	if _steam == null:
