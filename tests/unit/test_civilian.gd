@@ -85,7 +85,7 @@ func test_run_to_guard_raises_alarm() -> void:
 	_think(0.3, 0)
 	assert_true(heist.is_alarm())
 	assert_eq(heist.alarm_reason, Civilian.ALARM_TEXT)
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["civilian_reported", {"civilian": str(civ.name), "on": _id()}], 0)
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["civilian_reported", {"civilian": str(civ.name), "on": _id()}], 1)  # after "witnessed"
 
 
 func test_alarm_panics_every_state() -> void:

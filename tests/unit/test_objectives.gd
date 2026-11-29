@@ -18,8 +18,9 @@ func _crew(n: int) -> Array[int]:
 
 
 func test_pool_sizes_match_design() -> void:
-	assert_between(Objectives.ids_of_type(Objectives.Type.LOYAL).size(), 4, 6, "Loyal objectives")
-	assert_between(Objectives.ids_of_type(Objectives.Type.CHAOS).size(), 3, 5, "Chaos objectives")
+	assert_between(Objectives.ids_of_type(Objectives.Type.LOYAL).size(), 12, 16, "Loyal objectives")
+	assert_between(Objectives.ids_of_type(Objectives.Type.CHAOS).size(), 12, 16, "Chaos objectives")
+	assert_between(Objectives.POOL.size(), 28, 32, "about 30 in all (M9 spec)")
 
 
 func test_pool_has_only_loyal_and_chaos() -> void:

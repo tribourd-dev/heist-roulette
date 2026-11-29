@@ -409,6 +409,7 @@ func request_interact(target: String) -> void:
 		if is_staging():
 			start_heist()
 		elif cash > 0:
+			heist_event.emit("van_left", {"by": sender})
 			_escape()
 	elif _item_for_target(target) != null:
 		var item = _item_for_target(target)
@@ -498,6 +499,8 @@ func _take(sender: int, from: int) -> void:
 	print("[heist] %d took %s from %d" % [sender, item.describe(), from])
 	if item in _bags:
 		heist_event.emit("bag_taken", {"by": sender, "from": from, "bag": str(item.name), "kind": item.kind, "value": item.value})
+	elif item in _tools:
+		heist_event.emit("tool_taken", {"by": sender, "from": from, "tool": item.tool_id})
 
 
 ## Throw whatever you're carrying where you're looking. The host aims with the

@@ -351,7 +351,7 @@ func _step_area() -> void:
 			hostage_bonus += add
 			heist.time_left += add
 			print("[heist] police negotiating: +%d s" % add)
-			heist.heist_event.emit("hostage_bonus", {"seconds": add})
+			heist.heist_event.emit("hostage_bonus", {"seconds": add, "civilian": n})
 
 
 func _publish_actions() -> void:

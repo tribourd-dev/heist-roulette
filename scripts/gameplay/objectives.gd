@@ -31,12 +31,32 @@ const POOL := {
 	"panel_pro": {"type": Type.LOYAL, "text": "Disable the security cameras yourself.", "payout": 1500, "token": false},
 	"jewel_runner": {"type": Type.LOYAL, "text": "Secure 3 jewelry bags in the van yourself.", "payout": 2000, "token": false},
 	"no_one_left": {"type": Type.LOYAL, "text": "The whole crew escapes: nobody caught or left behind.", "payout": 2000, "token": false},
+	# M9 (content complete spec):
+	"quiet_entry": {"type": Type.LOYAL, "text": "Open a locked door or gate without making noise.", "payout": 1500, "token": false},
+	"tool_master": {"type": Type.LOYAL, "text": "Use 3 different tools during the heist.", "payout": 2500, "token": false},
+	"hostage_taker": {"type": Type.LOYAL, "text": "Tie up 2 civilians.", "payout": 2000, "token": false},
+	"negotiator": {"type": Type.LOYAL, "text": "Buy the crew police time with a hostage you tied.", "payout": 2000, "token": false},
+	"packer": {"type": Type.LOYAL, "text": "Secure 3 bags of any kind in the van yourself.", "payout": 2500, "token": false},
+	"big_score": {"type": Type.LOYAL, "text": "The crew secures at least $30,000.", "payout": 3000, "token": false},
+	"safecracker": {"type": Type.LOYAL, "text": "Open the safe or the loaded truck yourself.", "payout": 2000, "token": false},
+	"card_shark": {"type": Type.LOYAL, "text": "Clone a keycard and open a door with it yourself.", "payout": 2500, "token": false},
+	"dispatcher": {"type": Type.LOYAL, "text": "Read the dispatch board.", "payout": 1000, "token": false},
 	# Chaos (yellow): harmless-ish trouble, and cover for the saboteur.
 	"alarm_raiser": {"type": Type.CHAOS, "text": "Be the one who sets off the alarm.", "payout": 2500, "token": true},
 	"heavy_lifter": {"type": Type.CHAOS, "text": "Secure the most valuable loot bag yourself.", "payout": 2500, "token": true},
 	"drawer_thief": {"type": Type.CHAOS, "text": "Grab both cash drawers in the office.", "payout": 2000, "token": true},
 	"case_smasher": {"type": Type.CHAOS, "text": "Smash a display case.", "payout": 2000, "token": true},
 	"jailbreak": {"type": Type.CHAOS, "text": "Get caught by a guard, then get freed by a teammate.", "payout": 3000, "token": true},
+	# M9 (content complete spec):
+	"loudmouth": {"type": Type.CHAOS, "text": "Break something open the loud way.", "payout": 1500, "token": true},
+	"butterfingers": {"type": Type.CHAOS, "text": "Throw a bag of loot.", "payout": 1500, "token": true},
+	"smoke_show": {"type": Type.CHAOS, "text": "Use a smoke grenade.", "payout": 1500, "token": true},
+	"freed_hostage": {"type": Type.CHAOS, "text": "Untie a hostage.", "payout": 2000, "token": true},
+	"hands_full": {"type": Type.CHAOS, "text": "Take something out of a teammate's hands.", "payout": 2000, "token": true},
+	"getaway_driver": {"type": Type.CHAOS, "text": "Be the one who drives off in the van.", "payout": 2000, "token": true},
+	"lights_out": {"type": Type.CHAOS, "text": "Black out a camera with the EMP or the jammer.", "payout": 1500, "token": true},
+	"crowd_pleaser": {"type": Type.CHAOS, "text": "Get noticed by a civilian, but never reported.", "payout": 2500, "token": true},
+	"wrong_truck": {"type": Type.CHAOS, "text": "Open a truck with nothing in it.", "payout": 1500, "token": true},
 }
 
 

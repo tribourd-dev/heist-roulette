@@ -19,7 +19,19 @@ const HANDLED := [
 	"vault_cracker", "bag_runner", "ghost", "panel_pro", "no_one_left",
 	"alarm_raiser", "heavy_lifter", "drawer_thief", "jailbreak",
 	"jewel_runner", "case_smasher",
+	"quiet_entry", "tool_master", "hostage_taker", "negotiator", "packer", "big_score", "safecracker",
+	"card_shark", "dispatcher", "loudmouth", "butterfingers", "smoke_show", "freed_hostage", "hands_full",
+	"getaway_driver", "lights_out", "crowd_pleaser", "wrong_truck",
 ]
+
+## Which tool a heist event shows someone used (for tool_master).
+const TOOL_EVENTS := {
+	"vault_cracked": "drill", "safe_drilled": "drill", "cameras_disabled": "laptop", "cameras_enabled": "laptop",
+	"door_picked": "lockpicks", "gate_cut": "bolt_cutters", "case_cut": "glass_cutter", "camera_jammed": "jammer",
+	"keycard_cloned": "keycard_cloner", "keycard_door_opened": "keycard_cloner", "emp_used": "emp", "smoke_used": "smoke",
+}
+const QUIET_EVENTS: Array[String] = ["door_picked", "gate_cut", "keycard_door_opened"]
+const LOUD_EVENTS: Array[String] = ["door_broken", "gate_forced", "case_smashed", "keycard_door_forced"]
 const STATE_ESCAPED := 3  # heist.gd State.ESCAPED (STAGING, CASING, ALARM, ESCAPED, FAILED)
 
 var _facts := new_facts()
@@ -53,10 +65,19 @@ static func new_facts() -> Dictionary:
 		"vault_by": [], "cameras_by": [], "secured": {}, "drawers": {},
 		"alarm_ever": false, "alarm_by": 0, "caught": [], "jailbreak": [], "max_value": 0,
 		"jewels": {}, "smashed": [],
+		"tools": {}, "quiet": [], "loud": [], "tied": {}, "tied_by": {}, "negotiated": [], "bags": {}, "cash": 0,
+		"safe": [], "cloned": [], "card_door": [], "dispatch": [], "thrown": [], "smoke": [], "untied": [],
+		"took": [], "drove": 0, "blackout": [], "noticed": [], "reported_on": [], "empty_truck": [],
 	}
 
 
 static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
+	if TOOL_EVENTS.has(kind):
+		_used(f, d.get("by", 0), TOOL_EVENTS[kind])
+	if kind in QUIET_EVENTS:
+		f.quiet.append(d.get("by", 0))
+	if kind in LOUD_EVENTS and kind != "case_smashed":
+		f.loud.append(d.get("by", 0))
 	match kind:
 		"vault_cracked":
 			f.vault_by.append(d.get("by", 0))
@@ -69,6 +90,8 @@ static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
 					mine.append(d.bag)
 				f.drawers[d.by] = mine
 		"bag_secured":
+			f.bags[d.by] = f.bags.get(d.by, 0) + 1
+			f.cash += int(d.get("value", 0))
 			var values: Array = f.secured.get(d.by, [])
 			values.append(d.get("value", 0))
 			f.secured[d.by] = values
@@ -82,12 +105,59 @@ static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
 		"case_smashed":
 			if not d.get("by", 0) in f.smashed:
 				f.smashed.append(d.get("by", 0))
+			f.loud.append(d.get("by", 0))
+		"hostage_tied":
+			f.tied[d.by] = f.tied.get(d.by, 0) + 1
+			f.tied_by[d.get("civilian", "")] = d.by
+		"hostage_untied":
+			f.untied.append(d.get("by", 0))
+		"hostage_bonus":
+			if d.get("seconds", 0) > 0 and f.tied_by.has(d.get("civilian", "")):
+				f.negotiated.append(f.tied_by[d.civilian])
+		"safe_drilled":
+			f.safe.append(d.get("by", 0))
+		"truck_opened":
+			if d.get("empty", false):
+				f.empty_truck.append(d.get("by", 0))
+			else:
+				f.safe.append(d.get("by", 0))
+			if d.get("tool", "") == "drill":
+				f.loud.append(d.get("by", 0))
+			if d.get("tool", "") != "":
+				_used(f, d.get("by", 0), d.tool)
+		"keycard_cloned":
+			f.cloned.append(d.get("by", 0))
+		"keycard_door_opened":
+			f.card_door.append(d.get("by", 0))
+		"dispatch_read":
+			f.dispatch.append(d.get("by", 0))
+		"bag_thrown":
+			f.thrown.append(d.get("by", 0))
+		"smoke_used":
+			f.smoke.append(d.get("by", 0))
+		"bag_taken", "tool_taken":
+			f.took.append(d.get("by", 0))
+		"van_left":
+			f.drove = d.get("by", 0)
+		"camera_jammed", "emp_hit_camera":
+			f.blackout.append(d.get("by", 0))
+		"witnessed":
+			f.noticed.append(d.get("on", 0))
+		"civilian_reported":
+			f.reported_on.append(d.get("on", 0))
 		"caught":
 			if not d.id in f.caught:
 				f.caught.append(d.id)
 		"freed":
 			if d.id in f.caught and not d.id in f.jailbreak and d.get("by", 0) != d.id:
 				f.jailbreak.append(d.id)
+
+
+static func _used(f: Dictionary, by: int, tool: String) -> void:
+	var mine: Array = f.tools.get(by, [])
+	if not tool in mine:
+		mine.append(tool)
+	f.tools[by] = mine
 
 
 static func evaluate(objective: String, peer: int, f: Dictionary, outcome: Dictionary, player_ids: Array) -> bool:
@@ -119,6 +189,42 @@ static func evaluate(objective: String, peer: int, f: Dictionary, outcome: Dicti
 			return peer in f.jailbreak
 		"jewel_runner":
 			return f.jewels.get(peer, 0) >= 3
+		"quiet_entry":
+			return peer in f.quiet
+		"tool_master":
+			return f.tools.get(peer, []).size() >= 3
+		"hostage_taker":
+			return f.tied.get(peer, 0) >= 2
+		"negotiator":
+			return peer in f.negotiated
+		"packer":
+			return f.bags.get(peer, 0) >= 3
+		"big_score":
+			return f.cash >= 30000
+		"safecracker":
+			return peer in f.safe
+		"card_shark":
+			return peer in f.cloned and peer in f.card_door
+		"dispatcher":
+			return peer in f.dispatch
+		"loudmouth":
+			return peer in f.loud
+		"butterfingers":
+			return peer in f.thrown
+		"smoke_show":
+			return peer in f.smoke
+		"freed_hostage":
+			return peer in f.untied
+		"hands_full":
+			return peer in f.took
+		"getaway_driver":
+			return success and f.drove == peer
+		"lights_out":
+			return peer in f.blackout
+		"crowd_pleaser":
+			return peer in f.noticed and not peer in f.reported_on
+		"wrong_truck":
+			return peer in f.empty_truck
 		"case_smasher":
 			return peer in f.smashed
 	return false
