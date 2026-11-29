@@ -199,6 +199,22 @@ func carrying_heavy(peer: int) -> bool:
 	return bag != null and not bag.light
 
 
+## Is `peer` doing something a civilian would notice (#54)? Carrying a tool or
+## loot, grabbing/tying/untying someone, or escorting staff. Walking around
+## empty-handed isn't: the crew look like customers until they act.
+func is_acting(peer: int) -> bool:
+	if carried_item(peer) != null:
+		return true
+	var r := get_tree().get_first_node_in_group("restraints")
+	if r != null and (r.actions.has(peer) or peer in r.held_by.values()):
+		return true
+	return _teller != null and (_teller.escorted_by == peer or _teller.grabbing_by == peer)
+
+
+func get_civilians() -> Array:
+	return level.civilians if level else []
+
+
 ## Whatever `peer` holds in their one free hand (loot or tool), or null.
 func carried_item(peer: int):
 	for it in _items:
@@ -534,6 +550,8 @@ func reset_state() -> void:
 		c.reset()
 	if _teller:
 		_teller.reset()
+	for c in get_civilians():
+		c.reset()
 	if level:
 		for o in level.obstacles.values():
 			if o.has_method("reset"):

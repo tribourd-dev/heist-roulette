@@ -112,6 +112,10 @@ func build_target() -> void:
 	add_child(teller)
 	keyholder = teller
 
+	# Customers in the hall (#54).
+	_add_civilian("Customer1", Vector3(-4, 0, -2.5), [Vector3(-2, 0, -4.2), Vector3(4, 0, -2.0)], Color(0.55, 0.4, 0.3))
+	_add_civilian("Customer2", Vector3(5, 0, -8.5), [Vector3(9, 0, -8.0), Vector3(3.5, 0, -7.5)], Color(0.35, 0.45, 0.55))
+
 	# Loot: the vault, plus two cash drawers on the office desks (the last two).
 	var loot := [
 		[Vector3(5, 0.25, -20.5), 2500], [Vector3(7, 0.25, -20.5), 5000], [Vector3(9, 0.25, -20.5), 7500],

@@ -50,6 +50,8 @@ Everyone starts **staging at the van**: guards are idle until the host holds E o
 
 **The Jewelry Store** (`jewelry`): the back yard gate is chained (**bolt cutters** cut it quietly, or force it loudly). The six **display cases** hold light jewelry bags that don't slow you down: the **glass cutter** opens a case quietly, while **smashing** one trips the alarm at once. The **safe** in the locked manager's office needs the **drill**, or grab the **manager** and walk him to it (15 s, trips the alarm). The front door on the east side is open, but in view of a camera.
 
+**Civilians** (customers, clerks, window-shoppers) don't mind you walking around empty-handed. But if one sees you **carrying a tool or loot, or grabbing someone**, a **!** fills over 1.5 s. When it's full they **run to the nearest guard** (**!!**), and reaching one sets off the alarm. Get out of sight before it fills, or catch them on the way. Once the alarm is on, they cower.
+
 Guards build suspicion (**?**) when they see you; full suspicion or a camera spotting you sets off the **alarm**: guards chase and catch anyone they reach, and the police arrive in 90 s. Carrying loot makes you slower than a chasing guard — drop it (G) to outrun them. Caught teammates can be freed by holding E on them.
 
 ## Dev flags

@@ -126,6 +126,15 @@ func build_target() -> void:
 	_add_camera("CamFront", Vector3(14.5, 3.0, -14.0), deg_to_rad(140))
 	_add_camera("CamShowroom", Vector3(-9.6, 3.0, -11.6), deg_to_rad(-120))
 
+	# Civilians (#54): clerks and customers in the showroom, window-shoppers on the side street.
+	_add_civilian("Clerk1", Vector3(-3, 0, -5.4), [Vector3(3, 0, -5.4)], Color(0.15, 0.15, 0.2))
+	_add_civilian("Clerk2", Vector3(8, 0, -6.6), [Vector3(4, 0, -8.8)], Color(0.15, 0.15, 0.2))
+	_add_civilian("Customer1", Vector3(-8, 0, -8.5), [Vector3(-3, 0, -8.8), Vector3(-8, 0, -11)], Color(0.6, 0.35, 0.4))
+	_add_civilian("Customer2", Vector3(3, 0, -9), [Vector3(8.5, 0, -11), Vector3(3, 0, -11.2)], Color(0.4, 0.5, 0.35))
+	_add_civilian("Customer3", Vector3(-2.5, 0, -11.2), [Vector3(2.5, 0, -6), Vector3(-2.5, 0, -6.2)], Color(0.55, 0.5, 0.3))
+	_add_civilian("Shopper1", Vector3(12.5, 0, -13), [Vector3(13, 0, -6)], Color(0.45, 0.35, 0.5))
+	_add_civilian("Shopper2", Vector3(13.5, 0, -8), [Vector3(12.5, 0, -15)], Color(0.5, 0.45, 0.4))
+
 	# The manager: a keyholder who opens the safe when escorted there (teller.gd).
 	manager = TellerScript.new()
 	manager.name = "Manager"
