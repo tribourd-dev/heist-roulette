@@ -26,6 +26,10 @@ var path := DEFAULT_PATH
 
 
 func _ready() -> void:
+	# --profile=NAME: a separate save, e.g. for two game windows on one machine.
+	var dev: Dictionary = Network.parse_dev_args(OS.get_cmdline_user_args())
+	if dev.profile != "":
+		path = "user://profile_%s.json" % dev.profile
 	load_profile(path)
 
 
@@ -73,6 +77,39 @@ static func migrate(d: Dictionary) -> Dictionary:
 	out.xp = int(out.xp)
 	out.cash = int(out.cash)
 	return out
+
+
+## Adds one heist's payout (Progression.payout(): lines, total, xp, won, and the
+## role/escaped/objective flags) and saves. Returns a summary for the results
+## screen: the payout plus rank_before, rank_after, xp_total, cash_total.
+func apply_heist(result: Dictionary) -> Dictionary:
+	var total := clampi(int(result.get("total", 0)), 0, Progression.MAX_PAYOUT)
+	var xp := clampi(int(result.get("xp", 0)), 0, Progression.xp_for(Progression.MAX_PAYOUT, true))
+	var rank_before := Progression.rank_for(int(data.xp))
+	data.cash = int(data.cash) + total
+	data.xp = int(data.xp) + xp
+	var s: Dictionary = data.stats
+	s.heists += 1
+	s.cash_total += total
+	if result.get("role", "") == "saboteur":
+		s.saboteur_games += 1
+		if result.get("won", false):
+			s.saboteur_wins += 1
+	elif result.get("won", false):
+		s.escapes += 1
+	if result.get("objective_done", false):
+		s.objectives_done += 1
+	save_profile()
+	changed.emit()
+	var summary := result.duplicate()
+	summary.merge({"rank_before": rank_before, "rank_after": Progression.rank_for(int(data.xp)),
+		"xp_total": int(data.xp), "cash_total": int(data.cash)}, true)
+	return summary
+
+
+## The local player's crew rank.
+func rank() -> int:
+	return Progression.rank_for(int(data.get("xp", 0)))
 
 
 ## Loads `p` (a missing file means a fresh, unsaved profile).

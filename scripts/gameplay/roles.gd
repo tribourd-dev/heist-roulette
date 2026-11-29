@@ -16,6 +16,8 @@ signal role_received(role: String, objective_id: String, task_lines: PackedStrin
 ## Fires on every peer when the heist ends:
 ## {saboteur: int, saboteur_left: bool, objectives: {peer: id}, winner: String}
 signal reveal_received(reveal: Dictionary)
+## Our own payout (#77), after Profile applied it: Profile.apply_heist()'s summary.
+signal payout_received(summary: Dictionary)
 
 ## --saboteur not given (see Network.dev_saboteur).
 const NOT_FORCED := -2
@@ -137,7 +139,38 @@ func _on_heist_ended(outcome: Dictionary) -> void:
 			ids.append(p.name.to_int())
 		reveal["completed"] = tracker.results(outcome, reveal.objectives, ids)
 	_show_reveal.rpc(reveal)
+	_send_payouts(outcome, reveal)
 	_clear()
+
+
+## Host: every player still in the game gets their own payout (#77), privately.
+## Leavers and spectators have no player body, so they get nothing.
+func _send_payouts(outcome: Dictionary, reveal: Dictionary) -> void:
+	if _level == null:
+		return
+	for p: Node in _level.get_players():
+		var peer: int = p.name.to_int()
+		var result := Progression.payout(peer, payout_context(peer, outcome, reveal, _level))
+		if peer == multiplayer.get_unique_id():
+			_receive_payout(result)
+		else:
+			_receive_payout.rpc_id(peer, result)
+
+
+## The facts Progression.payout() needs for `peer`. Pure apart from reading `level`.
+static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, level: Node) -> Dictionary:
+	var saboteur: int = reveal.get("saboteur", -1)
+	var crew: Array = []
+	for p in level.get_players():
+		var id: int = p.name.to_int()
+		if id != saboteur:
+			crew.append(id)
+	return {
+		"state": outcome.get("state", -1), "cash": level.cash, "saboteur": saboteur,
+		"winner": reveal.get("winner", "none"), "escaped_ids": Array(outcome.get("escaped_ids", [])),
+		"crew_ids": crew, "objective_id": reveal.get("objectives", {}).get(peer, ""),
+		"objective_done": reveal.get("completed", {}).get(peer, false),
+	}
 
 
 func _on_peer_connected(_peer: int) -> void:
@@ -182,6 +215,14 @@ func _receive_role(payload: Dictionary) -> void:
 	if Network.dev_log_positions:
 		print("[roles] my role: %s %s" % [payload.role, payload.objective_id])
 	role_received.emit(payload.role, payload.objective_id, payload.task_lines)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_payout(result: Dictionary) -> void:
+	var summary := Profile.apply_heist(result)
+	if Network.dev_log_positions:
+		print("[roles] payout: $%d +%d XP rank %d -> %d" % [summary.total, summary.xp, summary.rank_before, summary.rank_after])
+	payout_received.emit(summary)
 
 
 @rpc("authority", "call_local", "reliable")

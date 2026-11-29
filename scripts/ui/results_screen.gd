@@ -8,6 +8,7 @@ extends ColorRect
 ## unmasks the saboteur.
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const GREEN := Color(0.4, 1, 0.5)
 const RED := Color(1, 0.35, 0.35)
 
@@ -20,6 +21,8 @@ var _play_again: Button
 var _waiting: Label
 ## Roles' reveal for the heist just ended, or {} until it arrives.
 var _reveal := {}
+## Our own payout summary (#77), or {} until it arrives.
+var _payout := {}
 
 
 func _ready() -> void:
@@ -76,9 +79,15 @@ func set_reveal(reveal: Dictionary) -> void:
 	_apply_reveal_title()
 
 
-## Back to a fresh heist: forget the last reveal.
+## Roles.payout_received: what we earned (Profile.apply_heist's summary).
+func set_payout(summary: Dictionary) -> void:
+	_payout = summary
+
+
+## Back to a fresh heist: forget the last reveal and payout.
 func clear_reveal() -> void:
 	_reveal = {}
+	_payout = {}
 
 
 ## players: [{id, name, status}] (status: escaped / caught / tied / left behind / busted).
@@ -89,8 +98,31 @@ func update_body(result_text: String, players: Array) -> void:
 			lines.append("%s — %s" % [p.name, p.status])
 	else:
 		lines.append_array(format_reveal(_reveal, players))
+	if not _payout.is_empty():
+		lines.append("")
+		lines.append_array(format_payout(_payout))
 	_body.text = "
 ".join(lines)
+
+
+## The payout summary: each line, the total, XP and rank. Pure.
+static func format_payout(p: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray(["YOUR PAYOUT"])
+	for l in p.get("lines", []):
+		var amount: int = l[1]
+		out.append("%s   %s$%s" % [l[0], "-" if amount < 0 else "+", HeistScript.money(absi(amount))])
+	out.append("Total: $%s   ·   +%d XP" % [HeistScript.money(p.get("total", 0)), p.get("xp", 0)])
+	var before: int = p.get("rank_before", 1)
+	var after: int = p.get("rank_after", before)
+	var xp_total: int = p.get("xp_total", 0)
+	var bar := Progression.rank_progress(xp_total)
+	var filled := int(round(bar * 20))
+	var rank_line := "Rank %d  [%s%s]" % [after, "#".repeat(filled), "-".repeat(20 - filled)]
+	if after > before:
+		rank_line = "RANK UP → %d!   " % after + rank_line
+	out.append(rank_line)
+	out.append("Bank: $%s" % HeistScript.money(p.get("cash_total", 0)))
+	return out
 
 
 ## Body lines for the reveal: one per player, a blank, then the saboteur line.

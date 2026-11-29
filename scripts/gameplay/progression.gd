@@ -1,0 +1,90 @@
+class_name Progression
+extends RefCounted
+## Payouts, XP and crew rank (#77). Pure functions and the tuning constants, in
+## one place. Rules and the economy sheet:
+## docs/superpowers/specs/2026-11-29-progression-economy-design.md
+##
+## The host computes each player's payout at the reveal (roles.gd) and sends it
+## only to that player; their Profile applies it.
+
+const STATE_ESCAPED := 3  # heist.gd State.ESCAPED
+
+const SABOTEUR_WIN := 6000
+const SABOTEUR_LOSS := 1500
+const JOB_DONE := 500
+const LEFT_BEHIND_SHARE := 0.5
+const MAX_PAYOUT := 25000
+const ROUND_TO := 10
+
+const XP_PER_CASH := 0.1
+const XP_FINISHED := 100
+const XP_WIN := 150
+const RANK_BASE := 500.0
+const RANK_EXP := 1.6
+const MAX_RANK := 50
+
+
+## One player's payout. ctx (host-side facts about the finished heist):
+##   state: int (heist State), cash: int (secured), saboteur: int (-1 none),
+##   winner: String, escaped_ids: Array, crew_ids: Array (non-saboteur players
+##   still in the game), objective_id: String, objective_done: bool
+## Returns {lines: [[label, amount], ...], total: int, xp: int, won: bool}.
+static func payout(peer: int, ctx: Dictionary) -> Dictionary:
+	var lines: Array = []
+	var won := false
+	var saboteur: int = ctx.get("saboteur", -1)
+	if peer == saboteur:
+		won = ctx.get("winner", "") == "saboteur"
+		lines.append(["Saboteur " + ("win" if won else "loss"), SABOTEUR_WIN if won else SABOTEUR_LOSS])
+	else:
+		var escaped: bool = peer in ctx.get("escaped_ids", [])
+		var crew: Array = ctx.get("crew_ids", [])
+		if ctx.get("state", -1) == STATE_ESCAPED and not crew.is_empty():
+			var share := float(ctx.get("cash", 0)) / crew.size()
+			if not escaped:
+				share *= LEFT_BEHIND_SHARE
+			var take := int(share) / ROUND_TO * ROUND_TO
+			if take > 0:
+				lines.append(["Your cut of the take" if escaped else "Your cut (left behind: half)", take])
+		won = ctx.get("state", -1) == STATE_ESCAPED and escaped
+		var obj: String = ctx.get("objective_id", "")
+		if obj != "" and ctx.get("objective_done", false):
+			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), int(Objectives.get_def(obj).get("payout", 0))])
+	lines.append(["Job done", JOB_DONE])
+	var total := 0
+	for l in lines:
+		total += int(l[1])
+	if total > MAX_PAYOUT:
+		lines.append(["Payout cap", MAX_PAYOUT - total])
+		total = MAX_PAYOUT
+	return {"lines": lines, "total": total, "xp": xp_for(total, won), "won": won,
+		"role": "saboteur" if peer == saboteur else "crew",
+		"objective_done": peer != saboteur and ctx.get("objective_id", "") != "" and ctx.get("objective_done", false)}
+
+
+static func xp_for(payout_total: int, won: bool) -> int:
+	return int(payout_total * XP_PER_CASH) + XP_FINISHED + (XP_WIN if won else 0)
+
+
+## Lifetime XP needed for rank `r` (rank 1 = 0).
+static func xp_for_rank(r: int) -> int:
+	if r <= 1:
+		return 0
+	return int(round(RANK_BASE * pow(r, RANK_EXP) / 50.0)) * 50
+
+
+static func rank_for(xp: int) -> int:
+	var r := 1
+	while r < MAX_RANK and xp >= xp_for_rank(r + 1):
+		r += 1
+	return r
+
+
+## Progress (0..1) from the current rank to the next, for the rank bar.
+static func rank_progress(xp: int) -> float:
+	var r := rank_for(xp)
+	if r >= MAX_RANK:
+		return 1.0
+	var lo := xp_for_rank(r)
+	var hi := xp_for_rank(r + 1)
+	return clampf(float(xp - lo) / float(hi - lo), 0.0, 1.0)

@@ -37,6 +37,10 @@ var net_position := Vector3.ZERO
 var net_yaw := 0.0
 var net_pitch := 0.0
 var _interp := NetInterp.new()
+## Synced (owner -> everyone): what others may know about us from our profile:
+## crew rank (#77) and, with #78, equipped cosmetics. Its own synchronizer, made
+## in code (ProfileSync), so player.tscn stays untouched.
+var public_profile := {}
 
 var _heist
 var _restraints
@@ -70,6 +74,7 @@ func _ready() -> void:
 	mat.albedo_color = color_for_peer(name.to_int())
 	_body.material_override = mat
 	_label.text = display_name()
+	_add_profile_sync()
 	# Start the synced copy where the spawner put us, so nobody renders us at the origin.
 	net_position = position
 	net_yaw = rotation.y
@@ -89,6 +94,32 @@ func _ready() -> void:
 			global_position = Network.dev_start_at
 	else:
 		_camera.current = false
+
+
+## " [12]" for a rank-12 player, or "" before their profile arrives.
+func rank_tag() -> String:
+	var r: int = public_profile.get("rank", 0)
+	return " [%d]" % r if r > 0 else ""
+
+
+func _add_profile_sync() -> void:
+	var cfg := SceneReplicationConfig.new()
+	cfg.add_property(NodePath(".:public_profile"))
+	cfg.property_set_spawn(NodePath(".:public_profile"), true)
+	cfg.property_set_replication_mode(NodePath(".:public_profile"), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "ProfileSync"
+	sync.replication_config = cfg
+	sync.set_multiplayer_authority(name.to_int())
+	add_child(sync)
+	if is_multiplayer_authority():
+		_publish_profile()
+		Profile.changed.connect(_publish_profile)
+
+
+## Owner: share our rank (and later cosmetics) with everyone.
+func _publish_profile() -> void:
+	public_profile = {"rank": Profile.rank()}
 
 
 func display_name() -> String:
@@ -192,10 +223,10 @@ func _process(_delta: float) -> void:
 		_label.text = "CAUGHT — hold E to free"
 		_label.modulate = Color(1, 0.3, 0.3)
 	elif _is_held(id):
-		_label.text = display_name() + " (grabbed)"
+		_label.text = display_name() + rank_tag() + " (grabbed)"
 		_label.modulate = Color(1, 0.7, 0.3)
 	else:
-		_label.text = display_name()
+		_label.text = display_name() + rank_tag()
 		_label.modulate = Color.WHITE
 
 
