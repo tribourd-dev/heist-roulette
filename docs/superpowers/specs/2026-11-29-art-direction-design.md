@@ -1,6 +1,6 @@
 # Art direction and style guide — design
 
-> Date: 2026-11-29 · Status: draft for approval · Issue: #65 · Milestone: M7 Vertical slice
+> Date: 2026-11-29 · Status: approved by the owner (2026-11-29) · Issue: #65 · Milestone: M7 Vertical slice
 
 ## Intent
 

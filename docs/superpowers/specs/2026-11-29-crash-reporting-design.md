@@ -1,6 +1,6 @@
 # Crash reporting and opt-in analytics — design
 
-> Date: 2026-11-29 · Status: draft for approval · Issue: #91 · Milestone: M10 Steam page + demo
+> Date: 2026-11-29 · Status: approved by the owner (2026-11-29) · Issue: #91 · Milestone: M10 Steam page + demo
 
 ## Intent
 

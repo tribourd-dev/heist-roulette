@@ -1,6 +1,6 @@
 # Tutorial heist — design
 
-> Date: 2026-11-29 · Status: draft for approval · Issue: #95 · Milestone: M11 Beta & polish
+> Date: 2026-11-29 · Status: approved by the owner (2026-11-29) · Issue: #95 · Milestone: M11 Beta & polish
 
 ## Intent
 
@@ -78,7 +78,7 @@ Part 2 can be skipped on its own ("You've seen enough? Skip to the end").
 
 ### Bots (solo)
 
-- Two or three **tutorial bots** with names ("Rook", "Ace", "Mouse") and normal crew looks (random novelty masks).
+- **Three tutorial bots** (owner's decision: a full four-player feel) with names ("Rook", "Ace", "Mouse") and normal crew looks (random novelty masks).
 - Bots are real players on the host: the host spawns player bodies for them with **local fake peer ids** that the session treats as bots (no network peer), so all existing rules (tied, cuffed, carrying, escaped, roles, reveal) apply unchanged.
 - Each bot follows a **scripted plan per step**: waypoints plus actions through the same host request functions players use (`request_interact`, `request_take_target`, grab/tie). No pathfinding beyond simple waypoints in the warehouse.
 - Bots don't talk; their few lines are captions ("Rook: Got it!").
@@ -107,7 +107,6 @@ Part 2 can be skipped on its own ("You've seen enough? Skip to the end").
 ## Open questions
 
 1. Should players be nudged into the tutorial before **hosting** online the first time ("Your friends will expect you to know the basics"), or is the first-launch prompt enough?
-2. Bot count in part 1: 2 bots (smaller, easier to follow) or 3 (a real 4-player heist feel)?
 
 ## Testing
 

@@ -1,6 +1,6 @@
 # Audio direction — design
 
-> Date: 2026-11-29 · Status: draft for approval · Issue: #66 · Milestone: M7 Vertical slice
+> Date: 2026-11-29 · Status: approved by the owner (2026-11-29) · Issue: #66 · Milestone: M7 Vertical slice
 
 ## Intent
 
@@ -12,6 +12,8 @@ Sound in Heist Roulette has three jobs: **tell players what's happening** (a gua
 - **SFX: grounded, slightly punchy.** Real-sounding drills, locks and cuffs, a bit exaggerated so they read in a busy co-op mix. The comedy comes from situations, not cartoon sounds.
 - **NPC voices: short English barks** for the first pass ("Hey!", "Hands up!", "Someone call the cops!"), always captioned. Gibberish voices are a possible later option (also an answer for localisation).
 - Tone overall: **comedic caper**, matching the art direction (#65).
+- **Music source: a licensed royalty-free stem pack**, edited into 112 BPM loops per phase.
+- **Barks: commercially licensed TTS** for the first pass (cheap to redo and to localise).
 
 ## Goals
 
@@ -123,7 +125,7 @@ Every sound is 3D and positional unless marked **UI**. Sounds tied to a synced e
 - Barks play as 3D sound from the NPC's head and are **captioned** (#94) with the speaker: "Guard: Hey!".
 - Barks never say anything a player couldn't see or hear for themselves (no "the saboteur did it!").
 - Lines live in a data table (`id`, `npc_type`, `situation`, `text`, `file`) so captions and localisation (#96) read the same source.
-- Source: voice actors or licensed TTS. Decide per budget (open question).
+- Source: a commercially licensed TTS voice (owner's decision); lines are regenerated when text changes. The TTS licence goes in `assets/audio/CREDITS.md`.
 
 ## Mix
 
@@ -164,15 +166,14 @@ The four top-level buses already exist (Settings, #93); World, Ambience and UI a
 
 ## Sourcing and files
 
-- **First pass**: CC0 and royalty-free libraries (e.g. Kenney audio packs, the free GDC sound bundles), plus a commissioned or royalty-free-licensed jazz track set split into stems. Every file is listed in `assets/audio/CREDITS.md` with source, licence and author.
+- **First pass**: CC0 and royalty-free libraries (e.g. Kenney audio packs, the free GDC sound bundles), plus a licensed royalty-free jazz stem pack. Every file is listed in `assets/audio/CREDITS.md` with source, licence and author.
 - Formats: `.ogg` (Vorbis) for music and long loops, `.wav` for short one-shots; 48 kHz; mono for 3D sounds, stereo for music and UI.
 - Folders and names follow ROADMAP §4 (`assets/audio/sfx/<area>/`, `assets/audio/music/<phase>/`), checked by `tools/check_assets.sh`.
 
 ## Open questions
 
-1. **Music source**: commission a composer for 112 BPM stems, or license a royalty-free stem pack and edit it? (Budget call for the owner.)
-2. **Barks**: voice actors or licensed TTS for the first pass?
-3. **Casing intensity** inputs: confirm the list above feels right in playtests; it must never hint at who is the saboteur.
+1. Which stem pack: pick one whose licence allows game use and stem editing; record it in CREDITS.md.
+2. **Casing intensity** inputs: confirm the list above feels right in playtests; it must never hint at who is the saboteur.
 
 ## Testing
 
