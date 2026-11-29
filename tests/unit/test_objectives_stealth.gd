@@ -1,5 +1,5 @@
 extends GutTest
-## Objectives and sabotage tasks for takedowns, pay phones and radios (#193).
+## Objectives and sabotage tasks for takedowns, pay phones (#193).
 
 const T := preload("res://scripts/gameplay/objective_tracker.gd")
 
@@ -18,7 +18,7 @@ func _ok(id: String, peer: int, events: Array) -> bool:
 func test_the_new_objectives_exist() -> void:
 	for id in ["silent_pro", "line_cutter"]:
 		assert_eq(Objectives.get_def(id).type, Objectives.Type.LOYAL, id)
-	for id in ["brawler", "radio_voice"]:
+	for id in ["brawler"]:
 		assert_eq(Objectives.get_def(id).type, Objectives.Type.CHAOS, id)
 
 
@@ -43,11 +43,6 @@ func test_line_cutter_only_before_a_call() -> void:
 		"too late")
 
 
-func test_radio_voice() -> void:
-	assert_false(_ok("radio_voice", 2, []))
-	assert_true(_ok("radio_voice", 2, [["radio_answered", {"by": 2, "guard": "Guard1"}]]))
-
-
 func test_every_target_offers_them_training_doesnt() -> void:
 	for id in ["bank", "jewelry", "casino", "depot"]:
 		var lvl := Levels.create(id)
@@ -55,6 +50,5 @@ func test_every_target_offers_them_training_doesnt() -> void:
 		lvl.free()
 	var tasks := SabotageTasks.for_level("bank")
 	assert_true("Make sure the pay phone stays connected." in tasks)
-	assert_true("Let a guard's radio go unanswered." in tasks)
 	assert_false("Make sure the pay phone stays connected." in SabotageTasks.for_level("training"))
 	assert_eq(SabotageTasks.for_level("nowhere").size(), 0)

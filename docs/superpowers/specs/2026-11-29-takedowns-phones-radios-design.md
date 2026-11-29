@@ -88,6 +88,8 @@ Witnesses who've seen too much go for the **pay phone**. Missing guards are noti
 
 ### Guard radios
 
+> **Removed (2026-11-29):** the owner asked to drop radio check-ins. The section below is kept for the record; nothing in the game uses it.
+
 - Dispatch checks in with each guard every **60 s**, staggered so they don't all come at once.
 - A guard who's **out or tied** can't answer: his radio **squawks** (a "📻?" over him, and a crackle sound).
 - The crew has **15 s** to answer it: hold E on him for **2 s**, "Answer his radio ("All clear")". After that the check-in passes, until the next one.

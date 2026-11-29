@@ -24,7 +24,6 @@ const NetUtil := preload("res://scripts/net_util.gd")
 const GRAB_TIME := 0.5
 const TIE_TIME := 3.0
 const UNTIE_TIME := 3.0
-const RADIO_TIME := 2.0  # answering a downed guard's radio (#187)
 const GRAB_RANGE := 2.0
 const ACTION_RANGE := 3.0
 const BREAK_RANGE := 4.0
@@ -100,8 +99,6 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		var g := _guard(target.substr(6))
 		if g == null or drags.values().has(target):
 			return {}
-		if g.radio_left > 0.0:  # dispatch is calling him (#187)
-			return {"prompt": "Answer his radio (\"All clear\")", "time": RADIO_TIME, "hold_action": "radio:" + g.name}
 		if g.tied:
 			return {"prompt": "Untie them", "time": UNTIE_TIME, "hold_action": "untie_guard:" + g.name}
 		if g.is_down():
@@ -146,8 +143,6 @@ func hold_status(peer: int) -> Dictionary:
 			return {"prompt": "Untying…", "progress": a[2]}
 		"tie_guard":
 			return {"prompt": "Tying them up…", "progress": a[2]}
-		"radio":
-			return {"prompt": "\"All clear…\"", "progress": a[2]}
 	return {}
 
 
@@ -231,7 +226,7 @@ func _start(actor: int, kind: String) -> void:
 	var parts := kind.split(":", true, 1)
 	if parts.size() != 2:
 		return
-	if parts[0] in ["tie_guard", "untie_guard", "radio"]:
+	if parts[0] in ["tie_guard", "untie_guard"]:
 		var g := _guard(parts[1])
 		if g != null and get_interaction("guard:" + g.name, actor).get("hold_action", "") == kind:
 			_active[actor] = {"kind": parts[0], "civ": g.name, "guard": true, "t": 0.0, "done": false}
@@ -392,7 +387,7 @@ func _publish_actions() -> void:
 	var out := {}
 	for actor in _active:
 		var a: Dictionary = _active[actor]
-		var total := GRAB_TIME if a.kind == "grab_civ" else (TIE_TIME if a.kind in ["tie_civ", "tie_guard"] 				else (RADIO_TIME if a.kind == "radio" else UNTIE_TIME))
+		var total := GRAB_TIME if a.kind == "grab_civ" else (TIE_TIME if a.kind in ["tie_civ", "tie_guard"] else UNTIE_TIME)
 		out[actor] = [a.kind, a.civ, 1.0 if a.done else clampf(a.t / total, 0.0, 1.0)]
 	if out != actions:
 		actions = out
@@ -421,16 +416,6 @@ func _step_guard_action(actor: int, a: Dictionary, delta: float) -> bool:
 	var g := _guard(a.civ)
 	var p: Node3D = heist.get_player(actor)
 	if g == null or p == null or not _free(actor) or _flat(p.global_position, g.global_position) > ACTION_RANGE:
-		return false
-	if a.kind == "radio":
-		if g.radio_left <= 0.0:
-			return false
-		a.t += delta
-		if a.t < RADIO_TIME:
-			return true
-		g.answer_radio()
-		print("[heist] %s answered %s's radio" % [actor, g.name])
-		heist.heist_event.emit("radio_answered", {"by": actor, "guard": str(g.name)})
 		return false
 	var ok: bool = (g.is_down() and not g.tied) if a.kind == "tie_guard" else g.tied
 	if not ok:

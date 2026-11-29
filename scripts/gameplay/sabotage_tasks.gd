@@ -56,12 +56,11 @@ const BY_LEVEL := {
 const SHOWN := 6
 
 
-## On every real target (#193): takedowns, bodies, the pay phone, radios.
+## On every real target (#193): takedowns, bodies, the pay phone.
 const EVERY_TARGET := [
 	"Untie a guard: he calls it in.",
 	"Leave a body where a guard will find it.",
 	"Make sure the pay phone stays connected.",
-	"Let a guard's radio go unanswered.",
 ]
 
 

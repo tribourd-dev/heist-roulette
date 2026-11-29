@@ -5,9 +5,6 @@ msgstr ""
 "Language: de\n"
 "X-Review-Status: machine-drafted first pass, needs native review\n"
 
-msgid "\"All clear…\""
-msgstr ""
-
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
@@ -83,12 +80,6 @@ msgid "Agent of Chaos"
 msgstr "Agent des Chaos"
 
 msgid "An untied guard raised the alarm!"
-msgstr ""
-
-msgid "Answer a guard's radio."
-msgstr ""
-
-msgid "Answer his radio (\"All clear\")"
 msgstr ""
 
 msgid "Armoured grey"
@@ -325,9 +316,6 @@ msgstr "Überwachungskameras ausschalten"
 
 msgid "Disable the security cameras yourself."
 msgstr "Schalte die Überwachungskameras selbst aus."
-
-msgid "Dispatch lost contact with a guard!"
-msgstr ""
 
 msgid "Don't hurt me!"
 msgstr "Tut mir nichts!"
@@ -755,9 +743,6 @@ msgstr "Lass das Tor verkettet (brich es stattdessen auf: das ist laut)."
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr "Linker Stick bewegen · rechter Stick umsehen · A springen · X benutzen · B ablegen · Y werfen"
 
-msgid "Let a guard's radio go unanswered."
-msgstr ""
-
 msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
 msgstr "Lass dich vom Pit Boss beim Handeln sehen (oder pack ihn: das löst den Alarm aus)."
 
@@ -1050,9 +1035,6 @@ msgstr "Pseudo (Test)"
 
 msgid "Push to talk (V)"
 msgstr "Push-to-Talk (V)"
-
-msgid "RADIO?"
-msgstr ""
 
 #, c-format
 msgid "RANK UP → %d!"

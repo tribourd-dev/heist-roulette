@@ -124,7 +124,7 @@ func test_reveal_with_no_deal_has_no_saboteur() -> void:
 # --- sabotage tasks -------------------------------------------------------------
 
 func test_bank_has_five_sabotage_tasks() -> void:
-	assert_eq(SabotageTasks.for_level("bank").size(), 12)  # 5 + 2 tool tasks (#42) + untie a hostage (#55) + 4 stealth (#193)
+	assert_eq(SabotageTasks.for_level("bank").size(), 11)  # 5 + 2 tool tasks (#42) + untie a hostage (#55) + 3 stealth (#193)
 
 
 func test_unknown_level_has_no_tasks() -> void:

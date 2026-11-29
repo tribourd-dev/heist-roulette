@@ -22,7 +22,7 @@ const HANDLED := [
 	"quiet_entry", "tool_master", "hostage_taker", "negotiator", "packer", "big_score", "safecracker",
 	"card_shark", "dispatcher", "loudmouth", "butterfingers", "smoke_show", "freed_hostage", "hands_full",
 	"getaway_driver", "lights_out", "crowd_pleaser", "wrong_truck",
-	"silent_pro", "line_cutter", "brawler", "radio_voice",
+	"silent_pro", "line_cutter", "brawler",
 ]
 
 ## Which tool a heist event shows someone used (for tool_master).
@@ -68,7 +68,7 @@ static func new_facts() -> Dictionary:
 		"jewels": {}, "smashed": [],
 		"tools": {}, "quiet": [], "loud": [], "tied": {}, "tied_by": {}, "negotiated": [], "bags": {}, "cash": 0,
 		"safe": [], "cloned": [], "card_door": [], "dispatch": [], "thrown": [], "smoke": [], "untied": [],
-		"silent": {}, "brute": [], "line_cut": [], "called": false, "radio": [],
+		"silent": {}, "brute": [], "line_cut": [], "called": false,
 		"took": [], "drove": 0, "blackout": [], "noticed": [], "reported_on": [], "empty_truck": [],
 	}
 
@@ -152,8 +152,6 @@ static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
 				f.line_cut.append(d.get("by", 0))
 		"police_called":
 			f.called = true
-		"radio_answered":
-			f.radio.append(d.get("by", 0))
 		"camera_jammed", "emp_hit_camera":
 			f.blackout.append(d.get("by", 0))
 		"witnessed":
@@ -248,6 +246,4 @@ static func evaluate(objective: String, peer: int, f: Dictionary, outcome: Dicti
 			return peer in f.line_cut
 		"brawler":
 			return peer in f.brute
-		"radio_voice":
-			return peer in f.radio
 	return false

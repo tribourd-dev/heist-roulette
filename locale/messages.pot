@@ -3,10 +3,6 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: scripts/gameplay/hostages.gd
-msgid "\"All clear…\""
-msgstr ""
-
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
@@ -107,14 +103,6 @@ msgstr ""
 
 #: scripts/gameplay/guard.gd
 msgid "An untied guard raised the alarm!"
-msgstr ""
-
-#: scripts/gameplay/objectives.gd
-msgid "Answer a guard's radio."
-msgstr ""
-
-#: scripts/gameplay/hostages.gd
-msgid "Answer his radio (\"All clear\")"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -425,10 +413,6 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Disable the security cameras yourself."
-msgstr ""
-
-#: scripts/gameplay/guard.gd
-msgid "Dispatch lost contact with a guard!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -995,10 +979,6 @@ msgid "Left stick move · right stick look · A jump · X use · B drop · Y thr
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
-msgid "Let a guard's radio go unanswered."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
 msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
 msgstr ""
 
@@ -1386,10 +1366,6 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Push to talk (V)"
-msgstr ""
-
-#: scripts/gameplay/guard.gd
-msgid "RADIO?"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
