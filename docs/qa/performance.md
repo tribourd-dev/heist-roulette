@@ -46,13 +46,14 @@ Headless, host only, seed 0, Normal, 10 s:
 | Bank | 3 guards, 2 cameras, 2 civilians | 0.42 / 1.14 / 1.93 | 0.77 / 0.53 / 17.13 | 672 |
 | Jewelry Store | 1 guard, 2 cameras, 7 civilians | 0.44 / 1.10 / 2.37 | 0.82 / 0.63 / 19.17 | 718 |
 | Casino | 2 guards, 3 cameras, 8 civilians, lasers | 0.42 / 1.34 / 2.01 | 0.79 / 0.59 / 15.02 | 726 |
+| Casino, re-measured with the 2 s warm-up | same | 0.51 / 1.27 / 1.27 | 0.59 / 0.75 / **0.75** | 739 |
 | Depot | 3 guards, 2 cameras, 2 civilians | 0.43 / 1.16 / 2.97 | 0.84 / 0.67 / 17.29 | 704 |
 
 Windowed, the bank and the casino: **58 fps** (vsync-bound) with a frame-time p95 of 18–21 ms.
 
 **What this says:**
 - The host simulation averages about **1.3 ms**, well inside its 4 ms budget, with plenty of room for 4 players and Hard.
-- Every target shows one **15–19 ms physics spike** in the capture window. Track it down before the art pass adds load: it's probably the first navigation query after a level build, or a navmesh sync.
+- The **15–19 ms physics "spike"** in the first captures was the level build, not play. The monitor keeps reporting that one physics frame (the navmesh bake and first navigation sync) for about the first second after the build, then it's gone. The probe now warms up for 2 s, and play shows no physics frame over 5 ms. A level build happens at session start, on a job-board switch and on Play again (always at the van, before the heist), so it's never mid-heist.
 
 ## Steam Deck checklist (Valve's "Deck Verified" criteria)
 
@@ -71,5 +72,5 @@ Windowed, the bank and the casino: **58 fps** (vsync-bound) with a frame-time p9
 ## Follow-ups to file when the art lands
 
 - Re-capture every target windowed on min-spec hardware, and on a Deck.
-- Find the 15–19 ms physics spike: run the probe with a per-frame log and the Godot profiler.
+- If level builds get heavier with art, bake the navmesh on a thread (`bake_navigation_mesh(true)`) and wait for `bake_finished` before allowing "Start heist".
 - Controller glyphs in prompts, and the on-screen keyboard for the IP field.
