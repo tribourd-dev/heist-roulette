@@ -38,6 +38,9 @@ var color := Color(0.55, 0.45, 0.35)
 var role_name := "civilian"
 ## Staff carry keycards: the keycard cloner can copy theirs (M9).
 var staff := false
+## A training mannequin (#151): can be grabbed, tied and dragged, but never
+## notices, reports or panics.
+var inert := false
 
 # --- Synced (host -> everyone) -----------------------------------------------------
 var cstate: int = CState.IDLE
@@ -179,7 +182,7 @@ func _physics_process(delta: float) -> void:
 
 ## One host tick, given who (if anyone) they can see acting right now.
 func _think(delta: float, seen: int) -> void:
-	if is_restrained():
+	if is_restrained() or inert:
 		velocity = Vector3.ZERO
 		return
 	if heist.is_alarm():
