@@ -34,6 +34,8 @@ const INTERACT_REACH := 2.6
 ## For the HUD (local player only).
 var interact_prompt := ""
 var interact_progress := 0.0
+## The lockpick gauge while stopped at a pin (#228): {needle, lo, hi} in 0..1, or {}.
+var interact_gauge := {}
 
 ## Synced (owner -> everyone): where this player is. Everyone else renders
 ## these through a NetInterp buffer instead of snapping to each update (#60).
@@ -56,6 +58,7 @@ var _restraints
 var _bot_time := 0.0
 var _hold := 0.0
 var _hold_target := ""
+var _pick := {}  # lockpicking state for SkillChecks.pick_step (#228); {} = fresh
 var _need_release := false
 ## The restraint action this player started and is holding E for: {kind, target}.
 var _active_hold := {}
@@ -528,6 +531,7 @@ func _physics_process(delta: float) -> void:
 func _update_interaction(delta: float, controls_active: bool) -> void:
 	interact_prompt = ""
 	interact_progress = 0.0
+	interact_gauge = {}
 	_take_prompt = ""
 	_take_progress = 0.0
 	_td_prompt = ""
@@ -547,6 +551,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 
 	if _heist == null or not controls_active:
 		_hold = 0.0
+		_pick = {}  # paused, grabbed...: the pick starts over, pins and all
 		return
 
 	var from := _camera.global_position
@@ -575,6 +580,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if idx < 0:
 		_hold = 0.0
 		_hold_target = ""
+		_pick = {}
 		_unlatch("interact")  # toggle mode: looking away lets go
 		if not e_down:
 			_need_release = false
@@ -585,6 +591,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		# Just a hint (e.g. "Secure some loot first"): nothing to hold E for.
 		interact_prompt = tr(info.prompt)
 		_hold = 0.0
+		_pick = {}
 		_unlatch("interact")
 		return
 	interact_prompt = Glyphs.fill((tr("Press {interact} — %s") if _toggle_mode() else tr("Hold {interact} — %s")) % tr(info.prompt))
@@ -604,6 +611,31 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if target != _hold_target:
 		_hold = 0.0
 		_hold_target = target
+		_pick = {}
+
+	# Lockpick pins (#228): the pick stops at each pin until a well-timed press sets it.
+	var pins: int = info.get("pins", 0)
+	if pins > 0:
+		if _need_release and e_down:
+			return  # just finished: let go first
+		_need_release = false
+		var pressed := Input.is_action_just_pressed("interact")
+		var at_pin_before: bool = SkillChecks.pick_step(_pick, false, false, 0.0, info.time, pins, target, _layout_seed()).gauge.size() > 0
+		_pick = SkillChecks.pick_step(_pick, e_down, pressed, delta, info.time, pins, target, _layout_seed())
+		_hold = _pick.hold
+		interact_gauge = _pick.gauge
+		if not _pick.gauge.is_empty():
+			interact_prompt += "\n" + Glyphs.fill(tr("Pin %d/%d — press {interact} when the needle is in the gold")) % [_pick.pins_set + 1, pins]
+		if pressed and at_pin_before and _toggle_mode():
+			_latched["interact"] = true  # that press was a try at the pin, not letting go
+		interact_progress = clampf(_hold / info.time, 0.0, 1.0)
+		if _pick.done:
+			provider.request_interact.rpc_id(1, target)
+			_hold = 0.0
+			_pick = {}
+			_need_release = true
+			_unlatch("interact")
+		return
 
 	if not e_down:
 		_need_release = false
@@ -611,12 +643,18 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	elif not _need_release:
 		_hold += delta
 
-	interact_progress = clampf(_hold / info.time, 0.0, 1.0)
+	# A drill that jams shows the whole job across its parts (#228): bar_from..bar_to.
+	interact_progress = lerpf(info.get("bar_from", 0.0), info.get("bar_to", 1.0), clampf(_hold / info.time, 0.0, 1.0))
 	if _hold >= info.time:
 		provider.request_interact.rpc_id(1, target)
 		_hold = 0.0
 		_need_release = true
 		_unlatch("interact")
+
+
+## The synced layout seed (lockpick timings vary with it).
+func _layout_seed() -> int:
+	return int(_heist.get("layout_seed")) if _heist != null else 0
 
 
 ## Hold T on a teammate who carries loot to take it (host: heist.get_take/request_take).

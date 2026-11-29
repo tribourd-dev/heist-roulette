@@ -1071,6 +1071,10 @@ msgstr "Aufheben"
 msgid "Pick up %s"
 msgstr "Aufheben: %s"
 
+#, c-format
+msgid "Pin %d/%d — press {interact} when the needle is in the gold"
+msgstr "Stift %d/%d — drück {interact}, wenn die Nadel im Gold ist"
+
 msgid "Pistol"
 msgstr ""
 
@@ -1491,6 +1495,13 @@ msgstr "Die Crew sichert mindestens $30,000."
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "Die Crew schaltet die Kamera aus. Sobald sie weiter sind, schleich dich hin und schalte sie mit dem Laptop wieder AN."
+
+#, c-format
+msgid "The drill jammed! Re-engage it (%d s before it costs time)"
+msgstr "Der Bohrer klemmt! Starte ihn neu (%d s, bevor es Zeit kostet)"
+
+msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
+msgstr "Der Bohrer klemmt! Starte ihn neu (er ist abgekühlt: jetzt langsamer)"
 
 msgid "The driver hit the panic button!"
 msgstr "Der Fahrer hat den Panikknopf gedrückt!"

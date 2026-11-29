@@ -20,7 +20,9 @@ func _offer(peer: int) -> Dictionary:
 		"spreader":
 			return {"prompt": "Spread the rear doors", "time": SPREAD_TIME}
 		"drill":
-			return {"prompt": "Drill the lock (loud)", "time": DRILL_TIME, "hint": "A hydraulic spreader opens it quietly"}
+			var drill := {"prompt": "Drill the lock (loud)", "time": DRILL_TIME, "hint": "A hydraulic spreader opens it quietly"}
+			var skill = heist.get_skill_checks() if heist.has_method("get_skill_checks") else null
+			return skill.drill_offer(interact_id, drill) if skill else drill  # jams (#228)
 	return {"prompt": "Needs a hydraulic spreader", "time": 0.0, "info_only": true,
 		"hint": "Or drill the lock (loud), or bring the driver"}
 
@@ -28,6 +30,12 @@ func _offer(peer: int) -> Dictionary:
 func _use(peer: int) -> void:
 	var tool: String = heist.carried_tool(peer)
 	if tool == "drill":
+		var skill = heist.get_skill_checks() if heist.has_method("get_skill_checks") else null
+		var was_fresh: bool = skill != null and skill.drills.get(interact_id, {}).get("state", "") == "fresh"
+		if skill and not skill.drill_use(interact_id, peer, DRILL_TIME):
+			if was_fresh and skill.is_jammed(interact_id):
+				heist.make_noise(global_position, NOISE_RADIUS)  # the jam: a loud clunk (the re-engage is quiet)
+			return
 		heist.make_noise(global_position, NOISE_RADIUS)
 	heist.heist_event.emit("truck_opened", {"by": peer, "truck": interact_id, "empty": not loaded, "tool": tool})
 	_open()

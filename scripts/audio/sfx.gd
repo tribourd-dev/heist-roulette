@@ -32,6 +32,8 @@ const EVENTS := {
 	"dispatch_read": {"sound": "", "at": ""},
 	"door_broken": {"sound": "door_break", "at": "by"},
 	"door_picked": {"sound": "lock_pick", "at": "by"},
+	"drill_jammed": {"sound": "drill_jam", "at": "by"},
+	"drill_restarted": {"sound": "drill_restart", "at": "by"},
 	"emp_hit_camera": {"sound": "camera_zap", "at": "camera"},
 	"emp_used": {"sound": "emp_blast", "at": "by"},
 	"freed": {"sound": "cuffs_off", "at": "id"},

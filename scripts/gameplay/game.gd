@@ -196,8 +196,10 @@ func _process(delta: float) -> void:
 	_hud.set_stats(_stats_text() if _heist.is_active() and not _session.is_spectator(my_id) else "")
 	if me:
 		_hud.set_prompt(me.interact_prompt, me.interact_progress)
+		_hud.set_gauge(me.interact_gauge)
 	else:
 		_hud.set_prompt("")
+		_hud.set_gauge({})
 	if _results.visible:
 		_results.update_body(_heist.result_text, _player_outcomes())
 

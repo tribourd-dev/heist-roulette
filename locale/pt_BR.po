@@ -1071,6 +1071,10 @@ msgstr "Pegar"
 msgid "Pick up %s"
 msgstr "Pegar: %s"
 
+#, c-format
+msgid "Pin %d/%d — press {interact} when the needle is in the gold"
+msgstr "Pino %d/%d — aperte {interact} quando a agulha estiver no dourado"
+
 msgid "Pistol"
 msgstr ""
 
@@ -1491,6 +1495,13 @@ msgstr "A equipe garante pelo menos $30,000."
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "A equipe desliga a câmera. Quando eles saírem, entre de fininho e LIGUE-a de novo com o notebook."
+
+#, c-format
+msgid "The drill jammed! Re-engage it (%d s before it costs time)"
+msgstr "A furadeira travou! Religue-a (%d s antes de custar tempo)"
+
+msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
+msgstr "A furadeira travou! Religue-a (ela esfriou: mais lenta agora)"
 
 msgid "The driver hit the panic button!"
 msgstr "O motorista apertou o botão de pânico!"

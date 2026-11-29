@@ -1071,6 +1071,10 @@ msgstr "Coger"
 msgid "Pick up %s"
 msgstr "Coger: %s"
 
+#, c-format
+msgid "Pin %d/%d — press {interact} when the needle is in the gold"
+msgstr "Pasador %d/%d — pulsa {interact} cuando la aguja esté en el dorado"
+
 msgid "Pistol"
 msgstr ""
 
@@ -1491,6 +1495,13 @@ msgstr "La banda asegura al menos $30,000."
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "La banda apaga la cámara. Cuando se hayan ido, cuélate y vuelve a ENCENDERLA con el portátil."
+
+#, c-format
+msgid "The drill jammed! Re-engage it (%d s before it costs time)"
+msgstr "¡El taladro se ha atascado! Reactívalo (%d s antes de que cueste tiempo)"
+
+msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
+msgstr "¡El taladro se ha atascado! Reactívalo (se ha enfriado: ahora más lento)"
 
 msgid "The driver hit the panic button!"
 msgstr "¡El conductor ha pulsado el botón del pánico!"

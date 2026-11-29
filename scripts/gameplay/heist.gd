@@ -121,6 +121,7 @@ var _negotiation: Negotiation
 var _planning: Planning
 var _surprises: Surprises
 var _footsteps: Footsteps
+var _skill: SkillChecks
 ## Set by the game for real sessions (#207): one random surprise per heist.
 var surprises_enabled := false
 ## Client: the level we last told the host we have built.
@@ -249,6 +250,25 @@ func get_surprises() -> Surprises:
 
 func get_footsteps() -> Footsteps:
 	return _footsteps
+
+
+## Drill jams and lockpick pins (#228).
+func get_skill_checks() -> SkillChecks:
+	return _skill
+
+
+## Host: the drill targets of this level (the vault, the safe, the trucks), for jams.
+## None on layout seed 0 (tests, dev runs, --seed=0), in the tutorial warehouse,
+## or in scripted dev runs: those must play the same every time.
+func drill_targets() -> Array[String]:
+	var out: Array[String] = []
+	if level == null or layout_seed == 0 or level_id == "training" or Network.dev_heist_run or Network.dev_tools_run or Network.dev_stealth_run or Network.dev_tutorial_run or Network.dev_restraint_run:
+		return out
+	for id: String in level.obstacles:
+		var o = level.obstacles[id]
+		if id == "vault" or o is Safe or o is ArmoredTruck:
+			out.append(id)
+	return out
 
 
 ## Seconds until the police arrive if the alarm trips now: the tier's, halved
@@ -484,13 +504,14 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		# The clean way in needs the drill (#43); the dirty way is the teller (teller.gd).
 		if carried_tool(peer) != "drill":
 			return {"prompt": "Needs a thermal drill", "time": 0.0, "info_only": true}
-		return {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME}
+		var crack := {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME}
+		return _skill.drill_offer("vault", crack) if _skill else crack
 	if target == "office_door":
 		if office_door_open:
 			return {}
 		# Lockpicks open it quietly; anyone can break it, but guards hear that (#44).
 		if carried_tool(peer) == "lockpicks":
-			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME}
+			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME, "pins": SkillChecks.PINS}  # timing pins (#228)
 		return {"prompt": "Break the door open (loud)", "time": DOOR_BREAK_TIME,
 			"hint": "Needs lockpicks to open quietly"}
 	if target == "panel":
@@ -560,6 +581,8 @@ func request_interact(target: String) -> void:
 	elif target == "tier_sign":
 		set_difficulty(Difficulty.next_id(difficulty))
 	elif target == "vault":
+		if _skill and not _skill.drill_use("vault", sender, VAULT_CRACK_TIME):
+			return  # it jammed, or was just re-engaged
 		vault_open = true
 		print("[heist] vault cracked")
 		heist_event.emit("vault_cracked", {"by": sender})
@@ -884,6 +907,8 @@ func start_heist() -> void:
 	if casing_enabled and level_id != "training":
 		for p in get_players():
 			unmasked_ids.append(p.name.to_int())
+	if _skill:
+		_skill.reset(drill_targets(), layout_seed)
 	print("[heist] started")
 	heist_started.emit()
 
@@ -926,6 +951,8 @@ func reset_state() -> void:
 		_surprises.reset()
 	if _footsteps:
 		_footsteps.reset()
+	if _skill:
+		_skill.drills = {}
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1305,6 +1332,11 @@ func _build_shared() -> void:
 	_planning.name = "Planning"
 	_planning.heist = self
 	add_child(_planning)
+	# Drill jams and lockpick pins (#228).
+	_skill = SkillChecks.new()
+	_skill.name = "SkillChecks"
+	_skill.heist = self
+	add_child(_skill)
 	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
 	_footsteps = Footsteps.new()
 	_footsteps.name = "Footsteps"
