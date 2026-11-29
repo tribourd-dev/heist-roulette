@@ -106,7 +106,7 @@ The workflow in [`CLAUDE.md`](../CLAUDE.md) applies to everything: claim, branch
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| **Voice chat** is hard (latency, echo, NAT) and the social deduction depends on it | High | Prototype Steam Voice early in M6; fall back to Discord-first if it slips |
+| **Voice chat** is hard (latency, echo, NAT) and the social deduction depends on it | High | Prototype Steam Voice first in M6 (target ≤ 250 ms mouth-to-ear); no fallback, keep fixing Steam Voice until it's good enough (owner's decision, see `docs/superpowers/specs/2026-11-29-online-voice-design.md`) |
 | **P2P over the internet** (NAT, host quality) | High | GodotSteam relay (Steam Datagram Relay) in M6; test across homes before M7 |
 | **Saboteur balance**: too strong or too weak | High | Instrument heist outcomes (winner, time, alarm source) from M5; tune every playtest |
 | **Art scope** for 4 targets at vertical-slice quality | High | Kit-based modular environments from the style guide; reuse across targets |
