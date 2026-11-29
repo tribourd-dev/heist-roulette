@@ -112,11 +112,12 @@ func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
 	alerted = heist.is_alarm()
-	var free_players: Array[Node3D] = heist.get_free_players()
 	if alerted:
-		_chase(delta, free_players)
+		# Chase and catch only players who can actually run (not held or tied).
+		_chase(delta, heist.get_catchable_players())
 	else:
-		_patrol(delta, free_players)
+		# Spot anyone who isn't already caught, tied-up players included.
+		_patrol(delta, heist.get_visible_players())
 
 
 func _patrol(delta: float, free_players: Array[Node3D]) -> void:

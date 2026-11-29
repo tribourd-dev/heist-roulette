@@ -242,6 +242,11 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		return
 	var info: Dictionary = answers[idx]
 	var provider: Node = providers[idx]
+	if info.get("info_only", false):
+		# Just a hint (e.g. "Secure some loot first"): nothing to hold E for.
+		interact_prompt = info.prompt
+		_hold = 0.0
+		return
 	interact_prompt = "Hold E — " + info.prompt
 
 	if info.has("hold_action"):

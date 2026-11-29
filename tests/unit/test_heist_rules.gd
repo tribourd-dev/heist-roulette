@@ -43,6 +43,7 @@ func test_start_heist_only_from_staging() -> void:
 
 func test_van_offers_leave_once_heist_is_running() -> void:
 	heist.start_heist()
+	heist.cash = 2500  # the van needs secured loot before it can leave (#21)
 	assert_string_starts_with(heist.get_interaction("van", 2).get("prompt", ""), "Leave in the van")
 
 
