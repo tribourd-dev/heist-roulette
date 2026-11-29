@@ -73,6 +73,8 @@ var players_root: Node3D
 var level: Level
 ## Synced: which target is loaded. Clients rebuild when it changes (job board).
 var level_id := Levels.DEFAULT
+## Synced: the layout seed (#81). 0 = the original layout; odd seeds mirror it.
+var layout_seed := 0
 ## Synced: the difficulty tier (#85), a Difficulty.ORDER id. Picked at staging.
 var difficulty := Difficulty.DEFAULT
 ## Synced: the van paint (#78): the host's equipped one (it's their van).
@@ -104,7 +106,7 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
-	NetUtil.add_sync(self, [".:level_id", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
+	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
@@ -627,9 +629,12 @@ func reset_state() -> void:
 
 
 ## Host: reset everything and put every player back at the van, in STAGING.
-func restart_heist() -> void:
+func restart_heist(new_seed := -1) -> void:
 	if not multiplayer.is_server():
 		return
+	if new_seed >= 0 and new_seed != layout_seed:
+		layout_seed = new_seed
+		_swap_level(level_id)  # a new layout for the next heist (#81)
 	reset_state()
 	_respawn_players.rpc()
 	print("[heist] restarted")
@@ -696,7 +701,7 @@ func _escape() -> void:
 
 func _end(new_state: int, text: String) -> void:
 	state = new_state
-	result_text = text
+	result_text = "%s\n%s · %s" % [text, layout_text(), Difficulty.get_tier(difficulty).name]
 	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids})
 	print("[heist] END (%s, winner %s): %s" % [State.keys()[new_state], winner, text])
 	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner})
@@ -802,7 +807,8 @@ func _process(delta: float) -> void:
 	if _painted != van_paint + level_id and level != null:
 		_painted = van_paint + level_id
 		level.paint_van(Unlocks.get_def(van_paint).get("look", {}).get("color", Color(0.85, 0.85, 0.88)))
-	if not multiplayer.is_server() and (level_id != level.level_id() or difficulty != level.built_difficulty):
+	if not multiplayer.is_server() and (level_id != level.level_id() or difficulty != level.built_difficulty \
+			or layout_seed != level.built_seed):
 		_swap_level(level_id)  # the host switched targets or tiers (or we joined after it did)
 	if not multiplayer.is_server() and _online() and _acked_level != level.level_id():
 		_acked_level = level.level_id()
@@ -823,6 +829,29 @@ func _process(delta: float) -> void:
 ## The current target's job brief (for the staging banner).
 func brief() -> Array[String]:
 	return level.brief()
+
+
+## The seed for the next heist (#81): --seed=N if given, 0 for scripted dev
+## runs (their coordinates assume the original layout), otherwise random.
+static func pick_seed() -> int:
+	if Network.dev_seed >= 0:
+		return Network.dev_seed
+	if Network.dev_heist_run or Network.dev_tools_run or Network.dev_restraint_run:
+		return 0
+	return randi_range(1, 99999)
+
+
+## Host, at session start: build the layout for `s`.
+func set_seed(s: int) -> void:
+	if not multiplayer.is_server() or not is_staging() or s == layout_seed:
+		return
+	layout_seed = s
+	_swap_level(level_id)
+
+
+## "Layout 4821 (mirrored)" for the results screen.
+func layout_text() -> String:
+	return "Layout %d%s" % [layout_seed, " (mirrored)" if level != null and level.mirrored else ""]
 
 
 ## Seconds until the police arrive once the alarm trips, for this tier.

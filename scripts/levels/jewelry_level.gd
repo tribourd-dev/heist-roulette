@@ -103,13 +103,15 @@ func build_target() -> void:
 	_box(_nav, "Boxes", Vector3(-2.0, 0.5, -16.5), Vector3(1.2, 1.0, 1.2), C_PROP)
 	_box(_nav, "Desk", Vector3(3.5, 0.5, -14.5), Vector3(2.0, 1.0, 1.0), C_PROP)
 
+	var jackpot := choice("cases", 3)
 	# Display cases: a wooden base (in the navmesh) under alarmed glass, one bag each.
 	for i in CASE_SPOTS.size():
 		var p: Vector3 = CASE_SPOTS[i]
 		_box(_nav, "CaseBase%d" % i, p + Vector3(0, 0.175, 0), Vector3(1.4, 0.35, 0.8), C_PROP)
 		var case := _add_scripted_obstacle(DisplayCaseScript.new(), "case:%d" % i, "Case%d" % i,
 			p + Vector3(0, 0.7, 0), Vector3(1.4, 0.7, 0.8), C_GLASS)
-		case.locked_bags.append(_add_loot("Jewel%d" % i, p + Vector3(0, 0.6, 0), CASE_VALUES[i], "jewelry", true, true))
+		var value: int = CASE_VALUES[(i + 2 * jackpot) % CASE_VALUES.size()]  # which case is the jackpot (#81)
+		case.locked_bags.append(_add_loot("Jewel%d" % i, p + Vector3(0, 0.6, 0), value, "jewelry", true, true))
 
 	# The safe, in the manager's office, with two bags of cash inside.
 	var safe := _add_scripted_obstacle(SafeScript.new(), "safe", "Safe",
@@ -124,8 +126,13 @@ func build_target() -> void:
 		_add_alarm_light(pos)
 
 	# One guard: the showroom and the stock room.
-	_add_guard("GuardShop", [Vector3(-8, 0, -5.5), Vector3(8, 0, -8.5), Vector3(-5, 0, -11), Vector3(-5, 0, -15),
-		Vector3(-8, 0, -15), Vector3(-5, 0, -11)])
+	# Variant (#81): two patrol routes for the guard.
+	if choice("guards", 2) == 0:
+		_add_guard("GuardShop", [Vector3(-8, 0, -5.5), Vector3(8, 0, -8.5), Vector3(-5, 0, -11), Vector3(-5, 0, -15),
+			Vector3(-8, 0, -15), Vector3(-5, 0, -11)])
+	else:
+		_add_guard("GuardShop", [Vector3(8, 0, -5.5), Vector3(-8, 0, -8.5), Vector3(-5, 0, -11), Vector3(-8, 0, -16),
+			Vector3(-3, 0, -16), Vector3(-5, 0, -11), Vector3(3, 0, -11)])
 
 	# Cameras: the front door from the side street, and the showroom.
 	_add_camera("CamFront", Vector3(14.5, 3.0, -14.0), deg_to_rad(140))
@@ -153,7 +160,7 @@ func build_target() -> void:
 	manager.alarm_text = "The manager hit the panic button!"
 	manager.opens = safe
 	manager.color = Color(0.2, 0.2, 0.25)
-	manager.position = Vector3(6.5, 0, -14.5)
+	manager.position = _m(Vector3(6.5, 0, -14.5))
 	add_child(manager)
 	keyholder = manager
 

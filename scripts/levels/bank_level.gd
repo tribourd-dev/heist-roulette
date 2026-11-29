@@ -101,9 +101,15 @@ func build_target() -> void:
 		_add_alarm_light(pos)
 
 	# Guards with patrol routes.
-	_add_guard("GuardHall", [Vector3(-12, 0, -3), Vector3(12, 0, -3), Vector3(12, 0, -8.6), Vector3(-12, 0, -8.6)])
-	_add_guard("GuardVault", [Vector3(-0.5, 0, -12), Vector3(14, 0, -12)])
-	_add_guard("GuardOffice", [Vector3(-13, 0, -12), Vector3(-13, 0, -20.5), Vector3(-4, 0, -20.5), Vector3(-4, 0, -12)])
+	# Variant (#81): two sets of patrol routes.
+	if choice("guards", 2) == 0:
+		_add_guard("GuardHall", [Vector3(-12, 0, -3), Vector3(12, 0, -3), Vector3(12, 0, -8.6), Vector3(-12, 0, -8.6)])
+		_add_guard("GuardVault", [Vector3(-0.5, 0, -12), Vector3(14, 0, -12)])
+		_add_guard("GuardOffice", [Vector3(-13, 0, -12), Vector3(-13, 0, -20.5), Vector3(-4, 0, -20.5), Vector3(-4, 0, -12)])
+	else:
+		_add_guard("GuardHall", [Vector3(12, 0, -8.6), Vector3(-12, 0, -8.6), Vector3(-12, 0, -3), Vector3(12, 0, -3)])
+		_add_guard("GuardVault", [Vector3(14, 0, -12), Vector3(7, 0, -12), Vector3(7, 0, -8.6), Vector3(14, 0, -8.6)])
+		_add_guard("GuardOffice", [Vector3(-4, 0, -20.5), Vector3(-13, 0, -20.5), Vector3(-13, 0, -12), Vector3(-4, 0, -12)])
 
 	# Security cameras (position, facing yaw).
 	_add_camera("CamHall", Vector3(14.4, 3.0, -9.4), deg_to_rad(135))
@@ -113,7 +119,7 @@ func build_target() -> void:
 	teller = TellerScript.new()
 	teller.name = "Teller"
 	teller.heist = heist
-	teller.position = Vector3(0, 0, -7.6)
+	teller.position = _m(Vector3(0, 0, -7.6))
 	add_child(teller)
 	keyholder = teller
 
@@ -130,5 +136,10 @@ func build_target() -> void:
 		[Vector3(11, 0.25, -20.5), 5000], [Vector3(5, 0.25, -17), 2500], [Vector3(11, 0.25, -17), 2500],
 		[Vector3(-10, 1.25, -15), 1000], [Vector3(-6, 1.25, -17), 1000],
 	]
+	# Variant (#81): where the vault's biggest bags sit.
+	if choice("loot", 2) == 1:
+		var values: Array[int] = [7500, 2500, 5000, 2500, 5000, 2500]
+		for i in values.size():
+			loot[i][1] = values[i]
 	for i in loot.size():
 		_add_loot("Loot%d" % i, loot[i][0], loot[i][1], "drawer" if i >= 6 else "vault")

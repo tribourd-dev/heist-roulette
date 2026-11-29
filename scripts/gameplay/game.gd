@@ -36,7 +36,7 @@ func _ready() -> void:
 	_spawner.spawn_function = build_player
 	_pause.resume_pressed.connect(_set_paused.bind(false))
 	_pause.leave_pressed.connect(Network.leave_game)
-	_results.play_again_pressed.connect(func() -> void: _heist.restart_heist())
+	_results.play_again_pressed.connect(func() -> void: _heist.restart_heist(_heist.pick_seed()))
 	_results.leave_pressed.connect(Network.leave_game)
 	Network.session_started.connect(_on_session_started)
 	Network.session_ended.connect(_on_session_ended)
@@ -96,6 +96,7 @@ func _on_session_started() -> void:
 		_heist.reset_state()
 		if Network.dev_level != "":
 			_heist.set_level(Network.dev_level)  # before spawning, so --start-at still applies
+		_heist.set_seed(_heist.pick_seed())  # a fresh layout each session (#81)
 		if Network.dev_difficulty != "":
 			_heist.set_difficulty(Network.dev_difficulty)
 		_spawn_player(1)

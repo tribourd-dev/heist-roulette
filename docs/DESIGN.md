@@ -105,6 +105,15 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - Events: `civilian_grabbed`, `hostage_tied`, `hostage_untied`, `hostage_bonus`. Each level's sabotage tasks include untying a hostage.
 - The teller and the manager stay separate keyholder NPCs (`teller.gd`); they don't witness.
 
+### M9 implementation notes (variants and difficulty)
+
+- Spec: `docs/superpowers/specs/2026-11-29-content-complete-design.md`.
+- **Difficulty** (`scripts/gameplay/difficulty.gd`): Easy, Normal or Hard, picked by the host on the tier sign. It scales guard and camera detection (×0.7 / 1 / 1.35), the police timer (120 / 90 / 70 s), the witness meter (2 / 1.5 / 1 s) and the take and job-done payout (×0.75 / 1 / 1.5). Hard adds each level's extra patrol.
+- **Layouts**: `heist.layout_seed` is synced. It's random each session and each Play again; `--seed=N` sets it, and the scripted dev runs use 0.
+  - Odd seeds mirror the target. Every `Level` helper applies `_m()`, and level scripts placing nodes by hand must use it too.
+  - `Level.choice(name, n)` picks the other options. Bank: 2 guard route sets × 2 loot spreads. Jewelry: 2 routes × 3 jackpot cases.
+  - The results show "Layout N (mirrored) · Tier".
+
 ## 6. Progression (meta)
 
 Spec: `docs/superpowers/specs/2026-11-29-progression-economy-design.md`. Progress is **cosmetic and social only**: nothing you earn changes a gameplay number.
