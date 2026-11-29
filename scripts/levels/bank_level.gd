@@ -1,0 +1,112 @@
+class_name BankLevel
+extends Level
+## First National Bank: the first target (M2), with the M4 tool gates.
+##
+## Footprint x -15..15, z -22..0 (north is -z). Street and van to the south.
+##
+##   z=-22 +---------------+-----------------------------+
+##         | security      | . . |  VAULT (loot)   | . . |
+##         | office        |     +-------[door]----+     |
+##         |   [panel]     |  antechamber (guard)        |
+##   z=-10 +----+ door +---+--------------+ door +-------+
+##         |          main hall (guard, camera)          |
+##   z=0   +----------------------+ back door +----------+
+##                         [green zone]  [VAN]
+
+const TellerScript := preload("res://scripts/gameplay/teller.gd")
+
+## Job brief shown at staging (#47). Never names a tool: mapping it is the crew's job.
+const BRIEF: Array[String] = [
+	"VAULT — thermal-locked door",
+	"OFFICE — keyed lock",
+	"CAMERAS — wired to the office panel",
+	"STAFF — one teller at the counter",
+]
+
+var teller: Node3D
+
+
+func level_id() -> String:
+	return "bank"
+
+
+func display_name() -> String:
+	return "First National Bank"
+
+
+func brief() -> Array[String]:
+	return BRIEF
+
+
+func build_target() -> void:
+	_visual_box(self, Vector3(0, 0.01, -11), Vector3(30, 0.02, 22), C_FLOOR)
+
+	# Outer walls, with the back door in the south wall.
+	_wall_x(0, -15, -1.2)
+	_wall_x(0, 1.2, 15)
+	_wall_x(-22, -15, 15)
+	_wall_z(-15, -22, 0)
+	_wall_z(15, -22, 0)
+	# Hall | back rooms, with doorways to the office (x -9..-7) and antechamber (x 6..8).
+	_wall_x(-10, -15, -9)
+	_wall_x(-10, -7, 6)
+	_wall_x(-10, 8, 15)
+	# Office | antechamber.
+	_wall_z(-2, -22, -10)
+	# Vault room x 3..13, z -22..-14, door opening x 7..9.
+	_wall_z(3, -22, -14)
+	_wall_z(13, -22, -14)
+	_wall_x(-14, 3, 7)
+	_wall_x(-14, 9, 13)
+
+	# Cover.
+	_box(_nav, "DeskW", Vector3(-7, 0.5, -5), Vector3(3, 1, 1), C_PROP)
+	_box(_nav, "DeskE", Vector3(7, 0.5, -5), Vector3(3, 1, 1), C_PROP)
+	_box(_nav, "Counter", Vector3(0, 0.6, -6.5), Vector3(6, 1.2, 0.8), C_PROP)
+	_box(_nav, "PillarW", Vector3(-10, WALL_H / 2, -6), Vector3(0.8, WALL_H, 0.8), C_WALL)
+	_box(_nav, "PillarE", Vector3(10, WALL_H / 2, -6), Vector3(0.8, WALL_H, 0.8), C_WALL)
+	_box(_nav, "OfficeDesk1", Vector3(-10, 0.5, -15), Vector3(2.5, 1, 1.2), C_PROP)
+	_box(_nav, "OfficeDesk2", Vector3(-6, 0.5, -17), Vector3(2.5, 1, 1.2), C_PROP)
+	_box(_nav, "Lockers", Vector3(-14.4, 1, -18), Vector3(0.6, 2, 3), C_STEEL)
+	_box(_nav, "Crate1", Vector3(0, 0.6, -18), Vector3(1.2, 1.2, 1.2), C_PROP)
+	_box(_nav, "Crate2", Vector3(0.6, 0.6, -20), Vector3(1.2, 1.2, 1.2), C_PROP)
+
+	# Vault door (not part of the navmesh: guards never need to go in).
+	var vault := _add_obstacle("vault", "VaultDoor", Vector3(8, 1.5, -14), Vector3(2.2, 3, 0.5), C_STEEL)
+	_visual_box(vault, Vector3(0, 0, 0.3), Vector3(0.7, 0.7, 0.1), Color(0.85, 0.7, 0.2))
+
+	# Locked office door in the hall -> office doorway (x -9..-7). Not part of the
+	# navmesh, like the vault door. Opened by lockpicks (quiet) or force (loud).
+	_add_obstacle("office_door", "OfficeDoor", Vector3(-8, 1.5, -10), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+
+	# Security panel on the office's north wall.
+	_add_obstacle("panel", "SecurityPanel", Vector3(-8, 1.3, -21.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
+
+	# Alarm lights (dark until the alarm goes off).
+	for pos in [Vector3(0, 3.3, -5), Vector3(8, 3.3, -12), Vector3(-8, 3.3, -16), Vector3(0, 3.0, 4)]:
+		_add_alarm_light(pos)
+
+	# Guards with patrol routes.
+	_add_guard("GuardHall", [Vector3(-12, 0, -3), Vector3(12, 0, -3), Vector3(12, 0, -8.6), Vector3(-12, 0, -8.6)])
+	_add_guard("GuardVault", [Vector3(-0.5, 0, -12), Vector3(14, 0, -12)])
+	_add_guard("GuardOffice", [Vector3(-13, 0, -12), Vector3(-13, 0, -20.5), Vector3(-4, 0, -20.5), Vector3(-4, 0, -12)])
+
+	# Security cameras (position, facing yaw).
+	_add_camera("CamHall", Vector3(14.4, 3.0, -9.4), deg_to_rad(135))
+	_add_camera("CamVault", Vector3(-1.4, 3.0, -13.4), deg_to_rad(-90))
+
+	# The teller, behind the hall counter (#46).
+	teller = TellerScript.new()
+	teller.name = "Teller"
+	teller.heist = heist
+	teller.position = Vector3(0, 0, -7.6)
+	add_child(teller)
+
+	# Loot: the vault, plus two cash drawers on the office desks (the last two).
+	var loot := [
+		[Vector3(5, 0.25, -20.5), 2500], [Vector3(7, 0.25, -20.5), 5000], [Vector3(9, 0.25, -20.5), 7500],
+		[Vector3(11, 0.25, -20.5), 5000], [Vector3(5, 0.25, -17), 2500], [Vector3(11, 0.25, -17), 2500],
+		[Vector3(-10, 1.25, -15), 1000], [Vector3(-6, 1.25, -17), 1000],
+	]
+	for i in loot.size():
+		_add_loot("Loot%d" % i, loot[i][0], loot[i][1], "drawer" if i >= 6 else "vault")

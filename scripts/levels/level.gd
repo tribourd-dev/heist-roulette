@@ -1,0 +1,199 @@
+class_name Level
+extends Node3D
+## Base class for a heist target (levels + hostages spec,
+## docs/superpowers/specs/2026-11-28-levels-hostages-design.md).
+##
+## heist.gd owns the rules and creates one Level as a child. A level builds its
+## layout in code and hands heist.gd what it needs: guards, cameras, loot bags,
+## obstacles (by interact_id), alarm lights and the NPCs. Every level shares the
+## street south of the building: the ground, the van, its back door and the
+## green zone. heist.gd adds the tool rack and the brief board there.
+##
+## A subclass overrides level_id(), display_name(), brief() and build_target(),
+## and builds with the helpers below. It is built on every peer the same way,
+## so node names (and the synchronizers code adds to them) match everywhere.
+
+const GuardScript := preload("res://scripts/gameplay/guard.gd")
+const CameraScript := preload("res://scripts/gameplay/security_camera.gd")
+const LootScript := preload("res://scripts/gameplay/loot_bag.gd")
+
+const WALL_H := 3.5
+const WALL_T := 0.3
+
+const C_GROUND := Color(0.22, 0.23, 0.25)
+const C_FLOOR := Color(0.36, 0.33, 0.30)
+const C_WALL := Color(0.62, 0.60, 0.56)
+const C_PROP := Color(0.45, 0.30, 0.20)
+const C_STEEL := Color(0.35, 0.38, 0.42)
+
+## The rules (heist.gd). Set before the level enters the tree.
+var heist: Node
+
+# Filled by build(); read by heist.gd.
+var guards: Array = []
+var cameras: Array = []
+var bags: Array = []
+var alarm_lights: Array[OmniLight3D] = []
+## interact_id -> the node players aim at ("vault", "panel", "office_door", ...).
+var obstacles := {}
+var van_door: Area3D
+
+var _nav: NavigationRegion3D
+var _materials := {}
+
+
+# --- Overridden by each level ------------------------------------------------------
+
+func level_id() -> String:
+	return ""
+
+
+func display_name() -> String:
+	return ""
+
+
+## The job brief (#47): what the target involves, never naming a tool.
+func brief() -> Array[String]:
+	return []
+
+
+## Walls, cover, obstacles, guards, cameras, loot and NPCs. The navmesh region
+## (_nav) and the street already exist.
+func build_target() -> void:
+	pass
+
+
+# --- Building -------------------------------------------------------------------------
+
+## Builds the street and the target, then bakes the navmesh (synchronously, so
+## guards can path on the first tick).
+func build() -> void:
+	_nav = NavigationRegion3D.new()
+	_nav.name = "Nav"
+	var nm := NavigationMesh.new()
+	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nm.geometry_collision_mask = 1
+	nm.agent_radius = 0.5   # multiples of the 0.25 m voxel size
+	nm.agent_height = 1.75
+	_nav.navigation_mesh = nm
+	add_child(_nav)
+	_build_street()
+	build_target()
+	_nav.bake_navigation_mesh(false)
+
+
+## The shared street: ground under everything, the van, its back door (interact
+## target "van") and the green zone (heist.gd's VAN_ZONE).
+func _build_street() -> void:
+	_box(_nav, "Ground", Vector3(0, -0.25, -6), Vector3(60, 0.5, 50), C_GROUND)
+	_box(_nav, "Van", Vector3(0, 1.25, 10), Vector3(2.4, 2.1, 5), Color(0.85, 0.85, 0.88))
+	for wx in [-1.1, 1.1]:
+		for wz in [8.5, 11.5]:
+			_visual_box(self, Vector3(wx, 0.35, wz), Vector3(0.4, 0.7, 0.8), Color(0.08, 0.08, 0.08))
+	van_door = Area3D.new()
+	van_door.name = "VanDoor"
+	van_door.position = Vector3(0, 1.2, 7.45)
+	van_door.collision_layer = 4
+	van_door.collision_mask = 0
+	van_door.set_meta("interact_id", "van")
+	var door_shape := CollisionShape3D.new()
+	var door_box := BoxShape3D.new()
+	door_box.size = Vector3(2.2, 2.0, 0.2)
+	door_shape.shape = door_box
+	van_door.add_child(door_shape)
+	add_child(van_door)
+	_visual_box(self, Vector3(0, 0.02, 5.8), Vector3(5.0, 0.02, 3.6), Color(0.2, 0.9, 0.3, 0.35))
+
+
+func _add_guard(n: String, route: Array[Vector3]) -> void:
+	var g = GuardScript.new()
+	g.name = n
+	g.heist = heist
+	g.waypoints = route
+	g.position = route[0]
+	add_child(g)
+	guards.append(g)
+
+
+func _add_camera(n: String, pos: Vector3, yaw: float) -> void:
+	var c = CameraScript.new()
+	c.name = n
+	c.heist = heist
+	c.base_yaw = yaw
+	c.position = pos
+	add_child(c)
+	cameras.append(c)
+
+
+func _add_loot(n: String, pos: Vector3, value: int, kind: String) -> void:
+	var bag = LootScript.new()
+	bag.name = n
+	bag.heist = heist
+	bag.value = value
+	bag.kind = kind
+	bag.position = pos
+	add_child(bag)
+	bags.append(bag)
+
+
+func _add_alarm_light(pos: Vector3) -> void:
+	var light := OmniLight3D.new()
+	light.position = pos
+	light.light_color = Color(1, 0.1, 0.1)
+	light.omni_range = 14.0
+	light.light_energy = 0.0
+	add_child(light)
+	alarm_lights.append(light)
+
+
+## A solid box players can aim at: interact_id `id`, registered in obstacles.
+func _add_obstacle(id: String, n: String, center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
+	var body := _box(self, n, center, size, color)
+	body.set_meta("interact_id", id)
+	obstacles[id] = body
+	return body
+
+
+func _wall_x(z: float, x1: float, x2: float) -> void:
+	_box(_nav, "Wall", Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T), C_WALL)
+
+
+func _wall_z(x: float, z1: float, z2: float) -> void:
+	_box(_nav, "Wall", Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T), C_WALL)
+
+
+## A solid box: StaticBody3D (layer 1, "world") with a mesh and collision.
+func _box(parent: Node, n: String, center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = n
+	body.position = center
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	_visual_box(body, Vector3.ZERO, size, color)
+	parent.add_child(body, true)
+	return body
+
+
+func _visual_box(parent: Node, center: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	bm.material = _mat(color)
+	mi.mesh = bm
+	mi.position = center
+	parent.add_child(mi)
+	return mi
+
+
+func _mat(color: Color) -> StandardMaterial3D:
+	if not _materials.has(color):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = color
+		if color.a < 1.0:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_materials[color] = m
+	return _materials[color]
