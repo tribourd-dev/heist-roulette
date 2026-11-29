@@ -60,10 +60,6 @@ var dev_start_heist := false
 var dev_saboteur := NOT_FORCED
 ## From --net-delay: extra milliseconds added to every received movement update.
 var dev_net_delay_ms := 0.0
-## --telemetry: start crash reporting even in a dev build (Telemetry, #91).
-var dev_telemetry := false
-## --crash-test: send one test error through Telemetry at start-up.
-var dev_crash_test := false
 
 ## Why the last session ended on the host's side: "bye" (the host left or the
 ## connection closed) or "timeout" (the host went silent; set by the Steam
@@ -281,8 +277,6 @@ func apply_dev_args() -> void:
 	dev_start_heist_in = args.start_heist_in
 	dev_saboteur = args.saboteur
 	dev_net_delay_ms = args.net_delay
-	dev_telemetry = args.telemetry
-	dev_crash_test = args.crash_test
 	if args.shot != "":
 		_save_screenshot_later(args.shot)
 	if args.quit_after > 0.0:

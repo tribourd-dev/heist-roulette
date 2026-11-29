@@ -46,11 +46,16 @@ func _ready() -> void:
 		settings = get_node_or_null("/root/Settings")
 	if settings:
 		settings.changed.connect(_on_setting_changed)
-	forced = forced or Network.dev_telemetry
+	# Our own dev flags, read now: Network.apply_dev_args() runs later, from the game scene.
+	var args := Network.parse_dev_args(OS.get_cmdline_user_args())
+	forced = forced or args.telemetry
+	var crash_test: bool = args.crash_test
+	if crash_test:
+		headless = false  # asked for explicitly (the Sentry check workflow runs headless)
 	if backend == null and use_sdk and SentryBackend.available():
 		backend = SentryBackend.new(_scrub_text)
 	refresh()
-	if Network.dev_crash_test:
+	if crash_test:
 		_send_crash_test()
 
 
@@ -179,6 +184,12 @@ func _scrubbed(event: Dictionary) -> Dictionary:
 		for id in [multiplayer.get_unique_id()] + Array(multiplayer.get_peers()):
 			names.append(Network.display_name(id))
 	return scrub(event, OS.get_environment("USERPROFILE") if OS.get_name() == "Windows" else OS.get_environment("HOME"), names)
+
+
+func _exit_tree() -> void:
+	if _started:
+		backend.close()  # flushes queued events
+		_started = false
 
 
 func _scrub_text(text: String) -> String:
