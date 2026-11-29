@@ -37,6 +37,9 @@ for f in "${files[@]}"; do
 	out=$(ffmpeg -hide_banner -nostats -i "$f" -af loudnorm=print_format=summary -f null - 2>&1)
 	lufs=$(echo "$out" | awk '/Input Integrated/ {print $3}')
 	peak=$(echo "$out" | awk '/Input True Peak/ {print $4}')
+	if [ -z "$peak" ] || [ "$peak" = "-inf" ]; then  # clips under ~0.4 s: plain sample peak
+		peak=$(ffmpeg -hide_banner -nostats -i "$f" -af volumedetect -f null - 2>&1 | awk '/max_volume/ {print $5}')
+	fi
 	t=$(target_for "$f")
 	msg="$f: ${lufs} LUFS, true peak ${peak} dBTP"
 	if awk -v p="$peak" 'BEGIN { exit !(p > -1.0) }'; then

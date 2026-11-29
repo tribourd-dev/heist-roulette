@@ -4,7 +4,26 @@ Every audio file under `assets/audio/` and `assets/music/` is listed here: file,
 
 | File | Source | Licence | Author |
 |---|---|---|---|
-| _none yet: sound effects are generated placeholder tones (`scripts/audio/sfx.gd`)_ | | | |
+| `assets/audio/shared/sfx_camera_zap.ogg` | Kenney Interface/Sci-Fi Sounds: `laserSmall_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_emp_blast.ogg` | Kenney Interface/Sci-Fi Sounds: `lowFrequency_explosion_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_laser_trip.ogg` | Kenney Interface/Sci-Fi Sounds: `laserRetro_001.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_keycard_beep.ogg` | Kenney Interface/Sci-Fi Sounds: `confirmation_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_keycard_clone.ogg` | Kenney Interface/Sci-Fi Sounds: `computerNoise_001.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_cameras_off.ogg` | Kenney Interface/Sci-Fi Sounds: `switch_003.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_cameras_on.ogg` | Kenney Interface/Sci-Fi Sounds: `switch_005.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_camera_jam.ogg` | Kenney Interface/Sci-Fi Sounds: `glitch_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_tool_pickup.ogg` | Kenney Interface/Sci-Fi Sounds: `select_003.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_tool_drop.ogg` | Kenney Interface/Sci-Fi Sounds: `drop_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_tool_handover.ogg` | Kenney Interface/Sci-Fi Sounds: `pluck_001.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_lock_pick.ogg` | Kenney Interface/Sci-Fi Sounds: `tick_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_handcuffs.ogg` | Kenney Interface/Sci-Fi Sounds: `impactMetal_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_cuffs_off.ogg` | Kenney Interface/Sci-Fi Sounds: `impactMetal_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_drill_done.ogg` | Kenney Interface/Sci-Fi Sounds: `bong_001.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_door_break.ogg` | Kenney Interface/Sci-Fi Sounds: `impactMetal_003.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_door_force.ogg` | Kenney Interface/Sci-Fi Sounds: `impactMetal_004.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_gate_force.ogg` | Kenney Interface/Sci-Fi Sounds: `impactMetal_001.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+
+Sounds not listed here are still generated placeholder tones (`scripts/audio/sfx.gd`). The Kenney files were peak-normalised to −3 dBFS and re-encoded (Vorbis q5).
 
 ## Naming
 
