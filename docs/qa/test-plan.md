@@ -160,6 +160,14 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **WPN-05** — Taser at a guard 5 m away → out cold 30 s; a guard 4 m away comes to look. During the alarm, a chasing guard is down ~10 s. After 3 uses: "taser (empty)", no prompt. Play again refills it.
 - **WPN-06** — A remote client sees the prompts, "HANDS UP" and the kneeling guard, and hears the gunshot from across the level.
 
+### 3.18 Casing: masks off, masks on
+- **CAS-01** — Start a real heist (no dev run): banner "CASING…", HUD "UNMASKED — … Hold X to mask up", no mask on anyone.
+- **CAS-02** — Unmasked: no E/F/T prompts on tools, loot, people or doors.
+- **CAS-03** — Unmasked in the bank hall, in front of a guard and a camera: no "?".
+- **CAS-04** — Unmasked in the back rooms: a guard's "?" fills slowly → "A guard caught someone snooping!".
+- **CAS-05** — Hold X 1 s: the mask appears for everyone, the banner turns to STEALTH, and a guard who sees you gets suspicious as usual.
+- **CAS-06** — Play again: everyone unmasked again. The tutorial and `--dev-*-run` start masked.
+
 ## 4. Release regression checklist
 
 About 30 minutes, 3 people on LAN, before any build leaves the team. Tick every box or file a bug.

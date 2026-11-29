@@ -111,9 +111,10 @@ func _physics_process(delta: float) -> void:
 		return
 	var seen := _seen_player()
 	if seen != 0:
-		suspicion = minf(1.0, suspicion + delta * 1.25 * float(Difficulty.value(Difficulty.of(heist), "detect")))
+		var factor: float = heist.spot_factor(heist.get_player(seen))  # casing: half for trespassers
+		suspicion = minf(1.0, suspicion + delta * 1.25 * float(Difficulty.value(Difficulty.of(heist), "detect")) * factor)
 		if suspicion >= 1.0:
-			heist.raise_alarm("A security camera spotted the crew!", seen)
+			heist.raise_alarm("A security camera spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen)
 	else:
 		suspicion = maxf(0.0, suspicion - delta * 0.5)
 
@@ -124,6 +125,8 @@ func _seen_player() -> int:
 	var forward := -_head.global_basis.z
 	var space := get_world_3d().direct_space_state
 	for p: Node3D in heist.get_visible_players():  # tied/held players can be seen too
+		if heist.spot_factor(p) <= 0.0:
+			continue  # casing: an unmasked customer in public
 		var target := p.global_position + Vector3(0, 1.2, 0)
 		var to := target - eye
 		if to.length() > RANGE or rad_to_deg(forward.angle_to(to)) > HALF_ANGLE:

@@ -102,6 +102,9 @@ func _on_session_started() -> void:
 		if Network.dev_difficulty != "":
 			_heist.set_difficulty(Network.dev_difficulty)
 		_spawn_player(1)
+		# Casing (masks off at the start) for real heists, not dev runs or the tutorial.
+		_heist.casing_enabled = not (Network.dev_tutorial or Network.dev_heist_run or Network.dev_tools_run
+			or Network.dev_stealth_run or Network.dev_restraint_run)
 		if Network.dev_tutorial:
 			var tut := Tutorial.start(self, _heist)  # the training heist (#152)
 			if Network.dev_tutorial_run:
@@ -241,6 +244,8 @@ func _banner_text(my_id: int) -> String:
 	if _heist.is_alarm():
 		var t := int(ceil(_heist.time_left))
 		lines.append(tr("ALARM!  %s  Police arrive in %d:%02d") % [I18n.show(_heist.alarm_reason), t / 60, t % 60])
+	elif _heist.is_unmasked(my_id):
+		lines.append(tr("CASING — look around like a customer; staff-only rooms draw attention"))
 	else:
 		lines.append(tr("STEALTH — stay out of sight of guards and cameras"))
 	var parts := PackedStringArray([tr("Secured: $%s") % HeistScript.money(_heist.cash),

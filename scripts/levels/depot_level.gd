@@ -76,6 +76,8 @@ func build_target() -> void:
 
 	# The guard booth by the gate.
 	_box(_nav, "Booth", Vector3(4, 1.2, -3), Vector3(2, 2.4, 2), Color(0.6, 0.6, 0.55))
+	# Casing: the whole fenced yard is private.
+	_add_restricted(AABB(Vector3(-20, -1, -30), Vector3(40, 5, 30)))
 	# Pay phone (#186) on the guard booth.
 	_add_pay_phone(Vector3(2.85, 1.3, -3), false)
 

@@ -56,6 +56,9 @@ msgstr "Um cortador de vidro abre em silêncio"
 msgid "A guard came round and called it in!"
 msgstr ""
 
+msgid "A guard caught someone snooping!"
+msgstr ""
+
 msgid "A guard found someone tied up!"
 msgstr ""
 
@@ -175,6 +178,9 @@ msgstr "CÂMERAS — ligadas ao painel do escritório"
 
 msgid "CASES — alarmed glass"
 msgstr "VITRINES — vidro com alarme"
+
+msgid "CASING — look around like a customer; staff-only rooms draw attention"
+msgstr ""
 
 msgid "CAUGHT — hold E to free"
 msgstr "PRESO — segure E para soltar"
@@ -1518,6 +1524,9 @@ msgstr "Amarrando…"
 #, c-format
 msgid "Tying up %s…"
 msgstr "Amarrando %s…"
+
+msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
+msgstr ""
 
 msgid "Unequip"
 msgstr "Desequipar"

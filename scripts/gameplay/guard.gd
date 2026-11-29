@@ -294,13 +294,13 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	var seen := _visible_player(free_players)
 	if seen:
 		var close := global_position.distance_to(seen.global_position) < 4.0
-		var rate := (2.5 if close else 1.2) * float(Difficulty.value(Difficulty.of(heist), "detect"))
+		var factor: float = heist.spot_factor(seen)  # casing: unmasked trespassers, half as fast
+		var rate := (2.5 if close else 1.2) * float(Difficulty.value(Difficulty.of(heist), "detect")) * factor
 		suspicion = minf(1.0, suspicion + delta * rate)
 		_face(seen.global_position, delta)
-		velocity = Vector3.ZERO
-		move_and_slide()
+		velocity = Vector3.ZERO  # stops and stares
 		if suspicion >= 1.0:
-			heist.raise_alarm("A guard spotted the crew!", seen.name.to_int())
+			heist.raise_alarm("A guard spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen.name.to_int())
 		return
 	# Bodies (#185): someone out cold or tied is as alarming as the crew up close.
 	var body := _visible_body()
@@ -368,6 +368,8 @@ func _visible_player(free_players: Array[Node3D]) -> Node3D:
 	forward.y = 0.0
 	var space := get_world_3d().direct_space_state
 	for p in free_players:
+		if heist.spot_factor(p) <= 0.0:
+			continue  # casing: an unmasked customer in public
 		var target := p.global_position + Vector3(0, 1.2, 0)
 		var to := target - eye
 		if to.length() > VIEW_RANGE:
