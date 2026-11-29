@@ -4,7 +4,8 @@ name: export
 # Linux (Steam Deck). Runs on version tags (vX.Y.Z, vX.Y.Z-rcN) and by hand:
 #   gh workflow run export.yml
 # The Sentry DSN (#155) is baked in from the SENTRY_DSN secret; forks and dev
-# builds never get it. Builds are uploaded as workflow artifacts; uploading
+# builds never get it. Native debug symbols go to Sentry when the
+# SENTRY_AUTH_TOKEN secret is set. Builds are uploaded as workflow artifacts; uploading
 # to Steam is a manual step (docs/release/launch-checklist.md §5).
 on:
   workflow_dispatch:
@@ -57,6 +58,26 @@ jobs:
 
       - name: Export
         run: bash tools/export.sh
+
+      # Native symbols for Sentry (#155): the Sentry SDK's own libraries and the
+      # Linux release template (the official one keeps symtab + unwind info).
+      # The official Windows template is stripped (no debug id), so Windows engine
+      # frames stay unsymbolicated until we build our own templates with
+      # debug_symbols=yes. Skipped without the SENTRY_AUTH_TOKEN secret (forks).
+      - name: Upload debug symbols to Sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: wiley-swikit
+          SENTRY_PROJECT: heist-roulette
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "SENTRY_AUTH_TOKEN not set: skipping symbol upload"; exit 0
+          fi
+          templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          npx -y @sentry/cli@3.8.2 debug-files upload \
+            addons/sentry/bin/linux/x86_64 \
+            addons/sentry/bin/windows/x86_64 \
+            "$templates/linux_release.x86_64"
 
       - uses: actions/upload-artifact@v4
         with:

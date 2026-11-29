@@ -21,6 +21,7 @@
 | ffmpeg | any | `tools/check_audio.sh` | — | Optional | Loudness warnings only |
 | gdtoolkit (`gdlint`) | 4.5.0, pinned (`pip install gdtoolkit==4.5.0`) | Lint (`tools/lint.sh`, `gdlintrc`) | MIT | Installed per user; CI installs it | Pure Python (lark, docopt-ng, pyyaml, radon). Catches parse errors and naming; style rules off. `gdformat` deliberately **not** applied (68 files would change for cosmetics only) |
 | GitHub Actions | — | CI (`ci.yml`, `export.yml`, `sentry-check.yml`) | — | Active | Runs `tools/check.sh` |
+| Sentry CLI (`@sentry/cli`) | 3.8.2 (pinned, run with `npx` in CI) | Debug-symbol upload in `export.yml` (#155) | FSL-1.1-MIT | CI only, not shipped | Needs the `SENTRY_AUTH_TOKEN` secret; skipped without it. Rollback: delete the "Upload debug symbols" step |
 
 ## Claude Code tooling (development only, not shipped)
 
