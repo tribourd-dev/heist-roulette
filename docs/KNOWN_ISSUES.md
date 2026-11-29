@@ -23,8 +23,8 @@
 
 | # | Issue | Evidence | Severity |
 |---|---|---|---|
-| T1 | `civilian.gd:199` and `guard.gd:220` set `velocity = step / delta` before `move_and_slide()`. That's only correct inside the physics frame, so tests that step them manually can be timing-dependent (same bug as the teller flake fixed in #211). | Code; CI flake history | Low to medium (a test-flake risk) |
-| T2 | `heist.gd` is 1,407 lines and holds rules, the van boards, the tool rack and level wiring. | `wc -l` | Medium (maintainability) |
+| T1 | ~~Follow steps scaled by the engine frame time.~~ Fixed in Phase 4 for the guard and the civilian, with tests in and out of the physics frame. | `test_hostages.gd` | — |
+| T2 | `heist.gd` is 1,439 lines and holds rules, the van boards, the tool rack and level wiring. | `wc -l` | Medium (maintainability) |
 | T3 | Every synchronizer uses `REPLICATION_MODE_ALWAYS`, including dictionaries that rarely change. | `net_util.gd` | Low now; watch at 4 players online |
 | T4 | ~~No end-to-end test through real input.~~ Fixed in Phase 3: input-driven scenarios (`tools/playtest.sh`). Gamepad stick look is still untested. | `docs/qa/phase3-capabilities.md` | Low |
 | T5 | ~~No GDScript lint in CI.~~ Fixed in Phase 2 (`tools/lint.sh`, gdtoolkit 4.5.0). There's no formatter on purpose: 68 files would change for cosmetics only. | — | — |

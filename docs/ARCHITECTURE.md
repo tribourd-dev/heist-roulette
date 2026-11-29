@@ -1,6 +1,6 @@
 # Architecture
 
-> How Heist Roulette is put together. Kept short. Each system's details live in its script's `##` header and its spec under `docs/superpowers/specs/`. Updated 2026-11-29 (Phase 1 baseline).
+> How Heist Roulette is put together. Kept short. Each system's details live in its script's `##` header and its spec under `docs/superpowers/specs/`. Updated 2026-11-29 (Phase 4).
 
 ## Engine and runtime
 
@@ -31,10 +31,24 @@ graph TD
   Main --> Tracker[objective_tracker.gd · secret objectives]
   Main --> Audio[sfx.gd · music.gd · barks.gd]
   Heist --> Level[Level child · scripts/levels/*_level.gd<br/>built in code: walls, NPCs, loot, obstacles]
-  Heist --> Mods[Modules: Hostages · Takedowns · Weapons · Negotiation<br/>Planning · Surprises · Footsteps · Vfx]
+  Heist --> Mods[Modules: Hostages · Takedowns · Weapons · Negotiation<br/>Planning · Surprises · Footsteps · SkillChecks · Vfx]
   Heist --> Items[Carryables: loot bags, tools on the van rack]
   Level --> NPC[Guards · Cameras · Civilians · Teller/keyholder]
   Level --> Obs[Obstacles: vault, doors, safe, gates, lasers,<br/>keycard doors, trucks, pay phone, tape recorder]
+  Main -. debug builds only .-> Dev[scripts/dev: DebugOverlay F3<br/>ScenarioRunner --scenario]
+```
+
+## Test layers
+
+```mermaid
+graph LR
+  Unit[GUT unit tests<br/>tests/unit, about 790] --> Check[tools/check.sh<br/>CI gate]
+  Lint[gdlint<br/>tools/lint.sh] --> Check
+  Valid[Validation tests<br/>scenes load, scripts compile,<br/>reachability per level and seed] --> Unit
+  Smoke[smoke + session<br/>host and bot client] --> Check
+  Quick[3 quick scenarios<br/>real input] --> Check
+  Full[tools/playtest.sh<br/>7 scenarios, JSON reports] -.-> Phase[per phase / before merge of gameplay]
+  Dev[--dev-*-run<br/>component level] -.-> Phase
 ```
 
 ## Key patterns
@@ -48,10 +62,33 @@ graph TD
 - **NPCs:** simulated on the host only. Clients see synced position and state. Guards: patrol → suspicion → chase/catch, plus investigating noises. Civilians: a state machine (IDLE, WITNESS, RUN, CALL, PANIC, HELD, TIED, OUT, RELEASED).
 - **Text:** `tr()` / `I18n`; `tools/i18n/extract.py` writes `locale/*.po`.
 
-## Known structural debt (from the Phase 1 audit)
+## Phase 4 review (2026-11-29)
 
-- `heist.gd` (1,407 lines) is the hub for rules, boards, the rack and level wiring. New features go in modules, but the core is still large.
+**Checked:**
+- **Coupling:** modules reach `heist` through a few methods; levels reach it through `heist` and the groups.
+- **Signals:** `heist_event` is the one event bus, and a test checks every kind has a sound.
+- **Input:** all of it is in `player.gd` plus `game.gd` (pause), using actions only, so rebinding and gamepad work.
+- **Saves:** versioned JSON, migrations, unknown keys kept, corrupt-file recovery, all tested in `test_profile.gd`.
+- **Seeds:** every peer builds from the layout seed.
+- **Navmesh:** every guard can walk his loop on every target in both layouts, plus the training warehouse (`test_mission_reachability.gd`, one layout per test).
+
+**Fixed:**
+- T1: the guard's and the civilian's follow steps now move exactly one step whatever the engine frame time, with regression tests.
+
+**Added:**
+- Scene and script validation (`test_scenes_load.gd`).
+- Reachability per level and seed.
+- Lint (Phase 2) and input-driven scenarios (Phase 3).
+
+**Deliberately not done:**
+- **Splitting `heist.gd`.** Collaborators are actively changing it (#224, #225 and #228 landed today). An extraction now would be a merge-conflict risk for little player benefit. Do it when it's quiet, one module at a time, behind the existing tests.
+- **A resource-driven config rewrite.** Tuning lives in `const`s at the top of each script with tests that pin them. Moving them to `.tres` adds indirection without a designer who needs it yet.
+- **Object pooling.** No profile shows allocation cost (`docs/PERFORMANCE.md`).
+
+## Known structural debt
+
+- `heist.gd` (1,439 lines) is the hub for rules, boards, the rack and level wiring. New features go in modules, but the core is still large.
 - Levels are code-only: no editor-authored scenes, no ceilings, no art.
 - There's no animation system (no AnimationPlayer or AnimationTree). Characters are capsules.
 - Bags fly on a hand-rolled arc. There are no RigidBody props.
-- Several "follow" helpers set `velocity = step / delta` before `move_and_slide()`. That's only right inside the physics frame (fixed for the teller in #211; `civilian.gd:199` and `guard.gd:220` remain).
+- Rooms behind doors (the casino count room, vaults) are navmesh islands by design: guards never path into them. If a future feature needs guards inside, the door obstacles need navigation links.

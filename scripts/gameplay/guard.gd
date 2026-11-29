@@ -254,7 +254,10 @@ func follow(leader: Vector3, delta: float) -> void:
 	if step == Vector3.ZERO:
 		return
 	if is_inside_tree() and can_process() and delta > 0.0:
-		velocity = step / delta
+		# move_and_slide() moves velocity × the engine's frame time, not `delta`:
+		# scale so it moves exactly `step` (T1, as in teller.gd and civilian.gd).
+		var frame := get_physics_process_delta_time() if Engine.is_in_physics_frame() else get_process_delta_time()
+		velocity = step / maxf(frame, 0.0001)
 		move_and_slide()
 		velocity = Vector3.ZERO
 	else:
