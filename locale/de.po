@@ -253,6 +253,9 @@ msgstr ""
 msgid "Charcoal"
 msgstr "Anthrazit"
 
+msgid "Chip plates"
+msgstr "Jetonplatten"
+
 msgid "Chrome lockpicks"
 msgstr "Chrom-Dietriche"
 
@@ -1623,6 +1626,9 @@ msgstr "Der Stern ist zersprungen: Auftrag geplatzt"
 msgid "The building is surrounded!"
 msgstr "Das Gebäude ist umstellt!"
 
+msgid "The cage ledger"
+msgstr "Das Kassenbuch des Käfigs"
+
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "Die Kamera ist wieder AN, also hat sie jemand eingeschaltet. Der Alarm läuft: Bring alle zum Transporter und haut ab!"
 
@@ -1650,6 +1656,9 @@ msgstr "Der Fahrer hat den Panikknopf gedrückt!"
 
 msgid "The driver's keys"
 msgstr "Die Schlüssel des Fahrers"
+
+msgid "The high-roller's marker"
+msgstr "Der Schuldschein des High Rollers"
 
 msgid "The host ended the game."
 msgstr "Der Host hat das Spiel beendet."
@@ -1692,6 +1701,9 @@ msgstr "Der Pit Boss hat den Panikknopf gedrückt!"
 
 msgid "The police arrived. The crew is busted."
 msgstr "Die Polizei ist da. Die Crew ist geschnappt."
+
+msgid "The rigged deck"
+msgstr "Das gezinkte Kartenspiel"
 
 msgid "The route manifest"
 msgstr "Das Routenmanifest"
@@ -2027,6 +2039,9 @@ msgstr "geschnappt"
 msgid "cage"
 msgstr "Käfig"
 
+msgid "cash cage"
+msgstr "Kassenkäfig"
+
 msgid "caught"
 msgstr "gefasst"
 
@@ -2085,6 +2100,9 @@ msgstr "Safe"
 
 msgid "security office"
 msgstr "Sicherheitsbüro"
+
+msgid "staff room lockers"
+msgstr "Spinde im Personalraum"
 
 msgid "stock room"
 msgstr "Lager"

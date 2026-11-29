@@ -253,6 +253,9 @@ msgstr ""
 msgid "Charcoal"
 msgstr "Anthracite"
 
+msgid "Chip plates"
+msgstr "Plaques de jetons"
+
 msgid "Chrome lockpicks"
 msgstr "Crochets chromés"
 
@@ -1623,6 +1626,9 @@ msgstr "L'Étoile s'est fêlée : le coup est annulé"
 msgid "The building is surrounded!"
 msgstr "Le bâtiment est cerné !"
 
+msgid "The cage ledger"
+msgstr "Le registre de la caisse"
+
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "La caméra est RALLUMÉE, quelqu'un l'a donc remise en marche. L'alarme sonne : ramenez tout le monde au fourgon et partez !"
 
@@ -1650,6 +1656,9 @@ msgstr "Le chauffeur a appuyé sur le bouton d'alarme !"
 
 msgid "The driver's keys"
 msgstr "Les clés du chauffeur"
+
+msgid "The high-roller's marker"
+msgstr "La reconnaissance de dette du flambeur"
 
 msgid "The host ended the game."
 msgstr "L'hôte a mis fin à la partie."
@@ -1692,6 +1701,9 @@ msgstr "Le chef de salle a appuyé sur le bouton d'alarme !"
 
 msgid "The police arrived. The crew is busted."
 msgstr "La police est arrivée. L'équipe est arrêtée."
+
+msgid "The rigged deck"
+msgstr "Le jeu truqué"
 
 msgid "The route manifest"
 msgstr "Le manifeste de route"
@@ -2027,6 +2039,9 @@ msgstr "arrêté"
 msgid "cage"
 msgstr "la cage"
 
+msgid "cash cage"
+msgstr "caisse grillagée"
+
 msgid "caught"
 msgstr "pris"
 
@@ -2085,6 +2100,9 @@ msgstr "le coffre-fort"
 
 msgid "security office"
 msgstr "bureau de sécurité"
+
+msgid "staff room lockers"
+msgstr "casiers de la salle du personnel"
 
 msgid "stock room"
 msgstr "réserve"

@@ -162,6 +162,20 @@ Spec: `docs/superpowers/specs/2026-11-29-police-assault-design.md`.
   - The taser and warning shot work on officers. Hold-ups and takedowns don't (they're off during the alarm).
 - Music: the alarm at full, plus an `assault.ogg` sting. Caption "[Police burst in]". Barks "Police! Get down!" and others as officers arrive. Achievement HOT_EXIT; Photo Finish no longer counts assault escapes.
 
+### The job (#227)
+
+Spec: `docs/superpowers/specs/2026-11-29-the-job-design.md`.
+
+- **One public job per real heist** (`scripts/gameplay/job.gd`), picked from the layout seed when the level is built: seed 0 always gets each level's first job. None in training or the tutorial.
+- **The brief's first line** is "MAIN JOB: <name>, <where>". The HUD's stats show "Job: ✓/✗", and the results add "The job: <name> ✓/✗".
+- **Four jobs per target** (`Level.jobs()`):
+  - Bank: the deposit box (vault), the manager's ledger (security office), bearer bonds (behind the teller counter), the vault key card (frisk the antechamber guard while he's out cold or held up).
+  - Jewelry: the tiara (stock room), the client list (manager's office), the Star (the marked case: cut it; smashing it loses the job), the courier's package (outside the front door).
+  - Casino: chip plates (count room), the high-roller's marker (staff lockers), the cage ledger (cash cage), the rigged deck (security office).
+  - Depot: the marked crate (heavy loot in the loaded truck, also the job), the route manifest (office), the driver's keys (break room), the GPS tracker (hold E 3 s on the gate booth).
+- **Job items** are loot bags with `job = true` (light, $0, except the crate and the Star's case bag). Securing one in the green zone does the job.
+- **Payout:** done → the full take plus `JOB_BONUS` ($1,500 × tier) for each crew member who escaped. Not done → the take ×0.5 (stacks with "left behind"). The finishing line "Job done" is now "Heist finished".
+
 ### Visual effects (#119)
 
 - `scripts/vfx/vfx.gd` (created by heist.gd) works like `Sfx`: the host maps each `heist_event` to an effect and a place (an obstacle, a camera, a player or a bag) and tells every peer to spawn it.

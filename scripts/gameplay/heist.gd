@@ -1280,7 +1280,7 @@ static func pick_seed() -> int:
 	if Network.dev_seed >= 0:
 		return Network.dev_seed
 	if Network.dev_heist_run or Network.dev_tools_run or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_tutorial \
-			or Network.dev_assault_run:
+			or Network.dev_assault_run or Network.dev_job_run:
 		return 0
 	return randi_range(1, 99999)
 

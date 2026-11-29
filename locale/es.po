@@ -253,6 +253,9 @@ msgstr ""
 msgid "Charcoal"
 msgstr "Carbón"
 
+msgid "Chip plates"
+msgstr "Placas de fichas"
+
 msgid "Chrome lockpicks"
 msgstr "Ganzúas cromadas"
 
@@ -1623,6 +1626,9 @@ msgstr "La Estrella se ha agrietado: el trabajo se cancela"
 msgid "The building is surrounded!"
 msgstr "¡El edificio está rodeado!"
 
+msgid "The cage ledger"
+msgstr "El libro de la caja"
+
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "La cámara vuelve a estar ENCENDIDA, así que alguien la ha encendido. La alarma está sonando: ¡lleva a todos a la furgoneta y largaos!"
 
@@ -1650,6 +1656,9 @@ msgstr "¡El conductor ha pulsado el botón del pánico!"
 
 msgid "The driver's keys"
 msgstr "Las llaves del conductor"
+
+msgid "The high-roller's marker"
+msgstr "El pagaré del gran apostador"
 
 msgid "The host ended the game."
 msgstr "El anfitrión ha terminado la partida."
@@ -1692,6 +1701,9 @@ msgstr "¡El jefe de sala ha pulsado el botón del pánico!"
 
 msgid "The police arrived. The crew is busted."
 msgstr "Ha llegado la policía. La banda ha caído."
+
+msgid "The rigged deck"
+msgstr "La baraja trucada"
 
 msgid "The route manifest"
 msgstr "El manifiesto de ruta"
@@ -2027,6 +2039,9 @@ msgstr "detenido"
 msgid "cage"
 msgstr "jaula"
 
+msgid "cash cage"
+msgstr "jaula de caja"
+
 msgid "caught"
 msgstr "atrapado"
 
@@ -2085,6 +2100,9 @@ msgstr "caja fuerte"
 
 msgid "security office"
 msgstr "oficina de seguridad"
+
+msgid "staff room lockers"
+msgstr "taquillas de la sala del personal"
 
 msgid "stock room"
 msgstr "almacén"

@@ -253,6 +253,9 @@ msgstr ""
 msgid "Charcoal"
 msgstr "炭灰"
 
+msgid "Chip plates"
+msgstr "筹码板"
+
 msgid "Chrome lockpicks"
 msgstr "镀铬开锁器"
 
@@ -1623,6 +1626,9 @@ msgstr "星钻裂了：任务取消"
 msgid "The building is surrounded!"
 msgstr "大楼已经被包围了！"
 
+msgid "The cage ledger"
+msgstr "账房账本"
+
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "摄像头又开了，说明有人把它打开了。警报响了：带所有人回货车离开！"
 
@@ -1650,6 +1656,9 @@ msgstr "司机按下了紧急按钮！"
 
 msgid "The driver's keys"
 msgstr "司机的钥匙"
+
+msgid "The high-roller's marker"
+msgstr "豪客的欠条"
 
 msgid "The host ended the game."
 msgstr "房主结束了游戏。"
@@ -1692,6 +1701,9 @@ msgstr "赌场主管按下了紧急按钮！"
 
 msgid "The police arrived. The crew is busted."
 msgstr "警察到了。团伙被捕。"
+
+msgid "The rigged deck"
+msgstr "做了手脚的扑克牌"
 
 msgid "The route manifest"
 msgstr "路线清单"
@@ -2027,6 +2039,9 @@ msgstr "被捕"
 msgid "cage"
 msgstr "铁笼"
 
+msgid "cash cage"
+msgstr "现金兑换处"
+
 msgid "caught"
 msgstr "被抓"
 
@@ -2085,6 +2100,9 @@ msgstr "保险箱"
 
 msgid "security office"
 msgstr "安保室"
+
+msgid "staff room lockers"
+msgstr "员工室储物柜"
 
 msgid "stock room"
 msgstr "储藏室"

@@ -331,6 +331,10 @@ msgstr ""
 msgid "Charcoal"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "Chip plates"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Chrome lockpicks"
 msgstr ""
@@ -2146,6 +2150,10 @@ msgstr ""
 msgid "The building is surrounded!"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "The cage ledger"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr ""
@@ -2181,6 +2189,10 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "The driver's keys"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "The high-roller's marker"
 msgstr ""
 
 #: scripts/autoload/network.gd
@@ -2236,6 +2248,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "The police arrived. The crew is busted."
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "The rigged deck"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -2681,6 +2697,10 @@ msgstr ""
 msgid "cage"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "cash cage"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "caught"
 msgstr ""
@@ -2757,7 +2777,12 @@ msgid "safe"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+#: scripts/levels/casino_level.gd
 msgid "security office"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "staff room lockers"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
