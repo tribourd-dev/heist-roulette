@@ -36,9 +36,6 @@ func _ready() -> void:
 	_pause.leave_pressed.connect(Network.leave_game)
 	_results.play_again_pressed.connect(func() -> void: _heist.restart_heist())
 	_results.leave_pressed.connect(Network.leave_game)
-	var roles := get_tree().get_first_node_in_group("roles")
-	if roles:
-		roles.reveal_received.connect(_results.set_reveal)
 	Network.session_started.connect(_on_session_started)
 	Network.session_ended.connect(_on_session_ended)
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -46,6 +43,7 @@ func _ready() -> void:
 	var roles := get_tree().get_first_node_in_group("roles")  # roles.gd (#18), if present
 	if roles:
 		roles.role_received.connect(_on_role_received)
+		roles.reveal_received.connect(_results.set_reveal)
 	Network.apply_dev_args()
 
 
