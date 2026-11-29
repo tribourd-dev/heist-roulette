@@ -21,7 +21,7 @@ const NOT_FORCED := -2
 const MAX_PLAYERS := 4
 ## Bump whenever RPC signatures or synced properties change: peers on different
 ## versions can't play together (checked in SteamPeer's handshake and lobby data).
-const PROTOCOL_VERSION := 3  # 3: the police assault (#226): ASSAULT state, assault_left, officers
+const PROTOCOL_VERSION := 4  # 4: holds are host-timed (K15, request_hold_start)
 
 ## Dev/test flags, set from command-line user args (after `--`):
 ##   --host            start hosting immediately

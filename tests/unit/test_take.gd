@@ -89,16 +89,16 @@ func test_not_offered_for_non_players_or_outside_the_heist() -> void:
 	assert_true(heist.get_take("player:777", _my_id()).is_empty())
 
 
-func test_request_take_moves_the_bag() -> void:
+func test_request_take_target_moves_the_bag() -> void:
 	watch_signals(heist)
-	heist.request_take(777)
+	heist.request_take_target("player:777")
 	assert_eq(heist._bags[2].carried_by, _my_id())
 	assert_null(heist.carried_bag(777))
 	assert_signal_emitted_with_parameters(heist, "heist_event",
 		["bag_taken", {"by": _my_id(), "from": 777, "bag": "Loot2", "kind": "vault", "value": 7500}])
 
 
-func test_request_take_refused_out_of_range() -> void:
+func test_request_take_target_refused_out_of_range() -> void:
 	them.global_position = Vector3(0, 0.1, 20)  # 10 m away
-	heist.request_take(777)
+	heist.request_take_target("player:777")
 	assert_eq(heist._bags[2].carried_by, 777)

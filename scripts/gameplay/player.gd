@@ -652,7 +652,10 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		_need_release = false
 		var pressed := Input.is_action_just_pressed("interact")
 		var at_pin_before: bool = SkillChecks.pick_step(_pick, false, false, 0.0, info.time, pins, target, _layout_seed()).gauge.size() > 0
+		var held_before: float = _pick.get("hold", 0.0)
 		_pick = SkillChecks.pick_step(_pick, e_down, pressed, delta, info.time, pins, target, _layout_seed())
+		if held_before <= 0.0 and _pick.hold > 0.0:
+			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
 		_hold = _pick.hold
 		interact_gauge = _pick.gauge
 		if not _pick.gauge.is_empty():
@@ -672,6 +675,8 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		_need_release = false
 		_hold = 0.0
 	elif not _need_release:
+		if _hold <= 0.0:
+			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
 		_hold += delta
 
 	# A drill that jams shows the whole job across its parts (#228): bar_from..bar_to.
@@ -706,6 +711,8 @@ func _update_take(delta: float, target: String) -> void:
 		_take_need_release = false
 		_take_hold = 0.0
 	elif not _take_need_release:
+		if _take_hold <= 0.0:
+			_heist.request_take_start.rpc_id(1, target)  # the host times it (K15)
 		_take_hold += delta
 	_take_progress = clampf(_take_hold / info.time, 0.0, 1.0)
 	if _take_hold >= info.time:

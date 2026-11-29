@@ -1,0 +1,54 @@
+# Client RPC audit (K15)
+
+> 2026-11-29, issue #253. Every `@rpc("any_peer")` function: what a client sends, and what the host checks before acting. **Update this table when you add a client-callable RPC.**
+
+All of them share these properties:
+
+- **Sender identity comes from the network** (`multiplayer.get_remote_sender_id()`, through each script's `_sender()`). A client can't claim to be someone else. `Network.bot_sender` is only set by the host itself, for tutorial bots.
+- **The host re-derives what's allowed from its own state.** It calls `get_interaction`, `get_takedown`, `get_take` or `can_act` again, rather than trusting what the client thought it was offered.
+- **Spectators and players who left have no body** (`get_player()` is null), so body-based requests do nothing.
+
+| RPC | Client sends | Host checks |
+|---|---|---|
+| `heist.request_interact(target)` | a target id | the offer for that sender; flat range ≤ `INTERACT_RANGE` + 1; **a host-timed hold** (`hold_ok`) |
+| `heist.request_hold_start(target)` / `request_take_start(target)` | the target an E / T hold began on (K15) | the sender has a body; target length ≤ 128; records sender, time and position (`HoldGate`) |
+| `heist.request_mask_up()` | — | heist active; sender is in `unmasked_ids` |
+| `heist.request_drop()` | — | the sender's own carried item or drag only |
+| `heist.request_take_target(target)` | a target | the `get_take` / drag offer; both bodies within `INTERACT_RANGE`; **host-timed T hold** (the untimed `request_take(from)` was removed) |
+| `heist.request_throw()` | — | heist active; `can_act`; the sender's own carried item |
+| `heist._level_built(id)` | a level id | `id == level_id`, so stale acks are ignored |
+| `obstacle.request_interact(target)` | a target id | the offer; range ≤ `INTERACT_RANGE` + 1; **host-timed hold** |
+| `job.request_interact(target)` | `"job"` | the offer (action jobs, within `ACTION_RANGE`); **host-timed hold** |
+| `jammer.request_interact(target)` | `camera:<name>` | the camera exists; eye within range + slack; no wall between; **host-timed hold**; then charge and cooldown in `_jam` |
+| `hostages.request_interact(target)` | `civ:<name>` | the clone offer; `CLONE_RANGE`; **host-timed hold** |
+| `planning.request_interact(target)` | a sign id | the offer, **and sender is the host** |
+| `hostages / teller / restraints .request_action_start(kind, id)` | a hold kind | the kind must match the host's own offer; reach; the action is **timed on the host** and re-checked every tick |
+| `takedowns / weapons .request_action_start(target)` | a target | `get_takedown` for that sender; **timed on the host**, re-checked every tick; cooldowns and charges on the host |
+| `… .request_action_end()` | — | ends only the sender's own action |
+| `restraints.request_struggle_tap()` | — | the sender is held; **a token bucket: 15 taps a second, bursts of 4** (K15) |
+| `restraints.request_interact` | — | does nothing |
+| `tutorial.request_skip()` | — | `can_skip` (shown after `SKIP_AFTER`) |
+
+## Host-timed holds (K15)
+
+"Hold E" is timed on the player's own machine (`player.gd`), which then sends `request_interact`. Before K15, a modded client could send that at once and crack the vault, pick a lock or cut a gate instantly.
+
+How it works now:
+- The client also sends `request_hold_start(target)` the moment a hold begins.
+- The host (`HoldGate`, `heist.hold_ok`) only accepts the finished request when at least the hold's `time` has passed since that start, minus slack for jitter or a late start packet: a quarter of the hold, at least `HoldGate.SLACK` (0.35 s).
+- The start must be recent (within `MAX_AGE`, 30 s, past the hold), and the player must still be within `MOVE_LIMIT` (2 m) of where they started. So a hold can't be "charged" at spawn, or started across the map.
+- One start allows one use. Starts are cleared on Play again (`reset_state`) and when the player leaves.
+- "Hold T" (take a teammate's bag, drag a tied person) works the same way with its own table (`request_take_start`), so an E hold can't pay for a T action.
+- The host's own player and tutorial bots aren't timed: the host is the authority anyway, and the scripted dev runs rely on it.
+
+**Cost:** a start packet delayed by more than the slack can refuse an honest hold. The player simply holds again.
+
+**Limit:** very short holds are barely timed. With the 0.35 s minimum slack, picking up (0.35 s) is effectively instant, and the van alarm (0.75 s) or a drag (0.5 s) save well under half a second. That's accepted: skipping them gains nothing meaningful.
+
+**Verified:**
+- `test_rpc_validation.gd`;
+- a two-instance run (a host plus a joined client). The client's instant `request_interact("office_door")` was refused (the door stayed shut), and a hold reported with `request_hold_start` was accepted after `DOOR_BREAK_TIME` ("office door broken open").
+
+## Not covered (follow-up)
+
+**Movement is owner-authoritative by design** (`player.gd`): each peer sends its own position. Range checks therefore trust the client's reported position, and a modded client could teleport next to its target or move faster than allowed. A host-side speed and teleport sanity check (as `Footsteps.TELEPORT` already does for noise) would close it. That's a separate change to the movement model.

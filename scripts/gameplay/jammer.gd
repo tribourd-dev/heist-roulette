@@ -95,6 +95,8 @@ func request_interact(target: String) -> void:
 	var cam_pos: Vector3 = cam.get_node("Head").global_position
 	if eye.distance_to(cam_pos) > RANGE + HOST_RANGE_SLACK or _wall_between(eye, cam_pos):
 		return
+	if not lvl.hold_ok(peer, target, USE_TIME):
+		return  # the hold wasn't really held (K15)
 	_jam(peer, str(cam.name))
 
 

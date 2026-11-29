@@ -155,7 +155,7 @@ func test_struggle_breaks_free_then_cooldown_blocks_regrab() -> void:
 	r._start_action(2, "grab", 3)
 	_tick(RestraintsScript.GRAB_TIME + 0.1)
 	for i in RestraintsScript.STRUGGLE_TAPS:
-		r._struggle_tap(3)
+		r._struggle_tap(3, 100.0 + i * 0.1)  # a human pace: taps faster than 15/s don't count (K15)
 	_tick(0.05)
 	assert_false(r.is_held(3), "broke free")
 	r._end_action(2)

@@ -30,6 +30,12 @@ const UNTIE_TIME := 5.0
 const ACTION_RANGE := 3.0  # tie/untie: how close you must stay
 const STRUGGLE_TAPS := 12
 const STRUGGLE_DECAY := 0.15  # struggle bar lost per second when not tapping
+## Struggle taps the host counts (K15): a bucket refilling TAP_RATE a second,
+## holding up to TAP_BURST, so taps bunched up by lag still count but a script
+## can't send a hundred at once.
+const TAP_RATE := 15.0
+const TAP_BURST := 4.0
+var _tap_bucket := {}  # host: target -> [tokens, time (s)]
 const REGRAB_COOLDOWN := 3.0
 
 ## Host only: held/tied state of `id` changed.
@@ -269,9 +275,17 @@ func _end_action(actor: int) -> void:
 		_release(a.target)
 
 
-func _struggle_tap(target: int) -> void:
+func _struggle_tap(target: int, now := -1.0) -> void:
 	if not held_by.has(target):
 		return
+	if now < 0.0:
+		now = Time.get_ticks_msec() / 1000.0
+	var b: Array = _tap_bucket.get(target, [TAP_BURST, now])
+	var tokens := minf(TAP_BURST, float(b[0]) + (now - float(b[1])) * TAP_RATE)
+	if tokens < 1.0:
+		_tap_bucket[target] = [tokens, now]
+		return  # faster than any human taps: a script (K15)
+	_tap_bucket[target] = [tokens - 1.0, now]
 	struggle[target] = struggle_step(struggle.get(target, 0.0), _tie_in_progress(target), true, 0.0)
 	if struggle[target] >= 0.999:
 		var grabber: int = held_by[target]
@@ -408,8 +422,9 @@ func _dev_restraint_run() -> void:
 	await get_tree().create_timer(REGRAB_COOLDOWN + 0.2).timeout
 	_start_action(1, "grab", a)
 	await get_tree().create_timer(GRAB_TIME + 0.5).timeout
+	var now := Time.get_ticks_msec() / 1000.0
 	for i in STRUGGLE_TAPS:
-		_struggle_tap(a)
+		_struggle_tap(a, now + i * 0.1)  # a human pace (K15 caps faster tapping)
 	print("[dev-restraints] %d struggled: held=%s" % [a, is_held(a)])
 
 

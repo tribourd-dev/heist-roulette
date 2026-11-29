@@ -131,6 +131,10 @@ var _footsteps: Footsteps
 var _skill: SkillChecks
 var _police: Police
 var _job: Job
+## Host: sender -> {target, t, pos}: when and where each player started holding
+## E, and T for a take (K15, HoldGate).
+var _hold_starts := {}
+var _take_starts := {}
 ## Host: peer -> the level id they last confirmed building (_level_built).
 var _built_peers := {}
 ## Set by the game for real sessions (#207): one random surprise per heist.
@@ -150,6 +154,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	add_to_group("heist")
+	Network.player_disconnected.connect(_forget_starts)  # K15
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
 	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:assault_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
@@ -627,6 +632,45 @@ static func money(v: int) -> String:
 
 # --- Requests from players (run on the host) ---------------------------------------
 
+## Any peer -> host: I started holding E on `target` (K15: the host times holds).
+@rpc("any_peer", "call_local", "reliable")
+func request_hold_start(target: String) -> void:
+	_record_start(_hold_starts, target)
+
+
+## Any peer -> host: I started holding T on `target` (taking a bag, K15).
+@rpc("any_peer", "call_local", "reliable")
+func request_take_start(target: String) -> void:
+	_record_start(_take_starts, target)
+
+
+func _record_start(table: Dictionary, target: String) -> void:
+	if not multiplayer.is_server() or target.length() > 128:
+		return
+	var sender := _sender()
+	var p := get_player(sender)
+	if p == null:
+		return  # spectators and players who left have nothing to hold
+	HoldGate.record(table, sender, target, Time.get_ticks_msec() / 1000.0, p.global_position)
+
+
+## Host: did `sender` really hold E (or T, `take`) on `target` for `time`
+## seconds, recently, from about where they stand now? The host and tutorial
+## bots act through the host and aren't timed (K15, HoldGate). A passing check
+## uses the hold up.
+func hold_ok(sender: int, target: String, time: float, take := false) -> bool:
+	if time <= 0.0 or sender == multiplayer.get_unique_id() or Network.is_bot(sender):
+		return true
+	var p := get_player(sender)
+	return HoldGate.consume(_take_starts if take else _hold_starts, sender, target, time,
+		Time.get_ticks_msec() / 1000.0, p.global_position if p else null)
+
+
+func _forget_starts(peer: int) -> void:
+	_hold_starts.erase(peer)
+	_take_starts.erase(peer)
+
+
 @rpc("any_peer", "call_local", "reliable")
 func request_interact(target: String) -> void:
 	if not multiplayer.is_server():
@@ -639,6 +683,8 @@ func request_interact(target: String) -> void:
 	var target_pos = _target_position(target)
 	if target_pos == null or _flat_dist(p.global_position, target_pos) > INTERACT_RANGE + 1.0:
 		return
+	if not hold_ok(sender, target, float(info.get("time", 0.0))):
+		return  # the hold wasn't really held (K15)
 
 	if target == "job_board":
 		set_level(Levels.next_id(level_id))
@@ -722,12 +768,6 @@ func get_take(target: String, peer: int) -> Dictionary:
 	return {"prompt": tr("Take their %s") % item.describe(), "time": TAKE_TIME}
 
 
-@rpc("any_peer", "call_local", "reliable")
-func request_take(from: int) -> void:
-	if multiplayer.is_server():
-		_take(_sender(), from)
-
-
 ## Hold T on `target` (what player.gd sends): drag a tied civilian or player
 ## (#55), or take what a teammate holds.
 @rpc("any_peer", "call_local", "reliable")
@@ -735,13 +775,19 @@ func request_take_target(target: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if not _hostages.get_drag(target, sender).is_empty():
+	var drag := _hostages.get_drag(target, sender)
+	if not drag.is_empty():
+		if not hold_ok(sender, target, float(drag.get("time", 0.0)), true):
+			return  # the T hold wasn't really held (K15)
 		var p := get_player(sender)
 		var at = _target_position(target)
 		if p != null and at != null and _flat_dist(p.global_position, at) <= INTERACT_RANGE:
 			_hostages.start_drag(sender, target)
 		return
 	if target.begins_with("player:"):
+		var take := get_take(target, sender)
+		if take.is_empty() or not hold_ok(sender, target, float(take.get("time", 0.0)), true):
+			return  # nothing to take, or the T hold wasn't really held (K15)
 		_take(sender, target.substr(7).to_int())
 
 
@@ -985,6 +1031,8 @@ func reset_state() -> void:
 	state = State.STAGING
 	time_left = police_time()
 	assault_left = 0.0
+	_hold_starts.clear()  # a hold from the last heist counts for nothing (K15)
+	_take_starts.clear()
 	cameras_on = true
 	vault_open = false
 	office_door_open = false
