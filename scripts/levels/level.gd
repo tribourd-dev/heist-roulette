@@ -44,6 +44,11 @@ var keyholder: Node3D
 ## The tier this level was built for (Hard adds a guard), so clients can tell
 ## when the host changed it.
 var built_difficulty := Difficulty.DEFAULT
+## Layout variant (#81): the seed this level was built from. Odd seeds mirror
+## the target left to right; choice() picks the rest. Seed 0 = the original
+## layout (dev runs and tests).
+var built_seed := 0
+var mirrored := false
 
 var _nav: NavigationRegion3D
 var _van: StaticBody3D
@@ -79,6 +84,22 @@ func objective_ids() -> Array[String]:
 	return ids
 
 
+## Which of `count` options this layout uses for `name`. Seed 0 is always
+## option 0; any other seed picks deterministically, so every peer agrees.
+func choice(name: String, count: int) -> int:
+	if built_seed == 0 or count <= 1:
+		return 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:%s" % [built_seed, name])
+	return rng.randi_range(0, count - 1)
+
+
+## A point in this layout: x flips when mirrored. Every helper below uses it;
+## level scripts placing nodes by hand must too.
+func _m(v: Vector3) -> Vector3:
+	return Vector3(-v.x, v.y, v.z) if mirrored else v
+
+
 ## The patrol Hard adds (#85), or [] for none.
 func extra_guard_route() -> Array[Vector3]:
 	return []
@@ -104,7 +125,9 @@ func build() -> void:
 	nm.agent_height = 1.75
 	_nav.navigation_mesh = nm
 	add_child(_nav)
-	_build_street()
+	_build_street()  # the shared street is never mirrored (it's symmetric)
+	built_seed = int(heist.get("layout_seed")) if heist != null and heist.get("layout_seed") != null else 0
+	mirrored = built_seed % 2 == 1
 	build_target()
 	built_difficulty = Difficulty.of(heist)
 	var extra := extra_guard_route()
@@ -151,8 +174,11 @@ func _add_guard(n: String, route: Array[Vector3]) -> void:
 	var g = GuardScript.new()
 	g.name = n
 	g.heist = heist
-	g.waypoints = route
-	g.position = route[0]
+	var pts: Array[Vector3] = []
+	for p in route:
+		pts.append(_m(p))
+	g.waypoints = pts
+	g.position = pts[0]
 	add_child(g)
 	guards.append(g)
 
@@ -161,8 +187,8 @@ func _add_camera(n: String, pos: Vector3, yaw: float) -> void:
 	var c = CameraScript.new()
 	c.name = n
 	c.heist = heist
-	c.base_yaw = yaw
-	c.position = pos
+	c.base_yaw = -yaw if mirrored else yaw
+	c.position = _m(pos)
 	add_child(c)
 	cameras.append(c)
 
@@ -178,7 +204,7 @@ func _add_loot(n: String, pos: Vector3, value: int, kind: String, light := false
 	bag.light = light
 	bag.starts_locked = locked
 	bag.locked = locked
-	bag.position = pos
+	bag.position = _m(pos)
 	add_child(bag)
 	bags.append(bag)
 	return bag
@@ -191,19 +217,24 @@ func _add_civilian(n: String, pos: Vector3, wander: Array[Vector3], color: Color
 	c.heist = heist
 	c.color = color
 	c.role_name = n.rstrip("0123456789").to_lower()  # "Customer1" -> "customer"
-	var route: Array[Vector3] = [pos]
-	route.append_array(wander)
+	var route: Array[Vector3] = [_m(pos)]
+	for w in wander:
+		route.append(_m(w))
 	c.wander = route
-	c.position = pos
+	c.position = _m(pos)
 	add_child(c)
 	civilians.append(c)
 
 
 ## The hostage area: a dim red floor zone with a label (#55).
 func _add_hostage_area(area: AABB) -> void:
+	# The floor patch goes through _visual_box, which mirrors by itself.
+	var c0 := area.get_center()
+	_visual_box(self, Vector3(c0.x, 0.03, c0.z), Vector3(area.size.x, 0.02, area.size.z), Color(0.8, 0.15, 0.15, 0.25))
+	if mirrored:
+		area.position.x = -(area.position.x + area.size.x)
 	_hostage_area = area
 	var c := area.get_center()
-	_visual_box(self, Vector3(c.x, 0.03, c.z), Vector3(area.size.x, 0.02, area.size.z), Color(0.8, 0.15, 0.15, 0.25))
 	var label := Label3D.new()
 	label.name = "HostageLabel"
 	label.text = "HOSTAGES"
@@ -217,7 +248,7 @@ func _add_hostage_area(area: AABB) -> void:
 
 func _add_alarm_light(pos: Vector3) -> void:
 	var light := OmniLight3D.new()
-	light.position = pos
+	light.position = _m(pos)
 	light.light_color = Color(1, 0.1, 0.1)
 	light.omni_range = 14.0
 	light.light_energy = 0.0
@@ -237,7 +268,7 @@ func _add_obstacle(id: String, n: String, center: Vector3, size: Vector3, color:
 ## name, shape, mesh and interact id, and is added to obstacles.
 func _add_scripted_obstacle(body: StaticBody3D, id: String, n: String, center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
 	body.name = n
-	body.position = center
+	body.position = _m(center)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = size
@@ -265,7 +296,7 @@ func _wall_z(x: float, z1: float, z2: float) -> void:
 func _box(parent: Node, n: String, center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = n
-	body.position = center
+	body.position = _m(center)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = size
@@ -282,7 +313,7 @@ func _visual_box(parent: Node, center: Vector3, size: Vector3, color: Color) -> 
 	bm.size = size
 	bm.material = _mat(color)
 	mi.mesh = bm
-	mi.position = center
+	mi.position = _m(center)
 	parent.add_child(mi)
 	return mi
 

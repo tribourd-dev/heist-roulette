@@ -50,6 +50,8 @@ Everyone starts **staging at the van**: guards are idle until the host holds E o
 
 **The Jewelry Store** (`jewelry`): the back yard gate is chained (**bolt cutters** cut it quietly, or force it loudly). The six **display cases** hold light jewelry bags that don't slow you down: the **glass cutter** opens a case quietly, while **smashing** one trips the alarm at once. The **safe** in the locked manager's office needs the **drill**, or grab the **manager** and walk him to it (15 s, trips the alarm). The front door on the east side is open, but in view of a camera.
 
+**Every heist is a little different.** The tier sign under the job board sets the difficulty (Easy, Normal or Hard: detection speed, police timer, an extra guard on Hard, the payout). Each Play again picks a new **layout**: other guard routes, where the best loot is, and sometimes the whole target mirrored left to right. The results screen shows the layout number; replay one with `--seed=N`.
+
 **Civilians** (customers, clerks, window-shoppers) don't mind you walking around empty-handed. But if one sees you **carrying a tool or loot, or grabbing someone**, a **!** fills over 1.5 s. When it's full they **run to the nearest guard** (**!!**), and reaching one sets off the alarm. Get out of sight before it fills, or catch them on the way. Once the alarm is on, they cower.
 
 **Hostages**: hold E on a civilian to grab them; while you hold them, a teammate can tie them up (3 s). Civilians cowering in the alarm can be tied by one person. A tied civilian can't report you. Press T to drag one (it fills your hand, G puts them down). Every tied civilian you bring into the red **HOSTAGES** zone (bank: behind the counter; jewelry: the stock room) adds **+10 s** to the police timer once the alarm is on, up to +30 s. Untying one there takes the 10 s back off.
@@ -74,6 +76,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |
+| `--seed=N` | (host) Layout seed: `0` = the original layout, odd = mirrored; otherwise random each heist |
 | `--difficulty=ID` | (host) Start on a tier: `easy`, `normal` or `hard` |
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |
 | `--level=ID` | (host) Start on target ID: `bank` or `jewelry` (see `scripts/levels/levels.gd`) |
