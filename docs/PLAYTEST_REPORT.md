@@ -93,6 +93,17 @@ A "Camera motion" slider scales all of it, and 0% switches it off.
 
 Both need people.
 
+## 2026-11-29: Phase 7, creative pass (automated)
+
+- **K10 fixed.** The solo loud jewellers run escapes in 4 of 4 runs; it was 0 of 4. The van prompt now says how many are aboard ("1 of 1 aboard").
+- **Gear perks (#231).** There are 5 perks, one equipped and locked in for the whole heist. Each changes a tactic. Unit-tested per perk; not yet tried by people.
+- **A bust's payout line** reads "Consolation", not "Job done".
+- **The creative review** is in `docs/audit/2026-11-29-creative-review.md`.
+- **Add to the human playtest:**
+  - Did reading the crowd change your plan?
+  - Did your perk change how you played?
+  - Was the bank fair solo?
+
 ## Human playtest protocol (draft, to run first)
 
 - **Who and how:** 4 players, 3 heists each on the bank. Then a 10-minute interview.

@@ -244,6 +244,9 @@ msgstr "把一个袋子带到货车后面的绿色区域。赃物会让你变慢
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
 msgstr ""
 
+msgid "Casing: staff-only rooms draw half the usual suspicion"
+msgstr ""
+
 msgid "Charcoal"
 msgstr "炭灰"
 
@@ -252,6 +255,10 @@ msgstr "镀铬开锁器"
 
 msgid "Civilian"
 msgstr "平民"
+
+#, c-format
+msgid "Civilians take 25% longer to notice you"
+msgstr ""
 
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
@@ -295,8 +302,14 @@ msgstr "正在连接 %s..."
 msgid "Connection failed"
 msgstr "连接失败"
 
+msgid "Consolation"
+msgstr ""
+
 msgid "Controller"
 msgstr "手柄"
+
+msgid "Cool head"
+msgstr ""
 
 #, c-format
 msgid "Could not host (error %d)"
@@ -444,6 +457,9 @@ msgstr "正在押送：%s——带到：%s"
 
 msgid "FLOOR — crowded and watched"
 msgstr "大厅——人多且有监视"
+
+msgid "Faster with heavy loot (3.7 m/s instead of 3.4)"
+msgstr ""
 
 msgid "Field of view"
 msgstr "视野"
@@ -842,8 +858,9 @@ msgstr "把一件工具留在团伙找不到的地方。"
 msgid "Leave game"
 msgstr "离开游戏"
 
-msgid "Leave in the van (everyone in the green zone escapes)"
-msgstr "乘货车离开（绿色区域内的所有人逃脱）"
+#, c-format
+msgid "Leave in the van — %d of %d aboard (everyone in the green zone escapes)"
+msgstr ""
 
 msgid "Leave the gate chained (force it instead: it's loud)."
 msgstr "让大门保持上锁（改为强行打开：很吵）。"
@@ -1070,6 +1087,9 @@ msgstr "已暂停"
 msgid "PAY PHONE"
 msgstr ""
 
+msgid "Pack mule"
+msgstr ""
+
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
 
@@ -1078,6 +1098,9 @@ msgstr "传过来"
 
 msgid "Payout cap"
 msgstr "收益上限"
+
+msgid "Perks"
+msgstr ""
 
 msgid "Phone tap"
 msgstr ""
@@ -1094,6 +1117,10 @@ msgstr "拾取"
 #, c-format
 msgid "Pick up %s"
 msgstr "拾取：%s"
+
+#, c-format
+msgid "Pick up loot 30% faster"
+msgstr ""
 
 #, c-format
 msgid "Pin %d/%d — press {interact} when the needle is in the gold"
@@ -1175,6 +1202,9 @@ msgstr "伪本地化（测试）"
 
 msgid "Push to talk (V)"
 msgstr "按键说话（V）"
+
+msgid "Quick hands"
+msgstr ""
 
 #, c-format
 msgid "RANK UP → %d!"
@@ -1342,6 +1372,12 @@ msgstr "砸碎展示柜（警报！）"
 
 msgid "Smoke grenade"
 msgstr "烟雾弹"
+
+msgid "Smooth talker"
+msgstr ""
+
+msgid "Soft soles"
+msgstr ""
 
 msgid "Somebody call the cops!"
 msgstr "快报警！"
@@ -1831,6 +1867,9 @@ msgstr "你的游戏版本与房主的不一致"
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
 msgstr "无法读取你的存档，已新建一个。旧文件已保存为 %s。"
+
+msgid "Your walk is heard 1.5 m away instead of 3 m"
+msgstr ""
 
 msgid "Zzz"
 msgstr ""

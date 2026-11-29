@@ -91,6 +91,8 @@ func sample(dt: float) -> void:
 		var r := 0.0
 		if p.get("gait") != null:
 			r = radius_of(int(p.get("gait")))  # real players report their own gait
+			if int(p.get("gait")) == GAIT_WALK:
+				r = Perks.walk_radius(r, Perks.has(p, "perk_soft_soles"))
 		elif prev != null and dt > 0.0:
 			var moved := Vector2(pos.x - prev.x, pos.z - prev.z).length()
 			if moved <= TELEPORT:

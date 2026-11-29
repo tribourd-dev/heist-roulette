@@ -93,6 +93,8 @@ func _row(id: String) -> Control:
 	row.add_child(swatch)
 	var name_label := Label.new()
 	name_label.text = tr(d.name)
+	if d.has("text"):  # perks say what they do
+		name_label.text += " — " + tr(d.text)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var meta := Label.new()
@@ -104,8 +106,9 @@ func _row(id: String) -> Control:
 	var owned: bool = id in Profile.data.get("owned", [])
 	if owned:
 		var on := Profile.is_equipped(id)
-		btn.text = (tr("Unequip") if on else tr("Equip")) if d.kind == "tool_skin" else (tr("Equipped") if on else tr("Equip"))
-		btn.disabled = on and d.kind != "tool_skin"
+		var toggles: bool = d.kind == "tool_skin" or d.kind == "perk"  # these can be taken off
+		btn.text = (tr("Unequip") if on else tr("Equip")) if toggles else (tr("Equipped") if on else tr("Equip"))
+		btn.disabled = on and not toggles
 		btn.pressed.connect(func() -> void: Profile.equip(id))
 	else:
 		var why := Unlocks.can_buy(Profile.data, id)
