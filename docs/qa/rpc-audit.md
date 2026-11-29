@@ -7,6 +7,7 @@ All of them share these properties:
 - **Sender identity comes from the network** (`multiplayer.get_remote_sender_id()`, through each script's `_sender()`). A client can't claim to be someone else. `Network.bot_sender` is only set by the host itself, for tutorial bots.
 - **The host re-derives what's allowed from its own state.** It calls `get_interaction`, `get_takedown`, `get_take` or `can_act` again, rather than trusting what the client thought it was offered.
 - **Spectators and players who left have no body** (`get_player()` is null), so body-based requests do nothing.
+- **A player who just moved further than anyone could is ignored for a moment** (#255, `MoveGuard` / `MoveWatch`, `heist.move_ok`). Every action request above, plus securing loot in the van and the getaway, waits out a 2 s pause.
 
 | RPC | Client sends | Host checks |
 |---|---|---|
@@ -49,6 +50,17 @@ How it works now:
 - `test_rpc_validation.gd`;
 - a two-instance run (a host plus a joined client). The client's instant `request_interact("office_door")` was refused (the door stayed shut), and a hold reported with `request_hold_start` was accepted after `DOOR_BREAK_TIME` ("office door broken open").
 
-## Not covered (follow-up)
+## Movement guard (#255)
 
-**Movement is owner-authoritative by design** (`player.gd`): each peer sends its own position. Range checks therefore trust the client's reported position, and a modded client could teleport next to its target or move faster than allowed. A host-side speed and teleport sanity check (as `Footsteps.TELEPORT` already does for noise) would close it. That's a separate change to the movement model.
+Movement is owner-authoritative by design (`player.gd`): each peer sends its own position, so range checks trust it. The host can't stop a modded client teleporting, but it makes a teleport worthless:
+- `MoveWatch` (host only) feeds each remote player's synced position to `MoveGuard` once per physics frame.
+- Each player has a movement allowance: it refills at `MAX_SPEED` (9 m/s, sprint + 25 %), holds up to `RESERVE` (4 m) for lag bursts, and a long gap allows what the gap could honestly hold. Each update spends the horizontal distance moved.
+- What's left of a lag gap's allowance lasts `BANK` (0.5 s), so a burst of queued updates split over two host frames isn't flagged.
+- Overdrawn: the host prints `[move-guard] peer … moved …`, `move_ok` refuses that player's actions for `PAUSE` (2 s), and whatever they carry is dropped where they last stood honestly (so teleporting loot to the van is pointless). The player isn't moved back.
+- Exempt: the host and tutorial bots; respawns and level builds (`GRACE`, 3 s); falling off the map.
+
+**Not covered:**
+- A cheater can still fly around and scout, or teleport, wait out the 2 s and then act (pick up a bag, crack a lock). The pause only delays them.
+- A client that goes silent for a while can then jump `MAX_SPEED ×` the gap. That looks the same as honest lag, and they freeze on everyone's screen meanwhile.
+- Walking through walls at normal speed (needs host-side collision checks).
+- Vertical movement isn't checked (levels are near-flat).

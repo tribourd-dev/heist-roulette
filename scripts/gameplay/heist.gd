@@ -135,6 +135,8 @@ var _job: Job
 ## E, and T for a take (K15, HoldGate).
 var _hold_starts := {}
 var _take_starts := {}
+## Host: refuses a teleporter's actions for a moment (#255, MoveGuard).
+var _move_watch: Node
 ## Host: peer -> the level id they last confirmed building (_level_built).
 var _built_peers := {}
 ## Set by the game for real sessions (#207): one random surprise per heist.
@@ -155,6 +157,10 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	Network.player_disconnected.connect(_forget_starts)  # K15
+	_move_watch = preload("res://scripts/gameplay/move_watch.gd").new()
+	_move_watch.name = "MoveWatch"
+	_move_watch.heist = self
+	add_child(_move_watch)
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
 	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:assault_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
@@ -649,8 +655,8 @@ func _record_start(table: Dictionary, target: String) -> void:
 		return
 	var sender := _sender()
 	var p := get_player(sender)
-	if p == null:
-		return  # spectators and players who left have nothing to hold
+	if p == null or not move_ok(sender):
+		return  # spectators and players who left have nothing to hold; teleporters wait (#255)
 	HoldGate.record(table, sender, target, Time.get_ticks_msec() / 1000.0, p.global_position)
 
 
@@ -659,6 +665,8 @@ func _record_start(table: Dictionary, target: String) -> void:
 ## bots act through the host and aren't timed (K15, HoldGate). A passing check
 ## uses the hold up.
 func hold_ok(sender: int, target: String, time: float, take := false) -> bool:
+	if not move_ok(sender):
+		return false  # just moved further than anyone could (#255)
 	if time <= 0.0 or sender == multiplayer.get_unique_id() or Network.is_bot(sender):
 		return true
 	var p := get_player(sender)
@@ -669,6 +677,23 @@ func hold_ok(sender: int, target: String, time: float, take := false) -> bool:
 func _forget_starts(peer: int) -> void:
 	_hold_starts.erase(peer)
 	_take_starts.erase(peer)
+	_move_watch.forget(peer)
+
+
+## Host: `peer` just moved further than anyone could (#255). Whatever they
+## carry stays where they last stood honestly, so teleporting loot is pointless.
+func on_move_violation(peer: int, last_honest: Vector3) -> void:
+	var item = carried_item(peer)
+	if item != null:
+		_drop_item(item, last_honest)
+
+
+## Host: may `sender` act? Not for a moment after moving further than any
+## honest player could (#255). The host and tutorial bots are always trusted.
+func move_ok(sender: int) -> bool:
+	if sender == multiplayer.get_unique_id() or Network.is_bot(sender):
+		return true
+	return not _move_watch.is_paused(sender)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1033,6 +1058,8 @@ func reset_state() -> void:
 	assault_left = 0.0
 	_hold_starts.clear()  # a hold from the last heist counts for nothing (K15)
 	_take_starts.clear()
+	if _move_watch:
+		_move_watch.reset()
 	cameras_on = true
 	vault_open = false
 	office_door_open = false
@@ -1094,6 +1121,7 @@ func restart_heist(new_seed := -1) -> void:
 		layout_seed = new_seed
 		_swap_level(level_id)  # a new layout for the next heist (#81)
 	reset_state()
+	_move_watch.grace_all()  # the respawn jump isn't a teleport (#255)
 	_respawn_players.rpc()
 	print("[heist] restarted")
 
@@ -1137,7 +1165,7 @@ func _physics_process(delta: float) -> void:
 		var p := get_player(item.carried_by)
 		if p == null:
 			_drop_item(item, item.global_position)  # carrier disconnected
-		elif item in _bags and in_van_zone(p.global_position):
+		elif item in _bags and in_van_zone(p.global_position) and move_ok(item.carried_by):
 			_secure(item)  # only loot is secured
 
 	# Everyone who isn't the saboteur is tied up or caught at the same time.
@@ -1164,8 +1192,8 @@ func _start_assault() -> void:
 func _escape() -> void:
 	var escaped := PackedInt32Array()
 	for p in get_free_players():
-		if in_van_zone(p.global_position):
-			escaped.append(p.name.to_int())
+		if in_van_zone(p.global_position) and move_ok(p.name.to_int()):
+			escaped.append(p.name.to_int())  # a teleporter misses the van (#255)
 	escaped_ids = escaped
 	var saboteur := _saboteur()
 	if escaped.is_empty():
@@ -1377,6 +1405,7 @@ func set_difficulty(id: String) -> void:
 	difficulty = id
 	_swap_level(level_id)
 	reset_state()
+	_move_watch.grace_all()  # the respawn jump isn't a teleport (#255)
 	_respawn_players.rpc()
 	print("[heist] difficulty: %s" % Difficulty.get_tier(id).name)
 
@@ -1388,6 +1417,7 @@ func set_level(id: String) -> void:
 		return
 	_swap_level(id)
 	reset_state()
+	_move_watch.grace_all()  # the respawn jump isn't a teleport (#255)
 	_respawn_players.rpc()
 	print("[heist] next job: %s" % level.display_name())
 
@@ -1438,6 +1468,8 @@ func _load_level(id: String) -> void:
 	level.heist = self
 	add_child(level)
 	level.build()
+	if _move_watch:
+		_move_watch.grace_all()  # a new level: everyone moves (#255)
 	if _job:
 		_job.setup(level, layout_seed)  # the job (#227), same on every peer
 	for sync in _level_syncs():

@@ -148,7 +148,8 @@ func request_interact(_target: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_action_start(kind: String, target_id: int) -> void:
-	if multiplayer.is_server():
+	var lvl := _level()  # the field fills lazily: maybe not yet on the first request
+	if multiplayer.is_server() and lvl != null and lvl.move_ok(_sender()):  # #255
 		_start_action(_sender(), kind, target_id)
 
 

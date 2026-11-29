@@ -21,7 +21,7 @@
 
 | K13 | **Menus had no gamepad navigation**: nothing took focus. | Phase 10 review (grep) | ~~Steam Deck blocker~~ Fixed in Phase 10: the first button takes focus in every menu (`ui_focus.gd`, `test_ui_focus.gd`) |
 | K14 | **The Steam app id is 480** (Valve's Spacewar test app). | Phase 10 engineering review | Release blocker: needs the owner's real app id |
-| K15 | ~~**Client RPCs (`any_peer`) not audited** for host-side validation.~~ Audited in #253 (`docs/qa/rpc-audit.md`): sender identity, offer re-checks and range were fine. Fixed: holds are now **host-timed** (`HoldGate`), so a modded client can't skip one, and struggle taps are capped at 15/s. Open: movement is owner-authoritative, so positions (and range) trust the client; a host speed/teleport check is a follow-up. | `test_rpc_validation.gd`; a two-instance run (an instant request refused, an honest hold accepted) | Medium (was High): teleport/speed remain |
+| K15 | ~~**Client RPCs (`any_peer`) not audited** for host-side validation.~~ Audited in #253 (`docs/qa/rpc-audit.md`): sender identity, offer re-checks and range were fine. Fixed: holds are now **host-timed** (`HoldGate`), so a modded client can't skip one, and struggle taps are capped at 15/s. Movement (#255): the host now ignores a player's actions for 2 s after an impossible move (`MoveGuard`); scouting and wall-clipping remain (see the audit). | `test_rpc_validation.gd`; a two-instance run (an instant request refused, an honest hold accepted) | Low (was High): scouting and wall-clipping remain |
 
 ## Technical
 
