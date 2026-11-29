@@ -11,7 +11,7 @@ func _ready() -> void:
 	Network.player_disconnected.connect(func(id: int) -> void: _log("Player %d left" % id))
 	Network.connection_succeeded.connect(func() -> void: _log("Connected! My id: %d" % multiplayer.get_unique_id()))
 	Network.connection_failed.connect(func() -> void: _log("Connection failed"))
-	Network.server_disconnected.connect(func() -> void: _log("Host closed the game"))
+	Network.server_disconnected.connect(func() -> void: _log(Network.host_end_message(Network.host_end_reason)))
 
 
 func _build_ui() -> void:

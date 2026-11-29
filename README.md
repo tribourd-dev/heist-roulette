@@ -71,6 +71,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--shot=PATH` | Save a PNG screenshot after 4 s |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
+| `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |
 | `--level=ID` | (host) Start on target ID: `bank` or `jewelry` (see `scripts/levels/levels.gd`) |

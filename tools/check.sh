@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The one command to run before opening a PR (CI runs it too):
-# import + unit tests, then the headless multiplayer smoke test.
+# import + unit tests, the headless multiplayer smoke test, then the session-rule checks.
 set -uo pipefail
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -17,6 +17,11 @@ fi
 echo "== Multiplayer smoke test (tools/smoke_test.sh)"
 if ! "$TOOLS/smoke_test.sh"; then
 	echo "CHECK FAILED: smoke test"; exit 1
+fi
+
+echo "== Session rules: spectators, client drop (tools/session_check.sh)"
+if ! "$TOOLS/session_check.sh"; then
+	echo "CHECK FAILED: session check"; exit 1
 fi
 
 echo "CHECK PASSED"
