@@ -115,7 +115,8 @@ func build_target() -> void:
 		_add_alarm_light(pos)
 
 	# The training guard, pacing its "rail" across the middle of the floor.
-	_add_guard("GuardCardboard", [Vector3(-2, 0, -5.5), Vector3(7, 0, -5.5)])
+	# East half only, so the mannequin corner (west) is a safe place to practise.
+	_add_guard("GuardCardboard", [Vector3(3, 0, -5.5), Vector3(9, 0, -5.5)])
 	var sign := Label3D.new()
 	sign.text = "(training guard)"
 	sign.font_size = 28
@@ -128,6 +129,6 @@ func build_target() -> void:
 	_add_camera("CamPole", Vector3(10, 3.0, -1.5), deg_to_rad(45))
 
 	# The mannequin: grab and tie it. It never notices or reports anything.
-	_add_civilian("Mannequin", Vector3(-6, 0, -3), [] as Array[Vector3], C_CARDBOARD)  # i18n-ignore (node name)
+	_add_civilian("Mannequin", Vector3(-10, 0, -2.5), [] as Array[Vector3], C_CARDBOARD)  # i18n-ignore (node name)
 	civilians[-1].inert = true
 	civilians[-1].role_name = "mannequin"

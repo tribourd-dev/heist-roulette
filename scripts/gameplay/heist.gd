@@ -543,6 +543,25 @@ func raise_alarm(reason: String, by := 0) -> void:
 	heist_event.emit("alarm_raised", {"by": by})
 
 
+## Host, training only (#152): call off an alarm the learner tripped too early,
+## so the tutorial can carry on. Nobody stays caught; guards calm down.
+func cancel_alarm() -> void:
+	if not multiplayer.is_server() or state != State.ALARM:
+		return
+	state = State.CASING
+	alarm_reason = ""
+	time_left = police_time()
+	cuffed_ids = PackedInt32Array()
+	for g in _guards:
+		g.suspicion = 0.0
+		g.alerted = false
+	for c in _cameras:
+		c.suspicion = 0.0
+	for c in get_civilians():
+		c.cstate = Civilian.CState.IDLE if not c.is_restrained() else c.cstate
+		c.witness = 0.0
+
+
 ## The teller (teller.gd, #46): she opened the vault for `by`. Host only. This is
 ## not "cracking" it: no vault_cracked event, so vault_cracker doesn't count it.
 func open_vault_by_teller(by: int) -> void:
@@ -848,6 +867,8 @@ func _secure(bag) -> void:
 
 
 func _sender() -> int:
+	if Network.bot_sender != 0:
+		return Network.bot_sender  # a tutorial bot acting (#152)
 	var id := multiplayer.get_remote_sender_id()
 	return id if id != 0 else multiplayer.get_unique_id()
 
@@ -934,7 +955,7 @@ func brief() -> Array[String]:
 static func pick_seed() -> int:
 	if Network.dev_seed >= 0:
 		return Network.dev_seed
-	if Network.dev_heist_run or Network.dev_tools_run or Network.dev_restraint_run:
+	if Network.dev_heist_run or Network.dev_tools_run or Network.dev_restraint_run or Network.dev_tutorial:
 		return 0
 	return randi_range(1, 99999)
 

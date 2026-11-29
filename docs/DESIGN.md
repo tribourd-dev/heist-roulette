@@ -138,6 +138,19 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - Each level's `objective_ids()` offers only what its layout makes possible, and a test checks every level can deal 4 loyal + 4 chaos.
 - **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
+### M11 implementation notes (tutorial)
+
+- Spec: `docs/superpowers/specs/2026-11-29-tutorial-heist-design.md`. `scripts/gameplay/tutorial.gd` runs a host step machine over the `training` warehouse.
+  - **Part 1** (11 steps): you're crew and the bot Rook is the saboteur.
+  - **Part 2** (5 steps): you're the saboteur.
+  - Steps finish on heist events made by a player (not a bot, unless the step is about the bot helping) or on checks. A hint shows after 20 s, and "[F2] skip" after 60 s.
+  - An alarm that trips too early in part 1 is called off. A heist that ends early jumps to the reveal, so it never gets stuck.
+- **Bots** (solo only): Rook, Ace and Mouse are host-local fake peers (`Network.bot_ids`) with real player bodies.
+  - They act through the normal host requests: `Network.act_as_bot()` makes every request handler's `_sender()` return the bot.
+  - Roles deal them in but never send them anything, and payouts skip them.
+  - Idle bots wait on the street, out of the training guard's sight.
+- `--tutorial` hosts it. `--dev-tutorial-run` plays both parts headless (about 60 s).
+
 ## 6. Progression (meta)
 
 Spec: `docs/superpowers/specs/2026-11-29-progression-economy-design.md`. Progress is **cosmetic and social only**: nothing you earn changes a gameplay number.

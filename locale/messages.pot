@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: scripts/gameplay/game.gd:165
+#: scripts/gameplay/game.gd:174
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause"
 msgstr ""
@@ -18,11 +18,11 @@ msgstr ""
 msgid "%s (grabbed)"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:1057
+#: scripts/gameplay/heist.gd:1078
 msgid "(host: hold E for the next job)"
 msgstr ""
 
-#: scripts/levels/training_level.gd:120
+#: scripts/levels/training_level.gd:121
 msgid "(training guard)"
 msgstr ""
 
@@ -51,16 +51,29 @@ msgid "A hydraulic spreader opens it quietly"
 msgstr ""
 
 #: scripts/gameplay/security_camera.gd:116
+#: scripts/gameplay/tutorial.gd:342
 msgid "A security camera spotted the crew!"
 msgstr ""
 
-#: scripts/gameplay/game.gd:230
+#: scripts/gameplay/game.gd:239
 #, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd:138
 msgid "Accessibility"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:50
+msgid "Ace got tied up while nobody was looking! Hold E on Ace to untie him."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:46
+msgid "Ace is holding a bag. Hold T on Ace to take it, then secure it."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:61
+msgid "Ace left the laptop by the office panel."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd:12
@@ -86,6 +99,10 @@ msgstr ""
 #: scripts/ui/locker.gd:48
 #: scripts/ui/settings_menu.gd:47
 msgid "Back"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:45
+msgid "Bags are in the vault. G drops one if a guard is coming."
 msgstr ""
 
 #: scripts/ui/results_screen.gd:124
@@ -187,7 +204,7 @@ msgstr ""
 msgid "Camera jammed (%d s)"
 msgstr ""
 
-#: scripts/gameplay/game.gd:234
+#: scripts/gameplay/game.gd:243
 #, c-format
 msgid "Cameras: %s"
 msgstr ""
@@ -204,7 +221,11 @@ msgstr ""
 msgid "Career Criminal"
 msgstr ""
 
-#: scripts/gameplay/game.gd:249
+#: scripts/gameplay/tutorial.gd:44
+msgid "Carry a bag to the green zone behind the van. Loot slows you down."
+msgstr ""
+
+#: scripts/gameplay/game.gd:258
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)"
 msgstr ""
@@ -217,7 +238,7 @@ msgstr ""
 msgid "Chrome lockpicks"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:794
+#: scripts/gameplay/heist.gd:813
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
 msgstr ""
@@ -250,7 +271,7 @@ msgstr ""
 msgid "Complete a loyal objective."
 msgstr ""
 
-#: scripts/gameplay/game.gd:166
+#: scripts/gameplay/game.gd:175
 msgid "Connected"
 msgstr ""
 
@@ -302,7 +323,7 @@ msgstr ""
 msgid "Creating a Steam lobby..."
 msgstr ""
 
-#: scripts/autoload/network.gd:174
+#: scripts/autoload/network.gd:199
 #, c-format
 msgid "Crew %d"
 msgstr ""
@@ -373,6 +394,14 @@ msgstr ""
 msgid "Drill the safe"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:40
+msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:43
+msgid "Drop with G; the drill is on the rack. The vault is at the back of the warehouse."
+msgstr ""
+
 #: scripts/gameplay/tools.gd:16
 msgid "EMP"
 msgstr ""
@@ -436,6 +465,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd:35
 msgid "Flower power"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:39
+msgid "Follow the orange arrows to the office door."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd:38
@@ -555,6 +588,10 @@ msgstr ""
 msgid "Grab the manager: it trips the alarm."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:48
+msgid "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it."
+msgstr ""
+
 #: scripts/gameplay/player.gd:615
 #, c-format
 msgid "Grabbing %s…"
@@ -605,8 +642,25 @@ msgstr ""
 msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:446
+#, c-format
+msgid "Hint: %s"
+msgstr ""
+
 #: scripts/gameplay/heist.gd:360
 msgid "Hold E on the van to start the heist"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:53
+msgid "Hold E on the van's back doors once you're in the green zone."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:36
+msgid "Hold E on the van's back doors to start the heist."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:59
+msgid "Hold E on the van's back doors."
 msgstr ""
 
 #: scripts/gameplay/player.gd:513
@@ -628,7 +682,7 @@ msgstr ""
 msgid "Holding them — keep holding E (someone can tie them up)"
 msgstr ""
 
-#: scripts/gameplay/game.gd:251
+#: scripts/gameplay/game.gd:260
 #, c-format
 msgid "Holding: %s  (G drop · Q throw)"
 msgstr ""
@@ -637,7 +691,7 @@ msgstr ""
 msgid "Holo"
 msgstr ""
 
-#: scripts/autoload/network.gd:174
+#: scripts/autoload/network.gd:199
 #: scripts/ui/main_menu.gd:49
 msgid "Host"
 msgstr ""
@@ -650,12 +704,12 @@ msgstr ""
 msgid "Host online (Steam)"
 msgstr ""
 
-#: scripts/gameplay/game.gd:241
+#: scripts/gameplay/game.gd:250
 #, c-format
 msgid "Hostages: +%d s"
 msgstr ""
 
-#: scripts/gameplay/game.gd:166
+#: scripts/gameplay/game.gd:175
 msgid "Hosting"
 msgstr ""
 
@@ -692,7 +746,7 @@ msgstr ""
 msgid "Ironclad Depot"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:1054
+#: scripts/gameplay/heist.gd:1075
 #, c-format
 msgid "JOB: %s"
 msgstr ""
@@ -723,12 +777,16 @@ msgstr ""
 msgid "Joining over Steam..."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:65
+msgid "Keep away from the crew and the guard."
+msgstr ""
+
 #: scripts/gameplay/tools.gd:14
 msgid "Keycard cloner"
 msgstr ""
 
-#: scripts/gameplay/game.gd:237
-#: scripts/gameplay/game.gd:239
+#: scripts/gameplay/game.gd:246
+#: scripts/gameplay/game.gd:248
 msgid "LOCKED"
 msgstr ""
 
@@ -744,22 +802,22 @@ msgstr ""
 msgid "Laptop"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:965
+#: scripts/gameplay/heist.gd:986
 #, c-format
 msgid "Layout %s"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:965
+#: scripts/gameplay/heist.gd:986
 #, c-format
 msgid "Layout %s (mirrored)"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:964
+#: scripts/gameplay/heist.gd:985
 #, c-format
 msgid "Layout %s (mirrored) · %s"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:964
+#: scripts/gameplay/heist.gd:985
 #, c-format
 msgid "Layout %s · %s"
 msgstr ""
@@ -801,11 +859,19 @@ msgstr ""
 msgid "Lockpicks"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:47
+msgid "Look at Ace and hold T."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:37
+msgid "Look at the van's back doors and hold E."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd:35
 msgid "Lose as the saboteur."
 msgstr ""
 
-#: scripts/autoload/network.gd:200
+#: scripts/autoload/network.gd:225
 msgid "Lost connection to the host."
 msgstr ""
 
@@ -847,7 +913,7 @@ msgstr ""
 msgid "Make the crew wait at the van (be the last one there)."
 msgstr ""
 
-#: scripts/levels/training_level.gd:131
+#: scripts/levels/training_level.gd:132
 msgid "Mannequin"
 msgstr ""
 
@@ -938,7 +1004,11 @@ msgstr ""
 msgid "Not connected"
 msgstr ""
 
-#: scripts/gameplay/game.gd:234
+#: scripts/gameplay/tutorial.gd:62
+msgid "Now get the alarm tripped: let the camera on the pole see you."
+msgstr ""
+
+#: scripts/gameplay/game.gd:243
 msgid "OFF"
 msgstr ""
 
@@ -955,12 +1025,12 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: scripts/gameplay/game.gd:234
+#: scripts/gameplay/game.gd:243
 msgid "ON"
 msgstr ""
 
-#: scripts/gameplay/game.gd:237
-#: scripts/gameplay/game.gd:239
+#: scripts/gameplay/game.gd:246
+#: scripts/gameplay/game.gd:248
 msgid "OPEN"
 msgstr ""
 
@@ -1010,6 +1080,10 @@ msgstr ""
 
 #: scripts/ui/pause_menu.gd:28
 msgid "PAUSED"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:58
+msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd:23
@@ -1149,6 +1223,14 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:54
+msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:64
+msgid "Run out the clock! When the police arrive, the saboteur wins."
+msgstr ""
+
 #: scripts/ui/role_card.gd:47
 msgid "SABOTAGE — only you can see this"
 msgstr ""
@@ -1169,7 +1251,7 @@ msgstr ""
 msgid "SETTINGS"
 msgstr ""
 
-#: scripts/gameplay/game.gd:172
+#: scripts/gameplay/game.gd:181
 #, c-format
 msgid "SPECTATING %s — click to switch · you can talk to other spectators"
 msgstr ""
@@ -1199,11 +1281,11 @@ msgstr ""
 msgid "STAGING — %d/%d crew at the van"
 msgstr ""
 
-#: scripts/gameplay/game.gd:232
+#: scripts/gameplay/game.gd:241
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr ""
 
-#: scripts/gameplay/game.gd:239
+#: scripts/gameplay/game.gd:248
 #, c-format
 msgid "Safe: %s"
 msgstr ""
@@ -1240,7 +1322,7 @@ msgstr ""
 msgid "Secure the most valuable loot bag yourself."
 msgstr ""
 
-#: scripts/gameplay/game.gd:233
+#: scripts/gameplay/game.gd:242
 #, c-format
 msgid "Secured: $%s"
 msgstr ""
@@ -1288,8 +1370,16 @@ msgstr ""
 msgid "Sound captions"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:232
+msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
+msgstr ""
+
 #: scripts/gameplay/obstacles/armored_truck.gd:21
 msgid "Spread the rear doors"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:63
+msgid "Stand in front of the camera by the roller door."
 msgstr ""
 
 #: scripts/gameplay/heist.gd:299
@@ -1322,6 +1412,10 @@ msgstr ""
 msgid "Stick sensitivity"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:42
+msgid "Swap the laptop for the drill and crack the mock vault."
+msgstr ""
+
 #: scripts/gameplay/obstacles/keycard_door.gd:19
 msgid "Swipe the cloned card"
 msgstr ""
@@ -1330,7 +1424,7 @@ msgstr ""
 msgid "System default"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:1050
+#: scripts/gameplay/heist.gd:1071
 msgid "THE JOB"
 msgstr ""
 
@@ -1346,9 +1440,14 @@ msgstr ""
 msgid "TIED — hold E to untie"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:1055
+#: scripts/gameplay/heist.gd:1076
 #, c-format
 msgid "TIER: %s\n(host: hold E)"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:444
+#, c-format
+msgid "TRAINING %d/2 — %s"
 msgstr ""
 
 #: scripts/levels/training_level.gd:23
@@ -1365,6 +1464,10 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd:55
 msgid "Take something out of a teammate's hands."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:38
+msgid "Take the lockpicks from the tool rack (hold E), then pick the office lock."
 msgstr ""
 
 #: scripts/gameplay/heist.gd:465
@@ -1393,19 +1496,27 @@ msgstr ""
 msgid "The Golden Ace"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:52
+msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd:40
 msgid "The crew secures at least $30,000."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:60
+msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr ""
 
 #: scripts/levels/depot_level.gd:135
 msgid "The driver hit the panic button!"
 msgstr ""
 
-#: scripts/autoload/network.gd:198
+#: scripts/autoload/network.gd:223
 msgid "The host ended the game."
 msgstr ""
 
-#: scripts/autoload/network.gd:350
+#: scripts/autoload/network.gd:384
 #, c-format
 msgid "The host turned us away (%s)"
 msgstr ""
@@ -1418,11 +1529,15 @@ msgstr ""
 msgid "The manager hit the panic button!"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:41
+msgid "The panel is on the office's back wall."
+msgstr ""
+
 #: scripts/levels/casino_level.gd:154
 msgid "The pit boss hit the panic button!"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:760
+#: scripts/gameplay/heist.gd:779
 msgid "The police arrived. The crew is busted."
 msgstr ""
 
@@ -1436,15 +1551,23 @@ msgstr ""
 msgid "The saboteur was: %s"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:66
+msgid "The saboteur wins. Now try it with friends!"
+msgstr ""
+
 #: scripts/gameplay/teller.gd:30
 msgid "The teller hit the panic button!"
 msgstr ""
 
-#: scripts/gameplay/heist.gd:790
+#: scripts/gameplay/tutorial.gd:35
+msgid "The van is right behind you."
+msgstr ""
+
+#: scripts/gameplay/heist.gd:809
 msgid "The van left without anyone in it."
 msgstr ""
 
-#: scripts/gameplay/heist.gd:792
+#: scripts/gameplay/heist.gd:811
 msgid "The van left without the crew."
 msgstr ""
 
@@ -1452,7 +1575,7 @@ msgstr ""
 msgid "The whole crew escapes: nobody caught or left behind."
 msgstr ""
 
-#: scripts/gameplay/heist.gd:779
+#: scripts/gameplay/heist.gd:798
 msgid "The whole crew got caught or tied up."
 msgstr ""
 
@@ -1517,6 +1640,14 @@ msgstr ""
 msgid "Turn the security cameras back on after someone disables them."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:190
+msgid "Tutorial complete! Leave from the pause menu, or play again."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:49
+msgid "Tying takes two people unless they're cowering in an alarm."
+msgstr ""
+
 #: scripts/gameplay/hostages.gd:132
 msgid "Tying them up…"
 msgstr ""
@@ -1561,6 +1692,10 @@ msgstr ""
 msgid "Untying %s…"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd:51
+msgid "Untying takes one person, 5 seconds."
+msgstr ""
+
 #: scripts/gameplay/hostages.gd:134
 msgid "Untying…"
 msgstr ""
@@ -1589,7 +1724,7 @@ msgstr ""
 msgid "Van paint"
 msgstr ""
 
-#: scripts/gameplay/game.gd:237
+#: scripts/gameplay/game.gd:246
 #, c-format
 msgid "Vault: %s"
 msgstr ""
@@ -1608,6 +1743,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd:360
 msgid "Waiting for the host to start the heist"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:34
+msgid "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd:36
@@ -1655,7 +1794,7 @@ msgstr ""
 msgid "YARD — chained gate"
 msgstr ""
 
-#: scripts/gameplay/game.gd:244
+#: scripts/gameplay/game.gd:253
 msgid "YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)"
 msgstr ""
 
@@ -1679,7 +1818,7 @@ msgstr ""
 msgid "You are the SABOTEUR — get the alarm tripped, then run out the clock."
 msgstr ""
 
-#: scripts/gameplay/heist.gd:796
+#: scripts/gameplay/heist.gd:815
 msgid "You got away... with nothing. $0 secured."
 msgstr ""
 
@@ -1714,6 +1853,10 @@ msgstr ""
 
 #: scripts/ui/captions.gd:32
 msgid "[Cameras power down]"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd:448
+msgid "[F2] Skip this step"
 msgstr ""
 
 #: scripts/ui/captions.gd:34
@@ -1781,7 +1924,7 @@ msgstr ""
 msgid "manager"
 msgstr ""
 
-#: scripts/levels/training_level.gd:133
+#: scripts/levels/training_level.gd:134
 msgid "mannequin"
 msgstr ""
 

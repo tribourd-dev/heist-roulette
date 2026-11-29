@@ -36,6 +36,8 @@ const PROTOCOL_VERSION := 1
 ##   --start-heist     (host) skip staging: start the heist as soon as you're hosting
 ##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
 ##   --dev-tools-run   (host) scripted run through every tool path and the teller route (implies --start-heist)
+##   --tutorial        host the solo tutorial (practice warehouse, 3 bots)
+##   --dev-tutorial-run  play the whole tutorial headless and print each step
 ##   --seed=N          (host) layout seed (0 = the original layout; odd = mirrored)
 ##   --difficulty=ID   (host) easy, normal or hard
 ##   --profile=NAME    use user://profile_NAME.json (two windows on one machine)
@@ -74,6 +76,16 @@ var dev_start_heist_in := 0.0
 var transport := "enet"
 ## The Steam lobby we're in (host or client), 0 when not on Steam.
 var steam_lobby_id := 0
+
+## Tutorial bots (#152): host-local fake players. Never network peers: no RPC
+## is ever sent to them. While one acts (act_as_bot), the host's request
+## handlers attribute the request to it, so bots play by the same rules.
+var bot_ids: Array[int] = []
+var bot_names := {}
+var bot_sender := 0
+## From --tutorial / --dev-tutorial-run (#152).
+var dev_tutorial := false
+var dev_tutorial_run := false
 
 var _in_session := false
 ## Steam names seen this session (peer id -> name), so someone who left is
@@ -163,10 +175,23 @@ const NAME_MAX := 16
 ## How to name `peer_id` everywhere (nameplates, reveal, spectator banner...):
 ## the Steam persona name in Steam games, "Host" / "Crew N" otherwise.
 func display_name(peer_id: int) -> String:
+	if bot_names.has(peer_id):
+		return bot_names[peer_id]
 	var map := {}
 	if transport == "steam" and multiplayer.multiplayer_peer is SteamPeer:
 		map = multiplayer.multiplayer_peer.steam_to_peer
 	return resolve_name(peer_id, map, SteamService.persona_name, _name_cache)
+
+
+func is_bot(peer_id: int) -> bool:
+	return peer_id in bot_ids
+
+
+## Run `action` as tutorial bot `id`: host requests made inside it count as the bot's.
+func act_as_bot(id: int, action: Callable) -> void:
+	bot_sender = id
+	action.call()
+	bot_sender = 0
 
 
 ## The LAN rule: "Host" for peer 1, "Crew N" (last 3 digits) for everyone else.
@@ -204,7 +229,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "tutorial": false, "tutorial_run": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -231,6 +256,13 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-tools-run":
 			result.tools_run = true
 			result.start_heist = true
+		elif arg == "--tutorial":
+			result.tutorial = true
+			result.host = true
+		elif arg == "--dev-tutorial-run":
+			result.tutorial = true
+			result.tutorial_run = true
+			result.host = true
 		elif arg.begins_with("--seed="):
 			result.seed = maxi(0, arg.get_slice("=", 1).to_int())
 		elif arg.begins_with("--difficulty="):
@@ -273,6 +305,8 @@ func apply_dev_args() -> void:
 	dev_level = args.level
 	dev_difficulty = args.difficulty
 	dev_seed = args.seed
+	dev_tutorial = args.tutorial
+	dev_tutorial_run = args.tutorial_run
 	dev_start_heist = args.start_heist
 	dev_start_heist_in = args.start_heist_in
 	dev_saboteur = args.saboteur
