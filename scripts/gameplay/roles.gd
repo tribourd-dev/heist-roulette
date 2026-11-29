@@ -159,4 +159,6 @@ func _receive_role(payload: Dictionary) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _show_reveal(reveal: Dictionary) -> void:
+	if Network.dev_log_positions:
+		print("[roles] reveal: %s" % reveal)
 	reveal_received.emit(reveal)
