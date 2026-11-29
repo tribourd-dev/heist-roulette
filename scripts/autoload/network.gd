@@ -35,7 +35,7 @@ const PROTOCOL_VERSION := 1
 ##   --dev-heist-run   (host) teleport through a scripted successful heist (implies --start-heist)
 ##   --start-heist     (host) skip staging: start the heist as soon as you're hosting
 ##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
-##   --dev-stealth-run (host) scripted stealth run on the bank: takedown, tie, drag, radio, phone, van (implies --start-heist)
+##   --dev-stealth-run (host) scripted stealth run on the bank: takedown, tie, drag, phone, van (implies --start-heist)
 ##   --dev-tools-run   (host) scripted run through every tool path and the teller route (implies --start-heist)
 ##   --perf=SECONDS    sample frame/process/physics times and print a summary (#97)
 ##   --tutorial        host the solo tutorial (practice warehouse, 3 bots)

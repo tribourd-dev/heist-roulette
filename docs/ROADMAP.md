@@ -20,7 +20,7 @@
 |---|---|
 | **Targets (levels)** | 4 hand-built targets: **Bank**, **Jewelry Store**, **Casino**, **Armored Truck Depot**. Each has 2–3 layout variants and randomised elements (guard routes, loot spread, vault position). |
 | **Tools** | ~10 physical tools, each with a clean use, plus a dirty fallback for every essential step |
-| **People** | Guards (patrol, investigate, search, chase, radio), civilians (witness, panic, hostages), one or more "key" NPCs per level (e.g. the teller) |
+| **People** | Guards (patrol, investigate, search, chase), civilians (witness, panic, hostages), one or more "key" NPCs per level (e.g. the teller) |
 | **Social** | Saboteur + crew objectives (~30), grab/tie/untie, **proximity voice chat**, the reveal |
 | **Online** | Steam lobbies, invites, P2P, late join into staging, smooth remote movement |
 | **Progression** | Cash and payouts, crew rank, unlocks (cosmetic masks/outfits/van paints, tool variants), save data + Steam Cloud, stats |

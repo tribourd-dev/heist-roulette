@@ -5,9 +5,8 @@ extends DevToolsRun
 ##   1. laptop -> panel (cameras off, as a real crew would)
 ##   2. take the hall guard down silently from behind
 ##   3. tie him up, then drag him a few metres
-##   4. dispatch checks in on him: answer his radio
-##   5. bolt cutters -> cut the pay phone line
-##   6. lockpicks -> the office, a cash drawer to the van, and leave
+##   4. bolt cutters -> cut the pay phone line
+##   5. lockpicks -> the office, a cash drawer to the van, and leave
 ## It ends with "done: ... alarm=false" when everything stayed quiet.
 
 
@@ -54,18 +53,10 @@ func _run() -> void:
 	_heist.request_drop()
 	_say("3 dragged %s: %.1f m, alarm=%s" % [dragging, _flat(start, g.global_position), _heist.is_alarm()])
 
-	g._radio_next = 0.05  # dispatch calls him now
-	await _wait(0.3)
-	var squawked: bool = g.radio_left > 0.0
-	await _teleport(g.global_position + Vector3(1.0, 0.1, 0))
-	hostages._start(1, "radio:" + g.name)
-	await _wait(Hostages.RADIO_TIME + 0.4)
-	_say("4 radio: squawked=%s answered=%s alarm=%s" % [squawked, g.radio_left == 0.0, _heist.is_alarm()])
-
 	var phone = _heist.get_pay_phone()
 	var p: Vector3 = phone.global_position
 	await _use_tool("bolt_cutters", "phone", Vector3(p.x - 1.2, 0.1, p.z))
-	_say("5 bolt cutters -> phone: works=%s alarm=%s" % [phone.works(), _heist.is_alarm()])
+	_say("4 bolt cutters -> phone: works=%s alarm=%s" % [phone.works(), _heist.is_alarm()])
 	_heist.request_drop()
 
 	await _use_tool("lockpicks", "office_door", Vector3(-8, 0.1, -8.6))
@@ -77,11 +68,11 @@ func _run() -> void:
 			break
 	await _teleport(Vector3(0, 0.1, 5.5))
 	await _wait(0.3)
-	_say("6a drawer -> van: cash=$%d" % _heist.cash)
+	_say("5a drawer -> van: cash=$%d" % _heist.cash)
 	_heist.request_interact("van")
-	_say("6 van: state=%s" % _state())
-	_say("done: silent=%s tied=%s radio=%s line_cut=%s alarm=%s" % [
-		g.is_out(), g.tied, g.radio_left == 0.0, not phone.works(), _heist.alarm_reason != ""])
+	_say("5 van: state=%s" % _state())
+	_say("done: silent=%s tied=%s line_cut=%s alarm=%s" % [
+		g.is_out(), g.tied, not phone.works(), _heist.alarm_reason != ""])
 
 
 ## The guard nearest the middle of the hall.

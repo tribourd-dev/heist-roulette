@@ -40,17 +40,6 @@ const WAKE_ALARM_TEXT := "A guard came round and called it in!"
 const UNTIED_ALARM_TEXT := "An untied guard raised the alarm!"
 const BODY_ALARM_TEXT := "A guard found someone tied up!"
 
-## Radios (#187): dispatch checks in every CHECKIN_EVERY s (guards staggered by
-## CHECKIN_STAGGER). A guard who's out or tied can't answer: his radio squawks
-## for ANSWER_WINDOW s, and the crew can answer for him (Hostages, E). Silence =
-## the alarm. Only while casing.
-const CHECKIN_EVERY := 60.0
-const CHECKIN_STAGGER := 20.0
-const ANSWER_WINDOW := 15.0
-const RADIO_ALARM_TEXT := "Dispatch lost contact with a guard!"
-## Synced: seconds left to answer his squawking radio (0 = quiet).
-var radio_left := 0.0
-var _radio_next := CHECKIN_EVERY  # host: seconds to the next check-in
 var _visuals: Array[Node3D] = []
 
 
@@ -114,7 +103,7 @@ func _ready() -> void:
 	add_child(_agent)
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:radio_left"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
@@ -133,9 +122,6 @@ var _investigate_left := 0.0
 func reset() -> void:
 	down_left = 0.0
 	tied = false
-	radio_left = 0.0
-	var i: int = heist.level.guards.find(self) if heist != null and heist.get("level") != null else 0
-	_radio_next = CHECKIN_EVERY + CHECKIN_STAGGER * maxi(0, i)
 	position = _home
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -194,31 +180,6 @@ func _step_out(delta: float) -> void:
 		heist.raise_alarm(WAKE_ALARM_TEXT)
 
 
-## Host: dispatch's check-ins. A guard who's up answers by himself.
-func _step_radio(delta: float) -> void:
-	if heist.state != heist.State.CASING:
-		radio_left = 0.0
-		return
-	if radio_left > 0.0:
-		radio_left = maxf(0.0, radio_left - delta)
-		if radio_left <= 0.0:
-			heist.raise_alarm(RADIO_ALARM_TEXT)
-		return
-	_radio_next -= delta
-	if _radio_next > 0.0:
-		return
-	_radio_next = CHECKIN_EVERY
-	if is_out():
-		radio_left = ANSWER_WINDOW
-		print("[heist] %s's radio is squawking" % name)
-		heist.heist_event.emit("radio_squawk", {"guard": str(name)})
-
-
-## Host: someone answered his radio for him.
-func answer_radio() -> void:
-	radio_left = 0.0
-
-
 ## Host: dragged by a crew member (Hostages): follow `leader`.
 func follow(leader: Vector3, delta: float) -> void:
 	var step := Hostages.follow_step(global_position, leader, delta)
@@ -264,10 +225,7 @@ func _process(_delta: float) -> void:
 		_visuals[0].position = Vector3(0, 0.4, 0) if is_out() else Vector3(0, 0.9, 0)
 		_visuals[1].rotation.x = deg_to_rad(-90) if is_out() else 0.0
 		_visuals[1].position = Vector3(0, 0.4, -0.95) if is_out() else Vector3(0, 1.82, -0.08)
-	if radio_left > 0.0:
-		_label.text = tr("RADIO?")
-		_label.modulate = Color(1, 0.5, 0.2) if int(radio_left * 2.0) % 2 == 0 else Color(1, 0.9, 0.3)
-	elif tied:
+	if tied:
 		_label.text = "TIED"
 		_label.modulate = Color(1, 0.6, 0.3)
 	elif is_down():
@@ -289,7 +247,6 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
-	_step_radio(delta)
 	if is_out():
 		_step_out(delta)
 		return

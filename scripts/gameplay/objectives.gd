@@ -41,7 +41,7 @@ const POOL := {
 	"safecracker": {"type": Type.LOYAL, "text": "Open the safe or the loaded truck yourself.", "payout": 2000, "token": false},
 	"card_shark": {"type": Type.LOYAL, "text": "Clone a keycard and open a door with it yourself.", "payout": 2500, "token": false},
 	"dispatcher": {"type": Type.LOYAL, "text": "Read the dispatch board.", "payout": 1000, "token": false},
-	# Takedowns, pay phones, radios (#193):
+	# Takedowns and pay phones (#193):
 	"silent_pro": {"type": Type.LOYAL, "text": "Take down 2 people silently.", "payout": 2000, "token": false},
 	"line_cutter": {"type": Type.LOYAL, "text": "Cut the phone line before anyone calls.", "payout": 1500, "token": false},
 	# Chaos (yellow): harmless-ish trouble, and cover for the saboteur.
@@ -61,7 +61,6 @@ const POOL := {
 	"crowd_pleaser": {"type": Type.CHAOS, "text": "Get noticed by a civilian, but never reported.", "payout": 2500, "token": true},
 	"wrong_truck": {"type": Type.CHAOS, "text": "Open a truck with nothing in it.", "payout": 1500, "token": true},
 	"brawler": {"type": Type.CHAOS, "text": "Take someone down the loud way.", "payout": 1500, "token": true},
-	"radio_voice": {"type": Type.CHAOS, "text": "Answer a guard's radio.", "payout": 2000, "token": true},
 }
 
 
