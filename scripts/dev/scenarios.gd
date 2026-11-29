@@ -103,6 +103,37 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 	return r.check("picked up %s (hold E)" % tool_id, true, ok)
 
 
+## Lockpicking (#228): hold E; at each pin the HUD gauge shows a needle and a
+## gold zone. Like a player watching it: let go, then press again as the needle
+## crosses the middle of the gold. Returns whether `done` became true.
+static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float) -> bool:
+	r.press("interact")
+	var t := 0.0
+	var presses := 0
+	while t < max_s and not done.call():
+		await r.get_tree().physics_frame
+		t += r.get_physics_process_delta_time()
+		var me := r.player()
+		if me == null:
+			break
+		var g: Dictionary = me.interact_gauge
+		if g.is_empty():
+			continue
+		var mid: float = (g.lo + g.hi) / 2.0
+		if absf(g.needle - mid) < (g.hi - g.lo) * 0.25:
+			r.release("interact")
+			await r.get_tree().process_frame
+			await r.get_tree().physics_frame
+			r.press("interact")
+			presses += 1
+			for i in 6:  # let the pin register before looking again
+				await r.get_tree().physics_frame
+	r.release("interact")
+	await r.frames(2)
+	r.note("lockpick presses at pins: %d" % presses)
+	return done.call()
+
+
 ## Like a careful player: is any standing guard looking at `point`, or a camera at me?
 static func watched(r: ScenarioRunner, point: Vector3) -> bool:
 	var h := r.heist()
@@ -258,7 +289,7 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 	r.check("hall clear to run for the office door", true, await wait_clear(r, TO_OFFICE_DOOR, 90.0))
 	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
 	await r.aim_at(Vector3(-8, 1.3, -10))
-	var picked := await r.hold("interact", func() -> bool: return h.office_door_open, h.DOOR_PICK_TIME + 3.0)
+	var picked := await pick_lock(r, func() -> bool: return h.office_door_open, 20.0)
 	r.check("office door picked open (hold E with lockpicks)", true, picked)
 	r.check("no alarm after picking the lock", false, h.is_alarm())
 	await r.tap("drop")
