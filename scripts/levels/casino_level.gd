@@ -40,7 +40,7 @@ func level_id() -> String:
 
 
 func display_name() -> String:
-	return "The Golden Ace"
+	return I18n.pack("The Golden Ace")  # translated where shown
 
 
 func brief() -> Array[String]:

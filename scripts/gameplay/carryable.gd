@@ -73,7 +73,7 @@ func is_pickable() -> bool:
 
 ## The "Hold E — ..." text for picking it up.
 func pickup_prompt() -> String:
-	return "Pick up"
+	return tr("Pick up")
 
 
 ## How it reads in "Take their ..." prompts.

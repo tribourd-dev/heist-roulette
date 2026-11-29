@@ -14,6 +14,15 @@ is_godot_version() {
 
 # Print the path of a usable Godot $GODOT_VERSION binary, or fail.
 # Lookup order: $GODOT, then the path saved in .godot-bin by setup.sh, then `godot` on PATH.
+# Python 3 for the small helper scripts (python3 on Linux/macOS, python on Windows).
+python_bin() {
+	if command -v python3 >/dev/null 2>&1 && python3 -c "import sys; sys.exit(sys.version_info < (3, 8))" 2>/dev/null; then
+		echo python3
+	else
+		echo python
+	fi
+}
+
 godot_bin() {
 	local candidate
 	if [[ -n "${GODOT:-}" ]]; then

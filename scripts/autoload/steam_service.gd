@@ -77,7 +77,7 @@ func ensure_init() -> bool:
 	var result: Dictionary = _steam.steamInitEx(APP_ID, false)
 	if int(result.get("status", -1)) != 0:
 		available = false
-		unavailable_reason = "Steam didn't start: %s" % result.get("verbal", "unknown error")
+		unavailable_reason = tr("Steam didn't start: %s") % result.get("verbal", "unknown error")  # i18n-ignore (Steam's own text)
 		return false
 	_steam.setGlobalConfigValueInt32(CONFIG_P2P_ICE_ENABLE, 0)  # relay only
 	_initialised = true
@@ -91,7 +91,7 @@ func _process(_delta: float) -> void:
 
 ## One line for the main menu.
 func status_line() -> String:
-	return "Steam: ready" if available else "Steam: off — " + unavailable_reason
+	return tr("Steam: ready") if available else tr("Steam: off — %s") % unavailable_reason
 
 
 # --- Identity -------------------------------------------------------------------------
@@ -247,13 +247,13 @@ func _on_lobby_chat_update(lobby_id: int, _changed: int, _making_change: int, _s
 ## Pure: why joining failed ("" = it worked), from Steam's response and the lobby's tags.
 static func join_failure(response: int, game: String, version: String) -> String:
 	if response == ENTER_FULL:
-		return "That game is full"
+		return I18n.t("That game is full")
 	if response != ENTER_SUCCESS:
-		return "Couldn't join that game (it may have ended)"
+		return I18n.t("Couldn't join that game (it may have ended)")
 	if game != LOBBY_GAME:
-		return "That isn't a Heist Roulette game"
+		return I18n.t("That isn't a Heist Roulette game")
 	if version != str(Network.PROTOCOL_VERSION):
-		return "Your game version doesn't match the host's"
+		return I18n.t("Your game version doesn't match the host's")
 	return ""
 
 
@@ -275,10 +275,10 @@ func _wire(on: bool) -> void:
 func _refresh_availability() -> void:
 	if _steam == null:
 		available = false
-		unavailable_reason = "GodotSteam isn't loaded"
+		unavailable_reason = tr("GodotSteam isn't loaded")
 	elif not _steam.isSteamRunning():
 		available = false
-		unavailable_reason = "Steam isn't running"
+		unavailable_reason = tr("Steam isn't running")
 	else:
 		available = true
 		unavailable_reason = ""

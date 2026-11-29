@@ -171,7 +171,7 @@ func display_name(peer_id: int) -> String:
 
 ## The LAN rule: "Host" for peer 1, "Crew N" (last 3 digits) for everyone else.
 static func lan_name(peer_id: int) -> String:
-	return "Host" if peer_id == 1 else "Crew %d" % (peer_id % 1000)
+	return I18n.t("Host") if peer_id == 1 else I18n.t("Crew %d") % (peer_id % 1000)
 
 
 ## Pure: the name for `peer_id`. steam_to_peer: Steam id -> peer id ({} off Steam);
@@ -195,9 +195,9 @@ static func short_name(n: String) -> String:
 static func host_end_message(reason: String) -> String:
 	match reason:
 		"bye":
-			return "The host ended the game."
+			return I18n.t("The host ended the game.")
 		"timeout":
-			return "Lost connection to the host."
+			return I18n.t("Lost connection to the host.")
 	return ""
 
 
@@ -347,7 +347,7 @@ func _on_steam_lobby_joined(lobby_id: int, ok: bool, reason: String) -> void:
 	var peer := SteamPeer.new()
 	peer.closed_by_host.connect(_on_steam_closed_by_host)
 	peer.rejected.connect(func(why: String) -> void:
-		join_failed_reason = "The host turned us away (%s)" % why
+		join_failed_reason = tr("The host turned us away (%s)") % why
 		leave_game()
 		connection_failed.emit())
 	peer.create_client(SteamService.lobby_owner(lobby_id))

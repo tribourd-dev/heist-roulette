@@ -347,7 +347,7 @@ func _process(_delta: float) -> void:
 		_label.text = "CAUGHT — hold E to free"
 		_label.modulate = Palette.danger(Palette.enabled())
 	elif _is_held(id):
-		_label.text = display_name() + rank_tag() + " (grabbed)"
+		_label.text = tr("%s (grabbed)") % (display_name() + rank_tag())
 		_label.modulate = Color(1, 0.7, 0.3)
 	else:
 		_label.text = display_name() + rank_tag()
@@ -443,12 +443,12 @@ func _physics_process(delta: float) -> void:
 
 	# Restrained: say so on the HUD, and Space struggles while held.
 	if tied:
-		interact_prompt = "You're TIED UP — talk someone into untying you"
+		interact_prompt = tr("You're TIED UP — talk someone into untying you")
 		interact_progress = 0.0
 	elif held:
 		if mouse_captured and Input.is_action_just_pressed("jump"):
 			_restraints.request_struggle_tap.rpc_id(1)
-		interact_prompt = "GRABBED — tap SPACE to struggle free"
+		interact_prompt = tr("GRABBED — tap SPACE to struggle free")
 		interact_progress = _restraints.struggle.get(id, 0.0)
 
 
@@ -506,13 +506,13 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	var provider: Node = providers[idx]
 	if info.get("info_only", false):
 		# Just a hint (e.g. "Secure some loot first"): nothing to hold E for.
-		interact_prompt = info.prompt
+		interact_prompt = tr(info.prompt)
 		_hold = 0.0
 		_unlatch("interact")
 		return
-	interact_prompt = _hold_word() + " E — " + info.prompt
+	interact_prompt = (tr("Press E — %s") if _toggle_mode() else tr("Hold E — %s")) % tr(info.prompt)
 	if info.has("hint"):  # e.g. the office door: "Needs lockpicks to open quietly"
-		interact_prompt += "\n" + info.hint
+		interact_prompt += "\n" + tr(info.hint)
 
 	if info.has("hold_action"):
 		# Timed on the host: start it now, and it runs for as long as E stays down.
@@ -552,7 +552,7 @@ func _update_take(delta: float, target: String) -> void:
 		if not t_down:
 			_take_need_release = false
 		return
-	_take_prompt = _hold_word() + " T — " + info.prompt
+	_take_prompt = (tr("Press T — %s") if _toggle_mode() else tr("Hold T — %s")) % tr(info.prompt)
 	if target != _take_target:
 		_take_hold = 0.0
 		_take_target = target
@@ -589,8 +589,8 @@ func _unlatch(action: String) -> void:
 	_latched.erase(action)
 
 
-func _hold_word() -> String:
-	return "Press" if Settings.get_value("hold_to_toggle") else "Hold"
+func _toggle_mode() -> bool:
+	return Settings.get_value("hold_to_toggle")
 
 
 ## HUD text and bar while holding E on a grab/tie/untie, from the host's synced progress.
@@ -598,7 +598,7 @@ func _show_active_hold() -> void:
 	var provider: Node = _active_hold.provider
 	if provider.has_method("hold_status"):  # e.g. the teller: the provider says what to show
 		var st: Dictionary = provider.hold_status(name.to_int())
-		interact_prompt = st.get("prompt", "")  # "" = refused or over; release E
+		interact_prompt = tr(st.get("prompt", ""))  # "" = refused or over; release E
 		interact_progress = st.get("progress", 0.0)
 		return
 	var target: int = _active_hold.target
@@ -606,12 +606,12 @@ func _show_active_hold() -> void:
 	var who: String = other.display_name() if other != null else "them"
 	var entry: Array = _restraints.actions.get(name.to_int(), [])
 	if _active_hold.kind == "grab" and _restraints.grabber_of(target) == name.to_int():
-		interact_prompt = "Holding %s — release E to let go" % who
+		interact_prompt = tr("Holding %s — release E to let go") % who
 		interact_progress = 0.0
 		return
 	if entry.is_empty():
 		interact_prompt = ""  # the host refused or finished it; release E
 		return
-	var verbs := {"grab": "Grabbing", "tie": "Tying up", "untie": "Untying"}
-	interact_prompt = "%s %s…" % [verbs.get(_active_hold.kind, "…"), who]
+	var verbs := {"grab": tr("Grabbing %s…"), "tie": tr("Tying up %s…"), "untie": tr("Untying %s…")}
+	interact_prompt = verbs.get(_active_hold.kind, "%s…") % who
 	interact_progress = entry[2]

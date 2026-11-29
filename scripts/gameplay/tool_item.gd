@@ -66,12 +66,12 @@ func _on_landed() -> void:
 
 
 func pickup_prompt() -> String:
-	return "Pick up " + Tools.name_of(tool_id)
+	return tr("Pick up %s") % Tools.name_of(tool_id)
 
 
 func describe() -> String:
 	var n := Tools.name_of(tool_id).to_lower()
-	return n + " (card loaded)" if card else n
+	return tr("%s (card loaded)") % n if card else n
 
 
 func _build_visual() -> void:

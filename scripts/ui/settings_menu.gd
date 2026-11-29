@@ -73,17 +73,24 @@ func rebind_button(action: String) -> Button:
 
 func _graphics_tab() -> Control:
 	var g := _grid("Graphics")
-	_choice(g, "Window", "window_mode", ["windowed", "fullscreen"], ["Windowed", "Fullscreen"])
+	var langs: Array = []
+	var lang_labels: Array = []
+	for l in I18n.LANGUAGES:
+		langs.append(l[0])
+		# Language names stay in their own language; only these two are translated.
+		lang_labels.append(tr("System default") if l[0] == "auto" else (tr("Pseudo (testing)") if l[0] == "pseudo" else l[1]))
+	_choice(g, "Language", "language", langs, lang_labels)
+	_choice(g, "Window", "window_mode", ["windowed", "fullscreen"], [tr("Windowed"), tr("Fullscreen")])
 	_check(g, "V-sync", "vsync")
 	_slider(g, "Render scale", "render_scale", 0.5, 1.0, 0.05, "%d%%", 100.0)
-	_choice(g, "Frame rate cap", "max_fps", [0, 30, 60, 120, 144, 240], ["Unlimited", "30", "60", "120", "144", "240"])
+	_choice(g, "Frame rate cap", "max_fps", [0, 30, 60, 120, 144, 240], [tr("Unlimited"), "30", "60", "120", "144", "240"])
 	return g
 
 
 func _audio_tab() -> Control:
 	var g := _grid("Audio")
 	for key in ["master", "sfx", "music", "voice"]:
-		_slider(g, {"master": "Master", "sfx": "Effects", "music": "Music", "voice": "Voice chat"}[key], key, 0.0, 1.0, 0.05, "%d%%", 100.0)
+		_slider(g, {"master": tr("Master"), "sfx": tr("Effects"), "music": tr("Music"), "voice": tr("Voice chat")}[key], key, 0.0, 1.0, 0.05, "%d%%", 100.0)
 	return g
 
 
@@ -121,7 +128,7 @@ func _controls_tab() -> Control:
 
 func _voice_tab() -> Control:
 	var g := _grid("Voice")
-	_choice(g, "Talk", "voice_mode", ["push_to_talk", "open_mic"], ["Push to talk (V)", "Open mic"])
+	_choice(g, "Talk", "voice_mode", ["push_to_talk", "open_mic"], [tr("Push to talk (V)"), tr("Open mic")])
 	g.add_child(_label(""))
 	g.add_child(_label("Proximity voice arrives with M6 (#62)."))
 	return g

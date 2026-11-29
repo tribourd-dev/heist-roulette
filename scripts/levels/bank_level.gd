@@ -45,7 +45,7 @@ func level_id() -> String:
 
 
 func display_name() -> String:
-	return "First National Bank"
+	return I18n.pack("First National Bank")  # translated where shown
 
 
 func brief() -> Array[String]:

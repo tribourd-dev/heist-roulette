@@ -3,10 +3,16 @@
 # import + unit tests, the headless multiplayer smoke test, then the session-rule checks.
 set -uo pipefail
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$TOOLS/lib.sh"
 
 echo "== Asset conventions (tools/check_assets.sh)"
 if ! "$TOOLS/check_assets.sh"; then
 	echo "CHECK FAILED: assets"; exit 1
+fi
+
+echo "== Localisation (tools/i18n/extract.py --check)"
+if ! "$(python_bin)" "$TOOLS/i18n/extract.py" --check; then
+	echo "CHECK FAILED: localisation"; exit 1
 fi
 
 echo "== Unit tests (tools/test.sh)"

@@ -54,7 +54,7 @@ func level_id() -> String:
 
 
 func display_name() -> String:
-	return "Lumière Jewellers"
+	return I18n.pack("Lumière Jewellers")  # translated where shown
 
 
 func brief() -> Array[String]:

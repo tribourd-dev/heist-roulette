@@ -12,6 +12,7 @@ Heist Roulette is a first-person co-op heist game in **Godot 4.7.2 / GDScript**.
 | `tools/session_check.sh` | Headless session rules: a mid-heist joiner spectates (no body, no role); a client dropping mid-heist doesn't break the host. Logs go to `.smoke/session/`. |
 | `tools/check_assets.sh` | Asset folders, names and Git LFS under `assets/` (see ROADMAP §4). Part of `check.sh`. |
 | `tools/check_audio.sh` | Loudness of audio files vs the audio spec's targets (needs ffmpeg; warns only). |
+| `python3 tools/i18n/extract.py` | Collect player-facing text into `locale/` (run after adding text; `--check` is part of `check.sh`). See `docs/localisation.md`. |
 | `tools/check.sh` | Asset check + unit tests + smoke test + session check. **Must print `CHECK PASSED` before every PR.** CI runs the same thing. |
 
 - **Git LFS** is required for `assets/` (`tools/setup.sh` sets it up). Without it, assets are pointer files and `test_assets.gd` fails with a hint.
@@ -79,6 +80,7 @@ Branch protection can't be enforced on this private repo, so these rules are on 
 - Tabs. Typed GDScript (`var x: int`, `-> void`). `##` doc comment at the top of every script saying what it is for.
 - Game state (loot, alarms, objectives) is **host-authoritative**. Each player's own movement is owned by that player's peer (see `player.gd`).
 - UI is built in code inside small scenes (see `scripts/ui/*.gd`).
+- Player-facing text is translatable: `tr()` / `I18n.t()`; host-synced text uses `I18n.pack()` + `I18n.show()` (`docs/localisation.md`).
 - Networking goes through the `Network` autoload. Gameplay code doesn't touch transport details.
 
 ## Layout

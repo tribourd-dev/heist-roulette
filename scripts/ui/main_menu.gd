@@ -9,11 +9,11 @@ var _friends_box: VBoxContainer
 
 func _ready() -> void:
 	_build_ui()
-	Network.player_connected.connect(func(id: int) -> void: _log("Player %d joined" % id))
-	Network.player_disconnected.connect(func(id: int) -> void: _log("Player %d left" % id))
-	Network.connection_succeeded.connect(func() -> void: _log("Connected! My id: %d" % multiplayer.get_unique_id()))
+	Network.player_connected.connect(func(id: int) -> void: _log(tr("Player %d joined") % id))
+	Network.player_disconnected.connect(func(id: int) -> void: _log(tr("Player %d left") % id))
+	Network.connection_succeeded.connect(func() -> void: _log(tr("Connected! My id: %d") % multiplayer.get_unique_id()))
 	Network.connection_failed.connect(func() -> void:
-		_log(Network.join_failed_reason if Network.join_failed_reason != "" else "Connection failed"))
+		_log(Network.join_failed_reason if Network.join_failed_reason != "" else tr("Connection failed")))
 	# The Steam overlay's "Join game" / an accepted invite, while we're in the menu.
 	SteamService.join_requested.connect(func(lobby_id: int) -> void:
 		if not Network.is_online():
@@ -105,12 +105,12 @@ func _build_ui() -> void:
 
 func _on_host_pressed() -> void:
 	var err := Network.host_game()
-	_log("Hosting on port %d" % Network.DEFAULT_PORT if err == OK else "Could not host (error %d)" % err)
+	_log(tr("Hosting on port %d") % Network.DEFAULT_PORT if err == OK else tr("Could not host (error %d)") % err)
 
 
 func _on_host_steam_pressed() -> void:
 	var err := Network.host_steam()
-	_log("Creating a Steam lobby..." if err == OK else SteamService.status_line())
+	_log(tr("Creating a Steam lobby...") if err == OK else SteamService.status_line())
 
 
 ## Friends playing Heist Roulette in a lobby, each with a Join button.
@@ -138,12 +138,12 @@ func _refresh_friends() -> void:
 func _join_lobby(lobby_id: int) -> void:
 	Network.join_failed_reason = ""
 	var err := Network.join_steam_lobby(lobby_id)
-	_log("Joining over Steam..." if err == OK else SteamService.status_line())
+	_log(tr("Joining over Steam...") if err == OK else SteamService.status_line())
 
 
 func _on_join_pressed() -> void:
 	var err := Network.join_game(_address.text.strip_edges())
-	_log("Connecting to %s..." % _address.text if err == OK else "Could not join (error %d)" % err)
+	_log(tr("Connecting to %s...") % _address.text if err == OK else tr("Could not join (error %d)") % err)
 
 
 func _log(msg: String) -> void:

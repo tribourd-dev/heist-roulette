@@ -23,7 +23,7 @@ const CONSUMABLES: Array[String] = ["emp", "smoke"]
 
 
 static func name_of(id: String) -> String:
-	return DEFS.get(id, {}).get("name", id)
+	return I18n.t(DEFS.get(id, {}).get("name", id))
 
 
 static func color_of(id: String) -> Color:

@@ -33,7 +33,7 @@ func level_id() -> String:
 
 
 func display_name() -> String:
-	return "Practice Warehouse"
+	return I18n.pack("Practice Warehouse")  # translated where shown
 
 
 func brief() -> Array[String]:
@@ -128,6 +128,6 @@ func build_target() -> void:
 	_add_camera("CamPole", Vector3(10, 3.0, -1.5), deg_to_rad(45))
 
 	# The mannequin: grab and tie it. It never notices or reports anything.
-	_add_civilian("Mannequin", Vector3(-6, 0, -3), [] as Array[Vector3], C_CARDBOARD)
+	_add_civilian("Mannequin", Vector3(-6, 0, -3), [] as Array[Vector3], C_CARDBOARD)  # i18n-ignore (node name)
 	civilians[-1].inert = true
 	civilians[-1].role_name = "mannequin"

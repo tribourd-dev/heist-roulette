@@ -201,7 +201,7 @@ func _send_crash_test() -> void:
 	if not _started:
 		print("[telemetry] crash test: not running (needs --telemetry, SENTRY_DSN, consent and the privacy notice answered)")
 		return
-	var id = backend.capture(_scrubbed({"message": "Crash test from --crash-test", "level": "error",
+	var id = backend.capture(_scrubbed({"message": "Crash test from --crash-test", "level": "error",  # i18n-ignore
 		"tags": {"kind": "crash_test"}}))
 	print("[telemetry] crash test sent: ", id)
 
