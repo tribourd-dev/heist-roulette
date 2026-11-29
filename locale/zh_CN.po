@@ -17,6 +17,10 @@ msgstr "%s（已载入卡片）"
 msgid "%s (grabbed)"
 msgstr "%s（被抓住）"
 
+#, c-format
+msgid "%s: %s"
+msgstr "%s：%s"
+
 msgid "(host: hold E for the next job)"
 msgstr "（房主：按住 E 切换下一单）"
 
@@ -182,6 +186,9 @@ msgstr "炭灰"
 msgid "Chrome lockpicks"
 msgstr "镀铬开锁器"
 
+msgid "Civilian"
+msgstr "平民"
+
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
 msgstr "干净利落！团伙带着 $%s 逃走了。"
@@ -273,6 +280,9 @@ msgstr "调度板\n今天：卡车 %s"
 msgid "DISPATCH — the office knows which"
 msgstr "调度——办公室知道是哪辆"
 
+msgid "Did you hear that?"
+msgstr "你听到了吗？"
+
 #, c-format
 msgid "Difficulty: %s → %s"
 msgstr "难度：%s → %s"
@@ -282,6 +292,12 @@ msgstr "关闭监控摄像头"
 
 msgid "Disable the security cameras yourself."
 msgstr "亲自关闭监控摄像头。"
+
+msgid "Don't hurt me!"
+msgstr "别伤害我！"
+
+msgid "Don't shoot! I'll do it!"
+msgstr "别开枪！我照做！"
 
 msgid "Double Agent"
 msgstr "双面间谍"
@@ -300,6 +316,9 @@ msgstr "钻开锁（很吵）"
 
 msgid "Drill the safe"
 msgstr "钻开保险箱"
+
+msgid "Driver"
+msgstr "司机"
 
 msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
 msgstr "丢下开锁器（G），拿起笔记本电脑，在办公室面板关闭摄像头。"
@@ -410,6 +429,9 @@ msgstr "触发警报：让保安或摄像头看到你。"
 msgid "Ghost"
 msgstr "幽灵"
 
+msgid "Give me a second..."
+msgstr "等我一下……"
+
 msgid "Glass cutter"
 msgstr "玻璃切割器"
 
@@ -424,6 +446,9 @@ msgstr "金色电钻"
 
 msgid "Gold trim"
 msgstr "金边"
+
+msgid "Got one!"
+msgstr "抓到一个！"
 
 msgid "Grab"
 msgstr "抓住"
@@ -469,6 +494,9 @@ msgstr "毕业生"
 msgid "Graphics"
 msgstr "画面"
 
+msgid "Guard"
+msgstr "保安"
+
 msgid "HEIST COMPLETE"
 msgstr "行动成功"
 
@@ -480,6 +508,9 @@ msgstr "HEIST ROULETTE"
 
 msgid "HOSTAGES"
 msgstr "人质"
+
+msgid "Hands behind your back!"
+msgstr "双手放到背后！"
 
 msgid "Hard"
 msgstr "困难"
@@ -493,9 +524,21 @@ msgstr "大力士"
 msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
 msgstr "Heist Roulette 会发送崩溃报告，帮助我们修复错误。报告不含任何个人数据：没有名字、没有 Steam ID、没有 IP 地址。\n\n你也可以发送匿名的行动统计（谁赢了、用了多久），帮助我们平衡内鬼。\n\n你可以随时在 设置 → 隐私 中更改这两项。"
 
+msgid "Help!"
+msgstr "救命！"
+
+msgid "Hey! Stop right there!"
+msgstr "嘿！站住！"
+
+msgid "Hey, you!"
+msgstr "喂，你！"
+
 #, c-format
 msgid "Hint: %s"
 msgstr "提示：%s"
+
+msgid "Hm?"
+msgstr "嗯？"
 
 msgid "Hold E on the van to start the heist"
 msgstr "在货车上按住 E 开始行动"
@@ -560,11 +603,17 @@ msgstr "胡迪尼"
 msgid "Hydraulic spreader"
 msgstr "液压扩张器"
 
+msgid "I'll stay quiet, I promise!"
+msgstr "我会保持安静的，我保证！"
+
 msgid "Inside Job"
 msgstr "内鬼得手"
 
 msgid "Interface size"
 msgstr "界面大小"
+
+msgid "Intruders!"
+msgstr "有入侵者！"
 
 msgid "Invert look Y"
 msgstr "反转视角 Y 轴"
@@ -574,6 +623,12 @@ msgstr "邀请好友（Steam）"
 
 msgid "Ironclad Depot"
 msgstr "Ironclad Depot"
+
+msgid "Is that a robbery?!"
+msgstr "这是抢劫吗？！"
+
+msgid "It's opening, it's opening!"
+msgstr "开了，开了！"
 
 #, c-format
 msgid "JOB: %s"
@@ -598,6 +653,9 @@ msgstr "加入 %s"
 
 msgid "Joining over Steam..."
 msgstr "正在通过 Steam 加入..."
+
+msgid "Just take what you want!"
+msgstr "想拿什么就拿吧！"
 
 msgid "Keep away from the crew and the guard."
 msgstr "远离团伙和保安。"
@@ -699,6 +757,9 @@ msgstr "确保扩张器留在货车上。"
 msgid "Make the crew wait at the van (be the last one there)."
 msgstr "让团伙在货车旁等你（最后一个到）。"
 
+msgid "Manager"
+msgstr "经理"
+
 msgid "Mannequin"
 msgstr ""
 
@@ -716,6 +777,9 @@ msgstr "幕后主谋"
 
 msgid "Mirror"
 msgstr "镜面"
+
+msgid "Mmmph!"
+msgstr "唔唔！"
 
 msgid "Model Employee"
 msgstr "模范员工"
@@ -761,6 +825,9 @@ msgstr "现在没有好友在开房间"
 msgid "No names, Steam IDs or IP addresses. Details: docs/privacy.md"
 msgstr "没有名字、Steam ID 或 IP 地址。详情：docs/privacy.md"
 
+msgid "Nobody needs to get hurt!"
+msgstr "没人需要受伤！"
+
 msgid "Normal"
 msgstr "普通"
 
@@ -790,6 +857,12 @@ msgstr "开启"
 
 msgid "OPEN"
 msgstr "已打开"
+
+msgid "Oh my god!"
+msgstr "天哪！"
+
+msgid "Okay, okay!"
+msgstr "好的，好的！"
 
 msgid "Olive"
 msgstr "橄榄绿"
@@ -849,6 +922,9 @@ msgstr "拾取"
 msgid "Pick up %s"
 msgstr "拾取：%s"
 
+msgid "Pit boss"
+msgstr "赌场主管"
+
 msgid "Plain"
 msgstr "朴素"
 
@@ -874,6 +950,15 @@ msgstr "玩家 %d 加入了"
 #, c-format
 msgid "Player %d left"
 msgstr "玩家 %d 离开了"
+
+msgid "Please, let me go!"
+msgstr "求你了，放开我！"
+
+msgid "Police"
+msgstr "警察"
+
+msgid "Police? There's a robbery!"
+msgstr "警察吗？这里有抢劫！"
 
 msgid "Practice Warehouse"
 msgstr "训练仓库"
@@ -1023,6 +1108,9 @@ msgstr "亲自存放最值钱的那袋赃物。"
 msgid "Secured: $%s"
 msgstr "已存放：$%s"
 
+msgid "Security! Over here!"
+msgstr "保安！这边！"
+
 msgid "Send anonymous heist stats"
 msgstr "发送匿名行动统计"
 
@@ -1053,6 +1141,9 @@ msgstr "砸碎展示柜（警报！）"
 msgid "Smoke grenade"
 msgstr "烟雾弹"
 
+msgid "Somebody call the cops!"
+msgstr "快报警！"
+
 msgid "Sound captions"
 msgstr "声音字幕"
 
@@ -1061,6 +1152,9 @@ msgstr "被发现了！在真正的行动中这会启动警察倒计时。（训
 
 msgid "Spread the rear doors"
 msgstr "撑开后门"
+
+msgid "Staff"
+msgstr "员工"
 
 msgid "Stand in front of the camera by the roller door."
 msgstr "站到卷帘门旁的摄像头前面。"
@@ -1139,6 +1233,9 @@ msgstr "拿走对方的 %s"
 msgid "Talk"
 msgstr "通话"
 
+msgid "Teller"
+msgstr "柜员"
+
 msgid "Thanks for playing the Heist Roulette demo!"
 msgstr "感谢试玩 Heist Roulette 演示版！"
 
@@ -1154,6 +1251,9 @@ msgstr "%s 正在打开：%s…继续按住 E"
 
 msgid "The Golden Ace"
 msgstr "The Golden Ace"
+
+msgid "The building is surrounded!"
+msgstr "大楼已经被包围了！"
 
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "摄像头又开了，说明有人把它打开了。警报响了：带所有人回货车离开！"
@@ -1224,8 +1324,17 @@ msgstr "整个团伙都被抓住或绑起来了。"
 msgid "There was no saboteur this time."
 msgstr "这次没有内鬼。"
 
+msgid "There. It's open."
+msgstr "好了。开了。"
+
 msgid "Thermal drill"
 msgstr "热能电钻"
+
+msgid "This is the police! Come out with your hands up!"
+msgstr "这里是警察！举起手出来！"
+
+msgid "This isn't happening..."
+msgstr "这不是真的……"
 
 msgid "Throw a bag of loot."
 msgstr "扔出一袋赃物。"
@@ -1360,8 +1469,14 @@ msgstr "浪费电磁脉冲：把它扔到没用的地方。"
 msgid "Welcome to Heist Roulette"
 msgstr "欢迎来到 Heist Roulette"
 
+msgid "What are they doing?"
+msgstr "他们在干什么？"
+
 msgid "White"
 msgstr "白色"
+
+msgid "Who's there?"
+msgstr "谁在那儿？"
 
 msgid "Win as crew on Hard."
 msgstr "在困难难度下作为团伙获胜。"
@@ -1416,6 +1531,9 @@ msgstr "你们逃走了……却两手空空。存放了 $0。"
 
 msgid "You're TIED UP — talk someone into untying you"
 msgstr "你被绑起来了——说服别人给你松绑"
+
+msgid "You're coming with me."
+msgstr "你跟我走。"
 
 msgid "Your cut (left behind: half)"
 msgstr "你的分成（被落下：一半）"

@@ -18,6 +18,11 @@ msgstr ""
 msgid "%s (grabbed)"
 msgstr ""
 
+#: scripts/audio/barks.gd
+#, c-format
+msgid "%s: %s"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "(host: hold E for the next job)"
 msgstr ""
@@ -238,6 +243,10 @@ msgstr ""
 msgid "Chrome lockpicks"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Civilian"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
@@ -357,6 +366,10 @@ msgstr ""
 msgid "DISPATCH — the office knows which"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Did you hear that?"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Difficulty: %s → %s"
@@ -368,6 +381,14 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Disable the security cameras yourself."
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Don't hurt me!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Don't shoot! I'll do it!"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -392,6 +413,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/safe.gd
 msgid "Drill the safe"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Driver"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -539,6 +564,10 @@ msgstr ""
 msgid "Ghost"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Give me a second..."
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Glass cutter"
 msgstr ""
@@ -557,6 +586,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Gold trim"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Got one!"
 msgstr ""
 
 #: scripts/gameplay/restraints.gd
@@ -617,6 +650,10 @@ msgstr ""
 msgid "Graphics"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Guard"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "HEIST COMPLETE"
 msgstr ""
@@ -631,6 +668,10 @@ msgstr ""
 
 #: scripts/levels/level.gd
 msgid "HOSTAGES"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Hands behind your back!"
 msgstr ""
 
 #: scripts/gameplay/difficulty.gd
@@ -649,9 +690,25 @@ msgstr ""
 msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Help!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Hey! Stop right there!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Hey, you!"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 #, c-format
 msgid "Hint: %s"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Hm?"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -736,12 +793,20 @@ msgstr ""
 msgid "Hydraulic spreader"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "I'll stay quiet, I promise!"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Inside Job"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Interface size"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Intruders!"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -754,6 +819,14 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "Ironclad Depot"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Is that a robbery?!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "It's opening, it's opening!"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -785,6 +858,10 @@ msgstr ""
 
 #: scripts/ui/main_menu.gd
 msgid "Joining over Steam..."
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Just take what you want!"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -920,6 +997,10 @@ msgstr ""
 msgid "Make the crew wait at the van (be the last one there)."
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Manager"
+msgstr ""
+
 #: scripts/levels/training_level.gd
 msgid "Mannequin"
 msgstr ""
@@ -942,6 +1023,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Mirror"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Mmmph!"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1003,6 +1088,10 @@ msgstr ""
 msgid "No names, Steam IDs or IP addresses. Details: docs/privacy.md"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Nobody needs to get hurt!"
+msgstr ""
+
 #: scripts/gameplay/difficulty.gd
 msgid "Normal"
 msgstr ""
@@ -1042,6 +1131,14 @@ msgstr ""
 
 #: scripts/gameplay/game.gd
 msgid "OPEN"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Oh my god!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Okay, okay!"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -1121,6 +1218,10 @@ msgstr ""
 msgid "Pick up %s"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Pit boss"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Plain"
 msgstr ""
@@ -1153,6 +1254,18 @@ msgstr ""
 #: scripts/ui/main_menu.gd
 #, c-format
 msgid "Player %d left"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Please, let me go!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Police"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Police? There's a robbery!"
 msgstr ""
 
 #: scripts/levels/training_level.gd
@@ -1349,6 +1462,10 @@ msgstr ""
 msgid "Secured: $%s"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Security! Over here!"
+msgstr ""
+
 #: scripts/ui/privacy_notice.gd
 #: scripts/ui/settings_menu.gd
 msgid "Send anonymous heist stats"
@@ -1392,6 +1509,10 @@ msgstr ""
 msgid "Smoke grenade"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Somebody call the cops!"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Sound captions"
 msgstr ""
@@ -1402,6 +1523,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/armored_truck.gd
 msgid "Spread the rear doors"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Staff"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1505,6 +1630,10 @@ msgstr ""
 msgid "Talk"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Teller"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "Thanks for playing the Heist Roulette demo!"
 msgstr ""
@@ -1524,6 +1653,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "The Golden Ace"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "The building is surrounded!"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1617,8 +1750,20 @@ msgstr ""
 msgid "There was no saboteur this time."
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "There. It's open."
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Thermal drill"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "This is the police! Come out with your hands up!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "This isn't happening..."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -1797,8 +1942,16 @@ msgstr ""
 msgid "Welcome to Heist Roulette"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "What are they doing?"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "White"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Who's there?"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1871,6 +2024,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "You're TIED UP — talk someone into untying you"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "You're coming with me."
 msgstr ""
 
 #: scripts/gameplay/progression.gd
@@ -1975,6 +2132,7 @@ msgstr ""
 msgid "mannequin"
 msgstr ""
 
+#: scripts/audio/barks.gd
 #: scripts/levels/casino_level.gd
 msgid "pit boss"
 msgstr ""

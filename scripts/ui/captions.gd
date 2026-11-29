@@ -45,6 +45,7 @@ static func snapshot(heist: Node) -> Dictionary:
 
 
 func _ready() -> void:
+	add_to_group("captions")
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	offset_left = -320
 	offset_right = 320
