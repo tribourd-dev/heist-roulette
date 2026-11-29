@@ -29,6 +29,8 @@ const ACTION_RANGE := 3.0
 const BREAK_RANGE := 4.0
 const FOLLOW_DISTANCE := 1.2
 const DRAG_SPEED := 3.4
+const CLONE_TIME := 2.0
+const CLONE_RANGE := 2.5
 const BONUS := 10.0
 const MAX_BONUS := 30.0
 
@@ -98,6 +100,11 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	var civ := _civ(target.substr(4))
 	if civ == null or _civ_dragger(civ) != 0:
 		return {}
+	var cloner = heist.carried_item(peer)
+	if cloner != null and cloner.get("tool_id") == "keycard_cloner":
+		if civ.staff and civ.cstate == Civilian.CState.IDLE and not cloner.card:
+			return {"prompt": "Clone their keycard", "time": CLONE_TIME, "hint": "Stay out of their sight"}
+		return {}
 	var held_by := _holder_of(civ)
 	if held_by == peer:
 		return {}
@@ -130,8 +137,20 @@ func hold_status(peer: int) -> Dictionary:
 
 ## Hostages have no one-shot E interactions (see hold_action).
 @rpc("any_peer", "call_local", "reliable")
-func request_interact(_target: String) -> void:
-	pass
+func request_interact(target: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer := _sender()
+	var info := get_interaction(target, peer)
+	var civ := _civ(target.substr(4)) if target.begins_with("civ:") else null
+	var p: Node3D = heist.get_player(peer)
+	if info.get("prompt", "") != "Clone their keycard" or civ == null or p == null:
+		return
+	if _flat(p.global_position, civ.global_position) > CLONE_RANGE:
+		return
+	heist.carried_item(peer).card = true
+	print("[heist] keycard cloned from %s" % civ.name)
+	heist.heist_event.emit("keycard_cloned", {"by": peer, "civilian": str(civ.name)})
 
 
 @rpc("any_peer", "call_local", "reliable")

@@ -24,6 +24,8 @@ var carried_by := 0
 var flying := false
 
 var _velocity := Vector3.ZERO  # host only, while flying
+## Host: who threw it last (0 = dropped or never thrown).
+var thrown_by := 0
 
 
 func _ready() -> void:
@@ -47,6 +49,7 @@ func _ready() -> void:
 
 ## Back where the level put it, not carried, not flying.
 func reset() -> void:
+	thrown_by = 0
 	carried_by = 0
 	flying = false
 	_velocity = Vector3.ZERO
@@ -116,6 +119,12 @@ func _land(pos: Vector3) -> void:
 	global_position = pos
 	_velocity = Vector3.ZERO
 	flying = false
+	_on_landed()
+
+
+## Host: it just came down after a throw (consumables go off here).
+func _on_landed() -> void:
+	pass
 
 
 func _process(_delta: float) -> void:

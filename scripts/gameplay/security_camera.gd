@@ -128,6 +128,8 @@ func _seen_player() -> int:
 		var to := target - eye
 		if to.length() > RANGE or rad_to_deg(forward.angle_to(to)) > HALF_ANGLE:
 			continue
+		if heist.smoke_blocks(eye, target):
+			continue
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1)).is_empty():
 			return p.name.to_int()
 	return 0

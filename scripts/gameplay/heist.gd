@@ -28,12 +28,21 @@ const ToolScript := preload("res://scripts/gameplay/tool_item.gd")
 
 ## Tools in this level's van (M4). The bank carries all six; only some are
 ## needed here (see docs/superpowers/specs/2026-11-28-van-tools-design.md).
-const VAN_TOOLS: Array[String] = ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer"]
+const VAN_TOOLS: Array[String] = ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer",
+	"keycard_cloner", "spreader", "emp", "smoke"]
+
+## EMP and smoke (M9): what a thrown consumable does where it lands.
+const EMP_RADIUS := 6.0
+const EMP_TIME := 20.0
+const SMOKE_RADIUS := 5.0
+const SMOKE_TIME := 15.0
 ## The tool rack: a low table along the van's left side, by the back doors.
 const RACK_X := -2.0
 const RACK_Z0 := 5.4
 const RACK_STEP := 0.6
 const RACK_TOP := 0.75
+const RACK_PER_ROW := 5
+const RACK_ROW_GAP := 0.7
 
 const POLICE_TIME := 90.0
 const INTERACT_RANGE := 3.5
@@ -73,6 +82,11 @@ var players_root: Node3D
 var level: Level
 ## Synced: which target is loaded. Clients rebuild when it changes (job board).
 var level_id := Levels.DEFAULT
+## Synced: active EMP and smoke effects (M9): [{id, kind, pos, radius, left}].
+var effects: Array = []
+var _effect_id := 0
+var _effect_nodes := {}  # every peer: effect id -> its visual
+
 ## Synced: the layout seed (#81). 0 = the original layout; odd seeds mirror it.
 var layout_seed := 0
 ## Synced: the difficulty tier (#85), a Difficulty.ORDER id. Picked at staging.
@@ -106,7 +120,7 @@ var _time := 0.0
 func _ready() -> void:
 	add_to_group("heist")
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
-	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
+	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
 		".:cuffed_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
 	_build_shared()
 	_load_level(level_id)
@@ -505,6 +519,7 @@ func request_throw() -> void:
 	var start := aim.global_position + forward * 0.6
 	if head == null:
 		start += Vector3.UP * 1.5
+	bag.thrown_by = sender
 	bag.launch(start, forward * THROW_SPEED + Vector3.UP * THROW_LIFT)
 	if bag in _bags:
 		heist_event.emit("bag_thrown", {"by": sender, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
@@ -540,6 +555,82 @@ func get_teller() -> Node3D:
 
 func vault_door_position() -> Vector3:
 	return _vault_door.global_position if _vault_door else Vector3.INF
+
+
+## Host: a thrown consumable went off at `pos` (tool_item.gd). EMP: cameras in
+## range are jammed and laser grids go dark (LaserGrid asks emp_covers()).
+## Smoke: a cloud that blocks sight lines (smoke_blocks()).
+func spawn_effect(kind: String, pos: Vector3, by: int) -> void:
+	if not multiplayer.is_server() or not is_active():
+		return
+	var radius := EMP_RADIUS if kind == "emp" else SMOKE_RADIUS
+	_effect_id += 1
+	effects.append({"id": _effect_id, "kind": kind, "pos": pos, "radius": radius,
+		"left": EMP_TIME if kind == "emp" else SMOKE_TIME})
+	effects = effects.duplicate(true)  # reassign so the synchronizer sees it
+	print("[heist] %s at (%.1f, %.1f)" % [kind, pos.x, pos.z])
+	heist_event.emit(kind + "_used", {"by": by})
+	if kind == "emp":
+		for c in _cameras:
+			if c.global_position.distance_to(pos) <= radius + 3.0:  # cameras hang ~3 m up
+				c.jam(EMP_TIME)
+				heist_event.emit("emp_hit_camera", {"by": by, "camera": str(c.name)})
+
+
+## Is `point` inside an active EMP's radius?
+func emp_covers(point: Vector3) -> bool:
+	for e in effects:
+		if e.kind == "emp" and Vector2(point.x - e.pos.x, point.z - e.pos.z).length() <= e.radius:
+			return true
+	return false
+
+
+## Does a smoke cloud block the line from `a` to `b`? (Guards, cameras, civilians.)
+func smoke_blocks(a: Vector3, b: Vector3) -> bool:
+	for e in effects:
+		if e.kind != "smoke":
+			continue
+		var ab := b - a
+		var t := clampf((e.pos - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		if (a + ab * t).distance_to(e.pos + Vector3.UP * 1.0) <= e.radius:
+			return true
+	return false
+
+
+func _step_effects(delta: float) -> void:
+	if effects.is_empty():
+		return
+	var kept: Array = []
+	for e in effects:
+		e.left -= delta
+		if e.left > 0.0:
+			kept.append(e)
+	effects = kept
+
+
+## Every peer: one visual per active effect (a grey cloud, a brief blue dome).
+func _draw_effects() -> void:
+	var live := {}
+	for e in effects:
+		live[e.id] = e
+		if not _effect_nodes.has(e.id):
+			var mi := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = e.radius
+			sm.height = e.radius * (2.0 if e.kind == "smoke" else 1.0)
+			var mat := StandardMaterial3D.new()
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(0.7, 0.7, 0.72, 0.85) if e.kind == "smoke" else Color(0.3, 0.6, 1.0, 0.18)
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			sm.material = mat
+			mi.mesh = sm
+			mi.position = e.pos + (Vector3.UP * 1.0 if e.kind == "smoke" else Vector3.ZERO)
+			add_child(mi)
+			_effect_nodes[e.id] = mi
+	for id in _effect_nodes.keys():
+		if not live.has(id):
+			_effect_nodes[id].queue_free()
+			_effect_nodes.erase(id)
 
 
 ## Host: a loud noise at `point`. Guards within `radius` go to check it out
@@ -603,6 +694,7 @@ func reset_state() -> void:
 	cash = 0
 	cuffed_ids = PackedInt32Array()
 	escaped_ids = PackedInt32Array()
+	effects = []
 	alarm_reason = ""
 	result_text = ""
 	_secured_count = 0
@@ -656,6 +748,7 @@ func _respawn_players() -> void:
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server() or not is_active():
 		return
+	_step_effects(delta)
 
 	if state == State.ALARM:
 		time_left = maxf(0.0, time_left - delta)
@@ -802,6 +895,7 @@ static func _flat_dist(a: Vector3, b: Vector3) -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_draw_effects()
 	if multiplayer.is_server():
 		van_paint = Profile.data.get("equipped", {}).get("van", "van_white")
 	if _painted != van_paint + level_id and level != null:
@@ -1008,14 +1102,16 @@ func _build_shared() -> void:
 
 	# The tool rack: a low table along the van's left side, by the back doors.
 	# (Inside the van body the tools couldn't be targeted.)
-	var rack_len := RACK_STEP * VAN_TOOLS.size()
-	var rack_center_z := RACK_Z0 + RACK_STEP * (VAN_TOOLS.size() - 1) / 2.0
+	# Two rows of RACK_PER_ROW, so all ten tools stay within reach of the van zone.
+	var rows := ceili(VAN_TOOLS.size() / float(RACK_PER_ROW))
+	var rack_len := RACK_STEP * RACK_PER_ROW
+	var rack_center_z := RACK_Z0 + RACK_STEP * (RACK_PER_ROW - 1) / 2.0
 	var rack := StaticBody3D.new()
 	rack.name = "ToolRack"
-	rack.position = Vector3(RACK_X, RACK_TOP / 2.0, rack_center_z)
+	rack.position = Vector3(RACK_X - RACK_ROW_GAP * (rows - 1) / 2.0, RACK_TOP / 2.0, rack_center_z)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.6, RACK_TOP, rack_len)
+	box.size = Vector3(0.6 + RACK_ROW_GAP * (rows - 1), RACK_TOP, rack_len)
 	shape.shape = box
 	rack.add_child(shape)
 	var mesh := MeshInstance3D.new()
@@ -1032,6 +1128,6 @@ func _build_shared() -> void:
 		t.name = "Tool_" + VAN_TOOLS[i]
 		t.heist = self
 		t.tool_id = VAN_TOOLS[i]
-		t.position = Vector3(RACK_X, RACK_TOP + 0.2, RACK_Z0 + RACK_STEP * i)
+		t.position = Vector3(RACK_X - RACK_ROW_GAP * (i / RACK_PER_ROW), RACK_TOP + 0.2, RACK_Z0 + RACK_STEP * (i % RACK_PER_ROW))
 		add_child(t)
 		_tools.append(t)

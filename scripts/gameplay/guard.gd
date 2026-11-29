@@ -247,6 +247,8 @@ func _visible_player(free_players: Array[Node3D]) -> Node3D:
 			continue
 		if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 			continue
+		if heist.smoke_blocks(eye, target):
+			continue
 		var query := PhysicsRayQueryParameters3D.create(eye, target, 1)
 		if space.intersect_ray(query).is_empty():
 			return p

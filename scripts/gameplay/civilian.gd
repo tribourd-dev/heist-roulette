@@ -36,6 +36,8 @@ var wander: Array[Vector3] = []
 var color := Color(0.55, 0.45, 0.35)
 ## What players call them: "Grab the customer".
 var role_name := "civilian"
+## Staff carry keycards: the keycard cloner can copy theirs (M9).
+var staff := false
 
 # --- Synced (host -> everyone) -----------------------------------------------------
 var cstate: int = CState.IDLE
@@ -277,6 +279,8 @@ func _seen_acting_player() -> int:
 		if to.length() > VIEW_RANGE:
 			continue
 		if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+			continue
+		if heist.smoke_blocks(eye, target):
 			continue
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1)).is_empty():
 			return id

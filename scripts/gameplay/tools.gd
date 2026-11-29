@@ -10,7 +10,16 @@ const DEFS := {
 	"bolt_cutters": {"name": "Bolt cutters", "color": Color(0.85, 0.2, 0.2)},
 	"glass_cutter": {"name": "Glass cutter", "color": Color(0.45, 0.9, 0.95)},
 	"jammer": {"name": "Signal jammer", "color": Color(0.6, 0.35, 0.85)},
+	# M9 (content complete spec):
+	"keycard_cloner": {"name": "Keycard cloner", "color": Color(0.2, 0.85, 0.45)},
+	"spreader": {"name": "Hydraulic spreader", "color": Color(0.95, 0.8, 0.15)},
+	"emp": {"name": "EMP", "color": Color(0.35, 0.7, 1.0)},
+	"smoke": {"name": "Smoke grenade", "color": Color(0.6, 0.6, 0.6)},
 }
+
+## One use each: thrown with Q, they go off where they land (then they're
+## spent until Play again).
+const CONSUMABLES: Array[String] = ["emp", "smoke"]
 
 
 static func name_of(id: String) -> String:
