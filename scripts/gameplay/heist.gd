@@ -163,6 +163,15 @@ func get_players() -> Array[Node]:
 	return players_root.get_children()
 
 
+## The level's guards and loot bags (read-only use: music tension, #72).
+func get_guards() -> Array:
+	return _guards
+
+
+func get_bags() -> Array:
+	return _bags
+
+
 func get_player(id: int) -> Node3D:
 	if players_root == null:
 		return null
