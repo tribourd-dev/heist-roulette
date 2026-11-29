@@ -34,6 +34,8 @@ const INTERACT_REACH := 2.6
 ## For the HUD (local player only).
 var interact_prompt := ""
 var interact_progress := 0.0
+## The lockpick gauge while stopped at a pin (#228): {needle, lo, hi} in 0..1, or {}.
+var interact_gauge := {}
 
 ## Synced (owner -> everyone): where this player is. Everyone else renders
 ## these through a NetInterp buffer instead of snapping to each update (#60).
@@ -56,6 +58,8 @@ var _restraints
 var _bot_time := 0.0
 var _hold := 0.0
 var _hold_target := ""
+var _pins_set := 0     # lockpick pins set during this hold (#228)
+var _pin_t := 0.0      # seconds at the current pin (drives the needle)
 var _need_release := false
 ## The restraint action this player started and is holding E for: {kind, target}.
 var _active_hold := {}
@@ -528,6 +532,7 @@ func _physics_process(delta: float) -> void:
 func _update_interaction(delta: float, controls_active: bool) -> void:
 	interact_prompt = ""
 	interact_progress = 0.0
+	interact_gauge = {}
 	_take_prompt = ""
 	_take_progress = 0.0
 	_td_prompt = ""
@@ -604,17 +609,41 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if target != _hold_target:
 		_hold = 0.0
 		_hold_target = target
+		_pins_set = 0
+		_pin_t = 0.0
+
+	# Lockpick pins (#228): the pick stops at each pin until a well-timed press sets it.
+	var pins: int = info.get("pins", 0)
+	if pins > 0 and _pins_set < pins and _hold > 0.0 and _hold >= info.time * SkillChecks.pin_point(_pins_set):
+		_pin_t += delta
+		var needle := SkillChecks.needle_at(_pin_t)
+		var centre := SkillChecks.zone_centre(target, _pins_set)
+		interact_gauge = {"needle": needle, "lo": centre - SkillChecks.ZONE / 2.0, "hi": centre + SkillChecks.ZONE / 2.0}
+		interact_prompt += "\n" + Glyphs.fill(tr("Pin %d/%d — press {interact} when the needle is in the gold")) % [_pins_set + 1, pins]
+		if Input.is_action_just_pressed("interact"):
+			if SkillChecks.pin_hit(needle, centre):
+				_pins_set += 1
+			else:
+				_hold = maxf(0.0, _hold - SkillChecks.MISS_COST)  # slipped: lose a little progress
+			_pin_t = 0.0
+			if _toggle_mode():
+				_latched["interact"] = true  # that press was a try at the pin, not letting go
+		interact_progress = clampf(_hold / info.time, 0.0, 1.0)
+		return
 
 	if not e_down:
 		_need_release = false
 		_hold = 0.0
+		_pins_set = 0
 	elif not _need_release:
 		_hold += delta
 
-	interact_progress = clampf(_hold / info.time, 0.0, 1.0)
+	# A drill that jams shows the whole job across its parts (#228): bar_from..bar_to.
+	interact_progress = lerpf(info.get("bar_from", 0.0), info.get("bar_to", 1.0), clampf(_hold / info.time, 0.0, 1.0))
 	if _hold >= info.time:
 		provider.request_interact.rpc_id(1, target)
 		_hold = 0.0
+		_pins_set = 0
 		_need_release = true
 		_unlatch("interact")
 

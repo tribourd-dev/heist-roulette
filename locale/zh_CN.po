@@ -1071,6 +1071,10 @@ msgstr "拾取"
 msgid "Pick up %s"
 msgstr "拾取：%s"
 
+#, c-format
+msgid "Pin %d/%d — press {interact} when the needle is in the gold"
+msgstr "锁销 %d/%d — 指针进入金色区域时按 {interact}"
+
 msgid "Pistol"
 msgstr ""
 
@@ -1491,6 +1495,13 @@ msgstr "团伙存放至少 $30,000。"
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "团伙关掉了摄像头。等他们走开后，偷偷溜过去用笔记本电脑把它重新打开。"
+
+#, c-format
+msgid "The drill jammed! Re-engage it (%d s before it costs time)"
+msgstr "钻头卡住了！重新启动它（%d 秒内，否则会耽误时间）"
+
+msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
+msgstr "钻头卡住了！重新启动它（已经冷却：现在更慢）"
 
 msgid "The driver hit the panic button!"
 msgstr "司机按下了紧急按钮！"

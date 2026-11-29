@@ -1415,6 +1415,11 @@ msgstr ""
 msgid "Pick up %s"
 msgstr ""
 
+#: scripts/gameplay/player.gd
+#, c-format
+msgid "Pin %d/%d — press {interact} when the needle is in the gold"
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Pistol"
 msgstr ""
@@ -1972,6 +1977,15 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
+msgstr ""
+
+#: scripts/gameplay/skill_checks.gd
+#, c-format
+msgid "The drill jammed! Re-engage it (%d s before it costs time)"
+msgstr ""
+
+#: scripts/gameplay/skill_checks.gd
+msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
 msgstr ""
 
 #: scripts/levels/depot_level.gd

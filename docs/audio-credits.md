@@ -36,6 +36,8 @@ Every audio file under `assets/audio/` and `assets/music/` is listed here: file,
 | `assets/audio/shared/sfx_safe_open.ogg` | Kenney RPG Audio: `doorOpen_1.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/sfx_vault_open.ogg` | Kenney RPG Audio: `doorOpen_2.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/sfx_truck_doors.ogg` | Kenney Impact Sounds: `impactPlate_heavy_000.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_drill_jam.ogg` | Kenney Impact Sounds: `impactMetal_heavy_002.ogg` | CC0 1.0 | Kenney (kenney.nl) |
+| `assets/audio/shared/sfx_drill_restart.ogg` | Kenney RPG Audio: `metalClick.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/footstep_tile_1.ogg` | Kenney RPG Audio: `footstep00.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/footstep_tile_2.ogg` | Kenney RPG Audio: `footstep01.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/footstep_tile_3.ogg` | Kenney RPG Audio: `footstep02.ogg` | CC0 1.0 | Kenney (kenney.nl) |

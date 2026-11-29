@@ -1071,6 +1071,10 @@ msgstr "Ramasser"
 msgid "Pick up %s"
 msgstr "Ramasser : %s"
 
+#, c-format
+msgid "Pin %d/%d — press {interact} when the needle is in the gold"
+msgstr "Goupille %d/%d — appuyez sur {interact} quand l'aiguille est dans l'or"
+
 msgid "Pistol"
 msgstr ""
 
@@ -1491,6 +1495,13 @@ msgstr "L'équipe met au moins $30,000 à l'abri."
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "L'équipe coupe la caméra. Une fois qu'ils sont passés, faufilez-vous et RALLUMEZ-la avec le portable."
+
+#, c-format
+msgid "The drill jammed! Re-engage it (%d s before it costs time)"
+msgstr "La perceuse s'est bloquée ! Relancez-la (%d s avant de perdre du temps)"
+
+msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
+msgstr "La perceuse s'est bloquée ! Relancez-la (elle a refroidi : plus lente)"
 
 msgid "The driver hit the panic button!"
 msgstr "Le chauffeur a appuyé sur le bouton d'alarme !"

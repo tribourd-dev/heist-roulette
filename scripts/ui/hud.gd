@@ -10,6 +10,8 @@ const DetectionIndicatorScript := preload("res://scripts/ui/detection_indicator.
 
 ## The prompt's top edge, in pixels below the screen centre (the role card stays above it).
 const PROMPT_TOP := 40.0
+## Height of one prompt line (22 pt): the bar and gauge go under the last line.
+const PROMPT_LINE := 31.0
 ## The banner's half width and the stats block's width (pixels).
 const BANNER_HALF := 400.0
 const STATS_WIDTH := 220.0
@@ -20,6 +22,8 @@ var _banner: Label
 var _crosshair: ColorRect
 var _prompt: Label
 var _progress: ProgressBar
+var _gauge: Control
+var _gauge_data := {}
 var _secret: Label
 var _secret_hidden_by_player := false
 
@@ -98,6 +102,18 @@ func _ready() -> void:
 	_progress.hide()
 	add_child(_progress)
 
+	# Lockpick gauge (#228): the sweet spot in gold, the needle in white, under the bar.
+	_gauge = Control.new()
+	_gauge.set_anchors_preset(Control.PRESET_CENTER)
+	_gauge.offset_left = -120
+	_gauge.offset_right = 120
+	_gauge.offset_top = 100
+	_gauge.offset_bottom = 116
+	_gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gauge.draw.connect(_draw_gauge)
+	_gauge.hide()
+	add_child(_gauge)
+
 
 ## Secret corner (bottom left): your objective, or the saboteur's tasks.
 ## Tab toggles it (toggle_secret). Empty lines hide it.
@@ -150,12 +166,42 @@ func set_stats(text: String) -> void:
 	_stats.visible = text != ""
 
 
+## Pure (tested): the progress bar's top edge (pixels below the centre) for a
+## prompt of `lines` lines, so a hint or pin line never sits under the bar.
+static func bar_top(lines: int) -> float:
+	return PROMPT_TOP + PROMPT_LINE * maxi(lines, 1) + 4.0
+
+
 ## "Hold E — ..." under the crosshair. Empty text hides it; the bar shows while progress > 0.
 func set_prompt(text: String, progress := 0.0) -> void:
 	_prompt.text = text
 	_prompt.visible = text != ""
 	_progress.value = progress
 	_progress.visible = text != "" and progress > 0.0
+	var top := bar_top(text.count("\n") + 1)
+	_progress.offset_top = top
+	_progress.offset_bottom = top + 17.0
+	_gauge.offset_top = top + 24.0
+	_gauge.offset_bottom = top + 40.0
+
+
+## The lockpick gauge: {needle, lo, hi} (0..1), or {} to hide it.
+func set_gauge(g: Dictionary) -> void:
+	_gauge_data = g
+	_gauge.visible = not g.is_empty()
+	_gauge.queue_redraw()
+
+
+func _draw_gauge() -> void:
+	if _gauge_data.is_empty():
+		return
+	var w := _gauge.size.x
+	var h := _gauge.size.y
+	_gauge.draw_rect(Rect2(0, 0, w, h), Color(0, 0, 0, 0.65))
+	var lo: float = clampf(_gauge_data.lo, 0.0, 1.0)
+	var hi: float = clampf(_gauge_data.hi, 0.0, 1.0)
+	_gauge.draw_rect(Rect2(lo * w, 0, (hi - lo) * w, h), Color(1, 0.8, 0.2))
+	_gauge.draw_rect(Rect2(_gauge_data.needle * w - 2.0, -4.0, 4.0, h + 8.0), Color.WHITE)
 
 
 func _make_label(size: int) -> Label:
