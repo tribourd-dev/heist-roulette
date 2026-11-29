@@ -22,6 +22,9 @@ static func start(parent: Node, tut: Tutorial, me: Node3D) -> void:
 
 func _run() -> void:
 	await _wait(1.0)
+	if _tut.part == 3:
+		await _run_advanced()
+		return
 	# Part 1 -----------------------------------------------------------------------
 	await _go(Vector3(0, 0.1, 5.4))
 	await _until("start")
@@ -76,6 +79,26 @@ func _run() -> void:
 	await _go(Vector3(7, 0.1, -4.5))  # in front of the camera on the pole
 	await _until("sab_clock", 10.0)
 	await _until("reveal_2", 20.0)
+	await _wait_for(func() -> bool: return _tut.finished, 15.0)
+	print("[dev-tutorial] done: finished=%s" % _tut.finished)
+
+
+## Advanced training (#232): start unmasked, mask up, take the tapes, a takedown.
+func _run_advanced() -> void:
+	await _go(Vector3(0, 0.1, 5.4))
+	await _until("adv_start")
+	_heist.request_interact("van")
+	await _until("adv_tapes")
+	print("[dev-tutorial] unmasked=%s taped=%s" % [_heist.is_unmasked(1), _heist.is_taped(1)])
+	_heist.request_mask_up()
+	var rec: Node3D = _heist.level.obstacles.tapes
+	await _go(Vector3(rec.global_position.x, 0.1, rec.global_position.z + 1.2))
+	rec.request_interact("tapes")
+	await _until("adv_takedown")
+	var guard: Node3D = _heist.get_guards()[0]
+	await _go(guard.global_position - guard.global_basis.z * -1.0 + Vector3(0, 0.1, 0))
+	_heist.get_takedowns()._take_down(1, "guard:" + guard.name, true)
+	await _until("adv_done")
 	await _wait_for(func() -> bool: return _tut.finished, 15.0)
 	print("[dev-tutorial] done: finished=%s" % _tut.finished)
 

@@ -103,6 +103,15 @@ msgstr ""
 msgid "Ace left the laptop by the office panel."
 msgstr "Ace hat den Laptop beim Büropanel gelassen."
 
+msgid "Advanced training"
+msgstr "Fortgeschrittenes Training"
+
+msgid "Advanced training complete! Leave from the pause menu, or play again."
+msgstr "Fortgeschrittenes Training abgeschlossen! Verlasse es über das Pausenmenü oder spiel noch einmal."
+
+msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
+msgstr "Fortgeschrittenes Training: Du startest OHNE MASKE, wie ein Kunde. Starte den Coup am Transporter."
+
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr "Nach dem Alarm: Bremse die Crew aus. Lass Beute fallen, führe Wachen zu Teammitgliedern, binde die Falschen los."
 
@@ -530,6 +539,9 @@ msgstr ""
 
 msgid "Frisking…"
 msgstr ""
+
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak."
+msgstr "Von hinten und ungesehen ist ein Takedown lautlos. Duck dich, um zu schleichen."
 
 msgid "From behind, unseen, it's silent"
 msgstr ""
@@ -992,8 +1004,14 @@ msgstr ""
 msgid "Maroon"
 msgstr "Weinrot"
 
+msgid "Masked, you're a robber: do it where no camera or guard can see you. The recorder is next to the panel."
+msgstr "Mit Maske bist du ein Räuber: Setz sie auf, wo dich keine Kamera und keine Wache sieht. Der Rekorder steht neben dem Panel."
+
 msgid "Masks"
 msgstr "Masken"
+
+msgid "Masks, tapes and takedowns, about 5 minutes"
+msgstr "Masken, Bänder und Takedowns, etwa 5 Minuten"
 
 msgid "Master"
 msgstr "Gesamt"
@@ -1611,6 +1629,9 @@ msgstr "Das Spiel ist voll"
 msgid "That isn't a Heist Roulette game"
 msgstr "Das ist kein Heist-Roulette-Spiel"
 
+msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
+msgstr "Das war der Fortgeschrittenenkurs: Auskundschaften, Masken, Bänder und Takedowns. Viel Glück da draußen."
+
 #, c-format
 msgid "The %s is opening the %s… keep holding E"
 msgstr "%s öffnet: %s… halte E gedrückt"
@@ -1638,6 +1659,9 @@ msgstr "Das Kassenbuch des Käfigs"
 
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
 msgstr "Die Kamera ist wieder AN, also hat sie jemand eingeschaltet. Der Alarm läuft: Bring alle zum Transporter und haut ab!"
+
+msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
+msgstr "Die Kamera am Mast hat dein Gesicht beim Reinkommen aufgenommen. Setz ungesehen die Maske auf ({mask}) und nimm dann die Bänder aus dem Rekorder beim Büropanel."
 
 msgid "The client list"
 msgstr "Die Kundenliste"
@@ -1732,6 +1756,9 @@ msgstr "Der Kassierer hat den Panikknopf gedrückt!"
 msgid "The tiara"
 msgstr "Das Diadem"
 
+msgid "The training guard has his back to you. Sneak up behind him and take him down ({takedown})."
+msgstr "Die Trainingswache dreht dir den Rücken zu. Schleich dich von hinten an und schalte sie aus ({takedown})."
+
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr "Der Trainingscoup, allein mit Bot-Crewmitgliedern (etwa 10 Minuten)"
 
@@ -1814,8 +1841,8 @@ msgstr "Schalte die Überwachungskameras wieder ein, nachdem jemand sie ausgesch
 msgid "Tutorial"
 msgstr "Tutorial"
 
-msgid "Tutorial complete! Leave from the pause menu, or play again."
-msgstr "Tutorial abgeschlossen! Verlass es über das Pausenmenü oder spiel noch einmal."
+msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
+msgstr "Tutorial abgeschlossen! Das fortgeschrittene Training findest du jederzeit im Hauptmenü. Verlasse es über das Pausenmenü oder spiel noch einmal."
 
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr "Fesseln braucht zwei Leute, außer das Opfer kauert bei einem Alarm am Boden."

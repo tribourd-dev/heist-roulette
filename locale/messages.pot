@@ -132,6 +132,18 @@ msgstr ""
 msgid "Ace left the laptop by the office panel."
 msgstr ""
 
+#: scripts/ui/main_menu.gd
+msgid "Advanced training"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Advanced training complete! Leave from the pause menu, or play again."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr ""
@@ -696,6 +708,10 @@ msgstr ""
 
 #: scripts/gameplay/takedowns.gd
 msgid "Frisking…"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "From behind and unseen, a takedown is silent. Crouch to sneak."
 msgstr ""
 
 #: scripts/gameplay/takedowns.gd
@@ -1307,8 +1323,16 @@ msgstr ""
 msgid "Maroon"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Masked, you're a robber: do it where no camera or guard can see you. The recorder is next to the panel."
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Masks"
+msgstr ""
+
+#: scripts/ui/main_menu.gd
+msgid "Masks, tapes and takedowns, about 5 minutes"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -2130,6 +2154,10 @@ msgstr ""
 msgid "That isn't a Heist Roulette game"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
+msgstr ""
+
 #: scripts/gameplay/teller.gd
 #, c-format
 msgid "The %s is opening the %s… keep holding E"
@@ -2165,6 +2193,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -2289,6 +2321,10 @@ msgstr ""
 msgid "The tiara"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "The training guard has his back to you. Sneak up behind him and take him down ({takedown})."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr ""
@@ -2399,7 +2435,7 @@ msgid "Tutorial"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Tutorial complete! Leave from the pause menu, or play again."
+msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
