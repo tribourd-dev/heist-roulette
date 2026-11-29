@@ -20,6 +20,10 @@ var waypoints: Array[Vector3] = []
 # Synced
 var suspicion := 0.0
 var alerted := false
+## Host -> clients: where the guard is. Clients render through NetInterp (#60).
+var net_position := Vector3.ZERO
+var net_yaw := 0.0
+var _interp := NetInterp.new()
 
 var _wp := 0
 var _home := Vector3.ZERO
@@ -82,7 +86,12 @@ func _ready() -> void:
 	_agent.radius = 0.45
 	add_child(_agent)
 
-	NetUtil.add_sync(self, [".:position", ".:rotation", ".:suspicion", ".:alerted"])
+	net_position = position
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted"])
+	# Guards exist before anyone connects, so decide host/client per update, not here.
+	sync.synchronized.connect(func() -> void:
+		if not multiplayer.is_server():
+			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
 
 
 func reset() -> void:
@@ -95,6 +104,14 @@ func reset() -> void:
 
 
 func _process(_delta: float) -> void:
+	if multiplayer.is_server():
+		net_position = position
+		net_yaw = rotation.y
+	else:
+		var s := _interp.sample(Time.get_ticks_msec())
+		if not s.is_empty():
+			position = s.pos
+			rotation.y = s.yaw
 	if alerted:
 		_label.text = "!"
 		_label.modulate = Color(1, 0.2, 0.2)
