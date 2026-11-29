@@ -28,7 +28,9 @@ var _log_timer := 0.0
 
 func _ready() -> void:
 	_heist.players_root = _players
-	_spawner.add_spawnable_scene(PLAYER_SCENE.resource_path)
+	# Every peer builds players from the same {id, pos} data, so the spawn point
+	# applies everywhere before the owning peer's synchronizer takes over (#30).
+	_spawner.spawn_function = build_player
 	_pause.resume_pressed.connect(_set_paused.bind(false))
 	_pause.leave_pressed.connect(Network.leave_game)
 	_results.play_again_pressed.connect(func() -> void: _heist.restart_heist())
@@ -115,10 +117,15 @@ func _on_peer_disconnected(id: int) -> void:
 func _spawn_player(id: int) -> void:
 	if _players.has_node(str(id)):
 		return
-	var p := PLAYER_SCENE.instantiate()
-	p.name = str(id)
-	p.position = _heist.spawn_point(_players.get_child_count())
-	_players.add_child(p, true)
+	_spawner.spawn({"id": id, "pos": _heist.spawn_point(_players.get_child_count())})
+
+
+## The spawner's spawn_function: runs on every peer with the host's data.
+static func build_player(data: Dictionary) -> Node3D:
+	var p: Node3D = PLAYER_SCENE.instantiate()
+	p.name = str(data.id)
+	p.position = data.pos
+	return p
 
 
 # --- Per-frame UI ---------------------------------------------------------------------
