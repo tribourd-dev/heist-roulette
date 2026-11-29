@@ -36,6 +36,9 @@ func _run() -> void:
 	if _heist.level_id == "jewelry":
 		await _run_jewelry()
 		return
+	if _heist.level_id == "casino":
+		await _run_casino()
+		return
 	await _use_tool("lockpicks", "office_door", Vector3(-8, 0.1, -8.6))
 	_say("1 lockpicks -> office door: open=%s" % _heist.office_door_open)
 	await _use_tool("laptop", "panel", Vector3(-8, 0.1, -20.5))
@@ -74,6 +77,59 @@ func _interact(target: String) -> void:
 		o.request_interact(target)
 	else:
 		_heist.request_interact(target)
+
+
+## The Golden Ace: clone a dealer's card, swipe the count room, laptop off the
+## lasers, a cart to the van; restart; EMP the lasers; the pit boss opens the cage.
+func _run_casino() -> void:
+	var obstacles: Dictionary = _heist.level.obstacles
+	var lasers: LaserGrid = _heist.level.get_node("CountLasers")
+	# 1. The cloner, from behind the dealer at the first table (they face north).
+	var cloner = await _fetch("keycard_cloner")
+	await _teleport(Vector3(-12, 0.1, -2.4))
+	_heist.get_hostages().request_interact("civ:Dealer1")
+	_say("1 cloner -> dealer: card=%s state=%s" % [cloner.card, _state()])
+	await _teleport(Vector3(5, 0.1, -12.6))
+	_interact("count_door")
+	_say("2 swipe -> count room: open=%s card=%s" % [obstacles.count_door.open, cloner.card])
+	await _use_tool("laptop", "panel", Vector3(-11.5, 0.1, -22.5))
+	_say("3 laptop -> panel: cameras_on=%s lasers_live=%s" % [_heist.cameras_on, lasers.is_live()])
+	_heist.request_drop()
+	await _teleport(Vector3(7, 0.1, -20.8))
+	_heist.request_interact("item:Cart0")
+	await _teleport(Vector3(0, 0.1, 5.5))
+	await _wait(0.3)
+	_say("4 cart -> van: cash=$%d alarm=%s" % [_heist.cash, _heist.is_alarm()])
+	var quiet: bool = not _heist.is_alarm()
+
+	_heist.restart_heist()
+	await _wait(0.3)
+	_heist.start_heist()
+	obstacles = _heist.level.obstacles
+	lasers = _heist.level.get_node("CountLasers")
+	_say("5 restart: count_door=%s cage_door=%s lasers_live=%s" % [obstacles.count_door.open, obstacles.cage_door.open, lasers.is_live()])
+	# 6. An EMP over the lasers (as if thrown there).
+	var emp = await _fetch("emp")
+	emp.carried_by = 0
+	emp.thrown_by = 1
+	emp._land(Vector3(9, 0.25, -19))
+	_say("6 EMP -> lasers: live=%s charges=%d" % [lasers.is_live(), emp.charges])
+	var by_boss := await _keyholder_route(Vector3(2, 0.1, -5.8), [Vector3(6, 0.1, -6), Vector3(8.1, 0.1, -6)],
+		func() -> bool: return obstacles.cage_door.open)
+	_say("7 pit boss -> cage: open=%s alarm=%s" % [obstacles.cage_door.open, _heist.alarm_reason])
+	_say("done: quiet cart run=%s, cage opened by pit boss=%s" % [quiet, by_boss])
+
+
+## Drop whatever is in hand and take `tool` from the rack; returns the item.
+func _fetch(tool: String):
+	if _heist.carried_item(1) != null:
+		_heist.request_drop()
+	for t in _heist.get_tools():
+		if t.tool_id == tool:
+			await _teleport(Vector3(t.global_position.x - 1.0, 0.1, t.global_position.z))
+			_heist.request_interact("item:" + t.name)
+			return t
+	return null
 
 
 func _run_jewelry() -> void:

@@ -119,6 +119,13 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - **EMP**: thrown with Q. Within 6 m, cameras are jammed and a `LaserGrid` goes dark for 20 s.
   - **Smoke**: thrown with Q. A 5 m cloud for 15 s that guards, cameras and civilians can't see through.
   - The EMP and smoke are one use each until Play again. The effects are synced in `heist.effects`.
+- **The Golden Ace** (`scripts/levels/casino_level.gd`):
+  - **The floor**: 4 tables, slots and a bar; 2 guards; 3 cameras (floor, cage, count room); 2 dealers (staff) and 6 gamblers.
+  - **The cash cage**: a `KeycardDoor`, with 4 × $2.5k behind it. The pit boss is the keyholder (12 s).
+  - **The count room**: a `KeycardDoor`, then a `LaserGrid` in front of 2 × $8k carts. The panel or an EMP turns the lasers off.
+  - **Doors**: the staff door is the generic locked door; the public entrance is watched.
+  - **Variants**: 2 guard routes × 2 cage loot spreads × mirror. Hard adds a guard in the count room.
+  - `--dev-tools-run --level=casino` runs it.
 - **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
 ## 6. Progression (meta)

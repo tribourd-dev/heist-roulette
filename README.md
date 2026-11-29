@@ -52,6 +52,13 @@ Everyone starts **staging at the van**: guards are idle until the host holds E o
 
 **The Jewelry Store** (`jewelry`): the back yard gate is chained (**bolt cutters** cut it quietly, or force it loudly). The six **display cases** hold light jewelry bags that don't slow you down: the **glass cutter** opens a case quietly, while **smashing** one trips the alarm at once. The **safe** in the locked manager's office needs the **drill**, or grab the **manager** and walk him to it (15 s, trips the alarm). The front door on the east side is open, but in view of a camera.
 
+**The Golden Ace** (`casino`):
+- **Getting in**: the public entrance is under a camera; the staff door is locked (lockpicks, or break it).
+- **The floor** is crowded: 6 gamblers and 2 dealers who notice anything suspicious.
+- **The cash cage** is a keycard door. Clone a dealer's card from behind them, force the door loudly, or walk the **pit boss** to it (12 s, trips the alarm).
+- **The count room** is a keycard door, then **lasers** in front of two heavy carts. The laptop on the security panel turns the cameras *and* the lasers off; an EMP darkens them for 20 s.
+- **Hostages** go in the staff room.
+
 **Every heist is a little different.** The tier sign under the job board sets the difficulty (Easy, Normal or Hard: detection speed, police timer, an extra guard on Hard, the payout). Each Play again picks a new **layout**: other guard routes, where the best loot is, and sometimes the whole target mirrored left to right. The results screen shows the layout number; replay one with `--seed=N`.
 
 **More tools** (on the second row of the rack):
