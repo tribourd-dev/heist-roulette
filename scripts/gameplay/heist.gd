@@ -118,6 +118,7 @@ var _hostages: Hostages
 var _takedowns: Takedowns
 var _weapons: Weapons
 var _negotiation: Negotiation
+var _planning: Planning
 ## Client: the level we last told the host we have built.
 var _acked_level := ""
 var _job_label: Label3D
@@ -230,6 +231,10 @@ func banner_extras(peer: int) -> PackedStringArray:
 
 func get_negotiation() -> Negotiation:
 	return _negotiation
+
+
+func get_planning() -> Planning:
+	return _planning
 
 
 ## Any peer: put my mask on (after holding the key MASK_TIME). One-way.
@@ -1101,7 +1106,10 @@ func _process(delta: float) -> void:
 
 ## The current target's job brief (for the staging banner).
 func brief() -> Array[String]:
-	return level.brief()
+	var lines: Array[String] = level.brief().duplicate()
+	if _planning != null:
+		lines.append_array(_planning.brief_lines())  # hired help (#206)
+	return lines
 
 
 ## The seed for the next heist (#81): --seed=N if given, 0 for scripted dev
@@ -1256,6 +1264,11 @@ func _build_shared() -> void:
 	_negotiation.name = "Negotiation"
 	_negotiation.heist = self
 	add_child(_negotiation)
+	# The planning board (#206): hired help, on the van's east side.
+	_planning = Planning.new()
+	_planning.name = "Planning"
+	_planning.heist = self
+	add_child(_planning)
 	# Visual effects for heist events (#119).
 	var vfx := Vfx.new()
 	vfx.name = "Vfx"

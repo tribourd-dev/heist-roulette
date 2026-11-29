@@ -15,6 +15,7 @@ const JOB_DONE := 500
 const LEFT_BEHIND_SHARE := 0.5
 ## Security tapes (#203): a taped face loses this share of their cut.
 const TAPE_SHARE := 0.5
+## Planning (#206): hired help is paid out of every cut (ctx "hired_share").
 const MAX_PAYOUT := 25000
 const ROUND_TO := 10
 
@@ -49,6 +50,9 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 			var take := int(share) / ROUND_TO * ROUND_TO
 			if take > 0:
 				lines.append([I18n.pack("Your cut of the take") if escaped else I18n.pack("Your cut (left behind: half)"), take])
+				var hired := float(ctx.get("hired_share", 0.0))
+				if hired > 0.0:
+					lines.append([I18n.pack("Hired help"), -(int(take * hired) / ROUND_TO * ROUND_TO)])
 				if ctx.get("taped", false):
 					lines.append([I18n.pack("Your face is on the security tapes"), -(int(take * TAPE_SHARE) / ROUND_TO * ROUND_TO)])
 		won = ctx.get("state", -1) == STATE_ESCAPED and escaped

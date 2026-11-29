@@ -178,6 +178,7 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		"crew_ids": crew, "objective_id": reveal.get("objectives", {}).get(peer, ""),
 		"objective_done": reveal.get("completed", {}).get(peer, false),
 		"payout_mult": Difficulty.value(Difficulty.of(level), "payout"),
+		"hired_share": level.get_planning().total_share() if level.has_method("get_planning") and level.get_planning() != null else 0.0,
 		"taped": peer in Array(level.get("taped_ids") if level.get("taped_ids") != null else []),
 	}
 

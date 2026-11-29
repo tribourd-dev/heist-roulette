@@ -13,6 +13,10 @@ msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw ·
 msgstr ""
 
 #, c-format
+msgid "%s %s (%d%%)\n%s"
+msgstr ""
+
+#, c-format
 msgid "%s (%d charges)"
 msgstr ""
 
@@ -208,6 +212,10 @@ msgstr "Camuflaje"
 msgid "Camo jammer"
 msgstr "Inhibidor camuflado"
 
+#, c-format
+msgid "Cancel the %s"
+msgstr ""
+
 msgid "Career Criminal"
 msgstr "Criminal de carrera"
 
@@ -230,6 +238,9 @@ msgstr "Civil"
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
 msgstr "¡Huida limpia! La banda escapa con $%s."
+
+msgid "Cleaner"
+msgstr ""
 
 msgid "Clone a keycard and open a door with it yourself."
 msgstr "Clona una tarjeta y abre tú una puerta con ella."
@@ -583,6 +594,13 @@ msgstr "GOLPE FALLIDO"
 msgid "HEIST ROULETTE"
 msgstr "HEIST ROULETTE"
 
+msgid "HIRED HELP (host: hold E) — paid from the take"
+msgstr ""
+
+#, c-format
+msgid "HIRED: %s — %s"
+msgstr ""
+
 msgid "HOSTAGES"
 msgstr "REHENES"
 
@@ -613,6 +631,13 @@ msgstr "¡Eh, tú!"
 #, c-format
 msgid "Hint: %s"
 msgstr "Pista: %s"
+
+#, c-format
+msgid "Hire the %s (%d%% of the take)"
+msgstr ""
+
+msgid "Hired help"
+msgstr ""
 
 msgid "Hm?"
 msgstr "¿Eh?"
@@ -695,6 +720,9 @@ msgstr "¡Me quedaré callado, lo prometo!"
 
 msgid "Inside Job"
 msgstr "Trabajo interno"
+
+msgid "Inside man"
+msgstr ""
 
 msgid "Interface size"
 msgstr "Tamaño de la interfaz"
@@ -1023,6 +1051,9 @@ msgstr "Pásalo"
 
 msgid "Payout cap"
 msgstr "Límite de pago"
+
+msgid "Phone tap"
+msgstr ""
 
 msgid "Photo Finish"
 msgstr "Por los pelos"
@@ -1455,6 +1486,9 @@ msgstr "¡El conductor ha pulsado el botón del pánico!"
 msgid "The host ended the game."
 msgstr "El anfitrión ha terminado la partida."
 
+msgid "The host hires help here"
+msgstr ""
+
 #, c-format
 msgid "The host turned us away (%s)"
 msgstr "El anfitrión nos ha rechazado (%s)"
@@ -1815,6 +1849,9 @@ msgstr "encargado"
 msgid "mannequin"
 msgstr "maniquí"
 
+msgid "nothing goes on the security tapes"
+msgstr ""
+
 msgid "pit boss"
 msgstr "jefe de sala"
 
@@ -1827,6 +1864,12 @@ msgstr "caja fuerte"
 
 msgid "teller"
 msgstr "cajero"
+
+msgid "the office or staff door starts unlocked"
+msgstr ""
+
+msgid "the pay phone starts cut"
+msgstr ""
 
 msgid "tied"
 msgstr "atado"

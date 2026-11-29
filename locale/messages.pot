@@ -12,6 +12,11 @@ msgstr ""
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
 
+#: scripts/gameplay/planning.gd
+#, c-format
+msgid "%s %s (%d%%)\n%s"
+msgstr ""
+
 #: scripts/gameplay/tool_item.gd
 #, c-format
 msgid "%s (%d charges)"
@@ -272,6 +277,11 @@ msgstr ""
 msgid "Camo jammer"
 msgstr ""
 
+#: scripts/gameplay/planning.gd
+#, c-format
+msgid "Cancel the %s"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Career Criminal"
 msgstr ""
@@ -300,6 +310,10 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
+msgstr ""
+
+#: scripts/gameplay/planning.gd
+msgid "Cleaner"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -769,6 +783,15 @@ msgstr ""
 msgid "HEIST ROULETTE"
 msgstr ""
 
+#: scripts/gameplay/planning.gd
+msgid "HIRED HELP (host: hold E) — paid from the take"
+msgstr ""
+
+#: scripts/gameplay/planning.gd
+#, c-format
+msgid "HIRED: %s — %s"
+msgstr ""
+
 #: scripts/levels/level.gd
 msgid "HOSTAGES"
 msgstr ""
@@ -808,6 +831,15 @@ msgstr ""
 #: scripts/gameplay/tutorial.gd
 #, c-format
 msgid "Hint: %s"
+msgstr ""
+
+#: scripts/gameplay/planning.gd
+#, c-format
+msgid "Hire the %s (%d%% of the take)"
+msgstr ""
+
+#: scripts/gameplay/progression.gd
+msgid "Hired help"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -915,6 +947,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Inside Job"
+msgstr ""
+
+#: scripts/gameplay/planning.gd
+msgid "Inside man"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1352,6 +1388,10 @@ msgstr ""
 
 #: scripts/gameplay/progression.gd
 msgid "Payout cap"
+msgstr ""
+
+#: scripts/gameplay/planning.gd
+msgid "Phone tap"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1926,6 +1966,10 @@ msgstr ""
 msgid "The host ended the game."
 msgstr ""
 
+#: scripts/gameplay/planning.gd
+msgid "The host hires help here"
+msgstr ""
+
 #: scripts/autoload/network.gd
 #, c-format
 msgid "The host turned us away (%s)"
@@ -2403,6 +2447,10 @@ msgstr ""
 msgid "mannequin"
 msgstr ""
 
+#: scripts/gameplay/planning.gd
+msgid "nothing goes on the security tapes"
+msgstr ""
+
 #: scripts/audio/barks.gd
 #: scripts/levels/casino_level.gd
 msgid "pit boss"
@@ -2419,6 +2467,14 @@ msgstr ""
 
 #: scripts/gameplay/teller.gd
 msgid "teller"
+msgstr ""
+
+#: scripts/gameplay/planning.gd
+msgid "the office or staff door starts unlocked"
+msgstr ""
+
+#: scripts/gameplay/planning.gd
+msgid "the pay phone starts cut"
 msgstr ""
 
 #: scripts/ui/results_screen.gd

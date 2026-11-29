@@ -13,6 +13,10 @@ msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw ·
 msgstr ""
 
 #, c-format
+msgid "%s %s (%d%%)\n%s"
+msgstr ""
+
+#, c-format
 msgid "%s (%d charges)"
 msgstr ""
 
@@ -208,6 +212,10 @@ msgstr "Camouflage"
 msgid "Camo jammer"
 msgstr "Brouilleur camouflage"
 
+#, c-format
+msgid "Cancel the %s"
+msgstr ""
+
 msgid "Career Criminal"
 msgstr "Criminel de carrière"
 
@@ -230,6 +238,9 @@ msgstr "Civil"
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
 msgstr "Fuite parfaite ! L'équipe repart avec $%s."
+
+msgid "Cleaner"
+msgstr ""
 
 msgid "Clone a keycard and open a door with it yourself."
 msgstr "Clonez une carte et ouvrez une porte avec vous-même."
@@ -583,6 +594,13 @@ msgstr "CASSE RATÉ"
 msgid "HEIST ROULETTE"
 msgstr "HEIST ROULETTE"
 
+msgid "HIRED HELP (host: hold E) — paid from the take"
+msgstr ""
+
+#, c-format
+msgid "HIRED: %s — %s"
+msgstr ""
+
 msgid "HOSTAGES"
 msgstr "OTAGES"
 
@@ -613,6 +631,13 @@ msgstr "Hé, vous !"
 #, c-format
 msgid "Hint: %s"
 msgstr "Astuce : %s"
+
+#, c-format
+msgid "Hire the %s (%d%% of the take)"
+msgstr ""
+
+msgid "Hired help"
+msgstr ""
 
 msgid "Hm?"
 msgstr "Hein ?"
@@ -695,6 +720,9 @@ msgstr "Je ne dirai rien, promis !"
 
 msgid "Inside Job"
 msgstr "Coup monté"
+
+msgid "Inside man"
+msgstr ""
 
 msgid "Interface size"
 msgstr "Taille de l'interface"
@@ -1023,6 +1051,9 @@ msgstr "Fais passer"
 
 msgid "Payout cap"
 msgstr "Plafond de gain"
+
+msgid "Phone tap"
+msgstr ""
 
 msgid "Photo Finish"
 msgstr "Photo-finish"
@@ -1455,6 +1486,9 @@ msgstr "Le chauffeur a appuyé sur le bouton d'alarme !"
 msgid "The host ended the game."
 msgstr "L'hôte a mis fin à la partie."
 
+msgid "The host hires help here"
+msgstr ""
+
 #, c-format
 msgid "The host turned us away (%s)"
 msgstr "L'hôte nous a refusés (%s)"
@@ -1815,6 +1849,9 @@ msgstr "gérant"
 msgid "mannequin"
 msgstr "mannequin"
 
+msgid "nothing goes on the security tapes"
+msgstr ""
+
 msgid "pit boss"
 msgstr "chef de salle"
 
@@ -1827,6 +1864,12 @@ msgstr "le coffre-fort"
 
 msgid "teller"
 msgstr "guichetier"
+
+msgid "the office or staff door starts unlocked"
+msgstr ""
+
+msgid "the pay phone starts cut"
+msgstr ""
 
 msgid "tied"
 msgstr "ligoté"

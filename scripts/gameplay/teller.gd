@@ -228,7 +228,10 @@ func _follow(escort_pos: Vector3, delta: float) -> void:
 	var step := minf(SPEED * delta, gap - FOLLOW_DISTANCE)
 	rotation.y = atan2(-dir.x, -dir.z)
 	if is_inside_tree():
-		velocity = dir * (step / delta)
+		# move_and_slide() moves velocity × the engine's frame time, not our delta
+		# (tests step us with their own): scale so it moves exactly `step`.
+		var frame := get_physics_process_delta_time() if Engine.is_in_physics_frame() else get_process_delta_time()
+		velocity = dir * (step / maxf(frame, 0.0001))
 		move_and_slide()
 		velocity = Vector3.ZERO
 	else:

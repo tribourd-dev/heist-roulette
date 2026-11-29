@@ -178,6 +178,9 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **MOB-01** — Get spotted by each customer in turn: one of them calls on the spot ("CALLING…") instead of running to the phone, even with the line cut.
 - **MOB-02** — Tie that customer up and walk away for 12 s: they sneak a call. Stay close: they don't.
 - **MOB-03** — F on a tied customer: "Frisk them", 1 s → "TIED · PHONE TAKEN" or "TIED · FRISKED". A frisked carrier never calls.
+- **PLN-01** — In staging, the host holds E on the signs on the van's east side: "[x] Inside man (15%)" etc. A client gets "The host hires help here". The brief lists the hires.
+- **PLN-02** — Start with all three hired: the office door is open, the phone says "LINE CUT", the recorder says "TAPES TAKEN". Escape: the results show "Hired help" taking 30% of each cut.
+- **PLN-03** — Switch target at the job board: the hires are cleared. The depot has no inside man; the training warehouse has no board.
 
 ## 4. Release regression checklist
 
