@@ -1,0 +1,23 @@
+[configuration]
+
+entry_symbol = "sentry_gdextension_init"
+compatibility_minimum = "4.5"
+
+[libraries]
+
+windows.debug.x86_64 = "res://addons/sentry/bin/windows/x86_64/libsentry.windows.debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/sentry/bin/windows/x86_64/libsentry.windows.release.x86_64.dll"
+
+linux.debug.x86_64 = "res://addons/sentry/bin/linux/x86_64/libsentry.linux.debug.x86_64.so"
+linux.release.x86_64 = "res://addons/sentry/bin/linux/x86_64/libsentry.linux.release.x86_64.so"
+
+[dependencies]
+
+linux.x86_64 = {
+	"res://addons/sentry/bin/linux/x86_64/crashpad_handler" : ""
+}
+
+windows.x86_64 = {
+	"res://addons/sentry/bin/windows/x86_64/crashpad_handler.exe" : "",
+	"res://addons/sentry/bin/windows/x86_64/crashpad_wer.dll": ""
+}

@@ -32,3 +32,6 @@ assets/**/*.woff2 filter=lfs diff=lfs merge=lfs -text
 addons/godotsteam/**/*.dll filter=lfs diff=lfs merge=lfs -text
 addons/godotsteam/**/*.so filter=lfs diff=lfs merge=lfs -text
 addons/godotsteam/**/*.dylib filter=lfs diff=lfs merge=lfs -text
+
+# Sentry Godot SDK native libraries and crash handlers (addons/sentry, #155).
+addons/sentry/bin/** filter=lfs diff=lfs merge=lfs -text

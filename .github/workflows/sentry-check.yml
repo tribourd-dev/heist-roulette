@@ -1,0 +1,38 @@
+name: sentry-check
+
+# Manual end-to-end check of crash reporting (#155): a headless dev run sends
+# one test error to Sentry using the SENTRY_DSN repository secret, and the job
+# passes only if Sentry returned an event id. Run it from the Actions tab or:
+#   gh workflow run sentry-check.yml
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crash-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/4.7.2
+          key: godot-4.7.2-linux
+
+      - name: Set up Godot and import project
+        run: bash tools/setup.sh
+
+      - name: Send a test error
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          test -n "$SENTRY_DSN" || { echo "SENTRY_DSN secret is not set"; exit 1; }
+          source tools/lib.sh
+          "$(godot_bin)" --headless --path . -- --telemetry --crash-test --profile=sentry_check --quit-after=8 2>&1 | tee crash-test.log
+          grep -E '^\[telemetry\] crash test sent: [0-9a-f-]{32,36}' crash-test.log
