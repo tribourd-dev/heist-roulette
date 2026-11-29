@@ -36,6 +36,15 @@ const RACK_Z0 := 5.4
 const RACK_STEP := 0.6
 const RACK_TOP := 0.75
 
+## Job brief shown at staging (#47): what this target involves, so the crew can
+## plan which tools to grab. Never names a tool; mapping it is the crew's job.
+const BRIEF: Array[String] = [
+	"VAULT — thermal-locked door",
+	"OFFICE — keyed lock",
+	"CAMERAS — wired to the office panel",
+	"STAFF — one teller at the counter",
+]
+
 const POLICE_TIME := 90.0
 const INTERACT_RANGE := 3.5
 const VAULT_CRACK_TIME := 6.0
@@ -260,6 +269,15 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if id != peer and is_cuffed(id):
 			return {"prompt": "Free teammate", "time": FREE_TIME}
 	return {}
+
+
+## The HUD banner during staging: crew count, the job brief, then what to do next.
+static func staging_banner(crew: int, max_crew: int, is_host: bool) -> String:
+	var lines := PackedStringArray(["STAGING — %d/%d crew at the van" % [crew, max_crew], ""])
+	lines.append_array(PackedStringArray(BRIEF))
+	lines.append("")
+	lines.append("Hold E on the van to start the heist" if is_host else "Waiting for the host to start the heist")
+	return "\n".join(lines)
 
 
 static func money(v: int) -> String:
@@ -784,6 +802,16 @@ func _build_level() -> void:
 	# (Inside the van body the tools couldn't be targeted.)
 	var rack_len := RACK_STEP * VAN_TOOLS.size()
 	var rack_center_z := RACK_Z0 + RACK_STEP * (VAN_TOOLS.size() - 1) / 2.0
+	# The job brief, painted on the van's side above the rack.
+	var board := Label3D.new()
+	board.name = "BriefBoard"
+	board.text = "THE JOB\n" + "\n".join(PackedStringArray(BRIEF))
+	board.font_size = 36
+	board.outline_size = 8
+	board.position = Vector3(-1.26, 1.75, 10.6)
+	board.rotation.y = deg_to_rad(-90)  # readable from the west side, where the rack is
+	add_child(board)
+
 	_box(self, "ToolRack", Vector3(RACK_X, RACK_TOP / 2.0, rack_center_z),
 		Vector3(0.6, RACK_TOP, rack_len), Color(0.3, 0.3, 0.33))
 	for i in VAN_TOOLS.size():
