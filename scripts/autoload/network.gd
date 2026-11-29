@@ -33,6 +33,7 @@ const MAX_PLAYERS := 4
 ##   --start-heist     (host) skip staging: start the heist as soon as you're hosting
 ##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
 ##   --dev-tools-run   (host) scripted run through every tool path and the teller route (implies --start-heist)
+##   --profile=NAME    use user://profile_NAME.json (two windows on one machine)
 ##   --level=ID        (host) start on target ID (see scripts/levels/levels.gd)
 ##   --saboteur=PEER|none  (host) force who the saboteur is (testing)
 ##   --net-delay=MS    pretend synced movement arrives MS ms late (try interpolation under lag)
@@ -120,7 +121,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": ""}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -147,6 +148,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-tools-run":
 			result.tools_run = true
 			result.start_heist = true
+		elif arg.begins_with("--profile="):
+			result.profile = arg.get_slice("=", 1).validate_filename()
 		elif arg.begins_with("--level="):
 			result.level = arg.get_slice("=", 1)
 		elif arg == "--start-heist":

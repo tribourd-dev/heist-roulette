@@ -1,0 +1,174 @@
+extends GutTest
+## Payouts, XP and rank (#77), against the progression spec.
+
+const ESCAPED := 3
+const FAILED := 4
+const A := 11
+const B := 22
+const C := 33
+const S := 44  # saboteur
+
+
+func _ctx(over := {}) -> Dictionary:
+	var c := {"state": ESCAPED, "cash": 12000, "saboteur": S, "winner": "crew",
+		"escaped_ids": [A, B, C, S], "crew_ids": [A, B, C], "objective_id": "", "objective_done": false}
+	c.merge(over, true)
+	return c
+
+
+func _line(result: Dictionary, prefix: String) -> int:
+	for l in result.lines:
+		if String(l[0]).begins_with(prefix):
+			return l[1]
+	return 0
+
+
+func test_crew_split_the_take() -> void:
+	var r := Progression.payout(A, _ctx())
+	assert_eq(_line(r, "Your cut"), 4000)
+	assert_eq(_line(r, "Job done"), 500)
+	assert_eq(r.total, 4500)
+	assert_true(r.won)
+
+
+func test_left_behind_gets_half() -> void:
+	var r := Progression.payout(B, _ctx({"escaped_ids": [A, S]}))
+	assert_eq(_line(r, "Your cut (left behind"), 2000)
+	assert_false(r.won)
+
+
+func test_rounds_down_to_ten() -> void:
+	var r := Progression.payout(A, _ctx({"cash": 10001}))
+	assert_eq(_line(r, "Your cut"), 3330)
+
+
+func test_failed_heist_pays_no_take() -> void:
+	var r := Progression.payout(A, _ctx({"state": FAILED, "winner": "saboteur", "escaped_ids": []}))
+	assert_eq(_line(r, "Your cut"), 0)
+	assert_eq(r.total, Progression.JOB_DONE)
+
+
+func test_objective_pays_whatever_the_outcome() -> void:
+	var r := Progression.payout(A, _ctx({"state": FAILED, "objective_id": "ghost", "objective_done": true}))
+	assert_eq(_line(r, "Objective"), Objectives.get_def("ghost").payout)
+	r = Progression.payout(A, _ctx({"objective_id": "ghost", "objective_done": false}))
+	assert_eq(_line(r, "Objective"), 0)
+
+
+func test_saboteur_fixed_pay() -> void:
+	var win := Progression.payout(S, _ctx({"state": FAILED, "winner": "saboteur"}))
+	assert_eq(_line(win, "Saboteur win"), Progression.SABOTEUR_WIN)
+	assert_true(win.won)
+	var loss := Progression.payout(S, _ctx())
+	assert_eq(_line(loss, "Saboteur loss"), Progression.SABOTEUR_LOSS)
+	assert_eq(_line(loss, "Your cut"), 0, "the saboteur never gets the crew's take")
+	assert_false(loss.won)
+
+
+func test_solo_heist_without_saboteur() -> void:
+	var r := Progression.payout(A, _ctx({"saboteur": -1, "winner": "none", "crew_ids": [A], "escaped_ids": [A], "cash": 7500}))
+	assert_eq(_line(r, "Your cut"), 7500)
+	assert_eq(r.total, 8000)
+
+
+func test_cap() -> void:
+	var r := Progression.payout(A, _ctx({"cash": 200000, "crew_ids": [A]}))
+	assert_eq(r.total, Progression.MAX_PAYOUT)
+
+
+func test_xp() -> void:
+	assert_eq(Progression.xp_for(4500, true), 450 + 100 + 150)
+	assert_eq(Progression.xp_for(500, false), 50 + 100)
+
+
+func test_rank_curve_matches_spec() -> void:
+	assert_eq(Progression.xp_for_rank(1), 0)
+	assert_eq(Progression.xp_for_rank(2), 1500)
+	assert_almost_eq(Progression.xp_for_rank(10), 19900, 100)
+	assert_almost_eq(Progression.xp_for_rank(25), 86250, 100)
+	assert_almost_eq(Progression.xp_for_rank(50), 261600, 300)
+	assert_eq(Progression.rank_for(0), 1)
+	assert_eq(Progression.rank_for(1499), 1)
+	assert_eq(Progression.rank_for(1500), 2)
+	assert_eq(Progression.rank_for(10_000_000), Progression.MAX_RANK)
+	assert_between(Progression.rank_progress(750), 0.49, 0.51)
+
+
+func test_economy_sheet_hours() -> void:
+	# A player on the spec's assumptions: 5 heists an hour, ~$5k payout, wins half.
+	var xp := 0
+	var hours_to := {}
+	var heists := 0
+	while Progression.rank_for(xp) < Progression.MAX_RANK and heists < 2000:
+		heists += 1
+		xp += Progression.xp_for(5000, heists % 2 == 0)
+		var r := Progression.rank_for(xp)
+		if r in [10, 25, 50] and not hours_to.has(r):
+			hours_to[r] = heists / 5.0
+	# Spec targets (±30%): rank 10 ~6 h, rank 25 ~25 h, rank 50 ~75 h.
+	assert_between(hours_to[10], 6 * 0.7, 6 * 1.3)
+	assert_between(hours_to[25], 25 * 0.7, 25 * 1.3)
+	assert_between(hours_to[50], 75 * 0.7, 75 * 1.3)
+
+
+# --- Profile and the summary -------------------------------------------------------------
+
+func test_profile_applies_a_heist() -> void:
+	var P = preload("res://scripts/autoload/profile.gd")
+	var prof = P.new()
+	prof.path = "user://test_payout_profile_%d.json" % randi()
+	add_child_autofree(prof)
+	prof.data = P.fresh()
+	prof.data.xp = 1400
+	var result := Progression.payout(A, _ctx({"objective_id": "ghost", "objective_done": true}))
+	var s: Dictionary = prof.apply_heist(result)
+	assert_eq(prof.data.cash, result.total)
+	assert_eq(prof.data.xp, 1400 + result.xp)
+	assert_eq(prof.data.stats.heists, 1)
+	assert_eq(prof.data.stats.escapes, 1)
+	assert_eq(prof.data.stats.objectives_done, 1)
+	assert_eq(s.rank_before, 1)
+	assert_eq(s.rank_after, Progression.rank_for(prof.data.xp))
+	DirAccess.remove_absolute(prof.path)
+
+
+func test_profile_rejects_absurd_payouts() -> void:
+	var P = preload("res://scripts/autoload/profile.gd")
+	var prof = P.new()
+	prof.path = "user://test_payout_profile_%d.json" % randi()
+	add_child_autofree(prof)
+	prof.data = P.fresh()
+	prof.apply_heist({"total": 99999999, "xp": 99999999, "lines": []})
+	assert_eq(prof.data.cash, Progression.MAX_PAYOUT, "a bad host can't hand out more than the cap")
+	DirAccess.remove_absolute(prof.path)
+
+
+func test_summary_lines() -> void:
+	var RS = preload("res://scripts/ui/results_screen.gd")
+	var lines: PackedStringArray = RS.format_payout({"lines": [["Your cut of the take", 4000], ["Job done", 500]],
+		"total": 4500, "xp": 700, "rank_before": 1, "rank_after": 2, "xp_total": 2100, "cash_total": 9000})
+	assert_eq(lines[0], "YOUR PAYOUT")
+	assert_eq(lines[1], "Your cut of the take   +$4,000")
+	assert_string_contains("\n".join(lines), "Total: $4,500")
+	assert_string_contains("\n".join(lines), "RANK UP → 2!")
+	assert_string_contains("\n".join(lines), "Bank: $9,000")
+
+
+func test_payout_context_from_a_finished_heist() -> void:
+	var heist = preload("res://scripts/gameplay/heist.gd").new()
+	add_child_autofree(heist)
+	var players := Node3D.new()
+	add_child_autofree(players)
+	heist.players_root = players
+	for id in [A, B, S]:
+		var n := Node3D.new()
+		n.name = str(id)
+		players.add_child(n)
+	heist.cash = 9000
+	var ctx := Roles.payout_context(A, {"state": ESCAPED, "escaped_ids": PackedInt32Array([A, S])},
+		{"saboteur": S, "winner": "crew", "objectives": {A: "ghost"}, "completed": {A: true}}, heist)
+	assert_eq(ctx.crew_ids, [A, B])
+	assert_eq(ctx.cash, 9000)
+	assert_eq(ctx.objective_id, "ghost")
+	assert_true(ctx.objective_done)
+	assert_eq(Progression.payout(A, ctx).total, 4500 + Objectives.get_def("ghost").payout + 500)

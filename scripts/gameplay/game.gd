@@ -46,6 +46,7 @@ func _ready() -> void:
 	if roles:
 		roles.role_received.connect(_on_role_received)
 		roles.reveal_received.connect(_results.set_reveal)
+		roles.payout_received.connect(_results.set_payout)
 	_spectator_cam.players_root = _players
 	Network.apply_dev_args()
 

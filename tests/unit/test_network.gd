@@ -11,7 +11,7 @@ func after_each() -> void:
 func test_parse_empty() -> void:
 	var a := Network.parse_dev_args(PackedStringArray())
 	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0})
+		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "level": "", "start_heist_in": 0.0, "profile": ""})
 
 
 func test_parse_bare_join_defaults_to_localhost() -> void:
@@ -58,6 +58,11 @@ func test_parse_start_heist() -> void:
 
 func test_heist_run_implies_start_heist() -> void:
 	assert_true(Network.parse_dev_args(PackedStringArray(["--dev-heist-run"])).start_heist)
+
+
+func test_parse_profile() -> void:
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--profile=bob"])).profile, "bob")
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--profile=../x"])).profile, ".._x", "no paths")
 
 
 func test_parse_level() -> void:
