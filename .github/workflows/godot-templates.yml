@@ -70,22 +70,41 @@ jobs:
           npx -y @sentry/cli@3.8.2 debug-files check bin/godot.windows.template_release.x86_64.exe
           npx -y @sentry/cli@3.8.2 debug-files check bin/godot.windows.template_release.x86_64.pdb
 
+      - name: Name the files as export.yml expects
+        shell: bash
+        run: |
+          mkdir out
+          cp bin/godot.windows.template_release.x86_64.exe out/windows_release_x86_64.exe
+          cp bin/godot.windows.template_release.x86_64.pdb out/windows_release_x86_64.pdb
+          cd out && sha256sum windows_release_x86_64.exe windows_release_x86_64.pdb > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: godot-windows-template-4.7.2
+          path: out/
+          if-no-files-found: error
+
+      # The repo's workflow token may not be allowed to create releases (it
+      # wasn't on the first run: HTTP 403). Then a maintainer publishes the
+      # artifact by hand with the commands this step prints.
       - name: Publish the template as release assets
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd bin
-          cp godot.windows.template_release.x86_64.exe windows_release_x86_64.exe
-          cp godot.windows.template_release.x86_64.pdb windows_release_x86_64.pdb
-          sha256sum windows_release_x86_64.exe windows_release_x86_64.pdb > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-              --title "Godot 4.7.2 Windows template with debug symbols" \
-              --notes "Built by godot-templates.yml from godotengine/godot@$GODOT_SHA (production=yes, debug_symbols=yes, MSVC). Used by export.yml for Windows builds (#155)."
-          gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber \
-            windows_release_x86_64.exe windows_release_x86_64.pdb SHA256SUMS.txt
+          cd out
+          notes="Built by godot-templates.yml (run $GITHUB_RUN_ID) from godotengine/godot@$GODOT_SHA: MSVC, production=yes, debug_symbols=yes. export.yml uses it for Windows builds (#155)."
+          if { gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+               gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --prerelease \
+                 --title "Godot 4.7.2 Windows template with debug symbols" --notes "$notes"; } && \
+             gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber \
+               windows_release_x86_64.exe windows_release_x86_64.pdb SHA256SUMS.txt; then
+            echo "published to release $RELEASE_TAG"
+          else
+            echo "::warning::Couldn't publish the release with the workflow token. Publish the artifact by hand:"
+            echo "  gh run download $GITHUB_RUN_ID -R $GITHUB_REPOSITORY -n godot-windows-template-4.7.2 -D tpl"
+            echo "  gh release create $RELEASE_TAG -R $GITHUB_REPOSITORY --prerelease --title 'Godot 4.7.2 Windows template with debug symbols' --notes '$notes' tpl/*"
+          fi
 
       - name: Upload the symbols to Sentry
         shell: bash
