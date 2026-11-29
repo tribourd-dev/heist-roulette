@@ -58,6 +58,38 @@
 - **M6 (online) can run alongside M5**: different people, different files (`network.gd`, a new Steam layer).
 - M8 and M9 overlap. The M10 demo is cut from the M7 vertical slice plus whatever of M8/M9 is ready.
 
+### Where it stands (2026-11-29)
+
+| Milestone | State |
+|---|---|
+| M4 Van tools, M5 Levels + hostages | Code complete. Each epic waits on one 4-player playtest (`docs/qa/test-plan.md` §6) |
+| M6 Online & voice | Steam transport, lobbies, invites and names are in. Left: proximity voice (#62, #127) and the two-homes playtest (#129) |
+| M7 Vertical slice | Lighting, first SFX and effects are in. Left: **art and music by artists**: characters, hands, the bank and UI art (#68–#70, #73), music (#72), voice barks (#120); the asset list is #117 |
+| M8 Progression & economy | Code complete (payouts, rank, Locker, save). Left: Steam Cloud and tuning from playtest logs |
+| M9 Content complete | Code complete (4 targets, 10 tools, 29 objectives, layouts, tiers). Left: the playtest, and the Jewelry Store art (#118) |
+| M10 Steam page + demo | Demo build, achievements and crash reporting are in. Left: store art (#87) and the trailer (#88), which need the vertical slice |
+| M11 Beta & polish | Settings, localisation, the tutorial, the performance budget and the Deck fixes are in. Left: accessibility review, the Deck hardware pass, P0/P1 bugs from the beta |
+| M12 Launch | The launch checklist and hotfix process (#100, #101) and the post-launch plan below |
+
+### After 1.0 (post-launch roadmap, #102)
+
+Post-launch is driven by what the beta and launch data say: heist logs, opt-in stats, reviews and the community. These are the candidates in priority order, each a milestone of its own once 1.0 ships. The order gets revisited monthly.
+
+| Update | What | Why players would care | Signal that moves it up |
+|---|---|---|---|
+| **P1 Patch cadence** (first 6 weeks) | Weekly fixes, saboteur balance passes from the heist logs, quality-of-life (quick rematch, kick and vote-kick, ping display) | A stable game and a fair saboteur matter more than new content | Crash rate, the saboteur win rate outside 35–50%, review complaints |
+| **P2 Fifth target** (~3 months) | The Museum: a night-time gallery with pressure plates and a curator keyholder; a new tool/obstacle pair, as with every target | Fresh plans for regular crews | Average heists per player levelling off |
+| **P3 Matchmaking + lobby browser** | Public lobbies, quick-join, a 3/4-player filter, region | Players without a full friend group can play | Share of hosts who never get a full crew; a growing solo-tutorial-only audience |
+| **P4 New modes** | **Two saboteurs** at 5–6 players (needs the crew cap raised and tested); **Heist series**: three targets in a row, where cash and suspicion carry over | Replayability for regular groups | Session length, repeat-play rate |
+| **P5 Cosmetic seasons** | Seasonal mask and outfit sets earned by playing (no paid loot boxes, as in M8) | Something to chase without touching balance | Rank-50 share of active players |
+| **P6 Workshop / custom targets** | Level framework docs, a target template, Steam Workshop upload | Community-made heists extend the game's life cheaply | Modding interest, a stable framework API |
+| **P7 Console and Deck verified ports** | After Verified on Deck: console feasibility study (GodotSteam alternative networking) | Reach | Sales curve after launch |
+
+Rules for post-launch:
+- **No pay-to-win, ever.** Paid content, if any, is new targets or cosmetics; DLC targets are playable by everyone in a lobby where the host owns them.
+- **Every content update keeps the clean/dirty-way rule** (van tools spec) and ships with tests and a `--dev-tools-run` path.
+- **Saboteur balance is checked from data before anything else ships.**
+
 ## 3. Disciplines and ownership
 
 Everyone works through GitHub issues. Each issue carries **one `area:` label**, which is its discipline. Anyone (human or Claude) can claim any unassigned issue.
