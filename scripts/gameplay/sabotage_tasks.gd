@@ -1,0 +1,20 @@
+class_name SabotageTasks
+extends RefCounted
+## Suggested sabotage tasks shown to the saboteur, per level (saboteur spec).
+## Pure data. Nothing tracks them: the saboteur wins or loses on the clock.
+## Each task is deniable: a crew member could plausibly do the same by accident.
+
+const BY_LEVEL := {
+	"bank": [
+		"Get the alarm tripped: be seen by a guard or a camera.",
+		"Turn the security cameras back on after someone disables them.",
+		"Get an innocent crew member tied up.",
+		"After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people.",
+		"Make the crew wait at the van (be the last one there).",
+	],
+}
+
+
+## The task lines for a level id, or an empty list for an unknown level.
+static func for_level(level_id: String) -> PackedStringArray:
+	return PackedStringArray(BY_LEVEL.get(level_id, []))

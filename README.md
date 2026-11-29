@@ -59,6 +59,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
+| `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |
 | `--quit-after=SECONDS` | Leave the game and quit after that long (clean exit for scripts/CI) |
 
 ## Layout
