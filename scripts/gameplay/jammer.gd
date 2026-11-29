@@ -73,9 +73,9 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return {}
 	var item = lvl.carried_item(peer)
 	if item.recharge_left > 0.0:
-		return {"prompt": "Jammer recharging (%d s)" % ceili(item.recharge_left), "info_only": true}
+		return {"prompt": tr("Jammer recharging (%d s)") % ceili(item.recharge_left), "info_only": true}
 	if cam.is_jammed():
-		return {"prompt": "Camera jammed (%d s)" % ceili(cam.jammed_left), "info_only": true}
+		return {"prompt": tr("Camera jammed (%d s)") % ceili(cam.jammed_left), "info_only": true}
 	return {"prompt": "Jam this camera", "time": USE_TIME}
 
 

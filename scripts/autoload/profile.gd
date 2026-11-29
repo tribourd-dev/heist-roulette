@@ -194,5 +194,5 @@ func save_profile() -> bool:
 func _quarantine() -> void:
 	var aside := path.get_basename() + ".corrupt-%d.json" % int(Time.get_unix_time_from_system())
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(aside))
-	warning = "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s." % aside.get_file()
+	warning = tr("Your profile couldn't be read, so a fresh one was started. The old file was kept as %s.") % aside.get_file()
 	push_warning("Profile: " + warning)

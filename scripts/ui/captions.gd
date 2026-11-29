@@ -23,18 +23,18 @@ static func cues(prev: Dictionary, now: Dictionary) -> Array[String]:
 		return out  # first look, or a reset back to the van: nothing happened
 	if now.state != prev.state:
 		match now.state:
-			HeistScript.State.ALARM: out.append("[Alarm blaring]")
-			HeistScript.State.ESCAPED: out.append("[Van doors slam, engine roars]")
-			HeistScript.State.FAILED: out.append("[Police sirens all around]")
+			HeistScript.State.ALARM: out.append(I18n.t("[Alarm blaring]"))
+			HeistScript.State.ESCAPED: out.append(I18n.t("[Van doors slam, engine roars]"))
+			HeistScript.State.FAILED: out.append(I18n.t("[Police sirens all around]"))
 	if now.vault_open and not prev.vault_open:
-		out.append("[Vault door grinds open]")
+		out.append(I18n.t("[Vault door grinds open]"))
 	if now.cameras_on != prev.cameras_on:
-		out.append("[Cameras hum back on]" if now.cameras_on else "[Cameras power down]")
+		out.append(I18n.t("[Cameras hum back on]") if now.cameras_on else I18n.t("[Cameras power down]"))
 	if now.cuffed > prev.cuffed:
-		out.append("[Handcuffs click]")
+		out.append(I18n.t("[Handcuffs click]"))
 	if now.state == HeistScript.State.ALARM and prev.state == HeistScript.State.ALARM \
 			and now.time_left < SIRENS_CLOSE and prev.time_left >= SIRENS_CLOSE:
-		out.append("[Sirens getting closer]")
+		out.append(I18n.t("[Sirens getting closer]"))
 	return out
 
 

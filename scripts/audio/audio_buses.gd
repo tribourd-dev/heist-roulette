@@ -13,9 +13,9 @@ extends RefCounted
 ## Settings creates the four top-level buses (their volume sliders); ensure()
 ## adds the rest and the ducking compressors, keyed from the Voice bus.
 
-const SUB_BUSES := {"World": "SFX", "Ambience": "SFX", "UI": "SFX"}
+const SUB_BUSES := {"World": "SFX", "Ambience": "SFX", "UI": "SFX"}  # i18n-ignore
 ## bus -> roughly how far it ducks under voice (dB).
-const DUCK := {"Music": -6.0, "Ambience": -4.0}
+const DUCK := {"Music": -6.0, "Ambience": -4.0}  # i18n-ignore
 
 
 static func ensure() -> void:

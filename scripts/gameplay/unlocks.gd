@@ -59,14 +59,14 @@ static func ids_of(kind: String) -> Array[String]:
 static func can_buy(profile: Dictionary, id: String) -> String:
 	var d := get_def(id)
 	if d.is_empty():
-		return "Unknown item"
+		return I18n.t("Unknown item")
 	if id in profile.get("owned", []):
-		return "Owned"
+		return I18n.t("Owned")
 	var rank := Progression.rank_for(int(profile.get("xp", 0)))
 	if rank < int(d.rank):
-		return "Reach rank %d" % d.rank
+		return I18n.t("Reach rank %d") % d.rank
 	if int(profile.get("cash", 0)) < int(d.price):
-		return "Need $%s" % _money(int(d.price) - int(profile.get("cash", 0)))
+		return I18n.t("Need $%s") % _money(int(d.price) - int(profile.get("cash", 0)))
 	return ""
 
 

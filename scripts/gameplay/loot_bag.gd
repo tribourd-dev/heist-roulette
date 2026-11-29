@@ -29,11 +29,11 @@ func is_pickable() -> bool:
 
 
 func pickup_prompt() -> String:
-	return "Grab %s ($%s)" % ["jewelry" if kind == "jewelry" else "loot", heist.money(value)]
+	return (tr("Grab jewelry ($%s)") if kind == "jewelry" else tr("Grab loot ($%s)")) % heist.money(value)
 
 
 func describe() -> String:
-	return "loot ($%s)" % heist.money(value)
+	return tr("loot ($%s)") % heist.money(value)
 
 
 func extra_sync() -> Array[String]:

@@ -27,7 +27,7 @@ static func create(id: String) -> Level:
 ## The display name of target `id`, e.g. for the job board's prompt.
 static func display_name_of(id: String) -> String:
 	var lvl := create(id)
-	var n := lvl.display_name()
+	var n := I18n.t(lvl.display_name())
 	lvl.free()
 	return n
 

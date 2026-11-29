@@ -65,7 +65,7 @@ func _ready() -> void:
 
 ## Show the panel. Only the host gets the Play again button.
 func show_result(success: bool, is_host: bool) -> void:
-	_title.text = "HEIST COMPLETE" if success else "HEIST FAILED"
+	_title.text = tr("HEIST COMPLETE") if success else tr("HEIST FAILED")
 	_title.modulate = Palette.good(Palette.enabled()) if success else Palette.danger(Palette.enabled())
 	_apply_reveal_title()
 	_play_again.visible = is_host
@@ -92,10 +92,10 @@ func clear_reveal() -> void:
 
 ## players: [{id, name, status}] (status: escaped / caught / tied / left behind / busted).
 func update_body(result_text: String, players: Array) -> void:
-	var lines := PackedStringArray([result_text, ""])
+	var lines := PackedStringArray([I18n.show(result_text), ""])
 	if _reveal.is_empty():
 		for p in players:
-			lines.append("%s — %s" % [p.name, p.status])
+			lines.append("%s — %s" % [p.name, I18n.show(p.status)])
 	else:
 		lines.append_array(format_reveal(_reveal, players))
 	if not _payout.is_empty():
@@ -107,21 +107,21 @@ func update_body(result_text: String, players: Array) -> void:
 
 ## The payout summary: each line, the total, XP and rank. Pure.
 static func format_payout(p: Dictionary) -> PackedStringArray:
-	var out := PackedStringArray(["YOUR PAYOUT"])
+	var out := PackedStringArray([I18n.t("YOUR PAYOUT")])
 	for l in p.get("lines", []):
 		var amount: int = l[1]
-		out.append("%s   %s$%s" % [l[0], "-" if amount < 0 else "+", HeistScript.money(absi(amount))])
-	out.append("Total: $%s   ·   +%d XP" % [HeistScript.money(p.get("total", 0)), p.get("xp", 0)])
+		out.append("%s   %s$%s" % [I18n.show(l[0]), "-" if amount < 0 else "+", HeistScript.money(absi(amount))])
+	out.append(I18n.t("Total: $%s   ·   +%d XP") % [HeistScript.money(p.get("total", 0)), p.get("xp", 0)])
 	var before: int = p.get("rank_before", 1)
 	var after: int = p.get("rank_after", before)
 	var xp_total: int = p.get("xp_total", 0)
 	var bar := Progression.rank_progress(xp_total)
 	var filled := int(round(bar * 20))
-	var rank_line := "Rank %d  [%s%s]" % [after, "#".repeat(filled), "-".repeat(20 - filled)]
+	var rank_line := I18n.t("Rank %d") % after + "  [%s%s]" % ["#".repeat(filled), "-".repeat(20 - filled)]
 	if after > before:
-		rank_line = "RANK UP → %d!   " % after + rank_line
+		rank_line = I18n.t("RANK UP → %d!") % after + "   " + rank_line
 	out.append(rank_line)
-	out.append("Bank: $%s" % HeistScript.money(p.get("cash_total", 0)))
+	out.append(I18n.t("Bank: $%s") % HeistScript.money(p.get("cash_total", 0)))
 	return out
 
 
@@ -132,7 +132,7 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 	var completed: Dictionary = reveal.get("completed", {})
 	var lines := PackedStringArray()
 	for p in players:
-		var line := "%s — %s" % [p.name, p.status]
+		var line := "%s — %s" % [p.name, I18n.show(p.status)]
 		if p.id == saboteur:
 			line += " · SABOTEUR"
 		elif objectives.has(p.id):
@@ -142,11 +142,11 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 		lines.append(line)
 	lines.append("")
 	if saboteur == -1:
-		lines.append("There was no saboteur this time.")
+		lines.append(I18n.t("There was no saboteur this time."))
 	elif reveal.get("saboteur_left", false):
-		lines.append("The saboteur (%s) left the game." % PlayerScript.name_for(saboteur))
+		lines.append(I18n.t("The saboteur (%s) left the game.") % PlayerScript.name_for(saboteur))
 	else:
-		lines.append("The saboteur was: %s" % PlayerScript.name_for(saboteur))
+		lines.append(I18n.t("The saboteur was: %s") % PlayerScript.name_for(saboteur))
 	return lines
 
 
@@ -154,12 +154,12 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 ## free player who wasn't aboard was left behind, even if the heist failed.
 static func player_status(escaped: bool, caught: bool, tied: bool, van_left: bool) -> String:
 	if escaped:
-		return "escaped"
+		return I18n.pack("escaped")
 	if caught:
-		return "caught"
+		return I18n.pack("caught")
 	if tied:
-		return "tied"
-	return "left behind" if van_left else "busted"
+		return I18n.pack("tied")
+	return I18n.pack("left behind") if van_left else I18n.pack("busted")
 
 
 ## {text, color} for the winner, or {} to keep the heist's own title ("none").

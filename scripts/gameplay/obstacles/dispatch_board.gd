@@ -35,4 +35,4 @@ func _use(peer: int) -> void:
 func _process(_delta: float) -> void:
 	collision_layer = 1
 	if _label:
-		_label.text = "DISPATCH\nToday: TRUCK %s" % answer if open else "DISPATCH\n(hold E to read)"
+		_label.text = tr("DISPATCH\nToday: TRUCK %s") % answer if open else tr("DISPATCH\n(hold E to read)")

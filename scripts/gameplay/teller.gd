@@ -111,7 +111,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return {}
 	if escorted_by != 0 or (grabbing_by != 0 and grabbing_by != peer):
 		return {}
-	return {"prompt": "Grab the " + role_name, "time": GRAB_TIME, "hold_action": "grab"}
+	return {"prompt": tr("Grab the %s") % tr(role_name), "time": GRAB_TIME, "hold_action": "grab"}
 
 
 ## The teller has no one-shot interactions (see hold_action).
@@ -137,10 +137,10 @@ func request_action_end() -> void:
 func hold_status(peer: int) -> Dictionary:
 	if escorted_by == peer:
 		if opening > 0.0:
-			return {"prompt": "The %s is opening the %s… keep holding E" % [role_name, _lock_name()], "progress": opening}
-		return {"prompt": "Escorting the %s — bring them to the %s" % [role_name, _lock_name()], "progress": 0.0}
+			return {"prompt": tr("The %s is opening the %s… keep holding E") % [tr(role_name), tr(_lock_name())], "progress": opening}
+		return {"prompt": tr("Escorting the %s — bring them to the %s") % [tr(role_name), tr(_lock_name())], "progress": 0.0}
 	if grabbing_by == peer:
-		return {"prompt": "Grabbing the %s…" % role_name, "progress": grab_progress}
+		return {"prompt": tr("Grabbing the %s…") % tr(role_name), "progress": grab_progress}
 	return {}
 
 
@@ -253,7 +253,7 @@ func _release() -> void:
 
 
 func _lock_name() -> String:
-	return str(opens.get("lock_name")) if opens else "vault"
+	return str(opens.get("lock_name")) if opens else I18n.pack("vault")
 
 
 func _sender() -> int:

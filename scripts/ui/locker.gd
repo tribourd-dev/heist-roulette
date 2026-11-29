@@ -75,7 +75,7 @@ func refresh() -> void:
 
 func _list_for(kind: String) -> Control:
 	var scroll := ScrollContainer.new()
-	scroll.name = Unlocks.KIND_NAMES[kind]
+	scroll.name = tr(Unlocks.KIND_NAMES[kind])
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
@@ -92,7 +92,7 @@ func _row(id: String) -> Control:
 	swatch.custom_minimum_size = Vector2(22, 22)
 	row.add_child(swatch)
 	var name_label := Label.new()
-	name_label.text = d.name
+	name_label.text = tr(d.name)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var meta := Label.new()
@@ -104,7 +104,7 @@ func _row(id: String) -> Control:
 	var owned: bool = id in Profile.data.get("owned", [])
 	if owned:
 		var on := Profile.is_equipped(id)
-		btn.text = ("Unequip" if on else "Equip") if d.kind == "tool_skin" else ("Equipped" if on else "Equip")
+		btn.text = (tr("Unequip") if on else tr("Equip")) if d.kind == "tool_skin" else (tr("Equipped") if on else tr("Equip"))
 		btn.disabled = on and d.kind != "tool_skin"
 		btn.pressed.connect(func() -> void: Profile.equip(id))
 	else:
@@ -113,7 +113,7 @@ func _row(id: String) -> Control:
 		btn.disabled = why != ""
 		btn.pressed.connect(func() -> void:
 			if Profile.buy(id):
-				_message.text = "Bought %s." % d.name
+				_message.text = tr("Bought %s.") % tr(d.name)
 				Profile.equip(id))
 	row.add_child(btn)
 	return row

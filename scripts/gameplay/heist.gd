@@ -299,10 +299,10 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {"prompt": "Start heist", "time": START_TIME}
 		# The host picks the target at the job board (levels + hostages spec).
 		if target == "tier_sign" and peer == 1:
-			return {"prompt": "Difficulty: %s → %s" % [Difficulty.get_tier(difficulty).name,
+			return {"prompt": tr("Difficulty: %s → %s") % [tr(Difficulty.get_tier(difficulty).name),
 				Difficulty.get_tier(Difficulty.next_id(difficulty)).name], "time": JOB_TIME}
 		if target == "job_board" and peer == 1 and Levels.ORDER.size() > 1:
-			return {"prompt": "Next job: %s" % Levels.display_name_of(Levels.next_id(level_id)), "time": JOB_TIME}
+			return {"prompt": tr("Next job: %s") % Levels.display_name_of(Levels.next_id(level_id)), "time": JOB_TIME}
 		return {}
 	if not is_active() or not can_act(peer) or target == "":
 		return {}
@@ -328,7 +328,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		# (a deniable sabotage).
 		if carried_tool(peer) != "laptop":
 			return {"prompt": "Needs a laptop", "time": 0.0, "info_only": true}
-		var prompt := "Disable security cameras" if cameras_on else "Turn security cameras back on"
+		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
 		return {"prompt": prompt, "time": PANEL_HACK_TIME}
 	if target == "van":
 		if cash <= 0:
@@ -350,13 +350,14 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 
 ## The HUD banner during staging: crew count, the job brief, then what to do next.
 static func staging_banner(crew: int, max_crew: int, is_host: bool, brief_lines: Array[String], tier := "") -> String:
-	var head := "STAGING — %d/%d crew at the van" % [crew, max_crew]
+	var head := I18n.t("STAGING — %d/%d crew at the van") % [crew, max_crew]
 	if tier != "":
-		head += "   ·   " + tier
+		head += "   ·   " + I18n.t(tier)
 	var lines := PackedStringArray([head, ""])
-	lines.append_array(PackedStringArray(brief_lines))
+	for b in brief_lines:
+		lines.append(I18n.t(b))
 	lines.append("")
-	lines.append("Hold E on the van to start the heist" if is_host else "Waiting for the host to start the heist")
+	lines.append(I18n.t("Hold E on the van to start the heist") if is_host else I18n.t("Waiting for the host to start the heist"))
 	return "\n".join(lines)
 
 
@@ -461,7 +462,7 @@ func get_take(target: String, peer: int) -> Dictionary:
 	var item = carried_item(from)
 	if item == null:
 		return {}
-	return {"prompt": "Take their %s" % item.describe(), "time": TAKE_TIME}
+	return {"prompt": tr("Take their %s") % item.describe(), "time": TAKE_TIME}
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -756,7 +757,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.ALARM:
 		time_left = maxf(0.0, time_left - delta)
 		if time_left <= 0.0:
-			_end(State.FAILED, "The police arrived. The crew is busted.")
+			_end(State.FAILED, I18n.pack("The police arrived. The crew is busted."))
 			return
 
 	for item in _items:
@@ -775,7 +776,7 @@ func _physics_process(delta: float) -> void:
 		if p.name.to_int() != saboteur:
 			crew_free += 1
 	if not get_players().is_empty() and crew_free == 0:
-		_end(State.FAILED, "The whole crew got caught or tied up.")
+		_end(State.FAILED, I18n.pack("The whole crew got caught or tied up."))
 
 
 func _escape() -> void:
@@ -786,18 +787,18 @@ func _escape() -> void:
 	escaped_ids = escaped
 	var saboteur := _saboteur()
 	if escaped.is_empty():
-		_end(State.FAILED, "The van left without anyone in it.")
+		_end(State.FAILED, I18n.pack("The van left without anyone in it."))
 	elif saboteur != -1 and Array(escaped) == [saboteur]:
-		_end(State.FAILED, "The van left without the crew.")
+		_end(State.FAILED, I18n.pack("The van left without the crew."))
 	elif cash > 0:
-		_end(State.ESCAPED, "Clean getaway! The crew escaped with $%s." % money(cash))
+		_end(State.ESCAPED, I18n.pack("Clean getaway! The crew escaped with $%s.", [money(cash)]))
 	else:
-		_end(State.ESCAPED, "You got away... with nothing. $0 secured.")
+		_end(State.ESCAPED, I18n.pack("You got away... with nothing. $0 secured."))
 
 
 func _end(new_state: int, text: String) -> void:
 	state = new_state
-	result_text = "%s\n%s · %s" % [text, layout_text(), Difficulty.get_tier(difficulty).name]
+	result_text = "%s\n%s" % [text, layout_packed()]
 	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids})
 	print("[heist] END (%s, winner %s): %s" % [State.keys()[new_state], winner, text])
 	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner})
@@ -948,7 +949,20 @@ func set_seed(s: int) -> void:
 
 ## "Layout 4821 (mirrored)" for the results screen.
 func layout_text() -> String:
-	return "Layout %d%s" % [layout_seed, " (mirrored)" if level != null and level.mirrored else ""]
+	return I18n.show(_layout_pack(false))
+
+
+## The results' second line, packed for I18n.show() (synced from the host).
+func layout_packed() -> String:
+	return _layout_pack(true)
+
+
+func _layout_pack(with_difficulty: bool) -> String:
+	var mirrored: bool = level != null and level.mirrored
+	if with_difficulty:
+		var args := [str(layout_seed), Difficulty.get_tier(difficulty).name]
+		return I18n.pack("Layout %s (mirrored) · %s", args) if mirrored else I18n.pack("Layout %s · %s", args)
+	return I18n.pack("Layout %s (mirrored)", [str(layout_seed)]) if mirrored else I18n.pack("Layout %s", [str(layout_seed)])
 
 
 ## Seconds until the police arrive once the alarm trips, for this tier.
@@ -1033,11 +1047,14 @@ func _load_level(id: String) -> void:
 	_panel = level.obstacles.get("panel")
 	_van_door = level.van_door
 	_teller = level.keyholder
-	_brief_board.text = "THE JOB\n" + "\n".join(PackedStringArray(level.brief()))
-	_job_label.text = "JOB: %s" % level.display_name()
+	var brief_lines := PackedStringArray([tr("THE JOB")])
+	for b in level.brief():
+		brief_lines.append(tr(b))
+	_brief_board.text = "\n".join(brief_lines)
+	_job_label.text = tr("JOB: %s") % tr(level.display_name())
 	_tier_label.text = "TIER: %s\n(host: hold E)" % Difficulty.get_tier(difficulty).name
 	if Levels.ORDER.size() > 1:
-		_job_label.text += "\n(host: hold E for the next job)"
+		_job_label.text += "\n" + tr("(host: hold E for the next job)")
 
 
 ## What every target shares by the van: the tool rack with the van tools, and

@@ -66,7 +66,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not Network.dev_log_positions:
 		return
-	var line := "held=%s tied=%s" % [held_by, tied_ids]
+	var line := "held=%s tied=%s" % [held_by, tied_ids]  # i18n-ignore
 	if line != _last_logged:
 		_last_logged = line
 		print("[restraints] me=%d %s" % [multiplayer.get_unique_id(), line])

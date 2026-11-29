@@ -46,17 +46,17 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 			share *= float(ctx.get("payout_mult", 1.0))
 			var take := int(share) / ROUND_TO * ROUND_TO
 			if take > 0:
-				lines.append(["Your cut of the take" if escaped else "Your cut (left behind: half)", take])
+				lines.append([I18n.pack("Your cut of the take") if escaped else I18n.pack("Your cut (left behind: half)"), take])
 		won = ctx.get("state", -1) == STATE_ESCAPED and escaped
 		var obj: String = ctx.get("objective_id", "")
 		if obj != "" and ctx.get("objective_done", false):
 			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), int(Objectives.get_def(obj).get("payout", 0))])
-	lines.append(["Job done", int(JOB_DONE * float(ctx.get("payout_mult", 1.0)))])
+	lines.append([I18n.pack("Job done"), int(JOB_DONE * float(ctx.get("payout_mult", 1.0)))])
 	var total := 0
 	for l in lines:
 		total += int(l[1])
 	if total > MAX_PAYOUT:
-		lines.append(["Payout cap", MAX_PAYOUT - total])
+		lines.append([I18n.pack("Payout cap"), MAX_PAYOUT - total])
 		total = MAX_PAYOUT
 	return {"lines": lines, "total": total, "xp": xp_for(total, won), "won": won,
 		"role": "saboteur" if peer == saboteur else "crew",

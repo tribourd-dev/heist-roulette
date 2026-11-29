@@ -34,6 +34,7 @@ const DEFAULTS := {
 	"colorblind": false,  # Palette's red-green safe colours
 	"hold_to_toggle": false,  # one press starts a "hold E/T", the next stops it
 	"captions": true,  # [Alarm blaring] etc. (Captions)
+	"language": "auto",  # I18n.LANGUAGES (#96)
 	"crash_reports": true,  # Telemetry (#91): on by default, disclosed at first launch
 	"heist_stats": false,  # anonymous heist stats: opt-in
 	"bindings": {},  # action -> event_to_dict(), keyboard/mouse only
@@ -49,10 +50,11 @@ const RANGES := {
 const CHOICES := {
 	"window_mode": ["windowed", "fullscreen"],
 	"voice_mode": ["push_to_talk", "open_mic"],
+	"language": ["auto", "en", "fr", "de", "es", "pt_BR", "zh_CN", "pseudo"],
 	"max_fps": [0, 30, 60, 120, 144, 240],
 }
 ## Volume setting -> audio bus.
-const BUSES := {"master": "Master", "sfx": "SFX", "music": "Music", "voice": "Voice"}
+const BUSES := {"master": "Master", "sfx": "SFX", "music": "Music", "voice": "Voice"}  # i18n-ignore
 ## Actions the player can rebind (keyboard/mouse), in menu order.
 const REBINDABLE: Array[String] = ["move_up", "move_down", "move_left", "move_right", "sprint", "jump",
 	"interact", "take", "drop", "throw", "toggle_secret"]
@@ -145,6 +147,8 @@ func apply(key: String) -> void:
 				get_tree().root.content_scale_factor = v
 		"max_fps":
 			Engine.max_fps = v
+		"language":
+			I18n.apply(v)
 		"master", "sfx", "music", "voice":
 			var bus := AudioServer.get_bus_index(BUSES[key])
 			if bus >= 0:

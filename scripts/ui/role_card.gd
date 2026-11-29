@@ -35,7 +35,7 @@ static func card_for(role: String, objective_id: String, colorblind := false) ->
 	if def.is_empty():
 		return {"title": CREW_TITLE, "objective": "", "color": COLOR_CREW, "type_label": ""}
 	var loyal: bool = def.type == Objectives.Type.LOYAL
-	return {"title": CREW_TITLE, "objective": def.text,
+	return {"title": I18n.t(CREW_TITLE), "objective": I18n.t(def.text),
 		"color": Palette.loyal(colorblind) if loyal else Palette.chaos(colorblind),
 		"type_label": "LOYAL" if loyal else "CHAOS"}
 
@@ -44,14 +44,14 @@ static func card_for(role: String, objective_id: String, colorblind := false) ->
 static func secret_lines(role: String, objective_id: String, task_lines: PackedStringArray) -> PackedStringArray:
 	var lines := PackedStringArray()
 	if role == "saboteur":
-		lines.append("SABOTAGE — only you can see this")
+		lines.append(I18n.t("SABOTAGE — only you can see this"))
 		for t in task_lines:
 			lines.append("• " + t)
 		return lines
 	var def := Objectives.get_def(objective_id)
 	if not def.is_empty():
-		lines.append("YOUR OBJECTIVE (%s)" % ("LOYAL" if def.type == Objectives.Type.LOYAL else "CHAOS"))
-		lines.append(def.text)
+		lines.append(I18n.t("YOUR OBJECTIVE (LOYAL)") if def.type == Objectives.Type.LOYAL else I18n.t("YOUR OBJECTIVE (CHAOS)"))
+		lines.append(I18n.t(def.text))
 	return lines
 
 
@@ -117,7 +117,7 @@ func _process(delta: float) -> void:
 	_spin.text = "SABOTEUR" if _role == "saboteur" else "CREW"
 	_spin.modulate = _card.color
 	_title.text = _card.title
-	_objective.text = _card.objective if _card.type_label == "" else "%s — %s" % [_card.type_label, _card.objective]
+	_objective.text = _card.objective if _card.type_label == "" else "%s — %s" % [tr(_card.type_label), _card.objective]
 	_objective.modulate = _card.color
 	modulate.a = clampf((SHOW_TIME - _t) / FADE_TIME, 0.0, 1.0)
 	if _t >= SHOW_TIME:

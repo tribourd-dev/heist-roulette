@@ -162,14 +162,14 @@ func _process(delta: float) -> void:
 	if _heist.state != _last_state:
 		_on_heist_state_changed(_heist.state)
 
-	_hud.set_status("%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause" % [
-		"Hosting" if multiplayer.is_server() else "Connected",
+	_hud.set_status(tr("%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause") % [
+		tr("Hosting") if multiplayer.is_server() else tr("Connected"),
 		_players.get_child_count(), Network.MAX_PLAYERS,
 	])
 	var banner := ""
 	if _session.is_spectator(my_id):
 		var watching: Node = _players.get_node_or_null(str(_spectator_cam.target()))
-		banner = "SPECTATING %s — click to switch · you can talk to other spectators" % (
+		banner = tr("SPECTATING %s — click to switch · you can talk to other spectators") % (
 			watching.display_name() if watching else "…")
 	elif _heist.is_staging():
 		banner = HeistScript.staging_banner(_players.get_child_count(), Network.MAX_PLAYERS, multiplayer.is_server(), _heist.brief(), Difficulty.get_tier(_heist.difficulty).name)
@@ -227,28 +227,28 @@ func _banner_text(my_id: int) -> String:
 	var lines := PackedStringArray()
 	if _heist.is_alarm():
 		var t := int(ceil(_heist.time_left))
-		lines.append("ALARM!  %s  Police arrive in %d:%02d" % [_heist.alarm_reason, t / 60, t % 60])
+		lines.append(tr("ALARM!  %s  Police arrive in %d:%02d") % [I18n.show(_heist.alarm_reason), t / 60, t % 60])
 	else:
-		lines.append("STEALTH — stay out of sight of guards and cameras")
-	var parts := PackedStringArray(["Secured: $%s" % HeistScript.money(_heist.cash),
-		"Cameras: %s" % ("ON" if _heist.cameras_on else "OFF")])
+		lines.append(tr("STEALTH — stay out of sight of guards and cameras"))
+	var parts := PackedStringArray([tr("Secured: $%s") % HeistScript.money(_heist.cash),
+		tr("Cameras: %s") % (tr("ON") if _heist.cameras_on else tr("OFF"))])
 	var obstacles: Dictionary = _heist.level.obstacles
 	if obstacles.has("vault"):
-		parts.append("Vault: %s" % ("OPEN" if _heist.vault_open else "LOCKED"))
+		parts.append(tr("Vault: %s") % (tr("OPEN") if _heist.vault_open else tr("LOCKED")))
 	if obstacles.has("safe"):
-		parts.append("Safe: %s" % ("OPEN" if obstacles.safe.open else "LOCKED"))
+		parts.append(tr("Safe: %s") % (tr("OPEN") if obstacles.safe.open else tr("LOCKED")))
 	if _heist.get_hostages() != null and _heist.get_hostages().hostage_bonus > 0.0:
-		parts.append("Hostages: +%d s" % int(_heist.get_hostages().hostage_bonus))
+		parts.append(tr("Hostages: +%d s") % int(_heist.get_hostages().hostage_bonus))
 	lines.append("   ·   ".join(parts))
 	if _heist.is_cuffed(my_id):
-		lines.append("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)")
+		lines.append(tr("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)"))
 	else:
 		var bag = _heist.carried_bag(my_id)
 		var tool_id: String = _heist.carried_tool(my_id)
 		if bag != null:
-			lines.append("Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)" % HeistScript.money(bag.value))
+			lines.append(tr("Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)") % HeistScript.money(bag.value))
 		elif tool_id != "":
-			lines.append("Holding: %s  (G drop · Q throw)" % Tools.name_of(tool_id))
+			lines.append(tr("Holding: %s  (G drop · Q throw)") % Tools.name_of(tool_id))
 	return "\n".join(lines)
 
 

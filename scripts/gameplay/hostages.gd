@@ -103,7 +103,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	var cloner = heist.carried_item(peer)
 	if cloner != null and cloner.get("tool_id") == "keycard_cloner":
 		if civ.staff and civ.cstate == Civilian.CState.IDLE and not cloner.card:
-			return {"prompt": "Clone their keycard", "time": CLONE_TIME, "hint": "Stay out of their sight"}
+			return {"prompt": "Clone their keycard", "time": CLONE_TIME, "hint": "Stay out of their sight", "clone": true}
 		return {}
 	var held_by := _holder_of(civ)
 	if held_by == peer:
@@ -115,7 +115,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {"prompt": "Tie them up", "time": TIE_TIME, "hold_action": "tie_civ:" + civ.name}
 	if dragging(peer) != "":
 		return {}
-	return {"prompt": "Grab the " + civ.role_name, "time": GRAB_TIME, "hold_action": "grab_civ:" + civ.name}
+	return {"prompt": tr("Grab the %s") % tr(civ.role_name), "time": GRAB_TIME, "hold_action": "grab_civ:" + civ.name}
 
 
 ## What the player holding E on a civilian should see: {prompt, progress} or {} when over.
@@ -144,7 +144,7 @@ func request_interact(target: String) -> void:
 	var info := get_interaction(target, peer)
 	var civ := _civ(target.substr(4)) if target.begins_with("civ:") else null
 	var p: Node3D = heist.get_player(peer)
-	if info.get("prompt", "") != "Clone their keycard" or civ == null or p == null:
+	if not info.get("clone", false) or civ == null or p == null:
 		return
 	if _flat(p.global_position, civ.global_position) > CLONE_RANGE:
 		return
