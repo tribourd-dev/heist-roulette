@@ -5,7 +5,7 @@ msgstr ""
 
 #: scripts/gameplay/game.gd
 #, c-format
-msgid "%s  ·  %d/%d crew  ·  E use · G drop · Q throw · Shift sprint · Esc pause"
+msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
 
 #: scripts/gameplay/tool_item.gd
@@ -70,11 +70,11 @@ msgid "Accessibility"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Ace got tied up while nobody was looking! Hold E on Ace to untie him."
+msgid "Ace got tied up while nobody was looking! Hold {interact} on Ace to untie him."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Ace is holding a bag. Hold T on Ace to take it, then secure it."
+msgid "Ace is holding a bag. Hold {take} on Ace to take it, then secure it."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -107,7 +107,7 @@ msgid "Back"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Bags are in the vault. G drops one if a guard is coming."
+msgid "Bags are in the vault. {drop} drops one if a guard is coming."
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -232,7 +232,7 @@ msgstr ""
 
 #: scripts/gameplay/game.gd
 #, c-format
-msgid "Carrying $%s — bring it to the green zone by the van  (G drop · Q throw)"
+msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -420,11 +420,11 @@ msgid "Driver"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Drop the lockpicks (G), take the laptop, and turn off the camera at the office panel."
+msgid "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Drop with G; the drill is on the rack. The vault is at the back of the warehouse."
+msgid "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse."
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -533,7 +533,7 @@ msgid "GATE — back yard chained shut"
 msgstr ""
 
 #: scripts/gameplay/player.gd
-msgid "GRABBED — tap SPACE to struggle free"
+msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -625,7 +625,7 @@ msgid "Grab the manager: it trips the alarm."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Grab the mannequin (keep holding E). Mouse will tie it up while you hold it."
+msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -712,29 +712,29 @@ msgid "Hm?"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
-msgid "Hold E on the van to start the heist"
+msgid "Hold {interact} on the van to start the heist"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Hold E on the van's back doors once you're in the green zone."
+msgid "Hold {interact} on the van's back doors once you're in the green zone."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Hold E on the van's back doors to start the heist."
+msgid "Hold {interact} on the van's back doors to start the heist."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Hold E on the van's back doors."
+msgid "Hold {interact} on the van's back doors."
 msgstr ""
 
 #: scripts/gameplay/player.gd
 #, c-format
-msgid "Hold E — %s"
+msgid "Hold {interact} — %s"
 msgstr ""
 
 #: scripts/gameplay/player.gd
 #, c-format
-msgid "Hold T — %s"
+msgid "Hold {take} — %s"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -748,7 +748,7 @@ msgstr ""
 
 #: scripts/gameplay/game.gd
 #, c-format
-msgid "Holding: %s  (G drop · Q throw)"
+msgid "Holding: %s  ({drop} drop · {throw} throw)"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -946,7 +946,7 @@ msgid "Lockpicks"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Look at Ace and hold T."
+msgid "Look at Ace and hold {take}."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1190,7 +1190,7 @@ msgid "PAUSED"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner (Tab). Start the heist at the van."
+msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1272,22 +1272,22 @@ msgstr ""
 msgid "Practice Warehouse"
 msgstr ""
 
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Press E — %s"
-msgstr ""
-
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Press T — %s"
-msgstr ""
-
 #: scripts/ui/settings_menu.gd
 msgid "Press a key… (Esc cancels)"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Press once instead of holding (E / T)"
+msgstr ""
+
+#: scripts/gameplay/player.gd
+#, c-format
+msgid "Press {interact} — %s"
+msgstr ""
+
+#: scripts/gameplay/player.gd
+#, c-format
+msgid "Press {take} — %s"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1618,7 +1618,7 @@ msgid "Take something out of a teammate's hands."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Take the lockpicks from the tool rack (hold E), then pick the office lock."
+msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -1931,7 +1931,7 @@ msgid "Waiting for the host to start the heist"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Walk to the green zone behind the van. WASD to move, Shift to sprint, Space to jump."
+msgid "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -2059,10 +2059,6 @@ msgstr ""
 msgid "[Cameras power down]"
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd
-msgid "[F2] Skip this step"
-msgstr ""
-
 #: scripts/ui/captions.gd
 msgid "[Handcuffs click]"
 msgstr ""
@@ -2081,6 +2077,10 @@ msgstr ""
 
 #: scripts/ui/captions.gd
 msgid "[Vault door grinds open]"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "[{skip}] Skip this step"
 msgstr ""
 
 #: scripts/ui/results_screen.gd

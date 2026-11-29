@@ -366,7 +366,7 @@ static func staging_banner(crew: int, max_crew: int, is_host: bool, brief_lines:
 	for b in brief_lines:
 		lines.append(I18n.t(b))
 	lines.append("")
-	lines.append(I18n.t("Hold E on the van to start the heist") if is_host else I18n.t("Waiting for the host to start the heist"))
+	lines.append(Glyphs.fill(I18n.t("Hold {interact} on the van to start the heist")) if is_host else I18n.t("Waiting for the host to start the heist"))
 	return "\n".join(lines)
 
 

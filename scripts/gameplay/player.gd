@@ -448,7 +448,7 @@ func _physics_process(delta: float) -> void:
 	elif held:
 		if mouse_captured and Input.is_action_just_pressed("jump"):
 			_restraints.request_struggle_tap.rpc_id(1)
-		interact_prompt = tr("GRABBED — tap SPACE to struggle free")
+		interact_prompt = Glyphs.fill(tr("GRABBED — tap {jump} to struggle free"))
 		interact_progress = _restraints.struggle.get(id, 0.0)
 
 
@@ -510,7 +510,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		_hold = 0.0
 		_unlatch("interact")
 		return
-	interact_prompt = (tr("Press E — %s") if _toggle_mode() else tr("Hold E — %s")) % tr(info.prompt)
+	interact_prompt = Glyphs.fill((tr("Press {interact} — %s") if _toggle_mode() else tr("Hold {interact} — %s")) % tr(info.prompt))
 	if info.has("hint"):  # e.g. the office door: "Needs lockpicks to open quietly"
 		interact_prompt += "\n" + tr(info.hint)
 
@@ -552,7 +552,7 @@ func _update_take(delta: float, target: String) -> void:
 		if not t_down:
 			_take_need_release = false
 		return
-	_take_prompt = (tr("Press T — %s") if _toggle_mode() else tr("Hold T — %s")) % tr(info.prompt)
+	_take_prompt = Glyphs.fill((tr("Press {take} — %s") if _toggle_mode() else tr("Hold {take} — %s")) % tr(info.prompt))
 	if target != _take_target:
 		_take_hold = 0.0
 		_take_target = target

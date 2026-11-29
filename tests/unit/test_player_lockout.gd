@@ -64,7 +64,7 @@ func test_held_player_sees_struggle_prompt() -> void:
 	fake.held = true
 	fake.struggle[player.name.to_int()] = 0.25
 	player._physics_process(1.0 / 60.0)
-	assert_string_contains(player.interact_prompt, "SPACE")
+	assert_string_contains(player.interact_prompt, "Space")
 	assert_eq(player.interact_progress, 0.25)
 
 
