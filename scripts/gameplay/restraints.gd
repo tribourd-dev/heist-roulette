@@ -231,7 +231,10 @@ func _step_action(actor: int, a: Dictionary, delta: float, s: Dictionary) -> boo
 			_release(target)
 			_active.erase(grabber)
 			tied_ids.append(target)
-			if _level() and _level().has_method("drop_bag_of"):
+			# Being tied drops whatever you hold (loot or, in M4, a tool).
+			if _level() and _level().has_method("drop_item_of"):
+				_level().drop_item_of(target)
+			elif _level() and _level().has_method("drop_bag_of"):
 				_level().drop_bag_of(target)
 			print("[restraints] %d tied by %d" % [target, actor])
 			restraint_changed.emit(target)

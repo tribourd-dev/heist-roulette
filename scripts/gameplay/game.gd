@@ -242,7 +242,7 @@ func _dev_heist_run() -> void:
 	var steps := [
 		["panel", Vector3(-8, 0.1, -20.5)],
 		["vault", Vector3(8, 0.1, -12.8)],
-		["bag:Loot2", Vector3(9, 0.1, -19.5)],
+		["item:Loot2", Vector3(9, 0.1, -19.5)],
 	]
 	for s in steps:
 		me.global_position = s[1]

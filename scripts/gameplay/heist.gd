@@ -68,7 +68,8 @@ var _vault_door: StaticBody3D
 var _panel: StaticBody3D
 var _van_door: Area3D
 var _alarm_lights: Array[OmniLight3D] = []
-var _bags: Array = []
+var _bags: Array = []   # loot only
+var _items: Array = []  # everything carryable (loot now; tools in M4), see carryable.gd
 var _guards: Array = []
 var _cameras: Array = []
 var _teller: Node3D
@@ -168,12 +169,25 @@ static func decide_winner(s: Dictionary) -> String:
 	return "saboteur"
 
 
-## The loot bag `peer` is carrying, or null.
+## The loot bag `peer` is carrying, or null. Loot only: securing, carry speed
+## and objectives use this. For "is their hand full?" use carried_item().
 func carried_bag(peer: int):
 	for b in _bags:
 		if b.carried_by == peer:
 			return b
 	return null
+
+
+## Whatever `peer` holds in their one free hand (loot or tool), or null.
+func carried_item(peer: int):
+	for it in _items:
+		if it.carried_by == peer:
+			return it
+	return null
+
+
+func get_items() -> Array:
+	return _items
 
 
 func in_van_zone(pos: Vector3) -> bool:
@@ -186,7 +200,7 @@ func spawn_point(index: int) -> Vector3:
 
 ## What `peer` can do with `target` right now: {prompt, time} or {} for nothing.
 ## Targets are the "interact_id" metadata on colliders: vault, panel, van,
-## bag:<name>, player:<peer id>.
+## item:<name> (bag:<name> is an older alias), player:<peer id>.
 func get_interaction(target: String, peer: int) -> Dictionary:
 	if is_staging():
 		# The only thing to do at the van before the job: the host starts it.
@@ -206,11 +220,12 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			# Otherwise the saboteur could end the heist in the first second.
 			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
 		return {"prompt": "Leave in the van (everyone in the green zone escapes)", "time": 2.0}
-	if target.begins_with("bag:"):
-		var bag = _bag_by_name(target.substr(4))
-		if bag == null or bag.carried_by != 0 or bag.secured or bag.flying or carried_bag(peer) != null:
+	var item = _item_for_target(target)
+	if item != null:
+		# One free hand: nothing to pick up while you're holding something.
+		if not item.is_pickable() or carried_item(peer) != null:
 			return {}
-		return {"prompt": "Grab loot ($%s)" % money(bag.value), "time": 0.35}
+		return {"prompt": item.pickup_prompt(), "time": item.PICKUP_TIME}
 	if target.begins_with("player:"):
 		var id := target.substr(7).to_int()
 		if id != peer and is_cuffed(id):
@@ -254,10 +269,11 @@ func request_interact(target: String) -> void:
 			start_heist()
 		elif cash > 0:
 			_escape()
-	elif target.begins_with("bag:"):
-		var bag = _bag_by_name(target.substr(4))
-		bag.carried_by = sender
-		heist_event.emit("bag_grabbed", {"by": sender, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
+	elif _item_for_target(target) != null:
+		var item = _item_for_target(target)
+		item.carried_by = sender
+		if item in _bags:
+			heist_event.emit("bag_grabbed", {"by": sender, "bag": str(item.name), "kind": item.kind, "value": item.value})
 	elif target.begins_with("player:"):
 		var id := target.substr(7).to_int()
 		var i := cuffed_ids.find(id)
@@ -272,10 +288,10 @@ func request_drop() -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	var bag = carried_bag(sender)
+	var item = carried_item(sender)
 	var p := get_player(sender)
-	if bag != null and p != null:
-		_drop_bag(bag, p.global_position - p.global_basis.z * 0.8)
+	if item != null and p != null:
+		_drop_item(item, p.global_position - p.global_basis.z * 0.8)
 
 
 ## What `peer` can take from `target` with the T key: {prompt, time} or {}.
@@ -286,14 +302,14 @@ func get_take(target: String, peer: int) -> Dictionary:
 	if not is_active() or not target.begins_with("player:"):
 		return {}
 	var from := target.substr(7).to_int()
-	if from == peer or is_cuffed(peer) or _is_tied(peer) or _is_held(peer) or carried_bag(peer) != null:
+	if from == peer or is_cuffed(peer) or _is_tied(peer) or _is_held(peer) or carried_item(peer) != null:
 		return {}
 	if is_cuffed(from) or _is_tied(from):
 		return {}
-	var bag = carried_bag(from)
-	if bag == null:
+	var item = carried_item(from)
+	if item == null:
 		return {}
-	return {"prompt": "Take their loot ($%s)" % money(bag.value), "time": TAKE_TIME}
+	return {"prompt": "Take their %s" % item.describe(), "time": TAKE_TIME}
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -307,22 +323,23 @@ func request_take(from: int) -> void:
 		return
 	if _flat_dist(p.global_position, q.global_position) > INTERACT_RANGE:
 		return
-	var bag = carried_bag(from)
-	bag.carried_by = sender
-	print("[heist] %d took $%d from %d" % [sender, bag.value, from])
-	heist_event.emit("bag_taken", {"by": sender, "from": from, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
+	var item = carried_item(from)
+	item.carried_by = sender
+	print("[heist] %d took %s from %d" % [sender, item.describe(), from])
+	if item in _bags:
+		heist_event.emit("bag_taken", {"by": sender, "from": from, "bag": str(item.name), "kind": item.kind, "value": item.value})
 
 
-## Throw the bag you're carrying where you're looking. The host aims with the
+## Throw whatever you're carrying where you're looking. The host aims with the
 ## thrower's synced head (yaw from the body, pitch from Head) and simulates the
-## flight in loot_bag.gd. A thrown bag that lands in the green zone is *not*
+## flight in carryable.gd. A thrown bag that lands in the green zone is *not*
 ## secured: only carrying it in does that.
 @rpc("any_peer", "call_local", "reliable")
 func request_throw() -> void:
 	if not multiplayer.is_server() or not is_active():
 		return
 	var sender := _sender()
-	var bag = carried_bag(sender)
+	var bag = carried_item(sender)
 	var p := get_player(sender)
 	if bag == null or p == null:
 		return
@@ -333,7 +350,8 @@ func request_throw() -> void:
 	if head == null:
 		start += Vector3.UP * 1.5
 	bag.launch(start, forward * THROW_SPEED + Vector3.UP * THROW_LIFT)
-	heist_event.emit("bag_thrown", {"by": sender, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
+	if bag in _bags:
+		heist_event.emit("bag_thrown", {"by": sender, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
 
 
 # --- Host-only rule changes ------------------------------------------------------
@@ -372,22 +390,25 @@ func cuff(id: int) -> void:
 	if not multiplayer.is_server() or is_cuffed(id) or not is_active():
 		return
 	cuffed_ids.append(id)
-	var bag = carried_bag(id)
-	var p := get_player(id)
-	if bag != null and p != null:
-		_drop_bag(bag, p.global_position)
+	drop_item_of(id)
 	print("[heist] %d was caught" % id)
 	heist_event.emit("caught", {"id": id})
 
 
-## Host: `id` drops whatever loot they carry, where they stand (e.g. on being tied up).
-func drop_bag_of(id: int) -> void:
+## Host: `id` drops whatever they carry (loot or tool), where they stand
+## (e.g. on being tied up or caught).
+func drop_item_of(id: int) -> void:
 	if not multiplayer.is_server():
 		return
-	var bag = carried_bag(id)
+	var item = carried_item(id)
 	var p := get_player(id)
-	if bag != null and p != null:
-		_drop_bag(bag, p.global_position)
+	if item != null and p != null:
+		_drop_item(item, p.global_position)
+
+
+## Older name for drop_item_of(), kept for existing callers.
+func drop_bag_of(id: int) -> void:
+	drop_item_of(id)
 
 
 ## Host: STAGING -> CASING. Guards and cameras come alive, and roles get dealt
@@ -412,8 +433,8 @@ func reset_state() -> void:
 	alarm_reason = ""
 	result_text = ""
 	_secured_count = 0
-	for b in _bags:
-		b.reset()
+	for it in _items:
+		it.reset()
 	for g in _guards:
 		g.reset()
 	for c in _cameras:
@@ -454,14 +475,14 @@ func _physics_process(delta: float) -> void:
 			_end(State.FAILED, "The police arrived. The crew is busted.")
 			return
 
-	for bag in _bags:
-		if bag.carried_by == 0:
+	for item in _items:
+		if item.carried_by == 0:
 			continue
-		var p := get_player(bag.carried_by)
+		var p := get_player(item.carried_by)
 		if p == null:
-			_drop_bag(bag, bag.global_position)  # carrier disconnected
-		elif in_van_zone(p.global_position):
-			_secure(bag)
+			_drop_item(item, item.global_position)  # carrier disconnected
+		elif item in _bags and in_van_zone(p.global_position):
+			_secure(item)  # only loot is secured
 
 	# Everyone who isn't the saboteur is tied up or caught at the same time.
 	var saboteur := _saboteur()
@@ -518,9 +539,10 @@ func _is_held(id: int) -> bool:
 	return r != null and r.is_held(id)
 
 
-func _drop_bag(bag, pos: Vector3) -> void:
-	bag.carried_by = 0
-	bag.global_position = Vector3(pos.x, 0.25, pos.z)
+func _drop_item(item, pos: Vector3) -> void:
+	item.carried_by = 0
+	item.flying = false
+	item.global_position = Vector3(pos.x, 0.25, pos.z)
 
 
 func _secure(bag) -> void:
@@ -545,10 +567,19 @@ func _sender() -> int:
 	return id if id != 0 else multiplayer.get_unique_id()
 
 
-func _bag_by_name(n: String):
-	for b in _bags:
-		if b.name == n:
-			return b
+## The carryable an interaction target names: "item:<name>", or the older
+## alias "bag:<name>". Null for any other target.
+func _item_for_target(target: String):
+	var n := ""
+	if target.begins_with("item:"):
+		n = target.substr(5)
+	elif target.begins_with("bag:"):
+		n = target.substr(4)
+	else:
+		return null
+	for it in _items:
+		if it.name == n:
+			return it
 	return null
 
 
@@ -559,9 +590,9 @@ func _target_position(target: String):
 		return _panel.global_position
 	if target == "van":
 		return _van_door.global_position
-	if target.begins_with("bag:"):
-		var bag = _bag_by_name(target.substr(4))
-		return bag.global_position if bag != null else null
+	var item = _item_for_target(target)
+	if item != null:
+		return item.global_position
 	if target.begins_with("player:"):
 		var p := get_player(target.substr(7).to_int())
 		return p.global_position if p != null else null
@@ -708,6 +739,7 @@ func _build_level() -> void:
 		bag.position = loot[i][0]
 		add_child(bag)
 		_bags.append(bag)
+		_items.append(bag)
 
 
 func _add_guard(n: String, route: Array[Vector3]) -> void:
