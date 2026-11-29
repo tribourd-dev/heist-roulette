@@ -56,14 +56,34 @@ jobs:
           fi
           echo "version $VERSION, DSN $([ -n "$SENTRY_DSN" ] && echo set || echo not set)"
 
+      # Windows builds use our template with debug symbols (godot-templates.yml)
+      # instead of the stripped official one, so Sentry can read engine frames.
+      # Without that release (e.g. a fork) the official template is used.
+      - name: Use the Windows template with debug symbols
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/tpl" && cd "$RUNNER_TEMP/tpl"
+          if ! gh release download godot-templates-4.7.2 -R "$GITHUB_REPOSITORY" -p windows_release_x86_64.exe -p SHA256SUMS.txt; then
+            echo "::warning::godot-templates-4.7.2 release not found: Windows builds use the official (stripped) template"; exit 0
+          fi
+          grep windows_release_x86_64.exe SHA256SUMS.txt | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          # Point the release template of every Windows preset at it.
+          awk -v t="$RUNNER_TEMP/tpl/windows_release_x86_64.exe" '
+            /^\[preset\.[0-9]+\]$/ { win = 0 }
+            /^platform="Windows Desktop"$/ { win = 1 }
+            win && /^custom_template\/release=/ { $0 = "custom_template/release=\"" t "\"" }
+            { print }' export_presets.cfg > export_presets.tmp && mv export_presets.tmp export_presets.cfg
+          grep -n 'custom_template/release' export_presets.cfg
+
       - name: Export
         run: bash tools/export.sh
 
       # Native symbols for Sentry (#155): the Sentry SDK's own libraries and the
       # Linux release template (the official one keeps symtab + unwind info).
-      # The official Windows template is stripped (no debug id), so Windows engine
-      # frames stay unsymbolicated until we build our own templates with
-      # debug_symbols=yes. Skipped without the SENTRY_AUTH_TOKEN secret (forks).
+      # The Windows template's .pdb is uploaded once, by godot-templates.yml.
+      # Skipped without the SENTRY_AUTH_TOKEN secret (forks).
       - name: Upload debug symbols to Sentry
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

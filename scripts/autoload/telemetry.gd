@@ -57,6 +57,8 @@ func _ready() -> void:
 	refresh()
 	if crash_test:
 		_send_crash_test()
+	if args.native_crash_test:
+		_native_crash_test()
 
 
 # --- Pure rules (unit-tested) -------------------------------------------------------
@@ -204,6 +206,17 @@ func _send_crash_test() -> void:
 	var id = backend.capture(_scrubbed({"message": "Crash test from --crash-test", "level": "error",  # i18n-ignore
 		"tags": {"kind": "crash_test"}}))
 	print("[telemetry] crash test sent: ", id)
+
+
+## --native-crash-test: crash the engine itself (proves native crashes and
+## their uploaded debug symbols end to end, #155). Only while Sentry is running.
+func _native_crash_test() -> void:
+	if not _started:
+		print("[telemetry] native crash test: not running (needs --telemetry, a DSN and consent)")
+		return
+	print("[telemetry] native crash test: crashing in 2 s")
+	await get_tree().create_timer(2.0).timeout  # let the crash handler finish starting
+	OS.crash("Native crash test from --native-crash-test")  # i18n-ignore
 
 
 func _on_setting_changed(key: String) -> void:
