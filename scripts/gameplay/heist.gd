@@ -24,6 +24,7 @@ const NetUtil := preload("res://scripts/net_util.gd")
 const GuardScript := preload("res://scripts/gameplay/guard.gd")
 const LootScript := preload("res://scripts/gameplay/loot_bag.gd")
 const CameraScript := preload("res://scripts/gameplay/security_camera.gd")
+const TellerScript := preload("res://scripts/gameplay/teller.gd")
 
 const POLICE_TIME := 90.0
 const INTERACT_RANGE := 3.5
@@ -70,6 +71,7 @@ var _alarm_lights: Array[OmniLight3D] = []
 var _bags: Array = []
 var _guards: Array = []
 var _cameras: Array = []
+var _teller: Node3D
 var _materials := {}
 var _secured_count := 0
 var _time := 0.0
@@ -348,6 +350,24 @@ func raise_alarm(reason: String, by := 0) -> void:
 	heist_event.emit("alarm_raised", {"by": by})
 
 
+## The teller (teller.gd, #46): she opened the vault for `by`. Host only. This is
+## not "cracking" it: no vault_cracked event, so vault_cracker doesn't count it.
+func open_vault_by_teller(by: int) -> void:
+	if not multiplayer.is_server() or not is_active() or vault_open:
+		return
+	vault_open = true
+	print("[heist] the teller opened the vault")
+	heist_event.emit("vault_opened_by_teller", {"by": by})
+
+
+func get_teller() -> Node3D:
+	return _teller
+
+
+func vault_door_position() -> Vector3:
+	return _vault_door.global_position
+
+
 func cuff(id: int) -> void:
 	if not multiplayer.is_server() or is_cuffed(id) or not is_active():
 		return
@@ -398,6 +418,8 @@ func reset_state() -> void:
 		g.reset()
 	for c in _cameras:
 		c.reset()
+	if _teller:
+		_teller.reset()
 
 
 ## Host: reset everything and put every player back at the van, in STAGING.
@@ -663,6 +685,13 @@ func _build_level() -> void:
 	# Security cameras (position, facing yaw).
 	_add_camera("CamHall", Vector3(14.4, 3.0, -9.4), deg_to_rad(135))
 	_add_camera("CamVault", Vector3(-1.4, 3.0, -13.4), deg_to_rad(-90))
+
+	# The teller, behind the hall counter (#46).
+	_teller = TellerScript.new()
+	_teller.name = "Teller"
+	_teller.heist = self
+	_teller.position = Vector3(0, 0, -7.6)
+	add_child(_teller)
 
 	# Loot: the vault, plus two cash drawers on the office desks.
 	var loot := [

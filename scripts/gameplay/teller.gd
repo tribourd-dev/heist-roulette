@@ -1,0 +1,243 @@
+class_name Teller
+extends CharacterBody3D
+## The teller (van tools spec, #46): the dirty way into the vault.
+##
+## Passive behind the hall counter until someone grabs her (hold E). Grabbing is a
+## continuous hold like grabbing a player: request_action_start/end, timed and
+## checked on the host every tick. While held she follows the escort ~1.2 m
+## behind. With escort and teller both within VAULT_RANGE of the vault door, the
+## opening fills over OPEN_TIME on its own; letting go (or leaving) resets it.
+##
+## - The first grab of a heist raises the alarm (anonymous message, attributed to
+##   the grabber for objectives only) and emits teller_grabbed.
+## - She doesn't use the escort's hand slot, can't be tied, and guards ignore her.
+## - The level spawns her on every peer; the host simulates and syncs her.
+
+const NetUtil := preload("res://scripts/net_util.gd")
+
+const GRAB_TIME := 0.5
+const GRAB_RANGE := 2.0
+## Escort farther than this (ran off, got teleported): she's let go.
+const BREAK_RANGE := 4.0
+const FOLLOW_DISTANCE := 1.2
+const SPEED := 4.5
+const VAULT_RANGE := 2.5
+const OPEN_TIME := 20.0
+const ALARM_TEXT := "The teller hit the panic button!"
+
+# --- Synced (host -> everyone) ---------------------------------------------------
+## Peer escorting her, or 0.
+var escorted_by := 0
+## Vault opening progress, 0..1.
+var opening := 0.0
+## Peer mid-grab (before GRAB_TIME), or 0, and their progress 0..1. For the HUD.
+var grabbing_by := 0
+var grab_progress := 0.0
+
+## The level (heist.gd), set by whoever spawns her.
+var heist: Node
+
+# --- Host only ---------------------------------------------------------------------
+var _home := Vector3.ZERO
+var _grab_t := 0.0
+var _alarm_tripped := false
+
+
+func _ready() -> void:
+	add_to_group("interaction_providers")
+	_home = position
+	collision_layer = 2  # same as players: solid, and hit by the interact ray
+	collision_mask = 1
+	set_meta("interact_id", "teller")
+
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.7
+	shape.shape = capsule
+	shape.position.y = 0.85
+	add_child(shape)
+
+	var body := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.35
+	mesh.height = 1.7
+	body.mesh = mesh
+	body.position.y = 0.85
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.85, 0.85, 0.9)  # bank-uniform grey-white
+	body.material_override = mat
+	add_child(body)
+
+	var tag := Label3D.new()
+	tag.text = "TELLER"
+	tag.position.y = 2.0
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 64
+	tag.outline_size = 12
+	add_child(tag)
+
+	NetUtil.add_sync(self, [".:position", ".:rotation", ".:escorted_by", ".:opening",
+		".:grabbing_by", ".:grab_progress"])
+
+
+## Back behind the counter, nobody holding her, alarm trigger re-armed.
+func reset() -> void:
+	position = _home
+	rotation = Vector3.ZERO
+	velocity = Vector3.ZERO
+	_release()
+	_alarm_tripped = false
+
+
+# --- Interaction provider -----------------------------------------------------------
+
+func get_interaction(target: String, peer: int) -> Dictionary:
+	if target != "teller" or heist == null or not heist.is_active():
+		return {}
+	if escorted_by != 0 or (grabbing_by != 0 and grabbing_by != peer):
+		return {}
+	return {"prompt": "Grab the teller", "time": GRAB_TIME, "hold_action": "grab"}
+
+
+## The teller has no one-shot interactions (see hold_action).
+@rpc("any_peer", "call_local", "reliable")
+func request_interact(_target: String) -> void:
+	pass
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_action_start(kind: String, _target_id: int) -> void:
+	if multiplayer.is_server():
+		_start(_sender(), kind)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_action_end() -> void:
+	if multiplayer.is_server():
+		_end(_sender())
+
+
+## What the player who started a hold on her should see: {prompt, progress}, or
+## {} when it's over (refused, or she was let go). Safe on every peer.
+func hold_status(peer: int) -> Dictionary:
+	if escorted_by == peer:
+		if opening > 0.0:
+			return {"prompt": "The teller is opening the vault… keep holding E", "progress": opening}
+		return {"prompt": "Escorting the teller — bring her to the vault", "progress": 0.0}
+	if grabbing_by == peer:
+		return {"prompt": "Grabbing the teller…", "progress": grab_progress}
+	return {}
+
+
+# --- Host logic -----------------------------------------------------------------------
+
+func _start(peer: int, kind: String) -> void:
+	if kind != "grab" or get_interaction("teller", peer).is_empty():
+		return
+	grabbing_by = peer
+	grab_progress = 0.0
+	_grab_t = 0.0
+
+
+func _end(peer: int) -> void:
+	if peer == escorted_by or peer == grabbing_by:
+		_release()
+
+
+func _physics_process(delta: float) -> void:
+	if multiplayer.is_server():
+		_host_step(delta)
+
+
+func _host_step(delta: float) -> void:
+	if heist == null or not heist.is_active():
+		if escorted_by != 0 or grabbing_by != 0:
+			_release()
+		return
+	if grabbing_by != 0:
+		_step_grab(delta)
+	elif escorted_by != 0:
+		_step_escort(delta)
+
+
+func _step_grab(delta: float) -> void:
+	var grabber: Node3D = heist.get_player(grabbing_by)
+	if grabber == null or _flat_dist(grabber.global_position, global_position) > GRAB_RANGE:
+		_release()
+		return
+	_grab_t += delta
+	grab_progress = clampf(_grab_t / GRAB_TIME, 0.0, 1.0)
+	if _grab_t < GRAB_TIME:
+		return
+	escorted_by = grabbing_by
+	grabbing_by = 0
+	grab_progress = 0.0
+	if not _alarm_tripped:
+		_alarm_tripped = true
+		heist.raise_alarm(ALARM_TEXT, escorted_by)
+		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
+
+
+func _step_escort(delta: float) -> void:
+	var escort: Node3D = heist.get_player(escorted_by)
+	if escort == null or _escort_busy(escorted_by) \
+			or _flat_dist(escort.global_position, global_position) > BREAK_RANGE:
+		_release()
+		return
+	_follow(escort.global_position, delta)
+
+	var vault: Vector3 = heist.vault_door_position()
+	var both_near := _flat_dist(escort.global_position, vault) <= VAULT_RANGE \
+		and _flat_dist(global_position, vault) <= VAULT_RANGE
+	if heist.vault_open or not both_near:
+		opening = 0.0
+		return
+	opening = minf(1.0, opening + delta / OPEN_TIME)
+	if opening >= 1.0:
+		heist.open_vault_by_teller(escorted_by)
+		opening = 0.0
+
+
+## Walk toward a spot FOLLOW_DISTANCE short of the escort, facing them.
+func _follow(escort_pos: Vector3, delta: float) -> void:
+	var to_escort := Vector3(escort_pos.x - global_position.x, 0.0, escort_pos.z - global_position.z)
+	var gap := to_escort.length()
+	if gap <= FOLLOW_DISTANCE + 0.05:
+		velocity = Vector3.ZERO
+		return
+	var dir := to_escort / gap
+	var step := minf(SPEED * delta, gap - FOLLOW_DISTANCE)
+	rotation.y = atan2(-dir.x, -dir.z)
+	if is_inside_tree():
+		velocity = dir * (step / delta)
+		move_and_slide()
+		velocity = Vector3.ZERO
+	else:
+		global_position += dir * step
+
+
+## The escort can't keep holding E if they're held, tied or caught.
+func _escort_busy(id: int) -> bool:
+	if heist.is_cuffed(id):
+		return true
+	var restraints := get_tree().get_first_node_in_group("restraints")
+	return restraints != null and (restraints.is_held(id) or restraints.is_tied(id))
+
+
+func _release() -> void:
+	escorted_by = 0
+	grabbing_by = 0
+	grab_progress = 0.0
+	opening = 0.0
+	_grab_t = 0.0
+	velocity = Vector3.ZERO
+
+
+func _sender() -> int:
+	var id := multiplayer.get_remote_sender_id()
+	return id if id != 0 else multiplayer.get_unique_id()
+
+
+static func _flat_dist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
