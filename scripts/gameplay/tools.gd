@@ -1,0 +1,21 @@
+class_name Tools
+extends RefCounted
+## The van's tools (M4). Pure data: each tool opens one kind of obstacle; a
+## level decides which are needed (see docs/superpowers/specs/2026-11-28-van-tools-design.md).
+
+const DEFS := {
+	"drill": {"name": "Thermal drill", "color": Color(0.9, 0.45, 0.15)},
+	"laptop": {"name": "Laptop", "color": Color(0.25, 0.55, 0.95)},
+	"lockpicks": {"name": "Lockpicks", "color": Color(0.75, 0.75, 0.8)},
+	"bolt_cutters": {"name": "Bolt cutters", "color": Color(0.85, 0.2, 0.2)},
+	"glass_cutter": {"name": "Glass cutter", "color": Color(0.45, 0.9, 0.95)},
+	"jammer": {"name": "Signal jammer", "color": Color(0.6, 0.35, 0.85)},
+}
+
+
+static func name_of(id: String) -> String:
+	return DEFS.get(id, {}).get("name", id)
+
+
+static func color_of(id: String) -> Color:
+	return DEFS.get(id, {}).get("color", Color.WHITE)

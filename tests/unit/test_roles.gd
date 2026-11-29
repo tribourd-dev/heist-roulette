@@ -122,7 +122,7 @@ func test_reveal_with_no_deal_has_no_saboteur() -> void:
 # --- sabotage tasks -------------------------------------------------------------
 
 func test_bank_has_five_sabotage_tasks() -> void:
-	assert_eq(SabotageTasks.for_level("bank").size(), 5)
+	assert_eq(SabotageTasks.for_level("bank").size(), 7)  # 5 + the 2 tool tasks from the van tools spec (#42)
 
 
 func test_unknown_level_has_no_tasks() -> void:

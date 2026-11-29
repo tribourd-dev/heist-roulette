@@ -25,6 +25,16 @@ const GuardScript := preload("res://scripts/gameplay/guard.gd")
 const LootScript := preload("res://scripts/gameplay/loot_bag.gd")
 const CameraScript := preload("res://scripts/gameplay/security_camera.gd")
 const TellerScript := preload("res://scripts/gameplay/teller.gd")
+const ToolScript := preload("res://scripts/gameplay/tool_item.gd")
+
+## Tools in this level's van (M4). The bank carries all six; only some are
+## needed here (see docs/superpowers/specs/2026-11-28-van-tools-design.md).
+const VAN_TOOLS: Array[String] = ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer"]
+## The tool rack: a low table along the van's left side, by the back doors.
+const RACK_X := -2.0
+const RACK_Z0 := 5.4
+const RACK_STEP := 0.6
+const RACK_TOP := 0.75
 
 const POLICE_TIME := 90.0
 const INTERACT_RANGE := 3.5
@@ -69,7 +79,8 @@ var _panel: StaticBody3D
 var _van_door: Area3D
 var _alarm_lights: Array[OmniLight3D] = []
 var _bags: Array = []   # loot only
-var _items: Array = []  # everything carryable (loot now; tools in M4), see carryable.gd
+var _items: Array = []  # everything carryable (loot and tools), see carryable.gd
+var _tools: Array = []  # tool items on the van rack
 var _guards: Array = []
 var _cameras: Array = []
 var _teller: Node3D
@@ -190,6 +201,16 @@ func get_items() -> Array:
 	return _items
 
 
+func get_tools() -> Array:
+	return _tools
+
+
+## The id of the tool `peer` holds (a Tools.DEFS key), or "" if none.
+func carried_tool(peer: int) -> String:
+	var item = carried_item(peer)
+	return item.tool_id if item != null and item in _tools else ""
+
+
 func in_van_zone(pos: Vector3) -> bool:
 	return VAN_ZONE.has_point(pos + Vector3(0, 0.5, 0))
 
@@ -274,6 +295,8 @@ func request_interact(target: String) -> void:
 		item.carried_by = sender
 		if item in _bags:
 			heist_event.emit("bag_grabbed", {"by": sender, "bag": str(item.name), "kind": item.kind, "value": item.value})
+		elif item in _tools:
+			heist_event.emit("tool_picked", {"by": sender, "tool": item.tool_id})
 	elif target.begins_with("player:"):
 		var id := target.substr(7).to_int()
 		var i := cuffed_ids.find(id)
@@ -292,6 +315,7 @@ func request_drop() -> void:
 	var p := get_player(sender)
 	if item != null and p != null:
 		_drop_item(item, p.global_position - p.global_basis.z * 0.8)
+		_emit_tool_dropped(item, sender)
 
 
 ## What `peer` can take from `target` with the T key: {prompt, time} or {}.
@@ -404,6 +428,12 @@ func drop_item_of(id: int) -> void:
 	var p := get_player(id)
 	if item != null and p != null:
 		_drop_item(item, p.global_position)
+		_emit_tool_dropped(item, id)
+
+
+func _emit_tool_dropped(item, by: int) -> void:
+	if item in _tools:
+		heist_event.emit("tool_dropped", {"by": by, "tool": item.tool_id})
 
 
 ## Older name for drop_item_of(), kept for existing callers.
@@ -740,6 +770,22 @@ func _build_level() -> void:
 		add_child(bag)
 		_bags.append(bag)
 		_items.append(bag)
+
+	# The van's tool rack: a low table along the van's left side, by the back doors.
+	# (Inside the van body the tools couldn't be targeted.)
+	var rack_len := RACK_STEP * VAN_TOOLS.size()
+	var rack_center_z := RACK_Z0 + RACK_STEP * (VAN_TOOLS.size() - 1) / 2.0
+	_box(self, "ToolRack", Vector3(RACK_X, RACK_TOP / 2.0, rack_center_z),
+		Vector3(0.6, RACK_TOP, rack_len), Color(0.3, 0.3, 0.33))
+	for i in VAN_TOOLS.size():
+		var t = ToolScript.new()
+		t.name = "Tool_" + VAN_TOOLS[i]
+		t.heist = self
+		t.tool_id = VAN_TOOLS[i]
+		t.position = Vector3(RACK_X, RACK_TOP + 0.2, RACK_Z0 + RACK_STEP * i)
+		add_child(t)
+		_tools.append(t)
+		_items.append(t)
 
 
 func _add_guard(n: String, route: Array[Vector3]) -> void:
