@@ -311,7 +311,7 @@ msgid "EMP"
 msgstr "EMP"
 
 msgid "Earned in the training heist"
-msgstr ""
+msgstr "Im Trainingscoup verdient"
 
 msgid "Easy"
 msgstr "Leicht"
@@ -464,7 +464,7 @@ msgid "Grabbing…"
 msgstr "Du packst…"
 
 msgid "Graduate"
-msgstr ""
+msgstr "Absolvent"
 
 msgid "Graphics"
 msgstr "Grafik"
@@ -768,7 +768,7 @@ msgid "Not connected"
 msgstr "Nicht verbunden"
 
 msgid "Not now"
-msgstr ""
+msgstr "Nicht jetzt"
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr "Jetzt lös den Alarm aus: lass dich von der Kamera am Mast sehen."
@@ -853,16 +853,16 @@ msgid "Plain"
 msgstr "Schlicht"
 
 msgid "Play"
-msgstr ""
+msgstr "Spielen"
 
 msgid "Play again"
 msgstr "Nochmal spielen"
 
 msgid "Play the training heist? (about 10 minutes)"
-msgstr ""
+msgstr "Den Trainingscoup spielen? (etwa 10 Minuten)"
 
 msgid "Play the tutorial heist together (no bots)"
-msgstr ""
+msgstr "Den Tutorial-Coup zusammen spielen (ohne Bots)"
 
 msgid "Player"
 msgstr "Spieler"
@@ -1036,7 +1036,7 @@ msgid "Signal jammer"
 msgstr "Störsender"
 
 msgid "Skip tutorial"
-msgstr ""
+msgstr "Tutorial überspringen"
 
 msgid "Skull"
 msgstr "Totenkopf"
@@ -1204,7 +1204,7 @@ msgid "The teller hit the panic button!"
 msgstr "Der Kassierer hat den Panikknopf gedrückt!"
 
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
-msgstr ""
+msgstr "Der Trainingscoup, allein mit Bot-Crewmitgliedern (etwa 10 Minuten)"
 
 msgid "The van is right behind you."
 msgstr "Der Transporter steht direkt hinter dir."
@@ -1253,7 +1253,7 @@ msgid "Total: $%s   ·   +%d XP"
 msgstr "Gesamt: $%s   ·   +%d XP"
 
 msgid "Training heist"
-msgstr ""
+msgstr "Trainingscoup"
 
 msgid "Trip the count room lasers."
 msgstr "Löse die Laser im Zählraum aus."
@@ -1271,7 +1271,7 @@ msgid "Turn the security cameras back on after someone disables them."
 msgstr "Schalte die Überwachungskameras wieder ein, nachdem jemand sie ausgeschaltet hat."
 
 msgid "Tutorial"
-msgstr ""
+msgstr "Tutorial"
 
 msgid "Tutorial complete! Leave from the pause menu, or play again."
 msgstr "Tutorial abgeschlossen! Verlass es über das Pausenmenü oder spiel noch einmal."
@@ -1358,7 +1358,7 @@ msgid "Waste the EMP: throw it where it does nothing."
 msgstr "Verschwende den EMP: wirf ihn dorthin, wo er nichts bewirkt."
 
 msgid "Welcome to Heist Roulette"
-msgstr ""
+msgstr "Willkommen bei Heist Roulette"
 
 msgid "White"
 msgstr "Weiß"

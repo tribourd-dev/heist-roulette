@@ -311,7 +311,7 @@ msgid "EMP"
 msgstr "电磁脉冲"
 
 msgid "Earned in the training heist"
-msgstr ""
+msgstr "在训练行动中获得"
 
 msgid "Easy"
 msgstr "简单"
@@ -464,7 +464,7 @@ msgid "Grabbing…"
 msgstr "正在抓住…"
 
 msgid "Graduate"
-msgstr ""
+msgstr "毕业生"
 
 msgid "Graphics"
 msgstr "画面"
@@ -768,7 +768,7 @@ msgid "Not connected"
 msgstr "未连接"
 
 msgid "Not now"
-msgstr ""
+msgstr "以后再说"
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr "现在去触发警报：让杆子上的摄像头看到你。"
@@ -853,16 +853,16 @@ msgid "Plain"
 msgstr "朴素"
 
 msgid "Play"
-msgstr ""
+msgstr "开始"
 
 msgid "Play again"
 msgstr "再玩一次"
 
 msgid "Play the training heist? (about 10 minutes)"
-msgstr ""
+msgstr "要玩训练行动吗？（约 10 分钟）"
 
 msgid "Play the tutorial heist together (no bots)"
-msgstr ""
+msgstr "一起玩教程行动（没有机器人）"
 
 msgid "Player"
 msgstr "玩家"
@@ -1036,7 +1036,7 @@ msgid "Signal jammer"
 msgstr "信号干扰器"
 
 msgid "Skip tutorial"
-msgstr ""
+msgstr "跳过教程"
 
 msgid "Skull"
 msgstr "骷髅"
@@ -1204,7 +1204,7 @@ msgid "The teller hit the panic button!"
 msgstr "柜员按下了紧急按钮！"
 
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
-msgstr ""
+msgstr "训练行动：单人与机器人队友一起（约 10 分钟）"
 
 msgid "The van is right behind you."
 msgstr "货车就在你身后。"
@@ -1253,7 +1253,7 @@ msgid "Total: $%s   ·   +%d XP"
 msgstr "总计：$%s   ·   +%d 经验"
 
 msgid "Training heist"
-msgstr ""
+msgstr "训练行动"
 
 msgid "Trip the count room lasers."
 msgstr "触发点钞室的激光。"
@@ -1271,7 +1271,7 @@ msgid "Turn the security cameras back on after someone disables them."
 msgstr "有人关闭监控摄像头后，把它们重新打开。"
 
 msgid "Tutorial"
-msgstr ""
+msgstr "教程"
 
 msgid "Tutorial complete! Leave from the pause menu, or play again."
 msgstr "教程完成！从暂停菜单离开，或者再玩一次。"
@@ -1358,7 +1358,7 @@ msgid "Waste the EMP: throw it where it does nothing."
 msgstr "浪费电磁脉冲：把它扔到没用的地方。"
 
 msgid "Welcome to Heist Roulette"
-msgstr ""
+msgstr "欢迎来到 Heist Roulette"
 
 msgid "White"
 msgstr "白色"
