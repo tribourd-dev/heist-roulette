@@ -105,6 +105,16 @@ static func color_for_peer(id: int) -> Color:
 	return Color.from_hsv(fmod(id * 0.618034, 1.0), 0.65, 0.95)
 
 
+## The first out-of-reach target any provider with aim_target() offers, or "".
+static func first_aim_target(providers: Array, peer: int, eye: Vector3, forward: Vector3) -> String:
+	for p in providers:
+		if p.has_method("aim_target"):
+			var t: String = p.aim_target(peer, eye, forward)
+			if t != "":
+				return t
+	return ""
+
+
 ## The peer id a hold action targets: "player:<id>" -> id, anything else -> 0.
 static func hold_target_id(target: String) -> int:
 	return target.substr(7).to_int() if target.begins_with("player:") else 0
@@ -294,6 +304,11 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	var target := ""
 	if hit and hit.collider.has_meta("interact_id"):
 		target = hit.collider.get_meta("interact_id")
+	if target == "":
+		# Nothing in reach: a provider may offer something farther off (the jammer
+		# targets cameras 3 m up).
+		target = first_aim_target(get_tree().get_nodes_in_group("interaction_providers"),
+			name.to_int(), from, -_camera.global_basis.z)
 
 	_update_take(delta, target)
 
