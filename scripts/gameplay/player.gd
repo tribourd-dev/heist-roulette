@@ -84,7 +84,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	collision_layer = 2  # "players"
-	collision_mask = 1   # world
+	collision_mask = 1 | Prop.LAYER  # world, and props you can bump into (#229)
 	set_meta("interact_id", "player:" + name)
 	_heist = get_tree().get_first_node_in_group("heist")
 	_restraints = get_tree().get_first_node_in_group("restraints")

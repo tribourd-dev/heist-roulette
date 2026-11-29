@@ -45,7 +45,7 @@ func test_door_blocks_until_opened() -> void:
 	heist.request_interact("office_door")
 	await wait_process_frames(3)
 	assert_true(heist.office_door_open)
-	assert_eq(door.collision_layer, 0, "walk-through once open")
+	assert_eq(door.collision_layer & 1, 0, "walk-through once open (the swung panel only blocks sight, #229)")
 	heist.reset_state()
 	await wait_process_frames(3)
 	assert_false(heist.office_door_open, "Play again locks it again")

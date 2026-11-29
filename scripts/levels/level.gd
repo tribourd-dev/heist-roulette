@@ -40,6 +40,8 @@ var bags: Array = []
 var alarm_lights: Array[OmniLight3D] = []
 ## interact_id -> the node players aim at ("vault", "panel", "office_door", ...).
 var obstacles := {}
+## Props that can be knocked over (#229, Prop).
+var props: Array = []
 ## The pay phone (#186): civilians call the police from it. Null if none.
 var pay_phone: Node3D
 var van_door: Area3D
@@ -294,6 +296,32 @@ func _add_laser_grid(n: String, area: AABB) -> Node3D:
 	grid.area = area
 	add_child(grid)
 	return grid
+
+
+## A prop that can be knocked over (#229): `pos` is where it stands on the floor;
+## it falls towards `fall_yaw` (radians around y).
+func _add_prop(n: String, pos: Vector3, size: Vector3, color: Color, fall_yaw := 0.0) -> Prop:
+	var p := Prop.new()
+	p.name = n
+	p.size = size
+	p.fall_yaw = -fall_yaw if mirrored else fall_yaw
+	p.position = _m(pos + Vector3(0, size.y / 2.0, 0))
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	p.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	bm.material = _mat(color)
+	mesh.mesh = bm
+	mesh.name = "Mesh"
+	p.add_child(mesh)
+	p.heist = heist
+	add_child(p, true)
+	props.append(p)
+	return p
 
 
 func _add_alarm_light(pos: Vector3) -> void:
