@@ -1,0 +1,100 @@
+name: godot-templates
+
+# Builds our own Godot Windows release export template with debug symbols
+# (#155). The official Windows template is stripped, so Sentry can't read
+# engine frames from Windows crashes. This builds the same engine (4.7.2-stable,
+# commit ed1daf0bf) with MSVC and production=yes (no LTO: Godot never uses it
+# with MSVC), plus debug_symbols=yes. It publishes the .exe and .pdb as assets of the
+# `godot-templates-4.7.2` release, which export.yml downloads, and uploads the
+# .pdb to Sentry. Run it by hand once per engine version (about an hour):
+#   gh workflow run godot-templates.yml
+on:
+  workflow_dispatch:
+  push: # TEMPORARY: first run from the PR branch; remove before merging
+    branches: [155-symbol-upload]
+    paths: [.github/workflows/godot-templates.yml]
+
+permissions:
+  contents: write
+
+env:
+  GODOT_TAG: 4.7.2-stable
+  GODOT_SHA: ed1daf0bf001b61586d9930840f2f1394092c079
+  RELEASE_TAG: godot-templates-4.7.2
+  PYTHONIOENCODING: utf8
+
+jobs:
+  windows-template:
+    runs-on: windows-latest
+    timeout-minutes: 240
+    steps:
+      - name: Check out Godot ${{ env.GODOT_TAG }}
+        uses: actions/checkout@v4
+        with:
+          repository: godotengine/godot
+          ref: ${{ env.GODOT_SHA }}
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SCons (the version Godot's own CI uses)
+        run: python -m pip install scons==4.10.1
+
+      # The same optional SDKs Godot's own Windows CI downloads. Each is
+      # disabled if its download fails, so the build still finishes.
+      - name: Download Direct3D 12, ANGLE, WinRT and AccessKit components
+        id: sdks
+        shell: bash
+        run: |
+          try() { if python "./misc/scripts/$2"; then echo "$1=yes" >> "$GITHUB_OUTPUT"; else echo "::warning::$2 failed"; echo "$1=no" >> "$GITHUB_OUTPUT"; fi; }
+          try d3d12 install_d3d12_sdk_windows.py
+          try angle install_angle.py
+          try accesskit install_accesskit.py
+          python ./misc/scripts/install_winrt.py || echo "::warning::install_winrt.py failed"
+
+      - name: Build template_release with debug symbols
+        shell: bash
+        run: |
+          scons platform=windows target=template_release arch=x86_64 \
+            production=yes debug_symbols=yes separate_debug_symbols=yes \
+            d3d12=${{ steps.sdks.outputs.d3d12 }} angle=${{ steps.sdks.outputs.angle }} \
+            accesskit=${{ steps.sdks.outputs.accesskit }}
+          ls -la bin/
+
+      - name: Check the template runs and its symbols are usable
+        shell: bash
+        run: |
+          ./bin/godot.windows.template_release.x86_64.console.exe --version
+          npx -y @sentry/cli@3.8.2 debug-files check bin/godot.windows.template_release.x86_64.exe
+          npx -y @sentry/cli@3.8.2 debug-files check bin/godot.windows.template_release.x86_64.pdb
+
+      - name: Publish the template as release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd bin
+          cp godot.windows.template_release.x86_64.exe windows_release_x86_64.exe
+          cp godot.windows.template_release.x86_64.pdb windows_release_x86_64.pdb
+          sha256sum windows_release_x86_64.exe windows_release_x86_64.pdb > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+              --title "Godot 4.7.2 Windows template with debug symbols" \
+              --notes "Built by godot-templates.yml from godotengine/godot@$GODOT_SHA (production=yes, debug_symbols=yes, MSVC). Used by export.yml for Windows builds (#155)."
+          gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber \
+            windows_release_x86_64.exe windows_release_x86_64.pdb SHA256SUMS.txt
+
+      - name: Upload the symbols to Sentry
+        shell: bash
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: wiley-swikit
+          SENTRY_PROJECT: heist-roulette
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then echo "SENTRY_AUTH_TOKEN not set: skipping"; exit 0; fi
+          npx -y @sentry/cli@3.8.2 debug-files upload \
+            bin/godot.windows.template_release.x86_64.exe \
+            bin/godot.windows.template_release.x86_64.pdb
