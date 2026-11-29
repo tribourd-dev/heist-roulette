@@ -55,6 +55,7 @@ The same branch rules as `main` apply: PRs only, CI green, never force-push.
 - [ ] A save from the previous release loads and keeps rank, cash and unlocks.
 - [ ] Every language (#96) shows no missing or overflowing text on the main menu, HUD, role card, results and settings.
 - [ ] No P0 or P1 bugs open against the release (`gh issue list --label bug --search "P0 OR P1"`).
+- [ ] The hotfix process (`docs/release/hotfix.md`) has been rehearsed once on an RC, including a rollback.
 
 ### Online (Network)
 
