@@ -33,7 +33,7 @@ Click into the window, then:
 | Mouse | Look |
 | Shift | Sprint (not while carrying loot) |
 | Space | Jump (not while carrying loot) |
-| **E (hold)** | Use: pick up a tool or loot, crack the vault (drill), work the security panel (laptop), open the office door (lockpicks, or break it loudly), grab and escort the teller (keep holding), free a caught teammate, leave in the van |
+| **E (hold)** | Use: pick up a tool or loot, crack the vault (drill), work the security panel (laptop), open the office door (lockpicks, or break it loudly), jam a camera (jammer), grab and escort the teller (keep holding), free a caught teammate, leave in the van |
 | **G** | Drop what you're holding (a tool or loot: one hand) |
 | **Q** | Throw what you're holding where you're looking (it lands as a dropped bag; landing in the green zone doesn't secure it) |
 | **T (hold)** | Take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
@@ -44,7 +44,7 @@ Click into the window, then:
 
 Everyone starts **staging at the van**: guards are idle until the host holds E on the van to **start the heist** (Play again brings everyone back to the van). Before starting, grab what the job needs from the **tool rack** by the van's back doors. The brief on the van's side lists it. You have one hand, so a tool *or* a loot bag. Then sneak in the back door:
 - The **office door** (west) is locked. **Lockpicks** open it quietly; without them you can break it, but nearby guards hear that and come to look.
-- In the office, use the **laptop** on the **security panel** to kill the cameras.
+- In the office, use the **laptop** on the **security panel** to kill the cameras. Or aim the **signal jammer** at one camera to blind it for 30 s.
 - The **thermal drill** cracks the **vault** (north-east, 6 s hold). No drill? **Grab the teller** behind the counter and walk her to the vault door. She opens it in 20 s, but grabbing her trips the alarm.
 - Carry the loot bags out to the **green zone** behind the van. Hold E on the van's back door to leave — everyone standing in the green zone escapes.
 
