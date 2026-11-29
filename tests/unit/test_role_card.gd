@@ -32,7 +32,7 @@ func test_saboteur_card() -> void:
 
 func test_secret_lines_for_crew() -> void:
 	var lines := RoleCardScript.secret_lines("crew", "vault_cracker", PackedStringArray())
-	assert_eq(lines, PackedStringArray(["YOUR OBJECTIVE", Objectives.get_def("vault_cracker").text]))
+	assert_eq(lines, PackedStringArray(["YOUR OBJECTIVE (LOYAL)", Objectives.get_def("vault_cracker").text]))
 
 
 func test_secret_lines_for_saboteur() -> void:

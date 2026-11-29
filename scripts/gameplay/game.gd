@@ -198,7 +198,7 @@ func _process(delta: float) -> void:
 ## Our own role for this heist (only ever ours: Roles sends it by rpc_id).
 func _on_role_received(role: String, objective_id: String, task_lines: PackedStringArray) -> void:
 	_role_card.show_role(role, objective_id)
-	var card := RoleCard.card_for(role, objective_id)
+	var card := RoleCard.card_for(role, objective_id, Palette.enabled())
 	_hud.set_secret(RoleCard.secret_lines(role, objective_id, task_lines), card.color)
 
 

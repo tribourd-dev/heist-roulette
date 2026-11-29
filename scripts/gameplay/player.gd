@@ -53,6 +53,8 @@ var _active_hold := {}
 var _take_hold := 0.0
 var _take_target := ""
 var _take_need_release := false
+## Hold-to-toggle (#94): action -> latched on.
+var _latched := {}
 var _take_prompt := ""
 var _take_progress := 0.0
 
@@ -340,10 +342,10 @@ func _process(_delta: float) -> void:
 	var id := name.to_int()
 	if _is_tied(id):
 		_label.text = "TIED — hold E to untie"
-		_label.modulate = Color(1, 0.3, 0.3)
+		_label.modulate = Palette.danger(Palette.enabled())
 	elif _heist != null and _heist.is_cuffed(id):
 		_label.text = "CAUGHT — hold E to free"
-		_label.modulate = Color(1, 0.3, 0.3)
+		_label.modulate = Palette.danger(Palette.enabled())
 	elif _is_held(id):
 		_label.text = display_name() + rank_tag() + " (grabbed)"
 		_label.modulate = Color(1, 0.7, 0.3)
@@ -456,7 +458,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	interact_progress = 0.0
 	_take_prompt = ""
 	_take_progress = 0.0
-	var e_down := Input.is_action_pressed("interact")
+	var e_down := _held("interact")
 
 	# A restraint action we started lasts while E is held; the host checks range and rules.
 	if not _active_hold.is_empty():
@@ -496,6 +498,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if idx < 0:
 		_hold = 0.0
 		_hold_target = ""
+		_unlatch("interact")  # toggle mode: looking away lets go
 		if not e_down:
 			_need_release = false
 		return
@@ -505,8 +508,9 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		# Just a hint (e.g. "Secure some loot first"): nothing to hold E for.
 		interact_prompt = info.prompt
 		_hold = 0.0
+		_unlatch("interact")
 		return
-	interact_prompt = "Hold E — " + info.prompt
+	interact_prompt = _hold_word() + " E — " + info.prompt
 	if info.has("hint"):  # e.g. the office door: "Needs lockpicks to open quietly"
 		interact_prompt += "\n" + info.hint
 
@@ -535,18 +539,20 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		provider.request_interact.rpc_id(1, target)
 		_hold = 0.0
 		_need_release = true
+		_unlatch("interact")
 
 
 ## Hold T on a teammate who carries loot to take it (host: heist.get_take/request_take).
 func _update_take(delta: float, target: String) -> void:
 	var info: Dictionary = _heist.get_take(target, name.to_int()) if target != "" else {}
-	var t_down := Input.is_action_pressed("take")
+	var t_down := _held("take")
 	if info.is_empty():
 		_take_hold = 0.0
+		_unlatch("take")
 		if not t_down:
 			_take_need_release = false
 		return
-	_take_prompt = "Hold T — " + info.prompt
+	_take_prompt = _hold_word() + " T — " + info.prompt
 	if target != _take_target:
 		_take_hold = 0.0
 		_take_target = target
@@ -560,6 +566,31 @@ func _update_take(delta: float, target: String) -> void:
 		_heist.request_take_target.rpc_id(1, target)
 		_take_hold = 0.0
 		_take_need_release = true
+		_unlatch("take")
+
+
+## Pure: hold-to-toggle (#94). A press flips "holding"; no press keeps it.
+static func toggle_hold(latched: bool, pressed_now: bool) -> bool:
+	return not latched if pressed_now else latched
+
+
+## Whether `action` counts as held: the button itself, or with the hold-to-toggle
+## setting, latched on by one press and off by the next (or by _unlatch).
+func _held(action: String) -> bool:
+	if not Settings.get_value("hold_to_toggle"):
+		_latched.erase(action)
+		return Input.is_action_pressed(action)
+	_latched[action] = toggle_hold(_latched.get(action, false), Input.is_action_just_pressed(action))
+	return _latched[action]
+
+
+## Let go of a toggled hold (it finished, or there's nothing to hold for).
+func _unlatch(action: String) -> void:
+	_latched.erase(action)
+
+
+func _hold_word() -> String:
+	return "Press" if Settings.get_value("hold_to_toggle") else "Hold"
 
 
 ## HUD text and bar while holding E on a grab/tie/untie, from the host's synced progress.

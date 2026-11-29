@@ -9,8 +9,8 @@ extends ColorRect
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-const GREEN := Color(0.4, 1, 0.5)
-const RED := Color(1, 0.35, 0.35)
+const GREEN := Palette.NORMAL_GOOD
+const RED := Palette.NORMAL_DANGER
 
 signal play_again_pressed
 signal leave_pressed
@@ -66,7 +66,7 @@ func _ready() -> void:
 ## Show the panel. Only the host gets the Play again button.
 func show_result(success: bool, is_host: bool) -> void:
 	_title.text = "HEIST COMPLETE" if success else "HEIST FAILED"
-	_title.modulate = GREEN if success else RED
+	_title.modulate = Palette.good(Palette.enabled()) if success else Palette.danger(Palette.enabled())
 	_apply_reveal_title()
 	_play_again.visible = is_host
 	_waiting.visible = not is_host
@@ -163,17 +163,17 @@ static func player_status(escaped: bool, caught: bool, tied: bool, van_left: boo
 
 
 ## {text, color} for the winner, or {} to keep the heist's own title ("none").
-static func title_for(winner: String) -> Dictionary:
+static func title_for(winner: String, colorblind := false) -> Dictionary:
 	match winner:
 		"crew":
-			return {"text": "CREW WINS", "color": GREEN}
+			return {"text": "CREW WINS", "color": Palette.good(colorblind)}
 		"saboteur":
-			return {"text": "SABOTEUR WINS", "color": RED}
+			return {"text": "SABOTEUR WINS", "color": Palette.danger(colorblind)}
 	return {}
 
 
 func _apply_reveal_title() -> void:
-	var t := title_for(_reveal.get("winner", "none"))
+	var t := title_for(_reveal.get("winner", "none"), Palette.enabled())
 	if not t.is_empty():
 		_title.text = t.text
 		_title.modulate = t.color
