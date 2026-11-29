@@ -81,6 +81,8 @@ func _on_session_started() -> void:
 	if multiplayer.is_server():
 		_heist.reset_state()
 		_spawn_player(1)
+		if Network.dev_start_heist:
+			_heist.start_heist()
 		if Network.dev_heist_run:
 			_dev_heist_run()
 	_apply_mouse()
@@ -134,7 +136,13 @@ func _process(delta: float) -> void:
 		"Hosting" if multiplayer.is_server() else "Connected",
 		_players.get_child_count(), Network.MAX_PLAYERS,
 	])
-	_hud.set_banner(_banner_text(my_id) if _heist.is_active() else "", _heist.is_alarm())
+	var banner := ""
+	if _heist.is_staging():
+		banner = "STAGING — %d/%d crew at the van" % [_players.get_child_count(), Network.MAX_PLAYERS]
+		banner += "\nHold E on the van to start the heist" if multiplayer.is_server() else "\nWaiting for the host to start the heist"
+	elif _heist.is_active():
+		banner = _banner_text(my_id)
+	_hud.set_banner(banner, _heist.is_alarm())
 	if me:
 		_hud.set_prompt(me.interact_prompt, me.interact_progress)
 	else:

@@ -98,15 +98,16 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var id := name.to_int()
-	var heist_running: bool = _heist == null or _heist.is_active()
+	# Moving is allowed in staging (walk around the van) and during the heist.
+	var may_move: bool = _heist == null or _heist.can_move()
 	var caught: bool = _heist != null and _heist.is_cuffed(id)
 	var carrying: bool = _heist != null and _heist.carried_bag(id) != null
-	var controls_active := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and heist_running and not caught
+	var controls_active := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and may_move and not caught
 
 	var input := Vector2.ZERO
 	if controls_active:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if Network.dev_bot and heist_running and not caught:
+	if Network.dev_bot and may_move and not caught:
 		_bot_time += delta
 		rotation.y = _bot_time * 0.8  # turn slowly while walking forward
 		input = Vector2(0, -1)
