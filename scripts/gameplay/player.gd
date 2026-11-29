@@ -711,6 +711,8 @@ func _update_take(delta: float, target: String) -> void:
 		_take_need_release = false
 		_take_hold = 0.0
 	elif not _take_need_release:
+		if _take_hold <= 0.0:
+			_heist.request_take_start.rpc_id(1, target)  # the host times it (K15)
 		_take_hold += delta
 	_take_progress = clampf(_take_hold / info.time, 0.0, 1.0)
 	if _take_hold >= info.time:

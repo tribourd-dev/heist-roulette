@@ -11,10 +11,10 @@ All of them share these properties:
 | RPC | Client sends | Host checks |
 |---|---|---|
 | `heist.request_interact(target)` | a target id | the offer for that sender; flat range ≤ `INTERACT_RANGE` + 1; **a host-timed hold** (`hold_ok`) |
-| `heist.request_hold_start(target)` | the target a hold began on (K15) | records sender + time (`HoldGate`); target length ≤ 128 |
+| `heist.request_hold_start(target)` / `request_take_start(target)` | the target an E / T hold began on (K15) | the sender has a body; target length ≤ 128; records sender, time and position (`HoldGate`) |
 | `heist.request_mask_up()` | — | heist active; sender is in `unmasked_ids` |
 | `heist.request_drop()` | — | the sender's own carried item or drag only |
-| `heist.request_take(from)` / `request_take_target(target)` | a peer id / target | `get_take` offer; both bodies within `INTERACT_RANGE` |
+| `heist.request_take_target(target)` | a target | the `get_take` / drag offer; both bodies within `INTERACT_RANGE`; **host-timed T hold** (the untimed `request_take(from)` was removed) |
 | `heist.request_throw()` | — | heist active; `can_act`; the sender's own carried item |
 | `heist._level_built(id)` | a level id | `id == level_id`, so stale acks are ignored |
 | `obstacle.request_interact(target)` | a target id | the offer; range ≤ `INTERACT_RANGE` + 1; **host-timed hold** |
@@ -25,7 +25,7 @@ All of them share these properties:
 | `hostages / teller / restraints .request_action_start(kind, id)` | a hold kind | the kind must match the host's own offer; reach; the action is **timed on the host** and re-checked every tick |
 | `takedowns / weapons .request_action_start(target)` | a target | `get_takedown` for that sender; **timed on the host**, re-checked every tick; cooldowns and charges on the host |
 | `… .request_action_end()` | — | ends only the sender's own action |
-| `restraints.request_struggle_tap()` | — | the sender is held; **at most 15 counted taps per second** (K15) |
+| `restraints.request_struggle_tap()` | — | the sender is held; **a token bucket: 15 taps a second, bursts of 4** (K15) |
 | `restraints.request_interact` | — | does nothing |
 | `tutorial.request_skip()` | — | `can_skip` (shown after `SKIP_AFTER`) |
 
@@ -35,11 +35,15 @@ All of them share these properties:
 
 How it works now:
 - The client also sends `request_hold_start(target)` the moment a hold begins.
-- The host (`HoldGate`, `heist.hold_ok`) only accepts the finished request when at least the hold's `time` has passed since that start, minus `HoldGate.SLACK` (0.35 s) for jitter.
-- One start allows one use.
+- The host (`HoldGate`, `heist.hold_ok`) only accepts the finished request when at least the hold's `time` has passed since that start, minus slack for jitter or a late start packet: a quarter of the hold, at least `HoldGate.SLACK` (0.35 s).
+- The start must be recent (within `MAX_AGE`, 30 s, past the hold), and the player must still be within `MOVE_LIMIT` (2 m) of where they started. So a hold can't be "charged" at spawn, or started across the map.
+- One start allows one use. Starts are cleared on Play again (`reset_state`) and when the player leaves.
+- "Hold T" (take a teammate's bag, drag a tied person) works the same way with its own table (`request_take_start`), so an E hold can't pay for a T action.
 - The host's own player and tutorial bots aren't timed: the host is the authority anyway, and the scripted dev runs rely on it.
 
-**Cost:** jitter worse than 0.35 s between the two messages can refuse an honest hold. The player simply holds again.
+**Cost:** a start packet delayed by more than the slack can refuse an honest hold. The player simply holds again.
+
+**Limit:** very short holds are barely timed. With the 0.35 s minimum slack, picking up (0.35 s) is effectively instant, and the van alarm (0.75 s) or a drag (0.5 s) save well under half a second. That's accepted: skipping them gains nothing meaningful.
 
 **Verified:**
 - `test_rpc_validation.gd`;
