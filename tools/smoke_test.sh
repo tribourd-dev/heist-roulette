@@ -31,7 +31,11 @@ if grep -q "Couldn't create an ENet host" "$host_log"; then
 	exit 1
 fi
 
-run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --join --bot --log --quit-after=10 \
+# The bot spawns on the street east of the bank (--start-at=25,12) and circles
+# there, out of every guard's sight. Inside the bank a guard catches it within
+# ~2 s and it stops moving, which would make the movement check a race.
+# If the level changes, pick another spot no guard or camera can see.
+run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --join --bot --start-at=25,12 --log --quit-after=10 \
 	> "$client_log" 2>&1
 wait "$host_pid" 2>/dev/null
 
