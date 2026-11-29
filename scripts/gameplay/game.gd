@@ -209,7 +209,8 @@ func _process(delta: float) -> void:
 					my_id, p.name, p.position.x, p.position.z, rad_to_deg(p.rotation.y),
 					HeistScript.State.keys()[_heist.state], _heist.level.level_id(), p.get("public_profile")])
 			for g: Node3D in _heist.level.guards:
-				print("[guard] me=%d %s at (%.2f, %.2f)" % [my_id, g.name, g.position.x, g.position.z])
+				print("[guard] me=%d %s at (%.2f, %.2f) %s sus=%.2f" % [my_id, g.name, g.position.x, g.position.z,
+					g.activity() if multiplayer.is_server() else "", g.suspicion])
 
 
 ## Our own role for this heist (only ever ours: Roles sends it by rpc_id).
