@@ -22,6 +22,7 @@ const DEFS := {
 	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
 	"held_items": {"timeout": 180.0, "about": "Bank van rack: the generated tool models on the rack, then each tool taken in turn shows in the corner of the view (#262)"},  # i18n-ignore
 	"holdup_lines": {"timeout": 150.0, "about": "Bank: pistol from the van, aim down sights (RMB), pick hold-up lines with the wheel and number keys and say them with F; a crowd line; walk with me; then the taser aimed and fired with LMB (#267)"},  # i18n-ignore
+	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -61,6 +62,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _loud_fail(r)
 		"random_input":
 			await _random_input(r)
+		"heist_start_hud":
+			await _heist_start_hud(r)
 		"held_items":
 			await _held_items(r)
 		"holdup_lines":
@@ -859,6 +862,41 @@ static func _play_again(r: ScenarioRunner) -> void:
 	r.check("back in staging after Play again", true, back)
 	var respawned := await r.wait_for(func() -> bool: return r.player() != null, 3.0)
 	r.check("player respawned", true, respawned)
+
+
+static func _heist_start_hud(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	var t0 := Time.get_ticks_msec()
+	var card: RoleCard = r.game.get_node("UI/RoleCard")
+	var hud: Hud = r.game.get_node("UI/Hud")
+	var ui: Node = r.game.get_node("UI")
+	var got_role := await r.wait_for(func() -> bool: return card.is_showing(), 3.0)
+	r.check("the role card is up", true, got_role)
+	r.check("the corner waits for the card", false, hud.is_secret_visible())
+	r.check("holding E at the van counted as using it", true, HudDeclutter.used.has("interact"))
+	var status: String = hud._status.text
+	r.check("the status line no longer hints E", false, status.contains(Glyphs.fill(I18n.t("{interact} use"))))
+	r.note("status: %s" % status)
+	await r.shot("card")
+	await r.wait(RoleCard.SPIN_TIME + 0.2)
+	await r.tap("fire")  # the first interaction (a click)
+	var gone := await r.wait_for(func() -> bool: return not card.is_showing(), 1.0)
+	r.check("the first shot collapses the card", true, gone)
+	r.check("the corner appears as it lands", true, hud.is_secret_visible())
+	await r.wait(maxf(0.0, 10.0 - (Time.get_ticks_msec() - t0) / 1000.0))
+	var blocks := HudDeclutter.visible_blocks(ui)
+	r.note("text blocks at 10 s: %d" % blocks)
+	r.check("at most 4 text blocks 10 s in", true, blocks <= 4)
+	await r.shot("ten_seconds")
+	await r.tap("toggle_secret")
+	r.check("Tab hides the corner", false, hud.is_secret_visible())
+	await r.tap("toggle_secret")
+	r.check("Tab shows it again", true, hud.is_secret_visible())
+	var back := await r.wait_for(func() -> bool: return card.is_showing(), 0.5)
+	r.check("...and recalls the card", true, back)
 
 
 static func _pause_settings(r: ScenarioRunner) -> void:

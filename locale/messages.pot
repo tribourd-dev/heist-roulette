@@ -17,11 +17,6 @@ msgstr ""
 msgid "%s  ·  %d/%d crew"
 msgstr ""
 
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
-msgstr ""
-
 #: scripts/gameplay/planning.gd
 #, c-format
 msgid "%s %s (%d%%)\n%s"
@@ -4474,6 +4469,14 @@ msgstr ""
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
 msgstr ""
 
+#: scripts/ui/role_card.gd
+msgid "Your sabotage tasks are bottom left"
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "Your secret objective is bottom left"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Your walk is heard 1.5 m away instead of 3 m"
 msgstr ""
@@ -4879,8 +4882,32 @@ msgstr ""
 msgid "yard gate"
 msgstr ""
 
+#: scripts/ui/hud_declutter.gd
+msgid "{crouch} crouch"
+msgstr ""
+
+#: scripts/ui/hud_declutter.gd
+msgid "{drop} drop"
+msgstr ""
+
+#: scripts/ui/hud_declutter.gd
+msgid "{interact} use"
+msgstr ""
+
+#: scripts/ui/hud_declutter.gd
+msgid "{pause} pause"
+msgstr ""
+
+#: scripts/ui/hud_declutter.gd
+msgid "{sprint} sprint"
+msgstr ""
+
 #: scripts/ui/hud.gd
 msgid "{takedown}/{fire} say · {line_next} next · 1-9"
+msgstr ""
+
+#: scripts/ui/hud_declutter.gd
+msgid "{throw} throw"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd

@@ -30,6 +30,11 @@ var _last_state := -1
 ## after the heist starts, then the line shortens to who's hosting and the crew.
 const CONTROL_HINTS_MS := 20000
 var _hints_until_ms := 0
+## #278: the stats block's text when this heist started (hidden until it
+## changes), the language it was in, and whether it has shown (then it stays).
+var _stats_start := ""
+var _stats_locale := ""
+var _stats_revealed := false
 var _log_timer := 0.0
 
 
@@ -52,6 +57,8 @@ func _ready() -> void:
 		roles.reveal_received.connect(_results.set_reveal)
 		roles.payout_received.connect(_results.set_payout)
 	_spectator_cam.players_root = _players
+	_role_card.collapsed.connect(_hud.reveal_secret)
+	add_child(HudDeclutter.new())  # tracks which keys were used (#278)
 	Network.apply_dev_args()
 	if Network.dev_perf > 0.0:
 		PerfProbe.start(self, Network.dev_perf)  # (#97)
@@ -89,7 +96,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_paused(not _pause.visible)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("toggle_secret"):
-		_hud.toggle_secret()
+		if _hud.toggle_secret():
+			_role_card.recall()  # showing the corner again recalls the card (#278)
+		elif _role_card.is_showing():
+			_role_card.collapse_now()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and not _pause.visible \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -203,15 +213,18 @@ func _process(delta: float) -> void:
 	if _heist.state != _last_state:
 		if hints_restart(_last_state, _heist.state):
 			_hints_until_ms = Time.get_ticks_msec() + CONTROL_HINTS_MS
+			_stats_start = ""
+			_stats_revealed = false
 		_on_heist_state_changed(_heist.state)
 
 	var who := tr("Hosting") if multiplayer.is_server() else tr("Connected")
+	var status := tr("%s  ·  %d/%d crew") % [who, _players.get_child_count(), Network.MAX_PLAYERS]
 	if status_shows_hints(_heist.state, Time.get_ticks_msec(), _hints_until_ms):
-		_hud.set_status(Glyphs.fill(tr("%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause")) % [
-			who, _players.get_child_count(), Network.MAX_PLAYERS,
-		])
-	else:
-		_hud.set_status(tr("%s  ·  %d/%d crew") % [who, _players.get_child_count(), Network.MAX_PLAYERS])
+		var keys := HudDeclutter.hints({"holding": _heist.carried_item(my_id) != null,
+			"staging": _heist.is_staging()}, HudDeclutter.used)
+		if not keys.is_empty():
+			status += "  ·  " + HudDeclutter.hint_text(keys)  # at most 3, until used (#278)
+	_hud.set_status(status)
 	var banner := ""
 	if _session.is_spectator(my_id):
 		var watching: Node = _players.get_node_or_null(str(_spectator_cam.target()))
@@ -222,7 +235,12 @@ func _process(delta: float) -> void:
 	elif _heist.is_active():
 		banner = _banner_text(my_id)
 	_hud.set_banner(banner, _heist.is_alarm())
-	_hud.set_stats(_stats_text() if _heist.is_active() and not _session.is_spectator(my_id) else "")
+	var stats := _stats_text() if _heist.is_active() and not _session.is_spectator(my_id) else ""
+	if _stats_start == "" or _stats_locale != TranslationServer.get_locale():
+		_stats_start = stats  # a language change re-reads the start, it's no change
+		_stats_locale = TranslationServer.get_locale()
+	_stats_revealed = HudDeclutter.stats_shown(stats, _stats_start, _heist.is_alarm(), _stats_revealed)
+	_hud.set_stats(stats if _stats_revealed else "")
 	if me:
 		_hud.set_prompt(me.interact_prompt, me.interact_progress)
 		_hud.set_gauge(me.interact_gauge)
@@ -251,7 +269,7 @@ func _process(delta: float) -> void:
 func _on_role_received(role: String, objective_id: String, task_lines: PackedStringArray) -> void:
 	_role_card.show_role(role, objective_id)
 	var card := RoleCard.card_for(role, objective_id, Palette.enabled())
-	_hud.set_secret(RoleCard.secret_lines(role, objective_id, task_lines), card.color)
+	_hud.set_secret(RoleCard.secret_lines(role, objective_id, task_lines), card.color, _role_card.is_showing())
 
 
 ## Pure (K3, #73): whether the status line still lists the keys.
@@ -282,6 +300,7 @@ func _on_heist_state_changed(new_state: int) -> void:
 					_spawn_player(id)
 	if ended:
 		_role_card.hide_card()  # never over the results
+		_hud.reveal_secret()  # the card didn't land: don't leave the corner held
 		_pause.hide()
 		_results.show_result(new_state == HeistScript.State.ESCAPED, multiplayer.is_server())
 	else:

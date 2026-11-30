@@ -1,9 +1,15 @@
 class_name RoleCard
 extends Control
 ## Start-of-heist role card. A short CREW / SABOTEUR "roulette" spin, then your
-## role (plus your objective if you're crew), then it fades away. Every player
-## gets one, so getting a card gives nothing away. Roles.role_received drives it
-## (see game.gd). The text helpers are pure and unit-tested.
+## role and where your secret objective is, then it shrinks into the secret
+## corner (bottom left), which appears as it lands (#278). The first
+## interaction collapses it early; showing the corner again with its key
+## recalls it. It never repeats the objective itself (the corner has it). Every
+## player gets one, so getting a card gives nothing away. Roles.role_received
+## drives it (see game.gd). The text helpers are pure and unit-tested.
+
+## The card finished shrinking into the corner (game.gd reveals the corner).
+signal collapsed
 
 const COLOR_CREW := Color(0.85, 0.9, 1.0)
 const COLOR_LOYAL := Palette.NORMAL_GOOD
@@ -20,10 +26,15 @@ const SABOTEUR_TITLE := "You are the SABOTEUR — get the alarm tripped, then ru
 const BAND_BOTTOM := -90.0
 const BAND_HALF_WIDTH := 400.0  # K1 (#73): narrower than the old 520
 const BAND_PAD := 24.0
-const SCREEN_MARGIN := 8.0
+## Kept clear at the top: the status line and the banner's first line (#278:
+## at UI scale 1.5 the card used to cover the banner).
+const TOP_CLEAR := 72.0
 const SPIN_TIME := 1.5   # the roulette flicker
-const SHOW_TIME := 5.0   # total time on screen
-const FADE_TIME := 0.5
+const SHOW_TIME := 6.0   # total time on screen before it shrinks away
+const COLLAPSE_TIME := 0.35  # shrinking into the corner
+const RECALL_TIME := 3.0  # on screen when recalled (no spin)
+## Gameplay actions whose first press collapses the card early (after the spin).
+const COLLAPSE_ACTIONS := ["interact", "take", "fire", "aim", "takedown", "mask", "drop", "throw"]
 
 var _band: Panel
 var _box: VBoxContainer
@@ -32,7 +43,9 @@ var _title: Label
 var _objective: Label
 var _card := {}
 var _role := ""
+var _objective_id := ""
 var _t := -1.0
+var _show_until := SHOW_TIME
 
 
 ## Title, objective text, colour and type label ("LOYAL" / "CHAOS", so colour
@@ -107,7 +120,7 @@ func _ready() -> void:
 ## `scale` (< 1 when the text doesn't fit above BAND_BOTTOM).
 static func fit_band(screen: Vector2, content_h: float) -> Dictionary:
 	var need := content_h + BAND_PAD
-	var room := screen.y / 2.0 + BAND_BOTTOM - SCREEN_MARGIN
+	var room := screen.y / 2.0 + BAND_BOTTOM - TOP_CLEAR
 	return {"top": BAND_BOTTOM - need, "bottom": BAND_BOTTOM,
 		"half_width": minf(BAND_HALF_WIDTH, screen.x / 2.0 - 16.0),
 		"scale": minf(1.0, room / need) if need > 0.0 else 1.0}
@@ -126,8 +139,10 @@ func _fit() -> void:
 ## Spin, then show this player's role. `objective_id` is "" for the saboteur.
 func show_role(role: String, objective_id: String) -> void:
 	_role = role
+	_objective_id = objective_id
 	_card = card_for(role, objective_id, Palette.enabled())
 	_t = 0.0
+	_show_until = SHOW_TIME
 	_title.text = ""
 	_objective.text = ""
 	modulate.a = 1.0
@@ -137,6 +152,56 @@ func show_role(role: String, objective_id: String) -> void:
 func hide_card() -> void:
 	_t = -1.0
 	hide()
+
+
+## Shrink into the corner now (the first interaction). Never during the spin.
+func collapse_now() -> void:
+	if _t >= SPIN_TIME and _t < _show_until:
+		_show_until = _t
+
+
+## Show the card again for a moment, without the spin (the corner's key).
+func recall() -> void:
+	if _role == "":
+		return
+	_t = SPIN_TIME
+	_show_until = SPIN_TIME + RECALL_TIME
+	modulate.a = 1.0
+	show()
+
+
+## Whether the card is up (spinning, showing or shrinking).
+func is_showing() -> bool:
+	return _t >= 0.0
+
+
+## Pure (tested): the line under the title. It points at the corner instead of
+## repeating the objective (#278).
+static func pointer_text(role: String, objective_id: String) -> String:
+	if role == "saboteur":
+		return I18n.t("Your sabotage tasks are bottom left")
+	if Objectives.get_def(objective_id).is_empty():
+		return ""
+	return I18n.t("Your secret objective is bottom left")
+
+
+## Pure (tested): the band's scale and how far (0..1) it has moved toward the
+## corner, `k` (0..1) of the way through the collapse.
+static func collapse_pose(k: float) -> Dictionary:
+	var e := clampf(k, 0.0, 1.0)
+	e = e * e  # ease in: starts slow, lands quickly
+	return {"scale": lerpf(1.0, 0.12, e), "travel": e}
+
+
+## Unhandled, with the mouse captured: a click on the pause menu's Resume or
+## the click back into the window doesn't count as an interaction.
+func _unhandled_input(event: InputEvent) -> void:
+	if _t < 0.0 or event.is_echo() or not HudDeclutter.in_play():
+		return
+	for a in COLLAPSE_ACTIONS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			collapse_now()
+			return
 
 
 func _process(delta: float) -> void:
@@ -154,11 +219,24 @@ func _process(delta: float) -> void:
 	_spin.text = "SABOTEUR" if _role == "saboteur" else "CREW"
 	_spin.modulate = _card.color
 	_title.text = _card.title
-	_objective.text = _card.objective if _card.type_label == "" else "%s — %s" % [tr(_card.type_label), _card.objective]
+	var pointer := pointer_text(_role, _objective_id)
+	if _card.type_label != "":
+		pointer = "%s — %s" % [tr(_card.type_label), pointer]  # not by colour alone
+	_objective.text = pointer
 	_objective.modulate = _card.color
-	modulate.a = clampf((SHOW_TIME - _t) / FADE_TIME, 0.0, 1.0)
-	if _t >= SHOW_TIME:
+	_objective.visible = pointer != ""
+	if _t < _show_until:
+		return
+	# Shrink toward the secret corner (bottom left), then hand over to it.
+	var pose := collapse_pose((_t - _show_until) / COLLAPSE_TIME)
+	var start := _band.position
+	var target := Vector2(16.0, size.y - 40.0)
+	_band.pivot_offset = Vector2(0.0, _band.size.y)  # shrink toward its bottom-left corner
+	_band.scale *= pose.scale
+	_band.position = start.lerp(target - Vector2(0.0, _band.size.y), pose.travel)
+	if _t >= _show_until + COLLAPSE_TIME:
 		hide_card()
+		collapsed.emit()
 
 
 func _make_label(size: int) -> Label:
