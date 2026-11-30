@@ -87,13 +87,13 @@ func test_headless_builds_no_model_but_forced_build_animates() -> void:
 	assert_true(body.is_built())
 	assert_not_null(body.find_child("GeneralSkeleton", true, false), "retargeted to the humanoid profile")
 	body.set_pose("tied")
-	await wait_physics_frames(2)
+	body._process(1.0 / 60.0)  # one frame, not timing-dependent
 	assert_eq(body.current_clip(), "LayToIdle@0.00", "tied: held face down")
 	body.set_pose("phone")
-	await wait_physics_frames(2)
+	body._process(1.0 / 60.0)  # one frame, not timing-dependent
 	assert_eq(body.current_clip(), "Idle_TalkingPhone")
 	body.set_pose("")
-	await wait_physics_frames(2)
+	body._process(1.0 / 60.0)  # one frame, not timing-dependent
 	assert_eq(body.current_clip(), "Idle", "standing still: idle")
 
 
