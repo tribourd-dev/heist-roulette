@@ -452,9 +452,11 @@ func carrying_heavy(peer: int) -> bool:
 ## How fast `peer` moves while carrying_heavy(): `normal` (player.gd's), except
 ## a Blue Ember drum by hand crawls and the hand truck rolls (#259, HandTruck).
 func carry_speed(peer: int, normal: float) -> float:
-	if HandTruck.of_peer(level, peer) != null:
-		return HandTruck.SPEED
-	return HandTruck.DRUM_SPEED if HandTruck.is_drum(carried_bag(peer)) else normal
+	var bag = carried_bag(peer)
+	var dragging := _hostages != null and _hostages.dragging(peer) != ""
+	if HandTruck.of_peer(level, peer) != null and not dragging and (bag == null or HandTruck.is_drum(bag)):
+		return HandTruck.SPEED  # the truck rolls a drum (or nothing), not other loot or a hostage
+	return HandTruck.DRUM_SPEED if HandTruck.is_drum(bag) else normal
 
 
 ## Is `peer` wheeling a hand truck (#259)? G lets go of it.
@@ -867,6 +869,8 @@ func request_throw() -> void:
 	var p := get_player(sender)
 	if bag == null or p == null or not can_act(sender):
 		return
+	if HandTruck.is_drum(bag):
+		return  # nobody throws a drum of Blue Ember (#259): carry it or wheel it
 	var head := p.get_node_or_null("Head") as Node3D
 	var aim: Node3D = head if head != null else p
 	var forward := -aim.global_basis.z

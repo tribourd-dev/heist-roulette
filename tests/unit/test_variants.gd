@@ -28,10 +28,15 @@ func _snapshot() -> Dictionary:
 	return out
 
 
-## Every option (name, count) any level uses: add new ones here.
+## Every option (name, count) any level uses: add new ones here. A big map
+## lists only its own (#259): requiring every level's options to match would
+## build hundreds of its large layouts to find a matching odd seed.
+const OWN_CHOICES := {"chemical": [["guards", 2], ["loot", 2], ["dock", 2]]}
+
+
 func _choices() -> Array:
 	var out := []
-	for pair in [["guards", 2], ["loot", 2], ["cases", 3], ["cage", 2], ["jackpot", 3], ["dock", 2]]:
+	for pair in OWN_CHOICES.get(heist.level_id, [["guards", 2], ["loot", 2], ["cases", 3], ["cage", 2], ["jackpot", 3]]):
 		out.append(heist.level.choice(pair[0], pair[1]))
 	return out
 
@@ -104,8 +109,9 @@ func test_every_variant_keeps_loot_inside_the_building() -> void:
 			# Inside the target, north of the street: the small maps' building, or a
 			# big map's own ground (#259).
 			var g: AABB = heist.level.ground()
-			var half := maxf(16.0, maxf(-g.position.x, g.end.x))
-			var deep := minf(-30.0, g.position.z)
+			var big: bool = OWN_CHOICES.has(id)
+			var half := maxf(-g.position.x, g.end.x) if big else 16.0
+			var deep := g.position.z if big else -30.0
 			for b in heist.level.bags:
 				assert_between(absf(b.position.x), 0.0, half, "%s seed %d %s" % [id, s, b.name])
 				assert_between(b.position.z, deep, 0.0, "%s seed %d %s" % [id, s, b.name])

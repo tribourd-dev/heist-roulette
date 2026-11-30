@@ -5,8 +5,10 @@ extends Area3D
 ## carried by hand you crawl (DRUM_SPEED). Hold E on the hand truck to wheel it
 ## (`pushed_by`), and you roll at SPEED whatever you carry, a drum included, but
 ## never sprint or jump. It won't go up or down stairs: it parks itself where the
-## floor changes height. G with empty hands lets go; so does getting caught,
-## tied or held. Your one free hand still carries the drum (carried_by), so
+## floor changes height, or when its pusher crouches (it won't crawl under a
+## fence). G with empty hands lets go; so does getting caught, tied or held.
+## It speeds up a drum (or nothing): other loot or a dragged hostage go at the
+## usual carry speed. Your one free hand still carries the drum (carried_by), so
 ## securing it in the van and every loot rule work as before.
 ##
 ## An interaction provider; host-authoritative. Everyone draws it behind its
@@ -103,7 +105,7 @@ func request_interact(target: String) -> void:
 func grab(peer: int) -> void:
 	pushed_by = peer
 	_floor_y = global_position.y
-	heist.heist_event.emit("hand_truck_grabbed", {"by": peer})
+	heist.heist_event.emit("hand_truck_grabbed", {"by": peer, "spot": str(name)})
 
 
 ## Host: park it where it stands (on its own floor).
@@ -113,7 +115,23 @@ func let_go(reason := "") -> void:
 	var by := pushed_by
 	pushed_by = 0
 	global_position.y = _floor_y
-	heist.heist_event.emit("hand_truck_parked", {"by": by, "reason": reason})
+	var p: Node3D = heist.get_player(by)
+	if p != null:
+		global_position = park_spot(p.global_position, global_position)
+	heist.heist_event.emit("hand_truck_parked", {"by": by, "reason": reason, "spot": str(name)})
+
+
+## Host: where to park, from the pusher at `from` towards `to` (where it was
+## drawn): short of any wall, rack or fence in between, so it never ends up
+## inside one out of reach.
+func park_spot(from: Vector3, to: Vector3) -> Vector3:
+	var a := Vector3(from.x, _floor_y + 0.5, from.z)
+	var b := Vector3(to.x, _floor_y + 0.5, to.z)
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1))
+	if hit.is_empty():
+		return Vector3(to.x, _floor_y, to.z)
+	var back := (a - b).normalized() * 0.35
+	return Vector3(hit.position.x + back.x, _floor_y, hit.position.z + back.z)
 
 
 # --- Rolling ---------------------------------------------------------------------------
@@ -128,6 +146,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	if absf(p.global_position.y - _floor_y) > STAIRS_DROP:
 		let_go("stairs")
+		return
+	if p.get("crouching") == true:
+		let_go("crawl")  # it won't fit under a fence or into a culvert
 		return
 	_follow(p)
 

@@ -130,7 +130,7 @@ func _physics_process(delta: float) -> void:
 	_watch(delta)
 	if burn_left <= 0.0:
 		print("[heist] %s: the lock burned through" % interact_id)
-		heist.heist_event.emit("rollup_burned", {"by": _lit_by, "door": interact_id})
+		heist.heist_event.emit("rollup_burned", {"by": _lit_by, "door": interact_id, "spot": str(name)})
 		_open()
 
 

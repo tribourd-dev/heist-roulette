@@ -142,7 +142,7 @@ func test_the_charge_burns_through_quietly() -> void:
 	_burn(d, RollUpDoor.BURN_TIME + 0.2)
 	assert_true(d.open, "the lock is slag")
 	assert_false(heist.is_alarm(), "nobody saw it")
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["rollup_burned", {"by": _id(), "door": "rollup_e"}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["rollup_burned", {"by": _id(), "door": "rollup_e", "spot": "RollUpEast"}])
 	heist.reset_state()
 	assert_false(d.open)
 	assert_false(d.is_burning())
@@ -288,6 +288,37 @@ func test_the_hand_truck_lets_go_when_caught_and_resets() -> void:
 	assert_eq(truck.pushed_by, 0)
 	heist.reset_state()
 	assert_eq(truck.global_position, home, "Play again: back on the loading bay")
+
+
+func test_a_drum_cant_be_thrown() -> void:
+	var drum = heist.level.bags.filter(func(b: Node) -> bool: return b.kind == "drum")[0]
+	var at: Vector3 = drum.global_position
+	drum.carried_by = _id()
+	heist.request_throw()
+	assert_eq(drum.carried_by, _id(), "still in your arms")
+	assert_false(drum.flying)
+	assert_eq(at, drum.home)
+
+
+func test_the_truck_only_speeds_up_a_drum() -> void:
+	var truck: HandTruck = heist.level.obstacles["hand_truck"]
+	me.global_position = truck.global_position + Vector3(0, 0, 1.0)
+	truck.request_interact("hand_truck")
+	var drawer = heist.level.bags.filter(func(b: Node) -> bool: return b.kind == "drawer")[0]
+	drawer.carried_by = _id()
+	assert_eq(heist.carry_speed(_id(), PlayerScript.CARRY_SPEED), PlayerScript.CARRY_SPEED, "other loot: the usual pace")
+
+
+func test_the_truck_parks_short_of_a_wall() -> void:
+	await wait_physics_frames(2)
+	var truck: HandTruck = heist.level.obstacles["hand_truck"]
+	me.global_position = heist.level._m(Vector3(3.5, 0, -16.6))  # backed up to the south wall
+	truck.global_position = me.global_position
+	truck.grab(_id())
+	truck.global_position = heist.level._m(Vector3(3.5, 0, -15.6))  # drawn into the wall
+	truck.let_go("dropped")
+	assert_gt(truck.global_position.z, -16.6, "between the pusher and the wall")
+	assert_lt(truck.global_position.z, -16.15, "parked inside the building, short of the wall's face")
 
 
 func test_a_tool_in_hand_and_no_truck() -> void:
