@@ -94,7 +94,7 @@ func _set_stance(stance: String) -> void:
 
 ## The capsule, its bands and its box mask give way to the body.
 func _hide_capsule() -> void:
-	for n in ["Body", "ColourBand", "TrimBand", "Head/Mask"]:
+	for n in ["Body", "ColourBand", "TrimBand", "Head/Mask"]:  # i18n-ignore (node names)
 		var node := player.get_node_or_null(n) as Node3D
 		if node != null:
 			node.visible = false
