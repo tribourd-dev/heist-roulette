@@ -6,6 +6,11 @@ extends ColorRect
 ## The Reveal (#23): once Roles' reveal arrives, the title says who won and the
 ## body lists each player's outcome + objective (✓/✗ when tracked, #11) and
 ## unmasks the saboteur.
+##
+## First impression: the body is two columns (the reveal and objectives on the
+## left; the outcome, payout, XP and rank on the right) at the largest text size
+## that fits, so a typical result needs no scrolling at 1280x720, even at UI
+## scale 1.5. The layout seed isn't shown (it goes to the log).
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -15,15 +20,25 @@ const RED := Palette.NORMAL_DANGER
 const MARGIN := 16.0
 ## How far one press of up / down scrolls the body (px).
 const SCROLL_STEP := 60
+## The body's two columns: widest column and the gap between them (px).
+const COL_MAX := 520.0
+const COL_GAP := 36.0
+## Body text sizes tried, largest first, until the body fits without scrolling
+## (the scroll bar is only the last resort).
+const FONT_SIZES: Array[int] = [18, 16, 14, 13, 12]
 
 signal play_again_pressed
 signal leave_pressed
 
 var _title: Label
 var _stamp: BustedStamp
+## The left column: the outcome, everyone's status and objective, the saboteur.
 var _body: Label
-## The body scrolls when it's taller than the window allows (a big payout at a
-## large interface size), so the title and buttons always stay on screen.
+## The right column: the payout, XP, rank and bank. Hidden until it arrives.
+var _side: Label
+var _cols: HBoxContainer
+## The body scrolls only when it's taller than the window allows even at the
+## smallest text size, so the title and buttons always stay on screen.
 var _scroll: ScrollContainer
 var _box: VBoxContainer
 var _play_again: Button
@@ -62,37 +77,47 @@ func _ready() -> void:
 	_stamp = BustedStamp.new()  # the comic stamp on a failed heist (#73)
 	add_child(_stamp)
 	_stamp.anchor = _title
-	_body = _make_label(18)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.add_child(_body)
-	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cols = HBoxContainer.new()
+	_cols.add_theme_constant_override("separation", int(COL_GAP))
+	_cols.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_cols)
+	_body = _make_column()
+	_side = _make_column()
+	_side.hide()
 	box.add_child(_scroll)
 	_scroll.gui_input.connect(_scroll_input)
-
-	_play_again = Button.new()
-	_play_again.text = "Play again"
-	_play_again.pressed.connect(play_again_pressed.emit)
-	box.add_child(_play_again)
-
-	_waiting = _make_label(16)
-	_waiting.text = "Waiting for the host to start again…"
-	_waiting.modulate = Color(0.8, 0.8, 0.8)
-	box.add_child(_waiting)
 
 	if Demo.is_demo():
 		var thanks := _make_label(18)
 		thanks.text = "Thanks for playing the Heist Roulette demo!"
 		box.add_child(thanks)
+
+	# The buttons share one row: a row less to fit at a large interface size.
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	_play_again = Button.new()
+	_play_again.text = "Play again"
+	_play_again.pressed.connect(play_again_pressed.emit)
+	row.add_child(_play_again)
+	if Demo.is_demo():
 		_wishlist = Button.new()
 		_wishlist.text = "Wishlist on Steam"
 		_wishlist.pressed.connect(Demo.open_store)
-		box.add_child(_wishlist)
-
+		row.add_child(_wishlist)
 	var leave := Button.new()
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)
-	box.add_child(leave)
+	row.add_child(leave)
+
+	_waiting = _make_label(16)
+	_waiting.text = "Waiting for the host to start again…"
+	_waiting.modulate = Color(0.8, 0.8, 0.8)
+	box.add_child(_waiting)
 	resized.connect(_fit_body)
 
 
@@ -132,25 +157,39 @@ func clear_reveal() -> void:
 
 
 ## players: [{id, name, status}] (status: escaped / caught / tied / left behind / busted).
+## Two columns once the payout is in: the crew (everyone's outcome, objective,
+## the saboteur) on the left; the heist's outcome and our payout on the right.
 func update_body(result_text: String, players: Array) -> void:
-	var lines := PackedStringArray([I18n.show(result_text), ""])
+	var crew := PackedStringArray()
 	if _reveal.is_empty():
 		for p in players:
-			lines.append("%s — %s" % [p.name, I18n.show(p.status)])
+			crew.append("%s — %s" % [p.name, I18n.show(p.status)])
 	else:
-		lines.append_array(format_reveal(_reveal, players))
+		crew.append_array(format_reveal(_reveal, players))
+	var outcome := I18n.show(result_text)
+	var body := outcome + "\n\n" + "\n".join(crew)
+	var side := ""
 	if not _payout.is_empty():
-		lines.append("")
-		lines.append_array(format_payout(_payout))
-	_body.text = "\n".join(lines)
+		body = "\n".join(crew)
+		side = outcome + "\n\n" + "\n".join(format_payout(_payout))
+	if body == _body.text and side == _side.text:
+		return  # called every frame while shown: lay out only on a change
+	_body.text = body
+	_side.text = side
 	_fit_body()
 
 
-## Size the body's scroll area: all of the body if it fits, else what's left of
-## the window once the captions' band, the title and the buttons have their room.
+## Lay the body out: one or two columns as wide as the window allows, at the
+## largest text size that fits between the captions' band, the title and the
+## buttons; it scrolls only if even the smallest size doesn't fit.
 func _fit_body() -> void:
 	if _scroll == null:
 		return
+	var screen := get_viewport_rect().size
+	var two := _side.text != ""
+	_side.visible = two
+	var cols := 2.0 if two else 1.0
+	var col_w := minf(COL_MAX, (screen.x - 4.0 * MARGIN - (COL_GAP if two else 0.0)) / cols)
 	var others := 0.0
 	var shown := 0
 	for c in _box.get_children():
@@ -159,13 +198,19 @@ func _fit_body() -> void:
 			if c != _scroll:
 				others += c.get_combined_minimum_size().y
 	others += _box.get_theme_constant("separation") * maxi(0, shown - 1)
-	var room := get_viewport_rect().size.y - Captions.TOP_BAND_END - MARGIN - others
-	var want := _body.get_combined_minimum_size()
-	var h := minf(want.y, maxf(0.0, room))
-	var bar := _scroll.get_v_scroll_bar().get_combined_minimum_size().x + 8.0 if h < want.y else 0.0
-	_scroll.custom_minimum_size = Vector2(want.x + 2.0 * bar, h)  # both sides: the text stays centred
+	var room := maxf(0.0, screen.y - Captions.TOP_BAND_END - MARGIN - others)
+	for l in [_body, _side]:
+		l.custom_minimum_size.x = col_w
+	var want := 0.0
+	for fs in FONT_SIZES:  # leaves both columns at the size that fits (or the smallest)
+		want = maxf(UiTheme.wrapped_height(_body, col_w, fs), UiTheme.wrapped_height(_side, col_w, fs))
+		if want <= room:
+			break
+	var h := minf(want, room)
+	var bar := _scroll.get_v_scroll_bar().get_combined_minimum_size().x + 8.0 if h < want else 0.0
+	_scroll.custom_minimum_size = Vector2(col_w * cols + (COL_GAP if two else 0.0) + 2.0 * bar, h)  # both sides: stays centred
 	# A focus stop only when there's something to scroll (gamepad and keys).
-	_scroll.focus_mode = Control.FOCUS_ALL if h < want.y else Control.FOCUS_NONE
+	_scroll.focus_mode = Control.FOCUS_ALL if h < want else Control.FOCUS_NONE
 
 
 ## Up / down scroll the focused body; at either end they move focus on as usual.
@@ -257,6 +302,16 @@ func _apply_reveal_title() -> void:
 		_title.modulate = t.color
 
 
+## One body column: wrapped, left-aligned text in the columns' row.
+func _make_column() -> Label:
+	var l := _make_label(FONT_SIZES[0])
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # both columns start at the top
+	_cols.add_child(l)
+	return l
+
+
 func _make_label(size: int) -> Label:
 	var l := Label.new()
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -269,6 +324,11 @@ func _make_label(size: int) -> Label:
 ## The column holding title, body and buttons (for tests).
 func body_box() -> VBoxContainer:
 	return _box
+
+
+## The body's columns: [reveal, payout] (for tests).
+func columns() -> Array[Label]:
+	return [_body, _side]
 
 
 ## The body's scroll area (for tests).

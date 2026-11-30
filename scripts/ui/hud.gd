@@ -1,7 +1,8 @@
 class_name Hud
 extends Control
-## In-game HUD: status line (top left), heist banner (top centre, at most 2
-## lines), heist stats (top right), crosshair dot (screen centre) with the
+## In-game HUD: status line (top left), heist banner (top centre, at most 3
+## lines, wrapped to the screen), the full brief panel by the van in staging
+## (right, under the banner: BriefPanel), heist stats (top right), crosshair dot (screen centre) with the
 ## detection arcs around it (#225), the "Hold E" prompt with its progress bar,
 ## and the secret corner (bottom left) with your objective or the saboteur's tasks.
 ## The game scene shows/hides the whole HUD via `visible` and feeds it text.
@@ -21,6 +22,7 @@ const LINES_LEFT := 70.0
 var _status: Label
 var _stats: Label
 var _banner: Label
+var _brief: BriefPanel
 var _crosshair: ColorRect
 var _prompt: Label
 var _progress: ProgressBar
@@ -74,7 +76,17 @@ func _ready() -> void:
 	_banner.offset_right = BANNER_HALF
 	_banner.offset_top = 40
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Wrapped and clamped to the screen (first impression): never off an edge.
+	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(_banner)
+	resized.connect(_fit_banner)
+	_fit_banner()
+
+	# The full brief by the van in staging (first impression), right of the view.
+	_brief = BriefPanel.new()
+	_brief.banner = _banner
+	add_child(_brief)
 
 	# Small dot in the middle of the screen.
 	_crosshair = ColorRect.new()
@@ -187,6 +199,34 @@ func set_banner(text: String, alarm := false) -> void:
 	_banner.modulate = Palette.danger(Palette.enabled()) if alarm else Color.WHITE
 
 
+## Pure (tested): the banner's half width on a screen `width` wide: BANNER_HALF,
+## or less so it keeps a margin from both edges.
+static func banner_half(width: float) -> float:
+	return minf(BANNER_HALF, width / 2.0 - 16.0)
+
+
+func _fit_banner() -> void:
+	var half := banner_half(get_viewport_rect().size.x)
+	_banner.offset_left = -half
+	_banner.offset_right = half
+
+
+## The full brief panel (empty lines hide it).
+func set_brief(lines: PackedStringArray) -> void:
+	_brief.set_lines(lines)
+	_update_brief_block()
+
+
+## The brief panel (for tests).
+func brief_panel() -> BriefPanel:
+	return _brief
+
+
+## The banner label (for tests).
+func banner_label() -> Label:
+	return _banner
+
+
 ## Pure (tested): the stats block's top edge for a screen `width` wide. Beside
 ## the banner when there's room; below it on narrow screens (big UI scale).
 static func stats_top(width: float) -> float:
@@ -216,6 +256,20 @@ func set_prompt(text: String, progress := 0.0) -> void:
 	_progress.offset_bottom = top + 17.0
 	_gauge.offset_top = top + 24.0
 	_gauge.offset_bottom = top + 40.0
+	_update_brief_block()
+
+
+## The prompt's text on screen (its label is wider than the words).
+func prompt_rect() -> Rect2:
+	var r := _prompt.get_global_rect()
+	var w := _prompt.get_minimum_size().x
+	return Rect2(r.get_center().x - w / 2.0, r.position.y, w, _prompt.get_minimum_size().y)
+
+
+## K1: the brief panel steps aside while it would cover the prompt.
+func _update_brief_block() -> void:
+	_brief.set_blocked(_prompt.visible and _brief.text() != ""
+		and prompt_rect().intersects(_brief.get_global_rect()))
 
 
 ## Pure (tested, #267): the list text for hold-up `lines` (HoldupLines ids) with

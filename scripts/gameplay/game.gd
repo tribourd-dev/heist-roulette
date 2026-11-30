@@ -30,6 +30,8 @@ var _last_state := -1
 ## after the heist starts, then the line shortens to who's hosting and the crew.
 const CONTROL_HINTS_MS := 20000
 var _hints_until_ms := 0
+## The brief panel showed last frame (HeistScript.reads_brief's hysteresis).
+var _at_van := false
 ## #278: the stats block's text when this heist started (hidden until it
 ## changes), the language it was in, and whether it has shown (then it stays).
 var _stats_start := ""
@@ -190,7 +192,8 @@ func _on_peer_disconnected(id: int) -> void:
 func _spawn_player(id: int) -> void:
 	if _players.has_node(str(id)):
 		return
-	_spawner.spawn({"id": id, "pos": _heist.spawn_point(_players.get_child_count())})
+	var index := _players.get_child_count()
+	_spawner.spawn({"id": id, "pos": _heist.spawn_point(index), "yaw": _heist.spawn_yaw(index)})
 
 
 ## Host: spawn a tutorial bot's body (#152). Same as a player's.
@@ -203,6 +206,7 @@ static func build_player(data: Dictionary) -> Node3D:
 	var p: Node3D = PLAYER_SCENE.instantiate()
 	p.name = str(data.id)
 	p.position = data.pos
+	p.rotation.y = data.get("yaw", 0.0)  # facing the van
 	return p
 
 
@@ -230,15 +234,19 @@ func _process(delta: float) -> void:
 			status += "  ·  " + HudDeclutter.hint_text(keys)  # at most 3, until used (#278)
 	_hud.set_status(status)
 	var banner := ""
+	# By the van in staging the full brief sits beside the view (the brief panel).
+	_at_van = me != null and _heist.is_staging() and HeistScript.reads_brief(me.global_position, _at_van)
+	var at_van := _at_van
 	if _session.is_spectator(my_id):
 		var watching: Node = _players.get_node_or_null(str(_spectator_cam.target()))
 		banner = tr("SPECTATING %s — click to switch · you can talk to other spectators") % (
 			watching.display_name() if watching else "…")
 	elif _heist.is_staging():
-		banner = HeistScript.staging_banner(_players.get_child_count(), Network.MAX_PLAYERS, multiplayer.is_server(), _heist.brief(), Difficulty.get_tier(_heist.difficulty).name)
+		banner = HeistScript.staging_banner(multiplayer.is_server(), _heist.job_brief_line(), _heist.ways_in_count(), at_van)
 	elif _heist.is_active():
 		banner = _banner_text(my_id)
 	_hud.set_banner(banner, _heist.is_alarm())
+	_hud.set_brief(_heist.brief_panel_lines() if at_van else PackedStringArray())
 	var stats := _stats_text() if _heist.is_active() and not _session.is_spectator(my_id) else ""
 	if _stats_start == "" or _stats_locale != TranslationServer.get_locale():
 		_stats_start = stats  # a language change re-reads the start, it's no change
@@ -438,7 +446,9 @@ func _dev_heist_run() -> void:
 	print("[dev] at van -> cash=$%d carrying=%s" % [_heist.cash, _heist.carried_bag(1) != null])
 	_heist.request_interact("van")
 	print("[dev] leave -> state=%s escaped=%s" % [HeistScript.State.keys()[_heist.state], _heist.escaped_ids])
-	await get_tree().create_timer(0.5).timeout
+	# With --shot, keep the results screen up long enough to photograph it
+	# (e.g. --shot-at=6); otherwise restart at once.
+	await get_tree().create_timer(8.0 if Network.dev_shot else 0.5).timeout
 	_heist.restart_heist()
 	await get_tree().create_timer(0.3).timeout
 	print("[dev] restart -> state=%s cash=%d vault_open=%s player_at=%s" % [

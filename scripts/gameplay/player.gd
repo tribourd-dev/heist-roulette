@@ -481,10 +481,11 @@ func _room_to_stand(radius: float) -> bool:
 	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
-## Called on the owning machine when the host restarts the heist.
-func respawn(pos: Vector3) -> void:
+## Called on the owning machine when the host restarts the heist. `yaw` is the
+## body's facing (heist.gd spawn_yaw: towards the van).
+func respawn(pos: Vector3, yaw := 0.0) -> void:
 	global_position = pos
-	rotation = Vector3.ZERO
+	rotation = Vector3(0, yaw, 0)
 	_head.rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
 	crouching = false

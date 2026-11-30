@@ -8,14 +8,19 @@ extends VBoxContainer
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const SHOW_TIME := 4.0
 const MAX_LINES := 3
+## The same caption arriving again this soon (seconds) merges into one "×N" line.
+const MERGE_TIME := 1.5
 ## Police timer (seconds left) under which "sirens getting closer" is captioned once.
 const SIRENS_CLOSE := 15.0
-## Docked at the top, a full stack of MAX_LINES captions ends above this (px):
-## the results screen starts its column below it (test_results_fit.gd).
-const TOP_BAND_END := 156.0
+## Docked at the top (over a menu or the results), at most this many lines: the
+## results screen needs the room (first impression; repeats merge anyway).
+const MAX_LINES_TOP := 2
+## Docked at the top, a full stack of MAX_LINES_TOP captions ends above this
+## (px): the results screen starts its column below it (test_results_fit.gd).
+const TOP_BAND_END := 118.0
 
 var _prev := {}
-var _lines: Array[Dictionary] = []  # {label, t}
+var _lines: Array[Dictionary] = []  # {label, t, text, count}
 
 
 ## Pure: caption lines for the change from snapshot `prev` to `now`
@@ -73,6 +78,7 @@ func dock_top(top: bool) -> void:
 		alignment = BoxContainer.ALIGNMENT_END
 	offset_left = -320
 	offset_right = 320
+	_trim()
 
 
 var is_docked_top := false
@@ -97,8 +103,25 @@ func _process(delta: float) -> void:
 			_lines.erase(l)
 
 
-## Show one caption line (oldest goes first past MAX_LINES).
+## The caption for `text` arriving `count` times in a row: "[Guard: Intruders!] ×3". Pure.
+static func counted(text: String, count: int) -> String:
+	return text if count <= 1 else "%s ×%d" % [text, count]
+
+
+## Show one caption line (oldest goes first past MAX_LINES). The same text again
+## within MERGE_TIME of its last arrival bumps that line's ×N count instead of
+## stacking a copy (three guards shouting the same thing are one caption).
 func add_line(text: String) -> void:
+	for l in _lines:
+		if l.text == text and SHOW_TIME - l.t <= MERGE_TIME:
+			l.count += 1
+			l.t = SHOW_TIME
+			l.label.text = counted(text, l.count)
+			# Now the newest: last in the stack, so the trim doesn't take it first.
+			_lines.erase(l)
+			_lines.append(l)
+			move_child(l.label, -1)
+			return
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -107,8 +130,14 @@ func add_line(text: String) -> void:
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
-	_lines.append({"label": label, "t": SHOW_TIME})
-	while _lines.size() > MAX_LINES:
+	_lines.append({"label": label, "t": SHOW_TIME, "text": text, "count": 1})
+	_trim()
+
+
+## At most MAX_LINES (MAX_LINES_TOP docked over a menu or the results), oldest first.
+func _trim() -> void:
+	var most := MAX_LINES_TOP if is_docked_top else MAX_LINES
+	while _lines.size() > most:
 		_lines.pop_front().label.queue_free()
 
 

@@ -76,5 +76,6 @@ func test_tier_sign_prompt_for_host_only() -> void:
 	assert_eq(heist.get_interaction("tier_sign", 2), {})
 
 
-func test_staging_banner_shows_tier() -> void:
-	assert_string_starts_with(HeistScript.staging_banner(2, 4, true, BankLevel.BRIEF, "Hard"), "STAGING — 2/4 crew at the van   ·   Hard")
+func test_the_full_brief_shows_the_tier() -> void:
+	# The banner is three short lines now; the tier heads the full brief by the van.
+	assert_eq(heist.brief_panel_lines()[0], "THE JOB   ·   Normal")

@@ -31,10 +31,17 @@ func test_van_board_shows_the_brief() -> void:
 		assert_string_contains(board.text, line)
 
 
-func test_staging_banner_lists_the_brief() -> void:
-	var text := HeistScript.staging_banner(2, 4, true, BRIEF)
-	assert_string_starts_with(text, "STAGING — 2/4 crew at the van\n\n")
+func test_staging_banner_is_three_short_lines() -> void:
+	# First impression: the job, a compact ways-in line, the prompt. The full
+	# brief is the panel by the van (test_brief_panel.gd).
+	var job := I18n.pack("MAIN JOB: %s, %s", ["The tiara", "the showroom"])
+	var text := HeistScript.staging_banner(true, job, 6)
+	assert_eq(text.split("\n"), PackedStringArray([
+		"MAIN JOB: The tiara, the showroom",
+		"Ways in: 6 — full brief at the van",
+		"Hold E on the van to start the heist",
+	]))
 	for line in BRIEF:
-		assert_string_contains(text, line)
-	assert_string_ends_with(text, "Hold E on the van to start the heist")
-	assert_string_ends_with(HeistScript.staging_banner(2, 4, false, BRIEF), "Waiting for the host to start the heist")
+		assert_false(text.contains(line), "the target's brief isn't in the banner: %s" % line)
+	assert_string_ends_with(HeistScript.staging_banner(false, job, 6), "Waiting for the host to start the heist")
+	assert_string_starts_with(HeistScript.staging_banner(true, "", 0), "STAGING — the crew gathers at the van\nFull brief at the van")

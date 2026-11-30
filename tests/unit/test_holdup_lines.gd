@@ -12,7 +12,7 @@ const ToolItemScript := preload("res://scripts/gameplay/tool_item.gd")
 class FakePlayer extends Node3D:
 	var aiming := false
 
-	func respawn(pos: Vector3) -> void:
+	func respawn(pos: Vector3, _yaw := 0.0) -> void:
 		global_position = pos
 
 

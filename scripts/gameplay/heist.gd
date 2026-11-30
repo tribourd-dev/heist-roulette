@@ -60,9 +60,20 @@ const THROW_LIFT := 2.5   # extra upward kick, for an arc
 const TAKE_TIME := 1.0    # hold T on a teammate to take the loot they carry
 ## Players standing in this box (behind the van) count as "in the van".
 const VAN_ZONE := AABB(Vector3(-2.5, -1.0, 4.0), Vector3(5.0, 5.0, 3.6))
+## On the pavement just short of the van zone (z 4), a capsule radius clear of
+## every target's entrance columns (z 2.5 stood 0.6 m from the bank's portico).
 const SPAWN_POINTS: Array[Vector3] = [
-	Vector3(-3, 0.1, 2.5), Vector3(-1, 0.1, 2.5), Vector3(1, 0.1, 2.5), Vector3(3, 0.1, 2.5),
+	Vector3(-3, 0.1, 3.2), Vector3(-1, 0.1, 3.2), Vector3(1, 0.1, 3.2), Vector3(3, 0.1, 3.2),
 ]
+## Everyone spawns looking here: between the van's back doors and the tool rack,
+## so the van, the rack and the brief board are the first thing on screen and
+## "Hold E on the van" points at something you can see.
+const SPAWN_LOOK_AT := Vector3(-1.0, 0.0, 7.0)
+## By the van: the full brief shows here (HUD brief panel). The van zone, the
+## tool rack's side and the brief board; 0.8 m past the spawn points (z 3.2).
+const BRIEF_ZONE := AABB(Vector3(-4.5, -1.0, 4.0), Vector3(7.0, 5.0, 9.0))
+## Once showing, the panel stays until you're this much further out (m).
+const BRIEF_MARGIN := 0.4
 
 # --- Synced state (host -> everyone) -----------------------------------------
 var state: int = State.STAGING
@@ -567,6 +578,13 @@ func spawn_point(index: int) -> Vector3:
 	return SPAWN_POINTS[maxi(index, 0) % SPAWN_POINTS.size()]
 
 
+## The body's yaw at spawn point `index`: facing SPAWN_LOOK_AT (forward is -Z).
+static func spawn_yaw(index: int) -> float:
+	var sp: Vector3 = SPAWN_POINTS[maxi(index, 0) % SPAWN_POINTS.size()]
+	var d := SPAWN_LOOK_AT - sp
+	return atan2(-d.x, -d.z)
+
+
 ## What `peer` can do with `target` right now: {prompt, time} or {} for nothing.
 ## Targets are the "interact_id" metadata on colliders: vault, panel, van,
 ## item:<name> (bag:<name> is an older alias), player:<peer id>.
@@ -636,17 +654,49 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	return {}
 
 
-## The HUD banner during staging: crew count, the job brief, then what to do next.
-static func staging_banner(crew: int, max_crew: int, is_host: bool, brief_lines: Array[String], tier := "") -> String:
-	var head := I18n.t("STAGING — %d/%d crew at the van") % [crew, max_crew]
-	if tier != "":
-		head += "   ·   " + I18n.t(tier)
-	var lines := PackedStringArray([head, ""])
-	for b in brief_lines:
-		lines.append(I18n.show(b))  # plain lines translate the same; packed ones (the job, #227) unpack
-	lines.append("")
+## The HUD banner during staging (first impression): at most three short lines.
+## The main job (packed, #227; or "STAGING" when there's none), how many ways in
+## and where the full brief is, then what to do next. The full brief is the
+## brief panel by the van (brief_panel_lines, reads_brief).
+## `at_van`: the brief panel is up, so the pointer to it goes (one line fewer).
+static func staging_banner(is_host: bool, job_line: String, ways: int, at_van := false) -> String:
+	var lines := PackedStringArray()
+	lines.append(I18n.show(job_line) if job_line != "" else I18n.t("STAGING — the crew gathers at the van"))
+	if not at_van:
+		lines.append(I18n.t("Ways in: %d — full brief at the van") % ways if ways > 0 else I18n.t("Full brief at the van"))
 	lines.append(Glyphs.fill(I18n.t("Hold {interact} on the van to start the heist")) if is_host else I18n.t("Waiting for the host to start the heist"))
 	return "\n".join(lines)
+
+
+## The full brief for the HUD's brief panel: a heading with the tier, then
+## every brief() line unpacked (the target, the ways in, hired help) but the
+## main job's, which the banner above it already shows.
+func brief_panel_lines() -> PackedStringArray:
+	var out := PackedStringArray([tr("THE JOB") + "   ·   " + tr(Difficulty.get_tier(difficulty).name)])
+	var job := job_brief_line()
+	for b in brief():
+		if job == "" or b != job:
+			out.append(I18n.show(b))
+	return out
+
+
+## The main job's brief line (packed), or "" when the target has none.
+func job_brief_line() -> String:
+	return _job.brief_line() if _job != null else ""
+
+
+## How many ways in the current target has (#259).
+func ways_in_count() -> int:
+	return level.approaches().size() if level != null else 0
+
+
+## Is a player at `pos` by the van, where the full brief shows? Its back (the
+## van zone), the tool rack and the brief board on its side. `was`: it showed
+## last frame, so the zone is BRIEF_MARGIN bigger (stepping about on its edge
+## doesn't flicker the panel and the banner).
+static func reads_brief(pos: Vector3, was := false) -> bool:
+	var zone := BRIEF_ZONE.grow(BRIEF_MARGIN) if was else BRIEF_ZONE
+	return zone.has_point(pos + Vector3(0, 0.5, 0))
 
 
 static func money(v: int) -> String:
@@ -1166,7 +1216,8 @@ func _respawn_players() -> void:
 	for p in get_players():
 		ids.append(p.name.to_int())
 	ids.sort()
-	me.respawn(spawn_point(ids.find(my_id)))
+	var index := ids.find(my_id)
+	me.respawn(spawn_point(index), spawn_yaw(index))
 
 
 func _physics_process(delta: float) -> void:
@@ -1240,7 +1291,10 @@ func _escape() -> void:
 
 func _end(new_state: int, text: String) -> void:
 	state = new_state
-	result_text = "%s\n%s" % [text, layout_packed()]
+	# The difficulty is for players; the layout seed is for bug reports (the log).
+	result_text = "%s\n%s" % [text, difficulty_packed()]
+	# Untranslated, for bug reports (the F3 overlay shows the seed too).
+	print("[heist] layout seed %d%s" % [layout_seed, " (mirrored)" if level != null and level.mirrored else ""])
 	if _job and _job.result_line() != "":
 		result_text += "\n" + _job.result_line()  # the job (#227)
 	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids})
@@ -1422,19 +1476,17 @@ func set_seed(s: int) -> void:
 
 ## "Layout 4821 (mirrored)" for the results screen.
 func layout_text() -> String:
-	return I18n.show(_layout_pack(false))
+	return I18n.show(_layout_pack())
 
 
-## The results' second line, packed for I18n.show() (synced from the host).
-func layout_packed() -> String:
-	return _layout_pack(true)
+## The results' second line, packed for I18n.show() (synced from the host): the
+## difficulty only. The layout seed is developer text; it goes to the log.
+func difficulty_packed() -> String:
+	return I18n.pack("Difficulty: %s", [Difficulty.get_tier(difficulty).name])
 
 
-func _layout_pack(with_difficulty: bool) -> String:
+func _layout_pack() -> String:
 	var mirrored: bool = level != null and level.mirrored
-	if with_difficulty:
-		var args := [str(layout_seed), Difficulty.get_tier(difficulty).name]
-		return I18n.pack("Layout %s (mirrored) · %s", args) if mirrored else I18n.pack("Layout %s · %s", args)
 	return I18n.pack("Layout %s (mirrored)", [str(layout_seed)]) if mirrored else I18n.pack("Layout %s", [str(layout_seed)])
 
 
