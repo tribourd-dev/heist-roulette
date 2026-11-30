@@ -82,6 +82,10 @@ var host_end_reason := ""
 var join_failed_reason := ""
 ## From --start-heist-in=SECONDS: (host) start the heist that long after hosting.
 var dev_start_heist_in := 0.0
+## --restart-after=SECONDS: (host) press Play again, with a fresh layout, that
+## long after hosting, and start the new heist 3 s later (checks clients follow
+## a new layout).
+var dev_restart_after := 0.0
 
 ## "enet" (LAN, dev, CI) or "steam" (online through Steam lobbies, #61).
 var transport := "enet"
@@ -256,7 +260,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -335,6 +339,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.net_delay = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg.begins_with("--start-heist-in="):
 			result.start_heist_in = maxf(0.0, arg.get_slice("=", 1).to_float())
+		elif arg.begins_with("--restart-after="):
+			result.restart_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--steam":
 			result.steam = true
 		elif arg == "--telemetry":
@@ -373,6 +379,7 @@ func apply_dev_args() -> void:
 	dev_perf = args.perf
 	dev_start_heist = args.start_heist
 	dev_start_heist_in = args.start_heist_in
+	dev_restart_after = args.restart_after
 	dev_saboteur = args.saboteur
 	dev_net_delay_ms = args.net_delay
 	dev_scenario = args.scenario

@@ -86,7 +86,7 @@ func _gather() -> Array:
 		if not is_instance_valid(g) or g.is_out() or not g.is_inside_tree():
 			continue
 		var s: float = g.suspicion
-		var a: bool = g.alerted
+		var a: bool = g.alerted or float(g.get("warning")) > 0.0  # warned: red (playtest)
 		if (a or s > MIN_SUSPICION) and is_watching(s, a, g.can_spot(me)):
 			out.append({"pos": g.global_position, "level": s, "alerted": a})
 	if heist.get("cameras_on"):
@@ -95,7 +95,7 @@ func _gather() -> Array:
 				continue
 			var s: float = c.suspicion
 			if s > MIN_SUSPICION and is_watching(s, false, c.in_view(me)):
-				out.append({"pos": c.global_position, "level": s, "alerted": false})
+				out.append({"pos": c.global_position, "level": s, "alerted": float(c.get("warning")) > 0.0})
 	return out
 
 

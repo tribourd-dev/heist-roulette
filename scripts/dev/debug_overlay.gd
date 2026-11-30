@@ -154,6 +154,8 @@ static func state_of(n: Node) -> String:
 		return "HANDS_UP"
 	if n.get("alerted") == true:
 		return "CHASE"
+	if n.get("warning") != null and float(n.warning) > 0.0:
+		return "WARNING"
 	if n.has_method("is_investigating") and n.is_investigating():
 		return "INVESTIGATE"
 	if n.get("suspicion") != null and n.suspicion > 0.0:

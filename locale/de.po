@@ -568,6 +568,9 @@ msgstr ""
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
+msgid "Excuse me! Staff only!"
+msgstr ""
+
 msgid "FLOOR — crowded and watched"
 msgstr "SAAL — voll und überwacht"
 
@@ -621,6 +624,9 @@ msgstr "Bildratenlimit"
 
 msgid "Free teammate"
 msgstr "Teammitglied befreien"
+
+msgid "Freeze! Stay where you are!"
+msgstr ""
 
 msgid "Frisk him"
 msgstr "Durchsuch ihn"
@@ -821,8 +827,17 @@ msgstr "Hilfe!"
 msgid "Help! HELP!"
 msgstr ""
 
+msgid "Hey! Don't move!"
+msgstr ""
+
 msgid "Hey! Stop right there!"
 msgstr "Hey! Stehen bleiben!"
+
+msgid "Hey! You — stop right there!"
+msgstr ""
+
+msgid "Hey, this area's off limits!"
+msgstr ""
 
 msgid "Hey, you!"
 msgstr "Hey, du!"
@@ -1785,6 +1800,9 @@ msgstr ""
 
 msgid "Signal jammer"
 msgstr "Störsender"
+
+msgid "Sir, you can't be back here!"
+msgstr ""
 
 msgid "Skip tutorial"
 msgstr "Tutorial überspringen"

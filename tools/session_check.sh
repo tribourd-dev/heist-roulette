@@ -3,6 +3,9 @@
 #   A. Spectator: a client that joins a running heist spectates and has no body.
 #   B. Client drop: two clients join at staging, the heist starts, one quits
 #      mid-heist; the host deals all three and carries on without errors.
+#   C. Play again: a client joins, the host plays again on a fresh layout; the
+#      client's guards keep moving (playtest 2026-11-29: they froze at spawn
+#      because the client never re-acked the rebuilt level).
 # Logs go to .smoke/session/. Exits 0 on pass, 1 on fail.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -75,6 +78,26 @@ else
 	fail "host stopped after the drop"
 fi
 no_errors "$out/b_host.log" "$out/b_c1.log" "$out/b_c2.log" && pass "B: no script errors" || fail "B: script errors"
+
+# --- C. Play again on a fresh layout ----------------------------------------------------
+run "$out/c_host.log" --host --start-heist-in=3 --restart-after=7 --log --quit-after=22 &
+host_pid=$!
+sleep 1.5
+run "$out/c_client.log" --join --start-at=25,12 --log --quit-after=19
+wait "$host_pid"
+if grep -q "play again" "$out/c_host.log"; then
+	pass "host played again on a new layout"
+else
+	fail "host never played again"
+fi
+# The client's last 5 guard lines (the new heist): did any guard move?
+moved="$(grep -E '^\[guard\]' "$out/c_client.log" | grep -oE 'Guard[A-Za-z]+ at \([-0-9.]+, [-0-9.]+\)' | tail -n 15 | sort -u | wc -l | tr -d ' ')"
+if [[ "$moved" -gt 4 ]]; then
+	pass "client's guards keep moving after Play again ($moved distinct positions)"
+else
+	fail "client's guards froze after Play again ($moved distinct positions)"
+fi
+no_errors "$out/c_host.log" "$out/c_client.log" && pass "C: no script errors" || fail "C: script errors"
 
 if [[ $failed -ne 0 ]]; then
 	for f in "$out"/*.log; do echo "===== $(basename "$f") ====="; cat "$f"; done

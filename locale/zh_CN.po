@@ -568,6 +568,9 @@ msgstr ""
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
+msgid "Excuse me! Staff only!"
+msgstr ""
+
 msgid "FLOOR — crowded and watched"
 msgstr "大厅——人多且有监视"
 
@@ -621,6 +624,9 @@ msgstr "帧率上限"
 
 msgid "Free teammate"
 msgstr "解救队友"
+
+msgid "Freeze! Stay where you are!"
+msgstr ""
 
 msgid "Frisk him"
 msgstr "搜他的身"
@@ -821,8 +827,17 @@ msgstr "救命！"
 msgid "Help! HELP!"
 msgstr ""
 
+msgid "Hey! Don't move!"
+msgstr ""
+
 msgid "Hey! Stop right there!"
 msgstr "嘿！站住！"
+
+msgid "Hey! You — stop right there!"
+msgstr ""
+
+msgid "Hey, this area's off limits!"
+msgstr ""
 
 msgid "Hey, you!"
 msgstr "喂，你！"
@@ -1785,6 +1800,9 @@ msgstr ""
 
 msgid "Signal jammer"
 msgstr "信号干扰器"
+
+msgid "Sir, you can't be back here!"
+msgstr ""
 
 msgid "Skip tutorial"
 msgstr "跳过教程"

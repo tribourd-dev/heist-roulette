@@ -60,7 +60,7 @@ func _see_then_lose(seconds: float) -> Vector3:
 
 
 func test_losing_sight_searches_the_last_seen_spot() -> void:
-	var seen_at := _see_then_lose(0.3)
+	var seen_at := _see_then_lose(0.8)
 	assert_false(heist.is_alarm())
 	assert_true(guard.is_investigating(), "searching")
 	assert_almost_eq((guard._investigate_point as Vector3).distance_to(seen_at), 0.0, 0.6, "where it last saw you (on the floor)")
@@ -69,7 +69,7 @@ func test_losing_sight_searches_the_last_seen_spot() -> void:
 
 
 func test_search_ends_and_the_patrol_resumes() -> void:
-	var seen_at := _see_then_lose(0.3)
+	var seen_at := _see_then_lose(0.8)
 	guard.global_position = seen_at  # arrived
 	var t := 0.0
 	while t < guard.SEARCH_TIME + 0.2 and guard.is_investigating():

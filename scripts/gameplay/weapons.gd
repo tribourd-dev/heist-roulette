@@ -242,7 +242,9 @@ func _can_hold_up(npc: Node3D) -> bool:
 	if npc is Civilian:
 		var c: Civilian = npc
 		return not (c.inert or c.is_out() or c.is_restrained())
-	return not npc.is_out() and not heist.is_alarm()
+	# A guard warning you is facing you and ready: no hold-up (else spotted ->
+	# hold-up would always beat the warning; the taser still works).
+	return not npc.is_out() and not heist.is_alarm() and float(npc.get("warning")) <= 0.0
 
 
 func _can_tase(npc: Node3D) -> bool:
