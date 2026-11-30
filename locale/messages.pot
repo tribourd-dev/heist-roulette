@@ -1180,6 +1180,10 @@ msgstr ""
 msgid "G lets go. It won't take stairs"
 msgstr ""
 
+#: scripts/levels/museum_architecture.gd
+msgid "GALA TONIGHT"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "GALA — the atrium is packed: guests, waiters, the curator"
 msgstr ""
