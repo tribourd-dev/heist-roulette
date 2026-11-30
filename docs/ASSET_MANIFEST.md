@@ -36,7 +36,7 @@
 | SFX for every heist event | `scripts/audio/sfx.gd` `EVENTS` (placeholder blips by name) | One file per sound id (`sfx_<id>.ogg`); loudness per `tools/check_audio.sh`; new ids this batch: `tape_eject`, `phone_ring`, `frisk`, `surprise_sting`; big maps (#259): `vent_unscrew`, `drill_breakthrough` (and `glass_cut`, `glass_smash` reused for skylights); detection warnings: `camera_beep` (positional, at the camera) |
 | Footsteps (new, P1) | none | Walk/sprint sets per surface; crouch near-silent; louder sprint matches the 9 m gameplay radius |
 | Music stems | `scripts/audio/music.gd` | #72 adaptive layers: casing, stealth, alarm, escape |
-| UI art | `scripts/ui/*.gd` built in code | #73 HUD, role card, reveal, menus |
+| UI art | **Theme since 2026-11-30 (#73):** `scripts/ui/ui_theme.gd` (merged into Godot's default theme at start-up, so every screen and CanvasLayer gets it): chunky rounded navy panels and buttons, a gold edge on focus and hover (gamepad), outlined text, gold sliders and bars; the role card as a rounded gold-edged panel; a "BUSTED!" stamp on failed results (`busted_stamp.gd`). No image assets: icons and a logo would come from the image pipeline later | #73 HUD, role card, reveal, menus |
 
 ## Licensed third-party assets (not generated)
 

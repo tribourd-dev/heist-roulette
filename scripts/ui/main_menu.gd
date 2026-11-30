@@ -37,14 +37,25 @@ func _build_ui() -> void:
 	backdrop.color = Color(0.05, 0.05, 0.08, 0.85)
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
+	# The column scrolls when it's taller than the screen (a big UI scale, a
+	# list of friends' games, #73), following gamepad focus, so Settings is
+	# always reachable to turn the scale back down.
+	var scroll := ScrollContainer.new()
+	scroll.name = "MenuScroll"
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_top = 16
+	scroll.offset_bottom = -16
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	add_child(scroll)
+	var centre := CenterContainer.new()
+	centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	centre.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(centre)
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.offset_left = -180
-	box.offset_right = 180
-	box.offset_top = -160
-	box.offset_bottom = 160
+	box.custom_minimum_size.x = 360
 	box.add_theme_constant_override("separation", 12)
-	add_child(box)
+	centre.add_child(box)
 
 	var title := Label.new()
 	title.text = "HEIST ROULETTE"

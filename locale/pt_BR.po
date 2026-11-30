@@ -13,6 +13,10 @@ msgid "%s  [%s]"
 msgstr ""
 
 #, c-format
+msgid "%s  ·  %d/%d crew"
+msgstr ""
+
+#, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
 
@@ -163,6 +167,9 @@ msgstr "Áudio"
 
 msgid "BEFORE YOU START"
 msgstr "ANTES DE COMEÇAR"
+
+msgid "BUSTED!"
+msgstr ""
 
 msgid "Back"
 msgstr "Voltar"
