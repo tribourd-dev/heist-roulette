@@ -278,36 +278,60 @@ func test_an_unknown_obstacle_is_left_alone() -> void:
 
 
 func test_bank_furniture_fills_its_boxes() -> void:
-	# Furniture art (#70): what you see is exactly what you bump into.
-	var lvl: Level = await _build("bank", 0)
-	await wait_physics_frames(3)
+	# Furniture art (#70): what you see is what you bump into; desks and tables
+	# put their working surface (not their monitor or cups) at the box's top.
 	var names := ["DeskW", "DeskE", "Counter", "PillarW", "PillarE", "OfficeDesk1", "OfficeDesk2", "Lockers",
-		"Crate1", "Crate2", "CafeCounter", "StockCrate1", "DockCrate1", "BinHall", "PlantWest", "OfficeChair"]
-	for n: String in names:
-		var body := lvl.find_child(n, true, false) as StaticBody3D
-		assert_not_null(body, n)
-		if body == null:
-			continue
-		var d := body.get_node_or_null("Dress") as ObstacleDress
-		assert_true(d != null and d.dressed(), "%s furnished" % n)
-		var mi := _mesh_with_model(body)
-		if mi == null:
-			continue
-		var col: CollisionShape3D = null
-		for c in body.get_children():
-			if c is CollisionShape3D:
-				col = c
-		var size: Vector3 = (col.shape as BoxShape3D).size
-		var holder: Node3D = mi.get_node("Model")
-		var model: Node3D = holder.get_child(0)
-		var b := ItemModels.bounds(model)
-		var lo := Vector3.INF
-		var hi := -Vector3.INF
-		for i in 8:
-			var p: Vector3 = mi.transform * holder.transform * model.transform * b.get_endpoint(i)
-			lo = lo.min(p)
-			hi = hi.max(p)
-		assert_almost_eq(hi - lo, size, Vector3.ONE * 0.02, "%s: the model fills its box" % n)
+		"Crate1", "Crate2", "CafeCounter", "StockCrate1", "StockCrate2", "DockCrate1", "DockCrate2",
+		"BinHall", "BinVault", "PlantWest", "PlantEast", "OfficeChair"]
+	for layout_seed in [0, 1]:
+		var lvl: Level = await _build("bank", layout_seed)
+		await wait_physics_frames(3)
+		var bodies: Array = []
+		for n: String in names:
+			bodies.append(lvl.find_child(n, true, false))
+		for t in lvl.find_children("CafeTable*", "StaticBody3D", true, false):
+			bodies.append(t)
+		assert_gt(bodies.size(), names.size(), "the cafe tables too")
+		for body in bodies:
+			_check_furnished(body as StaticBody3D, "seed %d" % layout_seed)
+		# Facing: the cafe counter lies along its wall; the lockers face away from
+		# theirs (+Z); the teller counter's front faces the hall (+Z).
+		var cafe := lvl.find_child("CafeCounter", true, false) as StaticBody3D
+		assert_almost_eq(absf(_mesh_with_model(cafe).get_node("Model").rotation.y), PI / 2.0, 0.01,
+			"seed %d: the cafe counter turns along its wall" % layout_seed)
+		for n: String in ["Lockers", "Counter"]:
+			var f := _front(lvl.find_child(n, true, false))
+			assert_almost_eq(f, Vector3(0, 0, 1), Vector3.ONE * 0.01, "seed %d: %s faces +Z" % [layout_seed, n])
+
+
+func _check_furnished(body: StaticBody3D, where: String) -> void:
+	assert_not_null(body, where)
+	if body == null:
+		return
+	var what := "%s %s" % [where, body.name]
+	var d := body.get_node_or_null("Dress") as ObstacleDress
+	assert_true(d != null and d.dressed(), "%s furnished" % what)
+	var mi := _mesh_with_model(body)
+	if mi == null:
+		return
+	var col: CollisionShape3D = null
+	for c in body.get_children():
+		if c is CollisionShape3D:
+			col = c
+	var size: Vector3 = (col.shape as BoxShape3D).size
+	var holder: Node3D = mi.get_node("Model")
+	var model: Node3D = holder.get_child(0)
+	var b := ItemModels.bounds(model)
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	for i in 8:
+		var p: Vector3 = mi.transform * holder.transform * model.transform * b.get_endpoint(i)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var top: float = ObstacleDress.TOP_AT.get(d.model_id, 1.0)
+	assert_almost_eq(Vector2(hi.x - lo.x, hi.z - lo.z), Vector2(size.x, size.z), Vector2.ONE * 0.02, "%s: fills its footprint" % what)
+	assert_almost_eq(lo.y, -size.y / 2.0, 0.02, "%s: stands on the box's floor" % what)
+	assert_almost_eq((hi.y - lo.y) * top, size.y, 0.02, "%s: its working surface is the box's top" % what)
 
 
 func test_a_knocked_prop_tips_its_model() -> void:

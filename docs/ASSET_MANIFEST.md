@@ -102,7 +102,7 @@ Rotations were set by hand from straight axis views (`palette_snap.py` now rende
 
 ### Bank furniture (2026-11-30, #70 part A)
 
-The bank's code-built furniture boxes and props now show generated models stretched to fill each box exactly (`level.gd _furnish`, `obstacle_dress.gd attach_model`): what you see is what you bump into, and collision, navmesh, cover and sightlines are unchanged. Knocked-over props tip their model.
+The bank's code-built furniture boxes and props now show generated models stretched to fill each box exactly (`level.gd _furnish`, `obstacle_dress.gd attach_model`): what you see is what you bump into, and collision, navmesh, cover and sightlines are unchanged. Knocked-over props tip their model. Furniture always lays its width along the box's long side (the cafe counter turns a quarter along its wall); desks and cafe tables put their desktop or tabletop at the box's top (`ObstacleDress.TOP_AT`), so loot on a desk sits on the desk, with the monitor, lamp or cups above the box. Stretching distorts some models (the crate is 25% taller than its art on a 1.2 m cube; the plant is squeezed): next time, generate furniture at its box's proportions (counter 6 × 1.2 × 0.8, desk 2.5–3 × 1 × 1–1.2 with the desktop at the top, crate a cube).
 
 | Asset | Tris | Dresses (bank) |
 |---|---|---|
