@@ -48,3 +48,25 @@ func test_captions_at_the_top_never_cover_the_title() -> void:
 	var title: Control = rs.body_box().get_child(0)
 	assert_lte(cap.get_global_rect().end.y, title.get_global_rect().position.y,
 		"captions %s above the title %s" % [cap.get_global_rect(), title.get_global_rect()])
+
+
+func _key(action: String) -> InputEventAction:
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = true
+	return e
+
+
+func test_gamepad_and_keys_can_scroll_a_long_body() -> void:
+	await _fill(40)
+	var s := rs.body_scroll()
+	assert_eq(s.focus_mode, Control.FOCUS_ALL, "in the focus chain when it scrolls")
+	s.gui_input.emit(_key("ui_down"))
+	assert_gt(s.scroll_vertical, 0, "down scrolls")
+	s.gui_input.emit(_key("ui_up"))
+	assert_eq(s.scroll_vertical, 0, "up scrolls back")
+
+
+func test_a_short_body_is_not_a_focus_stop() -> void:
+	await _fill(1)
+	assert_eq(rs.body_scroll().focus_mode, Control.FOCUS_NONE)

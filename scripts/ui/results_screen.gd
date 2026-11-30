@@ -13,6 +13,8 @@ const GREEN := Palette.NORMAL_GOOD
 const RED := Palette.NORMAL_DANGER
 ## Space kept clear below the panel (px, before UI scaling).
 const MARGIN := 16.0
+## How far one press of up / down scrolls the body (px).
+const SCROLL_STEP := 60
 
 signal play_again_pressed
 signal leave_pressed
@@ -66,6 +68,7 @@ func _ready() -> void:
 	_scroll.add_child(_body)
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(_scroll)
+	_scroll.gui_input.connect(_scroll_input)
 
 	_play_again = Button.new()
 	_play_again.text = "Play again"
@@ -158,9 +161,26 @@ func _fit_body() -> void:
 	others += _box.get_theme_constant("separation") * maxi(0, shown - 1)
 	var room := get_viewport_rect().size.y - Captions.TOP_BAND_END - MARGIN - others
 	var want := _body.get_combined_minimum_size()
-	var h := minf(want.y, maxf(60.0, room))
+	var h := minf(want.y, maxf(0.0, room))
 	var bar := _scroll.get_v_scroll_bar().get_combined_minimum_size().x + 8.0 if h < want.y else 0.0
 	_scroll.custom_minimum_size = Vector2(want.x + 2.0 * bar, h)  # both sides: the text stays centred
+	# A focus stop only when there's something to scroll (gamepad and keys).
+	_scroll.focus_mode = Control.FOCUS_ALL if h < want.y else Control.FOCUS_NONE
+
+
+## Up / down scroll the focused body; at either end they move focus on as usual.
+func _scroll_input(e: InputEvent) -> void:
+	if not e.is_pressed():
+		return
+	var bar := _scroll.get_v_scroll_bar()
+	var step := SCROLL_STEP
+	if e.is_action("ui_down") and _scroll.scroll_vertical < int(bar.max_value - bar.page):
+		_scroll.scroll_vertical += step
+	elif e.is_action("ui_up") and _scroll.scroll_vertical > 0:
+		_scroll.scroll_vertical -= step
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 ## The payout summary: each line, the total, XP and rank. Pure.
