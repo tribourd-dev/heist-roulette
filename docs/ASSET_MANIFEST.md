@@ -27,11 +27,11 @@
 |---|---|---|
 | Crew body, masks, colour band, outfits | `scenes/player.tscn` (capsule, box mask), `player.gd _add_bands`, `unlocks.gd` looks | Reads at 20 m; mask silhouettes distinct; the band visible from behind; own body shadow-only in first person |
 | Guards, civilians, staff | **Licensed stand-ins since 2026-11-29:** rigged CC0 mannequins (below) via `scripts/npc/npc_body.gd`, tinted per role, a cap for guards and police; the capsules remain as the headless fallback | States readable without labels: patrol, suspicious, chasing, out cold, tied, hands up, cowering, calling. **Met with the stand-ins** for every state (poses in `NpcBody.POSES`); a final art pass replaces the mannequins with styled characters on the same humanoid profile |
-| First-person hands and held tools | none (nothing is drawn in hand) | #69: an idle, use, pick-up, drop and throw pose per tool and the loot bag |
+| First-person hands and held tools | **Held items since 2026-11-29 (#262):** `held_view.gd` draws what you carry (the generated tool or bag model) small in the lower right of your view, a static pose; no hands | #69: an idle, use, pick-up, drop and throw pose per tool and the loot bag |
 | Crouch poses (new, P1) | `player.gd _update_stance` squashes the capsule | Crouch idle and walk for crew; others can tell a crouched player at a glance |
 | Bank, jewelry, casino, depot environments | `scripts/levels/*_level.gd` boxes, plus a flat greybox ceiling over each building (Phase 8: `level.gd _add_ceiling`, no shadow, no collision) | Kits per the style guide; ceilings with light fittings and interior lights that keep the guards' "?" and civilians' "!" readable; same footprints as the code layout (gameplay geometry stays) |
 | Tape recorder, pay phone, planning signs, security panel | `obstacles/tape_recorder.gd`, `pay_phone.gd`, `planning.gd`, level `_add_obstacle` boxes | Each recognisable from 5 m; interaction point obvious |
-| Loot bags, tools on the rack | `loot_bag.gd`, `tool_item.gd` meshes | Value tiers distinct by shape/colour, not only by label |
+| Loot bags, tools on the rack | **Generated models since 2026-11-29 (#262)** for the six bank tools and the bags (below); `tool_item.gd` keeps a coloured box for the keycard cloner, spreader, EMP, smoke, pistol and taser | Value tiers distinct by shape/colour, not only by label. **Partly met:** the light (jewelry) bag is smaller and purple, the heavy bag green; vault, drawer, safe, cage and petty cash share the green bag; depot crates and casino carts keep their boxes |
 | SFX for every heist event | `scripts/audio/sfx.gd` `EVENTS` (placeholder blips by name) | One file per sound id (`sfx_<id>.ogg`); loudness per `tools/check_audio.sh`; new ids this batch: `tape_eject`, `phone_ring`, `frisk`, `surprise_sting`; big maps (#259): `vent_unscrew`, `drill_breakthrough` (and `glass_cut`, `glass_smash` reused for skylights) |
 | Footsteps (new, P1) | none | Walk/sprint sets per surface; crouch near-silent; louder sprint matches the 9 m gameplay radius |
 | Music stems | `scripts/audio/music.gd` | #72 adaptive layers: casing, stealth, alarm, escape |
@@ -48,6 +48,25 @@
 - **Retargeting:** both rigs are mapped to Godot's `SkeletonProfileHumanoid` at import (`scenes/npc/bone_map_ual1.tres`, `bone_map_ual2.tres`, written by `tools/make_npc_bone_maps.gd` and set in the `.glb.import` files). So every clip plays on both bodies, and a future character only needs the same profile.
 - **Within the `char_` budget** (≤3,000 tris, `test_asset_budgets.gd`): processed in Blender by `tools/process_npc_models.py` (merge duplicate vertices, decimate; the animation file keeps only its armature). The downloads were 16 MB; the three files are now 5.6 MB.
 - **Picking clips:** `tools/npc_contact_sheet.gd` renders any clips side by side.
+
+## Generated in the local pipeline (batch 1, 2026-11-29, #262)
+
+Made with the local ComfyUI pipeline (`F:\Claude\asset-pipeline`, outside this repo; no paid or cloud services): Z-Image-Turbo concept image (Apache-2.0) → Pixal3D mesh (MIT; DINOv3 conditioning, "Built with DINOv3") → Blender cleanup and decimation → **palette snap** (`blender/palette_snap.py`): each face takes one swatch of `palette.png`, flat normals, no embedded texture; the game puts `mat_palette` on every mesh (`scripts/gameplay/item_models.gd`). **Before a release that ships these:** the DINOv3 licence asks for a "Built with DINOv3" attribution (credits or store page, still to decide; `docs/DEPENDENCIES.md`). Specs and runs (prompts, seeds, model hashes, QC, previews) stay in the pipeline's `specs/` and `runs/<name>/b1` (lockpicks `b2`).
+
+| Asset | Tris | Size (m, W × H × D) | Art direction in the snap | Used by |
+|---|---|---|---|---|
+| `models/shared/tool_drill.glb` | 790 | 0.50 × 0.37 × 0.14 | body recoloured orange | `tool_item.gd`, `held_view.gd` |
+| `models/shared/tool_laptop.glb` | 790 | 0.30 × 0.23 × 0.30 | re-levelled (came out tilted 55°), brighter blue shell and green screen | same |
+| `models/shared/tool_lockpicks.glb` | 590 | 0.21 × 0.12 × 0.21 | second prompt (the first tin was unreadable); laid flat, floating snap removed, brown wallet so it doesn't read as the red bolt cutters | same |
+| `models/shared/tool_bolt_cutters.glb` | 790 | 0.75 × 0.26 × 0.09 | as generated | same |
+| `models/shared/tool_glass_cutter.glb` | 790 | 0.24 × 0.24 × 0.30 | stood upright, cup recoloured cyan | same |
+| `models/shared/tool_jammer.glb` | 790 | 0.15 × 0.26 × 0.08 | screen brightened | same |
+| `models/shared/loot_bag.glb` | 390 | 0.60 × 0.47 × 0.36 | as generated (the banknotes in the prompt were lost) | `loot_bag.gd` (vault, drawer, safe, cage and petty cash; depot crates and casino carts keep their box), `held_view.gd` |
+| `models/shared/loot_bag_light.glb` | 390 | 0.36 × 0.28 × 0.22 | the same mesh at 0.6 scale, purple: light (jewelry) loot | same |
+
+Inspected per asset: concept image, the pipeline's beauty renders, the snapped Workbench previews, triangle count (`test_asset_budgets.gd`), size, and in game (`held_items` scenario screenshots: rack and each tool in view). Known limits: single-image reconstruction guesses the backs; the drill is a cordless drill rather than a heist "thermal drill"; facing in the world isn't art-directed (items lie as generated).
+
+**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate), the other six tools (keycard cloner, spreader, EMP, smoke; pistol and taser are out of scope for this pipeline: the DINOv3 licence forbids weapons use), distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
 
 ## Briefs for the ComfyUI pipeline (Phase 8)
 

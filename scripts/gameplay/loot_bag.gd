@@ -38,7 +38,7 @@ func _add_job_tag() -> void:
 		var tag := Label3D.new()
 		tag.name = "JobTag"
 		tag.text = tr("JOB")
-		tag.position.y = 0.55
+		tag.position.y = _tag_top + 0.25  # above the "$" tag
 		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		tag.font_size = 36
 		tag.outline_size = 8
@@ -71,15 +71,39 @@ func extra_sync() -> Array[String]:
 	return [".:secured", ".:locked"]
 
 
+## Kinds drawn as a cash bag (#262); others (depot crates, casino count carts)
+## keep their box until they have a model of their own.
+const BAG_KINDS: Array[String] = ["vault", "drawer", "safe", "cage", "petty"]
+
+## Height of the "$" tag; the JOB tag goes above it.
+var _tag_top := 0.45
+
+
+## Which model: light loot (jewelry) gets the small purple bag (#262); "" for none.
+func model_id() -> String:
+	if light:
+		return "bag_light"
+	return "bag" if kind in BAG_KINDS else ""
+
+
 func _build_visual() -> void:
-	var mesh := MeshInstance3D.new()
-	var bag_mesh := BoxMesh.new()
-	bag_mesh.size = Vector3(0.35, 0.25, 0.3) if light else Vector3(0.6, 0.45, 0.4)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.55, 0.2, 0.6) if light else Color(0.2, 0.32, 0.18)
-	bag_mesh.material = mat
-	mesh.mesh = bag_mesh
-	add_child(mesh)
+	var top := 0.45
+	var model := ItemModels.make(model_id()) if model_id() != "" else null
+	if model != null:
+		model.name = "Model"
+		var box := ItemModels.bounds(model)
+		model.position = -box.get_center()
+		add_child(model)
+		top = box.size.y / 2.0 + 0.2
+	else:
+		var mesh := MeshInstance3D.new()
+		var bag_mesh := BoxMesh.new()
+		bag_mesh.size = Vector3(0.35, 0.25, 0.3) if light else Vector3(0.6, 0.45, 0.4)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.55, 0.2, 0.6) if light else Color(0.2, 0.32, 0.18)
+		bag_mesh.material = mat
+		mesh.mesh = bag_mesh
+		add_child(mesh)
 
 	var tag := Label3D.new()
 	tag.text = "$"
@@ -87,5 +111,6 @@ func _build_visual() -> void:
 	tag.outline_size = 16
 	tag.modulate = Color(1, 0.85, 0.2)
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.position.y = 0.45
+	tag.position.y = top
+	_tag_top = top
 	add_child(tag)

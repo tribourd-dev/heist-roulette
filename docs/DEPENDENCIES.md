@@ -12,6 +12,17 @@
 | Noto Sans SC | — | Font | OFL | Vendored | `docs/licenses/noto-sans-sc-OFL.txt` |
 | Quaternius Universal Animation Library 1 + 2 (Standard) | Downloaded 2026-11-29 from opengameart.org | NPC mannequins and clips (`assets/models/shared/npc_*.glb`, LFS) | CC0 1.0 | Vendored, processed by `tools/process_npc_models.py` (decimated to the char_ budget) | Retargeted at import (`scenes/npc/bone_map_*.tres`); see `docs/ASSET_MANIFEST.md` |
 
+## Asset generation (outside the repo; their outputs ship)
+
+The local ComfyUI pipeline at `F:\Claude\asset-pipeline` (its own repo, local only, no cloud or paid services) made the batch-1 tool and bag models (#262, `docs/ASSET_MANIFEST.md`). The models themselves aren't in the game, only the meshes they produced. Licences as recorded by the pipeline (`README.md`, `.model_hashes.json` there):
+
+| Model | Used for | Licence | Conditions that touch the game |
+|---|---|---|---|
+| Z-Image-Turbo (int8) + Qwen3-4B + VAE | Concept image from the prompt | Apache-2.0 | None |
+| Pixal3D (int8) | Image → 3D mesh | MIT | None |
+| TRELLIS.2 VAEs, BiRefNet, MoGe-2 | Mesh decoding, background removal, geometry | MIT | None |
+| DINOv3 ViT-L + NAF | Image conditioning inside Pixal3D | DINOv3 License (custom; commercial use allowed) | Asks for a **"Built with DINOv3"** attribution and forbids military and weapons uses. So: no weapon models from this pipeline (the pistol and taser stay out), and the attribution goes in the game's credits before a release that ships these models (**open decision: a credits screen or the store page**; also noted in `docs/ASSET_MANIFEST.md`) |
+
 ## Development and test
 
 | Dependency | Version | Kind | Licence | Status | Notes |
