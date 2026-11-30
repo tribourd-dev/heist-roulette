@@ -181,7 +181,7 @@ func build_target() -> void:
 	_decor("prop_bank_emblem", Vector3(0, 2.15, -9.82), Vector3(0.9, 0.9, 0.04))
 	_decor("prop_wall_clock", Vector3(3.6, 2.35, -9.82), Vector3(0.45, 0.45, 0.04))
 	_decor("prop_painting", Vector3(-6, 1.9, -0.18), Vector3(1.3, 0.85, 0.04))
-	_decor("prop_painting", Vector3(6.5, 1.9, -0.18), Vector3(1.3, 0.85, 0.04))
+	_decor("prop_painting", Vector3(12, 1.9, -0.18), Vector3(1.3, 0.85, 0.04))  # past the grand stair
 	_decor("prop_painting", Vector3(-14.82, 1.9, -3.5), Vector3(0.04, 0.85, 1.3))
 	_decor("prop_painting", Vector3(-2.18, 1.9, -16), Vector3(0.04, 0.85, 1.3))
 
@@ -465,7 +465,7 @@ func _build_upper() -> void:
 	_box(_nav, "Bench", Vector3(-13.9, u + 0.4, -4), Vector3(0.9, 0.8, 2.4), C_PROP)
 	_furnish(_add_prop("PlantMezzE", Vector3(14.2, u, -9.3), Vector3(0.5, 1.1, 0.5), Color(0.2, 0.5, 0.25), PI / 2), "prop_plant")
 	_furnish(_add_prop("PlantMezzW", Vector3(-14.2, u, -9.3), Vector3(0.5, 1.1, 0.5), Color(0.2, 0.5, 0.25), -PI / 2), "prop_plant")
-	_decor("prop_painting", Vector3(-5, u + 2.0, -9.82), Vector3(1.3, 0.85, 0.04))  # the founder's portrait
+	_visual_box(self, Vector3(-5, u + 2.0, -9.82), Vector3(1.6, 1.1, 0.04), Color(0.6, 0.45, 0.2))  # the founder's portrait
 	# Corridor: a water cooler to knock over.
 	_add_prop("WaterCooler", Vector3(-5.2, u, -10.6), Vector3(0.45, 1.2, 0.45), Color(0.7, 0.8, 0.9), PI / 2)
 
