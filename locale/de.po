@@ -91,6 +91,9 @@ msgstr ""
 msgid "A security camera spotted the crew!"
 msgstr "Eine Überwachungskamera hat die Crew entdeckt!"
 
+msgid "A thin wall: a thermal drill would get through"
+msgstr ""
+
 msgid "AAAAH! Robbers!"
 msgstr ""
 
@@ -156,6 +159,9 @@ msgstr ""
 #, c-format
 msgid "Bank: $%s"
 msgstr "Konto: $%s"
+
+msgid "Barista"
+msgstr ""
 
 msgid "Be the one who drives off in the van."
 msgstr "Sei derjenige, der mit dem Transporter losfährt."
@@ -407,6 +413,9 @@ msgstr ""
 msgid "Cut the phone line before anyone calls."
 msgstr ""
 
+msgid "Cut the skylight"
+msgstr ""
+
 msgid "DISPATCH\n(hold E to read)"
 msgstr "DISPOSITION\n(E halten zum Lesen)"
 
@@ -486,6 +495,9 @@ msgstr "Das Schloss aufbohren (laut)"
 
 msgid "Drill the safe"
 msgstr "Den Safe aufbohren"
+
+msgid "Drill through the wall"
+msgstr ""
 
 msgid "Driver"
 msgstr "Fahrer"
@@ -983,6 +995,9 @@ msgstr ""
 msgid "Inside Job"
 msgstr "Insiderjob"
 
+msgid "Inside job: the teller"
+msgstr ""
+
 msgid "Inside man"
 msgstr ""
 
@@ -1048,6 +1063,9 @@ msgstr "Diese Kamera stören"
 msgid "Jammer recharging (%d s)"
 msgstr "Störsender lädt (%d s)"
 
+msgid "Janitor's vent"
+msgstr ""
+
 #, c-format
 msgid "Job: %s"
 msgstr "Auftrag: %s"
@@ -1080,6 +1098,9 @@ msgstr "Keycard-Kloner"
 msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
+msgid "Kick the skylight in (loud)"
+msgstr ""
+
 msgid "Knock on wood."
 msgstr ""
 
@@ -1091,6 +1112,9 @@ msgstr "VERSCHLOSSEN"
 
 msgid "LOCKER"
 msgstr "SPIND"
+
+msgid "Landing"
+msgstr ""
 
 msgid "Language"
 msgstr "Sprache"
@@ -1144,6 +1168,9 @@ msgstr "Lass dich vom Pit Boss beim Handeln sehen (oder pack ihn: das löst den 
 
 msgid "Lights Out"
 msgstr "Licht aus"
+
+msgid "Loading dock"
+msgstr ""
 
 msgid "Locker"
 msgstr "Spind"
@@ -1638,6 +1665,12 @@ msgstr ""
 msgid "Rodriguez says he heard footsteps last week."
 msgstr ""
 
+msgid "Roof"
+msgstr ""
+
+msgid "Roof skylight"
+msgstr ""
+
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
 msgstr "Rook war der Saboteur: Er hat die Kamera wieder eingeschaltet und Ace gefesselt. Jeder kann der Saboteur sein. Achte darauf, wer allein ist."
 
@@ -1758,6 +1791,9 @@ msgstr "Tutorial überspringen"
 
 msgid "Skull"
 msgstr "Totenkopf"
+
+msgid "Skylight"
+msgstr ""
 
 msgid "Smash a display case."
 msgstr "Zerschlage eine Vitrine."
@@ -2174,6 +2210,9 @@ msgstr "Das passiert gerade nicht..."
 msgid "This room has eleven corners."
 msgstr ""
 
+msgid "Through the cafe"
+msgstr ""
+
 msgid "Throw a bag of loot."
 msgstr "Wirf einen Beutesack."
 
@@ -2254,6 +2293,9 @@ msgstr "Unbekannter Gegenstand"
 msgid "Unlimited"
 msgstr "Unbegrenzt"
 
+msgid "Unscrew the vent grate"
+msgstr ""
+
 msgid "Untie"
 msgstr "Losbinden"
 
@@ -2301,11 +2343,17 @@ msgstr "Transporterlack"
 msgid "Vault: %s"
 msgstr "Tresor: %s"
 
+msgid "Vent"
+msgstr ""
+
 msgid "Voice"
 msgstr "Stimme"
 
 msgid "Voice chat"
 msgstr "Sprachchat"
+
+msgid "WAYS IN"
+msgstr ""
 
 msgid "Waiting for the host to start again…"
 msgstr "Warte, bis der Host neu startet…"
@@ -2499,6 +2547,9 @@ msgstr "Zivilist"
 
 msgid "count room"
 msgstr "Zählraum"
+
+msgid "dock door"
+msgstr ""
 
 msgid "door"
 msgstr "Tür"

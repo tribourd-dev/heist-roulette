@@ -32,7 +32,7 @@
 | Bank, jewelry, casino, depot environments | `scripts/levels/*_level.gd` boxes, plus a flat greybox ceiling over each building (Phase 8: `level.gd _add_ceiling`, no shadow, no collision) | Kits per the style guide; ceilings with light fittings and interior lights that keep the guards' "?" and civilians' "!" readable; same footprints as the code layout (gameplay geometry stays) |
 | Tape recorder, pay phone, planning signs, security panel | `obstacles/tape_recorder.gd`, `pay_phone.gd`, `planning.gd`, level `_add_obstacle` boxes | Each recognisable from 5 m; interaction point obvious |
 | Loot bags, tools on the rack | `loot_bag.gd`, `tool_item.gd` meshes | Value tiers distinct by shape/colour, not only by label |
-| SFX for every heist event | `scripts/audio/sfx.gd` `EVENTS` (placeholder blips by name) | One file per sound id (`sfx_<id>.ogg`); loudness per `tools/check_audio.sh`; new ids this batch: `tape_eject`, `phone_ring`, `frisk`, `surprise_sting` |
+| SFX for every heist event | `scripts/audio/sfx.gd` `EVENTS` (placeholder blips by name) | One file per sound id (`sfx_<id>.ogg`); loudness per `tools/check_audio.sh`; new ids this batch: `tape_eject`, `phone_ring`, `frisk`, `surprise_sting`; big maps (#259): `vent_unscrew`, `drill_breakthrough` (and `glass_cut`, `glass_smash` reused for skylights) |
 | Footsteps (new, P1) | none | Walk/sprint sets per surface; crouch near-silent; louder sprint matches the 9 m gameplay radius |
 | Music stems | `scripts/audio/music.gd` | #72 adaptive layers: casing, stealth, alarm, escape |
 | UI art | `scripts/ui/*.gd` built in code | #73 HUD, role card, reveal, menus |

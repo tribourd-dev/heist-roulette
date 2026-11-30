@@ -1,17 +1,21 @@
 class_name BankLevel
 extends Level
-## First National Bank: the first target (M2), with the M4 tool gates.
+## First National Bank: the first target (M2), with the M4 tool gates, expanded
+## into the big-maps reference (#259): five ways in (approaches()).
 ##
-## Footprint x -15..15, z -22..0 (north is -z). Street and van to the south.
+## Bank x -15..15, z -22..0 (north is -z); the cafe next door x -27..-15; the
+## alley x 15..21 and the back lane z -26..-22 are outdoors. Street and van south.
 ##
-##   z=-22 +---------------+-----------------------------+
-##         | security      | . . |  VAULT (loot)   | . . |
-##         | office        |     +-------[door]----+     |
-##         |   [panel]     |  antechamber (guard)        |
-##   z=-10 +----+ door +---+--------------+ door +-------+
-##         |          main hall (guard, camera)          |
-##   z=0   +----------------------+ back door +----------+
-##                         [green zone]  [VAN]
+##   z=-26 . . . . . . . . . . . back lane . . . . . . . . . . . . . . +
+##   z=-22 +-----------+---------------+-----------------------------+ .
+##         | cafe      #drill  office  | . . |  VAULT (loot)   | . . | a
+##         | stockroom #wall  vent|    |     +-------[door]----+     | l
+##   z=-12 +---door----+      [panel]  |  antechamber   *skylight*   D l
+##         | cafe      |    duct|      |  (roof above)       dock door e
+##         | (public)  +--[closet]+door+--------------+ door +-------+ y
+##         |           |          main hall (guard, camera)          | stairs
+##   z=0   +--door-----+----------------------+ back door +----------+ up
+##                                   [green zone]  [VAN]
 
 const TellerScript := preload("res://scripts/gameplay/teller.gd")
 
@@ -78,18 +82,37 @@ func build_target() -> void:
 	# Outer walls, with the back door in the south wall.
 	_wall_x(0, -15, -1.2)
 	_wall_x(0, 1.2, 15)
+	# The security office's west wall: thin enough near the north end for the
+	# drill (#259), from the cafe's stockroom next door.
 	# North wall, with a fire exit behind the vault's east side (x 13.4..14.6) that
 	# the police kick in during the assault (#226).
 	_wall_x(-22, -15, 13.4)
 	_wall_x(-22, 14.6, 15)
 	_add_breach("FireExit", Vector3(14, WALL_H / 2, -22), Vector3(1.2, WALL_H, WALL_T))
-	_wall_z(-15, -22, 0)
-	# East wall, with a side door into the hall (z -5.6..-4.4), also a breach.
-	_wall_z(15, -22, -5.6)
+	_wall_z(-15, -22, -21.15)
+	_wall_z(-15, -18.85, 0)
+	_add_drill_wall("cafe_wall", "CafeWall", Vector3(-15, 0, -20), false)
+	# East wall: the loading-dock staff door into the antechamber (z -12.85..-11.15,
+	# keycard), and a side door into the hall (z -5.6..-4.4), a breach.
+	_wall_z(15, -22, -13.0)
+	_wall_z(15, -11.0, -5.6)
+	var dock := _add_scripted_obstacle(KeycardDoor.new(), "dock_door", "DockDoor", Vector3(15, 1.5, -12), Vector3(0.25, 3, 1.7), Color(0.5, 0.42, 0.3))
+	dock.set("lock_name", "dock door")
 	_wall_z(15, -4.4, 0)
 	_add_breach("SideDoor", Vector3(15, WALL_H / 2, -5), Vector3(WALL_T, WALL_H, 1.2))
-	# Hall | back rooms, with doorways to the office (x -9..-7) and antechamber (x 6..8).
-	_wall_x(-10, -15, -9)
+	# Hall | back rooms, with doorways to the office (x -9..-7) and antechamber (x 6..8),
+	# and the vent's mouth from the janitor's closet (x -14.85..-13.75).
+	_wall_x(-10, -13.6, -9)
+	_add_lintel(Vector3(-14.3, 0, -10), true)
+	# The janitor's closet in the hall's north-west corner (door x -14.6..-12.9:
+	# 1.7 m, wide enough for a guard's navmesh agent to follow you in).
+	_wall_z(-12.5, -10, -7.5)
+	_wall_x(-7.5, -15, -14.75)
+	_wall_x(-7.5, -12.75, -12.5)
+	# The vent (#259): a crawl duct from the closet into the security office.
+	_add_vent("Vent", Vector3(-14.3, 0, -10), Vector3(-14.3, 0, -14.6))
+	_add_vent_grate("vent_hall", "VentHall", Vector3(-14.3, 0, -10), true)
+	_add_vent_grate("vent_office", "VentOffice", Vector3(-14.3, 0, -14.6), true)
 	_wall_x(-10, -7, 6)
 	_wall_x(-10, 8, 15)
 	# Office | antechamber.
@@ -108,7 +131,7 @@ func build_target() -> void:
 	_box(_nav, "PillarE", Vector3(10, WALL_H / 2, -6), Vector3(0.8, WALL_H, 0.8), C_WALL)
 	_box(_nav, "OfficeDesk1", Vector3(-10, 0.5, -15), Vector3(2.5, 1, 1.2), C_PROP)
 	_box(_nav, "OfficeDesk2", Vector3(-6, 0.5, -17), Vector3(2.5, 1, 1.2), C_PROP)
-	_box(_nav, "Lockers", Vector3(-14.4, 1, -18), Vector3(0.6, 2, 3), C_STEEL)
+	_box(_nav, "Lockers", Vector3(-13, 1, -21.55), Vector3(3, 2, 0.6), C_STEEL)
 	# Things to knock over (#229): off the guards' routes, where you might cut a corner.
 	_add_prop("BinHall", Vector3(4.5, 0, -4.6), Vector3(0.45, 0.8, 0.45), Color(0.25, 0.3, 0.28), PI / 2)
 	_add_prop("PlantWest", Vector3(-10, 0, -4.7), Vector3(0.5, 1.1, 0.5), Color(0.2, 0.5, 0.25), 0.0)
@@ -125,8 +148,21 @@ func build_target() -> void:
 	# Locked office door in the hall -> office doorway (x -9..-7). Not part of the
 	# navmesh, like the vault door. Opened by lockpicks (quiet) or force (loud).
 	_add_obstacle("office_door", "OfficeDoor", Vector3(-8, 1.5, -10), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
-	# Casing: the back rooms (office, vault, antechamber) are staff only.
+	# Casing: the back rooms (office, vault, antechamber) and their roof are staff
+	# only, and so are the janitor's closet, the alley and the back lane.
 	_add_restricted(AABB(Vector3(-15, -1, -22), Vector3(30, 5, 12)))
+	_add_restricted(AABB(Vector3(-15, -1, -10), Vector3(2.5, 5, 2.5)))
+	_add_restricted(AABB(Vector3(15, -1, -26), Vector3(6, 6, 26)))
+	_add_restricted(AABB(Vector3(-15, -1, -26), Vector3(36, 6, 4)))
+
+	# The roof over the back rooms (#259), with a skylight over the antechamber,
+	# reached by stairs up from the alley to a landing.
+	_add_roof("Roof", AABB(Vector3(-15, 0, -22), Vector3(30, 1, 12)), [AABB(Vector3(10.2, 0, -12.8), Vector3(1.6, 1, 1.6))])
+	_add_skylight("skylight", "Skylight", Vector3(11, 0, -12), Vector2(1.6, 1.6))
+	# Parapets where the roof meets the hall's and the cafe's ceilings (you
+	# can't walk off onto them); the alley and lane sides are a drop.
+	_add_parapet(Vector3(-15, 0, -10), Vector3(15, 0, -10))
+	_add_parapet(Vector3(-15, 0, -22), Vector3(-15, 0, -10))
 	# Pay phone (#186) on the hall's east wall.
 	_add_pay_phone(Vector3(14.75, 1.3, -5), false)
 
@@ -145,15 +181,22 @@ func build_target() -> void:
 	if choice("guards", 2) == 0:
 		_add_guard("GuardHall", [Vector3(-12, 0, -3), Vector3(12, 0, -3), Vector3(12, 0, -8.6), Vector3(-12, 0, -8.6)])
 		_add_guard("GuardVault", [Vector3(-0.5, 0, -12), Vector3(14, 0, -12)])
-		_add_guard("GuardOffice", [Vector3(-13, 0, -12), Vector3(-13, 0, -20.5), Vector3(-4, 0, -20.5), Vector3(-4, 0, -12)])
+		_add_guard("GuardOffice", [Vector3(-12.4, 0, -12), Vector3(-12.4, 0, -20.5), Vector3(-4, 0, -20.5), Vector3(-4, 0, -12)])
 	else:
 		_add_guard("GuardHall", [Vector3(12, 0, -8.6), Vector3(-12, 0, -8.6), Vector3(-12, 0, -3), Vector3(12, 0, -3)])
 		_add_guard("GuardVault", [Vector3(14, 0, -12), Vector3(7, 0, -12), Vector3(7, 0, -8.6), Vector3(14, 0, -8.6)])
-		_add_guard("GuardOffice", [Vector3(-4, 0, -20.5), Vector3(-13, 0, -20.5), Vector3(-13, 0, -12), Vector3(-4, 0, -12)])
+		_add_guard("GuardOffice", [Vector3(-4, 0, -20.5), Vector3(-12.4, 0, -20.5), Vector3(-12.4, 0, -12), Vector3(-4, 0, -12)])
+	# Variant (#259): half the layouts post a guard on the alley and the back lane,
+	# which makes the dock and the roof the hard ways in.
+	if choice("alley", 2) == 1:
+		# He walks the back lane and comes up the alley only as far as the stairs,
+		# so the street end is a timing gap, not a wall.
+		_add_guard("GuardAlley", [Vector3(17.5, 0, -24), Vector3(-12, 0, -24), Vector3(17.5, 0, -24), Vector3(17.5, 0, -6)])
 
 	# Security cameras (position, facing yaw).
 	_add_camera("CamHall", Vector3(14.4, 3.0, -9.4), deg_to_rad(135))
 	_add_camera("CamVault", Vector3(-1.4, 3.0, -13.4), deg_to_rad(-90))
+	_add_camera("CamAlley", Vector3(20.6, 3.0, -14), deg_to_rad(90))
 
 	# The teller, behind the hall counter (#46).
 	teller = TellerScript.new()
@@ -183,3 +226,60 @@ func build_target() -> void:
 			loot[i][1] = values[i]
 	for i in loot.size():
 		_add_loot("Loot%d" % i, loot[i][0], loot[i][1], "drawer" if i >= 6 else "vault")
+
+	# Last, so the bank's own NPCs and loot keep their order (#259).
+	_build_neighbours()
+
+
+## The cafe next door (public; its stockroom shares the office's drill wall),
+## and the outdoor alley and back lane (#259).
+func _build_neighbours() -> void:
+	_next_building()
+	_floor(Vector3(-21, 0.01, -11), Vector3(12, 0.02, 22), Color(0.4, 0.33, 0.27), "tile")
+	_wall_x(-22, -27, -15)
+	_wall_z(-27, -22, 0)
+	_wall_x(0, -27, -22.0)  # the cafe's front door, x -21.85..-20.15
+	_wall_x(0, -20.0, -15)
+	_wall_x(-12, -27, -24.15)  # the stockroom door, x -24..-22
+	_wall_x(-12, -21.85, -15)
+	_box(_nav, "CafeCounter", Vector3(-25.5, 0.55, -6.5), Vector3(1, 1.1, 7), C_PROP)
+	for t in [Vector3(-17.5, 0.4, -4), Vector3(-17.5, 0.4, -8.5), Vector3(-20, 0.4, -8)]:
+		_box(_nav, "CafeTable", t, Vector3(1, 0.8, 1), Color(0.5, 0.36, 0.25))
+	_box(_nav, "StockCrate1", Vector3(-25, 0.6, -20), Vector3(1.2, 1.2, 1.2), C_PROP)
+	_box(_nav, "StockCrate2", Vector3(-25.5, 0.6, -17), Vector3(1.2, 1.2, 1.2), C_PROP)
+	_add_restricted(AABB(Vector3(-27, -1, -22), Vector3(12, 5, 10)))
+	_add_civilian("Barista", Vector3(-24.5, 0, -7), [Vector3(-24.5, 0, -4), Vector3(-24.5, 0, -9.5)], Color(0.3, 0.25, 0.22), true)
+	_add_civilian("Customer3", Vector3(-19, 0, -6), [Vector3(-22.5, 0, -3), Vector3(-19, 0, -10)], Color(0.5, 0.5, 0.35))
+	neighbours.append_array([civilians[-2], civilians[-1]])  # not the bank's phone carrier
+	_next_building()
+	# Outdoors: no ceiling over these.
+	_wall_z(21, -26, 0, false)
+	_wall_x(-26, -15, 21, false)
+	_wall_z(-15, -26, -22, false)
+	_box(_nav, "DockCrate1", Vector3(20, 0.6, -16), Vector3(1.2, 1.2, 1.2), C_PROP)
+	_box(_nav, "DockCrate2", Vector3(20, 0.6, -18), Vector3(1.2, 1.2, 1.2), C_PROP)
+	_add_stairs("AlleyStairs", Vector3(19.5, 0, -1), Vector3(19.5, ROOF_Y, -9))
+	_add_roof("Landing", AABB(Vector3(15, 0, -12), Vector3(6, 1, 3)))
+
+
+## The ways in (#259): social, quiet (roof, vent, cafe) and loud. Unmirrored.
+func approaches() -> Array[Dictionary]:
+	return [
+		{"id": "inside", "name": "Inside job: the teller", "kind": "social", "gates": ["vault"],
+			"path": [Vector3(0, 0, 3), Vector3(0, 0, -1.5), Vector3(3.8, 0, -3), Vector3(3.8, 0, -8.6), Vector3(7, 0, -8.6),
+				Vector3(7, 0, -11), Vector3(8, 0, -12.5), Vector3(8, 0, -17)]},
+		{"id": "roof", "name": "Roof skylight", "kind": "quiet", "gates": ["skylight", "vault"],
+			"path": [Vector3(0, 0, 3), Vector3(17.5, 0, 3), Vector3(19.5, 0, 0.5), Vector3(19.5, 0, -1),
+				Vector3(19.5, ROOF_Y, -9), Vector3(17, ROOF_Y, -10.8), Vector3(11, ROOF_Y, -10.8), [Vector3(11, ROOF_Y, -12), "drop"],
+				[Vector3(11, 0, -12), "drop"], Vector3(8.5, 0, -12.5), Vector3(8, 0, -17)]},
+		{"id": "vent", "name": "Janitor's vent", "kind": "quiet", "gates": ["vent_hall", "vent_office"],
+			"path": [Vector3(0, 0, 3), Vector3(0, 0, -1.5), Vector3(-13.6, 0, -1.5), Vector3(-13.6, 0, -6.5), Vector3(-13.6, 0, -8.6),
+				[Vector3(-14.3, 0, -9.3), "crouch"], [Vector3(-14.3, 0, -14.2), "crouch"], [Vector3(-14.3, 0, -15.3), "crouch"],
+				Vector3(-12, 0, -16), Vector3(-8, 0, -20.5)]},
+		{"id": "cafe", "name": "Through the cafe", "kind": "quiet", "gates": ["cafe_wall"],
+			"path": [Vector3(0, 0, 3), Vector3(-21, 0, 3), Vector3(-21, 0, -1), Vector3(-23, 0, -11), Vector3(-23, 0, -13),
+				Vector3(-17, 0, -20), Vector3(-13, 0, -20), Vector3(-10, 0, -19)]},
+		{"id": "dock", "name": "Loading dock", "kind": "loud", "gates": ["dock_door", "vault"],
+			"path": [Vector3(0, 0, 3), Vector3(17.5, 0, 3), Vector3(17.5, 0, -12), Vector3(14, 0, -12), Vector3(8.5, 0, -12.5),
+				Vector3(8, 0, -17)]},
+	]

@@ -59,6 +59,8 @@ var dev_tools_run := false
 var dev_assault_run := false
 ## --dev-job-run (#227): scripted run through every job of every target (host).
 var dev_job_run := false
+## --dev-route-run (#259): check every way in of the current target (host).
+var dev_route_run := false
 var dev_stealth_run := false
 ## From --level: the target to load when hosting, or "".
 var dev_level := ""
@@ -254,7 +256,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -291,6 +293,9 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.start_heist = true
 		elif arg == "--dev-job-run":
 			result.job_run = true
+			result.start_heist = true
+		elif arg == "--dev-route-run":
+			result.route_run = true
 			result.start_heist = true
 		elif arg.begins_with("--scenario="):
 			result.scenario = arg.get_slice("=", 1)
@@ -357,6 +362,7 @@ func apply_dev_args() -> void:
 	dev_tools_run = args.tools_run
 	dev_assault_run = args.assault_run
 	dev_job_run = args.job_run
+	dev_route_run = args.route_run
 	dev_stealth_run = args.stealth_run
 	dev_level = args.level
 	dev_difficulty = args.difficulty

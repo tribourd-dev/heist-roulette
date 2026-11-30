@@ -43,6 +43,11 @@ const EVENTS := {
 	"emp_used": {"sound": "emp_blast", "at": "by"},
 	"freed": {"sound": "cuffs_off", "at": "id"},
 	"gate_cut": {"sound": "bolt_cut", "at": "by"},
+	# Big maps (#259): placeholders until the audio pass (ASSET_MANIFEST).
+	"vent_opened": {"sound": "vent_unscrew", "at": "by"},
+	"skylight_cut": {"sound": "glass_cut", "at": "by"},
+	"skylight_smashed": {"sound": "glass_smash", "at": "by"},
+	"wall_drilled": {"sound": "drill_breakthrough", "at": "by"},
 	"gate_forced": {"sound": "gate_force", "at": "by"},
 	"guard_tied": {"sound": "zip_tie", "at": "by"},
 	"guard_untied": {"sound": "untie", "at": "by"},

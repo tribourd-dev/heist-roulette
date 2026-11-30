@@ -69,7 +69,8 @@ func test_heist_loads_the_bank_by_default() -> void:
 	assert_eq(heist.level_id, "bank")
 	assert_eq(heist.level.get_parent(), heist)
 	assert_eq(heist.level.name, "bank")
-	assert_eq(heist.brief().slice(1), BankLevel.BRIEF, "the level's brief, after the job's line (#227)")
+	assert_eq(heist.brief().slice(1, 1 + BankLevel.BRIEF.size()), BankLevel.BRIEF, "the level's brief, after the job's line (#227)")
+	assert_eq(heist.brief()[1 + BankLevel.BRIEF.size()], heist.level.ways_in()[0], "then its ways in (#259)")
 	# The rules see the level's content.
 	assert_eq(heist._bags, heist.level.bags)
 	assert_eq(heist.get_teller(), heist.level.teller)
