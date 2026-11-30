@@ -39,7 +39,7 @@ func _seed_for(painting: int, stairwell: int) -> int:
 
 func test_registered_on_the_job_board() -> void:
 	assert_true(Levels.has("museum"))
-	assert_eq(Levels.ORDER[4], "museum")
+	assert_eq(Levels.ORDER[5], "museum")
 	assert_false("museum" in Demo.LEVELS, "not in the demo")
 
 
