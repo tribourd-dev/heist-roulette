@@ -20,4 +20,5 @@
 | earlier | **Host-authoritative rules; each peer owns its movement.** | Saboteur integrity plus responsive movement. | — |
 | earlier | **GUT is the unit-test framework.** | Already in use for about 700 tests. gdUnit4 would duplicate it. | GUT stops supporting our Godot version |
 | earlier | **Levels are built in code.** | Fast iteration in greybox, deterministic for every peer, mirrored and varied by seed. | Art kits arrive: then scene-authored dressing on top of code-built gameplay geometry |
-| earlier | **Crash reports on by default, stats opt-in** (`docs/privacy.md`). | Stability needs crash data; no personal data is sent. | Store or legal guidance says otherwise |
+| earlier | ~~**Crash reports on by default, stats opt-in**~~ (superseded 2026-11-30, below). | Stability needs crash data; no personal data is sent. | Store or legal guidance says otherwise |
+| 2026-11-30 | **Crash reports and anonymous heist stats both on by default, no first-launch notice**; changed only in Settings → Privacy (`docs/privacy.md`). | Owner's call: more balance data, one less screen before playing. Both are scrubbed of personal data. | Store or legal guidance (e.g. GDPR consent for stats) says otherwise |

@@ -258,10 +258,6 @@ msgstr ""
 msgid "BASEMENT — the strongroom: the best pieces"
 msgstr ""
 
-#: scripts/ui/privacy_notice.gd
-msgid "BEFORE YOU START"
-msgstr ""
-
 #: scripts/levels/marina_level.gd
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
@@ -1502,10 +1498,6 @@ msgstr ""
 msgid "Heavy Lifter"
 msgstr ""
 
-#: scripts/ui/privacy_notice.gd
-msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
-msgstr ""
-
 #: scripts/gameplay/progression.gd
 msgid "Heist finished"
 msgstr ""
@@ -2476,10 +2468,6 @@ msgstr ""
 msgid "OFFICE — keyed lock, the camera panel inside"
 msgstr ""
 
-#: scripts/ui/privacy_notice.gd
-msgid "OK"
-msgstr ""
-
 #: scripts/gameplay/game.gd
 msgid "ON"
 msgstr ""
@@ -3117,12 +3105,10 @@ msgstr ""
 msgid "Security! Over here!"
 msgstr ""
 
-#: scripts/ui/privacy_notice.gd
 #: scripts/ui/settings_menu.gd
 msgid "Send anonymous heist stats"
 msgstr ""
 
-#: scripts/ui/privacy_notice.gd
 #: scripts/ui/settings_menu.gd
 msgid "Send crash reports"
 msgstr ""

@@ -194,6 +194,6 @@ func test_push_to_talk_waits_only_for_a_visible_focused_menu() -> void:
 	assert_true(voice._in_menu(), "a visible menu button has focus")
 	b.hide()
 	if b.has_focus():
-		assert_false(voice._in_menu(), "a hidden control keeping focus (the dismissed privacy notice) does not count")
+		assert_false(voice._in_menu(), "a hidden control keeping focus (a closed dialog) does not count")
 	else:
 		assert_false(voice._in_menu())

@@ -69,12 +69,9 @@ static func run(n: String, r: ScenarioRunner) -> void:
 
 # --- Shared steps ----------------------------------------------------------------
 
-## Main menu: answer the privacy notice if it's up, then click "Host game".
+## Main menu: decline the first-launch training offer if it's up, then click "Host game".
 static func host_from_menu(r: ScenarioRunner) -> bool:
 	await r.wait(0.5)
-	if await r.click_button("OK"):
-		r.note("answered the first-launch privacy notice")
-	await r.wait(0.3)
 	if await r.click_button("Not now"):
 		r.note("declined the first-launch training offer")  # windowed: it covers the menu
 	var clicked := await r.click_button("Host game")

@@ -18,7 +18,7 @@
 | `Profile` | `scripts/autoload/profile.gd` | Versioned JSON save (`user://profile.json`): XP, cash, unlocks, stats; corrupt-file recovery |
 | `Glyphs` | `scripts/ui/input_glyphs.gd` | `{action}` → key or pad glyph in prompts |
 | `Settings` | `scripts/autoload/settings.gd` | Options, rebinding (`REBINDABLE`, `GAMEPAD`), accessibility |
-| `Telemetry` | `scripts/autoload/telemetry.gd` | Opt-out crash reports, opt-in stats (Sentry), `docs/privacy.md` |
+| `Telemetry` | `scripts/autoload/telemetry.gd` | Crash reports and anonymous stats, both on by default and turned off in Settings (Sentry), `docs/privacy.md` |
 
 ## Scene tree at runtime
 
