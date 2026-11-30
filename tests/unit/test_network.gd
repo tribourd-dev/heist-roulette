@@ -11,7 +11,7 @@ func after_each() -> void:
 func test_parse_empty() -> void:
 	var a := Network.parse_dev_args(PackedStringArray())
 	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
-		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false})
+		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false})
 
 
 func test_parse_bare_join_defaults_to_localhost() -> void:
@@ -192,3 +192,12 @@ func test_parse_route_run_implies_start_heist() -> void:
 func test_parse_restart_after() -> void:
 	assert_eq(Network.parse_dev_args(PackedStringArray(["--restart-after=12"])).restart_after, 12.0)
 	assert_eq(Network.parse_dev_args(PackedStringArray([])).restart_after, 0.0)
+
+
+func test_parse_voice_flags() -> void:
+	var a := Network.parse_dev_args(PackedStringArray(["--open-mic", "--voice-test"]))
+	assert_true(a.open_mic)
+	assert_true(a.voice_test)
+	var b := Network.parse_dev_args(PackedStringArray([]))
+	assert_false(b.open_mic)
+	assert_false(b.voice_test)

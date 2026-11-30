@@ -40,6 +40,9 @@ msgstr ""
 msgid "%s: %s"
 msgstr "%s：%s"
 
+msgid "((•)) Talking"
+msgstr ""
+
 msgid "(host: hold E for the next job)"
 msgstr "（房主：按住 E 切换下一单）"
 
@@ -1318,6 +1321,10 @@ msgstr ""
 msgid "Music"
 msgstr "音乐"
 
+#, c-format
+msgid "Mute %s"
+msgstr ""
+
 msgid "My cousin says this place got robbed once."
 msgstr ""
 
@@ -1561,6 +1568,9 @@ msgstr "玩家 %d 加入了"
 msgid "Player %d left"
 msgstr "玩家 %d 离开了"
 
+msgid "Players near you hear you; walls muffle. Mute someone from the pause menu."
+msgstr ""
+
 msgid "Please don't stand so close, I get jumpy."
 msgstr ""
 
@@ -1605,9 +1615,6 @@ msgstr ""
 
 msgid "Privacy"
 msgstr "隐私"
-
-msgid "Proximity voice arrives with M6 (#62)."
-msgstr "近距离语音将在 M6 推出（#62）。"
 
 msgid "Pseudo (testing)"
 msgstr "伪本地化（测试）"
@@ -2370,6 +2377,15 @@ msgstr "语音"
 msgid "Voice chat"
 msgstr "语音聊天"
 
+msgid "Voice chat: ready. You're heard by crew within 20 m."
+msgstr ""
+
+msgid "Voice needs Steam: start Steam, then host or join through Steam."
+msgstr ""
+
+msgid "Voice needs Steam: this is a LAN game, so voice is off."
+msgstr ""
+
 msgid "WAYS IN"
 msgstr ""
 
@@ -2651,3 +2667,6 @@ msgstr "卡车"
 
 msgid "vault"
 msgstr "金库"
+
+#~ msgid "Proximity voice arrives with M6 (#62)."
+#~ msgstr "近距离语音将在 M6 推出（#62）。"

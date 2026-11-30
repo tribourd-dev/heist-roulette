@@ -61,7 +61,7 @@ const CHOICES := {
 const BUSES := {"master": "Master", "sfx": "SFX", "music": "Music", "voice": "Voice"}  # i18n-ignore
 ## Actions the player can rebind (keyboard/mouse), in menu order.
 const REBINDABLE: Array[String] = ["move_up", "move_down", "move_left", "move_right", "sprint", "jump",
-	"interact", "take", "drop", "throw", "takedown", "mask", "crouch", "toggle_secret"]
+	"interact", "take", "drop", "throw", "takedown", "mask", "crouch", "toggle_secret", "voice_talk"]
 ## Gamepad defaults: action -> [JoyButton] or [axis, direction].
 const GAMEPAD := {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -70,7 +70,7 @@ const GAMEPAD := {
 	"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
 	"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact": [JOY_BUTTON_X], "throw": [JOY_BUTTON_Y],
 	"take": [JOY_BUTTON_RIGHT_SHOULDER], "sprint": [JOY_BUTTON_LEFT_STICK], "takedown": [JOY_BUTTON_LEFT_SHOULDER],
-	"toggle_secret": [JOY_BUTTON_BACK], "mask": [JOY_BUTTON_DPAD_UP], "crouch": [JOY_BUTTON_RIGHT_STICK], "ui_cancel": [JOY_BUTTON_START],
+	"toggle_secret": [JOY_BUTTON_BACK], "mask": [JOY_BUTTON_DPAD_UP], "crouch": [JOY_BUTTON_RIGHT_STICK], "voice_talk": [JOY_BUTTON_DPAD_DOWN], "ui_cancel": [JOY_BUTTON_START],
 }
 
 ## The profile to read/write (the Profile autoload; tests set their own).

@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="15_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/captions.tscn" id="16_captions"]
 [ext_resource type="Script" path="res://scripts/gameplay/lighting.gd" id="19_lighting"]
+[ext_resource type="Script" path="res://scripts/gameplay/voice.gd" id="23_voice"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -85,6 +86,9 @@ script = ExtResource("21_barks")
 
 [node name="FootstepAudio" type="Node" parent="."]
 script = ExtResource("22_footsteps")
+
+[node name="Voice" type="Node" parent="."]
+script = ExtResource("23_voice")
 
 [node name="Players" type="Node3D" parent="."]
 

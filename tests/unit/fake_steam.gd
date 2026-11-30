@@ -214,3 +214,56 @@ func getFriendGamePlayed(id: int) -> Dictionary:
 	if other == null:
 		return {}
 	return {"id": other.game_app_id, "lobby": other.current_lobby}
+
+
+# --- Voice -----------------------------------------------------------------------------------
+# The fake's "codec" is no codec: what you queue with queue_voice() comes out of
+# getVoice, and decompressVoice hands the bytes back as PCM.
+
+var recording := false
+var speaking_calls: Array = []  # setInGameVoiceSpeaking calls: [steam_id, speaking]
+var voice_out: Array = []  # PackedByteArray chunks waiting for getVoice
+var optimal_rate := 24000
+## Force decompressVoice to say "buffer too small" for buffers under this size.
+var decompress_min_buffer := 0
+
+
+func startVoiceRecording() -> void:
+	recording = true
+
+
+func stopVoiceRecording() -> void:
+	recording = false
+
+
+func setInGameVoiceSpeaking(id: int, speaking: bool) -> void:
+	speaking_calls.append([id, speaking])
+
+
+func queue_voice(data: PackedByteArray) -> void:
+	voice_out.append(data)
+
+
+## Like GodotSteam: {result, buffer, size}; 2 = not recording, 3 = no data.
+func getVoice(buffer_size: int = 1024) -> Dictionary:
+	if not recording:
+		return {"result": 2, "buffer": PackedByteArray(), "size": 0}
+	if voice_out.is_empty():
+		return {"result": 3, "buffer": PackedByteArray(), "size": 0}
+	var d: PackedByteArray = voice_out.pop_front()
+	d = d.slice(0, buffer_size)
+	return {"result": 0, "buffer": d, "size": d.size()}
+
+
+func getVoiceOptimalSampleRate() -> int:
+	return optimal_rate
+
+
+## Like GodotSteam: {result, size, uncompressed}, the buffer padded to buffer_size.
+func decompressVoice(voice_data: PackedByteArray, _sample_rate: int = 11025, buffer_size: int = 20480) -> Dictionary:
+	if buffer_size < decompress_min_buffer:
+		return {"result": 4, "size": 0, "uncompressed": PackedByteArray()}
+	var out := voice_data.duplicate()
+	var n := out.size()
+	out.resize(maxi(n, buffer_size))
+	return {"result": 0, "size": n, "uncompressed": out}
