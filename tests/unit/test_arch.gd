@@ -28,6 +28,7 @@ class KitLevel extends Level:
 		Arch.wall(self, Vector3(10, 0, -10), Vector3(14, 0, -6), C_WALL, WALL_H, WALL_T, false)
 		Arch.curved_wall(self, Vector3(-14, 0, -10), 3.0, 0.0, 360.0, [Vector2(80, 100)], C_WALL, WALL_H, WALL_T, false)
 		Arch.column(self, Vector3(3, 0, -8), 0.3)
+		Arch.column(self, Vector3(4, 0, -6), 0.3)  # right under a light fitting's spot
 		Arch.gable_roof(self, AABB(Vector3(-6, WALL_H, -12), Vector3(12, 1, 8)), 2.0)
 		Arch.dome(self, Vector3(-14, WALL_H, -10), 3.0, 2.0, Color.GRAY, 12, 4, true)
 		Arch.window(self, Vector3(-3, 0, -4), Vector3.BACK, 1.2, 1.4, 1.0, true)
@@ -112,6 +113,19 @@ func test_column_blocks_and_is_on_the_navmesh_region() -> void:
 	assert_not_null(col)
 	assert_eq(col.get_parent(), lvl._nav, "solids bake into the navmesh")
 	assert_eq(col.collision_layer, 1)
+
+
+func test_a_column_to_the_ceiling_keeps_fittings_off_it() -> void:
+	var lvl := _make()
+	var near := 99.0
+	var spots := 0
+	for f in lvl.light_fittings():
+		if f.y < 3.0:
+			continue
+		spots += 1
+		near = minf(near, Vector2(f.x - 4.0, f.z + 6.0).length())
+	assert_gt(spots, 0, "the room has fittings")
+	assert_gt(near, 0.5, "none on the column (_ceiling_boxes reads cylinders)")
 
 
 func test_roofs_and_dome_shapes() -> void:
@@ -231,7 +245,9 @@ func test_batching_spares_bank_obstacles_props_and_dressing() -> void:
 	for b in lvl.find_children("Breach*", "StaticBody3D", true, false):
 		for mi in b.find_children("*", "MeshInstance3D", true, false):
 			keep[mi] = true
+	var t0 := Time.get_ticks_usec()
 	var stats := Arch.batch_static(lvl)
+	print("[arch] bank batch: %d meshes into %d in %.1f ms" % [stats.merged, stats.batches, (Time.get_ticks_usec() - t0) / 1000.0])
 	assert_gt(stats.merged, 150, "the bank's walls, floors and dressing merge")
 	assert_lt(stats.batches, stats.merged / 2.0, "at least two meshes per batch on average")
 	for mi in keep:

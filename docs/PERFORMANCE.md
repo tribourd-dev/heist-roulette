@@ -32,7 +32,7 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 | This branch (batching + the bank's showcase, ~1,000 more kit meshes before merging) | 651–664 | 1843 | 58–59 / 35–39 | 2.02–2.06 / 2.24–2.78 / 4.1–4.3 ms (485–495) |
 
 **Reading it:**
-- **Batching** merges the static visual meshes into about 165 (one per material and 16 m cell): draw calls fell 40 % on the unchanged bank, and the dressed bank still draws 28 % fewer than before while showing far more. The uncapped frame is ~9 % faster.
+- **Batching** merges the bank's 364 static visual meshes into 165 (one per material and 16 m cell) in about 20 ms at build time (`test_arch.gd` prints it): draw calls fell 40 % on the unchanged bank, and the dressed bank still draws 28 % fewer than before while showing far more. The uncapped frame is ~9 % faster.
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 

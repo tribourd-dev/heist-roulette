@@ -26,7 +26,8 @@ const LAMPS: Array[Vector3] = [Vector3(-27.5, 0, 4.6), Vector3(-16.5, 0, 4.6), V
 const BENCHES: Array[Vector3] = [Vector3(-9, 0, 0.8), Vector3(9, 0, 0.8)]
 const PLANTERS: Array[Vector3] = [Vector3(-5.7, 0, 1.4), Vector3(5.7, 0, 1.4)]
 ## The hall's engaged columns: on the wall faces, half sunk in the walls.
-const HALL_COLUMNS: Array[Vector3] = [Vector3(-14.85, 0, -1.6), Vector3(-14.85, 0, -6.6), Vector3(14.85, 0, -1.6),
+## (West, z -5.3: clear of the janitor's closet door, which a guard must fit through.)
+const HALL_COLUMNS: Array[Vector3] = [Vector3(-14.85, 0, -1.6), Vector3(-14.85, 0, -5.3), Vector3(14.85, 0, -1.6),
 	Vector3(14.85, 0, -6.6), Vector3(-11.5, 0, -9.85), Vector3(11.5, 0, -9.85)]
 const CAFE_TABLES: Array[Vector3] = [Vector3(-24.5, 0.4, 1.7), Vector3(-17.5, 0.4, 1.7)]
 
@@ -52,7 +53,9 @@ static func _facade(lvl: BankLevel, p: Dictionary) -> void:
 	# Plinth either side of the door, and round the corner into the alley.
 	Arch.band(lvl, Vector3(-15, 0, 0), Vector3(-1.05, 0, 0), s, 0.0, 0.7, 0.12, p.stone_dark)
 	Arch.band(lvl, Vector3(1.05, 0, 0), Vector3(15, 0, 0), s, 0.0, 0.7, 0.12, p.stone_dark)
-	Arch.band(lvl, Vector3(15, 0, -8.8), Vector3(15, 0, 0), Vector3.RIGHT, 0.0, 0.7, 0.12, p.stone_dark, Level.WALL_T / 2.0, true)
+	# (Not across the side door: it's a breach the police kick in, #226.)
+	Arch.band(lvl, Vector3(15, 0, -8.8), Vector3(15, 0, -5.75), Vector3.RIGHT, 0.0, 0.7, 0.12, p.stone_dark)
+	Arch.band(lvl, Vector3(15, 0, -4.25), Vector3(15, 0, 0), Vector3.RIGHT, 0.0, 0.7, 0.12, p.stone_dark, Level.WALL_T / 2.0, true)
 	# String course at the first floor, cornice at the roof line.
 	Arch.band(lvl, Vector3(-15, 0, 0), Vector3(15, 0, 0), s, 3.5, 3.75, 0.16, p.trim, Level.WALL_T / 2.0, true)
 	Arch.band(lvl, Vector3(15, 0, -8.8), Vector3(15, 0, 0), Vector3.RIGHT, 3.5, 3.75, 0.16, p.trim)

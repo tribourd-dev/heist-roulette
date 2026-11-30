@@ -838,10 +838,12 @@ static func tree(level: Level, at: Vector3, height := 4.6, spread := 1.7, leaf :
 	var parts := {}
 	var trunk := part(level, parts, mat(Color(0.30, 0.22, 0.15), 0.95))
 	var leaves := part(level, parts, mat(leaf.lerp(Color(0.35, 0.45, 0.15), rng.randf() * 0.4), 0.9))
-	trunk.cylinder(at, 0.17, 0.11, height * 0.62, 7)
-	var top := at + Vector3(0, height * 0.6, 0)
-	leaves.blob(top + Vector3(0, spread * 0.45, 0), spread, 0.8, rng)
-	leaves.blob(top + Vector3(rng.randf_range(-0.5, 0.5), spread * 1.05, rng.randf_range(-0.5, 0.5)), spread * 0.7, 0.85, rng)
+	# The canopy's underside stays above 2.8 m, out of a jumping head's reach.
+	var low := maxf(height * 0.6, 2.8)
+	var mid := at + Vector3(0, low + spread * 0.8, 0)
+	trunk.cylinder(at, 0.17, 0.11, mid.y - at.y, 7)
+	leaves.blob(mid, spread, 0.8, rng)
+	leaves.blob(mid + Vector3(rng.randf_range(-0.5, 0.5), spread * 0.6, rng.randf_range(-0.5, 0.5)), spread * 0.7, 0.85, rng)
 	var grate := part(level, parts, mat(Color(0.14, 0.14, 0.15), 0.6, 0.5))
 	grate.box(at + Vector3(0, 0.012, 0), Vector3(1.2, 0.02, 1.2))
 	var shape := CylinderShape3D.new()
@@ -1045,21 +1047,44 @@ static func paint_room(level: Level, rect: Rect2, base: float, color: Color, dad
 		[Vector3(rect.end.x, base, rect.position.y), Vector3.BACK, rect.size.y, Vector3.LEFT],
 	]
 	for s: Array in sides:
-		for run in wall_runs(boxes, s[0], s[1], s[2], base, top):
-			var inward: Vector3 = s[3]
-			# The face on the room's side: the walls' far edge for a room on their + side.
-			var face: float = run[4] if inward.x + inward.z > 0.0 else run[3]
-			for iv: Vector2 in run[2]:
-				var y0 := iv.x
-				var y1 := iv.y
-				if dado.a > 0.0 and y0 < base + dado_h:
-					count += _panel(level, parts, s, run, face, y0, minf(y1, base + dado_h), dado, roughness * 0.7)
-					if y1 > base + dado_h:
-						count += _panel(level, parts, s, run, face, base + dado_h - 0.03, base + dado_h + 0.04, dado.darkened(0.25), 0.5, 0.025)
-						y0 = base + dado_h
-				if y1 > y0:
-					count += _panel(level, parts, s, run, face, y0, y1, color, roughness)
+		count += _paint_runs(level, parts, s, wall_runs(boxes, s[0], s[1], s[2], base, top), base, color, dado, dado_h, roughness)
 	emit(level, "Paint", parts, false)  # i18n-ignore (node names)
+	# Breaches (#226) get their own paint, under the blocker: it hides with it
+	# when the police kick it in, and the wall doesn't give the entry away.
+	for body: StaticBody3D in level.find_children("Breach*", "StaticBody3D", true, false):
+		var own: Array[AABB] = []
+		for c in body.get_children():
+			if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+				var size: Vector3 = ((c as CollisionShape3D).shape as BoxShape3D).size
+				var box := _to_level(level, c) * AABB(-size / 2.0, size)
+				if level.mirrored:
+					box.position.x = -(box.position.x + box.size.x)
+				own.append(box)
+		var bparts := {}
+		for s: Array in sides:
+			count += _paint_runs(level, bparts, s, wall_runs(own, s[0], s[1], s[2], base, top), base, color, dado, dado_h, roughness)
+		for mi in emit(level, "Paint", bparts, false, body):  # i18n-ignore (node names)
+			mi.transform = _to_level(level, body).affine_inverse()
+	return count
+
+
+static func _paint_runs(level: Level, parts: Dictionary, s: Array, runs: Array, base: float, color: Color, dado: Color,
+		dado_h: float, roughness: float) -> int:
+	var count := 0
+	for run: Array in runs:
+		var inward: Vector3 = s[3]
+		# The face on the room's side: the walls' far edge for a room on their + side.
+		var face: float = run[4] if inward.x + inward.z > 0.0 else run[3]
+		for iv: Vector2 in run[2]:
+			var y0 := iv.x
+			var y1 := iv.y
+			if dado.a > 0.0 and y0 < base + dado_h:
+				count += _panel(level, parts, s, run, face, y0, minf(y1, base + dado_h), dado, roughness * 0.7)
+				if y1 > base + dado_h:
+					count += _panel(level, parts, s, run, face, base + dado_h - 0.03, base + dado_h + 0.04, dado.darkened(0.25), 0.5, 0.025)
+					y0 = base + dado_h
+			if y1 > y0:
+				count += _panel(level, parts, s, run, face, y0, y1, color, roughness)
 	return count
 
 
@@ -1256,9 +1281,10 @@ static func batch_static(level: Level, cell := BATCH_CELL) -> Dictionary:
 			var gv: PackedVector3Array = g.v
 			var gn: PackedVector3Array = g.n
 			var gi: PackedInt32Array = g.i
+			gv.append_array(xf * verts)
+			var has_n: bool = norms != null and (norms as PackedVector3Array).size() == verts.size()
 			for k in verts.size():
-				gv.append(xf * verts[k])
-				gn.append((nb * (norms[k] as Vector3)).normalized() if norms != null and norms.size() == verts.size() else Vector3.UP)
+				gn.append((nb * (norms[k] as Vector3)).normalized() if has_n else Vector3.UP)
 			var tri_idx := PackedInt32Array()
 			if idx != null and (idx as PackedInt32Array).size() > 0:
 				tri_idx = idx

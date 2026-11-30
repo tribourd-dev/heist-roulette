@@ -58,6 +58,57 @@ func test_solids_clear_the_ways_in() -> void:
 					assert_gt(d, float(sol[1]) + SWEEP_R, "seed %d %s leg %d clears the piece at %s" % [s, a.id, i, sol[0]])
 
 
+## The roof's solid pieces: [floor point, radius] (the lantern round its drum).
+func _roof_solids() -> Array:
+	return [[BankArchitecture.LANTERN_AT, BankArchitecture.LANTERN_R + 0.15], [Vector3(-12, BankLevel.TOP, -3), 0.64],
+		[Vector3(12, BankLevel.TOP, -8.5), 0.68], [Vector3(-8, BankLevel.TOP, -7.5), 0.66], [Vector3(10.5, BankLevel.TOP, -2.5), 0.66],
+		[Vector3(6, BankLevel.TOP, -6), Vector2(1.2, 0.8).length()]]
+
+
+func test_roof_solids_clear_the_roof_way_in() -> void:
+	for skylight in [Vector3(-10.5, BankLevel.UP, -16), Vector3(12, BankLevel.UP, -18)]:
+		var lvl := BankLevel.new()
+		lvl.skylight_at = skylight
+		var aps := lvl.approaches()
+		lvl.free()
+		for a in aps:
+			var path: Array = a.path
+			for i in range(1, path.size()):
+				var p0 := ApproachCheck.point_of(path[i - 1])
+				var p1 := ApproachCheck.point_of(path[i])
+				if absf(p0.y - BankLevel.TOP) > 0.5 or absf(p1.y - BankLevel.TOP) > 0.5:
+					continue
+				for sol in _roof_solids():
+					assert_gt(_flat_dist(sol[0], p0, p1), float(sol[1]) + SWEEP_R, "%s leg %d clears the roof piece at %s" % [a.id, i, sol[0]])
+
+
+func test_guards_still_follow_into_the_closet() -> void:
+	var lvl := _bank(0)
+	var map: RID = lvl.get_world_3d().navigation_map
+	var it0 := NavigationServer3D.map_get_iteration_id(map)
+	for i in 180:  # until the baked navmesh is in the map
+		await get_tree().physics_frame
+		if NavigationServer3D.map_get_iteration_id(map) > it0 and NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, 3)).distance_to(Vector3(0, 0, 3)) < 1.0:
+			break
+	await wait_physics_frames(2)
+	var to := Vector3(-13.8, 0, -8.8)
+	var path := NavigationServer3D.map_get_path(map, NavigationServer3D.map_get_closest_point(map, Vector3(-12, 0, -4)), to, true)
+	assert_gt(path.size(), 0, "a path")
+	if path.size() > 0:
+		var end: Vector3 = path[path.size() - 1]
+		assert_lt(Vector2(end.x - to.x, end.z - to.z).length(), 0.8, "a guard's path reaches into the janitor's closet")
+
+
+func test_breach_paint_hides_with_the_breach() -> void:
+	var lvl := _bank(0)
+	for b in lvl.find_children("Breach*", "StaticBody3D", true, false):
+		if absf((b as Node3D).position.x) > 14.0 and (b as Node3D).position.z > -6.0:  # the hall's side door
+			assert_gt(b.find_children("Paint*", "MeshInstance3D", true, false).size(), 0, "the side door is painted like the hall")
+	lvl.open_breaches()
+	for b in lvl.find_children("Breach*", "StaticBody3D", true, false):
+		assert_false((b as Node3D).visible, "%s (and its paint) hidden in the assault" % b.name)
+
+
 func test_solids_clear_spawns_van_and_rack() -> void:
 	for sol in _solids():
 		var p: Vector3 = sol[0]
@@ -113,7 +164,10 @@ func test_facade_and_dressing_are_visual() -> void:
 		var found := lvl.find_children(n, "MeshInstance3D", true, false)
 		assert_gt(found.size(), 0, "the bank has %s" % n)
 		for mi in found:
-			assert_false(mi.get_parent() is CollisionObject3D, "%s is visual only" % mi.name)
+			var on: Node = mi.get_parent()
+			if str(on.name).begins_with("Breach"):
+				continue  # a breach's own paint: hidden with it (the breach is the solid)
+			assert_false(on is CollisionObject3D, "%s is visual only" % mi.name)
 	assert_eq(lvl.find_children("PorticoColumn*", "StaticBody3D", true, false).size(), 4)
 	assert_eq(lvl.find_children("HallColumn*", "StaticBody3D", true, false).size(), BankArchitecture.HALL_COLUMNS.size())
 	var signs := lvl.find_children("Sign*", "Label3D", true, false)
