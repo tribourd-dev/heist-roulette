@@ -8,7 +8,7 @@ extends GutTest
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 ## Targets converted to big maps so far: each must declare its ways in.
-const BIG_MAPS: Array[String] = ["bank", "jewelry", "chemical", "museum", "mansion"]
+const BIG_MAPS: Array[String] = ["bank", "jewelry", "chemical", "museum", "mansion", "marina"]
 
 
 func _build(id: String, layout_seed: int) -> Level:

@@ -51,7 +51,7 @@ func test_light_spots_grid() -> void:
 
 
 func test_every_target_has_light_fittings_clear_of_walls() -> void:
-	for level_id: String in ["bank", "jewelry", "casino", "depot", "museum", "training"]:
+	for level_id: String in ["bank", "jewelry", "casino", "depot", "museum", "marina", "training"]:
 		for layout_seed in [0, 1]:
 			var lvl: Level = await _build(level_id, layout_seed)
 			var where := "%s seed %d" % [level_id, layout_seed]

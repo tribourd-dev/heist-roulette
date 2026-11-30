@@ -161,5 +161,17 @@ func test_mansion_other_rooms() -> void:
 	await _check_level("mansion", 2)
 
 
+func test_marina() -> void:
+	await _check_level("marina", 0)
+
+
+func test_marina_mirrored() -> void:
+	await _check_level("marina", 1)
+
+
+func test_marina_variant() -> void:
+	await _check_level("marina", 2)
+
+
 func test_training() -> void:
 	await _check_level("training", 0)
