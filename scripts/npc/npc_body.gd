@@ -41,6 +41,7 @@ const POSES := {
 	"coffee": "Consume",  # i18n-ignore (clip/bone names)
 	"torch": "Idle_Torch",  # i18n-ignore (clip/bone names)
 	"pistol": "Pistol_Idle",  # i18n-ignore (clip/bone names)
+	"aim": "Pistol_Aim_Neutral",  # crew aiming down sights (#68)  # i18n-ignore (clip/bone names)
 	"shocked": "Hit_Chest",  # i18n-ignore (clip/bone names)
 }
 

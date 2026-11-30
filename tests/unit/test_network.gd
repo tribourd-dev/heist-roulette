@@ -28,7 +28,10 @@ func test_parse_flags() -> void:
 	assert_true(a.bot)
 	assert_true(a.log)
 	assert_eq(a.shot, "x.png")
+	assert_eq(a.shot_at, 4.0, "screenshot after 4 s by default")
 	assert_eq(a.quit_after, 12.5)
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--shot-at=9.5"])).shot_at, 9.5)
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--shot-at=0"])).shot_at, 0.5, "at least half a second in")
 
 
 func test_parse_telemetry_flags() -> void:

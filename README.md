@@ -103,6 +103,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--log` | Print every player's position, the heist state and level, and the guards' positions once a second |
 | `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall) |
 | `--shot=PATH` | Save a PNG screenshot after 4 s |
+| `--shot-at=SECONDS` | Take that screenshot after SECONDS instead (e.g. once clients have joined) |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |

@@ -29,6 +29,7 @@ const PROTOCOL_VERSION := 4  # 4: holds are host-timed (K15, request_hold_start)
 ##   --bot             local player walks in a circle on its own
 ##   --log             print every player's position once per second
 ##   --shot=PATH       save a screenshot of the window after ~4 s
+##   --shot-at=SECONDS when to take that screenshot instead of 4 s (#68)
 ##   --quit-after=SEC  leave the game and quit after SEC seconds (clean exit for scripts/CI)
 ##   --port=N          host/join on port N instead of DEFAULT_PORT
 ##   --start-at=X,Z    put your player here when it spawns
@@ -264,7 +265,7 @@ static func host_end_message(reason: String) -> String:
 
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
-	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
+	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
 		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false}
 	for arg in args:
 		if arg == "--host":
@@ -281,6 +282,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.log = true
 		elif arg.begins_with("--shot="):
 			result.shot = arg.get_slice("=", 1)
+		elif arg.begins_with("--shot-at="):
+			result.shot_at = maxf(0.5, arg.get_slice("=", 1).to_float())
 		elif arg.begins_with("--quit-after="):
 			result.quit_after = arg.get_slice("=", 1).to_float()
 		elif arg.begins_with("--port="):
@@ -398,7 +401,7 @@ func apply_dev_args() -> void:
 	dev_debug_overlay = args.debug_overlay
 	dev_port = args.port if args.port > 0 and args.port < 65536 else DEFAULT_PORT
 	if args.shot != "":
-		_save_screenshot_later(args.shot)
+		_save_screenshot_later(args.shot, args.shot_at)
 	if args.quit_after > 0.0:
 		_quit_later(args.quit_after)
 	if args.host and args.steam:
@@ -419,8 +422,8 @@ func _quit_later(seconds: float) -> void:
 
 
 ## Dev: save a PNG of the window after a few seconds (for automated visual checks).
-func _save_screenshot_later(path: String) -> void:
-	await get_tree().create_timer(4.0).timeout
+func _save_screenshot_later(path: String, delay := 4.0) -> void:
+	await get_tree().create_timer(delay).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
 	print("[dev] screenshot saved: ", path)

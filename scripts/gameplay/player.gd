@@ -151,6 +151,7 @@ func _ready() -> void:
 		crouching = Network.dev_crouch
 	else:
 		_camera.current = false
+		CrewBody.attach(self)  # the character others see (#68)
 
 
 var _trim: MeshInstance3D
@@ -373,6 +374,26 @@ static func order_providers(nodes: Array[Node]) -> Array[Node]:
 
 func _is_held(id: int) -> bool:
 	return _restraints != null and _restraints.is_held(id)
+
+
+## What this player's crew body (#68) shows. Synced state only, so every peer
+## animates the same: restraints, cuffs, aim, stance, a carried bag, the mask
+## (on, or off while casing) and the public profile's outfit and mask looks.
+func body_state() -> Dictionary:
+	var id := name.to_int()
+	var outfit := Unlocks.get_def(public_profile.get("outfit", ""))
+	var mask := Unlocks.get_def(public_profile.get("mask", ""))
+	return {
+		"tied": _is_tied(id),
+		"cuffed": _heist != null and _heist.is_cuffed(id),
+		"held": _is_held(id),
+		"aiming": aiming,
+		"crouching": crouching,
+		"carrying": _heist != null and _heist.carried_bag(id) != null,
+		"masked": _heist == null or not _heist.is_unmasked(id),
+		"outfit_color": outfit.look.color if not outfit.is_empty() else Color(0.2, 0.2, 0.22),
+		"mask_look": mask.look if not mask.is_empty() else {},
+	}
 
 
 func _is_tied(id: int) -> bool:

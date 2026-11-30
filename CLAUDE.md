@@ -68,6 +68,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--log` | Print every player's position, the heist state and level, and the guards' positions once a second |
 | `--start-at=X,Z` | Spawn your player at X,Z |
 | `--shot=PATH` | Save a screenshot after ~4 s (needs a window, not `--headless`) |
+| `--shot-at=SECONDS` | Take the `--shot` screenshot after SECONDS instead of 4 |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |
