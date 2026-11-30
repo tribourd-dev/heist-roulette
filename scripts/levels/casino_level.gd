@@ -99,6 +99,11 @@ func build_target() -> void:
 	_wall_x(-14, -10, -4)
 	_wall_x(-14, -2, 4)
 	_wall_x(-14, 6, 17)
+	# Wall decor (#70's models): paintings either side of the entrance, a clock
+	# over the floor.
+	_decor("prop_painting", Vector3(-7, 1.9, -0.18), Vector3(1.3, 0.85, 0.04))
+	_decor("prop_painting", Vector3(7, 1.9, -0.18), Vector3(1.3, 0.85, 0.04))
+	_decor("prop_wall_clock", Vector3(-7, 2.35, -13.82), Vector3(0.45, 0.45, 0.04))
 	_wall_z(-6, -24, -14)
 	_wall_z(1, -24, -14)
 	var count_door := _add_scripted_obstacle(KeycardDoorScript.new(), "count_door", "CountDoor",

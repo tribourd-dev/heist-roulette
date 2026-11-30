@@ -127,6 +127,9 @@ func build_target() -> void:
 	_wall_x(-18, 9, 18)
 	_wall_z(12, -28, -24)
 	_wall_z(12, -22, -18)
+	# Wall decor (#70's models): a clock in the office, a painting in the break room.
+	_decor("prop_wall_clock", Vector3(6.18, 2.35, -21), Vector3(0.04, 0.45, 0.45))
+	_decor("prop_painting", Vector3(17.82, 1.9, -23), Vector3(0.04, 0.85, 1.3))
 	_furnish(_box(_nav, "Desk", Vector3(9.5, 0.5, -23.5), Vector3(2.2, 1, 1), C_PROP), "kit_bank_desk")
 	_add_obstacle("panel", "SecurityPanel", Vector3(10.8, 1.3, -27.75), Vector3(1.2, 0.9, 0.2), Color(0.1, 0.55, 0.6))
 	# Security tapes (#203): the recorder against the office's west wall.
