@@ -910,8 +910,9 @@ static func _loud_fail(r: ScenarioRunner) -> void:
 	r.check("the noise raises the alarm", true, alarm)
 	var failed := await r.wait_for(func() -> bool: return h.state == HeistScript.State.FAILED, 200.0)
 	r.check("heist fails (caught, or the police assault sealed the building)", true, failed)
+	await r.wait(0.6)  # the results fade in and the BUSTED stamp lands first (#73)
 	await r.shot("failed")
-	await r.wait(1.0)
+	await r.wait(0.4)
 	await _play_again(r)
 
 

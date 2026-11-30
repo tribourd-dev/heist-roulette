@@ -92,6 +92,7 @@ func _ready() -> void:
 	_add_gamepad_defaults()
 	_ensure_buses()
 	AudioBuses.ensure()  # World/Ambience/UI under SFX, voice ducking (#150)
+	UiTheme.apply()  # the UI look (#73), for every screen
 	apply_all()
 
 
