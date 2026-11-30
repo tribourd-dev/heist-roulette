@@ -906,6 +906,9 @@ msgstr "TOR — Hinterhof mit Kette verschlossen"
 msgid "GATEHOUSE — one night watchman, one TV, one phone"
 msgstr ""
 
+msgid "GOLDEN PARACHUTE"
+msgstr ""
+
 msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
 

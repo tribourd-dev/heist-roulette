@@ -191,6 +191,7 @@ func build_target() -> void:
 	_build_security()
 	_build_loot()
 	_build_people()
+	MarinaArchitecture.build(self)
 
 
 # --- Helpers --------------------------------------------------------------------------
@@ -632,9 +633,8 @@ func _build_yacht() -> void:
 
 	# The hull below the waterline and the bow (visual), the name board at the stern.
 	_box(_nav, "Keel", _y(0, (WADE + P - 0.2) / 2.0, (STERN + BOW) / 2.0), Vector3(10, P - 0.2 - WADE, length), C_NAVY)
-	_visual_box(self, _y(0, -2.0, BOW - 1.3), Vector3(7, 4.6, 2.6), C_HULL)
-	_visual_box(self, _y(0, -1.5, BOW - 3.2), Vector3(3.4, 3.6, 1.4), C_HULL)
-	_visual_box(self, _y(0, -1.2, STERN + 0.06), Vector3(4, 0.5, 0.05), Color(0.8, 0.65, 0.2))
+	# (The bow itself: MarinaArchitecture, a solid curved hull.)
+	# (Her name board on the transom: MarinaArchitecture.)
 	_visual_box(self, _y(0, 9.0, -56), Vector3(0.2, 3.0, 0.2), C_STEEL)  # the radar mast
 
 
