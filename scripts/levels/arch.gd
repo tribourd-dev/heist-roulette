@@ -24,7 +24,7 @@ extends RefCounted
 ##   hedge() default to 1.3 m.
 
 ## A barrier lower than this can be jumped (a running jump clears 1.0 m).
-const EDGE_MIN := 1.25
+const EDGE_MIN := Level.EDGE_H
 ## Static batching: meshes are merged per material within cells this wide (m),
 ## so frustum culling still works across a big map.
 const BATCH_CELL := 16.0

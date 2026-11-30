@@ -207,7 +207,7 @@ static func _roof(lvl: BankLevel, p: Dictionary) -> void:
 	for seg in [[Vector3(-15, 0, 0), Vector3(15, 0, 0)], [Vector3(-15, 0, -22), Vector3(15, 0, -22)],
 			[Vector3(-15, 0, -22), Vector3(-15, 0, 0)], [Vector3(15, 0, -18), Vector3(15, 0, 0)]]:
 		Arch.band(lvl, seg[0], seg[1], Vector3.BACK if absf(seg[0].x - seg[1].x) > 1.0 else Vector3.RIGHT,
-			TOP + 1.1, TOP + 1.18, 0.36, p.trim, -0.18, true)
+			TOP + Level.EDGE_H, TOP + Level.EDGE_H + 0.08, 0.36, p.trim, -0.18, true)
 	Arch.chimney(lvl, Vector3(-12, TOP, -3), Vector2(0.9, 0.9), 1.6, Color(0.5, 0.3, 0.24))
 	Arch.chimney(lvl, Vector3(12, TOP, -8.5), Vector2(1.1, 0.8), 1.4, Color(0.5, 0.3, 0.24))
 	Arch.ac_unit(lvl, Vector3(-8, TOP, -7.5), Vector3.BACK)

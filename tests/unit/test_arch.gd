@@ -255,3 +255,42 @@ func test_batching_spares_bank_obstacles_props_and_dressing() -> void:
 	# Every furnished box keeps its box (the dresser swaps it for a model).
 	for d in lvl.find_children("Dress", "ObstacleDress", true, false):
 		assert_not_null(ObstacleDress.box_mesh_of(d.get_parent()), "%s keeps its box" % d.get_parent().name)
+
+
+## Every target batched (as on a windowed peer): its obstacles, props, loot,
+## NPCs, breaches and the van keep their own meshes, a breach still hides in the
+## assault, and every dressed box keeps the box its model replaces.
+func test_batching_spares_the_moving_parts_on_every_target() -> void:
+	for id in Levels.ALL:
+		var h: Node = HeistScript.new()
+		h.layout_seed = 0
+		add_child_autofree(h)
+		h.players_root = Node3D.new()
+		add_child_autofree(h.players_root)
+		h._swap_level(id)
+		for g in h.get_guards():
+			g.process_mode = Node.PROCESS_MODE_DISABLED
+		for c in h.get_civilians():
+			c.process_mode = Node.PROCESS_MODE_DISABLED
+		var lvl: Level = h.level
+		var keep := {}
+		var owners: Array = lvl.obstacles.values() + lvl.props + lvl.bags + lvl.guards + lvl.civilians + lvl.cameras + [lvl._van]
+		owners.append_array(lvl.find_children("Breach*", "StaticBody3D", true, false))
+		for o in owners:
+			if o is Node:
+				for mi in (o as Node).find_children("*", "MeshInstance3D", true, false):
+					keep[mi] = true
+		var stats := Arch.batch_static(lvl)
+		assert_gt(stats.merged, 20, "%s: its static visuals merge" % id)
+		var lost := 0
+		for mi in keep:
+			if not (is_instance_valid(mi) and (mi as Node).is_inside_tree()):
+				lost += 1
+		assert_eq(lost, 0, "%s: nothing that moves, hides or is used loses its mesh" % id)
+		for d in lvl.find_children("Dress", "ObstacleDress", true, false):
+			assert_not_null(ObstacleDress.box_mesh_of(d.get_parent()), "%s: %s keeps its box" % [id, d.get_parent().name])
+		lvl.open_breaches()
+		for b in lvl.find_children("Breach*", "StaticBody3D", true, false):
+			assert_false((b as Node3D).visible, "%s: %s hides" % [id, b.name])
+		h.queue_free()
+		await wait_physics_frames(2)
