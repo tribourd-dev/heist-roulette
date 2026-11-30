@@ -41,6 +41,12 @@ const HINT_MS := 2500
 const SEND_EVERY := 0.02
 ## The test tone never sends more than this per packet (stays under the MTU).
 const TONE_MAX_SAMPLES := 400  # 50 ms at 8 kHz
+## Keep only this much audio queued in Godot's generator, ahead of the speaker:
+## the rest waits in the jitter buffer. (A full generator buffer is ~0.3 s of lag.)
+const GEN_AHEAD_MS := 50.0
+const GEN_BUFFER_S := 0.1
+## A speaker silent this long is released (its player and buffers freed).
+const SILENT_DROP_MS := 5000
 
 signal mutes_changed
 
@@ -57,10 +63,11 @@ class Speaker:
 	var jitter: VoiceJitter
 	var out: Node  # AudioStreamPlayer3D, or AudioStreamPlayer when flat
 	var playback: AudioStreamGeneratorPlayback
+	var capacity := 0  # generator frames when empty
 	var indicator: Label3D
 	var body: Node3D  # the speaker's Player
 	var occluded := false
-	var distance := 0.0
+	var distance := INF  # unknown until the first wall check: the icon stays hidden
 	var gain := VoiceRules.SILENT_DB
 	var cutoff := VoiceRules.OPEN_CUTOFF_HZ
 	var lp := 0.0  # low-pass filter state
@@ -88,6 +95,9 @@ var _hud: Label
 var _hint_until := 0
 var _session: Node
 var _audio_out := true  # false headless: no audio players (see above)
+var _budgets := {}  # host: sender -> VoiceRules rate-limit bucket
+## Tests only: act as if a voice session were running.
+var test_active := false
 
 
 func _ready() -> void:
@@ -112,7 +122,7 @@ func _ready() -> void:
 # --- State -------------------------------------------------------------------------
 
 func is_active() -> bool:
-	return VoiceRules.voice_active(Network.is_online(), Network.transport, SteamService.available, Network.dev_voice_test)
+	return test_active or VoiceRules.voice_active(Network.is_online(), Network.transport, SteamService.available, Network.dev_voice_test)
 
 
 func is_capturing() -> bool:
@@ -167,8 +177,9 @@ func _process(delta: float) -> void:
 		_update_occlusion()
 	for id: int in _speakers.keys():
 		var s: Speaker = _speakers[id]
-		if (not s.flat and not is_instance_valid(s.body)) or (_audio_out and not is_instance_valid(s.out)):
-			_drop_speaker(id)  # its body went (despawned): let go of the playback too
+		var gone := (not s.flat and not is_instance_valid(s.body)) or (_audio_out and not is_instance_valid(s.out))
+		if gone or Time.get_ticks_msec() - s.last_heard_ms > SILENT_DROP_MS:
+			_drop_speaker(id)  # despawned, or quiet for a while: free its audio
 		else:
 			_play(s, delta)
 	_update_hud(true)
@@ -181,7 +192,7 @@ func _process(delta: float) -> void:
 
 func _capture(active: bool, delta: float) -> void:
 	var mode := VoiceRules.mode_from(str(Settings.get_value("voice_mode")), Network.dev_open_mic or Network.dev_voice_test)
-	var ptt := Input.is_action_pressed("voice_talk") and not _typing()
+	var ptt := Input.is_action_pressed("voice_talk") and not _in_menu()
 	if ptt and not active and Network.is_online():
 		_hint_until = Time.get_ticks_msec() + HINT_MS
 	var want := VoiceRules.wants_capture(active, mode, ptt, false)
@@ -211,8 +222,13 @@ func _capture(active: bool, delta: float) -> void:
 		_send(data)
 
 
-func _typing() -> bool:
-	return get_viewport().gui_get_focus_owner() is LineEdit
+## A visible menu control has focus (pause menu, settings, a text field):
+## push-to-talk waits, so navigating with the D-pad or typing never transmits.
+## Open mic keeps going. (A hidden control can keep focus, e.g. the dismissed
+## privacy notice's button, so only a visible one counts.)
+func _in_menu() -> bool:
+	var f := get_viewport().gui_get_focus_owner()
+	return f != null and f.is_visible_in_tree()
 
 
 # --- Network ------------------------------------------------------------------------
@@ -231,7 +247,12 @@ func _send(data: PackedByteArray) -> void:
 func _voice_up(seq: int, t_ms: int, data: PackedByteArray) -> void:
 	if not multiplayer.is_server() or data.size() > VoiceRules.MAX_PACKET_BYTES:
 		return
-	_route(multiplayer.get_remote_sender_id(), seq, t_ms, data)
+	var sender := multiplayer.get_remote_sender_id()
+	if not _budgets.has(sender):
+		_budgets[sender] = VoiceRules.new_budget(Time.get_ticks_msec())
+	if not VoiceRules.budget_allows(_budgets[sender], Time.get_ticks_msec(), data.size()):
+		return  # more than any real voice sends: a modded client flooding us
+	_route(sender, seq, t_ms, data)
 
 
 ## Host: pass `sender`'s chunk on to whoever may hear it (and hear it ourselves).
@@ -292,7 +313,14 @@ func _hear(sender: int, seq: int, t_ms: int, data: PackedByteArray) -> void:
 	s.jitter.push(seq, VoiceRules.pcm16_to_floats(pcm))
 	s.last_heard_ms = Time.get_ticks_msec()
 	s.packets += 1
-	s.latency_ms = VoiceRules.mouth_to_ear_ms(t_ms, host_now_ms(), s.jitter.queued_ms(), AudioServer.get_output_latency() * 1000.0)
+	s.latency_ms = VoiceRules.mouth_to_ear_ms(t_ms, host_now_ms(), s.jitter.queued_ms() + _generator_ms(s), AudioServer.get_output_latency() * 1000.0)
+
+
+## Audio already handed to Godot's generator and not yet played (ms).
+func _generator_ms(s: Speaker) -> float:
+	if s.playback == null or s.capacity <= 0:
+		return 0.0
+	return maxi(0, s.capacity - s.playback.get_frames_available()) * 1000.0 / _rate
 
 
 ## The speaker for `id`, (re)built when its body changed or it went flat/3D.
@@ -304,7 +332,7 @@ func _speaker(id: int, flat: bool) -> Speaker:
 			_drop_speaker(id)
 			return null
 	var s: Speaker = _speakers.get(id)
-	if s != null and s.flat == flat and (flat or (is_instance_valid(s.body) and s.body == body)) 			and (not _audio_out or is_instance_valid(s.out)):
+	if s != null and s.flat == flat and (flat or (is_instance_valid(s.body) and s.body == body)) and (not _audio_out or is_instance_valid(s.out)):
 		return s
 	_drop_speaker(id)
 	s = Speaker.new()
@@ -313,11 +341,15 @@ func _speaker(id: int, flat: bool) -> Speaker:
 	s.body = body
 	s.jitter = VoiceJitter.new(_rate)
 	_speakers[id] = s
+	if body != null:
+		# Let go of the playback before the body (and our player under it) is freed.
+		body.tree_exiting.connect(_drop_speaker.bind(id), CONNECT_ONE_SHOT)
+		_occlude_now(s)
 	if not _audio_out:
 		return s
 	var gen := AudioStreamGenerator.new()
 	gen.mix_rate = _rate
-	gen.buffer_length = 0.2
+	gen.buffer_length = GEN_BUFFER_S
 	if flat:
 		var p := AudioStreamPlayer.new()
 		p.name = "VoiceFlat%d" % id
@@ -327,6 +359,7 @@ func _speaker(id: int, flat: bool) -> Speaker:
 		p.play()
 		s.out = p
 		s.playback = p.get_stream_playback()
+		s.capacity = s.playback.get_frames_available()
 		s.gain = 0.0
 	else:
 		var head := body.get_node_or_null("Head") as Node3D
@@ -346,6 +379,7 @@ func _speaker(id: int, flat: bool) -> Speaker:
 		p3.play()
 		s.out = p3
 		s.playback = p3.get_stream_playback()
+		s.capacity = s.playback.get_frames_available()
 		var icon := Label3D.new()
 		icon.name = "VoiceIcon"
 		icon.text = "((•))"
@@ -368,6 +402,8 @@ func _drop_speaker(id: int) -> void:
 	if s == null:
 		return
 	_speakers.erase(id)
+	if is_instance_valid(s.body) and s.body.tree_exiting.is_connected(_drop_speaker.bind(id)):
+		s.body.tree_exiting.disconnect(_drop_speaker.bind(id))
 	s.playback = null
 	if is_instance_valid(s.out):
 		s.out.call("stop")
@@ -389,19 +425,27 @@ func _exit_tree() -> void:
 
 ## Every 0.1 s: distance and walls between the listener and each talker.
 func _update_occlusion() -> void:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var from := cam.global_position
 	for s: Speaker in _speakers.values():
-		if s.flat or not is_instance_valid(s.body):
-			continue
-		var to := _head_position(s)
-		s.distance = from.distance_to(to)
-		s.occluded = false
-		if s.distance <= VoiceRules.SILENT_RANGE and cam.is_inside_tree():
-			var q := PhysicsRayQueryParameters3D.create(from, to, 1)
-			s.occluded = not cam.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+		_occlude_now(s)
+
+
+## Distance and wall between the listener (the current camera) and `s`.
+func _occlude_now(s: Speaker) -> void:
+	if s.flat or not is_instance_valid(s.body) or not s.body.is_inside_tree():
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or not cam.is_inside_tree():
+		return
+	occlude(s, cam.global_position, cam.get_world_3d().direct_space_state)
+
+
+## `s` heard from `from`: distance, and whether a wall (layer 1) is in the way.
+func occlude(s: Speaker, from: Vector3, space: PhysicsDirectSpaceState3D) -> void:
+	var to := _head_position(s)
+	s.distance = from.distance_to(to)
+	s.occluded = false
+	if s.distance <= VoiceRules.SILENT_RANGE:
+		s.occluded = not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1)).is_empty()
 
 
 ## Where `s` speaks from: its audio player, or the body's head (headless).
@@ -421,7 +465,8 @@ func _play(s: Speaker, delta: float) -> void:
 		s.drain += delta * _rate  # a virtual output consuming in real time
 		var owed := int(s.drain)
 		s.drain -= owed
-		s.jitter.pull(owed)
+		if s.jitter.has_audio():
+			s.jitter.pull(owed)
 		return
 	if not is_instance_valid(s.out) or not s.out.is_inside_tree():
 		return
@@ -431,7 +476,10 @@ func _play(s: Speaker, delta: float) -> void:
 			s.indicator.visible = is_speaking(s.id) and VoiceRules.indicator_visible(s.distance, s.occluded)
 	if s.playback == null:
 		return
-	var n := s.playback.get_frames_available()
+	if not s.jitter.has_audio():
+		return  # the generator plays silence by itself; don't queue any
+	var ahead := s.capacity - s.playback.get_frames_available()
+	var n := mini(int(GEN_AHEAD_MS * _rate / 1000.0) - ahead, s.playback.get_frames_available())
 	if n <= 0:
 		return
 	var samples := s.jitter.pull(n)

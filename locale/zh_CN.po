@@ -2667,6 +2667,3 @@ msgstr "卡车"
 
 msgid "vault"
 msgstr "金库"
-
-#~ msgid "Proximity voice arrives with M6 (#62)."
-#~ msgstr "近距离语音将在 M6 推出（#62）。"

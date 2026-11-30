@@ -2667,6 +2667,3 @@ msgstr "le camion"
 
 msgid "vault"
 msgstr "la chambre forte"
-
-#~ msgid "Proximity voice arrives with M6 (#62)."
-#~ msgstr "Le chat vocal de proximité arrive avec la M6 (#62)."

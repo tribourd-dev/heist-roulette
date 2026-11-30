@@ -2667,6 +2667,3 @@ msgstr "camión"
 
 msgid "vault"
 msgstr "cámara acorazada"
-
-#~ msgid "Proximity voice arrives with M6 (#62)."
-#~ msgstr "El chat de voz por proximidad llega con M6 (#62)."

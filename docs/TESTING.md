@@ -85,7 +85,7 @@ Steam Voice (capture, codec, noise suppression) only runs with the Steam client,
 6. **Mute:** A pauses and ticks "Mute <B>": B goes silent for A only.
 7. **Spectator (3 people):** C joins mid-heist: C hears A and B; A and B never hear C.
 
-Report the numbers in the PR or issue. If latency is over 250 ms, the knobs are `VoiceJitter.START_MS` / `HIGH_MS` and `VoiceChat.SEND_EVERY`.
+Report the numbers in the PR or issue. If latency is over 250 ms, the knobs are `VoiceJitter.START_MS` / `HIGH_MS`, `VoiceChat.GEN_AHEAD_MS` and `VoiceChat.SEND_EVERY`.
 
 ## Visual checks
 

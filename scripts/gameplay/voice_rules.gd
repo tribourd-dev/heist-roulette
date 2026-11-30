@@ -103,6 +103,34 @@ static func lowpass_alpha(cutoff: float, rate: float) -> float:
 	return 1.0 - exp(-TAU * cutoff / rate)
 
 
+# --- Host rate limit ------------------------------------------------------------------
+
+## Per sender: at most this many packets/s and bytes/s (real Steam Voice is ~50
+## packets and a few KB a second; the 8 kHz test tone is 16 KB/s).
+const BUDGET_PACKETS := 60.0
+const BUDGET_BYTES := 24000.0
+## Bursts up to half a second's worth.
+const BUDGET_BURST_S := 0.5
+
+
+static func new_budget(now_ms: int) -> Dictionary:
+	return {"t": now_ms, "packets": BUDGET_PACKETS * BUDGET_BURST_S, "bytes": BUDGET_BYTES * BUDGET_BURST_S}
+
+
+## Token bucket: refill since the last call, then spend one packet of `size`
+## bytes if both budgets cover it. Returns whether to accept the packet.
+static func budget_allows(b: Dictionary, now_ms: int, size: int) -> bool:
+	var dt := maxf(0.0, (now_ms - int(b.t)) / 1000.0)
+	b.t = now_ms
+	b.packets = minf(BUDGET_PACKETS * BUDGET_BURST_S, float(b.packets) + dt * BUDGET_PACKETS)
+	b.bytes = minf(maxf(BUDGET_BYTES * BUDGET_BURST_S, MAX_PACKET_BYTES), float(b.bytes) + dt * BUDGET_BYTES)
+	if b.packets < 1.0 or b.bytes < size:
+		return false
+	b.packets -= 1.0
+	b.bytes -= size
+	return true
+
+
 # --- Gating ---------------------------------------------------------------------------
 
 ## Voice runs at all: on Steam with Steam up, or the dev test tone (any transport).

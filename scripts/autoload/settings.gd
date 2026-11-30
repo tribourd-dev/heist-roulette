@@ -70,7 +70,7 @@ const GAMEPAD := {
 	"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
 	"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact": [JOY_BUTTON_X], "throw": [JOY_BUTTON_Y],
 	"take": [JOY_BUTTON_RIGHT_SHOULDER], "sprint": [JOY_BUTTON_LEFT_STICK], "takedown": [JOY_BUTTON_LEFT_SHOULDER],
-	"toggle_secret": [JOY_BUTTON_BACK], "mask": [JOY_BUTTON_DPAD_UP], "crouch": [JOY_BUTTON_RIGHT_STICK], "voice_talk": [JOY_BUTTON_DPAD_DOWN], "ui_cancel": [JOY_BUTTON_START],
+	"toggle_secret": [JOY_BUTTON_BACK], "mask": [JOY_BUTTON_DPAD_UP], "crouch": [JOY_BUTTON_RIGHT_STICK], "voice_talk": [JOY_BUTTON_DPAD_RIGHT], "ui_cancel": [JOY_BUTTON_START],
 }
 
 ## The profile to read/write (the Profile autoload; tests set their own).

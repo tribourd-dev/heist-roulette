@@ -24,6 +24,8 @@
 | K17 | ~~**Guards froze for joined players after Play again** (playtest 2026-11-29, Steam lobby).~~ Fixed: a client acked a rebuilt level only when its target changed, so after a new layout or tier the host never resumed the guards' updates. Now every rebuild is acked (target, layout, tier). | `tools/session_check.sh` case C (fails without the fix); a host + client run: 0.1 m apart after Play again | — |
 | K18 | ~~**Guards and cameras raised the alarm almost instantly**~~ (0.4–0.8 s, playtest 2026-11-29). Now they notice over ~1–2 s, then **warn** (a shout, a red camera light, red arcs); the alarm only goes off after ~3 s more in sight. Break line of sight and a guard searches instead. Bodies still alarm on sight. | `test_detection_warning.gd`, updated rail/search/casing tests | Tune with more playtests |
 
+| K19 | **Voice chat is untested between two homes.** Steam Voice capture, codec and noise suppression only run with the Steam client; the automated checks use a test tone over ENet (`tools/voice_check.sh`). The ≤ 250 ms mouth-to-ear target (#127) and clarity are unmeasured. Voice needs Steam: LAN games have none (owner's decision, no fallback). | `docs/TESTING.md` "Voice over Steam: the two-machine test" | Medium until measured |
+
 ## Technical
 
 | # | Issue | Evidence | Severity |

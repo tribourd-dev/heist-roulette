@@ -90,3 +90,12 @@ func test_no_catch_up_at_normal_levels() -> void:
 	j.push(1, _chunk(100))
 	j.pull(16)
 	assert_eq(j.caught_up, 0)
+
+
+func test_has_audio_only_once_enough_is_queued() -> void:
+	var j := J.new(RATE)
+	assert_false(j.has_audio())
+	j.push(1, _chunk(79))
+	assert_false(j.has_audio())
+	j.push(2, _chunk(1))
+	assert_true(j.has_audio())

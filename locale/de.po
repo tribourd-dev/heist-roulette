@@ -2667,6 +2667,3 @@ msgstr "LKW"
 
 msgid "vault"
 msgstr "Tresor"
-
-#~ msgid "Proximity voice arrives with M6 (#62)."
-#~ msgstr "Nähe-Sprachchat kommt mit M6 (#62)."

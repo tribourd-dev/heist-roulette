@@ -86,6 +86,11 @@ func is_playing() -> bool:
 	return _playing
 
 
+## Is there audio to hand out right now (playing, or enough queued to start)?
+func has_audio() -> bool:
+	return _playing or _queue.size() >= ms_to_samples(START_MS)
+
+
 ## The speaker stopped and started a new stream (e.g. the sender restarted):
 ## accept sequence numbers from scratch.
 func reset() -> void:

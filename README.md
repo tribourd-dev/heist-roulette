@@ -46,7 +46,7 @@ Click into the window, then:
 | **F (hold)** | Take down a guard or civilian, empty-handed: from behind and unseen it's silent (1.5 s); otherwise it's loud (0.5 s) and nearby guards come to look. They're out cold for 45 s (a guard who wakes calls it in): tie them (E) to keep them out |
 | **T (hold)** | Drag a tied civilian, an out-cold or tied guard, or a tied teammate (G puts them down), or take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
 | Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
-| **V (hold)** (D-pad down) | Talk (proximity voice, Steam games only): crew within 20 m hear you, fading with distance and muffled through walls. Settings → Voice switches to open mic; the pause menu mutes a crewmate |
+| **V (hold)** (D-pad right) | Talk (proximity voice, Steam games only): crew within 20 m hear you, fading with distance and muffled through walls. Settings → Voice switches to open mic; the pause menu mutes a crewmate |
 | Esc | Pause (Resume / **Locker** at staging: buy and equip cosmetics / Leave game) |
 
 Controllers work too (Steam Deck): left stick move, right stick look, A jump, X use, B drop, Y throw, RB take, L3 sprint, Back secret corner, Start pause. **Settings** (main menu or pause menu) has graphics, audio volumes, mouse/stick sensitivity, invert Y, field of view, key rebinding and the voice mode; changes apply at once and are saved in your profile.
