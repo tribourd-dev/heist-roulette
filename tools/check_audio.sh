@@ -14,7 +14,21 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
 	exit 0
 fi
 
+# The music phases whose _1/_2/_3 layers are frequency bands of one loop (listed
+# explicitly, so real composed stems under the same names keep their own check).
+BAND_SETS="assets/music/shared/casing assets/music/shared/alarm"
+is_band() {
+	local s
+	for s in $BAND_SETS; do
+		case "$1" in "${s}"_[123].ogg) return 0 ;; esac
+	done
+	return 1
+}
+
 target_for() {  # integrated LUFS target and tolerance by folder
+	# Layered stems that are frequency bands of one loop (docs/audio-credits.md):
+	# a band alone is checked for peaks only; the set is measured summed (see below).
+	if is_band "$1"; then echo ""; return; fi
 	case "$1" in
 		assets/music/*) echo "-20 2" ;;
 		*/barks/*) echo "-18 2" ;;
@@ -50,6 +64,17 @@ for f in "${files[@]}"; do
 		if awk -v l="$lufs" -v g="$goal" -v d="$tol" 'BEGIN { x = l - g; if (x < 0) x = -x; exit !(x > d) }'; then
 			msg="$msg  WARNING: target ${goal} LUFS (±${tol})"; warn=1
 		fi
+	fi
+	echo "$msg"
+done
+# Band sets: the three bands played together must hit the music target.
+for s in $BAND_SETS; do
+	[ -f "${s}_1.ogg" ] && [ -f "${s}_2.ogg" ] && [ -f "${s}_3.ogg" ] || continue
+	out=$(ffmpeg -hide_banner -nostats -i "${s}_1.ogg" -i "${s}_2.ogg" -i "${s}_3.ogg" 		-filter_complex "amix=inputs=3:normalize=0,loudnorm=print_format=summary" -f null - 2>&1)
+	lufs=$(echo "$out" | awk '/Input Integrated/ {print $3}')
+	msg="${s}_1+2+3 (summed): ${lufs} LUFS"
+	if awk -v l="$lufs" 'BEGIN { x = l + 20; if (x < 0) x = -x; exit !(x > 2) }'; then
+		msg="$msg  WARNING: target -20 LUFS (±2)"; warn=1
 	fi
 	echo "$msg"
 done

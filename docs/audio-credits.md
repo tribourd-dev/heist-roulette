@@ -93,8 +93,22 @@ Made on the owner's machine with the local ComfyUI workflow `audio_stable_audio_
 | `assets/audio/shared/sfx_thermal_fuse.ogg` | A fuse being lit with a match strike, then a fizzing crackling burning fuse with sparks, close. Length: 3 seconds | 261 | 3 s |
 | `assets/audio/shared/sfx_vent_unscrew.ogg` | Screwdriver unscrewing a metal air vent cover, squeaky screws, then the thin metal grille pulled off with a tinny rattle, close. Length: 3 seconds | 281 | 3 s |
 
+### Music (#72)
+
+Same model and settings. **Processing** (`process.py loop` / `sting`): the tempo is measured (each came out at 111.9–112.1 BPM) and stretched to exactly 112, an exact 16-bar loop (34.29 s) is cut and its seam crossfaded (0.25 s, equal power) with the audio that followed it, then the whole loop is levelled to −20 LUFS with a −1.5 dBTP limiter. The limiter and the band split run over three copies of the loop end to end and keep the middle one, so no filter starts from silence at the seam (seam jumps measured below the normal sample-to-sample change). Casing and alarm are then split into three frequency bands with a 4th-order crossover at 400 Hz and 1.5 kHz (`_1` bass and kick, `_2` keys, horns and body, `_3` brightness); played together they sum back to the full mix. `music.gd` plays a phase's bands as one `AudioStreamSynchronized`, so they stay sample-locked, and restarts a phase from bar 1 when it comes back. `tools/check_audio.sh` checks band files for peaks only. Stingers: trimmed, faded, −20 LUFS. The owner approved the casing and alarm style (seeds 71 and 81) from the first batch.
+
+| File | Prompt (verbatim) | Seed | Generated length |
+|---|---|---|---|
+| `assets/music/shared/lounge_1.ogg` | Laid-back lounge jazz with warm Rhodes electric piano chords and a relaxed upright bass, soft brushed drums, smoky hideout before a caper, instrumental loop. BPM: 112. Length: 40 seconds | 302 | 40 s |
+| `assets/music/shared/casing_1.ogg`, `_2`, `_3` | Funky heist jazz with walking upright bass, brushed drums, muted Rhodes electric piano chords and light vibraphone, sneaky and playful caper mood, steady groove, instrumental loop. BPM: 112. Length: 40 seconds | 71 | 40 s |
+| `assets/music/shared/alarm_1.ogg`, `_2`, `_3` | Big band heist jazz chase with punchy brass section stabs, driving drum kit, fast walking bass and piano, urgent comedic caper energy, instrumental loop. BPM: 112. Length: 40 seconds | 81 | 40 s |
+| `assets/music/shared/getaway.ogg` | Triumphant big band jazz ending hit, brass fanfare flourish and a final cymbal crash, victorious comedic caper finale. BPM: 112. Length: 6 seconds | 331 | 6 s |
+| `assets/music/shared/busted.ogg` | Comic sad trombone wah-wah-wah descending phrase with a muted trumpet, deflating failure jingle, jazz. BPM: 112. Length: 5 seconds | 343 | 5 s |
+| `assets/music/shared/assault.ogg` | Dramatic big band jazz sting, loud brass stab and timpani hit with a snare roll, police are storming in, comedic tension. BPM: 112. Length: 4 seconds | 351 | 4 s |
+
 ## Naming
 
 - Heist event sounds: `assets/audio/shared/sfx_<sound>.ogg` (or `.wav`), where `<sound>` is the id in `Sfx.EVENTS`. Dropping a file with that name in replaces the placeholder; no code change needed.
 - Footsteps: `assets/audio/shared/footstep_<surface>_<1..5>.ogg` for each surface in `FootstepAudio.SURFACES`; a level picks a floor's surface with `_floor(..., surface)`.
+- Music: `assets/music/shared/<phase>_<1..3>.ogg` (looping, imported with `loop=true`) and `<stinger>.ogg` (`getaway`, `busted`, `assault`); see `scripts/audio/music.gd`.
 - Check loudness with `tools/check_audio.sh` before committing.
