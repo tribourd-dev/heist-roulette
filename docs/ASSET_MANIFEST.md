@@ -100,6 +100,24 @@ The 9 locker masks as generated **full-head** masks (rubber-mask style). Hollow 
 
 Rotations were set by hand from straight axis views (`palette_snap.py` now renders `ortho_*` previews): the pipeline's box alignment can't tell which way a round head faces. Seen: `tools/crew_contact_sheet.gd` (all 9 on the crew body) and a two-instance staging screenshot (clown and fox on remote players). Known: the mannequin's head shows through a little at the top of the skull and crown masks and at the back of the clown.
 
+### Bank furniture (2026-11-30, #70 part A)
+
+The bank's code-built furniture boxes and props now show generated models stretched to fill each box exactly (`level.gd _furnish`, `obstacle_dress.gd attach_model`): what you see is what you bump into, and collision, navmesh, cover and sightlines are unchanged. Knocked-over props tip their model. Furniture always lays its width along the box's long side (the cafe counter turns a quarter along its wall); desks and cafe tables put their desktop or tabletop at the box's top (`ObstacleDress.TOP_AT`), so loot on a desk sits on the desk, with the monitor, lamp or cups above the box. Stretching distorts some models (the crate is 25% taller than its art on a 1.2 m cube; the plant is squeezed): next time, generate furniture at its box's proportions (counter 6 × 1.2 × 0.8, desk 2.5–3 × 1 × 1–1.2 with the desktop at the top, crate a cube).
+
+| Asset | Tris | Dresses (bank) |
+|---|---|---|
+| `kit_bank_counter.glb` | 1,479 | the teller counter; the cafe counter (turned along its wall) |
+| `kit_bank_desk.glb` | 1,480 | the hall desks and both office desks (monitor, lamp, papers) |
+| `kit_pillar.glb` | 1,480 | the hall's two marble pillars |
+| `kit_lockers.glb` | 1,480 | the staff lockers |
+| `kit_cafe_table.glb` | 1,480 | the cafe tables |
+| `prop_bin.glb` | 290 | the hall and vault bins (second prompt; the first looked like a bag) |
+| `prop_plant.glb` | 290 | the hall plants |
+| `prop_office_chair.glb` | 290 | the office chair |
+| `loot_crate.glb` (#265) | 390 | the vault-room, stockroom and dock crates |
+
+Seen in game: the hall, the office, the lockers, the stockroom and the cafe (windowed, seed 0). A generated ceiling light came out unusable; the light fittings and wall decor are part B.
+
 ### Batch 3 (2026-11-30, #271): obstacles
 
 The model hangs under the obstacle's own box MeshInstance3D (its box mesh removed), so the collision box, the interact id, hiding when opened and the vault door's swing are unchanged. `ObstacleDress` fits the model to the box's front face (flattening only the depth), sits it on the box's bottom and turns its front away from the wall behind it (two short rays along the box's thin axis, only this level's walls). The safe and the vault door fill their box exactly: the safe's box hides the loot inside it. The training warehouse keeps its cardboard practice vault.

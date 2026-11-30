@@ -25,10 +25,18 @@ const FILL: Array[String] = ["safe", "vault_door"]
 ## A model narrower than its box is widened up to this much (the rest of the box
 ## stays solid but empty: docs/KNOWN_ISSUES.md).
 const MAX_WIDEN := 1.4
+## Furniture whose working surface isn't its top (a desk's monitor and lamp, a
+## table's cups): the fraction of the model's height where that surface is. It
+## lands on the box's top (where loot and items sit); what stands on it rises
+## above the box.
+const TOP_AT := {"kit_bank_desk": 0.53, "kit_cafe_table": 0.82}
 ## How far past the box's face a wall still counts as "behind it" (metres).
 const WALL_REACH := 0.35
 
 var model_id := ""
+## Stretch the model to fill the box exactly (FILL ids, and every dressed
+## furniture box: what you see is what you bump into).
+var fill := false
 var _done := false
 
 
@@ -37,9 +45,18 @@ static func attach(body: Node3D, interact_id: String) -> ObstacleDress:
 	var id: String = MODELS.get(interact_id, "")
 	if id == "" or not ItemModels.has_model(id):
 		return null
+	return attach_model(body, id, id in FILL)
+
+
+## Dresses any box body (a level's furniture `_box`, a Prop) with model `id`
+## (an ItemModels key). Returns the dresser, or null without the model.
+static func attach_model(body: Node3D, id: String, fill_box := true) -> ObstacleDress:
+	if not ItemModels.has_model(id):
+		return null
 	var d := ObstacleDress.new()
 	d.name = "Dress"
 	d.model_id = id
+	d.fill = fill_box
 	body.add_child(d)
 	return d
 
@@ -84,9 +101,9 @@ func dress() -> bool:
 	var sy := sx
 	var sd := minf(sx, box_d / maxf(b.size.z, 0.001))
 	sx = minf(sx * MAX_WIDEN, maxf(sx, box_w / maxf(b.size.x, 0.001)))  # closer to the box's width
-	if model_id in FILL:
+	if fill:
 		sx = box_w / maxf(b.size.x, 0.001)
-		sy = size.y / maxf(b.size.y, 0.001)
+		sy = size.y / maxf(b.size.y * float(TOP_AT.get(model_id, 1.0)), 0.001)
 		sd = box_d / maxf(b.size.z, 0.001)
 	model.scale = Vector3(sx, sy, sd)
 	var c := b.get_center()
@@ -128,7 +145,9 @@ static func facing_yaw(body: Node3D, size: Vector3) -> float:
 	var space := body.get_world_3d().direct_space_state
 	var level := body.get_parent()
 	var best := INF
-	var yaw := 0.0
+	# No wall found: still lay the model's width along the box's long side (a
+	# counter in a 1 x 7 m box turns a quarter), front toward +X or +Z.
+	var yaw := PI / 2.0 if axes.size() == 1 and axes[0] else 0.0
 	for along_x in axes:
 		var axis := (body.global_basis.x if along_x else body.global_basis.z).normalized()
 		var half := (size.x if along_x else size.z) / 2.0
