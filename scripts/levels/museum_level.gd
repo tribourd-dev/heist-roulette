@@ -151,6 +151,7 @@ func build_target() -> void:
 	_build_galleries()
 	_build_security()
 	_build_people()
+	MuseumArchitecture.build(self)
 
 
 # --- Structure ----------------------------------------------------------------------

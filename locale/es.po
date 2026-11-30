@@ -885,6 +885,9 @@ msgstr "Pantalla completa"
 msgid "G lets go. It won't take stairs"
 msgstr ""
 
+msgid "GALA TONIGHT"
+msgstr ""
+
 msgid "GALA — the atrium is packed: guests, waiters, the curator"
 msgstr ""
 
