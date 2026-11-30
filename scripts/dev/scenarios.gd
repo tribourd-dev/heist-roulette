@@ -119,7 +119,13 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 	# Clear of the table's east edge (x -1.7) even for the back row (x -2.7): inside the
 	# table the walk never arrives and the aim comes from out of reach.
 	var stand := Vector3(maxf(tool.global_position.x + 1.0, -1.0), 0, minf(tool.global_position.z, 7.0))
-	await r.walk_to(stand, [], 0.35, 8.0)
+	var via: Array = []
+	if tool.global_position.x < HeistScript.RACK_X - 0.1 and tool.global_position.z > 7.0:
+		# The back row's far end (the pistol and taser, #267): from z 7 the aim
+		# crosses a front-row tool, so come from the west, round the table's end.
+		stand = Vector3(tool.global_position.x - 1.0, 0, tool.global_position.z)
+		via = [Vector3(me.global_position.x, 0, 4.6), Vector3(stand.x, 0, 4.6)]
+	await r.walk_to(stand, via, 0.35, 8.0)
 	await r.aim_at(tool.global_position)
 	var ok := await r.hold("interact", func() -> bool: return h.carried_tool(me.name.to_int()) == tool_id, 3.0)
 	return r.check("picked up %s (hold E)" % tool_id, true, ok)
