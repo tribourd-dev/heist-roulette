@@ -96,13 +96,18 @@ func objective_ids() -> Array[String]:
 	return ids
 
 
-## Which of `count` options this layout uses for `name`. Seed 0 is always
-## option 0; any other seed picks deterministically, so every peer agrees.
+## Which of `count` options this layout uses for `name`. Seeds 0 and 1 are
+## always option 0 (1 is the original layout mirrored); any other seed picks
+## deterministically, so every peer agrees. An odd seed picks what its even
+## neighbour picks (#259): it's that layout mirrored, so a map with many options
+## still has a mirrored twin of every layout.
 func choice(name: String, count: int) -> int:
-	if built_seed == 0 or count <= 1:
+	@warning_ignore("integer_division")
+	var key := built_seed / 2
+	if key == 0 or count <= 1:
 		return 0
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%s" % [built_seed, name])
+	rng.seed = hash("%d:%s" % [key, name])
 	return rng.randi_range(0, count - 1)
 
 
@@ -533,9 +538,14 @@ func _add_ceiling() -> void:
 			roof.name = "Ceiling"
 			roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# Fittings under the whole building, roofed rooms included (the slab's
-		# underside is their ceiling); none across a wall.
+		# underside is their ceiling); none across a wall, and none under a hole
+		# in the slab above (an atrium, a stairwell: #259).
+		var open_above := holes_at(b.end.y + 0.2)
+		var half := Vector2(LIGHT_SIZE.x, LIGHT_SIZE.z) / 2.0
 		for spot in light_spots(Rect2(b.position.x, b.position.z, b.size.x, b.size.z), b.end.y - LIGHT_SIZE.y / 2.0):
-			_light_spots.append(_m(spot))
+			var panel := Rect2(Vector2(spot.x, spot.z) - half, half * 2.0)
+			if open_above.all(func(h: Rect2) -> bool: return not h.intersects(panel)):
+				_light_spots.append(_m(spot))
 	_light_spots = clear_of_walls(_light_spots, _ceiling_boxes())
 	_add_light_fittings()
 
@@ -548,6 +558,8 @@ const LIGHT_STEP := 4.0
 const LIGHT_SIZE := Vector3(0.9, 0.04, 0.9)
 const LIGHT_MARGIN := 1.2
 var _light_spots := PackedVector3Array()
+## [y, Rect2] for every hole left in a slab (unmirrored): no fittings under them.
+var _slab_holes: Array = []
 var _fittings_mat: StandardMaterial3D
 ## A fitting stays this far (metres) from any wall that reaches the ceiling.
 const LIGHT_WALL_CLEAR := 0.15
@@ -602,8 +614,23 @@ func _ceiling_boxes() -> Array[AABB]:
 					n = n.get_parent()
 				var size: Vector3 = ((c as CollisionShape3D).shape as BoxShape3D).size
 				var box := t * AABB(-size / 2.0, size)
-				if box.end.y >= WALL_H - 0.2 and box.position.y <= WALL_H - 0.2:
+				# Walls reaching a ceiling on any storey (#259), not the slabs themselves.
+				var k := Storey.of(box.position.y)
+				var top := Storey.y(k) + WALL_H - 0.2
+				if box.end.y >= top and box.position.y <= top:
 					out.append(box)
+	return out
+
+
+## Unmirrored x/z rects open in the floor at height `y`: holes left in a slab
+## there (_slab), or the ground's holes at street level.
+func holes_at(y: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if absf(y) < 0.4:
+		out.append_array(ground_holes())
+	for h: Array in _slab_holes:
+		if absf(float(h[0]) - y) < 0.4:
+			out.append(h[1])
 	return out
 
 
@@ -758,6 +785,7 @@ func _slab(n: String, area: AABB, holes: Array[AABB] = []) -> void:
 	var hole_rects: Array[Rect2] = []
 	for h in holes:
 		hole_rects.append(Rect2(h.position.x, h.position.z, h.size.x, h.size.z))
+		_slab_holes.append([area.position.y, hole_rects[-1]])
 	var k := 0
 	for r in cut_rects(Rect2(area.position.x, area.position.z, area.size.x, area.size.z), hole_rects):
 		var c := r.get_center()

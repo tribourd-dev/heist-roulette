@@ -5,10 +5,10 @@ extends Node
 ## level and each of its four jobs, it sets the job, does it the way a player
 ## would through the host's requests (pick up and carry to the van, frisk the
 ## guard, cut the marked case, pull the tracker), and checks `done`.
-## It ends with "[dev-job] done: 20/20 jobs completed".
+## It ends with "[dev-job] done: 24/24 jobs completed".
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-const LEVELS := ["bank", "jewelry", "casino", "depot", "chemical"]
+const LEVELS := ["bank", "jewelry", "casino", "depot", "chemical", "museum"]
 const VAN := Vector3(0, 0.1, 5.5)
 
 var _heist: Node

@@ -47,6 +47,15 @@ const BY_LEVEL := {
 		"Let the watchman see you acting: he goes straight for the phone.",
 		"Make the crew wait at the van (be the last one there).",
 	],
+	"museum": [
+		"Smash the marked painting's case: the alarm goes off and the painting's ruined.",
+		"Step into the sculpture hall's lasers while the cameras are on.",
+		"Grab the registrar: it trips the alarm.",
+		"Make sure the keycard cloner never gets the curator's badge.",
+		"Kick the skylight in instead of cutting it: it's loud.",
+		"Untie a hostage in the hostage area: the police get their time back.",
+		"Make the crew wait at the van (be the last one there).",
+	],
 	"jewelry": [
 		"Smash a display case: the alarm goes off at once.",
 		"Make sure the bolt cutters never reach the gate (force it instead: it's loud).",

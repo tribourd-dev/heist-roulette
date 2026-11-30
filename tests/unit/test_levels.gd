@@ -161,9 +161,36 @@ func test_ceilings_per_building() -> void:
 		add_child_autofree(lvl)
 		lvl.build()
 		var roofs := lvl.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Ceiling"))
-		assert_eq(roofs.size(), lvl.buildings.size(), id)
-		assert_gt(roofs.size(), 0, "%s has a ceiling" % id)
+		if lvl.roofs.is_empty():
+			assert_eq(roofs.size(), lvl.buildings.size(), id)
+			assert_gt(roofs.size(), 0, "%s has a ceiling" % id)
+		else:
+			# Storeys (#259): a slab over a building replaces its ceiling there, so
+			# count coverage instead: every point inside every building has a
+			# ceiling or a slab right over it (a stacked building may have no
+			# visual ceiling at all).
+			for b in lvl.buildings:
+				var gaps := 0
+				var n := 0
+				for i in 9:
+					for j in 9:
+						var p := Vector3(lerpf(b.position.x + 0.4, b.end.x - 0.4, i / 8.0), 0, lerpf(b.position.z + 0.4, b.end.z - 0.4, j / 8.0))
+						n += 1
+						gaps += 0 if _covered(lvl, roofs, b, p) else 1
+				assert_eq(gaps, 0, "%s: building %s covered (%d of %d points open)" % [id, b, gaps, n])
 		if id == "depot":
 			assert_eq(lvl.buildings.size(), 2, "garage and office")
 			for b in lvl.buildings:
 				assert_false(b.has_point(Vector3(4, 1, -20)), "the alley between them stays open")
+
+
+## Is floor point `p` (x/z) inside building `b` under one of its ceilings, or a slab at its top?
+func _covered(lvl: Level, ceilings: Array, b: AABB, p: Vector3) -> bool:
+	for c: MeshInstance3D in ceilings:
+		var size: Vector3 = (c.mesh as BoxMesh).size
+		if absf(c.position.y - (b.end.y + 0.1)) < 0.05 and absf(p.x - c.position.x) <= size.x / 2.0 and absf(p.z - c.position.z) <= size.z / 2.0:
+			return true
+	for r: AABB in lvl.roofs:
+		if absf(r.position.y - (b.end.y + 0.2)) < 0.4 and p.x >= r.position.x and p.x <= r.end.x and p.z >= r.position.z and p.z <= r.end.z:
+			return true
+	return false

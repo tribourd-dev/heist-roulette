@@ -4,6 +4,9 @@
 
 | Date | Decision | Why | Revisit if |
 |---|---|---|---|
+| 2026-11-30 | **An odd layout seed picks what its even neighbour picks** (`Level.choice` keys on seed / 2; seeds 0 and 1 are the original layout). | Every odd seed is then exactly a mirrored twin, and `test_variants`' mirror check no longer searches for an odd seed whose picks match, which grew with every option (the museum alone adds five). Seed 0 is unchanged. | A map wants mirrored and unmirrored layouts to differ in more than the mirror |
+| 2026-11-30 | **The museum's loading bay is a normal way in, not "start inside a delivery crate".** | Spawning is shared code (`game.gd`, the van); a per-approach spawn would touch every target and the session rules for one idea. The ramp, the chained roller door and the basement give the same quiet delivery route. | Approaches get a spawn point of their own |
+| 2026-11-30 | **Ground holes mirror with the target** (the layout seed is read before the street is built). | A basement ramp on one side of the street must move with a mirrored layout; the street itself is symmetric, so nothing else changes. | — |
 | 2026-11-29 | **No Godot MCP committed to the repo.** `godot-mcp-runtime` is recommended per person. | It temporarily edits `project.godot` and runs arbitrary GDScript. That's fine locally, but it must never ship or be committed. | A Phase 2 evaluation picks another server |
 | 2026-11-29 | **Vendor 9 skills; reject full frameworks** (#214). | Donchitos's settings and hooks would override our workflow, and some skills run shell helpers on load. superpowers already covers the process skills. | A rejected repo adds Godot content we need |
 | 2026-11-29 | **Crouch is a toggle (C / R3); the owner reports their gait** (#215). | Toggle is standard for stealth. Gait from the owner's own velocity avoids lag making a walk sound like a sprint (independent review). | Playtests ask for hold-to-crouch (add a setting) |

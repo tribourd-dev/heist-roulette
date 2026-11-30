@@ -233,6 +233,10 @@ msgstr ""
 msgid "Audio"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "BASEMENT — a chained loading bay and the strongroom"
+msgstr ""
+
 #: scripts/ui/privacy_notice.gd
 msgid "BEFORE YOU START"
 msgstr ""
@@ -368,6 +372,10 @@ msgstr ""
 msgid "CASES — alarmed glass"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "CASES — alarmed glass; the paintings are upstairs"
+msgstr ""
+
 #: scripts/gameplay/game.gd
 msgid "CASING — look around like a customer; staff-only rooms draw attention"
 msgstr ""
@@ -439,6 +447,10 @@ msgstr ""
 msgid "Canopy"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "Canvas"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Career Criminal"
 msgstr ""
@@ -454,6 +466,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Casing: staff-only rooms draw half the usual suspicion"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "Champagne"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -475,6 +491,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Chrome lockpicks"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "City Museum"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -606,6 +626,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "Culvert"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "Curator"
 msgstr ""
 
 #: scripts/gameplay/obstacles/chained_gate.gd
@@ -921,6 +945,10 @@ msgstr ""
 msgid "Fire a warning shot."
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "Fire door"
+msgstr ""
+
 #: scripts/gameplay/weapons.gd
 msgid "Firing…"
 msgstr ""
@@ -1005,6 +1033,14 @@ msgstr ""
 msgid "G lets go. It won't take stairs"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "GALA — the atrium is packed: guests, waiters, the curator"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "GALLERIES — closed tonight; a badge door off the balcony"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "GATE — back yard chained shut"
 msgstr ""
@@ -1015,6 +1051,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "GRABBED — tap {jump} to struggle free"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "Gala guest: staff door"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -1132,6 +1172,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Grab the registrar: it trips the alarm."
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -1708,6 +1752,10 @@ msgstr ""
 msgid "Kick the skylight in (loud)"
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Kick the skylight in instead of cutting it: it's loud."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Knock on wood."
 msgstr ""
@@ -1806,6 +1854,10 @@ msgstr ""
 msgid "Lights Out"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "Loading bay"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "Loading dock"
 msgstr ""
@@ -1824,6 +1876,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Look at the van's back doors and hold E."
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "Loot"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1897,6 +1953,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the keycard cloner never gets a card."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Make sure the keycard cloner never gets the curator's badge."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -2582,10 +2642,12 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 #: scripts/levels/chemical_level.gd
+#: scripts/levels/museum_level.gd
 msgid "Roof"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+#: scripts/levels/museum_level.gd
 msgid "Roof skylight"
 msgstr ""
 
@@ -2611,6 +2673,10 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "SAFE — in the manager's office"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "SCULPTURE HALL — lasers, wired to the cameras"
 msgstr ""
 
 #: scripts/gameplay/obstacles/tape_recorder.gd
@@ -2640,6 +2706,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "STAFF — a pit boss with access"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "STAFF — a registrar who opens the strongroom"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -2674,6 +2744,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Same thing, apparently."
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "SculptureLasers"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2770,6 +2844,7 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 #: scripts/levels/chemical_level.gd
+#: scripts/levels/museum_level.gd
 msgid "Skylight"
 msgstr ""
 
@@ -2791,6 +2866,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/alarmed_door.gd
 msgid "Smash the door in (alarm)"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -2891,6 +2970,10 @@ msgstr ""
 msgid "Steam: ready"
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Step into the sculpture hall's lasers while the cameras are on."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Stick sensitivity"
 msgstr ""
@@ -2917,6 +3000,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "THE JOB"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "THE PAINTING"
 msgstr ""
 
 #: scripts/levels/training_level.gd
@@ -3149,6 +3236,10 @@ msgstr ""
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "The curator's catalogue"
+msgstr ""
+
 #: scripts/gameplay/skill_checks.gd
 #, c-format
 msgid "The drill jammed! Re-engage it (%d s before it costs time)"
@@ -3217,6 +3308,10 @@ msgstr ""
 msgid "The lights have been flickering all week. Creepy, right?"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "The loan papers"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "The machine eats everyone's card. It's a lifestyle."
 msgstr ""
@@ -3235,6 +3330,14 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "The marked deposit box"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "The marked painting"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "The master key"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -3263,6 +3366,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The queue moves at the speed of continental drift."
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "The registrar hit the panic button!"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -3877,6 +3984,10 @@ msgstr ""
 msgid "basement pump room"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "basement receiving"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "behind the teller counter"
 msgstr ""
@@ -3917,6 +4028,10 @@ msgstr ""
 msgid "crowd"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "curator's office"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "dock door"
 msgstr ""
@@ -3931,6 +4046,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "escaped"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "fire door"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -3978,12 +4097,24 @@ msgstr ""
 msgid "mezzanine lab"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "modern wing"
+msgstr ""
+
 #: scripts/gameplay/planning.gd
 msgid "nothing goes on the security tapes"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "old masters gallery"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "on the antechamber guard"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "on the balcony guard"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -4005,8 +4136,16 @@ msgstr ""
 msgid "rank %d · %s"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "registrar"
+msgstr ""
+
 #: scripts/gameplay/obstacles/safe.gd
 msgid "safe"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "sculpture hall"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -4018,12 +4157,24 @@ msgstr ""
 msgid "side door"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "staff door"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "staff room lockers"
 msgstr ""
 
+#: scripts/levels/museum_level.gd
+msgid "stairwell"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "stock room"
+msgstr ""
+
+#: scripts/levels/museum_level.gd
+msgid "strongroom"
 msgstr ""
 
 #: scripts/gameplay/teller.gd

@@ -31,13 +31,16 @@ func _use(peer: int) -> void:
 
 ## The job's marked case (#227): the Star is in here. A gold label shows it.
 var marked := false
+## The label's text (translated): the museum's marked case holds a painting.
+var tag_text := STAR_TEXT
+const STAR_TEXT := "THE STAR"
 
 
 func mark_job() -> void:
 	marked = true
 	var tag := Label3D.new()
 	tag.name = "StarTag"
-	tag.text = tr("THE STAR")
+	tag.text = tr(tag_text)
 	tag.position.y = 0.75
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.font_size = 40

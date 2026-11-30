@@ -177,6 +177,9 @@ msgstr "Gris blindado"
 msgid "Audio"
 msgstr "Audio"
 
+msgid "BASEMENT — a chained loading bay and the strongroom"
+msgstr ""
+
 msgid "BEFORE YOU START"
 msgstr "ANTES DE EMPEZAR"
 
@@ -278,6 +281,9 @@ msgstr ""
 msgid "CASES — alarmed glass"
 msgstr "VITRINAS — cristal con alarma"
 
+msgid "CASES — alarmed glass; the paintings are upstairs"
+msgstr ""
+
 msgid "CASING — look around like a customer; staff-only rooms draw attention"
 msgstr ""
 
@@ -332,6 +338,9 @@ msgstr ""
 msgid "Canopy"
 msgstr ""
 
+msgid "Canvas"
+msgstr ""
+
 msgid "Career Criminal"
 msgstr "Criminal de carrera"
 
@@ -343,6 +352,9 @@ msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {
 msgstr ""
 
 msgid "Casing: staff-only rooms draw half the usual suspicion"
+msgstr ""
+
+msgid "Champagne"
 msgstr ""
 
 msgid "Charcoal"
@@ -360,6 +372,9 @@ msgstr "Placas de fichas"
 
 msgid "Chrome lockpicks"
 msgstr "Ganzúas cromadas"
+
+msgid "City Museum"
+msgstr ""
 
 msgid "Civilian"
 msgstr "Civil"
@@ -459,6 +474,9 @@ msgid "Crown"
 msgstr "Corona"
 
 msgid "Culvert"
+msgstr ""
+
+msgid "Curator"
 msgstr ""
 
 msgid "Cut the chain"
@@ -697,6 +715,9 @@ msgstr ""
 msgid "Fire a warning shot."
 msgstr ""
 
+msgid "Fire door"
+msgstr ""
+
 msgid "Firing…"
 msgstr ""
 
@@ -760,6 +781,12 @@ msgstr "Pantalla completa"
 msgid "G lets go. It won't take stairs"
 msgstr ""
 
+msgid "GALA — the atrium is packed: guests, waiters, the curator"
+msgstr ""
+
+msgid "GALLERIES — closed tonight; a badge door off the balcony"
+msgstr ""
+
 msgid "GATE — back yard chained shut"
 msgstr "REJA — patio trasero cerrado con cadena"
 
@@ -767,6 +794,9 @@ msgid "GATEHOUSE — one night watchman, one TV, one phone"
 msgstr ""
 
 msgid "GRABBED — tap {jump} to struggle free"
+msgstr ""
+
+msgid "Gala guest: staff door"
 msgstr ""
 
 msgid "Get a teammate tied up."
@@ -855,6 +885,9 @@ msgid "Grab the manager: it trips the alarm."
 msgstr "Agarra al encargado: hace saltar la alarma."
 
 msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
+msgstr ""
+
+msgid "Grab the registrar: it trips the alarm."
 msgstr ""
 
 #, c-format
@@ -1291,6 +1324,9 @@ msgstr ""
 msgid "Kick the skylight in (loud)"
 msgstr ""
 
+msgid "Kick the skylight in instead of cutting it: it's loud."
+msgstr ""
+
 msgid "Knock on wood."
 msgstr ""
 
@@ -1365,6 +1401,9 @@ msgstr ""
 msgid "Lights Out"
 msgstr "Apagón"
 
+msgid "Loading bay"
+msgstr ""
+
 msgid "Loading dock"
 msgstr ""
 
@@ -1379,6 +1418,9 @@ msgstr ""
 
 msgid "Look at the van's back doors and hold E."
 msgstr "Mira las puertas traseras de la furgoneta y mantén E."
+
+msgid "Loot"
+msgstr ""
 
 msgid "Lose as the saboteur."
 msgstr "Pierde como saboteador."
@@ -1434,6 +1476,9 @@ msgstr ""
 
 msgid "Make sure the keycard cloner never gets a card."
 msgstr "Que el clonador nunca consiga una tarjeta."
+
+msgid "Make sure the keycard cloner never gets the curator's badge."
+msgstr ""
 
 msgid "Make sure the pay phone stays connected."
 msgstr ""
@@ -1973,6 +2018,9 @@ msgstr "GANA EL SABOTEADOR"
 msgid "SAFE — in the manager's office"
 msgstr "CAJA FUERTE — en la oficina del encargado"
 
+msgid "SCULPTURE HALL — lasers, wired to the cameras"
+msgstr ""
+
 msgid "SECURITY TAPES"
 msgstr ""
 
@@ -1994,6 +2042,9 @@ msgstr "PERSONAL — un encargado que conoce la caja fuerte"
 
 msgid "STAFF — a pit boss with access"
 msgstr "PERSONAL — un jefe de sala con acceso"
+
+msgid "STAFF — a registrar who opens the strongroom"
+msgstr ""
 
 msgid "STAFF — one teller at the counter"
 msgstr "PERSONAL — un cajero en el mostrador"
@@ -2019,6 +2070,9 @@ msgid "Same place as the panic. Everywhere."
 msgstr ""
 
 msgid "Same thing, apparently."
+msgstr ""
+
+msgid "SculptureLasers"
 msgstr ""
 
 msgid "Secure 2 loot bags in the van yourself."
@@ -2106,6 +2160,9 @@ msgstr "Romper la vitrina (¡alarma!)"
 msgid "Smash the door in (alarm)"
 msgstr ""
 
+msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
+msgstr ""
+
 msgid "Smoke grenade"
 msgstr "Granada de humo"
 
@@ -2180,6 +2237,9 @@ msgstr "Steam: desactivado — %s"
 msgid "Steam: ready"
 msgstr "Steam: listo"
 
+msgid "Step into the sculpture hall's lasers while the cameras are on."
+msgstr ""
+
 msgid "Stick sensitivity"
 msgstr "Sensibilidad del stick"
 
@@ -2200,6 +2260,9 @@ msgstr ""
 
 msgid "THE JOB"
 msgstr "EL GOLPE"
+
+msgid "THE PAINTING"
+msgstr ""
 
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
 msgstr "EL PLAN\n1. ganzúas → oficina\n2. portátil → panel de cámaras\n3. taladro → cámara\n4. cizalla → jaula\n5. ¡bolsas → furgoneta!"
@@ -2374,6 +2437,9 @@ msgstr "La banda asegura al menos $30,000."
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "La banda apaga la cámara. Cuando se hayan ido, cuélate y vuelve a ENCENDERLA con el portátil."
 
+msgid "The curator's catalogue"
+msgstr ""
+
 #, c-format
 msgid "The drill jammed! Re-engage it (%d s before it costs time)"
 msgstr "¡El taladro se ha atascado! Reactívalo (%d s antes de que cueste tiempo)"
@@ -2426,6 +2492,9 @@ msgstr ""
 msgid "The lights have been flickering all week. Creepy, right?"
 msgstr ""
 
+msgid "The loan papers"
+msgstr ""
+
 msgid "The machine eats everyone's card. It's a lifestyle."
 msgstr ""
 
@@ -2440,6 +2509,12 @@ msgstr "La caja marcada"
 
 msgid "The marked deposit box"
 msgstr "La caja de seguridad marcada"
+
+msgid "The marked painting"
+msgstr ""
+
+msgid "The master key"
+msgstr ""
 
 msgid "The mezzanine skylight"
 msgstr ""
@@ -2460,6 +2535,9 @@ msgid "The pump room's pressure log"
 msgstr ""
 
 msgid "The queue moves at the speed of continental drift."
+msgstr ""
+
+msgid "The registrar hit the panic button!"
 msgstr ""
 
 msgid "The rigged deck"
@@ -2922,6 +3000,9 @@ msgstr ""
 msgid "basement pump room"
 msgstr ""
 
+msgid "basement receiving"
+msgstr ""
+
 msgid "behind the teller counter"
 msgstr "detrás del mostrador de caja"
 
@@ -2952,6 +3033,9 @@ msgstr "sala de recuento"
 msgid "crowd"
 msgstr ""
 
+msgid "curator's office"
+msgstr ""
+
 msgid "dock door"
 msgstr ""
 
@@ -2963,6 +3047,9 @@ msgstr "conductor"
 
 msgid "escaped"
 msgstr "escapó"
+
+msgid "fire door"
+msgstr ""
 
 msgid "front door"
 msgstr ""
@@ -2998,11 +3085,20 @@ msgstr "maniquí"
 msgid "mezzanine lab"
 msgstr ""
 
+msgid "modern wing"
+msgstr ""
+
 msgid "nothing goes on the security tapes"
+msgstr ""
+
+msgid "old masters gallery"
 msgstr ""
 
 msgid "on the antechamber guard"
 msgstr "en el guardia de la antesala"
+
+msgid "on the balcony guard"
+msgstr ""
 
 msgid "on the yard guard"
 msgstr ""
@@ -3017,8 +3113,14 @@ msgstr "jefe de sala"
 msgid "rank %d · %s"
 msgstr "rango %d · %s"
 
+msgid "registrar"
+msgstr ""
+
 msgid "safe"
 msgstr "caja fuerte"
+
+msgid "sculpture hall"
+msgstr ""
 
 msgid "security office"
 msgstr "oficina de seguridad"
@@ -3026,11 +3128,20 @@ msgstr "oficina de seguridad"
 msgid "side door"
 msgstr ""
 
+msgid "staff door"
+msgstr ""
+
 msgid "staff room lockers"
 msgstr "taquillas de la sala del personal"
 
+msgid "stairwell"
+msgstr ""
+
 msgid "stock room"
 msgstr "almacén"
+
+msgid "strongroom"
+msgstr ""
 
 msgid "teller"
 msgstr "cajero"
