@@ -258,7 +258,7 @@ func _apply_cosmetics() -> void:
 			mat.emission = outfit.look.color
 			mat.emission_energy_multiplier = outfit.look.glow
 		_body.material_override = mat
-		_trim.visible = outfit.look.has("trim")
+		_trim.visible = outfit.look.has("trim") and not _trim.has_meta("crew_body_hidden")  # a crew body (#68) replaces it
 		if outfit.look.has("trim"):
 			(_trim.material_override as StandardMaterial3D).albedo_color = outfit.look.trim
 	var mask := Unlocks.get_def(public_profile.get("mask", ""))
@@ -391,7 +391,7 @@ func body_state() -> Dictionary:
 		"crouching": crouching,
 		"carrying": _heist != null and _heist.carried_bag(id) != null,
 		"masked": _heist == null or not _heist.is_unmasked(id),
-		"outfit_color": outfit.look.color if not outfit.is_empty() else Color(0.2, 0.2, 0.22),
+		"outfit_look": outfit.look if not outfit.is_empty() else {"color": Color(0.2, 0.2, 0.22)},
 		"mask_look": mask.look if not mask.is_empty() else {},
 	}
 
@@ -515,7 +515,8 @@ func _process(_delta: float) -> void:
 	if not is_multiplayer_authority():
 		_set_capsule(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
 	if _mask != null and _heist != null:
-		_mask.visible = not _heist.is_unmasked(name.to_int())  # casing: the mask goes on
+		# casing: the mask goes on (a crew body, #68, wears its own on the head bone)
+		_mask.visible = not _heist.is_unmasked(name.to_int()) and not _mask.has_meta("crew_body_hidden")
 	if is_multiplayer_authority():
 		return
 	_render_remote(Time.get_ticks_msec())

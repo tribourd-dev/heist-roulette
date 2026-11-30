@@ -71,7 +71,7 @@ func _build() -> void:
 		p.name = str(i + 2)
 		p.color = PEER_COLORS[i % PEER_COLORS.size()]
 		var outfit: Dictionary = Unlocks.get_def(outfits[i % outfits.size()])
-		p.state = {"masked": true, "mask_look": Unlocks.get_def(masks[i]).look, "outfit_color": outfit.look.color}
+		p.state = {"masked": true, "mask_look": Unlocks.get_def(masks[i]).look, "outfit_look": outfit.look}
 		p.position = Vector3((i % cols) * step, -(i / cols) * 2.4, 0)
 		p.rotation_degrees.y = 180 + 20  # crew face -Z; turn them to the camera
 		p.set_multiplayer_authority(999)  # a remote copy: it gets a crew body

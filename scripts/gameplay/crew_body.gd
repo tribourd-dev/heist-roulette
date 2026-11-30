@@ -25,7 +25,7 @@ var player: Node3D
 var npc: NpcBody
 var _mask: MeshInstance3D
 var _mask_key := ""
-var _outfit := Color(-1, -1, -1)  # nothing painted yet
+var _outfit_key := ""  # the outfit look painted on, "" = none yet
 
 
 ## Adds a crew body to a remote `player` copy. Returns it (or null for our own).
@@ -61,7 +61,9 @@ static func pose_for(s: Dictionary) -> String:
 		return "tied"
 	if s.get("cuffed", false) or s.get("held", false):
 		return "hands_up"
-	if s.get("aiming", false):
+	# The aim clip is a standing, still pose: crouched or moving, keep the
+	# locomotion (a crouched aimer must not stand up on other screens).
+	if s.get("aiming", false) and not s.get("crouching", false) and not s.get("moving", false):
 		return "aim"
 	return ""
 
@@ -79,6 +81,7 @@ func _process(_delta: float) -> void:
 	if player == null or not player.has_method("body_state"):
 		return
 	var s: Dictionary = player.call("body_state")
+	s["moving"] = npc.speed >= NpcBody.WALK_AT
 	_set_stance(stance_for(s))
 	npc.set_pose(pose_for(s))
 	if is_built():
@@ -103,10 +106,13 @@ func _hide_capsule() -> void:
 
 ## Outfit tint and the mask follow the synced profile and mask-up state.
 func _update_look(s: Dictionary) -> void:
-	var outfit: Color = s.get("outfit_color", _outfit)
-	if outfit != _outfit:
-		_outfit = outfit
-		npc.tint = outfit
+	var look: Dictionary = s.get("outfit_look", {})
+	var outfit_key := str(look)
+	if outfit_key != _outfit_key:
+		_outfit_key = outfit_key
+		npc.tint = look.get("color", Color(0.2, 0.2, 0.22))
+		npc.metal = look.get("metal", 0.0)
+		npc.glow = look.get("glow", 0.0)
 		npc.call("_paint")
 	var key := str(s.get("mask_look", {}))
 	if key != _mask_key:
@@ -129,6 +135,7 @@ func _build_mask(look: Dictionary) -> void:
 		_mask.name = "Mask"
 		_mask.scale = Vector3.ONE * MASK_SCALE
 		_mask.position = MASK_OFFSET
+		_mask.rotation.y = PI  # mask looks are built facing -Z (the capsule's forward); the head faces +Z
 		att.add_child(_mask)
 	if look.is_empty():
 		look = {"shape": "box", "color": Color.BLACK}

@@ -39,6 +39,8 @@ func test_pose_follows_the_synced_state() -> void:
 	assert_eq(CrewBody.pose_for({"held": true}), "hands_up", "grabbed")
 	assert_eq(CrewBody.pose_for({"aiming": true}), "aim")
 	assert_eq(CrewBody.pose_for({"aiming": true, "held": true}), "hands_up", "restraint beats aim")
+	assert_eq(CrewBody.pose_for({"aiming": true, "crouching": true}), "", "crouched aimers stay crouched")
+	assert_eq(CrewBody.pose_for({"aiming": true, "moving": true}), "", "no frozen aim pose sliding along")
 	assert_eq(CrewBody.stance_for({"crouching": true, "carrying": true}), "crouch")
 	assert_eq(CrewBody.stance_for({"carrying": true}), "carry")
 	assert_eq(CrewBody.stance_for({}), "stand")
@@ -57,7 +59,7 @@ func test_our_own_copy_keeps_its_capsule() -> void:
 
 func test_a_remote_copy_gets_the_crew_body() -> void:
 	var p := _fake()
-	p.state = {"masked": false, "outfit_color": Color(0.2, 0.6, 0.3), "mask_look": {"shape": "sphere", "color": Color.RED}}
+	p.state = {"masked": false, "outfit_look": {"color": Color(0.2, 0.6, 0.3), "metal": 0.8, "glow": 0.4}, "mask_look": {"shape": "sphere", "color": Color.RED}}
 	add_child_autofree(p)
 	var b := CrewBody.attach(p, true)
 	assert_not_null(b)
@@ -66,6 +68,9 @@ func test_a_remote_copy_gets_the_crew_body() -> void:
 	for n in ["Body", "ColourBand", "TrimBand", "Head/Mask"]:
 		assert_false((p.get_node(n) as Node3D).visible, "%s hidden behind the body" % n)
 	assert_eq(b.npc.tint, Color(0.2, 0.6, 0.3), "outfit colour on the body")
+	assert_eq(b.npc.metal, 0.8, "the outfit's shine")
+	assert_eq(b.npc.glow, 0.4, "the outfit's glow")
+	assert_almost_eq(b.mask_node().rotation.y, PI, 0.001, "mask details (eyes, nose) face forward on the head")
 	assert_eq(b.npc.trim, Color(1, 0.4, 0.1), "the player's own colour on the joints")
 	assert_not_null(b.mask_node(), "mask on the head bone")
 	assert_false(b.mask_node().visible, "casing: no mask yet")
@@ -92,3 +97,49 @@ func test_the_body_plays_the_state_clips() -> void:
 	p.state = {"aiming": true}
 	await wait_process_frames(2)
 	assert_eq(b.npc.current_clip(), "Pistol_Aim_Neutral", "aiming down sights")
+
+
+## Stands in for heist.gd on a real player copy: the state body_state() reads.
+class HeistStub:
+	extends Node
+	var unmasked := false
+
+	func is_unmasked(_p: int) -> bool:
+		return unmasked
+
+	func is_cuffed(_p: int) -> bool:
+		return false
+
+	func carried_bag(_p: int):
+		return null
+
+	func carried_item(_p: int):
+		return null
+
+
+func test_a_real_remote_player_keeps_the_capsule_parts_hidden() -> void:
+	# The real player.tscn (not a stand-in): its own _process and cosmetics must
+	# not bring the box mask or the trim band back over the crew body.
+	var heist := HeistStub.new()
+	heist.add_to_group("heist")
+	add_child_autofree(heist)
+	var p: Node3D = load("res://scenes/player.tscn").instantiate()
+	p.name = "2"  # offline we are peer 1: this is someone else's copy
+	add_child_autofree(p)
+	await wait_process_frames(2)
+	var b := p.get_node_or_null("CrewBody") as CrewBody
+	assert_not_null(b, "remote copies get a crew body")
+	if b == null:
+		return
+	# Headless builds no model; hide the capsule as a built body would.
+	b.npc.force_build = true
+	b.call("_hide_capsule")
+	p.public_profile = {"rank": 3, "mask": "mask_clown", "outfit": "outfit_gold_trim"}
+	p.call("_apply_cosmetics")
+	await wait_process_frames(3)
+	assert_false((p.get_node("Head/Mask") as Node3D).visible, "no second (box) mask while masked")
+	assert_false((p.get_node("TrimBand") as Node3D).visible, "no floating trim band for gold trim")
+	assert_false((p.get_node("Body") as Node3D).visible, "the capsule stays hidden")
+	heist.unmasked = true
+	await wait_process_frames(2)
+	assert_false((p.get_node("Head/Mask") as Node3D).visible, "still hidden while casing")
