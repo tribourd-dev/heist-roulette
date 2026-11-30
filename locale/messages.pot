@@ -225,6 +225,10 @@ msgstr ""
 msgid "Are you looking for anything in particular? Besides the exits?"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Armchair"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Armoured grey"
 msgstr ""
@@ -235,6 +239,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "BASEMENT — a chained loading bay and the strongroom"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "BASEMENT — deposit boxes under the vault"
 msgstr ""
 
 #: scripts/ui/privacy_notice.gd
@@ -2020,6 +2028,10 @@ msgstr ""
 msgid "Mezzanine"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Mezzanine and the staff stairs"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Mind the oil."
 msgstr ""
@@ -3604,6 +3616,10 @@ msgstr ""
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "UPSTAIRS — the manager's safe, the tape room"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Undefeated."
 msgstr ""
@@ -3667,6 +3683,10 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Use a smoke grenade."
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "Utility steps and the vault floor"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -4140,6 +4160,10 @@ msgstr ""
 msgid "registrar"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "roof door"
+msgstr ""
+
 #: scripts/gameplay/obstacles/safe.gd
 msgid "safe"
 msgstr ""
@@ -4148,7 +4172,6 @@ msgstr ""
 msgid "sculpture hall"
 msgstr ""
 
-#: scripts/levels/bank_level.gd
 #: scripts/levels/casino_level.gd
 msgid "security office"
 msgstr ""
@@ -4157,6 +4180,7 @@ msgstr ""
 msgid "side door"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
 #: scripts/levels/museum_level.gd
 msgid "staff door"
 msgstr ""
@@ -4181,8 +4205,16 @@ msgstr ""
 msgid "teller"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "the basement deposit annex"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "the gate booth"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "the manager's office, upstairs"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd

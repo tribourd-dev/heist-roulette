@@ -171,6 +171,9 @@ msgstr ""
 msgid "Are you looking for anything in particular? Besides the exits?"
 msgstr ""
 
+msgid "Armchair"
+msgstr ""
+
 msgid "Armoured grey"
 msgstr "Cinza blindado"
 
@@ -178,6 +181,9 @@ msgid "Audio"
 msgstr "Áudio"
 
 msgid "BASEMENT — a chained loading bay and the strongroom"
+msgstr ""
+
+msgid "BASEMENT — deposit boxes under the vault"
 msgstr ""
 
 msgid "BEFORE YOU START"
@@ -1526,6 +1532,9 @@ msgstr ""
 msgid "Mezzanine"
 msgstr ""
 
+msgid "Mezzanine and the staff stairs"
+msgstr ""
+
 msgid "Mind the oil."
 msgstr ""
 
@@ -2715,6 +2724,9 @@ msgstr "Amarrando %s…"
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
 msgstr ""
 
+msgid "UPSTAIRS — the manager's safe, the tape room"
+msgstr ""
+
 msgid "Undefeated."
 msgstr ""
 
@@ -2763,6 +2775,9 @@ msgstr "Use 3 ferramentas diferentes durante o assalto."
 
 msgid "Use a smoke grenade."
 msgstr "Use uma granada de fumaça."
+
+msgid "Utility steps and the vault floor"
+msgstr ""
 
 msgid "V-sync"
 msgstr "V-sync"
@@ -3116,6 +3131,9 @@ msgstr "nível %d · %s"
 msgid "registrar"
 msgstr ""
 
+msgid "roof door"
+msgstr ""
+
 msgid "safe"
 msgstr "caixa-forte"
 
@@ -3146,8 +3164,14 @@ msgstr ""
 msgid "teller"
 msgstr "caixa"
 
+msgid "the basement deposit annex"
+msgstr ""
+
 msgid "the gate booth"
 msgstr "a guarita"
+
+msgid "the manager's office, upstairs"
+msgstr ""
 
 msgid "the marked display case"
 msgstr "a vitrine marcada"
