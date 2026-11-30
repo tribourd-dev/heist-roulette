@@ -71,12 +71,30 @@ func test_every_way_in_is_walkable() -> void:
 
 
 func test_gates_really_block() -> void:
-	# The check isn't vacuous: with the vent's grates shut, the vent is blocked.
+	# The check isn't vacuous: with its gates shut, every gated way in is blocked.
 	var lvl := _build("bank", 0)
 	await wait_physics_frames(2)
 	for a in lvl.approaches():
-		if a.id == "vent":
-			assert_gt(ApproachCheck.blocked_leg(lvl, a), 0, "shut grates block the vent")
+		if not a.gates.is_empty():
+			assert_gt(ApproachCheck.blocked_leg(lvl, a), 0, "%s: shut, its gates block it" % a.id)
+
+
+func test_it_needs_floor_too() -> void:
+	# A leg through open air (the stairs gone) isn't walkable.
+	var lvl := _build("bank", 0)
+	await wait_physics_frames(2)
+	var space := lvl.get_world_3d().direct_space_state
+	assert_true(ApproachCheck.leg_floored(space, Vector3(0, 0, 3), Vector3(5, 0, 3)), "the street")
+	assert_false(ApproachCheck.leg_floored(space, Vector3(19.5, 0, 6), Vector3(19.5, 3.7, -2)), "no stairs there: air")
+	var stairs := lvl.find_child("AlleyStairs", true, false)
+	stairs.get_parent().remove_child(stairs)
+	stairs.free()
+	await wait_physics_frames(2)
+	for a in lvl.approaches():
+		if a.id == "roof":
+			ApproachCheck.open_gates(lvl, a, true)
+			await wait_physics_frames(1)
+			assert_gt(ApproachCheck.blocked_leg(lvl, a), 0, "no stairs, no roof route")
 
 
 # --- The building blocks ---------------------------------------------------------
@@ -119,3 +137,50 @@ func test_the_brief_lists_the_ways_in() -> void:
 	assert_eq(lines.size(), 1)
 	assert_string_contains(lines[0], "Roof skylight")
 	assert_string_contains(lines[0], "Loading dock")
+
+
+func test_guards_can_follow_through_the_new_doors() -> void:
+	# The navmesh reaches the closet, the cafe and (once open) the antechamber
+	# from the alley: new doors are 1.7 m, wide enough for a guard's agent.
+	var lvl := _build("bank", 0)
+	var map: RID = lvl.get_world_3d().navigation_map
+	var it0 := NavigationServer3D.map_get_iteration_id(map)
+	for i in 90:
+		await get_tree().physics_frame
+		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1:
+			break
+	for pair in [[Vector3(0, 0, 3), Vector3(-13.8, 0, -8.8), "the janitor's closet"],
+			[Vector3(0, 0, 3), Vector3(-21, 0, -5), "the cafe"],
+			[Vector3(17.5, 0, -12), Vector3(12, 0, -12), "the antechamber from the dock"]]:
+		var from := NavigationServer3D.map_get_closest_point(map, pair[0])
+		var path := NavigationServer3D.map_get_path(map, from, pair[1], true)
+		assert_false(path.is_empty(), pair[2])
+		if not path.is_empty():
+			var end: Vector3 = path[path.size() - 1]
+			assert_lt(Vector2(end.x - pair[1].x, end.z - pair[1].z).length(), 1.0, "a guard can walk to %s" % pair[2])
+	# The drill wall is shut on the navmesh: from the cafe stockroom nobody
+	# paths straight into the office.
+	var into := NavigationServer3D.map_get_path(map, NavigationServer3D.map_get_closest_point(map, Vector3(-17, 0, -20)), Vector3(-13, 0, -20), true)
+	var walked := 0.0
+	for i in range(1, into.size()):
+		walked += into[i - 1].distance_to(into[i])
+	assert_gt(walked, 10.0, "round by the street, not through the drill wall")
+
+
+func test_the_phone_stays_at_the_target() -> void:
+	for s in [0, 1, 2, 3, 4, 5]:
+		var lvl := _build("bank", s)
+		for c in lvl.neighbours:
+			assert_false(c.has_phone, "seed %d: %s next door has no mobile" % [s, c.name])
+		lvl.heist.get_parent().remove_child(lvl.heist)
+		lvl.heist.free()
+
+
+func test_the_tracker_counts_the_new_ways_in() -> void:
+	const T := preload("res://scripts/gameplay/objective_tracker.gd")
+	for e in ["vent_opened", "skylight_cut"]:
+		assert_true(e in T.QUIET_EVENTS, e + " is quiet")
+	for e in ["skylight_smashed", "wall_drilled"]:
+		assert_true(e in T.LOUD_EVENTS, e + " is loud")
+	assert_eq(T.TOOL_EVENTS.skylight_cut, "glass_cutter")
+	assert_eq(T.TOOL_EVENTS.wall_drilled, "drill")

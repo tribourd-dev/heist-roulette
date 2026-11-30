@@ -681,8 +681,8 @@ func _chase(delta: float, free_players: Array[Node3D]) -> void:
 			target = p
 	if target == null:
 		return
-	if _flat(global_position).distance_to(_flat(target.global_position)) < CATCH_RANGE:
-		heist.cuff(target.name.to_int())
+	if _flat(global_position).distance_to(_flat(target.global_position)) < CATCH_RANGE and _can_track(target):
+		heist.cuff(target.name.to_int())  # in reach and nothing solid between (a vent's side, #259)
 		return
 	_move_to(target.global_position, CHASE_SPEED, delta)
 

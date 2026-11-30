@@ -92,11 +92,11 @@ func build_target() -> void:
 	_wall_z(-15, -22, -21.15)
 	_wall_z(-15, -18.85, 0)
 	_add_drill_wall("cafe_wall", "CafeWall", Vector3(-15, 0, -20), false)
-	# East wall: the loading-dock staff door into the antechamber (z -12.6..-11.4,
+	# East wall: the loading-dock staff door into the antechamber (z -12.85..-11.15,
 	# keycard), and a side door into the hall (z -5.6..-4.4), a breach.
-	_wall_z(15, -22, -12.75)
-	_wall_z(15, -11.25, -5.6)
-	var dock := _add_scripted_obstacle(KeycardDoor.new(), "dock_door", "DockDoor", Vector3(15, 1.5, -12), Vector3(0.25, 3, 1.2), Color(0.5, 0.42, 0.3))
+	_wall_z(15, -22, -13.0)
+	_wall_z(15, -11.0, -5.6)
+	var dock := _add_scripted_obstacle(KeycardDoor.new(), "dock_door", "DockDoor", Vector3(15, 1.5, -12), Vector3(0.25, 3, 1.7), Color(0.5, 0.42, 0.3))
 	dock.set("lock_name", "dock door")
 	_wall_z(15, -4.4, 0)
 	_add_breach("SideDoor", Vector3(15, WALL_H / 2, -5), Vector3(WALL_T, WALL_H, 1.2))
@@ -104,10 +104,11 @@ func build_target() -> void:
 	# and the vent's mouth from the janitor's closet (x -14.85..-13.75).
 	_wall_x(-10, -13.6, -9)
 	_add_lintel(Vector3(-14.3, 0, -10), true)
-	# The janitor's closet in the hall's north-west corner (door x -14.2..-13.0).
+	# The janitor's closet in the hall's north-west corner (door x -14.6..-12.9:
+	# 1.7 m, wide enough for a guard's navmesh agent to follow you in).
 	_wall_z(-12.5, -10, -7.5)
-	_wall_x(-7.5, -15, -14.35)
-	_wall_x(-7.5, -12.85, -12.5)
+	_wall_x(-7.5, -15, -14.75)
+	_wall_x(-7.5, -12.75, -12.5)
 	# The vent (#259): a crawl duct from the closet into the security office.
 	_add_vent("Vent", Vector3(-14.3, 0, -10), Vector3(-14.3, 0, -14.6))
 	_add_vent_grate("vent_hall", "VentHall", Vector3(-14.3, 0, -10), true)
@@ -158,6 +159,10 @@ func build_target() -> void:
 	# reached by stairs up from the alley to a landing.
 	_add_roof("Roof", AABB(Vector3(-15, 0, -22), Vector3(30, 1, 12)), [AABB(Vector3(10.2, 0, -12.8), Vector3(1.6, 1, 1.6))])
 	_add_skylight("skylight", "Skylight", Vector3(11, 0, -12), Vector2(1.6, 1.6))
+	# Parapets where the roof meets the hall's and the cafe's ceilings (you
+	# can't walk off onto them); the alley and lane sides are a drop.
+	_add_parapet(Vector3(-15, 0, -10), Vector3(15, 0, -10))
+	_add_parapet(Vector3(-15, 0, -22), Vector3(-15, 0, -10))
 	# Pay phone (#186) on the hall's east wall.
 	_add_pay_phone(Vector3(14.75, 1.3, -5), false)
 
@@ -233,8 +238,8 @@ func _build_neighbours() -> void:
 	_floor(Vector3(-21, 0.01, -11), Vector3(12, 0.02, 22), Color(0.4, 0.33, 0.27), "tile")
 	_wall_x(-22, -27, -15)
 	_wall_z(-27, -22, 0)
-	_wall_x(0, -27, -21.85)  # the cafe's front door, x -21.7..-20.3
-	_wall_x(0, -20.15, -15)
+	_wall_x(0, -27, -22.0)  # the cafe's front door, x -21.85..-20.15
+	_wall_x(0, -20.0, -15)
 	_wall_x(-12, -27, -24.15)  # the stockroom door, x -24..-22
 	_wall_x(-12, -21.85, -15)
 	_box(_nav, "CafeCounter", Vector3(-25.5, 0.55, -6.5), Vector3(1, 1.1, 7), C_PROP)
@@ -245,6 +250,7 @@ func _build_neighbours() -> void:
 	_add_restricted(AABB(Vector3(-27, -1, -22), Vector3(12, 5, 10)))
 	_add_civilian("Barista", Vector3(-24.5, 0, -7), [Vector3(-24.5, 0, -4), Vector3(-24.5, 0, -9.5)], Color(0.3, 0.25, 0.22), true)
 	_add_civilian("Customer3", Vector3(-19, 0, -6), [Vector3(-22.5, 0, -3), Vector3(-19, 0, -10)], Color(0.5, 0.5, 0.35))
+	neighbours.append_array([civilians[-2], civilians[-1]])  # not the bank's phone carrier
 	_next_building()
 	# Outdoors: no ceiling over these.
 	_wall_z(21, -26, 0, false)
@@ -264,8 +270,8 @@ func approaches() -> Array[Dictionary]:
 				Vector3(7, 0, -11), Vector3(8, 0, -12.5), Vector3(8, 0, -17)]},
 		{"id": "roof", "name": "Roof skylight", "kind": "quiet", "gates": ["skylight", "vault"],
 			"path": [Vector3(0, 0, 3), Vector3(17.5, 0, 3), Vector3(19.5, 0, 0.5), Vector3(19.5, 0, -1),
-				Vector3(19.5, ROOF_Y, -9), Vector3(17, ROOF_Y, -10.5), Vector3(11, ROOF_Y, -10.5), Vector3(11, ROOF_Y, -12),
-				Vector3(11, 0, -12), Vector3(8.5, 0, -12.5), Vector3(8, 0, -17)]},
+				Vector3(19.5, ROOF_Y, -9), Vector3(17, ROOF_Y, -10.8), Vector3(11, ROOF_Y, -10.8), [Vector3(11, ROOF_Y, -12), "drop"],
+				[Vector3(11, 0, -12), "drop"], Vector3(8.5, 0, -12.5), Vector3(8, 0, -17)]},
 		{"id": "vent", "name": "Janitor's vent", "kind": "quiet", "gates": ["vent_hall", "vent_office"],
 			"path": [Vector3(0, 0, 3), Vector3(0, 0, -1.5), Vector3(-13.6, 0, -1.5), Vector3(-13.6, 0, -6.5), Vector3(-13.6, 0, -8.6),
 				[Vector3(-14.3, 0, -9.3), "crouch"], [Vector3(-14.3, 0, -14.2), "crouch"], [Vector3(-14.3, 0, -15.3), "crouch"],

@@ -367,7 +367,16 @@ func _fit_stance() -> void:
 			var flat := Vector2(velocity.x, velocity.z).limit_length(CROUCH_SPEED)
 			velocity.x = flat.x
 			velocity.z = flat.y
-	var h := CROUCH_HEIGHT if crouching else STAND_HEIGHT
+	_set_capsule(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
+
+
+## The capsule's height (every peer: remote copies follow the synced `crouching`,
+## so nobody's interact ray hits a crawling teammate through a vent's lid).
+func _set_capsule(h: float) -> void:
+	var col := get_node_or_null("Collision") as CollisionShape3D
+	if col == null or not (col.shape is CapsuleShape3D):
+		return
+	var cap := col.shape as CapsuleShape3D
 	if not is_equal_approx(cap.height, h):
 		cap.height = h
 		col.position.y = h / 2.0
@@ -378,7 +387,7 @@ func _room_to_stand(radius: float) -> bool:
 	if not is_inside_tree():
 		return true
 	var shape := CapsuleShape3D.new()
-	shape.radius = radius
+	shape.radius = radius - 0.05  # touching a wall isn't "no room"
 	shape.height = STAND_HEIGHT - 0.1
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = shape
@@ -439,6 +448,8 @@ func _render_remote(now_ms: float) -> void:
 
 func _process(_delta: float) -> void:
 	_update_stance(_delta)
+	if not is_multiplayer_authority():
+		_set_capsule(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
 	if _mask != null and _heist != null:
 		_mask.visible = not _heist.is_unmasked(name.to_int())  # casing: the mask goes on
 	if is_multiplayer_authority():

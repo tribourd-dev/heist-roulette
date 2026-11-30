@@ -535,11 +535,18 @@ static func _npc_life(r: ScenarioRunner) -> void:
 				break
 			await r.walk_to(guard.global_position, [], 2.0, 0.6)
 		await r.aim_at(guard.global_position + Vector3(0, 1.4, 0))
-		if r.player().interact_prompt.find("Chat") < 0:
+		if r.player().interact_prompt.find("Chat with the guard") < 0:
 			r.note("no chat prompt yet: '%s', %.1f m from %s" % [r.player().interact_prompt.replace("\n", " | "),
 				r.player().global_position.distance_to(guard.global_position), guard.name])
 			continue
-		if await r.hold("interact", func() -> bool: return _chatted(r, guard), 3.0):
+		# Hold E and keep him in the crosshair as he walks, as a player would.
+		r.press("interact")
+		var until := Time.get_ticks_msec() + 3000
+		while Time.get_ticks_msec() < until and not _chatted(r, guard):
+			await r.aim_at(guard.global_position + Vector3(0, 1.4, 0))
+		r.release("interact")
+		await r.frames(2)
+		if _chatted(r, guard):
 			stopped = guard.chatting
 			break
 	r.check("holding E on a guard: he answers", true, _chatted(r, guard) and _said(guard))
@@ -553,9 +560,13 @@ static func _npc_life(r: ScenarioRunner) -> void:
 	if not NpcTalk.meets_allowed(h.layout_seed, h.level_id):
 		r.note("layout %d: NPC-to-NPC chats are off by design" % h.layout_seed)
 		return
-	var met := await r.wait_for(func() -> bool: return talk.chat_count() > 0, 90.0)
+	# Any chat since the heist began counts (guards only meet in sight of each
+	# other, so on some layouts it's customers who do the talking).
+	var met := await r.wait_for(func() -> bool: return talk.chats_started > 0, 90.0)
 	r.check("two NPCs strike up a chat by themselves", true, met)
-	if met:
+	if met and talk.chat_count() == 0:
+		await r.wait_for(func() -> bool: return talk.chat_count() > 0, 60.0)
+	if talk.chat_count() > 0:
 		var pair: Array = talk._chats[0].members
 		await r.wait(1.0)
 		await r.aim_at(pair[0].global_position + Vector3(0, 1.4, 0))

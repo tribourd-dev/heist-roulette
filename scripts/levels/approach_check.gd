@@ -9,9 +9,11 @@ extends RefCounted
 ## Used by tests/unit/test_map_approaches.gd and --dev-route-run. The caller
 ## opens the gates (open_gates) and waits a physics frame before checking.
 
-## A little thinner than the player (0.4), so a leg brushing a doorframe at the
-## exact centre line still counts: the player steers, the sweep doesn't.
-const RADIUS := 0.3
+## Just under the player's 0.4: a gap the sweep passes, the player passes.
+const RADIUS := 0.38
+## Floor must be this close under every sample along a leg (not on a "drop" leg).
+const FLOOR_GAP := 0.35
+const FLOOR_STEP := 0.5
 const STAND := 1.7
 const CROUCH := 0.95
 ## Sweep this high off the floor, so the floor itself isn't a hit (less when
@@ -27,6 +29,12 @@ static func point_of(item) -> Vector3:
 
 static func is_crouch(item) -> bool:
 	return item is Array and item.size() > 1 and item[1] == "crouch"
+
+
+## A point you reach by stepping into air (over a skylight, then down through it):
+## the leg to it needs clearance, not floor.
+static func is_drop(item) -> bool:
+	return item is Array and item.size() > 1 and item[1] == "drop"
 
 
 ## Open `approach`'s gates (or close them again), as the heist would.
@@ -59,7 +67,20 @@ static func blocked_leg(level: Level, approach: Dictionary) -> int:
 		var b := level._m(point_of(path[i]))
 		if not leg_clear(space, a, b, crouch):
 			return i
+		if not is_drop(path[i]) and not leg_floored(space, a, b):
+			return i
 	return -1
+
+
+## Is there floor (or a ramp) under the whole leg from `a` to `b`? Sampled.
+static func leg_floored(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> bool:
+	var steps := maxi(1, ceili(a.distance_to(b) / FLOOR_STEP))
+	for k in steps + 1:
+		var p := a.lerp(b, float(k) / steps)
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.4, 0), p - Vector3(0, FLOOR_GAP, 0), 1)
+		if space.intersect_ray(q).is_empty():
+			return false
+	return true
 
 
 ## Can a capsule (crouched or standing) sweep from floor point `a` to `b`?

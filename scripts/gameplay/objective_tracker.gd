@@ -31,9 +31,10 @@ const TOOL_EVENTS := {
 	"vault_cracked": "drill", "safe_drilled": "drill", "cameras_disabled": "laptop", "cameras_enabled": "laptop",
 	"door_picked": "lockpicks", "gate_cut": "bolt_cutters", "case_cut": "glass_cutter", "camera_jammed": "jammer",
 	"keycard_cloned": "keycard_cloner", "keycard_door_opened": "keycard_cloner", "emp_used": "emp", "smoke_used": "smoke",
+	"skylight_cut": "glass_cutter", "wall_drilled": "drill",  # big maps (#259)
 }
-const QUIET_EVENTS: Array[String] = ["door_picked", "gate_cut", "keycard_door_opened"]
-const LOUD_EVENTS: Array[String] = ["door_broken", "gate_forced", "case_smashed", "keycard_door_forced"]
+const QUIET_EVENTS: Array[String] = ["door_picked", "gate_cut", "keycard_door_opened", "vent_opened", "skylight_cut"]
+const LOUD_EVENTS: Array[String] = ["door_broken", "gate_forced", "case_smashed", "keycard_door_forced", "skylight_smashed", "wall_drilled"]
 const STATE_ESCAPED := 3  # heist.gd State.ESCAPED (STAGING, CASING, ALARM, ESCAPED, FAILED)
 
 var _facts := new_facts()

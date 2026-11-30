@@ -247,7 +247,7 @@ func _add_civilian(n: String, pos: Vector3, wander: Array[Vector3], color: Color
 func _pick_phone_carrier() -> void:
 	var pool: Array = []
 	for c in civilians:
-		if not c.inert:
+		if not c.inert and not c in neighbours:
 			pool.append(c)
 	if level_id() == "training" or pool.is_empty():
 		return
@@ -482,9 +482,9 @@ func _next_building() -> void:
 func _add_ceiling() -> void:
 	var roof_rects: Array[Rect2] = []
 	for r in roofs:
-		# A little inside the roof's edge: a building that only shares a wall
-		# with a roofed one keeps its ceiling whole.
-		roof_rects.append(Rect2(r.position.x, r.position.z, r.size.x, r.size.z).grow(-0.3))
+		# Just inside the roof's edge (half a wall): a building that only shares
+		# a wall with a roofed one keeps its ceiling whole.
+		roof_rects.append(Rect2(r.position.x, r.position.z, r.size.x, r.size.z).grow(-0.16))
 	for b in buildings:
 		for part in cut_rects(Rect2(b.position.x, b.position.z, b.size.x, b.size.z), roof_rects):
 			if minf(part.size.x, part.size.y) < 0.5:
@@ -496,6 +496,9 @@ func _add_ceiling() -> void:
 
 
 # --- Big maps (docs/superpowers/specs/2026-11-29-big-maps-design.md, #259) -----------
+
+## Civilians next door (a cafe beside the bank): never the target's phone carrier.
+var neighbours: Array = []
 
 ## Roof areas (unmirrored floor boxes): walkable, and no visual ceiling under them.
 var roofs: Array[AABB] = []
@@ -568,8 +571,21 @@ func _add_roof(n: String, area: AABB, holes: Array[AABB] = []) -> void:
 	var k := 0
 	for r in cut_rects(Rect2(area.position.x, area.position.z, area.size.x, area.size.z), hole_rects):
 		var c := r.get_center()
-		_box(_nav, "%s%d" % [n, k], Vector3(c.x, ROOF_Y - 0.1, c.y), Vector3(r.size.x, 0.2, r.size.y), C_CEILING)
+		var slab := _box(_nav, "%s%d" % [n, k], Vector3(c.x, ROOF_Y - 0.1, c.y), Vector3(r.size.x, 0.2, r.size.y), C_CEILING)
+		for m in slab.get_children():
+			if m is MeshInstance3D:
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # like the ceilings (K2)
 		k += 1
+
+
+## A waist-high wall along a roof's edge from `from` to `to` (unmirrored, axis-
+## aligned), where the roof meets a building that keeps its (visual-only) ceiling.
+func _add_parapet(from: Vector3, to: Vector3) -> void:
+	var along_x := absf(to.x - from.x) > absf(to.z - from.z)
+	var c := (from + to) / 2.0
+	var length := absf(to.x - from.x) if along_x else absf(to.z - from.z)
+	var size := Vector3(length, 1.1, 0.2) if along_x else Vector3(0.2, 1.1, length)
+	_box(_nav, "Parapet", Vector3(c.x, ROOF_Y + 0.55, c.z), size, C_WALL)
 
 
 ## A straight flight of stairs (a ramp) from floor point `from` up to `to`
@@ -646,9 +662,27 @@ func _add_skylight(id: String, n: String, center: Vector3, size: Vector2) -> Sta
 
 
 ## A thin wall the thermal drill cuts through, at floor point `at`, `width` wide.
+## The navmesh is baked as if it's shut: guards never path through it.
 func _add_drill_wall(id: String, n: String, at: Vector3, along_x: bool, width := 2.0) -> StaticBody3D:
 	var size := Vector3(width, WALL_H, WALL_T) if along_x else Vector3(WALL_T, WALL_H, width)
+	_nav_block(at, Vector2(size.x, size.z))
 	return _add_scripted_obstacle(DrillWall.new(), id, n, Vector3(at.x, WALL_H / 2.0, at.z), size, Color(0.55, 0.5, 0.46))
+
+
+## Keep the navmesh off a floor rectangle (centre `at`, unmirrored; `size` x by z)
+## without anything solid there: a baked NavigationObstacle3D.
+func _nav_block(at: Vector3, size: Vector2) -> void:
+	var o := NavigationObstacle3D.new()
+	o.name = "NavBlock"
+	o.position = _m(Vector3(at.x, 0, at.z))
+	var hx := size.x / 2.0 + 0.1
+	var hz := size.y / 2.0 + 0.1
+	o.vertices = PackedVector3Array([Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(-hx, 0, hz)])
+	o.height = WALL_H
+	o.affect_navigation_mesh = true
+	o.carve_navigation_mesh = true
+	o.avoidance_enabled = false
+	_nav.add_child(o, true)
 
 
 ## A solid box: StaticBody3D (layer 1, "world") with a mesh and collision.

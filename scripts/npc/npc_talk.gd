@@ -61,6 +61,7 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	chats_started = 0
 	for c in _chats:
 		_end(c)
 	_chats.clear()
@@ -225,6 +226,7 @@ func _free(npc: Node3D) -> bool:
 
 
 func _begin(members: Array, lines: Array) -> void:
+	chats_started += 1
 	var total := 0.0
 	for l in lines:
 		total += NpcLines.line_time(I18n.t(l[0]))
@@ -292,6 +294,10 @@ func _facts() -> Dictionary:
 ## Host: is anyone chatting right now (tests, the overlay)?
 func chat_count() -> int:
 	return _chats.size()
+
+
+## Host: NPC-to-NPC chats started since the heist began (tests, scenarios).
+var chats_started := 0
 
 
 # --- Player chat: guards and staff (customers come through CrowdRead) ----------------
