@@ -14,6 +14,11 @@ msgstr ""
 
 #: scripts/gameplay/game.gd
 #, c-format
+msgid "%s  ·  %d/%d crew"
+msgstr ""
+
+#: scripts/gameplay/game.gd
+#, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
 
@@ -213,6 +218,10 @@ msgstr ""
 
 #: scripts/ui/privacy_notice.gd
 msgid "BEFORE YOU START"
+msgstr ""
+
+#: scripts/ui/busted_stamp.gd
+msgid "BUSTED!"
 msgstr ""
 
 #: scripts/ui/locker.gd

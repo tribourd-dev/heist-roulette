@@ -26,6 +26,10 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 @onready var _spectator_cam: SpectatorCamera = $SpectatorCamera
 
 var _last_state := -1
+## K3 (#73): the key hints on the status line show in staging and for this long
+## after the heist starts, then the line shortens to who's hosting and the crew.
+const CONTROL_HINTS_MS := 20000
+var _hints_until_ms := 0
 var _log_timer := 0.0
 
 
@@ -197,12 +201,17 @@ func _process(delta: float) -> void:
 	var me = _players.get_node_or_null(str(my_id))
 
 	if _heist.state != _last_state:
+		if _last_state == HeistScript.State.STAGING or _last_state == -1:
+			_hints_until_ms = Time.get_ticks_msec() + CONTROL_HINTS_MS
 		_on_heist_state_changed(_heist.state)
 
-	_hud.set_status(Glyphs.fill(tr("%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause")) % [
-		tr("Hosting") if multiplayer.is_server() else tr("Connected"),
-		_players.get_child_count(), Network.MAX_PLAYERS,
-	])
+	var who := tr("Hosting") if multiplayer.is_server() else tr("Connected")
+	if status_shows_hints(_heist.state, Time.get_ticks_msec(), _hints_until_ms):
+		_hud.set_status(Glyphs.fill(tr("%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause")) % [
+			who, _players.get_child_count(), Network.MAX_PLAYERS,
+		])
+	else:
+		_hud.set_status(tr("%s  ·  %d/%d crew") % [who, _players.get_child_count(), Network.MAX_PLAYERS])
 	var banner := ""
 	if _session.is_spectator(my_id):
 		var watching: Node = _players.get_node_or_null(str(_spectator_cam.target()))
@@ -243,6 +252,11 @@ func _on_role_received(role: String, objective_id: String, task_lines: PackedStr
 	_role_card.show_role(role, objective_id)
 	var card := RoleCard.card_for(role, objective_id, Palette.enabled())
 	_hud.set_secret(RoleCard.secret_lines(role, objective_id, task_lines), card.color)
+
+
+## Pure (K3, #73): whether the status line still lists the keys.
+static func status_shows_hints(state: int, now_ms: int, hints_until_ms: int) -> bool:
+	return state == HeistScript.State.STAGING or now_ms < hints_until_ms
 
 
 func _on_heist_state_changed(new_state: int) -> void:

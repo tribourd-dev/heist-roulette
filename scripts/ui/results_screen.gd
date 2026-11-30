@@ -16,6 +16,7 @@ signal play_again_pressed
 signal leave_pressed
 
 var _title: Label
+var _stamp: BustedStamp
 var _body: Label
 var _play_again: Button
 ## Demo builds only (#89): opens the store page.
@@ -46,6 +47,8 @@ func _ready() -> void:
 
 	_title = _make_label(34)
 	box.add_child(_title)
+	_stamp = BustedStamp.new()  # the comic stamp on a failed heist (#73)
+	add_child(_stamp)
 	_body = _make_label(18)
 	box.add_child(_body)
 
@@ -87,6 +90,7 @@ func show_result(success: bool, is_host: bool) -> void:
 	_play_again.visible = is_host
 	_waiting.visible = not is_host
 	show()
+	_stamp.stamp(not success)  # once shown, so it's laid out on the screen
 	UiFocus.focus_first(self)  # gamepad navigation (Phase 10)
 
 
@@ -202,3 +206,8 @@ func _make_label(size: int) -> Label:
 	l.add_theme_constant_override("outline_size", 6)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	return l
+
+
+## The BUSTED stamp (for tests).
+func stamp() -> BustedStamp:
+	return _stamp

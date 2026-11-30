@@ -6,6 +6,7 @@
 
 | Change | PR | Verified by |
 |---|---|---|
+| UI art: a game-wide theme (rounded panels and buttons, gold focus, outlined text), a smaller role card (K1), a shorter status line after the start (K3), a BUSTED stamp on failed results | #73 | `test_ui_theme.gd` (4); windowed screenshots of the main menu, privacy notice, HUD with the role card, pause, settings, the failed results with the stamp |
 | Light fittings under every building's ceiling (all targets, roofed rooms too, never across a wall; dimmed in lockdown) and bank wall decor (emblem, clock, paintings), visual only | #70 (part B) | `test_bank_decor.gd` (5: the grid, no fitting crossing a wall on all 5 maps and both seeds, roofed bank rooms lit, lockdown dimming, decor on walls facing the room); windowed screenshots of the hall, counter, office, casino (the alarm look not seen in a window) |
 | Bank furniture: generated models fill the bank's furniture boxes and props (counters, desks, pillars, lockers, crates, cafe tables, bins, plants, chair); gameplay geometry unchanged | #70 (part A) | `test_obstacle_dress.gd` (13: every furnished box filled exactly, a knocked prop tips its model); windowed screenshots of the hall, office, lockers, stockroom, cafe |
 | First-person hands: generated gloves hold what you carry (one or two hands, bags by the top, a support hand when aiming), jiggle while using, drop and throw out of view; `tools/held_contact_sheet.gd` | #69 | `test_fp_hands.gd` (8), `test_item_models.gd`, `test_holdup*`; the held contact sheet; the `held_items` scenario windowed (36 checks) |

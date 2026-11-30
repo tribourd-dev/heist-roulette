@@ -18,14 +18,14 @@ const SABOTEUR_TITLE := "You are the SABOTEUR — get the alarm tripped, then ru
 ## It grows upwards to fit its text and is scaled down if the screen is too
 ## short (big UI scale), never pushed down (fit_band).
 const BAND_BOTTOM := -90.0
-const BAND_HALF_WIDTH := 520.0
+const BAND_HALF_WIDTH := 400.0  # K1 (#73): narrower than the old 520
 const BAND_PAD := 24.0
 const SCREEN_MARGIN := 8.0
 const SPIN_TIME := 1.5   # the roulette flicker
 const SHOW_TIME := 5.0   # total time on screen
 const FADE_TIME := 0.5
 
-var _band: ColorRect
+var _band: Panel
 var _box: VBoxContainer
 var _spin: Label
 var _title: Label
@@ -69,8 +69,9 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var band := ColorRect.new()
-	band.color = Color(0, 0, 0, 0.7)
+	# A rounded panel with a gold edge (#73); smaller type than before (K1).
+	var band := Panel.new()
+	band.add_theme_stylebox_override("panel", UiTheme.box(Color(0.05, 0.06, 0.1, 0.78), UiTheme.ACCENT, 2, 14))
 	band.set_anchors_preset(Control.PRESET_CENTER)
 	band.offset_left = -BAND_HALF_WIDTH
 	band.offset_right = BAND_HALF_WIDTH
@@ -83,17 +84,17 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 4)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.add_child(box)
 	_box = box
 
-	_spin = _make_label(54)
+	_spin = _make_label(40)
 	box.add_child(_spin)
-	_title = _make_label(24)
+	_title = _make_label(19)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(_title)
-	_objective = _make_label(22)
+	_objective = _make_label(18)
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(_objective)
 	hide()
