@@ -30,6 +30,8 @@ var _last_state := -1
 ## after the heist starts, then the line shortens to who's hosting and the crew.
 const CONTROL_HINTS_MS := 20000
 var _hints_until_ms := 0
+## The brief panel showed last frame (HeistScript.reads_brief's hysteresis).
+var _at_van := false
 ## #278: the stats block's text when this heist started (hidden until it
 ## changes), the language it was in, and whether it has shown (then it stays).
 var _stats_start := ""
@@ -233,7 +235,8 @@ func _process(delta: float) -> void:
 	_hud.set_status(status)
 	var banner := ""
 	# By the van in staging the full brief sits beside the view (the brief panel).
-	var at_van: bool = me != null and _heist.is_staging() and HeistScript.reads_brief(me.global_position)
+	_at_van = me != null and _heist.is_staging() and HeistScript.reads_brief(me.global_position, _at_van)
+	var at_van := _at_van
 	if _session.is_spectator(my_id):
 		var watching: Node = _players.get_node_or_null(str(_spectator_cam.target()))
 		banner = tr("SPECTATING %s — click to switch · you can talk to other spectators") % (

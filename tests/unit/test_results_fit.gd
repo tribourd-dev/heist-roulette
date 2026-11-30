@@ -76,7 +76,9 @@ func test_a_short_body_is_not_a_focus_stop() -> void:
 # --- First impression: a typical result fits without scrolling ---------------
 
 ## A full crew's reveal with objectives and a typical payout, at `size`.
-func _typical_at(size: Vector2i) -> ResultsScreen:
+## `long_names`: Steam-length names (32 characters), standing in for longer
+## translations too (German and French lines run about a third longer).
+func _typical_at(size: Vector2i, long_names := false) -> ResultsScreen:
 	var vp := SubViewport.new()
 	vp.size = size
 	add_child_autofree(vp)
@@ -85,7 +87,8 @@ func _typical_at(size: Vector2i) -> ResultsScreen:
 	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var players := []
 	for i in 4:
-		players.append({"id": i + 1, "name": "Player %d" % (i + 1), "status": I18n.pack("escaped")})
+		var who := ("The Extremely Sneaky Player %d" % (i + 1)).rpad(32, "x") if long_names else "Player %d" % (i + 1)
+		players.append({"id": i + 1, "name": who, "status": I18n.pack("escaped")})
 	r.set_reveal({"winner": "crew", "saboteur": 4,
 		"objectives": {1: "jewel_runner", 2: "ghost", 3: "vault_cracker"}, "completed": {1: true, 2: false, 3: true}})
 	r.set_payout({"lines": [["Your cut (the job wasn't done: half)", 1000], ["Heist finished", 500], ["Clean run", 250]],
@@ -116,3 +119,9 @@ func test_the_reveal_and_payout_sit_side_by_side() -> void:
 	assert_string_contains(cols[0].text, "Crack the vault yourself.")
 	assert_string_starts_with(cols[1].text, "Clean getaway!")
 	assert_lt(cols[0].get_global_rect().end.x, cols[1].get_global_rect().position.x + 0.5, "reveal left, payout right")
+
+
+func test_long_names_still_fit_at_ui_scale_one_and_a_half() -> void:
+	var r := await _typical_at(Vector2i(853, 480), true)
+	assert_false(r.body_scroll().get_v_scroll_bar().visible, "no scroll bar with long names")
+	assert_true(Rect2(0, 0, 853, 480).encloses(r.body_box().get_global_rect()))

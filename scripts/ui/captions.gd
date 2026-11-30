@@ -117,6 +117,10 @@ func add_line(text: String) -> void:
 			l.count += 1
 			l.t = SHOW_TIME
 			l.label.text = counted(text, l.count)
+			# Now the newest: last in the stack, so the trim doesn't take it first.
+			_lines.erase(l)
+			_lines.append(l)
+			move_child(l.label, -1)
 			return
 	var label := Label.new()
 	label.text = text

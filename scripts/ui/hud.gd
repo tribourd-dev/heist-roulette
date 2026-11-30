@@ -214,6 +214,7 @@ func _fit_banner() -> void:
 ## The full brief panel (empty lines hide it).
 func set_brief(lines: PackedStringArray) -> void:
 	_brief.set_lines(lines)
+	_update_brief_block()
 
 
 ## The brief panel (for tests).
@@ -255,6 +256,20 @@ func set_prompt(text: String, progress := 0.0) -> void:
 	_progress.offset_bottom = top + 17.0
 	_gauge.offset_top = top + 24.0
 	_gauge.offset_bottom = top + 40.0
+	_update_brief_block()
+
+
+## The prompt's text on screen (its label is wider than the words).
+func prompt_rect() -> Rect2:
+	var r := _prompt.get_global_rect()
+	var w := _prompt.get_minimum_size().x
+	return Rect2(r.get_center().x - w / 2.0, r.position.y, w, _prompt.get_minimum_size().y)
+
+
+## K1: the brief panel steps aside while it would cover the prompt.
+func _update_brief_block() -> void:
+	_brief.set_blocked(_prompt.visible and _brief.text() != ""
+		and prompt_rect().intersects(_brief.get_global_rect()))
 
 
 ## Pure (tested, #267): the list text for hold-up `lines` (HoldupLines ids) with

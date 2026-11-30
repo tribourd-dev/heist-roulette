@@ -37,7 +37,10 @@ func test_different_captions_still_stack() -> void:
 	c.add_line("Guard: Intruders!")
 	c.add_line("[Alarm blaring]")
 	c.add_line("Guard: Intruders!")
-	assert_eq(c.line_texts(), ["Guard: Intruders! ×2", "[Alarm blaring]"])
+	assert_eq(c.line_texts(), ["[Alarm blaring]", "Guard: Intruders! ×2"], "the merged line is the newest")
+	c.dock_top(true)
+	c.add_line("[Vault door grinds open]")
+	assert_eq(c.line_texts(), ["Guard: Intruders! ×2", "[Vault door grinds open]"], "the trim drops the oldest")
 
 
 func test_counted() -> void:

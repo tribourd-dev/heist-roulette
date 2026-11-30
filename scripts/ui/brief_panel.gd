@@ -24,6 +24,7 @@ var _text := ""
 ## (screen width, height, banner bottom) of the last fit.
 var _fitted_for := Vector3(-1, -1, -1)
 var _overflows := false
+var _blocked := false
 ## The banner above us: we start under its last line.
 var banner: Control
 
@@ -44,7 +45,7 @@ func _ready() -> void:
 ## Show `lines` (already translated), or hide on an empty list.
 func set_lines(lines: PackedStringArray) -> void:
 	var text := "\n".join(lines)
-	visible = text != ""
+	visible = text != "" and not _blocked
 	if text == _text:
 		return
 	_text = text
@@ -55,11 +56,24 @@ func set_lines(lines: PackedStringArray) -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
-	# The banner's height or the window can change under us: refit on a change.
-	var key := Vector3(get_viewport_rect().size.x, get_viewport_rect().size.y,
-		banner.get_global_rect().end.y if banner != null and banner.visible else 0.0)
-	if key != _fitted_for:
+	# The window, the banner's height or the captions can change under us.
+	if _bounds() != _fitted_for:
 		_fit()
+
+
+## [screen width, top, bottom] the panel must stay within: under the banner,
+## above the screen edge, and above sound captions while any are up (they're
+## an accessibility feature: never covered).
+func _bounds() -> Vector3:
+	var screen := get_viewport_rect().size
+	var top := EDGE
+	if banner != null and banner.visible:
+		top = banner.get_global_rect().end.y + GAP
+	var bottom := screen.y - EDGE
+	var cap := get_tree().get_first_node_in_group("captions") as Captions if is_inside_tree() else null
+	if cap != null and not cap.is_docked_top and not cap.line_texts().is_empty():
+		bottom = minf(bottom, cap.get_global_rect().position.y - GAP)
+	return Vector3(screen.x, top, bottom)
 
 
 ## Pure (tested): the panel's [x, width] on a screen `width` wide: right-aligned,
@@ -70,13 +84,10 @@ static func columns(width: float) -> Vector2:
 
 
 func _fit() -> void:
-	var screen := get_viewport_rect().size
-	var top := EDGE
-	if banner != null and banner.visible:
-		top = banner.get_global_rect().end.y + GAP
-	_fitted_for = Vector3(screen.x, screen.y, top - GAP if top != EDGE else 0.0)
-	var col := columns(screen.x)
-	var room := screen.y - EDGE - top
+	_fitted_for = _bounds()
+	var top := _fitted_for.y
+	var col := columns(_fitted_for.x)
+	var room := _fitted_for.z - top
 	var inner := col.y - 2.0 * PAD
 	var h := 0.0
 	for s in FONT_SIZES:  # leaves the label at the size that fits (or the smallest)
@@ -91,6 +102,13 @@ func _fit() -> void:
 	_label.clip_text = h + 2.0 * PAD > room
 	_label.size = Vector2(inner, maxf(0.0, size.y - 2.0 * PAD))
 	_overflows = _label.clip_text
+
+
+## Hide the panel while it would cover the centred prompt (K1: the next action's
+## prompt always wins; on narrow layouts or with a long prompt). The HUD decides.
+func set_blocked(on: bool) -> void:
+	_blocked = on
+	visible = _text != "" and not on
 
 
 ## True when even the smallest text didn't fit and the brief is clipped (tests).

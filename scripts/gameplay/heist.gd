@@ -70,8 +70,10 @@ const SPAWN_POINTS: Array[Vector3] = [
 ## "Hold E on the van" points at something you can see.
 const SPAWN_LOOK_AT := Vector3(-1.0, 0.0, 7.0)
 ## By the van: the full brief shows here (HUD brief panel). The van zone, the
-## tool rack's side and the brief board, not the spawn points (z 2.5).
-const BRIEF_ZONE := AABB(Vector3(-4.5, -1.0, 3.6), Vector3(7.0, 5.0, 9.4))
+## tool rack's side and the brief board; 0.8 m past the spawn points (z 3.2).
+const BRIEF_ZONE := AABB(Vector3(-4.5, -1.0, 4.0), Vector3(7.0, 5.0, 9.0))
+## Once showing, the panel stays until you're this much further out (m).
+const BRIEF_MARGIN := 0.4
 
 # --- Synced state (host -> everyone) -----------------------------------------
 var state: int = State.STAGING
@@ -689,9 +691,12 @@ func ways_in_count() -> int:
 
 
 ## Is a player at `pos` by the van, where the full brief shows? Its back (the
-## van zone), the tool rack and the brief board on its side.
-static func reads_brief(pos: Vector3) -> bool:
-	return BRIEF_ZONE.has_point(pos + Vector3(0, 0.5, 0))
+## van zone), the tool rack and the brief board on its side. `was`: it showed
+## last frame, so the zone is BRIEF_MARGIN bigger (stepping about on its edge
+## doesn't flicker the panel and the banner).
+static func reads_brief(pos: Vector3, was := false) -> bool:
+	var zone := BRIEF_ZONE.grow(BRIEF_MARGIN) if was else BRIEF_ZONE
+	return zone.has_point(pos + Vector3(0, 0.5, 0))
 
 
 static func money(v: int) -> String:
@@ -1288,7 +1293,8 @@ func _end(new_state: int, text: String) -> void:
 	state = new_state
 	# The difficulty is for players; the layout seed is for bug reports (the log).
 	result_text = "%s\n%s" % [text, difficulty_packed()]
-	print("[heist] layout: %s" % layout_text())
+	# Untranslated, for bug reports (the F3 overlay shows the seed too).
+	print("[heist] layout seed %d%s" % [layout_seed, " (mirrored)" if level != null and level.mirrored else ""])
 	if _job and _job.result_line() != "":
 		result_text += "\n" + _job.result_line()  # the job (#227)
 	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids})

@@ -88,3 +88,50 @@ func _check_at(size: Vector2i) -> void:
 func test_layout_fits_every_window() -> void:
 	for s in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(853, 480), Vector2i(853, 640), Vector2i(800, 600)]:
 		await _check_at(s)
+
+
+func test_the_panel_doesnt_flicker_on_its_edge() -> void:
+	var edge := Vector3(0, 0.1, HeistScript.BRIEF_ZONE.position.z - 0.2)  # 0.2 m short of it
+	assert_false(HeistScript.reads_brief(edge), "not yet in")
+	assert_true(HeistScript.reads_brief(edge, true), "once in, a step back keeps it")
+	var out := Vector3(0, 0.1, HeistScript.BRIEF_ZONE.position.z - HeistScript.BRIEF_MARGIN - 0.1)
+	assert_false(HeistScript.reads_brief(out, true), "further back hides it")
+
+
+func _hud_at(size: Vector2i) -> Hud:
+	var vp := SubViewport.new()
+	vp.size = size
+	add_child_autofree(vp)
+	var hud: Hud = HudScript.new()
+	vp.add_child(hud)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.set_banner(HeistScript.staging_banner(true, _job, _ways, true))
+	hud.set_brief(_lines)
+	return hud
+
+
+func test_the_prompt_always_wins() -> void:
+	# K1: on a narrow layout (1152x648 at UI scale 1.5) a long prompt hides the panel.
+	var hud := _hud_at(Vector2i(768, 432))
+	await wait_process_frames(3)
+	hud.set_prompt("Hold E — Start the heist (everyone in the van zone comes along)")
+	assert_false(hud.brief_panel().visible, "a long prompt over it hides it")
+	hud.set_prompt("")
+	assert_true(hud.brief_panel().visible, "back once the prompt goes")
+	# At 1280 a usual prompt leaves it alone.
+	var wide := _hud_at(Vector2i(1280, 720))
+	await wait_process_frames(3)
+	wide.set_prompt("Hold E — Start the heist")
+	assert_true(wide.brief_panel().visible)
+	assert_false(wide.prompt_rect().intersects(wide.brief_panel().get_global_rect()))
+
+
+func test_the_panel_stays_above_captions() -> void:
+	var hud := _hud_at(Vector2i(853, 480))
+	var cap := Captions.new()
+	hud.get_viewport().add_child(cap)  # same screen as the HUD
+	cap.add_line("[Footsteps]")
+	cap.add_line("[Sirens getting closer]")
+	await wait_process_frames(4)
+	assert_lte(hud.brief_panel().get_global_rect().end.y, cap.get_global_rect().position.y,
+		"captions %s stay clear of the panel %s" % [cap.get_global_rect(), hud.brief_panel().get_global_rect()])
