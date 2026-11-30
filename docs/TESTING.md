@@ -37,6 +37,7 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 | `level_soak` | The job board through every target three times (12 level swaps): nodes return to the same count, and memory plateaus after the first cycle | Pass |
 | `random_input` | 40 s of seeded random actions and mouse look in a live heist: no errors, finite position, never below the floor, valid state | Pass |
 | `heist_start_hud` | Bank heist start (#278): the role card waits, then a shot collapses it into the objective corner; E (used at the van) leaves the status line; 4 text blocks at 10 s; Tab hides the corner and showing it recalls the card | Pass (headless and windowed) |
+| `ping` | Bank (#275): stand 5 m from a guard, press the ping key at him → a guard ping; turn round → an edge arrow; the ping fades within 8 s | Pass (windowed, also at UI scale 1.5 + colour-blind) |
 
 **Report fields:** `scenario`, `kind` (`end_to_end_input`), `status` (pass, fail or unverified), `game_version`, `commit`, `godot`, `seed`, `level`, `duration_s`, `checks` (expected, actual, pass), `inputs` (every action, mouse move and click, timed), `events` (every `heist_event`), `errors` (engine and script errors caught by a `Logger`), `notes`, `performance` (frames, avg, p95, worst ms) and `screenshots` (windowed runs).
 

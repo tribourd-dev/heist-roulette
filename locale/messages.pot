@@ -42,6 +42,11 @@ msgstr ""
 msgid "%s (grabbed)"
 msgstr ""
 
+#: scripts/ui/ping_marker.gd
+#, c-format
+msgid "%s · %d m"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 #, c-format
 msgid "%s. And they still won't pay overtime."
@@ -462,6 +467,10 @@ msgstr ""
 msgid "Calm — sees a crime, goes and tells a guard"
 msgstr ""
 
+#: scripts/gameplay/pings.gd
+msgid "Camera"
+msgstr ""
+
 #: scripts/gameplay/jammer.gd
 #, c-format
 msgid "Camera jammed (%d s)"
@@ -570,6 +579,7 @@ msgid "City Museum"
 msgstr ""
 
 #: scripts/audio/barks.gd
+#: scripts/gameplay/pings.gd
 msgid "Civilian"
 msgstr ""
 
@@ -1268,6 +1278,10 @@ msgstr ""
 msgid "Globe"
 msgstr ""
 
+#: scripts/gameplay/pings.gd
+msgid "Go here"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Go, go, go!"
 msgstr ""
@@ -1384,6 +1398,7 @@ msgid "Graphics quality"
 msgstr ""
 
 #: scripts/audio/barks.gd
+#: scripts/gameplay/pings.gd
 msgid "Guard"
 msgstr ""
 
@@ -2105,6 +2120,7 @@ msgstr ""
 msgid "Look at the van's back doors and hold E."
 msgstr ""
 
+#: scripts/gameplay/pings.gd
 #: scripts/levels/museum_level.gd
 msgid "Loot"
 msgstr ""
@@ -3991,6 +4007,10 @@ msgstr ""
 msgid "Till"
 msgstr ""
 
+#: scripts/gameplay/pings.gd
+msgid "Tool"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Tool skins"
 msgstr ""
@@ -4295,6 +4315,10 @@ msgstr ""
 #: scripts/levels/chemical_level.gd
 #: scripts/npc/npc_lines.gd
 msgid "Watchman"
+msgstr ""
+
+#: scripts/gameplay/pings.gd
+msgid "Way in"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
