@@ -182,6 +182,7 @@ func build_target() -> void:
 	_build_roof()
 	_build_security()
 	_build_people()
+	MansionArchitecture.build(self)
 
 
 ## The lower terrace, the hill under the main terrace, the estate walls, the
@@ -382,7 +383,7 @@ func _build_main_floor() -> void:
 	# The ballroom (the landmark): double height, the grand stair up the middle
 	# to the mezzanine, a chandelier, the party. Variant: the party's layout.
 	_add_stairs("GrandStairs", Vector3(6, Y1, -38), Vector3(6, Y2, -46), 2.4)
-	_visual_box(self, Vector3(6, Y1 + 6.2, -41), Vector3(2.4, 0.8, 2.4), C_GOLD)  # the chandelier
+	# (The chandelier, the coffers and the columns: MansionArchitecture.)
 	if choice("party", 2) == 0:
 		_box(_nav, "Bar", Vector3(10, Y1 + 0.55, -36.2), Vector3(4, 1.1, 0.8), C_DARK_WOOD)
 		_box(_nav, "BandStage", Vector3(1.5, Y1 + 0.25, -42), Vector3(3, 0.5, 4), C_DARK_WOOD)
@@ -430,7 +431,8 @@ func _build_upper_floor() -> void:
 	var open := open_balcony_door()
 	for i in doors.size():
 		if i != open:
-			_box(_nav, "BalconyDoor%d" % i, Vector3(14, Y2 + WALL_H / 2.0, doors[i]), Vector3(0.25, WALL_H, 1.8), C_DARK_WOOD)
+			var shut := _box(_nav, "BalconyDoor%d" % i, Vector3(14, Y2 + WALL_H / 2.0, doors[i]), Vector3(0.25, WALL_H, 1.8), C_DARK_WOOD)
+			shut.set_meta("no_paint", true)  # a door, not wall: room paint leaves it be (MansionArchitecture)
 	# Inside: the hall's doors, the mezzanine's walls with the two candidate
 	# safe rooms (S at z -34, N at z -48) and the master bedroom and study.
 	_wz(-8, -56, -26, [-44, -31], Y2)
@@ -513,7 +515,8 @@ func _build_roof() -> void:
 		[AABB(Vector3(-7.1, Y2, -54.8), Vector3(1.8, 1, 8)), AABB(Vector3(8.2, Y2, -53.8), Vector3(1.6, 1, 1.6))])
 	_add_skylight("skylight", "Skylight", Vector3(9, Y2, -53), Vector2(1.6, 1.6))
 	_slab("PergolaDeck", AABB(Vector3(14, Y3, -56), Vector3(4, 1, 6)))
-	_floor(Vector3(-3, Y3 + 0.01, -41), Vector3(42, 0.02, 30), Color(0.62, 0.5, 0.36), "tile")
+	_floor(Vector3(-5, Y3 + 0.01, -41), Vector3(38, 0.02, 30), Color(0.62, 0.5, 0.36), "tile")
+	_floor(Vector3(16, Y3 + 0.01, -53), Vector3(4, 0.02, 6), Color(0.62, 0.5, 0.36), "tile")  # the pergola deck
 	# Railings round the deck's edges and the attic stairs' opening.
 	_add_railing(Vector3(-24, Y3, -26.06), Vector3(14, Y3, -26.06))
 	_add_railing(Vector3(-23.94, Y3, -26), Vector3(-23.94, Y3, -56))
