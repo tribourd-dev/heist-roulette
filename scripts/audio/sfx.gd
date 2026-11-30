@@ -82,6 +82,7 @@ const EVENTS := {
 	"vault_opened_by_teller": {"sound": "vault_open", "at": "by"},
 	"warning_shot": {"sound": "gunshot", "at": "by"},
 	"witnessed": {"sound": "civilian_gasp", "at": "civilian"},
+	"npc_chat": {"sound": "", "at": ""},  # a chat (NpcTalk): the speech bubble and caption say it
 	"civilian_screamed": {"sound": "civilian_gasp", "at": "civilian"},
 }
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.

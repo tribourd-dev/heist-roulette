@@ -17,6 +17,8 @@ All of them share these properties:
 | `heist.request_drop()` | — | the sender's own carried item or drag only |
 | `heist.request_take_target(target)` | a target | the `get_take` / drag offer; both bodies within `INTERACT_RANGE`; **host-timed T hold** (the untimed `request_take(from)` was removed) |
 | `heist.request_throw()` | — | heist active; `can_act`; the sender's own carried item |
+| `crowd_read.request_interact(target)` (chat a customer up, NPC life #258) | a `civ:` target | the offer for that sender (casing, unmasked, within `NpcTalk.CHAT_RANGE`); **host-timed hold** (`hold_ok`); a per-NPC limit (`NpcTalk.CHAT_LIMIT` a minute) so nobody is pinned or farmed for intel |
+| `npc_talk.request_interact(target)` (chat a guard or staff up) | a `guard:` / staff target | the offer for that sender (casing, unmasked, in range, the guard awake and calm); **host-timed hold**; the same per-NPC limit |
 | `heist._level_built(id)` | a level id | `id == level_id`, so stale acks are ignored |
 | `obstacle.request_interact(target)` | a target id | the offer; range ≤ `INTERACT_RANGE` + 1; **host-timed hold** |
 | `job.request_interact(target)` | `"job"` | the offer (action jobs, within `ACTION_RANGE`); **host-timed hold** |

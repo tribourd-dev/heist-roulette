@@ -26,7 +26,7 @@
 | Asset need | Placeholder lives in | Acceptance criteria |
 |---|---|---|
 | Crew body, masks, colour band, outfits | `scenes/player.tscn` (capsule, box mask), `player.gd _add_bands`, `unlocks.gd` looks | Reads at 20 m; mask silhouettes distinct; the band visible from behind; own body shadow-only in first person |
-| Guards, civilians, staff | `guard.gd`, `civilian.gd`, `teller.gd` (capsules + Label3D) | States readable without labels: patrol, suspicious, chasing, out cold, tied, hands up, cowering, calling |
+| Guards, civilians, staff | **Licensed stand-ins since 2026-11-29:** rigged CC0 mannequins (below) via `scripts/npc/npc_body.gd`, tinted per role, a cap for guards and police; the capsules remain as the headless fallback | States readable without labels: patrol, suspicious, chasing, out cold, tied, hands up, cowering, calling. **Met with the stand-ins** for every state (poses in `NpcBody.POSES`); a final art pass replaces the mannequins with styled characters on the same humanoid profile |
 | First-person hands and held tools | none (nothing is drawn in hand) | #69: an idle, use, pick-up, drop and throw pose per tool and the loot bag |
 | Crouch poses (new, P1) | `player.gd _update_stance` squashes the capsule | Crouch idle and walk for crew; others can tell a crouched player at a glance |
 | Bank, jewelry, casino, depot environments | `scripts/levels/*_level.gd` boxes, plus a flat greybox ceiling over each building (Phase 8: `level.gd _add_ceiling`, no shadow, no collision) | Kits per the style guide; ceilings with light fittings and interior lights that keep the guards' "?" and civilians' "!" readable; same footprints as the code layout (gameplay geometry stays) |
@@ -36,6 +36,18 @@
 | Footsteps (new, P1) | none | Walk/sprint sets per surface; crouch near-silent; louder sprint matches the 9 m gameplay radius |
 | Music stems | `scripts/audio/music.gd` | #72 adaptive layers: casing, stealth, alarm, escape |
 | UI art | `scripts/ui/*.gd` built in code | #73 HUD, role card, reveal, menus |
+
+## Licensed third-party assets (not generated)
+
+| Asset | Source | Licence | In the repo | Notes |
+|---|---|---|---|---|
+| `models/shared/char_npc_m.glb` | Quaternius, *Universal Animation Library* (Standard), `AnimationLibrary_Godot_Standard.glb`, from opengameart.org (2026-11-29) | CC0 1.0 | Decimated | Male mannequin, 13.7k → 2,748 tris, + 46 clips |
+| `models/shared/char_npc_f.glb` | Quaternius, *Universal Animation Library 2* (Standard), `Mannequin_F.glb` | CC0 1.0 | Vertices merged, decimated | Female mannequin, 14.6k → 2,776 tris, no clips |
+| `models/shared/npc_anims_extra.glb` | Quaternius, *Universal Animation Library 2* (Standard), `UAL2_Standard.glb` | CC0 1.0 | Mesh removed | 43 more clips (phone, folded arms, lean, coffee…) on the armature only |
+
+- **Retargeting:** both rigs are mapped to Godot's `SkeletonProfileHumanoid` at import (`scenes/npc/bone_map_ual1.tres`, `bone_map_ual2.tres`, written by `tools/make_npc_bone_maps.gd` and set in the `.glb.import` files). So every clip plays on both bodies, and a future character only needs the same profile.
+- **Within the `char_` budget** (≤3,000 tris, `test_asset_budgets.gd`): processed in Blender by `tools/process_npc_models.py` (merge duplicate vertices, decimate; the animation file keeps only its armature). The downloads were 16 MB; the three files are now 5.6 MB.
+- **Picking clips:** `tools/npc_contact_sheet.gd` renders any clips side by side.
 
 ## Briefs for the ComfyUI pipeline (Phase 8)
 

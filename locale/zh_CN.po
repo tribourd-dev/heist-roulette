@@ -33,6 +33,10 @@ msgid "%s (grabbed)"
 msgstr "%s（被抓住）"
 
 #, c-format
+msgid "%s. And they still won't pay overtime."
+msgstr ""
+
+#, c-format
 msgid "%s: %s"
 msgstr "%s：%s"
 
@@ -41,6 +45,9 @@ msgstr "（房主：按住 E 切换下一单）"
 
 msgid "(training guard)"
 msgstr "（训练保安）"
+
+msgid "...I've been doing ten."
+msgstr ""
 
 msgid "A civilian alerted security!"
 msgstr "一名平民通知了保安！"
@@ -119,10 +126,16 @@ msgstr "进阶训练：你开始时没戴面具，就像个顾客。到面包车
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr "警报响起后：拖慢团伙。丢下赃物，把保安引向队友，给错误的人松绑。"
 
+msgid "Again? The lights go out and so do my nerves."
+msgstr ""
+
 msgid "Agent of Chaos"
 msgstr "混乱特工"
 
 msgid "An untied guard raised the alarm!"
+msgstr ""
+
+msgid "Are you looking for anything in particular? Besides the exits?"
 msgstr ""
 
 msgid "Armoured grey"
@@ -155,6 +168,9 @@ msgstr "无记名债券"
 
 msgid "Better Luck Next Time"
 msgstr "下次好运"
+
+msgid "Between you and me? The shift changes over soon. Don't tell anyone I said that."
+msgstr ""
 
 msgid "Big Spender"
 msgstr "挥金如土"
@@ -246,6 +262,12 @@ msgstr "迷彩"
 msgid "Camo jammer"
 msgstr "迷彩干扰器"
 
+msgid "Can I help you? Please say no."
+msgstr ""
+
+msgid "Can I show you something sparkly?"
+msgstr ""
+
 #, c-format
 msgid "Cancel the %s"
 msgstr ""
@@ -266,6 +288,13 @@ msgstr ""
 msgid "Charcoal"
 msgstr "炭灰"
 
+msgid "Chat"
+msgstr ""
+
+#, c-format
+msgid "Chat with the %s"
+msgstr ""
+
 msgid "Chip plates"
 msgstr "筹码板"
 
@@ -284,6 +313,9 @@ msgid "Clean getaway! The crew escaped with $%s."
 msgstr "干净利落！团伙带着 $%s 逃走了。"
 
 msgid "Cleaner"
+msgstr ""
+
+msgid "Clerk"
 msgstr ""
 
 msgid "Clone a keycard and open a door with it yourself."
@@ -385,8 +417,20 @@ msgstr "调度板\n今天：卡车 %s"
 msgid "DISPATCH — the office knows which"
 msgstr "调度——办公室知道是哪辆"
 
+msgid "Dealer"
+msgstr ""
+
+msgid "Did they fix the camera by the back?"
+msgstr ""
+
+msgid "Did you hear that noise earlier? I'm going to find out what it was."
+msgstr ""
+
 msgid "Did you hear that?"
 msgstr "你听到了吗？"
+
+msgid "Did you see the game last night?"
+msgstr ""
 
 #, c-format
 msgid "Difficulty: %s → %s"
@@ -398,8 +442,26 @@ msgstr "关闭监控摄像头"
 msgid "Disable the security cameras yourself."
 msgstr "亲自关闭监控摄像头。"
 
+msgid "Disappointed?"
+msgstr ""
+
+msgid "Do I know you?"
+msgstr ""
+
+msgid "Do you ever think everyone here is secretly up to something?"
+msgstr ""
+
+msgid "Do you think it's safe in here? I always think something's about to happen."
+msgstr ""
+
 msgid "Don't hurt me!"
 msgstr "别伤害我！"
+
+msgid "Don't lean on the truck."
+msgstr ""
+
+msgid "Don't say that. Every time someone says that, something happens."
+msgstr ""
 
 msgid "Don't shoot! I'll do it!"
 msgstr "别开枪！我照做！"
@@ -446,6 +508,9 @@ msgstr "简单"
 msgid "Effects"
 msgstr "音效"
 
+msgid "Enjoy your visit. Quietly."
+msgstr ""
+
 msgid "Equip"
 msgstr "装备"
 
@@ -480,6 +545,16 @@ msgstr "在突击中逃脱！团伙带着 $%s 跑了。"
 #, c-format
 msgid "Escorting the %s — bring them to the %s"
 msgstr "正在押送：%s——带到：%s"
+
+#, c-format
+msgid "Everyone's talking about one thing tonight: %s — %s."
+msgstr ""
+
+msgid "Everything in the cases is insured. Not that you'd need to know that."
+msgstr ""
+
+msgid "Everything's alarmed. Even me."
+msgstr ""
 
 msgid "FLOOR — crowded and watched"
 msgstr "大厅——人多且有监视"
@@ -601,6 +676,12 @@ msgstr "金色电钻"
 msgid "Gold trim"
 msgstr "金边"
 
+msgid "Good. My feet have opinions."
+msgstr ""
+
+msgid "Good. They bring doughnuts."
+msgstr ""
+
 msgid "Got one!"
 msgstr "抓到一个！"
 
@@ -694,6 +775,24 @@ msgstr "困难"
 
 msgid "Hard Boiled"
 msgstr "硬汉"
+
+msgid "Have a nice day!"
+msgstr ""
+
+msgid "Have you seen the guard's hat? Very official."
+msgstr ""
+
+msgid "Have you tried the free pens?"
+msgstr ""
+
+msgid "He was right about the soup."
+msgstr ""
+
+msgid "He's staring at the fern behind you."
+msgstr ""
+
+msgid "Heads up: there's a patrol car doing the rounds later."
+msgstr ""
 
 msgid "Heavy Lifter"
 msgstr "大力士"
@@ -806,16 +905,88 @@ msgstr "火线脱身"
 msgid "Houdini"
 msgstr "胡迪尼"
 
+msgid "House always wins, friend."
+msgstr ""
+
+msgid "How did the door do?"
+msgstr ""
+
+msgid "How many of us on tonight?"
+msgstr ""
+
+msgid "How would I know? I just like gossip."
+msgstr ""
+
 msgid "Hydraulic spreader"
 msgstr "液压扩张器"
 
+msgid "I can't discuss the vault. Or the drawers. Or my lunch."
+msgstr ""
+
+msgid "I deal cards. I don't deal in rumours. Mostly."
+msgstr ""
+
+msgid "I don't like crowds. Or quiet. Or people."
+msgstr ""
+
+msgid "I don't think that's how it works."
+msgstr ""
+
+msgid "I just drive it. I don't ask what's in it."
+msgstr ""
+
+msgid "I meant spiritually."
+msgstr ""
+
+msgid "I think it's two sizes too small."
+msgstr ""
+
+msgid "I was here. Watching a monitor. Of a door."
+msgstr ""
+
 msgid "I'll stay quiet, I promise!"
 msgstr "我会保持安静的，我保证！"
+
+msgid "I'm going to ask for a raise. From the bank. In general."
+msgstr ""
+
+msgid "I'm on duty. I'm not allowed to have opinions."
+msgstr ""
+
+msgid "I'm only here because the machine ate my card."
+msgstr ""
+
+msgid "I've been in this queue so long I've aged."
+msgstr ""
+
+msgid "I've decided I'm a night person."
+msgstr ""
+
+msgid "I've got my eye on you. Nothing personal."
+msgstr ""
+
+msgid "I've got rounds to do."
+msgstr ""
+
+msgid "If anyone robs this place, I'm going to be very disappointed in them."
+msgstr ""
+
+msgid "If it's got wheels, it's my problem."
+msgstr ""
+
+msgid "If they touch the biscuits, I walk."
+msgstr ""
+
+msgid "If you're selling something, I'm not buying."
+msgstr ""
 
 msgid "Inside Job"
 msgstr "内鬼得手"
 
 msgid "Inside man"
+msgstr ""
+
+msgid "Inside. I've aged inside."
 msgstr ""
 
 msgid "Interface size"
@@ -833,14 +1004,35 @@ msgstr "邀请好友（Steam）"
 msgid "Ironclad Depot"
 msgstr "Ironclad Depot"
 
+msgid "Is it me, or are the customers getting shiftier?"
+msgstr ""
+
+msgid "Is it me, or is it really quiet in here?"
+msgstr ""
+
 msgid "Is that a robbery?!"
 msgstr "这是抢劫吗？！"
+
+msgid "Is the shift change still on tonight?"
+msgstr ""
 
 msgid "It sets off the alarm"
 msgstr ""
 
 msgid "It's opening, it's opening!"
 msgstr "开了，开了！"
+
+msgid "It's raining."
+msgstr ""
+
+msgid "It's rude. I'm on a break in twenty minutes."
+msgstr ""
+
+msgid "It's supposed to be quiet. It's that kind of place."
+msgstr ""
+
+msgid "It's you. You've been squinting at a fern for an hour."
+msgstr ""
 
 msgid "JOB"
 msgstr "任务"
@@ -870,14 +1062,26 @@ msgstr "加入 %s"
 msgid "Joining over Steam..."
 msgstr "正在通过 Steam 加入..."
 
+msgid "Just paying something in. Very exciting stuff."
+msgstr ""
+
 msgid "Just take what you want!"
 msgstr "想拿什么就拿吧！"
+
+msgid "Keep a torch handy."
+msgstr ""
 
 msgid "Keep away from the crew and the guard."
 msgstr "远离团伙和保安。"
 
 msgid "Keycard cloner"
 msgstr "门卡克隆器"
+
+msgid "Keys? What keys? I don't have keys."
+msgstr ""
+
+msgid "Knock on wood."
+msgstr ""
 
 msgid "LINE CUT"
 msgstr ""
@@ -959,7 +1163,22 @@ msgstr "作为内鬼失败。"
 msgid "Lost connection to the host."
 msgstr "与房主的连接已断开。"
 
+msgid "Lovely day for it."
+msgstr ""
+
+msgid "Lovely for ducks."
+msgstr ""
+
+msgid "Lovely weather."
+msgstr ""
+
+msgid "Lovely weather. Don't touch anything."
+msgstr ""
+
 msgid "Low"
+msgstr ""
+
+msgid "Lucky fern."
 msgstr ""
 
 msgid "Lumière Jewellers"
@@ -971,6 +1190,9 @@ msgstr "主要任务：%s，%s"
 
 msgid "Made Man"
 msgstr "大人物"
+
+msgid "Maintenance says the power's been flickering all week."
+msgstr ""
 
 msgid "Make sure the bolt cutters never reach the gate (force it instead: it's loud)."
 msgstr "确保断线钳永远到不了大门（改为强行打开：很吵）。"
@@ -999,6 +1221,10 @@ msgstr "确保扩张器留在货车上。"
 msgid "Make the crew wait at the van (be the last one there)."
 msgstr "让团伙在货车旁等你（最后一个到）。"
 
+#, c-format
+msgid "Management's twitchy about the job tonight: %s."
+msgstr ""
+
 msgid "Manager"
 msgstr "经理"
 
@@ -1020,7 +1246,13 @@ msgstr "主音量"
 msgid "Mastermind"
 msgstr "幕后主谋"
 
+msgid "Mechanic"
+msgstr ""
+
 msgid "Medium"
+msgstr ""
+
+msgid "Mind the oil."
 msgstr ""
 
 msgid "Mirror"
@@ -1032,11 +1264,26 @@ msgstr "唔唔！"
 msgid "Model Employee"
 msgstr "模范员工"
 
+msgid "Money, mostly."
+msgstr ""
+
 msgid "Mouse sensitivity"
 msgstr "鼠标灵敏度"
 
+msgid "Move along, please."
+msgstr ""
+
 msgid "Music"
 msgstr "音乐"
+
+msgid "My cousin says this place got robbed once."
+msgstr ""
+
+msgid "My cousin works nights here. Says the shift change is soon."
+msgstr ""
+
+msgid "My feet are killing me."
+msgstr ""
 
 #, c-format
 msgid "NEGOTIATOR: release a hostage out the front (%d s), or they move in early"
@@ -1067,6 +1314,12 @@ msgstr "霓虹"
 msgid "Nervous — screams if they see a crime: a guard in sight raises the alarm"
 msgstr ""
 
+msgid "New guy asked where the panic button is."
+msgstr ""
+
+msgid "Next customer, please!"
+msgstr ""
+
 #, c-format
 msgid "Next job: %s"
 msgstr "下一单：%s"
@@ -1080,6 +1333,12 @@ msgstr "现在没有好友在开房间"
 msgid "No names, Steam IDs or IP addresses. Details: docs/privacy.md"
 msgstr "没有名字、Steam ID 或 IP 地址。详情：docs/privacy.md"
 
+msgid "No phones at the table, please."
+msgstr ""
+
+msgid "No."
+msgstr ""
+
 msgid "Nobody needs to get hurt!"
 msgstr "没人需要受伤！"
 
@@ -1092,8 +1351,14 @@ msgstr ""
 msgid "Not connected"
 msgstr "未连接"
 
+msgid "Not if you're quick."
+msgstr ""
+
 msgid "Not now"
 msgstr "以后再说"
+
+msgid "Not with that attitude."
+msgstr ""
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr "现在去触发警报：让杆子上的摄像头看到你。"
@@ -1119,14 +1384,23 @@ msgstr "已打开"
 msgid "Oh my god!"
 msgstr "天哪！"
 
+msgid "Oh! Sorry — you startled me."
+msgstr ""
+
 msgid "Okay, okay!"
 msgstr "好的，好的！"
+
+msgid "Old building. Old wires. Old me."
+msgstr ""
 
 msgid "Olive"
 msgstr "橄榄绿"
 
 msgid "On"
 msgstr "开启"
+
+msgid "Ooh, what's in the bag?"
+msgstr ""
 
 msgid "Open a locked door or gate without making noise."
 msgstr "不发出声响地打开一扇锁着的门或大门。"
@@ -1148,6 +1422,10 @@ msgstr "或者钻开锁（很吵），或者带司机过来"
 
 msgid "Outfits"
 msgstr "服装"
+
+#, c-format
+msgid "Over what? Oh — %s."
+msgstr ""
 
 msgid "Overachiever"
 msgstr "优等生"
@@ -1172,6 +1450,9 @@ msgstr ""
 
 msgid "Pass It On"
 msgstr "传过来"
+
+msgid "Patrol car's doing a drive-by later."
+msgstr ""
 
 msgid "Payout cap"
 msgstr "收益上限"
@@ -1209,6 +1490,9 @@ msgstr ""
 msgid "Pit boss"
 msgstr "赌场主管"
 
+msgid "Place your bets."
+msgstr ""
+
 msgid "Plain"
 msgstr "朴素"
 
@@ -1234,6 +1518,12 @@ msgstr "玩家 %d 加入了"
 #, c-format
 msgid "Player %d left"
 msgstr "玩家 %d 离开了"
+
+msgid "Please don't stand so close, I get jumpy."
+msgstr ""
+
+msgid "Please don't tap the glass."
+msgstr ""
 
 msgid "Please, let me go!"
 msgstr "求你了，放开我！"
@@ -1289,6 +1579,9 @@ msgstr "按键说话（V）"
 msgid "Quick hands"
 msgstr ""
 
+msgid "Quiet night."
+msgstr ""
+
 #, c-format
 msgid "RANK UP → %d!"
 msgstr "等级提升 → %d！"
@@ -1320,6 +1613,10 @@ msgstr "阅读调度板。"
 msgid "Refresh friends' games"
 msgstr "刷新好友的游戏"
 
+#, c-format
+msgid "Relax. It's where it always is — %s."
+msgstr ""
+
 msgid "Release a hostage the negotiator asked for."
 msgstr ""
 
@@ -1333,6 +1630,12 @@ msgid "Resume"
 msgstr "继续"
 
 msgid "Rip out the phone (loud)"
+msgstr ""
+
+msgid "Rodriguez hears footsteps in his soup."
+msgstr ""
+
+msgid "Rodriguez says he heard footsteps last week."
 msgstr ""
 
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
@@ -1395,6 +1698,12 @@ msgstr "保险箱：%s"
 msgid "Safecracker"
 msgstr "保险箱大盗"
 
+msgid "Same place as the panic. Everywhere."
+msgstr ""
+
+msgid "Same thing, apparently."
+msgstr ""
+
 msgid "Secure 2 loot bags in the van yourself."
 msgstr "亲自把 2 袋赃物放进货车。"
 
@@ -1433,6 +1742,9 @@ msgid "Settings"
 msgstr "设置"
 
 msgid "Shift change: the guards are distracted"
+msgstr ""
+
+msgid "Shift's long, coffee's short."
 msgstr ""
 
 msgid "Shots fired!"
@@ -1477,8 +1789,17 @@ msgstr ""
 msgid "Someone here carries a phone"
 msgstr ""
 
+msgid "Sorry, duty calls."
+msgstr ""
+
+msgid "Sorry, the vault's on a time lock. Nobody gets in without a drill. Or me."
+msgstr ""
+
 msgid "Sound captions"
 msgstr "声音字幕"
+
+msgid "Spiritually."
+msgstr ""
 
 msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
 msgstr "被发现了！在真正的行动中这会启动警察倒计时。（训练：取消。）"
@@ -1488,6 +1809,9 @@ msgstr "撑开后门"
 
 msgid "Staff"
 msgstr "员工"
+
+msgid "Staff areas are staff only. Even if the door's open."
+msgstr ""
 
 msgid "Stand in front of the camera by the roller door."
 msgstr "站到卷帘门旁的摄像头前面。"
@@ -1566,6 +1890,9 @@ msgstr "训练——团伙的练习场"
 msgid "TRUCKS — three, one loaded"
 msgstr "卡车——三辆，一辆装了货"
 
+msgid "Table limits are posted. So are the guards."
+msgstr ""
+
 msgid "Take a loot bag from a teammate."
 msgstr "从队友手里拿走一袋赃物。"
 
@@ -1627,11 +1954,20 @@ msgstr "感谢试玩 Heist Roulette 演示版！"
 msgid "That game is full"
 msgstr "该游戏已满"
 
+msgid "That guard's been staring at me."
+msgstr ""
+
 msgid "That isn't a Heist Roulette game"
 msgstr "这不是 Heist Roulette 游戏"
 
 msgid "That was loud. From behind and unseen, a takedown is silent: try again."
 msgstr "动静太大了。从背后且不被发现时，制服是无声的：再试一次。"
+
+msgid "That's enough chit-chat for one shift."
+msgstr ""
+
+msgid "That's exactly what someone up to something would say."
+msgstr ""
 
 msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
 msgstr "进阶课程到此结束：踩点、面具、录像带和制服。祝你好运。"
@@ -1669,6 +2005,9 @@ msgstr "你进门时，杆子上的摄像头拍下了你的脸。在没人看见
 
 msgid "The client list"
 msgstr "客户名单"
+
+msgid "The count room? Never heard of it."
+msgstr ""
 
 msgid "The courier's package"
 msgstr "快递员的包裹"
@@ -1716,6 +2055,15 @@ msgstr "任务：%s %s"
 msgid "The lasers tripped the alarm!"
 msgstr "激光触发了警报！"
 
+msgid "The lights flickered when I came in. Spooky."
+msgstr ""
+
+msgid "The lights have been flickering all week. Creepy, right?"
+msgstr ""
+
+msgid "The machine eats everyone's card. It's a lifestyle."
+msgstr ""
+
 msgid "The manager hit the panic button!"
 msgstr "经理按下了紧急按钮！"
 
@@ -1740,6 +2088,9 @@ msgstr "赌场主管按下了紧急按钮！"
 msgid "The police arrived. The crew is busted."
 msgstr "警察到了。团伙被捕。"
 
+msgid "The queue moves at the speed of continental drift."
+msgstr ""
+
 msgid "The rigged deck"
 msgstr "做了手脚的扑克牌"
 
@@ -1756,6 +2107,12 @@ msgstr "内鬼是：%s"
 
 msgid "The saboteur wins. Now try it with friends!"
 msgstr "内鬼获胜。现在和朋友一起试试吧！"
+
+msgid "The safe? I'm the only one with the code, and I'm very nervous."
+msgstr ""
+
+msgid "The staff keep fussing over something."
+msgstr ""
 
 msgid "The teller hit the panic button!"
 msgstr "柜员按下了紧急按钮！"
@@ -1796,11 +2153,26 @@ msgstr "好了。开了。"
 msgid "Thermal drill"
 msgstr "热能电钻"
 
+msgid "They bring sirens. And doughnuts."
+msgstr ""
+
+msgid "They put a sticker on it that says 'camera'."
+msgstr ""
+
+msgid "They're chained down."
+msgstr ""
+
+msgid "They're cutting the coffee budget again."
+msgstr ""
+
 msgid "This is the police! Come out with your hands up!"
 msgstr "这里是警察！举起手出来！"
 
 msgid "This isn't happening..."
 msgstr "这不是真的……"
+
+msgid "This room has eleven corners."
+msgstr ""
 
 msgid "Throw a bag of loot."
 msgstr "扔出一袋赃物。"
@@ -1830,6 +2202,9 @@ msgstr "总计：$%s   ·   +%d 经验"
 msgid "Training heist"
 msgstr "训练行动"
 
+msgid "Training said to check every corner."
+msgstr ""
+
 msgid "Trip the count room lasers."
 msgstr "触发点钞室的激光。"
 
@@ -1851,6 +2226,9 @@ msgstr "教程"
 msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
 msgstr "教程完成！想玩的时候，进阶训练就在主菜单里。可在暂停菜单离开，或再玩一次。"
 
+msgid "Twelve years and nobody's ever tried anything here."
+msgstr ""
+
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr "捆绑需要两个人，除非对方在警报中蜷缩着。"
 
@@ -1862,6 +2240,9 @@ msgid "Tying up %s…"
 msgstr "正在捆绑 %s…"
 
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
+msgstr ""
+
+msgid "Undefeated."
 msgstr ""
 
 msgid "Unequip"
@@ -1941,11 +2322,20 @@ msgstr "浪费电磁脉冲：把它扔到没用的地方。"
 msgid "Waste the taser's charges."
 msgstr ""
 
+msgid "We work days."
+msgstr ""
+
 msgid "Welcome to Heist Roulette"
 msgstr "欢迎来到 Heist Roulette"
 
 msgid "What are they doing?"
 msgstr "他们在干什么？"
+
+msgid "What brings you in today? Go on, tell me everything."
+msgstr ""
+
+msgid "What did you tell him?"
+msgstr ""
 
 msgid "White"
 msgstr "白色"
@@ -1995,20 +2385,38 @@ msgstr "你的目标（忠诚）"
 msgid "YOUR PAYOUT"
 msgstr "你的收益"
 
+msgid "Yep. Then it's the new lot's problem."
+msgstr ""
+
 msgid "You are CREW — pull off the heist, and watch your back."
 msgstr "你是团伙成员——完成行动，并提防背后。"
 
 msgid "You are the SABOTEUR — get the alarm tripped, then run out the clock."
 msgstr "你是内鬼——让警报响起，然后拖延时间。"
 
+msgid "You ever wonder what we're actually guarding?"
+msgstr ""
+
 msgid "You got away... with nothing. $0 secured."
 msgstr "你们逃走了……却两手空空。存放了 $0。"
+
+msgid "You look exactly the same."
+msgstr ""
 
 msgid "You're TIED UP — talk someone into untying you"
 msgstr "你被绑起来了——说服别人给你松绑"
 
 msgid "You're coming with me."
 msgstr "你跟我走。"
+
+msgid "You're not from round here, are you? I know everyone."
+msgstr ""
+
+msgid "You've been standing there a while, friend."
+msgstr ""
+
+msgid "Your cousin says a lot of things."
+msgstr ""
 
 msgid "Your cut (left behind: half)"
 msgstr "你的分成（被落下：一半）"
@@ -2100,6 +2508,9 @@ msgstr "司机"
 
 msgid "escaped"
 msgstr "已逃脱"
+
+msgid "guard"
+msgstr ""
 
 msgid "in the loaded truck"
 msgstr "装满的运钞车里"

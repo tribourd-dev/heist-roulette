@@ -16,6 +16,7 @@ const DEFS := {
 	"bank_stealth": {"timeout": 170.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
 	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, smash the case by the back door, sprint the jewels to the van, escape, play again"},  # i18n-ignore
 	"crowd_read": {"timeout": 60.0, "about": "Casing unmasked in the bank hall: looking at a customer reads their temperament"},  # i18n-ignore
+	"npc_life": {"timeout": 150.0, "about": "Casing unmasked in the bank: NPC bodies animate, chat up a customer and the hall guard with E (speech bubbles, the guard stops), then wait for two NPCs to chat by themselves"},  # i18n-ignore
 	"level_soak": {"timeout": 160.0, "about": "Stability: the job board through every target four times; nodes, orphans and memory per cycle"},  # i18n-ignore
 	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
 	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
@@ -48,6 +49,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _jewelry_heist(r)
 		"crowd_read":
 			await _crowd_read(r)
+		"npc_life":
+			await _npc_life(r)
 		"level_soak":
 			await _level_soak(r)
 		"pause_settings":
@@ -65,10 +68,15 @@ static func host_from_menu(r: ScenarioRunner) -> bool:
 	await r.wait(0.5)
 	if await r.click_button("OK"):
 		r.note("answered the first-launch privacy notice")
+	await r.wait(0.3)
+	if await r.click_button("Not now"):
+		r.note("declined the first-launch training offer")  # windowed: it covers the menu
 	var clicked := await r.click_button("Host game")
 	r.check("clicked Host game", true, clicked)
 	var spawned := await r.wait_for(func() -> bool: return r.player() != null, 5.0)
 	r.check("player spawned", true, spawned)
+	if not spawned:
+		r.shot("no_spawn")  # what the menu shows instead
 	await r.frames(10)
 	return spawned
 
@@ -473,6 +481,99 @@ static func _crowd_read(r: ScenarioRunner) -> void:
 	r.check("looking at a customer while casing reads them", true, read != "")
 	r.check("the read matches their temperament", true, read.to_lower().find(civ.temperament) >= 0)
 	r.note("layout %d: %s" % [h.layout_seed, civ.temperament])
+
+
+## NPC life: rigged bodies, chatting NPCs up, NPC-to-NPC chats (NpcBody, NpcTalk).
+static func _npc_life(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not await start_heist_at_van(r):
+		return
+	var windowed := DisplayServer.get_name() != "headless"
+	var built := 0
+	for n in h.get_guards() + h.get_civilians():
+		if n.npc_body != null and n.npc_body.is_built():
+			built += 1
+	if windowed:
+		r.check("every guard and civilian has a rigged body", h.get_guards().size() + h.get_civilians().size(), built)
+	else:
+		r.note("headless: no models built (by design); poses still run")
+	await r.walk_to(Vector3(0, 0, -1.5), [Vector3(0, 0, 3)], 0.5)
+	# Chat up the nearest customer.
+	var civ: Node3D = null
+	var best := INF
+	for c in h.get_civilians():
+		var d: float = c.global_position.distance_to(r.player().global_position)
+		if not c.staff and d < best:
+			best = d
+			civ = c
+	var talked := false
+	for attempt in 4:
+		await r.walk_to(civ.global_position + (r.player().global_position - civ.global_position).normalized() * 2.0, [], 0.5, 6.0)
+		await r.aim_at(civ.global_position + Vector3(0, 1.2, 0))
+		if r.player().interact_prompt.find("Chat") < 0:
+			continue
+		talked = await r.hold("interact", func() -> bool: return _chatted(r, civ), 3.0)
+		if talked:
+			break
+	r.check("holding E on a customer starts a chat", true, talked and _said(civ))
+	if talked:
+		r.note("%s (%s): %s" % [civ.name, civ.temperament, (civ.get_node("SpeechBubble") as Label3D).text])
+		r.check("they stop to talk", "talk", civ.activity)
+		r.shot("customer_chat")
+	# Chat up the hall guard (he patrols the public hall).
+	var guard: Node3D = null
+	for g in h.get_guards():
+		if g.name == "GuardHall":
+			guard = g
+	var stopped := false
+	for attempt in 8:
+		# He patrols: close in by short steps until he's within chatting range.
+		for step in 30:
+			if r.player().global_position.distance_to(guard.global_position) < NpcTalk.CHAT_RANGE - 1.0:
+				break
+			await r.walk_to(guard.global_position, [], 2.0, 0.6)
+		await r.aim_at(guard.global_position + Vector3(0, 1.4, 0))
+		if r.player().interact_prompt.find("Chat") < 0:
+			r.note("no chat prompt yet: '%s', %.1f m from %s" % [r.player().interact_prompt.replace("\n", " | "),
+				r.player().global_position.distance_to(guard.global_position), guard.name])
+			continue
+		if await r.hold("interact", func() -> bool: return _chatted(r, guard), 3.0):
+			stopped = guard.chatting
+			break
+	r.check("holding E on a guard: he answers", true, _chatted(r, guard) and _said(guard))
+	r.check("and stops to talk", true, stopped)
+	if _said(guard):
+		r.note("%s: %s" % [guard.name, (guard.get_node("SpeechBubble") as Label3D).text])
+		r.shot("guard_chat")
+	r.check("chatting is still casing (no alarm)", false, h.is_alarm())
+	# NPCs chat among themselves (not on layout seed 0, which stays scripted).
+	var talk: NpcTalk = h.get_node("NpcTalk")
+	if not NpcTalk.meets_allowed(h.layout_seed, h.level_id):
+		r.note("layout %d: NPC-to-NPC chats are off by design" % h.layout_seed)
+		return
+	var met := await r.wait_for(func() -> bool: return talk.chat_count() > 0, 90.0)
+	r.check("two NPCs strike up a chat by themselves", true, met)
+	if met:
+		var pair: Array = talk._chats[0].members
+		await r.wait(1.0)
+		await r.aim_at(pair[0].global_position + Vector3(0, 1.4, 0))
+		r.note("%s and %s are chatting" % [pair[0].name, pair[1].name])
+		r.shot("npc_chat")
+
+
+## Did the crew chat `npc` up (the host's "npc_chat" event)?
+static func _chatted(r: ScenarioRunner, npc: Node3D) -> bool:
+	for e in r.events:
+		if e.kind == "npc_chat" and e.data.contains(str(npc.name)):
+			return true
+	return false
+
+
+static func _said(npc: Node3D) -> bool:
+	var b := npc.get_node_or_null("SpeechBubble") as Label3D
+	return b != null and b.text != "" and b.modulate.a > 0.5
 
 
 ## Stability (Phase 9): cycle the job board through every target three times

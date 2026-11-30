@@ -12,7 +12,7 @@ G="$(godot_bin)" || { echo "playtest: no Godot $GODOT_VERSION (run tools/setup.s
 OUT="$ROOT/.smoke/reports"
 mkdir -p "$OUT"
 
-ALL=(new_game movement pause_settings crowd_read bank_stealth jewelry_heist loud_fail random_input level_soak)
+ALL=(new_game movement pause_settings crowd_read npc_life bank_stealth jewelry_heist loud_fail random_input level_soak)
 if [ $# -gt 0 ]; then SCEN=("$@"); else SCEN=("${ALL[@]}"); fi
 # Seed 0 (the original layout), no saboteur: comparable runs. Override with PLAYTEST_ARGS.
 EXTRA=(--seed=0 --saboteur=none ${PLAYTEST_ARGS:-})
@@ -22,9 +22,10 @@ pids=()
 dogs=()
 for s in "${SCEN[@]}"; do
 	rm -f "$OUT/$s.json"
-	# Per-scenario layout: crowd_read needs a non-calm customer (seed 3: nervous).
+	# Per-scenario layout: crowd_read needs a non-calm customer (seed 3: nervous);
+	# npc_life needs NPC-to-NPC chats, which seed 0 turns off (seed 12: the bank guards meet).
 	more=()
-	case "$s" in crowd_read) more=(--seed=3) ;; esac
+	case "$s" in crowd_read) more=(--seed=3) ;; npc_life) more=(--seed=12) ;; esac
 	"$G" --headless --path "$ROOT" -- --scenario="$s" --report="$OUT/$s.json" \
 		--port=$port --profile="playtest_$s" "${EXTRA[@]}" "${more[@]}" > "$OUT/$s.log" 2>&1 &
 	pid=$!

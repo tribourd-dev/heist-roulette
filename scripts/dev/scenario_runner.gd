@@ -210,6 +210,11 @@ func click_button(text: String) -> bool:
 	# Hover first, then press and release back to back: in a window the real
 	# mouse can send motion in between and pull the hover off the button.
 	var vp := b.get_viewport()
+	# A dialog embedded in the game window (the first-launch offers) takes its
+	# input through the main viewport, at the dialog's position.
+	if vp is Window and vp != get_tree().root and (vp as Window).is_embedded():
+		at += Vector2((vp as Window).position)
+		vp = get_tree().root
 	var move := InputEventMouseMotion.new()
 	move.position = at
 	move.global_position = at
@@ -229,7 +234,7 @@ func click_button(text: String) -> bool:
 func _find_button(n: Node, text: String) -> Button:
 	if n is Button and n.is_visible_in_tree() and n.text == text:
 		return n
-	for c in n.get_children():
+	for c in n.get_children(true):  # with internal children: a dialog's own buttons
 		var b := _find_button(c, text)
 		if b != null:
 			return b

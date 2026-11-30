@@ -1532,6 +1532,11 @@ func _build_shared() -> void:
 	crowd.name = "CrowdRead"
 	crowd.heist = self
 	add_child(crowd)
+	# NPC conversations, overheard intel and chatting NPCs up (NpcTalk).
+	var talk := NpcTalk.new()
+	talk.name = "NpcTalk"
+	talk.heist = self
+	add_child(talk)
 	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
 	_footsteps = Footsteps.new()
 	_footsteps.name = "Footsteps"

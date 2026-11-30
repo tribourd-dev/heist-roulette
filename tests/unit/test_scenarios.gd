@@ -5,7 +5,7 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
 
 func test_scenarios_are_listed_with_timeouts() -> void:
-	for n in ["new_game", "movement", "pause_settings", "crowd_read", "bank_stealth", "jewelry_heist", "loud_fail", "random_input", "level_soak"]:
+	for n in ["new_game", "movement", "pause_settings", "crowd_read", "npc_life", "bank_stealth", "jewelry_heist", "loud_fail", "random_input", "level_soak"]:
 		assert_true(Scenarios.has(n), n)
 		assert_gt(Scenarios.timeout_of(n), 0.0, n)
 	assert_false(Scenarios.has("nope"))

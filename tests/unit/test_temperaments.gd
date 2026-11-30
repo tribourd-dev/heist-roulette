@@ -150,7 +150,12 @@ func test_crowd_read_only_while_casing_unmasked_and_close() -> void:
 	if not heist.is_unmasked(id):
 		heist.unmasked_ids.append(id)
 	var info := read.get_interaction(target, id)
-	assert_true(info.get("info_only", false))
+	assert_false(info.get("info_only", false), "close enough to chat (NpcTalk)")
+	assert_string_contains(info.prompt, "Nervous")
+	assert_eq(info.time, NpcTalk.CHAT_TIME)
+	me.global_position = c.global_position + Vector3(NpcTalk.CHAT_RANGE + 1.0, 0, 0)
+	info = read.get_interaction(target, id)
+	assert_true(info.get("info_only", false), "farther off: just the read")
 	assert_string_contains(info.prompt, "Nervous")
 	me.global_position = c.global_position + Vector3(CrowdRead.READ_RANGE + 2.0, 0, 0)
 	assert_eq(read.get_interaction(target, id), {}, "too far to read")

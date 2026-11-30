@@ -10,6 +10,7 @@
 | GodotSteam GDExtension | 4.24 (Steamworks SDK 1.65, Godot 4.4+) | Runtime addon (`addons/godotsteam`) | MIT | Vendored, trimmed (win64, linux64, osx) | SHA-256 in `addons/godotsteam/VERSION`. Updater plugin removed (#125). Inert without Steam |
 | Sentry Godot SDK | 2.5.1+d30e663 (GDExtension, Godot 4.5+) | Runtime addon (`addons/sentry`) | MIT | Vendored | `auto_init=false`; only `telemetry.gd` talks to it; `docs/privacy.md`. `crashpad_handler.exe` is excepted from `.gitignore`'s `*.exe`; `test_sentry_addon_files_are_all_present` checks nothing the addon needs is missing |
 | Noto Sans SC | — | Font | OFL | Vendored | `docs/licenses/noto-sans-sc-OFL.txt` |
+| Quaternius Universal Animation Library 1 + 2 (Standard) | Downloaded 2026-11-29 from opengameart.org | NPC mannequins and clips (`assets/models/shared/npc_*.glb`, LFS) | CC0 1.0 | Vendored, processed by `tools/process_npc_models.py` (decimated to the char_ budget) | Retargeted at import (`scenes/npc/bone_map_*.tres`); see `docs/ASSET_MANIFEST.md` |
 
 ## Development and test
 
@@ -20,6 +21,7 @@
 | Python 3 | any 3.x | `tools/i18n/extract.py` | — | System | Text extraction and checks |
 | ffmpeg | any | `tools/check_audio.sh` | — | Optional | Loudness warnings only |
 | gdtoolkit (`gdlint`) | 4.5.0, pinned (`pip install gdtoolkit==4.5.0`) | Lint (`tools/lint.sh`, `gdlintrc`) | MIT | Installed per user; CI installs it | Pure Python (lark, docopt-ng, pyyaml, radon). Catches parse errors and naming; style rules off. `gdformat` deliberately **not** applied (68 files would change for cosmetics only) |
+| Godot export templates | 4.7.2-stable (official, SHA512-checked by `tools/install_export_templates.sh`) | Release builds (`tools/export.sh`, `tools/release_check.sh`) | MIT | Installed outside the repo, per user; CI caches them | About 1.2 GB download; only the Windows and Linux templates are kept |
 | GitHub Actions | — | CI (`ci.yml`, `export.yml`, `sentry-check.yml`) | — | Active | Runs `tools/check.sh` |
 | Godot Windows release template with debug symbols | 4.7.2-stable (`ed1daf0bf`), built by `godot-templates.yml` (MSVC, `production=yes debug_symbols=yes`) | Windows export template + `.pdb` (#155) | MIT | Release `godot-templates-4.7.2` (exe, pdb, SHA256SUMS) | `export.yml` uses it for the Windows presets (checksum-verified) and falls back to the official template if the release is missing. Rebuild on every engine upgrade: `gh workflow run godot-templates.yml` (~1 h); each build has a new debug id and uploads its own `.pdb` to Sentry. Rollback: delete the "Use the Windows template" step |
 | Sentry CLI (`@sentry/cli`) | 3.8.2 (pinned, run with `npx` in CI) | Debug-symbol upload in `export.yml` (#155) | FSL-1.1-MIT | CI only, not shipped | Needs the `SENTRY_AUTH_TOKEN` secret; skipped without it. Rollback: delete the "Upload debug symbols" step |

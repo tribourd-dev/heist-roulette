@@ -46,7 +46,8 @@ func test_heist_trusts_the_host_and_bots_only() -> void:
 
 func test_every_client_timed_provider_checks_the_hold() -> void:
 	for path in ["res://scripts/gameplay/heist.gd", "res://scripts/gameplay/obstacles/obstacle.gd",
-			"res://scripts/gameplay/job.gd", "res://scripts/gameplay/jammer.gd", "res://scripts/gameplay/hostages.gd"]:
+			"res://scripts/gameplay/job.gd", "res://scripts/gameplay/jammer.gd", "res://scripts/gameplay/hostages.gd",
+			"res://scripts/gameplay/crowd_read.gd", "res://scripts/npc/npc_talk.gd"]:
 		var src: String = load(path).source_code
 		var at := src.find("func request_interact(")
 		assert_gt(at, -1, path)
