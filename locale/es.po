@@ -3661,21 +3661,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "COUNT ROOM — keycard, then lasers"
-#~ msgstr "SALA DE RECUENTO — tarjeta y luego láseres"
-
-#~ msgid "FLOOR — crowded and watched"
-#~ msgstr "SALA — llena y vigilada"
-
-#~ msgid "STAFF — a pit boss with access"
-#~ msgstr "PERSONAL — un jefe de sala con acceso"
-
-#~ msgid "cash cage"
-#~ msgstr "jaula de caja"
-
-#~ msgid "security office"
-#~ msgstr "oficina de seguridad"
-
-#~ msgid "staff room lockers"
-#~ msgstr "taquillas de la sala del personal"

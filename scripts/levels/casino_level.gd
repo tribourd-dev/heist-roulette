@@ -78,7 +78,7 @@ const CHIP_VALUE := 1500
 ## Stair flights (unmirrored floor points, low end first): every peer builds
 ## them the same, and approaches() walks them.
 const GRAND := [Vector3(-27.6, 0, -4.5), Vector3(-27.6, UP, -10.5)]
-const STAFF_UP := [Vector3(0.6, 0, -23.0), Vector3(-4.6, UP, -23.0)]
+const STAFF_UP := [Vector3(0.1, 0, -16.5), Vector3(0.1, UP, -21.7)]
 const CAGE_UP := [Vector3(10.4, 0, -13.15), Vector3(15.6, UP, -13.15)]
 const KITCHEN_DOWN := [Vector3(-9.8, DOWN, -32.9), Vector3(-15.0, 0, -32.9)]
 const ROOF_STAIR := [Vector3(-19.2, UP, -15.5), Vector3(-19.2, TOP, -21.5)]
@@ -88,7 +88,7 @@ const FIRE := [Vector3(18.0, UP, -5.5), Vector3(18.0, TOP, -11.5)]
 
 ## Openings (unmirrored AABBs on their floor, y = that floor).
 const HOLE_GRAND := AABB(Vector3(-28.8, UP, -10.5), Vector3(2.4, 1, 6.0))
-const HOLE_STAFF := AABB(Vector3(-4.6, UP, -23.7), Vector3(5.2, 1, 1.4))
+const HOLE_STAFF := AABB(Vector3(-0.6, UP, -21.7), Vector3(1.4, 1, 5.2))
 const HOLE_CAGE := AABB(Vector3(10.4, UP, -13.85), Vector3(5.2, 1, 1.4))
 ## The atrium: open from the gaming floor up to the glass dome.
 const HOLE_ATRIUM := AABB(Vector3(-13, UP, -10.5), Vector3(18, 1, 7))
@@ -147,14 +147,15 @@ func jobs() -> Array[Dictionary]:
 		{"id": "cage_ledger", "name": "The cage ledger", "where": "the reserve, in the basement", "kind": "item",
 			"pos": _m(Vector3(8, DOWN + 1.15, -24.5)), "value": 0, "light": true},
 		{"id": "rigged_deck", "name": "The rigged deck", "where": "the helipad, on the roof", "kind": "item",
-			"pos": _m(Vector3(-23.5, TOP + 0.25, -12)), "value": 0, "light": true},
+			"pos": _m(Vector3(-24, TOP + 0.25, -11)), "value": 0, "light": true},
 	]
 
 
-## The police assault (#226): the staff door, the security office and the
-## kitchen (the main entrance is too close to the van).
+## The police assault (#226): the staff door, the security office and the rear
+## lane (the main entrance is too close to the van; the lane comes round by the
+## alley, the kitchen's doors stay shut to them).
 func police_entries() -> Array[Vector3]:
-	return [_m(Vector3(-11, 0, -1.5)), _m(Vector3(-15, 0, -19)), _m(Vector3(-24, 0, -31.5))]
+	return [_m(Vector3(-11, 0, -1.5)), _m(Vector3(-15, 0, -19)), _m(Vector3(-24, 0, -38))]
 
 
 func brief() -> Array[String]:
@@ -263,18 +264,19 @@ func _build_casino() -> void:
 	_add_loot("Cart0", Vector3(7, 0.25, -21.5), CART_VALUE, "count")
 	_add_loot("Cart1", Vector3(11, 0.25, -21.5), CART_VALUE, "count")
 
-	# Hostage area (#55): the staff room, south of its stair.
-	_add_hostage_area(AABB(Vector3(-5.5, -1, -21.8), Vector3(6, 4, 7.3)))
+	# Hostage area (#55): the staff room, beside its stair.
+	_add_hostage_area(AABB(Vector3(-5.5, -1, -23.5), Vector3(4.5, 4, 9)))
 
 	for pos in [Vector3(-6, 3.3, -7), Vector3(12, 3.3, -7), Vector3(9, 3.3, -19), Vector3(-11, 3.3, -19), Vector3(0, 3.0, 4),
 			Vector3(-23, 3.3, -12), Vector3(-18, 3.3, -29), Vector3(-6, UP + 3.3, -1.8), Vector3(13, UP + 3.3, -7),
 			Vector3(0, DOWN + 3.0, -32), Vector3(8, DOWN + 3.0, -25), Vector3(25, DOWN + 3.0, -18)]:
 		_add_alarm_light(pos)
 
-	# The staff stair: up the staff room's north wall to the staff corridor. A
-	# railing on its open side (no walking under its high end).
+	# The staff stair: up the staff room's east wall to the staff corridor (its
+	# head by the terrace door). A railing on its open side (no walking under
+	# its high end).
 	_add_stairs("StaffStairs", STAFF_UP[0], STAFF_UP[1], 1.4)
-	_add_railing(Vector3(-4.6, 0, -22.24), Vector3(-1.0, 0, -22.24))
+	_add_railing(Vector3(-0.66, 0, -21.7), Vector3(-0.66, 0, -18.5))
 	# The cashier's stair: up the cage's north wall to the high-roller salon.
 	_add_stairs("CageStairs", CAGE_UP[0], CAGE_UP[1], 1.4)
 	_add_railing(Vector3(12.0, 0, -12.39), Vector3(15.6, 0, -12.39))
@@ -363,6 +365,7 @@ func _build_upstairs() -> void:
 	_box(_nav, "SuiteBed", Vector3(-27.5, u + 0.3, -20.5), Vector3(2.0, 0.6, 2.4), Color(0.75, 0.7, 0.6))
 	_furnish(_box(_nav, "Nightstand", Vector3(-29.3, u + 0.45, -18.6), Vector3(0.8, 0.9, 0.8), C_WOOD), "kit_bank_desk")
 	_add_loot("Watch", Vector3(-29.3, u + 1.15, -18.6), 1000, "jewelry", true)
+	_add_restricted(AABB(Vector3(-30, u - 1, -24), Vector3(7, 3, 10)))  # a guest's room: not for wandering in
 	_add_prop("SuiteLamp", Vector3(-24.0, u, -15.0), Vector3(0.4, 1.5, 0.4), C_GOLD, PI / 2)
 	# The hotel's service stair to the roof, in the corridor's north-east corner.
 	_add_stairs("RoofStairs", ROOF_STAIR[0], ROOF_STAIR[1], 1.8)
@@ -379,12 +382,12 @@ func _build_upstairs() -> void:
 	_furnish(_box(_nav, "WatchDesk", Vector3(-11.5, u + 0.5, -22.2), Vector3(6.0, 1.0, 1.0), C_PROP), "kit_bank_desk")
 	_furnish(_box(_nav, "EvidenceDesk", Vector3(-15.8, u + 0.5, -16.5), Vector3(1.2, 1.0, 2.4), C_PROP), "kit_bank_desk")
 	_add_loot("Confiscated", Vector3(-15.8, u + 1.15, -16.5), 1200, "chips", true)  # cheats' winnings, bagged
-	# The staff corridor (x -6..1): the staff stair's head, the door out to the terrace.
-	_wall_z(1, -24, -20, true, u)
-	_wall_z(1, -18, -14, true, u)
-	_add_railing(Vector3(-4.6, u, -22.24), Vector3(0.6, u, -22.24))
-	_add_railing(Vector3(0.66, u, -23.7), Vector3(0.66, u, -22.3))
-	_furnish(_box(_nav, "LockersUp", Vector3(0.4, u + 1.0, -16.5), Vector3(0.6, 2.0, 2.4), C_STEEL), "kit_lockers")
+	# The staff corridor (x -6..1): the staff stair's head (railed; its top,
+	# north, open), and right by it the door out to the terrace (z -23.85..-22.15).
+	_wall_z(1, -22, -14, true, u)
+	_add_railing(Vector3(-0.66, u, -21.7), Vector3(-0.66, u, -16.5))
+	_add_railing(Vector3(-0.6, u, -16.44), Vector3(0.8, u, -16.44))
+	_furnish(_box(_nav, "LockersUp", Vector3(-5.4, u + 1.0, -20.0), Vector3(0.6, 2.0, 2.4), C_STEEL), "kit_lockers")
 	_add_restricted(AABB(Vector3(-17, u - 1, -24), Vector3(18, 3, 10)))
 
 	# The balcony round the atrium and the high-roller salon (keycard) over the cage.
@@ -463,16 +466,16 @@ func _build_roof() -> void:
 	_add_railing(Vector3(-18.24, t, -21.5), Vector3(-18.24, t, -15.5))
 	_add_railing(Vector3(-20.1, t, -15.44), Vector3(-18.3, t, -15.44))
 	# The helipad over the hotel (the landmark up here).
-	_visual_box(self, Vector3(-23.5, t + 0.02, -12), Vector3(9.0, 0.03, 9.0), Color(0.16, 0.17, 0.19))
-	_visual_box(self, Vector3(-23.5, t + 0.04, -12), Vector3(6.0, 0.03, 6.0), Color(0.85, 0.75, 0.2))
-	_visual_box(self, Vector3(-23.5, t + 0.05, -12), Vector3(5.4, 0.03, 5.4), Color(0.16, 0.17, 0.19))
+	_visual_box(self, Vector3(-24, t + 0.02, -11), Vector3(8.0, 0.03, 8.0), Color(0.16, 0.17, 0.19))
+	_visual_box(self, Vector3(-24, t + 0.04, -11), Vector3(6.0, 0.03, 6.0), Color(0.85, 0.75, 0.2))
+	_visual_box(self, Vector3(-24, t + 0.05, -11), Vector3(5.4, 0.03, 5.4), Color(0.16, 0.17, 0.19))
 	var h := Label3D.new()
 	h.name = "HelipadH"
 	h.text = "H"  # i18n-ignore (a marking, not text)
 	h.font_size = 400
 	h.pixel_size = 0.01
 	h.modulate = Color(0.95, 0.95, 0.9)
-	h.position = _m(Vector3(-23.5, t + 0.08, -12))
+	h.position = _m(Vector3(-24, t + 0.08, -11))
 	h.rotation.x = deg_to_rad(-90)
 	add_child(h)
 	# The AC plant over the back rooms (cover), clear of the patrol along the north edge.
@@ -523,9 +526,11 @@ func _build_basement() -> void:
 				door_at, Vector3(1.8, 3, 0.25), C_STEEL)
 			door.lock_name = "reserve"
 		1:
-			# On a time lock tonight: the door stays shut (not baked into the
-			# navmesh, like any shut door) and the drill goes through the wall.
-			_box(self, "ReserveDoor", door_at, Vector3(1.8, 3, 0.35), C_STEEL)
+			# On a time lock tonight: the door stays shut for good (baked into the
+			# navmesh, so nobody paths to a door that never opens) and the drill
+			# goes through the wall. The reserve is then a room guards don't enter,
+			# like the count room behind its lasers.
+			_box(_nav, "ReserveDoor", door_at, Vector3(1.8, 3, 0.35), C_STEEL)
 			_add_drill_wall("reserve", "ReserveWall", Vector3(DRILL_X, b, -30), true, 1.8)
 		_:
 			var grille := _add_scripted_obstacle(ChainedGateScript.new(), "reserve", "ReserveGrille",
@@ -639,7 +644,7 @@ func _build_people() -> void:
 		_add_guard("GuardBack", [Vector3(-15, 0, -16), Vector3(-8, 0, -22), Vector3(-15, 0, -22)])
 	else:
 		_add_guard("GuardFloor", [Vector3(7, 0, -12.8), Vector3(-15, 0, -12.8), Vector3(-15, 0, -1.5), Vector3(7, 0, -1.5)])
-		_add_guard("GuardBack", [Vector3(-8, 0, -16), Vector3(-15, 0, -22), Vector3(-3, 0, -21.2), Vector3(-3, 0, -16)])
+		_add_guard("GuardBack", [Vector3(-8, 0, -16), Vector3(-15, 0, -22), Vector3(-3, 0, -22), Vector3(-3, 0, -16)])
 	# Variant (#259): the third post. Upstairs (the balcony, the staff corridor and
 	# the eye in the sky), the basement tunnel (the reserve's door), or the roof.
 	match choice("posts", 3):
@@ -663,15 +668,16 @@ func _build_people() -> void:
 	_add_camera("CamTunnel", Vector3(16.6, DOWN + 3.0, -30.4), deg_to_rad(85))
 	_add_camera("CamGarage", Vector3(31.6, DOWN + 3.0, -33.6), deg_to_rad(95))
 
-	# Civilians: dealers (staff, so their keycards can be cloned), gamblers, a
-	# high roller on the balcony, and the valet (staff: his card opens the garage).
+	# Civilians: dealers (staff, so their keycards can be cloned), the valet
+	# (staff: his card opens the garage), a high roller on the balcony and the
+	# gamblers on the floor (last: one of them carries the phone on seed 0).
 	_add_civilian("Dealer1", Vector3(-12, 0, -3.6), [] as Array[Vector3], Color(0.1, 0.1, 0.12), true)
 	_add_civilian("Dealer2", Vector3(-5, 0, -8.6), [] as Array[Vector3], Color(0.1, 0.1, 0.12), true)
+	_add_civilian("Valet", Vector3(25, 0, -2.5), [Vector3(27.8, 0, -2.5)], Color(0.55, 0.1, 0.12), true)
+	_add_civilian("Gambler4", Vector3(-10, UP, -1.8), [Vector3(3, UP, -1.8), Vector3(7, UP, -8)], Color(0.7, 0.6, 0.2))  # the high roller
 	_add_civilian("Gambler1", Vector3(-14, 0, -7.5), [Vector3(-8, 0, -7.5), Vector3(-8, 0, -12)], Color(0.6, 0.4, 0.3))
 	_add_civilian("Gambler2", Vector3(-3, 0, -2), [Vector3(5, 0, -3), Vector3(-2, 0, -7.5)], Color(0.35, 0.5, 0.6))
 	_add_civilian("Gambler3", Vector3(-9, 0, -12.5), [Vector3(-1, 0, -12), Vector3(-9, 0, -7.5)], Color(0.55, 0.55, 0.3))
-	_add_civilian("HighRoller", Vector3(-10, UP, -1.8), [Vector3(3, UP, -1.8), Vector3(7, UP, -8)], Color(0.7, 0.6, 0.2))
-	_add_civilian("Valet", Vector3(25, 0, -2.5), [Vector3(27.8, 0, -2.5)], Color(0.55, 0.1, 0.12), true)
 
 	# The pit boss: a keyholder who opens the cage when escorted there (12 s, alarm).
 	pit_boss = TellerScript.new()

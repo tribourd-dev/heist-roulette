@@ -42,7 +42,7 @@ func test_layout_pieces() -> void:
 		assert_true(heist.level.obstacles.has(id), id)
 	assert_true(heist.level.obstacles.cage_door is KeycardDoor)
 	assert_not_null(heist.level.get_node_or_null("CountLasers"))
-	assert_eq(heist.get_civilians().size(), 7, "2 dealers, 3 gamblers, a high roller upstairs and the valet (#259)")
+	assert_eq(heist.get_civilians().size(), 7, "2 dealers, the valet, 3 gamblers on the floor and a high roller upstairs (#259)")
 	var staff := 0
 	for c in heist.get_civilians():
 		if c.staff:

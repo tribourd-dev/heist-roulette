@@ -411,7 +411,7 @@ func _dress(body: StaticBody3D, id: String) -> void:
 ## "carpet", "concrete", ...; see FootstepAudio.SURFACES).
 func _floor(center: Vector3, size: Vector3, color: Color, surface: String) -> void:
 	var c := _m(center)
-	_visual_box(self, c, size, color)
+	_visual_box(self, center, size, color)  # it mirrors by itself
 	floors.append([AABB(c - size / 2 - Vector3(0, 0.5, 0), size + Vector3(0, 4.0, 0)), surface])
 
 

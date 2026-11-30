@@ -269,11 +269,49 @@ func test_the_cage_has_two_ways_in_and_the_count_room_two() -> void:
 			{"id": "the staff room into the count room", "path": [Vector3(-1, 0, -18), Vector3(3, 0, -18)]},
 			{"id": "the yard into the count room", "path": [Vector3(9, 0, -26), Vector3(9, 0, -22)]},
 			{"id": "the terrace into the salon", "path": [Vector3(13, UP, -16), Vector3(13, UP, -12)]},
-			{"id": "the upper deck into the salon", "path": [Vector3(19, UP, -3), Vector3(15, UP, -3)]},
+			{"id": "the upper deck into the salon", "path": [Vector3(19.6, UP, -4.6), Vector3(15, UP, -4.6)]},
+			{"id": "the balcony into the salon beside its door", "path": [Vector3(7.5, UP, -2.5), Vector3(10.5, UP, -2.5)]},
+			{"id": "the lane into the kitchen beside its gate", "path": [Vector3(-23.5, 0, -35.5), Vector3(-23.5, 0, -32.5)]},
+			{"id": "the lobby into the kitchen beside its door", "path": [Vector3(-22.5, 0, -22.5), Vector3(-22.5, 0, -25.5)]},
+			{"id": "the garage into the tunnel beside its door", "path": [Vector3(18.5, DOWN, -30.4), Vector3(15.5, DOWN, -30.4)]},
 			{"id": "the tunnel into the reserve beside its door", "path": [Vector3(5, DOWN, -31), Vector3(5, DOWN, -28)]}]:
 		walk["gates"] = []
 		assert_gt(ApproachCheck.blocked_leg(lvl, walk), 0, "no way: %s" % walk.id)
 	_free(lvl)
+
+
+func test_the_staff_stair() -> void:
+	# A player walks up it from the staff room and out of the terrace door by its
+	# head; a guard's short way between the two floors is the same stair.
+	var lvl := _build(0)
+	assert_true(await _rebaked(lvl), "the navmesh is up")
+	var walk := {"gates": [], "path": [Vector3(0.1, 0, -14.8), CasinoLevel.STAFF_UP[0], CasinoLevel.STAFF_UP[1],
+		Vector3(0.1, UP, -22.9), Vector3(2.5, UP, -22.9)]}
+	assert_eq(ApproachCheck.blocked_leg(lvl, walk), -1, "up the staff stair and out on to the terrace")
+	var map: RID = lvl.get_world_3d().navigation_map
+	var path := NavigationServer3D.map_get_path(map, NavigationServer3D.map_get_closest_point(map, Vector3(-3, 0, -18)), Vector3(-3, UP, -18), true)
+	var walked := 0.0
+	for i in range(1, path.size()):
+		walked += path[i - 1].distance_to(path[i])
+	assert_true(_walks(lvl, Vector3(-3, 0, -18), Vector3(-3, UP, -18)), "a guard goes up from the staff room")
+	assert_lt(walked, 20.0, "by the staff stair, not round by the hotel (%.1f m)" % walked)
+	_free(lvl)
+
+
+func test_floors_follow_the_mirror() -> void:
+	# Each visual floor is drawn where its footstep box is, on a mirrored layout too.
+	for s in [0, 1]:
+		var lvl := _build(s)
+		var meshes: Array[Vector3] = []
+		for c in lvl.get_children():
+			if c is MeshInstance3D:
+				meshes.append((c as MeshInstance3D).position)
+		for f: Array in lvl.floors:
+			var box: AABB = f[0]
+			var at := box.get_center()
+			var found := meshes.any(func(p: Vector3) -> bool: return absf(p.x - at.x) < 0.01 and absf(p.z - at.z) < 0.01)
+			assert_true(found, "seed %d: a floor drawn at its footstep box (%s)" % [s, at])
+		_free(lvl)
 
 
 func test_the_reserve_holds_the_heavy_cash() -> void:
