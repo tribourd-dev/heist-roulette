@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 		global_position = hit.position + hit.normal * 0.3
 		_velocity.x = 0.0
 		_velocity.z = 0.0
-	if global_position.y < -5.0:  # fell out of the world somehow
+	if global_position.y < -40.0:  # fell out of the world somehow (basements go down to ~-11)
 		_land(home)
 
 

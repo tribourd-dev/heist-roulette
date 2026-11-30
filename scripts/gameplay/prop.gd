@@ -91,7 +91,7 @@ func _physics_process(_delta: float) -> void:
 		# The player's own latest position, not the host's delayed interpolation.
 		var at = p.get("net_position")
 		var pos: Vector3 = at if at is Vector3 and at != Vector3.ZERO else p.global_position
-		var d := Vector2(pos.x - global_position.x, pos.z - global_position.z).length()
+		var d := Vector2(pos.x - global_position.x, pos.z - global_position.z).length() if Storey.same(pos, global_position) else INF
 		var moving: bool = float(_moving_until.get(id, 0.0)) > now
 		if bumps(d, Footsteps.GAIT_WALK if moving else Footsteps.GAIT_STILL):
 			knock(id, heist.spot_factor(p) >= 1.0)

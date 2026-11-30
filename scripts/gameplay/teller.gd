@@ -219,7 +219,7 @@ func _host_step(delta: float) -> void:
 
 func _step_grab(delta: float) -> void:
 	var grabber: Node3D = heist.get_player(grabbing_by)
-	if grabber == null or _flat_dist(grabber.global_position, global_position) > GRAB_RANGE:
+	if grabber == null or not Storey.near(grabber.global_position, global_position, GRAB_RANGE):
 		_release()
 		return
 	_grab_t += delta
@@ -238,15 +238,15 @@ func _step_grab(delta: float) -> void:
 func _step_escort(delta: float) -> void:
 	var escort: Node3D = heist.get_player(escorted_by)
 	if escort == null or _escort_busy(escorted_by) \
-			or _flat_dist(escort.global_position, global_position) > BREAK_RANGE \
-			or (_gunpoint and heist.carried_tool(escorted_by) != "pistol"):
+			or not Storey.near(escort.global_position, global_position, BREAK_RANGE) \
+			or (_gunpoint and heist.carried_tool(escorted_by) != "pistol"):  # a floor apart breaks it too
 		_release()
 		return
 	_follow(escort.global_position, delta)
 
 	var vault: Vector3 = opens.global_position if opens else heist.vault_door_position()
-	var both_near := _flat_dist(escort.global_position, vault) <= VAULT_RANGE \
-		and _flat_dist(global_position, vault) <= VAULT_RANGE
+	var both_near := Storey.near(escort.global_position, vault, VAULT_RANGE) \
+		and Storey.near(global_position, vault, VAULT_RANGE)
 	var already: bool = opens.is_open() if opens else heist.vault_open
 	if already or not both_near:
 		opening = 0.0
@@ -277,6 +277,7 @@ func _follow(escort_pos: Vector3, delta: float) -> void:
 		velocity = dir * (step / maxf(frame, 0.0001))
 		move_and_slide()
 		velocity = Vector3.ZERO
+		Storey.settle(self, delta)
 	else:
 		global_position += dir * step
 
@@ -310,5 +311,6 @@ func _sender() -> int:
 	return id if id != 0 else multiplayer.get_unique_id()
 
 
+## Flat distance, or INF across floors (storeys).
 static func _flat_dist(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) if Storey.same(a, b) else INF

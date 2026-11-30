@@ -13,7 +13,10 @@ const MAX_SPEED := 9.0   # m/s: sprint 7.0 + 25 % slack, rounded up
 const RESERVE := 4.0     # m: updates bunched up by lag fit in this
 const PAUSE := 2.0       # s: actions refused after a violation
 const GRACE := 3.0       # s: after a respawn, any jump is accepted (covers the round trip)
-const FELL_BELOW := -5.0  # previous height under this: fell off the map, put back at spawn
+## Previous height under this: fell off the map, put back at spawn. Below the
+## deepest basement (3 storeys, -11.1 m) and above where a fall is caught
+## (player.gd: at most -13 m), so the trip back to spawn is never a violation.
+const FELL_BELOW := -12.5
 const GAP := 0.1          # s: a wait longer than this between measurements is a lag gap
 const BANK := 0.5         # s: how long a lag gap's unused allowance lasts (a burst split across frames)
 

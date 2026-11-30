@@ -56,8 +56,7 @@ func request_interact(target: String) -> void:
 	var p: Node3D = heist.get_player(sender) if heist else null
 	if p == null or info.is_empty() or info.get("info_only", false):
 		return
-	if Vector2(p.global_position.x, p.global_position.z).distance_to(
-			Vector2(global_position.x, global_position.z)) > INTERACT_RANGE + 1.0:
+	if not Storey.near(p.global_position, global_position, INTERACT_RANGE + 1.0):
 		return
 	if not heist.hold_ok(sender, target, float(info.get("time", 0.0))):
 		return  # the hold wasn't really held (K15)

@@ -21,7 +21,7 @@ Today there are 4 targets, each about 30 × 22 m. Each is one building with esse
 ## Non-goals
 
 - New core systems where existing ones fit. The routes reuse tools, keyholders, keycard doors, chained gates, display cases, laser grids, safes, tapes, pay phones, takedowns, hostages and the job.
-- Full multi-storey interiors. Height comes from walkable roofs, stairs, mezzanines and drops through skylights, not stacked floors. This keeps the ceiling, navmesh and camera work simple.
+- ~~Full multi-storey interiors.~~ **Reversed in revision 2 (2026-11-30, owner):** maps may have several storeys, basements, atriums and balconies (below).
 - Final art. Maps stay greybox; the asset manifest gets each map's kit list.
 
 ## Anti-goals (a failure even if it "works")
@@ -64,6 +64,43 @@ func approaches() -> Array[Dictionary]
   - each map has ≥3 approaches, covering quiet, social and loud.
 - **The job** stays as it is. Its four positions should sit on different approaches where possible.
 - **The `--dev-route-run=ID` flag** (host) teleports through the approach's points and opens its gates. It prints `[route] ID ok`, like the other dev runs.
+
+## Revision 2 (2026-11-30): multi-storey, "as good as possible"
+
+The owner asked for maps that are **way more intricate**: several storeys, any layout, procedural if that helps, "your absolute best".
+
+**Decision: authored multi-storey layouts with seeded variation, not a procedural generator.** A generator makes buildings that read the same and are hard to prove fair. Instead, every map is hand-built across storeys, and each layout seed varies it:
+- which route is open (a welded skylight, a busy dock);
+- where the key rooms sit;
+- the guard posts and patrol loops;
+- the loot;
+- which stairwell is locked.
+
+`ApproachCheck` proves every way in on several seeds.
+
+**Storeys:**
+- **Height:** storey *k* has its floor at `k × STOREY_H` (3.7 m). Storey 0 is the street level, and basements are negative.
+- **Floors:** upper floors and roofs are real slabs (`_slab`). The ground can have holes for stairs down (`ground_holes()`).
+- **Building pieces:** walls, vents, lintels, drill walls, skylights, railings and ceilings all take a storey.
+- **Ceilings:** a visual ceiling goes only where nothing is above.
+- **Links between storeys:** stairs, stairwells, open atriums and drops.
+
+**Gameplay is floor-aware** (the 2026-11-30 audit of single-storey assumptions). A shared `Storey.same(a, b)` rule applies throughout:
+- Guards and civilians only catch, report to, or reach things on their own floor.
+- Their sight cones have a vertical limit, so nobody sees straight up or down an atrium.
+- Noises are muffled through floors (a much smaller radius).
+- Lasers, hostage areas, restricted areas and footstep surfaces respect height.
+- Dropped items land on the floor where they were dropped.
+- NPCs have gravity.
+- "Fell off the map" is measured from the map's own lowest floor.
+
+**Quality bar for every map:**
+- 2–4 storeys or levels, or for outdoor maps, terrain levels such as yards, gantries and roofs.
+- At least 4 ways in across at least 2 storeys.
+- Loops, not corridors: every floor connects to the next in two or more places.
+- A landmark per floor: an atrium, a vault, a gallery.
+- Sightlines you can learn.
+- No dead space without a purpose.
 
 ## The eight targets
 

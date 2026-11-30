@@ -28,14 +28,14 @@ func _ready() -> void:
 		bm.material = mat
 		mi.mesh = bm
 		var c := area.get_center()
-		mi.position = Vector3(c.x, 0.3 + i * 0.4, area.position.z + area.size.z * float(i + 1) / float(BEAMS + 1))
+		mi.position = Vector3(c.x, Storey.floor_of(area) + 0.3 + i * 0.4, area.position.z + area.size.z * float(i + 1) / float(BEAMS + 1))
 		add_child(mi)
 		_beams.append(mi)
 
 
 ## Are the lasers on right now?
 func is_live() -> bool:
-	return heist != null and heist.is_active() and heist.cameras_on and not heist.emp_covers(area.get_center())
+	return heist != null and heist.is_active() and heist.cameras_on and not heist.emp_covers(Vector3(area.get_center().x, Storey.floor_of(area), area.get_center().z))
 
 
 func _process(_delta: float) -> void:
@@ -49,7 +49,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	for p: Node3D in heist.get_visible_players():
 		var pos := p.global_position + Vector3(0, 0.5, 0)
-		if area.has_point(Vector3(pos.x, area.get_center().y, pos.z)):
+		if Storey.in_area(area, pos):
 			heist.heist_event.emit("lasers_tripped", {"by": p.name.to_int()})
 			heist.raise_alarm(ALARM_TEXT, p.name.to_int())
 			return
