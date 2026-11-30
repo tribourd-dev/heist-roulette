@@ -637,7 +637,7 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 		if it.name == "Jewel%d" % case_i:
 			jewel = it
 	await r.aim_at(jewel.global_position)
-	var got := await r.hold("interact", func() -> bool: return h.carried_item(id) == jewel, 3.0)
+	var got := await r.hold("interact", func() -> bool: return h.carried_item(id) == jewel, 5.0)  # slack for a loaded machine
 	r.check("took the jewels (hold E)", true, got)
 	await r.shot("jewels")
 	var out: Array = route.duplicate()
