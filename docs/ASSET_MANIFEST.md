@@ -150,13 +150,13 @@ Built in code from primitives (`scripts/gameplay/obstacle_looks.gd`), by how eac
 | Safe | the generated safe (#271) | stands open, door swung wide into the office and the cash bags inside (it used to vanish), turned and mirrored like the dressed safe; **drilled:** a scorch ring round the lock |
 | Chained gate (jewelry, depot, training) | the gate with its chain | swings open (#229) and: **cut:** the chain gone from the gate, its ends and the padlock on the ground; **forced:** the padlock lies there still shut |
 
-The hostage area was already marked (a red floor patch and "HOSTAGES" painted on it, `level.gd _add_hostage_area`). Seen in a windowed render of the real level (cases, open safe, cut gate). Still to do for #118: the storefront (facade and sign) and wall decor for these targets.
+The hostage area was already marked (a red floor patch and "HOSTAGES" painted on it, `level.gd _add_hostage_area`). Seen in a windowed render of the real level (cases, open safe, cut gate). The shop front and wall decor: see the next section.
 
 ### Jewelry shop front and wall decor on every target (2026-11-30, #118 part D)
 
 - **Shop front** (`scripts/levels/storefront.gd`, built in code, visual only): a red and cream striped awning over the jewelry store's front door on the side street, a dark name board with "Lumière Jewellers" in gold (translated), and a framed display window with jewels on a velvet shelf by the office. Mirrored with the layout.
 - **Wall decor** with #70's generated models (`prop_wall_clock`, `prop_painting`): the jewelry showroom (a clock, a painting) and office (a painting), the casino (paintings either side of the entrance, a clock over the floor), the depot office (a clock) and break room (a painting).
-- Seen in windowed renders of the real levels (the shop front from the side street, the showroom decor); `test_storefront_decor.gd` checks every piece hangs on a wall facing the room (or the street) on both seeds. The bank's emblem stays bank-only. Wanted from the art pass: a proper awning and sign model, and a jewelry-store emblem.
+- Seen in windowed renders of the real levels (the shop front from the side street, the showroom decor); `test_storefront_decor.gd` checks every piece hangs on a wall facing the room (or the street) on both seeds, clear of the pay phone and under the roof line. Decor is never mirror-flipped on odd seeds (a clock reads the same); the name board is a translation key the Label3D translates live. The bank's emblem stays bank-only. Wanted from the art pass: a proper awning and sign model, and a jewelry-store emblem.
 
 ### Batch 3 (2026-11-30, #271): obstacles
 

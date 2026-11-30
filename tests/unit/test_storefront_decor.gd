@@ -97,7 +97,37 @@ func test_the_jewelry_shop_front() -> void:
 				"%s %s: the street in front" % [where, node_name])
 			assert_gt(out.x * signf(root.global_position.x), 0.5, "%s %s faces out, away from the shop" % [where, node_name])
 		var name_label := lvl.get_node("Storefront/Name") as Label3D
-		assert_eq(name_label.text, tr("Lumière Jewellers"))
-		# The pay phone by the door stays clear of the window.
-		var phone: Node3D = lvl.pay_phone
-		assert_gt(absf(phone.global_position.z - lvl.get_node("ShopWindow").global_position.z), 2.0, "%s: the phone isn't behind the window" % where)
+		assert_eq(name_label.text, "Lumière Jewellers", "a key: the Label3D translates it, following a language change")  # i18n-ignore (a translation key)
+		assert_ne(name_label.auto_translate_mode, Node.AUTO_TRANSLATE_MODE_DISABLED)
+		# The entrance stays under the roof line and clear of the pay phone beside the door.
+		var phone_box := _aabb(lvl.pay_phone)
+		for part: Node3D in [lvl.get_node("Storefront/Board"), lvl.get_node("Storefront/Valance"), lvl.get_node("Storefront/Awning0"),
+				lvl.get_node("Storefront/Awning%d" % (Storefront.STRIPES - 1))]:
+			var box := _aabb(part)
+			assert_lte(box.end.y, Level.WALL_H + 0.001, "%s %s: under the roof line" % [where, part.name])
+			assert_false(box.intersects(phone_box), "%s %s: clear of the pay phone" % [where, part.name])
+		assert_false(_aabb(lvl.get_node("ShopWindow/Glass")).intersects(phone_box), "%s: the window clear of the phone" % where)
+
+
+func test_wall_decor_is_never_mirror_flipped() -> void:
+	var lvl: Level = await _build("jewelry", 1)
+	await wait_physics_frames(3)
+	for n: Node3D in lvl.find_children("Decor*", "Node3D", false, false):
+		for model: Node in n.find_children("*", "Node3D", true, false):
+			if model.get_parent() != null and model.get_parent().name == "Model":
+				assert_gt((model as Node3D).scale.x, 0.0, "%s: a clock reads the same on mirrored layouts" % n.name)
+
+
+## A node's world bounding box (its mesh, or the meshes under it).
+func _aabb(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var meshes: Array = [n] if n is MeshInstance3D else []
+	meshes.append_array(n.find_children("*", "MeshInstance3D", true, false))
+	for m: MeshInstance3D in meshes:
+		if m.mesh == null:
+			continue
+		var box: AABB = m.global_transform * m.mesh.get_aabb()
+		out = box if first else out.merge(box)
+		first = false
+	return out

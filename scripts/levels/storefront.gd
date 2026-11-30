@@ -3,6 +3,8 @@ extends RefCounted
 ## A shop front on a building's outside wall (#118, the jewelry store): a
 ## striped awning over the door, a name board above it and a display window.
 ## Visual only: meshes and a Label3D, no collision, nothing on the navmesh.
+## The name is a translation key: the Label3D translates it itself, so it
+## follows a language change mid-heist (like the level's HOSTAGES label).
 ## Built in code from primitives like the rest of the greybox, mirrored with the
 ## layout (Level._m); an art pass can swap the meshes behind the node names.
 
@@ -24,7 +26,7 @@ static func add_entrance(level: Level, door: Vector3, out: Vector3, width: float
 	# Awning: stripes across the door, sloping down and away from the wall.
 	var w := width + 1.2
 	for i in STRIPES:
-		var stripe := _box(root, "Awning%d" % i, Vector3(w / STRIPES, 0.06, 0.95), AWNING_A if i % 2 == 0 else AWNING_B)
+		var stripe := _box(root, "Awning%d" % i, Vector3(w / STRIPES, 0.06, 0.95), AWNING_A if i % 2 == 0 else AWNING_B, true)
 		stripe.position = Vector3(-w / 2.0 + (i + 0.5) * w / STRIPES, 2.75, face + 0.45)
 		stripe.rotation.x = deg_to_rad(14.0)  # the outer edge lower
 	var valance := _box(root, "Valance", Vector3(w, 0.18, 0.04), AWNING_A)
@@ -63,6 +65,7 @@ static func add_window(level: Level, center: Vector3, out: Vector3, width: float
 		sm.rings = 3
 		sm.material = _mat(GOLD if i % 2 == 0 else Color(0.55, 0.85, 1.0))
 		gem.mesh = sm
+		gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		gem.position = Vector3(-width / 2.0 + (i + 0.5) * width / 5.0, 1.08, face + 0.08)
 		root.add_child(gem)
 	var pane := _box(root, "Glass", Vector3(width, 1.3, 0.02), GLASS)
@@ -87,9 +90,11 @@ static func _root(level: Level, node_name: String, at: Vector3, out: Vector3) ->
 	return root
 
 
-static func _box(parent: Node3D, node_name: String, size: Vector3, color: Color) -> MeshInstance3D:
+static func _box(parent: Node3D, node_name: String, size: Vector3, color: Color, shadow := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
+	if not shadow:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var bm := BoxMesh.new()
 	bm.size = size
 	bm.material = _mat(color)

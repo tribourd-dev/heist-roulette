@@ -656,7 +656,7 @@ func _decor(model_id: String, center: Vector3, size: Vector3) -> void:
 	mi.mesh = bm
 	n.add_child(mi)
 	add_child(n, true)
-	ObstacleDress.attach_model(n, model_id, true, mirrored)
+	ObstacleDress.attach_model(n, model_id, true, false)  # never flipped: a clock reads the same on both seeds
 
 
 # --- Big maps (docs/superpowers/specs/2026-11-29-big-maps-design.md, #259) -----------

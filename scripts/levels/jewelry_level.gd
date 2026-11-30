@@ -123,7 +123,7 @@ func build_target() -> void:
 	_add_pay_phone(Vector3(10.25, 1.3, -7), false)
 	# The shop front on the side street (#118): awning and name over the front
 	# door, a display window by the office. Wall decor inside (#70's models).
-	Storefront.add_entrance(self, Vector3(10, 0, -10), Vector3.RIGHT, 2.0, tr("Lumière Jewellers"))
+	Storefront.add_entrance(self, Vector3(10, 0, -10), Vector3.RIGHT, 2.0, "Lumière Jewellers")  # i18n-ignore (the Label3D translates it; extracted via display_name())
 	Storefront.add_window(self, Vector3(10, 0, -14.5), Vector3.RIGHT, 2.4)
 	_decor("prop_wall_clock", Vector3(0, 2.35, -11.82), Vector3(0.45, 0.45, 0.04))
 	_decor("prop_painting", Vector3(-9.82, 1.9, -8), Vector3(0.04, 0.85, 1.3))
