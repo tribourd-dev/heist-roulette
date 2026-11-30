@@ -389,15 +389,15 @@ func _add_scripted_obstacle(body: StaticBody3D, id: String, n: String, center: V
 
 ## Furniture art (#70): a generated model filling box `body` (a `_box` or a
 ## Prop); the box keeps its collision, navmesh and cover.
-func _furnish(body: StaticBody3D, model_id: String) -> void:
-	ObstacleDress.attach_model(body, model_id)
+func _furnish(body: StaticBody3D, model_id: String, yaw := NAN) -> void:
+	ObstacleDress.attach_model(body, model_id, true, mirrored, yaw)
 
 
 ## A generated model over the obstacle's box (#271); the training warehouse keeps
 ## its cardboard practice vault.
 func _dress(body: StaticBody3D, id: String) -> void:
 	if not (id == "vault" and level_id() == "training"):
-		ObstacleDress.attach(body, id)
+		ObstacleDress.attach(body, id, mirrored)
 
 
 ## An indoor floor: the visual slab plus its footstep surface ("tile",
@@ -656,7 +656,7 @@ func _decor(model_id: String, center: Vector3, size: Vector3) -> void:
 	mi.mesh = bm
 	n.add_child(mi)
 	add_child(n, true)
-	ObstacleDress.attach_model(n, model_id)
+	ObstacleDress.attach_model(n, model_id, true, mirrored)
 
 
 # --- Big maps (docs/superpowers/specs/2026-11-29-big-maps-design.md, #259) -----------

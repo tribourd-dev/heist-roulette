@@ -29,7 +29,7 @@ const MAX_WIDEN := 1.4
 ## table's cups): the fraction of the model's height where that surface is. It
 ## lands on the box's top (where loot and items sit); what stands on it rises
 ## above the box.
-const TOP_AT := {"kit_bank_desk": 0.53, "kit_cafe_table": 0.82}
+const TOP_AT := {"kit_bank_desk": 0.53, "kit_cafe_table": 0.82, "kit_cash_cart": 0.65, "kit_card_table": 0.8}
 ## How far past the box's face a wall still counts as "behind it" (metres).
 const WALL_REACH := 0.35
 
@@ -37,26 +37,35 @@ var model_id := ""
 ## Stretch the model to fill the box exactly (FILL ids, and every dressed
 ## furniture box: what you see is what you bump into).
 var fill := false
+## A mirrored layout (odd seeds): the model is mirrored too, so what sits on it
+## (loot on a desk) keeps its place relative to the model on every seed.
+## (Reflecting a placement Rot(yaw) gives Rot(-yaw) times a flip of the model's
+## own x, and the wall rays already find -yaw: so flipping x is always right.)
+var mirror := false
+## A facing chosen by the level (radians, unmirrored), or NAN to find it from walls.
+var yaw_override := NAN
 var _done := false
 
 
 ## Adds a dresser to `body` if `interact_id` has a model. Returns it (or null).
-static func attach(body: Node3D, interact_id: String) -> ObstacleDress:
+static func attach(body: Node3D, interact_id: String, mirrored := false) -> ObstacleDress:
 	var id: String = MODELS.get(interact_id, "")
 	if id == "" or not ItemModels.has_model(id):
 		return null
-	return attach_model(body, id, id in FILL)
+	return attach_model(body, id, id in FILL, mirrored)
 
 
 ## Dresses any box body (a level's furniture `_box`, a Prop) with model `id`
 ## (an ItemModels key). Returns the dresser, or null without the model.
-static func attach_model(body: Node3D, id: String, fill_box := true) -> ObstacleDress:
+static func attach_model(body: Node3D, id: String, fill_box := true, mirrored := false, yaw := NAN) -> ObstacleDress:
 	if not ItemModels.has_model(id):
 		return null
 	var d := ObstacleDress.new()
 	d.name = "Dress"
 	d.model_id = id
 	d.fill = fill_box
+	d.mirror = mirrored
+	d.yaw_override = yaw
 	body.add_child(d)
 	return d
 
@@ -89,6 +98,8 @@ func dress() -> bool:
 	if model == null:
 		return false
 	var yaw := facing_yaw(body, size)
+	if not is_nan(yaw_override):
+		yaw = -yaw_override if mirror else yaw_override
 	var holder := Node3D.new()
 	holder.name = "Model"
 	holder.add_child(model)
@@ -105,6 +116,8 @@ func dress() -> bool:
 		sx = box_w / maxf(b.size.x, 0.001)
 		sy = size.y / maxf(b.size.y * float(TOP_AT.get(model_id, 1.0)), 0.001)
 		sd = box_d / maxf(b.size.z, 0.001)
+	if mirror:
+		sx = -sx  # the position below uses sx, so it stays centred
 	model.scale = Vector3(sx, sy, sd)
 	var c := b.get_center()
 	model.position = Vector3(-c.x * sx, -b.position.y * sy - size.y / 2.0, -c.z * sd)
@@ -172,3 +185,41 @@ static func facing_yaw(body: Node3D, size: Vector3) -> float:
 				else:
 					yaw = PI if sign > 0.0 else 0.0
 	return yaw
+
+
+## The highest point of the dressed model straight above/below world point
+## `p` (x, z), or -INF where the model isn't. For checks that loot sits on a
+## visible surface (tests, tools).
+static func surface_height_at(body: Node3D, p: Vector3) -> float:
+	var best := -INF
+	for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.mesh is BoxMesh:
+			continue
+		var t := mi.global_transform
+		for s in mi.mesh.get_surface_count():
+			var arrays := mi.mesh.surface_get_arrays(s)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var idx = arrays[Mesh.ARRAY_INDEX]
+			var count: int = idx.size() if idx != null and idx.size() > 0 else verts.size()
+			for i in range(0, count, 3):
+				var a := t * verts[idx[i] if idx != null and idx.size() > 0 else i]
+				var b := t * verts[idx[i + 1] if idx != null and idx.size() > 0 else i + 1]
+				var c := t * verts[idx[i + 2] if idx != null and idx.size() > 0 else i + 2]
+				var y := _tri_height(Vector2(p.x, p.z), a, b, c)
+				if y > best:
+					best = y
+	return best
+
+
+static func _tri_height(q: Vector2, a: Vector3, b: Vector3, c: Vector3) -> float:
+	var v0 := Vector2(b.x - a.x, b.z - a.z)
+	var v1 := Vector2(c.x - a.x, c.z - a.z)
+	var v2 := q - Vector2(a.x, a.z)
+	var den := v0.x * v1.y - v1.x * v0.y
+	if absf(den) < 1e-9:
+		return -INF
+	var u := (v2.x * v1.y - v1.x * v2.y) / den
+	var v := (v0.x * v2.y - v2.x * v0.y) / den
+	if u < 0.0 or v < 0.0 or u + v > 1.0:
+		return -INF
+	return a.y + u * (b.y - a.y) + v * (c.y - a.y)

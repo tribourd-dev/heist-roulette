@@ -123,16 +123,16 @@ func build_target() -> void:
 	_add_pay_phone(Vector3(10.25, 1.3, -7), false)
 
 	# Cover and props.
-	_box(_nav, "Counter", Vector3(8.2, 0.55, -5.6), Vector3(2.4, 1.1, 0.8), C_PROP)
-	_box(_nav, "Shelves", Vector3(-9.4, 1.0, -15), Vector3(0.6, 2.0, 4.0), C_PROP)
-	_box(_nav, "Boxes", Vector3(-2.0, 0.5, -16.5), Vector3(1.2, 1.0, 1.2), C_PROP)
-	_box(_nav, "Desk", Vector3(3.5, 0.5, -14.5), Vector3(2.0, 1.0, 1.0), C_PROP)
+	_furnish(_box(_nav, "Counter", Vector3(8.2, 0.55, -5.6), Vector3(2.4, 1.1, 0.8), C_PROP), "kit_bank_counter", PI)  # its front faces the showroom
+	_furnish(_box(_nav, "Shelves", Vector3(-9.4, 1.0, -15), Vector3(0.6, 2.0, 4.0), C_PROP), "kit_shelves_stocked")
+	_furnish(_box(_nav, "Boxes", Vector3(-2.0, 0.5, -16.5), Vector3(1.2, 1.0, 1.2), C_PROP), "kit_boxes")
+	_furnish(_box(_nav, "Desk", Vector3(3.5, 0.5, -14.5), Vector3(2.0, 1.0, 1.0), C_PROP), "kit_bank_desk")
 
 	var jackpot := choice("cases", 3)
 	# Display cases: a wooden base (in the navmesh) under alarmed glass, one bag each.
 	for i in CASE_SPOTS.size():
 		var p: Vector3 = CASE_SPOTS[i]
-		_box(_nav, "CaseBase%d" % i, p + Vector3(0, 0.175, 0), Vector3(1.4, 0.35, 0.8), C_PROP)
+		_furnish(_box(_nav, "CaseBase%d" % i, p + Vector3(0, 0.175, 0), Vector3(1.4, 0.35, 0.8), C_PROP), "kit_display_base")
 		var case := _add_scripted_obstacle(DisplayCaseScript.new(), "case:%d" % i, "Case%d" % i,
 			p + Vector3(0, 0.7, 0), Vector3(1.4, 0.7, 0.8), C_GLASS)
 		var value: int = CASE_VALUES[(i + 2 * jackpot) % CASE_VALUES.size()]  # which case is the jackpot (#81)

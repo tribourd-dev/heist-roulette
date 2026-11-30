@@ -53,6 +53,14 @@ const FILES := {
 	"prop_bin": "prop_bin.glb",
 	"prop_plant": "prop_plant.glb",
 	"prop_office_chair": "prop_office_chair.glb",
+	# Jewelry, casino and depot furniture (#118, #287).
+	"kit_card_table": "kit_card_table.glb",
+	"kit_slot_machine": "kit_slot_machine.glb",
+	"kit_cash_cart": "kit_cash_cart.glb",
+	"kit_guard_booth": "kit_guard_booth.glb",
+	"kit_boxes": "kit_boxes.glb",
+	"kit_display_base": "kit_display_base.glb",
+	"kit_shelves_stocked": "kit_shelves_stocked.glb",
 	# Wall decor (#70 part B), flat on walls (level.gd _decor).
 	"prop_painting": "prop_painting.glb",
 	"prop_wall_clock": "prop_wall_clock.glb",
@@ -62,7 +70,9 @@ const FILES := {
 ## shown at their own size.
 const OBSTACLES: Array[String] = ["pay_phone", "tape_recorder", "security_panel", "safe", "vault_door",
 	"kit_bank_counter", "kit_bank_desk", "kit_pillar", "kit_lockers", "kit_cafe_table",
-	"prop_bin", "prop_plant", "prop_office_chair", "prop_painting", "prop_wall_clock", "prop_bank_emblem"]
+	"prop_bin", "prop_plant", "prop_office_chair", "prop_painting", "prop_wall_clock", "prop_bank_emblem",
+	"kit_card_table", "kit_slot_machine", "kit_cash_cart", "kit_guard_booth", "kit_boxes", "kit_display_base",
+	"kit_shelves_stocked"]
 ## Models that keep their own colour map instead of the shared palette (CC0
 ## downloads, #267): Kenney's Blaster Kit. The material passed in still gets
 ## used (tool skins), with the model's own texture put on it.
