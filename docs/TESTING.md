@@ -13,7 +13,7 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 | Localisation | `python3 tools/i18n/extract.py --check` | Player-facing text is translatable, and `locale/` is current |
 | Unit tests | `tools/test.sh` | GUT, `tests/unit/` (146 files, about 700 tests), headless |
 | Smoke | `tools/smoke_test.sh` | A headless host and a bot client connect and sync (logs in `.smoke/`) |
-| Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host |
+| Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host; after Play again on a new layout, a client's guards keep moving |
 | Playtest (quick) | `tools/playtest.sh new_game movement pause_settings` | The menu, movement speeds and the pause menu through real input |
 
 Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`.

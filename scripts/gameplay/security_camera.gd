@@ -17,6 +17,15 @@ var base_yaw := 0.0
 
 # Synced
 var suspicion := 0.0
+## Playtest 2026-11-29: a camera spots you over ~1.7 s (NOTICE), then WARNS
+## (red light, a beep): the alarm goes off only if you stay in view for
+## CONFIRM_TIME more. Synced: 0..1 of the warning.
+var warning := 0.0
+const NOTICE := 0.6
+const CONFIRM_TIME := 3.0
+const CONFIRM_DECAY := 0.5
+const WARN_HOLD := 0.5  # like the guards': no fading, no re-beep while still on edge
+var _warned := false
 ## Seconds left blinded by the jammer (0 = working).
 var jammed_left := 0.0
 
@@ -72,13 +81,15 @@ func _ready() -> void:
 	_light.light_energy = 2.0
 	_head.add_child(_light)
 
-	NetUtil.add_sync(self, [".:rotation", ".:suspicion", ".:jammed_left"])
+	NetUtil.add_sync(self, [".:rotation", ".:suspicion", ".:jammed_left", ".:warning"])
 
 
 func reset() -> void:
 	_t = 0.0
 	_rec_t = 0.0
 	suspicion = 0.0
+	warning = 0.0
+	_warned = false
 	jammed_left = 0.0
 	rotation.y = base_yaw
 
@@ -87,6 +98,8 @@ func reset() -> void:
 func jam(seconds: float) -> void:
 	jammed_left = maxf(jammed_left, seconds)
 	suspicion = 0.0
+	warning = 0.0
+	_warned = false
 
 
 func is_jammed() -> bool:
@@ -96,7 +109,7 @@ func is_jammed() -> bool:
 func _process(_delta: float) -> void:
 	var on: bool = heist != null and heist.cameras_on and not is_jammed()
 	_light.visible = on
-	var alert: bool = heist != null and (heist.is_alarm() or suspicion > 0.3)
+	var alert: bool = heist != null and (heist.is_alarm() or suspicion > 0.3 or warning > 0.0)
 	_light.light_color = Palette.danger(Palette.enabled()) if alert else Color(0.75, 0.85, 1.0)
 	_led_mat.albedo_color = (Color(1, 0.1, 0.1) if alert else Color(0.2, 1, 0.3)) if on else Color(0.1, 0.1, 0.1)
 
@@ -116,15 +129,25 @@ func _physics_process(delta: float) -> void:
 			_record_faces()
 	if not heist.cameras_on or heist.is_alarm() or is_jammed():
 		suspicion = 0.0
+		warning = 0.0
 		return
 	var seen := _seen_player()
 	if seen != 0:
 		var factor: float = heist.spot_factor(heist.get_player(seen))  # casing: half for trespassers
-		suspicion = minf(1.0, suspicion + delta * 1.25 * float(Difficulty.value(Difficulty.of(heist), "detect")) * factor)
+		var detect := float(Difficulty.value(Difficulty.of(heist), "detect"))
+		suspicion = minf(1.0, suspicion + delta * NOTICE * detect * factor)
 		if suspicion >= 1.0:
-			heist.raise_alarm("A security camera spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen)
+			if not _warned:
+				_warned = true
+				heist.heist_event.emit("camera_warning", {"camera": str(name), "on": seen})
+			warning = minf(1.0, warning + delta * detect / CONFIRM_TIME)
+			if warning >= 1.0:
+				heist.raise_alarm("A security camera spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen)
 	else:
 		suspicion = maxf(0.0, suspicion - delta * 0.5)
+		if suspicion < WARN_HOLD:
+			warning = maxf(0.0, warning - delta * CONFIRM_DECAY)
+			_warned = false
 
 
 ## Peer id of a player in view, or 0.
