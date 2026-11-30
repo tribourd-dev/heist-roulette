@@ -54,7 +54,7 @@ func _dressed(lvl: Level) -> Dictionary:
 
 
 func test_every_target_dresses_its_obstacles() -> void:
-	for level_id: String in ["bank", "jewelry", "casino", "depot", "chemical", "museum"]:
+	for level_id: String in ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion"]:
 		for layout_seed in [0, 1]:  # 1 is mirrored
 			var lvl: Level = await _build(level_id, layout_seed)
 			await wait_physics_frames(3)
@@ -62,7 +62,7 @@ func test_every_target_dresses_its_obstacles() -> void:
 			var where := "%s seed %d" % [level_id, layout_seed]
 			for oid: String in ["phone", "tapes", "panel"]:
 				assert_true(dressed.has(oid), "%s: %s has a model" % [where, oid])
-			if level_id == "bank":
+			if level_id in ["bank", "mansion"]:
 				assert_true(dressed.has("vault"), "%s: vault door" % where)
 			if level_id == "jewelry":
 				assert_true(dressed.has("safe"), "%s: safe" % where)

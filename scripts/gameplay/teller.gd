@@ -37,6 +37,8 @@ var open_time := OPEN_TIME
 var alarm_text := ALARM_TEXT
 ## The obstacle she opens, or null for the bank's vault (heist.gd's vault rules).
 var opens: Node3D = null
+## What the prompts call heist.gd's vault when `opens` is null (translated where shown).
+var vault_lock_name := "vault"
 var color := Color(0.85, 0.85, 0.9)  # bank-uniform grey-white
 
 # --- Synced (host -> everyone) ---------------------------------------------------
@@ -301,7 +303,7 @@ func _release() -> void:
 
 
 func _lock_name() -> String:
-	return str(opens.get("lock_name")) if opens else I18n.pack("vault")
+	return str(opens.get("lock_name")) if opens else I18n.pack(vault_lock_name)
 
 
 func _sender() -> int:

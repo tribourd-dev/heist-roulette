@@ -44,7 +44,7 @@ func test_line_cutter_only_before_a_call() -> void:
 
 
 func test_every_target_offers_them_training_doesnt() -> void:
-	for id in ["bank", "jewelry", "casino", "depot", "chemical", "museum"]:
+	for id in ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion"]:
 		var lvl := Levels.create(id)
 		assert_true("brawler" in lvl.objective_ids() and "line_cutter" in lvl.objective_ids(), id)
 		lvl.free()

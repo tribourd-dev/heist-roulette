@@ -10,10 +10,11 @@ const ALL := {
 	"depot": preload("res://scripts/levels/depot_level.gd"),
 	"chemical": preload("res://scripts/levels/chemical_level.gd"),
 	"museum": preload("res://scripts/levels/museum_level.gd"),
+	"mansion": preload("res://scripts/levels/mansion_level.gd"),
 	# Not on the job board (ORDER): the tutorial's practice warehouse (#151).
 	"training": preload("res://scripts/levels/training_level.gd"),
 }
-const ORDER: Array[String] = ["bank", "jewelry", "casino", "depot", "chemical", "museum"]
+const ORDER: Array[String] = ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion"]
 const DEFAULT := "bank"
 
 

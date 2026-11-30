@@ -154,6 +154,6 @@ func test_play_again_reconnects_it() -> void:
 
 
 func test_every_level_has_a_phone() -> void:
-	for id in ["jewelry", "casino", "depot", "museum", "training"]:
+	for id in ["jewelry", "casino", "depot", "museum", "mansion", "training"]:
 		heist._swap_level(id)
 		assert_not_null(heist.get_pay_phone(), id)

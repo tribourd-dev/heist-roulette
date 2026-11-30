@@ -43,6 +43,8 @@ func _gap(lvl: Level, to: Vector3, from_point := START) -> float:
 	if path.is_empty():
 		return INF
 	var end: Vector3 = path[path.size() - 1]
+	if not Storey.same(end, to):
+		return INF  # ends on another storey, right above or below it (#259 rev. 2)
 	return Vector2(end.x - to.x, end.z - to.z).length()
 
 
@@ -85,7 +87,8 @@ func _check_level(id: String, layout_seed: int) -> void:
 
 ## Flat distance from `p` to the nearest walkable floor.
 func _to_floor(map: RID, p: Vector3) -> float:
-	var q := NavigationServer3D.map_get_closest_point(map, Vector3(p.x, 0, p.z))
+	# On its own storey: a desk upstairs is measured against the upstairs floor.
+	var q := NavigationServer3D.map_get_closest_point(map, Vector3(p.x, Storey.y(Storey.of(p.y - 1.0)), p.z))
 	return Vector2(q.x - p.x, q.z - p.z).length()
 
 
@@ -144,6 +147,18 @@ func test_museum_mirrored() -> void:
 
 func test_museum_variant() -> void:
 	await _check_level("museum", 2)
+
+
+func test_mansion() -> void:
+	await _check_level("mansion", 0)
+
+
+func test_mansion_mirrored() -> void:
+	await _check_level("mansion", 1)
+
+
+func test_mansion_other_rooms() -> void:
+	await _check_level("mansion", 2)
 
 
 func test_training() -> void:
