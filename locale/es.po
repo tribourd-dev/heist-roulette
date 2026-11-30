@@ -189,6 +189,9 @@ msgstr ""
 msgid "BASEMENT — the coin vault, down the vehicle ramp"
 msgstr ""
 
+msgid "BASEMENT — the reserve: the house's own chips"
+msgstr ""
+
 msgid "BASEMENT — the strongroom: the best pieces"
 msgstr ""
 
@@ -332,8 +335,8 @@ msgstr "ATRAPADO — mantén E para liberar"
 msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
 msgstr ""
 
-msgid "COUNT ROOM — keycard, then lasers"
-msgstr "SALA DE RECUENTO — tarjeta y luego láseres"
+msgid "COUNT ROOM — keycard, then lasers; a skylight above"
+msgstr ""
 
 msgid "CREW"
 msgstr "BANDA"
@@ -467,6 +470,9 @@ msgstr "Completa un objetivo de caos."
 
 msgid "Complete a loyal objective."
 msgstr "Completa un objetivo leal."
+
+msgid "Confiscated"
+msgstr ""
 
 msgid "Connected"
 msgstr "Conectado"
@@ -763,8 +769,8 @@ msgstr ""
 msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
-msgid "FLOOR — crowded and watched"
-msgstr "SALA — llena y vigilada"
+msgid "FLOOR — crowded and watched from the balcony"
+msgstr ""
 
 msgid "Fake the pressure log"
 msgstr ""
@@ -866,6 +872,9 @@ msgid "From behind, unseen, it's silent"
 msgstr ""
 
 msgid "Front doors, through the party"
+msgstr ""
+
+msgid "Front doors: straight for the cage"
 msgstr ""
 
 msgid "Fullscreen"
@@ -1027,6 +1036,9 @@ msgstr "Guardia"
 msgid "Guest"
 msgstr ""
 
+msgid "H"
+msgstr ""
+
 msgid "HAND TRUCK"
 msgstr ""
 
@@ -1141,6 +1153,9 @@ msgid "Hey, you!"
 msgstr "¡Eh, tú!"
 
 msgid "High"
+msgstr ""
+
+msgid "High roller: the salon's private stair"
 msgstr ""
 
 msgid "Hillside Mansion"
@@ -1457,6 +1472,9 @@ msgid "Kick the skylight in (loud)"
 msgstr ""
 
 msgid "Kick the skylight in instead of cutting it: it's loud."
+msgstr ""
+
+msgid "Kitchen loading door"
 msgstr ""
 
 msgid "Knock on wood."
@@ -1963,6 +1981,12 @@ msgstr "POLICÍA"
 msgid "Pack mule"
 msgstr ""
 
+msgid "Parapet"
+msgstr ""
+
+msgid "Parking deck to the count room skylight"
+msgstr ""
+
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
 
@@ -2235,8 +2259,8 @@ msgstr "PERSONAL — un conductor con llaves"
 msgid "STAFF — a manager who knows the safe"
 msgstr "PERSONAL — un encargado que conoce la caja fuerte"
 
-msgid "STAFF — a pit boss with access"
-msgstr "PERSONAL — un jefe de sala con acceso"
+msgid "STAFF — a pit boss with access; the dealers and the valet carry cards"
+msgstr ""
 
 msgid "STAFF — a registrar who opens the strongroom"
 msgstr ""
@@ -2610,6 +2634,9 @@ msgstr ""
 msgid "Teller"
 msgstr "Cajero"
 
+msgid "Terrace"
+msgstr ""
+
 msgid "Thanks for playing the Heist Roulette demo!"
 msgstr "¡Gracias por jugar a la demo de Heist Roulette!"
 
@@ -2649,6 +2676,9 @@ msgstr "El localizador GPS"
 
 msgid "The Golden Ace"
 msgstr "The Golden Ace"
+
+msgid "The Golden Ace Hotel"
+msgstr ""
 
 msgid "The Star"
 msgstr "La Estrella"
@@ -3030,6 +3060,9 @@ msgstr ""
 msgid "UPSTAIRS — the control room, a catwalk over the bays, a guard tower"
 msgstr ""
 
+msgid "UPSTAIRS — the high-roller salon, right over the cage"
+msgstr ""
+
 msgid "UPSTAIRS — the manager's office, the cutting workshop"
 msgstr ""
 
@@ -3112,6 +3145,9 @@ msgstr "CÁMARA — puerta con cierre térmico"
 msgid "Valet"
 msgstr ""
 
+msgid "Valet garage to the reserve"
+msgstr ""
+
 msgid "Valet: the garage card"
 msgstr ""
 
@@ -3177,6 +3213,9 @@ msgid "Waste the EMP: throw it where it does nothing."
 msgstr "Desperdicia el PEM: lánzalo donde no haga nada."
 
 msgid "Waste the taser's charges."
+msgstr ""
+
+msgid "Watch"
 msgstr ""
 
 msgid "Watches"
@@ -3375,9 +3414,6 @@ msgstr "detenido"
 msgid "cage"
 msgstr "jaula"
 
-msgid "cash cage"
-msgstr "jaula de caja"
-
 msgid "caught"
 msgstr "atrapado"
 
@@ -3429,6 +3465,9 @@ msgstr ""
 msgid "garage"
 msgstr ""
 
+msgid "garage door"
+msgstr ""
+
 msgid "garage key cabinet"
 msgstr ""
 
@@ -3440,6 +3479,9 @@ msgstr ""
 
 msgid "in the loaded truck"
 msgstr "en el furgón cargado"
+
+msgid "kitchen door"
+msgstr ""
 
 msgid "landing door"
 msgstr ""
@@ -3515,6 +3557,9 @@ msgstr "rango %d · %s"
 msgid "registrar"
 msgstr ""
 
+msgid "reserve"
+msgstr ""
+
 msgid "roof door"
 msgstr ""
 
@@ -3524,14 +3569,14 @@ msgstr "caja fuerte"
 msgid "safe room"
 msgstr ""
 
+msgid "salon"
+msgstr ""
+
 msgid "salon door"
 msgstr ""
 
 msgid "sculpture hall"
 msgstr ""
-
-msgid "security office"
-msgstr "oficina de seguridad"
 
 msgid "side door"
 msgstr ""
@@ -3544,9 +3589,6 @@ msgstr ""
 
 msgid "staff gate"
 msgstr ""
-
-msgid "staff room lockers"
-msgstr "taquillas de la sala del personal"
 
 msgid "stairwell"
 msgstr ""
@@ -3569,6 +3611,12 @@ msgstr ""
 msgid "the gate booth"
 msgstr "la garita"
 
+msgid "the helipad, on the roof"
+msgstr ""
+
+msgid "the high-roller salon, upstairs"
+msgstr ""
+
 msgid "the locker room"
 msgstr ""
 
@@ -3582,6 +3630,9 @@ msgid "the office or staff door starts unlocked"
 msgstr ""
 
 msgid "the pay phone starts cut"
+msgstr ""
+
+msgid "the reserve, in the basement"
 msgstr ""
 
 msgid "the study"

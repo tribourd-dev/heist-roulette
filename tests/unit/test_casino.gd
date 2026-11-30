@@ -33,7 +33,8 @@ func _id() -> int:
 func test_registered_third() -> void:
 	assert_eq(Levels.ORDER[2], "casino")
 	assert_eq(heist.level.display_name(), "The Golden Ace")
-	assert_eq(heist.brief().slice(1), CasinoLevel.BRIEF, "after the job's line (#227)")
+	assert_eq(heist.brief().slice(1, 1 + CasinoLevel.BRIEF.size()), CasinoLevel.BRIEF, "after the job's line (#227)")
+	assert_eq(heist.brief().slice(1 + CasinoLevel.BRIEF.size()), heist.level.ways_in(), "then the ways in (#259)")
 
 
 func test_layout_pieces() -> void:
@@ -41,14 +42,16 @@ func test_layout_pieces() -> void:
 		assert_true(heist.level.obstacles.has(id), id)
 	assert_true(heist.level.obstacles.cage_door is KeycardDoor)
 	assert_not_null(heist.level.get_node_or_null("CountLasers"))
-	assert_eq(heist.get_civilians().size(), 8, "2 dealers + 6 gamblers")
+	assert_eq(heist.get_civilians().size(), 7, "2 dealers, the valet, 3 gamblers on the floor and a high roller upstairs (#259)")
 	var staff := 0
 	for c in heist.get_civilians():
 		if c.staff:
 			staff += 1
-	assert_eq(staff, 2, "the dealers carry keycards")
-	assert_eq(heist.level.cameras.size(), 3)
-	assert_eq(heist.level.bags.filter(func(b): return b.name != "JobItem").size(), 6, "4 in the cage + 2 count carts (plus the job's item, #227)")
+	assert_eq(staff, 3, "the dealers and the valet carry keycards")
+	assert_eq(heist.level.cameras.size(), 7, "the floor, cage and count room as ever; the balcony, lane, tunnel and garage (#259)")
+	var bags: Array = heist.level.bags.filter(func(b): return b.name != "JobItem")
+	assert_eq(bags.filter(func(b): return b.kind in ["cage", "count"]).size(), 6, "4 in the cage + 2 count carts, as ever")
+	assert_eq(bags.size(), 13, "plus the reserve's 3, the salon's chips, the eye in the sky's and the suite's (#259)")
 
 
 func test_count_room_lasers_and_the_panel() -> void:
