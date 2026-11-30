@@ -30,7 +30,7 @@ const ToolScript := preload("res://scripts/gameplay/tool_item.gd")
 ## Tools in this level's van (M4). The bank carries all six; only some are
 ## needed here (see docs/superpowers/specs/2026-11-28-van-tools-design.md).
 const VAN_TOOLS: Array[String] = ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer",
-	"keycard_cloner", "spreader", "emp", "smoke", "pistol", "taser"]
+	"keycard_cloner", "spreader", "emp", "smoke", "pistol", "taser", "thermal_charge"]
 
 ## EMP and smoke (M9): what a thrown consumable does where it lands.
 const EMP_RADIUS := 6.0
@@ -443,8 +443,25 @@ func carried_bag(peer: int):
 func carrying_heavy(peer: int) -> bool:
 	if _hostages != null and _hostages.dragging(peer) != "":
 		return true  # dragging a hostage: carry speed, no sprint or jump
+	if HandTruck.of_peer(level, peer) != null:
+		return true  # wheeling the hand truck (#259): no sprint or jump
 	var bag = carried_bag(peer)
 	return bag != null and not bag.light
+
+
+## How fast `peer` moves while carrying_heavy(): `normal` (player.gd's), except
+## a Blue Ember drum by hand crawls and the hand truck rolls (#259, HandTruck).
+func carry_speed(peer: int, normal: float) -> float:
+	var bag = carried_bag(peer)
+	var dragging := _hostages != null and _hostages.dragging(peer) != ""
+	if HandTruck.of_peer(level, peer) != null and not dragging and (bag == null or HandTruck.is_drum(bag)):
+		return HandTruck.SPEED  # the truck rolls a drum (or nothing), not other loot or a hostage
+	return HandTruck.DRUM_SPEED if HandTruck.is_drum(bag) else normal
+
+
+## Is `peer` wheeling a hand truck (#259)? G lets go of it.
+func pushing_truck(peer: int) -> bool:
+	return HandTruck.of_peer(level, peer) != null
 
 
 ## Is `peer` doing something a civilian would notice (#54)? Carrying a tool or
@@ -774,6 +791,8 @@ func request_drop() -> void:
 	if item != null and p != null:
 		_drop_item(item, p.global_position - p.global_basis.z * 0.8)
 		_emit_tool_dropped(item, sender)
+	elif HandTruck.of_peer(level, sender) != null:
+		HandTruck.of_peer(level, sender).let_go("dropped")  # G with empty hands (#259)
 
 
 ## What `peer` can take from `target` with the T key: {prompt, time} or {}.
@@ -850,6 +869,8 @@ func request_throw() -> void:
 	var p := get_player(sender)
 	if bag == null or p == null or not can_act(sender):
 		return
+	if HandTruck.is_drum(bag):
+		return  # nobody throws a drum of Blue Ember (#259): carry it or wheel it
 	var head := p.get_node_or_null("Head") as Node3D
 	var aim: Node3D = head if head != null else p
 	var forward := -aim.global_basis.z
@@ -1658,7 +1679,7 @@ func _build_shared() -> void:
 
 	# The tool rack: a low table along the van's left side, by the back doors.
 	# (Inside the van body the tools couldn't be targeted.)
-	# Two rows of RACK_PER_ROW, so all ten tools stay within reach of the van zone.
+	# Rows of RACK_PER_ROW (three since the thermal charge, #259), so every tool stays within reach of the van zone.
 	var rows := ceili(VAN_TOOLS.size() / float(RACK_PER_ROW))
 	var rack_len := RACK_STEP * RACK_PER_ROW
 	var rack_center_z := RACK_Z0 + RACK_STEP * (RACK_PER_ROW - 1) / 2.0

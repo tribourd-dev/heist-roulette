@@ -88,9 +88,10 @@ const CHAT_STAFF := {
 	"dealer": ["Place your bets.", "No phones at the table, please.", "I deal cards. I don't deal in rumours. Mostly."],
 	"clerk": ["Can I show you something sparkly?", "Please don't tap the glass.", "Everything's alarmed. Even me."],
 	"mechanic": ["Mind the oil.", "If it's got wheels, it's my problem.", "Shift's long, coffee's short."],
+	"watchman": ["Shh, it's the good bit. The detective's about to work it out.", "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow.", "Twelve years on this gate. Nothing ever happens. Ever."],
 }
 ## Caption names for staff the barks don't name (translated where shown).
-const SPEAKERS := {"dealer": "Dealer", "clerk": "Clerk", "mechanic": "Mechanic"}
+const SPEAKERS := {"dealer": "Dealer", "clerk": "Clerk", "mechanic": "Mechanic", "watchman": "Watchman"}
 ## Anyone you chat with who lets something slip (only with its facts).
 const CHAT_INTEL: Array = [
 	["Between you and me? The shift changes over soon. Don't tell anyone I said that.", "?shift_change"],

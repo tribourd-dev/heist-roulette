@@ -39,6 +39,14 @@ const BY_LEVEL := {
 		"Untie a hostage in the hostage area: the police get their time back.",
 		"Make the crew wait at the van (be the last one there).",
 	],
+	"chemical": [
+		"Set the thermal charge where a camera can see the glow.",
+		"Make sure the hand truck stays on the loading bay.",
+		"Drop a drum somewhere awkward: up the stairs is best.",
+		"Force the front office door: its alarm goes off at once.",
+		"Let the watchman see you acting: he goes straight for the phone.",
+		"Make the crew wait at the van (be the last one there).",
+	],
 	"jewelry": [
 		"Smash a display case: the alarm goes off at once.",
 		"Make sure the bolt cutters never reach the gate (force it instead: it's loud).",

@@ -54,7 +54,7 @@ func _dressed(lvl: Level) -> Dictionary:
 
 
 func test_every_target_dresses_its_obstacles() -> void:
-	for level_id: String in ["bank", "jewelry", "casino", "depot"]:
+	for level_id: String in ["bank", "jewelry", "casino", "depot", "chemical"]:
 		for layout_seed in [0, 1]:  # 1 is mirrored
 			var lvl: Level = await _build(level_id, layout_seed)
 			await wait_physics_frames(3)

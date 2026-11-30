@@ -42,8 +42,8 @@ func _hold(id: String):
 	return _tool(id)
 
 
-func test_twelve_tools_on_the_rack() -> void:
-	assert_eq(HeistScript.VAN_TOOLS.size(), 12)  # 10 + the two weapons (#198)
+func test_thirteen_tools_on_the_rack() -> void:
+	assert_eq(HeistScript.VAN_TOOLS.size(), 13)  # 10 + the two weapons (#198) + the thermal charge (#259)
 	for id in ["keycard_cloner", "spreader", "emp", "smoke"]:
 		assert_not_null(_tool(id), id)
 		assert_true(Tools.DEFS.has(id))

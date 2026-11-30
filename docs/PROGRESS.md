@@ -2,6 +2,12 @@
 
 > What's been done, newest first, with where it was verified. The milestone plan is `docs/ROADMAP.md`; the backlog is `docs/audit/`.
 
+## 2026-11-30
+
+| Change | PR | Verified by |
+|---|---|---|
+| Big maps: **Desert Chemical Supply** (`chemical`, the homage target, #259 section 5): four levels (basement tank room, warehouse floor and yard, mezzanine/catwalks/cage roof, warehouse roof), five ways in (burn the loading door, the mezzanine skylight, the storm culvert, the late delivery, smash and run); new **thermal charge** van tool and `RollUpDoor` (burns 8 s; guards and cameras who see the glow raise the alarm), Blue Ember **drums** (crawl at 1.7 m/s) and the **hand truck** (3.9 m/s, no stairs), the alarmed front door; seeded dock camera / lane gate, yard patrols, loot. Also: ground holes mirror with the layout, `--start-at=X,Y,Z`, `--shot` runs don't pause on focus loss | this PR | `test_chemical.gd` (18), `test_map_approaches.gd`/`test_mission_reachability.gd`/`test_job_levels.gd`/`test_police_entries.gd` extended; `--dev-route-run` 5/5 on seeds 0, 1, 2, 7; `--dev-job-run` 20/20; windowed screenshots of every level; `--perf=12` windowed 60 fps (vsync) at the forecourt, the floor and the mezzanine |
+
 ## 2026-11-29
 
 | Change | PR | Verified by |

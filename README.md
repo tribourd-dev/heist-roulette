@@ -101,7 +101,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--bot` | Your player walks forward in a circle by itself |
 | `--crouch` | Your player starts crouched (stealth movement checks, screenshots) |
 | `--log` | Print every player's position, the heist state and level, and the guards' positions once a second |
-| `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall) |
+| `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall); `X,Y,Z` spawns on a floor at height Y (a mezzanine, a roof, a basement) |
 | `--shot=PATH` | Save a PNG screenshot after 4 s |
 | `--shot-at=SECONDS` | Take that screenshot after SECONDS instead (e.g. once clients have joined) |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |
@@ -112,7 +112,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--dev-stealth-run` | (host) Scripted stealth run on the bank: laptop → panel, silent takedown of a guard, tie and drag him, bolt cutters → pay phone, lockpicks → a cash drawer → van (implies `--start-heist`). Ends `done: … alarm=false`, then a restart for the weapons: hold-up, taser, warning shot, taser on a chasing guard |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |
 | `--dev-assault-run` | (host) Scripted police assault in the bank: alarm, the timer forced out, the first wave from two entries, an escape from the van; restart, then an officer catches the player deep inside (implies `--start-heist`) |
-| `--dev-job-run` | (host) Scripted run through every job of every target: sets each of the four jobs per level, does it (carry, frisk, cut, pull) and prints `[dev-job] done: 16/16 jobs completed` (implies `--start-heist`) |
+| `--dev-job-run` | (host) Scripted run through every job of every target: sets each of the four jobs per level, does it (carry, frisk, cut, pull) and prints `[dev-job] done: 20/20 jobs completed` (implies `--start-heist`) |
 | `--dev-route-run` | (host) Check every way in of the current target (#259): opens each approach's gates, sweeps a player capsule along its path and prints `[route] bank/roof ok` per approach, then `[dev-route] done: N/N ways in clear` (implies `--start-heist`; pick with `--level` and `--seed`) |
 | `--scenario=NAME` | Play an input-driven end-to-end scenario (real key, mouse and menu-click events; `--scenario=list` lists them) and quit with 0 (pass) or 1 (fail). Debug builds only. See `docs/TESTING.md` |
 | `--report=PATH` | Where `--scenario` writes its JSON report (default `user://reports/NAME.json`) |
@@ -124,7 +124,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--seed=N` | (host) Layout seed: `0` = the original layout, odd = mirrored; otherwise random each heist |
 | `--difficulty=ID` | (host) Start on a tier: `easy`, `normal` or `hard` |
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |
-| `--level=ID` | (host) Start on target ID: `bank`, `jewelry`, `casino`, `depot`, or `training` (the tutorial's practice warehouse) (see `scripts/levels/levels.gd`) |
+| `--level=ID` | (host) Start on target ID: `bank`, `jewelry`, `casino`, `depot`, `chemical`, or `training` (the tutorial's practice warehouse) (see `scripts/levels/levels.gd`) |
 | `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |
 | `--steam` | (with `--host`) Host online: create a friends-only Steam lobby (prints `[steam] lobby=<id>`) |
 | `--join-lobby=ID` | Join a Steam lobby by id (use the id the host printed) |

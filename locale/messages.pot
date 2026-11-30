@@ -88,6 +88,7 @@ msgstr ""
 msgid "A civilian called the police!"
 msgstr ""
 
+#: scripts/gameplay/obstacles/alarmed_door.gd
 #: scripts/gameplay/obstacles/keycard_door.gd
 msgid "A cloned keycard opens it quietly"
 msgstr ""
@@ -113,12 +114,20 @@ msgstr ""
 msgid "A guard found someone tied up!"
 msgstr ""
 
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "A guard spotted the burning lock!"
+msgstr ""
+
 #: scripts/gameplay/guard.gd
 msgid "A guard spotted the crew!"
 msgstr ""
 
 #: scripts/gameplay/guard.gd
 msgid "A guard you held up raised the alarm!"
+msgstr ""
+
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "A heavy padlock: it needs burning or drilling out"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -137,9 +146,17 @@ msgstr ""
 msgid "A screaming customer alerted a guard!"
 msgstr ""
 
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "A security camera caught the burning lock!"
+msgstr ""
+
 #: scripts/gameplay/security_camera.gd
 #: scripts/gameplay/tutorial.gd
 msgid "A security camera spotted the crew!"
+msgstr ""
+
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "A thermal charge is quicker and quiet"
 msgstr ""
 
 #: scripts/gameplay/obstacles/drill_wall.gd
@@ -242,6 +259,10 @@ msgstr ""
 msgid "Barista"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "Basement"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Be the one who drives off in the van."
 msgstr ""
@@ -303,6 +324,14 @@ msgstr ""
 msgid "Break the door open (loud)"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "Bucket"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "Burn the loading door"
+msgstr ""
+
 #: scripts/ui/locker.gd
 msgid "Buy"
 msgstr ""
@@ -329,6 +358,10 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "CAMERAS — wired to the office panel"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "CAMERAS — wired to the security office on the mezzanine"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -400,6 +433,10 @@ msgstr ""
 #: scripts/gameplay/planning.gd
 #, c-format
 msgid "Cancel the %s"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "Canopy"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -567,6 +604,10 @@ msgstr ""
 msgid "Crown"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "Culvert"
+msgstr ""
+
 #: scripts/gameplay/obstacles/chained_gate.gd
 msgid "Cut the chain"
 msgstr ""
@@ -587,6 +628,10 @@ msgstr ""
 msgid "Cut the skylight"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "DESERT CHEMICAL SUPPLY"
+msgstr ""
+
 #: scripts/gameplay/obstacles/dispatch_board.gd
 msgid "DISPATCH\n(hold E to read)"
 msgstr ""
@@ -600,8 +645,20 @@ msgstr ""
 msgid "DISPATCH — the office knows which"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "DRUMS — Blue Ember catalyst, caged on the warehouse floor. Heavy: there's a hand truck"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Dealer"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "Desert Chemical Supply"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -693,6 +750,10 @@ msgstr ""
 msgid "Drill open a vault or a safe."
 msgstr ""
 
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "Drill out the padlock (loud)"
+msgstr ""
+
 #: scripts/gameplay/obstacles/armored_truck.gd
 msgid "Drill the lock (loud)"
 msgstr ""
@@ -707,6 +768,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Driver"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Drop a drum somewhere awkward: up the stairs is best."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -816,6 +881,10 @@ msgstr ""
 msgid "FLOOR — crowded and watched"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "Fake the pressure log"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Faster with heavy loot (3.7 m/s instead of 3.4)"
 msgstr ""
@@ -884,6 +953,10 @@ msgstr ""
 msgid "Force the door (loud)"
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Force the front office door: its alarm goes off at once."
+msgstr ""
+
 #: scripts/gameplay/obstacles/chained_gate.gd
 msgid "Force the gate (loud)"
 msgstr ""
@@ -928,8 +1001,16 @@ msgstr ""
 msgid "Fullscreen"
 msgstr ""
 
+#: scripts/gameplay/hand_truck.gd
+msgid "G lets go. It won't take stairs"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "GATE — back yard chained shut"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "GATEHOUSE — one night watchman, one TV, one phone"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -1083,9 +1164,17 @@ msgstr ""
 msgid "Guard"
 msgstr ""
 
+#: scripts/gameplay/hand_truck.gd
+msgid "HAND TRUCK"
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 #: scripts/gameplay/guard.gd
 msgid "HANDS UP"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "HAZMAT — AUTHORISED STAFF ONLY"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -1115,6 +1204,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Hands behind your back!"
+msgstr ""
+
+#: scripts/gameplay/hand_truck.gd
+msgid "Hands full: a hand truck takes a drum, or empty hands"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -1159,6 +1252,11 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Heads up: there's a patrol car doing the rounds later."
+msgstr ""
+
+#: scripts/gameplay/loot_bag.gd
+#, c-format
+msgid "Heave up a drum of Blue Ember ($%s)"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1510,6 +1608,10 @@ msgstr ""
 msgid "Is this floor clean? Doesn't matter!"
 msgstr ""
 
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "It burns bright: keep it out of sight"
+msgstr ""
+
 #: scripts/gameplay/weapons.gd
 msgid "It sets off the alarm"
 msgstr ""
@@ -1614,6 +1716,10 @@ msgstr ""
 msgid "LINE CUT"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
+msgstr ""
+
 #: scripts/gameplay/game.gd
 msgid "LOCKED"
 msgstr ""
@@ -1690,6 +1796,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Let the watchman see you acting: he goes straight for the phone."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1782,6 +1892,10 @@ msgid "Make sure the glass cutter stays at the van."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
+msgid "Make sure the hand truck stays on the loading bay."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the keycard cloner never gets a card."
 msgstr ""
 
@@ -1840,6 +1954,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Medium"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "Mezzanine"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2463,6 +2581,7 @@ msgid "Rodriguez says he heard footsteps last week."
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+#: scripts/levels/chemical_level.gd
 msgid "Roof"
 msgstr ""
 
@@ -2604,9 +2723,21 @@ msgstr ""
 msgid "Send crash reports"
 msgstr ""
 
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "Set the thermal charge on the lock"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Set the thermal charge where a camera can see the glow."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 #: scripts/ui/pause_menu.gd
 msgid "Settings"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Shh, it's the good bit. The detective's about to work it out."
 msgstr ""
 
 #: scripts/gameplay/surprises.gd
@@ -2638,6 +2769,7 @@ msgid "Skull"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+#: scripts/levels/chemical_level.gd
 msgid "Skylight"
 msgstr ""
 
@@ -2649,8 +2781,16 @@ msgstr ""
 msgid "Smash a display case: the alarm goes off at once."
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "Smash and run"
+msgstr ""
+
 #: scripts/gameplay/obstacles/display_case.gd
 msgid "Smash the case (alarm!)"
+msgstr ""
+
+#: scripts/gameplay/obstacles/alarmed_door.gd
+msgid "Smash the door in (alarm)"
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -2965,6 +3105,10 @@ msgstr ""
 msgid "The Star cracked: the job is off"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "The batch-tagged drum"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "The building is surrounded!"
 msgstr ""
@@ -2979,6 +3123,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
+msgstr ""
+
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "The charge is burning through the lock…"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -3018,6 +3166,10 @@ msgstr ""
 msgid "The driver's keys"
 msgstr ""
 
+#: scripts/gameplay/obstacles/alarmed_door.gd
+msgid "The front office door alarm went off!"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "The high-roller's marker"
 msgstr ""
@@ -3045,8 +3197,16 @@ msgstr ""
 msgid "The job: %s %s"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "The lab notebook"
+msgstr ""
+
 #: scripts/gameplay/obstacles/laser_grid.gd
 msgid "The lasers tripped the alarm!"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "The late delivery"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3077,6 +3237,10 @@ msgstr ""
 msgid "The marked deposit box"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "The mezzanine skylight"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr ""
@@ -3091,6 +3255,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "The police arrived. The crew is busted."
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "The pump room's pressure log"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3125,6 +3293,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The staff keep fussing over something."
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "The storm culvert"
 msgstr ""
 
 #: scripts/gameplay/teller.gd
@@ -3167,6 +3339,10 @@ msgstr ""
 msgid "The whole crew got caught or tied up."
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "The yard guard's key ring"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "There goes my high score."
 msgstr ""
@@ -3177,6 +3353,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "There. It's open."
+msgstr ""
+
+#: scripts/gameplay/tools.gd
+msgid "Thermal charge"
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -3296,6 +3476,10 @@ msgstr ""
 msgid "Twelve years and nobody's ever tried anything here."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Twelve years on this gate. Nothing ever happens. Ever."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr ""
@@ -3323,6 +3507,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Unknown item"
+msgstr ""
+
+#: scripts/gameplay/obstacles/roll_up_door.gd
+msgid "Unlatch and raise the door"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -3455,6 +3643,11 @@ msgstr ""
 msgid "Waste the taser's charges."
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+#: scripts/npc/npc_lines.gd
+msgid "Watchman"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "We work days."
 msgstr ""
@@ -3477,6 +3670,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "What phone?"
+msgstr ""
+
+#: scripts/gameplay/hand_truck.gd
+msgid "Wheel the hand truck"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -3676,6 +3873,10 @@ msgstr ""
 msgid "[{skip}] Skip this step"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "basement pump room"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "behind the teller counter"
 msgstr ""
@@ -3698,6 +3899,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "caught"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "cellar gate"
 msgstr ""
 
 #: scripts/gameplay/civilian.gd
@@ -3728,12 +3933,24 @@ msgstr ""
 msgid "escaped"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "front door"
+msgstr ""
+
 #: scripts/npc/npc_talk.gd
 msgid "guard"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "hazmat cage"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "in the loaded truck"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "lane gate"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -3757,12 +3974,20 @@ msgstr ""
 msgid "mannequin"
 msgstr ""
 
+#: scripts/levels/chemical_level.gd
+msgid "mezzanine lab"
+msgstr ""
+
 #: scripts/gameplay/planning.gd
 msgid "nothing goes on the security tapes"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "on the antechamber guard"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "on the yard guard"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -3787,6 +4012,10 @@ msgstr ""
 #: scripts/levels/bank_level.gd
 #: scripts/levels/casino_level.gd
 msgid "security office"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "side door"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -3828,6 +4057,10 @@ msgstr ""
 
 #: scripts/gameplay/teller.gd
 msgid "vault"
+msgstr ""
+
+#: scripts/levels/chemical_level.gd
+msgid "yard gate"
 msgstr ""
 
 #: scripts/ui/hud.gd
