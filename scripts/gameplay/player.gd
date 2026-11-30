@@ -271,6 +271,7 @@ func _apply_cosmetics() -> void:
 ## preview can reuse it.
 static func apply_mask_look(mesh_node: MeshInstance3D, look: Dictionary) -> void:
 	for c in mesh_node.get_children():
+		mesh_node.remove_child(c)  # now, so a new "MaskModel" keeps its name
 		c.queue_free()
 	if MaskModels.apply(mesh_node, look):
 		return  # a generated mask model (#282); the shapes below are the fallback

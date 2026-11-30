@@ -58,8 +58,8 @@ func test_switching_masks_replaces_the_model() -> void:
 	add_child_autofree(node)
 	PlayerScript.apply_mask_look(node, Unlocks.get_def("mask_fox").look)
 	PlayerScript.apply_mask_look(node, Unlocks.get_def("mask_clown").look)
-	await wait_process_frames(1)  # the old model is queue_free'd
-	assert_eq(node.get_child_count(), 1, "one mask at a time")
+	assert_eq(node.get_child_count(), 1, "one mask at a time, straight away")
+	assert_not_null(node.get_node_or_null("MaskModel"), "the new one keeps its name")
 
 
 func test_our_own_mask_model_is_shadow_only() -> void:
