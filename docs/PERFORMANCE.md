@@ -21,6 +21,21 @@ Windowed (vsync): bank and casino both **58 fps**. Frame-time p95 22–25 ms, wo
 - Process time rose from about 0.42 to about 0.68 ms since the earlier baseline. The cause is the batch of host modules added since (tapes, negotiation, phones, planning, surprises, footsteps). That's still small.
 - Windowed process/physics columns include the vsync wait: don't read them as cost. (The first audit draft did; corrected.)
 
+## Architecture kit and static batching (2026-11-30)
+
+Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, windowed 1280×720, `--perf=12`). Other Godot processes (two map builders' test runs) were running on the machine throughout, as for the T7 measurements.
+
+| Build | Draw calls | Nodes | Vsync on: fps / 1% low | Vsync off: frame avg / p99 / max (fps) |
+|---|---|---|---|---|
+| `main` (before) | 918–920 | 1761 | 59 / 34–37 | 2.21–2.27 / 2.38–2.48 / 2.4–4.6 ms (441–453) |
+| Kit batching only (bank unchanged) | 545 | 1643 | 59 / 34–44 | — |
+| This branch (batching + the bank's showcase, ~1,000 more kit meshes before merging) | 651–664 | 1843 | 58–59 / 35–39 | 2.02–2.06 / 2.24–2.78 / 4.1–4.3 ms (485–495) |
+
+**Reading it:**
+- **Batching** merges the static visual meshes into about 165 (one per material and 16 m cell): draw calls fell 40 % on the unchanged bank, and the dressed bank still draws 28 % fewer than before while showing far more. The uncapped frame is ~9 % faster.
+- **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
+- Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
+
 ## Phase 8 check (2026-11-29)
 
 Casino windowed with the greybox ceiling: 59 fps, frame avg 16.95 ms, p95 21.9 ms, worst 32 ms (the first second). That's no measurable change from the 58 fps baseline.

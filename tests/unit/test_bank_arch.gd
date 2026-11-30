@@ -116,6 +116,8 @@ func test_facade_and_dressing_are_visual() -> void:
 			assert_false(mi.get_parent() is CollisionObject3D, "%s is visual only" % mi.name)
 	assert_eq(lvl.find_children("PorticoColumn*", "StaticBody3D", true, false).size(), 4)
 	assert_eq(lvl.find_children("HallColumn*", "StaticBody3D", true, false).size(), BankArchitecture.HALL_COLUMNS.size())
-	var sign := lvl.find_child("Sign*", true, false) as Label3D
+	var signs := lvl.find_children("Sign*", "Label3D", true, false)
+	assert_eq(signs.size(), 1)
+	var sign := signs[0] as Label3D
 	assert_not_null(sign)
 	assert_eq(sign.text, "First National Bank", "a translation key: the Label3D translates it")

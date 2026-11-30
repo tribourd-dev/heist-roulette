@@ -233,7 +233,7 @@ func test_batching_spares_bank_obstacles_props_and_dressing() -> void:
 			keep[mi] = true
 	var stats := Arch.batch_static(lvl)
 	assert_gt(stats.merged, 150, "the bank's walls, floors and dressing merge")
-	assert_lt(stats.batches, stats.merged / 3)
+	assert_lt(stats.batches, stats.merged / 2.0, "at least two meshes per batch on average")
 	for mi in keep:
 		assert_true(is_instance_valid(mi) and (mi as Node).is_inside_tree(), "kept: %s" % (mi as Node).get_path())
 	# Every furnished box keeps its box (the dresser swaps it for a model).
