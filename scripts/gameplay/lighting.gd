@@ -70,6 +70,7 @@ static func params(blend: float, colorblind: bool, police: float) -> Dictionary:
 		"beacon_color": Palette.danger(colorblind).lerp(Color(1.0, 0.6, 0.1), 0.35),
 		"beacon_energy": 3.0 * b,
 		"police_energy": b * lerpf(0.6, 3.0, clampf(police, 0.0, 1.0)),
+		"fittings_energy": lerpf(1.4, 0.2, b),  # ceiling panels (#70) dim with the room
 	}
 
 
@@ -106,6 +107,11 @@ func apply(p: Dictionary) -> void:
 		_police[i].light_color = Color(1, 0.15, 0.15) if red else Color(0.2, 0.35, 1)
 		_police[i].light_energy = p.police_energy
 	_update_beacons(p)
+	var lvl = _heist.get("level") if _heist != null and is_instance_valid(_heist) else null
+	if lvl != null and lvl.has_method("light_fittings_material"):
+		var mat: StandardMaterial3D = lvl.light_fittings_material()
+		if mat != null:
+			mat.emission_energy_multiplier = p.fittings_energy
 
 
 ## Each of the level's alarm lights gets a sweeping spot (a rotating beacon).
