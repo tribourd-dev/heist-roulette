@@ -226,6 +226,7 @@ msgid "Are you looking for anything in particular? Besides the exits?"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+#: scripts/levels/jewelry_level.gd
 msgid "Armchair"
 msgstr ""
 
@@ -245,6 +246,10 @@ msgstr ""
 msgid "BASEMENT — deposit boxes under the vault"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "BASEMENT — the strongroom: the best pieces"
+msgstr ""
+
 #: scripts/ui/privacy_notice.gd
 msgid "BEFORE YOU START"
 msgstr ""
@@ -256,6 +261,10 @@ msgstr ""
 #: scripts/ui/locker.gd
 #: scripts/ui/settings_menu.gd
 msgid "Back"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "Back gate to the cases"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -320,6 +329,7 @@ msgid "Bolt cutters cut the line quietly"
 msgstr ""
 
 #: scripts/gameplay/obstacles/chained_gate.gd
+#: scripts/gameplay/obstacles/hatch.gd
 msgid "Bolt cutters open it quietly"
 msgstr ""
 
@@ -660,6 +670,10 @@ msgstr ""
 msgid "Cut the glass"
 msgstr ""
 
+#: scripts/gameplay/obstacles/hatch.gd
+msgid "Cut the hatch's padlock"
+msgstr ""
+
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "Cut the phone line"
 msgstr ""
@@ -989,6 +1003,10 @@ msgstr ""
 msgid "First Score"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "Fitwell & Sons, Tailors"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Floor. Got it."
 msgstr ""
@@ -1019,6 +1037,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/chained_gate.gd
 msgid "Force the gate (loud)"
+msgstr ""
+
+#: scripts/gameplay/obstacles/hatch.gd
+msgid "Force the hatch (loud)"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -2150,6 +2172,10 @@ msgstr ""
 msgid "NEGOTIATOR: release a hostage out the front (%d s), or they move in early"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "NEXT DOOR — a tailor's, one thin wall from the stock room"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Navy"
 msgstr ""
@@ -2274,7 +2300,6 @@ msgid "OFF"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
-#: scripts/levels/jewelry_level.gd
 msgid "OFFICE — keyed lock"
 msgstr ""
 
@@ -2679,6 +2704,10 @@ msgstr ""
 msgid "Read the dispatch board."
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "Rear-lane cellar hatch"
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Refresh friends' games"
 msgstr ""
@@ -2718,8 +2747,12 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 #: scripts/levels/chemical_level.gd
-#: scripts/levels/mansion_level.gd
+#: scripts/levels/jewelry_level.gd
 msgid "Roof"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "Roof hatch to the safe"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -2752,7 +2785,7 @@ msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
-msgid "SAFE — in the manager's office"
+msgid "SAFE — in the back office, keyed door"
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -2964,6 +2997,10 @@ msgstr ""
 msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "Smash-and-grab"
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Smoke grenade"
 msgstr ""
@@ -3152,6 +3189,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Table limits are posted. So are the guards."
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "Tailor"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -3638,6 +3679,10 @@ msgstr ""
 msgid "Through the cafe"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "Through the tailor's"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Throw a bag of loot."
 msgstr ""
@@ -3736,6 +3781,10 @@ msgstr ""
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "UPSTAIRS — the manager's office, the cutting workshop"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "UPSTAIRS — the manager's safe, the tape room"
 msgstr ""
@@ -3795,6 +3844,10 @@ msgstr ""
 
 #: scripts/gameplay/hostages.gd
 msgid "Untying…"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "Upstairs on a borrowed badge"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -4238,6 +4291,14 @@ msgstr ""
 msgid "in the loaded truck"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "landing door"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "lane door"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "lane gate"
 msgstr ""
@@ -4256,7 +4317,7 @@ msgid "manager"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
-msgid "manager's office"
+msgid "manager's door"
 msgstr ""
 
 #: scripts/levels/training_level.gd
@@ -4352,9 +4413,6 @@ msgid "stairwell"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
-msgid "stock room"
-msgstr ""
-
 #: scripts/levels/museum_level.gd
 msgid "strongroom"
 msgstr ""
@@ -4367,11 +4425,16 @@ msgstr ""
 msgid "the basement deposit annex"
 msgstr ""
 
+#: scripts/levels/jewelry_level.gd
+msgid "the basement strongroom"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "the gate booth"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+#: scripts/levels/jewelry_level.gd
 msgid "the manager's office, upstairs"
 msgstr ""
 
@@ -4406,6 +4469,10 @@ msgstr ""
 
 #: scripts/levels/mansion_level.gd
 msgid "wine cellar"
+msgstr ""
+
+#: scripts/levels/jewelry_level.gd
+msgid "workshop door"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd

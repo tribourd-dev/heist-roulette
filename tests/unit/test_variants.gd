@@ -33,6 +33,7 @@ func _snapshot() -> Dictionary:
 ## build hundreds of its large layouts to find a matching odd seed.
 const OWN_CHOICES := {"chemical": [["guards", 2], ["loot", 2], ["dock", 2]],
 	"bank": [["guards", 2], ["loot", 2], ["upper", 2], ["skylight", 2]],
+	"jewelry": [["guards", 2], ["cases", 3], ["star", 3], ["strongroom", 3], ["posts", 3], ["stair", 2]],
 	"museum": [["guards", 2], ["cases", 3], ["painting", 3], ["stairwell", 2], ["balcony", 2], ["upper", 2], ["crowd", 2]],
 	"mansion": [["guards", 2], ["cases", 3], ["safe", 2], ["balcony", 3], ["party", 2], ["cellar", 2]]}
 
