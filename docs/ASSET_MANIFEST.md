@@ -31,7 +31,7 @@
 | First-person hands and held tools | **Held items since 2026-11-29 (#262):** `held_view.gd` draws what you carry (the generated tool or bag model) small in the lower right of your view, a static pose; no hands | #69: an idle, use, pick-up, drop and throw pose per tool and the loot bag |
 | Crouch poses (new, P1) | `player.gd _update_stance` squashes the capsule | Crouch idle and walk for crew; others can tell a crouched player at a glance |
 | Bank, jewelry, casino, depot environments | `scripts/levels/*_level.gd` boxes, plus a flat greybox ceiling over each building (Phase 8: `level.gd _add_ceiling`, no shadow, no collision) | Kits per the style guide; ceilings with light fittings and interior lights that keep the guards' "?" and civilians' "!" readable; same footprints as the code layout (gameplay geometry stays) |
-| Tape recorder, pay phone, planning signs, security panel | `obstacles/tape_recorder.gd`, `pay_phone.gd`, `planning.gd`, level `_add_obstacle` boxes | Each recognisable from 5 m; interaction point obvious |
+| Tape recorder, pay phone, planning signs, security panel | **Generated models since 2026-11-30 (#271)** for the tape recorder, pay phone and security panel (plus the jewelry safe and the bank vault door), dressed over the obstacle boxes by `obstacle_dress.gd`; the planning signs are still boxes | Each recognisable from 5 m; interaction point obvious. **Met for the modelled ones** (screenshots below); the interaction point is still the whole box |
 | Loot bags, tools on the rack | **Generated models since 2026-11-29** (#262, #265; below) for all ten non-weapon tools and every loot kind; `tool_item.gd` keeps a coloured box for the pistol and taser | Value tiers distinct by shape/colour, not only by label. **Mostly met:** jewelry is a small purple bag, depot loot a wooden crate, casino count-room loot an open cash box; vault, drawer, safe, cage and petty cash share the green bag |
 | SFX for every heist event | `scripts/audio/sfx.gd` `EVENTS` (placeholder blips by name) | One file per sound id (`sfx_<id>.ogg`); loudness per `tools/check_audio.sh`; new ids this batch: `tape_eject`, `phone_ring`, `frisk`, `surprise_sting`; big maps (#259): `vent_unscrew`, `drill_breakthrough` (and `glass_cut`, `glass_smash` reused for skylights); detection warnings: `camera_beep` (positional, at the camera) |
 | Footsteps (new, P1) | none | Walk/sprint sets per surface; crouch near-silent; louder sprint matches the 9 m gameplay radius |
@@ -82,7 +82,23 @@ Same process. Specs, runs and the exact snap commands: the pipeline's `specs/hei
 
 Every model is seated by its bottom (`ItemModels.seat`): tools rest on the rack and floor, loot on the floor; before, models were centred on the item, so the tall spreader sank into the rack and the flat EMP floated. Seen in game: the `held_items` scenario (rack and all ten tools in view, 36 checks), a casino shot at the count carts, a depot shot inside the loaded truck.
 
-**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate); pistol and taser are out of scope for this pipeline (the DINOv3 licence forbids weapons use); distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
+### Batch 3 (2026-11-30, #271): obstacles
+
+The model hangs under the obstacle's own box MeshInstance3D (its box mesh removed), so the collision box, the interact id, hiding when opened and the vault door's swing are unchanged. `ObstacleDress` fits the model to the box's front face (flattening only the depth), sits it on the box's bottom and turns its front away from the wall behind it (two short rays along the box's thin axis, only this level's walls). The safe and the vault door fill their box exactly: the safe's box hides the loot inside it. The training warehouse keeps its cardboard practice vault.
+
+| Asset | Tris | Source | Art direction | Dresses |
+|---|---|---|---|---|
+| `models/shared/kit_pay_phone.glb` | 1,480 | AI mesh | navy body (came out near-black), black handset, silver keypad | `phone` on every target |
+| `models/shared/kit_tape_recorder.glb` | 1,480 | AI mesh | more colour clusters so the recorders' green displays survive | `tapes` on every target |
+| `models/shared/kit_security_panel.glb` | 1,480 | AI mesh | teal like the old box, green screen; much deeper than the 0.2 m wall box, so flattened in depth | `panel` on every target, training too |
+| `models/shared/kit_safe.glb` | 1,480 | **the user-approved `office_wall_safe`** (pipeline run `h01`, hinged-box route) | snapped; per-part swatches (new `--part-swatch`): silver wheel, black keypad | `safe` (jewelry) |
+| `models/shared/big_vault_door.glb` | 1,548 | hinged-box route at the doorway's exact size (2.2 × 0.5 × 3.0 m) | steel, silver wheel, black keypad | `vault` (bank) |
+
+The approved `bank_vault_door` (2.2 × 2.2 m, a round door in a frame) wasn't used: the bank's vault doorway is 3 m tall, so it would leave a gap or stretch the round door into an oval.
+
+**Untracked pipeline output in the shared checkout** (`assets/models/generated/`, approved 2026-11-29 but not in git): it breaks `check_assets.sh` there (subfolders, per-asset PBR textures, LOD files) and shouldn't be committed as it is. `office_wall_safe` is now `kit_safe.glb`; `industrial_crate_proc`, `oil_drum_proc` and `warehouse_shelf_proc` are good, clean models with no place in the game yet (depot set dressing would be level design: new props change cover and paths); `bank_vault_door` is superseded; `old_brick_wall` and `worn_concrete_floor` are only `.assetgen.json` files with no material next to them.
+
+**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate); pistol and taser are out of scope for this pipeline (the DINOv3 licence forbids weapons use); distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, the planning signs, the other obstacles (keycard doors, chained gates, display cases, laser grids, vents, skylights, the armored truck, the dispatch board), `prop_star_marker`, audio.
 
 ## Briefs for the ComfyUI pipeline (Phase 8)
 
