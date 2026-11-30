@@ -43,10 +43,13 @@ static func attach(body: Node3D, interact_id: String) -> ObstacleDress:
 
 func _ready() -> void:
 	# Walls must be in the physics space for the facing test: wait for physics.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	if is_inside_tree():
-		dress()
+	# The level can be swapped out meanwhile (Play again): then just stop.
+	var tree := get_tree()
+	for i in 2:
+		await tree.physics_frame
+		if not is_inside_tree():
+			return
+	dress()
 
 
 func dressed() -> bool:

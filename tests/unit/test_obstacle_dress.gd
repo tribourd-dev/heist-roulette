@@ -162,6 +162,25 @@ func test_the_training_vault_stays_cardboard() -> void:
 	assert_not_null(lvl.obstacles["panel"].get_node_or_null("Dress"), "the training panel is dressed")
 
 
+func test_an_obstacle_removed_before_dressing_is_left_alone() -> void:
+	# A level swapped out within two physics frames (Play again on a new layout).
+	var parent := Node3D.new()
+	add_child_autofree(parent)
+	var body := StaticBody3D.new()
+	var mi := MeshInstance3D.new()
+	mi.name = "Mesh"
+	mi.mesh = BoxMesh.new()
+	body.add_child(mi)
+	parent.add_child(body)
+	var d := ObstacleDress.attach(body, "phone")
+	assert_not_null(d)
+	await wait_physics_frames(1)
+	parent.remove_child(body)
+	await wait_physics_frames(3)
+	assert_false(d.dressed(), "no dressing once it left the tree (and no error)")
+	body.free()
+
+
 func test_an_unknown_obstacle_is_left_alone() -> void:
 	var body := StaticBody3D.new()
 	add_child_autofree(body)
