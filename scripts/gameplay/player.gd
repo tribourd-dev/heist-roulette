@@ -85,6 +85,11 @@ var _take_progress := 0.0
 ## Synced from the owner (#267): aiming down sights with a weapon (others see
 ## the gun raised; the host gives a little more reach).
 var aiming := false
+## Synced (AimSync): the tool the interaction this player is holding E on runs
+## (an offer's "tool": the drill on the vault, the laptop on the panel), or "".
+## Loops plays the drill or the laptop's sound at them for everyone near.
+var using_tool := ""
+var _hold_tool := ""
 ## For the HUD (local player): the hold-up lines on offer while aiming the
 ## pistol (HoldupLines ids) and the highlighted one.
 var holdup_lines: Array[String] = []
@@ -206,6 +211,9 @@ func _add_aim_sync() -> void:
 	cfg.add_property(NodePath(".:aiming"))
 	cfg.property_set_spawn(NodePath(".:aiming"), true)
 	cfg.property_set_replication_mode(NodePath(".:aiming"), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+	cfg.add_property(NodePath(".:using_tool"))
+	cfg.property_set_spawn(NodePath(".:using_tool"), true)
+	cfg.property_set_replication_mode(NodePath(".:using_tool"), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "AimSync"
 	sync.replication_config = cfg
@@ -687,9 +695,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
+	# The hold-E timer with a tool in hand (not a bag, not while aiming).
+	using_tool = _hold_tool if not aiming else ""  # last frame's hold (lock picks, ties: "")
 	if _held_view != null:
 		_held_view.aiming = aiming
-		# The hold-E timer with a tool in hand (not a bag, not while aiming).
 		_held_view.using = _hold > 0.0 and not aiming and _heist != null and _heist.carried_tool(name.to_int()) != ""
 		_held_view.speed = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
 	if _feel != null:
@@ -744,6 +753,7 @@ func _physics_process(delta: float) -> void:
 
 ## Looks at whatever is under the crosshair and handles "hold E".
 func _update_interaction(delta: float, controls_active: bool) -> void:
+	_hold_tool = ""  # set again below only while a normal hold with a "tool" offer runs
 	interact_prompt = ""
 	interact_progress = 0.0
 	interact_gauge = {}
@@ -864,6 +874,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		if _hold <= 0.0:
 			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
 		_hold += delta
+	_hold_tool = info.get("tool", "") if _hold > 0.0 else ""  # the tool this hold runs (drill, laptop)
 
 	# A drill that jams shows the whole job across its parts (#228): bar_from..bar_to.
 	interact_progress = lerpf(info.get("bar_from", 0.0), info.get("bar_to", 1.0), clampf(_hold / info.time, 0.0, 1.0))

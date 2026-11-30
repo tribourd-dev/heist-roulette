@@ -68,8 +68,9 @@ func test_play_spawns_and_frees_a_player() -> void:
 	var sfx = SfxScript.new()
 	add_child_autofree(sfx)
 	sfx.play("lock_pick", Vector3(1, 0, 2), true)
-	assert_eq(sfx.get_child_count(), 1)
-	var p := sfx.get_child(0) as AudioStreamPlayer3D
+	assert_eq(sfx.get_child_count(), 2, "the Loops child and the new player")
+	assert_not_null(sfx.get_node_or_null("Loops"), "Sfx owns the looping sounds")
+	var p := sfx.get_child(1) as AudioStreamPlayer3D
 	assert_not_null(p, "positional sounds are 3D")
 	assert_eq(p.bus, &"World")
 

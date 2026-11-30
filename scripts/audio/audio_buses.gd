@@ -6,6 +6,7 @@ extends RefCounted
 ##   ├── Music      ducks −6 dB under audible voice chat
 ##   ├── SFX
 ##   │   ├── World     3D effects, footsteps, NPC barks
+##   │   │   └── Loops  drill, fuse, van and other loops (loops.gd); ducks −3 dB under voice
 ##   │   ├── Ambience  room tones, distant sirens; ducks −4 dB under voice
 ##   │   └── UI
 ##   └── Voice      proximity voice (#62); never ducked
@@ -13,9 +14,9 @@ extends RefCounted
 ## Settings creates the four top-level buses (their volume sliders); ensure()
 ## adds the rest and the ducking compressors, keyed from the Voice bus.
 
-const SUB_BUSES := {"World": "SFX", "Ambience": "SFX", "UI": "SFX"}  # i18n-ignore
+const SUB_BUSES := {"World": "SFX", "Ambience": "SFX", "UI": "SFX", "Loops": "World"}  # i18n-ignore
 ## bus -> roughly how far it ducks under voice (dB).
-const DUCK := {"Music": -6.0, "Ambience": -4.0}  # i18n-ignore
+const DUCK := {"Music": -6.0, "Ambience": -4.0, "Loops": -3.0}  # i18n-ignore
 
 
 static func ensure() -> void:

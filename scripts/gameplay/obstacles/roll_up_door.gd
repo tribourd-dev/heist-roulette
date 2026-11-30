@@ -96,7 +96,7 @@ func _offer(peer: int) -> Dictionary:
 		"thermal_charge":
 			return {"prompt": "Set the thermal charge on the lock", "time": PLACE_TIME, "hint": "It burns bright: keep it out of sight"}
 		"drill":
-			return {"prompt": "Drill out the padlock (loud)", "time": DRILL_TIME, "hint": "A thermal charge is quicker and quiet"}
+			return {"prompt": "Drill out the padlock (loud)", "time": DRILL_TIME, "tool": "drill", "hint": "A thermal charge is quicker and quiet"}
 	return {"prompt": "A heavy padlock: it needs burning or drilling out", "time": 0.0, "info_only": true}
 
 

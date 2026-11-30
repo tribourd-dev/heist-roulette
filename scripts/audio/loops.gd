@@ -1,0 +1,215 @@
+class_name Loops
+extends Node
+## Looping sounds and ambience (#71, audio spec "Tools", "Level", "Police"):
+## the drill and the laptop while someone uses them, a burning thermal charge,
+## live laser grids, active cameras, the van's engine once the alarm is up, police sirens that close
+## in as the police timer falls, and a room tone per target.
+##
+## Every peer works these out for itself from synced state (players'
+## `using_tool`, the roll-up doors' `burn_left`, the cameras, the heist's state,
+## timer and level), a few times a second; nothing new is sent over the network.
+## Positional loops play on the Loops bus (under World; ducks −3 dB under voice
+## chat) at their source; the sirens and the room tone play flat on the Ambience
+## bus (ducks −4 dB). Nothing plays outside a session (the main menu).
+## Files: assets/audio/shared/loop_<sound>.ogg and amb_room_<level>.ogg, imported
+## with loop=true; a missing file is skipped (no placeholder drones).
+## Sfx creates this node. No loop depends on anyone's role.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const SOUND_DIR := "res://assets/audio/shared/"
+## Seconds between re-working-out which loops should play.
+const TICK := 0.25
+## Seconds to fade a loop in or out.
+const FADE := 0.6
+## Tools whose use loops while the hold runs: tool id -> sound.
+const TOOL_LOOPS := {"drill": "drill", "laptop": "laptop"}
+## sound -> [max distance in metres (0 = flat), volume dB, bus].
+const SOUNDS := {
+	"drill": [25.0, 0.0, "Loops"],  # i18n-ignore
+	"laptop": [8.0, 0.0, "Loops"],  # i18n-ignore
+	"thermal_fuse": [20.0, 0.0, "Loops"],  # i18n-ignore
+	"laser_hum": [5.0, 0.0, "Loops"],  # i18n-ignore
+	"camera_servo": [6.0, 8.0, "Loops"],  # i18n-ignore (the file is sparse and quiet, -36 LUFS)
+	"van_idle": [14.0, -6.0, "Loops"],  # i18n-ignore
+	"sirens": [0.0, 0.0, "Ambience"],  # i18n-ignore
+	"room": [0.0, -6.0, "Ambience"],  # i18n-ignore
+}
+## Sirens: this quiet (dB) with the whole police timer left, rising to SIREN_NEAR_DB
+## as it runs out, and SIREN_ASSAULT_DB once the police storm in.
+const SIREN_FAR_DB := -26.0
+const SIREN_NEAR_DB := -8.0
+const SIREN_ASSAULT_DB := -6.0
+
+var _t := 0.0
+var _loops := {}  # key -> {player, node (Node3D or null), sound, target_db, db}
+var _last_tools := {}  # player name -> using_tool last seen (for the --log line)
+
+
+# --- Pure rules (unit-tested) -------------------------------------------------------
+
+## The siren volume (dB) for a heist state and police timer (seconds left of
+## `total`), or -80 when there are no sirens (before the alarm, after the end).
+static func siren_db(state: int, time_left: float, total: float) -> float:
+	if state == HeistScript.State.ASSAULT:
+		return SIREN_ASSAULT_DB
+	if state != HeistScript.State.ALARM:
+		return -80.0
+	var near := 1.0 - clampf(time_left / maxf(total, 1.0), 0.0, 1.0)
+	return lerpf(SIREN_FAR_DB, SIREN_NEAR_DB, near)
+
+
+## The file for a loop sound ("room" takes the level id), or "" if none exists.
+static func file_for(sound: String, level_id := "") -> String:
+	var p := SOUND_DIR + ("amb_room_%s.ogg" % level_id if sound == "room" else "loop_%s.ogg" % sound)
+	return p if ResourceLoader.exists(p) else ""
+
+
+## The loop for a player using a tool, or "".
+static func tool_sound(using_tool: String) -> String:
+	return TOOL_LOOPS.get(using_tool, "")
+
+
+# --- Running ------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _t >= TICK:
+		_t = 0.0
+		_reconcile(_wanted())
+	var step := 80.0 * delta / FADE
+	for key in _loops.keys():
+		var l: Dictionary = _loops[key]
+		if l.node != null:
+			if not is_instance_valid(l.node) or not l.node.is_inside_tree():
+				l.target_db = -80.0  # freed, or a level being swapped out (Play again)
+				l.node = null
+			else:
+				l.player.global_position = l.node.global_position
+		l.db = move_toward(l.db, l.target_db, step)
+		l.player.volume_db = l.db
+		if l.db <= -80.0 and l.target_db <= -80.0:
+			l.player.queue_free()
+			_loops.erase(key)
+
+
+## key -> {sound, node (Node3D to follow, or null for flat), db}: what should play now.
+func _wanted() -> Dictionary:
+	var out := {}
+	var heist := get_tree().get_first_node_in_group("heist")
+	if heist == null or not Network._in_session:  # the menu: the heist node stays, its state too
+		return out
+	var active: bool = heist.is_active()
+	var level_id: String = heist.level_id
+	if active or heist.state == HeistScript.State.STAGING:
+		out["room:" + level_id] = {"sound": "room", "node": null, "db": 0.0, "level": level_id}
+	if heist.is_alarm():  # the getaway driver keeps the engine running (not while the crew talks at the van)
+		out["van"] = {"sound": "van_idle", "node": _van_anchor(), "db": 0.0}
+	var sirens := siren_db(heist.state, heist.time_left, heist.police_time())
+	if sirens > -80.0:
+		out["sirens"] = {"sound": "sirens", "node": null, "db": sirens}
+	if not active:
+		return out
+	var players: Array = heist.players_root.get_children() if heist.players_root else []
+	for p: Node in players:
+		var using := str(p.get("using_tool")) if p.get("using_tool") != null else ""
+		if Network.dev_log_positions and _last_tools.get(p.name, "") != using:  # --log: the synced flag
+			print("[loops] player %s using '%s'" % [p.name, using])  # i18n-ignore
+		_last_tools[p.name] = using
+		var s := tool_sound(using)
+		if s != "" and p is Node3D:
+			out["tool:%s:%s" % [p.name, s]] = {"sound": s, "node": p, "db": 0.0}
+	for n in _scan(heist):
+		if n is RollUpDoor and n.is_burning():
+			out["fuse:%d" % n.get_instance_id()] = {"sound": "thermal_fuse", "node": n, "db": 0.0}
+		elif n is LaserGrid and n.is_live():
+			out["laser:%d" % n.get_instance_id()] = {"sound": "laser_hum", "node": n, "db": 0.0, "at": n.area.get_center()}
+	if heist.cameras_on:
+		for c: Node in get_tree().get_nodes_in_group("security_cameras"):
+			if c is Node3D and c.get("jammed_left") != null and c.jammed_left <= 0.0:
+				out["cam:%d" % c.get_instance_id()] = {"sound": "camera_servo", "node": c, "db": 0.0}
+	return out
+
+
+var _scan_cache: Array = []
+var _scan_level: Node = null
+
+
+## Roll-up doors and laser grids of the current level (rescanned when the level changes).
+func _scan(heist: Node) -> Array:
+	var level: Node = heist.level if heist.level != null else heist
+	if level != _scan_level or _scan_cache.any(func(n: Variant) -> bool: return not is_instance_valid(n)):
+		_scan_level = level
+		_scan_cache = []
+		var stack: Array[Node] = [level]
+		while not stack.is_empty():
+			var n: Node = stack.pop_back()
+			if n is RollUpDoor or n is LaserGrid:
+				_scan_cache.append(n)
+			stack.append_array(n.get_children())
+	return _scan_cache
+
+
+var _van: Node3D
+
+
+## A node at the van (made once): the heist's van zone centre.
+func _van_anchor() -> Node3D:
+	if _van == null or not is_instance_valid(_van):
+		_van = Node3D.new()
+		_van.name = "VanIdleAnchor"
+		add_child(_van)
+	_van.global_position = HeistScript.VAN_ZONE.get_center()
+	return _van
+
+
+func _reconcile(want: Dictionary) -> void:
+	for key in _loops:
+		if not want.has(key):
+			_loops[key].target_db = -80.0
+	for key in want:
+		var w: Dictionary = want[key]
+		var cfg: Array = SOUNDS[w.sound]
+		var target: float = cfg[1] + w.db
+		if _loops.has(key):
+			_loops[key].target_db = target
+			continue
+		var f := file_for(w.sound, w.get("level", ""))
+		if f == "":
+			continue
+		var player: Node
+		if cfg[0] > 0.0:
+			var p3 := AudioStreamPlayer3D.new()
+			p3.max_distance = cfg[0]
+			# About -31 dB by max_distance, so it fades out rather than cutting off.
+			p3.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
+			p3.unit_size = cfg[0] / 6.0
+			player = p3
+		else:
+			player = AudioStreamPlayer.new()
+		player.bus = cfg[2]
+		player.stream = load(f)
+		player.volume_db = -80.0
+		add_child(player)
+		var node: Node3D = w.node
+		if player is AudioStreamPlayer3D:
+			player.global_position = w.at if w.has("at") else node.global_position
+			if w.has("at"):
+				node = null  # a fixed spot (a laser grid's centre)
+		player.play()
+		_loops[key] = {"player": player, "node": node, "sound": w.sound, "target_db": target, "db": -80.0}
+		if Network.dev_log_positions:  # --log: real-run checks
+			print("[loops] %s %s %s" % [key, f.get_file(), "flat" if cfg[0] == 0.0 else "%.0f m" % cfg[0]])  # i18n-ignore
+
+
+## Loops playing now (key -> sound), for tests and the debug log.
+func playing() -> Dictionary:
+	var out := {}
+	for key in _loops:
+		if _loops[key].target_db > -80.0:
+			out[key] = _loops[key].sound
+	return out
+
+
+func _exit_tree() -> void:
+	for key in _loops:  # stop decoding on quit
+		_loops[key].player.stop()
