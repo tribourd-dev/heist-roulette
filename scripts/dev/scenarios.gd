@@ -348,6 +348,8 @@ static func _held_items(r: ScenarioRunner) -> void:
 		await r.wait(0.4)
 		r.check("%s shown in view" % tool_id, tool_id, view.shown() if view else "")
 		await r.shot("held_" + tool_id)
+		# Drop it clear of the rack, so dropped tools don't catch the aim at the next one.
+		await r.walk_to(Vector3(2.0, 0, 9.5), [], 0.5, 6.0)
 		await r.tap("drop")
 		await r.wait(0.3)
 		r.check("%s dropped: view empty" % tool_id, "", view.shown() if view else "?")
