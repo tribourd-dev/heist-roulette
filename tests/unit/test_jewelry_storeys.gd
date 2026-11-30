@@ -196,9 +196,15 @@ func _rebaked(lvl: Level) -> bool:
 
 func test_floors_link_in_two_places() -> void:
 	# Guards reach every floor from the street; take one link away and there's
-	# still another (loops, not corridors). Seed 0: the strongroom has a grille,
-	# not a drilled wall, so its door is a way through for the navmesh.
-	var lvl := _build(0)
+	# still another (loops, not corridors). On seed 0 (a grille on the
+	# strongroom) and on a time-lock night (its door shut for good: like any
+	# shut door it isn't baked into the navmesh).
+	for s in [0, _seed_with({"strongroom": [3, 2]})]:
+		await _check_links(s)
+
+
+func _check_links(layout_seed: int) -> void:
+	var lvl := _build(layout_seed)
 	assert_true(await _rebaked(lvl), "the navmesh is up")
 	var street := Vector3(0, 0, 3)
 	var targets := {"basement": lvl._m(Vector3(-4, DOWN, -18.5)), "upstairs": lvl._m(Vector3(0, UP, -10)),
@@ -211,7 +217,7 @@ func test_floors_link_in_two_places() -> void:
 		stairs.get_parent().remove_child(stairs)
 		lvl._nav.bake_navigation_mesh(false)
 		assert_true(await _rebaked(lvl), "rebaked without %s" % pair[0])
-		assert_true(_walks(lvl, street, targets[pair[1]]), "without %s, still a way to the %s" % [pair[0], pair[1]])
+		assert_true(_walks(lvl, street, targets[pair[1]]), "seed %d: without %s, still a way to the %s" % [layout_seed, pair[0], pair[1]])
 		lvl._nav.add_child(stairs)
 		lvl._nav.bake_navigation_mesh(false)
 		await _rebaked(lvl)
@@ -247,8 +253,14 @@ func test_every_variant_of_the_ways_in_is_walkable() -> void:
 				assert_eq(leg, -1, "seed %d %s: %s walkable%s" % [s, want, a.id, at])
 				ApproachCheck.open_gates(lvl, a, false)
 				await wait_physics_frames(1)
-				if not a.gates.is_empty():
-					assert_gt(ApproachCheck.blocked_leg(lvl, a), 0, "seed %d: %s shut by its gates" % [s, a.id])
+				# Every gate counts: shut just that one and the way in is blocked.
+				for g: String in a.gates:
+					var others := {"gates": a.gates.filter(func(x: String) -> bool: return x != g)}
+					ApproachCheck.open_gates(lvl, others, true)
+					await wait_physics_frames(1)
+					assert_gt(ApproachCheck.blocked_leg(lvl, a), 0, "seed %d: %s is shut by %s alone" % [s, a.id, g])
+					ApproachCheck.open_gates(lvl, others, false)
+					await wait_physics_frames(1)
 			_free(lvl)
 			await wait_physics_frames(2)
 
@@ -275,11 +287,50 @@ func test_the_hatches() -> void:
 	var lvl := _build(0)
 	var hatch: Hatch = lvl.obstacles["roof_hatch"]
 	assert_almost_eq(hatch.global_position.y, TOP - 0.06, 0.01, "flush with the roof")
+	var h: Node = lvl.heist
+	h.reset_state()
+	h.start_heist()
+	var me := Node3D.new()
+	me.name = str(multiplayer.get_unique_id())
+	h.players_root.add_child(me)
+	var id := multiplayer.get_unique_id()
+	for t in h.get_tools():
+		t.carried_by = id if t.tool_id == "bolt_cutters" else 0
+	var vfx: Vfx = h.get_node("Vfx")
+	# From above (the roof), and from below (standing on the stairs under each lid).
+	for case in [["roof_hatch", Vector3(1.0, TOP, -19.0)], ["cellar_hatch", Vector3(5.5, -1.9, -25.5)],
+			["roof_hatch", Vector3(1.0, TOP - 1.95, -17.4)]]:
+		var o: Hatch = lvl.obstacles[case[0]]
+		o.open = false
+		me.global_position = lvl._m(case[1])
+		assert_eq(o.get_interaction(case[0], id).get("prompt", ""), "Cut the hatch's padlock", case[0])
+		watch_signals(h)
+		o.request_interact(case[0])
+		assert_true(o.open, "%s opens from %s" % [case[0], case[1]])
+		assert_signal_emitted_with_parameters(h, "heist_event", ["gate_cut", {"by": id, "gate": case[0]}])
+		assert_eq(vfx.resolve("gate_cut", {"by": id, "gate": case[0]}).pos, o.global_position, "the effect plays at the %s" % case[0])
+	me.global_position = lvl._m(Vector3(1.0, UP, -14.0))  # on the office floor, not at the lid
+	lvl.obstacles["roof_hatch"].open = false
+	lvl.obstacles["roof_hatch"].request_interact("roof_hatch")
+	assert_false(lvl.obstacles["roof_hatch"].open, "not from across the room below")
 	# The lid lifts round its -z edge: the far edge goes up, the hinge stays.
 	var size := Vector3(1.4, 0.12, 2.9)
 	var xf := Hatch.lift(size, deg_to_rad(90))
 	assert_gt((xf * Vector3(0, 0, size.z / 2.0)).y, 1.0, "the far edge stands up")
 	assert_almost_eq((xf * Vector3(0, size.y / 2.0, -size.z / 2.0)), Vector3(0, size.y / 2.0, -size.z / 2.0), Vector3.ONE * 0.001, "the hinge stays put")
+	_free(lvl)
+
+
+func test_the_safe_keeps_its_one_door() -> void:
+	# The private stairs pass behind the back office without a door into it: the
+	# office door stays the only way to the safe (and the strongroom's lock or
+	# the manager's office the only ways to the strongroom).
+	var lvl := _build(0)
+	await wait_physics_frames(2)
+	var walk := {"id": "private landing into the back office", "gates": [],
+		"path": [Vector3(3.6, 0, -19.1), Vector3(5.4, 0, -19.1), Vector3(5.4, 0, -15.8)]}
+	assert_gt(ApproachCheck.blocked_leg(lvl, walk), 0, "a wall between the private stairs and the safe")
+	assert_false(lvl.civilians.filter(func(c): return c.name == "Tailor")[0].staff, "the tailor has no badge to clone")
 	_free(lvl)
 
 

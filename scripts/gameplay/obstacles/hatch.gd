@@ -5,6 +5,7 @@ extends ChainedGate
 ## bolt cutters take the padlock off quietly, or anyone can force it (heard
 ## within NOISE_RADIUS; same events). Shut, you can walk over it; open, the leaf
 ## stands up on its hinge (the box's -z edge) and the stairs under it are clear.
+## It works from either side: from above, or from the stairs just under the lid.
 
 const OPEN_ANGLE := deg_to_rad(105.0)
 const SWING_TIME := 0.6
@@ -14,6 +15,12 @@ func _offer(peer: int) -> Dictionary:
 	if heist.carried_tool(peer) == "bolt_cutters":
 		return {"prompt": "Cut the hatch's padlock", "time": CUT_TIME}
 	return {"prompt": "Force the hatch (loud)", "time": FORCE_TIME, "hint": "Bolt cutters open it quietly"}
+
+
+## Host: within reach in 3D, from above or from the stairs below (a standing
+## player's feet are about 2 m under the lid there: too far for the per-floor check).
+func _in_range(pos: Vector3) -> bool:
+	return pos.distance_to(global_position) <= INTERACT_RANGE + 1.0
 
 
 ## Every peer: lift the leaf (no ObstacleLooks: the open leaf says it all).

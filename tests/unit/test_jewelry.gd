@@ -101,7 +101,7 @@ func test_gate_cutters_quiet() -> void:
 	gate.request_interact("gate")
 	assert_true(gate.open)
 	assert_eq(_investigating(), [])
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["gate_cut", {"by": _id()}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["gate_cut", {"by": _id(), "gate": "gate"}])
 
 
 func test_gate_force_makes_noise() -> void:
@@ -117,7 +117,7 @@ func test_gate_force_makes_noise() -> void:
 	gate.request_interact("gate")
 	assert_true(gate.open)
 	assert_eq(_investigating().size(), 1)
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["gate_forced", {"by": _id()}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["gate_forced", {"by": _id(), "gate": "gate"}])
 	assert_false(heist.is_alarm(), "noise, not the alarm")
 
 

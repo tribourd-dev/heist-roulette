@@ -16,8 +16,8 @@ const EVENTS := {
 	"safe_drilled": ["sparks", "obstacle:safe"],
 	"keycard_door_forced": ["sparks", "obstacle_data:door"],
 	"door_broken": ["splinters", "obstacle:office_door"],
-	"gate_forced": ["splinters", "obstacle:gate"],
-	"gate_cut": ["chain", "obstacle:gate"],
+	"gate_forced": ["splinters", "obstacle_data:gate"],  # any chained gate or hatch (data.gate)
+	"gate_cut": ["chain", "obstacle_data:gate"],
 	"case_smashed": ["shards", "obstacle_data:case"],
 	"case_cut": ["glint", "obstacle_data:case"],
 	"camera_jammed": ["static", "camera"],

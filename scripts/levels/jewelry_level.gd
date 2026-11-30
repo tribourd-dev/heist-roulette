@@ -11,27 +11,29 @@ extends Level
 ## fenced back yard (south, on the street), the side street east (the fire
 ## escape), the rear lane north (the cellar hatch) and the alley west.
 ##
-## Ground floor (storey 0), the shop as it always was, plus the extension:
-##   z=-28 . . . . . . . . . . rear lane . . [cellar hatch] . . . . . . .
-##   z=-23 . tailor's yard . +--D-+---------+----------------+--+  side
-##         .                 |back hall:   | manager's private |  street
-##         .                 |stairs up/dn | stairs up / down  |  .
-##   z=-18 +--------+--------+-dw-+--------+--dw----+---------+--+  .
-##         | tailor's back  # stock room   | back office: SAFE,  |  . fire
-##         | room (stairs   # (hostages)   | panel, tapes        |  . escape
-##   z=-12 +---up)--dw------+--doorway-----+---- office door ----+  . (2 flights
-##         | tailor's shop   |  showroom: six cases     [counter] |==front door
-##         | (public)        |  [front stairs up along the wall]  |  .
-##   z=-4  +----door---------+----------- back door --------------+  .
-##                           |   back yard                        |
-##   z=0                     +-------- chained gate --------------+
-##                                   [green zone] [VAN]
+## Ground floor (storey 0), the shop as it always was, plus the extension
+## (D: a badge door, dw: a doorway, #: the drill wall):
+##          x=-22        -10           0              10 12      16
+##   z=-28 . . . . . . . rear lane . . . . [cellar hatch] . . . . +
+##   z=-23 . tailor's  . +---D--------+---------------+--+  side
+##         . yard      . | back hall: | manager's      |   street
+##         .           . | stairs     | private stairs |   .
+##   z=-18 +-------------+--dw--------+---------------+--+  .
+##         | back room   # stock room | back office:      |  . fire
+##         | (stairs up) # (hostages) | SAFE, panel, tapes|  . escape
+##   z=-12 +--dw---------+--dw--------+--office door------+  .
+##         | tailor's    | showroom: six cases  [counter] |== front door
+##         | shop        | [front stairs along the wall]  |  .
+##   z=-4  +--door-------+---------- back door -----------+  .
+##                       |   back yard                    |
+##   z=0                 +------ chained gate ------------+
+##                              [green zone] [VAN]
 ##
 ## Upstairs (storey 1): the gem-cutting workshop over the showroom (the front
 ## stairs come up in it), the stock landing (the back stairs) and the manager's
-## office (badge door; his private stairs down to the back office; the roof
-## hatch's ladder-stair). The tailor's flat over his shop: stairs up from his
-## back room, stairs on to the roof.
+## office (badge door; his private stairs down past a landing to the
+## strongroom; the roof hatch's stair). The tailor's flat over his shop: stairs
+## up from his back room, stairs on to the roof.
 ## Basement (storey -1): the cellar hall (the back stairs' foot), the passage
 ## under the lane (the cellar hatch's stairs) and the strongroom (the best
 ## pieces; the private stairs come down into it).
@@ -203,11 +205,10 @@ func _build_shop() -> void:
 	# The building: back door (x -1..1) to the yard, front door (z -11..-9) on the east.
 	_wall_x(-4, -10, -1)
 	_wall_x(-4, 1, 10)
-	# North wall: doorways into the back extension, from the stock room (the back
-	# hall, x -9.4..-7.4) and from the back office (the private stairs, x 4.2..6.6).
+	# North wall: a doorway from the stock room into the back hall (x -9.4..-7.4).
+	# The back office's only door stays the locked office door.
 	_wall_x(-18, -10, -9.4)
-	_wall_x(-18, -7.4, 4.2)
-	_wall_x(-18, 6.6, 10)
+	_wall_x(-18, -7.4, 10)
 	# West wall: the stock room's thin stretch is the tailor's way in (#259).
 	_wall_z(-10, -18, -16.5)
 	_wall_z(-10, -14.5, -4)
@@ -278,7 +279,8 @@ func _build_shop() -> void:
 # --- The back extension (storey 0) ---------------------------------------------------
 
 ## The back hall (x -10..0: the back stairs up and down, the lane door) and the
-## manager's private stairwell (x 0..12: up to his office, down to the strongroom).
+## manager's private stairwell (x 0..12: from his office down past a landing to
+## the strongroom; no door on to the shop floor).
 func _build_extension() -> void:
 	_next_building()
 	_floor_cut(Rect2(-10, -23, 22, 5), 0.0, ground_holes(), C_FLOOR, "tile")
@@ -416,9 +418,10 @@ func _build_basement() -> void:
 				door_at, Vector3(0.25, 3, 2.0), C_STEEL)
 			door.lock_name = "strongroom"
 		_:
-			# On a time lock tonight: the door stays shut (a wall), and the drill
-			# goes through the old brick beside it.
-			_box(_nav, "StrongroomDoor", door_at, Vector3(0.35, 3, 2.0), C_STEEL)
+			# On a time lock tonight: the door stays shut, and the drill goes
+			# through the old brick beside it. (Like any shut door, not baked into
+			# the navmesh.)
+			_box(self, "StrongroomDoor", door_at, Vector3(0.35, 3, 2.0), C_STEEL)
 			_add_drill_wall("strongroom", "StrongroomWall", Vector3(3, b, DRILL_Z), false, 1.8)
 	_add_restricted(AABB(Vector3(-10, b - 1, -28), Vector3(22, 3, 14)))
 
@@ -567,7 +570,7 @@ func _build_outside() -> void:
 func _build_people() -> void:
 	# The shop floor's guard: the showroom and the stock room (two patrol routes, #81).
 	if choice("guards", 2) == 0:
-		_add_guard("GuardShop", [Vector3(-8, 0, -5.5), Vector3(8, 0, -8.5), Vector3(-5, 0, -11), Vector3(-5, 0, -15),
+		_add_guard("GuardShop", [Vector3(-8, 0, -6.6), Vector3(8, 0, -8.5), Vector3(-5, 0, -11), Vector3(-5, 0, -15),
 			Vector3(-8, 0, -15), Vector3(-5, 0, -11)])
 	else:
 		_add_guard("GuardShop", [Vector3(8, 0, -5.5), Vector3(-8, 0, -8.5), Vector3(-5, 0, -11), Vector3(-8, 0, -16),
@@ -604,7 +607,8 @@ func _build_people() -> void:
 	_add_civilian("Customer2", Vector3(3, 0, -9), [Vector3(8.5, 0, -11), Vector3(3, 0, -11.2)], Color(0.4, 0.5, 0.35))
 	_add_civilian("Customer3", Vector3(-2.5, 0, -11.2), [Vector3(2.5, 0, -6), Vector3(-2.5, 0, -6.2)], Color(0.55, 0.5, 0.3))
 	_add_civilian("Shopper1", Vector3(12.5, 0, -13), [Vector3(13, 0, -6)], Color(0.45, 0.35, 0.5))
-	_add_civilian("Tailor", Vector3(-18.5, 0, -7.0), [Vector3(-13.5, 0, -8.5), Vector3(-17.5, 0, -10.0)], Color(0.3, 0.3, 0.38), true)
+	# (Not staff: he carries no badge, so nobody clones the jewellers' doors off him.)
+	_add_civilian("Tailor", Vector3(-18.5, 0, -7.0), [Vector3(-13.5, 0, -8.5), Vector3(-17.5, 0, -10.0)], Color(0.3, 0.3, 0.38))
 	neighbours.append(civilians[-1])
 
 	# The manager: a keyholder who opens the safe when escorted there (teller.gd).
@@ -641,11 +645,12 @@ static func _rect(a: AABB) -> Rect2:
 # --- Ways in (#259) -------------------------------------------------------------------
 
 ## From the manager's office (just inside, by the roof stair's foot) down his
-## private stairs to the safe: the end of the ways in from upstairs. Unmirrored.
-const OFFICE_TO_SAFE: Array = [
+## private stairs to the strongroom: the end of the ways in from upstairs. Unmirrored.
+const OFFICE_TO_STRONGROOM: Array = [
 	Vector3(2.6, UP, -12.7), Vector3(2.6, UP, -20.6), Vector3(11, UP, -20.6), Vector3(11, UP, -22.1),
-	Vector3(9.8, UP, -22.1), Vector3(4.6, 0, -22.1), Vector3(3.6, 0, -22.1), Vector3(3.6, 0, -19.1),
-	Vector3(5.4, 0, -19.1), Vector3(5.4, 0, -15.8), Vector3(8.0, 0, -15.8),
+	Vector3(9.8, UP, -22.1), Vector3(4.6, 0, -22.1), Vector3(3.6, 0, -22.1), Vector3(3.6, 0, -20.55),
+	Vector3(4.6, 0, -20.55), Vector3(9.8, DOWN, -20.55), Vector3(10.8, DOWN, -20.55), Vector3(10.4, DOWN, -19.3),
+	Vector3(6.5, DOWN, -16.0),
 ]
 ## Where the drill goes through the strongroom's wall on a time-lock night (z).
 const DRILL_Z := -21.5
@@ -660,8 +665,9 @@ func _into_strongroom() -> Array:
 
 
 ## The ways in (#259): the classic back gate and smash-and-grab on the shop
-## floor, through the tailor's or the cellar hatch to the strongroom, the roof
-## hatch or a borrowed badge upstairs to the safe. Unmirrored.
+## floor; to the strongroom through the tailor's or the cellar hatch (its own
+## lock), or from the manager's office (the roof hatch, or a borrowed badge
+## upstairs) down his private stairs. Unmirrored.
 func approaches() -> Array[Dictionary]:
 	var street := Vector3(0, 0, 3)
 	var strong: Array[String] = ["strongroom"]
@@ -675,7 +681,7 @@ func approaches() -> Array[Dictionary]:
 	var roof: Array = [street, Vector3(15, 0, 3), FIRE_1[0], FIRE_1[1], Vector3(15, UP, -10.5), Vector3(13, UP, -10.5),
 		FIRE_2[0], FIRE_2[1], Vector3(13, TOP, -19.6), Vector3(1.0, TOP, -19.6), ROOF_STAIR[1], ROOF_STAIR[0],
 		Vector3(1.0, UP, -12.6)]
-	roof.append_array(OFFICE_TO_SAFE)
+	roof.append_array(OFFICE_TO_STRONGROOM)
 	# Social: unmasked in at the front door with the customers, up whichever
 	# staff stair is open, and the manager's door on a cloned badge.
 	var social: Array = [street, Vector3(11.5, 0, 3), Vector3(11.5, 0, -10), Vector3(8.5, 0, -10)]
@@ -688,12 +694,12 @@ func approaches() -> Array[Dictionary]:
 			Vector3(-8.4, 0, -20.55), BACK_UP[0], BACK_UP[1], Vector3(-1.0, UP, -20.55), Vector3(-1.6, UP, -19.4),
 			Vector3(-2.6, UP, -13.0), Vector3(-5.0, UP, -13.0), Vector3(-5.0, UP, -10.8), Vector3(5.0, UP, -10.8)])
 	social.append(Vector3(5.0, UP, -13.0))
-	social.append_array(OFFICE_TO_SAFE)
+	social.append_array(OFFICE_TO_STRONGROOM)
 	return [
 		{"id": "back_gate", "name": "Back gate to the cases", "kind": "quiet", "gates": ["gate"],
 			"path": [street, Vector3(0, 0, -2), Vector3(0, 0, -6.3)]},
 		{"id": "tailor", "name": "Through the tailor's", "kind": "quiet", "gates": ["tailor_wall"] + strong, "path": tailor},
-		{"id": "roof", "name": "Roof hatch to the safe", "kind": "quiet", "gates": ["roof_hatch"], "path": roof},
+		{"id": "roof", "name": "Roof hatch to the strongroom", "kind": "quiet", "gates": ["roof_hatch"], "path": roof},
 		{"id": "cellar", "name": "Rear-lane cellar hatch", "kind": "quiet", "gates": ["cellar_hatch"] + strong, "path": cellar},
 		{"id": "smash", "name": "Smash-and-grab", "kind": "loud", "gates": [],
 			"path": [street, Vector3(12, 0, 3), Vector3(12, 0, -10), Vector3(8.5, 0, -10), Vector3(6, 0, -8.5)]},
