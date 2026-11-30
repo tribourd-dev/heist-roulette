@@ -10,7 +10,7 @@ func after_each() -> void:
 
 func test_parse_empty() -> void:
 	var a := Network.parse_dev_args(PackedStringArray())
-	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "quit_after": 0.0,
+	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
 		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false})
 
 
@@ -28,7 +28,10 @@ func test_parse_flags() -> void:
 	assert_true(a.bot)
 	assert_true(a.log)
 	assert_eq(a.shot, "x.png")
+	assert_eq(a.shot_at, 4.0, "screenshot after 4 s by default")
 	assert_eq(a.quit_after, 12.5)
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--shot-at=9.5"])).shot_at, 9.5)
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--shot-at=0"])).shot_at, 0.5, "at least half a second in")
 
 
 func test_parse_telemetry_flags() -> void:

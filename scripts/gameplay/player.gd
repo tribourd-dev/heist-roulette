@@ -151,6 +151,7 @@ func _ready() -> void:
 		crouching = Network.dev_crouch
 	else:
 		_camera.current = false
+		CrewBody.attach(self)  # the character others see (#68)
 
 
 var _trim: MeshInstance3D
@@ -257,7 +258,7 @@ func _apply_cosmetics() -> void:
 			mat.emission = outfit.look.color
 			mat.emission_energy_multiplier = outfit.look.glow
 		_body.material_override = mat
-		_trim.visible = outfit.look.has("trim")
+		_trim.visible = outfit.look.has("trim") and not _trim.has_meta("crew_body_hidden")  # a crew body (#68) replaces it
 		if outfit.look.has("trim"):
 			(_trim.material_override as StandardMaterial3D).albedo_color = outfit.look.trim
 	var mask := Unlocks.get_def(public_profile.get("mask", ""))
@@ -373,6 +374,26 @@ static func order_providers(nodes: Array[Node]) -> Array[Node]:
 
 func _is_held(id: int) -> bool:
 	return _restraints != null and _restraints.is_held(id)
+
+
+## What this player's crew body (#68) shows. Synced state only, so every peer
+## animates the same: restraints, cuffs, aim, stance, a carried bag, the mask
+## (on, or off while casing) and the public profile's outfit and mask looks.
+func body_state() -> Dictionary:
+	var id := name.to_int()
+	var outfit := Unlocks.get_def(public_profile.get("outfit", ""))
+	var mask := Unlocks.get_def(public_profile.get("mask", ""))
+	return {
+		"tied": _is_tied(id),
+		"cuffed": _heist != null and _heist.is_cuffed(id),
+		"held": _is_held(id),
+		"aiming": aiming,
+		"crouching": crouching,
+		"carrying": _heist != null and _heist.carried_bag(id) != null,
+		"masked": _heist == null or not _heist.is_unmasked(id),
+		"outfit_look": outfit.look if not outfit.is_empty() else {"color": Color(0.2, 0.2, 0.22)},
+		"mask_look": mask.look if not mask.is_empty() else {},
+	}
 
 
 func _is_tied(id: int) -> bool:
@@ -494,7 +515,8 @@ func _process(_delta: float) -> void:
 	if not is_multiplayer_authority():
 		_set_capsule(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
 	if _mask != null and _heist != null:
-		_mask.visible = not _heist.is_unmasked(name.to_int())  # casing: the mask goes on
+		# casing: the mask goes on (a crew body, #68, wears its own on the head bone)
+		_mask.visible = not _heist.is_unmasked(name.to_int()) and not _mask.has_meta("crew_body_hidden")
 	if is_multiplayer_authority():
 		return
 	_render_remote(Time.get_ticks_msec())

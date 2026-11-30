@@ -41,6 +41,7 @@ const POSES := {
 	"coffee": "Consume",  # i18n-ignore (clip/bone names)
 	"torch": "Idle_Torch",  # i18n-ignore (clip/bone names)
 	"pistol": "Pistol_Idle",  # i18n-ignore (clip/bone names)
+	"aim": "Pistol_Aim_Neutral",  # crew aiming down sights (#68)  # i18n-ignore (clip/bone names)
 	"shocked": "Hit_Chest",  # i18n-ignore (clip/bone names)
 }
 
@@ -62,6 +63,9 @@ var female := false
 ## Overall size (people vary).
 var height := 1.0
 var tint := Color(0.55, 0.55, 0.6)
+## Outfit finish (crew outfits, #68): metallic shine and a glow in the tint.
+var metal := 0.0
+var glow := 0.0
 var trim := Color(0.15, 0.15, 0.17)
 var cap_color := Color(0, 0, 0, 0)  # alpha 0 = no cap
 var idle_clip := "Idle"  # i18n-ignore (clip/bone names)
@@ -165,8 +169,16 @@ func _paint() -> void:
 		for s in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(s)
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = trim if src != null and src.resource_name.contains("Joint") else tint  # i18n-ignore (clip/bone names)
+			var joint := src != null and src.resource_name.contains("Joint")  # i18n-ignore (clip/bone names)
+			mat.albedo_color = trim if joint else tint
 			mat.roughness = 0.85
+			if not joint and metal > 0.0:
+				mat.metallic = metal
+				mat.roughness = 0.3
+			if not joint and glow > 0.0:
+				mat.emission_enabled = true
+				mat.emission = tint
+				mat.emission_energy_multiplier = glow
 			mi.set_surface_override_material(s, mat)
 
 
