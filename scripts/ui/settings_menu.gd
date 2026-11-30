@@ -133,7 +133,17 @@ func _voice_tab() -> Control:
 	var g := _grid("Voice")
 	_choice(g, "Talk", "voice_mode", ["push_to_talk", "open_mic"], [tr("Push to talk (V)"), tr("Open mic")])
 	g.add_child(_label(""))
-	g.add_child(_label("Proximity voice arrives with M6 (#62)."))
+	# Whether voice works here, and why not (VoiceRules.status_text): refreshed on open.
+	var status := _label("")
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.custom_minimum_size.x = 320
+	g.add_child(status)
+	var refresh := func() -> void:
+		status.text = VoiceRules.status_text(Network.transport, SteamService.available, Network.is_online())
+	refresh.call()
+	visibility_changed.connect(refresh)
+	g.add_child(_label(""))
+	g.add_child(_label("Players near you hear you; walls muffle. Mute someone from the pause menu."))
 	return g
 
 

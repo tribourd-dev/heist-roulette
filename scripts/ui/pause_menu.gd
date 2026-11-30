@@ -11,6 +11,7 @@ var _locker_btn: Button
 var _locker: Locker
 var _training_btn: Button
 var _skip_btn: Button
+var _mutes: VBoxContainer
 
 
 func _ready() -> void:
@@ -71,6 +72,11 @@ func _ready() -> void:
 	box.add_child(invite)
 	visibility_changed.connect(func() -> void: invite.visible = Network.transport == "steam")
 
+	# Voice (#62): mute a crewmate, just for you, for this session.
+	_mutes = VBoxContainer.new()
+	box.add_child(_mutes)
+	visibility_changed.connect(_update_mutes)
+
 	var leave := Button.new()
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)
@@ -95,3 +101,26 @@ func _update_locker() -> void:
 	_skip_btn.visible = in_tutorial
 	if not visible or not staging:
 		_locker.hide()
+
+
+## One "Mute <name>" toggle per other peer, while voice chat is on.
+func _update_mutes() -> void:
+	for c in _mutes.get_children():
+		c.queue_free()
+	var voice := get_tree().get_first_node_in_group("voice")
+	if not visible or voice == null or not voice.is_active():
+		_mutes.visible = false
+		return
+	var ids: Array[int] = []
+	for p in multiplayer.get_peers():
+		ids.append(p)
+	if not multiplayer.is_server() and not 1 in ids:
+		ids.append(1)
+	ids.sort()
+	for id in ids:
+		var t := CheckButton.new()
+		t.text = tr("Mute %s") % Network.display_name(id)
+		t.button_pressed = voice.is_muted(id)
+		t.toggled.connect(func(on: bool) -> void: voice.set_muted(id, on))
+		_mutes.add_child(t)
+	_mutes.visible = not ids.is_empty()

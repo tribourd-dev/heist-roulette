@@ -48,6 +48,10 @@ msgstr ""
 msgid "%s: %s"
 msgstr ""
 
+#: scripts/gameplay/voice.gd
+msgid "((•)) Talking"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "(host: hold E for the next job)"
 msgstr ""
@@ -1742,6 +1746,11 @@ msgstr ""
 msgid "Music"
 msgstr ""
 
+#: scripts/ui/pause_menu.gd
+#, c-format
+msgid "Mute %s"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "My cousin says this place got robbed once."
 msgstr ""
@@ -2065,6 +2074,10 @@ msgstr ""
 msgid "Player %d left"
 msgstr ""
 
+#: scripts/ui/settings_menu.gd
+msgid "Players near you hear you; walls muffle. Mute someone from the pause menu."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Please don't stand so close, I get jumpy."
 msgstr ""
@@ -2122,10 +2135,6 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Privacy"
-msgstr ""
-
-#: scripts/ui/settings_menu.gd
-msgid "Proximity voice arrives with M6 (#62)."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -3136,6 +3145,18 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Voice chat"
+msgstr ""
+
+#: scripts/gameplay/voice_rules.gd
+msgid "Voice chat: ready. You're heard by crew within 20 m."
+msgstr ""
+
+#: scripts/gameplay/voice_rules.gd
+msgid "Voice needs Steam: start Steam, then host or join through Steam."
+msgstr ""
+
+#: scripts/gameplay/voice_rules.gd
+msgid "Voice needs Steam: this is a LAN game, so voice is off."
 msgstr ""
 
 #: scripts/levels/level.gd

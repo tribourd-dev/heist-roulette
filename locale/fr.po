@@ -40,6 +40,9 @@ msgstr ""
 msgid "%s: %s"
 msgstr "%s : %s"
 
+msgid "((•)) Talking"
+msgstr ""
+
 msgid "(host: hold E for the next job)"
 msgstr "(hôte : maintenir E pour le casse suivant)"
 
@@ -1318,6 +1321,10 @@ msgstr ""
 msgid "Music"
 msgstr "Musique"
 
+#, c-format
+msgid "Mute %s"
+msgstr ""
+
 msgid "My cousin says this place got robbed once."
 msgstr ""
 
@@ -1561,6 +1568,9 @@ msgstr "Le joueur %d a rejoint"
 msgid "Player %d left"
 msgstr "Le joueur %d est parti"
 
+msgid "Players near you hear you; walls muffle. Mute someone from the pause menu."
+msgstr ""
+
 msgid "Please don't stand so close, I get jumpy."
 msgstr ""
 
@@ -1605,9 +1615,6 @@ msgstr ""
 
 msgid "Privacy"
 msgstr "Confidentialité"
-
-msgid "Proximity voice arrives with M6 (#62)."
-msgstr "Le chat vocal de proximité arrive avec la M6 (#62)."
 
 msgid "Pseudo (testing)"
 msgstr "Pseudo (test)"
@@ -2369,6 +2376,15 @@ msgstr "Voix"
 
 msgid "Voice chat"
 msgstr "Chat vocal"
+
+msgid "Voice chat: ready. You're heard by crew within 20 m."
+msgstr ""
+
+msgid "Voice needs Steam: start Steam, then host or join through Steam."
+msgstr ""
+
+msgid "Voice needs Steam: this is a LAN game, so voice is off."
+msgstr ""
 
 msgid "WAYS IN"
 msgstr ""

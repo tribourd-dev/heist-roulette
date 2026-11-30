@@ -40,6 +40,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 | `tools/test.sh` | GUT unit tests (`tests/unit/`), headless. |
 | `tools/smoke_test.sh` | Headless host + bot client; checks they connect and sync. Logs go to `.smoke/`. |
 | `tools/session_check.sh` | Headless session rules: a mid-heist joiner spectates (no body, no role); a client dropping mid-heist doesn't break the host; after Play again on a new layout a client's guards keep moving. Logs go to `.smoke/session/`. |
+| `tools/voice_check.sh` | Headless voice path over ENet with the test tone: host, player and a mid-heist spectator hear the right people (players never hear spectators). Logs go to `.smoke/voice/`. Not part of `check.sh`. |
 | `tools/check_assets.sh` | Asset folders, names and Git LFS under `assets/` (see ROADMAP §4). Part of `check.sh`. |
 | `tools/check_audio.sh` | Loudness of audio files vs the audio spec's targets (needs ffmpeg; warns only). |
 | `python3 tools/i18n/extract.py` | Collect player-facing text into `locale/` (run after adding text; `--check` is part of `check.sh`). See `docs/localisation.md`. |
@@ -92,6 +93,8 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--steam` | (with `--host`) Host online: create a friends-only Steam lobby (prints `[steam] lobby=<id>`) |
 | `--join-lobby=ID` | Join a Steam lobby by id (use the id the host printed) |
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
+| `--open-mic` | Voice chat is always on (no push-to-talk), whatever the setting says |
+| `--voice-test` | Voice chat sends a quiet test tone instead of your microphone, on any transport (LAN too), so the voice path can be checked without Steam (implies open mic; debug builds only). `tools/voice_check.sh` uses it |
 | `--telemetry` | Start crash reporting / stats in a dev build, using the `SENTRY_DSN` environment variable (see `docs/privacy.md`) |
 | `--crash-test` | With `--telemetry`: send one test error to Sentry at start-up and print its id |
 | `--native-crash-test` | With `--telemetry`: crash the engine 2 s after start-up, to check native crash reports and their debug symbols in Sentry |

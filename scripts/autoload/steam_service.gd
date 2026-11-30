@@ -236,6 +236,67 @@ func accept_session(steam_id: int) -> void:
 		_steam.acceptSessionWithUser(steam_id)
 
 
+# --- Voice (Steam Voice; used by voice.gd, #127/#62) ----------------------------------------
+
+## EVoiceResult values we look at.
+const VOICE_OK := 0
+const VOICE_NO_DATA := 3
+const VOICE_BUFFER_TOO_SMALL := 4
+
+var _recording := false
+
+
+## Start or stop the microphone. Steam does the noise suppression and gain.
+## Also tells Steam we're talking in game, so its own friends-chat voice stays out.
+func set_voice_recording(on: bool) -> void:
+	if on == _recording or not ensure_init():
+		return
+	_recording = on
+	if on:
+		_steam.startVoiceRecording()
+	else:
+		_steam.stopVoiceRecording()
+	_steam.setInGameVoiceSpeaking(_steam.getSteamID(), on)
+
+
+func is_recording() -> bool:
+	return _recording
+
+
+## The compressed voice captured since the last call (empty if none).
+func read_voice(max_bytes: int) -> PackedByteArray:
+	if not ensure_init():
+		return PackedByteArray()
+	var r: Dictionary = _steam.getVoice(max_bytes)
+	if int(r.get("result", -1)) != VOICE_OK:
+		return PackedByteArray()
+	var buf: PackedByteArray = r.get("buffer", PackedByteArray())
+	return buf.slice(0, int(r.get("size", buf.size())))
+
+
+## The sample rate Steam's decoder works best at (0 without Steam).
+func voice_sample_rate() -> int:
+	return int(_steam.getVoiceOptimalSampleRate()) if ensure_init() else 0
+
+
+## Decompress a voice packet to 16-bit mono PCM at `rate` (empty on failure).
+## Grows the output buffer once if Steam says it's too small.
+func decompress_voice(data: PackedByteArray, rate: int) -> PackedByteArray:
+	if data.is_empty() or not ensure_init():
+		return PackedByteArray()
+	var size := maxi(rate, 11025)  # half a second of 16-bit audio
+	for _attempt in 2:
+		var r: Dictionary = _steam.decompressVoice(data, rate, size)
+		var result := int(r.get("result", -1))
+		if result == VOICE_OK:
+			var pcm: PackedByteArray = r.get("uncompressed", PackedByteArray())
+			return pcm.slice(0, int(r.get("size", pcm.size())))
+		if result != VOICE_BUFFER_TOO_SMALL:
+			break
+		size *= 4
+	return PackedByteArray()
+
+
 # --- Steam callbacks ------------------------------------------------------------------------
 
 func _on_session_request(steam_id: int) -> void:
