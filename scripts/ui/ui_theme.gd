@@ -34,6 +34,21 @@ static func box(bg: Color, border := Color(0, 0, 0, 0), border_w := 0, radius :=
 	return s
 
 
+## The height of `label`'s text wrapped to `width` at `font_size` (px), as the
+## label itself lays it out (its theme, line spacing and wrap mode). Leaves the
+## label at that width and size; the caller places it.
+static func wrapped_height(label: Label, width: float, font_size: int) -> float:
+	if label.text == "":
+		return 0.0
+	var clip := label.clip_text
+	label.clip_text = false
+	label.add_theme_font_size_override("font_size", font_size)
+	label.size = Vector2(width, label.size.y)
+	var h := label.get_minimum_size().y
+	label.clip_text = clip
+	return h
+
+
 static func build() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = FONT_SIZE

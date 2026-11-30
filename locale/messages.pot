@@ -816,6 +816,11 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 #, c-format
+msgid "Difficulty: %s"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
 msgid "Difficulty: %s → %s"
 msgstr ""
 
@@ -1180,6 +1185,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "Front doors: straight for the cage"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "Full brief at the van"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -2030,16 +2039,6 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Layout %s (mirrored)"
-msgstr ""
-
-#: scripts/gameplay/heist.gd
-#, c-format
-msgid "Layout %s (mirrored) · %s"
-msgstr ""
-
-#: scripts/gameplay/heist.gd
-#, c-format
-msgid "Layout %s · %s"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -3043,8 +3042,7 @@ msgid "STAFF — the owner never leaves the yacht, and knows the safe"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
-#, c-format
-msgid "STAGING — %d/%d crew at the van"
+msgid "STAGING — the crew gathers at the van"
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -4319,6 +4317,11 @@ msgstr ""
 
 #: scripts/gameplay/pings.gd
 msgid "Way in"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "Ways in: %d — full brief at the van"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd

@@ -9,7 +9,7 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 class FakePlayer extends Node3D:
 	var gait := 0
 	var net_position := Vector3.ZERO
-	func respawn(pos: Vector3) -> void:
+	func respawn(pos: Vector3, _yaw := 0.0) -> void:
 		global_position = pos
 
 

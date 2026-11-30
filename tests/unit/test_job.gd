@@ -6,7 +6,7 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
 
 class FakePlayer extends Node3D:
-	func respawn(pos: Vector3) -> void:
+	func respawn(pos: Vector3, _yaw := 0.0) -> void:
 		global_position = pos
 
 
@@ -126,7 +126,7 @@ func test_stat_and_result_lines() -> void:
 # --- Final review fixes ---
 
 func test_staging_banner_shows_the_job_line_unpacked() -> void:
-	var text: String = HeistScript.staging_banner(1, 4, true, heist.brief())
+	var text: String = HeistScript.staging_banner(true, heist.job_brief_line(), heist.ways_in_count())
 	assert_string_contains(text, "MAIN JOB: The marked deposit box, the basement deposit annex")
 	assert_false(text.contains("%s"), "no raw placeholders")
 	assert_false(text.contains(String.chr(0x1f)), "no packing separators")

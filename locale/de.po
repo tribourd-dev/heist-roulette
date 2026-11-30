@@ -610,6 +610,10 @@ msgid "Did you see the game last night?"
 msgstr ""
 
 #, c-format
+msgid "Difficulty: %s"
+msgstr ""
+
+#, c-format
 msgid "Difficulty: %s → %s"
 msgstr "Schwierigkeit: %s → %s"
 
@@ -884,6 +888,9 @@ msgid "Front doors, through the party"
 msgstr ""
 
 msgid "Front doors: straight for the cage"
+msgstr ""
+
+msgid "Full brief at the van"
 msgstr ""
 
 msgid "Fullscreen"
@@ -1526,14 +1533,6 @@ msgstr "Layout %s"
 #, c-format
 msgid "Layout %s (mirrored)"
 msgstr "Layout %s (gespiegelt)"
-
-#, c-format
-msgid "Layout %s (mirrored) · %s"
-msgstr "Layout %s (gespiegelt) · %s"
-
-#, c-format
-msgid "Layout %s · %s"
-msgstr "Layout %s · %s"
 
 msgid "Leave a body where a guard will find it."
 msgstr ""
@@ -2286,9 +2285,8 @@ msgstr "PERSONAL — ein Kassierer am Schalter"
 msgid "STAFF — the owner never leaves the yacht, and knows the safe"
 msgstr ""
 
-#, c-format
-msgid "STAGING — %d/%d crew at the van"
-msgstr "VORBEREITUNG — %d/%d Crew am Transporter"
+msgid "STAGING — the crew gathers at the van"
+msgstr ""
 
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr "UNAUFFÄLLIG — bleib außer Sicht von Wachen und Kameras"
@@ -3242,6 +3240,10 @@ msgstr ""
 msgid "Way in"
 msgstr ""
 
+#, c-format
+msgid "Ways in: %d — full brief at the van"
+msgstr ""
+
 msgid "We work days."
 msgstr ""
 
@@ -3706,3 +3708,12 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
+
+#~ msgid "Layout %s (mirrored) · %s"
+#~ msgstr "Layout %s (gespiegelt) · %s"
+
+#~ msgid "Layout %s · %s"
+#~ msgstr "Layout %s · %s"
+
+#~ msgid "STAGING — %d/%d crew at the van"
+#~ msgstr "VORBEREITUNG — %d/%d Crew am Transporter"
