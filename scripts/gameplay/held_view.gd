@@ -13,6 +13,10 @@ extends Node3D
 ## `aiming` set they move to the centre with the sight on the crosshair (still
 ## inside the capsule). They sway behind your turns, bob with your steps, and
 ## kick() on a shot. The maths is static so tests can check it without a scene.
+##
+## Hands (#69): FpHands puts gloved fists on the item's grips. Using something
+## (holding E: `using`) jiggles the item and the hands; dropping lowers them out
+## of view and throwing flicks them forward instead of the item just vanishing.
 
 ## Where the item sits at the default FOV, in camera space (metres): right,
 ## down, forward. At other FOVs it keeps its place on screen at the same distance.
@@ -50,8 +54,23 @@ const KICK_BACK := 0.045
 const KICK_UP := 14.0
 const KICK_RECOVER := 14.0
 
+## Seconds the hands take to drop or throw an item out of view.
+const RELEASE_TIME := 0.18
+## The use jiggle: metres of shake while holding E on something.
+const USE_SHAKE := 0.004
+## The release motions: a drop sinks out of view; a throw pushes a little and
+## flicks forward (degrees), staying inside the capsule.
+const DROP_MOVE := Vector3(0.0, -0.16, 0.02)
+const THROW_MOVE := Vector3(0.0, 0.02, -0.06)
+const THROW_TURN := 35.0
+
 var heist: Node
 var peer := 0
+## Set by the player each frame: holding E on something (the hold gauge runs).
+var using := false
+var hands: FpHands
+var _use_t := 0.0
+var _item_ref: WeakRef = null  # what we last held: was it dropped or thrown?
 ## Set by the player each frame: aiming down sights, and how fast we're moving.
 var aiming := false
 var speed := 0.0
@@ -68,6 +87,8 @@ var _rest := OFFSET
 func _ready() -> void:
 	name = "HeldView"
 	position = OFFSET
+	hands = FpHands.new()
+	add_child(hands)
 
 
 ## OFFSET moved for a camera of vertical `fov`: the same distance, the angles
@@ -142,17 +163,21 @@ func _process(delta: float) -> void:
 	var id := held_model_id()
 	if id != _shown:
 		var item = heist.carried_item(peer) if id != "" else null
+		_release(_thrown())
 		_show(id, item.model_material() if item != null and item.has_method("model_material") else null)
+		_item_ref = weakref(item) if item != null else null
+	_use_t = _use_t + delta if using and _model != null else 0.0
 	var cam := get_parent() as Camera3D
 	var weapon := is_weapon()
 	var base := WEAPON_OFFSET if weapon else OFFSET
 	_rest = offset_for(cam.fov, base) if cam != null else base
 	if _model != null and _raise < 1.0:
 		_raise = minf(1.0, _raise + delta / RAISE_TIME)
-	var drop := Vector3(0.0, -0.12 * (1.0 - _raise) * (1.0 - _raise), 0.0)
+	var drop := Vector3(0.0, -0.12 * (1.0 - _raise) * (1.0 - _raise), 0.0) + use_shake(_use_t)
 	if not weapon:
 		_aim = 0.0
 		position = _rest + drop
+		hands.follow(0.0)
 		return
 	_aim = aim_step(_aim, aiming, delta)
 	_sway = sway_step(_sway, Vector2.ZERO, delta, _motion())
@@ -163,6 +188,7 @@ func _process(delta: float) -> void:
 	position = weapon_position(_rest, _aim, _sway, bob, _kick) + drop
 	var turn := WEAPON_TURN.lerp(AIM_TURN, ease_aim(_aim)) + Vector3(KICK_UP * _kick, 0.0, 0.0)
 	_model.rotation_degrees = turn
+	hands.follow(_aim)
 
 
 ## The model id (ItemModels.FILES key) of what `peer` carries, or "" for nothing
@@ -185,6 +211,7 @@ func _show(id: String, material: Material = null) -> void:
 	if _model != null:
 		_model.queue_free()
 		_model = null
+	hands.hide_all()
 	_shown = id
 	_aim = 0.0
 	_kick = 0.0
@@ -208,3 +235,45 @@ func _show(id: String, material: Material = null) -> void:
 	add_child(holder)
 	_model = holder
 	_raise = 0.0
+	hands.hold(holder, model, id, id in WEAPONS)
+
+
+## Pure: the use jiggle `t` seconds into holding E (zero when not using).
+static func use_shake(t: float) -> Vector3:
+	if t <= 0.0:
+		return Vector3.ZERO
+	return Vector3(sin(t * 41.0), cos(t * 33.0) * 0.6, sin(t * 27.0) * 0.8) * USE_SHAKE
+
+
+## Was what we held just thrown (not dropped)? Straight from "carried by us" to
+## "flying" can only be our throw (launch() sets both at once); `flying` is
+## synced, `thrown_by` is host-only, so this works on clients too.
+func _thrown() -> bool:
+	var item = _item_ref.get_ref() if _item_ref != null else null
+	return item != null and bool(item.get("flying"))
+
+
+## Lose the item with a motion instead of a cut: a copy of the item and the hands
+## drops out of view, or flicks forward for a throw, then goes.
+func _release(thrown: bool) -> void:
+	if _model == null or not hands.has_gloves():
+		return
+	var ghost := Node3D.new()
+	ghost.name = "Release"
+	ghost.transform = transform
+	get_parent().add_child(ghost)
+	for n: Node3D in [_model, hands.right, hands.left]:
+		if n.visible:
+			var copy := n.duplicate() as Node3D
+			ghost.add_child(copy)
+	var tw := ghost.create_tween()
+	if thrown:
+		# A short push and a forward flick (a turn, not a long move): it stays
+		# inside the capsule and off the crosshair.
+		tw.set_parallel(true)
+		tw.tween_property(ghost, "position", ghost.position + THROW_MOVE, RELEASE_TIME).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ghost, "rotation_degrees", Vector3(-THROW_TURN, 0.0, 0.0), RELEASE_TIME)
+		tw.set_parallel(false)
+	else:
+		tw.tween_property(ghost, "position", ghost.position + DROP_MOVE, RELEASE_TIME).set_ease(Tween.EASE_IN)
+	tw.tween_callback(ghost.queue_free)

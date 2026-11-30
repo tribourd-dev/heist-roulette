@@ -33,6 +33,7 @@ const FILES := {
 	"security_panel": "kit_security_panel.glb",
 	"safe": "kit_safe.glb",
 	"vault_door": "big_vault_door.glb",
+	"fp_glove": "fp_glove.glb",  # first-person hands (#69): a right glove, fingers up, knuckles +Z
 	# Locker masks (#282, worn via mask_models.gd): front +Z, pivot bottom centre.
 	"mask_plain": "mask_plain.glb",
 	"mask_clown": "mask_clown.glb",
