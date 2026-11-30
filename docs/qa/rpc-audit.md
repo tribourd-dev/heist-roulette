@@ -32,6 +32,7 @@ All of them share these properties:
 | `restraints.request_struggle_tap()` | — | the sender is held; **a token bucket: 15 taps a second, bursts of 4** (K15) |
 | `restraints.request_interact` | — | does nothing |
 | `tutorial.request_skip()` | — | `can_skip` (shown after `SKIP_AFTER`) |
+| `pings.request_ping(path, pos)` (#275) | a node path under the level (or ""), a point | the sender has a body (no spectators); one ping per 0.5 s per peer; the path stays inside the level (no `..` or absolute paths, ≤ 128 chars) and its node is near the point; the point within 60 m and in the sender's line of sight (standing or crouched eye); the host classifies the target itself |
 
 ## Host-timed holds (K15)
 

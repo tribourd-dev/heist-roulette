@@ -121,6 +121,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--start-heist` | (host) Skip staging: start the heist as soon as you're hosting |
 | `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |
 | `--restart-after=SECONDS` | (host) Press Play again on a fresh layout that long after hosting, and start the new heist 3 s later (checks clients follow a new layout) |
+| `--dev-ping-after=SECONDS` | Once in a heist, ping the floor a few metres ahead after that long (headless ping check in `tools/session_check.sh`, #275) |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
 | `--dev-stealth-run` | (host) Scripted stealth run on the bank: laptop → panel, silent takedown of a guard, tie and drag him, bolt cutters → pay phone, lockpicks → a cash drawer → van (implies `--start-heist`). Ends `done: … alarm=false`, then a restart for the weapons: hold-up, taser, warning shot, taser on a chasing guard |
 | `--dev-tools-run` | (host) Scripted run: lockpicks → office door, laptop → panel, drill → vault, restart, then the teller opens the vault (implies `--start-heist`). With `--level=jewelry`: bolt cutters → gate, glass cutter → case, lockpicks, laptop, drill → safe, restart, the manager opens the safe, a smashed case |

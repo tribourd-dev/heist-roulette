@@ -61,7 +61,7 @@ const CHOICES := {
 const BUSES := {"master": "Master", "sfx": "SFX", "music": "Music", "voice": "Voice"}  # i18n-ignore
 ## Actions the player can rebind (keyboard/mouse), in menu order.
 const REBINDABLE: Array[String] = ["move_up", "move_down", "move_left", "move_right", "sprint", "jump",
-	"interact", "take", "drop", "throw", "takedown", "aim", "fire", "mask", "crouch", "toggle_secret", "voice_talk"]
+	"interact", "take", "drop", "throw", "takedown", "aim", "fire", "mask", "crouch", "toggle_secret", "voice_talk", "ping"]
 ## Gamepad defaults: action -> [JoyButton] or [axis, direction].
 const GAMEPAD := {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -75,6 +75,7 @@ const GAMEPAD := {
 	# so the lines cycle on D-pad left only (the wheel goes both ways).
 	"aim": [JOY_AXIS_TRIGGER_LEFT, 1.0], "fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
 	"line_next": [JOY_BUTTON_DPAD_LEFT],
+	"ping": [JOY_BUTTON_DPAD_DOWN],  # mark it for the crew (#275); in the tutorial it also skips a skippable step
 }
 
 ## The profile to read/write (the Profile autoload; tests set their own).

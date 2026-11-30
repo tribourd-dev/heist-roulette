@@ -100,6 +100,28 @@ else
 fi
 no_errors "$out/c_host.log" "$out/c_client.log" && pass "C: no script errors" || fail "C: script errors"
 
+# --- D. Ping reaches everyone ------------------------------------------------------------
+run "$out/d_host.log" --host --start-heist-in=4 --saboteur=none --quit-after=14 &
+host_pid=$!
+sleep 1.5
+run "$out/d_c1.log" --join --start-at=-2,2.5 --dev-ping-after=2 --quit-after=12 &
+c1_pid=$!
+sleep 0.5
+run "$out/d_c2.log" --join --start-at=-1,2.5 --quit-after=12
+wait "$c1_pid" "$host_pid"
+p1="$(client_id "$out/d_c1.log")"
+if [[ -n "$p1" ]] && grep -q "\[ping\] me=1 from=$p1 " "$out/d_host.log"; then
+	pass "the host got client $p1's ping"
+else
+	fail "the host never logged client ${p1:-?}'s ping"
+fi
+if [[ -n "$p1" ]] && grep -qE "\[ping\] me=[0-9]+ from=$p1 " "$out/d_c2.log"; then
+	pass "the other client saw it too"
+else
+	fail "the other client never saw the ping"
+fi
+no_errors "$out/d_host.log" "$out/d_c1.log" "$out/d_c2.log" && pass "D: no script errors" || fail "D: script errors"
+
 if [[ $failed -ne 0 ]]; then
 	for f in "$out"/*.log; do echo "===== $(basename "$f") ====="; cat "$f"; done
 	echo "SESSION CHECK FAILED"

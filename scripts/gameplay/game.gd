@@ -59,6 +59,10 @@ func _ready() -> void:
 	_spectator_cam.players_root = _players
 	_role_card.collapsed.connect(_hud.reveal_secret)
 	add_child(HudDeclutter.new())  # tracks which keys were used (#278)
+	var pings := Pings.new()  # ping / mark (#275): same path on every peer
+	pings.name = "Pings"
+	add_child(pings)
+	_hud.add_child(PingMarker.new())
 	Network.apply_dev_args()
 	if Network.dev_perf > 0.0:
 		PerfProbe.start(self, Network.dev_perf)  # (#97)

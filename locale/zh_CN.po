@@ -37,6 +37,10 @@ msgid "%s (grabbed)"
 msgstr "%s（被抓住）"
 
 #, c-format
+msgid "%s · %d m"
+msgstr ""
+
+#, c-format
 msgid "%s. And they still won't pay overtime."
 msgstr ""
 
@@ -344,6 +348,9 @@ msgid "CREW WINS"
 msgstr "团伙获胜"
 
 msgid "Calm — sees a crime, goes and tells a guard"
+msgstr ""
+
+msgid "Camera"
 msgstr ""
 
 #, c-format
@@ -949,6 +956,9 @@ msgid "Glass cutter"
 msgstr "玻璃切割器"
 
 msgid "Globe"
+msgstr ""
+
+msgid "Go here"
 msgstr ""
 
 msgid "Go, go, go!"
@@ -3000,6 +3010,9 @@ msgstr "一次行动中绑住 3 个人。"
 msgid "Till"
 msgstr ""
 
+msgid "Tool"
+msgstr ""
+
 msgid "Tool skins"
 msgstr "工具皮肤"
 
@@ -3224,6 +3237,9 @@ msgid "Watches"
 msgstr ""
 
 msgid "Watchman"
+msgstr ""
+
+msgid "Way in"
 msgstr ""
 
 msgid "We work days."

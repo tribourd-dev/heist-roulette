@@ -23,6 +23,7 @@ const DEFS := {
 	"held_items": {"timeout": 180.0, "about": "Bank van rack: the generated tool models on the rack, then each tool taken in turn shows in the corner of the view (#262)"},  # i18n-ignore
 	"holdup_lines": {"timeout": 150.0, "about": "Bank: pistol from the van, aim down sights (RMB), pick hold-up lines with the wheel and number keys and say them with F; a crowd line; walk with me; then the taser aimed and fired with LMB (#267)"},  # i18n-ignore
 	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
+	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -64,6 +65,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _random_input(r)
 		"heist_start_hud":
 			await _heist_start_hud(r)
+		"ping":
+			await _ping(r)
 		"held_items":
 			await _held_items(r)
 		"holdup_lines":
@@ -897,6 +900,49 @@ static func _heist_start_hud(r: ScenarioRunner) -> void:
 	r.check("Tab shows it again", true, hud.is_secret_visible())
 	var back := await r.wait_for(func() -> bool: return card.is_showing(), 0.5)
 	r.check("...and recalls the card", true, back)
+
+
+static func _ping(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	var h := r.heist()
+	var pings: Node = r.get_tree().get_first_node_in_group("pings")
+	var me := r.player()
+	# The guard nearest the van, and a clear spot 5 m from him (the host's own
+	# player: it may stand anywhere).
+	var guard: Node3D = null
+	for g: Node3D in h.level.guards:
+		if guard == null or g.global_position.distance_to(me.global_position) < guard.global_position.distance_to(me.global_position):
+			guard = g
+	if not r.check("the bank has a guard", true, guard != null):
+		return
+	var space := me.get_world_3d().direct_space_state
+	var placed := false
+	for i in 16:
+		var off := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0) * 5.0
+		var spot := guard.global_position + off
+		var q := PhysicsRayQueryParameters3D.create(spot + Vector3(0, 1.4, 0), guard.global_position + Vector3(0, 1.4, 0), DoorSwing.SIGHT_MASK)
+		q.exclude = [me.get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or hit.collider == guard:
+			me.global_position = Vector3(spot.x, guard.global_position.y + 0.1, spot.z)
+			placed = true
+			break
+	if not r.check("found a clear spot 5 m from the guard", true, placed):
+		return
+	await r.wait(0.5)
+	await r.aim_at(guard.global_position + Vector3(0, 1.2, 0))
+	await r.tap("ping")
+	var got := await r.wait_for(func() -> bool: return pings.live.any(func(p: Dictionary) -> bool: return p.kind == "guard"), 2.0)
+	r.check("a guard ping (MMB at the guard)", true, got)
+	await r.shot("ping_guard")
+	await r.look(PI, 0.0)  # turn round: the guard is behind you
+	await r.wait(0.3)
+	await r.shot("ping_offscreen")
+	var faded := await r.wait_for(func() -> bool: return pings.live.is_empty(), Pings.LIFE_S + 1.0)
+	r.check("the ping fades within 8 s", true, faded)
 
 
 static func _pause_settings(r: ScenarioRunner) -> void:
