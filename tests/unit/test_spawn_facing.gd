@@ -11,8 +11,8 @@ const PLAYER_R := 0.4
 const PLAYER_H := 1.8
 const GAP := 0.4
 const VAN_CENTRE := Vector3(0, 0, 10)
-## The tool rack's middle (heist.gd RACK_X / RACK_Z0 rows).
-const RACK_MID := Vector3(-2.35, 0, 6.9)
+## The tool rack's middle (heist.gd rack_rect(): two rows, x -3.7..-2.3, z 5.1..8.6).
+const RACK_MID := Vector3(-3.0, 0, 6.85)
 
 
 func _build(id: String, layout_seed: int) -> Node:
@@ -43,6 +43,18 @@ func test_spawns_face_the_van() -> void:
 		var yaw: float = HeistScript.spawn_yaw(i)
 		assert_lt(_off_facing(yaw, sp, VAN_CENTRE), 30.0, "spawn %s faces the van" % sp)
 		assert_lt(_off_facing(yaw, sp, RACK_MID), 50.0, "spawn %s has the tool rack in view" % sp)
+
+
+func test_rack_mid_matches_the_rack() -> void:
+	var r: Rect2 = HeistScript.rack_rect()
+	assert_almost_eq(RACK_MID.x, r.get_center().x, 0.01)
+	assert_almost_eq(RACK_MID.z, r.get_center().y, 0.01)
+
+
+func test_spawns_clear_of_the_rack() -> void:
+	var r: Rect2 = HeistScript.rack_rect().grow(PLAYER_R + GAP)
+	for sp: Vector3 in HeistScript.SPAWN_POINTS:
+		assert_false(r.has_point(Vector2(sp.x, sp.z)), "spawn %s is clear of the tool rack" % sp)
 
 
 func test_spawn_data_carries_the_facing() -> void:

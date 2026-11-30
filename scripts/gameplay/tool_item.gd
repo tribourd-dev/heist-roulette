@@ -46,6 +46,7 @@ func _process(delta: float) -> void:
 	if is_consumable():
 		visible = charges > 0
 	_hold_weapon()
+	_update_tag()
 	if _mat == null:
 		return
 	var mine := carried_by != 0 and carried_by == multiplayer.get_unique_id()
@@ -55,14 +56,31 @@ func _process(delta: float) -> void:
 	apply_skin(look)
 
 
+## The name label floats over a tool only while the local player aims at it
+## (the HUD prompt names it too): thirteen labels on the rack overlapped.
+func _update_tag() -> void:
+	if _tag == null:
+		return
+	_tag.visible = carried_by == 0 and is_aimed_at_by(_local_player())
+
+
+## Is `p` (a player, or null) aiming at this tool right now?
+func is_aimed_at_by(p: Node) -> bool:
+	return p != null and p.get("aim_target") == "item:" + name
+
+
+func _local_player() -> Node:
+	if heist == null or heist.players_root == null or multiplayer.multiplayer_peer == null:
+		return null
+	return heist.players_root.get_node_or_null(str(multiplayer.get_unique_id()))
+
+
 ## Weapons (#267) are held in the right hand, pointing where the carrier
 ## faces, raised to eye level along their view while they aim (synced
 ## `aiming`). The carrier's own copy only casts a shadow: they see HeldView.
 func _hold_weapon() -> void:
 	if not tool_id in Weapons.WEAPON_IDS or heist == null:
 		return
-	if _tag != null:
-		_tag.visible = carried_by == 0
 	# Held in front of the face, its pick-up sphere would catch the carrier's
 	# own interact ray (and anyone's aim): off while carried.
 	for c in get_children():
@@ -163,7 +181,8 @@ func _build_visual() -> void:
 	tag.text = Tools.name_of(tool_id)
 	tag.font_size = 32
 	tag.outline_size = 8
-	tag.visibility_range_end = 4.0  # only up close: ten labels at once are unreadable
+	tag.visibility_range_end = 4.0
+	tag.visible = false  # shown only while you aim at it (_update_tag): a rack of labels is a jumble
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.position.y = top
 	add_child(tag)

@@ -68,10 +68,33 @@ const CONFIRM_DECAY := 0.5
 const WARN_HOLD := 0.5
 ## Host: he has shouted for this sighting (cleared once suspicion < WARN_HOLD).
 var _warned := false
-## Host: seconds he's been looking at a body (bodies alarm after BODY_TIME, their own clock).
+## Host: seconds he's been looking at a body (he notices it after BODY_TIME, its own clock).
 var _body_t := 0.0
-## Seconds of looking at someone out cold or tied before the alarm (÷ difficulty).
+## Seconds of looking at someone out cold or tied before he notices (÷ difficulty).
+## Then, like a sighting, he warns ("!?") and walks over: the alarm only goes off
+## once his body warning fills (CONFIRM_TIME ÷ difficulty) with the body in view.
 const BODY_TIME := 0.6
+## Host: 0..1, the warning about a body. Its own clock, so a recent warning about
+## a player doesn't make a body an instant alarm; shown through `warning`.
+var _body_warn := 0.0
+## Host: he has shouted about this body (cleared once he calms below WARN_HOLD).
+var _body_warned := false
+## Host: where he last saw a body (Vector3 or null): dragged out of sight, he searches there.
+var _body_seen_at = null
+## How close he walks to a body before stopping to stare at it.
+const BODY_APPROACH := 1.8
+## Seconds a warned guard keeps heading for a body he lost sight of (rounding a
+## counter on the way) before his warning starts to fade and he searches.
+const BODY_GRACE := 1.0
+var _body_lost_t := 0.0
+## Host: 0..1, how suspicious the body has made him (the "?" while he notices it).
+var _body_sus := 0.0
+## Host: while a body has him on edge, `suspicion` and `warning` (synced, what
+## everyone sees) show the larger of the body's and the crew sighting's; the
+## crew sighting keeps its own values here, so a body never gives it a head start.
+var _body_shown := false
+var _own_sus := 0.0
+var _own_warn := 0.0
 var alerted := false
 ## Host -> clients: where the guard is. Clients render through NetInterp (#60).
 var net_position := Vector3.ZERO
@@ -94,7 +117,11 @@ var down_left := 0.0
 var tied := false
 const WAKE_ALARM_TEXT := "A guard came round and called it in!"
 const UNTIED_ALARM_TEXT := "An untied guard raised the alarm!"
-const BODY_ALARM_TEXT := "A guard found someone tied up!"
+## Bodies (#185): what the alarm says, by what he found.
+const BODY_OUT_COLD_ALARM_TEXT := "A guard found someone napping on the floor and called it in!"
+const BODY_TIED_ALARM_TEXT := "A guard found someone tied up like a parcel and called it in!"
+## Someone held up at gunpoint (#267) is out of the game too, but not out cold.
+const BODY_HANDS_UP_ALARM_TEXT := "A guard found someone surrendering to nobody in particular and called it in!"
 const HELD_UP_ALARM_TEXT := "A guard you held up raised the alarm!"
 ## Weapons: held up at gunpoint (hands up, out of the game like out cold). Synced.
 var surrendered := false
@@ -255,7 +282,7 @@ func reset() -> void:
 	suspicion = 0.0
 	warning = 0.0
 	_warned = false
-	_body_t = 0.0
+	_clear_body_warning()
 	alerted = false
 	_wp = 0
 	_investigate_point = null
@@ -299,6 +326,7 @@ func knock_out(seconds: float) -> void:
 	end_chat()
 	suspicion = 0.0
 	warning = 0.0
+	_clear_body_warning()
 	velocity = Vector3.ZERO
 	_investigate_point = null
 	searching = false
@@ -375,16 +403,61 @@ static func body_time(detect: float, rail: bool) -> float:
 	return BODY_TIME / detect * (4.0 if rail else 1.0)
 
 
+## What he found in `body`: "tied" (a guard or a customer), "hands_up" (held up
+## at gunpoint: hands up or on the floor) or "out" (out cold: knocked out, tased). Pure.
+static func body_kind(body: Node3D) -> String:
+	if body.get("tied") == true or (body is Civilian and (body as Civilian).cstate == Civilian.CState.TIED):
+		return "tied"
+	if body.get("surrendered") == true:
+		return "hands_up"  # a customer or a guard held up at gunpoint
+	return "out"
+
+
+## The alarm text for finding `body`, by body_kind(). Pure.
+static func body_alarm_text(body: Node3D) -> String:
+	match body_kind(body):
+		"tied":
+			return BODY_TIED_ALARM_TEXT
+		"hands_up":
+			return BODY_HANDS_UP_ALARM_TEXT
+	return BODY_OUT_COLD_ALARM_TEXT
+
+
+## The body warning after `delta` with no body in view: it fades (no hold, unlike
+## a sighting: the crew dragged it away, he goes to look where it was). Pure.
+static func body_warning_after_unseen(w: float, delta: float) -> float:
+	return maxf(0.0, w - delta * CONFIRM_DECAY)
+
+
+## Host: forget any body he was looking at.
+func _clear_body_warning() -> void:
+	_body_t = 0.0
+	_body_warn = 0.0
+	_body_warned = false
+	_body_seen_at = null
+	_body_lost_t = 0.0
+	_body_sus = 0.0
+	_body_shown = false
+
+
 ## How fast the warning fills while he keeps you in sight (per second). Pure.
 static func confirm_rate(detect: float, rail: bool) -> float:
 	return (1.0 / CONFIRM_TIME) * detect * (0.5 if rail else 1.0)
 
 
 ## Host: the warning shout, over his head and in the captions (NpcTalk).
-func _warn(trespass: bool) -> void:
+## `body`: he found someone instead of the crew, a body_kind() ("out", "tied", "hands_up").
+func _warn(trespass: bool, body := "") -> void:
 	var lines: Array = NpcLines.GUARD_WARN_TRESPASS if trespass else NpcLines.GUARD_WARN
+	match body:
+		"tied":
+			lines = NpcLines.GUARD_WARN_TIED
+		"hands_up":
+			lines = NpcLines.GUARD_WARN_HANDS_UP
+		"out":
+			lines = NpcLines.GUARD_WARN_OUT_COLD
 	var line: String = lines[absi(hash(name + str(Time.get_ticks_msec()))) % lines.size()]
-	heist.heist_event.emit("guard_warning", {"guard": str(name), "trespass": trespass})
+	heist.heist_event.emit("guard_warning", {"guard": str(name), "trespass": trespass, "body": body})
 	var talk = heist.get_node_or_null("NpcTalk")
 	if talk != null:
 		talk.say(self, I18n.pack(line), 2.5)
@@ -565,6 +638,7 @@ func _physics_process(delta: float) -> void:
 	if alerted:
 		warning = 0.0  # the warning's done its job (or a chase is on)
 		_warned = false
+		_clear_body_warning()
 	if alerted and searching:
 		searching = false  # the alarm turns any search into a chase
 		_investigate_point = null
@@ -584,38 +658,13 @@ func _physics_process(delta: float) -> void:
 
 
 func _patrol(delta: float, free_players: Array[Node3D]) -> void:
+	if _body_shown:  # the crew sighting runs on its own values (see _show_body)
+		suspicion = _own_sus
+		warning = _own_warn
 	var seen := _visible_player(free_players)
 	if seen:
-		var close := global_position.distance_to(seen.global_position) < 4.0
-		var factor: float = heist.spot_factor(seen)  # casing: unmasked trespassers, half as fast
-		var focus: float = heist.guard_focus() if heist.has_method("guard_focus") else 1.0  # shift change (#207)
-		var detect := float(Difficulty.value(Difficulty.of(heist), "detect"))
-		var rate := (NOTICE_CLOSE if close else NOTICE_FAR) * detect * factor * focus
-		if on_rail:
-			rate = RAIL_RATE * factor
-		var distracted := chat_left > 0.0
-		rate = noticing_rate(rate, distracted)
-		suspicion = minf(1.0, suspicion + delta * rate)
-		_last_seen = seen.global_position
-		if not on_rail and not _called and suspicion >= CALL_AT:
-			_called = true
-			call_nearby(seen.global_position)
-		if keeps_chatting(distracted, suspicion):
-			_face(_chat_face, delta)  # still talking, half an eye on you
-			velocity = Vector3.ZERO
-			return
-		if distracted:
-			end_chat()
-		_face(seen.global_position, delta)
-		velocity = Vector3.ZERO  # stops and stares
-		_stuck_for = 0.0
-		if suspicion >= 1.0:
-			if not _warned:
-				_warned = true
-				_warn(factor < 1.0)
-			warning = minf(1.0, warning + delta * confirm_rate(detect, on_rail))
-			if warning >= 1.0:
-				heist.raise_alarm("A guard spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen.name.to_int())
+		_step_sighting(seen, delta)
+		_show_body()
 		return
 	warning = warning_after_unseen(warning, suspicion, delta)  # out of sight: it fades once he calms
 	if suspicion < WARN_HOLD:
@@ -626,24 +675,41 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		_last_seen = null
 		if suspicion >= SEARCH_MIN:
 			search(lost)
-	# Bodies (#185): someone out cold or tied is as alarming as the crew up close.
+	# Bodies (#185): someone out cold, tied or held up. He notices (the "?"), warns
+	# ("!?") and walks over; the alarm only if the body stays in view while the
+	# warning fills. Drag it out of sight in that window (a takedown now is a loud
+	# one: he's on edge).
 	var body := _visible_body()
 	if body:
-		end_chat()  # a body ends any small talk
-		var bt := body_time(float(Difficulty.value(Difficulty.of(heist), "detect")), on_rail)
-		_body_t += delta
-		suspicion = maxf(suspicion, minf(1.0, _body_t / bt))  # the ? shows it
-		_face(body.global_position, delta)
-		velocity = Vector3.ZERO  # stops and stares
-		_stuck_for = 0.0
-		if _body_t >= bt:
-			heist.raise_alarm(BODY_ALARM_TEXT)
+		_step_body(body, delta)
+		_show_body()
+		return
+	if _body_warned and _body_seen_at != null and _body_lost_t < BODY_GRACE and not on_rail:
+		_body_lost_t += delta  # lost it rounding something on the way over: keep going a moment
+		var at: Vector3 = _body_seen_at
+		if _flat(global_position).distance_to(_flat(at)) > BODY_APPROACH:
+			_move_to(at, WALK_SPEED, delta)
+		else:
+			velocity = Vector3.ZERO
+		_show_body()
 		return
 	_body_t = 0.0
+	_body_sus = maxf(0.0, _body_sus - delta * 0.35)
+	_body_warn = body_warning_after_unseen(_body_warn, delta)
+	if _body_seen_at != null:
+		var where: Vector3 = _body_seen_at
+		_body_seen_at = null
+		if _body_warned:
+			print("[guard] %s lost sight of the body: searching where it was" % name)
+		if maxf(suspicion, _body_sus) >= SEARCH_MIN:
+			search(where)  # it was right there a moment ago...
+	if _body_sus < WARN_HOLD:
+		_body_warned = false
 
 	suspicion = maxf(0.0, suspicion - delta * 0.35)
 	if suspicion <= 0.05:
 		_called = false  # calmed down: a new sighting may call again
+	_show_body()
 	if _investigate_point != null:
 		end_chat()
 		_stuck_for = 0.0
@@ -668,6 +734,83 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	if _stuck_for >= STUCK_TIME:
 		_stuck_for = 0.0
 		_wp = (_wp + 1) % waypoints.size()
+
+
+## Host: he can see player `seen`: suspicion fills, then the warning, then the alarm.
+func _step_sighting(seen: Node3D, delta: float) -> void:
+	var close := global_position.distance_to(seen.global_position) < 4.0
+	var factor: float = heist.spot_factor(seen)  # casing: unmasked trespassers, half as fast
+	var focus: float = heist.guard_focus() if heist.has_method("guard_focus") else 1.0  # shift change (#207)
+	var detect := float(Difficulty.value(Difficulty.of(heist), "detect"))
+	var rate := (NOTICE_CLOSE if close else NOTICE_FAR) * detect * factor * focus
+	if on_rail:
+		rate = RAIL_RATE * factor
+	var distracted := chat_left > 0.0
+	rate = noticing_rate(rate, distracted)
+	suspicion = minf(1.0, suspicion + delta * rate)
+	_last_seen = seen.global_position
+	if not on_rail and not _called and suspicion >= CALL_AT:
+		_called = true
+		call_nearby(seen.global_position)
+	if keeps_chatting(distracted, suspicion):
+		_face(_chat_face, delta)  # still talking, half an eye on you
+		velocity = Vector3.ZERO
+		return
+	if distracted:
+		end_chat()
+	_face(seen.global_position, delta)
+	velocity = Vector3.ZERO  # stops and stares
+	_stuck_for = 0.0
+	if suspicion >= 1.0:
+		if not _warned:
+			_warned = true
+			_warn(factor < 1.0)
+		warning = minf(1.0, warning + delta * confirm_rate(detect, on_rail))
+		if warning >= 1.0:
+			heist.raise_alarm("A guard spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen.name.to_int())
+
+
+## Host: what everyone sees is the larger of the crew sighting (`suspicion`,
+## `warning` on entry) and the body's; the crew sighting's own values are kept
+## for the next frame. Called at the end of every _patrol path.
+func _show_body() -> void:
+	_body_shown = _body_sus > 0.0 or _body_warn > 0.0
+	if not _body_shown:
+		return
+	_own_sus = suspicion
+	_own_warn = warning
+	suspicion = maxf(suspicion, _body_sus)
+	warning = maxf(warning, _body_warn)
+
+
+## Host, patrolling: looking at `body` holds him (staring, then walking over);
+## raises the alarm once his body warning fills.
+func _step_body(body: Node3D, delta: float) -> void:
+	end_chat()  # a body ends any small talk
+	_body_seen_at = body.global_position
+	_body_lost_t = 0.0
+	var detect := float(Difficulty.value(Difficulty.of(heist), "detect"))
+	var bt := body_time(detect, on_rail)
+	_body_t += delta
+	_body_sus = maxf(_body_sus, minf(1.0, _body_t / bt))  # the ? shows it
+	_stuck_for = 0.0
+	if _body_t >= bt:
+		if not _body_warned:
+			_body_warned = true
+			var found := body_kind(body)
+			print("[guard] %s found %s (%s): warning, alarm in %.1f s if it stays in view" % [
+				name, body.name, found, 1.0 / confirm_rate(detect, on_rail)])
+			_warn(false, found)
+		_body_warn = minf(1.0, _body_warn + delta * confirm_rate(detect, on_rail))  # the "!?" over his head
+		if _body_warn >= 1.0:
+			heist.raise_alarm(body_alarm_text(body))
+			return
+		if not on_rail and _flat(global_position).distance_to(_flat(body.global_position)) > BODY_APPROACH:
+			_move_to(body.global_position, WALK_SPEED, delta)  # goes over for a closer look
+			_face(body.global_position, delta)
+			return
+	_face(body.global_position, delta)
+	velocity = Vector3.ZERO  # stops and stares
 
 
 ## The assault (#226): chase the nearest catchable player it can see; lose them

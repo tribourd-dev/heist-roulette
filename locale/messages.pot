@@ -111,7 +111,15 @@ msgid "A guard caught someone snooping!"
 msgstr ""
 
 #: scripts/gameplay/guard.gd
-msgid "A guard found someone tied up!"
+msgid "A guard found someone napping on the floor and called it in!"
+msgstr ""
+
+#: scripts/gameplay/guard.gd
+msgid "A guard found someone surrendering to nobody in particular and called it in!"
+msgstr ""
+
+#: scripts/gameplay/guard.gd
+msgid "A guard found someone tied up like a parcel and called it in!"
 msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
@@ -1477,8 +1485,16 @@ msgstr ""
 msgid "Hands up! Can I watch, though?"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Hands up? Who said hands up? I didn't say hands up."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Hands where I can see them!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -1564,6 +1580,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Hey, you!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Hey... buddy? Are you napping on the job?"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1873,6 +1893,14 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Is the shift change still on tonight?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Is this a hold-up or a yoga class?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Is this a team-building thing? Nobody told me about a team-building thing."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -4104,6 +4132,10 @@ msgstr ""
 msgid "UPSTAIRS — the manager's safe, the tape room"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Uh, you alright down there?"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Umbrella"
 msgstr ""
@@ -4360,8 +4392,20 @@ msgstr ""
 msgid "White"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Who are you surrendering to? ...Oh. Oh no."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Who wrapped you up like a birthday present?"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Who's there?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Why is everyone lying down? Is this a drill?"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd

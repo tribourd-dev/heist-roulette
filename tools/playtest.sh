@@ -12,7 +12,7 @@ G="$(godot_bin)" || { echo "playtest: no Godot $GODOT_VERSION (run tools/setup.s
 OUT="$ROOT/.smoke/reports"
 mkdir -p "$OUT"
 
-ALL=(new_game movement pause_settings crowd_read npc_life bank_stealth jewelry_heist loud_fail random_input level_soak)
+ALL=(new_game movement pause_settings crowd_read npc_life bank_stealth jewelry_heist loud_fail random_input level_soak held_items holdup_lines heist_start_hud)
 if [ $# -gt 0 ]; then SCEN=("$@"); else SCEN=("${ALL[@]}"); fi
 # Seed 0 (the original layout), no saboteur: comparable runs. Override with PLAYTEST_ARGS.
 EXTRA=(--seed=0 --saboteur=none ${PLAYTEST_ARGS:-})
