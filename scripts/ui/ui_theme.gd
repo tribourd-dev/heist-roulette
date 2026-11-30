@@ -15,8 +15,8 @@ const ACCENT := Color(1.0, 0.78, 0.25)  # gold: focus, hover, the role card's ed
 const TEXT := Color(0.96, 0.95, 0.9)
 const TEXT_DIM := Color(0.62, 0.64, 0.7)
 const RADIUS := 10
-const FONT_SIZE := 18
-const OUTLINE := 6
+const FONT_SIZE := 16  # Godot's own default: menus keep their headroom
+const OUTLINE := 4  # reads over bright scenes, no smudge on small text
 
 
 ## A rounded panel style.
@@ -43,8 +43,9 @@ static func build() -> Theme:
 		t.set_color("font_color", type, TEXT)
 		t.set_color("font_outline_color", type, Color.BLACK)
 		t.set_constant("outline_size", type, OUTLINE)
+	# Gold means focus, and only focus: hover just lightens (a pad must see what A presses).
 	for type: String in ["Button", "CheckBox", "CheckButton", "OptionButton"]:  # i18n-ignore (theme type names)
-		t.set_color("font_hover_color", type, ACCENT)
+		t.set_color("font_hover_color", type, Color.WHITE)
 		t.set_color("font_focus_color", type, ACCENT)
 		t.set_color("font_pressed_color", type, Color.WHITE)
 		t.set_color("font_disabled_color", type, TEXT_DIM)
@@ -52,10 +53,16 @@ static func build() -> Theme:
 	# Chunky rounded buttons; focus and hover get the gold edge (gamepad play).
 	for type: String in ["Button", "OptionButton"]:  # i18n-ignore (theme type names)
 		t.set_stylebox("normal", type, box(PANEL, Color(1, 1, 1, 0.12), 2))
-		t.set_stylebox("hover", type, box(PANEL_LIGHT, ACCENT, 3))
-		t.set_stylebox("pressed", type, box(PANEL_LIGHT.darkened(0.2), ACCENT, 3))
+		t.set_stylebox("hover", type, box(PANEL_LIGHT, Color(1, 1, 1, 0.3), 2))
+		t.set_stylebox("pressed", type, box(PANEL_LIGHT.darkened(0.2), Color(1, 1, 1, 0.3), 2))
 		t.set_stylebox("focus", type, box(Color(0, 0, 0, 0), ACCENT, 3))
 		t.set_stylebox("disabled", type, box(PANEL.darkened(0.3), Color(1, 1, 1, 0.05), 2))
+
+	# The gold focus edge on every other control a pad can land on.
+	for type: String in ["CheckBox", "CheckButton", "HSlider"]:  # i18n-ignore (theme type names)
+		t.set_stylebox("focus", type, box(Color(0, 0, 0, 0), ACCENT, 3, 6))
+	for type: String in ["TabContainer", "TabBar"]:  # i18n-ignore (theme type names)
+		t.set_stylebox("tab_focus", type, box(Color(0, 0, 0, 0), ACCENT, 3, 6))
 
 	# Panels, popups and tooltips.
 	for type: String in ["Panel", "PanelContainer"]:  # i18n-ignore (theme type names)
@@ -66,12 +73,15 @@ static func build() -> Theme:
 	t.set_color("font_color", "TooltipLabel", TEXT)
 	t.set_color("font_hover_color", "PopupMenu", ACCENT)
 
-	# Tabs (settings).
-	t.set_stylebox("tab_selected", "TabContainer", box(PANEL_LIGHT, ACCENT, 2))
-	t.set_stylebox("tab_unselected", "TabContainer", box(PANEL, Color(1, 1, 1, 0.08), 1))
-	t.set_stylebox("tab_hovered", "TabContainer", box(PANEL_LIGHT, Color(1, 1, 1, 0.2), 1))
+	# Tabs (settings): the selected tab is lighter with a gold strip on top, not a
+	# gold frame (that's focus). Narrow margins: six tabs fit 600 px in German too.
+	var selected := box(PANEL_LIGHT, ACCENT, 0)
+	selected.border_width_top = 3
+	t.set_stylebox("tab_selected", "TabContainer", _narrow(selected))
+	t.set_stylebox("tab_unselected", "TabContainer", _narrow(box(PANEL, Color(1, 1, 1, 0.08), 1)))
+	t.set_stylebox("tab_hovered", "TabContainer", _narrow(box(PANEL_LIGHT, Color(1, 1, 1, 0.2), 1)))
 	t.set_stylebox("panel", "TabContainer", box(PANEL, Color(1, 1, 1, 0.08), 2))
-	t.set_color("font_selected_color", "TabContainer", ACCENT)
+	t.set_color("font_selected_color", "TabContainer", Color.WHITE)
 	t.set_color("font_unselected_color", "TabContainer", TEXT_DIM)
 
 	# Sliders and bars: a gold fill on a dark track.
@@ -86,6 +96,12 @@ static func build() -> Theme:
 	t.set_stylebox("focus", "LineEdit", box(PANEL, ACCENT, 3))
 	t.set_color("font_color", "LineEdit", TEXT)
 	return t
+
+
+static func _narrow(s: StyleBoxFlat) -> StyleBoxFlat:
+	s.content_margin_left = 7
+	s.content_margin_right = 7
+	return s
 
 
 static var _applied := false

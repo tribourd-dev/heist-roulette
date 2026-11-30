@@ -201,7 +201,7 @@ func _process(delta: float) -> void:
 	var me = _players.get_node_or_null(str(my_id))
 
 	if _heist.state != _last_state:
-		if _last_state == HeistScript.State.STAGING or _last_state == -1:
+		if hints_restart(_last_state, _heist.state):
 			_hints_until_ms = Time.get_ticks_msec() + CONTROL_HINTS_MS
 		_on_heist_state_changed(_heist.state)
 
@@ -255,6 +255,16 @@ func _on_role_received(role: String, objective_id: String, task_lines: PackedStr
 
 
 ## Pure (K3, #73): whether the status line still lists the keys.
+## Pure (tested): a heist just started, so the key hints show again: leaving
+## staging, joining, or straight into casing after an end (a client can miss
+## the STAGING step of a quick Play again). The alarm doesn't re-arm them.
+static func hints_restart(last_state: int, state: int) -> bool:
+	if last_state == -1 or last_state == HeistScript.State.STAGING:
+		return true
+	var ended := last_state in [HeistScript.State.ESCAPED, HeistScript.State.FAILED]
+	return ended and state == HeistScript.State.CASING
+
+
 static func status_shows_hints(state: int, now_ms: int, hints_until_ms: int) -> bool:
 	return state == HeistScript.State.STAGING or now_ms < hints_until_ms
 

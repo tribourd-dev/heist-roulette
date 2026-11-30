@@ -49,6 +49,7 @@ func _ready() -> void:
 	box.add_child(_title)
 	_stamp = BustedStamp.new()  # the comic stamp on a failed heist (#73)
 	add_child(_stamp)
+	_stamp.anchor = _title
 	_body = _make_label(18)
 	box.add_child(_body)
 

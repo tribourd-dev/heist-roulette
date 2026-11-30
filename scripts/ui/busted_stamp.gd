@@ -6,10 +6,20 @@ extends Control
 ## the word says it anyway.
 
 const TILT_DEG := -12.0
-## Where it lands, from the screen centre (beside the results title).
+## Where it lands with no title to follow: from the screen centre.
 const OFFSET := Vector2(250.0, -230.0)
+## Kept this far inside the screen's edges.
+const EDGE := 12.0
 const SLAM_TIME := 0.22
 const SLAM_FROM := 2.6
+
+## The title it sits beside (results_screen sets it); it follows the title as
+## the reveal and payout lines move it.
+var anchor: Label:
+	set(value):
+		anchor = value
+		if anchor != null:
+			anchor.item_rect_changed.connect(_place)
 
 var _panel: Panel
 var _label: Label
@@ -56,12 +66,31 @@ func stamp(failed: bool) -> void:
 	tw.tween_property(_panel, "modulate:a", 1.0, SLAM_TIME * 0.5)
 
 
-## Beside the title: OFFSET from the screen's centre. From the viewport, not
-## this control's size: a hidden control isn't laid out yet when it's stamped.
+## Pure (tested): the stamp's centre for the title's words (an empty rect: no
+## title), clamped so the whole stamp, tilt included, stays on the screen.
+static func centre_for(title_text: Rect2, stamp_size: Vector2, screen: Vector2) -> Vector2:
+	var c := screen / 2.0 + OFFSET
+	if title_text.size != Vector2.ZERO:  # just right of the title's words, level with them
+		c = Vector2(title_text.end.x + stamp_size.x / 2.0 + 16.0, title_text.get_center().y)
+	var half := stamp_size / 2.0 + Vector2(EDGE, EDGE + stamp_size.x * 0.11)  # the tilt lifts a corner
+	return Vector2(clampf(c.x, half.x, maxf(half.x, screen.x - half.x)),
+		clampf(c.y, half.y, maxf(half.y, screen.y - half.y)))
+
+
+## Beside the title. From the viewport, not this control's size: a hidden
+## control isn't laid out yet when it's stamped. Sets the panel's local,
+## untransformed position, so the slam's scale and tilt don't shift it.
 func _place() -> void:
-	if _panel != null and is_inside_tree():
-		var screen := get_viewport_rect().size
-		_panel.global_position = screen / 2.0 + OFFSET - _panel.size / 2.0
+	if _panel == null or not is_inside_tree() or not visible:
+		return
+	var text := Rect2()
+	if anchor != null and anchor.is_visible_in_tree() and anchor.text != "":
+		var r := anchor.get_global_rect()
+		var w := anchor.get_theme_font("font").get_string_size(anchor.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			anchor.get_theme_font_size("font_size")).x
+		text = Rect2(r.get_center().x - w / 2.0, r.position.y, w, r.size.y)
+	var c := centre_for(text, _panel.size, get_viewport_rect().size)
+	_panel.position = c - get_global_rect().position - _panel.size / 2.0
 
 
 func _notification(what: int) -> void:
