@@ -3708,12 +3708,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "Layout %s (mirrored) · %s"
-#~ msgstr "Planta %s (espelhada) · %s"
-
-#~ msgid "Layout %s · %s"
-#~ msgstr "Planta %s · %s"
-
-#~ msgid "STAGING — %d/%d crew at the van"
-#~ msgstr "PREPARAÇÃO — %d/%d na van"
