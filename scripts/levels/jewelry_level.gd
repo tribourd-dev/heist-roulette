@@ -186,6 +186,7 @@ func build_target() -> void:
 	_build_tailor()
 	_build_outside()
 	_build_people()
+	JewelryArchitecture.build(self)
 
 
 # --- The shop (storey 0): the rooms the store always had ------------------------------
