@@ -1,5 +1,5 @@
 extends Node
-## Crash reporting and opt-in heist stats (#91, spec
+## Crash reporting and anonymous heist stats (#91, spec
 ## docs/superpowers/specs/2026-11-29-crash-reporting-design.md). Autoload
 ## `Telemetry`: the only code that talks to the crash service.
 ##
@@ -7,9 +7,9 @@ extends Node
 ##   start(dsn, release), set_context(name, data), capture(event), close().
 ##   The real Sentry backend arrives with #155; tests use FakeSentry. With no
 ##   backend (CI, dev machines without the SDK) everything is a no-op.
-## - Starts only with consent, a DSN, and in an exported release build (or with
-##   the --telemetry dev flag), never headless, and never before the player has
-##   answered the first-launch privacy notice.
+## - Both are on by default and turned off only in Settings → Privacy (no
+##   first-launch notice). Starts only with one of them on, a DSN, and in an
+##   exported release build (or with the --telemetry dev flag), never headless.
 ## - Every event is scrubbed first: no user / IP fields, no home directory, no
 ##   player names. Heist stats are anonymous and sent only with the stats consent.
 
@@ -64,11 +64,9 @@ func _ready() -> void:
 # --- Pure rules (unit-tested) -------------------------------------------------------
 
 ## Whether the backend may run at all.
-static func should_start(consent: bool, notice_seen: bool, dsn: String, release_build: bool,
-		headless: bool, force: bool) -> bool:
+static func should_start(consent: bool, dsn: String, release_build: bool, headless: bool,
+		force: bool) -> bool:
 	if not consent or dsn == "" or headless:
-		return false
-	if not notice_seen and not force:  # a dev's own --telemetry run needs no notice
 		return false
 	return release_build or force
 
@@ -116,10 +114,10 @@ static func stats_event(row: Dictionary, difficulty: String) -> Dictionary:
 # --- Running ---------------------------------------------------------------------------
 
 ## Start or stop the backend to match consent and build. Called at start-up,
-## when the settings change, and when the privacy notice is answered.
+## and when the settings change.
 func refresh() -> void:
 	var want := backend != null and should_start(
-		_crash_consent() or _stats_consent(), notice_seen(), dsn(), release_build, headless, forced)
+		_crash_consent() or _stats_consent(), dsn(), release_build, headless, forced)
 	if want and not _started:
 		backend.start(dsn(), str(ProjectSettings.get_setting("application/config/version", "dev")))
 		backend.set_context("game", {"protocol": Network.PROTOCOL_VERSION, "os": OS.get_name(),
@@ -132,21 +130,6 @@ func refresh() -> void:
 
 func is_running() -> bool:
 	return _started
-
-
-func notice_seen() -> bool:
-	return profile != null and bool(profile.data.get("privacy_seen", false))
-
-
-## The player answered the first-launch notice.
-func answer_notice(crash_reports: bool, heist_stats: bool) -> void:
-	if settings:
-		settings.set_value("crash_reports", crash_reports)
-		settings.set_value("heist_stats", heist_stats)
-	if profile:
-		profile.data["privacy_seen"] = true
-		profile.save_profile()
-	refresh()
 
 
 ## The DSN baked into the build; with --telemetry, the SENTRY_DSN environment
@@ -201,7 +184,7 @@ func _scrub_text(text: String) -> String:
 ## --crash-test: send one test error (proves the wiring end to end).
 func _send_crash_test() -> void:
 	if not _started:
-		print("[telemetry] crash test: not running (needs --telemetry, SENTRY_DSN, consent and the privacy notice answered)")
+		print("[telemetry] crash test: not running (needs --telemetry, SENTRY_DSN and consent)")
 		return
 	var id = backend.capture(_scrubbed({"message": "Crash test from --crash-test", "level": "error",  # i18n-ignore
 		"tags": {"kind": "crash_test"}}))

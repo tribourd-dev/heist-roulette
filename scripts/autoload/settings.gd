@@ -37,8 +37,8 @@ const DEFAULTS := {
 	"hold_to_toggle": false,  # one press starts a "hold E/T", the next stops it
 	"captions": true,  # [Alarm blaring] etc. (Captions)
 	"language": "auto",  # I18n.LANGUAGES (#96)
-	"crash_reports": true,  # Telemetry (#91): on by default, disclosed at first launch
-	"heist_stats": false,  # anonymous heist stats: opt-in
+	"crash_reports": true,  # Telemetry (#91): on by default; off in Settings → Privacy
+	"heist_stats": true,  # anonymous heist stats: on by default; off in Settings → Privacy
 	"bindings": {},  # action -> event_to_dict(), keyboard/mouse only
 }
 const RANGES := {

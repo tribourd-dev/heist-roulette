@@ -323,7 +323,7 @@ The depot becomes a big map (`scripts/levels/depot_level.gd`; ASCII plan at the 
   - Idle bots wait on the street, out of the training guard's sight.
 - `--tutorial` hosts it. `--dev-tutorial-run` plays both parts headless (about 60 s).
 - **Getting there** (#153):
-  - First launch asks once: "Play the training heist?", after the privacy notice.
+  - First launch asks once: "Play the training heist?"
   - The main menu has a **Tutorial** button (solo, with bots).
   - At staging, the host's pause menu offers **Training heist** for co-op (no bots).
   - The pause menu shows **Skip tutorial** during it.

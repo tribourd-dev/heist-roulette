@@ -1,5 +1,5 @@
 extends GutTest
-## Crash reporting and opt-in heist stats (#91 / #154): when the backend may
+## Crash reporting and anonymous heist stats (#91 / #154): when the backend may
 ## run, scrubbing, anonymous stats, consent switches, and the guard that only
 ## Telemetry talks to the crash service.
 
@@ -42,19 +42,17 @@ func after_each() -> void:
 
 func test_should_start_rules() -> void:
 	var s := TelemetryScript.should_start
-	assert_true(s.call(true, true, "dsn", true, false, false), "release build with consent")
-	assert_false(s.call(false, true, "dsn", true, false, false), "no consent")
-	assert_false(s.call(true, false, "dsn", true, false, false), "notice not answered yet")
-	assert_false(s.call(true, true, "", true, false, false), "no DSN (forks, dev builds)")
-	assert_false(s.call(true, true, "dsn", false, false, false), "dev build")
-	assert_true(s.call(true, true, "dsn", false, false, true), "--telemetry forces a dev build")
-	assert_true(s.call(true, false, "dsn", false, false, true), "...and a dev's own run skips the notice")
-	assert_false(s.call(true, true, "dsn", true, true, true), "never headless")
+	assert_true(s.call(true, "dsn", true, false, false), "release build with consent")
+	assert_false(s.call(false, "dsn", true, false, false), "no consent")
+	assert_false(s.call(true, "", true, false, false), "no DSN (forks, dev builds)")
+	assert_false(s.call(true, "dsn", false, false, false), "dev build")
+	assert_true(s.call(true, "dsn", false, false, true), "--telemetry forces a dev build")
+	assert_false(s.call(true, "dsn", true, true, true), "never headless")
 
 
 func test_consent_defaults() -> void:
-	assert_true(settings.get_value("crash_reports"), "crash reports on by default (disclosed)")
-	assert_false(settings.get_value("heist_stats"), "stats are opt-in")
+	assert_true(settings.get_value("crash_reports"), "crash reports on by default")
+	assert_true(settings.get_value("heist_stats"), "stats on by default")
 
 
 func test_scrub_removes_personal_data() -> void:
@@ -86,21 +84,18 @@ func test_stats_event_is_anonymous() -> void:
 		assert_true(k in TelemetryScript.STATS_KEYS, k)
 
 
-func test_nothing_starts_before_the_notice() -> void:
+func test_starts_on_first_launch_with_no_notice() -> void:
 	telemetry.forced = false
 	telemetry.release_build = true
 	add_child_autofree(telemetry)
-	assert_false(fake.started, "crash reports default on, but the notice comes first")
-	telemetry.answer_notice(true, false)
-	assert_true(fake.started)
-	assert_true(profile.data.privacy_seen)
+	assert_true(fake.started, "both on by default, nothing to answer first")
 
 
 func test_stats_only_with_consent() -> void:
 	add_child_autofree(telemetry)
-	telemetry.answer_notice(true, false)
+	settings.set_value("heist_stats", false)
 	telemetry.record_heist({"level": "bank", "duration": 10.0}, "normal")
-	assert_eq(fake.events.size(), 0, "stats off")
+	assert_eq(fake.events.size(), 0, "stats turned off")
 	settings.set_value("heist_stats", true)
 	telemetry.record_heist({"level": "bank", "duration": 10.0}, "normal")
 	assert_eq(fake.events.size(), 1)
@@ -109,7 +104,7 @@ func test_stats_only_with_consent() -> void:
 
 func test_turning_crash_reports_off_closes_the_backend() -> void:
 	add_child_autofree(telemetry)
-	telemetry.answer_notice(true, false)
+	settings.set_value("heist_stats", false)
 	settings.set_value("crash_reports", false)
 	assert_false(fake.started)
 	assert_eq(fake.closes, 1)
@@ -119,7 +114,7 @@ func test_turning_crash_reports_off_closes_the_backend() -> void:
 
 func test_stats_alone_keep_it_running_but_no_crash_events() -> void:
 	add_child_autofree(telemetry)
-	telemetry.answer_notice(false, true)
+	settings.set_value("crash_reports", false)
 	assert_true(fake.started)
 	telemetry.capture({"message": "boom"})
 	assert_eq(fake.events.size(), 0, "crash reports are off")
@@ -128,7 +123,6 @@ func test_stats_alone_keep_it_running_but_no_crash_events() -> void:
 func test_no_backend_is_a_no_op() -> void:
 	telemetry.backend = null
 	add_child_autofree(telemetry)
-	telemetry.answer_notice(true, true)
 	telemetry.capture({"message": "boom"})
 	assert_false(telemetry.is_running())
 
@@ -144,21 +138,9 @@ func test_only_telemetry_names_the_sentry_sdk() -> void:
 	assert_eq(offenders, [] as Array[String])
 
 
-func test_privacy_notice_answers_once() -> void:
-	var notice: PrivacyNotice = preload("res://scenes/ui/privacy_notice.tscn").instantiate()
-	notice.telemetry = telemetry
-	add_child_autofree(telemetry)
-	add_child_autofree(notice)
-	notice.open()
-	assert_true(notice.visible)
-	assert_true(notice.crash_box().button_pressed, "crash reports ticked")
-	assert_false(notice.stats_box().button_pressed, "stats unticked")
-	notice.stats_box().button_pressed = true
-	notice.confirm()
-	assert_false(notice.visible)
-	assert_true(settings.get_value("heist_stats"))
-	assert_true(telemetry.notice_seen())
-	assert_false(notice.should_show(), "asks once")
+func test_no_first_launch_notice() -> void:
+	assert_false(ResourceLoader.exists("res://scenes/ui/privacy_notice.tscn"), "consent is changed in Settings only")
+	assert_false(FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd").contains("privacy"))
 
 
 func _scripts(dir: String) -> Array[String]:

@@ -224,8 +224,8 @@ func _capture(active: bool, delta: float) -> void:
 
 ## A visible menu control has focus (pause menu, settings, a text field):
 ## push-to-talk waits, so navigating with the D-pad or typing never transmits.
-## Open mic keeps going. (A hidden control can keep focus, e.g. the dismissed
-## privacy notice's button, so only a visible one counts.)
+## Open mic keeps going. (A hidden control can keep focus, e.g. a closed
+## dialog's button, so only a visible one counts.)
 func _in_menu() -> bool:
 	var f := get_viewport().gui_get_focus_owner()
 	return f != null and f.is_visible_in_tree()

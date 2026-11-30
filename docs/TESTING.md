@@ -28,7 +28,7 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 
 | Scenario | Covers | Status (2026-11-29) |
 |---|---|---|
-| `new_game` | Privacy notice if shown → **Host game** click → spawned at the van in staging | Pass |
+| `new_game` | Training offer if shown → **Host game** click → spawned at the van in staging | Pass |
 | `movement` | W/Shift/C/Space: walk 4.5, sprint 7.1, crouch 2.2 m/s; jump 0.95 m; lands | Pass |
 | `pause_settings` | Esc pauses → **Settings** click → Esc closes it → Esc resumes → moving works | Pass |
 | `bank_stealth` | Hold E at the van → mask key → lockpicks → wait for the hall guard → pick the office door with no alarm → G drops | Pass. Records K11 |

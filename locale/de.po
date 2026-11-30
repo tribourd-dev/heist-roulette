@@ -195,9 +195,6 @@ msgstr ""
 msgid "BASEMENT — the strongroom: the best pieces"
 msgstr ""
 
-msgid "BEFORE YOU START"
-msgstr "BEVOR DU LOSLEGST"
-
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
@@ -1128,9 +1125,6 @@ msgstr ""
 msgid "Heavy Lifter"
 msgstr "Schwerstarbeiter"
 
-msgid "Heist Roulette sends crash reports so we can fix bugs. They contain no personal data: no names, no Steam IDs, no IP addresses.\n\nYou can also send anonymous heist stats (who won, how long it took) to help us balance the saboteur.\n\nYou can change both any time in Settings → Privacy."
-msgstr "Heist Roulette sendet Absturzberichte, damit wir Fehler beheben können. Sie enthalten keine persönlichen Daten: keine Namen, keine Steam-IDs, keine IP-Adressen.\n\nDu kannst auch anonyme Coup-Statistiken senden (wer gewonnen hat, wie lange es dauerte), damit wir den Saboteur ausbalancieren können.\n\nBeides kannst du jederzeit unter Einstellungen → Datenschutz ändern."
-
 msgid "Heist finished"
 msgstr "Coup beendet"
 
@@ -1862,9 +1856,6 @@ msgstr "BÜRO — Schlüsselschloss"
 
 msgid "OFFICE — keyed lock, the camera panel inside"
 msgstr "BÜRO — Schlüsselschloss, das Kamerapanel drinnen"
-
-msgid "OK"
-msgstr "OK"
 
 msgid "ON"
 msgstr "AN"
