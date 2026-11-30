@@ -345,3 +345,40 @@ func test_a_knocked_prop_tips_its_model() -> void:
 	bin.knocked = true  # as synced from the host: every peer tips the mesh
 	await wait_seconds(1.0)
 	assert_false(model.global_transform.is_equal_approx(before), "the bin model falls with the prop")
+
+
+func test_jewelry_casino_depot_furniture_fills_its_boxes() -> void:
+	# #118, #287: every dressed box on these targets (repeated tables, slots and
+	# case bases included), on both seeds; facing where it matters; loot on a
+	# visible surface.
+	var counts := {"jewelry": 10, "casino": 15, "depot": 2}
+	for level_id: String in counts:
+		for layout_seed in [0, 1]:
+			var lvl: Level = await _build(level_id, layout_seed)
+			await wait_physics_frames(3)
+			var where := "%s seed %d" % [level_id, layout_seed]
+			var furnished := 0
+			for body: StaticBody3D in lvl.find_children("*", "StaticBody3D", true, false):
+				var d := body.get_node_or_null("Dress") as ObstacleDress
+				if d == null or d.model_id in ObstacleDress.MODELS.values():
+					continue  # obstacles have their own test
+				furnished += 1
+				_check_furnished(body, where)
+			assert_gte(furnished, counts[level_id], "%s: all its furniture dressed" % where)
+			var side := 1.0 if layout_seed == 0 else -1.0
+			match level_id:
+				"jewelry":
+					assert_almost_eq(_front(lvl.find_child("Counter", true, false)), Vector3(0, 0, -1), Vector3.ONE * 0.01,
+						"%s: the counter faces the showroom" % where)
+				"casino":
+					for body: StaticBody3D in lvl.find_children("*", "StaticBody3D", true, false):
+						var d := body.get_node_or_null("Dress") as ObstacleDress
+						if d != null and d.model_id == "kit_slot_machine":
+							assert_almost_eq(_front(body), Vector3(side, 0, 0), Vector3.ONE * 0.01, "%s: slots face the floor" % where)
+					assert_almost_eq(_front(lvl.find_child("Bar", true, false)), Vector3(0, 0, 1), Vector3.ONE * 0.01, "%s: the bar faces the floor" % where)
+				"depot":
+					var desk := lvl.find_child("Desk", true, false) as StaticBody3D
+					for n: String in ["Petty0", "Petty1"]:
+						var bag := lvl.find_child(n, true, false) as Node3D
+						var top := ObstacleDress.surface_height_at(desk, bag.global_position)
+						assert_lt(top, 1.2, "%s: %s sits on the desk, not in its monitor (model top %.2f)" % [where, n, top])

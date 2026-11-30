@@ -123,6 +123,22 @@ Seen in game: the hall, the office, the lockers, the stockroom and the cafe (win
 - **Light fittings on every target:** flat glowing panels on a 4 m grid under every building's ceiling, roofed rooms included (`level.gd light_spots`), none across a wall or pillar (`clear_of_walls`), one MultiMesh per level. Visual only: no lights, shadows or collision. Lighting dims them with the room in lockdown, so the alarm's beacons still dominate.
 - **Bank wall decor** (`level.gd _decor`, flat on the walls' room faces, visual only; the wall blocks movement): `prop_bank_emblem.glb` (a gold coin plaque behind the tellers), `prop_wall_clock.glb` beside it, `prop_painting.glb` ×4 (hall south and west walls, the office). 290 tris each, generated in the local pipeline (the painting came out as a block; flattened onto the wall only its front shows). A generated notice board was unusable and dropped.
 
+### Jewelry, casino and depot furniture (2026-11-30, #118, #287)
+
+The same furniture dressing as the bank (models fill the existing boxes; collision, navmesh, cover and sightlines unchanged), with the bank kit reused (counter for the jewelry counter, casino bar and cage counter; desk; lockers) and new pieces, generated in the local pipeline and palette-snapped (≤1,480 tris):
+
+| Asset | Dresses |
+|---|---|
+| `kit_card_table.glb` | casino card tables (green felt, chips) |
+| `kit_slot_machine.glb` | casino slot machines |
+| `kit_cash_cart.glb` | the count room's cash carts |
+| `kit_guard_booth.glb` | the depot's guard booth |
+| `kit_boxes.glb` | the jewelry stockroom's boxes (a stack of cardboard boxes) |
+| `kit_display_base.glb` | the jewelry display cases' bases (purple velvet) under the glass |
+| `kit_shelves_stocked.glb` | the jewelry stockroom shelves, packed with boxes (the user-approved empty `warehouse_shelf_proc` was see-through while its box blocks sight: misleading for stealth) |
+
+Seen in game: the casino floor, slots and count room, the jewelry showroom cases and stockroom, the depot desk (the booth not in a screenshot; the test covers it). On mirrored layouts (odd seeds) every dressed model is mirrored too, so loot on a desk keeps clear of its monitor on both seeds (the depot's petty cash moved to the desk's free side). The cash cart and card table put their top at the box top (`TOP_AT`); the jewelry counter faces the showroom (a per-call facing). Stretching distorts some pieces (the stocked shelf about 3×, the box stack and the counter on the jewelry and cage counters): next time, generate them at their box's proportions. The card table's pedestal leaves a see-through gap under its top while the box blocks sight to 0.9 m. Still to do for #118: the storefront, the gate and display-case states, the hostage-area marking; wall decor for these targets.
+
 ### Batch 3 (2026-11-30, #271): obstacles
 
 The model hangs under the obstacle's own box MeshInstance3D (its box mesh removed), so the collision box, the interact id, hiding when opened and the vault door's swing are unchanged. `ObstacleDress` fits the model to the box's front face (flattening only the depth), sits it on the box's bottom and turns its front away from the wall behind it (two short rays along the box's thin axis, only this level's walls). The safe and the vault door fill their box exactly: the safe's box hides the loot inside it. The training warehouse keeps its cardboard practice vault.

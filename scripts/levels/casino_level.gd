@@ -113,20 +113,20 @@ func build_target() -> void:
 
 	# The gaming floor: card tables and slot machines (cover).
 	for p in [Vector3(-12, 0, -5), Vector3(-5, 0, -5), Vector3(-12, 0, -10), Vector3(-5, 0, -10)]:
-		_box(_nav, "Table", p + Vector3(0, 0.45, 0), Vector3(3, 0.9, 1.6), C_FELT)
+		_furnish(_box(_nav, "Table", p + Vector3(0, 0.45, 0), Vector3(3, 0.9, 1.6), C_FELT), "kit_card_table")
 	for i in 5:
-		_box(_nav, "Slots", Vector3(-16.4, 0.8, -2.5 - i * 2.3), Vector3(0.8, 1.6, 1.0), C_SLOT)
-	_box(_nav, "Bar", Vector3(3.5, 0.55, -12.2), Vector3(5, 1.1, 0.8), C_PROP)
+		_furnish(_box(_nav, "Slots", Vector3(-16.4, 0.8, -2.5 - i * 2.3), Vector3(0.8, 1.6, 1.0), C_SLOT), "kit_slot_machine")
+	_furnish(_box(_nav, "Bar", Vector3(3.5, 0.55, -12.2), Vector3(5, 1.1, 0.8), C_PROP), "kit_bank_counter")
 	# Casing: the back rooms and the cash cage are staff only.
 	_add_restricted(AABB(Vector3(-17, -1, -24), Vector3(34, 5, 10)))
 	_add_restricted(AABB(Vector3(9, -1, -14), Vector3(8, 5, 14)))
 	# Pay phone (#186) on the wall by the bar.
 	_add_pay_phone(Vector3(8, 1.3, -13.75), true)
-	_box(_nav, "CageCounter", Vector3(13, 0.55, -7), Vector3(5, 1.1, 0.6), C_PROP)
-	_box(_nav, "OfficeDesk", Vector3(-11, 0.5, -19), Vector3(3, 1, 1.2), C_PROP)
-	_box(_nav, "Lockers", Vector3(-5.4, 1, -20), Vector3(0.6, 2, 3), C_STEEL)
-	_box(_nav, "Cart1", Vector3(7, 0.4, -22.8), Vector3(1.6, 0.8, 1.0), C_STEEL)
-	_box(_nav, "Cart2", Vector3(11, 0.4, -22.8), Vector3(1.6, 0.8, 1.0), C_STEEL)
+	_furnish(_box(_nav, "CageCounter", Vector3(13, 0.55, -7), Vector3(5, 1.1, 0.6), C_PROP), "kit_bank_counter")
+	_furnish(_box(_nav, "OfficeDesk", Vector3(-11, 0.5, -19), Vector3(3, 1, 1.2), C_PROP), "kit_bank_desk")
+	_furnish(_box(_nav, "Lockers", Vector3(-5.4, 1, -20), Vector3(0.6, 2, 3), C_STEEL), "kit_lockers")
+	_furnish(_box(_nav, "Cart1", Vector3(7, 0.4, -22.8), Vector3(1.6, 0.8, 1.0), C_STEEL), "kit_cash_cart")
+	_furnish(_box(_nav, "Cart2", Vector3(11, 0.4, -22.8), Vector3(1.6, 0.8, 1.0), C_STEEL), "kit_cash_cart")
 
 	# The security panel (laptop): cameras off *and* the count room's lasers.
 	_add_obstacle("panel", "SecurityPanel", Vector3(-11.5, 1.3, -23.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
