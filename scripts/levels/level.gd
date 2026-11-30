@@ -530,8 +530,11 @@ func _add_ceiling() -> void:
 			var roof := _visual_box(self, Vector3(c.x, b.end.y + 0.1, c.y), Vector3(part.size.x, 0.2, part.size.y), C_CEILING)
 			roof.name = "Ceiling"
 			roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			for spot in light_spots(part, b.end.y - LIGHT_SIZE.y / 2.0):
-				_light_spots.append(_m(spot))
+		# Fittings under the whole building, roofed rooms included (the slab's
+		# underside is their ceiling); none across a wall.
+		for spot in light_spots(Rect2(b.position.x, b.position.z, b.size.x, b.size.z), b.end.y - LIGHT_SIZE.y / 2.0):
+			_light_spots.append(_m(spot))
+	_light_spots = clear_of_walls(_light_spots, _ceiling_boxes())
 	_add_light_fittings()
 
 
@@ -543,6 +546,9 @@ const LIGHT_STEP := 4.0
 const LIGHT_SIZE := Vector3(0.9, 0.04, 0.9)
 const LIGHT_MARGIN := 1.2
 var _light_spots := PackedVector3Array()
+var _fittings_mat: StandardMaterial3D
+## A fitting stays this far (metres) from any wall that reaches the ceiling.
+const LIGHT_WALL_CLEAR := 0.15
 
 
 ## Pure: panel centres on a LIGHT_STEP grid inside `rect` (x/z), at height `y`,
@@ -562,6 +568,48 @@ static func light_spots(rect: Rect2, y: float) -> PackedVector3Array:
 	return out
 
 
+## Pure: the spots whose panel (grown by LIGHT_WALL_CLEAR) doesn't overlap any
+## of `boxes` (level-space AABBs of walls reaching the ceiling).
+static func clear_of_walls(spots: PackedVector3Array, boxes: Array[AABB]) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var half := Vector2(LIGHT_SIZE.x, LIGHT_SIZE.z) / 2.0 + Vector2.ONE * LIGHT_WALL_CLEAR
+	for p in spots:
+		var panel := Rect2(Vector2(p.x, p.z) - half, half * 2.0)
+		var clear := true
+		for b in boxes:
+			if Rect2(b.position.x, b.position.z, b.size.x, b.size.z).intersects(panel):
+				clear = false
+				break
+		if clear:
+			out.append(p)
+	return out
+
+
+## Level-space boxes of every static collider that reaches up to the ceiling
+## (walls, pillars), from the level's own nodes (no physics query needed).
+func _ceiling_boxes() -> Array[AABB]:
+	var out: Array[AABB] = []
+	for body: StaticBody3D in find_children("*", "StaticBody3D", true, false):
+		for c in body.get_children():
+			if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+				var t := Transform3D.IDENTITY
+				var n: Node = c
+				while n != null and n != self:
+					if n is Node3D:
+						t = (n as Node3D).transform * t
+					n = n.get_parent()
+				var size: Vector3 = ((c as CollisionShape3D).shape as BoxShape3D).size
+				var box := t * AABB(-size / 2.0, size)
+				if box.end.y >= WALL_H - 0.2 and box.position.y <= WALL_H - 0.2:
+					out.append(box)
+	return out
+
+
+## The fittings' material: Lighting dims it in lockdown (#70).
+func light_fittings_material() -> StandardMaterial3D:
+	return _fittings_mat
+
+
 func _add_light_fittings() -> void:
 	if _light_spots.is_empty():
 		return
@@ -573,6 +621,7 @@ func _add_light_fittings() -> void:
 	mat.emission = Color(1.0, 0.97, 0.88)
 	mat.emission_energy_multiplier = 1.4
 	mesh.material = mat
+	_fittings_mat = mat
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh

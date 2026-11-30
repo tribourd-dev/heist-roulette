@@ -120,7 +120,7 @@ Seen in game: the hall, the office, the lockers, the stockroom and the cafe (win
 
 ### Bank ceilings and walls (2026-11-30, #70 part B)
 
-- **Light fittings on every target:** flat glowing panels on a 4 m grid under every ceiling (`level.gd light_spots`, one MultiMesh per level). Visual only: no lights, shadows or collision, so performance and the lighting (Lighting, alarm beacons) are unchanged; rooms read as lit interiors. The greybox ceiling slab stays above them.
+- **Light fittings on every target:** flat glowing panels on a 4 m grid under every building's ceiling, roofed rooms included (`level.gd light_spots`), none across a wall or pillar (`clear_of_walls`), one MultiMesh per level. Visual only: no lights, shadows or collision. Lighting dims them with the room in lockdown, so the alarm's beacons still dominate.
 - **Bank wall decor** (`level.gd _decor`, flat on the walls' room faces, visual only; the wall blocks movement): `prop_bank_emblem.glb` (a gold coin plaque behind the tellers), `prop_wall_clock.glb` beside it, `prop_painting.glb` ×4 (hall south and west walls, the office). 290 tris each, generated in the local pipeline (the painting came out as a block; flattened onto the wall only its front shows). A generated notice board was unusable and dropped.
 
 ### Batch 3 (2026-11-30, #271): obstacles
