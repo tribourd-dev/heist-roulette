@@ -22,6 +22,9 @@ const MODELS := {
 ## Models stretched to fill their box exactly: the safe hides the loot inside its
 ## box, so a narrower model would show the bags (and the vault door fills its doorway).
 const FILL: Array[String] = ["safe", "vault_door"]
+## A model narrower than its box is widened up to this much (the rest of the box
+## stays solid but empty: docs/KNOWN_ISSUES.md).
+const MAX_WIDEN := 1.4
 ## How far past the box's face a wall still counts as "behind it" (metres).
 const WALL_REACH := 0.35
 
@@ -80,6 +83,7 @@ func dress() -> bool:
 	var sx := minf(box_w / maxf(b.size.x, 0.001), size.y / maxf(b.size.y, 0.001))
 	var sy := sx
 	var sd := minf(sx, box_d / maxf(b.size.z, 0.001))
+	sx = minf(sx * MAX_WIDEN, maxf(sx, box_w / maxf(b.size.x, 0.001)))  # closer to the box's width
 	if model_id in FILL:
 		sx = box_w / maxf(b.size.x, 0.001)
 		sy = size.y / maxf(b.size.y, 0.001)
@@ -89,6 +93,9 @@ func dress() -> bool:
 	model.position = Vector3(-c.x * sx, -b.position.y * sy - size.y / 2.0, -c.z * sd)
 	mi.mesh = null  # the box is no longer drawn; its node still hides and swings
 	mi.add_child(holder)
+	for extra in body.get_children():  # placeholder details the model replaces (the vault's wheel)
+		if extra is MeshInstance3D and extra.has_meta("dress_hides"):
+			(extra as MeshInstance3D).mesh = null
 	_done = true
 	return true
 
@@ -106,36 +113,43 @@ static func box_mesh_of(body: Node) -> MeshInstance3D:
 
 
 ## Yaw (radians) that turns the model's front (+Z) away from the wall behind the
-## box. Looks only along the box's thinner horizontal axis; 0 when nothing is
+## box. Looks along the box's thinner horizontal axis (both for a square one), at
+## static world geometry of its own level only; 0 when nothing is
 ## there (a free-standing door: its front then faces +Z, e.g. the bank's hall).
 static func facing_yaw(body: Node3D, size: Vector3) -> float:
 	if not body.is_inside_tree():
 		return 0.0
-	var thin_x := size.x < size.z
-	var axis := body.global_basis.x if thin_x else body.global_basis.z
-	var half := (size.x if thin_x else size.z) / 2.0
+	# The thin axis; a square footprint looks along both.
+	var axes: Array[bool] = []  # true = local x
+	if absf(size.x - size.z) < 0.05:
+		axes = [true, false]
+	else:
+		axes = [size.x < size.z]
 	var space := body.get_world_3d().direct_space_state
 	var level := body.get_parent()
 	var best := INF
-	var wall_dir := 0.0
-	for sign: float in [1.0, -1.0]:
-		var from := body.global_position
-		var to := from + axis.normalized() * sign * (half + WALL_REACH)
-		var q := PhysicsRayQueryParameters3D.create(from, to)
-		if body is CollisionObject3D:
-			q.exclude = [(body as CollisionObject3D).get_rid()]
-		var hit := space.intersect_ray(q)
-		# Only this level's walls: a level being swapped out can linger a frame.
-		if not hit.is_empty() and level != null and not level.is_ancestor_of(hit.collider):
-			hit = {}
-		if not hit.is_empty():
+	var yaw := 0.0
+	for along_x in axes:
+		var axis := (body.global_basis.x if along_x else body.global_basis.z).normalized()
+		var half := (size.x if along_x else size.z) / 2.0
+		for sign: float in [1.0, -1.0]:
+			var from := body.global_position
+			var q := PhysicsRayQueryParameters3D.create(from, from + axis * sign * (half + WALL_REACH))
+			q.collision_mask = 1  # world geometry: not guards, civilians, loot or props
+			if body is CollisionObject3D:
+				q.exclude = [(body as CollisionObject3D).get_rid()]
+			var hit := space.intersect_ray(q)
+			# Only this level's static walls: a level being swapped out can linger a frame.
+			if hit.is_empty() or not hit.collider is StaticBody3D:
+				continue
+			if level != null and not level.is_ancestor_of(hit.collider):
+				continue
 			var d := from.distance_to(hit.position)
 			if d < best:
 				best = d
-				wall_dir = sign
-	if wall_dir == 0.0:
-		return 0.0
-	# Front points away from the wall (local axes; the body's own yaw comes on top).
-	if thin_x:
-		return -PI / 2.0 if wall_dir > 0.0 else PI / 2.0
-	return PI if wall_dir > 0.0 else 0.0
+				# Front points away from the wall (local axes; the body's own yaw on top).
+				if along_x:
+					yaw = -PI / 2.0 if sign > 0.0 else PI / 2.0
+				else:
+					yaw = PI if sign > 0.0 else 0.0
+	return yaw

@@ -143,7 +143,8 @@ func build_target() -> void:
 
 	# Vault door (not part of the navmesh: guards never need to go in).
 	var vault := _add_obstacle("vault", "VaultDoor", Vector3(8, 1.5, -14), Vector3(2.2, 3, 0.5), C_STEEL)
-	_visual_box(vault, Vector3(0, 0, 0.3), Vector3(0.7, 0.7, 0.1), Color(0.85, 0.7, 0.2))
+	var wheel := _visual_box(vault, Vector3(0, 0, 0.3), Vector3(0.7, 0.7, 0.1), Color(0.85, 0.7, 0.2))
+	wheel.set_meta("dress_hides", true)  # the model has its own wheel (#271)
 
 	# Locked office door in the hall -> office doorway (x -9..-7). Not part of the
 	# navmesh, like the vault door. Opened by lockpicks (quiet) or force (loud).
