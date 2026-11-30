@@ -192,6 +192,9 @@ msgstr ""
 msgid "BEFORE YOU START"
 msgstr "BEVOR DU LOSLEGST"
 
+msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
+msgstr ""
+
 msgid "BUSTED!"
 msgstr ""
 
@@ -204,11 +207,17 @@ msgstr ""
 msgid "Bags are in the vault. {drop} drops one if a guard is coming."
 msgstr ""
 
+msgid "Balcony"
+msgstr ""
+
 #, c-format
 msgid "Bank: $%s"
 msgstr "Konto: $%s"
 
 msgid "Barista"
+msgstr ""
+
+msgid "Bartender"
 msgstr ""
 
 msgid "Basement"
@@ -237,6 +246,12 @@ msgstr "Schwarz"
 
 msgid "Black out a camera with the EMP or the jammer."
 msgstr "Schalte eine Kamera mit dem EMP oder dem Störsender aus."
+
+msgid "Boardwalk"
+msgstr ""
+
+msgid "Boathouse roof"
+msgstr ""
 
 msgid "Bold — notices fast, runs to report fast"
 msgstr ""
@@ -305,6 +320,9 @@ msgstr ""
 msgid "CAUGHT — hold E to free"
 msgstr "GEFASST — E halten zum Befreien"
 
+msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
+msgstr ""
+
 msgid "COUNT ROOM — keycard, then lasers"
 msgstr "ZÄHLRAUM — Keycard, dann Laser"
 
@@ -372,6 +390,9 @@ msgstr ""
 msgid "Casing: staff-only rooms draw half the usual suspicion"
 msgstr ""
 
+msgid "Catwalk"
+msgstr ""
+
 msgid "Champagne"
 msgstr ""
 
@@ -425,6 +446,9 @@ msgstr ""
 
 msgid "Colour-blind colours"
 msgstr "Farben für Farbenblinde"
+
+msgid "Companionway"
+msgstr ""
 
 msgid "Complete 25 objectives."
 msgstr "Schließe 25 Ziele ab."
@@ -493,6 +517,9 @@ msgstr "Massenkontrolle"
 
 msgid "Crown"
 msgstr "Krone"
+
+msgid "Cufflinks"
+msgstr ""
 
 msgid "Culvert"
 msgstr ""
@@ -832,6 +859,9 @@ msgstr ""
 msgid "GALLERY — alarmed display cases"
 msgstr ""
 
+msgid "GANGWAYS — only one is down tonight"
+msgstr ""
+
 msgid "GATE — back yard chained shut"
 msgstr "TOR — Hinterhof mit Kette verschlossen"
 
@@ -876,6 +906,9 @@ msgstr "Eine Sekunde..."
 
 msgid "Glass cutter"
 msgstr "Glasschneider"
+
+msgid "Globe"
+msgstr ""
 
 msgid "Go, go, go!"
 msgstr "Los, los, los!"
@@ -941,6 +974,9 @@ msgstr ""
 msgid "Grab the registrar: it trips the alarm."
 msgstr ""
 
+msgid "Grab the yacht's owner: it trips the alarm."
+msgstr ""
+
 #, c-format
 msgid "Grabbing %s…"
 msgstr "Du packst %s…"
@@ -964,10 +1000,16 @@ msgstr ""
 msgid "Guard"
 msgstr "Wache"
 
+msgid "Guest"
+msgstr ""
+
 msgid "HAND TRUCK"
 msgstr ""
 
 msgid "HANDS UP"
+msgstr ""
+
+msgid "HARBOURMASTER — upstairs: the cameras and the suite's lasers"
 msgstr ""
 
 msgid "HAZMAT — AUTHORISED STAFF ONLY"
@@ -1006,6 +1048,9 @@ msgstr ""
 
 msgid "Hands where I can see them!"
 msgstr "Hände so, dass ich sie sehe!"
+
+msgid "Harbourmaster"
+msgstr ""
 
 msgid "Hard"
 msgstr "Schwer"
@@ -1381,6 +1426,9 @@ msgstr ""
 msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
+msgid "Kick the boathouse skylight in instead of cutting it: it's loud."
+msgstr ""
+
 msgid "Kick the skylight in (loud)"
 msgstr ""
 
@@ -1401,6 +1449,9 @@ msgstr "VERSCHLOSSEN"
 
 msgid "LOCKER"
 msgstr "SPIND"
+
+msgid "Ladder"
+msgstr ""
 
 msgid "Landing"
 msgstr ""
@@ -1473,6 +1524,9 @@ msgstr "Spind"
 msgid "Lockpicks"
 msgstr "Dietriche"
 
+msgid "Loft"
+msgstr ""
+
 msgid "Look at Ace and hold {take}."
 msgstr ""
 
@@ -1540,6 +1594,9 @@ msgstr ""
 msgid "Make sure the keycard cloner never gets a card."
 msgstr "Sorge dafür, dass der Kloner nie eine Karte bekommt."
 
+msgid "Make sure the keycard cloner never gets a member's card."
+msgstr ""
+
 msgid "Make sure the keycard cloner never gets the curator's badge."
 msgstr ""
 
@@ -1568,6 +1625,9 @@ msgstr "Geschäftsführer"
 msgid "Mannequin"
 msgstr ""
 
+msgid "Marina Yacht Club"
+msgstr ""
+
 msgid "Maroon"
 msgstr "Weinrot"
 
@@ -1587,6 +1647,12 @@ msgid "Mechanic"
 msgstr ""
 
 msgid "Medium"
+msgstr ""
+
+msgid "Member"
+msgstr ""
+
+msgid "Member's guest"
 msgstr ""
 
 msgid "Mezzanine"
@@ -1752,6 +1818,9 @@ msgstr ""
 msgid "OPEN"
 msgstr "OFFEN"
 
+msgid "Oars"
+msgstr ""
+
 msgid "Oh my god!"
 msgstr "Oh mein Gott!"
 
@@ -1870,6 +1939,9 @@ msgstr ""
 msgid "Pass It On"
 msgstr "Weitergeben"
 
+msgid "Passerelle"
+msgstr ""
+
 msgid "Patrol car's doing a drive-by later."
 msgstr ""
 
@@ -1903,6 +1975,9 @@ msgstr "Aufheben: %s"
 
 #, c-format
 msgid "Pick up loot 30% faster"
+msgstr ""
+
+msgid "Pier"
 msgstr ""
 
 #, c-format
@@ -2136,6 +2211,9 @@ msgstr ""
 msgid "STAFF — one teller at the counter"
 msgstr "PERSONAL — ein Kassierer am Schalter"
 
+msgid "STAFF — the owner never leaves the yacht, and knows the safe"
+msgstr ""
+
 #, c-format
 msgid "STAGING — %d/%d crew at the van"
 msgstr "VORBEREITUNG — %d/%d Crew am Transporter"
@@ -2166,6 +2244,9 @@ msgid "Same thing, apparently."
 msgstr ""
 
 msgid "SculptureLasers"
+msgstr ""
+
+msgid "Seascape"
 msgstr ""
 
 msgid "Secure 2 loot bags in the van yourself."
@@ -2243,6 +2324,9 @@ msgstr "Zerschlage eine Vitrine."
 
 msgid "Smash a display case: the alarm goes off at once."
 msgstr "Zerschlage eine Vitrine: der Alarm geht sofort los."
+
+msgid "Smash a trophy case: the alarm goes off at once."
+msgstr ""
 
 msgid "Smash and run"
 msgstr ""
@@ -2333,11 +2417,23 @@ msgstr "Steam: aus — %s"
 msgid "Steam: ready"
 msgstr "Steam: bereit"
 
+msgid "Step into the owner's suite lasers while the cameras are on."
+msgstr ""
+
 msgid "Step into the sculpture hall's lasers while the cameras are on."
+msgstr ""
+
+msgid "Steward"
 msgstr ""
 
 msgid "Stick sensitivity"
 msgstr "Stick-Empfindlichkeit"
+
+msgid "Storm the yacht"
+msgstr ""
+
+msgid "SuiteLasers"
+msgstr ""
 
 msgid "Sun deck skylight"
 msgstr ""
@@ -2355,6 +2451,9 @@ msgid "System default"
 msgstr "Systemsprache"
 
 msgid "TAPES TAKEN"
+msgstr ""
+
+msgid "THE GOLDEN PARACHUTE — the owner's yacht, stern-to; the safe's below deck"
 msgstr ""
 
 msgid "THE JOB"
@@ -2533,6 +2632,9 @@ msgstr "Die Kundenliste"
 msgid "The collector hit the panic button!"
 msgstr ""
 
+msgid "The commodore's logbook"
+msgstr ""
+
 msgid "The count room? Never heard of it."
 msgstr ""
 
@@ -2568,6 +2670,9 @@ msgid "The front office door alarm went off!"
 msgstr ""
 
 msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
+msgstr ""
+
+msgid "The harbour charts"
 msgstr ""
 
 msgid "The head of security's lanyard"
@@ -2641,6 +2746,9 @@ msgstr ""
 
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr "Das Büro ist nur fürs Personal: Geh wie ein Kunde hinein und setz drinnen, weg von der Kamera, die Maske auf. Der Rekorder steht neben dem Panel."
+
+msgid "The owner's tender"
+msgstr ""
 
 msgid "The panel is on the office's back wall."
 msgstr "Das Panel ist an der Rückwand des Büros."
@@ -2722,6 +2830,12 @@ msgstr "Die ganze Crew entkommt: niemand gefasst oder zurückgelassen."
 msgid "The whole crew got caught or tied up."
 msgstr "Die ganze Crew wurde gefasst oder gefesselt."
 
+msgid "The yacht's keys"
+msgstr ""
+
+msgid "The yacht's owner hit the panic button!"
+msgstr ""
+
 msgid "The yard guard's key ring"
 msgstr ""
 
@@ -2778,6 +2892,9 @@ msgstr "Wirf einen Beutesack."
 
 msgid "Throw a bag where it won't get secured."
 msgstr "Wirf einen Sack dorthin, wo er nicht gesichert wird."
+
+msgid "Tiara"
+msgstr ""
 
 msgid "Tie them up"
 msgstr "Fesseln"
@@ -2853,7 +2970,13 @@ msgstr ""
 msgid "UPSTAIRS — the manager's safe, the tape room"
 msgstr ""
 
+msgid "Umbrella"
+msgstr ""
+
 msgid "Undefeated."
+msgstr ""
+
+msgid "Under the boardwalk"
 msgstr ""
 
 msgid "Unequip"
@@ -2882,6 +3005,9 @@ msgstr "Binde eine Geisel im Geiselbereich los: die Polizei bekommt ihre Zeit zu
 
 msgid "Untie a hostage."
 msgstr "Binde eine Geisel los."
+
+msgid "Untie the owner's tender"
+msgstr ""
 
 msgid "Untie them"
 msgstr "Losbinden"
@@ -2925,6 +3051,9 @@ msgstr ""
 
 msgid "Van paint"
 msgstr "Transporterlack"
+
+msgid "Vase"
+msgstr ""
 
 #, c-format
 msgid "Vault: %s"
@@ -2976,6 +3105,9 @@ msgid "Waste the EMP: throw it where it does nothing."
 msgstr "Verschwende den EMP: wirf ihn dorthin, wo er nichts bewirkt."
 
 msgid "Waste the taser's charges."
+msgstr ""
+
+msgid "Watches"
 msgstr ""
 
 msgid "Watchman"
@@ -3162,6 +3294,9 @@ msgstr ""
 msgid "behind the teller counter"
 msgstr "hinter dem Schalter"
 
+msgid "boathouse loft"
+msgstr ""
+
 msgid "break room"
 msgstr "Pausenraum"
 
@@ -3186,6 +3321,9 @@ msgstr "Zivilist"
 msgid "collector"
 msgstr ""
 
+msgid "commodore's office"
+msgstr ""
+
 msgid "count room"
 msgstr "Zählraum"
 
@@ -3203,6 +3341,9 @@ msgstr "Tür"
 
 msgid "driver"
 msgstr "Fahrer"
+
+msgid "end of the piers"
+msgstr ""
 
 msgid "escaped"
 msgstr "entkommen"
@@ -3253,6 +3394,9 @@ msgstr ""
 msgid "mannequin"
 msgstr "Schaufensterpuppe"
 
+msgid "members' door"
+msgstr ""
+
 msgid "mezzanine lab"
 msgstr ""
 
@@ -3271,6 +3415,9 @@ msgstr "bei der Wache im Vorraum"
 msgid "on the balcony guard"
 msgstr ""
 
+msgid "on the deck guard"
+msgstr ""
+
 msgid "on the garden guard"
 msgstr ""
 
@@ -3279,6 +3426,12 @@ msgstr ""
 
 msgid "outside the front door"
 msgstr "vor der Eingangstür"
+
+msgid "owner"
+msgstr ""
+
+msgid "owner's safe"
+msgstr ""
 
 msgid "pit boss"
 msgstr "Pit Boss"
@@ -3299,6 +3452,9 @@ msgstr "Safe"
 msgid "safe room"
 msgstr ""
 
+msgid "salon door"
+msgstr ""
+
 msgid "sculpture hall"
 msgstr ""
 
@@ -3306,6 +3462,9 @@ msgid "security office"
 msgstr "Sicherheitsbüro"
 
 msgid "side door"
+msgstr ""
+
+msgid "slip gate"
 msgstr ""
 
 msgid "staff door"

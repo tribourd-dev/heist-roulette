@@ -3,7 +3,7 @@ extends GutTest
 ## floor (also mirrored), and completable on every layout variant.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-const REAL := ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion"]
+const REAL := ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina"]
 ## Items on desks sit off the navmesh: within arm's reach of it is enough.
 const REACH := 1.5
 

@@ -249,3 +249,26 @@ The mansion (`scripts/levels/mansion_level.gd`) is built from boxes. Replacing a
 | `prop_lounger`, `prop_bar_cart`, `prop_parasol`, `prop_pergola` | Sun deck and pool | Their boxes | — |
 | `prop_valet_podium`, `prop_key_cabinet` | Lower terrace, the garage | 0.8 × 1.1 m / 0.8 × 1 × 1.2 m | The key cabinet holds the job's car keys |
 | `char_civilian_valet`, `char_civilian_waiter`, `char_collector`, `char_civilian_guest` | NPCs | 1.7–1.8 m | Valet and waiter in uniform (staff: they carry keycards); the collector in a smoking jacket; guests in party clothes |
+
+## Marina Yacht Club kit (#259, greybox today)
+
+The marina (`scripts/levels/marina_level.gd`) is built from boxes. Replacing a piece keeps its collision box: the art goes over it.
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `kit_yacht_hull`, `kit_yacht_superstructure` | The *Golden Parachute*: hull walls (lower deck), `Keel`, salon and wheelhouse walls, the bow (visual boxes today) | 10 × 31.5 m; three decks at −3.7 / 0 / 3.7 | The map's landmark: white hull, cream superstructure, a name board at the stern ("Golden Parachute"), portholes on the lower deck |
+| `prop_passerelle` (down and stowed), `prop_side_gangway` | Stern gangway (`Passerelle`), the pier's side gangway | 1.6 × 1.7 m; stair 1.6 × 6 m | The stowed passerelle stands upright on the aft deck |
+| `kit_yacht_rail` | Bulwark and sun deck rails (`_add_railing`) | 1.0 m | Chrome; must stay see-through |
+| `prop_jacuzzi`, `prop_sunpad`, `prop_helm`, `prop_yacht_sofa` | Sun deck, foredeck, wheelhouse, salon | Their boxes | |
+| `prop_cabin_bed`, `prop_suite_bed`, `prop_galley` | Lower deck | Their boxes | |
+| `kit_boardwalk`, `prop_stilt`, `kit_pontoon`, `prop_bollard`, `prop_cleat`, `prop_ladder_swim` | Boardwalk on stilts, catwalk, piers, cross pontoon, harbour ladders | Boardwalk 92 × 6 m | Planks; the catwalk under the boardwalk reads as dark and quiet |
+| Water material | `C_WATER` plane at y −4.45 over the harbour floor (`WADE` −5.4) | 220 × 90 m | Opaque enough to hide the floor, a waterline on the hulls |
+| `prop_motorboat`, `prop_sailboat_moored` | `Berth` boats beside the piers, `Speedboat` in the boathouse, cradled boats in the yard | 3 × 9 m; 2.2 × 6.6 m | Comedic names on the transoms |
+| `prop_tender` | The owner's tender (the job: untie it) | 3.2 × 1.4 m | |
+| `kit_clubhouse_wall`, `prop_bar_counter`, `prop_lockers`, `prop_card_table`, `prop_chart_table` | Clubhouse | 3.5 m walls | Nautical club: navy, brass, burgee pennants |
+| `kit_display_case_trophy` | The regatta room's three trophy cases (`case:trophy*`) | 1.4 × 1.05 × 0.8 | Cups and shields inside |
+| `kit_boathouse`, `prop_sail_rack`, `prop_kayak` | Boathouse, loft, alley kayak racks (the racks are the alley stairs) | Racks 1.2 × 1.1 m | The kayak stack must read as a climb |
+| `prop_travel_hoist`, `prop_boat_cradle` | The boat yard | Hoist 4.4 m span | |
+| `prop_lighthouse`, breakwater | Beyond the map, at the harbour mouth | 8 m | Skyline only |
+| `char_bartender`, `char_member`, `char_harbourmaster`, `char_steward`, `char_yacht_owner` | NPCs | 1.7–1.8 m | Staff (bartender, member, harbourmaster, steward) read as cardholders; the owner in white |
+| `sfx_footstep_wood` | Boardwalk, piers and decks use "concrete" footsteps today (FootstepAudio has tile, carpet, concrete) | — | Wood planks |

@@ -83,6 +83,12 @@ Everyone starts **staging at the van**: guards are idle until the host holds E o
 - **The basement**: the security office (the panel, the tapes), the archive and the **strongroom**, which the **registrar** opens if you walk him there (trips the alarm). One stairwell's L1 door is locked on each layout.
 - **Hostages** go in the catering kitchen.
 
+**Marina Yacht Club** (`marina`), a members' club and the owner's yacht over four levels (the water to the roofs):
+- **The prize**: the owner's safe, below deck on the *Golden Parachute* (the layout picks the cabin; the owner's suite is behind lasers). Drill it, or walk the **owner** down from the salon (trips the alarm).
+- **Ways in**: as a **member's guest** through the clubhouse (clone a member's card for the members' door); **under the boardwalk** from the dinghy slip, along a pier to the yacht's crew door; up the alley's **kayak racks** to the boathouse roof and its skylight; or **storm the yacht** through the yard gate and the salon door.
+- Only **one gangway** is down on each layout, and the yacht is tied to one of the two piers. Fall in the harbour and you wade back to a ladder.
+- **Hostages** go in the clubhouse lounge.
+
 **Every heist is a little different.** The tier sign under the job board sets the difficulty (Easy, Normal or Hard: detection speed, police timer, an extra guard on Hard, the payout). Each Play again picks a new **layout**: other guard routes, where the best loot is, and sometimes the whole target mirrored left to right. The results screen shows the layout number; replay one with `--seed=N`.
 
 **More tools** (on the second row of the rack):
@@ -131,7 +137,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--seed=N` | (host) Layout seed: `0` = the original layout, odd = mirrored; otherwise random each heist |
 | `--difficulty=ID` | (host) Start on a tier: `easy`, `normal` or `hard` |
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |
-| `--level=ID` | (host) Start on target ID: `bank`, `jewelry`, `casino`, `depot`, `chemical`, `museum`, `mansion`, or `training` (the tutorial's practice warehouse) (see `scripts/levels/levels.gd`) |
+| `--level=ID` | (host) Start on target ID: `bank`, `jewelry`, `casino`, `depot`, `chemical`, `museum`, `mansion`, `marina`, or `training` (the tutorial's practice warehouse) (see `scripts/levels/levels.gd`) |
 | `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |
 | `--steam` | (with `--host`) Host online: create a friends-only Steam lobby (prints `[steam] lobby=<id>`) |
 | `--join-lobby=ID` | Join a Steam lobby by id (use the id the host printed) |

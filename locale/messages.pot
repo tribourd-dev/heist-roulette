@@ -254,6 +254,10 @@ msgstr ""
 msgid "BEFORE YOU START"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
+msgstr ""
+
 #: scripts/ui/busted_stamp.gd
 msgid "BUSTED!"
 msgstr ""
@@ -271,6 +275,10 @@ msgstr ""
 msgid "Bags are in the vault. {drop} drops one if a guard is coming."
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "Balcony"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "Bank: $%s"
@@ -278,6 +286,10 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "Barista"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Bartender"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -314,6 +326,14 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Black out a camera with the EMP or the jammer."
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Boardwalk"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Boathouse roof"
 msgstr ""
 
 #: scripts/gameplay/crowd_read.gd
@@ -406,6 +426,10 @@ msgstr ""
 msgid "CAUGHT — hold E to free"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "COUNT ROOM — keycard, then lasers"
 msgstr ""
@@ -494,6 +518,11 @@ msgstr ""
 msgid "Casing: staff-only rooms draw half the usual suspicion"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "Catwalk"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
 #: scripts/levels/museum_level.gd
 msgid "Champagne"
 msgstr ""
@@ -563,6 +592,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Colour-blind colours"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Companionway"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -652,6 +685,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Crown"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Cufflinks"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -1103,6 +1140,10 @@ msgstr ""
 msgid "GALLERY — alarmed display cases"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "GANGWAYS — only one is down tonight"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "GATE — back yard chained shut"
 msgstr ""
@@ -1161,6 +1202,10 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "Glass cutter"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Globe"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1248,6 +1293,10 @@ msgstr ""
 msgid "Grab the registrar: it trips the alarm."
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Grab the yacht's owner: it trips the alarm."
+msgstr ""
+
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Grabbing %s…"
@@ -1278,6 +1327,10 @@ msgstr ""
 msgid "Guard"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "Guest"
+msgstr ""
+
 #: scripts/gameplay/hand_truck.gd
 msgid "HAND TRUCK"
 msgstr ""
@@ -1285,6 +1338,10 @@ msgstr ""
 #: scripts/gameplay/civilian.gd
 #: scripts/gameplay/guard.gd
 msgid "HANDS UP"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "HARBOURMASTER — upstairs: the cameras and the suite's lasers"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -1334,6 +1391,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Hands where I can see them!"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Harbourmaster"
 msgstr ""
 
 #: scripts/gameplay/difficulty.gd
@@ -1830,6 +1891,10 @@ msgstr ""
 msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Kick the boathouse skylight in instead of cutting it: it's loud."
+msgstr ""
+
 #: scripts/gameplay/obstacles/skylight.gd
 msgid "Kick the skylight in (loud)"
 msgstr ""
@@ -1856,6 +1921,10 @@ msgstr ""
 
 #: scripts/ui/locker.gd
 msgid "LOCKER"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Ladder"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -1952,6 +2021,10 @@ msgstr ""
 msgid "Lockpicks"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "Loft"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Look at Ace and hold {take}."
 msgstr ""
@@ -2042,6 +2115,10 @@ msgid "Make sure the keycard cloner never gets a card."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
+msgid "Make sure the keycard cloner never gets a member's card."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the keycard cloner never gets the curator's badge."
 msgstr ""
 
@@ -2078,6 +2155,10 @@ msgstr ""
 msgid "Mannequin"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "Marina Yacht Club"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Maroon"
 msgstr ""
@@ -2104,6 +2185,14 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Medium"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Member"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Member's guest"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -2323,6 +2412,10 @@ msgstr ""
 msgid "OPEN"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "Oars"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Oh my god!"
 msgstr ""
@@ -2480,6 +2573,10 @@ msgstr ""
 msgid "Pass It On"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "Passerelle"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Patrol car's doing a drive-by later."
 msgstr ""
@@ -2524,6 +2621,10 @@ msgstr ""
 #: scripts/gameplay/unlocks.gd
 #, c-format
 msgid "Pick up loot 30% faster"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Pier"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -2833,6 +2934,10 @@ msgstr ""
 msgid "STAFF — one teller at the counter"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "STAFF — the owner never leaves the yacht, and knows the safe"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "STAGING — %d/%d crew at the van"
@@ -2873,6 +2978,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "SculptureLasers"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Seascape"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2979,6 +3088,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Smash a display case: the alarm goes off at once."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Smash a trophy case: the alarm goes off at once."
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -3100,11 +3213,27 @@ msgid "Steam: ready"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
+msgid "Step into the owner's suite lasers while the cameras are on."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
 msgid "Step into the sculpture hall's lasers while the cameras are on."
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Steward"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Stick sensitivity"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Storm the yacht"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "SuiteLasers"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -3129,6 +3258,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/tape_recorder.gd
 msgid "TAPES TAKEN"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "THE GOLDEN PARACHUTE — the owner's yacht, stern-to; the safe's below deck"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -3365,6 +3498,10 @@ msgstr ""
 msgid "The collector hit the panic button!"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "The commodore's logbook"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "The count room? Never heard of it."
 msgstr ""
@@ -3412,6 +3549,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "The harbour charts"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -3507,6 +3648,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "The owner's tender"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -3615,6 +3760,14 @@ msgstr ""
 msgid "The whole crew got caught or tied up."
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "The yacht's keys"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "The yacht's owner hit the panic button!"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "The yard guard's key ring"
 msgstr ""
@@ -3689,6 +3842,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Throw a bag where it won't get secured."
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Tiara"
 msgstr ""
 
 #: scripts/gameplay/hostages.gd
@@ -3789,8 +3946,16 @@ msgstr ""
 msgid "UPSTAIRS — the manager's safe, the tape room"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "Umbrella"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Undefeated."
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Under the boardwalk"
 msgstr ""
 
 #: scripts/ui/locker.gd
@@ -3827,6 +3992,10 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Untie a hostage."
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Untie the owner's tender"
 msgstr ""
 
 #: scripts/gameplay/hostages.gd
@@ -3885,6 +4054,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Van paint"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Vase"
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -3955,6 +4128,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Waste the taser's charges."
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "Watches"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -4203,6 +4380,10 @@ msgstr ""
 msgid "behind the teller counter"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "boathouse loft"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "break room"
 msgstr ""
@@ -4235,6 +4416,10 @@ msgstr ""
 msgid "collector"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "commodore's office"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "count room"
 msgstr ""
@@ -4257,6 +4442,10 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "driver"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "end of the piers"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -4324,6 +4513,10 @@ msgstr ""
 msgid "mannequin"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "members' door"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "mezzanine lab"
 msgstr ""
@@ -4348,6 +4541,10 @@ msgstr ""
 msgid "on the balcony guard"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "on the deck guard"
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "on the garden guard"
 msgstr ""
@@ -4358,6 +4555,14 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "outside the front door"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "owner"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "owner's safe"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -4387,6 +4592,10 @@ msgstr ""
 msgid "safe room"
 msgstr ""
 
+#: scripts/levels/marina_level.gd
+msgid "salon door"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "sculpture hall"
 msgstr ""
@@ -4397,6 +4606,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "side door"
+msgstr ""
+
+#: scripts/levels/marina_level.gd
+msgid "slip gate"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -4476,6 +4689,7 @@ msgid "workshop door"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
+#: scripts/levels/marina_level.gd
 msgid "yard gate"
 msgstr ""
 
