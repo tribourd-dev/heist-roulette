@@ -7,8 +7,8 @@ extends Node
 ## every peer to play that sound: at the player or NPC it happened to (3D, on
 ## the World bus), or everywhere (the alarm). Sounds come from
 ## assets/audio/shared/sfx_<sound>.ogg|.wav (every event sound has a file since
-## 2026-11-30; a short generated placeholder tone still covers a new id until its
-## file lands). An event done quietly (data `silent: true`, or `loud: false`)
+## 2026-11-30, and test_sfx asks a new sound id for its file in the same PR; a
+## short generated placeholder tone covers it during local work). An event done quietly (data `silent: true`, or `loud: false`)
 ## plays the same sound softer and only up close (QUIET_RANGE).
 ##
 ## No sound depends on anyone's role, and the alarm sound doesn't depend on its
@@ -109,7 +109,7 @@ const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "dril
 const DEFAULT_RANGE := 25.0
 ## A quiet action (a silent takedown, a quiet line cut): heard this far, this much softer.
 const QUIET_RANGE := 6.0
-const QUIET_DB := -8.0
+const QUIET_DB := -4.0
 const SOUND_DIR := "res://assets/audio/shared/"
 
 var _heist: Node

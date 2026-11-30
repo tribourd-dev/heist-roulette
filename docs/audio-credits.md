@@ -54,7 +54,7 @@ Every audio file under `assets/audio/` and `assets/music/` is listed here: file,
 | `assets/audio/shared/footstep_concrete_4.ogg` | Kenney Impact Sounds: `footstep_concrete_003.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 | `assets/audio/shared/footstep_concrete_5.ogg` | Kenney Impact Sounds: `footstep_concrete_004.ogg` | CC0 1.0 | Kenney (kenney.nl) |
 
-Every event sound now has a file; a new sound id plays a generated placeholder tone (`scripts/audio/sfx.gd`) until its file lands, and `test_every_event_sound_ships_as_a_file` asks for one. The Kenney files were peak-normalised to −3 dBFS (`sfx_door_unlock.ogg`: −5 dBFS, its source clips) and re-encoded (Vorbis q5).
+Every event sound now has a file; a new sound id needs its file in the same PR (`test_every_event_sound_ships_as_a_file`); until then it plays a generated placeholder tone locally (`scripts/audio/sfx.gd`). The Kenney files were peak-normalised to −3 dBFS (`sfx_door_unlock.ogg`: −5 dBFS, its source clips) and re-encoded (Vorbis q5).
 
 ## Generated with Stable Audio 3 (2026-11-30)
 
