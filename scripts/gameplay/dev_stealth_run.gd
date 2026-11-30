@@ -106,7 +106,14 @@ func _weapons_part() -> void:
 		if not other.is_out():
 			chaser = other
 	await _fetch("taser")
-	await _teleport(chaser.global_position + Vector3(0, 0.1, 3))
+	# 3 m away, on a side with a clear line to him (he may be chasing along a wall).
+	var spot := chaser.global_position + Vector3(0, 0.1, 3)
+	for off: Vector3 in [Vector3(0, 0, 3), Vector3(3, 0, 0), Vector3(-3, 0, 0), Vector3(0, 0, -3)]:
+		var at := chaser.global_position + off
+		if w._clear(at + Vector3(0, 1.5, 0), chaser.global_position + Vector3(0, 1.0, 0)):
+			spot = at + Vector3(0, 0.1, 0)
+			break
+	await _teleport(spot)
 	w.request_action_start("guard:" + chaser.name)
 	await _wait(Weapons.TASE_TIME + 0.3)
 	_say("weapons: held up=%s tased=%s alarm=%s chaser down=%s (%.0f s)" % [

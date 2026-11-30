@@ -57,6 +57,7 @@ var npc_body: NpcBody
 var _home := Vector3.ZERO
 var _grab_t := 0.0
 var _alarm_tripped := false
+var _gunpoint := false  # escorted at gunpoint (#267), not by holding E
 
 
 func _ready() -> void:
@@ -160,6 +161,24 @@ func _start(peer: int, kind: String) -> void:
 	_grab_t = 0.0
 
 
+## Host (#267): "You — open the vault." She comes along as if `peer` had grabbed
+## her (the panic button still goes off the first time), for as long as they
+## keep the pistol in hand and stay close.
+func escort_at_gunpoint(peer: int) -> void:
+	if escorted_by != 0 or grabbing_by != 0:
+		return
+	var p: Node3D = heist.get_player(peer)
+	if p == null or _flat_dist(p.global_position, global_position) > BREAK_RANGE - 0.5:
+		return  # too far to come along: no panic button for nothing
+	_release()
+	escorted_by = peer
+	_gunpoint = true
+	if not _alarm_tripped:
+		_alarm_tripped = true
+		heist.raise_alarm(alarm_text, escorted_by)
+		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
+
+
 func _end(peer: int) -> void:
 	if peer == escorted_by or peer == grabbing_by:
 		_release()
@@ -219,7 +238,8 @@ func _step_grab(delta: float) -> void:
 func _step_escort(delta: float) -> void:
 	var escort: Node3D = heist.get_player(escorted_by)
 	if escort == null or _escort_busy(escorted_by) \
-			or _flat_dist(escort.global_position, global_position) > BREAK_RANGE:
+			or _flat_dist(escort.global_position, global_position) > BREAK_RANGE \
+			or (_gunpoint and heist.carried_tool(escorted_by) != "pistol"):
 		_release()
 		return
 	_follow(escort.global_position, delta)
@@ -272,6 +292,7 @@ func _escort_busy(id: int) -> bool:
 func _release() -> void:
 	escorted_by = 0
 	grabbing_by = 0
+	_gunpoint = false
 	grab_progress = 0.0
 	opening = 0.0
 	_grab_t = 0.0

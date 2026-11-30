@@ -32,7 +32,7 @@
 | Crouch poses (new, P1) | `player.gd _update_stance` squashes the capsule | Crouch idle and walk for crew; others can tell a crouched player at a glance |
 | Bank, jewelry, casino, depot environments | `scripts/levels/*_level.gd` boxes, plus a flat greybox ceiling over each building (Phase 8: `level.gd _add_ceiling`, no shadow, no collision) | Kits per the style guide; ceilings with light fittings and interior lights that keep the guards' "?" and civilians' "!" readable; same footprints as the code layout (gameplay geometry stays) |
 | Tape recorder, pay phone, planning signs, security panel | **Generated models since 2026-11-30 (#271)** for the tape recorder, pay phone and security panel (plus the jewelry safe and the bank vault door), dressed over the obstacle boxes by `obstacle_dress.gd`; the planning signs are still boxes | Each recognisable from 5 m; interaction point obvious. **Met for the modelled ones** (batch 3 below); the interaction point is still the whole box (K20) |
-| Loot bags, tools on the rack | **Generated models since 2026-11-29** (#262, #265; below) for all ten non-weapon tools and every loot kind; `tool_item.gd` keeps a coloured box for the pistol and taser | Value tiers distinct by shape/colour, not only by label. **Mostly met:** jewelry is a small purple bag, depot loot a wooden crate, casino count-room loot an open cash box; vault, drawer, safe, cage and petty cash share the green bag |
+| Loot bags, tools on the rack | **Generated models since 2026-11-29** (#262, #265; below) for all ten non-weapon tools and every loot kind; the pistol and taser are CC0 downloads (#267, below) | Value tiers distinct by shape/colour, not only by label. **Mostly met:** jewelry is a small purple bag, depot loot a wooden crate, casino count-room loot an open cash box; vault, drawer, safe, cage and petty cash share the green bag |
 | SFX for every heist event | `scripts/audio/sfx.gd` `EVENTS` (placeholder blips by name) | One file per sound id (`sfx_<id>.ogg`); loudness per `tools/check_audio.sh`; new ids this batch: `tape_eject`, `phone_ring`, `frisk`, `surprise_sting`; big maps (#259): `vent_unscrew`, `drill_breakthrough` (and `glass_cut`, `glass_smash` reused for skylights); detection warnings: `camera_beep` (positional, at the camera) |
 | Footsteps (new, P1) | none | Walk/sprint sets per surface; crouch near-silent; louder sprint matches the 9 m gameplay radius |
 | Music stems | `scripts/audio/music.gd` | #72 adaptive layers: casing, stealth, alarm, escape |
@@ -100,7 +100,20 @@ The approved `bank_vault_door` (2.2 × 2.2 m, a round door in a frame) wasn't us
 
 **Untracked pipeline output in the shared checkout** (`assets/models/generated/`, approved 2026-11-29 but not in git): it breaks `check_assets.sh` there (subfolders, per-asset PBR textures, LOD files) and shouldn't be committed as it is. `office_wall_safe` is now `kit_safe.glb`; `industrial_crate_proc`, `oil_drum_proc` and `warehouse_shelf_proc` are good, clean models with no place in the game yet (depot set dressing would be level design: new props change cover and paths); `bank_vault_door` is superseded; `old_brick_wall` and `worn_concrete_floor` are only `.assetgen.json` files with no material next to them.
 
-**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate); pistol and taser are out of scope for this pipeline (the DINOv3 licence forbids weapons use); distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, the planning signs, the other obstacles (keycard doors, chained gates, display cases, laser grids, vents, skylights, the armored truck, the dispatch board), `prop_star_marker`, audio.
+**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate); the pistol and taser can't come from this pipeline (the DINOv3 licence forbids weapons use; they are CC0 downloads since #267); distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, the planning signs, the other obstacles (keycard doors, chained gates, display cases, laser grids, vents, skylights, the armored truck, the dispatch board), `prop_star_marker`, audio.
+
+## CC0 downloads: the pistol and the taser (2026-11-29, #267)
+
+Kenney **Blaster Kit 2.1** (CC0 1.0, kenney.nl/assets/blaster-kit, downloaded 2026-11-29). Toy-like foam blasters: they fit the caper tone and the rule that nobody gets hurt, and they're weapons the generation pipeline may not make (DINOv3 licence). The kit's shared colour map (`Textures/colormap.png`, 10 KB) is **embedded** into each GLB (a byte-level repack: no art changed), so nothing lands outside `assets/models/`; the import keeps it embedded (`gltf/embedded_image_handling=3`). `ItemModels` keeps their own colours (`OWN_TEXTURE`), scales them to hand size and puts the pivot at the bottom centre (`FIT`).
+
+| Asset | Source file | Tris | In game (m, W × H × L) | Used by |
+|---|---|---|---|---|
+| `models/shared/tool_pistol.glb` | `blaster-a.glb` | 470 | 0.06 × 0.14 × 0.24 | `tool_item.gd` (rack, in hand for everyone), `held_view.gd` (first person, aim down sights) |
+| `models/shared/tool_taser.glb` | `blaster-o.glb` (twin prongs) | 664 | 0.11 × 0.15 × 0.22 | same |
+
+Inspected: the kit preview and contact sheet, triangle counts (`tool_` budget ≤800), size and facing (`test_holdup_lines.gd`), and in game (the `holdup_lines` scenario screenshots: at the hip, aimed, the taser).
+
+**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate; the guns float in view without hands), a muzzle-flash sprite and gunshot/taser sounds (placeholders: a light flash and the existing placeholder tones), distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
 
 ## Briefs for the ComfyUI pipeline (Phase 8)
 

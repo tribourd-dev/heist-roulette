@@ -28,7 +28,12 @@ func test_every_listed_model_loads_on_the_palette() -> void:
 		var meshes := m.find_children("*", "MeshInstance3D", true, false)
 		assert_gt(meshes.size(), 0, "%s has a mesh" % id)
 		for mi: MeshInstance3D in meshes:
-			assert_eq(mi.material_override, ItemModels.PALETTE, "%s uses mat_palette" % id)
+			if id in ItemModels.OWN_TEXTURE:  # CC0 downloads keep their colour map (#267)
+				var own := mi.material_override as StandardMaterial3D
+				assert_ne(own, ItemModels.PALETTE, "%s: its own copy" % id)
+				assert_ne(own.albedo_texture, ItemModels.PALETTE.albedo_texture, "%s: its own colours" % id)
+			else:
+				assert_eq(mi.material_override, ItemModels.PALETTE, "%s uses mat_palette" % id)
 		var box := ItemModels.bounds(m)
 		assert_almost_eq(box.position.y, 0.0, 0.01, "%s: pivot at the bottom" % id)
 		if not id in ItemModels.OBSTACLES:  # obstacle models are fitted to their box
@@ -72,8 +77,8 @@ func test_a_spent_consumable_is_hidden_and_cannot_be_picked_up() -> void:
 
 
 func test_no_model_means_null() -> void:
-	assert_false(ItemModels.has_model("pistol"))
-	assert_null(ItemModels.make("pistol"))
+	assert_false(ItemModels.has_model("no_such_item"))
+	assert_null(ItemModels.make("no_such_item"))
 
 
 func test_tool_uses_its_model_and_keeps_the_box_without_one() -> void:
@@ -81,10 +86,8 @@ func test_tool_uses_its_model_and_keeps_the_box_without_one() -> void:
 	drill.tool_id = "drill"
 	add_child_autofree(drill)
 	assert_not_null(drill.get_node_or_null("Model"), "drill: model")
-	var taser := ToolItem.new()
-	taser.tool_id = "taser"
-	add_child_autofree(taser)
-	assert_null(taser.get_node_or_null("Model"), "taser: no model yet, box")
+	for id: String in Tools.DEFS:  # every tool has one now (#262, #265, #267)
+		assert_true(ItemModels.has_model(id), "%s has a model" % id)
 
 
 func test_bags_light_and_heavy_differ() -> void:
