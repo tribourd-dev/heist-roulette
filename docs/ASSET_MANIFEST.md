@@ -32,7 +32,7 @@
 | Crouch poses (new, P1) | `player.gd _update_stance` squashes the capsule | Crouch idle and walk for crew; others can tell a crouched player at a glance |
 | Bank, jewelry, casino, depot environments | `scripts/levels/*_level.gd` boxes, plus a flat greybox ceiling over each building (Phase 8: `level.gd _add_ceiling`, no shadow, no collision) | Kits per the style guide; ceilings with light fittings and interior lights that keep the guards' "?" and civilians' "!" readable; same footprints as the code layout (gameplay geometry stays) |
 | Tape recorder, pay phone, planning signs, security panel | `obstacles/tape_recorder.gd`, `pay_phone.gd`, `planning.gd`, level `_add_obstacle` boxes | Each recognisable from 5 m; interaction point obvious |
-| Loot bags, tools on the rack | **Generated models since 2026-11-29 (#262)** for the six bank tools and the bags (below); `tool_item.gd` keeps a coloured box for the keycard cloner, spreader, EMP, smoke, pistol and taser | Value tiers distinct by shape/colour, not only by label. **Partly met:** the light (jewelry) bag is smaller and purple, the heavy bag green; vault, drawer, safe, cage and petty cash share the green bag; depot crates and casino carts keep their boxes |
+| Loot bags, tools on the rack | **Generated models since 2026-11-29** (#262, #265; below) for all ten non-weapon tools and every loot kind; `tool_item.gd` keeps a coloured box for the pistol and taser | Value tiers distinct by shape/colour, not only by label. **Mostly met:** jewelry is a small purple bag, depot loot a wooden crate, casino count-room loot an open cash box; vault, drawer, safe, cage and petty cash share the green bag |
 | SFX for every heist event | `scripts/audio/sfx.gd` `EVENTS` (placeholder blips by name) | One file per sound id (`sfx_<id>.ogg`); loudness per `tools/check_audio.sh`; new ids this batch: `tape_eject`, `phone_ring`, `frisk`, `surprise_sting`; big maps (#259): `vent_unscrew`, `drill_breakthrough` (and `glass_cut`, `glass_smash` reused for skylights); detection warnings: `camera_beep` (positional, at the camera) |
 | Footsteps (new, P1) | none | Walk/sprint sets per surface; crouch near-silent; louder sprint matches the 9 m gameplay radius |
 | Music stems | `scripts/audio/music.gd` | #72 adaptive layers: casing, stealth, alarm, escape |
@@ -62,12 +62,27 @@ Made with the local ComfyUI pipeline (`F:\Claude\asset-pipeline`, outside this r
 | `models/shared/tool_bolt_cutters.glb` | 790 | 0.75 × 0.26 × 0.09 | as generated | same |
 | `models/shared/tool_glass_cutter.glb` | 790 | 0.24 × 0.24 × 0.30 | stood upright, cup recoloured cyan | same |
 | `models/shared/tool_jammer.glb` | 790 | 0.15 × 0.26 × 0.08 | screen brightened | same |
-| `models/shared/loot_bag.glb` | 390 | 0.60 × 0.47 × 0.36 | as generated (the banknotes in the prompt were lost) | `loot_bag.gd` (vault, drawer, safe, cage and petty cash; depot crates and casino carts keep their box), `held_view.gd` |
+| `models/shared/loot_bag.glb` | 390 | 0.60 × 0.47 × 0.36 | as generated (the banknotes in the prompt were lost) | `loot_bag.gd` (vault, drawer, safe, cage and petty cash), `held_view.gd` |
 | `models/shared/loot_bag_light.glb` | 390 | 0.36 × 0.28 × 0.22 | the same mesh at 0.6 scale, purple: light (jewelry) loot | same |
 
 Inspected per asset: concept image, the pipeline's beauty renders, the snapped Workbench previews, triangle count (`test_asset_budgets.gd`), size, and in game (`held_items` scenario screenshots: rack and each tool in view). Known limits: single-image reconstruction guesses the backs; the drill is a cordless drill rather than a heist "thermal drill"; facing in the world isn't art-directed (items lie as generated).
 
-**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate), the other six tools (keycard cloner, spreader, EMP, smoke; pistol and taser are out of scope for this pipeline: the DINOv3 licence forbids weapons use), distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
+### Batch 2 (2026-11-29, #265)
+
+Same process. Specs, runs and the exact snap commands: the pipeline's `specs/heist_batch1_snap.sh` (batch 2 at the bottom).
+
+| Asset | Tris | Size (m, W × H × D) | Art direction in the snap | Used by |
+|---|---|---|---|---|
+| `models/shared/tool_keycard_cloner.glb` | 790 | 0.12 × 0.20 × 0.10 | brighter green, white card, dark screen kept apart. **Known limit:** the card is part of the mesh, so the cloner always looks loaded; only the text says whether a card was cloned | `tool_item.gd`, `held_view.gd` |
+| `models/shared/tool_spreader.glb` | 790 | 0.70 × 0.61 × 0.42 | brighter yellow; reads as a heavy jaw tool rather than a real rescue spreader | same |
+| `models/shared/tool_emp.glb` | 790 | 0.18 × 0.09 × 0.18 | blue like the EMP's colour; the glowing ring was lost (no emissive on the palette) | same |
+| `models/shared/tool_smoke.glb` | 790 | 0.10 × 0.16 × 0.10 | second prompt (the first was a plain grey "soda can"); the orange band couldn't survive as a band on long low-poly triangles, so the body is solid orange with a black lid, pull ring and handle (looks a bit like a mug) | same |
+| `models/shared/loot_crate.glb` | 390 | 0.49 × 0.39 × 0.49 | as generated (QC pass) | `loot_bag.gd` (kind `crate`, depot trucks) |
+| `models/shared/loot_cash_box.glb` | 390 | 0.45 × 0.41 × 0.43 | as generated: an open box of banknotes | `loot_bag.gd` (kind `count`: on the casino count-room floor in front of the carts) |
+
+Every model is seated by its bottom (`ItemModels.seat`): tools rest on the rack and floor, loot on the floor; before, models were centred on the item, so the tall spreader sank into the rack and the flat EMP floated. Seen in game: the `held_items` scenario (rack and all ten tools in view, 36 checks), a casino shot at the count carts, a depot shot inside the loaded truck.
+
+**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate); pistol and taser are out of scope for this pipeline (the DINOv3 licence forbids weapons use); distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
 
 ## Briefs for the ComfyUI pipeline (Phase 8)
 

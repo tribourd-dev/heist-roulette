@@ -17,7 +17,7 @@ const SIZE := 0.13
 ## A little turn so it doesn't face the camera flat-on: yaw, pitch (degrees).
 const TURN := Vector3(-12.0, -35.0, 0.0)
 ## Per-item turns where the model's long side would point at the camera.
-const ITEM_TURN := {"lockpicks": Vector3(50.0, -35.0, 0.0), "glass_cutter": Vector3(-12.0, 145.0, 0.0)}
+const ITEM_TURN := {"lockpicks": Vector3(50.0, -35.0, 0.0), "glass_cutter": Vector3(-12.0, 145.0, 0.0), "emp": Vector3(40.0, -35.0, 0.0)}
 ## Seconds to raise a newly picked-up item into view.
 const RAISE_TIME := 0.18
 
