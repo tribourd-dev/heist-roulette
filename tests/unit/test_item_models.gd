@@ -36,7 +36,8 @@ func test_every_listed_model_loads_on_the_palette() -> void:
 				assert_eq(mi.material_override, ItemModels.PALETTE, "%s uses mat_palette" % id)
 		var box := ItemModels.bounds(m)
 		assert_almost_eq(box.position.y, 0.0, 0.01, "%s: pivot at the bottom" % id)
-		assert_lt(maxf(box.size.x, maxf(box.size.y, box.size.z)), 1.0, "%s: real-world size" % id)
+		if not id in ItemModels.OBSTACLES:  # obstacle models are fitted to their box
+			assert_lt(maxf(box.size.x, maxf(box.size.y, box.size.z)), 1.0, "%s: real-world size" % id)
 		m.free()
 
 

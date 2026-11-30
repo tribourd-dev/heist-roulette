@@ -6,6 +6,7 @@ extends RefCounted
 ## e.g. a Git LFS pointer) returns null and the caller keeps its box.
 ##
 ## Every model's pivot is at the bottom centre, +Y up, in metres.
+## Obstacle models (OBSTACLES) are fitted to their obstacle's box instead.
 
 const DIR := "res://assets/models/shared/"
 ## Item id (a Tools.DEFS key, or a loot bag id) -> model file.
@@ -26,7 +27,14 @@ const FILES := {
 	"bag_light": "loot_bag_light.glb",
 	"crate": "loot_crate.glb",
 	"cash_box": "loot_cash_box.glb",
+	# Obstacles (#271, dressed by obstacle_dress.gd): front +Z, fitted to their box.
+	"pay_phone": "kit_pay_phone.glb",
+	"tape_recorder": "kit_tape_recorder.glb",
+	"security_panel": "kit_security_panel.glb",
+	"safe": "kit_safe.glb",
+	"vault_door": "big_vault_door.glb",
 }
+const OBSTACLES: Array[String] = ["pay_phone", "tape_recorder", "security_panel", "safe", "vault_door"]
 ## Models that keep their own colour map instead of the shared palette (CC0
 ## downloads, #267): Kenney's Blaster Kit. The material passed in still gets
 ## used (tool skins), with the model's own texture put on it.

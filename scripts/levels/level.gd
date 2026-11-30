@@ -357,6 +357,7 @@ func _add_obstacle(id: String, n: String, center: Vector3, size: Vector3, color:
 	var body := _box(self, n, center, size, color)
 	body.set_meta("interact_id", id)
 	obstacles[id] = body
+	_dress(body, id)
 	return body
 
 
@@ -377,7 +378,15 @@ func _add_scripted_obstacle(body: StaticBody3D, id: String, n: String, center: V
 	body.set("heist", heist)
 	add_child(body, true)
 	obstacles[id] = body
+	_dress(body, id)
 	return body
+
+
+## A generated model over the obstacle's box (#271); the training warehouse keeps
+## its cardboard practice vault.
+func _dress(body: StaticBody3D, id: String) -> void:
+	if not (id == "vault" and level_id() == "training"):
+		ObstacleDress.attach(body, id)
 
 
 ## An indoor floor: the visual slab plus its footstep surface ("tile",
