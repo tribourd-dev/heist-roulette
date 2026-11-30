@@ -26,7 +26,7 @@ func _ready() -> void:
 	_label.position = Vector3(0, 0.65, 0)
 	_label.font_size = 28
 	_label.outline_size = 6
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.double_sided = false
 	add_child(_label)
 	_cord = MeshInstance3D.new()
 	var m := BoxMesh.new()
@@ -34,6 +34,31 @@ func _ready() -> void:
 	_cord.mesh = m
 	_cord.position = Vector3(0, -0.6, 0)  # dangling under it
 	add_child(_cord)
+	_place_label()
+
+
+## A sign on the wall above the phone, facing the room. (A billboard swung half
+## into the wall when seen at an angle and read "PAY PH".) Walls must be in the
+## physics space to find the wall: wait for physics, like ObstacleDress.
+func _place_label() -> void:
+	for i in 2:
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+	var size := Vector3(0.3, 0.8, 0.5)
+	for c in get_children():
+		if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+			size = ((c as CollisionShape3D).shape as BoxShape3D).size
+	var yaw := ObstacleDress.facing_yaw(self, size)
+	var out := Vector3(sin(yaw), 0, cos(yaw))  # the front, away from the wall (local)
+	var depth := absf(out.x) * size.x + absf(out.z) * size.z
+	_label.rotation.y = yaw
+	_label.position = Vector3(0, 0.65, 0) + out * (depth / 2.0 + 0.02)
+
+
+## The label (for tests).
+func label() -> Label3D:
+	return _label
 
 
 ## Working: nobody has cut it.
