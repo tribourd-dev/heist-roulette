@@ -32,6 +32,7 @@ func _snapshot() -> Dictionary:
 ## lists only its own (#259): requiring every level's options to match would
 ## build hundreds of its large layouts to find a matching odd seed.
 const OWN_CHOICES := {"chemical": [["guards", 2], ["loot", 2], ["dock", 2]],
+	"bank": [["guards", 2], ["loot", 2], ["upper", 2], ["skylight", 2]],
 	"museum": [["guards", 2], ["cases", 3], ["painting", 3], ["stairwell", 2], ["balcony", 2], ["upper", 2], ["crowd", 2]]}
 
 

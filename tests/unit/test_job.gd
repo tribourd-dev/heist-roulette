@@ -40,7 +40,7 @@ func test_pick_is_seeded() -> void:
 func test_brief_names_the_job() -> void:
 	var job: Job = heist.get_job()
 	assert_eq(job.current.get("id", ""), "deposit_box", "bank, seed 0")
-	assert_eq(I18n.show(heist.brief()[0]), "MAIN JOB: The marked deposit box, vault")
+	assert_eq(I18n.show(heist.brief()[0]), "MAIN JOB: The marked deposit box, the basement deposit annex")
 
 
 func test_no_job_in_training() -> void:
@@ -127,7 +127,7 @@ func test_stat_and_result_lines() -> void:
 
 func test_staging_banner_shows_the_job_line_unpacked() -> void:
 	var text: String = HeistScript.staging_banner(1, 4, true, heist.brief())
-	assert_string_contains(text, "MAIN JOB: The marked deposit box, vault")
+	assert_string_contains(text, "MAIN JOB: The marked deposit box, the basement deposit annex")
 	assert_false(text.contains("%s"), "no raw placeholders")
 	assert_false(text.contains(String.chr(0x1f)), "no packing separators")
 

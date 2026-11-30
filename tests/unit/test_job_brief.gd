@@ -11,6 +11,8 @@ func test_bank_brief_matches_spec() -> void:
 		"OFFICE — keyed lock",
 		"CAMERAS — wired to the office panel",
 		"STAFF — one teller at the counter",
+		"UPSTAIRS — the manager's safe, the tape room",
+		"BASEMENT — deposit boxes under the vault",
 	]))
 
 

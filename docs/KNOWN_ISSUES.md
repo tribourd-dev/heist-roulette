@@ -36,6 +36,7 @@
 | T4 | ~~No end-to-end test through real input.~~ Fixed in Phase 3: input-driven scenarios (`tools/playtest.sh`). Gamepad stick look is still untested. | `docs/qa/phase3-capabilities.md` | Low |
 | T5 | ~~No GDScript lint in CI.~~ Fixed in Phase 2 (`tools/lint.sh`, gdtoolkit 4.5.0). There's no formatter on purpose: 68 files would change for cosmetics only. | — | — |
 | T6 | ~~No runtime debug overlay.~~ Fixed in Phase 3: the F3 overlay (NPC states, stuck flags, heist state, errors). Navigation paths and interaction zones aren't drawn yet. | `scripts/dev/debug_overlay.gd` | Low |
+| T7 | **The bank's 1% low dropped after the storeys and the furniture passes.** Windowed `--perf=12` on the bank (RTX 2060, Ryzen 7 3700X, Normal, standing in the hall): on the four-storey bank before rebasing onto main's furniture (#285) and light-fitting (#286) passes, 60 fps, 1% low 60, no slow frames, ~965–980 draw calls. After rebasing: average 59 fps, but the 1% low is 34–42 fps, with ~30 ms frames every second or two, process time averaging ~30 ms, and ~950 draw calls (`PERFORMANCE.md` baseline: ~250–300). Seeds 0 and 1 measured the same. Not yet isolated: the three changes landed together, other Godot processes ran on the same machine, and nobody has profiled it. | `[perf]` lines in PR #296 | Medium: fine at 60 Hz on the dev machine, a risk on Steam Deck. Profile first; then merge static boxes per storey, MultiMesh the repeated props, check the fittings |
 
 ## Not issues (checked)
 
