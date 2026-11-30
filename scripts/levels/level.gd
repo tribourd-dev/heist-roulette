@@ -530,6 +530,84 @@ func _add_ceiling() -> void:
 			var roof := _visual_box(self, Vector3(c.x, b.end.y + 0.1, c.y), Vector3(part.size.x, 0.2, part.size.y), C_CEILING)
 			roof.name = "Ceiling"
 			roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for spot in light_spots(part, b.end.y - LIGHT_SIZE.y / 2.0):
+				_light_spots.append(_m(spot))
+	_add_light_fittings()
+
+
+## Light fittings (#70 part B): flat glowing panels on a grid under every
+## ceiling. Visual only: no light, no shadow, no collision, one MultiMesh per
+## level. Rooms read as lit interiors; the lighting itself (Lighting, the alarm
+## beacons) is unchanged.
+const LIGHT_STEP := 4.0
+const LIGHT_SIZE := Vector3(0.9, 0.04, 0.9)
+const LIGHT_MARGIN := 1.2
+var _light_spots := PackedVector3Array()
+
+
+## Pure: panel centres on a LIGHT_STEP grid inside `rect` (x/z), at height `y`,
+## at least LIGHT_MARGIN from its edges (none in a strip narrower than that).
+static func light_spots(rect: Rect2, y: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var inner := rect.grow(-LIGHT_MARGIN)
+	if inner.size.x < 0.0 or inner.size.y < 0.0:
+		return out
+	var nx := floori(inner.size.x / LIGHT_STEP) + 1
+	var nz := floori(inner.size.y / LIGHT_STEP) + 1
+	var x0 := inner.get_center().x - (nx - 1) * LIGHT_STEP / 2.0
+	var z0 := inner.get_center().y - (nz - 1) * LIGHT_STEP / 2.0
+	for i in nx:
+		for j in nz:
+			out.append(Vector3(x0 + i * LIGHT_STEP, y, z0 + j * LIGHT_STEP))
+	return out
+
+
+func _add_light_fittings() -> void:
+	if _light_spots.is_empty():
+		return
+	var mesh := BoxMesh.new()
+	mesh.size = LIGHT_SIZE
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.95, 0.95, 0.9)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.97, 0.88)
+	mat.emission_energy_multiplier = 1.4
+	mesh.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = _light_spots.size()
+	for i in _light_spots.size():
+		mm.set_instance_transform(i, Transform3D(Basis(), _light_spots[i]))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "LightFittings"
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+
+
+## Where the light fittings are (mirrored, level space). Kept: a headless
+## renderer doesn't store MultiMesh transforms, and tests read these.
+func light_fittings() -> PackedVector3Array:
+	return _light_spots
+
+
+## Wall decor (#70 part B): a generated model flat on a wall, `size` (x along
+## the wall, y, a thin depth) at `center` (unmirrored). Visual only: it stands
+## a few centimetres proud of the wall face, so the wall itself blocks movement.
+func _decor(model_id: String, center: Vector3, size: Vector3) -> void:
+	if not ItemModels.has_model(model_id):
+		return
+	var n := Node3D.new()
+	n.name = "Decor"
+	n.position = _m(center)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	n.add_child(mi)
+	add_child(n, true)
+	ObstacleDress.attach_model(n, model_id)
 
 
 # --- Big maps (docs/superpowers/specs/2026-11-29-big-maps-design.md, #259) -----------
