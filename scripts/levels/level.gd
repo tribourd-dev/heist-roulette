@@ -154,7 +154,12 @@ func build() -> void:
 ## target "van") and the green zone (heist.gd's VAN_ZONE).
 func _build_street() -> void:
 	var g := ground()
-	_box(_nav, "Ground", g.get_center(), g.size, C_GROUND)
+	var gr := Rect2(g.position.x, g.position.z, g.size.x, g.size.z)
+	var k := 0
+	for part in cut_rects(gr, ground_holes()):
+		var c := part.get_center()
+		_box(_nav, "Ground" if k == 0 else "Ground%d" % k, Vector3(c.x, g.get_center().y, c.y), Vector3(part.size.x, g.size.y, part.size.y), C_GROUND)
+		k += 1
 	_van = _box(_nav, "Van", Vector3(0, 1.25, 10), Vector3(2.4, 2.1, 5), Color(0.85, 0.85, 0.88))
 	for wx in [-1.1, 1.1]:
 		for wz in [8.5, 11.5]:
@@ -258,7 +263,7 @@ func _pick_phone_carrier() -> void:
 func _add_hostage_area(area: AABB) -> void:
 	# The floor patch goes through _visual_box, which mirrors by itself.
 	var c0 := area.get_center()
-	_visual_box(self, Vector3(c0.x, 0.03, c0.z), Vector3(area.size.x, 0.02, area.size.z), Color(0.8, 0.15, 0.15, 0.25))
+	_visual_box(self, Vector3(c0.x, Storey.floor_of(area) + 0.03, c0.z), Vector3(area.size.x, 0.02, area.size.z), Color(0.8, 0.15, 0.15, 0.25))
 	if mirrored:
 		area.position.x = -(area.position.x + area.size.x)
 	_hostage_area = area
@@ -284,7 +289,7 @@ func _add_restricted(area: AABB) -> void:
 ## Casing: is `point` somewhere the public doesn't go?
 func is_restricted(point: Vector3) -> bool:
 	for a in restricted:
-		if a.grow(0.01).has_point(Vector3(point.x, a.position.y + 0.5, point.z)):
+		if Storey.in_area(a.grow(0.01), point):
 			return true
 	return false
 
@@ -401,7 +406,8 @@ func _floor(center: Vector3, size: Vector3, color: Color, surface: String) -> vo
 func surface_at(point: Vector3) -> String:
 	for f: Array in floors:
 		var box: AABB = f[0]
-		if point.x >= box.position.x and point.x <= box.end.x and point.z >= box.position.z and point.z <= box.end.z:
+		if point.x >= box.position.x and point.x <= box.end.x and point.z >= box.position.z and point.z <= box.end.z \
+				and point.y >= box.position.y and point.y <= box.end.y:
 			return f[1]
 	return OUTDOOR_SURFACE
 
@@ -450,16 +456,19 @@ func _add_breach(n: String, center: Vector3, size: Vector3) -> void:
 
 ## A wall along x at `z`. `ceiling` false: an outdoor wall (a fence, an alley
 ## side) that isn't part of a building, so no ceiling goes over it (K2).
-func _wall_x(z: float, x1: float, x2: float, ceiling := true) -> void:
-	_box(_nav, "Wall", Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T), C_WALL)
+## `base` is the floor height it stands on (Storey.y(k)); 0 = street level.
+func _wall_x(z: float, x1: float, x2: float, ceiling := true, base := 0.0) -> void:
+	var c := Vector3((x1 + x2) / 2, base + WALL_H / 2, z)
+	_box(_nav, "Wall", c, Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T), C_WALL)
 	if ceiling:
-		_note_wall(Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T))
+		_note_wall(c, Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T))
 
 
-func _wall_z(x: float, z1: float, z2: float, ceiling := true) -> void:
-	_box(_nav, "Wall", Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T), C_WALL)
+func _wall_z(x: float, z1: float, z2: float, ceiling := true, base := 0.0) -> void:
+	var c := Vector3(x, base + WALL_H / 2, (z1 + z2) / 2)
+	_box(_nav, "Wall", c, Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T), C_WALL)
 	if ceiling:
-		_note_wall(Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T))
+		_note_wall(c, Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T))
 
 
 ## Each building's walls, unmirrored (a ceiling covers each one, K2). A level
@@ -469,13 +478,24 @@ var buildings: Array[AABB] = []
 var _new_building := true
 
 
+## Buildings are kept per storey ("building:storey"), so a two-storey building
+## with a one-storey wing gets the wing's ceiling at the wing's height.
+var _building_no := -1
+var _building_at := {}
+
+
 func _note_wall(center: Vector3, size: Vector3) -> void:
 	var a := AABB(center - size / 2.0, size)
-	if _new_building or buildings.is_empty():
-		buildings.append(a)
+	if _new_building or _building_no < 0:
+		_building_no += 1
 		_new_building = false
+	var key := "%d:%d" % [_building_no, Storey.of(a.position.y)]
+	if _building_at.has(key):
+		var i: int = _building_at[key]
+		buildings[i] = buildings[i].merge(a)
 	else:
-		buildings[-1] = buildings[-1].merge(a)
+		_building_at[key] = buildings.size()
+		buildings.append(a)
 
 
 func _next_building() -> void:
@@ -489,17 +509,19 @@ func _next_building() -> void:
 ## job (#70).
 ## Parts of a building under a walkable roof (_add_roof) get the roof instead.
 func _add_ceiling() -> void:
-	var roof_rects: Array[Rect2] = []
-	for r in roofs:
-		# Just inside the roof's edge (half a wall): a building that only shares
-		# a wall with a roofed one keeps its ceiling whole.
-		roof_rects.append(Rect2(r.position.x, r.position.z, r.size.x, r.size.z).grow(-0.16))
 	for b in buildings:
+		# Slabs (roofs, upper floors) at this building's top replace its ceiling
+		# there; just inside their edge (half a wall), so a building that only
+		# shares a wall with a roofed one keeps its ceiling whole.
+		var roof_rects: Array[Rect2] = []
+		for r in roofs:
+			if absf(r.position.y - (b.end.y + 0.2)) < 0.4:
+				roof_rects.append(Rect2(r.position.x, r.position.z, r.size.x, r.size.z).grow(-0.16))
 		for part in cut_rects(Rect2(b.position.x, b.position.z, b.size.x, b.size.z), roof_rects):
 			if minf(part.size.x, part.size.y) < 0.5:
 				continue  # a wall's thickness beside a roof: nothing to cover
 			var c := part.get_center()
-			var roof := _visual_box(self, Vector3(c.x, WALL_H + 0.1, c.y), Vector3(part.size.x, 0.2, part.size.y), C_CEILING)
+			var roof := _visual_box(self, Vector3(c.x, b.end.y + 0.1, c.y), Vector3(part.size.x, 0.2, part.size.y), C_CEILING)
 			roof.name = "Ceiling"
 			roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -509,7 +531,8 @@ func _add_ceiling() -> void:
 ## Civilians next door (a cafe beside the bank): never the target's phone carrier.
 var neighbours: Array = []
 
-## Roof areas (unmirrored floor boxes): walkable, and no visual ceiling under them.
+## Walkable slabs (roofs and upper floors), unmirrored, position.y = their top:
+## no visual ceiling under them.
 var roofs: Array[AABB] = []
 
 const VENT_W := 1.1
@@ -526,6 +549,20 @@ const MAX_STAIRS_DEG := 38.0
 ## Bigger maps override it.
 func ground() -> AABB:
 	return AABB(Vector3(-30, -0.5, -31), Vector3(60, 0.5, 50))
+
+
+## Holes in the ground (unmirrored x/z rects): stair openings down to basements.
+func ground_holes() -> Array[Rect2]:
+	return []
+
+
+## The lowest floor anything can stand on (the deepest basement): falling well
+## below it means off the map.
+func lowest_floor() -> float:
+	var low := 0.0
+	for r in roofs:
+		low = minf(low, r.position.y)
+	return low
 
 
 ## The ways in (#259): each {id, name, kind ("quiet"/"social"/"loud"), gates:
@@ -570,9 +607,17 @@ static func cut_rects(rect: Rect2, holes: Array[Rect2]) -> Array[Rect2]:
 	return parts
 
 
-## A walkable flat roof over `area` (a floor box, unmirrored), its top at ROOF_Y,
+## A walkable flat roof over the storey whose floor is `area.position.y` (a
+## floor box, unmirrored): its top one storey up (ROOF_Y on the ground floor),
 ## with `holes` (skylights) left open. It's in the navmesh: guards can patrol it.
 func _add_roof(n: String, area: AABB, holes: Array[AABB] = []) -> void:
+	_slab(n, AABB(Vector3(area.position.x, area.position.y + Storey.HEIGHT, area.position.z), area.size), holes)
+
+
+## A floor slab (an upper storey's floor, a balcony, a landing): its top at
+## `area.position.y` (Storey.y(k)), over the x/z of `area`, with `holes` (stair
+## openings, atriums, skylights) left open. In the navmesh; casts no shadow.
+func _slab(n: String, area: AABB, holes: Array[AABB] = []) -> void:
 	roofs.append(area)
 	var hole_rects: Array[Rect2] = []
 	for h in holes:
@@ -580,7 +625,7 @@ func _add_roof(n: String, area: AABB, holes: Array[AABB] = []) -> void:
 	var k := 0
 	for r in cut_rects(Rect2(area.position.x, area.position.z, area.size.x, area.size.z), hole_rects):
 		var c := r.get_center()
-		var slab := _box(_nav, "%s%d" % [n, k], Vector3(c.x, ROOF_Y - 0.1, c.y), Vector3(r.size.x, 0.2, r.size.y), C_CEILING)
+		var slab := _box(_nav, "%s%d" % [n, k], Vector3(c.x, area.position.y - 0.1, c.y), Vector3(r.size.x, 0.2, r.size.y), C_CEILING)
 		for m in slab.get_children():
 			if m is MeshInstance3D:
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # like the ceilings (K2)
@@ -594,7 +639,18 @@ func _add_parapet(from: Vector3, to: Vector3) -> void:
 	var c := (from + to) / 2.0
 	var length := absf(to.x - from.x) if along_x else absf(to.z - from.z)
 	var size := Vector3(length, 1.1, 0.2) if along_x else Vector3(0.2, 1.1, length)
-	_box(_nav, "Parapet", Vector3(c.x, ROOF_Y + 0.55, c.z), size, C_WALL)
+	_box(_nav, "Parapet", Vector3(c.x, from.y + ROOF_Y + 0.55, c.z), size, C_WALL)
+
+
+## A waist-high railing along a balcony or stairwell edge from floor point
+## `from` to `to` (unmirrored, axis-aligned; y = that floor's height). Solid to
+## walk into, low enough to see over (guards on a balcony see the hall below).
+func _add_railing(from: Vector3, to: Vector3) -> void:
+	var along_x := absf(to.x - from.x) > absf(to.z - from.z)
+	var c := (from + to) / 2.0
+	var length := absf(to.x - from.x) if along_x else absf(to.z - from.z)
+	var size := Vector3(length, 1.0, 0.12) if along_x else Vector3(0.12, 1.0, length)
+	_box(_nav, "Railing", Vector3(c.x, from.y + 0.5, c.z), size, C_STEEL)
 
 
 ## A straight flight of stairs (a ramp) from floor point `from` up to `to`
@@ -645,9 +701,9 @@ func _add_vent(n: String, from: Vector3, to: Vector3) -> void:
 	for s in [-1.0, 1.0]:
 		var off := Vector3(0, 0, s * side) if along_x else Vector3(s * side, 0, 0)
 		var size := Vector3(length, VENT_H, t) if along_x else Vector3(t, VENT_H, length)
-		_box(_nav, n + "Side", Vector3(c.x, VENT_H / 2.0, c.z) + off, size, C_STEEL)
+		_box(_nav, n + "Side", Vector3(c.x, c.y + VENT_H / 2.0, c.z) + off, size, C_STEEL)
 	var lid := Vector3(length, t, VENT_W + 2 * t) if along_x else Vector3(VENT_W + 2 * t, t, length)
-	_box(_nav, n + "Lid", Vector3(c.x, VENT_H + t / 2.0, c.z), lid, C_STEEL)
+	_box(_nav, n + "Lid", Vector3(c.x, c.y + VENT_H + t / 2.0, c.z), lid, C_STEEL)
 
 
 ## The wall above a VENT_W gap at floor point `at` (unmirrored), so nobody walks
@@ -655,18 +711,19 @@ func _add_vent(n: String, from: Vector3, to: Vector3) -> void:
 func _add_lintel(at: Vector3, along_x: bool) -> void:
 	var h := WALL_H - VENT_H
 	var size := Vector3(VENT_W + 0.1, h, WALL_T) if along_x else Vector3(WALL_T, h, VENT_W + 0.1)
-	_box(_nav, "Lintel", Vector3(at.x, VENT_H + h / 2.0, at.z), size, C_WALL)
+	_box(_nav, "Lintel", Vector3(at.x, at.y + VENT_H + h / 2.0, at.z), size, C_WALL)
 
 
 ## A vent grate across a duct's end at floor point `at`: unscrew it (quiet).
 func _add_vent_grate(id: String, n: String, at: Vector3, along_x: bool) -> StaticBody3D:
 	var size := Vector3(VENT_W, VENT_H, 0.08) if along_x else Vector3(0.08, VENT_H, VENT_W)
-	return _add_scripted_obstacle(VentGrate.new(), id, n, Vector3(at.x, VENT_H / 2.0, at.z), size, Color(0.55, 0.57, 0.6))
+	return _add_scripted_obstacle(VentGrate.new(), id, n, Vector3(at.x, at.y + VENT_H / 2.0, at.z), size, Color(0.55, 0.57, 0.6))
 
 
-## A skylight filling a roof hole at `center` (unmirrored; `size` is x by z).
+## A skylight filling a roof hole at `center` (unmirrored; `size` is x by z;
+## center.y = the floor of the storey it lights, so the glass sits one storey up).
 func _add_skylight(id: String, n: String, center: Vector3, size: Vector2) -> StaticBody3D:
-	return _add_scripted_obstacle(Skylight.new(), id, n, Vector3(center.x, ROOF_Y - 0.08, center.z),
+	return _add_scripted_obstacle(Skylight.new(), id, n, Vector3(center.x, center.y + ROOF_Y - 0.08, center.z),
 		Vector3(size.x, 0.12, size.y), Color(0.6, 0.8, 0.95, 0.55))
 
 
@@ -675,7 +732,7 @@ func _add_skylight(id: String, n: String, center: Vector3, size: Vector2) -> Sta
 func _add_drill_wall(id: String, n: String, at: Vector3, along_x: bool, width := 2.0) -> StaticBody3D:
 	var size := Vector3(width, WALL_H, WALL_T) if along_x else Vector3(WALL_T, WALL_H, width)
 	_nav_block(at, Vector2(size.x, size.z))
-	return _add_scripted_obstacle(DrillWall.new(), id, n, Vector3(at.x, WALL_H / 2.0, at.z), size, Color(0.55, 0.5, 0.46))
+	return _add_scripted_obstacle(DrillWall.new(), id, n, Vector3(at.x, at.y + WALL_H / 2.0, at.z), size, Color(0.55, 0.5, 0.46))
 
 
 ## Keep the navmesh off a floor rectangle (centre `at`, unmirrored; `size` x by z)
@@ -683,7 +740,7 @@ func _add_drill_wall(id: String, n: String, at: Vector3, along_x: bool, width :=
 func _nav_block(at: Vector3, size: Vector2) -> void:
 	var o := NavigationObstacle3D.new()
 	o.name = "NavBlock"
-	o.position = _m(Vector3(at.x, 0, at.z))
+	o.position = _m(Vector3(at.x, at.y, at.z))
 	var hx := size.x / 2.0 + 0.1
 	var hz := size.y / 2.0 + 0.1
 	o.vertices = PackedVector3Array([Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(-hx, 0, hz)])

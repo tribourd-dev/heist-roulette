@@ -248,7 +248,7 @@ static func witness_factor(t: String) -> float:
 func hear(point: Vector3, radius: float, through_walls := true) -> void:
 	if temperament != "nosy" or radius < NOSY_MIN_RADIUS or cstate != CState.IDLE:
 		return
-	if global_position.distance_to(point) > radius:
+	if not Storey.hears(point, global_position, radius):
 		return
 	if not through_walls and is_inside_tree():
 		var q := PhysicsRayQueryParameters3D.create(point + Vector3(0, 1.0, 0), global_position + Vector3(0, 1.0, 0), DoorSwing.SIGHT_MASK)
@@ -317,6 +317,7 @@ func follow(leader: Vector3, delta: float) -> void:
 		velocity = step / maxf(frame, 0.0001)
 		move_and_slide()
 		velocity = Vector3.ZERO
+		Storey.settle(self, delta)  # dragged over an edge: down to the floor
 	else:
 		global_position += step
 
@@ -416,8 +417,11 @@ func _think(delta: float, seen: int) -> void:
 			floored = false
 			_let_go()  # comes round: runs for help (or panics in the alarm)
 		return
+	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:
+		position = _home  # fell off the map (storeys)
 	if is_restrained() or inert:
 		velocity = Vector3.ZERO
+		Storey.settle(self, delta)
 		if cstate == CState.TIED and not inert:
 			_step_sneak_call(delta)
 		return
@@ -577,7 +581,7 @@ func _run_to_guard(delta: float) -> void:
 			best = d
 			guard = g
 	if phone != null and (guard == null or _flat_dist(phone.global_position) < best):
-		if _flat_dist(phone.global_position) <= PHONE_RANGE:
+		if Storey.near(global_position, phone.global_position, PHONE_RANGE):
 			cstate = CState.CALL
 			call_left = phone.CALL_TIME
 			velocity = Vector3.ZERO
@@ -588,7 +592,8 @@ func _run_to_guard(delta: float) -> void:
 		cstate = CState.PANIC  # nobody left to tell
 		return
 	if guard == null or Vector2(global_position.x - guard.global_position.x,
-			global_position.z - guard.global_position.z).length() <= REPORT_RANGE:
+			global_position.z - guard.global_position.z).length() <= REPORT_RANGE \
+				and Storey.same(global_position, guard.global_position):
 		heist.heist_event.emit("civilian_reported", {"civilian": str(name), "on": reporting_on})
 		heist.raise_alarm(ALARM_TEXT, reporting_on)
 		cstate = CState.PANIC
@@ -672,7 +677,9 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 		dir = goal - global_position
 		dir.y = 0.0
 	dir = dir.normalized()
+	var fall := 0.0 if is_on_floor() else velocity.y - 20.0 * delta  # storeys: off an edge, they fall
 	velocity = dir * speed
+	velocity.y = fall
 	if is_inside_tree():
 		move_and_slide()
 	if dir.length_squared() > 0.01:
@@ -719,7 +726,8 @@ func can_see_point(point: Vector3) -> bool:
 	var forward := -global_basis.z
 	forward.y = 0.0
 	var to: Vector3 = point - eye
-	if to.length() > VIEW_RANGE or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+	if to.length() > VIEW_RANGE or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE \
+			or not Storey.in_vertical_view(eye, point):
 		return false
 	if heist != null and heist.smoke_blocks(eye, point):
 		return false
@@ -754,6 +762,8 @@ func _seen_acting_player() -> int:
 			continue
 		if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 			continue
+		if not Storey.in_vertical_view(eye, target):
+			continue  # straight up or down an atrium
 		if heist.smoke_blocks(eye, target):
 			continue
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, DoorSwing.SIGHT_MASK)).is_empty():

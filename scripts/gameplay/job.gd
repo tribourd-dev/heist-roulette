@@ -156,7 +156,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			or not heist.is_active() or not heist.can_act(peer):
 		return {}
 	var p: Node3D = heist.get_player(peer)
-	if p == null or Vector2(p.global_position.x - current.pos.x, p.global_position.z - current.pos.z).length() > ACTION_RANGE:
+	if p == null or not Storey.near(p.global_position, current.pos, ACTION_RANGE):
 		return {}
 	return {"prompt": current.action, "time": ACTION_TIME}  # each action job names its own prompt
 

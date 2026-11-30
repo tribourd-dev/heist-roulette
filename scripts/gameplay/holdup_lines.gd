@@ -540,7 +540,7 @@ static func walk_ok(civ: Node3D, leader: Node3D, has_pistol: bool, cuffed: bool)
 		return false
 	var a: Vector3 = civ.global_position
 	var b: Vector3 = leader.global_position
-	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) <= WALK_RANGE
+	return Storey.near(a, b, WALK_RANGE)  # same floor (storeys)
 
 
 func _stop_walk(peer: int) -> void:
@@ -598,8 +598,9 @@ func _set_down_left(npc: Node3D, t: float) -> void:
 	npc.down_left = t
 
 
+## Flat distance, or INF across floors (storeys).
 static func _flat(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) if Storey.same(a, b) else INF
 
 
 func _talk() -> NpcTalk:

@@ -930,7 +930,7 @@ func spawn_effect(kind: String, pos: Vector3, by: int) -> void:
 	heist_event.emit(kind + "_used", {"by": by})
 	if kind == "emp":
 		for c in _cameras:
-			if c.global_position.distance_to(pos) <= radius + 3.0:  # cameras hang ~3 m up
+			if Storey.near(c.global_position - Vector3(0, 3.0, 0), pos, radius + 1.0):  # cameras hang ~3 m up, on its floor
 				c.jam(EMP_TIME)
 				heist_event.emit("emp_hit_camera", {"by": by, "camera": str(c.name)})
 
@@ -938,7 +938,7 @@ func spawn_effect(kind: String, pos: Vector3, by: int) -> void:
 ## Is `point` inside an active EMP's radius?
 func emp_covers(point: Vector3) -> bool:
 	for e in effects:
-		if e.kind == "emp" and Vector2(point.x - e.pos.x, point.z - e.pos.z).length() <= e.radius:
+		if e.kind == "emp" and Storey.near(point, e.pos, e.radius):
 			return true
 	return false
 
@@ -999,8 +999,8 @@ func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
 	if state != State.CASING:
 		return
 	for g in _guards:
-		if g.global_position.distance_to(point) > radius:
-			continue
+		if not Storey.hears(point, g.global_position, radius):
+			continue  # muffled through floors
 		if not through_walls and is_inside_tree():
 			var q := PhysicsRayQueryParameters3D.create(point + Vector3(0, 1.0, 0), g.global_position + Vector3(0, 1.0, 0), DoorSwing.SIGHT_MASK)
 			if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
@@ -1250,7 +1250,18 @@ func _is_held(id: int) -> bool:
 func _drop_item(item, pos: Vector3) -> void:
 	item.carried_by = 0
 	item.flying = false
-	item.global_position = Vector3(pos.x, 0.25, pos.z)
+	item.global_position = _floor_below(pos) + Vector3(0, 0.25, 0)  # on the floor under them (storeys)
+
+
+## The floor under `pos` (a drop at an atrium edge falls to the floor below;
+## mid-jump or a disconnect at carry height lands where they stood). Host.
+func _floor_below(pos: Vector3) -> Vector3:
+	if is_inside_tree():
+		var q := PhysicsRayQueryParameters3D.create(pos + Vector3(0, 0.5, 0), pos - Vector3(0, 40.0, 0), 1)
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			return hit.position
+	return Vector3(pos.x, pos.y, pos.z)
 
 
 func _secure(bag) -> void:
@@ -1322,8 +1333,9 @@ func _target_position(target: String):
 	return null
 
 
+## Flat distance, or INF across floors (storeys: no reaching through a floor).
 static func _flat_dist(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) if Storey.same(a, b) else INF
 
 
 # --- Visuals (every peer) ----------------------------------------------------------

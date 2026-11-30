@@ -400,6 +400,13 @@ func _is_tied(id: int) -> bool:
 	return _restraints != null and _restraints.is_tied(id)
 
 
+## Below this you've fallen off the map and go back to spawn: 10 m under the
+## lowest floor, and always 5 m under MoveGuard.FELL_BELOW so the host has seen
+## you fall past it (and doesn't take the trip back for a teleport). Pure.
+static func fall_reset_height(lowest_floor: float) -> float:
+	return minf(lowest_floor - 10.0, MoveGuard.FELL_BELOW - 5.0)
+
+
 ## Crouched, the body is CROUCH_HEIGHT tall, so it fits through a vent (big
 ## maps, #259); standing back up waits until there's headroom.
 const STAND_HEIGHT := 1.8
@@ -672,7 +679,8 @@ func _physics_process(delta: float) -> void:
 	if _feel != null:
 		_feel.aiming = aiming
 		_feel.step(delta, Vector2(velocity.x, velocity.z).length(), velocity.y, is_on_floor(), gait, crouching)
-	if global_position.y < -10.0:
+	var lvl = _heist.get("level") if _heist != null else null
+	if global_position.y < fall_reset_height(lvl.lowest_floor() if lvl != null else 0.0):
 		global_position = Vector3(0, 1, 2)
 		velocity = Vector3.ZERO
 	_publish()

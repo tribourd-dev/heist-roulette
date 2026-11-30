@@ -92,3 +92,8 @@ graph LR
 - There's no animation system (no AnimationPlayer or AnimationTree). Characters are capsules.
 - Bags fly on a hand-rolled arc. There are no RigidBody props.
 - Rooms behind doors (the casino count room, vaults) are navmesh islands by design: guards never path into them. If a future feature needs guards inside, the door obstacles need navigation links.
+
+
+## Storeys (2026-11-30, #259 rev. 2)
+
+Maps can stack storeys: storey *k*'s floor is at `Storey.y(k)` (3.7 m apart), basements are negative. `scripts/levels/storey.gd` holds the shared floor rules every distance check uses: `same`, `near` (flat range + same floor), `in_vertical_view` (no seeing straight up or down an atrium), `in_area` (floor-aware boxes), `hears` (noise muffled through floors) and `settle` (NPC gravity when they aren't walking). Level builders take the floor height from their points (`base` for walls); `_slab` makes floors with holes, `ground_holes()` cuts the ground for stairs down, and ceilings are per building per storey. Any new range check across the map should use `Storey.near`, not a flat `Vector2` distance.
