@@ -2075,7 +2075,7 @@ msgstr ""
 msgid "Roof"
 msgstr ""
 
-msgid "Roof hatch to the safe"
+msgid "Roof hatch to the strongroom"
 msgstr ""
 
 msgid "Roof skylight"

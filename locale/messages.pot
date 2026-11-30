@@ -2752,7 +2752,7 @@ msgid "Roof"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
-msgid "Roof hatch to the safe"
+msgid "Roof hatch to the strongroom"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
