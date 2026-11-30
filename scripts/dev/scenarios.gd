@@ -600,7 +600,7 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	# The job board, by the van: hold E until it shows the jewellers.
 	var board: Node3D = h._job_board
 	# It hangs on the van's left side, near the front: go round the tool rack.
-	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-3.8, 0, 4.0)], 0.4, 10.0)
+	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.8..-1.7, z 5..9)
 	await r.aim_at(board.global_position)
 	var picked_job := await r.hold("interact", func() -> bool: return h.level_id == "jewelry", 4.0)
 	r.check("picked the jewellers on the job board (hold E)", true, picked_job)
@@ -806,7 +806,7 @@ static func _level_soak(r: ScenarioRunner) -> void:
 		return
 	var h := r.heist()
 	var board: Node3D = h._job_board
-	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-3.8, 0, 4.0)], 0.4, 10.0)
+	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.8..-1.7, z 5..9)
 	await r.frames(30)
 	var start_level: String = h.level_id
 	var nodes0 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
@@ -819,7 +819,7 @@ static func _level_soak(r: ScenarioRunner) -> void:
 	for i in targets * cycles:
 		var before: String = h.level_id
 		# A new layout respawns the crew by the van: walk back to the board.
-		await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-3.8, 0, 4.0)], 0.4, 10.0)
+		await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.8..-1.7, z 5..9)
 		await r.aim_at(board.global_position)
 		var ok := await r.hold("interact", func() -> bool: return h.level_id != before, 4.0)
 		if ok:
