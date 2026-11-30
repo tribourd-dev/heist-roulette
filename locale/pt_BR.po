@@ -88,10 +88,16 @@ msgstr ""
 msgid "A guard found someone tied up!"
 msgstr ""
 
+msgid "A guard spotted the burning lock!"
+msgstr ""
+
 msgid "A guard spotted the crew!"
 msgstr "Um guarda viu a equipe!"
 
 msgid "A guard you held up raised the alarm!"
+msgstr ""
+
+msgid "A heavy padlock: it needs burning or drilling out"
 msgstr ""
 
 msgid "A hundred. Done. Kidding. One…"
@@ -106,8 +112,14 @@ msgstr ""
 msgid "A screaming customer alerted a guard!"
 msgstr ""
 
+msgid "A security camera caught the burning lock!"
+msgstr ""
+
 msgid "A security camera spotted the crew!"
 msgstr "Uma câmera de segurança viu a equipe!"
+
+msgid "A thermal charge is quicker and quiet"
+msgstr ""
 
 msgid "A thin wall: a thermal drill would get through"
 msgstr ""
@@ -184,6 +196,9 @@ msgstr "Banco: $%s"
 msgid "Barista"
 msgstr ""
 
+msgid "Basement"
+msgstr ""
+
 msgid "Be the one who drives off in the van."
 msgstr "Seja quem vai embora na van."
 
@@ -230,6 +245,12 @@ msgstr "Abra algo do jeito barulhento."
 msgid "Break the door open (loud)"
 msgstr "Arrombar a porta (barulhento)"
 
+msgid "Bucket"
+msgstr ""
+
+msgid "Burn the loading door"
+msgstr ""
+
 msgid "Buy"
 msgstr "Comprar"
 
@@ -250,6 +271,9 @@ msgstr ""
 
 msgid "CAMERAS — wired to the office panel"
 msgstr "CÂMERAS — ligadas ao painel do escritório"
+
+msgid "CAMERAS — wired to the security office on the mezzanine"
+msgstr ""
 
 msgid "CASES — alarmed glass"
 msgstr "VITRINES — vidro com alarme"
@@ -303,6 +327,9 @@ msgstr ""
 
 #, c-format
 msgid "Cancel the %s"
+msgstr ""
+
+msgid "Canopy"
 msgstr ""
 
 msgid "Career Criminal"
@@ -431,6 +458,9 @@ msgstr "Controle de multidão"
 msgid "Crown"
 msgstr "Coroa"
 
+msgid "Culvert"
+msgstr ""
+
 msgid "Cut the chain"
 msgstr "Cortar a corrente"
 
@@ -446,6 +476,9 @@ msgstr ""
 msgid "Cut the skylight"
 msgstr ""
 
+msgid "DESERT CHEMICAL SUPPLY"
+msgstr ""
+
 msgid "DISPATCH\n(hold E to read)"
 msgstr "EXPEDIÇÃO\n(segure E para ler)"
 
@@ -456,7 +489,16 @@ msgstr "EXPEDIÇÃO\nHoje: CAMINHÃO %s"
 msgid "DISPATCH — the office knows which"
 msgstr "EXPEDIÇÃO — o escritório sabe qual"
 
+msgid "DRUMS — Blue Ember catalyst, caged on the warehouse floor. Heavy: there's a hand truck"
+msgstr ""
+
 msgid "Dealer"
+msgstr ""
+
+msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
+msgstr ""
+
+msgid "Desert Chemical Supply"
 msgstr ""
 
 msgid "Did they fix the camera by the back?"
@@ -526,6 +568,9 @@ msgstr "Fure a fechadura de um caminhão: é barulhento."
 msgid "Drill open a vault or a safe."
 msgstr "Abra um cofre ou uma caixa-forte com a furadeira."
 
+msgid "Drill out the padlock (loud)"
+msgstr ""
+
 msgid "Drill the lock (loud)"
 msgstr "Furar a fechadura (barulhento)"
 
@@ -537,6 +582,9 @@ msgstr ""
 
 msgid "Driver"
 msgstr "Motorista"
+
+msgid "Drop a drum somewhere awkward: up the stairs is best."
+msgstr ""
 
 msgid "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel."
 msgstr ""
@@ -619,6 +667,9 @@ msgstr ""
 msgid "FLOOR — crowded and watched"
 msgstr "SALÃO — lotado e vigiado"
 
+msgid "Fake the pressure log"
+msgstr ""
+
 msgid "Faster with heavy loot (3.7 m/s instead of 3.4)"
 msgstr ""
 
@@ -670,6 +721,9 @@ msgstr "Force uma porta de cartão: é barulhento."
 msgid "Force the door (loud)"
 msgstr "Forçar a porta (barulhento)"
 
+msgid "Force the front office door: its alarm goes off at once."
+msgstr ""
+
 msgid "Force the gate (loud)"
 msgstr "Forçar o portão (barulhento)"
 
@@ -703,8 +757,14 @@ msgstr ""
 msgid "Fullscreen"
 msgstr "Tela cheia"
 
+msgid "G lets go. It won't take stairs"
+msgstr ""
+
 msgid "GATE — back yard chained shut"
 msgstr "PORTÃO — quintal acorrentado"
+
+msgid "GATEHOUSE — one night watchman, one TV, one phone"
+msgstr ""
 
 msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
@@ -820,7 +880,13 @@ msgstr ""
 msgid "Guard"
 msgstr "Guarda"
 
+msgid "HAND TRUCK"
+msgstr ""
+
 msgid "HANDS UP"
+msgstr ""
+
+msgid "HAZMAT — AUTHORISED STAFF ONLY"
 msgstr ""
 
 msgid "HEIST COMPLETE"
@@ -844,6 +910,9 @@ msgstr "REFÉNS"
 
 msgid "Hands behind your back!"
 msgstr "Mãos para trás!"
+
+msgid "Hands full: a hand truck takes a drum, or empty hands"
+msgstr ""
 
 msgid "Hands up!"
 msgstr ""
@@ -876,6 +945,10 @@ msgid "He's staring at the fern behind you."
 msgstr ""
 
 msgid "Heads up: there's a patrol car doing the rounds later."
+msgstr ""
+
+#, c-format
+msgid "Heave up a drum of Blue Ember ($%s)"
 msgstr ""
 
 msgid "Heavy Lifter"
@@ -1142,6 +1215,9 @@ msgstr ""
 msgid "Is this floor clean? Doesn't matter!"
 msgstr ""
 
+msgid "It burns bright: keep it out of sight"
+msgstr ""
+
 msgid "It sets off the alarm"
 msgstr ""
 
@@ -1221,6 +1297,9 @@ msgstr ""
 msgid "LINE CUT"
 msgstr ""
 
+msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
+msgstr ""
+
 msgid "LOCKED"
 msgstr "TRANCADO"
 
@@ -1279,6 +1358,9 @@ msgstr ""
 
 msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
 msgstr "Deixe o chefe de salão ver você agindo (ou agarre-o: dispara o alarme)."
+
+msgid "Let the watchman see you acting: he goes straight for the phone."
+msgstr ""
 
 msgid "Lights Out"
 msgstr "Apagão"
@@ -1347,6 +1429,9 @@ msgstr "Garanta que a furadeira nunca chegue ao cofre."
 msgid "Make sure the glass cutter stays at the van."
 msgstr "Garanta que o cortador de vidro fique na van."
 
+msgid "Make sure the hand truck stays on the loading bay."
+msgstr ""
+
 msgid "Make sure the keycard cloner never gets a card."
 msgstr "Garanta que o clonador nunca consiga um cartão."
 
@@ -1391,6 +1476,9 @@ msgid "Mechanic"
 msgstr ""
 
 msgid "Medium"
+msgstr ""
+
+msgid "Mezzanine"
 msgstr ""
 
 msgid "Mind the oil."
@@ -1967,8 +2055,17 @@ msgstr "Enviar estatísticas anônimas dos assaltos"
 msgid "Send crash reports"
 msgstr "Enviar relatórios de falhas"
 
+msgid "Set the thermal charge on the lock"
+msgstr ""
+
+msgid "Set the thermal charge where a camera can see the glow."
+msgstr ""
+
 msgid "Settings"
 msgstr "Configurações"
+
+msgid "Shh, it's the good bit. The detective's about to work it out."
+msgstr ""
 
 msgid "Shift change: the guards are distracted"
 msgstr ""
@@ -2000,8 +2097,14 @@ msgstr "Quebre uma vitrine."
 msgid "Smash a display case: the alarm goes off at once."
 msgstr "Quebre uma vitrine: o alarme toca na hora."
 
+msgid "Smash and run"
+msgstr ""
+
 msgid "Smash the case (alarm!)"
 msgstr "Quebrar a vitrine (alarme!)"
+
+msgid "Smash the door in (alarm)"
+msgstr ""
 
 msgid "Smoke grenade"
 msgstr "Granada de fumaça"
@@ -2238,6 +2341,9 @@ msgstr "A Estrela"
 msgid "The Star cracked: the job is off"
 msgstr "A Estrela rachou: o serviço já era"
 
+msgid "The batch-tagged drum"
+msgstr ""
+
 msgid "The building is surrounded!"
 msgstr "O prédio está cercado!"
 
@@ -2249,6 +2355,9 @@ msgstr "A câmera está LIGADA de novo, então alguém a ligou. O alarme está t
 
 msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
 msgstr "A câmera no poste gravou seu rosto quando você entrou. Coloque a máscara sem ninguém ver ({mask}) e pegue as fitas do gravador ao lado do painel do escritório."
+
+msgid "The charge is burning through the lock…"
+msgstr ""
 
 msgid "The client list"
 msgstr "A lista de clientes"
@@ -2278,6 +2387,9 @@ msgstr "O motorista apertou o botão de pânico!"
 msgid "The driver's keys"
 msgstr "As chaves do motorista"
 
+msgid "The front office door alarm went off!"
+msgstr ""
+
 msgid "The high-roller's marker"
 msgstr "A nota promissória do apostador"
 
@@ -2299,8 +2411,14 @@ msgstr "O serviço: %s"
 msgid "The job: %s %s"
 msgstr "O serviço: %s %s"
 
+msgid "The lab notebook"
+msgstr ""
+
 msgid "The lasers tripped the alarm!"
 msgstr "Os lasers dispararam o alarme!"
+
+msgid "The late delivery"
+msgstr ""
 
 msgid "The lights flickered when I came in. Spooky."
 msgstr ""
@@ -2323,6 +2441,9 @@ msgstr "O caixote marcado"
 msgid "The marked deposit box"
 msgstr "O cofre marcado"
 
+msgid "The mezzanine skylight"
+msgstr ""
+
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr "O escritório é só para funcionários: entre como cliente e coloque a máscara lá dentro, longe da câmera. O gravador fica ao lado do painel."
 
@@ -2334,6 +2455,9 @@ msgstr "O chefe de salão apertou o botão de pânico!"
 
 msgid "The police arrived. The crew is busted."
 msgstr "A polícia chegou. A equipe foi presa."
+
+msgid "The pump room's pressure log"
+msgstr ""
 
 msgid "The queue moves at the speed of continental drift."
 msgstr ""
@@ -2359,6 +2483,9 @@ msgid "The safe? I'm the only one with the code, and I'm very nervous."
 msgstr ""
 
 msgid "The staff keep fussing over something."
+msgstr ""
+
+msgid "The storm culvert"
 msgstr ""
 
 msgid "The teller hit the panic button!"
@@ -2391,6 +2518,9 @@ msgstr "A equipe inteira escapa: ninguém preso ou deixado para trás."
 msgid "The whole crew got caught or tied up."
 msgstr "A equipe inteira foi presa ou amarrada."
 
+msgid "The yard guard's key ring"
+msgstr ""
+
 msgid "There goes my high score."
 msgstr ""
 
@@ -2399,6 +2529,9 @@ msgstr "Não houve sabotador desta vez."
 
 msgid "There. It's open."
 msgstr "Pronto. Abriu."
+
+msgid "Thermal charge"
+msgstr ""
 
 msgid "Thermal drill"
 msgstr "Furadeira térmica"
@@ -2488,6 +2621,9 @@ msgstr "Tutorial concluído! O treinamento avançado está no menu principal qua
 msgid "Twelve years and nobody's ever tried anything here."
 msgstr ""
 
+msgid "Twelve years on this gate. Nothing ever happens. Ever."
+msgstr ""
+
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr "Amarrar exige duas pessoas, a menos que estejam encolhidas durante um alarme."
 
@@ -2509,6 +2645,9 @@ msgstr "Desequipar"
 
 msgid "Unknown item"
 msgstr "Item desconhecido"
+
+msgid "Unlatch and raise the door"
+msgstr ""
 
 msgid "Unlimited"
 msgstr "Ilimitado"
@@ -2608,6 +2747,9 @@ msgstr "Desperdice o PEM: jogue onde ele não faz nada."
 msgid "Waste the taser's charges."
 msgstr ""
 
+msgid "Watchman"
+msgstr ""
+
 msgid "We work days."
 msgstr ""
 
@@ -2624,6 +2766,9 @@ msgid "What did you tell him?"
 msgstr ""
 
 msgid "What phone?"
+msgstr ""
+
+msgid "Wheel the hand truck"
 msgstr ""
 
 msgid "Where are we going? Is it far?"
@@ -2774,6 +2919,9 @@ msgstr "[A porta do cofre range ao abrir]"
 msgid "[{skip}] Skip this step"
 msgstr ""
 
+msgid "basement pump room"
+msgstr ""
+
 msgid "behind the teller counter"
 msgstr "atrás do balcão do caixa"
 
@@ -2791,6 +2939,9 @@ msgstr "caixa gradeado"
 
 msgid "caught"
 msgstr "pego"
+
+msgid "cellar gate"
+msgstr ""
 
 msgid "civilian"
 msgstr "civil"
@@ -2813,11 +2964,20 @@ msgstr "motorista"
 msgid "escaped"
 msgstr "escapou"
 
+msgid "front door"
+msgstr ""
+
 msgid "guard"
+msgstr ""
+
+msgid "hazmat cage"
 msgstr ""
 
 msgid "in the loaded truck"
 msgstr "no carro-forte carregado"
+
+msgid "lane gate"
+msgstr ""
 
 msgid "left behind"
 msgstr "deixado para trás"
@@ -2835,11 +2995,17 @@ msgstr "sala do gerente"
 msgid "mannequin"
 msgstr "manequim"
 
+msgid "mezzanine lab"
+msgstr ""
+
 msgid "nothing goes on the security tapes"
 msgstr ""
 
 msgid "on the antechamber guard"
 msgstr "com o guarda da antessala"
+
+msgid "on the yard guard"
+msgstr ""
 
 msgid "outside the front door"
 msgstr "na frente da porta da loja"
@@ -2856,6 +3022,9 @@ msgstr "caixa-forte"
 
 msgid "security office"
 msgstr "sala de segurança"
+
+msgid "side door"
+msgstr ""
 
 msgid "staff room lockers"
 msgstr "armários da sala dos funcionários"
@@ -2886,6 +3055,9 @@ msgstr "caminhão"
 
 msgid "vault"
 msgstr "cofre"
+
+msgid "yard gate"
+msgstr ""
 
 msgid "{takedown}/{fire} say · {line_next} next · 1-9"
 msgstr ""

@@ -101,7 +101,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--bot` | Your player walks forward in a circle by itself |
 | `--crouch` | Your player starts crouched (stealth movement checks, screenshots) |
 | `--log` | Print every player's position, the heist state and level, and the guards' positions once a second |
-| `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall) |
+| `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall); `X,Y,Z` spawns on a floor at height Y (a mezzanine, a roof, a basement) |
 | `--shot=PATH` | Save a PNG screenshot after 4 s |
 | `--shot-at=SECONDS` | Take that screenshot after SECONDS instead (e.g. once clients have joined) |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |

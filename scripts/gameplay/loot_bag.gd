@@ -60,6 +60,8 @@ func pickup_prompt() -> String:
 	if job and value <= 0:  # the job's item (#227): name it, it's worth nothing on its own
 		var j = heist.get_job() if heist.has_method("get_job") else null
 		return tr("Grab the job: %s") % tr(str(j.current.get("name", ""))) if j else tr("Grab the job")
+	if kind == "drum":  # Blue Ember (#259): the heaviest loot; the hand truck helps
+		return tr("Heave up a drum of Blue Ember ($%s)") % heist.money(value)
 	return (tr("Grab jewelry ($%s)") if kind == "jewelry" else tr("Grab loot ($%s)")) % heist.money(value)
 
 
@@ -97,6 +99,24 @@ func _build_visual() -> void:
 		var height := ItemModels.seat(model, ItemModels.LOOT_SEAT)  # resting on the floor
 		add_child(model)
 		top = height - ItemModels.LOOT_SEAT + 0.2
+	elif kind == "drum":
+		# A drum of Blue Ember (#259): a placeholder steel drum until its model (ASSET_MANIFEST).
+		var drum := MeshInstance3D.new()
+		drum.name = "Drum"
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.3
+		cyl.bottom_radius = 0.3
+		cyl.height = 0.85
+		var dmat := StandardMaterial3D.new()
+		dmat.albedo_color = Color(0.12, 0.35, 0.85)
+		dmat.emission_enabled = true
+		dmat.emission = Color(0.1, 0.3, 0.9)
+		dmat.emission_energy_multiplier = 0.4
+		cyl.material = dmat
+		drum.mesh = cyl
+		drum.position.y = 0.425 - REST_HEIGHT  # standing on the floor
+		add_child(drum)
+		top = 0.95
 	else:
 		var mesh := MeshInstance3D.new()
 		var bag_mesh := BoxMesh.new()

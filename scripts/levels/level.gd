@@ -137,9 +137,11 @@ func build() -> void:
 	nm.agent_height = 1.75
 	_nav.navigation_mesh = nm
 	add_child(_nav)
-	_build_street()  # the shared street is never mirrored (it's symmetric)
 	built_seed = int(heist.get("layout_seed")) if heist != null and heist.get("layout_seed") != null else 0
 	mirrored = built_seed % 2 == 1
+	# The street, van and green zone are symmetric; the ground and its holes
+	# (a basement's stairs, #259) mirror with the layout like everything else.
+	_build_street()
 	build_target()
 	_pick_phone_carrier()
 	_add_ceiling()
@@ -684,7 +686,8 @@ func ground() -> AABB:
 	return AABB(Vector3(-30, -0.5, -31), Vector3(60, 0.5, 50))
 
 
-## Holes in the ground (unmirrored x/z rects): stair openings down to basements.
+## Holes in the ground (unmirrored x/z rects, mirrored with the layout like the
+## ground itself): stair openings down to basements.
 func ground_holes() -> Array[Rect2]:
 	return []
 

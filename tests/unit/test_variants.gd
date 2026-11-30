@@ -31,7 +31,7 @@ func _snapshot() -> Dictionary:
 ## Every option (name, count) any level uses: add new ones here.
 func _choices() -> Array:
 	var out := []
-	for pair in [["guards", 2], ["loot", 2], ["cases", 3], ["cage", 2], ["jackpot", 3]]:
+	for pair in [["guards", 2], ["loot", 2], ["cases", 3], ["cage", 2], ["jackpot", 3], ["dock", 2]]:
 		out.append(heist.level.choice(pair[0], pair[1]))
 	return out
 
@@ -101,9 +101,14 @@ func test_every_variant_keeps_loot_inside_the_building() -> void:
 	for id in Levels.ORDER:
 		for s in range(0, 12):
 			_build(id, s)
+			# Inside the target, north of the street: the small maps' building, or a
+			# big map's own ground (#259).
+			var g: AABB = heist.level.ground()
+			var half := maxf(16.0, maxf(-g.position.x, g.end.x))
+			var deep := minf(-30.0, g.position.z)
 			for b in heist.level.bags:
-				assert_between(absf(b.position.x), 0.0, 16.0, "%s seed %d %s" % [id, s, b.name])
-				assert_between(b.position.z, -30.0, 0.0, "%s seed %d %s" % [id, s, b.name])
+				assert_between(absf(b.position.x), 0.0, half, "%s seed %d %s" % [id, s, b.name])
+				assert_between(b.position.z, deep, 0.0, "%s seed %d %s" % [id, s, b.name])
 
 
 func test_restart_with_a_new_seed_rebuilds() -> void:

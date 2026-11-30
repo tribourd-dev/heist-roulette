@@ -23,6 +23,8 @@ const FILES := {
 	"smoke": "tool_smoke.glb",
 	"pistol": "tool_pistol.glb",
 	"taser": "tool_taser.glb",
+	# Placeholder (#259): the smoke canister until the thermal charge's own model (ASSET_MANIFEST).
+	"thermal_charge": "tool_smoke.glb",
 	"bag": "loot_bag.glb",
 	"bag_light": "loot_bag_light.glb",
 	"crate": "loot_crate.glb",

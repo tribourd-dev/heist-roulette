@@ -639,6 +639,7 @@ func _physics_process(delta: float) -> void:
 	var speed := WALK_SPEED
 	if carrying:
 		speed = Perks.PACK_MULE_SPEED if Perks.has(self, "perk_pack_mule") else CARRY_SPEED
+		speed = _heist.carry_speed(id, speed)  # a drum crawls; the hand truck rolls (#259)
 	elif sprinting:
 		speed = SPRINT_SPEED
 	if crouching:
@@ -710,7 +711,8 @@ func _physics_process(delta: float) -> void:
 		if _td_progress > 0.0:
 			interact_progress = _td_progress
 	var dragging: bool = _heist != null and _heist.get_hostages() != null and _heist.get_hostages().dragging(id) != ""
-	if controls_active and (holding or dragging) and Input.is_action_just_pressed("drop"):
+	var pushing: bool = _heist != null and _heist.pushing_truck(id)  # the hand truck (#259)
+	if controls_active and (holding or dragging or pushing) and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
 	elif controls_active and holding and Input.is_action_just_pressed("throw"):
 		_heist.request_throw.rpc_id(1)

@@ -5,10 +5,10 @@ extends Node
 ## level and each of its four jobs, it sets the job, does it the way a player
 ## would through the host's requests (pick up and carry to the van, frisk the
 ## guard, cut the marked case, pull the tracker), and checks `done`.
-## It ends with "[dev-job] done: 16/16 jobs completed".
+## It ends with "[dev-job] done: 20/20 jobs completed".
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-const LEVELS := ["bank", "jewelry", "casino", "depot"]
+const LEVELS := ["bank", "jewelry", "casino", "depot", "chemical"]
 const VAN := Vector3(0, 0.1, 5.5)
 
 var _heist: Node
@@ -84,7 +84,8 @@ func _one(level_id: String, i: int) -> bool:
 
 ## Pick the bag up where it lies, then walk it into the green zone.
 func _carry(bag: Node3D) -> void:
-	_me.global_position = bag.global_position + Vector3(0.6, 0.1 - bag.global_position.y, 0)
+	var floor_y := Storey.y(Storey.of(bag.global_position.y - 0.5))  # its storey's floor (#259)
+	_me.global_position = Vector3(bag.global_position.x + 0.6, floor_y + 0.1, bag.global_position.z)
 	await _wait(0.2)
 	_heist.request_interact("item:" + bag.name)
 	await _wait(0.1)

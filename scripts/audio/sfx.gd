@@ -52,6 +52,13 @@ const EVENTS := {
 	"skylight_cut": {"sound": "glass_cut", "at": "by"},
 	"skylight_smashed": {"sound": "glass_smash", "at": "by"},
 	"wall_drilled": {"sound": "drill_breakthrough", "at": "by"},
+	# Desert Chemical Supply (#259): placeholders until the audio pass (ASSET_MANIFEST).
+	"thermal_charge_lit": {"sound": "thermal_fuse", "at": "by"},
+	"rollup_burned": {"sound": "thermal_burnout", "at": "by"},
+	"rollup_drilled": {"sound": "drill_breakthrough", "at": "by"},
+	"rollup_raised": {"sound": "rollup_rattle", "at": "by"},
+	"hand_truck_grabbed": {"sound": "hand_truck_roll", "at": "by"},
+	"hand_truck_parked": {"sound": "hand_truck_park", "at": "by"},
 	"gate_forced": {"sound": "gate_force", "at": "by"},
 	"guard_tied": {"sound": "zip_tie", "at": "by"},
 	"guard_untied": {"sound": "untie", "at": "by"},

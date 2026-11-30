@@ -122,5 +122,17 @@ func test_depot_mirrored() -> void:
 	await _check_level("depot", 1)
 
 
+func test_chemical() -> void:
+	await _check_level("chemical", 0)
+
+
+func test_chemical_mirrored() -> void:
+	await _check_level("chemical", 1)
+
+
+func test_chemical_other_patrol() -> void:
+	await _check_level("chemical", 2)  # the yard guard's other route, the lane gate
+
+
 func test_training() -> void:
 	await _check_level("training", 0)

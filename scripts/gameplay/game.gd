@@ -98,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	# Alt-tabbing away frees the mouse, so show the pause menu to match.
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and Network.is_online() and not _results.visible:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and Network.is_online() and not _results.visible and not Network.dev_shot:
 		_set_paused(true)
 
 

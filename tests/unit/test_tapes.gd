@@ -52,7 +52,7 @@ func _in_front(dist: float) -> void:
 
 func test_every_target_has_a_recorder() -> void:
 	assert_not_null(heist.get_tape_recorder(), "bank")
-	for id in ["jewelry", "casino", "depot"]:
+	for id in ["jewelry", "casino", "depot", "chemical"]:
 		heist._swap_level(id)
 		assert_not_null(heist.get_tape_recorder(), id)
 		assert_true(heist.level.is_restricted(heist.get_tape_recorder().global_position), id + ": staff only")

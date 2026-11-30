@@ -170,8 +170,13 @@ func _record_faces() -> void:
 
 ## Is player `p` in the cone, in range, and not behind a wall or smoke?
 func in_view(p: Node3D) -> bool:
+	return sees_point(p.global_position + Vector3(0, 0.7 if p.get("crouching") == true else 1.2, 0))
+
+
+## Is `target` in the cone, in range, and not behind a wall or smoke? (A
+## burning thermal charge's glow, RollUpDoor, as well as players.)
+func sees_point(target: Vector3) -> bool:
 	var eye := _head.global_position
-	var target := p.global_position + Vector3(0, 0.7 if p.get("crouching") == true else 1.2, 0)
 	var to := target - eye
 	if to.length() > RANGE or rad_to_deg((-_head.global_basis.z).angle_to(to)) > HALF_ANGLE:
 		return false

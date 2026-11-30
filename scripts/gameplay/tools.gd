@@ -18,6 +18,9 @@ const DEFS := {
 	# Weapons (weapons spec): used with F. Nobody gets hurt.
 	"pistol": {"name": "Pistol", "color": Color(0.2, 0.2, 0.22)},
 	"taser": {"name": "Taser", "color": Color(1.0, 0.85, 0.1)},
+	# Big maps (#259, Desert Chemical Supply): burns through a roll-up door's padlock.
+	# A game tool: no recipe, no chemistry.
+	"thermal_charge": {"name": "Thermal charge", "color": Color(1.0, 0.4, 0.1)},
 }
 
 ## One use each: thrown with Q, they go off where they land (then they're

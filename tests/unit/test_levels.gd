@@ -38,10 +38,12 @@ func test_positions_on_floor() -> void:
 		lvl.heist = _heist()
 		add_child_autofree(lvl)
 		lvl.build()
+		# On a storey's floor (#259: basements, mezzanines and roofs count).
 		for g in lvl.guards:
-			assert_almost_eq(g.position.y, 0.0, 0.01, "%s/%s" % [id, g.name])
+			assert_almost_eq(g.position.y, Storey.y(Storey.of(g.position.y)), 0.01, "%s/%s" % [id, g.name])
 		for b in lvl.bags:
-			assert_between(b.position.y, 0.0, 2.0, "%s/%s" % [id, b.name])
+			var above: float = b.position.y - Storey.y(Storey.of(b.position.y - 0.5))
+			assert_between(above, 0.0, 2.5, "%s/%s" % [id, b.name])
 
 
 func test_names_unique() -> void:

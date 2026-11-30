@@ -32,7 +32,7 @@ const PROTOCOL_VERSION := 4  # 4: holds are host-timed (K15, request_hold_start)
 ##   --shot-at=SECONDS when to take that screenshot instead of 4 s (#68)
 ##   --quit-after=SEC  leave the game and quit after SEC seconds (clean exit for scripts/CI)
 ##   --port=N          host/join on port N instead of DEFAULT_PORT
-##   --start-at=X,Z    put your player here when it spawns
+##   --start-at=X,Z    put your player here when it spawns (X,Y,Z: on an upper floor or a basement)
 ##   --dev-heist-run   (host) teleport through a scripted successful heist (implies --start-heist)
 ##   --start-heist     (host) skip staging: start the heist as soon as you're hosting
 ##   --dev-restraint-run (host) once 2 clients join: grab, tie, untie, struggle on them
@@ -117,6 +117,8 @@ var dev_scenario := ""
 var dev_report := ""
 ## --debug-overlay: start with the F3 developer overlay on (debug builds only).
 var dev_debug_overlay := false
+## --shot=PATH given: a screenshot run, so losing window focus doesn't pause the game.
+var dev_shot := false
 ## The port for hosting from the menu (--port=N), so parallel runs don't collide.
 var dev_port := DEFAULT_PORT
 ## Headless scenarios: stands in for a captured mouse while playing (game.gd).
@@ -290,7 +292,10 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.port = arg.get_slice("=", 1).to_int()
 		elif arg.begins_with("--start-at="):
 			var xz := arg.get_slice("=", 1).split(",")
-			result.start_at = Vector3(xz[0].to_float(), 0.1, xz[1].to_float())
+			if xz.size() >= 3:  # X,Y,Z (#259): a storey's floor height
+				result.start_at = Vector3(xz[0].to_float(), xz[1].to_float() + 0.1, xz[2].to_float())
+			else:
+				result.start_at = Vector3(xz[0].to_float(), 0.1, xz[1].to_float())
 		elif arg == "--dev-heist-run":
 			result.heist_run = true
 			result.start_heist = true
@@ -400,6 +405,7 @@ func apply_dev_args() -> void:
 	dev_report = args.report
 	dev_debug_overlay = args.debug_overlay
 	dev_port = args.port if args.port > 0 and args.port < 65536 else DEFAULT_PORT
+	dev_shot = args.shot != ""
 	if args.shot != "":
 		_save_screenshot_later(args.shot, args.shot_at)
 	if args.quit_after > 0.0:
