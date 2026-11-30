@@ -78,8 +78,11 @@ func test_snooping_in_the_back_rooms_is_noticed_at_half_rate() -> void:
 	assert_almost_eq(heist.spot_factor(me), HeistScript.TRESPASS_RATE, 0.001)
 	_patrol(0.5)
 	assert_gt(guard.suspicion, 0.0)
-	_patrol(3.0)
-	assert_true(heist.is_alarm())
+	_patrol(5.0)
+	assert_false(heist.is_alarm(), "noticed: a warning first (playtest 2026-11-29)")
+	assert_gt(guard.warning, 0.0, "'Sir, you can't be back here!'")
+	_patrol(8.0)
+	assert_true(heist.is_alarm(), "still there: the alarm")
 	assert_eq(heist.alarm_reason, HeistScript.SNOOPING_ALARM_TEXT)
 
 

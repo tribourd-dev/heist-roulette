@@ -123,6 +123,11 @@ func _on_session_started() -> void:
 			_heist.start_heist()
 		elif Network.dev_start_heist_in > 0.0:
 			get_tree().create_timer(Network.dev_start_heist_in).timeout.connect(_heist.start_heist)
+		if Network.dev_restart_after > 0.0:  # Play again with a fresh layout (desync check)
+			get_tree().create_timer(Network.dev_restart_after).timeout.connect(func() -> void:
+				print("[dev] play again (new layout)")
+				_heist.restart_heist(_heist.pick_seed())
+				get_tree().create_timer(3.0).timeout.connect(_heist.start_heist))
 		if Network.dev_heist_run:
 			_dev_heist_run()
 		if Network.dev_tools_run:
@@ -227,8 +232,8 @@ func _process(delta: float) -> void:
 					my_id, p.name, p.position.x, p.position.z, rad_to_deg(p.rotation.y),
 					HeistScript.State.keys()[_heist.state], _heist.level.level_id(), p.get("public_profile")])
 			for g: Node3D in _heist.level.guards:
-				print("[guard] me=%d %s at (%.2f, %.2f) %s sus=%.2f" % [my_id, g.name, g.position.x, g.position.z,
-					g.activity() if multiplayer.is_server() else "", g.suspicion])
+				print("[guard] me=%d %s at (%.2f, %.2f) %s sus=%.2f warn=%.2f" % [my_id, g.name, g.position.x, g.position.z,
+					g.activity() if multiplayer.is_server() else "", g.suspicion, g.warning])
 
 
 ## Our own role for this heist (only ever ours: Roles sends it by rpc_id).

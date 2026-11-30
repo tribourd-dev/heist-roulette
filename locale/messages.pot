@@ -748,6 +748,10 @@ msgstr ""
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Excuse me! Staff only!"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "FLOOR — crowded and watched"
 msgstr ""
@@ -818,6 +822,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "Free teammate"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Freeze! Stay where you are!"
 msgstr ""
 
 #: scripts/gameplay/takedowns.gd
@@ -1085,8 +1093,20 @@ msgstr ""
 msgid "Help! HELP!"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Hey! Don't move!"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Hey! Stop right there!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Hey! You — stop right there!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Hey, this area's off limits!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -2362,6 +2382,10 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "Signal jammer"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Sir, you can't be back here!"
 msgstr ""
 
 #: scripts/ui/pause_menu.gd

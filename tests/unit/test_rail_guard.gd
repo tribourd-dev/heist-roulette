@@ -52,14 +52,15 @@ func _spotted_within(seconds: float, dist := 5.0) -> bool:
 
 
 func test_a_real_guard_spots_you_fast() -> void:
-	assert_true(_spotted_within(1.2), "control: a normal guard")
+	assert_false(_spotted_within(2.0), "a normal guard notices, then warns: no alarm in the first 2 s (playtest)")
+	assert_true(_spotted_within(4.0), "control: stay in view (6 s in all) and a normal guard raises it")
 
 
 func test_a_rail_guard_gives_you_time() -> void:
 	guard.on_rail = true
 	assert_false(_spotted_within(2.0), "two seconds in view isn't enough")
 	assert_gt(guard.suspicion, 0.3, "but it's clearly suspicious (the ?)")
-	assert_true(_spotted_within(2.5), "stay in view and it still raises the alarm")
+	assert_true(_spotted_within(10.0), "stay in view (12 s in all) and it still raises the alarm")
 
 
 func test_a_rail_guard_is_as_slow_up_close() -> void:

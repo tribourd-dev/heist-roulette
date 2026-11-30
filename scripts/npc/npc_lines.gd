@@ -38,6 +38,11 @@ const GUARD_INTEL: Array = [
 	[["Management's twitchy about the job tonight: %s.", "item"], ["Relax. It's where it always is — %s.", "where"]],
 	[["How many of us on tonight?", ""], ["%s. And they still won't pay overtime.", "guards"]],
 ]
+## A guard who's spotted someone shouts a warning before raising the alarm
+## (Guard.CONFIRM_TIME): the crew, or a customer wandering into a staff area.
+const GUARD_WARN: Array = ["Hey! You — stop right there!", "Hey! Don't move!", "Freeze! Stay where you are!"]
+const GUARD_WARN_TRESPASS: Array = ["Sir, you can't be back here!", "Excuse me! Staff only!", "Hey, this area's off limits!"]
+
 ## Two customers standing about.
 const CIVILIAN_CHATS: Array = [
 	["Have you seen the guard's hat? Very official.", "I think it's two sizes too small."],

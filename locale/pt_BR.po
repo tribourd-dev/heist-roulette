@@ -568,6 +568,9 @@ msgstr ""
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
+msgid "Excuse me! Staff only!"
+msgstr ""
+
 msgid "FLOOR — crowded and watched"
 msgstr "SALÃO — lotado e vigiado"
 
@@ -621,6 +624,9 @@ msgstr "Limite de FPS"
 
 msgid "Free teammate"
 msgstr "Soltar colega"
+
+msgid "Freeze! Stay where you are!"
+msgstr ""
 
 msgid "Frisk him"
 msgstr "Reviste ele"
@@ -821,8 +827,17 @@ msgstr "Socorro!"
 msgid "Help! HELP!"
 msgstr ""
 
+msgid "Hey! Don't move!"
+msgstr ""
+
 msgid "Hey! Stop right there!"
 msgstr "Ei! Parado aí!"
+
+msgid "Hey! You — stop right there!"
+msgstr ""
+
+msgid "Hey, this area's off limits!"
+msgstr ""
 
 msgid "Hey, you!"
 msgstr "Ei, você!"
@@ -1785,6 +1800,9 @@ msgstr ""
 
 msgid "Signal jammer"
 msgstr "Bloqueador de sinal"
+
+msgid "Sir, you can't be back here!"
+msgstr ""
 
 msgid "Skip tutorial"
 msgstr "Pular tutorial"

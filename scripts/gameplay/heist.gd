@@ -368,7 +368,7 @@ func get_police() -> Police:
 func built_peers() -> Array[int]:
 	var out: Array[int] = []
 	for p: int in _built_peers:
-		if _built_peers[p] == level_id:
+		if _built_peers[p] == _current_build():
 			out.append(p)
 	return out
 
@@ -882,9 +882,11 @@ func cancel_alarm() -> void:
 	cuffed_ids = PackedInt32Array()
 	for g in _guards:
 		g.suspicion = 0.0
+		g.warning = 0.0
 		g.alerted = false
 	for c in _cameras:
 		c.suspicion = 0.0
+		c.warning = 0.0
 	for c in get_civilians():
 		c.cstate = Civilian.CState.IDLE if not c.is_restrained() else c.cstate
 		c.witness = 0.0
@@ -1330,9 +1332,12 @@ func _process(delta: float) -> void:
 	if not multiplayer.is_server() and (level_id != level.level_id() or difficulty != level.built_difficulty \
 			or layout_seed != level.built_seed):
 		_swap_level(level_id)  # the host switched targets or tiers (or we joined after it did)
-	if not multiplayer.is_server() and _online() and _acked_level != level.level_id():
-		_acked_level = level.level_id()
-		_level_built.rpc_id(1, _acked_level)
+	# Ack every rebuild: a new layout (Play again) or tier rebuilds the same
+	# target, and the host hides the new level's synchronizers until we ack it.
+	var built := build_key(level.level_id(), level.built_seed, level.built_difficulty)
+	if not multiplayer.is_server() and _online() and _acked_level != built:
+		_acked_level = built
+		_level_built.rpc_id(1, level.level_id(), level.built_seed, level.built_difficulty)
 	# Doors swing open on their hinges (#229); open = walk-through, as before.
 	if _vault_door:
 		DoorSwing.step(_vault_door, vault_open, delta)
@@ -1434,15 +1439,25 @@ func _swap_level(id: String) -> void:
 ## synchronizers hidden from that peer, so it never gets updates for nodes it
 ## doesn't have yet (joining, or right after a job-board switch).
 @rpc("any_peer", "call_remote", "reliable")
-func _level_built(id: String) -> void:
-	if not multiplayer.is_server() or id != level_id:
-		return  # stale: they'll ack again once they've caught up
+func _level_built(id: String, built_seed := 0, tier := "") -> void:
+	if not multiplayer.is_server() or build_key(id, built_seed, tier) != _current_build():
+		return  # stale (an older layout or tier): they'll ack again once they've caught up
 	var peer := multiplayer.get_remote_sender_id()
-	_built_peers[peer] = id
+	_built_peers[peer] = _current_build()
 	for sync in _level_syncs():
 		sync.set_visibility_for(peer, true)
 	if _police:
 		_police.replay_to(peer)  # an assault already under way (#226)
+
+
+## Host: what's built here now (a client's ack must match it).
+func _current_build() -> String:
+	return build_key(level_id, layout_seed, difficulty)
+
+
+## What a client has built, for its ack: target, layout and tier. Pure.
+static func build_key(id: String, built_seed: int, tier: String) -> String:
+	return "%s/%d/%s" % [id, built_seed, tier]
 
 
 func _level_syncs() -> Array[MultiplayerSynchronizer]:

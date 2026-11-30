@@ -48,6 +48,28 @@ var _sweep_i := 0  # which police entry it's sweeping towards
 
 # Synced
 var suspicion := 0.0
+## Playtest 2026-11-29: spotting used to be instant (0.4 s up close) and so was
+## the alarm. Now the meter fills over NOTICE_CLOSE / NOTICE_FAR, then the guard
+## WARNS ("Hey! Stop right there!"): the alarm only goes off if he keeps you in
+## sight for CONFIRM_TIME more. Break line of sight and he searches instead.
+## Synced: 0..1 of the warning.
+var warning := 0.0
+## Suspicion per second (× difficulty) within / beyond 4 m: ~1.1 s / ~2.2 s on Normal.
+const NOTICE_CLOSE := 0.9
+const NOTICE_FAR := 0.45
+## Seconds he must keep you in sight after warning before he raises the alarm
+## (÷ difficulty), and how fast the warning fades once you're out of sight.
+const CONFIRM_TIME := 3.0
+const CONFIRM_DECAY := 0.5
+## The warning holds (doesn't fade) while suspicion is still this high: peeking
+## in and out of view doesn't beat it. And he shouts once until he calms below it.
+const WARN_HOLD := 0.5
+## Host: he has shouted for this sighting (cleared once suspicion < WARN_HOLD).
+var _warned := false
+## Host: seconds he's been looking at a body (bodies alarm after BODY_TIME, their own clock).
+var _body_t := 0.0
+## Seconds of looking at someone out cold or tied before the alarm (÷ difficulty).
+const BODY_TIME := 0.6
 var alerted := false
 ## Host -> clients: where the guard is. Clients render through NetInterp (#60).
 var net_position := Vector3.ZERO
@@ -181,7 +203,7 @@ func _ready() -> void:
 				c.visible = false  # the capsule, cap and police band
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
@@ -229,6 +251,9 @@ func reset() -> void:
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
 	suspicion = 0.0
+	warning = 0.0
+	_warned = false
+	_body_t = 0.0
 	alerted = false
 	_wp = 0
 	_investigate_point = null
@@ -271,6 +296,7 @@ func knock_out(seconds: float) -> void:
 	surrendered = false
 	end_chat()
 	suspicion = 0.0
+	warning = 0.0
 	velocity = Vector3.ZERO
 	_investigate_point = null
 	searching = false
@@ -332,6 +358,33 @@ static func noticing_rate(rate: float, is_chatting: bool) -> float:
 ## suspicious enough (CHAT_BREAK). Pure.
 static func keeps_chatting(is_chatting: bool, sus: float) -> bool:
 	return is_chatting and sus < CHAT_BREAK
+
+
+## The warning after `delta` out of sight: it holds while he's still on edge
+## (suspicion >= WARN_HOLD), then fades. Pure.
+static func warning_after_unseen(w: float, sus: float, delta: float) -> float:
+	return w if sus >= WARN_HOLD else maxf(0.0, w - delta * CONFIRM_DECAY)
+
+
+## Bodies alarm on their own clock, so a recent warning about a player doesn't
+## make a body an instant alarm. Pure: seconds needed for `detect`.
+static func body_time(detect: float, rail: bool) -> float:
+	return BODY_TIME / detect * (4.0 if rail else 1.0)
+
+
+## How fast the warning fills while he keeps you in sight (per second). Pure.
+static func confirm_rate(detect: float, rail: bool) -> float:
+	return (1.0 / CONFIRM_TIME) * detect * (0.5 if rail else 1.0)
+
+
+## Host: the warning shout, over his head and in the captions (NpcTalk).
+func _warn(trespass: bool) -> void:
+	var lines: Array = NpcLines.GUARD_WARN_TRESPASS if trespass else NpcLines.GUARD_WARN
+	var line: String = lines[absi(hash(name + str(Time.get_ticks_msec()))) % lines.size()]
+	heist.heist_event.emit("guard_warning", {"guard": str(name), "trespass": trespass})
+	var talk = heist.get_node_or_null("NpcTalk")
+	if talk != null:
+		talk.say(self, I18n.pack(line), 2.5)
 
 
 ## Host: free to stop for a chat (calm, on patrol, not police, not out).
@@ -471,6 +524,10 @@ func _process(_delta: float) -> void:
 	elif is_down():
 		_label.text = "Zzz"
 		_label.modulate = Color(0.8, 0.85, 1.0)
+	elif warning > 0.0 and not alerted:
+		_label.text = "!?"  # warning: get out of sight (not a chase yet)
+		_label.modulate = Color(1, 0.6, 0.1)
+		_light.light_color = Color(1, 0.6, 0.2)
 	elif alerted:
 		_label.text = "!"
 		_label.modulate = Palette.danger(Palette.enabled())
@@ -498,6 +555,9 @@ func _physics_process(delta: float) -> void:
 	alerted = heist.is_alarm() or police
 	if alerted and chat_left > 0.0:
 		end_chat()  # the alarm ends any small talk
+	if alerted:
+		warning = 0.0  # the warning's done its job (or a chase is on)
+		_warned = false
 	if alerted and searching:
 		searching = false  # the alarm turns any search into a chase
 		_investigate_point = null
@@ -522,7 +582,8 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		var close := global_position.distance_to(seen.global_position) < 4.0
 		var factor: float = heist.spot_factor(seen)  # casing: unmasked trespassers, half as fast
 		var focus: float = heist.guard_focus() if heist.has_method("guard_focus") else 1.0  # shift change (#207)
-		var rate := (2.5 if close else 1.2) * float(Difficulty.value(Difficulty.of(heist), "detect")) * factor * focus
+		var detect := float(Difficulty.value(Difficulty.of(heist), "detect"))
+		var rate := (NOTICE_CLOSE if close else NOTICE_FAR) * detect * factor * focus
 		if on_rail:
 			rate = RAIL_RATE * factor
 		var distracted := chat_left > 0.0
@@ -542,8 +603,16 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		velocity = Vector3.ZERO  # stops and stares
 		_stuck_for = 0.0
 		if suspicion >= 1.0:
-			heist.raise_alarm("A guard spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen.name.to_int())
+			if not _warned:
+				_warned = true
+				_warn(factor < 1.0)
+			warning = minf(1.0, warning + delta * confirm_rate(detect, on_rail))
+			if warning >= 1.0:
+				heist.raise_alarm("A guard spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen.name.to_int())
 		return
+	warning = warning_after_unseen(warning, suspicion, delta)  # out of sight: it fades once he calms
+	if suspicion < WARN_HOLD:
+		_warned = false
 	# Lost sight of someone it was suspicious of: go and search where they were.
 	if _last_seen != null:
 		var lost: Vector3 = _last_seen
@@ -554,14 +623,16 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	var body := _visible_body()
 	if body:
 		end_chat()  # a body ends any small talk
-		var body_rate := RAIL_RATE if on_rail else 2.5 * float(Difficulty.value(Difficulty.of(heist), "detect"))
-		suspicion = minf(1.0, suspicion + delta * body_rate)
+		var bt := body_time(float(Difficulty.value(Difficulty.of(heist), "detect")), on_rail)
+		_body_t += delta
+		suspicion = maxf(suspicion, minf(1.0, _body_t / bt))  # the ? shows it
 		_face(body.global_position, delta)
 		velocity = Vector3.ZERO  # stops and stares
 		_stuck_for = 0.0
-		if suspicion >= 1.0:
+		if _body_t >= bt:
 			heist.raise_alarm(BODY_ALARM_TEXT)
 		return
+	_body_t = 0.0
 
 	suspicion = maxf(0.0, suspicion - delta * 0.35)
 	if suspicion <= 0.05:

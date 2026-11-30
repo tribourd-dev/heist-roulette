@@ -45,6 +45,10 @@ const EVENTS := {
 	"gate_cut": {"sound": "bolt_cut", "at": "by"},
 	# Big maps (#259): placeholders until the audio pass (ASSET_MANIFEST).
 	"vent_opened": {"sound": "vent_unscrew", "at": "by"},
+	# Warnings before an alarm (playtest 2026-11-29): the guard's shout is its line;
+	# cameras beep. Placeholders until the audio pass.
+	"guard_warning": {"sound": "", "at": ""},
+	"camera_warning": {"sound": "camera_beep", "at": "camera"},
 	"skylight_cut": {"sound": "glass_cut", "at": "by"},
 	"skylight_smashed": {"sound": "glass_smash", "at": "by"},
 	"wall_drilled": {"sound": "drill_breakthrough", "at": "by"},
