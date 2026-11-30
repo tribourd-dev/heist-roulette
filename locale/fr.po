@@ -186,6 +186,9 @@ msgstr ""
 msgid "BASEMENT — deposit boxes under the vault"
 msgstr ""
 
+msgid "BASEMENT — the coin vault, down the vehicle ramp"
+msgstr ""
+
 msgid "BASEMENT — the strongroom: the best pieces"
 msgstr ""
 
@@ -213,6 +216,12 @@ msgstr ""
 #, c-format
 msgid "Bank: $%s"
 msgstr "Banque : $%s"
+
+msgid "Barge the truck gate"
+msgstr ""
+
+msgid "Barge the truck gate open (alarm)"
+msgstr ""
 
 msgid "Barista"
 msgstr ""
@@ -479,6 +488,9 @@ msgstr ""
 msgid "Controller"
 msgstr "Manette"
 
+msgid "Cook"
+msgstr ""
+
 msgid "Cool head"
 msgstr ""
 
@@ -543,6 +555,9 @@ msgid "Cut the phone line before anyone calls."
 msgstr ""
 
 msgid "Cut the skylight"
+msgstr ""
+
+msgid "Cut the yard gate"
 msgstr ""
 
 msgid "DESERT CHEMICAL SUPPLY"
@@ -737,6 +752,9 @@ msgid "Everything's alarmed. Even me."
 msgstr ""
 
 msgid "Excuse me! Staff only!"
+msgstr ""
+
+msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
 msgid "FLOOR — crowded and watched"
@@ -2092,6 +2110,12 @@ msgstr ""
 msgid "RANK UP → %d!"
 msgstr "RANG SUPÉRIEUR → %d !"
 
+msgid "ROOF — comms gear and two padlocked hatches"
+msgstr ""
+
+msgid "Rail spur and the comms roof"
+msgstr ""
+
 msgid "Rainbow laptop"
 msgstr "Portable arc-en-ciel"
 
@@ -2296,6 +2320,9 @@ msgid "Shh, it's the good bit. The detective's about to work it out."
 msgstr ""
 
 msgid "Shift change: the guards are distracted"
+msgstr ""
+
+msgid "Shift change: the staff turnstile"
 msgstr ""
 
 msgid "Shift's long, coffee's short."
@@ -2647,6 +2674,9 @@ msgstr "L'équipe met au moins $30,000 à l'abri."
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "L'équipe coupe la caméra. Une fois qu'ils sont passés, faufilez-vous et RALLUMEZ-la avec le portable."
 
+msgid "The culvert to the coin vault"
+msgstr ""
+
 msgid "The curator's catalogue"
 msgstr ""
 
@@ -2662,6 +2692,9 @@ msgstr "Le chauffeur a appuyé sur le bouton d'alarme !"
 
 msgid "The driver's keys"
 msgstr "Les clés du chauffeur"
+
+msgid "The fence's weak stretch"
+msgstr ""
 
 msgid "The forged provenance papers"
 msgstr ""
@@ -2809,6 +2842,9 @@ msgstr "Le garde d'entraînement vous tourne le dos. Approchez-vous par-derrièr
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr "Le casse d'entraînement, en solo avec des équipiers bots (environ 10 minutes)"
 
+msgid "The truck gate's alarm went off!"
+msgstr ""
+
 msgid "The van is right behind you."
 msgstr "Le fourgon est juste derrière vous."
 
@@ -2908,6 +2944,9 @@ msgstr "Ligotez 2 civils."
 msgid "Tie up 3 people in one heist."
 msgstr "Ligotez 3 personnes en un casse."
 
+msgid "Till"
+msgstr ""
+
 msgid "Tool skins"
 msgstr "Skins d'outils"
 
@@ -2925,6 +2964,9 @@ msgid "Trip the count room lasers."
 msgstr "Déclenchez les lasers de la salle des comptes."
 
 msgid "Trip the safe room lasers."
+msgstr ""
+
+msgid "Trucker"
 msgstr ""
 
 msgid "Turn off the security cameras."
@@ -2962,6 +3004,9 @@ msgid "Tying up %s…"
 msgstr "Vous ligotez %s…"
 
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
+msgstr ""
+
+msgid "UPSTAIRS — the control room, a catwalk over the bays, a guard tower"
 msgstr ""
 
 msgid "UPSTAIRS — the manager's office, the cutting workshop"
@@ -3058,6 +3103,9 @@ msgstr ""
 #, c-format
 msgid "Vault: %s"
 msgstr "Coffre : %s"
+
+msgid "Vending"
+msgstr ""
 
 msgid "Vent"
 msgstr ""
@@ -3297,9 +3345,6 @@ msgstr "derrière le comptoir des guichets"
 msgid "boathouse loft"
 msgstr ""
 
-msgid "break room"
-msgstr "salle de repos"
-
 msgid "busted"
 msgstr "arrêté"
 
@@ -3317,6 +3362,9 @@ msgstr ""
 
 msgid "civilian"
 msgstr "civil"
+
+msgid "coin vault"
+msgstr ""
 
 msgid "collector"
 msgstr ""
@@ -3470,6 +3518,9 @@ msgstr ""
 msgid "staff door"
 msgstr ""
 
+msgid "staff gate"
+msgstr ""
+
 msgid "staff room lockers"
 msgstr "casiers de la salle du personnel"
 
@@ -3488,8 +3539,14 @@ msgstr ""
 msgid "the basement strongroom"
 msgstr ""
 
+msgid "the control room, upstairs"
+msgstr ""
+
 msgid "the gate booth"
 msgstr "la guérite"
+
+msgid "the locker room"
+msgstr ""
 
 msgid "the manager's office, upstairs"
 msgstr ""
@@ -3511,6 +3568,9 @@ msgstr "ligoté"
 
 msgid "truck"
 msgstr "le camion"
+
+msgid "truck gate"
+msgstr ""
 
 msgid "vault"
 msgstr "la chambre forte"

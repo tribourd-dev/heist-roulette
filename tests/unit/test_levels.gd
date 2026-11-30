@@ -152,8 +152,8 @@ func test_level_syncs_wait_for_each_peer() -> void:
 		assert_false(sync.public_visibility, "and again after a switch")
 
 
-## K2 (Phase 8): one ceiling per building; the depot's two buildings keep the
-## alley between them open to the sky.
+## K2 (Phase 8): one ceiling per building; the depot's garage and office keep
+## the alley between them open to the sky.
 func test_ceilings_per_building() -> void:
 	for id in Levels.ORDER:
 		var lvl: Level = Levels.create(id)
@@ -179,9 +179,12 @@ func test_ceilings_per_building() -> void:
 						gaps += 0 if _covered(lvl, roofs, b, p) else 1
 				assert_eq(gaps, 0, "%s: building %s covered (%d of %d points open)" % [id, b, gaps, n])
 		if id == "depot":
-			assert_eq(lvl.buildings.size(), 2, "garage and office")
+			# #259: the wash bay, the garage (one storey-1 box: a double-height hall),
+			# the office and its control room, the staff block, the basement.
+			assert_eq(lvl.buildings.size(), 6, "wash bay, garage, office x2, staff block, basement")
 			for b in lvl.buildings:
-				assert_false(b.has_point(Vector3(4, 1, -20)), "the alley between them stays open")
+				for y in [1.0, 5.0]:
+					assert_false(b.has_point(Vector3(4, y, -20)), "the alley between them stays open (y %.0f)" % y)
 
 
 ## Is floor point `p` (x/z) inside building `b` under one of its ceilings, or a slab at its top?
