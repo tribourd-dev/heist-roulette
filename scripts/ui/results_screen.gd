@@ -11,7 +11,7 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const GREEN := Palette.NORMAL_GOOD
 const RED := Palette.NORMAL_DANGER
-## Space kept clear above and below the panel (px, before UI scaling).
+## Space kept clear below the panel (px, before UI scaling).
 const MARGIN := 16.0
 
 signal play_again_pressed
@@ -39,15 +39,18 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.offset_left = -220
-	box.offset_right = 220
-	box.offset_top = -150
-	box.offset_bottom = 150
+	# A centred column between the captions' band at the top (they dock there
+	# while this is up, K12) and MARGIN off the bottom.
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.anchor_top = 0.0
+	box.anchor_bottom = 1.0
+	box.offset_top = Captions.TOP_BAND_END
+	box.offset_bottom = -MARGIN
+	box.custom_minimum_size.x = 440
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	# Reveal lines can be wider than the box: grow both ways so it stays centred.
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	_box = box
@@ -141,7 +144,7 @@ func update_body(result_text: String, players: Array) -> void:
 
 
 ## Size the body's scroll area: all of the body if it fits, else what's left of
-## the window once the title and buttons have their room (MARGIN top and bottom).
+## the window once the captions' band, the title and the buttons have their room.
 func _fit_body() -> void:
 	if _scroll == null:
 		return
@@ -153,7 +156,7 @@ func _fit_body() -> void:
 			if c != _scroll:
 				others += c.get_combined_minimum_size().y
 	others += _box.get_theme_constant("separation") * maxi(0, shown - 1)
-	var room := get_viewport_rect().size.y - 2.0 * MARGIN - others
+	var room := get_viewport_rect().size.y - Captions.TOP_BAND_END - MARGIN - others
 	var want := _body.get_combined_minimum_size()
 	var h := minf(want.y, maxf(60.0, room))
 	var bar := _scroll.get_v_scroll_bar().get_combined_minimum_size().x + 8.0 if h < want.y else 0.0

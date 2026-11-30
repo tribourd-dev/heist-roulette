@@ -10,6 +10,9 @@ const SHOW_TIME := 4.0
 const MAX_LINES := 3
 ## Police timer (seconds left) under which "sirens getting closer" is captioned once.
 const SIRENS_CLOSE := 15.0
+## Docked at the top, a full stack of MAX_LINES captions ends above this (px):
+## the results screen starts its column below it (test_results_fit.gd).
+const TOP_BAND_END := 156.0
 
 var _prev := {}
 var _lines: Array[Dictionary] = []  # {label, t}

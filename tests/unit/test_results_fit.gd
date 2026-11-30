@@ -36,3 +36,15 @@ func test_a_short_body_doesnt_scroll() -> void:
 	await _fill(1)
 	assert_false(rs.body_scroll().get_v_scroll_bar().visible)
 	assert_true(rs.get_viewport_rect().encloses(rs.body_box().get_global_rect()))
+
+
+func test_captions_at_the_top_never_cover_the_title() -> void:
+	var cap := Captions.new()
+	add_child_autofree(cap)
+	cap.dock_top(true)
+	for i in Captions.MAX_LINES:
+		cap.add_line("[Police sirens all around]")
+	await _fill(40)  # a body long enough to push the title as high as it goes
+	var title: Control = rs.body_box().get_child(0)
+	assert_lte(cap.get_global_rect().end.y, title.get_global_rect().position.y,
+		"captions %s above the title %s" % [cap.get_global_rect(), title.get_global_rect()])
