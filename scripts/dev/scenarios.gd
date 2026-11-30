@@ -113,7 +113,9 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 	if tool == null:
 		return r.check("%s on the rack" % tool_id, true, false)
 	# Stand between the van and the rack (the rack's table is in the way from the west).
-	var stand := Vector3(tool.global_position.x + 1.0, 0, minf(tool.global_position.z, 7.0))
+	# Clear of the table's east edge (x -1.7) even for the back row (x -2.7): inside the
+	# table the walk never arrives and the aim comes from out of reach.
+	var stand := Vector3(maxf(tool.global_position.x + 1.0, -1.0), 0, minf(tool.global_position.z, 7.0))
 	await r.walk_to(stand, [], 0.35, 8.0)
 	await r.aim_at(tool.global_position)
 	var ok := await r.hold("interact", func() -> bool: return h.carried_tool(me.name.to_int()) == tool_id, 3.0)
@@ -350,7 +352,10 @@ static func _held_items(r: ScenarioRunner) -> void:
 		await r.shot("held_" + tool_id)
 		# Drop it clear of the rack, so dropped tools don't catch the aim at the next one.
 		await r.walk_to(Vector3(2.0, 0, 9.5), [], 0.5, 6.0)
-		await r.tap("drop")
+		for attempt in 3:  # a tap mid-walk can be eaten; a full hand would fail every later pick-up
+			await r.tap("drop")
+			if await r.wait_for(func() -> bool: return h.carried_tool(id) == "", 1.0):
+				break
 		await r.wait(0.3)
 		r.check("%s dropped: view empty" % tool_id, "", view.shown() if view else "?")
 	r.check("still holding nothing", "", h.carried_tool(id))
