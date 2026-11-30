@@ -17,10 +17,6 @@ msgid "%s  ·  %d/%d crew"
 msgstr ""
 
 #, c-format
-msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
-msgstr ""
-
-#, c-format
 msgid "%s %s (%d%%)\n%s"
 msgstr ""
 
@@ -3360,6 +3356,12 @@ msgstr "Votre version du jeu ne correspond pas à celle de l'hôte"
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."
 msgstr "Votre profil était illisible, un nouveau a donc été créé. L'ancien fichier a été conservé sous %s."
 
+msgid "Your sabotage tasks are bottom left"
+msgstr ""
+
+msgid "Your secret objective is bottom left"
+msgstr ""
+
 msgid "Your walk is heard 1.5 m away instead of 3 m"
 msgstr ""
 
@@ -3659,7 +3661,25 @@ msgstr ""
 msgid "yard gate"
 msgstr ""
 
+msgid "{crouch} crouch"
+msgstr ""
+
+msgid "{drop} drop"
+msgstr ""
+
+msgid "{interact} use"
+msgstr ""
+
+msgid "{pause} pause"
+msgstr ""
+
+msgid "{sprint} sprint"
+msgstr ""
+
 msgid "{takedown}/{fire} say · {line_next} next · 1-9"
+msgstr ""
+
+msgid "{throw} throw"
 msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."

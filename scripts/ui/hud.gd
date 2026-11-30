@@ -28,6 +28,8 @@ var _gauge: Control
 var _gauge_data := {}
 var _secret: Label
 var _secret_hidden_by_player := false
+## Held back while the role card is up; it appears as the card lands (#278).
+var _secret_held := false
 ## Hold-up lines (#267): the list beside the crosshair while aiming the pistol.
 var _lines: Label
 var _lines_key := ""
@@ -132,23 +134,38 @@ func _ready() -> void:
 
 
 ## Secret corner (bottom left): your objective, or the saboteur's tasks.
-## Tab toggles it (toggle_secret). Empty lines hide it.
-func set_secret(lines: PackedStringArray, color: Color) -> void:
+## Tab toggles it (toggle_secret). Empty lines hide it. `held` keeps it back
+## until reveal_secret() (the role card shrinking into it, #278).
+func set_secret(lines: PackedStringArray, color: Color, held := false) -> void:
 	_secret.text = "\n".join(lines)
 	_secret.modulate = color
 	_secret_hidden_by_player = false
-	_secret.visible = not lines.is_empty()
+	_secret_held = held
+	_update_secret()
+
+
+func reveal_secret() -> void:
+	_secret_held = false
+	_update_secret()
+
+
+func _update_secret() -> void:
+	_secret.visible = _secret.text != "" and not _secret_held and not _secret_hidden_by_player
 
 
 func clear_secret() -> void:
 	set_secret(PackedStringArray(), Color.WHITE)
 
 
-func toggle_secret() -> void:
+## Returns true when this showed the corner (game.gd recalls the role card then).
+func toggle_secret() -> bool:
 	if _secret.text == "":
-		return
+		return false
+	if _secret_held:  # the card is still up: game.gd collapses it (never under a spin)
+		return false
 	_secret_hidden_by_player = not _secret_hidden_by_player
-	_secret.visible = not _secret_hidden_by_player
+	_update_secret()
+	return _secret.visible
 
 
 func is_secret_visible() -> bool:

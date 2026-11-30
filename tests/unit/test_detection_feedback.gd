@@ -57,13 +57,13 @@ func test_role_card_stays_clear_of_the_prompt() -> void:
 
 func test_role_card_fits_at_every_ui_scale() -> void:
 	for screen in [Vector2(1280, 720), Vector2(1920, 1080), Vector2(853, 480)]:  # 480 = 720 at ui_scale 1.5
-		var f := RoleCardScript.fit_band(screen, 190.0)  # spin + title + a wrapped objective
+		var f := RoleCardScript.fit_band(screen, 140.0)  # spin + title + the pointer line (#278)
 		assert_eq(f.bottom, RoleCardScript.BAND_BOTTOM, "%s: never pushed down onto the prompt" % screen)
 		var top_on_screen: float = screen.y / 2.0 + f.bottom - (f.bottom - f.top) * f.scale
-		assert_gte(top_on_screen, 0.0, "%s: not off the top" % screen)
+		assert_gte(top_on_screen, RoleCardScript.TOP_CLEAR - 0.01, "%s: clear of the status line and banner" % screen)
 		assert_lte(f.half_width * 2.0, screen.x, "%s: not wider than the screen" % screen)
-	assert_eq(RoleCardScript.fit_band(Vector2(1280, 720), 190.0).scale, 1.0, "full size at 720p")
-	assert_lt(RoleCardScript.fit_band(Vector2(853, 480), 190.0).scale, 1.0, "shrunk to fit at ui_scale 1.5")
+	assert_eq(RoleCardScript.fit_band(Vector2(1280, 720), 140.0).scale, 1.0, "full size at 720p")
+	assert_lt(RoleCardScript.fit_band(Vector2(853, 480), 140.0).scale, 1.0, "shrunk to fit at ui_scale 1.5")
 
 
 func test_stats_sit_beside_the_banner_only_when_there_is_room() -> void:
