@@ -20,7 +20,7 @@ const DEFS := {
 	"level_soak": {"timeout": 160.0, "about": "Stability: the job board through every target four times; nodes, orphans and memory per cycle"},  # i18n-ignore
 	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
 	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
-	"held_items": {"timeout": 120.0, "about": "Bank van rack: the generated tool models on the rack, then each tool taken in turn shows in the corner of the view (#262)"},  # i18n-ignore
+	"held_items": {"timeout": 180.0, "about": "Bank van rack: the generated tool models on the rack, then each tool taken in turn shows in the corner of the view (#262)"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -340,7 +340,8 @@ static func _held_items(r: ScenarioRunner) -> void:
 	await r.shot("rack")
 	var view: HeldView = r.player().find_child("HeldView", true, false)
 	r.check("the held view is under the camera", true, view != null)
-	for tool_id: String in ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer"]:
+	for tool_id: String in ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer",
+			"keycard_cloner", "spreader", "emp", "smoke"]:
 		if not await take_tool(r, tool_id):
 			continue
 		await r.aim_at(Vector3(0.0, 1.3, -10.0))  # towards the bank, as when walking off

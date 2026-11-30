@@ -16,8 +16,14 @@ const FILES := {
 	"bolt_cutters": "tool_bolt_cutters.glb",
 	"glass_cutter": "tool_glass_cutter.glb",
 	"jammer": "tool_jammer.glb",
+	"keycard_cloner": "tool_keycard_cloner.glb",
+	"spreader": "tool_spreader.glb",
+	"emp": "tool_emp.glb",
+	"smoke": "tool_smoke.glb",
 	"bag": "loot_bag.glb",
 	"bag_light": "loot_bag_light.glb",
+	"crate": "loot_crate.glb",
+	"cash_box": "loot_cash_box.glb",
 }
 const PALETTE := preload("res://assets/materials/shared/mat_palette.tres")
 

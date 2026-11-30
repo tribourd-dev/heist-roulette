@@ -71,9 +71,10 @@ func extra_sync() -> Array[String]:
 	return [".:secured", ".:locked"]
 
 
-## Kinds drawn as a cash bag (#262); others (depot crates, casino count carts)
-## keep their box until they have a model of their own.
+## Kinds drawn as a cash bag (#262).
 const BAG_KINDS: Array[String] = ["vault", "drawer", "safe", "cage", "petty"]
+## Kinds with a model of their own (#265): depot crates, the casino count room's cash.
+const KIND_MODELS := {"crate": "crate", "count": "cash_box"}
 
 ## Height of the "$" tag; the JOB tag goes above it.
 var _tag_top := 0.45
@@ -83,7 +84,9 @@ var _tag_top := 0.45
 func model_id() -> String:
 	if light:
 		return "bag_light"
-	return "bag" if kind in BAG_KINDS else ""
+	if kind in BAG_KINDS:
+		return "bag"
+	return KIND_MODELS.get(kind, "")
 
 
 func _build_visual() -> void:
