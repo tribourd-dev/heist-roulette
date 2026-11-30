@@ -10,8 +10,10 @@ extends Node
 ##   alarm                    1-3 layers: 3 in the last 30 s of the police timer
 ##   getaway / busted         one-shot stingers, then silence
 ## Stems are files: assets/music/shared/<phase>_<layer>.ogg (layer 1..3) and
-## <phase>.ogg for stingers. Missing files are skipped, so with no music
-## licensed yet this plays nothing (no placeholder tunes). Phase changes wait
+## <phase>.ogg for stingers (generated with Stable Audio 3 since 2026-11-30,
+## docs/audio-credits.md: casing and alarm are one loop split into three frequency
+## bands, bass first, so each added layer brings in more of the band). Missing files
+## are skipped (no placeholder tunes). Phase changes wait
 ## for the next beat and crossfade; layers fade in and out.
 ## Tension never depends on anyone's role.
 
@@ -34,6 +36,7 @@ var _beat_clock := 0.0
 var _players := {}  # phase -> Array[AudioStreamPlayer] (one per layer)
 var _stinger: AudioStreamPlayer
 var _last_state := -1
+var _logged := ""  # last phase/layers printed with --log
 
 
 func _ready() -> void:
@@ -107,6 +110,9 @@ func _process(delta: float) -> void:
 	if heist and _phase in LAYERED:
 		layers = layers_for(_phase, tension_from(_snapshot(heist)), heist.time_left)
 	_fade_layers(delta, layers)
+	if Network.dev_log_positions and "%s/%d" % [_phase, layers] != _logged:  # --log: real-run checks
+		_logged = "%s/%d" % [_phase, layers]
+		print("[music] %s, %d of %d layers" % [_phase, layers, _players.get(_phase, []).size()])
 
 
 func _switch(phase: String) -> void:

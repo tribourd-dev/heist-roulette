@@ -15,6 +15,12 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
 fi
 
 target_for() {  # integrated LUFS target and tolerance by folder
+	# A layered stem split into frequency bands (<phase>_1/_2/_3.ogg next to each
+	# other, see docs/audio-credits.md): the bands are levelled together as the full
+	# mix, so each band alone is checked for peaks only.
+	if [[ "$1" =~ ^(assets/music/.+)_[0-9]\.ogg$ ]] && [ -f "${BASH_REMATCH[1]}_2.ogg" ]; then
+		echo ""; return
+	fi
 	case "$1" in
 		assets/music/*) echo "-20 2" ;;
 		*/barks/*) echo "-18 2" ;;
