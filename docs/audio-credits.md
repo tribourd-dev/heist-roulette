@@ -57,6 +57,42 @@ Every audio file under `assets/audio/` and `assets/music/` is listed here: file,
 
 Sounds not listed here are still generated placeholder tones (`scripts/audio/sfx.gd`). The Kenney files were peak-normalised to −3 dBFS (`sfx_door_unlock.ogg`: −5 dBFS, its source clips) and re-encoded (Vorbis q5).
 
+## Generated with Stable Audio 3 (2026-11-30)
+
+Made on the owner's machine with the local ComfyUI workflow `audio_stable_audio_3_medium` (no cloud or paid service). Model: **Stable Audio 3 Medium** (`stable_audio_3_medium.safetensors`, SHA-256 `48d9c65e…8ce0b5`) with the T5Gemma text encoder (`t5gemma_b_b_ul2.safetensors`, `1e1eba25…d8150e`); sampler lcm / simple, 8 steps, cfg 1. The workflow's Qwen "reprompt" step is **off**, so each prompt below went to the model word for word and the file comes back from the prompt and seed. Raw outputs, the spec files, the generation log and the processing script (`gen.py`, `process.py`, `picks.sh`) are in the asset pipeline folder outside the repo (`F:\Claude\asset-pipeline\audio\`), like the art pass.
+
+**Licence:** Stability AI Community License. We own the outputs; commercial use is free for a business under USD 1M annual revenue **after registering with Stability AI** (the owner agreed to register before release, 2026-11-30). Outputs aren't "Materials" under the licence, so shipping the sounds alone doesn't need the "Powered by Stability AI" notice (that applies if the model itself ships). Training data: licensed (AudioSparx) and Creative Commons (Freesound) recordings, per the model card.
+
+**Processing** (`process.py sfx`): mono, leading and trailing silence trimmed, a short fade-out, levelled towards −21 LUFS (at most +9 dB, peaks held at −3 dBFS by a limiter), Ogg Vorbis q6. Takes were picked from 2–3 seeds each by spectrogram and length; nobody had listened to every file at merge time beyond the owner's approval of the first batch's style.
+
+| File | Prompt (verbatim) | Seed | Generated length |
+|---|---|---|---|
+| `assets/audio/shared/sfx_assault_siren.ogg` | Several police car sirens wailing outside a building, approaching and getting louder, urban street, urgent. Length: 6 seconds | 61 | 6 s |
+| `assets/audio/shared/sfx_van_depart.ogg` | Van engine revving up and tyres squealing as a delivery van speeds away down a street, car door slam at the start, punchy and close then fading into the distance, realistic. Length: 5 seconds | 11 | 5 s |
+| `assets/audio/shared/sfx_taser_zap.ogg` | Electric stun gun zap, sharp crackling high-voltage buzz with snapping sparks, short burst, close-up, dry. Length: 2 seconds | 21 | 2 s |
+| `assets/audio/shared/sfx_takedown_thud.ogg` | Body falling onto a hard floor after a scuffle, heavy cloth whoosh and a dull punchy thud, close-up indoor, cartoonishly solid but realistic. Length: 2 seconds | 32 | 2 s |
+| `assets/audio/shared/sfx_phone_ring.ogg` | Old landline desk telephone ringing, classic mechanical bell ring twice, indoor office, clear and close. Length: 4 seconds | 42 | 4 s |
+| `assets/audio/shared/sfx_smoke_hiss.ogg` | Smoke grenade pin pulled with a metal click, then a loud pressurised gas hiss spraying smoke that tapers off, indoor. Length: 4 seconds | 51 | 4 s |
+| `assets/audio/shared/sfx_camera_beep.ogg` | Single short electronic warning beep from a security camera, clean high-pitched digital tone, dry, close. Length: 1 seconds | 101 | 1 s |
+| `assets/audio/shared/sfx_civilian_gasp.ogg` | A startled person gasping in shock, a sharp short intake of breath, non-verbal, indoor, close. Length: 2 seconds | 111 | 2 s |
+| `assets/audio/shared/sfx_drill_breakthrough.ogg` | Heavy power drill grinding through a concrete wall then breaking through, the motor revving free, chunks of plaster falling, indoor. Length: 3 seconds | 133 | 3 s |
+| `assets/audio/shared/sfx_frisk.ogg` | Hands patting down clothing pockets quickly, cloth rustle and pats, keys jingling slightly, close-up foley. Length: 2 seconds | 143 | 2 s |
+| `assets/audio/shared/sfx_gunshot.ogg` | Single pistol shot fired indoors in a large marble hall, sharp loud crack with a short echoing tail, cinematic. Length: 2 seconds | 151 | 2 s |
+| `assets/audio/shared/sfx_hand_truck_park.ogg` | Metal hand truck dolly set down upright on a concrete floor, a clunk of the steel nose plate and a short rattle, indoor warehouse. Length: 2 seconds | 172 | 2 s |
+| `assets/audio/shared/sfx_hand_truck_roll.ogg` | Metal hand truck dolly tilted back and rolled across a concrete floor, small rubber wheels rumbling and a rattling metal frame, indoor warehouse. Length: 3 seconds | 161 | 3 s |
+| `assets/audio/shared/sfx_hands_up.ogg` | Quick cloth whoosh of someone throwing their arms up in surprise, jacket rustle and a short startled gasp, close foley. Length: 2 seconds | 181 | 2 s |
+| `assets/audio/shared/sfx_job_done.ogg` | Short satisfying success chime, two bright ascending vibraphone notes, playful caper, clean. Length: 2 seconds | 193 | 2 s |
+| `assets/audio/shared/sfx_mask_on.ogg` | Pulling a stiff plastic party mask over a face, rubber elastic strap snap and plastic creak, close foley. Length: 2 seconds | 201 | 2 s |
+| `assets/audio/shared/sfx_phone_cut.ogg` | Telephone cord snipped with heavy cutters, sharp metal snip, then a dead line click and silence, close. Length: 2 seconds | 212 | 2 s |
+| `assets/audio/shared/sfx_phone_dial.ogg` | Someone hurriedly dialling a phone number on a push-button telephone, quick sequence of touch tone beeps, close indoor. Length: 3 seconds | 222 | 3 s |
+| `assets/audio/shared/sfx_rollup_rattle.ogg` | Corrugated metal roll-up warehouse door being pulled open, loud rattling metal slats rolling up and a clang at the top, indoor loading bay. Length: 4 seconds | 231 | 4 s |
+| `assets/audio/shared/sfx_surprise_sting.ogg` | Comedic surprise music sting, quick brass stab with a cymbal hit, playful caper jazz, uh-oh moment. Length: 2 seconds | 241 | 2 s |
+| `assets/audio/shared/sfx_tape_eject.ogg` | VHS tape ejected from an old video recorder, mechanical whirr, clunk and the plastic cassette pulled out, close. Length: 2 seconds | 252 | 2 s |
+| `assets/audio/shared/sfx_teller_gasp.ogg` | A frightened bank clerk yelping in surprise, short nervous non-verbal gasp and whimper, indoor, close. Length: 2 seconds | 121 | 2 s |
+| `assets/audio/shared/sfx_thermal_burnout.ogg` | Thermal charge burning through a steel door, intense roaring fizz and sizzling molten metal, ending with a heavy metal clunk, indoor. Length: 4 seconds | 272 | 4 s |
+| `assets/audio/shared/sfx_thermal_fuse.ogg` | A fuse being lit with a match strike, then a fizzing crackling burning fuse with sparks, close. Length: 3 seconds | 261 | 3 s |
+| `assets/audio/shared/sfx_vent_unscrew.ogg` | Screwdriver unscrewing a metal air vent cover, squeaky screws, then the thin metal grille pulled off with a tinny rattle, close. Length: 3 seconds | 281 | 3 s |
+
 ## Naming
 
 - Heist event sounds: `assets/audio/shared/sfx_<sound>.ogg` (or `.wav`), where `<sound>` is the id in `Sfx.EVENTS`. Dropping a file with that name in replaces the placeholder; no code change needed.

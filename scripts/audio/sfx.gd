@@ -206,6 +206,9 @@ func play(sound: String, pos: Vector3, positional: bool) -> void:
 		player = p
 	player.finished.connect(player.queue_free)
 	player.play()
+	if Network.dev_log_positions:  # --log: which file each event played (real-run checks)
+		var f := file_for(sound)
+		print("[sfx] %s %s %.2fs" % [sound, f.get_file() if f != "" else "placeholder", stream.get_length()])
 
 
 func _stream(sound: String) -> AudioStream:

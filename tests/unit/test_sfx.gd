@@ -82,3 +82,25 @@ func _scripts(dir: String) -> Array[String]:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_scripts(dir.path_join(d)))
 	return out
+
+
+## The sounds generated with Stable Audio 3 (2026-11-30, docs/audio-credits.md):
+## each ships as a file, so none of them falls back to a placeholder blip, and
+## each loads as a stream that isn't silent-short.
+const GENERATED := ["assault_siren", "camera_beep", "civilian_gasp", "drill_breakthrough", "frisk",
+	"gunshot", "hand_truck_park", "hand_truck_roll", "hands_up", "job_done", "mask_on", "phone_cut",
+	"phone_dial", "phone_ring", "rollup_rattle", "smoke_hiss", "surprise_sting", "takedown_thud",
+	"tape_eject", "taser_zap", "teller_gasp", "thermal_burnout", "thermal_fuse", "van_depart", "vent_unscrew"]
+
+
+func test_generated_sounds_ship_as_files() -> void:
+	var used := {}
+	for k: String in SfxScript.EVENTS:
+		used[SfxScript.EVENTS[k].sound] = true
+	for s: String in GENERATED:
+		assert_true(used.has(s), "%s is still an event sound" % s)
+		var f := SfxScript.file_for(s)
+		assert_ne(f, "", "sfx_%s has a file" % s)
+		if f != "":
+			var stream: AudioStream = load(f)
+			assert_between(stream.get_length(), 0.2, 6.0, "%s length" % s)
