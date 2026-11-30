@@ -783,6 +783,7 @@ msgstr ""
 msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
 msgstr ""
 
+#: scripts/levels/chemical_architecture.gd
 #: scripts/levels/chemical_level.gd
 msgid "Desert Chemical Supply"
 msgstr ""

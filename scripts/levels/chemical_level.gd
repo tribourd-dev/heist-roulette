@@ -122,6 +122,7 @@ func build_target() -> void:
 	_build_basement()
 	_build_npcs()
 	_build_loot()
+	ChemicalArchitecture.build(self)
 
 
 # --- The yard, the street's storm ditch and the lane ---------------------------------
