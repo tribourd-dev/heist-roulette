@@ -100,8 +100,12 @@ func test_every_mask_look_builds() -> void:
 	add_child_autofree(node)
 	for id in Unlocks.ids_of("mask"):
 		PlayerScript.apply_mask_look(node, Unlocks.get_def(id).look)
-		assert_not_null(node.mesh, id)
-	PlayerScript.apply_mask_look(node, Unlocks.get_def("mask_crown").look)
+		# A generated model (#282) or, without one, the programmer-art shape.
+		assert_true(node.mesh != null or node.has_node("MaskModel"), id)
+	var shape_only: Dictionary = Unlocks.get_def("mask_crown").look.duplicate()
+	shape_only.erase("model")
+	PlayerScript.apply_mask_look(node, shape_only)
+	assert_not_null(node.mesh, "the fallback shape builds")
 	assert_gt(node.get_child_count(), 0, "the crown is an extra")
 
 

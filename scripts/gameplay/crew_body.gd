@@ -20,6 +20,8 @@ const STANCES := {
 ## The locker mask, scaled from the capsule's head to the mannequin's.
 const MASK_SCALE := 0.44
 const MASK_OFFSET := Vector3(0, 0.1, 0.07)  # on the head bone: up, forward (the glTF faces +Z)
+## A generated full-head mask (#282) is centred on the head instead of the face.
+const MODEL_MASK_OFFSET := Vector3(0, 0.08, 0.035)
 
 var player: Node3D
 var npc: NpcBody
@@ -142,6 +144,7 @@ func _build_mask(look: Dictionary) -> void:
 	# player.gd's static builder (the Locker preview uses it too); loaded, not
 	# preloaded, as player.gd itself refers to CrewBody.
 	load("res://scripts/gameplay/player.gd").apply_mask_look(_mask, look)
+	_mask.position = MODEL_MASK_OFFSET if _mask.has_node("MaskModel") else MASK_OFFSET
 
 
 func mask_node() -> MeshInstance3D:
