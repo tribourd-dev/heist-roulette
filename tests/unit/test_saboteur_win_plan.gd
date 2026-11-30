@@ -24,7 +24,7 @@ class FakeRoles extends Node:
 
 
 class FakePlayer extends Node3D:
-	func respawn(pos: Vector3) -> void:
+	func respawn(pos: Vector3, _yaw := 0.0) -> void:
 		global_position = pos
 
 

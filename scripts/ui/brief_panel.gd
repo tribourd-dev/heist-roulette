@@ -8,7 +8,7 @@ extends Panel
 ## bottom. Owned by the HUD (Hud.set_brief); empty lines hide it.
 
 ## Text sizes tried, largest first, until the brief fits the height left.
-const FONT_SIZES: Array[int] = [17, 15, 14, 13, 12]
+const FONT_SIZES: Array[int] = [17, 15, 14, 13, 12, 11, 10]  # 10 px of layout at UI scale 1.5 = 15 px on screen
 ## Widest the panel gets, and the room kept for the centred prompt (px either
 ## side of the screen centre) so the panel never sits under it.
 const MAX_WIDTH := 420.0
