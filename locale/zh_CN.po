@@ -906,6 +906,9 @@ msgstr "大门——后院被锁链锁住"
 msgid "GATEHOUSE — one night watchman, one TV, one phone"
 msgstr ""
 
+msgid "GOLDEN PARACHUTE"
+msgstr ""
+
 msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
 

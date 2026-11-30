@@ -1208,6 +1208,10 @@ msgstr ""
 msgid "GATEHOUSE — one night watchman, one TV, one phone"
 msgstr ""
 
+#: scripts/levels/marina_architecture.gd
+msgid "GOLDEN PARACHUTE"
+msgstr ""
+
 #: scripts/gameplay/player.gd
 msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
