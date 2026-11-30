@@ -118,6 +118,9 @@ var _cache := {}  # sound -> AudioStream
 
 func _ready() -> void:
 	_attach.call_deferred()
+	var loops := Loops.new()  # looping sounds and ambience (loops.gd)
+	loops.name = "Loops"
+	add_child(loops)
 
 
 func _attach() -> void:

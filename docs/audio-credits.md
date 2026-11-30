@@ -106,9 +106,33 @@ Same model and settings. **Processing** (`process.py loop` / `sting`): the tempo
 | `assets/music/shared/busted.ogg` | Comic sad trombone wah-wah-wah descending phrase with a muted trumpet, deflating failure jingle, jazz. BPM: 112. Length: 5 seconds | 343 | 5 s |
 | `assets/music/shared/assault.ogg` | Dramatic big band jazz sting, loud brass stab and timpani hit with a snare roll, police are storming in, comedic tension. BPM: 112. Length: 4 seconds | 351 | 4 s |
 
+### Loops and ambience (#71)
+
+Same model and settings; played by `scripts/audio/loops.gd`. **Processing** (`process.py sloop`): mono for the positional loops (stereo for the sirens and room tones), cut where the seam's loudness envelope matches best (skipping the first 0.5 s), a 0.5 s equal-power crossfade into the audio that followed, then levelled and limited as a circle (three copies end to end, the middle one kept) so nothing starts from silence at the seam; seam jumps measured below the normal sample-to-sample change. Levels: drill, thermal fuse and sirens about −20 to −22 LUFS, van −22, laptop, laser and camera servo quieter, room tones −24 (then −6 dB in code). Imported with `loop=true`. Takes picked from 3 seeds by spectrogram for a steady stretch (the mansion's take has regular clock ticks, the sirens' take wails).
+
+| File | Prompt (verbatim) | Seed | Loop length |
+|---|---|---|---|
+| `assets/audio/shared/loop_drill.ogg` | Heavy thermal drill boring steadily into a steel vault door, continuous grinding motor whine and metal chatter, constant steady sound, indoor bank vault, close. Length: 14 seconds | 501 | 8 s |
+| `assets/audio/shared/loop_laptop.ogg` | Fast typing on a laptop keyboard, continuous rapid plastic key clicks, occasional soft beeps, close-up, quiet indoor. Length: 12 seconds | 511 | 8 s |
+| `assets/audio/shared/loop_thermal_fuse.ogg` | A thermal charge burning steadily, continuous intense fizzing and crackling sparks with a sizzling hiss, constant, close. Length: 12 seconds | 521 | 7 s |
+| `assets/audio/shared/loop_laser_hum.ogg` | Steady electric hum of a laser security grid, constant low buzzing tone with a faint high whine, sci-fi but subtle, continuous. Length: 12 seconds | 532 | 7 s |
+| `assets/audio/shared/loop_camera_servo.ogg` | Small security camera motor slowly panning back and forth, soft continuous servo whir and quiet mechanical ticks, close, quiet. Length: 12 seconds | 542 | 6 s |
+| `assets/audio/shared/loop_van_idle.ogg` | Old delivery van engine idling steadily, low rumbling continuous motor with a slight rattle, outdoors on a street, constant. Length: 14 seconds | 552 | 8 s |
+| `assets/audio/shared/loop_sirens.ogg` | Several police sirens wailing continuously in the distance across a city, overlapping wails, steady and constant, outdoor ambience. Length: 18 seconds | 563 | 12 s |
+| `assets/audio/shared/amb_room_bank.ogg` | Quiet bank lobby room tone, air conditioning hum, a ticking wall clock and very faint distant murmur, marble hall, constant ambience. Length: 22 seconds | 572 | 15 s |
+| `assets/audio/shared/amb_room_jewelry.ogg` | Quiet upscale jewellery shop room tone, soft air conditioning, faint glassy resonance and very soft distant street noise, calm constant ambience. Length: 22 seconds | 581 | 15 s |
+| `assets/audio/shared/amb_room_casino.ogg` | Casino floor ambience, distant slot machine jingles and chimes, soft crowd murmur, low air conditioning, constant, no music. Length: 22 seconds | 592 | 15 s |
+| `assets/audio/shared/amb_room_depot.ogg` | Large industrial depot warehouse room tone, deep ventilation hum, faint metallic creaks, distant forklift beeps, reverberant, constant ambience. Length: 22 seconds | 601 | 15 s |
+| `assets/audio/shared/amb_room_chemical.ogg` | Chemical plant ambience, steady machinery hum, hissing pipes and a faint electrical buzz, reverberant industrial interior, constant. Length: 22 seconds | 611 | 15 s |
+| `assets/audio/shared/amb_room_museum.ogg` | Quiet museum gallery room tone at night, very soft air handling, hushed reverberant stone hall, faint distant footsteps echo, constant ambience. Length: 22 seconds | 621 | 15 s |
+| `assets/audio/shared/amb_room_mansion.ogg` | Quiet mansion interior at night, a slow grandfather clock ticking, soft wind outside the windows, faint creaks of old wood, constant ambience. Length: 22 seconds | 632 | 15 s |
+| `assets/audio/shared/amb_room_marina.ogg` | Marina at night ambience, gentle water lapping against boat hulls, ropes creaking, soft wind and a distant halyard clinking on a mast, constant. Length: 22 seconds | 651 | 15 s |
+| `assets/audio/shared/amb_room_training.ogg` | Empty warehouse room tone, soft wind against metal walls, a faint fluorescent light buzz, reverberant, calm constant ambience. Length: 22 seconds | 641 | 15 s |
+
 ## Naming
 
 - Heist event sounds: `assets/audio/shared/sfx_<sound>.ogg` (or `.wav`), where `<sound>` is the id in `Sfx.EVENTS`. Dropping a file with that name in replaces the placeholder; no code change needed.
 - Footsteps: `assets/audio/shared/footstep_<surface>_<1..5>.ogg` for each surface in `FootstepAudio.SURFACES`; a level picks a floor's surface with `_floor(..., surface)`.
 - Music: `assets/music/shared/<phase>_<1..3>.ogg` (looping, imported with `loop=true`) and `<stinger>.ogg` (`getaway`, `busted`, `assault`); see `scripts/audio/music.gd`.
+- Loops: `assets/audio/shared/loop_<sound>.ogg` for each sound in `Loops.SOUNDS`, and `amb_room_<level>.ogg` for every target in `Levels.ALL` (imported with `loop=true`; `test_loops.gd` checks they exist).
 - Check loudness with `tools/check_audio.sh` before committing.

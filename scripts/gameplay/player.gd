@@ -85,6 +85,9 @@ var _take_progress := 0.0
 ## Synced from the owner (#267): aiming down sights with a weapon (others see
 ## the gun raised; the host gives a little more reach).
 var aiming := false
+## Synced (AimSync): the tool this player is using right now (hold-E with it in hand),
+## or "". Loops plays the drill or the laptop's sound at them for everyone near.
+var using_tool := ""
 ## For the HUD (local player): the hold-up lines on offer while aiming the
 ## pistol (HoldupLines ids) and the highlighted one.
 var holdup_lines: Array[String] = []
@@ -206,6 +209,9 @@ func _add_aim_sync() -> void:
 	cfg.add_property(NodePath(".:aiming"))
 	cfg.property_set_spawn(NodePath(".:aiming"), true)
 	cfg.property_set_replication_mode(NodePath(".:aiming"), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+	cfg.add_property(NodePath(".:using_tool"))
+	cfg.property_set_spawn(NodePath(".:using_tool"), true)
+	cfg.property_set_replication_mode(NodePath(".:using_tool"), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "AimSync"
 	sync.replication_config = cfg
@@ -687,10 +693,11 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
+	# The hold-E timer with a tool in hand (not a bag, not while aiming).
+	using_tool = _heist.carried_tool(name.to_int()) if _hold > 0.0 and not aiming and _heist != null else ""
 	if _held_view != null:
 		_held_view.aiming = aiming
-		# The hold-E timer with a tool in hand (not a bag, not while aiming).
-		_held_view.using = _hold > 0.0 and not aiming and _heist != null and _heist.carried_tool(name.to_int()) != ""
+		_held_view.using = using_tool != ""
 		_held_view.speed = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
 	if _feel != null:
 		_feel.aiming = aiming
