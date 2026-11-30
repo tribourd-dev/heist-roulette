@@ -118,7 +118,7 @@ func test_footsteps_by_floor() -> void:
 func test_railing_stands_on_its_floor() -> void:
 	var r := lvl.find_child("Railing*", true, false) as Node3D
 	assert_not_null(r)
-	assert_almost_eq(r.global_position.y, Storey.y(1) + 0.5, 0.01)
+	assert_almost_eq(r.global_position.y, Storey.y(1) + Level.EDGE_H / 2.0, 0.01, "its middle: 1.25 m tall, standing on the storey's floor")
 
 
 # --- Gameplay across floors --------------------------------------------------------------
