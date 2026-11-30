@@ -28,8 +28,8 @@ const SOUNDS := {
 	"drill": [25.0, 0.0, "Loops"],  # i18n-ignore
 	"laptop": [8.0, 0.0, "Loops"],  # i18n-ignore
 	"thermal_fuse": [20.0, 0.0, "Loops"],  # i18n-ignore
-	"laser_hum": [5.0, -6.0, "Loops"],  # i18n-ignore
-	"camera_servo": [6.0, 0.0, "Loops"],  # i18n-ignore
+	"laser_hum": [5.0, 0.0, "Loops"],  # i18n-ignore
+	"camera_servo": [6.0, 8.0, "Loops"],  # i18n-ignore (the file is sparse and quiet, -36 LUFS)
 	"van_idle": [14.0, -6.0, "Loops"],  # i18n-ignore
 	"sirens": [0.0, 0.0, "Ambience"],  # i18n-ignore
 	"room": [0.0, -6.0, "Ambience"],  # i18n-ignore

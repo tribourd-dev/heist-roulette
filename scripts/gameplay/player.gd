@@ -696,7 +696,7 @@ func _physics_process(delta: float) -> void:
 
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
 	# The hold-E timer with a tool in hand (not a bag, not while aiming).
-	using_tool = _hold_tool if _hold > 0.0 and not aiming else ""
+	using_tool = _hold_tool if not aiming else ""  # last frame's hold (lock picks, ties: "")
 	if _held_view != null:
 		_held_view.aiming = aiming
 		_held_view.using = _hold > 0.0 and not aiming and _heist != null and _heist.carried_tool(name.to_int()) != ""
@@ -753,6 +753,7 @@ func _physics_process(delta: float) -> void:
 
 ## Looks at whatever is under the crosshair and handles "hold E".
 func _update_interaction(delta: float, controls_active: bool) -> void:
+	_hold_tool = ""  # set again below only while a normal hold with a "tool" offer runs
 	interact_prompt = ""
 	interact_progress = 0.0
 	interact_gauge = {}
@@ -873,7 +874,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		if _hold <= 0.0:
 			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
 		_hold += delta
-	_hold_tool = info.get("tool", "")  # the tool this interaction runs (drill, laptop) or ""
+	_hold_tool = info.get("tool", "") if _hold > 0.0 else ""  # the tool this hold runs (drill, laptop)
 
 	# A drill that jams shows the whole job across its parts (#228): bar_from..bar_to.
 	interact_progress = lerpf(info.get("bar_from", 0.0), info.get("bar_to", 1.0), clampf(_hold / info.time, 0.0, 1.0))
