@@ -113,7 +113,7 @@ No new RPC, so no `PROTOCOL_VERSION` bump.
 5. **Honest run:** a two-instance run with a `--bot` client walking for 60 s, plus a restart, prints no `[move-guard]` line.
 6. **Gates wired:** source-grep test for every caller listed above; host and bots exempt.
 7. `docs/qa/rpc-audit.md` updated (movement row; remove from "Not covered"); `tools/check.sh` CHECK PASSED.
-8. **Human playtest:** two homes at real latency, nobody's actions are ever ignored. **(human playtest)**
+8. **Human playtest:** two homes at real latency, nobody's actions are ever ignored. **(human playtest)** Done 2026-11-30: the owner ran it and reports it looked good (no numbers recorded).
 
 ## Left to the builder
 
