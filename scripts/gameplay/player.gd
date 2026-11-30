@@ -85,9 +85,11 @@ var _take_progress := 0.0
 ## Synced from the owner (#267): aiming down sights with a weapon (others see
 ## the gun raised; the host gives a little more reach).
 var aiming := false
-## Synced (AimSync): the tool this player is using right now (hold-E with it in hand),
-## or "". Loops plays the drill or the laptop's sound at them for everyone near.
+## Synced (AimSync): the tool the interaction this player is holding E on runs
+## (an offer's "tool": the drill on the vault, the laptop on the panel), or "".
+## Loops plays the drill or the laptop's sound at them for everyone near.
 var using_tool := ""
+var _hold_tool := ""
 ## For the HUD (local player): the hold-up lines on offer while aiming the
 ## pistol (HoldupLines ids) and the highlighted one.
 var holdup_lines: Array[String] = []
@@ -694,10 +696,10 @@ func _physics_process(delta: float) -> void:
 
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
 	# The hold-E timer with a tool in hand (not a bag, not while aiming).
-	using_tool = _heist.carried_tool(name.to_int()) if _hold > 0.0 and not aiming and _heist != null else ""
+	using_tool = _hold_tool if _hold > 0.0 and not aiming else ""
 	if _held_view != null:
 		_held_view.aiming = aiming
-		_held_view.using = using_tool != ""
+		_held_view.using = _hold > 0.0 and not aiming and _heist != null and _heist.carried_tool(name.to_int()) != ""
 		_held_view.speed = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
 	if _feel != null:
 		_feel.aiming = aiming
@@ -871,6 +873,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		if _hold <= 0.0:
 			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
 		_hold += delta
+	_hold_tool = info.get("tool", "")  # the tool this interaction runs (drill, laptop) or ""
 
 	# A drill that jams shows the whole job across its parts (#228): bar_from..bar_to.
 	interact_progress = lerpf(info.get("bar_from", 0.0), info.get("bar_to", 1.0), clampf(_hold / info.time, 0.0, 1.0))

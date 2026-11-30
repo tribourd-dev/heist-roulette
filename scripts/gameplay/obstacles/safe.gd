@@ -13,7 +13,7 @@ var lock_name := "safe"
 func _offer(peer: int) -> Dictionary:
 	if heist.carried_tool(peer) != "drill":
 		return {"prompt": "Needs a thermal drill", "time": 0.0, "info_only": true}
-	var drill := {"prompt": "Drill the safe", "time": DRILL_TIME}
+	var drill := {"prompt": "Drill the safe", "time": DRILL_TIME, "tool": "drill"}
 	var skill = heist.get_skill_checks() if heist.has_method("get_skill_checks") else null
 	return skill.drill_offer(interact_id, drill) if skill else drill  # jams (#228)
 

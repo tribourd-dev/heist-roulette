@@ -592,7 +592,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		# The clean way in needs the drill (#43); the dirty way is the teller (teller.gd).
 		if carried_tool(peer) != "drill":
 			return {"prompt": "Needs a thermal drill", "time": 0.0, "info_only": true}
-		var crack := {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME}
+		var crack := {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME, "tool": "drill"}  # "tool": Loops plays it
 		return _skill.drill_offer("vault", crack) if _skill else crack
 	if target == "office_door":
 		if office_door_open:
@@ -608,7 +608,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if carried_tool(peer) != "laptop":
 			return {"prompt": "Needs a laptop", "time": 0.0, "info_only": true}
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
-		return {"prompt": prompt, "time": PANEL_HACK_TIME}
+		return {"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop"}
 	if target == "van":
 		if cash <= 0 and not is_assault() and not job_done():  # overtime, or the job done: a way out (#226, #227)
 			# Otherwise the saboteur could end the heist in the first second.

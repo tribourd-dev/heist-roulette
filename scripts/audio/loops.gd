@@ -2,14 +2,15 @@ class_name Loops
 extends Node
 ## Looping sounds and ambience (#71, audio spec "Tools", "Level", "Police"):
 ## the drill and the laptop while someone uses them, a burning thermal charge,
-## live laser grids, active cameras, the van's engine, police sirens that close
+## live laser grids, active cameras, the van's engine once the alarm is up, police sirens that close
 ## in as the police timer falls, and a room tone per target.
 ##
 ## Every peer works these out for itself from synced state (players'
 ## `using_tool`, the roll-up doors' `burn_left`, the cameras, the heist's state,
 ## timer and level), a few times a second; nothing new is sent over the network.
-## Positional loops play on the World bus at their source; the sirens and the
-## room tone play flat on the Ambience bus (which ducks under voice chat).
+## Positional loops play on the Loops bus (under World; ducks −3 dB under voice
+## chat) at their source; the sirens and the room tone play flat on the Ambience
+## bus (ducks −4 dB). Nothing plays outside a session (the main menu).
 ## Files: assets/audio/shared/loop_<sound>.ogg and amb_room_<level>.ogg, imported
 ## with loop=true; a missing file is skipped (no placeholder drones).
 ## Sfx creates this node. No loop depends on anyone's role.
@@ -24,12 +25,12 @@ const FADE := 0.6
 const TOOL_LOOPS := {"drill": "drill", "laptop": "laptop"}
 ## sound -> [max distance in metres (0 = flat), volume dB, bus].
 const SOUNDS := {
-	"drill": [25.0, 0.0, "World"],  # i18n-ignore
-	"laptop": [8.0, 0.0, "World"],  # i18n-ignore
-	"thermal_fuse": [20.0, 0.0, "World"],  # i18n-ignore
-	"laser_hum": [5.0, -6.0, "World"],  # i18n-ignore
-	"camera_servo": [6.0, 0.0, "World"],  # i18n-ignore
-	"van_idle": [14.0, -6.0, "World"],  # i18n-ignore
+	"drill": [25.0, 0.0, "Loops"],  # i18n-ignore
+	"laptop": [8.0, 0.0, "Loops"],  # i18n-ignore
+	"thermal_fuse": [20.0, 0.0, "Loops"],  # i18n-ignore
+	"laser_hum": [5.0, -6.0, "Loops"],  # i18n-ignore
+	"camera_servo": [6.0, 0.0, "Loops"],  # i18n-ignore
+	"van_idle": [14.0, -6.0, "Loops"],  # i18n-ignore
 	"sirens": [0.0, 0.0, "Ambience"],  # i18n-ignore
 	"room": [0.0, -6.0, "Ambience"],  # i18n-ignore
 }
@@ -79,8 +80,9 @@ func _process(delta: float) -> void:
 	for key in _loops.keys():
 		var l: Dictionary = _loops[key]
 		if l.node != null:
-			if not is_instance_valid(l.node):
-				l.target_db = -80.0
+			if not is_instance_valid(l.node) or not l.node.is_inside_tree():
+				l.target_db = -80.0  # freed, or a level being swapped out (Play again)
+				l.node = null
 			else:
 				l.player.global_position = l.node.global_position
 		l.db = move_toward(l.db, l.target_db, step)
@@ -94,15 +96,14 @@ func _process(delta: float) -> void:
 func _wanted() -> Dictionary:
 	var out := {}
 	var heist := get_tree().get_first_node_in_group("heist")
-	if heist == null:
+	if heist == null or not Network._in_session:  # the menu: the heist node stays, its state too
 		return out
 	var active: bool = heist.is_active()
 	var level_id: String = heist.level_id
 	if active or heist.state == HeistScript.State.STAGING:
 		out["room:" + level_id] = {"sound": "room", "node": null, "db": 0.0, "level": level_id}
-		var van := _van_anchor()
-		if van:
-			out["van"] = {"sound": "van_idle", "node": van, "db": 0.0}
+	if heist.is_alarm():  # the getaway driver keeps the engine running (not while the crew talks at the van)
+		out["van"] = {"sound": "van_idle", "node": _van_anchor(), "db": 0.0}
 	var sirens := siren_db(heist.state, heist.time_left, heist.police_time())
 	if sirens > -80.0:
 		out["sirens"] = {"sound": "sirens", "node": null, "db": sirens}
@@ -116,7 +117,7 @@ func _wanted() -> Dictionary:
 		_last_tools[p.name] = using
 		var s := tool_sound(using)
 		if s != "" and p is Node3D:
-			out["tool:%s" % p.name] = {"sound": s, "node": p, "db": 0.0}
+			out["tool:%s:%s" % [p.name, s]] = {"sound": s, "node": p, "db": 0.0}
 	for n in _scan(heist):
 		if n is RollUpDoor and n.is_burning():
 			out["fuse:%d" % n.get_instance_id()] = {"sound": "thermal_fuse", "node": n, "db": 0.0}
@@ -179,7 +180,9 @@ func _reconcile(want: Dictionary) -> void:
 		if cfg[0] > 0.0:
 			var p3 := AudioStreamPlayer3D.new()
 			p3.max_distance = cfg[0]
-			p3.unit_size = cfg[0] / 4.0
+			# About -31 dB by max_distance, so it fades out rather than cutting off.
+			p3.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
+			p3.unit_size = cfg[0] / 6.0
 			player = p3
 		else:
 			player = AudioStreamPlayer.new()
@@ -205,3 +208,8 @@ func playing() -> Dictionary:
 		if _loops[key].target_db > -80.0:
 			out[key] = _loops[key].sound
 	return out
+
+
+func _exit_tree() -> void:
+	for key in _loops:  # stop decoding on quit
+		_loops[key].player.stop()

@@ -20,7 +20,7 @@ func _offer(peer: int) -> Dictionary:
 		"spreader":
 			return {"prompt": "Spread the rear doors", "time": SPREAD_TIME}
 		"drill":
-			var drill := {"prompt": "Drill the lock (loud)", "time": DRILL_TIME, "hint": "A hydraulic spreader opens it quietly"}
+			var drill := {"prompt": "Drill the lock (loud)", "time": DRILL_TIME, "tool": "drill", "hint": "A hydraulic spreader opens it quietly"}
 			var skill = heist.get_skill_checks() if heist.has_method("get_skill_checks") else null
 			return skill.drill_offer(interact_id, drill) if skill else drill  # jams (#228)
 	return {"prompt": "Needs a hydraulic spreader", "time": 0.0, "info_only": true,

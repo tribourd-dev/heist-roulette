@@ -15,7 +15,12 @@ class FakePlayer:
 	var using_tool := ""
 
 
+func before_each() -> void:
+	Network._in_session = true  # Loops plays nothing outside a session (the menu)
+
+
 func after_each() -> void:
+	Network._in_session = false
 	if is_instance_valid(_heist):
 		_heist.queue_free()
 	if is_instance_valid(_players):
@@ -83,7 +88,8 @@ func test_what_plays_follows_the_heist() -> void:
 	add_child_autofree(loops)
 	h.state = HeistScript.State.STAGING
 	var want: Dictionary = loops._wanted()
-	assert_true(want.has("room:bank") and want.has("van"), "staging: the bank's room tone and the van idling")
+	assert_true(want.has("room:bank"), "staging: the bank's room tone")
+	assert_false(want.has("van"), "the van only idles once the alarm is up (the crew talks there)")
 	assert_false(want.has("sirens"))
 	h.state = HeistScript.State.CASING
 	h.cameras_on = true
@@ -100,6 +106,7 @@ func test_what_plays_follows_the_heist() -> void:
 	h.time_left = 10.0
 	want = loops._wanted()
 	assert_true(want.has("sirens"), "alarm: sirens")
+	assert_true(want.has("van"), "alarm: the getaway engine is running")
 	h.state = HeistScript.State.ESCAPED
 	want = loops._wanted()
 	assert_true(want.is_empty(), "after the heist: silence (the stingers play)")
@@ -115,11 +122,12 @@ func test_a_player_using_the_drill_gets_a_drill_loop_at_them() -> void:
 	_players.add_child(p)
 	p.using_tool = "drill"
 	var want: Dictionary = loops._wanted()
-	assert_true(want.has("tool:5"))
-	assert_eq(want["tool:5"].sound, "drill")
-	assert_eq(want["tool:5"].node, p, "it follows the player")
+	assert_true(want.has("tool:5:drill"))
+	assert_eq(want["tool:5:drill"].node, p, "it follows the player")
+	p.using_tool = "laptop"
+	assert_true(loops._wanted().has("tool:5:laptop"), "a new tool is a new loop, not the old one revived")
 	p.using_tool = "lockpicks"
-	assert_false(loops._wanted().has("tool:5"))
+	assert_false(loops._wanted().keys().any(func(k: String) -> bool: return k.begins_with("tool:5")))
 
 
 func test_loops_fade_in_and_out_and_free_their_players() -> void:
@@ -171,3 +179,57 @@ func test_casino_lasers_hum_only_while_live() -> void:
 	assert_true(loops._wanted().has(key), "live lasers hum")
 	h.cameras_on = false
 	assert_false(loops._wanted().has(key), "panel off: lasers off, no hum")
+
+
+func test_nothing_plays_in_the_menu() -> void:
+	var h := _build("bank")
+	h.state = HeistScript.State.ALARM  # what a client is left with after the host quits mid-alarm
+	var loops = LoopsScript.new()
+	add_child_autofree(loops)
+	assert_false(loops._wanted().is_empty(), "in a session: room, sirens, van...")
+	Network._in_session = false
+	assert_true(loops._wanted().is_empty(), "back at the menu: silence")
+
+
+func test_a_source_leaving_the_tree_fades_out_without_errors() -> void:
+	var loops = LoopsScript.new()
+	add_child_autofree(loops)
+	loops._t = -100.0
+	var src := Node3D.new()
+	add_child(src)
+	loops._reconcile({"cam": {"sound": "camera_servo", "node": src, "db": 0.0}})
+	for i in 10:
+		loops._process(0.1)  # faded in
+	remove_child(src)  # what _swap_level does to the old level before freeing it
+	loops._process(0.1)
+	assert_eq(loops._loops["cam"].target_db, -80.0, "fading out")
+	src.free()
+	for i in 10:
+		loops._process(0.1)
+	assert_false(loops._loops.has("cam"))
+
+
+class FakeHeist:
+	extends Node
+	var tool := "drill"
+	func carried_tool(_peer: int) -> String:
+		return tool
+	func get_player(_peer: int) -> Node3D:
+		return null
+
+
+## The interactions that run the drill or the laptop say so ("tool"), and only those:
+## player.gd syncs that as `using_tool` while E is held.
+func test_drill_offers_name_their_tool() -> void:
+	var fake := FakeHeist.new()
+	add_child_autofree(fake)
+	for o: Node in [Safe.new(), DrillWall.new(), RollUpDoor.new(), ArmoredTruck.new()]:
+		o.set("heist", fake)
+		var offer: Dictionary = o._offer(1)
+		assert_eq(offer.get("tool", ""), "drill", "%s with the drill" % o.get_class())
+		o.free()
+	fake.tool = "spreader"
+	var truck := ArmoredTruck.new()
+	truck.set("heist", fake)
+	assert_eq(truck._offer(1).get("tool", ""), "", "the spreader isn't a drill loop")
+	truck.free()
