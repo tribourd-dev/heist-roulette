@@ -87,7 +87,7 @@ func test_host_end_messages() -> void:
 
 
 func test_server_disconnect_sets_reason_bye_and_ends_session() -> void:
-	assert_eq(Network.host_game(17777), OK)
+	assert_eq(Network.host_game(PortForTests.get_port()), OK)
 	watch_signals(Network)
 	Network._on_server_disconnected()
 	assert_eq(Network.host_end_reason, "bye")
@@ -97,7 +97,7 @@ func test_server_disconnect_sets_reason_bye_and_ends_session() -> void:
 
 func test_new_session_clears_the_old_reason() -> void:
 	Network.host_end_reason = "timeout"
-	assert_eq(Network.host_game(17777), OK)
+	assert_eq(Network.host_game(PortForTests.get_port()), OK)
 	assert_eq(Network.host_end_reason, "")
 
 

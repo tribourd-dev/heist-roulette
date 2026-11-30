@@ -8,6 +8,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 GODOT_BIN="$(godot_bin)" || exit 1
 godot_import "$GODOT_BIN" || exit 1
 
+port="$(check_port 0)"  # this checkout's own port, so parallel worktrees don't clash
 out="$REPO_ROOT/.smoke"
 rm -rf "$out"
 mkdir -p "$out"
@@ -15,7 +16,7 @@ host_log="$out/host.log"
 client_log="$out/client.log"
 
 # Each instance quits itself (--quit-after); the outer timeout is only a safety net.
-run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --host --log --quit-after=14 \
+run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --host --port="$port" --log --quit-after=14 \
 	> "$host_log" 2>&1 &
 host_pid=$!
 sleep 2
@@ -25,7 +26,7 @@ sleep 2
 if grep -q "Couldn't create an ENet host" "$host_log"; then
 	kill "$host_pid" 2>/dev/null
 	wait "$host_pid" 2>/dev/null
-	echo "FAIL host could not bind port 7777. Is a game already running on this machine?"
+	echo "FAIL host could not bind port $port. Is another check using it? (set HR_PORT to pick another)"
 	echo "===== host.log ====="; cat "$host_log"
 	echo "SMOKE TEST FAILED"
 	exit 1
@@ -35,7 +36,7 @@ fi
 # there, out of every guard's sight. Inside the bank a guard catches it within
 # ~2 s and it stops moving, which would make the movement check a race.
 # If the level changes, pick another spot no guard or camera can see.
-run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --join --bot --start-at=25,12 --log --quit-after=10 \
+run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --join --port="$port" --bot --start-at=25,12 --log --quit-after=10 \
 	> "$client_log" 2>&1
 client_rc=$?
 host_rc=0

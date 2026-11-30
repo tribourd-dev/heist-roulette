@@ -17,7 +17,7 @@ if [ $# -gt 0 ]; then SCEN=("$@"); else SCEN=("${ALL[@]}"); fi
 # Seed 0 (the original layout), no saboteur: comparable runs. Override with PLAYTEST_ARGS.
 EXTRA=(--seed=0 --saboteur=none ${PLAYTEST_ARGS:-})
 
-port=7810
+port="$(check_port 10)"  # this checkout's own block, so parallel worktrees don't clash
 pids=()
 dogs=()
 for s in "${SCEN[@]}"; do

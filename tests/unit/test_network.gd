@@ -1,7 +1,9 @@
 extends GutTest
 ## Unit tests for the Network autoload: dev-flag parsing and session signals.
 
-const TEST_PORT := 17777  # not the game's 7777, so a running game doesn't clash
+## Not the game's 7777, so a running game doesn't clash; tools/test.sh sets
+## HR_TEST_PORT per checkout so parallel worktrees don't clash either.
+var test_port := PortForTests.get_port()
 
 
 func after_each() -> void:
@@ -165,7 +167,7 @@ func test_offline_by_default() -> void:
 
 func test_host_and_leave_emit_session_signals() -> void:
 	watch_signals(Network)
-	assert_eq(Network.host_game(TEST_PORT), OK)
+	assert_eq(Network.host_game(test_port), OK)
 	assert_signal_emitted(Network, "session_started")
 	assert_true(Network.is_online())
 	Network.leave_game()
@@ -176,9 +178,9 @@ func test_host_and_leave_emit_session_signals() -> void:
 func test_host_on_busy_port_fails_cleanly() -> void:
 	# Something else (e.g. a running game) already holds the port.
 	var blocker := ENetMultiplayerPeer.new()
-	assert_eq(blocker.create_server(TEST_PORT, 1), OK)
+	assert_eq(blocker.create_server(test_port, 1), OK)
 	watch_signals(Network)
-	assert_ne(Network.host_game(TEST_PORT), OK, "hosting on a taken port returns an error")
+	assert_ne(Network.host_game(test_port), OK, "hosting on a taken port returns an error")
 	assert_signal_not_emitted(Network, "session_started")
 	assert_false(Network.is_online(), "still offline")
 	blocker.close()

@@ -18,9 +18,10 @@ mkdir -p "$out"
 failed=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; failed=1; }
+port="$(check_port 1)"  # this checkout's own port, so parallel worktrees don't clash
 run() {  # run LOG ARGS... (each instance quits itself; timeout is a safety net)
 	local log="$1"; shift
-	run_with_timeout 30 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- "$@" > "$log" 2>&1
+	run_with_timeout 30 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" "$@" > "$log" 2>&1
 }
 client_id() { grep -oE 'Connected! My id: [0-9]+' "$1" | head -n 1 | grep -oE '[0-9]+$' || true; }
 no_errors() { ! grep -qE "SCRIPT ERROR|Parse Error" "$@"; }
