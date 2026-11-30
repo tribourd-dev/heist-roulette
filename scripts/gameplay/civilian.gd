@@ -109,6 +109,21 @@ var _rng := RandomNumberGenerator.new()
 var _noticed: Array[int] = []  # host: crew members this civilian has half-noticed
 ## Synced (set by the host from the layout seed): one of TEMPERAMENTS.
 var temperament := "calm"
+## The rigged, animated body (NpcBody); the capsule hides when it builds.
+var npc_body: NpcBody
+## Synced: what they do while standing about (activity_for), "talk" in a chat.
+var activity := ""
+## Host: chatting with another civilian (NpcTalk).
+var chat_left := 0.0
+var _chat_face := Vector3.ZERO
+## Idle activities by temperament (NpcBody poses; "" = just stand). The phone
+## isn't one: on a phone always means calling the police.
+const ACTIVITIES := {
+	"calm": ["", "arms_folded", "coffee"],
+	"nervous": ["no", "arms_folded"],
+	"bold": ["lean", "arms_folded"],
+	"nosy": ["", "interact"],
+}
 var _curious_point = null  # host: a noise a nosy civilian is going to look at
 var _curious_left := 0.0
 var _scream_left := 0.0  # host: cowering after a scream (no alarm), then back to IDLE
@@ -154,10 +169,14 @@ func _ready() -> void:
 	_agent.radius = 0.4
 	add_child(_agent)
 
+	npc_body = NpcBody.for_role("staff" if staff else "civilian", name, color)
+	add_child(npc_body)
+	_body.visible = not npc_body.is_built()
+
 	net_position = position
 	_pick_temperament()
 	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness", ".:surrendered",
-		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament"])
+		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity"])
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
@@ -185,6 +204,8 @@ func reset() -> void:
 	_pause = 0.0
 	_curious_point = null
 	_scream_left = 0.0
+	activity = ""
+	chat_left = 0.0
 	_pick_temperament()
 
 
@@ -381,6 +402,8 @@ func _physics_process(delta: float) -> void:
 func _think(delta: float, seen: int) -> void:
 	if cstate == CState.RELEASED:
 		return
+	if chat_left > 0.0 and cstate != CState.IDLE:
+		end_chat()  # held up, tied, witnessing, running…: the chat's over
 	if cstate == CState.OUT:
 		down_left = maxf(0.0, down_left - delta)
 		if down_left <= 0.0:
@@ -423,7 +446,14 @@ func _think(delta: float, seen: int) -> void:
 				if witness <= 0.0:
 					cstate = CState.IDLE
 				return
+			if chat_left > 0.0:
+				chat_left -= delta
+				activity = "talk" if chat_left > 0.0 else ""
+				velocity = Vector3.ZERO
+				_face(_chat_face, delta)
+				return
 			if _curious_point != null:
+				activity = ""
 				_step_curious(delta)
 				return
 			_wander(delta)
@@ -440,6 +470,50 @@ func _think(delta: float, seen: int) -> void:
 				_scream_left -= delta
 				if _scream_left <= 0.0:
 					cstate = CState.IDLE
+
+
+## A standing-about activity for `temperament`, from a 0..1 roll. Pure.
+static func activity_for(temper: String, roll: float) -> String:
+	var options: Array = ACTIVITIES.get(temper, ACTIVITIES.calm)
+	return options[mini(int(roll * options.size()), options.size() - 1)]
+
+
+## The body's pose for these synced states ("" = walk/run/idle by speed). Pure.
+static func pose_for(state: int, is_surrendered: bool, what: String, calling: bool) -> String:
+	match state:
+		CState.IDLE:
+			return what
+		CState.WITNESS:
+			return "shocked"
+		CState.PANIC:
+			return "cower"
+		CState.HELD:
+			return "hands_up"
+		CState.TIED:
+			return "phone" if calling else "tied"
+		CState.OUT:
+			return "hands_up" if is_surrendered else "out"
+		CState.CALL:
+			return "phone"
+	return ""  # RUN: sprint by speed
+
+
+## Host: free to stop for a chat (calm, standing about, nothing on their mind).
+func can_chat() -> bool:
+	return cstate == CState.IDLE and not inert and _pause > 0.0 and _curious_point == null 		and chat_left <= 0.0 and heist != null and not heist.is_alarm()
+
+
+## Host: chat for `seconds`, facing `face` (the other person).
+func start_chat(face: Vector3, seconds: float) -> void:
+	_chat_face = face
+	chat_left = seconds  # stays put meanwhile (the chat step runs before wandering)
+	activity = "talk"
+
+
+func end_chat() -> void:
+	chat_left = 0.0
+	if activity == "talk":
+		activity = ""
 
 
 ## A full witness meter: report it, or (nervous) scream.
@@ -474,7 +548,9 @@ func _wander(delta: float) -> void:
 	if Vector2(global_position.x - goal.x, global_position.z - goal.z).length() < 0.5:
 		_wp = (_wp + 1) % wander.size()
 		_pause = _rng.randf_range(PAUSE_MIN, PAUSE_MAX)
+		activity = activity_for(temperament, _rng.randf())
 		return
+	activity = ""
 	_move_to(goal, WALK_SPEED, delta)
 
 
@@ -683,6 +759,8 @@ func _process(_delta: float) -> void:
 	visible = cstate != CState.RELEASED
 	collision_layer = 0 if cstate == CState.RELEASED else 2
 	var cower := cstate == CState.PANIC or cstate == CState.TIED or cstate == CState.OUT
+	if npc_body != null:
+		npc_body.set_pose(pose_for(cstate, surrendered, activity, sneaking_call))
 	_body.scale.y = 0.6 if cower else 1.0
 	_body.position.y = 0.85 * _body.scale.y
 	match cstate:

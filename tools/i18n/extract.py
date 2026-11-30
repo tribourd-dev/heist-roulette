@@ -43,7 +43,7 @@ ALARM_CALL = re.compile(r'raise_alarm\(\s*' + STR)
 ANY = re.compile(STR)
 # Whole-file data tables: every literal that looks like text is translatable.
 DATA_FILES = ["scripts/gameplay/sabotage_tasks.gd", "scripts/gameplay/achievements.gd", "scripts/gameplay/unlocks.gd",
-              "scripts/audio/barks.gd",
+              "scripts/audio/barks.gd", "scripts/npc/npc_lines.gd",
               "scripts/levels/bank_level.gd", "scripts/levels/jewelry_level.gd", "scripts/levels/casino_level.gd",
               "scripts/levels/depot_level.gd", "scripts/levels/training_level.gd"]
 # A literal "looks like text" if it has a letter and a space, or is a capitalised word.

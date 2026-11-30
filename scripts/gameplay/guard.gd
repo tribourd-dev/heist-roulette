@@ -77,6 +77,18 @@ var surrendered := false
 var cover_left := 0.0
 
 var _visuals: Array[Node3D] = []
+## The rigged, animated body (NpcBody); the capsule meshes hide when it builds.
+var npc_body: NpcBody
+
+# Chatting with another guard (NpcTalk): stops, faces them, and notices less.
+## Host: seconds of chat left. `chatting` is synced for the body's pose.
+var chat_left := 0.0
+var chatting := false
+var _chat_face := Vector3.ZERO
+## A chatting guard's suspicion grows this much slower ("distracted").
+const CHAT_FOCUS := 0.5
+## Suspicion that breaks off a chat.
+const CHAT_BREAK := 0.25
 
 
 func _ready() -> void:
@@ -160,8 +172,15 @@ func _ready() -> void:
 	_agent.radius = 0.45
 	add_child(_agent)
 
+	npc_body = NpcBody.for_role("police" if police else "guard", name)
+	add_child(npc_body)
+	if npc_body.is_built():
+		for c in get_children():
+			if c is MeshInstance3D:
+				c.visible = false  # the capsule, cap and police band
+
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
@@ -216,6 +235,7 @@ func reset() -> void:
 	_called = false
 	searching = false
 	_hunt_point = null
+	end_chat()
 
 
 ## Host: go and check out a noise at `point`. Only while the heist is quiet
@@ -248,6 +268,7 @@ func is_out() -> bool:
 func knock_out(seconds: float) -> void:
 	down_left = seconds
 	surrendered = false
+	end_chat()
 	suspicion = 0.0
 	velocity = Vector3.ZERO
 	_investigate_point = null
@@ -259,6 +280,7 @@ func knock_out(seconds: float) -> void:
 ## Host: tied up (true) or untied (false). Untied and awake, he raises the alarm.
 func set_tied(t: bool) -> void:
 	tied = t
+	end_chat()
 	if t:
 		return
 	down_left = 0.0
@@ -285,6 +307,47 @@ func _step_out(delta: float) -> void:
 func surrender(seconds: float) -> void:
 	knock_out(seconds)
 	surrendered = true
+
+
+## The body's pose for these synced states ("" = walk/run/idle by speed). Pure.
+static func pose_for(is_tied: bool, is_surrendered: bool, down: bool, is_chatting: bool) -> String:
+	if is_tied:
+		return "tied"
+	if is_surrendered:
+		return "hands_up"
+	if down:
+		return "out"
+	if is_chatting:
+		return "talk"
+	return ""
+
+
+## How fast suspicion grows: slower mid-conversation (distracted). Pure.
+static func noticing_rate(rate: float, is_chatting: bool) -> float:
+	return rate * CHAT_FOCUS if is_chatting else rate
+
+
+## Does a chatting guard who glimpses someone keep talking? Until he's
+## suspicious enough (CHAT_BREAK). Pure.
+static func keeps_chatting(is_chatting: bool, sus: float) -> bool:
+	return is_chatting and sus < CHAT_BREAK
+
+
+## Host: free to stop for a chat (calm, on patrol, not police, not out).
+func can_chat() -> bool:
+	return not police and not on_rail and not alerted and not searching and not is_out() and chat_left <= 0.0 		and suspicion <= 0.05 and _investigate_point == null and cover_left <= 0.0
+
+
+## Host: chat for `seconds`, facing `face` (the other guard).
+func start_chat(face: Vector3, seconds: float) -> void:
+	_chat_face = face
+	chat_left = seconds
+	chatting = true
+
+
+func end_chat() -> void:
+	chat_left = 0.0
+	chatting = false
 
 
 ## Host: a warning shot nearby: a chasing guard stops for `seconds`.
@@ -388,6 +451,8 @@ func _process(_delta: float) -> void:
 			position = s.pos
 			rotation.y = s.yaw
 	_light.visible = not is_out()
+	if npc_body != null:
+		npc_body.set_pose(pose_for(tied, surrendered, is_down(), chatting))
 	# Lying on the floor while out: the body flat, the cap at its head end.
 	if _visuals.size() == 2:
 		var lying := is_out() and not surrendered
@@ -430,6 +495,8 @@ func _physics_process(delta: float) -> void:
 		_step_out(delta)
 		return
 	alerted = heist.is_alarm() or police
+	if alerted and chat_left > 0.0:
+		end_chat()  # the alarm ends any small talk
 	if alerted and searching:
 		searching = false  # the alarm turns any search into a chase
 		_investigate_point = null
@@ -457,11 +524,19 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		var rate := (2.5 if close else 1.2) * float(Difficulty.value(Difficulty.of(heist), "detect")) * factor * focus
 		if on_rail:
 			rate = RAIL_RATE * factor
+		var distracted := chat_left > 0.0
+		rate = noticing_rate(rate, distracted)
 		suspicion = minf(1.0, suspicion + delta * rate)
 		_last_seen = seen.global_position
 		if not on_rail and not _called and suspicion >= CALL_AT:
 			_called = true
 			call_nearby(seen.global_position)
+		if keeps_chatting(distracted, suspicion):
+			_face(_chat_face, delta)  # still talking, half an eye on you
+			velocity = Vector3.ZERO
+			return
+		if distracted:
+			end_chat()
 		_face(seen.global_position, delta)
 		velocity = Vector3.ZERO  # stops and stares
 		_stuck_for = 0.0
@@ -477,6 +552,7 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	# Bodies (#185): someone out cold or tied is as alarming as the crew up close.
 	var body := _visible_body()
 	if body:
+		end_chat()  # a body ends any small talk
 		var body_rate := RAIL_RATE if on_rail else 2.5 * float(Difficulty.value(Difficulty.of(heist), "detect"))
 		suspicion = minf(1.0, suspicion + delta * body_rate)
 		_face(body.global_position, delta)
@@ -490,8 +566,16 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 	if suspicion <= 0.05:
 		_called = false  # calmed down: a new sighting may call again
 	if _investigate_point != null:
+		end_chat()
 		_stuck_for = 0.0
 		_step_investigate(delta)
+		return
+	if chat_left > 0.0:
+		chat_left -= delta
+		chatting = chat_left > 0.0
+		velocity = Vector3.ZERO
+		_face(_chat_face, delta)
+		_stuck_for = 0.0
 		return
 	if waypoints.is_empty():
 		return

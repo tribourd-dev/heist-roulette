@@ -37,7 +37,13 @@ msgstr ""
 msgid "%s (grabbed)"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+#, c-format
+msgid "%s. And they still won't pay overtime."
+msgstr ""
+
 #: scripts/audio/barks.gd
+#: scripts/npc/npc_talk.gd
 #, c-format
 msgid "%s: %s"
 msgstr ""
@@ -48,6 +54,10 @@ msgstr ""
 
 #: scripts/levels/training_level.gd
 msgid "(training guard)"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "...I've been doing ten."
 msgstr ""
 
 #: scripts/gameplay/civilian.gd
@@ -153,12 +163,20 @@ msgstr ""
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Again? The lights go out and so do my nerves."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Agent of Chaos"
 msgstr ""
 
 #: scripts/gameplay/guard.gd
 msgid "An untied guard raised the alarm!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Are you looking for anything in particular? Besides the exits?"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -201,6 +219,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Better Luck Next Time"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Between you and me? The shift changes over soon. Don't tell anyone I said that."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -322,6 +344,14 @@ msgstr ""
 msgid "Camo jammer"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Can I help you? Please say no."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Can I show you something sparkly?"
+msgstr ""
+
 #: scripts/gameplay/planning.gd
 #, c-format
 msgid "Cancel the %s"
@@ -348,6 +378,15 @@ msgstr ""
 msgid "Charcoal"
 msgstr ""
 
+#: scripts/gameplay/crowd_read.gd
+msgid "Chat"
+msgstr ""
+
+#: scripts/npc/npc_talk.gd
+#, c-format
+msgid "Chat with the %s"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "Chip plates"
 msgstr ""
@@ -372,6 +411,10 @@ msgstr ""
 
 #: scripts/gameplay/planning.gd
 msgid "Cleaner"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Clerk"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -504,8 +547,24 @@ msgstr ""
 msgid "DISPATCH — the office knows which"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Dealer"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Did they fix the camera by the back?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Did you hear that noise earlier? I'm going to find out what it was."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Did you hear that?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Did you see the game last night?"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -521,8 +580,32 @@ msgstr ""
 msgid "Disable the security cameras yourself."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Disappointed?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Do I know you?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Do you ever think everyone here is secretly up to something?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Do you think it's safe in here? I always think something's about to happen."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Don't hurt me!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Don't lean on the truck."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Don't say that. Every time someone says that, something happens."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -585,6 +668,10 @@ msgstr ""
 msgid "Effects"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Enjoy your visit. Quietly."
+msgstr ""
+
 #: scripts/ui/locker.gd
 msgid "Equip"
 msgstr ""
@@ -629,6 +716,19 @@ msgstr ""
 #: scripts/gameplay/teller.gd
 #, c-format
 msgid "Escorting the %s — bring them to the %s"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+#, c-format
+msgid "Everyone's talking about one thing tonight: %s — %s."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Everything in the cases is insured. Not that you'd need to know that."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Everything's alarmed. Even me."
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -791,6 +891,14 @@ msgstr ""
 msgid "Gold trim"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Good. My feet have opinions."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Good. They bring doughnuts."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Got one!"
 msgstr ""
@@ -914,6 +1022,30 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Hard Boiled"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Have a nice day!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Have you seen the guard's hat? Very official."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Have you tried the free pens?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "He was right about the soup."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "He's staring at the fern behind you."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Heads up: there's a patrol car doing the rounds later."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1061,12 +1193,104 @@ msgstr ""
 msgid "Houdini"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "House always wins, friend."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "How did the door do?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "How many of us on tonight?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "How would I know? I just like gossip."
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Hydraulic spreader"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "I can't discuss the vault. Or the drawers. Or my lunch."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I deal cards. I don't deal in rumours. Mostly."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I don't like crowds. Or quiet. Or people."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I don't think that's how it works."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I just drive it. I don't ask what's in it."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I meant spiritually."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I think it's two sizes too small."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I was here. Watching a monitor. Of a door."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "I'll stay quiet, I promise!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I'm going to ask for a raise. From the bank. In general."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I'm on duty. I'm not allowed to have opinions."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I'm only here because the machine ate my card."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I've been in this queue so long I've aged."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I've decided I'm a night person."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I've got my eye on you. Nothing personal."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I've got rounds to do."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "If anyone robs this place, I'm going to be very disappointed in them."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "If it's got wheels, it's my problem."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "If they touch the biscuits, I walk."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "If you're selling something, I'm not buying."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1075,6 +1299,10 @@ msgstr ""
 
 #: scripts/gameplay/planning.gd
 msgid "Inside man"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Inside. I've aged inside."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1097,8 +1325,20 @@ msgstr ""
 msgid "Ironclad Depot"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Is it me, or are the customers getting shiftier?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Is it me, or is it really quiet in here?"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Is that a robbery?!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Is the shift change still on tonight?"
 msgstr ""
 
 #: scripts/gameplay/weapons.gd
@@ -1107,6 +1347,22 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "It's opening, it's opening!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "It's raining."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "It's rude. I'm on a break in twenty minutes."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "It's supposed to be quiet. It's that kind of place."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "It's you. You've been squinting at a fern for an hour."
 msgstr ""
 
 #: scripts/gameplay/loot_bag.gd
@@ -1145,8 +1401,16 @@ msgstr ""
 msgid "Joining over Steam..."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Just paying something in. Very exciting stuff."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Just take what you want!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Keep a torch handy."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1155,6 +1419,14 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "Keycard cloner"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Keys? What keys? I don't have keys."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Knock on wood."
 msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
@@ -1263,8 +1535,28 @@ msgstr ""
 msgid "Lost connection to the host."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Lovely day for it."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Lovely for ducks."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Lovely weather."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Lovely weather. Don't touch anything."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Low"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Lucky fern."
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -1278,6 +1570,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Made Man"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Maintenance says the power's been flickering all week."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -1316,6 +1612,11 @@ msgstr ""
 msgid "Make the crew wait at the van (be the last one there)."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+#, c-format
+msgid "Management's twitchy about the job tonight: %s."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Manager"
 msgstr ""
@@ -1344,8 +1645,16 @@ msgstr ""
 msgid "Mastermind"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Mechanic"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Medium"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Mind the oil."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -1360,12 +1669,32 @@ msgstr ""
 msgid "Model Employee"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Money, mostly."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Mouse sensitivity"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Move along, please."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Music"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "My cousin says this place got robbed once."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "My cousin works nights here. Says the shift change is soon."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "My feet are killing me."
 msgstr ""
 
 #: scripts/gameplay/negotiation.gd
@@ -1407,6 +1736,14 @@ msgstr ""
 msgid "Nervous — screams if they see a crime: a guard in sight raises the alarm"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "New guy asked where the panic button is."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Next customer, please!"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Next job: %s"
@@ -1422,6 +1759,14 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "No names, Steam IDs or IP addresses. Details: docs/privacy.md"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "No phones at the table, please."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "No."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1440,8 +1785,16 @@ msgstr ""
 msgid "Not connected"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Not if you're quick."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Not now"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Not with that attitude."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1477,8 +1830,16 @@ msgstr ""
 msgid "Oh my god!"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Oh! Sorry — you startled me."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Okay, okay!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Old building. Old wires. Old me."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -1487,6 +1848,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "On"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Ooh, what's in the bag?"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -1515,6 +1880,11 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Outfits"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+#, c-format
+msgid "Over what? Oh — %s."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1547,6 +1917,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Pass It On"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Patrol car's doing a drive-by later."
 msgstr ""
 
 #: scripts/gameplay/progression.gd
@@ -1596,6 +1970,10 @@ msgstr ""
 msgid "Pit boss"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Place your bets."
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Plain"
 msgstr ""
@@ -1628,6 +2006,14 @@ msgstr ""
 #: scripts/ui/main_menu.gd
 #, c-format
 msgid "Player %d left"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Please don't stand so close, I get jumpy."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Please don't tap the glass."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1701,6 +2087,10 @@ msgstr ""
 msgid "Quick hands"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Quiet night."
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "RANK UP → %d!"
@@ -1741,6 +2131,11 @@ msgstr ""
 msgid "Refresh friends' games"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+#, c-format
+msgid "Relax. It's where it always is — %s."
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Release a hostage the negotiator asked for."
 msgstr ""
@@ -1759,6 +2154,14 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "Rip out the phone (loud)"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Rodriguez hears footsteps in his soup."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Rodriguez says he heard footsteps last week."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1840,6 +2243,14 @@ msgstr ""
 msgid "Safecracker"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Same place as the panic. Everywhere."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Same thing, apparently."
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Secure 2 loot bags in the van yourself."
 msgstr ""
@@ -1894,6 +2305,10 @@ msgstr ""
 
 #: scripts/gameplay/surprises.gd
 msgid "Shift change: the guards are distracted"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Shift's long, coffee's short."
 msgstr ""
 
 #: scripts/gameplay/weapons.gd
@@ -1952,8 +2367,20 @@ msgstr ""
 msgid "Someone here carries a phone"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Sorry, duty calls."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Sorry, the vault's on a time lock. Nobody gets in without a drill. Or me."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Sound captions"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Spiritually."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1966,6 +2393,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Staff"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Staff areas are staff only. Even if the door's open."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -2070,6 +2501,10 @@ msgstr ""
 msgid "TRUCKS — three, one loaded"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Table limits are posted. So are the guards."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Take a loot bag from a teammate."
 msgstr ""
@@ -2151,12 +2586,24 @@ msgstr ""
 msgid "That game is full"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "That guard's been staring at me."
+msgstr ""
+
 #: scripts/autoload/steam_service.gd
 msgid "That isn't a Heist Roulette game"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "That's enough chit-chat for one shift."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "That's exactly what someone up to something would say."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -2206,6 +2653,10 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "The client list"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "The count room? Never heard of it."
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -2268,6 +2719,18 @@ msgstr ""
 msgid "The lasers tripped the alarm!"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "The lights flickered when I came in. Spooky."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "The lights have been flickering all week. Creepy, right?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "The machine eats everyone's card. It's a lifestyle."
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "The manager hit the panic button!"
 msgstr ""
@@ -2300,6 +2763,10 @@ msgstr ""
 msgid "The police arrived. The crew is busted."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "The queue moves at the speed of continental drift."
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "The rigged deck"
 msgstr ""
@@ -2320,6 +2787,14 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The saboteur wins. Now try it with friends!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "The safe? I'm the only one with the code, and I'm very nervous."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "The staff keep fussing over something."
 msgstr ""
 
 #: scripts/gameplay/teller.gd
@@ -2374,12 +2849,32 @@ msgstr ""
 msgid "Thermal drill"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "They bring sirens. And doughnuts."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "They put a sticker on it that says 'camera'."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "They're chained down."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "They're cutting the coffee budget again."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "This is the police! Come out with your hands up!"
 msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "This isn't happening..."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "This room has eleven corners."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2419,6 +2914,10 @@ msgstr ""
 msgid "Training heist"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Training said to check every corner."
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Trip the count room lasers."
 msgstr ""
@@ -2447,6 +2946,10 @@ msgstr ""
 msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Twelve years and nobody's ever tried anything here."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr ""
@@ -2462,6 +2965,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Undefeated."
 msgstr ""
 
 #: scripts/ui/locker.gd
@@ -2566,12 +3073,24 @@ msgstr ""
 msgid "Waste the taser's charges."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "We work days."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Welcome to Heist Roulette"
 msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "What are they doing?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "What brings you in today? Go on, tell me everything."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "What did you tell him?"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -2638,6 +3157,10 @@ msgstr ""
 msgid "YOUR PAYOUT"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Yep. Then it's the new lot's problem."
+msgstr ""
+
 #: scripts/ui/role_card.gd
 msgid "You are CREW — pull off the heist, and watch your back."
 msgstr ""
@@ -2646,8 +3169,16 @@ msgstr ""
 msgid "You are the SABOTEUR — get the alarm tripped, then run out the clock."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "You ever wonder what we're actually guarding?"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "You got away... with nothing. $0 secured."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "You look exactly the same."
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -2656,6 +3187,18 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "You're coming with me."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "You're not from round here, are you? I know everyone."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "You've been standing there a while, friend."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Your cousin says a lot of things."
 msgstr ""
 
 #: scripts/gameplay/progression.gd
@@ -2779,6 +3322,10 @@ msgstr ""
 msgid "escaped"
 msgstr ""
 
+#: scripts/npc/npc_talk.gd
+msgid "guard"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "in the loaded truck"
 msgstr ""
@@ -2818,6 +3365,7 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 #: scripts/levels/casino_level.gd
+#: scripts/npc/npc_lines.gd
 msgid "pit boss"
 msgstr ""
 

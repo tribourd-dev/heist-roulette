@@ -33,6 +33,10 @@ msgid "%s (grabbed)"
 msgstr "%s (attrapé)"
 
 #, c-format
+msgid "%s. And they still won't pay overtime."
+msgstr ""
+
+#, c-format
 msgid "%s: %s"
 msgstr "%s : %s"
 
@@ -41,6 +45,9 @@ msgstr "(hôte : maintenir E pour le casse suivant)"
 
 msgid "(training guard)"
 msgstr "(garde d'entraînement)"
+
+msgid "...I've been doing ten."
+msgstr ""
 
 msgid "A civilian alerted security!"
 msgstr "Un civil a alerté la sécurité !"
@@ -119,10 +126,16 @@ msgstr "Entraînement avancé : vous commencez SANS MASQUE, comme un client. Lan
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr "Après l'alarme : ralentissez l'équipe. Lâchez du butin, attirez les gardes vers les autres, détachez les mauvaises personnes."
 
+msgid "Again? The lights go out and so do my nerves."
+msgstr ""
+
 msgid "Agent of Chaos"
 msgstr "Agent du chaos"
 
 msgid "An untied guard raised the alarm!"
+msgstr ""
+
+msgid "Are you looking for anything in particular? Besides the exits?"
 msgstr ""
 
 msgid "Armoured grey"
@@ -155,6 +168,9 @@ msgstr "Titres au porteur"
 
 msgid "Better Luck Next Time"
 msgstr "Ce sera pour la prochaine fois"
+
+msgid "Between you and me? The shift changes over soon. Don't tell anyone I said that."
+msgstr ""
 
 msgid "Big Spender"
 msgstr "Gros dépensier"
@@ -246,6 +262,12 @@ msgstr "Camouflage"
 msgid "Camo jammer"
 msgstr "Brouilleur camouflage"
 
+msgid "Can I help you? Please say no."
+msgstr ""
+
+msgid "Can I show you something sparkly?"
+msgstr ""
+
 #, c-format
 msgid "Cancel the %s"
 msgstr ""
@@ -266,6 +288,13 @@ msgstr ""
 msgid "Charcoal"
 msgstr "Anthracite"
 
+msgid "Chat"
+msgstr ""
+
+#, c-format
+msgid "Chat with the %s"
+msgstr ""
+
 msgid "Chip plates"
 msgstr "Plaques de jetons"
 
@@ -284,6 +313,9 @@ msgid "Clean getaway! The crew escaped with $%s."
 msgstr "Fuite parfaite ! L'équipe repart avec $%s."
 
 msgid "Cleaner"
+msgstr ""
+
+msgid "Clerk"
 msgstr ""
 
 msgid "Clone a keycard and open a door with it yourself."
@@ -385,8 +417,20 @@ msgstr "RÉPARTITION\nAujourd'hui : CAMION %s"
 msgid "DISPATCH — the office knows which"
 msgstr "RÉPARTITION — le bureau sait lequel"
 
+msgid "Dealer"
+msgstr ""
+
+msgid "Did they fix the camera by the back?"
+msgstr ""
+
+msgid "Did you hear that noise earlier? I'm going to find out what it was."
+msgstr ""
+
 msgid "Did you hear that?"
 msgstr "Vous avez entendu ?"
+
+msgid "Did you see the game last night?"
+msgstr ""
 
 #, c-format
 msgid "Difficulty: %s → %s"
@@ -398,8 +442,26 @@ msgstr "Désactiver les caméras"
 msgid "Disable the security cameras yourself."
 msgstr "Désactivez les caméras vous-même."
 
+msgid "Disappointed?"
+msgstr ""
+
+msgid "Do I know you?"
+msgstr ""
+
+msgid "Do you ever think everyone here is secretly up to something?"
+msgstr ""
+
+msgid "Do you think it's safe in here? I always think something's about to happen."
+msgstr ""
+
 msgid "Don't hurt me!"
 msgstr "Ne me faites pas de mal !"
+
+msgid "Don't lean on the truck."
+msgstr ""
+
+msgid "Don't say that. Every time someone says that, something happens."
+msgstr ""
 
 msgid "Don't shoot! I'll do it!"
 msgstr "Ne tirez pas ! Je vais le faire !"
@@ -446,6 +508,9 @@ msgstr "Facile"
 msgid "Effects"
 msgstr "Effets"
 
+msgid "Enjoy your visit. Quietly."
+msgstr ""
+
 msgid "Equip"
 msgstr "Équiper"
 
@@ -480,6 +545,16 @@ msgstr "Évadés pendant l'assaut ! L'équipe s'en tire avec %s $."
 #, c-format
 msgid "Escorting the %s — bring them to the %s"
 msgstr "Escorte : %s — amenez-le jusqu'à : %s"
+
+#, c-format
+msgid "Everyone's talking about one thing tonight: %s — %s."
+msgstr ""
+
+msgid "Everything in the cases is insured. Not that you'd need to know that."
+msgstr ""
+
+msgid "Everything's alarmed. Even me."
+msgstr ""
 
 msgid "FLOOR — crowded and watched"
 msgstr "SALLE — bondée et surveillée"
@@ -601,6 +676,12 @@ msgstr "Perceuse dorée"
 msgid "Gold trim"
 msgstr "Liseré doré"
 
+msgid "Good. My feet have opinions."
+msgstr ""
+
+msgid "Good. They bring doughnuts."
+msgstr ""
+
 msgid "Got one!"
 msgstr "J'en tiens un !"
 
@@ -694,6 +775,24 @@ msgstr "Difficile"
 
 msgid "Hard Boiled"
 msgstr "Dur à cuire"
+
+msgid "Have a nice day!"
+msgstr ""
+
+msgid "Have you seen the guard's hat? Very official."
+msgstr ""
+
+msgid "Have you tried the free pens?"
+msgstr ""
+
+msgid "He was right about the soup."
+msgstr ""
+
+msgid "He's staring at the fern behind you."
+msgstr ""
+
+msgid "Heads up: there's a patrol car doing the rounds later."
+msgstr ""
 
 msgid "Heavy Lifter"
 msgstr "Gros bras"
@@ -806,16 +905,88 @@ msgstr "Sortie brûlante"
 msgid "Houdini"
 msgstr "Houdini"
 
+msgid "House always wins, friend."
+msgstr ""
+
+msgid "How did the door do?"
+msgstr ""
+
+msgid "How many of us on tonight?"
+msgstr ""
+
+msgid "How would I know? I just like gossip."
+msgstr ""
+
 msgid "Hydraulic spreader"
 msgstr "Écarteur hydraulique"
 
+msgid "I can't discuss the vault. Or the drawers. Or my lunch."
+msgstr ""
+
+msgid "I deal cards. I don't deal in rumours. Mostly."
+msgstr ""
+
+msgid "I don't like crowds. Or quiet. Or people."
+msgstr ""
+
+msgid "I don't think that's how it works."
+msgstr ""
+
+msgid "I just drive it. I don't ask what's in it."
+msgstr ""
+
+msgid "I meant spiritually."
+msgstr ""
+
+msgid "I think it's two sizes too small."
+msgstr ""
+
+msgid "I was here. Watching a monitor. Of a door."
+msgstr ""
+
 msgid "I'll stay quiet, I promise!"
 msgstr "Je ne dirai rien, promis !"
+
+msgid "I'm going to ask for a raise. From the bank. In general."
+msgstr ""
+
+msgid "I'm on duty. I'm not allowed to have opinions."
+msgstr ""
+
+msgid "I'm only here because the machine ate my card."
+msgstr ""
+
+msgid "I've been in this queue so long I've aged."
+msgstr ""
+
+msgid "I've decided I'm a night person."
+msgstr ""
+
+msgid "I've got my eye on you. Nothing personal."
+msgstr ""
+
+msgid "I've got rounds to do."
+msgstr ""
+
+msgid "If anyone robs this place, I'm going to be very disappointed in them."
+msgstr ""
+
+msgid "If it's got wheels, it's my problem."
+msgstr ""
+
+msgid "If they touch the biscuits, I walk."
+msgstr ""
+
+msgid "If you're selling something, I'm not buying."
+msgstr ""
 
 msgid "Inside Job"
 msgstr "Coup monté"
 
 msgid "Inside man"
+msgstr ""
+
+msgid "Inside. I've aged inside."
 msgstr ""
 
 msgid "Interface size"
@@ -833,14 +1004,35 @@ msgstr "Inviter des amis (Steam)"
 msgid "Ironclad Depot"
 msgstr "Ironclad Depot"
 
+msgid "Is it me, or are the customers getting shiftier?"
+msgstr ""
+
+msgid "Is it me, or is it really quiet in here?"
+msgstr ""
+
 msgid "Is that a robbery?!"
 msgstr "C'est un braquage ?!"
+
+msgid "Is the shift change still on tonight?"
+msgstr ""
 
 msgid "It sets off the alarm"
 msgstr ""
 
 msgid "It's opening, it's opening!"
 msgstr "Ça s'ouvre, ça s'ouvre !"
+
+msgid "It's raining."
+msgstr ""
+
+msgid "It's rude. I'm on a break in twenty minutes."
+msgstr ""
+
+msgid "It's supposed to be quiet. It's that kind of place."
+msgstr ""
+
+msgid "It's you. You've been squinting at a fern for an hour."
+msgstr ""
 
 msgid "JOB"
 msgstr "COUP"
@@ -870,14 +1062,26 @@ msgstr "Rejoindre %s"
 msgid "Joining over Steam..."
 msgstr "Connexion via Steam..."
 
+msgid "Just paying something in. Very exciting stuff."
+msgstr ""
+
 msgid "Just take what you want!"
 msgstr "Prenez ce que vous voulez !"
+
+msgid "Keep a torch handy."
+msgstr ""
 
 msgid "Keep away from the crew and the guard."
 msgstr "Restez loin de l'équipe et du garde."
 
 msgid "Keycard cloner"
 msgstr "Cloneur de carte"
+
+msgid "Keys? What keys? I don't have keys."
+msgstr ""
+
+msgid "Knock on wood."
+msgstr ""
 
 msgid "LINE CUT"
 msgstr ""
@@ -959,7 +1163,22 @@ msgstr "Perdez en tant que saboteur."
 msgid "Lost connection to the host."
 msgstr "Connexion à l'hôte perdue."
 
+msgid "Lovely day for it."
+msgstr ""
+
+msgid "Lovely for ducks."
+msgstr ""
+
+msgid "Lovely weather."
+msgstr ""
+
+msgid "Lovely weather. Don't touch anything."
+msgstr ""
+
 msgid "Low"
+msgstr ""
+
+msgid "Lucky fern."
 msgstr ""
 
 msgid "Lumière Jewellers"
@@ -971,6 +1190,9 @@ msgstr "COUP PRINCIPAL : %s, %s"
 
 msgid "Made Man"
 msgstr "Affranchi"
+
+msgid "Maintenance says the power's been flickering all week."
+msgstr ""
 
 msgid "Make sure the bolt cutters never reach the gate (force it instead: it's loud)."
 msgstr "Faites en sorte que le coupe-boulons n'atteigne jamais la grille (forcez-la plutôt : c'est bruyant)."
@@ -999,6 +1221,10 @@ msgstr "Faites en sorte que l'écarteur reste dans le fourgon."
 msgid "Make the crew wait at the van (be the last one there)."
 msgstr "Faites attendre l'équipe au fourgon (soyez le dernier arrivé)."
 
+#, c-format
+msgid "Management's twitchy about the job tonight: %s."
+msgstr ""
+
 msgid "Manager"
 msgstr "Gérant"
 
@@ -1020,7 +1246,13 @@ msgstr "Général"
 msgid "Mastermind"
 msgstr "Cerveau"
 
+msgid "Mechanic"
+msgstr ""
+
 msgid "Medium"
+msgstr ""
+
+msgid "Mind the oil."
 msgstr ""
 
 msgid "Mirror"
@@ -1032,11 +1264,26 @@ msgstr "Mmmph !"
 msgid "Model Employee"
 msgstr "Employé modèle"
 
+msgid "Money, mostly."
+msgstr ""
+
 msgid "Mouse sensitivity"
 msgstr "Sensibilité de la souris"
 
+msgid "Move along, please."
+msgstr ""
+
 msgid "Music"
 msgstr "Musique"
+
+msgid "My cousin says this place got robbed once."
+msgstr ""
+
+msgid "My cousin works nights here. Says the shift change is soon."
+msgstr ""
+
+msgid "My feet are killing me."
+msgstr ""
 
 #, c-format
 msgid "NEGOTIATOR: release a hostage out the front (%d s), or they move in early"
@@ -1067,6 +1314,12 @@ msgstr "Néon"
 msgid "Nervous — screams if they see a crime: a guard in sight raises the alarm"
 msgstr ""
 
+msgid "New guy asked where the panic button is."
+msgstr ""
+
+msgid "Next customer, please!"
+msgstr ""
+
 #, c-format
 msgid "Next job: %s"
 msgstr "Casse suivant : %s"
@@ -1080,6 +1333,12 @@ msgstr "Aucun ami n'héberge en ce moment"
 msgid "No names, Steam IDs or IP addresses. Details: docs/privacy.md"
 msgstr "Ni noms, ni identifiants Steam, ni adresses IP. Détails : docs/privacy.md"
 
+msgid "No phones at the table, please."
+msgstr ""
+
+msgid "No."
+msgstr ""
+
 msgid "Nobody needs to get hurt!"
 msgstr "Personne n'a besoin d'être blessé !"
 
@@ -1092,8 +1351,14 @@ msgstr ""
 msgid "Not connected"
 msgstr "Non connecté"
 
+msgid "Not if you're quick."
+msgstr ""
+
 msgid "Not now"
 msgstr "Plus tard"
+
+msgid "Not with that attitude."
+msgstr ""
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr "Maintenant, déclenchez l'alarme : laissez la caméra sur le poteau vous voir."
@@ -1119,14 +1384,23 @@ msgstr "OUVERT"
 msgid "Oh my god!"
 msgstr "Oh mon Dieu !"
 
+msgid "Oh! Sorry — you startled me."
+msgstr ""
+
 msgid "Okay, okay!"
 msgstr "D'accord, d'accord !"
+
+msgid "Old building. Old wires. Old me."
+msgstr ""
 
 msgid "Olive"
 msgstr "Olive"
 
 msgid "On"
 msgstr "Activé"
+
+msgid "Ooh, what's in the bag?"
+msgstr ""
 
 msgid "Open a locked door or gate without making noise."
 msgstr "Ouvrez une porte ou une grille verrouillée sans bruit."
@@ -1148,6 +1422,10 @@ msgstr "Ou percez la serrure (bruyant), ou amenez le chauffeur"
 
 msgid "Outfits"
 msgstr "Tenues"
+
+#, c-format
+msgid "Over what? Oh — %s."
+msgstr ""
 
 msgid "Overachiever"
 msgstr "Bon élève"
@@ -1172,6 +1450,9 @@ msgstr ""
 
 msgid "Pass It On"
 msgstr "Fais passer"
+
+msgid "Patrol car's doing a drive-by later."
+msgstr ""
 
 msgid "Payout cap"
 msgstr "Plafond de gain"
@@ -1209,6 +1490,9 @@ msgstr ""
 msgid "Pit boss"
 msgstr "Chef de salle"
 
+msgid "Place your bets."
+msgstr ""
+
 msgid "Plain"
 msgstr "Uni"
 
@@ -1234,6 +1518,12 @@ msgstr "Le joueur %d a rejoint"
 #, c-format
 msgid "Player %d left"
 msgstr "Le joueur %d est parti"
+
+msgid "Please don't stand so close, I get jumpy."
+msgstr ""
+
+msgid "Please don't tap the glass."
+msgstr ""
 
 msgid "Please, let me go!"
 msgstr "S'il vous plaît, lâchez-moi !"
@@ -1289,6 +1579,9 @@ msgstr "Appuyer pour parler (V)"
 msgid "Quick hands"
 msgstr ""
 
+msgid "Quiet night."
+msgstr ""
+
 #, c-format
 msgid "RANK UP → %d!"
 msgstr "RANG SUPÉRIEUR → %d !"
@@ -1320,6 +1613,10 @@ msgstr "Lisez le tableau de répartition."
 msgid "Refresh friends' games"
 msgstr "Actualiser les parties des amis"
 
+#, c-format
+msgid "Relax. It's where it always is — %s."
+msgstr ""
+
 msgid "Release a hostage the negotiator asked for."
 msgstr ""
 
@@ -1333,6 +1630,12 @@ msgid "Resume"
 msgstr "Reprendre"
 
 msgid "Rip out the phone (loud)"
+msgstr ""
+
+msgid "Rodriguez hears footsteps in his soup."
+msgstr ""
+
+msgid "Rodriguez says he heard footsteps last week."
 msgstr ""
 
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
@@ -1395,6 +1698,12 @@ msgstr "Coffre-fort : %s"
 msgid "Safecracker"
 msgstr "Perceur de coffres"
 
+msgid "Same place as the panic. Everywhere."
+msgstr ""
+
+msgid "Same thing, apparently."
+msgstr ""
+
 msgid "Secure 2 loot bags in the van yourself."
 msgstr "Mettez vous-même 2 sacs de butin dans le fourgon."
 
@@ -1433,6 +1742,9 @@ msgid "Settings"
 msgstr "Paramètres"
 
 msgid "Shift change: the guards are distracted"
+msgstr ""
+
+msgid "Shift's long, coffee's short."
 msgstr ""
 
 msgid "Shots fired!"
@@ -1477,8 +1789,17 @@ msgstr ""
 msgid "Someone here carries a phone"
 msgstr ""
 
+msgid "Sorry, duty calls."
+msgstr ""
+
+msgid "Sorry, the vault's on a time lock. Nobody gets in without a drill. Or me."
+msgstr ""
+
 msgid "Sound captions"
 msgstr "Sous-titres des sons"
+
+msgid "Spiritually."
+msgstr ""
 
 msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
 msgstr "Repéré ! Dans un vrai casse, ça lance le chrono de la police. (Entraînement : on annule.)"
@@ -1488,6 +1809,9 @@ msgstr "Écarter les portes arrière"
 
 msgid "Staff"
 msgstr "Personnel"
+
+msgid "Staff areas are staff only. Even if the door's open."
+msgstr ""
 
 msgid "Stand in front of the camera by the roller door."
 msgstr "Placez-vous devant la caméra près du rideau métallique."
@@ -1566,6 +1890,9 @@ msgstr "ENTRAÎNEMENT — le parcours d'exercice de l'équipe"
 msgid "TRUCKS — three, one loaded"
 msgstr "CAMIONS — trois, un seul chargé"
 
+msgid "Table limits are posted. So are the guards."
+msgstr ""
+
 msgid "Take a loot bag from a teammate."
 msgstr "Prenez un sac de butin à un équipier."
 
@@ -1627,11 +1954,20 @@ msgstr "Merci d'avoir joué à la démo de Heist Roulette !"
 msgid "That game is full"
 msgstr "Cette partie est pleine"
 
+msgid "That guard's been staring at me."
+msgstr ""
+
 msgid "That isn't a Heist Roulette game"
 msgstr "Ce n'est pas une partie de Heist Roulette"
 
 msgid "That was loud. From behind and unseen, a takedown is silent: try again."
 msgstr "C'était bruyant. Par-derrière et sans être vu, une neutralisation est silencieuse : réessayez."
+
+msgid "That's enough chit-chat for one shift."
+msgstr ""
+
+msgid "That's exactly what someone up to something would say."
+msgstr ""
 
 msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
 msgstr "C'est fini pour le cours avancé : repérage, masques, bandes et neutralisations. Bonne chance."
@@ -1669,6 +2005,9 @@ msgstr "La caméra sur le poteau a enregistré votre visage à votre entrée. Ma
 
 msgid "The client list"
 msgstr "La liste des clients"
+
+msgid "The count room? Never heard of it."
+msgstr ""
 
 msgid "The courier's package"
 msgstr "Le colis du coursier"
@@ -1716,6 +2055,15 @@ msgstr "Le coup : %s %s"
 msgid "The lasers tripped the alarm!"
 msgstr "Les lasers ont déclenché l'alarme !"
 
+msgid "The lights flickered when I came in. Spooky."
+msgstr ""
+
+msgid "The lights have been flickering all week. Creepy, right?"
+msgstr ""
+
+msgid "The machine eats everyone's card. It's a lifestyle."
+msgstr ""
+
 msgid "The manager hit the panic button!"
 msgstr "Le gérant a appuyé sur le bouton d'alarme !"
 
@@ -1740,6 +2088,9 @@ msgstr "Le chef de salle a appuyé sur le bouton d'alarme !"
 msgid "The police arrived. The crew is busted."
 msgstr "La police est arrivée. L'équipe est arrêtée."
 
+msgid "The queue moves at the speed of continental drift."
+msgstr ""
+
 msgid "The rigged deck"
 msgstr "Le jeu truqué"
 
@@ -1756,6 +2107,12 @@ msgstr "Le saboteur était : %s"
 
 msgid "The saboteur wins. Now try it with friends!"
 msgstr "Le saboteur gagne. Maintenant, essayez avec des amis !"
+
+msgid "The safe? I'm the only one with the code, and I'm very nervous."
+msgstr ""
+
+msgid "The staff keep fussing over something."
+msgstr ""
 
 msgid "The teller hit the panic button!"
 msgstr "Le guichetier a appuyé sur le bouton d'alarme !"
@@ -1796,11 +2153,26 @@ msgstr "Voilà. C'est ouvert."
 msgid "Thermal drill"
 msgstr "Perceuse thermique"
 
+msgid "They bring sirens. And doughnuts."
+msgstr ""
+
+msgid "They put a sticker on it that says 'camera'."
+msgstr ""
+
+msgid "They're chained down."
+msgstr ""
+
+msgid "They're cutting the coffee budget again."
+msgstr ""
+
 msgid "This is the police! Come out with your hands up!"
 msgstr "Ici la police ! Sortez les mains en l'air !"
 
 msgid "This isn't happening..."
 msgstr "C'est pas possible..."
+
+msgid "This room has eleven corners."
+msgstr ""
 
 msgid "Throw a bag of loot."
 msgstr "Lancez un sac de butin."
@@ -1830,6 +2202,9 @@ msgstr "Total : $%s   ·   +%d XP"
 msgid "Training heist"
 msgstr "Casse d'entraînement"
 
+msgid "Training said to check every corner."
+msgstr ""
+
 msgid "Trip the count room lasers."
 msgstr "Déclenchez les lasers de la salle des comptes."
 
@@ -1851,6 +2226,9 @@ msgstr "Tutoriel"
 msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
 msgstr "Tutoriel terminé ! L'entraînement avancé est dans le menu principal quand vous voulez. Quittez via le menu pause, ou rejouez."
 
+msgid "Twelve years and nobody's ever tried anything here."
+msgstr ""
+
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr "Ligoter demande deux personnes, sauf si la cible se terre pendant une alarme."
 
@@ -1862,6 +2240,9 @@ msgid "Tying up %s…"
 msgstr "Vous ligotez %s…"
 
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
+msgstr ""
+
+msgid "Undefeated."
 msgstr ""
 
 msgid "Unequip"
@@ -1941,11 +2322,20 @@ msgstr "Gaspillez l'IEM : lancez-la là où elle ne sert à rien."
 msgid "Waste the taser's charges."
 msgstr ""
 
+msgid "We work days."
+msgstr ""
+
 msgid "Welcome to Heist Roulette"
 msgstr "Bienvenue dans Heist Roulette"
 
 msgid "What are they doing?"
 msgstr "Qu'est-ce qu'ils font ?"
+
+msgid "What brings you in today? Go on, tell me everything."
+msgstr ""
+
+msgid "What did you tell him?"
+msgstr ""
 
 msgid "White"
 msgstr "Blanc"
@@ -1995,20 +2385,38 @@ msgstr "VOTRE OBJECTIF (LOYAL)"
 msgid "YOUR PAYOUT"
 msgstr "VOTRE PART"
 
+msgid "Yep. Then it's the new lot's problem."
+msgstr ""
+
 msgid "You are CREW — pull off the heist, and watch your back."
 msgstr "Vous êtes de l'ÉQUIPE — réussissez le casse, et surveillez vos arrières."
 
 msgid "You are the SABOTEUR — get the alarm tripped, then run out the clock."
 msgstr "Vous êtes le SABOTEUR — faites déclencher l'alarme, puis jouez la montre."
 
+msgid "You ever wonder what we're actually guarding?"
+msgstr ""
+
 msgid "You got away... with nothing. $0 secured."
 msgstr "Vous vous en êtes tirés... sans rien. $0 à l'abri."
+
+msgid "You look exactly the same."
+msgstr ""
 
 msgid "You're TIED UP — talk someone into untying you"
 msgstr "Vous êtes LIGOTÉ — convainquez quelqu'un de vous détacher"
 
 msgid "You're coming with me."
 msgstr "Vous venez avec moi."
+
+msgid "You're not from round here, are you? I know everyone."
+msgstr ""
+
+msgid "You've been standing there a while, friend."
+msgstr ""
+
+msgid "Your cousin says a lot of things."
+msgstr ""
 
 msgid "Your cut (left behind: half)"
 msgstr "Votre part (laissé derrière : moitié)"
@@ -2100,6 +2508,9 @@ msgstr "chauffeur"
 
 msgid "escaped"
 msgstr "échappé"
+
+msgid "guard"
+msgstr ""
 
 msgid "in the loaded truck"
 msgstr "dans le fourgon chargé"

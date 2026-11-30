@@ -6,6 +6,7 @@
 
 | Change | PR | Verified by |
 |---|---|---|
+| NPC life: rigged, animated NPCs (CC0 mannequins retargeted to Godot's humanoid profile), idle activities by temperament, NPC-to-NPC chats with overheard intel, chatting guards (distracted) and customers/staff up while casing | this PR | `test_npc_life.gd` (16), the `npc_life` scenario windowed and headless, 8 seeded headless heists on all 4 targets, windowed perf on bank and casino (59 fps), an independent review |
 | Readable native crash reports: Windows template with debug symbols, symbol upload, the missing Windows crash handler shipped, `--native-crash-test` | #221 | Export runs 46293676292 / 46294285652; a forced crash in the exported Windows build reached Sentry as a minidump with engine file:line frames (HEIST-ROULETTE-3); 708 unit tests |
 | Stealth movement: crouch, footstep gait and noise, stance-based sight | #216 | 13 unit tests, all dev runs, a crouched screenshot, an independent review (7 fixes) |
 | Claude setup: 11 specialist agents, 9 vetted skills | #214 | Source review (licences, scripts, permissions) |

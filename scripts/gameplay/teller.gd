@@ -50,6 +50,8 @@ var grab_progress := 0.0
 
 ## The level (heist.gd), set by whoever spawns her.
 var heist: Node
+## The rigged, animated body (NpcBody); the capsule hides when it builds.
+var npc_body: NpcBody
 
 # --- Host only ---------------------------------------------------------------------
 var _home := Vector3.ZERO
@@ -82,6 +84,10 @@ func _ready() -> void:
 	mat.albedo_color = color
 	body.material_override = mat
 	add_child(body)
+
+	npc_body = NpcBody.for_role("staff", name, color)
+	add_child(npc_body)
+	body.visible = not npc_body.is_built()
 
 	var tag := Label3D.new()
 	tag.text = role_name.to_upper()
@@ -162,6 +168,23 @@ func _end(peer: int) -> void:
 func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		_host_step(delta)
+
+
+# --- Every peer: the body's pose --------------------------------------------------
+
+func _process(_delta: float) -> void:
+	if npc_body != null:
+		npc_body.set_pose(pose_for(opening, grabbing_by != 0 or escorted_by != 0, npc_body.speed))
+
+
+## The body's pose for these synced states. Pure: while opening the vault or
+## safe (progress 0..1) they kneel at it; held, they keep their hands up unless walking along.
+static func pose_for(progress: float, held: bool, moving_speed: float) -> String:
+	if progress > 0.0 and progress < 1.0:
+		return "work"
+	if held and moving_speed < NpcBody.WALK_AT:
+		return "hands_up"
+	return ""
 
 
 func _host_step(delta: float) -> void:
