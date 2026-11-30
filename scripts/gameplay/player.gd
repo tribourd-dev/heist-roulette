@@ -676,6 +676,7 @@ func _physics_process(delta: float) -> void:
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
 	if _held_view != null:
 		_held_view.aiming = aiming
+		_held_view.using = interact_progress > 0.0 and interact_progress < 1.0
 		_held_view.speed = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
 	if _feel != null:
 		_feel.aiming = aiming

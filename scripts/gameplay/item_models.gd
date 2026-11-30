@@ -33,6 +33,7 @@ const FILES := {
 	"security_panel": "kit_security_panel.glb",
 	"safe": "kit_safe.glb",
 	"vault_door": "big_vault_door.glb",
+	"fp_glove": "fp_glove.glb",  # first-person hands (#69): a right glove, fingers up, knuckles +Z
 }
 const OBSTACLES: Array[String] = ["pay_phone", "tape_recorder", "security_panel", "safe", "vault_door"]
 ## Models that keep their own colour map instead of the shared palette (CC0
