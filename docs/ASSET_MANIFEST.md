@@ -137,7 +137,7 @@ The same furniture dressing as the bank (models fill the existing boxes; collisi
 | `kit_display_base.glb` | the jewelry display cases' bases (purple velvet) under the glass |
 | `kit_shelves_stocked.glb` | the jewelry stockroom shelves, packed with boxes (the user-approved empty `warehouse_shelf_proc` was see-through while its box blocks sight: misleading for stealth) |
 
-Seen in game: the casino floor, slots and count room, the jewelry showroom cases and stockroom, the depot desk (the booth not in a screenshot; the test covers it). Still to do for #118: the storefront, the gate and display-case states, the hostage-area marking; wall decor for these targets.
+Seen in game: the casino floor, slots and count room, the jewelry showroom cases and stockroom, the depot desk (the booth not in a screenshot; the test covers it). On mirrored layouts (odd seeds) every dressed model is mirrored too, so loot on a desk keeps clear of its monitor on both seeds (the depot's petty cash moved to the desk's free side). The cash cart and card table put their top at the box top (`TOP_AT`); the jewelry counter faces the showroom (a per-call facing). Stretching distorts some pieces (the stocked shelf about 3×, the box stack and the counter on the jewelry and cage counters): next time, generate them at their box's proportions. The card table's pedestal leaves a see-through gap under its top while the box blocks sight to 0.9 m. Still to do for #118: the storefront, the gate and display-case states, the hostage-area marking; wall decor for these targets.
 
 ### Batch 3 (2026-11-30, #271): obstacles
 

@@ -123,7 +123,7 @@ func build_target() -> void:
 	_add_pay_phone(Vector3(10.25, 1.3, -7), false)
 
 	# Cover and props.
-	_furnish(_box(_nav, "Counter", Vector3(8.2, 0.55, -5.6), Vector3(2.4, 1.1, 0.8), C_PROP), "kit_bank_counter")
+	_furnish(_box(_nav, "Counter", Vector3(8.2, 0.55, -5.6), Vector3(2.4, 1.1, 0.8), C_PROP), "kit_bank_counter", PI)  # its front faces the showroom
 	_furnish(_box(_nav, "Shelves", Vector3(-9.4, 1.0, -15), Vector3(0.6, 2.0, 4.0), C_PROP), "kit_shelves_stocked")
 	_furnish(_box(_nav, "Boxes", Vector3(-2.0, 0.5, -16.5), Vector3(1.2, 1.0, 1.2), C_PROP), "kit_boxes")
 	_furnish(_box(_nav, "Desk", Vector3(3.5, 0.5, -14.5), Vector3(2.0, 1.0, 1.0), C_PROP), "kit_bank_desk")

@@ -134,8 +134,9 @@ func build_target() -> void:
 	var board: DispatchBoard = _add_scripted_obstacle(BoardScript.new(), "dispatch", "DispatchBoard",
 		Vector3(7.8, 1.6, -27.85), Vector3(1.6, 1.0, 0.1), Color(0.15, 0.15, 0.18))
 	board.answer = TRUCK_NAMES[loaded_index]
-	_add_loot("Petty0", Vector3(9.0, 1.25, -23.5), 1000, "petty")
-	_add_loot("Petty1", Vector3(10.0, 1.25, -23.5), 1000, "petty")
+	# On the desk's free side: its monitor stands at the west end (#287).
+	_add_loot("Petty0", Vector3(9.75, 1.25, -23.5), 1000, "petty")
+	_add_loot("Petty1", Vector3(10.35, 1.25, -23.5), 1000, "petty")
 
 	_add_hostage_area(AABB(Vector3(12.5, -1, -27.5), Vector3(5, 4, 9)))
 
