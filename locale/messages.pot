@@ -2634,6 +2634,10 @@ msgid "Pack mule"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
+msgid "Parapet"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
 msgid "Parking deck to the count room skylight"
 msgstr ""
 
@@ -4260,6 +4264,7 @@ msgstr ""
 msgid "Walking. Walking."
 msgstr ""
 
+#: scripts/levels/casino_level.gd
 #: scripts/levels/depot_level.gd
 msgid "Wall"
 msgstr ""

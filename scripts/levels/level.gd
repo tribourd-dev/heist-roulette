@@ -797,14 +797,19 @@ func _slab(n: String, area: AABB, holes: Array[AABB] = []) -> void:
 		k += 1
 
 
+## Railings and parapets: a running jump clears 1.0 m, so an edge you mustn't
+## hop over is 1.25 m (still under a guard's eye line: they see over it).
+const EDGE_H := 1.25
+
+
 ## A waist-high wall along a roof's edge from `from` to `to` (unmirrored, axis-
 ## aligned), where the roof meets a building that keeps its (visual-only) ceiling.
 func _add_parapet(from: Vector3, to: Vector3) -> void:
 	var along_x := absf(to.x - from.x) > absf(to.z - from.z)
 	var c := (from + to) / 2.0
 	var length := absf(to.x - from.x) if along_x else absf(to.z - from.z)
-	var size := Vector3(length, 1.1, 0.2) if along_x else Vector3(0.2, 1.1, length)
-	_box(_nav, "Parapet", Vector3(c.x, from.y + ROOF_Y + 0.55, c.z), size, C_WALL)
+	var size := Vector3(length, EDGE_H, 0.2) if along_x else Vector3(0.2, EDGE_H, length)
+	_box(_nav, "Parapet", Vector3(c.x, from.y + ROOF_Y + EDGE_H / 2.0, c.z), size, C_WALL)
 
 
 ## A waist-high railing along a balcony or stairwell edge from floor point
@@ -814,8 +819,8 @@ func _add_railing(from: Vector3, to: Vector3) -> void:
 	var along_x := absf(to.x - from.x) > absf(to.z - from.z)
 	var c := (from + to) / 2.0
 	var length := absf(to.x - from.x) if along_x else absf(to.z - from.z)
-	var size := Vector3(length, 1.0, 0.12) if along_x else Vector3(0.12, 1.0, length)
-	_box(_nav, "Railing", Vector3(c.x, from.y + 0.5, c.z), size, C_STEEL)
+	var size := Vector3(length, EDGE_H, 0.12) if along_x else Vector3(0.12, EDGE_H, length)
+	_box(_nav, "Railing", Vector3(c.x, from.y + EDGE_H / 2.0, c.z), size, C_STEEL)
 
 
 ## A straight flight of stairs (a ramp) from floor point `from` up to `to`

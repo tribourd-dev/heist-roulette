@@ -68,6 +68,20 @@ const C_CONCRETE := Color(0.4, 0.4, 0.42)
 const C_CARPET := Color(0.4, 0.12, 0.14)
 const C_VELVET := Color(0.35, 0.12, 0.4)
 const C_GOLD := Color(0.85, 0.68, 0.25)
+## Each zone's walls and parapets (owner's note, 2026-11-30: give the maps
+## character): the casino's warm cream and gold, the hotel's cool grey-blue, the
+## kitchen's white tile, the salon's plum, the back of house's grey, the
+## basement's concrete, the outside's brick.
+const W_CASINO := Color(0.80, 0.70, 0.52)
+const W_HOTEL := Color(0.66, 0.70, 0.76)
+const W_KITCHEN := Color(0.88, 0.88, 0.84)
+const W_SALON := Color(0.52, 0.28, 0.42)
+const W_STAFF := Color(0.55, 0.58, 0.64)
+const W_BASEMENT := Color(0.42, 0.42, 0.44)
+const W_RESERVE := Color(0.36, 0.40, 0.46)
+const W_GARAGE := Color(0.50, 0.49, 0.42)
+const W_BRICK := Color(0.52, 0.30, 0.24)
+const C_MARBLE := Color(0.86, 0.82, 0.74)
 const CAGE_VALUE := 2500
 const CART_VALUE := 8000
 ## The reserve's bags: heavy cash, and the long way up.
@@ -192,6 +206,7 @@ func build_target() -> void:
 # --- The casino (storey 0): the rooms it always had -----------------------------------
 
 func _build_casino() -> void:
+	var mark := _nav.get_child_count()
 	_floor(Vector3(0, 0.01, -12), Vector3(34, 0.02, 24), C_CARPET, "carpet")  # red carpet
 
 	# Outer walls: the staff door (x -12..-10, locked) and the public entrance (x -2..2).
@@ -199,8 +214,9 @@ func _build_casino() -> void:
 	_wall_x(0, -10, -2)
 	_wall_x(0, 2, 17)
 	_add_obstacle("office_door", "StaffDoor", Vector3(-11, 1.5, 0), Vector3(1.8, 3, 0.25), C_WOOD)
-	# The north wall runs on behind the hotel (_build_hotel). West: the security
-	# office's wall, then the arch into the hotel lobby (z -13.85..-11.25).
+	# West: the security office's wall, then the arch into the hotel lobby
+	# (z -13.85..-11.25).
+	_wall_x(-24, -17, 17)
 	_wall_z(-17, -24, -14)
 	_wall_z(-17, -11.1, 0)
 	_wall_z(17, -24, 0)
@@ -226,8 +242,7 @@ func _build_casino() -> void:
 	var cage_door := _add_scripted_obstacle(KeycardDoorScript.new(), "cage_door", "CageDoor",
 		Vector3(9, 1.5, -6), Vector3(0.25, 3, 1.8), Color(0.8, 0.7, 0.3))
 	cage_door.lock_name = "cage"
-	# The casino's name over the main entrance (the hotel has its own door).
-	Storefront.add_entrance(self, Vector3(0, 0, 0), Vector3.BACK, 4.0, "The Golden Ace")  # i18n-ignore (the Label3D translates it; extracted via display_name())
+	_build_marquee()
 
 	# The gaming floor: card tables and slot machines (cover). The slots stand
 	# along the west wall, clear of the arch to the hotel lobby.
@@ -236,6 +251,9 @@ func _build_casino() -> void:
 	for i in 5:
 		_furnish(_box(_nav, "Slots", Vector3(-16.4, 0.8, -1.6 - i * 2.1), Vector3(0.8, 1.6, 1.0), C_SLOT), "kit_slot_machine")
 	_furnish(_box(_nav, "Bar", Vector3(3.5, 0.55, -12.2), Vector3(5, 1.1, 0.8), C_PROP), "kit_bank_counter")
+	# The roulette pit under the chandelier (kit pass: a round table and wheel).
+	_box(_nav, "Roulette", Vector3(-0.8, 0.45, -9.5), Vector3(1.8, 0.9, 1.8), C_FELT)
+	_visual_box(self, Vector3(-0.8, 0.95, -9.5), Vector3(0.9, 0.1, 0.9), C_GOLD)
 	# Casing: the back rooms and the cash cage are staff only (this floor; the
 	# rooms over them have their own boxes).
 	_add_restricted(AABB(Vector3(-17, -1, -24), Vector3(34, 4, 10)))
@@ -279,7 +297,41 @@ func _build_casino() -> void:
 	_add_railing(Vector3(-0.66, 0, -21.7), Vector3(-0.66, 0, -18.5))
 	# The cashier's stair: up the cage's north wall to the high-roller salon.
 	_add_stairs("CageStairs", CAGE_UP[0], CAGE_UP[1], 1.4)
-	_add_railing(Vector3(12.0, 0, -12.39), Vector3(15.6, 0, -12.39))
+	_add_railing(Vector3(12.4, 0, -12.39), Vector3(15.6, 0, -12.39))
+	_tint(mark, W_CASINO)
+
+
+## The grand entrance: a marquee canopy on four columns over the doors, the
+## name in lights on its fascia, a red carpet out to the kerb. Visual, but for
+## the columns (kit pass: round columns, a curved canopy, bulb lights).
+func _build_marquee() -> void:
+	_visual_box(self, Vector3(0, 3.15, 1.3), Vector3(9.0, 0.25, 2.6), Color(0.12, 0.08, 0.1))
+	_visual_box(self, Vector3(0, 3.15, 2.62), Vector3(9.2, 0.7, 0.08), C_GOLD)
+	for x in [-4.2, -1.6, 1.6, 4.2]:
+		_box(_nav, "MarqueeColumn", Vector3(x, 1.5, 2.2), Vector3(0.4, 3.0, 0.4), C_GOLD)
+	for x in [-2.15, 2.15]:
+		_visual_box(self, Vector3(x, 1.5, 0.18), Vector3(0.14, 3.0, 0.06), C_GOLD)  # the door frame
+	_visual_box(self, Vector3(0, 0.015, 1.3), Vector3(2.2, 0.02, 2.6), C_CARPET)  # the red carpet
+	var name_sign := Label3D.new()
+	name_sign.name = "MarqueeName"
+	name_sign.text = "The Golden Ace"  # i18n-ignore (a translation key: extracted via display_name())
+	name_sign.font_size = 72
+	name_sign.outline_size = 10
+	name_sign.pixel_size = 0.008
+	name_sign.modulate = Color(1.0, 0.95, 0.8)
+	name_sign.position = _m(Vector3(0, 3.15, 2.68))
+	add_child(name_sign)
+
+
+## Paint the walls and parapets built since child `from` of the navmesh region.
+func _tint(from: int, color: Color) -> void:
+	for i in range(from, _nav.get_child_count()):
+		var body := _nav.get_child(i)
+		var n := String(body.name)
+		if n.begins_with("Wall") or n.begins_with("Parapet"):
+			for m in body.get_children():
+				if m is MeshInstance3D:
+					(m as MeshInstance3D).material_override = _mat(color)
 
 
 # --- The hotel lobby (storey 0) -------------------------------------------------------
@@ -287,17 +339,24 @@ func _build_casino() -> void:
 ## The public way upstairs: the grand stairs to the hotel corridor and the
 ## balcony. An arch into the gaming floor; a badge door into the kitchen.
 func _build_hotel() -> void:
-	_floor(Vector3(-23.5, 0.01, -12), Vector3(13, 0.02, 24), Color(0.62, 0.58, 0.5), "tile")
-	_wall_x(0, -30, -26)  # the hotel door, x -26..-22, on the street
-	_wall_x(0, -22, -17)
-	_wall_z(-30, -24, 0)
-	# The north wall: the kitchen's service door (x -21..-19), then on behind the casino.
+	var mark := _nav.get_child_count()
+	_floor(Vector3(-23.5, 0.01, -13.25), Vector3(13, 0.02, 21.5), C_MARBLE, "tile")
+	_visual_box(self, Vector3(-22.5, 0.025, -9.5), Vector3(4.0, 0.02, 4.0), C_GOLD)  # the inlay under the sofas
+	# The front is set back 2.5 m: the floor above overhangs a covered drop-off
+	# (the porte-cochere) on two columns. The hotel door is x -26..-22.
+	_wall_x(-2.5, -30, -26)
+	_wall_x(-2.5, -22, -17)
+	_wall_z(-30, -24, -2.5)
+	for x in [-29.3, -18.0]:
+		_box(_nav, "PorchColumn", Vector3(x, 1.75, -0.4), Vector3(0.5, 3.5, 0.5), W_HOTEL)
+	_visual_box(self, Vector3(-23.5, 0.012, -1.25), Vector3(13, 0.02, 2.5), Color(0.3, 0.3, 0.32))  # its paving
+	# The north wall: the kitchen's service door (x -21..-19).
 	_wall_x(-24, -30, -21)
-	_wall_x(-24, -19, 17)
+	_wall_x(-24, -19, -17)
 	var service := _add_scripted_obstacle(KeycardDoorScript.new(), "service_door", "ServiceDoor",
 		Vector3(-20, 1.5, -24), Vector3(1.8, 3, 0.25), C_WOOD)
 	service.lock_name = "kitchen door"
-	Storefront.add_entrance(self, Vector3(-24, 0, 0), Vector3.BACK, 4.0, "The Golden Ace Hotel")
+	Storefront.add_entrance(self, Vector3(-24, 0, -2.5), Vector3.BACK, 4.0, "The Golden Ace Hotel")
 	# Reception (its back is staff only), sofas, the lifts (out of order: greybox).
 	_furnish(_box(_nav, "Reception", Vector3(-21.5, 0.55, -17.0), Vector3(5.0, 1.1, 0.8), C_PROP), "kit_bank_counter", 0.0)
 	_add_restricted(AABB(Vector3(-24, -1, -24), Vector3(7, 4, 6.6)))
@@ -309,6 +368,7 @@ func _build_hotel() -> void:
 	# The grand stairs up the lobby's west side; a railing under their high end.
 	_add_stairs("GrandStairs", GRAND[0], GRAND[1], 2.4)
 	_add_railing(Vector3(-26.34, 0, -10.5), Vector3(-26.34, 0, -7.0))
+	_tint(mark, W_HOTEL)
 
 
 # --- The kitchen (storey 0) -----------------------------------------------------------
@@ -317,6 +377,7 @@ func _build_hotel() -> void:
 ## to the lobby, and the service stairs down to the tunnel.
 func _build_kitchen() -> void:
 	_next_building()
+	var mark := _nav.get_child_count()
 	_floor_cut(Rect2(-30, -34, 24, 10), 0.0, [ground_holes()[0]], Color(0.75, 0.75, 0.72), "tile")
 	_wall_z(-30, -34, -24)
 	_wall_x(-34, -30, -22)
@@ -337,6 +398,7 @@ func _build_kitchen() -> void:
 	_add_stairs("KitchenStairs", KITCHEN_DOWN[0], KITCHEN_DOWN[1], 1.4)
 	_add_railing(Vector3(-15.0, 0, -32.14), Vector3(-9.8, 0, -32.14))
 	_add_railing(Vector3(-9.74, 0, -33.6), Vector3(-9.74, 0, -32.2))
+	_tint(mark, W_KITCHEN)
 
 
 # --- Upstairs (storey 1) --------------------------------------------------------------
@@ -346,6 +408,7 @@ func _build_upstairs() -> void:
 	# The hotel wing, the eye in the sky and the staff corridor (one building:
 	# the terrace east of them keeps its sky).
 	_next_building()
+	var mark := _nav.get_child_count()
 	_slab("HotelUpper", AABB(Vector3(-30, u, -24), Vector3(13, 1, 24)), [HOLE_GRAND])
 	_floor_cut(Rect2(-30, -24, 13, 24), u, [_rect(HOLE_GRAND)], Color(0.3, 0.12, 0.2), "carpet")
 	_wall_x(0, -30, -17, true, u)
@@ -373,6 +436,8 @@ func _build_upstairs() -> void:
 	_add_railing(Vector3(-18.24, u, -21.5), Vector3(-18.24, u, -18.5))
 	_visual_box(self, Vector3(-28.5, u + 1.2, -0.18), Vector3(1.4, 2.4, 0.04), C_STEEL)  # the lift, upstairs
 
+	_tint(mark, W_HOTEL)
+	mark = _nav.get_child_count()
 	# The eye in the sky (x -17..-6): screens, desks, a doorway to the staff corridor.
 	_slab("StaffUpper", AABB(Vector3(-17, u, -24), Vector3(18, 1, 10)), [HOLE_STAFF])
 	_floor_cut(Rect2(-17, -24, 18, 10), u, [_rect(HOLE_STAFF)], Color(0.3, 0.32, 0.36), "carpet")
@@ -388,6 +453,7 @@ func _build_upstairs() -> void:
 	_add_railing(Vector3(-0.66, u, -21.7), Vector3(-0.66, u, -16.5))
 	_add_railing(Vector3(-0.6, u, -16.44), Vector3(0.8, u, -16.44))
 	_furnish(_box(_nav, "LockersUp", Vector3(-5.4, u + 1.0, -20.0), Vector3(0.6, 2.0, 2.4), C_STEEL), "kit_lockers")
+	_tint(mark, W_STAFF)
 	_add_restricted(AABB(Vector3(-17, u - 1, -24), Vector3(18, 3, 10)))
 
 	# The balcony round the atrium and the high-roller salon (keycard) over the cage.
@@ -427,6 +493,7 @@ func _build_upstairs() -> void:
 	_box(_nav, "SalonSofa", Vector3(10.0, u + 0.4, -1.5), Vector3(0.9, 0.8, 2.4), C_VELVET)
 	_add_railing(Vector3(10.4, u, -12.39), Vector3(15.6, u, -12.39))
 	_add_railing(Vector3(10.34, u, -13.85), Vector3(10.34, u, -12.45))
+	_tint(mark, W_SALON)
 
 
 # --- The terrace (storey 1, open): the count room's roof ---------------------------
@@ -455,16 +522,33 @@ func _build_roof() -> void:
 	# The dome: walkable glass over the atrium (light from above, a long look down).
 	var d := HOLE_DOME.get_center()
 	_box(_nav, "Dome", Vector3(d.x, t - 0.1, d.z), Vector3(HOLE_DOME.size.x, 0.2, HOLE_DOME.size.z), C_GLASS)
-	_add_parapet(Vector3(-30, u, 0), Vector3(17, u, 0))
+	# Its lantern: a glass box with a gold cap and gold ribs along the dome's
+	# edges (kit pass: a real dome).
+	_box(_nav, "Lantern", Vector3(d.x, t + 1.0, d.z), Vector3(2.4, 2.0, 2.4), C_GLASS)
+	_visual_box(self, Vector3(d.x, t + 2.1, d.z), Vector3(2.8, 0.2, 2.8), C_GOLD)
+	for dz in [-3.5, 3.5]:
+		_visual_box(self, Vector3(d.x, t + 0.05, d.z + dz), Vector3(18.0, 0.1, 0.15), C_GOLD)
+	var mark := _nav.get_child_count()
+	_add_parapet(Vector3(-30, u, 0), Vector3(-17, u, 0))
 	_add_parapet(Vector3(-30, u, -24), Vector3(-30, u, 0))
 	_add_parapet(Vector3(-30, u, -24), Vector3(1, u, -24))
 	_add_parapet(Vector3(1, u, -24), Vector3(1, u, -14))
 	_add_parapet(Vector3(1, u, -14), Vector3(17, u, -14))
 	_add_parapet(Vector3(17, u, -11.5), Vector3(17, u, 0))
-	# Round the service stair's head (its north end, the top, open).
-	_add_railing(Vector3(-20.16, t, -21.5), Vector3(-20.16, t, -15.5))
-	_add_railing(Vector3(-18.24, t, -21.5), Vector3(-18.24, t, -15.5))
-	_add_railing(Vector3(-20.1, t, -15.44), Vector3(-18.3, t, -15.44))
+	_tint(mark, W_HOTEL)
+	# The stair tower: a hut over the service stair's head, its door north (the
+	# hotel wing's tallest point; kit pass: a pitched cap).
+	for x in [-20.25, -18.15]:
+		_box(_nav, "TowerWall", Vector3(x, t + 1.5, -18.4), Vector3(0.2, 3.0, 6.2), W_HOTEL)
+	_box(_nav, "TowerWall", Vector3(-19.2, t + 1.5, -15.35), Vector3(2.3, 3.0, 0.2), W_HOTEL)
+	_box(_nav, "TowerRoof", Vector3(-19.2, t + 3.1, -18.4), Vector3(2.6, 0.2, 6.6), Color(0.3, 0.32, 0.38))
+	_visual_box(self, Vector3(-19.2, t + 3.4, -16.0), Vector3(0.3, 0.4, 0.3), Color(0.9, 0.15, 0.1))  # the aircraft beacon
+	# The casino's front: a gold-trimmed crown, stepped up over the entrance, the
+	# name on it (taller than the hotel's plain parapet: the roofline steps).
+	_box(_nav, "Crown", Vector3(0, t + 1.1, 0), Vector3(34.3, 2.2, 0.3), W_CASINO)
+	_box(_nav, "Crown", Vector3(0, t + 2.6, 0), Vector3(12.0, 0.8, 0.3), W_CASINO)
+	_visual_box(self, Vector3(0, t + 3.05, 0), Vector3(12.2, 0.12, 0.36), C_GOLD)
+	_visual_box(self, Vector3(0, t + 2.25, 0), Vector3(34.4, 0.12, 0.36), C_GOLD)
 	# The helipad over the hotel (the landmark up here).
 	_visual_box(self, Vector3(-24, t + 0.02, -11), Vector3(8.0, 0.03, 8.0), Color(0.16, 0.17, 0.19))
 	_visual_box(self, Vector3(-24, t + 0.04, -11), Vector3(6.0, 0.03, 6.0), Color(0.85, 0.75, 0.2))
@@ -482,10 +566,7 @@ func _build_roof() -> void:
 	_box(_nav, "AirUnit", Vector3(-6, t + 0.7, -19.5), Vector3(2.4, 1.4, 1.6), C_STEEL)
 	_box(_nav, "AirUnit", Vector3(-10, t + 0.7, -16.5), Vector3(2.4, 1.4, 1.6), C_STEEL)
 	_box(_nav, "CoolingTower", Vector3(-13.5, t + 1.2, -19.5), Vector3(2.4, 2.4, 2.4), C_STEEL)
-	# The sign along the front (seen from the street).
-	for x in [-4.0, 4.0]:
-		_box(_nav, "SignPost", Vector3(x, t + 1.0, -0.6), Vector3(0.2, 2.0, 0.2), C_STEEL)
-	_visual_box(self, Vector3(0, t + 1.7, -0.6), Vector3(9.0, 1.4, 0.12), Color(0.08, 0.06, 0.1))
+	# The name on the crown (seen from the street).
 	var sign := Label3D.new()
 	sign.name = "RoofSign"
 	sign.text = "The Golden Ace"  # i18n-ignore (a translation key: extracted via display_name())
@@ -493,7 +574,7 @@ func _build_roof() -> void:
 	sign.outline_size = 12
 	sign.pixel_size = 0.008
 	sign.modulate = Storefront.GOLD
-	sign.position = _m(Vector3(0, t + 1.7, -0.52))
+	sign.position = _m(Vector3(0, t + 1.6, 0.17))
 	add_child(sign)
 	_add_restricted(AABB(Vector3(-30, t - 1, -24), Vector3(50, 3, 24)))
 
@@ -506,6 +587,7 @@ func _build_roof() -> void:
 func _build_basement() -> void:
 	var b := DOWN
 	_next_building()
+	var mark := _nav.get_child_count()
 	_slab("TunnelFloor", AABB(Vector3(-16, b, -34), Vector3(33, 1, 4)))
 	roofs.append(AABB(Vector3(-16, 0, -34), Vector3(33, 1, 4)))
 	_floor(Vector3(0.5, b + 0.01, -32), Vector3(33, 0.02, 4), C_CONCRETE, "concrete")
@@ -541,6 +623,8 @@ func _build_basement() -> void:
 	_furnish(_box(_nav, "TunnelCrate", Vector3(-3, b + 0.6, -33.3), Vector3(1.2, 1.2, 1.2), C_PROP), "crate")
 	_furnish(_box(_nav, "TunnelCrate", Vector3(14.5, b + 0.6, -33.3), Vector3(1.2, 1.2, 1.2), C_PROP), "crate")
 	_add_railing(Vector3(-15.0, b, -32.14), Vector3(-12.0, b, -32.14))  # under the kitchen stairs' top
+	_tint(mark, W_BASEMENT)
+	mark = _nav.get_child_count()
 
 	# The reserve (x 2..14, z -30..-20), under the count room: racks of the
 	# house's chips, the counting table (the cage ledger), heavy bags of cash.
@@ -557,6 +641,8 @@ func _build_basement() -> void:
 	for i in spots.size():
 		_add_loot("Reserve%d" % i, spots[i], RESERVE_VALUE, "vault")
 	_add_restricted(AABB(Vector3(-16, b - 1, -34), Vector3(48, 3, 32)))
+	_tint(mark, W_RESERVE)
+	mark = _nav.get_child_count()
 
 	# The valet garage (x 17..32, z -34..-2): the guests' cars, the key board.
 	_next_building()
@@ -574,6 +660,9 @@ func _build_basement() -> void:
 	for p in [Vector3(20.5, b, -26), Vector3(24.5, b, -26), Vector3(20.5, b, -12), Vector3(24.5, b, -12), Vector3(20.5, b, -6)]:
 		_box(_nav, "Car", p + Vector3(0, 0.7, 0), Vector3(2.0, 1.4, 4.4), Color(0.25, 0.28, 0.4))
 	_visual_box(self, Vector3(31.8, b + 1.6, -26), Vector3(0.06, 1.2, 1.6), C_WOOD)  # the key board
+	for z in [-30.0, -22.0, -16.0, -8.0]:
+		_visual_box(self, Vector3(22.5, b + 0.02, z), Vector3(5.0, 0.02, 0.12), Color(0.9, 0.8, 0.2))  # bay lines
+	_tint(mark, W_GARAGE)
 
 
 # --- The parking structure (storeys 0 and 1, open) -----------------------------------
@@ -621,6 +710,7 @@ func _build_parking() -> void:
 
 func _build_outside() -> void:
 	_next_building()
+	var mark := _nav.get_child_count()
 	_wall_z(-36, -44, 0, false)
 	_wall_x(-44, -36, 32, false)
 	_wall_z(32, -44, 0, false)
@@ -633,6 +723,7 @@ func _build_outside() -> void:
 	# The lane and the yard are private.
 	_add_restricted(AABB(Vector3(-36, -1, -44), Vector3(68, 4, 10)))
 	_add_restricted(AABB(Vector3(-6, -1, -34), Vector3(23, 4, 10)))
+	_tint(mark, W_BRICK)
 
 
 # --- People and cameras ---------------------------------------------------------------
