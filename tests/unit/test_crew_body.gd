@@ -153,3 +153,19 @@ func test_a_generated_mask_is_centred_on_the_head() -> void:
 	await wait_process_frames(2)
 	assert_not_null(b.mask_node().get_node_or_null("MaskModel"), "the fox model, not the prism")
 	assert_eq(b.mask_node().position, CrewBody.MODEL_MASK_OFFSET, "full-head masks sit on the head, not the face")
+
+
+func test_switching_masks_on_a_crew_body() -> void:
+	var p := _fake()
+	p.state = {"masked": true, "mask_look": Unlocks.get_def("mask_fox").look}
+	add_child_autofree(p)
+	var b := CrewBody.attach(p, true)
+	await wait_process_frames(2)
+	p.state["mask_look"] = Unlocks.get_def("mask_clown").look
+	await wait_process_frames(2)
+	assert_eq(b.mask_node().get_child_count(), 1, "one mask model at a time")
+	assert_eq(b.mask_node().position, CrewBody.MODEL_MASK_OFFSET)
+	p.state["mask_look"] = {"shape": "box", "color": Color.BLACK}  # no model: the shape
+	await wait_process_frames(2)
+	assert_true(b.mask_node().mesh is BoxMesh)
+	assert_eq(b.mask_node().position, CrewBody.MASK_OFFSET, "a shape sits on the face again")

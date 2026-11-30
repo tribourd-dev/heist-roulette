@@ -76,3 +76,27 @@ func test_our_own_mask_model_is_shadow_only() -> void:
 	assert_gt(meshes.size(), 0, "the fox model is on")
 	for gi: GeometryInstance3D in meshes:
 		assert_eq(gi.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "%s: shadow only" % gi.name)
+
+
+func test_a_mask_whose_model_failed_to_load_builds_its_shape() -> void:
+	var had: bool = ItemModels._scenes.has("mask_fox")
+	var before = ItemModels._scenes.get("mask_fox")
+	ItemModels._scenes["mask_fox"] = null  # as after a failed load (a Git LFS pointer)
+	var node := MeshInstance3D.new()
+	add_child_autofree(node)
+	PlayerScript.apply_mask_look(node, Unlocks.get_def("mask_fox").look)
+	assert_true(node.mesh is PrismMesh, "the fox's fallback prism")
+	if had:
+		ItemModels._scenes["mask_fox"] = before
+	else:
+		ItemModels._scenes.erase("mask_fox")
+
+
+func test_the_capsule_mask_is_centred_for_a_model() -> void:
+	var p: Node3D = load("res://scenes/player.tscn").instantiate()
+	p.name = "1"
+	add_child_autofree(p)
+	await wait_process_frames(2)
+	p.public_profile = {"rank": 5, "mask": "mask_skull", "outfit": "outfit_charcoal"}
+	p.call("_apply_cosmetics")
+	assert_almost_eq(p.get_node("Head/Mask").position.z, PlayerScript.MASK_MODEL_Z, 0.001, "full-head model on the head")

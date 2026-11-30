@@ -239,9 +239,14 @@ func _publish_profile() -> void:
 	_apply_cosmetics()
 
 
-## Mask and outfit from public_profile (#78), on every peer. Programmer art:
-## the M7 character work replaces these meshes behind the same ids.
+## Mask and outfit from public_profile (#78), on every peer. Masks are generated
+## models (#282, MaskModels) with the old shapes as the fallback; remote players
+## wear theirs on the crew body (#68).
 var _applied_look := ""
+## The capsule mask node's depth: the shapes' spot in player.tscn, or centred on
+## the head for a generated full-head model.
+const MASK_SHAPE_Z := -0.32
+const MASK_MODEL_Z := -0.05
 
 
 func _apply_cosmetics() -> void:
@@ -265,6 +270,8 @@ func _apply_cosmetics() -> void:
 	var mask := Unlocks.get_def(public_profile.get("mask", ""))
 	if not mask.is_empty():
 		apply_mask_look(_mask, mask.look)
+		# A full-head model is centred on the head; the old shapes sat in front of it.
+		_mask.position.z = MASK_MODEL_Z if _mask.has_node("MaskModel") else MASK_SHAPE_Z
 
 
 ## Builds a mask's mesh, material and extras on `mesh_node`. Static so the Locker
