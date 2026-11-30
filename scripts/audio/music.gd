@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 	if heist and _phase in LAYERED:
 		layers = layers_for(_phase, tension_from(_snapshot(heist)), heist.time_left)
 	_fade_layers(delta, layers)
-	if Network.dev_log_positions and "%s/%d" % [_phase, layers] != _logged:  # --log: real-run checks
+	if Network.dev_log_positions and _phase != "" and "%s/%d" % [_phase, layers] != _logged:  # --log: real-run checks
 		_logged = "%s/%d" % [_phase, layers]
 		print("[music] %s, %d of %d layers" % [_phase, layers, _players.get(_phase, []).size()])
 
