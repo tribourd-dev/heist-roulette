@@ -34,8 +34,8 @@ const PALETTES := {
 	"bank": {
 		"stone": Color(0.80, 0.76, 0.68), "stone_dark": Color(0.56, 0.53, 0.48), "trim": Color(0.90, 0.87, 0.80),
 		"roof": Color(0.33, 0.47, 0.44), "glass": Color(0.16, 0.22, 0.28), "frame": Color(0.17, 0.19, 0.18),
-		"marble_a": Color(0.84, 0.81, 0.74), "marble_b": Color(0.20, 0.22, 0.21), "border": Color(0.38, 0.16, 0.12),
-		"wood": Color(0.32, 0.19, 0.11), "cream": Color(0.86, 0.80, 0.68), "brass": Color(0.78, 0.62, 0.28),
+		"marble_a": Color(0.82, 0.79, 0.72), "marble_b": Color(0.32, 0.35, 0.33), "border": Color(0.38, 0.16, 0.12),
+		"wood": Color(0.32, 0.19, 0.11), "cream": Color(0.90, 0.81, 0.63), "brass": Color(0.78, 0.62, 0.28),
 	},
 	"street": {
 		"pavement": Color(0.52, 0.52, 0.50), "kerb": Color(0.66, 0.65, 0.62), "line": Color(0.92, 0.9, 0.82),
@@ -310,7 +310,7 @@ static func _along(out: Vector3) -> Vector3:
 ## navmesh; `ceiling` notes it for the building's ceiling (Level._note_wall:
 ## the ceiling covers the walls' bounding box).
 static func wall(level: Level, a: Vector3, b: Vector3, color := Level.C_WALL, height := Level.WALL_H,
-		thick := Level.WALL_T, ceiling := true, extend := -1.0, node_name := "Wall") -> StaticBody3D:
+		thick := Level.WALL_T, ceiling := true, extend := -1.0, node_name := "Wall") -> StaticBody3D:  # i18n-ignore (node names)
 	if extend < 0.0:
 		extend = thick / 2.0
 	var flat := Vector3(b.x - a.x, 0, b.z - a.z)
@@ -384,7 +384,7 @@ static func curved_wall(level: Level, center: Vector3, radius: float, from_deg: 
 ## Solid: a cylinder collider covering the base (1.2 × radius), on the navmesh.
 ## `solid` false: visual only (a column engaged in a wall, behind a railing).
 static func column(level: Level, at: Vector3, radius := 0.3, height := Level.WALL_H, color := Color(0.85, 0.82, 0.75),
-		sides := 12, solid := true, node_name := "Column") -> Node3D:
+		sides := 12, solid := true, node_name := "Column") -> Node3D:  # i18n-ignore (node names)
 	var parts := {}
 	var m := mat(color, 0.45)
 	var b := part(level, parts, m)
@@ -402,13 +402,13 @@ static func column(level: Level, at: Vector3, radius := 0.3, height := Level.WAL
 		shape.height = height
 		holder = _solid(level, node_name, Transform3D(Basis(), level._m(at + Vector3(0, height / 2.0, 0))), shape)
 		# The mesh is in level space: undo the body's offset.
-		var mi: MeshInstance3D = emit(level, "Mesh", parts, true, holder)[0]
+		var mi: MeshInstance3D = emit(level, "Mesh", parts, true, holder)[0]  # i18n-ignore (node names)
 		mi.transform = holder.transform.affine_inverse()
 	else:
 		holder = Node3D.new()
 		holder.name = node_name
 		level.add_child(holder, true)
-		emit(level, "Mesh", parts, true, holder)
+		emit(level, "Mesh", parts, true, holder)  # i18n-ignore (node names)
 	return holder
 
 
@@ -423,7 +423,7 @@ static func pilaster(level: Level, at: Vector3, out: Vector3, width := 0.6, heig
 	b.box(at + o * (face + depth / 2.0) + Vector3(0, height / 2.0, 0), Vector3(width, height, depth), basis)
 	b.box(at + o * (face + depth) + Vector3(0, 0.15, 0), Vector3(width + 0.12, 0.3, 0.1), basis)
 	b.box(at + o * (face + depth) + Vector3(0, height - 0.12, 0), Vector3(width + 0.16, 0.24, 0.12), basis)
-	emit(level, "Pilaster", parts)
+	emit(level, "Pilaster", parts)  # i18n-ignore (node names)
 
 
 ## The intrados of a segmental arch: its height at offset `x` from the centre,
@@ -465,7 +465,7 @@ static func door_arch(level: Level, at: Vector3, along: Vector3, span: float, sp
 		b.quad(lo0 - f, lo1 - f, lo1 + f, lo0 + f, Vector3.DOWN)
 	var k := part(level, parts, mat(key_color, 0.5))
 	k.box(base + Vector3(0, crown + 0.12, 0), Vector3(0.3, 0.36, thick + 0.06), Basis(x, Vector3.UP, z))
-	emit(level, "Arch", parts)
+	emit(level, "Arch", parts)  # i18n-ignore (node names)
 
 
 ## An arcade: `bays` arches in a row from floor point `from` to `to`, on columns
@@ -608,7 +608,7 @@ static func dome(level: Level, base: Vector3, radius: float, height: float, colo
 		sides := 16, rings := 6, solid := false, inner := false, roughness := 0.5, metallic := 0.3) -> Node3D:
 	var parts := {}
 	part(level, parts, mat(color, roughness, metallic)).dome(base, radius, height, sides, rings, inner)
-	var meshes := emit(level, "Dome", parts)
+	var meshes := emit(level, "Dome", parts)  # i18n-ignore (node names)
 	if not solid:
 		return meshes[0]
 	var pts := PackedVector3Array()
@@ -633,7 +633,7 @@ static func band(level: Level, from: Vector3, to: Vector3, out: Vector3, y0: flo
 	var parts := {}
 	var b := part(level, parts, mat(color, roughness))
 	_band_into(b, from, to, out, y0, y1, depth, face, wrap)
-	emit(level, "Band", parts, false)
+	emit(level, "Band", parts, false)  # i18n-ignore (node names)
 
 
 static func _band_into(b: Buf, from: Vector3, to: Vector3, out: Vector3, y0: float, y1: float, depth: float,
@@ -655,7 +655,7 @@ static func cornice(level: Level, from: Vector3, to: Vector3, out: Vector3, y: f
 	_band_into(b, from, to, out, y, y + 0.15, 0.12, face, wrap)
 	_band_into(b, from, to, out, y + 0.15, y + 0.32, 0.28, face, wrap)
 	_band_into(b, from, to, out, y + 0.32, y + 0.5, 0.45, face, wrap)
-	emit(level, "Cornice", parts)
+	emit(level, "Cornice", parts)  # i18n-ignore (node names)
 
 
 ## A window on a wall's face: glass, frame, a mullion and transom, a sill, and
@@ -703,7 +703,7 @@ static func window(level: Level, at: Vector3, out: Vector3, width: float, height
 			st.quad(p0o - o * 0.06, p1o - o * 0.06, p1o, p0o, -(p0 + p1 - hub * 2.0))  # its underside
 			st.quad(q0 - o * 0.06, q1 - o * 0.06, q1, q0, q0 + q1 - hub * 2.0)  # its outside
 		st.box(hub + o * 0.08 + Vector3(0, r + 0.1, 0), Vector3(0.22, 0.3, 0.12), basis)  # keystone
-	emit(level, "Window", parts)
+	emit(level, "Window", parts)  # i18n-ignore (node names)
 
 
 ## A striped awning over a door or a shop window: `width` wide on the wall at
@@ -725,7 +725,7 @@ static func awning(level: Level, at: Vector3, out: Vector3, width: float, y := 2
 		p.quad(w0, w1, e1, e0, Vector3.UP + o * 0.3)
 		p.quad(w0, w1, e1, e0, Vector3.DOWN)
 		p.quad(e0, e1, e1 - Vector3(0, 0.22, 0), e0 - Vector3(0, 0.22, 0), o)  # the valance
-	emit(level, "Awning", parts, true)
+	emit(level, "Awning", parts, true)  # i18n-ignore (node names)
 
 
 ## A flat canopy on two posts: `width` along the wall at floor point `at`,
@@ -738,7 +738,7 @@ static func canopy(level: Level, at: Vector3, out: Vector3, width: float, depth 
 	var o := Vector3(out.x, 0, out.z).normalized()
 	var x := _along(o)
 	b.box(at + o * (face + depth / 2.0) + Vector3(0, y + 0.1 - at.y, 0), Vector3(width, 0.2, depth), _face_basis(x, o))
-	emit(level, "Canopy", parts)
+	emit(level, "Canopy", parts)  # i18n-ignore (node names)
 	for s in [-1.0, 1.0]:
 		var p: Vector3 = at + o * (face + depth - 0.2) + x * s * (width / 2.0 - 0.2)
 		post(level, p, 0.07, y, color)
@@ -749,10 +749,10 @@ static func post(level: Level, at: Vector3, radius: float, height: float, color:
 	var shape := CylinderShape3D.new()
 	shape.radius = maxf(radius, 0.08)
 	shape.height = height
-	var body := _solid(level, "Post", Transform3D(Basis(), level._m(at + Vector3(0, height / 2.0, 0))), shape)
+	var body := _solid(level, "Post", Transform3D(Basis(), level._m(at + Vector3(0, height / 2.0, 0))), shape)  # i18n-ignore (node names)
 	var parts := {}
 	part(level, parts, mat(color, 0.4, 0.6)).cylinder(at, radius, radius, height, 8)
-	for mi in emit(level, "Mesh", parts, true, body):
+	for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 		mi.transform = body.transform.affine_inverse()
 	return body
 
@@ -794,11 +794,11 @@ static func chimney(level: Level, at: Vector3, size := Vector2(0.9, 0.9), height
 	if solid:
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(size.x, height, size.y)
-		var body := _solid(level, "Chimney", Transform3D(Basis(), level._m(at + Vector3(0, height / 2.0, 0))), shape)
-		for mi in emit(level, "Mesh", parts, true, body):
+		var body := _solid(level, "Chimney", Transform3D(Basis(), level._m(at + Vector3(0, height / 2.0, 0))), shape)  # i18n-ignore (node names)
+		for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 			mi.transform = body.transform.affine_inverse()
 	else:
-		emit(level, "Chimney", parts)
+		emit(level, "Chimney", parts)  # i18n-ignore (node names)
 
 
 ## An air-conditioning unit on floor point `at`, its fan facing `out`: on a roof
@@ -816,7 +816,7 @@ static func ac_unit(level: Level, at: Vector3, out: Vector3, solid := true) -> v
 		shape.size = size
 		var c := level._m(at + Vector3(0, size.y / 2.0, 0))
 		var body := _solid(level, "ACUnit", Transform3D(_solid_basis(level, basis.x), c), shape)
-		for mi in emit(level, "Mesh", parts, true, body):
+		for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 			mi.transform = body.transform.affine_inverse()
 	else:
 		emit(level, "ACUnit", parts)
@@ -847,21 +847,21 @@ static func tree(level: Level, at: Vector3, height := 4.6, spread := 1.7, leaf :
 	var shape := CylinderShape3D.new()
 	shape.radius = 0.2
 	shape.height = 2.4
-	var body := _solid(level, "Tree", Transform3D(Basis(), level._m(at + Vector3(0, 1.2, 0))), shape)
-	for mi in emit(level, "Mesh", parts, true, body):
+	var body := _solid(level, "Tree", Transform3D(Basis(), level._m(at + Vector3(0, 1.2, 0))), shape)  # i18n-ignore (node names)
+	for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 		mi.transform = body.transform.affine_inverse()
 	return body
 
 
 ## A clipped hedge from floor point `from` to `to`: solid, EDGE_MIN+ high by default.
 static func hedge(level: Level, from: Vector3, to: Vector3, height := 1.3, width := 0.8, color := Color(0.2, 0.36, 0.17)) -> StaticBody3D:
-	return _long_solid(level, "Hedge", from, to, height, width, mat(color, 0.95), 0.06)
+	return _long_solid(level, "Hedge", from, to, height, width, mat(color, 0.95), 0.06)  # i18n-ignore (node names)
 
 
 ## A fence from floor point `from` to `to`: posts, rails and pickets on a solid
 ## collider the full height (EDGE_MIN+ by default: nobody jumps it).
 static func fence(level: Level, from: Vector3, to: Vector3, height := 1.3, color := Color(0.12, 0.13, 0.13)) -> StaticBody3D:
-	var body := _long_solid(level, "Fence", from, to, height, 0.08, null, 0.0)
+	var body := _long_solid(level, "Fence", from, to, height, 0.08, null, 0.0)  # i18n-ignore (node names)
 	var parts := {}
 	var b := part(level, parts, mat(color, 0.5, 0.6))
 	var flat := Vector3(to.x - from.x, 0, to.z - from.z)
@@ -874,7 +874,7 @@ static func fence(level: Level, from: Vector3, to: Vector3, height := 1.3, color
 		b.box(p + Vector3(0, height / 2.0, 0), Vector3(0.06 if not big else 0.1, height, 0.06 if not big else 0.1), basis)
 	for y in [0.15, height - 0.15]:
 		b.box((from + to) / 2.0 + Vector3(0, y, 0), Vector3(flat.length(), 0.05, 0.05), basis)
-	for mi in emit(level, "Mesh", parts, true, body):
+	for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 		mi.transform = body.transform.affine_inverse()
 	return body
 
@@ -900,7 +900,7 @@ static func _long_solid(level: Level, node_name: String, from: Vector3, to: Vect
 		b.box(mid, size, basis)
 		if lump > 0.0:
 			b.box(mid + Vector3(0, height / 2.0 + lump / 2.0, 0), Vector3(size.x - 0.2, lump, width - 0.2), basis)
-		for mi in emit(level, "Mesh", parts, true, body):
+		for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 			mi.transform = body.transform.affine_inverse()
 	return body
 
@@ -914,8 +914,8 @@ static func planter(level: Level, at: Vector3, size := Vector3(1.0, 0.6, 1.0), c
 	part(level, parts, mat(Color(0.22, 0.4, 0.2), 0.9)).blob(at + Vector3(0, size.y + 0.35, 0), minf(size.x, size.z) * 0.42, 0.9, rng)
 	var shape := BoxShape3D.new()
 	shape.size = size
-	var body := _solid(level, "Planter", Transform3D(Basis(), level._m(at + Vector3(0, size.y / 2.0, 0))), shape)
-	for mi in emit(level, "Mesh", parts, true, body):
+	var body := _solid(level, "Planter", Transform3D(Basis(), level._m(at + Vector3(0, size.y / 2.0, 0))), shape)  # i18n-ignore (node names)
+	for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 		mi.transform = body.transform.affine_inverse()
 	return body
 
@@ -934,7 +934,7 @@ static func lamp_post(level: Level, at: Vector3, height := 4.2, color := Color(0
 	shape.radius = 0.16
 	shape.height = height
 	var body := _solid(level, "LampPost", Transform3D(Basis(), level._m(at + Vector3(0, height / 2.0, 0))), shape)
-	for mi in emit(level, "Mesh", parts, true, body):
+	for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 		mi.transform = body.transform.affine_inverse()
 	return body
 
@@ -959,8 +959,8 @@ static func bench(level: Level, at: Vector3, along: Vector3, facing: Vector3, le
 		iron.box(at + basis.x * s * (length / 2.0 - 0.15) + Vector3(0, 0.45, 0), Vector3(0.06, 0.9, 0.6), basis)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(length, 0.9, 0.6)
-	var body := _solid(level, "Bench", Transform3D(_solid_basis(level, basis.x), level._m(at + Vector3(0, 0.45, 0))), shape)
-	for mi in emit(level, "Mesh", parts, true, body):
+	var body := _solid(level, "Bench", Transform3D(_solid_basis(level, basis.x), level._m(at + Vector3(0, 0.45, 0))), shape)  # i18n-ignore (node names)
+	for mi in emit(level, "Mesh", parts, true, body):  # i18n-ignore (node names)
 		mi.transform = body.transform.affine_inverse()
 	return body
 
@@ -977,7 +977,7 @@ static func pavement(level: Level, rect: Rect2, y := 0.0, thick := 0.03, color :
 	var parts := {}
 	var c := rect.get_center()
 	part(level, parts, mat(color, 0.95)).box(Vector3(c.x, y + thick / 2.0, c.y), Vector3(rect.size.x, thick, rect.size.y))
-	emit(level, "Pavement", parts, false)
+	emit(level, "Pavement", parts, false)  # i18n-ignore (node names)
 
 
 # --- Floors and walls inside ---------------------------------------------------------------
@@ -998,7 +998,7 @@ static func checker(level: Level, rect: Rect2, y: float, cell: float, a: Color, 
 			var x1 := minf(x0 + cell, rect.end.x)
 			var z1 := minf(z0 + cell, rect.end.y)
 			(ma if (i + j) % 2 == 0 else mb).quad(Vector3(x0, h, z0), Vector3(x1, h, z0), Vector3(x1, h, z1), Vector3(x0, h, z1), Vector3.UP)
-	emit(level, "Checker", parts, false)
+	emit(level, "Checker", parts, false)  # i18n-ignore (node names)
 
 
 ## A border `width` wide just inside `rect`'s edge, at floor height `y`. Visual.
@@ -1011,7 +1011,7 @@ static func border(level: Level, rect: Rect2, y: float, width: float, color: Col
 	for q in [[r.position.x, r.position.y, r.end.x, inner.position.y], [r.position.x, inner.end.y, r.end.x, r.end.y],
 			[r.position.x, inner.position.y, inner.position.x, inner.end.y], [inner.end.x, inner.position.y, r.end.x, inner.end.y]]:
 		b.quad(Vector3(q[0], h, q[1]), Vector3(q[2], h, q[1]), Vector3(q[2], h, q[3]), Vector3(q[0], h, q[3]), Vector3.UP)
-	emit(level, "Border", parts, false)
+	emit(level, "Border", parts, false)  # i18n-ignore (node names)
 
 
 ## A rug over `rect` at floor height `y`, with a trim round it. Visual.
@@ -1021,7 +1021,7 @@ static func rug(level: Level, rect: Rect2, y: float, color: Color, trim: Color, 
 	var r := rect.grow(-trim_w)
 	part(level, parts, mat(color, 1.0)).quad(Vector3(r.position.x, h, r.position.y), Vector3(r.end.x, h, r.position.y),
 		Vector3(r.end.x, h, r.end.y), Vector3(r.position.x, h, r.end.y), Vector3.UP)
-	emit(level, "Rug", parts, false)
+	emit(level, "Rug", parts, false)  # i18n-ignore (node names)
 	border(level, rect, y + 0.004, trim_w, trim, 1.0)
 
 
@@ -1059,7 +1059,7 @@ static func paint_room(level: Level, rect: Rect2, base: float, color: Color, dad
 						y0 = base + dado_h
 				if y1 > y0:
 					count += _panel(level, parts, s, run, face, y0, y1, color, roughness)
-	emit(level, "Paint", parts, false)
+	emit(level, "Paint", parts, false)  # i18n-ignore (node names)
 	return count
 
 
@@ -1089,7 +1089,7 @@ static func _panel(level: Level, parts: Dictionary, side: Array, run: Array, fac
 static func wall_boxes(level: Level, base: float) -> Array[AABB]:
 	var out: Array[AABB] = []
 	for body: StaticBody3D in level.find_children("*", "StaticBody3D", true, false):
-		if body.get_script() != null or body.has_meta("interact_id") or str(body.name).begins_with("Breach"):
+		if body.get_script() != null or body.has_meta("interact_id") or str(body.name).begins_with("Breach"):  # i18n-ignore (node names)
 			continue
 		for c in body.get_children():
 			if not (c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D):
@@ -1219,7 +1219,7 @@ static func batchable(level: Level, mi: MeshInstance3D) -> bool:
 			return false
 		if not (n as Node3D).visible or n.has_meta("interact_id") or n.has_meta("no_batch"):
 			return false
-		if str(n.name).begins_with("Breach") or n == level._van:
+		if str(n.name).begins_with("Breach") or n == level._van:  # i18n-ignore (node names)
 			return false
 		for c in n.get_children():
 			if c is ObstacleDress:

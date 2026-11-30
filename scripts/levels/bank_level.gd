@@ -313,6 +313,9 @@ func build_target() -> void:
 	_build_roof()
 	# Last, so the bank's own NPCs and loot keep their order (#259).
 	_build_neighbours()
+	# Its character (the Arch kit): portico, facade, hall, street. Visual, or solid
+	# clear of every way in; after the walls, which it paints.
+	BankArchitecture.build(self)
 
 
 ## Host: the vault's floor plug was drilled: the vault counts as open.
@@ -503,7 +506,8 @@ func _build_roof() -> void:
 	var s := skylight_at
 	var sky := AABB(Vector3(s.x - 0.8, u, s.z - 0.8), Vector3(1.6, 1, 1.6))
 	var hatch := AABB(Vector3(ROOF_FLIGHT_X - 0.9, u, -19.2), Vector3(1.8, 1, 5.2))
-	_add_roof("Roof", AABB(Vector3(-15, u, -22), Vector3(30, 1, 22)), [sky, hatch])
+	# The lantern over the hall (BankArchitecture) lights the atrium through its own hole.
+	_add_roof("Roof", AABB(Vector3(-15, u, -22), Vector3(30, 1, 22)), [sky, hatch, BankArchitecture.LANTERN_HOLE])
 	_add_skylight("skylight", "Skylight", s, Vector2(1.6, 1.6))
 	_add_parapet(Vector3(-15, u, 0), Vector3(15, u, 0))
 	_add_parapet(Vector3(-15, u, -22), Vector3(-15, u, 0))
