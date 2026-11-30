@@ -60,6 +60,19 @@ const C_TRUCK := Color(0.32, 0.36, 0.3)
 const C_CONCRETE := Color(0.4, 0.4, 0.42)
 const C_ASPHALT := Color(0.3, 0.3, 0.3)
 const C_YELLOW := Color(0.85, 0.7, 0.15)
+## Each zone's own palette (owner, 2026-11-30: "add some character"): the
+## shed's corrugated green over a dark plinth, the office's brick under the
+## control room's cream, the staff block's teal, the wash bay's tiled white,
+## the parts store's rust, raw concrete below ground, the neighbours' brick.
+const C_SHED := Color(0.4, 0.5, 0.43)
+const C_PLINTH := Color(0.3, 0.32, 0.33)
+const C_BRICK := Color(0.55, 0.33, 0.26)
+const C_CREAM := Color(0.82, 0.79, 0.68)
+const C_TEAL := Color(0.33, 0.52, 0.52)
+const C_WASH := Color(0.86, 0.86, 0.8)
+const C_RUST := Color(0.58, 0.36, 0.24)
+const C_RAW := Color(0.47, 0.47, 0.49)
+const C_NEIGHBOUR := Color(0.36, 0.26, 0.23)
 const TRUCK_X: Array[float] = [-14.0, -8.0, -2.0]
 const TRUCK_NAMES: Array[String] = ["A", "B", "C"]
 const CRATE_VALUE := 6000
@@ -140,7 +153,7 @@ func jobs() -> Array[Dictionary]:
 		{"id": "marked_crate", "name": "The marked crate", "where": "in the loaded truck", "kind": "crate",
 			"pos": truck_front, "value": CRATE_VALUE, "light": false, "crate": "Crate0"},
 		{"id": "manifest", "name": "The route manifest", "where": "the control room, upstairs", "kind": "item",
-			"pos": _m(Vector3(9, U + 0.95, -20)), "value": 0, "light": true},
+			"pos": _m(Vector3(9.3, U + 0.95, -20)), "value": 0, "light": true},
 		{"id": "driver_keys", "name": "The driver's keys", "where": "the locker room", "kind": "item",
 			"pos": _m(Vector3(29.5, 0.25, -23)), "value": 0, "light": true},
 		{"id": "gps_tracker", "name": "The GPS tracker", "where": "the gate booth", "kind": "action",
@@ -209,7 +222,7 @@ func _build_perimeter() -> void:
 	var trucks: AlarmedDoor = _add_scripted_obstacle(AlarmedDoorScript.new(), "truck_gate", "TruckGate",
 		Vector3(-9, 1.25, 0), Vector3(4.0, 2.5, 0.2), Color(0.55, 0.5, 0.2))
 	trucks.lock_name = "truck gate"
-	trucks.alarm_text = "The truck gate's alarm went off!"
+	trucks.alarm_text = "Someone barged the truck gate: the door alarm went off!"
 	trucks.smash_text = "Barge the truck gate open (alarm)"
 	var turnstile: KeycardDoor = _add_scripted_obstacle(KeycardDoorScript.new(), "staff_gate", "StaffGate",
 		Vector3(30, 1.25, 0), Vector3(2.0, 2.5, 0.15), Color(0.3, 0.45, 0.35))
@@ -245,9 +258,11 @@ func _build_perimeter() -> void:
 	# Casing: everything inside the fence is private, on every storey.
 	_add_restricted(AABB(Vector3(-44, B - 1.0, -50), Vector3(88, T + 1.3 - (B - 1.0), 50)))
 	# The neighbours' walls round the outside strip: nobody walks off the map.
+	var mark := _nav.get_child_count()
 	_wall_z(-50, -56, 20, false)
 	_wall_z(50, -56, 20, false)
 	_wall_x(-56, -50, 50, false)
+	_paint_from(mark, C_NEIGHBOUR)
 
 
 # --- The yard (storey 0): the booth, the fuel yard, the ramp, the tower ----------------
@@ -258,7 +273,9 @@ func _build_yard() -> void:
 	# Pay phone (#186) on the guard booth.
 	_add_pay_phone(Vector3(2.85, 1.3, -3), false)
 
-	# The fuel yard (west): the pump island under its canopy, the tanker.
+	# The fuel yard (west): the pump island under its canopy, the tanker, on a
+	# pale concrete pad.
+	_floor(Vector3(-32, 0.02, -10), Vector3(14, 0.02, 10), Color(0.5, 0.5, 0.47), "concrete")
 	for x in [-34.0, -30.0]:
 		_box(_nav, "Pump", Vector3(x, 0.8, -10), Vector3(0.8, 1.6, 0.6), Color(0.75, 0.2, 0.15))
 	for x in [-36.5, -27.5]:
@@ -269,9 +286,12 @@ func _build_yard() -> void:
 
 	# The wash bay: an open-fronted shed, the brush gantry inside.
 	_next_building()
+	_floor(Vector3(-36, 0.02, -24), Vector3(12, 0.02, 8), Color(0.55, 0.6, 0.66), "tile")
+	var wash := _nav.get_child_count()
 	_wall_x(-28, -42, -30)
 	_wall_z(-42, -28, -20)
 	_wall_z(-30, -28, -20)
+	_paint_from(wash, C_WASH)
 	for x in [-40.6, -31.4]:
 		_box(_nav, "WashGantry", Vector3(x, 1.6, -24), Vector3(0.4, 3.2, 0.6), C_YELLOW)
 	_visual_box(self, Vector3(-36, 3.1, -24), Vector3(9.6, 0.3, 0.6), C_YELLOW)
@@ -282,8 +302,10 @@ func _build_yard() -> void:
 	# The vehicle ramp (east yard) down to the basement: barriers round its
 	# sides and head, so nobody walks off the edge into it.
 	_add_stairs("VehicleRamp", RAMP[0], RAMP[1], 6.0)
+	var ramp := _nav.get_child_count()
 	_wall_z(22, -16, -4, false, B)
 	_wall_z(28, -16, -4, false, B)
+	_paint_from(ramp, C_RAW)
 	_barrier(Vector3(22, 0, -16), Vector3(22, 0, -4))
 	_barrier(Vector3(28, 0, -16), Vector3(28, 0, -4))
 	_barrier(Vector3(22, 0, -16), Vector3(28, 0, -16))
@@ -294,10 +316,12 @@ func _build_yard() -> void:
 	for p in [Vector3(36.3, 0, -11.7), Vector3(41.7, 0, -11.7), Vector3(41.7, 0, -8.3), Vector3(39.0, 0, -8.3)]:
 		_box(_nav, "TowerPost", p + Vector3(0, (U - 0.2) / 2.0, 0), Vector3(0.3, U - 0.2, 0.3), C_STEEL)
 	_add_stairs("TowerStairs", TOWER_STAIRS[0], TOWER_STAIRS[1], 1.6)
-	_add_railing(Vector3(37.8, U, -8.06), Vector3(42, U, -8.06))
-	_add_railing(Vector3(36.06, U, -12), Vector3(36.06, U, -8))
-	_add_railing(Vector3(36, U, -11.94), Vector3(42, U, -11.94))
-	_add_railing(Vector3(41.94, U, -12), Vector3(41.94, U, -8))
+	# Chest-high barriers, not rails: the deck is 2 m from the fence, and a
+	# running jump over a 1.0 m rail would land outside it.
+	_barrier(Vector3(37.9, U, -8.1), Vector3(41.9, U, -8.1))
+	_barrier(Vector3(36.1, U, -11.9), Vector3(36.1, U, -8.1))
+	_barrier(Vector3(36.1, U, -11.9), Vector3(41.9, U, -11.9))
+	_barrier(Vector3(41.9, U, -11.9), Vector3(41.9, U, -8.1))
 	_visual_box(self, Vector3(39, U + 2.6, -10), Vector3(6.2, 0.15, 4.2), Color(0.45, 0.35, 0.25))  # its canopy
 	for p in [Vector3(36.1, U + 1.3, -11.9), Vector3(41.9, U + 1.3, -11.9), Vector3(41.9, U + 1.3, -8.1)]:
 		_visual_box(self, p, Vector3(0.12, 2.6, 0.12), C_STEEL)
@@ -310,11 +334,17 @@ func _build_garage() -> void:
 	# The bays: open to the yard on the south side (x -16..0). The walls run up
 	# to the roof (a double-height hall), so they don't make a ceiling at the
 	# first storey: the upper half is a building of its own, one storey up.
+	_floor(Vector3(-8, 0.02, -21), Vector3(20, 0.02, 14), Color(0.4, 0.43, 0.42), "concrete")
+	for x in [-17.0, -11.0, -5.0, 1.0]:
+		_visual_box(self, Vector3(x, 0.035, -22), Vector3(0.15, 0.02, 9.6), C_YELLOW)  # bay lines
+	var lower := _nav.get_child_count()
 	_wall_x(-28, -18, 2, false)
 	_wall_z(-18, -28, -14, false)
 	_wall_z(2, -28, -14, false)
 	_wall_x(-14, -18, -16, false)
 	_wall_x(-14, 0, 2, false)
+	_paint_from(lower, C_PLINTH)
+	var upper := _nav.get_child_count()
 	_upper(Vector3(-8, 0, -28), 20.0, true)
 	_upper(Vector3(-18, 0, -21), 14.0, false)
 	_upper(Vector3(-8, 0, -14), 20.0, true)
@@ -323,6 +353,7 @@ func _build_garage() -> void:
 	_upper(Vector3(2, 0, -27.3), 1.4, false)
 	_upper(Vector3(2, 0, -19.4), 10.8, false)
 	_box(_nav, "Lintel", Vector3(2, (U + 2.4 + GARAGE_TOP) / 2.0, -25.7), Vector3(WALL_T, GARAGE_TOP - U - 2.4, 1.8), C_WALL)
+	_paint_from(upper, C_SHED)
 
 	# Three trucks; the variant decides which one carries the shipment.
 	loaded_index = choice("jackpot", 3)
@@ -342,6 +373,19 @@ func _build_garage() -> void:
 	_box(_nav, "Toolboard", Vector3(-17.75, U + 1.4, -26.5), Vector3(0.1, 1.6, 2.0), Color(0.3, 0.32, 0.36))
 	_visual_box(self, Vector3(-8, GARAGE_TOP - 0.4, -21), Vector3(0.3, 0.3, 14), C_YELLOW)  # the gantry crane's rail
 	_visual_box(self, Vector3(-8, GARAGE_TOP - 0.7, -22), Vector3(1.2, 0.5, 1.2), C_YELLOW)  # its hoist
+
+	# The parts store: a one-storey lean-to against the shed's west wall, so the
+	# hall's outline steps down (its door on the fuel yard side, x -20.6..-19).
+	_next_building()
+	var store := _nav.get_child_count()
+	_wall_x(-25, -21.5, -18)
+	_wall_z(-21.5, -25, -17)
+	_wall_x(-17, -21.5, -20.6)
+	_wall_x(-17, -19, -18)
+	_paint_from(store, C_RUST)
+	_furnish(_box(_nav, "PartsShelves", Vector3(-21.0, 1.0, -21.5), Vector3(0.6, 2.0, 5.0), C_PROP), "kit_shelves_stocked")
+	_furnish(_box(_nav, "PartsCrate", Vector3(-18.8, 0.6, -24.0), Vector3(1.2, 1.2, 1.2), C_PROP), "crate")
+	_floor(Vector3(-19.75, 0.02, -21), Vector3(3.5, 0.02, 8), Color(0.35, 0.33, 0.3), "concrete")
 
 
 ## The upper half of a garage wall (from the first storey to the roof) along x
@@ -383,6 +427,7 @@ func _add_truck(i: int, loaded: bool) -> void:
 func _build_office() -> void:
 	# The office and the break room: a second building (its own ceiling).
 	_next_building()
+	var office := _nav.get_child_count()
 	_wall_x(-28, 6, 18)
 	_wall_z(6, -28, -18)
 	_wall_z(18, -28, -18)
@@ -390,6 +435,7 @@ func _build_office() -> void:
 	_wall_x(-18, 9, 18)
 	_wall_z(12, -28, -24)
 	_wall_z(12, -22, -18)
+	_paint_from(office, C_BRICK)
 	# Wall decor (#70's models): a clock in the office, a painting in the break room.
 	_decor("prop_wall_clock", Vector3(6.18, 2.35, -21), Vector3(0.04, 0.45, 0.45))
 	_decor("prop_painting", Vector3(17.82, 1.9, -23), Vector3(0.04, 0.85, 1.3))
@@ -408,6 +454,7 @@ func _build_office() -> void:
 	# The control room upstairs: doors west (the alley landing) and east (the
 	# staff stairs), an open window over the yard, the roof stair to the hatch.
 	var u := U
+	var control := _nav.get_child_count()
 	_slab("ControlFloor", AABB(Vector3(6, u, -28), Vector3(12, 1, 10)))
 	_floor(Vector3(12, u + 0.01, -23), Vector3(12, 0.02, 10), Color(0.32, 0.34, 0.38), "tile")
 	_wall_x(-28, 6, 18, true, u)
@@ -417,13 +464,14 @@ func _build_office() -> void:
 	_wall_x(-18, 16, 18, true, u)
 	_box(_nav, "WindowSill", Vector3(12, u + BARRIER_H / 2.0, -18), Vector3(8, BARRIER_H, WALL_T), C_WALL)
 	_box(_nav, "WindowHead", Vector3(12, u + 2.95, -18), Vector3(8, 1.1, WALL_T), C_WALL)
+	_paint_from(control, C_CREAM)
 	_add_stairs("ControlRoofStairs", CONTROL_ROOF_STAIRS[0], CONTROL_ROOF_STAIRS[1], 1.4)
 	# The landmark: the wall of monitors and the radio desk (the manifest on it).
 	_box(_nav, "MonitorWall", Vector3(8, u + 1.4, -27.6), Vector3(3.6, 1.8, 0.5), Color(0.12, 0.13, 0.16))
 	for i in 6:
 		_visual_box(self, Vector3(6.9 + (i % 3) * 1.1, u + 1.0 + (i / 3) * 0.8, -27.33), Vector3(0.9, 0.6, 0.04), Color(0.3, 0.6, 0.65))
-	_furnish(_box(_nav, "RadioDesk", Vector3(9, u + 0.4, -20), Vector3(2.4, 0.8, 1.0), C_PROP), "kit_bank_desk")
-	_furnish(_add_prop("ControlChair", Vector3(9, u, -21.1), Vector3(0.6, 0.9, 0.6), Color(0.2, 0.2, 0.22), PI), "prop_office_chair")
+	_furnish(_box(_nav, "RadioDesk", Vector3(8.4, u + 0.4, -20), Vector3(2.4, 0.8, 1.0), C_PROP), "kit_bank_desk")
+	_furnish(_add_prop("ControlChair", Vector3(8.4, u, -21.1), Vector3(0.6, 0.9, 0.6), Color(0.2, 0.2, 0.22), PI), "prop_office_chair")
 	_box(_nav, "Lockbox", Vector3(16.8, u + 0.5, -19), Vector3(1.4, 1.0, 1.4), C_STEEL)
 
 
@@ -431,6 +479,7 @@ func _build_office() -> void:
 
 func _build_staff_block() -> void:
 	_next_building()
+	var staff := _nav.get_child_count()
 	_floor(Vector3(33, 0.02, -26), Vector3(18, 0.02, 12), Color(0.38, 0.36, 0.33), "tile")
 	_wall_x(-32, 24, 42)
 	_wall_z(24, -32, -20)
@@ -440,6 +489,7 @@ func _build_staff_block() -> void:
 	_wall_x(-20, 39, 42)
 	_wall_z(33, -32, -27)
 	_wall_z(33, -25, -20)
+	_paint_from(staff, C_TEAL)
 	# The locker room: lockers, a bench, the stairs down to the counting room.
 	_furnish(_box(_nav, "Lockers", Vector3(24.6, 1.0, -24), Vector3(0.6, 2.0, 4.0), C_STEEL), "kit_lockers")
 	_box(_nav, "Bench", Vector3(28, 0.25, -25.5), Vector3(3.0, 0.5, 0.5), C_PROP)
@@ -462,6 +512,7 @@ func _build_basement() -> void:
 	_slab("BasementFloor", AABB(Vector3(20, b, -34), Vector3(22, 1, 18)))
 	roofs.append(AABB(Vector3(20, 0, -34), Vector3(22, 1, 18)))  # the ground is its ceiling
 	_floor_cut(Rect2(20, -34, 22, 18), b, [], C_CONCRETE, "concrete")
+	var basement := _nav.get_child_count()
 	_wall_x(-34, 20, 42, true, b)
 	_wall_z(20, -34, -16, true, b)
 	_wall_z(42, -34, -16, true, b)
@@ -470,6 +521,7 @@ func _build_basement() -> void:
 	_wall_x(-26, 23, 32, true, b)  # ramp bay | counting room: open x 20..23
 	_wall_z(32, -34, -22, true, b)  # | the coin vault: its door z -21.85..-20.15
 	_wall_z(32, -20, -16, true, b)
+	_paint_from(basement, C_RAW)
 	var door_at := Vector3(32, b + 1.5, -21)
 	if vault_lock() == 0:
 		var grille := _add_scripted_obstacle(ChainedGateScript.new(), "coin_cage", "CoinGrille",
@@ -501,8 +553,10 @@ func _build_roofs() -> void:
 	_add_roof("GarageRoof", AABB(Vector3(-18, u, -28), Vector3(20, 1, 14)), [HOLE_GARAGE])
 	_add_roof("OfficeRoof", AABB(Vector3(6, u, -28), Vector3(12, 1, 10)), [HOLE_OFFICE])
 	_slab("RoofBridge", AABB(Vector3(2, T, -28), Vector3(4, 1, 2.4)))
-	_add_railing(Vector3(2, T, -27.94), Vector3(6, T, -27.94))
-	_add_railing(Vector3(2, T, -25.66), Vector3(6, T, -25.66))
+	# Barriers, not rails: nobody hops off the bridge on to the alley landing
+	# (and the catwalk door) to skip the hatch.
+	_barrier(Vector3(2.1, T, -27.9), Vector3(5.9, T, -27.9))
+	_barrier(Vector3(2.1, T, -25.7), Vector3(5.9, T, -25.7))
 	for hole: AABB in [HOLE_GARAGE, HOLE_OFFICE]:
 		var c := hole.get_center()
 		var id := "roof_hatch" if hole == HOLE_GARAGE else "office_hatch"
@@ -686,6 +740,18 @@ func _barrier(from: Vector3, to: Vector3) -> void:
 	var length := absf(to.x - from.x) if along_x else absf(to.z - from.z)
 	var size := Vector3(length + 0.2, BARRIER_H, 0.2) if along_x else Vector3(0.2, BARRIER_H, length + 0.2)
 	_box(_nav, "Barrier", Vector3(c.x, from.y + BARRIER_H / 2.0, c.z), size, C_YELLOW)
+
+
+## Repaint the walls, lintels and window pieces added to the navmesh region
+## since child `from` (a zone's palette; the wall builders all use C_WALL).
+func _paint_from(from: int, color: Color) -> void:
+	for i in range(from, _nav.get_child_count()):
+		var n := _nav.get_child(i)
+		if not (n.name.begins_with("Wall") or n.name.begins_with("Lintel") or n.name.begins_with("Window")):
+			continue
+		for c in n.get_children():
+			if c is MeshInstance3D and (c as MeshInstance3D).mesh is BoxMesh:
+				((c as MeshInstance3D).mesh as BoxMesh).material = _mat(color)
 
 
 ## A camera at `pos` turned to look at `target` (both unmirrored).

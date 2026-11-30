@@ -650,6 +650,7 @@ msgid "Controller"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
+#: scripts/npc/npc_lines.gd
 msgid "Cook"
 msgstr ""
 
@@ -847,6 +848,10 @@ msgstr ""
 msgid "Don't shoot! I'll do it!"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Don't tell the dispatcher I'm out here. He thinks I'm checking the tyres."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Double Agent"
 msgstr ""
@@ -889,6 +894,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Driver"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Drivers eat first. Then the guards. Then me, if there's anything left."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -2031,6 +2040,10 @@ msgstr ""
 msgid "Lights Out"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Lintel"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "Loading bay"
 msgstr ""
@@ -2227,6 +2240,10 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "Mezzanine and the staff stairs"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Mind the floor, I've just mopped it. Twice."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3172,6 +3189,10 @@ msgstr ""
 msgid "Somebody do something!"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Someone barged the truck gate: the door alarm went off!"
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "Someone called the police on a mobile phone!"
 msgstr ""
@@ -3190,6 +3211,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Sound captions"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Soup of the day is soup."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3437,6 +3462,10 @@ msgstr ""
 
 #: scripts/gameplay/weapons.gd
 msgid "Tasing…"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Tea break. Fifteen minutes. I've timed it to the second."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -3778,8 +3807,8 @@ msgstr ""
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr ""
 
-#: scripts/levels/depot_level.gd
-msgid "The truck gate's alarm went off!"
+#: scripts/npc/npc_lines.gd
+msgid "The turnstile wants my card. Every single time. Like it's never met me."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -3944,6 +3973,7 @@ msgid "Trip the safe room lasers."
 msgstr ""
 
 #: scripts/levels/depot_level.gd
+#: scripts/npc/npc_lines.gd
 msgid "Trucker"
 msgstr ""
 
@@ -4184,6 +4214,10 @@ msgstr ""
 msgid "Walking. Walking."
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Wall"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Warning shot"
 msgstr ""
@@ -4265,6 +4299,7 @@ msgstr ""
 msgid "Win with every crew member in the van."
 msgstr ""
 
+#: scripts/levels/depot_level.gd
 #: scripts/ui/settings_menu.gd
 msgid "Window"
 msgstr ""

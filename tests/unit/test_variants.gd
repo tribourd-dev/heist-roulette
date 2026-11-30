@@ -36,7 +36,8 @@ const OWN_CHOICES := {"chemical": [["guards", 2], ["loot", 2], ["dock", 2]],
 	"jewelry": [["guards", 2], ["cases", 3], ["star", 3], ["strongroom", 3], ["posts", 3], ["stair", 2]],
 	"museum": [["guards", 2], ["cases", 3], ["painting", 3], ["stairwell", 2], ["balcony", 2], ["upper", 2], ["crowd", 2]],
 	"mansion": [["guards", 2], ["cases", 3], ["safe", 2], ["balcony", 3], ["party", 2], ["cellar", 2]],
-	"marina": [["guards", 2], ["moored", 2], ["gangway", 2], ["safe", 3], ["deck", 2]]}
+	"marina": [["guards", 2], ["moored", 2], ["gangway", 2], ["safe", 3], ["deck", 2]],
+	"depot": [["guards", 2], ["jackpot", 3], ["fence", 2], ["vault", 2], ["post", 3]]}
 
 
 func _choices() -> Array:

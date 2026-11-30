@@ -125,6 +125,26 @@ func test_depot_mirrored() -> void:
 	await _check_level("depot", 1)
 
 
+## The depot's roving guard on its other posts (#259): the basement and the roofs.
+func _depot_seed(post: int) -> int:
+	for s in range(2, 200, 2):
+		var lvl: DepotLevel = Levels.create("depot")
+		lvl.built_seed = s
+		var ok := lvl.roving_post() == post
+		lvl.free()
+		if ok:
+			return s
+	return -1
+
+
+func test_depot_basement_post() -> void:
+	await _check_level("depot", _depot_seed(1))
+
+
+func test_depot_roof_post() -> void:
+	await _check_level("depot", _depot_seed(2) + 1)
+
+
 func test_chemical() -> void:
 	await _check_level("chemical", 0)
 

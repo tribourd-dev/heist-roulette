@@ -207,7 +207,8 @@ func test_no_jump_or_crawl_past_the_fence_or_a_barrier() -> void:
 	# Marina review lesson: a running jump clears a 1.0 m rail. Here the public
 	# street meets the private compound only at the 2.5 m fence (and its gates);
 	# the ramp's edges and the control room's window are 1.25 m barriers; the
-	# map's edge is a wall. Jumping and crouching capsules, both layouts.
+	# map's edge is a wall; the tower deck and the roof bridge have barriers.
+	# Jumping and crouching capsules, both layouts.
 	for s in [0, 1]:
 		var lvl := _build(s)
 		await wait_physics_frames(2)
@@ -233,6 +234,13 @@ func test_no_jump_or_crawl_past_the_fence_or_a_barrier() -> void:
 				# The control room's open window: a sill nobody jumps.
 				at = _run_and_jump(lvl, Vector3(12, DepotLevel.U, -21), Vector3(0, 0, 1), speed, jump, h)
 				assert_gt(at.y, DepotLevel.U - 0.2, how + ": still in the control room (%s)" % at)
+				# The tower deck, 2 m from the east fence (review finding): nobody jumps out.
+				at = _run_and_jump(lvl, Vector3(39, DepotLevel.U, -10), Vector3(1, 0, 0), speed, jump, h)
+				assert_lt(at.x, 44.0, how + ": not off the tower over the fence (%s)" % at)
+				assert_gt(at.y, DepotLevel.U - 0.2, how + ": still on the deck (%s)" % at)
+				# The plank bridge: nobody hops down on to the alley landing past the hatch.
+				at = _run_and_jump(lvl, Vector3(4, DepotLevel.T, -26.8), Vector3(0, 0, 1), speed, jump, h)
+				assert_gt(at.y, DepotLevel.T - 0.2, how + ": still on the bridge (%s)" % at)
 		_drop(lvl)
 		await wait_physics_frames(2)
 
@@ -278,7 +286,8 @@ func test_the_truck_gate_alarm() -> void:
 	g.request_interact("truck_gate")
 	assert_true(g.open)
 	assert_true(heist.is_alarm(), "barged open: the alarm")
-	assert_eq(heist.alarm_reason, "The truck gate's alarm went off!")
+	assert_eq(heist.alarm_reason, "Someone barged the truck gate: the door alarm went off!")
+	assert_eq(HeistLog.alarm_source(heist.alarm_reason), "door")
 	_drop(heist.level)
 
 

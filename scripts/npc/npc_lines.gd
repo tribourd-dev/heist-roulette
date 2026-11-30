@@ -91,10 +91,12 @@ const CHAT_STAFF := {
 	"valet": ["Keys? Oh. You're not a guest, are you?", "The garage takes a staff card. Mine's right here. I shouldn't have said that.", "I park them. I don't drive them. Mostly."],
 	"waiter": ["Canapé? They're mostly air.", "The kitchen's staff only. So is the cellar. The good stuff's down there.", "Please don't stand on the furniture. Again."],
 	"collector": ["Everything in this house is priceless. I checked.", "The safe room? Only I can open it, and I'm very ticklish about it.", "Do you like my art? I don't, but it's terribly expensive."],
+	"trucker": ["Tea break. Fifteen minutes. I've timed it to the second.", "The turnstile wants my card. Every single time. Like it's never met me.", "Don't tell the dispatcher I'm out here. He thinks I'm checking the tyres."],
+	"cook": ["Soup of the day is soup.", "Drivers eat first. Then the guards. Then me, if there's anything left.", "Mind the floor, I've just mopped it. Twice."],
 	"watchman": ["Shh, it's the good bit. The detective's about to work it out.", "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow.", "Twelve years on this gate. Nothing ever happens. Ever."],
 }
 ## Caption names for staff the barks don't name (translated where shown).
-const SPEAKERS := {"dealer": "Dealer", "clerk": "Clerk", "mechanic": "Mechanic", "watchman": "Watchman", "valet": "Valet", "waiter": "Waiter", "collector": "Collector"}
+const SPEAKERS := {"dealer": "Dealer", "clerk": "Clerk", "mechanic": "Mechanic", "watchman": "Watchman", "valet": "Valet", "waiter": "Waiter", "collector": "Collector", "trucker": "Trucker", "cook": "Cook"}
 ## Anyone you chat with who lets something slip (only with its facts).
 const CHAT_INTEL: Array = [
 	["Between you and me? The shift changes over soon. Don't tell anyone I said that.", "?shift_change"],

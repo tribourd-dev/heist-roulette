@@ -180,8 +180,8 @@ func test_ceilings_per_building() -> void:
 				assert_eq(gaps, 0, "%s: building %s covered (%d of %d points open)" % [id, b, gaps, n])
 		if id == "depot":
 			# #259: the wash bay, the garage (one storey-1 box: a double-height hall),
-			# the office and its control room, the staff block, the basement.
-			assert_eq(lvl.buildings.size(), 6, "wash bay, garage, office x2, staff block, basement")
+			# its parts store, the office and its control room, the staff block, the basement.
+			assert_eq(lvl.buildings.size(), 7, "wash bay, garage, parts store, office x2, staff block, basement")
 			for b in lvl.buildings:
 				for y in [1.0, 5.0]:
 					assert_false(b.has_point(Vector3(4, y, -20)), "the alley between them stays open (y %.0f)" % y)

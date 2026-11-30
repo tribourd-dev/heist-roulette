@@ -637,6 +637,9 @@ msgstr ""
 msgid "Don't shoot! I'll do it!"
 msgstr "Ne tirez pas ! Je vais le faire !"
 
+msgid "Don't tell the dispatcher I'm out here. He thinks I'm checking the tyres."
+msgstr ""
+
 msgid "Double Agent"
 msgstr "Agent double"
 
@@ -669,6 +672,9 @@ msgstr ""
 
 msgid "Driver"
 msgstr "Chauffeur"
+
+msgid "Drivers eat first. Then the guards. Then me, if there's anything left."
+msgstr ""
 
 msgid "Drop a drum somewhere awkward: up the stairs is best."
 msgstr ""
@@ -1530,6 +1536,9 @@ msgstr ""
 msgid "Lights Out"
 msgstr "Lumières éteintes"
 
+msgid "Lintel"
+msgstr ""
+
 msgid "Loading bay"
 msgstr ""
 
@@ -1677,6 +1686,9 @@ msgid "Mezzanine"
 msgstr ""
 
 msgid "Mezzanine and the staff stairs"
+msgstr ""
+
+msgid "Mind the floor, I've just mopped it. Twice."
 msgstr ""
 
 msgid "Mind the oil."
@@ -2385,6 +2397,9 @@ msgstr "Appelez la police !"
 msgid "Somebody do something!"
 msgstr ""
 
+msgid "Someone barged the truck gate: the door alarm went off!"
+msgstr ""
+
 msgid "Someone called the police on a mobile phone!"
 msgstr ""
 
@@ -2399,6 +2414,9 @@ msgstr ""
 
 msgid "Sound captions"
 msgstr "Sous-titres des sons"
+
+msgid "Soup of the day is soup."
+msgstr ""
 
 msgid "Spiritually."
 msgstr ""
@@ -2584,6 +2602,9 @@ msgid "Taser"
 msgstr ""
 
 msgid "Tasing…"
+msgstr ""
+
+msgid "Tea break. Fifteen minutes. I've timed it to the second."
 msgstr ""
 
 msgid "Teller"
@@ -2842,7 +2863,7 @@ msgstr "Le garde d'entraînement vous tourne le dos. Approchez-vous par-derrièr
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr "Le casse d'entraînement, en solo avec des équipiers bots (environ 10 minutes)"
 
-msgid "The truck gate's alarm went off!"
+msgid "The turnstile wants my card. Every single time. Like it's never met me."
 msgstr ""
 
 msgid "The van is right behind you."
@@ -3144,6 +3165,9 @@ msgid "Walk with me."
 msgstr ""
 
 msgid "Walking. Walking."
+msgstr ""
+
+msgid "Wall"
 msgstr ""
 
 msgid "Warning shot"
