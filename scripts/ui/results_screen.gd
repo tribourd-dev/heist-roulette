@@ -11,6 +11,10 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const GREEN := Palette.NORMAL_GOOD
 const RED := Palette.NORMAL_DANGER
+## Space kept clear below the panel (px, before UI scaling).
+const MARGIN := 16.0
+## How far one press of up / down scrolls the body (px).
+const SCROLL_STEP := 60
 
 signal play_again_pressed
 signal leave_pressed
@@ -18,6 +22,10 @@ signal leave_pressed
 var _title: Label
 var _stamp: BustedStamp
 var _body: Label
+## The body scrolls when it's taller than the window allows (a big payout at a
+## large interface size), so the title and buttons always stay on screen.
+var _scroll: ScrollContainer
+var _box: VBoxContainer
 var _play_again: Button
 ## Demo builds only (#89): opens the store page.
 var _wishlist: Button
@@ -33,17 +41,21 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.offset_left = -220
-	box.offset_right = 220
-	box.offset_top = -150
-	box.offset_bottom = 150
+	# A centred column between the captions' band at the top (they dock there
+	# while this is up, K12) and MARGIN off the bottom.
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.anchor_top = 0.0
+	box.anchor_bottom = 1.0
+	box.offset_top = Captions.TOP_BAND_END
+	box.offset_bottom = -MARGIN
+	box.custom_minimum_size.x = 440
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	# Reveal lines can be wider than the box: grow both ways so it stays centred.
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
+	_box = box
 
 	_title = _make_label(34)
 	box.add_child(_title)
@@ -51,7 +63,12 @@ func _ready() -> void:
 	add_child(_stamp)
 	_stamp.anchor = _title
 	_body = _make_label(18)
-	box.add_child(_body)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.add_child(_body)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(_scroll)
+	_scroll.gui_input.connect(_scroll_input)
 
 	_play_again = Button.new()
 	_play_again.text = "Play again"
@@ -76,6 +93,7 @@ func _ready() -> void:
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)
 	box.add_child(leave)
+	resized.connect(_fit_body)
 
 
 ## The demo's wishlist button, or null in the full game (for tests).
@@ -91,6 +109,7 @@ func show_result(success: bool, is_host: bool) -> void:
 	_play_again.visible = is_host
 	_waiting.visible = not is_host
 	show()
+	_fit_body()
 	_stamp.stamp(not success)  # once shown, so it's laid out on the screen
 	UiFocus.focus_first(self)  # gamepad navigation (Phase 10)
 
@@ -124,6 +143,44 @@ func update_body(result_text: String, players: Array) -> void:
 		lines.append("")
 		lines.append_array(format_payout(_payout))
 	_body.text = "\n".join(lines)
+	_fit_body()
+
+
+## Size the body's scroll area: all of the body if it fits, else what's left of
+## the window once the captions' band, the title and the buttons have their room.
+func _fit_body() -> void:
+	if _scroll == null:
+		return
+	var others := 0.0
+	var shown := 0
+	for c in _box.get_children():
+		if c is Control and c.visible:
+			shown += 1
+			if c != _scroll:
+				others += c.get_combined_minimum_size().y
+	others += _box.get_theme_constant("separation") * maxi(0, shown - 1)
+	var room := get_viewport_rect().size.y - Captions.TOP_BAND_END - MARGIN - others
+	var want := _body.get_combined_minimum_size()
+	var h := minf(want.y, maxf(0.0, room))
+	var bar := _scroll.get_v_scroll_bar().get_combined_minimum_size().x + 8.0 if h < want.y else 0.0
+	_scroll.custom_minimum_size = Vector2(want.x + 2.0 * bar, h)  # both sides: the text stays centred
+	# A focus stop only when there's something to scroll (gamepad and keys).
+	_scroll.focus_mode = Control.FOCUS_ALL if h < want.y else Control.FOCUS_NONE
+
+
+## Up / down scroll the focused body; at either end they move focus on as usual.
+func _scroll_input(e: InputEvent) -> void:
+	if not e.is_pressed():
+		return
+	var bar := _scroll.get_v_scroll_bar()
+	var step := SCROLL_STEP
+	if e.is_action("ui_down") and _scroll.scroll_vertical < int(bar.max_value - bar.page):
+		_scroll.scroll_vertical += step
+	elif e.is_action("ui_up") and _scroll.scroll_vertical > 0:
+		_scroll.scroll_vertical -= step
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 ## The payout summary: each line, the total, XP and rank. Pure.
@@ -207,6 +264,16 @@ func _make_label(size: int) -> Label:
 	l.add_theme_constant_override("outline_size", 6)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	return l
+
+
+## The column holding title, body and buttons (for tests).
+func body_box() -> VBoxContainer:
+	return _box
+
+
+## The body's scroll area (for tests).
+func body_scroll() -> ScrollContainer:
+	return _scroll
 
 
 ## The BUSTED stamp (for tests).

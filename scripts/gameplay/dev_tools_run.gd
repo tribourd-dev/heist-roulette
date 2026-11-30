@@ -45,11 +45,11 @@ func _run() -> void:
 	if _heist.level_id == "training":
 		await _run_training()
 		return
-	await _use_tool("lockpicks", "office_door", Vector3(-8, 0.1, -8.6))
+	await _use_tool("lockpicks", "office_door", _lp(Vector3(-8, 0.1, -8.6)))
 	_say("1 lockpicks -> office door: open=%s" % _heist.office_door_open)
-	await _use_tool("laptop", "panel", Vector3(-8, 0.1, -20.5))
+	await _use_tool("laptop", "panel", _lp(Vector3(-8, 0.1, -20.5)))
 	_say("2 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
-	await _use_tool("drill", "vault", Vector3(8, 0.1, -12.8))
+	await _use_tool("drill", "vault", _lp(Vector3(8, 0.1, -12.8)))
 	_say("3 drill -> vault: vault_open=%s state=%s" % [_heist.vault_open, _state()])
 	var drilled: bool = _heist.vault_open
 
@@ -92,18 +92,18 @@ func _run_casino() -> void:
 	var lasers: LaserGrid = _heist.level.get_node("CountLasers")
 	# 1. The cloner, from behind the dealer at the first table (they face north).
 	var cloner = await _fetch("keycard_cloner")
-	await _teleport(Vector3(-12, 0.1, -2.4))
+	await _teleport(_lp(Vector3(-12, 0.1, -2.4)))
 	_heist.get_hostages().request_interact("civ:Dealer1")
 	_say("1 cloner -> dealer: card=%s state=%s" % [cloner.card, _state()])
-	await _teleport(Vector3(5, 0.1, -12.6))
+	await _teleport(_lp(Vector3(5, 0.1, -12.6)))
 	_interact("count_door")
 	_say("2 swipe -> count room: open=%s card=%s" % [obstacles.count_door.open, cloner.card])
-	await _use_tool("laptop", "panel", Vector3(-11.5, 0.1, -22.5))
+	await _use_tool("laptop", "panel", _lp(Vector3(-11.5, 0.1, -22.5)))
 	_say("3 laptop -> panel: cameras_on=%s lasers_live=%s" % [_heist.cameras_on, lasers.is_live()])
 	_heist.request_drop()
-	await _teleport(Vector3(7, 0.1, -20.8))
+	await _teleport(_lp(Vector3(7, 0.1, -20.8)))
 	_heist.request_interact("item:Cart0")
-	await _teleport(Vector3(0, 0.1, 5.5))
+	await _teleport(_lp(Vector3(0, 0.1, 5.5)))
 	await _wait(0.3)
 	_say("4 cart -> van: cash=$%d alarm=%s" % [_heist.cash, _heist.is_alarm()])
 	var quiet: bool = not _heist.is_alarm()
@@ -118,9 +118,9 @@ func _run_casino() -> void:
 	var emp = await _fetch("emp")
 	emp.carried_by = 0
 	emp.thrown_by = 1
-	emp._land(Vector3(9, 0.25, -19))
+	emp._land(_lp(Vector3(9, 0.25, -19)))
 	_say("6 EMP -> lasers: live=%s charges=%d" % [lasers.is_live(), emp.charges])
-	var by_boss := await _keyholder_route(Vector3(2, 0.1, -5.8), [Vector3(6, 0.1, -6), Vector3(8.1, 0.1, -6)],
+	var by_boss := await _keyholder_route(_lp(Vector3(2, 0.1, -5.8)), [_lp(Vector3(6, 0.1, -6)), _lp(Vector3(8.1, 0.1, -6))],
 		func() -> bool: return obstacles.cage_door.open)
 	_say("7 pit boss -> cage: open=%s alarm=%s" % [obstacles.cage_door.open, _heist.alarm_reason])
 	_say("done: quiet cart run=%s, cage opened by pit boss=%s" % [quiet, by_boss])
@@ -132,19 +132,19 @@ func _run_depot() -> void:
 	var lvl: Node = _heist.level
 	var loaded: String = "truck:" + DepotLevel.TRUCK_NAMES[lvl.loaded_index]
 	var empty: String = "truck:" + DepotLevel.TRUCK_NAMES[(lvl.loaded_index + 1) % 3]
-	await _use_tool("bolt_cutters", "gate", Vector3(0, 0.1, 1.2))
+	await _use_tool("bolt_cutters", "gate", _lp(Vector3(0, 0.1, 1.2)))
 	_say("1 bolt cutters -> gate: open=%s" % lvl.obstacles.gate.open)
 	_heist.request_drop()
-	await _teleport(Vector3(7.8, 0.1, -26.5))
+	await _teleport(_lp(Vector3(7.8, 0.1, -26.5)))
 	_interact("dispatch")
 	_say("2 dispatch board: read=%s answer=%s" % [lvl.obstacles.dispatch.open, lvl.obstacles.dispatch.answer])
 	var spot: Vector3 = lvl.obstacles[loaded].global_position
 	await _use_tool("spreader", loaded, Vector3(spot.x, 0.1, spot.z + 1.2))
 	_say("3 spreader -> %s: open=%s alarm=%s" % [loaded, lvl.obstacles[loaded].open, _heist.is_alarm()])
 	_heist.request_drop()
-	await _teleport(Vector3(spot.x - 0.5, 0.1, -21.2))
+	await _teleport(Vector3(spot.x - 0.5 * _sx(), 0.1, -21.2))
 	_heist.request_interact("item:Crate0")
-	await _teleport(Vector3(0, 0.1, 5.5))
+	await _teleport(_lp(Vector3(0, 0.1, 5.5)))
 	await _wait(0.3)
 	_say("4 crate -> van: cash=$%d" % _heist.cash)
 	var quiet: bool = not _heist.is_alarm()
@@ -161,7 +161,7 @@ func _run_depot() -> void:
 			noisy += 1
 	_say("5 drill -> %s (empty): open=%s guards investigating=%d" % [empty, lvl.obstacles[empty].open, noisy])
 	spot = lvl.obstacles[loaded].global_position
-	var by_driver := await _keyholder_route(Vector3(-6, 0.1, -14.8), [Vector3(spot.x + 1.8, 0.1, -17), Vector3(spot.x + 1.8, 0.1, -20.5)],
+	var by_driver := await _keyholder_route(_lp(Vector3(-6, 0.1, -14.8)), [Vector3(spot.x + 1.8 * _sx(), 0.1, -17), Vector3(spot.x + 1.8 * _sx(), 0.1, -20.5)],
 		func() -> bool: return lvl.obstacles[loaded].open)
 	_say("6 driver -> %s: open=%s alarm=%s" % [loaded, lvl.obstacles[loaded].open, _heist.alarm_reason])
 	_say("done: quiet truck run=%s, opened by driver=%s" % [quiet, by_driver])
@@ -171,25 +171,25 @@ func _run_depot() -> void:
 ## a bag to the van, then grab and tie the mannequin.
 func _run_training() -> void:
 	var o: Dictionary = _heist.level.obstacles
-	await _use_tool("lockpicks", "office_door", Vector3(-8, 0.1, -8.8))
+	await _use_tool("lockpicks", "office_door", _lp(Vector3(-8, 0.1, -8.8)))
 	_say("1 lockpicks -> office: open=%s" % _heist.office_door_open)
-	await _use_tool("laptop", "panel", Vector3(-8, 0.1, -18.5))
+	await _use_tool("laptop", "panel", _lp(Vector3(-8, 0.1, -18.5)))
 	_say("2 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
-	await _use_tool("drill", "vault", Vector3(2, 0.1, -13.8))
+	await _use_tool("drill", "vault", _lp(Vector3(2, 0.1, -13.8)))
 	_say("3 drill -> mock vault: open=%s" % _heist.vault_open)
-	await _use_tool("bolt_cutters", "gate", Vector3(5.6, 0.1, -5.8))
+	await _use_tool("bolt_cutters", "gate", _lp(Vector3(5.6, 0.1, -5.8)))
 	_say("4 cutters -> cage: open=%s" % o.gate.open)
 	_heist.request_drop()
-	await _teleport(Vector3(8.5, 0.1, -7.6))
+	await _teleport(_lp(Vector3(8.5, 0.1, -7.6)))
 	_heist.request_interact("item:Pallet0")
-	await _teleport(Vector3(0, 0.1, 5.5))
+	await _teleport(_lp(Vector3(0, 0.1, 5.5)))
 	await _wait(0.3)
 	_say("5 bag -> van: cash=$%d alarm=%s" % [_heist.cash, _heist.is_alarm()])
 	var dummy: Civilian = _heist.get_civilians()[0]
 	var hostages: Hostages = _heist.get_hostages()
 	for g in _heist._guards:  # parked: this step is about the tie, not the guard
 		g.process_mode = Node.PROCESS_MODE_DISABLED
-	await _teleport(dummy.global_position + Vector3(1.2, 0.1, 0))
+	await _teleport(dummy.global_position + _lp(Vector3(1.2, 0.1, 0)))
 	dummy.set_held(2)  # a stand-in teammate holds it; we tie
 	hostages._start(1, "tie_civ:" + dummy.name)
 	await _wait(Hostages.TIE_TIME + 0.4)
@@ -213,23 +213,23 @@ func _fetch(tool: String):
 
 func _run_jewelry() -> void:
 	var obstacles: Dictionary = _heist.level.obstacles
-	await _use_tool("bolt_cutters", "gate", Vector3(0, 0.1, 1.2))
+	await _use_tool("bolt_cutters", "gate", _lp(Vector3(0, 0.1, 1.2)))
 	_say("1 bolt cutters -> gate: open=%s state=%s" % [obstacles.gate.open, _state()])
-	await _use_tool("glass_cutter", "case:0", Vector3(-6, 0.1, -5.8))
+	await _use_tool("glass_cutter", "case:0", _lp(Vector3(-6, 0.1, -5.8)))
 	_heist.request_drop()
-	await _teleport(Vector3(-6, 0.1, -5.9))
+	await _teleport(_lp(Vector3(-6, 0.1, -5.9)))
 	_heist.request_interact("item:Jewel0")
 	var bag = _heist.carried_bag(1)
 	_say("2 glass cutter -> case: open=%s alarm=%s carrying=%s light=%s" % [
 		obstacles["case:0"].open, _heist.is_alarm(), bag != null, bag != null and bag.light])
-	await _teleport(Vector3(0, 0.1, 5.5))
+	await _teleport(_lp(Vector3(0, 0.1, 5.5)))
 	await _wait(0.3)
 	_say("2b at the van: cash=$%d" % _heist.cash)
-	await _use_tool("lockpicks", "office_door", Vector3(5, 0.1, -10.8))
+	await _use_tool("lockpicks", "office_door", _lp(Vector3(5, 0.1, -10.8)))
 	_say("3 lockpicks -> office door: open=%s" % _heist.office_door_open)
-	await _use_tool("laptop", "panel", Vector3(3, 0.1, -16.5))
+	await _use_tool("laptop", "panel", _lp(Vector3(3, 0.1, -16.5)))
 	_say("4 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
-	await _use_tool("drill", "safe", Vector3(8, 0.1, -15.8))
+	await _use_tool("drill", "safe", _lp(Vector3(8, 0.1, -15.8)))
 	_say("5 drill -> safe: open=%s state=%s" % [obstacles.safe.open, _state()])
 	var drilled: bool = obstacles.safe.open
 
@@ -240,12 +240,12 @@ func _run_jewelry() -> void:
 	_say("6 restart: gate=%s case0=%s safe=%s Jewel0 locked=%s" % [
 		obstacles.gate.open, obstacles["case:0"].open, obstacles.safe.open, _heist.level.bags[0].locked])
 
-	var by_manager := await _keyholder_route(Vector3(6.5, 0.1, -13.4), [Vector3(8, 0.1, -16.2)],
+	var by_manager := await _keyholder_route(_lp(Vector3(6.5, 0.1, -13.4)), [_lp(Vector3(8, 0.1, -16.2))],
 		func() -> bool: return obstacles.safe.open)
 	_say("7 manager -> safe: open=%s alarm=%s" % [obstacles.safe.open, _heist.alarm_reason])
 	if _heist.carried_item(1) != null:
 		_heist.request_drop()
-	await _teleport(Vector3(0, 0.1, -6.3))
+	await _teleport(_lp(Vector3(0, 0.1, -6.3)))
 	_interact("case:1")
 	_say("8 smash case: open=%s state=%s" % [obstacles["case:1"].open, _state()])
 	_say("done: safe opened by drill=%s, by manager=%s" % [drilled, by_manager])
@@ -277,11 +277,11 @@ func _teller_route() -> bool:
 	for g in _heist._guards:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
 	var teller: Node3D = _heist.get_teller()
-	await _teleport(Vector3(0, 0.1, -8.9))
+	await _teleport(_lp(Vector3(0, 0.1, -8.9)))
 	teller.request_action_start("grab", 0)
 	await _wait(teller.GRAB_TIME + 0.2)
 	_say("5a grabbed: escorted_by=%d state=%s" % [teller.escorted_by, _state()])
-	for p in [Vector3(7, 0.1, -8.9), Vector3(7, 0.1, -11.0), Vector3(8, 0.1, -13.1)]:
+	for p in [_lp(Vector3(7, 0.1, -8.9)), _lp(Vector3(7, 0.1, -11.0)), _lp(Vector3(8, 0.1, -13.1))]:
 		await _walk_to(p)
 	await _wait(0.5)
 	_say("5b at the vault: teller %.1f m from the door, opening=%.2f" % [
@@ -319,3 +319,14 @@ func _state() -> String:
 
 func _say(text: String) -> void:
 	print("[dev-tools] " + text)
+
+
+## A point given in the original layout's coordinates, in this layout: x flips
+## on mirrored (odd) seeds, like the level script's own `_m()`.
+func _lp(v: Vector3) -> Vector3:
+	return Vector3(-v.x, v.y, v.z) if _heist.level.mirrored else v
+
+
+## +1, or -1 on a mirrored layout: for x offsets from something already placed.
+func _sx() -> float:
+	return -1.0 if _heist.level.mirrored else 1.0
