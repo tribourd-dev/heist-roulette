@@ -77,7 +77,7 @@ func test_solids_clear_spawns_van_and_rack() -> void:
 		var zone: AABB = HeistScript.VAN_ZONE
 		var zr := Rect2(zone.position.x, zone.position.z, zone.size.x, zone.size.z).grow(r + PLAYER_R)
 		assert_false(zr.has_point(Vector2(p.x, p.z)), "the van zone is clear of %s" % p)
-		var rack := Rect2(-3.6, 5.0, 1.8, 5.0).grow(1.0 + r)
+		var rack := HeistScript.rack_rect().grow_individual(1.2 + r, 1.0 + r, 1.0 + r, 1.0 + r)  # 1.2 m west: the far row's side
 		assert_false(rack.has_point(Vector2(p.x, p.z)), "the tool rack is clear of %s" % p)
 
 

@@ -38,12 +38,19 @@ const EMP_TIME := 20.0
 const SMOKE_RADIUS := 5.0
 const SMOKE_TIME := 15.0
 ## The tool rack: a low table along the van's left side, by the back doors.
-const RACK_X := -2.0
-const RACK_Z0 := 5.4
-const RACK_STEP := 0.6
+## Two rows of RACK_PER_ROW: the near row (RACK_X) by the aisle beside the van,
+## the far row on a step RACK_TIER higher, so it can be aimed at over the near
+## row from the aisle (or square-on from the west). A middle row could only be
+## aimed at past a full row's pick-up spheres (#259 had three).
+const RACK_X := -2.6
+const RACK_Z0 := 5.35
+const RACK_STEP := 0.5
 const RACK_TOP := 0.75
-const RACK_PER_ROW := 6
-const RACK_ROW_GAP := 0.7
+const RACK_PER_ROW := 7
+const RACK_ROW_GAP := 0.8
+const RACK_TIER := 0.45
+## The van's left side (level.gd builds it 2.4 m wide at x 0).
+const VAN_LEFT_X := -1.2
 
 const POLICE_TIME := 90.0
 const INTERACT_RANGE := 3.5
@@ -568,6 +575,29 @@ func get_tools() -> Array:
 func carried_tool(peer: int) -> String:
 	var item = carried_item(peer)
 	return item.tool_id if item != null and item in _tools else ""
+
+
+## The middle of the aisle between the rack's near row and the van's left side
+## (level.gd's van: x -1.2..1.2), where a player stands for a near-row tool.
+static func rack_aisle_x() -> float:
+	return (RACK_X + 0.3 + VAN_LEFT_X) / 2.0
+
+
+## How many rows the rack has (RACK_PER_ROW tools each).
+static func rack_rows() -> int:
+	return ceili(VAN_TOOLS.size() / float(RACK_PER_ROW))
+
+
+## The rack table's footprint on the ground (x, z), for layout checks.
+static func rack_rect() -> Rect2:
+	var w := 0.6 + RACK_ROW_GAP * (rack_rows() - 1)
+	return Rect2(RACK_X + 0.3 - w, RACK_Z0 - RACK_STEP / 2.0, w, RACK_STEP * RACK_PER_ROW)
+
+
+## Where tool `i` of VAN_TOOLS sits on the rack (the far row on its step).
+static func rack_slot(i: int) -> Vector3:
+	var row := i / RACK_PER_ROW
+	return Vector3(RACK_X - RACK_ROW_GAP * row, RACK_TOP + RACK_TIER * row + 0.2, RACK_Z0 + RACK_STEP * (i % RACK_PER_ROW))
 
 
 func in_van_zone(pos: Vector3) -> bool:
@@ -1731,32 +1761,41 @@ func _build_shared() -> void:
 
 	# The tool rack: a low table along the van's left side, by the back doors.
 	# (Inside the van body the tools couldn't be targeted.)
-	# Rows of RACK_PER_ROW (three since the thermal charge, #259), so every tool stays within reach of the van zone.
-	var rows := ceili(VAN_TOOLS.size() / float(RACK_PER_ROW))
-	var rack_len := RACK_STEP * RACK_PER_ROW
-	var rack_center_z := RACK_Z0 + RACK_STEP * (RACK_PER_ROW - 1) / 2.0
+	# Two rows of RACK_PER_ROW (rack_rect: x -3.7..-2.3), leaving a 1.1 m aisle to
+	# the van (x -1.2); the far row stands on a step (RACK_TIER), aimable over the near one.
+	var foot := rack_rect()
 	var rack := StaticBody3D.new()
 	rack.name = "ToolRack"
-	rack.position = Vector3(RACK_X - RACK_ROW_GAP * (rows - 1) / 2.0, RACK_TOP / 2.0, rack_center_z)
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(0.6 + RACK_ROW_GAP * (rows - 1), RACK_TOP, rack_len)
-	shape.shape = box
-	rack.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = box.size
+	rack.position = Vector3(foot.get_center().x, RACK_TOP / 2.0, foot.get_center().y)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.3, 0.3, 0.33)
-	bm.material = mat
-	mesh.mesh = bm
-	rack.add_child(mesh)
+	_rack_box(rack, Vector3.ZERO, Vector3(foot.size.x, RACK_TOP, foot.size.y), mat)
+	for row in range(1, rack_rows()):
+		var x := RACK_X - RACK_ROW_GAP * row - rack.position.x
+		_rack_box(rack, Vector3(x, RACK_TOP / 2.0 + RACK_TIER * row / 2.0, 0), Vector3(0.6, RACK_TIER * row, foot.size.y), mat)
 	add_child(rack)
 	for i in VAN_TOOLS.size():
 		var t = ToolScript.new()
 		t.name = "Tool_" + VAN_TOOLS[i]
 		t.heist = self
 		t.tool_id = VAN_TOOLS[i]
-		t.position = Vector3(RACK_X - RACK_ROW_GAP * (i / RACK_PER_ROW), RACK_TOP + 0.2, RACK_Z0 + RACK_STEP * (i % RACK_PER_ROW))
+		t.position = rack_slot(i)
 		add_child(t)
 		_tools.append(t)
+
+
+## One solid box of the tool rack (the table, or a row's step), with its mesh.
+func _rack_box(rack: StaticBody3D, at: Vector3, size: Vector3, mat: Material) -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = at
+	rack.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	bm.material = mat
+	mesh.mesh = bm
+	mesh.position = at
+	rack.add_child(mesh)

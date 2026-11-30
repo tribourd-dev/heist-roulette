@@ -85,7 +85,13 @@ msgstr ""
 msgid "A guard caught someone snooping!"
 msgstr ""
 
-msgid "A guard found someone tied up!"
+msgid "A guard found someone napping on the floor and called it in!"
+msgstr ""
+
+msgid "A guard found someone surrendering to nobody in particular and called it in!"
+msgstr ""
+
+msgid "A guard found someone tied up like a parcel and called it in!"
 msgstr ""
 
 msgid "A guard spotted the burning lock!"
@@ -1107,8 +1113,14 @@ msgstr ""
 msgid "Hands up! Can I watch, though?"
 msgstr ""
 
+msgid "Hands up? Who said hands up? I didn't say hands up."
+msgstr ""
+
 msgid "Hands where I can see them!"
 msgstr "Mãos onde eu possa ver!"
+
+msgid "Hang on, is that a knot? Hang on!"
+msgstr ""
 
 msgid "Harbourmaster"
 msgstr ""
@@ -1173,6 +1185,9 @@ msgstr ""
 
 msgid "Hey, you!"
 msgstr "Ei, você!"
+
+msgid "Hey... buddy? Are you napping on the job?"
+msgstr ""
 
 msgid "High"
 msgstr ""
@@ -1406,6 +1421,12 @@ msgid "Is that a robbery?!"
 msgstr "Isso é um assalto?!"
 
 msgid "Is the shift change still on tonight?"
+msgstr ""
+
+msgid "Is this a hold-up or a yoga class?"
+msgstr ""
+
+msgid "Is this a team-building thing? Nobody told me about a team-building thing."
 msgstr ""
 
 msgid "Is this floor clean? Doesn't matter!"
@@ -3082,6 +3103,9 @@ msgstr ""
 msgid "UPSTAIRS — the manager's safe, the tape room"
 msgstr ""
 
+msgid "Uh, you alright down there?"
+msgstr ""
+
 msgid "Umbrella"
 msgstr ""
 
@@ -3271,8 +3295,17 @@ msgstr ""
 msgid "White"
 msgstr "Branco"
 
+msgid "Who are you surrendering to? ...Oh. Oh no."
+msgstr ""
+
+msgid "Who wrapped you up like a birthday present?"
+msgstr ""
+
 msgid "Who's there?"
 msgstr "Quem está aí?"
+
+msgid "Why is everyone lying down? Is this a drill?"
+msgstr ""
 
 msgid "Win as crew on Hard."
 msgstr "Vença com a equipe no Difícil."

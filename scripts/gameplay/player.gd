@@ -40,6 +40,9 @@ const ADS_SPEED := 0.55
 
 ## For the HUD (local player only).
 var interact_prompt := ""
+## Local player only: the interact id under the crosshair ("" = nothing). The
+## van rack's tools show their name label only while aimed at (tool_item.gd).
+var aim_target := ""
 var interact_progress := 0.0
 ## The lockpick gauge while stopped at a pin (#228): {needle, lo, hi} in 0..1, or {}.
 var interact_gauge := {}
@@ -755,6 +758,7 @@ func _physics_process(delta: float) -> void:
 ## Looks at whatever is under the crosshair and handles "hold E".
 func _update_interaction(delta: float, controls_active: bool) -> void:
 	_hold_tool = ""  # set again below only while a normal hold with a "tool" offer runs
+	aim_target = ""
 	interact_prompt = ""
 	interact_progress = 0.0
 	interact_gauge = {}
@@ -796,6 +800,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		# targets cameras 3 m up).
 		target = first_aim_target(get_tree().get_nodes_in_group("interaction_providers"),
 			name.to_int(), from, -_camera.global_basis.z)
+	aim_target = target
 
 	_update_take(delta, target)
 	_update_takedown(target)

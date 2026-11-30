@@ -42,6 +42,11 @@ const GUARD_INTEL: Array = [
 ## (Guard.CONFIRM_TIME): the crew, or a customer wandering into a staff area.
 const GUARD_WARN: Array = ["Hey! You — stop right there!", "Hey! Don't move!", "Freeze! Stay where you are!"]
 const GUARD_WARN_TRESPASS: Array = ["Sir, you can't be back here!", "Excuse me! Staff only!", "Hey, this area's off limits!"]
+## A guard who finds someone out cold, tied up or with their hands up says so before he calls it in
+## (Guard.BODY_TIME, then the warning): the crew's window to drag them away.
+const GUARD_WARN_OUT_COLD: Array = ["Hey... buddy? Are you napping on the job?", "Why is everyone lying down? Is this a drill?", "Uh, you alright down there?"]
+const GUARD_WARN_TIED: Array = ["Who wrapped you up like a birthday present?", "Hang on, is that a knot? Hang on!", "Is this a team-building thing? Nobody told me about a team-building thing."]
+const GUARD_WARN_HANDS_UP: Array = ["Who are you surrendering to? ...Oh. Oh no.", "Is this a hold-up or a yoga class?", "Hands up? Who said hands up? I didn't say hands up."]
 
 ## Two customers standing about.
 const CIVILIAN_CHATS: Array = [
