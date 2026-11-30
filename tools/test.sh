@@ -4,6 +4,8 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 GODOT_BIN="$(godot_bin)"
+# Networked unit tests host on this checkout's own port (tests read HR_TEST_PORT).
+export HR_TEST_PORT="${HR_TEST_PORT:-$(check_port 2)}"
 
 # Import first so class_name scripts and GUT's own classes are registered.
 godot_import "$GODOT_BIN"

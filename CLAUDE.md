@@ -54,6 +54,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 - **Git LFS** is required for `assets/` (`tools/setup.sh` sets it up). Without it, assets are pointer files and `test_assets.gd` fails with a hint.
 - Godot binary: `source tools/lib.sh; godot_bin` (or set `GODOT=/path/to/godot`).
 - **New git worktree?** Run `tools/setup.sh` in it first. `.godot-bin` and the `.godot/` import cache are per checkout. It finds the installed Godot (no download) and takes seconds.
+- **Parallel checks:** each checkout's smoke test, session check, networked unit tests and playtests use their own ports (`check_port` in `tools/lib.sh`, derived from the checkout's path), so two worktrees can run `tools/check.sh` at once. `HR_PORT=N` pins the base port.
 - **Never** use `godot --check-only` to verify scripts. It skips autoloads and falsely reports `Identifier not found: Network`. Use `tools/check.sh` or a headless run.
 
 Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --log --quit-after=10`:

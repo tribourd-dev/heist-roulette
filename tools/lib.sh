@@ -81,3 +81,20 @@ _run_with_timeout_portable() {
 	wait "$watchdog" 2>/dev/null
 	return "$rc"
 }
+
+# check_port [OFFSET]: a port for this checkout's headless checks. Two worktrees
+# running tools/check.sh at once used to fight over 7777 ("Couldn't create an
+# ENet host"). HR_PORT pins the base; otherwise it comes from the checkout's
+# path: one of 400 blocks of 40 ports in 20000-35999. Smoke = +0, session = +1,
+# unit tests = +2, playtest scenarios = +10 up.
+check_port() {
+	local base
+	if [[ -n "${HR_PORT:-}" ]]; then
+		base="$HR_PORT"
+	else
+		local sum
+		sum="$(printf '%s' "$REPO_ROOT" | cksum | cut -d' ' -f1)"
+		base=$((20000 + (sum % 400) * 40))
+	fi
+	echo $((base + ${1:-0}))
+}
