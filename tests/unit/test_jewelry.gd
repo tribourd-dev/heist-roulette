@@ -64,7 +64,8 @@ func test_jewelry_is_registered_after_the_bank() -> void:
 
 
 func test_jewelry_brief_and_tasks() -> void:
-	assert_eq(heist.brief().slice(1), JewelryLevel.BRIEF, "after the job's line (#227)")
+	assert_eq(heist.brief().slice(1, 1 + JewelryLevel.BRIEF.size()), JewelryLevel.BRIEF, "after the job's line (#227)")
+	assert_eq(heist.brief().slice(1 + JewelryLevel.BRIEF.size()), heist.level.ways_in(), "then the ways in (#259)")
 	for line in JewelryLevel.BRIEF:
 		for id in Tools.DEFS:
 			assert_false(Tools.name_of(id).to_lower() in line.to_lower(), "'%s' names a tool" % line)
@@ -81,7 +82,8 @@ func test_cases_safe_and_bags() -> void:
 	assert_true(heist.level.obstacles.has("safe"))
 	assert_true(heist.level.obstacles.has("panel"), "the generic laptop panel")
 	assert_true(heist.level.obstacles.has("office_door"), "the generic locked door")
-	assert_eq(heist.level.bags.filter(func(b): return b.name != "JobItem").size(), 8, "6 case bags + 2 in the safe (plus the job's item, #227)")
+	assert_eq(heist.level.bags.filter(func(b): return b.name != "JobItem").size(), 13,
+		"6 case bags + 2 in the safe + 2 in the workshop + 3 in the strongroom (plus the job's item, #227)")
 
 
 # --- The gate ---------------------------------------------------------------------
@@ -99,7 +101,7 @@ func test_gate_cutters_quiet() -> void:
 	gate.request_interact("gate")
 	assert_true(gate.open)
 	assert_eq(_investigating(), [])
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["gate_cut", {"by": _id()}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["gate_cut", {"by": _id(), "gate": "gate"}])
 
 
 func test_gate_force_makes_noise() -> void:
@@ -115,7 +117,7 @@ func test_gate_force_makes_noise() -> void:
 	gate.request_interact("gate")
 	assert_true(gate.open)
 	assert_eq(_investigating().size(), 1)
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["gate_forced", {"by": _id()}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["gate_forced", {"by": _id(), "gate": "gate"}])
 	assert_false(heist.is_alarm(), "noise, not the alarm")
 
 

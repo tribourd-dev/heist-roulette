@@ -186,6 +186,9 @@ msgstr ""
 msgid "BASEMENT — deposit boxes under the vault"
 msgstr ""
 
+msgid "BASEMENT — the strongroom: the best pieces"
+msgstr ""
+
 msgid "BEFORE YOU START"
 msgstr "AVANT DE COMMENCER"
 
@@ -194,6 +197,9 @@ msgstr ""
 
 msgid "Back"
 msgstr "Retour"
+
+msgid "Back gate to the cases"
+msgstr ""
 
 msgid "Bags are in the vault. {drop} drops one if a guard is coming."
 msgstr ""
@@ -500,6 +506,9 @@ msgstr "Couper la chaîne"
 msgid "Cut the glass"
 msgstr "Découper le verre"
 
+msgid "Cut the hatch's padlock"
+msgstr ""
+
 msgid "Cut the phone line"
 msgstr ""
 
@@ -748,6 +757,9 @@ msgstr "First National Bank"
 msgid "First Score"
 msgstr "Premier coup"
 
+msgid "Fitwell & Sons, Tailors"
+msgstr ""
+
 msgid "Floor. Got it."
 msgstr ""
 
@@ -771,6 +783,9 @@ msgstr ""
 
 msgid "Force the gate (loud)"
 msgstr "Forcer la grille (bruyant)"
+
+msgid "Force the hatch (loud)"
+msgstr ""
 
 msgid "Fox"
 msgstr "Renard"
@@ -1624,6 +1639,9 @@ msgstr ""
 msgid "NEGOTIATOR: release a hostage out the front (%d s), or they move in early"
 msgstr ""
 
+msgid "NEXT DOOR — a tailor's, one thin wall from the stock room"
+msgstr ""
+
 msgid "Navy"
 msgstr "Marine"
 
@@ -2023,6 +2041,9 @@ msgstr "Lire le tableau de répartition"
 msgid "Read the dispatch board."
 msgstr "Lisez le tableau de répartition."
 
+msgid "Rear-lane cellar hatch"
+msgstr ""
+
 msgid "Refresh friends' games"
 msgstr "Actualiser les parties des amis"
 
@@ -2054,6 +2075,9 @@ msgstr ""
 msgid "Roof"
 msgstr ""
 
+msgid "Roof hatch to the strongroom"
+msgstr ""
+
 msgid "Roof skylight"
 msgstr ""
 
@@ -2075,8 +2099,8 @@ msgstr "LE SABOTEUR GAGNE"
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
-msgid "SAFE — in the manager's office"
-msgstr "COFFRE-FORT — dans le bureau du gérant"
+msgid "SAFE — in the back office, keyed door"
+msgstr ""
 
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
 msgstr ""
@@ -2232,6 +2256,9 @@ msgstr ""
 msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
 msgstr ""
 
+msgid "Smash-and-grab"
+msgstr ""
+
 msgid "Smoke grenade"
 msgstr "Fumigène"
 
@@ -2373,6 +2400,9 @@ msgid "TRUCKS — three, one loaded"
 msgstr "CAMIONS — trois, un seul chargé"
 
 msgid "Table limits are posted. So are the guards."
+msgstr ""
+
+msgid "Tailor"
 msgstr ""
 
 msgid "Take a loot bag from a teammate."
@@ -2740,6 +2770,9 @@ msgstr ""
 msgid "Through the cafe"
 msgstr ""
 
+msgid "Through the tailor's"
+msgstr ""
+
 msgid "Throw a bag of loot."
 msgstr "Lancez un sac de butin."
 
@@ -2814,6 +2847,9 @@ msgstr "Vous ligotez %s…"
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
 msgstr ""
 
+msgid "UPSTAIRS — the manager's office, the cutting workshop"
+msgstr ""
+
 msgid "UPSTAIRS — the manager's safe, the tape room"
 msgstr ""
 
@@ -2859,6 +2895,9 @@ msgstr "Détacher demande une personne, 5 secondes."
 
 msgid "Untying…"
 msgstr "Vous détachez…"
+
+msgid "Upstairs on a borrowed badge"
+msgstr ""
 
 msgid "Use 3 different tools during the heist."
 msgstr "Utilisez 3 outils différents pendant le casse."
@@ -3189,6 +3228,12 @@ msgstr ""
 msgid "in the loaded truck"
 msgstr "dans le fourgon chargé"
 
+msgid "landing door"
+msgstr ""
+
+msgid "lane door"
+msgstr ""
+
 msgid "lane gate"
 msgstr ""
 
@@ -3202,8 +3247,8 @@ msgstr "butin ($%s)"
 msgid "manager"
 msgstr "gérant"
 
-msgid "manager's office"
-msgstr "bureau du gérant"
+msgid "manager's door"
+msgstr ""
 
 msgid "mannequin"
 msgstr "mannequin"
@@ -3272,9 +3317,6 @@ msgstr "casiers de la salle du personnel"
 msgid "stairwell"
 msgstr ""
 
-msgid "stock room"
-msgstr "réserve"
-
 msgid "strongroom"
 msgstr ""
 
@@ -3282,6 +3324,9 @@ msgid "teller"
 msgstr "guichetier"
 
 msgid "the basement deposit annex"
+msgstr ""
+
+msgid "the basement strongroom"
 msgstr ""
 
 msgid "the gate booth"
@@ -3312,6 +3357,9 @@ msgid "vault"
 msgstr "la chambre forte"
 
 msgid "wine cellar"
+msgstr ""
+
+msgid "workshop door"
 msgstr ""
 
 msgid "yard gate"

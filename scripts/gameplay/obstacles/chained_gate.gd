@@ -19,11 +19,11 @@ func _use(peer: int) -> void:
 	if heist.carried_tool(peer) == "bolt_cutters":
 		how = "gate_cut"
 		print("[heist] gate chain cut")
-		heist.heist_event.emit("gate_cut", {"by": peer})
+		heist.heist_event.emit("gate_cut", {"by": peer, "gate": interact_id})
 	else:
 		how = "gate_forced"
 		print("[heist] gate forced open")
-		heist.heist_event.emit("gate_forced", {"by": peer})
+		heist.heist_event.emit("gate_forced", {"by": peer, "gate": interact_id})
 		heist.make_noise(global_position, NOISE_RADIUS)
 	_open()
 

@@ -186,6 +186,9 @@ msgstr ""
 msgid "BASEMENT — deposit boxes under the vault"
 msgstr ""
 
+msgid "BASEMENT — the strongroom: the best pieces"
+msgstr ""
+
 msgid "BEFORE YOU START"
 msgstr "开始之前"
 
@@ -194,6 +197,9 @@ msgstr ""
 
 msgid "Back"
 msgstr "返回"
+
+msgid "Back gate to the cases"
+msgstr ""
 
 msgid "Bags are in the vault. {drop} drops one if a guard is coming."
 msgstr ""
@@ -500,6 +506,9 @@ msgstr "剪断锁链"
 msgid "Cut the glass"
 msgstr "切开玻璃"
 
+msgid "Cut the hatch's padlock"
+msgstr ""
+
 msgid "Cut the phone line"
 msgstr ""
 
@@ -748,6 +757,9 @@ msgstr "First National Bank"
 msgid "First Score"
 msgstr "第一票"
 
+msgid "Fitwell & Sons, Tailors"
+msgstr ""
+
 msgid "Floor. Got it."
 msgstr ""
 
@@ -771,6 +783,9 @@ msgstr ""
 
 msgid "Force the gate (loud)"
 msgstr "强行开大门（很吵）"
+
+msgid "Force the hatch (loud)"
+msgstr ""
 
 msgid "Fox"
 msgstr "狐狸"
@@ -1624,6 +1639,9 @@ msgstr ""
 msgid "NEGOTIATOR: release a hostage out the front (%d s), or they move in early"
 msgstr ""
 
+msgid "NEXT DOOR — a tailor's, one thin wall from the stock room"
+msgstr ""
+
 msgid "Navy"
 msgstr "海军蓝"
 
@@ -2023,6 +2041,9 @@ msgstr "阅读调度板"
 msgid "Read the dispatch board."
 msgstr "阅读调度板。"
 
+msgid "Rear-lane cellar hatch"
+msgstr ""
+
 msgid "Refresh friends' games"
 msgstr "刷新好友的游戏"
 
@@ -2054,6 +2075,9 @@ msgstr ""
 msgid "Roof"
 msgstr ""
 
+msgid "Roof hatch to the strongroom"
+msgstr ""
+
 msgid "Roof skylight"
 msgstr ""
 
@@ -2075,8 +2099,8 @@ msgstr "内鬼获胜"
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
-msgid "SAFE — in the manager's office"
-msgstr "保险箱——在经理办公室里"
+msgid "SAFE — in the back office, keyed door"
+msgstr ""
 
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
 msgstr ""
@@ -2232,6 +2256,9 @@ msgstr ""
 msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
 msgstr ""
 
+msgid "Smash-and-grab"
+msgstr ""
+
 msgid "Smoke grenade"
 msgstr "烟雾弹"
 
@@ -2373,6 +2400,9 @@ msgid "TRUCKS — three, one loaded"
 msgstr "卡车——三辆，一辆装了货"
 
 msgid "Table limits are posted. So are the guards."
+msgstr ""
+
+msgid "Tailor"
 msgstr ""
 
 msgid "Take a loot bag from a teammate."
@@ -2740,6 +2770,9 @@ msgstr ""
 msgid "Through the cafe"
 msgstr ""
 
+msgid "Through the tailor's"
+msgstr ""
+
 msgid "Throw a bag of loot."
 msgstr "扔出一袋赃物。"
 
@@ -2814,6 +2847,9 @@ msgstr "正在捆绑 %s…"
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
 msgstr ""
 
+msgid "UPSTAIRS — the manager's office, the cutting workshop"
+msgstr ""
+
 msgid "UPSTAIRS — the manager's safe, the tape room"
 msgstr ""
 
@@ -2859,6 +2895,9 @@ msgstr "松绑只需一个人，5 秒。"
 
 msgid "Untying…"
 msgstr "正在松绑…"
+
+msgid "Upstairs on a borrowed badge"
+msgstr ""
 
 msgid "Use 3 different tools during the heist."
 msgstr "行动中使用 3 种不同的工具。"
@@ -3189,6 +3228,12 @@ msgstr ""
 msgid "in the loaded truck"
 msgstr "装满的运钞车里"
 
+msgid "landing door"
+msgstr ""
+
+msgid "lane door"
+msgstr ""
+
 msgid "lane gate"
 msgstr ""
 
@@ -3202,8 +3247,8 @@ msgstr "赃物（$%s）"
 msgid "manager"
 msgstr "经理"
 
-msgid "manager's office"
-msgstr "经理办公室"
+msgid "manager's door"
+msgstr ""
 
 msgid "mannequin"
 msgstr "人体模型"
@@ -3272,9 +3317,6 @@ msgstr "员工室储物柜"
 msgid "stairwell"
 msgstr ""
 
-msgid "stock room"
-msgstr "储藏室"
-
 msgid "strongroom"
 msgstr ""
 
@@ -3282,6 +3324,9 @@ msgid "teller"
 msgstr "柜员"
 
 msgid "the basement deposit annex"
+msgstr ""
+
+msgid "the basement strongroom"
 msgstr ""
 
 msgid "the gate booth"
@@ -3312,6 +3357,9 @@ msgid "vault"
 msgstr "金库"
 
 msgid "wine cellar"
+msgstr ""
+
+msgid "workshop door"
 msgstr ""
 
 msgid "yard gate"

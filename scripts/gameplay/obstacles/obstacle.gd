@@ -60,7 +60,7 @@ func request_interact(target: String) -> void:
 	var p: Node3D = heist.get_player(sender) if heist else null
 	if p == null or info.is_empty() or info.get("info_only", false):
 		return
-	if not Storey.near(p.global_position, global_position, INTERACT_RANGE + 1.0):
+	if not _in_range(p.global_position):
 		return
 	if not heist.hold_ok(sender, target, float(info.get("time", 0.0))):
 		return  # the hold wasn't really held (K15)
@@ -77,6 +77,12 @@ func _offer(_peer: int) -> Dictionary:
 ## Host: `peer` finished the interaction (already checked).
 func _use(_peer: int) -> void:
 	pass
+
+
+## Host: is a player standing at `pos` (feet) close enough to use it? On its
+## floor and within reach (a hatch between floors widens this).
+func _in_range(pos: Vector3) -> bool:
+	return Storey.near(pos, global_position, INTERACT_RANGE + 1.0)
 
 
 ## Host: open it and unlock what it guarded.
