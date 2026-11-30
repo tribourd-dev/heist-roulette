@@ -1,0 +1,239 @@
+extends GutTest
+## First National Bank as the multi-storey reference map (#259 rev. 2): a
+## basement, the street-level bank, an executive floor over a mezzanine, and
+## the roof. Each floor has its floor, its casing rules and its NPC budget;
+## floors link in two or more places (guards can follow); the ways in and the
+## jobs spread over the storeys; seed 0 is the reference layout and other seeds
+## vary it.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const DOWN := BankLevel.DOWN
+const UP := BankLevel.UP
+const TOP := BankLevel.TOP
+
+
+func _build(layout_seed: int, difficulty := "") -> Level:
+	var h: Node = HeistScript.new()
+	h.layout_seed = layout_seed
+	if difficulty != "":
+		h.difficulty = difficulty
+	add_child_autofree(h)
+	h.players_root = Node3D.new()
+	add_child_autofree(h.players_root)
+	h._swap_level("bank")
+	for g in h.get_guards():
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c in h.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	return h.level
+
+
+func _free(lvl: Level) -> void:
+	lvl.heist.get_parent().remove_child(lvl.heist)
+	lvl.heist.free()
+
+
+func _floor_under(lvl: Level, p: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, 3.0, 0), 1)
+	var hit := lvl.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.position.y if not hit.is_empty() else -INF
+
+
+func test_four_storeys_each_have_a_floor() -> void:
+	var lvl := _build(0)
+	await wait_physics_frames(2)
+	var spots := {"the boiler room": Vector3(16, DOWN, -21), "the service corridor": Vector3(8, DOWN, -12),
+		"the deposit annex": Vector3(8, DOWN, -16), "the hall": Vector3(0, 0, -3),
+		"the mezzanine's east wing": Vector3(12, UP, -5), "the manager's office": Vector3(7, UP, -16.5),
+		"the roof": Vector3(8, TOP, -12), "the alley stairs' top landing": Vector3(16.5, TOP, -19.5)}
+	for what: String in spots:
+		var p: Vector3 = spots[what]
+		assert_almost_eq(_floor_under(lvl, p), p.y, 0.05, what)
+	assert_lt(_floor_under(lvl, Vector3(0, UP, -4)), UP - 1.0, "the atrium is open to the hall")
+	assert_lt(_floor_under(lvl, Vector3(11, UP, -11)), UP - 1.0, "the light-well drops to the antechamber")
+	assert_almost_eq(lvl.lowest_floor(), DOWN, 0.01, "the basement is the lowest floor")
+	_free(lvl)
+
+
+func test_casing_areas_on_every_floor() -> void:
+	var lvl := _build(0)
+	assert_false(lvl.is_restricted(Vector3(0, 0, -3)), "the hall is public")
+	assert_false(lvl.is_restricted(Vector3(12, UP, -5)), "so is the mezzanine")
+	assert_false(lvl.is_restricted(Vector3(-13.8, UP, -8.8)), "even over the janitor's closet")
+	assert_true(lvl.is_restricted(Vector3(-13.8, 0, -8.8)), "the closet itself isn't")
+	assert_true(lvl.is_restricted(Vector3(0.45, UP, -12)), "the offices behind the staff door")
+	assert_true(lvl.is_restricted(Vector3(12, UP + 1.2, -21.35)), "even standing on the manager's safe")
+	assert_true(lvl.is_restricted(Vector3(BankLevel.ROOF_FLIGHT_X, 5.5, -16.6)), "and half-way up the roof flight")
+	assert_true(lvl.is_restricted(Vector3(8, DOWN, -12)), "the basement")
+	assert_true(lvl.is_restricted(Vector3(6, TOP, -12)), "the roof")
+	assert_true(lvl.is_restricted(Vector3(16.5, TOP, -19.5)), "the alley stairs' top")
+	_free(lvl)
+
+
+func test_npcs_stay_within_budget() -> void:
+	# Rigged bodies cost ~14k triangles each: at most 12 NPCs, even on Hard with
+	# the extra guard and a variant's alley or basement guard.
+	var most := 0
+	for s in range(0, 16):
+		var lvl := _build(s, "hard")
+		var n: int = lvl.guards.size() + lvl.civilians.size() + (1 if lvl.keyholder != null else 0)
+		most = maxi(most, n)
+		assert_lte(n, 12, "seed %d: %d NPCs" % [s, n])
+		_free(lvl)
+	assert_eq(most, 12, "the budget is used, not exceeded")
+
+
+func test_seed_zero_is_the_reference_layout() -> void:
+	var lvl := _build(0)
+	var bank := lvl as BankLevel
+	assert_eq(bank.skylight_at, Vector3(-10.5, UP, -16), "the skylight over the records room")
+	assert_false(lvl.obstacles.has("exec_door"), "the staff door upstairs stands open")
+	assert_true(lvl.obstacles.has("roof_door"), "the roof door is locked")
+	assert_null(lvl.find_child("GuardAlley", false, false))
+	assert_null(lvl.find_child("GuardBasement", false, false))
+	var upper: Node3D = lvl.find_child("GuardUpper", false, false)
+	assert_almost_eq(upper.position.y, UP, 0.01, "a guard patrols the executive floor")
+	assert_lt(upper.position.z, -10.0, "in the offices, not on the mezzanine")
+	_free(lvl)
+
+
+func test_layouts_vary_the_floors() -> void:
+	var skylights := {}
+	var exec := {}
+	var roof_door := {}
+	var back := {}
+	var upper := {}
+	for s in range(1, 25):
+		var lvl := _build(s)
+		skylights[(lvl as BankLevel).skylight_at] = true
+		exec[lvl.obstacles.has("exec_door")] = true
+		roof_door[lvl.obstacles.has("roof_door")] = true
+		var g := "basement" if lvl.find_child("GuardBasement", false, false) else ("alley" if lvl.find_child("GuardAlley", false, false) else "none")
+		back[g] = true
+		upper[lvl.find_child("GuardUpper", false, false).position.z < -10.0] = true
+		_free(lvl)
+	assert_eq(skylights.size(), 2, "the skylight opens over the records room or the manager's office")
+	assert_eq(exec.size(), 2, "the staff door is open or locked")
+	assert_eq(roof_door.size(), 2, "the roof door is locked or propped open")
+	assert_eq(back.size(), 3, "no back guard, one in the alley, or one in the basement")
+	assert_eq(upper.size(), 2, "the upstairs guard walks the offices or the mezzanine")
+
+
+func test_ways_in_and_jobs_span_the_storeys() -> void:
+	var lvl: Level = Levels.create("bank")
+	var storeys := {}
+	for a in lvl.approaches():
+		for item in a.path:
+			storeys[Storey.of(ApproachCheck.point_of(item).y)] = true
+	assert_eq(storeys.keys().size(), 4, "the ways in use the basement, the street level, upstairs and the roof")
+	var job_floors := {}
+	for j in lvl.jobs():
+		job_floors[Storey.of(j.pos.y - 0.3)] = true
+	assert_gte(job_floors.size(), 3, "the job is spread over the floors")
+	lvl.free()
+
+
+## A guard's path from `from` to `to` on the navmesh: does it get there (same floor, close)?
+func _walks(lvl: Level, from: Vector3, to: Vector3) -> bool:
+	var map: RID = lvl.get_world_3d().navigation_map
+	var path := NavigationServer3D.map_get_path(map, NavigationServer3D.map_get_closest_point(map, from), to, true)
+	if path.is_empty():
+		return false
+	var end: Vector3 = path[path.size() - 1]
+	return Vector2(end.x - to.x, end.z - to.z).length() < 1.0 and absf(end.y - to.y) < 1.0
+
+
+func _rebaked(lvl: Level) -> bool:
+	var map: RID = lvl.get_world_3d().navigation_map
+	var it0 := NavigationServer3D.map_get_iteration_id(map)
+	for i in 180:
+		await get_tree().physics_frame
+		if NavigationServer3D.map_get_iteration_id(map) > it0 and NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, 3)).distance_to(Vector3(0, 0, 3)) < 1.0:
+			return true
+	return false
+
+
+## The first layout seed from `from` whose options match `want` ({name: [count, option]}).
+func _seed_with(want: Dictionary, from := 2) -> int:
+	var probe := BankLevel.new()
+	var s := from
+	while true:
+		probe.built_seed = s
+		var ok := true
+		for n: String in want:
+			ok = ok and probe.choice(n, want[n][0]) == want[n][1]
+		if ok:
+			break
+		s += 1
+	probe.free()
+	return s
+
+
+func test_floors_link_in_two_places() -> void:
+	# Guards can reach every floor from the street; take one link away and
+	# there's still another (loops, not corridors). On a layout where every
+	# door on the second routes stands open (the navmesh ignores doors).
+	var s := _seed_with({"exec": [2, 0], "roof_door": [3, 2]})
+	var lvl := _build(s)
+	assert_false(lvl.obstacles.has("roof_door") or lvl.obstacles.has("exec_door"), "seed %d: no doors on the way" % s)
+	assert_true(await _rebaked(lvl), "the navmesh is up")
+	var street := Vector3(0, 0, 3)
+	var targets := {"basement": lvl._m(Vector3(8, DOWN, -12)), "upstairs": lvl._m(Vector3(5, UP, -12.6)), "roof": lvl._m(Vector3(6, TOP, -10))}
+	for what: String in targets:
+		assert_true(_walks(lvl, street, targets[what]), "a guard reaches the %s" % what)
+	for pair in [["StaffStairsDown", "basement"], ["GrandStairs", "upstairs"], ["StaffStairsUp", "upstairs"], ["AlleyStairs2", "roof"]]:
+		var stairs: Node = lvl.find_child(pair[0], true, false)
+		stairs.get_parent().remove_child(stairs)
+		lvl._nav.bake_navigation_mesh(false)
+		assert_true(await _rebaked(lvl), "rebaked without %s" % pair[0])
+		assert_true(_walks(lvl, street, targets[pair[1]]), "without %s, still a way to the %s" % [pair[0], pair[1]])
+		lvl._nav.add_child(stairs)
+		lvl._nav.bake_navigation_mesh(false)
+		await _rebaked(lvl)
+	_free(lvl)
+
+
+func test_the_hatch_comes_up_inside_the_vault() -> void:
+	var lvl := _build(0)
+	var plug: Node3D = lvl.obstacles["vault_floor"]
+	assert_true(plug is DrillWall, "a thin plug the drill cuts")
+	assert_almost_eq(plug.global_position.y, DOWN + Level.WALL_H / 2.0, 0.01, "in the basement")
+	var top: Vector3 = ApproachCheck.point_of(lvl.approaches().filter(func(a): return a.id == "utility")[0].path.back())
+	assert_true(top.x > 3 and top.x < 13 and top.z > -22 and top.z < -14 and absf(top.y) < 0.1,
+		"the utility way in ends in the vault (%s), not at its door" % top)
+	_free(lvl)
+
+
+func test_every_variant_of_the_ways_in_is_walkable() -> void:
+	# approaches() follows the layout: the skylight over the manager's office,
+	# the locked staff door. Both, plain and mirrored.
+	for from in [2, 3]:
+		var s: int = from
+		while true:
+			s = _seed_with({"skylight": [2, 1], "exec": [2, 1]}, s)
+			if s % 2 == from % 2:
+				break
+			s += 1
+		var lvl := _build(s)
+		assert_eq((lvl as BankLevel).skylight_at.x, 12.0, "seed %d: over the manager's office" % s)
+		await wait_physics_frames(2)
+		for a in lvl.approaches():
+			if a.id == "mezzanine":
+				assert_has(a.gates, "exec_door", "the locked staff door is a gate")
+			ApproachCheck.open_gates(lvl, a, true)
+			await wait_physics_frames(1)
+			assert_eq(ApproachCheck.blocked_leg(lvl, a), -1, "seed %d: %s" % [s, a.id])
+			ApproachCheck.open_gates(lvl, a, false)
+			await wait_physics_frames(1)
+		_free(lvl)
+		await wait_physics_frames(2)
+
+
+func test_drilling_the_vault_floor_opens_the_vault() -> void:
+	var lvl := _build(0)
+	assert_false(lvl.heist.vault_open)
+	lvl.heist.heist_event.emit("wall_drilled", {"by": 1, "wall": "cafe_wall"})
+	assert_false(lvl.heist.vault_open, "not the cafe's wall")
+	lvl.heist.heist_event.emit("wall_drilled", {"by": 1, "wall": "vault_floor"})
+	assert_true(lvl.heist.vault_open, "in through the floor: the door opens from inside")
+	_free(lvl)

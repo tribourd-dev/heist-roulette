@@ -103,8 +103,8 @@ func _weapons_part() -> void:
 	_say("8 warning shot: alarm=%s" % _heist.alarm_reason)
 	var chaser: Node3D = null
 	for other in _heist.level.guards:
-		if not other.is_out():
-			chaser = other
+		if not other.is_out() and Storey.same(other.global_position, Vector3.ZERO):
+			chaser = other  # on the street-level floor, where the shot was
 	await _fetch("taser")
 	# 3 m away, on a side with a clear line to him (he may be chasing along a wall).
 	var spot := chaser.global_position + Vector3(0, 0.1, 3)
@@ -120,10 +120,12 @@ func _weapons_part() -> void:
 		civ.surrendered, g.is_down(), _heist.is_alarm(), chaser.is_down(), chaser.down_left])
 
 
-## The guard nearest the middle of the hall.
+## The guard nearest the middle of the hall (on its floor: not one upstairs).
 func _hall_guard() -> Node3D:
 	var best: Node3D = null
 	for g in _heist.level.guards:
+		if not Storey.same(g.global_position, Vector3(0, 0, -5)):
+			continue
 		if best == null or _flat(g.global_position, Vector3(0, 0, -5)) < _flat(best.global_position, Vector3(0, 0, -5)):
 			best = g
 	return best

@@ -137,6 +137,7 @@ func test_the_brief_lists_the_ways_in() -> void:
 	assert_eq(lines.size(), 1)
 	assert_string_contains(lines[0], "Roof skylight")
 	assert_string_contains(lines[0], "Loading dock")
+	assert_string_contains(lines[0], "Mezzanine")
 
 
 func test_guards_can_follow_through_the_new_doors() -> void:
