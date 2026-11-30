@@ -250,6 +250,10 @@ msgstr ""
 msgid "BASEMENT — the coin vault, down the vehicle ramp"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "BASEMENT — the reserve: the house's own chips"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "BASEMENT — the strongroom: the best pieces"
 msgstr ""
@@ -279,6 +283,7 @@ msgstr ""
 msgid "Bags are in the vault. {drop} drops one if a guard is coming."
 msgstr ""
 
+#: scripts/levels/casino_level.gd
 #: scripts/levels/marina_level.gd
 msgid "Balcony"
 msgstr ""
@@ -443,7 +448,7 @@ msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
-msgid "COUNT ROOM — keycard, then lasers"
+msgid "COUNT ROOM — keycard, then lasers; a skylight above"
 msgstr ""
 
 #: scripts/ui/role_card.gd
@@ -621,6 +626,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Complete a loyal objective."
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "Confiscated"
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -1016,7 +1025,7 @@ msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
-msgid "FLOOR — crowded and watched"
+msgid "FLOOR — crowded and watched from the balcony"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -1153,6 +1162,10 @@ msgstr ""
 
 #: scripts/levels/mansion_level.gd
 msgid "Front doors, through the party"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "Front doors: straight for the cage"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1366,6 +1379,10 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "H"
+msgstr ""
+
 #: scripts/gameplay/hand_truck.gd
 msgid "HAND TRUCK"
 msgstr ""
@@ -1519,6 +1536,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "High"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "High roller: the salon's private stair"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -1936,6 +1957,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Kick the skylight in instead of cutting it: it's loud."
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "Kitchen loading door"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2608,6 +2633,10 @@ msgstr ""
 msgid "Pack mule"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "Parking deck to the count room skylight"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
 msgstr ""
@@ -2898,8 +2927,8 @@ msgid "Rodriguez says he heard footsteps last week."
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+#: scripts/levels/casino_level.gd
 #: scripts/levels/chemical_level.gd
-#: scripts/levels/jewelry_level.gd
 msgid "Roof"
 msgstr ""
 
@@ -2970,7 +2999,7 @@ msgid "STAFF — a manager who knows the safe"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
-msgid "STAFF — a pit boss with access"
+msgid "STAFF — a pit boss with access; the dealers and the valet carry cards"
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -3472,6 +3501,10 @@ msgstr ""
 msgid "Teller"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "Terrace"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "Thanks for playing the Heist Roulette demo!"
 msgstr ""
@@ -3523,6 +3556,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "The Golden Ace"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "The Golden Ace Hotel"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -4030,6 +4067,10 @@ msgstr ""
 msgid "UPSTAIRS — the control room, a catwalk over the bays, a guard tower"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "UPSTAIRS — the high-roller salon, right over the cage"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "UPSTAIRS — the manager's office, the cutting workshop"
 msgstr ""
@@ -4135,9 +4176,14 @@ msgstr ""
 msgid "VAULT — thermal-locked door"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
 #: scripts/levels/mansion_level.gd
 #: scripts/npc/npc_lines.gd
 msgid "Valet"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "Valet garage to the reserve"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -4228,6 +4274,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Waste the taser's charges."
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "Watch"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -4493,10 +4543,6 @@ msgstr ""
 msgid "cage"
 msgstr ""
 
-#: scripts/levels/casino_level.gd
-msgid "cash cage"
-msgstr ""
-
 #: scripts/ui/results_screen.gd
 msgid "caught"
 msgstr ""
@@ -4565,6 +4611,10 @@ msgstr ""
 msgid "garage"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "garage door"
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "garage key cabinet"
 msgstr ""
@@ -4579,6 +4629,10 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "in the loaded truck"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "kitchen door"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -4681,6 +4735,10 @@ msgstr ""
 msgid "registrar"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "reserve"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "roof door"
 msgstr ""
@@ -4693,16 +4751,16 @@ msgstr ""
 msgid "safe room"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "salon"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "salon door"
 msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "sculpture hall"
-msgstr ""
-
-#: scripts/levels/casino_level.gd
-msgid "security office"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -4720,10 +4778,6 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "staff gate"
-msgstr ""
-
-#: scripts/levels/casino_level.gd
-msgid "staff room lockers"
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -4755,6 +4809,14 @@ msgstr ""
 msgid "the gate booth"
 msgstr ""
 
+#: scripts/levels/casino_level.gd
+msgid "the helipad, on the roof"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "the high-roller salon, upstairs"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "the locker room"
 msgstr ""
@@ -4774,6 +4836,10 @@ msgstr ""
 
 #: scripts/gameplay/planning.gd
 msgid "the pay phone starts cut"
+msgstr ""
+
+#: scripts/levels/casino_level.gd
+msgid "the reserve, in the basement"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
