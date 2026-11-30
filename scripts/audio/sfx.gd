@@ -6,8 +6,10 @@ extends Node
 ## The host hears every `heist_event`, looks the kind up in EVENTS, and tells
 ## every peer to play that sound: at the player or NPC it happened to (3D, on
 ## the World bus), or everywhere (the alarm). Sounds come from
-## assets/audio/shared/sfx_<sound>.ogg|.wav when that file exists; until then a
-## short generated placeholder tone plays, so every event is audible already.
+## assets/audio/shared/sfx_<sound>.ogg|.wav (every event sound has a file since
+## 2026-11-30, and test_sfx asks a new sound id for its file in the same PR; a
+## short generated placeholder tone covers it during local work). An event done quietly (data `silent: true`, or `loud: false`)
+## plays the same sound softer and only up close (QUIET_RANGE).
 ##
 ## No sound depends on anyone's role, and the alarm sound doesn't depend on its
 ## reason or who caused it.
@@ -43,16 +45,16 @@ const EVENTS := {
 	"emp_used": {"sound": "emp_blast", "at": "by"},
 	"freed": {"sound": "cuffs_off", "at": "id"},
 	"gate_cut": {"sound": "bolt_cut", "at": "by"},
-	# Big maps (#259): placeholders until the audio pass (ASSET_MANIFEST).
+	# Big maps (#259).
 	"vent_opened": {"sound": "vent_unscrew", "at": "by"},
 	# Warnings before an alarm (playtest 2026-11-29): the guard's shout is its line;
-	# cameras beep. Placeholders until the audio pass.
+	# cameras beep.
 	"guard_warning": {"sound": "", "at": ""},
 	"camera_warning": {"sound": "camera_beep", "at": "camera"},
 	"skylight_cut": {"sound": "glass_cut", "at": "by"},
 	"skylight_smashed": {"sound": "glass_smash", "at": "by"},
 	"wall_drilled": {"sound": "drill_breakthrough", "at": "by"},
-	# Desert Chemical Supply (#259): placeholders until the audio pass (ASSET_MANIFEST).
+	# Desert Chemical Supply (#259).
 	"thermal_charge_lit": {"sound": "thermal_fuse", "at": "by"},
 	"rollup_burned": {"sound": "thermal_burnout", "at": "spot"},  # at the door, not whoever lit it
 	"rollup_drilled": {"sound": "drill_breakthrough", "at": "by"},
@@ -105,6 +107,9 @@ const EVENTS := {
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
 const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}
 const DEFAULT_RANGE := 25.0
+## A quiet action (a silent takedown, a quiet line cut): heard this far, this much softer.
+const QUIET_RANGE := 6.0
+const QUIET_DB := -4.0
 const SOUND_DIR := "res://assets/audio/shared/"
 
 var _heist: Node
@@ -157,6 +162,12 @@ static func placeholder(sound: String) -> AudioStreamWAV:
 	return w
 
 
+## True when the event says it was done quietly: `silent: true` (takedowns) or
+## `loud: false` (the pay phone's line cut).
+static func is_quiet(data: Dictionary) -> bool:
+	return data.get("silent", false) == true or data.get("loud", true) == false
+
+
 # --- Host: events -> every peer --------------------------------------------------------
 
 func _on_heist_event(kind: String, data: Dictionary) -> void:
@@ -167,9 +178,9 @@ func _on_heist_event(kind: String, data: Dictionary) -> void:
 		return
 	var pos = _position(e.at, data)
 	if pos == null:
-		play.rpc(e.sound, Vector3.ZERO, false)
+		play.rpc(e.sound, Vector3.ZERO, false, is_quiet(data))
 	else:
-		play.rpc(e.sound, pos, true)
+		play.rpc(e.sound, pos, true, is_quiet(data))
 
 
 func _position(at: String, data: Dictionary):
@@ -187,12 +198,12 @@ func _position(at: String, data: Dictionary):
 # --- Every peer: play ---------------------------------------------------------------------
 
 @rpc("authority", "call_local", "reliable")
-func play(sound: String, pos: Vector3, positional: bool) -> void:
+func play(sound: String, pos: Vector3, positional: bool, quiet := false) -> void:
 	var stream := _stream(sound)
 	var player: Node
 	if positional:
 		var p3 := AudioStreamPlayer3D.new()
-		p3.max_distance = RANGES.get(sound, DEFAULT_RANGE)
+		p3.max_distance = QUIET_RANGE if quiet else RANGES.get(sound, DEFAULT_RANGE)
 		p3.bus = "World"
 		p3.stream = stream
 		add_child(p3)
@@ -204,8 +215,13 @@ func play(sound: String, pos: Vector3, positional: bool) -> void:
 		p.stream = stream
 		add_child(p)
 		player = p
+	if quiet:
+		player.volume_db = QUIET_DB
 	player.finished.connect(player.queue_free)
 	player.play()
+	if Network.dev_log_positions:  # --log: which file each event played (real-run checks)
+		var f := file_for(sound)
+		print("[sfx] %s %s %.2fs%s" % [sound, f.get_file() if f != "" else "placeholder", stream.get_length(), " quiet" if quiet else ""])
 
 
 func _stream(sound: String) -> AudioStream:

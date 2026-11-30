@@ -82,3 +82,30 @@ func _scripts(dir: String) -> Array[String]:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_scripts(dir.path_join(d)))
 	return out
+
+
+## Every event sound ships as a file (since 2026-11-30: Kenney CC0 and Stable Audio 3,
+## docs/audio-credits.md), so none falls back to a placeholder blip. A new sound id
+## needs its file in the same PR.
+func test_every_event_sound_ships_as_a_file() -> void:
+	var missing: Array[String] = []
+	for k: String in SfxScript.EVENTS:
+		var s: String = SfxScript.EVENTS[k].sound
+		if s == "" or s in missing:
+			continue
+		var f := SfxScript.file_for(s)
+		if f == "":
+			missing.append(s)
+		else:
+			var stream: AudioStream = load(f)
+			assert_gt(stream.get_length(), 0.01, "%s isn't empty" % s)
+	assert_eq(missing, [] as Array[String], "add assets/audio/shared/sfx_<id>.ogg for these")
+
+
+func test_quiet_actions_play_quietly() -> void:
+	assert_true(SfxScript.is_quiet({"by": 1, "target": "Guard", "silent": true}), "silent takedown")
+	assert_false(SfxScript.is_quiet({"by": 1, "target": "Guard", "silent": false}), "brute takedown")
+	assert_true(SfxScript.is_quiet({"by": 1, "loud": false}), "quiet line cut")
+	assert_false(SfxScript.is_quiet({"by": 1, "loud": true}), "ripped line")
+	assert_false(SfxScript.is_quiet({"by": 1}), "most events")
+	assert_lt(SfxScript.QUIET_RANGE, SfxScript.DEFAULT_RANGE)
