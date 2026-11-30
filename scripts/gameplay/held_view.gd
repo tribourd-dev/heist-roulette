@@ -58,6 +58,11 @@ const KICK_RECOVER := 14.0
 const RELEASE_TIME := 0.18
 ## The use jiggle: metres of shake while holding E on something.
 const USE_SHAKE := 0.004
+## The release motions: a drop sinks out of view; a throw pushes a little and
+## flicks forward (degrees), staying inside the capsule.
+const DROP_MOVE := Vector3(0.0, -0.16, 0.02)
+const THROW_MOVE := Vector3(0.0, 0.02, -0.06)
+const THROW_TURN := 35.0
 
 var heist: Node
 var peer := 0
@@ -240,10 +245,12 @@ static func use_shake(t: float) -> Vector3:
 	return Vector3(sin(t * 41.0), cos(t * 33.0) * 0.6, sin(t * 27.0) * 0.8) * USE_SHAKE
 
 
-## Was what we held just thrown by us (still flying), not dropped?
+## Was what we held just thrown (not dropped)? Straight from "carried by us" to
+## "flying" can only be our throw (launch() sets both at once); `flying` is
+## synced, `thrown_by` is host-only, so this works on clients too.
 func _thrown() -> bool:
 	var item = _item_ref.get_ref() if _item_ref != null else null
-	return item != null and bool(item.get("flying")) and int(item.get("thrown_by")) == peer
+	return item != null and bool(item.get("flying"))
 
 
 ## Lose the item with a motion instead of a cut: a copy of the item and the hands
@@ -260,6 +267,13 @@ func _release(thrown: bool) -> void:
 			var copy := n.duplicate() as Node3D
 			ghost.add_child(copy)
 	var tw := ghost.create_tween()
-	var to := ghost.position + (Vector3(0.0, 0.06, -0.25) if thrown else Vector3(0.0, -0.16, 0.02))
-	tw.tween_property(ghost, "position", to, RELEASE_TIME).set_ease(Tween.EASE_IN)
+	if thrown:
+		# A short push and a forward flick (a turn, not a long move): it stays
+		# inside the capsule and off the crosshair.
+		tw.set_parallel(true)
+		tw.tween_property(ghost, "position", ghost.position + THROW_MOVE, RELEASE_TIME).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ghost, "rotation_degrees", Vector3(-THROW_TURN, 0.0, 0.0), RELEASE_TIME)
+		tw.set_parallel(false)
+	else:
+		tw.tween_property(ghost, "position", ghost.position + DROP_MOVE, RELEASE_TIME).set_ease(Tween.EASE_IN)
 	tw.tween_callback(ghost.queue_free)

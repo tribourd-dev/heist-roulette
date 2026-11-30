@@ -81,23 +81,46 @@ func test_a_gun_gets_its_support_hand_when_aimed() -> void:
 
 
 func test_hands_stay_in_view_and_clear_of_the_crosshair() -> void:
-	for id: String in ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer", "keycard_cloner",
-			"spreader", "emp", "smoke", "pistol", "taser", "bag", "crate", "cash_box"]:
-		var it := _carry(id)
-		for g: Node3D in [_view.hands.right, _view.hands.left]:
-			if not g.visible:
-				continue
-			var model: Node3D = g.get_node("Model")
-			var b := ItemModels.bounds(model)
-			var to_cam: Transform3D = _view.transform * g.transform * model.transform
-			var nearest := INF
-			for i in 8:
-				var p: Vector3 = to_cam * b.get_endpoint(i)
-				assert_lt(p.length(), CAPSULE_RADIUS, "%s %s corner %d inside the capsule" % [id, g.name, i])
-				assert_lt(p.z, -0.05, "%s %s in front of the near plane" % [id, g.name])
-				nearest = minf(nearest, rad_to_deg(atan2(Vector2(p.x, p.y).length(), -p.z)))
-			assert_gt(nearest, 6.0, "%s %s stays clear of the crosshair" % [id, g.name])
-		it.free()
+	for fov: float in [60.0, 80.0, 110.0]:
+		_cam.fov = fov
+		for spec: String in ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer", "keycard_cloner",
+				"spreader", "emp", "smoke", "pistol", "pistol:aim", "taser", "bag", "crate", "cash_box"]:
+			var it := _carry(spec.get_slice(":", 0))
+			if spec.ends_with(":aim"):
+				_view.aiming = true
+				for i in 10:
+					_view._process(0.05)
+			for g: Node3D in [_view.hands.right, _view.hands.left]:
+				if g.visible:
+					_assert_clear(g, _view.transform * g.transform, "%s @%d %s" % [spec, fov, g.name])
+			_view.aiming = false
+			it.free()
+
+
+## Every corner of glove `g` (placed by `to_view`, in camera space): inside the
+## capsule, in front of the near plane, clear of the crosshair.
+func _assert_clear(g: Node3D, to_cam: Transform3D, what: String) -> void:
+	var model: Node3D = g.get_node("Model")
+	var b := ItemModels.bounds(model)
+	var t := to_cam * model.transform
+	var nearest := INF
+	for i in 8:
+		var p: Vector3 = t * b.get_endpoint(i)
+		assert_lt(p.length(), CAPSULE_RADIUS, "%s corner %d inside the capsule" % [what, i])
+		assert_lt(p.z, -0.05, "%s in front of the near plane" % what)
+		nearest = minf(nearest, rad_to_deg(atan2(Vector2(p.x, p.y).length(), -p.z)))
+	assert_gt(nearest, 6.0, "%s stays clear of the crosshair" % what)
+
+
+func test_the_left_glove_is_a_lit_mirror_image() -> void:
+	var left := _view.hands.left
+	var right := _view.hands.right
+	assert_lt(left.transform.basis.determinant(), 0.0, "mirrored")
+	assert_gt(right.transform.basis.determinant(), 0.0)
+	for mi: MeshInstance3D in left.find_children("*", "MeshInstance3D", true, false):
+		var mat := mi.material_override as BaseMaterial3D
+		assert_eq(mat.cull_mode, BaseMaterial3D.CULL_BACK,
+			"Godot flips mirrored winding itself: culling front faces would draw it inside out")
 
 
 func test_hands_follow_the_item() -> void:
@@ -141,8 +164,7 @@ func test_a_drop_lowers_the_hands_out_of_view() -> void:
 
 func test_a_throw_flicks_forward() -> void:
 	var it := _carry("emp")
-	it.set("flying", true)
-	it.set("thrown_by", 1)
+	it.set("flying", true)  # as a client sees it: thrown_by is host-only, flying is synced
 	_heist.item = null
 	_view._process(0.016)
 	var ghost := _cam.get_node_or_null("Release") as Node3D
@@ -153,3 +175,17 @@ func test_a_throw_flicks_forward() -> void:
 	await wait_seconds(HeldView.RELEASE_TIME * 0.6)
 	if is_instance_valid(ghost):
 		assert_lt(ghost.position.z, start.z, "thrown: it flicks forward")
+		assert_lt(ghost.rotation_degrees.x, -1.0, "with a forward turn")
+	it.free()
+
+
+func test_the_throw_stays_inside_the_capsule() -> void:
+	# The throw's end pose, for the biggest items: a short push and a turn.
+	for id: String in ["bag", "spreader", "laptop", "pistol"]:
+		var it := _carry(id)
+		var end := Transform3D(Basis.from_euler(Vector3(deg_to_rad(-HeldView.THROW_TURN), 0, 0)),
+			_view.position + HeldView.THROW_MOVE)
+		for g: Node3D in [_view.hands.right, _view.hands.left]:
+			if g.visible:
+				_assert_clear(g, end * g.transform, "%s thrown %s" % [id, g.name])
+		it.free()

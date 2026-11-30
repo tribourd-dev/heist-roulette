@@ -21,6 +21,16 @@ const TWO_HANDED: Array[String] = ["drill", "bolt_cutters", "spreader", "laptop"
 const BAGS: Array[String] = ["bag", "bag_light", "crate", "cash_box"]
 ## Weapons: one hand on the grip; the other joins it once aiming is past this.
 const SUPPORT_AT := 0.5
+## Flat or small items whose default grip hides the hand behind them: grips
+## (fractions of the item's box: x right, y up, z toward the camera) nearer the
+## camera-facing side.
+const GRIPS := {
+	"emp": Vector3(0.55, 0.3, 0.9),
+	"smoke": Vector3(0.6, 0.3, 0.9),
+	"lockpicks": Vector3(0.62, 0.3, 0.9),
+	"keycard_cloner": Vector3(0.7, 0.3, 0.85),
+	"jammer": Vector3(0.7, 0.3, 0.85),
+}
 
 var right: Node3D
 var left: Node3D
@@ -40,14 +50,12 @@ func _ready() -> void:
 	hide_all()
 
 
-## A glove, or (left) its mirror image with front faces culled so it isn't
-## drawn inside out. Null without the model (headless is fine, an LFS pointer
-## isn't): then there are simply no hands.
+## A glove, or (left) its mirror image: a negative scale on x. Godot flips the
+## face winding of mirrored transforms itself, so the normal palette material is
+## right for both (culling front faces would draw the left one inside out).
+## Null without the model (headless is fine, an LFS pointer isn't): no hands.
 func _glove(mirror: bool) -> Node3D:
-	var mat := ItemModels.PALETTE.duplicate() as StandardMaterial3D
-	if mirror:
-		mat.cull_mode = BaseMaterial3D.CULL_FRONT
-	var g := ItemModels.make(GLOVE_ID, mat)
+	var g := ItemModels.make(GLOVE_ID)
 	if g == null:
 		return null
 	g.name = "LeftGlove" if mirror else "RightGlove"
@@ -143,7 +151,8 @@ static func grips_for(id: String, weapon: bool, box: AABB) -> Array[Transform3D]
 		out.append(Transform3D(_hand_basis(true, 0.3), p.call(0.8, 0.32, 0.7)))
 		out.append(Transform3D(_hand_basis(false, 0.3), p.call(0.18, 0.38, 0.6)))
 	else:
-		out.append(Transform3D(_hand_basis(true, 0.3), p.call(0.75, 0.32, 0.75)))
+		var g: Vector3 = GRIPS.get(id, Vector3(0.75, 0.32, 0.75))
+		out.append(Transform3D(_hand_basis(true, 0.3), p.call(g.x, g.y, g.z)))
 	return out
 
 
