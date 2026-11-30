@@ -116,7 +116,12 @@ The bank's code-built furniture boxes and props now show generated models stretc
 | `prop_office_chair.glb` | 290 | the office chair |
 | `loot_crate.glb` (#265) | 390 | the vault-room, stockroom and dock crates |
 
-Seen in game: the hall, the office, the lockers, the stockroom and the cafe (windowed, seed 0). A generated ceiling light came out unusable; the light fittings and wall decor are part B.
+Seen in game: the hall, the office, the lockers, the stockroom and the cafe (windowed, seed 0). A generated ceiling light came out unusable; part B uses code-built glowing panels instead.
+
+### Bank ceilings and walls (2026-11-30, #70 part B)
+
+- **Light fittings on every target:** flat glowing panels on a 4 m grid under every building's ceiling, roofed rooms included (`level.gd light_spots`), none across a wall or pillar (`clear_of_walls`), one MultiMesh per level. Visual only: no lights, shadows or collision. Lighting dims them with the room in lockdown, so the alarm's beacons still dominate.
+- **Bank wall decor** (`level.gd _decor`, flat on the walls' room faces, visual only; the wall blocks movement): `prop_bank_emblem.glb` (a gold coin plaque behind the tellers), `prop_wall_clock.glb` beside it, `prop_painting.glb` ×4 (hall south and west walls, the office). 290 tris each, generated in the local pipeline (the painting came out as a block; flattened onto the wall only its front shows). A generated notice board was unusable and dropped.
 
 ### Jewelry, casino and depot furniture (2026-11-30, #118, #287)
 

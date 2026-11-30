@@ -123,6 +123,15 @@ func build_target() -> void:
 	_wall_x(-14, 3, 7)
 	_wall_x(-14, 9, 13)
 
+	# Wall decor (#70): the bank's emblem behind the tellers, a clock, paintings.
+	# Flat on the walls' room faces (walls are WALL_T thick, centred on their line).
+	_decor("prop_bank_emblem", Vector3(0, 2.15, -9.82), Vector3(0.9, 0.9, 0.04))
+	_decor("prop_wall_clock", Vector3(3.6, 2.35, -9.82), Vector3(0.45, 0.45, 0.04))
+	_decor("prop_painting", Vector3(-6, 1.9, -0.18), Vector3(1.3, 0.85, 0.04))
+	_decor("prop_painting", Vector3(6.5, 1.9, -0.18), Vector3(1.3, 0.85, 0.04))
+	_decor("prop_painting", Vector3(-14.82, 1.9, -3.5), Vector3(0.04, 0.85, 1.3))
+	_decor("prop_painting", Vector3(-2.18, 1.9, -16), Vector3(0.04, 0.85, 1.3))
+
 	# Cover.
 	_furnish(_box(_nav, "DeskW", Vector3(-7, 0.5, -5), Vector3(3, 1, 1), C_PROP), "kit_bank_desk")
 	_furnish(_box(_nav, "DeskE", Vector3(7, 0.5, -5), Vector3(3, 1, 1), C_PROP), "kit_bank_desk")
