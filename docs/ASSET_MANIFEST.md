@@ -272,3 +272,27 @@ The marina (`scripts/levels/marina_level.gd`) is built from boxes. Replacing a p
 | `prop_lighthouse`, breakwater | Beyond the map, at the harbour mouth | 8 m | Skyline only |
 | `char_bartender`, `char_member`, `char_harbourmaster`, `char_steward`, `char_yacht_owner` | NPCs | 1.7–1.8 m | Staff (bartender, member, harbourmaster, steward) read as cardholders; the owner in white |
 | `sfx_footstep_wood` | Boardwalk, piers and decks use "concrete" footsteps today (FootstepAudio has tile, carpet, concrete) | — | Wood planks |
+
+## Ironclad Depot kit (#259 rev. 2, greybox today)
+
+The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a piece keeps its collision box: the art goes over it.
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `kit_depot_fence`, `kit_depot_fence_gate` | The perimeter fence and its gates (`Fence`, `Gate`, `TruckGate`, `StaffGate`, `RailGate`, `WeakFence`) | 2.5 m tall | Chain-link with razor wire; the weak stretch reads as patched (cable ties, a sagging post); the turnstile reads as a staff gate with a card reader; the truck gate is a wide sliding gate |
+| `prop_culvert_grate` | The drainage culvert's grate on the street (`CulvertGrate`) and the duct under the fence | 1.1 × 1.05 m | A storm-drain mouth in a kerb |
+| `kit_garage_hall` | The double-height garage (walls 7.2 m), its open front | 20 × 14 m | Corrugated steel, roller-door tracks over the open front, bay numbers A/B/C painted on the floor |
+| `kit_catwalk`, `prop_gantry_crane` | The catwalk round the garage (`Catwalk*`), its stairs and rails; the crane rail and hoist (visual boxes today) | Catwalk 3.4 m deep, rails 1.0 m | Steel grating; must stay see-through from the bays |
+| `prop_armoured_truck` | The three trucks (hollow boxes + `ArmoredTruck` doors) | 2.4 × 2.6 × 6 m | A cab at the north end, the rear doors as today |
+| `kit_control_room`, `prop_monitor_wall`, `prop_radio_desk` | The control room over the office (`MonitorWall`, `RadioDesk`, its open window over the yard) | Monitor wall 3.6 × 1.8 m | The upstairs landmark: a bank of glowing CCTV screens |
+| `prop_guard_tower` | The tower in the east yard (`TowerDeck`, `TowerPost`, canopy, stairs) | 6 × 4 m deck at 3.7 m | A searchlight on the rail |
+| `prop_fuel_pump`, `prop_fuel_canopy`, `prop_fuel_tanker` | The fuel yard (`Pump`, `CanopyPost`, `Tanker`) | Canopy 11 × 6 m | |
+| `kit_wash_bay`, `prop_wash_brushes` | The wash bay shed (`WashGantry` and the brushes, visual today) | 12 × 8 m | Big blue rotary brushes, a floor drain |
+| `prop_vehicle_ramp` | The ramp down to the basement (`VehicleRamp`) and its barriers (`Barrier`, 1.25 m) | 6 × 12 m | Hazard stripes on the barriers and the lip |
+| `prop_coin_sorter`, `prop_coin_sack`, `prop_coin_pallet` | The counting room's sorter (`CoinSorter`), the vault's sacks (loot kind `cage`, today the green bag) and pallets | Sorter 3 × 1.6 × 1.4 m | The basement landmark: a hopper and chutes |
+| `prop_vault_grille` | The coin vault's grille (`CoinGrille`; the badge door variant uses the keycard door) | 1.7 × 3 m | |
+| `prop_boxcar`, `prop_rail_track` | The rail spur and the boxcar (`Boxcar*`, `BoxcarDoor`) | 12 × 3 × 3.2 m | A sliding side door with a chain; rust red |
+| `prop_comms_mast`, `prop_satellite_dish`, `prop_comms_cabinet` | The garage roof (`CommsMast`, `DishMount` + dish, `CommsCabinet`) | Mast 6 m | The roof landmark, seen from the yard |
+| `prop_maintenance_stairs` | The outdoor stairs behind the garage (`MaintStairs1/2`, landings) and the alley and staff stairs | 1.6 m wide flights | Galvanised steel |
+| `kit_staff_block`, `prop_lockers`, `prop_canteen_table`, `prop_vending_machine` | The locker room and canteen | 18 × 12 m | Uses the existing lockers and cafe tables today |
+| `char_cook`, `char_trucker` | The canteen cook, the trucker on his tea break by the turnstile (a mug) | 1.7–1.8 m | Staff: read as cardholders (hi-vis vests) |

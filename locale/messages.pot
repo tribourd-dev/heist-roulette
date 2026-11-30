@@ -246,6 +246,10 @@ msgstr ""
 msgid "BASEMENT — deposit boxes under the vault"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "BASEMENT — the coin vault, down the vehicle ramp"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "BASEMENT — the strongroom: the best pieces"
 msgstr ""
@@ -282,6 +286,14 @@ msgstr ""
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "Bank: $%s"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "Barge the truck gate"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "Barge the truck gate open (alarm)"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -518,6 +530,7 @@ msgstr ""
 msgid "Casing: staff-only rooms draw half the usual suspicion"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
 #: scripts/levels/marina_level.gd
 msgid "Catwalk"
 msgstr ""
@@ -636,6 +649,11 @@ msgstr ""
 msgid "Controller"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+#: scripts/npc/npc_lines.gd
+msgid "Cook"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Cool head"
 msgstr ""
@@ -692,6 +710,7 @@ msgid "Cufflinks"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
+#: scripts/levels/depot_level.gd
 msgid "Culvert"
 msgstr ""
 
@@ -721,6 +740,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/skylight.gd
 msgid "Cut the skylight"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "Cut the yard gate"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -825,6 +848,10 @@ msgstr ""
 msgid "Don't shoot! I'll do it!"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Don't tell the dispatcher I'm out here. He thinks I'm checking the tyres."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Double Agent"
 msgstr ""
@@ -867,6 +894,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Driver"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Drivers eat first. Then the guards. Then me, if there's anything left."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -978,6 +1009,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Excuse me! Staff only!"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -2005,6 +2040,10 @@ msgstr ""
 msgid "Lights Out"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Lintel"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "Loading bay"
 msgstr ""
@@ -2201,6 +2240,10 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "Mezzanine and the staff stairs"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Mind the floor, I've just mopped it. Twice."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2774,6 +2817,14 @@ msgstr ""
 msgid "RANK UP → %d!"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "ROOF — comms gear and two padlocked hatches"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "Rail spur and the comms roof"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Rainbow laptop"
 msgstr ""
@@ -3052,6 +3103,10 @@ msgstr ""
 msgid "Shift change: the guards are distracted"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Shift change: the staff turnstile"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Shift's long, coffee's short."
 msgstr ""
@@ -3134,6 +3189,10 @@ msgstr ""
 msgid "Somebody do something!"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Someone barged the truck gate: the door alarm went off!"
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "Someone called the police on a mobile phone!"
 msgstr ""
@@ -3152,6 +3211,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Sound captions"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Soup of the day is soup."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3401,6 +3464,10 @@ msgstr ""
 msgid "Tasing…"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Tea break. Fifteen minutes. I've timed it to the second."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Teller"
 msgstr ""
@@ -3518,6 +3585,10 @@ msgstr ""
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "The culvert to the coin vault"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "The curator's catalogue"
 msgstr ""
@@ -3537,6 +3608,10 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "The driver's keys"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "The fence's weak stretch"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -3732,6 +3807,10 @@ msgstr ""
 msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "The turnstile wants my card. Every single time. Like it's never met me."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The van is right behind you."
 msgstr ""
@@ -3864,6 +3943,10 @@ msgstr ""
 msgid "Tie up 3 people in one heist."
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Till"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Tool skins"
 msgstr ""
@@ -3887,6 +3970,11 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Trip the safe room lasers."
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+#: scripts/npc/npc_lines.gd
+msgid "Trucker"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -3936,6 +4024,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "UPSTAIRS — the control room, a catwalk over the bays, a guard tower"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -4065,6 +4157,10 @@ msgstr ""
 msgid "Vault: %s"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "Vending"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "Vent"
 msgstr ""
@@ -4116,6 +4212,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Walking. Walking."
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "Wall"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -4199,6 +4299,7 @@ msgstr ""
 msgid "Win with every crew member in the van."
 msgstr ""
 
+#: scripts/levels/depot_level.gd
 #: scripts/ui/settings_menu.gd
 msgid "Window"
 msgstr ""
@@ -4384,10 +4485,6 @@ msgstr ""
 msgid "boathouse loft"
 msgstr ""
 
-#: scripts/levels/depot_level.gd
-msgid "break room"
-msgstr ""
-
 #: scripts/ui/results_screen.gd
 msgid "busted"
 msgstr ""
@@ -4410,6 +4507,10 @@ msgstr ""
 
 #: scripts/gameplay/civilian.gd
 msgid "civilian"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "coin vault"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -4617,6 +4718,10 @@ msgstr ""
 msgid "staff door"
 msgstr ""
 
+#: scripts/levels/depot_level.gd
+msgid "staff gate"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "staff room lockers"
 msgstr ""
@@ -4643,7 +4748,15 @@ msgid "the basement strongroom"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
+msgid "the control room, upstairs"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
 msgid "the gate booth"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "the locker room"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -4674,6 +4787,10 @@ msgstr ""
 #: scripts/gameplay/obstacles/armored_truck.gd
 #: scripts/levels/depot_level.gd
 msgid "truck"
+msgstr ""
+
+#: scripts/levels/depot_level.gd
+msgid "truck gate"
 msgstr ""
 
 #: scripts/gameplay/teller.gd
