@@ -519,8 +519,7 @@ static func _holdup_lines(r: ScenarioRunner) -> void:
 		for i in 5:
 			await r.frames(1)
 			kick[0] = maxf(kick[0], view.kick_amount())
-		r.note("taser target %s at %.1f m, prompt '%s'" % [target.name, target.global_position.distance_to(me.global_position), me.interact_prompt.replace("
-", " | ")])
+		r.note("taser target %s at %.1f m, prompt '%s'" % [target.name, target.global_position.distance_to(me.global_position), me.interact_prompt.replace("\n", " | ")])
 		r.check("LMB fires the taser (target out cold)", true, tased)
 		r.check("the gun kicked", true, kick[0] > 0.1)
 		await r.shot("taser_fired")
