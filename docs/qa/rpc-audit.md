@@ -60,6 +60,7 @@ Movement is owner-authoritative by design (`player.gd`): each peer sends its own
 - What's left of a lag gap's allowance lasts `BANK` (0.5 s), so a burst of queued updates split over two host frames isn't flagged.
 - Overdrawn: the host prints `[move-guard] peer … moved …`, `move_ok` refuses that player's actions for `PAUSE` (2 s), and whatever they carry is dropped where they last stood honestly (so teleporting loot to the van is pointless). The player isn't moved back.
 - Exempt: the host and tutorial bots; respawns and level builds (`GRACE`, 3 s); falling off the map.
+- Real latency: the owner ran a two-home session on 2026-11-30 and reports it looked good (no honest player's actions ignored; no numbers recorded).
 
 **Not covered:**
 - A cheater can still fly around and scout, or teleport, wait out the 2 s and then act (pick up a bag, crack a lock). The pause only delays them.
