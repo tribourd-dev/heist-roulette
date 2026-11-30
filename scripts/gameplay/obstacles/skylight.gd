@@ -22,5 +22,5 @@ func _use(peer: int) -> void:
 	else:
 		heist.heist_event.emit("skylight_smashed", {"by": peer, "skylight": interact_id})
 		# Heard in the room below, not on the roof (guards would walk round to it).
-		heist.make_noise(Vector3(global_position.x, 0.0, global_position.z), NOISE_RADIUS)
+		heist.make_noise(Vector3(global_position.x, global_position.y - Level.ROOF_Y, global_position.z), NOISE_RADIUS)
 	_open()

@@ -454,7 +454,7 @@ func _free(peer: int) -> bool:
 
 func _in_area(pos: Vector3) -> bool:
 	var area: AABB = heist.level.hostage_area()
-	return area.size != Vector3.ZERO and area.has_point(Vector3(pos.x, area.get_center().y, pos.z))
+	return Storey.in_area(area, pos)  # on that floor (storeys)
 
 
 func _restraints() -> Node:
@@ -468,5 +468,6 @@ func _sender() -> int:
 	return id if id != 0 else multiplayer.get_unique_id()
 
 
+## Flat distance, or INF across floors (storeys).
 static func _flat(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) if Storey.same(a, b) else INF

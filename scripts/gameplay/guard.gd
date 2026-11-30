@@ -30,6 +30,8 @@ const CROUCH_VIEW := 0.6
 const REAIM_DISTANCE := 2.0
 const VIEW_HALF_ANGLE := 40.0
 const CATCH_RANGE := 1.2
+## NPCs fall off ledges (multi-storey maps): m/s².
+const FALL_GRAVITY := 20.0
 ## A rail guard's suspicion per second while it sees you (full = alarm).
 const RAIL_RATE := 0.25
 
@@ -318,6 +320,7 @@ func set_tied(t: bool) -> void:
 ## Host, while out: count down; waking up untied calls it in.
 func _step_out(delta: float) -> void:
 	velocity = Vector3.ZERO
+	Storey.settle(self, delta)  # out cold mid-fall: down to the floor
 	alerted = false
 	if tied or down_left <= 0.0:
 		return
@@ -421,6 +424,7 @@ func follow(leader: Vector3, delta: float) -> void:
 		velocity = step / maxf(frame, 0.0001)
 		move_and_slide()
 		velocity = Vector3.ZERO
+		Storey.settle(self, delta)  # dragged over an edge: down to the floor
 	else:
 		global_position += step
 
@@ -483,7 +487,7 @@ func call_nearby(point: Vector3) -> int:
 ## Walk to the noise; once there, look around until the time is up.
 func _step_investigate(delta: float) -> void:
 	var point: Vector3 = _investigate_point
-	if _walk_left > 0.0 and _flat(global_position).distance_to(_flat(point)) > 1.0:
+	if _walk_left > 0.0 and not Storey.near(global_position, point, 1.0):
 		_walk_left -= delta
 		_move_to(point, INVESTIGATE_SPEED, delta)
 		return
@@ -549,6 +553,9 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
+	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:
+		position = _home  # fell off the map (storeys)
+		velocity = Vector3.ZERO
 	if is_out():
 		_step_out(delta)
 		return
@@ -679,7 +686,7 @@ func _assault_chase(delta: float) -> void:
 		_hunt_point = null
 		if heist.get_police():
 			heist.get_police().note_sighting(target.global_position)
-		if _flat(global_position).distance_to(_flat(target.global_position)) < CATCH_RANGE:
+		if Storey.near(global_position, target.global_position, CATCH_RANGE):
 			heist.cuff(target.name.to_int())
 			return
 		_move_to(target.global_position, CHASE_SPEED, delta)
@@ -752,7 +759,7 @@ func _chase(delta: float, free_players: Array[Node3D]) -> void:
 			target = p
 	if target == null:
 		return
-	if _flat(global_position).distance_to(_flat(target.global_position)) < CATCH_RANGE and _can_track(target):
+	if Storey.near(global_position, target.global_position, CATCH_RANGE) and _can_track(target):
 		heist.cuff(target.name.to_int())  # in reach and nothing solid between (a vent's side, #259)
 		return
 	_move_to(target.global_position, CHASE_SPEED, delta)
@@ -778,7 +785,9 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 		dir = goal - global_position
 		dir.y = 0.0
 	dir = dir.normalized()
+	var fall := 0.0 if is_on_floor() else velocity.y - FALL_GRAVITY * delta  # storeys: off an edge, he falls
 	velocity = dir * speed
+	velocity.y = fall
 	move_and_slide()
 	if dir.length_squared() > 0.01:
 		_face(global_position + dir, delta)
@@ -841,6 +850,8 @@ func can_spot(p: Node3D) -> bool:
 		return false
 	if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 		return false
+	if not Storey.in_vertical_view(eye, target):
+		return false  # straight up or down an atrium: out of his view
 	if heist.smoke_blocks(eye, target):
 		return false
 	var query := PhysicsRayQueryParameters3D.create(eye, target, DoorSwing.SIGHT_MASK)
@@ -864,6 +875,8 @@ func sees(point: Vector3) -> bool:
 	forward.y = 0.0
 	var to := point - eye
 	if to.length() > VIEW_RANGE or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+		return false
+	if not Storey.in_vertical_view(eye, point):
 		return false
 	if heist.smoke_blocks(eye, point):
 		return false

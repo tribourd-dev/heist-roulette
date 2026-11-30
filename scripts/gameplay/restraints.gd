@@ -367,6 +367,8 @@ func _dist(a: int, b: int) -> float:
 	var pb: Node3D = lvl.get_player(b)
 	if pa == null or pb == null:
 		return INF
+	if not Storey.same(pa.global_position, pb.global_position):
+		return INF  # a floor between them (storeys)
 	return Vector2(pa.global_position.x, pa.global_position.z).distance_to(
 		Vector2(pb.global_position.x, pb.global_position.z))
 

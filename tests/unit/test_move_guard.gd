@@ -64,7 +64,7 @@ func test_vertical_is_ignored() -> void:
 
 func test_fell_off_the_map_rebaselines() -> void:
 	var s := {}
-	MoveGuard.step(s, Vector3(30, -12, 30), 10.0)
+	MoveGuard.step(s, Vector3(30, -13, 30), 10.0)  # below FELL_BELOW (basements reach -11.1)
 	assert_false(MoveGuard.step(s, Vector3(0, 1, 2), 10.033), "put back at spawn")
 
 

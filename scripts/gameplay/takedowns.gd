@@ -241,5 +241,6 @@ func _sender() -> int:
 	return id if id != 0 else multiplayer.get_unique_id()
 
 
+## Flat distance, or INF across floors (storeys).
 static func _flat(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) if Storey.same(a, b) else INF
