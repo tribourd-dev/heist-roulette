@@ -278,6 +278,9 @@ msgstr "铁笼——门卡进入"
 msgid "CALLING…"
 msgstr ""
 
+msgid "CAMERAS & LASERS — wired to the security room"
+msgstr ""
+
 msgid "CAMERAS — wired to the office panel"
 msgstr "摄像头——连接办公室控制面板"
 
@@ -335,6 +338,9 @@ msgid "Can I lie facing that way? I want to see."
 msgstr ""
 
 msgid "Can I show you something sparkly?"
+msgstr ""
+
+msgid "Canapé? They're mostly air."
 msgstr ""
 
 #, c-format
@@ -407,6 +413,9 @@ msgstr "克隆对方的门卡"
 
 msgid "Clown"
 msgstr "小丑"
+
+msgid "Collector"
+msgstr ""
 
 msgid "Colour-blind colours"
 msgstr "色盲友好配色"
@@ -559,6 +568,9 @@ msgstr ""
 msgid "Do you ever think everyone here is secretly up to something?"
 msgstr ""
 
+msgid "Do you like my art? I don't, but it's terribly expensive."
+msgstr ""
+
 msgid "Do you think it's safe in here? I always think something's about to happen."
 msgstr ""
 
@@ -682,6 +694,9 @@ msgstr ""
 msgid "Everything in the cases is insured. Not that you'd need to know that."
 msgstr ""
 
+msgid "Everything in this house is priceless. I checked."
+msgstr ""
+
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
@@ -751,6 +766,9 @@ msgstr "强行开门（很吵）"
 msgid "Force the front office door: its alarm goes off at once."
 msgstr ""
 
+msgid "Force the garage door: it's loud."
+msgstr ""
+
 msgid "Force the gate (loud)"
 msgstr "强行开大门（很吵）"
 
@@ -781,6 +799,9 @@ msgstr "从背后且不被发现时，制服是无声的。蹲下潜行，并留
 msgid "From behind, unseen, it's silent"
 msgstr ""
 
+msgid "Front doors, through the party"
+msgstr ""
+
 msgid "Fullscreen"
 msgstr "全屏"
 
@@ -793,6 +814,9 @@ msgstr ""
 msgid "GALLERIES — closed tonight; a badge door off the balcony"
 msgstr ""
 
+msgid "GALLERY — alarmed display cases"
+msgstr ""
+
 msgid "GATE — back yard chained shut"
 msgstr "大门——后院被锁链锁住"
 
@@ -803,6 +827,9 @@ msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
 
 msgid "Gala guest: staff door"
+msgstr ""
+
+msgid "Garden and balcony"
 msgstr ""
 
 msgid "Get a teammate tied up."
@@ -876,6 +903,9 @@ msgstr "拿赃物（$%s）"
 #, c-format
 msgid "Grab the %s"
 msgstr "抓住：%s"
+
+msgid "Grab the collector: it trips the alarm."
+msgstr ""
 
 msgid "Grab the driver: it trips the alarm."
 msgstr "抓住司机：会触发警报。"
@@ -1029,6 +1059,9 @@ msgstr "喂，你！"
 msgid "High"
 msgstr ""
 
+msgid "Hillside Mansion"
+msgstr ""
+
 #, c-format
 msgid "Hint: %s"
 msgstr "提示：%s"
@@ -1153,6 +1186,9 @@ msgid "I just drive it. I don't ask what's in it."
 msgstr ""
 
 msgid "I meant spiritually."
+msgstr ""
+
+msgid "I park them. I don't drive them. Mostly."
 msgstr ""
 
 msgid "I think it's two sizes too small."
@@ -1324,6 +1360,9 @@ msgstr "远离团伙和保安。"
 msgid "Keycard cloner"
 msgstr "门卡克隆器"
 
+msgid "Keys? Oh. You're not a guest, are you?"
+msgstr ""
+
 msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
@@ -1468,6 +1507,9 @@ msgstr ""
 msgid "Make sure the bolt cutters never reach the gate (force it instead: it's loud)."
 msgstr "确保断线钳永远到不了大门（改为强行打开：很吵）。"
 
+msgid "Make sure the drill never reaches the safe room."
+msgstr ""
+
 msgid "Make sure the drill never reaches the safe."
 msgstr "确保电钻永远到不了保险箱。"
 
@@ -1484,6 +1526,9 @@ msgid "Make sure the keycard cloner never gets a card."
 msgstr "确保门卡克隆器永远拿不到卡。"
 
 msgid "Make sure the keycard cloner never gets the curator's badge."
+msgstr ""
+
+msgid "Make sure the keycard cloner never gets the valet's card."
 msgstr ""
 
 msgid "Make sure the pay phone stays connected."
@@ -1884,6 +1929,9 @@ msgstr "玩家 %d 离开了"
 msgid "Players near you hear you; walls muffle. Mute someone from the pause menu."
 msgstr ""
 
+msgid "Please don't stand on the furniture. Again."
+msgstr ""
+
 msgid "Please don't stand so close, I get jumpy."
 msgstr ""
 
@@ -2024,6 +2072,9 @@ msgstr "内鬼"
 msgid "SABOTEUR WINS"
 msgstr "内鬼获胜"
 
+msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
+msgstr ""
+
 msgid "SAFE — in the manager's office"
 msgstr "保险箱——在经理办公室里"
 
@@ -2055,6 +2106,9 @@ msgstr "员工——一名有权限的赌场主管"
 msgid "STAFF — a registrar who opens the strongroom"
 msgstr ""
 
+msgid "STAFF — a valet with garage access; the collector upstairs"
+msgstr ""
+
 msgid "STAFF — one teller at the counter"
 msgstr "员工——柜台前的一名柜员"
 
@@ -2065,12 +2119,18 @@ msgstr "准备中——%d/%d 名成员在货车旁"
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr "潜行——避开保安和摄像头的视线"
 
+msgid "STUDY — keyed lock, a wall safe inside"
+msgstr ""
+
 msgid "SWAT sealed the building. The crew is busted."
 msgstr "特警封锁了大楼。团伙被捕了。"
 
 #, c-format
 msgid "Safe: %s"
 msgstr "保险箱：%s"
+
+msgid "SafeLasers"
+msgstr ""
 
 msgid "Safecracker"
 msgstr "保险箱大盗"
@@ -2252,6 +2312,9 @@ msgstr ""
 msgid "Stick sensitivity"
 msgstr "摇杆灵敏度"
 
+msgid "Sun deck skylight"
+msgstr ""
+
 msgid "Sure. No problem. Up they go."
 msgstr ""
 
@@ -2398,6 +2461,9 @@ msgstr "进阶课程到此结束：踩点、面具、录像带和制服。祝你
 msgid "The %s is opening the %s… keep holding E"
 msgstr "%s 正在打开：%s…继续按住 E"
 
+msgid "The '62 Château Fauxbourg"
+msgstr ""
+
 msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
 msgstr "保安头上的 ? 表示他看到你了。离开他的视线，他就会平静下来；如果待着不动，他就会拉响警报。"
 
@@ -2434,6 +2500,9 @@ msgstr ""
 msgid "The client list"
 msgstr "客户名单"
 
+msgid "The collector hit the panic button!"
+msgstr ""
+
 msgid "The count room? Never heard of it."
 msgstr ""
 
@@ -2462,7 +2531,16 @@ msgstr "司机按下了紧急按钮！"
 msgid "The driver's keys"
 msgstr "司机的钥匙"
 
+msgid "The forged provenance papers"
+msgstr ""
+
 msgid "The front office door alarm went off!"
+msgstr ""
+
+msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
+msgstr ""
+
+msgid "The head of security's lanyard"
 msgstr ""
 
 msgid "The high-roller's marker"
@@ -2485,6 +2563,9 @@ msgstr "任务：%s"
 #, c-format
 msgid "The job: %s %s"
 msgstr "任务：%s %s"
+
+msgid "The kitchen's staff only. So is the cellar. The good stuff's down there."
+msgstr ""
 
 msgid "The lab notebook"
 msgstr ""
@@ -2566,6 +2647,9 @@ msgstr "内鬼是：%s"
 msgid "The saboteur wins. Now try it with friends!"
 msgstr "内鬼获胜。现在和朋友一起试试吧！"
 
+msgid "The safe room? Only I can open it, and I'm very ticklish about it."
+msgstr ""
+
 msgid "The safe? I'm the only one with the code, and I'm very nervous."
 msgstr ""
 
@@ -2598,6 +2682,9 @@ msgstr "货车开走了，没带上团伙。"
 
 msgid "The vault key card"
 msgstr "金库门卡"
+
+msgid "The vintage car keys"
+msgstr ""
 
 msgid "The whole crew escapes: nobody caught or left behind."
 msgstr "整个团伙都逃脱了：没有人被抓或被落下。"
@@ -2686,6 +2773,9 @@ msgstr ""
 
 msgid "Trip the count room lasers."
 msgstr "触发点钞室的激光。"
+
+msgid "Trip the safe room lasers."
+msgstr ""
 
 msgid "Turn off the security cameras."
 msgstr "关闭监控摄像头。"
@@ -2788,6 +2878,12 @@ msgstr "金库——一个模型（仍然需要电钻）"
 msgid "VAULT — thermal-locked door"
 msgstr "金库——热锁门"
 
+msgid "Valet"
+msgstr ""
+
+msgid "Valet: the garage card"
+msgstr ""
+
 msgid "Van paint"
 msgstr "货车涂装"
 
@@ -2814,6 +2910,9 @@ msgid "Voice needs Steam: this is a LAN game, so voice is off."
 msgstr ""
 
 msgid "WAYS IN"
+msgstr ""
+
+msgid "Waiter"
 msgstr ""
 
 msgid "Waiting for the host to start again…"
@@ -2893,6 +2992,9 @@ msgstr "窗口"
 
 msgid "Windowed"
 msgstr "窗口化"
+
+msgid "Wine cellar vent"
+msgstr ""
 
 msgid "Wishlist on Steam"
 msgstr "加入 Steam 愿望单"
@@ -3042,6 +3144,9 @@ msgstr ""
 msgid "civilian"
 msgstr "平民"
 
+msgid "collector"
+msgstr ""
+
 msgid "count room"
 msgstr "点钞室"
 
@@ -3067,6 +3172,12 @@ msgid "fire door"
 msgstr ""
 
 msgid "front door"
+msgstr ""
+
+msgid "garage"
+msgstr ""
+
+msgid "garage key cabinet"
 msgstr ""
 
 msgid "guard"
@@ -3115,6 +3226,9 @@ msgstr "在前厅保安身上"
 msgid "on the balcony guard"
 msgstr ""
 
+msgid "on the garden guard"
+msgstr ""
+
 msgid "on the yard guard"
 msgstr ""
 
@@ -3136,6 +3250,9 @@ msgstr ""
 
 msgid "safe"
 msgstr "保险箱"
+
+msgid "safe room"
+msgstr ""
 
 msgid "sculpture hall"
 msgstr ""
@@ -3182,6 +3299,9 @@ msgstr ""
 msgid "the pay phone starts cut"
 msgstr ""
 
+msgid "the study"
+msgstr ""
+
 msgid "tied"
 msgstr "被绑"
 
@@ -3190,6 +3310,9 @@ msgstr "卡车"
 
 msgid "vault"
 msgstr "金库"
+
+msgid "wine cellar"
+msgstr ""
 
 msgid "yard gate"
 msgstr ""

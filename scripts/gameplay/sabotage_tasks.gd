@@ -56,6 +56,16 @@ const BY_LEVEL := {
 		"Untie a hostage in the hostage area: the police get their time back.",
 		"Make the crew wait at the van (be the last one there).",
 	],
+	"mansion": [
+		"Trip the safe room lasers.",
+		"Make sure the keycard cloner never gets the valet's card.",
+		"Force the garage door: it's loud.",
+		"Smash a display case: the alarm goes off at once.",
+		"Grab the collector: it trips the alarm.",
+		"Make sure the drill never reaches the safe room.",
+		"Untie a hostage in the hostage area: the police get their time back.",
+		"Make the crew wait at the van (be the last one there).",
+	],
 	"jewelry": [
 		"Smash a display case: the alarm goes off at once.",
 		"Make sure the bolt cutters never reach the gate (force it instead: it's loud).",

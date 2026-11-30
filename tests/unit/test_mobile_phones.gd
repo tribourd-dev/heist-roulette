@@ -50,7 +50,7 @@ func _id() -> int:
 
 
 func test_exactly_one_carrier_on_every_real_target() -> void:
-	for id in ["bank", "jewelry", "casino", "depot", "chemical", "museum"]:
+	for id in ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion"]:
 		heist._swap_level(id)
 		var n := 0
 		for c in heist.get_civilians():

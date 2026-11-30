@@ -281,7 +281,7 @@ func _add_hostage_area(area: AABB) -> void:
 	label.font_size = 64
 	label.outline_size = 10
 	label.modulate = Color(1, 0.4, 0.4)
-	label.position = Vector3(c.x, 0.05, c.z)
+	label.position = Vector3(c.x, Storey.floor_of(area) + 0.05, c.z)
 	label.rotation.x = deg_to_rad(-90)  # painted on the floor
 	add_child(label)
 
@@ -589,9 +589,10 @@ static func clear_of_walls(spots: PackedVector3Array, boxes: Array[AABB]) -> Pac
 	var half := Vector2(LIGHT_SIZE.x, LIGHT_SIZE.z) / 2.0 + Vector2.ONE * LIGHT_WALL_CLEAR
 	for p in spots:
 		var panel := Rect2(Vector2(p.x, p.z) - half, half * 2.0)
+		var h := p.y - 0.2  # just under its ceiling: only walls on its own storey count
 		var clear := true
 		for b in boxes:
-			if Rect2(b.position.x, b.position.z, b.size.x, b.size.z).intersects(panel):
+			if b.position.y <= h and b.end.y >= h and Rect2(b.position.x, b.position.z, b.size.x, b.size.z).intersects(panel):
 				clear = false
 				break
 		if clear:

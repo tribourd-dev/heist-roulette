@@ -278,6 +278,9 @@ msgstr "JAULA — acceso con tarjeta"
 msgid "CALLING…"
 msgstr ""
 
+msgid "CAMERAS & LASERS — wired to the security room"
+msgstr ""
+
 msgid "CAMERAS — wired to the office panel"
 msgstr "CÁMARAS — conectadas al panel de la oficina"
 
@@ -335,6 +338,9 @@ msgid "Can I lie facing that way? I want to see."
 msgstr ""
 
 msgid "Can I show you something sparkly?"
+msgstr ""
+
+msgid "Canapé? They're mostly air."
 msgstr ""
 
 #, c-format
@@ -407,6 +413,9 @@ msgstr "Clonar su tarjeta"
 
 msgid "Clown"
 msgstr "Payaso"
+
+msgid "Collector"
+msgstr ""
 
 msgid "Colour-blind colours"
 msgstr "Colores para daltónicos"
@@ -559,6 +568,9 @@ msgstr ""
 msgid "Do you ever think everyone here is secretly up to something?"
 msgstr ""
 
+msgid "Do you like my art? I don't, but it's terribly expensive."
+msgstr ""
+
 msgid "Do you think it's safe in here? I always think something's about to happen."
 msgstr ""
 
@@ -682,6 +694,9 @@ msgstr ""
 msgid "Everything in the cases is insured. Not that you'd need to know that."
 msgstr ""
 
+msgid "Everything in this house is priceless. I checked."
+msgstr ""
+
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
@@ -751,6 +766,9 @@ msgstr "Forzar la puerta (ruidoso)"
 msgid "Force the front office door: its alarm goes off at once."
 msgstr ""
 
+msgid "Force the garage door: it's loud."
+msgstr ""
+
 msgid "Force the gate (loud)"
 msgstr "Forzar la reja (ruidoso)"
 
@@ -781,6 +799,9 @@ msgstr "Por la espalda y sin que te vean, un derribo es silencioso. Agáchate pa
 msgid "From behind, unseen, it's silent"
 msgstr ""
 
+msgid "Front doors, through the party"
+msgstr ""
+
 msgid "Fullscreen"
 msgstr "Pantalla completa"
 
@@ -793,6 +814,9 @@ msgstr ""
 msgid "GALLERIES — closed tonight; a badge door off the balcony"
 msgstr ""
 
+msgid "GALLERY — alarmed display cases"
+msgstr ""
+
 msgid "GATE — back yard chained shut"
 msgstr "REJA — patio trasero cerrado con cadena"
 
@@ -803,6 +827,9 @@ msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
 
 msgid "Gala guest: staff door"
+msgstr ""
+
+msgid "Garden and balcony"
 msgstr ""
 
 msgid "Get a teammate tied up."
@@ -876,6 +903,9 @@ msgstr "Coger botín ($%s)"
 #, c-format
 msgid "Grab the %s"
 msgstr "Agarrar: %s"
+
+msgid "Grab the collector: it trips the alarm."
+msgstr ""
 
 msgid "Grab the driver: it trips the alarm."
 msgstr "Agarra al conductor: hace saltar la alarma."
@@ -1029,6 +1059,9 @@ msgstr "¡Eh, tú!"
 msgid "High"
 msgstr ""
 
+msgid "Hillside Mansion"
+msgstr ""
+
 #, c-format
 msgid "Hint: %s"
 msgstr "Pista: %s"
@@ -1153,6 +1186,9 @@ msgid "I just drive it. I don't ask what's in it."
 msgstr ""
 
 msgid "I meant spiritually."
+msgstr ""
+
+msgid "I park them. I don't drive them. Mostly."
 msgstr ""
 
 msgid "I think it's two sizes too small."
@@ -1324,6 +1360,9 @@ msgstr "Mantente lejos de la banda y del guardia."
 msgid "Keycard cloner"
 msgstr "Clonador de tarjetas"
 
+msgid "Keys? Oh. You're not a guest, are you?"
+msgstr ""
+
 msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
@@ -1468,6 +1507,9 @@ msgstr ""
 msgid "Make sure the bolt cutters never reach the gate (force it instead: it's loud)."
 msgstr "Que la cizalla nunca llegue a la reja (fuérzala en su lugar: hace ruido)."
 
+msgid "Make sure the drill never reaches the safe room."
+msgstr ""
+
 msgid "Make sure the drill never reaches the safe."
 msgstr "Que el taladro nunca llegue a la caja fuerte."
 
@@ -1484,6 +1526,9 @@ msgid "Make sure the keycard cloner never gets a card."
 msgstr "Que el clonador nunca consiga una tarjeta."
 
 msgid "Make sure the keycard cloner never gets the curator's badge."
+msgstr ""
+
+msgid "Make sure the keycard cloner never gets the valet's card."
 msgstr ""
 
 msgid "Make sure the pay phone stays connected."
@@ -1884,6 +1929,9 @@ msgstr "El jugador %d se ha ido"
 msgid "Players near you hear you; walls muffle. Mute someone from the pause menu."
 msgstr ""
 
+msgid "Please don't stand on the furniture. Again."
+msgstr ""
+
 msgid "Please don't stand so close, I get jumpy."
 msgstr ""
 
@@ -2024,6 +2072,9 @@ msgstr "SABOTEADOR"
 msgid "SABOTEUR WINS"
 msgstr "GANA EL SABOTEADOR"
 
+msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
+msgstr ""
+
 msgid "SAFE — in the manager's office"
 msgstr "CAJA FUERTE — en la oficina del encargado"
 
@@ -2055,6 +2106,9 @@ msgstr "PERSONAL — un jefe de sala con acceso"
 msgid "STAFF — a registrar who opens the strongroom"
 msgstr ""
 
+msgid "STAFF — a valet with garage access; the collector upstairs"
+msgstr ""
+
 msgid "STAFF — one teller at the counter"
 msgstr "PERSONAL — un cajero en el mostrador"
 
@@ -2065,12 +2119,18 @@ msgstr "PREPARACIÓN — %d/%d miembros en la furgoneta"
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr "SIGILO — no dejes que te vean guardias ni cámaras"
 
+msgid "STUDY — keyed lock, a wall safe inside"
+msgstr ""
+
 msgid "SWAT sealed the building. The crew is busted."
 msgstr "Los GEO han sellado el edificio. La banda ha caído."
 
 #, c-format
 msgid "Safe: %s"
 msgstr "Caja fuerte: %s"
+
+msgid "SafeLasers"
+msgstr ""
 
 msgid "Safecracker"
 msgstr "Revientacajas"
@@ -2252,6 +2312,9 @@ msgstr ""
 msgid "Stick sensitivity"
 msgstr "Sensibilidad del stick"
 
+msgid "Sun deck skylight"
+msgstr ""
+
 msgid "Sure. No problem. Up they go."
 msgstr ""
 
@@ -2398,6 +2461,9 @@ msgstr "Ese es el curso avanzado: reconocimiento, máscaras, cintas y derribos. 
 msgid "The %s is opening the %s… keep holding E"
 msgstr "%s está abriendo: %s… sigue manteniendo E"
 
+msgid "The '62 Château Fauxbourg"
+msgstr ""
+
 msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
 msgstr "El ? sobre el guardia significa que te ha visto. Sal de su vista y se calmará; si te quedas, dará la alarma."
 
@@ -2434,6 +2500,9 @@ msgstr ""
 msgid "The client list"
 msgstr "La lista de clientes"
 
+msgid "The collector hit the panic button!"
+msgstr ""
+
 msgid "The count room? Never heard of it."
 msgstr ""
 
@@ -2462,7 +2531,16 @@ msgstr "¡El conductor ha pulsado el botón del pánico!"
 msgid "The driver's keys"
 msgstr "Las llaves del conductor"
 
+msgid "The forged provenance papers"
+msgstr ""
+
 msgid "The front office door alarm went off!"
+msgstr ""
+
+msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
+msgstr ""
+
+msgid "The head of security's lanyard"
 msgstr ""
 
 msgid "The high-roller's marker"
@@ -2485,6 +2563,9 @@ msgstr "El trabajo: %s"
 #, c-format
 msgid "The job: %s %s"
 msgstr "El trabajo: %s %s"
+
+msgid "The kitchen's staff only. So is the cellar. The good stuff's down there."
+msgstr ""
 
 msgid "The lab notebook"
 msgstr ""
@@ -2566,6 +2647,9 @@ msgstr "El saboteador era: %s"
 msgid "The saboteur wins. Now try it with friends!"
 msgstr "Gana el saboteador. ¡Ahora pruébalo con amigos!"
 
+msgid "The safe room? Only I can open it, and I'm very ticklish about it."
+msgstr ""
+
 msgid "The safe? I'm the only one with the code, and I'm very nervous."
 msgstr ""
 
@@ -2598,6 +2682,9 @@ msgstr "La furgoneta se fue sin la banda."
 
 msgid "The vault key card"
 msgstr "La tarjeta de la cámara acorazada"
+
+msgid "The vintage car keys"
+msgstr ""
 
 msgid "The whole crew escapes: nobody caught or left behind."
 msgstr "Toda la banda escapa: nadie atrapado ni abandonado."
@@ -2686,6 +2773,9 @@ msgstr ""
 
 msgid "Trip the count room lasers."
 msgstr "Activa los láseres de la sala de recuento."
+
+msgid "Trip the safe room lasers."
+msgstr ""
 
 msgid "Turn off the security cameras."
 msgstr "Apaga las cámaras de seguridad."
@@ -2788,6 +2878,12 @@ msgstr "CÁMARA — de mentira (igual necesita el taladro)"
 msgid "VAULT — thermal-locked door"
 msgstr "CÁMARA — puerta con cierre térmico"
 
+msgid "Valet"
+msgstr ""
+
+msgid "Valet: the garage card"
+msgstr ""
+
 msgid "Van paint"
 msgstr "Pintura de furgoneta"
 
@@ -2814,6 +2910,9 @@ msgid "Voice needs Steam: this is a LAN game, so voice is off."
 msgstr ""
 
 msgid "WAYS IN"
+msgstr ""
+
+msgid "Waiter"
 msgstr ""
 
 msgid "Waiting for the host to start again…"
@@ -2893,6 +2992,9 @@ msgstr "Ventana"
 
 msgid "Windowed"
 msgstr "En ventana"
+
+msgid "Wine cellar vent"
+msgstr ""
 
 msgid "Wishlist on Steam"
 msgstr "Añadir a la lista de deseados de Steam"
@@ -3042,6 +3144,9 @@ msgstr ""
 msgid "civilian"
 msgstr "civil"
 
+msgid "collector"
+msgstr ""
+
 msgid "count room"
 msgstr "sala de recuento"
 
@@ -3067,6 +3172,12 @@ msgid "fire door"
 msgstr ""
 
 msgid "front door"
+msgstr ""
+
+msgid "garage"
+msgstr ""
+
+msgid "garage key cabinet"
 msgstr ""
 
 msgid "guard"
@@ -3115,6 +3226,9 @@ msgstr "en el guardia de la antesala"
 msgid "on the balcony guard"
 msgstr ""
 
+msgid "on the garden guard"
+msgstr ""
+
 msgid "on the yard guard"
 msgstr ""
 
@@ -3136,6 +3250,9 @@ msgstr ""
 
 msgid "safe"
 msgstr "caja fuerte"
+
+msgid "safe room"
+msgstr ""
 
 msgid "sculpture hall"
 msgstr ""
@@ -3182,6 +3299,9 @@ msgstr ""
 msgid "the pay phone starts cut"
 msgstr ""
 
+msgid "the study"
+msgstr ""
+
 msgid "tied"
 msgstr "atado"
 
@@ -3190,6 +3310,9 @@ msgstr "camión"
 
 msgid "vault"
 msgstr "cámara acorazada"
+
+msgid "wine cellar"
+msgstr ""
 
 msgid "yard gate"
 msgstr ""

@@ -112,6 +112,6 @@ func test_play_again_unmasks_everyone_again() -> void:
 
 
 func test_every_target_has_restricted_areas() -> void:
-	for id in ["jewelry", "casino", "depot", "chemical", "museum"]:
+	for id in ["jewelry", "casino", "depot", "chemical", "museum", "mansion"]:
 		heist._swap_level(id)
 		assert_gt(heist.level.restricted.size(), 0, id)

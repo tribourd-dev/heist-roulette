@@ -46,7 +46,7 @@ DATA_FILES = ["scripts/gameplay/sabotage_tasks.gd", "scripts/gameplay/achievemen
               "scripts/audio/barks.gd", "scripts/npc/npc_lines.gd", "scripts/gameplay/holdup_lines.gd",
               "scripts/levels/bank_level.gd", "scripts/levels/jewelry_level.gd", "scripts/levels/casino_level.gd",
               "scripts/levels/depot_level.gd", "scripts/levels/training_level.gd", "scripts/levels/chemical_level.gd",
-              "scripts/levels/museum_level.gd"]
+              "scripts/levels/museum_level.gd", "scripts/levels/mansion_level.gd"]
 # A literal "looks like text" if it has a letter and a space, or is a capitalised word.
 TEXTY = re.compile(r'([A-Za-z].* .*[A-Za-z])|(^[A-Z][a-z]+[.!?…]?$)')
 SKIP_LINE = re.compile(r'^\s*#|print\(|push_warning\(|push_error\(|printerr\(|load\(|i18n-ignore|assert|RegEx|class_name|extends '

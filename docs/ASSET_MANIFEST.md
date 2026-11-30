@@ -226,3 +226,25 @@ Each brief has what a generated or modelled asset needs to drop in without code 
 | `kit_bank_ceiling` | Replaces the greybox ceiling (`level.gd _add_ceiling`) | Covers the wall AABB at 3.5 m | Bottom centre | ≤1,500 per tile set | Palette; a light-fitting variant | None (visual only) | None | Auto | `.glb` | A flat grey slab | Interiors read as indoors and stay bright enough to read NPC tells |
 | `prop_star_marker` | The job's marked item (#227) | 0.3 m icon | Centre | ≤100 tris | Emissive gold | None | A slow spin | None | `.glb` or a sprite | A Label3D | Visible through the level at 15 m, not mistaken for loot value |
 | `sfx_*` (new ids) | `civilian_screamed` (Phase 6), `police_arrived` (#226) | — | — | — | — | — | — | — | `.ogg`, 44.1 kHz | The sfx table reuses other sounds | Loudness per `tools/check_audio.sh` |
+
+## Hillside Mansion kit (#259 rev. 2, greybox today)
+
+The mansion (`scripts/levels/mansion_level.gd`) is built from boxes. Replacing a piece keeps its collision box: the art goes over it like the obstacle dressing (#271).
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `kit_mansion_wall` / `kit_mansion_window` | House walls, main and upper floor (`_wall_x/_wall_z`, base 3.7 / 7.4) | 3.5 m tall, 0.3 m thick | Pale render, cornices; windows on the façades only (the walls stay solid) |
+| `kit_retaining_wall` + `kit_balustrade` | The terrace's stone face along z −22 and its balustrade (`_add_railing` at 3.7) | 3.7 m tall face; 1.0 m balustrade | Stone; balusters must read as a railing you can see over |
+| `prop_french_door` (open and shut) | Three balcony doors (`BalconyDoor0..2`), the garden doors | 1.8 × 3.5 m | The shut ones are solid; the open one must read as open from the garden |
+| `prop_grand_stair` | `GrandStairs` (ballroom, 2.4 m wide, 8 m run) | Over the ramp box | Steps, banisters; the ramp stays the collision |
+| `prop_chandelier` | Ballroom, 6.2 m up | 2.4 m | Emissive; the ballroom's landmark |
+| `prop_fountain`, `prop_statue_collector` | Lower terrace (the drive), the garden | 3 m / 2.4 m basins | The statue is a comedic likeness of a fictional collector |
+| `prop_pool`, water material | `Pool` (12 × 8 m), hot tub on the roof | — | Water reads as water at night |
+| `prop_car_guest`, `prop_car_vintage` | Guest parking, the garage | 2 × 1.4 × 4.4 m | Cover; vintage cars are the collector's |
+| `prop_hedge`, `prop_gazebo`, `prop_garden_urn` | The garden | Hedges 1.6 m tall | Hedges must hide a crouched player |
+| `prop_wine_rack`, `prop_barrel`, `prop_tasting_table` | The wine cellar | Racks 0.6 × 2 × 7 m | Cover in the cellar |
+| `prop_pump`, `prop_pool_filter` | The pump room | 1.2 m | Industrial, wet |
+| `prop_bed_master`, `prop_bed_guest`, `prop_dresser`, `prop_bookcase`, `prop_desk_study` | Upper floor | Their boxes | — |
+| `prop_lounger`, `prop_bar_cart`, `prop_parasol`, `prop_pergola` | Sun deck and pool | Their boxes | — |
+| `prop_valet_podium`, `prop_key_cabinet` | Lower terrace, the garage | 0.8 × 1.1 m / 0.8 × 1 × 1.2 m | The key cabinet holds the job's car keys |
+| `char_civilian_valet`, `char_civilian_waiter`, `char_collector`, `char_civilian_guest` | NPCs | 1.7–1.8 m | Valet and waiter in uniform (staff: they carry keycards); the collector in a smoking jacket; guests in party clothes |

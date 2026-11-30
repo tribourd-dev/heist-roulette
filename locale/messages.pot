@@ -368,6 +368,10 @@ msgstr ""
 msgid "CALLING…"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "CAMERAS & LASERS — wired to the security room"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "CAMERAS — wired to the office panel"
 msgstr ""
@@ -444,6 +448,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Can I show you something sparkly?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Canapé? They're mostly air."
 msgstr ""
 
 #: scripts/gameplay/planning.gd
@@ -537,6 +545,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Clown"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Collector"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -739,6 +751,10 @@ msgid "Do you ever think everyone here is secretly up to something?"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
+msgid "Do you like my art? I don't, but it's terribly expensive."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
 msgid "Do you think it's safe in here? I always think something's about to happen."
 msgstr ""
 
@@ -902,6 +918,10 @@ msgid "Everything in the cases is insured. Not that you'd need to know that."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
+msgid "Everything in this house is priceless. I checked."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
@@ -993,6 +1013,10 @@ msgstr ""
 msgid "Force the front office door: its alarm goes off at once."
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Force the garage door: it's loud."
+msgstr ""
+
 #: scripts/gameplay/obstacles/chained_gate.gd
 msgid "Force the gate (loud)"
 msgstr ""
@@ -1033,6 +1057,10 @@ msgstr ""
 msgid "From behind, unseen, it's silent"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "Front doors, through the party"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Fullscreen"
 msgstr ""
@@ -1049,6 +1077,10 @@ msgstr ""
 msgid "GALLERIES — closed tonight; a badge door off the balcony"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "GALLERY — alarmed display cases"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "GATE — back yard chained shut"
 msgstr ""
@@ -1063,6 +1095,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "Gala guest: staff door"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "Garden and balcony"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -1159,6 +1195,10 @@ msgstr ""
 #: scripts/gameplay/teller.gd
 #, c-format
 msgid "Grab the %s"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Grab the collector: it trips the alarm."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -1363,6 +1403,10 @@ msgstr ""
 msgid "High"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "Hillside Mansion"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 #, c-format
 msgid "Hint: %s"
@@ -1526,6 +1570,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "I meant spiritually."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "I park them. I don't drive them. Mostly."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1753,6 +1801,10 @@ msgid "Keycard cloner"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
+msgid "Keys? Oh. You're not a guest, are you?"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
 msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
@@ -1944,6 +1996,10 @@ msgid "Make sure the bolt cutters never reach the gate (force it instead: it's l
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
+msgid "Make sure the drill never reaches the safe room."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the drill never reaches the safe."
 msgstr ""
 
@@ -1965,6 +2021,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the keycard cloner never gets the curator's badge."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Make sure the keycard cloner never gets the valet's card."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -2497,6 +2557,10 @@ msgid "Players near you hear you; walls muffle. Mute someone from the pause menu
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
+msgid "Please don't stand on the furniture. Again."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
 msgid "Please don't stand so close, I get jumpy."
 msgstr ""
 
@@ -2654,7 +2718,7 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 #: scripts/levels/chemical_level.gd
-#: scripts/levels/museum_level.gd
+#: scripts/levels/mansion_level.gd
 msgid "Roof"
 msgstr ""
 
@@ -2681,6 +2745,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "SABOTEUR WINS"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -2724,6 +2792,10 @@ msgstr ""
 msgid "STAFF — a registrar who opens the strongroom"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "STAFF — a valet with garage access; the collector upstairs"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "STAFF — one teller at the counter"
 msgstr ""
@@ -2737,6 +2809,10 @@ msgstr ""
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "STUDY — keyed lock, a wall safe inside"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "SWAT sealed the building. The crew is busted."
 msgstr ""
@@ -2744,6 +2820,10 @@ msgstr ""
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "Safe: %s"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "SafeLasers"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -2856,7 +2936,7 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 #: scripts/levels/chemical_level.gd
-#: scripts/levels/museum_level.gd
+#: scripts/levels/mansion_level.gd
 msgid "Skylight"
 msgstr ""
 
@@ -2988,6 +3068,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Stick sensitivity"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "Sun deck skylight"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -3184,6 +3268,10 @@ msgstr ""
 msgid "The %s is opening the %s… keep holding E"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "The '62 Château Fauxbourg"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
 msgstr ""
@@ -3232,6 +3320,10 @@ msgstr ""
 msgid "The client list"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "The collector hit the panic button!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "The count room? Never heard of it."
 msgstr ""
@@ -3269,8 +3361,20 @@ msgstr ""
 msgid "The driver's keys"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "The forged provenance papers"
+msgstr ""
+
 #: scripts/gameplay/obstacles/alarmed_door.gd
 msgid "The front office door alarm went off!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "The head of security's lanyard"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -3298,6 +3402,10 @@ msgstr ""
 #: scripts/gameplay/job.gd
 #, c-format
 msgid "The job: %s %s"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "The kitchen's staff only. So is the cellar. The good stuff's down there."
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -3407,6 +3515,10 @@ msgid "The saboteur wins. Now try it with friends!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
+msgid "The safe room? Only I can open it, and I'm very ticklish about it."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
 msgid "The safe? I'm the only one with the code, and I'm very nervous."
 msgstr ""
 
@@ -3448,6 +3560,10 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "The vault key card"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "The vintage car keys"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -3565,6 +3681,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Trip the count room lasers."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Trip the safe room lasers."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -3701,6 +3821,15 @@ msgstr ""
 msgid "VAULT — thermal-locked door"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+#: scripts/npc/npc_lines.gd
+msgid "Valet"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "Valet: the garage card"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Van paint"
 msgstr ""
@@ -3736,6 +3865,11 @@ msgstr ""
 
 #: scripts/levels/level.gd
 msgid "WAYS IN"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+#: scripts/npc/npc_lines.gd
+msgid "Waiter"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -3841,6 +3975,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Windowed"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "Wine cellar vent"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -4040,6 +4178,10 @@ msgstr ""
 msgid "civilian"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "collector"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "count room"
 msgstr ""
@@ -4074,6 +4216,14 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "front door"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "garage"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "garage key cabinet"
 msgstr ""
 
 #: scripts/npc/npc_talk.gd
@@ -4137,6 +4287,10 @@ msgstr ""
 msgid "on the balcony guard"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "on the garden guard"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "on the yard guard"
 msgstr ""
@@ -4166,6 +4320,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/safe.gd
 msgid "safe"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "safe room"
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -4229,6 +4387,10 @@ msgstr ""
 msgid "the pay phone starts cut"
 msgstr ""
 
+#: scripts/levels/mansion_level.gd
+msgid "the study"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "tied"
 msgstr ""
@@ -4240,6 +4402,10 @@ msgstr ""
 
 #: scripts/gameplay/teller.gd
 msgid "vault"
+msgstr ""
+
+#: scripts/levels/mansion_level.gd
+msgid "wine cellar"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd

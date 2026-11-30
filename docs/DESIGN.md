@@ -208,6 +208,7 @@ Spec: `docs/superpowers/specs/2026-11-29-the-job-design.md`.
   - Jewelry: the tiara (stock room), the client list (manager's office), the Star (the marked case: cut it; smashing it loses the job), the courier's package (outside the front door).
   - Casino: chip plates (count room), the high-roller's marker (staff lockers), the cage ledger (cash cage), the rigged deck (security office).
   - Depot: the marked crate (heavy loot in the loaded truck, also the job), the route manifest (office), the driver's keys (break room), the GPS tracker (hold E 3 s on the gate booth).
+  - Mansion: the vintage car keys (garage key cabinet), the '62 Château Fauxbourg (wine cellar), the head of security's lanyard (frisk the garden guard), the forged provenance papers (the study): one per storey.
 - **Job items** are loot bags with `job = true` (light, $0, except the crate and the Star's case bag). Securing one in the green zone does the job.
 - **Payout:** done → the full take plus `JOB_BONUS` ($1,500 × tier) for each crew member who escaped. Not done → the take ×0.5 (stacks with "left behind"). The finishing line "Job done" is now "Heist finished".
 
@@ -223,6 +224,20 @@ Spec: `docs/superpowers/specs/2026-11-29-the-job-design.md`.
 - **Gates between the public floor and the rest:** the staff door (L1), the two stairwells' ground-floor badge doors (`stair_door_w`/`_e`: a cloned card, or forced loud), the fire door, the alley gate and the roller door. Nothing past them is reachable without opening one (`test_museum.gd` walks the known bypasses with every gate shut). One cloned card opens one door, so the badge buys one of: the staff door, a stairwell or the strongroom.
 - **Police** (#226): the lobby, and two breaches kicked in at the assault (the cloakroom's side door, the receiving room's door off the bay).
 - **Casing:** public are the lobby, the atrium, the donors' hall, the cloakroom and the L1 balconies; everything else is staff only, per storey.
+
+### Hillside Mansion (#259 rev. 2)
+
+A multi-storey target (`scripts/levels/mansion_level.gd`, id `mansion`; not in the demo): a private collector's party on a terraced hillside, about 80 × 70 m, five storeys at `Storey.y(k)`:
+
+- **−1 cellar:** the wine cellar (racks, the tasting table) under the garage, and the pool's pump room under the pool house, one crawl duct apart through the old foundations (two vent grates).
+- **0 lower terrace:** the street, the gate, the drive with the fountain and the valet's podium, guest parking, the pool. The garage (keycard door; stairs up to the kitchen and down to the cellar) and the pool house (stairs down to the pump room) are cut into the hill.
+- **1 main terrace:** the house's main floor (foyer with the pay phone, the double-height ballroom with the grand stair, the party and the hostage area, kitchen, servery with the back stairs, dining room, the gallery's display cases, the security room's panel and tapes), the garden (east: hedges, fountain, gazebo, guards on dog-walk loops), the service yard (west) and the back lawn (north) round the house.
+- **2 upper floor:** the mezzanine round the atrium, the hall, master bedroom (jewel box), guest room, library, the study (keyed door, wall safe, two cash drawers), two candidate safe rooms (the steel door, lasers wired to the panel, the collector's prize) and the balcony along the garden with stairs down to it and up to the sun deck.
+- **3 roof:** the sun deck, with the skylight over the study.
+- **Links:** 0↔1 four (front, garden and service stairs, the garage stairs), 1↔2 three (grand, back and balcony stairs), 2↔3 two (attic and deck stairs), −1↔0 two (cellar and pump-room stairs) plus the duct.
+- **Ways in:** the valet's garage card (social: clone it, then the staff way up through the kitchen), the wine cellar vent (quiet, crouched), the garden and balcony (quiet, through whichever French door was left open), the sun-deck skylight (quiet: glass, then the study's keyed door), the front doors through the party (loud). The safe room opens with a drill or the collector (a keyholder: escort him there; the alarm goes off).
+- **Seeded:** which room is the safe room (top of the grand stair, or off the mezzanine's south strip), which of three balcony doors is open, the party's layout (where the guests, bar, band and buffet are), two sets of guard loops, whether the cellar guard walks the garage and cellar or the pump room and pool house, the display cases' jackpot.
+- **NPCs:** 5 guards (+1 on Hard, in the gallery), the valet and the waiter (staff), 3 guests, the collector: 11 (12 on Hard).
 
 ### Visual effects (#119)
 

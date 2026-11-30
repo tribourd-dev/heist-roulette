@@ -4,7 +4,7 @@ extends GutTest
 ## stay shut until the assault.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-const REAL := ["bank", "jewelry", "casino", "depot", "chemical", "museum"]
+const REAL := ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion"]
 
 
 func _build(id: String, layout_seed := 0) -> Level:
