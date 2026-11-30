@@ -8,6 +8,9 @@ extends Obstacle
 ## The crew can cut the line first: quietly with bolt cutters, or by ripping
 ## the handset out, which guards within NOISE_RADIUS hear. `open` means "cut";
 ## a cut phone stays on the wall, dead, until Play again.
+##
+## Once the alarm rings, the saboteur can call in a tip from a working phone
+## (SaboteurLevers): cutting the line early takes that lever away too.
 
 const CUT_TIME := 1.0
 const RIP_TIME := 2.5
@@ -67,12 +70,24 @@ func works() -> bool:
 
 
 func _offer(peer: int) -> Dictionary:
+	var levers = heist.get_levers() if heist.has_method("get_levers") else null
+	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
+		# After the alarm the saboteur's phone is for tips only: never a cut by
+		# mistake when the next tip isn't ready (the cooldown is synced).
+		if levers.can_tip(peer):
+			return {"prompt": tr("Call in a tip on the crew"), "time": levers.TIP_HOLD}
+		return {"prompt": tr("No tip right now (%d left; one every %d s)") % [levers.TIPS_MAX - levers.tips_used,
+			int(levers.TIP_COOLDOWN)], "time": 0.0, "info_only": true}
 	if heist.carried_tool(peer) == "bolt_cutters":
 		return {"prompt": "Cut the phone line", "time": CUT_TIME}
 	return {"prompt": "Rip out the phone (loud)", "time": RIP_TIME, "hint": "Bolt cutters cut the line quietly"}
 
 
 func _use(peer: int) -> void:
+	var levers = heist.get_levers() if heist.has_method("get_levers") else null
+	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
+		levers.tip(peer)  # the line stays connected: that's the point (tip() re-checks)
+		return
 	var quiet: bool = heist.carried_tool(peer) == "bolt_cutters"
 	print("[heist] phone line %s" % ("cut" if quiet else "ripped out"))
 	if not quiet:
@@ -94,5 +109,9 @@ func _process(_delta: float) -> void:
 	if _cord:
 		_cord.visible = open
 	if _label:
+		var levers = heist.get_levers() if heist != null and heist.has_method("get_levers") else null
+		var warm: bool = not open and levers != null and levers.phone_warm()
 		_label.text = tr("LINE CUT") if open else tr("PAY PHONE")
-		_label.modulate = Color(0.7, 0.7, 0.7) if open else Color(0.9, 0.9, 1.0)
+		if warm:
+			_label.text += "\n" + tr("(the receiver's still warm)")
+		_label.modulate = Color(0.7, 0.7, 0.7) if open else (Color(1, 0.6, 0.3) if warm else Color(0.9, 0.9, 1.0))

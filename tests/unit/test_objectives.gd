@@ -46,10 +46,11 @@ func test_empty_crew_gets_empty_deal() -> void:
 
 
 func test_three_or_more_players_have_exactly_one_saboteur() -> void:
+	# With the no-saboteur chance off (the chance itself: test_saboteur_win_plan.gd).
 	for n in [3, 4]:
 		var crew := _crew(n)
 		for s in 200:
-			var d := Objectives.deal(crew, _rng(s))
+			var d := Objectives.deal(crew, _rng(s), [], 0.0)
 			assert_true(d.saboteur in crew, "%d players, seed %d: saboteur is a player" % [n, s])
 
 
@@ -63,7 +64,7 @@ func test_saboteur_is_picked_fairly() -> void:
 	var counts := {}
 	var crew := _crew(4)
 	for s in DEALS:
-		var sab: int = Objectives.deal(crew, _rng(s)).saboteur
+		var sab: int = Objectives.deal(crew, _rng(s), [], 0.0).saboteur
 		counts[sab] = counts.get(sab, 0) + 1
 	for peer in crew:
 		assert_almost_eq(float(counts.get(peer, 0)) / DEALS, 0.25, 0.05, "player %d saboteur share" % peer)

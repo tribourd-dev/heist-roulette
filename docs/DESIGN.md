@@ -6,7 +6,7 @@
 
 **A co-op heist where one of your crew is secretly working for the other side.**
 
-The crew rolls up in a van with their tools and hits a target. Each target is a different level, and it changes which tools you need and how the job has to be done. Before the job, one player is secretly made the **saboteur**. Everyone else gets a personal objective. The saboteur wants the alarm tripped and the clock run down until the police arrive. The crew wants the loot and the getaway, and they can grab and tie up whoever they think the traitor is.
+The crew rolls up in a van with their tools and hits a target. Each target is a different level, and it changes which tools you need and how the job has to be done. Before the job, one player *may* be secretly made the **saboteur** (usually; one heist in five has none). Everyone else gets a personal objective. The crew wants the job done (or the score line in loot) and the getaway; the saboteur wants them caught, sealed in, or driving off short. The crew can grab and tie up whoever they think the traitor is, if there is one.
 
 ## 2. Pillars
 
@@ -28,9 +28,13 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 
 > Full rules: [`docs/superpowers/specs/2026-11-28-saboteur-design.md`](superpowers/specs/2026-11-28-saboteur-design.md). Build plan: [`docs/superpowers/plans/2026-11-28-saboteur.md`](superpowers/plans/2026-11-28-saboteur.md).
 
-- **One saboteur** per heist with 3+ players, picked at random when the host starts the heist. With 1–2 players there's no saboteur: a co-op practice heist.
-- **The saboteur's goal**: get the alarm tripped, which starts the 90 s police clock, then stall until the police arrive. They get a short list of deniable sabotage tasks. These are suggestions and aren't tracked.
-- **The crew's goal**: escape in the van with loot. Each crew member also has a secret **Loyal** (green) or **Chaos** (yellow) objective from the pool below.
+- **Maybe one saboteur** per heist with 3+ players, picked at random when the host starts the heist, **but with a 20 % chance of none at all** (`Objectives.NO_SABOTEUR_CHANCE`; host-authoritative, from the deal's seeded RNG; `--saboteur=PEER|none` still forces it). Everyone's role card looks the same either way, so nobody can be sure. The Reveal says "There was no saboteur this time." With 1–2 players there's never a saboteur: a co-op practice heist.
+- **The score line** (every real target): the crew needs **the job done, or 25 % of the target's loot secured** (`heist.gd` `SCORE_SHARE`, rounded down to $500; the job's own item doesn't count). It's on the brief at the van ("SCORE LINE: the job, or $X secured") and in the HUD ("Secured: $X / $Y"). The practice warehouse and the tutorial have none.
+- **The saboteur's goal**: the crew must not get out with the score. Tripping the alarm is still the opening move (it starts the police clock, then the assault), but the clock alone doesn't win. They see their win conditions and two levers in their secret corner, plus a short list of deniable sabotage tasks (suggestions, not tracked).
+- **The saboteur's levers** once the alarm rings (`saboteur_levers.gd`; only the saboteur is offered them, the host re-checks every use, and using one proves there *is* a saboteur):
+  - **Stall the van** (once a heist): hold E on the van's hood for 2 s. The van won't leave for 10 s; everyone sees "THE VAN STALLED!" and a STALLED sign at the front. Anyone can kick it back to life at the hood (1.5 s). The counter: notice who wasn't in the green zone.
+  - **Call in a tip** (twice a heist, 20 s apart): hold E on a working pay phone for 2.5 s. During the alarm it takes 15 s off the police timer (never below 5 s); during the assault it tells the officers where the free player furthest from the van is (the saboteur included: being named is cover). After the alarm the saboteur's pay phone only takes tips; between tips it says so instead of offering to rip it out. Everyone is told a tip came in (and on whom), and the phone's label says the receiver's still warm. The counter: cut the phone line early (it also stops civilians calling).
+- **The crew's goal**: escape in the van with the score. Each crew member also has a secret **Loyal** (green) or **Chaos** (yellow) objective from the pool below.
 - **The alarm message never names anyone.** Every alarm could be sabotage, or a crew member with a Chaos objective, or an accident.
 - **No vote. Grab & tie**:
   - Anyone can grab anyone (hold E). That freezes them while you hold.
@@ -38,9 +42,10 @@ Staging at the van (gather; later: pick tools) → host starts the heist
   - **One** player can untie (5 s), so a tied player can talk someone into freeing them.
   - A held player can struggle free (mash Space) unless someone is mid-tie.
 - **Win/lose**:
-  - The crew wins if the van leaves with at least one free non-saboteur in the green zone.
-  - The saboteur wins if the police arrive, if the whole crew is tied or caught at once, or if the van leaves with only the saboteur.
-  - The van can't leave until at least one bag is secured.
+  - The crew wins if the van leaves with at least one free non-saboteur in the green zone **and the haul counts** (the job done, or the score line secured).
+  - The saboteur wins if the whole crew is tied or caught at once, if SWAT seals the building (the assault clock runs out), if the van leaves with only the saboteur, or **if the van leaves short of the score** (so a crew that just waits at the van and leaves with $0 during the assault loses). In the practice warehouse, the police arriving still wins it.
+  - A short getaway still pays each escaper their cut of what was secured, but it isn't a win (no win XP).
+  - The van can't leave until at least one bag is secured (or the job's done, or the assault is on), and in a real heist **at least half the players who can move (free and not held, rounded up) must be in the green zone**: one player, saboteur or not, can't drive off alone and strand three teammates, and a grabbed teammate can't veto. **A short getaway needs all of them aboard**, so nobody (the saboteur least of all) can drive the crew off to a loss; tie up whoever is hiding to leave without them.
 - **The Reveal** is the hero moment. It shows who won, unmasks the saboteur, and flips each crew objective ✓/✗. Design it for clips.
 
 ### Objective pool (crew)
@@ -219,7 +224,7 @@ Spec: `docs/superpowers/specs/2026-11-29-police-assault-design.md`.
 
 - **Overtime.** When the police timer hits zero in a real heist (not training or the tutorial), the heist goes into `State.ASSAULT` instead of failing. `is_alarm()` stays true, and `is_assault()` tells the two apart.
 - **The assault clock:** 75 / 60 / 45 s (Easy / Normal / Hard). When it runs out: "SWAT sealed the building", a fail, and the saboteur wins if there is one.
-- **The van can leave with no loot** during the assault.
+- **The van can leave with no loot** during the assault, but a getaway short of the score line (no job, under the line) is the saboteur's win (see §4): the escape saves the crew's skins, not the heist.
 - **Hostages and the negotiator add no time** once it starts.
 - **Officers** (`scripts/gameplay/police.gd`): waves of 2 / 2 / 3 every 20 s, starting at once, through each level's `police_entries()`, each at least 12 m from the van.
   - The bank gets two breach gaps (a fire exit behind the vault, a side door in the hall) that are blocked until the assault.
@@ -320,7 +325,7 @@ The depot becomes a big map (`scripts/levels/depot_level.gd`; ASCII plan at the 
 
 - Spec: `docs/superpowers/specs/2026-11-29-tutorial-heist-design.md`. `scripts/gameplay/tutorial.gd` runs a host step machine over the `training` warehouse.
   - **Part 1** (11 steps): you're crew and the bot Rook is the saboteur.
-  - **Part 2** (5 steps): you're the saboteur.
+  - **Part 2** (5 steps): you're the saboteur. The practice warehouse has no assault, so there the police arriving still wins; the last steps say how a real job differs (stall the van, tip off the cops, keep the crew short of the score). Part 1's reveal says some heists have no saboteur at all.
   - Steps finish on heist events made by a player (not a bot, unless the step is about the bot helping) or on checks. A hint shows after 20 s, and "[F2] skip" after 60 s.
   - An alarm that trips too early in part 1 is called off. A heist that ends early jumps to the reveal, so it never gets stuck.
 - **Bots** (solo only): Rook, Ace and Mouse are host-local fake peers (`Network.bot_ids`) with real player bodies.

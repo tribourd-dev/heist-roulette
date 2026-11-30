@@ -33,8 +33,8 @@ func _id() -> int:
 func test_registered_third() -> void:
 	assert_eq(Levels.ORDER[2], "casino")
 	assert_eq(heist.level.display_name(), "The Golden Ace")
-	assert_eq(heist.brief().slice(1, 1 + CasinoLevel.BRIEF.size()), CasinoLevel.BRIEF, "after the job's line (#227)")
-	assert_eq(heist.brief().slice(1 + CasinoLevel.BRIEF.size()), heist.level.ways_in(), "then the ways in (#259)")
+	assert_eq(heist.brief().slice(2, 2 + CasinoLevel.BRIEF.size()), CasinoLevel.BRIEF, "after the job's line (#227) and the score line")
+	assert_eq(heist.brief().slice(2 + CasinoLevel.BRIEF.size()), heist.level.ways_in(), "then the ways in (#259)")
 
 
 func test_layout_pieces() -> void:

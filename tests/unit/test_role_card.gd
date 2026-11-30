@@ -7,7 +7,8 @@ const HudScript := preload("res://scripts/ui/hud.gd")
 
 func test_crew_card_with_loyal_objective() -> void:
 	var c := RoleCardScript.card_for("crew", "vault_cracker")
-	assert_eq(c.title, "You are CREW — pull off the heist, and watch your back.")
+	assert_eq(c.title, RoleCardScript.CREW_TITLE)
+	assert_string_contains(c.title, "Maybe not", "the crew can't be sure there's a saboteur")
 	assert_eq(c.objective, Objectives.get_def("vault_cracker").text)
 	assert_eq(c.color, RoleCardScript.COLOR_LOYAL)
 
@@ -25,7 +26,9 @@ func test_crew_card_without_objective() -> void:
 
 func test_saboteur_card() -> void:
 	var c := RoleCardScript.card_for("saboteur", "")
-	assert_eq(c.title, "You are the SABOTEUR — get the alarm tripped, then run out the clock.")
+	assert_eq(c.title, RoleCardScript.SABOTEUR_TITLE)
+	assert_false(c.title.contains("run out the clock"), "the clock alone doesn't win any more")
+	assert_string_contains(c.title, "score")
 	assert_eq(c.objective, "")
 	assert_eq(c.color, RoleCardScript.COLOR_SABOTEUR)
 
@@ -38,7 +41,11 @@ func test_secret_lines_for_crew() -> void:
 func test_secret_lines_for_saboteur() -> void:
 	var tasks := PackedStringArray(["Get the alarm tripped.", "Stall."])
 	var lines := RoleCardScript.secret_lines("saboteur", "", tasks)
-	assert_eq(lines, PackedStringArray(["SABOTAGE — only you can see this", "• Get the alarm tripped.", "• Stall."]))
+	assert_eq(lines[0], "SABOTAGE — only you can see this")
+	assert_string_contains(lines[1], "You win if", "the real win conditions come first")
+	assert_string_contains(lines[2], "van's hood", "the stall lever")
+	assert_string_contains(lines[3], "pay phone", "the tip lever")
+	assert_eq(lines.slice(4), PackedStringArray(["• Get the alarm tripped.", "• Stall."]))
 
 
 func test_secret_lines_empty_for_crew_without_objective() -> void:

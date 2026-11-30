@@ -67,6 +67,10 @@ msgstr ""
 msgid "(host: hold E for the next job)"
 msgstr ""
 
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "(the receiver's still warm)"
+msgstr ""
+
 #: scripts/levels/training_level.gd
 msgid "(training guard)"
 msgstr ""
@@ -213,6 +217,14 @@ msgstr ""
 msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
 msgstr ""
 
+#: scripts/ui/role_card.gd
+msgid "After the alarm: hold {interact} on a pay phone to tip off the police (twice)."
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "After the alarm: hold {interact} on the van's hood to stall it (once)."
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr ""
@@ -315,6 +327,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "Basement"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Be the last one to the van: every second you stall is a second the police get."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -469,6 +485,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "CREW WINS"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Call in a tip on the crew"
 msgstr ""
 
 #: scripts/gameplay/crowd_read.gd
@@ -936,6 +956,10 @@ msgstr ""
 msgid "Drop a drum somewhere awkward: up the stairs is best."
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Drop loot somewhere silly. Every bag short of the score line is yours."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel."
 msgstr ""
@@ -1325,6 +1349,11 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Good. They bring doughnuts."
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "Got away short! No job done, and $%s of the $%s score line. That's not a score."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1995,6 +2024,10 @@ msgstr ""
 msgid "Keep away from the crew and the guard."
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Keep the job undone: without it the crew needs the whole score line in cash."
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Keycard cloner"
 msgstr ""
@@ -2009,6 +2042,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Kick the boathouse skylight in instead of cutting it: it's loud."
+msgstr ""
+
+#: scripts/gameplay/saboteur_levers.gd
+msgid "Kick the engine back to life"
 msgstr ""
 
 #: scripts/gameplay/obstacles/skylight.gd
@@ -2085,6 +2122,16 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Leave in the van — %d of %d aboard (everyone in the green zone escapes)"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "Leave in the van — %d of %d aboard (needs %d in the green zone)"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "Leave in the van — SHORT of the score ($%s of $%s): all %d must be aboard, %d are"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -2445,6 +2492,11 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "No phones at the table, please."
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+#, c-format
+msgid "No tip right now (%d left; one every %d s)"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2876,6 +2928,11 @@ msgstr ""
 msgid "Pseudo (testing)"
 msgstr ""
 
+#: scripts/gameplay/saboteur_levers.gd
+#, c-format
+msgid "Pull a spark plug (the van stalls for %d s)"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "Pull the GPS tracker"
 msgstr ""
@@ -2993,11 +3050,11 @@ msgid "Roof skylight"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
+msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Run out the clock! When the police arrive, the saboteur wins."
+msgid "Run out the clock! Here the police arriving ends it. On a real job they storm in: stall the van, tip off the cops, keep the crew short of the score."
 msgstr ""
 
 #: scripts/ui/role_card.gd
@@ -3018,6 +3075,11 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "SAFE — in the back office, keyed door"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -3071,6 +3133,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "STAGING — the crew gathers at the van"
+msgstr ""
+
+#: scripts/gameplay/saboteur_levers.gd
+msgid "STALLED"
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -3145,6 +3211,11 @@ msgstr ""
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "Secured: $%s"
+msgstr ""
+
+#: scripts/gameplay/game.gd
+#, c-format
+msgid "Secured: $%s / $%s"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -3276,6 +3347,15 @@ msgstr ""
 
 #: scripts/gameplay/takedowns.gd
 msgid "Someone here carries a phone"
+msgstr ""
+
+#: scripts/gameplay/saboteur_levers.gd
+msgid "Someone on the inside called the police: they're coming faster!"
+msgstr ""
+
+#: scripts/gameplay/saboteur_levers.gd
+#, c-format
+msgid "Someone on the inside tipped off the police: they know where %s is!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3423,6 +3503,11 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
 msgid "THE STAR"
+msgstr ""
+
+#: scripts/gameplay/saboteur_levers.gd
+#, c-format
+msgid "THE VAN STALLED! %d s — or hold {interact} on its hood to kick it"
 msgstr ""
 
 #: scripts/gameplay/civilian.gd
@@ -3696,6 +3781,11 @@ msgstr ""
 msgid "The driver's keys"
 msgstr ""
 
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "The engine's stalled! %d s (or kick it at the hood)"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "The fence's weak stretch"
 msgstr ""
@@ -3858,7 +3948,7 @@ msgid "The saboteur was: %s"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "The saboteur wins. Now try it with friends!"
+msgid "The saboteur wins. On a real job you win if the crew is caught, sealed in by SWAT, or drives off without the score. Now try it with friends!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4474,11 +4564,11 @@ msgid "Yep. Then it's the new lot's problem."
 msgstr ""
 
 #: scripts/ui/role_card.gd
-msgid "You are CREW — pull off the heist, and watch your back."
+msgid "You are CREW — make the score and get out. A saboteur? Maybe not."
 msgstr ""
 
 #: scripts/ui/role_card.gd
-msgid "You are the SABOTEUR — get the alarm tripped, then run out the clock."
+msgid "You are the SABOTEUR — don't let the crew get out with the score."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4491,6 +4581,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "You look exactly the same."
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "You win if the crew is caught, SWAT seals the building, or the van leaves short of the score."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd

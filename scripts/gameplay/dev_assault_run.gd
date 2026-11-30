@@ -5,7 +5,9 @@ extends Node
 ## player and shortcuts the clock (it checks the rules, not the movement):
 ##   1. the alarm, then the police timer forced down to its last half second
 ##   2. the assault starts; the first wave comes in through two different entries
-##   3. the player is at the van: leaving in the van is an escape (no loot needed)
+##   3. the player is at the van: a stalled van (the saboteur's lever) won't go
+##      until it's kicked back to life; then leaving is an escape (no loot
+##      needed), but with no job and $0 it's a short haul (the saboteur's win)
 ##   4. restart; the assault again, with the player deep inside (the antechamber):
 ##      an officer finds and cuffs them before the assault clock runs out
 ## It ends with "[dev-assault] done: escaped_near_van=… caught_deep=…".
@@ -41,9 +43,15 @@ func _run() -> void:
 		HeistScript.State.keys()[_heist.state], police.officers.size(), from.size(), _heist.assault_left])
 	_me.global_position = Vector3(0, 0.1, 5.5)  # in the green zone, at the van
 	await get_tree().physics_frame
+	var levers: SaboteurLevers = _heist.get_levers()
+	levers.stall(1)  # as if the saboteur pulled a spark plug
+	_heist.request_interact("van")
+	print("[dev-assault] 3a stalled: state=%s stall_left=%.0f" % [HeistScript.State.keys()[_heist.state], levers.stall_left])
+	levers.restart(1)  # kicked back to life at the hood
 	_heist.request_interact("van")
 	var escaped: bool = _heist.state == HeistScript.State.ESCAPED
-	print("[dev-assault] 3 van: state=%s" % HeistScript.State.keys()[_heist.state])
+	print("[dev-assault] 3 van: state=%s haul_ok=%s cash=$%d score_line=$%d" % [
+		HeistScript.State.keys()[_heist.state], _heist.haul_ok(), _heist.cash, _heist.score_line()])
 
 	await _wait(0.5)
 	_heist.restart_heist()
