@@ -100,7 +100,7 @@ func build_target() -> void:
 	_box(_nav, "Fence", Vector3(10, 1.25, -2), Vector3(0.15, 2.5, 4), C_FENCE)
 	var gate := _add_scripted_obstacle(ChainedGateScript.new(), "gate", "Gate",
 		Vector3(0, 1.25, 0), Vector3(2.0, 2.5, 0.15), Color(0.35, 0.36, 0.4))
-	_visual_box(gate.get_node("Mesh"), Vector3(0, 0, 0.1), Vector3(0.5, 0.15, 0.06), Color(0.8, 0.75, 0.2))  # the chain
+	_visual_box(gate.get_node("Mesh"), Vector3(0, 0, 0.1), Vector3(0.5, 0.15, 0.06), Color(0.8, 0.75, 0.2)).name = "Chain"
 
 	# The building: back door (x -1..1) to the yard, front door (z -11..-9) on the east.
 	_wall_x(-4, -10, -1)

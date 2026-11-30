@@ -17,9 +17,11 @@ func _offer(peer: int) -> Dictionary:
 
 func _use(peer: int) -> void:
 	if heist.carried_tool(peer) == "bolt_cutters":
+		how = "gate_cut"
 		print("[heist] gate chain cut")
 		heist.heist_event.emit("gate_cut", {"by": peer})
 	else:
+		how = "gate_forced"
 		print("[heist] gate forced open")
 		heist.heist_event.emit("gate_forced", {"by": peer})
 		heist.make_noise(global_position, NOISE_RADIUS)
@@ -31,3 +33,11 @@ func _use(peer: int) -> void:
 func _process(delta: float) -> void:
 	collision_layer = 0 if open else 1
 	DoorSwing.step(self, open, delta)
+	# The chain: cut, it's gone from the gate and lies on the ground with the
+	# padlock; forced, the padlock lies there still shut (ObstacleLooks, #118).
+	var chain := get_node_or_null("Mesh/Chain") as Node3D
+	if chain:
+		chain.visible = not (open and how == "gate_cut")
+	if not open and not has_node("Looks"):  # i18n-ignore (a node name)
+		return  # shut and never opened: nothing to draw
+	ObstacleLooks.update(self, how, open, ObstacleLooks.box_size(self, Vector3(2.0, 2.5, 0.15)))
