@@ -18,8 +18,10 @@ func _offer(peer: int) -> Dictionary:
 func _use(peer: int) -> void:
 	var data := {"by": peer, "case": interact_id}
 	if heist.carried_tool(peer) == "glass_cutter":
+		how = "case_cut"
 		heist.heist_event.emit("case_cut", data)
 	else:
+		how = "case_smashed"
 		heist.heist_event.emit("case_smashed", data)
 		heist.raise_alarm(ALARM_TEXT, peer)
 		if marked and heist.has_method("get_job") and heist.get_job():
@@ -42,3 +44,15 @@ func mark_job() -> void:
 	tag.outline_size = 8
 	tag.modulate = Color(1, 0.8, 0.2)
 	add_child(tag)
+
+
+## Every peer: a cut case keeps its glass with a disc cut from the lid; a
+## smashed one loses it and leaves shards on the base (ObstacleLooks, #118).
+func _process(delta: float) -> void:
+	super(delta)
+	var mesh := get_node_or_null("Mesh") as Node3D
+	if mesh and open and how == "case_cut":
+		mesh.visible = true  # walk-through still: the open lid is the way in
+	if not open and not has_node("Looks"):  # i18n-ignore (a node name)
+		return  # shut and never opened: nothing to draw
+	ObstacleLooks.update(self, how, open, ObstacleLooks.box_size(self, Vector3(1.4, 0.7, 0.8)))

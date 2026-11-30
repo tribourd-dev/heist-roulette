@@ -66,7 +66,8 @@ func _one(level_id: String, i: int) -> bool:
 			await _carry(job.bag)
 		"case":
 			var case: Node3D = _heist.level.obstacles[job.current.case]
-			case._open()  # as if cut with the glass cutter
+			case.how = "case_cut"  # as if cut with the glass cutter
+			case._open()
 			await _carry(job.bag)
 		"crate":
 			job.bag.locked = false  # as if the truck were open

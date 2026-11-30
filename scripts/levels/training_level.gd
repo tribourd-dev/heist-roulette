@@ -90,7 +90,7 @@ func build_target() -> void:
 	_box(_nav, "CageSide", Vector3(5, 1.25, -8.5), Vector3(0.12, 2.5, 3), C_STEEL)
 	var gate := _add_scripted_obstacle(ChainedGateScript.new(), "gate", "CageGate",
 		Vector3(5.6, 1.25, -7), Vector3(1.2, 2.5, 0.15), Color(0.35, 0.36, 0.4))
-	_visual_box(gate.get_node("Mesh"), Vector3(0, 0, 0.1), Vector3(0.4, 0.12, 0.06), Color(0.8, 0.75, 0.2))
+	_visual_box(gate.get_node("Mesh"), Vector3(0, 0, 0.1), Vector3(0.4, 0.12, 0.06), Color(0.8, 0.75, 0.2)).name = "Chain"
 	_box(_nav, "Pallet", Vector3(9.5, 0.12, -8.8), Vector3(3, 0.24, 2), C_PROP)
 	for i in 3:
 		_add_loot("Pallet%d" % i, Vector3(8.5 + i, 0.5, -8.8), 2000, "vault")

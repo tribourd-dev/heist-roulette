@@ -97,7 +97,7 @@ func build_target() -> void:
 	_fence(Vector3(20, 1.25, -15), Vector3(0.15, 2.5, 30))
 	var gate := _add_scripted_obstacle(ChainedGateScript.new(), "gate", "Gate",
 		Vector3(0, 1.25, 0), Vector3(2.0, 2.5, 0.15), Color(0.35, 0.36, 0.4))
-	_visual_box(gate.get_node("Mesh"), Vector3(0, 0, 0.1), Vector3(0.5, 0.15, 0.06), Color(0.8, 0.75, 0.2))
+	_visual_box(gate.get_node("Mesh"), Vector3(0, 0, 0.1), Vector3(0.5, 0.15, 0.06), Color(0.8, 0.75, 0.2)).name = "Chain"
 
 	# The guard booth by the gate.
 	_furnish(_box(_nav, "Booth", Vector3(4, 1.2, -3), Vector3(2, 2.4, 2), Color(0.6, 0.6, 0.55)), "kit_guard_booth")

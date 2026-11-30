@@ -137,7 +137,19 @@ The same furniture dressing as the bank (models fill the existing boxes; collisi
 | `kit_display_base.glb` | the jewelry display cases' bases (purple velvet) under the glass |
 | `kit_shelves_stocked.glb` | the jewelry stockroom shelves, packed with boxes (the user-approved empty `warehouse_shelf_proc` was see-through while its box blocks sight: misleading for stealth) |
 
-Seen in game: the casino floor, slots and count room, the jewelry showroom cases and stockroom, the depot desk (the booth not in a screenshot; the test covers it). On mirrored layouts (odd seeds) every dressed model is mirrored too, so loot on a desk keeps clear of its monitor on both seeds (the depot's petty cash moved to the desk's free side). The cash cart and card table put their top at the box top (`TOP_AT`); the jewelry counter faces the showroom (a per-call facing). Stretching distorts some pieces (the stocked shelf about 3×, the box stack and the counter on the jewelry and cage counters): next time, generate them at their box's proportions. The card table's pedestal leaves a see-through gap under its top while the box blocks sight to 0.9 m. Still to do for #118: the storefront, the gate and display-case states, the hostage-area marking; wall decor for these targets.
+Seen in game: the casino floor, slots and count room, the jewelry showroom cases and stockroom, the depot desk (the booth not in a screenshot; the test covers it). On mirrored layouts (odd seeds) every dressed model is mirrored too, so loot on a desk keeps clear of its monitor on both seeds (the depot's petty cash moved to the desk's free side). The cash cart and card table put their top at the box top (`TOP_AT`); the jewelry counter faces the showroom (a per-call facing). Stretching distorts some pieces (the stocked shelf about 3×, the box stack and the counter on the jewelry and cage counters): next time, generate them at their box's proportions. The card table's pedestal leaves a see-through gap under its top while the box blocks sight to 0.9 m. The gate, case and safe states and the hostage marking: see the next section.
+
+### Jewelry store states (2026-11-30, #118 part C)
+
+Built in code from primitives (`scripts/gameplay/obstacle_looks.gd`), by how each obstacle was opened (the synced `Obstacle.how`), so an art pass can swap meshes behind the same node names:
+
+| Obstacle | Shut | Opened |
+|---|---|---|
+| Display case | the glass box | **cut:** the glass stays, a disc cut from the lid (the ring and the disc beside it); **smashed:** the glass is gone, shards on the velvet |
+| Safe | the generated safe (#271) | stands open, door swung wide into the office and the cash bags inside (it used to vanish), turned and mirrored like the dressed safe; **drilled:** a scorch ring round the lock |
+| Chained gate (jewelry, depot, training) | the gate with its chain | swings open (#229) and: **cut:** the chain gone from the gate, its ends and the padlock on the ground; **forced:** the padlock lies there still shut |
+
+The hostage area was already marked (a red floor patch and "HOSTAGES" painted on it, `level.gd _add_hostage_area`). Seen in a windowed render of the real level (cases, open safe, cut gate). Still to do for #118: the storefront (facade and sign) and wall decor for these targets.
 
 ### Batch 3 (2026-11-30, #271): obstacles
 

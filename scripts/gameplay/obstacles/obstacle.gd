@@ -20,16 +20,20 @@ var locked_bags: Array = []
 
 # Synced
 var open := false
+## How it was opened ("case_cut", "safe_drilled", ...; "" = shut or not drawn),
+## for ObstacleLooks (#118).
+var how := ""
 
 
 func _ready() -> void:
 	add_to_group("interaction_providers")
 	collision_layer = 1
-	NetUtil.add_sync(self, [".:open"])
+	NetUtil.add_sync(self, [".:open", ".:how"])
 
 
 func reset() -> void:
 	open = false
+	how = ""
 	for b in locked_bags:
 		b.locked = true
 
