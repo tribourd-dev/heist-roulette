@@ -43,8 +43,21 @@ const FILES := {
 	"mask_neon": "mask_neon.glb",
 	"mask_graduate": "mask_graduate.glb",
 	"mask_crown": "mask_crown.glb",
+	# Bank furniture (#70), dressed over a level's boxes and props (obstacle_dress.gd).
+	"kit_bank_counter": "kit_bank_counter.glb",
+	"kit_bank_desk": "kit_bank_desk.glb",
+	"kit_pillar": "kit_pillar.glb",
+	"kit_lockers": "kit_lockers.glb",
+	"kit_cafe_table": "kit_cafe_table.glb",
+	"prop_bin": "prop_bin.glb",
+	"prop_plant": "prop_plant.glb",
+	"prop_office_chair": "prop_office_chair.glb",
 }
-const OBSTACLES: Array[String] = ["pay_phone", "tape_recorder", "security_panel", "safe", "vault_door"]
+## Models fitted to a box in the level (obstacles, #271; furniture, #70), not
+## shown at their own size.
+const OBSTACLES: Array[String] = ["pay_phone", "tape_recorder", "security_panel", "safe", "vault_door",
+	"kit_bank_counter", "kit_bank_desk", "kit_pillar", "kit_lockers", "kit_cafe_table",
+	"prop_bin", "prop_plant", "prop_office_chair"]
 ## Models that keep their own colour map instead of the shared palette (CC0
 ## downloads, #267): Kenney's Blaster Kit. The material passed in still gets
 ## used (tool skins), with the model's own texture put on it.

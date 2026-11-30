@@ -275,3 +275,49 @@ func test_an_unknown_obstacle_is_left_alone() -> void:
 	var body := StaticBody3D.new()
 	add_child_autofree(body)
 	assert_null(ObstacleDress.attach(body, "laser_grid"))
+
+
+func test_bank_furniture_fills_its_boxes() -> void:
+	# Furniture art (#70): what you see is exactly what you bump into.
+	var lvl: Level = await _build("bank", 0)
+	await wait_physics_frames(3)
+	var names := ["DeskW", "DeskE", "Counter", "PillarW", "PillarE", "OfficeDesk1", "OfficeDesk2", "Lockers",
+		"Crate1", "Crate2", "CafeCounter", "StockCrate1", "DockCrate1", "BinHall", "PlantWest", "OfficeChair"]
+	for n: String in names:
+		var body := lvl.find_child(n, true, false) as StaticBody3D
+		assert_not_null(body, n)
+		if body == null:
+			continue
+		var d := body.get_node_or_null("Dress") as ObstacleDress
+		assert_true(d != null and d.dressed(), "%s furnished" % n)
+		var mi := _mesh_with_model(body)
+		if mi == null:
+			continue
+		var col: CollisionShape3D = null
+		for c in body.get_children():
+			if c is CollisionShape3D:
+				col = c
+		var size: Vector3 = (col.shape as BoxShape3D).size
+		var holder: Node3D = mi.get_node("Model")
+		var model: Node3D = holder.get_child(0)
+		var b := ItemModels.bounds(model)
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for i in 8:
+			var p: Vector3 = mi.transform * holder.transform * model.transform * b.get_endpoint(i)
+			lo = lo.min(p)
+			hi = hi.max(p)
+		assert_almost_eq(hi - lo, size, Vector3.ONE * 0.02, "%s: the model fills its box" % n)
+
+
+func test_a_knocked_prop_tips_its_model() -> void:
+	var lvl: Level = await _build("bank", 0)
+	await wait_physics_frames(3)
+	var bin := lvl.find_child("BinHall", true, false) as Prop
+	var mi := _mesh_with_model(bin)
+	assert_not_null(mi)
+	var model: Node3D = mi.get_node("Model")
+	var before := model.global_transform
+	bin.knocked = true  # as synced from the host: every peer tips the mesh
+	await wait_seconds(1.0)
+	assert_false(model.global_transform.is_equal_approx(before), "the bin model falls with the prop")

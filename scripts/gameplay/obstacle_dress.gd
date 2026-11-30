@@ -29,6 +29,9 @@ const MAX_WIDEN := 1.4
 const WALL_REACH := 0.35
 
 var model_id := ""
+## Stretch the model to fill the box exactly (FILL ids, and every dressed
+## furniture box: what you see is what you bump into).
+var fill := false
 var _done := false
 
 
@@ -37,9 +40,18 @@ static func attach(body: Node3D, interact_id: String) -> ObstacleDress:
 	var id: String = MODELS.get(interact_id, "")
 	if id == "" or not ItemModels.has_model(id):
 		return null
+	return attach_model(body, id, id in FILL)
+
+
+## Dresses any box body (a level's furniture `_box`, a Prop) with model `id`
+## (an ItemModels key). Returns the dresser, or null without the model.
+static func attach_model(body: Node3D, id: String, fill_box := true) -> ObstacleDress:
+	if not ItemModels.has_model(id):
+		return null
 	var d := ObstacleDress.new()
 	d.name = "Dress"
 	d.model_id = id
+	d.fill = fill_box
 	body.add_child(d)
 	return d
 
@@ -84,7 +96,7 @@ func dress() -> bool:
 	var sy := sx
 	var sd := minf(sx, box_d / maxf(b.size.z, 0.001))
 	sx = minf(sx * MAX_WIDEN, maxf(sx, box_w / maxf(b.size.x, 0.001)))  # closer to the box's width
-	if model_id in FILL:
+	if fill:
 		sx = box_w / maxf(b.size.x, 0.001)
 		sy = size.y / maxf(b.size.y, 0.001)
 		sd = box_d / maxf(b.size.z, 0.001)
