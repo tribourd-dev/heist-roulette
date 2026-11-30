@@ -89,6 +89,10 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	collision_layer = 2  # "players"
+	# Our own capsule: crouching shrinks it (vents), and the scene's is shared.
+	var col := get_node_or_null("Collision") as CollisionShape3D
+	if col != null and col.shape != null:
+		col.shape = col.shape.duplicate()
 	collision_mask = 1 | Prop.LAYER  # world, and props you can bump into (#229)
 	set_meta("interact_id", "player:" + name)
 	_heist = get_tree().get_first_node_in_group("heist")
@@ -339,6 +343,51 @@ func _is_tied(id: int) -> bool:
 	return _restraints != null and _restraints.is_tied(id)
 
 
+## Crouched, the body is CROUCH_HEIGHT tall, so it fits through a vent (big
+## maps, #259); standing back up waits until there's headroom.
+const STAND_HEIGHT := 1.8
+const CROUCH_HEIGHT := 1.0
+
+
+## Whether you end up crouched: you stay down while there's no room to stand. Pure.
+static func stays_crouched(wants_crouch: bool, room_to_stand: bool) -> bool:
+	return wants_crouch or not room_to_stand
+
+
+## Owner: size the capsule for the stance (and keep you down under a low ceiling).
+func _fit_stance() -> void:
+	var col := get_node_or_null("Collision") as CollisionShape3D
+	if col == null or not (col.shape is CapsuleShape3D):
+		return
+	var cap := col.shape as CapsuleShape3D
+	var short := cap.height < STAND_HEIGHT - 0.01
+	if not crouching and short:
+		crouching = stays_crouched(false, _room_to_stand(cap.radius))
+		if crouching:  # held down (a vent): no sprinting through it
+			var flat := Vector2(velocity.x, velocity.z).limit_length(CROUCH_SPEED)
+			velocity.x = flat.x
+			velocity.z = flat.y
+	var h := CROUCH_HEIGHT if crouching else STAND_HEIGHT
+	if not is_equal_approx(cap.height, h):
+		cap.height = h
+		col.position.y = h / 2.0
+
+
+## Is there room above to stand up? (A standing capsule here hits only the floor.)
+func _room_to_stand(radius: float) -> bool:
+	if not is_inside_tree():
+		return true
+	var shape := CapsuleShape3D.new()
+	shape.radius = radius
+	shape.height = STAND_HEIGHT - 0.1
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, STAND_HEIGHT / 2.0 + 0.05, 0))
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
 ## Called on the owning machine when the host restarts the heist.
 func respawn(pos: Vector3) -> void:
 	global_position = pos
@@ -508,6 +557,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	else:
 		velocity.y -= GRAVITY * delta
+	_fit_stance()
 	move_and_slide()
 
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL

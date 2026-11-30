@@ -1348,6 +1348,7 @@ func _process(delta: float) -> void:
 ## The current target's job brief (for the staging banner).
 func brief() -> Array[String]:
 	var lines: Array[String] = level.brief().duplicate()
+	lines.append_array(level.ways_in())  # big maps (#259)
 	if _job != null and _job.brief_line() != "":
 		lines.push_front(_job.brief_line())  # the job (#227) comes first
 	if _planning != null:

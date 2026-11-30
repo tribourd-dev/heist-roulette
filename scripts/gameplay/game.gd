@@ -129,6 +129,8 @@ func _on_session_started() -> void:
 			DevToolsRun.start(self, _heist, _players.get_node("1"))
 		if Network.dev_assault_run:
 			preload("res://scripts/gameplay/dev_assault_run.gd").start(self, _heist, _players.get_node("1"))  # the police assault (#226)
+		if Network.dev_route_run:
+			preload("res://scripts/gameplay/dev_route_run.gd").start(self, _heist)  # big maps (#259)
 		if Network.dev_job_run:
 			preload("res://scripts/gameplay/dev_job_run.gd").start(self, _heist, _players.get_node("1"))  # the job (#227)
 		if Network.dev_stealth_run:

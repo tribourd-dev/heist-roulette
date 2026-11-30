@@ -91,6 +91,9 @@ msgstr ""
 msgid "A security camera spotted the crew!"
 msgstr "监控摄像头发现了团伙！"
 
+msgid "A thin wall: a thermal drill would get through"
+msgstr ""
+
 msgid "AAAAH! Robbers!"
 msgstr ""
 
@@ -156,6 +159,9 @@ msgstr ""
 #, c-format
 msgid "Bank: $%s"
 msgstr "存款：$%s"
+
+msgid "Barista"
+msgstr ""
 
 msgid "Be the one who drives off in the van."
 msgstr "成为开着货车离开的那个人。"
@@ -407,6 +413,9 @@ msgstr ""
 msgid "Cut the phone line before anyone calls."
 msgstr ""
 
+msgid "Cut the skylight"
+msgstr ""
+
 msgid "DISPATCH\n(hold E to read)"
 msgstr "调度板\n（按住 E 阅读）"
 
@@ -486,6 +495,9 @@ msgstr "钻开锁（很吵）"
 
 msgid "Drill the safe"
 msgstr "钻开保险箱"
+
+msgid "Drill through the wall"
+msgstr ""
 
 msgid "Driver"
 msgstr "司机"
@@ -983,6 +995,9 @@ msgstr ""
 msgid "Inside Job"
 msgstr "内鬼得手"
 
+msgid "Inside job: the teller"
+msgstr ""
+
 msgid "Inside man"
 msgstr ""
 
@@ -1048,6 +1063,9 @@ msgstr "干扰这个摄像头"
 msgid "Jammer recharging (%d s)"
 msgstr "干扰器充能中（%d 秒）"
 
+msgid "Janitor's vent"
+msgstr ""
+
 #, c-format
 msgid "Job: %s"
 msgstr "任务：%s"
@@ -1080,6 +1098,9 @@ msgstr "门卡克隆器"
 msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
+msgid "Kick the skylight in (loud)"
+msgstr ""
+
 msgid "Knock on wood."
 msgstr ""
 
@@ -1091,6 +1112,9 @@ msgstr "锁定"
 
 msgid "LOCKER"
 msgstr "储物柜"
+
+msgid "Landing"
+msgstr ""
 
 msgid "Language"
 msgstr "语言"
@@ -1144,6 +1168,9 @@ msgstr "让赌场主管看到你动手（或抓住他：会触发警报）。"
 
 msgid "Lights Out"
 msgstr "熄灯"
+
+msgid "Loading dock"
+msgstr ""
 
 msgid "Locker"
 msgstr "储物柜"
@@ -1638,6 +1665,12 @@ msgstr ""
 msgid "Rodriguez says he heard footsteps last week."
 msgstr ""
 
+msgid "Roof"
+msgstr ""
+
+msgid "Roof skylight"
+msgstr ""
+
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
 msgstr "Rook 是内鬼：他重新打开了摄像头，还绑住了 Ace。任何人都可能是内鬼。留意谁在单独行动。"
 
@@ -1758,6 +1791,9 @@ msgstr "跳过教程"
 
 msgid "Skull"
 msgstr "骷髅"
+
+msgid "Skylight"
+msgstr ""
 
 msgid "Smash a display case."
 msgstr "砸碎一个展示柜。"
@@ -2174,6 +2210,9 @@ msgstr "这不是真的……"
 msgid "This room has eleven corners."
 msgstr ""
 
+msgid "Through the cafe"
+msgstr ""
+
 msgid "Throw a bag of loot."
 msgstr "扔出一袋赃物。"
 
@@ -2254,6 +2293,9 @@ msgstr "未知物品"
 msgid "Unlimited"
 msgstr "无限制"
 
+msgid "Unscrew the vent grate"
+msgstr ""
+
 msgid "Untie"
 msgstr "松绑"
 
@@ -2301,11 +2343,17 @@ msgstr "货车涂装"
 msgid "Vault: %s"
 msgstr "金库：%s"
 
+msgid "Vent"
+msgstr ""
+
 msgid "Voice"
 msgstr "语音"
 
 msgid "Voice chat"
 msgstr "语音聊天"
+
+msgid "WAYS IN"
+msgstr ""
 
 msgid "Waiting for the host to start again…"
 msgstr "等待房主重新开始…"
@@ -2499,6 +2547,9 @@ msgstr "平民"
 
 msgid "count room"
 msgstr "点钞室"
+
+msgid "dock door"
+msgstr ""
 
 msgid "door"
 msgstr "门"

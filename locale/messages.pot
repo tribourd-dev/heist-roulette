@@ -77,6 +77,7 @@ msgid "A display case alarm went off!"
 msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
+#: scripts/gameplay/obstacles/skylight.gd
 msgid "A glass cutter opens it quietly"
 msgstr ""
 
@@ -115,6 +116,10 @@ msgstr ""
 #: scripts/gameplay/security_camera.gd
 #: scripts/gameplay/tutorial.gd
 msgid "A security camera spotted the crew!"
+msgstr ""
+
+#: scripts/gameplay/obstacles/drill_wall.gd
+msgid "A thin wall: a thermal drill would get through"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -203,6 +208,10 @@ msgstr ""
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "Bank: $%s"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "Barista"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -534,6 +543,10 @@ msgstr ""
 msgid "Cut the phone line before anyone calls."
 msgstr ""
 
+#: scripts/gameplay/obstacles/skylight.gd
+msgid "Cut the skylight"
+msgstr ""
+
 #: scripts/gameplay/obstacles/dispatch_board.gd
 msgid "DISPATCH\n(hold E to read)"
 msgstr ""
@@ -638,6 +651,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/safe.gd
 msgid "Drill the safe"
+msgstr ""
+
+#: scripts/gameplay/obstacles/drill_wall.gd
+msgid "Drill through the wall"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1297,6 +1314,10 @@ msgstr ""
 msgid "Inside Job"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Inside job: the teller"
+msgstr ""
+
 #: scripts/gameplay/planning.gd
 msgid "Inside man"
 msgstr ""
@@ -1383,6 +1404,10 @@ msgstr ""
 msgid "Jammer recharging (%d s)"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Janitor's vent"
+msgstr ""
+
 #: scripts/gameplay/job.gd
 #, c-format
 msgid "Job: %s"
@@ -1425,6 +1450,10 @@ msgstr ""
 msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
+#: scripts/gameplay/obstacles/skylight.gd
+msgid "Kick the skylight in (loud)"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Knock on wood."
 msgstr ""
@@ -1439,6 +1468,10 @@ msgstr ""
 
 #: scripts/ui/locker.gd
 msgid "LOCKER"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "Landing"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1509,6 +1542,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Lights Out"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "Loading dock"
 msgstr ""
 
 #: scripts/ui/pause_menu.gd
@@ -2164,6 +2201,14 @@ msgstr ""
 msgid "Rodriguez says he heard footsteps last week."
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Roof"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "Roof skylight"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
 msgstr ""
@@ -2325,6 +2370,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Skull"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "Skylight"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2877,6 +2926,10 @@ msgstr ""
 msgid "This room has eleven corners."
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Through the cafe"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Throw a bag of loot."
 msgstr ""
@@ -2983,6 +3036,10 @@ msgstr ""
 msgid "Unlimited"
 msgstr ""
 
+#: scripts/gameplay/obstacles/vent_grate.gd
+msgid "Unscrew the vent grate"
+msgstr ""
+
 #: scripts/gameplay/restraints.gd
 msgid "Untie"
 msgstr ""
@@ -3045,12 +3102,20 @@ msgstr ""
 msgid "Vault: %s"
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Vent"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Voice"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Voice chat"
+msgstr ""
+
+#: scripts/levels/level.gd
+msgid "WAYS IN"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -3308,6 +3373,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "count room"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "dock door"
 msgstr ""
 
 #: scripts/gameplay/obstacles/keycard_door.gd

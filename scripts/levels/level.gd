@@ -153,7 +153,8 @@ func build() -> void:
 ## The shared street: ground under everything, the van, its back door (interact
 ## target "van") and the green zone (heist.gd's VAN_ZONE).
 func _build_street() -> void:
-	_box(_nav, "Ground", Vector3(0, -0.25, -6), Vector3(60, 0.5, 50), C_GROUND)
+	var g := ground()
+	_box(_nav, "Ground", g.get_center(), g.size, C_GROUND)
 	_van = _box(_nav, "Van", Vector3(0, 1.25, 10), Vector3(2.4, 2.1, 5), Color(0.85, 0.85, 0.88))
 	for wx in [-1.1, 1.1]:
 		for wz in [8.5, 11.5]:
@@ -438,14 +439,18 @@ func _add_breach(n: String, center: Vector3, size: Vector3) -> void:
 	add_child(body, true)
 
 
-func _wall_x(z: float, x1: float, x2: float) -> void:
+## A wall along x at `z`. `ceiling` false: an outdoor wall (a fence, an alley
+## side) that isn't part of a building, so no ceiling goes over it (K2).
+func _wall_x(z: float, x1: float, x2: float, ceiling := true) -> void:
 	_box(_nav, "Wall", Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T), C_WALL)
-	_note_wall(Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T))
+	if ceiling:
+		_note_wall(Vector3((x1 + x2) / 2, WALL_H / 2, z), Vector3(absf(x2 - x1) + WALL_T, WALL_H, WALL_T))
 
 
-func _wall_z(x: float, z1: float, z2: float) -> void:
+func _wall_z(x: float, z1: float, z2: float, ceiling := true) -> void:
 	_box(_nav, "Wall", Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T), C_WALL)
-	_note_wall(Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T))
+	if ceiling:
+		_note_wall(Vector3(x, WALL_H / 2, (z1 + z2) / 2), Vector3(WALL_T, WALL_H, absf(z2 - z1) + WALL_T))
 
 
 ## Each building's walls, unmirrored (a ceiling covers each one, K2). A level
@@ -473,12 +478,177 @@ func _next_building() -> void:
 ## casts no shadow: with the sun blocked the greybox interior went flat and
 ## hard to read (Phase 8 screenshots), and indoor lighting is the art pass's
 ## job (#70).
+## Parts of a building under a walkable roof (_add_roof) get the roof instead.
 func _add_ceiling() -> void:
+	var roof_rects: Array[Rect2] = []
+	for r in roofs:
+		# A little inside the roof's edge: a building that only shares a wall
+		# with a roofed one keeps its ceiling whole.
+		roof_rects.append(Rect2(r.position.x, r.position.z, r.size.x, r.size.z).grow(-0.3))
 	for b in buildings:
-		var c := b.get_center()
-		var roof := _visual_box(self, Vector3(c.x, WALL_H + 0.1, c.z), Vector3(b.size.x, 0.2, b.size.z), C_CEILING)
-		roof.name = "Ceiling"
-		roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for part in cut_rects(Rect2(b.position.x, b.position.z, b.size.x, b.size.z), roof_rects):
+			if minf(part.size.x, part.size.y) < 0.5:
+				continue  # a wall's thickness beside a roof: nothing to cover
+			var c := part.get_center()
+			var roof := _visual_box(self, Vector3(c.x, WALL_H + 0.1, c.y), Vector3(part.size.x, 0.2, part.size.y), C_CEILING)
+			roof.name = "Ceiling"
+			roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+# --- Big maps (docs/superpowers/specs/2026-11-29-big-maps-design.md, #259) -----------
+
+## Roof areas (unmirrored floor boxes): walkable, and no visual ceiling under them.
+var roofs: Array[AABB] = []
+
+const VENT_W := 1.1
+## A crouched player is 1.0 m tall (player.gd CROUCH_HEIGHT); a guard's navmesh
+## agent is 1.75 m, so guards never path into a vent.
+const VENT_H := 1.05
+## The top of a roof slab.
+const ROOF_Y := WALL_H + 0.2
+## Steepest stairs: the player and the navmesh agent manage 45°; keep a margin.
+const MAX_STAIRS_DEG := 38.0
+
+
+## The ground under the street and the target (unmirrored: it's centred on x).
+## Bigger maps override it.
+func ground() -> AABB:
+	return AABB(Vector3(-30, -0.5, -31), Vector3(60, 0.5, 50))
+
+
+## The ways in (#259): each {id, name, kind ("quiet"/"social"/"loud"), gates:
+## [interact ids opened on the way], path: [...]}. `path` runs from the street
+## to the prize, unmirrored; each item is a floor point (Vector3) or
+## [Vector3, "crouch"] for a point in a vent. Every leg is a straight line a
+## player can walk (crouched if either end is) once `gates` are open:
+## ApproachCheck proves it. Empty: a level from before big maps.
+func approaches() -> Array[Dictionary]:
+	return []
+
+
+## The brief's line for the ways in, translated here: each peer builds its own brief.
+func ways_in() -> Array[String]:
+	var names := PackedStringArray()
+	for a in approaches():
+		names.append(I18n.t(a.name))
+	if names.is_empty():
+		return []
+	return [I18n.t("WAYS IN") + " — " + " · ".join(names)]
+
+
+## `rect` minus every rect in `holes`, as non-overlapping rects. Pure.
+static func cut_rects(rect: Rect2, holes: Array[Rect2]) -> Array[Rect2]:
+	var parts: Array[Rect2] = [rect]
+	for h in holes:
+		var next: Array[Rect2] = []
+		for p in parts:
+			if not p.intersects(h):
+				next.append(p)
+				continue
+			var i := p.intersection(h)
+			if i.position.y > p.position.y:  # the strip on the smaller-z side
+				next.append(Rect2(p.position.x, p.position.y, p.size.x, i.position.y - p.position.y))
+			if i.end.y < p.end.y:  # the strip on the larger-z side
+				next.append(Rect2(p.position.x, i.end.y, p.size.x, p.end.y - i.end.y))
+			if i.position.x > p.position.x:  # west of the hole, between the strips
+				next.append(Rect2(p.position.x, i.position.y, i.position.x - p.position.x, i.size.y))
+			if i.end.x < p.end.x:  # east of it
+				next.append(Rect2(i.end.x, i.position.y, p.end.x - i.end.x, i.size.y))
+		parts = next
+	return parts
+
+
+## A walkable flat roof over `area` (a floor box, unmirrored), its top at ROOF_Y,
+## with `holes` (skylights) left open. It's in the navmesh: guards can patrol it.
+func _add_roof(n: String, area: AABB, holes: Array[AABB] = []) -> void:
+	roofs.append(area)
+	var hole_rects: Array[Rect2] = []
+	for h in holes:
+		hole_rects.append(Rect2(h.position.x, h.position.z, h.size.x, h.size.z))
+	var k := 0
+	for r in cut_rects(Rect2(area.position.x, area.position.z, area.size.x, area.size.z), hole_rects):
+		var c := r.get_center()
+		_box(_nav, "%s%d" % [n, k], Vector3(c.x, ROOF_Y - 0.1, c.y), Vector3(r.size.x, 0.2, r.size.y), C_CEILING)
+		k += 1
+
+
+## A straight flight of stairs (a ramp) from floor point `from` up to `to`
+## (unmirrored), `width` wide. At most MAX_STAIRS_DEG steep.
+func _add_stairs(n: String, from: Vector3, to: Vector3, width := 1.6) -> StaticBody3D:
+	var a := _m(from)
+	var b := _m(to)
+	var dir := (b - a).normalized()
+	var length := a.distance_to(b)
+	var basis := Basis.looking_at(dir, Vector3.UP)  # -Z runs up the slope
+	var thick := 0.3
+	var body := StaticBody3D.new()
+	body.name = n
+	# 0.4 m longer at the bottom (into the floor: no lip there), flush at the top.
+	var extra := 0.4
+	body.transform = Transform3D(basis, (a + b) / 2.0 - basis.y * (thick / 2.0) + basis.z * (extra / 2.0))
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(width, thick, length + extra)
+	shape.shape = box
+	body.add_child(shape)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = box.size
+	bm.material = _mat(C_STEEL)
+	mi.mesh = bm
+	body.add_child(mi)
+	_nav.add_child(body, true)
+	return body
+
+
+## Slope of stairs from `from` to `to`, in degrees. Pure.
+static func stairs_deg(from: Vector3, to: Vector3) -> float:
+	var run := Vector2(to.x - from.x, to.z - from.z).length()
+	return rad_to_deg(atan2(absf(to.y - from.y), run))
+
+
+## A crawl duct (crouch only) along a straight, axis-aligned run between floor
+## points `from` and `to` (unmirrored): two side walls and a lid at VENT_H. Its
+## ends are open; close them with _add_vent_grate. Where it passes through a
+## building wall, leave a VENT_W gap in the wall and call _add_lintel.
+func _add_vent(n: String, from: Vector3, to: Vector3) -> void:
+	var along_x := absf(to.x - from.x) > absf(to.z - from.z)
+	var c := (from + to) / 2.0
+	var length := absf(to.x - from.x) if along_x else absf(to.z - from.z)
+	var t := 0.1
+	var side := VENT_W / 2.0 + t / 2.0
+	for s in [-1.0, 1.0]:
+		var off := Vector3(0, 0, s * side) if along_x else Vector3(s * side, 0, 0)
+		var size := Vector3(length, VENT_H, t) if along_x else Vector3(t, VENT_H, length)
+		_box(_nav, n + "Side", Vector3(c.x, VENT_H / 2.0, c.z) + off, size, C_STEEL)
+	var lid := Vector3(length, t, VENT_W + 2 * t) if along_x else Vector3(VENT_W + 2 * t, t, length)
+	_box(_nav, n + "Lid", Vector3(c.x, VENT_H + t / 2.0, c.z), lid, C_STEEL)
+
+
+## The wall above a VENT_W gap at floor point `at` (unmirrored), so nobody walks
+## over the duct's lid through the wall.
+func _add_lintel(at: Vector3, along_x: bool) -> void:
+	var h := WALL_H - VENT_H
+	var size := Vector3(VENT_W + 0.1, h, WALL_T) if along_x else Vector3(WALL_T, h, VENT_W + 0.1)
+	_box(_nav, "Lintel", Vector3(at.x, VENT_H + h / 2.0, at.z), size, C_WALL)
+
+
+## A vent grate across a duct's end at floor point `at`: unscrew it (quiet).
+func _add_vent_grate(id: String, n: String, at: Vector3, along_x: bool) -> StaticBody3D:
+	var size := Vector3(VENT_W, VENT_H, 0.08) if along_x else Vector3(0.08, VENT_H, VENT_W)
+	return _add_scripted_obstacle(VentGrate.new(), id, n, Vector3(at.x, VENT_H / 2.0, at.z), size, Color(0.55, 0.57, 0.6))
+
+
+## A skylight filling a roof hole at `center` (unmirrored; `size` is x by z).
+func _add_skylight(id: String, n: String, center: Vector3, size: Vector2) -> StaticBody3D:
+	return _add_scripted_obstacle(Skylight.new(), id, n, Vector3(center.x, ROOF_Y - 0.08, center.z),
+		Vector3(size.x, 0.12, size.y), Color(0.6, 0.8, 0.95, 0.55))
+
+
+## A thin wall the thermal drill cuts through, at floor point `at`, `width` wide.
+func _add_drill_wall(id: String, n: String, at: Vector3, along_x: bool, width := 2.0) -> StaticBody3D:
+	var size := Vector3(width, WALL_H, WALL_T) if along_x else Vector3(WALL_T, WALL_H, width)
+	return _add_scripted_obstacle(DrillWall.new(), id, n, Vector3(at.x, WALL_H / 2.0, at.z), size, Color(0.55, 0.5, 0.46))
 
 
 ## A solid box: StaticBody3D (layer 1, "world") with a mesh and collision.

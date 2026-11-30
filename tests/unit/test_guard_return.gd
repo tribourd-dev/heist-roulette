@@ -40,7 +40,7 @@ func test_office_guard_walks_back_into_the_office_from_the_hall() -> void:
 	var g := _office_guard()
 	assert_not_null(g)
 	heist.office_door_open = true  # as in the Phase 3 run: picked open, then he followed a noise out
-	g.global_position = Vector3(-12.4, 0, -9.3)  # where the Phase 3 bot saw him stuck
+	g.global_position = Vector3(-11.5, 0, -9.3)  # where the Phase 3 bot saw him stuck (clear of the #259 closet)
 	var target_i := 0
 	for i in g.waypoints.size():
 		if g.waypoints[i].z < -11.0:
@@ -82,3 +82,12 @@ func test_a_blocked_guard_moves_on_to_the_next_waypoint() -> void:
 	for i in int((GuardScript.STUCK_TIME + 1.0) * 60):
 		await get_tree().physics_frame
 	assert_ne(g._wp, start_wp, "gave up on the blocked waypoint")
+
+
+func test_a_repath_doesnt_reuse_a_stale_skip() -> void:
+	var path := PackedVector3Array([Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(2, 0, 0)])
+	assert_eq(GuardScript.resume_index(path, 1, Vector3(1, 0, 0)), 1, "same path: carry on from where we skipped to")
+	var repath := PackedVector3Array([Vector3(0, 0, 0), Vector3(0.5, 0, 0), Vector3(1, 0, 0), Vector3(2, 0, 0)])
+	assert_eq(GuardScript.resume_index(repath, 1, Vector3(1, 0, 0)), -1, "renumbered: forget it (the doorway jitter)")
+	assert_eq(GuardScript.resume_index(path, 5, Vector3(1, 0, 0)), -1, "past the end: forget it")
+	assert_eq(Civilian.resume_index(repath, 2, Vector3(1, 0, 0)), 2, "civilians steer the same way")

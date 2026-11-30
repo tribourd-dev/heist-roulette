@@ -103,6 +103,7 @@ var _pause := 0.0
 var _agent: NavigationAgent3D
 var _skip_to := -1  # host: path index steer_point moved on to (K11)
 var _skip_goal := Vector3.INF
+var _skip_point := Vector3.INF  # the point _skip_to named: a repath can renumber them
 var _body: MeshInstance3D
 var _label: Label3D
 var _rng := RandomNumberGenerator.new()
@@ -651,12 +652,13 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	# Once we've stepped past a point, keep heading for the one after it until
 	# the agent catches up (else at the 0.1 m edge we'd flip back and forth).
 	var agent_next := _agent.get_next_path_position()  # also (re)computes the path
-	var idx := maxi(_agent.get_current_navigation_path_index(), _skip_to if _skip_goal == goal else -1)
 	var path := _agent.get_current_navigation_path()
+	var idx := maxi(_agent.get_current_navigation_path_index(), resume_index(path, _skip_to, _skip_point) if _skip_goal == goal else -1)
 	var next := steer_point(global_position, path[idx] if idx < path.size() else agent_next, path, idx)
 	for i in range(idx, path.size()):
 		if path[i] == next:
 			_skip_to = i
+			_skip_point = path[i]
 			_skip_goal = goal
 			break
 	var dir := next - global_position
@@ -671,6 +673,15 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	if dir.length_squared() > 0.01:
 		_face(global_position + dir, delta)
 
+
+
+## The index we'd skipped on to, only if it still names the same point: the
+## agent repaths as we move, and a new path numbers its points differently (a
+## stale index jittered a guard in a doorway, found building the big bank, #259).
+static func resume_index(path: PackedVector3Array, skip_to: int, skip_point: Vector3) -> int:
+	if skip_to >= 0 and skip_to < path.size() and path[skip_to].is_equal_approx(skip_point):
+		return skip_to
+	return -1
 
 
 ## Pure: where to steer, from the agent's next path point. The agent only moves
