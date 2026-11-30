@@ -102,10 +102,9 @@ func _build_visual() -> void:
 	if model != null:
 		model.name = "Model"
 		_palette_tex = _mat.albedo_texture
-		var box := ItemModels.bounds(model)
-		model.position = -box.get_center()  # centred on the item, like the box was
+		var height := ItemModels.seat(model, ItemModels.TOOL_SEAT)  # resting on the rack or floor
 		add_child(model)
-		top = box.size.y / 2.0 + 0.15
+		top = height - ItemModels.TOOL_SEAT + 0.15
 	else:
 		var mesh := MeshInstance3D.new()
 		var box := BoxMesh.new()

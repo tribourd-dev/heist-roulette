@@ -26,6 +26,12 @@ const FILES := {
 	"cash_box": "loot_cash_box.glb",
 }
 const PALETTE := preload("res://assets/materials/shared/mat_palette.tres")
+## How far below an item's origin its model's bottom sits (#265), so it rests on
+## what it lies on instead of being centred (a tall spreader sank into the rack,
+## a flat EMP floated). Loot lies with its origin 0.25 m up (level.gd, carryable
+## REST_HEIGHT); tools 0.2 m above the rack top and 0.25 m above a floor.
+const LOOT_SEAT := 0.25
+const TOOL_SEAT := 0.23
 
 ## id -> loaded scene, or null when it failed (e.g. a Git LFS pointer): tried once.
 static var _scenes := {}
@@ -70,6 +76,15 @@ static func set_shadows(node: Node, on: bool) -> void:
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	for c in node.get_children():
 		set_shadows(c, on)
+
+
+## Put `model` (a child of an item) so its footprint is centred on the item and
+## its bottom is `seat` below the item's origin. Returns the model's height.
+static func seat(model: Node3D, seat_depth: float) -> float:
+	var box := bounds(model)
+	var c := box.get_center()
+	model.position = Vector3(-c.x, -seat_depth - box.position.y, -c.z)
+	return box.size.y
 
 
 ## The bounding box of every mesh under `node`, in node's own space.

@@ -94,10 +94,9 @@ func _build_visual() -> void:
 	var model := ItemModels.make(model_id()) if model_id() != "" else null
 	if model != null:
 		model.name = "Model"
-		var box := ItemModels.bounds(model)
-		model.position = -box.get_center()
+		var height := ItemModels.seat(model, ItemModels.LOOT_SEAT)  # resting on the floor
 		add_child(model)
-		top = box.size.y / 2.0 + 0.2
+		top = height - ItemModels.LOOT_SEAT + 0.2
 	else:
 		var mesh := MeshInstance3D.new()
 		var bag_mesh := BoxMesh.new()

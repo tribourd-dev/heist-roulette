@@ -35,6 +35,41 @@ func test_every_listed_model_loads_on_the_palette() -> void:
 		m.free()
 
 
+func test_models_rest_on_their_surface() -> void:
+	# A tool's origin is ~0.2 m above the rack top and 0.25 m above a floor; loot's 0.25 m.
+	for id: String in ["drill", "laptop", "lockpicks", "bolt_cutters", "glass_cutter", "jammer",
+			"keycard_cloner", "spreader", "emp", "smoke"]:
+		var t := ToolItem.new()
+		t.tool_id = id
+		add_child_autofree(t)
+		var m: Node3D = t.get_node("Model")
+		var bottom := m.position.y + ItemModels.bounds(m).position.y
+		assert_almost_eq(bottom, -ItemModels.TOOL_SEAT, 0.005, "%s rests on the rack/floor" % id)
+		var c := ItemModels.bounds(m).get_center() + m.position
+		assert_almost_eq(Vector2(c.x, c.z), Vector2.ZERO, Vector2(0.005, 0.005), "%s centred over the item" % id)
+	for k: String in ["vault", "crate", "count"]:
+		var b := LootBag.new()
+		b.kind = k
+		add_child_autofree(b)
+		var m: Node3D = b.get_node("Model")
+		assert_almost_eq(m.position.y + ItemModels.bounds(m).position.y, -ItemModels.LOOT_SEAT, 0.005,
+				"%s loot rests on the floor" % k)
+
+
+func test_a_spent_consumable_is_hidden_and_cannot_be_picked_up() -> void:
+	for id: String in ["emp", "smoke"]:
+		var t := ToolItem.new()
+		t.tool_id = id
+		add_child_autofree(t)
+		assert_not_null(t.get_node_or_null("Model"), id)
+		t.charges = 0  # what _on_landed does after a throw
+		t._process(0.016)
+		assert_false(t.visible, "%s: spent, gone from view" % id)
+		assert_false(t.is_pickable(), "%s: spent, can't be picked up" % id)
+		t.reset()
+		assert_true(t.visible, "%s: back after Play again" % id)
+
+
 func test_no_model_means_null() -> void:
 	assert_false(ItemModels.has_model("pistol"))
 	assert_null(ItemModels.make("pistol"))
