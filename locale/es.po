@@ -320,6 +320,9 @@ msgstr "CÁMARAS — conectadas al panel de la oficina"
 msgid "CAMERAS — wired to the security office on the mezzanine"
 msgstr ""
 
+msgid "CANTEEN"
+msgstr ""
+
 msgid "CASES — alarmed glass"
 msgstr "VITRINAS — cristal con alarma"
 
@@ -333,6 +336,9 @@ msgid "CAUGHT — hold E to free"
 msgstr "ATRAPADO — mantén E para liberar"
 
 msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
+msgstr ""
+
+msgid "COIN VAULT"
 msgstr ""
 
 msgid "COUNT ROOM — keycard, then lasers; a skylight above"
@@ -770,6 +776,9 @@ msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
 msgid "FLOOR — crowded and watched from the balcony"
+msgstr ""
+
+msgid "FUEL"
 msgstr ""
 
 msgid "Fake the pressure log"

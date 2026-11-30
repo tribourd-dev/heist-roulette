@@ -203,6 +203,7 @@ func build_target() -> void:
 	_build_roofs()
 	_build_outside()
 	_build_people()
+	DepotArchitecture.build(self)
 
 
 # --- The perimeter: the fence, its gates, the culvert ---------------------------------
@@ -280,7 +281,7 @@ func _build_yard() -> void:
 		_box(_nav, "Pump", Vector3(x, 0.8, -10), Vector3(0.8, 1.6, 0.6), Color(0.75, 0.2, 0.15))
 	for x in [-36.5, -27.5]:
 		_box(_nav, "CanopyPost", Vector3(x, 2.1, -10), Vector3(0.3, 4.2, 0.3), C_STEEL)
-	_visual_box(self, Vector3(-32, 4.35, -10), Vector3(11, 0.3, 6), Color(0.8, 0.8, 0.78))
+	# (The canopy itself: DepotArchitecture.)
 	_visual_box(self, Vector3(-32, 0.05, -10), Vector3(7, 0.1, 1.6), C_CONCRETE)  # the island's curb
 	_box(_nav, "Tanker", Vector3(-24, 1.4, -24), Vector3(2.4, 2.8, 8.0), Color(0.75, 0.75, 0.7))
 
@@ -322,9 +323,7 @@ func _build_yard() -> void:
 	_barrier(Vector3(36.1, U, -11.9), Vector3(36.1, U, -8.1))
 	_barrier(Vector3(36.1, U, -11.9), Vector3(41.9, U, -11.9))
 	_barrier(Vector3(41.9, U, -11.9), Vector3(41.9, U, -8.1))
-	_visual_box(self, Vector3(39, U + 2.6, -10), Vector3(6.2, 0.15, 4.2), Color(0.45, 0.35, 0.25))  # its canopy
-	for p in [Vector3(36.1, U + 1.3, -11.9), Vector3(41.9, U + 1.3, -11.9), Vector3(41.9, U + 1.3, -8.1)]:
-		_visual_box(self, p, Vector3(0.12, 2.6, 0.12), C_STEEL)
+	# (Its roof and corner posts: DepotArchitecture.)
 
 
 # --- The garage (storeys 0 and 1): the trucks, the catwalk ----------------------------
@@ -580,7 +579,7 @@ func _build_roofs() -> void:
 	for h in [2.5, 4.0, 5.5]:
 		_visual_box(self, Vector3(-14, t + h, -24), Vector3(1.2, 0.08, 0.08), C_STEEL)
 	_box(_nav, "DishMount", Vector3(-10, t + 0.6, -18), Vector3(0.6, 1.2, 0.6), C_STEEL)
-	_visual_box(self, Vector3(-10, t + 1.6, -18.2), Vector3(2.0, 2.0, 0.2), Color(0.85, 0.85, 0.85))  # the dish
+	# (The dish itself: DepotArchitecture.)
 	for p in [Vector3(-14, t, -17), Vector3(-4, t, -21), Vector3(12, t, -21)]:
 		_box(_nav, "CommsCabinet", p + Vector3(0, 0.7, 0), Vector3(2.0, 1.4, 1.2), Color(0.4, 0.42, 0.4))
 	# The depot's name along the garage's front, seen from the street.
