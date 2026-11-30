@@ -1,0 +1,38 @@
+extends GutTest
+## The results screen always fits the window: a long body (a big payout, a
+## large interface size) scrolls, and the title and buttons stay on screen.
+
+var rs: ResultsScreen
+
+
+func before_each() -> void:
+	rs = preload("res://scenes/ui/results_screen.tscn").instantiate()
+	add_child_autofree(rs)
+	await wait_physics_frames(1)
+
+
+func _fill(lines: int) -> void:
+	var players := []
+	for i in 4:
+		players.append({"id": i + 1, "name": "Player %d" % (i + 1), "status": I18n.pack("escaped")})
+	var payout := []
+	for i in lines:
+		payout.append(["Line %d" % i, 100])
+	rs.set_payout({"lines": payout, "total": 100 * lines, "xp": 10, "rank_before": 1, "rank_after": 1, "xp_total": 10, "cash_total": 1000})
+	rs.show_result(true, true)
+	rs.update_body(I18n.pack("Clean getaway! The crew escaped with $%s.", ["7,500"]), players)
+	await wait_process_frames(4)
+
+
+func test_a_huge_body_still_fits_and_scrolls() -> void:
+	await _fill(40)
+	var screen: Rect2 = rs.get_viewport_rect()
+	var box: Control = rs.body_box()
+	assert_true(screen.encloses(box.get_global_rect()), "box %s inside %s" % [box.get_global_rect(), screen])
+	assert_true(rs.body_scroll().get_v_scroll_bar().visible, "the body scrolls")
+
+
+func test_a_short_body_doesnt_scroll() -> void:
+	await _fill(1)
+	assert_false(rs.body_scroll().get_v_scroll_bar().visible)
+	assert_true(rs.get_viewport_rect().encloses(rs.body_box().get_global_rect()))

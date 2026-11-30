@@ -11,6 +11,8 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const GREEN := Palette.NORMAL_GOOD
 const RED := Palette.NORMAL_DANGER
+## Space kept clear above and below the panel (px, before UI scaling).
+const MARGIN := 16.0
 
 signal play_again_pressed
 signal leave_pressed
@@ -18,6 +20,10 @@ signal leave_pressed
 var _title: Label
 var _stamp: BustedStamp
 var _body: Label
+## The body scrolls when it's taller than the window allows (a big payout at a
+## large interface size), so the title and buttons always stay on screen.
+var _scroll: ScrollContainer
+var _box: VBoxContainer
 var _play_again: Button
 ## Demo builds only (#89): opens the store page.
 var _wishlist: Button
@@ -44,6 +50,7 @@ func _ready() -> void:
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
+	_box = box
 
 	_title = _make_label(34)
 	box.add_child(_title)
@@ -51,7 +58,11 @@ func _ready() -> void:
 	add_child(_stamp)
 	_stamp.anchor = _title
 	_body = _make_label(18)
-	box.add_child(_body)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.add_child(_body)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(_scroll)
 
 	_play_again = Button.new()
 	_play_again.text = "Play again"
@@ -76,6 +87,7 @@ func _ready() -> void:
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)
 	box.add_child(leave)
+	resized.connect(_fit_body)
 
 
 ## The demo's wishlist button, or null in the full game (for tests).
@@ -91,6 +103,7 @@ func show_result(success: bool, is_host: bool) -> void:
 	_play_again.visible = is_host
 	_waiting.visible = not is_host
 	show()
+	_fit_body()
 	_stamp.stamp(not success)  # once shown, so it's laid out on the screen
 	UiFocus.focus_first(self)  # gamepad navigation (Phase 10)
 
@@ -124,6 +137,27 @@ func update_body(result_text: String, players: Array) -> void:
 		lines.append("")
 		lines.append_array(format_payout(_payout))
 	_body.text = "\n".join(lines)
+	_fit_body()
+
+
+## Size the body's scroll area: all of the body if it fits, else what's left of
+## the window once the title and buttons have their room (MARGIN top and bottom).
+func _fit_body() -> void:
+	if _scroll == null:
+		return
+	var others := 0.0
+	var shown := 0
+	for c in _box.get_children():
+		if c is Control and c.visible:
+			shown += 1
+			if c != _scroll:
+				others += c.get_combined_minimum_size().y
+	others += _box.get_theme_constant("separation") * maxi(0, shown - 1)
+	var room := get_viewport_rect().size.y - 2.0 * MARGIN - others
+	var want := _body.get_combined_minimum_size()
+	var h := minf(want.y, maxf(60.0, room))
+	var bar := _scroll.get_v_scroll_bar().get_combined_minimum_size().x + 8.0 if h < want.y else 0.0
+	_scroll.custom_minimum_size = Vector2(want.x + 2.0 * bar, h)  # both sides: the text stays centred
 
 
 ## The payout summary: each line, the total, XP and rank. Pure.
@@ -207,6 +241,16 @@ func _make_label(size: int) -> Label:
 	l.add_theme_constant_override("outline_size", 6)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	return l
+
+
+## The column holding title, body and buttons (for tests).
+func body_box() -> VBoxContainer:
+	return _box
+
+
+## The body's scroll area (for tests).
+func body_scroll() -> ScrollContainer:
+	return _scroll
 
 
 ## The BUSTED stamp (for tests).
