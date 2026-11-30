@@ -35,6 +35,7 @@ const SIGN_POSTS: Array[Vector3] = [Vector3(-27.2, 0, 0.8), Vector3(-24.8, 0, 0.
 ## glazed teeth, too tall to climb): its footprint (x/z) and height.
 const NORTH_LIGHT := Rect2(2.0, -30.0, 14.0, 12.0)
 const NORTH_LIGHT_H := 1.5
+const TOOTH_RISE := 1.1
 
 ## The roadside sign's text (a translation key: the Label3D translates it).
 const NAME_TEXT := "Desert Chemical Supply"
@@ -158,14 +159,14 @@ static func _on_face(l: Array, t: float, face: float) -> Vector3:
 ## climbs it), copings on the parapets.
 static func _roof(lvl: ChemicalLevel) -> void:
 	var r := NORTH_LIGHT
-	var plinth := NORTH_LIGHT_H - 1.0
+	var plinth := NORTH_LIGHT_H - TOOTH_RISE
 	var parts := {}
 	Arch.part(lvl, parts, Arch.mat(C_SAND_DARK, 0.85)).box(Vector3(r.get_center().x, ROOF + plinth / 2.0, r.get_center().y),
 		Vector3(r.size.x, plinth, r.size.y))
 	# Corrugation on the teeth's slopes: darker ribs down each one.
 	var rib := Arch.part(lvl, parts, Arch.mat(C_TIN.darkened(0.35), 0.7, 0.3))
-	# Twelve steep teeth (1 m deep, 1 m tall): the solid box over them hides
-	# little more than a sliver behind each glazed face.
+	# Twelve steep teeth (1 m deep, 1.1 m tall: 48°, too steep to walk up), each
+	# with its own wedge collider, so thrown things don't rest on air above them.
 	var teeth := 12
 	var y := ROOF + plinth
 	for i in teeth:
@@ -173,15 +174,13 @@ static func _roof(lvl: ChemicalLevel) -> void:
 		var zb := r.position.y + r.size.y * (i + 1) / teeth
 		var x := r.position.x + 0.2
 		while x < r.end.x - 0.1:
-			rib.quad(Vector3(x, y + 1.0 + 0.012, za), Vector3(x + 0.12, y + 1.0 + 0.012, za), Vector3(x + 0.12, y + 0.012, zb),
+			rib.quad(Vector3(x, y + TOOTH_RISE + 0.012, za), Vector3(x + 0.12, y + TOOTH_RISE + 0.012, za), Vector3(x + 0.12, y + 0.012, zb),
 				Vector3(x, y + 0.012, zb), Vector3(0, 1, 0.4))
 			x += 0.5
 	Arch.emit(lvl, "NorthLightPlinth", parts)  # i18n-ignore (node names)
-	Arch.sawtooth_roof(lvl, AABB(Vector3(r.position.x, y, r.position.y), Vector3(r.size.x, 1, r.size.y)), teeth, 1.0, true,
-		C_TIN, Color(0.5, 0.6, 0.62))
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(r.size.x, NORTH_LIGHT_H, r.size.y)
-	Arch._solid(lvl, "NorthLight", Transform3D(Basis(), lvl._m(Vector3(r.get_center().x, ROOF + NORTH_LIGHT_H / 2.0, r.get_center().y))), shape)  # i18n-ignore (node names)
+	var teeth_area := AABB(Vector3(r.position.x, y, r.position.y), Vector3(r.size.x, 1, r.size.y))
+	Arch.sawtooth_roof(lvl, teeth_area, teeth, TOOTH_RISE, true, C_TIN, Color(0.5, 0.6, 0.62))
+	Arch.sawtooth_solid(lvl, "NorthLight", teeth_area, teeth, TOOTH_RISE, ROOF)  # i18n-ignore (node names)
 	for seg in [[Vector3(-8, 0, -16), Vector3(36, 0, -16)], [Vector3(-8, 0, -48), Vector3(36, 0, -48)],
 			[Vector3(-8, 0, -48), Vector3(-8, 0, -16)], [Vector3(36, 0, -48), Vector3(36, 0, -41.2)], [Vector3(36, 0, -38.8), Vector3(36, 0, -16)]]:
 		var along_x: bool = absf(seg[0].x - seg[1].x) > 1.0

@@ -294,3 +294,30 @@ func test_batching_spares_the_moving_parts_on_every_target() -> void:
 			assert_false((b as Node3D).visible, "%s: %s hides" % [id, b.name])
 		h.queue_free()
 		await wait_physics_frames(2)
+
+
+## A sawtooth block's solid follows its drawn teeth: a ray down anywhere lands on
+## the tooth's slope (not on air above it), and every slope is too steep to walk.
+func test_sawtooth_solid_matches_the_teeth_and_cannot_be_walked() -> void:
+	for s in [0, 1]:
+		var lvl := _make(s)
+		var area := AABB(Vector3(20, 0.5, -10), Vector3(6, 1, 5))
+		var teeth := 6
+		var rise := 0.9
+		Arch.sawtooth_solid(lvl, "Teeth", area, teeth, rise, 0.0)
+		await wait_physics_frames(2)
+		var space := lvl.get_world_3d().direct_space_state
+		var depth := area.size.z / teeth
+		for k in 24:
+			var z := area.position.z + area.size.z * (k + 0.5) / 24.0
+			var frac := fmod(z - area.position.z, depth) / depth
+			var expect := area.position.y + rise * (1.0 - frac)
+			var x := -23.0 if s == 1 else 23.0
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 4, z), Vector3(x, -1, z), 1))
+			assert_false(hit.is_empty(), "seed %d z %.2f: solid" % [s, z])
+			if hit.is_empty():
+				continue
+			assert_almost_eq((hit.position as Vector3).y, expect, 0.06, "seed %d z %.2f: on the tooth, not above it" % [s, z])
+			assert_lt((hit.normal as Vector3).y, cos(deg_to_rad(45.0)), "seed %d z %.2f: too steep to walk" % [s, z])
+		_drop(lvl)
+		await wait_physics_frames(2)

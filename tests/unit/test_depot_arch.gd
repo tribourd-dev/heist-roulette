@@ -210,12 +210,20 @@ func test_the_north_lights_cannot_be_climbed() -> void:
 	var lvl := _depot(0)
 	await wait_physics_frames(2)
 	var space := lvl.get_world_3d().direct_space_state
-	var c := DepotArchitecture.NORTH_LIGHT.get_center()
-	var q := PhysicsRayQueryParameters3D.create(Vector3(c.x, DepotLevel.T + 3.0, c.y), Vector3(c.x, DepotLevel.T - 0.5, c.y), 1)
-	var hit := space.intersect_ray(q)
-	assert_false(hit.is_empty())
-	if not hit.is_empty():
-		assert_almost_eq((hit.position as Vector3).y, DepotLevel.T + DepotArchitecture.NORTH_LIGHT_H, 0.05, "the block's top")
+	# Just south of a tooth's glazed face: the block's full height. Mid-tooth:
+	# a slope too steep to walk up (each tooth has its own wedge, #259).
+	var r := DepotArchitecture.NORTH_LIGHT
+	var depth := r.size.y / DepotArchitecture.NORTH_LIGHT_TEETH
+	for probe in [[r.position.y + 0.02, true], [r.position.y + depth * 0.5, false]]:
+		var q := PhysicsRayQueryParameters3D.create(Vector3(r.get_center().x, DepotLevel.T + 3.0, probe[0]),
+			Vector3(r.get_center().x, DepotLevel.T - 0.5, probe[0]), 1)
+		var hit := space.intersect_ray(q)
+		assert_false(hit.is_empty())
+		if hit.is_empty():
+			continue
+		if probe[1]:
+			assert_almost_eq((hit.position as Vector3).y, DepotLevel.T + DepotArchitecture.NORTH_LIGHT_H, 0.05, "the block's top")
+		assert_lt((hit.normal as Vector3).y, cos(deg_to_rad(45.0)), "too steep to walk up")
 	_drop(lvl)
 
 
@@ -303,10 +311,12 @@ func test_mirrored_solids_are_mirrored() -> void:
 	for x in [-c.x, c.x]:
 		var q := PhysicsRayQueryParameters3D.create(Vector3(x, DepotLevel.T + 3.0, c.y), Vector3(x, DepotLevel.T - 0.5, c.y), 1)
 		var hit := space.intersect_ray(q)
-		var top := DepotLevel.T + DepotArchitecture.NORTH_LIGHT_H if x > 0.0 else DepotLevel.T
 		assert_false(hit.is_empty())
 		if not hit.is_empty():
-			assert_almost_eq((hit.position as Vector3).y, top, 0.05, "seed 1: the block at x %.1f" % x)
+			if x > 0.0:
+				assert_gt((hit.position as Vector3).y, DepotLevel.T + 0.4, "seed 1: the block at x %.1f" % x)
+			else:
+				assert_almost_eq((hit.position as Vector3).y, DepotLevel.T, 0.05, "seed 1: the block at x %.1f" % x)
 	var dish := lvl.find_children("DishBody*", "StaticBody3D", true, false)
 	assert_eq(dish.size(), 1)
 	if dish.size() == 1:

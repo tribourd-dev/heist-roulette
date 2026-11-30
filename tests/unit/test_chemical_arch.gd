@@ -272,13 +272,17 @@ func test_the_north_lights_cannot_be_climbed_and_mirror() -> void:
 		var lvl := _chem(s)
 		await wait_physics_frames(2)
 		var space := lvl.get_world_3d().direct_space_state
-		var c := ChemicalArchitecture.NORTH_LIGHT.get_center()
-		var x := -c.x if s == 1 else c.x
-		var q := PhysicsRayQueryParameters3D.create(Vector3(x, ChemicalLevel.ROOF + 3.0, c.y), Vector3(x, ChemicalLevel.ROOF - 0.5, c.y), 1)
+		var r := ChemicalArchitecture.NORTH_LIGHT
+		var x := -r.get_center().x if s == 1 else r.get_center().x
+		# Just south of a glazed face: the block's full height; every slope too
+		# steep to walk up (each tooth has its own wedge, #259).
+		var q := PhysicsRayQueryParameters3D.create(Vector3(x, ChemicalLevel.ROOF + 3.0, r.position.y + 0.02),
+			Vector3(x, ChemicalLevel.ROOF - 0.5, r.position.y + 0.02), 1)
 		var hit := space.intersect_ray(q)
 		assert_false(hit.is_empty())
 		if not hit.is_empty():
 			assert_almost_eq((hit.position as Vector3).y, ChemicalLevel.ROOF + ChemicalArchitecture.NORTH_LIGHT_H, 0.05, "seed %d: the block's top" % s)
+			assert_lt((hit.normal as Vector3).y, cos(deg_to_rad(45.0)), "seed %d: too steep to walk up" % s)
 		var t: Vector3 = ChemicalArchitecture.TANKS[1]
 		var tx := -t.x if s == 1 else t.x
 		var leg := PhysicsRayQueryParameters3D.create(Vector3(tx + ChemicalArchitecture.TANK_LEG, 1.0, t.z + 2.0),
