@@ -65,7 +65,7 @@ func test_four_storeys_each_have_a_floor() -> void:
 		"the kitchen": Vector3(-20, 0, -31), "the balcony": Vector3(-15, UP, -8), "the salon": Vector3(13, UP, -3),
 		"the hotel corridor": Vector3(-21, UP, -10), "the eye in the sky": Vector3(-11, UP, -18), "the staff corridor": Vector3(-2, UP, -18),
 		"the terrace": Vector3(9, UP, -22), "the upper deck": Vector3(27, UP, -16), "the roof": Vector3(-6, TOP, -2),
-		"the helipad": Vector3(-23.5, TOP, -12), "the dome": Vector3(-10, TOP, -7), "the fire stair's landing": Vector3(18, TOP, -12.8)}
+		"the helipad": Vector3(-23.5, TOP, -12), "the dome": Vector3(-12.85, TOP, -7), "the fire stair's landing": Vector3(18, TOP, -12.8)}
 	for what: String in spots:
 		var p: Vector3 = spots[what]
 		assert_almost_eq(_floor_under(lvl, p), p.y, 0.05, what)
