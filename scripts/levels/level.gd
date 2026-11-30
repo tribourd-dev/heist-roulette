@@ -155,6 +155,9 @@ func build() -> void:
 	if Difficulty.value(built_difficulty, "extra_guard") and not extra.is_empty():
 		_add_guard("GuardExtra", extra)
 	_nav.bake_navigation_mesh(false)
+	# Draw calls (#259 architecture kit): merge the static visual-only meshes.
+	if Arch.batching_enabled():
+		Arch.batch_static(self)
 
 
 ## The shared street: ground under everything, the van, its back door (interact
@@ -606,14 +609,20 @@ func _ceiling_boxes() -> Array[AABB]:
 	var out: Array[AABB] = []
 	for body: StaticBody3D in find_children("*", "StaticBody3D", true, false):
 		for c in body.get_children():
-			if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+			if c is CollisionShape3D and ((c as CollisionShape3D).shape is BoxShape3D or (c as CollisionShape3D).shape is CylinderShape3D):
 				var t := Transform3D.IDENTITY
 				var n: Node = c
 				while n != null and n != self:
 					if n is Node3D:
 						t = (n as Node3D).transform * t
 					n = n.get_parent()
-				var size: Vector3 = ((c as CollisionShape3D).shape as BoxShape3D).size
+				var sh := (c as CollisionShape3D).shape
+				var size: Vector3
+				if sh is CylinderShape3D:  # columns (Arch.column)
+					var cyl := sh as CylinderShape3D
+					size = Vector3(cyl.radius * 2.0, cyl.height, cyl.radius * 2.0)
+				else:
+					size = (sh as BoxShape3D).size
 				var box := t * AABB(-size / 2.0, size)
 				# Walls reaching a ceiling on any storey (#259), not the slabs themselves.
 				var k := Storey.of(box.position.y)
