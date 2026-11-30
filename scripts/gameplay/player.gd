@@ -131,6 +131,7 @@ func _ready() -> void:
 		# Our own body: invisible to us but still casts a shadow; we look through the head camera.
 		_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		_mask.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		MaskModels.match_shadow(_mask)  # a mask model already on it (#282): shadow only too
 		_label.hide()
 		_camera.make_current()
 		_camera.fov = Settings.get_value("fov")
@@ -271,6 +272,8 @@ func _apply_cosmetics() -> void:
 static func apply_mask_look(mesh_node: MeshInstance3D, look: Dictionary) -> void:
 	for c in mesh_node.get_children():
 		c.queue_free()
+	if MaskModels.apply(mesh_node, look):
+		return  # a generated mask model (#282); the shapes below are the fallback
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = look.get("color", Color.BLACK)
 	mat.metallic = look.get("metal", 0.0)
@@ -310,6 +313,7 @@ static func apply_mask_look(mesh_node: MeshInstance3D, look: Dictionary) -> void
 		var crown := PrismMesh.new()
 		crown.size = Vector3(0.4, 0.18, 0.25)
 		_extra(mesh_node, crown, look.color, Vector3(0, 0.18, 0))
+	MaskModels.match_shadow(mesh_node)  # extras follow the mask (shadow only on our own)
 
 
 static func _extra(parent: Node3D, mesh: PrimitiveMesh, color: Color, pos: Vector3) -> void:

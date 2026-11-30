@@ -26,7 +26,7 @@
 | Asset need | Placeholder lives in | Acceptance criteria |
 |---|---|---|
 | Voice: speaking icon over a talker's head | `voice.gd` (a green "((•))" `Label3D`, billboarded) | A small speaker/waves icon, readable at 3–20 m, distinct from nameplates; also the HUD "Talking" mark |
-| Crew body, masks, colour band, outfits | **Licensed stand-in since 2026-11-30 (#68):** remote players are the rigged CC0 mannequin (`crew_body.gd` over `NpcBody`): the outfit colour on the body, the player's own colour on the joints (the band's job, now visible from every side), the locker mask (still the programmer-art shapes from `unlocks.gd`) on the head bone. Outfits keep their colour, shine and glow; the Gold trim outfit's trim isn't shown (the joints carry the player colour instead). Your own first-person view keeps its shadow-only capsule; headless keeps capsules | Reads at 20 m; mask silhouettes distinct; the band visible from behind; own body shadow-only in first person. **Met with the stand-in** (`tools/crew_contact_sheet.gd`, two-instance screenshots); final art: styled crew models and generated `mask_*` models on the same humanoid profile |
+| Crew body, masks, colour band, outfits | **Licensed stand-in since 2026-11-30 (#68):** remote players are the rigged CC0 mannequin (`crew_body.gd` over `NpcBody`): the outfit colour on the body, the player's own colour on the joints (the band's job, now visible from every side), the locker mask on the head bone (generated full-head mask models since #282, below). Outfits keep their colour, shine and glow; the Gold trim outfit's trim isn't shown (the joints carry the player colour instead). Your own first-person view keeps its shadow-only capsule; headless keeps capsules | Reads at 20 m; mask silhouettes distinct; the band visible from behind; own body shadow-only in first person. **Met with the stand-in** (`tools/crew_contact_sheet.gd`, two-instance screenshots); final art: styled crew models on the same humanoid profile |
 | Guards, civilians, staff | **Licensed stand-ins since 2026-11-29:** rigged CC0 mannequins (below) via `scripts/npc/npc_body.gd`, tinted per role, a cap for guards and police; the capsules remain as the headless fallback | States readable without labels: patrol, suspicious, chasing, out cold, tied, hands up, cowering, calling. **Met with the stand-ins** for every state (poses in `NpcBody.POSES`); a final art pass replaces the mannequins with styled characters on the same humanoid profile |
 | First-person hands and held tools | **Held items since 2026-11-29 (#262):** `held_view.gd` draws what you carry (the generated tool or bag model) small in the lower right of your view, a static pose; no hands | #69: an idle, use, pick-up, drop and throw pose per tool and the loot bag |
 | Crouch poses (new, P1) | `player.gd _update_stance` squashes the capsule | Crouch idle and walk for crew; others can tell a crouched player at a glance |
@@ -81,6 +81,24 @@ Same process. Specs, runs and the exact snap commands: the pipeline's `specs/hei
 | `models/shared/loot_cash_box.glb` | 390 | 0.45 × 0.41 × 0.43 | as generated: an open box of banknotes | `loot_bag.gd` (kind `count`: on the casino count-room floor in front of the carts) |
 
 Every model is seated by its bottom (`ItemModels.seat`): tools rest on the rack and floor, loot on the floor; before, models were centred on the item, so the tall spreader sank into the rack and the flat EMP floated. Seen in game: the `held_items` scenario (rack and all ten tools in view, 36 checks), a casino shot at the count carts, a depot shot inside the loaded truck.
+
+### Masks (2026-11-30, #282, part 2 of #68)
+
+The 9 locker masks as generated **full-head** masks (rubber-mask style). Hollow face masks were tried first and failed: single-image 3D turns a thin shell into a broken cup. Each mask's look in `unlocks.gd` names its model (`"model": "mask_*"`); `mask_models.gd` puts it on any mask node (capsule, crew body; the old shapes stay as the fallback), with the look's finish (some shine for gold, mirror and crown; neon's glow in each swatch's own colour). The crew body centres them on the head; your own mask stays shadow-only.
+
+| Asset | Tris | Notes |
+|---|---|---|
+| `mask_plain.glb` | 590 | black balaclava, the eye slit is a recess |
+| `mask_clown.glb` | 590 | second prompt (the first had a stalk for a nose); red hair |
+| `mask_skull.glb` | 590 | |
+| `mask_fox.glb` | 590 | a small stray "nose" piece at the back |
+| `mask_gold.glb` | 590 | second prompt (the first was a hollow face); recoloured gold |
+| `mask_mirror.glb` | 590 | silver egg with a gold eye band |
+| `mask_neon.glb` | 590 | black helmet, cyan visor |
+| `mask_graduate.glb` | 590 | white face, black mortarboard with tassel |
+| `mask_crown.glb` | 572 | gold king's head and crown; floating strand removed |
+
+Rotations were set by hand from straight axis views (`palette_snap.py` now renders `ortho_*` previews): the pipeline's box alignment can't tell which way a round head faces. Seen: `tools/crew_contact_sheet.gd` (all 9 on the crew body) and a two-instance staging screenshot (clown and fox on remote players). Known: the mannequin's head shows through a little at the top of the skull and crown masks and at the back of the clown.
 
 ### Batch 3 (2026-11-30, #271): obstacles
 

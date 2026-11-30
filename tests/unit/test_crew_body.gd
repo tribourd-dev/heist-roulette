@@ -143,3 +143,13 @@ func test_a_real_remote_player_keeps_the_capsule_parts_hidden() -> void:
 	heist.unmasked = true
 	await wait_process_frames(2)
 	assert_false((p.get_node("Head/Mask") as Node3D).visible, "still hidden while casing")
+
+
+func test_a_generated_mask_is_centred_on_the_head() -> void:
+	var p := _fake()
+	p.state = {"masked": true, "mask_look": Unlocks.get_def("mask_fox").look}
+	add_child_autofree(p)
+	var b := CrewBody.attach(p, true)
+	await wait_process_frames(2)
+	assert_not_null(b.mask_node().get_node_or_null("MaskModel"), "the fox model, not the prism")
+	assert_eq(b.mask_node().position, CrewBody.MODEL_MASK_OFFSET, "full-head masks sit on the head, not the face")
