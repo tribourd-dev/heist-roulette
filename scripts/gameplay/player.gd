@@ -688,6 +688,8 @@ func _physics_process(delta: float) -> void:
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
 	if _held_view != null:
 		_held_view.aiming = aiming
+		# The hold-E timer with a tool in hand (not a bag, not while aiming).
+		_held_view.using = _hold > 0.0 and not aiming and _heist != null and _heist.carried_tool(name.to_int()) != ""
 		_held_view.speed = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
 	if _feel != null:
 		_feel.aiming = aiming
