@@ -1150,11 +1150,12 @@ static func _panel(level: Level, parts: Dictionary, side: Array, run: Array, fac
 
 ## The level's wall-like colliders on the storey whose floor is `base`, as
 ## unmirrored AABBs: boxes at least 2 m tall, not doors or other obstacles, not
-## breaches. (Rotated walls count by their bounding box.)
+## breaches, not bodies marked "no_paint" (a plain box standing in for a shut
+## door). (Rotated walls count by their bounding box.)
 static func wall_boxes(level: Level, base: float) -> Array[AABB]:
 	var out: Array[AABB] = []
 	for body: StaticBody3D in level.find_children("*", "StaticBody3D", true, false):
-		if body.get_script() != null or body.has_meta("interact_id") or str(body.name).begins_with("Breach"):  # i18n-ignore (node names)
+		if body.get_script() != null or body.has_meta("interact_id") or body.has_meta("no_paint") or str(body.name).begins_with("Breach"):  # i18n-ignore (node names)
 			continue
 		for c in body.get_children():
 			if not (c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D):
