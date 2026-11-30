@@ -32,10 +32,11 @@ const LAMPS: Array[Vector3] = [Vector3(-42, 0, 4.9), Vector3(-29, 0, 4.9), Vecto
 const TREES: Array[Vector3] = [Vector3(-34, 0, 17.6), Vector3(-12, 0, 17.6), Vector3(12, 0, 17.6), Vector3(34, 0, 17.6),
 	Vector3(-24, 0, -53.2), Vector3(26, 0, -53.2)]
 const BENCHES: Array[Vector3] = [Vector3(40.9, 0, -18.7)]
-## The north-light block on the garage roof (solid: a plinth under three glazed
+## The north-light block on the garage roof (solid: a plinth under six glazed
 ## teeth, too tall to climb): its footprint (x/z) and height.
 const NORTH_LIGHT := Rect2(-12.5, -25.0, 6.0, 5.0)
 const NORTH_LIGHT_H := 1.4
+const NORTH_LIGHT_TEETH := 6
 ## The dish on the comms roof: solid (it was a walk-through box).
 const DISH_AT := Vector3(-10, T + 2.0, -18.1)
 const DISH_R := 1.0
@@ -376,11 +377,11 @@ static func _garage_roof(lvl: DepotLevel) -> void:
 	Arch.part(lvl, parts, Arch.mat(DepotLevel.C_SHED.darkened(0.15), 0.7, 0.2)).box(
 		Vector3(r.get_center().x, T + plinth / 2.0, r.get_center().y), Vector3(r.size.x, plinth, r.size.y))
 	Arch.emit(lvl, "NorthLightPlinth", parts)  # i18n-ignore (node names)
-	Arch.sawtooth_roof(lvl, AABB(Vector3(r.position.x, T + plinth, r.position.y), Vector3(r.size.x, 1, r.size.y)), 3, 0.9, true,
-		C_ROOF, Color(0.42, 0.55, 0.62))
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(r.size.x, NORTH_LIGHT_H, r.size.y)
-	Arch._solid(lvl, "NorthLight", Transform3D(Basis(), lvl._m(Vector3(r.get_center().x, T + NORTH_LIGHT_H / 2.0, r.get_center().y))), shape)  # i18n-ignore (node names)
+	# Six steep teeth (0.83 m deep, 0.9 m tall: 47°, too steep to walk up), each
+	# with its own wedge collider, so thrown things don't rest on air above them.
+	var teeth_area := AABB(Vector3(r.position.x, T + plinth, r.position.y), Vector3(r.size.x, 1, r.size.y))
+	Arch.sawtooth_roof(lvl, teeth_area, NORTH_LIGHT_TEETH, 0.9, true, C_ROOF, Color(0.42, 0.55, 0.62))
+	Arch.sawtooth_solid(lvl, "NorthLight", teeth_area, NORTH_LIGHT_TEETH, 0.9, T)  # i18n-ignore (node names)
 	# The dish: a shallow bowl facing south and up, a feed horn on three struts.
 	var dp := {}
 	var white := Arch.part(lvl, dp, Arch.mat(Color(0.88, 0.88, 0.86), 0.4, 0.1))

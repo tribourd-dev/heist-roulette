@@ -601,6 +601,46 @@ static func sawtooth_roof(level: Level, area: AABB, teeth: int, rise := 1.2, alo
 	emit(level, "SawtoothRoof", parts)
 
 
+## The solid for a sawtooth block (with `sawtooth_roof`'s teeth on a plinth from
+## `base_y` up to `area.position.y`): a plinth box plus one wedge per tooth that
+## matches the drawn teeth, so nothing rests on thin air above a slope (a single
+## box over the teeth stopped thrown items in mid-air). Keep each tooth steeper
+## than 45° (rise > depth) so nobody walks up it. Unmirrored points.
+static func sawtooth_solid(level: Level, node_name: String, area: AABB, teeth: int, rise: float, base_y: float,
+		along_x := true) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	var y := area.position.y
+	if y - base_y > 0.01:
+		var plinth := BoxShape3D.new()
+		plinth.size = Vector3(area.size.x, y - base_y, area.size.z)
+		var pcs := CollisionShape3D.new()
+		pcs.shape = plinth
+		pcs.position = level._m(Vector3(area.get_center().x, (base_y + y) / 2.0, area.get_center().z))
+		body.add_child(pcs)
+	for i in teeth:
+		var pts := PackedVector3Array()
+		if along_x:
+			var za := area.position.z + area.size.z * i / teeth
+			var zb := area.position.z + area.size.z * (i + 1) / teeth
+			for x in [area.position.x, area.end.x]:
+				pts.append_array([Vector3(x, y, za), Vector3(x, y + rise, za), Vector3(x, y, zb)])
+		else:
+			var xa := area.position.x + area.size.x * i / teeth
+			var xb := area.position.x + area.size.x * (i + 1) / teeth
+			for z in [area.position.z, area.end.z]:
+				pts.append_array([Vector3(xa, y, z), Vector3(xa, y + rise, z), Vector3(xb, y, z)])
+		for k in pts.size():
+			pts[k] = level._m(pts[k])
+		var wedge := ConvexPolygonShape3D.new()
+		wedge.points = pts
+		var cs := CollisionShape3D.new()
+		cs.shape = wedge
+		body.add_child(cs)
+	level._nav.add_child(body, true)
+	return body
+
+
 ## A dome on floor point `base` (round, `radius` wide, `height` tall). `inner`:
 ## also seen from inside (a lantern over an atrium). `solid`: a convex collider
 ## of its shape (players on a roof walk round it, never through).
