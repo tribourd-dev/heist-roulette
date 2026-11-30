@@ -20,6 +20,8 @@ extends Node
 const BPM := 112.0
 const BEAT := 60.0 / BPM
 const FADE := 1.5  # seconds for layer and phase crossfades
+## How far the loops dip while a stinger plays over them (dB).
+const STING_DIP_DB := -6.0
 const MUSIC_DIR := "res://assets/music/shared/"
 const LAYERED := ["lounge", "casing", "alarm"]
 const STINGERS := ["getaway", "busted"]
@@ -33,7 +35,8 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 var _phase := ""
 var _pending := ""
 var _beat_clock := 0.0
-var _players := {}  # phase -> Array[AudioStreamPlayer] (one per layer)
+var _players := {}  # phase -> {player, sync: AudioStreamSynchronized, vols: Array[float]}
+var _pending_sting := ""
 var _stinger: AudioStreamPlayer
 var _last_state := -1
 var _logged := ""  # last phase/layers printed with --log
@@ -75,8 +78,9 @@ static func tension_from(s: Dictionary) -> int:
 
 
 ## A one-shot sting for a state change, or "": the police storming in (#226).
+## `before` is -1 on the first frame (a spectator joining mid-assault): no sting then.
 static func stinger_for(before: int, now: int) -> String:
-	return "assault" if now == HeistScript.State.ASSAULT and before != now else ""
+	return "assault" if now == HeistScript.State.ASSAULT and before >= 0 and before != now else ""
 
 
 ## Seconds until the next beat boundary, given time since the clock started.
@@ -98,21 +102,31 @@ func _process(delta: float) -> void:
 	var sting := stinger_for(_last_state, now_state)
 	_last_state = now_state
 	if sting != "" and ResourceLoader.exists(stem_path(sting, 0)):
-		_stinger.stream = load(stem_path(sting, 0))
-		_stinger.play()
+		_pending_sting = sting  # on the next beat, like phase changes
 	var want := phase_for(heist.state if heist else 0, heist != null)
 	if want != _phase and want != _pending:
 		_pending = want
-	if _pending != "" and until_next_beat(_beat_clock) <= delta:
-		_switch(_pending)
-		_pending = ""
+	if until_next_beat(_beat_clock) <= delta:
+		if _pending_sting != "":
+			_stinger.stream = load(stem_path(_pending_sting, 0))
+			_stinger.play()
+			_log("%s stinger" % _pending_sting)  # i18n-ignore
+			_pending_sting = ""
+		if _pending != "":
+			_switch(_pending)
+			_pending = ""
 	var layers := 1
 	if heist and _phase in LAYERED:
 		layers = layers_for(_phase, tension_from(_snapshot(heist)), heist.time_left)
 	_fade_layers(delta, layers)
-	if Network.dev_log_positions and _phase != "" and "%s/%d" % [_phase, layers] != _logged:  # --log: real-run checks
-		_logged = "%s/%d" % [_phase, layers]
-		print("[music] %s, %d of %d layers" % [_phase, layers, _players.get(_phase, []).size()])
+	if _phase in LAYERED:
+		_log("%s, %d of %d layers" % [_phase, layers, _players[_phase].vols.size() if _players.has(_phase) else 0])  # i18n-ignore
+
+
+func _log(line: String) -> void:  # --log: real-run checks, printed when it changes
+	if Network.dev_log_positions and line != _logged:
+		_logged = line
+		print("[music] " + line)
 
 
 func _switch(phase: String) -> void:
@@ -122,35 +136,60 @@ func _switch(phase: String) -> void:
 		if ResourceLoader.exists(f):
 			_stinger.stream = load(f)
 			_stinger.play()
-	elif not _players.has(phase):
-		_players[phase] = _make_layers(phase)
+			_log("%s stinger" % phase)  # i18n-ignore
+		return
+	if not _players.has(phase):
+		var made := _make_layers(phase)
+		if made.is_empty():
+			return
+		_players[phase] = made
+	var p: AudioStreamPlayer = _players[phase].player
+	if not p.playing:
+		p.play()  # every layer from bar 1, together
 
 
-func _make_layers(phase: String) -> Array:
-	var out := []
+## One player per phase: its stems in an AudioStreamSynchronized, so the layers
+## (frequency bands of one loop) stay sample-locked; each layer has its own volume.
+## {} if the phase has no files.
+func _make_layers(phase: String) -> Dictionary:
+	var sync := AudioStreamSynchronized.new()
+	var streams: Array[AudioStream] = []
 	for layer in range(1, 4):
 		var f := stem_path(phase, layer)
 		if not ResourceLoader.exists(f):
 			break
-		var p := AudioStreamPlayer.new()
-		p.bus = "Music"
-		p.stream = load(f)
-		p.volume_db = -80.0
-		add_child(p)
-		p.play()  # every layer runs; volume decides what's heard
-		out.append(p)
-	return out
+		streams.append(load(f))
+	if streams.is_empty():
+		return {}
+	sync.stream_count = streams.size()
+	var vols: Array[float] = []
+	for i in streams.size():
+		sync.set_sync_stream(i, streams[i])
+		sync.set_sync_stream_volume(i, -80.0)
+		vols.append(-80.0)
+	var p := AudioStreamPlayer.new()
+	p.bus = "Music"
+	p.stream = sync
+	add_child(p)
+	return {"player": p, "sync": sync, "vols": vols}
 
 
-## Fade the current phase's first `layers` stems in, everything else out.
+## Fade the current phase's first `layers` stems in, everything else out; a phase
+## that has faded out completely stops, so it starts from bar 1 next time. The
+## loops dip under a stinger that plays over them (the assault sting).
 func _fade_layers(delta: float, layers: int) -> void:
 	var step := 80.0 * delta / FADE
+	var top := STING_DIP_DB if _stinger.playing else 0.0
 	for phase in _players:
-		var list: Array = _players[phase]
-		for i in list.size():
+		var m: Dictionary = _players[phase]
+		var silent := true
+		for i in m.vols.size():
 			var on: bool = phase == _phase and i < layers
-			var p: AudioStreamPlayer = list[i]
-			p.volume_db = move_toward(p.volume_db, 0.0 if on else -80.0, step)
+			m.vols[i] = move_toward(m.vols[i], top if on else -80.0, step)
+			m.sync.set_sync_stream_volume(i, m.vols[i])
+			silent = silent and m.vols[i] <= -80.0
+		if silent and phase != _phase and m.player.playing:
+			m.player.stop()
 
 
 func _snapshot(heist: Node) -> Dictionary:
@@ -177,7 +216,8 @@ func _snapshot(heist: Node) -> Dictionary:
 ## Layers currently audible for `phase` (for tests and the debug log).
 func audible_layers(phase: String) -> int:
 	var n := 0
-	for p in _players.get(phase, []):
-		if p.volume_db > -40.0:
-			n += 1
+	if _players.has(phase) and _players[phase].player.playing:
+		for v: float in _players[phase].vols:
+			if v > -40.0:
+				n += 1
 	return n
