@@ -16,6 +16,8 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 | Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host; after Play again on a new layout, a client's guards keep moving |
 | Playtest (quick) | `tools/playtest.sh new_game movement pause_settings` | The menu, movement speeds and the pause menu through real input |
 
+Voice (not in `check.sh`): `tools/voice_check.sh` runs host, player and a mid-heist spectator over ENet with `--voice-test` (a test tone instead of the microphone) and checks who hears whom, 3D playback and the latency log. It can't judge Steam Voice itself: real latency and clarity need two machines on Steam (protocol below).
+
 Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`.
 
 ## Input-driven scenarios (Phase 3): the real game through real controls
@@ -70,6 +72,20 @@ Debug builds only (`OS.is_debug_build()`); a release export never creates it. It
 Run several at once on different `--port`s. On Git Bash `timeout` doesn't kill Godot: run in the background and `kill` after N seconds.
 
 **Limitations:** these dev runs prove the rules, not the controls; the scenarios above prove the controls. Neither proves feel or fun.
+
+## Voice over Steam: the two-machine test (needs people)
+
+Steam Voice (capture, codec, noise suppression) only runs with the Steam client, so no automated check covers it. Two people, two homes, both running from source (`tools/setup.sh`, Steam running and signed in):
+
+1. A hosts with `--steam --log` (or Host online in the menu); B joins from A's lobby (menu friends list or the Steam overlay). Both stand at the van.
+2. **Latency:** B holds V and counts "one, two, three" while A watches A's console. Each second it prints `[voice] from <B>: N packets/s, mouth-to-ear ~X ms (queued Y ms)`. Write down X over 20 s (the median and the worst). Target **≤ 250 ms**. Swap roles. X is an estimate: the wire time comes from a clock offset learned from pings (good to about half the ping), plus the jitter buffer and the audio output latency. For a rough check by ear, B taps the mic while on a call with A in another app.
+3. **Clarity:** read a sentence each; note choppiness, robotic sound, clipped starts (`underruns` and `caught up` counts in the same line help explain it).
+4. **Proximity:** B walks away while talking: full volume up to 3 m, fading, silent at 20 m. B steps behind a wall: muffled and quieter, still audible. The ((•)) icon over B shows only within 20 m with a clear line.
+5. **Push-to-talk vs open mic:** Settings → Voice → Open mic: B is heard without V.
+6. **Mute:** A pauses and ticks "Mute <B>": B goes silent for A only.
+7. **Spectator (3 people):** C joins mid-heist: C hears A and B; A and B never hear C.
+
+Report the numbers in the PR or issue. If latency is over 250 ms, the knobs are `VoiceJitter.START_MS` / `HIGH_MS`, `VoiceChat.GEN_AHEAD_MS` and `VoiceChat.SEND_EVERY`.
 
 ## Visual checks
 

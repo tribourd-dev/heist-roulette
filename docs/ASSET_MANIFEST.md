@@ -25,6 +25,7 @@
 
 | Asset need | Placeholder lives in | Acceptance criteria |
 |---|---|---|
+| Voice: speaking icon over a talker's head | `voice.gd` (a green "((•))" `Label3D`, billboarded) | A small speaker/waves icon, readable at 3–20 m, distinct from nameplates; also the HUD "Talking" mark |
 | Crew body, masks, colour band, outfits | `scenes/player.tscn` (capsule, box mask), `player.gd _add_bands`, `unlocks.gd` looks | Reads at 20 m; mask silhouettes distinct; the band visible from behind; own body shadow-only in first person |
 | Guards, civilians, staff | **Licensed stand-ins since 2026-11-29:** rigged CC0 mannequins (below) via `scripts/npc/npc_body.gd`, tinted per role, a cap for guards and police; the capsules remain as the headless fallback | States readable without labels: patrol, suspicious, chasing, out cold, tied, hands up, cowering, calling. **Met with the stand-ins** for every state (poses in `NpcBody.POSES`); a final art pass replaces the mannequins with styled characters on the same humanoid profile |
 | First-person hands and held tools | **Held items since 2026-11-29 (#262):** `held_view.gd` draws what you carry (the generated tool or bag model) small in the lower right of your view, a static pose; no hands | #69: an idle, use, pick-up, drop and throw pose per tool and the loot bag |
