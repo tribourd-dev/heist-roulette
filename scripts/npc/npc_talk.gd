@@ -403,6 +403,11 @@ func _show(path: NodePath, packed: String, secs: float) -> void:
 		get_tree().call_group("captions", "add_line", caption)
 
 
+## A speech bubble over anyone's head (an NPC, or a crew member's hold-up line, #267).
+func bubble(who: Node3D, text: String, secs: float) -> void:
+	_bubble(who, text, secs)
+
+
 ## A speech bubble over the NPC's head that fades out.
 func _bubble(npc: Node3D, text: String, secs: float) -> void:
 	var b := npc.get_node_or_null("SpeechBubble") as Label3D

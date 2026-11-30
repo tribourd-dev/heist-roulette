@@ -27,6 +27,7 @@ All of them share these properties:
 | `planning.request_interact(target)` | a sign id | the offer, **and sender is the host** |
 | `hostages / teller / restraints .request_action_start(kind, id)` | a hold kind | the kind must match the host's own offer; reach; the action is **timed on the host** and re-checked every tick |
 | `takedowns / weapons .request_action_start(target)` | a target | `get_takedown` for that sender; **timed on the host**, re-checked every tick; cooldowns and charges on the host |
+| `holdup_lines.request_line(line, target)` (#267) | a line id, a target | `say_line`: heist active, `can_act`, `move_ok`, the pistol in hand, a known line, per-speaker cooldowns (1 s, crowd 6 s), the target in reach and sight (`Weapons.reachable`), the line in the host's own `available()` for that target. The client's `aiming` flag only adds 2 m of reach (an honest client could aim anyway) |
 | `… .request_action_end()` | — | ends only the sender's own action |
 | `restraints.request_struggle_tap()` | — | the sender is held; **a token bucket: 15 taps a second, bursts of 4** (K15) |
 | `restraints.request_interact` | — | does nothing |

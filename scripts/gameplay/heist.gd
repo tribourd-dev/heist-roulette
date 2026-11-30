@@ -124,6 +124,7 @@ var _tier_label: Label3D
 var _hostages: Hostages
 var _takedowns: Takedowns
 var _weapons: Weapons
+var _holdup_lines: HoldupLines
 var _negotiation: Negotiation
 var _planning: Planning
 var _surprises: Surprises
@@ -470,6 +471,10 @@ func get_takedowns() -> Takedowns:
 
 func get_weapons() -> Weapons:
 	return _weapons
+
+
+func get_holdup_lines() -> HoldupLines:
+	return _holdup_lines
 
 
 func get_hostages() -> Hostages:
@@ -1095,6 +1100,8 @@ func reset_state() -> void:
 		_takedowns.reset()
 	if _weapons:
 		_weapons.reset()
+	if _holdup_lines:
+		_holdup_lines.reset()
 	if _negotiation:
 		_negotiation.reset()
 	if _surprises:
@@ -1528,6 +1535,11 @@ func _build_shared() -> void:
 	_weapons.name = "Weapons"
 	_weapons.heist = self
 	add_child(_weapons)
+	# Hold-up lines (#267): what the crew shouts while aiming the pistol.
+	_holdup_lines = HoldupLines.new()
+	_holdup_lines.name = "HoldupLines"
+	_holdup_lines.heist = self
+	add_child(_holdup_lines)
 	# Hostage negotiation (#204): releases and the negotiator's demands.
 	_negotiation = Negotiation.new()
 	_negotiation.name = "Negotiation"

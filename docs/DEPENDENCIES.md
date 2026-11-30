@@ -10,6 +10,7 @@
 | GodotSteam GDExtension | 4.24 (Steamworks SDK 1.65, Godot 4.4+) | Runtime addon (`addons/godotsteam`) | MIT | Vendored, trimmed (win64, linux64, osx) | SHA-256 in `addons/godotsteam/VERSION`. Updater plugin removed (#125). Inert without Steam |
 | Sentry Godot SDK | 2.5.1+d30e663 (GDExtension, Godot 4.5+) | Runtime addon (`addons/sentry`) | MIT | Vendored | `auto_init=false`; only `telemetry.gd` talks to it; `docs/privacy.md`. `crashpad_handler.exe` is excepted from `.gitignore`'s `*.exe`; `test_sentry_addon_files_are_all_present` checks nothing the addon needs is missing |
 | Noto Sans SC | — | Font | OFL | Vendored | `docs/licenses/noto-sans-sc-OFL.txt` |
+| Kenney Blaster Kit | 2.1, downloaded 2026-11-29 from kenney.nl | Pistol and taser models (`assets/models/shared/tool_pistol.glb`, `tool_taser.glb`, LFS; #267) | CC0 1.0 | Vendored: two models, the kit's colour map embedded | Credit "Kenney" is optional; see `docs/ASSET_MANIFEST.md` |
 | Quaternius Universal Animation Library 1 + 2 (Standard) | Downloaded 2026-11-29 from opengameart.org | NPC mannequins and clips (`assets/models/shared/npc_*.glb`, LFS) | CC0 1.0 | Vendored, processed by `tools/process_npc_models.py` (decimated to the char_ budget) | Retargeted at import (`scenes/npc/bone_map_*.tres`); see `docs/ASSET_MANIFEST.md` |
 
 ## Asset generation (outside the repo; their outputs ship)

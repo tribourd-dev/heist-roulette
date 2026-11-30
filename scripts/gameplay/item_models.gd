@@ -20,11 +20,20 @@ const FILES := {
 	"spreader": "tool_spreader.glb",
 	"emp": "tool_emp.glb",
 	"smoke": "tool_smoke.glb",
+	"pistol": "tool_pistol.glb",
+	"taser": "tool_taser.glb",
 	"bag": "loot_bag.glb",
 	"bag_light": "loot_bag_light.glb",
 	"crate": "loot_crate.glb",
 	"cash_box": "loot_cash_box.glb",
 }
+## Models that keep their own colour map instead of the shared palette (CC0
+## downloads, #267): Kenney's Blaster Kit. The material passed in still gets
+## used (tool skins), with the model's own texture put on it.
+const OWN_TEXTURE: Array[String] = ["pistol", "taser"]
+## Scale and turn (yaw) for models made at another size or facing (#267): the
+## blasters are 0.5-0.8 m long; ours are hand-sized. Both already point -Z (forward).
+const FIT := {"pistol": [0.3, 0.0], "taser": [0.45, 0.0]}
 const PALETTE := preload("res://assets/materials/shared/mat_palette.tres")
 ## How far below an item's origin its model's bottom sits (#265), so it rests on
 ## what it lies on instead of being centred (a tall spreader sank into the rack,
@@ -59,8 +68,37 @@ static func make(id: String, material: Material = null) -> Node3D:
 	var node := scene.instantiate() as Node3D
 	if node == null:
 		return null
-	set_material(node, material if material != null else PALETTE)
+	var mat: Material = material if material != null else PALETTE
+	if id in OWN_TEXTURE:
+		var tex := own_texture(node)
+		if material == null:
+			mat = PALETTE.duplicate()
+		if tex != null and mat is StandardMaterial3D:
+			(mat as StandardMaterial3D).albedo_texture = tex
+	set_material(node, mat)
+	if FIT.has(id):
+		var holder := Node3D.new()
+		holder.name = node.name
+		node.scale = Vector3.ONE * float(FIT[id][0])
+		node.rotation.y = float(FIT[id][1])
+		holder.add_child(node)
+		# Pivot at the bottom centre, like the others.
+		var box := bounds(holder)
+		node.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z)
+		return holder
 	return node
+
+
+## The first albedo texture on any mesh under `node` (its own material), or null.
+static func own_texture(node: Node) -> Texture2D:
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if m != null and m.albedo_texture != null:
+				return m.albedo_texture
+	return null
 
 
 static func set_material(node: Node, material: Material) -> void:

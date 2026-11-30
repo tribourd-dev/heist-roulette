@@ -69,6 +69,8 @@ var staff := false
 var down_left := 0.0
 ## Weapons: held up at gunpoint (synced; the OUT state with hands up).
 var surrendered := false
+## Synced (#267): surrendered on the floor ("Everybody on the floor!"), not hands up.
+var floored := false
 var _body_seen := false  # host: a body in view this tick (#185)
 ## Host: seconds left on the phone (#186).
 var call_left := 0.0
@@ -177,7 +179,7 @@ func _ready() -> void:
 	net_position = position
 	_pick_temperament()
 	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness", ".:surrendered",
-		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity"])
+		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored"])
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
@@ -193,6 +195,7 @@ func reset() -> void:
 	reporting_on = 0
 	down_left = 0.0
 	surrendered = false
+	floored = false
 	call_left = 0.0
 	has_phone = _phone_start
 	frisked = false
@@ -325,6 +328,7 @@ func knock_out(seconds: float) -> void:
 	cstate = CState.OUT
 	down_left = seconds
 	surrendered = false
+	floored = false
 	witness = 0.0
 	velocity = Vector3.ZERO
 
@@ -409,6 +413,7 @@ func _think(delta: float, seen: int) -> void:
 		down_left = maxf(0.0, down_left - delta)
 		if down_left <= 0.0:
 			surrendered = false
+			floored = false
 			_let_go()  # comes round: runs for help (or panics in the alarm)
 		return
 	if is_restrained() or inert:
@@ -771,7 +776,7 @@ func _process(_delta: float) -> void:
 	collision_layer = 0 if cstate == CState.RELEASED else 2
 	var cower := cstate == CState.PANIC or cstate == CState.TIED or cstate == CState.OUT
 	if npc_body != null:
-		npc_body.set_pose(pose_for(cstate, surrendered, activity, sneaking_call))
+		npc_body.set_pose("cower" if floored and cstate == CState.OUT else pose_for(cstate, surrendered, activity, sneaking_call))
 	_body.scale.y = 0.6 if cower else 1.0
 	_body.position.y = 0.85 * _body.scale.y
 	match cstate:
@@ -788,7 +793,7 @@ func _process(_delta: float) -> void:
 			_label.text = "×"
 			_label.modulate = Color(0.8, 0.8, 1.0)
 		CState.OUT:
-			_label.text = tr("HANDS UP") if surrendered else "Zzz"  # i18n-ignore (a sound, not a word)
+			_label.text = (tr("ON THE FLOOR") if floored else tr("HANDS UP")) if surrendered else "Zzz"  # i18n-ignore (a sound, not a word)
 			_label.modulate = Color(1, 0.8, 0.4) if surrendered else Color(0.8, 0.85, 1.0)
 		CState.TIED:
 			if sneaking_call:

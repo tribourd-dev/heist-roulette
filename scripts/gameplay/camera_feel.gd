@@ -21,6 +21,14 @@ const DIP_MAX := 0.14
 const DIP_RECOVER := 9.0  # how fast the dip springs back (per second)
 const SPRINT_FOV := 6.0  # degrees added at full sprint
 const FOV_LERP := 8.0
+## Aiming down sights (#267): the field of view narrows to this fraction. A
+## functional zoom, so it doesn't scale with camera_motion.
+const ADS_FOV := 0.7
+## Seconds to zoom in or out.
+const ADS_TIME := 0.12
+## A shot kicks the view up this many degrees (scaled by camera_motion), then recovers.
+const KICK_DEG := 1.5
+const KICK_RECOVER := 12.0
 
 var camera: Camera3D
 var _phase := 0.0
@@ -29,6 +37,10 @@ var _dip := 0.0
 var _fov_extra := 0.0
 var _was_on_floor := true
 var _fall_speed := 0.0
+## Set by the player: aiming down sights.
+var aiming := false
+var _ads := 0.0
+var _kick := 0.0
 
 
 ## Pure: (side, up) camera offset for a bob `phase` (radians) and amplitude.
@@ -54,6 +66,21 @@ static func landing_dip(fall_speed: float) -> float:
 ## Pure: the field of view to aim for.
 static func fov_target(base_fov: float, sprinting: bool, motion: float) -> float:
 	return base_fov + (SPRINT_FOV * motion if sprinting else 0.0)
+
+
+## Pure: the FOV with `extra` (sprint) degrees and an aim blend `ads` (0..1).
+static func fov_with_aim(base_fov: float, extra: float, ads: float) -> float:
+	return (base_fov + extra) * lerpf(1.0, ADS_FOV, clampf(ads, 0.0, 1.0))
+
+
+## How far into the zoom we are (0..1), for look sensitivity and tests.
+func ads_amount() -> float:
+	return _ads
+
+
+## A shot: the view kicks up a little.
+func kick() -> void:
+	_kick = 1.0
 
 
 ## Called by the owner's player every physics tick, after moving.
@@ -82,7 +109,10 @@ func step(delta: float, horizontal_speed: float, vertical_speed: float, on_floor
 	var base: float = Settings.get_value("fov")
 	var want := fov_target(base, gait == Footsteps.GAIT_SPRINT and on_floor, motion) - base
 	_fov_extra = lerpf(_fov_extra, want, clampf(FOV_LERP * delta, 0.0, 1.0)) if motion > 0.0 else 0.0
-	camera.fov = base + _fov_extra
+	_ads = move_toward(_ads, 1.0 if aiming else 0.0, delta / ADS_TIME)
+	camera.fov = fov_with_aim(base, _fov_extra, _ads * _ads * (3.0 - 2.0 * _ads))
+	_kick = _kick * exp(-KICK_RECOVER * delta) if _kick > 0.002 else 0.0
+	camera.rotation.x = deg_to_rad(KICK_DEG * _kick * motion)
 
 
 ## The current camera offset (tests and the overlay).

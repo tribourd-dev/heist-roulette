@@ -18,6 +18,8 @@ var _skinned := false
 var _base_color := Color.WHITE
 ## The palette texture of a model tool, restored when a skin comes off.
 var _palette_tex: Texture2D
+var _tag: Label3D
+var _hidden_for_me := false
 
 
 func extra_sync() -> Array[String]:
@@ -43,6 +45,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if is_consumable():
 		visible = charges > 0
+	_hold_weapon()
 	if _mat == null:
 		return
 	var mine := carried_by != 0 and carried_by == multiplayer.get_unique_id()
@@ -50,6 +53,46 @@ func _process(delta: float) -> void:
 	if look.is_empty() == (not _skinned):
 		return
 	apply_skin(look)
+
+
+## Weapons (#267) are held in the right hand, pointing where the carrier
+## faces, raised to eye level along their view while they aim (synced
+## `aiming`). The carrier's own copy only casts a shadow: they see HeldView.
+func _hold_weapon() -> void:
+	if not tool_id in Weapons.WEAPON_IDS or heist == null:
+		return
+	if _tag != null:
+		_tag.visible = carried_by == 0
+	# Held in front of the face, its pick-up sphere would catch the carrier's
+	# own interact ray (and anyone's aim): off while carried.
+	for c in get_children():
+		if c is CollisionShape3D:
+			(c as CollisionShape3D).disabled = carried_by != 0
+	var mine := carried_by != 0 and carried_by == multiplayer.get_unique_id()
+	if mine != _hidden_for_me:
+		_hidden_for_me = mine
+		for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+			if g != _tag:
+				g.cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if mine
+						else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	if carried_by == 0:
+		rotation = Vector3.ZERO
+		return
+	var carrier: Node3D = heist.get_player(carried_by)
+	if carrier == null:
+		return
+	var head := carrier.get_node_or_null("Head") as Node3D
+	global_transform = hand_transform(carrier.global_transform,
+		head.global_transform if head != null else carrier.global_transform, (carrier.get("aiming") == true))
+
+
+## Pure: where a weapon sits for a carrier (body and head transforms), held low
+## at the hip or raised along the view while aiming.
+static func hand_transform(body: Transform3D, head: Transform3D, is_aiming: bool) -> Transform3D:
+	if is_aiming:
+		return Transform3D(head.basis, head * Vector3(0.14, -0.12, -0.42))
+	var low := Basis(body.basis.x, deg_to_rad(-12.0)) * body.basis
+	return Transform3D(low, body * Vector3(0.28, 1.08, -0.32))
 
 
 ## Put a tool skin's look on (or, with {}, take it off).
@@ -124,3 +167,4 @@ func _build_visual() -> void:
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.position.y = top
 	add_child(tag)
+	_tag = tag
