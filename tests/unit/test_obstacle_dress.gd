@@ -345,3 +345,18 @@ func test_a_knocked_prop_tips_its_model() -> void:
 	bin.knocked = true  # as synced from the host: every peer tips the mesh
 	await wait_seconds(1.0)
 	assert_false(model.global_transform.is_equal_approx(before), "the bin model falls with the prop")
+
+
+func test_jewelry_casino_depot_furniture_fills_its_boxes() -> void:
+	# #118, #287: the bank kit and new pieces over the other targets' boxes.
+	var expect := {
+		"jewelry": ["Counter", "Shelves", "Boxes", "Desk", "CaseBase0"],
+		"casino": ["Table", "Slots", "Bar", "CageCounter", "OfficeDesk", "Lockers", "Cart1", "Cart2"],
+		"depot": ["Booth", "Desk"],
+	}
+	for level_id: String in expect:
+		for layout_seed in [0, 1]:
+			var lvl: Level = await _build(level_id, layout_seed)
+			await wait_physics_frames(3)
+			for n: String in expect[level_id]:
+				_check_furnished(lvl.find_child(n, true, false) as StaticBody3D, "%s seed %d" % [level_id, layout_seed])

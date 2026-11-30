@@ -100,7 +100,7 @@ func build_target() -> void:
 	_visual_box(gate.get_node("Mesh"), Vector3(0, 0, 0.1), Vector3(0.5, 0.15, 0.06), Color(0.8, 0.75, 0.2))
 
 	# The guard booth by the gate.
-	_box(_nav, "Booth", Vector3(4, 1.2, -3), Vector3(2, 2.4, 2), Color(0.6, 0.6, 0.55))
+	_furnish(_box(_nav, "Booth", Vector3(4, 1.2, -3), Vector3(2, 2.4, 2), Color(0.6, 0.6, 0.55)), "kit_guard_booth")
 	# Casing: the whole fenced yard is private.
 	_add_restricted(AABB(Vector3(-20, -1, -30), Vector3(40, 5, 30)))
 	# Pay phone (#186) on the guard booth.
@@ -127,7 +127,7 @@ func build_target() -> void:
 	_wall_x(-18, 9, 18)
 	_wall_z(12, -28, -24)
 	_wall_z(12, -22, -18)
-	_box(_nav, "Desk", Vector3(9.5, 0.5, -23.5), Vector3(2.2, 1, 1), C_PROP)
+	_furnish(_box(_nav, "Desk", Vector3(9.5, 0.5, -23.5), Vector3(2.2, 1, 1), C_PROP), "kit_bank_desk")
 	_add_obstacle("panel", "SecurityPanel", Vector3(10.8, 1.3, -27.75), Vector3(1.2, 0.9, 0.2), Color(0.1, 0.55, 0.6))
 	# Security tapes (#203): the recorder against the office's west wall.
 	_add_tape_recorder(Vector3(6.6, 0.6, -26.5), Vector3(0.6, 1.2, 1.0))
