@@ -3551,6 +3551,7 @@ msgstr ""
 msgid "The GPS tracker"
 msgstr ""
 
+#: scripts/levels/casino_architecture.gd
 #: scripts/levels/casino_level.gd
 msgid "The Golden Ace"
 msgstr ""

@@ -201,6 +201,7 @@ func build_target() -> void:
 	_build_parking()
 	_build_outside()
 	_build_people()
+	CasinoArchitecture.build(self)
 
 
 # --- The casino (storey 0): the rooms it always had -----------------------------------
@@ -242,7 +243,6 @@ func _build_casino() -> void:
 	var cage_door := _add_scripted_obstacle(KeycardDoorScript.new(), "cage_door", "CageDoor",
 		Vector3(9, 1.5, -6), Vector3(0.25, 3, 1.8), Color(0.8, 0.7, 0.3))
 	cage_door.lock_name = "cage"
-	_build_marquee()
 
 	# The gaming floor: card tables and slot machines (cover). The slots stand
 	# along the west wall, clear of the arch to the hotel lobby.
@@ -251,9 +251,7 @@ func _build_casino() -> void:
 	for i in 5:
 		_furnish(_box(_nav, "Slots", Vector3(-16.4, 0.8, -1.6 - i * 2.1), Vector3(0.8, 1.6, 1.0), C_SLOT), "kit_slot_machine")
 	_furnish(_box(_nav, "Bar", Vector3(3.5, 0.55, -12.2), Vector3(5, 1.1, 0.8), C_PROP), "kit_bank_counter")
-	# The roulette pit under the chandelier (kit pass: a round table and wheel).
-	_box(_nav, "Roulette", Vector3(-0.8, 0.45, -9.5), Vector3(1.8, 0.9, 1.8), C_FELT)
-	_visual_box(self, Vector3(-0.8, 0.95, -9.5), Vector3(0.9, 0.1, 0.9), C_GOLD)
+	# The roulette pit under the chandelier: a round table and wheel (CasinoArchitecture).
 	# Casing: the back rooms and the cash cage are staff only (this floor; the
 	# rooms over them have their own boxes).
 	_add_restricted(AABB(Vector3(-17, -1, -24), Vector3(34, 4, 10)))
@@ -301,28 +299,6 @@ func _build_casino() -> void:
 	_tint(mark, W_CASINO)
 
 
-## The grand entrance: a marquee canopy on four columns over the doors, the
-## name in lights on its fascia, a red carpet out to the kerb. Visual, but for
-## the columns (kit pass: round columns, a curved canopy, bulb lights).
-func _build_marquee() -> void:
-	_visual_box(self, Vector3(0, 3.15, 1.3), Vector3(9.0, 0.25, 2.6), Color(0.12, 0.08, 0.1))
-	_visual_box(self, Vector3(0, 3.15, 2.62), Vector3(9.2, 0.7, 0.08), C_GOLD)
-	for x in [-4.2, -1.6, 1.6, 4.2]:
-		_box(_nav, "MarqueeColumn", Vector3(x, 1.5, 2.2), Vector3(0.4, 3.0, 0.4), C_GOLD)
-	for x in [-2.15, 2.15]:
-		_visual_box(self, Vector3(x, 1.5, 0.18), Vector3(0.14, 3.0, 0.06), C_GOLD)  # the door frame
-	_visual_box(self, Vector3(0, 0.015, 1.3), Vector3(2.2, 0.02, 2.6), C_CARPET)  # the red carpet
-	var name_sign := Label3D.new()
-	name_sign.name = "MarqueeName"
-	name_sign.text = "The Golden Ace"  # i18n-ignore (a translation key: extracted via display_name())
-	name_sign.font_size = 72
-	name_sign.outline_size = 10
-	name_sign.pixel_size = 0.008
-	name_sign.modulate = Color(1.0, 0.95, 0.8)
-	name_sign.position = _m(Vector3(0, 3.15, 2.68))
-	add_child(name_sign)
-
-
 ## Paint the walls and parapets built since child `from` of the navmesh region.
 func _tint(from: int, color: Color) -> void:
 	for i in range(from, _nav.get_child_count()):
@@ -341,14 +317,12 @@ func _tint(from: int, color: Color) -> void:
 func _build_hotel() -> void:
 	var mark := _nav.get_child_count()
 	_floor(Vector3(-23.5, 0.01, -13.25), Vector3(13, 0.02, 21.5), C_MARBLE, "tile")
-	_visual_box(self, Vector3(-22.5, 0.025, -9.5), Vector3(4.0, 0.02, 4.0), C_GOLD)  # the inlay under the sofas
 	# The front is set back 2.5 m: the floor above overhangs a covered drop-off
 	# (the porte-cochere) on two columns. The hotel door is x -26..-22.
 	_wall_x(-2.5, -30, -26)
 	_wall_x(-2.5, -22, -17)
 	_wall_z(-30, -24, -2.5)
-	for x in [-29.3, -18.0]:
-		_box(_nav, "PorchColumn", Vector3(x, 1.75, -0.4), Vector3(0.5, 3.5, 0.5), W_HOTEL)
+	# (Its two round columns, at x -29.3 and -18: CasinoArchitecture.)
 	_visual_box(self, Vector3(-23.5, 0.012, -1.25), Vector3(13, 0.02, 2.5), Color(0.3, 0.3, 0.32))  # its paving
 	# The north wall: the kitchen's service door (x -21..-19).
 	_wall_x(-24, -30, -21)
@@ -478,9 +452,7 @@ func _build_upstairs() -> void:
 	_add_railing(Vector3(-13, u, -3.44), Vector3(5, u, -3.44))
 	_add_railing(Vector3(-13.06, u, -10.5), Vector3(-13.06, u, -3.5))
 	_add_railing(Vector3(5.06, u, -10.5), Vector3(5.06, u, -3.5))
-	# The chandelier (the landmark from the floor), hanging in the atrium.
-	_visual_box(self, Vector3(-4, u + 2.0, -7), Vector3(2.4, 0.8, 2.4), C_GOLD)
-	_visual_box(self, Vector3(-4, u + 2.9, -7), Vector3(0.08, 1.0, 0.08), C_GOLD)
+	# (The chandelier, the landmark from the floor, hangs in the atrium: CasinoArchitecture.)
 	# The balcony lounge along the front wall.
 	_box(_nav, "BalconySofa", Vector3(-9, u + 0.4, -0.55), Vector3(2.6, 0.8, 0.8), C_VELVET)
 	_box(_nav, "BalconySofa", Vector3(-1, u + 0.4, -0.55), Vector3(2.6, 0.8, 0.8), C_VELVET)
@@ -519,15 +491,11 @@ func _build_roof() -> void:
 	var t := TOP
 	_add_roof("Roof", AABB(Vector3(-30, u, -14), Vector3(47, 1, 14)), [HOLE_DOME])
 	_add_roof("RoofBack", AABB(Vector3(-30, u, -24), Vector3(31, 1, 10)), [HOLE_ROOF_STAIR])
-	# The dome: walkable glass over the atrium (light from above, a long look down).
+	# The dome: glass over the atrium (light from above), closed by the glazed vault
+	# over it (CasinoArchitecture: walk round it); a strip of the flat glass shows round its foot.
 	var d := HOLE_DOME.get_center()
 	_box(_nav, "Dome", Vector3(d.x, t - 0.1, d.z), Vector3(HOLE_DOME.size.x, 0.2, HOLE_DOME.size.z), C_GLASS)
-	# Its lantern: a glass box with a gold cap and gold ribs along the dome's
-	# edges (kit pass: a real dome).
-	_box(_nav, "Lantern", Vector3(d.x, t + 1.0, d.z), Vector3(2.4, 2.0, 2.4), C_GLASS)
-	_visual_box(self, Vector3(d.x, t + 2.1, d.z), Vector3(2.8, 0.2, 2.8), C_GOLD)
-	for dz in [-3.5, 3.5]:
-		_visual_box(self, Vector3(d.x, t + 0.05, d.z + dz), Vector3(18.0, 0.1, 0.15), C_GOLD)
+	# Over it, a glazed barrel vault with a lantern (CasinoArchitecture).
 	var mark := _nav.get_child_count()
 	_add_parapet(Vector3(-30, u, 0), Vector3(-17, u, 0))
 	_add_parapet(Vector3(-30, u, -24), Vector3(-30, u, 0))
@@ -537,12 +505,11 @@ func _build_roof() -> void:
 	_add_parapet(Vector3(17, u, -11.5), Vector3(17, u, 0))
 	_tint(mark, W_HOTEL)
 	# The stair tower: a hut over the service stair's head, its door north (the
-	# hotel wing's tallest point; kit pass: a pitched cap).
+	# hotel wing's tallest point; its pitched cap and beacon: CasinoArchitecture).
 	for x in [-20.25, -18.15]:
 		_box(_nav, "TowerWall", Vector3(x, t + 1.5, -18.4), Vector3(0.2, 3.0, 6.2), W_HOTEL)
 	_box(_nav, "TowerWall", Vector3(-19.2, t + 1.5, -15.35), Vector3(2.3, 3.0, 0.2), W_HOTEL)
 	_box(_nav, "TowerRoof", Vector3(-19.2, t + 3.1, -18.4), Vector3(2.6, 0.2, 6.6), Color(0.3, 0.32, 0.38))
-	_visual_box(self, Vector3(-19.2, t + 3.4, -16.0), Vector3(0.3, 0.4, 0.3), Color(0.9, 0.15, 0.1))  # the aircraft beacon
 	# The casino's front: a gold-trimmed crown, stepped up over the entrance, the
 	# name on it (taller than the hotel's plain parapet: the roofline steps).
 	_box(_nav, "Crown", Vector3(0, t + 1.1, 0), Vector3(34.3, 2.2, 0.3), W_CASINO)
