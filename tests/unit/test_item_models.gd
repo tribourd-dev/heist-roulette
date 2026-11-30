@@ -76,8 +76,8 @@ func test_a_spent_consumable_is_hidden_and_cannot_be_picked_up() -> void:
 
 
 func test_no_model_means_null() -> void:
-	assert_false(ItemModels.has_model("emp"))
-	assert_null(ItemModels.make("emp"))
+	assert_false(ItemModels.has_model("no_such_item"))
+	assert_null(ItemModels.make("no_such_item"))
 
 
 func test_tool_uses_its_model_and_keeps_the_box_without_one() -> void:
@@ -85,10 +85,8 @@ func test_tool_uses_its_model_and_keeps_the_box_without_one() -> void:
 	drill.tool_id = "drill"
 	add_child_autofree(drill)
 	assert_not_null(drill.get_node_or_null("Model"), "drill: model")
-	var emp := ToolItem.new()
-	emp.tool_id = "emp"
-	add_child_autofree(emp)
-	assert_null(emp.get_node_or_null("Model"), "emp: no model yet, box")
+	for id: String in Tools.DEFS:  # every tool has one now (#262, #265, #267)
+		assert_true(ItemModels.has_model(id), "%s has a model" % id)
 
 
 func test_bags_light_and_heavy_differ() -> void:
