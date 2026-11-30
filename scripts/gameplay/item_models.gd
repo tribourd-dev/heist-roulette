@@ -34,6 +34,16 @@ const FILES := {
 	"safe": "kit_safe.glb",
 	"vault_door": "big_vault_door.glb",
 	"fp_glove": "fp_glove.glb",  # first-person hands (#69): a right glove, fingers up, knuckles +Z
+	# Locker masks (#282, worn via mask_models.gd): front +Z, pivot bottom centre.
+	"mask_plain": "mask_plain.glb",
+	"mask_clown": "mask_clown.glb",
+	"mask_skull": "mask_skull.glb",
+	"mask_fox": "mask_fox.glb",
+	"mask_gold": "mask_gold.glb",
+	"mask_mirror": "mask_mirror.glb",
+	"mask_neon": "mask_neon.glb",
+	"mask_graduate": "mask_graduate.glb",
+	"mask_crown": "mask_crown.glb",
 }
 const OBSTACLES: Array[String] = ["pay_phone", "tape_recorder", "security_panel", "safe", "vault_door"]
 ## Models that keep their own colour map instead of the shared palette (CC0

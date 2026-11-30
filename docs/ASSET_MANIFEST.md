@@ -26,7 +26,7 @@
 | Asset need | Placeholder lives in | Acceptance criteria |
 |---|---|---|
 | Voice: speaking icon over a talker's head | `voice.gd` (a green "((•))" `Label3D`, billboarded) | A small speaker/waves icon, readable at 3–20 m, distinct from nameplates; also the HUD "Talking" mark |
-| Crew body, masks, colour band, outfits | **Licensed stand-in since 2026-11-30 (#68):** remote players are the rigged CC0 mannequin (`crew_body.gd` over `NpcBody`): the outfit colour on the body, the player's own colour on the joints (the band's job, now visible from every side), the locker mask (still the programmer-art shapes from `unlocks.gd`) on the head bone. Outfits keep their colour, shine and glow; the Gold trim outfit's trim isn't shown (the joints carry the player colour instead). Your own first-person view keeps its shadow-only capsule; headless keeps capsules | Reads at 20 m; mask silhouettes distinct; the band visible from behind; own body shadow-only in first person. **Met with the stand-in** (`tools/crew_contact_sheet.gd`, two-instance screenshots); final art: styled crew models and generated `mask_*` models on the same humanoid profile |
+| Crew body, masks, colour band, outfits | **Licensed stand-in since 2026-11-30 (#68):** remote players are the rigged CC0 mannequin (`crew_body.gd` over `NpcBody`): the outfit colour on the body, the player's own colour on the joints (the band's job, now visible from every side), the locker mask on the head bone (generated full-head mask models since #282, below). Outfits keep their colour, shine and glow; the Gold trim outfit's trim isn't shown (the joints carry the player colour instead). Your own first-person view keeps its shadow-only capsule; headless keeps capsules | Reads at 20 m; mask silhouettes distinct; the band visible from behind; own body shadow-only in first person. **Met with the stand-in** (`tools/crew_contact_sheet.gd`, two-instance screenshots); final art: styled crew models on the same humanoid profile |
 | Guards, civilians, staff | **Licensed stand-ins since 2026-11-29:** rigged CC0 mannequins (below) via `scripts/npc/npc_body.gd`, tinted per role, a cap for guards and police; the capsules remain as the headless fallback | States readable without labels: patrol, suspicious, chasing, out cold, tied, hands up, cowering, calling. **Met with the stand-ins** for every state (poses in `NpcBody.POSES`); a final art pass replaces the mannequins with styled characters on the same humanoid profile |
 | First-person hands and held tools | **Hands since 2026-11-30 (#69):** `held_view.gd` draws what you carry and `fp_hands.gd` puts gloved fists on it (`models/shared/fp_glove.glb`, generated in the local pipeline, 590 tris, mirrored for the left hand): one hand on small tools, two on big tools, both on a bag's top, a support hand on an aimed gun. Using (holding E) jiggles them; a drop lowers and a throw flicks them out of view; pick-up raises them. No arms: a rigged first-person arm needs a modeller | #69: an idle, use, pick-up, drop and throw pose per tool and the loot bag |
 | Crouch poses (new, P1) | `player.gd _update_stance` squashes the capsule | Crouch idle and walk for crew; others can tell a crouched player at a glance |
@@ -82,6 +82,24 @@ Same process. Specs, runs and the exact snap commands: the pipeline's `specs/hei
 
 Every model is seated by its bottom (`ItemModels.seat`): tools rest on the rack and floor, loot on the floor; before, models were centred on the item, so the tall spreader sank into the rack and the flat EMP floated. Seen in game: the `held_items` scenario (rack and all ten tools in view, 36 checks), a casino shot at the count carts, a depot shot inside the loaded truck.
 
+### Masks (2026-11-30, #282, part 2 of #68)
+
+The 9 locker masks as generated **full-head** masks (rubber-mask style). Hollow face masks were tried first and failed: single-image 3D turns a thin shell into a broken cup. Each mask's look in `unlocks.gd` names its model (`"model": "mask_*"`); `mask_models.gd` puts it on any mask node (capsule, crew body; the old shapes stay as the fallback), with the look's finish (some shine for gold, mirror and crown; neon's glow in each swatch's own colour). The crew body centres them on the head; your own mask stays shadow-only.
+
+| Asset | Tris | Notes |
+|---|---|---|
+| `mask_plain.glb` | 590 | black balaclava, the eye slit is a recess |
+| `mask_clown.glb` | 590 | second prompt (the first had a stalk for a nose); red hair |
+| `mask_skull.glb` | 590 | |
+| `mask_fox.glb` | 590 | a small stray "nose" piece at the back |
+| `mask_gold.glb` | 590 | second prompt (the first was a hollow face); recoloured gold |
+| `mask_mirror.glb` | 590 | silver egg with a gold eye band |
+| `mask_neon.glb` | 590 | black helmet, cyan visor |
+| `mask_graduate.glb` | 590 | white face, black mortarboard with tassel |
+| `mask_crown.glb` | 572 | gold king's head and crown; floating strand removed |
+
+Rotations were set by hand from straight axis views (`palette_snap.py` now renders `ortho_*` previews): the pipeline's box alignment can't tell which way a round head faces. Seen: `tools/crew_contact_sheet.gd` (all 9 on the crew body) and a two-instance staging screenshot (clown and fox on remote players). Known: the mannequin's head shows through a little at the top of the skull and crown masks and at the back of the clown.
+
 ### Batch 3 (2026-11-30, #271): obstacles
 
 The model hangs under the obstacle's own box MeshInstance3D (its box mesh removed), so the collision box, the interact id, hiding when opened and the vault door's swing are unchanged. `ObstacleDress` fits the model to the box's front face (flattening only the depth), sits it on the box's bottom and turns its front away from the wall behind it (two short rays along the box's thin axis, only this level's walls). The safe and the vault door fill their box exactly: the safe's box hides the loot inside it. The training warehouse keeps its cardboard practice vault.
@@ -100,7 +118,7 @@ The approved `bank_vault_door` (2.2 × 2.2 m, a round door in a frame) wasn't us
 
 **Untracked pipeline output in the shared checkout** (`assets/models/generated/`, approved 2026-11-29 but not in git): it breaks `check_assets.sh` there (subfolders, per-asset PBR textures, LOD files) and shouldn't be committed as it is. `office_wall_safe` is now `kit_safe.glb`; `industrial_crate_proc`, `oil_drum_proc` and `warehouse_shelf_proc` are good, clean models with no place in the game yet (depot set dressing would be level design: new props change cover and paths); `bank_vault_door` is superseded; `old_brick_wall` and `worn_concrete_floor` are only `.assetgen.json` files with no material next to them.
 
-**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate); the pistol and taser can't come from this pipeline (the DINOv3 licence forbids weapons use; they are CC0 downloads since #267); distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, the planning signs, the other obstacles (keycard doors, chained gates, display cases, laser grids, vents, skylights, the armored truck, the dispatch board), `prop_star_marker`, audio.
+**Still to make:** styled crew models (the CC0 mannequin stands in since #68; masks are generated since #282), first-person hands with use animations (#69; the pipeline can't rig or animate); the pistol and taser can't come from this pipeline (the DINOv3 licence forbids weapons use; they are CC0 downloads since #267); distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, the planning signs, the other obstacles (keycard doors, chained gates, display cases, laser grids, vents, skylights, the armored truck, the dispatch board), `prop_star_marker`, audio.
 
 ## CC0 downloads: the pistol and the taser (2026-11-29, #267)
 
@@ -113,7 +131,7 @@ Kenney **Blaster Kit 2.1** (CC0 1.0, kenney.nl/assets/blaster-kit, downloaded 20
 
 Inspected: the kit preview and contact sheet, triangle counts (`tool_` budget ≤800), size and facing (`test_holdup_lines.gd`), and in game (the `holdup_lines` scenario screenshots: at the hip, aimed, the taser).
 
-**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate; the guns float in view without hands), a muzzle-flash sprite and gunshot/taser sounds (placeholders: a light flash and the existing placeholder tones), distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
+**Still to make:** styled crew models (the CC0 mannequin stands in since #68; masks are generated since #282), first-person hands with use animations (#69; the pipeline can't rig or animate; the guns float in view without hands), a muzzle-flash sprite and gunshot/taser sounds (placeholders: a light flash and the existing placeholder tones), distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
 
 ## Briefs for the ComfyUI pipeline (Phase 8)
 
@@ -122,7 +140,7 @@ Each brief has what a generated or modelled asset needs to drop in without code 
 | Asset | Purpose and where it's used | Size and scale | Pivot and orientation | Budget | Textures and materials | Collision | Animation | LOD | Format | Placeholder | Acceptance |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `char_crew` | Crew member, third person (`scenes/player.tscn`) | 1.8 m tall, 0.7 m across the shoulders | Between the feet; faces −Z | ≤3,000 tris | Palette texture; outfit colour from `unlocks.gd` tints one material slot; the colour band is a separate slot | Code capsule (r 0.35, h 1.8) | idle, walk, run, crouch idle and walk, jump, carry (heavy), held, tied, cuffed, hands up | LOD1 must read at 20 m | `.glb` | Capsule | Silhouette distinct crouched and standing; band visible from behind |
-| `mask_*` (9) | Masks in the locker (`unlocks.gd` ids) | Fits a 0.3 m head | Head centre; faces −Z | ≤600 tris | Palette, or one metal/glow material | None | None | Auto | `.glb` | Box/sphere/prism | Each readable at 10 m; matches the locker name |
+| `mask_*` (9) | Masks in the locker (`unlocks.gd` ids) | Fits a 0.3 m head; full-head masks (#282) | Bottom centre; faces **+Z** like every generated model (`mask_models.gd` turns it half a turn and centres it on the head) | ≤600 tris | Palette, or one metal/glow material | None | None | Auto | `.glb` | Box/sphere/prism | Each readable at 10 m; matches the locker name |
 | `fp_hands` | First-person hands and held tools (#69) | Real scale at the camera (head at 1.6 m standing) | Camera origin; −Z forward | ≤4,000 tris with a tool | Palette | None | Per tool: idle, use loop, pick up, drop, throw; lockpick pin "set" flick (#228) | None | `.glb` | Nothing drawn | Never covers the crosshair or the prompt; doesn't clip at FOV 110° |
 | `char_guard`, `char_police` | Guards and the arriving police (#226) | 1.8 m | Between the feet; −Z | ≤3,000 tris | Palette; police reads as police at a glance (colour and silhouette, not text) | Code capsule | patrol walk, suspicious look-around, chase run, cuffing, out cold, tied, hands up, search sweep (#224) | LOD1 at 25 m | `.glb` | Capsule and Label3D | States readable without labels |
 | `char_civilian_*` | Customers and staff (`civilian.gd`) | 1.7 m | Between the feet; −Z | ≤2,500 tris | Palette; per-person colour | Code capsule | idle variants, walk, witness gasp, run, cower, held, tied, calling; **temperament idles** (Phase 6): nervous fidget, bold stand-square, nosy glance | LOD1 at 20 m | `.glb` | Capsule | Temperament readable from posture at 5 m (now only from the casing read prompt) |
