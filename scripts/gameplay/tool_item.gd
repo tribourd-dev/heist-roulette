@@ -14,6 +14,10 @@ var card := false
 
 var _mat: StandardMaterial3D
 var _skinned := false
+## The unskinned tint: the tool's colour on the box, white on a palette model.
+var _base_color := Color.WHITE
+## The palette texture of a model tool, restored when a skin comes off.
+var _palette_tex: Texture2D
 
 
 func extra_sync() -> Array[String]:
@@ -45,9 +49,23 @@ func _process(delta: float) -> void:
 	var look: Dictionary = Unlocks.tool_skin_look(Profile.data.get("equipped", {}).get("tool_skins", []), tool_id) if mine else {}
 	if look.is_empty() == (not _skinned):
 		return
+	apply_skin(look)
+
+
+## Put a tool skin's look on (or, with {}, take it off).
+func apply_skin(look: Dictionary) -> void:
 	_skinned = not look.is_empty()
-	_mat.albedo_color = look.get("color", Tools.color_of(tool_id))
+	_mat.albedo_color = look.get("color", _base_color)
 	_mat.metallic = look.get("metal", 0.0)
+	if _palette_tex != null:
+		# On a palette model a skin is one solid finish, not a tint over every swatch.
+		_mat.albedo_texture = null if _skinned else _palette_tex
+		_mat.roughness = (0.35 if _mat.metallic > 0.5 else 0.6) if _skinned else ItemModels.PALETTE.roughness
+
+
+## The material the held view (#262) shares, so a tool skin shows in your hands too.
+func model_material() -> Material:
+	return _mat
 
 
 func is_consumable() -> bool:
@@ -77,14 +95,27 @@ func describe() -> String:
 
 
 func _build_visual() -> void:
-	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.45, 0.2, 0.3)
-	_mat = StandardMaterial3D.new()
-	_mat.albedo_color = Tools.color_of(tool_id)
-	box.material = _mat
-	mesh.mesh = box
-	add_child(mesh)
+	var top := 0.3
+	# A generated model when there is one (#262); a tint on it is a tool skin.
+	_mat = ItemModels.PALETTE.duplicate() as StandardMaterial3D
+	var model := ItemModels.make(tool_id, _mat)
+	if model != null:
+		model.name = "Model"
+		_palette_tex = _mat.albedo_texture
+		var box := ItemModels.bounds(model)
+		model.position = -box.get_center()  # centred on the item, like the box was
+		add_child(model)
+		top = box.size.y / 2.0 + 0.15
+	else:
+		var mesh := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.45, 0.2, 0.3)
+		_mat = StandardMaterial3D.new()
+		_base_color = Tools.color_of(tool_id)
+		_mat.albedo_color = _base_color
+		box.material = _mat
+		mesh.mesh = box
+		add_child(mesh)
 
 	var tag := Label3D.new()
 	tag.text = Tools.name_of(tool_id)
@@ -92,5 +123,5 @@ func _build_visual() -> void:
 	tag.outline_size = 8
 	tag.visibility_range_end = 4.0  # only up close: ten labels at once are unreadable
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.position.y = 0.3
+	tag.position.y = top
 	add_child(tag)

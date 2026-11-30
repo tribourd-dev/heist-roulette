@@ -43,6 +43,7 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 
 - `tools/bench.sh` runs every target headless, plus the bank in a window. It prints average, p95 and p99 (1% low) frame times, process and physics times, memory, video memory, draw calls and the machine. `docs/PERFORMANCE.md` has the baseline.
 - `npc_life` (`tools/playtest.sh npc_life`, layout 12): casing unmasked in the bank, every NPC has a rigged body (windowed), hold E to chat up a customer and the hall guard (speech bubbles, he stops), then two NPCs chat by themselves. `tools/npc_contact_sheet.gd` renders animation clips side by side.
+- `held_items` (`tools/playtest.sh held_items`, needs a window for the screenshots): at the bank van, the generated tool models on the rack (`held_items_rack.png`), then each of the six van tools picked up in turn shows in the lower right of the view and goes when dropped (`held_items_held_<tool>.png`). `test_item_models.gd` checks the models and that the held item stays inside the capsule and clear of the crosshair.
 - `tools/release_check.sh` plays the exported build (run `tools/export.sh` first; templates: `tools/install_export_templates.sh`): host and client connect, every scripted dev run succeeds, the demo stays on the bank. `--window` adds a screenshot and perf. CI runs it on Linux (`release-check` workflow) when the export setup changes.
 - `test_release_safety.gd` checks three things:
   - every export preset excludes tests, tools, docs, GUT, `.smoke` and `.claude`;

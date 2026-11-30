@@ -120,6 +120,9 @@ func _ready() -> void:
 		_feel.name = "CameraFeel"
 		_feel.camera = _camera
 		add_child(_feel)
+		var held := HeldView.new()  # what we carry, in the corner of our view (#262)
+		held.peer = name.to_int()
+		_camera.add_child(held)
 		Settings.changed.connect(_on_setting_changed)  # a method: auto-disconnected when freed
 		if Network.dev_log_positions:
 			# Where the spawner put us (before --start-at). The smoke test checks it (#30).
