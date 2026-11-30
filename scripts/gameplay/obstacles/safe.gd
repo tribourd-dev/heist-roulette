@@ -23,6 +23,7 @@ func _use(peer: int) -> void:
 	if skill and not skill.drill_use(interact_id, peer, DRILL_TIME):
 		return  # it jammed, or was just re-engaged
 	print("[heist] safe drilled")
+	how = "safe_drilled"
 	heist.heist_event.emit("safe_drilled", {"by": peer})
 	_open()
 
@@ -32,5 +33,15 @@ func open_by_keyholder(by: int) -> void:
 	if not multiplayer.is_server() or open or not heist.is_active():
 		return
 	print("[heist] the manager opened the safe")
+	how = "safe_keyholder"
 	heist.heist_event.emit("safe_opened_by_keyholder", {"by": by})
 	_open()
+
+
+## Every peer: open, it stands with its door swung wide (and a scorch ring if
+## drilled) instead of vanishing (ObstacleLooks, #118).
+func _process(delta: float) -> void:
+	super(delta)
+	if not open and not has_node("Looks"):  # i18n-ignore (a node name)
+		return  # shut and never opened: nothing to draw
+	ObstacleLooks.update(self, how, open, ObstacleLooks.box_size(self, Vector3(1.6, 1.2, 1.0)))
