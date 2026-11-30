@@ -94,6 +94,40 @@ static func host_from_menu(r: ScenarioRunner) -> bool:
 
 
 ## In staging: walk to the van's back door and hold E until the heist starts.
+## Walk to the job board, press E and pick target `id` in the JobPicker: with a
+## mouse click (`mouse`) or with the arrow / D-pad actions and Enter / A from the
+## card that has focus. True once the level is `id`.
+static func pick_job(r: ScenarioRunner, id: String, mouse: bool) -> bool:
+	var h := r.heist()
+	var board: Node3D = h._job_board
+	# It hangs on the van's left side, near the front: go round the tool rack.
+	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.7..-2.3, z 5.1..8.6)
+	await r.aim_at(board.global_position)
+	var picker := r.get_tree().get_first_node_in_group("job_picker") as JobPicker
+	await r.tap("interact")
+	if not await r.wait_for(func() -> bool: return picker.visible, 2.0):
+		return false
+	await r.frames(3)  # laid out, focus on the current card
+	var card := picker.card(id)
+	if card == null:
+		return false
+	if mouse:
+		await r.click_control(card, "job:" + id)
+	else:
+		# From the focused card to `id`'s, a row and a column at a time.
+		var cols := picker.columns()
+		var from := picker.ids().find(picker.focused_id())
+		var to := picker.ids().find(id)
+		for i in absi(to / cols - from / cols):
+			await r.ui("ui_down" if to > from else "ui_up")
+		for i in absi(to % cols - from % cols):
+			await r.ui("ui_right" if to % cols > from % cols else "ui_left")
+		if picker.focused_id() != id:
+			return false
+		await r.ui("ui_accept")
+	return await r.wait_for(func() -> bool: return h.level_id == id and not picker.visible, 8.0)
+
+
 static func start_heist_at_van(r: ScenarioRunner) -> bool:
 	var h := r.heist()
 	await r.walk_to(Vector3(0, 0, 6.0), [], 0.5)
@@ -615,13 +649,9 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 		return
 	var h := r.heist()
 	var id := r.player().name.to_int()
-	# The job board, by the van: hold E until it shows the jewellers.
-	var board: Node3D = h._job_board
-	# It hangs on the van's left side, near the front: go round the tool rack.
-	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.7..-2.3, z 5.1..8.6)
-	await r.aim_at(board.global_position)
-	var picked_job := await r.hold("interact", func() -> bool: return h.level_id == "jewelry", 4.0)
-	r.check("picked the jewellers on the job board (hold E)", true, picked_job)
+	# The job board, by the van: press E, click the jewellers in the list.
+	var picked_job := await pick_job(r, "jewelry", true)
+	r.check("picked the jewellers on the job board (E, then a click)", true, picked_job)
 	await r.frames(10)
 	if not await start_heist_at_van(r):
 		return
@@ -823,8 +853,19 @@ static func _level_soak(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
 		return
 	var h := r.heist()
+	var picker := r.get_tree().get_first_node_in_group("job_picker") as JobPicker
+	# Esc / B closes the list without a rebuild.
 	var board: Node3D = h._job_board
 	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.7..-2.3, z 5.1..8.6)
+	await r.aim_at(board.global_position)
+	await r.tap("interact")
+	var opened := await r.wait_for(func() -> bool: return picker.visible, 2.0)
+	r.check("E on the job board opens the list", true, opened)
+	r.check("the list shows every target on the board", Levels.available(), picker.ids())
+	await r.frames(5)
+	await r.shot("job_picker")  # windowed runs only
+	await r.ui("ui_cancel")
+	r.check("Esc / B closes it, same job", ["bank", false, false], [h.level_id, picker.visible, r.game._pause.visible])
 	await r.frames(30)
 	var start_level: String = h.level_id
 	var nodes0 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
@@ -835,12 +876,11 @@ static func _level_soak(r: ScenarioRunner) -> void:
 	var cycles := 4
 	var orphans0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	for i in targets * cycles:
-		var before: String = h.level_id
-		# A new layout respawns the crew by the van: walk back to the board.
-		await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.7..-2.3, z 5.1..8.6)
-		await r.aim_at(board.global_position)
-		var ok := await r.hold("interact", func() -> bool: return h.level_id != before, 4.0)
-		if ok:
+		# The next target, picked with the arrows / D-pad and Enter / A: one rebuild each.
+		# (A new layout respawns the crew by the van: pick_job walks back to the board.)
+		var order := Levels.available()
+		var next: String = order[(order.find(h.level_id) + 1) % order.size()]
+		if await pick_job(r, next, false):
 			swaps += 1
 		await r.frames(20)
 		if (i + 1) % targets == 0:

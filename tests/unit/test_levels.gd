@@ -133,12 +133,10 @@ func test_job_board() -> void:
 	var label: Label3D = heist.get_node("JobLabel")
 	assert_string_contains(label.text, "First National Bank")
 	var info: Dictionary = heist.get_interaction("job_board", 2)
-	assert_eq(info, {}, "only the host picks the job")
+	assert_true(info.get("info_only", false), "only the host picks the job: the crew gets a hint")
 	info = heist.get_interaction("job_board", 1)
-	if Levels.ORDER.size() > 1:
-		assert_string_starts_with(info.prompt, "Next job: ")
-	else:
-		assert_eq(info, {}, "nothing to pick with one target")
+	assert_eq(info.prompt, "Pick the job")
+	assert_eq(info.time, 0.0, "a press opens the picker (JobPicker)")
 
 
 func test_level_syncs_wait_for_each_peer() -> void:

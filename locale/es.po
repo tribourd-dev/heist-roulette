@@ -9,6 +9,14 @@ msgid "\"Hands up!\""
 msgstr ""
 
 #, c-format
+msgid "%d storeys"
+msgstr ""
+
+#, c-format
+msgid "%d ways in"
+msgstr ""
+
+#, c-format
 msgid "%s  [%s]"
 msgstr ""
 
@@ -51,8 +59,8 @@ msgstr "%s: %s"
 msgid "((•)) Talking"
 msgstr ""
 
-msgid "(host: hold E for the next job)"
-msgstr "(anfitrión: mantén E para el siguiente golpe)"
+msgid "(host: press {interact} to pick the job)"
+msgstr ""
 
 msgid "(the receiver's still warm)"
 msgstr ""
@@ -78,6 +86,9 @@ msgstr "Una tarjeta clonada la abre sin ruido"
 
 msgid "A display case alarm went off!"
 msgstr "¡Ha saltado la alarma de una vitrina!"
+
+msgid "A gala downstairs, a masterpiece upstairs."
+msgstr ""
 
 msgid "A glass cutter opens it quietly"
 msgstr "Un cortavidrios la abre sin ruido"
@@ -114,6 +125,9 @@ msgstr ""
 
 msgid "A hydraulic spreader opens it quietly"
 msgstr "Un separador hidráulico la abre sin ruido"
+
+msgid "A party on a hill. You're not on the list. The safe is."
+msgstr ""
 
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
@@ -364,6 +378,9 @@ msgstr "BANDA"
 
 msgid "CREW WINS"
 msgstr "GANA LA BANDA"
+
+msgid "CURRENT JOB"
+msgstr ""
 
 msgid "Call in a tip on the crew"
 msgstr ""
@@ -638,6 +655,10 @@ msgstr ""
 msgid "Difficulty: %s → %s"
 msgstr "Dificultad: %s → %s"
 
+#, c-format
+msgid "Difficulty: %s. Change it on the sign under the board."
+msgstr ""
+
 msgid "Disable security cameras"
 msgstr "Desactivar las cámaras de seguridad"
 
@@ -727,6 +748,9 @@ msgstr ""
 
 msgid "EMP"
 msgstr "PEM"
+
+msgid "ESCAPED BEFORE"
+msgstr ""
 
 msgid "Earned in the training heist"
 msgstr "Conseguido en el golpe de entrenamiento"
@@ -1635,6 +1659,9 @@ msgstr "Deja que el jefe de sala te vea actuar (o agárralo: hace saltar la alar
 msgid "Let the watchman see you acting: he goes straight for the phone."
 msgstr ""
 
+msgid "Light loot, loud glass. The cases don't judge."
+msgstr ""
+
 msgid "Lights Out"
 msgstr "Apagón"
 
@@ -1871,10 +1898,6 @@ msgstr ""
 msgid "Next customer, please!"
 msgstr ""
 
-#, c-format
-msgid "Next job: %s"
-msgstr "Siguiente golpe: %s"
-
 msgid "No One Left Behind"
 msgstr "Nadie se queda atrás"
 
@@ -1996,6 +2019,12 @@ msgstr ""
 msgid "One Mississippi… two Mississippi…"
 msgstr ""
 
+msgid "One storey"
+msgstr ""
+
+msgid "One watchman, one TV, one suspiciously blue drum."
+msgstr ""
+
 msgid "One, two, f— what comes after two?"
 msgstr ""
 
@@ -2060,6 +2089,9 @@ msgstr "PAUSA"
 msgid "PAY PHONE"
 msgstr ""
 
+msgid "PICK THE JOB"
+msgstr ""
+
 msgid "POLICE"
 msgstr "POLICÍA"
 
@@ -2101,6 +2133,9 @@ msgstr ""
 
 msgid "Photo Finish"
 msgstr "Por los pelos"
+
+msgid "Pick the job"
+msgstr ""
 
 msgid "Pick the lock"
 msgstr "Forzar la cerradura"
@@ -2817,6 +2852,9 @@ msgstr "La cámara del poste grabó tu cara al entrar. Ponte la máscara sin que
 msgid "The charge is burning through the lock…"
 msgstr ""
 
+msgid "The classic. A big vault and a very nervous teller."
+msgstr ""
+
 msgid "The client list"
 msgstr "La lista de clientes"
 
@@ -2837,6 +2875,9 @@ msgstr "La banda asegura al menos $30,000."
 
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "La banda apaga la cámara. Cuando se hayan ido, cuélate y vuelve a ENCENDERLA con el portátil."
+
+msgid "The crew's practice course. Nobody gets fired here."
+msgstr ""
 
 msgid "The culvert to the coin vault"
 msgstr ""
@@ -2888,9 +2929,15 @@ msgstr "El anfitrión ha terminado la partida."
 msgid "The host hires help here"
 msgstr ""
 
+msgid "The host picks the job"
+msgstr ""
+
 #, c-format
 msgid "The host turned us away (%s)"
 msgstr "El anfitrión nos ha rechazado (%s)"
+
+msgid "The house always wins. Tonight it's short-staffed."
+msgstr ""
 
 #, c-format
 msgid "The job: %s"
@@ -2947,6 +2994,9 @@ msgstr ""
 
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr "La oficina es solo para el personal: entra como un cliente y ponte la máscara dentro, lejos de la cámara. La grabadora está junto al panel."
+
+msgid "The owner never leaves his yacht. His safe is about to."
+msgstr ""
 
 msgid "The owner's tender"
 msgstr ""
@@ -3083,6 +3133,9 @@ msgid "This room has eleven corners."
 msgstr ""
 
 msgid "This was meant to be a quiet shift."
+msgstr ""
+
+msgid "Three armoured trucks, one full. Guess wisely."
 msgstr ""
 
 msgid "Through the cafe"
@@ -3686,6 +3739,9 @@ msgstr ""
 msgid "on the yard guard"
 msgstr ""
 
+msgid "one way in"
+msgstr ""
+
 msgid "outside the front door"
 msgstr "frente a la puerta principal"
 
@@ -3828,5 +3884,17 @@ msgstr ""
 msgid "{throw} throw"
 msgstr ""
 
+msgid "{ui_accept} or click: take the job   ·   {ui_cancel}: close"
+msgstr ""
+
+msgid "{ui_accept}: take the job   ·   {ui_cancel}: close"
+msgstr ""
+
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
+
+#~ msgid "(host: hold E for the next job)"
+#~ msgstr "(anfitrión: mantén E para el siguiente golpe)"
+
+#~ msgid "Next job: %s"
+#~ msgstr "Siguiente golpe: %s"

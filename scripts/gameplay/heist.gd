@@ -20,6 +20,9 @@ signal heist_ended(outcome: Dictionary)
 ## objective_tracker.gd for the kinds and their data. Never shown to players
 ## during the heist (e.g. who tripped the alarm stays secret until the reveal).
 signal heist_event(kind: String, data: Dictionary)
+## The host pressed E on the job board at staging: game.gd opens the JobPicker.
+## Only ever emitted on the host's own machine (the host is the server).
+signal job_board_opened
 
 ## ASSAULT (#226): overtime after the police timer, last so saved numbers stay put.
 enum State { STAGING, CASING, ALARM, ESCAPED, FAILED, ASSAULT }
@@ -66,7 +69,7 @@ const DOOR_BREAK_TIME := 1.5   # office door without: loud
 const DOOR_NOISE_RADIUS := 15.0
 const FREE_TIME := 3.0
 const START_TIME := 1.0
-const JOB_TIME := 0.5     # hold E on the job board: next target
+const JOB_TIME := 0.5     # hold E on the tier sign: next difficulty
 const THROW_SPEED := 8.0  # along the view direction
 const THROW_LIFT := 2.5   # extra upward kick, for an arc
 const TAKE_TIME := 1.0    # hold T on a teammate to take the loot they carry
@@ -688,8 +691,11 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if target == "tier_sign" and peer == 1:
 			return {"prompt": tr("Difficulty: %s → %s") % [tr(Difficulty.get_tier(difficulty).name),
 				Difficulty.get_tier(Difficulty.next_id(difficulty)).name], "time": JOB_TIME}
-		if target == "job_board" and peer == 1 and Levels.available().size() > 1:
-			return {"prompt": tr("Next job: %s") % Levels.display_name_of(Levels.next_id(level_id)), "time": JOB_TIME}
+		# A press opens the picker (JobPicker); the crew sees who decides.
+		if target == "job_board":
+			if peer == 1:
+				return {"prompt": "Pick the job", "time": 0.0}
+			return {"prompt": "The host picks the job", "time": 0.0, "info_only": true}
 		return {}
 	if not is_active() or not can_act(peer) or target == "":
 		return {}
@@ -892,7 +898,8 @@ func request_interact(target: String) -> void:
 		return  # the hold wasn't really held (K15)
 
 	if target == "job_board":
-		set_level(Levels.next_id(level_id))
+		if sender == multiplayer.get_unique_id():
+			job_board_opened.emit()  # the host's own picker; request_job does the switch
 	elif target == "tier_sign":
 		set_difficulty(Difficulty.next_id(difficulty))
 	elif target == "vault":
@@ -1631,6 +1638,24 @@ func set_difficulty(id: String) -> void:
 	print("[heist] difficulty: %s" % Difficulty.get_tier(id).name)
 
 
+## Host -> host: the job picked in the JobPicker. Only the host (the server's own
+## peer) may, only at staging, only a target this build offers; the loaded one
+## again changes nothing (no rebuild). set_level does the rest, synced as before.
+@rpc("any_peer", "call_local", "reliable")
+func request_job(id: String) -> void:
+	if not multiplayer.is_server():
+		return
+	if not job_pick_ok(_sender(), multiplayer.get_unique_id(), is_staging(), id, level_id):
+		return
+	set_level(id)
+
+
+## Pure: may `sender` switch the job to `id`? The host, at staging, to another
+## target on the board (Levels.available()).
+static func job_pick_ok(sender: int, host: int, staging: bool, id: String, current: String) -> bool:
+	return sender == host and staging and id != current and id in Levels.available()
+
+
 ## Host, during staging: switch to target `id` (job board, --level). Clients
 ## follow the synced level_id. Everything resets and the crew goes back to the van.
 func set_level(id: String) -> void:
@@ -1720,8 +1745,7 @@ func _load_level(id: String) -> void:
 	_brief_board.text = "\n".join(brief_lines)
 	_job_label.text = tr("JOB: %s") % tr(level.display_name())
 	_tier_label.text = tr("TIER: %s\n(host: hold E)") % tr(Difficulty.get_tier(difficulty).name)
-	if Levels.available().size() > 1:
-		_job_label.text += "\n" + tr("(host: hold E for the next job)")
+	_job_label.text += "\n" + Glyphs.fill(tr("(host: press {interact} to pick the job)"))
 
 
 ## What every target shares by the van: the tool rack with the van tools, and

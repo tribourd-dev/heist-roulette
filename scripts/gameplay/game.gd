@@ -38,6 +38,8 @@ var _stats_start := ""
 var _stats_locale := ""
 var _stats_revealed := false
 var _log_timer := 0.0
+## The job board's target list (host, staging): built in code, under the pause menu.
+var _picker: JobPicker
 
 
 func _ready() -> void:
@@ -59,6 +61,13 @@ func _ready() -> void:
 		roles.reveal_received.connect(_results.set_reveal)
 		roles.payout_received.connect(_results.set_payout)
 	_spectator_cam.players_root = _players
+	_picker = JobPicker.new()
+	_picker.name = "JobPicker"
+	$UI.add_child(_picker)
+	$UI.move_child(_picker, _pause.get_index())  # the pause menu and captions draw over it
+	_heist.job_board_opened.connect(_open_picker)
+	_picker.picked.connect(func(id: String) -> void: _heist.request_job.rpc_id(1, id))
+	_picker.closed.connect(_apply_mouse)
 	_role_card.collapsed.connect(_hud.reveal_secret)
 	add_child(HudDeclutter.new())  # tracks which keys were used (#278)
 	var pings := Pings.new()  # ping / mark (#275): same path on every peer
@@ -80,9 +89,9 @@ func _ready() -> void:
 ## Mouse captured + crosshair only while actually playing (online, not paused,
 ## not on the results screen).
 func _apply_mouse() -> void:
-	var playing := Network.is_online() and not _pause.visible and not _results.visible
+	var playing := Network.is_online() and not _pause.visible and not _results.visible and not _picker.visible
 	# Captions move to the top while a menu or the results are up (K12).
-	get_tree().call_group("captions", "dock_top", _pause.visible or _results.visible)
+	get_tree().call_group("captions", "dock_top", _pause.visible or _results.visible or _picker.visible)
 	_hud.set_crosshair_visible(playing)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if playing else Input.MOUSE_MODE_VISIBLE
@@ -91,6 +100,8 @@ func _apply_mouse() -> void:
 
 
 func _set_paused(paused: bool) -> void:
+	if paused:
+		_picker.close()  # alt-tab: one menu at a time
 	_pause.visible = paused
 	_apply_mouse()
 
@@ -165,7 +176,17 @@ func _on_session_started() -> void:
 	_apply_mouse()
 
 
+## The host pressed E on the job board (Heist.job_board_opened).
+func _open_picker() -> void:
+	if _pause.visible or _results.visible:
+		return
+	var cleared := JobListings.cleared_from(Profile.data)  # this player's own record
+	_picker.open(JobListings.entries(_heist.level_id, cleared), tr(Difficulty.get_tier(_heist.difficulty).name))
+	_apply_mouse()
+
+
 func _on_session_ended() -> void:
+	_picker.close()
 	for p in _players.get_children():
 		p.queue_free()
 	_hud.hide()
