@@ -31,7 +31,8 @@ func _snapshot() -> Dictionary:
 ## Every option (name, count) any level uses: add new ones here. A big map
 ## lists only its own (#259): requiring every level's options to match would
 ## build hundreds of its large layouts to find a matching odd seed.
-const OWN_CHOICES := {"chemical": [["guards", 2], ["loot", 2], ["dock", 2]]}
+const OWN_CHOICES := {"chemical": [["guards", 2], ["loot", 2], ["dock", 2]],
+	"museum": [["guards", 2], ["cases", 3], ["painting", 3], ["stairwell", 2], ["balcony", 2], ["upper", 2], ["crowd", 2]]}
 
 
 func _choices() -> Array:
@@ -115,6 +116,8 @@ func test_every_variant_keeps_loot_inside_the_building() -> void:
 			for b in heist.level.bags:
 				assert_between(absf(b.position.x), 0.0, half, "%s seed %d %s" % [id, s, b.name])
 				assert_between(b.position.z, deep, 0.0, "%s seed %d %s" % [id, s, b.name])
+				if b.position != Job.HIDDEN:  # a frisk job's item waits off the map until frisked
+					assert_between(b.position.y, heist.level.lowest_floor(), Storey.y(3) + 2.0, "%s seed %d %s: in the building's height" % [id, s, b.name])
 
 
 func test_restart_with_a_new_seed_rebuilds() -> void:

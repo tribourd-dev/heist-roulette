@@ -192,6 +192,25 @@ Inspected: the kit preview and contact sheet, triangle counts (`tool_` budget �
 
 **Still to make:** styled crew models (the CC0 mannequin stands in since #68; masks are generated since #282), first-person hands with use animations (#69; the pipeline can't rig or animate; the guns float in view without hands), a muzzle-flash sprite and gunshot/taser sounds (placeholders: a light flash and the existing placeholder tones), distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
 
+## City Museum kit (#259, greybox today)
+
+Everything in `museum_level.gd` is boxes. Art it needs, by priority (gameplay boxes stay; models dress them):
+
+| Id (proposed) | What | Size (m) | Notes |
+|---|---|---|---|
+| `kit_display_case_museum` | Museum vitrine on a plinth (dresses `case:*` here) | 1.4 × 1.05 × 0.8 | Glass top hides when open, like the jewelry cases; a gold "marked" trim variant for the job's painting |
+| `prop_painting_framed` (3–4) | Framed paintings: in the cases and on gallery walls | 1.2 × 0.9, and 2.0 × 1.4 on walls | Comedic fictional art, no real works or artists |
+| `prop_statue` (2–3) | Sculpture-hall statues | 1 × 2.2 × 1 | Cover-sized; silhouette must read in the dark |
+| `kit_grand_stair`, `kit_balcony_railing` | The atrium's grand stair and the balcony railings | stair 2 × 6 run × 3.7 rise; rail 1.0 high | The railings must stay see-through (guards on balconies see the hall) |
+| `kit_glass_lantern` | The atrium's glass roof | 15 × 12 | Walkable glass on the roof |
+| `kit_skylight_frame` | The sculpture hall's skylight | 2 × 2 | Shared with the bank's skylight |
+| `kit_keycard_door_staff`, `kit_fire_door` | Staff door (badge reader), red fire door | 1.8 × 3 | Swing like the other doors |
+| `kit_roller_door_chained` | The loading bay's roller door with a chain | 3.7 × 3 | Bolt cutters / force, like the chained gate |
+| `prop_stage_lectern`, `prop_gala_table`, `prop_bar_counter` | The gala | stage 8 × 0.4 × 2.5 | |
+| `prop_archive_stacks`, `prop_crate_art` | Basement shelving and crated reserve pieces | 3 × 2.2 × 0.8; crate loot uses `crate` | |
+| `kit_fire_escape` | Steel flights and landings in the alley | 2 wide | |
+| `char_civilian_gala` (guest, waiter, curator), `char_registrar` | Gala dress, a waiter's white jacket, the curator's suit | 1.7 m | Waiters and the curator read as staff (their badges clone) |
+
 ## Briefs for the ComfyUI pipeline (Phase 8)
 
 Each brief has what a generated or modelled asset needs to drop in without code changes. The general import rules above apply to all of them.

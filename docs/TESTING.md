@@ -66,7 +66,7 @@ Debug builds only (`OS.is_debug_build()`); a release export never creates it. It
 | `--host --dev-heist-run` | The original scripted heist | Prints the results |
 | `--host --dev-tools-run --level=bank\|jewelry\|casino\|depot` | Every tool and keyholder path per target | `[dev-tools] done: … =true, … =true` |
 | `--host --dev-assault-run` | The police assault (#226): waves from two entries, an escape from the van, a catch deep inside | `[dev-assault] done: escaped_near_van=true caught_deep=true` |
-| `--host --dev-job-run` | Every job of every target (#227): carried, frisked, cut, pulled | `[dev-job] done: 16/16 jobs completed` |
+| `--host --dev-job-run` | Every job of every target (#227): carried, frisked, cut, pulled | `[dev-job] done: 24/24 jobs completed` |
 | `--host --dev-stealth-run` | Takedown, tie, drag, phone, getaway; then the weapons | `done: silent=true tied=true line_cut=true alarm=false` |
 | `--host --dev-restraint-run` (+2 clients) | Grab, tie, untie, struggle | Each step printed |
 | `--dev-tutorial-run` | Both tutorial parts with bots | `[dev-tutorial] done: finished=true` |
@@ -92,7 +92,7 @@ Report the numbers in the PR or issue. If latency is over 250 ms, the knobs are 
 
 ## Visual checks
 
-`--shot=PATH` (needs a window) saves a screenshot after about 4 s. Combine it with `--start-at=X,Z`, `--crouch`, `--level=ID` and `--start-heist`. Screenshots are evidence for presentation and feel, and they go in `docs/screenshots/` when kept.
+`--shot=PATH` (needs a window) saves a screenshot after about 4 s; the window losing focus doesn't pause a screenshot run. Combine it with `--start-at=X,Z` (or `X,Y,Z` for another storey), `--crouch`, `--level=ID` and `--start-heist`. Screenshots are evidence for presentation and feel, and they go in `docs/screenshots/` when kept.
 
 ## Writing tests
 

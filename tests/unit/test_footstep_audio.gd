@@ -50,7 +50,7 @@ func test_every_surface_has_its_files() -> void:
 
 
 func test_level_floor_surfaces() -> void:
-	var expect := {"bank": "tile", "jewelry": "carpet", "casino": "carpet", "depot": "concrete", "training": "concrete"}
+	var expect := {"bank": "tile", "jewelry": "carpet", "casino": "carpet", "depot": "concrete", "museum": "tile", "training": "concrete"}
 	for id: String in expect:
 		var heist = HeistScript.new()
 		add_child_autofree(heist)

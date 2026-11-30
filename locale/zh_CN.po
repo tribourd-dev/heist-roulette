@@ -177,6 +177,9 @@ msgstr "装甲灰"
 msgid "Audio"
 msgstr "音频"
 
+msgid "BASEMENT — a chained loading bay and the strongroom"
+msgstr ""
+
 msgid "BEFORE YOU START"
 msgstr "开始之前"
 
@@ -278,6 +281,9 @@ msgstr ""
 msgid "CASES — alarmed glass"
 msgstr "展示柜——带警报的玻璃"
 
+msgid "CASES — alarmed glass; the paintings are upstairs"
+msgstr ""
+
 msgid "CASING — look around like a customer; staff-only rooms draw attention"
 msgstr ""
 
@@ -332,6 +338,9 @@ msgstr ""
 msgid "Canopy"
 msgstr ""
 
+msgid "Canvas"
+msgstr ""
+
 msgid "Career Criminal"
 msgstr "职业罪犯"
 
@@ -343,6 +352,9 @@ msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {
 msgstr ""
 
 msgid "Casing: staff-only rooms draw half the usual suspicion"
+msgstr ""
+
+msgid "Champagne"
 msgstr ""
 
 msgid "Charcoal"
@@ -360,6 +372,9 @@ msgstr "筹码板"
 
 msgid "Chrome lockpicks"
 msgstr "镀铬开锁器"
+
+msgid "City Museum"
+msgstr ""
 
 msgid "Civilian"
 msgstr "平民"
@@ -459,6 +474,9 @@ msgid "Crown"
 msgstr "王冠"
 
 msgid "Culvert"
+msgstr ""
+
+msgid "Curator"
 msgstr ""
 
 msgid "Cut the chain"
@@ -697,6 +715,9 @@ msgstr ""
 msgid "Fire a warning shot."
 msgstr ""
 
+msgid "Fire door"
+msgstr ""
+
 msgid "Firing…"
 msgstr ""
 
@@ -760,6 +781,12 @@ msgstr "全屏"
 msgid "G lets go. It won't take stairs"
 msgstr ""
 
+msgid "GALA — the atrium is packed: guests, waiters, the curator"
+msgstr ""
+
+msgid "GALLERIES — closed tonight; a badge door off the balcony"
+msgstr ""
+
 msgid "GATE — back yard chained shut"
 msgstr "大门——后院被锁链锁住"
 
@@ -767,6 +794,9 @@ msgid "GATEHOUSE — one night watchman, one TV, one phone"
 msgstr ""
 
 msgid "GRABBED — tap {jump} to struggle free"
+msgstr ""
+
+msgid "Gala guest: staff door"
 msgstr ""
 
 msgid "Get a teammate tied up."
@@ -855,6 +885,9 @@ msgid "Grab the manager: it trips the alarm."
 msgstr "抓住经理：会触发警报。"
 
 msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
+msgstr ""
+
+msgid "Grab the registrar: it trips the alarm."
 msgstr ""
 
 #, c-format
@@ -1291,6 +1324,9 @@ msgstr ""
 msgid "Kick the skylight in (loud)"
 msgstr ""
 
+msgid "Kick the skylight in instead of cutting it: it's loud."
+msgstr ""
+
 msgid "Knock on wood."
 msgstr ""
 
@@ -1365,6 +1401,9 @@ msgstr ""
 msgid "Lights Out"
 msgstr "熄灯"
 
+msgid "Loading bay"
+msgstr ""
+
 msgid "Loading dock"
 msgstr ""
 
@@ -1379,6 +1418,9 @@ msgstr ""
 
 msgid "Look at the van's back doors and hold E."
 msgstr "看着货车后门并按住 E。"
+
+msgid "Loot"
+msgstr ""
 
 msgid "Lose as the saboteur."
 msgstr "作为内鬼失败。"
@@ -1434,6 +1476,9 @@ msgstr ""
 
 msgid "Make sure the keycard cloner never gets a card."
 msgstr "确保门卡克隆器永远拿不到卡。"
+
+msgid "Make sure the keycard cloner never gets the curator's badge."
+msgstr ""
 
 msgid "Make sure the pay phone stays connected."
 msgstr ""
@@ -1973,6 +2018,9 @@ msgstr "内鬼获胜"
 msgid "SAFE — in the manager's office"
 msgstr "保险箱——在经理办公室里"
 
+msgid "SCULPTURE HALL — lasers, wired to the cameras"
+msgstr ""
+
 msgid "SECURITY TAPES"
 msgstr ""
 
@@ -1994,6 +2042,9 @@ msgstr "员工——一名知道保险箱的经理"
 
 msgid "STAFF — a pit boss with access"
 msgstr "员工——一名有权限的赌场主管"
+
+msgid "STAFF — a registrar who opens the strongroom"
+msgstr ""
 
 msgid "STAFF — one teller at the counter"
 msgstr "员工——柜台前的一名柜员"
@@ -2019,6 +2070,9 @@ msgid "Same place as the panic. Everywhere."
 msgstr ""
 
 msgid "Same thing, apparently."
+msgstr ""
+
+msgid "SculptureLasers"
 msgstr ""
 
 msgid "Secure 2 loot bags in the van yourself."
@@ -2106,6 +2160,9 @@ msgstr "砸碎展示柜（警报！）"
 msgid "Smash the door in (alarm)"
 msgstr ""
 
+msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
+msgstr ""
+
 msgid "Smoke grenade"
 msgstr "烟雾弹"
 
@@ -2180,6 +2237,9 @@ msgstr "Steam：关闭——%s"
 msgid "Steam: ready"
 msgstr "Steam：就绪"
 
+msgid "Step into the sculpture hall's lasers while the cameras are on."
+msgstr ""
+
 msgid "Stick sensitivity"
 msgstr "摇杆灵敏度"
 
@@ -2200,6 +2260,9 @@ msgstr ""
 
 msgid "THE JOB"
 msgstr "本次行动"
+
+msgid "THE PAINTING"
+msgstr ""
 
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
 msgstr "计划\n1. 开锁器 → 办公室\n2. 笔记本 → 摄像头面板\n3. 电钻 → 金库\n4. 断线钳 → 铁笼\n5. 赃物 → 货车！"
@@ -2374,6 +2437,9 @@ msgstr "团伙存放至少 $30,000。"
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "团伙关掉了摄像头。等他们走开后，偷偷溜过去用笔记本电脑把它重新打开。"
 
+msgid "The curator's catalogue"
+msgstr ""
+
 #, c-format
 msgid "The drill jammed! Re-engage it (%d s before it costs time)"
 msgstr "钻头卡住了！重新启动它（%d 秒内，否则会耽误时间）"
@@ -2426,6 +2492,9 @@ msgstr ""
 msgid "The lights have been flickering all week. Creepy, right?"
 msgstr ""
 
+msgid "The loan papers"
+msgstr ""
+
 msgid "The machine eats everyone's card. It's a lifestyle."
 msgstr ""
 
@@ -2440,6 +2509,12 @@ msgstr "做了标记的货箱"
 
 msgid "The marked deposit box"
 msgstr "做了标记的保险箱"
+
+msgid "The marked painting"
+msgstr ""
+
+msgid "The master key"
+msgstr ""
 
 msgid "The mezzanine skylight"
 msgstr ""
@@ -2460,6 +2535,9 @@ msgid "The pump room's pressure log"
 msgstr ""
 
 msgid "The queue moves at the speed of continental drift."
+msgstr ""
+
+msgid "The registrar hit the panic button!"
 msgstr ""
 
 msgid "The rigged deck"
@@ -2922,6 +3000,9 @@ msgstr ""
 msgid "basement pump room"
 msgstr ""
 
+msgid "basement receiving"
+msgstr ""
+
 msgid "behind the teller counter"
 msgstr "柜台后面"
 
@@ -2952,6 +3033,9 @@ msgstr "点钞室"
 msgid "crowd"
 msgstr ""
 
+msgid "curator's office"
+msgstr ""
+
 msgid "dock door"
 msgstr ""
 
@@ -2963,6 +3047,9 @@ msgstr "司机"
 
 msgid "escaped"
 msgstr "已逃脱"
+
+msgid "fire door"
+msgstr ""
 
 msgid "front door"
 msgstr ""
@@ -2998,11 +3085,20 @@ msgstr "人体模型"
 msgid "mezzanine lab"
 msgstr ""
 
+msgid "modern wing"
+msgstr ""
+
 msgid "nothing goes on the security tapes"
+msgstr ""
+
+msgid "old masters gallery"
 msgstr ""
 
 msgid "on the antechamber guard"
 msgstr "在前厅保安身上"
+
+msgid "on the balcony guard"
+msgstr ""
 
 msgid "on the yard guard"
 msgstr ""
@@ -3017,8 +3113,14 @@ msgstr "赌场主管"
 msgid "rank %d · %s"
 msgstr "等级 %d · %s"
 
+msgid "registrar"
+msgstr ""
+
 msgid "safe"
 msgstr "保险箱"
+
+msgid "sculpture hall"
+msgstr ""
 
 msgid "security office"
 msgstr "安保室"
@@ -3026,11 +3128,20 @@ msgstr "安保室"
 msgid "side door"
 msgstr ""
 
+msgid "staff door"
+msgstr ""
+
 msgid "staff room lockers"
 msgstr "员工室储物柜"
 
+msgid "stairwell"
+msgstr ""
+
 msgid "stock room"
 msgstr "储藏室"
+
+msgid "strongroom"
+msgstr ""
 
 msgid "teller"
 msgstr "柜员"

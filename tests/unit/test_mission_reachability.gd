@@ -134,5 +134,17 @@ func test_chemical_other_patrol() -> void:
 	await _check_level("chemical", 2)  # the yard guard's other route, the lane gate
 
 
+func test_museum() -> void:
+	await _check_level("museum", 0)
+
+
+func test_museum_mirrored() -> void:
+	await _check_level("museum", 1)
+
+
+func test_museum_variant() -> void:
+	await _check_level("museum", 2)
+
+
 func test_training() -> void:
 	await _check_level("training", 0)

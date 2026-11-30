@@ -51,7 +51,7 @@ func test_light_spots_grid() -> void:
 
 
 func test_every_target_has_light_fittings_clear_of_walls() -> void:
-	for level_id: String in ["bank", "jewelry", "casino", "depot", "training"]:
+	for level_id: String in ["bank", "jewelry", "casino", "depot", "museum", "training"]:
 		for layout_seed in [0, 1]:
 			var lvl: Level = await _build(level_id, layout_seed)
 			var where := "%s seed %d" % [level_id, layout_seed]
@@ -68,8 +68,13 @@ func test_every_target_has_light_fittings_clear_of_walls() -> void:
 			for i in spots.size():
 				var p := spots[i]
 				var panel := Rect2(Vector2(p.x, p.z) - half, half * 2.0)
-				for w: Rect2 in walls:
-					assert_false(w.intersects(panel), "%s fitting %d at %s crosses a wall" % [where, i, p])
+				for w: Array in walls:
+					if w[1] == Storey.of(p.y - Level.WALL_H / 2.0):  # walls on the fitting's own storey
+						assert_false((w[0] as Rect2).intersects(panel), "%s fitting %d at %s crosses a wall" % [where, i, p])
+				if level_id == "museum":
+					var u := lvl._m(p)
+					assert_false(u.x > -8.0 and u.x < 8.0 and u.z > -32.5 and u.z < -19.5 and p.y > 1.0,
+						"%s fitting %d at %s hangs in the atrium void" % [where, i, p])
 				var inside := false
 				for b: AABB in lvl.buildings:
 					var x := lvl._m(p).x  # buildings are unmirrored; mirroring flips x only
@@ -79,15 +84,16 @@ func test_every_target_has_light_fittings_clear_of_walls() -> void:
 
 
 ## Every collider reaching the ceiling, as a footprint (from world transforms).
-func _wall_rects(lvl: Level) -> Array[Rect2]:
-	var out: Array[Rect2] = []
+func _wall_rects(lvl: Level) -> Array:
+	var out: Array = []  # [Rect2 footprint, storey]
 	for cs: CollisionShape3D in lvl.find_children("*", "CollisionShape3D", true, false):
 		if not (cs.get_parent() is StaticBody3D) or not (cs.shape is BoxShape3D):
 			continue
 		var size: Vector3 = (cs.shape as BoxShape3D).size
 		var box: AABB = lvl.global_transform.affine_inverse() * cs.global_transform * AABB(-size / 2.0, size)
-		if box.end.y >= Level.WALL_H - 0.2 and box.position.y <= Level.WALL_H - 0.2:
-			out.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
+		var top := Storey.y(Storey.of(box.position.y)) + Level.WALL_H - 0.2  # any storey (#259)
+		if box.end.y >= top and box.position.y <= top:
+			out.append([Rect2(box.position.x, box.position.z, box.size.x, box.size.z), Storey.of(box.position.y)])
 	return out
 
 
