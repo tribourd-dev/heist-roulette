@@ -217,9 +217,11 @@ func _process(delta: float) -> void:
 	if me:
 		_hud.set_prompt(me.interact_prompt, me.interact_progress)
 		_hud.set_gauge(me.interact_gauge)
+		_hud.set_lines(me.holdup_lines, me.holdup_pick)
 	else:
 		_hud.set_prompt("")
 		_hud.set_gauge({})
+		_hud.set_lines([] as Array[String], 0)
 	if _results.visible:
 		_results.update_body(_heist.result_text, _player_outcomes())
 

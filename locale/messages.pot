@@ -7,6 +7,11 @@ msgstr ""
 msgid "\"Hands up!\""
 msgstr ""
 
+#: scripts/ui/hud.gd
+#, c-format
+msgid "%s  [%s]"
+msgstr ""
+
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
@@ -43,6 +48,7 @@ msgid "%s. And they still won't pay overtime."
 msgstr ""
 
 #: scripts/audio/barks.gd
+#: scripts/gameplay/holdup_lines.gd
 #: scripts/npc/npc_talk.gd
 #, c-format
 msgid "%s: %s"
@@ -58,6 +64,11 @@ msgstr ""
 
 #: scripts/levels/training_level.gd
 msgid "(training guard)"
+msgstr ""
+
+#: scripts/ui/hud.gd
+#, c-format
+msgid "*%s*"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -103,6 +114,10 @@ msgstr ""
 
 #: scripts/gameplay/guard.gd
 msgid "A guard you held up raised the alarm!"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "A hundred. Done. Kidding. One…"
 msgstr ""
 
 #: scripts/gameplay/obstacles/armored_truck.gd
@@ -361,6 +376,14 @@ msgstr ""
 msgid "Can I help you? Please say no."
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Can I keep the case?"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Can I lie facing that way? I want to see."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Can I show you something sparkly?"
 msgstr ""
@@ -502,6 +525,10 @@ msgstr ""
 msgid "Couldn't join that game (it may have ended)"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Count to a hundred."
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "CountLasers"
 msgstr ""
@@ -601,6 +628,10 @@ msgstr ""
 msgid "Disappointed?"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Do I count as everybody?"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Do I know you?"
 msgstr ""
@@ -631,6 +662,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Double Agent"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Down. Ooh, nice mask."
 msgstr ""
 
 #: scripts/gameplay/negotiation.gd
@@ -683,6 +718,14 @@ msgstr ""
 
 #: scripts/gameplay/difficulty.gd
 msgid "Easy"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Easy now…"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Easy, pal. Easy."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -739,6 +782,10 @@ msgstr ""
 msgid "Escorting the %s — bring them to the %s"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Everybody on the floor!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 #, c-format
 msgid "Everyone's talking about one thing tonight: %s — %s."
@@ -772,6 +819,18 @@ msgstr ""
 msgid "Find the phone on a hostage."
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Fine, but you're filling in the incident report."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Fine. Ten seconds. I'm counting."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Fine. You've made your point."
+msgstr ""
+
 #: scripts/gameplay/weapons.gd
 msgid "Fire a warning shot"
 msgstr ""
@@ -794,6 +853,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "First Score"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Floor. Got it."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -886,6 +949,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Get the alarm tripped: be seen by a guard or a camera."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Get your own phone."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -1041,6 +1108,14 @@ msgstr ""
 msgid "Hands behind your back!"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Hands up!"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Hands up! Can I watch, though?"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Hands where I can see them!"
 msgstr ""
@@ -1095,6 +1170,14 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Help! HELP!"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Here! It's got a cracked screen, sorry."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Here! Take it!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1254,12 +1337,20 @@ msgstr ""
 msgid "Hydraulic spreader"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "I already counted. I'm done counting."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "I can't discuss the vault. Or the drawers. Or my lunch."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "I deal cards. I don't deal in rumours. Mostly."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "I don't have a phone. This is a calculator."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1290,8 +1381,24 @@ msgstr ""
 msgid "I'll stay quiet, I promise!"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "I'm down! I'm down! Don't look at me!"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "I'm getting security!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "I'm going to ask for a raise. From the bank. In general."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "I'm not moving. Is breathing okay?"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "I'm not paid enough for this."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1316,6 +1423,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "I've got rounds to do."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "I've never done this before! Is this right?"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1386,8 +1497,16 @@ msgstr ""
 msgid "Is the shift change still on tonight?"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Is this floor clean? Doesn't matter!"
+msgstr ""
+
 #: scripts/gameplay/weapons.gd
 msgid "It sets off the alarm"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "It's a work phone! No."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1751,6 +1870,10 @@ msgstr ""
 msgid "Mute %s"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "My arms get tired, you know."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "My cousin says this place got robbed once."
 msgstr ""
@@ -1835,8 +1958,16 @@ msgstr ""
 msgid "No."
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Nobody move, nobody gets hurt."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Nobody needs to get hurt!"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Nobody's moving! See? Statue."
 msgstr ""
 
 #: scripts/gameplay/difficulty.gd
@@ -1847,8 +1978,16 @@ msgstr ""
 msgid "Nosy — comes over to look at any loud noise"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Not a chance!"
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Not connected"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Not falling for that twice."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1857,6 +1996,10 @@ msgstr ""
 
 #: scripts/ui/main_menu.gd
 msgid "Not now"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Not on my shift… fine. Hands up."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1888,6 +2031,10 @@ msgstr ""
 msgid "ON"
 msgstr ""
 
+#: scripts/gameplay/civilian.gd
+msgid "ON THE FLOOR"
+msgstr ""
+
 #: scripts/gameplay/game.gd
 msgid "OPEN"
 msgstr ""
@@ -1900,8 +2047,32 @@ msgstr ""
 msgid "Oh! Sorry — you startled me."
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Okay! The key's in my pocket. Don't rush me."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Okay, okay!"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Okay, okay! Hands up."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Okay, okay, I'm down."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Okay, okay. Floor."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Okay. Calm. Very calm."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Okay. Should I count?"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1914,6 +2085,46 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "On"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "On it. Floor. Love the floor."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "One Mississippi… two Mississippi…"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "One, two, f— what comes after two?"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "One… seven… no, wait."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "One… two… are you famous?"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "One… two… do I get overtime for this?"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "One… two… three…"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "One… two… what's in the bag?"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "One… two… you'll never get away with this."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Ooh, is this a real robbery?"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2001,6 +2212,14 @@ msgstr ""
 msgid "Phone tap"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Phone. Slide it over."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Phones on the floor. Now."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Photo Finish"
 msgstr ""
@@ -2084,6 +2303,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Please don't tap the glass."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Please don't— I mean, yes! Hands! Up!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -2489,8 +2712,16 @@ msgstr ""
 msgid "Start heist"
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Stay here."
+msgstr ""
+
 #: scripts/gameplay/hostages.gd
 msgid "Stay out of their sight"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Staying. Right here. Like a plant."
 msgstr ""
 
 #: scripts/autoload/steam_service.gd
@@ -2513,6 +2744,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Stick sensitivity"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Sure. No problem. Up they go."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -2601,6 +2836,10 @@ msgstr ""
 
 #: scripts/gameplay/takedowns.gd
 msgid "Take down quietly"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Take it. My mum calls every hour anyway."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2919,6 +3158,10 @@ msgstr ""
 msgid "The whole crew got caught or tied up."
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "There goes my high score."
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "There was no saboteur this time."
 msgstr ""
@@ -2955,8 +3198,16 @@ msgstr ""
 msgid "This isn't happening..."
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "This isn't in the training video."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "This room has eleven corners."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "This was meant to be a quiet shift."
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -3175,6 +3426,18 @@ msgstr ""
 msgid "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
+#: scripts/gameplay/holdup_lines.gd
+msgid "Walk with me."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Walking. Walking."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Warning shot"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr ""
@@ -3201,6 +3464,14 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "What did you tell him?"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "What phone?"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "Where are we going? Is it far?"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -3289,6 +3560,14 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "You look exactly the same."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "You — open the safe."
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "You — open the vault."
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -3420,6 +3699,10 @@ msgstr ""
 msgid "count room"
 msgstr ""
 
+#: scripts/ui/hud.gd
+msgid "crowd"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "dock door"
 msgstr ""
@@ -3536,4 +3819,12 @@ msgstr ""
 
 #: scripts/gameplay/teller.gd
 msgid "vault"
+msgstr ""
+
+#: scripts/ui/hud.gd
+msgid "{takedown}/{fire} say · {line_next} next · 1-9"
+msgstr ""
+
+#: scripts/gameplay/holdup_lines.gd
+msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""

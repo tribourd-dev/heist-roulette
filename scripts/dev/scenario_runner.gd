@@ -108,6 +108,31 @@ func tap(action: String) -> void:
 	await get_tree().physics_frame
 
 
+## A key press and release, straight into the viewport (number keys for the
+## hold-up lines, #267): headless has no window to route Input events to.
+func key(keycode: Key) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = keycode
+		ev.keycode = keycode
+		ev.pressed = pressed
+		get_viewport().push_input(ev, true)
+		await frames(2)
+	inputs.append({"t": _now(), "key": OS.get_keycode_string(keycode)})
+
+
+## One mouse-wheel notch (down = true), straight into the viewport.
+func wheel(down: bool) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_WHEEL_DOWN if down else MOUSE_BUTTON_WHEEL_UP
+		ev.pressed = pressed
+		ev.position = get_viewport().get_visible_rect().get_center()
+		get_viewport().push_input(ev, true)
+		await frames(2)
+	inputs.append({"t": _now(), "wheel": "down" if down else "up"})
+
+
 ## Holds `action` until `until` returns true or `max_s` passes. Returns whether `until` held.
 func hold(action: String, until: Callable, max_s: float) -> bool:
 	press(action)

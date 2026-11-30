@@ -7,6 +7,8 @@ extends Node
 ## Tokens that aren't input actions, keyboard label and gamepad label.
 const EXTRA := {"skip": ["F2", "D-pad down"], "pause": ["Esc", "Menu"], "move": ["WASD", "Left stick"],  # i18n-ignore (button names)
 	"look": ["Mouse", "Right stick"]}  # i18n-ignore (button names)
+## Triggers bound as axes (#267: aim, fire).
+const PAD_TRIGGERS := {JOY_AXIS_TRIGGER_LEFT: "LT", JOY_AXIS_TRIGGER_RIGHT: "RT"}  # i18n-ignore (button names)
 const PAD_BUTTONS := {
 	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
@@ -41,11 +43,14 @@ static func label_for(action: String, pad: bool) -> String:
 	for e in InputMap.action_get_events(action):
 		if pad and e is InputEventJoypadButton:
 			return PAD_BUTTONS.get(e.button_index, "Button %d" % e.button_index)  # i18n-ignore (button names)
+		if pad and e is InputEventJoypadMotion and e.axis in PAD_TRIGGERS:
+			return PAD_TRIGGERS[e.axis]
 		if not pad and e is InputEventKey:
 			var code: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
 			return OS.get_keycode_string(code)
 		if not pad and e is InputEventMouseButton:
-			return {MOUSE_BUTTON_LEFT: "LMB", MOUSE_BUTTON_RIGHT: "RMB", MOUSE_BUTTON_MIDDLE: "MMB"}.get(e.button_index, "Mouse %d" % e.button_index)  # i18n-ignore (button names)
+			return {MOUSE_BUTTON_LEFT: "LMB", MOUSE_BUTTON_RIGHT: "RMB", MOUSE_BUTTON_MIDDLE: "MMB",
+				MOUSE_BUTTON_WHEEL_UP: "Wheel up", MOUSE_BUTTON_WHEEL_DOWN: "Wheel down"}.get(e.button_index, "Mouse %d" % e.button_index)  # i18n-ignore (button names)
 	return "?"
 
 

@@ -9,6 +9,10 @@ msgid "\"Hands up!\""
 msgstr ""
 
 #, c-format
+msgid "%s  [%s]"
+msgstr ""
+
+#, c-format
 msgid "%s  ·  %d/%d crew  ·  {interact} use · {drop} drop · {throw} throw · {sprint} sprint · {pause} pause"
 msgstr ""
 
@@ -49,6 +53,10 @@ msgstr "(anfitrião: segure E para o próximo assalto)"
 msgid "(training guard)"
 msgstr "(guarda de treino)"
 
+#, c-format
+msgid "*%s*"
+msgstr ""
+
 msgid "...I've been doing ten."
 msgstr ""
 
@@ -80,6 +88,9 @@ msgid "A guard spotted the crew!"
 msgstr "Um guarda viu a equipe!"
 
 msgid "A guard you held up raised the alarm!"
+msgstr ""
+
+msgid "A hundred. Done. Kidding. One…"
 msgstr ""
 
 msgid "A hydraulic spreader opens it quietly"
@@ -274,6 +285,12 @@ msgstr "Bloqueador camuflado"
 msgid "Can I help you? Please say no."
 msgstr ""
 
+msgid "Can I keep the case?"
+msgstr ""
+
+msgid "Can I lie facing that way? I want to see."
+msgstr ""
+
 msgid "Can I show you something sparkly?"
 msgstr ""
 
@@ -382,6 +399,9 @@ msgstr "Não foi possível entrar (erro %d)"
 msgid "Couldn't join that game (it may have ended)"
 msgstr "Não foi possível entrar nessa partida (talvez tenha acabado)"
 
+msgid "Count to a hundred."
+msgstr ""
+
 msgid "CountLasers"
 msgstr ""
 
@@ -457,6 +477,9 @@ msgstr "Desligue as câmeras de segurança você mesmo."
 msgid "Disappointed?"
 msgstr ""
 
+msgid "Do I count as everybody?"
+msgstr ""
+
 msgid "Do I know you?"
 msgstr ""
 
@@ -480,6 +503,9 @@ msgstr "Não atirem! Eu faço!"
 
 msgid "Double Agent"
 msgstr "Agente duplo"
+
+msgid "Down. Ooh, nice mask."
+msgstr ""
 
 msgid "Drag a tied hostage out the front to buy time"
 msgstr ""
@@ -519,6 +545,12 @@ msgstr "Conquistado no assalto de treino"
 
 msgid "Easy"
 msgstr "Fácil"
+
+msgid "Easy now…"
+msgstr ""
+
+msgid "Easy, pal. Easy."
+msgstr ""
 
 msgid "Effects"
 msgstr "Efeitos"
@@ -561,6 +593,9 @@ msgstr "Fugiram durante a invasão! A equipe escapou com $%s."
 msgid "Escorting the %s — bring them to the %s"
 msgstr "Escoltando: %s — leve até: %s"
 
+msgid "Everybody on the floor!"
+msgstr ""
+
 #, c-format
 msgid "Everyone's talking about one thing tonight: %s — %s."
 msgstr ""
@@ -586,6 +621,15 @@ msgstr "Campo de visão"
 msgid "Find the phone on a hostage."
 msgstr ""
 
+msgid "Fine, but you're filling in the incident report."
+msgstr ""
+
+msgid "Fine. Ten seconds. I'm counting."
+msgstr ""
+
+msgid "Fine. You've made your point."
+msgstr ""
+
 msgid "Fire a warning shot"
 msgstr ""
 
@@ -603,6 +647,9 @@ msgstr "First National Bank"
 
 msgid "First Score"
 msgstr "Primeiro golpe"
+
+msgid "Floor. Got it."
+msgstr ""
 
 msgid "Flower power"
 msgstr "Flower power"
@@ -672,6 +719,9 @@ msgstr "Seja notado por um civil, mas nunca denunciado."
 
 msgid "Get the alarm tripped: be seen by a guard or a camera."
 msgstr "Faça o alarme disparar: seja visto por um guarda ou uma câmera."
+
+msgid "Get your own phone."
+msgstr ""
 
 msgid "Ghost"
 msgstr "Fantasma"
@@ -788,6 +838,12 @@ msgstr "REFÉNS"
 msgid "Hands behind your back!"
 msgstr "Mãos para trás!"
 
+msgid "Hands up!"
+msgstr ""
+
+msgid "Hands up! Can I watch, though?"
+msgstr ""
+
 msgid "Hands where I can see them!"
 msgstr "Mãos onde eu possa ver!"
 
@@ -828,6 +884,12 @@ msgid "Help!"
 msgstr "Socorro!"
 
 msgid "Help! HELP!"
+msgstr ""
+
+msgid "Here! It's got a cracked screen, sorry."
+msgstr ""
+
+msgid "Here! Take it!"
 msgstr ""
 
 msgid "Hey! Don't move!"
@@ -950,10 +1012,16 @@ msgstr ""
 msgid "Hydraulic spreader"
 msgstr "Expansor hidráulico"
 
+msgid "I already counted. I'm done counting."
+msgstr ""
+
 msgid "I can't discuss the vault. Or the drawers. Or my lunch."
 msgstr ""
 
 msgid "I deal cards. I don't deal in rumours. Mostly."
+msgstr ""
+
+msgid "I don't have a phone. This is a calculator."
 msgstr ""
 
 msgid "I don't like crowds. Or quiet. Or people."
@@ -977,7 +1045,19 @@ msgstr ""
 msgid "I'll stay quiet, I promise!"
 msgstr "Vou ficar quieto, prometo!"
 
+msgid "I'm down! I'm down! Don't look at me!"
+msgstr ""
+
+msgid "I'm getting security!"
+msgstr ""
+
 msgid "I'm going to ask for a raise. From the bank. In general."
+msgstr ""
+
+msgid "I'm not moving. Is breathing okay?"
+msgstr ""
+
+msgid "I'm not paid enough for this."
 msgstr ""
 
 msgid "I'm on duty. I'm not allowed to have opinions."
@@ -996,6 +1076,9 @@ msgid "I've got my eye on you. Nothing personal."
 msgstr ""
 
 msgid "I've got rounds to do."
+msgstr ""
+
+msgid "I've never done this before! Is this right?"
 msgstr ""
 
 msgid "If anyone robs this place, I'm going to be very disappointed in them."
@@ -1049,7 +1132,13 @@ msgstr "Isso é um assalto?!"
 msgid "Is the shift change still on tonight?"
 msgstr ""
 
+msgid "Is this floor clean? Doesn't matter!"
+msgstr ""
+
 msgid "It sets off the alarm"
+msgstr ""
+
+msgid "It's a work phone! No."
 msgstr ""
 
 msgid "It's opening, it's opening!"
@@ -1325,6 +1414,9 @@ msgstr "Música"
 msgid "Mute %s"
 msgstr ""
 
+msgid "My arms get tired, you know."
+msgstr ""
+
 msgid "My cousin says this place got robbed once."
 msgstr ""
 
@@ -1388,8 +1480,14 @@ msgstr ""
 msgid "No."
 msgstr ""
 
+msgid "Nobody move, nobody gets hurt."
+msgstr ""
+
 msgid "Nobody needs to get hurt!"
 msgstr "Ninguém precisa se machucar!"
+
+msgid "Nobody's moving! See? Statue."
+msgstr ""
 
 msgid "Normal"
 msgstr "Normal"
@@ -1397,14 +1495,23 @@ msgstr "Normal"
 msgid "Nosy — comes over to look at any loud noise"
 msgstr ""
 
+msgid "Not a chance!"
+msgstr ""
+
 msgid "Not connected"
 msgstr "Não conectado"
+
+msgid "Not falling for that twice."
+msgstr ""
 
 msgid "Not if you're quick."
 msgstr ""
 
 msgid "Not now"
 msgstr "Agora não"
+
+msgid "Not on my shift… fine. Hands up."
+msgstr ""
 
 msgid "Not with that attitude."
 msgstr ""
@@ -1427,6 +1534,9 @@ msgstr "OK"
 msgid "ON"
 msgstr "LIGADAS"
 
+msgid "ON THE FLOOR"
+msgstr ""
+
 msgid "OPEN"
 msgstr "ABERTO"
 
@@ -1436,8 +1546,26 @@ msgstr "Meu Deus!"
 msgid "Oh! Sorry — you startled me."
 msgstr ""
 
+msgid "Okay! The key's in my pocket. Don't rush me."
+msgstr ""
+
 msgid "Okay, okay!"
 msgstr "Tá bom, tá bom!"
+
+msgid "Okay, okay! Hands up."
+msgstr ""
+
+msgid "Okay, okay, I'm down."
+msgstr ""
+
+msgid "Okay, okay. Floor."
+msgstr ""
+
+msgid "Okay. Calm. Very calm."
+msgstr ""
+
+msgid "Okay. Should I count?"
+msgstr ""
 
 msgid "Old building. Old wires. Old me."
 msgstr ""
@@ -1447,6 +1575,36 @@ msgstr "Oliva"
 
 msgid "On"
 msgstr "Ligado"
+
+msgid "On it. Floor. Love the floor."
+msgstr ""
+
+msgid "One Mississippi… two Mississippi…"
+msgstr ""
+
+msgid "One, two, f— what comes after two?"
+msgstr ""
+
+msgid "One… seven… no, wait."
+msgstr ""
+
+msgid "One… two… are you famous?"
+msgstr ""
+
+msgid "One… two… do I get overtime for this?"
+msgstr ""
+
+msgid "One… two… three…"
+msgstr ""
+
+msgid "One… two… what's in the bag?"
+msgstr ""
+
+msgid "One… two… you'll never get away with this."
+msgstr ""
+
+msgid "Ooh, is this a real robbery?"
+msgstr ""
 
 msgid "Ooh, what's in the bag?"
 msgstr ""
@@ -1512,6 +1670,12 @@ msgstr ""
 msgid "Phone tap"
 msgstr ""
 
+msgid "Phone. Slide it over."
+msgstr ""
+
+msgid "Phones on the floor. Now."
+msgstr ""
+
 msgid "Photo Finish"
 msgstr "No último segundo"
 
@@ -1575,6 +1739,9 @@ msgid "Please don't stand so close, I get jumpy."
 msgstr ""
 
 msgid "Please don't tap the glass."
+msgstr ""
+
+msgid "Please don't— I mean, yes! Hands! Up!"
 msgstr ""
 
 msgid "Please, let me go!"
@@ -1880,8 +2047,14 @@ msgstr "Fique na frente da câmera perto da porta de enrolar."
 msgid "Start heist"
 msgstr "Começar o assalto"
 
+msgid "Stay here."
+msgstr ""
+
 msgid "Stay out of their sight"
 msgstr "Fique fora da vista dele"
+
+msgid "Staying. Right here. Like a plant."
+msgstr ""
 
 #, c-format
 msgid "Steam didn't start: %s"
@@ -1899,6 +2072,9 @@ msgstr "Steam: pronta"
 
 msgid "Stick sensitivity"
 msgstr "Sensibilidade do analógico"
+
+msgid "Sure. No problem. Up they go."
+msgstr ""
 
 msgid "Swap the laptop for the drill and crack the mock vault."
 msgstr "Troque o notebook pela furadeira e abra o cofre de mentira."
@@ -1964,6 +2140,9 @@ msgid "Take down 2 people silently."
 msgstr ""
 
 msgid "Take down quietly"
+msgstr ""
+
+msgid "Take it. My mum calls every hour anyway."
 msgstr ""
 
 msgid "Take someone down the loud way."
@@ -2205,6 +2384,9 @@ msgstr "A equipe inteira escapa: ninguém preso ou deixado para trás."
 msgid "The whole crew got caught or tied up."
 msgstr "A equipe inteira foi presa ou amarrada."
 
+msgid "There goes my high score."
+msgstr ""
+
 msgid "There was no saboteur this time."
 msgstr "Não houve sabotador desta vez."
 
@@ -2232,7 +2414,13 @@ msgstr "Aqui é a polícia! Saiam com as mãos para cima!"
 msgid "This isn't happening..."
 msgstr "Isso não está acontecendo..."
 
+msgid "This isn't in the training video."
+msgstr ""
+
 msgid "This room has eleven corners."
+msgstr ""
+
+msgid "This was meant to be a quiet shift."
 msgstr ""
 
 msgid "Through the cafe"
@@ -2398,6 +2586,15 @@ msgstr "Esperando o anfitrião começar o assalto"
 msgid "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
+msgid "Walk with me."
+msgstr ""
+
+msgid "Walking. Walking."
+msgstr ""
+
+msgid "Warning shot"
+msgstr ""
+
 msgid "Waste the EMP: throw it where it does nothing."
 msgstr "Desperdice o PEM: jogue onde ele não faz nada."
 
@@ -2417,6 +2614,12 @@ msgid "What brings you in today? Go on, tell me everything."
 msgstr ""
 
 msgid "What did you tell him?"
+msgstr ""
+
+msgid "What phone?"
+msgstr ""
+
+msgid "Where are we going? Is it far?"
 msgstr ""
 
 msgid "White"
@@ -2483,6 +2686,12 @@ msgid "You got away... with nothing. $0 secured."
 msgstr "Vocês escaparam... sem nada. $0 garantidos."
 
 msgid "You look exactly the same."
+msgstr ""
+
+msgid "You — open the safe."
+msgstr ""
+
+msgid "You — open the vault."
 msgstr ""
 
 msgid "You're TIED UP — talk someone into untying you"
@@ -2582,6 +2791,9 @@ msgstr "civil"
 msgid "count room"
 msgstr "sala de contagem"
 
+msgid "crowd"
+msgstr ""
+
 msgid "dock door"
 msgstr ""
 
@@ -2667,3 +2879,9 @@ msgstr "caminhão"
 
 msgid "vault"
 msgstr "cofre"
+
+msgid "{takedown}/{fire} say · {line_next} next · 1-9"
+msgstr ""
+
+msgid "…ninety-nine, a hundred. Then I'm calling it in."
+msgstr ""

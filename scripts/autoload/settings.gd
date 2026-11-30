@@ -61,7 +61,7 @@ const CHOICES := {
 const BUSES := {"master": "Master", "sfx": "SFX", "music": "Music", "voice": "Voice"}  # i18n-ignore
 ## Actions the player can rebind (keyboard/mouse), in menu order.
 const REBINDABLE: Array[String] = ["move_up", "move_down", "move_left", "move_right", "sprint", "jump",
-	"interact", "take", "drop", "throw", "takedown", "mask", "crouch", "toggle_secret", "voice_talk"]
+	"interact", "take", "drop", "throw", "takedown", "aim", "fire", "mask", "crouch", "toggle_secret", "voice_talk"]
 ## Gamepad defaults: action -> [JoyButton] or [axis, direction].
 const GAMEPAD := {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -71,6 +71,10 @@ const GAMEPAD := {
 	"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact": [JOY_BUTTON_X], "throw": [JOY_BUTTON_Y],
 	"take": [JOY_BUTTON_RIGHT_SHOULDER], "sprint": [JOY_BUTTON_LEFT_STICK], "takedown": [JOY_BUTTON_LEFT_SHOULDER],
 	"toggle_secret": [JOY_BUTTON_BACK], "mask": [JOY_BUTTON_DPAD_UP], "crouch": [JOY_BUTTON_RIGHT_STICK], "voice_talk": [JOY_BUTTON_DPAD_RIGHT], "ui_cancel": [JOY_BUTTON_START],
+	# Aim down sights, fire, and the hold-up lines (#267). D-pad right is push-to-talk,
+	# so the lines cycle on D-pad left only (the wheel goes both ways).
+	"aim": [JOY_AXIS_TRIGGER_LEFT, 1.0], "fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+	"line_next": [JOY_BUTTON_DPAD_LEFT],
 }
 
 ## The profile to read/write (the Profile autoload; tests set their own).

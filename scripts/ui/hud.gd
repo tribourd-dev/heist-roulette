@@ -15,6 +15,8 @@ const PROMPT_LINE := 31.0
 ## The banner's half width and the stats block's width (pixels).
 const BANNER_HALF := 400.0
 const STATS_WIDTH := 220.0
+## The hold-up lines' left edge, pixels right of the centre (#267).
+const LINES_LEFT := 70.0
 
 var _status: Label
 var _stats: Label
@@ -26,6 +28,9 @@ var _gauge: Control
 var _gauge_data := {}
 var _secret: Label
 var _secret_hidden_by_player := false
+## Hold-up lines (#267): the list beside the crosshair while aiming the pistol.
+var _lines: Label
+var _lines_key := ""
 
 
 func _ready() -> void:
@@ -114,6 +119,17 @@ func _ready() -> void:
 	_gauge.hide()
 	add_child(_gauge)
 
+	# Hold-up lines (#267): right of the crosshair, clear of the prompt below it.
+	_lines = _make_label(19)
+	_lines.set_anchors_preset(Control.PRESET_CENTER)
+	_lines.offset_left = LINES_LEFT
+	_lines.offset_right = LINES_LEFT + 380.0
+	_lines.offset_top = -260.0
+	_lines.offset_bottom = 20.0  # above the "Hold E" prompt (PROMPT_TOP)
+	_lines.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_lines.hide()
+	add_child(_lines)
+
 
 ## Secret corner (bottom left): your objective, or the saboteur's tasks.
 ## Tab toggles it (toggle_secret). Empty lines hide it.
@@ -183,6 +199,33 @@ func set_prompt(text: String, progress := 0.0) -> void:
 	_progress.offset_bottom = top + 17.0
 	_gauge.offset_top = top + 24.0
 	_gauge.offset_bottom = top + 40.0
+
+
+## Pure (tested, #267): the list text for hold-up `lines` (HoldupLines ids) with
+## `pick` highlighted, numbered for the number keys, under a how-to line.
+static func lines_text(lines: Array[String], pick: int, how: String) -> String:
+	var rows: PackedStringArray = [how]
+	for i in lines.size():
+		var id: String = lines[i]
+		var text := I18n.t(HoldupLines.LINES[id].text) if HoldupLines.LINES.has(id) else id
+		if id == "shot":
+			text = "*%s*" % text
+		elif HoldupLines.LINES.get(id, {}).get("crowd", false):
+			text = "%s  [%s]" % [text, I18n.t("crowd")]
+		rows.append(("▶ %d  %s" if i == pick else "   %d  %s") % [i + 1, text])
+	return "\n".join(rows)
+
+
+## The hold-up lines while aiming the pistol; an empty list hides them.
+func set_lines(lines: Array[String], pick: int) -> void:
+	_lines.visible = not lines.is_empty()
+	if lines.is_empty():
+		return
+	var key := "%s|%d|%d" % [",".join(lines), pick, int(Glyphs.gamepad)]
+	if key == _lines_key:
+		return
+	_lines_key = key
+	_lines.text = lines_text(lines, pick, Glyphs.fill(tr("{takedown}/{fire} say · {line_next} next · 1-9")))
 
 
 ## The lockpick gauge: {needle, lo, hi} (0..1), or {} to hide it.

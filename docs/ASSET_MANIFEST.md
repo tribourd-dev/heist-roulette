@@ -82,7 +82,19 @@ Same process. Specs, runs and the exact snap commands: the pipeline's `specs/hei
 
 Every model is seated by its bottom (`ItemModels.seat`): tools rest on the rack and floor, loot on the floor; before, models were centred on the item, so the tall spreader sank into the rack and the flat EMP floated. Seen in game: the `held_items` scenario (rack and all ten tools in view, 36 checks), a casino shot at the count carts, a depot shot inside the loaded truck.
 
-**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate); pistol and taser are out of scope for this pipeline (the DINOv3 licence forbids weapons use); distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
+
+## CC0 downloads: the pistol and the taser (2026-11-29, #267)
+
+Kenney **Blaster Kit 2.1** (CC0 1.0, kenney.nl/assets/blaster-kit, downloaded 2026-11-29). Toy-like foam blasters: they fit the caper tone and the rule that nobody gets hurt, and they're weapons the generation pipeline may not make (DINOv3 licence). The kit's shared colour map (`Textures/colormap.png`, 10 KB) is **embedded** into each GLB (a byte-level repack: no art changed), so nothing lands outside `assets/models/`; the import keeps it embedded (`gltf/embedded_image_handling=3`). `ItemModels` keeps their own colours (`OWN_TEXTURE`), scales them to hand size and puts the pivot at the bottom centre (`FIT`).
+
+| Asset | Source file | Tris | In game (m, W × H × L) | Used by |
+|---|---|---|---|---|
+| `models/shared/tool_pistol.glb` | `blaster-a.glb` | 470 | 0.06 × 0.14 × 0.24 | `tool_item.gd` (rack, in hand for everyone), `held_view.gd` (first person, aim down sights) |
+| `models/shared/tool_taser.glb` | `blaster-o.glb` (twin prongs) | 664 | 0.11 × 0.15 × 0.22 | same |
+
+Inspected: the kit preview and contact sheet, triangle counts (`tool_` budget ≤800), size and facing (`test_holdup_lines.gd`), and in game (the `holdup_lines` scenario screenshots: at the hip, aimed, the taser).
+
+**Still to make:** crew (`char_crew`) and masks, first-person hands with use animations (#69; the pipeline can't rig or animate; the guns float in view without hands), a muzzle-flash sprite and gunshot/taser sounds (placeholders: a light flash and the existing placeholder tones), distinct vault/drawer/safe loot, `kit_bank_ceiling` and the environment kits, interactive props (tape recorder, pay phone, security panel), `prop_star_marker`, audio.
 
 ## Briefs for the ComfyUI pipeline (Phase 8)
 

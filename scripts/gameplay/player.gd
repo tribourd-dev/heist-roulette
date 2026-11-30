@@ -29,6 +29,8 @@ const GRAVITY := 20.0
 const JUMP_VELOCITY := 6.0
 const MAX_PITCH := deg_to_rad(85.0)
 const INTERACT_REACH := 2.6
+## Aiming down sights (#267): walking speed while aiming (fraction of a walk).
+const ADS_SPEED := 0.55
 
 @onready var _body: MeshInstance3D = $Body
 @onready var _head: Node3D = $Head
@@ -80,6 +82,21 @@ var _td_need_release := false
 var _td_prompt := ""
 var _td_progress := 0.0
 var _take_progress := 0.0
+## Synced from the owner (#267): aiming down sights with a weapon (others see
+## the gun raised; the host gives a little more reach).
+var aiming := false
+## For the HUD (local player): the hold-up lines on offer while aiming the
+## pistol (HoldupLines ids) and the highlighted one.
+var holdup_lines: Array[String] = []
+var holdup_pick := 0
+var _held_view: HeldView
+var _say_index := -1  # a number key pressed: say that line
+var _pick_step := 0  # wheel / D-pad: move the highlight
+var _lines_target := ""  # who the hold-up lines were listed for
+var _lines_changed_ms := 0
+var _shot_armed := false  # the highlight was moved onto the warning shot on purpose
+## F / LMB ignore a hold-up list younger than this (it just changed under you).
+const LINES_SETTLE_MS := 200
 
 
 func _enter_tree() -> void:
@@ -103,6 +120,7 @@ func _ready() -> void:
 	_body.material_override = mat
 	_label.text = display_name()
 	_add_profile_sync()
+	_add_aim_sync()
 	# Start the synced copy where the spawner put us, so nobody renders us at the origin.
 	net_position = position
 	net_yaw = rotation.y
@@ -123,6 +141,7 @@ func _ready() -> void:
 		var held := HeldView.new()  # what we carry, in the corner of our view (#262)
 		held.peer = name.to_int()
 		_camera.add_child(held)
+		_held_view = held
 		Settings.changed.connect(_on_setting_changed)  # a method: auto-disconnected when freed
 		if Network.dev_log_positions:
 			# Where the spawner put us (before --start-at). The smoke test checks it (#30).
@@ -176,6 +195,20 @@ func _add_bands() -> void:
 func rank_tag() -> String:
 	var r: int = public_profile.get("rank", 0)
 	return " [%d]" % r if r > 0 else ""
+
+
+## The owner shares whether they aim down sights (#267), like ProfileSync: its
+## own synchronizer, made in code, so player.tscn stays untouched.
+func _add_aim_sync() -> void:
+	var cfg := SceneReplicationConfig.new()
+	cfg.add_property(NodePath(".:aiming"))
+	cfg.property_set_spawn(NodePath(".:aiming"), true)
+	cfg.property_set_replication_mode(NodePath(".:aiming"), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "AimSync"
+	sync.replication_config = cfg
+	sync.set_multiplayer_authority(name.to_int())
+	add_child(sync)
 
 
 func _add_profile_sync() -> void:
@@ -478,6 +511,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and _mouse_captured():
 		_look(Settings.look_delta(event.relative, Settings.get_value("mouse_sensitivity"), Settings.get_value("invert_y")))
+	elif not holdup_lines.is_empty() and _mouse_captured():
+		# Hold-up lines (#267): wheel / D-pad moves the highlight, 1-9 say one.
+		if event.is_action_pressed("line_next"):
+			_pick_step += 1
+		elif event.is_action_pressed("line_prev"):
+			_pick_step -= 1
+		elif event is InputEventKey and event.pressed and not event.echo:
+			var n := line_key_index(event.physical_keycode if event.physical_keycode != 0 else event.keycode)
+			if n >= 0:
+				_say_index = n
+
+
+## Pure: the line a number key picks (KEY_1 -> 0 … KEY_9 -> 8), or -1.
+static func line_key_index(keycode: int) -> int:
+	return keycode - KEY_1 if keycode >= KEY_1 and keycode <= KEY_9 else -1
 
 
 func _on_setting_changed(key: String) -> void:
@@ -486,9 +534,24 @@ func _on_setting_changed(key: String) -> void:
 
 
 ## Turn by (yaw, pitch) radians: from the mouse or the right stick (Settings, #93).
+## Aiming down sights (#267) turns slower, in step with the zoom.
 func _look(d: Vector2) -> void:
+	if _feel != null:
+		d *= look_scale(_feel.ads_amount())
+	if _held_view != null:
+		_held_view.add_look(d)
 	rotate_y(d.x)
 	_head.rotation.x = clampf(_head.rotation.x + d.y, -MAX_PITCH, MAX_PITCH)
+
+
+## Pure (#267): look sensitivity for an aim blend (0..1): it follows the zoom.
+static func look_scale(ads: float) -> float:
+	return lerpf(1.0, CameraFeel.ADS_FOV, clampf(ads, 0.0, 1.0))
+
+
+## Holding a weapon (the pistol or the taser) in the hand slot.
+func _weapon_in_hand() -> bool:
+	return _heist != null and _heist.carried_tool(name.to_int()) in Weapons.WEAPON_IDS
 
 
 func _physics_process(delta: float) -> void:
@@ -524,7 +587,12 @@ func _physics_process(delta: float) -> void:
 		crouching = false
 	elif controls_active and Input.is_action_just_pressed("crouch"):
 		crouching = not crouching
-	var sprinting := controls_active and not carrying and Input.is_action_pressed("sprint") and input != Vector2.ZERO
+	# Aim down sights (#267): hold RMB / LT with a weapon in hand.
+	var weapon := _weapon_in_hand()
+	if not weapon or not controls_active:
+		_unlatch("aim")
+	aiming = controls_active and weapon and _held("aim")
+	var sprinting := controls_active and not carrying and not aiming and Input.is_action_pressed("sprint") and input != Vector2.ZERO
 	if sprinting:
 		crouching = false
 	var speed := WALK_SPEED
@@ -534,6 +602,8 @@ func _physics_process(delta: float) -> void:
 		speed = SPRINT_SPEED
 	if crouching:
 		speed = minf(speed, CROUCH_SPEED)
+	if aiming:
+		speed = minf(speed, WALK_SPEED * ADS_SPEED)
 	var dir := transform.basis * Vector3(input.x, 0.0, input.y)
 	var accel := ACCEL
 	if carrying:
@@ -575,7 +645,11 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
+	if _held_view != null:
+		_held_view.aiming = aiming
+		_held_view.speed = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
 	if _feel != null:
+		_feel.aiming = aiming
 		_feel.step(delta, Vector2(velocity.x, velocity.z).length(), velocity.y, is_on_floor(), gait, crouching)
 	if global_position.y < -10.0:
 		global_position = Vector3(0, 1, 2)
@@ -634,6 +708,8 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	var e_down := _held("interact")
 	if not controls_active and _td_target != "":
 		_end_takedown()
+	if not controls_active:
+		holdup_lines = []  # paused, caught, grabbed: no list left on screen (#267)
 
 	# A restraint action we started lasts while E is held; the host checks range and rules.
 	if not _active_hold.is_empty():
@@ -791,7 +867,16 @@ func _update_take(delta: float, target: String) -> void:
 func _update_takedown(target: String) -> void:
 	if _heist == null:
 		return
-	var f_down := _held("takedown")
+	if aiming and _heist.carried_tool(name.to_int()) == "pistol" and _heist.get_holdup_lines() != null:
+		if _td_target != "":
+			_end_takedown()
+		_update_lines(target)
+		return
+	holdup_lines = []
+	_say_index = -1
+	_pick_step = 0
+	# LMB / RT fires a weapon in hand, like F (#267).
+	var f_down := _held("takedown") or (_weapon_in_hand() and Input.is_action_pressed("fire"))
 	if _td_target != "":
 		var prov = _td_provider
 		if prov != null and f_down and target == _td_target and prov.actions.has(name.to_int()):
@@ -829,6 +914,79 @@ func _update_takedown(target: String) -> void:
 		_td_target = target
 		_td_provider = provider
 		_td_wait = 30  # frames to wait for the host's synced progress
+
+
+## Aiming the pistol (#267): the hold-up lines for `target` (or the room) are
+## listed on the HUD; F / LMB says the highlighted one, a number key says that one.
+func _update_lines(target: String) -> void:
+	var hl: HoldupLines = _heist.get_holdup_lines()
+	var me := name.to_int()
+	var lines := hl.available(me, target, _head.global_position, -_head.global_basis.z)
+	var person := target if not target.begins_with("shot:") else ""
+	if person != _lines_target:
+		_lines_target = person
+		holdup_lines = []  # someone new in the sights: start from their first line
+	var stepped := _pick_step != 0
+	if lines != holdup_lines:
+		_lines_changed_ms = Time.get_ticks_msec()
+	holdup_pick = keep_pick(holdup_lines, holdup_pick, lines, _pick_step)
+	_pick_step = 0
+	holdup_lines = lines
+	# The warning shot sets off the alarm: F says it only once you've picked it
+	# yourself (wheel / D-pad), never because the list shrank under you.
+	if stepped:
+		_shot_armed = holdup_pick < lines.size() and lines[holdup_pick] == "shot"
+	elif holdup_pick >= lines.size() or lines[holdup_pick] != "shot":
+		_shot_armed = false
+	var say := -1
+	if _say_index >= 0:
+		say = _say_index
+		_say_index = -1
+	elif Input.is_action_just_pressed("takedown") or Input.is_action_just_pressed("fire"):
+		# A list that just changed (the target stepped out of the sights) isn't
+		# what the player was reading: ignore that press.
+		if Time.get_ticks_msec() - _lines_changed_ms >= LINES_SETTLE_MS:
+			say = holdup_pick
+		if say >= 0 and say < lines.size() and lines[say] == "shot" and not _shot_armed:
+			say = -1
+	if say < 0 or say >= lines.size():
+		return
+	holdup_pick = say
+	var line: String = lines[say]
+	var single: bool = not HoldupLines.LINES[line].get("crowd", false) and line != "shot"
+	hl.request_line.rpc_id(1, line, target if single else "")
+
+
+## Pure (#267): the highlight after the list changes from `old` to `new` and
+## moves by `step`: it stays on the same line when it's still there.
+static func keep_pick(old: Array[String], pick: int, new: Array[String], step: int) -> int:
+	if new.is_empty():
+		return 0
+	var at := 0
+	if pick >= 0 and pick < old.size():
+		at = maxi(new.find(old[pick]), 0)
+	return posmod(at + step, new.size())
+
+
+## Every peer (#267): this player fired (a warning shot or a tase). Our own
+## view kicks; everyone sees a flash at the muzzle.
+func on_fired(kind: String) -> void:
+	var at := global_position + Vector3(0, 1.3, 0)
+	if is_multiplayer_authority():
+		if _held_view != null:
+			_held_view.kick()
+			at = _held_view.global_transform * Vector3(0.0, 0.02, -0.12)
+		if _feel != null:
+			_feel.kick()
+	elif _heist != null and _heist.carried_item(name.to_int()) != null:
+		at = (_heist.carried_item(name.to_int()) as Node3D).global_transform * Vector3(0.0, 0.03, -0.14)
+	var flash := OmniLight3D.new()
+	flash.light_color = Color(0.5, 0.8, 1.0) if kind == "tase" else Color(1.0, 0.75, 0.35)
+	flash.light_energy = 3.0
+	flash.omni_range = 3.0
+	get_parent().add_child(flash)
+	flash.global_position = at
+	get_tree().create_timer(0.07).timeout.connect(flash.queue_free)
 
 
 var _td_wait := 0

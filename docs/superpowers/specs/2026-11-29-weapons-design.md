@@ -18,7 +18,7 @@ Real robbers carry weapons mostly to **control people**, not to fight. A weapon 
 
 - **Killing, wounding or blood.** Nobody is shot. The pistol is for hold-ups and warning shots only; the taser knocks people out, and everyone wakes up. The tone stays heist comedy.
 - Guard weapons, health or player damage. Guards still catch (cuff) players.
-- Ammo pick-ups, reloading or aiming down sights.
+- Ammo pick-ups or reloading. (Aiming down sights and hold-up lines came later: `2026-11-29-aim-and-holdup-lines-design.md`, #267.)
 - New art: greybox shapes and labels.
 
 ## Anti-goals

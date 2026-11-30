@@ -21,6 +21,7 @@ const DEFS := {
 	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
 	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
 	"held_items": {"timeout": 180.0, "about": "Bank van rack: the generated tool models on the rack, then each tool taken in turn shows in the corner of the view (#262)"},  # i18n-ignore
+	"holdup_lines": {"timeout": 150.0, "about": "Bank: pistol from the van, aim down sights (RMB), pick hold-up lines with the wheel and number keys and say them with F; a crowd line; walk with me; then the taser aimed and fired with LMB (#267)"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -62,6 +63,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _random_input(r)
 		"held_items":
 			await _held_items(r)
+		"holdup_lines":
+			await _holdup_lines(r)
 
 
 # --- Shared steps ----------------------------------------------------------------
@@ -359,6 +362,170 @@ static func _held_items(r: ScenarioRunner) -> void:
 		await r.wait(0.3)
 		r.check("%s dropped: view empty" % tool_id, "", view.shown() if view else "?")
 	r.check("still holding nothing", "", h.carried_tool(id))
+
+
+## #267: aim down sights and the hold-up lines, through real inputs. Guards and
+## cameras are paused (a pistol in the open would bring them and end the run
+## early; their own rules are unit-tested): this plays the lines on the crowd.
+static func _holdup_lines(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	for g in h.get_guards():
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c in h._cameras:
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	r.note("guards and cameras paused for this scenario")
+	if not await take_tool(r, "pistol"):
+		return
+	var view: HeldView = me.find_child("HeldView", true, false)
+	var cam: Camera3D = r.get_viewport().get_camera_3d()
+	r.check("pistol model in view", "pistol", view.shown() if view else "")
+	await r.walk_to(Vector3(0, 0, -1.5), [Vector3(0, 0, 3)], 0.5)
+	var civ: Civilian = null
+	var best := INF
+	for c in h.get_civilians():
+		var d: float = c.global_position.distance_to(me.global_position)
+		if not c.staff and not c.inert and d < best:
+			best = d
+			civ = c
+	await r.walk_to(civ.global_position + (me.global_position - civ.global_position).normalized() * 4.0, [], 0.6, 8.0)
+	civ.process_mode = Node.PROCESS_MODE_DISABLED  # stand still for the photos
+	await r.aim_at(civ.global_position + Vector3(0, 1.2, 0))
+	await r.wait(0.4)
+	await r.shot("pistol_hip")
+	var base_fov := cam.fov
+	r.press("aim")
+	await r.wait(0.4)
+	r.check("aiming (RMB held)", true, me.aiming)
+	r.check("gun on the sights", true, view.aim_amount() >= 0.99)
+	r.check("view zoomed to x0.7", true, absf(cam.fov - base_fov * CameraFeel.ADS_FOV) < 1.0)
+	for i in 3:  # aiming turns slower: settle on them
+		await r.aim_at(civ.global_position + Vector3(0, 1.2, 0))
+	await r.wait(0.3)
+	r.note("lines: %s" % [me.holdup_lines])
+	r.check("Hands up! is offered for the customer", true, "hands_up" in me.holdup_lines)
+	await r.shot("pistol_aimed_lines")
+	r.check("Hands up! highlighted first", 0, me.holdup_pick)
+	await r.tap("takedown")
+	var up := await r.wait_for(func() -> bool: return civ.surrendered, 2.0)
+	r.check("F says it: the customer puts their hands up", true, up)
+	await r.wait(0.5)
+	await r.shot("hands_up_answer")
+	# Count to a hundred, by its number key.
+	await r.wait(HoldupLines.LINE_COOLDOWN)
+	var count_at: int = me.holdup_lines.find("count")
+	r.check("Count to a hundred is offered now", true, count_at >= 0)
+	if count_at >= 0:
+		var before: float = civ.down_left
+		await r.key(KEY_1 + count_at)
+		await r.wait(0.3)
+		r.check("number key says it: they stay down longer", true, civ.down_left > before + 1.0)
+	# Walk with me: pick it with the wheel, say it with F, back off.
+	await r.wait(HoldupLines.LINE_COOLDOWN)
+	var walk_at: int = me.holdup_lines.find("walk")
+	r.check("Walk with me is offered", true, walk_at >= 0)
+	for i in posmod(walk_at - me.holdup_pick, maxi(me.holdup_lines.size(), 1)):
+		await r.wheel(true)
+	r.check("the wheel moved the highlight to Walk with me", "walk", me.holdup_lines[me.holdup_pick] if me.holdup_pick < me.holdup_lines.size() else "")
+	await r.tap("takedown")
+	await r.wait(0.3)
+	r.check("they walk with you", str(civ.name), h.get_holdup_lines().walkers.get(id, ""))
+	civ.process_mode = Node.PROCESS_MODE_INHERIT
+	var start := civ.global_position
+	var p0 := me.global_position
+	r.press("move_down")
+	await r.wait(1.2)
+	r.release("move_down")
+	var speed := (me.global_position - p0).length() / 1.2
+	r.note("aimed walking speed %.2f m/s" % speed)
+	r.check("aiming walks slower (x0.55)", true, speed <= PlayerScript.WALK_SPEED * PlayerScript.ADS_SPEED + 0.3)
+	await r.wait(0.8)
+	r.check("the customer followed", true, civ.global_position.distance_to(start) > 0.5)
+	await r.shot("walk_with_me")
+	# A crowd line at whoever else is around.
+	await r.wait(HoldupLines.LINE_COOLDOWN)
+	var other: Civilian = null
+	best = INF
+	for c in h.get_civilians():
+		var d: float = c.global_position.distance_to(me.global_position)
+		if c != civ and not c.inert and not c.is_out() and not c.is_restrained() and d < best:
+			best = d
+			other = c
+	if other != null:
+		other.process_mode = Node.PROCESS_MODE_DISABLED
+		await r.walk_to(other.global_position + (me.global_position - other.global_position).normalized() * 5.0, [], 0.8, 10.0)
+		for i in 3:
+			await r.aim_at(other.global_position + Vector3(0, 1.2, 0))
+	await r.wait(0.3)
+	var crowd_at: int = me.holdup_lines.find("crowd_freeze")
+	r.note("crowd lines: %s" % [me.holdup_lines])
+	var free_in_front := 0
+	for n in h.get_holdup_lines().crowd(id, me.get_node("Head").global_position, -me.get_node("Head").global_basis.z):
+		if n is Civilian and not n.is_out() and not n.is_restrained():
+			free_in_front += 1
+	if crowd_at >= 0 and free_in_front > 0:
+		var held := 0
+		for c in h.get_civilians():
+			held += 1 if c.surrendered else 0
+		await r.key(KEY_1 + crowd_at)
+		await r.wait(0.5)
+		var after := 0
+		for c in h.get_civilians():
+			after += 1 if c.surrendered else 0
+		r.check("Nobody move: more people freeze", true, after > held)
+		await r.shot("crowd_freeze")
+	else:
+		r.note("nobody else in front: crowd line skipped")
+	r.release("aim")
+	await r.wait(0.4)
+	r.check("let go of RMB: sights down", true, view.aim_amount() <= 0.01)
+	r.check("view back to the normal FOV", true, absf(cam.fov - base_fov) < 1.0)
+	r.check("no hold-up lines without aiming", 0, me.holdup_lines.size())
+	# The taser: aimed and fired with LMB.
+	await r.tap("drop")
+	await r.wait(0.3)
+	await r.walk_to(Vector3(0, 0, 3), [Vector3(0, 0, -1.5)], 0.6, 15.0)
+	if not await take_tool(r, "taser"):
+		return
+	r.check("taser model in view", "taser", view.shown())
+	await r.walk_to(Vector3(0, 0, -1.5), [Vector3(0, 0, 3)], 0.5)
+	# The customers are all down by now: the nearest guard (paused at his post).
+	var target: Node3D = null
+	best = INF
+	for g in h.get_guards():
+		var d: float = g.global_position.distance_to(me.global_position)
+		if not g.is_out() and d < best:
+			best = d
+			target = g
+	r.check("a guard to tase", true, target != null)
+	r.press("aim")
+	await r.wait(0.3)
+	await r.shot("taser_aimed")
+	if target != null:
+		target.process_mode = Node.PROCESS_MODE_DISABLED
+		await r.walk_to(target.global_position + (me.global_position - target.global_position).normalized() * 4.0, [], 0.6, 15.0)
+		for i in 3:
+			await r.aim_at(target.global_position + Vector3(0, 1.0, 0))
+		var kick := [0.0]
+		var tased := await r.hold("fire", func() -> bool:
+			kick[0] = maxf(kick[0], view.kick_amount())
+			return target.is_out(), 2.0)
+		for i in 5:
+			await r.frames(1)
+			kick[0] = maxf(kick[0], view.kick_amount())
+		r.note("taser target %s at %.1f m, prompt '%s'" % [target.name, target.global_position.distance_to(me.global_position), me.interact_prompt.replace("
+", " | ")])
+		r.check("LMB fires the taser (target out cold)", true, tased)
+		r.check("the gun kicked", true, kick[0] > 0.1)
+		await r.shot("taser_fired")
+	r.release("aim")
+	await r.wait(0.3)
 
 
 static func _bank_stealth(r: ScenarioRunner) -> void:
