@@ -24,21 +24,45 @@ const EVENTS := {
 	"emp_hit_camera": ["static", "camera"],
 	"lasers_tripped": ["sparks", "by"],
 	"bag_secured": ["loot_pop", "bag"],
+	# #289: the rest of the asset list's VFX section.
+	"door_picked": ["glint", "obstacle:office_door"],  # on the picker's side, at the lock (TOWARD_BY)
+	"cameras_disabled": ["screen", "obstacle:panel"],
+	"cameras_enabled": ["screen", "obstacle:panel"],
+	"skylight_cut": ["glint", "obstacle_data:skylight"],
+	"skylight_smashed": ["shards", "obstacle_data:skylight"],
+	"wall_drilled": ["dust", "obstacle_data:wall"],
+	"vent_opened": ["dust", "obstacle_data:vent"],
+	"truck_opened": ["dust", "obstacle_data:truck"],  # the doors spread; sparks if drilled
 }
 
 ## Effect look: amount, lifetime (s), colour, size (m), speed range, spread (deg), gravity.
 const LOOKS := {
 	"sparks": {"amount": 40, "life": 0.6, "color": Color(1, 0.6, 0.2), "size": 0.03, "speed": [3.0, 6.0], "spread": 70.0, "gravity": -9.8, "glow": true},
 	"shards": {"amount": 30, "life": 1.2, "color": Color(0.75, 0.9, 1.0, 0.8), "size": 0.06, "speed": [2.0, 4.0], "spread": 180.0, "gravity": -9.8, "glow": false},
-	"glint": {"amount": 8, "life": 0.5, "color": Color(0.85, 0.95, 1.0), "size": 0.03, "speed": [0.5, 1.0], "spread": 180.0, "gravity": 0.0, "glow": true},
+	"glint": {"amount": 16, "life": 0.6, "color": Color(0.9, 0.97, 1.0), "size": 0.05, "speed": [0.6, 1.4], "spread": 180.0, "gravity": 0.0, "glow": true},
 	"splinters": {"amount": 25, "life": 1.0, "color": Color(0.45, 0.3, 0.18), "size": 0.08, "speed": [2.0, 5.0], "spread": 80.0, "gravity": -9.8, "glow": false},
 	"chain": {"amount": 12, "life": 0.6, "color": Color(0.85, 0.8, 0.25), "size": 0.04, "speed": [1.5, 3.0], "spread": 120.0, "gravity": -9.8, "glow": false},
 	"static": {"amount": 20, "life": 0.5, "color": Color(0.7, 0.85, 1.0), "size": 0.03, "speed": [0.5, 1.5], "spread": 180.0, "gravity": 0.0, "glow": true},
+	"dust": {"amount": 24, "life": 0.9, "color": Color(0.72, 0.66, 0.55, 0.6), "size": 0.12, "speed": [0.6, 1.6], "spread": 160.0, "gravity": 0.6, "glow": false},
 	"smoke": {"amount": 70, "life": 4.0, "color": Color(0.68, 0.68, 0.7, 0.55), "size": 0.9, "speed": [0.3, 0.9], "spread": 180.0, "gravity": 0.15, "glow": false},
 }
 
+## Events drawn on the face the player worked on, not inside the obstacle: moved
+## this far towards the player who did it (data.by), at this height (NAN: keep).
+## The panel's glow lights its screen, not the room behind the wall.
+const TOWARD_BY := {
+	"door_picked": [0.35, 1.0],
+	"cameras_disabled": [0.35, NAN],
+	"cameras_enabled": [0.35, NAN],
+}
+## A "landing" further than this from the bag's last flying spot is a reset or a
+## fall out of the world teleporting it home: no dust there.
+const LANDING_JUMP := 2.0
+
 var heist: Node
 var _seen_effects := {}  # heist.effects ids already drawn (every peer)
+var _flying_bags: Array[Node3D] = []  # host: thrown bags still in the air (dust when they land)
+var _flight_pos := {}  # host: bag -> where it was last seen flying
 
 
 func _ready() -> void:
@@ -53,8 +77,9 @@ func resolve(kind: String, data: Dictionary) -> Dictionary:
 	if not EVENTS.has(kind):
 		return {}
 	var e: Array = EVENTS[kind]
-	if kind == "truck_opened" and data.get("tool", "") != "drill":
-		return {}
+	var effect: String = e[0]
+	if kind == "truck_opened" and data.get("tool", "") == "drill":
+		effect = "sparks"
 	var where: String = e[1]
 	var node: Node3D = null
 	var text := ""
@@ -75,14 +100,24 @@ func resolve(kind: String, data: Dictionary) -> Dictionary:
 			text = "✓"  # the job's item (#227), not "+$0"  # i18n-ignore (a mark)
 	if node == null:
 		return {}
-	return {"effect": e[0], "pos": node.global_position, "text": text}
+	var pos := node.global_position
+	if TOWARD_BY.has(kind):
+		var by: Node3D = heist.get_player(int(data.get("by", 0)))
+		if by != null:
+			var flat := by.global_position - pos
+			flat.y = 0.0
+			if flat.length() > 0.01:
+				pos += flat.normalized() * float(TOWARD_BY[kind][0])
+		if not is_nan(float(TOWARD_BY[kind][1])):
+			pos.y = float(TOWARD_BY[kind][1])
+	return {"effect": effect, "pos": pos, "text": text}
 
 
 func _on_heist_event(kind: String, data: Dictionary) -> void:
-	if kind == "truck_opened" and data.get("tool", "") == "drill":
-		var t: Node3D = heist.level.obstacles.get(str(data.get("truck", "")))
-		if t != null:
-			spawn.rpc("sparks", t.global_position, "")
+	if kind == "bag_thrown":
+		for b in heist.level.bags:
+			if b.name == data.get("bag", "") and not _flying_bags.has(b):
+				_flying_bags.append(b)
 		return
 	var r := resolve(kind, data)
 	if not r.is_empty():
@@ -93,6 +128,8 @@ func _on_heist_event(kind: String, data: Dictionary) -> void:
 func spawn(effect: String, pos: Vector3, text: String) -> void:
 	if effect == "loot_pop":
 		_loot_pop(pos, text)
+	elif effect == "screen":
+		screen_glow(pos)
 	elif LOOKS.has(effect):
 		burst(effect, pos)
 
@@ -156,8 +193,48 @@ func _loot_pop(pos: Vector3, text: String) -> void:
 	tw.chain().tween_callback(l.queue_free)
 
 
+## A hacked panel's screen flashes: a cyan light that fades, plus a glint.
+func screen_glow(pos: Vector3) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.name = "Fx_screen"
+	l.light_color = Color(0.35, 0.9, 1.0)
+	l.light_energy = 4.0
+	l.omni_range = 2.5
+	l.position = pos
+	add_child(l)
+	var tw := create_tween()
+	tw.tween_property(l, "light_energy", 0.0, 0.9).set_ease(Tween.EASE_IN)
+	tw.tween_callback(l.queue_free)
+	burst("glint", pos)
+	return l
+
+
+## Host: a thrown bag that just landed raises a puff of dust, where it landed.
+## A bag put home (a reset, Play again, a fall out of the world) makes none.
+func _check_landings() -> void:
+	if heist.get("state") == 0:  # back in staging: whatever was in the air was reset
+		_flying_bags.clear()
+		_flight_pos.clear()
+		return
+	for i in range(_flying_bags.size() - 1, -1, -1):
+		var b: Node3D = _flying_bags[i]
+		if not is_instance_valid(b):
+			_flying_bags.remove_at(i)
+			continue
+		if b.get("flying"):
+			_flight_pos[b] = b.global_position
+			continue
+		_flying_bags.remove_at(i)
+		var last: Vector3 = _flight_pos.get(b, b.global_position)
+		_flight_pos.erase(b)
+		if int(b.get("carried_by")) == 0 and b.global_position.distance_to(last) <= LANDING_JUMP:
+			spawn.rpc("dust", b.global_position + Vector3.DOWN * 0.2, "")
+
+
 ## Every peer: draw smoke and EMP effects from the synced heist.effects list.
 func _process(_delta: float) -> void:
+	if not _flying_bags.is_empty() and multiplayer.is_server():
+		_check_landings()
 	if heist == null or heist.get("effects") == null:
 		return
 	for e in heist.effects:
