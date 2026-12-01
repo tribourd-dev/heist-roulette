@@ -15,6 +15,12 @@ const ALL := {
 	# Not on the job board (ORDER): the tutorial's practice warehouse (#151).
 	"training": preload("res://scripts/levels/training_level.gd"),
 }
+## Targets being built in stages (the Grand Bank, spec 2026-12-01): reachable
+## only with --level=ID, never on the job board, and not in ALL (so the tests
+## that hold every finished target to its rules leave them alone until they ship).
+const IN_CONSTRUCTION := {
+	"grand_bank": preload("res://scripts/levels/grand_bank/grand_bank_level.gd"),
+}
 const ORDER: Array[String] = ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina"]
 const DEFAULT := "bank"
 ## Launch scope (owner, 2026-12-01: "focus on just the bank map for now and leave
@@ -27,6 +33,8 @@ static var all_levels := false
 
 
 static func has(id: String) -> bool:
+	if IN_CONSTRUCTION.has(id):
+		return not Demo.is_demo()
 	return ALL.has(id) and (not Demo.is_demo() or id in Demo.LEVELS)
 
 
@@ -42,6 +50,8 @@ static func available() -> Array[String]:
 
 ## A new, unbuilt Level for `id` (the default level for an unknown id).
 static func create(id: String) -> Level:
+	if IN_CONSTRUCTION.has(id):
+		return IN_CONSTRUCTION[id].new()
 	return ALL.get(id, ALL[DEFAULT]).new()
 
 

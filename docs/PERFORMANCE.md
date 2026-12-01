@@ -36,6 +36,39 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## Grand Bank stage 0 (2026-12-01): the measuring prototype
+
+The shell of `grand_bank` (spec `docs/superpowers/specs/2026-12-01-grand-bank-design.md`, section 9): every room of the plan on six levels (B2, B1, G, 1, 2 and the roof) at the full 56 × 48 m footprint, with walls, door gaps, slabs, railings, parapets, both stairwells and the vault stair. No doors, NPCs, loot or dressing. Same machine as above (Ryzen 7 3700X, RTX 2060, Forward+, Godot 4.7.2). Headless: `--host --level=grand_bank --seed=0 --dev-walk-run` and `--perf=10`. Windowed: 1600 × 900 at fixed cameras (a local-only free-camera hack, not committed), `--perf=12`, vsync on and off (`--profile=archnovsync`).
+
+| Measure | Result | Limit (spec) |
+|---|---|---|
+| Navmesh bake | **94 ms**: 2 ms parse + 47 zone bakes of 1–7 ms, 46 regions, about 1,325 polygons. The same colliders as one region: 88 ms | stop if over 5 s; bake on a thread if over 1 s |
+| Regions join at every stair | **15/15** storey pairs have a guard path, on seeds 0 and 1. Each pair is a path query: B2 ↔ B1 ↔ G ↔ 1 ↔ 2 ↔ roof. Every door gap is crossable by a guard (a unit test) | all |
+| Roof to lower lobby (a test guard path) | 119.7 m through all six levels, walked by a player capsule in 25.2 s | a path exists |
+| Nodes | **1,107** in the level, 1,789 in the whole tree headless; 1,420 in the tree windowed after batching | 4,500 target; stop at 6,000 |
+| Level build | **190 ms**, all of it, bake included | 2 s |
+| Memory (static) | 132 MB headless, 158 MB windowed (video 273 MB) | 400 MB greybox |
+| Host idle | process **0.88 ms** + physics **0.48 ms** (bank: 1.24 + 0.53 with its NPCs) | 4 ms |
+| Draw calls: the bridge | **211** looking down at the hall; **543** looking north along it | 1,100 |
+| Draw calls: the worst viewpoint found | **613**, from the street with the whole block in view. The atrium floor looking up: 505 | 1,100 |
+| Frame, vsync off | 1.40–1.50 ms average, p99 1.52 ms at all four viewpoints (660–710 fps) | 60 fps |
+| Frame, vsync on | 60 fps; the 1 % low is 59–60 over 12 s (the bank's T7 was 34–42) | no worse than the bank |
+
+**Van to vault (the 135 m in the spec):**
+- The shortest path is **114.8 m**: 25.5 s at a walk (4.5 m/s), walked by the capsule in 24.7 s. It goes through the security lobby, Stair B, the day gate and the vault stair.
+- The spec's main route, through a teller gate, the cash office and its core door, is **123.9 m** and 27.5 s.
+- Both are under the 135 m and about 30 s the spec plans for, by 8–15 %. Stage 1's acceptance (125–145 m) would fail on the shortest path. The rooms are where the spec puts them: the spec's estimate was long, not the build short. That is a design choice for stage 1 (below).
+- The capsule's time is a little under path ÷ speed because it cuts each corner by 0.35 m.
+
+**Reading it:**
+- **The bake isn't the risk the spec feared.** One parse and 47 small bakes take 94 ms, as fast as one big bake, and the zones join with `border_size` (the bake box grown by it in x and z only: growing it in y reached the next storey's floor and joined rooms through walls).
+- **Nodes and draw calls are well inside the budget.** The shell has about 550 boxes, with merged colliders (one `StaticBody3D` per storey) and batching per storey. Dressing and NPCs (stages 3–5) will raise both, so measure again then.
+- **Not measured yet:**
+  - 4 players on Hard (no NPCs yet: stage 3);
+  - the network;
+  - the Steam Deck;
+  - the 12-swap leak soak.
+
 ## Phase 8 check (2026-11-29)
 
 Casino windowed with the greybox ceiling: 59 fps, frame avg 16.95 ms, p95 21.9 ms, worst 32 ms (the first second). That's no measurable change from the 58 fps baseline.

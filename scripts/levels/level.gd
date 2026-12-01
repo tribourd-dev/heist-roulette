@@ -136,6 +136,7 @@ func build_target() -> void:
 ## Builds the street and the target, then bakes the navmesh (synchronously, so
 ## guards can path on the first tick).
 func build() -> void:
+	var t0 := Time.get_ticks_usec()
 	_nav = NavigationRegion3D.new()
 	_nav.name = "Nav"
 	var nm := NavigationMesh.new()
@@ -157,10 +158,29 @@ func build() -> void:
 	var extra := extra_guard_route()
 	if Difficulty.value(built_difficulty, "extra_guard") and not extra.is_empty():
 		_add_guard("GuardExtra", extra)
-	_nav.bake_navigation_mesh(false)
+	var t1 := Time.get_ticks_usec()
+	_bake_navigation()
+	bake_ms = (Time.get_ticks_usec() - t1) / 1000.0
 	# Draw calls (#259 architecture kit): merge the static visual-only meshes.
 	if Arch.batching_enabled():
-		Arch.batch_static(self)
+		_batch_visuals()
+	build_ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## How long the last build() took, all of it and the navmesh bake (ms): the
+## Grand Bank's stage 0 measures them (docs/PERFORMANCE.md).
+var build_ms := 0.0
+var bake_ms := 0.0
+
+
+## The navmesh bake: one region over the whole level. A big level may bake in parts.
+func _bake_navigation() -> void:
+	_nav.bake_navigation_mesh(false)
+
+
+## Rendering peers: merge the static visual-only meshes (Arch.batch_static).
+func _batch_visuals() -> void:
+	Arch.batch_static(self)
 
 
 ## The shared street: ground under everything, the van, its back door (interact

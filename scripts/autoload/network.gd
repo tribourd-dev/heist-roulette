@@ -63,6 +63,8 @@ var dev_assault_run := false
 var dev_job_run := false
 ## --dev-route-run (#259): check every way in of the current target (host).
 var dev_route_run := false
+## --dev-walk-run (Grand Bank stage 0): measure the target's shell, paths and walk (host).
+var dev_walk_run := false
 var dev_stealth_run := false
 ## --one-more-thing (host): the bank's Founder's Statue encounter, playable at
 ## once (dev_statue_run.gd). --dev-statue-run: both peers play it by script.
@@ -283,7 +285,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -329,6 +331,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-route-run":
 			result.route_run = true
 			result.start_heist = true
+		elif arg == "--dev-walk-run":
+			result.walk_run = true
 		elif arg == "--one-more-thing":
 			result.one_more_thing = true
 			result.start_heist = true
@@ -425,6 +429,7 @@ func apply_dev_args() -> void:
 	dev_assault_run = args.assault_run
 	dev_job_run = args.job_run
 	dev_route_run = args.route_run
+	dev_walk_run = args.walk_run
 	dev_stealth_run = args.stealth_run
 	dev_one_more_thing = args.one_more_thing
 	dev_statue_run = args.statue_run
