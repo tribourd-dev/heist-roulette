@@ -76,6 +76,24 @@ A `Tutorial` node (host-side, like other heist rules) owns the step list and che
 
 Part 2 can be skipped on its own ("You've seen enough? Skip to the end").
 
+**Update 2026-11-30 (tutorial-casing): part 1 matches the first real heist.** Real heists start unmasked and are guard-driven, so part 1 now does too (`tutorial.gd` PART1, 14 steps):
+
+1. `start`: hold E on the van (the movement keys are in this prompt; the old "walk to the van" step is gone: you spawn facing it).
+2. `case`: you start **unmasked**. Wander into the warehouse's new yellow **STAFF ONLY** bay (x 3..12, z -7..-2, the guard's beat and the pole camera's view). Done when a guard's or camera's meter reaches `CASE_NOTICED` (0.25) on you there. The HUD shows `STAFF ONLY — you're trespassing` (new banner headline, real heists too), the detection arc and the "?".
+3. `mask`: get out of sight and hold the mask key. Masking up in view still counts but gets a "Bold." line; masking before the casing step skips it.
+4. `lockpicks`, 5. `camera` as before (anyone still unmasked is masked on entering `lockpicks`, so a skip can't strand you).
+6. `sightline`: the camera's off; let the guard see you, his "?" fills and he **warns**; get out of his sight. Done when he warned this step and every guard has calmed (no warning, suspicion < 0.5), with no alarm (an alarm, even called off, resets the step). Replaces the old one-off "?" tip.
+7. `vault`, 8. `bag`: the prompt now teaches the **score line**: the practice warehouse shows `Secured: $0 / $2,500` in parts 1-2 (`heist.practice_score_line`), so a getaway short of it reads as short there too.
+9. `take`, 10. `tie` as before.
+11. `body`: Mouse "tidies up" by propping the tied mannequin at `BODY_SPOT` (-4, -5): in front of the guard's beat, out of the pole camera's 13 m range (Rook has switched it back on). Drag it (T) out of sight before his body warning fills. Done when a player dragged it, no guard could see it from anywhere on his rail (range and walls), and every guard has calmed.
+12. `untie`, 13. `alarm`, 14. `reveal_1` as before.
+
+Part 1 starts with the tapes already taken (the tapes stay Advanced training's lesson). Part 2 starts masked.
+
+**Advanced training offered at the end.** When part 2 finishes, the prompt (or the results panel, when it's up: the tutorial now writes its words on the panel instead of under it) offers Advanced training: the results panel's **Advanced training** button or the skip key starts part 3 in the same session; the bots clock off.
+
+Time budget (from the rules' own timings, not a stopwatch on a human): case about 10-15 s, mask 5 s, sightline 12-15 s (4 s to his warning on the rail, then about 2 s to calm), body 15-20 s; minus the walk-to-van step. About +45 s on part 1.
+
 ### Bots (solo)
 
 - **Three tutorial bots** (owner's decision: a full four-player feel) with names ("Rook", "Ace", "Mouse") and normal crew looks (random novelty masks).

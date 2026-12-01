@@ -11,6 +11,10 @@ extends ColorRect
 ## left; the outcome, payout, XP and rank on the right) at the largest text size
 ## that fits, so a typical result needs no scrolling at 1280x720, even at UI
 ## scale 1.5. The layout seed isn't shown (it goes to the log).
+##
+## The tutorial puts its words here while the panel is up (set_note: its own
+## prompt would sit under the panel), plus a button for its next step
+## (set_extra: "Advanced training").
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -29,6 +33,10 @@ const FONT_SIZES: Array[int] = [18, 16, 14, 13, 12]
 
 signal play_again_pressed
 signal leave_pressed
+signal extra_pressed
+
+## The widest the tutorial's note gets (px).
+const NOTE_MAX := 760.0
 
 var _title: Label
 var _stamp: BustedStamp
@@ -45,6 +53,9 @@ var _play_again: Button
 ## Demo builds only (#89): opens the store page.
 var _wishlist: Button
 var _waiting: Label
+## The tutorial's note under the title, and its extra button (hidden when unset).
+var _note: Label
+var _extra: Button
 ## Roles' reveal for the heist just ended, or {} until it arrives.
 var _reveal := {}
 ## Our own payout summary (#77), or {} until it arrives.
@@ -52,6 +63,7 @@ var _payout := {}
 
 
 func _ready() -> void:
+	add_to_group("results_screen")  # the tutorial talks on the panel (set_note)
 	color = Color(0, 0, 0, 0.82)  # a solid enough backing to read over any scene
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -95,6 +107,13 @@ func _ready() -> void:
 		thanks.text = "Thanks for playing the Heist Roulette demo!"
 		box.add_child(thanks)
 
+	# The tutorial's note sits just above the buttons (clear of the title's stamp).
+	_note = _make_label(20)
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.add_theme_color_override("font_color", Color(1, 0.88, 0.35))  # the tutorial prompt's gold
+	_note.hide()
+	box.add_child(_note)
+
 	# The buttons share one row: a row less to fit at a large interface size.
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -104,6 +123,10 @@ func _ready() -> void:
 	_play_again.text = "Play again"
 	_play_again.pressed.connect(play_again_pressed.emit)
 	row.add_child(_play_again)
+	_extra = Button.new()
+	_extra.hide()
+	_extra.pressed.connect(extra_pressed.emit)
+	row.add_child(_extra)
 	if Demo.is_demo():
 		_wishlist = Button.new()
 		_wishlist.text = "Wishlist on Steam"
@@ -119,6 +142,31 @@ func _ready() -> void:
 	_waiting.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(_waiting)
 	resized.connect(_fit_body)
+
+
+## The tutorial's words under the title ("" hides them). Already translated.
+func set_note(text: String) -> void:
+	if _note.text == text and _note.visible == (text != ""):
+		return
+	_note.text = text
+	_note.visible = text != ""
+	_fit_body()
+
+
+## A button for the tutorial's next step next to Play again ("" hides it). Translated.
+func set_extra(label: String) -> void:
+	if _extra.text == label and _extra.visible == (label != ""):
+		return
+	_extra.text = label
+	_extra.visible = label != ""
+
+
+func note_label() -> Label:
+	return _note
+
+
+func extra_button() -> Button:
+	return _extra
 
 
 ## The demo's wishlist button, or null in the full game (for tests).
@@ -190,6 +238,7 @@ func _fit_body() -> void:
 	_side.visible = two
 	var cols := 2.0 if two else 1.0
 	var col_w := minf(COL_MAX, (screen.x - 4.0 * MARGIN - (COL_GAP if two else 0.0)) / cols)
+	_note.custom_minimum_size.x = minf(NOTE_MAX, screen.x - 4.0 * MARGIN)
 	var others := 0.0
 	var shown := 0
 	for c in _box.get_children():

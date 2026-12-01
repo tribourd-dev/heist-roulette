@@ -149,8 +149,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo() or not event.is_action_pressed("ping"):
 		return
 	var tutorial := get_tree().get_first_node_in_group("tutorial")
-	if event is InputEventJoypadButton and tutorial != null and tutorial.get("can_skip"):
-		return  # D-pad down skips the tutorial step on offer: that wins
+	if event is InputEventJoypadButton and tutorial != null and (tutorial.get("can_skip") or tutorial.get("offer_advanced")):
+		return  # D-pad down skips the tutorial step (or starts Advanced training) on offer: that wins
 	if not HudDeclutter.in_play():
 		return  # menus free the mouse
 	var cam := get_viewport().get_camera_3d()

@@ -223,6 +223,7 @@ msgstr ""
 msgid "Ace left the laptop by the office panel."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
 #: scripts/ui/main_menu.gd
 msgid "Advanced training"
 msgstr ""
@@ -314,7 +315,7 @@ msgid "Back gate to the cases"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Bags are in the vault. {drop} drops one if a guard is coming."
+msgid "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming."
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -581,7 +582,8 @@ msgid "Career Criminal"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Carry a bag to the green zone behind the van. Loot slows you down."
+#, c-format
+msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -596,6 +598,10 @@ msgstr ""
 #: scripts/levels/depot_level.gd
 #: scripts/levels/marina_level.gd
 msgid "Catwalk"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -1716,7 +1722,7 @@ msgid "Hold {interact} on the van's back doors once you're in the green zone."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Hold {interact} on the van's back doors to start the heist."
+msgid "Hold {interact} on the van's back doors to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -2252,10 +2258,6 @@ msgstr ""
 msgid "Look at Ace and hold {take}."
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd
-msgid "Look at the van's back doors and hold E."
-msgstr ""
-
 #: scripts/gameplay/pings.gd
 #: scripts/levels/museum_level.gd
 msgid "Loot"
@@ -2387,6 +2389,14 @@ msgstr ""
 msgid "Maroon"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Masked already? Keen. Unmasked, a staff-only room only gets you noticed slowly. Masked, anyone who sees you calls it in fast."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Masked up in plain view? Bold. Next time, somewhere nobody's looking."
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Masks"
 msgstr ""
@@ -2453,6 +2463,10 @@ msgstr ""
 
 #: scripts/ui/job_picker.gd
 msgid "More jobs in the full game."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Drag it ({take}) out of his sight before his warning fills."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -2613,6 +2627,10 @@ msgid "Not with that attitude."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
+msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr ""
 
@@ -2766,6 +2784,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/armored_truck.gd
 msgid "Or drill the lock (loud), or bring the driver"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -3188,6 +3210,14 @@ msgstr ""
 msgid "STAFF DOOR — keyed lock"
 msgstr ""
 
+#: scripts/levels/training_level.gd
+msgid "STAFF ONLY"
+msgstr ""
+
+#: scripts/gameplay/game.gd
+msgid "STAFF ONLY — you're trespassing: guards and cameras notice you here"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "STAFF — a driver with keys"
 msgstr ""
@@ -3480,6 +3510,10 @@ msgid "Staff areas are staff only. Even if the door's open."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
+msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
 msgid "Stand in front of the camera by the roller door."
 msgstr ""
 
@@ -3764,10 +3798,6 @@ msgstr ""
 msgid "The '62 Château Fauxbourg"
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd
-msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
-msgstr ""
-
 #: scripts/levels/depot_level.gd
 msgid "The GPS tracker"
 msgstr ""
@@ -3807,6 +3837,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The camera's off. The guard isn't. Let him see you: his \"?\" fills, then he WARNS you and it turns red. Get out of his sight before the warning fills."
 msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
@@ -4142,6 +4176,10 @@ msgstr ""
 msgid "The yard guard's key ring"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "The yellow STAFF ONLY floor is right of the roller door as you walk in."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "There goes my high score."
 msgstr ""
@@ -4297,7 +4335,7 @@ msgid "Tutorial"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
+msgid "Tutorial complete! Next up: Advanced training, about 5 minutes of tapes and takedowns. Or leave from the pause menu."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4515,7 +4553,7 @@ msgid "Waiting for the host to start the heist"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump."
+msgid "Walk back out through the roller door, then hold {mask}."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -4718,6 +4756,10 @@ msgstr ""
 msgid "You're TIED UP — talk someone into untying you"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "You're UNMASKED: out here you're just a customer, and nobody minds. Now wander into the STAFF ONLY bay where the guard paces, and watch the HUD."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "You're coming with me."
 msgstr ""
@@ -4825,6 +4867,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "[{skip}] Skip this step"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "[{skip}] Start Advanced training now"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd

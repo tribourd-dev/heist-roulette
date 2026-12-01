@@ -28,29 +28,39 @@ const BOTS := {ROOK: "Rook", ACE: "Ace", MOUSE: "Mouse"}  # i18n-ignore (names)
 const PARK := Vector3(-4.5, 0.1, 3.0)
 const HINT_AFTER := 20.0
 const SKIP_AFTER := 60.0
-## The guard lesson (spec step 4): the first time the training guard gets this
-## suspicious, the prompt explains its "?" for GUARD_TIP_TIME seconds.
-const GUARD_TIP_AT := 0.3
-const GUARD_TIP_TIME := 6.0
+## Casing (part 1): a guard's or camera's meter this full while you trespass
+## unmasked counts as "noticed" (about 1 s for the pole camera, 2 s for the guard).
+const CASE_NOTICED := 0.25
+## Where the tied mannequin gets propped up for the body step: in front of the
+## west end of the training guard's rail (he sees it walking west, within about
+## 4 s), and out of the pole camera's range (13 m), which Rook has switched back
+## on by now: the lesson is the guard, not the camera.
+const BODY_SPOT := Vector3(-4.0, 0.0, -5.0)
 
 ## done: "event:a|b" (a heist event by a player), "started", "ended", "check:<name>", "wait:<s>".
 const PART1: Array[Dictionary] = [
-	{"id": "to_van", "prompt": "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump.",
-		"hint": "The van is right behind you.", "done": "check:in_van_zone"},
-	{"id": "start", "prompt": "Hold {interact} on the van's back doors to start the heist.",
-		"hint": "Look at the van's back doors and hold E.", "done": "started"},
+	{"id": "start", "prompt": "Hold {interact} on the van's back doors to start the heist. {move} to move, {sprint} to sprint, {jump} to jump.",
+		"hint": "The van is right behind you.", "done": "started"},
+	{"id": "case", "prompt": "You're UNMASKED: out here you're just a customer, and nobody minds. Now wander into the STAFF ONLY bay where the guard paces, and watch the HUD.",
+		"hint": "The yellow STAFF ONLY floor is right of the roller door as you walk in.", "done": "check:trespass_noticed"},
+	{"id": "mask", "prompt": "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up.",
+		"hint": "Walk back out through the roller door, then hold {mask}.", "done": "event:masked_up"},
 	{"id": "lockpicks", "prompt": "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock.",
 		"hint": "Follow the orange arrows to the office door.", "done": "event:door_picked|door_broken"},
 	{"id": "camera", "prompt": "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel.",
 		"hint": "The panel is on the office's back wall.", "done": "event:cameras_disabled"},
+	{"id": "sightline", "prompt": "The camera's off. The guard isn't. Let him see you: his \"?\" fills, then he WARNS you and it turns red. Get out of his sight before the warning fills.",
+		"hint": "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner.", "done": "check:warning_beaten"},
 	{"id": "vault", "prompt": "Swap the laptop for the drill and crack the mock vault.",
 		"hint": "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse.", "done": "event:vault_cracked"},
-	{"id": "bag", "prompt": "Carry a bag to the green zone behind the van. Loot slows you down.",
-		"hint": "Bags are in the vault. {drop} drops one if a guard is coming.", "done": "event:bag_secured"},
+	{"id": "bag", "prompt": "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count.",
+		"hint": "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming.", "done": "event:bag_secured", "args": "score_line"},
 	{"id": "take", "prompt": "Ace is holding a bag. Hold {take} on Ace to take it, then secure it.",
 		"hint": "Look at Ace and hold {take}.", "done": "event:bag_taken"},
 	{"id": "tie", "prompt": "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it.",
 		"hint": "Tying takes two people unless they're cowering in an alarm.", "done": "event:hostage_tied", "any": true},
+	{"id": "body", "prompt": "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Drag it ({take}) out of his sight before his warning fills.",
+		"hint": "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do.", "done": "check:body_hidden"},
 	{"id": "untie", "prompt": "Ace got tied up while nobody was looking! Hold {interact} on Ace to untie him.",
 		"hint": "Untying takes one person, 5 seconds.", "done": "check:ace_free"},
 	{"id": "alarm", "prompt": "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!",
@@ -94,8 +104,18 @@ var game: Node
 
 var _t := 0.0
 var _busy := false  # host: a bot script is running
-var _guard_tip_shown := false  # host: once per tutorial
+## Host: a guard warned during this step (sightline), and the mannequin was
+## dragged by a player during this step (body).
+var _warned_seen := false
+## Host, sightline step: every guard has been warning-free at some point this
+## step (a warning left over from before the step doesn't count).
+var _calm_in_step := false
+var _body_dragged := false
+## Synced: the tutorial is done and Advanced training is offered ({skip} starts it).
+var offer_advanced := false
+var _skip_was_down := false  # the skip key last frame (the offer wants a fresh press)
 var _ui: Label
+var _results: ResultsScreen  # the end-of-heist panel, while the tutorial talks over it
 
 
 ## Host: set up the tutorial in this session (practice warehouse, bots if solo).
@@ -110,7 +130,7 @@ static func start(game_node: Node, heist_node: Node) -> Tutorial:
 
 func _ready() -> void:
 	add_to_group("tutorial")
-	NetUtil.add_sync(self, [".:part", ".:step", ".:prompt_text", ".:hint_text", ".:can_skip", ".:finished"])
+	NetUtil.add_sync(self, [".:part", ".:step", ".:prompt_text", ".:hint_text", ".:can_skip", ".:finished", ".:offer_advanced"])
 	_build_ui()
 	if heist == null:
 		heist = get_tree().get_first_node_in_group("heist")
@@ -152,6 +172,10 @@ func is_solo() -> bool:
 func _setup_part(p: int) -> void:
 	part = p
 	finished = false
+	offer_advanced = false
+	# The score line (saboteur win plan) is taught in parts 1-2: the practice
+	# warehouse shows it like a real target. Part 3 is about masks and tapes.
+	heist.practice_score_line = p != 3
 	var roles := get_tree().get_first_node_in_group("roles")
 	if p == 3:
 		# Advanced training (#232): the warehouse as drawn, no bots, no saboteur.
@@ -194,7 +218,10 @@ func _enter(i: int) -> void:
 	step = i
 	_t = 0.0
 	var s := current()
-	prompt_text = s.get("prompt", "")
+	_warned_seen = false
+	_calm_in_step = false
+	_body_dragged = false
+	prompt_text = step_prompt()
 	hint_text = ""
 	can_skip = false
 	if s.is_empty():
@@ -218,8 +245,10 @@ func _advance() -> void:
 		print("[tutorial] finished")
 	else:
 		finished = true
-		prompt_text = I18n.pack("Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again.")
-		print("[tutorial] finished")
+		heist.practice_score_line = false  # Play again from here is free practice
+		offer_advanced = true  # the natural next step, right here (not only in the main menu)
+		prompt_text = I18n.pack("Tutorial complete! Next up: Advanced training, about 5 minutes of tapes and takedowns. Or leave from the pause menu.")
+		print("[tutorial] finished: advanced training offered")
 
 
 ## Every player: a part is finished. Saved to the profile, rewarded once (#153).
@@ -242,16 +271,51 @@ func skip_step() -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_skip() -> void:
-	if multiplayer.is_server() and can_skip:
+	if not multiplayer.is_server():
+		return
+	if offer_advanced:
+		start_advanced()
+	elif can_skip:
 		skip_step()
 
 
+## Host: the tutorial's done; go straight on to Advanced training (part 3) in
+## this session. The bots clock off: part 3 is about you.
+func start_advanced() -> void:
+	if not multiplayer.is_server() or not offer_advanced:
+		return
+	offer_advanced = false
+	for id: int in BOTS:
+		Network.bot_ids.erase(id)
+		Network.bot_names.erase(id)
+		var b := _bot(id)
+		if b != null:
+			b.get_parent().remove_child(b)
+			b.queue_free()
+	Network.tutorial_part = 3
+	print("[tutorial] on to advanced training")
+	heist.restart_heist()
+	_setup_part(3)
+
+
 func _on_event(kind: String, data: Dictionary) -> void:
+	if kind == "started" and offer_advanced and multiplayer.is_server():
+		offer_advanced = false  # played again instead: the offer's over (it's in the main menu)
 	if not multiplayer.is_server() or finished:
 		return
 	if kind == "started" and part == 3:
-		_unmask_everyone()  # Advanced training: casing, this part only (#232)
+		_unmask_everyone()  # Advanced training: casing (#232)
 		heist.office_door_open = true  # the lesson is masks and tapes, not lockpicks
+	if kind == "started" and part == 1:
+		_unmask_everyone()  # a real heist starts with casing, so the first lesson does too
+		var rec = heist.get_tape_recorder()
+		if rec != null:
+			rec.take_quietly()  # tapes are Advanced training's lesson, not this one
+	if kind == "masked_up" and part == 1 and not Network.is_bot(int(data.get("by", 0))):
+		if _on_masked_up(int(data.get("by", 0))):
+			return
+	if kind == "alarm_raised":
+		_warned_seen = false  # an alarm (called off below) isn't a beaten warning
 	# Too early an alarm in part 1 (or any in part 3): say so, then call it off so
 	# the lesson can go on.
 	if kind == "alarm_raised" and ((part == 1 and current().get("id", "") != "alarm") or part == 3):
@@ -283,13 +347,33 @@ func _on_event(kind: String, data: Dictionary) -> void:
 		_advance()
 
 
+## Host, part 1: player `by` masked up. Masked before the casing lesson: skip it.
+## True when handled (the step machine shouldn't look at the event again).
+func _on_masked_up(by: int) -> bool:
+	match current().get("id", ""):
+		"start", "case":
+			_enter(_index_of("lockpicks"))
+			_interject(I18n.pack("Masked already? Keen. Unmasked, a staff-only room only gets you noticed slowly. Masked, anyone who sees you calls it in fast."), 6.0)
+			return true
+		"mask":
+			var seen := _seen_now(by)
+			_advance()
+			if seen:
+				_interject(I18n.pack("Masked up in plain view? Bold. Next time, somewhere nobody's looking."), 4.0)
+			return true
+	return false
+
+
 func _calm_alarm() -> void:
 	var msg := I18n.pack("Spotted! In a real heist that starts the police timer. (Training: calling it off.)")
+	if heist.alarm_reason == heist.SNOOPING_ALARM_TEXT:  # unmasked in a staff-only spot: still a real alarm
+		msg = I18n.pack("Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)")
 	prompt_text = msg
 	await get_tree().create_timer(3.0).timeout
 	heist.cancel_alarm()
+	_warned_seen = false  # the warning that caused it doesn't count as beaten
 	if prompt_text == msg:  # not already replaced by the next step
-		prompt_text = current().get("prompt", "")
+		prompt_text = step_prompt()
 
 
 ## Host: show `text` in place of the step's prompt for a while, then put it back.
@@ -297,19 +381,171 @@ func _interject(text: String, seconds: float) -> void:
 	prompt_text = text
 	await get_tree().create_timer(seconds).timeout
 	if prompt_text == text:
-		prompt_text = current().get("prompt", "")
+		prompt_text = step_prompt()
 
 
-## Host: is a guard getting suspicious (its "?" filling) but not yet alarmed?
-func _guard_suspicious() -> bool:
+## The current step's prompt, packed for I18n.show() (the bag step shows the score line).
+func step_prompt() -> String:
+	var s := current()
+	var text: String = s.get("prompt", "")
+	if s.get("args", "") == "score_line":
+		return I18n.pack(text, [heist.money(heist.score_line())])
+	return text
+
+
+# --- Host: the part 1 checks (casing, sightlines, bodies) ------------------------------
+
+## Calm: below this suspicion a guard's warning can fade (Guard.WARN_HOLD).
+const CALM_BELOW := 0.5
+
+
+## Pure: the sightline lesson is learned. A guard warned during the step, and now
+## every guard has calmed down (no warning, suspicion under CALM_BELOW) with no
+## alarm (an alarm, even one called off, doesn't count). `guards`: [[suspicion, warning]].
+static func warning_beaten(warned: bool, guards: Array, alarm: bool) -> bool:
+	if not warned or alarm:
+		return false
+	for g: Array in guards:
+		if g[1] > 0.0 or g[0] >= CALM_BELOW:
+			return false
+	return true
+
+
+## Pure: the body lesson is learned. A player dragged the body during the step,
+## no guard can see it from anywhere on his beat, and every guard has calmed down.
+static func body_hidden(dragged: bool, in_view: bool, guards: Array) -> bool:
+	return dragged and not in_view and warning_beaten(true, guards, false)
+
+
+## Every awake guard's [suspicion, warning].
+func _guard_meters() -> Array:
+	var out := []
 	for g in heist.get_guards():
-		if is_instance_valid(g) and not g.alerted and g.suspicion >= GUARD_TIP_AT:
+		if is_instance_valid(g) and not g.is_out():
+			out.append([float(g.suspicion), float(g.warning)])
+	return out
+
+
+## The fullest meter among the watchers (awake guards, working cameras) that
+## can see player `p` right now: a meter filling on something else doesn't count.
+func _watcher_level_on(p: Node3D) -> float:
+	var top := 0.0
+	for g in heist.get_guards():
+		if is_instance_valid(g) and not g.is_out() and g.can_spot(p):
+			top = maxf(top, g.suspicion)
+	if heist.cameras_on:
+		for c in get_tree().get_nodes_in_group("security_cameras"):
+			if not c.is_jammed() and c.in_view(p):
+				top = maxf(top, c.suspicion)
+	return top
+
+
+## Casing: a player (not a bot) is unmasked in a staff-only spot and a guard or
+## camera has noticed them.
+func _trespass_noticed() -> bool:
+	for p in heist.get_players():
+		var id: int = p.name.to_int()
+		if not Network.is_bot(id) and heist.trespassing(id) and _watcher_level_on(p) >= CASE_NOTICED:
 			return true
+	return false
+
+
+## Can a guard or a working camera see player `id` right now?
+func _seen_now(id: int) -> bool:
+	var p: Node3D = heist.get_player(id)
+	if p == null:
+		return false
+	for g in heist.get_guards():
+		if is_instance_valid(g) and not g.is_out() and g.can_spot(p):
+			return true
+	if heist.cameras_on:
+		for c in get_tree().get_nodes_in_group("security_cameras"):
+			if not c.is_jammed() and c.in_view(p):
+				return true
+	return false
+
+
+## The practice warehouse's mannequin, or null.
+func _mannequin() -> Civilian:
+	for c in heist.get_civilians():
+		if is_instance_valid(c) and c.inert:
+			return c
+	return null
+
+
+## Body step: could any awake guard see the mannequin? Right now (his cone), or,
+## for the rail guard, from anywhere on his beat with a clear line and in range:
+## hidden means hidden, not "behind him for a moment".
+func _body_in_view(m: Civilian) -> bool:
+	var point := m.global_position + Vector3(0, 0.4, 0)
+	for g in heist.get_guards():
+		if not is_instance_valid(g) or g.is_out():
+			continue
+		if g.sees(point):
+			return true
+		if g.on_rail and _seen_from_rail(g, point):
+			return true
+	return false
+
+
+## Is `point` in range of, with a clear line to, some spot (every metre) on rail guard `g`'s beat?
+func _seen_from_rail(g: Node, point: Vector3) -> bool:
+	var wps: Array[Vector3] = g.waypoints
+	if wps.is_empty() or heist.level == null or not heist.level.is_inside_tree():
+		return false
+	var space: PhysicsDirectSpaceState3D = heist.level.get_world_3d().direct_space_state
+	for i in wps.size():
+		var a: Vector3 = wps[i]
+		var b: Vector3 = wps[(i + 1) % wps.size()]
+		var n := maxi(1, ceili(a.distance_to(b)))
+		for k in n + 1:
+			var eye := a.lerp(b, float(k) / n) + Vector3(0, 1.6, 0)
+			if eye.distance_to(point) > g.VIEW_RANGE:
+				continue
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, DoorSwing.SIGHT_MASK)).is_empty():
+				return true
+	return false
+
+
+## Host, every frame: the part 1 checks that need watching.
+func _step_checks(done: String) -> bool:
+	match done:
+		"check:trespass_noticed":
+			return _trespass_noticed()
+		"check:warning_beaten":
+			var meters := _guard_meters()
+			if meters.is_empty():
+				return true  # nobody awake to warn you (taken down): don't get stuck
+			if heist.is_alarm():
+				return false  # his warning filled: that's getting caught, not beating it
+			var warning := false
+			for g: Array in meters:
+				warning = warning or g[1] > 0.0
+			if not warning:
+				_calm_in_step = true
+			elif _calm_in_step:
+				_warned_seen = true  # a warning that started during this step
+			return warning_beaten(_warned_seen, meters, false)
+		"check:body_hidden":
+			var m := _mannequin()
+			if m == null or _guard_meters().is_empty():
+				return true  # nothing to hide, or nobody awake to find it: don't get stuck
+			var h = heist.get_hostages()
+			for dragger: int in h.drags:
+				if h.drags[dragger] == "civ:" + m.name and not Network.is_bot(dragger):
+					_body_dragged = true
+			return body_hidden(_body_dragged, _body_in_view(m), _guard_meters()) and not heist.is_alarm()
 	return false
 
 
 func _process(delta: float) -> void:
 	_draw_ui()
+	var skip_down := _skip_pressed()
+	var skip_new := skip_down and not _skip_was_down
+	_skip_was_down = skip_down
+	if multiplayer.is_server() and offer_advanced and skip_new:
+		start_advanced()  # a fresh press: holding it from before doesn't count
+		return
 	if not multiplayer.is_server() or finished or current().is_empty():
 		return
 	_t += delta
@@ -320,23 +556,18 @@ func _process(delta: float) -> void:
 	var done: String = s.done
 	if done.begins_with("wait:") and _t >= (2.0 if Network.dev_tutorial_run else done.substr(5).to_float()):
 		_advance()
-	elif done == "check:in_van_zone" and _a_player_in_van_zone():
-		_advance()
 	elif done == "check:ace_free" and not _is_tied(ACE) and _t > 0.5:
 		_advance()
-	if not _guard_tip_shown and _guard_suspicious():
-		_guard_tip_shown = true
-		_interject(I18n.pack("The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."), GUARD_TIP_TIME)
+	elif done.begins_with("check:") and _t > 0.5 and _step_checks(done):
+		_advance()
 	_bots_tick()
-	if can_skip and (Input.is_key_pressed(KEY_F2) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)):
+	if can_skip and _skip_pressed():
 		skip_step()
 
 
-func _a_player_in_van_zone() -> bool:
-	for p in heist.get_players():
-		if not Network.is_bot(p.name.to_int()) and heist.in_van_zone(p.global_position):
-			return true
-	return false
+## The host's skip key (F2, or the d-pad down) is held.
+func _skip_pressed() -> bool:
+	return Input.is_key_pressed(KEY_F2) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)
 
 
 func _is_tied(id: int) -> bool:
@@ -349,6 +580,11 @@ func _is_tied(id: int) -> bool:
 func _exit_tree() -> void:
 	Network.dev_tutorial = false  # a later session is a normal heist again
 	Network.tutorial_part = 1
+	if is_instance_valid(_results):
+		_results.set_note("")
+		_results.set_extra("")
+	if is_instance_valid(heist):
+		heist.practice_score_line = false
 	for id: int in BOTS:
 		Network.bot_ids.erase(id)
 		Network.bot_names.erase(id)
@@ -422,7 +658,7 @@ func heading() -> String:
 	return tr("TRAINING %d/2 — %s") % [part, I18n.show(prompt_text)]
 
 
-## Advanced training (#232): every player starts unmasked, like a customer.
+## Parts 1 and 3: every player starts unmasked, like a customer (bots stay masked).
 func _unmask_everyone() -> void:
 	var ids := PackedInt32Array()
 	for p in heist.get_players():
@@ -438,10 +674,22 @@ func _tape_the_unmasked() -> void:
 		heist.record_face(id)
 
 
-## What the bots do when a step starts (solo only).
+## What happens when a step starts (the bots' parts solo only).
 func _on_enter(id: String) -> void:
-	if id == "adv_tapes":
-		_tape_the_unmasked()
+	match id:
+		"adv_tapes":
+			_tape_the_unmasked()
+		"lockpicks":
+			heist.unmasked_ids = PackedInt32Array()  # skipped the mask step: masked now, or you can't act
+		"sightline":
+			heist.cameras_on = false  # the lesson is the guard (the camera step may have been skipped)
+		"body":
+			_prop_up_the_mannequin()
+		"untie":
+			_let_go_of_the_mannequin()
+		"alarm":
+			if not heist.haul_ok():
+				heist.practice_score_line = false  # the loot steps were skipped: don't fail on them
 	if Network.bot_ids.is_empty():
 		return
 	match id:
@@ -474,6 +722,29 @@ func _rook_sabotages() -> void:
 		_bot_drop(ROOK)
 	_put(ROOK, PARK + Vector3(-1.5, 0, 0))  # back outside, out of the guard's sight
 	_busy = false
+
+
+## Body step: the mannequin, tied (Mouse's knot, or Mouse's now if the tie step
+## was skipped), propped up at BODY_SPOT in the training guard's view.
+func _prop_up_the_mannequin() -> void:
+	var m := _mannequin()
+	if m == null:
+		return
+	_let_go_of_the_mannequin()
+	if m.cstate != Civilian.CState.TIED:
+		m.set_tied(true)
+	m.global_position = BODY_SPOT
+
+
+## Nobody drags the mannequin into the next step (hands free for untying Ace).
+func _let_go_of_the_mannequin() -> void:
+	var m := _mannequin()
+	var h = heist.get_hostages()
+	if m == null or h == null:
+		return
+	for dragger: int in h.drags.keys():
+		if h.drags[dragger] == "civ:" + m.name:
+			h.stop_drag(dragger)
 
 
 func _ace_carries_a_bag() -> void:
@@ -557,6 +828,34 @@ func _draw_ui() -> void:
 	var lines := PackedStringArray([heading()])
 	if hint_text != "":
 		lines.append(tr("Hint: %s") % I18n.show(hint_text))
-	if can_skip:
+	var results := _results_screen()
+	if results != null and results.visible:
+		# The end-of-heist panel covers the prompt: say it on the panel instead,
+		# with the next step as a button (the host's: it starts it for everyone).
+		_ui.visible = false
+		results.set_note(Glyphs.fill("\n".join(lines)))
+		results.set_extra(tr("Advanced training") if offer_advanced and multiplayer.is_server() else "")
+		return
+	_ui.visible = true
+	if results != null:
+		results.set_note("")
+		results.set_extra("")
+	if offer_advanced and multiplayer.is_server():  # the host's key, like the panel button
+		lines.append(tr("[{skip}] Start Advanced training now"))
+	elif can_skip:
 		lines.append(tr("[{skip}] Skip this step"))
 	_ui.text = Glyphs.fill("\n".join(lines))  # button names for the device in use
+
+
+## The results panel (found once, then cached), or null without one (tests).
+func _results_screen() -> ResultsScreen:
+	if _results == null or not is_instance_valid(_results):
+		_results = get_tree().get_first_node_in_group("results_screen") as ResultsScreen
+		if _results != null and not _results.extra_pressed.is_connected(_on_results_extra):
+			_results.extra_pressed.connect(_on_results_extra)
+	return _results
+
+
+func _on_results_extra() -> void:
+	if multiplayer.is_server():
+		start_advanced()

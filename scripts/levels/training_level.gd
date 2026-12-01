@@ -13,7 +13,7 @@ extends Level
 ##         | [panel]     |  (loot)     (hostages) |
 ##   z=-10 +---[door]----+  ~~ cage gate ~~ pallet|
 ##         |  mannequin    guard on its "rail"    |
-##         |  whiteboard            camera pole   |
+##         |  whiteboard     [STAFF ONLY]  pole   |
 ##   z=0   +-------------[ roller door ]----------+
 ##                         [green zone] [VAN]
 
@@ -120,6 +120,23 @@ func build_target() -> void:
 
 	for pos in [Vector3(0, 3.3, -6), Vector3(-8, 3.3, -15), Vector3(0, 3.0, 4)]:
 		_add_alarm_light(pos)
+
+	# The STAFF ONLY bay (tutorial part 1's casing step): the floor the guard paces
+	# and the pole camera watches, so trespassing unmasked gets noticed. Masked,
+	# it changes nothing. Placeholder art: yellow floor paint and a label.
+	var bay := AABB(Vector3(3, -1, -7), Vector3(9, 5, 5))  # x 3..12, z -7..-2
+	_add_restricted(bay)
+	var bc := bay.get_center()
+	_visual_box(self, Vector3(bc.x, 0.03, bc.z), Vector3(bay.size.x, 0.02, bay.size.z), Color(0.95, 0.8, 0.1, 0.22))
+	var staff := Label3D.new()
+	staff.name = "StaffOnlyLabel"
+	staff.text = "STAFF ONLY"
+	staff.font_size = 72
+	staff.outline_size = 10
+	staff.modulate = Color(1, 0.85, 0.2)
+	staff.position = _m(Vector3(7.5, 0.05, -3.0))
+	staff.rotation.x = deg_to_rad(-90)  # painted on the floor
+	add_child(staff)
 
 	# The training guard, pacing its rail across the middle of the floor.
 	# East half only, so the mannequin corner (west) is a safe place to practise.

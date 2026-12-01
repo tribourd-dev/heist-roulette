@@ -101,14 +101,18 @@ func test_training_has_a_tape_recorder() -> void:
 	assert_not_null(heist.get_tape_recorder(), "by the office panel")
 
 
-func test_parts_one_two_stay_masked() -> void:
+func test_part_one_cases_unmasked_part_two_masked() -> void:
 	tut.free()  # no Part 3 session listening
 	Network.tutorial_part = 1
 	var t2 := Tutorial.new()
 	t2.heist = heist
 	add_child_autofree(t2)
 	heist.start_heist()
-	assert_false(heist.is_unmasked(_id()), "parts 1-2: masked from the start, nothing to tape")
+	assert_true(heist.is_unmasked(_id()), "part 1 starts with casing, like a real heist")
+	assert_false(heist.is_taped(_id()), "the tapes are this part's lesson, not part 1's")
+	t2._setup_part(2)
+	heist.start_heist()
+	assert_false(heist.is_unmasked(_id()), "part 2 (the saboteur) starts masked")
 
 
 # --- Review fixes ---

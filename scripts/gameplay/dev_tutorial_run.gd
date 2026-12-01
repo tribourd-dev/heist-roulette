@@ -4,6 +4,12 @@ extends Node
 ## headless, by teleporting the host's player and calling the same host requests
 ## as player.gd. The Tutorial prints each step as it completes; this prints what
 ## it does. Coordinates assume the practice warehouse as drawn (seed 0).
+## With a window it also saves a screenshot of each new part 1 lesson to
+## .smoke/tutorial/ (the prompt and the HUD's warnings).
+
+## Outside, west of the roller door: the wall hides you (and a dragged body)
+## from the training guard wherever he is on his rail.
+const HIDE := Vector3(-9, 0.1, 2.0)
 
 var _tut: Tutorial
 var _heist: Node
@@ -29,13 +35,35 @@ func _run() -> void:
 	await _go(Vector3(0, 0.1, 5.4))
 	await _until("start")
 	_heist.request_interact("van")
+	await _until("case")
+	print("[dev-tutorial] casing: unmasked=%s score_line=%d" % [_heist.is_unmasked(_id()), _heist.score_line()])
+	await _go(Vector3(1.5, 0.1, -1.5))  # walked in: the public floor
+	_face(Vector3(7, 0, -5))
+	await _photo("1_case")
+	await _go(Vector3(6, 0.1, -3.0))  # into the STAFF ONLY bay, in the pole camera's view
+	_face(Vector3(10, 0, -5.5))
+	await _until("mask", 12.0)
+	print("[dev-tutorial] noticed while trespassing: trespassing=%s" % _heist.trespassing(_id()))
+	await _photo("2_trespass")
+	await _go(HIDE)  # back outside, round the corner
+	_heist.request_mask_up()
 	await _until("lockpicks")
 	await _use("lockpicks", "office_door", Vector3(-8, 0.1, -8.8))
 	await _until("camera")
 	await _use("laptop", "panel", Vector3(-8, 0.1, -18.5))
-	await _until("vault")
+	await _until("sightline")
+	_heist.request_drop()
+	var guard: Node3D = _heist.get_guards()[0]
+	await _go(_in_front_of(guard, 4.0))
+	_face(guard.global_position)
+	var warned := await _wait_for(func() -> bool: return guard.warning > 0.0, 10.0)
+	print("[dev-tutorial] the guard warned=%s (suspicion %.2f)" % [warned, guard.suspicion])
+	await _photo("3_sightline_warning")
+	await _go(HIDE)  # out the roller door and round the corner
+	await _until("vault", 15.0)
 	await _use("drill", "vault", Vector3(2, 0.1, -13.6))
 	await _until("bag")
+	await _photo("4_score_line")
 	_heist.request_drop()
 	await _go(Vector3(1, 0.1, -17.8))
 	_heist.request_interact("item:Vault0")
@@ -50,8 +78,21 @@ func _run() -> void:
 	var dummy: Civilian = _heist.get_civilians()[0]
 	await _go(dummy.global_position + Vector3(1.0, 0.1, 0))
 	_heist.get_hostages().request_action_start("grab_civ:" + dummy.name, 0)
-	await _until("untie", 12.0)
+	await _until("body", 12.0)
 	_heist.get_hostages().request_action_end()
+	# Mouse propped the tied mannequin up in front of the guard: wait for his
+	# warning, then drag it out of his sight.
+	var found := await _wait_for(func() -> bool: return guard.warning > 0.0, 12.0)
+	print("[dev-tutorial] the guard found the body: warned=%s" % found)
+	await _go(dummy.global_position + Vector3(-3.0, 0.1, 2.5))
+	_face(dummy.global_position)
+	await _photo("5_body")
+	await _go(dummy.global_position + Vector3(0.8, 0.1, 0))
+	_heist.request_take_target("civ:" + dummy.name)
+	print("[dev-tutorial] dragging=%s" % _heist.get_hostages().dragging(_id()))
+	await _drag_to(Vector3(-11, 0.1, -2.0), dummy)  # back to its corner, out of his range
+	await _until("untie", 12.0)
+	print("[dev-tutorial] body hidden at (%.1f, %.1f)" % [dummy.global_position.x, dummy.global_position.z])
 	var r := get_tree().get_first_node_in_group("restraints")
 	await _go(_heist.get_player(Tutorial.ACE).global_position + Vector3(1.0, 0, 0))
 	r.request_action_start("untie", Tutorial.ACE)
@@ -77,14 +118,19 @@ func _run() -> void:
 	_heist.request_interact("panel")
 	await _until("sab_alarm")
 	await _go(Vector3(7, 0.1, -4.5))  # in front of the camera on the pole
-	await _until("sab_clock", 10.0)
+	await _until("sab_clock", 25.0)  # the pole camera sweeps: it can take a while to see you
 	await _until("reveal_2", 20.0)
 	await _wait_for(func() -> bool: return _tut.finished, 15.0)
 	print("[dev-tutorial] done: finished=%s" % _tut.finished)
+	# Straight on to Advanced training, as the end of the tutorial offers.
+	print("[dev-tutorial] advanced training offered=%s" % _tut.offer_advanced)
+	await _photo("6_advanced_offer")
+	_tut.request_skip()
+	await _run_advanced("advanced done")
 
 
 ## Advanced training (#232): start unmasked, mask up, take the tapes, a takedown.
-func _run_advanced() -> void:
+func _run_advanced(label := "done") -> void:
 	await _go(Vector3(0, 0.1, 5.4))
 	await _until("adv_start")
 	_heist.request_interact("van")
@@ -100,7 +146,48 @@ func _run_advanced() -> void:
 	_heist.get_takedowns()._take_down(1, "guard:" + guard.name, true)
 	await _until("adv_done")
 	await _wait_for(func() -> bool: return _tut.finished, 15.0)
-	print("[dev-tutorial] done: finished=%s" % _tut.finished)
+	print("[dev-tutorial] %s: finished=%s" % [label, _tut.finished])
+
+
+func _id() -> int:
+	return _me.name.to_int()
+
+
+## A spot `dist` m in front of guard `g` (in his view), on the floor.
+func _in_front_of(g: Node3D, dist: float) -> Vector3:
+	var f := -g.global_basis.z
+	f.y = 0.0
+	var p := g.global_position + f.normalized() * dist
+	return Vector3(p.x, 0.1, p.z)
+
+
+## Drag `body` to `to` in short steps, letting it catch up (the drag breaks if
+## you get more than a few metres ahead).
+func _drag_to(to: Vector3, body: Node3D) -> void:
+	while _me.global_position.distance_to(to) > 0.3:
+		var step := (to - _me.global_position).limit_length(0.6)
+		await _go(_me.global_position + step)
+		await _wait_for(func() -> bool: return Vector2(body.global_position.x - _me.global_position.x,
+			body.global_position.z - _me.global_position.z).length() < 1.6, 1.0)
+
+
+## Turn the player to look at `point`.
+func _face(point: Vector3) -> void:
+	var to := point - _me.global_position
+	_me.rotation.y = atan2(-to.x, -to.z)
+
+
+## With a window: save what's on screen to .smoke/tutorial/LABEL.png. Headless: nothing.
+func _photo(label: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await _wait(1.2)  # let the HUD catch up (arcs gather at 10 Hz) and the body settle
+	await RenderingServer.frame_post_draw
+	var dir := ProjectSettings.globalize_path("res://.smoke/tutorial")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := "%s/%s.png" % [dir, label]
+	get_viewport().get_texture().get_image().save_png(path)
+	print("[dev-tutorial] screenshot %s" % path)
 
 
 func _use(tool_id: String, target: String, stand: Vector3) -> void:
