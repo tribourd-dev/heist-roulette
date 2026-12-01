@@ -173,6 +173,7 @@ var _guard_catch: GuardCatch  # guards grab, then cuff
 var _punches: Punches  # punching (#332)
 var _slip_trip: SlipTrip  # slip and trip (#337)
 var _lemons: LemonTools  # a lemon tool each run (#336)
+var _shouts: ShoutNoise  # shouting draws guards (#340)
 var _bonk: Bonk  # thrown things hit people (#335)
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
@@ -694,6 +695,10 @@ func get_slip_trip() -> SlipTrip:
 
 func get_lemons() -> LemonTools:
 	return _lemons
+
+
+func get_shouts() -> ShoutNoise:
+	return _shouts
 
 
 ## Is `npc` one of the assault's police officers (#226)? Punches only stagger them.
@@ -1465,6 +1470,8 @@ func reset_state() -> void:
 		_slip_trip.reset()
 	if _lemons:
 		_lemons.reset()
+	if _shouts:
+		_shouts.reset()
 	if _bonk:
 		_bonk.reset()
 	if _weapons:
@@ -1983,6 +1990,10 @@ func _build_shared() -> void:
 	_lemons.name = "LemonTools"
 	_lemons.heist = self
 	add_child(_lemons)
+	_shouts = ShoutNoise.new()  # shouting draws guards (#340)
+	_shouts.name = "ShoutNoise"
+	_shouts.heist = self
+	add_child(_shouts)
 	_bonk = Bonk.new()  # bonk and tumble (#335)
 	_bonk.name = "Bonk"
 	_bonk.heist = self

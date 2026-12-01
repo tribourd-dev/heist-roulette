@@ -32,6 +32,7 @@ const DEFAULTS := {
 	"fov": 80.0,
 	"camera_motion": 1.0,  # head bob, landing dip, sprint FOV (CameraFeel); 0 = off
 	"voice_mode": "push_to_talk",  # or "open_mic" (voice, #62)
+	"voice_draws_guards": true,  # host: a shout makes a noise guards hear (#340)
 	"ui_scale": 1.0,  # accessibility (#94): menus and HUD size
 	"colorblind": false,  # Palette's red-green safe colours
 	"hold_to_toggle": false,  # one press starts a "hold E/T", the next stops it

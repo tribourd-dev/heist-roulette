@@ -132,6 +132,7 @@ func _controls_tab() -> Control:
 func _voice_tab() -> Control:
 	var g := _grid("Voice")
 	_choice(g, "Talk", "voice_mode", ["push_to_talk", "open_mic"], [tr("Push to talk (V)"), tr("Open mic")])
+	_check(g, "Shouting draws guards (host)", "voice_draws_guards")  # #340
 	g.add_child(_label(""))
 	# Whether voice works here, and why not (VoiceRules.status_text): refreshed on open.
 	var status := _label("")

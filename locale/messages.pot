@@ -4180,6 +4180,10 @@ msgstr ""
 msgid "Shots fired!"
 msgstr ""
 
+#: scripts/ui/settings_menu.gd
+msgid "Shouting draws guards (host)"
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Signal jammer"
 msgstr ""
