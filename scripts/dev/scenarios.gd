@@ -13,7 +13,7 @@ const TO_OFFICE_DOOR: Array[Vector3] = [Vector3(0, 0, -1.5), Vector3(-4.5, 0, -1
 const DEFS := {
 	"new_game": {"timeout": 20.0, "about": "Main menu -> Host game -> spawned at the van in staging"},  # i18n-ignore
 	"movement": {"timeout": 40.0, "about": "Walk, sprint, crouch and jump speeds through WASD/Shift/C/Space"},  # i18n-ignore
-	"bank_stealth": {"timeout": 170.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
+	"bank_stealth": {"timeout": 400.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
 	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, stash a pistol by the van, smash the case by the back door, sprint the jewels to the van, a warning shot while the flooded engine starts, escape short, play again"},  # i18n-ignore
 	"crowd_read": {"timeout": 60.0, "about": "Casing unmasked in the bank hall: looking at a customer reads their temperament"},  # i18n-ignore
 	"temperament_tells": {"timeout": 70.0, "about": "Bank casing (#276), layout 2 (one customer of each temperament): the four stand in a row in the hall; each idles in its own way (calm coffee or standing, nervous head shakes and glances, bold leaning, nosy peering and turning to watch the unmasked player)"},  # i18n-ignore
@@ -215,11 +215,14 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 ## gold zone. Like a player watching it: let go, then press again as the needle
 ## crosses the middle of the gold. Returns whether `done` became true.
 ## `shot_label`: a screenshot the first time the gauge is up (#279).
-static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_label := "") -> bool:
+## `abort`: stop early (let go) when it says so, e.g. a hold arrow (#380).
+static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_label := "", abort := Callable()) -> bool:
 	r.press("interact")
 	var t := 0.0
 	var presses := 0
 	while t < max_s and not done.call():
+		if abort.is_valid() and abort.call():
+			break
 		await r.get_tree().physics_frame
 		t += r.get_physics_process_delta_time()
 		var me := r.player()
@@ -649,8 +652,33 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 	r.check("hall clear to run for the office door", true, await wait_clear(r, TO_OFFICE_DOOR, 90.0))
 	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
 	await r.aim_at(Vector3(-8, 1.3, -10))
-	var picked := await pick_lock(r, func() -> bool: return h.office_door_open, 20.0)
+	# Play it quietly (#380): an arrow while picking means a guard is walking at
+	# us, so let go, back off down the corridor, wait for the hall to clear and
+	# come back (the pins we set stay set).
+	var picked := false
+	var backed_off := 0
+	var arrow := [false]
+	for attempt in 3:
+		arrow[0] = false
+		picked = await pick_lock(r, func() -> bool: return h.office_door_open, 20.0, "",
+			func() -> bool:
+				var me := r.player()
+				arrow[0] = me != null and not (me.get("hold_cues") as Array).is_empty()
+				return arrow[0])
+		if picked or h.is_alarm() or not arrow[0]:
+			break  # open, caught, or the pick just ran out (not an arrow): no backing off
+		backed_off += 1
+		var away: Array = TO_OFFICE_DOOR.duplicate()
+		away.reverse()
+		await r.walk_to(Vector3(0, 0, -1.5), away.slice(1), 0.5, 10.0, true)
+		await wait_clear(r, TO_OFFICE_DOOR, 60.0)
+		await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
+		await r.aim_at(Vector3(-8, 1.3, -10))
+	r.note("backed off %d time(s) for a hold arrow" % backed_off)
 	r.check("office door picked open (hold E with lockpicks)", true, picked)
+	# The goal (#380), checked here so the long watch below can't time it out.
+	await r.wait(2.0)
+	r.check("the quiet run stayed quiet: no alarm through the office door (#380)", -1.0, seen.alarm, seen.alarm < 0.0)
 	r.check("no alarm after picking the lock", false, h.is_alarm())
 	await r.tap("drop")
 	r.check("G drops the lockpicks", "", h.carried_tool(id))
