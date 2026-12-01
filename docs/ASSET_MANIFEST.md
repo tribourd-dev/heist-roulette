@@ -360,3 +360,10 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `sfx_cart_roll` | The cart rolling (today silent) | loop | Heavy casters on marble, a little rattle of bars |
 | `sfx_cart_lurch` | A lurch when the pushers steer apart (`cart_lurched`; today `door_force`) | ≤ 0.8 s | A jolt, gold bars clanking against each other |
 
+## Slapstick sabotage (#341; placeholder particles and sounds today)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `vfx_confetti` | A rigged bag bursting (`bag_burst`; today Vfx's "confetti": pink squares) | ~1.5 s | Many colours of paper confetti and a few streamers, drifting down slowly |
+| `sfx_confetti_pop` | The burst (today `glass_smash`) | ≤ 0.6 s | A party-popper bang and a paper flutter |
+

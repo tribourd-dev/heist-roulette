@@ -153,7 +153,7 @@ func pickup_prompt() -> String:
 ## Its name, with "(lemon)" when it's tonight's lemon (#336).
 func display_name() -> String:
 	var lemons := get_tree().get_first_node_in_group("lemon_tools") if is_inside_tree() else null
-	if lemons != null and lemons.lemon == tool_id:
+	if lemons != null and lemons.sticker == tool_id:  # what the sticker says (#341: it can lie)
 		return tr("%s (lemon)") % Tools.name_of(tool_id)
 	return Tools.name_of(tool_id)
 

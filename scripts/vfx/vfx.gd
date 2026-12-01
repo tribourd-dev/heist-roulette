@@ -39,10 +39,12 @@ const EVENTS := {
 	# The Founder's Statue: sparks off whatever it clipped, dust where it lands.
 	"statue_clang": ["sparks", "by"],
 	"statue_crashed": ["dust", "by"],
+	"bag_burst": ["confetti", "bag"],  # a rigged bag (#341)
 }
 
 ## Effect look: amount, lifetime (s), colour, size (m), speed range, spread (deg), gravity.
 const LOOKS := {
+	"confetti": {"amount": 60, "life": 1.6, "color": Color(1.0, 0.45, 0.75), "size": 0.05, "speed": [2.0, 5.0], "spread": 160.0, "gravity": -3.0, "glow": false},
 	"sparks": {"amount": 40, "life": 0.6, "color": Color(1, 0.6, 0.2), "size": 0.03, "speed": [3.0, 6.0], "spread": 70.0, "gravity": -9.8, "glow": true},
 	"shards": {"amount": 30, "life": 1.2, "color": Color(0.75, 0.9, 1.0, 0.8), "size": 0.06, "speed": [2.0, 4.0], "spread": 180.0, "gravity": -9.8, "glow": false},
 	"glint": {"amount": 16, "life": 0.6, "color": Color(0.9, 0.97, 1.0), "size": 0.05, "speed": [0.6, 1.4], "spread": 180.0, "gravity": 0.0, "glow": true},

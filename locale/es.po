@@ -285,6 +285,10 @@ msgid "%s made the gold cart lurch %s times."
 msgstr ""
 
 #, c-format
+msgid "%s rigged a bag with confetti."
+msgstr ""
+
+#, c-format
 msgid "%s set off the alarm %s in."
 msgstr ""
 
@@ -325,6 +329,10 @@ msgid "%s steadied the statue for a friend."
 msgstr ""
 
 #, c-format
+msgid "%s swapped in a lemon."
+msgstr ""
+
+#, c-format
 msgid "%s tased %s people."
 msgstr ""
 
@@ -334,6 +342,10 @@ msgstr ""
 
 #, c-format
 msgid "%s threw %s loot bags."
+msgstr ""
+
+#, c-format
+msgid "%s threw a bag and it burst into confetti."
 msgstr ""
 
 #, c-format
@@ -2993,6 +3005,12 @@ msgstr "Restablecer controles"
 msgid "Resume"
 msgstr "Continuar"
 
+msgid "Rig a bag with confetti: hold T on a loot bag; whoever throws it is in for a surprise."
+msgstr ""
+
+msgid "Rig it with confetti (only you see this)"
+msgstr ""
+
 msgid "Right on the hat! I just got this hat!"
 msgstr ""
 
@@ -3375,6 +3393,12 @@ msgid "Sure. No problem. Up they go."
 msgstr ""
 
 msgid "Suspiciously Helpful"
+msgstr ""
+
+msgid "Swap in a lemon (only you see this)"
+msgstr ""
+
+msgid "Swap in a lemon: hold T on a tool on the rack (the sticker stays where it was)."
 msgstr ""
 
 msgid "Swap the laptop for the drill and crack the mock vault."

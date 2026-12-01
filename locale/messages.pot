@@ -354,6 +354,11 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s rigged a bag with confetti."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s set off the alarm %s in."
 msgstr ""
 
@@ -404,6 +409,11 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s swapped in a lemon."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s tased %s people."
 msgstr ""
 
@@ -415,6 +425,11 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s threw %s loot bags."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s threw a bag and it burst into confetti."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -3953,6 +3968,14 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Rig a bag with confetti: hold T on a loot bag; whoever throws it is in for a surprise."
+msgstr ""
+
+#: scripts/gameplay/slapstick_sabotage.gd
+msgid "Rig it with confetti (only you see this)"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Right on the hat! I just got this hat!"
 msgstr ""
@@ -4466,6 +4489,14 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "Suspiciously Helpful"
+msgstr ""
+
+#: scripts/gameplay/slapstick_sabotage.gd
+msgid "Swap in a lemon (only you see this)"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Swap in a lemon: hold T on a tool on the rack (the sticker stays where it was)."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
