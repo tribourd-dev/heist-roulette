@@ -318,7 +318,8 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 			listeners.append(n)
 	var target: Node3D = null
 	if not group:
-		target = get_node_or_null(target_path) as Node3D
+		# The talk box sends a path relative to the heist node; tests send absolute ones.
+		target = (get_node_or_null(target_path) if target_path.is_absolute() else heist.get_node_or_null(target_path)) as Node3D
 		if target == null or not target in talk_npcs() or _flat(target.global_position, sp.global_position) > DIRECT_RANGE:
 			TalkLog.out("drop say peer=%d reason=target %s" % [peer, str(target_path)])
 			return
