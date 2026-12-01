@@ -140,7 +140,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--perf=SECONDS` | Sample frame, process and physics times for that long and print average / p95 / worst (see `docs/qa/performance.md`) |
 | `--tutorial` | Host the solo tutorial: the practice warehouse with 3 bots (Rook, Ace, Mouse) |
 | `--dev-tutorial-run` | Play both tutorial parts headless and print each step (implies `--tutorial`) |
-| `--tutorial-part=N` | Start the tutorial at part N: `3` = Advanced training (masks, tapes, takedowns; #232). Implies `--tutorial`; with `--dev-tutorial-run` it plays that part |
+| `--tutorial-part=N` | Start the tutorial at part N: `3` = Advanced training (masks, tapes, takedowns; #232), `4` = Field training (planning, punches, phones, the knot, weapons, the negotiator, the police; #280). Implies `--tutorial`; with `--dev-tutorial-run` it plays that part |
 | `--seed=N` | (host) Layout seed: `0` = the original layout, odd = mirrored; otherwise random each heist |
 | `--night=ID\|none` | (host) Force tonight's bank night (`delivery`, `power_cut`, `party`, `fire_drill`) whatever the seed, or `none` for a plain night (`scripts/gameplay/bank_nights.gd`) |
 | `--difficulty=ID` | (host) Start on a tier: `easy`, `normal` or `hard` |

@@ -87,6 +87,12 @@ func _build_ui() -> void:
 	advanced_btn.tooltip_text = "Masks, tapes and takedowns, about 5 minutes"
 	advanced_btn.pressed.connect(start_advanced_training)
 	box.add_child(advanced_btn)
+	# Field training (#280): Part 4, the rest of the kit.
+	var field_btn := Button.new()
+	field_btn.text = "Field training"
+	field_btn.tooltip_text = "Planning, punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
+	field_btn.pressed.connect(start_field_training)
+	box.add_child(field_btn)
 
 	var host_btn := Button.new()
 	host_btn.text = "Host game"
@@ -162,6 +168,14 @@ func start_tutorial() -> void:
 ## Host a solo session that starts the warehouse at Part 3 (#232).
 func start_advanced_training() -> void:
 	Network.tutorial_part = 3
+	start_tutorial()
+	if not Network.dev_tutorial:
+		Network.tutorial_part = 1  # hosting failed: back to normal
+
+
+## Host a solo session that starts the warehouse at Part 4 (#280).
+func start_field_training() -> void:
+	Network.tutorial_part = 4
 	start_tutorial()
 	if not Network.dev_tutorial:
 		Network.tutorial_part = 1  # hosting failed: back to normal

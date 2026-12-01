@@ -22,7 +22,7 @@ func _build(id: String, layout_seed := 0) -> Level:
 func test_every_real_level_has_two_entries() -> void:
 	for id: String in REAL:
 		assert_gte(_build(id).police_entries().size(), 2, id)
-	assert_eq(_build("training").police_entries().size(), 0, "no assault in training")
+	assert_eq(_build("training").police_entries().size(), 2, "Field training (#280) brings them in from the street; the assault stays off in the other lessons (test_field_training)")
 
 
 func test_entries_are_far_from_the_van() -> void:

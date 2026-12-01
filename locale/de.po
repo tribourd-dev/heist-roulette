@@ -478,6 +478,9 @@ msgstr ""
 msgid "Agent of Chaos"
 msgstr "Agent des Chaos"
 
+msgid "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time."
+msgstr ""
+
 msgid "Along for the Ride"
 msgstr ""
 
@@ -1096,6 +1099,9 @@ msgstr "Effekte"
 msgid "Eject the tape — press {interact} when the needle is in the gold"
 msgstr ""
 
+msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
+msgstr ""
+
 msgid "Enjoy your visit. Quietly."
 msgstr ""
 
@@ -1163,6 +1169,10 @@ msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
 #, c-format
+msgid "FIELD TRAINING — %s"
+msgstr ""
+
+#, c-format
 msgid "FIRE DRILL — everyone's filing out: bare faces blend in anywhere, masks stand out (%d s)"
 msgstr ""
 
@@ -1180,6 +1190,15 @@ msgstr ""
 
 msgid "Field of view"
 msgstr "Sichtfeld"
+
+msgid "Field training"
+msgstr ""
+
+msgid "Field training complete! Leave from the pause menu, or play again."
+msgstr ""
+
+msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the van's east side. Hire the inside man (hold {interact})."
+msgstr ""
 
 msgid "Find the phone on a hostage."
 msgstr ""
@@ -2066,6 +2085,12 @@ msgstr ""
 msgid "Look at Ace and hold {take}."
 msgstr ""
 
+msgid "Look at the mannequin on the floor and hold {takedown}."
+msgstr ""
+
+msgid "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}."
+msgstr ""
+
 msgid "Lookout"
 msgstr ""
 
@@ -2499,6 +2524,12 @@ msgstr "Öffne zuerst den falschen LKW."
 msgid "Or drill the lock (loud), or bring the driver"
 msgstr "Oder bohre das Schloss auf (laut), oder bring den Fahrer"
 
+msgid "Out cold, one person can tie them. Miss the knot and they yelp."
+msgstr ""
+
+msgid "Out cold. Someone on every job carries a phone and will call the police: frisk the mannequin (hold {takedown})."
+msgstr ""
+
 msgid "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do."
 msgstr ""
 
@@ -2614,6 +2645,9 @@ msgstr ""
 
 msgid "Plain"
 msgstr "Schlicht"
+
+msgid "Planning, punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
+msgstr ""
 
 msgid "Play"
 msgstr "Spielen"
@@ -3252,6 +3286,9 @@ msgstr "Nimm einem Teammitglied etwas aus der Hand."
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
 msgstr ""
 
+msgid "Take the pistol from the van's rack. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
+msgstr ""
+
 msgid "Take the security tapes"
 msgstr ""
 
@@ -3314,6 +3351,9 @@ msgid "That's enough chit-chat for one shift."
 msgstr ""
 
 msgid "That's exactly what someone up to something would say."
+msgstr ""
+
+msgid "That's field training: the planning board, punches, phones, the knot, weapons, the negotiator and the police. Good luck out there."
 msgstr ""
 
 msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
@@ -3507,6 +3547,9 @@ msgstr "Der Host hat uns abgewiesen (%s)"
 msgid "The house always wins. Tonight it's short-staffed."
 msgstr ""
 
+msgid "The inside man opens the office for you on a real job. Start the heist at the van."
+msgstr ""
+
 #, c-format
 msgid "The job: %s"
 msgstr "Der Auftrag: %s"
@@ -3548,6 +3591,9 @@ msgstr "Der Geschäftsführer hat den Panikknopf gedrückt!"
 msgid "The manager's ledger"
 msgstr "Das Kassenbuch des Filialleiters"
 
+msgid "The mannequin stands by the whiteboard, left as you walk in."
+msgstr ""
+
 msgid "The marked crate"
 msgstr "Die markierte Kiste"
 
@@ -3574,6 +3620,9 @@ msgstr ""
 
 msgid "The panel is on the office's back wall."
 msgstr "Das Panel ist an der Rückwand des Büros."
+
+msgid "The pistol hangs on the rack by the van. Aim at the guard within 8 m and hold {takedown}."
+msgstr ""
 
 msgid "The pit boss hit the panic button!"
 msgstr "Der Pit Boss hat den Panikknopf gedrückt!"
@@ -3628,6 +3677,9 @@ msgstr "Der Kassierer hat den Panikknopf gedrückt!"
 msgid "The tiara"
 msgstr "Das Diadem"
 
+msgid "The training alarm went off!"
+msgstr ""
+
 msgid "The training guard has his back to you. Sneak up behind him and take him down ({takedown})."
 msgstr "Die Trainingswache dreht dir den Rücken zu. Schleich dich von hinten an und schalte sie aus ({takedown})."
 
@@ -3635,6 +3687,9 @@ msgid "The training heist, solo with bot crewmates (about 10 minutes)"
 msgstr "Der Trainingscoup, allein mit Bot-Crewmitgliedern (etwa 10 Minuten)"
 
 msgid "The turnstile wants my card. Every single time. Like it's never met me."
+msgstr ""
+
+msgid "The van is out front. Hold {interact} on its back doors."
 msgstr ""
 
 msgid "The van is right behind you."
@@ -3744,6 +3799,9 @@ msgstr "Wirf einen Sack dorthin, wo er nicht gesichert wird."
 msgid "Tiara"
 msgstr ""
 
+msgid "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold."
+msgstr ""
+
 msgid "Tie them up"
 msgstr "Fesseln"
 
@@ -3757,6 +3815,9 @@ msgid "Tie up 3 people in one heist."
 msgstr "Fessle 3 Leute in einem Coup."
 
 msgid "Till"
+msgstr ""
+
+msgid "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave."
 msgstr ""
 
 msgid "Too noisy! You lost the click"
@@ -3977,6 +4038,9 @@ msgid "Waiting for the host to start the heist"
 msgstr "Warte, bis der Host den Coup startet"
 
 msgid "Walk back out through the roller door, then hold {mask}."
+msgstr ""
+
+msgid "Walk round the van to its right side: three signs. Each hire costs a share of the take."
 msgstr ""
 
 msgid "Walk with me."

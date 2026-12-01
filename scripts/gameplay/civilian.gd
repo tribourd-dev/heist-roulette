@@ -442,8 +442,9 @@ func frisk() -> bool:
 
 
 ## Can the crew search them? (Held, tied or out cold, and not searched yet.)
+## The training mannequin only when Field training gave it a phone (#280).
 func can_frisk() -> bool:
-	return not frisked and not inert and (is_restrained() or is_out())
+	return not frisked and (not inert or has_phone) and (is_restrained() or is_out())
 
 
 ## Host: released to the police (#204). They walk out of the level: hidden,

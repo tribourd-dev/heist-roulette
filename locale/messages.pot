@@ -612,6 +612,10 @@ msgstr ""
 msgid "Agent of Chaos"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Along for the Ride"
 msgstr ""
@@ -1439,6 +1443,10 @@ msgstr ""
 msgid "Eject the tape — press {interact} when the needle is in the gold"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Enjoy your visit. Quietly."
 msgstr ""
@@ -1526,6 +1534,11 @@ msgstr ""
 msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+#, c-format
+msgid "FIELD TRAINING — %s"
+msgstr ""
+
 #: scripts/gameplay/nights/night_fire_drill.gd
 #, c-format
 msgid "FIRE DRILL — everyone's filing out: bare faces blend in anywhere, masks stand out (%d s)"
@@ -1549,6 +1562,18 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Field of view"
+msgstr ""
+
+#: scripts/ui/main_menu.gd
+msgid "Field training"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Field training complete! Leave from the pause menu, or play again."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the van's east side. Hire the inside man (hold {interact})."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2726,6 +2751,14 @@ msgstr ""
 msgid "Look at Ace and hold {take}."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Look at the mannequin on the floor and hold {takedown}."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Lookout"
 msgstr ""
@@ -3303,6 +3336,14 @@ msgid "Or drill the lock (loud), or bring the driver"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
+msgid "Out cold, one person can tie them. Miss the knot and they yelp."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Out cold. Someone on every job carries a phone and will call the police: frisk the mannequin (hold {takedown})."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
 msgid "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do."
 msgstr ""
 
@@ -3453,6 +3494,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Plain"
+msgstr ""
+
+#: scripts/ui/main_menu.gd
+msgid "Planning, punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -4303,6 +4348,10 @@ msgstr ""
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Take the pistol from the van's rack. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
+msgstr ""
+
 #: scripts/gameplay/obstacles/tape_recorder.gd
 msgid "Take the security tapes"
 msgstr ""
@@ -4386,6 +4435,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "That's exactly what someone up to something would say."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "That's field training: the planning board, punches, phones, the knot, weapons, the negotiator and the police. Good luck out there."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -4639,6 +4692,10 @@ msgstr ""
 msgid "The house always wins. Tonight it's short-staffed."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "The inside man opens the office for you on a real job. Start the heist at the van."
+msgstr ""
+
 #: scripts/gameplay/progression.gd
 #, c-format
 msgid "The job: %s"
@@ -4693,6 +4750,10 @@ msgstr ""
 msgid "The manager's ledger"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "The mannequin stands by the whiteboard, left as you walk in."
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "The marked crate"
 msgstr ""
@@ -4727,6 +4788,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The panel is on the office's back wall."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The pistol hangs on the rack by the van. Aim at the guard within 8 m and hold {takedown}."
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -4800,6 +4865,10 @@ msgid "The tiara"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
+msgid "The training alarm went off!"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
 msgid "The training guard has his back to you. Sneak up behind him and take him down ({takedown})."
 msgstr ""
 
@@ -4809,6 +4878,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The turnstile wants my card. Every single time. Like it's never met me."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The van is out front. Hold {interact} on its back doors."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -4953,6 +5026,10 @@ msgstr ""
 msgid "Tiara"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold."
+msgstr ""
+
 #: scripts/gameplay/hostages.gd
 msgid "Tie them up"
 msgstr ""
@@ -4971,6 +5048,10 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "Till"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave."
 msgstr ""
 
 #: scripts/gameplay/safe_ear.gd
@@ -5267,6 +5348,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Walk back out through the roller door, then hold {mask}."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Walk round the van to its right side: three signs. Each hire costs a share of the take."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd

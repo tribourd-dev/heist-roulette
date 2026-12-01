@@ -107,7 +107,8 @@ const EVENTS := {
 	"safe_opened_by_keyholder": {"sound": "safe_open", "at": "by"},
 	"smoke_used": {"sound": "smoke_hiss", "at": "by"},
 	"takedown": {"sound": "takedown_thud", "at": "by"},
-	"punched": {"sound": "", "at": "by"},  # #332: by result, see punch_entry()
+	"punched": {"sound": "", "at": "by"},
+	"hire_changed": {"sound": "", "at": ""},  # #280: the sign's own click is enough  # #332: by result, see punch_entry()
 	"demand_made": {"sound": "phone_ring", "at": ""},
 	"demand_failed": {"sound": "", "at": ""},
 	"hostage_released": {"sound": "untie", "at": "by"},

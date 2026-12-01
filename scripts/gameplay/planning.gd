@@ -51,7 +51,7 @@ func _ready() -> void:
 
 ## Is there a planning board on this target?
 func enabled() -> bool:
-	return heist != null and heist.level_id != "training"
+	return heist != null and (heist.level_id != "training" or heist.get("training_extras") == true)  # Field training (#280)
 
 
 ## Can `id` be hired here? (The depot has no office door for an inside man.)
@@ -121,6 +121,7 @@ func toggle(id: String) -> void:
 		next.append(id)
 	hires = next
 	_hired_level = heist.level_id
+	heist.heist_event.emit("hire_changed", {"by": 1, "id": id, "hired": id in next})  # the host hires (#280: the tutorial listens)
 
 
 # --- Interaction provider (E on a sign) ---------------------------------------------------

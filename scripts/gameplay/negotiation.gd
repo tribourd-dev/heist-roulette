@@ -51,7 +51,7 @@ func reset() -> void:
 
 ## Is there a negotiator here? (Not in the training warehouse.)
 func enabled() -> bool:
-	return heist != null and heist.level_id != "training"
+	return heist != null and (heist.level_id != "training" or heist.get("training_extras") == true)  # Field training (#280)
 
 
 ## Is `pos` outside, where a released hostage walks to the police?
