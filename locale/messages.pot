@@ -3820,6 +3820,10 @@ msgstr ""
 msgid "Security! Over here!"
 msgstr ""
 
+#: scripts/gameplay/player.gd
+msgid "Seeing stars…"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Send anonymous heist stats"
 msgstr ""
@@ -5897,6 +5901,10 @@ msgstr ""
 
 #: scripts/ui/hud_declutter.gd
 msgid "{drop} drop"
+msgstr ""
+
+#: scripts/ui/hud_declutter.gd
+msgid "{fire} punch"
 msgstr ""
 
 #: scripts/ui/hud_declutter.gd

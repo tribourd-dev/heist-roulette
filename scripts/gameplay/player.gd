@@ -435,6 +435,60 @@ func body_state() -> Dictionary:
 
 ## Seconds left of our own punch swing (#332), for body_state().
 var _punching_left := 0.0
+## Something punchable is in reach under the crosshair (#332): the HUD's hint.
+var punch_hint := false
+var _right_next := true  # punches alternate mitts
+
+
+## Pure (#332): may a player punch? Empty hands (no bag, tool, drag or grab),
+## no weapon (LMB fires it), free (not caught, tied, held or punched), masked.
+static func can_punch(hands_empty: bool, weapon: bool, free_now: bool, masked: bool) -> bool:
+	return hands_empty and not weapon and free_now and masked
+
+
+## Pure (#332): the speed cap while staggered: a stumble at half walking pace.
+static func punch_speed_cap(staggered: bool, speed: float) -> float:
+	return minf(speed, WALK_SPEED * 0.5) if staggered else speed
+
+
+## Hands free for a punch: nothing carried, nobody dragged or grabbed.
+func _hands_empty() -> bool:
+	var id := name.to_int()
+	if _heist == null or _heist.carried_item(id) != null:
+		return false
+	var hs = _heist.get_hostages() if _heist.has_method("get_hostages") else null
+	if hs != null and hs.dragging(id) != "":
+		return false
+	return _restraints == null or not id in _restraints.held_by.values()
+
+
+## A press of LMB / RT (`pressed`, a just-pressed edge: no hold latches touched).
+## Returns whether a punch was thrown. The host decides what it hits.
+func _try_punch(pressed: bool) -> bool:
+	if not pressed or _heist == null or not _heist.has_method("get_punches") or _heist.get_punches() == null:
+		return false
+	var id := name.to_int()
+	if not can_punch(_hands_empty(), _weapon_in_hand(), _heist.can_act(id), not _heist.is_unmasked(id)):
+		return false
+	_punching_left = ToonBody.PUNCH_TIME
+	var hands = _held_view.hands if _held_view != null else null
+	if hands != null and hands.has_method("punch"):
+		hands.punch(_right_next)
+	_right_next = not _right_next
+	_heist.get_punches().request_punch.rpc_id(1, -_camera.global_basis.z)
+	return true
+
+
+## Knocked out (#332): the view tips onto its side, then rights itself.
+func _ko_tilt(delta: float, knocked: bool) -> void:
+	var goal := deg_to_rad(80.0) if knocked else 0.0
+	_head.rotation.z = lerp_angle(_head.rotation.z, goal, 1.0 - exp(-6.0 * delta))
+	if absf(_head.rotation.z) < 0.001:
+		_head.rotation.z = 0.0
+
+
+func _publish_hint(on: bool) -> void:
+	punch_hint = on
 
 
 func _is_dragged(id: int) -> bool:
@@ -650,7 +704,9 @@ func _physics_process(delta: float) -> void:
 	var held := _is_held(id)
 	var tied := _is_tied(id)
 	var nabbed: bool = _heist != null and _heist.has_method("is_nabbed") and _heist.is_nabbed(id)  # a guard's grip
-	var free := not (caught or held or tied or nabbed)
+	var knocked := _punch_state("is_knocked_out", id)  # punched (#332): flat for a moment
+	var staggered := _punch_state("is_staggered", id)  # punched (#332): wobbling, no actions
+	var free := not (caught or held or tied or nabbed or knocked)
 	# Loot slows you and blocks sprint/jump; drop (G) and throw (Q) work on anything you hold.
 	var carrying: bool = _heist != null and _heist.carrying_heavy(id)
 	var holding: bool = _heist != null and _heist.carried_item(id) != null
@@ -680,7 +736,7 @@ func _physics_process(delta: float) -> void:
 	if not weapon or not controls_active:
 		_unlatch("aim")
 	aiming = controls_active and weapon and _held("aim")
-	var sprinting := controls_active and not carrying and not aiming and Input.is_action_pressed("sprint") and input != Vector2.ZERO
+	var sprinting := controls_active and not carrying and not aiming and not staggered and Input.is_action_pressed("sprint") and input != Vector2.ZERO
 	if sprinting:
 		crouching = false
 	var speed := WALK_SPEED
@@ -695,6 +751,7 @@ func _physics_process(delta: float) -> void:
 		speed = minf(speed, WALK_SPEED * ADS_SPEED)
 	if waddle:
 		speed = CUFF_WADDLE
+	speed = punch_speed_cap(staggered, speed)
 	var dir := transform.basis * Vector3(input.x, 0.0, input.y)
 	var accel := ACCEL
 	if carrying:
@@ -751,6 +808,15 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 	_publish()
 
+	_punching_left = maxf(0.0, _punching_left - delta)
+	_ko_tilt(delta, knocked)
+	if staggered or knocked:
+		_try_punch(false)
+		_update_interaction(delta, false)
+		interact_prompt = tr("Seeing stars…")
+		_publish_hint(false)
+		return
+	_try_punch(controls_active and Input.is_action_just_pressed("fire"))
 	_update_interaction(delta, controls_active)
 	if _take_prompt != "":  # shown alongside any E prompt
 		interact_prompt = _take_prompt if interact_prompt == "" else interact_prompt + "\n" + _take_prompt
@@ -868,6 +934,9 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 
 	_update_take(delta, target)
 	_update_takedown(target)
+	var id_now := name.to_int()
+	var person := target.begins_with("guard:") or target.begins_with("civ:") or target.begins_with("player:")
+	_publish_hint(person and can_punch(_hands_empty(), _weapon_in_hand(), _heist.can_act(id_now), not _heist.is_unmasked(id_now)))
 
 	var providers := order_providers(get_tree().get_nodes_in_group("interaction_providers"))
 	var answers: Array[Dictionary] = []

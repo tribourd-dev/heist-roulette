@@ -2888,6 +2888,9 @@ msgstr ""
 msgid "Security! Over here!"
 msgstr "Sécurité ! Par ici !"
 
+msgid "Seeing stars…"
+msgstr ""
+
 msgid "Send anonymous heist stats"
 msgstr "Envoyer des statistiques de casse anonymes"
 
@@ -4441,6 +4444,9 @@ msgid "{crouch} crouch"
 msgstr ""
 
 msgid "{drop} drop"
+msgstr ""
+
+msgid "{fire} punch"
 msgstr ""
 
 msgid "{interact} use"

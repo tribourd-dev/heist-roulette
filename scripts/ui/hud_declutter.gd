@@ -14,6 +14,7 @@ const MAX_HINTS := 3
 const HINTS := {
 	"drop": {"text": "{drop} drop"},
 	"throw": {"text": "{throw} throw"},
+	"fire": {"text": "{fire} punch"},  # #332: only with something punchable in reach
 	"interact": {"text": "{interact} use"},
 	"ui_cancel": {"text": "{pause} pause"},  # staging only, so it ranks high there
 	"crouch": {"text": "{crouch} crouch"},
@@ -24,7 +25,7 @@ const HINTS := {
 static var used := {}
 
 
-## Pure (tested): the actions to hint for `ctx` ({holding: bool, staging: bool})
+## Pure (tested): the actions to hint for `ctx` ({holding, staging, punchable: bool})
 ## given the `used_actions` already pressed. Drop and throw only while holding
 ## something; pause only in staging.
 static func hints(ctx: Dictionary, used_actions: Dictionary) -> Array[String]:
@@ -35,6 +36,8 @@ static func hints(ctx: Dictionary, used_actions: Dictionary) -> Array[String]:
 		if action in ["drop", "throw"] and not ctx.get("holding", false):
 			continue
 		if action == "ui_cancel" and not ctx.get("staging", false):
+			continue
+		if action == "fire" and not ctx.get("punchable", false):
 			continue
 		out.append(action)
 		if out.size() == MAX_HINTS:
