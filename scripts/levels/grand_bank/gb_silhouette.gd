@@ -65,7 +65,7 @@ const ARCH_SPRING := 4.0
 ## The vault humps: rise 1.0 (0.75 for the Long Room's narrower span), walkable.
 const HUMPS := [
 	{"id": "LongRoom", "rect": Rect2(-26.8, -22, 5.6, 8), "y": 7.4, "rise": 0.75, "hole": Rect2()},
-	{"id": "Boardroom", "rect": Rect2(-20, -15, 8, 8), "y": 11.1, "rise": 1.0, "hole": Rect2(-17, -11, 2, 2)},
+	{"id": "Boardroom", "rect": Rect2(-20, -15, 8, 8), "y": 11.1, "rise": 1.0, "hole": Rect2(-17, -11, 2, 2)},  # i18n-ignore (node names)
 ]
 ## Parapets raised where a hump's crown comes within a jump of their top (a jump
 ## peaks 0.9 m up): [from, to (x, z), floor y]. Each stands 2.1 m over its floor.
@@ -215,7 +215,7 @@ static func _dome_inside(lvl: Level, top: Vector3) -> void:
 		var a0 := TAU * i / 16.0
 		var a1 := TAU * (i + 1) / 16.0
 		oculus.tri(oc, oc + Vector3(cos(a0), 0, sin(a0)) * LANTERN_R, oc + Vector3(cos(a1), 0, sin(a1)) * LANTERN_R, Vector3.DOWN)
-	_emit(lvl, "Oculus", oculus, Arch.mat(Color(1.0, 0.97, 0.88), 0.2, 0.0, 2.0), 3)
+	_emit(lvl, "Oculus", oculus, Arch.mat(Color(1.0, 0.97, 0.88), 0.2, 0.0, 2.0), 3)  # i18n-ignore (node names)
 
 
 static func _dp(c: Vector3, r: float, h: float, a: float, p: float) -> Vector3:
@@ -247,7 +247,7 @@ static func _pavilion(lvl: Level) -> void:
 	# entablature across the giant order.
 	var frieze := Arch.buf(lvl)
 	frieze.box(Vector3(0, Storey.y(2) - 0.25, 3.35), Vector3(16.6, 0.5, 0.5))
-	_emit(lvl, "Frieze", frieze, Arch.mat(C_STONE, 0.7), 1)
+	_emit(lvl, "Frieze", frieze, Arch.mat(C_STONE, 0.7), 1)  # i18n-ignore (node names)
 	var dome := Arch.buf(lvl)
 	dome.dome(base + Vector3(0, PAV_DRUM_H, 0), PAV_R, PAV_DOME_H, 16, 5)
 	_emit(lvl, "PavilionDome", dome, Arch.mat(C_DOME, 0.55, 0.3), 3)
@@ -270,7 +270,7 @@ static func _attic(lvl: Level) -> void:
 	stone.box(Vector3(0, Storey.y(3) - 0.2, face + 0.25), Vector3(17.2, 0.4, 0.5))
 	stone.box(Vector3(0, Storey.y(3) - 0.5, face + 0.12), Vector3(16.8, 0.2, 0.24))
 	_balusters(stone, panel, Vector2(-8, face), Vector2(8, face), Vector3(0, 0, 1), Storey.y(3))
-	_emit(lvl, "Attic", stone, Arch.mat(C_STONE, 0.7), 2)
+	_emit(lvl, "Attic", stone, Arch.mat(C_STONE, 0.7), 2)  # i18n-ignore (node names)
 	_emit(lvl, "AtticNiches", panel, Arch.mat(C_BLIND, 0.9), 2)
 
 
@@ -559,7 +559,7 @@ static func _barrel(lvl: Level, h: Dictionary) -> void:
 			sec.append(Vector2(x0, y + h0))
 		for s in spans:
 			_prism(lvl, buf, sec, s)
-	_emit(lvl, "Vault" + str(h.id), buf, Arch.mat(C_LEAD, 0.6), Storey.of(y))
+	_emit(lvl, "Vault" + str(h.id), buf, Arch.mat(C_LEAD, 0.6), Storey.of(y))  # i18n-ignore (node names)
 
 
 ## A convex prism: the section `sec` (x, y points) run along z over `span`.
@@ -712,7 +712,7 @@ static func _columns(lvl: Level) -> void:
 		var d := Vector3(e.x - a.x, 0, e.y - a.y).normalized()
 		ent.box(Vector3((a.x + e.x) / 2.0, COLUMN_H + 0.25, (a.y + e.y) / 2.0), Vector3(a.distance_to(e) + 0.1, 0.5, 0.9),
 			Basis(d, Vector3.UP, d.cross(Vector3.UP)))
-	_emit(lvl, "Entablature", ent, Arch.mat(C_STONE, 0.5), 1)
+	_emit(lvl, "Entablature", ent, Arch.mat(C_STONE, 0.5), 1)  # i18n-ignore (node names)
 
 
 ## The screen wall's blind arches (a darker panel with a round head, a frame
