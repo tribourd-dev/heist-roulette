@@ -4,6 +4,8 @@
 #   .smoke/reports/<scenario>.json  (+ .log)
 # Usage: tools/playtest.sh [scenario ...]     default: every scenario
 #        PLAYTEST_ARGS="--difficulty=hard" tools/playtest.sh bank_heist
+#        PLAYTEST_SEEDS="0 1 2 3 4" tools/playtest.sh bank_grab   each scenario on each
+#            layout seed (reports <scenario>@<seed>.json), and a pass rate per scenario (#380)
 # Prints PASS/FAIL per scenario and "PLAYTEST PASSED" or "PLAYTEST FAILED".
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,14 +22,25 @@ EXTRA=(--seed=0 --saboteur=none --night=none ${PLAYTEST_ARGS:-})
 port="$(check_port 10)"  # this checkout's own block, so parallel worktrees don't clash
 pids=()
 dogs=()
+# Runs: "scenario" (its usual layout), or "scenario@seed" with PLAYTEST_SEEDS.
+RUNS=()
 for s in "${SCEN[@]}"; do
-	rm -f "$OUT/$s.json"
+	if [ -n "${PLAYTEST_SEEDS:-}" ]; then
+		for sd in $PLAYTEST_SEEDS; do RUNS+=("$s@$sd"); done
+	else
+		RUNS+=("$s")
+	fi
+done
+for run in "${RUNS[@]}"; do
+	s="${run%@*}"
+	rm -f "$OUT/$run.json"
 	# Per-scenario layout: crowd_read needs a non-calm customer (seed 3: nervous);
 	# npc_life needs NPC-to-NPC chats, which seed 0 turns off (seed 12: the bank guards meet).
 	more=()
 	case "$s" in crowd_read) more=(--seed=3) ;; npc_life) more=(--seed=12) ;; temperament_tells) more=(--seed=2) ;; esac
-	"$G" --headless --path "$ROOT" -- --scenario="$s" --report="$OUT/$s.json" \
-		--port=$port --profile="playtest_$s" "${EXTRA[@]}" "${more[@]}" > "$OUT/$s.log" 2>&1 &
+	if [ "$run" != "$s" ]; then more=(--seed="${run#*@}"); fi  # PLAYTEST_SEEDS: this run's layout
+	"$G" --headless --path "$ROOT" -- --scenario="$s" --report="$OUT/$run.json" \
+		--port=$port --profile="playtest_${run/@/_}" "${EXTRA[@]}" "${more[@]}" > "$OUT/$run.log" 2>&1 &
 	pid=$!
 	pids+=("$pid")
 	# Watchdog: Git Bash's `timeout` doesn't stop Godot, so kill it ourselves.
@@ -40,9 +53,12 @@ for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null; done
 for d in "${dogs[@]}"; do kill "$d" 2>/dev/null; done
 
 fail=0
-for s in "${SCEN[@]}"; do
-	if [ -f "$OUT/$s.json" ]; then
-		line="$("$(python_bin)" - "$OUT/$s.json" <<'PY'
+declare -A passed=()
+declare -A ran=()
+for run in "${RUNS[@]}"; do
+	s="${run%@*}"
+	if [ -f "$OUT/$run.json" ]; then
+		line="$("$(python_bin)" - "$OUT/$run.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1], encoding="utf-8"))
 bad = [c["check"] for c in r["checks"] if not c["pass"]]
@@ -51,9 +67,14 @@ print("%s %s (%d checks, %d errors, %.0f s)%s" % (r["status"].upper(), r["scenar
 PY
 )"
 	else
-		line="FAIL $s (no report: crashed or killed; see $OUT/$s.log)"
+		line="FAIL $run (no report: crashed or killed; see $OUT/$run.log)"
 	fi
+	[ "$run" != "$s" ] && line="${line/ $s / $run }"
 	echo "$line"
-	case "$line" in PASS*) ;; *) fail=1 ;; esac
+	ran[$s]=$(( ${ran[$s]:-0} + 1 ))
+	case "$line" in PASS*) passed[$s]=$(( ${passed[$s]:-0} + 1 )) ;; *) fail=1 ;; esac
 done
+if [ -n "${PLAYTEST_SEEDS:-}" ]; then
+	for s in "${SCEN[@]}"; do echo "RATE $s: ${passed[$s]:-0}/${ran[$s]:-0} layouts passed"; done
+fi
 if [ $fail -eq 0 ]; then echo "PLAYTEST PASSED"; else echo "PLAYTEST FAILED"; exit 1; fi
