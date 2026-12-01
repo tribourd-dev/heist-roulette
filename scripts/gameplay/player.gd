@@ -490,6 +490,22 @@ func _try_punch(pressed: bool) -> bool:
 	return true
 
 
+## A missed lock pin (#336): the host counts them for a lemon set of picks.
+func _report_pick_miss() -> void:
+	var lemons = _heist.get_lemons() if _heist != null and _heist.has_method("get_lemons") else null
+	if lemons != null and lemons.lemon == "lockpicks":
+		lemons.request_miss.rpc_id(1)
+
+
+## LMB with a blue-screened lemon laptop in hand smacks it (#336). True if it did.
+func _smack_laptop() -> bool:
+	var lemons = _heist.get_lemons() if _heist != null and _heist.has_method("get_lemons") else null
+	if lemons == null or not lemons.bluescreen or _heist.carried_tool(name.to_int()) != "laptop":
+		return false
+	lemons.request_smack.rpc_id(1)
+	return true
+
+
 ## Knocked out (#332): the view tips onto its side, then rights itself. A trip
 ## (#337) tips it part of the way.
 func _ko_tilt(delta: float, knocked: bool, tripped := false) -> void:
@@ -836,6 +852,8 @@ func _physics_process(delta: float) -> void:
 		interact_prompt = tr("Slipped!") if trip != null and trip.is_tripped(id) else tr("Seeing stars…")
 		_publish_hint(false)
 		return
+	if controls_active and Input.is_action_just_pressed("fire") and _smack_laptop():
+		_punch_queued = false
 	_try_punch(controls_active and (_punch_queued or Input.is_action_just_pressed("fire")))
 	_punch_queued = false
 	_update_interaction(delta, controls_active)
@@ -1013,7 +1031,10 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		var easy: bool = Settings.get_value("easy_timing")
 		var at_pin_before: bool = SkillChecks.pick_step(_pick, false, false, 0.0, info.time, pins, target, _layout_seed(), easy).gauge.size() > 0
 		var held_before: float = _pick.get("hold", 0.0)
+		var pins_before: int = _pick.get("pins_set", 0)
 		_pick = SkillChecks.pick_step(_pick, e_down, pressed, delta, info.time, pins, target, _layout_seed(), easy)
+		if pressed and at_pin_before and _pick.pins_set == pins_before and info.get("beat", "pick") == "pick":
+			_report_pick_miss()  # a lemon set snaps on the third (#336)
 		if held_before <= 0.0 and _pick.hold > 0.0:
 			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
 		_hold = _pick.hold

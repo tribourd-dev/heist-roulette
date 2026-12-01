@@ -400,7 +400,9 @@ func _banner_text(my_id: int) -> String:
 		if bag != null:
 			holding = CarryLine.text(bag.value, HeistScript.throwable(bag))  # no "throw" for the statue (#342)
 		elif tool_id != "":
-			holding = Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % Tools.name_of(tool_id)
+			var held = _heist.carried_item(my_id)
+			var tname: String = held.display_name() if held != null and held.has_method("display_name") else Tools.name_of(tool_id)
+			holding = Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % tname  # "(lemon)" (#336)
 	return compose_banner(headline, urgent, caught, notes, holding)
 
 

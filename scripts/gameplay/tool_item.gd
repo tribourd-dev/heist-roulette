@@ -62,6 +62,8 @@ func _update_tag() -> void:
 	if _tag == null:
 		return
 	_tag.visible = carried_by == 0 and is_aimed_at_by(_local_player())
+	if _tag.visible:
+		_tag.text = display_name()  # the lemon says so (#336)
 
 
 ## Is `p` (a player, or null) aiming at this tool right now?
@@ -145,11 +147,19 @@ func _on_landed() -> void:
 
 
 func pickup_prompt() -> String:
-	return tr("Pick up %s") % Tools.name_of(tool_id)
+	return tr("Pick up %s") % display_name()
+
+
+## Its name, with "(lemon)" when it's tonight's lemon (#336).
+func display_name() -> String:
+	var lemons := get_tree().get_first_node_in_group("lemon_tools") if is_inside_tree() else null
+	if lemons != null and lemons.lemon == tool_id:
+		return tr("%s (lemon)") % Tools.name_of(tool_id)
+	return Tools.name_of(tool_id)
 
 
 func describe() -> String:
-	var n := Tools.name_of(tool_id).to_lower()
+	var n := display_name().to_lower()
 	if tool_id == "taser":
 		return tr("%s (%d charges)") % [n, charges] if charges > 0 else tr("%s (empty)") % n
 	return tr("%s (card loaded)") % n if card else n

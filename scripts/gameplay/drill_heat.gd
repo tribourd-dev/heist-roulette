@@ -70,10 +70,11 @@ func reset() -> void:
 
 ## One tick of a job. `p` seconds drilled, `h` heat, `red_t` seconds spent
 ## drilling in the red. Returns {p, h, red_t, jumped, done}.
-static func step(p: float, h: float, red_t: float, drilling: bool, braced: bool, delta: float) -> Dictionary:
+## `stuck`: a lemon drill stuck at full heat doesn't cool (#336).
+static func step(p: float, h: float, red_t: float, drilling: bool, braced: bool, delta: float, stuck := false) -> Dictionary:
 	var out := {"p": p, "h": h, "red_t": red_t, "jumped": false, "done": false}
 	if not drilling:
-		out.h = maxf(0.0, h - COOL_RATE * delta)
+		out.h = h if stuck else maxf(0.0, h - COOL_RATE * delta)
 		out.red_t = maxf(0.0, red_t - 2.0 * delta)
 		return out
 	out.p = p + delta
@@ -283,7 +284,9 @@ func host_step(delta: float) -> void:
 		if not drilling and float(st.h) <= 0.0:
 			continue
 		running = true
-		var r := step(st.p, st.h, st.red_t, drilling, int(st.brace) != 0, delta)
+		var lemons = heist.get_lemons() if heist.has_method("get_lemons") else null
+		var stuck: bool = lemons != null and lemons.drill_stuck(target, float(st.h), delta, drilling)
+		var r := step(st.p, st.h, st.red_t, drilling, int(st.brace) != 0, delta, stuck)
 		st.p = r.p
 		st.h = r.h
 		st.red_t = r.red_t

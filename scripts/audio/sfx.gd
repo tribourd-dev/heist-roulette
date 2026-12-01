@@ -93,6 +93,12 @@ const EVENTS := {
 	"lasers_tripped": {"sound": "laser_trip", "at": "by"},
 	"prop_knocked": {"sound": "prop_knock", "at": "prop"},
 	"tripped": {"sound": "prop_knock", "at": "by"},  # slip and trip (#337); sfx_slip in ASSET_MANIFEST
+	# A lemon tool each run (#336); sfx_lemon_* in ASSET_MANIFEST.
+	"lemon_snapped": {"sound": "tool_drop", "at": "by"},
+	"laptop_bluescreen": {"sound": "camera_beep", "at": "by"},
+	"laptop_smacked": {"sound": "prop_knock", "at": "by"},
+	"lemon_squeak": {"sound": "gate_force", "at": "by"},
+	"lemon_drill_stuck": {"sound": "", "at": ""},  # DrillHeat's own loop already screams
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},

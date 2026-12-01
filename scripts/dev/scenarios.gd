@@ -29,6 +29,7 @@ const DEFS := {
 	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and trip (stumble, the view tips, the lockpicks drop close by); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
+	"lemon_tools": {"timeout": 130.0, "about": "Bank, guards on hold (a lemon tool each run): the lemon laptop has its sticker, blue-screens at the panel, LMB smacks it back and the hack finishes; then the lemon lockpicks snap on the third missed pin at the office door and a spare set is back on the van rack 30 s later"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
@@ -60,6 +61,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _bank_stealth(r)
 		"slip_trip":
 			await _slip_trip(r)
+		"lemon_tools":
+			await _lemon_tools(r)
 		"hot_drill":
 			await _hot_drill(r)
 		"jewelry_heist":
@@ -1230,6 +1233,102 @@ static func _punch(r: ScenarioRunner) -> void:
 	await r.wait(0.6)
 	await r.shot("punch_stars")
 	r.check("both knock-outs reported as punches", true, events.count("ko") >= 2)
+
+
+## A lemon tool each run (#336), with real input: E holds, LMB, missed pins.
+## Setup shortcut: the lemon is forced (Network.dev_lemon), and re-chosen for
+## the lockpicks part instead of a Play again.
+static func _lemon_tools(r: ScenarioRunner) -> void:
+	Network.dev_lemon = "laptop"
+	if not await host_from_menu(r):
+		Network.dev_lemon = ""
+		return
+	if not await start_heist_at_van(r):
+		Network.dev_lemon = ""
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	var lt: LemonTools = h.get_lemons()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	var laptop: Node3D = null
+	var picks: Node3D = null
+	for t in h.get_tools():
+		if t.tool_id == "laptop":
+			laptop = t
+		elif t.tool_id == "lockpicks":
+			picks = t
+	await r.wait(0.2)
+	r.check("tonight's lemon is the laptop", "laptop", lt.lemon, lt.lemon == "laptop")
+	r.check("it has a sticker", true, laptop.get_node_or_null(LemonTools.STICKER) != null)
+	if not await take_tool(r, "laptop"):
+		Network.dev_lemon = ""
+		return
+	await place(r, Vector3(-8, 0.1, -20.4), false)
+	await r.aim_at(Vector3(-8, 1.3, -21.75))
+	r.press("interact")
+	var blue := await r.wait_for(func() -> bool: return lt.bluescreen, 3.0)
+	await r.wait(0.3)
+	r.check("the lemon laptop blue-screens at the panel", true, blue)
+	r.check("the prompt says to smack it", true, "Blue screen" in me.interact_prompt)
+	r.check("the hack can't finish while it's blue", true, h.cameras_on)
+	r.release("interact")
+	await r.shot("bluescreen")
+	await r.tap("fire")
+	var fixed := await r.wait_for(func() -> bool: return not lt.bluescreen, 1.5)
+	r.check("LMB smacks it back to life", true, fixed)
+	await r.wait(0.3)
+	var hacked := await pick_lock(r, func() -> bool: return not h.cameras_on, 15.0)
+	r.check("then the hack finishes (cameras off)", true, hacked)
+	await r.tap("drop")
+	await r.wait(0.3)
+	# The lockpicks: tonight's lemon now (re-chosen), three missed pins.
+	Network.dev_lemon = "lockpicks"
+	lt.choose()
+	Network.dev_lemon = ""
+	await r.wait(0.2)
+	r.check("the lockpicks are the lemon now, sticker and all", true,
+		lt.lemon == "lockpicks" and picks.get_node_or_null(LemonTools.STICKER) != null)
+	await place(r, Vector3(0, 0.1, 3.0), false)  # back by the van (the office walls are in the way)
+	await r.wait(0.3)
+	if not await take_tool(r, "lockpicks"):
+		return
+	await r.walk_to(Vector3(0, 0, -1.5), [], 0.4, 8.0)
+	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 15.0)
+	await r.aim_at(Vector3(-8, 1.3, -10))
+	var snaps := []
+	h.heist_event.connect(func(k: String, _d: Dictionary) -> void:
+		if k == "lemon_snapped":
+			snaps.append(k))
+	r.press("interact")
+	var misses := 0
+	var t := 0.0
+	while t < 20.0 and snaps.is_empty():
+		await r.get_tree().physics_frame
+		t += r.get_physics_process_delta_time()
+		var g: Dictionary = me.interact_gauge
+		if g.is_empty():
+			continue
+		var w: float = g.hi - g.lo
+		if g.needle < g.lo - w or g.needle > g.hi + w:  # well outside the gold: a miss
+			r.release("interact")
+			await r.get_tree().process_frame
+			await r.get_tree().physics_frame
+			r.press("interact")
+			misses += 1
+			for i in 10:
+				await r.get_tree().physics_frame
+	r.release("interact")
+	r.note("missed pins pressed: %d" % misses)
+	r.check("the lemon picks snap on the third miss", 3, misses, snaps.size() == 1 and misses == 3)
+	r.check("snapped out of your hands", "", h.carried_tool(id), h.carried_tool(id) == "")
+	r.check("the office door is still shut (another answer: a spare, or break it)", false, h.office_door_open)
+	r.check("gone from the floor", false, picks.visible)
+	var spare := await r.wait_for(func() -> bool: return picks.visible, LemonTools.SPARE_TIME + 3.0)
+	r.check("a spare set is back on the van rack", true, spare and picks.position.distance_to(picks.home) < 0.05)
+	r.check("the spare isn't a lemon", "", lt.lemon, lt.lemon == "")
 
 
 ## Skill beats (#279) through real input. The guards stand still (process off)
