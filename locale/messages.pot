@@ -69,7 +69,47 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s bonked %s by mistake. Probably."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked %s, who dropped everything."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s bonked a guard off a teammate %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked a guard with a loot bag."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked a guard with a tool."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked a guard with the furniture."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked a guard."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked guards %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked their own crew %s times."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -210,6 +250,16 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s knocked %s people out cold."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s knocked a customer flat with a throw."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s knocked customers flat %s times."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -3346,6 +3396,10 @@ msgstr ""
 msgid "Photo Finish"
 msgstr ""
 
+#: scripts/gameplay/prop_item.gd
+msgid "Pick it up (throw it with Q)"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Pick the job"
 msgstr ""
@@ -5526,6 +5580,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "[{skip}] Start Advanced training now"
+msgstr ""
+
+#: scripts/gameplay/prop_item.gd
+msgid "a knocked-over prop"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd

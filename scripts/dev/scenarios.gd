@@ -30,6 +30,7 @@ const DEFS := {
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
+	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -75,6 +76,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _bank_grab(r)
 		"random_input":
 			await _random_input(r)
+		"bonk":
+			await _bonk(r)
 		"guard_catch":
 			await _guard_catch(r)
 		"heist_start_hud":
@@ -1570,6 +1573,61 @@ static func _guard_catch(r: ScenarioRunner) -> void:
 	var over := await r.wait_for(func() -> bool: return h.state == HeistScript.State.FAILED, 3.0)
 	r.check("solo and cuffed: the heist is lost", true, over)
 	for o in h.get_guards():
+		o.set_physics_process(true)
+
+
+## Bonk and tumble (#335) with the real throw key.
+static func _bonk(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	for o: Node3D in h.get_guards():
+		o.set_physics_process(false)
+	for c: Node3D in h.get_civilians():
+		c.global_position = Vector3(14, 0, -18)
+	if not await take_tool(r, "lockpicks"):
+		return
+	var g: Node3D = h.get_guards()[0]
+	g.global_position = Vector3(-3, 0, -6)
+	await place(r, Vector3(-3, 0.1, -2.5), false)
+	await r.aim_at(g.global_position + Vector3(0, 1.3, 0))
+	g.set_physics_process(true)  # this one guard lives (he runs his own daze)
+	await r.tap("throw")
+	var hit := await r.wait_for(func() -> bool: return g.dizzy, 2.0)
+	r.check("the thrown lockpicks stagger the guard", true, hit)
+	r.check("a stagger, not a takedown", false, g.is_out())
+	await r.shot("guard_staggered")
+	var t0 := r._now()
+	await r.wait_for(func() -> bool: return not g.dizzy, 3.0)
+	r.check("a short stagger (about a second)", true, r._now() - t0 < Bonk.STAGGER_TIME + 0.4)
+	r.note("staggered for %.1f s" % (r._now() - t0))
+	g.set_physics_process(false)
+	# The bin: knocked over (a shortcut), then picked up and thrown for real.
+	var bin: Prop = h.level.find_child("BinHall", true, false)
+	bin.knock(id)
+	await r.wait(0.6)
+	var it: Node3D = bin.item
+	await place(r, it.global_position + Vector3(0, -0.15, 1.6), false)
+	await r.aim_at(it.global_position)
+	var got := await r.hold("interact", func() -> bool: return h.carried_item(id) == it, 3.0)
+	r.check("the knocked-over bin picks up (hold E)", true, got)
+	r.check("the bin rides along", true, bin.global_position.distance_to(it.global_position) < 1.5)
+	var civ: Node3D = h.get_civilians()[0]
+	civ.global_position = me.global_position + Vector3(0, -0.1, -3.5)
+	await r.wait(0.3)
+	await r.aim_at(civ.global_position + Vector3(0, 1.3, 0))
+	await r.tap("throw")
+	var down := await r.wait_for(func() -> bool: return civ.tumbled, 2.0)
+	r.check("the thrown bin knocks the customer over", true, down)
+	await r.shot("civilian_tumbled")
+	var up := await r.wait_for(func() -> bool: return not civ.tumbled, 4.0)
+	r.check("and she gets back up", true, up and not civ.is_out())
+	for o: Node3D in h.get_guards():
 		o.set_physics_process(true)
 
 

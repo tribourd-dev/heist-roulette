@@ -8,7 +8,7 @@ extends Node
 ##   SHAKE_OFF_DIZZY s and nobody can grab them for SLIP_TIME s;
 ## - a teammate rescues them: a takedown, a hold-up or the taser on the busy
 ##   guard (allowed even during the alarm, see is_busy()), or bonking him with
-##   anything thrown (a bag, a tool);
+##   anything thrown (a bag, a tool, a prop: Bonk finds the hit, then bonk());
 ## - a second guard who piles on makes the cuffs close faster (PILE_ON).
 ## Diminishing returns: each break-free within HEAT_WINDOW s of the last adds
 ## "heat": the next grab needs TAPS_PER_HEAT more taps and cuffs CUFF_SPEEDUP
@@ -45,8 +45,7 @@ const PILE_ON := 0.5
 const PILE_RANGE := 1.6
 ## The two drift further apart than this (flat, or a floor between): the grab breaks.
 const HOLD_RANGE := 2.0
-## A thrown thing this close to a busy guard's chest bonks him, dizzy this long.
-const BONK_RADIUS := 1.0
+## A thrown thing that hits a busy guard (Bonk.RADIUS) dazes him this long.
 const BONK_DIZZY := 3.0
 ## Seconds a busy guard is out after a rescue takedown or hold-up in the alarm
 ## (Guard.ALARM_OUT_MAX caps every knock-out in the alarm).
@@ -191,14 +190,6 @@ func _step_grab(peer: int, delta: float) -> bool:
 		print("[catch] %d rescued: %s is %s" % [peer, g.name if is_instance_valid(g) else "gone", _how(g)])
 		heist.heist_event.emit("rescued", {"id": peer, "guard": str(g.name) if is_instance_valid(g) else ""})
 		return true
-	var bonk = _bonk(g, peer)
-	if bonk != null:
-		g.daze(BONK_DIZZY)
-		_release(peer, "bonked")
-		_slip[peer] = SLIP_TIME
-		print("[catch] %s bonked by %d's thrown %s: %d is free" % [g.name, bonk.thrown_by, bonk.name, peer])
-		heist.heist_event.emit("guard_bonked", {"by": int(bonk.thrown_by), "id": peer, "guard": str(g.name)})
-		return true
 	if not Storey.same(g.global_position, p.global_position) or _flat(g.global_position, p.global_position) > HOLD_RANGE:
 		_add_heat(peer)  # pulled apart: it counts like a wriggle, without the stun
 		_release(peer, "apart")
@@ -226,15 +217,21 @@ func _helpers(g: Node3D, p: Node3D) -> int:
 	return n
 
 
-## A thrown item (not the nabbed player's own) close enough to `g`'s chest, or null.
-func _bonk(g: Node3D, peer: int):
-	var chest := g.global_position + Vector3(0, 1.0, 0)
-	for it in heist.get_items():
-		if not is_instance_valid(it) or not it.flying or it.thrown_by == peer:
-			continue
-		if it.global_position.distance_to(chest) <= BONK_RADIUS:
-			return it
-	return null
+## Host: something `by` threw hit `g` (Bonk, the one thrown-hit check). If he's
+## cuffing someone other than the thrower, he lets go, dazed BONK_DIZZY s.
+## Returns whether that was a rescue.
+func bonk(g: Node3D, by: int) -> bool:
+	if not multiplayer.is_server() or g == null:
+		return false
+	var peer := holding(str(g.name))
+	if peer == 0 or peer == by:
+		return false  # your own throw doesn't count
+	g.daze(BONK_DIZZY)
+	_release(peer, "bonked")
+	_slip[peer] = SLIP_TIME
+	print("[catch] %s bonked by %d's throw: %d is free" % [g.name, by, peer])
+	heist.heist_event.emit("guard_bonked", {"by": by, "id": peer, "guard": str(g.name)})
+	return true
 
 
 static func _how(g) -> String:

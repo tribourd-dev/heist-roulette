@@ -56,6 +56,10 @@ const EVENTS := {
 	"wriggled_free": {"sound": "prop_knock", "at": "id"},
 	"guard_bonked": {"sound": "prop_knock", "at": "id"},
 	"rescued": {"sound": "", "at": ""},
+	# Bonk and tumble (#335): a thrown thing hits someone (placeholder thuds, ASSET_MANIFEST).
+	"guard_staggered": {"sound": "prop_knock", "at": "guard"},
+	"civilian_bonked": {"sound": "civilian_gasp", "at": "civilian"},
+	"teammate_bonked": {"sound": "prop_knock", "at": "id"},
 	"gate_cut": {"sound": "bolt_cut", "at": "by"},
 	# Big maps (#259).
 	"vent_opened": {"sound": "vent_unscrew", "at": "by"},

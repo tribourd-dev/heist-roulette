@@ -323,3 +323,13 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `sfx_statue_steady` | A teammate's hand or standing still (today `sfx_tool_pickup`) | ≤ 0.5 s | A slap of a palm on metal, the ring cut short |
 | `sfx_statue_secured` | Into the van (today `sfx_job_done`) | ≤ 2 s | A short triumphant stinger with a suspension creak |
 | `vfx_statue_sparks`, `vfx_statue_dust` | Clang and crash (today the shared `sparks` and `dust`) | — | Gold flecks would be nice |
+
+## Bonk and tumble (#335; placeholder sounds and procedural motion today)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `sfx_bonk` | A thrown thing hits a guard or a teammate (`guard_staggered`, `teammate_bonked`; today `prop_knock`) | ≤ 0.5 s | A comic hollow BONK, a little different for a bag (soft thump), a tool (clank) and a prop (plastic bin, pot) |
+| `sfx_civilian_tumble` | A customer knocked over (`civilian_bonked`; today `civilian_gasp`) | ≤ 1 s | A yelp and a bump on the floor |
+| `anim_npc_stagger` | A bonked guard (today the dizzy pinwheel and a 0.4 m shove) | ~1 s | Rocks back a step, hand to the head, shakes it off |
+| `anim_npc_flop` | Going down: out cold, or a customer knocked over (today a 35° sideways roll of the whole body for 0.4 s before the `out` pose) | 0.4 s, then `Death01` | A sideways topple that blends into the collapse |
+| `anim_npc_get_up` | A tumbled customer getting up after 2 s (today a snap back to standing) | ~0.8 s | |

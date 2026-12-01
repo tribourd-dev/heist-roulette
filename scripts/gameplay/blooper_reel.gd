@@ -46,6 +46,10 @@ const COUNTS := {
 	"nabbed": [["nabbed", "id"]],
 	"wriggled_free": [["wriggles", "id"]],
 	"guard_bonked": [["bonks", "by"]],
+	# Bonk and tumble (#335): thrown things hit whoever they reach.
+	"guard_staggered": [["staggers", "by"]],
+	"civilian_bonked": [["tumbles", "by"]],
+	"teammate_bonked": [["team_bonks", "by"], ["bonked", "id"]],
 	"freed": [["freed", "id"], ["rescues", "by"]],
 	"takedown": [["takedowns", "by"]],
 	"tased": [["tased", "by"]],
@@ -81,7 +85,7 @@ const COUNTS := {
 const SABOTEUR_ONLY: Array[String] = ["stalls", "tips"]
 ## Counters that mean a player did something (for Bystander and Ghost).
 const ACTIVE: Array[String] = ["thrown", "grabbed", "secured", "took", "rescues", "takedowns", "tased", "shots",
-	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles"]
+	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks"]
 
 ## Awards, rarest first: each goes to its best scorer who has no title yet.
 const AWARDS: Array[Dictionary] = [
@@ -163,6 +167,8 @@ static func new_facts() -> Dictionary:
 		"tools": [],        # tool ids someone picked up
 		"screams": 0,
 		"assault": false,
+		"stagger_what": {},  # peer -> what they first bonked a guard with (#335)
+		"team_bonk": [],     # [by, id, dropped], the first teammate bonk (#335)
 	}
 
 
@@ -194,6 +200,14 @@ static func record(f: Dictionary, kind: String, data: Dictionary, t: float) -> v
 				f.tools.append(data.get("tool", ""))
 		"civilian_screamed":
 			f.screams += 1
+		"guard_staggered":
+			var sw: Dictionary = f.get("stagger_what", {})
+			if not sw.has(int(data.get("by", 0))):
+				sw[int(data.get("by", 0))] = str(data.get("what", ""))
+			f["stagger_what"] = sw
+		"teammate_bonked":
+			if f.get("team_bonk", []).is_empty():
+				f["team_bonk"] = [int(data.get("by", 0)), int(data.get("id", 0)), bool(data.get("dropped", false))]
 		"assault_started":
 			f.assault = true
 
@@ -267,6 +281,7 @@ static func candidates(f: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 	# Grabbed by a guard: wriggled free, or a friend threw something.
 	_counted(out, f, names, "bonks", 9.0, I18n.pack("%s threw something at a guard. It worked."),
 		I18n.pack("%s bonked a guard off a teammate %s times."))
+	_bonk_lines(out, f, names)
 	var nab := _top(f, names, "nabbed")
 	if nab[1] > 0:
 		var who: String = names[nab[0]]
@@ -470,6 +485,35 @@ static func _close_cuffs(f: Dictionary, peer: int, t: float) -> void:
 
 ## [peer, count]: the player (one of `names`) with the most of `key`; ties go
 ## to the lower id. [0, 0] if nobody has any.
+## Bonk and tumble (#335): guards staggered, customers knocked flat, friendly fire.
+static func _bonk_lines(out: Array[Dictionary], f: Dictionary, names: Dictionary) -> void:
+	var st := _top(f, names, "staggers")
+	if st[1] == 1:
+		var who: Array = [names[st[0]]]
+		var line := I18n.pack("%s bonked a guard.", who)
+		match str(f.get("stagger_what", {}).get(st[0], "")):
+			"bag":
+				line = I18n.pack("%s bonked a guard with a loot bag.", who)
+			"tool":
+				line = I18n.pack("%s bonked a guard with a tool.", who)
+			"prop":
+				line = I18n.pack("%s bonked a guard with the furniture.", who)
+		_add(out, 6.5, st[0], line)
+	elif st[1] > 1:
+		_add(out, 6.5 + minf(2.0, 0.5 * (st[1] - 1)), st[0], I18n.pack("%s bonked guards %s times.", [names[st[0]], st[1]]))
+	_counted(out, f, names, "tumbles", 6.0, I18n.pack("%s knocked a customer flat with a throw."),
+		I18n.pack("%s knocked customers flat %s times."))
+	var tb := _top(f, names, "team_bonks")
+	var pair: Array = f.get("team_bonk", [])
+	if tb[1] > 1:
+		_add(out, 7.5 + minf(2.0, 0.5 * (tb[1] - 1)), tb[0], I18n.pack("%s bonked their own crew %s times.", [names[tb[0]], tb[1]]))
+	elif tb[1] == 1 and pair.size() == 3 and names.has(pair[0]) and names.has(pair[1]):
+		if pair[2]:
+			_add(out, 7.5, pair[0], I18n.pack("%s bonked %s, who dropped everything.", [names[pair[0]], names[pair[1]]]))
+		else:
+			_add(out, 6.5, pair[0], I18n.pack("%s bonked %s by mistake. Probably.", [names[pair[0]], names[pair[1]]]))
+
+
 static func _top(f: Dictionary, names: Dictionary, key: String) -> Array[int]:
 	var ids := names.keys()
 	ids.sort()

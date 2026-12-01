@@ -76,7 +76,7 @@ func test_heist_loads_the_bank_by_default() -> void:
 	# The rules see the level's content.
 	assert_eq(heist._bags, heist.level.bags)
 	assert_eq(heist.get_teller(), heist.level.teller)
-	assert_eq(heist.get_items().size(), heist.level.bags.size() + HeistScript.VAN_TOOLS.size())
+	assert_eq(heist.get_items().size(), heist.level.bags.size() + HeistScript.VAN_TOOLS.size() + heist.level.prop_items.size())
 
 
 func test_van_tools_are_shared_not_level_content() -> void:
@@ -110,7 +110,7 @@ func test_swap_resets_tools_and_state() -> void:
 	heist.set_level("bank")
 	assert_eq(heist.cash, 0)
 	assert_almost_eq(drill.global_position.z, HeistScript.RACK_Z0, 0.01, "back on the rack")
-	assert_eq(heist.get_items().size(), heist.level.bags.size() + HeistScript.VAN_TOOLS.size())
+	assert_eq(heist.get_items().size(), heist.level.bags.size() + HeistScript.VAN_TOOLS.size() + heist.level.prop_items.size())
 
 
 func test_set_level_only_in_staging() -> void:

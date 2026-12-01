@@ -57,7 +57,39 @@ msgid "%s banged the statue into something"
 msgstr ""
 
 #, c-format
+msgid "%s bonked %s by mistake. Probably."
+msgstr ""
+
+#, c-format
+msgid "%s bonked %s, who dropped everything."
+msgstr ""
+
+#, c-format
 msgid "%s bonked a guard off a teammate %s times."
+msgstr ""
+
+#, c-format
+msgid "%s bonked a guard with a loot bag."
+msgstr ""
+
+#, c-format
+msgid "%s bonked a guard with a tool."
+msgstr ""
+
+#, c-format
+msgid "%s bonked a guard with the furniture."
+msgstr ""
+
+#, c-format
+msgid "%s bonked a guard."
+msgstr ""
+
+#, c-format
+msgid "%s bonked guards %s times."
+msgstr ""
+
+#, c-format
+msgid "%s bonked their own crew %s times."
 msgstr ""
 
 #, c-format
@@ -170,6 +202,14 @@ msgstr ""
 
 #, c-format
 msgid "%s knocked %s people out cold."
+msgstr ""
+
+#, c-format
+msgid "%s knocked a customer flat with a throw."
+msgstr ""
+
+#, c-format
+msgid "%s knocked customers flat %s times."
 msgstr ""
 
 #, c-format
@@ -2530,6 +2570,9 @@ msgstr ""
 msgid "Photo Finish"
 msgstr "Fotofinish"
 
+msgid "Pick it up (throw it with Q)"
+msgstr ""
+
 msgid "Pick the job"
 msgstr ""
 
@@ -4167,6 +4210,9 @@ msgid "[{skip}] Skip this step"
 msgstr ""
 
 msgid "[{skip}] Start Advanced training now"
+msgstr ""
+
+msgid "a knocked-over prop"
 msgstr ""
 
 msgid "basement pump room"

@@ -158,8 +158,7 @@ func crew(a: int, b: int) -> void:
 	var flight := 0.25
 	var v := (chest - start) / flight + Vector3.UP * 0.5 * CarryableScript.GRAVITY * flight
 	bag.carried_by = 0
-	bag.thrown_by = helper
-	bag.launch(start, v)
+	bag.launch(start, v, helper)
 	var t := 0.0
 	while _heist.is_nabbed(victim) and t < 2.0:
 		await get_tree().physics_frame

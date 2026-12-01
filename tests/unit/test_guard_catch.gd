@@ -232,8 +232,9 @@ func test_a_thrown_bag_bonks_him() -> void:
 	var bag = heist.get_bags()[0]
 	bag.thrown_by = 1
 	bag.flying = true
-	bag.global_position = g.global_position + Vector3(0, 1.2, 0.3)
+	var at: Vector3 = g.global_position + Vector3(0, 1.2, 0.3)
 	watch_signals(heist)
+	assert_true(heist.thrown_hit(bag, at + Vector3(0, 0, 1.5), at), "the one thrown-hit check (Bonk) finds him")
 	_step(0.05)
 	assert_false(heist.is_nabbed(VICTIM), "bonk")
 	assert_true(g.dizzy, "seeing stars")
@@ -246,9 +247,11 @@ func test_your_own_throw_doesnt_count() -> void:
 	var bag = heist.get_bags()[0]
 	bag.thrown_by = VICTIM
 	bag.flying = true
-	bag.global_position = g.global_position + Vector3(0, 1.0, 0)
+	var at: Vector3 = g.global_position + Vector3(0, 1.0, 0)
+	heist.thrown_hit(bag, at, at)
 	_step(0.05)
 	assert_true(heist.is_nabbed(VICTIM))
+	assert_false(g.dizzy, "no stagger either")
 
 
 # --- Officers, pile-ons, endings ------------------------------------------------------------
