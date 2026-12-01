@@ -289,6 +289,13 @@ func _ready() -> void:
 # hearing about him (network relevance) hides him instead of showing a frozen
 # guard (is_stale): what the HUD shows is only ever what he knows now.
 
+## Every peer: anyone can see him (GBDistricts clears it for a district out of
+## sight, and on a headless host); not drawn, his pose and tells aren't updated.
+var drawn := true
+## Set by the level: how often a calm guard thinks (0: every tick).
+var think_hz := 0.0
+var _think_acc := 0.0
+var _step_k := 1.0
 ## Seconds between a sleeping guard's steps along his rail.
 const SLEEP_TICK := 0.25
 ## A client hides a guard it has heard nothing about for this long (ms).
@@ -333,6 +340,8 @@ func set_sleeping(on: bool) -> void:
 		if _rail_i < _rail_wp.size():
 			_wp = _rail_wp[_rail_i]
 		_stuck_for = 0.0
+	set_physics_process(not sleeping)  # asleep, GBDistricts walks his rail (sleep_tick)
+	_agent.process_mode = Node.PROCESS_MODE_DISABLED if sleeping else Node.PROCESS_MODE_INHERIT
 
 
 ## The patrol as the navmesh's own path between waypoints, built once.
@@ -358,6 +367,17 @@ func _nearest_rail_point() -> int:
 		if _rail[i].distance_squared_to(global_position) < _rail[best].distance_squared_to(global_position):
 			best = i
 	return best
+
+
+## Host (GBDistricts, a few times a second): asleep, his physics tick is off;
+## this walks him `dt` along his rail instead.
+func sleep_tick(dt: float) -> void:
+	if not sleeping:
+		return
+	if not can_sleep() or heist == null or not heist.is_active():
+		set_sleeping(false)
+		return
+	_step_sleep(dt)
 
 
 ## Host: a sleeping step: along the rail at a walk, SLEEP_TICK at a time.
@@ -389,6 +409,7 @@ func _step_sleep(delta: float) -> void:
 func retire() -> void:
 	off_duty = true
 	sleeping = false
+	set_physics_process(true)
 	end_chat()
 	velocity = Vector3.ZERO
 	position = Vector3(_home.x, -40.0, _home.z)
@@ -466,6 +487,7 @@ func reset() -> void:
 	_hunt_point = null
 	end_chat()
 	sleeping = false
+	set_physics_process(true)
 	_rail_i = 0
 	off_duty = false
 	key_taken = false
@@ -832,7 +854,6 @@ func _step_investigate(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	LabelFit.fit(_label, holding() != 0)  # capped on screen up close, but not the cuff bar a rescuer reads (#343)
 	visible = not off_duty and not is_stale()  # off duty, or out of this client's earshot (#353)
 	if multiplayer.is_server():
 		net_position = position
@@ -843,6 +864,12 @@ func _process(delta: float) -> void:
 		if not s.is_empty():
 			position = s.pos
 			rotation.y = s.yaw
+	if not drawn:
+		_light.visible = false
+		_label.visible = false
+		return  # nobody can see him (a district out of sight, a headless host): no pose, no tell
+	_label.visible = true
+	LabelFit.fit(_label, holding() != 0)  # capped on screen up close, but not the cuff bar a rescuer reads (#343)
 	_light.visible = not is_out()
 	_light.spot_range = VIEW_RANGE * view_scale
 	# Going out cold (#335): a short sideways flop before the pose.
@@ -915,8 +942,24 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
+	# Asleep or off duty, his navigation agent rests too: it would otherwise
+	# re-plan every tick as the rail moves him (most of a sleeper's cost).
+	var agent_mode := Node.PROCESS_MODE_DISABLED if sleeping or off_duty else Node.PROCESS_MODE_INHERIT
+	if _agent.process_mode != agent_mode:
+		_agent.process_mode = agent_mode
 	if off_duty:
 		return  # parked under the map until his shift (#353)
+	# The Grand Bank (#353): before the alarm, a guard thinks think_hz times a
+	# second, not every tick (thirty NPCs on one host); each step covers the
+	# time since the last. In the alarm, or holding someone, every tick.
+	_step_k = 1.0
+	if think_hz > 0.0 and not heist.is_alarm() and not police and holding() == 0:
+		_think_acc += delta
+		if _think_acc < 1.0 / think_hz:
+			return
+		_step_k = _think_acc / maxf(get_physics_process_delta_time(), 0.0001)
+		delta = _think_acc
+		_think_acc = 0.0
 	curious = _investigate_point != null and not searching  # synced: the "?" on every peer (#340)
 	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:
 		position = _home  # fell off the map (storeys)
@@ -1291,7 +1334,9 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	var fall := 0.0 if is_on_floor() else velocity.y - FALL_GRAVITY * delta  # storeys: off an edge, he falls
 	velocity = dir * speed
 	velocity.y = fall
+	velocity *= _step_k  # a step that covers several ticks (think_hz) goes that much further
 	move_and_slide()
+	velocity /= _step_k
 	if dir.length_squared() > 0.01:
 		_face(global_position + dir, delta)
 

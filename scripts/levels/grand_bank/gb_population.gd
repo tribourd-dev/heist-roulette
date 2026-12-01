@@ -168,7 +168,7 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 	pop.lvl = level
 	pop.heist = level.heist
 	var tier := Difficulty.of(level.heist)
-	for g: Dictionary in GUARDS:
+	for g: Dictionary in (GUARDS if not "noguards" in OS.get_environment("GB_EXP") else []):
 		if g.get("hard", false) and tier != "hard":
 			continue
 		var route: Array[Vector3] = []
@@ -191,15 +191,15 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 	var staff: Array = STAFF.duplicate()
 	if president_in(level, tier):
 		staff.append(PRESIDENT)
-	for s: Dictionary in staff:
+	for s: Dictionary in (staff if not "nociv" in OS.get_environment("GB_EXP") else []):
 		if s.get("hard_out", false) and tier == "hard":
 			continue
 		pop._civilian(s, true)
-	for c: Dictionary in CUSTOMERS:
+	for c: Dictionary in (CUSTOMERS if not "nociv" in OS.get_environment("GB_EXP") else []):
 		if c.get("hard_out", false) and tier == "hard":
 			continue
 		pop._civilian(c, false)
-	for cam: Array in CAMERAS:
+	for cam: Array in (CAMERAS if not "nocam" in OS.get_environment("GB_EXP") else []):
 		level._add_camera(cam[0], cam[1], yaw_to(cam[1], cam[2]))
 	pop._keyholders()
 	level._add_pay_phone(Vector3(-15.75, 1.3, -4.0), false)

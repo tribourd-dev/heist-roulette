@@ -122,9 +122,16 @@ func build_target() -> void:
 	districts.render = Arch.batching_enabled()  # a headless host draws nothing
 	add_child(districts, true)
 	# NPC sleep and network relevance (GBDistricts): guards and civilians.
+	var i := 0
 	for n in guards + civilians:
 		districts.sleepers.append(n)
 		districts.filter_syncs(n)
+		n.think_hz = THINK_HZ  # calm NPCs think 10 times a second, staggered
+		n._think_acc = float(i % 6) / 60.0
+		i += 1
+		if not Arch.batching_enabled() and n.get("npc_body") is Node3D:
+			n.npc_body.process_mode = Node.PROCESS_MODE_DISABLED  # a headless host animates nobody
+			n.drawn = false
 
 
 ## Stage 3's people (GBPopulation).
@@ -355,6 +362,9 @@ func bake_whole_ms() -> float:
 ## Batch cells (m): one area's meshes are few enough to merge across the block;
 ## 16 m cells, with the areas, made three times the batches (docs/PERFORMANCE.md).
 const VIS_CELL := 64.0
+## How often calm guards and civilians think (Guard.think_hz): the host's budget
+## for thirty NPCs (docs/PERFORMANCE.md).
+const THINK_HZ := 10.0
 
 
 ## Batches never span storeys or mix districts (GBDistricts' tags), so a

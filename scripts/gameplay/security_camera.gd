@@ -28,6 +28,9 @@ const WARN_HOLD := 0.5  # like the guards': no fading, no re-beep while still on
 var _warned := false
 ## Seconds left blinded by the jammer (0 = working).
 var jammed_left := 0.0
+## Host (the Grand Bank's GBDistricts, #353): no player is anywhere it could
+## see, so it only sweeps: no checks, no recording. Always false elsewhere.
+var dormant := false
 
 var _t := 0.0
 var _rec_t := 0.0  # host: time since the last face check (#203)
@@ -121,6 +124,10 @@ func _physics_process(delta: float) -> void:
 	rotation.y = base_yaw + deg_to_rad(SWEEP) * sin(_t * SWEEP_SPEED)
 	if jammed_left > 0.0:
 		jammed_left = maxf(0.0, jammed_left - delta)
+	if dormant:
+		suspicion = maxf(0.0, suspicion - delta * 0.5)  # nobody in view: it calms, and only sweeps
+		warning = maxf(0.0, warning - delta * CONFIRM_DECAY)
+		return
 
 	if heist.cameras_on and not is_jammed():
 		_rec_t += delta

@@ -239,6 +239,12 @@ const STALE_MS := 1000
 const EXIT_RANGE := 1.5
 ## Host: asleep (GBDistricts.step_host).
 var sleeping := false
+## Every peer: anyone can see them (GBDistricts; false on a headless host).
+var drawn := true
+## Set by the level: how often a calm civilian thinks (0: every tick).
+var think_hz := 0.0
+var _think_acc := 0.0
+var _step_k := 1.0
 ## Set by the level: where they leave by (INF: they don't). `evacuates`: they
 ## run for it in the alarm, instead of cowering.
 var exit_point := Vector3.INF
@@ -259,13 +265,15 @@ func set_sleeping(on: bool) -> void:
 	sleeping = on and can_sleep()
 	if sleeping:
 		velocity = Vector3.ZERO
+	set_physics_process(not sleeping)  # asleep, no tick at all: GBDistricts wakes them
+	_agent.process_mode = Node.PROCESS_MODE_DISABLED if sleeping else Node.PROCESS_MODE_INHERIT
 
 
 ## Host: closing time: walk out by the exit.
 func leave() -> void:
 	if exit_point != Vector3.INF and cstate in [CState.IDLE, CState.WITNESS]:
 		leaving = true
-		sleeping = false
+		set_sleeping(false)
 
 
 ## Host: towards the exit at `speed`; there, gone (released).
@@ -285,6 +293,7 @@ func is_stale() -> bool:
 ## Back home, calm, nobody holding them.
 func reset() -> void:
 	sleeping = false
+	set_physics_process(true)
 	leaving = false
 	position = _home
 	rotation = Vector3.ZERO
@@ -542,10 +551,23 @@ func _let_go() -> void:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active() or cstate == CState.RELEASED:
 		return
+	var agent_mode := Node.PROCESS_MODE_DISABLED if sleeping else Node.PROCESS_MODE_INHERIT
+	if _agent.process_mode != agent_mode:
+		_agent.process_mode = agent_mode  # asleep, the navigation agent rests too
 	if sleeping:
 		if can_sleep():
 			return  # nobody near: nothing to see or do (#353)
 		sleeping = false
+	# Before the alarm, a free civilian thinks think_hz times a second (the
+	# Grand Bank's crowd); each step covers the time since the last.
+	_step_k = 1.0
+	if think_hz > 0.0 and not heist.is_alarm() and not is_restrained():
+		_think_acc += delta
+		if _think_acc < 1.0 / think_hz:
+			return
+		_step_k = _think_acc / maxf(get_physics_process_delta_time(), 0.0001)
+		delta = _think_acc
+		_think_acc = 0.0
 	var seen := _seen_acting_player()
 	_body_seen = seen == 0 and _sees_body()
 	_think(delta, seen)
@@ -933,7 +955,9 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	velocity = dir * speed
 	velocity.y = fall
 	if is_inside_tree():
+		velocity *= _step_k  # a step covering several ticks (think_hz)
 		move_and_slide()
+		velocity /= _step_k
 	if dir.length_squared() > 0.01:
 		_face(global_position + dir, delta)
 
@@ -1026,7 +1050,6 @@ func _seen_acting_player() -> int:
 # --- Every peer: visuals ---------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	LabelFit.fit(_label)  # capped on screen up close (#343)
 	if multiplayer.is_server():
 		net_position = position
 		net_yaw = rotation.y
@@ -1038,6 +1061,10 @@ func _process(delta: float) -> void:
 			rotation.y = s.yaw
 	visible = cstate != CState.RELEASED and not is_stale()
 	collision_layer = 0 if cstate == CState.RELEASED else 2
+	_label.visible = drawn
+	if not drawn:
+		return  # nobody can see them (GBDistricts, a headless host): no pose, no tell
+	LabelFit.fit(_label)  # capped on screen up close (#343)
 	# Going down (out cold or tumbling, #335): a short sideways flop first.
 	var down := tumbled or (cstate == CState.OUT and not surrendered)
 	if down and not _was_down:

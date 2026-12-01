@@ -437,6 +437,9 @@ func _apply(e: Array, show: bool) -> void:
 	e[3] = show
 	if int(e[2]) == -1:
 		(e[0] as Node3D).visible = show  # an NPC's body (track_npc)
+		(e[0] as Node3D).process_mode = Node.PROCESS_MODE_INHERIT if show else Node.PROCESS_MODE_DISABLED  # nobody sees it animate
+		if is_instance_valid(e[1]) and "drawn" in e[1]:
+			e[1].drawn = show
 	elif e[0] is Light3D:
 		(e[0] as Light3D).visible = show
 	else:
@@ -488,18 +491,41 @@ static var all_awake := OS.get_environment("HR_GB_AWAKE") == "1"
 
 
 ## Host: one tick of the bookkeeping. Tests call it with their own players.
-func step_host(players: Array) -> void:
-	player_areas.clear()
-	awake_set = {}
-	relevant.clear()
+## The full pass runs when a player changes area (so a sleeper wakes the tick
+## a player comes into sight) and at least this often otherwise (NPCs move).
+const FULL_PASS_EVERY := 0.25
+var _players_key := ""
+var _pass_left := 0.0
+var _since_pass := 0.0
+## Host: each sleeper's area at the last full pass (relevance reads it).
+var npc_area := {}
+
+
+func step_host(players: Array, delta := FULL_PASS_EVERY) -> void:
+	var key := ""
+	var areas := {}
 	for p: Node3D in players:
 		if not is_instance_valid(p):
 			continue
 		var pos := _to_level(p.global_position)
 		var k := storey_of(pos.y)
 		var a := area_of(pos, mirrored)
-		var id := str(p.name).to_int()
-		player_areas[id] = [a, k]
+		areas[str(p.name).to_int()] = [a, k]
+		key += "%s|%s@%d;" % [p.name, a, k]
+	_pass_left -= delta
+	_since_pass += delta
+	if key == _players_key and _pass_left > 0.0:
+		return
+	_players_key = key
+	_pass_left = FULL_PASS_EVERY
+	var since := _since_pass
+	_since_pass = 0.0
+	player_areas = areas
+	awake_set = {}
+	relevant.clear()
+	for id: int in areas:
+		var a: String = areas[id][0]
+		var k: int = areas[id][1]
 		for b: String in visible_for(a, k):
 			awake_set[b] = true
 		relevant[id] = relevant_from(a, k)
@@ -517,12 +543,22 @@ func step_host(players: Array) -> void:
 		if not is_instance_valid(n):
 			continue
 		var a := area_of(_to_level(n.global_position), mirrored)
+		npc_area[n] = a
 		var sleep := not awake_set.has(a) and not players.is_empty() and not all_awake
 		n.set_sleeping(sleep)
+		if n.has_method("sleep_tick"):
+			n.sleep_tick(since)  # asleep, a guard walks his rail from here
 		if n.get("sleeping") == true:
 			asleep_count += 1
 		else:
 			awake_count += 1
+	# A camera nobody can be seen by only sweeps (SecurityCamera.dormant).
+	var lvl = get_parent()
+	if lvl != null and lvl.get("cameras") != null:
+		for c in lvl.cameras:
+			if is_instance_valid(c) and "dormant" in c:
+				c.dormant = not players.is_empty() and not all_awake and not awake_set.has(area_of(_to_level(c.global_position - Vector3(0, 2.5, 0)), mirrored))
+	_update_sync_visibility()
 
 
 ## Host: may peer `peer` hear about the NPC at `npc`? Peers whose player isn't
@@ -530,20 +566,42 @@ func step_host(players: Array) -> void:
 func relevant_to(peer: int, npc: Node3D) -> bool:
 	if not relevant.has(peer) or not is_instance_valid(npc):
 		return true
-	return relevant[peer].has(area_of(_to_level(npc.global_position), mirrored))
+	var a: String = npc_area[npc] if npc_area.has(npc) else area_of(_to_level(npc.global_position), mirrored)
+	return relevant[peer].has(a)
 
 
 ## Host: NPC `npc`'s synchronizers only reach peers it's relevant to.
+## They send 20 times a second, not every frame (clients render NPCs 100 ms in
+## the past, NetInterp, so 50 ms apart is smooth), and their visibility is
+## re-checked at each full pass, not every frame: thirty NPCs to three peers
+## were most of the host's process time.
 func filter_syncs(npc: Node) -> void:
 	for c in npc.get_children():
 		if c is MultiplayerSynchronizer:
-			(c as MultiplayerSynchronizer).add_visibility_filter(func(peer: int) -> bool: return relevant_to(peer, npc))
+			var s := c as MultiplayerSynchronizer
+			s.add_visibility_filter(func(peer: int) -> bool: return relevant_to(peer, npc))
+			s.replication_interval = NPC_SEND_EVERY
+			s.visibility_update_mode = MultiplayerSynchronizer.VISIBILITY_PROCESS_NONE
+			_syncs.append(s)
 
 
-func _physics_process(_delta: float) -> void:
+const NPC_SEND_EVERY := 0.05
+var _syncs: Array[MultiplayerSynchronizer] = []
+
+
+func _update_sync_visibility() -> void:
+	for s in _syncs:
+		if is_instance_valid(s) and s.is_inside_tree():
+			s.update_visibility()
+
+
+func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server():
 		return
 	if not heist.is_active():
-		relevant.clear()  # between heists everyone hears about everyone (QA)
+		if not relevant.is_empty():
+			relevant.clear()  # between heists everyone hears about everyone (QA)
+			_players_key = ""
+			_update_sync_visibility()
 		return
-	step_host(heist.get_players())
+	step_host(heist.get_players(), delta)
