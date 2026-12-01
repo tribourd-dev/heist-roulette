@@ -131,3 +131,56 @@ func test_votes_end_it_early_and_time_runs_out() -> void:
 func test_the_flag_and_roles_wired() -> void:
 	assert_eq(Network.parse_dev_args(PackedStringArray(["--dev-lineup-vote=none"])).lineup_vote, "none")
 	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/roles.gd"), "Lineup.runs(")
+
+
+# --- Review fixes (#376) -------------------------------------------------------------
+
+func test_a_leaver_is_dropped_and_the_rest_can_end_it() -> void:
+	var lu := Lineup.new()
+	add_child_autofree(lu)
+	var me := multiplayer.get_unique_id()
+	_result = {}
+	lu.start([me, 99], [{"id": me, "name": "Me"}, {"id": 2, "name": "Ace"}, {"id": 99, "name": "X"}], 2,
+		func(r: Dictionary) -> void: _result = r)
+	lu.vote(99, 2)
+	lu.vote(me, 2)
+	assert_false(lu.active)
+	lu.start([me, 99], [{"id": me, "name": "Me"}, {"id": 2, "name": "Ace"}, {"id": 99, "name": "X"}], 2,
+		func(r: Dictionary) -> void: _result = r)
+	lu.vote(99, me)
+	lu.drop_voter(99)
+	lu.vote(me, 2)
+	assert_false(lu.active, "99 left: everyone still here has voted")
+	assert_false(_result.ballots.has(99), "a leaver's ballot doesn't count")
+
+
+func test_finish_now_and_reset_local() -> void:
+	var lu := Lineup.new()
+	add_child_autofree(lu)
+	var me := multiplayer.get_unique_id()
+	_result = {}
+	lu.start([me], [{"id": me, "name": "Me"}, {"id": 2, "name": "Ace"}, {"id": 3, "name": "R"}], 2,
+		func(r: Dictionary) -> void: _result = r)
+	lu.finish_now()
+	assert_false(lu.active)
+	assert_true(_result.has("verdict"), "Play again: the vote ends at once and the heist's reveal still goes out")
+	_result = {}
+	lu.start([me], [{"id": me, "name": "Me"}, {"id": 2, "name": "Ace"}, {"id": 3, "name": "R"}], 2,
+		func(r: Dictionary) -> void: _result = r)
+	lu.reset_local()
+	assert_false(lu.active)
+	assert_eq(_result, {}, "the session ended: nothing delivered")
+	await wait_process_frames(1)
+	assert_null(lu.get_node_or_null("LineupScreen"), "and no ballot left over the menu")
+
+
+func test_payouts_go_to_who_played() -> void:
+	assert_eq(Roles.payout_peers([1, 2, 3], 1, [2, 3, 7]), [1, 2, 3], "a joiner (7) isn't paid")
+	assert_eq(Roles.payout_peers([1, 2, 3], 1, [3]), [1, 3], "a leaver (2) can't be reached")
+
+
+func test_restart_finishes_the_vote_first() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/gameplay/roles.gd")
+	assert_string_contains(src, "restarting.connect")
+	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/heist.gd"), "restarting.emit()")
+	assert_string_contains(src, "saboteur_id() in _left")

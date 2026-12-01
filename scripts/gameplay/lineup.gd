@@ -152,6 +152,31 @@ func start(voters: Array, suspects: Array, saboteur: int, done: Callable) -> voi
 			_open.rpc_id(v, _suspects, LINEUP_TIME, _voters.size())
 
 
+## Host: end it now (Play again): the ballots so far decide.
+func finish_now() -> void:
+	if active:
+		_finish()
+
+
+## Host: `peer` left: their ballot goes, and the rest may all have voted.
+func drop_voter(peer: int) -> void:
+	if not active or not peer in _voters:
+		return
+	_voters.erase(peer)
+	_ballots.erase(peer)
+	if _voters.is_empty() or _ballots.size() >= _voters.size():
+		_finish()
+	else:
+		_broadcast_count()
+
+
+## Every peer: the session ended: close the ballot, deliver nothing.
+func reset_local() -> void:
+	active = false
+	_done = Callable()
+	_close()
+
+
 ## Host: a new heist (Play again) before it ended: drop it.
 func cancel() -> void:
 	if active:
