@@ -71,6 +71,9 @@ var _heist
 var _restraints
 var _bot_time := 0.0
 var _hold := 0.0
+## Guards coming at us while we hold (HoldWatch, #379): angles for the edge arrows.
+var hold_cues: Array = []
+var _hold_watch: HoldWatch
 var _hold_target := ""
 var _pick := {}  # lockpicking state for SkillChecks.pick_step (#228); {} = fresh
 var _knot_t := -1.0  # seconds of needle at a tie's knot (#279); < 0 = not at one
@@ -490,6 +493,38 @@ func _try_punch(pressed: bool) -> bool:
 	return true
 
 
+## Is a guard near us warning (HoldWatch, #379)? Then a hold doesn't advance.
+func _hold_paused() -> bool:
+	if _heist == null:
+		return false
+	var gs: Array = []
+	for g in _heist.get_guards():
+		gs.append({"pos": g.global_position, "warning": float(g.get("warning")) if g.get("warning") != null else 0.0})
+	return HoldWatch.warned_near(global_position, gs)
+
+
+## The edge arrows for guards coming at us while we hold something (#379).
+func _update_hold_watch(holding: bool) -> void:
+	if not is_multiplayer_authority():
+		return
+	var cues: Array = []
+	if holding and _heist != null:
+		for g in _heist.get_guards():
+			if g.has_method("is_out") and g.is_out():
+				continue
+			if g.get("surrendered") == true or g.get("tied") == true:
+				continue
+			if HoldWatch.coming(g.global_position, g.global_rotation.y, global_position):
+				cues.append(HoldWatch.cue_angle(global_position, _camera.global_rotation.y, g.global_position))
+	hold_cues = cues
+	if _hold_watch == null and not cues.is_empty():
+		_hold_watch = HoldWatch.new()
+		_hold_watch.name = "HoldWatch"
+		add_child(_hold_watch)
+	if _hold_watch != null:
+		_hold_watch.set_cues(cues)
+
+
 ## A missed lock pin (#336): the host counts them for a lemon set of picks.
 func _report_pick_miss() -> void:
 	var lemons = _heist.get_lemons() if _heist != null and _heist.has_method("get_lemons") else null
@@ -857,6 +892,7 @@ func _physics_process(delta: float) -> void:
 	if knocked != _was_knocked:
 		_was_knocked = knocked
 		print("[punch] me: %s" % ("knocked out" if knocked else "up again"))  # seen on this peer, not just the host
+	_update_hold_watch(not (staggered or knocked) and (_hold > 0.0 or not _active_hold.is_empty()))  # arrows while we hold (#379)
 	if staggered or knocked:
 		_punch_queued = false
 		_update_interaction(delta, false)
@@ -1043,7 +1079,8 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		var at_pin_before: bool = SkillChecks.pick_step(_pick, false, false, 0.0, info.time, pins, target, _layout_seed(), easy).gauge.size() > 0
 		var held_before: float = _pick.get("hold", 0.0)
 		var pins_before: int = _pick.get("pins_set", 0)
-		_pick = SkillChecks.pick_step(_pick, e_down, pressed, delta, info.time, pins, target, _layout_seed(), easy)
+		var pick_dt := 0.0 if _hold_paused() else delta  # a guard warning nearby: the hold waits (#379)
+		_pick = SkillChecks.pick_step(_pick, e_down, pressed, pick_dt, info.time, pins, target, _layout_seed(), easy)
 		if pressed and at_pin_before and _pick.pins_set == pins_before and info.get("beat", "pick") == "pick":
 			_report_pick_miss()  # a lemon set snaps on the third (#336)
 		if held_before <= 0.0 and _pick.hold > 0.0:
@@ -1070,7 +1107,8 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	elif not _need_release:
 		if _hold <= 0.0:
 			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
-		_hold += delta
+		if not _hold_paused():
+			_hold += delta  # a guard warning nearby: the hold waits, nothing lost (#379)
 	_hold_tool = info.get("tool", "") if _hold > 0.0 else ""  # the tool this hold runs (drill, laptop)
 
 	# A drill that jams shows the whole job across its parts (#228): bar_from..bar_to.

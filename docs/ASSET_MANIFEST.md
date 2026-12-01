@@ -405,3 +405,10 @@ The massing that makes the Grand Bank "not a box" (spec `docs/superpowers/specs/
 | `prop_gangway`, `prop_balcony_iron` | The fire escape's gangway; the courts' balconies (railings from `GBShell`) | 1.8 × 3.25 m; 2 m deep balconies | Cast iron, like the fire escape |
 | `prop_scaffold_plank` | The plank across Pigeon Court on the roof (`GBLinks._plank`) | 0.6 × 6.6 m, a rope rail | Wobbly, a scaffolder's board |
 | `prop_pigeon_loft`, `prop_wheelie_bins`, `prop_smokers_bench`, `prop_bike_rack`, `prop_drinks_machine` | The courts (`GBOutdoors._courts`) | 1.6 × 2 × 1.4 m loft; 1.2 m bins; 1.8 m bench; 1.6 m rack; 1.9 m machine | Pigeons (an animated flock) are a stretch goal: `sfx_pigeons_flap` with them |
+
+## Hold watch (#379; a code-drawn triangle today)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `ui_hold_arrow` | The edge arrow for a guard coming while you hold (`hold_watch.gd`; today an amber triangle) | ~36 px | A footsteps glyph or a small guard silhouette with an arrow, readable at the edge of view |
+

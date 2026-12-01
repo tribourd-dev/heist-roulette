@@ -618,6 +618,21 @@ static func _holdup_lines(r: ScenarioRunner) -> void:
 	await r.wait(0.3)
 
 
+## #379: note when the hold arrows first show and when the alarm rings.
+static func _watch_hold_cues(r: ScenarioRunner, seen: Dictionary) -> void:
+	var h := r.heist()
+	var t0 := r._now()
+	while h != null and is_instance_valid(h) and h.is_active():
+		var me := r.player()
+		if me != null and seen.cue < 0.0 and not (me.get("hold_cues") as Array).is_empty():
+			seen.cue = r._now() - t0
+			r.note("a hold arrow showed at %.1f s (%d guard(s) coming)" % [seen.cue, (me.get("hold_cues") as Array).size()])
+		if seen.alarm < 0.0 and h.is_alarm():
+			seen.alarm = r._now() - t0
+			r.note("the alarm rang at %.1f s" % seen.alarm)
+		await r.get_tree().physics_frame
+
+
 static func _bank_stealth(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
 		return
@@ -628,6 +643,8 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 	await mask_up(r)
 	if not await take_tool(r, "lockpicks"):
 		return
+	var seen := {"cue": -1.0, "alarm": -1.0}
+	_watch_hold_cues(r, seen)  # #379: does the edge arrow come before the alarm?
 	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
 	r.check("hall clear to run for the office door", true, await wait_clear(r, TO_OFFICE_DOOR, 90.0))
 	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
