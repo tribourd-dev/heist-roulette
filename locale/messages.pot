@@ -1613,10 +1613,6 @@ msgstr ""
 msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
 msgstr ""
 
-#: scripts/gameplay/takedowns.gd
-msgid "From behind, unseen, it's silent"
-msgstr ""
-
 #: scripts/levels/mansion_level.gd
 msgid "Front doors, through the party"
 msgstr ""
@@ -4211,10 +4207,6 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Take a loot bag from a teammate."
-msgstr ""
-
-#: scripts/gameplay/takedowns.gd
-msgid "Take down (loud)"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd

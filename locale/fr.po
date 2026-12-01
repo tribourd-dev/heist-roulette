@@ -1225,9 +1225,6 @@ msgstr ""
 msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
 msgstr "Par-derrière et sans être vu, une neutralisation est silencieuse. Accroupissez-vous pour vous faufiler, et attention à la caméra sur le poteau : le portable au panneau l'éteint."
 
-msgid "From behind, unseen, it's silent"
-msgstr ""
-
 msgid "Front doors, through the party"
 msgstr ""
 
@@ -3181,9 +3178,6 @@ msgstr ""
 
 msgid "Take a loot bag from a teammate."
 msgstr "Prenez un sac de butin à un équipier."
-
-msgid "Take down (loud)"
-msgstr ""
 
 msgid "Take down 2 people silently."
 msgstr ""

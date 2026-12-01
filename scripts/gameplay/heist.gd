@@ -170,6 +170,7 @@ var _tier_label: Label3D
 var _hostages: Hostages
 var _takedowns: Takedowns
 var _guard_catch: GuardCatch  # guards grab, then cuff
+var _punches: Punches  # punching (#332)
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
 var _negotiation: Negotiation
@@ -326,6 +327,8 @@ func is_cuffed(id: int) -> bool:
 ## not tied up, not held by a teammate. (player.gd blocks these locally too, but
 ## the host can't trust a client.)
 func can_act(peer: int) -> bool:
+	if _punches != null and (_punches.is_staggered(peer) or _punches.is_knocked_out(peer)):
+		return false  # punched (#332)
 	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer) and not is_unmasked(peer) and not is_nabbed(peer)
 
 
@@ -660,6 +663,15 @@ func is_acting(peer: int) -> bool:
 
 func get_takedowns() -> Takedowns:
 	return _takedowns
+
+
+func get_punches() -> Punches:
+	return _punches
+
+
+## Is `npc` one of the assault's police officers (#226)? Punches only stagger them.
+func is_officer(npc: Node) -> bool:
+	return _police != null and npc in _police.officers
 
 
 func get_weapons() -> Weapons:
@@ -1414,6 +1426,8 @@ func reset_state() -> void:
 		_takedowns.reset()
 	if _guard_catch:
 		_guard_catch.reset()
+	if _punches:
+		_punches.reset()
 	if _weapons:
 		_weapons.reset()
 	if _holdup_lines:
@@ -1917,6 +1931,11 @@ func _build_shared() -> void:
 	_guard_catch.name = "GuardCatch"
 	_guard_catch.heist = self
 	add_child(_guard_catch)
+	# Punches (#332): LMB with empty hands; the loud way to knock someone out.
+	_punches = Punches.new()
+	_punches.name = "Punches"
+	_punches.heist = self
+	add_child(_punches)
 	# Weapons (weapons spec): the pistol and the taser, also on F.
 	_weapons = Weapons.new()
 	_weapons.name = "Weapons"

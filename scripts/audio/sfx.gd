@@ -103,6 +103,7 @@ const EVENTS := {
 	"safe_opened_by_keyholder": {"sound": "safe_open", "at": "by"},
 	"smoke_used": {"sound": "smoke_hiss", "at": "by"},
 	"takedown": {"sound": "takedown_thud", "at": "by"},
+	"punched": {"sound": "", "at": "by"},  # #332: hit/whiff sounds come with the punch feedback
 	"demand_made": {"sound": "phone_ring", "at": ""},
 	"demand_failed": {"sound": "", "at": ""},
 	"hostage_released": {"sound": "untie", "at": "by"},

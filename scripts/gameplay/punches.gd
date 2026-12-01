@@ -1,0 +1,320 @@
+class_name Punches
+extends Node
+## Punching (#332; spec docs/superpowers/specs/2026-12-01-cartoon-crew-punch-design.md §3, §5b).
+## LMB with empty hands (player.gd) asks the host; the host owns the rest.
+##
+## - A guard or civilian is knocked out like the old loud takedown (Takedowns:
+##   OUT_TIME, noise, witnesses panic). During the alarm a guard only staggers
+##   (ALARM_STAGGER), and police officers always just stagger (OFFICER_STAGGER):
+##   briefly down, the taser's pattern.
+## - A crewmate staggers (CREW_STAGGER: can't act, walks, drops what they carry,
+##   whatever they were doing ends, a grab they had breaks). A second hit within
+##   COMBO_WINDOW knocks them out for CREW_KO; once up, KO_IMMUNITY seconds of
+##   staggers only. Nobody can keep a teammate down.
+## - The punch lands WINDUP after the request (a step back dodges it), on the
+##   first thing within REACH of the aim, in plain sight. One per COOLDOWN.
+## - Only free, masked players with empty hands punch. Nobody hits someone who's
+##   already down: tied, out cold, caught, cowering, held.
+
+const NetUtil := preload("res://scripts/net_util.gd")
+
+const COOLDOWN := 0.6
+const WINDUP := 0.15
+const REACH := 1.6
+const RADIUS := 0.35
+const BODY_R := 0.35  # a target's own width, added to the sweep
+const CREW_STAGGER := 1.2
+const CREW_KO := 3.0
+const COMBO_WINDOW := 4.0
+const KO_IMMUNITY := 6.0
+const ALARM_STAGGER := 1.5
+const OFFICER_STAGGER := 1.0
+const CREW_NOISE := 4.0
+
+var heist: Node
+
+## Synced: peer -> seconds left staggered / knocked out (the host counts them
+## down; other peers only read who's in them).
+var staggered := {}
+var knocked_out := {}
+
+# Host only
+var _clock := 0.0
+var _pending: Array = []  # [{peer, aim, t}]
+var _cool := {}  # puncher -> seconds left
+var _last_hit := {}  # victim -> _clock of the last crew hit
+var _immune := {}  # victim -> seconds of KO immunity left
+var _hits := {}  # victim -> crew hits taken (tests, heist log)
+
+
+func _ready() -> void:
+	add_to_group("punches")
+	NetUtil.add_sync(self, [".:staggered", ".:knocked_out"])
+
+
+func is_staggered(peer: int) -> bool:
+	return staggered.has(peer)
+
+
+func is_knocked_out(peer: int) -> bool:
+	return knocked_out.has(peer)
+
+
+func hits_on(peer: int) -> int:
+	return _hits.get(peer, 0)
+
+
+## What a punch does (pure): {result: "ko"|"stagger", seconds}. `kind` is
+## "guard", "civilian" or "crew"; `hits_recent` counts crew hits in the window.
+static func resolve(kind: String, alarmed: bool, officer: bool, hits_recent: int, immune: bool) -> Dictionary:
+	match kind:
+		"guard":
+			if officer:
+				return {"result": "stagger", "seconds": OFFICER_STAGGER}
+			if alarmed:
+				return {"result": "stagger", "seconds": ALARM_STAGGER}
+			return {"result": "ko", "seconds": Takedowns.OUT_TIME}
+		"civilian":
+			return {"result": "ko", "seconds": Takedowns.OUT_TIME}
+	if hits_recent >= 1 and not immune:
+		return {"result": "ko", "seconds": CREW_KO}
+	return {"result": "stagger", "seconds": CREW_STAGGER}
+
+
+## Any peer -> host: I punched along `aim`.
+@rpc("any_peer", "call_local", "reliable")
+func request_punch(aim: Vector3) -> void:
+	if multiplayer.is_server():
+		punch(_sender(), aim)
+
+
+## Host -> everyone: `peer` is swinging (their copy plays the punch right away).
+@rpc("authority", "call_local", "unreliable")
+func _show_swing(peer: int) -> void:
+	if heist == null:
+		return
+	var p: Node3D = heist.get_player(peer)
+	var crew := p.get_node_or_null("ToonCrew") if p != null else null
+	if crew != null and not p.is_multiplayer_authority():
+		crew.toon.punch_now(randf() < 0.5)
+
+
+## Host: `peer` punches along `aim` (lands after WINDUP, if still allowed).
+func punch(peer: int, aim: Vector3) -> void:
+	if heist == null or not heist.is_active() or _cool.get(peer, 0.0) > 0.0:
+		return
+	_cool[peer] = COOLDOWN  # refused punches count too
+	if not can_punch(peer) or not aim.is_finite():
+		return
+	_pending.append({"peer": peer, "aim": aim, "t": WINDUP})
+	if _online():
+		_show_swing.rpc(peer)
+
+
+## Host: may `peer` throw a punch now?
+func can_punch(peer: int) -> bool:
+	if heist.get_player(peer) == null or not heist.can_act(peer) or heist.carried_item(peer) != null:
+		return false
+	var hs = heist.get_hostages()
+	if hs != null and hs.dragging(peer) != "":
+		return false
+	var r := get_tree().get_first_node_in_group("restraints")
+	return r == null or not peer in r.held_by.values()
+
+
+func reset() -> void:
+	staggered = {}
+	knocked_out = {}
+	_pending.clear()
+	_cool.clear()
+	_last_hit.clear()
+	_immune.clear()
+	_hits.clear()
+
+
+func _physics_process(delta: float) -> void:
+	if multiplayer.is_server():
+		_host_step(delta)
+
+
+func _host_step(delta: float) -> void:
+	_clock += delta
+	for k in _cool.keys():
+		_cool[k] -= delta
+		if _cool[k] <= 0.0:
+			_cool.erase(k)
+	for k in _immune.keys():
+		_immune[k] -= delta
+		if _immune[k] <= 0.0:
+			_immune.erase(k)
+	_count_down(staggered, false, delta)
+	_count_down(knocked_out, true, delta)
+	for i in range(_pending.size() - 1, -1, -1):
+		var p: Dictionary = _pending[i]
+		p.t -= delta
+		if p.t <= 0.0:
+			_pending.remove_at(i)
+			_land(p.peer, p.aim)
+
+
+func _count_down(table: Dictionary, ko: bool, delta: float) -> void:
+	var gone: Array = []
+	for k in table:
+		table[k] -= delta
+		if table[k] <= 0.0:
+			gone.append(k)
+	if gone.is_empty():
+		return
+	var d := table.duplicate()
+	for k in gone:
+		d.erase(k)
+		if ko:
+			_immune[k] = KO_IMMUNITY
+			print("[punch] %d is up again" % k)
+	if ko:
+		knocked_out = d
+	else:
+		staggered = d
+
+
+## Host: the punch lands (or whiffs) after the wind-up.
+func _land(peer: int, aim: Vector3) -> void:
+	if not heist.is_active() or not can_punch(peer):
+		return
+	var t := punch_target(peer, aim)
+	if t.is_empty():
+		heist.heist_event.emit("punched", {"by": peer, "target": "", "kind": "whiff", "result": "none"})
+		return
+	var r: Dictionary
+	match t.kind:
+		"crew":
+			var victim: int = t.id
+			var recent := 1 if _last_hit.has(victim) and _clock - float(_last_hit[victim]) <= COMBO_WINDOW else 0
+			r = resolve("crew", false, false, recent, _immune.has(victim))
+			_hit_crew(peer, victim, r)
+		"guard":
+			r = resolve("guard", heist.is_alarm(), heist.has_method("is_officer") and heist.is_officer(t.node), 0, false)
+			_hit_npc(peer, t, r)
+		_:
+			r = resolve("civilian", false, false, 0, false)
+			_hit_npc(peer, t, r)
+	print("[punch] %d punched %s: %s" % [peer, t.target, r.result])
+	heist.heist_event.emit("punched", {"by": peer, "target": t.target, "kind": t.kind, "result": r.result})
+
+
+func _hit_crew(_by: int, victim: int, r: Dictionary) -> void:
+	_last_hit[victim] = _clock
+	_hits[victim] = _hits.get(victim, 0) + 1
+	interrupt(victim)
+	heist.drop_item_of(victim)
+	if r.result == "ko":
+		var s := staggered.duplicate()
+		s.erase(victim)
+		staggered = s
+		var k := knocked_out.duplicate()
+		k[victim] = r.seconds
+		knocked_out = k
+	else:
+		var s2 := staggered.duplicate()
+		s2[victim] = r.seconds
+		staggered = s2
+	var p: Node3D = heist.get_player(victim)
+	if p != null:
+		heist.make_noise(p.global_position, CREW_NOISE)
+
+
+func _hit_npc(by: int, t: Dictionary, r: Dictionary) -> void:
+	if r.result == "ko":
+		heist.get_takedowns().take_down(by, t.target, false)
+	else:
+		t.node.knock_out(r.seconds)
+
+
+## Host: whatever `peer` was doing stops (a grab they had breaks).
+func interrupt(peer: int) -> void:
+	var r := get_tree().get_first_node_in_group("restraints")
+	if r != null:
+		r._end_action(peer)
+	var hs = heist.get_hostages()
+	if hs != null:
+		hs._end(peer)
+	for n in [heist.get_takedowns(), heist.get_weapons() if heist.has_method("get_weapons") else null]:
+		if n != null and n._active.has(peer):
+			n._active.erase(peer)
+			n._publish()
+
+
+## Host: the first thing a punch from `peer` along `aim` hits: {kind, target,
+## node, [id]} or {} for a whiff. A sweep of RADIUS out to REACH from the chest,
+## flat, with nothing solid in the way.
+func punch_target(peer: int, aim: Vector3) -> Dictionary:
+	var me: Node3D = heist.get_player(peer)
+	if me == null:
+		return {}
+	var dir := Vector3(aim.x, 0, aim.z)
+	if dir.length_squared() < 0.0001:
+		return {}
+	dir = dir.normalized()
+	var origin := me.global_position + Vector3(0, 1.2, 0)
+	var best := {}
+	var best_along := INF
+	for c in _candidates(peer):
+		var node: Node3D = c.node
+		var to := node.global_position + Vector3(0, 1.0, 0) - origin
+		if absf(to.y) > 1.3:
+			continue
+		var flat := Vector3(to.x, 0, to.z)
+		var along := flat.dot(dir)
+		if along <= 0.0 or along > REACH + BODY_R:
+			continue
+		if (flat - dir * along).length() > RADIUS + BODY_R or along >= best_along:
+			continue
+		if not _clear(origin, node.global_position + Vector3(0, 1.0, 0), me, node):
+			continue
+		best = c
+		best_along = along
+	return best
+
+
+func _candidates(peer: int) -> Array:
+	var out: Array = []
+	var r := get_tree().get_first_node_in_group("restraints")
+	for p in heist.get_players():
+		var id: int = str(p.name).to_int()
+		if id == peer or heist.get_player(id) == null or heist.is_cuffed(id) or is_knocked_out(id):
+			continue
+		if r != null and r.is_tied(id):
+			continue
+		if "escaped_ids" in heist and id in heist.escaped_ids:
+			continue
+		out.append({"kind": "crew", "target": "player:%d" % id, "node": p, "id": id})
+	for g in heist.get_guards():
+		if is_instance_valid(g) and not g.is_out():
+			out.append({"kind": "guard", "target": "guard:" + g.name, "node": g})
+	for c: Civilian in heist.get_civilians():
+		if is_instance_valid(c) and not (c.is_out() or c.is_restrained() or c.inert or c.cstate == Civilian.CState.PANIC):
+			out.append({"kind": "civilian", "target": "civ:" + c.name, "node": c})
+	return out
+
+
+func _clear(from: Vector3, to: Vector3, me: Node3D, target: Node3D) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to, DoorSwing.SIGHT_MASK)
+	var ex: Array[RID] = []
+	for n in [me, target]:
+		if n is CollisionObject3D:
+			ex.append((n as CollisionObject3D).get_rid())
+	q.exclude = ex
+	var hit := get_viewport().get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty()
+
+
+func _online() -> bool:
+	var mp := multiplayer.multiplayer_peer
+	return mp != null and not (mp is OfflineMultiplayerPeer)
+
+
+func _sender() -> int:
+	if Network.bot_sender != 0:
+		return Network.bot_sender
+	var id := multiplayer.get_remote_sender_id()
+	return id if id != 0 else multiplayer.get_unique_id()

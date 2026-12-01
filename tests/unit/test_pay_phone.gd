@@ -103,12 +103,18 @@ func test_grabbing_the_caller_stops_the_call() -> void:
 	assert_false(heist.is_alarm())
 
 
-func test_a_caller_cant_be_taken_down_quietly() -> void:
+func test_a_caller_cant_be_taken_down_quietly_but_a_punch_stops_the_call() -> void:
 	civ.global_position = phone.global_position + Vector3(-1.0, -1.3, 0)
 	civ._think(0.1, 0)
 	me.global_position = civ.global_position + Vector3(0, 0.1, 1.2)
-	var info: Dictionary = heist.get_takedowns().get_takedown("civ:" + civ.name, _id())
-	assert_eq(info.get("kind"), "brute")
+	assert_eq(heist.get_takedowns().get_takedown("civ:" + civ.name, _id()), {}, "on the phone: they notice")
+	heist.unmasked_ids = PackedInt32Array()
+	var pn: Punches = heist.get_punches()
+	pn.punch(_id(), civ.global_position - me.global_position)
+	pn._host_step(Punches.WINDUP + 0.02)
+	assert_true(civ.is_out(), "a punch (#332) does it")
+	_think(PayPhone.CALL_TIME + 1.0)
+	assert_false(heist.is_alarm(), "the call never went through")
 
 
 func test_cut_quietly_with_bolt_cutters() -> void:
