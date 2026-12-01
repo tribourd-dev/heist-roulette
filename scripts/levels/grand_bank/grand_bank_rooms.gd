@@ -353,7 +353,7 @@ const DOORS := [
 	[2, -2.0, -36.0, 1.8, "x", {"from": "LFT"}],  # +
 	[2, -8.0, -11.0, 2.0, "z"], [2, 8.0, -11.0, 2.0, "z"],  # + the bridge's ends, open to the gallery
 	[2, -28.0, -35.0, 1.8, "z", {"link": true}],  # + the scaffolding's top
-	[2, 25.85, -29.5, 1.8, "z", {"link": true, "band": true}],  # + the fire escape's gangway, through the angled parapet (stage 2b)
+	[2, 25.17, -29.5, 1.8, "z", {"link": true, "band": true}],  # + the fire escape's gangway, through the angled parapet (stage 2b)
 	# 2 (stage 2b): the front terrace's glass doors (the boardroom, the secretary,
 	# the gallery's south strip each side of the Founder's Room), the Founder's
 	# Room off the gallery, and the courts' low-railed drops.
