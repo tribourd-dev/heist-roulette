@@ -11,7 +11,7 @@ extends Node3D
 ## jiggle, a drop or a throw) moves the hands with it.
 
 ## A mitt's radius (metres in camera space), whatever the item's size.
-const MITT_R := 0.027
+const MITT_R := 0.023
 ## Empty hands (#332): where the mitts rest, in this node's space (the held
 ## view sits in the lower right; the left mitt mirrors across the centre).
 const IDLE_R := Vector3(0.0, 0.03, 0.0)

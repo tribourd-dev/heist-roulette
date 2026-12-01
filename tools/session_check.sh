@@ -11,6 +11,8 @@
 #      scenario played on a joined client (laptop handshakes, the tapes' eject,
 #      a knot pulled and a knot slipped) against a --dev-beats-host host. Also
 #      guards the fix that let clients use scripted obstacles (the tapes) at all.
+#   F. Punching between players under 150 ms lag (#332): a client masks up and
+#      punches the host twice: the host staggers, is knocked out, and gets up.
 # Logs go to .smoke/session/. Exits 0 on pass, 1 on fail.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -144,6 +146,26 @@ else
 fi
 grep -q "\[heist\] the knot slipped" "$out/e_host.log" && pass "E: the host owned the slipped knot (a yelp)" || fail "E: no slipped knot on the host"
 no_errors "$out/e_host.log" "$out/e_client.log" && pass "E: no script errors" || fail "E: script errors"
+
+# --- F. A client punches the host, under lag -----------------------------------------
+run "$out/f_host.log" --host --start-heist-in=3 --saboteur=none --net-delay=150 --quit-after=17 &
+host_pid=$!
+sleep 1.5
+run "$out/f_client.log" --join --start-at=-3,2.0 --dev-punch-after=1 --net-delay=150 --quit-after=15
+wait "$host_pid"
+pc="$(client_id "$out/f_client.log")"
+if [[ -n "$pc" ]] && grep -q "\[punch\] $pc punched player:1: stagger" "$out/f_host.log"; then
+	pass "F: the client's first punch staggered the host"
+else
+	fail "F: no stagger from client ${pc:-?}'s punch"
+fi
+if [[ -n "$pc" ]] && grep -q "\[punch\] $pc punched player:1: ko" "$out/f_host.log"; then
+	pass "F: the second punch within 4 s knocked the host out"
+else
+	fail "F: no knock-out from the second punch"
+fi
+grep -q "\[punch\] 1 is up again" "$out/f_host.log" && pass "F: the host got up again" || fail "F: the host never got up"
+no_errors "$out/f_host.log" "$out/f_client.log" && pass "F: no script errors" || fail "F: script errors"
 
 if [[ $failed -ne 0 ]]; then
 	for f in "$out"/*.log; do echo "===== $(basename "$f") ====="; cat "$f"; done

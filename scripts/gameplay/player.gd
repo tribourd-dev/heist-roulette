@@ -441,6 +441,7 @@ var _punching_left := 0.0
 ## Something punchable is in reach under the crosshair (#332): the HUD's hint.
 var punch_hint := false
 var _right_next := true  # punches alternate mitts
+var _punch_queued := false  # LMB / RT pressed since the last physics step
 
 
 ## Pure (#332): may a player punch? Empty hands (no bag, tool, drag or grab),
@@ -651,6 +652,8 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
+	if event.is_action_pressed("fire") and not event.is_echo():
+		_punch_queued = true  # a click between two physics steps still counts (#332)
 	if event is InputEventMouseMotion and _mouse_captured():
 		_look(Settings.look_delta(event.relative, Settings.get_value("mouse_sensitivity"), Settings.get_value("invert_y")))
 	elif not holdup_lines.is_empty() and _mouse_captured():
@@ -814,12 +817,13 @@ func _physics_process(delta: float) -> void:
 	_punching_left = maxf(0.0, _punching_left - delta)
 	_ko_tilt(delta, knocked)
 	if staggered or knocked:
-		_try_punch(false)
+		_punch_queued = false
 		_update_interaction(delta, false)
 		interact_prompt = tr("Seeing stars…")
 		_publish_hint(false)
 		return
-	_try_punch(controls_active and Input.is_action_just_pressed("fire"))
+	_try_punch(controls_active and (_punch_queued or Input.is_action_just_pressed("fire")))
+	_punch_queued = false
 	_update_interaction(delta, controls_active)
 	if _take_prompt != "":  # shown alongside any E prompt
 		interact_prompt = _take_prompt if interact_prompt == "" else interact_prompt + "\n" + _take_prompt

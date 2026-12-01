@@ -50,6 +50,32 @@ var _hits := {}  # victim -> crew hits taken (tests, heist log)
 func _ready() -> void:
 	add_to_group("punches")
 	NetUtil.add_sync(self, [".:staggered", ".:knocked_out"])
+	_dev_punch.call_deferred()  # after game.gd has applied the dev flags
+
+
+## --dev-punch-after (#332, tools/session_check.sh F): once in a heist with a
+## body, wait, mask up, then punch the nearest other player twice (a stagger,
+## then a knock-out), through the normal request.
+func _dev_punch() -> void:
+	if Network.dev_punch_after <= 0.0:
+		return
+	var me_id := multiplayer.get_unique_id()
+	while heist == null or not heist.is_active() or heist.get_player(me_id) == null:
+		await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(Network.dev_punch_after).timeout
+	if heist.is_unmasked(me_id):
+		heist.request_mask_up.rpc_id(1)
+		await get_tree().create_timer(1.5).timeout
+	for i in 2:
+		var me: Node3D = heist.get_player(me_id)
+		var best: Node3D = null
+		for p in heist.get_players():
+			if p != me and (best == null or p.global_position.distance_to(me.global_position) < best.global_position.distance_to(me.global_position)):
+				best = p
+		if me != null and best != null:
+			print("[punch] dev: punching %s" % best.name)
+			request_punch.rpc_id(1, best.global_position - me.global_position)
+		await get_tree().create_timer(COOLDOWN + 0.3).timeout
 
 
 func is_staggered(peer: int) -> bool:

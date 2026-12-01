@@ -139,3 +139,14 @@ Window mode, v-sync, render scale and the frame-rate cap were already there.
 - No GPU timing, draw-call or VRAM figures yet: greybox only. Repeat once art lands (#70, #118).
 - Not measured yet: 4 players on Hard, and the Steam Deck (#97).
 - Per-frame string building in `game.gd _banner_text` and Label3D updates are cheap now. They should be watched once more HUD lines exist.
+
+## Cartoon crew (#332), 2026-12-01
+
+Bank, seed 0, windowed 1280x720 host with 3 headless clients standing in view at the van, `--perf=10`; `main` measured in a worktree on the same machine straight before.
+
+| Build | Frame ms avg / p99 (fps, 1% low) | Draw calls | Nodes |
+|---|---|---|---|
+| `main` (mannequin crew) | 6.08 / 6.67 (164, 150) | 109 | 1959 |
+| #332 (cartoon crew), two runs | 6.06-6.07 / 6.06-6.67 (165, 150-165) | 167 | 2009-2018 |
+
+Frame time is the same (at the monitor's 165 Hz cap). Each cartoon body is ~19 small primitive meshes (about +20 draw calls each); merging them per body is an option if a full lobby on the Steam Deck needs it.

@@ -39,7 +39,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 | `tools/setup.sh` | First-time setup: installs Godot 4.7.2 outside the repo, writes `.godot-bin`, imports the project. Safe to re-run. |
 | `tools/test.sh` | GUT unit tests (`tests/unit/`), headless. |
 | `tools/smoke_test.sh` | Headless host + bot client; checks they connect and sync. Logs go to `.smoke/`. |
-| `tools/session_check.sh` | Headless session rules: a mid-heist joiner spectates (no body, no role); a client dropping mid-heist doesn't break the host; after Play again on a new layout a client's guards keep moving; a client's ping reaches the host and the other client; a client plays the skill beats under 150 ms lag. Logs go to `.smoke/session/`. |
+| `tools/session_check.sh` | Headless session rules: a mid-heist joiner spectates (no body, no role); a client dropping mid-heist doesn't break the host; after Play again on a new layout a client's guards keep moving; a client's ping reaches the host and the other client; a client plays the skill beats under 150 ms lag; a client punches the host (stagger, knock-out, up again). Logs go to `.smoke/session/`. |
 | `tools/voice_check.sh` | Headless voice path over ENet with the test tone: host, player and a mid-heist spectator hear the right people (players never hear spectators). Logs go to `.smoke/voice/`. Not part of `check.sh`. |
 | `tools/check_assets.sh` | Asset folders, names and Git LFS under `assets/` (see ROADMAP §4). Part of `check.sh`. |
 | `tools/check_audio.sh` | Loudness of audio files vs the audio spec's targets (needs ffmpeg; warns only). |
@@ -75,6 +75,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |
 | `--restart-after=SECONDS` | (host) Press Play again on a fresh layout that long after hosting, and start the new heist 3 s later (checks clients follow a new layout) |
 | `--dev-ping-after=SECONDS` | Once in a heist, ping the floor a few metres ahead after that long (headless ping check in `tools/session_check.sh`, #275) |
+| `--dev-punch-after=SECONDS` | Once in a heist, mask up and punch the nearest player twice (headless punch check in `tools/session_check.sh` F, #332) |
 | `--dev-beats-host` | (host) For the `skill_beats` scenario played by a joined client (#279): once the heist runs, guards stand still and every free civilian is held by a stand-in (`tools/session_check.sh` E) |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step (clients: `--start-at=-2,2.5` / `-1,2.5`, plus `--log`) |
 | `--dev-stealth-run` | (host) Scripted stealth run on the bank: laptop → panel, silent takedown of a guard, tie and drag him, bolt cutters → pay phone, lockpicks → a cash drawer → van (implies `--start-heist`). Ends `done: … alarm=false`, then a restart for the weapons: hold-up, taser, warning shot, taser on a chasing guard |
