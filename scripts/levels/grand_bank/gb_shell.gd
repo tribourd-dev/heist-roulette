@@ -9,6 +9,12 @@ extends RefCounted
 ## Walls come from the 1 m room grid: wherever two cells belong to different
 ## rooms there is a wall, a railing (the atrium), a parapet (open air at the
 ## block's edge) or the teller counter; door gaps are cut out of them.
+##
+## Stage 2b (#373): where the outline isn't axis-aligned (the round corner,
+## the chamfers, the angled side), the stepped cell edges are dropped and a thick
+## solid follows the outline instead (_bands): rotated boxes on Shell<k>, their
+## faces in one mesh per storey. Inner walls that run into it stop at its centre
+## line. The rotunda's void (2) and the drum ledge's (the roof) get a round railing.
 
 const T := Level.WALL_T
 const H := Storey.HEIGHT
@@ -37,6 +43,7 @@ static func build(lvl: Level) -> void:
 		body.name = "Shell%d" % k if k >= 0 else "ShellB%d" % -k
 		lvl._nav.add_child(body, true)
 		_storey_walls(lvl, body, k)
+		_bands(lvl, body, k)
 		_storey_slab(lvl, body, k)
 		_storey_floors(lvl, k)
 		lvl.roofs.append(AABB(Vector3(GrandBankRooms.BLOCK.position.x, Storey.y(k), GrandBankRooms.BLOCK.position.y),
@@ -59,22 +66,88 @@ static func edge_kind(k: int, a: int, b: int) -> String:
 	var all := GrandBankRooms.rooms()
 	if a < 0 or b < 0:
 		var r: Dictionary = all[b if a < 0 else a]
-		return {GrandBankRooms.ROOM: "wall", GrandBankRooms.SHAFT: "wall", GrandBankRooms.OPEN: "parapet"}.get(r.kind, "")
+		return {GrandBankRooms.ROOM: "wall", GrandBankRooms.SHAFT: "wall", GrandBankRooms.WELL: "wall",
+			GrandBankRooms.OPEN: "parapet", GrandBankRooms.BALCONY: "parapet"}.get(r.kind, "")
 	var ka: String = all[a].kind
 	var kb: String = all[b].kind
 	if ka == GrandBankRooms.VOID or kb == GrandBankRooms.VOID:
+		if _round_pair(k, all[a].code, all[b].code):
+			return ""  # the round railing (_bands) instead of a staircase of straight ones
 		return "railing"
 	if ka == GrandBankRooms.OPEN and kb == GrandBankRooms.OPEN:
 		return ""
+	if ka == GrandBankRooms.WELL or kb == GrandBankRooms.WELL:
+		var other := kb if ka == GrandBankRooms.WELL else ka
+		if other == GrandBankRooms.WELL:
+			return ""
+		return {GrandBankRooms.BALCONY: "railing", GrandBankRooms.OPEN: "parapet"}.get(other, "wall")
 	for e: Array in GrandBankRooms.LOW_EDGES:
 		if int(e[0]) == k and ((e[1] == all[a].code and e[2] == all[b].code) or (e[2] == all[a].code and e[1] == all[b].code)):
 			return e[3]
 	return "wall"
 
 
-## Every run of edge on storey `k`: [{kind, along ("x"/"z"), line, from, to}],
-## merged along each grid line, door gaps not yet cut. Pure (given the table).
+## The void edges a round railing replaces: the rotunda's (2), the drum ledge's (the roof).
+static func _round_pair(k: int, a: String, b: String) -> bool:
+	var pair := [a, b]
+	return (k == 2 and "VD2" in pair and "GAL" in pair) or (k == 3 and "DOM" in pair and "RF" in pair)
+
+
+## Every run of edge on storey `k`: [{kind, along ("x"/"z"), line, from, to,
+## open_from, open_to}], merged along each grid line, door gaps not yet cut.
+## Edges inside a thick outline wall are left out (stage 2b), and a run that
+## ends in one stops on its centre line (`open_from`/`open_to`: no overlap at
+## that end). Pure (given the table). Cached.
 static func edge_runs(k: int) -> Array[Dictionary]:
+	if _runs.has(k):
+		return _runs[k]
+	var out := _edge_runs(k)
+	if k in GrandBankRooms.OUTLINE_KS:
+		for run in out:
+			_trim_end(run, true)
+			_trim_end(run, false)
+	_runs[k] = out
+	return out
+
+
+static var _runs := {}
+
+
+## Is the unit edge from `p` to `q` inside a thick outline wall? Pure.
+static func _in_band(p: Vector2, q: Vector2) -> bool:
+	return not GrandBankRooms.band_at(p).is_empty() and not GrandBankRooms.band_at(q).is_empty()
+
+
+## A run's end (`start`: its `from` end) that lies in a thick outline wall
+## moves back to the wall's centre line, and loses its overlap there.
+static func _trim_end(run: Dictionary, start: bool) -> void:
+	var at: float = run.from if start else run.to
+	var p := _pt(run, at)
+	var s := GrandBankRooms.band_at(p)
+	run["open_from" if start else "open_to"] = not s.is_empty()
+	if s.is_empty() or GrandBankRooms.seg_frame(s, p).x <= 0.0:
+		return
+	var inward := 1.0 if start else -1.0
+	var lo := 0.0
+	var hi := minf(1.5, float(run.to) - float(run.from))
+	for i in 24:  # bisect for the centre line
+		var mid := (lo + hi) / 2.0
+		if GrandBankRooms.seg_frame(s, _pt(run, at + inward * mid)).x > 0.0:
+			lo = mid
+		else:
+			hi = mid
+	if start:
+		run.from = at + hi
+	else:
+		run.to = at - hi
+
+
+static func _pt(run: Dictionary, at: float) -> Vector2:
+	return Vector2(at, run.line) if run.along == "x" else Vector2(run.line, at)
+
+
+static func _edge_runs(k: int) -> Array[Dictionary]:
+	var clip := k in GrandBankRooms.OUTLINE_KS
 	var g := GrandBankRooms.grid(k)
 	var plan := GrandBankRooms.PLAN
 	var x0 := int(plan.position.x)
@@ -85,6 +158,8 @@ static func edge_runs(k: int) -> Array[Dictionary]:
 	for z in range(z0, z1 + 1):  # walls along x, on the line z
 		for x in range(x0, x1):
 			var kind := edge_kind(k, g.get(Vector2i(x, z - 1), -1), g.get(Vector2i(x, z), -1))
+			if kind != "" and clip and _in_band(Vector2(x, z), Vector2(x + 1, z)):
+				kind = ""
 			if kind != "":
 				var key := "%s|x|%d" % [kind, z]
 				if not units.has(key):
@@ -93,6 +168,8 @@ static func edge_runs(k: int) -> Array[Dictionary]:
 	for x in range(x0, x1 + 1):  # walls along z, on the line x
 		for z in range(z0, z1):
 			var kind := edge_kind(k, g.get(Vector2i(x - 1, z), -1), g.get(Vector2i(x, z), -1))
+			if kind != "" and clip and _in_band(Vector2(x, z), Vector2(x, z + 1)):
+				kind = ""
 			if kind != "":
 				var key := "%s|z|%d" % [kind, x]
 				if not units.has(key):
@@ -109,7 +186,8 @@ static func edge_runs(k: int) -> Array[Dictionary]:
 			if i < starts.size() and int(starts[i]) == prev + 1:
 				prev = starts[i]
 				continue
-			out.append({"kind": parts[0], "along": parts[1], "line": float(parts[2]), "from": float(a), "to": float(prev + 1)})
+			out.append({"kind": parts[0], "along": parts[1], "line": float(parts[2]), "from": float(a), "to": float(prev + 1),
+				"open_from": false, "open_to": false})
 			if i < starts.size():
 				a = starts[i]
 				prev = a
@@ -166,7 +244,7 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 		var height: float = {"wall": H, "railing": Level.EDGE_H, "parapet": Level.EDGE_H, "counter": GrandBankRooms.COUNTER_H}[kind]
 		var color: Color = C_RAIL if kind == "railing" else C_WALL
 		var half := T / 2.0 if kind != "railing" else 0.0
-		var span := Vector2(run.from - half, run.to + half)
+		var span := Vector2(run.from - (0.0 if run.open_from else half), run.to + (0.0 if run.open_to else half))
 		var doors: Array[Dictionary] = []
 		for d in doors_on(k, run.along, run.line):
 			if d.span.y > span.x and d.span.x < span.y:
@@ -187,7 +265,7 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 					_edge_box(lvl, body, run.along, run.line, d.span, base, sill, thick, C_WALL)
 				_edge_box(lvl, body, run.along, run.line, d.span, base + head, H - head, thick, C_WALL)
 				counts.lintel += 1
-			elif kind == "railing" and opts.get("low_rail", false):
+			elif kind in ["railing", "parapet"] and opts.get("low_rail", false):
 				_edge_box(lvl, body, run.along, run.line, d.span, base, GrandBankRooms.LOW_RAIL_H, thick, C_RAIL)
 				counts.railing += 1
 	# A stairwell's top storey: its up flight's well is open beside the landing.
@@ -246,6 +324,8 @@ static func floor_cells(k: int) -> Dictionary:
 	for cell: Vector2i in g:
 		if all[g[cell]].kind in [GrandBankRooms.VOID, GrandBankRooms.SHAFT]:
 			continue
+		if all[g[cell]].kind == GrandBankRooms.WELL and k != 0:
+			continue  # a court is open above the ground floor
 		var centre := Vector2(cell.x + 0.5, cell.y + 0.5)
 		if holes.any(func(h: Rect2) -> bool: return h.has_point(centre)):
 			continue
@@ -309,11 +389,12 @@ static func _storey_slab(lvl: Level, body: StaticBody3D, k: int) -> void:
 ## The visual floor of every room (its district's colour) and its footstep surface.
 static func _storey_floors(lvl: Level, k: int) -> void:
 	var holes := GrandBankRooms.holes_on(k)
+	var g := GrandBankRooms.grid(k)
 	for r in GrandBankRooms.rooms_on(k):
-		if r.kind in [GrandBankRooms.VOID, GrandBankRooms.SHAFT]:
+		if r.kind in [GrandBankRooms.VOID, GrandBankRooms.SHAFT] or (r.kind == GrandBankRooms.WELL and k != 0):
 			continue
 		var color: Color = GrandBankRooms.DISTRICT_COLOR.get(r.district, Level.C_FLOOR)
-		for rect: Rect2 in r.rects:
+		for rect: Rect2 in _clipped(r.rects, g):
 			for part in Level.cut_rects(rect, holes):
 				var c := part.get_center()
 				lvl._floor(Vector3(c.x, Storey.y(k) + 0.01, c.y), Vector3(part.size.x, 0.02, part.size.y), color, r.surface)
@@ -359,3 +440,198 @@ static func _tag(flight: StaticBody3D) -> void:
 	for c in flight.get_children():
 		if c is MeshInstance3D:
 			c.set_meta("storey", _k)
+
+
+## The parts of `rects` whose cells are in grid `g` (the outline clips them), as
+## few rects as merge_cells finds; a rect wholly inside stays as it is. Pure.
+static func _clipped(rects: Array, g: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for rect: Rect2 in rects:
+		var cells := {}
+		var whole := true
+		for x in range(int(rect.position.x), int(rect.end.x)):
+			for z in range(int(rect.position.y), int(rect.end.y)):
+				if g.has(Vector2i(x, z)):
+					cells[Vector2i(x, z)] = true
+				else:
+					whole = false
+		if whole:
+			out.append(rect)
+		else:
+			out.append_array(merge_cells(cells))
+	return out
+
+
+# --- Stage 2b: the thick outline walls and the round railings ---------------------------
+
+## The drum ledge's gap (degrees), over the bridge's west end (z -12..-10): link 17.
+const LEDGE_GAP := Vector2(168, 179)
+
+
+## How high the outline's thick wall stands on storey `k`: Vector2(bottom, top).
+## G and 1 are full height (0.2 m under the ground floor, up to the slab above);
+## on 2 it's the terraces' parapet. Pure.
+static func band_heights(k: int) -> Vector2:
+	match k:
+		0:
+			return Vector2(-0.2, Storey.y(1))
+		1:
+			return Vector2(Storey.y(1), Storey.y(2))
+	return Vector2(Storey.y(2), Storey.y(2) + Level.EDGE_H)
+
+
+## The gaps cut in non-axis segment `s` on storey `k` (DOORS' "band" entries):
+## [{from, to (m along it), sill, head (m over the floor)}]. Pure.
+static func band_gaps(k: int, s: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for d: Array in GrandBankRooms.DOORS:
+		var opts := GrandBankRooms.door_options(d)
+		if int(d[0]) != k or not opts.get("band", false):
+			continue
+		var p := Vector2(d[1], d[2])
+		if GrandBankRooms.band_at(p, 0.0) != s:
+			continue
+		var t := GrandBankRooms.seg_frame(s, p).y
+		var w := float(d[3])
+		out.append({"from": t - w / 2.0, "to": t + w / 2.0, "sill": float(opts.get("sill", 0.0)),
+			"head": float(opts.get("head", DOOR_H if k < 2 else Level.EDGE_H))})
+	return out
+
+
+## How far a segment's solid runs on past an end so the joint's outer corner
+## is closed: half its thickness × tan(half the turn), plus a hair. Pure.
+static func band_overlap(s: Dictionary, neighbour: Dictionary, at_start: bool) -> float:
+	var mine := _tangent(s, at_start)
+	var theirs := _tangent(neighbour, not at_start)
+	var turn := acos(clampf(mine.dot(theirs), -1.0, 1.0))
+	return float(s.thick) / 2.0 * tan(minf(turn, deg_to_rad(100.0)) / 2.0) + 0.02
+
+
+## A segment's direction of travel at its start or end. Pure.
+static func _tangent(s: Dictionary, at_start: bool) -> Vector2:
+	if s.kind == "arc":
+		var ang := deg_to_rad(float(s.from if at_start else s.to))
+		var sweep := signf(float(s.to) - float(s.from))
+		return Vector2(-sin(ang), cos(ang)) * sweep
+	return ((s.b as Vector2) - (s.a as Vector2)).normalized()
+
+
+## A point `t` m along segment `s`, on its centre line. Pure.
+static func seg_point(s: Dictionary, t: float) -> Vector2:
+	if s.kind == "arc":
+		var sweep := signf(float(s.to) - float(s.from))
+		var ang := deg_to_rad(float(s.from)) + sweep * t / float(s.r)
+		return (s.c as Vector2) + Vector2(cos(ang), sin(ang)) * float(s.r)
+	return (s.a as Vector2) + ((s.b as Vector2) - (s.a as Vector2)).normalized() * t
+
+
+## The pieces of one non-axis segment's solid on storey `k`: [{a, b (Vector2,
+## its centre line), y0, y1, ea, eb (how far it runs on past a and b), thick}],
+## chords of at most 1 m on the curve, split round its gaps. Pure.
+static func band_pieces(k: int, s: Dictionary, prev: Dictionary, next: Dictionary) -> Array[Dictionary]:
+	var hy := band_heights(k)
+	var base := Storey.y(k)
+	var length := GrandBankRooms.seg_length(s)
+	var gaps := band_gaps(k, s)
+	var gv: Array[Vector2] = []
+	for gp in gaps:
+		gv.append(Vector2(gp.from, gp.to))
+	var out: Array[Dictionary] = []
+	var e0 := band_overlap(s, prev, true)
+	var e1 := band_overlap(s, next, false)
+	for part in cut_span(Vector2(0, length), gv):
+		_pieces_along(out, s, part, hy.x, hy.y, e0 if part.x <= 0.001 else 0.0, e1 if part.y >= length - 0.001 else 0.0)
+	# Under and over each gap: a sill and a head.
+	for gp in gaps:
+		var span := Vector2(gp.from, gp.to)
+		if gp.sill > 0.0:
+			_pieces_along(out, s, span, hy.x, base + gp.sill, 0.0, 0.0)
+		if base + gp.head < hy.y - 0.05:
+			_pieces_along(out, s, span, base + gp.head, hy.y, 0.0, 0.0)
+	return out
+
+
+static func _pieces_along(out: Array[Dictionary], s: Dictionary, span: Vector2, y0: float, y1: float, ea: float, eb: float) -> void:
+	var n := 1
+	var joint := 0.0
+	if s.kind == "arc":
+		n = maxi(1, ceili((span.y - span.x) / 1.0))
+		var step := (span.y - span.x) / n / float(s.r)  # radians per chord
+		joint = float(s.thick) / 2.0 * tan(step / 2.0) + 0.02
+	for i in n:
+		var t0 := lerpf(span.x, span.y, float(i) / n)
+		var t1 := lerpf(span.x, span.y, float(i + 1) / n)
+		out.append({"a": seg_point(s, t0), "b": seg_point(s, t1), "y0": y0, "y1": y1,
+			"ea": ea if i == 0 else joint, "eb": eb if i == n - 1 else joint, "thick": float(s.thick)})
+
+
+## Storey `k`'s thick outline walls (colliders on `body`, faces in one mesh),
+## and the round railings on 2 and the roof.
+static func _bands(lvl: Level, body: StaticBody3D, k: int) -> void:
+	var b := Arch.buf(lvl)
+	if k in GrandBankRooms.OUTLINE_KS:
+		var segs := GrandBankRooms.outline()
+		for i in segs.size():
+			var s: Dictionary = segs[i]
+			if float(s.thick) <= 0.0:
+				continue
+			for p in band_pieces(k, s, segs[(i - 1 + segs.size()) % segs.size()], segs[(i + 1) % segs.size()]):
+				_slab_piece(lvl, body, b, p)
+				counts.wall += 1
+	_emit(lvl, body, b, C_WALL)
+	var r := Arch.buf(lvl)
+	for p in round_railing(k):
+		_slab_piece(lvl, body, r, p)
+		counts.railing += 1
+	_emit(lvl, body, r, C_RAIL)
+
+
+## The rotunda's railing (2: round the void, open where the bridge crosses) or
+## the drum ledge's (the roof: open at the drop onto the bridge, link 17):
+## 24 straight lengths on the circle. Pure.
+static func round_railing(k: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if k != 2 and k != 3:
+		return out
+	var y := Storey.y(k)
+	var gaps: Array[Vector2] = [Vector2(0, 15), Vector2(165, 180)] if k == 2 else [LEDGE_GAP]
+	var c := GrandBankRooms.ROTUNDA_CENTRE
+	var rr := GrandBankRooms.ROTUNDA_R
+	for i in 24:
+		for p in cut_span(Vector2(i * 15.0, (i + 1) * 15.0), gaps):
+			var a := c + Vector2(cos(deg_to_rad(p.x)), sin(deg_to_rad(p.x))) * rr
+			var e := c + Vector2(cos(deg_to_rad(p.y)), sin(deg_to_rad(p.y))) * rr
+			out.append({"a": a, "b": e, "y0": y, "y1": y + Level.EDGE_H, "ea": 0.03, "eb": 0.03, "thick": RAIL_T})
+	return out
+
+
+## One rotated box: a collider on `body`, its faces into `b`.
+static func _slab_piece(lvl: Level, body: StaticBody3D, b: Arch.Buf, p: Dictionary) -> void:
+	var a: Vector2 = p.a
+	var e: Vector2 = p.b
+	var dir := (e - a).normalized()
+	var length := a.distance_to(e) + float(p.ea) + float(p.eb)
+	var mid := a + dir * ((a.distance_to(e) + float(p.eb) - float(p.ea)) / 2.0)
+	var h := float(p.y1) - float(p.y0)
+	var centre := Vector3(mid.x, float(p.y0) + h / 2.0, mid.y)
+	var size := Vector3(length, h, float(p.thick))
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	var md := Vector3(-dir.x if lvl.mirrored else dir.x, 0, dir.y)
+	shape.transform = Transform3D(Basis(md, Vector3.UP, md.cross(Vector3.UP)), lvl._m(centre))
+	body.add_child(shape)
+	var d3 := Vector3(dir.x, 0, dir.y)
+	b.box(centre, size, Basis(d3, Vector3.UP, d3.cross(Vector3.UP)))
+
+
+## `b`'s triangles as one mesh on `body`, tagged with the storey being built.
+static func _emit(lvl: Level, body: StaticBody3D, b: Arch.Buf, color: Color) -> void:
+	if b.is_empty():
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "Band"
+	mi.mesh = b.to_mesh(lvl._mat(color))
+	mi.set_meta("storey", _k)
+	body.add_child(mi)
