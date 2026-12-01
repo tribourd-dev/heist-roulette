@@ -28,7 +28,7 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 
 > Full rules: [`docs/superpowers/specs/2026-11-28-saboteur-design.md`](superpowers/specs/2026-11-28-saboteur-design.md). Build plan: [`docs/superpowers/plans/2026-11-28-saboteur.md`](superpowers/plans/2026-11-28-saboteur.md).
 
-- **Maybe one saboteur** per heist with 3+ players, picked at random when the host starts the heist, **but with a 20 % chance of none at all** (`Objectives.NO_SABOTEUR_CHANCE`; host-authoritative, from the deal's seeded RNG; `--saboteur=PEER|none` still forces it). Everyone's role card looks the same either way, so nobody can be sure. The Reveal says "There was no saboteur this time." With 1–2 players there's never a saboteur: a co-op practice heist.
+- **Maybe one saboteur** per heist with 2+ players, picked at random when the host starts the heist, **but with a 20 % chance of none at all** (`Objectives.NO_SABOTEUR_CHANCE`; host-authoritative, from the deal's seeded RNG; `--saboteur=PEER|none` still forces it). Everyone's role card looks the same either way, so nobody can be sure. The Reveal says "There was no saboteur this time." With exactly 2 players the chance of none is 50 % (`DUO_NO_SABOTEUR_CHANCE`, #378): "was that an accident?" carries a duo. Solo there's never a saboteur.
 - **The score line** (every real target): the crew needs **the job done, or 25 % of the target's loot secured** (`heist.gd` `SCORE_SHARE`, rounded down to $500; the job's own item doesn't count). It's on the brief at the van ("SCORE LINE: the job, or $X secured") and in the HUD ("Secured: $X / $Y"). The practice warehouse and the tutorial have none.
 - **The saboteur's goal**: the crew must not get out with the score. Tripping the alarm is still the opening move (it starts the police clock, then the assault), but the clock alone doesn't win. They see their win conditions and two levers in their secret corner, plus a short list of deniable sabotage tasks (suggestions, not tracked).
 - **The saboteur's levers** once the alarm rings (`saboteur_levers.gd`; only the saboteur is offered them, the host re-checks every use, and using one proves there *is* a saboteur):
@@ -55,7 +55,7 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 - **Loyal** ($1.5k–2.5k): crack the vault yourself; secure 2 bags yourself; escape with no alarm; disable the cameras yourself; whole crew escapes.
 - **Chaos** ($2k–3k + cosmetic token): set off the alarm; secure the most valuable bag; grab both cash drawers; get caught then freed by a teammate.
 - `Objectives.deal(player_ids, rng)` returns `{saboteur, objectives}`:
-  - `saboteur` is one random player with 3+ players (`MIN_PLAYERS_FOR_SABOTEUR`), or `-1` with 1–2.
+  - `saboteur` is one random player with 2+ players (`MIN_PLAYERS_FOR_SABOTEUR`; 50 % none with exactly 2), or `-1` solo.
   - `objectives` maps every other player to their objective id.
 - The deal takes a seeded `RandomNumberGenerator`, so the host can reproduce a game's deal from its seed.
 

@@ -3909,6 +3909,9 @@ msgstr "团伙存放至少 $30,000。"
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "团伙关掉了摄像头。等他们走开后，偷偷溜过去用笔记本电脑把它重新打开。"
 
+msgid "The crew walked out."
+msgstr ""
+
 msgid "The crew's practice course. Nobody gets fired here."
 msgstr ""
 
@@ -5231,6 +5234,9 @@ msgstr ""
 
 msgid "tied"
 msgstr "被绑"
+
+msgid "tied up"
+msgstr ""
 
 msgid "truck"
 msgstr "卡车"

@@ -128,6 +128,10 @@ const VAN_ALARM_TIME := 0.75
 const ENGINE_WARMUP := 5.0
 ## An override for the crew size (tests pin the base tuning); 0 = count it live (crew()).
 var crew_size := 0
+## A lone crew member caught while the saboteur is free (a duo, #378): the heist
+## ends only if they stay caught this long, so the saboteur may free them.
+const CREW_CAUGHT_GRACE := 8.0
+var _caught_for := 0.0  # host: seconds the whole (lone) crew has been caught
 const TRESPASS_RATE := 0.5
 const SNOOPING_ALARM_TEXT := "A guard caught someone snooping!"
 ## Security tapes (#203): players whose face a camera recorded while unmasked. Synced.
@@ -331,15 +335,20 @@ static func score_line_for(values: Array) -> int:
 
 ## Pure: how many free players must be in the green zone for the van to leave
 ## (half, rounded up): one player can't drive off alone and strand the crew.
-static func van_quorum(free: int) -> int:
+## A duo (`players` in the heist, 2 or fewer): everyone (#378: a duo saboteur
+## mustn't drive off alone). A bigger crew down to two free keeps the half, so
+## a saboteur holding someone can't veto the van by staying away.
+static func van_quorum(free: int, players := -1) -> int:
+	if (players if players >= 0 else free) <= 2:
+		return maxi(1, free)
 	return maxi(1, ceili(free / 2.0))
 
 
 ## Pure: how many of the `free` (not held) players must be aboard: the quorum
 ## with the score made; everyone when it's short, so nobody (the saboteur
 ## least of all) can drive the crew off to a loss.
-static func van_need(free: int, haul_made: bool) -> int:
-	return van_quorum(free) if haul_made else maxi(1, free)
+static func van_need(free: int, haul_made: bool, players := -1) -> int:
+	return van_quorum(free, players) if haul_made else maxi(1, free)
 
 
 func is_cuffed(id: int) -> bool:
@@ -911,7 +920,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		for p in voters:
 			if in_van_zone(p.global_position):
 				voters_aboard += 1
-		var need := van_need(voters.size(), haul_ok()) if real_heist() else 1
+		var need := van_need(voters.size(), haul_ok(), get_players().size()) if real_heist() else 1
 		if need > 1 and voters_aboard < need:
 			if not haul_ok():  # a short getaway is a loss: nobody does it to the others
 				return {"prompt": tr("Leave in the van — SHORT of the score ($%s of $%s): all %d must be aboard, %d are") % [
@@ -1614,8 +1623,20 @@ func _physics_process(delta: float) -> void:
 	for p in get_free_players():
 		if p.name.to_int() != saboteur:
 			crew_free += 1
-	if not get_players().is_empty() and crew_free == 0:
-		_end(State.FAILED, I18n.pack("The whole crew got caught or tied up."))
+	var crew_here := 0
+	for p in get_players():
+		if p.name.to_int() != saboteur:
+			crew_here += 1
+	if not get_players().is_empty() and crew_here == 0:
+		# Everyone but the saboteur left (#378): nobody beat anybody.
+		_end(State.FAILED, I18n.pack("The crew walked out."), true)
+	elif not get_players().is_empty() and crew_free == 0:
+		var saboteur_free: bool = saboteur != -1 and get_free_players().any(func(p: Node3D) -> bool: return p.name.to_int() == saboteur)
+		_caught_for += delta
+		if crew_here > 1 or not saboteur_free or _caught_for >= CREW_CAUGHT_GRACE:
+			_end(State.FAILED, I18n.pack("The whole crew got caught or tied up."))
+	else:
+		_caught_for = 0.0
 
 
 ## Host: the police timer ran out: they storm the building (#226).
@@ -1653,7 +1674,8 @@ func _escape() -> void:
 		_end(State.ESCAPED, I18n.pack("You got away... with nothing. $0 secured."))
 
 
-func _end(new_state: int, text: String) -> void:
+## `no_winner`: nobody won (the crew walked out, #378).
+func _end(new_state: int, text: String, no_winner := false) -> void:
 	state = new_state
 	# The difficulty is for players; the layout seed is for bug reports (the log).
 	result_text = "%s\n%s" % [text, difficulty_packed()]
@@ -1665,7 +1687,7 @@ func _end(new_state: int, text: String) -> void:
 		if is_instance_valid(b) and b.has_method("result_line") and b.result_line() != "":
 			result_text += "\n" + b.result_line()  # the Founder's Statue
 	var ok := haul_ok()
-	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids, "haul_ok": ok})
+	var winner := "none" if no_winner else decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids, "haul_ok": ok})
 	print("[heist] END (%s, winner %s, haul %s): %s" % [State.keys()[new_state], winner, "ok" if ok else "short", I18n.show(text)])  # unpacked (a packed line printed raw)
 	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner, "haul_ok": ok})
 

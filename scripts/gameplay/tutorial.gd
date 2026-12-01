@@ -191,6 +191,12 @@ func _index_of(id: String) -> int:
 	return step
 
 
+## Co-op part 1 with `humans` players (#378): two training together get no
+## saboteur (a duo would otherwise have one half the time); three or more, the usual deal.
+static func _coop_saboteur(humans: int) -> int:
+	return -1 if humans <= 2 else Network.NOT_FORCED
+
+
 func is_solo() -> bool:
 	return multiplayer.get_peers().is_empty()
 
@@ -219,7 +225,7 @@ func _setup_part(p: int) -> void:
 		if is_solo():
 			_spawn_bots()
 		if roles:
-			roles.forced_saboteur = ROOK if is_solo() else Network.NOT_FORCED
+			roles.forced_saboteur = ROOK if is_solo() else _coop_saboteur(1 + multiplayer.get_peers().size())
 	else:
 		var first_sab: int = roles.current_saboteur() if roles else -1
 		if roles:

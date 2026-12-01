@@ -18,10 +18,13 @@ extends RefCounted
 enum Type { LOYAL, CHAOS }
 
 ## A heist has a saboteur only with at least this many players.
-const MIN_PLAYERS_FOR_SABOTEUR := 3
+const MIN_PLAYERS_FOR_SABOTEUR := 2  # a duo too (#378): one of you might be it
 ## With enough players for one, the chance there's no saboteur at all: the crew
 ## can never be sure one is there, so every accusation is a gamble.
 const NO_SABOTEUR_CHANCE := 0.2
+## With exactly two players, nobody is the saboteur this often (#378): the doubt
+## carries a duo ("was that an accident?"), and a duo traitor is exposed fast.
+const DUO_NO_SABOTEUR_CHANCE := 0.5
 ## Relative odds for each crew member: 2:1 gives the design's ~60/30 split.
 const LOYAL_WEIGHT := 2.0
 const CHAOS_WEIGHT := 1.0
@@ -93,8 +96,8 @@ static func ids_of_type(type: Type, allowed: Array[String] = []) -> Array[String
 
 
 ## Deals a heist: {"saboteur": peer id or -1, "objectives": {peer id: objective id}}.
-## With 3+ players one saboteur, except with `no_saboteur_chance` none at all
-## (none with 1-2); every other player gets one objective, never the same one
+## With 2+ players one saboteur, except with `no_saboteur_chance` none at all
+## (DUO_NO_SABOTEUR_CHANCE with exactly 2, unless a chance is passed; none solo); every other player gets one objective, never the same one
 ## twice. Deterministic for a given player list and RNG seed. `allowed`: the
 ## level's objective ids (empty = the whole pool).
 static func deal(player_ids: Array[int], rng: RandomNumberGenerator, allowed: Array[String] = [],
@@ -102,7 +105,9 @@ static func deal(player_ids: Array[int], rng: RandomNumberGenerator, allowed: Ar
 	var saboteur := -1
 	if player_ids.size() >= MIN_PLAYERS_FOR_SABOTEUR:
 		saboteur = player_ids[rng.randi_range(0, player_ids.size() - 1)]
-		if rng.randf() < no_saboteur_chance:
+		var chance := DUO_NO_SABOTEUR_CHANCE if player_ids.size() == 2 and no_saboteur_chance == NO_SABOTEUR_CHANCE \
+			else no_saboteur_chance
+		if rng.randf() < chance:
 			saboteur = -1  # nobody: the doubt is the point
 
 	var left := {Type.LOYAL: ids_of_type(Type.LOYAL, allowed), Type.CHAOS: ids_of_type(Type.CHAOS, allowed)}

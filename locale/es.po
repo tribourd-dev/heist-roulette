@@ -3909,6 +3909,9 @@ msgstr "La banda asegura al menos $30,000."
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr "La banda apaga la cámara. Cuando se hayan ido, cuélate y vuelve a ENCENDERLA con el portátil."
 
+msgid "The crew walked out."
+msgstr ""
+
 msgid "The crew's practice course. Nobody gets fired here."
 msgstr ""
 
@@ -5231,6 +5234,9 @@ msgstr ""
 
 msgid "tied"
 msgstr "atado"
+
+msgid "tied up"
+msgstr ""
 
 msgid "truck"
 msgstr "camión"

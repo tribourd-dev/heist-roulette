@@ -5178,6 +5178,10 @@ msgstr ""
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr ""
 
+#: scripts/gameplay/heist.gd
+msgid "The crew walked out."
+msgstr ""
+
 #: scripts/levels/job_listings.gd
 msgid "The crew's practice course. Nobody gets fired here."
 msgstr ""
@@ -6947,6 +6951,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "tied"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "tied up"
 msgstr ""
 
 #: scripts/gameplay/obstacles/armored_truck.gd

@@ -588,6 +588,7 @@ func test_leaving_without_it_is_fine() -> void:
 					b.carried_by = _id()
 					break
 	assert_gte(heist.cash, heist.score_line())
+	them.global_position = Vector3(1, 0.05, 5.5)  # a duo leaves together (#378)
 	heist.request_interact("van")
 	assert_eq(heist.state, HeistScript.State.ESCAPED)
 	assert_true(heist.haul_ok(), "the statue was never needed")
