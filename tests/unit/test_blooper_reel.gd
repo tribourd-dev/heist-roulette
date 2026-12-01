@@ -320,3 +320,57 @@ func test_the_award_sits_beside_the_name_in_the_reveal() -> void:
 	var lines := ResultsScreen.format_reveal(reveal, players)
 	assert_eq(lines[0], "Mo “Pack Mule” — escaped")
 	assert_eq(lines[1], "Ace “Jailbird” — caught · SABOTEUR")
+
+
+# --- The Founder's Statue (#342) ----------------------------------------------
+
+func _texts(f: Dictionary, ctx := _ctx()) -> Array:
+	var out := []
+	for c: Dictionary in BlooperReel.candidates(f, ctx):
+		out.append(I18n.show(c.text))
+	return out
+
+
+func test_statue_clangs_tell_what_was_hit() -> void:
+	var t := _texts(_facts([[100, "statue_clang", {"by": MO, "what": "door"}]]))
+	assert_has(t, "Mo clipped the door frame with the statue.")
+	t = _texts(_facts([[100, "statue_clang", {"by": MO, "what": "door"}], [104, "statue_clang", {"by": MO, "what": "column"}]]))
+	assert_has(t, "Mo clipped the door frame with the statue. Twice.")
+	var three := []
+	for i in 3:
+		three.append([100 + i, "statue_clang", {"by": ACE, "what": "column"}])
+	assert_has(_texts(_facts(three)), "Ace banged the statue into things 3 times.")
+
+
+func test_statue_crash_steady_secured_and_left_behind() -> void:
+	var f := _facts([[100, "statue_clang", {"by": MO, "what": "door"}], [101, "statue_steadied", {"by": ACE, "carrier": MO}],
+		[103, "statue_crashed", {"by": MO, "value": 6000, "dents": 1}],
+		[110, "statue_secured", {"by": ROOK, "value": 6000, "dents": 1}]])
+	var t := _texts(f)
+	assert_has(t, "Mo crashed the statue.")
+	assert_has(t, "Ace steadied the statue for a friend.")
+	assert_has(t, "Rook got the statue to the van, dented once.")
+	assert_false(t.has("The crew left the Founder's Statue behind."))
+	assert_has(_texts(_facts([[110, "statue_secured", {"by": ROOK, "value": 6000, "dents": 0}]])),
+		"Rook got the statue into the van without a scratch.")
+	assert_has(_texts(_facts([[100, "statue_clang", {"by": MO, "what": "door"}]])), "The crew left the Founder's Statue behind.")
+	assert_false(_texts(_facts([])).has("The crew left the Founder's Statue behind."), "never touched: not worth a line")
+
+
+func test_statue_lines_fit_and_steadying_counts_as_doing_something() -> void:
+	var long_name := [{"id": MO, "name": "Maximilianus Wolfgang"}]
+	var f := _facts([[100, "statue_clang", {"by": MO, "what": "door"}], [101, "statue_clang", {"by": MO, "what": "door"}],
+		[110, "statue_secured", {"by": MO, "value": 6000, "dents": 3}]])
+	for s: String in _texts(f, _ctx(1, {"players": long_name})):
+		assert_lte(s.length(), BlooperReel.LINE_MAX, s)
+	assert_has(BlooperReel.ACTIVE, "statue_steadies")
+
+
+## The real statue run gave the host Ghost for clanging and crashing it (#342):
+## a clang or a crash is loud, and it's butterfingers.
+func test_statue_crashes_are_butterfingers_not_ghost() -> void:
+	var f := _facts([[100, "statue_clang", {"by": MO, "what": "door"}], [103, "statue_crashed", {"by": MO, "value": 6000, "dents": 1}],
+		[110, "statue_secured", {"by": ACE, "value": 6000, "dents": 1}], [111, "bag_secured", {"by": ACE, "value": 6000}]])
+	var aw: Dictionary = BlooperReel.awards(f, _ctx(2))
+	assert_eq(aw.get(MO, ""), "Butterfingers")
+	assert_gt(BlooperReel.activity(f, MO), 0, "carrying the statue into things is doing something")

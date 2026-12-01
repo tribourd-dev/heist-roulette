@@ -25,7 +25,7 @@ const HINTS := {
 static var used := {}
 
 
-## Pure (tested): the actions to hint for `ctx` ({holding, staging, punchable: bool})
+## Pure (tested): the actions to hint for `ctx` ({holding, throwable, staging, punchable: bool})
 ## given the `used_actions` already pressed. Drop and throw only while holding
 ## something; pause only in staging.
 static func hints(ctx: Dictionary, used_actions: Dictionary) -> Array[String]:
@@ -35,6 +35,8 @@ static func hints(ctx: Dictionary, used_actions: Dictionary) -> Array[String]:
 			continue
 		if action in ["drop", "throw"] and not ctx.get("holding", false):
 			continue
+		if action == "throw" and not ctx.get("throwable", true):
+			continue  # the Founder's Statue, a drum (#342)
 		if action == "ui_cancel" and not ctx.get("staging", false):
 			continue
 		if action == "fire" and not ctx.get("punchable", false):
