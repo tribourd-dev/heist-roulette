@@ -224,6 +224,7 @@ const DOORS := [
 	[0, -6.0, -36.0, 1.8, "x"], [0, 2.0, -36.0, 1.8, "x"], [0, 2.0, -40.0, 1.8, "x"], [0, 6.0, -36.0, 1.8, "x"],  # +
 	[0, 18.0, -39.0, 1.8, "z", {"shaft": true}], [0, 12.0, -46.0, 1.8, "z"],  # + the hoist's bay door; the cleaning store
 	[0, -2.0, -36.0, 1.8, "x", {"from": "LFT"}],  # + the dead lift's door: pried open from inside the shaft
+	[0, -14.0, -24.0, 1.1, "x", {"vent": true}],  # + the janitor's vent: the loans hall to the west corridor (stage 2's design call)
 	# 1
 	[1, -12.0, -12.0, 1.8, "z"], [1, -6.0, -24.0, 1.8, "x"], [1, 6.0, -24.0, 1.8, "x"], [1, 12.0, -6.0, 1.8, "z"],
 	[1, 12.0, -14.0, 1.8, "z"], [1, -22.0, -24.0, 1.8, "x"],
@@ -271,6 +272,8 @@ const DOORS := [
 	[-2, 5.0, -36.0, 1.1, "x", {"vent": true}], [-2, 5.0, -32.0, 1.1, "x", {"vent": true}],  # the cart hatch's crawl
 	[-2, -8.0, -46.0, 1.8, "z"], [-2, -12.0, -46.0, 1.8, "z"], [-2, 8.0, -44.0, 1.8, "z"], [-2, 12.0, -44.0, 1.8, "z"],  # +
 	[-2, 16.0, -39.0, 1.8, "z"],  # + the hoist's foot (no door from the plant room: it would go round the time-lock gate)
+	[-2, -5.0, -32.0, 1.8, "x"],  # + the control booth into the rotunda (stage 2: the booth is on the inside, so its back door is a way round the man-trap once opened from inside)
+	[-2, -8.0, -14.0, 2.0, "z", {"drill": true}],  # + the spur's thick wall into the vault (the drill, from the tunnel)
 ]
 
 

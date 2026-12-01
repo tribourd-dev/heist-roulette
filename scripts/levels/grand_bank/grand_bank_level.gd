@@ -6,9 +6,14 @@ extends Level
 ## STAGE 1, the shell and circulation (#351): every room and door gap (GBShell),
 ## every stair, ladder, chute, drop and vent between storeys (GBLinks), the
 ## lanes, scaffolding and fire escape (GBOutdoors), and the 12 ways in with
-## placeholder gates and the shortcuts that open from inside (GBWaysIn). No
-## NPCs, loot or set pieces yet (stages 2-4). Reachable only with
-## --level=grand_bank: it is not on the job board (Levels.IN_CONSTRUCTION).
+## placeholder gates and the shortcuts that open from inside (GBWaysIn).
+## STAGE 2, the vault layers, the loot and the jobs (#352): the six layers with
+## their answers, the bank clock, the keyring, the cash hoist and the
+## dumbwaiter (GBLayers), all the loot (GBLoot), the six jobs and the routes
+## that prove them (GBRoutes), and the pacing (pacing()). Two stand-in NPCs
+## (the head teller, the checkpoint guard); the population is stage 3's.
+## Reachable only with --level=grand_bank: it is not on the job board
+## (Levels.IN_CONSTRUCTION).
 ##
 ## The navmesh is baked per zone (GrandBankRooms.nav_zones(): districts by
 ## storey, each stairwell a zone of its own), from one parse of the level's
@@ -17,9 +22,34 @@ extends Level
 ## path goes through a door, and the door decides.
 
 const BRIEF: Array[String] = [
-	"HEAD OFFICE — five storeys, the vault on the lowest",
-	"UNDER CONSTRUCTION — no guards or loot yet",
+	"HEAD OFFICE — five storeys, the vault six layers down",
+	"The time lock opens on the bank's clock: watch the wall clocks",
+	"UNDER CONSTRUCTION — hardly anyone on duty yet",
 ]
+## Spec section 4: the police take twice as long, the assault lasts twice as
+## long, waves come every 30 s with at most 8 officers alive, and the score
+## line is fixed by crew size (25 % of $156,000 would be a wall, not a line).
+const PACING := {
+	"police": {"easy": 240.0, "normal": 180.0, "hard": 140.0},
+	"assault": {"easy": 150.0, "normal": 120.0, "hard": 90.0},
+	"wave_interval": 30.0,
+	"max_officers": 8,
+	"score_line": {1: 15000, 2: 20000, 3: 25000},
+	"job_bonus": 4000,
+	"full_pay_time": 360.0,
+}
+
+## Stage 2's machines (GBLayers), for the rules, the tests and the dev runs.
+var clock: BankClock
+var keyring: GBKeyring
+var man_trap: ManTrap
+var vault_door: GBVaultDoor
+var cage: BullionCage
+var cart: Node3D
+var hoist: LootLift
+var dumbwaiter: LootLift
+## Where tonight's day cash is ("cash" choice), for the brief.
+var day_cash_where := ""
 ## Bake each zone's edge flush with its box (no agent-radius shrink there), so
 ## neighbouring zones meet and join (NavigationMesh.border_size, metres).
 const NAV_BORDER := 1.0
@@ -59,11 +89,62 @@ func build_target() -> void:
 	GBLinks.build(self)
 	GBOutdoors.build(self)
 	GBWaysIn.build(self)
+	GBLayers.build(self)
+	GBLoot.build(self)
 
 
-## The 12 ways in (GBWaysIn), street to vault.
+## The 12 ways in (GBWaysIn), street to vault, each with the vault's layers
+## it passes on the way (`layers`: ApproachCheck opens them too).
 func approaches() -> Array[Dictionary]:
-	return GBWaysIn.approaches()
+	var out := GBWaysIn.approaches()
+	for a in out:
+		a["layers"] = layers_of(a.id)
+	return out
+
+
+## The layers' gates way in `id` passes between the street and the vault. Pure.
+static func layers_of(id: String) -> Array[String]:
+	var out: Array[String] = []
+	match id:
+		"bay":
+			pass  # down the hoist shaft: inside the time lock already
+		"roof", "subway":
+			out.append("timelock_gate")  # round the day gate (Stair A's chain, the tunnel)
+		"front":
+			out.append_array(["teller_gate_e", "day_gate", "timelock_gate"])
+		_:
+			out.append_array(["day_gate", "timelock_gate"])
+	out.append_array(["mantrap_out", "mantrap_in", "vault_door"])
+	return out
+
+
+func layer_routes() -> Array[Dictionary]:
+	return GBRoutes.layer_routes()
+
+
+func jobs() -> Array[Dictionary]:
+	return GBRoutes.jobs(self)
+
+
+func pacing() -> Dictionary:
+	return PACING
+
+
+## Every peer, on Play again (heist.reset_state): the machines that aren't
+## obstacles start over.
+func reset_target() -> void:
+	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder]:
+		if n != null and n.has_method("reset"):
+			n.reset()
+
+
+## Host (Takedowns): `npc` was frisked by `by`: whatever key he carries goes on
+## the crew's keyring.
+func frisked(npc: Node3D, by: int) -> void:
+	var key := str(npc.get_meta("carries", ""))
+	if key != "" and keyring != null:
+		keyring.give(key, by)
+		heist.heist_event.emit("key_frisked", {"by": by, "key": key, "from": str(npc.name)})
 
 
 ## One region per zone, all baked from a single parse of the colliders.

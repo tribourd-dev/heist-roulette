@@ -198,6 +198,9 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		"job_exists": level.has_method("get_job") and level.get_job() != null and not level.get_job().current.is_empty(),
 		"job_done": level.has_method("get_job") and level.get_job() != null and level.get_job().done,
 		"job_name": str(level.get_job().current.get("name", "")) if level.has_method("get_job") and level.get_job() != null else "",
+		# A level's own job bonus and full-pay length (Level.pacing(): the Grand Bank).
+		"job_bonus": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "job_bonus", Progression.JOB_BONUS),
+		"full_pay_time": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "full_pay_time", Progression.FULL_PAY_TIME),
 	}
 
 

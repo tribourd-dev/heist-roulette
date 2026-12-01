@@ -70,7 +70,7 @@ static func build(lvl: Level) -> void:
 	# Shortcuts that open from the inside (spec: "a shortcut back").
 	_push(lvl, "escape_door", "EscapeDoor", Vector3(28, ONE + g, -18), "z", Vector3(-1, 0, 0), false)
 	_push(lvl, "president_door", "PresidentStairDoor", Vector3(22, ONE + g, -10.5), "z", Vector3(-1, 0, 0), false)
-	_push(lvl, "booth_door", "BoothBackDoor", Vector3(-8, B2 + g, -34), "z", Vector3(1, 0, 0), true)
+	_push(lvl, "booth_door", "BoothBackDoor", Vector3(-8, B2 + g, -34), "z", Vector3(1, 0, 0), false)  # stage 2: from the booth only (spec: "if someone inside opens it")
 	for k in [0, 1, 2]:
 		_push(lvl, "lift_door_%d" % k, "LiftDoor%d" % k, Vector3(-2, Storey.y(k) + g, -36), "x", Vector3(0, 0, -1), false)
 	lvl._add_scripted_obstacle(Hatch.new(), "lmr_hatch", "MachineRoomHatch", Vector3(-2, ROOF - 0.05, -39), Vector3(2, 0.1, 2), C_DOOR)

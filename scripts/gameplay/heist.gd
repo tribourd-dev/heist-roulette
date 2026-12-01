@@ -276,6 +276,9 @@ func real_heist() -> bool:
 func score_line() -> int:
 	if not real_heist() and not practice_score_line:
 		return 0
+	var fixed := Pacing.score_line(level_pacing(), get_players().size())  # the Grand Bank's fixed line
+	if fixed >= 0:
+		return fixed
 	var values: Array = []
 	for b in _bags:
 		# Not the job's item, nor a bonus: the Founder's Statue, a bank night's extras (never required).
@@ -1531,6 +1534,8 @@ func reset_state() -> void:
 		for o in level.obstacles.values():
 			if o.has_method("reset"):
 				o.reset()
+		if level.has_method("reset_target"):
+			level.reset_target()  # a level's own machines (the Grand Bank's clock, lifts, man-trap)
 
 
 ## Host: reset everything and put every player back at the van, in STAGING.
@@ -1606,7 +1611,7 @@ func _start_assault() -> void:
 	state = State.ASSAULT
 	time_left = 0.0
 	engine_left = 0.0  # it's had the whole police timer to start
-	assault_left = float(Difficulty.value(difficulty, "assault"))
+	assault_left = Pacing.tier_value(level_pacing(), "assault", difficulty)
 	print("[heist] ASSAULT: the police are storming the building (%d s)" % int(assault_left))
 	heist_event.emit("assault_started", {})
 	if _police:
@@ -1854,7 +1859,12 @@ func _layout_pack() -> String:
 
 ## Seconds until the police arrive once the alarm trips, for this tier.
 func police_time() -> float:
-	return Difficulty.value(difficulty, "police")
+	return Pacing.tier_value(level_pacing(), "police", difficulty)
+
+
+## The level's pacing overrides (Level.pacing(): the Grand Bank's), {} for none.
+func level_pacing() -> Dictionary:
+	return level.pacing() if level != null and is_instance_valid(level) else {}
 
 
 ## Host, during staging: pick the difficulty tier. The level is rebuilt (Hard
