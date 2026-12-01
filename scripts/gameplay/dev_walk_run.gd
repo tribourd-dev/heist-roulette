@@ -51,9 +51,18 @@ func _run() -> void:
 	var stops: Array[Vector3] = [GrandBankRooms.VAN_POINT]
 	stops.append_array(GrandBankRooms.MAIN_ROUTE_VIA)
 	stops.append(GrandBankRooms.VAULT_POINT)
+	var legs := PackedStringArray()
+	var all_ok := true
 	for i in range(1, stops.size()):
-		via += path_between(map, gb._m(stops[i - 1]), gb._m(stops[i])).metres
-	print("[walk] van->vault by the main route (teller gate, cash office, core): %.1f m, %.1f s at a walk" % [via, via / PlayerScript.WALK_SPEED])
+		var leg := path_between(map, gb._m(stops[i - 1]), gb._m(stops[i]))
+		all_ok = all_ok and leg.ok
+		via += leg.metres
+		legs.append("%.0f/%.0f" % [leg.metres, stops[i - 1].distance_to(stops[i])])
+	if all_ok:
+		print("[walk] van->vault by the main route (teller gate, cash office, core): %.1f m, %.1f s at a walk (legs m path/straight: %s)" % [
+			via, via / PlayerScript.WALK_SPEED, " ".join(legs)])
+	else:
+		print("[walk] van->vault by the main route: NO PATH on a leg (%s)" % " ".join(legs))
 	var van := await _walk_leg(gb, map, "van->vault", GrandBankRooms.VAN_POINT, GrandBankRooms.VAULT_POINT)
 	var roof := await _walk_leg(gb, map, "roof->lower lobby", GrandBankRooms.ROOF_POINT, GrandBankRooms.LOWER_LOBBY_POINT)
 	print("[dev-walk] done: storeys joined %d/%d, van->vault %.1f m %.1f s walked %s, roof->lower lobby %.1f m walked %s (layout %d)" % [
@@ -134,8 +143,7 @@ func walk(lvl: Level, path: PackedVector3Array) -> Dictionary:
 	body.name = "Walker"
 	body.collision_layer = 0
 	body.collision_mask = 1
-	body.floor_snap_length = 0.6
-	body.floor_max_angle = deg_to_rad(46.0)
+	# Floor snap and slope: CharacterBody3D's defaults, as the player has (player.tscn).
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.4
@@ -156,11 +164,16 @@ func walk(lvl: Level, path: PackedVector3Array) -> Dictionary:
 		seconds += dt
 		var d := path[i] - body.global_position
 		var flat := Vector2(d.x, d.z)
-		if flat.length() < 0.35 and absf(d.y) < 1.2:
+		while flat.length() < 0.35 and absf(d.y) < 1.2:  # reached: on to the next corner, this frame
 			i += 1
 			best = INF
 			since = 0.0
-			continue
+			if i >= path.size():
+				break
+			d = path[i] - body.global_position
+			flat = Vector2(d.x, d.z)
+		if i >= path.size():
+			break
 		var v := flat.normalized() * PlayerScript.WALK_SPEED
 		body.velocity = Vector3(v.x, 0.0 if body.is_on_floor() else body.velocity.y - 9.8 * dt, v.y)
 		body.move_and_slide()

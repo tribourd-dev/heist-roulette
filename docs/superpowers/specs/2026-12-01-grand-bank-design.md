@@ -795,6 +795,10 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
   - The bridge viewpoint is under 1,100 draw calls with batching on.
 - **Verify:** headless `--perf`; one windowed capture.
 - **Gate:** if the bake is over 5 s or the nodes over 6,000, stop and re-plan section 8 before stage 1.
+- **Result (2026-12-01): go.** The bake took 94 ms (47 zones), the level has 1,107 nodes, and every pair of storeys joins. The worst viewpoint has 613 draw calls and the bridge 211–543. The van-to-vault shortest path is 114.8 m. Full numbers are in `docs/PERFORMANCE.md`, "Grand Bank stage 0". Stage 0 changed the plan in three places:
+  - **The vault stair turns.** It now runs along x, from (1, B1, −44) down west to (−5, B2, −44). As drawn, from (−5, −41) to (−5, −47), each end was 0.85 m from a wall, too little to turn onto: no path used it.
+  - **The teller gates are 1.8 m, at x ±10.8.** At 1.2 m no guard can path through them. A player still vaults the counter.
+  - **The 135 m is really 115–124 m.** The shortest path, through the security lobby and Stair B, is 114.8 m. The main route through the cash office is 123.9 m. Before stage 1, either accept about 120 m (about 27 s at a walk), or lengthen the deep end, for instance by moving the day gate or the vault stair further from the core. Stage 1's "125–145 m" check needs the same decision.
 
 ### Stage 1: the shell and circulation
 

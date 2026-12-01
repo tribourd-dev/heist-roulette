@@ -113,6 +113,50 @@ func test_shell_builds_within_the_stage_0_limits() -> void:
 	assert_eq(bodies.size(), 7, "one merged collider per storey, plus the stairs")
 
 
+func test_a_guard_walks_through_every_door() -> void:
+	var lvl := _build(0)
+	await wait_physics_frames(30)
+	var map := lvl.get_world_3d().navigation_map
+	var crossed := 0
+	var checked := 0
+	for d: Array in GrandBankRooms.DOORS:
+		var y := Storey.y(int(d[0]))
+		var c := Vector3(d[1], y, d[2])
+		var n := Vector3(0, 0, 1) if d[4] == "x" else Vector3(1, 0, 0)
+		var a := lvl._m(c - n)
+		var b := lvl._m(c + n)
+		var ca := NavigationServer3D.map_get_closest_point(map, a)
+		var cb := NavigationServer3D.map_get_closest_point(map, b)
+		if ca.distance_to(a) > 0.8 or cb.distance_to(b) > 0.8:
+			continue  # air on one side (the fire escape's door, before stage 1 builds the stair)
+		checked += 1
+		var r: Dictionary = WalkRun.path_between(map, a, b)
+		if r.ok and r.metres < 4.0:
+			crossed += 1
+		else:
+			assert_true(false, "door %s: a guard goes %.1f m round instead of through" % [d, r.metres])
+	assert_gte(checked, GrandBankRooms.DOORS.size() - 2, "nearly every door has floor both sides")
+	assert_eq(crossed, checked)
+
+
+func test_batches_never_span_storeys() -> void:
+	var lvl := _build(0)
+	var stats := Arch.batch_static(lvl, Arch.BATCH_CELL, true)
+	assert_gt(stats.batches, 0)
+	var bad := PackedStringArray()
+	for mi: MeshInstance3D in lvl.find_children("StaticBatch*", "MeshInstance3D", false, false):
+		var box := mi.mesh.get_aabb()
+		if box.size.y > Storey.HEIGHT + 0.7:
+			bad.append("%s" % box)
+	assert_eq(bad.size(), 0, "batches taller than a storey: %s" % ", ".join(bad))
+
+
+func test_not_in_the_demo() -> void:
+	Demo.forced = true
+	assert_false(Levels.has("grand_bank"), "the demo is the bank only")
+	Demo.forced = false
+
+
 func test_every_storey_joins_every_other_both_ways_round() -> void:
 	for layout_seed in [0, 1]:
 		var lvl := _build(layout_seed)

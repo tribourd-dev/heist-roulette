@@ -23,11 +23,16 @@ const C_RAIL := Level.C_STEEL
 
 ## What build() made, for the stage 0 measurements: box counts by kind.
 static var counts := {}
+## The storey being built: every mesh is tagged with it ("storey" meta), which
+## Arch.batch_static(by_storey) batches by (a half landing or a lid sits higher
+## than its storey's floor, but belongs to it).
+static var _k := 0
 
 
 static func build(lvl: Level) -> void:
 	counts = {"wall": 0, "lintel": 0, "railing": 0, "parapet": 0, "counter": 0, "slab": 0, "lid": 0, "floor": 0, "flight": 0}
 	for k in range(GrandBankRooms.LOWEST, GrandBankRooms.HIGHEST + 1):
+		_k = k
 		var body := StaticBody3D.new()
 		body.name = "Shell%d" % k if k >= 0 else "ShellB%d" % -k
 		lvl._nav.add_child(body, true)
@@ -195,6 +200,7 @@ static func add_box(lvl: Level, body: StaticBody3D, center: Vector3, size: Vecto
 	shape.position = lvl._m(center)
 	body.add_child(shape)
 	var mi := lvl._visual_box(body, center, size, color)
+	mi.set_meta("storey", _k)
 	if not shadow:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -302,8 +308,9 @@ static func _stairwell(lvl: Level, body: StaticBody3D, w: Dictionary) -> void:
 	var half := H / 2.0
 	for k in range(int(w.from_k), int(w.to_k)):
 		var y := Storey.y(k)
-		lvl._add_stairs("Stair%sUp%d_E" % [w.id, k], Vector3(x_e, y, zl), Vector3(x_e, y + half, zh), FLIGHT_W)
-		lvl._add_stairs("Stair%sUp%d_W" % [w.id, k], Vector3(x_w, y + half, zh), Vector3(x_w, y + H, zl), FLIGHT_W)
+		_k = k
+		_tag(lvl._add_stairs("Stair%sUp%d_E" % [w.id, k], Vector3(x_e, y, zl), Vector3(x_e, y + half, zh), FLIGHT_W))
+		_tag(lvl._add_stairs("Stair%sUp%d_W" % [w.id, k], Vector3(x_w, y + half, zh), Vector3(x_w, y + H, zl), FLIGHT_W))
 		var landing_d := zh - (r.position.y + T / 2.0)
 		add_box(lvl, body, Vector3(x_mid, y + half - 0.1, (zh + r.position.y + T / 2.0) / 2.0), Vector3(inner_w, 0.2, landing_d), C_SLAB, false)
 		counts.flight += 2
@@ -313,5 +320,13 @@ static func _stairwell(lvl: Level, body: StaticBody3D, w: Dictionary) -> void:
 
 
 static func _vault_stair(lvl: Level, _body: StaticBody3D) -> void:
-	lvl._add_stairs("VaultStair", GrandBankRooms.VAULT_STAIR_FOOT, GrandBankRooms.VAULT_STAIR_TOP, GrandBankRooms.VAULT_STAIR_W)
+	_k = -2
+	_tag(lvl._add_stairs("VaultStair", GrandBankRooms.VAULT_STAIR_FOOT, GrandBankRooms.VAULT_STAIR_TOP, GrandBankRooms.VAULT_STAIR_W))
 	counts.flight += 1
+
+
+## Tags a stair flight's mesh with the storey being built (_k).
+static func _tag(flight: StaticBody3D) -> void:
+	for c in flight.get_children():
+		if c is MeshInstance3D:
+			c.set_meta("storey", _k)

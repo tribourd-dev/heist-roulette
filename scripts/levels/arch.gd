@@ -1312,8 +1312,8 @@ static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false) -
 		for s in mi.mesh.get_surface_count():
 			var m := mi.get_active_material(s)
 			var key := "%d|%d|%d|%d" % [m.get_instance_id(), mi.cast_shadow, floori(c.x / cell), floori(c.z / cell)]
-			if by_storey:
-				key += "|%d" % Storey.of((xf * mi.mesh.get_aabb()).position.y + 0.3)
+			if by_storey:  # the builder's own storey, else the storey its bottom stands on
+				key += "|%d" % int(mi.get_meta("storey", floori(((xf * mi.mesh.get_aabb()).position.y + 0.3) / Storey.HEIGHT)))
 			if not groups.has(key):
 				groups[key] = {"mat": m, "shadow": mi.cast_shadow, "v": PackedVector3Array(), "n": PackedVector3Array(), "i": PackedInt32Array()}
 			var g: Dictionary = groups[key]

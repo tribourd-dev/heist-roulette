@@ -88,6 +88,7 @@ static func zone_navmesh(base: NavigationMesh, box: AABB) -> NavigationMesh:
 	nm.agent_radius = base.agent_radius
 	nm.agent_height = base.agent_height
 	nm.border_size = NAV_BORDER
+	nm.edge_max_error = 1.0  # Godot's advice for border-size tiles: edges that line up
 	# The bake trims border_size off the box's sides (x and z): grow it by that
 	# much so the navmesh ends exactly on the zone's edge, where the neighbour's
 	# starts. Never in y: that would reach the next storey's floor.
