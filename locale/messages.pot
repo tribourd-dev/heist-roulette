@@ -354,6 +354,11 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s rigged a bag with confetti."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s set off the alarm %s in."
 msgstr ""
 

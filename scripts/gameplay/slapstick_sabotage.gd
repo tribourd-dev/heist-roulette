@@ -65,7 +65,7 @@ func _item(target: String) -> Node3D:
 ## gets an offer; on their own machine `_swapped`/`_rigged` aren't known, so a
 ## used trick still shows there and the host refuses it.
 func get_offer(target: String, peer: int) -> Dictionary:
-	if heist == null or not heist.is_active() or not heist.can_act(peer) or heist._hands_full(peer):
+	if heist == null or not heist.is_active() or not heist.can_act(peer) or heist.hands_full(peer):
 		return {}
 	if not _is_saboteur(peer):
 		return {}

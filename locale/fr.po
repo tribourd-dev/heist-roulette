@@ -285,6 +285,10 @@ msgid "%s made the gold cart lurch %s times."
 msgstr ""
 
 #, c-format
+msgid "%s rigged a bag with confetti."
+msgstr ""
+
+#, c-format
 msgid "%s set off the alarm %s in."
 msgstr ""
 
