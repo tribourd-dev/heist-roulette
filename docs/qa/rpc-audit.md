@@ -32,6 +32,7 @@ All of them share these properties:
 | `restraints.request_struggle_tap()` | — | the sender is held; **a token bucket: 15 taps a second, bursts of 4** (K15) |
 | `restraints.request_interact` | — | does nothing |
 | `tutorial.request_skip()` | — | `can_skip` (shown after `SKIP_AFTER`) |
+| `hostages.request_knot(hit)` (#279) | a bool: "the needle was in the gold on my screen" | only the actor of a tie that's paused at its knot; one answer ends the knot either way. The host owns the pause, the progress and the cost (a slip: −1 s and a yelp); a missing press slips after 4.5 s. A modded client can always claim a hit: that only matches a perfect press, the tie still takes its full time (same trust as the lock pins, #228) |
 | `pings.request_ping(path, pos)` (#275) | a node path under the level (or ""), a point | the sender has a body (no spectators); one ping per 0.5 s per peer; the path stays inside the level (no `..` or absolute paths, ≤ 128 chars) and its node is near the point; the point within 60 m and in the sender's line of sight (standing or crouched eye); the host classifies the target itself |
 
 ## Host-timed holds (K15)

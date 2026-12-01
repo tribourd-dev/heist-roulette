@@ -69,6 +69,9 @@ var _bot_time := 0.0
 var _hold := 0.0
 var _hold_target := ""
 var _pick := {}  # lockpicking state for SkillChecks.pick_step (#228); {} = fresh
+var _knot_t := -1.0  # seconds of needle at a tie's knot (#279); < 0 = not at one
+var _knot_sent := false  # pressed at this knot already (waiting for the host)
+var _knot_carry := false  # pressed at the knot: the tie goes on without E held
 var _need_release := false
 ## The restraint action this player started and is holding E for: {kind, target}.
 var _active_hold := {}
@@ -774,11 +777,22 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 
 	# A restraint action we started lasts while E is held; the host checks range and rules.
 	if not _active_hold.is_empty():
-		if controls_active and e_down:
+		# At a tie's knot (#279) the host has paused it: letting go of E doesn't end
+		# it (pressing is how you pull it tight), and a press is a try.
+		var knot := _knot_status()
+		if controls_active and not knot.is_empty():
+			_knot_beat(knot)
+			return
+		_knot_t = -1.0
+		# After pressing at the knot the tie carries on by itself (a tap is enough,
+		# as the prompt says), until it's done or the host ends it (out of reach).
+		var carry := _knot_carry and _hold_live()
+		if controls_active and (e_down or carry):
 			_show_active_hold()
 			return
 		_active_hold.provider.request_action_end.rpc_id(1)
 		_active_hold = {}
+		_knot_carry = false
 		_need_release = e_down
 
 	if _heist == null or not controls_active:
@@ -839,6 +853,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 			var target_id := hold_target_id(target)
 			provider.request_action_start.rpc_id(1, info.hold_action, target_id)
 			_active_hold = {"kind": info.hold_action, "target": target_id, "provider": provider}
+			_knot_carry = false
 		return
 
 	if target != _hold_target:
@@ -853,15 +868,17 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 			return  # just finished: let go first
 		_need_release = false
 		var pressed := Input.is_action_just_pressed("interact")
-		var at_pin_before: bool = SkillChecks.pick_step(_pick, false, false, 0.0, info.time, pins, target, _layout_seed()).gauge.size() > 0
+		var easy: bool = Settings.get_value("easy_timing")
+		var at_pin_before: bool = SkillChecks.pick_step(_pick, false, false, 0.0, info.time, pins, target, _layout_seed(), easy).gauge.size() > 0
 		var held_before: float = _pick.get("hold", 0.0)
-		_pick = SkillChecks.pick_step(_pick, e_down, pressed, delta, info.time, pins, target, _layout_seed())
+		_pick = SkillChecks.pick_step(_pick, e_down, pressed, delta, info.time, pins, target, _layout_seed(), easy)
 		if held_before <= 0.0 and _pick.hold > 0.0:
 			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
 		_hold = _pick.hold
+		_hold_tool = info.get("tool", "") if _hold > 0.0 else ""  # the laptop's loop plays through its handshakes
 		interact_gauge = _pick.gauge
 		if not _pick.gauge.is_empty():
-			interact_prompt += "\n" + Glyphs.fill(tr("Pin %d/%d — press {interact} when the needle is in the gold")) % [_pick.pins_set + 1, pins]
+			interact_prompt += "\n" + stop_prompt(info.get("beat", "pick"), _pick.pins_set, pins)
 		if pressed and at_pin_before and _toggle_mode():
 			_latched["interact"] = true  # that press was a try at the pin, not letting go
 		interact_progress = clampf(_hold / info.time, 0.0, 1.0)
@@ -889,6 +906,16 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		_hold = 0.0
 		_need_release = true
 		_unlatch("interact")
+
+
+## The line under the prompt at a gauge stop (#228, #279): which stop, and to press in the gold.
+static func stop_prompt(beat: String, stops_set: int, stops: int) -> String:
+	match beat:
+		"hack":
+			return Glyphs.fill(I18n.t("Handshake %d/%d — press {interact} when the needle is in the gold")) % [stops_set + 1, stops]
+		"tapes":
+			return Glyphs.fill(I18n.t("Eject the tape — press {interact} when the needle is in the gold"))
+	return Glyphs.fill(I18n.t("Pin %d/%d — press {interact} when the needle is in the gold")) % [stops_set + 1, stops]
 
 
 ## The synced layout seed (lockpick timings vary with it).
@@ -1092,6 +1119,43 @@ func _unlatch(action: String) -> void:
 
 func _toggle_mode() -> bool:
 	return Settings.get_value("hold_to_toggle")
+
+
+## Is our hold still running on the host (its synced status has a prompt)?
+func _hold_live() -> bool:
+	var provider: Node = _active_hold.provider
+	if not is_instance_valid(provider) or not provider.has_method("hold_status"):
+		return false
+	return str(provider.hold_status(name.to_int()).get("prompt", "")) != ""
+
+
+## The host's synced status of our hold if it's paused at a tie's knot (#279), else {}.
+func _knot_status() -> Dictionary:
+	var provider: Node = _active_hold.provider
+	if not is_instance_valid(provider) or not provider.has_method("hold_status"):
+		return {}
+	var st: Dictionary = provider.hold_status(name.to_int())
+	return st if st.has("knot") else {}
+
+
+## At the knot: the needle sweeps from when we saw it; a press is judged here
+## (fair under lag) and sent to the host, which owns the progress and the cost.
+func _knot_beat(st: Dictionary) -> void:
+	var easy: bool = Settings.get_value("easy_timing")
+	var key: String = st.knot
+	if _knot_t < 0.0:
+		_knot_t = SkillChecks.needle_start(key, 0, _layout_seed())
+		_knot_sent = false
+	_knot_t += get_physics_process_delta_time()
+	var needle := SkillChecks.needle_at(_knot_t, easy)
+	var centre := SkillChecks.zone_centre(key, 0, _layout_seed())
+	interact_prompt = Glyphs.fill(tr(st.prompt))
+	interact_progress = st.get("progress", 0.0)
+	interact_gauge = SkillChecks.gauge(needle, centre, easy)
+	if Input.is_action_just_pressed("interact") and not _knot_sent:
+		_knot_sent = true  # one try: the host's answer ends the knot either way
+		_knot_carry = true  # and the tie goes on without holding E (a tap is enough)
+		_active_hold.provider.request_knot.rpc_id(1, SkillChecks.pin_hit(needle, centre, easy))
 
 
 ## HUD text and bar while holding E on a grab/tie/untie, from the host's synced progress.

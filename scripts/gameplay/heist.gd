@@ -708,7 +708,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {}
 		# Lockpicks open it quietly; anyone can break it, but guards hear that (#44).
 		if carried_tool(peer) == "lockpicks":
-			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME, "pins": SkillChecks.PINS}  # timing pins (#228)
+			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME, "pins": SkillChecks.PINS, "beat": "pick"}  # timing pins (#228)
 		return {"prompt": "Break the door open (loud)", "time": DOOR_BREAK_TIME,
 			"hint": "Needs lockpicks to open quietly"}
 	if target == "panel":
@@ -717,7 +717,8 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if carried_tool(peer) != "laptop":
 			return {"prompt": "Needs a laptop", "time": 0.0, "info_only": true}
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
-		return {"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop"}
+		# Handshakes (#279): the hack stops twice for a well-timed press, like lock pins.
+		return {"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop", "pins": SkillChecks.HACK_STOPS, "beat": "hack"}
 	if target == "van":
 		if cash <= 0 and not is_assault() and not job_done():  # overtime, or the job done: a way out (#226, #227)
 			# Otherwise the saboteur could end the heist in the first second.
@@ -1546,6 +1547,12 @@ func _process(delta: float) -> void:
 	if not multiplayer.is_server() and _online() and _acked_level != built:
 		_acked_level = built
 		_level_built.rpc_id(1, level.level_id(), level.built_seed, level.built_difficulty)
+		# Our copy of the level hid its synchronizers too (built offline, or by
+		# _load_level). On a client that also blocks RPCs to the host on those
+		# nodes ("a peer that cannot see this node"): no client could use the
+		# tapes, the pay phone or any scripted obstacle (found by #279's client run).
+		for sync in _level_syncs():
+			sync.set_visibility_for(1, true)
 	# Doors swing open on their hinges (#229); open = walk-through, as before.
 	if _vault_door:
 		DoorSwing.step(_vault_door, vault_open, delta)

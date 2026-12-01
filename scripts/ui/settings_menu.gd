@@ -152,6 +152,7 @@ func _accessibility_tab() -> Control:
 	_slider(g, "Interface size", "ui_scale", 0.75, 1.5, 0.05, "%d%%", 100.0)
 	_check(g, "Colour-blind colours", "colorblind")
 	_check(g, "Press once instead of holding (E / T)", "hold_to_toggle")
+	_check(g, "Easier timing (lock pins, hacks, knots)", "easy_timing")
 	_check(g, "Sound captions", "captions")
 	return g
 

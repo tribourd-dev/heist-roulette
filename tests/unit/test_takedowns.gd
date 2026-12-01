@@ -173,7 +173,7 @@ func test_tie_keeps_a_guard_out_untie_raises_the_alarm() -> void:
 	guard.knock_out(Takedowns.OUT_TIME)
 	_behind()
 	assert_eq(hostages.get_interaction(_target(), _id()).prompt, "Tie them up")
-	hostages._start(_id(), "tie_guard:" + guard.name)
+	hostages._start(_id(), "tie_guard:" + guard.name, true)
 	var t := 0.0
 	while t < Hostages.TIE_TIME + 0.2:
 		hostages._host_step(0.1)

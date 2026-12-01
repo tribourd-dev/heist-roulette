@@ -27,7 +27,8 @@ func recording() -> bool:
 
 
 func _offer(_peer: int) -> Dictionary:
-	return {"prompt": "Take the security tapes", "time": TAKE_TIME}
+	# An eject (#279): the take stops once for a well-timed press, like a lock pin.
+	return {"prompt": "Take the security tapes", "time": TAKE_TIME, "pins": SkillChecks.TAPE_STOPS, "beat": "tapes"}
 
 
 func _use(peer: int) -> void:

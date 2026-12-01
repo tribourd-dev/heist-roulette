@@ -13,7 +13,7 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 | Localisation | `python3 tools/i18n/extract.py --check` | Player-facing text is translatable, and `locale/` is current |
 | Unit tests | `tools/test.sh` | GUT, `tests/unit/` (146 files, about 700 tests), headless |
 | Smoke | `tools/smoke_test.sh` | A headless host and a bot client connect and sync (logs in `.smoke/`) |
-| Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host; after Play again on a new layout, a client's guards keep moving |
+| Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host; after Play again on a new layout, a client's guards keep moving; a client's ping reaches everyone; a client plays the skill beats (`skill_beats`) against a `--dev-beats-host` host under 150 ms lag |
 | Playtest (quick) | `tools/playtest.sh new_game movement pause_settings` | The menu, movement speeds and the pause menu through real input |
 
 Voice (not in `check.sh`): `tools/voice_check.sh` runs host, player and a mid-heist spectator over ENet with `--voice-test` (a test tone instead of the microphone) and checks who hears whom, 3D playback and the latency log. It can't judge Steam Voice itself: real latency and clarity need two machines on Steam (protocol below).
@@ -37,6 +37,7 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 | `level_soak` | The job board through every target three times (12 level swaps): nodes return to the same count, and memory plateaus after the first cycle | Pass |
 | `random_input` | 40 s of seeded random actions and mouse look in a live heist: no errors, finite position, never below the floor, valid state | Pass |
 | `heist_start_hud` | Bank heist start (#278): the role card waits, then a shot collapses it into the objective corner; E (used at the van) leaves the status line; 4 text blocks at 10 s; Tab hides the corner and showing it recalls the card | Pass (headless and windowed) |
+| `skill_beats` | Bank (#279), guards still: the laptop's 2 handshakes at the panel, the tapes' eject, then two held customers tied: a knot pulled in the gold, a knot missed (a yelp; the tie still finishes) | Pass (headless, windowed, and as a client under `--net-delay=150` in `session_check.sh` E) |
 | `ping` | Bank (#275): stand 5 m from a guard, press the ping key at him → a guard ping; turn round → an edge arrow; the ping fades within 8 s | Pass (windowed, also at UI scale 1.5 + colour-blind) |
 
 **Report fields:** `scenario`, `kind` (`end_to_end_input`), `status` (pass, fail or unverified), `game_version`, `commit`, `godot`, `seed`, `level`, `duration_s`, `checks` (expected, actual, pass), `inputs` (every action, mouse move and click, timed), `events` (every `heist_event`), `errors` (engine and script errors caught by a `Logger`), `notes`, `performance` (frames, avg, p95, worst ms) and `screenshots` (windowed runs).

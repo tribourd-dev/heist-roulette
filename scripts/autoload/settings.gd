@@ -35,6 +35,7 @@ const DEFAULTS := {
 	"ui_scale": 1.0,  # accessibility (#94): menus and HUD size
 	"colorblind": false,  # Palette's red-green safe colours
 	"hold_to_toggle": false,  # one press starts a "hold E/T", the next stops it
+	"easy_timing": false,  # wider sweet spot, slower needle on every timing gauge (#279)
 	"captions": true,  # [Alarm blaring] etc. (Captions)
 	"language": "auto",  # I18n.LANGUAGES (#96)
 	"crash_reports": true,  # Telemetry (#91): on by default; off in Settings → Privacy

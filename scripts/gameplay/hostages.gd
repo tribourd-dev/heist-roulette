@@ -42,7 +42,7 @@ var heist: Node
 var drags := {}
 ## Seconds added to the police timer this heist.
 var hostage_bonus := 0.0
-## actor peer id -> [kind, civilian name, progress 0..1] (HUD)
+## actor peer id -> [kind, civilian name, progress 0..1, at the knot (#279)] (HUD)
 var actions := {}
 
 # --- Host only ------------------------------------------------------------------------
@@ -135,15 +135,64 @@ func hold_status(peer: int) -> Dictionary:
 	match a[0]:
 		"grab_civ":
 			if a[2] >= 1.0:
+				if knot_pulled_on(a[1]):
+					return {"prompt": "Keep holding them — the knot is being pulled tight", "progress": 0.0}
 				return {"prompt": "Holding them — keep holding E (someone can tie them up)", "progress": 0.0}
 			return {"prompt": "Grabbing…", "progress": a[2]}
-		"tie_civ":
+		"tie_civ", "tie_guard":
+			if a.size() > 3 and a[3]:
+				return {"prompt": "Pull it tight — press {interact} when the needle is in the gold",
+					"progress": a[2], "knot": knot_target(a[1])}
 			return {"prompt": "Tying them up…", "progress": a[2]}
 		"untie_civ", "untie_guard":
 			return {"prompt": "Untying…", "progress": a[2]}
-		"tie_guard":
-			return {"prompt": "Tying them up…", "progress": a[2]}
 	return {}
+
+
+## Is someone's tie on `who` paused at its knot right now (synced)? The one
+## holding them sees it, so they don't let go mid-knot (#279).
+func knot_pulled_on(who: String) -> bool:
+	for actor in actions:
+		var a: Array = actions[actor]
+		if a.size() > 3 and a[3] and a[1] == who:
+			return true
+	return false
+
+
+## The gauge key for tying `who` (SkillChecks.zone_centre): the knot's sweet spot.
+static func knot_target(who: String) -> String:
+	return "knot:" + who
+
+
+## Actor -> host (#279): pressed at the knot of the tie they're doing; `hit`
+## = the needle was in the gold on their screen. A slip costs time and a yelp.
+@rpc("any_peer", "call_local", "reliable")
+func request_knot(hit: bool) -> void:
+	if multiplayer.is_server():
+		knot_pressed(_sender(), hit)
+
+
+## Host: `actor` pressed at the knot.
+func knot_pressed(actor: int, hit: bool) -> void:
+	var a = _active.get(actor)
+	if a == null or not a.kind in ["tie_civ", "tie_guard"]:
+		return
+	var r := SkillChecks.knot_press(a.t, a.knot, hit)
+	a.t = r.t
+	a.knot = r.knot
+	if r.slipped:
+		_yelp(actor, a)
+	_publish_actions()
+
+
+## Host: the knot slipped. The hostage yelps (noise guards hear, while casing).
+func _yelp(actor: int, a: Dictionary) -> void:
+	var who: Node3D = _guard(a.civ) if a.get("guard", false) else _civ(a.civ)
+	if who == null:
+		return
+	print("[heist] the knot slipped: %s yelped" % a.civ)
+	heist.make_noise(who.global_position, SkillChecks.YELP_RADIUS)
+	heist.heist_event.emit("hostage_yelped", {"by": actor, "who": str(a.civ)})
 
 
 ## Hostages have no one-shot E interactions (see hold_action).
@@ -220,7 +269,9 @@ func stop_drag(peer: int) -> void:
 
 # --- Host logic ---------------------------------------------------------------------------
 
-func _start(actor: int, kind: String) -> void:
+## `auto_knot`: the knot pulls itself tight (dev runs and bots act through
+## the host and have no screen to press on).
+func _start(actor: int, kind: String, auto_knot := false) -> void:
 	_end(actor)  # one hold at a time: a new start ends the previous one
 	var r := _restraints()
 	if r != null and r.actions.has(actor):
@@ -231,7 +282,7 @@ func _start(actor: int, kind: String) -> void:
 	if parts[0] in ["tie_guard", "untie_guard"]:
 		var g := _guard(parts[1])
 		if g != null and get_interaction("guard:" + g.name, actor).get("hold_action", "") == kind:
-			_active[actor] = {"kind": parts[0], "civ": g.name, "guard": true, "t": 0.0, "done": false}
+			_active[actor] = _knotted({"kind": parts[0], "civ": g.name, "guard": true, "t": 0.0, "done": false}, actor, auto_knot)
 		return
 	var civ := _civ(parts[1])
 	if civ == null:
@@ -239,7 +290,27 @@ func _start(actor: int, kind: String) -> void:
 	var offer := get_interaction("civ:" + civ.name, actor)
 	if offer.get("hold_action", "") != kind:
 		return
-	_active[actor] = {"kind": parts[0], "civ": civ.name, "t": 0.0, "done": false}
+	_active[actor] = _knotted({"kind": parts[0], "civ": civ.name, "t": 0.0, "done": false}, actor, auto_knot)
+
+
+## A new action's knot state (#279): ties get one, from the layout seed.
+func _knotted(a: Dictionary, actor: int, auto_knot: bool) -> Dictionary:
+	var skip: bool = auto_knot or Network.is_bot(actor) or not a.kind in ["tie_civ", "tie_guard"]
+	a.knot = "done" if skip else ""
+	a.knot_t = 0.0
+	a.knot_at = SkillChecks.knot_point(str(a.civ), int(heist.get("layout_seed")) if heist else 0)
+	return a
+
+
+## Host: one tick of a tie's progress, with its knot. False while it isn't finished.
+func _tie_tick(actor: int, a: Dictionary, delta: float) -> bool:
+	var r := SkillChecks.tie_tick(a.t, a.knot, a.knot_t, delta, TIE_TIME, a.knot_at)
+	a.t = r.t
+	a.knot = r.knot
+	a.knot_t = r.knot_t
+	if r.slipped:
+		_yelp(actor, a)
+	return a.t >= TIE_TIME
 
 
 func _end(actor: int) -> void:
@@ -303,8 +374,7 @@ func _step_action(actor: int, a: Dictionary, delta: float) -> bool:
 				or civ.cstate == Civilian.CState.PANIC or civ.cstate == Civilian.CState.OUT
 			if dist > ACTION_RANGE or not can_tie:
 				return false
-			a.t += delta
-			if a.t >= TIE_TIME:
+			if _tie_tick(actor, a, delta):
 				var holder := _holder_of(civ)
 				if holder != 0:
 					_active.erase(holder)  # their grab is over: the hostage is tied
@@ -390,7 +460,7 @@ func _publish_actions() -> void:
 	for actor in _active:
 		var a: Dictionary = _active[actor]
 		var total := GRAB_TIME if a.kind == "grab_civ" else (TIE_TIME if a.kind in ["tie_civ", "tie_guard"] else UNTIE_TIME)
-		out[actor] = [a.kind, a.civ, 1.0 if a.done else clampf(a.t / total, 0.0, 1.0)]
+		out[actor] = [a.kind, a.civ, 1.0 if a.done else clampf(a.t / total, 0.0, 1.0), a.get("knot", "") == "waiting"]
 	if out != actions:
 		actions = out
 
@@ -422,9 +492,13 @@ func _step_guard_action(actor: int, a: Dictionary, delta: float) -> bool:
 	var ok: bool = (g.is_down() and not g.tied) if a.kind == "tie_guard" else g.tied
 	if not ok:
 		return false
-	a.t += delta
-	if a.t < (TIE_TIME if a.kind == "tie_guard" else UNTIE_TIME):
-		return true
+	if a.kind == "tie_guard":
+		if not _tie_tick(actor, a, delta):
+			return true
+	else:
+		a.t += delta
+		if a.t < UNTIE_TIME:
+			return true
 	g.set_tied(a.kind == "tie_guard")
 	heist.heist_event.emit("guard_tied" if a.kind == "tie_guard" else "guard_untied", {"by": actor, "guard": str(g.name)})
 	return false

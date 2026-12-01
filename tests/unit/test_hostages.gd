@@ -54,7 +54,7 @@ func _step(seconds: float) -> void:
 
 func _tie_civ() -> void:
 	civ.set_held(B)
-	hostages._start(_id(), "tie_civ:" + civ.name)
+	hostages._start(_id(), "tie_civ:" + civ.name, true)
 	_step(Hostages.TIE_TIME + 0.2)
 
 
@@ -87,7 +87,7 @@ func test_grab_holds_until_let_go() -> void:
 
 func test_tie_civilian_takes_3s_one_person() -> void:
 	civ.set_held(B)
-	hostages._start(_id(), "tie_civ:" + civ.name)
+	hostages._start(_id(), "tie_civ:" + civ.name, true)
 	_step(Hostages.TIE_TIME - 0.3)
 	assert_eq(civ.cstate, Civilian.CState.HELD, "not yet")
 	watch_signals(heist)
@@ -101,13 +101,13 @@ func test_cowering_civilian_can_be_tied_alone() -> void:
 	civ._think(0.1, 0)
 	assert_eq(civ.cstate, Civilian.CState.PANIC)
 	assert_eq(hostages.get_interaction(_target(), _id()).prompt, "Tie them up")
-	hostages._start(_id(), "tie_civ:" + civ.name)
+	hostages._start(_id(), "tie_civ:" + civ.name, true)
 	_step(Hostages.TIE_TIME + 0.2)
 	assert_eq(civ.cstate, Civilian.CState.TIED)
 
 
 func test_free_civilian_needs_a_holder_to_tie() -> void:
-	hostages._start(_id(), "tie_civ:" + civ.name)
+	hostages._start(_id(), "tie_civ:" + civ.name, true)
 	_step(Hostages.TIE_TIME + 0.2)
 	assert_eq(civ.cstate, Civilian.CState.IDLE, "nobody holding them, not cowering")
 
@@ -115,7 +115,7 @@ func test_free_civilian_needs_a_holder_to_tie() -> void:
 func test_tie_too_far_does_nothing() -> void:
 	civ.set_held(B)
 	me.global_position = civ.global_position + Vector3(8, 0.1, 0)
-	hostages._start(_id(), "tie_civ:" + civ.name)
+	hostages._start(_id(), "tie_civ:" + civ.name, true)
 	_step(Hostages.TIE_TIME + 0.2)
 	assert_eq(civ.cstate, Civilian.CState.HELD)
 
@@ -407,3 +407,88 @@ func test_dragger_disconnect_releases() -> void:
 	me.free()
 	hostages._host_step(0.1)
 	assert_true(hostages.drags.is_empty())
+
+
+# --- The knot (#279) -------------------------------------------------------------------
+
+func _knot_waiting() -> bool:
+	var a: Array = hostages.actions.get(_id(), [])
+	return a.size() > 3 and a[3]
+
+
+## Start tying the held customer and run until the tie stops at the knot.
+func _tie_to_knot() -> void:
+	civ.set_held(B)
+	hostages._start(_id(), "tie_civ:" + civ.name)
+	var t := 0.0
+	while t < Hostages.TIE_TIME and not _knot_waiting():
+		hostages._host_step(0.05)
+		t += 0.05
+
+
+func test_a_tie_stops_at_the_knot_until_pulled() -> void:
+	_tie_to_knot()
+	assert_true(_knot_waiting(), "the host paused the tie")
+	var st := hostages.hold_status(_id())
+	assert_true(st.has("knot"), "the HUD shows the gauge")
+	assert_string_contains(st.prompt, "Pull it tight")
+	_step(SkillChecks.KNOT_WAIT * 0.5)
+	assert_eq(civ.cstate, Civilian.CState.HELD, "holding E alone doesn't finish it")
+	hostages.knot_pressed(_id(), true)
+	assert_false(_knot_waiting())
+	_step(Hostages.TIE_TIME * (1.0 - SkillChecks.KNOT_MIN) + 0.2)
+	assert_eq(civ.cstate, Civilian.CState.TIED, "pulled tight: done")
+
+
+func test_a_slipped_knot_yelps_and_costs_time() -> void:
+	heist.state = heist.State.CASING
+	_tie_to_knot()
+	var at: float = hostages._active[_id()].t
+	watch_signals(heist)
+	hostages.knot_pressed(_id(), false)
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["hostage_yelped", {"by": _id(), "who": str(civ.name)}])
+	assert_almost_eq(float(hostages._active[_id()].t), at - SkillChecks.KNOT_SLIP, 0.001)
+	_step(Hostages.TIE_TIME)
+	assert_eq(civ.cstate, Civilian.CState.TIED, "the tie still finishes: no soft-lock")
+
+
+func test_no_press_at_the_knot_slips_by_itself() -> void:
+	_tie_to_knot()
+	watch_signals(heist)
+	_step(SkillChecks.KNOT_WAIT + SkillChecks.KNOT_GRACE + 0.3)
+	assert_signal_emitted(heist, "heist_event")
+	assert_false(_knot_waiting(), "not stuck waiting")
+	_step(Hostages.TIE_TIME)
+	assert_eq(civ.cstate, Civilian.CState.TIED)
+
+
+func test_a_press_from_someone_else_does_nothing() -> void:
+	_tie_to_knot()
+	hostages.knot_pressed(B, true)
+	assert_true(_knot_waiting(), "only the one tying can pull the knot")
+
+
+func test_untying_has_no_knot() -> void:
+	_tie_civ()
+	hostages._start(B, "untie_civ:" + civ.name)
+	var waiting := false
+	for i in 40:
+		hostages._host_step(0.1)
+		var a: Array = hostages.actions.get(B, [])
+		waiting = waiting or (a.size() > 3 and a[3])
+	assert_false(waiting)
+	assert_ne(civ.cstate, Civilian.CState.TIED, "untied in the plain 3 s")
+
+
+func test_the_holder_is_told_a_knot_is_being_pulled() -> void:
+	hostages._start(B, "grab_civ:" + civ.name)
+	_step(Hostages.GRAB_TIME + 0.2)
+	assert_eq(civ.cstate, Civilian.CState.HELD)
+	assert_string_contains(hostages.hold_status(B).prompt, "someone can tie them up")
+	hostages._start(_id(), "tie_civ:" + civ.name)
+	var t := 0.0
+	while t < Hostages.TIE_TIME and not _knot_waiting():
+		hostages._host_step(0.05)
+		t += 0.05
+	assert_true(_knot_waiting())
+	assert_string_contains(hostages.hold_status(B).prompt, "knot", "don't let go now")

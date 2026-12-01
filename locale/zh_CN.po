@@ -731,6 +731,9 @@ msgstr "电磁脉冲"
 msgid "Earned in the training heist"
 msgstr "在训练行动中获得"
 
+msgid "Easier timing (lock pins, hacks, knots)"
+msgstr ""
+
 msgid "Easy"
 msgstr "简单"
 
@@ -742,6 +745,9 @@ msgstr ""
 
 msgid "Effects"
 msgstr "音效"
+
+msgid "Eject the tape — press {interact} when the needle is in the gold"
+msgstr ""
 
 msgid "Enjoy your visit. Quietly."
 msgstr ""
@@ -1141,6 +1147,10 @@ msgstr ""
 msgid "Hands where I can see them!"
 msgstr "把手放在我看得见的地方！"
 
+#, c-format
+msgid "Handshake %d/%d — press {interact} when the needle is in the gold"
+msgstr ""
+
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
 
@@ -1520,6 +1530,9 @@ msgstr ""
 
 msgid "Keep away from the crew and the guard."
 msgstr "远离团伙和保安。"
+
+msgid "Keep holding them — the knot is being pulled tight"
+msgstr ""
 
 msgid "Keep the job undone: without it the crew needs the whole score line in cash."
 msgstr ""
@@ -2204,6 +2217,9 @@ msgstr "伪本地化（测试）"
 
 #, c-format
 msgid "Pull a spark plug (the van stalls for %d s)"
+msgstr ""
+
+msgid "Pull it tight — press {interact} when the needle is in the gold"
 msgstr ""
 
 msgid "Pull the GPS tracker"

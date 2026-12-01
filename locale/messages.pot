@@ -976,6 +976,10 @@ msgstr ""
 msgid "Earned in the training heist"
 msgstr ""
 
+#: scripts/ui/settings_menu.gd
+msgid "Easier timing (lock pins, hacks, knots)"
+msgstr ""
+
 #: scripts/gameplay/difficulty.gd
 msgid "Easy"
 msgstr ""
@@ -990,6 +994,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Effects"
+msgstr ""
+
+#: scripts/gameplay/player.gd
+msgid "Eject the tape — press {interact} when the needle is in the gold"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1522,6 +1530,11 @@ msgstr ""
 msgid "Hands where I can see them!"
 msgstr ""
 
+#: scripts/gameplay/player.gd
+#, c-format
+msgid "Handshake %d/%d — press {interact} when the needle is in the gold"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
@@ -2022,6 +2035,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Keep away from the crew and the guard."
+msgstr ""
+
+#: scripts/gameplay/hostages.gd
+msgid "Keep holding them — the knot is being pulled tight"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -2931,6 +2948,10 @@ msgstr ""
 #: scripts/gameplay/saboteur_levers.gd
 #, c-format
 msgid "Pull a spark plug (the van stalls for %d s)"
+msgstr ""
+
+#: scripts/gameplay/hostages.gd
+msgid "Pull it tight — press {interact} when the needle is in the gold"
 msgstr ""
 
 #: scripts/levels/depot_level.gd

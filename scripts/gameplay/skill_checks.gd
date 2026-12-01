@@ -18,6 +18,18 @@ extends Node
 ## than starting over (pressing is how you set pins). The spots and the
 ## needle's start vary with the layout seed. The rules are here (pick_step,
 ## pure); player.gd runs them, the HUD draws the gauge.
+##
+## The same gauge, other holds (#279): the security panel's laptop stops at
+## HACK_STOPS handshakes and the tapes at TAPE_STOPS (an eject), through
+## pick_step and an offer's "pins" + "beat". Tying someone up has a knot
+## (hostages.gd, host-timed): partway the host pauses the tie, the needle
+## sweeps and a press pulls it tight. A miss, or no press within KNOT_WAIT,
+## costs KNOT_SLIP seconds and the hostage yelps (noise). Like the pins, the
+## press is judged where it's made (fair under lag); the host owns the pause,
+## the progress and the cost, and never lets a tie or a hold skip its time.
+##
+## "Easier timing" (Settings, accessibility): a wider sweet spot and a slower
+## needle for every gauge (EASY_ZONE, EASY_SPEED).
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -38,6 +50,23 @@ const PINS := 3
 const ZONE := 0.24          # the sweet spot's width, as a fraction of the gauge
 const NEEDLE_SPEED := 0.8   # full sweeps (0 -> 1) per second
 const MISS_COST := 0.6      # seconds of progress lost on a miss
+
+## Easier timing (accessibility): the sweet spot this many times wider, the
+## needle this many times as fast.
+const EASY_ZONE := 1.75
+const EASY_SPEED := 0.6
+
+const HACK_STOPS := 2  # the security panel's laptop (#279)
+const TAPE_STOPS := 1  # the security tapes (#279)
+
+## Tying someone up (#279): where the knot comes (fraction of the tie), how
+## long the host waits for the press, what a slip costs, how far the yelp carries.
+const KNOT_MIN := 0.45
+const KNOT_MAX := 0.65
+const KNOT_WAIT := 4.0  # covers a full slow sweep with Easier timing, plus lag
+const KNOT_GRACE := 0.5  # on top of KNOT_WAIT on the host: the press has a network trip to make
+const KNOT_SLIP := 1.0
+const YELP_RADIUS := 7.0
 
 var heist: Node
 
@@ -65,9 +94,21 @@ static func resume_time(base: float, jam_at: float, late: bool) -> float:
 
 
 ## The needle's position (0..1) after `t` seconds at a pin: sweeps back and forth.
-static func needle_at(t: float) -> float:
-	var x := fmod(t * NEEDLE_SPEED, 2.0)
+## `easy`: Easier timing (slower).
+static func needle_at(t: float, easy := false) -> float:
+	var x := fmod(t * NEEDLE_SPEED * (EASY_SPEED if easy else 1.0), 2.0)
 	return x if x <= 1.0 else 2.0 - x
+
+
+## The sweet spot's width (fraction of the gauge); wider with Easier timing.
+static func zone_width(easy := false) -> float:
+	return ZONE * (EASY_ZONE if easy else 1.0)
+
+
+## What the HUD draws for a stop: {needle, lo, hi}, the spot kept on the gauge.
+static func gauge(needle: float, centre: float, easy := false) -> Dictionary:
+	var half := zone_width(easy) / 2.0
+	return {"needle": needle, "lo": maxf(0.0, centre - half), "hi": minf(1.0, centre + half)}
 
 
 ## The sweet spot's centre for pin `pin` of lock `target` on layout `layout_seed`.
@@ -82,8 +123,14 @@ static func needle_start(target: String, pin: int, layout_seed := 0) -> float:
 	return float(h % 1000) / 1000.0 * 2.0 / NEEDLE_SPEED
 
 
-static func pin_hit(needle: float, centre: float) -> bool:
-	return absf(needle - centre) <= ZONE / 2.0
+static func pin_hit(needle: float, centre: float, easy := false) -> bool:
+	return absf(needle - centre) <= zone_width(easy) / 2.0
+
+
+## Where tying `who` pauses for the knot (fraction of the tie), from the layout.
+static func knot_point(who: String, layout_seed := 0) -> float:
+	var h := absi(hash("knot:%s:%d" % [who, layout_seed]))
+	return lerpf(KNOT_MIN, KNOT_MAX, float(h % 1000) / 999.0)
 
 
 ## The hold progress (0..1) at which pin `i` (0-based) stops the pick.
@@ -94,9 +141,10 @@ static func pin_point(i: int) -> float:
 ## One frame of picking a lock (pure, player.gd runs it). `s` is
 ## {hold, pins_set, pin_t, reached} (empty = fresh); `down` = E held, `pressed`
 ## = E pressed this frame. Returns the new state plus `gauge` ({} or
-## {needle, lo, hi}) and `done` (the lock is picked).
+## {needle, lo, hi}) and `done` (the lock is picked). `easy`: Easier timing.
+## Also runs the panel's handshakes and the tapes' eject (#279).
 static func pick_step(s: Dictionary, down: bool, pressed: bool, delta: float, time: float,
-		pins: int, target: String, layout_seed := 0) -> Dictionary:
+		pins: int, target: String, layout_seed := 0, easy := false) -> Dictionary:
 	var hold: float = s.get("hold", 0.0)
 	var pins_set: int = s.get("pins_set", 0)
 	var reached: bool = s.get("reached", false)
@@ -109,12 +157,12 @@ static func pick_step(s: Dictionary, down: bool, pressed: bool, delta: float, ti
 		if pin_t < 0.0:
 			pin_t = needle_start(target, pins_set, layout_seed)
 		pin_t += delta
-		var needle := needle_at(pin_t)
+		var needle := needle_at(pin_t, easy)
 		var centre := zone_centre(target, pins_set, layout_seed)
-		out.gauge = {"needle": needle, "lo": centre - ZONE / 2.0, "hi": centre + ZONE / 2.0}
+		out.gauge = gauge(needle, centre, easy)
 		out.pin_t = pin_t
 		if pressed:
-			if pin_hit(needle, centre):
+			if pin_hit(needle, centre, easy):
 				out.pins_set = pins_set + 1
 			else:
 				out.hold = maxf(0.0, hold - MISS_COST)  # slipped: lose a little progress
@@ -128,6 +176,31 @@ static func pick_step(s: Dictionary, down: bool, pressed: bool, delta: float, ti
 	# else: let go between pins: the pick waits where it is
 	out.done = out.hold >= time and out.pins_set >= pins
 	return out
+
+
+## Host: one tick of tying someone up with a knot (#279). `knot` is "" (not
+## reached yet), "waiting" (paused for the press, `knot_t` seconds so far) or
+## "done". Returns {t, knot, knot_t, slipped}: waiting too long is a slip.
+static func tie_tick(t: float, knot: String, knot_t: float, delta: float, total: float, knot_at: float) -> Dictionary:
+	if knot == "waiting":
+		knot_t += delta
+		if knot_t > KNOT_WAIT + KNOT_GRACE:
+			return {"t": maxf(0.0, t - KNOT_SLIP), "knot": "done", "knot_t": 0.0, "slipped": true}
+		return {"t": t, "knot": knot, "knot_t": knot_t, "slipped": false}
+	var nt := t + delta
+	if knot == "" and nt >= total * knot_at:
+		return {"t": total * knot_at, "knot": "waiting", "knot_t": 0.0, "slipped": false}
+	return {"t": nt, "knot": knot, "knot_t": knot_t, "slipped": false}
+
+
+## Host: the tier pressed at the knot (`hit`: in the gold, judged on their
+## screen). Returns {t, knot, slipped}; a press when not at the knot changes nothing.
+static func knot_press(t: float, knot: String, hit: bool) -> Dictionary:
+	if knot != "waiting":
+		return {"t": t, "knot": knot, "slipped": false}
+	if hit:
+		return {"t": t, "knot": "done", "slipped": false}
+	return {"t": maxf(0.0, t - KNOT_SLIP), "knot": "done", "slipped": true}
 
 
 # --- Host: drill jams ----------------------------------------------------------------
