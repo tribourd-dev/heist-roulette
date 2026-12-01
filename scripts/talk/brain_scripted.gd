@@ -104,7 +104,11 @@ static func decide(req: Dictionary) -> String:
 	var target := ""
 	var line: String = DEFAULT_LINES.get(role, "Hm?")
 	var suspicion := 0
-	if req.get("contradiction", false) and CONTRADICTION_LINES.has(role):
+	if str(req.get("fixed", "")) != "" and str(req.fixed) in allowed:
+		action = str(req.fixed)  # a reflex already happened: words that fit it
+		line = SpokenOrders.reflex_line(action) if SpokenOrders.reflex_line(action) != "" else line
+		target = ("peer" if NpcRoles.target_kind(action) in ["peer", "place"] else "")
+	elif req.get("contradiction", false) and CONTRADICTION_LINES.has(role):
 		action = "refuse" if "refuse" in allowed else "shake_head"
 		target = "peer" if action == "refuse" else ""
 		line = CONTRADICTION_LINES[role]
@@ -130,7 +134,7 @@ static func decide(req: Dictionary) -> String:
 	var by := {}
 	for id: String in req.get("bystanders", {}):
 		var opts: Array = req.bystanders[id]
-		by[id] = "face" if "face" in opts else NpcRoles.DEFAULT_ACTION
+		by[id] = "face" if "face" in opts else (str(opts[0]) if opts.size() == 1 else NpcRoles.DEFAULT_ACTION)
 	return JSON.stringify({"primary": {"action": action, "target": target, "line": line, "suspicion": suspicion}, "bystanders": by})
 
 

@@ -15,6 +15,8 @@ const SHOUT_RADIUS := 16.0
 const NOISE_MIN := 8.0
 ## One noise memory per NPC per this long (s).
 const NOISE_GAP := 3.0
+## A noise this close to a player is theirs (#383 playtest: punches were "about" nobody).
+const NOISE_BY := 3.0
 ## How often the statue's carry is checked (s).
 const CARRY_TICK := 0.5
 ## The teller and anyone else without a sight check of their own: the civilians' cone.
@@ -192,7 +194,22 @@ func _flush_noises() -> void:
 				continue  # it already remembered the event itself
 			if hears(npc, n.at, n.r):
 				_last_noise[id] = director.now()
-				director.write_seen(npc, "You heard a loud bang %s." % area_of(n.at), 0, false)
+				director.write_seen(npc, "You heard a loud bang %s." % area_of(n.at), noise_source(n.at), false)
+
+
+## Who made a noise at `at`: the nearest player within NOISE_BY metres (a
+## punch, a dropped tool), else 0 (nobody in particular).
+func noise_source(at: Vector3) -> int:
+	if director == null or director.heist == null:
+		return 0
+	var best := 0
+	var d := NOISE_BY
+	for p in director.heist.get_players():
+		var pd: float = p.global_position.distance_to(at)
+		if pd <= d:
+			d = pd
+			best = p.name.to_int()
+	return best
 
 
 # --- The statue carried across the room -------------------------------------------

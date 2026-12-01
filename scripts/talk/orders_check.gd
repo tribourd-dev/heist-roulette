@@ -70,8 +70,33 @@ func _run() -> void:
 		print("[orders-host] FAIL: no client")
 		return
 	var cid: int = _client().name.to_int()
-	_set_up(cid)
 	var orders: SpokenOrders = _heist.get_node("SpokenOrders")
+	# Guards stand still for this check: one seeing a hands-up concierge rightly
+	# raises the alarm (it happened in the first run) and the crew gets caught.
+	for g: Node in _heist.get_guards():
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	print("[orders-host] guards paused (a hands-up hostage in a guard's view raises the alarm)")
+	# Phase u: the client, unmasked and empty-handed, announces a robbery and
+	# shouts "everybody get on the ground" (the reflex layer, no gun).
+	for n in ["Customer1", "Customer2"]:
+		_npc(n).temperament = "calm"  # no screams or runs for a guard: the later phases need a quiet bank
+	print("[orders-host] phase=u unarmed: waiting for the client's robbery announcement")
+	var lobby := ["Customer1", "Customer2", "Concierge", "Janitor"]
+	var all_down := func() -> bool:
+		for n: String in lobby:
+			if not _npc(n).floored:
+				return false
+		return true
+	var down := await _until(all_down, 120.0)
+	for n: String in lobby:
+		var c := _npc(n)
+		print("[orders] host-state npc=%s floored=%s cstate=%d reflex=%s" % [n, c.floored, c.cstate, orders.reflex_of(c)])
+	print("[orders-host] phase=u %s" % ("everyone down" if down else "FAIL: not everyone got down"))
+	await get_tree().create_timer(4.0).timeout  # the client checks its synced copy meanwhile
+	for c: Civilian in _heist.get_civilians():
+		c.reset()  # back up for the gunpoint half
+	orders.reset()
+	_set_up(cid)
 	await _until(func() -> bool: return orders.applied > 0, 120.0)
 	await _until(func() -> bool: return _client() == null, 200.0)  # the client finishes its checks
 	_dump()

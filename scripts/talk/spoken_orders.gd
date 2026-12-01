@@ -49,6 +49,24 @@ const CROWD_GO_MAX := 6
 ## A nervous person shouted at this many times within REPEAT_WINDOW s panics and runs.
 const PANIC_REPEATS := 3
 const REPEAT_WINDOW := 8.0
+## A robbery announcement keeps its speaker scary ("medium" threat) this long (s).
+const ROBBERY_MEMORY := 90.0
+## The model may only voice a reflex this recent (s); it can't change it.
+const REFLEX_FRESH := 6.0
+## Unheld favours: following (s, gap in m), waiting (s); hiding (cowering, s).
+const FOLLOW_TIME := 30.0
+const FOLLOW_GAP := 1.8
+const WAIT_TIME := 20.0
+const HIDE_TIME := 10.0
+## Lines for reflexes when the scripted brain answers (the model writes its own).
+const REFLEX_LINES := {
+	"get_down": "Okay, okay! I'm down!", "hands_up": "Hands up! Please, nobody do anything silly!",
+	"go_to": "Going, going!", "follow": "Right behind you.", "wait_here": "Sure, I'll wait right here.",
+	"approach": "Coming! What is it?", "step_aside": "Oh! Sorry, go ahead.", "flee": "Nope! I'm out of here!",
+	"run_to_guard": "Security! Security!", "call_police": "I'm calling the police!", "panic": "Aaaah! Robbers!",
+	"hide": "I'm not here. I'm a pot plant.", "give": "Here, take my phone! Just take it!",
+	"argue": "Why would I do that?",
+}
 ## How long people stay where they were sent (surrender seconds), by who.
 const GO_TIME := {"calm": 30.0, "nervous": 35.0, "nosy": 25.0, "staff": 25.0, "bold": 20.0}
 
@@ -60,20 +78,29 @@ const PHRASES := [
 	["open_safe", ["open the safe", "open safe", "open up the safe", "unlock the safe", "crack the safe"]],
 	["phone", ["phone", "phones", "mobile", "mobiles", "cell", "cellphone", "smartphone"]],
 	["count", ["count to", "start counting", "count"]],
+	["step_aside", ["step aside", "move aside", "stand aside", "out of the way", "out of my way", "let me through",
+		"let me pass", "make way", "scoot over"]],
+	["come_here", ["come here", "over here", "come closer", "come to me", "get over here"]],
 	["freeze", ["dont move", "do not move", "dont you move", "nobody move", "no one move", "noone move", "nobody moves",
 		"freeze", "stay still", "hold still", "stand still", "keep still", "not a muscle", "stop right there"]],
 	["hands_up", ["hands up", "hands in the air", "hands where i can see", "reach for the sky", "stick em up",
 		"stick them up", "put em up", "arms up", "raise your hands", "raise your arms", "hands on your head",
 		"hands high", "paws up", "up against the wall"]],
-	["get_down", ["get down", "get on the floor", "on the floor", "to the floor", "floor", "hit the deck",
+	["get_down", ["get down", "get on the floor", "on the floor", "to the floor", "hit the deck",
 		"hit the floor", "lie down", "lay down", "on the ground", "to the ground", "kiss the floor",
-		"face down", "belly", "duck", "eat carpet", "kiss the carpet", "down on the"]],
+		"face down", "on your belly", "duck", "eat carpet", "kiss the carpet", "down on the", "get on the ground"]],
 	["walk", ["walk with me", "come with me", "follow me", "with me", "this way", "come along"]],
-	["stay", ["stay here", "stay there", "stay put", "wait here", "wait there", "stay right", "stay"]],
+	["stay", ["stay here", "stay there", "stay put", "wait here", "wait there", "stay right", "stay where", "stay"]],
 	["go_there", ["over there", "go there", "go over", "get over", "move over", "stand by", "stand over",
 		"stand next", "stand in", "stand at", "go stand", "go sit", "go to the", "head to", "walk to",
 		"over by", "over to", "that way", "move it", "get moving", "move", "go"]],
 ]
+## A robbery announced out loud (any order can come with it). Negations count ("this is NOT a robbery").
+const ROBBERY: Array[String] = ["this is a robbery", "robbery", "rob this", "rob the bank", "rob you", "gonna rob",
+	"going to rob", "stick up", "stickup", "holdup", "give me the money", "hand over the money", "fill the bag",
+	"nobody be a hero", "nobody try anything"]
+## Places that come with "get down" and mean "go there first" ("on the ground in the corner over there").
+const GO_WITH_DOWN: Array[String] = ["over there", "in the corner", "the corner", "corner", "over by", "by the"]
 ## Words that address everyone.
 const CROWD_WORDS: Array[String] = ["everybody", "everyone", "every one", "all of you", "you all", "yall",
 	"nobody", "no one", "noone", "folks", "people", "ladies and gentlemen", "you lot", "the lot of you"]
@@ -82,6 +109,8 @@ const NEGATIONS: Array[String] = ["dont", "not", "never"]
 ## "down" on its own is "get down", except in these.
 const NOT_DOWN: Array[String] = ["calm down", "slow down", "settle down", "keep it down", "put it down",
 	"put that down", "turn it down", "back down", "down there", "down here"]
+## "Stay calm / cool / safe" isn't an order to wait.
+const NOT_STAY: Array[String] = ["calm", "cool", "safe", "positive", "tuned", "alive"]
 ## Questions the speaker asks (not orders), unless they're a polite order.
 const QUESTION_WORDS: Array[String] = ["what", "where", "why", "how", "who", "when", "is", "are", "am", "do",
 	"does", "did", "should", "shall", "may", "which"]
@@ -91,7 +120,7 @@ const ANCHOR_WORDS := {"door": "door", "entrance": "door", "exit": "door", "desk
 	"statue": "statue", "founder": "statue", "hall": "hall", "middle": "hall", "counter": "counter",
 	"window": "counter", "teller": "counter", "closet": "closet", "cupboard": "closet"}
 ## The scripted brain's looser guesses for text the matcher wasn't sure about.
-const LOOSE := {"get_down": ["carpet", "ground", "deck", "flat", "knees", "crouch", "lie", "sit", "low"],
+const LOOSE := {"get_down": ["carpet", "ground", "deck", "flat", "knees", "crouch", "lie", "sit", "low", "floor"],
 	"go_there": ["corner", "wall", "side", "spot", "there", "window", "over"],
 	"hands_up": ["hands", "arms", "up"], "phone": ["call", "text"]}
 
@@ -149,17 +178,24 @@ var _token := 0
 var _focus := {}  # peer -> {npc, t}
 var _refused := {}  # npc name -> true once they've refused an order this heist
 var _orders_at := {}  # npc name -> [times of orders said to them]
-var _goers := {}  # npc name -> {npc, point, left, hold, peer}
+var _goers := {}  # npc name -> {npc, point, left, hold, peer, down}
+var _followers := {}  # npc name -> {npc, peer, left}: following a player, unheld
+var _announced := {}  # peer -> time they announced a robbery
+var _reflexed := {}  # npc name -> {action, t}: what an utterance made them do at once
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	process_physics_priority = 60  # after the civilians' own think: walks and follows win
 	_rng.seed = 383
 	if heist != null and heist.has_signal("restarting"):
 		heist.restarting.connect(reset)
 
 
 func reset() -> void:
+	_followers.clear()
+	_announced.clear()
+	_reflexed.clear()
 	_inflight.clear()
 	_focus.clear()
 	_refused.clear()
@@ -244,9 +280,15 @@ static func anchor_in(text: String) -> String:
 static func classify(text: String) -> Dictionary:
 	var norm := normalise(text)
 	var words := norm.split(" ", false)
-	var out := {"id": "", "sure": false, "crowd": addresses_crowd(text), "anchor": anchor_in(text), "negated": false}
+	var out := {"id": "", "sure": false, "crowd": addresses_crowd(text), "anchor": anchor_in(text), "negated": false,
+		"robbery": false, "go": false}
 	if words.is_empty():
 		return out
+	for phrase in ROBBERY:
+		var at := _find_words(norm, phrase)
+		if at >= 0 and not _negated(words, at) and not (at > 1 and words[at - 1] == "a" and words[at - 2] == "not") 				and not is_question(text):
+			out.robbery = true
+			break
 	var question := is_question(text)
 	var negated_words := {}  # word indices inside a negated phrase ("do not [get on the floor]")
 	for entry: Array in PHRASES:
@@ -255,12 +297,18 @@ static func classify(text: String) -> Dictionary:
 			var at := _find_words(norm, phrase)
 			if at < 0:
 				continue
+			if phrase == "stay" and at + 1 < words.size() and words[at + 1] in NOT_STAY:
+				continue  # "stay calm" isn't "wait here"
 			if id != "freeze" and (_negated(words, at) or negated_words.has(at)):
 				out.negated = true
 				for k in phrase.split(" ", false).size():
 					negated_words[at + k] = true
 				continue  # "don't get down": look for something else they meant
 			out.id = id
+			if id == "get_down":
+				for g in GO_WITH_DOWN:
+					if _find_words(norm, g) >= 0:
+						out.go = true  # "down in the corner over there": go there, then down
 			if id == "phone" and (_find_words(norm, "phones") >= 0 or _find_words(norm, "mobiles") >= 0):
 				out.crowd = true
 			out.sure = not question
@@ -274,6 +322,9 @@ static func classify(text: String) -> Dictionary:
 				excluded = true
 		if not excluded:
 			out.id = "get_down"
+			for g in GO_WITH_DOWN:
+				if _find_words(norm, g) >= 0:
+					out.go = true
 			out.sure = not question
 			return out
 	if out.negated:
@@ -303,6 +354,10 @@ static func scripted_guess(text: String) -> Dictionary:
 static func resolve_id(id: String, crowd: bool, who: String, st: Dictionary) -> String:
 	if id == "" or id == CONFUSED:
 		return CONFUSED
+	if id == "come_here":
+		id = "walk"
+	elif id == "step_aside":
+		return CONFUSED  # at gunpoint "step aside" isn't a hold-up order
 	if crowd:
 		match id:
 			"get_down", "crowd_floor":
@@ -436,6 +491,7 @@ static func validate_answer(raw: String) -> Dictionary:
 ## handled here), false to let it through as conversation.
 func intercept(peer: int, text: String, target_path: NodePath, mode: int, aim_point: Vector3) -> bool:
 	if not at_gunpoint(peer):
+		reflex(peer, text, target_path, mode, aim_point)  # acts at once; the model only adds the words
 		return false
 	handle(peer, text, target_path, mode, aim_point)
 	return true
@@ -462,6 +518,12 @@ func handle(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 		TalkLog.out("order drop peer=%d reason=cooldown" % peer)
 		return
 	var c := classify(text)
+	if c.robbery and c.id == "":
+		c.id = "freeze"  # "This is a robbery!" at gunpoint: nobody move
+		c.crowd = true
+		c.sure = true
+	if c.robbery:
+		_announced[peer] = now()
 	var match_us := Time.get_ticks_usec() - t0
 	var job := _target(peer, c, target_path, mode)
 	job.match_us = match_us
@@ -739,7 +801,9 @@ func _go(peer: int, civ: Civilian, r: Dictionary, single: bool) -> void:
 	for sp in holdup.walkers.keys():
 		if holdup.walkers[sp] == str(civ.name):
 			holdup._stop_walk(sp)
-	_goers[str(civ.name)] = {"npc": civ, "point": r.get("point", Vector3.INF), "left": GO_TIMEOUT, "hold": civ.down_left, "peer": peer}
+	_followers.erase(str(civ.name))
+	_goers[str(civ.name)] = {"npc": civ, "point": r.get("point", Vector3.INF), "left": GO_TIMEOUT, "hold": civ.down_left, "peer": peer,
+		"down": r.get("down", false)}
 
 
 func _stop_go(key: String) -> void:
@@ -780,6 +844,325 @@ func _log(job: Dictionary, raw_id: String, order: String, summary: PackedStringA
 		job.peer, via, raw_id if raw_id != "" else "-", order if order != "" else "-", target,
 		",".join(summary) if not summary.is_empty() else "-", TalkLog.sha(str(job.text)), TalkLog.requests,
 		int(job.get("match_us", 0)) / 1000.0, us / 1000.0 if via == "fast" else 0.0, ms])
+
+
+# --- The reflex layer: every utterance, not only at gunpoint (pure parts) --------------------
+
+## The verb a recognised order asks for off-gunpoint ("" = not a behaviour order). Pure.
+static func reflex_verb(id: String) -> String:
+	match id:
+		"get_down", "crowd_floor":
+			return "get_down"
+		"hands_up", "freeze", "crowd_freeze":
+			return "hands_up"
+		"go_there":
+			return "go_to"
+		"walk":
+			return "follow"
+		"stay":
+			return "wait_here"
+		"step_aside":
+			return "step_aside"
+		"come_here":
+			return "approach"
+		"phone", "crowd_phones":
+			return "give"
+	return ""
+
+
+## How scary the speaker is right now. "high": aiming the pistol; "medium":
+## masked, a weapon in hand, the alarm raised, or a robbery announced lately;
+## "low": an unmasked, unarmed person asking. Pure.
+static func threat_level(aiming_pistol: bool, masked: bool, weapon: bool, alarm: bool, announced: bool) -> String:
+	if aiming_pistol:
+		return "high"
+	if masked or weapon or alarm or announced:
+		return "medium"
+	return "low"
+
+
+## What `who` does at once when told `verb` by someone at `threat` level.
+## `hist`: refused (once already this heist), repeats, shouted. Returns {do, reply}.
+## Low threat: harmless requests (come here, follow me, wait here, step aside,
+## go over there) are done, bold people won't be sent anywhere, odd ones (lie
+## down, hands up, your phone) get an argument. Medium/high: the scared comply;
+## nervous ones panic when shouted at again and again; bold ones refuse once. Pure.
+static func reflex_reaction(verb: String, who: String, threat: String, st: Dictionary, hist: Dictionary) -> Dictionary:
+	if who == "guard" or who == "keyholder" or verb == "":
+		return {"do": ""}
+	if st.get("restrained", false) or st.get("tied", false):
+		return {"do": ""}
+	var harmless := verb in ["approach", "follow", "wait_here", "step_aside", "go_to"]
+	var refused: bool = hist.get("refused", false)
+	if threat == "low":
+		if not harmless:
+			return {"do": "argue", "reply": "odd"}
+		if who == "bold" and verb in ["follow", "go_to"] and not refused:
+			return {"do": "argue", "reply": "go_refuse"}
+		return {"do": verb, "reply": "polite"}
+	if who == "nervous" and hist.get("shouted", false) and int(hist.get("repeats", 0)) >= PANIC_REPEATS - 1:
+		return {"do": "panic", "reply": "panic"}
+	if who == "bold" and not refused and verb != "step_aside":
+		return {"do": "argue", "reply": "get_down_refuse" if verb == "get_down" else "go_refuse"}
+	if st.get("floored", false) and verb == "get_down":
+		return {"do": "", "reply": "already"}
+	return {"do": verb, "reply": "scared"}
+
+
+## What `who` does on hearing a robbery announced: nervous people scream
+## (guards in sight may hear it), bold ones run for a guard or a phone, staff
+## and the curious put their hands up, calm ones hide. Pure.
+static func robbery_reaction(who: String, st: Dictionary) -> Dictionary:
+	if who == "guard" or who == "keyholder" or st.get("restrained", false) or st.get("surrendered", false):
+		return {"do": ""}
+	match who:
+		"nervous":
+			return {"do": "panic", "reply": "panic"}
+		"bold":
+			return {"do": "run_to_guard", "reply": "bold_run"}
+		"calm":
+			return {"do": "hide", "reply": "scared"}
+	return {"do": "hands_up", "reply": "scared"}  # staff, nosy
+
+
+## A short line for a reflex, when the model can't give one (scripted brain). Pure.
+static func reflex_line(action: String) -> String:
+	return REFLEX_LINES.get(action, "")
+
+
+# --- Host: the reflex layer ---------------------------------------------------------------------
+
+## How scary `peer` is right now (threat_level from the heist's state).
+func threat_of(peer: int) -> String:
+	if heist == null:
+		return "low"
+	var masked: bool = heist.has_method("is_unmasked") and not heist.is_unmasked(peer)
+	var weapon: bool = heist.carried_tool(peer) in Weapons.WEAPON_IDS
+	var announced := now() - float(_announced.get(peer, -999.0)) <= ROBBERY_MEMORY
+	return threat_level(at_gunpoint(peer), masked, weapon, heist.is_alarm(), announced)
+
+
+## The situation for the model's prompt: who the speaker looks like right now.
+func situation(peer: int, who: String) -> String:
+	if heist == null:
+		return ""
+	var bits := PackedStringArray()
+	bits.append("masked" if heist.has_method("is_unmasked") and not heist.is_unmasked(peer) else "unmasked")
+	var tool: String = heist.carried_tool(peer)
+	if tool in Weapons.WEAPON_IDS:
+		bits.append("aiming a %s at people" % tool if at_gunpoint(peer) else "holding a %s" % tool)
+	else:
+		bits.append("no weapon")
+	if now() - float(_announced.get(peer, -999.0)) <= ROBBERY_MEMORY:
+		bits.append("has announced a robbery")
+	return "Situation: %s is %s; the alarm is %s. Threat: %s." % [who, ", ".join(bits), "ringing" if heist.is_alarm() else "quiet",
+		threat_of(peer)]
+
+
+## The action an utterance made `npc` take at once (within REFLEX_FRESH s), or "".
+func reflex_of(npc: Node) -> String:
+	if npc == null:
+		return ""
+	var r: Dictionary = _reflexed.get(str(npc.name), {})
+	if r.is_empty() or now() - float(r.t) > REFLEX_FRESH:
+		return ""
+	return str(r.action)
+
+
+## Host, every utterance not said at gunpoint: a recognised order or a robbery
+## announcement acts at once on whoever it was for (direct: the target; group
+## or a robbery: everyone who heard it), before any model call.
+func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point: Vector3) -> void:
+	var sp: Node3D = heist.get_player(peer) if heist != null else null
+	if sp == null or not heist.is_active() or holdup == null:
+		return
+	var t0 := Time.get_ticks_usec()
+	var c := classify(text)
+	if c.robbery:
+		_announced[peer] = now()
+	var asked := reflex_verb(c.id) if c.sure else ""
+	if asked == "" and not c.robbery:
+		return
+	var threat := threat_of(peer)
+	var group: bool = mode == TalkNet.MODE_GROUP or c.crowd or c.robbery
+	var people: Array = []
+	var target := get_node_or_null(target_path) as Node3D if not target_path.is_empty() else null
+	if target is Civilian and TalkDirector._flat(target.global_position, sp.global_position) <= TalkDirector.DIRECT_RANGE + 1.0:
+		people.append(target)
+	if group:
+		for civ: Civilian in heist.get_civilians():
+			var out_cold: bool = civ.is_out() and not civ.surrendered  # hands up: still listening
+			if is_instance_valid(civ) and not civ in people and not civ.inert and not civ.is_released() and not out_cold \
+					and TalkWitness.hears_speech(civ, sp.global_position, mode == TalkNet.MODE_GROUP or shouted(text)):
+				people.append(civ)
+	var summary := PackedStringArray()
+	var loud := shouted(text)
+	for npc: Node3D in people:
+		var key := str(npc.name)
+		var who := HoldupLines.who_of(npc)
+		var st := _state(npc, peer)
+		var times: Array = _orders_at.get(key, []).filter(func(t: float) -> bool: return now() - t <= REPEAT_WINDOW)
+		var hist := {"refused": _refused.get(key, false), "repeats": times.size(), "shouted": loud}
+		times.append(now())
+		_orders_at[key] = times
+		var r := reflex_reaction(asked, who, threat, st, hist) if asked != "" else robbery_reaction(who, st)
+		if r.do == "":
+			continue
+		if r.do == "argue":
+			_refused[key] = true
+		var point := Vector3.INF
+		var action: String = r.do
+		if action == "go_to" or (action == "get_down" and c.go):
+			var pt := resolve_point(peer, npc, aim_point, str(c.anchor))
+			if pt.ok:
+				point = pt.point
+			elif action == "go_to":
+				action = "argue"  # "go where?"
+		if not verb(npc, action, "", peer, threat != "low", point, action == "get_down" and point.is_finite()):
+			continue
+		_reflexed[key] = {"action": action, "t": now()}
+		summary.append("%s:%s" % [key, action])
+		if director != null:
+			director.send(npc, "", action, "reflex:" + (c.id if c.id != "" else "robbery"))  # the act now; the words follow
+	TalkLog.out("reflex peer=%d threat=%s perceived=%s robbery=%s mode=%s result=%s match_ms=%.3f" % [peer, threat,
+		c.id if c.id != "" else "-", c.robbery, "group" if group else "direct", ",".join(summary) if not summary.is_empty() else "-",
+		(Time.get_ticks_usec() - t0) / 1000.0])
+
+
+# --- Host: behaviour verbs on the Civilian state machine ---------------------------------------
+
+## Do behaviour `action` on `npc` for `peer` (a reflex or the model's choice
+## through NpcActions). `held`: the speaker is threatening (medium or high), so
+## following and waiting happen with hands up; otherwise it's a favour. Returns
+## whether it did anything. Civilians only (the teller and guards have their own rules).
+func verb(npc: Node3D, action: String, target: String, peer: int, held := false, point := Vector3.INF, down := false) -> bool:
+	if not npc is Civilian or heist == null:
+		return false
+	var c := npc as Civilian
+	if c.inert or c.is_released() or c.is_restrained():
+		return false
+	var who := HoldupLines.who_of(c)
+	var sp: Node3D = heist.get_player(peer)
+	var key := str(c.name)
+	match action:
+		"get_down":
+			if down and point.is_finite():
+				_go(peer, c, {"time": HoldupLines.FLOOR_TIME.get(who, 20.0), "point": point, "down": true}, false)
+				return true
+			_stop_go(key)
+			_followers.erase(key)
+			holdup._do(peer, "crowd_floor", c, {"do": "floor", "time": HoldupLines.FLOOR_TIME.get(who, 20.0)}, false)
+			return true
+		"hands_up":
+			_followers.erase(key)
+			holdup._do(peer, "hands_up", c, {"do": "surrender", "time": HoldupLines.HANDS_UP_TIME.get(who, 20.0)}, false)
+			return true
+		"go_to":
+			if not point.is_finite():
+				point = _place(target, peer, c)
+			if not point.is_finite():
+				return false
+			if held:
+				_go(peer, c, {"time": GO_TIME.get(who, 25.0), "point": point}, false)
+			elif director != null and director.actions != null:
+				director.actions._walk(c, point)
+			return true
+		"follow":
+			if sp == null:
+				return false
+			if held:
+				if not (c.surrendered and c.is_out()):
+					c.surrender(HoldupLines.HANDS_UP_TIME.get(who, 20.0))
+				holdup._do(peer, "walk", c, {"do": "walk"}, false)
+			elif c.cstate == Civilian.CState.IDLE or c.cstate == Civilian.CState.WITNESS:
+				_followers[key] = {"npc": c, "peer": peer, "left": FOLLOW_TIME}
+			return true
+		"wait_here":
+			if held:
+				holdup._do(peer, "hands_up", c, {"do": "surrender", "time": HoldupLines.HANDS_UP_TIME.get(who, 20.0)}, false)
+			elif sp != null and not c.is_out():
+				_followers.erase(key)
+				c.start_chat(sp.global_position, WAIT_TIME)
+			return true
+		"approach":
+			var to := _place("player:%d" % peer, peer, c)
+			if not to.is_finite() or c.is_out() or director == null or director.actions == null:
+				return false
+			director.actions._walk(c, to)
+			return true
+		"flee", "run_to_guard", "call_police":
+			if c.is_out():
+				return false
+			_followers.erase(key)
+			c.end_chat()
+			c.reporting_on = peer
+			c.cstate = Civilian.CState.PANIC if heist.is_alarm() else Civilian.CState.RUN  # RUN: a guard, a pay phone or their mobile
+			return true
+		"panic":
+			if c.cstate != Civilian.CState.IDLE and c.cstate != Civilian.CState.WITNESS:
+				return false
+			_followers.erase(key)
+			c.end_chat()
+			c._scream()  # cowers; a guard who sees them raises the alarm, others come to look
+			return true
+		"hide":
+			if c.is_out():
+				return false
+			_followers.erase(key)
+			c.end_chat()
+			c.cstate = Civilian.CState.PANIC  # cowering where they are, then back to normal
+			c._scream_left = HIDE_TIME
+			c.velocity = Vector3.ZERO
+			return true
+		"give":
+			if c.frisked or not (held or c.is_out()):
+				return false
+			var found := c.frisk()
+			heist.heist_event.emit("frisked", {"by": peer, "civilian": key, "found": found})
+			return true
+		"step_aside", "argue", "refuse":
+			return true  # NpcActions does the gesture or the step; the line says the rest
+	return false
+
+
+## Where a target names: "player:<id>" (just in front of them, facing `npc`) or an anchor.
+func _place(target: String, peer: int, npc: Node3D) -> Vector3:
+	if target.begins_with("player:"):
+		var p: Node3D = heist.get_player(target.get_slice(":", 1).to_int())
+		if p == null:
+			return Vector3.INF
+		var away := npc.global_position - p.global_position
+		away.y = 0.0
+		return p.global_position + (away.normalized() if away.length() > 0.1 else Vector3.FORWARD) * 1.3
+	if director != null and director.actions != null and NpcActions.ANCHORS.has(target):
+		return director.actions.anchor_pos(target)
+	if target == "" and peer != 0:
+		return _place("player:%d" % peer, peer, npc)
+	return Vector3.INF
+
+
+## Unheld followers keep a couple of metres behind their player.
+func _step_followers(delta: float) -> void:
+	for key in _followers.keys():
+		var f: Dictionary = _followers[key]
+		var c = f.npc
+		var p: Node3D = heist.get_player(int(f.peer)) if heist != null else null
+		f.left -= delta
+		if not is_instance_valid(c) or p == null or f.left <= 0.0 or heist.is_alarm() \
+				or (c.cstate != Civilian.CState.IDLE and c.cstate != Civilian.CState.WITNESS):
+			if is_instance_valid(c):
+				c.end_chat()
+			_followers.erase(key)
+			continue
+		c.start_chat(p.global_position, 0.5)  # stays out of its own wander meanwhile
+		if Vector2(c.global_position.x - p.global_position.x, c.global_position.z - p.global_position.z).length() > FOLLOW_GAP \
+				and c.can_process():
+			c._move_to(p.global_position, Civilian.WALK_SPEED * 1.3, delta)
+
+
+## Is `npc` following someone of their own free will?
+func following(npc: Node) -> bool:
+	return npc != null and _followers.has(str(npc.name))
 
 
 # --- Host: "there" ------------------------------------------------------------------------------
@@ -838,6 +1221,7 @@ func _physics_process(delta: float) -> void:
 
 
 func host_step(delta: float) -> void:
+	_step_followers(delta)
 	if _goers.is_empty():
 		return
 	var alarm: bool = heist != null and heist.is_alarm()
@@ -853,6 +1237,8 @@ func host_step(delta: float) -> void:
 		if not pt.is_finite() or Vector2(civ.global_position.x - pt.x, civ.global_position.z - pt.z).length() <= ARRIVE or g.left <= 0.0:
 			TalkLog.out("order arrived npc=%s at=(%.1f, %.1f) left=%.1f" % [key, civ.global_position.x, civ.global_position.z, g.left])
 			_stop_go(key)
+			if g.get("down", false):
+				civ.floored = true  # "…on the ground in the corner": there, and down
 			continue
 		if civ.can_process():  # a paused body has no physics space to slide in
 			civ._move_to(pt, Civilian.WALK_SPEED, delta)

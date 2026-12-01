@@ -2106,6 +2106,7 @@ func _build_shared() -> void:
 	orders.director = talk_director
 	add_child(orders)
 	talk_net.interceptor = orders.intercept
+	talk_director.orders = orders
 	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
 	_footsteps = Footsteps.new()
 	_footsteps.name = "Footsteps"

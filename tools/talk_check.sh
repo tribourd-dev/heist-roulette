@@ -156,7 +156,11 @@ wait "$ohost_pid" 2>/dev/null
 
 echo "=================== SPOKEN ORDERS (brain: $brain) ==================="
 grep -h "\[orders-host\]" "$ohost" | sed 's/^/  /'
-echo "--- Each order: NPC, perceived order, chosen action (host) ---"
+echo "--- Reflexes (no gun): threat, perceived order, what each NPC did at once (host) ---"
+grep -h "\[talk\] reflex peer=" "$ohost" | sed -E 's/.*reflex peer=[0-9]+ /  /' | cut -c1-220
+grep -h "\[orders\] host-state" "$ohost" | sed -E 's/.*host-state /  host   /'
+grep -h "\[orders\] client-state" "$oclient" | sed -E 's/.*client-state /  client /'
+echo "--- Each order at gunpoint: NPC, perceived order, chosen action (host) ---"
 grep -h "\[talk\] order peer=" "$ohost" | sed -E 's/.*order peer=[0-9]+ /  /' | cut -c1-220
 grep -h "\[talk\] order \(point\|arrived\|brain\|drop\)" "$ohost" | sed -E 's/.*\[talk\] /  /'
 echo "--- What the client saw (synced) ---"
@@ -176,6 +180,12 @@ while read -r line; do
 	if [[ "$theirs" == "$line" ]]; then echo "  match   $line"; else echo "  MISMATCH host: $line / client: ${theirs:-<missing>}"; omis=1; fi
 done < "$out/orders_host_recv.txt"
 echo "--- Checks (orders) ---"
+grep -q "\[talk\] reflex peer=.*threat=medium .*robbery=true .*result=[A-Za-z]" "$ohost" 	&& pass "U1. unarmed robbery announcement: $(grep -h "\[talk\] reflex peer=.*robbery=true" "$ohost" | head -n 1 | sed -E 's/.*result=([^ ]+).*/\1/')" 	|| fail "U1. the robbery announcement made nobody react"
+hs="$(grep -h "\[orders\] host-state" "$ohost" | sed -E 's/.*npc=([A-Za-z0-9]+) floored=([a-z]+).*/\1 \2/' | sort)"
+cs="$(grep -h "\[orders\] client-state" "$oclient" | sed -E 's/.*npc=([A-Za-z0-9]+) floored=([a-z]+).*/\1 \2/' | sort)"
+[[ -n "$hs" && "$hs" == "$cs" && "$(grep -c "true" <<< "$hs")" -eq 4 ]] 	&& pass "U2. 'Everybody get on the ground!' (no gun): all 4 lobby civilians down on host and client" 	|| fail "U2. group 'get on the ground' differs or not everyone down (host: $(tr '
+' ' ' <<< "$hs") client: $(tr '
+' ' ' <<< "$cs"))"
 [[ "$on_host" -gt 0 && $omis -eq 0 && "$on_host" -eq "$(wc -l < "$out/orders_client_recv.txt")" ]] 	&& pass "O1. same result everywhere: $on_host order lines, identical hashes on host and client" || fail "O1. host and client order lines differ"
 grep -q "\[talk\] order peer=.*perceived=get_down order=get_down target=Customer1 result=Customer1:floor" "$ohost" 	&& pass "O2. 'Get on the floor!' at Customer1: perceived get_down, she lies down" || fail "O2. Customer1 didn't get down"
 grep -q "\[talk\] order peer=.*perceived=go_there order=go_there target=Customer1 result=Customer1:go_there" "$ohost" 	&& grep -q "\[talk\] order arrived npc=Customer1" "$ohost" 	&& pass "O3. 'Go stand over there.' at a floor point: Customer1 walked there" || fail "O3. Customer1 didn't go there"

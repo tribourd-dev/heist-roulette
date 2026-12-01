@@ -115,6 +115,15 @@ func apply(npc: Node3D, action: String, target: String, peer: int) -> Dictionary
 	var speaker: Node3D = heist.get_player(peer) if heist != null and peer != 0 else null
 	if GESTURE.has(action):
 		_gesture(npc, GESTURE[action])
+	if action in NpcRoles.BEHAVIOURS:
+		# The behaviour verbs run on the Civilian state machine (SpokenOrders, the same as a spoken order).
+		var orders: SpokenOrders = heist.get_node_or_null("SpokenOrders") if heist != null else null
+		if orders != null:
+			if action == "argue" and speaker != null:
+				glance(npc, speaker.global_position, 5.0)
+				_gesture(npc, "no")
+			orders.verb(npc, action, target, peer, orders.threat_of(peer) != "low")
+		return out
 	match action:
 		"continue_task":
 			if is_civilian(npc):
@@ -131,7 +140,12 @@ func apply(npc: Node3D, action: String, target: String, peer: int) -> Dictionary
 		"point_at":
 			_face_point(npc, anchor_pos(target))
 		"walk_to", "guide":
-			_walk(npc, anchor_pos(target))
+			if target.begins_with("player:"):
+				var p: Node3D = heist.get_player(target.get_slice(":", 1).to_int()) if heist != null else null
+				if p != null:
+					_walk(npc, p.global_position + (npc.global_position - p.global_position).normalized() * 1.3)
+			else:
+				_walk(npc, anchor_pos(target))
 		"block":
 			_walk(npc, anchor_pos(target))
 			_add_barrier("rope", anchor_pos(target), str(npc.name))

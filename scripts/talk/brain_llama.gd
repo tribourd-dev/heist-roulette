@@ -21,7 +21,11 @@ const PID_FILE := "user://llama_server.pid"
 const VULKAN_WAIT := 40.0
 const CPU_WAIT := 90.0
 const TIMEOUT := 8.0
-const MAX_TOKENS := 150
+## Output cap (#383 playtest: shorter turns). A turn is ~60 tokens with a
+## 12-word line and two bystanders; a cut-off answer falls back to the scripted brain.
+## Flash attention stays "auto": forcing "-fa on" put it on the CPU on the
+## dev PC's Vulkan build (~10 s a turn instead of ~1.7 s).
+const MAX_TOKENS := 72
 
 ## "starting", "ready", "failed" or "" (not started).
 var status := ""

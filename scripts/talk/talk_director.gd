@@ -23,11 +23,16 @@ extends Node
 ## everything else runs on the host only.
 
 const DIRECT_RANGE := 4.0
+## step_aside is on the menu only when the speaker is this close (in their way).
+const ASIDE_RANGE := 2.0
 const PEER_GAP := 1.5
 const QUEUE_MAX := 3
-const MAX_BYSTANDERS := 3
+## At most this many bystanders in a model turn (speed, #383 playtest); the rest react by reflex only.
+const MAX_BYSTANDERS := 2
 const URGENT_GAP := 20.0
 const LINE_MAX := 140
+## The schema caps a line at this many characters (about 12 words: shorter turns).
+const LINE_SCHEMA_MAX := 90
 const CHAT_SECS := 6.0
 const GLANCE_SECS := 2.5
 
@@ -36,7 +41,11 @@ const SYSTEM_PROMPT := (
 	+ "The players are a crew of disguised pranksters trying to talk their way past the staff. "
 	+ "Keep everything PG and cartoonish; never describe real-world crime methods. "
 	+ "Each character knows ONLY its own memories; never use what another character saw or heard. "
-	+ "The PRIMARY character answers with one short in-character spoken line (under 20 words) "
+	+ "Characters respond to the literal content of what was just said. An instruction is an order: the "
+	+ "character obeys it or refuses it in character, by picking the matching action. They are afraid of robbers "
+	+ "(masks, weapons, robbery talk): scared people do what they're told, nervous ones panic, bold ones run for "
+	+ "a guard or a phone, staff cooperate fearfully. When an action is already fixed, only say a line that fits it. "
+	+ "The PRIMARY character answers with one short spoken line (under 12 words) "
 	+ "and one action from its list. Bystanders only pick an action. Reply JSON only. /no_think"
 )
 const CONTRADICTION_SYSTEM := "You judge whether two people are telling the same story. Reply JSON only. /no_think"
@@ -45,6 +54,8 @@ const CONTRADICTION_SCHEMA := {"type": "object", "properties": {"verdict": {"typ
 
 var heist: Node
 var net: TalkNet
+## The reflex layer (heist.gd sets it): what an utterance already made NPCs do.
+var orders: SpokenOrders
 var witness: TalkWitness
 var actions: NpcActions
 ## The brain in use (BrainScripted or BrainLlama); the scripted one answers
@@ -185,10 +196,29 @@ func npc_by_id(id: String) -> Node:
 	return null
 
 
+## How NPCs and prompts name a player: "Player N" (N by peer id, the host is
+## Player 1), never "Host" or a Steam name the NPCs couldn't know.
 func name_of(peer: int) -> String:
 	if peer == 0:
 		return "someone"
-	return Network.display_name(peer) if Network.has_method("display_name") else "Player %d" % peer
+	return "Player %d" % player_number(peer, _peer_ids())
+
+
+## A player's number among `ids` (sorted; the host's 1 first). Pure.
+static func player_number(peer: int, ids: Array) -> int:
+	var all := ids.duplicate()
+	if not peer in all:
+		all.append(peer)
+	all.sort()
+	return all.find(peer) + 1
+
+
+func _peer_ids() -> Array:
+	var ids: Array = []
+	if heist != null:
+		for p in heist.get_players():
+			ids.append(p.name.to_int())
+	return ids
 
 
 ## How NPCs are named in prompts: "the concierge", "the customer (customer1)".
@@ -496,6 +526,12 @@ static func targets_for(action: String, role: String, peer: int, others: PackedS
 			return out
 		"peer":
 			return PackedStringArray(["player:%d" % peer])
+		"place":
+			var out := PackedStringArray(["player:%d" % peer])
+			for a: String in NpcRoles.get_role(role).anchors:
+				if NpcActions.ANCHORS.has(a):
+					out.append(a)
+			return out
 		"npc":
 			return others
 	return PackedStringArray([""])
@@ -523,7 +559,13 @@ func build_turn(job: Dictionary) -> Dictionary:
 	var allowed: Array = []
 	var targets := {}
 	var all_targets := {"": true}
+	var sp: Node3D = heist.get_player(int(job.peer)) if heist != null and int(job.peer) != 0 else null
+	var fixed := orders.reflex_of(p) if orders != null else ""
 	for a: String in NpcRoles.get_role(role).actions:
+		if fixed != "" and a != fixed:
+			continue  # the reflex already decided what they do
+		if a == "step_aside" and fixed == "" and (sp == null or _flat(sp.global_position, p.global_position) > ASIDE_RANGE):
+			continue  # only when the speaker is actually in their way
 		var ts := targets_for(a, role, int(job.peer), others)
 		if ts.is_empty():
 			continue  # an npc action with nobody to name
@@ -531,6 +573,10 @@ func build_turn(job: Dictionary) -> Dictionary:
 		targets[a] = ts
 		for t in ts:
 			all_targets[t] = true
+	if allowed.is_empty():  # a reflex this role can't voice as an action: carry on, just talk
+		fixed = ""
+		allowed.append(NpcRoles.DEFAULT_ACTION)
+		targets[NpcRoles.DEFAULT_ACTION] = PackedStringArray([""])
 	var by_opts := {}
 	var lines := PackedStringArray()
 	lines.append("PRIMARY: %s (id \"%s\"). Mood: %s. Suspicion of %s: %d." % [npc_label(p), npc_id(p), m.mood,
@@ -543,9 +589,14 @@ func build_turn(job: Dictionary) -> Dictionary:
 		for b: Node3D in job.bystanders:
 			if not is_instance_valid(b):
 				continue
-			by_opts[npc_id(b)] = bystander_actions(NpcRoles.role_of(b))
+			var bf := orders.reflex_of(b) if orders != null else ""
+			by_opts[npc_id(b)] = [bf] if bf != "" else bystander_actions(NpcRoles.role_of(b))
 			lines.append("- %s (id \"%s\"): %s" % [npc_label(b), npc_id(b), mind_for(b).summary(names, npc_names)])
 	var who := name_of(int(job.peer))
+	if orders != null and int(job.peer) != 0 and not job.get("reaction", false):
+		lines.append(orders.situation(int(job.peer), who))
+	if fixed != "":
+		lines.append("%s already reacted to it: action \"%s\" (fixed). Say one short line that fits it." % [npc_label(p).capitalize(), fixed])
 	if job.get("reaction", false):
 		lines.append("Nobody is talking. React to what you just saw.")
 	elif job.depth > 0:
@@ -561,7 +612,7 @@ func build_turn(job: Dictionary) -> Dictionary:
 		"primary": {"type": "object", "properties": {
 			"action": {"type": "string", "enum": allowed},
 			"target": {"type": "string", "enum": t_enum},
-			"line": {"type": "string", "maxLength": LINE_MAX},
+			"line": {"type": "string", "maxLength": LINE_SCHEMA_MAX},
 			"suspicion": {"type": "integer", "enum": [-1, 0, 1]}},
 			"required": ["action", "target", "line", "suspicion"]},
 		"bystanders": _bystander_schema(by_opts)},
@@ -576,7 +627,7 @@ func build_turn(job: Dictionary) -> Dictionary:
 			npcs.append(str(b.name))
 	return {"kind": "turn", "system": system_prompt(), "user": "\n".join(lines), "schema": schema, "schema_name": "turn",
 		"primary_role": role, "primary_id": npc_id(p), "allowed": allowed, "targets": targets, "bystanders": by_opts,
-		"peer": int(job.peer), "text": str(job.text), "npcs": npcs, "claims": ",".join(claims),
+		"peer": int(job.peer), "text": str(job.text), "npcs": npcs, "claims": ",".join(claims), "fixed": fixed,
 		"contradiction": _holds_contradiction(m)}
 
 
@@ -659,18 +710,18 @@ func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void
 	var m := mind_for(p)
 	if peer != 0:
 		m.adjust_suspicion(peer, int(pr.suspicion))
-	var res := actions.apply(p, pr.action, pr.target, peer)
+	var reflexed: bool = orders != null and orders.reflex_of(p) == pr.action and pr.action != ""
+	var res := {"follow": null} if reflexed else actions.apply(p, pr.action, pr.target, peer)  # a reflex is done already
 	if pr.line != "":
+		# Its own words, in its own memory only (others overhearing a reply isn't evidence: #383 playtest).
 		_logged(p, m.remember(NpcMind.SEEN, "You said to %s: \"%s\"" % [name_of(peer), pr.line], peer, "self", now()))
-		for n in talk_npcs():
-			if n != p and TalkWitness.hears_speech(n, p.global_position, false):
-				write_hearsay(n, p, "\"%s\"" % pr.line, peer)
 	_send(p, pr.line, pr.action, pr.target)
 	for b: Node3D in job.bystanders:
 		if not is_instance_valid(b):
 			continue
 		var a: String = v.bystanders.get(npc_id(b), NpcRoles.DEFAULT_ACTION)
-		actions.apply(b, a, "player:%d" % peer if NpcRoles.target_kind(a) == "peer" else "", peer)
+		if orders == null or orders.reflex_of(b) != a:
+			actions.apply(b, a, "player:%d" % peer if NpcRoles.target_kind(a) == "peer" else "", peer)
 		_send(b, "", a, "")
 	var follow = res.follow
 	if follow != null and is_instance_valid(follow):

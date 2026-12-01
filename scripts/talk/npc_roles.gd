@@ -10,14 +10,21 @@ const GuardScript := preload("res://scripts/gameplay/guard.gd")
 
 ## Every action Godot can execute, and what its target names:
 ## "" none, "anchor" a room anchor (NpcActions.ANCHORS), "peer" the speaker
-## ("player:<id>"), "npc" another talking NPC's id.
+## ("player:<id>"), "place" an anchor or the speaker, "npc" another talking NPC's id.
+## The behaviour verbs (get_down … argue) run on the Civilian state machine
+## (SpokenOrders.verb): they're the same ones a spoken order triggers.
 const TARGET_KIND := {
 	"continue_task": "", "face": "", "nod": "", "shake_head": "", "step_aside": "",
 	"call_guard": "", "steady_statue": "", "call_manager": "", "check_ledger": "",
-	"point_at": "anchor", "walk_to": "anchor", "block": "anchor", "wet_floor_sign": "anchor", "guide": "anchor",
+	"point_at": "anchor", "walk_to": "place", "block": "anchor", "wet_floor_sign": "anchor", "guide": "anchor",
 	"allow": "peer", "refuse": "peer", "film": "peer",
 	"fetch": "npc", "tell": "npc",
+	"get_down": "", "hands_up": "", "wait_here": "", "flee": "", "panic": "", "run_to_guard": "",
+	"call_police": "", "hide": "", "go_to": "place", "follow": "peer", "approach": "peer", "give": "peer", "argue": "peer",
 }
+## The behaviour verbs every civilian and staff role has.
+const BEHAVIOURS: Array[String] = ["get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police",
+	"hide", "go_to", "follow", "approach", "give", "argue"]
 
 ## The fallback for anything a role can't do or the model got wrong.
 const DEFAULT_ACTION := "continue_task"
@@ -27,7 +34,9 @@ const ROLES := {
 		"goal": "Nothing leaves this lobby without a signed slip. You guard the Founder's Statue on paper.",
 		"personality": "Officious, loves forms and stamps, very impressed by titles.",
 		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "guide", "fetch", "tell",
-			"call_guard", "block", "step_aside", "allow", "refuse", "check_ledger"],
+			"call_guard", "block", "step_aside", "allow", "refuse", "check_ledger",
+			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
+			"follow", "approach", "give", "argue"],
 		"keywords": ["slip", "form", "paper", "permit", "restoration", "sign", "title", "official", "ledger",
 			"appointment", "statue", "door", "leave", "delivery", "stamp"],
 		"anchors": ["door", "desk", "statue", "hall", "counter"],
@@ -36,7 +45,9 @@ const ROLES := {
 		"goal": "Finish mopping the lobby floor. Nobody walks on it while it's wet.",
 		"personality": "Grumpy, takes everything literally, warms to anyone who helps with chores.",
 		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "block",
-			"step_aside", "allow", "refuse", "wet_floor_sign", "steady_statue"],
+			"step_aside", "allow", "refuse", "wet_floor_sign", "steady_statue",
+			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
+			"follow", "approach", "give", "argue"],
 		"keywords": ["floor", "mop", "wet", "clean", "mess", "chore", "help", "bucket", "spill", "polish",
 			"statue", "careful", "dust", "inspector"],
 		"anchors": ["statue", "hall", "door", "closet"],
@@ -45,7 +56,7 @@ const ROLES := {
 		"goal": "Keep the queue moving and stay out of trouble.",
 		"personality": "Polite, anxious and honest. Points it out when stories don't add up.",
 		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "tell", "call_guard",
-			"call_manager", "allow", "refuse"],
+			"call_manager", "allow", "refuse", "argue"],
 		"keywords": ["account", "money", "deposit", "queue", "withdraw", "bank", "vault", "manager", "cash",
 			"honest", "story", "loan", "parrot"],
 		"anchors": ["counter", "door", "hall"],
@@ -53,7 +64,9 @@ const ROLES := {
 	"customer": {
 		"goal": "Get served at the counter, and hear all the gossip on the way.",
 		"personality": "Nosy and chatty. Gets the wrong end of every stick.",
-		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "film", "step_aside"],
+		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "film", "step_aside",
+			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
+			"follow", "approach", "give", "argue"],
 		"keywords": ["gossip", "secret", "news", "queue", "heard", "story", "celebrity", "film", "famous",
 			"statue", "everybody", "everyone"],
 		"anchors": ["counter", "hall", "statue", "door"],
@@ -62,7 +75,9 @@ const ROLES := {
 		"goal": "Protect the bank's spotless reputation.",
 		"personality": "Pompous, hates fuss, can't resist a compliment.",
 		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "call_guard",
-			"allow", "refuse"],
+			"allow", "refuse",
+			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
+			"follow", "approach", "give", "argue"],
 		"keywords": ["manager", "complaint", "vip", "reputation", "permission", "boss", "vault", "compliment"],
 		"anchors": ["counter", "door", "hall"],
 	},

@@ -74,7 +74,9 @@ const PHRASINGS := [
 	["Do not get on the floor", "confused", true],
 	["Don't go over there!", "confused", true],
 	["Should I get down?", "get_down", false],
-	["Is the floor wet?", "get_down", false],
+	["Is the floor wet?", "", false],
+	["I'm the floor inspector, here to check the shine.", "", false],
+	["Everybody stay calm, it's just a drill!", "", false],
 	["Calm down, everybody.", "", false],
 	["Nice weather today.", "", false],
 	["What's your name?", "", false],
@@ -117,6 +119,7 @@ func test_shouted() -> void:
 func test_scripted_guess_for_unsure_text() -> void:
 	assert_eq(SpokenOrders.scripted_guess("Make yourself comfortable on the carpet").order, "get_down")
 	assert_eq(SpokenOrders.scripted_guess("Is the floor wet?").order, "confused", "questions aren't orders")
+	assert_eq(SpokenOrders.scripted_guess("Floor. Now.").order, "get_down", "the loose guess still reads a bare 'floor'")
 	assert_eq(SpokenOrders.scripted_guess("Nice weather").order, "confused")
 	var raw := BrainScripted.decide({"kind": "order", "text": "Kiss the carpet"})
 	assert_eq(SpokenOrders.validate_answer(raw).order, "get_down", "the scripted brain answers orders")
@@ -270,15 +273,16 @@ func _cool() -> void:
 
 func _say(text: String, target: Node = null, aim := Vector3.INF) -> void:
 	net.say(text, target.get_path() if target != null else NodePath(), TalkNet.MODE_DIRECT, aim)
-	await wait_frames(2)  # the lines are RPCs (call_local)
+	await wait_physics_frames(2)  # the lines are RPCs (call_local)
 
 
 func test_not_aiming_is_conversation() -> void:
 	await _setup()
 	me.aiming = false
 	await _say("Get on the floor!", civ)
-	assert_eq(said, ["Get on the floor!"], "not at gunpoint: TalkDirector gets it")
-	assert_false(civ.is_out())
+	assert_eq(said, ["Get on the floor!"], "not at gunpoint: TalkDirector gets it (for the words)")
+	assert_true(civ.floored, "a pistol in hand, not aimed: still scary enough (the reflex layer)")
+	assert_eq(lines[-1][2], "reflex:get_down")
 
 
 func test_get_down_puts_them_on_the_floor() -> void:
@@ -397,3 +401,183 @@ func test_guard_keeps_hold_up_rules() -> void:
 	heist.get_holdup_lines().host_step(HoldupLines.LINE_COOLDOWN + 0.1)
 	await _say("Get down!", g)
 	assert_true(g.is_out(), "but 'get down' is a hold-up for a guard")
+
+
+# --- The reflex layer: every utterance (#383 playtest) ---------------------------------------------
+
+func test_matcher_without_a_gun() -> void:
+	var c := SpokenOrders.classify("Everybody get down!")
+	assert_eq([c.id, c.crowd, c.sure], ["get_down", true, true])
+	c = SpokenOrders.classify("Everybody on the ground in the corner over there")
+	assert_eq([c.id, c.crowd, c.go], ["get_down", true, true], "down, but over there first")
+	c = SpokenOrders.classify("This is a robbery!")
+	assert_true(c.robbery)
+	assert_eq(c.id, "")
+	assert_true(SpokenOrders.classify("I'm gonna rob this bank.").robbery)
+	assert_false(SpokenOrders.classify("Is this a robbery?").robbery, "a question isn't an announcement")
+	assert_false(SpokenOrders.classify("Relax, this is not a robbery").robbery)
+	assert_eq(SpokenOrders.classify("Come with me.").id, "walk")
+	assert_eq(SpokenOrders.classify("Come here, please").id, "come_here")
+	c = SpokenOrders.classify("Could you step aside?")
+	assert_eq([c.id, c.sure], ["step_aside", true], "a polite request is an order too")
+	assert_eq(SpokenOrders.classify("Wait here.").id, "stay")
+
+
+func test_reflex_verbs() -> void:
+	assert_eq(SpokenOrders.reflex_verb("get_down"), "get_down")
+	assert_eq(SpokenOrders.reflex_verb("freeze"), "hands_up")
+	assert_eq(SpokenOrders.reflex_verb("go_there"), "go_to")
+	assert_eq(SpokenOrders.reflex_verb("walk"), "follow")
+	assert_eq(SpokenOrders.reflex_verb("stay"), "wait_here")
+	assert_eq(SpokenOrders.reflex_verb("come_here"), "approach")
+	assert_eq(SpokenOrders.reflex_verb("phone"), "give")
+	assert_eq(SpokenOrders.reflex_verb("count"), "", "not a behaviour")
+	for v: String in ["get_down", "hands_up", "go_to", "follow", "wait_here", "approach", "give"]:
+		assert_true(v in NpcRoles.BEHAVIOURS, v)
+		assert_ne(SpokenOrders.reflex_line(v), "", v)
+
+
+func test_threat_level() -> void:
+	assert_eq(SpokenOrders.threat_level(true, true, true, false, false), "high")
+	assert_eq(SpokenOrders.threat_level(false, true, false, false, false), "medium", "masked")
+	assert_eq(SpokenOrders.threat_level(false, false, true, false, false), "medium", "a weapon in hand")
+	assert_eq(SpokenOrders.threat_level(false, false, false, true, false), "medium", "the alarm")
+	assert_eq(SpokenOrders.threat_level(false, false, false, false, true), "medium", "announced a robbery")
+	assert_eq(SpokenOrders.threat_level(false, false, false, false, false), "low")
+
+
+func test_reflex_compliance_by_threat_and_temperament() -> void:
+	var free := {"free": true}
+	var none := {}
+	# Low threat: harmless favours yes, odd ones no.
+	assert_eq(SpokenOrders.reflex_reaction("approach", "calm", "low", free, none).do, "approach")
+	assert_eq(SpokenOrders.reflex_reaction("wait_here", "nervous", "low", free, none).do, "wait_here")
+	assert_eq(SpokenOrders.reflex_reaction("step_aside", "bold", "low", free, none).do, "step_aside")
+	assert_eq(SpokenOrders.reflex_reaction("follow", "bold", "low", free, none).do, "argue", "bold won't be led about")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "calm", "low", free, none).do, "argue", "an odd request")
+	assert_eq(SpokenOrders.reflex_reaction("give", "nosy", "low", free, none).do, "argue")
+	# Medium: the scared comply, bold refuse once, nervous panic when shouted at again and again.
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "calm", "medium", free, none).do, "get_down")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "staff", "medium", free, none).do, "get_down")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "bold", "medium", free, none).do, "argue")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "bold", "medium", free, {"refused": true}).do, "get_down")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "nervous", "medium", free, {"repeats": 2, "shouted": true}).do, "panic")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "calm", "medium", {"tied": true, "restrained": true}, none).do, "")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "guard", "medium", free, none).do, "", "guards keep their rules")
+
+
+func test_robbery_reactions() -> void:
+	var free := {"free": true}
+	assert_eq(SpokenOrders.robbery_reaction("nervous", free).do, "panic")
+	assert_eq(SpokenOrders.robbery_reaction("bold", free).do, "run_to_guard")
+	assert_eq(SpokenOrders.robbery_reaction("staff", free).do, "hands_up", "staff cooperate fearfully")
+	assert_eq(SpokenOrders.robbery_reaction("calm", free).do, "hide")
+	assert_eq(SpokenOrders.robbery_reaction("keyholder", free).do, "")
+	assert_eq(SpokenOrders.robbery_reaction("calm", {"surrendered": true}).do, "", "already held")
+
+
+func test_player_numbers_not_host() -> void:
+	assert_eq(TalkDirector.player_number(1, [1, 897308058, 513398395]), 1)
+	assert_eq(TalkDirector.player_number(897308058, [1, 897308058, 513398395]), 3)
+	assert_eq(TalkDirector.player_number(513398395, [1, 897308058, 513398395]), 2)
+	assert_eq(TalkDirector.player_number(42, []), 1, "a lone speaker")
+
+
+func _unarmed() -> void:
+	for t in heist.get_tools():
+		t.carried_by = 0
+	me.aiming = false
+
+
+func test_unarmed_group_order_acts_at_once() -> void:
+	await _setup()
+	_unarmed()
+	var people: Array = []
+	for i in 3:
+		var c: Civilian = heist.get_civilians()[i]
+		c.temperament = "calm"
+		c.staff = false
+		c.global_position = Vector3(-1, 0, -2.0 - i)
+		people.append(c)
+	await wait_physics_frames(2)
+	net.say("This is a robbery! Everybody get on the ground!", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	for c: Civilian in people:
+		assert_true(c.floored and c.is_out(), "%s down at once (before any model line)" % c.name)
+	assert_eq(said.size(), 1, "and it still reaches the director, for the words")
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	assert_eq(orders.reflex_of(people[0]), "get_down", "the model may only voice it")
+	var req := director.build_turn({"primary": people[0], "bystanders": [] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "x", "group": true, "depth": 0})
+	assert_eq(req.allowed, ["get_down"], "the action is fixed")
+	assert_string_contains(req.user, "announced a robbery")
+
+
+func test_unmasked_polite_odd_request_is_refused() -> void:
+	await _setup()
+	_unarmed()
+	heist.unmasked_ids = [me.name.to_int()]
+	civ.global_position = Vector3(0, 0, -3)
+	await wait_physics_frames(2)
+	net.say("Get on the floor.", civ.get_path(), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_false(civ.is_out(), "an unmasked stranger asking: no")
+	assert_eq(orders.reflex_of(civ), "argue")
+	net.say("Could you wait here a moment?", civ.get_path(), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_eq(orders.reflex_of(civ), "wait_here", "a harmless favour: yes")
+	assert_gt(civ.chat_left, 0.0, "standing still for them")
+
+
+func test_robbery_announcement_scares_by_temperament() -> void:
+	await _setup()
+	_unarmed()
+	var tempers := ["nervous", "bold", "calm"]
+	var people: Array = []
+	for i in 3:
+		var c: Civilian = heist.get_civilians()[i]
+		c.temperament = tempers[i]
+		c.staff = false
+		c.global_position = Vector3(-1, 0, -2.0 - i)
+		people.append(c)
+	await wait_physics_frames(2)
+	net.say("I'm gonna rob this bank.", NodePath(), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_eq(orders.reflex_of(people[0]), "panic", "nervous: screams")
+	assert_eq(orders.reflex_of(people[1]), "run_to_guard", "bold: runs for a guard")
+	assert_eq(people[1].cstate, Civilian.CState.RUN)
+	assert_eq(orders.reflex_of(people[2]), "hide", "calm: hides")
+
+
+func test_no_hearsay_of_the_primarys_own_line() -> void:
+	await _setup()
+	_unarmed()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var a: Civilian = heist.get_civilians()[0]
+	var b: Civilian = heist.get_civilians()[1]
+	a.global_position = Vector3(1, 0, -3)
+	b.global_position = Vector3(1.5, 0, -4)
+	await wait_physics_frames(2)
+	net.say("Lovely weather for a parrot.", a.get_path(), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(8)
+	assert_true(director.lines_sent > 0, "the primary answered")
+	for e in director.mind_for(b).all_entries():
+		assert_ne(e.kind, NpcMind.HEARSAY, "no hearsay of the primary's reply: %s" % e.text)
+	for e in director.mind_for(a).all_entries():
+		assert_false(str(e.text).contains("Host"), "players are 'Player N': %s" % e.text)
+
+
+func test_group_down_reaches_people_with_hands_up() -> void:
+	await _setup()
+	_unarmed()
+	var c: Civilian = heist.get_civilians()[0]
+	c.temperament = "calm"
+	c.staff = true
+	c.global_position = Vector3(-1, 0, -2)
+	await wait_physics_frames(2)
+	net.say("This is a robbery!", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	assert_true(c.surrendered and not c.floored, "staff: hands up")
+	net.say("Everybody get on the ground!", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	assert_true(c.floored, "hands already up still hears 'get on the ground' (playtest run: they were skipped)")

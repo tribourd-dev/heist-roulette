@@ -37,7 +37,7 @@ const DEFS := {
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
 	"talk_lobby": {"timeout": 300.0, "about": "Bank lobby, talking to NPCs (#383), played by a client joined to a --dev-talk-host host: tell the concierge one story (the host tells another), tell the janitor something out of the teller's earshot (the host talks to the teller), a group shout, then mask up and lift the Founder's Statue while the concierge faces away"},  # i18n-ignore
-	"talk_orders": {"timeout": 240.0, "about": "Bank lobby, spoken orders at gunpoint (#383), played by a client joined to a --dev-orders-host host: pistol aimed down sights, 'get on the floor' at a customer, 'go stand over there' at a floor point, a bold customer refusing once, an unsure order for the brain, then 'everybody down'"},  # i18n-ignore
+	"talk_orders": {"timeout": 240.0, "about": "Bank lobby, spoken orders (#383), played by a client joined to a --dev-orders-host host: unarmed, announce a robbery and 'everybody get on the ground'; then the pistol aimed down sights, 'get on the floor' at a customer, 'go stand over there' at a floor point, a bold customer refusing once, an unsure order for the brain, then 'everybody down'"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -1617,8 +1617,8 @@ static func _talk_lobby(r: ScenarioRunner) -> void:
 static func _talk_orders(r: ScenarioRunner) -> void:
 	var h := r.heist()
 	var me_id := r.multiplayer.get_unique_id()
-	var joined := await r.wait_for(func() -> bool: return r.player() != null and h.is_active() and h.level != null 		and h.level.find_child("Customer2", true, false) != null and h.carried_tool(me_id) == "pistol", 90.0)
-	if not r.check("joined the orders lobby, pistol in hand", true, joined):
+	var joined := await r.wait_for(func() -> bool: return r.player() != null and h.is_active() and h.level != null 		and h.level.find_child("Customer2", true, false) != null, 90.0)
+	if not r.check("joined the orders lobby", true, joined):
 		return
 	var net: TalkNet = h.get_node("TalkNet")
 	var got: Array = []  # [npc, action, order, text]
@@ -1632,6 +1632,34 @@ static func _talk_orders(r: ScenarioRunner) -> void:
 		return []
 	var c1: Civilian = h.level.find_child("Customer1", true, false)
 	var c2: Civilian = h.level.find_child("Customer2", true, false)
+	# (u) Unmasked and empty-handed: announce a robbery, then "everybody get on the ground".
+	r.note("[orders] client phase=u unarmed")
+	await r.wait(2.0)
+	r.check("u. empty hands and unmasked", true, h.carried_tool(me_id) == "" and h.is_unmasked(me_id))
+	await r.walk_to(Vector3(0.5, 0.1, -3.5))
+	var n := got.size()
+	net.say("I'm gonna rob this bank!", NodePath(), TalkNet.MODE_GROUP)
+	await r.wait(2.5)
+	var reacted := PackedStringArray()
+	for i in range(n, got.size()):
+		if str(got[i][2]).begins_with("reflex:"):
+			reacted.append("%s:%s" % [got[i][0], got[i][1]])
+	r.note("[orders] client robbery reflexes: %s" % ", ".join(reacted))
+	r.check("u. the robbery announcement scared people at once", true, reacted.size() >= 2)
+	net.say("Everybody get on the ground!", NodePath(), TalkNet.MODE_GROUP)
+	var lobby: Array = []
+	for name in ["Customer1", "Customer2", "Concierge", "Janitor"]:
+		lobby.append(h.level.find_child(name, true, false))
+	var lobby_down := func() -> bool:
+		for c: Civilian in lobby:
+			if not c.floored:
+				return false
+		return true
+	r.check("u. Customer1, Customer2, the concierge and the janitor are on the ground (synced)", true, await r.wait_for(lobby_down, 5.0))
+	for c: Civilian in lobby:
+		r.note("[orders] client-state npc=%s floored=%s cstate=%d" % [c.name, c.floored, c.cstate])
+	# The host hands over the pistol once everyone's back up.
+	r.check("pistol in hand (the host's dev setup)", true, await r.wait_for(func() -> bool: return h.carried_tool(me_id) == "pistol", 30.0))
 	if not await mask_up(r):
 		return
 	await r.wait_for(func() -> bool: return Vector2(c1.global_position.x + 0.5, c1.global_position.z + 4.0).length() < 0.8, 20.0)
@@ -1643,7 +1671,7 @@ static func _talk_orders(r: ScenarioRunner) -> void:
 	for i in 3:
 		await r.aim_at(chest.call(c1))
 	await r.wait(0.6)  # the host sees our aim a moment later (interpolation)
-	var n := got.size()
+	n = got.size()
 	net.say("Get on the floor!", c1.get_path(), TalkNet.MODE_DIRECT)
 	var down := await r.wait_for(func() -> bool: return c1.floored and c1.cstate == Civilian.CState.OUT, 5.0)
 	r.check("a. Customer1 is on the floor (synced)", true, down)
