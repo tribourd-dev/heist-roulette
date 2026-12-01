@@ -28,6 +28,7 @@ const DEFS := {
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
+	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -53,6 +54,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _movement(r)
 		"bank_stealth":
 			await _bank_stealth(r)
+		"hot_drill":
+			await _hot_drill(r)
 		"jewelry_heist":
 			await _jewelry_heist(r)
 		"crowd_read":
@@ -1197,6 +1200,80 @@ static func _skill_beats(r: ScenarioRunner) -> void:
 		return  # heist events fire on the host: its log shows the yelp ("[heist] the knot slipped")
 	r.check("the slipped knot made the hostage yelp", true, "hostage_yelped" in events)
 	r.check("no yelp from the knot pulled in the gold", 1, events.count("hostage_yelped"))
+
+
+## The drill's heat meter and jump-off on the vault door, then the safe by ear,
+## all through the real E key (DrillHeat, SafeEar).
+static func _hot_drill(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	if not await take_tool(r, "drill"):
+		return
+	var heat: DrillHeat = h.get_drill_heat()
+	var door: Vector3 = h.vault_door_position()
+	await place(r, Vector3(door.x, 0.1, door.z + 1.2), false)
+	await r.aim_at(Vector3(door.x, 1.3, door.z))
+	await r.frames(3)
+	r.check("the vault door offers the drill, with a warning", true,
+		me.interact_prompt.contains("Drill the vault door") and me.interact_prompt.contains("runs hot"))
+	var heard := [false]
+	_watch_using(r, "drill", heard, 6.0)
+	r.press("interact")
+	await r.wait(2.0)
+	var job: Dictionary = heat.jobs.get("vault", {})
+	r.check("the host is drilling for us", id, int(job.get("by", 0)))
+	r.check("about 2 s drilled", true, absf(float(job.get("p", 0.0)) - 2.0) < 0.4)
+	r.check("the heat meter is on the gauge, red zone marked", true,
+		me.interact_gauge.get("hot", false) and float(me.interact_gauge.get("needle", 0.0)) > 0.3)
+	r.check("the prompt says it is drilling", true, me.interact_prompt.contains("Drilling"))
+	r.check("the bar shows the job", true, me.interact_progress > 0.15 and me.interact_progress < 0.45)
+	r.check("the drill is in use (its sound loop)", true, heard[0])
+	await r.shot("drill_heat")
+	r.release("interact")
+	await r.wait(1.5)
+	job = heat.jobs.get("vault", {})
+	r.check("eased off: nobody drilling, cooled, progress kept", true,
+		int(job.get("by", 0)) == 0 and float(job.get("h", 1.0)) < 0.05 and float(job.get("p", 0.0)) > 1.6)
+	# Now hold it through the red.
+	r.press("interact")
+	var in_red := await r.wait_for(func() -> bool: return me.interact_prompt.contains("bucking"), 6.0)
+	r.check("in the red the prompt says to ease off", true, in_red)
+	var feel := me.get_node_or_null("CameraFeel") as CameraFeel
+	r.check("and the view shakes", true, feel != null and feel.shake > 0.0)
+	await r.shot("drill_red")
+	var jumped := await r.wait_for(func() -> bool: return h.carried_tool(id) == "", 4.0)
+	r.check("held in the red it jumps out of your hands", true, jumped)
+	r.release("interact")
+	await r.wait(1.2)
+	var drill: Node3D = null
+	for t in h.get_tools():
+		if t.tool_id == "drill":
+			drill = t
+	var away := Vector2(drill.global_position.x - me.global_position.x, drill.global_position.z - me.global_position.z).length()
+	r.check("the drill lies a couple of metres off", true, away > 0.8 and away < 4.5 and not drill.flying)
+	r.check("the vault is still shut, the progress kept", true,
+		not h.vault_open and float(heat.jobs.get("vault", {}).get("p", 0.0)) > 1.0)
+	await r.shot("drill_jumped")
+	# The manager's safe, upstairs: by ear.
+	var safe: Safe = h.level.obstacles.get("safe")
+	if not r.check("the bank has the manager's safe", true, safe != null):
+		return
+	var at: Vector3 = safe.global_position
+	await place(r, Vector3(at.x, at.y - 0.5, at.z + 1.3), false)
+	await r.aim_at(at)
+	await r.frames(3)
+	r.check("the safe offers the dial", true, me.interact_prompt.contains("ear to the dial"))
+	var open := await pick_lock(r, func() -> bool: return safe.open, 25.0, "safe_dial")
+	r.check("three clicks caught in the gold open the safe", true, open)
+	r.release("interact")
 
 
 ## Sets `seen[0]` once the player's `using_tool` is `tool_id` within `max_s` (not awaited).

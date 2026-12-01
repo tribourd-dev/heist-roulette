@@ -39,6 +39,7 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 | `random_input` | 40 s of seeded random actions and mouse look in a live heist: no errors, finite position, never below the floor, valid state | Pass |
 | `heist_start_hud` | Bank heist start (#278): the role card waits, then a shot collapses it into the objective corner; E (used at the van) leaves the status line; 4 text blocks at 10 s; Tab hides the corner and showing it recalls the card | Pass (headless and windowed) |
 | `skill_beats` | Bank (#279), guards still: the laptop's 2 handshakes at the panel, the tapes' eject, then two held customers tied: a knot pulled in the gold, a knot missed (a yelp; the tie still finishes) | Pass (headless, windowed, and as a client under `--net-delay=150` in `session_check.sh` E) |
+| `hot_drill` | Bank, guards still (tools with personality): E held with the drill on the vault door: the heat meter on the gauge, the drill's loop, easing off cools it and keeps the progress; held through the red the view shakes and the drill jumps out of the hands; then the manager's safe by ear, three clicks in the gold | Pass (headless) |
 | `ping` | Bank (#275): stand 5 m from a guard, press the ping key at him → a guard ping; turn round → an edge arrow; the ping fades within 8 s | Pass (windowed, also at UI scale 1.5 + colour-blind) |
 
 **Report fields:** `scenario`, `kind` (`end_to_end_input`), `status` (pass, fail or unverified), `game_version`, `commit`, `godot`, `seed`, `level`, `duration_s`, `checks` (expected, actual, pass), `inputs` (every action, mouse move and click, timed), `events` (every `heist_event`), `errors` (engine and script errors caught by a `Logger`), `notes`, `performance` (frames, avg, p95, worst ms) and `screenshots` (windowed runs).
@@ -69,7 +70,7 @@ Debug builds only (`OS.is_debug_build()`); a release export never creates it. It
 | Run | Covers | Pass line |
 |---|---|---|
 | `--host --dev-heist-run` | The original scripted heist | Prints the results |
-| `--host --dev-tools-run --level=bank\|jewelry\|casino\|depot` | Every tool and keyholder path per target | `[dev-tools] done: … =true, … =true` |
+| `--host --dev-tools-run --level=bank\|jewelry\|casino\|depot` | Every tool and keyholder path per target; on the bank also the drill's heat meter and jump-off, the safe by ear and the floor plug's charge | `[dev-tools] done: … =true, … =true` |
 | `--host --dev-assault-run` | The police assault (#226): waves from two entries, an escape from the van, a catch deep inside | `[dev-assault] done: escaped_near_van=true caught_deep=true` |
 | `--host --dev-job-run` | Every job of every target (#227): carried, frisked, cut, pulled | `[dev-job] done: 28/28 jobs completed` |
 | `--host --dev-stealth-run` | Takedown, tie, drag, phone, getaway; then the weapons | `done: silent=true tied=true line_cut=true alarm=false` |

@@ -21,7 +21,7 @@ extends Level
 ##
 ## Basement (storey -1), x -2..21, z -22..-10: the stairwell's foot, the
 ## safe-deposit annex under the vault (a grille), the hatch shaft up into the
-## vault (a thin plug to drill), a service corridor, and the boiler room under
+## vault (a concrete plug to blow), a service corridor, and the boiler room under
 ## the alley with the utility steps down from the alley shed (chained).
 ##
 ## Executive floor (storey 1): a mezzanine (public) round the hall's atrium,
@@ -45,12 +45,12 @@ const TOP := 2.0 * Storey.HEIGHT
 
 ## Job brief shown at staging (#47). Never names a tool: mapping it is the crew's job.
 const BRIEF: Array[String] = [
-	"VAULT — thermal-locked door",
+	"VAULT — thermal-locked door; what cuts it runs hot",
 	"OFFICE — keyed lock",
 	"CAMERAS — wired to the office panel",
 	"STAFF — one teller at the counter",
-	"UPSTAIRS — the manager's safe, the tape room",
-	"BASEMENT — deposit boxes under the vault",
+	"UPSTAIRS — the tape room; the manager's safe (its dial talks, if it's quiet)",
+	"BASEMENT — deposit boxes; a plug under the vault that wants a bang",
 ]
 
 const C_CARPET := Color(0.36, 0.22, 0.2)
@@ -320,9 +320,9 @@ func build_target() -> void:
 	FounderStatue.add_to(self)
 
 
-## Host: the vault's floor plug was drilled: the vault counts as open.
+## Host: the vault's floor plug was blown: the vault counts as open.
 func _on_heist_event(kind: String, data: Dictionary) -> void:
-	if kind == "wall_drilled" and data.get("wall", "") == "vault_floor" and is_inside_tree() and multiplayer.is_server():
+	if kind == "plug_blown" and data.get("wall", "") == "vault_floor" and is_inside_tree() and multiplayer.is_server():
 		heist.set("vault_open", true)
 
 
@@ -346,7 +346,7 @@ func _build_stairwell() -> void:
 	_add_railing(Vector3(-1.85, 0, -19.8), Vector3(-0.3, 0, -19.8))
 	_add_railing(Vector3(1.3, 0, -16.0), Vector3(1.3, 0, -19.8))
 	# The hatch: from the basement's service corridor up into the vault's
-	# north-west corner, behind a thin plug (drill). A railing keeps the vault's
+	# north-west corner, behind a concrete plug (the thermal charge). A railing keeps the vault's
 	# bags out of it.
 	_add_stairs("VaultHatchStairs", Vector3(HATCH_X, DOWN, -14.3), Vector3(HATCH_X, 0, -19.5), 1.4)
 	_add_railing(Vector3(4.6, 0, -14.3), Vector3(4.6, 0, -19.5))
@@ -373,7 +373,10 @@ func _build_basement() -> void:
 	_wall_x(-14, -2, -0.5, false, b)
 	_wall_z(3, -22, -14, false, b)
 	_wall_z(4.7, -22, -14, false, b)
-	_add_drill_wall("vault_floor", "VaultFloorPlug", Vector3(HATCH_X, b, -14), true, 1.4)
+	# The plug: thermal charge only (ChargePlug), a fuse and a bang.
+	_nav_block(Vector3(HATCH_X, b, -14), Vector2(1.4, WALL_T))
+	_add_scripted_obstacle(ChargePlug.new(), "vault_floor", "VaultFloorPlug", Vector3(HATCH_X, b + WALL_H / 2.0, -14),
+		Vector3(1.4, WALL_H, WALL_T), Color(0.55, 0.5, 0.46))
 	_wall_x(-14, 4.7, 7.95, false, b)
 	_wall_x(-14, 10.05, 13, false, b)
 	_wall_z(13, -22, -14, false, b)
@@ -618,7 +621,7 @@ func approaches() -> Array[Dictionary]:
 		{"id": "dock", "name": "Loading dock", "kind": "loud", "gates": ["dock_door", "vault"],
 			"path": [Vector3(0, 0, 3), Vector3(17.5, 0, 3), Vector3(17.5, 0, -12), Vector3(14, 0, -12), Vector3(8.5, 0, -12.5),
 				Vector3(8, 0, -17)]},
-		{"id": "utility", "name": "Utility steps and the vault floor", "kind": "quiet", "gates": ["utility_gate", "vault_floor"],
+		{"id": "utility", "name": "Utility steps and the vault floor", "kind": "loud", "gates": ["utility_gate", "vault_floor"],
 			"path": [Vector3(0, 0, 3), Vector3(17.5, 0, 3), Vector3(18.2, 0, -12.9), Vector3(20.075, 0, -13.0),
 				Vector3(20.075, 0, -14.0), Vector3(20.075, DOWN, -20.0), Vector3(20.075, DOWN, -21.0), Vector3(14, DOWN, -21.0),
 				Vector3(14, DOWN, -12.0), Vector3(HATCH_X, DOWN, -12.0), Vector3(HATCH_X, DOWN, -14.3), Vector3(HATCH_X, 0, -19.5),

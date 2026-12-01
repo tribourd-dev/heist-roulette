@@ -23,6 +23,9 @@ signal heist_event(kind: String, data: Dictionary)
 ## The host pressed E on the job board at staging: game.gd opens the JobPicker.
 ## Only ever emitted on the host's own machine (the host is the server).
 signal job_board_opened
+## Host: a noise at `point` that carries `radius` metres (every make_noise call,
+## alarm or not), for whoever is listening hard (SafeEar).
+signal noise_made(point: Vector3, radius: float)
 
 ## ASSAULT (#226): overtime after the police timer, last so saved numbers stay put.
 enum State { STAGING, CASING, ALARM, ESCAPED, FAILED, ASSAULT }
@@ -174,6 +177,8 @@ var _planning: Planning
 var _surprises: Surprises
 var _footsteps: Footsteps
 var _skill: SkillChecks
+var _drill_heat: DrillHeat
+var _safe_ear: SafeEar
 var _police: Police
 var _job: Job
 var _levers: SaboteurLevers
@@ -431,7 +436,18 @@ func get_skill_checks() -> SkillChecks:
 	return _skill
 
 
-## Host: the drill targets of this level (the vault, the safe, the trucks), for jams.
+## The drill's heat meter on the vault door and thin walls (DrillHeat).
+func get_drill_heat() -> DrillHeat:
+	return _drill_heat
+
+
+## Safes cracked by ear (SafeEar).
+func get_safe_ear() -> SafeEar:
+	return _safe_ear
+
+
+## Host: the drill targets that can jam (the trucks' locks; the vault door and
+## thin walls have the heat meter instead, and safes aren't drilled).
 ## None on layout seed 0 (tests, dev runs, --seed=0), in the tutorial warehouse,
 ## or in scripted dev runs: those must play the same every time.
 func drill_targets() -> Array[String]:
@@ -440,7 +456,7 @@ func drill_targets() -> Array[String]:
 		return out
 	for id: String in level.obstacles:
 		var o = level.obstacles[id]
-		if id == "vault" or o is Safe or o is ArmoredTruck:
+		if o is ArmoredTruck:
 			out.append(id)
 	return out
 
@@ -765,11 +781,9 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	if target == "vault":
 		if vault_open:
 			return {}
-		# The clean way in needs the drill (#43); the dirty way is the teller (teller.gd).
-		if carried_tool(peer) != "drill":
-			return {"prompt": "Needs a thermal drill", "time": 0.0, "info_only": true}
-		var crack := {"prompt": "Crack the vault", "time": VAULT_CRACK_TIME, "tool": "drill"}  # "tool": Loops plays it
-		return _skill.drill_offer("vault", crack) if _skill else crack
+		# The clean way in needs the drill (#43), and the drill runs hot (DrillHeat:
+		# a host-timed hold); the dirty way is the teller (teller.gd).
+		return _drill_heat.offer("vault", peer) if _drill_heat else {}
 	if target == "office_door":
 		if office_door_open:
 			return {}
@@ -946,6 +960,25 @@ func move_ok(sender: int) -> bool:
 	return not _move_watch.is_paused(sender)
 
 
+## Any peer -> host: I started / stopped holding E on a host-timed hold of
+## mine (the drill on the vault door: DrillHeat runs it).
+@rpc("any_peer", "call_local", "reliable")
+func request_action_start(kind: String, _target_id: int) -> void:
+	if multiplayer.is_server() and _drill_heat and kind.get_slice(":", 1) == "vault":
+		_drill_heat.start(_sender(), kind)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_action_end() -> void:
+	if multiplayer.is_server() and _drill_heat:
+		_drill_heat.stop(_sender())
+
+
+## What the HUD shows `peer` while that hold runs.
+func hold_status(peer: int) -> Dictionary:
+	return _drill_heat.hold_status(peer) if _drill_heat else {}
+
+
 @rpc("any_peer", "call_local", "reliable")
 func request_interact(target: String) -> void:
 	if not multiplayer.is_server():
@@ -967,11 +1000,10 @@ func request_interact(target: String) -> void:
 	elif target == "tier_sign":
 		set_difficulty(Difficulty.next_id(difficulty))
 	elif target == "vault":
-		if _skill and not _skill.drill_use("vault", sender, VAULT_CRACK_TIME):
-			return  # it jammed, or was just re-engaged
-		vault_open = true
-		print("[heist] vault cracked")
-		heist_event.emit("vault_cracked", {"by": sender})
+		# Players drill through DrillHeat's hold; only scripted actors (dev runs,
+		# tutorial bots) get here and through.
+		if _drill_heat:
+			_drill_heat.finish_scripted("vault", sender)
 	elif target == "office_door":
 		office_door_open = true
 		if carried_tool(sender) == "lockpicks":
@@ -1253,6 +1285,7 @@ func _draw_effects() -> void:
 ## Host: guards within `radius` of `point` come to look. `through_walls` false
 ## (footsteps): a wall between them muffles it.
 func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
+	noise_made.emit(point, radius)
 	if state != State.CASING:
 		return
 	for g in _guards:
@@ -1372,6 +1405,10 @@ func reset_state() -> void:
 		_footsteps.reset()
 	if _skill:
 		_skill.drills = {}
+	if _drill_heat:
+		_drill_heat.reset()
+	if _safe_ear:
+		_safe_ear.reset()
 	if _police:
 		_police.reset()
 	if _levers:
@@ -1878,6 +1915,15 @@ func _build_shared() -> void:
 	_skill.name = "SkillChecks"
 	_skill.heist = self
 	add_child(_skill)
+	# Tools with personality: the drill's heat meter, and safes cracked by ear.
+	_drill_heat = DrillHeat.new()
+	_drill_heat.name = "DrillHeat"
+	_drill_heat.heist = self
+	add_child(_drill_heat)
+	_safe_ear = SafeEar.new()
+	_safe_ear.name = "SafeEar"
+	_safe_ear.heist = self
+	add_child(_safe_ear)
 	# Reading the crowd while casing (Phase 6): civilians' temperaments.
 	var crowd := CrowdRead.new()
 	crowd.name = "CrowdRead"

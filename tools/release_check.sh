@@ -109,7 +109,7 @@ case "$build_name" in
 		runs+=("demo_refuses_casino|--level=casino --log --quit-after=6|level=bank")
 		;;
 	*)
-		runs+=("tools_jewelry|--dev-tools-run --level=jewelry --quit-after=$dev|safe opened by drill=true, by manager=true")
+		runs+=("tools_jewelry|--dev-tools-run --level=jewelry --quit-after=$dev|safe opened by ear=true, by manager=true")
 		runs+=("job|--dev-job-run --quit-after=$dev|\[dev-job\] done: ([1-9][0-9]*)/\1 jobs completed")
 		runs+=("loads_casino|--level=casino --log --quit-after=6|level=casino")
 		;;

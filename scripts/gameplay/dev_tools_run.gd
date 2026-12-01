@@ -5,15 +5,19 @@ extends Node
 ## like --dev-heist-run, so it checks the rules, not the movement:
 ##   1. lockpicks -> open the office door (quietly)
 ##   2. swap for the laptop at the van -> disable the cameras
-##   3. swap for the drill -> crack the vault
+##   3. swap for the drill -> the vault door, held like a careful player
+##      (DrillHeat: easing off before the red)
 ##   4. restart
 ##   5. grab the teller and walk her to the vault (guards parked: the grab trips
 ##      the alarm, and they'd catch the escort before the 20 s opening is done)
-## It ends with the vault open both ways.
+##   6. restart; the drill held through the red until it jumps off the door
+##   7. the manager's safe by ear: a noise masks a click, then three clicks
+##   8. the thermal charge on the vault's floor plug (relit if it fizzles)
+## It ends with the vault open both ways, and the three new rules seen.
 ##
 ## With --level=jewelry it runs the Jewelry Store instead: bolt cutters -> gate,
 ## glass cutter -> a case (and its bag to the van), lockpicks -> office, laptop ->
-## panel, drill -> safe, restart, the manager opens the safe, a smashed case.
+## panel, the safe by ear, restart, the manager opens the safe, a smashed case.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
@@ -49,8 +53,14 @@ func _run() -> void:
 	_say("1 lockpicks -> office door: open=%s" % _heist.office_door_open)
 	await _use_tool("laptop", "panel", _lp(Vector3(-8, 0.1, -20.5)))
 	_say("2 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
-	await _use_tool("drill", "vault", _lp(Vector3(8, 0.1, -12.8)))
-	_say("3 drill -> vault: vault_open=%s state=%s" % [_heist.vault_open, _state()])
+	# Guards parked: the antechamber guard would catch nine seconds of drilling
+	# (this run checks the tool rules, not the sneaking).
+	for g in _heist._guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	var took := await _drill_vault(true)
+	for g in _heist._guards:
+		g.process_mode = Node.PROCESS_MODE_INHERIT
+	_say("3 drill -> vault (eased off): vault_open=%s in %.1f s state=%s" % [_heist.vault_open, took, _state()])
 	var drilled: bool = _heist.vault_open
 
 	_heist.restart_heist()
@@ -61,7 +71,107 @@ func _run() -> void:
 
 	var by_teller := await _teller_route()
 	_say("5 teller -> vault: vault_open=%s state=%s alarm=%s" % [_heist.vault_open, _state(), _heist.alarm_reason])
-	_say("done: vault opened by drill=%s, by teller=%s" % [drilled, by_teller])
+
+	_heist.restart_heist()
+	await _wait(0.3)
+	_heist.start_heist()
+	for g in _heist._guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED  # the next three are loud on purpose
+	var heat: DrillHeat = _heist.get_drill_heat()
+	await _drill_vault(false, DrillHeat.RED / DrillHeat.HEAT_RATE + DrillHeat.RED_LIMIT + 1.0)
+	var kept: float = heat.jobs.get("vault", {}).get("p", 0.0)
+	var drill = _tool("drill")
+	await _wait(1.0)
+	var jumped: bool = drill.carried_by == 0 and kept > 0.0 and not _heist.vault_open
+	_say("6 drill held in the red: jumped=%s kept=%.1f s of %.1f, drill %.1f m away" % [
+		jumped, kept, DrillHeat.WORK, HeistScript._flat_dist(drill.global_position, _me.global_position)])
+
+	var ear_ok := await _safe_by_ear()
+	var plug_ok := await _blow_plug()
+	_say("done: vault opened by drill=%s, by teller=%s; jump-off=%s safe by ear=%s plug=%s" % [
+		drilled, by_teller, jumped, ear_ok, plug_ok])
+
+
+## Hold the drill on the vault door through DrillHeat's real hold. `careful`:
+## let go at 70% heat and wait for 30%. Returns the seconds it took (or `limit`).
+func _drill_vault(careful: bool, limit := 30.0) -> float:
+	var heat: DrillHeat = _heist.get_drill_heat()
+	if _heist.carried_item(1) != null:
+		_heist.request_drop()
+	var drill = _tool("drill")
+	await _teleport(Vector3(drill.global_position.x - 1.0, 0.1, drill.global_position.z))
+	_heist.request_interact("item:" + drill.name)
+	await _teleport(_lp(Vector3(8, 0.1, -12.8)))
+	var t := 0.0
+	var holding := false
+	while not _heist.vault_open and t < limit and drill.carried_by == 1:
+		var h: float = heat.jobs.get("vault", {}).get("h", 0.0)
+		if not holding and (not careful or h < 0.3):
+			_heist.request_action_start("drill:vault", 0)
+			holding = true
+		elif holding and careful and h >= 0.7:
+			_heist.request_action_end()
+			holding = false
+		await get_tree().physics_frame
+		t += 1.0 / Engine.physics_ticks_per_second
+	_heist.request_action_end()
+	return t
+
+
+## The manager's safe by ear (SafeEar): a noise first, to see it mask the click.
+func _safe_by_ear() -> bool:
+	var ear: SafeEar = _heist.get_safe_ear()
+	var safe: Safe = _heist.level.obstacles.safe
+	if _heist.carried_item(1) != null:
+		_heist.request_drop()
+	await _teleport(safe.global_position + Vector3(0, -0.5, 1.3))
+	safe.request_action_start("listen:safe", 0)
+	await _wait(0.5)
+	_heist.make_noise(safe.global_position + Vector3(2, 0, 2), 9.0)
+	await get_tree().physics_frame
+	var masked: bool = ear.safes.get("safe", {}).get("masked", false)
+	var t := 0.0
+	while not safe.open and t < 20.0:
+		if ear.safes.get("safe", {}).get("phase", "") == "click":
+			safe.request_knot(true)
+		await _wait(0.1)
+		t += 0.1
+	_say("7 ear -> safe: masked by a noise=%s open=%s in %.1f s" % [masked, safe.open, t])
+	return masked and safe.open
+
+
+## The thermal charge on the vault's floor plug (ChargePlug).
+func _blow_plug() -> bool:
+	var plug: ChargePlug = _heist.level.obstacles.vault_floor
+	if _heist.carried_item(1) != null:
+		_heist.request_drop()
+	var charge = _tool("thermal_charge")
+	await _teleport(Vector3(charge.global_position.x - 1.0, 0.1, charge.global_position.z))
+	_heist.request_interact("item:" + charge.name)
+	var at := plug.global_position + Vector3(0, -Level.WALL_H / 2.0 + 0.1, 1.2)
+	await _teleport(at)
+	_interact("vault_floor")
+	var lit: bool = plug.is_burning()
+	var relit := false
+	var t := 0.0
+	while not plug.open and t < 15.0:
+		if plug.fizzled:
+			await _teleport(at)
+			_interact("vault_floor")
+			relit = true
+		elif t > 0.5:
+			await _teleport(at + Vector3(6.0 * _sx(), 0, 0))  # back off, along the corridor
+		await _wait(0.1)
+		t += 0.1
+	_say("8 charge -> plug: lit=%s fizzled and relit=%s open=%s vault_open=%s" % [lit, relit, plug.open, _heist.vault_open])
+	return lit and plug.open and _heist.vault_open
+
+
+func _tool(id: String):
+	for t in _heist.get_tools():
+		if t.tool_id == id:
+			return t
+	return null
 
 
 ## Drop whatever is in hand, take `tool` from the van rack, stand at `stand`, use `target`.
@@ -229,8 +339,10 @@ func _run_jewelry() -> void:
 	_say("3 lockpicks -> office door: open=%s" % _heist.office_door_open)
 	await _use_tool("laptop", "panel", _lp(Vector3(3, 0.1, -16.5)))
 	_say("4 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
-	await _use_tool("drill", "safe", _lp(Vector3(8, 0.1, -15.8)))
-	_say("5 drill -> safe: open=%s state=%s" % [obstacles.safe.open, _state()])
+	_heist.request_drop()
+	await _teleport(_lp(Vector3(8, 0.1, -15.8)))
+	_interact("safe")  # scripted: the clicks are caught for us (SafeEar)
+	_say("5 ear -> safe: open=%s state=%s" % [obstacles.safe.open, _state()])
 	var drilled: bool = obstacles.safe.open
 
 	_heist.restart_heist()
@@ -248,7 +360,7 @@ func _run_jewelry() -> void:
 	await _teleport(_lp(Vector3(0, 0.1, -6.3)))
 	_interact("case:1")
 	_say("8 smash case: open=%s state=%s" % [obstacles["case:1"].open, _state()])
-	_say("done: safe opened by drill=%s, by manager=%s" % [drilled, by_manager])
+	_say("done: safe opened by ear=%s, by manager=%s" % [drilled, by_manager])
 
 
 ## Grab the keyholder from `stand`, walk `path`, hold until `is_open` says so.

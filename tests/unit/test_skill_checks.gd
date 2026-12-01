@@ -144,15 +144,6 @@ func test_no_jam_opens_straight_away() -> void:
 	assert_true(skill.drill_use("vault", 1))
 
 
-func test_the_vault_offer_and_request_follow_the_jam() -> void:
-	_jam("vault", 0.5)
-	for t in heist.get_tools():
-		if t.tool_id == "drill":
-			t.carried_by = multiplayer.get_unique_id()
-	var offer: Dictionary = heist.get_interaction("vault", multiplayer.get_unique_id())
-	assert_almost_eq(offer.time, HeistScript.VAULT_CRACK_TIME * 0.5, 0.001)
-
-
 func test_no_jams_on_seed_zero_or_in_training() -> void:
 	assert_eq(heist.layout_seed, 0)
 	assert_eq(heist.drill_targets(), [] as Array[String], "seed 0: tests and dev runs stay deterministic")
@@ -290,24 +281,13 @@ func test_a_stale_re_engage_cant_skip_the_rest() -> void:
 	assert_true(skill.drill_use("vault", 1, 6.0))
 
 
-func test_the_vault_request_jams_instead_of_opening() -> void:
-	_jam("vault", 0.5)
-	var me: Node3D = heist.get_player(multiplayer.get_unique_id())
-	me.global_position = Vector3(8, 0.1, -12.8)
-	for t in heist.get_tools():
-		if t.tool_id == "drill":
-			t.carried_by = multiplayer.get_unique_id()
-	watch_signals(heist)
-	heist.request_interact("vault")
-	assert_false(heist.vault_open, "jammed, still shut")
-	assert_true(skill.is_jammed("vault"))
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["drill_jammed", {"by": multiplayer.get_unique_id(), "target": "vault"}])
-
-
+## The vault door and safes left the jam list (tools with personality: the
+## drill's heat meter, and safes by ear; test_tools_personality.gd). Only the
+## trucks' locks jam now (test_depot.gd).
 func test_seeded_levels_list_their_drill_targets() -> void:
 	heist.reset_state()
 	heist.layout_seed = 4821
-	assert_true("vault" in heist.drill_targets(), "bank: the vault")
+	assert_false("vault" in heist.drill_targets(), "bank: the vault door has the heat meter instead")
 	heist.level_id = "training"
 	assert_eq(heist.drill_targets(), [] as Array[String], "training: none")
 
