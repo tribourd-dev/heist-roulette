@@ -3895,9 +3895,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "(host: hold E for the next job)"
-#~ msgstr "（房主：按住 E 切换下一单）"
-
-#~ msgid "Next job: %s"
-#~ msgstr "下一单：%s"

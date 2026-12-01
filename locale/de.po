@@ -3895,9 +3895,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "(host: hold E for the next job)"
-#~ msgstr "(Host: E halten für den nächsten Job)"
-
-#~ msgid "Next job: %s"
-#~ msgstr "Nächster Job: %s"
