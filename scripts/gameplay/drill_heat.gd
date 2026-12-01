@@ -369,7 +369,7 @@ func _shake(peer: int, amount: float) -> void:
 	var p: Node = heist.get_player(peer)
 	var feel := p.get_node_or_null("CameraFeel") as CameraFeel if p != null else null
 	if feel != null:
-		feel.shake = maxf(feel.shake, amount)
+		feel.drill_shake = maxf(feel.drill_shake, amount)
 
 
 func _sparks(target: String, by: int) -> void:

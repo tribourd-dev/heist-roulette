@@ -50,7 +50,7 @@ var _shake := 0.0
 var _shake_t := 0.0
 ## A shaking view (a bucking drill, a bang): set it to 0..1 (more lasts
 ## longer); it dies away by itself. Scaled by camera_motion like the rest.
-var shake := 0.0
+var drill_shake := 0.0
 const SHAKE_POS := 0.02  # metres
 const DRILL_SHAKE_DEG := 1.2
 const SHAKE_FADE := 4.0  # per second
@@ -139,10 +139,10 @@ func step(delta: float, horizontal_speed: float, vertical_speed: float, on_floor
 	_shake = _shake * exp(-SHAKE_RECOVER * delta) if _shake > 0.002 else 0.0
 	_shake_t = fmod(_shake_t + delta, TAU)
 	camera.rotation.z = deg_to_rad(shake_roll(_shake, _shake_t) * motion)
-	var s := minf(shake, 1.0) * motion  # tools with personality: a bucking drill, a bang
+	var s := minf(drill_shake, 1.0) * motion  # tools with personality: a bucking drill, a bang
 	camera.rotation.z += deg_to_rad(DRILL_SHAKE_DEG * s * randf_range(-1.0, 1.0))
 	camera.position += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * SHAKE_POS * s
-	shake = move_toward(shake, 0.0, SHAKE_FADE * delta)
+	drill_shake = move_toward(drill_shake, 0.0, SHAKE_FADE * delta)
 
 
 ## The current camera offset (tests and the overlay).

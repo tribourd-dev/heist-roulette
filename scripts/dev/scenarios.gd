@@ -1247,7 +1247,7 @@ static func _hot_drill(r: ScenarioRunner) -> void:
 	var in_red := await r.wait_for(func() -> bool: return me.interact_prompt.contains("bucking"), 6.0)
 	r.check("in the red the prompt says to ease off", true, in_red)
 	var feel := me.get_node_or_null("CameraFeel") as CameraFeel
-	r.check("and the view shakes", true, feel != null and feel.shake > 0.0)
+	r.check("and the view shakes", true, feel != null and feel.drill_shake > 0.0)
 	await r.shot("drill_red")
 	var jumped := await r.wait_for(func() -> bool: return h.carried_tool(id) == "", 4.0)
 	r.check("held in the red it jumps out of your hands", true, jumped)

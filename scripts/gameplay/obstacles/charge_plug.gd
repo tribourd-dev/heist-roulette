@@ -188,7 +188,7 @@ func _shake_nearby() -> void:
 	var p: Node3D = heist.get_player(multiplayer.get_unique_id()) if heist != null else null
 	var feel := p.get_node_or_null("CameraFeel") as CameraFeel if p != null else null
 	if feel != null and p.global_position.distance_to(global_position) <= SHAKE_RANGE:
-		feel.shake = 2.0  # half a second of it
+		feel.drill_shake = 2.0  # half a second of it
 
 
 ## The box's thin side (the wall's thickness) and the direction it runs.
