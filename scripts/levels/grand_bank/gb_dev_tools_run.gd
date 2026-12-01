@@ -93,11 +93,11 @@ static func run(r: DevToolsRun) -> void:
 	# The car bay: open the hoist's door and the roller door, wheel it to the van.
 	await r._teleport(r._lp(Vector3(20, 0.1, -39)))
 	r._interact("hoist_gate")
-	await r._teleport(r._lp(Vector3(26, 0.1, -32)))
+	await r._teleport(r._lp(Vector3(20.5, 0.1, -37.25)))  # stage 2b: the roller door is in the notch
 	r._interact("roller_door")
 	await r._teleport(r._lp(Vector3(18.6, 0.1, -39)))
 	cart.request_interact("hand_truck")
-	for p in [Vector3(22, 0, -39), Vector3(24, 0, -33), Vector3(32, 0, -32), Vector3(33, 0, 2), Vector3(3, 0, 5), Vector3(0, 0, 5)]:
+	for p in [Vector3(21, 0, -37.25), Vector3(24, 0, -37.25), Vector3(34, 0, -37.25), Vector3(34, 0, 2), Vector3(3, 0, 5), Vector3(0, 0, 5)]:
 		await _walk(r, r._lp(p), 3.9)
 	await r._wait(0.3)
 	var secured: int = h.get_bags().filter(func(b) -> bool: return b.secured).size()

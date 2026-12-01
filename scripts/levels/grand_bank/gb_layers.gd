@@ -51,7 +51,7 @@ const DUMBWAITER := Vector3(-19.5, 0, -43.5)
 const CLOCK_FACES: Array[Vector3] = [
 	Vector3(0, 3.0, -19.6), Vector3(-6, ONE + 2.6, -23.7), Vector3(4, B1 + 2.6, -36.3), Vector3(-6, B1 + 2.6, -47.7),
 	Vector3(4, B2 + 2.6, -47.7), Vector3(-6, B2 + 2.6, -36.3), Vector3(0, B2 + 2.6, -31.7), Vector3(0, ONE + 2.6, -47.7),
-	Vector3(20, B1 + 2.6, -23.7), Vector3(-22, 2.6, -47.7),
+	Vector3(20, B1 + 2.6, -23.7), Vector3(-17, 2.6, -47.7),
 ]
 
 
@@ -118,9 +118,9 @@ static func _staff_line(lvl: GrandBankLevel) -> void:
 	# The janitor's vent (a design call, stage 2): a floor-level duct from the
 	# loans hall (public) under the west corridor's wall: the janitor's cart
 	# hides its grate. GrandBankRooms.DOORS has its gap.
-	lvl._add_vent("JanitorVent", Vector3(-14, 0, -23.4), Vector3(-14, 0, -24.6))
-	lvl._add_vent_grate("janitor_vent", "JanitorVentGrate", Vector3(-14, 0, -23.4), true)
-	lvl._add_prop("JanitorCart", Vector3(-15.6, 0, -22.9), Vector3(0.6, 1.0, 1.0), Color(0.2, 0.45, 0.6))
+	lvl._add_vent("JanitorVent", Vector3(-13, 0, -23.4), Vector3(-13, 0, -24.6))  # stage 2b: 1 m east, off Pigeon Court
+	lvl._add_vent_grate("janitor_vent", "JanitorVentGrate", Vector3(-13, 0, -23.4), true)
+	lvl._add_prop("JanitorCart", Vector3(-12.55, 0, -19.6), Vector3(0.6, 1.0, 1.0), Color(0.2, 0.45, 0.6))
 	# The head teller (a stand-in keyholder): walk her to the east teller gate
 	# and she opens it (teller.gd; grabbing her trips the alarm, as on the bank).
 	var t: Teller = load("res://scripts/gameplay/teller.gd").new()
@@ -355,9 +355,10 @@ static func _keys(lvl: GrandBankLevel) -> void:
 	_key(lvl, "key_clerk", "clerk_key", Vector3(27.7, B1 + 1.4, -30))
 	if lvl.vault_door.lock == "keys":
 		# A stand-in until stage 3's president carries his: a spare in his desk.
-		_key(lvl, "key_president", "president_key", Vector3(15.2, TWO + 0.95, -20))
+		_key(lvl, "key_president", "president_key", Vector3(15.2, TWO + 0.95, -14.5))
 		# The cabinet's: the armoury's key cabinet, or the company secretary's office.
-		var cabinet := Vector3(27.7, ONE + 1.4, -28) if lvl.choice("second_key", 2) == 0 else Vector3(-7.7, TWO + 1.4, -42)
+		# (Stage 2b moved the armoury into the notch's corner: its key cabinet is on the notch's wall.)
+		var cabinet := Vector3(21.6, ONE + 1.4, -37) if lvl.choice("second_key", 2) == 0 else Vector3(-7.7, TWO + 1.4, -42)
 		_key(lvl, "key_cabinet", "cabinet_key", cabinet)
 
 

@@ -858,6 +858,12 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
   - **Draw calls:** nothing culls through floors yet, so stage 2's meshes are hidden on storeys the camera can't see into (`GBStoreyCull`) and drawn within 36 m (loot within 28 m, without shadows). Stage 3's district visibility replaces this.
   - **Waiting on stage 3:** the branch manager (the day gate, the combination), the staff who swing doors open and carry badges, the booth guard, the president (his key, the signet stamp off him), the vault clerk, the guards' reaction to the master clock, closing time's crowd and night guards. Each one's rule has its hook and a test with a stand-in.
 
+### Stage 2b: the silhouette (#373)
+
+- **Build:** the addendum [`2026-12-01-grand-bank-silhouette.md`](2026-12-01-grand-bank-silhouette.md): the outline (G, 1, 2), the courts and the yard, the round rotunda, the pavilion, the domes, the walkable humps, the screen wall and the colonnade; the moved ways in.
+- **Accept:** its section 8.
+- **Result (2026-12-01):** built, bolder than the addendum (69.5 % of the outline axis-aligned, not 79.4 %). Its section 11 has the outline, the design calls, what was left out, and the QA fixes; `docs/PERFORMANCE.md`, "Grand Bank stage 2b", has the numbers.
+
 ### Stage 3: population, patrols and the alarm
 
 - **Build:** guards, staff, customers, cameras, keyholders; cross-storey patrols; shift change; NPC sleep on rails; district visibility and network relevance; police entries, waves and the cap; the false-alarm desk; civilians evacuating; crew-size scaling.

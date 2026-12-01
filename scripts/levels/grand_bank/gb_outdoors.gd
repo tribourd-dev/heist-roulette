@@ -6,6 +6,10 @@ extends RefCounted
 ## option 0); the fire escape up the east lane past the control room's door
 ## and window to the east terrace (link 20); and the subway kiosk's shelter
 ## over the tunnel's stairs. Their gates are GBWaysIn's.
+##
+## Stage 2b (#373): the Bullion Yard outside the angled side (a 2.4 m railing on
+## the old block line, a carriage gateway from the east lane), the fire escape's
+## gangway across the yard to the angled parapet, and the courts' clutter.
 
 const C_SCAFFOLD := Color(0.5, 0.45, 0.32)
 const C_IRON := Color(0.22, 0.24, 0.26)
@@ -30,6 +34,13 @@ const ESCAPE_TOP := Rect2(28.15, -30.5, 4.35, 2)  # at 7.4
 ## Neighbouring buildings: blank walls two storeys high on the lanes' far sides,
 ## running on across the street to the ground's south edge, so the map is closed.
 const NEIGHBOURS := [Rect2(-34.3, -54.3, 0.3, 74.3), Rect2(36, -54.3, 0.3, 74.3), Rect2(-34.3, -54.3, 70.6, 0.3)]
+## The Bullion Yard's railing (stage 2b): on the old block line, 2.4 m (out of a
+## jump's reach), with the carriage gateway at z -39..-33.
+const YARD_RAIL_H := 2.4
+const YARD_RAILS := [[Vector3(28, 0, -21), Vector3(28, 0, -33)], [Vector3(28, 0, -39), Vector3(28, 0, -48)],
+	[Vector3(28, 0, -48), Vector3(19.3, 0, -48)]]
+## The gangway from the fire escape's top landing to the gap in the angled parapet (at 7.4).
+const GANGWAY := Rect2(24.9, -30.4, 3.25, 1.8)
 
 
 static func build(lvl: Level) -> void:
@@ -44,6 +55,8 @@ static func build(lvl: Level) -> void:
 	_scaffolding(lvl, body)
 	_fire_escape(lvl, body)
 	_kiosk(lvl)
+	_yard(lvl, body)
+	_courts(lvl)
 
 
 static func _scaffolding(lvl: Level, body: StaticBody3D) -> void:
@@ -85,6 +98,33 @@ static func _fire_escape(lvl: Level, body: StaticBody3D) -> void:
 	_rail(lvl, body, 2, "x", t.position.y, Vector2(t.position.x, t.end.x))
 	_rail(lvl, body, 2, "x", t.end.y, Vector2(t.position.x, f.x))
 	_rail(lvl, body, 2, "x", t.end.y, Vector2(f.y, t.end.x))
+
+
+## The Bullion Yard's railing, and the gangway over it at the terraces' height.
+static func _yard(lvl: Level, body: StaticBody3D) -> void:
+	GBShell._k = 0
+	for r: Array in YARD_RAILS:
+		Arch.fence(lvl, r[0], r[1], YARD_RAIL_H, C_IRON).set_meta("storey", 0)
+	# The gateway's piers.
+	for z in [-33.0, -39.0]:
+		GBShell.add_box(lvl, body, Vector3(28, 1.4, z), Vector3(0.6, 2.8, 0.6), Level.C_WALL)
+	var g := GANGWAY
+	_landing(lvl, body, g, 2, C_IRON)
+	_rail(lvl, body, 2, "x", g.position.y, Vector2(g.position.x + 0.6, g.end.x))
+	_rail(lvl, body, 2, "x", g.end.y, Vector2(g.position.x + 0.6, g.end.x))
+
+
+## The courts' clutter (placeholders): Pigeon Court's lean-to loft and bins,
+## Staff Court's smokers' bench, bike rack and drinks machine. Solid: you hide
+## behind them.
+static func _courts(lvl: Level) -> void:
+	GBShell._k = 0
+	for b: Array in [["PigeonLoft", Vector3(-15.2, 1.0, -19.1), Vector3(1.6, 2.0, 1.4), Color(0.45, 0.36, 0.26)],
+			["CourtBins", Vector3(-19.3, 0.6, -23.0), Vector3(1.2, 1.2, 0.9), Color(0.2, 0.3, 0.22)],
+			["SmokersBench", Vector3(17.0, 0.25, -21.0), Vector3(0.5, 0.5, 1.8), Color(0.42, 0.28, 0.16)],
+			["BikeRack", Vector3(21.3, 0.5, -22.6), Vector3(0.9, 1.0, 1.6), Color(0.3, 0.32, 0.34)],
+			["DrinksMachine", Vector3(21.3, 0.95, -19.0), Vector3(0.8, 1.9, 0.8), Color(0.7, 0.15, 0.12)]]:
+		lvl._box(lvl._nav, b[0], b[1], b[2], b[3])
 
 
 ## The subway kiosk: a little roof on posts over the tunnel's stair (the hole

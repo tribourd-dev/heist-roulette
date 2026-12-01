@@ -81,7 +81,7 @@ func test_shut_gates_block_their_way_in() -> void:
 
 
 ## The doors in the street front that anyone may use (spec: public).
-const PUBLIC_DOORS: Array[Vector2] = [Vector2(0, 0), Vector2(-6.5, 0), Vector2(6.5, 0), Vector2(-22, 0), Vector2(-14, 0), Vector2(20, 0)]
+const PUBLIC_DOORS: Array[Vector2] = [Vector2(0, 0), Vector2(-6.5, 0), Vector2(6.5, 0), Vector2(-20.1, -0.72), Vector2(-14, 0), Vector2(20, 0)]
 
 
 func test_every_door_to_the_outside_is_public_or_gated() -> void:
@@ -95,8 +95,8 @@ func test_every_door_to_the_outside_is_public_or_gated() -> void:
 	for d: Array in GrandBankRooms.DOORS:
 		var k := int(d[0])
 		var opts := GrandBankRooms.door_options(d)
-		if opts.get("link", false) or opts.has("sill"):
-			continue  # a ladder's or a stair's top; a window you can only drop out of
+		if opts.get("link", false) or opts.has("sill") or opts.get("low_rail", false) or opts.get("plank", false):
+			continue  # a ladder's or a stair's top; a window you can only drop out of; a drop into a court; the plank
 		var n := Vector2(0, 0.6) if d[4] == "x" else Vector2(0.6, 0)
 		var outside := false
 		for s in [-1.0, 1.0]:
@@ -130,7 +130,8 @@ func test_climbs_are_on_real_ladders() -> void:
 func test_gates_and_shortcuts_are_built() -> void:
 	var lvl := _build(1)
 	for id in ["escape_door", "president_door", "booth_door", "lift_door_0", "lift_door_1", "lift_door_2", "lmr_hatch",
-			"dome_hatch", "laundry_vent", "cart_hatch", "skylight_ctl", "skylight_ren"]:
+			"lantern_brd", "lantern_lng", "mail_back_door", "pigeon_window", "clink_window", "control_balcony_door",
+			"terrace_door_front_w", "terrace_door_front_e", "terrace_door_gal_w", "terrace_door_gal_e", "laundry_vent", "cart_hatch", "skylight_ctl", "skylight_ren"]:
 		assert_true(lvl.obstacles.has(id), "%s is built" % id)
 	for id in ["escape_window", "terrace_door_board", "terrace_door_dining", "terrace_door_vp"]:
 		assert_true(lvl.obstacles[id] is GlassDoor, "%s is glass in a wall: heard on its own floor" % id)
