@@ -38,17 +38,17 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 
 ## Grand Bank stage 2b (2026-12-01): the silhouette, not a box (#373)
 
-Stage 2 plus the new outline, the thick angled and curved walls, the courts, the rotunda, the domes, the pavilion, the colonnade, the screen wall, the humps, the roof clutter, 21 columns in one MultiMesh, 1 spot and 3 omni lights (no shadows).
+Measured at `ba4e77d` (windowed) and at the final commit (headless). Stage 2 plus the new outline, the thick angled and curved walls, the courts, the rotunda, the domes, the pavilion, the colonnade, the screen wall, the humps, the roof clutter, 21 columns in one MultiMesh, 1 spot and 3 omni lights (no shadows).
 - **Method:** the same machine as stage 2, with headless `--dev-walk-run`. Windowed runs are 1600 × 900, vsync on, `--perf=8` at fixed free cameras, using a local-only camera hack (`SHOT_CAM`, not committed).
 - **The 1 % low:** every windowed run has one slow frame (78–108 ms) about 1 s in, when the hack moves the camera and new materials are first drawn. The 1 % low column includes it.
 
 | Measure | Stage 2b | Stage 2 | Limit |
 |---|---|---|---|
-| Navmesh bake | **146 ms** (6 ms parse + 60 zones, slowest 9 ms), 55 regions, 2,219 polygons | 106 ms | 5 s |
+| Navmesh bake | **149 ms** (6 ms parse + 60 zones, slowest 10 ms), 55 regions, 2,289 polygons | 106 ms | 5 s |
 | Storey pairs a guard paths between | **15/15**, seeds 0 and 1 | 15/15 | all |
-| Nodes | **3,301** in the level, 4,011 in the tree, headless | 2,495 / 3,204 | 4,500 |
-| Level build | **367 ms** (seed 0), 306 ms (seed 1), bake included | 239 ms | 2 s |
-| Memory (static, headless) | 161–162 MB | 153–157 MB | 400 MB |
+| Nodes | **3,381** in the level, 4,091 in the tree, headless | 2,495 / 3,204 | 4,500 |
+| Level build | **425 ms** (seed 0), 367 ms (seed 1), bake included | 239 ms | 2 s |
+| Memory (static, headless) | 162 MB | 153–157 MB | 400 MB |
 | Draw calls, the worst viewpoint found | **1,068**, the street from (10, 1.7, 16). The hall 1,039; the street from (14, 1.7, 18) 1,032; the corner 994; the east lane 908; the roofscape 872; the archives looking north 795; the courts 725; the yard 663; the bridge looking north 651; the archives looking north-east 635; the plank 579; the rotunda (B2) 515; the deck by the drum 506; the vault 405; the trading floor 397; the bridge looking down 281 | 1,072 | 1,100 |
 | Frame, vsync on | **16.7–17.0 ms avg, p95 16.7 ms** at all 18 viewpoints. The 1 % low is 55–60, and 36 at the roofscape and the plank (that hitch) | 16.67 ms | 60 fps |
 
