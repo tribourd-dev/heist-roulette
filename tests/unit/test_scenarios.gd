@@ -97,3 +97,17 @@ func test_overlay_flags_a_stuck_npc() -> void:
 	o._last_pos[g] = [g.global_position, 0.5]
 	assert_false(o.is_stuck(g))
 	o.queue_free()
+
+
+## #344: the jewellers' "pocket money" check is the payout rule, not a fixed $1,000
+## that a slow run or another layout's longer heist went past.
+func test_pocket_money_cap_bounds_a_lone_short_escape() -> void:
+	var scen = Scenarios
+	for line: int in [2000, 4000, 6000]:
+		for secs: float in [21.3, 60.0, 111.2, 300.0]:
+			var ctx := {"state": Progression.STATE_ESCAPED, "cash": line - 100, "escaped_ids": [1],
+				"crew_ids": [1], "job_exists": true, "job_done": false, "haul_ok": false, "heist_seconds": secs}
+			var total: int = Progression.payout(1, ctx).total
+			assert_lte(total, scen.pocket_money_cap(line, secs), "line %d, %.0f s" % [line, secs])
+	assert_eq(scen.pocket_money_cap(4000, 21.3), 1000 + 88, "a quarter of the line plus the pro-rated finish")
+	assert_gt(scen.pocket_money_cap(4000, 111.2), 1000, "a long run may pass $1,000 and still be pocket money")

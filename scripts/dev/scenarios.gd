@@ -660,6 +660,13 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 ## A whole heist, loud: break the office door, grab a cash drawer, sprint to the
 ## van (guards chase at 4 m/s, a sprint is 7 m/s, a drawer is light), escape,
 ## then Play again.
+## Pure (#344): the most a lone escape short of the score line can pay: the
+## short quarter of the score line plus the finish line pro-rated by time.
+static func pocket_money_cap(score_line: int, heist_seconds: float) -> int:
+	return int(score_line * Progression.SHORT_SHARE * Progression.JOB_MISSED_SHARE) \
+		+ int(Progression.JOB_DONE * Progression.time_scale(heist_seconds))
+
+
 ## A whole heist at the jewellers, quietly: pick it on the job board, bolt
 ## cutters on the gate, the glass cutter on a case, the jewels to the van, escape.
 static func _jewelry_heist(r: ScenarioRunner) -> void:
@@ -732,6 +739,7 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	r.check("jewels secured at the van (cash > 0)", true, secured)
 	r.note("alarm: %s (%s)" % [h.is_alarm(), h.alarm_reason])
 	var pay := watch_payout(r)
+	var line_now: int = h.score_line()  # before the van leaves with the bags
 	# Loud balance: the alarm flooded the engine, so the van can't leave yet.
 	await r.aim_at(Vector3(0, 1.2, 7.5))
 	await r.frames(3)
@@ -772,8 +780,12 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 		for l in pay[0].lines:
 			lines.append("%s %d" % [I18n.show(str(l[0])), int(l[1])])
 		r.note("payout: $%d, +%d XP: %s" % [pay[0].total, pay[0].xp, ", ".join(lines)])
-		# Out short of the score line, solo, in under two minutes: pocket money.
-		r.check("a lone smash-and-grab pays pocket money (short, quick)", "<1000", pay[0].total, pay[0].total < 1000)
+		# Out short of the score line, solo: pocket money, at most a quarter of the
+		# score line plus the finish line pro-rated by time (#344: a fixed $1,000
+		# failed when a slow run or another layout stretched the heist).
+		var most := pocket_money_cap(line_now, h.heist_seconds)
+		r.check("a lone smash-and-grab pays pocket money (short, quick)", "<=%d" % most, pay[0].total,
+			not h.haul_ok() and pay[0].total <= most)
 	await r.wait(1.0)
 	await r.shot("results")
 	await _play_again(r)
