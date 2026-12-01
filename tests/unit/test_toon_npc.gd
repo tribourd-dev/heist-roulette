@@ -6,6 +6,7 @@ extends GutTest
 
 ## Every pose the NPC scripts ask for (guard, civilian, teller pose_for and
 ## Civilian.ACTIVITIES), plus the roles' idles.
+const GuardScript := preload("res://scripts/gameplay/guard.gd")
 const NPC_POSES: Array[String] = ["tied", "hands_up", "out", "talk", "work", "shocked", "cower", "phone",
 	"coffee", "no", "arms_folded", "lean", "interact"]
 
@@ -21,7 +22,7 @@ func test_every_npc_pose_has_a_toon_pose() -> void:
 	for p in NPC_POSES:
 		var tp := ToonNpc.toon_pose(p)
 		assert_ne(tp, "", p)
-		assert_false(ToonBody.pose_targets(tp, 0.5).is_empty(), p)
+		assert_true(tp in ToonBody.POSE_NAMES, p)
 	assert_eq(ToonNpc.toon_pose("out"), "ko", "out cold: the crew's knock-out pose")
 
 
@@ -124,3 +125,33 @@ func test_no_collision() -> void:
 	var g := _npc("guard")
 	for n in g.find_children("*", "", true, false):
 		assert_false(n is CollisionObject3D or n is CollisionShape3D, str(n))
+
+
+func test_npcs_walk_and_run_at_their_own_speeds() -> void:
+	var pose_at := func(spd: float) -> String: return ToonBody.pose_for({"npc_pose": "", "speed": spd, "run_at": ToonNpc.NPC_RUN_AT})
+	assert_eq(pose_at.call(Civilian.WALK_SPEED), "walk", "a wandering civilian walks")
+	assert_eq(pose_at.call(Civilian.RUN_SPEED), "run", "a civilian running for help runs (4 m/s)")
+	assert_eq(pose_at.call(GuardScript.WALK_SPEED), "walk", "a patrolling guard walks")
+	assert_eq(pose_at.call(GuardScript.INVESTIGATE_SPEED), "run", "a guard going to look hurries")
+	assert_eq(pose_at.call(GuardScript.CHASE_SPEED), "run", "a chasing guard runs")
+
+
+func test_every_npc_pose_is_a_known_toon_pose() -> void:
+	for p in NPC_POSES:
+		assert_true(ToonNpc.toon_pose(p) in ToonBody.POSE_NAMES, p)
+
+
+func test_npcs_wear_no_mask() -> void:
+	var c := _npc("civilian")
+	assert_null(c.mask_node(), "no hidden locker mask built for an NPC")
+
+
+func test_a_knocked_out_npc_squashes() -> void:
+	var g := _npc("guard")
+	await wait_process_frames(2)
+	g.set_pose("out")
+	var peak := 0.0
+	for i in 8:
+		await wait_process_frames(1)
+		peak = maxf(peak, absf(g.juice()))
+	assert_gt(peak, 0.03, "hit: a squash, like the crew")

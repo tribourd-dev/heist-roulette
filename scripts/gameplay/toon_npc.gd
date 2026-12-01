@@ -11,6 +11,10 @@ extends ToonBody
 ## measures how fast the NPC really moves. Headless builds no meshes (the
 ## capsule stays); the pose logic still runs.
 
+## Above this speed (m/s) an NPC runs: a civilian running for help (4.0), a
+## guard going to look (3.0) or giving chase (#333 review: the crew's 4.2 made
+## them walk).
+const NPC_RUN_AT := 2.8
 ## NpcBody pose names -> ToonBody pose names (most are the same).
 const POSE_MAP := {"out": "ko"}
 ## The roles' looks: body, belt, idle pose, cap (alpha 0 = none), badge.
@@ -40,6 +44,7 @@ var _last_p := Vector3.INF
 static func for_role(r: String, seed_name: String, color := Color(0.55, 0.55, 0.6)) -> ToonNpc:
 	var b := ToonNpc.new()
 	b.name = "NpcBody"
+	b.wear_mask = false
 	b.role = r if ROLES.has(r) else "civilian"
 	b._seed = absi(hash(seed_name))
 	b._color = color
@@ -92,7 +97,8 @@ func _process(delta: float) -> void:
 		var flat := Vector2(gp.x - _last_p.x, gp.z - _last_p.z).length() / delta
 		speed = lerpf(speed, flat, clampf(delta * 8.0, 0.0, 1.0))
 	_last_p = gp
-	apply_state({"npc_pose": toon_pose(_npc_pose), "speed": speed, "idle_pose": ROLES[role].idle}, delta)
+	apply_state({"npc_pose": toon_pose(_npc_pose), "speed": speed, "idle_pose": ROLES[role].idle,
+		"run_at": NPC_RUN_AT, "knocked_out": _npc_pose == "out"}, delta)
 	if _torch != null:
 		_torch.visible = current_pose() in ["torch", "walk", "run", "talk"]
 

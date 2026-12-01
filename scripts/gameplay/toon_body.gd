@@ -12,6 +12,14 @@ extends Node3D
 ## Headless builds no meshes unless force_build is set; the pose maths still runs.
 
 const PARTS: Array[String] = ["body", "head", "mitt_l", "mitt_r", "foot_l", "foot_r"]
+## Every pose pose_targets() knows (anything else stands idle).
+const POSE_NAMES: Array[String] = ["idle", "walk", "run", "crouch", "crouch_walk", "carry", "aim", "punch",
+	"hands_up", "grabbed", "stagger", "tied", "ko", "dragged", "talk", "work", "shocked", "cower", "phone",
+	"coffee", "no", "arms_folded", "lean", "interact", "torch", "pistol"]
+## Real speeds the walk and run cycles are drawn for: faster or slower movement
+## speeds the stride up or down so the feet don't skate.
+const WALK_REF := 1.6
+const RUN_REF := 5.0
 const PUNCH_TIME := 0.35
 const WALK_AT := 0.4
 const RUN_AT := 4.2
@@ -36,6 +44,9 @@ var _punch_t := -1.0  # seconds into a local punch swing; < 0 = none
 var _punch_right := true
 var _pose := "idle"
 var _look: Array = []  # the last set_look() arguments
+var _gait_t := 0.0  # walk/run cycle time, advanced with the real speed
+## Build and show the locker mask (crew); NPCs wear none (#333).
+var wear_mask := true
 var _stars: Node3D
 ## Squash-and-stretch (#332): + squashes (wider, lower), - stretches; decays to 0.
 var _juice := 0.0
@@ -52,7 +63,7 @@ static func pose_for(s: Dictionary) -> String:
 		if np != "":
 			return np
 		var spd: float = s.get("speed", 0.0)
-		if spd >= RUN_AT:
+		if spd >= float(s.get("run_at", RUN_AT)):
 			return "run"
 		if spd >= WALK_AT:
 			return "walk"
@@ -444,6 +455,8 @@ func set_look(outfit: Dictionary, player_color: Color, mask_look: Dictionary) ->
 	_body_mat.emission_energy_multiplier = outfit.get("glow", 0.0)
 	_belt_mat.albedo_color = player_color
 	_mitt_mat.albedo_color = (_body_mat.albedo_color as Color).lightened(0.55)
+	if not wear_mask:
+		return
 	if _mask == null:
 		_mask = MeshInstance3D.new()
 		_mask.name = "Mask"
@@ -467,6 +480,9 @@ func current_pose() -> String:
 ## Picks the pose for `s` and eases every part toward it.
 func apply_state(s: Dictionary, delta: float) -> void:
 	_t += delta
+	var spd: float = s.get("speed", 0.0)
+	var ref := RUN_REF if spd >= float(s.get("run_at", RUN_AT)) else WALK_REF
+	_gait_t += delta * clampf(spd / ref, 0.6, 2.2)
 	var st := s
 	if _punch_t >= 0.0:
 		_punch_t += delta
@@ -495,6 +511,8 @@ func apply_state(s: Dictionary, delta: float) -> void:
 	var t := _t
 	if _pose == "punch":
 		t = maxf(_punch_t, 0.0) + (0.0 if _punch_right else 10.0)
+	elif _pose in ["walk", "run", "crouch_walk"]:
+		t = _gait_t
 	var tg := pose_targets(_pose, t)
 	var k := 1.0 - exp(-EASE * delta)
 	if _pose == "punch":

@@ -883,7 +883,7 @@ static func _temperament_tells(r: ScenarioRunner) -> void:
 	r.check("no tell turned what anyone sees (their facing)", false, facing_moved)
 
 
-## NPC life: rigged bodies, chatting NPCs up, NPC-to-NPC chats (NpcBody, NpcTalk).
+## NPC life: cartoon bodies (ToonNpc), chatting NPCs up, NPC-to-NPC chats (NpcTalk).
 static func _npc_life(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
 		return
@@ -896,7 +896,7 @@ static func _npc_life(r: ScenarioRunner) -> void:
 		if n.npc_body != null and n.npc_body.is_built():
 			built += 1
 	if windowed:
-		r.check("every guard and civilian has a rigged body", h.get_guards().size() + h.get_civilians().size(), built)
+		r.check("every guard and civilian has a cartoon body", h.get_guards().size() + h.get_civilians().size(), built)
 	else:
 		r.note("headless: no models built (by design); poses still run")
 	await r.walk_to(Vector3(0, 0, -1.5), [Vector3(0, 0, 3)], 0.5)
