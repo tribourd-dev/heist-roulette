@@ -13,7 +13,7 @@ func after_each() -> void:
 func test_parse_empty() -> void:
 	var a := Network.parse_dev_args(PackedStringArray())
 	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "lemon": "", "voice_shout": false})
+		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "cart_run": false, "lemon": "", "voice_shout": false})
 
 
 func test_parse_bare_join_defaults_to_localhost() -> void:
@@ -272,3 +272,7 @@ func test_parse_voice_shout() -> void:
 	var a := Network.parse_dev_args(PackedStringArray(["--voice-shout"]))
 	assert_true(a.voice_shout)
 	assert_true(a.voice_test, "a loud test tone")
+func test_parse_cart_run() -> void:
+	var a := Network.parse_dev_args(PackedStringArray(["--dev-cart-run"]))
+	assert_true(a.cart_run)
+	assert_false(a.start_heist, "the run starts the heist once the client has joined")

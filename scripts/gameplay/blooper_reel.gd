@@ -87,6 +87,8 @@ const COUNTS := {
 	"lemon_snapped": [["snapped", "by"]],
 	"laptop_smacked": [["smacks", "by"]],
 	"lemon_squeak": [["squeaks", "by"]],
+	"cart_joined": [["cart_helps", "by"]],  # the gold cart (#339)
+	"cart_lurched": [["cart_lurches", "by"]],
 	"van_stalled": [["stalls", "by"]],
 	"tip_off": [["tips", "by"]],
 }
@@ -95,7 +97,7 @@ const SABOTEUR_ONLY: Array[String] = ["stalls", "tips"]
 ## Counters that mean a player did something (for Bystander and Ghost).
 const ACTIVE: Array[String] = ["thrown", "grabbed", "secured", "took", "rescues", "takedowns", "tased", "shots",
 	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks",
-	"statue_steadies", "statue_clangs", "statue_crashes"]
+	"statue_steadies", "statue_clangs", "statue_crashes", "cart_helps"]
 
 ## Awards, rarest first: each goes to its best scorer who has no title yet.
 const AWARDS: Array[Dictionary] = [
@@ -348,6 +350,9 @@ static func candidates(f: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 
 	# Slapstick and noise.
 	_counted(out, f, names, "knocked", 5.0, I18n.pack("%s knocked something over."), I18n.pack("%s knocked over %s things."))
+	_counted(out, f, names, "cart_lurches", 6.0, I18n.pack("%s couldn't steer the gold cart."),
+		I18n.pack("%s made the gold cart lurch %s times."))
+	_counted(out, f, names, "cart_helps", 4.0, I18n.pack("%s took the other side of the gold cart."), "")
 	_counted(out, f, names, "trips", 6.0, I18n.pack("%s went sprinting and fell flat."), I18n.pack("%s tripped over things %s times."))
 	_counted(out, f, names, "snapped", 7.0, I18n.pack("%s snapped the lemon lockpicks."), "")
 	_counted(out, f, names, "smacks", 6.0, I18n.pack("%s fixed the laptop with a slap."), "")

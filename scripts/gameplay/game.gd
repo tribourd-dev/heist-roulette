@@ -145,7 +145,7 @@ func _on_session_started() -> void:
 		# Casing (masks off at the start) for real heists, not dev runs or the tutorial.
 		_heist.casing_enabled = not (Network.dev_tutorial or Network.dev_heist_run or Network.dev_tools_run
 			or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_assault_run or Network.dev_job_run
-			or Network.dev_statue_run)
+			or Network.dev_statue_run or Network.dev_cart_run)
 		_heist.surprises_enabled = _heist.casing_enabled  # mid-heist surprises (#207): same sessions
 		if Network.dev_tutorial:
 			var tut := Tutorial.start(self, _heist)  # the training heist (#152)
@@ -176,6 +176,8 @@ func _on_session_started() -> void:
 			preload("res://scripts/gameplay/dev_job_run.gd").start(self, _heist, _players.get_node("1"))  # the job (#227)
 		if Network.dev_stealth_run:
 			DevStealthRun.start_stealth(self, _heist, _players.get_node("1"))
+	if Network.dev_cart_run:
+		DevCartRun.start(self, _heist, _players)  # the two-person gold cart (#339)
 	if Network.dev_statue_run or (Network.dev_one_more_thing and multiplayer.is_server()):
 		DevStatueRun.start(self, _heist, _players)  # "One More Thing": the Founder's Statue
 	_apply_mouse()

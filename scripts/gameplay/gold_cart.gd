@@ -1,0 +1,274 @@
+class_name GoldCart
+extends "res://scripts/gameplay/loot_bag.gd"
+## The two-person gold cart (#339; spec docs/superpowers/specs/2026-12-01-gold-cart-design.md).
+## The bank vault's best loot sits on a heavy cart (CART_VALUE, counts towards
+## the score line). Hold E on it to push it (you're its carrier, so securing it
+## at the van works as for any loot): alone you crawl (CRAWL_SPEED). A second
+## player holds E on it while it's pushed, "Grab the other side", and becomes
+## the `helper`: then you both walk (PAIR_SPEED). Drift more than LURCH_DIST
+## apart and you're steering apart: it lurches (a gold clatter, LURCH_SPEED for
+## LURCH_TIME); past BREAK_DIST the helper loses their grip. It won't take
+## stairs: it parks if the carrier ends up STAIRS_DROP above or below the
+## floor it was grabbed on (the hand truck's rule). Never thrown, never in
+## someone's arms: it rolls in front of its pusher, between the two with a
+## helper, with no collision of its own, so it can't wedge in a doorway.
+##
+## Host-authoritative (`helper` and `lurch_left` are synced); every peer draws
+## it from the pushers' positions. An interaction provider for the helper's E.
+
+const NODE_NAME := "GoldCart"
+const CART_VALUE := 4000
+const CRAWL_SPEED := 1.1
+const PAIR_SPEED := 3.6
+const LURCH_SPEED := 0.6
+const LURCH_DIST := 2.2
+const BREAK_DIST := 3.2
+const LURCH_TIME := 0.8
+const LURCH_NOISE := 6.0
+const STAIRS_DROP := 0.45
+const GRAB_TIME := 0.6
+const JOIN_TIME := 0.5
+const JOIN_RANGE := 2.6
+## Rolled this far ahead of its pusher (alone) or of the pair's middle (m).
+const AHEAD := 0.9
+## The vault spot (bank coordinates, before mirroring): mid-room, between the
+## bags, on the way to the door.
+const VAULT_SPOT := Vector3(8.3, 0, -17.6)
+const SIZE := Vector3(1.2, 0.8, 0.8)
+
+# Synced
+var helper := 0
+var lurch_left := 0.0
+
+var _floor_y := 0.0  # host: the floor it was grabbed on
+
+
+## Adds the cart to `level` (the bank's vault).
+static func add_to(level: Node) -> GoldCart:
+	var cart := GoldCart.new()
+	cart.name = NODE_NAME
+	cart.heist = level.heist
+	cart.kind = "gold_cart"
+	cart.value = CART_VALUE
+	cart.position = level._m(VAULT_SPOT + Vector3(0, SIZE.y / 2.0, 0))
+	level.add_child(cart)
+	level.bags.append(cart)
+	return cart
+
+
+## The cart of `heist`'s level, or null (only the bank has one).
+static func of(heist: Node) -> GoldCart:
+	var level = heist.get("level") if heist != null else null
+	return level.get_node_or_null(NODE_NAME) as GoldCart if level != null and is_instance_valid(level) else null
+
+
+## Is `peer` the helper on a cart in `heist`'s level? (heist.gd: speed, G.)
+static func helping(heist: Node, peer: int) -> GoldCart:
+	var c := of(heist)
+	return c if c != null and peer != 0 and c.helper == peer and c.carried_by != 0 else null
+
+
+# --- Pure rules (unit-tested) -------------------------------------------------------
+
+static func speed_for(pair: bool, lurching: bool) -> float:
+	if lurching:
+		return LURCH_SPEED
+	return PAIR_SPEED if pair else CRAWL_SPEED
+
+
+static func lurches(dist: float) -> bool:
+	return dist > LURCH_DIST
+
+
+static func breaks(dist: float) -> bool:
+	return dist > BREAK_DIST
+
+
+## Where it rolls: AHEAD in front of the carrier at `a` facing `yaw` (forward
+## is -z), or in front of the middle of the two with a helper at `b`.
+static func place(a: Vector3, yaw: float, b) -> Vector3:
+	var fwd := Vector3(0, 0, -1).rotated(Vector3.UP, yaw)
+	var base := a if b == null else (a + (b as Vector3)) / 2.0
+	return Vector3(base.x, a.y, base.z) + fwd * AHEAD
+
+
+# --- Loot ----------------------------------------------------------------------------
+
+var unthrowable := true
+## Not part of the score line (Heist.score_line skips bonus loot), but its money counts towards it.
+var bonus := true
+
+
+func reset() -> void:
+	super.reset()
+	helper = 0
+	lurch_left = 0.0
+	rotation = Vector3.ZERO
+
+
+func extra_sync() -> Array[String]:
+	return super.extra_sync() + [".:helper", ".:lurch_left"]
+
+
+func pickup_time() -> float:
+	return GRAB_TIME
+
+
+func pickup_prompt() -> String:
+	return tr("Push the gold cart ($%s)") % heist.money(value)
+
+
+func describe() -> String:
+	return tr("gold cart ($%s)") % heist.money(value)
+
+
+## The carrier's speed (heist.carry_speed); the helper's is helper_speed().
+func carry_speed(_normal: float) -> float:
+	return speed_for(helper != 0, lurch_left > 0.0)
+
+
+# --- The helper ------------------------------------------------------------------------
+
+func _ready() -> void:
+	super._ready()
+	add_to_group("interaction_providers")
+	add_to_group("gold_cart")
+	if heist != null and heist.has_signal("heist_event"):
+		heist.heist_event.connect(_on_heist_event)
+
+
+## Host: picked up: the floor its pusher stands on is its floor (no stairs).
+func _on_heist_event(kind: String, data: Dictionary) -> void:
+	if kind != "bag_grabbed" or data.get("bag", "") != str(name) or not multiplayer.is_server():
+		return
+	var who: Node3D = heist.get_player(int(data.get("by", 0)))
+	if who != null:
+		_floor_y = who.global_position.y
+
+
+func get_interaction(target: String, peer: int) -> Dictionary:
+	if target != "item:" + name or not _can_join(peer):
+		return {}
+	return {"prompt": "Grab the other side", "time": JOIN_TIME}
+
+
+func _can_join(peer: int) -> bool:
+	if carried_by == 0 or helper != 0 or peer == carried_by or heist == null or not heist.is_active():
+		return false
+	if not heist.can_act(peer) or heist.carried_item(peer) != null:
+		return false
+	var p: Node3D = heist.get_player(peer)
+	return p != null and p.global_position.distance_to(global_position) <= JOIN_RANGE
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_interact(target: String) -> void:
+	if not multiplayer.is_server() or target != "item:" + name:
+		return
+	var sender: int = heist._sender()
+	if heist.hold_ok(sender, target, JOIN_TIME):
+		join(sender)
+
+
+## Host: `peer` grabs the other side. True if they did.
+func join(peer: int) -> bool:
+	if not multiplayer.is_server() or not _can_join(peer):
+		return false
+	helper = peer
+	print("[cart] %d grabbed the other side (with %d)" % [peer, carried_by])
+	heist.heist_event.emit("cart_joined", {"by": peer, "carrier": carried_by})
+	return true
+
+
+## Host: the helper lets go (G, caught, too far apart).
+func release_helper(peer: int, why := "let go") -> void:
+	if helper == 0 or peer != helper:
+		return
+	print("[cart] %d %s" % [peer, why])
+	helper = 0
+	lurch_left = 0.0
+
+
+# --- Host ------------------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if heist != null and multiplayer.is_server():
+		host_step(delta)
+
+
+## Host: one tick (public for tests).
+func host_step(delta: float) -> void:
+	lurch_left = maxf(0.0, lurch_left - delta)
+	if carried_by == 0:
+		if helper != 0:
+			release_helper(helper, "let go (parked)")
+		return
+	var c: Node3D = heist.get_player(carried_by)
+	if c == null:
+		return
+	if absf(c.global_position.y - _floor_y) > STAIRS_DROP:
+		print("[cart] it won't take stairs: parked")
+		heist.drop_item_of(carried_by, Vector3(global_position.x, _floor_y, global_position.z))
+		return
+	if helper == 0:
+		return
+	var h: Node3D = heist.get_player(helper)
+	if h == null or not heist.can_act(helper):
+		release_helper(helper, "let go (can't hold on)")
+		return
+	var d := Vector2(c.global_position.x - h.global_position.x, c.global_position.z - h.global_position.z).length()
+	if breaks(d):
+		release_helper(helper, "lost their grip")
+	elif lurches(d) and lurch_left <= 0.0:
+		lurch_left = LURCH_TIME
+		print("[cart] it lurched (%.1f m apart)" % d)
+		heist.make_noise(global_position, LURCH_NOISE)
+		heist.heist_event.emit("cart_lurched", {"by": carried_by, "helper": helper})
+
+
+# --- Every peer ---------------------------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	if carried_by == 0 or heist == null:
+		return
+	var c: Node3D = heist.get_player(carried_by)
+	if c == null:
+		return
+	var h: Node3D = heist.get_player(helper) if helper != 0 else null
+	var at := place(c.global_position, c.global_rotation.y, h.global_position if h != null else null)
+	global_position = Vector3(at.x, c.global_position.y - 0.05 + SIZE.y / 2.0, at.z)
+	rotation.y = c.global_rotation.y
+	var me := multiplayer.get_unique_id()
+	collision_layer = 0 if carried_by == me else 4  # the pusher's own aim passes through it
+
+
+func _build_visual() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.35, 0.33, 0.3)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(0.95, 0.75, 0.2)
+	gold.metallic = 0.8
+	gold.roughness = 0.3
+	_part(Vector3(0, -0.1, 0), Vector3(SIZE.x, 0.12, SIZE.z), mat)  # the deck
+	for x in [-0.45, 0.45]:
+		for z in [-0.3, 0.3]:
+			_part(Vector3(x, -0.32, z), Vector3(0.14, 0.14, 0.14), mat)  # wheels
+	for i in 6:
+		_part(Vector3(-0.4 + 0.27 * (i % 3), 0.05 + 0.12 * int(i / 3), -0.15 + 0.3 * (i % 2)), Vector3(0.24, 0.1, 0.12), gold)  # bars
+	_part(Vector3(0, 0.2, SIZE.z / 2.0), Vector3(SIZE.x, 0.06, 0.06), mat)  # the push bar
+	for c in get_children():  # the interact ray finds the whole cart, not a ball in its middle
+		if c is CollisionShape3D:
+			var box := BoxShape3D.new()
+			box.size = SIZE
+			c.shape = box
+
+
+func _part(at: Vector3, size: Vector3, mat: Material) -> void:
+	var m := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = size
+	m.mesh = b
+	m.material_override = mat
+	m.position = at
+	add_child(m)
