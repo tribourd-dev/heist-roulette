@@ -49,6 +49,9 @@ func _run() -> void:
 	if _heist.level_id == "training":
 		await _run_training()
 		return
+	if _heist.level_id == "grand_bank":
+		await GBDevToolsRun.run(self)  # one answer per layer (#352)
+		return
 	await _use_tool("lockpicks", "office_door", _lp(Vector3(-8, 0.1, -8.6)))
 	_say("1 lockpicks -> office door: open=%s" % _heist.office_door_open)
 	await _use_tool("laptop", "panel", _lp(Vector3(-8, 0.1, -20.5)))

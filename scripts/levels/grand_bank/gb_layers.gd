@@ -205,6 +205,10 @@ static func _man_trap(lvl: GrandBankLevel) -> void:
 	panel.method = "hold_both"
 	panel.once = false
 	lvl._add_scripted_obstacle(panel, "mantrap_panel", "ManTrapPanel", Vector3(-4.5, B2 + 1.1, -36.3), Vector3(0.8, 0.6, 0.2), C_PANEL)
+	# The booth's door into the rotunda: guards' navmesh doesn't cross it (nor
+	# the shortest-path walk): the booth's back door is a shortcut only once
+	# someone inside opens it.
+	lvl._nav_block(Vector3(-5, B2, -32), Vector2(1.8, 0.4))
 	var ov := ManTrapOverride.new()
 	ov.trap = trap
 	lvl._add_scripted_obstacle(ov, "mantrap_override", "ManTrapOverride", Vector3(-2.45, B2 + 0.5, -34), Vector3(0.6, 1.0, 0.8), Color(0.7, 0.2, 0.2))

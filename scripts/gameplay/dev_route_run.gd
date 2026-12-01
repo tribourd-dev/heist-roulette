@@ -37,4 +37,21 @@ func _run() -> void:
 			print("[route] %s/%s blocked on leg %d (%s -> %s)" % [lvl.level_id(), a.id, leg,
 				ApproachCheck.point_of(a.path[leg - 1]), ApproachCheck.point_of(a.path[leg])])
 		ApproachCheck.open_gates(lvl, a, false)
+	# The layers' alternative answers (the Grand Bank, #352), swept the same way.
+	var layers := lvl.layer_routes()
+	var layers_ok := 0
+	for r in layers:
+		ApproachCheck.open_gates(lvl, r, true)
+		for i in 2:
+			await get_tree().physics_frame
+		var leg := ApproachCheck.blocked_leg(lvl, r)
+		if leg < 0:
+			layers_ok += 1
+			print("[route] %s/layer%d/%s ok (%s)" % [lvl.level_id(), r.layer, r.id, r.answer])
+		else:
+			print("[route] %s/layer%d/%s blocked on leg %d (%s -> %s)" % [lvl.level_id(), r.layer, r.id, leg,
+				ApproachCheck.point_of(r.path[leg - 1]), ApproachCheck.point_of(r.path[leg])])
+		ApproachCheck.open_gates(lvl, r, false)
+	if not layers.is_empty():
+		print("[dev-route] layers: %d/%d answers clear (layout %d)" % [layers_ok, layers.size(), lvl.built_seed])
 	print("[dev-route] done: %d/%d ways in clear (layout %d)" % [ok, aps.size(), lvl.built_seed])

@@ -101,9 +101,13 @@ static func next_window(s: int, t: float) -> float:
 	return INF
 
 
-## "4:57" for bank-time `t` seconds (a 12-hour face).
+## "4:57" for bank-time `t` seconds (a 12-hour face). The spec's table: the
+## first 12 minutes of a run are the bank's last 15 (4:45 to 5:00), then a
+## minute is a minute (5:04 at minute 16).
 static func face(t: float) -> String:
-	var minutes := START_MINUTES + floori(maxf(t, 0.0) / 60.0)
+	t = maxf(t, 0.0)
+	var face_s := t * 15.0 / 12.0 if t < OPEN_END else 900.0 + (t - OPEN_END)
+	var minutes := START_MINUTES + floori(face_s / 60.0 + 0.0001)
 	@warning_ignore("integer_division")
 	var h := (minutes / 60) % 12
 	return "%d:%02d" % [12 if h == 0 else h, minutes % 60]
