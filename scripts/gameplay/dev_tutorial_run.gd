@@ -143,7 +143,7 @@ func _run_advanced(label := "done") -> void:
 	await _until("adv_takedown")
 	var guard: Node3D = _heist.get_guards()[0]
 	await _go(guard.global_position - guard.global_basis.z * -1.0 + Vector3(0, 0.1, 0))
-	_heist.get_takedowns()._take_down(1, "guard:" + guard.name, true)
+	_heist.get_takedowns().take_down(1, "guard:" + guard.name, true)
 	await _until("adv_done")
 	await _wait_for(func() -> bool: return _tut.finished, 15.0)
 	print("[dev-tutorial] %s: finished=%s" % [label, _tut.finished])

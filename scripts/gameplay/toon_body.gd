@@ -1,0 +1,442 @@
+class_name ToonBody
+extends Node3D
+## The cartoon body (#332; spec docs/superpowers/specs/2026-12-01-cartoon-crew-punch-design.md):
+## simple shapes built in code and animated purely by code, no skeleton and no
+## clips. A capsule body in the outfit colour with a belt in the player's own
+## colour, a ball head (eyes, or the locker mask), and floating mitts and feet.
+##
+## pose_for(state) picks a pose from a player's synced state (the priorities in
+## the spec, §5b.6) and pose_targets(pose, t) says where each part goes at time
+## t; both pure. apply_state() eases the parts toward them every frame. Visual
+## only: no collision of its own, so the player's capsule stays the one collider.
+## Headless builds no meshes unless force_build is set; the pose maths still runs.
+
+const PARTS: Array[String] = ["body", "head", "mitt_l", "mitt_r", "foot_l", "foot_r"]
+const PUNCH_TIME := 0.35
+const WALK_AT := 0.4
+const RUN_AT := 4.2
+const EASE := 12.0
+const SKIN := Color(0.96, 0.78, 0.62)
+## The locker mask on the ball head: scale, and the offset forward and up.
+const MASK_SCALE := 0.62
+const MASK_OFFSET := Vector3(0, 0.02, -0.06)
+
+## Build the meshes even when headless (tests, tools).
+var force_build := false
+var built := false
+
+var _parts := {}  # part name -> Node3D
+var _eyes: Array[MeshInstance3D] = []
+var _mask: MeshInstance3D
+var _body_mat: StandardMaterial3D
+var _belt_mat: StandardMaterial3D
+var _mitt_mat: StandardMaterial3D
+var _t := 0.0
+var _punch_t := -1.0  # seconds into a local punch swing; < 0 = none
+var _punch_right := true
+var _pose := "idle"
+var _look: Array = []  # the last set_look() arguments
+var _stars: Node3D
+## Squash-and-stretch (#332): + squashes (wider, lower), - stretches; decays to 0.
+var _juice := 0.0
+var _juice_v := 0.0
+var _was := {}  # last frame's state bits, to spot landings, starts, stops, hits
+
+
+# --- Pure: which pose, and where the parts go ----------------------------------------
+
+## The pose for a player state (keys from player.body_state(), plus speed in m/s).
+static func pose_for(s: Dictionary) -> String:
+	if s.get("escaped", false) or s.get("spectating", false):
+		return "none"
+	if s.get("knocked_out", false):
+		return "ko"
+	if s.get("tied", false):
+		return "tied"
+	if s.get("dragged", false):
+		return "dragged"
+	if s.get("held", false):
+		return "grabbed"
+	if s.get("cuffed", false):
+		return "hands_up"
+	if s.get("staggered", false):
+		return "stagger"
+	if s.get("punching", false):
+		return "punch"
+	if s.get("aiming", false):
+		return "aim"
+	if s.get("carrying", false):
+		return "carry"
+	var speed: float = s.get("speed", 0.0)
+	if s.get("crouching", false):
+		return "crouch_walk" if speed >= WALK_AT else "crouch"
+	if speed >= RUN_AT:
+		return "run"
+	if speed >= WALK_AT:
+		return "walk"
+	return "idle"
+
+
+static func _p(pos: Vector3, rot := Vector3.ZERO, scl := Vector3.ONE) -> Dictionary:
+	return {"pos": pos, "rot": rot, "scale": scl}
+
+
+## Where every part goes in `pose` at `t` seconds (body space: feet at the
+## origin, -Z forward). part -> {pos, rot (radians), scale}.
+static func pose_targets(pose: String, t: float) -> Dictionary:
+	var out := {
+		"body": _p(Vector3(0, 0.75, 0)),
+		"head": _p(Vector3(0, 1.45, 0)),
+		"mitt_l": _p(Vector3(-0.5, 0.72, 0)),
+		"mitt_r": _p(Vector3(0.5, 0.72, 0)),
+		"foot_l": _p(Vector3(-0.18, 0.07, 0)),
+		"foot_r": _p(Vector3(0.18, 0.07, 0)),
+	}
+	match pose:
+		"idle":
+			var b := sin(t * 2.2)
+			out.body = _p(Vector3(0, 0.75, 0), Vector3.ZERO, Vector3(1.0 - b * 0.02, 1.0 + b * 0.03, 1.0 - b * 0.02))
+			out.head.pos.y += b * 0.015
+			out.mitt_l.pos += Vector3(0, b * 0.02, sin(t * 1.3) * 0.03)
+			out.mitt_r.pos += Vector3(0, -b * 0.02, -sin(t * 1.3) * 0.03)
+		"walk", "run", "crouch_walk":
+			var run := pose == "run"
+			var crouch := pose == "crouch_walk"
+			var ph := t * TAU * (2.4 if run else 1.6)
+			var s := sin(ph)
+			var bob := (0.09 if run else 0.05) * absf(s)
+			var lean := 0.28 if run else (0.18 if crouch else 0.12)
+			var stride := 0.3 if run else (0.13 if crouch else 0.2)
+			var base_y := 0.5 if crouch else 0.75
+			out.body = _p(Vector3(0, base_y + bob, 0), Vector3(-lean, 0, s * 0.05),
+				Vector3(1.15, 0.7, 1.15) if crouch else Vector3.ONE)
+			out.head = _p(Vector3(0, (1.0 if crouch else 1.45) + bob, -lean * 0.6))
+			out.foot_l = _p(Vector3(-0.2 if crouch else -0.18, 0.07 + maxf(0.0, s) * 0.1, -s * stride))
+			out.foot_r = _p(Vector3(0.2 if crouch else 0.18, 0.07 + maxf(0.0, -s) * 0.1, s * stride))
+			var arm_y := 0.85 if run else (0.5 if crouch else 0.72)
+			var swing := 0.32 if run else (0.1 if crouch else 0.2)
+			out.mitt_l = _p(Vector3(-0.48, arm_y, s * swing))
+			out.mitt_r = _p(Vector3(0.48, arm_y, -s * swing))
+		"crouch":
+			out.body = _p(Vector3(0, 0.5, 0), Vector3(-0.15, 0, 0), Vector3(1.15, 0.7, 1.15))
+			out.head = _p(Vector3(0, 1.0, -0.1))
+			out.mitt_l = _p(Vector3(-0.42, 0.45, -0.25))
+			out.mitt_r = _p(Vector3(0.42, 0.45, -0.25))
+			out.foot_l = _p(Vector3(-0.26, 0.07, 0.05))
+			out.foot_r = _p(Vector3(0.26, 0.07, 0.05))
+		"carry":
+			var w := sin(t * 5.0)
+			out.body = _p(Vector3(0, 0.75, 0), Vector3(0.05, 0, w * 0.1))
+			out.head = _p(Vector3(w * 0.04, 1.45, 0.02))
+			out.mitt_l = _p(Vector3(-0.26, 0.88, -0.46))
+			out.mitt_r = _p(Vector3(0.26, 0.88, -0.46))
+		"aim":
+			out.body = _p(Vector3(0, 0.75, 0), Vector3(-0.04, 0, 0))
+			out.mitt_l = _p(Vector3(-0.1, 1.32, -0.52))
+			out.mitt_r = _p(Vector3(0.1, 1.32, -0.58))
+		"hands_up":
+			var wig := sin(t * 9.0) * 0.05
+			out.mitt_l = _p(Vector3(-0.32 + wig, 1.95, 0))
+			out.mitt_r = _p(Vector3(0.32 - wig, 1.95, 0))
+			out.head.pos.y += absf(wig) * 0.3
+		"grabbed":
+			var f := sin(t * 12.0)
+			out.body = _p(Vector3(0, 0.78, 0), Vector3(0, 0, f * 0.15))
+			out.mitt_l = _p(Vector3(-0.6, 1.2 + f * 0.3, 0.1))
+			out.mitt_r = _p(Vector3(0.6, 1.2 - f * 0.3, 0.1))
+			out.foot_l.pos.y += maxf(0.0, f) * 0.15
+			out.foot_r.pos.y += maxf(0.0, -f) * 0.15
+		"stagger":
+			out.body = _p(Vector3(0, 0.72, 0), Vector3(0.1 * cos(t * 8.0), 0, 0.25 * sin(t * 8.0)))
+			out.head = _p(Vector3(0.12 * sin(t * 9.0), 1.42, 0.12 * cos(t * 9.0)), Vector3(0, t * 6.0, 0))
+			out.mitt_l = _p(Vector3(-0.62, 0.9, 0.15))
+			out.mitt_r = _p(Vector3(0.62, 0.95, 0.1))
+			out.foot_l = _p(Vector3(-0.3, 0.07, 0.1))
+		"punch":
+			var right := _punch_side(t)
+			var reach := _punch_reach(t)
+			var twist := -0.3 * reach
+			out.body = _p(Vector3(0, 0.75, 0), Vector3(0, twist if right else -twist, 0))
+			var jab := _p(Vector3(0.22, 1.15, 0.15 - 0.95 * reach), Vector3.ZERO, Vector3(1.0, 1.0, 1.0 + 0.6 * reach))
+			var guard := _p(Vector3(-0.28, 1.08, -0.2))
+			out.mitt_r = jab if right else _p(Vector3(0.28, 1.08, -0.2))
+			out.mitt_l = guard if right else _p(Vector3(-0.22, 1.15, 0.15 - 0.95 * reach), Vector3.ZERO, jab.scale)
+			out.foot_l.pos.z = -0.12
+			out.foot_r.pos.z = 0.12
+		"tied":
+			var wr := sin(t * 3.0) * 0.04
+			out.body = _p(Vector3(0, 0.32, 0.05), Vector3(PI / 2.0, 0, wr))
+			out.head = _p(Vector3(0, 0.3, -0.72))
+			out.mitt_l = _p(Vector3(-0.07, 0.6, 0.15))
+			out.mitt_r = _p(Vector3(0.07, 0.6, 0.15))
+			out.foot_l = _p(Vector3(-0.06, 0.15, 0.7))
+			out.foot_r = _p(Vector3(0.06, 0.15, 0.7))
+		"ko":
+			out.body = _p(Vector3(0, 0.3, 0), Vector3(-PI / 2.0, 0, 0))
+			out.head = _p(Vector3(0, 0.3, 0.72))
+			out.mitt_l = _p(Vector3(-0.65, 0.15, 0.1))
+			out.mitt_r = _p(Vector3(0.65, 0.15, 0.1))
+			out.foot_l = _p(Vector3(-0.4, 0.1, -0.6))
+			out.foot_r = _p(Vector3(0.4, 0.1, -0.6))
+		"dragged":
+			out.body = _p(Vector3(0, 0.3, 0), Vector3(-PI / 2.0, 0, 0))
+			out.head = _p(Vector3(0, 0.3, -0.72))
+			out.mitt_l = _p(Vector3(-0.2, 0.25, -1.2))
+			out.mitt_r = _p(Vector3(0.2, 0.25, -1.2))
+			out.foot_l = _p(Vector3(-0.15, 0.1, 0.6))
+			out.foot_r = _p(Vector3(0.15, 0.1, 0.6))
+	return out
+
+
+## Which mitt a punch throws (pure time maths for pose_targets; the side comes
+## from apply_state via the time offset: t >= 10 means the left).
+static func _punch_side(t: float) -> bool:
+	return t < 10.0
+
+
+## How far out the punching mitt is (0 = back, 1 = full reach) at t into the swing:
+## wind-up 0.1 s (pulls back a little), strike 0.1 s, recover 0.15 s.
+static func _punch_reach(t: float) -> float:
+	var k := fmod(t, 10.0)
+	if k < 0.1:
+		return -0.25 * (k / 0.1)
+	if k < 0.2:
+		return lerpf(-0.25, 1.0, (k - 0.1) / 0.1)
+	if k < PUNCH_TIME:
+		return lerpf(1.0, 0.0, (k - 0.2) / (PUNCH_TIME - 0.2))
+	return 0.0
+
+
+## Kicks the squash spring: + squash (landing, a hit), - stretch (setting off).
+func kick_juice(amount: float) -> void:
+	_juice_v += amount * 14.0
+
+
+## One frame of juice (#332): spots a landing, a start, a stop, a hit and a
+## mask-up from the state, and runs a damped spring that settles in ~0.4 s.
+func _step_juice(s: Dictionary, delta: float) -> void:
+	var air: bool = s.get("airborne", false)
+	var moving: bool = s.get("speed", 0.0) >= WALK_AT
+	var hit: bool = s.get("staggered", false) or s.get("knocked_out", false)
+	var masked: bool = s.get("masked", false)
+	if not _was.is_empty():
+		if _was.air and not air:
+			kick_juice(0.35)  # landing
+		if not _was.moving and moving:
+			kick_juice(-0.15)  # setting off
+		elif _was.moving and not moving:
+			kick_juice(0.12)  # stopping: a little jiggle
+		if hit and not _was.hit:
+			kick_juice(0.4)
+		if masked and not _was.masked:
+			kick_juice(-0.2)  # mask on: a pop
+	_was = {"air": air, "moving": moving, "hit": hit, "masked": masked}
+	# Damped spring toward 0 (stiffness 300, damping 26: settles fast, one wobble).
+	_juice_v += (-300.0 * _juice - 26.0 * _juice_v) * delta
+	_juice += _juice_v * delta
+	if absf(_juice) < 0.001 and absf(_juice_v) < 0.01:
+		_juice = 0.0
+		_juice_v = 0.0
+
+
+# --- Building ------------------------------------------------------------------------
+
+func _ready() -> void:
+	if force_build or DisplayServer.get_name() != "headless":
+		_build()
+
+
+func _mat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.7
+	return m
+
+
+func _mesh(parent: Node3D, n: String, mesh: Mesh, mat: Material, pos := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = n
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+func _part(n: String) -> Node3D:
+	var node := Node3D.new()
+	node.name = n
+	add_child(node)
+	_parts[n] = node
+	return node
+
+
+func _build() -> void:
+	_body_mat = _mat(Color(0.2, 0.2, 0.22))
+	_belt_mat = _mat(Color.WHITE)
+	_mitt_mat = _mat(Color(0.95, 0.95, 0.92))
+	var skin := _mat(SKIN)
+	var dark := _mat(Color(0.05, 0.05, 0.06))
+	var body := _part("body")
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.38
+	cap.height = 1.0
+	_mesh(body, "Torso", cap, _body_mat)  # i18n-ignore (node name)
+	var belt := TorusMesh.new()
+	belt.inner_radius = 0.36
+	belt.outer_radius = 0.42
+	_mesh(body, "Belt", belt, _belt_mat, Vector3(0, -0.12, 0))  # i18n-ignore (node name)
+	var head := _part("head")
+	var ball := SphereMesh.new()
+	ball.radius = 0.3
+	ball.height = 0.6
+	_mesh(head, "Ball", ball, skin)  # i18n-ignore (node name)
+	var eye := CapsuleMesh.new()
+	eye.radius = 0.035
+	eye.height = 0.12
+	for x in [-0.1, 0.1]:
+		_eyes.append(_mesh(head, "Eye", eye, dark, Vector3(x, 0.04, -0.27)))  # i18n-ignore (node name)
+	for side in ["l", "r"]:
+		var mitt := _part("mitt_" + side)
+		var m := SphereMesh.new()
+		m.radius = 0.12
+		m.height = 0.22
+		_mesh(mitt, "Mitt", m, _mitt_mat)  # i18n-ignore (node name)
+		var thumb := SphereMesh.new()
+		thumb.radius = 0.05
+		thumb.height = 0.1
+		_mesh(mitt, "Thumb", thumb, _mitt_mat, Vector3(0.09 * (-1 if side == "l" else 1) * -1, 0.03, -0.06))  # i18n-ignore (node name)
+		var foot := _part("foot_" + side)
+		var shoe := CapsuleMesh.new()
+		shoe.radius = 0.09
+		shoe.height = 0.34
+		var shoe_mi := _mesh(foot, "Shoe", shoe, dark)  # i18n-ignore (node name)
+		shoe_mi.rotation.x = PI / 2.0
+	_stars = Node3D.new()
+	_stars.name = "Stars"  # i18n-ignore (node name)
+	head.add_child(_stars)
+	var star_mat := _mat(Color(1.0, 0.86, 0.15))
+	star_mat.emission_enabled = true
+	star_mat.emission = star_mat.albedo_color
+	star_mat.emission_energy_multiplier = 0.6
+	for i in 5:
+		var st := SphereMesh.new()
+		st.radius = 0.045
+		st.height = 0.09
+		_mesh(_stars, "Star", st, star_mat)  # i18n-ignore (node name)
+	_stars.visible = false
+	built = true
+	if not _look.is_empty():
+		set_look(_look[0], _look[1], _look[2])
+	apply_state({}, 1.0)
+
+
+## A part's node (the meshes move with it), or null when nothing is built.
+func part(n: String) -> Node3D:
+	return _parts.get(n)
+
+
+func body_color() -> Color:
+	return _body_mat.albedo_color if _body_mat else Color.BLACK
+
+
+func belt_color() -> Color:
+	return _belt_mat.albedo_color if _belt_mat else Color.BLACK
+
+
+func juice() -> float:
+	return _juice
+
+
+func stars_visible() -> bool:
+	return _stars != null and _stars.visible
+
+
+func eyes_visible() -> bool:
+	return not _eyes.is_empty() and _eyes[0].visible
+
+
+func mask_node() -> MeshInstance3D:
+	return _mask
+
+
+# --- Every frame ---------------------------------------------------------------------
+
+## Outfit (color, metal, glow), the player's own colour on the belt, and the
+## locker mask look ({} = the plain black box).
+func set_look(outfit: Dictionary, player_color: Color, mask_look: Dictionary) -> void:
+	_look = [outfit, player_color, mask_look]
+	if not built:
+		return  # applied when the body is built
+	_body_mat.albedo_color = outfit.get("color", Color(0.2, 0.2, 0.22))
+	_body_mat.metallic = outfit.get("metal", 0.0)
+	_body_mat.emission_enabled = outfit.get("glow", 0.0) > 0.0
+	_body_mat.emission = _body_mat.albedo_color
+	_body_mat.emission_energy_multiplier = outfit.get("glow", 0.0)
+	_belt_mat.albedo_color = player_color
+	_mitt_mat.albedo_color = (_body_mat.albedo_color as Color).lightened(0.55)
+	if _mask == null:
+		_mask = MeshInstance3D.new()
+		_mask.name = "Mask"
+		part("head").add_child(_mask)
+	var look := mask_look if not mask_look.is_empty() else {"shape": "box", "color": Color.BLACK}
+	load("res://scripts/gameplay/player.gd").apply_mask_look(_mask, look)
+	_mask.scale = Vector3.ONE * MASK_SCALE
+	_mask.position = MASK_OFFSET
+
+
+## Throws a punch here and now (the puncher's own copy, or when the host says so).
+func punch_now(right := true) -> void:
+	_punch_t = 0.0
+	_punch_right = right
+
+
+func current_pose() -> String:
+	return _pose
+
+
+## Picks the pose for `s` and eases every part toward it.
+func apply_state(s: Dictionary, delta: float) -> void:
+	_t += delta
+	var st := s
+	if _punch_t >= 0.0:
+		_punch_t += delta
+		if _punch_t >= PUNCH_TIME:
+			_punch_t = -1.0
+		else:
+			st = s.duplicate()
+			st["punching"] = true
+	_pose = pose_for(st)
+	visible = _pose != "none"
+	_step_juice(s, delta)
+	if not built:
+		return
+	_stars.visible = _pose in ["ko", "stagger"]
+	if _stars.visible:
+		for i in _stars.get_child_count():
+			var a := _t * 3.5 + TAU * i / _stars.get_child_count()
+			(_stars.get_child(i) as Node3D).position = Vector3(cos(a) * 0.32, 0.36 + sin(a * 2.0) * 0.04, sin(a) * 0.32)
+	var masked: bool = s.get("masked", false)
+	for e in _eyes:
+		e.visible = not masked
+	if _mask != null:
+		_mask.visible = masked
+	if _pose == "none":
+		return
+	var t := _t
+	if _pose == "punch":
+		t = maxf(_punch_t, 0.0) + (0.0 if _punch_right else 10.0)
+	var tg := pose_targets(_pose, t)
+	var k := 1.0 - exp(-EASE * delta)
+	if _pose == "punch":
+		k = 1.0 - exp(-40.0 * delta)  # snappy
+	for n: String in PARTS:
+		var node: Node3D = _parts[n]
+		var g: Dictionary = tg[n]
+		node.position = node.position.lerp(g.pos, k)
+		node.rotation = Vector3(lerp_angle(node.rotation.x, g.rot.x, k), lerp_angle(node.rotation.y, g.rot.y, k),
+			lerp_angle(node.rotation.z, g.rot.z, k))
+		node.scale = node.scale.lerp(g.scale, k)
+	if _juice != 0.0:  # squash-and-stretch on top of the pose, volume kept roughly
+		var body: Node3D = _parts["body"]
+		body.scale *= Vector3(1.0 + _juice * 0.5, 1.0 - _juice, 1.0 + _juice * 0.5)

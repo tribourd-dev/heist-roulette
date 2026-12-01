@@ -370,6 +370,9 @@ msgstr ""
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
 
+msgid "A punch works too, but everyone hears it. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
 msgid "A screaming customer alerted a guard!"
 msgstr ""
 
@@ -1224,9 +1227,6 @@ msgstr ""
 
 msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
 msgstr "Von hinten und ungesehen ist ein Takedown lautlos. Duck dich zum Schleichen und achte auf die Kamera am Mast: Der Laptop am Panel schaltet sie ab."
-
-msgid "From behind, unseen, it's silent"
-msgstr ""
 
 msgid "Front doors, through the party"
 msgstr ""
@@ -2891,6 +2891,9 @@ msgstr ""
 msgid "Security! Over here!"
 msgstr "Sicherheitsdienst! Hier drüben!"
 
+msgid "Seeing stars…"
+msgstr ""
+
 msgid "Send anonymous heist stats"
 msgstr "Anonyme Coup-Statistiken senden"
 
@@ -3182,9 +3185,6 @@ msgstr ""
 msgid "Take a loot bag from a teammate."
 msgstr "Nimm einem Teammitglied einen Beutesack ab."
 
-msgid "Take down (loud)"
-msgstr ""
-
 msgid "Take down 2 people silently."
 msgstr ""
 
@@ -3257,9 +3257,6 @@ msgstr ""
 
 msgid "That isn't a Heist Roulette game"
 msgstr "Das ist kein Heist-Roulette-Spiel"
-
-msgid "That was loud. From behind and unseen, a takedown is silent: try again."
-msgstr "Das war laut. Von hinten und ungesehen ist ein Takedown lautlos: versuch es noch mal."
 
 msgid "That's assault on a hero!"
 msgstr ""
@@ -4136,6 +4133,9 @@ msgstr ""
 msgid "[Alarm blaring]"
 msgstr "[Alarm schrillt]"
 
+msgid "[Bonk]"
+msgstr ""
+
 msgid "[Cameras hum back on]"
 msgstr "[Kameras summen wieder an]"
 
@@ -4159,6 +4159,9 @@ msgstr "[Transportertüren knallen, Motor heult auf]"
 
 msgid "[Vault door grinds open]"
 msgstr "[Tresortür öffnet sich knirschend]"
+
+msgid "[Whoosh]"
+msgstr ""
 
 msgid "[{skip}] Skip this step"
 msgstr ""
@@ -4447,6 +4450,9 @@ msgid "{crouch} crouch"
 msgstr ""
 
 msgid "{drop} drop"
+msgstr ""
+
+msgid "{fire} punch"
 msgstr ""
 
 msgid "{interact} use"

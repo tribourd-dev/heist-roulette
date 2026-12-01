@@ -177,7 +177,7 @@ func _process(delta: float) -> void:
 	if not weapon:
 		_aim = 0.0
 		position = _rest + drop
-		hands.follow(0.0)
+		hands.follow(0.0, delta)
 		return
 	_aim = aim_step(_aim, aiming, delta)
 	_sway = sway_step(_sway, Vector2.ZERO, delta, _motion())
@@ -188,7 +188,7 @@ func _process(delta: float) -> void:
 	position = weapon_position(_rest, _aim, _sway, bob, _kick) + drop
 	var turn := WEAPON_TURN.lerp(AIM_TURN, ease_aim(_aim)) + Vector3(KICK_UP * _kick, 0.0, 0.0)
 	_model.rotation_degrees = turn
-	hands.follow(_aim)
+	hands.follow(_aim, delta)
 
 
 ## The model id (ItemModels.FILES key) of what `peer` carries, or "" for nothing

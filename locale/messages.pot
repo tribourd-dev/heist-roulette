@@ -470,6 +470,10 @@ msgstr ""
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "A punch works too, but everyone hears it. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "A screaming customer alerted a guard!"
 msgstr ""
@@ -1611,10 +1615,6 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
-msgstr ""
-
-#: scripts/gameplay/takedowns.gd
-msgid "From behind, unseen, it's silent"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -3824,6 +3824,10 @@ msgstr ""
 msgid "Security! Over here!"
 msgstr ""
 
+#: scripts/gameplay/player.gd
+msgid "Seeing stars…"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Send anonymous heist stats"
 msgstr ""
@@ -4213,10 +4217,6 @@ msgstr ""
 msgid "Take a loot bag from a teammate."
 msgstr ""
 
-#: scripts/gameplay/takedowns.gd
-msgid "Take down (loud)"
-msgstr ""
-
 #: scripts/gameplay/objectives.gd
 msgid "Take down 2 people silently."
 msgstr ""
@@ -4312,10 +4312,6 @@ msgstr ""
 
 #: scripts/autoload/steam_service.gd
 msgid "That isn't a Heist Roulette game"
-msgstr ""
-
-#: scripts/gameplay/tutorial.gd
-msgid "That was loud. From behind and unseen, a takedown is silent: try again."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -5484,6 +5480,10 @@ msgstr ""
 msgid "[Alarm blaring]"
 msgstr ""
 
+#: scripts/vfx/vfx.gd
+msgid "[Bonk]"
+msgstr ""
+
 #: scripts/ui/captions.gd
 msgid "[Cameras hum back on]"
 msgstr ""
@@ -5514,6 +5514,10 @@ msgstr ""
 
 #: scripts/ui/captions.gd
 msgid "[Vault door grinds open]"
+msgstr ""
+
+#: scripts/vfx/vfx.gd
+msgid "[Whoosh]"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -5905,6 +5909,10 @@ msgstr ""
 
 #: scripts/ui/hud_declutter.gd
 msgid "{drop} drop"
+msgstr ""
+
+#: scripts/ui/hud_declutter.gd
+msgid "{fire} punch"
 msgstr ""
 
 #: scripts/ui/hud_declutter.gd

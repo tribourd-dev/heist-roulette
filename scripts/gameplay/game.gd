@@ -258,8 +258,9 @@ func _process(delta: float) -> void:
 	var who := tr("Hosting") if multiplayer.is_server() else tr("Connected")
 	var status := tr("%s  ·  %d/%d crew") % [who, _players.get_child_count(), Network.MAX_PLAYERS]
 	if status_shows_hints(_heist.state, Time.get_ticks_msec(), _hints_until_ms):
+		var my_body := _players.get_node_or_null(str(my_id))
 		var keys := HudDeclutter.hints({"holding": _heist.carried_item(my_id) != null,
-			"staging": _heist.is_staging()}, HudDeclutter.used)
+			"staging": _heist.is_staging(), "punchable": my_body != null and my_body.get("punch_hint") == true}, HudDeclutter.used)
 		if not keys.is_empty():
 			status += "  ·  " + HudDeclutter.hint_text(keys)  # at most 3, until used (#278)
 	_hud.set_status(status)

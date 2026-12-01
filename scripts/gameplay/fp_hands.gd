@@ -1,10 +1,8 @@
 class_name FpHands
 extends Node3D
-## First-person hands (#69): two gloved fists holding what you carry in your own
-## view (HeldView). One generated glove model (ItemModels "fp_glove", made in
-## the local ComfyUI pipeline and snapped onto the palette), mirrored for the
-## left hand. A rigged arm would need a modeller; gloves on the item's grip
-## points keep the first-person view readable without one.
+## First-person hands (#69, cartoon mitts since #332): two mitts, built from
+## primitives like the cartoon body's, holding what you carry in your own view
+## (HeldView), or both low in view with empty hands, ready to punch (punch()).
 ##
 ## The grips are worked out once per item from its bounding box in the view
 ## (bottom right for one hand; both sides for big tools; the top for bags; the
@@ -12,9 +10,14 @@ extends Node3D
 ## own space, so whatever moves the item (raise, sway, bob, kick, aim, the use
 ## jiggle, a drop or a throw) moves the hands with it.
 
-const GLOVE_ID := "fp_glove"
-## A glove's height on screen (metres in camera space), whatever the item's size.
-const GLOVE_LEN := 0.06
+## A mitt's radius (metres in camera space), whatever the item's size.
+const MITT_R := 0.023
+## Empty hands (#332): where the mitts rest, in this node's space (the held
+## view sits in the lower right; the left mitt mirrors across the centre).
+const IDLE_R := Vector3(0.0, 0.03, 0.0)
+const IDLE_L := Vector3(-0.28, 0.03, 0.0)
+## A jab: how far forward and up the mitt goes at full reach.
+const JAB := Vector3(-0.06, 0.06, -0.2)
 ## Items held in both hands.
 const TWO_HANDED: Array[String] = ["drill", "bolt_cutters", "spreader", "laptop", "glass_cutter"]
 ## Carried by the handles on top, both hands.
@@ -39,42 +42,63 @@ var _grip_r := Transform3D.IDENTITY  # in the holder's space
 var _grip_l := Transform3D.IDENTITY
 var _two := false
 var _weapon := false
-var _size_r := Vector3.ONE  # each glove's own size (the left one mirrored)
+var _size_r := Vector3.ONE  # each mitt's own size (the left one mirrored)
 var _size_l := Vector3.ONE
+var _mat := StandardMaterial3D.new()
+var _punch_t := -1.0  # seconds into a jab; < 0 = none
+var _punch_right := true
 
 
 func _ready() -> void:
 	name = "FpHands"
+	_mat.albedo_color = Color(0.95, 0.95, 0.92)
+	_mat.roughness = 0.6
 	right = _glove(false)
 	left = _glove(true)
 	hide_all()
 
 
-## A glove, or (left) its mirror image: a negative scale on x. Godot flips the
-## face winding of mirrored transforms itself, so the normal palette material is
-## right for both (culling front faces would draw the left one inside out).
-## Null without the model (headless is fine, an LFS pointer isn't): no hands.
+## A mitt (the left one mirrored on x, so it reads as a left hand).
 func _glove(mirror: bool) -> Node3D:
-	var g := ItemModels.make(GLOVE_ID)
-	if g == null:
-		return null
-	g.name = "LeftGlove" if mirror else "RightGlove"
-	ItemModels.set_shadows(g, false)
-	var holder := Node3D.new()  # carries the pose; g inside is centred and sized
-	holder.name = g.name
-	g.name = "Model"
-	var b := ItemModels.bounds(g)
-	g.position = -b.get_center()
-	var s := GLOVE_LEN / maxf(b.size.y, 0.001)
-	var size := Vector3(-s if mirror else s, s, s)
+	var holder := Node3D.new()
+	holder.name = "LeftGlove" if mirror else "RightGlove"  # i18n-ignore (node names)
+	var ball := SphereMesh.new()
+	ball.radius = MITT_R
+	ball.height = MITT_R * 1.8
+	var mi := MeshInstance3D.new()
+	mi.name = "Mitt"  # i18n-ignore (node name)
+	mi.mesh = ball
+	mi.material_override = _mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(mi)
+	var thumb := SphereMesh.new()
+	thumb.radius = MITT_R * 0.42
+	thumb.height = MITT_R * 0.84
+	var th := MeshInstance3D.new()
+	th.name = "Thumb"  # i18n-ignore (node name)
+	th.mesh = thumb
+	th.material_override = _mat
+	th.position = Vector3(-MITT_R * 0.8, MITT_R * 0.3, -MITT_R * 0.4)  # toward the middle of the view
+	holder.add_child(th)
+	var size := Vector3(-1.0 if mirror else 1.0, 1.0, 1.0)
 	holder.scale = size
 	if mirror:
 		_size_l = size
 	else:
 		_size_r = size
-	holder.add_child(g)
 	add_child(holder)
 	return holder
+
+
+## The mitts' colour (the outfit, lightened, like the cartoon body's).
+func set_color(c: Color) -> void:
+	_mat.albedo_color = c
+
+
+## Throws a jab with the right (or left) mitt: PUNCH_TIME, empty hands only.
+func punch(is_right := true) -> void:
+	_punch_t = 0.0
+	_punch_right = is_right
 
 
 func has_gloves() -> bool:
@@ -107,14 +131,35 @@ func hold(holder: Node3D, model: Node3D, id: String, weapon: bool) -> void:
 
 
 ## Every frame: stay on the grips. `aim` (0..1) brings the support hand to a gun.
-func follow(aim: float) -> void:
-	if _holder == null or not has_gloves() or not is_instance_valid(_holder):
+## With empty hands both mitts rest low, and a jab plays (#332).
+func follow(aim: float, delta := 0.0) -> void:
+	if not has_gloves():
 		return
+	if _holder == null or not is_instance_valid(_holder):
+		_follow_empty(delta)
+		return
+	_punch_t = -1.0
 	right.transform = _keep_size(_holder.transform * _grip_r, _size_r)
 	if _two:
 		left.transform = _keep_size(_holder.transform * _grip_l, _size_l)
 		if _weapon:
 			left.visible = aim > SUPPORT_AT
+
+
+func _follow_empty(delta: float) -> void:
+	right.visible = true
+	left.visible = true
+	var reach := 0.0
+	if _punch_t >= 0.0:
+		_punch_t += delta
+		reach = ToonBody._punch_reach(_punch_t)
+		if _punch_t >= ToonBody.PUNCH_TIME:
+			_punch_t = -1.0
+	var jab := JAB * reach
+	var r_off := jab if _punch_right else Vector3.ZERO
+	var l_off := Vector3(-jab.x, jab.y, jab.z) if not _punch_right else Vector3.ZERO
+	right.transform = Transform3D(Basis.from_scale(_size_r), IDLE_R + r_off)
+	left.transform = Transform3D(Basis.from_scale(_size_l), IDLE_L + l_off)
 
 
 ## The holder's scale (tiny for big items) would shrink the glove: put the glove's

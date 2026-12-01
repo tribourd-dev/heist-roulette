@@ -370,6 +370,9 @@ msgstr ""
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
 
+msgid "A punch works too, but everyone hears it. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
 msgid "A screaming customer alerted a guard!"
 msgstr ""
 
@@ -1224,9 +1227,6 @@ msgstr ""
 
 msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
 msgstr "Por la espalda y sin que te vean, un derribo es silencioso. Agáchate para moverte a hurtadillas y ojo con la cámara del poste: el portátil del panel la apaga."
-
-msgid "From behind, unseen, it's silent"
-msgstr ""
 
 msgid "Front doors, through the party"
 msgstr ""
@@ -2891,6 +2891,9 @@ msgstr ""
 msgid "Security! Over here!"
 msgstr "¡Seguridad! ¡Aquí!"
 
+msgid "Seeing stars…"
+msgstr ""
+
 msgid "Send anonymous heist stats"
 msgstr "Enviar estadísticas anónimas de golpes"
 
@@ -3182,9 +3185,6 @@ msgstr ""
 msgid "Take a loot bag from a teammate."
 msgstr "Quítale una bolsa de botín a un compañero."
 
-msgid "Take down (loud)"
-msgstr ""
-
 msgid "Take down 2 people silently."
 msgstr ""
 
@@ -3257,9 +3257,6 @@ msgstr ""
 
 msgid "That isn't a Heist Roulette game"
 msgstr "Esa no es una partida de Heist Roulette"
-
-msgid "That was loud. From behind and unseen, a takedown is silent: try again."
-msgstr "Eso ha sido ruidoso. Por la espalda y sin que te vean, un derribo es silencioso: inténtalo otra vez."
 
 msgid "That's assault on a hero!"
 msgstr ""
@@ -4136,6 +4133,9 @@ msgstr ""
 msgid "[Alarm blaring]"
 msgstr "[Suena la alarma]"
 
+msgid "[Bonk]"
+msgstr ""
+
 msgid "[Cameras hum back on]"
 msgstr "[Las cámaras vuelven a zumbar]"
 
@@ -4159,6 +4159,9 @@ msgstr "[Portazos de la furgoneta, ruge el motor]"
 
 msgid "[Vault door grinds open]"
 msgstr "[La puerta de la cámara se abre chirriando]"
+
+msgid "[Whoosh]"
+msgstr ""
 
 msgid "[{skip}] Skip this step"
 msgstr ""
@@ -4447,6 +4450,9 @@ msgid "{crouch} crouch"
 msgstr ""
 
 msgid "{drop} drop"
+msgstr ""
+
+msgid "{fire} punch"
 msgstr ""
 
 msgid "{interact} use"

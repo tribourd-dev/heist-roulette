@@ -29,6 +29,7 @@ const DEFS := {
 	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
+	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -86,6 +87,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _holdup_lines(r)
 		"skill_beats":
 			await _skill_beats(r)
+		"punch":
+			await _punch(r)
 
 
 # --- Shared steps ----------------------------------------------------------------
@@ -1134,6 +1137,64 @@ static func _ping(r: ScenarioRunner) -> void:
 	await r.shot("ping_offscreen")
 	var faded := await r.wait_for(func() -> bool: return pings.live.is_empty(), Pings.LIFE_S + 1.0)
 	r.check("the ping fades within 8 s", true, faded)
+
+
+## Punching (#332) through real input: LMB with empty hands, masked.
+static func _punch(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	var events: Array = []
+	h.heist_event.connect(func(kind: String, d: Dictionary) -> void:
+		if kind == "punched":
+			events.append(d.result))
+	# A whiff: at the empty street.
+	me.global_position = Vector3(0, 0.1, 5.0)
+	await r.wait(0.3)
+	await r.aim_at(Vector3(0, 1.2, 12.0))
+	await r.tap("fire")
+	var whiffed := await r.wait_for(func() -> bool: return "none" in events, 2.0)
+	r.check("LMB at nothing: a whiff", true, whiffed)
+	await r.wait(Punches.COOLDOWN + 0.1)
+	# A customer, standing about.
+	var civ: Civilian = null
+	for c: Civilian in h.get_civilians():
+		if not c.staff and c.cstate == Civilian.CState.IDLE:
+			civ = c
+			break
+	if not r.check("a customer to punch", true, civ != null):
+		return
+	me.global_position = civ.global_position + Vector3(0, 0.1, 1.1)
+	await r.wait(0.2)
+	await r.aim_at(civ.global_position + Vector3(0, 1.3, 0))
+	await r.tap("fire")
+	var civ_out := await r.wait_for(func() -> bool: return civ.is_out(), 2.0)
+	r.check("a punch knocks the customer out", true, civ_out)
+	await r.frames(3)
+	await r.shot("punch_bonk")
+	await r.wait(Punches.COOLDOWN + 0.1)
+	# A guard, not alarmed.
+	var guard: Node3D = null
+	for g: Node3D in h.level.guards:
+		if not g.is_out() and (guard == null or g.global_position.distance_to(me.global_position) < guard.global_position.distance_to(me.global_position)):
+			guard = g
+	if not r.check("a guard to punch", true, guard != null and not h.is_alarm()):
+		return
+	guard.process_mode = Node.PROCESS_MODE_DISABLED  # stand still for the swing
+	me.global_position = guard.global_position + guard.global_basis.z * 1.1 + Vector3(0, 0.1, 0)
+	await r.wait(0.2)
+	guard.process_mode = Node.PROCESS_MODE_INHERIT
+	await r.aim_at(guard.global_position + Vector3(0, 1.3, 0))
+	await r.tap("fire")
+	var g_out := await r.wait_for(func() -> bool: return guard.is_out(), 2.0)
+	r.check("a punch knocks the guard out", true, g_out)
+	await r.wait(0.6)
+	await r.shot("punch_stars")
+	r.check("both knock-outs reported as punches", true, events.count("ko") >= 2)
 
 
 ## Skill beats (#279) through real input. The guards stand still (process off)

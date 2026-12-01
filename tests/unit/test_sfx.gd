@@ -110,3 +110,10 @@ func test_quiet_actions_play_quietly() -> void:
 	assert_false(SfxScript.is_quiet({"by": 1, "loud": true}), "ripped line")
 	assert_false(SfxScript.is_quiet({"by": 1}), "most events")
 	assert_lt(SfxScript.QUIET_RANGE, SfxScript.DEFAULT_RANGE)
+
+
+func test_punch_sounds() -> void:
+	assert_eq(SfxScript.punch_entry({"kind": "whiff", "result": "none"}), {"sound": "bag_throw", "at": "by"}, "a whoosh")
+	assert_eq(SfxScript.punch_entry({"kind": "crew", "result": "stagger", "victim": 5}), {"sound": "takedown_thud", "at": "victim"})
+	assert_eq(SfxScript.punch_entry({"kind": "guard", "result": "ko"}), {}, "the takedown event already thuds")
+	assert_eq(SfxScript.punch_entry({"kind": "guard", "result": "stagger"}), {"sound": "takedown_thud", "at": "by"}, "an alarmed guard reels")

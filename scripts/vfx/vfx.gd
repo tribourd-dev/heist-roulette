@@ -51,6 +51,9 @@ const LOOKS := {
 	"static": {"amount": 20, "life": 0.5, "color": Color(0.7, 0.85, 1.0), "size": 0.03, "speed": [0.5, 1.5], "spread": 180.0, "gravity": 0.0, "glow": true},
 	"dust": {"amount": 24, "life": 0.9, "color": Color(0.72, 0.66, 0.55, 0.6), "size": 0.12, "speed": [0.6, 1.6], "spread": 160.0, "gravity": 0.6, "glow": false},
 	"smoke_puff": {"amount": 14, "life": 1.4, "color": Color(0.6, 0.6, 0.62, 0.5), "size": 0.14, "speed": [0.3, 0.8], "spread": 60.0, "gravity": 0.5, "glow": false},
+	# Punches (#332): a white puff on the head; a whiff's faint streaks.
+	"bonk": {"amount": 18, "life": 0.4, "color": Color(1, 1, 1, 0.9), "size": 0.12, "speed": [1.5, 3.0], "spread": 180.0, "gravity": 0.0, "glow": false},
+	"whiff": {"amount": 6, "life": 0.25, "color": Color(1, 1, 1, 0.5), "size": 0.04, "speed": [3.0, 4.5], "spread": 15.0, "gravity": 0.0, "glow": false},
 	"smoke": {"amount": 70, "life": 4.0, "color": Color(0.68, 0.68, 0.7, 0.55), "size": 0.9, "speed": [0.3, 0.9], "spread": 180.0, "gravity": 0.15, "glow": false},
 }
 
@@ -81,6 +84,8 @@ func _ready() -> void:
 
 ## The effect and the world position for an event, or {} if none. Host.
 func resolve(kind: String, data: Dictionary) -> Dictionary:
+	if kind == "punched":
+		return _resolve_punch(data)
 	if not EVENTS.has(kind):
 		return {}
 	var e: Array = EVENTS[kind]
@@ -120,6 +125,40 @@ func resolve(kind: String, data: Dictionary) -> Dictionary:
 	return {"effect": effect, "pos": pos, "text": text}
 
 
+## A punch (#332): a bonk on the head of whoever took it, a whoosh at the
+## puncher for a whiff.
+func _resolve_punch(data: Dictionary) -> Dictionary:
+	if data.get("kind", "") == "whiff":
+		var by: Node3D = heist.get_player(int(data.get("by", 0)))
+		return {"effect": "whiff", "pos": by.global_position + Vector3(0, 1.2, 0), "text": ""} if by != null else {}
+	var node := _punched_node(str(data.get("target", "")))
+	if node == null:
+		return {}
+	return {"effect": "bonk", "pos": node.global_position + Vector3(0, 1.5, 0), "text": str(data.get("target", ""))}
+
+
+## "player:<id>", "guard:<name>" or "civ:<name>" -> the node, or null.
+func _punched_node(target: String) -> Node3D:
+	if target.begins_with("player:"):
+		return heist.get_player(target.substr(7).to_int())
+	var n := target.get_slice(":", 1)
+	var pool: Array = heist.get_guards() if target.begins_with("guard:") else heist.get_civilians()
+	for x in pool:
+		if is_instance_valid(x) and str(x.name) == n:
+			return x
+	return null
+
+
+## The sound caption an effect brings (#332), or "".
+static func caption_for(effect: String) -> String:
+	match effect:
+		"bonk":
+			return I18n.t("[Bonk]")
+		"whiff":
+			return I18n.t("[Whoosh]")
+	return ""
+
+
 func _on_heist_event(kind: String, data: Dictionary) -> void:
 	if kind == "bag_thrown":
 		for b in heist.level.bags:
@@ -129,6 +168,8 @@ func _on_heist_event(kind: String, data: Dictionary) -> void:
 	var r := resolve(kind, data)
 	if not r.is_empty():
 		spawn.rpc(r.effect, r.pos, r.text)
+	if kind == "punched" and data.get("result", "") == "ko" and data.get("kind", "") != "crew" and not r.is_empty():
+		spawn.rpc("stars", r.pos, r.text)  # NPCs; the cartoon crew draw their own
 
 
 @rpc("authority", "call_local", "reliable")
@@ -137,8 +178,25 @@ func spawn(effect: String, pos: Vector3, text: String) -> void:
 		_loot_pop(pos, text)
 	elif effect == "screen":
 		screen_glow(pos)
+	elif effect == "stars":
+		_ko_stars(text)
+		return
 	elif LOOKS.has(effect):
 		burst(effect, pos)
+	var cap := caption_for(effect)
+	if cap != "" and is_inside_tree():
+		get_tree().call_group("captions", "add_line", cap)
+
+
+## Stars circling a knocked-out NPC's head (#332) until they're up again.
+func _ko_stars(target: String) -> void:
+	var npc := _punched_node(target)
+	if npc == null or npc.get_node_or_null("KoStars") != null:
+		return
+	var stars := KoStars.new()
+	stars.name = "KoStars"
+	stars.npc = npc
+	npc.add_child(stars)
 
 
 ## A one-shot particle burst at `pos`. Returns the node (freed when it's done).

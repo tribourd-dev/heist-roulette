@@ -5,8 +5,10 @@ extends Node
 ##
 ## - Silent: from behind and unseen (you're outside their view cone, they aren't
 ##   suspicious of you), empty hands, SILENT_TIME. Nobody hears it.
-## - Brute force: any angle, empty hands, BRUTE_TIME. Guards within NOISE_RADIUS
-##   come to look, and civilians who see it panic and run for help.
+## - The loud way is a punch since #332 (Punches: LMB with empty hands): it
+##   ends in take_down(..., silent = false). Guards within NOISE_RADIUS come to
+##   look, and civilians who see it panic and run for help. A silent attempt
+##   that's noticed just fails.
 ## Either way the target is out cold for OUT_TIME, then wakes: a guard calls it
 ## in, a civilian runs. Tie them (Hostages) to keep them out. Alarmed guards
 ## can't be taken down, except one busy cuffing a crewmate (GuardCatch), who is
@@ -19,8 +21,8 @@ extends Node
 const NetUtil := preload("res://scripts/net_util.gd")
 
 const SILENT_TIME := 1.5
-const BRUTE_TIME := 0.5
 const SILENT_RANGE := 1.5
+## Frisking's reach (the name is from the loud takedown, gone since #332).
 const BRUTE_RANGE := 1.8
 const OUT_TIME := 45.0
 const NOISE_RADIUS := 10.0
@@ -30,7 +32,7 @@ const FRISK_TIME := 1.0
 
 var heist: Node
 
-## Synced: actor peer id -> [kind ("silent"/"brute"), target, progress 0..1] (HUD).
+## Synced: actor peer id -> [kind ("silent"/"frisk"/"frisk_guard"), target, progress 0..1] (HUD).
 var actions := {}
 
 var _active := {}  # host: actor -> {kind, target, t}
@@ -73,8 +75,7 @@ func get_takedown(target: String, peer: int) -> Dictionary:
 		return {}
 	if d <= SILENT_RANGE and not _notices(npc, p):
 		return {"prompt": "Take down quietly", "kind": "silent", "time": SILENT_TIME}
-	return {"prompt": "Take down (loud)", "kind": "brute", "time": BRUTE_TIME,
-		"hint": "From behind, unseen, it's silent"}
+	return {}  # seen: no quiet way (the loud way is a punch since #332: Punches)
 
 
 func hold_status(peer: int) -> Dictionary:
@@ -136,11 +137,13 @@ func _host_step(delta: float) -> void:
 			elif a.kind == "frisk_guard":
 				_frisk_guard(actor, a.target)
 			else:
-				_take_down(actor, a.target, a.kind == "silent")
+				take_down(actor, a.target, a.kind == "silent")
 	_publish()
 
 
-func _take_down(actor: int, target: String, silent: bool) -> void:
+## Host: `target` ("guard:<name>"/"civ:<name>") is out cold. Loud (a punch,
+## #332) also makes noise and panics witnesses.
+func take_down(actor: int, target: String, silent: bool) -> void:
 	var npc := _npc(target)
 	if npc == null:
 		return
@@ -181,9 +184,7 @@ static func _time_of(kind: String) -> float:
 	match kind:
 		"silent":
 			return SILENT_TIME
-		"frisk", "frisk_guard":
-			return FRISK_TIME
-	return BRUTE_TIME
+	return FRISK_TIME
 
 
 func _publish() -> void:

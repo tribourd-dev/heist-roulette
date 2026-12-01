@@ -51,10 +51,36 @@ func _carry(id: String) -> Node:
 	return it
 
 
-func test_the_glove_model_is_there() -> void:
-	assert_true(ItemModels.has_model(FpHands.GLOVE_ID))
-	assert_true(_view.hands.has_gloves(), "two gloves built")
-	assert_false(_view.hands.right.visible, "empty hands: no gloves")
+func test_mitts_replace_gloves() -> void:
+	assert_true(_view.hands.has_gloves(), "two mitts built")
+	var meshes := _view.hands.right.find_children("*", "MeshInstance3D", true, false)
+	assert_false(meshes.is_empty())
+	assert_true((meshes[0] as MeshInstance3D).mesh is SphereMesh, "a cartoon mitt, not the glove model (#332)")
+
+
+func test_empty_hands_show_both_mitts_low() -> void:
+	_heist.item = null
+	_view._process(1.0)
+	assert_true(_view.hands.right.visible and _view.hands.left.visible, "both mitts, ready to punch")
+	var r := _cam.to_local(_view.hands.right.global_position)
+	var l := _cam.to_local(_view.hands.left.global_position)
+	assert_lt(r.y, -0.05, "low in view")
+	assert_gt(r.x, 0.03, "right on the right")
+	assert_lt(l.x, -0.03, "left on the left")
+
+
+func test_punch_moves_mitt_forward_then_back() -> void:
+	_heist.item = null
+	_view._process(1.0)
+	var rest := _cam.to_local(_view.hands.right.global_position).z
+	_view.hands.punch(true)
+	for i in 9:  # 0.15 s
+		_view._process(1.0 / 60.0)
+	var out := _cam.to_local(_view.hands.right.global_position).z
+	assert_lt(out, rest - 0.05, "the jab goes forward")
+	for i in 20:  # past 0.4 s
+		_view._process(1.0 / 60.0)
+	assert_almost_eq(_cam.to_local(_view.hands.right.global_position).z, rest, 0.01, "and comes back")
 
 
 func test_one_or_two_hands_by_item() -> void:
@@ -67,7 +93,7 @@ func test_one_or_two_hands_by_item() -> void:
 		it.free()
 	_heist.item = null
 	_view._process(0.1)
-	assert_false(_view.hands.right.visible, "dropped: hands gone")
+	assert_true(_view.hands.right.visible and _view.hands.left.visible, "dropped: both mitts back at rest (#332)")
 
 
 func test_a_gun_gets_its_support_hand_when_aimed() -> void:
@@ -100,8 +126,8 @@ func test_hands_stay_in_view_and_clear_of_the_crosshair() -> void:
 ## Every corner of glove `g` (placed by `to_view`, in camera space): inside the
 ## capsule, in front of the near plane, clear of the crosshair.
 func _assert_clear(g: Node3D, to_cam: Transform3D, what: String) -> void:
-	var model: Node3D = g.get_node("Model")
-	var b := ItemModels.bounds(model)
+	var model := g.get_node("Mitt") as MeshInstance3D
+	var b := model.get_aabb()
 	var t := to_cam * model.transform
 	var nearest := INF
 	for i in 8:
@@ -130,8 +156,7 @@ func test_hands_follow_the_item() -> void:
 	_view._process(0.016)
 	assert_false(_view.hands.right.transform.is_equal_approx(before), "the kick moves the hand with the gun")
 	var g := _view.hands.right
-	assert_almost_eq(g.transform.basis.get_scale().y, FpHands.GLOVE_LEN / ItemModels.bounds(g.get_node("Model")).size.y,
-		0.001, "the glove keeps its own size, whatever the item's")
+	assert_almost_eq(g.transform.basis.get_scale().y, 1.0, 0.001, "the mitt keeps its own size, whatever the item's")
 
 
 func test_use_jiggle() -> void:

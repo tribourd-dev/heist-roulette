@@ -11,6 +11,9 @@
 #      scenario played on a joined client (laptop handshakes, the tapes' eject,
 #      a knot pulled and a knot slipped) against a --dev-beats-host host. Also
 #      guards the fix that let clients use scripted obstacles (the tapes) at all.
+#   F. Punching between players under 150 ms lag (#332): the host masks up and
+#      punches a client twice: the client staggers, is knocked out, gets up, and
+#      sees both on its own screen.
 # Logs go to .smoke/session/. Exits 0 on pass, 1 on fail.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -131,12 +134,14 @@ no_errors "$out/d_host.log" "$out/d_c1.log" "$out/d_c2.log" && pass "D: no scrip
 
 # --- E. Skill beats played by a client, under lag -----------------------------------------
 run_with_timeout 120 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --host --dev-beats-host \
-	--start-heist-in=6 --seed=0 --saboteur=none --net-delay=150 --profile=session_beats_host --quit-after=90 > "$out/e_host.log" 2>&1 &
+	--start-heist-in=6 --seed=0 --saboteur=none --net-delay=150 --profile=session_beats_host --quit-after=75 > "$out/e_host.log" 2>&1 &
 host_pid=$!
 sleep 1.5
 run_with_timeout 110 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --join --scenario=skill_beats \
 	--report="$out/e_client.json" --net-delay=150 --profile=session_beats_client > "$out/e_client.log" 2>&1
-kill "$host_pid" 2>/dev/null; wait "$host_pid" 2>/dev/null
+# Let the host quit by itself: in Git Bash killing the timeout wrapper leaves
+# Godot running, holding the port for the next section.
+wait "$host_pid" 2>/dev/null
 if grep -q '"status": "pass"' "$out/e_client.json" 2>/dev/null; then
 	pass "E: a client hacked the panel, ejected the tapes and tied two hostages (150 ms lag)"
 else
@@ -144,6 +149,31 @@ else
 fi
 grep -q "\[heist\] the knot slipped" "$out/e_host.log" && pass "E: the host owned the slipped knot (a yelp)" || fail "E: no slipped knot on the host"
 no_errors "$out/e_host.log" "$out/e_client.log" && pass "E: no script errors" || fail "E: script errors"
+
+# --- F. The host punches a client, under lag ----------------------------------------------
+port=$((port + 1))  # its own port, whatever an earlier section left behind
+run "$out/f_host.log" --host --start-heist-in=3 --saboteur=none --net-delay=150 --dev-punch-after=1 --quit-after=17 &
+host_pid=$!
+sleep 1.5
+run "$out/f_client.log" --join --start-at=-3,2.0 --net-delay=150 --quit-after=15
+wait "$host_pid"
+pc="$(client_id "$out/f_client.log")"
+if [[ -n "$pc" ]] && grep -q "\[punch\] 1 punched player:$pc: stagger" "$out/f_host.log"; then
+	pass "F: the first punch staggered the client"
+else
+	fail "F: no stagger on client ${pc:-?}"
+fi
+if [[ -n "$pc" ]] && grep -q "\[punch\] 1 punched player:$pc: ko" "$out/f_host.log"; then
+	pass "F: the second punch within 4 s knocked the client out"
+else
+	fail "F: no knock-out from the second punch"
+fi
+if grep -q "\[punch\] me: knocked out" "$out/f_client.log" && grep -q "\[punch\] me: up again" "$out/f_client.log"; then
+	pass "F: the client saw itself knocked out, then up again (synced, no stale knock-out)"
+else
+	fail "F: the client never saw its knock-out start and end"
+fi
+no_errors "$out/f_host.log" "$out/f_client.log" && pass "F: no script errors" || fail "F: script errors"
 
 if [[ $failed -ne 0 ]]; then
 	for f in "$out"/*.log; do echo "===== $(basename "$f") ====="; cat "$f"; done

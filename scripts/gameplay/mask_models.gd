@@ -9,7 +9,7 @@ extends RefCounted
 
 ## The model's width on a mask node: full-head masks (they enclose the head), a
 ## bit wider than the old 0.5 m box mask on the capsule; the crew body scales its
-## mask node down to the mannequin's head (and centres it there: CrewBody).
+## mask node down to the cartoon head (ToonBody, #332).
 const WIDTH := 0.72
 ## Metal looks stay readable without reflections around (gold read as brown).
 const MAX_METAL := 0.45

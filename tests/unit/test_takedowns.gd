@@ -67,15 +67,13 @@ func test_silent_only_from_behind() -> void:
 	_behind()
 	assert_eq(tds.get_takedown(_target(), _id()).kind, "silent")
 	_in_front()
-	var info := tds.get_takedown(_target(), _id())
-	assert_eq(info.kind, "brute", "seen: only the loud way")
-	assert_eq(info.hint, "From behind, unseen, it's silent")
+	assert_eq(tds.get_takedown(_target(), _id()), {}, "seen: no quiet way (the loud way is a punch, #332)")
 
 
 func test_suspicious_guard_cant_be_taken_quietly() -> void:
 	_behind()
 	guard.suspicion = 0.6
-	assert_eq(tds.get_takedown(_target(), _id()).kind, "brute")
+	assert_eq(tds.get_takedown(_target(), _id()), {})
 
 
 func test_needs_empty_hands_and_range() -> void:
@@ -116,11 +114,18 @@ func test_silent_fails_if_they_turn_round() -> void:
 	assert_false(guard.is_down())
 
 
-func test_brute_force_is_loud() -> void:
+## The loud way is a punch (#332): masked, empty hands, LMB.
+func _punch_guard() -> void:
+	heist.unmasked_ids = PackedInt32Array()
+	var pn: Punches = heist.get_punches()
+	pn.punch(_id(), guard.global_position - me.global_position)
+	pn._host_step(Punches.WINDUP + 0.02)
+
+
+func test_a_punch_is_loud() -> void:
 	_in_front()
 	other_guard.global_position = guard.global_position + Vector3(6, 0, 0)
-	tds.request_action_start(_target())
-	_run(Takedowns.BRUTE_TIME + 0.2)
+	_punch_guard()
 	assert_true(guard.is_down())
 	assert_true(other_guard.is_investigating(), "heard it")
 
@@ -131,8 +136,7 @@ func test_witness_panics_and_runs() -> void:
 	civ.rotation.y = PI  # facing the guard (+z)
 	_in_front()
 	await wait_physics_frames(2)
-	tds.request_action_start(_target())
-	_run(Takedowns.BRUTE_TIME + 0.2)
+	_punch_guard()
 	assert_eq(civ.cstate, Civilian.CState.RUN, "saw it: running for help")
 
 
