@@ -244,36 +244,36 @@ func _build() -> void:
 	var cap := CapsuleMesh.new()
 	cap.radius = 0.38
 	cap.height = 1.0
-	_mesh(body, "Torso", cap, _body_mat)
+	_mesh(body, "Torso", cap, _body_mat)  # i18n-ignore (node name)
 	var belt := TorusMesh.new()
 	belt.inner_radius = 0.36
 	belt.outer_radius = 0.42
-	_mesh(body, "Belt", belt, _belt_mat, Vector3(0, -0.12, 0))
+	_mesh(body, "Belt", belt, _belt_mat, Vector3(0, -0.12, 0))  # i18n-ignore (node name)
 	var head := _part("head")
 	var ball := SphereMesh.new()
 	ball.radius = 0.3
 	ball.height = 0.6
-	_mesh(head, "Ball", ball, skin)
+	_mesh(head, "Ball", ball, skin)  # i18n-ignore (node name)
 	var eye := CapsuleMesh.new()
 	eye.radius = 0.035
 	eye.height = 0.12
 	for x in [-0.1, 0.1]:
-		_eyes.append(_mesh(head, "Eye", eye, dark, Vector3(x, 0.04, -0.27)))
+		_eyes.append(_mesh(head, "Eye", eye, dark, Vector3(x, 0.04, -0.27)))  # i18n-ignore (node name)
 	for side in ["l", "r"]:
 		var mitt := _part("mitt_" + side)
 		var m := SphereMesh.new()
 		m.radius = 0.12
 		m.height = 0.22
-		_mesh(mitt, "Mitt", m, _mitt_mat)
+		_mesh(mitt, "Mitt", m, _mitt_mat)  # i18n-ignore (node name)
 		var thumb := SphereMesh.new()
 		thumb.radius = 0.05
 		thumb.height = 0.1
-		_mesh(mitt, "Thumb", thumb, _mitt_mat, Vector3(0.09 * (-1 if side == "l" else 1) * -1, 0.03, -0.06))
+		_mesh(mitt, "Thumb", thumb, _mitt_mat, Vector3(0.09 * (-1 if side == "l" else 1) * -1, 0.03, -0.06))  # i18n-ignore (node name)
 		var foot := _part("foot_" + side)
 		var shoe := CapsuleMesh.new()
 		shoe.radius = 0.09
 		shoe.height = 0.34
-		var shoe_mi := _mesh(foot, "Shoe", shoe, dark)
+		var shoe_mi := _mesh(foot, "Shoe", shoe, dark)  # i18n-ignore (node name)
 		shoe_mi.rotation.x = PI / 2.0
 	built = true
 	if not _look.is_empty():
