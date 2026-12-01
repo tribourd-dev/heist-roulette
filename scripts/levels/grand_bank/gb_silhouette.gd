@@ -109,6 +109,7 @@ static func build(lvl: Level) -> void:
 	_lantern_caps(lvl)
 	_rotunda_trim(lvl)
 	_roof_clutter(lvl)
+	_courts(lvl)
 	_flush()
 
 
@@ -309,6 +310,24 @@ static func _roof_clutter(lvl: Level) -> void:
 	_emit(lvl, "RoofStone", stone, Arch.mat(C_STONE, 0.7), 3)
 	_emit(lvl, "RoofLead", lead, Arch.mat(C_LEAD, 0.6), 3)
 	_emit(lvl, "RidgeGlass", glass, Arch.mat(C_LIT, 0.1, 0.0, LIT_GLOW), 3)
+
+
+## The courts' walls: string courses at each floor and a cornice at the top,
+## so a light well reads as a courtyard. Visual, 0.2 m proud.
+static func _courts(lvl: Level) -> void:
+	var stone := Arch.buf(lvl)
+	for r: Rect2 in [GrandBankRooms.PIGEON_COURT, GrandBankRooms.STAFF_COURT]:
+		var f := Level.WALL_T / 2.0
+		var x0 := r.position.x + f
+		var x1 := r.end.x - f
+		var z0 := r.position.y + f
+		var z1 := r.end.y - f
+		for top in [Storey.y(1) - 0.05, Storey.y(2) - 0.05, Storey.y(3) - 0.05]:
+			_strip(stone, Vector2(x0, z0), Vector2(x1, z0), Vector3(0, 0, 1), top)
+			_strip(stone, Vector2(x0, z1), Vector2(x1, z1), Vector3(0, 0, -1), top)
+			_strip(stone, Vector2(x0, z0), Vector2(x0, z1), Vector3(1, 0, 0), top)
+			_strip(stone, Vector2(x1, z0), Vector2(x1, z1), Vector3(-1, 0, 0), top)
+	_emit(lvl, "CourtStone", stone, Arch.mat(C_STONE, 0.7), 1)
 
 
 ## A box: a collider on the body and its faces in `b`.
