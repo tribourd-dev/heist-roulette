@@ -1,0 +1,399 @@
+extends GutTest
+## Spoken orders at gunpoint (#383): the phrase matcher, compliance by
+## temperament, "there" validation, crowd vs single targeting, and the host
+## path end to end on a real heist (said while aiming the pistol, it's an order;
+## otherwise it's conversation). scripts/talk/spoken_orders.gd
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+
+
+class FakePlayer extends Node3D:
+	var aiming := false
+
+	func respawn(pos: Vector3, _yaw := 0.0) -> void:
+		global_position = pos
+
+
+var heist
+var me: Node3D
+var orders: SpokenOrders
+var net: TalkNet
+var civ: Civilian
+var said: Array = []  # what TalkDirector let through as conversation
+var lines: Array = []  # [npc name, action, target, text] sent to everyone
+
+
+func before_all() -> void:
+	TalkLog.quiet = true
+
+
+func after_all() -> void:
+	TalkLog.quiet = false
+
+
+# --- The matcher (pure) ---------------------------------------------------------------------
+
+## [text, expected id, sure]. "" = nothing recognised.
+const PHRASINGS := [
+	["Get on the floor!", "get_down", true],
+	["get down", "get_down", true],
+	["Down!", "get_down", true],
+	["DOWN NOW", "get_down", true],
+	["Hit the deck!", "get_down", true],
+	["Lie down, please.", "get_down", true],
+	["On the ground, pal!", "get_down", true],
+	["Face down, hands out!", "get_down", true],
+	["Kiss the floor", "get_down", true],
+	["Could you get on the floor?", "get_down", true],
+	["Hands where I can see them!", "hands_up", true],
+	["Hands up!", "hands_up", true],
+	["Reach for the sky, partner", "hands_up", true],
+	["Stick 'em up!", "hands_up", true],
+	["Don't move!", "freeze", true],
+	["Freeze!", "freeze", true],
+	["Nobody move!", "freeze", true],
+	["Hold still.", "freeze", true],
+	["Give me your phone.", "phone", true],
+	["Phones on the floor, now!", "phone", true],
+	["Hand over the mobile", "phone", true],
+	["Open the vault.", "open_vault", true],
+	["You, open the safe!", "open_safe", true],
+	["Count to a hundred.", "count", true],
+	["Walk with me.", "walk", true],
+	["Follow me!", "walk", true],
+	["Stay here.", "stay", true],
+	["Stay put!", "stay", true],
+	["Go over there!", "go_there", true],
+	["Go stand over there.", "go_there", true],
+	["Stand by the window.", "go_there", true],
+	["Move!", "go_there", true],
+	["Move it, move it!", "go_there", true],
+	["Over by the door, now!", "go_there", true],
+	# Negatives and questions.
+	["Don't get down.", "confused", true],
+	["Do not get on the floor", "confused", true],
+	["Don't go over there!", "confused", true],
+	["Should I get down?", "get_down", false],
+	["Is the floor wet?", "get_down", false],
+	["Calm down, everybody.", "", false],
+	["Nice weather today.", "", false],
+	["What's your name?", "", false],
+	["Don't get down, just put your hands up!", "hands_up", true],
+]
+
+
+func test_matcher_phrasings() -> void:
+	assert_gte(PHRASINGS.size(), 30)
+	for p: Array in PHRASINGS:
+		var c := SpokenOrders.classify(p[0])
+		assert_eq(c.id, p[1], "\"%s\" means %s" % [p[0], p[1]])
+		assert_eq(c.sure, p[2], "\"%s\" sure=%s" % [p[0], p[2]])
+
+
+func test_matcher_crowd_and_anchor() -> void:
+	assert_true(SpokenOrders.classify("Everybody on the floor!").crowd)
+	assert_true(SpokenOrders.classify("All of you, hands up").crowd)
+	assert_true(SpokenOrders.classify("Phones on the floor").crowd, "plural phones: everyone's")
+	assert_false(SpokenOrders.classify("Get on the floor!").crowd)
+	assert_eq(SpokenOrders.classify("Stand by the window.").anchor, "counter")
+	assert_eq(SpokenOrders.classify("Over by the door").anchor, "door")
+	assert_eq(SpokenOrders.classify("Go over there").anchor, "")
+
+
+func test_normalise_and_questions() -> void:
+	assert_eq(SpokenOrders.normalise("Don't  MOVE!!"), "dont move")
+	assert_true(SpokenOrders.is_question("Why are you here?"))
+	assert_true(SpokenOrders.is_question("where is the vault"))
+	assert_false(SpokenOrders.is_question("Would you kindly lie down?"))
+	assert_false(SpokenOrders.is_question("Get down!"))
+
+
+func test_shouted() -> void:
+	assert_true(SpokenOrders.shouted("Get down!"))
+	assert_true(SpokenOrders.shouted("GET DOWN NOW"))
+	assert_false(SpokenOrders.shouted("get down please"))
+
+
+func test_scripted_guess_for_unsure_text() -> void:
+	assert_eq(SpokenOrders.scripted_guess("Make yourself comfortable on the carpet").order, "get_down")
+	assert_eq(SpokenOrders.scripted_guess("Is the floor wet?").order, "confused", "questions aren't orders")
+	assert_eq(SpokenOrders.scripted_guess("Nice weather").order, "confused")
+	var raw := BrainScripted.decide({"kind": "order", "text": "Kiss the carpet"})
+	assert_eq(SpokenOrders.validate_answer(raw).order, "get_down", "the scripted brain answers orders")
+
+
+func test_validate_brain_answer() -> void:
+	assert_eq(SpokenOrders.validate_answer("{\"order\":\"go_there\",\"reply\":\"Fine, fine.\"}"), {"order": "go_there", "reply": "Fine, fine."})
+	assert_eq(SpokenOrders.validate_answer("{\"order\":\"shoot\",\"reply\":\"x\"}").order, "confused", "not in the enum")
+	assert_eq(SpokenOrders.validate_answer("garbage").order, "confused")
+	var long := "word ".repeat(25)
+	assert_eq(SpokenOrders.validate_answer("{\"order\":\"get_down\",\"reply\":\"%s\"}" % long).reply, "", "over 18 words")
+
+
+# --- Targeting (pure) -----------------------------------------------------------------------
+
+func test_resolve_crowd_vs_single() -> void:
+	var free := {"free": true}
+	assert_eq(SpokenOrders.resolve_id("get_down", true, "", {}), "crowd_floor")
+	assert_eq(SpokenOrders.resolve_id("freeze", true, "", {}), "crowd_freeze")
+	assert_eq(SpokenOrders.resolve_id("phone", true, "", {}), "crowd_phones")
+	assert_eq(SpokenOrders.resolve_id("go_there", true, "", {}), "go_there")
+	assert_eq(SpokenOrders.resolve_id("walk", true, "", {}), "confused", "walk with me: one at a time")
+	assert_eq(SpokenOrders.resolve_id("crowd_floor", false, "calm", free), "get_down")
+	assert_eq(SpokenOrders.resolve_id("freeze", false, "calm", free), "hands_up")
+	assert_eq(SpokenOrders.resolve_id("stay", false, "calm", free), "hands_up", "stay = don't move for a free person")
+	assert_eq(SpokenOrders.resolve_id("stay", false, "calm", {"surrendered": true, "going": true}), "stay")
+	assert_eq(SpokenOrders.resolve_id("get_down", false, "guard", free), "hands_up", "guards keep their hold-up rules")
+	assert_eq(SpokenOrders.resolve_id("go_there", false, "guard", free), "", "guards aren't ordered around")
+	assert_eq(SpokenOrders.resolve_id("open_vault", false, "keyholder", {"opens_safe": true}), "open_safe")
+	assert_eq(SpokenOrders.resolve_id("get_down", false, "keyholder", {}), "")
+	assert_eq(SpokenOrders.resolve_id("", false, "calm", free), "confused")
+
+
+# --- Compliance (pure) ----------------------------------------------------------------------
+
+func test_get_down_by_temperament() -> void:
+	var free := {"free": true}
+	var none := {}
+	assert_eq(SpokenOrders.order_reaction("get_down", "calm", free, false, none).do, "floor")
+	assert_eq(SpokenOrders.order_reaction("get_down", "nosy", free, false, none).do, "floor")
+	assert_eq(SpokenOrders.order_reaction("get_down", "staff", free, false, none).do, "floor")
+	var nervous := SpokenOrders.order_reaction("get_down", "nervous", free, false, none)
+	assert_eq(nervous.do, "floor", "nervous: comply at once")
+	assert_eq(nervous.time, HoldupLines.FLOOR_TIME.nervous)
+	var bold := SpokenOrders.order_reaction("get_down", "bold", free, false, none)
+	assert_eq(bold.do, "refuse", "bold: refuses the first time")
+	assert_eq(SpokenOrders.order_reaction("get_down", "bold", free, false, {"refused": true}).do, "floor", "…but not twice")
+	assert_eq(SpokenOrders.order_reaction("get_down", "bold", free, true, none).do, "floor", "a warning shot convinces them")
+	assert_eq(SpokenOrders.order_reaction("get_down", "calm", {"surrendered": true, "floored": true}, false, none),
+		{"do": "", "reply": "already"})
+	assert_eq(SpokenOrders.order_reaction("get_down", "calm", {"surrendered": true}, false, none).do, "floor", "hands up -> down")
+	assert_eq(SpokenOrders.order_reaction("get_down", "calm", {"tied": true}, false, none).do, "", "tied: nothing")
+	assert_eq(SpokenOrders.order_reaction("get_down", "guard", free, false, none).do, "")
+
+
+func test_nervous_panics_when_shouted_at_again_and_again() -> void:
+	var free := {"free": true}
+	assert_eq(SpokenOrders.order_reaction("get_down", "nervous", free, false, {"repeats": 2, "shouted": true}).do, "run")
+	assert_eq(SpokenOrders.order_reaction("get_down", "nervous", free, false, {"repeats": 2, "shouted": false}).do, "floor",
+		"said calmly, they keep it together")
+	assert_eq(SpokenOrders.order_reaction("get_down", "nervous", free, false, {"repeats": 1, "shouted": true}).do, "floor")
+	assert_eq(SpokenOrders.order_reaction("get_down", "calm", free, false, {"repeats": 5, "shouted": true}).do, "floor",
+		"calm people don't panic")
+
+
+func test_go_there_by_temperament() -> void:
+	var free := {"free": true}
+	var none := {}
+	var calm := SpokenOrders.order_reaction("go_there", "calm", free, false, none)
+	assert_eq(calm.do, "go_there")
+	assert_eq(calm.time, SpokenOrders.GO_TIME.calm)
+	assert_eq(SpokenOrders.order_reaction("go_there", "nervous", free, false, none).do, "go_there")
+	assert_eq(SpokenOrders.order_reaction("go_there", "bold", free, false, none).do, "refuse")
+	assert_eq(SpokenOrders.order_reaction("go_there", "bold", {"surrendered": true}, false, none).do, "go_there",
+		"already held at gunpoint: bold goes")
+	var staff := SpokenOrders.order_reaction("go_there", "staff", free, false, none)
+	assert_eq(staff, {"do": "refuse", "reply": "go_argue"}, "staff argue about their post")
+	assert_eq(SpokenOrders.order_reaction("go_there", "staff", free, false, {"refused": true}).do, "go_there")
+	assert_eq(SpokenOrders.order_reaction("go_there", "staff", free, true, none).do, "go_there", "unless a shot went off")
+	assert_eq(SpokenOrders.order_reaction("go_there", "calm", {"free": true, "point_ok": false}, false, none),
+		{"do": "", "reply": "where"}, "no fair point: 'go where?'")
+
+
+func test_replies_exist_for_every_reaction_key() -> void:
+	for key: String in ["get_down_refuse", "go_refuse", "go_argue", "panic", "already", "where", "confused"]:
+		assert_ne(SpokenOrders.reply_for(key, "*", 0.5), "", key)
+	for who: String in ["calm", "nervous", "bold", "nosy", "staff"]:
+		assert_ne(SpokenOrders.reply_for("get_down", who, 0.0), "", "get_down " + who)
+		assert_ne(SpokenOrders.reply_for("go_there", who, 0.99), "", "go_there " + who)
+
+
+# --- "There" (pure) ---------------------------------------------------------------------------
+
+func test_point_problem() -> void:
+	var at := Vector3(0, 0, 0)
+	assert_eq(SpokenOrders.point_problem(at, Vector3(3, 0, -2), Vector3(3, 0, -2), false), "")
+	assert_eq(SpokenOrders.point_problem(at, Vector3.INF, Vector3.INF, false), "none")
+	assert_eq(SpokenOrders.point_problem(at, Vector3(16, 0, 0), Vector3(16, 0, 0), false), "far")
+	assert_eq(SpokenOrders.point_problem(at, Vector3(3, 0, 0), Vector3(3, 0, 2), false), "off_mesh")
+	assert_eq(SpokenOrders.point_problem(at, Vector3(3, 0, 0), Vector3(3, 0, 0), true), "restricted")
+	assert_eq(SpokenOrders.point_problem(at, Vector3(3, 4.5, 0), Vector3(3, 4.5, 0), false), "floor", "another storey")
+
+
+# --- The host path on a real heist ---------------------------------------------------------------
+
+func _setup() -> void:
+	heist = HeistScript.new()
+	add_child_autofree(heist)
+	heist.players_root = Node3D.new()
+	add_child_autofree(heist.players_root)
+	me = FakePlayer.new()
+	me.name = str(multiplayer.get_unique_id())
+	heist.players_root.add_child(me)
+	heist.reset_state()
+	heist.start_heist()
+	orders = heist.get_node("SpokenOrders")
+	orders.no_brain = true
+	net = heist.get_node("TalkNet")
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	director.brain = director.fallback
+	said.clear()
+	lines.clear()
+	net.say_requested.connect(func(_p: int, t: String, _path: NodePath, _m: int) -> void: said.append(t))
+	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, a: String, tg: String) -> void:
+		lines.append([TalkLog.npc_name(path), a, tg, text]))
+	for g in heist._guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+		g.global_position = Vector3(14, 0, -20)
+	for c in heist.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+		c.global_position = Vector3(14, 0, -18)
+	civ = heist.get_civilians()[0]
+	civ.temperament = "calm"
+	civ.global_position = Vector3(-3, 0, -3)
+	me.global_position = Vector3(2, 0, -3)
+	me.rotation.y = PI / 2.0  # facing -X: civ is 5 m straight ahead
+	me.aiming = true
+	_hold("pistol")
+	await wait_physics_frames(2)
+
+
+func _hold(tool: String) -> void:
+	for t in heist.get_tools():
+		if t.tool_id == tool:
+			t.carried_by = me.name.to_int()
+
+
+func _cool() -> void:
+	heist.get_holdup_lines().host_step(HoldupLines.CROWD_COOLDOWN + 0.1)
+
+
+func _say(text: String, target: Node = null, aim := Vector3.INF) -> void:
+	net.say(text, target.get_path() if target != null else NodePath(), TalkNet.MODE_DIRECT, aim)
+	await wait_frames(2)  # the lines are RPCs (call_local)
+
+
+func test_not_aiming_is_conversation() -> void:
+	await _setup()
+	me.aiming = false
+	await _say("Get on the floor!", civ)
+	assert_eq(said, ["Get on the floor!"], "not at gunpoint: TalkDirector gets it")
+	assert_false(civ.is_out())
+
+
+func test_get_down_puts_them_on_the_floor() -> void:
+	await _setup()
+	await _say("Get on the floor!", civ)
+	assert_eq(said, [], "an order, not conversation")
+	assert_true(civ.is_out() and civ.surrendered and civ.floored, "down and held")
+	assert_eq(lines.size(), 1)
+	assert_eq(lines[0][1], "floor")
+	assert_eq(lines[0][2], "get_down")
+	assert_ne(lines[0][3], "", "they answer")
+
+
+func test_bold_refuses_once() -> void:
+	await _setup()
+	civ.temperament = "bold"
+	await _say("Get down!", civ)
+	assert_false(civ.is_out(), "bold: not the first time")
+	assert_eq(lines[-1][1], "refuse")
+	heist.get_holdup_lines().host_step(HoldupLines.LINE_COOLDOWN + 0.1)
+	await _say("I said get DOWN!", civ)
+	assert_true(civ.floored, "second time: down")
+
+
+func test_cooldown_and_one_in_flight() -> void:
+	await _setup()
+	await _say("Hands up!", civ)
+	assert_true(civ.surrendered)
+	var n := lines.size()
+	await _say("Get down!", civ)
+	assert_eq(lines.size(), n, "within the hold-up cooldown: dropped")
+	assert_false(civ.floored)
+
+
+func test_go_there_walks_to_the_point() -> void:
+	await _setup()
+	var spot := Vector3(-1.0, 0.0, -5.0)
+	assert_eq(orders.resolve_point(me.name.to_int(), civ, spot, "").reason, "ok", "a fair spot in the hall (snaps to %s)" % orders.snap(spot))
+	await _say("Go stand over there.", civ, spot)
+	assert_true(orders.going(civ), "walking there")
+	assert_true(civ.surrendered and not civ.floored, "held, on their feet")
+	assert_eq(lines[-1][1], "go_there")
+	var left: float = civ.down_left
+	var start := civ.global_position.distance_to(spot)
+	civ.process_mode = Node.PROCESS_MODE_INHERIT  # a body in the physics space, to walk
+	for i in 240:
+		await wait_physics_frames(1)
+		if not orders.going(civ):
+			break
+	assert_false(orders.going(civ), "arrived")
+	assert_lt(Vector2(civ.global_position.x - spot.x, civ.global_position.z - spot.z).length(), SpokenOrders.ARRIVE + 0.1,
+		"there (from %.1f m)" % start)
+	assert_almost_eq(civ.down_left, left, 0.1, "the timer waited while they walked")
+	assert_true(civ.surrendered and civ.is_out(), "and they stay there, held")
+
+
+func test_go_there_needs_a_fair_point() -> void:
+	await _setup()
+	await _say("Go over there!", civ, Vector3(-40, 0, -3))  # far beyond POINT_RANGE
+	assert_false(orders.going(civ))
+	assert_false(civ.is_out(), "nothing happens")
+	assert_eq(lines[-1][1], "ignore")
+	assert_eq(lines[-1][2], "go_there")
+
+
+func test_focus_carries_to_the_next_order() -> void:
+	await _setup()
+	await _say("Hands up!", civ)
+	heist.get_holdup_lines().host_step(HoldupLines.LINE_COOLDOWN + 0.1)
+	me.rotation.y = 0.0  # now pointing at the floor elsewhere, at nobody
+	await _say("Go over there.", null, Vector3(1.0, 0.0, -6.0))
+	assert_true(orders.going(civ), "'there' goes to the person you just held up")
+
+
+func test_crowd_everybody_down() -> void:
+	await _setup()
+	var people: Array = []
+	for i in 3:
+		var c: Civilian = heist.get_civilians()[i]
+		c.temperament = "calm"
+		c.global_position = Vector3(-3, 0, -2.0 - i)
+		people.append(c)
+	await wait_physics_frames(2)
+	await _say("Everybody on the floor!")
+	for c: Civilian in people:
+		assert_true(c.floored, "%s down" % c.name)
+	assert_eq(said, [])
+
+
+func test_unsure_without_brain_is_confused() -> void:
+	await _setup()
+	await _say("Would you like a biscuit?", civ)
+	assert_false(civ.is_out())
+	assert_eq(lines[-1][1], "ignore")
+	assert_eq(lines[-1][2], "confused")
+
+
+func test_unsure_asks_the_brain() -> void:
+	await _setup()
+	orders.no_brain = false
+	var before := TalkLog.requests
+	await _say("Make yourself comfy on the carpet, pal", civ)
+	await wait_frames(4)
+	assert_eq(TalkLog.requests, before + 1, "one model request, counted")
+	assert_true(civ.floored, "the scripted brain read it as get down")
+
+
+func test_guard_keeps_hold_up_rules() -> void:
+	await _setup()
+	var g: Node3D = heist._guards[0]
+	g.global_position = Vector3(-3, 0, -3)
+	civ.global_position = Vector3(14, 0, -18)
+	await wait_physics_frames(2)
+	await _say("Go over there!", g, Vector3(-1, 0, -5))
+	assert_false(orders.going(g), "guards aren't ordered around")
+	heist.get_holdup_lines().host_step(HoldupLines.LINE_COOLDOWN + 0.1)
+	await _say("Get down!", g)
+	assert_true(g.is_out(), "but 'get down' is a hold-up for a guard")

@@ -5,6 +5,10 @@
 #   b. out of earshot: the client talks to the janitor while the host talks to the teller;
 #   c. a group shout from the hall;
 #   d. a silent action: the client lifts the Founder's Statue while the concierge faces away.
+# Then spoken orders at gunpoint (second run, --dev-orders-host + --scenario=talk_orders):
+#   the client aims the pistol down sights and says "Get on the floor!" to Customer1,
+#   "Go stand over there." at a floor point, "Get down!" twice to a bold Customer2
+#   (refuses once), something unsure for the brain, then "Everybody down!".
 # Host: --dev-talk-host (scripts/talk/talk_lobby.gd). Client: --scenario=talk_lobby.
 # Scripted brain by default; --llama uses the local llama-server (needs local_ai/).
 # Prints a report (what each NPC perceived, what it chose, model requests per
@@ -16,7 +20,11 @@ GODOT_BIN="$(godot_bin)" || exit 1
 godot_import "$GODOT_BIN" || exit 1
 
 brain="scripted"
-[[ "${1:-}" == "--llama" ]] && brain="llama"
+orders_only=0
+for a in "$@"; do
+	[[ "$a" == "--llama" ]] && brain="llama"
+	[[ "$a" == "--orders-only" ]] && orders_only=1  # just the spoken orders run
+done
 out="$REPO_ROOT/.smoke/talk/$brain"
 rm -rf "$out"
 mkdir -p "$out"
@@ -27,6 +35,7 @@ failed=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; failed=1; }
 
+if [[ $orders_only -eq 0 ]]; then
 run_with_timeout 420 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --host --dev-talk-host \
 	--talk-brain="$brain" --profile=talk_host --quit-after=400 > "$host_log" 2>&1 &
 host_pid=$!
@@ -129,6 +138,53 @@ deep="$(grep -h "\[talk\] request id=" "$host_log" | grep -c "depth=[2-9]")"
 grep -q '"status": "pass"' "$out/client.json" 2>/dev/null && pass "client scenario talk_lobby passed" || fail "client scenario talk_lobby failed (see $client_log)"
 grep -q "\[talk-lobby\] done" "$host_log" && pass "host script finished" || fail "host script didn't finish (see $host_log)"
 ! grep -qE "SCRIPT ERROR|Parse Error" "$host_log" "$client_log" && pass "no script errors" || fail "script errors"
+
+fi
+
+# --- Spoken orders at gunpoint --------------------------------------------------------
+oport="$(check_port 6)"
+ohost="$out/orders_host.log"
+oclient="$out/orders_client.log"
+run_with_timeout 330 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$oport" --host --dev-orders-host 	--talk-brain="$brain" --profile=talk_host --quit-after=320 > "$ohost" 2>&1 &
+ohost_pid=$!
+for _ in $(seq 1 180); do
+	grep -q "\[orders-host\] brain ready\|\[orders-host\] FAIL" "$ohost" 2>/dev/null && break
+	sleep 1
+done
+run_with_timeout 280 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$oport" --join --scenario=talk_orders 	--report="$out/orders_client.json" --profile=talk_client > "$oclient" 2>&1
+wait "$ohost_pid" 2>/dev/null
+
+echo "=================== SPOKEN ORDERS (brain: $brain) ==================="
+grep -h "\[orders-host\]" "$ohost" | sed 's/^/  /'
+echo "--- Each order: NPC, perceived order, chosen action (host) ---"
+grep -h "\[talk\] order peer=" "$ohost" | sed -E 's/.*order peer=[0-9]+ /  /' | cut -c1-220
+grep -h "\[talk\] order \(point\|arrived\|brain\|drop\)" "$ohost" | sed -E 's/.*\[talk\] /  /'
+echo "--- What the client saw (synced) ---"
+grep -h "\[orders\] client" "$oclient" | sed -E 's/.*\[orders\] client /  /' | cut -c1-200
+oreq="$(grep -c "\[talk\] request id=[0-9]* kind=order" "$ohost")"
+echo "  model requests for orders: $oreq (session total $(grep -h "\[orders-host\] done" "$ohost" | sed -E 's/.*model_requests=([0-9]+).*/\1/'))"
+fast="$(grep -h "\[talk\] order peer=.*via=fast" "$ohost" | sed -E 's/.*match_ms=([0-9.]+).*/\1/' | sort -n | tail -n 1)"
+blat="$(grep -h "\[talk\] order peer=.*via=\(brain\|timeout\)" "$ohost" | sed -E 's/.*brain_ms=([0-9]+).*/\1/' | head -n 1)"
+echo "  latency: matcher worst ${fast:-?} ms (classify to applied, same frame); brain ${blat:-?} ms"
+grep -h "\[talk\] recv utt=" "$ohost" | sed -E 's/.*recv //' | sort -t= -k2 -n > "$out/orders_host_recv.txt"
+grep -h "\[talk\] recv utt=" "$oclient" | sed -E 's/.*recv //' | sort -t= -k2 -n > "$out/orders_client_recv.txt"
+on_host="$(wc -l < "$out/orders_host_recv.txt")"
+omis=0
+while read -r line; do
+	utt="$(cut -d' ' -f1 <<< "$line")"
+	theirs="$(grep -h "^$utt " "$out/orders_client_recv.txt" || true)"
+	if [[ "$theirs" == "$line" ]]; then echo "  match   $line"; else echo "  MISMATCH host: $line / client: ${theirs:-<missing>}"; omis=1; fi
+done < "$out/orders_host_recv.txt"
+echo "--- Checks (orders) ---"
+[[ "$on_host" -gt 0 && $omis -eq 0 && "$on_host" -eq "$(wc -l < "$out/orders_client_recv.txt")" ]] 	&& pass "O1. same result everywhere: $on_host order lines, identical hashes on host and client" || fail "O1. host and client order lines differ"
+grep -q "\[talk\] order peer=.*perceived=get_down order=get_down target=Customer1 result=Customer1:floor" "$ohost" 	&& pass "O2. 'Get on the floor!' at Customer1: perceived get_down, she lies down" || fail "O2. Customer1 didn't get down"
+grep -q "\[talk\] order peer=.*perceived=go_there order=go_there target=Customer1 result=Customer1:go_there" "$ohost" 	&& grep -q "\[talk\] order arrived npc=Customer1" "$ohost" 	&& pass "O3. 'Go stand over there.' at a floor point: Customer1 walked there" || fail "O3. Customer1 didn't go there"
+grep -q "order=get_down target=Customer2 result=Customer2:refuse" "$ohost" && grep -q "order=get_down target=Customer2 result=Customer2:floor" "$ohost" 	&& pass "O4. bold Customer2 refused once, then got down" || fail "O4. the bold refusal didn't play out"
+crowd_line="$(grep -h "\[talk\] order peer=.*order=crowd_floor target=crowd" "$ohost" | head -n 1)"
+[[ -n "$crowd_line" ]] && pass "O5. 'Everybody down!': $(sed -E 's/.*result=([^ ]+).*/\1/' <<< "$crowd_line")" || fail "O5. no crowd order"
+[[ "$oreq" -ge 1 ]] && grep -q "\[talk\] order peer=.*via=\(brain\|timeout\)" "$ohost" 	&& pass "O6. the unsure order went to the brain ($oreq request(s)): $(grep -h "\[talk\] order peer=.*via=\(brain\|timeout\)" "$ohost" | sed -E 's/.*(via=[a-z]+ perceived=[a-z_-]+ order=[a-z_-]+).*result=([^ ]+).*/\1 \2/' | head -n 1)" 	|| fail "O6. no model request for the unsure order"
+grep -q '"status": "pass"' "$out/orders_client.json" 2>/dev/null && pass "O7. client scenario talk_orders passed" || fail "O7. client scenario talk_orders failed (see $oclient)"
+! grep -qE "SCRIPT ERROR|Parse Error" "$ohost" "$oclient" && pass "O8. no script errors (orders)" || fail "O8. script errors (orders)"
 
 if [[ $failed -ne 0 ]]; then
 	echo "TALK CHECK FAILED (logs: $out)"

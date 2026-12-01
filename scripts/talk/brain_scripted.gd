@@ -95,6 +95,8 @@ static func judge(a: String, b: String) -> String:
 static func decide(req: Dictionary) -> String:
 	if req.get("kind", "") == "contradiction":
 		return JSON.stringify({"verdict": judge(str(req.claim_a), str(req.claim_b))})
+	if req.get("kind", "") == "order":
+		return JSON.stringify(SpokenOrders.scripted_guess(str(req.get("text", ""))))  # an order at gunpoint
 	var role: String = req.get("primary_role", "customer")
 	var text: String = str(req.get("text", "")).to_lower()
 	var allowed: Array = req.get("allowed", [])

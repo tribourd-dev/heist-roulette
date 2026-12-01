@@ -4,9 +4,12 @@ extends Node
 ## A child of the heist node, named "TalkNet". It only moves messages: the host's
 ## TalkDirector decides; every peer's NpcVoice shows and speaks.
 ##
-## Client → host:  request_say(text, target_path, mode)
+## Client → host:  request_say(text, target_path, mode, aim_point)
 ##   text: typed text or a whisper.cpp transcript (the same path for both).
 ##   target_path: the NPC addressed (MODE_DIRECT), or empty (MODE_GROUP).
+##   aim_point: where the speaker pointed when they started talking (optional,
+##     Vector3.INF = none; capture it with aim_point_of() when typing or the talk
+##     key starts). Said at gunpoint, the host's SpokenOrders uses it for "over there".
 ## Host → everyone (same payload for every peer, so everyone sees the same result):
 ##   broadcast_ack(npc_path, peer_id, bark_id)   at once: a glance and a canned bark
 ##   broadcast_line(utt_id, npc_path, voice_id, text, action, target)
@@ -18,6 +21,8 @@ const MODE_DIRECT := 0
 const MODE_GROUP := 1
 ## Longest text a player may send (spec §5.2).
 const MAX_TEXT := 200
+## How far aim_point_of() looks for the point a speaker points at.
+const AIM_REACH := 20.0
 
 ## Host only: a player said something (already sanitised).
 signal say_requested(peer_id: int, text: String, target_path: NodePath, mode: int)
@@ -27,6 +32,10 @@ signal ack_received(npc_path: NodePath, peer_id: int, bark_id: String)
 signal line_received(utt_id: int, npc_path: NodePath, voice_id: String, text: String, action: String, target: String)
 
 var heist: Node
+## Host: called first with (peer, text, target_path, mode, aim_point); when it
+## returns true the utterance was taken as something else (an order at
+## gunpoint, SpokenOrders) and doesn't reach say_requested.
+var interceptor: Callable
 
 
 ## Strips control characters and markup, collapses whitespace and caps the length.
@@ -46,18 +55,22 @@ static func sanitise(text: String) -> String:
 
 
 ## Call on any peer (the host included) to say something to an NPC or a group.
-func say(text: String, target_path: NodePath, mode: int) -> void:
+## `aim_point`: where the speaker pointed when they started (aim_point_of());
+## left out, it's taken now when the speaker is aiming down sights.
+func say(text: String, target_path: NodePath, mode: int, aim_point := Vector3.INF) -> void:
 	var clean := sanitise(text)
 	if clean.is_empty():
 		return
+	if not aim_point.is_finite():
+		aim_point = _my_aim_point()
 	if multiplayer.is_server():
-		say_requested.emit(multiplayer.get_unique_id(), clean, target_path, mode)
+		_deliver(multiplayer.get_unique_id(), clean, target_path, mode, aim_point)
 	else:
-		request_say.rpc_id(1, clean, target_path, mode)
+		request_say.rpc_id(1, clean, target_path, mode, aim_point)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_say(text: String, target_path: NodePath, mode: int) -> void:
+func request_say(text: String, target_path: NodePath, mode: int, aim_point := Vector3.INF) -> void:
 	if not multiplayer.is_server():
 		return
 	if mode != MODE_DIRECT and mode != MODE_GROUP:
@@ -65,7 +78,33 @@ func request_say(text: String, target_path: NodePath, mode: int) -> void:
 	var clean := sanitise(text)
 	if clean.is_empty():
 		return
-	say_requested.emit(multiplayer.get_remote_sender_id(), clean, target_path, mode)
+	_deliver(multiplayer.get_remote_sender_id(), clean, target_path, mode, aim_point if aim_point.is_finite() else Vector3.INF)
+
+
+## Host: an order at gunpoint (interceptor) or conversation (say_requested).
+func _deliver(peer: int, clean: String, target_path: NodePath, mode: int, aim_point: Vector3) -> void:
+	if interceptor.is_valid() and interceptor.call(peer, clean, target_path, mode, aim_point):
+		return
+	say_requested.emit(peer, clean, target_path, mode)
+
+
+## The floor or wall point `p` points at (head ray, world geometry only), or
+## Vector3.INF when nothing is within AIM_REACH. Call it on the speaker's peer.
+static func aim_point_of(p: Node3D) -> Vector3:
+	if p == null or not p.is_inside_tree():
+		return Vector3.INF
+	var eye := HoldupLines.eye_of(p)
+	var q := PhysicsRayQueryParameters3D.create(eye, eye + HoldupLines.aim_forward(p) * AIM_REACH, 1)
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.position if not hit.is_empty() else Vector3.INF
+
+
+## This peer's aim point while aiming down sights, else INF.
+func _my_aim_point() -> Vector3:
+	if heist == null or not heist.has_method("get_player") or multiplayer.multiplayer_peer == null:
+		return Vector3.INF
+	var me: Node3D = heist.get_player(multiplayer.get_unique_id())
+	return aim_point_of(me) if me != null and me.get("aiming") == true else Vector3.INF
 
 
 ## Host: tell everyone an NPC noticed a speaker.

@@ -394,10 +394,21 @@ static func chain_allows(depth: int, followups_used: int) -> bool:
 	return depth == 0 and followups_used < 1
 
 
+## Host: another module's one-off model request (SpokenOrders' unsure orders),
+## queued with the turns so only one request is ever in flight; counted in
+## TalkLog like every request. `done(raw_json, latency_ms, error)`; the scripted
+## brain answers when the model can't.
+func ask(req: Dictionary, done: Callable) -> void:
+	enqueue({"kind": "ask", "root": 0, "depth": 0, "player": true, "peer": 0, "req": req, "done": done})
+
+
 func _pump() -> void:
 	if _busy or _queue.is_empty():
 		return
 	var job: Dictionary = _queue.pop_front()
+	if job.kind == "ask":
+		_pump_ask(job)
+		return
 	if job.kind == "turn" and not is_instance_valid(job.primary):
 		_finish(job)
 		return
@@ -410,6 +421,27 @@ func _pump() -> void:
 	TalkLog.request(_req_id, "contradiction" if job.kind == "contradiction" else "batched", job.root, job.depth,
 		req.npcs, req.system + req.user, b.brain_name(), req.get("claims", ""))
 	b.request(req, func(raw: String, ms: int, err: String) -> void: _on_answer(job, req, raw, ms, err, b == fallback))
+
+
+func _pump_ask(job: Dictionary) -> void:
+	_busy = true
+	_req_id += 1
+	var req: Dictionary = job.req
+	req["id"] = _req_id
+	var b = brain if brain != null else fallback
+	TalkLog.request(_req_id, str(req.get("kind", "ask")), 0, 0, req.get("npcs", PackedStringArray()), str(req.system) + str(req.user),
+		b.brain_name(), "")
+	b.request(req, func(raw: String, ms: int, err: String) -> void: _on_ask(job, raw, ms, err, b == fallback))
+
+
+func _on_ask(job: Dictionary, raw: String, ms: int, err: String, was_fallback: bool) -> void:
+	if err != "" and not was_fallback:
+		TalkLog.out("fallback id=%d reason=%s" % [job.req.id, err])
+		fallback.request(job.req, func(raw2: String, ms2: int, err2: String) -> void: _on_ask(job, raw2, ms + ms2, err2, true))
+		return
+	TalkLog.result(job.req.id, str(job.req.get("kind", "ask")), ms, "raw=%s" % raw.replace("\n", " ").left(160))
+	job.done.call(raw, ms, err)
+	_finish(job)
 
 
 func _on_answer(job: Dictionary, req: Dictionary, raw: String, ms: int, err: String, was_fallback: bool) -> void:
@@ -650,6 +682,11 @@ func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void
 				"primary": follow, "bystanders": [] as Array[Node3D]})
 		else:
 			TalkLog.out("chain bound root=%d depth=%d: no follow-up" % [job.root, job.depth])
+
+
+## Host: broadcast `npc`'s line and action (SpokenOrders uses it too: same utt ids, log and hashes).
+func send(npc: Node3D, line: String, action: String, target: String) -> void:
+	_send(npc, line, action, target)
 
 
 func _send(npc: Node3D, line: String, action: String, target: String) -> void:

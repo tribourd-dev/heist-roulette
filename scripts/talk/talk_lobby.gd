@@ -40,6 +40,8 @@ static func start(game: Node, heist: Node, players: Node) -> void:
 	n._players = players
 	n._scripted = Network.dev_talk_host
 	game.add_child(n)
+	if Network.dev_orders_host:
+		load("res://scripts/talk/orders_check.gd").start(game, heist, players)  # spoken orders (#383)
 
 
 func _ready() -> void:

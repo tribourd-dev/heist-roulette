@@ -2099,6 +2099,13 @@ func _build_shared() -> void:
 	talk_director.name = "TalkDirector"
 	talk_director.heist = self
 	add_child(talk_director)
+	var orders := SpokenOrders.new()  # said at gunpoint, it's an order (#383)
+	orders.name = "SpokenOrders"
+	orders.heist = self
+	orders.holdup = _holdup_lines
+	orders.director = talk_director
+	add_child(orders)
+	talk_net.interceptor = orders.intercept
 	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
 	_footsteps = Footsteps.new()
 	_footsteps.name = "Footsteps"

@@ -37,6 +37,7 @@ const DEFS := {
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
 	"talk_lobby": {"timeout": 300.0, "about": "Bank lobby, talking to NPCs (#383), played by a client joined to a --dev-talk-host host: tell the concierge one story (the host tells another), tell the janitor something out of the teller's earshot (the host talks to the teller), a group shout, then mask up and lift the Founder's Statue while the concierge faces away"},  # i18n-ignore
+	"talk_orders": {"timeout": 240.0, "about": "Bank lobby, spoken orders at gunpoint (#383), played by a client joined to a --dev-orders-host host: pistol aimed down sights, 'get on the floor' at a customer, 'go stand over there' at a floor point, a bold customer refusing once, an unsure order for the brain, then 'everybody down'"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -110,6 +111,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _punch(r)
 		"talk_lobby":
 			await _talk_lobby(r)
+		"talk_orders":
+			await _talk_orders(r)
 
 
 # --- Shared steps ----------------------------------------------------------------
@@ -1605,6 +1608,117 @@ static func _talk_lobby(r: ScenarioRunner) -> void:
 		r.check("put it down (G)", true, await r.wait_for(func() -> bool: return statue.carried_by == 0, 4.0))
 	await r.wait(4.0)
 	r.note("[talk-lobby] client done: lines %s" % JSON.stringify(heard.keys()))
+
+
+## Spoken orders at gunpoint (#383), the client's half (the host runs
+## --dev-orders-host). Aiming down sights is real input (RMB held); the talking
+## goes through TalkNet.say with the aim point captured as it starts (the typing
+## and push-to-talk UI is separate). Every check reads this peer's synced copy.
+static func _talk_orders(r: ScenarioRunner) -> void:
+	var h := r.heist()
+	var me_id := r.multiplayer.get_unique_id()
+	var joined := await r.wait_for(func() -> bool: return r.player() != null and h.is_active() and h.level != null 		and h.level.find_child("Customer2", true, false) != null and h.carried_tool(me_id) == "pistol", 90.0)
+	if not r.check("joined the orders lobby, pistol in hand", true, joined):
+		return
+	var net: TalkNet = h.get_node("TalkNet")
+	var got: Array = []  # [npc, action, order, text]
+	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, a: String, t: String) -> void:
+		got.append([TalkLog.npc_name(path), a, t, text])
+		r.note("[orders] client recv npc=%s action=%s order=%s line=\"%s\"" % [TalkLog.npc_name(path), a, t, text]))
+	var line_for := func(npc: String, from: int) -> Array:
+		for i in range(from, got.size()):
+			if got[i][0] == npc:
+				return got[i]
+		return []
+	var c1: Civilian = h.level.find_child("Customer1", true, false)
+	var c2: Civilian = h.level.find_child("Customer2", true, false)
+	if not await mask_up(r):
+		return
+	await r.wait_for(func() -> bool: return Vector2(c1.global_position.x + 0.5, c1.global_position.z + 4.0).length() < 0.8, 20.0)
+	var chest := func(c: Node3D) -> Vector3: return c.global_position + Vector3(0, 1.0, 0)
+	# (a) "Get on the floor!" at Customer1.
+	r.note("[orders] client phase=a get_down")
+	await r.walk_to(Vector3(2.5, 0.1, -4.2))
+	r.press("aim")
+	for i in 3:
+		await r.aim_at(chest.call(c1))
+	await r.wait(0.6)  # the host sees our aim a moment later (interpolation)
+	var n := got.size()
+	net.say("Get on the floor!", c1.get_path(), TalkNet.MODE_DIRECT)
+	var down := await r.wait_for(func() -> bool: return c1.floored and c1.cstate == Civilian.CState.OUT, 5.0)
+	r.check("a. Customer1 is on the floor (synced)", true, down)
+	r.check("a. Customer1's line: floor / get_down", ["floor", "get_down"], line_for.call("Customer1", n).slice(1, 3))
+	# (b) "Go stand over there." aiming at a floor point (nobody under the sights).
+	r.note("[orders] client phase=b go_there")
+	await r.wait(1.3)
+	var spot := Vector3(-2.5, 0.0, -2.8)
+	for i in 3:
+		await r.aim_at(spot)
+	await r.wait(0.6)
+	var aim := TalkNet.aim_point_of(r.player())  # captured as the talking starts
+	r.note("[orders] client aim point (%.2f, %.2f, %.2f)" % [aim.x, aim.y, aim.z])
+	n = got.size()
+	net.say("Go stand over there.", NodePath(), TalkNet.MODE_DIRECT, aim)
+	var sent_go := func() -> bool: return line_for.call("Customer1", n).slice(1, 2) == ["go_there"]
+	r.check("b. Customer1's line: go_there", true, await r.wait_for(sent_go, 5.0))
+	var at_spot := func() -> bool: return Vector2(c1.global_position.x - aim.x, c1.global_position.z - aim.z).length() < 1.2
+	var there := await r.wait_for(at_spot, 15.0)
+	r.check("b. Customer1 walked to the aim point (synced)", true, there)
+	r.note("[orders] client Customer1 at (%.2f, %.2f), %.2f m from the point" % [c1.global_position.x, c1.global_position.z,
+		Vector2(c1.global_position.x - aim.x, c1.global_position.z - aim.z).length()])
+	r.check("b. and stays there held, on their feet", true, c1.surrendered and not c1.floored)
+	# (c) Bold Customer2 refuses once, then gets down.
+	r.note("[orders] client phase=c bold")
+	await r.wait(1.3)
+	for i in 3:
+		await r.aim_at(chest.call(c2))
+	await r.wait(0.6)
+	n = got.size()
+	net.say("Get down!", c2.get_path(), TalkNet.MODE_DIRECT)
+	await r.wait_for(func() -> bool: return not line_for.call("Customer2", n).is_empty(), 5.0)
+	var c2_line: Array = line_for.call("Customer2", n)
+	r.check("c. bold Customer2 refuses the first time", "refuse", c2_line[1] if not c2_line.is_empty() else "")
+	await r.wait(1.3)
+	r.check("c. and is still standing", false, c2.cstate == Civilian.CState.OUT)
+	net.say("I said get DOWN!", c2.get_path(), TalkNet.MODE_DIRECT)
+	r.check("c. the second time they get down", true, await r.wait_for(func() -> bool: return c2.floored, 5.0))
+	# (d) Something the matcher isn't sure of: the brain picks.
+	r.note("[orders] client phase=d brain")
+	await r.wait(1.3)
+	for i in 3:
+		await r.aim_at(chest.call(c1))
+	await r.wait(0.6)  # the host sees our aim a moment later (interpolation)
+	n = got.size()
+	net.say("Make yourself comfy on the carpet, pal.", c1.get_path(), TalkNet.MODE_DIRECT)
+	var answered := await r.wait_for(func() -> bool: return not line_for.call("Customer1", n).is_empty(), 8.0)
+	r.check("d. Customer1 answered the unsure order", true, answered)
+	# (e) "Everybody down!" at the crowd in front.
+	r.note("[orders] client phase=e crowd")
+	r.release("aim")
+	await r.walk_to(Vector3(-1.5, 0.1, -5.5))
+	r.press("aim")
+	for i in 3:
+		await r.aim_at(Vector3(-1.5, 1.0, -1.0))
+	await r.wait(0.6)
+	var me := r.player()
+	var crowd: Array = h.get_holdup_lines().crowd(me_id, HoldupLines.eye_of(me), HoldupLines.aim_forward(me))
+	var expect: Array = []
+	for c in crowd:
+		if c is Civilian and (h.get_weapons().can_hold_up(c) or (c.surrendered and c.is_out())):
+			expect.append(c)
+	r.note("[orders] client crowd in front: %s" % ", ".join(PackedStringArray(expect.map(func(c: Node) -> String: return str(c.name)))))
+	net.say("Everybody down!", NodePath(), TalkNet.MODE_DIRECT)
+	var everyone_down := func() -> bool:
+		for c: Civilian in expect:
+			if not c.floored:
+				return false
+		return true
+	var all_down := await r.wait_for(everyone_down, 5.0)
+	r.check("e. a crowd of at least two in front", true, expect.size() >= 2)
+	r.check("e. everybody in front is down (synced)", true, all_down)
+	r.release("aim")
+	await r.wait(2.0)
+	r.note("[orders] client done: lines=%d" % got.size())
 
 
 ## The drill's heat meter and jump-off on the vault door, then the safe by ear,
