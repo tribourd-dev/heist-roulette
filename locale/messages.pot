@@ -429,6 +429,11 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s tripped over things %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s walked into the lasers %s times."
 msgstr ""
 
@@ -440,6 +445,11 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s walked off with the security tapes."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s went sprinting and fell flat."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -4165,6 +4175,10 @@ msgstr ""
 #: scripts/levels/chemical_level.gd
 #: scripts/levels/mansion_level.gd
 msgid "Skylight"
+msgstr ""
+
+#: scripts/gameplay/player.gd
+msgid "Slipped!"
 msgstr ""
 
 #: scripts/audio/barks.gd

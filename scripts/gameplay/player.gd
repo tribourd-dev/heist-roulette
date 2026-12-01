@@ -12,6 +12,8 @@ extends CharacterBody3D
 ## Space struggles.
 
 const WALK_SPEED := 4.5
+## A trip (#337) tips the view this far (degrees).
+const TRIP_TILT_DEG := 28.0
 const SPRINT_SPEED := 7.0
 const CARRY_SPEED := 3.4
 ## Stealth movement (audit P1): crouched you're slow, low and silent.
@@ -488,9 +490,10 @@ func _try_punch(pressed: bool) -> bool:
 	return true
 
 
-## Knocked out (#332): the view tips onto its side, then rights itself.
-func _ko_tilt(delta: float, knocked: bool) -> void:
-	var goal := deg_to_rad(80.0) if knocked else 0.0
+## Knocked out (#332): the view tips onto its side, then rights itself. A trip
+## (#337) tips it part of the way.
+func _ko_tilt(delta: float, knocked: bool, tripped := false) -> void:
+	var goal := deg_to_rad(80.0) if knocked else (deg_to_rad(TRIP_TILT_DEG) if tripped else 0.0)
 	_head.rotation.z = lerp_angle(_head.rotation.z, goal, 1.0 - exp(-6.0 * delta))
 	if absf(_head.rotation.z) < 0.001:
 		_head.rotation.z = 0.0
@@ -822,14 +825,15 @@ func _physics_process(delta: float) -> void:
 
 	_punching_left = maxf(0.0, _punching_left - delta)
 	_punch_cd = maxf(0.0, _punch_cd - delta)
-	_ko_tilt(delta, knocked)
+	var trip = _heist.get_slip_trip() if _heist != null and _heist.has_method("get_slip_trip") else null
+	_ko_tilt(delta, knocked, trip != null and trip.is_tripped(id))  # a trip tips the view a little (#337)
 	if knocked != _was_knocked:
 		_was_knocked = knocked
 		print("[punch] me: %s" % ("knocked out" if knocked else "up again"))  # seen on this peer, not just the host
 	if staggered or knocked:
 		_punch_queued = false
 		_update_interaction(delta, false)
-		interact_prompt = tr("Seeing stars…")
+		interact_prompt = tr("Slipped!") if trip != null and trip.is_tripped(id) else tr("Seeing stars…")
 		_publish_hint(false)
 		return
 	_try_punch(controls_active and (_punch_queued or Input.is_action_just_pressed("fire")))

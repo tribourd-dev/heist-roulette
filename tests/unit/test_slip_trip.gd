@@ -1,0 +1,168 @@
+extends GutTest
+## Slip and trip (#337): the mop bucket leaves a spill, a knocked-over bucket
+## spreads it, and a fallen prop lies in the way. Sprinting over one trips you:
+## a stumble (the punch stagger: no actions, slow), the view tips, and you drop
+## what you carry. Walking or crouching is safe; one trip per player per 3 s.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+
+
+class FakePlayer extends Node3D:
+	var gait := Footsteps.GAIT_STILL
+	var crouching := false
+	var net_position := Vector3.ZERO
+
+	func respawn(pos: Vector3, _yaw := 0.0) -> void:
+		global_position = pos
+
+
+var heist
+var me: FakePlayer
+var st: SlipTrip
+
+
+func before_each() -> void:
+	heist = HeistScript.new()
+	add_child_autofree(heist)
+	heist.players_root = Node3D.new()
+	add_child_autofree(heist.players_root)
+	me = FakePlayer.new()
+	me.name = str(multiplayer.get_unique_id())
+	heist.players_root.add_child(me)
+	heist.reset_state()
+	heist.start_heist()
+	for g in heist._guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+		g.global_position = Vector3(-14, 0, -20)
+	for c in heist.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+		c.global_position = Vector3(14, 0, -20)
+	st = heist.get_slip_trip()
+	me.global_position = Vector3(30, 0.1, 30)
+
+
+func _id() -> int:
+	return me.name.to_int()
+
+
+# --- Pure rules ---------------------------------------------------------------
+
+func test_a_sprint_over_a_hazard_trips() -> void:
+	assert_true(SlipTrip.trips(0.3, 0.7, Footsteps.GAIT_SPRINT, false, 99.0))
+
+
+func test_walking_or_crouching_never_trips() -> void:
+	assert_false(SlipTrip.trips(0.0, 0.7, Footsteps.GAIT_WALK, false, 99.0))
+	assert_false(SlipTrip.trips(0.0, 0.7, Footsteps.GAIT_STILL, false, 99.0))
+	assert_false(SlipTrip.trips(0.0, 0.7, Footsteps.GAIT_SPRINT, true, 99.0), "crouched")
+
+
+func test_off_the_hazard_or_too_soon_no_trip() -> void:
+	assert_false(SlipTrip.trips(0.8, 0.7, Footsteps.GAIT_SPRINT, false, 99.0))
+	assert_false(SlipTrip.trips(0.0, 0.7, Footsteps.GAIT_SPRINT, false, SlipTrip.COOLDOWN - 0.1))
+	assert_true(SlipTrip.trips(0.0, 0.7, Footsteps.GAIT_SPRINT, false, SlipTrip.COOLDOWN))
+	assert_eq(SlipTrip.COOLDOWN, 3.0)
+
+
+func test_hazards_from_props() -> void:
+	var hz := SlipTrip.hazards([
+		{"name": "MopBucket", "pos": Vector3(1, 0, 1), "knocked": false, "carried": false, "fall_yaw": 0.0},
+		{"name": "Plant", "pos": Vector3(5, 0, 5), "knocked": false, "carried": false, "fall_yaw": 0.0},
+		{"name": "Bin", "pos": Vector3(8, 0, 8), "knocked": true, "carried": false, "fall_yaw": 0.0},
+		{"name": "Chair", "pos": Vector3(9, 0, 9), "knocked": true, "carried": true, "fall_yaw": 0.0},
+	])
+	assert_eq(hz.size(), 2, "the bucket's spill and the fallen bin; standing or carried props aren't hazards")
+	assert_eq(hz[0].kind, "spill")
+	assert_almost_eq(float(hz[0].r), SlipTrip.SPILL_R, 0.001)
+	assert_eq(hz[1].kind, "prop")
+
+
+func test_a_knocked_bucket_spreads_the_spill() -> void:
+	var hz := SlipTrip.hazards([{"name": "MopBucket", "pos": Vector3.ZERO, "knocked": true, "carried": false, "fall_yaw": 0.0}])
+	var spill: Dictionary = hz.filter(func(h: Dictionary) -> bool: return h.kind == "spill")[0]
+	assert_gt(float(spill.r), SlipTrip.SPILL_R)
+
+
+# --- On the host ---------------------------------------------------------------
+
+## The bank's mop bucket and the floor beside it.
+func _spill() -> Dictionary:
+	for h: Dictionary in st.current_hazards():
+		if h.kind == "spill":
+			return h
+	return {}
+
+
+func _sprint_over(gait := Footsteps.GAIT_SPRINT) -> void:
+	var h := _spill()
+	me.global_position = h.pos
+	me.net_position = h.pos
+	me.gait = gait
+	await wait_physics_frames(3)
+
+
+func test_the_bank_has_a_spill() -> void:
+	assert_false(_spill().is_empty(), "the basement mop bucket")
+
+
+func test_sprinting_over_the_spill_trips_and_drops_the_tool() -> void:
+	var tool = heist.get_tools()[0]
+	tool.carried_by = _id()
+	assert_ne(heist.carried_tool(_id()), "", "holding a tool")
+	var events := []
+	heist.heist_event.connect(func(k: String, d: Dictionary) -> void: events.append([k, d]))
+	await _sprint_over()
+	assert_true(heist.get_punches().is_staggered(_id()), "a stumble")
+	assert_true(st.is_tripped(_id()), "the view tips")
+	assert_eq(heist.carried_tool(_id()), "", "dropped it")
+	assert_lt(Vector2(tool.global_position.x - me.global_position.x, tool.global_position.z - me.global_position.z).length(), 1.5,
+		"lands within 1.5 m")
+	assert_true(events.any(func(e: Array) -> bool: return e[0] == "tripped" and int(e[1].by) == _id() and e[1].on == "spill"))
+
+
+func test_walking_over_it_is_safe() -> void:
+	await _sprint_over(Footsteps.GAIT_WALK)
+	assert_false(heist.get_punches().is_staggered(_id()))
+	assert_false(st.is_tripped(_id()))
+
+
+func test_once_every_three_seconds() -> void:
+	await _sprint_over()
+	assert_true(st.is_tripped(_id()))
+	heist.get_punches().reset()  # back on their feet early
+	me.global_position += Vector3(0, 0, 5)
+	me.net_position = me.global_position
+	await wait_physics_frames(2)
+	await _sprint_over()
+	assert_false(heist.get_punches().is_staggered(_id()), "too soon for another")
+
+
+func test_a_fallen_prop_trips_a_sprinter() -> void:
+	var prop: Prop = null
+	for p in heist.level.props:
+		if not str(p.name).begins_with("MopBucket"):
+			prop = p
+			break
+	prop.knock(0, false)
+	await wait_physics_frames(1)
+	me.global_position = prop.global_position
+	me.net_position = prop.global_position
+	me.gait = Footsteps.GAIT_SPRINT
+	await wait_physics_frames(3)
+	assert_true(st.is_tripped(_id()))
+
+
+func test_play_again_clears_it() -> void:
+	await _sprint_over()
+	heist.reset_state()
+	assert_false(st.is_tripped(_id()))
+
+
+func test_the_player_tips_and_the_reel_tells_it() -> void:
+	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/player.gd"), "trip.is_tripped(id)")
+	var f := BlooperReel.new_facts()
+	BlooperReel.record(f, "tripped", {"by": 1, "on": "spill"}, 30.0)
+	var texts := []
+	for c: Dictionary in BlooperReel.candidates(f, {"players": [{"id": 1, "name": "Mo"}], "duration": 90.0}):
+		texts.append(I18n.show(c.text))
+	assert_has(texts, "Mo went sprinting and fell flat.")

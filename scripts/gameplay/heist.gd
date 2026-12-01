@@ -171,6 +171,7 @@ var _hostages: Hostages
 var _takedowns: Takedowns
 var _guard_catch: GuardCatch  # guards grab, then cuff
 var _punches: Punches  # punching (#332)
+var _slip_trip: SlipTrip  # slip and trip (#337)
 var _bonk: Bonk  # thrown things hit people (#335)
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
@@ -684,6 +685,10 @@ func get_takedowns() -> Takedowns:
 
 func get_punches() -> Punches:
 	return _punches
+
+
+func get_slip_trip() -> SlipTrip:
+	return _slip_trip
 
 
 ## Is `npc` one of the assault's police officers (#226)? Punches only stagger them.
@@ -1444,6 +1449,8 @@ func reset_state() -> void:
 		_guard_catch.reset()
 	if _punches:
 		_punches.reset()
+	if _slip_trip:
+		_slip_trip.reset()
 	if _bonk:
 		_bonk.reset()
 	if _weapons:
@@ -1954,6 +1961,10 @@ func _build_shared() -> void:
 	_punches.name = "Punches"
 	_punches.heist = self
 	add_child(_punches)
+	_slip_trip = SlipTrip.new()  # spills and fallen props trip sprinters (#337)
+	_slip_trip.name = "SlipTrip"
+	_slip_trip.heist = self
+	add_child(_slip_trip)
 	_bonk = Bonk.new()  # bonk and tumble (#335)
 	_bonk.name = "Bonk"
 	_bonk.heist = self

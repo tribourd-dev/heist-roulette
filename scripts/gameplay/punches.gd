@@ -264,6 +264,19 @@ func _hit_crew(_by: int, victim: int, r: Dictionary) -> void:
 		heist.make_noise(p.global_position, CREW_NOISE)
 
 
+## Host: `victim` stumbles for `seconds` without a punch (a trip, #337): what
+## they were doing stops, they drop what they carry, and they wobble (the
+## stagger: no actions, slow). No noise, no hit counted.
+func stumble(victim: int, seconds: float) -> void:
+	if not multiplayer.is_server() or knocked_out.has(victim):
+		return
+	interrupt(victim)
+	heist.drop_item_of(victim)
+	var s := staggered.duplicate()
+	s[victim] = maxf(seconds, float(s.get(victim, 0.0)))
+	staggered = s
+
+
 func _hit_npc(by: int, t: Dictionary, r: Dictionary) -> void:
 	if r.result == "ko":
 		heist.get_takedowns().take_down(by, t.target, false)
