@@ -689,6 +689,7 @@ func _step_investigate(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	LabelFit.fit(_label, holding() != 0)  # capped on screen up close, but not the cuff bar a rescuer reads (#343)
 	if multiplayer.is_server():
 		net_position = position
 		net_yaw = rotation.y
