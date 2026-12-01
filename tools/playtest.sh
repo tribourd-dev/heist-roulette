@@ -25,7 +25,7 @@ for s in "${SCEN[@]}"; do
 	# Per-scenario layout: crowd_read needs a non-calm customer (seed 3: nervous);
 	# npc_life needs NPC-to-NPC chats, which seed 0 turns off (seed 12: the bank guards meet).
 	more=()
-	case "$s" in crowd_read) more=(--seed=3) ;; npc_life) more=(--seed=12) ;; esac
+	case "$s" in crowd_read) more=(--seed=3) ;; npc_life) more=(--seed=12) ;; temperament_tells) more=(--seed=2) ;; esac
 	"$G" --headless --path "$ROOT" -- --scenario="$s" --report="$OUT/$s.json" \
 		--port=$port --profile="playtest_$s" "${EXTRA[@]}" "${more[@]}" > "$OUT/$s.log" 2>&1 &
 	pid=$!

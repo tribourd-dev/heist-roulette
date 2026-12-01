@@ -16,6 +16,7 @@ const DEFS := {
 	"bank_stealth": {"timeout": 170.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
 	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, smash the case by the back door, sprint the jewels to the van, escape, play again"},  # i18n-ignore
 	"crowd_read": {"timeout": 60.0, "about": "Casing unmasked in the bank hall: looking at a customer reads their temperament"},  # i18n-ignore
+	"temperament_tells": {"timeout": 70.0, "about": "Bank casing (#276), layout 2 (one customer of each temperament): the four stand in a row in the hall; each idles in its own way (calm coffee or standing, nervous head shakes and glances, bold leaning, nosy peering and turning to watch the unmasked player)"},  # i18n-ignore
 	"npc_life": {"timeout": 150.0, "about": "Casing unmasked in the bank: NPC bodies animate, chat up a customer and the hall guard with E (speech bubbles, the guard stops), then wait for two NPCs to chat by themselves"},  # i18n-ignore
 	"level_soak": {"timeout": 160.0, "about": "Stability: the job board through every target four times; nodes, orphans and memory per cycle"},  # i18n-ignore
 	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
@@ -54,6 +55,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _jewelry_heist(r)
 		"crowd_read":
 			await _crowd_read(r)
+		"temperament_tells":
+			await _temperament_tells(r)
 		"npc_life":
 			await _npc_life(r)
 		"level_soak":
@@ -740,6 +743,69 @@ static func _crowd_read(r: ScenarioRunner) -> void:
 	r.check("looking at a customer while casing reads them", true, read != "")
 	r.check("the read matches their temperament", true, read.to_lower().find(civ.temperament) >= 0)
 	r.note("layout %d: %s" % [h.layout_seed, civ.temperament])
+
+
+## Temperament tells (#276): with --seed=2 the bank's four customers are one of
+## each temperament. They're stood in a row in the hall (no route, so they stay)
+## facing the player, who watches unmasked; each shows only its own tells.
+static func _temperament_tells(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not await start_heist_at_van(r):
+		return
+	var id := r.player().name.to_int()
+	r.check("still unmasked (casing)", true, h.is_unmasked(id))
+	var civs: Array = h.get_civilians().filter(func(c: Civilian) -> bool: return not c.staff)
+	civs.sort_custom(func(a: Civilian, b: Civilian) -> bool: return Civilian.TEMPERAMENTS.find(a.temperament) < Civilian.TEMPERAMENTS.find(b.temperament))
+	var kinds := {}
+	for c: Civilian in civs:
+		kinds[c.temperament] = true
+	if not r.check("one customer of each temperament (layout 2)", 4, kinds.size()):
+		return
+	# No NPC-to-NPC chats here: stood together they'd talk (a shared pose that
+	# turns them to each other), which isn't a tell.
+	h.get_node("NpcTalk").process_mode = Node.PROCESS_MODE_DISABLED
+	# Left to right: calm, nervous, bold, nosy, 1.6 m apart, 4 m in front of the player's spot.
+	var stand := Vector3(0, 0.1, -2.0)
+	r.player().global_position = stand
+	for i in civs.size():
+		var c: Civilian = civs[i]
+		var spot := Vector3(-2.4 + 1.6 * i, 0.05, -5.0)
+		c.wander = [spot]  # a one-point route, as a level gives one standing customer
+		c._wp = 0
+		c.global_position = spot
+		c.rotation.y = PI
+	await r.wait(0.5)
+	await r.aim_at(Vector3(0, 1.0, -5.0))
+	var card := r.get_tree().root.find_child("RoleCard", true, false) as RoleCard
+	if card != null:
+		card.visible = false  # out of the way for the shots (it waits for a captured mouse)
+	var turned := {}
+	var poses := {}
+	var start := {}
+	var facing_moved := false
+	for c: Civilian in civs:
+		start[c] = c.rotation.y
+	for k in 160:  # 8 s of idling: glances, looks and pose changes
+		await r.get_tree().physics_frame
+		await r.get_tree().physics_frame
+		for c: Civilian in civs:
+			poses[c.temperament + ":" + c.activity] = true
+			if absf(c.look_yaw) > 0.4:
+				turned[c.temperament] = true  # the body model turned (a tell)
+			if absf(angle_difference(start[c], c.rotation.y)) > 0.01:
+				facing_moved = true
+		if k == 40 or k == 100:
+			await r.shot("tells_%d" % k)
+	r.note("poses seen: %s; turned: %s" % [poses.keys(), turned.keys()])
+	for c: Civilian in civs:
+		r.check("%s only shows its own poses" % c.temperament, true,
+			poses.keys().all(func(p: String) -> bool: return not p.begins_with(c.temperament + ":") or ("pose:" + (p.get_slice(":", 1) if p.get_slice(":", 1) != "" else "stand")) in Civilian.tells(c.temperament)))
+	r.check("the nervous one glanced about", true, turned.has("nervous"))
+	r.check("the nosy one turned to watch the unmasked player", true, turned.has("nosy"))
+	r.check("the calm and bold ones didn't turn", false, turned.has("calm") or turned.has("bold"))
+	r.check("no tell turned what anyone sees (their facing)", false, facing_moved)
 
 
 ## NPC life: rigged bodies, chatting NPCs up, NPC-to-NPC chats (NpcBody, NpcTalk).
