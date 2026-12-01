@@ -284,6 +284,9 @@ func _measure_shout(sender: int, data: PackedByteArray, spectating: bool) -> voi
 	var shouts = heist.get_shouts() if heist != null and heist.has_method("get_shouts") else null
 	if shouts == null or not heist.is_active():
 		return
+	if not shouts.wants(sender):
+		shouts.quiet(sender)  # nobody near to hear it: don't decode
+		return
 	var pcm := data if Network.dev_voice_test else SteamService.decompress_voice(data, _rate)
 	if pcm.is_empty():
 		return

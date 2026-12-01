@@ -223,7 +223,7 @@ func test_a_teammate_braces_the_drill() -> void:
 
 func test_a_bucking_drill_is_louder() -> void:
 	var heard: Array = []
-	heist.noise_made.connect(func(_at: Vector3, r: float) -> void: heard.append(r))
+	heist.noise_made.connect(func(_at: Vector3, r: float, _walls: bool) -> void: heard.append(r))
 	_at_vault(me)
 	_give(_id(), "drill")
 	heist.request_action_start("drill:vault", 0)

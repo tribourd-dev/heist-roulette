@@ -140,13 +140,17 @@ func press(peer: int, hit: bool) -> void:
 
 ## Host: a noise at `point` (heist.make_noise's `radius`). Close enough to a
 ## safe someone is listening to, the click is lost.
-func on_noise(point: Vector3, radius: float) -> void:
+## `through_walls` false (a muffled noise: a shout, a clatter): a wall between
+## it and the safe keeps it off the click (#340).
+func on_noise(point: Vector3, radius: float, through_walls := true) -> void:
 	if not multiplayer.is_server() or radius < MIN_NOISE:
 		return
 	for id: String in _state:
 		var st: Dictionary = _state[id]
 		var safe := _safe(id)
 		if int(st.by) == 0 or safe == null or not Storey.hears(point, safe.global_position, NOISE_RANGE):
+			continue
+		if not through_walls and _walled_off(point, safe):
 			continue
 		var fresh: bool = float(st.masked) <= 0.0
 		st.masked = MASK_TIME
@@ -216,6 +220,14 @@ func _listen_for_others() -> void:
 		elif _flying.has(it):
 			on_noise(it.global_position, Footsteps.SPRINT_RADIUS)
 	_flying = now
+
+
+func _walled_off(point: Vector3, safe: Safe) -> bool:
+	if not is_inside_tree():
+		return false
+	var q := PhysicsRayQueryParameters3D.create(point + Vector3(0, 1.0, 0), safe.global_position, DoorSwing.SIGHT_MASK)
+	q.exclude = [safe.get_rid()]
+	return not get_viewport().get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func _safe(id: String) -> Safe:

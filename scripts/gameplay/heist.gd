@@ -25,7 +25,7 @@ signal heist_event(kind: String, data: Dictionary)
 signal job_board_opened
 ## Host: a noise at `point` that carries `radius` metres (every make_noise call,
 ## alarm or not), for whoever is listening hard (SafeEar).
-signal noise_made(point: Vector3, radius: float)
+signal noise_made(point: Vector3, radius: float, through_walls: bool)
 
 ## ASSAULT (#226): overtime after the police timer, last so saved numbers stay put.
 enum State { STAGING, CASING, ALARM, ESCAPED, FAILED, ASSAULT }
@@ -1353,7 +1353,7 @@ func _draw_effects() -> void:
 ## Host: guards within `radius` of `point` come to look. `through_walls` false
 ## (footsteps): a wall between them muffles it.
 func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
-	noise_made.emit(point, radius)
+	noise_made.emit(point, radius, through_walls)
 	if state != State.CASING:
 		return
 	for g in _guards:
