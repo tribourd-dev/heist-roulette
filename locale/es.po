@@ -53,6 +53,10 @@ msgid "%s (grabbed)"
 msgstr "%s (agarrado)"
 
 #, c-format
+msgid "%s (lemon)"
+msgstr ""
+
+#, c-format
 msgid "%s banged the statue into something"
 msgstr ""
 
@@ -169,6 +173,10 @@ msgid "%s fired a warning shot."
 msgstr ""
 
 #, c-format
+msgid "%s fixed the laptop with a slap."
+msgstr ""
+
+#, c-format
 msgid "%s got a teammate out of cuffs."
 msgstr ""
 
@@ -281,6 +289,10 @@ msgid "%s set off the alarm straight away."
 msgstr ""
 
 #, c-format
+msgid "%s snapped the lemon lockpicks."
+msgstr ""
+
+#, c-format
 msgid "%s spent %s in handcuffs."
 msgstr ""
 
@@ -346,6 +358,14 @@ msgstr ""
 
 #, c-format
 msgid "%s tripped over things %s times."
+msgstr ""
+
+#, c-format
+msgid "%s used the squeaky bolt cutters %s times."
+msgstr ""
+
+#, c-format
+msgid "%s used the squeaky bolt cutters."
 msgstr ""
 
 #, c-format
@@ -653,6 +673,9 @@ msgstr "Negro"
 
 msgid "Black out a camera with the EMP or the jammer."
 msgstr "Ciega una cámara con el PEM o el inhibidor."
+
+msgid "Blue screen! Smack it ({fire})"
+msgstr ""
 
 msgid "Boardwalk"
 msgstr ""

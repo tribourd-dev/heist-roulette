@@ -62,6 +62,11 @@ msgstr ""
 msgid "%s (grabbed)"
 msgstr ""
 
+#: scripts/gameplay/tool_item.gd
+#, c-format
+msgid "%s (lemon)"
+msgstr ""
+
 #: scripts/gameplay/founder_statue.gd
 #, c-format
 msgid "%s banged the statue into something"
@@ -209,6 +214,11 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s fixed the laptop with a slap."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s got a teammate out of cuffs."
 msgstr ""
 
@@ -349,6 +359,11 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s snapped the lemon lockpicks."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s spent %s in handcuffs."
 msgstr ""
 
@@ -430,6 +445,16 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s tripped over things %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s used the squeaky bolt cutters %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s used the squeaky bolt cutters."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -844,6 +869,10 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Black out a camera with the EMP or the jammer."
+msgstr ""
+
+#: scripts/gameplay/lemon_tools.gd
+msgid "Blue screen! Smack it ({fire})"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
