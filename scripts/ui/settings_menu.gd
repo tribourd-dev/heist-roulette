@@ -132,6 +132,8 @@ func _controls_tab() -> Control:
 func _voice_tab() -> Control:
 	var g := _grid("Voice")
 	_choice(g, "Talk", "voice_mode", ["push_to_talk", "open_mic"], [tr("Push to talk (V)"), tr("Open mic")])
+	_check(g, "Shouting draws guards (host)", "voice_draws_guards")  # #340
+	(g.get_child(g.get_child_count() - 1) as CheckBox).disabled = host_setting_locked()  # the host's choice counts
 	g.add_child(_label(""))
 	# Whether voice works here, and why not (VoiceRules.status_text): refreshed on open.
 	var status := _label("")
@@ -231,6 +233,14 @@ func _slider(g: Container, text: String, key: String, lo: float, hi: float, step
 	row.add_child(value_label)
 	g.add_child(_label(text))
 	g.add_child(row)
+
+
+## A host-only setting (#340) can't be changed by a client while connected:
+## only the host's counts.
+static func host_setting_locked() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var mp: MultiplayerAPI = tree.root.multiplayer if tree != null else null
+	return mp != null and mp.has_multiplayer_peer() and not (mp.multiplayer_peer is OfflineMultiplayerPeer) and not mp.is_server()
 
 
 func _check(g: Container, text: String, key: String) -> void:

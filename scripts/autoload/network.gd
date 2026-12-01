@@ -91,6 +91,9 @@ var dev_open_mic := false
 ## --voice-test: voice sends a test tone instead of the microphone, on any
 ## transport (ENet too), so the voice path can be checked without Steam (#62).
 var dev_voice_test := false
+## --voice-shout (#340): the test tone is a shout (implies --voice-test), so a
+## shout's noise can be checked without a microphone. Debug builds only.
+var dev_voice_shout := false
 
 ## Why the last session ended on the host's side: "bye" (the host left or the
 ## connection closed) or "timeout" (the host went silent; set by the Steam
@@ -290,7 +293,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "lemon": ""}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "lemon": "", "voice_shout": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -404,6 +407,9 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.open_mic = true
 		elif arg == "--voice-test":
 			result.voice_test = true
+		elif arg == "--voice-shout":
+			result.voice_test = true
+			result.voice_shout = true
 		elif arg == "--telemetry":
 			result.telemetry = true
 		elif arg == "--crash-test":
@@ -463,6 +469,7 @@ func apply_dev_args() -> void:
 	dev_net_delay_ms = args.net_delay
 	dev_open_mic = args.open_mic
 	dev_voice_test = args.voice_test and OS.is_debug_build()
+	dev_voice_shout = args.voice_shout and OS.is_debug_build()
 	dev_scenario = args.scenario
 	dev_report = args.report
 	dev_debug_overlay = args.debug_overlay

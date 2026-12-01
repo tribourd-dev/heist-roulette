@@ -268,7 +268,7 @@ func _ready() -> void:
 				c.visible = false  # the capsule, cap and police band
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy", ".:curious"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
@@ -301,6 +301,8 @@ var _called := false   # already called the others for this sighting
 ## Synced: searching where it last saw someone (#224), so every peer can show
 ## the tell, not just the host.
 var searching := false
+## Synced: walking over to look at a noise (a shout, footsteps; #340): a dim "?".
+var curious := false
 var _walk_left := 0.0  # host: seconds left to reach the spot before looking around anyway
 var _stuck_for := 0.0  # host: seconds patrolling without moving
 
@@ -756,8 +758,9 @@ func _process(delta: float) -> void:
 		_label.text = "?"
 		_label.modulate = Color(1, 0.85, 0.2).lerp(Color(1, 0.3, 0.1), suspicion)
 		_light.light_color = Color(1, 0.9, 0.5)
-	elif searching:
-		# Searching where it last saw someone (#224): a dim "?" that stays up.
+	elif searching or curious:
+		# Searching where it last saw someone (#224), or going to look at a
+		# noise (#340): a dim "?" that stays up.
 		_label.text = "?"
 		_label.modulate = Color(1, 0.85, 0.2, 0.55)
 		_light.light_color = Color(1, 0.9, 0.5)
@@ -769,6 +772,7 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
+	curious = _investigate_point != null and not searching  # synced: the "?" on every peer (#340)
 	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:
 		position = _home  # fell off the map (storeys)
 		velocity = Vector3.ZERO

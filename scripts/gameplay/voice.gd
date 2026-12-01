@@ -213,7 +213,11 @@ func _capture(active: bool, delta: float) -> void:
 		if _capturing:
 			var n := mini(int(_tone_carry), TONE_MAX_SAMPLES)
 			_tone_carry = 0.0  # a hitch drops tone rather than flooding the wire
-			data = VoiceRules.floats_to_pcm16(VoiceRules.tone(_tone_pos, n, VoiceRules.TONE_RATE))
+			var tone := VoiceRules.tone(_tone_pos, n, VoiceRules.TONE_RATE)
+			if Network.dev_voice_shout:
+				for i in tone.size():
+					tone[i] *= 4.0  # --voice-shout: a shout, not a murmur (#340)
+			data = VoiceRules.floats_to_pcm16(tone)
 			_tone_pos += n
 	else:
 		# Read even just after letting go: Steam hands over the last words late.
@@ -260,6 +264,7 @@ func _route(sender: int, seq: int, t_ms: int, data: PackedByteArray) -> void:
 	if not is_active():
 		return
 	var spect := _spectators()
+	_measure_shout(sender, data, sender in spect)  # loudness only, never content (#340)
 	var peers: Array[int] = [1]
 	for p in multiplayer.get_peers():
 		peers.append(p)
@@ -268,6 +273,24 @@ func _route(sender: int, seq: int, t_ms: int, data: PackedByteArray) -> void:
 			_hear(sender, seq, t_ms, data)
 		else:
 			_voice_down.rpc_id(r, sender, seq, t_ms, data)
+
+
+## Host (#340): how loud `sender`'s chunk is, for ShoutNoise. Only the level
+## is measured (the RMS of the samples); nothing is kept.
+func _measure_shout(sender: int, data: PackedByteArray, spectating: bool) -> void:
+	if spectating or not Settings.get_value("voice_draws_guards"):
+		return
+	var heist := get_tree().get_first_node_in_group("heist")
+	var shouts = heist.get_shouts() if heist != null and heist.has_method("get_shouts") else null
+	if shouts == null or not heist.is_active():
+		return
+	if not shouts.wants(sender):
+		shouts.quiet(sender)  # nobody near to hear it: don't decode
+		return
+	var pcm := data if Network.dev_voice_test else SteamService.decompress_voice(data, _rate)
+	if pcm.is_empty():
+		return
+	shouts.on_voice(sender, ShoutNoise.rms(VoiceRules.pcm16_to_floats(pcm)))
 
 
 ## Host -> client: `sender`'s voice. Only the host (this node's authority) may call it.
