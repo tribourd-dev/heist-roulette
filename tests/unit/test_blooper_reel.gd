@@ -334,7 +334,7 @@ func _texts(f: Dictionary, ctx := _ctx()) -> Array:
 func test_statue_clangs_tell_what_was_hit() -> void:
 	var t := _texts(_facts([[100, "statue_clang", {"by": MO, "what": "door"}]]))
 	assert_has(t, "Mo clipped the door frame with the statue.")
-	t = _texts(_facts([[100, "statue_clang", {"by": MO, "what": "door"}], [104, "statue_clang", {"by": MO, "what": "column"}]]))
+	t = _texts(_facts([[100, "statue_clang", {"by": MO, "what": "door"}], [104, "statue_clang", {"by": MO, "what": "door"}]]))
 	assert_has(t, "Mo clipped the door frame with the statue. Twice.")
 	var three := []
 	for i in 3:
@@ -374,3 +374,41 @@ func test_statue_crashes_are_butterfingers_not_ghost() -> void:
 	var aw: Dictionary = BlooperReel.awards(f, _ctx(2))
 	assert_eq(aw.get(MO, ""), "Butterfingers")
 	assert_gt(BlooperReel.activity(f, MO), 0, "carrying the statue into things is doing something")
+
+
+## Review (#342): picking the statue up counts as touching it; carried out
+## cleanly and left, it's still worth its line.
+func test_a_grabbed_statue_left_behind_is_told() -> void:
+	var f := _facts([[100, "bag_grabbed", {"by": MO, "bag": "FounderStatue", "kind": "statue", "value": 6000}]])
+	assert_has(_texts(f), "The crew left the Founder's Statue behind.")
+
+
+## Review (#342): secured by someone who has since left: not "left behind".
+func test_secured_by_a_leaver_isnt_left_behind() -> void:
+	var f := _facts([[110, "statue_secured", {"by": 99, "value": 6000, "dents": 0}]])
+	var t := _texts(f)
+	assert_false(t.has("The crew left the Founder's Statue behind."))
+	assert_has(t, "The statue made it to the van.")
+
+
+## Review (#342): securing the statue is one line, not a mule line too.
+func test_securing_the_statue_isnt_a_mule_line_too() -> void:
+	var f := _facts([[110, "bag_secured", {"by": ROOK, "bag": "FounderStatue", "kind": "statue", "value": 6000}],
+		[110, "statue_secured", {"by": ROOK, "value": 6000, "dents": 0}]])
+	var t := _texts(f)
+	assert_has(t, "Rook got the statue into the van without a scratch.")
+	assert_false(t.has("Rook carried $6,000 to the van."))
+	assert_eq(int(f.n.get(ROOK, {}).get("secured", 0)), 1, "still counts as securing loot")
+
+
+## Review (#342): "Twice" only when both hits were the same thing.
+func test_twice_only_for_the_same_thing() -> void:
+	var t := _texts(_facts([[100, "statue_clang", {"by": MO, "what": "door"}], [104, "statue_clang", {"by": MO, "what": "column"}]]))
+	assert_false(t.has("Mo clipped the door frame with the statue. Twice."))
+	assert_has(t, "Mo banged the statue into things 2 times.")
+
+
+## Review (#342): the statue left behind isn't also in "The crew left $X behind".
+func test_left_money_leaves_the_statue_out() -> void:
+	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/blooper_reel.gd"),
+		"b.get(\"kind\") != \"statue\"")

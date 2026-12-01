@@ -304,13 +304,13 @@ func get_levers() -> SaboteurLevers:
 	return _levers
 
 
-## Pure: the score line for loot worth `values`.
 ## Can `item` be thrown (Q)? Not a Blue Ember drum (#259) nor the Founder's
 ## Statue: those are carried. The HUD's carry line asks too (#342).
 static func throwable(item) -> bool:
 	return item != null and not HandTruck.is_drum(item) and item.get("unthrowable") != true
 
 
+## Pure: the score line for loot worth `values`.
 static func score_line_for(values: Array) -> int:
 	var total := 0
 	for v in values:

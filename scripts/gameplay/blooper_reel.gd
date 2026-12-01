@@ -140,7 +140,7 @@ func build_for(outcome: Dictionary) -> Dictionary:
 		players.append({"id": id, "name": PlayerScript.name_for(id)})
 	var left := 0
 	for b in _level.get_bags():
-		if not b.secured:
+		if not b.secured and b.get("kind") != "statue":  # the statue left behind has its own line (#342)
 			left += int(b.value)
 	var has_drill := false
 	for t in _level.get_tools():
@@ -196,7 +196,8 @@ static func record(f: Dictionary, kind: String, data: Dictionary, t: float) -> v
 			_close_cuffs(f, int(data.get("id", 0)), t)
 		"bag_secured":
 			var by := int(data.get("by", 0))
-			f.carried[by] = int(f.carried.get(by, 0)) + int(data.get("value", 0))
+			if data.get("kind", "") != "statue":  # the statue gets its own line (#342)
+				f.carried[by] = int(f.carried.get(by, 0)) + int(data.get("value", 0))
 		"bag_taken":
 			if f.took_from.is_empty() and int(data.get("from", 0)) != 0:
 				f.took_from = [int(data.get("by", 0)), int(data.get("from", 0))]
@@ -216,13 +217,21 @@ static func record(f: Dictionary, kind: String, data: Dictionary, t: float) -> v
 				f["team_bonk"] = [int(data.get("by", 0)), int(data.get("id", 0)), bool(data.get("dropped", false))]
 		"assault_started":
 			f.assault = true
+		"bag_grabbed":
+			if data.get("kind", "") == "statue":  # picked up counts as touched (#342)
+				var sg: Dictionary = f.get("statue", {})
+				sg["touched"] = true
+				f["statue"] = sg
 		"statue_clang", "statue_crashed", "statue_steadied", "statue_secured":
 			var st: Dictionary = f.get("statue", {})
 			st["touched"] = true
 			if kind == "statue_clang":
 				var what: Dictionary = st.get("what", {})
-				if not what.has(int(data.get("by", 0))):
-					what[int(data.get("by", 0))] = str(data.get("what", ""))
+				var who := int(data.get("by", 0))
+				if not what.has(who):
+					what[who] = str(data.get("what", ""))
+				elif what[who] != str(data.get("what", "")):
+					what[who] = ""  # different things: "Twice" would name the wrong one
 				st["what"] = what
 			elif kind == "statue_secured":
 				st["by"] = int(data.get("by", 0))
@@ -574,7 +583,9 @@ static func _statue_lines(out: Array[Dictionary], f: Dictionary, names: Dictiona
 	_counted(out, f, names, "statue_steadies", 5.0, I18n.pack("%s steadied the statue for a friend."),
 		I18n.pack("%s steadied the statue %s times."))
 	var by := int(st.get("by", 0))
-	if names.has(by):
+	if st.has("by") and not names.has(by):
+		_add(out, 6.0, 0, I18n.pack("The statue made it to the van."))  # whoever did it has left
+	elif names.has(by):
 		var dents := int(st.get("dents", 0))
 		if dents == 0:
 			_add(out, 8.0, by, I18n.pack("%s got the statue into the van without a scratch.", [names[by]]))

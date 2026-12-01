@@ -4926,6 +4926,10 @@ msgstr ""
 msgid "The staff keep fussing over something."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "The statue made it to the van."
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "The storm culvert"
 msgstr ""

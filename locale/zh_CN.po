@@ -3727,6 +3727,9 @@ msgstr ""
 msgid "The staff keep fussing over something."
 msgstr ""
 
+msgid "The statue made it to the van."
+msgstr ""
+
 msgid "The storm culvert"
 msgstr ""
 

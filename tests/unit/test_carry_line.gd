@@ -25,3 +25,15 @@ func test_the_line_names_throw_only_when_it_works() -> void:
 
 func test_game_uses_it() -> void:
 	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/game.gd"), "CarryLine.text(")
+
+
+func test_a_drum_and_a_tool() -> void:
+	var drum := Node3D.new()
+	drum.set_meta("x", 1)
+	autofree(drum)
+	assert_false(HeistScript.throwable({"kind": "drum"}), "a Blue Ember drum")
+	assert_true(HeistScript.throwable(drum), "a tool or anything else")
+
+
+func test_game_passes_throwable_to_the_hints() -> void:
+	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/game.gd"), "\"throwable\": HeistScript.throwable(held)")
