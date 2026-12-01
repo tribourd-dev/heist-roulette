@@ -664,3 +664,54 @@ The same scale.
 9. **The roller door shrinks from 8 m to 5 m,** and the truck parks in the yard. The cart, not the truck, is what has to fit.
 10. **The Clink moves next to Staff Court,** so the owner's break-out has a place and a route.
 11. **The pigeons are a stretch goal** inside 2b: the court earns its place without them.
+
+---
+
+## 11. Stage 2b: the result (2026-12-01)
+
+Built as specified, with the changes below. Measured with the same methods as stages 1 and 2; full numbers in `docs/PERFORMANCE.md`, "Grand Bank stage 2b".
+
+### Bolder than this addendum: the outline
+
+The brief asked for "at most 70 % axis-aligned" against this addendum's 79.4 %. I checked whether the pins could move so the angled side runs longer:
+
+- **The hoist can't move** without moving the counting room (B1) and the plant room (B2), which stage 2 anchors (the hoist's three stops, its panels, the cart's route). A 1:3 cut starting further south (z -12) would put the staff entrance (28, -18) and the fire escape's door and window in the skew wall, and leave no axis-aligned reveal for any of them. It gains 3 m of angled wall; not worth three moved gates.
+- **So the extra came from the corners instead**, which pin nothing below ground:
+
+| # | Segment | Length | vs. the addendum |
+|---|---|---|---|
+| 1 | the round south-west corner, centre (-16, -12), **r 12** | 18.8 m | r 8: 12.6 m |
+| 2 | the south front (-16, 0) → (24, 0) | 40 m | |
+| 3 | **a south-east chamfer** (24, 0) → (28, -4), 45° | 5.7 m | new |
+| 4 | the east front (28, -4) → (28, -21) | 17 m | |
+| 5 | the angled side (28, -21) → (24, -33), 1:3 | 12.6 m | same |
+| 6 | **the notch's cheek, 45°** (24, -33) → (22, -35) | 2.8 m | was 2 m axis-aligned |
+| 7 | the notch's back (22, -35) → (22, -39): the roller door, **2.8 m** | 4 m | 6 m; a 5 m door |
+| 8 | the angled side (22, -39) → (19, -48) | 9.5 m | same |
+| 9 | the back lane (19, -48) → (-22, -48) | 41 m | |
+| 10 | **the north-west chamfer** (-22, -48) → (-28, -42), 45° | 8.5 m | 5.7 m |
+| 11 | the alley (-28, -42) → (-28, -12) | 30 m | |
+
+- **Perimeter 190.0 m, 132.0 m axis-aligned: 69.5 %** (the addendum: 79.4 %; stage 1: 100 %).
+- **What it cost, and why it stops there:** G's floor is the binding constraint. Each cut corner costs floor, and G must stay within 10 % of 2,688 m². G is **2,423 m², −9.9 %**; one more square metre of chamfer anywhere breaks it. The south-east chamfer can't grow past 4 m: at 5 m its thick wall would touch the marble stair's railing.
+- **What moved for it:** the cafe's street door is a gap in the curve, (-20.1, -0.72); the kitchen door went from (-22, -48) to (-19.5, -48); the renovation hole on 1 went to (-20..-18, -39..-37); a wall clock went to (-17, -47.7); the roller door is 2.8 m (a cart is 1.2 m wide), centred (22, -37.25). The marble stair can now only be walked round on its west side.
+
+### Other calls made while building
+
+1. **The thick walls are drawn as rotated boxes, not a mesh per chord.** Their faces go into one mesh per storey in the walls' material, so they batch with the walls. Inner walls that run into a thick wall stop at its centre line (`GBShell._trim_end`), so nothing pokes through its outer face.
+2. **The rotunda's void is the cells wholly inside r 8**, so the floor never has a hole outside the round railing. The railing is 24 straight lengths, open where the bridge crosses.
+3. **The Long Room's hump is narrower than the terrace** (5.6 m, rise 0.75, 30°), with a 1.2 m walk either side: the `scaffold` way in walks beside it, not over it. The addendum had it span the terrace, but a barrel's end is a vertical face, so a walk over its length meets a 1 m step.
+4. **The boardroom's hump stops 1 m short of the roof's south parapet** (z -15..-5), so its crown isn't level with the parapet's top over a 4.7 m drop.
+5. **The giant order stands in front of the pavilion, not inside it:** the portico's columns are at z 3.55, against the pavilion's wall above the ground floor, not at z 2.6 (inside the pavilion room). The van's start point moved to (0, 4.4) to clear them.
+6. **The front terrace's doors from the Founder's Room are on the gallery's south strip** at (±8, -2), not at (±8, 1.5): at z 1.5 there's no terrace, only the street.
+7. **The president's desk and safe moved south of Staff Court** (16, -14.5) and (19.4, -16.5); the signet stamp and the vault key's stand-in moved with the desk. **The armoury's key cabinet** moved to the notch's wall (21.6, 1, -37), in the swapped armoury.
+8. **The janitor's vent moved 1 m east** to (-13, -24): at x -14 it straddled Pigeon Court's corner.
+9. **The massing is one mesh per material** (the domes, the drum, the humps, the screen wall's arches and cornice, the lanterns' caps), and every column is one MultiMesh: 21 columns, 13 colliders. Only the stone and the domes cast shadows.
+10. **The storey cull now hides the shell's own batches** (`GBStoreyCull.sees_shell`): from the street or upstairs no basement wall or slab is drawn, from a basement nothing above the ground floor. That is what keeps the street under 1,100 draw calls.
+
+### Not built in 2b
+
+- **The pigeons** (the stretch goal): Pigeon Court has the loft and the bins, but no flock or noise.
+- **The yard's truck, hand cart, pallets and dumpster**, and the armoury's window in the notch.
+- **The Clink's cell** inside the Clink (stage 3's jail).
+- **The bank's name on the pavilion's frieze**: lettering is in `docs/ASSET_MANIFEST.md`.

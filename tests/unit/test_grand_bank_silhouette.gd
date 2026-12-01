@@ -111,13 +111,15 @@ func test_colonnade_and_portico_gaps_fit_a_guard() -> void:
 	for c in GBSilhouette.columns():
 		if c.scale >= 1.0:
 			free.append(c.at)
-	assert_eq(free.size(), 8, "four in the colonnade, four in the portico")
-	for i in range(1, 4):
+	var nc := GBSilhouette.COLONNADE_DEG.size()
+	assert_eq(free.size(), nc + 4, "the colonnade's columns and the portico's four")
+	for i in range(1, nc):
 		assert_gte(free[i].distance_to(free[i - 1]) - r * 2.0, 1.8, "the colonnade's gap %d" % i)
-		assert_gte(free[4 + i].distance_to(free[3 + i]) - r * 2.0, 1.8, "the portico's gap %d" % i)
+	for i in range(1, 4):
+		assert_gte(free[nc + i].distance_to(free[nc + i - 1]) - r * 2.0, 1.8, "the portico's gap %d" % i)
 	var walk := GBSilhouette.COLONNADE_R - r - (R.CORNER_R + R.CURVE_T / 2.0)
 	assert_gte(walk, 1.8, "the walk between the corner's wall and the columns")
-	for c in free.slice(0, 4):
+	for c in free.slice(0, nc):
 		var kiosk := Rect2(-22, 2, 2, 6)
 		var d := Vector2(clampf(c.x, kiosk.position.x, kiosk.end.x), clampf(c.z, kiosk.position.y, kiosk.end.y)).distance_to(Vector2(c.x, c.z))
 		assert_gte(d, 2.0, "the street mouth stays open: a column %.1f m from the kiosk" % d)
@@ -177,3 +179,13 @@ func test_no_gate_stands_in_a_skew_or_curved_wall() -> void:
 		if not s.is_empty() and absf(R.seg_frame(s, Vector2(p.x, p.z)).x) < float(s.thick) / 2.0:
 			bad.append("%s at %s" % [id, p])
 	assert_eq(bad.size(), 0, "gates in a thick angled or curved wall: %s" % ", ".join(bad))
+
+
+func test_storey_cull_hides_the_shell_out_of_sight() -> void:
+	# Stage 2b's draw-call stopgap: the shell's batches by storey (GBStoreyCull.sees_shell).
+	assert_false(GBStoreyCull.sees_shell(0, -2), "from the street: not the vault level")
+	assert_true(GBStoreyCull.sees_shell(0, -1), "down the marble stair: B1")
+	assert_false(GBStoreyCull.sees_shell(1, -1), "from upstairs: no basement")
+	assert_true(GBStoreyCull.sees_shell(3, 0), "from the roof: the ground floor (the courts)")
+	assert_true(GBStoreyCull.sees_shell(-1, 0), "up the stair from B1: the ground floor")
+	assert_false(GBStoreyCull.sees_shell(-2, 1), "from the vault: nothing upstairs")

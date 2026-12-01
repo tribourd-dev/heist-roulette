@@ -387,3 +387,21 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_key_hook`, `prop_key`, `prop_staff_badge` | Keys on hooks and desks (`KeyHook`) | 0.3 m | Each key distinct: day gate, the clerk's, the president's, the cabinet's |
 | `prop_janitor_cart` | By the janitor's vent in the loans hall (`JanitorCart`) | 0.6 × 1.0 × 1.0 m | Hides the vent grate |
 | `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Today placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
+
+## Grand Bank stage 2b: the silhouette (#373; greybox today)
+
+The massing that makes the Grand Bank "not a box" (spec `docs/superpowers/specs/2026-12-01-grand-bank-silhouette.md`), all built in code now as flat-coloured placeholders (`gb_silhouette.gd`, `gb_shell.gd`'s thick walls, `gb_outdoors.gd`). The colliders stay when art arrives; the art must keep inside them and keep the draw-call budget (one MultiMesh for the columns; one mesh per material for the rest).
+
+| Asset | Where (code) | Size | Notes |
+|---|---|---|---|
+| `arch_great_drum`, `arch_great_dome`, `arch_lantern_great` | Over the rotunda (`GBSilhouette._great_dome`) | Drum r 9.2–10.4 m, 11.1–13.6 m, a door on the west side; dome r 10.4 m × 5 m; lantern r 1.6 m × 2 m | Eight round windows in the drum; the dome is seen from inside (the drum ledge) too: coffers |
+| `arch_pavilion_drum`, `arch_pavilion_dome`, `arch_lantern_small` | Over the portico (`_pavilion`) | Drum r 2.2 m × 1.2 m; dome 2 m; lantern 1 m | The street's landmark from the van |
+| `arch_column_giant` | Every column (`GBSilhouette.columns()`: 4 colonnade, 4 portico, 13 engaged) | r 0.35 m (engaged 0.3 m), 7.4 m | One mesh, instanced; a classical order, plinth to capital |
+| `arch_entablature_curved`, `arch_frieze_pavilion` | On the colonnade; over the portico (`_columns`, `_pavilion`) | 0.9 × 0.5 m section; 16.6 × 0.5 m | **The frieze carries the bank's fictional name ("First National Bank"): lettering needed**, no real bank's branding |
+| `arch_blind_arch_panel`, `arch_cornice` | The screen wall (`_screen_wall`): 3 on the south front, 3 on the east, the cornice at 7.4 m round the fronts and the curve | 2.4 × 4.6 m panel with a round head; 0.4 × 0.4 m cornice | Recessed look; rustication on the thick walls |
+| `arch_vault_lead`, `arch_saucer_dome` | The walkable humps: the Long Room, the boardroom, the lounge (`_barrel`, `_saucer`) | 5.6 × 8 m (rise 0.75); 8 × 10 m (rise 1); r 4 m (rise 1) | Lead roofing with standing seams; keep the surface on the colliders (players walk on them) |
+| `arch_lantern_glass` | Every skylight's cap (`_lantern_caps`: three on the terraces, two on the vaults' crowns) | 2.4 × 2.4 m, 0.7 m pyramid on 2.8 m posts | Glazing bars |
+| `prop_iron_railing_tall`, `prop_carriage_gate_piers` | The Bullion Yard's railing and gateway (`GBOutdoors._yard`) | 2.4 m tall, 6 m gateway | Spiked iron railing |
+| `prop_gangway`, `prop_balcony_iron` | The fire escape's gangway; the courts' balconies (railings from `GBShell`) | 1.8 × 3.25 m; 2 m deep balconies | Cast iron, like the fire escape |
+| `prop_scaffold_plank` | The plank across Pigeon Court on the roof (`GBLinks._plank`) | 0.6 × 6.6 m, a rope rail | Wobbly, a scaffolder's board |
+| `prop_pigeon_loft`, `prop_wheelie_bins`, `prop_smokers_bench`, `prop_bike_rack`, `prop_drinks_machine` | The courts (`GBOutdoors._courts`) | 1.6 × 2 × 1.4 m loft; 1.2 m bins; 1.8 m bench; 1.6 m rack; 1.9 m machine | Pigeons (an animated flock) are a stretch goal: `sfx_pigeons_flap` with them |

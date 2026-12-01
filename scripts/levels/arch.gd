@@ -1359,6 +1359,8 @@ static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false) -
 		out.name = "StaticBatch"
 		out.mesh = mesh
 		out.cast_shadow = g.shadow
+		if by_storey:
+			out.set_meta("storey", int(key.get_slice("|", 4)))  # a storey cull (GBStoreyCull) can hide it
 		level.add_child(out, true)
 		made += 1
 	for mi in merged:

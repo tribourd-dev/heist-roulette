@@ -250,6 +250,10 @@ func bake_whole_ms() -> float:
 ## Batches never span storeys, so a cutaway or a hidden storey works.
 func _batch_visuals() -> void:
 	Arch.batch_static(self, Arch.BATCH_CELL, true)
+	# Stage 2b: the storey cull hides the shell's batches too (from the street, the basements).
+	var cull := get_node_or_null("StoreyCull") as GBStoreyCull
+	if cull != null:
+		cull.track_shell(self)
 
 
 func _mirror_box(box: AABB) -> AABB:
