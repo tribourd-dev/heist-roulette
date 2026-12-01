@@ -25,8 +25,9 @@ const RIGGED := "confetti_rig"
 
 var heist: Node
 
-var _swapped := false  # host: the lemon swap is used up
-var _rigged := false  # host: the bag rig is used up
+var _swapped := false  # the lemon swap is used up (host; and the saboteur's own machine, note_used)
+var _rigged := false  # the bag rig is used up (host; and the saboteur's own machine)
+const HOME_SLACK := 0.4  # a tool this close to its rack spot is "on the rack"
 
 
 func reset() -> void:
@@ -76,10 +77,37 @@ func get_offer(target: String, peer: int) -> Dictionary:
 		if _swapped or lemons == null or not (item.tool_id in LemonTools.LEMONS) or item.tool_id == lemons.lemon \
 				or not lemons.useful_here(item.tool_id):
 			return {}
+		if item.position.distance_to(item.home) > HOME_SLACK:
+			return {}  # only on the rack: one put down at the vault isn't swapped mid-job
+		if lemons.acting_up():
+			return {}  # a swap would end a blue screen or a stuck drill: a tell
 		return {"prompt": tr("Swap in a lemon (only you see this)"), "time": SWAP_HOLD}
 	if _rigged or item.get("secured") == true or rigged(item) or not heist.throwable(item):
 		return {}
 	return {"prompt": tr("Rig it with confetti (only you see this)"), "time": RIG_HOLD}
+
+
+## Host -> the saboteur only (#341 review): a trick is used up, so their own
+## screen stops offering it. Nobody else is told (a synced var would be a tell).
+@rpc("authority", "call_remote", "reliable")
+func _told_used(kind: String, bag: String) -> void:
+	note_used(kind, bag)
+
+
+## Mark trick `kind` ("swap" or "rig") used up here; `bag` is the rigged one.
+func note_used(kind: String, bag: String) -> void:
+	if kind == "swap":
+		_swapped = true
+	else:
+		_rigged = true
+		for b in heist.get_bags():
+			if str(b.name) == bag:
+				b.set_meta(RIGGED, multiplayer.get_unique_id())
+
+
+func _tell(peer: int, kind: String, bag: String) -> void:
+	if peer != multiplayer.get_unique_id() and peer in multiplayer.get_peers():
+		_told_used.rpc_id(peer, kind, bag)
 
 
 ## Host: `peer` held T on `target` for the offer's time.
@@ -96,11 +124,13 @@ func use(target: String, peer: int) -> void:
 	if item in heist.get_tools():
 		_swapped = true
 		heist.get_lemons().swap_to(item.tool_id)
+		_tell(peer, "swap", "")
 		print("[sabotage] %d swapped in a lemon: %s" % [peer, item.tool_id])
 		heist.heist_event.emit("lemon_swapped", {"by": peer, "tool": item.tool_id})
 	else:
 		_rigged = true
 		item.set_meta(RIGGED, peer)
+		_tell(peer, "rig", str(item.name))
 		print("[sabotage] %d rigged %s with confetti" % [peer, item.name])
 		heist.heist_event.emit("bag_rigged", {"by": peer, "bag": str(item.name)})
 
@@ -114,7 +144,18 @@ func burst_if_rigged(bag: Node3D, by: int, forward: Vector3) -> bool:
 	bag.remove_meta(RIGGED)
 	var p: Node3D = heist.get_player(by)
 	var flat := Vector3(forward.x, 0, forward.z).normalized()
-	var at := p.global_position + flat * BURST_DIST if p != null else bag.global_position
+	var at := bag.global_position
+	if p != null:
+		var own = p.get("net_position")
+		var from: Vector3 = own if own is Vector3 and own != Vector3.ZERO else p.global_position
+		at = from + flat * BURST_DIST
+		if is_inside_tree():  # a wall or a counter in the way: it spills on this side
+			var q := PhysicsRayQueryParameters3D.create(from + Vector3.UP, at + Vector3.UP, 1)
+			q.exclude = [p.get_rid()] if p is CollisionObject3D else []
+			var hit := get_viewport().get_world_3d().direct_space_state.intersect_ray(q)
+			if not hit.is_empty():
+				var back: Vector3 = hit.position - flat * 0.35
+				at = Vector3(back.x, from.y, back.z)
 	heist.drop_item_of(by, at)
 	heist.make_noise(at, BURST_NOISE)
 	print("[sabotage] the bag burst into confetti (%d threw it)" % by)

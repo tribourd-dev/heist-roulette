@@ -162,3 +162,84 @@ func test_the_reel_tells_it_and_awards_ignore_it() -> void:
 		texts.append(I18n.show(c.text))
 	assert_has(texts, "Mo swapped in a lemon.")
 	assert_has(texts, "Ace threw a bag and it burst into confetti.")
+
+
+# --- Review fixes (#341) -----------------------------------------------------------
+
+func test_a_burst_stops_at_a_wall() -> void:
+	var bag := _bag()
+	_near(bag)
+	heist.request_take_target("item:" + str(bag.name))
+	bag.carried_by = _id()
+	var fwd := -me.global_basis.z
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4, 4, 0.3)
+	cs.shape = box
+	wall.add_child(cs)
+	add_child_autofree(wall)
+	wall.global_position = me.global_position + fwd * 0.7 + Vector3(0, 1, 0)
+	wall.look_at(wall.global_position + fwd, Vector3.UP)
+	await wait_physics_frames(2)
+	heist.request_throw()
+	var ahead: float = (bag.global_position - me.global_position).dot(fwd)
+	assert_lt(ahead, 0.7, "on this side of the wall")
+
+
+func test_the_saboteur_is_told_what_is_used_up() -> void:
+	var bag := _bag()
+	_near(bag)
+	ss.note_used("rig", str(bag.name))  # what the host tells the saboteur's own machine
+	assert_eq(ss.get_offer("item:" + str(heist.get_bags()[0].name), _id()), {}, "no dead rig prompts after the rig")
+	ss.note_used("swap", "")
+	_near(_tool("drill"))
+	assert_eq(ss.get_offer("item:" + str(_tool("drill").name), _id()), {}, "nor swap prompts after the swap")
+
+
+func test_no_swap_while_the_lemon_is_acting_up() -> void:
+	var lt: LemonTools = heist.get_lemons()
+	_tool("laptop").carried_by = B
+	other.global_position = Vector3(30, 0.1, 30)
+	lt.on_hold_start(B, "panel")
+	assert_true(lt.bluescreen)
+	var drill := _tool("drill")
+	_near(drill)
+	assert_eq(ss.get_offer("item:" + str(drill.name), _id()), {}, "a swap would clear the blue screen: a tell")
+
+
+func test_only_tools_on_the_rack() -> void:
+	var drill := _tool("drill")
+	drill.global_position += Vector3(0, 0, 3)
+	_near(drill)
+	assert_eq(ss.get_offer("item:" + str(drill.name), _id()), {}, "put down somewhere else: no")
+
+
+func test_the_reel_names_the_rigger_after_the_reveal() -> void:
+	assert_has(BlooperReel.SABOTEUR_ONLY, "rigs_popped")
+	var f := BlooperReel.new_facts()
+	BlooperReel.record(f, "bag_burst", {"by": 2, "rigged_by": 1}, 60.0)
+	var texts := []
+	for c: Dictionary in BlooperReel.candidates(f, {"players": [{"id": 1, "name": "Mo"}, {"id": 2, "name": "Ace"}], "duration": 90.0}):
+		texts.append(I18n.show(c.text))
+	assert_has(texts, "Mo rigged a bag with confetti.")
+
+
+func test_refusals_and_play_again() -> void:
+	var drill := _tool("drill")
+	drill.global_position = drill.global_position  # on the rack
+	me.global_position = drill.global_position + Vector3(0, -0.5, 6)  # out of reach
+	heist.request_take_target("item:" + str(drill.name))
+	assert_eq(heist.get_lemons().lemon, "laptop", "out of reach: refused")
+	roles.sab = B
+	_near(drill)
+	heist.request_take_target("item:" + str(drill.name))
+	assert_eq(heist.get_lemons().lemon, "laptop", "not the saboteur: refused")
+	roles.sab = _id()
+	var bag := _bag()
+	_near(bag)
+	heist.request_take_target("item:" + str(bag.name))
+	assert_true(SlapstickSabotage.rigged(bag))
+	heist.reset_state()
+	assert_false(SlapstickSabotage.rigged(bag), "Play again clears the rig")

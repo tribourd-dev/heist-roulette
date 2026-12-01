@@ -108,8 +108,12 @@ func swap_to(id: String) -> void:
 	lemon = id
 	_misses = 0
 	_blued_once = false
-	bluescreen = false
-	_stuck.clear()
+
+
+## Is the lemon misbehaving right now (blue-screened, a drill stuck hot)? The
+## saboteur's swap waits it out: ending it would be a tell (#341).
+func acting_up() -> bool:
+	return bluescreen or not _stuck.is_empty()
 
 
 ## Would lemon `id` do anything on this target? Lockpicks need the office door
