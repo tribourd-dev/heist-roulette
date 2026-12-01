@@ -5,7 +5,10 @@ extends CanvasLayer
 ## can walk up behind you. HoldWatch draws an arrow at the screen's edge for
 ## each guard within RADIUS walking towards you, pointing where he is; and the
 ## player pauses the hold (no progress, nothing lost while E stays down) while
-## a guard within PAUSE_RADIUS is warning. Only your own screen: it reads the
+## a guard within PAUSE_RADIUS who can see you is warning. The arrows are
+## footsteps you hear, so they show through walls; the pause needs a guard in
+## sight. Holds the host runs (grab, tie, the drill) and T/mask holds aren't
+## paused. Only your own screen: it reads the
 ## guards' synced positions, facing and warning. A child of the local player
 ## (player.gd fills `hold_cues`).
 
@@ -35,6 +38,12 @@ static func coming(g: Vector3, yaw: float, me: Vector3) -> bool:
 	return fwd.dot(flat.normalized()) >= FACING
 
 
+## Did a guard move closer to `me` since last frame (`before` -> `now`)? An
+## idle guard turning on the spot isn't coming (no flicker).
+static func approaching(now: Vector3, before: Vector3, me: Vector3) -> bool:
+	return Vector2(now.x - me.x, now.z - me.z).length() < Vector2(before.x - me.x, before.z - me.z).length() - 0.005
+
+
 ## Where `g` is relative to us at `me` facing `my_yaw`: 0 ahead, ±PI behind, + right.
 static func cue_angle(me: Vector3, my_yaw: float, g: Vector3) -> float:
 	var to := Vector3(g.x - me.x, 0, g.z - me.z)
@@ -55,7 +64,7 @@ static func warned_near(me: Vector3, guards: Array) -> bool:
 # --- Drawing (the local player's screen) ----------------------------------------
 
 func _ready() -> void:
-	layer = 5
+	layer = 0  # under the HUD, the pause menu and the results
 	_canvas = Control.new()
 	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE

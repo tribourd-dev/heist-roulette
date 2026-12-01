@@ -34,3 +34,23 @@ func test_the_player_uses_it() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/gameplay/player.gd")
 	assert_string_contains(src, "HoldWatch.")
 	assert_string_contains(src, "hold_cues")
+
+
+## Review (#379): a paused hold keeps its needle moving (the pin is judged on
+## your screen: a frozen needle would make the gold free).
+func test_a_paused_pick_keeps_the_needle_moving() -> void:
+	var s := {"hold": 1.0, "pins_set": 0, "pin_t": -1.0, "reached": false}
+	var t := 3.0
+	s.hold = t * SkillChecks.pin_point(0) + 0.01
+	var a := SkillChecks.pick_step(s, true, false, 0.1, t, 3, "office_door", 0, false, false)
+	var b := SkillChecks.pick_step(a, true, false, 0.1, t, 3, "office_door", 0, false, true)
+	assert_ne(float(b.pin_t), float(a.pin_t), "the needle moves while paused")
+	var c := SkillChecks.pick_step({"hold": 0.2, "pins_set": 0, "pin_t": -1.0, "reached": false}, true, false, 0.1, t, 3, "office_door", 0, false, true)
+	assert_almost_eq(float(c.hold), 0.2, 0.001, "but the hold doesn't advance")
+
+
+## Review (#379): an idle guard turning on the spot isn't "coming".
+func test_only_a_guard_moving_at_you() -> void:
+	assert_true(HoldWatch.approaching(Vector3(0, 0, 4), Vector3(0, 0, 4.1), Vector3.ZERO), "he moved closer")
+	assert_false(HoldWatch.approaching(Vector3(0, 0, 4), Vector3(0, 0, 4), Vector3.ZERO), "standing still")
+	assert_false(HoldWatch.approaching(Vector3(0, 0, 4.1), Vector3(0, 0, 4), Vector3.ZERO), "moving away")

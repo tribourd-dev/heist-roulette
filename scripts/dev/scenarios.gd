@@ -697,6 +697,10 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 ## missed, a half with no job) plus the finish line pro-rated by time, both
 ## times the difficulty's payout. The secret objective is a bonus on top
 ## (cut_and_finish() leaves it out).
+	if seen.alarm >= 0.0:  # #379: the patrol came back while we picked: the arrow came first
+		r.check("a hold arrow showed before the alarm", true, seen.cue >= 0.0 and seen.cue < seen.alarm)
+
+
 static func pocket_money_cap(cash: int, heist_seconds: float, mult := 1.0, job_missed := true) -> int:
 	var share := Progression.SHORT_SHARE * (Progression.JOB_MISSED_SHARE if job_missed else 1.0)
 	return int(cash * share * mult) + int(Progression.JOB_DONE * mult * Progression.time_scale(heist_seconds))
