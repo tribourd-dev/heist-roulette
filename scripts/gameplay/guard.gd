@@ -689,6 +689,7 @@ func _step_investigate(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	LabelFit.fit(_label)  # capped on screen up close (#343)
 	if multiplayer.is_server():
 		net_position = position
 		net_yaw = rotation.y

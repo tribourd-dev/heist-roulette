@@ -951,6 +951,7 @@ func _seen_acting_player() -> int:
 # --- Every peer: visuals ---------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	LabelFit.fit(_label)  # capped on screen up close (#343)
 	if multiplayer.is_server():
 		net_position = position
 		net_yaw = rotation.y
