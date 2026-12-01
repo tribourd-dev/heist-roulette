@@ -9,6 +9,10 @@ msgid "\"Hands up!\""
 msgstr ""
 
 #, c-format
+msgid "$%s"
+msgstr ""
+
+#, c-format
 msgid "%d storeys"
 msgstr ""
 
@@ -628,6 +632,9 @@ msgstr ""
 msgid "COUNT ROOM — keycard, then lasers; a skylight above"
 msgstr ""
 
+msgid "COURIER"
+msgstr ""
+
 msgid "CREW"
 msgstr "ÉQUIPE"
 
@@ -1112,6 +1119,10 @@ msgstr ""
 msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
+#, c-format
+msgid "FIRE DRILL — everyone's filing out: bare faces blend in anywhere, masks stand out (%d s)"
+msgstr ""
+
 msgid "FLOOR — crowded and watched from the balcony"
 msgstr ""
 
@@ -1414,6 +1425,9 @@ msgid "HAND TRUCK"
 msgstr ""
 
 msgid "HANDS UP"
+msgstr ""
+
+msgid "HAPPY BIRTHDAY"
 msgstr ""
 
 msgid "HARBOURMASTER — upstairs: the cameras and the suite's lasers"
@@ -2255,6 +2269,10 @@ msgid "No phones at the table, please."
 msgstr ""
 
 #, c-format
+msgid "No power — it's dead for another %d s"
+msgstr ""
+
+#, c-format
 msgid "No tip right now (%d left; one every %d s)"
 msgstr ""
 
@@ -2466,6 +2484,10 @@ msgstr ""
 msgid "POLICE"
 msgstr "POLICE"
 
+#, c-format
+msgid "POWER CUT — cameras are down, drills and laptops are dead (%d s)"
+msgstr ""
+
 msgid "Pack Mule"
 msgstr ""
 
@@ -2593,6 +2615,9 @@ msgstr "Police ! À terre !"
 
 msgid "Police? There's a robbery!"
 msgstr "Allô, la police ? C'est un braquage !"
+
+msgid "Pop the balloon (BANG: guards come to look)"
+msgstr ""
 
 msgid "Power flicker: the cameras are down"
 msgstr ""
@@ -3027,6 +3052,10 @@ msgid "Steady the statue"
 msgstr ""
 
 #, c-format
+msgid "Steal the cake ($%s)"
+msgstr ""
+
+#, c-format
 msgid "Steam didn't start: %s"
 msgstr "Steam n'a pas démarré : %s"
 
@@ -3120,6 +3149,19 @@ msgstr "LIGOTÉ — maintenir E pour détacher"
 #, c-format
 msgid "TIER: %s\n(host: hold E)"
 msgstr "NIVEAU : %s\n(hôte : maintenir E)"
+
+msgid "TONIGHT: a fire drill — bare faces walk anywhere with the crowd, masks stand out"
+msgstr ""
+
+msgid "TONIGHT: a power cut is due — bring a friend who can count steps"
+msgstr ""
+
+msgid "TONIGHT: a staff birthday on the mezzanine — fewer eyes downstairs, and balloons go bang"
+msgstr ""
+
+#, c-format
+msgid "TONIGHT: an armoured delivery out back — $%s on the cart, one more guard"
+msgstr ""
 
 #, c-format
 msgid "TRAINING %d/2 — %s"
@@ -3437,6 +3479,9 @@ msgid "The lasers tripped the alarm!"
 msgstr "Les lasers ont déclenché l'alarme !"
 
 msgid "The late delivery"
+msgstr ""
+
+msgid "The lights are flickering…"
 msgstr ""
 
 msgid "The lights flickered when I came in. Spooky."
@@ -4335,6 +4380,10 @@ msgid "the basement deposit annex"
 msgstr ""
 
 msgid "the basement strongroom"
+msgstr ""
+
+#, c-format
+msgid "the cake ($%s)"
 msgstr ""
 
 msgid "the control room, upstairs"

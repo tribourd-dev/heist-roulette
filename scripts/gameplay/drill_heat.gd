@@ -273,7 +273,7 @@ func host_step(delta: float) -> void:
 			_state.erase(target)  # opened some other way (the teller, a keyholder)
 			changed = true
 			continue
-		if int(st.by) != 0 and (heist.carried_tool(int(st.by)) != "drill" or not _can_reach(int(st.by), target)):
+		if int(st.by) != 0 and (heist.carried_tool(int(st.by)) != "drill" or not _can_reach(int(st.by), target) 				or _no_power()):
 			st.by = 0
 			changed = true
 		if int(st.brace) != 0 and (int(st.by) == 0 or not _can_reach(int(st.brace), target)):
@@ -383,3 +383,8 @@ func _sparks(target: String, by: int) -> void:
 	var pos := at + flat.normalized() * 0.4 if flat.length() > 0.05 else at
 	pos.y = p.global_position.y + 1.1
 	vfx.burst("sparks", pos)
+
+
+## A power cut (bank nights) stops the drill mid-hold, like any electric tool.
+func _no_power() -> bool:
+	return heist.has_method("powered") and bool(heist.powered({"prompt": "drill", "tool": "drill"}).get("info_only", false))

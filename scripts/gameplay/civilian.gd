@@ -294,6 +294,31 @@ func hear(point: Vector3, radius: float, through_walls := true) -> void:
 	_curious_left = NOSY_LOOK_TIME
 
 
+## Host: a bang right by them (a popped balloon, bank nights): anyone idle
+## turns and goes to look for `seconds`, whatever their temperament.
+func startle(point: Vector3, seconds: float) -> void:
+	if cstate != CState.IDLE or is_restrained() or inert:
+		return
+	_curious_point = point
+	_curious_left = seconds
+
+
+## A new route to wander (bank nights: the party's guests, the fire drill's
+## crowd and back), starting at its first point. `move_in`: they live there
+## now (their home, where Play again puts them). Host for the walking; every
+## peer when a level is built with it.
+func send_to(route: Array[Vector3], move_in := false) -> void:
+	if route.is_empty():
+		return
+	wander = route
+	_wp = 0
+	_pause = 0.0
+	if move_in:
+		position = route[0]
+		net_position = position
+		_home = position
+
+
 ## Host: a nervous civilian's full meter: a scream. A guard who can see them
 ## raises the alarm at once; otherwise guards in earshot come to look, and the
 ## civilian cowers for SCREAM_RECOVER before calming down.

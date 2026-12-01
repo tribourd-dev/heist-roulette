@@ -7,6 +7,11 @@ msgstr ""
 msgid "\"Hands up!\""
 msgstr ""
 
+#: scripts/gameplay/nights/party_cake.gd
+#, c-format
+msgid "$%s"
+msgstr ""
+
 #: scripts/levels/job_listings.gd
 #, c-format
 msgid "%d storeys"
@@ -819,6 +824,10 @@ msgstr ""
 msgid "COUNT ROOM — keycard, then lasers; a skylight above"
 msgstr ""
 
+#: scripts/gameplay/nights/night_delivery.gd
+msgid "COURIER"
+msgstr ""
+
 #: scripts/ui/role_card.gd
 msgid "CREW"
 msgstr ""
@@ -1463,6 +1472,11 @@ msgstr ""
 msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
+#: scripts/gameplay/nights/night_fire_drill.gd
+#, c-format
+msgid "FIRE DRILL — everyone's filing out: bare faces blend in anywhere, masks stand out (%d s)"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "FLOOR — crowded and watched from the balcony"
 msgstr ""
@@ -1868,6 +1882,10 @@ msgstr ""
 #: scripts/gameplay/civilian.gd
 #: scripts/gameplay/guard.gd
 msgid "HANDS UP"
+msgstr ""
+
+#: scripts/gameplay/nights/night_party.gd
+msgid "HAPPY BIRTHDAY"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -2980,6 +2998,11 @@ msgstr ""
 msgid "No phones at the table, please."
 msgstr ""
 
+#: scripts/gameplay/bank_nights.gd
+#, c-format
+msgid "No power — it's dead for another %d s"
+msgstr ""
+
 #: scripts/gameplay/obstacles/pay_phone.gd
 #, c-format
 msgid "No tip right now (%d left; one every %d s)"
@@ -3262,6 +3285,11 @@ msgstr ""
 msgid "POLICE"
 msgstr ""
 
+#: scripts/gameplay/nights/night_power_cut.gd
+#, c-format
+msgid "POWER CUT — cameras are down, drills and laptops are dead (%d s)"
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Pack Mule"
 msgstr ""
@@ -3429,6 +3457,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Police? There's a robbery!"
+msgstr ""
+
+#: scripts/gameplay/nights/night_party.gd
+msgid "Pop the balloon (BANG: guards come to look)"
 msgstr ""
 
 #: scripts/gameplay/surprises.gd
@@ -4008,6 +4040,11 @@ msgstr ""
 msgid "Steady the statue"
 msgstr ""
 
+#: scripts/gameplay/nights/party_cake.gd
+#, c-format
+msgid "Steal the cake ($%s)"
+msgstr ""
+
 #: scripts/autoload/steam_service.gd
 #, c-format
 msgid "Steam didn't start: %s"
@@ -4132,6 +4169,23 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "TIER: %s\n(host: hold E)"
+msgstr ""
+
+#: scripts/gameplay/nights/night_fire_drill.gd
+msgid "TONIGHT: a fire drill — bare faces walk anywhere with the crowd, masks stand out"
+msgstr ""
+
+#: scripts/gameplay/nights/night_power_cut.gd
+msgid "TONIGHT: a power cut is due — bring a friend who can count steps"
+msgstr ""
+
+#: scripts/gameplay/nights/night_party.gd
+msgid "TONIGHT: a staff birthday on the mezzanine — fewer eyes downstairs, and balloons go bang"
+msgstr ""
+
+#: scripts/gameplay/nights/night_delivery.gd
+#, c-format
+msgid "TONIGHT: an armoured delivery out back — $%s on the cart, one more guard"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -4551,6 +4605,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "The late delivery"
+msgstr ""
+
+#: scripts/gameplay/nights/night_power_cut.gd
+msgid "The lights are flickering…"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -5755,6 +5813,11 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "the basement strongroom"
+msgstr ""
+
+#: scripts/gameplay/nights/party_cake.gd
+#, c-format
+msgid "the cake ($%s)"
 msgstr ""
 
 #: scripts/levels/depot_level.gd

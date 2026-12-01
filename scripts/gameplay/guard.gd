@@ -50,6 +50,9 @@ const FALL_GRAVITY := 20.0
 const RAIL_RATE := 0.25
 
 var heist  # heist.gd, set by the level builder
+## How far he sees, as a fraction of VIEW_RANGE (bank nights: by torch in a
+## power cut). Set on every peer from synced state; his flashlight shows it.
+var view_scale := 1.0
 var waypoints: Array[Vector3] = []
 ## Training (#152): a cardboard guard on a rail. Set by the level builder.
 var on_rail := false
@@ -691,6 +694,7 @@ func _process(delta: float) -> void:
 			position = s.pos
 			rotation.y = s.yaw
 	_light.visible = not is_out()
+	_light.spot_range = VIEW_RANGE * view_scale
 	if npc_body != null:
 		npc_body.set_pose(pose_for(tied, surrendered, is_down(), chatting))
 	# Lying on the floor while out: the body flat, the cap at its head end.
@@ -1178,7 +1182,7 @@ func can_spot(p: Node3D) -> bool:
 	var low: bool = p.get("crouching") == true
 	var target := p.global_position + Vector3(0, 0.7 if low else 1.2, 0)
 	var to := target - eye
-	if to.length() > VIEW_RANGE * (CROUCH_VIEW if low else 1.0):
+	if to.length() > VIEW_RANGE * view_scale * (CROUCH_VIEW if low else 1.0):
 		return false
 	if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 		return false
@@ -1206,7 +1210,7 @@ func sees(point: Vector3) -> bool:
 	var forward := -global_basis.z
 	forward.y = 0.0
 	var to := point - eye
-	if to.length() > VIEW_RANGE or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+	if to.length() > VIEW_RANGE * view_scale or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 		return false
 	if not Storey.in_vertical_view(eye, point):
 		return false
