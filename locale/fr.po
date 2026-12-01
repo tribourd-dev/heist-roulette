@@ -145,6 +145,10 @@ msgid "%s clipped the door frame with the statue. Twice."
 msgstr ""
 
 #, c-format
+msgid "%s couldn't steer the gold cart."
+msgstr ""
+
+#, c-format
 msgid "%s crashed the statue %s times."
 msgstr ""
 
@@ -277,6 +281,10 @@ msgid "%s knocked something over."
 msgstr ""
 
 #, c-format
+msgid "%s made the gold cart lurch %s times."
+msgstr ""
+
+#, c-format
 msgid "%s set off the alarm %s in."
 msgstr ""
 
@@ -354,6 +362,10 @@ msgstr ""
 
 #, c-format
 msgid "%s took a loot bag off %s."
+msgstr ""
+
+#, c-format
+msgid "%s took the other side of the gold cart."
 msgstr ""
 
 #, c-format
@@ -1577,6 +1589,9 @@ msgid "Grab the manager: it trips the alarm."
 msgstr "Attrapez le gérant : ça déclenche l'alarme."
 
 msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
+msgstr ""
+
+msgid "Grab the other side"
 msgstr ""
 
 msgid "Grab the registrar: it trips the alarm."
@@ -2895,6 +2910,10 @@ msgid "Pull the GPS tracker"
 msgstr "Arracher le traceur GPS"
 
 msgid "Push the bar"
+msgstr ""
+
+#, c-format
+msgid "Push the gold cart ($%s)"
 msgstr ""
 
 msgid "Push to talk (V)"
@@ -4604,6 +4623,10 @@ msgid "garage door"
 msgstr ""
 
 msgid "garage key cabinet"
+msgstr ""
+
+#, c-format
+msgid "gold cart ($%s)"
 msgstr ""
 
 msgid "guard"

@@ -642,6 +642,8 @@ func carrying_heavy(peer: int) -> bool:
 		return true  # dragging a hostage: carry speed, no sprint or jump
 	if HandTruck.of_peer(level, peer) != null:
 		return true  # wheeling the hand truck (#259): no sprint or jump
+	if GoldCart.helping(self, peer) != null:
+		return true  # on the other side of the gold cart (#339)
 	var bag = carried_bag(peer)
 	return bag != null and not bag.light
 
@@ -649,6 +651,9 @@ func carrying_heavy(peer: int) -> bool:
 ## How fast `peer` moves while carrying_heavy(): `normal` (player.gd's), except
 ## a Blue Ember drum by hand crawls and the hand truck rolls (#259, HandTruck).
 func carry_speed(peer: int, normal: float) -> float:
+	var cart := GoldCart.helping(self, peer)
+	if cart != null:
+		return cart.carry_speed(normal)  # the helper goes at the cart's pace (#339)
 	var bag = carried_bag(peer)
 	if bag != null and bag.has_method("carry_speed"):
 		return bag.carry_speed(normal)  # the Founder's Statue (founder_statue.gd)
@@ -719,8 +724,14 @@ func get_hostages() -> Hostages:
 
 
 ## Dragging someone (#55) fills your one free hand too.
+## Public (#339): punches, takedowns and drags ask too.
+func hands_full(peer: int) -> bool:
+	return _hands_full(peer)
+
+
 func _hands_full(peer: int) -> bool:
-	return carried_item(peer) != null or (_hostages != null and _hostages.dragging(peer) != "")
+	return carried_item(peer) != null or (_hostages != null and _hostages.dragging(peer) != "") \
+		or GoldCart.helping(self, peer) != null  # both hands on the cart (#339)
 
 
 func get_civilians() -> Array:
@@ -1125,6 +1136,8 @@ func request_drop() -> void:
 			heist_event.emit("bag_dropped", {"by": sender})  # the blooper reel counts them
 	elif HandTruck.of_peer(level, sender) != null:
 		HandTruck.of_peer(level, sender).let_go("dropped")  # G with empty hands (#259)
+	elif GoldCart.helping(self, sender) != null:
+		GoldCart.helping(self, sender).release_helper(sender)  # G: let go of the cart's other side (#339)
 
 
 ## What `peer` can take from `target` with the T key: {prompt, time} or {}.

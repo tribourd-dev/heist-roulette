@@ -462,7 +462,7 @@ static func punch_speed_cap(staggered: bool, speed: float) -> float:
 ## Hands free for a punch: nothing carried, nobody dragged or grabbed.
 func _hands_empty() -> bool:
 	var id := name.to_int()
-	if _heist == null or _heist.carried_item(id) != null:
+	if _heist == null or _heist.carried_item(id) != null or GoldCart.helping(_heist, id) != null:
 		return false
 	var hs = _heist.get_hostages() if _heist.has_method("get_hostages") else null
 	if hs != null and (hs.dragging(id) != "" or str(hs.actions.get(id, [""])[0]) == "grab_civ"):

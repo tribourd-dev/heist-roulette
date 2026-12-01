@@ -179,6 +179,11 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s couldn't steer the gold cart."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s crashed the statue %s times."
 msgstr ""
 
@@ -344,6 +349,11 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s made the gold cart lurch %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s set off the alarm %s in."
 msgstr ""
 
@@ -440,6 +450,11 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s took a loot bag off %s."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s took the other side of the gold cart."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -2078,6 +2093,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
+msgstr ""
+
+#: scripts/gameplay/gold_cart.gd
+msgid "Grab the other side"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -3826,6 +3845,11 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/push_bar_door.gd
 msgid "Push the bar"
+msgstr ""
+
+#: scripts/gameplay/gold_cart.gd
+#, c-format
+msgid "Push the gold cart ($%s)"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -6109,6 +6133,11 @@ msgstr ""
 
 #: scripts/levels/mansion_level.gd
 msgid "garage key cabinet"
+msgstr ""
+
+#: scripts/gameplay/gold_cart.gd
+#, c-format
+msgid "gold cart ($%s)"
 msgstr ""
 
 #: scripts/npc/npc_talk.gd

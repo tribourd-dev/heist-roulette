@@ -233,7 +233,7 @@ func request_action_end() -> void:
 func get_drag(target: String, peer: int) -> Dictionary:
 	if heist == null or not heist.is_active() or not _free(peer):
 		return {}
-	if heist.carried_item(peer) != null or dragging(peer) != "" or drags.values().has(target):
+	if heist.hands_full(peer) or drags.values().has(target):  # incl. the gold cart's other side (#339)
 		return {}
 	if target.begins_with("civ:"):
 		var civ := _civ(target.substr(4))

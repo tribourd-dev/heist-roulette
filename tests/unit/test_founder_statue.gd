@@ -133,7 +133,7 @@ func test_it_is_worth_about_three_bags_and_says_so() -> void:
 func test_it_never_raises_the_score_line() -> void:
 	var values: Array = []
 	for b in heist.get_bags():
-		if b != statue and not b.get("job"):
+		if b != statue and not b.get("job") and not b.get("bonus"):  # nor other bonus loot (the gold cart, #339)
 			values.append(b.value)
 	assert_eq(heist.score_line(), HeistScript.score_line_for(values), "the score line is the bank's own loot")
 	assert_true(statue.bonus)

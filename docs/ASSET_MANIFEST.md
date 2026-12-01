@@ -352,3 +352,11 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `sfx_cutter_squeak` | Lemon bolt cutters (`lemon_squeak`; today `gate_force`) | ≤ 0.8 s | A long rusty squeal |
 | `ui_laptop_bluescreen` | The held laptop's screen while it's blue (today only the prompt says so) | the held view | A blue screen with a frowny face |
 
+## The two-person gold cart (#339; code-built primitives and placeholder sounds today)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `big_gold_cart` | The bank vault's gold cart (`gold_cart.gd _build_visual`; today a grey deck, four box wheels, six gold bars and a push bar) | 1.2 x 0.8 x 0.8 m | A squat steel trolley piled with gold bars, a push bar at each end; wheels that read as rolling |
+| `sfx_cart_roll` | The cart rolling (today silent) | loop | Heavy casters on marble, a little rattle of bars |
+| `sfx_cart_lurch` | A lurch when the pushers steer apart (`cart_lurched`; today `door_force`) | ≤ 0.8 s | A jolt, gold bars clanking against each other |
+

@@ -55,7 +55,7 @@ func reset() -> void:
 func get_takedown(target: String, peer: int) -> Dictionary:
 	if heist == null or not heist.is_active() or not heist.can_act(peer):
 		return {}
-	if heist.carried_item(peer) != null or heist.get_hostages().dragging(peer) != "":
+	if heist.hands_full(peer):  # carrying, dragging, or both hands on the gold cart (#339)
 		return {}
 	var npc := _npc(target)
 	var p: Node3D = heist.get_player(peer)
