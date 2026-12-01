@@ -581,3 +581,16 @@ func test_group_down_reaches_people_with_hands_up() -> void:
 	net.say("Everybody get on the ground!", NodePath(), TalkNet.MODE_GROUP)
 	await wait_physics_frames(2)
 	assert_true(c.floored, "hands already up still hears 'get on the ground' (playtest run: they were skipped)")
+
+
+func test_a_good_line_survives_a_bad_target() -> void:
+	var req := {"allowed": ["face", "point_at", "continue_task"], "targets": {"face": [""], "point_at": ["door"],
+		"continue_task": [""]}, "bystanders": {}}
+	var v := TalkDirector.validate_turn("{\"primary\":{\"action\":\"point_at\",\"target\":\"player:1\",\"line\":\"You're lying.\",\"suspicion\":1},\"bystanders\":{}}", req)
+	assert_eq([v.primary.action, v.primary.line], ["face", "You're lying."], "the words stay; the action is only a glance")
+	assert_false(v.primary.valid)
+
+
+func test_bystanders_get_no_behaviour_verbs() -> void:
+	for a in TalkDirector.bystander_actions("customer"):
+		assert_false(a in NpcRoles.BEHAVIOURS, "%s comes from the reflex layer, not chat" % a)

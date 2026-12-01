@@ -129,7 +129,10 @@ func test_validation_rejects_bad_answers() -> void:
 	for raw: String in bad:
 		var v := TalkDirector.validate_turn(raw, _req())
 		assert_eq(v.primary.action, "continue_task", "fallback for %s" % raw.left(40))
-		assert_eq(v.primary.line, "", "and no line")
+		assert_false(v.primary.valid)
+		# A wrong action or target keeps a good line (#383 playtest); broken JSON or an over-long line has none.
+		var keeps: bool = raw.contains("\"Help!\"") or raw.contains("\"There.\"")
+		assert_eq(v.primary.line != "", keeps, "line kept only when it was fine: %s" % raw.left(60))
 		assert_eq(v.bystanders.janitor, "continue_task", "bystanders default too")
 	var v := TalkDirector.validate_turn(JSON.stringify({"primary": {"action": "nod", "target": "", "line": "Hm.", "suspicion": 0},
 		"bystanders": {"janitor": "call_guard", "ghost": "face"}}), _req())

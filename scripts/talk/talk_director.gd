@@ -538,10 +538,13 @@ static func targets_for(action: String, role: String, peer: int, others: PackedS
 
 
 ## Actions a bystander may take: no target, or the speaker. Pure.
+## Not the behaviour verbs: a bystander's behaviour comes from the reflex layer
+## (it heard an order or a robbery), not from overhearing chat (#383 playtest:
+## customers 'followed' a player who was talking to the teller). Pure.
 static func bystander_actions(role: String) -> Array:
 	var out: Array = []
 	for a: String in NpcRoles.get_role(role).actions:
-		if NpcRoles.target_kind(a) in ["", "peer"]:
+		if NpcRoles.target_kind(a) in ["", "peer"] and not a in NpcRoles.BEHAVIOURS:
 			out.append(a)
 	return out
 
@@ -686,9 +689,14 @@ static func validate_turn(raw: String, req: Dictionary) -> Dictionary:
 		elif kind == "peer" and targets.has(action) and targets[action].size() == 1:
 			target = targets[action][0]  # only ever the speaker
 		var ok: bool = action in req.get("allowed", []) and targets.has(action) and target in targets[action] and raw_len <= LINE_MAX
+		var s := int(p.get("suspicion", 0)) if (p.get("suspicion") is float or p.get("suspicion") is int) else 0
 		if ok:
-			var s := int(p.get("suspicion", 0)) if (p.get("suspicion") is float or p.get("suspicion") is int) else 0
 			out.primary = {"action": action, "target": target, "line": line, "suspicion": clampi(s, -1, 1), "valid": true}
+		elif raw_len <= LINE_MAX and line != "":
+			# A good line with an action/target pair we can't do (#383 playtest: walk_to "player:1"):
+			# keep the words, just face the speaker. Godot never runs an unvalidated action.
+			var safe := "face" if "face" in req.get("allowed", []) else NpcRoles.DEFAULT_ACTION
+			out.primary = {"action": safe, "target": "", "line": line, "suspicion": clampi(s, -1, 1), "valid": false, "kept_line": true}
 	var b = parsed.get("bystanders")
 	if b is Dictionary:
 		for id: String in by_opts:
