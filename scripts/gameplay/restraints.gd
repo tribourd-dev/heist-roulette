@@ -101,12 +101,13 @@ static func can_act(action: String, actor: int, target: int, s: Dictionary) -> b
 	var held: Dictionary = s.held_by
 	var tied: PackedInt32Array = s.tied_ids
 	var caught: PackedInt32Array = s.caught_ids
+	var nabbed: Array = s.get("nabbed_ids", [])  # in a guard's grip (GuardCatch)
 	# The actor must be free and not busy holding someone.
-	if held.has(actor) or actor in tied or actor in caught or actor in held.values():
+	if held.has(actor) or actor in tied or actor in caught or actor in held.values() or actor in nabbed:
 		return false
 	match action:
 		"grab":
-			return not (target in tied or target in caught or held.has(target) or target in s.cooldown_ids)
+			return not (target in tied or target in caught or held.has(target) or target in s.cooldown_ids or target in nabbed)
 		"tie":
 			return held.has(target) and held[target] != actor and not target in tied
 		"untie":
@@ -350,13 +351,15 @@ func _snapshot() -> Dictionary:
 	return {
 		"held_by": held_by, "tied_ids": tied_ids, "caught_ids": caught,
 		"cooldown_ids": PackedInt32Array(_cooldown.keys()),
+		"nabbed_ids": lvl.get_guard_catch().grabs.keys() if lvl != null and lvl.has_method("get_guard_catch") and lvl.get_guard_catch() != null else [],
 		"active": lvl != null and lvl.is_active(),
 	}
 
 
+## Guard-caught, or in a guard's grip (GuardCatch): either way, hands busy.
 func _is_caught(id: int) -> bool:
 	var lvl := _level()
-	return lvl != null and lvl.is_cuffed(id)
+	return lvl != null and (lvl.is_cuffed(id) or (lvl.has_method("is_nabbed") and lvl.is_nabbed(id)))
 
 
 func _dist(a: int, b: int) -> float:
@@ -391,7 +394,8 @@ func _on_session_started() -> void:
 
 ## --dev-restraint-run (host): once two clients have joined, runs the host-side
 ## rules on real peers: host grabs client A, client B ties A, host unties A,
-## then host grabs A again and A struggles free. Clients see it via --log.
+## then host grabs A again and A struggles free. Then a guard grabs a client
+## (DevCatchRun.crew). Clients see it via --log.
 ## Spawn the clients close to the host, e.g. --start-at=-2,2.5 and --start-at=-1,2.5.
 func _dev_restraint_run() -> void:
 	var lvl := _level()
@@ -429,6 +433,11 @@ func _dev_restraint_run() -> void:
 	for i in STRUGGLE_TAPS:
 		_struggle_tap(a, now + i * 0.1)  # a human pace (K15 caps faster tapping)
 	print("[dev-restraints] %d struggled: held=%s" % [a, is_held(a)])
+	# Guards grab, then cuff (GuardCatch): a guard grabs a client, who wriggles
+	# free, is grabbed again, and the other client bonks the guard.
+	await get_tree().create_timer(1.0).timeout
+	if lvl.has_method("get_guard_catch"):
+		await DevCatchRun.make(self, lvl).crew(a, b)
 
 
 func _level() -> Node:

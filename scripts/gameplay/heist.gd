@@ -166,6 +166,7 @@ var _tier_sign: Area3D
 var _tier_label: Label3D
 var _hostages: Hostages
 var _takedowns: Takedowns
+var _guard_catch: GuardCatch  # guards grab, then cuff
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
 var _negotiation: Negotiation
@@ -318,7 +319,22 @@ func is_cuffed(id: int) -> bool:
 ## not tied up, not held by a teammate. (player.gd blocks these locally too, but
 ## the host can't trust a client.)
 func can_act(peer: int) -> bool:
-	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer) and not is_unmasked(peer)
+	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer) and not is_unmasked(peer) and not is_nabbed(peer)
+
+
+## In a guard's grip, cuffs closing (GuardCatch)?
+func is_nabbed(peer: int) -> bool:
+	return _guard_catch != null and _guard_catch.is_nabbed(peer)
+
+
+func get_guard_catch() -> GuardCatch:
+	return _guard_catch
+
+
+## Host: a chasing guard reaches `peer`: he grabs them (the cuffs close over
+## time, GuardCatch). False if he can't (they're slipping away, or held).
+func guard_grab(peer: int, guard: Node3D) -> bool:
+	return _guard_catch != null and _guard_catch.grab(guard, peer)
 
 
 ## Casing: still unmasked (a member of the public)?
@@ -387,6 +403,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append_array(_job.banner_lines())  # the job is off (#227)
 	if _levers != null:
 		out.append_array(_levers.banner_lines())  # a stalled van, a tip (saboteur levers)
+	if _guard_catch != null and is_active():
+		out.append_array(_guard_catch.banner_lines(peer))  # a teammate is being cuffed
 	if engine_left > 0.0 and is_active():
 		out.append(tr("The driver panicked and flooded the engine! The van can leave in %d s") % ceili(engine_left))
 	return out
@@ -526,12 +544,12 @@ func get_visible_players() -> Array[Node3D]:
 	return out
 
 
-## Who guards chase and catch: not caught, tied or held.
+## Who guards chase and catch: not caught, tied, held or already nabbed.
 func get_catchable_players() -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for p in get_players():
 		var id := p.name.to_int()
-		if not is_cuffed(id) and not _is_tied(id) and not _is_held(id):
+		if not is_cuffed(id) and not _is_tied(id) and not _is_held(id) and not is_nabbed(id):
 			out.append(p as Node3D)
 	return out
 
@@ -1118,6 +1136,8 @@ func cancel_alarm() -> void:
 	engine_left = 0.0  # alarm_rang stays: an alarm called off was still an alarm
 	time_left = police_time()
 	cuffed_ids = PackedInt32Array()
+	if _guard_catch:
+		_guard_catch.reset()  # nobody stays nabbed either
 	for g in _guards:
 		g.suspicion = 0.0
 		g.warning = 0.0
@@ -1334,6 +1354,8 @@ func reset_state() -> void:
 		_hostages.reset()
 	if _takedowns:
 		_takedowns.reset()
+	if _guard_catch:
+		_guard_catch.reset()
 	if _weapons:
 		_weapons.reset()
 	if _holdup_lines:
@@ -1818,6 +1840,11 @@ func _build_shared() -> void:
 	_takedowns.name = "Takedowns"
 	_takedowns.heist = self
 	add_child(_takedowns)
+	# Guards grab, then cuff: wriggle free or get rescued.
+	_guard_catch = GuardCatch.new()
+	_guard_catch.name = "GuardCatch"
+	_guard_catch.heist = self
+	add_child(_guard_catch)
 	# Weapons (weapons spec): the pistol and the taser, also on F.
 	_weapons = Weapons.new()
 	_weapons.name = "Weapons"

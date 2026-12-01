@@ -382,7 +382,7 @@ func _banner_text(my_id: int) -> String:
 	var caught := ""
 	var holding := ""
 	if _heist.is_cuffed(my_id):
-		caught = tr("YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)")
+		caught = tr("CUFFED! Waddle to a teammate: they can free you (hold E on you)")
 	else:
 		var bag = _heist.carried_bag(my_id)
 		var tool_id: String = _heist.carried_tool(my_id)

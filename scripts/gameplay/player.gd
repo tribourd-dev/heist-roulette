@@ -16,6 +16,8 @@ const SPRINT_SPEED := 7.0
 const CARRY_SPEED := 3.4
 ## Stealth movement (audit P1): crouched you're slow, low and silent.
 const CROUCH_SPEED := 2.2
+## Cuffed (guard-catch): you can still waddle, slowly, to a teammate who can free you.
+const CUFF_WADDLE := 1.3
 const HEAD_STAND := 1.6
 const HEAD_CROUCH := 0.95
 const STANCE_LERP := 12.0
@@ -168,6 +170,7 @@ func _ready() -> void:
 
 var _trim: MeshInstance3D
 var _feel: CameraFeel = null
+var _was_nabbed := false  # local: in a guard's grip last tick (the grab's camera jolt)
 var _jump_buffer := 0.0  # seconds a jump press stays queued
 var _coyote := 0.0  # seconds a jump is still allowed after leaving the floor
 
@@ -412,7 +415,7 @@ func body_state() -> Dictionary:
 	return {
 		"tied": _is_tied(id),
 		"cuffed": _heist != null and _heist.is_cuffed(id),
-		"held": _is_held(id),
+		"held": _is_held(id) or (_heist != null and _heist.has_method("is_nabbed") and _heist.is_nabbed(id)),
 		"aiming": aiming,
 		"crouching": crouching,
 		"carrying": _heist != null and _heist.carried_bag(id) != null,
@@ -554,6 +557,9 @@ func _process(_delta: float) -> void:
 	elif _heist != null and _heist.is_cuffed(id):
 		_label.text = "CAUGHT — hold E to free"
 		_label.modulate = Palette.danger(Palette.enabled())
+	elif _heist != null and _heist.has_method("is_nabbed") and _heist.is_nabbed(id):
+		_label.text = tr("%s (NABBED! Help!)") % (display_name() + rank_tag())
+		_label.modulate = Palette.danger(Palette.enabled())
 	elif _is_held(id):
 		_label.text = tr("%s (grabbed)") % (display_name() + rank_tag())
 		_label.modulate = Color(1, 0.7, 0.3)
@@ -620,15 +626,18 @@ func _physics_process(delta: float) -> void:
 	var caught: bool = _heist != null and _heist.is_cuffed(id)
 	var held := _is_held(id)
 	var tied := _is_tied(id)
-	var free := not (caught or held or tied)
+	var nabbed: bool = _heist != null and _heist.has_method("is_nabbed") and _heist.is_nabbed(id)  # a guard's grip
+	var free := not (caught or held or tied or nabbed)
 	# Loot slows you and blocks sprint/jump; drop (G) and throw (Q) work on anything you hold.
 	var carrying: bool = _heist != null and _heist.carrying_heavy(id)
 	var holding: bool = _heist != null and _heist.carried_item(id) != null
 	var mouse_captured := _mouse_captured()
 	var controls_active := mouse_captured and may_move and free
+	# Cuffed: a slow waddle, nothing else (guard-catch).
+	var waddle := mouse_captured and may_move and caught and not (held or tied or nabbed)
 
 	var input := Vector2.ZERO
-	if controls_active:
+	if controls_active or waddle:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		if stick != Vector2.ZERO:
@@ -661,6 +670,8 @@ func _physics_process(delta: float) -> void:
 		speed = minf(speed, CROUCH_SPEED)
 	if aiming:
 		speed = minf(speed, WALK_SPEED * ADS_SPEED)
+	if waddle:
+		speed = CUFF_WADDLE
 	var dir := transform.basis * Vector3(input.x, 0.0, input.y)
 	var accel := ACCEL
 	if carrying:
@@ -701,7 +712,7 @@ func _physics_process(delta: float) -> void:
 	_fit_stance()
 	move_and_slide()
 
-	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if free and is_on_floor() else Footsteps.GAIT_STILL
+	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if (free or waddle) and is_on_floor() else Footsteps.GAIT_STILL
 	# The hold-E timer with a tool in hand (not a bag, not while aiming).
 	using_tool = _hold_tool if not aiming else ""  # last frame's hold (lock picks, ties: "")
 	if _held_view != null:
@@ -748,7 +759,22 @@ func _physics_process(delta: float) -> void:
 			interact_progress = _mask_hold / _heist.MASK_TIME
 
 	# Restrained: say so on the HUD, and Space struggles while held.
-	if tied:
+	if nabbed and not _was_nabbed and _feel != null:
+		_feel.shake(1.0)  # "Got you!": the grab jolts the view
+	_was_nabbed = nabbed
+	if nabbed:
+		# A guard's grip (GuardCatch): mash Jump or Interact to wriggle; the
+		# bar is your wriggle, the gauge the cuffs closing.
+		var catch: GuardCatch = _heist.get_guard_catch()
+		if mouse_captured and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("interact")):
+			catch.request_struggle_tap.rpc_id(1)
+			if _feel != null:
+				_feel.shake(0.45)  # the wriggle wobbles the view
+		var cuffs := catch.cuff_progress(id)
+		interact_prompt = Glyphs.fill(tr("NABBED! Mash {jump} to wriggle free!")) + "\n" + tr("Cuffs closing: %d%%") % int(cuffs * 100.0)
+		interact_progress = catch.struggle_of(id)
+		interact_gauge = {"needle": cuffs, "lo": 0.0, "hi": cuffs}
+	elif tied:
 		interact_prompt = tr("You're TIED UP — talk someone into untying you")
 		interact_progress = 0.0
 	elif held:

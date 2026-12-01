@@ -7,8 +7,12 @@ extends CharacterBody3D
 ## Lost sight (#224): walks to where it last saw them and searches for
 ##   SEARCH_TIME seconds before going back to its route. Halfway to the alarm
 ##   (CALL_AT), it calls guards within CALL_RADIUS over to look too.
-## Alarm: chases the nearest free player it can see at a jog (CHASE_SPEED) and
-##   catches anyone it reaches; seeing nobody, heads for the nearest at HUNT_SPEED.
+## Alarm: chases the nearest free player it can see at a jog (CHASE_SPEED);
+##   seeing nobody, heads for the nearest at HUNT_SPEED. Reaching someone, he
+##   lunges and grabs them (GuardCatch): GRABBING, he stands and cuffs them over
+##   a few seconds while they wriggle and the crew can rescue them; wriggled
+##   free or bonked, he's dizzy for a moment (pinwheeling, `dizzy`). With nobody
+##   left to chase, he piles on a teammate's grab (faster cuffs).
 ## Assault (#226): police officers are guards with `police` set (built by
 ##   Police): alerted from the start, no patrol. During the assault every guard
 ##   chases only players it can see (_can_track: walls, smoke and open-door
@@ -139,6 +143,17 @@ const BODY_HANDS_UP_ALARM_TEXT := "A guard found someone surrendering to nobody 
 const HELD_UP_ALARM_TEXT := "A guard you held up raised the alarm!"
 ## Weapons: held up at gunpoint (hands up, out of the game like out cold). Synced.
 var surrendered := false
+## Synced: dazed after being shaken off or bonked (GuardCatch): spins, does nothing.
+var dizzy := false
+var _dizzy_left := 0.0  # host
+## Every knock-out during the alarm lasts at most this long (a rescue takedown
+## or hold-up on a busy guard; the taser's chase time is the same).
+const ALARM_OUT_MAX := 10.0
+## A grabbing guard lunges to this far from who he grabbed.
+const GRAB_LUNGE := 0.6
+## How close a guard piling on stands to a nabbed player.
+const PILE_STAND := 1.0
+var _spin := 0.0  # every peer: the dizzy pinwheel
 ## Host: seconds left taking cover from a warning shot (chasing guards stop).
 var cover_left := 0.0
 
@@ -246,7 +261,7 @@ func _ready() -> void:
 				c.visible = false  # the capsule, cap and police band
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
@@ -291,6 +306,8 @@ func reset() -> void:
 	down_left = 0.0
 	tied = false
 	surrendered = false
+	dizzy = false
+	_dizzy_left = 0.0
 	cover_left = 0.0
 	position = _home
 	rotation = Vector3.ZERO
@@ -335,10 +352,14 @@ func is_out() -> bool:
 	return is_down() or tied
 
 
-## Host: knocked out for `seconds`.
+## Host: knocked out for `seconds` (in the alarm, at most ALARM_OUT_MAX).
 func knock_out(seconds: float) -> void:
+	if heist != null and heist.is_alarm():
+		seconds = minf(seconds, ALARM_OUT_MAX)
 	down_left = seconds
 	surrendered = false
+	dizzy = false
+	_dizzy_left = 0.0
 	end_chat()
 	suspicion = 0.0
 	warning = 0.0
@@ -381,6 +402,78 @@ func _step_out(delta: float) -> void:
 func surrender(seconds: float) -> void:
 	knock_out(seconds)
 	surrendered = true
+
+
+# --- The catch (GuardCatch) ---------------------------------------------------------------
+
+## The peer this guard is holding (cuffs closing), or 0. Every peer (synced grabs).
+func holding() -> int:
+	var c = heist.get_guard_catch() if heist != null and heist.has_method("get_guard_catch") else null
+	return c.holding(str(name)) if c != null else 0
+
+
+## Busy cuffing someone: his hands are full, so the crew can take him down or
+## hold him up even during the alarm (a rescue).
+func is_busy() -> bool:
+	return not is_out() and holding() != 0
+
+
+## Host: he just grabbed `p`: a lunge to arm's length, facing them.
+func on_grab(p: Node3D) -> void:
+	velocity = Vector3.ZERO
+	end_chat()
+	if p == null:
+		return
+	var away := _flat(global_position) - _flat(p.global_position)
+	if away.length() > GRAB_LUNGE:
+		var to := _flat(p.global_position) + away.normalized() * GRAB_LUNGE
+		global_position = Vector3(to.x, global_position.y, to.y)
+	var at := Vector3(p.global_position.x, global_position.y, p.global_position.z)
+	if at.distance_to(global_position) > 0.05:
+		look_at(at, Vector3.UP)
+
+
+## Host: dazed for `seconds` (bonked, or shaken off): spins on the spot.
+func daze(seconds: float) -> void:
+	_dizzy_left = maxf(_dizzy_left, seconds)
+	dizzy = true
+	velocity = Vector3.ZERO
+	end_chat()
+
+
+## Host: the player at `from` wriggled free: he's shoved `shove` m back and
+## pinwheels, dizzy for `seconds`.
+func shake_off(from: Vector3, seconds: float, shove: float) -> void:
+	daze(seconds)
+	var away := _flat(global_position) - _flat(from)
+	if away.length() < 0.01:
+		away = _flat(global_basis.z)
+	var push := away.normalized() * shove
+	if is_inside_tree() and PhysicsServer3D.body_get_space(get_rid()).is_valid():
+		move_and_collide(Vector3(push.x, 0.0, push.y))  # the world stops him; players don't
+
+
+## Host, dizzy: count down, stand (spin) on the spot.
+func _step_dizzy(delta: float) -> void:
+	velocity = Vector3.ZERO
+	Storey.settle(self, delta)
+	_dizzy_left = maxf(0.0, _dizzy_left - delta)
+	if _dizzy_left <= 0.0:
+		dizzy = false
+
+
+## Host, GRABBING: stand still and face who he's cuffing (GuardCatch runs the clock).
+func _hold_grab(peer: int, delta: float) -> void:
+	velocity = Vector3.ZERO
+	var p: Node3D = heist.get_player(peer)
+	if p != null:
+		_face(p.global_position, delta)
+
+
+## Pure: the cuff bar over a grabbing guard's head, e.g. "[###-----]".
+static func cuff_bar(progress: float, width := 8) -> String:
+	var n := clampi(int(round(clampf(progress, 0.0, 1.0) * width)), 0, width)
+	return "[" + "#".repeat(n) + "-".repeat(width - n) + "]"
 
 
 ## The body's pose for these synced states ("" = walk/run/idle by speed). Pure.
@@ -588,7 +681,7 @@ func _step_investigate(delta: float) -> void:
 		searching = false
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		net_position = position
 		net_yaw = rotation.y
@@ -608,9 +701,26 @@ func _process(_delta: float) -> void:
 		_visuals[0].position = Vector3(0, 0.4, 0) if lying else Vector3(0, 0.9 - kneel, 0)
 		_visuals[1].rotation.x = deg_to_rad(-90) if lying else 0.0
 		_visuals[1].position = Vector3(0, 0.4, -0.95) if lying else Vector3(0, 1.82 - kneel, -0.08)
+	var nabbed := holding() if not is_out() else 0
+	# Slapstick tells (guard-catch): a bear-hug lean while cuffing, a pinwheel while dizzy.
+	var lean := deg_to_rad(-18.0) if nabbed != 0 else 0.0
+	_spin = fmod(_spin + delta * 14.0, TAU) if dizzy else 0.0
+	if npc_body != null:
+		npc_body.rotation = Vector3(lean, _spin, 0.0)
+	if _visuals.size() == 2 and not is_out():
+		_visuals[0].rotation = Vector3(lean, _spin, 0.0)
 	if tied:
 		_label.text = "TIED"
 		_label.modulate = Color(1, 0.6, 0.3)
+	elif nabbed != 0 and nabbed == multiplayer.get_unique_id():
+		_label.text = ""  # an arm's length from your face: your own prompt says it (screenshot review)
+	elif nabbed != 0:
+		var c = heist.get_guard_catch()
+		_label.text = tr("GOTCHA!") + "\n" + cuff_bar(c.cuff_progress(nabbed) if c != null else 0.0)
+		_label.modulate = Palette.danger(Palette.enabled())
+	elif dizzy:
+		_label.text = "@#$%!"
+		_label.modulate = Color(1, 0.9, 0.3)
 	elif surrendered:
 		_label.text = tr("HANDS UP")
 		_label.modulate = Color(1, 0.8, 0.4)
@@ -658,6 +768,13 @@ func _physics_process(delta: float) -> void:
 	if alerted and searching:
 		searching = false  # the alarm turns any search into a chase
 		_investigate_point = null
+	if dizzy:
+		_step_dizzy(delta)  # shaken off or bonked: seeing stars
+		return
+	var nabbed := holding()
+	if nabbed != 0:
+		_hold_grab(nabbed, delta)  # GRABBING: the cuffs are closing
+		return
 	if alerted and cover_left > 0.0:
 		cover_left = maxf(0.0, cover_left - delta)  # ducking from a warning shot
 		velocity = Vector3.ZERO
@@ -845,10 +962,11 @@ func _assault_chase(delta: float) -> void:
 		_hunt_point = null
 		if heist.get_police():
 			heist.get_police().note_sighting(target.global_position)
-		if Storey.near(global_position, target.global_position, CATCH_RANGE):
-			heist.cuff(target.name.to_int())
-			return
+		if Storey.near(global_position, target.global_position, CATCH_RANGE) and heist.guard_grab(target.name.to_int(), self):
+			return  # grabbed: the cuffs close over time (GuardCatch)
 		_move_to(target.global_position, chase_speed(true), delta)  # chosen because it can see them
+		return
+	if _pile_on(delta):
 		return
 	if _last_seen != null:
 		_hunt_point = _last_seen
@@ -927,11 +1045,38 @@ func _chase(delta: float, free_players: Array[Node3D]) -> void:
 				best = d
 				target = p
 	if target == null:
+		_pile_on(delta)  # nobody left running: help cuff a teammate's catch
 		return
-	if Storey.near(global_position, target.global_position, CATCH_RANGE) and _can_track(target):
-		heist.cuff(target.name.to_int())  # in reach and nothing solid between (a vent's side, #259)
-		return
+	if Storey.near(global_position, target.global_position, CATCH_RANGE) and _can_track(target) \
+			and heist.guard_grab(target.name.to_int(), self):
+		return  # in reach, nothing solid between (a vent's side, #259): grabbed
 	_move_to(target.global_position, chase_speed(in_sight), delta)
+
+
+## Host: with nobody to chase, go and pile on the nearest player another guard
+## is cuffing that he can track (GuardCatch.PILE_ON). False if there's none.
+func _pile_on(delta: float) -> bool:
+	var c = heist.get_guard_catch() if heist.has_method("get_guard_catch") else null
+	if c == null or c.grabs.is_empty():
+		return false
+	var best: Node3D = null
+	var best_d := INF
+	for peer: int in c.grabs:
+		var p: Node3D = heist.get_player(peer)
+		if p == null or not _can_track(p):
+			continue
+		var d := global_position.distance_to(p.global_position)
+		if d < best_d:
+			best_d = d
+			best = p
+	if best == null:
+		return false
+	if Storey.near(global_position, best.global_position, PILE_STAND):
+		velocity = Vector3.ZERO
+		_face(best.global_position, delta)
+	else:
+		_move_to(best.global_position, chase_speed(true), delta)
+	return true
 
 
 ## The nearest of `players` he can track (_can_track), or null. Nearest first,

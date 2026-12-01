@@ -27,6 +27,7 @@ const DEFS := {
 	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
+	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -70,6 +71,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _bank_grab(r)
 		"random_input":
 			await _random_input(r)
+		"guard_catch":
+			await _guard_catch(r)
 		"heist_start_hud":
 			await _heist_start_hud(r)
 		"ping":
@@ -1356,12 +1359,80 @@ static func _loud_fail(r: ScenarioRunner) -> void:
 	r.check("office door broken open without lockpicks", true, broke)
 	var alarm := await r.wait_for(func() -> bool: return h.is_alarm(), 20.0)
 	r.check("the noise raises the alarm", true, alarm)
+	# Guards grab, then cuff (GuardCatch): standing there, a guard grabs you; the
+	# cuffs don't click at once, and real Jump taps wriggle you free.
+	var id := r.player().name.to_int()
+	var seen := {"cuffed_first": false}
+	var nabbed := await r.wait_for(func() -> bool:
+		if h.is_cuffed(id):
+			seen.cuffed_first = true
+		return h.is_nabbed(id) or h.state == HeistScript.State.FAILED or seen.cuffed_first, 200.0)
+	r.check("never cuffed without a grab first", false, seen.cuffed_first)
+	if nabbed and h.is_nabbed(id):
+		r.note("nabbed: cuffs %d%%" % int(h.get_guard_catch().cuff_progress(id) * 100.0))
+		r.check("the grab shows a wriggle prompt", true, "NABBED" in r.player().interact_prompt)
+		var t := 0.0
+		while h.is_nabbed(id) and t < 3.0:
+			await r.tap("jump")
+			t += 0.1
+		r.check("real Jump taps wriggle free of the grab", true, not h.is_nabbed(id) and not h.is_cuffed(id))
+	else:
+		r.note("no guard reached the player before the end")
 	var failed := await r.wait_for(func() -> bool: return h.state == HeistScript.State.FAILED, 200.0)
 	r.check("heist fails (caught, or the police assault sealed the building)", true, failed)
 	await r.wait(0.6)  # the results fade in and the BUSTED stamp lands first (#73)
 	await r.shot("failed")
 	await r.wait(0.4)
 	await _play_again(r)
+
+
+static func _guard_catch(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
+	await r.aim_at(Vector3(0, 1.4, -6))
+	# One guard, a few metres in front, and the alarm: the rest stay put.
+	var g: Node3D = h.get_guards()[0]
+	for o in h.get_guards():
+		if o != g:
+			o.set_physics_process(false)
+	g.global_position = Vector3(me.global_position.x, 0.0, me.global_position.z - 3.0)
+	h.raise_alarm("scenario")
+	var c: GuardCatch = h.get_guard_catch()
+	var nabbed := await r.wait_for(func() -> bool: return h.is_nabbed(id) or h.is_cuffed(id), 10.0)
+	r.check("the guard grabs you (no instant cuffs)", true, nabbed and h.is_nabbed(id))
+	if not h.is_nabbed(id):
+		return
+	await r.wait(0.7)
+	r.check("cuffs closing, not closed", true, c.cuff_progress(id) > 0.1 and not h.is_cuffed(id))
+	r.check("a wriggle prompt", true, "NABBED" in me.interact_prompt)
+	r.check("no giant GOTCHA in your own face (teammates see it)", "", str(g._label.text))
+	await r.shot("nabbed")
+	var t := 0.0
+	while h.is_nabbed(id) and t < 3.0:
+		await r.tap("jump")
+		t += 0.1
+	r.check("Jump taps wriggle free", true, not h.is_nabbed(id) and not h.is_cuffed(id))
+	r.check("the guard pinwheels, dizzy", true, g.dizzy)
+	await r.shot("wriggled")
+	var again := await r.wait_for(func() -> bool: return h.is_nabbed(id) or h.is_cuffed(id), 8.0)
+	r.check("grabbed again once the slip and the daze are over", true, again and h.is_nabbed(id))
+	r.check("harder the second time", true, c._taps.get(id, 0) > GuardCatch.STRUGGLE_TAPS)
+	var t0 := r._now()
+	var cuffed := await r.wait_for(func() -> bool: return h.is_cuffed(id), 4.0)
+	r.check("nobody helps: the cuffs click", true, cuffed)
+	r.note("cuffs closed %.1f s after the second grab" % (r._now() - t0))
+	# Solo, the whole crew is cuffed: the heist is lost (a crewmate could free you).
+	var over := await r.wait_for(func() -> bool: return h.state == HeistScript.State.FAILED, 3.0)
+	r.check("solo and cuffed: the heist is lost", true, over)
+	for o in h.get_guards():
+		o.set_physics_process(true)
 
 
 static func _random_input(r: ScenarioRunner) -> void:

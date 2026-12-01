@@ -9,7 +9,8 @@ extends Node
 ##      until it's kicked back to life; then leaving is an escape (no loot
 ##      needed), but with no job and $0 it's a short haul (the saboteur's win)
 ##   4. restart; the assault again, with the player deep inside (the antechamber):
-##      an officer finds and cuffs them before the assault clock runs out
+##      an officer finds and grabs them, and (nobody wriggling) cuffs them
+##      before the assault clock runs out
 ## It ends with "[dev-assault] done: escaped_near_van=… caught_deep=…".
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -62,14 +63,18 @@ func _run() -> void:
 	await _to_assault()
 	_me.global_position = Vector3(8, 0.1, -12)  # the antechamber, deep inside
 	var caught := false
+	var nabbed_at := -1.0
 	var t := 0.0
 	while t < _heist.assault_left + 1.0 and _heist.is_assault():
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
+		if nabbed_at < 0.0 and _heist.is_nabbed(1):
+			nabbed_at = t  # an officer grabbed: the cuffs close over time (GuardCatch)
+			print("[dev-assault] 4a nabbed after %.1f s: cuffs closing" % t)
 		if _heist.is_cuffed(1):
 			caught = true
 			break
-	print("[dev-assault] 4 deep inside: caught=%s after %.1f s" % [caught, t])
+	print("[dev-assault] 4 deep inside: caught=%s after %.1f s (%.1f s in the grab)" % [caught, t, t - nabbed_at if nabbed_at >= 0.0 else 0.0])
 	print("[dev-assault] done: escaped_near_van=%s caught_deep=%s" % [escaped, caught])
 
 

@@ -75,7 +75,7 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 ### M2 implementation notes (the bank)
 
 - Level is built in code (`scripts/gameplay/heist.gd`) from a simple box layout: hall, security office, vault antechamber, vault, street with van. Navmesh is baked at load for guards.
-- **Guards** (3): patrol routes; vision cone 80° / 11 m (shown by their flashlight); suspicion "?" builds faster up close; full = alarm. On alarm they jog after the nearest player they can see at 5.4 m/s (faster than a walk or a bag carrier, slower than a sprint); seeing nobody, they head for the nearest at 4.0 m/s (under a walk). They catch within 1.2 m.
+- **Guards** (3): patrol routes; vision cone 80° / 11 m (shown by their flashlight); suspicion "?" builds faster up close; full = alarm. On alarm they jog after the nearest player they can see at 5.4 m/s (faster than a walk or a bag carrier, slower than a sprint); seeing nobody, they head for the nearest at 4.0 m/s (under a walk). Within 1.2 m they **grab** you and the cuffs close over 2.5 s; wriggle free or get rescued (see "Guards grab, then cuff" below).
 - **Cameras** (2): sweep ±40°, 52° cone / 13 m, ~0.8 s to spot. Disabled at the office security panel (4 s hold).
 - **Vault**: 6 s hold to crack. 6 bags inside ($2.5k–$7.5k) + 2 cash drawers in the office ($1k).
 - **Speeds**: walk 4.5, sprint 7.0, carrying 3.4 (no sprint/jump) — guards (4.0) catch loot carriers, so dropping loot is a real decision.
@@ -231,8 +231,20 @@ Spec: `docs/superpowers/specs/2026-11-29-police-assault-design.md`.
   - Officers are guards with `police = true`: black body, a hi-vis band and a POLICE tag. They're built on every peer by RPC and replayed to late joiners.
 - **The flooded engine** (every real target): when the alarm rings the driver floods the engine, and the van can't leave for 5 s ("The driver panicked and flooded the engine!"); then the 0.75 s hold as before. No flood if the crew already has the score and someone's in the green zone when it rings. A saboteur's stall is separate (10 s from when it's pulled). A smash-and-grab by the van has to hold the street for it; an alarm tripped deep inside is over by the time you're out.
 - **During the assault every guard chases only who it can see** (18 m, line of sight; smoke, walls and open-door panels block it). Losing someone, it hunts where it last saw them for 8 s; with nobody known, it heads for the van.
-  - The taser and warning shot work on officers. Hold-ups and takedowns don't (they're off during the alarm).
+  - The taser and warning shot work on officers. Hold-ups and takedowns don't (they're off during the alarm), except on an officer busy cuffing someone.
 - Music: the alarm at full, plus an `assault.ogg` sting. Caption "[Police burst in]". Barks "Police! Get down!" and others as officers arrive. Achievement HOT_EXIT; Photo Finish no longer counts assault escapes.
+
+### Guards grab, then cuff (guard-catch)
+
+A catch is a slapstick scramble, not an instant fail (`scripts/gameplay/guard_catch.gd`). The owner's direction: goofy co-op, failure that's funny.
+
+- **The grab.** A chasing guard or officer who reaches you (1.2 m, line of sight, same floor) lunges to arm's length and bear-hugs you: you stop, the view jolts, he barks something heroic ("Wait till the pension office hears about this!"). Over his head: **GOTCHA!** and a cuff bar `[###-----]`; over yours, "(NABBED! Help!)".
+- **The cuffs close over 2.5 s** (officers 1.8 s). A second guard with nobody else to chase **piles on** beside you: the cuffs close 1.5x faster (only one extra counts). When they close you're cuffed as before.
+- **Wriggle free.** Mash **Jump or Interact**: 8 taps fill the bar (it slips back 0.1 a second, and taps faster than ~15 a second don't count). Free, the guard is shoved 1.2 m back and **pinwheels dizzy for 1.5 s** ("@#$%!"); for 1.5 s nobody can grab you, so sprint.
+- **Diminishing returns.** Each break-free within 15 s of the last adds heat: the next grab needs 5 more taps and its cuffs close 25 % faster (8 taps / 2.5 s, then 13 / 1.9 s, then 18 / 1.4 s). Two wriggles are yours; the third time you need a friend. Pulling apart (more than 2 m, or a floor between) also breaks a grab and counts as heat, but without the stun.
+- **Rescues.** A guard busy cuffing has his hands full, so even during the alarm a teammate can **take him down** or **hold him up** (out for 10 s; every knock-out in the alarm is capped at 10 s, like the taser), **tase** him, or **bonk** him with anything thrown at his chest (a bag, a tool; 3 s dizzy; your own throw doesn't count). A rescue gives the same 1.5 s slip and no heat. Teammates see "Mouse got nabbed! Bonk, tase or tackle that guard before the cuffs click!" on the banner.
+- **Cuffed** is still a setback, but you can **waddle** (1.3 m/s, nothing else) to a teammate who can free you (hold E on you). You still don't count for the van.
+- Clean exits: cuffed, broke free, the guard out or dazed, pulled apart, the player gone or caught another way, the heist ending (and Play again) clear every grab, heat and slip.
 
 ### The job (#227)
 

@@ -37,6 +37,11 @@ msgstr ""
 msgid "%s (%d charges)"
 msgstr ""
 
+#: scripts/gameplay/player.gd
+#, c-format
+msgid "%s (NABBED! Help!)"
+msgstr ""
+
 #: scripts/gameplay/tool_item.gd
 #, c-format
 msgid "%s (card loaded)"
@@ -50,6 +55,11 @@ msgstr ""
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "%s (grabbed)"
+msgstr ""
+
+#: scripts/gameplay/guard_catch.gd
+#, c-format
+msgid "%s got nabbed! Bonk, tase or tackle that guard before the cuffs click!"
 msgstr ""
 
 #: scripts/ui/ping_marker.gd
@@ -506,6 +516,10 @@ msgstr ""
 msgid "CREW WINS"
 msgstr ""
 
+#: scripts/gameplay/game.gd
+msgid "CUFFED! Waddle to a teammate: they can free you (hold E on you)"
+msgstr ""
+
 #: scripts/ui/job_picker.gd
 msgid "CURRENT JOB"
 msgstr ""
@@ -657,6 +671,10 @@ msgstr ""
 msgid "Clerk"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Click! Twenty-two years and that's my first one!"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Clone a keycard and open a door with it yourself."
 msgstr ""
@@ -786,6 +804,11 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Cufflinks"
+msgstr ""
+
+#: scripts/gameplay/player.gd
+#, c-format
+msgid "Cuffs closing: %d%%"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -1313,6 +1336,14 @@ msgstr ""
 msgid "GOLDEN PARACHUTE"
 msgstr ""
 
+#: scripts/gameplay/guard.gd
+msgid "GOTCHA!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "GOTCHA! Somebody take a photo for the newsletter!"
+msgstr ""
+
 #: scripts/gameplay/player.gd
 msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
@@ -1408,6 +1439,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Got one!"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Got one! Employee of the month, here I come!"
 msgstr ""
 
 #: scripts/gameplay/restraints.gd
@@ -1546,6 +1581,10 @@ msgstr ""
 
 #: scripts/levels/level.gd
 msgid "HOSTAGES"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Ha! Wait till the pension office hears about this!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1705,6 +1744,10 @@ msgstr ""
 msgid "Hm?"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Hold still! Where did I put the... I had cuffs this morning!"
+msgstr ""
+
 #: scripts/gameplay/weapons.gd
 msgid "Hold them up"
 msgstr ""
@@ -1854,6 +1897,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "I park them. I don't drive them. Mostly."
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "I see stars. And a pension."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2506,6 +2553,10 @@ msgstr ""
 msgid "My feet are killing me."
 msgstr ""
 
+#: scripts/gameplay/player.gd
+msgid "NABBED! Mash {jump} to wriggle free!"
+msgstr ""
+
 #: scripts/gameplay/negotiation.gd
 #, c-format
 msgid "NEGOTIATOR: release a hostage out the front (%d s), or they move in early"
@@ -2662,6 +2713,10 @@ msgstr ""
 msgid "OPEN"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "OW! Who threw a—"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Oars"
 msgstr ""
@@ -2805,6 +2860,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Overachiever"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Ow, my back! My pension!"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -3133,6 +3192,10 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Right on the hat! I just got this hat!"
+msgstr ""
+
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "Rip out the phone (loud)"
 msgstr ""
@@ -3402,6 +3465,10 @@ msgstr ""
 #: scripts/levels/chemical_level.gd
 #: scripts/levels/mansion_level.gd
 msgid "Skylight"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Slippery little... I just had these trousers pressed!"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -3779,6 +3846,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "That was loud. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "That's assault on a hero!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4206,6 +4277,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "They bring sirens. And doughnuts."
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "They never wriggle in training!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4655,6 +4730,10 @@ msgstr ""
 msgid "Who's there?"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Whoa-whoa-whoa... which way is the floor?"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Why is everyone lying down? Is this a drill?"
 msgstr ""
@@ -4702,10 +4781,6 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "YARD — chained gate"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-msgid "YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)"
 msgstr ""
 
 #: scripts/ui/role_card.gd
