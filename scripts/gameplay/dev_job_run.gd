@@ -29,8 +29,11 @@ func _run() -> void:
 	await _wait(1.0)
 	var ok := 0
 	var total := 0
-	for level_id: String in LEVELS:
-		for i in 4:
+	# A target being built (--level=grand_bank, #352): just its own jobs, all six.
+	var levels: Array = [_heist.level_id] if Levels.IN_CONSTRUCTION.has(_heist.level_id) else LEVELS
+	for level_id: String in levels:
+		var count: int = _heist.level.jobs().size() if level_id == _heist.level_id else 4
+		for i in count:
 			total += 1
 			if await _one(level_id, i):
 				ok += 1
@@ -77,6 +80,10 @@ func _one(level_id: String, i: int) -> bool:
 			await _wait(0.2)
 			job.request_interact("job")
 		_:
+			var by = _heist.level.obstacles.get(job.current.get("locked_by", ""))
+			if by != null and not by.open:
+				by.how = "gate_cut"  # as if cut with the bolt cutters (the Grand Bank's bond plate)
+				by._open()
 			await _carry(job.bag)
 	print("[dev-job] %s %d %s (%s): done=%s" % [level_id, i, job.current.id, job.current.kind, job.done])
 	return job.done

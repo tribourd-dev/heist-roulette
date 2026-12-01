@@ -63,7 +63,8 @@ func begin() -> void:
 	_next = 0
 	_entry = 0
 	_count = 0
-	_waves = wave_times(float(Difficulty.value(heist.difficulty, "assault")), WAVE_INTERVAL)
+	var pacing: Dictionary = heist.level_pacing() if heist.has_method("level_pacing") else {}
+	_waves = wave_times(Pacing.tier_value(pacing, "assault", heist.difficulty), Pacing.value(pacing, "wave_interval", WAVE_INTERVAL))
 	_breach.rpc()
 
 
@@ -126,6 +127,12 @@ func _spawn_wave() -> void:
 	if entries.is_empty():
 		return
 	var n := int(Difficulty.value(heist.difficulty, "officers"))
+	# A level's cap on officers alive at once (Level.pacing(): the Grand Bank's 8).
+	var pacing: Dictionary = heist.level_pacing() if heist.has_method("level_pacing") else {}
+	if pacing.has("max_officers"):
+		# Alive = still in it: not out cold or tied (those stay on the floor till the end).
+		var alive := officers.filter(func(o: Node3D) -> bool: return is_instance_valid(o) and not (o.has_method("is_out") and o.is_out())).size()
+		n = clampi(int(pacing.max_officers) - alive, 0, n)
 	var used := {}
 	for i in n:
 		var e_index := _entry % entries.size()

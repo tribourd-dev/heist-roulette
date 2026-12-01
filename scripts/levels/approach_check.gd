@@ -46,7 +46,8 @@ static func is_climb(item) -> bool:
 ## Open `approach`'s gates (or close them again), as the heist would.
 static func open_gates(level: Level, approach: Dictionary, now_open := true) -> Array[String]:
 	var missing: Array[String] = []
-	for id: String in approach.get("gates", []):
+	# `layers` (the Grand Bank, stage 2): the vault's layers every way in passes.
+	for id: String in approach.get("gates", []) + approach.get("layers", []):
 		var o = level.obstacles.get(id)
 		if o == null:
 			missing.append(id)

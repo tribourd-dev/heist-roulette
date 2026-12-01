@@ -54,12 +54,13 @@ const MAX_RANK := 50
 ##   short of it pays SHORT_SHARE of your cut and isn't a win (saboteur win plan).
 ##   alarm_rang: bool (default true): false = a quiet job (QUIET_BONUS).
 ##   heist_seconds: float (default FULL_PAY_TIME): how long the heist ran.
+##   job_bonus, full_pay_time: a level's own (Level.pacing(): the Grand Bank), else JOB_BONUS and FULL_PAY_TIME.
 ## Returns {lines: [[label, amount], ...], total: int, xp: int, won: bool}.
 static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 	var lines: Array = []
 	var won := false
 	var saboteur: int = ctx.get("saboteur", -1)
-	var scale := time_scale(float(ctx.get("heist_seconds", FULL_PAY_TIME)))
+	var scale := time_scale(float(ctx.get("heist_seconds", FULL_PAY_TIME)), float(ctx.get("full_pay_time", FULL_PAY_TIME)))
 	if peer == saboteur:
 		won = ctx.get("winner", "") == "saboteur"
 		lines.append(["Saboteur " + ("win" if won else "loss"), _pro_rata(SABOTEUR_WIN if won else SABOTEUR_LOSS, scale)])
@@ -96,7 +97,7 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 					lines.append([I18n.pack("Your face is on the security tapes"), -(int(take * TAPE_SHARE) / ROUND_TO * ROUND_TO)])
 		won = ctx.get("state", -1) == STATE_ESCAPED and escaped and ctx.get("haul_ok", true)
 		if won and ctx.get("job_exists", false) and ctx.get("job_done", false):
-			lines.append([I18n.pack("The job: %s", [str(ctx.get("job_name", ""))]), _pro_rata(JOB_BONUS * float(ctx.get("payout_mult", 1.0)), scale)])
+			lines.append([I18n.pack("The job: %s", [str(ctx.get("job_name", ""))]), _pro_rata(float(ctx.get("job_bonus", JOB_BONUS)) * float(ctx.get("payout_mult", 1.0)), scale)])
 		var obj: String = ctx.get("objective_id", "")
 		if obj != "" and ctx.get("objective_done", false):
 			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), _pro_rata(Objectives.get_def(obj).get("payout", 0), scale)])
@@ -132,8 +133,9 @@ static func _pro_rata(amount: float, scale: float) -> int:
 
 ## The share of the flat rewards a heist of `seconds` earns: all of it from
 ## FULL_PAY_TIME up, pro rata below.
-static func time_scale(seconds: float) -> float:
-	return clampf(seconds / FULL_PAY_TIME, 0.0, 1.0)
+## `full`: the length paid in full (a level may set its own: Level.pacing()).
+static func time_scale(seconds: float, full := FULL_PAY_TIME) -> float:
+	return clampf(seconds / maxf(full, 1.0), 0.0, 1.0)
 
 
 ## Lifetime XP needed for rank `r` (rank 1 = 0).

@@ -178,6 +178,8 @@ func _frisk_guard(actor: int, target: String) -> void:
 	var g := _npc(target)
 	if g != null and heist.get_job():
 		heist.get_job().drop_frisk_item(g, actor)
+	if g != null and heist.level.has_method("frisked"):
+		heist.level.frisked(g, actor)  # a level's keys on its people (the Grand Bank's)
 
 
 static func _time_of(kind: String) -> float:

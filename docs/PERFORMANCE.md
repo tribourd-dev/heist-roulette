@@ -36,6 +36,27 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## Grand Bank stage 2 (2026-12-01): the vault's layers, the loot and the jobs (#352)
+
+Stage 1's shell plus about 70 scripted obstacles (the six layers, panels, keys, lifts' panels, deposit banks), 60 loot pieces, the cart, the hoist's platform, 10 wall-clock labels and two stand-in NPCs. Same machine and method as stage 1: headless `--dev-walk-run` and `--perf=10` on Hard; windowed 1600 × 900, vsync on, `--perf=6` at fixed cameras (`--start-at` plus a local-only yaw/pitch hack, not committed).
+
+| Measure | Stage 2 | Stage 1 | Limit (spec) |
+|---|---|---|---|
+| Navmesh bake | **106 ms** (3 ms parse + 58 zones, slowest 7 ms), 53 regions, 1,738 polygons | 105 ms | 5 s |
+| Nodes | **2,495** in the level, 3,204 in the tree headless; 2,613 windowed after batching | 1,857 / 2,556 / 1,923 | 4,500 |
+| Level build | **239 ms**, bake included | 226 ms | 2 s |
+| Memory (static, headless) | 153–157 MB | 148 MB | 400 MB |
+| Host idle (headless, Hard, 1 guard) | process **1.80 ms** avg + physics **1.05 ms** | 1.49 + 0.66 | 4 ms |
+| Draw calls, worst viewpoint found | **1,072**: the hall floor looking north. The street: 1,050; the archives looking north: 991; the trading floor: 922; the east terrace: 893; the bridge looking north: 863; the archives looking north-east: 804; the rotunda: 628; the vault: 434; the bridge looking down: 333 | 1,040 | 1,100 (greybox) |
+| Frame, vsync on | 16.67 ms avg and p95 at all ten viewpoints | 60 fps | no worse than the bank |
+
+**The walks are unchanged** (`--dev-walk-run`, seed 0): van to vault 120.4 m, every way in as in stage 1. The control booth's new door into the rotunda is kept off the navmesh, or the shortest path would skip the time lock and the man-trap (it measured 99.5 m on seed 1 before that).
+
+**Reading it:**
+- **Draw calls needed two stopgaps.** Without them stage 2 put the hall at 1,242 and the street at 1,270: nothing culls through floors, so from the hall the whole vault underneath was drawn. Now stage 2's meshes and labels are drawn within 36 m (loot 28 m, no shadows), and only on storeys the camera can see into (`GBStoreyCull`: above ground, every storey above ground; in a basement, that storey only). Stage 3's district visibility should replace both; it must, before stage 3 adds 30 NPCs.
+- The archives looking north (991) wasn't among stage 1's viewpoints; stage 1's geometry alone is 928 there.
+- **Not measured yet:** 4 players with NPCs (stage 3), the network, the Steam Deck, the 12-swap leak soak.
+
 ## Grand Bank stage 1 (2026-12-01): shell and circulation (#351)
 
 Stage 0's shell plus every link between storeys (stairs, ladders, the chute, drops, skylights, vents), the lanes, the scaffolding, the fire escape, the tunnel's stairs and the 12 ways in with their placeholder gates. Still no NPCs, loot or dressing. Same machine and method as stage 0 (headless `--dev-walk-run` and `--perf=10` on Hard; windowed 1600 × 900, vsync on, `--perf=12` at fixed cameras with the local-only camera hack). `tools/bench.sh` now includes `grand_bank` (headless, parked at 0,10).

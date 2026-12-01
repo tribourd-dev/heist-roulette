@@ -833,6 +833,30 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
   - All six jobs are reachable by at least two approaches.
   - The job board's small maps are unchanged (their tests pass untouched).
 - **Verify:** `--dev-tools-run --level=grand_bank` plays one answer per layer to the vault and out by the hoist, and prints the take; `--dev-job-run` covers the six jobs. Then **the first human playtest**, on the grey shell: timed, with the "point at the street" question. Record it in `docs/PLAYTEST_REPORT.md`.
+- **Result (2026-12-01, #352):** built. `--dev-tools-run --level=grand_bank` opens one answer per layer and comes out by the hoist with six bars, `take=$30000` against the solo line of $15,000, on seeds 0, 1 and 2; `--dev-job-run` does 6/6 jobs on seeds 0 and 1; `--dev-route-run` gives 12/12 ways in and 19/19 layer answers on seeds 0, 1, 2 and 7. Measurements are in `docs/PERFORMANCE.md`, "Grand Bank stage 2". The human playtest is a checklist in `docs/PLAYTEST_REPORT.md`, **pending: human**. Each layer's answers and where they live:
+
+  | # | Layer (script) | Tool | Social | Physical or goofy |
+  |---|---|---|---|---|
+  | 1 | Staff line: 8 `GBDoor`s (the two teller gates are counter-high) | lockpicks (pins), a cloned card; force, loud | the head teller (a placed stand-in keyholder) opens the east teller gate; `open_for_staff()` swings a door open behind staff for 3 s (**stage 3** calls it) | the janitor's vent (below); vault the counter; drop from the mezzanine onto it |
+  | 2 | Day gate (`GBDoor`, steel: no forcing) | the checkpoint terminal's laptop; lockpicks | frisk the checkpoint guard (a placed stand-in) for the day-gate key; the branch manager's walk (**stage 3**: `open_by_keyholder` is there and tested) | the laundry vent; Stair A's chain, the hoist shaft, the tunnel |
+  | 3 | Time-lock gate (`TimeLockGate`, `BankClock`) | the controller's laptop (server room); the thermal charge on its lock box (`TimeLockCharge`); the drill (DrillHeat) | its schedule (the `timelock` choice), shown on 10 wall clocks | wind the master clock (`MasterClock`); the hoist shaft, then the inside release |
+  | 4 | Man-trap (`ManTrap`, two `ManTrapDoor`s) | its panel with the jammer or the laptop: both doors 60 s | a staff badge cycles it one at a time (the rule is here; the badge's owner is **stage 3**); a hand on the booth's override (`ManTrapOverride`); the held-up booth guard (**stage 3** calls `set_guard_override`) | the cart hatch's crawl past a blinking laser (`BlinkingLaser`); the booth's back door, opened from inside |
+  | 5 | Vault door (`GBVaultDoor`) by the `vault_lock` choice | the dial by ear (`VaultDial`, SafeEar); the thermal lock (`VaultThermalLock`, DrillHeat); two keys turned within 3.5 s (`VaultKeyhole`) | the branch manager knows the combination and the president carries a key (**stage 3**; until then the president's key is a stand-in in his desk drawer, the cabinet's in the armoury or the company secretary's office) | the wheel (`VaultWheel`): 4 s with two, 12 s and clanking alone; the spur's drill wall from the tunnel |
+  | 6 | Bullion cage (`BullionCage`) | bolt cutters | the vault clerk's key, on a hook in the counting room | a bar out through the bars, one at a time (`CageSlot`) |
+
+  What stage 2 decided, and changed in the plan:
+  - **The janitor's vent** is a floor-level crawl from the loans hall (public) under the west corridor's wall (x −14, z −24), behind the janitor's cart, not a duct to the cash office: no corridor is cut in two.
+  - **The control booth is on the inside.** A new door joins it to the rotunda (x −5, z −32), kept off the guards' navmesh (`no_nav`), so "the booth's back door, if someone inside opens it" is a way round the man-trap only once someone is through. The back door no longer takes a key card from Stair A.
+  - **The spur's thick wall** has its door gap and a `DrillWall` (x −8, z −14). The `tunnel` choice (collapsed) is stage 6's.
+  - **The crew's keyring** (`GBKeyring`): keys and badges are the crew's once anyone takes one, not an inventory item. Nothing to drop, hand over or lose with a disconnect.
+  - **The bank clock's face:** minutes 0–12 are the bank's last 15 (4:45 to 5:00), then a minute is a minute (5:04 at minute 16), as the table in section 4 has it. The closing and night phases are computed and announced (`bank_phase`); what changes at them (customers leave, night guards) is stage 3's.
+  - **Winding the master clock** opens a 45 s window now and brings closing time 3 minutes sooner; the guards' reaction is stage 3's.
+  - **The cart** is a `HandTruck` with a load bed: six bars (or cash, coin or counted notes; never the statue or the painting), secured when wheeled into the green zone; it counts as one occupant in the man-trap and rides the hoist.
+  - **The hoist and the dumbwaiter** are one `LootLift`: the hoist's car is a real platform (it waits while anyone is on it or under it), the dumbwaiter's is a closed column (one bag, never gold).
+  - **Deposit boxes** are four banks of three boxes (`DepositBank`: lockpicks, or the drill, loud) until stage 4's roulette.
+  - **Pacing** (`Level.pacing()`, `Pacing`): the police 240/180/140 s, the assault 150/120/90 s, waves every 30 s with at most 8 officers standing, the score line $15,000 / $20,000 / $25,000 by crew size, a $4,000 job bonus, full pay from 360 s. Every small map returns `{}` and plays as before.
+  - **Draw calls:** nothing culls through floors yet, so stage 2's meshes are hidden on storeys the camera can't see into (`GBStoreyCull`) and drawn within 36 m (loot within 28 m, without shadows). Stage 3's district visibility replaces this.
+  - **Waiting on stage 3:** the branch manager (the day gate, the combination), the staff who swing doors open and carry badges, the booth guard, the president (his key, the signet stamp off him), the vault clerk, the guards' reaction to the master clock, closing time's crowd and night guards. Each one's rule has its hook and a test with a stand-in.
 
 ### Stage 3: population, patrols and the alarm
 

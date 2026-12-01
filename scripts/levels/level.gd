@@ -781,6 +781,22 @@ func approaches() -> Array[Dictionary]:
 	return []
 
 
+## Each layer's alternative answers between the street and the prize (Grand
+## Bank stage 2): {layer, id, answer, gates, path} in approaches()' format,
+## swept by ApproachCheck too. Empty: a level with no layers.
+func layer_routes() -> Array[Dictionary]:
+	return []
+
+
+## The level's pacing (Grand Bank, spec section 4): overrides of the police
+## timer and the assault clock per tier ({"police": {tier: s}, "assault":
+## {tier: s}}), "wave_interval" (s), "max_officers", a fixed "score_line"
+## ({crew size: $}, the largest key for bigger crews), "job_bonus" ($ per
+## tier) and "full_pay_time" (s). Empty, the default: nothing changes (Pacing).
+func pacing() -> Dictionary:
+	return {}
+
+
 ## The brief's line for the ways in, translated here: each peer builds its own brief.
 func ways_in() -> Array[String]:
 	var names := PackedStringArray()

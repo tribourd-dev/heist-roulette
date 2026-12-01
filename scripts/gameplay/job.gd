@@ -67,6 +67,9 @@ func setup_index(level: Node, i: int) -> void:
 	lost = false
 	if bag != null and is_instance_valid(bag) and bag.name == "JobItem":
 		level.bags.erase(bag)
+		for o in level.obstacles.values():
+			if o.get("locked_bags") is Array:
+				o.locked_bags.erase(bag)  # it was behind an obstacle ("locked_by")
 		bag.free()
 	bag = null
 	var old := level.get_node_or_null("JobSpot")
@@ -76,6 +79,13 @@ func setup_index(level: Node, i: int) -> void:
 	match current.kind:
 		"item":
 			bag = _spawn_bag(level, current.pos)
+			# Behind an obstacle (the Grand Bank's bond plate, in the bullion cage):
+			# locked until it opens, like the loot in a safe.
+			var by = level.obstacles.get(current.get("locked_by", ""))
+			if by != null and by.get("locked_bags") is Array:
+				bag.starts_locked = true
+				bag.locked = not by.open
+				by.locked_bags.append(bag)
 		"frisk":
 			bag = _spawn_bag(level, HIDDEN)
 			bag.starts_locked = true
