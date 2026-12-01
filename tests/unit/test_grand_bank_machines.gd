@@ -244,21 +244,12 @@ func test_cart_rides_the_hoist() -> void:
 
 # --- Drawing ---------------------------------------------------------------------------------
 
-func test_storey_cull_rule() -> void:
-	assert_true(GBStoreyCull.sees(0, 2), "the hall sees up the atrium")
-	assert_true(GBStoreyCull.sees(2, 0))
-	assert_false(GBStoreyCull.sees(0, -1), "not the basement from the hall")
-	assert_false(GBStoreyCull.sees(0, -2), "nor the vault")
-	assert_false(GBStoreyCull.sees(-2, 1), "nor the mezzanine from the vault")
-	assert_false(GBStoreyCull.sees(-2, -1), "a basement draws its own storey")
-	assert_true(GBStoreyCull.sees(-1, -1))
-	assert_eq(GBStoreyCull.camera_storey(-3.7 + 1.6), -1, "standing on B1")
-	assert_eq(GBStoreyCull.camera_storey(-1.0 + 1.6), 0, "near the top of the stair down: still G")
-	assert_eq(GBStoreyCull.storey_of(B1 + 2.6), -1, "a wall clock high on B1's wall is on B1")
-	assert_eq(GBStoreyCull.storey_of(B2 - 0.075), -2, "the hoist's platform at B2")
-	assert_eq(GBStoreyCull.storey_of(3.7 + 1.7), 1, "the master clock")
-	var cull: GBStoreyCull = lvl.get_node("StoreyCull")
-	assert_gt(cull._geos.size(), 100, "the layers and the loot are tracked")
+func test_district_storeys() -> void:
+	assert_eq(GBDistricts.camera_storey(-3.7 + 1.6), -1, "standing on B1")
+	assert_eq(GBDistricts.camera_storey(-1.0 + 1.6), 0, "near the top of the stair down: still G")
+	assert_eq(GBDistricts.storey_of(B1 + 2.6), -1, "a wall clock high on B1's wall is on B1")
+	assert_eq(GBDistricts.storey_of(B2 - 0.075), -2, "the hoist's platform at B2")
+	assert_eq(GBDistricts.storey_of(3.7 + 1.7), 1, "the master clock")
 
 
 # --- Keys, loot, pacing ---------------------------------------------------------------------

@@ -59,6 +59,8 @@ var cage: BullionCage
 var cart: Node3D
 var hoist: LootLift
 var dumbwaiter: LootLift
+## Stage 3: district visibility, NPC sleep and network relevance.
+var districts: GBDistricts
 ## Where tonight's day cash is ("cash" choice, GBLoot.DAY_CASH_WHERE), for stage 6's brief.
 var day_cash_where := ""
 ## Bake each zone's edge flush with its box (no agent-radius shrink there), so
@@ -104,19 +106,18 @@ func build_target() -> void:
 	var before := get_child_count()
 	GBLayers.build(self)
 	GBLoot.build(self)
-	# Nothing culls through walls or floors yet (stage 3's district visibility):
-	# the layers' doors, panels and machines are drawn only within DRAW_RANGE, and
-	# all of stage 2's things only on storeys the camera can see into
-	# (GBStoreyCull), or the worst viewpoints go over the draw-call budget
-	# (docs/PERFORMANCE.md).
-	var cull := GBStoreyCull.new()
-	cull.name = "StoreyCull"
+	# The layers' doors, panels and machines are drawn only within DRAW_RANGE
+	# (and hidden with their district, GBDistricts, in _batch_visuals).
 	for i in range(before, get_child_count()):
 		var c := get_child(i)
 		if not c in bags:
 			GBLoot.cull(c, DRAW_RANGE)
-		cull.track(c)
-	add_child(cull, true)
+	districts = GBDistricts.new()
+	districts.name = "Districts"
+	districts.mirrored = mirrored
+	districts.heist = heist
+	districts.render = Arch.batching_enabled()  # a headless host draws nothing
+	add_child(districts, true)
 
 
 ## How far stage 2's obstacles and machines are drawn (m).
@@ -247,13 +248,43 @@ func bake_whole_ms() -> float:
 	return (Time.get_ticks_usec() - t0) / 1000.0
 
 
-## Batches never span storeys, so a cutaway or a hidden storey works.
+## Batch cells (m): one area's meshes are few enough to merge across the block;
+## 16 m cells, with the areas, made three times the batches (docs/PERFORMANCE.md).
+const VIS_CELL := 64.0
+
+
+## Batches never span storeys or mix districts (GBDistricts' tags), so a
+## district out of sight hides its batches.
 func _batch_visuals() -> void:
-	Arch.batch_static(self, Arch.BATCH_CELL, true)
-	# Stage 2b: the storey cull hides the shell's batches too (from the street, the basements).
-	var cull := get_node_or_null("StoreyCull") as GBStoreyCull
-	if cull != null:
-		cull.track_shell(self)
+	var m := mirrored
+	Arch.batch_static(self, VIS_CELL, true, func(box: AABB) -> Array: return GBDistricts.batch_group(box, m))
+	for c in get_children():
+		if c is GeometryInstance3D and c.has_meta("vis") and not GBDistricts.outdoor(c.get_meta("vis")):
+			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # indoors: under the roof's shadow
+	_track_visibility()
+
+
+## District visibility (stage 3): everything drawn in the level is tracked; what
+## moves goes by where it stands. Runs after batching on rendering peers (and
+## headless, for the tests, without batching).
+func _track_visibility() -> void:
+	if districts == null:
+		return
+	var moving: Array = bags.duplicate()
+	moving.append_array(guards)
+	moving.append_array(civilians)
+	moving.append_array(prop_items)
+	moving.append_array(props)
+	for n in [cart, keyholder]:
+		if n != null:
+			moving.append(n)
+	for lift in [hoist, dumbwaiter]:
+		if lift != null and lift.get_node_or_null("Car") != null:
+			moving.append(lift.get_node("Car"))  # the car goes up and down
+	for n in moving:
+		if is_instance_valid(n) and n is Node3D:
+			districts.track_moving(n)
+	districts.track_static(self)
 
 
 func _mirror_box(box: AABB) -> AABB:

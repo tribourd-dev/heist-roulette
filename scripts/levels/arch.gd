@@ -1305,8 +1305,12 @@ static func _storey_of(box: AABB) -> int:
 ## shadow setting and BATCH_CELL cell, then frees the originals. Colliders, the
 ## navmesh and every interactive or moving thing are untouched. `by_storey`: a
 ## batch never spans storeys (the Grand Bank: a storey can be hidden or culled
-## on its own). Returns {"merged": meshes merged, "batches": meshes made}.
-static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false) -> Dictionary:
+## on its own). `tagger` (optional, the Grand Bank's district visibility):
+## called with a mesh's box in level space, it returns [group, tags]: a batch
+## never mixes groups, and keeps the union of its meshes' tags (comma-separated
+## strings) as its "vis" meta, a PackedStringArray.
+## Returns {"merged": meshes merged, "batches": meshes made}.
+static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false, tagger := Callable()) -> Dictionary:
 	var groups := {}
 	var merged: Array[MeshInstance3D] = []
 	for mi: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
@@ -1321,9 +1325,16 @@ static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false) -
 			var key := "%d|%d|%d|%d" % [m.get_instance_id(), mi.cast_shadow, floori(c.x / cell), floori(c.z / cell)]
 			if by_storey:  # the builder's own storey, else the storey its bottom stands on
 				key += "|%d" % int(mi.get_meta("storey", _storey_of(xf * mi.mesh.get_aabb())))
+			var tags := ""
+			if tagger.is_valid():
+				var r: Array = tagger.call(xf * mi.mesh.get_aabb())
+				key += "|" + str(r[0])
+				tags = str(r[1])
 			if not groups.has(key):
-				groups[key] = {"mat": m, "shadow": mi.cast_shadow, "v": PackedVector3Array(), "n": PackedVector3Array(), "i": PackedInt32Array()}
+				groups[key] = {"mat": m, "shadow": mi.cast_shadow, "v": PackedVector3Array(), "n": PackedVector3Array(), "i": PackedInt32Array(), "tags": {}}
 			var g: Dictionary = groups[key]
+			for t in tags.split(",", false):
+				g.tags[t] = true
 			var arrays := mi.mesh.surface_get_arrays(s)
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var norms = arrays[Mesh.ARRAY_NORMAL]
@@ -1367,7 +1378,11 @@ static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false) -
 		out.mesh = mesh
 		out.cast_shadow = g.shadow
 		if by_storey:
-			out.set_meta("storey", int(key.get_slice("|", 4)))  # a storey cull (GBStoreyCull) can hide it
+			out.set_meta("storey", int(key.get_slice("|", 4)))  # a cutaway can hide it
+		if tagger.is_valid():
+			var vis := PackedStringArray(g.tags.keys())
+			vis.sort()
+			out.set_meta("vis", vis)  # GBDistricts
 		level.add_child(out, true)
 		made += 1
 	for mi in merged:

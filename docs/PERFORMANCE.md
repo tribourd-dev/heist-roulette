@@ -36,6 +36,33 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## Grand Bank stage 3, step 1 (2026-12-01): district visibility (#353)
+
+`GBDistricts` replaces stage 2's storey cull. Every mesh, label and fixed light is tagged with the areas (a district on a storey, or outside) it touches; a camera hides what its area can't see. What sees what is derived from the room plan: neighbours on the storey, holes in floors, and the atrium and courts as open columns. Batches group one area's meshes per material over 64 m cells (16 m cells with areas tripled the batches), and indoor batches don't cast the sun's shadow (the roof's shadow already covers them). Measured before any NPC is added, same machine and method as stage 2b: windowed 1600 × 900, vsync on, free camera (local-only `SHOT_CAM` hack), seed 0, draw calls at the end of `--perf=9`.
+
+| Viewpoint | Before (stage 2b on today's main) | After |
+|---|---|---|
+| The street from (10, 1.7, 16) | 1,095 | **645** |
+| The street from (14, 1.7, 18) | 1,079 | 640 |
+| The hall floor | 1,029 | 713 |
+| The bridge looking down (the worst now) | — | **798** |
+| The trading floor | — | 627 |
+| The yard | — | 628 |
+| The round corner | — | 586 |
+| The bridge looking north | — | 573 |
+| The east lane | — | 501 |
+| The archives looking north | — | 483 |
+| The east terrace | — | 473 |
+| The roofscape | — | 412 |
+| The archives looking north-east | — | 361 |
+| The plank | — | 349 |
+| The rotunda (B2) | — | 205 |
+| Staff Court | — | 198 |
+
+- **Worst viewpoint 798, inside the ≤ 900 target** set for before the NPCs, and 1,100 for the greybox. Nodes in the tree fell from 3,513 to 3,411 (fewer batches). The screenshots match stage 2b's at the street and in the hall (nothing pops at these viewpoints).
+- **A trade-off:** an area two doors away isn't drawn; looking through two aligned doors you may see the far room's contents appear as you step through the first. Its walls are always drawn (a wall belongs to every area it touches).
+- **Network relevance and NPC sleep** share the same areas (see step 2 below).
+
 ## Grand Bank stage 2b (2026-12-01): the silhouette, not a box (#373)
 
 Measured at `ba4e77d` (windowed) and at the final commit (headless). Stage 2 plus the new outline, the thick angled and curved walls, the courts, the rotunda, the domes, the pavilion, the colonnade, the screen wall, the humps, the roof clutter, 21 columns in one MultiMesh, 1 spot and 3 omni lights (no shadows).
