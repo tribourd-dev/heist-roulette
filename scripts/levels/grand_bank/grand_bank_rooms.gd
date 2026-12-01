@@ -115,7 +115,7 @@ static func rooms() -> Array[Dictionary]:
 	_r("PST", "President's stair", 1, [Rect2(14, -12, 8, 3)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	# --- Executive floor (2) ---
 	# The terrace ring: west, the front (stage 2b's setback), east and the north strip.
-	_r("TER", "Terraces", 2, [Rect2(-28, -48, 8, 48), Rect2(20, -48, 8, 24), Rect2(22, -24, 6, 6), Rect2(20, -18, 8, 18), Rect2(18, -44, 2, 4),  # i18n-ignore
+	_r("TER", "Terraces", 2, [Rect2(-28, -48, 8, 48), Rect2(20, -48, 8, 24), Rect2(22, -24, 6, 6), Rect2(20, -18, 8, 18), Rect2(18, -44, 2, 4), Rect2(19, -40, 1, 1),  # i18n-ignore
 		Rect2(-20, -48, 40, 4), Rect2(-20, -4, 12, 4), Rect2(8, -4, 12, 4)], "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
 	_r("PGC", "Pigeon Court", 2, [PIGEON_COURT], "D14", WELL, "")  # i18n-ignore (plan labels)
 	_r("STC", "Staff Court", 2, [STAFF_COURT], "D14", WELL, "")  # i18n-ignore (plan labels)
@@ -140,7 +140,7 @@ static func rooms() -> Array[Dictionary]:
 	_r("BRG", "The bridge", 2, [Rect2(-8, -12, 16, 2)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("VD2", "Atrium", 2, round2[0], "D2", VOID, "")  # i18n-ignore (plan labels)
 	# (Stage 2b: its north-east corner is terrace, so the ring passes inside the angled parapet.)
-	_r("VPO", "Vice-presidents' offices", 2, [Rect2(12, -44, 6, 4), Rect2(12, -40, 8, 16)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("VPO", "Vice-presidents' offices", 2, [Rect2(12, -44, 6, 4), Rect2(12, -40, 7, 1), Rect2(12, -39, 8, 15)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("PRS", "President's office", 2, [Rect2(12, -24, 4, 6), Rect2(12, -18, 8, 10)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("SCY", "Secretary's room", 2, [Rect2(12, -8, 8, 4)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	# --- The roof (3) ---
@@ -336,12 +336,12 @@ const DOORS := [
 	# window and window, the balcony's drop. Staff Court: the control room's
 	# balcony door and window, the Clink's barred window, the balcony's drop.
 	[1, -20.0, -21.0, 1.8, "z"], [1, -17.0, -18.0, 1.4, "x", {"sill": 0.9, "head": 2.2}],
-	[1, -18.0, -21.0, 1.6, "z", {"low_rail": true}],  # the balcony's drop into the court
+	[1, -18.0, -19.0, 1.6, "z", {"low_rail": true}],  # the balcony's drop into the court (clear of the ladder's foot)
 	[1, 22.0, -21.0, 1.8, "z", {"from": "CTL"}], [1, 18.0, -18.0, 1.4, "x", {"sill": 0.9, "head": 2.2}],
-	[1, 18.0, -24.0, 1.4, "x", {"sill": 0.9, "head": 2.2}], [1, 20.0, -20.0, 1.6, "z", {"low_rail": true}],
+	[1, 18.0, -24.0, 1.4, "x", {"sill": 0.9, "head": 2.2}], [1, 20.0, -19.0, 1.6, "z", {"low_rail": true}],
 	# 1: the pavilion room, off the mezzanine; its middle window, out only (a drop by the van).
 	[1, -4.0, 0.0, 1.8, "x"], [1, 4.0, 0.0, 1.8, "x"],
-	[1, 0.0, 3.0, 1.4, "x", {"edge": true, "from": "PAV", "sill": 0.5, "head": 2.2}],  # a low sill: a jump clears it (QA: 0.9 didn't)
+	[1, 0.0, 3.0, 1.4, "x", {"edge": true, "from": "PAV", "sill": 0.5, "head": 2.5}],  # a low sill a jump clears, 2 m clear over it (QA)
 	# 1: the guards' break room's window over the yard, in the angled wall.
 	[1, 20.3, -44.0, 1.4, "z", {"band": true, "edge": true, "from": "GBR", "sill": 0.9, "head": 2.2}],
 	# 2

@@ -72,6 +72,10 @@ const HUMPS := [
 const PARAPET_STEPS := [
 	[Vector2(-28, -23), Vector2(-28, -13), 7.4], [Vector2(-20, -23), Vector2(-20, -21.65), 7.4],
 	[Vector2(-20, -20.35), Vector2(-20, -18), 7.4], [Vector2(-20, -16), Vector2(-20, -6), 11.1],
+	# Round the boardroom's hump on the roof: Pigeon Court's edges (less the plank's ends) and the south parapet.
+	[Vector2(-20, -18), Vector2(-17.55, -18), 11.1], [Vector2(-16.45, -18), Vector2(-14, -18), 11.1],
+	[Vector2(-14, -24), Vector2(-14, -18), 11.1], [Vector2(-20, -24), Vector2(-20, -18), 11.1],
+	[Vector2(-20, -4), Vector2(-12, -4), 11.1],
 ]
 const STEP_H := 2.1
 ## The roof's clutter: chimney stacks and vents (x, z, size) that give cover on
@@ -80,6 +84,7 @@ const STACKS := [[Vector2(12, -21.5), Vector2(1.0, 1.0)], [Vector2(-11, -5.5), V
 	[Vector2(5, -41), Vector2(0.9, 0.9)], [Vector2(15, -29), Vector2(1.0, 1.4)], [Vector2(-15, -29.5), Vector2(0.8, 0.8)]]
 const STACK_H := 1.9
 const RIDGE := [Vector2(16, -16), Vector2(16, -7)]
+const RIDGE_CURB := 1.4
 const SAUCER_C := Vector2(0, -28)
 const SAUCER_R := 4.0
 const SAUCER_RISE := 1.0
@@ -301,13 +306,24 @@ static func _roof_clutter(lvl: Level) -> void:
 	var r1: Vector2 = RIDGE[1]
 	var mid := Vector3(r0.x, roof + 0.5, (r0.y + r1.y) / 2.0)
 	var length := absf(r1.y - r0.y)
-	_solid_box(lvl, stone, mid, Vector3(1.6, 1.0, length))
+	# Its curb is 1.4 m, out of a jump's reach (about 1.0 m), and its glass is solid.
+	_solid_box(lvl, stone, Vector3(mid.x, roof + RIDGE_CURB / 2.0, mid.z), Vector3(1.6, RIDGE_CURB, length))
+	var pts := PackedVector3Array()
+	for z: float in [r0.y, r1.y]:
+		for p: Vector3 in [Vector3(r0.x - 0.8, roof + RIDGE_CURB, z), Vector3(r0.x + 0.8, roof + RIDGE_CURB, z), Vector3(r0.x, roof + RIDGE_CURB + 0.7, z)]:
+			pts.append(lvl._m(p))
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = pts
+	var hcs := CollisionShape3D.new()
+	hcs.shape = hull
+	_body.add_child(hcs)
 	for sx in [-1.0, 1.0]:
-		var lo := Vector3(r0.x + sx * 0.8, roof + 1.0, 0)
-		var hi := Vector3(r0.x, roof + 1.7, 0)
+		var lo := Vector3(r0.x + sx * 0.8, roof + RIDGE_CURB, 0)
+		var hi := Vector3(r0.x, roof + RIDGE_CURB + 0.7, 0)
 		glass.quad(Vector3(lo.x, lo.y, r0.y), Vector3(lo.x, lo.y, r1.y), Vector3(hi.x, hi.y, r1.y), Vector3(hi.x, hi.y, r0.y), Vector3(sx, 1, 0))
 	for z in [r0.y, r1.y]:
-		glass.tri(Vector3(r0.x - 0.8, roof + 1.0, z), Vector3(r0.x + 0.8, roof + 1.0, z), Vector3(r0.x, roof + 1.7, z), Vector3(0, 0, signf(z - mid.z)))
+		glass.tri(Vector3(r0.x - 0.8, roof + RIDGE_CURB, z), Vector3(r0.x + 0.8, roof + RIDGE_CURB, z), Vector3(r0.x, roof + RIDGE_CURB + 0.7, z),
+			Vector3(0, 0, signf(z - mid.z)))
 	_emit(lvl, "RoofStone", stone, Arch.mat(C_STONE, 0.7), 3)
 	_emit(lvl, "RoofLead", lead, Arch.mat(C_LEAD, 0.6), 3)
 	_emit(lvl, "RidgeGlass", glass, Arch.mat(C_LIT, 0.1, 0.0, LIT_GLOW), 3)
@@ -757,8 +773,8 @@ static func _screen_wall(lvl: Level) -> void:
 	for x in [-5.0, 5.0]:
 		_blind_arch(mid_panel, mid, Vector3(x, Storey.y(1), pav), Vector3(0, 0, 1), 1.4, 0.5, 2.2)
 	for sx in [-1.0, 1.0]:
-		mid.box(Vector3(sx * 0.8, Storey.y(1) + 1.55, pav + 0.05), Vector3(0.2, 1.5, 0.1))
-	mid.box(Vector3(0, Storey.y(1) + 2.35, pav + 0.06), Vector3(1.9, 0.25, 0.12))
+		mid.box(Vector3(sx * 0.8, Storey.y(1) + 1.55, pav + 0.05), Vector3(0.2, 2.0, 0.1))
+	mid.box(Vector3(0, Storey.y(1) + 2.6, pav + 0.06), Vector3(1.9, 0.25, 0.12))
 	# The balustrade on the screen wall: the front terrace's parapet, round the curve too.
 	var bal_y := Storey.y(2)
 	_balusters(hi, hi_panel, Vector2(-16, face), Vector2(-8.2, face), Vector3(0, 0, 1), bal_y)

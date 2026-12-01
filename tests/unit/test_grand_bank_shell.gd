@@ -31,8 +31,8 @@ func test_storey_areas_match_the_spec() -> void:
 	# check: test_grand_bank_rooms checks them against stage 1's within 10 %.
 	assert_eq(GrandBankRooms.area(0) + GrandBankRooms.area(0, GrandBankRooms.SHAFT), 2423.0, "G (the laundry chute is boxed in)")
 	assert_eq(GrandBankRooms.area(1), 2215.0, "1")
-	assert_eq(GrandBankRooms.area(2), 1508.0, "2 indoors")
-	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 827.0, "2 terraces")
+	assert_eq(GrandBankRooms.area(2), 1507.0, "2 indoors")
+	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 828.0, "2 terraces")
 	assert_eq(GrandBankRooms.area(3) + GrandBankRooms.area(3, GrandBankRooms.OPEN), 1488.0, "the roof")
 	assert_eq(GrandBankRooms.area(0, GrandBankRooms.WELL), 72.0, "two 6 x 6 m courts")
 	var indoor := 0.0
