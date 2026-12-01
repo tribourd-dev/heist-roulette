@@ -17,9 +17,11 @@ const NetUtil := preload("res://scripts/net_util.gd")
 ## Spill radius beside a standing bucket, and once it's knocked over (m).
 const SPILL_R := 0.7
 const SPILL_KNOCKED_R := 1.3
-## How far from the bucket the spill's centre sits (m), standing / knocked.
-const SPILL_OFFSET := 0.75
-const SPILL_KNOCKED_OFFSET := 1.1
+## How far from the bucket the spill's centre sits (m), standing / knocked:
+## clear of the bucket's bump range (Prop.BUMP_RANGE plus a player's width), so
+## crossing the small spill's middle doesn't knock the bucket over.
+const SPILL_OFFSET := 1.3
+const SPILL_KNOCKED_OFFSET := 1.7
 ## A fallen prop's footprint (m).
 const PROP_R := 0.55
 ## One trip per player per this long (s).
@@ -61,20 +63,25 @@ static func trips(dist: float, r: float, gait: int, crouching: bool, since_last:
 	return dist <= r and gait == Footsteps.GAIT_SPRINT and not crouching and since_last >= COOLDOWN
 
 
-## The hazards for props `list` ([{name, pos, knocked, carried, fall_yaw}]):
-## [{kind: "spill"|"prop", pos, r, prop}] in the list's order.
+## The hazards for props `list` ([{name, pos, home, knocked, carried, fall_yaw, size}]):
+## [{kind: "spill"|"prop", pos, r, prop}] in the list's order. The spill stays
+## where the bucket stood (`home`), whatever happens to the bucket; a fallen
+## prop's zone is on its body (it tips over its base edge along fall_yaw), and
+## isn't there while it's in someone's hands or in the air (`carried`).
 static func hazards(list: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for p: Dictionary in list:
 		var knocked: bool = p.get("knocked", false)
 		var pos: Vector3 = p.get("pos", Vector3.ZERO)
+		var dir := Vector3(0, 0, 1).rotated(Vector3.UP, float(p.get("fall_yaw", 0.0)))
 		if str(p.get("name", "")).begins_with(BUCKET):
 			var off := SPILL_KNOCKED_OFFSET if knocked else SPILL_OFFSET
-			var dir := Vector3(0, 0, 1).rotated(Vector3.UP, float(p.get("fall_yaw", 0.0)))
-			out.append({"kind": "spill", "pos": pos + dir * off, "r": SPILL_KNOCKED_R if knocked else SPILL_R,
+			var home: Vector3 = p.get("home", pos)
+			out.append({"kind": "spill", "pos": home + dir * off, "r": SPILL_KNOCKED_R if knocked else SPILL_R,
 				"prop": str(p.get("name", ""))})
 		elif knocked and not p.get("carried", false):
-			out.append({"kind": "prop", "pos": pos, "r": PROP_R, "prop": str(p.get("name", ""))})
+			var size: Vector3 = p.get("size", Vector3.ZERO)
+			out.append({"kind": "prop", "pos": pos + dir * (size.x + size.y) / 2.0, "r": PROP_R, "prop": str(p.get("name", ""))})
 	return out
 
 
@@ -90,9 +97,11 @@ func current_hazards() -> Array[Dictionary]:
 		if not is_instance_valid(p):
 			continue
 		var item = p.get("item")
-		var moved: bool = item != null and is_instance_valid(item) and item.has_method("moved") and item.moved()
-		list.append({"name": str(p.name), "pos": p.global_position, "knocked": bool(p.knocked),
-			"carried": moved, "fall_yaw": float(p.fall_yaw)})
+		var held: bool = item != null and is_instance_valid(item) and (int(item.get("carried_by")) != 0 or item.get("flying") == true)
+		var parent := p.get_parent() as Node3D
+		var home: Vector3 = p.get("_home")
+		list.append({"name": str(p.name), "pos": p.global_position, "knocked": bool(p.knocked), "carried": held,
+			"home": parent.to_global(home) if parent != null else home, "fall_yaw": float(p.fall_yaw), "size": p.size})
 	return hazards(list)
 
 
@@ -161,19 +170,19 @@ func _physics_process(delta: float) -> void:
 				continue
 			var dist := Vector2(pos.x - hp.x, pos.z - hp.z).length()
 			if trips(dist, float(h.r), int(gait), p.get("crouching") == true, since):
-				_trip(id, h)
+				_trip(id, h, pos)
 				break
 
 
-func _trip(id: int, h: Dictionary) -> void:
+func _trip(id: int, h: Dictionary, at: Vector3) -> void:
 	_last[id] = _clock
 	var t := tripped.duplicate()
 	t[id] = TRIP_TIME
 	tripped = t
 	var punches = heist.get_punches() if heist.has_method("get_punches") else null
 	if punches != null:
-		punches.stumble(id, TRIP_TIME)  # stagger, interrupt, drop what they carry
+		punches.stumble(id, TRIP_TIME, at)  # stagger, interrupt, drop what they carry where they are
 	else:
-		heist.drop_item_of(id)
+		heist.drop_item_of(id, at)
 	print("[trip] %d tripped on %s (%s)" % [id, h.kind, h.prop])
 	heist.heist_event.emit("tripped", {"by": id, "on": h.kind, "prop": h.prop})

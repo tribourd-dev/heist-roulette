@@ -1365,14 +1365,15 @@ func cuff(id: int) -> void:
 
 
 ## Host: `id` drops whatever they carry (loot or tool), where they stand
-## (e.g. on being tied up or caught).
-func drop_item_of(id: int) -> void:
+## (e.g. on being tied up or caught). `at`: where they really are, if known
+## (a remote player's own position, ahead of the host's delayed copy; #337).
+func drop_item_of(id: int, at := Vector3.INF) -> void:
 	if not multiplayer.is_server():
 		return
 	var item = carried_item(id)
 	var p := get_player(id)
 	if item != null and p != null:
-		_drop_item(item, p.global_position)
+		_drop_item(item, at if at != Vector3.INF else p.global_position)
 		_emit_tool_dropped(item, id)
 
 

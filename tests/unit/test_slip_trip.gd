@@ -145,8 +145,12 @@ func test_a_fallen_prop_trips_a_sprinter() -> void:
 			break
 	prop.knock(0, false)
 	await wait_physics_frames(1)
-	me.global_position = prop.global_position
-	me.net_position = prop.global_position
+	var at := Vector3.ZERO
+	for h: Dictionary in st.current_hazards():
+		if h.prop == str(prop.name):
+			at = h.pos
+	me.global_position = at
+	me.net_position = at
 	me.gait = Footsteps.GAIT_SPRINT
 	await wait_physics_frames(3)
 	assert_true(st.is_tripped(_id()))
@@ -166,3 +170,47 @@ func test_the_player_tips_and_the_reel_tells_it() -> void:
 	for c: Dictionary in BlooperReel.candidates(f, {"players": [{"id": 1, "name": "Mo"}], "duration": 90.0}):
 		texts.append(I18n.show(c.text))
 	assert_has(texts, "Mo went sprinting and fell flat.")
+
+
+# --- Review fixes (#337) ---------------------------------------------------------
+
+## The spill stays where the bucket stood, whatever happens to the bucket.
+func test_the_spill_stays_at_the_buckets_home() -> void:
+	var a := SlipTrip.hazards([{"name": "MopBucket", "pos": Vector3(4, 1, 4), "home": Vector3.ZERO, "knocked": true,
+		"carried": true, "fall_yaw": 0.0, "size": Vector3(0.45, 0.6, 0.45)}])
+	assert_eq(a.size(), 1)
+	assert_lt(Vector2(a[0].pos.x, a[0].pos.z).length(), 2.0, "near home, not at the carried bucket")
+
+
+## Crossing the small spill's middle doesn't knock the bucket over.
+func test_the_spill_is_clear_of_the_buckets_bump_range() -> void:
+	assert_gt(SlipTrip.SPILL_OFFSET, Prop.BUMP_RANGE + 0.4)
+
+
+## A thrown prop lying somewhere else is still in the way; one in the air or in hands isn't.
+func test_a_landed_prop_is_a_hazard_where_it_lies() -> void:
+	var hz := SlipTrip.hazards([{"name": "Bin", "pos": Vector3(8, 0, 8), "home": Vector3.ZERO, "knocked": true,
+		"carried": false, "fall_yaw": 0.0, "size": Vector3(0.5, 0.9, 0.5)}])
+	assert_eq(hz.size(), 1)
+	assert_gt(hz[0].pos.x, 7.0, "where it lies now")
+
+
+## A fallen prop's zone is on its body, along the fall direction.
+func test_a_fallen_props_zone_is_on_its_body() -> void:
+	var hz := SlipTrip.hazards([{"name": "Plant", "pos": Vector3.ZERO, "home": Vector3.ZERO, "knocked": true,
+		"carried": false, "fall_yaw": 0.0, "size": Vector3(0.5, 0.9, 0.5)}])
+	assert_almost_eq(float(hz[0].pos.z), 0.25 + 0.45, 0.01, "base edge plus half its height, along +z (fall_yaw 0)")
+
+
+## A remote player's item drops where they really are (their own position), not
+## at the host's delayed copy.
+func test_the_drop_is_at_the_players_own_position() -> void:
+	var tool = heist.get_tools()[0]
+	tool.carried_by = _id()
+	var h := _spill()
+	me.global_position = h.pos + Vector3(3, 0, 0)  # the host's copy, behind
+	me.net_position = h.pos
+	me.gait = Footsteps.GAIT_SPRINT
+	await wait_physics_frames(3)
+	assert_true(st.is_tripped(_id()))
+	assert_lt(Vector2(tool.global_position.x - h.pos.x, tool.global_position.z - h.pos.z).length(), 1.5)

@@ -266,12 +266,13 @@ func _hit_crew(_by: int, victim: int, r: Dictionary) -> void:
 
 ## Host: `victim` stumbles for `seconds` without a punch (a trip, #337): what
 ## they were doing stops, they drop what they carry, and they wobble (the
-## stagger: no actions, slow). No noise, no hit counted.
-func stumble(victim: int, seconds: float) -> void:
+## stagger: no actions, slow). No noise, no hit counted. `at`: where they
+## really are (a remote player's own position), if known.
+func stumble(victim: int, seconds: float, at := Vector3.INF) -> void:
 	if not multiplayer.is_server() or knocked_out.has(victim):
 		return
 	interrupt(victim)
-	heist.drop_item_of(victim)
+	heist.drop_item_of(victim, at)
 	var s := staggered.duplicate()
 	s[victim] = maxf(seconds, float(s.get(victim, 0.0)))
 	staggered = s

@@ -1633,29 +1633,49 @@ static func _slip_trip(r: ScenarioRunner) -> void:
 		r.check("they land within 1.5 m", "<1.5", snappedf(d, 0.01), d < 1.5)
 	await r.shot("tripped")
 	r.note("after the trip at %s" % me.global_position)
+	var bucket: Node3D = null
+	for p in h.level.props:
+		if str(p.name).begins_with(SlipTrip.BUCKET):
+			bucket = p
 	await r.wait_for(func() -> bool: return not h.get_punches().is_staggered(id), 2.0)
-	# Back on your feet but under 3 s since the trip: sprint east out across the spill.
+	# Back on your feet, under 3 s since the trip: walk out east, then sprint
+	# back across the spill's middle at full speed.
 	await r.aim_at(Vector3(east.x, floor_y + 1.4, east.z))
+	r.press("move_up")
+	await r.wait_for(func() -> bool: return me.global_position.x > at.x + 1.6, 1.5)
+	r.release("move_up")
+	await r.aim_at(Vector3(west.x, floor_y + 1.4, west.z))
+	var mid := [false, 0.0]  # sprinting as it crossed the middle; seconds after the trip
 	r.press("move_up")
 	r.press("sprint")
-	await r.wait(0.6)
+	await r.wait_for(func() -> bool:
+		# Well inside the spill (it sits against the corridor's end wall, so
+		# its exact centre is out of reach): 0.3 m from the middle.
+		if me.global_position.x <= at.x + 0.3 and mid[1] == 0.0:
+			mid[0] = int(me.gait) == Footsteps.GAIT_SPRINT
+			mid[1] = r._now() - trip_at[0]
+		return mid[1] > 0.0, 1.5)
 	r.release("sprint")
 	r.release("move_up")
-	r.note("too-soon sprint ended at %s" % me.global_position)
-	r.check("that sprint really crossed the spill (moved more than 1.5 m)", true, me.global_position.x > at.x + 1.5)
-	r.check("sprinting again too soon (under 3 s): no second trip", 1, trips.size(), trips.size() == 1 and r._now() - trip_at[0] < SlipTrip.COOLDOWN)
-	r.note("that sprint was %.1f s after the trip" % (r._now() - trip_at[0]))
-	await r.wait(3.2)
+	r.note("crossed the middle %.1f s after the trip, sprinting: %s" % [mid[1], mid[0]])
+	r.check("sprinting across the middle again under 3 s later: no second trip", 1, trips.size(),
+		trips.size() == 1 and mid[0] and float(mid[1]) < SlipTrip.COOLDOWN)
+	await r.wait_for(func() -> bool: return r._now() - trip_at[0] > SlipTrip.COOLDOWN + 0.2, 4.0)
+	# Walking over it both ways: safe.
+	await r.aim_at(Vector3(east.x, floor_y + 1.4, east.z))
+	r.press("move_up")
+	await r.wait_for(func() -> bool: return me.global_position.x > at.x + 1.6, 2.0)
+	r.release("move_up")
 	await r.aim_at(Vector3(west.x, floor_y + 1.4, west.z))
 	r.press("move_up")
-	await r.wait(1.5)
+	await r.wait_for(func() -> bool: return me.global_position.x < at.x + 0.3, 2.0)
 	r.release("move_up")
 	await r.aim_at(Vector3(east.x, floor_y + 1.4, east.z))
 	r.press("move_up")
-	await r.wait(1.5)
+	await r.wait_for(func() -> bool: return me.global_position.x > at.x + 1.6, 2.0)
 	r.release("move_up")
 	r.note("walk ended at %s" % me.global_position)
-	r.check("walking over it is safe", 1, trips.size(), trips.size() == 1)
+	r.check("walking over it both ways is safe", 1, trips.size(), trips.size() == 1)
 	await r.aim_at(Vector3(west.x, floor_y + 1.4, west.z))
 	r.press("move_up")
 	r.press("sprint")
@@ -1663,6 +1683,7 @@ static func _slip_trip(r: ScenarioRunner) -> void:
 	r.release("sprint")
 	r.release("move_up")
 	r.check("sprinting over it again trips you again", 2, trips.size(), trips.size() == 2)
+	r.check("crossing the spill never knocked the bucket over", false, bucket.knocked)
 	r.note("trips at: %s" % [trips])
 
 
