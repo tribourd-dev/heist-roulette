@@ -74,7 +74,7 @@ msgid "((•)) Talking"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
-msgid "(host: press {interact} to pick the job)"
+msgid "(the host picks the job here)"
 msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
@@ -2439,6 +2439,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Money, mostly."
+msgstr ""
+
+#: scripts/ui/job_picker.gd
+msgid "More jobs in the full game."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd

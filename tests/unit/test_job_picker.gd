@@ -152,6 +152,33 @@ func test_only_the_host_at_staging_may_pick() -> void:
 	assert_false(HeistScript.job_pick_ok(1, 1, true, "jewelry", "bank"), "the demo is bank only")
 
 
+func test_never_out_of_the_tutorial_warehouse() -> void:
+	assert_false(HeistScript.job_pick_ok(1, 1, true, "bank", "training"), "training isn't on the board")
+	var heist := _heist()
+	heist.set_level("training")
+	assert_eq(heist.get_interaction("job_board", 1), {}, "no picker in the warehouse")
+	assert_false("picks the job" in (heist.get_node("JobLabel") as Label3D).text)
+	heist.request_job("bank")
+	assert_eq(heist.level_id, "training")
+
+
+func test_instant_offers_need_a_fresh_press() -> void:
+	var PlayerScript := preload("res://scripts/gameplay/player.gd")
+	assert_false(PlayerScript.hold_fires(0.0, 0.0, false), "E up: nothing")
+	assert_false(PlayerScript.hold_fires(0.2, 0.0, false), "E held while turning onto the board: nothing")
+	assert_true(PlayerScript.hold_fires(0.0, 0.0, true), "a fresh press opens it")
+	assert_false(PlayerScript.hold_fires(0.4, 0.5, true), "holds still take their time")
+	assert_true(PlayerScript.hold_fires(0.5, 0.5, false))
+
+
+func test_demo_says_more_jobs_exist() -> void:
+	Demo.forced = true
+	var p := _picker()
+	p.open(JobListings.entries("bank"), "Normal")
+	assert_eq(p.ids(), ["bank"] as Array[String])
+	assert_string_contains(p._subtitle.text, "full game")
+
+
 func test_board_prompts() -> void:
 	var heist := _heist()
 	assert_eq(heist.get_interaction("job_board", 1), {"prompt": "Pick the job", "time": 0.0})

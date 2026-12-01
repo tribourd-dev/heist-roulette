@@ -691,8 +691,9 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if target == "tier_sign" and peer == 1:
 			return {"prompt": tr("Difficulty: %s → %s") % [tr(Difficulty.get_tier(difficulty).name),
 				Difficulty.get_tier(Difficulty.next_id(difficulty)).name], "time": JOB_TIME}
-		# A press opens the picker (JobPicker); the crew sees who decides.
-		if target == "job_board":
+		# A press opens the picker (JobPicker); the crew sees who decides. Not in the
+		# tutorial's warehouse (not on the board: one press would leave the lesson).
+		if target == "job_board" and level_id in Levels.available():
 			if peer == 1:
 				return {"prompt": "Pick the job", "time": 0.0}
 			return {"prompt": "The host picks the job", "time": 0.0, "info_only": true}
@@ -1651,9 +1652,11 @@ func request_job(id: String) -> void:
 
 
 ## Pure: may `sender` switch the job to `id`? The host, at staging, to another
-## target on the board (Levels.available()).
+## target on the board (Levels.available()), from one on it (never out of the
+## tutorial's warehouse).
 static func job_pick_ok(sender: int, host: int, staging: bool, id: String, current: String) -> bool:
-	return sender == host and staging and id != current and id in Levels.available()
+	return sender == host and staging and id != current and id in Levels.available() \
+		and current in Levels.available()
 
 
 ## Host, during staging: switch to target `id` (job board, --level). Clients
@@ -1745,7 +1748,8 @@ func _load_level(id: String) -> void:
 	_brief_board.text = "\n".join(brief_lines)
 	_job_label.text = tr("JOB: %s") % tr(level.display_name())
 	_tier_label.text = tr("TIER: %s\n(host: hold E)") % tr(Difficulty.get_tier(difficulty).name)
-	_job_label.text += "\n" + Glyphs.fill(tr("(host: press {interact} to pick the job)"))
+	if level_id in Levels.available():
+		_job_label.text += "\n" + tr("(the host picks the job here)")
 
 
 ## What every target shares by the van: the tool rack with the van tools, and

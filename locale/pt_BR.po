@@ -59,7 +59,7 @@ msgstr "%s: %s"
 msgid "((•)) Talking"
 msgstr ""
 
-msgid "(host: press {interact} to pick the job)"
+msgid "(the host picks the job here)"
 msgstr ""
 
 msgid "(the receiver's still warm)"
@@ -1833,6 +1833,9 @@ msgid "Model Employee"
 msgstr "Funcionário exemplar"
 
 msgid "Money, mostly."
+msgstr ""
+
+msgid "More jobs in the full game."
 msgstr ""
 
 msgid "Mouse sensitivity"

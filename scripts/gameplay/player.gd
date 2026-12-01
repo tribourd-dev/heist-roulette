@@ -903,7 +903,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 
 	# A drill that jams shows the whole job across its parts (#228): bar_from..bar_to.
 	interact_progress = lerpf(info.get("bar_from", 0.0), info.get("bar_to", 1.0), clampf(_hold / info.time, 0.0, 1.0) if info.time > 0.0 else 0.0)
-	if _hold > 0.0 and _hold >= info.time:  # > 0: an instant offer (time 0) still needs the press
+	if hold_fires(_hold, info.time, Input.is_action_just_pressed("interact")):
 		provider.request_interact.rpc_id(1, target)
 		_hold = 0.0
 		_need_release = true
@@ -1097,6 +1097,15 @@ func _end_takedown() -> void:
 ## The mouse is captured (playing), or a headless scenario stands in for it.
 func _mouse_captured() -> bool:
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Network.dev_virtual_capture
+
+
+## Pure: does a hold of `hold` s finish an offer that takes `time` s? An instant
+## offer (time 0: the job board) fires only on a fresh press of E, never on E
+## already held while turning onto it, nor with E up.
+static func hold_fires(hold: float, time: float, just_pressed: bool) -> bool:
+	if time <= 0.0:
+		return just_pressed
+	return hold >= time
 
 
 ## Pure: hold-to-toggle (#94). A press flips "holding"; no press keeps it.

@@ -86,6 +86,8 @@ func _ready() -> void:
 func open(entries: Array[Dictionary], tier_name: String) -> void:
 	_entries = entries
 	_subtitle.text = tr("Difficulty: %s. Change it on the sign under the board.") % tier_name
+	if Demo.is_demo():
+		_subtitle.text += " " + tr("More jobs in the full game.")  # the demo's list is just the bank
 	_footer_pad = not Glyphs.gamepad
 	_update_footer()
 	for c in _cards:
