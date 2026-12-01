@@ -59,7 +59,7 @@ static func edge_kind(k: int, a: int, b: int) -> String:
 	var all := GrandBankRooms.rooms()
 	if a < 0 or b < 0:
 		var r: Dictionary = all[b if a < 0 else a]
-		return {GrandBankRooms.ROOM: "wall", GrandBankRooms.OPEN: "parapet"}.get(r.kind, "")
+		return {GrandBankRooms.ROOM: "wall", GrandBankRooms.SHAFT: "wall", GrandBankRooms.OPEN: "parapet"}.get(r.kind, "")
 	var ka: String = all[a].kind
 	var kb: String = all[b].kind
 	if ka == GrandBankRooms.VOID or kb == GrandBankRooms.VOID:
@@ -119,13 +119,21 @@ static func edge_runs(k: int) -> Array[Dictionary]:
 ## The door gaps on storey `k`'s line: [[from, to], ...] along that line.
 static func door_gaps(k: int, along: String, line: float) -> Array[Vector2]:
 	var out: Array[Vector2] = []
+	for d in doors_on(k, along, line):
+		out.append(d.span)
+	return out
+
+
+## The doors on storey `k`'s line: [{span: Vector2 (from, to), opts}]. Pure.
+static func doors_on(k: int, along: String, line: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for d: Array in GrandBankRooms.DOORS:
 		if int(d[0]) != k or d[4] != along:
 			continue
 		var on_line: float = d[2] if along == "x" else d[1]
 		var at: float = d[1] if along == "x" else d[2]
 		if is_equal_approx(on_line, line):
-			out.append(Vector2(at - float(d[3]) / 2.0, at + float(d[3]) / 2.0))
+			out.append({"span": Vector2(at - float(d[3]) / 2.0, at + float(d[3]) / 2.0), "opts": GrandBankRooms.door_options(d)})
 	return out
 
 
@@ -159,27 +167,48 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 		var color: Color = C_RAIL if kind == "railing" else C_WALL
 		var half := T / 2.0 if kind != "railing" else 0.0
 		var span := Vector2(run.from - half, run.to + half)
-		var gaps := door_gaps(k, run.along, run.line) if kind in ["wall", "counter"] else ([] as Array[Vector2])
+		var doors: Array[Dictionary] = []
+		for d in doors_on(k, run.along, run.line):
+			if d.span.y > span.x and d.span.x < span.y:
+				doors.append(d)
+		var gaps: Array[Vector2] = []
+		for d in doors:
+			gaps.append(d.span)
 		for p in cut_span(span, gaps):
 			_edge_box(lvl, body, run.along, run.line, p, base, height, thick, color)
 			counts[kind] += 1
-		if kind == "wall":
-			for gp in gaps:  # the wall over each door
-				if gp.y > span.x and gp.x < span.y:
-					_edge_box(lvl, body, run.along, run.line, gp, base + DOOR_H, H - DOOR_H, thick, C_WALL)
-					counts.lintel += 1
+		for d in doors:
+			var opts: Dictionary = d.opts
+			if kind == "wall":
+				# A window's sill, and the wall over every gap (over a vent, over its lid).
+				var sill: float = opts.get("sill", 0.0)
+				var head: float = opts.get("head", Level.VENT_H + 0.1 if opts.get("vent", false) else DOOR_H)
+				if sill > 0.0:
+					_edge_box(lvl, body, run.along, run.line, d.span, base, sill, thick, C_WALL)
+				_edge_box(lvl, body, run.along, run.line, d.span, base + head, H - head, thick, C_WALL)
+				counts.lintel += 1
+			elif kind == "railing" and opts.get("low_rail", false):
+				_edge_box(lvl, body, run.along, run.line, d.span, base, GrandBankRooms.LOW_RAIL_H, thick, C_RAIL)
+				counts.railing += 1
 	# A stairwell's top storey: its up flight's well is open beside the landing.
 	for w: Dictionary in GrandBankRooms.STAIRWELLS:
 		if int(w.to_k) == k:
 			var r: Rect2 = w.rect
 			_edge_box(lvl, body, "x", GrandBankRooms.LANDING_Z, Vector2(r.get_center().x, r.end.x), base, Level.EDGE_H, RAIL_T, C_RAIL)
 			counts.railing += 1
-	if k == -1:  # round the vault stair's opening
-		var h := GrandBankRooms.VAULT_STAIR_HOLE
-		_edge_box(lvl, body, "x", h.position.y, Vector2(h.position.x, h.end.x), base, Level.EDGE_H, RAIL_T, C_RAIL)
-		_edge_box(lvl, body, "x", h.end.y, Vector2(h.position.x, h.end.x), base, Level.EDGE_H, RAIL_T, C_RAIL)
-		_edge_box(lvl, body, "z", h.position.x, Vector2(h.position.y, h.end.y), base, Level.EDGE_H, RAIL_T, C_RAIL)  # the far end
-		counts.railing += 3
+	# Round the openings in this floor, on their railed sides.
+	for o: Array in GrandBankRooms.OPENINGS:
+		if int(o[0]) != k:
+			continue
+		var h: Rect2 = o[1]
+		var rail_h: float = GrandBankRooms.LOW_RAIL_H if o[3] else Level.EDGE_H
+		for side: String in String(o[2]).split("", false):
+			match side:
+				"n": _edge_box(lvl, body, "x", h.position.y, Vector2(h.position.x, h.end.x), base, rail_h, RAIL_T, C_RAIL)
+				"s": _edge_box(lvl, body, "x", h.end.y, Vector2(h.position.x, h.end.x), base, rail_h, RAIL_T, C_RAIL)
+				"w": _edge_box(lvl, body, "z", h.position.x, Vector2(h.position.y, h.end.y), base, rail_h, RAIL_T, C_RAIL)
+				"e": _edge_box(lvl, body, "z", h.end.x, Vector2(h.position.y, h.end.y), base, rail_h, RAIL_T, C_RAIL)
+			counts.railing += 1
 
 
 ## A box along a grid line: `along` "x" = it runs along x on the line z = `line`.
@@ -215,7 +244,7 @@ static func floor_cells(k: int) -> Dictionary:
 	var out := {}
 	var g := GrandBankRooms.grid(k)
 	for cell: Vector2i in g:
-		if all[g[cell]].kind == GrandBankRooms.VOID:
+		if all[g[cell]].kind in [GrandBankRooms.VOID, GrandBankRooms.SHAFT]:
 			continue
 		var centre := Vector2(cell.x + 0.5, cell.y + 0.5)
 		if holes.any(func(h: Rect2) -> bool: return h.has_point(centre)):
@@ -281,7 +310,7 @@ static func _storey_slab(lvl: Level, body: StaticBody3D, k: int) -> void:
 static func _storey_floors(lvl: Level, k: int) -> void:
 	var holes := GrandBankRooms.holes_on(k)
 	for r in GrandBankRooms.rooms_on(k):
-		if r.kind == GrandBankRooms.VOID:
+		if r.kind in [GrandBankRooms.VOID, GrandBankRooms.SHAFT]:
 			continue
 		var color: Color = GrandBankRooms.DISTRICT_COLOR.get(r.district, Level.C_FLOOR)
 		for rect: Rect2 in r.rects:

@@ -799,6 +799,14 @@ func _physics_process(delta: float) -> void:
 			velocity.x = step.x / delta
 			velocity.z = step.z / delta
 
+	# Ladders (Grand Bank, #351): in a climb volume with no loot in hand (a tool
+	# rides in a pocket), forward climbs and back goes down; no falling.
+	var on_ladder: bool = free and not (holding and _heist.carried_tool(id) == "") \
+		and Ladder.at(global_position) != null and Ladder.climbing(is_on_floor(), input)
+	if on_ladder:
+		velocity.x *= Ladder.horizontal_scale(input)
+		velocity.z *= Ladder.horizontal_scale(input)
+
 	# Jump with a little forgiveness (Phase 5): a press up to JUMP_BUFFER early
 	# still counts on landing, and so does one up to COYOTE_TIME after stepping
 	# off an edge.
@@ -812,7 +820,10 @@ func _physics_process(delta: float) -> void:
 		crouching = false  # jump stands you up first
 		jump = false
 		_jump_buffer = 0.0
-	if jump:
+	if on_ladder:
+		velocity.y = Ladder.climb_speed(input)
+		_jump_buffer = 0.0
+	elif jump:
 		velocity.y = JUMP_VELOCITY
 		_jump_buffer = 0.0
 		_coyote = 0.0
