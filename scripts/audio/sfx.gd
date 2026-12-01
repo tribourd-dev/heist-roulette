@@ -177,6 +177,7 @@ const EVENTS := {
 	"clinked": {"sound": "", "at": ""},
 	"clink_escape": {"sound": "", "at": ""},
 	"pigeons": {"sound": "", "at": ""},
+	"false_alarm": {"sound": "keycard_beep", "at": "by"},
 	"mantrap_cycled": {"sound": "keycard_beep", "at": "by"},
 	"mantrap_released": {"sound": "door_unlock", "at": "by"},
 	"mantrap_held": {"sound": "camera_jam", "at": "by"},

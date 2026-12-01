@@ -102,6 +102,22 @@ func test_fewer_players_fewer_guards() -> void:
 			on += 1
 	assert_eq(on, 10, "solo is ten guards")
 	assert_true(_guard("GuardLane").is_out(), "off duty is out of every rule")
+	pop.apply_crew(4)
+	assert_false(_guard("GuardBay").off_duty, "a bigger crew next time: back at his post")
+	assert_gt(_guard("GuardBay").global_position.y, -1.0)
+
+
+func test_a_body_keeps_its_district_awake() -> void:
+	var d := lvl.districts
+	var g := _guard("GuardDeposit")  # B1's deposit hall
+	var c := _civ("Archivist")  # B1's archives, next door
+	me.global_position = Vector3(0, 0, -10)  # the hall: nowhere near
+	d.step_host([me])
+	assert_true(g.sleeping)
+	c.knock_out(30.0)
+	d.step_host([me])
+	assert_false(g.sleeping, "someone out cold downstairs: the guards there stay on their rounds")
+	c.reset()
 
 
 func test_night_guards_wait_for_closing_time() -> void:
@@ -122,7 +138,7 @@ func test_every_route_is_walkable() -> void:
 	# guard on the spot for ten minutes in the first soak).
 	var map: RID = lvl.get_world_3d().navigation_map
 	var staff_doors := ["teller_gate_w", "teller_gate_e", "staff_hall_sec", "staff_sdr_sec", "staff_mez_trd",
-		"staff_mez_mgr", "staff_mez_brk", "staff_mez_eco", "day_gate"]
+		"staff_mez_mgr", "staff_mez_brk", "staff_mez_eco"]
 	var legs: Array = []
 	for g in lvl.guards:
 		legs.append([g.name, g.waypoints])
@@ -277,7 +293,7 @@ func test_frisk_the_checkpoint_guard_in_game() -> void:
 	assert_true(lvl.keyring.has_key("day_gate_key"))
 	assert_eq(heist.get_takedowns().get_takedown("guard:" + g.name, _id()).get("kind", ""), "", "once")
 	g.reset()
-	g.remove_meta("frisked_key")
+	assert_false(g.key_taken, "reset: his key is back on him (Play again on the same layout)")
 
 
 func test_the_held_up_booth_guard_holds_the_override() -> void:
@@ -358,7 +374,42 @@ func test_the_president_carries_his_key() -> void:
 	await wait_physics_frames(2)
 
 
+func test_the_shift_change() -> void:
+	var pop := lvl.population
+	var desk := _guard("GuardDesk")
+	var own: Array[Vector3] = desk.waypoints.duplicate()
+	pop.step(pop.shift_at + 0.1)
+	assert_ne(desk.waypoints, own, "off to the break room")
+	assert_gt(desk.waypoints[0].y, 3.0, "upstairs")
+	var map: RID = lvl.get_world_3d().navigation_map
+	var path := NavigationServer3D.map_get_path(map, own[0], desk.waypoints[0], true)
+	assert_lt(path[path.size() - 1].distance_to(desk.waypoints[0]), 1.0, "a walk the navmesh knows")
+	pop.step(GBPopulation.SHIFT_TIME)
+	assert_eq(desk.waypoints, own, "and back to his post")
+
+
 # --- The alarm -------------------------------------------------------------------------------
+
+func test_the_false_alarm_desk() -> void:
+	var desk: FalseAlarmDesk = lvl.obstacles["false_alarm_desk"]
+	me.global_position = desk.global_position + Vector3(0, 0, -1.2)
+	me.global_position.y = ONE
+	assert_eq(desk.get_interaction("false_alarm_desk", _id()), {}, "no alarm: nothing to call off")
+	heist.raise_alarm("test")
+	desk._physics_process(1.0)
+	assert_eq(desk.get_interaction("false_alarm_desk", _id()).get("time", 0.0), FalseAlarmDesk.CALL_OFF_TIME)
+	desk.request_interact("false_alarm_desk")
+	assert_false(heist.is_alarm(), "sorry, wrong button")
+	assert_gt(heist.guard_focus(), 1.0, "the guards are on edge")
+	heist.raise_alarm("again")
+	assert_eq(desk.get_interaction("false_alarm_desk", _id()), {}, "once a run")
+	desk.reset()
+	heist.reset_state()
+	heist.start_heist()
+	heist.raise_alarm("late")
+	desk._physics_process(FalseAlarmDesk.CALL_OFF_WINDOW + 1.0)
+	assert_true(desk.get_interaction("false_alarm_desk", _id()).get("info_only", false), "too late after 40 s")
+	desk.reset()
 
 func test_customers_evacuate_in_the_alarm() -> void:
 	var c := _civ("Customer3")

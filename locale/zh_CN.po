@@ -865,6 +865,9 @@ msgstr ""
 msgid "Call in a tip on the crew"
 msgstr ""
 
+msgid "Call off the alarm: \"Sorry, wrong button\""
+msgstr ""
+
 #, c-format
 msgid "Call the %s"
 msgstr ""
@@ -4451,6 +4454,9 @@ msgid "Time-locked: opens in %d s"
 msgstr ""
 
 msgid "Time-locked: sealed for the night"
+msgstr ""
+
+msgid "Too late to call it a false alarm"
 msgstr ""
 
 msgid "Too many in here: back out the way you came"

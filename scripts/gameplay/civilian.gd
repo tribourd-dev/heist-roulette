@@ -219,6 +219,8 @@ func _ready() -> void:
 		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored", ".:look_yaw", ".:tumbled"])
 	net_seen_ms = Time.get_ticks_msec()
 	sync.synchronized.connect(func() -> void:
+		if is_stale():
+			_interp = NetInterp.new()  # back in earshot: no slide from where they were last heard of
 		net_seen_ms = Time.get_ticks_msec()
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))

@@ -84,7 +84,7 @@ const GUARDS := [
 	{"name": "CheckpointGuard", "route": [Vector3(1.5, B1, -37.5), Vector3(5.5, B1, -37.5)], "carries": "day_gate_key", "stand": true},
 	{"name": "GuardBooth", "route": [Vector3(-6.5, B2, -35), Vector3(-4, B2, -35)], "stand": true},
 	{"name": "GuardRover", "route": [Vector3(4, B2, -44), Vector3(20, B2, -44), Vector3(4, B2, -44), Vector3(-16, B2, -40),
-		Vector3(-4, B2, -46), Vector3(4, B1, -44), Vector3(4, B1, -38), Vector3(0, B1, -28), Vector3(4, B1, -38), Vector3(-4, B1, -46)]},
+		Vector3(-4, B2, -46), Vector3(4, B1, -44), Vector3(6, B1, -41.5), Vector3(-2, B1, -42), Vector3(4, B1, -46.5)]},  # up the vault stair to the vault lobby: inside the day gate, never through it (QA)
 	{"name": "GuardLane", "crew": 4, "lane": true, "route": []},
 	{"name": "GuardRotunda", "hard": true, "route": [Vector3(-4, B2, -28), Vector3(4, B2, -28)], "stand": true},
 	{"name": "GuardHall2", "hard": true, "route": [Vector3(9, 0, -16.5), Vector3(-9, 0, -16.5), Vector3(-9, 0, -4), Vector3(9, 0, -4)]},
@@ -205,6 +205,7 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 	level._add_pay_phone(Vector3(-15.75, 1.3, -4.0), false)
 	level._add_obstacle("panel", "SecurityPanel", Vector3(24.8, ONE + 1.3, -23.75), Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
 	level._add_tape_recorder(Vector3(22.9, ONE + 0.6, -23.55), Vector3(1.0, 1.2, 0.6))
+	level._add_scripted_obstacle(FalseAlarmDesk.new(), "false_alarm_desk", "FalseAlarmDesk", Vector3(20, ONE + 0.5, -12.6), Vector3(1.6, 1.0, 0.8), Color(0.55, 0.2, 0.18))
 	level._add_hostage_area(AABB(Vector3(-9, -1, -15), Vector3(5, 4, 3)))
 	level.add_child(pop, true)
 	return pop
@@ -264,7 +265,7 @@ func _keyholders() -> void:
 
 func _ready() -> void:
 	for id in ["teller_gate_w", "teller_gate_e", "staff_hall_sec", "staff_sdr_sec", "staff_mez_trd", "staff_mez_mgr",
-			"staff_mez_brk", "staff_mez_eco", "day_gate"]:
+			"staff_mez_brk", "staff_mez_eco"]:  # layer 1 only: the day gate never swings for staff (QA)
 		if lvl.obstacles.has(id):
 			_doors.append(lvl.obstacles[id])
 	if heist != null and heist.has_signal("heist_started"):
@@ -279,6 +280,13 @@ func on_started() -> void:
 	_closed = false
 	_clock_left = 0.0
 	_clock_seen.clear()
+	_shift_t = 0.0
+	_shift_state = 0
+	for g in _on_break:  # Play again mid-break: their own rounds back
+		if is_instance_valid(g):
+			_set_route(g, _on_break[g])
+	_on_break.clear()
+	shift_at = SHIFT_AT[lvl.choice("shift_change", SHIFT_AT.size())]
 	apply_crew(heist.crew())
 	if president != null:
 		_pocket_signet()
@@ -387,6 +395,7 @@ func _physics_process(delta: float) -> void:
 
 ## Host: one round of the rules (tests call it).
 func step(dt: float) -> void:
+	_shift_change(dt)
 	_staff_doors()
 	if booth_guard != null and lvl.man_trap != null:
 		lvl.man_trap.set_guard_override(booth_guard.surrendered and not booth_guard.off_duty)
@@ -395,6 +404,50 @@ func step(dt: float) -> void:
 		_clock_looks()
 	if not _closed and lvl.clock != null and lvl.clock.phase() != BankClock.Phase.OPEN:
 		closing_time()
+
+
+## The shift change (spec section 6): at minute 5 or 7 by seed, the desk guard
+## and the checkpoint guard walk up to the guards' break room for SHIFT_TIME:
+## the security lobby and the checkpoint stand empty, and two guards are on
+## the stairs. Then they walk back to their posts.
+const SHIFT_AT := [300.0, 420.0]
+const SHIFT_TIME := 40.0
+const SHIFT_GUARDS := ["GuardDesk", "CheckpointGuard"]
+const BREAK_ROOM: Array[Vector3] = [Vector3(17.2, ONE, -46.5), Vector3(17.5, ONE, -42)]
+## Host: seconds into this heist, when the shift changes, and who's on a break.
+var shift_at := 300.0
+var _shift_t := 0.0
+var _shift_state := 0  # 0 before, 1 on the break, 2 back
+var _on_break := {}  # guard -> his own waypoints
+
+
+func _shift_change(dt: float) -> void:
+	_shift_t += dt
+	if _shift_state == 0 and _shift_t >= shift_at:
+		_shift_state = 1
+		for g in lvl.guards:
+			if str(g.name) in SHIFT_GUARDS and not g.is_out() and not g.alerted:
+				_on_break[g] = g.waypoints
+				var pts: Array[Vector3] = []
+				for p in BREAK_ROOM:
+					pts.append(lvl._m(p))
+				_set_route(g, pts)
+		print("[population] shift change: %d guards to the break room" % _on_break.size())
+	elif _shift_state == 1 and _shift_t >= shift_at + SHIFT_TIME:
+		_shift_state = 2
+		for g in _on_break:
+			if is_instance_valid(g):
+				_set_route(g, _on_break[g])
+		_on_break.clear()
+		print("[population] shift change over: back to their posts")
+
+
+func _set_route(g: Node3D, pts: Array[Vector3]) -> void:
+	g.set_sleeping(false)
+	g.waypoints = pts
+	g._wp = 0
+	g._rail = PackedVector3Array()  # his rail is rebuilt from the new route
+	g._rail_wp = PackedInt32Array()
 
 
 ## Staff and guards on their rounds swing a staff door open as they reach it.

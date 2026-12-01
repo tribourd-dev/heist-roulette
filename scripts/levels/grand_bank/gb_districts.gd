@@ -503,6 +503,14 @@ func step_host(players: Array) -> void:
 		for b: String in visible_for(a, k):
 			awake_set[b] = true
 		relevant[id] = relevant_from(a, k)
+	# A body (out cold, tied, hands up) keeps its own district awake, so the
+	# guards there find it on their rounds, whether a player is near or not (QA).
+	if heist != null and heist.has_method("get_bodies") and not players.is_empty():
+		for b: Node3D in heist.get_bodies():
+			if is_instance_valid(b) and b.get("off_duty") != true:
+				var ba := area_of(_to_level(b.global_position), mirrored)
+				for c: String in visible_from(ba):
+					awake_set[c] = true
 	awake_count = 0
 	asleep_count = 0
 	for n in sleepers:
@@ -533,6 +541,9 @@ func filter_syncs(npc: Node) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if heist == null or not multiplayer.is_server() or not heist.is_active():
+	if heist == null or not multiplayer.is_server():
+		return
+	if not heist.is_active():
+		relevant.clear()  # between heists everyone hears about everyone (QA)
 		return
 	step_host(heist.get_players())

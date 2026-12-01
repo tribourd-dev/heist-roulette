@@ -13,7 +13,12 @@ static func add_sync(node: Node, properties: Array[String]) -> MultiplayerSynchr
 		cfg.property_set_spawn(path, true)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
 	var sync := MultiplayerSynchronizer.new()
-	sync.name = "Sync"
+	# A node with two (a subclass adding its own) gets "Sync2": the same name on
+	# every peer, or the second's updates never find their node (QA, #353).
+	var n := 1
+	while node.has_node("Sync" if n == 1 else "Sync%d" % n):
+		n += 1
+	sync.name = "Sync" if n == 1 else "Sync%d" % n
 	sync.replication_config = cfg
 	node.add_child(sync)
 	return sync

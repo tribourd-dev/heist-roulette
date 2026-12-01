@@ -69,7 +69,7 @@ func get_takedown(target: String, peer: int) -> Dictionary:
 			and _flat(p.global_position, npc.global_position) <= BRUTE_RANGE:
 		return {"prompt": "Frisk him", "kind": "frisk_guard", "time": FRISK_TIME}
 	# A guard with a key on him (the Grand Bank's checkpoint guard, #353), out cold, tied or held up.
-	if npc != null and p != null and not npc is Civilian and npc.has_meta("carries") and not npc.has_meta("frisked_key") \
+	if npc != null and p != null and not npc is Civilian and npc.has_meta("carries") and npc.get("key_taken") != true \
 			and (npc.is_down() or npc.get("tied") == true) and _flat(p.global_position, npc.global_position) <= BRUTE_RANGE:
 		return {"prompt": "Frisk him", "kind": "frisk_guard", "time": FRISK_TIME, "hint": "He carries a key"}
 	if npc == null or p == null or not _can_be_taken_down(npc):

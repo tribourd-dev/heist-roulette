@@ -35,7 +35,7 @@ run() {  # run LOG ARGS... (each instance quits itself; timeout is a safety net)
 	run_with_timeout 30 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" "$@" > "$log" 2>&1
 }
 client_id() { grep -oE 'Connected! My id: [0-9]+' "$1" | head -n 1 | grep -oE '[0-9]+$' || true; }
-no_errors() { ! grep -qE "SCRIPT ERROR|Parse Error" "$@"; }
+no_errors() { ! grep -qE "SCRIPT ERROR|Parse Error|Node not found" "$@"; }  # a sync that never finds its node too (#353)
 
 # --- A. Spectator ------------------------------------------------------------------
 run "$out/a_host.log" --host "${LVL[@]}" --start-heist --saboteur=none --log --quit-after=10 &

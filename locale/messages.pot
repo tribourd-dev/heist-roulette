@@ -1127,6 +1127,10 @@ msgstr ""
 msgid "Call in a tip on the crew"
 msgstr ""
 
+#: scripts/levels/grand_bank/false_alarm_desk.gd
+msgid "Call off the alarm: \"Sorry, wrong button\""
+msgstr ""
+
 #: scripts/levels/grand_bank/lift_panel.gd
 #, c-format
 msgid "Call the %s"
@@ -5900,6 +5904,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/timelock_gate.gd
 msgid "Time-locked: sealed for the night"
+msgstr ""
+
+#: scripts/levels/grand_bank/false_alarm_desk.gd
+msgid "Too late to call it a false alarm"
 msgstr ""
 
 #: scripts/levels/grand_bank/man_trap.gd

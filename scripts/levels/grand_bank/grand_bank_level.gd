@@ -206,6 +206,13 @@ func is_restricted(point: Vector3) -> bool:
 	return not code in PUBLIC_ROOMS
 
 
+## How fast guards notice (heist.guard_focus): faster for a minute after a
+## false alarm was called off at the desk.
+func guard_focus() -> float:
+	var desk = obstacles.get("false_alarm_desk")
+	return desk.focus() if desk != null else 1.0
+
+
 ## Is anyone watching the cameras? (The operator: GBPopulation.)
 func cameras_watched() -> bool:
 	return population == null or population.cameras_watched()
@@ -284,7 +291,8 @@ func frisked(npc: Node3D, by: int) -> void:
 	if key != "" and keyring != null:
 		keyring.give(key, by)
 		heist.heist_event.emit("key_frisked", {"by": by, "key": key, "from": str(npc.name)})
-	npc.set_meta("frisked_key", true)
+	if "key_taken" in npc:
+		npc.key_taken = true  # synced: no more "Frisk him" on anyone's screen
 	if population != null:
 		population.frisked(npc, by)
 

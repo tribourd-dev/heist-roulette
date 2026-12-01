@@ -88,6 +88,18 @@ func test_a_caught_player_goes_to_the_clink_and_a_friend_frees_them() -> void:
 	door.reset()
 
 
+func test_no_freeing_through_the_floor() -> void:
+	heist.cuff(2)
+	lvl.clink.step(GBClink.CLINK_DELAY + 0.1)
+	assert_true(lvl.clink.is_jailed(2))
+	me.global_position = Vector3(friend.global_position.x, 0, friend.global_position.z)  # right under the cell, in the bay
+	heist.request_interact("player:2")
+	assert_true(heist.is_cuffed(2), "a floor apart: nobody's freed")
+	assert_ne(lvl.clink.free_spot(), friend.global_position, "the next prisoner gets another spot")
+	heist.cuffed_ids = PackedInt32Array()
+	lvl.clink.step(0.1)
+
+
 func test_the_window_from_the_balcony() -> void:
 	var w: Node3D = lvl.obstacles["clink_window"]
 	assert_almost_eq(w.global_position.z, -27.0, 0.01, "on the wider court's north side")

@@ -68,6 +68,9 @@ func step(delta: float) -> void:
 		if heist.is_cuffed(id) and heist.is_active():
 			send(id)
 	for id in jailed:
+		if heist.get_player(id) == null:
+			jailed.remove_at(jailed.find(id))  # left the game: off the books (QA)
+			break
 		if not heist.is_cuffed(id):
 			var i := jailed.find(id)
 			jailed.remove_at(i)  # freed: out of the Clink's books
@@ -80,13 +83,28 @@ func step(delta: float) -> void:
 func send(id: int) -> void:
 	if id in jailed:
 		return
-	var spot: Vector3 = lvl._m(CELL_SPOTS[jailed.size() % CELL_SPOTS.size()])
+	var spot: Vector3 = free_spot()
 	jailed.append(id)
 	if heist.get("_move_watch") != null:
 		heist._move_watch.grace_all()  # a jump the host made, not a cheat (#255)
 	_to_cell.rpc(id, spot)
 	heist.heist_event.emit("clinked", {"id": id})
 	print("[clink] %d is in the Clink" % id)
+
+
+## The first cell spot nobody in the Clink stands on (level space).
+func free_spot() -> Vector3:
+	for s in CELL_SPOTS:
+		var at: Vector3 = lvl._m(s)
+		var taken := false
+		for id in jailed:
+			var p: Node3D = heist.get_player(id)
+			if p != null and Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() < 0.8:
+				taken = true
+				break
+		if not taken:
+			return at
+	return lvl._m(CELL_SPOTS[jailed.size() % CELL_SPOTS.size()])
 
 
 ## Every peer: the prisoner's own peer moves their body (a bot's, the host).

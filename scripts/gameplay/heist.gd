@@ -529,7 +529,10 @@ func alarm_police_time() -> float:
 
 ## How fast guards grow suspicious right now (a shift change halves it, #207).
 func guard_focus() -> float:
-	return _surprises.guard_focus() if _surprises != null else 1.0
+	var f: float = _surprises.guard_focus() if _surprises != null else 1.0
+	if level != null and is_instance_valid(level) and level.has_method("guard_focus"):
+		f *= level.guard_focus()  # a level's own (the Grand Bank's false alarm: on edge)
+	return f
 
 
 ## Any peer: put my mask on (after holding the key MASK_TIME). One-way.
@@ -1094,6 +1097,8 @@ func request_interact(target: String) -> void:
 	var target_pos = _target_position(target)
 	if target_pos == null or _flat_dist(p.global_position, target_pos) > INTERACT_RANGE + 1.0:
 		return
+	if target.begins_with("player:") and not Storey.same(p.global_position, target_pos):
+		return  # a floor apart: no freeing anyone through it (the Grand Bank's Clink, #353)
 	if not hold_ok(sender, target, float(info.get("time", 0.0))):
 		return  # the hold wasn't really held (K15)
 

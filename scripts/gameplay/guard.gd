@@ -268,10 +268,12 @@ func _ready() -> void:
 				c.visible = false  # the capsule, cap and police band
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy", ".:curious", ".:off_duty"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy", ".:curious", ".:off_duty", ".:key_taken"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	net_seen_ms = Time.get_ticks_msec()
 	sync.synchronized.connect(func() -> void:
+		if is_stale():
+			_interp = NetInterp.new()  # back in earshot: no slide from where it was last heard of (QA)
 		net_seen_ms = Time.get_ticks_msec()
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
@@ -293,6 +295,8 @@ const SLEEP_TICK := 0.25
 const STALE_MS := 1000
 ## Host: asleep on his rail (GBDistricts.step_host).
 var sleeping := false
+## Synced: the key he carries (meta "carries") has been frisked off him (the Grand Bank).
+var key_taken := false
 ## Synced: off duty (sent home by crew size, or not on shift yet).
 var off_duty := false
 ## Set by the level: a night guard, off duty until closing time.
@@ -464,6 +468,7 @@ func reset() -> void:
 	sleeping = false
 	_rail_i = 0
 	off_duty = false
+	key_taken = false
 	if reserve:
 		retire()  # a night guard: not on shift until closing time
 
