@@ -31,6 +31,7 @@ const DEFS := {
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and trip (stumble, the view tips, the lockpicks drop close by); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
 	"lemon_tools": {"timeout": 130.0, "about": "Bank, guards on hold (a lemon tool each run): the lemon laptop has its sticker, blue-screens at the panel, LMB smacks it back and the hack finishes; then the lemon lockpicks snap on the third missed pin at the office door and a spare set is back on the van rack 30 s later"},  # i18n-ignore
 	"slapstick": {"timeout": 90.0, "about": "Bank, guards on hold, the host is the saboteur (slapstick sabotage): hold T on the drill at the rack: it's the lemon now and the sticker stays on the laptop; hold T on a loot bag to rig it, pick it up, throw it: it bursts into confetti a short way off"},  # i18n-ignore
+	"lineup": {"timeout": 90.0, "about": "Bank, the host plus two stand-in bots, one bot forced to be the saboteur (the Lineup): the heist ends, the Lineup opens before the reveal, the host clicks the saboteur's name, the vote ends (the bots don't vote: time runs out), and the reveal shows the ballot and the verdict and the payout the right-guess line"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
@@ -66,6 +67,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _lemon_tools(r)
 		"slapstick":
 			await _slapstick(r)
+		"lineup":
+			await _lineup(r)
 		"hot_drill":
 			await _hot_drill(r)
 		"jewelry_heist":
@@ -1405,6 +1408,64 @@ static func _slapstick(r: ScenarioRunner) -> void:
 		bursts.size() == 1 and bag.carried_by == 0 and d <= SlapstickSabotage.BURST_DIST + 0.5)
 	await r.shot("confetti")
 	Network.bot_ids.erase(4242)
+
+
+## The Lineup (#376), with a real mouse click on the ballot. Setup shortcuts:
+## two bot bodies as crew (bots don't vote), one forced to be the saboteur,
+## and the heist ended by script (Heist._escape) once it's under way.
+static func _lineup(r: ScenarioRunner) -> void:
+	var was_sab := Network.dev_saboteur
+	Network.dev_saboteur = 4243
+	var ok := await host_from_menu(r)
+	if ok:
+		for b in [4242, 4243]:
+			Network.bot_ids.append(b)
+			r.get_tree().current_scene.spawn_bot(b)
+		await r.wait(0.3)
+		ok = await start_heist_at_van(r)
+	Network.dev_saboteur = was_sab
+	if not ok:
+		Network.bot_ids.erase(4242)
+		Network.bot_ids.erase(4243)
+		return
+	var h := r.heist()
+	var roles := r.get_tree().get_first_node_in_group("roles")
+	var lu: Lineup = r.get_tree().get_first_node_in_group("lineup")
+	r.check("the saboteur is a bot", 4243, roles.saboteur_id(), roles.saboteur_id() == 4243)
+	var reveals := []
+	roles.reveal_received.connect(func(rv: Dictionary) -> void: reveals.append(rv))
+	var pays := []
+	roles.payout_received.connect(func(p: Dictionary) -> void: pays.append(p))
+	await r.wait(1.0)
+	h._escape()
+	var opened := await r.wait_for(func() -> bool: return lu.active and lu.get_node_or_null("LineupScreen") != null, 3.0)
+	r.check("the Lineup opens when the heist ends", true, opened)
+	r.check("no reveal yet", 0, reveals.size(), reveals.is_empty())
+	await r.wait(0.5)
+	await r.shot("lineup")
+	var who := PlayerScript.name_for(4243)
+	var clicked := await r.click_button(who)
+	r.check("clicked the saboteur's name on the ballot", true, clicked)
+	var revealed := await r.wait_for(func() -> bool: return not reveals.is_empty(), Lineup.LINEUP_TIME + 3.0)
+	r.check("the reveal comes after the vote", true, revealed)
+	if not revealed:
+		return
+	var lineup: Dictionary = reveals[0].get("lineup", {})
+	r.check("the reveal carries my ballot", 4243, int(lineup.get("ballots", {}).get(r.player().name.to_int(), -9)),
+		int(lineup.get("ballots", {}).get(r.player().name.to_int(), -9)) == 4243)
+	r.check("the verdict: caught (I'm the whole voting crew)", "caught", str(lineup.get("verdict", {}).get("kind", "")),
+		str(lineup.get("verdict", {}).get("kind", "")) == "caught")
+	await r.wait_for(func() -> bool: return not pays.is_empty(), 3.0)
+	var lines := ""
+	if not pays.is_empty():
+		for l in pays[0].get("lines", []):
+			lines += I18n.show(str(l[0])) + "; "
+	r.note("payout lines: %s" % lines)
+	r.check("the payout has the right-guess line", true, "lineup" in lines)
+	await r.wait(1.0)
+	await r.shot("reveal")
+	Network.bot_ids.erase(4242)
+	Network.bot_ids.erase(4243)
 
 
 ## Skill beats (#279) through real input. The guards stand still (process off)

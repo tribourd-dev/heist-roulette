@@ -12,6 +12,16 @@ msgstr ""
 msgid "$%s"
 msgstr ""
 
+#: scripts/ui/lineup_screen.gd
+#, c-format
+msgid "%d of %d have voted"
+msgstr ""
+
+#: scripts/ui/lineup_screen.gd
+#, c-format
+msgid "%d s"
+msgstr ""
+
 #: scripts/levels/job_listings.gd
 #, c-format
 msgid "%d storeys"
@@ -225,6 +235,11 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s got a teammate out of cuffs."
+msgstr ""
+
+#: scripts/gameplay/lineup.gd
+#, c-format
+msgid "%s got caught red-handed in the lineup."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -1199,6 +1214,10 @@ msgstr ""
 msgid "Catwalk"
 msgstr ""
 
+#: scripts/gameplay/lineup.gd
+msgid "Caught in the lineup: half your win"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)"
 msgstr ""
@@ -1772,6 +1791,10 @@ msgstr ""
 msgid "Everybody on the floor!"
 msgstr ""
 
+#: scripts/gameplay/lineup.gd
+msgid "Everyone suspected everyone. There was no saboteur."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 #, c-format
 msgid "Everyone's talking about one thing tonight: %s — %s."
@@ -1942,6 +1965,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Frame rate cap"
+msgstr ""
+
+#: scripts/gameplay/lineup.gd
+msgid "Framed"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -3308,6 +3335,10 @@ msgstr ""
 msgid "Mirror"
 msgstr ""
 
+#: scripts/gameplay/lineup.gd
+msgid "Misdirection: the crew blamed someone else"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Mmmph!"
 msgstr ""
@@ -3446,6 +3477,10 @@ msgstr ""
 #: scripts/gameplay/bank_nights.gd
 #, c-format
 msgid "No power — it's dead for another %d s"
+msgstr ""
+
+#: scripts/ui/lineup_screen.gd
+msgid "No saboteur"
 msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
@@ -4715,6 +4750,11 @@ msgstr ""
 msgid "THE JOB"
 msgstr ""
 
+#: scripts/ui/lineup_screen.gd
+#: scripts/ui/results_screen.gd
+msgid "THE LINEUP"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "THE PAINTING"
 msgstr ""
@@ -5118,6 +5158,16 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "The crew left the Founder's Statue behind."
+msgstr ""
+
+#: scripts/gameplay/lineup.gd
+#, c-format
+msgid "The crew pinned it on %s. It was %s all along."
+msgstr ""
+
+#: scripts/gameplay/lineup.gd
+#, c-format
+msgid "The crew pinned it on %s. There was no saboteur."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -6019,6 +6069,23 @@ msgstr ""
 msgid "Vent"
 msgstr ""
 
+#: scripts/ui/results_screen.gd
+#, c-format
+msgid "Verdict: %s got framed."
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+msgid "Verdict: no saboteur, and the crew knew it."
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+msgid "Verdict: split, no majority."
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+msgid "Verdict: the saboteur got caught."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Voice"
 msgstr ""
@@ -6155,6 +6222,10 @@ msgstr ""
 msgid "Who are you surrendering to? ...Oh. Oh no."
 msgstr ""
 
+#: scripts/ui/lineup_screen.gd
+msgid "Who was the saboteur? Ballots stay secret until the reveal."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Who wrapped you up like a birthday present?"
 msgstr ""
@@ -6261,6 +6332,10 @@ msgstr ""
 
 #: scripts/ui/role_card.gd
 msgid "You are the SABOTEUR — don't let the crew get out with the score."
+msgstr ""
+
+#: scripts/gameplay/lineup.gd
+msgid "You called it in the lineup"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -6612,6 +6687,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "modern wing"
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+msgid "no saboteur"
 msgstr ""
 
 #: scripts/gameplay/planning.gd

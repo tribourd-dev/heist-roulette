@@ -20,6 +20,7 @@ signal reveal_received(reveal: Dictionary)
 signal payout_received(summary: Dictionary)
 
 ## --saboteur not given (see Network.dev_saboteur).
+const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const NOT_FORCED := -2
 const DEFAULT_LEVEL_ID := "bank"
 
@@ -38,15 +39,24 @@ var _left: Array[int] = []
 var my_role := ""
 
 
+var _lineup: Lineup  # the vote before the reveal (#376)
+
+
 func _ready() -> void:
 	add_to_group("roles")
+	_lineup = Lineup.new()
+	_lineup.name = "Lineup"
+	add_child(_lineup)
 	_level = get_node_or_null(level_path)
 	if _level:
 		_level.heist_started.connect(_on_heist_started)
 		_level.heist_ended.connect(_on_heist_ended)
+		if _level.has_signal("restarting"):
+			_level.restarting.connect(_lineup.finish_now)  # Play again: the heist's reveal goes out first
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	Network.session_ended.connect(_clear)
+	Network.session_ended.connect(_lineup.reset_local)  # no ballot left over the menu
 	Network.session_ended.connect(func() -> void: my_role = "")
 	reveal_received.connect(func(_r: Dictionary) -> void: my_role = "")
 
@@ -121,6 +131,13 @@ static func reveal_from(deal: Dictionary, left_ids: Array, winner: String) -> Di
 func _on_heist_started() -> void:
 	if not multiplayer.is_server():
 		return
+	if _lineup != null:
+		_lineup.cancel()  # Play again before the vote ended
+	if Network.dev_end_heist_after > 0.0 and _level != null:
+		get_tree().create_timer(Network.dev_end_heist_after).timeout.connect(func() -> void:
+			if _level.is_active():
+				print("[dev] the van leaves (--dev-end-heist-after)")
+				_level._escape())
 	var all_ids: Array[int] = [multiplayer.get_unique_id()]
 	for peer in multiplayer.get_peers():
 		all_ids.append(peer)
@@ -141,6 +158,29 @@ func _on_heist_started() -> void:
 func _on_heist_ended(outcome: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
+	# The Lineup (#376): everyone points at the saboteur before the reveal.
+	var suspects: Array = []
+	var voters: Array = []
+	if _level != null:
+		for p in _level.get_players():
+			var id: int = p.name.to_int()
+			suspects.append({"id": id, "name": PlayerScript.name_for(id)})
+			if not Network.is_bot(id):
+				voters.append(id)
+	var real: bool = _level != null and bool(_level.get("casing_enabled")) and not Network.dev_tutorial \
+		and _level_id() != "training"
+	# Everything the reveal and the payouts need, taken now: the vote takes up
+	# to 15 s, and joiners, leavers or Play again mustn't change what was earned.
+	var end := _snapshot_end(outcome)
+	var sab_gone: bool = saboteur_id() in _left  # a saboteur who left counts as none: nothing to catch
+	if Lineup.runs(suspects.size(), voters.size(), real) and not _deal.is_empty() and not sab_gone:
+		_lineup.start(voters, suspects, saboteur_id(), func(result: Dictionary) -> void: _deliver_end(end, result))
+		return
+	_deliver_end(end, {})
+
+
+## Host: the reveal and each player's payout context, as the heist ended.
+func _snapshot_end(outcome: Dictionary) -> Dictionary:
 	var reveal := build_reveal(outcome.get("winner", "none"))
 	# Crew objective ✓/✗ (#11): peer id -> completed, from the ObjectiveTracker.
 	var tracker := get_tree().get_first_node_in_group("objective_tracker")
@@ -153,25 +193,43 @@ func _on_heist_ended(outcome: Dictionary) -> void:
 	var reel := get_tree().get_first_node_in_group("blooper_reel")
 	if reel != null:
 		reveal["reel"] = reel.build_for(outcome)
+	var contexts := {}
+	var names := {}
+	if _level != null:
+		for p in _level.get_players():
+			var peer: int = p.name.to_int()
+			names[peer] = PlayerScript.name_for(peer)
+			if not Network.is_bot(peer):
+				contexts[peer] = payout_context(peer, outcome, reveal, _level)
+	if reveal.get("saboteur", -1) != -1:
+		names[reveal.saboteur] = PlayerScript.name_for(reveal.saboteur)
+	return {"reveal": reveal, "contexts": contexts, "names": names}
+
+
+## Host: send the reveal and the payouts from the snapshot, with the Lineup's
+## result if there was one.
+func _deliver_end(end: Dictionary, lineup: Dictionary) -> void:
+	var reveal: Dictionary = end.reveal
+	if not lineup.is_empty():
+		reveal["lineup"] = lineup
+		Lineup.decorate(reveal, lineup, end.names)
 	_show_reveal.rpc(reveal)
-	_send_payouts(outcome, reveal)
-	_clear()
-
-
-## Host: every player still in the game gets their own payout (#77), privately.
-## Leavers and spectators have no player body, so they get nothing.
-func _send_payouts(outcome: Dictionary, reveal: Dictionary) -> void:
-	if _level == null:
-		return
-	for p: Node in _level.get_players():
-		var peer: int = p.name.to_int()
-		if Network.is_bot(peer):
-			continue
-		var result := Progression.payout(peer, payout_context(peer, outcome, reveal, _level))
+	var connected: Array = Array(multiplayer.get_peers())
+	for peer in payout_peers(end.contexts.keys(), multiplayer.get_unique_id(), connected):
+		var ctx: Dictionary = end.contexts[peer]
+		ctx["lineup"] = lineup
+		var result := Progression.payout(peer, ctx)
 		if peer == multiplayer.get_unique_id():
 			_receive_payout(result)
 		else:
 			_receive_payout.rpc_id(peer, result)
+	_clear()
+
+
+## Pure: who of the heist's players (`played`, taken when it ended) gets their
+## payout now: still here (the host, `me`, or a connected peer). Joiners aren't paid.
+static func payout_peers(played: Array, me: int, connected: Array) -> Array:
+	return played.filter(func(p: int) -> bool: return p == me or p in connected)
 
 
 ## The facts Progression.payout() needs for `peer`. Pure apart from reading `level`.
@@ -201,6 +259,7 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		# A level's own job bonus and full-pay length (Level.pacing(): the Grand Bank).
 		"job_bonus": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "job_bonus", Progression.JOB_BONUS),
 		"full_pay_time": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "full_pay_time", Progression.FULL_PAY_TIME),
+		"lineup": reveal.get("lineup", {}),  # the vote before the reveal (#376)
 	}
 
 
@@ -210,6 +269,8 @@ func _on_peer_connected(_peer: int) -> void:
 
 
 func _on_peer_disconnected(peer: int) -> void:
+	if multiplayer.is_server() and _lineup != null:
+		_lineup.drop_voter(peer)
 	if multiplayer.is_server() and not _deal.is_empty() and not peer in _left:
 		_left.append(peer)
 

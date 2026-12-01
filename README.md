@@ -150,6 +150,8 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |
 | `--level=ID` | (host) Start on target ID: `bank`, `jewelry`, `casino`, `depot`, `chemical`, `museum`, `mansion`, `marina`, or `training` (the tutorial's practice warehouse); also `grand_bank`, the Grand Bank being built in stages (not on the job board) (see `scripts/levels/levels.gd`) |
 | `--saboteur=PEER\|none` | (host) Force who the saboteur is, e.g. `1` = the host, `none` = no saboteur |
+| `--dev-lineup-vote=PEER\|none` | This machine votes in the Lineup (#376) for PEER, or "no saboteur", a second after it opens (headless multi-instance checks) |
+| `--dev-end-heist-after=SECONDS` | (host) The van leaves that long after a heist starts, for quick multi-instance checks of what follows (#376: `--host --start-heist-in=8 --dev-end-heist-after=6` plus two `--join` clients) |
 | `--steam` | (with `--host`) Host online: create a friends-only Steam lobby (prints `[steam] lobby=<id>`) |
 | `--join-lobby=ID` | Join a Steam lobby by id (use the id the host printed) |
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |

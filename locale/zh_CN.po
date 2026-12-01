@@ -13,6 +13,14 @@ msgid "$%s"
 msgstr ""
 
 #, c-format
+msgid "%d of %d have voted"
+msgstr ""
+
+#, c-format
+msgid "%d s"
+msgstr ""
+
+#, c-format
 msgid "%d storeys"
 msgstr ""
 
@@ -182,6 +190,10 @@ msgstr ""
 
 #, c-format
 msgid "%s got a teammate out of cuffs."
+msgstr ""
+
+#, c-format
+msgid "%s got caught red-handed in the lineup."
 msgstr ""
 
 #, c-format
@@ -920,6 +932,9 @@ msgstr ""
 msgid "Catwalk"
 msgstr ""
 
+msgid "Caught in the lineup: half your win"
+msgstr ""
+
 msgid "Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)"
 msgstr ""
 
@@ -1348,6 +1363,9 @@ msgstr ""
 msgid "Everybody on the floor!"
 msgstr ""
 
+msgid "Everyone suspected everyone. There was no saboteur."
+msgstr ""
+
 #, c-format
 msgid "Everyone's talking about one thing tonight: %s — %s."
 msgstr ""
@@ -1476,6 +1494,9 @@ msgstr "狐狸"
 
 msgid "Frame rate cap"
 msgstr "帧率上限"
+
+msgid "Framed"
+msgstr ""
 
 msgid "Free teammate"
 msgstr "解救队友"
@@ -2503,6 +2524,9 @@ msgstr ""
 msgid "Mirror"
 msgstr "镜面"
 
+msgid "Misdirection: the crew blamed someone else"
+msgstr ""
+
 msgid "Mmmph!"
 msgstr "唔唔！"
 
@@ -2607,6 +2631,9 @@ msgstr ""
 
 #, c-format
 msgid "No power — it's dead for another %d s"
+msgstr ""
+
+msgid "No saboteur"
 msgstr ""
 
 #, c-format
@@ -3559,6 +3586,9 @@ msgstr ""
 msgid "THE JOB"
 msgstr "本次行动"
 
+msgid "THE LINEUP"
+msgstr ""
+
 msgid "THE PAINTING"
 msgstr ""
 
@@ -3863,6 +3893,14 @@ msgid "The crew left $%s behind."
 msgstr ""
 
 msgid "The crew left the Founder's Statue behind."
+msgstr ""
+
+#, c-format
+msgid "The crew pinned it on %s. It was %s all along."
+msgstr ""
+
+#, c-format
+msgid "The crew pinned it on %s. There was no saboteur."
 msgstr ""
 
 msgid "The crew secures at least $30,000."
@@ -4541,6 +4579,19 @@ msgstr ""
 msgid "Vent"
 msgstr ""
 
+#, c-format
+msgid "Verdict: %s got framed."
+msgstr ""
+
+msgid "Verdict: no saboteur, and the crew knew it."
+msgstr ""
+
+msgid "Verdict: split, no majority."
+msgstr ""
+
+msgid "Verdict: the saboteur got caught."
+msgstr ""
+
 msgid "Voice"
 msgstr "语音"
 
@@ -4641,6 +4692,9 @@ msgstr "白色"
 msgid "Who are you surrendering to? ...Oh. Oh no."
 msgstr ""
 
+msgid "Who was the saboteur? Ballots stay secret until the reveal."
+msgstr ""
+
 msgid "Who wrapped you up like a birthday present?"
 msgstr ""
 
@@ -4717,6 +4771,9 @@ msgid "You are CREW — make the score and get out. A saboteur? Maybe not."
 msgstr ""
 
 msgid "You are the SABOTEUR — don't let the crew get out with the score."
+msgstr ""
+
+msgid "You called it in the lineup"
 msgstr ""
 
 msgid "You ever wonder what we're actually guarding?"
@@ -4981,6 +5038,9 @@ msgid "mezzanine lab"
 msgstr ""
 
 msgid "modern wing"
+msgstr ""
+
+msgid "no saboteur"
 msgstr ""
 
 msgid "nothing goes on the security tapes"

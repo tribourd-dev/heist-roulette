@@ -16,6 +16,8 @@ extends Node3D
 signal heist_started
 ## Host only: the heist ended. outcome = {state, result_text, escaped_ids}.
 signal heist_ended(outcome: Dictionary)
+## Host: Play again is about to reset the heist (Roles ends an open Lineup first, #376).
+signal restarting
 ## Host only: something an objective might care about happened. See
 ## objective_tracker.gd for the kinds and their data. Never shown to players
 ## during the heist (e.g. who tripped the alarm stays secret until the reveal).
@@ -1542,6 +1544,7 @@ func reset_state() -> void:
 func restart_heist(new_seed := -1) -> void:
 	if not multiplayer.is_server():
 		return
+	restarting.emit()
 	if new_seed >= 0 and new_seed != layout_seed:
 		layout_seed = new_seed
 		_swap_level(level_id)  # a new layout for the next heist (#81)
