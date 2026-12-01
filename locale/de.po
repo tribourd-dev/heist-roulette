@@ -3951,15 +3951,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "Carry a bag to the green zone behind the van. Loot slows you down."
-#~ msgstr "Trag einen Sack zur grünen Zone hinter dem Transporter. Beute macht dich langsamer."
-
-#~ msgid "Look at the van's back doors and hold E."
-#~ msgstr "Sieh die Hecktüren des Transporters an und halte E."
-
-#~ msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
-#~ msgstr "Das ? über der Wache heißt, dass sie dich gesehen hat. Geh ihr aus dem Blickfeld, dann beruhigt sie sich; bleibst du, schlägt sie Alarm."
-
-#~ msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
-#~ msgstr "Tutorial abgeschlossen! Das fortgeschrittene Training findest du jederzeit im Hauptmenü. Verlasse es über das Pausenmenü oder spiel noch einmal."
