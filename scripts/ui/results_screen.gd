@@ -505,6 +505,27 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 			if completed.has(p.id):
 				line += " ✓" if completed[p.id] else " ✗"
 		lines.append(line)
+	var lu: Dictionary = reveal.get("lineup", {})
+	if not lu.is_empty():  # the vote before the reveal (#376)
+		var names := {Lineup.NOBODY: I18n.t("no saboteur")}
+		for p in players:
+			names[int(p.id)] = str(p.name)
+		lines.append("")
+		lines.append(I18n.t("THE LINEUP"))
+		var ballots: Dictionary = lu.get("ballots", {})
+		for p in players:
+			if ballots.has(p.id):
+				lines.append("%s → %s" % [p.name, names.get(int(ballots[p.id]), "?")])  # i18n-ignore (names)
+		var v: Dictionary = lu.get("verdict", {})
+		match str(v.get("kind", "")):
+			"caught":
+				lines.append(I18n.t("Verdict: the saboteur got caught."))
+			"framed":
+				lines.append(I18n.t("Verdict: %s got framed.") % names.get(int(v.get("target", 0)), "?"))
+			"nobody":
+				lines.append(I18n.t("Verdict: no saboteur, and the crew knew it."))
+			_:
+				lines.append(I18n.t("Verdict: split, no majority."))
 	lines.append("")
 	if saboteur == -1:
 		lines.append(I18n.t("There was no saboteur this time."))

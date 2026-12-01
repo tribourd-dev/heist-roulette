@@ -108,13 +108,16 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 		turn_up = I18n.pack("Heist finished (over in %s s)", [int(ctx.get("heist_seconds", 0.0))]) \
 			if ctx.get("state", -1) == STATE_ESCAPED else I18n.pack("Consolation (over in %s s)", [int(ctx.get("heist_seconds", 0.0))])
 	lines.append([turn_up, _pro_rata(JOB_DONE * float(ctx.get("payout_mult", 1.0)), scale)])
+	var sab_win: int = int(lines[0][1]) if peer == saboteur and won and not lines.is_empty() else 0
+	var lu := Lineup.payout_lines(peer, ctx, sab_win)  # the vote before the reveal (#376)
+	lines.append_array(lu.lines)
 	var total := 0
 	for l in lines:
 		total += int(l[1])
 	if total > MAX_PAYOUT:
 		lines.append([I18n.pack("Payout cap"), MAX_PAYOUT - total])
 		total = MAX_PAYOUT
-	return {"lines": lines, "total": total, "xp": xp_for(total, won, scale), "won": won,
+	return {"lines": lines, "total": total, "xp": xp_for(total, won, scale) + int(lu.xp), "won": won,
 		"role": "saboteur" if peer == saboteur else "crew",
 		"objective_done": peer != saboteur and ctx.get("objective_id", "") != "" and ctx.get("objective_done", false)}
 

@@ -20,6 +20,7 @@ signal reveal_received(reveal: Dictionary)
 signal payout_received(summary: Dictionary)
 
 ## --saboteur not given (see Network.dev_saboteur).
+const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const NOT_FORCED := -2
 const DEFAULT_LEVEL_ID := "bank"
 
@@ -38,8 +39,14 @@ var _left: Array[int] = []
 var my_role := ""
 
 
+var _lineup: Lineup  # the vote before the reveal (#376)
+
+
 func _ready() -> void:
 	add_to_group("roles")
+	_lineup = Lineup.new()
+	_lineup.name = "Lineup"
+	add_child(_lineup)
 	_level = get_node_or_null(level_path)
 	if _level:
 		_level.heist_started.connect(_on_heist_started)
@@ -121,6 +128,13 @@ static func reveal_from(deal: Dictionary, left_ids: Array, winner: String) -> Di
 func _on_heist_started() -> void:
 	if not multiplayer.is_server():
 		return
+	if _lineup != null:
+		_lineup.cancel()  # Play again before the vote ended
+	if Network.dev_end_heist_after > 0.0 and _level != null:
+		get_tree().create_timer(Network.dev_end_heist_after).timeout.connect(func() -> void:
+			if _level.is_active():
+				print("[dev] the van leaves (--dev-end-heist-after)")
+				_level._escape())
 	var all_ids: Array[int] = [multiplayer.get_unique_id()]
 	for peer in multiplayer.get_peers():
 		all_ids.append(peer)
@@ -141,6 +155,25 @@ func _on_heist_started() -> void:
 func _on_heist_ended(outcome: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
+	# The Lineup (#376): everyone points at the saboteur before the reveal.
+	var suspects: Array = []
+	var voters: Array = []
+	if _level != null:
+		for p in _level.get_players():
+			var id: int = p.name.to_int()
+			suspects.append({"id": id, "name": PlayerScript.name_for(id)})
+			if not Network.is_bot(id):
+				voters.append(id)
+	var real: bool = _level != null and bool(_level.get("casing_enabled")) and not Network.dev_tutorial \
+		and _level_id() != "training"
+	if Lineup.runs(suspects.size(), voters.size(), real) and not _deal.is_empty():
+		_lineup.start(voters, suspects, saboteur_id(), func(result: Dictionary) -> void: _finish_heist_end(outcome, result))
+		return
+	_finish_heist_end(outcome, {})
+
+
+## Host: the reveal and the payouts, with the Lineup's result if there was one.
+func _finish_heist_end(outcome: Dictionary, lineup: Dictionary) -> void:
 	var reveal := build_reveal(outcome.get("winner", "none"))
 	# Crew objective ✓/✗ (#11): peer id -> completed, from the ObjectiveTracker.
 	var tracker := get_tree().get_first_node_in_group("objective_tracker")
@@ -153,6 +186,14 @@ func _on_heist_ended(outcome: Dictionary) -> void:
 	var reel := get_tree().get_first_node_in_group("blooper_reel")
 	if reel != null:
 		reveal["reel"] = reel.build_for(outcome)
+	if not lineup.is_empty():
+		reveal["lineup"] = lineup
+		var names := {}
+		for p in _level.get_players():
+			names[p.name.to_int()] = PlayerScript.name_for(p.name.to_int())
+		if reveal.get("saboteur", -1) != -1:
+			names[reveal.saboteur] = PlayerScript.name_for(reveal.saboteur)
+		Lineup.decorate(reveal, lineup, names)
 	_show_reveal.rpc(reveal)
 	_send_payouts(outcome, reveal)
 	_clear()
@@ -201,6 +242,7 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		# A level's own job bonus and full-pay length (Level.pacing(): the Grand Bank).
 		"job_bonus": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "job_bonus", Progression.JOB_BONUS),
 		"full_pay_time": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "full_pay_time", Progression.FULL_PAY_TIME),
+		"lineup": reveal.get("lineup", {}),  # the vote before the reveal (#376)
 	}
 
 
