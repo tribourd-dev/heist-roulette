@@ -339,5 +339,5 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Asset | Where | Size | Notes |
 |---|---|---|---|
 | `decal_spill` | The mop bucket's puddle (`slip_trip.gd _draw_spills`; today a flat translucent blue disc, which runs into the wall where the bucket stands against it) | 1.4 m across, 2.6 m once the bucket is knocked over | A decal that follows the floor and stops at walls: soapy grey water, a few bubbles, a wet sheen |
-| `sfx_slip` | A trip (`tripped` event; today the punch stagger's sounds) | ≤ 0.8 s | A squeak of a shoe, a flail, a thump |
+| `sfx_slip` | A trip (`tripped` event; today `prop_knock`) | ≤ 0.8 s | A squeak of a shoe, a flail, a thump |
 
