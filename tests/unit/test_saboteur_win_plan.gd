@@ -158,6 +158,7 @@ func test_leaving_with_the_job_done_is_a_crew_win() -> void:
 func test_leaving_with_the_score_line_in_cash_is_a_crew_win() -> void:
 	roles.saboteur = B
 	heist.raise_alarm("test")
+	heist.engine_left = 0.0  # the flooded engine has caught (loud balance)
 	heist.cash = heist.score_line()
 	_p(HOST).global_position = IN_ZONE
 	_p(A).global_position = IN_ZONE + Vector3(1, 0, 0)

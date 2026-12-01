@@ -7,7 +7,8 @@ extends CharacterBody3D
 ## Lost sight (#224): walks to where it last saw them and searches for
 ##   SEARCH_TIME seconds before going back to its route. Halfway to the alarm
 ##   (CALL_AT), it calls guards within CALL_RADIUS over to look too.
-## Alarm: chases the nearest free player and catches anyone it reaches.
+## Alarm: chases the nearest free player it can see at a jog (CHASE_SPEED) and
+##   catches anyone it reaches; seeing nobody, heads for the nearest at HUNT_SPEED.
 ## Assault (#226): police officers are guards with `police` set (built by
 ##   Police): alerted from the start, no patrol. During the assault every guard
 ##   chases only players it can see (_can_track: walls, smoke and open-door
@@ -22,7 +23,16 @@ extends CharacterBody3D
 const NetUtil := preload("res://scripts/net_util.gd")
 
 const WALK_SPEED := 2.2
-const CHASE_SPEED := 4.0  # a bit slower than a walking player, faster than one carrying loot
+## Chase speeds (loud balance, docs/DECISIONS.md 2026-11-30): with someone in
+## sight a guard or officer jogs at CHASE_SPEED, faster than a walk (4.5) and a
+## loot carrier (3.4) but well under a sprint (7.0). With nobody in sight (a
+## corner, a wall, smoke, past TRACK_RANGE) he drops to HUNT_SPEED, under a
+## walk: before the assault he still heads for the nearest player, during it he
+## hunts where he lost them. Patrols and searches are unchanged.
+const CHASE_SPEED := 5.4
+const HUNT_SPEED := 4.0
+## Seconds between a chasing guard's checks of whom he can see (pre-assault).
+const SIGHT_RECHECK := 0.15
 const VIEW_RANGE := 11.0
 ## A crouched player is seen from only this share of VIEW_RANGE (audit P1).
 const CROUCH_VIEW := 0.6
@@ -44,6 +54,10 @@ var police := false
 ## How far an officer or chasing guard keeps track of someone in the assault.
 const TRACK_RANGE := 18.0
 var _hunt_point = null  # Vector3 or null: the last place it saw someone (assault)
+## Host, the alarm before the assault (_chase): the nearest player he can see
+## (null = nobody), rechecked when _sight_left runs out.
+var _sight_target: Node3D = null
+var _sight_left := 0.0
 var _hunt_left := 0.0
 var _hunt_walk := 0.0
 var _sweep_i := 0  # which police entry it's sweeping towards
@@ -271,6 +285,8 @@ var _stuck_for := 0.0  # host: seconds patrolling without moving
 
 func reset() -> void:
 	_stuck_for = 0.0
+	_sight_target = null
+	_sight_left = 0.0
 	_skip_to = -1
 	down_left = 0.0
 	tied = false
@@ -832,7 +848,7 @@ func _assault_chase(delta: float) -> void:
 		if Storey.near(global_position, target.global_position, CATCH_RANGE):
 			heist.cuff(target.name.to_int())
 			return
-		_move_to(target.global_position, CHASE_SPEED, delta)
+		_move_to(target.global_position, chase_speed(true), delta)  # chosen because it can see them
 		return
 	if _last_seen != null:
 		_hunt_point = _last_seen
@@ -843,7 +859,7 @@ func _assault_chase(delta: float) -> void:
 		var point: Vector3 = _hunt_point
 		if _hunt_walk > 0.0 and _flat(global_position).distance_to(_flat(point)) > 1.0:
 			_hunt_walk -= delta
-			_move_to(point, CHASE_SPEED, delta)
+			_move_to(point, chase_speed(false), delta)  # lost them: hunting, not jogging
 			return
 		rotation.y += delta * 1.5  # looking around where it lost them
 		_hunt_left -= delta
@@ -892,20 +908,48 @@ func _hold_on_rail(delta: float, players: Array[Node3D]) -> void:
 		_face(seen.global_position, delta)
 
 
+## The alarm before the assault: he jogs after the nearest player he can see;
+## seeing nobody, he heads for the nearest one at HUNT_SPEED (he heard the
+## alarm, so he keeps coming, but slower than a walk). Who he can see is
+## rechecked every SIGHT_RECHECK s (a ray per player, nearest first).
 func _chase(delta: float, free_players: Array[Node3D]) -> void:
-	var target: Node3D = null
-	var best := INF
-	for p in free_players:
-		var d := global_position.distance_to(p.global_position)
-		if d < best:
-			best = d
-			target = p
+	_sight_left -= delta
+	if _sight_left <= 0.0 or not (_sight_target in free_players):
+		_sight_left = SIGHT_RECHECK
+		_sight_target = _nearest_seen(free_players)
+	var target: Node3D = _sight_target
+	var in_sight := target != null
+	if target == null:
+		var best := INF
+		for p in free_players:
+			var d := global_position.distance_to(p.global_position)
+			if d < best:
+				best = d
+				target = p
 	if target == null:
 		return
 	if Storey.near(global_position, target.global_position, CATCH_RANGE) and _can_track(target):
 		heist.cuff(target.name.to_int())  # in reach and nothing solid between (a vent's side, #259)
 		return
-	_move_to(target.global_position, CHASE_SPEED, delta)
+	_move_to(target.global_position, chase_speed(in_sight), delta)
+
+
+## The nearest of `players` he can track (_can_track), or null. Nearest first,
+## so usually one ray.
+func _nearest_seen(players: Array[Node3D]) -> Node3D:
+	var by_dist := players.duplicate()
+	by_dist.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return global_position.distance_squared_to(a.global_position) < global_position.distance_squared_to(b.global_position))
+	for p in by_dist:
+		if _can_track(p):
+			return p
+	return null
+
+
+## Pure: how fast a chasing guard moves: a jog with someone in sight, a
+## hunting walk (under a walk) without.
+static func chase_speed(in_sight: bool) -> float:
+	return CHASE_SPEED if in_sight else HUNT_SPEED
 
 
 func _move_to(goal: Vector3, speed: float, delta: float) -> void:

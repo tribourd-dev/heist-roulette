@@ -713,6 +713,11 @@ msgstr ""
 msgid "Consolation"
 msgstr ""
 
+#: scripts/gameplay/progression.gd
+#, c-format
+msgid "Consolation (over in %s s)"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Controller"
 msgstr ""
@@ -1617,6 +1622,11 @@ msgstr ""
 
 #: scripts/gameplay/progression.gd
 msgid "Heist finished"
+msgstr ""
+
+#: scripts/gameplay/progression.gd
+#, c-format
+msgid "Heist finished (over in %s s)"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -3016,6 +3026,10 @@ msgstr ""
 msgid "Quick hands"
 msgstr ""
 
+#: scripts/gameplay/progression.gd
+msgid "Quiet job: nobody heard a thing"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Quiet night."
 msgstr ""
@@ -3852,8 +3866,18 @@ msgstr ""
 msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
 msgstr ""
 
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "The driver flooded the engine! %d s — hold the street"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "The driver hit the panic button!"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "The driver panicked and flooded the engine! The van can leave in %d s"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -4712,6 +4736,14 @@ msgstr ""
 
 #: scripts/gameplay/progression.gd
 msgid "Your cut (left behind: half)"
+msgstr ""
+
+#: scripts/gameplay/progression.gd
+msgid "Your cut (short of the score)"
+msgstr ""
+
+#: scripts/gameplay/progression.gd
+msgid "Your cut (short of the score: a quarter)"
 msgstr ""
 
 #: scripts/gameplay/progression.gd

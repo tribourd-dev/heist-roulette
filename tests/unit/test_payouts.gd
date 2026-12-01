@@ -171,6 +171,7 @@ func test_payout_context_from_a_finished_heist() -> void:
 		n.name = str(id)
 		players.add_child(n)
 	heist.cash = 9000
+	heist.heist_seconds = 600.0  # a full-length heist: no pro rata (test_loud_balance.gd)
 	var ctx := Roles.payout_context(A, {"state": ESCAPED, "escaped_ids": PackedInt32Array([A, S])},
 		{"saboteur": S, "winner": "crew", "objectives": {A: "ghost"}, "completed": {A: true}}, heist)
 	assert_eq(ctx.crew_ids, [A, B])
@@ -179,7 +180,8 @@ func test_payout_context_from_a_finished_heist() -> void:
 	assert_true(ctx.objective_done)
 	assert_true(ctx.job_exists, "the bank has a job (#227)")
 	assert_false(ctx.job_done)
-	assert_eq(Progression.payout(A, ctx).total, 4500 / 2 + Objectives.get_def("ghost").payout + 500, "the job wasn't done: half the take")
+	# + the quiet job (no alarm rang): a quarter of the halved cut (loud balance)
+	assert_eq(Progression.payout(A, ctx).total, 4500 / 2 + 560 + Objectives.get_def("ghost").payout + 500, "the job wasn't done: half the take")
 
 
 # --- The job (#227) ---

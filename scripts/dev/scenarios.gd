@@ -14,12 +14,13 @@ const DEFS := {
 	"new_game": {"timeout": 20.0, "about": "Main menu -> Host game -> spawned at the van in staging"},  # i18n-ignore
 	"movement": {"timeout": 40.0, "about": "Walk, sprint, crouch and jump speeds through WASD/Shift/C/Space"},  # i18n-ignore
 	"bank_stealth": {"timeout": 170.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
-	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, smash the case by the back door, sprint the jewels to the van, escape, play again"},  # i18n-ignore
+	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, stash a pistol by the van, smash the case by the back door, sprint the jewels to the van, a warning shot while the flooded engine starts, escape short, play again"},  # i18n-ignore
 	"crowd_read": {"timeout": 60.0, "about": "Casing unmasked in the bank hall: looking at a customer reads their temperament"},  # i18n-ignore
 	"temperament_tells": {"timeout": 70.0, "about": "Bank casing (#276), layout 2 (one customer of each temperament): the four stand in a row in the hall; each idles in its own way (calm coffee or standing, nervous head shakes and glances, bold leaning, nosy peering and turning to watch the unmasked player)"},  # i18n-ignore
 	"npc_life": {"timeout": 150.0, "about": "Casing unmasked in the bank: NPC bodies animate, chat up a customer and the hall guard with E (speech bubbles, the guard stops), then wait for two NPCs to chat by themselves"},  # i18n-ignore
 	"level_soak": {"timeout": 160.0, "about": "Stability: the job board through every target four times; nodes, orphans and memory per cycle"},  # i18n-ignore
 	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
+	"bank_grab": {"timeout": 200.0, "about": "Bank smash-and-grab, solo, measured: break the office door (loud), a cash drawer, sprint to the van, try to leave; notes the time, the outcome and the payout (loud balance)"},  # i18n-ignore
 	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
 	"held_items": {"timeout": 180.0, "about": "Bank van rack: the generated tool models on the rack, then each tool taken in turn shows in the corner of the view (#262)"},  # i18n-ignore
 	"holdup_lines": {"timeout": 150.0, "about": "Bank: pistol from the van, aim down sights (RMB), pick hold-up lines with the wheel and number keys and say them with F; a crowd line; walk with me; then the taser aimed and fired with LMB (#267)"},  # i18n-ignore
@@ -65,6 +66,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _pause_settings(r)
 		"loud_fail":
 			await _loud_fail(r)
+		"bank_grab":
+			await _bank_grab(r)
 		"random_input":
 			await _random_input(r)
 		"heist_start_hud":
@@ -669,6 +672,18 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	var cut := await r.hold("interact", func() -> bool: return obstacles.gate.open, 6.0)
 	r.check("gate chain cut (hold E with bolt cutters)", true, cut)
 	await r.tap("drop")
+	# Loud balance: the alarm floods the van's engine (ENGINE_WARMUP) and the
+	# guards jog. A solo smash-and-grab plans for it: a pistol stashed by the
+	# van for a warning shot while the engine catches.
+	if not await take_tool(r, "pistol"):
+		return
+	var pistol: Node3D = null
+	for t in h.get_tools():
+		if t.tool_id == "pistol":
+			pistol = t
+	await r.walk_to(Vector3(1.6, 0, 4.6), [Vector3(1.6, 0, 3.6)], 0.4)
+	await r.tap("drop")
+	await r.wait(0.3)
 	# Every case is on camera (by design), so this run goes loud: the case by the
 	# back door, smashed (no tool), jewels in hand (light: full sprint), out.
 	var case_i := 1
@@ -703,14 +718,61 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	var secured := await r.wait_for(func() -> bool: return h.cash > 0, 3.0)
 	r.check("jewels secured at the van (cash > 0)", true, secured)
 	r.note("alarm: %s (%s)" % [h.is_alarm(), h.alarm_reason])
+	var pay := watch_payout(r)
+	# Loud balance: the alarm flooded the engine, so the van can't leave yet.
 	await r.aim_at(Vector3(0, 1.2, 7.5))
-	var escaped := await r.hold("interact", func() -> bool: return h.state == HeistScript.State.ESCAPED, 3.0)
-	# K10 (fixed in Phase 7): the van leaves 0.75 s after E during the alarm,
-	# so a chasing guard no longer reaches you while you hold it.
-	r.check("escaped in the van under pursuit (hold E)", true, escaped)
+	await r.frames(3)
+	var prompt: String = r.player().interact_prompt
+	r.check("the van waits for the flooded engine after the alarm", true,
+		h.engine_left > 0.0 and prompt.contains("flooded"))
+	# Standing at the van alone is a bust (they jog faster than a walk): grab
+	# the stashed pistol and fire a warning shot as they close, so they duck.
+	await r.aim_at(pistol.global_position)
+	var armed := await r.hold("interact", func() -> bool: return h.carried_tool(id) == "pistol", 2.0)
+	r.check("picked up the stashed pistol (hold E)", true, armed)
+	await r.wait_for(func() -> bool:
+		for g in h.get_guards():
+			if not g.is_out() and g.global_position.distance_to(r.player().global_position) < 9.0:
+				return true
+		return h.engine_left <= 0.0, 6.0)
+	var shots := [0]
+	var on_event := func(kind: String, _d: Dictionary) -> void:
+		if kind == "warning_shot":
+			shots[0] += 1
+	h.heist_event.connect(on_event)
+	if h.engine_left > 0.0 and not h.is_cuffed(id):
+		await r.aim_at(r.player().global_position + Vector3(0, 12, -2))  # at the sky
+		await r.hold("takedown", func() -> bool: return shots[0] > 0, 1.5)
+		r.check("a warning shot sends the chasing guards into cover", true, shots[0] > 0)
+	h.heist_event.disconnect(on_event)
+	await r.wait_for(func() -> bool: return h.engine_left <= 0.0 or h.is_cuffed(id), 6.0)
+	await r.aim_at(Vector3(0, 1.2, 7.5))
+	var escaped: bool = not h.is_cuffed(id) and await r.hold("interact",
+		func() -> bool: return h.state == HeistScript.State.ESCAPED, 2.5)
+	# K10 still holds in spirit: once the engine runs the van leaves 0.75 s
+	# after E, so you don't stand still under a guard's hand.
+	r.check("escaped in the van once the engine caught (hold E)", true, escaped)
+	r.note("heist over %.1f s after it started" % h.heist_seconds)
+	await r.wait_for(func() -> bool: return not pay.is_empty(), 3.0)
+	if not pay.is_empty():
+		var lines := PackedStringArray()
+		for l in pay[0].lines:
+			lines.append("%s %d" % [I18n.show(str(l[0])), int(l[1])])
+		r.note("payout: $%d, +%d XP: %s" % [pay[0].total, pay[0].xp, ", ".join(lines)])
+		# Out short of the score line, solo, in under two minutes: pocket money.
+		r.check("a lone smash-and-grab pays pocket money (short, quick)", "<1000", pay[0].total, pay[0].total < 1000)
 	await r.wait(1.0)
 	await r.shot("results")
 	await _play_again(r)
+
+
+## The payout this machine gets at the reveal, in a one-element array once it lands.
+static func watch_payout(r: ScenarioRunner) -> Array:
+	var got: Array = []
+	var roles := r.get_tree().get_first_node_in_group("roles")
+	if roles != null:
+		roles.payout_received.connect(func(s: Dictionary) -> void: got.append(s), CONNECT_ONE_SHOT)
+	return got
 
 
 ## Casing, unmasked: walk into the bank hall, look at a customer, and the prompt
@@ -1223,6 +1285,58 @@ static func _pause_settings(r: ScenarioRunner) -> void:
 	await r.wait(0.5)
 	r.release("move_up")
 	r.check("moving works after resume", true, me.global_position.distance_to(p0) > 1.0)
+
+
+## The bank's smash-and-grab, solo and unprepared (loud balance): break the
+## office door, grab a cash drawer, sprint to the van and hold E. A measurement:
+## it passes whether the van gets away or the guards make the catch, as long as
+## the heist ends, and notes how long it took, how and for how much.
+static func _bank_grab(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	var id := r.player().name.to_int()
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var pay := watch_payout(r)
+	var t0: float = h.heist_seconds
+	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
+	await wait_clear(r, TO_OFFICE_DOOR, 90.0)
+	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
+	await r.aim_at(Vector3(-8, 1.3, -10))
+	var broke := await r.hold("interact", func() -> bool: return h.office_door_open or h.is_cuffed(id), h.DOOR_BREAK_TIME + 3.0)
+	r.check("office door broken open (or caught trying)", true, broke)
+	var drawer: Node3D = null
+	for it in h.get_items():
+		if it.name == "Loot7":
+			drawer = it
+	var inside: Array = [Vector3(-8, 0, -11.5), Vector3(-7, 0, -13), Vector3(-6.8, 0, -15.4)]
+	if h.office_door_open and not h.is_cuffed(id):
+		await r.walk_to(inside[-1], inside.slice(0, -1), 0.35, 8.0, true)
+		await r.aim_at(drawer.global_position)
+		await r.hold("interact", func() -> bool: return h.carried_item(id) == drawer or h.is_cuffed(id), 3.0)
+	if h.carried_item(id) == drawer:
+		var out: Array = inside.duplicate()
+		out.reverse()
+		out.append_array([Vector3(-8, 0, -8.4), Vector3(-4.5, 0, -7.6), Vector3(-4.5, 0, -1.5), Vector3(0, 0, -1.5), Vector3(0, 0, 3)])
+		await r.walk_to(out[-1], out.slice(1, -1), 0.5, 20.0, true)
+		await r.aim_at(Vector3(0, 1.2, 7.5))
+		r.press("interact")
+		await r.walk_to(Vector3(0, 0, 5.4), [], 0.5, 4.0, true)
+		await r.wait_for(func() -> bool: return not h.is_active(), 8.0)
+		r.release("interact")
+	var ended := await r.wait_for(func() -> bool: return not h.is_active(), 150.0)
+	r.check("the heist ended (got away or caught)", true, ended)
+	r.note("outcome %s: %s, $%d secured, %.1f s from mask-up (engine %.1f s left)" % [
+		HeistScript.State.keys()[h.state], I18n.show(h.result_text).replace("\n", " / "), h.cash, h.heist_seconds - t0, h.engine_left])
+	await r.wait_for(func() -> bool: return not pay.is_empty(), 4.0)
+	r.check("a payout arrived", true, not pay.is_empty())
+	if not pay.is_empty():
+		var lines := PackedStringArray()
+		for l in pay[0].lines:
+			lines.append("%s %d" % [I18n.show(str(l[0])), int(l[1])])
+		r.note("payout: $%d, +%d XP: %s" % [pay[0].total, pay[0].xp, ", ".join(lines)])
 
 
 static func _loud_fail(r: ScenarioRunner) -> void:

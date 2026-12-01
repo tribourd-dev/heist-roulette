@@ -111,12 +111,26 @@ const MASK_TIME := 1.0
 ## rings (K10: a guard chasing at 4 m/s covered 8 m during a 2 s hold).
 const VAN_TIME := 2.0
 const VAN_ALARM_TIME := 0.75
+## Loud balance (docs/DECISIONS.md 2026-11-30): when the alarm rings on a real
+## target the getaway driver panics and floods the engine. The van can't leave
+## for this many seconds after the alarm; the 0.75 s hold stays (K10), so it's
+## a wait the crew can fight through, not a long hold under a guard's hand. A
+## smash-and-grab by the van waits it out with guards jogging in; an alarm
+## tripped deep inside costs nothing extra (it's over by the time you're out).
+const ENGINE_WARMUP := 5.0
 const TRESPASS_RATE := 0.5
 const SNOOPING_ALARM_TEXT := "A guard caught someone snooping!"
 ## Security tapes (#203): players whose face a camera recorded while unmasked. Synced.
 var taped_ids := PackedInt32Array()
 var escaped_ids := PackedInt32Array()
 var alarm_reason := ""
+## Seconds until the flooded engine starts (ENGINE_WARMUP after the alarm). Synced.
+var engine_left := 0.0
+## Host: did the alarm ever ring this heist? (The quiet-job bonus, Progression.)
+var alarm_rang := false
+## Host: seconds since the heist started (CASING onwards), for Progression's
+## short-heist scaling of the flat rewards.
+var heist_seconds := 0.0
 var result_text := ""
 
 ## Set by game.gd: the node holding one Player per peer (named by peer id).
@@ -191,7 +205,7 @@ func _ready() -> void:
 	add_child(_move_watch)
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
 	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:assault_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
-		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text"])
+		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text", ".:engine_left"])
 	_build_shared()
 	_load_level(level_id)
 
@@ -250,6 +264,20 @@ func score_line() -> int:
 ## Does the haul count? The job done, or the score line's worth secured.
 func haul_ok() -> bool:
 	return score_line() <= 0 or job_done() or cash >= score_line()
+
+
+## Does an alarm ringing now flood the van's engine (ENGINE_WARMUP)? On a real
+## target, unless the crew already has the score and someone is in the green
+## zone: they're leaving, and an alarm (a late spot, the saboteur's shot) as
+## they climb in shouldn't strand an honest getaway.
+func floods_engine() -> bool:
+	if not real_heist():
+		return false
+	if haul_ok():
+		for p in get_free_players():
+			if in_van_zone(p.global_position):
+				return false
+	return true
 
 
 ## The saboteur's levers once the alarm rings (saboteur_levers.gd).
@@ -349,6 +377,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append_array(_job.banner_lines())  # the job is off (#227)
 	if _levers != null:
 		out.append_array(_levers.banner_lines())  # a stalled van, a tip (saboteur levers)
+	if engine_left > 0.0 and is_active():
+		out.append(tr("The driver panicked and flooded the engine! The van can leave in %d s") % ceili(engine_left))
 	return out
 
 
@@ -733,6 +763,9 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if _levers != null and _levers.stalled():  # the saboteur pulled a spark plug
 			return {"prompt": tr("The engine's stalled! %d s (or kick it at the hood)") % ceili(_levers.stall_left),
 				"time": 0.0, "info_only": true}
+		if engine_left > 0.0:  # the alarm made the driver flood it (loud balance)
+			return {"prompt": tr("The driver flooded the engine! %d s — hold the street") % ceili(engine_left),
+				"time": 0.0, "info_only": true}
 		# The alarm is ringing: the driver has the engine running (K10). The
 		# prompt says who's aboard, so a quick exit doesn't strand anyone.
 		var free := get_free_players()
@@ -1059,6 +1092,8 @@ func raise_alarm(reason: String, by := 0) -> void:
 	state = State.ALARM
 	time_left = alarm_police_time()
 	alarm_reason = reason
+	alarm_rang = true
+	engine_left = ENGINE_WARMUP if floods_engine() else 0.0  # the driver floods the engine
 	print("[heist] ALARM: ", reason)
 	heist_event.emit("alarm_raised", {"by": by})
 
@@ -1070,6 +1105,7 @@ func cancel_alarm() -> void:
 		return
 	state = State.CASING
 	alarm_reason = ""
+	engine_left = 0.0  # alarm_rang stays: an alarm called off was still an alarm
 	time_left = police_time()
 	cuffed_ids = PackedInt32Array()
 	for g in _guards:
@@ -1265,6 +1301,9 @@ func reset_state() -> void:
 	effects = []
 	alarm_reason = ""
 	result_text = ""
+	engine_left = 0.0
+	alarm_rang = false
+	heist_seconds = 0.0
 	_secured_count = 0
 	if _job:
 		_job.reset()  # first: a frisked card's home goes back under the floor (#227)
@@ -1342,6 +1381,8 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server() or not is_active():
 		return
 	_step_effects(delta)
+	heist_seconds += delta
+	engine_left = maxf(0.0, engine_left - delta)
 
 	if state == State.ALARM:
 		time_left = maxf(0.0, time_left - delta)
@@ -1381,6 +1422,7 @@ func _physics_process(delta: float) -> void:
 func _start_assault() -> void:
 	state = State.ASSAULT
 	time_left = 0.0
+	engine_left = 0.0  # it's had the whole police timer to start
 	assault_left = float(Difficulty.value(difficulty, "assault"))
 	print("[heist] ASSAULT: the police are storming the building (%d s)" % int(assault_left))
 	heist_event.emit("assault_started", {})
