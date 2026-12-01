@@ -195,6 +195,18 @@ func test_bonk_and_whiff_captions() -> void:
 	assert_eq(Vfx.caption_for("sparks"), "")
 
 
+func test_stars_wait_for_the_sync_and_leave_a_tied_guard_who_woke() -> void:
+	var g: Node3D = heist._guards[1]
+	vfx.spawn("stars", g.global_position, "guard:" + g.name)  # the stars beat the down_left sync here
+	await wait_process_frames(3)
+	assert_not_null(g.get_node_or_null("KoStars"), "a short grace before checking")
+	g.knock_out(5.0)
+	g.set_tied(true)
+	g.down_left = 0.0  # woke up, still tied
+	await wait_seconds(KoStars.GRACE + 0.2)
+	assert_null(g.get_node_or_null("KoStars"), "awake (if tied): no stars")
+
+
 func test_stars_on_a_knocked_out_npc_go_when_they_wake() -> void:
 	var g: Node3D = heist._guards[0]
 	g.knock_out(0.2)
@@ -202,5 +214,5 @@ func test_stars_on_a_knocked_out_npc_go_when_they_wake() -> void:
 	assert_not_null(g.get_node_or_null("KoStars"), "stars over the head")
 	g.down_left = 0.0
 	g.knock_out(0.0)
-	await wait_process_frames(3)
+	await wait_seconds(KoStars.GRACE + 0.2)
 	assert_null(g.get_node_or_null("KoStars"), "awake: gone")

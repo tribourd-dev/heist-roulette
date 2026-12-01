@@ -14,6 +14,7 @@ var toon: ToonBody
 var _look_key := ""
 var _last_pos := Vector3.INF
 var _speed := 0.0
+var _vy := 0.0  # smoothed vertical speed (a remote copy never knows is_on_floor())
 
 
 ## Adds a cartoon body to a remote `player` copy. Returns it (or null for our own).
@@ -45,6 +46,11 @@ func _hide_capsule() -> void:
 			node.set_meta("crew_body_hidden", true)  # player.gd keeps them hidden
 
 
+## Rising or falling fast enough to be a jump or a fall (not a ramp walk).
+func airborne() -> bool:
+	return absf(_vy) > 1.5
+
+
 func _process(delta: float) -> void:
 	if player == null or not player.has_method("body_state"):
 		return
@@ -53,8 +59,10 @@ func _process(delta: float) -> void:
 	if _last_pos != Vector3.INF and delta > 0.0:
 		var flat := Vector2(pos.x - _last_pos.x, pos.z - _last_pos.z).length() / delta
 		_speed = lerpf(_speed, flat, clampf(delta * 8.0, 0.0, 1.0))
+		_vy = lerpf(_vy, (pos.y - _last_pos.y) / delta, clampf(delta * 12.0, 0.0, 1.0))
 	_last_pos = pos
 	s["speed"] = _speed
+	s["airborne"] = airborne()
 	if toon.built:
 		var key := str(s.get("outfit_look", {})) + str(s.get("mask_look", {}))
 		if key != _look_key:

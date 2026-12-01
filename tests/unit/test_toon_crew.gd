@@ -149,3 +149,17 @@ func test_a_real_remote_player_gets_the_cartoon_body() -> void:
 	var b := p.get_node_or_null("ToonCrew") as ToonCrew
 	assert_not_null(b, "remote copies get a cartoon body")
 	assert_null(p.get_node_or_null("CrewBody"), "no mannequin any more")
+
+
+func test_airborne_comes_from_the_copy_moving_up_or_down() -> void:
+	var p := _fake()
+	add_child_autofree(p)
+	var b := ToonCrew.attach(p, true)
+	await wait_process_frames(2)
+	for i in 10:
+		await wait_process_frames(1)
+	assert_false(b.airborne(), "standing still: on the floor (a remote copy never calls move_and_slide)")
+	for i in 10:
+		p.global_position.y += 0.08
+		await wait_process_frames(1)
+	assert_true(b.airborne(), "rising: a jump")

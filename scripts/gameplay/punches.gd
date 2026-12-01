@@ -9,8 +9,9 @@ extends Node
 ##   briefly down, the taser's pattern.
 ## - A crewmate staggers (CREW_STAGGER: can't act, walks, drops what they carry,
 ##   whatever they were doing ends, a grab they had breaks). A second hit within
-##   COMBO_WINDOW knocks them out for CREW_KO; once up, KO_IMMUNITY seconds of
-##   staggers only. Nobody can keep a teammate down.
+##   COMBO_WINDOW knocks them out for CREW_KO. Once a stagger wears off, crew
+##   punches do nothing for STAGGER_GAP; once up from a knock-out, for
+##   KO_IMMUNITY. Nobody can keep a teammate down.
 ## - The punch lands WINDUP after the request (a step back dodges it), on the
 ##   first thing within REACH of the aim, in plain sight. One per COOLDOWN.
 ## - Only free, masked players with empty hands punch. Nobody hits someone who's
@@ -30,6 +31,9 @@ const KO_IMMUNITY := 6.0
 const ALARM_STAGGER := 1.5
 const OFFICER_STAGGER := 1.0
 const CREW_NOISE := 4.0
+## After a stagger wears off, crew punches do nothing this long, and after a
+## knock-out KO_IMMUNITY: a griefer can't keep a teammate down (review fix).
+const STAGGER_GAP := 1.0
 
 var heist: Node
 
@@ -102,7 +106,9 @@ static func resolve(kind: String, alarmed: bool, officer: bool, hits_recent: int
 			return {"result": "ko", "seconds": Takedowns.OUT_TIME}
 		"civilian":
 			return {"result": "ko", "seconds": Takedowns.OUT_TIME}
-	if hits_recent >= 1 and not immune:
+	if immune:
+		return {"result": "none", "seconds": 0.0}
+	if hits_recent >= 1:
 		return {"result": "ko", "seconds": CREW_KO}
 	return {"result": "stagger", "seconds": CREW_STAGGER}
 
@@ -142,7 +148,9 @@ func can_punch(peer: int) -> bool:
 	if heist.get_player(peer) == null or not heist.can_act(peer) or heist.carried_item(peer) != null:
 		return false
 	var hs = heist.get_hostages()
-	if hs != null and hs.dragging(peer) != "":
+	if hs != null and (hs.dragging(peer) != "" or str(hs.actions.get(peer, [""])[0]) == "grab_civ"):
+		return false  # dragging, or a hand on a hostage
+	if heist.has_method("pushing_truck") and heist.pushing_truck(peer):
 		return false
 	var r := get_tree().get_first_node_in_group("restraints")
 	return r == null or not peer in r.held_by.values()
@@ -196,7 +204,10 @@ func _count_down(table: Dictionary, ko: bool, delta: float) -> void:
 		d.erase(k)
 		if ko:
 			_immune[k] = KO_IMMUNITY
+			_last_hit.erase(k)  # a fresh start: the next hit is a stagger
 			print("[punch] %d is up again" % k)
+		elif not knocked_out.has(k):
+			_immune[k] = STAGGER_GAP
 	if ko:
 		knocked_out = d
 	else:
@@ -217,7 +228,8 @@ func _land(peer: int, aim: Vector3) -> void:
 			var victim: int = t.id
 			var recent := 1 if _last_hit.has(victim) and _clock - float(_last_hit[victim]) <= COMBO_WINDOW else 0
 			r = resolve("crew", false, false, recent, _immune.has(victim))
-			_hit_crew(peer, victim, r)
+			if r.result != "none":
+				_hit_crew(peer, victim, r)
 		"guard":
 			r = resolve("guard", heist.is_alarm(), heist.has_method("is_officer") and heist.is_officer(t.node), 0, false)
 			_hit_npc(peer, t, r)
@@ -267,6 +279,9 @@ func interrupt(peer: int) -> void:
 	var hs = heist.get_hostages()
 	if hs != null:
 		hs._end(peer)
+	var truck = HandTruck.of_peer(heist.level, peer) if heist.get("level") != null else null
+	if truck != null:
+		truck.let_go("punched")
 	for n in [heist.get_takedowns(), heist.get_weapons() if heist.has_method("get_weapons") else null]:
 		if n != null and n._active.has(peer):
 			n._active.erase(peer)
@@ -318,10 +333,10 @@ func _candidates(peer: int) -> Array:
 			continue
 		out.append({"kind": "crew", "target": "player:%d" % id, "node": p, "id": id})
 	for g in heist.get_guards():
-		if is_instance_valid(g) and not g.is_out():
+		if is_instance_valid(g) and not g.is_out() and not g.get("surrendered"):
 			out.append({"kind": "guard", "target": "guard:" + g.name, "node": g})
 	for c: Civilian in heist.get_civilians():
-		if is_instance_valid(c) and not (c.is_out() or c.is_restrained() or c.inert or c.cstate == Civilian.CState.PANIC):
+		if is_instance_valid(c) and not (c.is_out() or c.is_restrained() or c.inert or c.surrendered or c.cstate == Civilian.CState.PANIC):
 			out.append({"kind": "civilian", "target": "civ:" + c.name, "node": c})
 	return out
 

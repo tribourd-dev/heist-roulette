@@ -13,7 +13,7 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 | Localisation | `python3 tools/i18n/extract.py --check` | Player-facing text is translatable, and `locale/` is current |
 | Unit tests | `tools/test.sh` | GUT, `tests/unit/` (146 files, about 700 tests), headless |
 | Smoke | `tools/smoke_test.sh` | A headless host and a bot client connect and sync (logs in `.smoke/`) |
-| Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host; after Play again on a new layout, a client's guards keep moving; a client's ping reaches everyone; a client plays the skill beats (`skill_beats`) against a `--dev-beats-host` host under 150 ms lag; a client punches the host under 150 ms lag (stagger, knock-out, up again; F) |
+| Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host; after Play again on a new layout, a client's guards keep moving; a client's ping reaches everyone; a client plays the skill beats (`skill_beats`) against a `--dev-beats-host` host under 150 ms lag; the host punches a client under 150 ms lag (stagger, knock-out, up again, all seen on the client; F) |
 | Playtest (quick) | `tools/playtest.sh new_game movement pause_settings` | The menu, movement speeds and the pause menu through real input |
 
 Voice (not in `check.sh`): `tools/voice_check.sh` runs host, player and a mid-heist spectator over ENet with `--voice-test` (a test tone instead of the microphone) and checks who hears whom, 3D playback and the latency log. It can't judge Steam Voice itself: real latency and clarity need two machines on Steam (protocol below).

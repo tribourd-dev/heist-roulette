@@ -75,7 +75,7 @@ func test_resolve_table() -> void:
 	assert_eq(Punches.resolve("civilian", false, false, 0, false), {"result": "ko", "seconds": Takedowns.OUT_TIME})
 	assert_eq(Punches.resolve("crew", false, false, 0, false), {"result": "stagger", "seconds": Punches.CREW_STAGGER})
 	assert_eq(Punches.resolve("crew", false, false, 1, false), {"result": "ko", "seconds": Punches.CREW_KO})
-	assert_eq(Punches.resolve("crew", false, false, 1, true), {"result": "stagger", "seconds": Punches.CREW_STAGGER}, "immune")
+	assert_eq(Punches.resolve("crew", false, false, 1, true), {"result": "none", "seconds": 0.0}, "immune: nothing")
 
 
 func test_a_guard_is_knocked_out_loudly() -> void:
@@ -162,7 +162,8 @@ func test_ko_immunity_after_waking() -> void:
 	for i in 3:  # chain-punching right after they get up
 		_step(Punches.COOLDOWN + 0.05)
 		_punch_at(other)
-		assert_false(pn.is_knocked_out(B), "immune for 6 s: a stagger at most")
+		assert_false(pn.is_knocked_out(B), "immune for 6 s")
+		assert_false(pn.is_staggered(B), "not even a stagger")
 
 
 func test_no_hits_on_downed_targets() -> void:
@@ -238,3 +239,38 @@ func test_can_act_false_while_staggered_or_ko() -> void:
 	assert_false(heist.can_act(B))
 	pn.knocked_out = {}
 	assert_true(heist.can_act(B))
+
+
+func test_chain_punching_cant_keep_a_teammate_down() -> void:
+	# A griefer punching every cooldown for 20 s: the victim still gets to act a fair share.
+	var free_time := 0.0
+	var t := 0.0
+	var next := 0.0
+	while t < 20.0:
+		if t >= next:
+			other.global_position = me.global_position + Vector3(0, 0, -1.2)
+			pn.punch(_id(), Vector3.FORWARD)
+			next = t + Punches.COOLDOWN + 0.01
+		pn._host_step(0.05)
+		if heist.can_act(B):
+			free_time += 0.05
+		t += 0.05
+	assert_gt(free_time / 20.0, 0.4, "free %.0f%% of the time" % (free_time / 20.0 * 100.0))
+
+
+func test_a_held_up_guard_isnt_punched() -> void:
+	heist.raise_alarm("test")
+	guard.surrendered = true
+	_punch_at(guard)
+	assert_true(guard.surrendered, "hands up stays hands up")
+	assert_false(guard.is_down())
+
+
+func test_holding_a_hostage_means_full_hands() -> void:
+	var hs: Hostages = heist.get_hostages()
+	civ.global_position = me.global_position + Vector3(1, 0, 0)
+	hs._start(_id(), "grab_civ:" + civ.name)
+	for i in 10:
+		hs._host_step(0.1)
+	assert_eq(civ.cstate, Civilian.CState.HELD)
+	assert_false(pn.can_punch(_id()), "a hand on the hostage")

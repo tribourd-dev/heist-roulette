@@ -442,6 +442,8 @@ var _punching_left := 0.0
 var punch_hint := false
 var _right_next := true  # punches alternate mitts
 var _punch_queued := false  # LMB / RT pressed since the last physics step
+var _punch_cd := 0.0  # our copy of the host's punch cooldown
+var _was_knocked := false
 
 
 ## Pure (#332): may a player punch? Empty hands (no bag, tool, drag or grab),
@@ -461,7 +463,9 @@ func _hands_empty() -> bool:
 	if _heist == null or _heist.carried_item(id) != null:
 		return false
 	var hs = _heist.get_hostages() if _heist.has_method("get_hostages") else null
-	if hs != null and hs.dragging(id) != "":
+	if hs != null and (hs.dragging(id) != "" or str(hs.actions.get(id, [""])[0]) == "grab_civ"):
+		return false
+	if _heist.has_method("pushing_truck") and _heist.pushing_truck(id):
 		return false
 	return _restraints == null or not id in _restraints.held_by.values()
 
@@ -472,8 +476,9 @@ func _try_punch(pressed: bool) -> bool:
 	if not pressed or _heist == null or not _heist.has_method("get_punches") or _heist.get_punches() == null:
 		return false
 	var id := name.to_int()
-	if not can_punch(_hands_empty(), _weapon_in_hand(), _heist.can_act(id), not _heist.is_unmasked(id)):
+	if _punch_cd > 0.0 or not can_punch(_hands_empty(), _weapon_in_hand(), _heist.can_act(id), not _heist.is_unmasked(id)):
 		return false
+	_punch_cd = Punches.COOLDOWN  # no swing the host would drop
 	_punching_left = ToonBody.PUNCH_TIME
 	var hands = _held_view.hands if _held_view != null else null
 	if hands != null and hands.has_method("punch"):
@@ -652,7 +657,7 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
-	if event.is_action_pressed("fire") and not event.is_echo():
+	if event.is_action_pressed("fire") and not event.is_echo() and _mouse_captured():
 		_punch_queued = true  # a click between two physics steps still counts (#332)
 	if event is InputEventMouseMotion and _mouse_captured():
 		_look(Settings.look_delta(event.relative, Settings.get_value("mouse_sensitivity"), Settings.get_value("invert_y")))
@@ -722,8 +727,9 @@ func _physics_process(delta: float) -> void:
 	var waddle := mouse_captured and may_move and caught and not (held or tied or nabbed)
 
 	var input := Vector2.ZERO
-	if controls_active or waddle:
-		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if controls_active or waddle or (knocked and mouse_captured):  # knocked out (#332): you can still look around
+		if controls_active or waddle:
+			input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		if stick != Vector2.ZERO:
 			_look(Settings.stick_look(stick, Settings.get_value("stick_sensitivity"), Settings.get_value("invert_y"), delta))
@@ -815,7 +821,11 @@ func _physics_process(delta: float) -> void:
 	_publish()
 
 	_punching_left = maxf(0.0, _punching_left - delta)
+	_punch_cd = maxf(0.0, _punch_cd - delta)
 	_ko_tilt(delta, knocked)
+	if knocked != _was_knocked:
+		_was_knocked = knocked
+		print("[punch] me: %s" % ("knocked out" if knocked else "up again"))  # seen on this peer, not just the host
 	if staggered or knocked:
 		_punch_queued = false
 		_update_interaction(delta, false)

@@ -8,6 +8,8 @@ const COUNT := 5
 const RADIUS := 0.28
 const HEIGHT := 0.55  # out cold means lying down: over the head on the floor
 const SPIN := 3.5  # radians per second
+## Seconds before checking they're still down: the stars can beat the sync.
+const GRACE := 0.5
 
 var npc: Node3D
 var _t := 0.0
@@ -31,10 +33,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if npc == null or not is_instance_valid(npc) or not npc.is_out():
+	_t += delta
+	if npc == null or not is_instance_valid(npc):
 		queue_free()
 		return
-	_t += delta
+	var down: bool = npc.is_down() if npc.has_method("is_down") else npc.is_out()  # tied but awake: no stars
+	if _t > GRACE and not down:
+		queue_free()
+		return
 	var head := HEIGHT
 	for i in get_child_count():
 		var a := _t * SPIN + TAU * i / COUNT
