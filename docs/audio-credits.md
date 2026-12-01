@@ -129,6 +129,10 @@ Same model and settings; played by `scripts/audio/loops.gd`. **Processing** (`pr
 | `assets/audio/shared/amb_room_marina.ogg` | Marina at night ambience, gentle water lapping against boat hulls, ropes creaking, soft wind and a distant halyard clinking on a mast, constant. Length: 22 seconds | 651 | 15 s |
 | `assets/audio/shared/amb_room_training.ogg` | Empty warehouse room tone, soft wind against metal walls, a faint fluorescent light buzz, reverberant, calm constant ambience. Length: 22 seconds | 641 | 15 s |
 
+## NPC talk barks (#383)
+
+`assets/audio/shared/talk_<voice>_<bark>.ogg`: 60 clips, five instant reactions ("Hm?", "Yes?", "Hey!", "Careful!", "Excuse me!") in each of the 12 Kokoro voices NPCs speak with (`TalkVoices`). Synthesised with Kokoro-82M (Apache-2.0, hexgrad) through best-tts-godot @ 47dee58 (Apache-2.0) by `tools/render_talk_barks.sh`, loudness-normalised to about −18 LUFS with ffmpeg. No restriction on synthesised audio (`THIRD_PARTY_NOTICES.md`). Placeholder-quality: re-render after the final voice picks.
+
 ## Naming
 
 - Heist event sounds: `assets/audio/shared/sfx_<sound>.ogg` (or `.wav`), where `<sound>` is the id in `Sfx.EVENTS`. Dropping a file with that name in replaces the placeholder; no code change needed.
