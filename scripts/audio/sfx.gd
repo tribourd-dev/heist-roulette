@@ -114,6 +114,7 @@ const EVENTS := {
 	"safe_opened_by_keyholder": {"sound": "safe_open", "at": "by"},
 	"smoke_used": {"sound": "smoke_hiss", "at": "by"},
 	"takedown": {"sound": "takedown_thud", "at": "by"},
+	"push_bar_opened": {"sound": "door_unlock", "at": "by"},  # a shortcut opened from inside (Grand Bank, #351)
 	"punched": {"sound": "", "at": "by"},  # #332: by result, see punch_entry()
 	"hire_changed": {"sound": "", "at": ""},  # #280: the sign's own click is enough
 	"demand_made": {"sound": "phone_ring", "at": ""},

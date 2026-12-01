@@ -810,6 +810,17 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
   - The cover rule and the bolt-hole rule hold (a test samples the main routes).
   - `--dev-walk-run` prints the shortest van-to-vault path as 125–145 m and each approach's time.
 - **Verify:** `--dev-route-run --level=grand_bank` on seeds 0, 1, 2 and 7 prints `12/12 ways in clear`; six windowed screenshots, one per storey.
+- **Result (2026-12-01, #351):** built; `12/12 ways in clear` on seeds 0, 1, 2 and 7; the shortest van-to-vault walk is **124.9 m** (27.8 s), inside the owner's 115–145 m. Measurements are in `docs/PERFORMANCE.md`, "Grand Bank stage 1". What stage 1 changed in the plan, and what it leaves for later:
+  - **The vault stair turned round** again: its top is at the west end of the vault lobby (−6, B1, −45) and it goes down eastwards to (0, B2, −45). From the day gate you now cross the lobby first. That alone moved the shortest walk from 114.8 m to 124.9 m.
+  - **The secretary-to-president door is at x 13, not 16:** at 16 it opened straight onto the railing of the president's stair.
+  - **The president's stair** runs along x inside its own small lobby (PST, x 14..22, z −12..−9) carved from the private banking lounge; its foot door opens from the stair side only. The east corridor's door into the lounge was dropped (it would have led into that lobby).
+  - **The bridge** has 2 m openings at both ends (stage 0 had walled it off from the gallery), and the cold store a door from the stores.
+  - **The tunnel's stairs** are two flights with a landing under the pavement (B2 → B1 → the kiosk at (−21, 2)); a single 12 m flight had no headroom under the cellar.
+  - **The janitor's vent to the cash office is not built:** a floor duct would cut the core corridor in two. Stage 2 decides it (an overhead duct with a ladder, or a different room). The laundry vent and the cart hatch's crawl are built.
+  - **Gates are placeholders** built from existing obstacles: a chained gate where the spec has lockpicks or a chain, a keycard door where it has a card, the roll-up door, hatches, the drill's thin wall, skylight glass for windows and terrace doors, and a new push-bar door for the shortcuts that open from inside. Every door in the outer walls is public or gated (a test). The staff line inside (layer 1) and the vault's layers (2–6) are still open gaps: stage 2.
+  - **Ladders** are climb volumes (`Ladder`): W up, S down at 2 m/s, hands free of loot (a tool rides in a pocket), only when facing the rungs. The dumbwaiter and the mail chute are shells; stage 2 makes them carry bags. The hoist's doors have a chained placeholder until its platform exists.
+  - **`--start-at=X,Z,K`** wasn't added: the existing `--start-at=X,Y,Z` takes the floor height (Y = 3.7 × K).
+  - **Not tested yet:** the cover rule and the bolt-hole rule (they need guards: stage 3).
 
 ### Stage 2: the vault layers, the loot and the job
 
