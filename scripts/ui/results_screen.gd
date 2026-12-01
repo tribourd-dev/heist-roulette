@@ -98,6 +98,7 @@ var _payout := {}
 
 
 func _ready() -> void:
+	add_to_group("results_screen")  # Achievements tells it what was unlocked (#277)
 	add_to_group("results_screen")  # the tutorial talks on the panel (set_note)
 	color = Color(0, 0, 0, 0.82)  # a solid enough backing to read over any scene
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -251,10 +252,32 @@ func set_payout(summary: Dictionary) -> void:
 	_payout = summary
 
 
+var _unlocks := PackedStringArray()
+
+
+## Achievements (#277): what this heist unlocked or completed, under the payout.
+func set_unlocks(lines: PackedStringArray) -> void:
+	_unlocks = lines
+
+
+## Pure (#277): the lines for new achievements and completed challenges, or none.
+static func format_unlocks(achievement_ids: Array[String], challenge_ids: Array[String]) -> PackedStringArray:
+	var out := PackedStringArray()
+	if achievement_ids.is_empty() and challenge_ids.is_empty():
+		return out
+	out.append(I18n.t("UNLOCKED"))
+	for id in achievement_ids:
+		out.append(I18n.t("Achievement: %s") % I18n.t(Achievements.LIST.get(id, [id, ""])[0]))
+	for id in challenge_ids:
+		out.append(Challenges.done_line(id))
+	return out
+
+
 ## Back to a fresh heist: forget the last reveal and payout.
 func clear_reveal() -> void:
 	_reveal = {}
 	_payout = {}
+	_unlocks = PackedStringArray()
 	_set_reel(PackedStringArray())
 
 
@@ -274,6 +297,8 @@ func update_body(result_text: String, players: Array) -> void:
 	if not _payout.is_empty():
 		body = "\n".join(crew)
 		side = outcome + "\n\n" + "\n".join(format_payout(_payout))
+		if not _unlocks.is_empty():
+			side += "\n\n" + "\n".join(_unlocks)
 	if body == _body.text and side == _side.text:
 		return  # called every frame while shown: lay out only on a change
 	_body.text = body

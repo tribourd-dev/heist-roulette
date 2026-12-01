@@ -153,6 +153,8 @@ static func facts_for(peer: int, counts: Dictionary, shared: Dictionary) -> Dict
 		"bags_secured": int(c.get("bags_secured", 0)), "took_bag": c.get("took_bag", false),
 		"freed": c.get("freed", false), "tied": int(c.get("tied", 0)),
 		"drilled": c.get("drilled", false), "cameras_off": c.get("cameras_off", false),
+		"takedowns": int(c.get("takedowns", 0)), "punch_kos": int(c.get("punch_kos", 0)),
+		"released": int(c.get("released", 0)),
 	}
 	f.merge(shared)
 	return f
@@ -168,6 +170,12 @@ static func count_event(counts: Dictionary, kind: String, data: Dictionary) -> v
 		"vault_cracked", "safe_drilled", "wall_drilled": _flag(counts, by, "drilled")
 		"cameras_disabled": _flag(counts, by, "cameras_off")
 		"freed": _flag(counts, int(data.get("id", 0)), "freed")
+		# Weekly challenges (#277).
+		"takedown": _bump(counts, by, "takedowns")
+		"punched":
+			if data.get("result", "") == "ko":
+				_bump(counts, by, "punch_kos")
+		"hostage_released": _bump(counts, by, "released")
 
 
 static func _bump(counts: Dictionary, peer: int, key: String) -> void:
@@ -258,15 +266,34 @@ func _try_evaluate() -> void:
 	f["objective_type"] = "" if def.is_empty() else ("loyal" if def.type == Objectives.Type.LOYAL else "chaos")
 	_facts = {}
 	_summary = {}
-	unlock_all(earned(f))
+	var got := unlock_all(earned(f))
+	var done := complete_challenges(f)
+	var lines := ResultsScreen.format_unlocks(got, done)
+	if not lines.is_empty():
+		get_tree().call_group("results_screen", "set_unlocks", lines)  # the results screen says so (#277)
+
+
+## This peer, at the end of a heist (#277): this week's challenges `f` met that
+## weren't done yet are recorded and paid. Returns their ids.
+func complete_challenges(f: Dictionary) -> Array[String]:
+	var week := Challenges.this_week()
+	var active := Challenges.active_for(week, Network.dev_challenge)
+	var new_ids := Challenges.newly_done(f, active, Profile.challenges_done_in(Profile.data, week))
+	for id in new_ids:
+		if Profile.record_challenge(Profile.data, id, week):
+			print("[challenges] completed %s" % id)
+	if not new_ids.is_empty():
+		Profile.save_profile()
+		Profile.changed.emit()
+	return new_ids
 
 
 func _check_profile_only() -> void:
 	unlock_all(from_profile(Profile.data.get("owned", []).size(), Profile.rank()))
 
 
-## Save and unlock any of `ids` not already unlocked.
-func unlock_all(ids: Array[String]) -> void:
+## Save and unlock any of `ids` not already unlocked. Returns the new ones.
+func unlock_all(ids: Array[String]) -> Array[String]:
 	var have: Array = Profile.data.get_or_add("achievements", [])
 	var new_ids: Array[String] = []
 	for id in ids:
@@ -274,10 +301,11 @@ func unlock_all(ids: Array[String]) -> void:
 			have.append(id)
 			new_ids.append(id)
 	if new_ids.is_empty():
-		return
+		return new_ids
 	Profile.save_profile()
 	if Network.dev_log_positions:
 		for id in new_ids:
 			print("[achievements] unlocked ", id)
 	# The whole list, so ones earned while Steam was off catch up too.
 	SteamService.sync_achievements(have)
+	return new_ids

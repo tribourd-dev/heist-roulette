@@ -13,7 +13,7 @@ extends Node
 
 signal changed
 
-const VERSION := 1
+const VERSION := 2  # v2 (#277): weekly challenges
 const DEFAULT_PATH := "user://profile.json"
 ## Cosmetics every new profile owns and wears (progression spec, launch tree).
 const STARTERS: Array[String] = ["mask_plain", "outfit_charcoal", "outfit_navy", "van_white"]
@@ -48,6 +48,7 @@ static func fresh() -> Dictionary:
 		"tutorial_prompted": false,
 		"tutorial_done": 0,
 		"advanced_done": false,  # Advanced training (#232)
+		"challenges": {"week": -1, "done": []},  # weekly challenges (#277): this week's done ids
 	}
 
 
@@ -83,9 +84,37 @@ static func migrate(d: Dictionary) -> Dictionary:
 	for id in STARTERS:
 		if not id in out.owned:
 			out.owned.append(id)
+	# v2 (#277): weekly challenges. Missing or the wrong shape: none done yet.
+	var ch = out.get("challenges")
+	if typeof(ch) != TYPE_DICTIONARY or not (typeof(ch.get("week")) in [TYPE_INT, TYPE_FLOAT]) \
+			or typeof(ch.get("done")) != TYPE_ARRAY:
+		out.challenges = {"week": -1, "done": []}
+	else:
+		out.challenges = {"week": int(ch.week), "done": ch.done.filter(func(x) -> bool: return x is String)}
+	out.version = maxi(int(out.get("version", 0)), VERSION)
 	out.xp = int(out.xp)
 	out.cash = int(out.cash)
 	return out
+
+
+## The challenges done in week `week` (none if the saved ones are another week's). Pure.
+static func challenges_done_in(d: Dictionary, week: int) -> Array:
+	var ch: Dictionary = d.get("challenges", {})
+	return ch.get("done", []).duplicate() if int(ch.get("week", -1)) == week else []
+
+
+## Records challenge `id` done in week `week` on `d` and pays its reward.
+## False if it was already done this week. Pure (on `d`).
+static func record_challenge(d: Dictionary, id: String, week: int) -> bool:
+	var done := challenges_done_in(d, week)
+	if id in done or not Challenges.LIST.has(id):
+		return false
+	done.append(id)
+	d.challenges = {"week": week, "done": done}
+	var r: Dictionary = Challenges.LIST[id]
+	d.cash = int(d.get("cash", 0)) + int(r.cash)
+	d.xp = int(d.get("xp", 0)) + int(r.xp)
+	return true
 
 
 ## Adds one heist's payout (Progression.payout(): lines, total, xp, won, and the

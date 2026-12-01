@@ -44,12 +44,23 @@ func _ready() -> void:
 	_message.modulate = Color(1, 0.8, 0.4)
 	box.add_child(_message)
 
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var ach := Button.new()
+	ach.text = "Achievements"  # #277
+	ach.pressed.connect(func() -> void:
+		var s := AchievementsScreen.new()
+		s.closed.connect(s.queue_free)
+		add_child(s))
+	row.add_child(ach)
 	var close := Button.new()
 	close.text = "Back"
 	close.pressed.connect(func() -> void:
 		hide()
 		closed.emit())
-	box.add_child(close)
+	row.add_child(close)
 
 	Profile.changed.connect(refresh)
 	refresh()

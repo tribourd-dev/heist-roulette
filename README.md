@@ -123,6 +123,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--start-heist-in=SECONDS` | (host) Start the heist that long after hosting, so clients can join at staging first |
 | `--restart-after=SECONDS` | (host) Press Play again on a fresh layout that long after hosting, and start the new heist 3 s later (checks clients follow a new layout) |
 | `--dev-ping-after=SECONDS` | Once in a heist, ping the floor a few metres ahead after that long (headless ping check in `tools/session_check.sh`, #275) |
+| `--challenge=ID` | This week's challenges include ID (`Challenges.LIST`), e.g. `--dev-heist-run --challenge=ghost_run` prints `[challenges] completed ghost_run` (#277) |
 | `--dev-punch-after=SECONDS` | Once in a heist, mask up and punch the nearest player twice (headless punch check in `tools/session_check.sh` F, #332) |
 | `--dev-beats-host` | (host) For the `skill_beats` scenario played by a joined client (#279): once the heist runs, guards stand still and every free civilian is held by a stand-in (`tools/session_check.sh` E) |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |

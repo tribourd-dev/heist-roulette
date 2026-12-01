@@ -31,6 +31,7 @@ const DEFS := {
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
+	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -84,6 +85,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _heist_start_hud(r)
 		"ping":
 			await _ping(r)
+		"achievements":
+			await _achievements(r)
 		"held_items":
 			await _held_items(r)
 		"holdup_lines":
@@ -1428,6 +1431,23 @@ static func tie_with_knot(r: ScenarioRunner, civ: Civilian, hit: bool, shot_labe
 	await r.frames(2)
 	r.note("knot: pressed=%s hit=%s after %.1f s" % [pressed, hit, t])
 	return civ.cstate == Civilian.CState.TIED
+
+
+## The Achievements screen (#277) from the main menu.
+static func _achievements(r: ScenarioRunner) -> void:
+	await r.wait(0.5)
+	await r.click_button("Not now")
+	var menu := r.get_tree().root.find_child("WeeklyChallenges", true, false) as Label
+	r.check("this week's challenges on the menu", true, menu != null and menu.text.contains("CHALLENGES"))
+	await r.shot("menu")
+	r.check("clicked Achievements", true, await r.click_button("Achievements"))
+	await r.frames(5)
+	var screen := r.get_tree().root.find_child("AchievementsScreen", true, false)
+	r.check("the Achievements screen opened", true, screen != null)
+	await r.shot("screen")
+	r.check("Back closes it", true, await r.click_button("Back"))
+	await r.frames(5)
+	r.check("closed", true, r.get_tree().root.find_child("AchievementsScreen", true, false) == null)
 
 
 static func _pause_settings(r: ScenarioRunner) -> void:
