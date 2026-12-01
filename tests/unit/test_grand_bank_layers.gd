@@ -342,10 +342,25 @@ func test_mantrap_two_inside_buzz_and_back_out() -> void:
 	_trap_run(ManTrap.DOOR_TIME + 0.2)
 	assert_eq(trap.state, ManTrap.State.STUCK, "two in it: neither door opens")
 	assert_false(trap.door_out.open or trap.door_in.open)
-	# The inside release: open the door you came in by.
+	# The inside release: open the door you came in by; never the way on.
+	assert_true(trap.offer(trap.door_in, _id()).get("info_only", false), "two inside: the far door won't open from inside")
+	_use("mantrap_in")
+	assert_false(trap.door_in.open, "the host refuses it too")
 	assert_eq(trap.offer(trap.door_out, _id()).prompt, "Open this door (back out)")
 	_use("mantrap_out")
 	assert_true(trap.door_out.open, "no soft-lock: they back out")
+	_trap_run(ManTrap.DOOR_TIME + 0.2)  # nobody left: it shuts on... nobody in its doorway
+	assert_eq(trap.state, ManTrap.State.IDLE)
+	assert_true(trap.offer(trap.door_in, _id()).get("info_only", false), "still two inside: still no way on")
+
+
+func test_mantrap_hold_shuts_each_door_on_its_own() -> void:
+	var trap := lvl.man_trap
+	trap.hold_both("jammer")
+	friend.global_position = trap.door_out.global_position + Vector3(0, -1.2, -0.3)  # standing in the outer doorway
+	_trap_run(ManTrap.HOLD_TIME + 0.5)
+	assert_true(trap.door_out.open, "it won't shut on him")
+	assert_false(trap.door_in.open, "but the inner one does: never both")
 
 
 func test_mantrap_cart_counts_as_one() -> void:

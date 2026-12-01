@@ -130,7 +130,8 @@ func _spawn_wave() -> void:
 	# A level's cap on officers alive at once (Level.pacing(): the Grand Bank's 8).
 	var pacing: Dictionary = heist.level_pacing() if heist.has_method("level_pacing") else {}
 	if pacing.has("max_officers"):
-		var alive := officers.filter(func(o: Node3D) -> bool: return is_instance_valid(o)).size()
+		# Alive = still in it: not out cold or tied (those stay on the floor till the end).
+		var alive := officers.filter(func(o: Node3D) -> bool: return is_instance_valid(o) and not (o.has_method("is_out") and o.is_out())).size()
 		n = clampi(int(pacing.max_officers) - alive, 0, n)
 	var used := {}
 	for i in n:

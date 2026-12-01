@@ -18,20 +18,22 @@ func _offer(peer: int) -> Dictionary:
 	if lift == null:
 		return {}
 	if lift.moving:
-		return {"prompt": I18n.t("The %s is on its way") % I18n.t(lift.lift_name), "time": 0.0, "info_only": true}
+		return {"prompt": I18n.t("The %s is on its way") % lift.label, "time": 0.0, "info_only": true}
 	var here := lift.at_stop() == stop
 	var bag = heist.carried_bag(peer)
 	if here and bag != null:
 		if bag.get("kind") == "gold" and not lift.physical:
 			return {"prompt": "A gold bar is too heavy for the dumbwaiter", "time": 0.0, "info_only": true}
+		if bag.get("bonus"):  # the Founder's Statue
+			return {"prompt": "Not that: carry it out yourself", "time": 0.0, "info_only": true}
 		if not lift.has_room():
-			return {"prompt": I18n.t("The %s is full") % I18n.t(lift.lift_name), "time": 0.0, "info_only": true}
-		return {"prompt": I18n.t("Put it in the %s") % I18n.t(lift.lift_name), "time": USE_TIME}
+			return {"prompt": I18n.t("The %s is full") % lift.label, "time": 0.0, "info_only": true}
+		return {"prompt": I18n.t("Put it in the %s") % lift.label, "time": USE_TIME}
 	if here:
 		var to := LootLift.send_to(stop, lift.stops.size(), lift.home_stop)
-		return {"prompt": I18n.t("Send the %s to %s") % [I18n.t(lift.lift_name), I18n.t(lift.stop_names[to])], "time": USE_TIME,
+		return {"prompt": I18n.t("Send the %s to %s") % [lift.label, I18n.t(lift.stop_names[to])], "time": USE_TIME,
 			"hint": "It carries loot, not people"}
-	return {"prompt": I18n.t("Call the %s") % I18n.t(lift.lift_name), "time": USE_TIME}
+	return {"prompt": I18n.t("Call the %s") % lift.label, "time": USE_TIME}
 
 
 func _use(peer: int) -> void:

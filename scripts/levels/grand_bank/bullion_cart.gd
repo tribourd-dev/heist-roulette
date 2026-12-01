@@ -15,6 +15,8 @@ const CAPACITY := 6
 const LOAD_TIME := 0.5
 ## Where the bars sit on the bed, relative to the cart.
 const BED_Y := 0.75
+## The loot kinds it carries (BullionCart.takes).
+const CARGO_KINDS: Array[String] = ["gold", "vault", "count", "coin", "drawer", "safe"]
 
 # Synced
 var cargo := PackedStringArray()
@@ -49,6 +51,8 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	if bag != null and pushed_by == 0:
 		if bag.light:
 			return {"prompt": "Light loot goes in your pocket, not on the cart", "time": 0.0, "info_only": true}
+		if not takes(bag):
+			return {"prompt": "That won't sit on the cart: carry it", "time": 0.0, "info_only": true}
 		if cargo.size() >= CAPACITY:
 			return {"prompt": "The cart is full (six bars)", "time": 0.0, "info_only": true}
 		return {"prompt": "Put it on the cart", "time": LOAD_TIME}
@@ -79,9 +83,15 @@ func request_interact(target: String) -> void:
 	load_bag(bag, sender)
 
 
+## What rides on the bed: bars and bags of cash, coin or counted notes; never
+## the Founder's Statue (its own encounter), the painting or the job's item. Pure.
+static func takes(bag: Node) -> bool:
+	return bag != null and bag.get("kind") in CARGO_KINDS and not bag.get("job") and not bag.get("bonus") and not bag.get("light")
+
+
 ## Host: put `bag` on the bed.
 func load_bag(bag: Node3D, by := 0) -> bool:
-	if cargo.size() >= CAPACITY or str(bag.name) in cargo:
+	if cargo.size() >= CAPACITY or str(bag.name) in cargo or not takes(bag):
 		return false
 	bag.carried_by = 0
 	var c := cargo.duplicate()

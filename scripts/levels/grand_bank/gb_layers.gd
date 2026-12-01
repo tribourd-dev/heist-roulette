@@ -313,6 +313,7 @@ static func _lifts(lvl: GrandBankLevel) -> void:
 	hoist.size = Vector2(1.6, 1.6)
 	hoist.cart = lvl.cart
 	hoist.lift_name = "hoist"
+	hoist.label = I18n.t("hoist")
 	lvl.add_child(hoist, true)
 	lvl.hoist = hoist
 	var hoist_panels := [[0, "hoist_panel_b2", Vector3(15.75, B2 + 1.1, -37.0), Vector3(0.2, 0.5, 0.4)],
@@ -335,6 +336,7 @@ static func _lifts(lvl: GrandBankLevel) -> void:
 	dw.center = lvl._m(Vector3(DUMBWAITER.x, 0, DUMBWAITER.z))
 	dw.size = Vector2(0.8, 0.8)
 	dw.lift_name = "dumbwaiter"
+	dw.label = I18n.t("dumbwaiter")
 	for y in dw.stops:
 		dw.out_spots.append(lvl._m(Vector3(-18.2, y + 0.25, -43.5)))
 	lvl.add_child(dw, true)

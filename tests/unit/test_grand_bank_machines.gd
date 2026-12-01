@@ -213,6 +213,24 @@ func test_cart_takes_six_bars_and_secures_them_in_the_van() -> void:
 	assert_eq(cart.cargo.size(), 0)
 
 
+func test_cart_refuses_the_statue_and_the_hoist_waits_for_riders() -> void:
+	var statue = lvl.find_child(FounderStatue.NODE_NAME, true, false)
+	assert_false(BullionCart.takes(statue), "the Founder's Statue is its own encounter")
+	assert_true(BullionCart.takes(lvl.find_child("GoldBar1", true, false)))
+	var h := lvl.hoist
+	me.global_position = Vector3(12, B2, -39)
+	assert_eq(h.go(2), "")
+	h._physics_process(1.0)
+	var y := h.car_y
+	me.global_position = Vector3(h.center.x, y, h.center.z)  # hopped on as it left
+	h._physics_process(1.0)
+	assert_eq(h.car_y, y, "it waits: it carries loot, not people")
+	me.global_position = Vector3(12, B2, -39)
+	h._physics_process(1.0)
+	assert_gt(h.car_y, y, "off again, it goes on")
+	h.reset()
+
+
 func test_cart_rides_the_hoist() -> void:
 	var cart: BullionCart = lvl.cart
 	var h := lvl.hoist
@@ -229,10 +247,13 @@ func test_cart_rides_the_hoist() -> void:
 func test_storey_cull_rule() -> void:
 	assert_true(GBStoreyCull.sees(0, 2), "the hall sees up the atrium")
 	assert_true(GBStoreyCull.sees(2, 0))
-	assert_true(GBStoreyCull.sees(0, -1), "down the marble stair")
-	assert_false(GBStoreyCull.sees(0, -2), "not the vault from the hall")
+	assert_false(GBStoreyCull.sees(0, -1), "not the basement from the hall")
+	assert_false(GBStoreyCull.sees(0, -2), "nor the vault")
 	assert_false(GBStoreyCull.sees(-2, 1), "nor the mezzanine from the vault")
-	assert_true(GBStoreyCull.sees(-2, -1))
+	assert_false(GBStoreyCull.sees(-2, -1), "a basement draws its own storey")
+	assert_true(GBStoreyCull.sees(-1, -1))
+	assert_eq(GBStoreyCull.camera_storey(-3.7 + 1.6), -1, "standing on B1")
+	assert_eq(GBStoreyCull.camera_storey(-1.0 + 1.6), 0, "near the top of the stair down: still G")
 	assert_eq(GBStoreyCull.storey_of(B1 + 2.6), -1, "a wall clock high on B1's wall is on B1")
 	assert_eq(GBStoreyCull.storey_of(B2 - 0.075), -2, "the hoist's platform at B2")
 	assert_eq(GBStoreyCull.storey_of(3.7 + 1.7), 1, "the master clock")

@@ -3521,6 +3521,10 @@ msgstr ""
 msgid "Not on my shift… fine. Hands up."
 msgstr ""
 
+#: scripts/levels/grand_bank/lift_panel.gd
+msgid "Not that: carry it out yourself"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Not with that attitude."
 msgstr ""
@@ -4912,6 +4916,10 @@ msgstr ""
 msgid "That isn't a Heist Roulette game"
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "That won't sit on the cart: carry it"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "That's assault on a hero!"
 msgstr ""
@@ -5700,6 +5708,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/timelock_gate.gd
 msgid "Time-locked: sealed for the night"
+msgstr ""
+
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "Too many in here: back out the way you came"
 msgstr ""
 
 #: scripts/gameplay/safe_ear.gd
@@ -6492,6 +6504,10 @@ msgstr ""
 msgid "driver"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "dumbwaiter"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "end of the piers"
 msgstr ""
@@ -6539,6 +6555,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
 msgid "head teller"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "hoist"
 msgstr ""
 
 #: scripts/levels/depot_level.gd

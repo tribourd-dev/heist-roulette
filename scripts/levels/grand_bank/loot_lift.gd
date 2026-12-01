@@ -40,6 +40,8 @@ var size := Vector2(1.8, 1.8)
 var out_spots: Array[Vector3] = []
 ## What it's called in prompts and logs: "hoist" or "dumbwaiter".
 var lift_name := "hoist"
+## What players call it (translated by the level when it builds it).
+var label := "hoist"  # i18n-ignore (always set, translated, by GBLayers)
 ## The level's bullion cart (it rides the hoist), or null.
 var cart: Node3D
 var heist: Node
@@ -148,7 +150,7 @@ func _gather() -> Array:
 	if heist != null:
 		for b in heist.level.bags:
 			if is_instance_valid(b) and b.carried_by == 0 and not b.secured and not str(b.name) in on_cart \
-					and box.has_point(b.global_position):
+					and not b.get("bonus") and box.has_point(b.global_position):  # not the Founder's Statue: carry it
 				out.append(b)
 	if cart != null and cart.get("pushed_by") == 0 and box.has_point(cart.global_position + Vector3(0, 0.3, 0)):
 		out.append(cart)
@@ -160,6 +162,21 @@ func _someone_aboard() -> bool:
 	for p: Node3D in heist.get_players():
 		if box.has_point(p.global_position + Vector3(0, 0.3, 0)):
 			return true
+	return false
+
+
+## Is a player in the car's way while it moves: aboard it, or in the shaft
+## just under it on the way down? It waits for them (it carries loot, not people).
+func _someone_in_the_way() -> bool:
+	if not physical:
+		return false
+	if _someone_aboard():
+		return true
+	if stops[target] < car_y:
+		var under := AABB(Vector3(center.x - size.x / 2.0, car_y - 2.2, center.z - size.y / 2.0), Vector3(size.x, 2.2, size.y))
+		for p: Node3D in heist.get_players():
+			if under.has_point(p.global_position + Vector3(0, 0.3, 0)):
+				return true
 	return false
 
 
@@ -194,6 +211,7 @@ func put_in(bag: Node3D, at: int, by := 0) -> bool:
 		n.append(str(bag.name))
 		inside = n
 		bag.global_position = Vector3(center.x, car_y + 0.6, center.z)  # in the column, out of reach
+		bag.locked = true  # and not pickable until it comes out
 	heist.heist_event.emit("lift_loaded", {"by": by, "lift": lift_name, "bag": str(bag.name)})
 	return true
 
@@ -211,6 +229,17 @@ func _stop_label(i: int) -> String:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not moving:
 		return
+	# A bag taken out of the dumbwaiter's column isn't in it any more.
+	if not inside.is_empty():
+		var keep := PackedStringArray()
+		for n in inside:
+			var b = heist.level.get_node_or_null(NodePath(n))
+			if b != null and b.carried_by == 0:
+				keep.append(n)
+		if keep != inside:
+			inside = keep
+	if _someone_in_the_way():
+		return  # it waits: nobody rides it, nobody is squashed by it
 	var goal := stops[target]
 	var speed := Storey.HEIGHT / per_storey
 	var before := car_y
@@ -238,6 +267,7 @@ func _arrive() -> void:
 			var b = heist.level.get_node_or_null(NodePath(n))
 			if b != null:
 				b.global_position = spot + Vector3(0, 0, k * 0.4)
+				b.locked = false  # out of the column: free to take (it was carried to get in, so never locked)
 				k += 1
 		inside = PackedStringArray()
 	print("[heist] the %s arrived at %s (ding)" % [lift_name, stop_names[target]])

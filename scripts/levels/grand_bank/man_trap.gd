@@ -53,6 +53,8 @@ var hold_left := 0.0
 
 ## Who holds the booth's override (0 = nobody; synced for their prompt).
 var override_by := 0
+## Which door the people inside came in by: 0 the gate hall's, 1 the rotunda's.
+var came_in := 0
 
 ## Host: the cycle's entry and exit doors, and time left in this step.
 var _entry: Node3D
@@ -63,7 +65,7 @@ var guard_override := false
 
 
 func _ready() -> void:
-	NetUtil.add_sync(self, [".:state", ".:hold_left", ".:override_by"])
+	NetUtil.add_sync(self, [".:state", ".:hold_left", ".:override_by", ".:came_in"])
 
 
 func reset() -> void:
@@ -73,6 +75,7 @@ func reset() -> void:
 	_exit = null
 	_t = 0.0
 	override_by = 0
+	came_in = 0
 	guard_override = false
 	if door_out:
 		door_out.open = false
@@ -108,7 +111,13 @@ func offer(door: Node3D, peer: int) -> Dictionary:
 		return {"prompt": "The man-trap is cycling: one at a time", "time": 0.0, "info_only": true}
 	var side := side_of(p.global_position)
 	if side == "trap":
-		return {"prompt": BACK_OUT_TEXT if state == State.STUCK else OPEN_TEXT, "time": BUTTON_TIME}
+		# The way you came in always opens (no soft-lock); the way on only with
+		# one inside (no two-at-a-time by the back door).
+		if door == back_door():
+			return {"prompt": BACK_OUT_TEXT if state == State.STUCK else OPEN_TEXT, "time": BUTTON_TIME}
+		if state == State.STUCK or not may_pass(occupants()):
+			return {"prompt": "Too many in here: back out the way you came", "time": 0.0, "info_only": true}
+		return {"prompt": OPEN_TEXT, "time": BUTTON_TIME}
 	if state == State.STUCK:
 		return {"prompt": "Buzz! Too many in the man-trap: they have to back out", "time": 0.0, "info_only": true}
 	if door == door_in and side == "in":
@@ -121,12 +130,19 @@ func offer(door: Node3D, peer: int) -> Dictionary:
 	return {}
 
 
-## Host: `peer` used `door` (offer() already checked).
+## The door the people inside came in by (the gate hall's if nobody knows).
+func back_door() -> Node3D:
+	return door_in if came_in == 1 else door_out
+
+
+## Host: `peer` used `door` (offer() already checked, and again here).
 func use(door: Node3D, peer: int) -> void:
 	var p: Node3D = heist.get_player(peer)
 	if p == null:
 		return
 	if side_of(p.global_position) == "trap":
+		if door != back_door() and (state == State.STUCK or not may_pass(occupants())):
+			return
 		_open_back(door, peer)
 		return
 	start_cycle(door, peer)
@@ -138,6 +154,7 @@ func start_cycle(entry: Node3D, by := 0) -> void:
 		return
 	_entry = entry
 	_exit = door_in if entry == door_out else door_out
+	came_in = 0 if entry == door_out else 1
 	state = State.ENTER
 	_t = DOOR_TIME
 	entry.open = true
@@ -219,8 +236,11 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.HOLD:
 			hold_left = maxf(0.0, hold_left - delta)
-			if hold_left <= 0.0 and _shut(door_out) and _shut(door_in):
-				state = State.IDLE
+			if hold_left <= 0.0:
+				var a := _shut(door_out)  # each on its own: one blocked doorway
+				var b := _shut(door_in)  # mustn't keep the other one open
+				if a and b:
+					state = State.IDLE
 		State.ENTER:
 			_t -= delta
 			if _t > 0.0 or not _shut(_entry):

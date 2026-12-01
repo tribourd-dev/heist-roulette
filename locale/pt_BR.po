@@ -2664,6 +2664,9 @@ msgstr "Agora não"
 msgid "Not on my shift… fine. Hands up."
 msgstr ""
 
+msgid "Not that: carry it out yourself"
+msgstr ""
+
 msgid "Not with that attitude."
 msgstr ""
 
@@ -3707,6 +3710,9 @@ msgstr ""
 msgid "That isn't a Heist Roulette game"
 msgstr "Isso não é uma partida de Heist Roulette"
 
+msgid "That won't sit on the cart: carry it"
+msgstr ""
+
 msgid "That's assault on a hero!"
 msgstr ""
 
@@ -4304,6 +4310,9 @@ msgstr ""
 msgid "Time-locked: sealed for the night"
 msgstr ""
 
+msgid "Too many in here: back out the way you came"
+msgstr ""
+
 msgid "Too noisy! You lost the click"
 msgstr ""
 
@@ -4891,6 +4900,9 @@ msgstr ""
 msgid "driver"
 msgstr "motorista"
 
+msgid "dumbwaiter"
+msgstr ""
+
 msgid "end of the piers"
 msgstr ""
 
@@ -4926,6 +4938,9 @@ msgid "hazmat cage"
 msgstr ""
 
 msgid "head teller"
+msgstr ""
+
+msgid "hoist"
 msgstr ""
 
 msgid "in the loaded truck"
