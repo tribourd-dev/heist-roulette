@@ -165,8 +165,8 @@ var _was_down := false  # every peer
 var cover_left := 0.0
 
 var _visuals: Array[Node3D] = []
-## The rigged, animated body (NpcBody); the capsule meshes hide when it builds.
-var npc_body: NpcBody
+## The cartoon body (ToonNpc, #333); the capsule meshes hide when it builds.
+var npc_body: ToonNpc
 
 # Chatting with another guard (NpcTalk): stops, faces them, and notices less.
 ## Host: seconds of chat left. `chatting` is synced for the body's pose.
@@ -260,7 +260,7 @@ func _ready() -> void:
 	_agent.radius = 0.45
 	add_child(_agent)
 
-	npc_body = NpcBody.for_role("police" if police else "guard", name)
+	npc_body = ToonNpc.for_role("police" if police else "guard", name)
 	add_child(npc_body)
 	if npc_body.is_built():
 		for c in get_children():

@@ -47,6 +47,16 @@ var _was := {}  # last frame's state bits, to spot landings, starts, stops, hits
 
 ## The pose for a player state (keys from player.body_state(), plus speed in m/s).
 static func pose_for(s: Dictionary) -> String:
+	if s.has("npc_pose"):  # an NPC (#333): its script already picked the pose
+		var np: String = s.npc_pose
+		if np != "":
+			return np
+		var spd: float = s.get("speed", 0.0)
+		if spd >= RUN_AT:
+			return "run"
+		if spd >= WALK_AT:
+			return "walk"
+		return s.get("idle_pose", "idle")
 	if s.get("escaped", false) or s.get("spectating", false):
 		return "none"
 	if s.get("knocked_out", false):
@@ -178,6 +188,65 @@ static func pose_targets(pose: String, t: float) -> Dictionary:
 			out.mitt_r = _p(Vector3(0.65, 0.15, 0.1))
 			out.foot_l = _p(Vector3(-0.4, 0.1, -0.6))
 			out.foot_r = _p(Vector3(0.4, 0.1, -0.6))
+		# --- NPC poses (#333) ---
+		"talk":
+			out.mitt_r = _p(Vector3(0.35, 1.0 + 0.12 * sin(t * 4.0), -0.25))
+			out.mitt_l = _p(Vector3(-0.35, 0.95 + 0.1 * sin(t * 3.3 + 1.0), -0.2))
+			out.head.pos.y += 0.02 * sin(t * 5.0)
+		"work":  # kneeling at the vault or safe
+			out.body = _p(Vector3(0, 0.5, 0), Vector3(-0.3, 0, 0))
+			out.head = _p(Vector3(0, 1.0, -0.25))
+			out.mitt_l = _p(Vector3(-0.18, 0.55 + 0.04 * sin(t * 10.0), -0.5))
+			out.mitt_r = _p(Vector3(0.18, 0.55 - 0.04 * sin(t * 10.0), -0.5))
+			out.foot_l = _p(Vector3(-0.2, 0.07, 0.25))
+			out.foot_r = _p(Vector3(0.2, 0.2, 0.35))
+		"shocked":
+			out.body = _p(Vector3(0, 0.76, 0.05), Vector3(0.15, 0, 0))
+			out.head = _p(Vector3(0, 1.5, 0.08))
+			out.mitt_l = _p(Vector3(-0.2, 1.45, -0.25))
+			out.mitt_r = _p(Vector3(0.2, 1.45, -0.25))
+		"cower":
+			out.body = _p(Vector3(0, 0.42, 0), Vector3(-0.35, 0, 0.05 * sin(t * 14.0)), Vector3(1.1, 0.75, 1.1))
+			out.head = _p(Vector3(0, 0.85, -0.25))
+			out.mitt_l = _p(Vector3(-0.15, 1.05, -0.15))
+			out.mitt_r = _p(Vector3(0.15, 1.05, -0.15))
+			out.foot_l = _p(Vector3(-0.22, 0.07, 0.1))
+			out.foot_r = _p(Vector3(0.22, 0.07, 0.1))
+		"phone":
+			out.head = _p(Vector3(0, 1.45, 0), Vector3(0, 0, 0.15))
+			out.mitt_r = _p(Vector3(0.3, 1.45, -0.05))
+			out.mitt_l = _p(Vector3(-0.48, 0.72, 0.05))
+		"coffee":
+			out.mitt_r = _p(Vector3(0.12, 1.28 + 0.06 * maxf(0.0, sin(t * 1.2)), -0.3))
+			out.mitt_l = _p(Vector3(-0.46, 0.74, 0))
+		"no":  # a head shake, hands clasped in front
+			out.head = _p(Vector3(0, 1.45, 0), Vector3(0, 0.5 * sin(t * 6.0), 0))
+			out.mitt_l = _p(Vector3(-0.12, 0.8, -0.34))
+			out.mitt_r = _p(Vector3(0.12, 0.8, -0.34))
+		"arms_folded":
+			out.mitt_l = _p(Vector3(0.16, 0.86, -0.38))
+			out.mitt_r = _p(Vector3(-0.16, 0.9, -0.36))
+		"lean":  # leaning back on a rail, one foot crossed
+			out.body = _p(Vector3(0, 0.74, 0.05), Vector3(0.16, 0, 0.1))
+			out.head = _p(Vector3(0.06, 1.43, 0.12))
+			out.mitt_l = _p(Vector3(-0.42, 0.7, 0.32))
+			out.mitt_r = _p(Vector3(0.42, 0.7, 0.32))
+			out.foot_r = _p(Vector3(-0.04, 0.07, -0.12))
+		"interact":  # peering at something
+			out.body = _p(Vector3(0, 0.74, 0), Vector3(-0.25, 0, 0))
+			out.head = _p(Vector3(0, 1.4, -0.3))
+			out.mitt_r = _p(Vector3(0.25, 1.1, -0.55))
+			out.mitt_l = _p(Vector3(-0.48, 0.76, 0.05))
+		"torch":  # a guard on watch, torch out
+			var tb := sin(t * 2.0)
+			out.body = _p(Vector3(0, 0.75, 0), Vector3.ZERO, Vector3(1.0, 1.0 + tb * 0.02, 1.0))
+			out.mitt_r = _p(Vector3(0.3, 1.0, -0.45))
+			out.mitt_l = _p(Vector3(-0.5, 0.72, 0.02))
+		"pistol":  # an officer, pistol low and ready
+			out.mitt_l = _p(Vector3(-0.1, 0.95, -0.42))
+			out.mitt_r = _p(Vector3(0.1, 0.97, -0.46))
+			out.foot_l.pos.z = -0.1
+			out.foot_r.pos.z = 0.1
 		"dragged":
 			out.body = _p(Vector3(0, 0.3, 0), Vector3(-PI / 2.0, 0, 0))
 			out.head = _p(Vector3(0, 0.3, -0.72))

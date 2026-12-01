@@ -216,3 +216,15 @@ func test_stars_on_a_knocked_out_npc_go_when_they_wake() -> void:
 	g.knock_out(0.0)
 	await wait_seconds(KoStars.GRACE + 0.2)
 	assert_null(g.get_node_or_null("KoStars"), "awake: gone")
+
+
+func test_no_second_set_of_stars_on_a_cartoon_npc() -> void:
+	var fake := Node3D.new()
+	add_child_autofree(fake)
+	assert_true(Vfx.needs_ko_stars(fake), "no cartoon body (headless): the effect draws the stars")
+	var toon := ToonNpc.for_role("guard", "G")
+	toon.force_build = true
+	fake.set("npc_body", toon)
+	fake.set_meta("npc_body", toon)
+	fake.add_child(toon)
+	assert_false(Vfx.needs_ko_stars(fake), "a built cartoon body has its own stars")
