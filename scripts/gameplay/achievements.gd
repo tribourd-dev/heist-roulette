@@ -48,6 +48,7 @@ const PHOTO_FINISH_SECONDS := 10.0
 var _counts := {}
 var _alarm := false
 var _assault := false  # the police assault happened (#226)
+var _week := -1  # host: the challenge week the heist started in
 var _level: Node
 ## This peer: what's arrived for the heist that just ended.
 var _facts := {}
@@ -153,6 +154,8 @@ static func facts_for(peer: int, counts: Dictionary, shared: Dictionary) -> Dict
 		"bags_secured": int(c.get("bags_secured", 0)), "took_bag": c.get("took_bag", false),
 		"freed": c.get("freed", false), "tied": int(c.get("tied", 0)),
 		"drilled": c.get("drilled", false), "cameras_off": c.get("cameras_off", false),
+		"takedowns": int(c.get("takedowns", 0)), "punch_kos": int(c.get("punch_kos", 0)),
+		"released": int(c.get("released", 0)), "knockouts": int(c.get("knockouts", 0)),
 	}
 	f.merge(shared)
 	return f
@@ -168,6 +171,13 @@ static func count_event(counts: Dictionary, kind: String, data: Dictionary) -> v
 		"vault_cracked", "safe_drilled", "wall_drilled": _flag(counts, by, "drilled")
 		"cameras_disabled": _flag(counts, by, "cameras_off")
 		"freed": _flag(counts, int(data.get("id", 0)), "freed")
+		# Weekly challenges (#277).
+		"takedown": _bump(counts, by, "takedowns")
+		"punched":
+			if data.get("result", "") == "ko" and data.get("kind", "") != "crew":
+				_bump(counts, by, "punch_kos")  # teammates don't count: no farming on friends
+		"tased", "civilian_bonked", "guard_bonked": _bump(counts, by, "knockouts")
+		"hostage_released": _bump(counts, by, "released")
 
 
 static func _bump(counts: Dictionary, peer: int, key: String) -> void:
@@ -190,6 +200,7 @@ func _on_heist_started() -> void:
 	_counts = {}
 	_alarm = false
 	_assault = false
+	_week = Challenges.this_week()  # the host's week at the start judges the heist (#277)
 
 
 func _on_heist_event(kind: String, data: Dictionary) -> void:
@@ -213,7 +224,8 @@ func _on_reveal(reveal: Dictionary) -> void:
 		var id: int = p.name.to_int()
 		if id != saboteur and not id in escaped:
 			all_crew = false
-	var shared := {"alarm": _alarm, "assault": _assault, "all_crew_escaped": all_crew and not escaped.is_empty(),
+	var shared := {"week": _week if _week >= 0 else Challenges.this_week(), "tutorial": Network.dev_tutorial,
+		"alarm": _alarm, "assault": _assault, "all_crew_escaped": all_crew and not escaped.is_empty(),
 		"time_left": float(_level.time_left), "difficulty": str(_level.difficulty),
 		"level": str(_level.level_id)}
 	for p in _level.get_players():
@@ -251,22 +263,50 @@ func _try_evaluate() -> void:
 	if f.get("won", false) and f.get("role", "") == "crew" and not f.get("level", "") in escaped_from:
 		escaped_from.append(f.get("level", ""))
 	f["targets_escaped"] = escaped_from
-	f["all_targets"] = Levels.ORDER
+	f["all_targets"] = Levels.available()  # what's on offer in this build (#277 review: the launch build has the bank only)
 	f["stats"] = Profile.data.get("stats", {})
 	f["owned_count"] = Profile.data.get("owned", []).size()
 	var def := Objectives.get_def(_objective_id)
 	f["objective_type"] = "" if def.is_empty() else ("loyal" if def.type == Objectives.Type.LOYAL else "chaos")
 	_facts = {}
 	_summary = {}
-	unlock_all(earned(f))
+	var got := unlock_all(earned(f))
+	var done := complete_challenges(f)
+	var cash := 0
+	var xp := 0
+	for id in done:
+		cash += int(Challenges.LIST[id].cash)
+		xp += int(Challenges.LIST[id].xp)
+	if not done.is_empty():  # the bonus may reach a rank (Made Man) the payout didn't
+		got.append_array(unlock_all(from_profile(Profile.data.get("owned", []).size(), Profile.rank())))
+	var lines := ResultsScreen.format_unlocks(got, done)
+	if not lines.is_empty():
+		get_tree().call_group("results_screen", "set_unlocks", lines, cash, xp)  # the results screen says so (#277)
+
+
+## This peer, at the end of a heist (#277): this week's challenges `f` met that
+## weren't done yet are recorded and paid. Returns their ids.
+func complete_challenges(f: Dictionary) -> Array[String]:
+	if not Challenges.counts_here(f):
+		return [] as Array[String]
+	var week := int(f.get("week", Challenges.this_week()))
+	var active := Challenges.active_for(week, Network.dev_challenge)
+	var new_ids := Challenges.newly_done(f, active, Profile.challenges_done_in(Profile.data, week))
+	for id in new_ids:
+		if Profile.record_challenge(Profile.data, id, week):
+			print("[challenges] completed %s" % id)
+	if not new_ids.is_empty():
+		Profile.save_profile()
+		Profile.changed.emit()
+	return new_ids
 
 
 func _check_profile_only() -> void:
 	unlock_all(from_profile(Profile.data.get("owned", []).size(), Profile.rank()))
 
 
-## Save and unlock any of `ids` not already unlocked.
-func unlock_all(ids: Array[String]) -> void:
+## Save and unlock any of `ids` not already unlocked. Returns the new ones.
+func unlock_all(ids: Array[String]) -> Array[String]:
 	var have: Array = Profile.data.get_or_add("achievements", [])
 	var new_ids: Array[String] = []
 	for id in ids:
@@ -274,10 +314,11 @@ func unlock_all(ids: Array[String]) -> void:
 			have.append(id)
 			new_ids.append(id)
 	if new_ids.is_empty():
-		return
+		return new_ids
 	Profile.save_profile()
 	if Network.dev_log_positions:
 		for id in new_ids:
 			print("[achievements] unlocked ", id)
 	# The whole list, so ones earned while Steam was off catch up too.
 	SteamService.sync_achievements(have)
+	return new_ids

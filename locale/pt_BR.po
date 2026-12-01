@@ -486,6 +486,9 @@ msgstr ""
 msgid "AAAAH! Robbers!"
 msgstr ""
 
+msgid "ACHIEVEMENTS"
+msgstr ""
+
 #, c-format
 msgid "ADVANCED TRAINING — %s"
 msgstr "TREINAMENTO AVANÇADO — %s"
@@ -505,6 +508,13 @@ msgstr ""
 
 msgid "Ace left the laptop by the office panel."
 msgstr "O Ace deixou o notebook perto do painel do escritório."
+
+#, c-format
+msgid "Achievement: %s"
+msgstr ""
+
+msgid "Achievements"
+msgstr ""
 
 msgid "Advanced training"
 msgstr "Treinamento avançado"
@@ -531,6 +541,9 @@ msgid "Agent of Chaos"
 msgstr "Agente do caos"
 
 msgid "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time."
+msgstr ""
+
+msgid "All Aboard"
 msgstr ""
 
 msgid "Along for the Ride"
@@ -650,6 +663,9 @@ msgstr ""
 
 msgid "Bolt cutters open it quietly"
 msgstr "Um alicate corta-vergalhão abre em silêncio"
+
+msgid "Bonk Bonk"
+msgstr ""
 
 #, c-format
 msgid "Bought %s."
@@ -820,6 +836,10 @@ msgstr ""
 msgid "Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)"
 msgstr ""
 
+#, c-format
+msgid "Challenge complete: %s (+$%s, +%d XP)"
+msgstr ""
+
 msgid "Champagne"
 msgstr ""
 
@@ -847,6 +867,9 @@ msgstr "Civil"
 
 #, c-format
 msgid "Civilians take 25% longer to notice you"
+msgstr ""
+
+msgid "Clean Hands"
 msgstr ""
 
 #, c-format
@@ -888,6 +911,9 @@ msgstr "Conclua um objetivo de caos."
 
 msgid "Complete a loyal objective."
 msgstr "Conclua um objetivo leal."
+
+msgid "Complete your secret objective as crew."
+msgstr ""
 
 msgid "Confiscated"
 msgstr ""
@@ -937,6 +963,9 @@ msgid "Count to a hundred."
 msgstr ""
 
 msgid "CountLasers"
+msgstr ""
+
+msgid "Crack and Run"
 msgstr ""
 
 msgid "Crack the vault yourself."
@@ -1080,6 +1109,9 @@ msgstr ""
 msgid "Double Agent"
 msgstr "Agente duplo"
 
+msgid "Down to the Wire"
+msgstr ""
+
 msgid "Down. Ooh, nice mask."
 msgstr ""
 
@@ -1096,6 +1128,9 @@ msgid "Drill open a vault or a safe."
 msgstr "Abra um cofre ou uma caixa-forte com a furadeira."
 
 msgid "Drill out the padlock (loud)"
+msgstr ""
+
+msgid "Drill something open and win."
 msgstr ""
 
 msgid "Drill the lock (loud)"
@@ -1198,6 +1233,9 @@ msgstr "Fugiram durante a invasão! A equipe escapou com $%s."
 #, c-format
 msgid "Escorting the %s — bring them to the %s"
 msgstr "Escoltando: %s — leve até: %s"
+
+msgid "Every achievement, your progress, and this week's challenges"
+msgstr ""
 
 msgid "Everybody on the floor!"
 msgstr ""
@@ -1350,6 +1388,9 @@ msgid "Front doors, through the party"
 msgstr ""
 
 msgid "Front doors: straight for the cage"
+msgstr ""
+
+msgid "Full House"
 msgstr ""
 
 msgid "Full brief at the van"
@@ -1613,6 +1654,9 @@ msgstr "Difícil"
 msgid "Hard Boiled"
 msgstr "Casca-grossa"
 
+msgid "Hard Mode"
+msgstr ""
+
 msgid "Have a nice day!"
 msgstr ""
 
@@ -1774,6 +1818,9 @@ msgstr "Hospedando na porta %d"
 
 msgid "Hot Exit"
 msgstr "Saída quente"
+
+msgid "Hot Potato"
+msgstr ""
 
 msgid "Houdini"
 msgstr "Houdini"
@@ -2040,6 +2087,9 @@ msgstr ""
 msgid "Knock on wood."
 msgstr ""
 
+msgid "Knock out 2 people with punches in one heist."
+msgstr ""
+
 msgid "LINE CUT"
 msgstr ""
 
@@ -2115,6 +2165,9 @@ msgid "Light it and back off"
 msgstr ""
 
 msgid "Light loot, loud glass. The cases don't judge."
+msgstr ""
+
+msgid "Lights Off, Job Done"
 msgstr ""
 
 msgid "Lights Out"
@@ -2385,6 +2438,9 @@ msgstr ""
 
 msgid "No One Left Behind"
 msgstr "Ninguém fica para trás"
+
+msgid "No Sirens"
+msgstr ""
 
 msgid "No friends hosting right now"
 msgstr "Nenhum amigo hospedando agora"
@@ -2860,6 +2916,9 @@ msgstr ""
 msgid "Release a hostage the negotiator asked for."
 msgstr ""
 
+msgid "Release a hostage to the police."
+msgstr ""
+
 msgid "Relight the fuse"
 msgstr ""
 
@@ -3007,6 +3066,9 @@ msgstr "Guarde você mesmo 3 sacos de qualquer tipo na van."
 msgid "Secure 3 jewelry bags in the van yourself."
 msgstr "Guarde você mesmo 3 sacos de joias na van."
 
+msgid "Secure 3 loot bags yourself in one heist."
+msgstr ""
+
 msgid "Secure 5 loot bags yourself in one heist."
 msgstr "Garanta você mesmo 5 sacos de saque em um assalto."
 
@@ -3073,6 +3135,9 @@ msgid "Signal jammer"
 msgstr "Bloqueador de sinal"
 
 msgid "Sir, you can't be back here!"
+msgstr ""
+
+msgid "Siren Song"
 msgstr ""
 
 msgid "Skip tutorial"
@@ -3276,6 +3341,9 @@ msgstr "A ESTRELA"
 msgid "THE VAN STALLED! %d s — or hold {interact} on its hood to kick it"
 msgstr ""
 
+msgid "THIS WEEK'S CHALLENGES"
+msgstr ""
+
 msgid "TIED"
 msgstr "AMARRADO"
 
@@ -3379,6 +3447,9 @@ msgstr ""
 msgid "Tea break. Fifteen minutes. I've timed it to the second."
 msgstr ""
 
+msgid "Teacher's Pet"
+msgstr ""
+
 msgid "Team Player"
 msgstr ""
 
@@ -3454,6 +3525,9 @@ msgid "The Golden Ace Hotel"
 msgstr ""
 
 msgid "The Muscle"
+msgstr ""
+
+msgid "The Negotiator"
 msgstr ""
 
 msgid "The Star"
@@ -3925,6 +3999,9 @@ msgstr "Religar as câmeras de segurança"
 msgid "Turn the camera back on after someone turns it off."
 msgstr "Religue a câmera depois que alguém a desligar."
 
+msgid "Turn the cameras off and win."
+msgstr ""
+
 msgid "Turn the security cameras back on after someone disables them."
 msgstr "Religue as câmeras de segurança depois que alguém desligá-las."
 
@@ -3943,6 +4020,9 @@ msgstr ""
 msgid "Twelve years on this gate. Nothing ever happens. Ever."
 msgstr ""
 
+msgid "Two-Faced"
+msgstr ""
+
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr "Amarrar exige duas pessoas, a menos que estejam encolhidas durante um alarme."
 
@@ -3954,6 +4034,9 @@ msgid "Tying up %s…"
 msgstr "Amarrando %s…"
 
 msgid "UNDER CONSTRUCTION — walls and stairs only"
+msgstr ""
+
+msgid "UNLOCKED"
 msgstr ""
 
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
@@ -3994,6 +4077,10 @@ msgstr ""
 
 msgid "Unlimited"
 msgstr "Ilimitado"
+
+#, c-format
+msgid "Unlocked %d/%d"
+msgstr ""
 
 msgid "Unscrew the vent grate"
 msgstr ""
@@ -4184,8 +4271,14 @@ msgstr ""
 msgid "Win as crew on Hard."
 msgstr "Vença com a equipe no Difícil."
 
+msgid "Win as crew without knocking anyone out (no takedowns, punches, tasers or thrown things)."
+msgstr ""
+
 msgid "Win as crew without the alarm ever going off."
 msgstr "Vença com a equipe sem que o alarme toque."
+
+msgid "Win as crew without the alarm going off."
+msgstr ""
 
 msgid "Win as the saboteur 10 times."
 msgstr "Vença 10 vezes como sabotador."

@@ -104,6 +104,8 @@ var dev_restart_after := 0.0
 ## --dev-ping-after=SECONDS: ping straight ahead that long after joining a
 ## heist, so a headless check can follow a ping to every peer (#275).
 var dev_ping_after := 0.0
+## --challenge=ID (#277): this week's challenges include ID (dev runs and tests).
+var dev_challenge := ""
 ## --dev-punch-after=SECONDS (#332): once in a heist, mask up and punch the nearest player twice.
 var dev_punch_after := 0.0
 ## --dev-beats-host (#279): guards still, civilians held, for `skill_beats` played by a client.
@@ -285,7 +287,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -385,6 +387,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.restart_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--dev-beats-host":
 			result.beats_host = true
+		elif arg.begins_with("--challenge="):
+			result.challenge = arg.get_slice("=", 1)
 		elif arg.begins_with("--dev-ping-after="):
 			result.ping_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg.begins_with("--dev-punch-after="):
@@ -446,6 +450,7 @@ func apply_dev_args() -> void:
 	dev_start_heist_in = args.start_heist_in
 	dev_restart_after = args.restart_after
 	dev_ping_after = args.ping_after
+	dev_challenge = args.challenge
 	dev_punch_after = args.punch_after
 	dev_beats_host = args.beats_host
 	dev_saboteur = args.saboteur

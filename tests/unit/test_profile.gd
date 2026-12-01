@@ -58,7 +58,7 @@ func test_atomic_write_leaves_no_tmp() -> void:
 func test_migrate_v0_to_v1() -> void:
 	var v0 := {"cash": 900, "xp": 120}
 	var d: Dictionary = ProfileScript.migrate(v0)
-	assert_eq(d.version, 1)
+	assert_eq(d.version, ProfileScript.VERSION, "migrated all the way up")
 	assert_eq(d.cash, 900)
 	assert_eq(d.xp, 120)
 	assert_has(d.owned, "mask_plain")

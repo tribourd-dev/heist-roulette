@@ -33,3 +33,8 @@
 - The host counts what each player did during the heist from `heist_event`s and, after the reveal, sends each player only their own facts. Each player then combines them with their payout and profile, saves what they earned in `profile.achievements`, and sends the whole list to Steam (so anything earned while Steam was off catches up).
 - Nothing is unlocked during a heist, so an achievement popping up can't give away a role.
 - Adding one: an entry in `LIST`, a rule in `earned()`, a case in `tests/unit/test_achievements.gd` (the "every listed achievement can be earned" test fails until it's reachable), a row here, and the same API name in Steamworks.
+
+## In game (#277)
+
+The main menu's **Achievements** button (and one in the Locker) opens `scripts/ui/achievements_screen.gd`: every achievement from `Achievements.LIST`, unlocked ones from the local profile (`Profile.data.achievements`, so it works on LAN and dev builds without Steam), and progress for the counted ones (`AchievementsScreen.COUNTED`). The results screen's UNLOCKED block lists what a heist just unlocked. Weekly challenges (`scripts/gameplay/challenges.gd`) show under the list and on the menu.
+
