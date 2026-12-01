@@ -25,3 +25,7 @@ Thumbs.db
 .godot-bin
 .smoke/
 .claude/settings.local.json
+
+# Offline AI runtimes and weights (tools/fetch_local_ai.sh), never committed
+/local_ai/
+/addons/best-tts/
