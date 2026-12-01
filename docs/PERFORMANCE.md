@@ -183,3 +183,15 @@ Bank, seed 0, windowed 1280x720 host with 3 headless clients standing in view at
 | #332 (cartoon crew), two runs | 6.06-6.07 / 6.06-6.67 (165, 150-165) | 167 | 2009-2018 |
 
 Frame time is the same (at the monitor's 165 Hz cap). Each cartoon body is ~19 small primitive meshes (about +20 draw calls each); merging them per body is an option if a full lobby on the Steam Deck needs it.
+
+## Cartoon NPCs (#333), 2026-12-01
+
+Bank, seed 0, windowed 1280x720, the host standing in the hall at (0, -1) with the hall's NPCs in view, `--perf=10`, two runs each, alternating; `main` (mannequin NPCs, after #332) in a worktree on the same machine.
+
+| Build | Frame ms avg / p99 (fps, 1% low) | Draw calls | Nodes | Memory |
+|---|---|---|---|---|
+| `main` (mannequin NPCs) | 17.22-17.45 / 27.9-30.0 (57-58, 33-36) | 162 | 1936 | 167 MB |
+| #333 (cartoon NPCs) | 17.33-17.42 / 28.2-28.8 (57-58, 35) | 162 | 2116 | 165 MB |
+
+The same within noise (this run was capped at 60 Hz). About 15 more nodes per NPC; no skeletons or animation players any more.
+
