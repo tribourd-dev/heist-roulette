@@ -16,11 +16,11 @@ const NetUtil := preload("res://scripts/net_util.gd")
 
 ## Every key, and what players call it (translated where shown).
 const NAMES := {
-	"day_gate_key": "the day-gate key",
-	"badge": "a staff badge",
-	"president_key": "the president's vault key",
-	"cabinet_key": "the cabinet's vault key",
-	"clerk_key": "the vault clerk's cage key",
+	"day_gate_key": {"name": "the day-gate key"},
+	"badge": {"name": "a staff badge"},
+	"president_key": {"name": "the president's vault key"},
+	"cabinet_key": {"name": "the cabinet's vault key"},
+	"clerk_key": {"name": "the vault clerk's cage key"},
 }
 
 var heist: Node
@@ -55,4 +55,4 @@ func give(id: String, by := 0) -> bool:
 
 
 static func name_of(id: String) -> String:
-	return I18n.t(NAMES.get(id, id))
+	return I18n.t(NAMES.get(id, {}).get("name", id))

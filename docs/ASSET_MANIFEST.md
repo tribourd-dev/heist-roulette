@@ -367,3 +367,23 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `vfx_confetti` | A rigged bag bursting (`bag_burst`; today Vfx's "confetti": pink squares) | ~1.5 s | Many colours of paper confetti and a few streamers, drifting down slowly |
 | `sfx_confetti_pop` | The burst (today `glass_smash`) | ≤ 0.6 s | A party-popper bang and a paper flutter |
 
+
+
+## Grand Bank stage 2: the vault's layers, the machines and the loot (#352; greybox boxes and labels today)
+
+The spec's full kit list (section "Art and audio needed") lands at stage 5; these are the stage 2 pieces that exist in code as placeholders now. Collision boxes stay when art arrives.
+
+| Asset | Where (code) | Size | Notes |
+|---|---|---|---|
+| `prop_staff_door` | The staff line's eight doors (`GBDoor`, `GBLayers.STAFF_DOORS`); the two teller gates are counter-height | 1.8 × 2.4 m; teller gates 1.8 × 1.0 m | "STAFF ONLY" plate, a push-bar on the staff side, a swipe reader on the public side |
+| `prop_day_gate`, `prop_checkpoint_terminal` | B1 checkpoint (`day_gate`, `checkpoint_terminal`) | 1.8 × 2.4 m bars; a desk terminal 0.6 × 1.0 × 1.2 m | A heavy barred gate; a chunky beige terminal |
+| `prop_timelock_gate` (spec), `prop_timelock_box`, `prop_timelock_controller` | B2 (`timelock_gate`, `timelock_box`), the server room (`timelock_controller`) | 3 × 2.4 m; a 0.5 × 0.6 m lock box; a 1.6 × 1.8 m rack | The gate wants a visible countdown dial (the bank clock's next window) |
+| `prop_master_clock` (spec), `prop_wall_clock_synced` (spec) | The mezzanine's north wall (`master_clock`); 10 wall clocks (`BankClock.faces`, Label3D today) | 1.6 m face; 0.45 m | Hands driven by `BankClock.bank_time()`; the master clock has a big crank |
+| `kit_mantrap` (spec), `prop_mantrap_panel`, `prop_override_button` | B2 (`mantrap_out`, `mantrap_in`, `mantrap_panel`, `mantrap_override`) | 1.8 × 2.4 m doors; a 0.8 × 0.6 m panel; a desk button | A red mushroom button in the booth, a window from the booth onto the trap |
+| `prop_vault_door_round`, `prop_vault_wheel` (spec), `prop_vault_dial`, `prop_vault_thermal_lock`, `prop_vault_keyhole` | B2 (`vault_door`, `vault_wheel_w/e`, `vault_dial`, `vault_thermal`, `vault_key_w/e`) | door 3 m; handles 2.4 m apart | The wheel needs two grab points that read as "one each"; the lock by seed |
+| `prop_bullion_cage` (spec), `prop_gold_bar` (spec), `prop_bullion_cart` (spec) | The vault (`CageBars`, `bullion_cage`, `cage_slot`, `gold_bar.gd`, `BullionCart`) | cage 12 × 4 × 2.4 m; bar 0.5 × 0.18 × 0.22 m; cart 0.9 × 1.0 m | A gap in the bars where a bar can be wiggled out |
+| `prop_cash_hoist` (spec), `prop_dumbwaiter` (spec), `prop_lift_panel` | The hoist shaft (`CashHoist`, its platform), the dumbwaiter column, 7 panels (`LiftPanel`) | 1.6 × 1.6 m platform; 0.8 × 0.8 m car | Call/send buttons and a bell |
+| `prop_deposit_bank` | The deposit hall's four banks (`DepositBank`; stage 4 makes each box its own) | 0.6 × 2.0 × 2.4 m | 3 × 10 small doors |
+| `prop_key_hook`, `prop_key`, `prop_staff_badge` | Keys on hooks and desks (`KeyHook`) | 0.3 m | Each key distinct: day gate, the clerk's, the president's, the cabinet's |
+| `prop_janitor_cart` | By the janitor's vent in the loans hall (`JanitorCart`) | 0.6 × 1.0 × 1.0 m | Hides the vent grate |
+| `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Today silent or the generic noise only: no sound is wired to these events yet |

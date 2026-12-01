@@ -15,12 +15,9 @@ var keyring: GBKeyring
 func _offer(peer: int) -> Dictionary:
 	if keyring != null and keyring.has_key("clerk_key"):
 		return {"prompt": "Unlock the cage with the clerk's key", "time": KEY_TIME}
-	var o := super._offer(peer)
-	if o.get("prompt", "") == "Cut the chain":
-		o.prompt = "Cut the cage's padlock"
-	elif o.get("prompt", "") == "Force the gate (loud)":
-		o.prompt = "Force the cage (loud)"
-	return o
+	if heist.carried_tool(peer) == "bolt_cutters":
+		return {"prompt": "Cut the cage's padlock", "time": CUT_TIME, "tool": "bolt_cutters"}
+	return {"prompt": "Force the cage (loud)", "time": FORCE_TIME, "hint": "Bolt cutters open it quietly"}
 
 
 func _use(peer: int) -> void:

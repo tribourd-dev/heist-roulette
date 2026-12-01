@@ -114,8 +114,7 @@ static func _gb_door(lvl: GrandBankLevel, id: String, n: String, at: Vector3, al
 
 static func _staff_line(lvl: GrandBankLevel) -> void:
 	for s: Array in STAFF_DOORS:
-		var d := _gb_door(lvl, s[0], "StaffDoor", s[1], s[2], s[3], s[4], s[5])
-		d.door_name = "staff door"
+		_gb_door(lvl, s[0], "StaffDoor", s[1], s[2], s[3], s[4], s[5])
 	# The janitor's vent (a design call, stage 2): a floor-level duct from the
 	# loans hall (public) under the west corridor's wall: the janitor's cart
 	# hides its grate. GrandBankRooms.DOORS has its gap.
@@ -142,13 +141,12 @@ static func _staff_line(lvl: GrandBankLevel) -> void:
 
 static func _day_gate(lvl: GrandBankLevel) -> void:
 	var g := _gb_door(lvl, "day_gate", "DayGate", DAY_GATE, "x", 1.8, Vector3(0, 0, -1))
-	g.door_name = "day gate"
 	g.card_outside = false
 	g.force = false
 	g.key_id = "day_gate_key"
 	g.lock_name = "day gate"
 	var term := GBTerminal.new()
-	term.action_text = "Hack the checkpoint terminal: open the day gate"
+	term.action_text = I18n.t("Hack the checkpoint terminal: open the day gate")
 	term.target = g
 	term.method = "open_by"
 	lvl._add_scripted_obstacle(term, "checkpoint_terminal", "CheckpointTerminal", Vector3(7.5, B1 + 0.5, -38), Vector3(0.6, 1.0, 1.2), C_PANEL)
@@ -168,7 +166,7 @@ static func _time_lock(lvl: GrandBankLevel) -> void:
 	charge.gate = gate
 	lvl._add_scripted_obstacle(charge, "timelock_box", "TimeLockBox", Vector3(2.2, B2 + 1.2, -40.4), Vector3(0.5, 0.6, 0.2), C_STEEL)
 	var term := GBTerminal.new()
-	term.action_text = "Hack the time-lock controller: open the gate"
+	term.action_text = I18n.t("Hack the time-lock controller: open the gate")
 	term.target = gate
 	term.method = "force"
 	lvl._add_scripted_obstacle(term, "timelock_controller", "TimeLockController", Vector3(0, ONE + 0.9, -47.4), Vector3(1.6, 1.8, 0.8), C_PANEL)
@@ -199,8 +197,8 @@ static func _man_trap(lvl: GrandBankLevel) -> void:
 	trap.door_in = lvl.obstacles["mantrap_in"]
 	var panel := GBTerminal.new()
 	panel.tools = ["laptop", "jammer"] as Array[String]
-	panel.action_text = "Override the man-trap's panel: both doors open for a minute"
-	panel.needs_text = "The man-trap's panel: a laptop or a jammer"
+	panel.action_text = I18n.t("Override the man-trap's panel: both doors open for a minute")
+	panel.needs_text = I18n.t("The man-trap's panel: a laptop or a jammer")
 	panel.target = trap
 	panel.method = "hold_both"
 	panel.once = false
@@ -307,7 +305,7 @@ static func _lifts(lvl: GrandBankLevel) -> void:
 	hoist.name = "CashHoist"
 	hoist.heist = lvl.heist
 	hoist.stops = [B2, B1, 0.0] as Array[float]
-	hoist.stop_names = ["the vault level", "the counting room", "the car bay"] as Array[String]
+	hoist.stop_names = [I18n.t("the vault level"), I18n.t("the counting room"), I18n.t("the car bay")] as Array[String]
 	hoist.per_storey = 12.0
 	hoist.capacity = 6
 	hoist.physical = true
@@ -329,7 +327,7 @@ static func _lifts(lvl: GrandBankLevel) -> void:
 	dw.name = "Dumbwaiter"
 	dw.heist = lvl.heist
 	dw.stops = [B1, 0.0, ONE, TWO] as Array[float]
-	dw.stop_names = ["the cold store", "the kitchen", "the first floor", "executive dining"] as Array[String]
+	dw.stop_names = [I18n.t("the cold store"), I18n.t("the kitchen"), I18n.t("the first floor"), I18n.t("executive dining")] as Array[String]
 	dw.per_storey = 8.0
 	dw.capacity = 1
 	dw.physical = false

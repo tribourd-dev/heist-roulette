@@ -36,7 +36,7 @@ const DAY_CASH := [
 	[Vector3(21, 0, -28), Vector3(22, 0, -28), Vector3(23, 0, -28), Vector3(21, 0, -29), Vector3(22, 0, -29), Vector3(23, 0, -29)],
 	[Vector3(-7, 0, -23), Vector3(-4.5, 0, -23), Vector3(-2, 0, -23), Vector3(2, 0, -23), Vector3(4.5, 0, -23), Vector3(7, 0, -23)],
 ]
-const DAY_CASH_WHERE: Array[String] = ["the cash office", "the counting room", "the armoured car", "the tellers' drawers"]
+const DAY_CASH_WHERE: Array[String] = ["cash_office", "counting_room", "armoured_car", "drawers"]
 
 
 static func build(lvl: GrandBankLevel) -> void:
@@ -93,7 +93,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	for k in 3:
 		_loot(lvl, "Bonds%d" % (k + 1), Vector3(-22 + k * 3.0, ONE, -9), 1500, "petty", true)
 	# The executive lounge's painting: big, two hands.
-	_loot(lvl, "Painting", Vector3(0, TWO, -31), 4000, "painting")
+	_loot(lvl, "Painting", Vector3(0, TWO, -31), 4000, "painting")  # i18n-ignore (a node name)
 	# The teller drawers.
 	for k in 6:
 		_loot(lvl, "TellerDrawer%d" % (k + 1), Vector3(-7.5 + k * 3.0, 0, -21.2), 500, "drawer")
@@ -103,13 +103,17 @@ static func build(lvl: GrandBankLevel) -> void:
 	for k in 4:
 		_loot(lvl, "CoinSack%d" % (k + 1), Vector3(19 + k * 2.0, B1, -44), 800, "coin")
 	for k in range(first, lvl.bags.size()):
-		cull(lvl.bags[k], DRAW_RANGE)
+		cull(lvl.bags[k], DRAW_RANGE, false)
 
 
-## Every mesh and label of `node` drawn only within `range_m` of the camera.
-static func cull(node: Node, range_m: float) -> void:
+## Every mesh and label of `node` drawn only within `range_m` of the camera;
+## `shadows` false: they cast none either (small loot: a draw call per pass).
+static func cull(node: Node, range_m: float, shadows := true) -> void:
 	for c in node.find_children("*", "GeometryInstance3D", true, false):
-		(c as GeometryInstance3D).visibility_range_end = range_m
+		var g := c as GeometryInstance3D
+		g.visibility_range_end = range_m
+		if not shadows:
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## A loot bag lying on the floor at floor point `at` (unmirrored).

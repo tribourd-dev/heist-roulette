@@ -475,6 +475,9 @@ msgstr ""
 msgid "A glass cutter opens it quietly"
 msgstr "Un cortavidrios la abre sin ruido"
 
+msgid "A gold bar is too heavy for the dumbwaiter"
+msgstr ""
+
 msgid "A guard came round and called it in!"
 msgstr ""
 
@@ -508,6 +511,10 @@ msgstr ""
 msgid "A hydraulic spreader opens it quietly"
 msgstr "Un separador hidráulico la abre sin ruido"
 
+#, c-format
+msgid "A keyhole: it wants %s"
+msgstr ""
+
 msgid "A party on a hill. You're not on the list. The safe is."
 msgstr ""
 
@@ -530,6 +537,9 @@ msgid "A security camera spotted the crew!"
 msgstr "¡Una cámara de seguridad ha visto a la banda!"
 
 msgid "A thermal charge is quicker and quiet"
+msgstr ""
+
+msgid "A thermal drill burns through it"
 msgstr ""
 
 msgid "A thin wall: a thermal drill would get through"
@@ -640,6 +650,9 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+msgid "BULLION CART"
+msgstr ""
+
 msgid "BUSTED!"
 msgstr ""
 
@@ -725,9 +738,15 @@ msgstr "Una cizalla la abre sin ruido"
 msgid "Bonk Bonk"
 msgstr ""
 
+msgid "Both keys must turn together"
+msgstr ""
+
 #, c-format
 msgid "Bought %s."
 msgstr "Has comprado %s."
+
+msgid "Box 404"
+msgstr ""
 
 msgid "Brace the drill (it heats slower)"
 msgstr ""
@@ -759,6 +778,9 @@ msgstr "Gana tiempo para la banda con un rehén que hayas atado."
 msgid "Buy your first unlock."
 msgstr "Compra tu primer desbloqueo."
 
+msgid "Buzz! Too many in the man-trap: they have to back out"
+msgstr ""
+
 msgid "Bystander"
 msgstr ""
 
@@ -787,6 +809,9 @@ msgid "CASES — alarmed glass"
 msgstr "VITRINAS — cristal con alarma"
 
 msgid "CASES — alarmed glass; the paintings are upstairs"
+msgstr ""
+
+msgid "CASH HOIST: LOOT ONLY"
 msgstr ""
 
 msgid "CASING — look around like a customer; staff-only rooms draw attention"
@@ -820,6 +845,10 @@ msgid "CURRENT JOB"
 msgstr ""
 
 msgid "Call in a tip on the crew"
+msgstr ""
+
+#, c-format
+msgid "Call the %s"
 msgstr ""
 
 msgid "Calm — sees a crime, goes and tells a guard"
@@ -1055,6 +1084,9 @@ msgstr ""
 msgid "Curator"
 msgstr ""
 
+msgid "Cut the cage's padlock"
+msgstr ""
+
 msgid "Cut the chain"
 msgstr "Cortar la cadena"
 
@@ -1096,6 +1128,9 @@ msgid "Dealer"
 msgstr ""
 
 msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
+msgstr ""
+
+msgid "Deposit boxes: lockpicks or a drill"
 msgstr ""
 
 msgid "Desert Chemical Supply"
@@ -1191,10 +1226,22 @@ msgstr ""
 msgid "Drill something open and win."
 msgstr ""
 
+msgid "Drill the deposit boxes (loud)"
+msgstr ""
+
+msgid "Drill the gate, not its lock box"
+msgstr ""
+
 msgid "Drill the lock (loud)"
 msgstr "Taladrar la cerradura (ruidoso)"
 
+msgid "Drill the time-lock gate"
+msgstr ""
+
 msgid "Drill the vault door"
+msgstr ""
+
+msgid "Drill the vault's thermal lock"
 msgstr ""
 
 msgid "Drill through the wall"
@@ -1293,6 +1340,9 @@ msgid "Escorting the %s — bring them to the %s"
 msgstr "Escoltando: %s — llévalo a: %s"
 
 msgid "Every achievement, your progress, and this week's challenges"
+msgstr ""
+
+msgid "Every clock in the bank jumps: the time lock opens now"
 msgstr ""
 
 msgid "Everybody on the floor!"
@@ -1402,6 +1452,9 @@ msgstr "Sigue las flechas naranjas hasta la puerta de la oficina."
 
 msgid "Force a keycard door open: it's loud."
 msgstr "Fuerza una puerta de tarjeta: hace ruido."
+
+msgid "Force the cage (loud)"
+msgstr ""
 
 msgid "Force the door (loud)"
 msgstr "Forzar la puerta (ruidoso)"
@@ -1656,7 +1709,7 @@ msgstr ""
 msgid "HAZMAT — AUTHORISED STAFF ONLY"
 msgstr ""
 
-msgid "HEAD OFFICE — five storeys, the vault on the lowest"
+msgid "HEAD OFFICE — five storeys, the vault six layers down"
 msgstr ""
 
 msgid "HEIST COMPLETE"
@@ -1681,10 +1734,19 @@ msgstr "REHENES"
 msgid "Ha! Wait till the pension office hears about this!"
 msgstr ""
 
+msgid "Hack the checkpoint terminal: open the day gate"
+msgstr ""
+
+msgid "Hack the time-lock controller: open the gate"
+msgstr ""
+
 msgid "Hands behind your back!"
 msgstr "¡Las manos a la espalda!"
 
 msgid "Hands full: a hand truck takes a drum, or empty hands"
+msgstr ""
+
+msgid "Hands full: put it on the cart, or wheel it empty-handed"
 msgstr ""
 
 msgid "Hands up!"
@@ -1738,6 +1800,10 @@ msgstr ""
 
 #, c-format
 msgid "Heave up a drum of Blue Ember ($%s)"
+msgstr ""
+
+#, c-format
+msgid "Heave up a gold bar ($%s)"
 msgstr ""
 
 #, c-format
@@ -1810,6 +1876,9 @@ msgstr "¿Eh?"
 msgid "Hold still! Where did I put the... I had cuffs this morning!"
 msgstr ""
 
+msgid "Hold the override: both doors open"
+msgstr ""
+
 msgid "Hold them up"
 msgstr ""
 
@@ -1843,6 +1912,9 @@ msgstr ""
 #, c-format
 msgid "Holding %s — release E to let go"
 msgstr "Sujetas a %s — suelta E para dejarlo"
+
+msgid "Holding the override: both doors are open"
+msgstr ""
 
 msgid "Holding them — keep holding E (someone can tie them up)"
 msgstr "Lo sujetas — sigue manteniendo E (alguien puede atarlo)"
@@ -2039,6 +2111,9 @@ msgstr ""
 msgid "It burns bright: keep it out of sight"
 msgstr ""
 
+msgid "It carries loot, not people"
+msgstr ""
+
 msgid "It fizzled out"
 msgstr ""
 
@@ -2225,6 +2300,9 @@ msgstr ""
 msgid "Light it and back off"
 msgstr ""
 
+msgid "Light loot goes in your pocket, not on the cart"
+msgstr ""
+
 msgid "Light loot, loud glass. The cases don't judge."
 msgstr ""
 
@@ -2237,6 +2315,9 @@ msgstr "Apagón"
 msgid "Lintel"
 msgstr ""
 
+msgid "Listen to the dial, or ask the branch manager"
+msgstr ""
+
 msgid "Loading bay"
 msgstr ""
 
@@ -2246,11 +2327,17 @@ msgstr ""
 msgid "Locked: it opens from the other side"
 msgstr ""
 
+msgid "Locked: there is another way"
+msgstr ""
+
 msgid "Locker"
 msgstr "Taquilla"
 
 msgid "Lockpicks"
 msgstr "Ganzúas"
+
+msgid "Lockpicks open it quietly"
+msgstr ""
 
 msgid "Loft"
 msgstr ""
@@ -2652,6 +2739,9 @@ msgstr ""
 msgid "One Mississippi… two Mississippi…"
 msgstr ""
 
+msgid "One at a time: no tool needed"
+msgstr ""
+
 msgid "One storey"
 msgstr ""
 
@@ -2700,8 +2790,17 @@ msgstr "Abre tú la caja fuerte o el camión cargado."
 msgid "Open the wrong truck first."
 msgstr "Abre primero el camión equivocado."
 
+msgid "Open this door"
+msgstr ""
+
+msgid "Open this door (back out)"
+msgstr ""
+
 msgid "Or drill the lock (loud), or bring the driver"
 msgstr "O taladra la cerradura (ruidoso), o trae al conductor"
+
+msgid "Or hold both doors open from its panel"
+msgstr ""
 
 msgid "Out cold, one person can tie them. Miss the knot and they yelp."
 msgstr ""
@@ -2721,6 +2820,9 @@ msgstr ""
 
 msgid "Overachiever"
 msgstr "Superdotado"
+
+msgid "Override the man-trap's panel: both doors open for a minute"
+msgstr ""
 
 msgid "Ow, my back! My pension!"
 msgstr ""
@@ -2787,6 +2889,9 @@ msgid "Photo Finish"
 msgstr "Por los pelos"
 
 msgid "Pick it up (throw it with Q)"
+msgstr ""
+
+msgid "Pick the deposit boxes"
 msgstr ""
 
 msgid "Pick the job"
@@ -2893,6 +2998,9 @@ msgstr "Pulsa una tecla… (Esc cancela)"
 msgid "Press once instead of holding (E / T)"
 msgstr "Pulsar una vez en lugar de mantener (E / T)"
 
+msgid "Press to go through (one at a time)"
+msgstr ""
+
 #, c-format
 msgid "Press {interact} — %s"
 msgstr ""
@@ -2921,6 +3029,9 @@ msgstr ""
 msgid "Pull the GPS tracker"
 msgstr "Arrancar el localizador GPS"
 
+msgid "Pull the inside release"
+msgstr ""
+
 msgid "Push the bar"
 msgstr ""
 
@@ -2930,6 +3041,13 @@ msgstr ""
 
 msgid "Push to talk (V)"
 msgstr "Pulsar para hablar (V)"
+
+#, c-format
+msgid "Put it in the %s"
+msgstr ""
+
+msgid "Put it on the cart"
+msgstr ""
 
 msgid "Put your ear to the dial"
 msgstr ""
@@ -3184,10 +3302,17 @@ msgstr "Enviar estadísticas anónimas de golpes"
 msgid "Send crash reports"
 msgstr "Enviar informes de errores"
 
+#, c-format
+msgid "Send the %s to %s"
+msgstr ""
+
 msgid "Set the thermal charge on the lock"
 msgstr ""
 
 msgid "Set the thermal charge on the plug"
+msgstr ""
+
+msgid "Set the thermal charge on the time lock"
 msgstr ""
 
 msgid "Set the thermal charge where a camera can see the glow."
@@ -3289,6 +3414,9 @@ msgstr ""
 msgid "Someone called the police on a mobile phone!"
 msgstr ""
 
+msgid "Someone has a hand on the override"
+msgstr ""
+
 msgid "Someone here carries a phone"
 msgstr ""
 
@@ -3297,6 +3425,9 @@ msgstr ""
 
 #, c-format
 msgid "Someone on the inside tipped off the police: they know where %s is!"
+msgstr ""
+
+msgid "Someone's on this handle: take the other one"
 msgstr ""
 
 msgid "Sorry, duty calls."
@@ -3404,6 +3535,9 @@ msgstr ""
 msgid "Swap the laptop for the drill and crack the mock vault."
 msgstr "Cambia el portátil por el taladro y abre la cámara de mentira."
 
+msgid "Swipe the badge (one at a time)"
+msgstr ""
+
 msgid "Swipe the cloned card"
 msgstr "Pasar la tarjeta clonada"
 
@@ -3485,6 +3619,10 @@ msgid "Table limits are posted. So are the guards."
 msgstr ""
 
 msgid "Tailor"
+msgstr ""
+
+#, c-format
+msgid "Take %s"
 msgstr ""
 
 msgid "Take a loot bag from a teammate."
@@ -3585,6 +3723,14 @@ msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck
 msgstr "Ese es el curso avanzado: reconocimiento, máscaras, cintas y derribos. Buena suerte ahí fuera."
 
 #, c-format
+msgid "The %s is full"
+msgstr ""
+
+#, c-format
+msgid "The %s is on its way"
+msgstr ""
+
+#, c-format
 msgid "The %s is opening the %s… keep holding E"
 msgstr "%s está abriendo: %s… sigue manteniendo E"
 
@@ -3611,6 +3757,9 @@ msgid "The Founder's Statue: left behind, dented %s times"
 msgstr ""
 
 msgid "The Founder's Statue: left behind, dented once"
+msgstr ""
+
+msgid "The Founder's ledger"
 msgstr ""
 
 msgid "The GPS tracker"
@@ -3651,6 +3800,9 @@ msgstr ""
 msgid "The batch-tagged drum"
 msgstr ""
 
+msgid "The bond plate"
+msgstr ""
+
 msgid "The building is surrounded!"
 msgstr "¡El edificio está rodeado!"
 
@@ -3667,6 +3819,9 @@ msgid "The camera on the pole recorded your face as you walked in. Mask up out o
 msgstr "La cámara del poste grabó tu cara al entrar. Ponte la máscara sin que te vean ({mask}) y luego coge las cintas de la grabadora junto al panel de la oficina."
 
 msgid "The camera's off. The guard isn't. Let him see you: his \"?\" fills, then he WARNS you and it turns red. Get out of his sight before the warning fills."
+msgstr ""
+
+msgid "The cart is full (six bars)"
 msgstr ""
 
 msgid "The charge is burning through the lock…"
@@ -3768,6 +3923,9 @@ msgstr ""
 msgid "The head of security's lanyard"
 msgstr ""
 
+msgid "The head teller hit the panic button!"
+msgstr ""
+
 msgid "The high-roller's marker"
 msgstr "El pagaré del gran apostador"
 
@@ -3807,6 +3965,9 @@ msgstr ""
 msgid "The lab notebook"
 msgstr ""
 
+msgid "The laptop on its controller, a drill or a thermal charge would open it"
+msgstr ""
+
 msgid "The lasers tripped the alarm!"
 msgstr "¡Los láseres han hecho saltar la alarma!"
 
@@ -3834,6 +3995,15 @@ msgstr ""
 msgid "The mail door"
 msgstr ""
 
+msgid "The man-trap is cycling: one at a time"
+msgstr ""
+
+msgid "The man-trap's panel: a laptop or a jammer"
+msgstr ""
+
+msgid "The man-trap: a staff badge cycles it"
+msgstr ""
+
 msgid "The manager hit the panic button!"
 msgstr "¡El encargado ha pulsado el botón del pánico!"
 
@@ -3856,6 +4026,9 @@ msgid "The master key"
 msgstr ""
 
 msgid "The mezzanine skylight"
+msgstr ""
+
+msgid "The misprinted banknote sheet"
 msgstr ""
 
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
@@ -3883,6 +4056,12 @@ msgid "The police arrived. The crew is busted."
 msgstr "Ha llegado la policía. La banda ha caído."
 
 msgid "The police stormed the building."
+msgstr ""
+
+msgid "The president carries one; the other is in a cabinet"
+msgstr ""
+
+msgid "The president's signet stamp"
 msgstr ""
 
 msgid "The pump room's pressure log"
@@ -3941,6 +4120,15 @@ msgstr "¡El cajero ha pulsado el botón del pánico!"
 msgid "The tiara"
 msgstr "La tiara"
 
+msgid "The time lock opens on the bank's clock: watch the wall clocks"
+msgstr ""
+
+msgid "The time lock's box: a thermal charge would blow it"
+msgstr ""
+
+msgid "The time-lock tape"
+msgstr ""
+
 msgid "The training alarm went off!"
 msgstr ""
 
@@ -3969,8 +4157,20 @@ msgstr "La furgoneta se fue sin nadie."
 msgid "The van left without the crew."
 msgstr "La furgoneta se fue sin la banda."
 
+msgid "The vault door: a combination lock"
+msgstr ""
+
+msgid "The vault door: a thermal lock"
+msgstr ""
+
+msgid "The vault door: two keys, turned together"
+msgstr ""
+
 msgid "The vault key card"
 msgstr "La tarjeta de la cámara acorazada"
+
+msgid "The vault's thermal lock: a thermal drill burns through it"
+msgstr ""
 
 msgid "The vintage car keys"
 msgstr ""
@@ -4081,7 +4281,27 @@ msgstr "Ata a 3 personas en un golpe."
 msgid "Till"
 msgstr ""
 
+#, c-format
+msgid "Time lock opens in %d s"
+msgstr ""
+
+msgid "Time lock: open"
+msgstr ""
+
+msgid "Time lock: sealed for the night"
+msgstr ""
+
 msgid "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave."
+msgstr ""
+
+msgid "Time-locked"
+msgstr ""
+
+#, c-format
+msgid "Time-locked: opens in %d s"
+msgstr ""
+
+msgid "Time-locked: sealed for the night"
 msgstr ""
 
 msgid "Too noisy! You lost the click"
@@ -4130,10 +4350,22 @@ msgstr "Vuelve a encender la cámara después de que alguien la apague."
 msgid "Turn the cameras off and win."
 msgstr ""
 
+msgid "Turn the key"
+msgstr ""
+
 msgid "Turn the security cameras back on after someone disables them."
 msgstr "Vuelve a encender las cámaras después de que alguien las desactive."
 
+msgid "Turn the vault wheel"
+msgstr ""
+
 msgid "Turning the dial… listen"
+msgstr ""
+
+msgid "Turning the wheel alone: slow and loud (a friend on the other handle helps)"
+msgstr ""
+
+msgid "Turning the wheel together…"
 msgstr ""
 
 msgid "Tutorial"
@@ -4161,7 +4393,7 @@ msgstr "Atándolo…"
 msgid "Tying up %s…"
 msgstr "Atando a %s…"
 
-msgid "UNDER CONSTRUCTION — no guards or loot yet"
+msgid "UNDER CONSTRUCTION — hardly anyone on duty yet"
 msgstr ""
 
 msgid "UNLOCKED"
@@ -4206,8 +4438,21 @@ msgstr ""
 msgid "Unlimited"
 msgstr "Ilimitado"
 
+msgid "Unlock it first"
+msgstr ""
+
+#, c-format
+msgid "Unlock it with %s"
+msgstr ""
+
+msgid "Unlock the cage with the clerk's key"
+msgstr ""
+
 #, c-format
 msgid "Unlocked %d/%d"
+msgstr ""
+
+msgid "Unlocked: turn the wheel (two handles)"
 msgstr ""
 
 msgid "Unscrew the vent grate"
@@ -4372,6 +4617,9 @@ msgstr ""
 msgid "What phone?"
 msgstr ""
 
+msgid "Wheel the bullion cart"
+msgstr ""
+
 msgid "Wheel the hand truck"
 msgstr ""
 
@@ -4417,6 +4665,9 @@ msgstr "Gana como saboteador."
 msgid "Win with every crew member in the van."
 msgstr "Gana con toda la banda en la furgoneta."
 
+msgid "Wind the master clock forward"
+msgstr ""
+
 msgid "Window"
 msgstr "Ventana"
 
@@ -4428,6 +4679,12 @@ msgstr ""
 
 msgid "Wishlist on Steam"
 msgstr "Añadir a la lista de deseados de Steam"
+
+msgid "With a friend on the other handle it's three times as fast"
+msgstr ""
+
+msgid "Work a bar out through the bars"
+msgstr ""
 
 msgid "World Tour"
 msgstr "Vuelta al mundo"
@@ -4571,6 +4828,9 @@ msgstr ""
 msgid "a knocked-over prop"
 msgstr ""
 
+msgid "a staff badge"
+msgstr ""
+
 msgid "basement pump room"
 msgstr ""
 
@@ -4616,6 +4876,9 @@ msgstr ""
 msgid "curator's office"
 msgstr ""
 
+msgid "day gate"
+msgstr ""
+
 msgid "dock door"
 msgstr ""
 
@@ -4633,6 +4896,9 @@ msgstr ""
 
 msgid "escaped"
 msgstr "escapó"
+
+msgid "executive dining"
+msgstr ""
 
 msgid "fire door"
 msgstr ""
@@ -4657,6 +4923,9 @@ msgid "guard"
 msgstr ""
 
 msgid "hazmat cage"
+msgstr ""
+
+msgid "head teller"
 msgstr ""
 
 msgid "in the loaded truck"
@@ -4788,17 +5057,47 @@ msgstr ""
 msgid "teller"
 msgstr "cajero"
 
+msgid "teller gate"
+msgstr ""
+
+msgid "the archives"
+msgstr ""
+
 msgid "the basement deposit annex"
 msgstr ""
 
 msgid "the basement strongroom"
 msgstr ""
 
+msgid "the bullion cage, in the vault"
+msgstr ""
+
+msgid "the cabinet's vault key"
+msgstr ""
+
 #, c-format
 msgid "the cake ($%s)"
 msgstr ""
 
+msgid "the car bay"
+msgstr ""
+
+msgid "the cold store"
+msgstr ""
+
 msgid "the control room, upstairs"
+msgstr ""
+
+msgid "the counting room"
+msgstr ""
+
+msgid "the counting room, downstairs"
+msgstr ""
+
+msgid "the day-gate key"
+msgstr ""
+
+msgid "the first floor"
 msgstr ""
 
 msgid "the gate booth"
@@ -4808,6 +5107,9 @@ msgid "the helipad, on the roof"
 msgstr ""
 
 msgid "the high-roller salon, upstairs"
+msgstr ""
+
+msgid "the kitchen"
 msgstr ""
 
 msgid "the locker room"
@@ -4825,10 +5127,31 @@ msgstr ""
 msgid "the pay phone starts cut"
 msgstr ""
 
+msgid "the president's desk, top floor"
+msgstr ""
+
+msgid "the president's safe"
+msgstr ""
+
+msgid "the president's vault key"
+msgstr ""
+
 msgid "the reserve, in the basement"
 msgstr ""
 
+msgid "the safe-deposit hall, downstairs"
+msgstr ""
+
+msgid "the server room, first floor"
+msgstr ""
+
 msgid "the study"
+msgstr ""
+
+msgid "the vault clerk's cage key"
+msgstr ""
+
+msgid "the vault level"
 msgstr ""
 
 msgid "tied"
@@ -4842,6 +5165,9 @@ msgstr ""
 
 msgid "vault"
 msgstr "cámara acorazada"
+
+msgid "vault door"
+msgstr ""
 
 msgid "wine cellar"
 msgstr ""

@@ -39,6 +39,17 @@ const PACING := {
 	"full_pay_time": 360.0,
 }
 
+## The six jobs (spec section 7; GBRoutes.jobs() builds Level.jobs() from it):
+## {id, name, where, at (floor point, unmirrored), on (height over that floor), locked_by}.
+const JOBS := [
+	{"id": "box_404", "name": "Box 404", "where": "the safe-deposit hall, downstairs", "at": Vector3(26.4, -3.7, -7), "on": 0.0, "locked_by": ""},
+	{"id": "founders_ledger", "name": "The Founder's ledger", "where": "the archives", "at": Vector3(-8, -3.7, -4), "on": 0.0, "locked_by": ""},
+	{"id": "signet_stamp", "name": "The president's signet stamp", "where": "the president's desk, top floor", "at": Vector3(16.6, 7.4, -20), "on": 0.8, "locked_by": ""},
+	{"id": "timelock_tape", "name": "The time-lock tape", "where": "the server room, first floor", "at": Vector3(5, 3.7, -46), "on": 0.0, "locked_by": ""},
+	{"id": "misprint_sheet", "name": "The misprinted banknote sheet", "where": "the counting room, downstairs", "at": Vector3(26, -3.7, -26), "on": 0.0, "locked_by": ""},
+	{"id": "bond_plate", "name": "The bond plate", "where": "the bullion cage, in the vault", "at": Vector3(0, -7.4, -9.4), "on": 0.0, "locked_by": "bullion_cage"},
+]
+
 ## Stage 2's machines (GBLayers), for the rules, the tests and the dev runs.
 var clock: BankClock
 var keyring: GBKeyring
@@ -48,7 +59,7 @@ var cage: BullionCage
 var cart: Node3D
 var hoist: LootLift
 var dumbwaiter: LootLift
-## Where tonight's day cash is ("cash" choice), for the brief.
+## Where tonight's day cash is ("cash" choice, GBLoot.DAY_CASH_WHERE), for stage 6's brief.
 var day_cash_where := ""
 ## Bake each zone's edge flush with its box (no agent-radius shrink there), so
 ## neighbouring zones meet and join (NavigationMesh.border_size, metres).
@@ -89,9 +100,26 @@ func build_target() -> void:
 	GBLinks.build(self)
 	GBOutdoors.build(self)
 	GBWaysIn.build(self)
+	var before := get_child_count()
 	GBLayers.build(self)
 	GBLoot.build(self)
+	# Nothing culls through walls or floors yet (stage 3's district visibility):
+	# the layers' doors, panels and machines are drawn only within DRAW_RANGE, and
+	# all of stage 2's things only on storeys the camera can see into
+	# (GBStoreyCull), or the worst viewpoints go over the draw-call budget
+	# (docs/PERFORMANCE.md).
+	var cull := GBStoreyCull.new()
+	cull.name = "StoreyCull"
+	for i in range(before, get_child_count()):
+		var c := get_child(i)
+		if not c in bags:
+			GBLoot.cull(c, DRAW_RANGE)
+		cull.track(c)
+	add_child(cull, true)
 
+
+## How far stage 2's obstacles and machines are drawn (m).
+const DRAW_RANGE := 36.0
 
 ## The 12 ways in (GBWaysIn), street to vault, each with the vault's layers
 ## it passes on the way (`layers`: ApproachCheck opens them too).
@@ -128,6 +156,22 @@ func jobs() -> Array[Dictionary]:
 
 func pacing() -> Dictionary:
 	return PACING
+
+
+## Stage 2: only the objectives this half-populated map can complete (no
+## cameras, tapes, phones or crowds until stage 3; no office drawers, cases or
+## trucks at all).
+const OBJECTIVES: Array[String] = ["bag_runner", "ghost", "no_one_left", "quiet_entry", "tool_master", "packer", "big_score",
+	"safecracker", "card_shark", "alarm_raiser", "heavy_lifter", "loudmouth", "butterfingers", "smoke_show", "hands_full",
+	"getaway_driver", "trigger_happy"]
+
+
+func objective_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id in OBJECTIVES:
+		if Objectives.POOL.has(id):
+			out.append(id)
+	return out
 
 
 ## Every peer, on Play again (heist.reset_state): the machines that aren't

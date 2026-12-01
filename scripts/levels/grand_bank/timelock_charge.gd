@@ -9,15 +9,14 @@ var gate: TimeLockGate
 
 
 func _offer(peer: int) -> Dictionary:
-	var o := super._offer(peer)
-	match str(o.get("prompt", "")):
-		"Set the thermal charge on the plug":
-			o.prompt = "Set the thermal charge on the time lock"
-		"A concrete plug: a thermal charge would shift it":
-			o.prompt = "The time lock's box: a thermal charge would blow it"
-		"Too thick to drill: it wants a thermal charge":
-			o.prompt = "Drill the gate, not its lock box"
-	return o
+	if fizzled or fuse_left > 0.0:
+		return super._offer(peer)  # relight it, or back off
+	match heist.carried_tool(peer):
+		"thermal_charge":
+			return {"prompt": "Set the thermal charge on the time lock", "time": PLACE_TIME, "hint": "Light it and back off"}
+		"drill":
+			return {"prompt": "Drill the gate, not its lock box", "time": 0.0, "info_only": true}
+	return {"prompt": "The time lock's box: a thermal charge would blow it", "time": 0.0, "info_only": true}
 
 
 func _open() -> void:

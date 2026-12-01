@@ -22,11 +22,13 @@ const PICK_TIME := 3.0
 const KEY_TIME := 1.0
 ## A staff swing door stands open this long behind them.
 const STAFF_SWING := 3.0
+## What it says it needs (translated where shown).
+const PICKS_TEXT := "Lockpicks open it quietly"
+const CARD_TEXT := "A cloned keycard opens it quietly"
+const LOCKED_HINT_TEXT := "Locked: there is another way"
 ## Nobody is let shut in it: it waits while anyone stands this close to it.
 const DOORWAY := 1.0
 
-## What its prompts call it.
-var door_name := "door"
 var picks := true
 var key_id := ""
 var keyring: GBKeyring
@@ -59,10 +61,10 @@ func _offer(peer: int) -> Dictionary:
 
 func _hint() -> String:
 	if picks:
-		return "Lockpicks open it quietly"
+		return PICKS_TEXT
 	if card_outside:
-		return "A cloned keycard opens it quietly"
-	return "Locked"
+		return CARD_TEXT
+	return LOCKED_HINT_TEXT
 
 
 func _use(peer: int) -> void:

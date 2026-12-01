@@ -122,8 +122,8 @@ func test_a_guard_walks_through_every_door() -> void:
 	for d: Array in GrandBankRooms.DOORS:
 		var opts := GrandBankRooms.door_options(d)
 		if opts.get("edge", false) or opts.get("link", false) or opts.get("vent", false) or opts.get("drill", false) \
-				or opts.get("low_rail", false) or opts.get("shaft", false):
-			continue  # outdoors, a ladder's top, a crawl, the drill's wall, a drop, a shaft: not a guard's way
+				or opts.get("low_rail", false) or opts.get("shaft", false) or opts.get("no_nav", false):
+			continue  # outdoors, a ladder's top, a crawl, the drill's wall, a drop, a shaft, a door kept off the navmesh: not a guard's way
 		var y := Storey.y(int(d[0]))
 		var c := Vector3(d[1], y, d[2])
 		var n := Vector3(0, 0, 1) if d[4] == "x" else Vector3(1, 0, 0)

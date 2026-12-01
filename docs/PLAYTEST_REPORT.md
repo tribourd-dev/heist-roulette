@@ -2,7 +2,31 @@
 
 > What has actually been observed in the running game, and by whom. Automated runs prove function, not fun. **No human playtest with real players has been recorded yet.**
 
-## 2026-11-29: Phase 1 baseline (automated and windowed observation by Claude)
+## Grand Bank, grey shell with gates (stage 2, #352): pending: human
+
+The spec (section 9, stage 2) asks for the first human playtest here, before any dressing. Claude can't run it. A checklist for the owner and 1–3 friends, about 25 minutes in all.
+
+**Launch** (host; friends `--join=<host IP>`, or the same with `--steam` / `--join-lobby=ID`):
+
+```
+"$(source tools/lib.sh; godot_bin)" --path . -- --host --level=grand_bank --seed=0
+```
+
+Add `--seed=2` for a second layout (a different day cash, vault lock and time-lock schedule). There is one guard (at the B1 checkpoint) and one head teller; everything else is empty rooms and gates.
+
+| Minute | Do | Write down |
+|---|---|---|
+| 0 | Start the heist at the van. Nobody reads anything. | — |
+| 0–2 | Everyone walks in by a different way (front door, mail door, scaffolding, the tunnel kiosk) | Time to the first locked door. Was it obvious it was locked, and what opens it? |
+| **2** | **Stop. Each player, without moving: point at the street.** | Right or wrong, and how far off (degrees). Which storey they think they're on |
+| 2–8 | Find the vault. The wall clocks say when the time lock opens | Did anyone look at a clock? Did anyone find the master clock (mezzanine, north wall, over the hall)? |
+| 8–12 | Through the man-trap and the vault door. Try the wheel alone, then with two | Did the man-trap's "one at a time" make anyone laugh or swear? Did two on the wheel feel better than one? |
+| 12–18 | Six bars on the cart, out by the hoist to the car bay, the van | Time from cage to van. Did the hoist bell, the cart in the man-trap or the slow bars (1.7 m/s by hand) feel fun or tedious? |
+| **18** | **Point at the street again, from wherever you are.** | As above |
+| 18–25 | Talk | What did you get lost looking for? What would you cut? Which way in would you pick next time? |
+
+**Pass:** most players point within 45° of south at minute 2 and at minute 18; a crew reaches the vault inside 12 minutes; nobody stuck behind a gate with no way out.
+
 
 ### How
 - Headless runs of every level (`--host --start-heist --perf=10 --log`).

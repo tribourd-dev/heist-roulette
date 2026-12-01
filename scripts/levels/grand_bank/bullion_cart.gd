@@ -53,10 +53,11 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {"prompt": "The cart is full (six bars)", "time": 0.0, "info_only": true}
 		return {"prompt": "Put it on the cart", "time": LOAD_TIME}
 	var o := super.get_interaction(target, peer)
-	if o.get("prompt", "") == "Wheel the hand truck":
-		o.prompt = "Wheel the bullion cart"
-	elif o.get("prompt", "") == "Hands full: a hand truck takes a drum, or empty hands":
-		o.prompt = "Hands full: put it on the cart, or wheel it empty-handed"
+	if o.is_empty():
+		return o
+	if o.get("info_only", false):  # a tool in hand
+		return {"prompt": "Hands full: put it on the cart, or wheel it empty-handed", "time": 0.0, "info_only": true}
+	o.merge({"prompt": "Wheel the bullion cart"}, true)
 	return o
 
 

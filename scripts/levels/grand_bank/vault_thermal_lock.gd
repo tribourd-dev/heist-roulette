@@ -10,11 +10,10 @@ var door: GBVaultDoor
 
 func _offer(peer: int) -> Dictionary:
 	var o := super._offer(peer)
-	match str(o.get("prompt", "")):
-		"Drill through the wall":
-			o.prompt = "Drill the vault's thermal lock"
-		"A thin wall: a thermal drill would get through":
-			o.prompt = "The vault's thermal lock: a thermal drill burns through it"
+	if str(o.get("hold_action", "")).begins_with("drill:"):
+		o.merge({"prompt": "Drill the vault's thermal lock"}, true)
+	elif o.get("info_only", false):
+		return {"prompt": "The vault's thermal lock: a thermal drill burns through it", "time": 0.0, "info_only": true}
 	return o
 
 

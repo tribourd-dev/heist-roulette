@@ -204,6 +204,7 @@ static func rooms_on(k: int) -> Array[Dictionary]:
 ##   "shaft": one side is a shaft you climb (the hoist's rungs): no floor, no navmesh.
 ##   "sill"/"head": a window: wall up to the sill, open up to the head.
 ##   "low_rail": a railing gap filled with a LOW_RAIL_H rail a running jump clears (a drop).
+##   "no_nav": kept off the guards' navmesh (GBLayers blocks it: the control booth's door into the rotunda).
 ## Gates (stage 1's placeholders, GBWaysIn) stand in some of these gaps.
 const DOORS := [
 	# G: the street front
@@ -272,7 +273,7 @@ const DOORS := [
 	[-2, 5.0, -36.0, 1.1, "x", {"vent": true}], [-2, 5.0, -32.0, 1.1, "x", {"vent": true}],  # the cart hatch's crawl
 	[-2, -8.0, -46.0, 1.8, "z"], [-2, -12.0, -46.0, 1.8, "z"], [-2, 8.0, -44.0, 1.8, "z"], [-2, 12.0, -44.0, 1.8, "z"],  # +
 	[-2, 16.0, -39.0, 1.8, "z"],  # + the hoist's foot (no door from the plant room: it would go round the time-lock gate)
-	[-2, -5.0, -32.0, 1.8, "x"],  # + the control booth into the rotunda (stage 2: the booth is on the inside, so its back door is a way round the man-trap once opened from inside)
+	[-2, -5.0, -32.0, 1.8, "x", {"no_nav": true}],  # + the control booth into the rotunda (stage 2: the booth is on the inside, so its back door is a way round the man-trap once opened from inside)
 	[-2, -8.0, -14.0, 2.0, "z", {"drill": true}],  # + the spur's thick wall into the vault (the drill, from the tunnel)
 ]
 

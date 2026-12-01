@@ -17,9 +17,9 @@ const JAM_TIME := 2.0
 ## Tool ids that work it.
 var tools: Array[String] = ["laptop"]
 ## The prompt with a working tool (translated where shown).
-var action_text := "Hack the terminal"
+var action_text := "Hack the terminal"  # i18n-ignore (always set by the level, translated)
 ## What the prompt says without one.
-var needs_text := "Needs a laptop"
+var needs_text := "Needs a laptop"  # i18n-ignore (the same words as the panel's, collected there)
 var target: Node
 var method := ""
 var once := true

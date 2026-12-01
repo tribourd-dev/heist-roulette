@@ -31,6 +31,9 @@ const SWIPE_TIME := 1.0
 const BUTTON_TIME := 0.5
 ## A door waits while anyone (or the cart) is this close to it.
 const DOORWAY := 1.1
+## The inside button's prompts (translated where shown).
+const OPEN_TEXT := "Open this door"
+const BACK_OUT_TEXT := "Open this door (back out)"
 
 enum State { IDLE, ENTER, EXIT, STUCK, HOLD }
 
@@ -105,7 +108,7 @@ func offer(door: Node3D, peer: int) -> Dictionary:
 		return {"prompt": "The man-trap is cycling: one at a time", "time": 0.0, "info_only": true}
 	var side := side_of(p.global_position)
 	if side == "trap":
-		return {"prompt": "Open this door (back out)" if state == State.STUCK else "Open this door", "time": BUTTON_TIME}
+		return {"prompt": BACK_OUT_TEXT if state == State.STUCK else OPEN_TEXT, "time": BUTTON_TIME}
 	if state == State.STUCK:
 		return {"prompt": "Buzz! Too many in the man-trap: they have to back out", "time": 0.0, "info_only": true}
 	if door == door_in and side == "in":

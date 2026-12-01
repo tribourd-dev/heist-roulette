@@ -578,6 +578,7 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/alarmed_door.gd
 #: scripts/gameplay/obstacles/keycard_door.gd
+#: scripts/levels/grand_bank/gb_door.gd
 msgid "A cloned keycard opens it quietly"
 msgstr ""
 
@@ -597,6 +598,10 @@ msgstr ""
 #: scripts/gameplay/obstacles/glass_door.gd
 #: scripts/gameplay/obstacles/skylight.gd
 msgid "A glass cutter opens it quietly"
+msgstr ""
+
+#: scripts/levels/grand_bank/lift_panel.gd
+msgid "A gold bar is too heavy for the dumbwaiter"
 msgstr ""
 
 #: scripts/gameplay/guard.gd
@@ -643,6 +648,11 @@ msgstr ""
 msgid "A hydraulic spreader opens it quietly"
 msgstr ""
 
+#: scripts/levels/grand_bank/vault_keyhole.gd
+#, c-format
+msgid "A keyhole: it wants %s"
+msgstr ""
+
 #: scripts/levels/job_listings.gd
 msgid "A party on a hill. You're not on the list. The safe is."
 msgstr ""
@@ -674,6 +684,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
 msgid "A thermal charge is quicker and quiet"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "A thermal drill burns through it"
 msgstr ""
 
 #: scripts/gameplay/drill_heat.gd
@@ -822,6 +836,10 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "BULLION CART"
+msgstr ""
+
 #: scripts/ui/busted_stamp.gd
 msgid "BUSTED!"
 msgstr ""
@@ -932,6 +950,7 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/chained_gate.gd
 #: scripts/gameplay/obstacles/hatch.gd
+#: scripts/levels/grand_bank/bullion_cage.gd
 msgid "Bolt cutters open it quietly"
 msgstr ""
 
@@ -939,9 +958,17 @@ msgstr ""
 msgid "Bonk Bonk"
 msgstr ""
 
+#: scripts/levels/grand_bank/vault_keyhole.gd
+msgid "Both keys must turn together"
+msgstr ""
+
 #: scripts/ui/locker.gd
 #, c-format
 msgid "Bought %s."
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "Box 404"
 msgstr ""
 
 #: scripts/gameplay/drill_heat.gd
@@ -984,6 +1011,10 @@ msgstr ""
 msgid "Buy your first unlock."
 msgstr ""
 
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "Buzz! Too many in the man-trap: they have to back out"
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Bystander"
 msgstr ""
@@ -1022,6 +1053,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "CASES — alarmed glass; the paintings are upstairs"
+msgstr ""
+
+#: scripts/levels/grand_bank/loot_lift.gd
+msgid "CASH HOIST: LOOT ONLY"
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -1066,6 +1101,11 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "Call in a tip on the crew"
+msgstr ""
+
+#: scripts/levels/grand_bank/lift_panel.gd
+#, c-format
+msgid "Call the %s"
 msgstr ""
 
 #: scripts/gameplay/crowd_read.gd
@@ -1378,6 +1418,10 @@ msgstr ""
 msgid "Curator"
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cage.gd
+msgid "Cut the cage's padlock"
+msgstr ""
+
 #: scripts/gameplay/obstacles/chained_gate.gd
 msgid "Cut the chain"
 msgstr ""
@@ -1434,6 +1478,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
+msgstr ""
+
+#: scripts/levels/grand_bank/deposit_bank.gd
+msgid "Deposit boxes: lockpicks or a drill"
 msgstr ""
 
 #: scripts/levels/chemical_architecture.gd
@@ -1560,12 +1608,28 @@ msgstr ""
 msgid "Drill something open and win."
 msgstr ""
 
+#: scripts/levels/grand_bank/deposit_bank.gd
+msgid "Drill the deposit boxes (loud)"
+msgstr ""
+
+#: scripts/levels/grand_bank/timelock_charge.gd
+msgid "Drill the gate, not its lock box"
+msgstr ""
+
 #: scripts/gameplay/obstacles/armored_truck.gd
 msgid "Drill the lock (loud)"
 msgstr ""
 
+#: scripts/levels/grand_bank/timelock_gate.gd
+msgid "Drill the time-lock gate"
+msgstr ""
+
 #: scripts/gameplay/drill_heat.gd
 msgid "Drill the vault door"
+msgstr ""
+
+#: scripts/levels/grand_bank/vault_thermal_lock.gd
+msgid "Drill the vault's thermal lock"
 msgstr ""
 
 #: scripts/gameplay/drill_heat.gd
@@ -1698,6 +1762,10 @@ msgstr ""
 
 #: scripts/ui/main_menu.gd
 msgid "Every achievement, your progress, and this week's challenges"
+msgstr ""
+
+#: scripts/levels/grand_bank/master_clock.gd
+msgid "Every clock in the bank jumps: the time lock opens now"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -1843,7 +1911,12 @@ msgstr ""
 msgid "Force a keycard door open: it's loud."
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cage.gd
+msgid "Force the cage (loud)"
+msgstr ""
+
 #: scripts/gameplay/obstacles/keycard_door.gd
+#: scripts/levels/grand_bank/gb_door.gd
 msgid "Force the door (loud)"
 msgstr ""
 
@@ -2183,7 +2256,7 @@ msgid "HAZMAT — AUTHORISED STAFF ONLY"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
-msgid "HEAD OFFICE — five storeys, the vault on the lowest"
+msgid "HEAD OFFICE — five storeys, the vault six layers down"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -2215,12 +2288,24 @@ msgstr ""
 msgid "Ha! Wait till the pension office hears about this!"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "Hack the checkpoint terminal: open the day gate"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "Hack the time-lock controller: open the gate"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Hands behind your back!"
 msgstr ""
 
 #: scripts/gameplay/hand_truck.gd
 msgid "Hands full: a hand truck takes a drum, or empty hands"
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Hands full: put it on the cart, or wheel it empty-handed"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -2291,6 +2376,11 @@ msgstr ""
 #: scripts/gameplay/loot_bag.gd
 #, c-format
 msgid "Heave up a drum of Blue Ember ($%s)"
+msgstr ""
+
+#: scripts/levels/grand_bank/gold_bar.gd
+#, c-format
+msgid "Heave up a gold bar ($%s)"
 msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
@@ -2385,6 +2475,10 @@ msgstr ""
 msgid "Hold still! Where did I put the... I had cuffs this morning!"
 msgstr ""
 
+#: scripts/levels/grand_bank/man_trap_override.gd
+msgid "Hold the override: both doors open"
+msgstr ""
+
 #: scripts/gameplay/weapons.gd
 msgid "Hold them up"
 msgstr ""
@@ -2427,6 +2521,10 @@ msgstr ""
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Holding %s — release E to let go"
+msgstr ""
+
+#: scripts/levels/grand_bank/man_trap_override.gd
+msgid "Holding the override: both doors are open"
 msgstr ""
 
 #: scripts/gameplay/hostages.gd
@@ -2688,6 +2786,10 @@ msgstr ""
 msgid "It burns bright: keep it out of sight"
 msgstr ""
 
+#: scripts/levels/grand_bank/lift_panel.gd
+msgid "It carries loot, not people"
+msgstr ""
+
 #: scripts/gameplay/obstacles/charge_plug.gd
 msgid "It fizzled out"
 msgstr ""
@@ -2931,7 +3033,12 @@ msgid "Let the watchman see you acting: he goes straight for the phone."
 msgstr ""
 
 #: scripts/gameplay/obstacles/charge_plug.gd
+#: scripts/levels/grand_bank/timelock_charge.gd
 msgid "Light it and back off"
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Light loot goes in your pocket, not on the cart"
 msgstr ""
 
 #: scripts/levels/job_listings.gd
@@ -2950,6 +3057,10 @@ msgstr ""
 msgid "Lintel"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "Listen to the dial, or ask the branch manager"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "Loading bay"
 msgstr ""
@@ -2962,12 +3073,20 @@ msgstr ""
 msgid "Locked: it opens from the other side"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_door.gd
+msgid "Locked: there is another way"
+msgstr ""
+
 #: scripts/ui/pause_menu.gd
 msgid "Locker"
 msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "Lockpicks"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_door.gd
+msgid "Lockpicks open it quietly"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -3502,6 +3621,10 @@ msgstr ""
 msgid "One Mississippi… two Mississippi…"
 msgstr ""
 
+#: scripts/levels/grand_bank/cage_slot.gd
+msgid "One at a time: no tool needed"
+msgstr ""
+
 #: scripts/levels/job_listings.gd
 msgid "One storey"
 msgstr ""
@@ -3566,8 +3689,20 @@ msgstr ""
 msgid "Open the wrong truck first."
 msgstr ""
 
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "Open this door"
+msgstr ""
+
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "Open this door (back out)"
+msgstr ""
+
 #: scripts/gameplay/obstacles/armored_truck.gd
 msgid "Or drill the lock (loud), or bring the driver"
+msgstr ""
+
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "Or hold both doors open from its panel"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -3593,6 +3728,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Overachiever"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "Override the man-trap's panel: both doors open for a minute"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -3685,11 +3824,16 @@ msgstr ""
 msgid "Pick it up (throw it with Q)"
 msgstr ""
 
+#: scripts/levels/grand_bank/deposit_bank.gd
+msgid "Pick the deposit boxes"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Pick the job"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
+#: scripts/levels/grand_bank/gb_door.gd
 msgid "Pick the lock"
 msgstr ""
 
@@ -3822,6 +3966,10 @@ msgstr ""
 msgid "Press once instead of holding (E / T)"
 msgstr ""
 
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "Press to go through (one at a time)"
+msgstr ""
+
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Press {interact} — %s"
@@ -3858,6 +4006,11 @@ msgstr ""
 msgid "Pull the GPS tracker"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_vault_door.gd
+#: scripts/levels/grand_bank/timelock_gate.gd
+msgid "Pull the inside release"
+msgstr ""
+
 #: scripts/gameplay/obstacles/push_bar_door.gd
 msgid "Push the bar"
 msgstr ""
@@ -3869,6 +4022,15 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Push to talk (V)"
+msgstr ""
+
+#: scripts/levels/grand_bank/lift_panel.gd
+#, c-format
+msgid "Put it in the %s"
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Put it on the cart"
 msgstr ""
 
 #: scripts/gameplay/safe_ear.gd
@@ -4208,12 +4370,21 @@ msgstr ""
 msgid "Send crash reports"
 msgstr ""
 
+#: scripts/levels/grand_bank/lift_panel.gd
+#, c-format
+msgid "Send the %s to %s"
+msgstr ""
+
 #: scripts/gameplay/obstacles/roll_up_door.gd
 msgid "Set the thermal charge on the lock"
 msgstr ""
 
 #: scripts/gameplay/obstacles/charge_plug.gd
 msgid "Set the thermal charge on the plug"
+msgstr ""
+
+#: scripts/levels/grand_bank/timelock_charge.gd
+msgid "Set the thermal charge on the time lock"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -4351,6 +4522,10 @@ msgstr ""
 msgid "Someone called the police on a mobile phone!"
 msgstr ""
 
+#: scripts/levels/grand_bank/man_trap_override.gd
+msgid "Someone has a hand on the override"
+msgstr ""
+
 #: scripts/gameplay/takedowns.gd
 msgid "Someone here carries a phone"
 msgstr ""
@@ -4362,6 +4537,10 @@ msgstr ""
 #: scripts/gameplay/saboteur_levers.gd
 #, c-format
 msgid "Someone on the inside tipped off the police: they know where %s is!"
+msgstr ""
+
+#: scripts/levels/grand_bank/vault_wheel.gd
+msgid "Someone's on this handle: take the other one"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4503,7 +4682,12 @@ msgstr ""
 msgid "Swap the laptop for the drill and crack the mock vault."
 msgstr ""
 
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "Swipe the badge (one at a time)"
+msgstr ""
+
 #: scripts/gameplay/obstacles/keycard_door.gd
+#: scripts/levels/grand_bank/gb_door.gd
 msgid "Swipe the cloned card"
 msgstr ""
 
@@ -4611,6 +4795,11 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "Tailor"
+msgstr ""
+
+#: scripts/levels/grand_bank/key_hook.gd
+#, c-format
+msgid "Take %s"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -4743,6 +4932,16 @@ msgstr ""
 msgid "That's the advanced course: casing, masks, tapes and takedowns. Good luck out there."
 msgstr ""
 
+#: scripts/levels/grand_bank/lift_panel.gd
+#, c-format
+msgid "The %s is full"
+msgstr ""
+
+#: scripts/levels/grand_bank/lift_panel.gd
+#, c-format
+msgid "The %s is on its way"
+msgstr ""
+
 #: scripts/gameplay/teller.gd
 #, c-format
 msgid "The %s is opening the %s… keep holding E"
@@ -4778,6 +4977,10 @@ msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
 msgid "The Founder's Statue: left behind, dented once"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "The Founder's ledger"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -4831,6 +5034,10 @@ msgstr ""
 msgid "The batch-tagged drum"
 msgstr ""
 
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "The bond plate"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "The building is surrounded!"
 msgstr ""
@@ -4853,6 +5060,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The camera's off. The guard isn't. Let him see you: his \"?\" fills, then he WARNS you and it turns red. Get out of his sight before the warning fills."
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "The cart is full (six bars)"
 msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
@@ -4985,6 +5196,10 @@ msgstr ""
 msgid "The head of security's lanyard"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "The head teller hit the panic button!"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "The high-roller's marker"
 msgstr ""
@@ -5036,6 +5251,10 @@ msgstr ""
 msgid "The lab notebook"
 msgstr ""
 
+#: scripts/levels/grand_bank/timelock_gate.gd
+msgid "The laptop on its controller, a drill or a thermal charge would open it"
+msgstr ""
+
 #: scripts/gameplay/obstacles/laser_grid.gd
 msgid "The lasers tripped the alarm!"
 msgstr ""
@@ -5072,6 +5291,18 @@ msgstr ""
 msgid "The mail door"
 msgstr ""
 
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "The man-trap is cycling: one at a time"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "The man-trap's panel: a laptop or a jammer"
+msgstr ""
+
+#: scripts/levels/grand_bank/man_trap.gd
+msgid "The man-trap: a staff badge cycles it"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "The manager hit the panic button!"
 msgstr ""
@@ -5102,6 +5333,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "The mezzanine skylight"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "The misprinted banknote sheet"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -5138,6 +5373,14 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "The police stormed the building."
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "The president carries one; the other is in a cabinet"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "The president's signet stamp"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -5214,6 +5457,18 @@ msgstr ""
 msgid "The tiara"
 msgstr ""
 
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "The time lock opens on the bank's clock: watch the wall clocks"
+msgstr ""
+
+#: scripts/levels/grand_bank/timelock_charge.gd
+msgid "The time lock's box: a thermal charge would blow it"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "The time-lock tape"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The training alarm went off!"
 msgstr ""
@@ -5251,8 +5506,24 @@ msgstr ""
 msgid "The van left without the crew."
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "The vault door: a combination lock"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "The vault door: a thermal lock"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "The vault door: two keys, turned together"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "The vault key card"
+msgstr ""
+
+#: scripts/levels/grand_bank/vault_thermal_lock.gd
+msgid "The vault's thermal lock: a thermal drill burns through it"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -5401,8 +5672,34 @@ msgstr ""
 msgid "Till"
 msgstr ""
 
+#: scripts/levels/grand_bank/bank_clock.gd
+#, c-format
+msgid "Time lock opens in %d s"
+msgstr ""
+
+#: scripts/levels/grand_bank/bank_clock.gd
+msgid "Time lock: open"
+msgstr ""
+
+#: scripts/levels/grand_bank/bank_clock.gd
+msgid "Time lock: sealed for the night"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave."
+msgstr ""
+
+#: scripts/levels/grand_bank/timelock_gate.gd
+msgid "Time-locked"
+msgstr ""
+
+#: scripts/levels/grand_bank/timelock_gate.gd
+#, c-format
+msgid "Time-locked: opens in %d s"
+msgstr ""
+
+#: scripts/levels/grand_bank/timelock_gate.gd
+msgid "Time-locked: sealed for the night"
 msgstr ""
 
 #: scripts/gameplay/safe_ear.gd
@@ -5467,12 +5764,28 @@ msgstr ""
 msgid "Turn the cameras off and win."
 msgstr ""
 
+#: scripts/levels/grand_bank/vault_keyhole.gd
+msgid "Turn the key"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Turn the security cameras back on after someone disables them."
 msgstr ""
 
+#: scripts/levels/grand_bank/vault_wheel.gd
+msgid "Turn the vault wheel"
+msgstr ""
+
 #: scripts/gameplay/safe_ear.gd
 msgid "Turning the dial… listen"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "Turning the wheel alone: slow and loud (a friend on the other handle helps)"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "Turning the wheel together…"
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -5509,7 +5822,7 @@ msgid "Tying up %s…"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
-msgid "UNDER CONSTRUCTION — no guards or loot yet"
+msgid "UNDER CONSTRUCTION — hardly anyone on duty yet"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -5568,9 +5881,26 @@ msgstr ""
 msgid "Unlimited"
 msgstr ""
 
+#: scripts/levels/grand_bank/vault_wheel.gd
+msgid "Unlock it first"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_door.gd
+#, c-format
+msgid "Unlock it with %s"
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cage.gd
+msgid "Unlock the cage with the clerk's key"
+msgstr ""
+
 #: scripts/ui/achievements_screen.gd
 #, c-format
 msgid "Unlocked %d/%d"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "Unlocked: turn the wheel (two handles)"
 msgstr ""
 
 #: scripts/gameplay/obstacles/vent_grate.gd
@@ -5793,6 +6123,10 @@ msgstr ""
 msgid "What phone?"
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Wheel the bullion cart"
+msgstr ""
+
 #: scripts/gameplay/hand_truck.gd
 msgid "Wheel the hand truck"
 msgstr ""
@@ -5856,6 +6190,10 @@ msgstr ""
 msgid "Win with every crew member in the van."
 msgstr ""
 
+#: scripts/levels/grand_bank/master_clock.gd
+msgid "Wind the master clock forward"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 #: scripts/ui/settings_menu.gd
 msgid "Window"
@@ -5871,6 +6209,14 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "Wishlist on Steam"
+msgstr ""
+
+#: scripts/levels/grand_bank/vault_wheel.gd
+msgid "With a friend on the other handle it's three times as fast"
+msgstr ""
+
+#: scripts/levels/grand_bank/cage_slot.gd
+msgid "Work a bar out through the bars"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -6062,6 +6408,10 @@ msgstr ""
 msgid "a knocked-over prop"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_keyring.gd
+msgid "a staff badge"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "basement pump room"
 msgstr ""
@@ -6122,6 +6472,10 @@ msgstr ""
 msgid "curator's office"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "day gate"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "dock door"
 msgstr ""
@@ -6144,6 +6498,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "escaped"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "executive dining"
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -6177,6 +6535,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "hazmat cage"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "head teller"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -6354,6 +6716,14 @@ msgstr ""
 msgid "teller"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "teller gate"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "the archives"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "the basement deposit annex"
 msgstr ""
@@ -6362,13 +6732,45 @@ msgstr ""
 msgid "the basement strongroom"
 msgstr ""
 
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "the bullion cage, in the vault"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_keyring.gd
+msgid "the cabinet's vault key"
+msgstr ""
+
 #: scripts/gameplay/nights/party_cake.gd
 #, c-format
 msgid "the cake ($%s)"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "the car bay"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "the cold store"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "the control room, upstairs"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "the counting room"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "the counting room, downstairs"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_keyring.gd
+msgid "the day-gate key"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "the first floor"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -6381,6 +6783,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "the high-roller salon, upstairs"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "the kitchen"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -6404,12 +6810,40 @@ msgstr ""
 msgid "the pay phone starts cut"
 msgstr ""
 
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "the president's desk, top floor"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_loot.gd
+msgid "the president's safe"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_keyring.gd
+msgid "the president's vault key"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "the reserve, in the basement"
 msgstr ""
 
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "the safe-deposit hall, downstairs"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "the server room, first floor"
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "the study"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_keyring.gd
+msgid "the vault clerk's cage key"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+msgid "the vault level"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -6427,6 +6861,11 @@ msgstr ""
 
 #: scripts/gameplay/teller.gd
 msgid "vault"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_layers.gd
+#: scripts/levels/grand_bank/gb_vault_door.gd
+msgid "vault door"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd

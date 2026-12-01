@@ -72,23 +72,24 @@ func _offer(peer: int) -> Dictionary:
 	return {"prompt": lock_text(lock), "time": 0.0, "info_only": true, "hint": lock_hint(lock)}
 
 
+## What the door says while it's locked, by lock, and how it's beaten
+## (prompts: translated where shown).
+const LOCKS := {
+	"dial": {"text": "The vault door: a combination lock", "hint": "Listen to the dial, or ask the branch manager"},
+	"thermal": {"text": "The vault door: a thermal lock", "hint": "A thermal drill burns through it"},
+	"keys": {"text": "The vault door: two keys, turned together", "hint": "The president carries one; the other is in a cabinet"},
+}
+const TOGETHER_TEXT := "Turning the wheel together…"
+const ALONE_TEXT := "Turning the wheel alone: slow and loud (a friend on the other handle helps)"
+
+
 ## What the door says while it's locked. Pure.
 static func lock_text(which: String) -> String:
-	match which:
-		"thermal":
-			return "The vault door: a thermal lock"
-		"keys":
-			return "The vault door: two keys, turned together"
-	return "The vault door: a combination lock"
+	return LOCKS.get(which, LOCKS.dial).text
 
 
 static func lock_hint(which: String) -> String:
-	match which:
-		"thermal":
-			return "A thermal drill burns through it"
-		"keys":
-			return "The president carries one; the other is in a cabinet"
-	return "Listen to the dial, or ask the branch manager"
+	return LOCKS.get(which, LOCKS.dial).hint
 
 
 func _use(peer: int) -> void:
@@ -164,7 +165,7 @@ static func turn_time(hands: int) -> float:
 func hold_status(peer: int) -> Dictionary:
 	if not turning.has(peer):
 		return {}
-	var prompt := "Turning the wheel together…" if hands_on(turning) >= 2 else "Turning the wheel alone: slow and loud (a friend on the other handle helps)"
+	var prompt := TOGETHER_TEXT if hands_on(turning) >= 2 else ALONE_TEXT
 	return {"prompt": prompt, "progress": wheel}
 
 

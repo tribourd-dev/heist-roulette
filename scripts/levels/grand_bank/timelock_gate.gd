@@ -20,6 +20,8 @@ extends DrillWall
 const RELEASE_TIME := 0.6
 ## It waits while anyone stands this close.
 const DOORWAY := 2.0
+## What else opens it (a prompt's hint: translated where shown).
+const TOOLS_HINT_TEXT := "The laptop on its controller, a drill or a thermal charge would open it"
 
 var clock: BankClock
 ## Unit vector from the gate towards the inside (the gate hall; level space).
@@ -48,15 +50,14 @@ func _offer(peer: int) -> Dictionary:
 		return {"prompt": "Pull the inside release", "time": RELEASE_TIME}
 	if heist.carried_tool(peer) == "drill" or int(heist.get_drill_heat().jobs.get(interact_id, {}).get("by", 0)) != 0:
 		var o := super._offer(peer)
-		if o.get("prompt", "") == "Drill through the wall":
-			o.prompt = "Drill the time-lock gate"
+		if str(o.get("hold_action", "")).begins_with("drill:"):
+			o.merge({"prompt": "Drill the time-lock gate"}, true)
 		return o
-	var hint := "The laptop on its controller, a drill or a thermal charge would open it"
 	if clock != null:
 		var wait := clock.seconds_to_window()
 		var line := I18n.t("Time-locked: sealed for the night") if wait == INF else I18n.t("Time-locked: opens in %d s") % ceili(wait)
-		return {"prompt": line, "time": 0.0, "info_only": true, "hint": hint}
-	return {"prompt": "Time-locked", "time": 0.0, "info_only": true, "hint": hint}
+		return {"prompt": line, "time": 0.0, "info_only": true, "hint": TOOLS_HINT_TEXT}
+	return {"prompt": "Time-locked", "time": 0.0, "info_only": true, "hint": TOOLS_HINT_TEXT}
 
 
 func _use(peer: int) -> void:

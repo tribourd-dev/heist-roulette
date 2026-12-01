@@ -205,7 +205,7 @@ static func _slot(i: int) -> Vector3:
 
 
 func _stop_label(i: int) -> String:
-	return stop_names[i] if i >= 0 else "between floors"
+	return stop_names[i] if i >= 0 else "between floors"  # i18n-ignore (log only)
 
 
 func _physics_process(delta: float) -> void:

@@ -224,6 +224,22 @@ func test_cart_rides_the_hoist() -> void:
 	cart.reset()
 
 
+# --- Drawing ---------------------------------------------------------------------------------
+
+func test_storey_cull_rule() -> void:
+	assert_true(GBStoreyCull.sees(0, 2), "the hall sees up the atrium")
+	assert_true(GBStoreyCull.sees(2, 0))
+	assert_true(GBStoreyCull.sees(0, -1), "down the marble stair")
+	assert_false(GBStoreyCull.sees(0, -2), "not the vault from the hall")
+	assert_false(GBStoreyCull.sees(-2, 1), "nor the mezzanine from the vault")
+	assert_true(GBStoreyCull.sees(-2, -1))
+	assert_eq(GBStoreyCull.storey_of(B1 + 2.6), -1, "a wall clock high on B1's wall is on B1")
+	assert_eq(GBStoreyCull.storey_of(B2 - 0.075), -2, "the hoist's platform at B2")
+	assert_eq(GBStoreyCull.storey_of(3.7 + 1.7), 1, "the master clock")
+	var cull: GBStoreyCull = lvl.get_node("StoreyCull")
+	assert_gt(cull._geos.size(), 100, "the layers and the loot are tracked")
+
+
 # --- Keys, loot, pacing ---------------------------------------------------------------------
 
 func test_keyring() -> void:

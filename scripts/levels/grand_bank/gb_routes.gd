@@ -20,25 +20,18 @@ const ONE := 3.7
 const TWO := 7.4
 const VAN := Vector3(0, 0, 3)
 
-## The jobs: [id, name, where, floor point (unmirrored), lying on (height over the floor), locked by].
-const JOBS := [
-	["box_404", "Box 404", "the safe-deposit hall, downstairs", Vector3(26.4, B1, -7), 0.0, ""],
-	["founders_ledger", "The Founder's ledger", "the archives", Vector3(-8, B1, -4), 0.0, ""],
-	["signet_stamp", "The president's signet stamp", "the president's desk, top floor", Vector3(16.6, TWO, -20), 0.8, ""],
-	["timelock_tape", "The time-lock tape", "the server room, first floor", Vector3(5, ONE, -46), 0.0, ""],
-	["misprint_sheet", "The misprinted banknote sheet", "the counting room, downstairs", Vector3(26, B1, -26), 0.0, ""],
-	["bond_plate", "The bond plate", "the bullion cage, in the vault", Vector3(0, B2, -9.4), 0.0, "bullion_cage"],
-]
+## The jobs' table (GrandBankLevel.JOBS: a level script, so i18n collects its text).
+const JOBS := GrandBankLevel.JOBS
 
 
 ## The six jobs in Level.jobs()' format, `pos` mirrored by `lvl`.
 static func jobs(lvl: Level) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for j: Array in JOBS:
-		var d := {"id": j[0], "name": j[1], "where": j[2], "kind": "item",
-			"pos": lvl._m(j[3] + Vector3(0, float(j[4]) + 0.25, 0)), "value": 0, "light": true}
-		if j[5] != "":
-			d["locked_by"] = j[5]
+	for j: Dictionary in JOBS:
+		var d := {"id": j.id, "name": j.name, "where": j.where, "kind": "item",
+			"pos": lvl._m(j.at + Vector3(0, float(j.on) + 0.25, 0)), "value": 0, "light": true}
+		if j.locked_by != "":
+			d["locked_by"] = j.locked_by
 		out.append(d)
 	return out
 

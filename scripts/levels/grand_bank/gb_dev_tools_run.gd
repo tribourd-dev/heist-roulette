@@ -26,16 +26,17 @@ static func run(r: DevToolsRun) -> void:
 	for g in h._guards:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
 	await r._use_tool("lockpicks", "teller_gate_e", r._lp(Vector3(10.8, 0.1, -18.6)))
-	r._say("1 staff line: lockpicks -> teller gate: open=%s (%s)" % [o.teller_gate_e.open, o.teller_gate_e.how])
+	print("[dev-tools] " + "1 staff line: lockpicks -> teller gate: open=%s (%s)" % [o.teller_gate_e.open, o.teller_gate_e.how])
 	await r._use_tool("laptop", "checkpoint_terminal", r._lp(Vector3(6.4, B1 + 0.1, -38)))
-	r._say("2 day gate: laptop -> checkpoint terminal: open=%s (%s)" % [o.day_gate.open, o.day_gate.how])
+	print("[dev-tools] " + "2 day gate: laptop -> checkpoint terminal: open=%s (%s)" % [o.day_gate.open, o.day_gate.how])
 	await r._teleport(r._lp(Vector3(-4, ONE + 0.1, -22.6)))
 	r._interact("master_clock")
 	await r._wait(0.3)
-	r._say("3 time lock: master clock wound=%s, %s, gate open=%s (%s)" % [lvl.clock.was_wound(),
+	print("[dev-tools] " + "3 time lock: master clock wound=%s, %s, gate open=%s (%s)" % [lvl.clock.was_wound(),
 		BankClock.face(lvl.clock.bank_time()), o.timelock_gate.open, o.timelock_gate.how])
 	await r._use_tool("jammer", "mantrap_panel", r._lp(Vector3(-4.5, B2 + 0.1, -37.4)))
-	r._say("4 man-trap: jammer -> panel: out=%s in=%s held %d s" % [lvl.man_trap.door_out.open, lvl.man_trap.door_in.open,
+	var trap_held: bool = lvl.man_trap.door_out.open and lvl.man_trap.door_in.open
+	print("[dev-tools] " + "4 man-trap: jammer -> panel: out=%s in=%s held %d s" % [lvl.man_trap.door_out.open, lvl.man_trap.door_in.open,
 		int(lvl.man_trap.hold_left)])
 	var door: GBVaultDoor = lvl.vault_door
 	if h.carried_item(1) != null:
@@ -59,10 +60,10 @@ static func run(r: DevToolsRun) -> void:
 	while not door.open and Time.get_ticks_msec() - t0 < 20000:
 		await r.get_tree().physics_frame
 	o.vault_wheel_w.request_action_end()
-	r._say("5 vault door: %s unlocked=%s, the wheel alone: open=%s in %.1f s (%s)" % [door.lock, door.unlocked, door.open,
+	print("[dev-tools] " + "5 vault door: %s unlocked=%s, the wheel alone: open=%s in %.1f s (%s)" % [door.lock, door.unlocked, door.open,
 		(Time.get_ticks_msec() - t0) / 1000.0, door.how])
 	await r._use_tool("bolt_cutters", "bullion_cage", r._lp(Vector3(0, B2 + 0.1, -13.4)))
-	r._say("6 cage: bolt cutters: open=%s" % lvl.cage.open)
+	print("[dev-tools] " + "6 cage: bolt cutters: open=%s" % lvl.cage.open)
 	# Six bars onto the cart.
 	if h.carried_item(1) != null:
 		h.request_drop()
@@ -73,7 +74,7 @@ static func run(r: DevToolsRun) -> void:
 		h.request_interact("item:" + bar.name)
 		await r._teleport(cart.global_position + Vector3(0.8, 0.1, 0))
 		cart.request_interact("hand_truck")
-	r._say("7 the cart: %d bars aboard" % cart.cargo.size())
+	print("[dev-tools] " + "7 the cart: %d bars aboard" % cart.cargo.size())
 	# Wheel it through the held man-trap to the hoist's foot.
 	await r._teleport(cart.global_position + Vector3(0, 0.1, -0.8))
 	cart.request_interact("hand_truck")
@@ -83,10 +84,11 @@ static func run(r: DevToolsRun) -> void:
 	cart.let_go("dev")
 	cart.global_position = lvl.hoist.center + Vector3(0, B2, 0)
 	await r._teleport(r._lp(Vector3(14, B2 + 0.1, -39)))
-	r._say("8 the cart on the hoist: %s" % lvl.hoist.go(2, 1))
+	var why := lvl.hoist.go(2, 1)
+	print("[dev-tools] " + "8 the cart on the hoist: %s" % ("sent up" if why == "" else why))
 	while lvl.hoist.moving:
 		await r.get_tree().physics_frame
-	r._say("9 the hoist at %s: cart at y %.1f with %d bars" % [lvl.hoist.stop_names[lvl.hoist.at_stop()], cart.global_position.y,
+	print("[dev-tools] " + "9 the hoist at %s: cart at y %.1f with %d bars" % [lvl.hoist.stop_names[lvl.hoist.at_stop()], cart.global_position.y,
 		cart.cargo.size()])
 	# The car bay: open the hoist's door and the roller door, wheel it to the van.
 	await r._teleport(r._lp(Vector3(20, 0.1, -39)))
@@ -98,9 +100,9 @@ static func run(r: DevToolsRun) -> void:
 	for p in [Vector3(22, 0, -39), Vector3(24, 0, -33), Vector3(32, 0, -32), Vector3(33, 0, 2), Vector3(3, 0, 5), Vector3(0, 0, 5)]:
 		await _walk(r, r._lp(p), 3.9)
 	await r._wait(0.3)
-	var secured := h.get_bags().filter(func(b) -> bool: return b.secured).size()
-	r._say("done: six layers open (staff line=%s day gate=%s time lock=%s man-trap=%s vault=%s cage=%s), out by the hoist; take=$%d in %d pieces, score line $%d, state=%s" % [
-		o.teller_gate_e.open, o.day_gate.open, o.timelock_gate.open, lvl.man_trap.door_in.open, door.open, lvl.cage.open,
+	var secured: int = h.get_bags().filter(func(b) -> bool: return b.secured).size()
+	print("[dev-tools] " + "done: six layers open (staff line=%s day gate=%s clock wound=%s man-trap held=%s vault=%s cage=%s), out by the hoist; take=$%d in %d pieces, score line $%d, state=%s" % [
+		o.teller_gate_e.open, o.day_gate.open, lvl.clock.was_wound(), trap_held, door.open, lvl.cage.open,
 		h.cash, secured, h.score_line(), r._state()])
 
 
