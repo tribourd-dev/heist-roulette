@@ -191,7 +191,7 @@ func _run_training() -> void:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
 	await _teleport(dummy.global_position + _lp(Vector3(1.2, 0.1, 0)))
 	dummy.set_held(2)  # a stand-in teammate holds it; we tie
-	hostages._start(1, "tie_civ:" + dummy.name)
+	hostages._start(1, "tie_civ:" + dummy.name, true)  # no screen to press the knot on (#279)
 	await _wait(Hostages.TIE_TIME + 0.4)
 	_say("6 mannequin: state=%s alarm=%s" % [Civilian.CState.keys()[dummy.cstate], _heist.is_alarm()])
 	for g in _heist._guards:

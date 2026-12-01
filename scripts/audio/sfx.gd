@@ -73,6 +73,7 @@ const EVENTS := {
 	"hostage_bonus": {"sound": "", "at": ""},
 	"hostage_tied": {"sound": "zip_tie", "at": "civilian"},
 	"hostage_untied": {"sound": "untie", "at": "civilian"},
+	"hostage_yelped": {"sound": "civilian_gasp", "at": "who"},  # a slipped knot (#279), at the hostage
 	"keycard_cloned": {"sound": "keycard_clone", "at": "by"},
 	"keycard_door_forced": {"sound": "door_force", "at": "by"},
 	"keycard_door_opened": {"sound": "keycard_beep", "at": "by"},

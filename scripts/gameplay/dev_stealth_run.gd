@@ -42,7 +42,7 @@ func _run() -> void:
 	_say("2 silent takedown: down=%s alarm=%s" % [g.is_down(), _heist.is_alarm()])
 
 	var hostages: Hostages = _heist.get_hostages()
-	hostages._start(1, "tie_guard:" + g.name)
+	hostages._start(1, "tie_guard:" + g.name, true)  # no screen to press the knot on (#279)
 	await _wait(Hostages.TIE_TIME + 0.4)
 	_say("3a tied: %s" % g.tied)
 	_heist.request_take_target(target)

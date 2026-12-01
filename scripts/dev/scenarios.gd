@@ -24,6 +24,7 @@ const DEFS := {
 	"holdup_lines": {"timeout": 150.0, "about": "Bank: pistol from the van, aim down sights (RMB), pick hold-up lines with the wheel and number keys and say them with F; a crowd line; walk with me; then the taser aimed and fired with LMB (#267)"},  # i18n-ignore
 	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
+	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -71,6 +72,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _held_items(r)
 		"holdup_lines":
 			await _holdup_lines(r)
+		"skill_beats":
+			await _skill_beats(r)
 
 
 # --- Shared steps ----------------------------------------------------------------
@@ -144,7 +147,8 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 ## Lockpicking (#228): hold E; at each pin the HUD gauge shows a needle and a
 ## gold zone. Like a player watching it: let go, then press again as the needle
 ## crosses the middle of the gold. Returns whether `done` became true.
-static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float) -> bool:
+## `shot_label`: a screenshot the first time the gauge is up (#279).
+static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_label := "") -> bool:
 	r.press("interact")
 	var t := 0.0
 	var presses := 0
@@ -157,6 +161,9 @@ static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float) -> bool:
 		var g: Dictionary = me.interact_gauge
 		if g.is_empty():
 			continue
+		if shot_label != "":
+			await r.shot(shot_label)
+			shot_label = ""
 		var mid: float = (g.lo + g.hi) / 2.0
 		if absf(g.needle - mid) < (g.hi - g.lo) * 0.25:
 			r.release("interact")
@@ -951,6 +958,136 @@ static func _ping(r: ScenarioRunner) -> void:
 	await r.shot("ping_offscreen")
 	var faded := await r.wait_for(func() -> bool: return pings.live.is_empty(), Pings.LIFE_S + 1.0)
 	r.check("the ping fades within 8 s", true, faded)
+
+
+## Skill beats (#279) through real input. The guards stand still (process off)
+## and the player is placed by each spot: the beats are what's checked, not
+## the sneaking there (bank_stealth covers that).
+##
+## Played by a client (`--join`, against a host with --dev-beats-host
+## --start-heist-in), the same steps go through the network: the host checks
+## the holds (HoldGate) and owns the knot. A client waits out MoveGuard's
+## pause after each placement (#255).
+static func _skill_beats(r: ScenarioRunner) -> void:
+	var client := not r.multiplayer.is_server()
+	if client:
+		var joined := await r.wait_for(func() -> bool: return r.player() != null and r.heist().is_active(), 60.0)
+		if not r.check("joined the host's heist as a client", true, joined):
+			return
+	else:
+		if not await host_from_menu(r):
+			return
+		if not await start_heist_at_van(r):
+			return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	if not client:
+		for g: Node3D in h.level.guards:
+			g.process_mode = Node.PROCESS_MODE_DISABLED
+	if not await take_tool(r, "laptop"):
+		return
+	# The panel, on the office's north wall.
+	await place(r, Vector3(-8, 0.1, -20.4), client)
+	await r.aim_at(Vector3(-8, 1.3, -21.75))
+	var heard := [false]
+	_watch_using(r, "laptop", heard, 15.0)  # the laptop's loop runs during the hack
+	var hacked := await pick_lock(r, func() -> bool: return not h.cameras_on, 15.0, "beat_hack")
+	r.check("cameras off through the laptop's handshakes (hold E, press in the gold)", true, hacked)
+	r.check("the laptop is in use during the hack (its sound loop)", true, heard[0])
+	await r.tap("drop")
+	# The tapes, upstairs by the monitors.
+	var rec: Node3D = h.level.obstacles.get("tapes")
+	if not r.check("the bank has a tape recorder", true, rec != null):
+		return
+	var at: Vector3 = rec.global_position
+	await place(r, Vector3(at.x, at.y - 0.5, at.z + 1.3), client)
+	await r.aim_at(at)
+	var took := await pick_lock(r, func() -> bool: return not rec.recording(), 12.0, "beat_tapes")
+	r.check("tapes taken through the eject (press in the gold)", true, took)
+	# Tying: two customers, each held by a stand-in crew member.
+	var civs: Array = h.get_civilians()
+	if not r.check("two civilians to tie", true, civs.size() >= 2):
+		return
+	var events: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void: events.append(kind))
+	for i in 2:
+		var civ: Civilian = civs[i]
+		if not client:
+			civ.set_held(4242)  # a crew member holds them (not us); held, they stay put
+		await place(r, civ.global_position + Vector3(1.1, 0.1, 0), client)
+		await r.aim_at(civ.global_position + Vector3(0, 1.0, 0))
+		var hit := i == 0
+		var tied := await tie_with_knot(r, civ, hit, "beat_knot" if hit else "")
+		r.check("customer tied through the knot (%s)" % ("pulled in the gold" if hit else "missed: it slipped"), true, tied)
+	if client:
+		return  # heist events fire on the host: its log shows the yelp ("[heist] the knot slipped")
+	r.check("the slipped knot made the hostage yelp", true, "hostage_yelped" in events)
+	r.check("no yelp from the knot pulled in the gold", 1, events.count("hostage_yelped"))
+
+
+## Sets `seen[0]` once the player's `using_tool` is `tool_id` within `max_s` (not awaited).
+static func _watch_using(r: ScenarioRunner, tool_id: String, seen: Array, max_s: float) -> void:
+	var t := 0.0
+	while t < max_s and not seen[0]:
+		await r.get_tree().physics_frame
+		t += r.get_physics_process_delta_time()
+		var me := r.player()
+		if me != null and me.using_tool == tool_id:
+			seen[0] = true
+
+
+## Hold E on a held civilian; at the knot let go and press again, in the gold
+## (`hit`: a tap, released straight away, as the prompt says) or clearly
+## outside it (held on), then wait until they're tied.
+## Put the player at `to`: straight there on the host; a client glides at
+## walking pace (through walls), so the host's MoveGuard sees an honest speed
+## and the tool in hand stays in hand (#255).
+static func place(r: ScenarioRunner, to: Vector3, client: bool) -> void:
+	var me := r.player()
+	if not client:
+		me.global_position = to
+		await r.wait(0.3)
+		return
+	var from := me.global_position
+	var steps := maxi(1, ceili(from.distance_to(to) / (5.0 * r.get_physics_process_delta_time())))
+	for i in steps:
+		me.global_position = from.lerp(to, float(i + 1) / steps)
+		me.velocity = Vector3.ZERO
+		await r.get_tree().physics_frame
+	await r.wait(0.5)
+
+
+static func tie_with_knot(r: ScenarioRunner, civ: Civilian, hit: bool, shot_label: String) -> bool:
+	r.press("interact")
+	var t := 0.0
+	var pressed := false
+	while t < 12.0 and civ.cstate != Civilian.CState.TIED:
+		await r.get_tree().physics_frame
+		t += r.get_physics_process_delta_time()
+		var g: Dictionary = r.player().interact_gauge
+		if pressed or g.is_empty():
+			continue
+		if shot_label != "":
+			await r.shot(shot_label)
+			shot_label = ""
+		var mid: float = (g.lo + g.hi) / 2.0
+		var inside: bool = absf(g.needle - mid) < (g.hi - g.lo) * 0.25
+		var outside: bool = g.needle < g.lo - 0.08 or g.needle > g.hi + 0.08
+		if (hit and inside) or (not hit and outside):
+			r.release("interact")
+			await r.get_tree().process_frame
+			await r.get_tree().physics_frame
+			r.press("interact")
+			pressed = true
+			if hit:
+				for k in 3:
+					await r.get_tree().physics_frame
+				r.release("interact")  # a tap: the tie carries on by itself
+	r.release("interact")
+	await r.frames(2)
+	r.note("knot: pressed=%s hit=%s after %.1f s" % [pressed, hit, t])
+	return civ.cstate == Civilian.CState.TIED
 
 
 static func _pause_settings(r: ScenarioRunner) -> void:

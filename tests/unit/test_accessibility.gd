@@ -31,6 +31,7 @@ func test_new_settings_defaults_and_limits() -> void:
 	assert_eq(settings.get_value("ui_scale"), 1.0)
 	assert_false(settings.get_value("colorblind"))
 	assert_false(settings.get_value("hold_to_toggle"))
+	assert_false(settings.get_value("easy_timing"), "Easier timing is off by default (#279)")
 	assert_true(settings.get_value("captions"))
 	settings.set_value("ui_scale", 9)
 	assert_eq(settings.get_value("ui_scale"), 1.5)

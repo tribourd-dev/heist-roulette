@@ -731,6 +731,9 @@ msgstr "EMP"
 msgid "Earned in the training heist"
 msgstr "Im Trainingscoup verdient"
 
+msgid "Easier timing (lock pins, hacks, knots)"
+msgstr ""
+
 msgid "Easy"
 msgstr "Leicht"
 
@@ -742,6 +745,9 @@ msgstr ""
 
 msgid "Effects"
 msgstr "Effekte"
+
+msgid "Eject the tape — press {interact} when the needle is in the gold"
+msgstr ""
 
 msgid "Enjoy your visit. Quietly."
 msgstr ""
@@ -1141,6 +1147,10 @@ msgstr ""
 msgid "Hands where I can see them!"
 msgstr "Hände so, dass ich sie sehe!"
 
+#, c-format
+msgid "Handshake %d/%d — press {interact} when the needle is in the gold"
+msgstr ""
+
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
 
@@ -1520,6 +1530,9 @@ msgstr ""
 
 msgid "Keep away from the crew and the guard."
 msgstr "Halte dich von der Crew und der Wache fern."
+
+msgid "Keep holding them — the knot is being pulled tight"
+msgstr ""
 
 msgid "Keep the job undone: without it the crew needs the whole score line in cash."
 msgstr ""
@@ -2204,6 +2217,9 @@ msgstr "Pseudo (Test)"
 
 #, c-format
 msgid "Pull a spark plug (the van stalls for %d s)"
+msgstr ""
+
+msgid "Pull it tight — press {interact} when the needle is in the gold"
 msgstr ""
 
 msgid "Pull the GPS tracker"

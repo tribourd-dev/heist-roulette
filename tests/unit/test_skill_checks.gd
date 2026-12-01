@@ -310,3 +310,116 @@ func test_seeded_levels_list_their_drill_targets() -> void:
 	assert_true("vault" in heist.drill_targets(), "bank: the vault")
 	heist.level_id = "training"
 	assert_eq(heist.drill_targets(), [] as Array[String], "training: none")
+
+
+# --- Skill beats for the most frequent holds (#279) ---
+
+func test_easier_timing_widens_the_spot_and_slows_the_needle() -> void:
+	assert_almost_eq(SC.zone_width(true), SC.ZONE * SC.EASY_ZONE, 0.001)
+	assert_almost_eq(SC.needle_at(0.5 / SC.NEEDLE_SPEED, true), 0.5 * SC.EASY_SPEED, 0.001, "slower")
+	var c := 0.5
+	var just_out := c + SC.ZONE / 2.0 + 0.05
+	assert_false(SC.pin_hit(just_out, c), "a near miss misses...")
+	assert_true(SC.pin_hit(just_out, c, true), "...but sets the pin with Easier timing")
+	var g := SC.gauge(0.3, 0.1, true)
+	assert_eq(g.lo, 0.0, "the spot stays on the gauge")
+	assert_almost_eq(g.hi, 0.1 + SC.ZONE * SC.EASY_ZONE / 2.0, 0.001)
+
+
+func test_easier_timing_reaches_pick_step() -> void:
+	var s := _hold_to_pin({})
+	var normal := SC.pick_step(s, true, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
+	var easy := SC.pick_step(s, true, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7, true)
+	assert_gt(easy.gauge.hi - easy.gauge.lo, normal.gauge.hi - normal.gauge.lo, "a wider gold zone")
+
+
+func test_the_panel_hack_has_handshakes() -> void:
+	for t in heist.get_tools():
+		if t.tool_id == "laptop":
+			t.carried_by = multiplayer.get_unique_id()
+	var offer: Dictionary = heist.get_interaction("panel", multiplayer.get_unique_id())
+	assert_eq(offer.get("pins", 0), SC.HACK_STOPS)
+	assert_eq(offer.get("beat", ""), "hack")
+
+
+func test_the_tapes_offer_an_eject() -> void:
+	var rec: Node = heist.level.obstacles.get("tapes")
+	assert_not_null(rec, "the bank has a tape recorder")
+	var offer: Dictionary = rec.get_interaction("tapes", multiplayer.get_unique_id())
+	assert_eq(offer.get("pins", 0), SC.TAPE_STOPS)
+	assert_eq(offer.get("beat", ""), "tapes")
+
+
+func test_each_stop_says_what_it_is() -> void:
+	var P := preload("res://scripts/gameplay/player.gd")
+	assert_string_contains(P.stop_prompt("hack", 0, 2), "Handshake 1/2")
+	assert_string_contains(P.stop_prompt("tapes", 0, 1), "Eject")
+	assert_string_contains(P.stop_prompt("pick", 2, 3), "Pin 3/3")
+
+
+func test_a_whole_hack_by_hold_and_tap_takes_longer_than_a_plain_hold() -> void:
+	var s := {}
+	var t := 0.0
+	var done := false
+	for i in 2000:
+		var g: Dictionary = s.get("gauge", {})
+		var pressed: bool = not g.is_empty() and g.needle >= g.lo + 0.01 and g.needle <= g.hi - 0.01
+		s = SC.pick_step(s, true, pressed, 1.0 / 60.0, 4.0, SC.HACK_STOPS, "panel", 3)
+		t += 1.0 / 60.0
+		if s.done:
+			done = true
+			break
+	assert_true(done, "the cameras go off")
+	assert_eq(s.pins_set, SC.HACK_STOPS)
+	assert_gte(t, 4.0, "never quicker than the hold itself (the host's HoldGate)")
+
+
+func test_the_tapes_have_one_eject() -> void:
+	assert_eq(SC.TAPE_STOPS, 1)
+	var s := {}
+	for i in 600:
+		s = SC.pick_step(s, true, false, 1.0 / 60.0, 2.5, SC.TAPE_STOPS, "tapes", 3)
+		if not s.gauge.is_empty():
+			break
+	assert_false(s.gauge.is_empty(), "the take stops for the eject")
+	assert_almost_eq(float(s.hold), 2.5 * SC.pin_point(0), 0.05, "halfway")
+
+
+func test_knot_point_is_partway_and_varies() -> void:
+	var seen := {}
+	for who in ["Customer0", "Customer1", "GuardA", "GuardB", "Teller"]:
+		var k := SC.knot_point(who, 5)
+		assert_between(k, SC.KNOT_MIN, SC.KNOT_MAX)
+		seen[snappedf(k, 0.001)] = true
+	assert_gt(seen.size(), 1, "not the same moment for everyone")
+
+
+func test_a_tie_pauses_at_the_knot() -> void:
+	var r := {"t": 0.0, "knot": "", "knot_t": 0.0}
+	for i in 200:  # 10 s of holding: past the knot's wait
+		r = SC.tie_tick(r.t, r.knot, r.knot_t, 0.05, 3.0, 0.5)
+		if r.knot == "done":
+			break
+	assert_eq(r.knot, "done", "waited too long: it slipped by itself")
+	assert_true(r.slipped)
+	assert_almost_eq(float(r.t), 1.5 - SC.KNOT_SLIP, 0.001, "lost KNOT_SLIP seconds, not the tie")
+
+
+func test_a_knot_pulled_in_the_gold_carries_on() -> void:
+	var r := SC.tie_tick(0.0, "", 0.0, 1.6, 3.0, 0.5)
+	assert_eq(r.knot, "waiting")
+	assert_almost_eq(float(r.t), 1.5, 0.001, "stopped at the knot")
+	var p := SC.knot_press(r.t, r.knot, true)
+	assert_eq(p.knot, "done")
+	assert_false(p.slipped)
+	var after := SC.tie_tick(p.t, p.knot, 0.0, 1.6, 3.0, 0.5)
+	assert_gte(float(after.t), 3.0, "no second knot: the tie finishes")
+
+
+func test_a_missed_knot_slips_and_never_soft_locks() -> void:
+	var p := SC.knot_press(1.5, "waiting", false)
+	assert_true(p.slipped, "a yelp")
+	assert_eq(p.knot, "done")
+	assert_almost_eq(float(p.t), 1.5 - SC.KNOT_SLIP, 0.001)
+	assert_eq(SC.knot_press(1.0, "", false), {"t": 1.0, "knot": "", "slipped": false}, "a press before the knot changes nothing")
+	assert_eq(SC.knot_press(2.0, "done", false).slipped, false, "nor one after it")

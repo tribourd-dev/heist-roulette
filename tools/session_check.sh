@@ -6,6 +6,11 @@
 #   C. Play again: a client joins, the host plays again on a fresh layout; the
 #      client's guards keep moving (playtest 2026-11-29: they froze at spawn
 #      because the client never re-acked the rebuilt level).
+#   D. Ping: a client's ping reaches the host and the other client (#275).
+#   E. Skill beats by a client under 150 ms lag (#279): the `skill_beats`
+#      scenario played on a joined client (laptop handshakes, the tapes' eject,
+#      a knot pulled and a knot slipped) against a --dev-beats-host host. Also
+#      guards the fix that let clients use scripted obstacles (the tapes) at all.
 # Logs go to .smoke/session/. Exits 0 on pass, 1 on fail.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -60,11 +65,13 @@ sleep 0.5
 run "$out/b_c2.log" --join --start-at=22,12 --log --quit-after=7  # drops ~3 s into the heist
 wait "$c1_pid" "$host_pid"
 c2="$(client_id "$out/b_c2.log")"
-sab="$(grep -oE '\[roles\] saboteur=-?[0-9]+' "$out/b_host.log" | head -n 1 | grep -oE -- '-?[0-9]+$' || true)"
-if [[ -n "$sab" && "$sab" != "-1" ]]; then
-	pass "heist dealt between 3 players (saboteur picked)"
+# Both joiners were dealt a role (a deal may have no saboteur since #322, so
+# "saboteur=-1" alone doesn't mean anyone was left out).
+if grep -q "\[roles\] saboteur=" "$out/b_host.log" && grep -q "\[roles\] my role:" "$out/b_c1.log" \
+		&& grep -q "\[roles\] my role:" "$out/b_c2.log"; then
+	pass "heist dealt between 3 players (both joiners got a role)"
 else
-	fail "deal didn't include both staging joiners (saboteur=${sab:-none})"
+	fail "deal didn't include both staging joiners"
 fi
 if [[ -n "$c2" ]] && grep -q "Player $c2 left" "$out/b_host.log"; then
 	pass "host saw the client leave mid-heist"
@@ -121,6 +128,22 @@ else
 	fail "the other client never saw the ping"
 fi
 no_errors "$out/d_host.log" "$out/d_c1.log" "$out/d_c2.log" && pass "D: no script errors" || fail "D: script errors"
+
+# --- E. Skill beats played by a client, under lag -----------------------------------------
+run_with_timeout 120 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --host --dev-beats-host \
+	--start-heist-in=6 --seed=0 --saboteur=none --net-delay=150 --profile=session_beats_host --quit-after=90 > "$out/e_host.log" 2>&1 &
+host_pid=$!
+sleep 1.5
+run_with_timeout 110 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --join --scenario=skill_beats \
+	--report="$out/e_client.json" --net-delay=150 --profile=session_beats_client > "$out/e_client.log" 2>&1
+kill "$host_pid" 2>/dev/null; wait "$host_pid" 2>/dev/null
+if grep -q '"status": "pass"' "$out/e_client.json" 2>/dev/null; then
+	pass "E: a client hacked the panel, ejected the tapes and tied two hostages (150 ms lag)"
+else
+	fail "E: the client's skill beats failed (see e_client.log)"
+fi
+grep -q "\[heist\] the knot slipped" "$out/e_host.log" && pass "E: the host owned the slipped knot (a yelp)" || fail "E: no slipped knot on the host"
+no_errors "$out/e_host.log" "$out/e_client.log" && pass "E: no script errors" || fail "E: script errors"
 
 if [[ $failed -ne 0 ]]; then
 	for f in "$out"/*.log; do echo "===== $(basename "$f") ====="; cat "$f"; done
