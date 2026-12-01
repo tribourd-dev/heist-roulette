@@ -129,7 +129,7 @@ func grab(guard: Node3D, peer: int) -> bool:
 	var heat := heat_of(peer)
 	var is_police: bool = guard.get("police") == true
 	_guard[peer] = guard
-	var crew: int = int(heist.get("crew_size")) if heist != null and heist.get("crew_size") != null else 0
+	var crew: int = heist.crew() if heist != null and heist.has_method("crew") else 0
 	_cuff_time[peer] = CrewScale.cuff_time(crew, cuff_seconds(heat, is_police))  # a small crew gets a break (#377)
 	_taps[peer] = CrewScale.taps(crew, taps_needed(heat))
 	grabs[peer] = [str(guard.name), 0.0, 0.0]

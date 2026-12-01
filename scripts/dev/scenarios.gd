@@ -701,6 +701,7 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
 		return
 	var h := r.heist()
+	h.crew_size = 4  # this run checks the loud balance at the base tuning: a full crew's flooded engine (#377)
 	var id := r.player().name.to_int()
 	# The job board, by the van: press E, click the jewellers in the list.
 	var picked_job := await pick_job(r, "jewelry", true)
