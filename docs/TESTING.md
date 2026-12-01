@@ -33,7 +33,8 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 | `pause_settings` | Esc pauses → **Settings** click → Esc closes it → Esc resumes → moving works | Pass |
 | `bank_stealth` | Hold E at the van → mask key → lockpicks → wait for the hall guard → pick the office door with no alarm → G drops | Pass. Records K11 |
 | `jewelry_heist` | Job board (hold E) → start → mask → bolt cutters on the gate → smash the case by the back door → jewels to the van (cash secured) → leave → **Play again** | Pass. The escape under pursuit is recorded, not asserted (K10) |
-| `loud_fail` | Break the office door without lockpicks → alarm → the heist fails → **Play again** → staging | Pass |
+| `loud_fail` | Break the office door without lockpicks → alarm → a guard **grabs** you (never cuffed without a grab) → real Jump taps wriggle free → grabbed again and cuffed → the heist fails → **Play again** → staging | Pass |
+| `guard_catch` | Bank, alarm, one guard: he grabs you (NABBED prompt, cuffs closing, no instant cuffs) → Space taps wriggle free, he's dizzy → he grabs again (more taps) → nobody helps, the cuffs click → solo, the heist is lost. Windowed: `guard_catch_nabbed.png`, `guard_catch_wriggled.png` | Pass |
 | `level_soak` | The job board through every target three times (12 level swaps): nodes return to the same count, and memory plateaus after the first cycle | Pass |
 | `random_input` | 40 s of seeded random actions and mouse look in a live heist: no errors, finite position, never below the floor, valid state | Pass |
 | `heist_start_hud` | Bank heist start (#278): the role card waits, then a shot collapses it into the objective corner; E (used at the van) leaves the status line; 4 text blocks at 10 s; Tab hides the corner and showing it recalls the card | Pass (headless and windowed) |

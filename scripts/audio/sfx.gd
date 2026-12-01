@@ -49,6 +49,12 @@ const EVENTS := {
 	"emp_hit_camera": {"sound": "camera_zap", "at": "camera"},
 	"emp_used": {"sound": "emp_blast", "at": "by"},
 	"freed": {"sound": "cuffs_off", "at": "id"},
+	# Guards grab, then cuff (guard-catch): a tackle thud, a wriggle that sends
+	# him into the furniture, a bonk. A rescue is heard as whatever did it.
+	"nabbed": {"sound": "takedown_thud", "at": "id"},
+	"wriggled_free": {"sound": "prop_knock", "at": "id"},
+	"guard_bonked": {"sound": "prop_knock", "at": "id"},
+	"rescued": {"sound": "", "at": ""},
 	"gate_cut": {"sound": "bolt_cut", "at": "by"},
 	# Big maps (#259).
 	"vent_opened": {"sound": "vent_unscrew", "at": "by"},

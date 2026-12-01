@@ -33,6 +33,10 @@ msgid "%s (%d charges)"
 msgstr ""
 
 #, c-format
+msgid "%s (NABBED! Help!)"
+msgstr ""
+
+#, c-format
 msgid "%s (card loaded)"
 msgstr "%s（已载入卡片）"
 
@@ -43,6 +47,10 @@ msgstr ""
 #, c-format
 msgid "%s (grabbed)"
 msgstr "%s（被抓住）"
+
+#, c-format
+msgid "%s got nabbed! Bonk, tase or tackle that guard before the cuffs click!"
+msgstr ""
 
 #, c-format
 msgid "%s · %d m"
@@ -379,6 +387,9 @@ msgstr "团伙"
 msgid "CREW WINS"
 msgstr "团伙获胜"
 
+msgid "CUFFED! Waddle to a teammate: they can free you (hold E on you)"
+msgstr ""
+
 msgid "CURRENT JOB"
 msgstr ""
 
@@ -492,6 +503,9 @@ msgstr ""
 msgid "Clerk"
 msgstr ""
 
+msgid "Click! Twenty-two years and that's my first one!"
+msgstr ""
+
 msgid "Clone a keycard and open a door with it yourself."
 msgstr "克隆一张门卡并亲自用它开门。"
 
@@ -589,6 +603,10 @@ msgid "Crown"
 msgstr "王冠"
 
 msgid "Cufflinks"
+msgstr ""
+
+#, c-format
+msgid "Cuffs closing: %d%%"
 msgstr ""
 
 msgid "Culvert"
@@ -985,6 +1003,12 @@ msgstr ""
 msgid "GOLDEN PARACHUTE"
 msgstr ""
 
+msgid "GOTCHA!"
+msgstr ""
+
+msgid "GOTCHA! Somebody take a photo for the newsletter!"
+msgstr ""
+
 msgid "GRABBED — tap {jump} to struggle free"
 msgstr ""
 
@@ -1057,6 +1081,9 @@ msgstr ""
 
 msgid "Got one!"
 msgstr "抓到一个！"
+
+msgid "Got one! Employee of the month, here I come!"
+msgstr ""
 
 msgid "Grab"
 msgstr "抓住"
@@ -1160,6 +1187,9 @@ msgstr ""
 
 msgid "HOSTAGES"
 msgstr "人质"
+
+msgid "Ha! Wait till the pension office hears about this!"
+msgstr ""
 
 msgid "Hands behind your back!"
 msgstr "双手放到背后！"
@@ -1280,6 +1310,9 @@ msgstr ""
 msgid "Hm?"
 msgstr "嗯？"
 
+msgid "Hold still! Where did I put the... I had cuffs this morning!"
+msgstr ""
+
 msgid "Hold them up"
 msgstr ""
 
@@ -1393,6 +1426,9 @@ msgid "I meant spiritually."
 msgstr ""
 
 msgid "I park them. I don't drive them. Mostly."
+msgstr ""
+
+msgid "I see stars. And a pension."
 msgstr ""
 
 msgid "I think it's two sizes too small."
@@ -1884,6 +1920,9 @@ msgstr ""
 msgid "My feet are killing me."
 msgstr ""
 
+msgid "NABBED! Mash {jump} to wriggle free!"
+msgstr ""
+
 #, c-format
 msgid "NEGOTIATOR: release a hostage out the front (%d s), or they move in early"
 msgstr ""
@@ -2001,6 +2040,9 @@ msgstr ""
 msgid "OPEN"
 msgstr "已打开"
 
+msgid "OW! Who threw a—"
+msgstr ""
+
 msgid "Oars"
 msgstr ""
 
@@ -2109,6 +2151,9 @@ msgstr ""
 
 msgid "Overachiever"
 msgstr "优等生"
+
+msgid "Ow, my back! My pension!"
+msgstr ""
 
 msgid "Owned"
 msgstr "已拥有"
@@ -2358,6 +2403,9 @@ msgstr "恢复默认按键"
 msgid "Resume"
 msgstr "继续"
 
+msgid "Right on the hat! I just got this hat!"
+msgstr ""
+
 msgid "Rip out the phone (loud)"
 msgstr ""
 
@@ -2556,6 +2604,9 @@ msgid "Skull"
 msgstr "骷髅"
 
 msgid "Skylight"
+msgstr ""
+
+msgid "Slippery little... I just had these trousers pressed!"
 msgstr ""
 
 msgid "Smash a display case."
@@ -2841,6 +2892,9 @@ msgstr "这不是 Heist Roulette 游戏"
 
 msgid "That was loud. From behind and unseen, a takedown is silent: try again."
 msgstr "动静太大了。从背后且不被发现时，制服是无声的：再试一次。"
+
+msgid "That's assault on a hero!"
+msgstr ""
 
 msgid "That's enough chit-chat for one shift."
 msgstr ""
@@ -3162,6 +3216,9 @@ msgid "Thermal drill"
 msgstr "热能电钻"
 
 msgid "They bring sirens. And doughnuts."
+msgstr ""
+
+msgid "They never wriggle in training!"
 msgstr ""
 
 msgid "They put a sticker on it that says 'camera'."
@@ -3496,6 +3553,9 @@ msgstr ""
 msgid "Who's there?"
 msgstr "谁在那儿？"
 
+msgid "Whoa-whoa-whoa... which way is the floor?"
+msgstr ""
+
 msgid "Why is everyone lying down? Is this a drill?"
 msgstr ""
 
@@ -3531,9 +3591,6 @@ msgstr "环游世界"
 
 msgid "YARD — chained gate"
 msgstr "院子——上了锁链的大门"
-
-msgid "YOU'VE BEEN CAUGHT — a free teammate can release you (hold E on you)"
-msgstr "你被抓住了——自由的队友可以解救你（对你按住 E）"
 
 msgid "YOUR OBJECTIVE (CHAOS)"
 msgstr "你的目标（混乱）"

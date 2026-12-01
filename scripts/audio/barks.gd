@@ -24,7 +24,14 @@ const LINES := {
 	"guard": {
 		"suspicious": ["Hm?", "Who's there?", "Did you hear that?"],
 		"alert": ["Hey! Stop right there!", "Intruders!", "Hey, you!"],
-		"cuffing": ["You're coming with me.", "Hands behind your back!", "Got one!"],
+		"cuffing": ["You're coming with me.", "Hands behind your back!", "Got one!", "Click! Twenty-two years and that's my first one!"],
+		# Guards grab, then cuff (guard-catch): a hero, in his own words.
+		"nabbing": ["GOTCHA! Somebody take a photo for the newsletter!", "Hold still! Where did I put the... I had cuffs this morning!",
+			"Ha! Wait till the pension office hears about this!", "Got one! Employee of the month, here I come!"],
+		"shaken": ["Ow, my back! My pension!", "They never wriggle in training!", "Slippery little... I just had these trousers pressed!",
+			"Whoa-whoa-whoa... which way is the floor?"],
+		"bonked": ["OW! Who threw a—", "I see stars. And a pension.", "That's assault on a hero!",
+			"Right on the hat! I just got this hat!"],
 	},
 	"civilian": {
 		"witness": ["Oh my god!", "Is that a robbery?!", "What are they doing?"],
@@ -91,6 +98,9 @@ static func event_bark(kind: String) -> Array:
 		"teller_grabbed": return ["staff", "grabbed"]
 		"vault_opened_by_teller", "safe_opened_by_keyholder", "keyholder_opened": return ["staff", "opening"]
 		"caught": return ["guard", "cuffing"]
+		"nabbed": return ["guard", "nabbing"]
+		"wriggled_free": return ["guard", "shaken"]
+		"guard_bonked": return ["guard", "bonked"]
 		"officers_arrived": return ["police", "assault"]
 	return []
 
@@ -128,6 +138,8 @@ func _on_heist_event(kind: String, data: Dictionary) -> void:
 			speaker = str(keyholder.get("role_name")) if keyholder.get("role_name") else "staff"
 	if node:
 		pos = node.global_position + Vector3(0, 1.6, 0)
+	if data.get("police", false):
+		speaker = "police"  # an officer's grab: same lines, his badge on the caption
 	var lines: Array = LINES[b[0]][b[1]]
 	bark.rpc(speaker, b[0], b[1], randi() % lines.size(), pos)
 

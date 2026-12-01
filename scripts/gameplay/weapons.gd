@@ -5,7 +5,8 @@ extends Node
 ## docs/superpowers/specs/2026-11-29-weapons-design.md. Nobody gets hurt.
 ##
 ## - Pistol, aimed at a person within PISTOL_RANGE: hold them up (HOLD_UP_TIME).
-##   A civilian, or a guard who isn't chasing, surrenders for SURRENDER_TIME
+##   A civilian, or a guard who isn't chasing (or is busy cuffing a crewmate,
+##   GuardCatch: then for at most Guard.ALARM_OUT_MAX), surrenders for SURRENDER_TIME
 ##   (out of the game like out cold, "HANDS UP"); tie them to keep them.
 ## - Pistol, aimed at nobody: a warning shot (SHOT_TIME, SHOT_COOLDOWN). In
 ##   stealth it raises the alarm; civilians near it cower; chasing guards near
@@ -315,6 +316,9 @@ func _can_hold_up(npc: Node3D) -> bool:
 		return not (c.inert or c.is_out() or c.is_restrained())
 	# A guard warning you is facing you and ready: no hold-up (else spotted ->
 	# hold-up would always beat the warning; the taser still works).
+	# A guard busy cuffing a crewmate (GuardCatch) can be held up even in the alarm.
+	if not npc.is_out() and npc.has_method("is_busy") and npc.is_busy():
+		return true
 	return not npc.is_out() and not heist.is_alarm() and float(npc.get("warning")) <= 0.0
 
 

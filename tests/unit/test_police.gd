@@ -1,8 +1,9 @@
 extends GutTest
 ## Officers and waves (#226): waves on schedule from the level's entries;
-## officers are police-mode guards that cuff on contact, chase only who they
+## officers are police-mode guards that grab on contact (then cuff), chase only who they
 ## can see (smoke and walls shake them off), take the taser and warning shot
-## but not hold-ups or takedowns; restarts clear them and late joiners get them.
+## but not hold-ups or takedowns (unless busy cuffing someone, GuardCatch);
+## restarts clear them and late joiners get them.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
@@ -74,12 +75,16 @@ func test_next_wave_after_the_interval() -> void:
 	assert_eq(police.officers.size(), 4)
 
 
-func test_officers_spawn_alerted_and_cuff_on_contact() -> void:
+func test_officers_spawn_alerted_and_grab_then_cuff_on_contact() -> void:
 	_to_assault()
 	var o: Node3D = police.officers[0]
 	me.global_position = o.global_position + Vector3(0, 0, 0.5)
 	o._physics_process(0.1)
-	assert_true(heist.is_cuffed(multiplayer.get_unique_id()))
+	var id := multiplayer.get_unique_id()
+	assert_true(heist.is_nabbed(id), "contact: grabbed (GuardCatch)")
+	assert_false(heist.is_cuffed(id), "not cuffed on the spot")
+	heist.get_guard_catch().step(GuardCatch.POLICE_CUFF_TIME + 0.05)
+	assert_true(heist.is_cuffed(id), "the cuffs close")
 
 
 func test_officers_only_chase_who_they_see() -> void:

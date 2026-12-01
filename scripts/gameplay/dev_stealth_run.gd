@@ -9,7 +9,8 @@ extends DevToolsRun
 ##   5. lockpicks -> the office, a cash drawer to the van, and leave
 ## It prints "done: ... alarm=false" when everything stayed quiet. Then, after a
 ## restart, the weapons (#198): hold up a customer, tase a guard, a warning shot
-## (the alarm), and tase a chasing guard: "weapons: ...".
+## (the alarm), and tase a chasing guard: "weapons: ...". Last, a chaser grabs
+## the host, who wriggles free and is grabbed and cuffed ("[dev-catch] solo done").
 
 
 ## Adds the run under `parent` and starts it.
@@ -118,6 +119,10 @@ func _weapons_part() -> void:
 	await _wait(Weapons.TASE_TIME + 0.3)
 	_say("weapons: held up=%s tased=%s alarm=%s chaser down=%s (%.0f s)" % [
 		civ.surrendered, g.is_down(), _heist.is_alarm(), chaser.is_down(), chaser.down_left])
+	# Guards grab, then cuff (GuardCatch): grabbed, wriggle free, grabbed again, cuffed.
+	if _heist.carried_item(1) != null:
+		_heist.request_drop()
+	await DevCatchRun.make(self, _heist).solo(_me)
 
 
 ## The guard nearest the middle of the hall (on its floor: not one upstairs).

@@ -29,6 +29,11 @@ const ADS_TIME := 0.12
 ## A shot kicks the view up this many degrees (scaled by camera_motion), then recovers.
 const KICK_DEG := 1.5
 const KICK_RECOVER := 12.0
+## A shake (a guard's grab, a wriggle): the view wobbles up to this many
+## degrees of roll (scaled by camera_motion) and settles.
+const SHAKE_DEG := 6.0
+const SHAKE_RECOVER := 5.0
+const SHAKE_FREQ := 31.0
 
 var camera: Camera3D
 var _phase := 0.0
@@ -41,6 +46,8 @@ var _fall_speed := 0.0
 var aiming := false
 var _ads := 0.0
 var _kick := 0.0
+var _shake := 0.0
+var _shake_t := 0.0
 
 
 ## Pure: (side, up) camera offset for a bob `phase` (radians) and amplitude.
@@ -83,6 +90,16 @@ func kick() -> void:
 	_kick = 1.0
 
 
+## A jolt of `amount` (0..1): the view wobbles, then settles.
+func shake(amount: float) -> void:
+	_shake = maxf(_shake, clampf(amount, 0.0, 1.0))
+
+
+## Pure: the roll (degrees) of a shake of `amount` at time `t`.
+static func shake_roll(amount: float, t: float) -> float:
+	return sin(t * SHAKE_FREQ) * SHAKE_DEG * amount
+
+
 ## Called by the owner's player every physics tick, after moving.
 func step(delta: float, horizontal_speed: float, vertical_speed: float, on_floor: bool,
 		gait: int, crouching: bool) -> void:
@@ -113,6 +130,9 @@ func step(delta: float, horizontal_speed: float, vertical_speed: float, on_floor
 	camera.fov = fov_with_aim(base, _fov_extra, _ads * _ads * (3.0 - 2.0 * _ads))
 	_kick = _kick * exp(-KICK_RECOVER * delta) if _kick > 0.002 else 0.0
 	camera.rotation.x = deg_to_rad(KICK_DEG * _kick * motion)
+	_shake = _shake * exp(-SHAKE_RECOVER * delta) if _shake > 0.002 else 0.0
+	_shake_t = fmod(_shake_t + delta, TAU)
+	camera.rotation.z = deg_to_rad(shake_roll(_shake, _shake_t) * motion)
 
 
 ## The current camera offset (tests and the overlay).

@@ -9,7 +9,8 @@ extends Node
 ##   come to look, and civilians who see it panic and run for help.
 ## Either way the target is out cold for OUT_TIME, then wakes: a guard calls it
 ## in, a civilian runs. Tie them (Hostages) to keep them out. Alarmed guards
-## can't be taken down.
+## can't be taken down, except one busy cuffing a crewmate (GuardCatch), who is
+## out for Guard.ALARM_OUT_MAX.
 ##
 ## Host-timed like restraints: the player's machine calls request_action_start
 ## while F is held and request_action_end on release; the host re-checks every tick
@@ -214,8 +215,9 @@ func _can_be_taken_down(npc: Node3D) -> bool:
 	if npc is Civilian:
 		var c: Civilian = npc
 		return not (c.is_out() or c.is_restrained() or c.inert)
-	# A guard: awake, not tied, and not chasing (no takedowns during the alarm).
-	return not npc.is_out() and not heist.is_alarm()
+	# A guard: awake, not tied, and not chasing (no takedowns during the alarm),
+	# unless his hands are full cuffing someone (a rescue, GuardCatch).
+	return not npc.is_out() and (not heist.is_alarm() or npc.is_busy())
 
 
 ## Does `npc` notice `p` (so a takedown can't be silent)?
