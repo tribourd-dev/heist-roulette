@@ -25,6 +25,7 @@ const DEFS := {
 	"held_items": {"timeout": 180.0, "about": "Bank van rack: the generated tool models on the rack, then each tool taken in turn shows in the corner of the view (#262)"},  # i18n-ignore
 	"holdup_lines": {"timeout": 150.0, "about": "Bank: pistol from the van, aim down sights (RMB), pick hold-up lines with the wheel and number keys and say them with F; a crowd line; walk with me; then the taser aimed and fired with LMB (#267)"},  # i18n-ignore
 	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
+	"talk_text": {"timeout": 60.0, "about": "Bank (#383): face the Teller, tap the talk key (Y): a text box; W does not walk while typing; Enter sends to the Teller (direct); Esc cancels; Shift+Y sends to everyone nearby (group)"},  # i18n-ignore
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
@@ -97,6 +98,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _heist_start_hud(r)
 		"ping":
 			await _ping(r)
+		"talk_text":
+			await _talk_text(r)
 		"achievements":
 			await _achievements(r)
 		"held_items":
@@ -1138,6 +1141,86 @@ static func _heist_start_hud(r: ScenarioRunner) -> void:
 	r.check("Tab shows it again", true, hud.is_secret_visible())
 	var back := await r.wait_for(func() -> bool: return card.is_showing(), 0.5)
 	r.check("...and recalls the card", true, back)
+
+
+## Talking to NPCs by text (#383) through real input: the box, typing, sending.
+static func _talk_text(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	var h := r.heist()
+	var me := r.player()
+	var net: TalkNet = h.get_node("TalkNet")
+	var box: TalkInput = h.get_node("TalkInput")
+	var teller: Node3D = h.level.keyholder
+	var said: Array = []
+	net.say_requested.connect(func(peer: int, text: String, path: NodePath, mode: int) -> void:
+		said.append({"peer": peer, "text": text, "path": path, "mode": mode}))
+	# 2.5 m in front of the Teller, looking at her face.
+	var spot := teller.global_position + teller.global_basis.z * 2.5
+	me.global_position = Vector3(spot.x, teller.global_position.y + 0.1, spot.z)
+	await r.wait(0.3)
+	await r.aim_at(teller.global_position + Vector3(0, NpcVoice.HEAD_Y, 0))
+	await r.tap("talk_to_npc")
+	if not r.check("a tap opens the text box", true, box.is_open()):
+		return
+	var before := me.global_position
+	r.press("move_up")
+	await r.wait(0.5)
+	r.release("move_up")
+	r.check("W doesn't walk while typing", true, me.global_position.distance_to(before) < 0.05)
+	await _type(r, "Is the manager in?")
+	await _type_key(r, KEY_ENTER)
+	await r.wait_for(func() -> bool: return not said.is_empty(), 2.0)
+	r.check("Enter sends it", 1, said.size())
+	if said.size() == 1:
+		r.check("to the Teller, direct", [h.get_path_to(teller), TalkNet.MODE_DIRECT], [said[0].path, said[0].mode])
+		r.check("the typed text", "Is the manager in?", said[0].text)
+	r.check("the box closes", false, box.is_open())
+	await r.tap("talk_to_npc")
+	await _type(r, "never mind")
+	await _type_key(r, KEY_ESCAPE)
+	await r.wait(0.3)
+	r.check("Esc cancels: closed, nothing sent", [false, 1], [box.is_open(), said.size()])
+	var pause: Control = r.get_tree().current_scene.get_node_or_null("UI/PauseMenu")
+	r.check("Esc doesn't pause", [true, false], [pause != null, pause != null and pause.visible])
+	var shift := InputEventKey.new()
+	shift.physical_keycode = KEY_SHIFT
+	shift.keycode = KEY_SHIFT
+	shift.pressed = true
+	Input.parse_input_event(shift)
+	await r.tap("talk_to_npc")
+	shift = shift.duplicate()
+	shift.pressed = false
+	Input.parse_input_event(shift)
+	await _type(r, "Hello everyone")
+	await _type_key(r, KEY_ENTER)
+	await r.wait_for(func() -> bool: return said.size() >= 2, 2.0)
+	if r.check("Shift+Y sends too", 2, said.size()):
+		r.check("to everyone nearby (group)", [NodePath(), TalkNet.MODE_GROUP], [said[1].path, said[1].mode])
+
+
+## Types `text` into whatever has the keyboard focus, as key events with characters.
+static func _type(r: ScenarioRunner, text: String) -> void:
+	for c in text:
+		for pressed in [true, false]:
+			var ev := InputEventKey.new()
+			ev.unicode = c.unicode_at(0)
+			ev.keycode = OS.find_keycode_from_string(c.to_upper()) if c != " " else KEY_SPACE
+			ev.pressed = pressed
+			r.get_viewport().push_input(ev, true)
+		await r.frames(1)
+
+
+static func _type_key(r: ScenarioRunner, k: Key) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = k
+		ev.physical_keycode = k
+		ev.pressed = pressed
+		r.get_viewport().push_input(ev, true)
+		await r.frames(2)
 
 
 static func _ping(r: ScenarioRunner) -> void:

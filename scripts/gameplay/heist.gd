@@ -2096,6 +2096,8 @@ func _build_shared() -> void:
 	_footsteps.name = "Footsteps"
 	_footsteps.heist = self
 	add_child(_footsteps)
+	# Talking to NPCs, every peer (#383): their voices, the text box and push-to-talk.
+	NpcVoice.attach(self)
 	# Mid-heist surprises (#207).
 	# The job (#227): picked when each level is built.
 	_job = Job.new()

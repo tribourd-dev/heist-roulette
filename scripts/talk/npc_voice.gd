@@ -1,0 +1,281 @@
+class_name NpcVoice
+extends Node
+## Every peer: how NPCs answer when players talk to them (#383, spec §5.6).
+## A child of the heist named "NpcVoice"; listens to TalkNet.
+## - ack_received: the NPC's bundled bark for its voice ("Hm?", "Yes?"…) from
+##   assets/audio/shared/talk_<voice>_<bark>.ogg. Instant, no model, nothing shown.
+## - line_received: the subtitle and caption at once (NpcTalk.show_line); then, if
+##   this peer's listener is within HEAR_RANGE and best-tts can run here, the line
+##   is synthesised locally and played from the NPC's head on the Voice bus (so
+##   voice ducking applies), with voice chat's distance curve and wall muffle.
+## - No overlap: each NPC keeps its newest utt_id. A newer line stops the audio
+##   and cancels the pending synthesis; a finished synthesis plays only if it is
+##   still the newest and younger than MAX_AGE_MS.
+## Headless, without the addon or without a GPU device: subtitles and barks only.
+## Logs `[voice] utt=<id> npc=<name> first_audio_ms=<ms>` (line received →
+## audible start) on every peer.
+
+## Synthesise and play only within this distance of the listener (m).
+const HEAR_RANGE := 20.0
+## A synthesis that finishes later than this after its line arrived is dropped.
+const MAX_AGE_MS := 6000
+const HEAD_Y := 1.6
+const OCCLUDE_EVERY := 0.15
+const BARK_DIR := "res://assets/audio/shared/"
+## The instant reactions, rendered per voice by tools/render_talk_barks.gd.
+const BARKS: Array[String] = ["hm", "yes", "hey", "careful", "excuse_me"]
+
+var heist: Node
+## best-tts can synthesise on this peer.
+var tts_on := false
+
+var _tts: Script = null
+## npc instance id -> newest utt_id seen.
+var _latest := {}
+## npc instance id -> voice id (last one the host sent, else derived).
+var _voice_of := {}
+## npc instance id -> {"req": Request, "utt": int, "t0": int}
+var _pending := {}
+## npc instance id -> AudioStreamPlayer3D
+var _players := {}
+## npc instance id -> utt being played (0 = a bark)
+var _playing_utt := {}
+var _occl_t := 0.0
+var _bark_cache := {}
+static var _announced := false
+
+
+## Builds the client side of talking to NPCs under the heist: this node, the
+## text box / push-to-talk (TalkInput) and, with --dev-talk-voices, the host's
+## test lines. One line in heist.gd.
+static func attach(h: Node) -> void:
+	var v := NpcVoice.new()
+	v.name = "NpcVoice"
+	v.heist = h
+	h.add_child(v)
+	var input := TalkInput.new()
+	input.name = "TalkInput"
+	input.heist = h
+	h.add_child(input)
+
+
+func _ready() -> void:
+	add_to_group("npc_voice")
+	_tts = TalkLocalAI.tts_script()
+	tts_on = TalkLocalAI.warm_up_tts()  # during level load (spec §5.6)
+	if not _announced:
+		_announced = true
+		print("[voice] tts=%s" % ("on" if tts_on else "off (subtitles only)"))
+	_connect.call_deferred()
+
+
+func _connect() -> void:
+	if Network.dev_talk_voices and heist != null and heist.get_node_or_null("DevTalkVoices") == null:
+		var d: Node = load("res://scripts/talk/dev_talk_voices.gd").new()
+		d.name = "DevTalkVoices"
+		d.set("heist", heist)
+		heist.add_child(d)
+	var net := _net()
+	if net == null:
+		return
+	if not net.ack_received.is_connected(_on_ack):
+		net.ack_received.connect(_on_ack)
+		net.line_received.connect(_on_line)
+
+
+func _net() -> Node:
+	return heist.get_node_or_null("TalkNet") if heist != null else null
+
+
+# --- Pure rules (unit-tested) ---------------------------------------------------
+
+## A line with this utt_id replaces what the NPC is saying (newer only).
+static func is_newer(latest: int, utt: int) -> bool:
+	return utt > latest
+
+
+## A finished synthesis plays only if it's still the newest and not stale.
+static func should_play(latest: int, utt: int, received_ms: int, now_ms: int) -> bool:
+	return utt == latest and now_ms - received_ms < MAX_AGE_MS
+
+
+## The bundled bark clip for a voice ("" if the bark id is unknown).
+static func bark_path(voice: String, bark: String) -> String:
+	if not bark in BARKS:
+		return ""
+	return BARK_DIR + "talk_%s_%s.ogg" % [voice, bark]
+
+
+## The voice an NPC speaks with when the host didn't say (acks carry none).
+static func voice_for(npc: Node, layout_seed: int) -> String:
+	var role := str(npc.get("role_name")) if npc.get("role_name") != null else "guard"
+	return TalkVoices.for_npc(role, str(npc.name), layout_seed)
+
+
+# --- Every peer -----------------------------------------------------------------
+
+func _resolve(path: NodePath) -> Node3D:
+	if path.is_empty():
+		return null
+	var n: Node = null
+	if path.is_absolute():
+		n = get_tree().root.get_node_or_null(path)
+	elif heist != null:
+		n = heist.get_node_or_null(path)
+	return n as Node3D
+
+
+func _on_ack(npc_path: NodePath, _peer_id: int, bark_id: String) -> void:
+	var npc := _resolve(npc_path)
+	if npc == null:
+		return
+	var key := npc.get_instance_id()
+	var p: AudioStreamPlayer3D = _players.get(key)
+	if p != null and p.playing and _playing_utt.get(key, 0) > 0:
+		return  # mid-sentence: the glance is enough
+	var voice: String = _voice_of.get(key, voice_for(npc, int(heist.get("layout_seed"))))
+	var clip := _bark(voice, bark_id)
+	if clip == null:
+		return
+	_play(npc, clip, 0)
+
+
+func _bark(voice: String, bark: String) -> AudioStream:
+	var path := bark_path(voice, bark)
+	if path == "":
+		return null
+	if not _bark_cache.has(path):
+		var use := path if ResourceLoader.exists(path) else bark_path(TalkVoices.FALLBACK, bark)
+		_bark_cache[path] = load(use) if ResourceLoader.exists(use) else null
+	return _bark_cache[path]
+
+
+func _on_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, _action: String, _target: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	var npc := _resolve(npc_path)
+	if npc == null:
+		return
+	var key := npc.get_instance_id()
+	if not is_newer(int(_latest.get(key, -1)), utt_id):
+		print("[voice] utt=%d npc=%s stale (newest %d)" % [utt_id, npc.name, _latest.get(key, -1)])
+		return
+	_latest[key] = utt_id
+	if voice_id != "":
+		_voice_of[key] = voice_id
+	_stop(key)
+	var line := text.strip_edges()
+	if line.is_empty():
+		return
+	_show(npc, line)
+	if not tts_on:
+		print("[voice] utt=%d npc=%s first_audio_ms=-1 (subtitles only)" % [utt_id, npc.name])
+		return
+	var dist := _listener_distance(npc)
+	if dist > HEAR_RANGE:
+		print("[voice] utt=%d npc=%s first_audio_ms=-1 (out of range %.0f m)" % [utt_id, npc.name, dist])
+		return
+	var voice := voice_id
+	if voice == "" or not bool(_tts.call("has_voice", voice)):
+		voice = TalkVoices.FALLBACK
+	var req: Object = _tts.call("say", line, voice)
+	if req == null:
+		print("[voice] utt=%d npc=%s first_audio_ms=-1 (no engine)" % [utt_id, npc.name])
+		return
+	_pending[key] = {"req": req, "utt": utt_id, "t0": t0}
+	req.connect("finished", _on_synth.bind(key, utt_id, t0, npc), CONNECT_ONE_SHOT)
+
+
+func _on_synth(clip: AudioStream, key: int, utt: int, t0: int, npc: Node3D) -> void:
+	var pend: Dictionary = _pending.get(key, {})
+	if pend.get("utt", -1) == utt:
+		_pending.erase(key)
+	var now := Time.get_ticks_msec()
+	if clip == null or not is_instance_valid(npc):
+		return  # cancelled or failed: the subtitle already showed
+	if not should_play(int(_latest.get(key, -1)), utt, t0, now):
+		print("[voice] utt=%d npc=%s dropped (superseded or %d ms old)" % [utt, npc.name, now - t0])
+		return
+	_play(npc, clip, utt)
+	print("[voice] utt=%d npc=%s first_audio_ms=%d" % [utt, npc.name, Time.get_ticks_msec() - t0])
+
+
+## Stops what the NPC is saying and cancels its pending synthesis.
+func _stop(key: int) -> void:
+	var pend: Dictionary = _pending.get(key, {})
+	if not pend.is_empty():
+		_pending.erase(key)
+		var req: Object = pend.get("req")
+		if req != null:
+			req.call("cancel")
+	var p: AudioStreamPlayer3D = _players.get(key)
+	if p != null and is_instance_valid(p) and p.playing:
+		p.stop()
+
+
+func _show(npc: Node3D, text: String) -> void:
+	var talk := heist.get_node_or_null("NpcTalk")
+	if talk != null and talk.has_method("show_line"):
+		talk.show_line(npc, text, NpcLines.line_time(text))
+
+
+func _play(npc: Node3D, clip: AudioStream, utt: int) -> void:
+	var key := npc.get_instance_id()
+	var p: AudioStreamPlayer3D = _players.get(key)
+	if p == null or not is_instance_valid(p):
+		p = AudioStreamPlayer3D.new()
+		p.name = "TalkVoice"
+		p.position.y = HEAD_Y
+		p.bus = &"Voice"
+		p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED  # VoiceRules' curve, as voice chat
+		p.max_distance = VoiceRules.SILENT_RANGE
+		p.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+		npc.add_child(p)
+		_players[key] = p
+	p.stream = clip
+	_playing_utt[key] = utt
+	_occlude(npc, p)
+	p.play()
+
+
+func _process(delta: float) -> void:
+	_occl_t += delta
+	if _occl_t < OCCLUDE_EVERY:
+		return
+	_occl_t = 0.0
+	for key in _players.keys():
+		var p: AudioStreamPlayer3D = _players[key]
+		if not is_instance_valid(p):
+			_players.erase(key)
+			continue
+		if p.playing:
+			_occlude(p.get_parent() as Node3D, p)
+
+
+## Voice chat's loudness for the listener's distance, quieter and duller through a wall.
+func _occlude(npc: Node3D, p: AudioStreamPlayer3D) -> void:
+	var from := _listener_pos()
+	if from == Vector3.INF or npc == null:
+		return
+	var head := npc.global_position + Vector3(0, HEAD_Y, 0)
+	var occluded := false
+	if npc.is_inside_tree():
+		var q := PhysicsRayQueryParameters3D.create(from, head, 1)
+		if npc is CollisionObject3D:
+			q.exclude = [(npc as CollisionObject3D).get_rid()]
+		occluded = not npc.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	p.volume_db = VoiceRules.gain_db(from.distance_to(head), occluded)
+	p.attenuation_filter_cutoff_hz = VoiceRules.cutoff_hz(occluded)
+
+
+## Where this peer hears from: the camera, else its own player's head.
+func _listener_pos() -> Vector3:
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	if cam != null and cam.is_inside_tree():
+		return cam.global_position
+	var me: Node3D = heist.get_player(multiplayer.get_unique_id()) if heist != null else null
+	return me.global_position + Vector3(0, HEAD_Y, 0) if me != null else Vector3.INF
+
+
+func _listener_distance(npc: Node3D) -> float:
+	var from := _listener_pos()
+	return INF if from == Vector3.INF else from.distance_to(npc.global_position + Vector3(0, HEAD_Y, 0))

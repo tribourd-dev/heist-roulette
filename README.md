@@ -50,6 +50,7 @@ Click into the window, then:
 | **T (hold)** | Drag a tied civilian, an out-cold or tied guard, or a tied teammate (G puts them down), or take what a teammate is holding (look at them; 1 s). Hand-off or theft: only you know |
 | Tab | Show/hide your secret corner: your objective, or the saboteur's tasks |
 | **V (hold)** (D-pad right) | Talk (proximity voice, Steam games only): crew within 20 m hear you, fading with distance and muffled through walls. Settings → Voice switches to open mic; the pause menu mutes a crewmate |
+| **Y** / **Shift+Y** / **Y (hold)** (Share/mic button) | Talk to NPCs (#383): tap to type to the NPC under the crosshair within 4 m (or, with none, everyone nearby; Shift+Y always everyone), Enter sends, Esc cancels; hold to say it out loud (speech-to-text runs on your PC with the offline AI files). NPCs answer with subtitles, and with a voice when the offline voice addon is installed |
 | Esc | Pause (Resume / **Locker** at staging: buy and equip cosmetics / Leave game) |
 
 Controllers work too (Steam Deck): left stick move, right stick look, A jump, X use, B drop, Y throw, RB take, L3 sprint, Back secret corner, Start pause. **Settings** (main menu or pause menu) has graphics, audio volumes, mouse/stick sensitivity, invert Y, field of view, key rebinding and the voice mode; changes apply at once and are saved in your profile.
@@ -157,6 +158,8 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
 | `--open-mic` | Voice chat is always on (no push-to-talk), whatever the setting says |
 | `--voice-test` | Voice chat sends a quiet test tone instead of your microphone, on any transport (LAN too), so the voice path can be checked without Steam (implies open mic; debug builds only). `tools/voice_check.sh` uses it |
+| `--dev-stt-file=PATH` | Once in the heist, feed a 16-bit PCM WAV through the push-to-talk path (resample to 16 kHz, whisper.cpp from `local_ai/`) and say the transcript to everyone nearby; prints `[stt] ms=… text="…"` (#383). Needs `tools/fetch_local_ai.sh`; `tools/render_talk_barks.sh` writes a test WAV to `.smoke/talk_barks/stt_test.wav`. Works in exported builds |
+| `--dev-talk-voices` | (host) Once the heist runs, two NPCs in different rooms (concierge + janitor, else the Teller and the Barista) speak a new test line every 6 s through TalkNet, so NPC voices can be measured: `[voice] … first_audio_ms=…` on every peer, plus `--perf` (#383). Works in exported builds |
 | `--voice-shout` | Like `--voice-test`, but the test tone is a shout: the host's ShoutNoise makes a noise each time (`[shout] 1 shouted (N guard(s) within 5 m)`), so shouting drawing guards can be checked without a microphone (#340; debug builds only) |
 | `--telemetry` | Start crash reporting / stats in a dev build, using the `SENTRY_DSN` environment variable (see `docs/privacy.md`) |
 | `--crash-test` | With `--telemetry`: send one test error to Sentry at start-up and print its id |

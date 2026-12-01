@@ -1163,6 +1163,9 @@ msgstr "Hast du das gehört?"
 msgid "Did you see the game last night?"
 msgstr ""
 
+msgid "Didn't catch that."
+msgstr ""
+
 #, c-format
 msgid "Difficulty: %s"
 msgstr ""
@@ -1314,6 +1317,9 @@ msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin.
 msgstr ""
 
 msgid "Enjoy your visit. Quietly."
+msgstr ""
+
+msgid "Enter: send · Esc: cancel"
 msgstr ""
 
 msgid "Equip"
@@ -2339,6 +2345,9 @@ msgstr ""
 msgid "Listen to the dial, or ask the branch manager"
 msgstr ""
 
+msgid "Listening…"
+msgstr ""
+
 msgid "Loading bay"
 msgstr ""
 
@@ -3279,6 +3288,9 @@ msgstr ""
 msgid "Same thing, apparently."
 msgstr ""
 
+msgid "Say something…"
+msgstr ""
+
 msgid "Scaffolding to the terrace"
 msgstr ""
 
@@ -3470,6 +3482,9 @@ msgid "Sound captions"
 msgstr "Geräusch-Untertitel"
 
 msgid "Soup of the day is soup."
+msgstr ""
+
+msgid "Speaking to NPCs needs the offline voice files. Tap to type instead."
 msgstr ""
 
 msgid "Spiritually."
@@ -4274,6 +4289,9 @@ msgstr ""
 msgid "They're cutting the coffee budget again."
 msgstr ""
 
+msgid "Thinking…"
+msgstr ""
+
 msgid "This is the police! Come out with your hands up!"
 msgstr "Hier spricht die Polizei! Kommt mit erhobenen Händen raus!"
 
@@ -4346,6 +4364,13 @@ msgid "Time-locked: opens in %d s"
 msgstr ""
 
 msgid "Time-locked: sealed for the night"
+msgstr ""
+
+msgid "To everyone nearby:"
+msgstr ""
+
+#, c-format
+msgid "To the %s:"
 msgstr ""
 
 msgid "Too many in here: back out the way you came"
@@ -4807,6 +4832,10 @@ msgid "You're not from round here, are you? I know everyone."
 msgstr ""
 
 msgid "You've been standing there a while, friend."
+msgstr ""
+
+#, c-format
+msgid "You: \"%s\""
 msgstr ""
 
 msgid "Your cousin says a lot of things."
