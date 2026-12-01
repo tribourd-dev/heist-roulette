@@ -1850,6 +1850,9 @@ msgstr "Mustermitarbeiter"
 msgid "Money, mostly."
 msgstr ""
 
+msgid "More jobs coming after launch."
+msgstr ""
+
 msgid "More jobs in the full game."
 msgstr ""
 
