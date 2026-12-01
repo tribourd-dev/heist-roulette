@@ -11,7 +11,7 @@ const NOISE_RADIUS := 12.0
 
 func _offer(peer: int) -> Dictionary:
 	if heist.carried_tool(peer) == "bolt_cutters":
-		return {"prompt": "Cut the chain", "time": CUT_TIME}
+		return {"prompt": "Cut the chain", "time": CUT_TIME, "tool": "bolt_cutters"}
 	return {"prompt": "Force the gate (loud)", "time": FORCE_TIME, "hint": "Bolt cutters open it quietly"}
 
 

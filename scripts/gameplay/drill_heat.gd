@@ -285,7 +285,7 @@ func host_step(delta: float) -> void:
 			continue
 		running = true
 		var lemons = heist.get_lemons() if heist.has_method("get_lemons") else null
-		var stuck: bool = lemons != null and lemons.drill_stuck(target, float(st.h), delta)
+		var stuck: bool = lemons != null and lemons.drill_stuck(target, float(st.h), delta, drilling)
 		var r := step(st.p, st.h, st.red_t, drilling, int(st.brace) != 0, delta, stuck)
 		st.p = r.p
 		st.h = r.h

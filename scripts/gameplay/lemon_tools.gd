@@ -23,6 +23,8 @@ const LEMONS: Array[String] = ["lockpicks", "laptop", "bolt_cutters", "drill"]
 const SNAP_MISSES := 3
 const SPARE_TIME := 30.0
 const STICK_TIME := 5.0
+## The drill sticks once its heat reaches this (a braced drill tops out just under 1).
+const STICK_AT := 0.9
 const SQUEAK_RADIUS := 9.0
 const SMACK_NOISE := 4.0
 const STICKER := "LemonSticker"
@@ -59,6 +61,8 @@ func reset() -> void:
 # --- Pure rules (unit-tested) ---------------------------------------------------
 
 ## The lemon for layout `seed` among the tools the van carries (`have`): "" on seed 0.
+## Lockpicks only count where there's a lock to pick, the laptop only where
+## there's a panel (useful_here()).
 static func pick(layout_seed: int, have: Array) -> String:
 	if layout_seed == 0:
 		return ""
@@ -80,7 +84,8 @@ func choose() -> void:
 	reset()
 	var have: Array = []
 	for t in heist.get_tools():
-		have.append(t.tool_id)
+		if useful_here(t.tool_id):
+			have.append(t.tool_id)
 	var forced: String = Network.dev_lemon
 	if forced == "none":
 		lemon = ""
@@ -90,6 +95,23 @@ func choose() -> void:
 		lemon = pick(int(heist.layout_seed), have)
 	if lemon != "":
 		print("[lemon] tonight's lemon: %s" % lemon)
+
+
+## Would lemon `id` do anything on this target? Lockpicks need the office door
+## (the only "pick" lock), the laptop the security panel; the cutters and the
+## drill misbehave wherever they're used.
+func useful_here(id: String) -> bool:
+	match id:
+		"lockpicks":
+			return _has_target("office_door")
+		"laptop":
+			return _has_target("panel")
+	return id in LEMONS
+
+
+func _has_target(id: String) -> bool:
+	var level = heist.get("level")
+	return level != null and level.obstacles.has(id)
 
 
 func _tool(id: String) -> Node3D:
@@ -108,7 +130,7 @@ func request_miss() -> void:
 
 ## Host: `peer` missed a lock pin.
 func miss(peer: int) -> void:
-	if lemon != "lockpicks" or heist.carried_tool(peer) != "lockpicks":
+	if lemon != "lockpicks" or heist.carried_tool(peer) != "lockpicks" or not heist.can_act(peer):
 		return
 	_misses += 1
 	if snaps(_misses):
@@ -143,11 +165,23 @@ func on_hold_start(peer: int, target: String) -> void:
 		_blued_once = true
 		print("[lemon] the laptop blue-screened (%d)" % peer)
 		heist.heist_event.emit("laptop_bluescreen", {"by": peer})
-	elif lemon == "bolt_cutters" and held == "bolt_cutters":
+	elif lemon == "bolt_cutters" and held == "bolt_cutters" and _offer_tool(target, peer) == "bolt_cutters":
 		var p: Node3D = heist.get_player(peer)
 		if p != null:
 			heist.make_noise(p.global_position, SQUEAK_RADIUS, false)
 		heist.heist_event.emit("lemon_squeak", {"by": peer})
+
+
+## The tool the offer on `target` for `peer` runs ("" for none): a cut says
+## "bolt_cutters" (chained gate, hatch, pay phone), so freeing a teammate with
+## the cutters in hand doesn't squeak.
+func _offer_tool(target: String, peer: int) -> String:
+	for p in get_tree().get_nodes_in_group("interaction_providers"):
+		if p.has_method("get_interaction"):
+			var o: Dictionary = p.get_interaction(target, peer)
+			if not o.is_empty():
+				return str(o.get("tool", ""))
+	return ""
 
 
 ## Any peer -> host: I smacked my laptop.
@@ -159,7 +193,7 @@ func request_smack() -> void:
 
 ## Host: `peer` smacks the blue-screened laptop they hold. True if it fixed it.
 func smack(peer: int) -> bool:
-	if not bluescreen or heist.carried_tool(peer) != "laptop":
+	if not bluescreen or heist.carried_tool(peer) != "laptop" or not heist.can_act(peer):
 		return false
 	bluescreen = false
 	var p: Node3D = heist.get_player(peer)
@@ -175,20 +209,28 @@ func panel_offer() -> Dictionary:
 	return {"prompt": Glyphs.fill(tr("Blue screen! Smack it ({fire})")), "time": 0.0, "info_only": true}
 
 
-## Host (DrillHeat): is the drill on `target` stuck hot? `heat` is its heat now.
-func drill_stuck(target: String, heat: float, delta: float) -> bool:
+## Host (DrillHeat): is the drill on `target` stuck hot? `heat` is its heat
+## now, `drilling` whether someone's on it. It sticks once its heat reaches
+## the top (DrillHeat.RED and up, so a braced drill, which stays under full,
+## sticks too) and then can't cool for STICK_TIME counted from when the
+## drilling stops. Per target; cooled off, it can stick again.
+func drill_stuck(target: String, heat: float, delta: float, drilling := false) -> bool:
 	if lemon != "drill":
 		return false
-	var left := float(_stuck.get(target, 0.0))
-	if heat >= 1.0 and left <= 0.0 and not _stuck.has(target):
-		left = STICK_TIME
-		print("[lemon] the drill stuck at full heat")
-		heist.heist_event.emit("lemon_drill_stuck", {"target": target})
+	if not _stuck.has(target):
+		if heat >= STICK_AT:
+			_stuck[target] = STICK_TIME
+			print("[lemon] the drill stuck at full heat")
+			heist.heist_event.emit("lemon_drill_stuck", {"target": target})
+		return false
+	var left := float(_stuck[target])
+	if drilling:
+		return false  # it's heating anyway; the stick starts when you let go
 	if left > 0.0:
 		_stuck[target] = left - delta
 		return true
-	if heat < 1.0:
-		_stuck.erase(target)  # cooled off: it can stick again next time
+	if heat <= 0.0:
+		_stuck.erase(target)  # cooled right off: it can stick again
 	return false
 
 

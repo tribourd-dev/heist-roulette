@@ -157,7 +157,7 @@ func test_lemon_cutters_squeak() -> void:
 	_tool("bolt_cutters").carried_by = _id()
 	var events := []
 	heist.heist_event.connect(func(k: String, d: Dictionary) -> void: events.append(k))
-	lt.on_hold_start(_id(), "gate")
+	lt.on_hold_start(_id(), str(_phone().interact_id))  # cutting the phone line
 	assert_has(events, "lemon_squeak")
 
 
@@ -193,3 +193,72 @@ func test_the_reel_tells_it() -> void:
 		texts.append(I18n.show(c.text))
 	assert_has(texts, "Mo snapped the lemon lockpicks.")
 	assert_has(texts, "Ace fixed the laptop with a slap.")
+
+
+# --- Review fixes (#336) ----------------------------------------------------------
+
+func _phone() -> Node:
+	for o in heist.level.obstacles.values():
+		if o.get_script() != null and str(o.get_script().resource_path).ends_with("pay_phone.gd"):
+			return o
+	return null
+
+
+func test_cutters_squeak_only_on_a_cut() -> void:
+	Network.dev_lemon = "bolt_cutters"
+	lt.choose()
+	_tool("bolt_cutters").carried_by = _id()
+	var events := []
+	heist.heist_event.connect(func(k: String, _d: Dictionary) -> void: events.append(k))
+	lt.on_hold_start(_id(), "van")
+	assert_false(events.has("lemon_squeak"), "holding E on the van with the cutters in hand: quiet")
+	var phone := _phone()
+	assert_not_null(phone, "the bank's pay phone")
+	lt.on_hold_start(_id(), str(phone.interact_id))
+	assert_has(events, "lemon_squeak", "cutting the phone line squeaks")
+
+
+func test_lemon_shows_in_the_prompt_and_name() -> void:
+	Network.dev_lemon = "lockpicks"
+	lt.choose()
+	assert_string_contains(_tool("lockpicks").pickup_prompt(), "lemon")
+	assert_string_contains(_tool("lockpicks").display_name(), "lemon")
+	assert_false(_tool("drill").pickup_prompt().contains("lemon"))
+
+
+func test_only_lemons_that_do_something_here() -> void:
+	assert_true(lt.useful_here("lockpicks"), "the bank has the office door")
+	assert_true(lt.useful_here("laptop"), "and the panel")
+	heist.level.obstacles.erase("office_door")
+	assert_false(lt.useful_here("lockpicks"), "no lock to pick: not a lemon here")
+
+
+func test_the_drill_sticks_after_letting_go_for_five_seconds() -> void:
+	Network.dev_lemon = "drill"
+	lt.choose()
+	assert_false(lt.drill_stuck("vault", 0.5, 0.1, true), "not hot yet")
+	assert_false(lt.drill_stuck("vault", 0.95, 0.1, true), "hot: it sticks, but you're still drilling")
+	var stuck_for := 0.0
+	while lt.drill_stuck("vault", 1.0, 0.1, false) and stuck_for < 10.0:
+		stuck_for += 0.1
+	assert_almost_eq(stuck_for, LemonTools.STICK_TIME, 0.15, "stuck for STICK_TIME once you let go")
+	assert_false(lt.drill_stuck("safe", 0.5, 0.1, false), "each target on its own")
+	lt.drill_stuck("vault", 0.0, 0.1, false)
+	assert_false(lt.drill_stuck("vault", 0.95, 0.1, true), "cooled off: it can stick again")
+	assert_true(lt.drill_stuck("vault", 0.95, 0.1, false))
+
+
+func test_a_braced_drill_still_sticks() -> void:
+	assert_lt(LemonTools.STICK_AT, 0.94, "a braced drill tops out about 0.94")
+
+
+func test_no_smack_or_miss_when_you_cant_act() -> void:
+	Network.dev_lemon = "laptop"
+	lt.choose()
+	_tool("laptop").carried_by = _id()
+	lt.on_hold_start(_id(), "panel")
+	var pn: Punches = heist.get_punches()
+	var st := pn.staggered.duplicate()
+	st[_id()] = 2.0
+	pn.staggered = st
+	assert_false(lt.smack(_id()), "staggered: can't smack")

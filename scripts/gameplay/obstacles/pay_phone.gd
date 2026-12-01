@@ -79,7 +79,7 @@ func _offer(peer: int) -> Dictionary:
 		return {"prompt": tr("No tip right now (%d left; one every %d s)") % [levers.TIPS_MAX - levers.tips_used,
 			int(levers.TIP_COOLDOWN)], "time": 0.0, "info_only": true}
 	if heist.carried_tool(peer) == "bolt_cutters":
-		return {"prompt": "Cut the phone line", "time": CUT_TIME}
+		return {"prompt": "Cut the phone line", "time": CUT_TIME, "tool": "bolt_cutters"}
 	return {"prompt": "Rip out the phone (loud)", "time": RIP_TIME, "hint": "Bolt cutters cut the line quietly"}
 
 
