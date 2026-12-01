@@ -45,7 +45,7 @@ static func layer_routes() -> Array[Dictionary]:
 	var stair_a: Array = [Vector3(-10.5, B1, -34)]
 	stair_a.append_array(GBWaysIn.stair_down(GBWaysIn.A_W, GBWaysIn.A_E, -1, -2))
 	stair_a.append_array([Vector3(-10.5, B2, -34), Vector3(-13.5, B2, -34), Vector3(-13.5, B2, -46), Vector3(-10, B2, -46), Vector3(-7, B2, -46)])
-	var hoist := [Vector3(21, 0, -39), Vector3(19.5, 0, -39), [Vector3(17, 0, -39), "climb"], [Vector3(17, B2, -39), "climb"],
+	var hoist := [Vector3(20.2, 0, -38.6), Vector3(19.5, 0, -39), [Vector3(17, 0, -39), "climb"], [Vector3(17, B2, -39), "climb"],
 		Vector3(14.5, B2, -39), Vector3(9.5, B2, -38), Vector3(4, B2, -38)]
 	return [
 		# 1: the staff line.
@@ -55,8 +55,8 @@ static func layer_routes() -> Array[Dictionary]:
 		_r(1, "mezzanine_drop", "physical", [], [Vector3(5, ONE, -20.9), [Vector3(5, ONE + 0.95, -20.9), "climb"],
 			[Vector3(5, ONE + 0.95, -19.5), "drop"], [Vector3(5, 1.1, -19.5), "drop"], [Vector3(5, 1.1, -20.7), "drop"],
 			[Vector3(5, 0, -20.7), "drop"], Vector3(5, 0, -22.5)]),
-		_r(1, "janitor_vent", "physical", ["janitor_vent"], [Vector3(-14, 0, -21.5), [Vector3(-14, 0, -23.2), "crouch"],
-			[Vector3(-14, 0, -24.8), "crouch"], Vector3(-14, 0, -27)]),
+		_r(1, "janitor_vent", "physical", ["janitor_vent"], [Vector3(-13, 0, -21.5), [Vector3(-13, 0, -23.2), "crouch"],
+			[Vector3(-13, 0, -24.8), "crouch"], Vector3(-13, 0, -27)]),
 		_r(1, "staff_upstairs", "tool", ["staff_mez_mgr"], [Vector3(-6, ONE, -21.6), Vector3(-6, ONE, -26)]),
 		# 2: the day gate.
 		_r(2, "day_gate", "tool", ["day_gate"], [Vector3(4, B1, -38.5), Vector3(4, B1, -41.5)]),
@@ -121,7 +121,8 @@ static func job_routes() -> Array[Dictionary]:
 	var routes: Array[Dictionary] = [
 		{"job": "box_404", "via": "deposit", "gates": [], "path": _cat([deposit_to_sdh, [Vector3(26.4, B1, -10), Vector3(26.4, B1, -7.6)]])},
 		{"job": "box_404", "via": "staff", "gates": ["staff_door", "staff_sdr_sec"], "path": _cat([_head("staff", 5),
-			[Vector3(26, 0, -13.5), Vector3(26, 0, -10.5), Vector3(26.2, 0, -2), Vector3(24, 0, -2), Vector3(24, 0, -3), Vector3(24, B1, -9),
+			# (stage 2b: round the marble stair's west side; the south-east chamfer closes its east)
+			[Vector3(26, 0, -13.5), Vector3(26, 0, -10.5), Vector3(22, 0, -10), Vector3(22, 0, -2), Vector3(24, 0, -2.2), Vector3(24, 0, -3), Vector3(24, B1, -9),
 			Vector3(24, B1, -10), Vector3(26.4, B1, -10), Vector3(26.4, B1, -7.6)]])},
 		{"job": "founders_ledger", "via": "deposit", "gates": ["deposit_grille"], "path": _cat([_head("deposit", 10), [Vector3(-8, B1, -4.6)]])},
 		{"job": "founders_ledger", "via": "cellar", "gates": ["cellar_hatch", "cellar_wall"], "path": _cat([_head("cellar", 11), [Vector3(-8, B1, -4.6)]])},
@@ -131,8 +132,8 @@ static func job_routes() -> Array[Dictionary]:
 			Vector3(8.6, TWO, -12.58), Vector3(9.5, TWO, -12), Vector3(9.5, TWO, -6)], gallery_to_prs])},
 		{"job": "signet_stamp", "via": "scaffold", "gates": ["terrace_door_board"], "path": _cat([GBWaysIn._scaffold_up(),
 			[Vector3(-22.5, TWO, -28), Vector3(-20.7, TWO, -23), Vector3(-20.7, TWO, -12), Vector3(-19, TWO, -12), Vector3(-13, TWO, -12),
-			Vector3(-11, TWO, -12), Vector3(-9.5, TWO, -12), Vector3(-9.5, TWO, -5), Vector3(-7, TWO, -2), Vector3(7, TWO, -2),
-			Vector3(9.5, TWO, -5), Vector3(9.5, TWO, -6)], gallery_to_prs])},
+			Vector3(-11, TWO, -12), Vector3(-9.5, TWO, -12), Vector3(-9.5, TWO, -5), Vector3(-7, TWO, -5), Vector3(-7, TWO, -2),
+			Vector3(7, TWO, -2), Vector3(7, TWO, -5), Vector3(9.5, TWO, -5), Vector3(9.5, TWO, -6)], gallery_to_prs])},
 		{"job": "timelock_tape", "via": "escape", "gates": ["escape_flight", "escape_window"], "path": _cat([_head("escape", 12),
 			[Vector3(11.3, ONE, -34), Vector3(6.5, ONE, -34)], core_to_srv])},
 		{"job": "timelock_tape", "via": "scaffold", "gates": ["skylight_trd"], "path": _cat([_head("scaffold", 22),

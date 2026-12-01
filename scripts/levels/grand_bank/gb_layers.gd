@@ -118,9 +118,9 @@ static func _staff_line(lvl: GrandBankLevel) -> void:
 	# The janitor's vent (a design call, stage 2): a floor-level duct from the
 	# loans hall (public) under the west corridor's wall: the janitor's cart
 	# hides its grate. GrandBankRooms.DOORS has its gap.
-	lvl._add_vent("JanitorVent", Vector3(-14, 0, -23.4), Vector3(-14, 0, -24.6))
-	lvl._add_vent_grate("janitor_vent", "JanitorVentGrate", Vector3(-14, 0, -23.4), true)
-	lvl._add_prop("JanitorCart", Vector3(-15.6, 0, -22.9), Vector3(0.6, 1.0, 1.0), Color(0.2, 0.45, 0.6))
+	lvl._add_vent("JanitorVent", Vector3(-13, 0, -23.4), Vector3(-13, 0, -24.6))  # stage 2b: 1 m east, off Pigeon Court
+	lvl._add_vent_grate("janitor_vent", "JanitorVentGrate", Vector3(-13, 0, -23.4), true)
+	lvl._add_prop("JanitorCart", Vector3(-12.55, 0, -19.6), Vector3(0.6, 1.0, 1.0), Color(0.2, 0.45, 0.6))
 	# The head teller (a stand-in keyholder): walk her to the east teller gate
 	# and she opens it (teller.gd; grabbing her trips the alarm, as on the bank).
 	var t: Teller = load("res://scripts/gameplay/teller.gd").new()
