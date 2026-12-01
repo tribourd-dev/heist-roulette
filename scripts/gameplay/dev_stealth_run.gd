@@ -25,6 +25,9 @@ static func start_stealth(parent: Node, heist: Node, me: Node3D) -> void:
 
 func _run() -> void:
 	await _wait(1.0)
+	if _heist.level_id == "grand_bank":
+		await _run_grand_bank()
+		return
 	await _use_tool("laptop", "panel", Vector3(-8, 0.1, -20.5))
 	_say("1 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
 	_heist.request_drop()
@@ -123,6 +126,68 @@ func _weapons_part() -> void:
 	if _heist.carried_item(1) != null:
 		_heist.request_drop()
 	await DevCatchRun.make(self, _heist).solo(_me)
+
+
+## The Grand Bank (#353): the same stealth steps with its own places. Every
+## guard but the hall's goes off duty first (it checks the rules, not thirteen
+## patrols): the control room's laptop panel, the hall guard taken down, tied
+## and dragged, the pay phone in the ATM lobby cut, the east teller gate picked
+## and a teller's drawer to the van. Then the weapons and the catch.
+func _run_grand_bank() -> void:
+	var lvl = _heist.level
+	var g: Node3D = _hall_guard()
+	for other in lvl.guards:
+		if other != g:
+			other.retire()
+	var panel: Node3D = lvl.obstacles["panel"]
+	await _use_tool("laptop", "panel", Vector3(panel.global_position.x, 3.8, panel.global_position.z + 1.1))
+	_say("1 laptop -> panel: cameras_on=%s" % _heist.cameras_on)
+	_heist.request_drop()
+	var target := "guard:" + g.name
+	var tds: Takedowns = _heist.get_takedowns()
+	await _behind(g)
+	_say("2a behind %s: offer=%s" % [g.name, tds.get_takedown(target, 1).get("kind", "none")])
+	tds.request_action_start(target)
+	var t := 0.0
+	while t < Takedowns.SILENT_TIME + 0.5 and not g.is_down():
+		await _behind(g)
+		t += get_physics_process_delta_time() * 2.0
+	tds.request_action_end()
+	_say("2 silent takedown: down=%s alarm=%s" % [g.is_down(), _heist.is_alarm()])
+	var hostages: Hostages = _heist.get_hostages()
+	hostages._start(1, "tie_guard:" + g.name, true)
+	await _wait(Hostages.TIE_TIME + 0.4)
+	_say("3a tied: %s" % g.tied)
+	_heist.request_take_target(target)
+	var start: Vector3 = g.global_position
+	var dragging := hostages.dragging(1)
+	var away: Vector3 = (Vector3(0, 0, -10) - _me.global_position) * Vector3(1, 0, 1)
+	away = away.normalized() * 0.1
+	for i in 30:
+		await _teleport(_me.global_position + away)
+	_heist.request_drop()
+	_say("3 dragged %s: %.1f m, alarm=%s" % [dragging, _flat(start, g.global_position), _heist.is_alarm()])
+	var phone = _heist.get_pay_phone()
+	var p: Vector3 = phone.global_position
+	await _use_tool("bolt_cutters", "phone", Vector3(p.x + (1.2 if not lvl.mirrored else -1.2), 0.1, p.z))
+	_say("4 bolt cutters -> phone: works=%s alarm=%s" % [phone.works(), _heist.is_alarm()])
+	_heist.request_drop()
+	var gate: Node3D = lvl.obstacles["teller_gate_e"]
+	await _use_tool("lockpicks", "teller_gate_e", Vector3(gate.global_position.x, 0.1, -18.6))
+	_say("5a lockpicks -> the east teller gate: open=%s" % gate.open)
+	_heist.request_drop()
+	for it in _heist.get_items():
+		if it.get("kind") == "drawer":
+			await _teleport(Vector3(it.global_position.x - 1.0, 0.1, it.global_position.z))
+			_heist.request_interact("item:" + it.name)
+			break
+	await _teleport(Vector3(0, 0.1, 5.5))
+	await _wait(0.3)
+	_say("5b drawer -> van: cash=$%d" % _heist.cash)
+	_heist.request_interact("van")
+	_say("5 van: state=%s" % _state())
+	_say("done: silent=%s tied=%s line_cut=%s alarm=%s" % [g.is_out(), g.tied, not phone.works(), _heist.alarm_reason != ""])
+	await _weapons_part()  # solo, the catch ends the heist: the Clink is --dev-assault-run's
 
 
 ## The guard nearest the middle of the hall (on its floor: not one upstairs).

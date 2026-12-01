@@ -478,6 +478,9 @@ msgstr "Um cartão clonado abre em silêncio"
 msgid "A concrete plug: a thermal charge would shift it"
 msgstr ""
 
+msgid "A crew member is in the Clink (first floor, security wing): break them out"
+msgstr ""
+
 msgid "A display case alarm went off!"
 msgstr "O alarme de uma vitrine disparou!"
 
@@ -627,6 +630,9 @@ msgid "Along for the Ride"
 msgstr ""
 
 msgid "An untied guard raised the alarm!"
+msgstr ""
+
+msgid "Archivist"
 msgstr ""
 
 msgid "Are you looking for anything in particular? Besides the exits?"
@@ -955,6 +961,9 @@ msgstr ""
 msgid "Chat with the %s"
 msgstr ""
 
+msgid "CheckpointGuard"
+msgstr ""
+
 msgid "Chip plates"
 msgstr "Placas de fichas"
 
@@ -1097,6 +1106,24 @@ msgid "Culvert"
 msgstr ""
 
 msgid "Curator"
+msgstr ""
+
+msgid "Customer1"
+msgstr ""
+
+msgid "Customer2"
+msgstr ""
+
+msgid "Customer3"
+msgstr ""
+
+msgid "Customer4"
+msgstr ""
+
+msgid "Customer5"
+msgstr ""
+
+msgid "Customer6"
 msgstr ""
 
 msgid "Cut the cage's padlock"
@@ -1447,9 +1474,6 @@ msgstr ""
 msgid "Firing…"
 msgstr ""
 
-msgid "First National Bank: Head Office"
-msgstr ""
-
 msgid "First Score"
 msgstr "Primeiro golpe"
 
@@ -1706,6 +1730,48 @@ msgstr ""
 msgid "Guard"
 msgstr "Guarda"
 
+msgid "GuardBay"
+msgstr ""
+
+msgid "GuardBooth"
+msgstr ""
+
+msgid "GuardDeposit"
+msgstr ""
+
+msgid "GuardDesk"
+msgstr ""
+
+msgid "GuardExec"
+msgstr ""
+
+msgid "GuardFront"
+msgstr ""
+
+msgid "GuardHall"
+msgstr ""
+
+msgid "GuardHall2"
+msgstr ""
+
+msgid "GuardLane"
+msgstr ""
+
+msgid "GuardOperator"
+msgstr ""
+
+msgid "GuardRotunda"
+msgstr ""
+
+msgid "GuardRover"
+msgstr ""
+
+msgid "GuardTea"
+msgstr ""
+
+msgid "GuardWing"
+msgstr ""
+
 msgid "Guest"
 msgstr ""
 
@@ -1805,6 +1871,9 @@ msgid "Have you seen the guard's hat? Very official."
 msgstr ""
 
 msgid "Have you tried the free pens?"
+msgstr ""
+
+msgid "He carries a key"
 msgstr ""
 
 msgid "He was right about the soup."
@@ -2342,6 +2411,9 @@ msgstr ""
 msgid "Loading dock"
 msgstr ""
 
+msgid "LoanOfficer"
+msgstr ""
+
 msgid "Locked: it opens from the other side"
 msgstr ""
 
@@ -2414,6 +2486,9 @@ msgstr "SERVIÇO PRINCIPAL: %s, %s"
 
 msgid "Made Man"
 msgstr "Homem de respeito"
+
+msgid "MailClerk"
+msgstr ""
 
 msgid "Maintenance says the power's been flickering all week."
 msgstr ""
@@ -2609,6 +2684,12 @@ msgid "New guy asked where the panic button is."
 msgstr ""
 
 msgid "Next customer, please!"
+msgstr ""
+
+msgid "NightGuardA"
+msgstr ""
+
+msgid "NightGuardB"
 msgstr ""
 
 msgid "No One Left Behind"
@@ -2960,6 +3041,9 @@ msgstr "Liso"
 msgid "Planning, punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
 msgstr ""
 
+msgid "PlantEngineer"
+msgstr ""
+
 msgid "Play"
 msgstr "Jogar"
 
@@ -3018,6 +3102,9 @@ msgstr ""
 
 msgid "Practice Warehouse"
 msgstr "Galpão de treino"
+
+msgid "President"
+msgstr ""
 
 msgid "Press a key… (Esc cancels)"
 msgstr "Aperte uma tecla… (Esc cancela)"
@@ -3283,6 +3370,9 @@ msgid "SculptureLasers"
 msgstr ""
 
 msgid "Seascape"
+msgstr ""
+
+msgid "Secretary"
 msgstr ""
 
 msgid "Secure 2 loot bags in the van yourself."
@@ -3574,6 +3664,9 @@ msgstr "Idioma do sistema"
 msgid "TAPES TAKEN"
 msgstr ""
 
+msgid "THE CLINK"
+msgstr ""
+
 msgid "THE FOUNDER"
 msgstr ""
 
@@ -3595,6 +3688,9 @@ msgstr "O PLANO\n1. gazuas → escritório\n2. notebook → painel das câmeras\
 #, c-format
 msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
 msgstr "A POLÍCIA ESTÁ INVADINDO O PRÉDIO!  %d s"
+
+msgid "THE PROSPEROUS &\nUNASSAILABLE BANK"
+msgstr ""
 
 msgid "THE STAR"
 msgstr "A ESTRELA"
@@ -3813,6 +3909,9 @@ msgstr ""
 msgid "The Prosperous & Unassailable Bank"
 msgstr ""
 
+msgid "The Prosperous & Unassailable Bank: Head Office"
+msgstr ""
+
 msgid "The Star"
 msgstr "A Estrela"
 
@@ -3837,6 +3936,9 @@ msgid "The batch-tagged drum"
 msgstr ""
 
 msgid "The bond plate"
+msgstr ""
+
+msgid "The branch manager pressed the panic button under his desk!"
 msgstr ""
 
 msgid "The building is surrounded!"
@@ -4373,6 +4475,9 @@ msgstr "Visuais de ferramentas"
 msgid "Total: $%s   ·   +%d XP"
 msgstr "Total: $%s   ·   +%d XP"
 
+msgid "Trader"
+msgstr ""
+
 msgid "Training heist"
 msgstr "Assalto de treino"
 
@@ -4575,6 +4680,9 @@ msgstr ""
 #, c-format
 msgid "Vault: %s"
 msgstr "Cofre: %s"
+
+msgid "VaultClerk"
+msgstr ""
 
 msgid "Vending"
 msgstr ""
@@ -4806,6 +4914,9 @@ msgstr ""
 msgid "You're coming with me."
 msgstr "Você vem comigo."
 
+msgid "You're in the Clink! Wait for the crew: the door's off the east corridor, the window's on Staff Court's balcony"
+msgstr ""
+
 msgid "You're not from round here, are you? I know everyone."
 msgstr ""
 
@@ -4900,6 +5011,12 @@ msgstr ""
 msgid "a staff badge"
 msgstr ""
 
+msgid "archivist"
+msgstr ""
+
+msgid "barista"
+msgstr ""
+
 msgid "basement pump room"
 msgstr ""
 
@@ -4910,6 +5027,9 @@ msgid "behind the teller counter"
 msgstr "atrás do balcão do caixa"
 
 msgid "boathouse loft"
+msgstr ""
+
+msgid "branch manager"
 msgstr ""
 
 msgid "busted"
@@ -4945,7 +5065,13 @@ msgstr ""
 msgid "curator's office"
 msgstr ""
 
+msgid "customer"
+msgstr ""
+
 msgid "day gate"
+msgstr ""
+
+msgid "day gate or the vault door"
 msgstr ""
 
 msgid "dock door"
@@ -5021,9 +5147,15 @@ msgstr ""
 msgid "left behind"
 msgstr "deixado para trás"
 
+msgid "loan officer"
+msgstr ""
+
 #, c-format
 msgid "loot ($%s)"
 msgstr "saque ($%s)"
+
+msgid "mail clerk"
+msgstr ""
 
 msgid "manager"
 msgstr "gerente"
@@ -5082,6 +5214,12 @@ msgstr ""
 msgid "pit boss"
 msgstr "chefe de salão"
 
+msgid "plant engineer"
+msgstr ""
+
+msgid "president"
+msgstr ""
+
 #, c-format
 msgid "rank %d · %s"
 msgstr "nível %d · %s"
@@ -5110,6 +5248,9 @@ msgstr ""
 msgid "sculpture hall"
 msgstr ""
 
+msgid "secretary"
+msgstr ""
+
 msgid "side door"
 msgstr ""
 
@@ -5136,6 +5277,9 @@ msgid "teller"
 msgstr "caixa"
 
 msgid "teller gate"
+msgstr ""
+
+msgid "the Clink"
 msgstr ""
 
 msgid "the archives"
@@ -5238,6 +5382,9 @@ msgstr "amarrado"
 msgid "tied up"
 msgstr ""
 
+msgid "trader"
+msgstr ""
+
 msgid "truck"
 msgstr "caminhão"
 
@@ -5246,6 +5393,9 @@ msgstr ""
 
 msgid "vault"
 msgstr "cofre"
+
+msgid "vault clerk"
+msgstr ""
 
 msgid "vault door"
 msgstr ""

@@ -459,6 +459,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append_array(_guard_catch.banner_lines(peer))  # a teammate is being cuffed
 	if engine_left > 0.0 and is_active():
 		out.append(tr("The driver panicked and flooded the engine! The van can leave in %d s") % ceili(engine_left))
+	if level != null and is_instance_valid(level) and level.has_method("banner_lines"):
+		out.append_array(level.banner_lines(peer))  # a level's own (the Grand Bank's Clink)
 	return out
 
 
@@ -2160,7 +2162,19 @@ func _build_shared() -> void:
 	_brief_board.outline_size = 8
 	_brief_board.position = Vector3(-1.26, 1.75, 10.6)
 	_brief_board.rotation.y = deg_to_rad(-90)  # readable from the west side, where the rack is
+	_brief_board.double_sided = false  # from the street (east) no mirrored text: a plain backing
 	add_child(_brief_board)
+	var backing := MeshInstance3D.new()
+	backing.name = "BriefBacking"
+	var backing_mesh := BoxMesh.new()
+	backing_mesh.size = Vector3(0.04, 1.6, 5.0)
+	var backing_mat := StandardMaterial3D.new()
+	backing_mat.albedo_color = Color(0.16, 0.18, 0.22)
+	backing_mesh.material = backing_mat
+	backing.mesh = backing_mesh
+	backing.position = Vector3(-1.23, 2.0, 10.6)  # on the van's side, just behind the text
+	backing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(backing)
 
 	# The job board, on the van's side next to the brief: the host picks the target.
 	_job_board = Area3D.new()

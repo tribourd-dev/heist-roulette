@@ -217,13 +217,73 @@ func _ready() -> void:
 	_pick_temperament()
 	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness", ".:surrendered",
 		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored", ".:look_yaw", ".:tumbled"])
+	net_seen_ms = Time.get_ticks_msec()
 	sync.synchronized.connect(func() -> void:
+		net_seen_ms = Time.get_ticks_msec()
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
 
 
+# --- Sleep, leaving and relevance (the Grand Bank, #353) ------------------------------------
+# Far from every player a calm civilian sleeps: stands where they are and
+# thinks about nothing until a player comes near (GBDistricts). One who
+# `evacuates` runs for `exit_point` when the alarm goes and is gone once there
+# (released); leave() walks them out at closing time the same way. A client
+# that stops hearing about them hides them (is_stale).
+
+## A client hides a civilian it has heard nothing about for this long (ms).
+const STALE_MS := 1000
+## How close to the exit counts as gone.
+const EXIT_RANGE := 1.5
+## Host: asleep (GBDistricts.step_host).
+var sleeping := false
+## Set by the level: where they leave by (INF: they don't). `evacuates`: they
+## run for it in the alarm, instead of cowering.
+var exit_point := Vector3.INF
+var evacuates := false
+## Host: walking out (closing time).
+var leaving := false
+## Every peer: when their state last arrived (or was made, on the host).
+var net_seen_ms := 0
+
+
+## Host: nothing on their mind, so they may sleep.
+func can_sleep() -> bool:
+	return cstate == CState.IDLE and witness <= 0.0 and chat_left <= 0.0 and _curious_point == null \
+		and not leaving and not inert and heist != null and not heist.is_alarm()
+
+
+func set_sleeping(on: bool) -> void:
+	sleeping = on and can_sleep()
+	if sleeping:
+		velocity = Vector3.ZERO
+
+
+## Host: closing time: walk out by the exit.
+func leave() -> void:
+	if exit_point != Vector3.INF and cstate in [CState.IDLE, CState.WITNESS]:
+		leaving = true
+		sleeping = false
+
+
+## Host: towards the exit at `speed`; there, gone (released).
+func _step_leave(delta: float, speed: float) -> void:
+	if Vector2(global_position.x - exit_point.x, global_position.z - exit_point.z).length() < EXIT_RANGE:
+		leaving = false
+		release()
+		return
+	_move_to(exit_point, speed, delta)
+
+
+## Every peer: a client that hasn't heard about them lately (out of relevance).
+func is_stale() -> bool:
+	return not multiplayer.is_server() and Time.get_ticks_msec() - net_seen_ms > STALE_MS
+
+
 ## Back home, calm, nobody holding them.
 func reset() -> void:
+	sleeping = false
+	leaving = false
 	position = _home
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -480,6 +540,10 @@ func _let_go() -> void:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active() or cstate == CState.RELEASED:
 		return
+	if sleeping:
+		if can_sleep():
+			return  # nobody near: nothing to see or do (#353)
+		sleeping = false
 	var seen := _seen_acting_player()
 	_body_seen = seen == 0 and _sees_body()
 	_think(delta, seen)
@@ -514,6 +578,11 @@ func _think(delta: float, seen: int) -> void:
 		Storey.settle(self, delta)
 		if cstate == CState.TIED and not inert:
 			_step_sneak_call(delta)
+		return
+	if heist.is_alarm() and evacuates and exit_point != Vector3.INF:
+		cstate = CState.RUN  # out to the street, then gone (the Grand Bank, #353)
+		witness = 0.0
+		_step_leave(delta, RUN_SPEED)
 		return
 	if heist.is_alarm():
 		if cstate != CState.PANIC:
@@ -555,6 +624,10 @@ func _think(delta: float, seen: int) -> void:
 			if _curious_point != null:
 				activity = ""
 				_step_curious(delta)
+				return
+			if leaving:
+				activity = ""
+				_step_leave(delta, walk_speed_for(temperament))  # closing time
 				return
 			_wander(delta)
 		CState.RUN:
@@ -686,7 +759,7 @@ static func pose_for(state: int, is_surrendered: bool, what: String, calling: bo
 
 ## Host: free to stop for a chat (calm, standing about, nothing on their mind).
 func can_chat() -> bool:
-	return cstate == CState.IDLE and not inert and _pause > 0.0 and _curious_point == null 		and chat_left <= 0.0 and heist != null and not heist.is_alarm()
+	return cstate == CState.IDLE and not inert and not sleeping and _pause > 0.0 and _curious_point == null 		and chat_left <= 0.0 and heist != null and not heist.is_alarm()
 
 
 ## Host: chat for `seconds`, facing `face` (the other person).
@@ -955,12 +1028,13 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		net_position = position
 		net_yaw = rotation.y
+		net_seen_ms = Time.get_ticks_msec()
 	else:
 		var s := _interp.sample(Time.get_ticks_msec())
 		if not s.is_empty():
 			position = s.pos
 			rotation.y = s.yaw
-	visible = cstate != CState.RELEASED
+	visible = cstate != CState.RELEASED and not is_stale()
 	collision_layer = 0 if cstate == CState.RELEASED else 2
 	# Going down (out cold or tumbling, #335): a short sideways flop first.
 	var down := tumbled or (cstate == CState.OUT and not surrendered)

@@ -339,6 +339,25 @@ func track_moving(node: Node3D) -> void:
 			_moving.append([c, node, (c as VisualInstance3D).layers, true])
 
 
+## An NPC's cartoon body is hidden whole by where `npc` stands (its `visible`,
+## nobody else's: toggling the render layers of a rigged body that a torch
+## lights crashed the renderer at exit, Godot 4.7.2). Its label and capsule
+## stay as they are; its torch is gameplay's.
+func track_npc(npc: Node3D, body: Node3D) -> void:
+	npc.set_meta("gb_moving", true)
+	_moving.append([body, npc, -1, true])
+	# Each body is ~19 small meshes. Indoors the roof's shadow already covers
+	# them, so they cast none from the sun, and past NPC_DRAW_RANGE they aren't drawn.
+	for c in body.find_children("*", "GeometryInstance3D", true, false):
+		var g := c as GeometryInstance3D
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.visibility_range_end = NPC_DRAW_RANGE
+
+
+## How far an NPC's body is drawn (m): the hall's length and a bit.
+const NPC_DRAW_RANGE := 30.0
+
+
 ## What's switched off to hide it: a mesh's render layers; a fixed light is
 ## switched off (render layers don't hide a light).
 static func _mask_of(v: VisualInstance3D) -> int:
@@ -388,13 +407,37 @@ func update_for(cam_pos: Vector3) -> void:
 			continue
 		var at := area_of(n.position if n.get_parent() == get_parent() else _to_level(n.global_position), mirrored)
 		_apply(e, at == "" or _visible_now.has(at))
+	_torch_shadows(cam_pos)
+
+
+## Only the TORCH_SHADOWS guards nearest the camera (within TORCH_SHADOW_RANGE)
+## light with shadows: each shadowed torch redraws everything round it.
+const TORCH_SHADOWS := 2
+const TORCH_SHADOW_RANGE := 16.0
+
+
+func _torch_shadows(cam_pos: Vector3) -> void:
+	var gs: Array = heist.get_guards() if heist != null and heist.has_method("get_guards") else []
+	var near: Array = []
+	for g in gs:
+		if is_instance_valid(g) and g.has_method("set_torch_shadow"):
+			var d: float = _to_level(g.global_position).distance_to(cam_pos)
+			if d <= TORCH_SHADOW_RANGE:
+				near.append([d, g])
+			else:
+				g.set_torch_shadow(false)
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for i in near.size():
+		near[i][1].set_torch_shadow(i < TORCH_SHADOWS)
 
 
 func _apply(e: Array, show: bool) -> void:
 	if show == e[3] or not is_instance_valid(e[0]):
 		return
 	e[3] = show
-	if e[0] is Light3D:
+	if int(e[2]) == -1:
+		(e[0] as Node3D).visible = show  # an NPC's body (track_npc)
+	elif e[0] is Light3D:
 		(e[0] as Light3D).visible = show
 	else:
 		(e[0] as VisualInstance3D).layers = e[2] if show else 0
@@ -439,6 +482,11 @@ var awake_count := 0
 var asleep_count := 0
 
 
+## The stuck soak (docs/TESTING.md) keeps every NPC awake, so every patrol walks
+## its real path: the environment variable HR_GB_AWAKE=1.
+static var all_awake := OS.get_environment("HR_GB_AWAKE") == "1"
+
+
 ## Host: one tick of the bookkeeping. Tests call it with their own players.
 func step_host(players: Array) -> void:
 	player_areas.clear()
@@ -461,7 +509,7 @@ func step_host(players: Array) -> void:
 		if not is_instance_valid(n):
 			continue
 		var a := area_of(_to_level(n.global_position), mirrored)
-		var sleep := not awake_set.has(a) and not players.is_empty()
+		var sleep := not awake_set.has(a) and not players.is_empty() and not all_awake
 		n.set_sleeping(sleep)
 		if n.get("sleeping") == true:
 			asleep_count += 1

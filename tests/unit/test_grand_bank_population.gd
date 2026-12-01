@@ -1,0 +1,387 @@
+extends GutTest
+## Grand Bank stage 3 (#353): the people (GBPopulation). The budget on every
+## seed 0-20, crew-size scaling, sleep on rails (a sleeping NPC wakes within a
+## tick of a player entering the next district), network relevance, closing
+## time, evacuation, the police entries, what's restricted, and each of stage
+## 2's social answers with its real NPC.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const B1 := -3.7
+const B2 := -7.4
+const ONE := 3.7
+
+var heist
+var lvl: GrandBankLevel
+var me: Node3D
+
+
+func before_all() -> void:
+	heist = HeistScript.new()
+	add_child(heist)
+	var players := Node3D.new()
+	add_child(players)
+	heist.players_root = players
+	me = Node3D.new()
+	me.name = str(multiplayer.get_unique_id())
+	players.add_child(me)
+	heist._swap_level("grand_bank")
+	lvl = heist.level
+	await wait_physics_frames(30)  # the navmesh, for the rails
+
+
+func after_all() -> void:
+	var players: Node = heist.players_root
+	remove_child(heist)
+	heist.free()
+	players.free()
+	await wait_physics_frames(2)
+
+
+func before_each() -> void:
+	heist.reset_state()
+	me.global_position = Vector3(40, 0, 40)
+	heist.start_heist()
+	heist.unmasked_ids = PackedInt32Array()
+	for t in heist.get_tools():
+		t.carried_by = 0
+
+
+func _id() -> int:
+	return me.name.to_int()
+
+
+func _guard(n: String) -> Node3D:
+	for g in lvl.guards:
+		if g.name == n:
+			return g
+	return null
+
+
+func _civ(n: String) -> Civilian:
+	for c in lvl.civilians:
+		if c.name == n:
+			return c
+	return null
+
+
+# --- The budget ------------------------------------------------------------------------------
+
+func test_the_budget_holds_on_every_seed() -> void:
+	var probe := GrandBankLevel.new()
+	for s in range(0, 21):
+		probe.built_seed = s
+		for tier in ["easy", "normal", "hard"]:
+			for crew in range(1, 5):
+				for closed in [false, true]:
+					var n := GBPopulation.planned_count(probe, tier, crew, closed)
+					assert_true(n <= GBPopulation.budget(tier), "seed %d %s crew %d closed %s: %d on duty" % [s, tier, crew, closed, n])
+	probe.free()
+
+
+func test_the_built_level_matches_the_plan() -> void:
+	var pop := lvl.population
+	pop.apply_crew(4)
+	assert_eq(pop.on_duty_count(), GBPopulation.planned_count(lvl, "normal", 4), "seed 0, Normal, four players")
+	assert_eq(pop.on_duty_count(), 30, "the budget, exactly")
+	assert_eq(lvl.cameras.size(), 14, "the spec's cameras")
+
+
+func test_fewer_players_fewer_guards() -> void:
+	var pop := lvl.population
+	pop.apply_crew(3)
+	assert_true(_guard("GuardLane").off_duty, "three players: the lane guard stays home")
+	assert_false(_guard("GuardBay").off_duty)
+	heist.reset_state()
+	heist.start_heist()
+	pop.apply_crew(1)
+	for n in ["GuardBay", "GuardExec", "GuardLane"]:
+		assert_true(_guard(n).off_duty, "solo: %s stays home" % n)
+	var on := 0
+	for g in lvl.guards:
+		if not g.off_duty:
+			on += 1
+	assert_eq(on, 10, "solo is ten guards")
+	assert_true(_guard("GuardLane").is_out(), "off duty is out of every rule")
+
+
+func test_night_guards_wait_for_closing_time() -> void:
+	var a := _guard("NightGuardA")
+	assert_true(a.off_duty, "not on shift yet")
+	assert_lt(a.global_position.y, -20.0, "parked out of the way")
+	lvl.population.closing_time()
+	assert_false(a.off_duty, "on at closing time")
+	assert_gt(a.global_position.y, -1.0)
+	assert_true(_civ("Customer1").leaving, "customers walk out")
+	assert_lte(lvl.population.on_duty_count() - 6, GBPopulation.BUDGET, "with the customers gone, within budget")
+
+
+func test_every_route_is_walkable() -> void:
+	# Each leg of every patrol and wander: the navmesh reaches its end, it
+	# passes no shut gate (the staff doors open for staff), and its points are
+	# far enough apart to reach one at a time (two 1 m apart flip-flopped a
+	# guard on the spot for ten minutes in the first soak).
+	var map: RID = lvl.get_world_3d().navigation_map
+	var staff_doors := ["teller_gate_w", "teller_gate_e", "staff_hall_sec", "staff_sdr_sec", "staff_mez_trd",
+		"staff_mez_mgr", "staff_mez_brk", "staff_mez_eco", "day_gate"]
+	var legs: Array = []
+	for g in lvl.guards:
+		legs.append([g.name, g.waypoints])
+	for c in lvl.civilians:
+		legs.append([c.name, c.wander])
+	for e in legs:
+		var w: Array = e[1]
+		for i in w.size():
+			var a: Vector3 = w[i]
+			var b: Vector3 = w[(i + 1) % w.size()]
+			if w.size() > 1:
+				assert_true(Vector2(a.x - b.x, a.z - b.z).length() >= 1.5 or not Storey.same(a, b), "%s %d: points 1.5 m apart" % [e[0], i])
+			var path := NavigationServer3D.map_get_path(map, a, b, true)
+			assert_false(path.is_empty(), "%s %d: a path" % [e[0], i])
+			if path.is_empty():
+				continue
+			assert_lt(path[path.size() - 1].distance_to(b), 1.0, "%s %d -> %d: reaches %s" % [e[0], i, (i + 1) % w.size(), b])
+			for k: String in lvl.obstacles:
+				var o: Node3D = lvl.obstacles[k]
+				if k in staff_doors or o.get("open") == true or not o is StaticBody3D or (o as StaticBody3D).collision_layer & 1 == 0:
+					continue
+				for p in path:
+					if p.distance_to(o.global_position) < 0.7 and absf(p.y - o.global_position.y) < 2.0:
+						fail_test("%s %d: through %s" % [e[0], i, k])
+						break
+
+
+# --- Sleep and relevance -----------------------------------------------------------------
+
+func test_a_sleeping_guard_wakes_within_a_tick() -> void:
+	var d := lvl.districts
+	var g := _guard("GuardDeposit")  # the safe-deposit hall, B1
+	me.global_position = Vector3(0, 0, -10)  # the grand hall: nowhere near
+	d.step_host([me])
+	assert_true(g.sleeping, "far from everyone: asleep on his rail")
+	var before: Vector3 = g.global_position
+	for i in 8:
+		g._physics_process(0.05)
+	assert_gt(g.global_position.distance_to(before), 0.3, "asleep, he still walks his rounds")
+	# Into the next district: the cellar stair's archives, next to the deposit hall.
+	me.global_position = Vector3(0, B1, -10)
+	d.step_host([me])
+	assert_false(g.sleeping, "a player next door: awake in one tick")
+
+
+func test_noise_wakes_a_sleeper() -> void:
+	var d := lvl.districts
+	var g := _guard("GuardDeposit")
+	me.global_position = Vector3(0, 0, -10)
+	d.step_host([me])
+	assert_true(g.sleeping)
+	g.investigate(g.global_position + Vector3(2, 0, 0))
+	assert_false(g.sleeping, "a noise wakes him")
+
+
+func test_a_suspicious_guard_never_sleeps() -> void:
+	var g := _guard("GuardDeposit")
+	g.suspicion = 0.4
+	g.set_sleeping(true)
+	assert_false(g.sleeping)
+	g.suspicion = 0.0
+
+
+func test_relevance_by_district() -> void:
+	var d := lvl.districts
+	me.global_position = Vector3(0, 0, -10)
+	d.step_host([me])
+	assert_true(d.relevant_to(_id(), _guard("GuardHall")), "the hall guard is news in the hall")
+	assert_false(d.relevant_to(_id(), _guard("GuardBooth")), "the vault's booth guard isn't")
+	assert_true(d.relevant_to(999, _guard("GuardBooth")), "a peer with no body hears everything")
+	assert_true(_guard("GuardHall").get_node("Sync") != null)
+
+
+# --- The social answers with their people ------------------------------------------------
+
+func test_the_branch_manager_opens_the_day_gate() -> void:
+	var m: Teller = lvl.population.manager
+	assert_not_null(m)
+	assert_gt(m.global_position.y, 3.0, "he starts in his office upstairs")
+	var gate: Node3D = lvl.obstacles["day_gate"]
+	m.escorted_by = _id()
+	m.global_position = Vector3(4, B1, -38.5)
+	me.global_position = Vector3(5, B1, -38.5)
+	for i in 140:
+		m._host_step(0.05)
+	assert_true(gate.open, "walked to the day gate, he opens it")
+	m.reset()
+
+
+func test_the_manager_follows_round_a_corner() -> void:
+	var m: Teller = lvl.population.manager
+	var door: Node3D = lvl.obstacles["staff_mez_mgr"]
+	door.open = true  # his office door, at (-6, -24)
+	m.escorted_by = _id()
+	m.global_position = Vector3(-6, ONE, -27)
+	me.global_position = Vector3(-6, ONE, -25.8)
+	# Out of his office and along the mezzanine, round the doorway's corner, at a walk.
+	var path: Array[Vector3] = [Vector3(-6, ONE, -25.8), Vector3(-6, ONE, -22.5), Vector3(-1, ONE, -22.5)]
+	for leg in path.size() - 1:
+		var a := path[leg]
+		var b := path[leg + 1]
+		var n := int(a.distance_to(b) / 0.1)
+		for i in n:
+			me.global_position = a.lerp(b, float(i + 1) / n)
+			m._host_step(0.05)
+			await wait_physics_frames(1)
+	for i in 20:
+		m._host_step(0.05)
+		await wait_physics_frames(1)
+	assert_eq(m.escorted_by, _id(), "round a corner he's still with you")
+	assert_gt(m.global_position.z, -24.0, "and out through the door after you")
+	m.reset()
+	door.reset()
+
+
+func test_staff_swing_a_door_open_and_it_swings_shut() -> void:
+	var door: Node3D = lvl.obstacles["staff_mez_brk"]
+	var t := _civ("Teller")
+	var was: Vector3 = t.global_position
+	t.global_position = door.global_position + Vector3(0, -1.2, 0.8)
+	lvl.population.step(0.2)
+	assert_true(door.open, "a member of staff walks through: it opens")
+	t.global_position = was
+	for i in 80:
+		door._physics_process(0.05)
+	assert_false(door.open, "and swings shut behind them")
+
+
+func test_badge_off_the_plant_engineer() -> void:
+	var c := _civ("PlantEngineer")
+	c.knock_out(10.0)
+	heist.get_takedowns()._frisk(_id(), "civ:" + c.name)
+	assert_true(lvl.keyring.has_key("badge"), "the man-trap's staff badge")
+	c.reset()
+
+
+func test_cage_key_off_the_vault_clerk() -> void:
+	var c := _civ("VaultClerk")
+	c.knock_out(10.0)
+	heist.get_takedowns()._frisk(_id(), "civ:" + c.name)
+	assert_true(lvl.keyring.has_key("clerk_key"))
+	c.reset()
+
+
+func test_frisk_the_checkpoint_guard_in_game() -> void:
+	var g := _guard("CheckpointGuard")
+	g.knock_out(20.0)
+	me.global_position = g.global_position + Vector3(0.8, 0, 0)
+	var offer: Dictionary = heist.get_takedowns().get_takedown("guard:" + g.name, _id())
+	assert_eq(offer.get("kind", ""), "frisk_guard", "out cold: 'Frisk him' is offered")
+	heist.get_takedowns()._frisk_guard(_id(), "guard:" + g.name)
+	assert_true(lvl.keyring.has_key("day_gate_key"))
+	assert_eq(heist.get_takedowns().get_takedown("guard:" + g.name, _id()).get("kind", ""), "", "once")
+	g.reset()
+	g.remove_meta("frisked_key")
+
+
+func test_the_held_up_booth_guard_holds_the_override() -> void:
+	var g := _guard("GuardBooth")
+	g.surrender(10.0)
+	lvl.population.step(0.2)
+	assert_true(lvl.man_trap.guard_override, "hands up, a hand on the override")
+	g.reset()
+	lvl.population.step(0.2)
+	assert_false(lvl.man_trap.guard_override)
+
+
+func test_the_operator_is_the_cameras_brain() -> void:
+	assert_true(lvl.cameras_watched())
+	var op := _guard("GuardOperator")
+	op.knock_out(10.0)
+	assert_false(lvl.cameras_watched(), "nobody at the monitors")
+	var cam = lvl.cameras[0]  # the teller line's, from (-11.5, 3, -1) at (0, 0, -18)
+	me.global_position = Vector3(-7.1, 0, -7.5)  # 8 m along its look
+	cam._t = 0.0
+	cam.suspicion = 1.0
+	cam.warning = 0.99
+	cam._physics_process(0.2)
+	assert_eq(cam.warning, 1.0, "it sees you: the warning is full")
+	assert_false(heist.is_alarm(), "but nobody calls it in")
+	op.reset()
+	cam._t = 0.0
+	cam._physics_process(0.2)
+	assert_true(heist.is_alarm(), "with the operator awake, it's an alarm")
+
+
+func test_guards_look_at_a_clock_after_winding() -> void:
+	var g := _guard("GuardHall")
+	var face: Label3D = lvl.clock.faces[0]  # over the hall
+	g.global_position = Vector3(face.global_position.x, 0, face.global_position.z + 6)
+	g.rotation = Vector3.ZERO  # facing north, at the clock
+	heist.heist_event.emit("clock_wound", {"by": _id()})
+	lvl.population.step(0.2)
+	assert_true(g.is_investigating(), "is that the time?")
+	g.reset()
+
+
+func test_the_president_carries_his_key() -> void:
+	var probe := GrandBankLevel.new()
+	var s := -1
+	for k in range(2, 200, 2):
+		probe.built_seed = k
+		if GBPopulation.president_in(probe, "hard") and GBLayers.LOCKS[probe.choice("vault_lock", GBLayers.LOCKS.size())] == "keys":
+			s = k
+			break
+	probe.free()
+	assert_gt(s, 0, "a Hard seed with the president in and a two-key night")
+	# Build that layout on Hard, aside from seed 0's.
+	var h = HeistScript.new()
+	h.difficulty = "hard"
+	h.layout_seed = s
+	remove_child(heist)
+	add_child(h)
+	var players := Node3D.new()
+	add_child(players)
+	h.players_root = players
+	var p := Node3D.new()
+	p.name = str(multiplayer.get_unique_id())
+	players.add_child(p)
+	h._swap_level("grand_bank")
+	var l: GrandBankLevel = h.level
+	h.start_heist()
+	assert_not_null(l.population.president, "the president is in")
+	assert_false(l.obstacles.has("key_president"), "no spare in his desk tonight")
+	l.population.president.knock_out(10.0)
+	h.get_takedowns()._frisk(p.name.to_int(), "civ:President")
+	assert_true(l.keyring.has_key("president_key"), "frisked: his vault key")
+	assert_lte(l.population.on_duty_count(), GBPopulation.BUDGET_HARD)
+	remove_child(h)
+	h.free()
+	players.free()
+	add_child(heist)
+	await wait_physics_frames(2)
+
+
+# --- The alarm -------------------------------------------------------------------------------
+
+func test_customers_evacuate_in_the_alarm() -> void:
+	var c := _civ("Customer3")
+	heist.raise_alarm("test")
+	c.global_position = lvl.population.EXIT + Vector3(0.5, 0, -0.5)
+	c._think(0.1, 0)
+	assert_true(c.is_released(), "out on the steps: gone")
+	var staff := _civ("VaultClerk")
+	staff._think(0.1, 0)
+	assert_eq(staff.cstate, Civilian.CState.PANIC, "staff below ground cower instead")
+
+
+func test_police_entries() -> void:
+	assert_eq(lvl.police_entries().size(), 5, "five on Normal")
+	for e in lvl.police_entries():
+		assert_gt(Vector2(e.x, e.z).distance_to(Vector2(0, 5.8)), 12.0, "well away from the van")
+
+
+func test_what_is_restricted() -> void:
+	assert_false(lvl.is_restricted(Vector3(0, 0, -10)), "the hall is public")
+	assert_true(lvl.is_restricted(Vector3(0, B2, -16)), "the vault isn't")
+	assert_true(lvl.is_restricted(Vector3(0, 0, -22)), "behind the counter isn't")
+	assert_false(lvl.is_restricted(Vector3(0, 0, 10)), "the street is anyone's")
+	lvl.clock.offset = BankClock.NIGHT
+	assert_true(lvl.is_restricted(Vector3(0, 0, -10)), "at night even the hall")
+	lvl.clock.reset()

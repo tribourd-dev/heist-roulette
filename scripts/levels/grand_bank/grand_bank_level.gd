@@ -1,6 +1,6 @@
 class_name GrandBankLevel
 extends Level
-## First National Bank: Head Office (level id "grand_bank"), the 15-minute bank
+## The Prosperous & Unassailable Bank: Head Office (level id "grand_bank"), the 15-minute bank
 ## with the vault deep within. Spec: docs/superpowers/specs/2026-12-01-grand-bank-design.md.
 ##
 ## STAGE 1, the shell and circulation (#351): every room and door gap (GBShell),
@@ -80,7 +80,7 @@ func level_id() -> String:
 
 
 func display_name() -> String:
-	return I18n.pack("First National Bank: Head Office")  # translated where shown
+	return I18n.pack("The Prosperous & Unassailable Bank: Head Office")  # translated where shown
 
 
 func brief() -> Array[String]:
@@ -112,12 +112,103 @@ func build_target() -> void:
 		var c := get_child(i)
 		if not c in bags:
 			GBLoot.cull(c, DRAW_RANGE)
+	population = GBPopulation.build(self)
+	_build_clink()
+	GBExtras.build(self)
 	districts = GBDistricts.new()
 	districts.name = "Districts"
 	districts.mirrored = mirrored
 	districts.heist = heist
 	districts.render = Arch.batching_enabled()  # a headless host draws nothing
 	add_child(districts, true)
+	# NPC sleep and network relevance (GBDistricts): guards and civilians.
+	for n in guards + civilians:
+		districts.sleepers.append(n)
+		districts.filter_syncs(n)
+
+
+## Stage 3's people (GBPopulation).
+var population: GBPopulation
+## Stage 3: the Clink (GBClink) and Pigeon Court's pigeons (GBPigeons).
+var clink: GBClink
+var pigeons: GBPigeons
+
+
+## The Clink's door off the east corridor (first floor): lockpicks, or forced
+## (loud); anyone inside pushes it open. Its window onto Staff Court's balcony is
+## GBWaysIn's (bolt cutters). Where the caught are taken: GBClink.
+const CLINK_DOOR := Vector3(16, 3.7, -28)
+
+
+func _build_clink() -> void:
+	var d := GBLayers._gb_door(self, "clink_door", "ClinkDoor", CLINK_DOOR, "z", 1.8, Vector3(1, 0, 0))
+	d.card_outside = false
+	d.lock_name = "the Clink"
+	clink = GBClink.new()
+	clink.name = "Clink"
+	clink.heist = heist
+	clink.lvl = self
+	add_child(clink, true)
+	var sign := Label3D.new()
+	sign.name = "ClinkSign"
+	sign.text = I18n.t("THE CLINK")
+	sign.font_size = 56
+	sign.outline_size = 10
+	sign.modulate = Color(0.9, 0.3, 0.25)
+	sign.double_sided = false
+	sign.position = _m(Vector3(15.9, 3.7 + 2.75, -28))
+	sign.rotation.y = deg_to_rad(90.0 if mirrored else -90.0)  # faces the corridor
+	add_child(sign, true)
+
+
+## Lines for the HUD banner (heist.banner_extras): the Clink's.
+func banner_lines(peer: int) -> PackedStringArray:
+	return clink.banner_lines(peer) if clink != null else PackedStringArray()
+
+
+## Hard's extra guards are in GBPopulation's roster.
+func extra_guard_route() -> Array[Vector3]:
+	return []
+
+
+## Where officers come in (spec section 4): the cafe's street door, the
+## reception's, the staff entrance, the dock, the mail door; on Hard the
+## helipad too. Just inside each.
+const POLICE_ENTRIES: Array[Vector3] = [Vector3(-19.5, 0, -3.5), Vector3(20, 0, -2.5), Vector3(25.5, 0, -18),
+	Vector3(17, 0, -45.5), Vector3(-25.5, 0, -30)]
+const HELIPAD_ENTRY := Vector3(14, 11.1, -38)
+
+
+func police_entries() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for p in POLICE_ENTRIES:
+		out.append(_m(p))
+	if Difficulty.of(heist) == "hard":
+		out.append(_m(HELIPAD_ENTRY))
+	return out
+
+
+## Rooms the public may be in while the bank is open: the halls, the cafe, the
+## ATM lobby, the loans hall, safe-deposit reception and its hall downstairs,
+## the mezzanine, the pavilion room and the private banking lounge. Everything
+## else is staff only; at night (BankClock's NIGHT) every room is.
+const PUBLIC_ROOMS := ["HAL", "CAF", "ATM", "LOA", "SDR", "SDH", "MEZ", "PAV", "PVT"]
+
+
+## Casing: is `point` somewhere the public doesn't go? By the room plan (and the clock).
+func is_restricted(point: Vector3) -> bool:
+	var k := Storey.of(point.y)
+	var code := GrandBankRooms.room_at(k, -point.x if mirrored else point.x, point.z)
+	if code == "OUT" or code == "":
+		return false
+	if clock != null and clock.phase() == BankClock.Phase.NIGHT:
+		return true
+	return not code in PUBLIC_ROOMS
+
+
+## Is anyone watching the cameras? (The operator: GBPopulation.)
+func cameras_watched() -> bool:
+	return population == null or population.cameras_watched()
 
 
 ## How far stage 2's obstacles and machines are drawn (m).
@@ -160,12 +251,13 @@ func pacing() -> Dictionary:
 	return PACING
 
 
-## Stage 2: only the objectives this half-populated map can complete (no
-## cameras, tapes, phones or crowds until stage 3; no office drawers, cases or
-## trucks at all).
+## The objectives this map can complete. Stage 3 adds the ones that need people,
+## cameras, tapes, the pay phone, teller drawers and the Clink; still none for
+## office drawers, cases or trucks.
 const OBJECTIVES: Array[String] = ["bag_runner", "ghost", "no_one_left", "quiet_entry", "tool_master", "packer", "big_score",
 	"safecracker", "card_shark", "alarm_raiser", "heavy_lifter", "loudmouth", "butterfingers", "smoke_show", "hands_full",
-	"getaway_driver", "trigger_happy"]
+	"getaway_driver", "trigger_happy", "panel_pro", "hostage_taker", "negotiator", "silent_pro", "line_cutter",
+	"crowd_control", "zapper", "pickpocket", "tape_thief", "drawer_thief", "jailbreak", "freed_hostage", "brawler"]
 
 
 func objective_ids() -> Array[String]:
@@ -179,18 +271,22 @@ func objective_ids() -> Array[String]:
 ## Every peer, on Play again (heist.reset_state): the machines that aren't
 ## obstacles start over.
 func reset_target() -> void:
-	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder]:
+	var manager: Node = population.manager if population != null else null
+	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 
 
 ## Host (Takedowns): `npc` was frisked by `by`: whatever key he carries goes on
-## the crew's keyring.
+## the crew's keyring (and the president's pocket empties: GBPopulation).
 func frisked(npc: Node3D, by: int) -> void:
 	var key := str(npc.get_meta("carries", ""))
 	if key != "" and keyring != null:
 		keyring.give(key, by)
 		heist.heist_event.emit("key_frisked", {"by": by, "key": key, "from": str(npc.name)})
+	npc.set_meta("frisked_key", true)
+	if population != null:
+		population.frisked(npc, by)
 
 
 ## One region per zone, all baked from a single parse of the colliders.
@@ -275,7 +371,7 @@ func _track_visibility() -> void:
 	moving.append_array(civilians)
 	moving.append_array(prop_items)
 	moving.append_array(props)
-	for n in [cart, keyholder]:
+	for n in [cart, keyholder, population.manager if population != null else null]:
 		if n != null:
 			moving.append(n)
 	for lift in [hoist, dumbwaiter]:
@@ -283,7 +379,11 @@ func _track_visibility() -> void:
 			moving.append(lift.get_node("Car"))  # the car goes up and down
 	for n in moving:
 		if is_instance_valid(n) and n is Node3D:
-			districts.track_moving(n)
+			var body = n.get("npc_body")
+			if body is Node3D:
+				districts.track_npc(n, body)  # a cartoon body: hidden whole (see track_npc)
+			else:
+				districts.track_moving(n)
 	districts.track_static(self)
 
 

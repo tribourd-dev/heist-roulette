@@ -15,6 +15,8 @@
 #      punches a client twice: the client staggers, is knocked out, gets up, and
 #      sees both on its own screen.
 # Logs go to .smoke/session/. Exits 0 on pass, 1 on fail.
+# HR_SESSION_LEVEL=ID runs A-D and F on that target (e.g. grand_bank, #353); E
+# is the bank's skill-beats scenario and runs only on the bank.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 GODOT_BIN="$(godot_bin)" || exit 1
@@ -26,6 +28,7 @@ mkdir -p "$out"
 failed=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; failed=1; }
+LVL=(); [[ -n "${HR_SESSION_LEVEL:-}" ]] && LVL=(--level="$HR_SESSION_LEVEL")
 port="$(check_port 1)"  # this checkout's own port, so parallel worktrees don't clash
 run() {  # run LOG ARGS... (each instance quits itself; timeout is a safety net)
 	local log="$1"; shift
@@ -35,7 +38,7 @@ client_id() { grep -oE 'Connected! My id: [0-9]+' "$1" | head -n 1 | grep -oE '[
 no_errors() { ! grep -qE "SCRIPT ERROR|Parse Error" "$@"; }
 
 # --- A. Spectator ------------------------------------------------------------------
-run "$out/a_host.log" --host --start-heist --saboteur=none --log --quit-after=10 &
+run "$out/a_host.log" --host "${LVL[@]}" --start-heist --saboteur=none --log --quit-after=10 &
 host_pid=$!
 sleep 2
 run "$out/a_client.log" --join --log --quit-after=7
@@ -59,7 +62,7 @@ fi
 no_errors "$out/a_host.log" "$out/a_client.log" && pass "A: no script errors" || fail "A: script errors"
 
 # --- B. Client drop mid-heist ---------------------------------------------------------
-run "$out/b_host.log" --host --start-heist-in=4 --log --quit-after=14 &
+run "$out/b_host.log" --host "${LVL[@]}" --start-heist-in=4 --log --quit-after=14 &
 host_pid=$!
 sleep 1.5
 run "$out/b_c1.log" --join --start-at=20,12 --log --quit-after=12 &
@@ -91,7 +94,7 @@ fi
 no_errors "$out/b_host.log" "$out/b_c1.log" "$out/b_c2.log" && pass "B: no script errors" || fail "B: script errors"
 
 # --- C. Play again on a fresh layout ----------------------------------------------------
-run "$out/c_host.log" --host --start-heist-in=3 --restart-after=7 --saboteur=none --log --quit-after=22 &
+run "$out/c_host.log" --host "${LVL[@]}" --start-heist-in=3 --restart-after=7 --saboteur=none --log --quit-after=22 &
 host_pid=$!
 sleep 1.5
 run "$out/c_client.log" --join --start-at=25,12 --log --quit-after=19
@@ -111,7 +114,7 @@ fi
 no_errors "$out/c_host.log" "$out/c_client.log" && pass "C: no script errors" || fail "C: script errors"
 
 # --- D. Ping reaches everyone ------------------------------------------------------------
-run "$out/d_host.log" --host --start-heist-in=4 --saboteur=none --quit-after=14 &
+run "$out/d_host.log" --host "${LVL[@]}" --start-heist-in=4 --saboteur=none --quit-after=14 &
 host_pid=$!
 sleep 1.5
 run "$out/d_c1.log" --join --start-at=-2,2.5 --dev-ping-after=2 --quit-after=12 &
@@ -152,7 +155,7 @@ no_errors "$out/e_host.log" "$out/e_client.log" && pass "E: no script errors" ||
 
 # --- F. The host punches a client, under lag ----------------------------------------------
 port=$((port + 1))  # its own port, whatever an earlier section left behind
-run "$out/f_host.log" --host --start-heist-in=3 --saboteur=none --net-delay=150 --dev-punch-after=1 --quit-after=17 &
+run "$out/f_host.log" --host "${LVL[@]}" --start-heist-in=3 --saboteur=none --net-delay=150 --dev-punch-after=1 --quit-after=17 &
 host_pid=$!
 sleep 1.5
 run "$out/f_client.log" --join --start-at=-3,2.0 --net-delay=150 --quit-after=15

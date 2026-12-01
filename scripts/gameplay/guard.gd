@@ -268,11 +268,139 @@ func _ready() -> void:
 				c.visible = false  # the capsule, cap and police band
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy", ".:curious"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy", ".:curious", ".:off_duty"])
 	# Guards exist before anyone connects, so decide host/client per update, not here.
+	net_seen_ms = Time.get_ticks_msec()
 	sync.synchronized.connect(func() -> void:
+		net_seen_ms = Time.get_ticks_msec()
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
+
+
+# --- Sleep, duty and relevance (the Grand Bank, #353) --------------------------------------
+# A guard far from every player sleeps on his rail (GBDistricts decides): he
+# walks his patrol's navmesh path 4 times a second, with no navigation agent and
+# no sight checks, and wakes the moment a player comes into the next district,
+# a noise reaches him or anything at all is on his mind. Off duty (crew-size
+# scaling, a night guard before closing time), he's out of the game: parked
+# under the map, hidden, skipped by every rule (is_out). A client that stops
+# hearing about him (network relevance) hides him instead of showing a frozen
+# guard (is_stale): what the HUD shows is only ever what he knows now.
+
+## Seconds between a sleeping guard's steps along his rail.
+const SLEEP_TICK := 0.25
+## A client hides a guard it has heard nothing about for this long (ms).
+const STALE_MS := 1000
+## Host: asleep on his rail (GBDistricts.step_host).
+var sleeping := false
+## Synced: off duty (sent home by crew size, or not on shift yet).
+var off_duty := false
+## Set by the level: a night guard, off duty until closing time.
+var reserve := false
+## Every peer: when this guard's state last arrived (or was made, on the host).
+var net_seen_ms := 0
+var _rail := PackedVector3Array()
+var _rail_wp := PackedInt32Array()
+var _rail_i := 0
+var _sleep_t := 0.0
+
+
+## Host: nothing on his mind, so he may sleep.
+func can_sleep() -> bool:
+	return not police and not on_rail and not alerted and not is_out() and not dizzy and holding() == 0 \
+		and suspicion <= 0.05 and warning <= 0.0 and _investigate_point == null and not searching \
+		and chat_left <= 0.0 and _body_seen_at == null and not _body_warned and _body_sus <= 0.05 \
+		and cover_left <= 0.0 and waypoints.size() >= 2
+
+
+## Host: asleep on his rail, or awake. Waking, he heads for the waypoint the
+## rail was taking him to.
+func set_sleeping(on: bool) -> void:
+	on = on and can_sleep()
+	if on == sleeping:
+		return
+	sleeping = on
+	if on:
+		_build_rail()
+		_rail_i = _nearest_rail_point()
+		_sleep_t = 0.0
+		velocity = Vector3.ZERO
+	else:
+		if _rail_i < _rail_wp.size():
+			_wp = _rail_wp[_rail_i]
+		_stuck_for = 0.0
+
+
+## The patrol as the navmesh's own path between waypoints, built once.
+func _build_rail() -> void:
+	if not _rail.is_empty() or not is_inside_tree():
+		return
+	var map := get_world_3d().navigation_map
+	var n := waypoints.size()
+	for i in n:
+		var a := waypoints[i]
+		var b := waypoints[(i + 1) % n]
+		var path := NavigationServer3D.map_get_path(map, a, b, true) if NavigationServer3D.map_get_iteration_id(map) > 0 else PackedVector3Array()
+		if path.size() < 2:
+			path = PackedVector3Array([a, b])
+		for j in path.size() - 1:  # the next leg starts where this one ends
+			_rail.append(path[j])
+			_rail_wp.append((i + 1) % n)
+
+
+func _nearest_rail_point() -> int:
+	var best := 0
+	for i in _rail.size():
+		if _rail[i].distance_squared_to(global_position) < _rail[best].distance_squared_to(global_position):
+			best = i
+	return best
+
+
+## Host: a sleeping step: along the rail at a walk, SLEEP_TICK at a time.
+func _step_sleep(delta: float) -> void:
+	_sleep_t += delta
+	if _sleep_t < SLEEP_TICK or _rail.size() < 2:
+		return
+	var step := WALK_SPEED * _sleep_t
+	_sleep_t = 0.0
+	velocity = Vector3.ZERO
+	var hops := _rail.size() + 1
+	while step > 0.0 and hops > 0:
+		hops -= 1
+		var nxt := (_rail_i + 1) % _rail.size()
+		var to := _rail[nxt] - global_position
+		var d := to.length()
+		if d > 0.01:
+			rotation.y = atan2(-to.x, -to.z)
+		if d <= step:
+			global_position = _rail[nxt]
+			_rail_i = nxt
+			step -= d
+		else:
+			global_position += to / d * step
+			step = 0.0
+
+
+## Host: sent home (crew size) or not on shift yet: out of the game.
+func retire() -> void:
+	off_duty = true
+	sleeping = false
+	end_chat()
+	velocity = Vector3.ZERO
+	position = Vector3(_home.x, -40.0, _home.z)
+
+
+## Host: on shift at `at` (a night guard at closing time), patrolling from there.
+func report_for_duty(at: Vector3) -> void:
+	off_duty = false
+	position = at
+	velocity = Vector3.ZERO
+	_wp = 0
+
+
+## Every peer: a client that hasn't heard about him lately (out of relevance).
+func is_stale() -> bool:
+	return not multiplayer.is_server() and Time.get_ticks_msec() - net_seen_ms > STALE_MS
 
 
 const INVESTIGATE_SPEED := 3.0
@@ -333,6 +461,11 @@ func reset() -> void:
 	searching = false
 	_hunt_point = null
 	end_chat()
+	sleeping = false
+	_rail_i = 0
+	off_duty = false
+	if reserve:
+		retire()  # a night guard: not on shift until closing time
 
 
 ## Host: go and check out a noise at `point`. Only while the heist is quiet
@@ -344,6 +477,7 @@ func investigate(point: Vector3) -> void:
 	# four times a second; re-aiming each time would home in on the player).
 	if _investigate_point != null and (_investigate_point as Vector3).distance_to(point) < REAIM_DISTANCE:
 		return
+	set_sleeping(false)  # a noise wakes him
 	_investigate_point = _snap(point)
 	_investigate_left = INVESTIGATE_LOOK_TIME
 	_walk_left = WALK_GIVE_UP
@@ -356,9 +490,10 @@ func is_down() -> bool:
 	return down_left > 0.0
 
 
-## Out of the game for now: out cold or tied.
+## Out of the game for now: out cold or tied (or off duty, or, on a client,
+## not heard about lately: is_stale).
 func is_out() -> bool:
-	return is_down() or tied
+	return is_down() or tied or off_duty or is_stale()
 
 
 ## Host: knocked out for `seconds` (in the alarm, at most ALARM_OUT_MAX).
@@ -583,7 +718,7 @@ func _warn(trespass: bool, body := "") -> void:
 
 ## Host: free to stop for a chat (calm, on patrol, not police, not out).
 func can_chat() -> bool:
-	return not police and not on_rail and not alerted and not searching and not is_out() and chat_left <= 0.0 		and suspicion <= 0.05 and _investigate_point == null and cover_left <= 0.0
+	return not police and not on_rail and not alerted and not searching and not is_out() and chat_left <= 0.0 		and suspicion <= 0.05 and _investigate_point == null and cover_left <= 0.0 and not sleeping
 
 
 ## Host: chat for `seconds`, facing `face` (the other guard).
@@ -633,6 +768,7 @@ func search(point: Vector3) -> void:
 	_investigate_left = SEARCH_TIME
 	_walk_left = WALK_GIVE_UP
 	searching = true
+	set_sleeping(false)
 
 
 ## `point` moved onto the walkable floor (a player may have stood on a counter),
@@ -692,9 +828,11 @@ func _step_investigate(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	LabelFit.fit(_label, holding() != 0)  # capped on screen up close, but not the cuff bar a rescuer reads (#343)
+	visible = not off_duty and not is_stale()  # off duty, or out of this client's earshot (#353)
 	if multiplayer.is_server():
 		net_position = position
 		net_yaw = rotation.y
+		net_seen_ms = Time.get_ticks_msec()
 	else:
 		var s := _interp.sample(Time.get_ticks_msec())
 		if not s.is_empty():
@@ -772,6 +910,8 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if heist == null or not multiplayer.is_server() or not heist.is_active():
 		return
+	if off_duty:
+		return  # parked under the map until his shift (#353)
 	curious = _investigate_point != null and not searching  # synced: the "?" on every peer (#340)
 	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:
 		position = _home  # fell off the map (storeys)
@@ -789,6 +929,11 @@ func _physics_process(delta: float) -> void:
 	if alerted and searching:
 		searching = false  # the alarm turns any search into a chase
 		_investigate_point = null
+	if sleeping:
+		if can_sleep():
+			_step_sleep(delta)  # far from everyone: along his rail (#353)
+			return
+		set_sleeping(false)
 	if dizzy:
 		_step_dizzy(delta)  # shaken off or bonked: seeing stars
 		return
@@ -878,7 +1023,7 @@ func _patrol(delta: float, free_players: Array[Node3D]) -> void:
 		return
 	if waypoints.is_empty():
 		return
-	if _flat(global_position).distance_to(_flat(waypoints[_wp])) < 0.6:
+	if _flat(global_position).distance_to(_flat(waypoints[_wp])) < 0.6 and Storey.same(global_position, waypoints[_wp]):  # a storey apart is not there (#353)
 		_wp = (_wp + 1) % waypoints.size()
 	# Stuck safety net (Phase 6): no progress for STUCK_TIME (a prop or a body
 	# in the way) moves on to the next waypoint instead of pushing forever.
@@ -1248,5 +1393,19 @@ static func _mat(color: Color) -> StandardMaterial3D:
 
 ## Settings > graphics quality (Phase 9): Low turns the flashlight's shadow off.
 func apply_quality(q: Dictionary) -> void:
+	torch_shadow_ok = q.get("sun_shadows", true)
 	if _light != null:
-		_light.shadow_enabled = q.get("sun_shadows", true)
+		_light.shadow_enabled = torch_shadow_ok and _torch_near
+
+
+## The quality setting allows the torch's shadow; and (the Grand Bank's
+## GBDistricts, #353) this guard is one of the few nearest the camera: every
+## shadowed torch redraws the walls round it, and thirty of them don't fit.
+var torch_shadow_ok := true
+var _torch_near := true
+
+
+func set_torch_shadow(near: bool) -> void:
+	_torch_near = near
+	if _light != null:
+		_light.shadow_enabled = torch_shadow_ok and near

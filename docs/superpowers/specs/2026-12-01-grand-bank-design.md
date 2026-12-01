@@ -12,7 +12,7 @@ The game's direction is goofy co-op for friends: quick decisions, questionable b
 
 **What this spec decides:**
 
-- A new target, **First National Bank: Head Office** (level id `grand_bank`): one city block, five indoor storeys plus terraces and a roof, 14 districts, about 85 rooms.
+- A new target, **The Prosperous & Unassailable Bank: Head Office** (renamed in stage 3: "First National Bank" is the name of real banks) (level id `grand_bank`): one city block, five indoor storeys plus terraces and a roof, 14 districts, about 85 rooms.
 - **About 10,500 m² of indoor floor** (7.4 times today's bank), not a literal 20 times. Section 2 says why, with numbers.
 - The vault is on the lowest storey, under the middle of the block, behind **six security layers**. Each layer has a tool answer, a social answer and a physical answer.
 - **12 ways in** across 5 storeys, 20 vertical links, 12 placed set pieces.

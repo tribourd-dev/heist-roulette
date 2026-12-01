@@ -114,6 +114,10 @@ Debug builds only (`OS.is_debug_build()`); a release export never creates it. It
 
 Run several at once on different `--port`s. On Git Bash `timeout` doesn't kill Godot: run in the background and `kill` after N seconds.
 
+**The Grand Bank (#353):** every run above takes `--level=grand_bank`. On it, `--dev-assault-run` adds a jailbreak (a bot friend waits on the street, the host is caught deep inside, marched to the Clink, and the friend picks its door and frees him: `[dev-assault] 5 jailbreak: freed=true jailed=false`), and `--dev-stealth-run` sends every guard but the hall's off duty first (it checks the rules, not thirteen patrols). Two more checks:
+- **The stuck soak:** `HR_GB_AWAKE=1` keeps every NPC awake (no sleep on rails), so every patrol walks its real path. Run `--host --level=grand_bank --difficulty=hard --start-heist --log --quit-after=610` and read the `[guard]` lines: no guard that should be walking stays within 0.35 m for 3 s or more.
+- **`HR_SESSION_LEVEL=grand_bank tools/session_check.sh`** runs the session checks A–D and F on the Grand Bank (E is the bank's skill-beats scenario).
+
 **Limitations:** these dev runs prove the rules, not the controls; the scenarios above prove the controls. Neither proves feel or fun.
 
 ## Voice over Steam: the two-machine test (needs people)

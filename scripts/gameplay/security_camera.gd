@@ -141,7 +141,11 @@ func _physics_process(delta: float) -> void:
 				_warned = true
 				heist.heist_event.emit("camera_warning", {"camera": str(name), "on": seen})
 			warning = minf(1.0, warning + delta * detect / CONFIRM_TIME)
-			if warning >= 1.0:
+			# Nobody at the monitors (the Grand Bank's operator out, #353): it
+			# beeps and records, but nobody calls it in.
+			var lvl = heist.get("level")
+			var watched: bool = lvl == null or not lvl.has_method("cameras_watched") or lvl.cameras_watched()
+			if warning >= 1.0 and watched:
 				heist.raise_alarm("A security camera spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen)
 	else:
 		suspicion = maxf(0.0, suspicion - delta * 0.5)

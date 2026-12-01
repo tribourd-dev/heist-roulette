@@ -78,14 +78,14 @@ static func build(lvl: Level) -> void:
 	_gate(lvl, ChainedGate.new(), "mail_back_door", "MailBackDoor", Vector3(-18, g, -24), "x", 1.8)
 	lvl._add_scripted_obstacle(GlassDoor.new(), "pigeon_window", "PigeonWindow", Vector3(-20, ONE + g, -21), Vector3(0.12, 2.4, 1.8),
 		Color(0.6, 0.8, 0.95, 0.55))
-	lvl._add_scripted_obstacle(ChainedGate.new(), "clink_window", "ClinkWindow", Vector3(18, ONE + 1.55, -24), Vector3(1.4, 1.3, 0.15), C_GATE)
+	lvl._add_scripted_obstacle(ChainedGate.new(), "clink_window", "ClinkWindow", Vector3(18, ONE + 1.55, -27), Vector3(1.4, 1.3, 0.15), C_GATE)
 	_push(lvl, "control_balcony_door", "ControlBalconyDoor", Vector3(22, ONE + g, -21), "z", Vector3(1, 0, 0), false)
 	# Staff Court is reached from the terraces (the ladder down to its balcony),
 	# so its ground-floor doors are staff doors: the security lobby's opens with a
 	# card from the court (a push-bar inside), the bay's is locked (lockpicks).
 	# Without these the court was a 13th way in that skipped every gate (QA, 2b).
 	_push(lvl, "staff_court_door", "StaffCourtDoor", Vector3(19, g, -18), "x", Vector3(0, 0, 1), true)
-	_gate(lvl, ChainedGate.new(), "staff_court_bay", "StaffCourtBayDoor", Vector3(19, g, -24), "x", 1.8)
+	_gate(lvl, ChainedGate.new(), "staff_court_bay", "StaffCourtBayDoor", Vector3(19, g, -27), "x", 1.8)
 	_push(lvl, "back_door", "BackLaneDoor", Vector3(0, g, -48), "x", Vector3(0, 0, 1), true)
 	_push(lvl, "deposit_staff_door", "DepositStaffDoor", Vector3(14, B1 + g, -24), "x", Vector3(0, 0, -1), true)
 	# Shafts nobody should fall down by accident: the laundry chute's hatches
