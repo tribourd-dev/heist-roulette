@@ -1,6 +1,6 @@
 class_name BankLevel
 extends Level
-## First National Bank: the first target (M2), with the M4 tool gates, expanded
+## The Prosperous & Unassailable Bank (the small bank, formerly "First National Bank"): the first target (M2), with the M4 tool gates, expanded
 ## into the big-maps reference (#259): four storeys and seven ways in
 ## (approaches()).
 ##
@@ -94,7 +94,7 @@ func level_id() -> String:
 
 
 func display_name() -> String:
-	return I18n.pack("First National Bank")  # translated where shown
+	return I18n.pack("The Prosperous & Unassailable Bank")  # translated where shown
 
 
 ## The job (#227), one per storey where it can be: the deposit annex in the

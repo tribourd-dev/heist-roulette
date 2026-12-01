@@ -1,6 +1,6 @@
 class_name BankArchitecture
 extends RefCounted
-## The First National Bank's architecture (#259, the Arch kit's showcase): a
+## The Prosperous & Unassailable Bank's architecture (#259, the Arch kit's showcase): a
 ## columned portico with a pediment and steps, a classical facade (plinth,
 ## pilasters, arched windows, string course, cornice), a marble hall with
 ## engaged columns and a coffered ceiling under a glazed lantern dome, colour
@@ -95,7 +95,7 @@ static func _portico(lvl: BankLevel, p: Dictionary) -> void:
 	stone.box(Vector3(0, 4.26, 1.38), Vector3(10.1, 0.12, 2.5))  # its cornice
 	Arch.emit(lvl, "Entablature", parts)  # i18n-ignore (node names)
 	Arch.gable_roof(lvl, AABB(Vector3(-4.85, 4.32, 0.15), Vector3(9.7, 1, 2.3)), 1.25, false, 0.2, p.roof, p.trim)
-	Arch.sign_board(lvl, Vector3(0, 0, 2.3), Vector3.BACK, 6.4, 3.85, "First National Bank", Color(0.1, 0.2, 0.16), p.brass)  # i18n-ignore (the Label3D translates it; extracted via display_name())
+	Arch.sign_board(lvl, Vector3(0, 0, 2.3), Vector3.BACK, 6.4, 3.85, "The Prosperous & Unassailable Bank", Color(0.1, 0.2, 0.16), p.brass)  # i18n-ignore (the Label3D translates it; extracted via display_name())
 	Arch.door_arch(lvl, Vector3(0, 0, 0), Vector3.RIGHT, 2.1, 2.9, 3.3, Level.WALL_H, Level.WALL_T + 0.04, p.stone, p.brass)
 
 

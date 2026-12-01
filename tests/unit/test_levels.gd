@@ -131,7 +131,7 @@ func test_set_level_ignores_unknown_ids() -> void:
 func test_job_board() -> void:
 	var heist := _heist()
 	var label: Label3D = heist.get_node("JobLabel")
-	assert_string_contains(label.text, "First National Bank")
+	assert_string_contains(label.text, "The Prosperous & Unassailable Bank")
 	var info: Dictionary = heist.get_interaction("job_board", 2)
 	assert_true(info.get("info_only", false), "only the host picks the job: the crew gets a hint")
 	info = heist.get_interaction("job_board", 1)
