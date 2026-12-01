@@ -83,6 +83,10 @@ const COUNTS := {
 	"statue_crashed": [["statue_crashes", "by"]],
 	"statue_steadied": [["statue_steadies", "by"]],
 	"tripped": [["trips", "by"]],  # slip and trip (#337)
+	# A lemon tool each run (#336).
+	"lemon_snapped": [["snapped", "by"]],
+	"laptop_smacked": [["smacks", "by"]],
+	"lemon_squeak": [["squeaks", "by"]],
 	"van_stalled": [["stalls", "by"]],
 	"tip_off": [["tips", "by"]],
 }
@@ -345,6 +349,10 @@ static func candidates(f: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 	# Slapstick and noise.
 	_counted(out, f, names, "knocked", 5.0, I18n.pack("%s knocked something over."), I18n.pack("%s knocked over %s things."))
 	_counted(out, f, names, "trips", 6.0, I18n.pack("%s went sprinting and fell flat."), I18n.pack("%s tripped over things %s times."))
+	_counted(out, f, names, "snapped", 7.0, I18n.pack("%s snapped the lemon lockpicks."), "")
+	_counted(out, f, names, "smacks", 6.0, I18n.pack("%s fixed the laptop with a slap."), "")
+	_counted(out, f, names, "squeaks", 5.0, I18n.pack("%s used the squeaky bolt cutters."),
+		I18n.pack("%s used the squeaky bolt cutters %s times."))
 	_counted(out, f, names, "lasers", 7.0, I18n.pack("%s walked into the lasers."), I18n.pack("%s walked into the lasers %s times."))
 	_counted(out, f, names, "jams", 5.0, I18n.pack("%s jammed the drill."), I18n.pack("%s jammed the drill %s times."))
 	_counted(out, f, names, "doors", 4.0, I18n.pack("%s broke a door down."), I18n.pack("%s broke down %s doors."))

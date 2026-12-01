@@ -44,6 +44,7 @@ const PROTOCOL_VERSION := 5  # 5: layouts (choice() per seed pair, the museum); 
 ##   --seed=N          (host) layout seed (0 = the original layout; odd = mirrored)
 ##   --difficulty=ID   (host) easy, normal or hard
 ##   --night=ID|none   (host) force tonight's bank night (BankNights.IDS), or none
+##   --lemon=ID|none   (host) force tonight's lemon tool (LemonTools.LEMONS), or none (#336)
 ##   --profile=NAME    use user://profile_NAME.json (two windows on one machine)
 ##   --level=ID        (host) start on target ID (see scripts/levels/levels.gd)
 ##   --saboteur=PEER|none  (host) force who the saboteur is (testing)
@@ -78,6 +79,8 @@ var dev_difficulty := ""
 var dev_seed := -1
 ## From --night: the bank night to force (BankNights.IDS), "none", or "" (from the seed).
 var dev_night := ""
+## --lemon=ID|none (#336): force tonight's lemon tool (LemonTools), or none.
+var dev_lemon := ""
 var dev_start_heist := false
 ## From --saboteur: a peer id, -1 for none, or NOT_FORCED.
 var dev_saboteur := NOT_FORCED
@@ -287,7 +290,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "lemon": ""}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -366,6 +369,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.seed = maxi(0, arg.get_slice("=", 1).to_int())
 		elif arg.begins_with("--night="):
 			result.night = arg.get_slice("=", 1)
+		elif arg.begins_with("--lemon="):
+			result.lemon = arg.get_slice("=", 1)
 		elif arg.begins_with("--difficulty="):
 			result.difficulty = arg.get_slice("=", 1)
 		elif arg.begins_with("--profile="):
@@ -442,6 +447,7 @@ func apply_dev_args() -> void:
 	dev_difficulty = args.difficulty
 	dev_seed = args.seed
 	dev_night = args.night
+	dev_lemon = args.lemon
 	dev_tutorial = args.tutorial
 	dev_tutorial_run = args.tutorial_run
 	tutorial_part = args.tutorial_part

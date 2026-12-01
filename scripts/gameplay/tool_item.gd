@@ -150,6 +150,9 @@ func pickup_prompt() -> String:
 
 func describe() -> String:
 	var n := Tools.name_of(tool_id).to_lower()
+	var lemons := get_tree().get_first_node_in_group("lemon_tools") if is_inside_tree() else null
+	if lemons != null and lemons.lemon == tool_id:
+		n = tr("%s (lemon)") % n  # the sticker (#336)
 	if tool_id == "taser":
 		return tr("%s (%d charges)") % [n, charges] if charges > 0 else tr("%s (empty)") % n
 	return tr("%s (card loaded)") % n if card else n

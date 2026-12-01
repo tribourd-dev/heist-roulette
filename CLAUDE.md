@@ -96,6 +96,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--tutorial-part=N` | Start the tutorial at part N: `3` = Advanced training (masks, tapes, takedowns; #232), `4` = Field training (planning, punches, phones, the knot, weapons, the negotiator, the police; #280). Implies `--tutorial`; with `--dev-tutorial-run` it plays that part |
 | `--seed=N` | (host) Layout seed: `0` = the original layout, odd = mirrored; otherwise random each heist |
 | `--night=ID\|none` | (host) Force tonight's bank night (`delivery`, `power_cut`, `party`, `fire_drill`) whatever the seed, or `none` for a plain night (`scripts/gameplay/bank_nights.gd`) |
+| `--lemon=ID\|none` | (host) Force tonight's lemon tool (`lockpicks`, `laptop`, `bolt_cutters`, `drill`; `scripts/gameplay/lemon_tools.gd`) whatever the seed, or `none` (#336) |
 | `--difficulty=ID` | (host) Start on a tier: `easy`, `normal` or `hard` |
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |
 | `--level=ID` | (host) Start on target ID: `bank`, `jewelry`, `casino`, `depot`, `chemical`, `museum`, `mansion`, or `training` (the tutorial's practice warehouse); also `grand_bank`, the Grand Bank being built in stages (not on the job board) (see `scripts/levels/levels.gd`) |

@@ -172,6 +172,7 @@ var _takedowns: Takedowns
 var _guard_catch: GuardCatch  # guards grab, then cuff
 var _punches: Punches  # punching (#332)
 var _slip_trip: SlipTrip  # slip and trip (#337)
+var _lemons: LemonTools  # a lemon tool each run (#336)
 var _bonk: Bonk  # thrown things hit people (#335)
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
@@ -691,6 +692,10 @@ func get_slip_trip() -> SlipTrip:
 	return _slip_trip
 
 
+func get_lemons() -> LemonTools:
+	return _lemons
+
+
 ## Is `npc` one of the assault's police officers (#226)? Punches only stagger them.
 func is_officer(npc: Node) -> bool:
 	return _police != null and npc in _police.officers
@@ -850,6 +855,8 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		# (a deniable sabotage).
 		if carried_tool(peer) != "laptop":
 			return {"prompt": "Needs a laptop", "time": 0.0, "info_only": true}
+		if _lemons != null and _lemons.bluescreen:
+			return _lemons.panel_offer()  # the lemon laptop (#336): smack it first
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
 		# Handshakes (#279): the hack stops twice for a well-timed press, like lock pins.
 		return powered({"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop", "pins": SkillChecks.HACK_STOPS, "beat": "hack"})
@@ -977,6 +984,8 @@ func _record_start(table: Dictionary, target: String) -> void:
 	if p == null or not move_ok(sender):
 		return  # spectators and players who left have nothing to hold; teleporters wait (#255)
 	HoldGate.record(table, sender, target, Time.get_ticks_msec() / 1000.0, p.global_position)
+	if table == _hold_starts and _lemons != null:
+		_lemons.on_hold_start(sender, target)  # a lemon blue-screens or squeaks (#336)
 
 
 ## Host: did `sender` really hold E (or T, `take`) on `target` for `time`
@@ -1400,6 +1409,8 @@ func start_heist() -> void:
 	if _skill:
 		_skill.reset(drill_targets(), layout_seed)
 	print("[heist] started")
+	if _lemons:
+		_lemons.choose()  # tonight's lemon, before anyone can pick a tool up (#336)
 	heist_started.emit()
 
 
@@ -1452,6 +1463,8 @@ func reset_state() -> void:
 		_punches.reset()
 	if _slip_trip:
 		_slip_trip.reset()
+	if _lemons:
+		_lemons.reset()
 	if _bonk:
 		_bonk.reset()
 	if _weapons:
@@ -1966,6 +1979,10 @@ func _build_shared() -> void:
 	_slip_trip.name = "SlipTrip"
 	_slip_trip.heist = self
 	add_child(_slip_trip)
+	_lemons = LemonTools.new()  # a lemon tool each run (#336)
+	_lemons.name = "LemonTools"
+	_lemons.heist = self
+	add_child(_lemons)
 	_bonk = Bonk.new()  # bonk and tumble (#335)
 	_bonk.name = "Bonk"
 	_bonk.heist = self

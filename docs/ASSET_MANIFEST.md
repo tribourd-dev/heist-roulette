@@ -341,3 +341,14 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `decal_spill` | The mop bucket's puddle (`slip_trip.gd _draw_spills`; today a flat translucent blue disc, which runs into the wall where the bucket stands against it) | 1.4 m across, 2.6 m once the bucket is knocked over | A decal that follows the floor and stops at walls: soapy grey water, a few bubbles, a wet sheen |
 | `sfx_slip` | A trip (`tripped` event; today `prop_knock`) | ≤ 0.8 s | A squeak of a shoe, a flail, a thump |
 
+## A lemon tool each run (#336; a code-built sticker and placeholder sounds today)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `decal_lemon_sticker` | On tonight's lemon tool (`lemon_tools.gd`; today a flat yellow box on top of the tool) | ~9 cm square | A cartoon lemon on a peeling yellow sticker, readable from a step away |
+| `sfx_lemon_snap` | Lemon lockpicks snap (`lemon_snapped`; today `tool_drop`) | ≤ 0.5 s | A tinny ping and a tinkle of metal |
+| `sfx_laptop_bluescreen` | The lemon laptop blue-screens (`laptop_bluescreen`; today `camera_beep`) | ≤ 1 s | A sad descending chime |
+| `sfx_laptop_smack` | Someone smacks it back to life (`laptop_smacked`; today `prop_knock`) | ≤ 0.4 s | A flat palm on plastic, then a hopeful boot chime |
+| `sfx_cutter_squeak` | Lemon bolt cutters (`lemon_squeak`; today `gate_force`) | ≤ 0.8 s | A long rusty squeal |
+| `ui_laptop_bluescreen` | The held laptop's screen while it's blue (today only the prompt says so) | the held view | A blue screen with a frowny face |
+
