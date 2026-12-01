@@ -91,7 +91,7 @@ fi
 no_errors "$out/b_host.log" "$out/b_c1.log" "$out/b_c2.log" && pass "B: no script errors" || fail "B: script errors"
 
 # --- C. Play again on a fresh layout ----------------------------------------------------
-run "$out/c_host.log" --host --start-heist-in=3 --restart-after=7 --log --quit-after=22 &
+run "$out/c_host.log" --host --start-heist-in=3 --restart-after=7 --saboteur=none --log --quit-after=22 &
 host_pid=$!
 sleep 1.5
 run "$out/c_client.log" --join --start-at=25,12 --log --quit-after=19

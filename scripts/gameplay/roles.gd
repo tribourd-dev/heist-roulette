@@ -92,7 +92,7 @@ static func deal_ids(all_ids: Array[int], spectators: PackedInt32Array) -> Array
 static func payload_for(peer: int, deal: Dictionary, level_id: String) -> Dictionary:
 	if peer != -1 and deal.get("saboteur", -1) == peer:
 		# A different handful each heist (the deal differs), the same on every call.
-		return {"role": "saboteur", "objective_id": "", "task_lines": SabotageTasks.pick(level_id, hash([level_id, deal]))}
+		return {"role": "saboteur", "objective_id": "", "task_lines": SabotageTasks.pick(level_id, hash([level_id, deal]), SabotageTasks.SHOWN, 1 + deal.get("objectives", {}).size())}
 	return {"role": "crew", "objective_id": deal.get("objectives", {}).get(peer, ""), "task_lines": PackedStringArray()}
 
 

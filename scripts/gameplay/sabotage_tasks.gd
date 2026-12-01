@@ -118,9 +118,16 @@ static func for_level(level_id: String) -> PackedStringArray:
 	return out
 
 
-## `count` of the level's tasks, shuffled by `seed` (the same seed, the same pick).
-static func pick(level_id: String, seed_value: int, count := SHOWN) -> PackedStringArray:
+## Tasks a duo can't do: tying needs a third player (#378).
+const NEEDS_THREE := ["tied up"]
+
+
+## `count` of the level's tasks, shuffled by `seed` (the same seed, the same
+## pick); `players`: with 2, the tasks a duo can't do are left out.
+static func pick(level_id: String, seed_value: int, count := SHOWN, players := 4) -> PackedStringArray:
 	var all := Array(for_level(level_id))
+	if players <= 2:
+		all = all.filter(func(t: String) -> bool: return not NEEDS_THREE.any(func(k: String) -> bool: return k in t))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for i in range(all.size() - 1, 0, -1):

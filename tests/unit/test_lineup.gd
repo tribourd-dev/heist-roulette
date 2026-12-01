@@ -191,7 +191,6 @@ func test_restart_finishes_the_vote_first() -> void:
 func test_a_duo_verdict_is_the_one_guess() -> void:
 	assert_eq(Lineup.verdict({2: SAB, SAB: 2}, SAB, [2]).kind, "caught")
 	assert_eq(Lineup.verdict({2: Lineup.NOBODY}, SAB, [2]).kind, "split", "said nobody, there was one: no catch")
-	assert_eq(Lineup.verdict({2: Lineup.NOBODY}, -1, [2]).kind, "nobody")
-	var framed := Lineup.verdict({2: 3}, -1, [2, 3])
-	assert_eq(framed.kind, "split", "two crew, one vote: not most of the crew")
+	assert_eq(Lineup.verdict({2: Lineup.NOBODY}, -1, [2, 3]).kind, "split", "a duo with no saboteur: both are crew, one vote isn't most")
+	assert_eq(Lineup.verdict({2: Lineup.NOBODY, 3: Lineup.NOBODY}, -1, [2, 3]).kind, "nobody", "both said nobody")
 
