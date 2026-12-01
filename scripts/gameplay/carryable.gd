@@ -3,7 +3,8 @@ extends Area3D
 ## tool. The host decides who carries it (carried_by = peer id, 0 for nobody).
 ## While carried, every peer draws it on the carrier's back. When thrown
 ## (launch()), the host simulates its arc until it lands; its position is
-## synced, so everyone sees the flight.
+## synced, so everyone sees the flight. A throw that reaches a person bonks
+## them (bonk.gd, #335) and drops.
 ##
 ## The level (heist.gd) owns the rules: a player carries at most one item
 ## (carried_item), and pick up / drop / throw / take work on any item.
@@ -26,6 +27,8 @@ var flying := false
 var _velocity := Vector3.ZERO  # host only, while flying
 ## Host: who threw it last (0 = dropped or never thrown).
 var thrown_by := 0
+## Host: this flight already bonked someone (one person per throw).
+var _bonked := false
 
 
 func _ready() -> void:
@@ -56,12 +59,16 @@ func reset() -> void:
 	position = home
 
 
-## Host: throw it from `from` with `velocity`.
-func launch(from: Vector3, velocity: Vector3) -> void:
+## Host: send it flying from `from` with `velocity`. `by` = the player who
+## threw it (Q), 0 when nobody did (a bucking drill, a blast): only a throw
+## bonks people (Bonk).
+func launch(from: Vector3, velocity: Vector3, by := 0) -> void:
 	carried_by = 0
+	thrown_by = by
 	global_position = from
 	_velocity = velocity
 	flying = true
+	_bonked = false
 
 
 ## Can someone pick this up right now (ignoring who's asking)?
@@ -107,6 +114,12 @@ func _physics_process(delta: float) -> void:
 	var from := global_position
 	var to := from + _velocity * delta
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	if not _bonked and thrown_by != 0 and heist != null and heist.has_method("thrown_hit") \
+			and heist.thrown_hit(self, from, to if hit.is_empty() else hit.position):
+		# Bonk (#335): it hit someone on the way. It stops dead on them and drops.
+		_bonked = true
+		_velocity = Vector3(0.0, minf(_velocity.y, 0.0), 0.0)
+		return
 	if hit.is_empty():
 		global_position = to
 	elif hit.normal.y > 0.6:

@@ -17,6 +17,7 @@ const GuardScript := preload("res://scripts/gameplay/guard.gd")
 const CameraScript := preload("res://scripts/gameplay/security_camera.gd")
 const LootScript := preload("res://scripts/gameplay/loot_bag.gd")
 const CivilianScript := preload("res://scripts/gameplay/civilian.gd")
+const PropItemScript := preload("res://scripts/gameplay/prop_item.gd")
 
 const WALL_H := 3.5
 const WALL_T := 0.3
@@ -43,6 +44,8 @@ var alarm_lights: Array[OmniLight3D] = []
 var obstacles := {}
 ## Props that can be knocked over (#229, Prop).
 var props: Array = []
+## Each prop's carryable half (#335, prop_item.gd): heist.gd adds them to its items.
+var prop_items: Array = []
 ## The pay phone (#186): civilians call the police from it. Null if none.
 var pay_phone: Node3D
 var van_door: Area3D
@@ -339,6 +342,16 @@ func _add_prop(n: String, pos: Vector3, size: Vector3, color: Color, fall_yaw :=
 	p.heist = heist
 	add_child(p, true)
 	props.append(p)
+	# Its carryable half (#335): lies where the prop falls, picked up once it's down.
+	var it = PropItemScript.new()
+	it.name = n + "Item"
+	it.prop = p
+	it.heist = heist
+	var dir := Vector3(sin(p.fall_yaw), 0, cos(p.fall_yaw))
+	it.position = p.position + dir * (size.x + size.y) / 2.0 + Vector3(0, -size.y / 2.0 + 0.25, 0)
+	add_child(it, true)
+	p.item = it
+	prop_items.append(it)
 	return p
 
 

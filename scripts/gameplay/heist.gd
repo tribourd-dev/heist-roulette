@@ -171,6 +171,7 @@ var _hostages: Hostages
 var _takedowns: Takedowns
 var _guard_catch: GuardCatch  # guards grab, then cuff
 var _punches: Punches  # punching (#332)
+var _bonk: Bonk  # thrown things hit people (#335)
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
 var _negotiation: Negotiation
@@ -339,6 +340,11 @@ func is_nabbed(peer: int) -> bool:
 
 func get_guard_catch() -> GuardCatch:
 	return _guard_catch
+
+
+## Host, from a flying item each tick (#335): did it bonk someone between `from` and `to`?
+func thrown_hit(item: Node3D, from: Vector3, to: Vector3) -> bool:
+	return _bonk != null and _bonk.hit(item, from, to)
 
 
 ## Host: a chasing guard reaches `peer`: he grabs them (the cuffs close over
@@ -1173,8 +1179,7 @@ func request_throw() -> void:
 	var start := aim.global_position + forward * 0.6
 	if head == null:
 		start += Vector3.UP * 1.5
-	bag.thrown_by = sender
-	bag.launch(start, forward * THROW_SPEED + Vector3.UP * THROW_LIFT)
+	bag.launch(start, forward * THROW_SPEED + Vector3.UP * THROW_LIFT, sender)
 	if bag in _bags:
 		heist_event.emit("bag_thrown", {"by": sender, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
 
@@ -1428,6 +1433,8 @@ func reset_state() -> void:
 		_guard_catch.reset()
 	if _punches:
 		_punches.reset()
+	if _bonk:
+		_bonk.reset()
 	if _weapons:
 		_weapons.reset()
 	if _holdup_lines:
@@ -1896,7 +1903,7 @@ func _load_level(id: String) -> void:
 	_guards = level.guards
 	_cameras = level.cameras
 	_bags = level.bags
-	_items = _bags + _tools
+	_items = _bags + _tools + level.prop_items  # prop_items: knocked-over props to throw (#335)
 	_vault_door = level.obstacles.get("vault")
 	_office_door = level.obstacles.get("office_door")
 	_panel = level.obstacles.get("panel")
@@ -1936,6 +1943,10 @@ func _build_shared() -> void:
 	_punches.name = "Punches"
 	_punches.heist = self
 	add_child(_punches)
+	_bonk = Bonk.new()  # bonk and tumble (#335)
+	_bonk.name = "Bonk"
+	_bonk.heist = self
+	add_child(_bonk)
 	# Weapons (weapons spec): the pistol and the taser, also on F.
 	_weapons = Weapons.new()
 	_weapons.name = "Weapons"

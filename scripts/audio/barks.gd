@@ -100,7 +100,7 @@ static func event_bark(kind: String) -> Array:
 		"caught": return ["guard", "cuffing"]
 		"nabbed": return ["guard", "nabbing"]
 		"wriggled_free": return ["guard", "shaken"]
-		"guard_bonked": return ["guard", "bonked"]
+		"guard_bonked", "guard_staggered": return ["guard", "bonked"]
 		"officers_arrived": return ["police", "assault"]
 	return []
 

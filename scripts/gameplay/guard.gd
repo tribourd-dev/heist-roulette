@@ -13,6 +13,8 @@ extends CharacterBody3D
 ##   a few seconds while they wriggle and the crew can rescue them; wriggled
 ##   free or bonked, he's dizzy for a moment (pinwheeling, `dizzy`). With nobody
 ##   left to chase, he piles on a teammate's grab (faster cuffs).
+## Anything thrown that hits him (Bonk, #335) staggers him: a step back and a
+##   second of seeing stars, not a takedown. Out cold, he flops sideways first.
 ## Assault (#226): police officers are guards with `police` set (built by
 ##   Police): alerted from the start, no patrol. During the assault every guard
 ##   chases only players it can see (_can_track: walls, smoke and open-door
@@ -157,6 +159,8 @@ const GRAB_LUNGE := 0.6
 ## How close a guard piling on stands to a nabbed player.
 const PILE_STAND := 1.0
 var _spin := 0.0  # every peer: the dizzy pinwheel
+var _flop_t := INF  # every peer: seconds into going out cold (Bonk.flop_roll, #335)
+var _was_down := false  # every peer
 ## Host: seconds left taking cover from a warning shot (chasing guards stop).
 var cover_left := 0.0
 
@@ -695,11 +699,19 @@ func _process(delta: float) -> void:
 			rotation.y = s.yaw
 	_light.visible = not is_out()
 	_light.spot_range = VIEW_RANGE * view_scale
+	# Going out cold (#335): a short sideways flop before the pose.
+	var down := is_down() and not surrendered and not tied
+	if down and not _was_down:
+		_flop_t = 0.0
+	_was_down = down
+	_flop_t += delta
+	var flopping := down and _flop_t < Bonk.FLOP_TIME
+	var roll := Bonk.flop_roll(_flop_t) if down else 0.0
 	if npc_body != null:
-		npc_body.set_pose(pose_for(tied, surrendered, is_down(), chatting))
+		npc_body.set_pose(pose_for(tied, surrendered, is_down() and not flopping, chatting))
 	# Lying on the floor while out: the body flat, the cap at its head end.
 	if _visuals.size() == 2:
-		var lying := is_out() and not surrendered
+		var lying := is_out() and not surrendered and not flopping
 		var kneel := 0.5 if surrendered and not tied else 0.0  # on his knees, hands up
 		_visuals[0].rotation.x = deg_to_rad(-90) if lying else 0.0
 		_visuals[0].position = Vector3(0, 0.4, 0) if lying else Vector3(0, 0.9 - kneel, 0)
@@ -710,9 +722,9 @@ func _process(delta: float) -> void:
 	var lean := deg_to_rad(-18.0) if nabbed != 0 else 0.0
 	_spin = fmod(_spin + delta * 14.0, TAU) if dizzy else 0.0
 	if npc_body != null:
-		npc_body.rotation = Vector3(lean, _spin, 0.0)
-	if _visuals.size() == 2 and not is_out():
-		_visuals[0].rotation = Vector3(lean, _spin, 0.0)
+		npc_body.rotation = Vector3(lean, _spin, roll)
+	if _visuals.size() == 2 and (not is_out() or flopping):
+		_visuals[0].rotation = Vector3(lean, _spin, roll)
 	if tied:
 		_label.text = "TIED"
 		_label.modulate = Color(1, 0.6, 0.3)

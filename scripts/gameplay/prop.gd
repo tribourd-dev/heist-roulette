@@ -12,6 +12,8 @@ extends StaticBody3D
 ## footsteps, it's nobody's business. Props are on their own physics layer
 ## (LAYER): players bump into them, guards and civilians walk through them,
 ## so an NPC can't snag on one. Lives in the level (Level._add_prop), group "props".
+## Once down it can be picked up and thrown (#335): its carryable half
+## (`item`, prop_item.gd) does the carrying and flying, and the prop follows it.
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -30,6 +32,8 @@ var heist: Node
 ## Which way it falls (radians around y), chosen by the level so every peer agrees.
 var fall_yaw := 0.0
 var size := Vector3(0.5, 0.9, 0.5)
+## Its carryable half (prop_item.gd), set by the level; null for none.
+var item: Node3D
 
 # Synced
 var knocked := false
@@ -37,10 +41,12 @@ var knocked_by := 0
 
 var _fall := 0.0  # 0 standing .. 1 down (every peer)
 var _moving_until := {}  # host: peer -> time (s) until which they count as moving
+var _home := Vector3.ZERO  # where it stands
 
 
 func _ready() -> void:
 	add_to_group("props")
+	_home = position
 	collision_layer = LAYER
 	NetUtil.add_sync(self, [".:knocked", ".:knocked_by"])
 
@@ -106,6 +112,19 @@ func _process(delta: float) -> void:
 		_fall = move_toward(_fall, target, delta / FALL_TIME)
 		_pose()
 	collision_layer = 0 if knocked else LAYER
+	_follow_item()
+
+
+## Picked up, flying or thrown somewhere (#335): the fallen prop goes with its
+## item, keeping the offset it had lying where it fell (they share a parent).
+## Every peer: the item's position is synced.
+func _follow_item() -> void:
+	if item == null or not is_instance_valid(item):
+		return
+	if knocked and item.moved():
+		position = item.position + (_home - item.home)
+	elif position != _home:
+		position = _home
 
 
 ## Tip the mesh over its base edge as it falls.

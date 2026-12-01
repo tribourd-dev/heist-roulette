@@ -107,6 +107,12 @@ var _unwatched := 0.0
 ## A training mannequin (#151): can be grabbed, tied and dragged, but never
 ## notices, reports or panics.
 var inert := false
+## Knocked flat by something thrown (#335, Bonk): on the floor for a moment.
+## Not out cold (no body for guards to find), just down. Synced.
+var tumbled := false
+var _tumble_left := 0.0  # host
+var _flop_t := INF  # every peer: seconds into going down (Bonk.flop_roll)
+var _was_down := false  # every peer
 
 # --- Synced (host -> everyone) -----------------------------------------------------
 var cstate: int = CState.IDLE
@@ -210,7 +216,7 @@ func _ready() -> void:
 	net_position = position
 	_pick_temperament()
 	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness", ".:surrendered",
-		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored", ".:look_yaw"])
+		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored", ".:look_yaw", ".:tumbled"])
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
@@ -227,6 +233,8 @@ func reset() -> void:
 	down_left = 0.0
 	surrendered = false
 	floored = false
+	tumbled = false
+	_tumble_left = 0.0
 	call_left = 0.0
 	has_phone = _phone_start
 	frisked = false
@@ -401,6 +409,17 @@ func surrender(seconds: float) -> void:
 	surrendered = true
 
 
+## Host: something thrown knocked them over (#335): flat on the floor for
+## `seconds`, then up again, carrying on as they were.
+func tumble(seconds: float) -> void:
+	if cstate == CState.RELEASED or is_out() or is_restrained() or inert:
+		return
+	_tumble_left = maxf(_tumble_left, seconds)
+	tumbled = true
+	velocity = Vector3.ZERO
+	end_chat()
+
+
 ## Level build (#205): this civilian carries a mobile phone.
 func give_phone() -> void:
 	has_phone = true
@@ -481,6 +500,14 @@ func _think(delta: float, seen: int) -> void:
 		return
 	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:
 		position = _home  # fell off the map (storeys)
+	if _tumble_left > 0.0 or tumbled:
+		_tumble_left = maxf(0.0, _tumble_left - delta)  # flat on the floor (#335)
+		tumbled = _tumble_left > 0.0 and not is_restrained()
+		velocity = Vector3.ZERO
+		Storey.settle(self, delta)
+		if tumbled:
+			return
+		_tumble_left = 0.0
 	if is_restrained() or inert:
 		velocity = Vector3.ZERO
 		Storey.settle(self, delta)
@@ -922,7 +949,7 @@ func _seen_acting_player() -> int:
 
 # --- Every peer: visuals ---------------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		net_position = position
 		net_yaw = rotation.y
@@ -933,10 +960,24 @@ func _process(_delta: float) -> void:
 			rotation.y = s.yaw
 	visible = cstate != CState.RELEASED
 	collision_layer = 0 if cstate == CState.RELEASED else 2
-	var cower := cstate == CState.PANIC or cstate == CState.TIED or cstate == CState.OUT
+	# Going down (out cold or tumbling, #335): a short sideways flop first.
+	var down := tumbled or (cstate == CState.OUT and not surrendered)
+	if down and not _was_down:
+		_flop_t = 0.0
+	_was_down = down
+	_flop_t += delta
+	var flopping := down and _flop_t < Bonk.FLOP_TIME
+	var cower := not flopping and (cstate == CState.PANIC or cstate == CState.TIED or cstate == CState.OUT or tumbled)
 	if npc_body != null:
 		npc_body.rotation.y = look_yaw  # a tell's look (#276): the body only
-		npc_body.set_pose("cower" if floored and cstate == CState.OUT else pose_for(cstate, surrendered, activity, sneaking_call))
+		npc_body.rotation.z = Bonk.flop_roll(_flop_t) if down else 0.0
+		if flopping:
+			npc_body.set_pose("shocked")
+		elif tumbled:
+			npc_body.set_pose("out")
+		else:
+			npc_body.set_pose("cower" if floored and cstate == CState.OUT else pose_for(cstate, surrendered, activity, sneaking_call))
+	_body.rotation.z = Bonk.flop_roll(_flop_t) if down else 0.0
 	_body.scale.y = 0.6 if cower else 1.0
 	_body.position.y = 0.85 * _body.scale.y
 	match cstate:
@@ -970,3 +1011,6 @@ func _process(_delta: float) -> void:
 				_label.modulate = Color(1, 0.6, 0.3)
 		_:
 			_label.text = ""
+	if tumbled:
+		_label.text = "@#$%!"  # knocked flat (#335)
+		_label.modulate = Color(1, 0.9, 0.3)
