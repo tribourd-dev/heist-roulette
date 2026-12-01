@@ -54,10 +54,23 @@ func test_three_or_more_players_have_exactly_one_saboteur() -> void:
 			assert_true(d.saboteur in crew, "%d players, seed %d: saboteur is a player" % [n, s])
 
 
-func test_one_or_two_players_have_no_saboteur() -> void:
-	for n in [1, 2]:
-		for s in 200:
-			assert_eq(Objectives.deal(_crew(n), _rng(s)).saboteur, -1, "%d players, seed %d" % [n, s])
+func test_solo_has_no_saboteur() -> void:
+	for s in 200:
+		assert_eq(Objectives.deal(_crew(1), _rng(s)).saboteur, -1, "seed %d" % s)
+
+
+## #378: a duo has a saboteur half the time ("was that an accident?").
+func test_a_duo_has_a_saboteur_half_the_time() -> void:
+	var some := 0
+	var crew := _crew(2)
+	for s in 2000:
+		var d := Objectives.deal(crew, _rng(s))
+		if d.saboteur != -1:
+			some += 1
+			assert_true(d.saboteur in crew)
+			assert_eq(d.objectives.size(), 1, "the other one has an objective")
+	assert_almost_eq(some / 2000.0, 1.0 - Objectives.DUO_NO_SABOTEUR_CHANCE, 0.04)
+	assert_eq(Objectives.DUO_NO_SABOTEUR_CHANCE, 0.5)
 
 
 func test_saboteur_is_picked_fairly() -> void:

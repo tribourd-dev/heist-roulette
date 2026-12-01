@@ -20,7 +20,7 @@ const NOBODY := 0
 const RIGHT_GUESS_CASH := 500
 const RIGHT_GUESS_XP := 50
 const MISDIRECTION_BONUS := 750
-const MIN_PLAYERS := 3
+const MIN_PLAYERS := 2  # a duo too (#378): one guess, "was it you?"
 ## The award a framed player gets (translated where it's shown, like the reel's own).
 const FRAMED_AWARD := {"title": "Framed"}
 
