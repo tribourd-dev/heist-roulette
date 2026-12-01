@@ -55,7 +55,7 @@ const PART1: Array[Dictionary] = [
 		"hint": "Untying takes one person, 5 seconds.", "done": "check:ace_free"},
 	{"id": "alarm", "prompt": "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!",
 		"hint": "Hold {interact} on the van's back doors once you're in the green zone.", "done": "ended"},
-	{"id": "reveal_1", "prompt": "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone.",
+	{"id": "reveal_1", "prompt": "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone.",
 		"hint": "", "done": "wait:10"},
 ]
 const PART2: Array[Dictionary] = [
@@ -65,9 +65,9 @@ const PART2: Array[Dictionary] = [
 		"hint": "Ace left the laptop by the office panel.", "done": "event:cameras_enabled"},
 	{"id": "sab_alarm", "prompt": "Now get the alarm tripped: let the camera on the pole see you.",
 		"hint": "Stand in front of the camera by the roller door.", "done": "event:alarm_raised", "any": true},
-	{"id": "sab_clock", "prompt": "Run out the clock! When the police arrive, the saboteur wins.",
+	{"id": "sab_clock", "prompt": "Run out the clock! Here the police arriving ends it. On a real job they storm in: stall the van, tip off the cops, keep the crew short of the score.",
 		"hint": "Keep away from the crew and the guard.", "done": "ended"},
-	{"id": "reveal_2", "prompt": "The saboteur wins. Now try it with friends!", "hint": "", "done": "wait:10"},
+	{"id": "reveal_2", "prompt": "The saboteur wins. On a real job you win if the crew is caught, sealed in by SWAT, or drives off without the score. Now try it with friends!", "hint": "", "done": "wait:10"},
 ]
 ## Advanced training (#232): its own entry in the main menu, no bots.
 const PART3: Array[Dictionary] = [

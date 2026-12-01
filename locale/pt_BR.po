@@ -54,6 +54,9 @@ msgstr ""
 msgid "(host: hold E for the next job)"
 msgstr "(anfitrião: segure E para o próximo assalto)"
 
+msgid "(the receiver's still warm)"
+msgstr ""
+
 msgid "(training guard)"
 msgstr "(guarda de treino)"
 
@@ -162,6 +165,12 @@ msgstr "Treinamento avançado concluído! Saia pelo menu de pausa ou jogue de no
 msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
 msgstr "Treinamento avançado: você começa SEM MÁSCARA, como um cliente. Comece o assalto na van."
 
+msgid "After the alarm: hold {interact} on a pay phone to tip off the police (twice)."
+msgstr ""
+
+msgid "After the alarm: hold {interact} on the van's hood to stall it (once)."
+msgstr ""
+
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr "Depois do alarme: atrase a equipe. Largue o saque, leve os guardas até os colegas, desamarre as pessoas erradas."
 
@@ -236,6 +245,9 @@ msgid "Bartender"
 msgstr ""
 
 msgid "Basement"
+msgstr ""
+
+msgid "Be the last one to the van: every second you stall is a second the police get."
 msgstr ""
 
 msgid "Be the one who drives off in the van."
@@ -352,6 +364,9 @@ msgstr "EQUIPE"
 
 msgid "CREW WINS"
 msgstr "A EQUIPE VENCE"
+
+msgid "Call in a tip on the crew"
+msgstr ""
 
 msgid "Calm — sees a crime, goes and tells a guard"
 msgstr ""
@@ -701,6 +716,9 @@ msgstr ""
 msgid "Drop a drum somewhere awkward: up the stairs is best."
 msgstr ""
 
+msgid "Drop loot somewhere silly. Every bag short of the score line is yours."
+msgstr ""
+
 msgid "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel."
 msgstr ""
 
@@ -993,6 +1011,10 @@ msgid "Good. My feet have opinions."
 msgstr ""
 
 msgid "Good. They bring doughnuts."
+msgstr ""
+
+#, c-format
+msgid "Got away short! No job done, and $%s of the $%s score line. That's not a score."
 msgstr ""
 
 msgid "Got one!"
@@ -1499,6 +1521,9 @@ msgstr ""
 msgid "Keep away from the crew and the guard."
 msgstr "Fique longe da equipe e do guarda."
 
+msgid "Keep the job undone: without it the crew needs the whole score line in cash."
+msgstr ""
+
 msgid "Keycard cloner"
 msgstr "Clonador de cartão"
 
@@ -1509,6 +1534,9 @@ msgid "Keys? What keys? I don't have keys."
 msgstr ""
 
 msgid "Kick the boathouse skylight in instead of cutting it: it's loud."
+msgstr ""
+
+msgid "Kick the engine back to life"
 msgstr ""
 
 msgid "Kick the skylight in (loud)"
@@ -1566,6 +1594,14 @@ msgstr "Sair da partida"
 
 #, c-format
 msgid "Leave in the van — %d of %d aboard (everyone in the green zone escapes)"
+msgstr ""
+
+#, c-format
+msgid "Leave in the van — %d of %d aboard (needs %d in the green zone)"
+msgstr ""
+
+#, c-format
+msgid "Leave in the van — SHORT of the score ($%s of $%s): all %d must be aboard, %d are"
 msgstr ""
 
 msgid "Leave the gate chained (force it instead: it's loud)."
@@ -1836,6 +1872,10 @@ msgid "No names, Steam IDs or IP addresses. Details: docs/privacy.md"
 msgstr "Nenhum nome, ID da Steam ou endereço IP. Detalhes: docs/privacy.md"
 
 msgid "No phones at the table, please."
+msgstr ""
+
+#, c-format
+msgid "No tip right now (%d left; one every %d s)"
 msgstr ""
 
 msgid "No."
@@ -2162,6 +2202,10 @@ msgstr "Privacidade"
 msgid "Pseudo (testing)"
 msgstr "Pseudo (teste)"
 
+#, c-format
+msgid "Pull a spark plug (the van stalls for %d s)"
+msgstr ""
+
 msgid "Pull the GPS tracker"
 msgstr "Arrancar o rastreador GPS"
 
@@ -2248,11 +2292,11 @@ msgstr ""
 msgid "Roof skylight"
 msgstr ""
 
-msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur. Watch who's alone."
-msgstr "O Rook era o sabotador: ele religou a câmera e amarrou o Ace. Qualquer um pode ser o sabotador. Fique de olho em quem está sozinho."
+msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone."
+msgstr ""
 
-msgid "Run out the clock! When the police arrive, the saboteur wins."
-msgstr "Deixe o tempo correr! Quando a polícia chegar, o sabotador vence."
+msgid "Run out the clock! Here the police arriving ends it. On a real job they storm in: stall the van, tip off the cops, keep the crew short of the score."
+msgstr ""
 
 msgid "SABOTAGE — only you can see this"
 msgstr "SABOTAGEM — só você vê isto"
@@ -2267,6 +2311,10 @@ msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
 msgid "SAFE — in the back office, keyed door"
+msgstr ""
+
+#, c-format
+msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
 msgstr ""
 
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
@@ -2307,6 +2355,9 @@ msgid "STAFF — the owner never leaves the yacht, and knows the safe"
 msgstr ""
 
 msgid "STAGING — the crew gathers at the van"
+msgstr ""
+
+msgid "STALLED"
 msgstr ""
 
 msgid "STEALTH — stay out of sight of guards and cameras"
@@ -2364,6 +2415,10 @@ msgstr "Garanta você mesmo o saco de saque mais valioso."
 #, c-format
 msgid "Secured: $%s"
 msgstr "Garantido: $%s"
+
+#, c-format
+msgid "Secured: $%s / $%s"
+msgstr ""
 
 msgid "Security! Over here!"
 msgstr "Segurança! Aqui!"
@@ -2459,6 +2514,13 @@ msgid "Someone called the police on a mobile phone!"
 msgstr ""
 
 msgid "Someone here carries a phone"
+msgstr ""
+
+msgid "Someone on the inside called the police: they're coming faster!"
+msgstr ""
+
+#, c-format
+msgid "Someone on the inside tipped off the police: they know where %s is!"
 msgstr ""
 
 msgid "Sorry, duty calls."
@@ -2571,6 +2633,10 @@ msgstr "A POLÍCIA ESTÁ INVADINDO O PRÉDIO!  %d s"
 
 msgid "THE STAR"
 msgstr "A ESTRELA"
+
+#, c-format
+msgid "THE VAN STALLED! %d s — or hold {interact} on its hood to kick it"
+msgstr ""
 
 msgid "TIED"
 msgstr "AMARRADO"
@@ -2775,6 +2841,10 @@ msgstr "O motorista apertou o botão de pânico!"
 msgid "The driver's keys"
 msgstr "As chaves do motorista"
 
+#, c-format
+msgid "The engine's stalled! %d s (or kick it at the hood)"
+msgstr ""
+
 msgid "The fence's weak stretch"
 msgstr ""
 
@@ -2897,8 +2967,8 @@ msgstr "O sabotador (%s) saiu da partida."
 msgid "The saboteur was: %s"
 msgstr "O sabotador era: %s"
 
-msgid "The saboteur wins. Now try it with friends!"
-msgstr "O sabotador vence. Agora tente com amigos!"
+msgid "The saboteur wins. On a real job you win if the crew is caught, sealed in by SWAT, or drives off without the score. Now try it with friends!"
+msgstr ""
 
 msgid "The safe room? Only I can open it, and I'm very ticklish about it."
 msgstr ""
@@ -3355,11 +3425,11 @@ msgstr "SEU PAGAMENTO"
 msgid "Yep. Then it's the new lot's problem."
 msgstr ""
 
-msgid "You are CREW — pull off the heist, and watch your back."
-msgstr "Você é da EQUIPE — faça o assalto e fique de olho nas costas."
+msgid "You are CREW — make the score and get out. A saboteur? Maybe not."
+msgstr ""
 
-msgid "You are the SABOTEUR — get the alarm tripped, then run out the clock."
-msgstr "Você é o SABOTADOR — faça o alarme disparar e depois deixe o tempo correr."
+msgid "You are the SABOTEUR — don't let the crew get out with the score."
+msgstr ""
 
 msgid "You ever wonder what we're actually guarding?"
 msgstr ""
@@ -3368,6 +3438,9 @@ msgid "You got away... with nothing. $0 secured."
 msgstr "Vocês escaparam... sem nada. $0 garantidos."
 
 msgid "You look exactly the same."
+msgstr ""
+
+msgid "You win if the crew is caught, SWAT seals the building, or the van leaves short of the score."
 msgstr ""
 
 msgid "You — open the safe."

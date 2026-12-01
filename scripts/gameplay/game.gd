@@ -314,7 +314,8 @@ func _on_heist_state_changed(new_state: int) -> void:
 		_role_card.hide_card()  # never over the results
 		_hud.reveal_secret()  # the card didn't land: don't leave the corner held
 		_pause.hide()
-		_results.show_result(new_state == HeistScript.State.ESCAPED, multiplayer.is_server())
+		# A getaway short of the score isn't a success (saboteur win plan).
+		_results.show_result(new_state == HeistScript.State.ESCAPED and _heist.haul_ok(), multiplayer.is_server())
 	else:
 		_results.hide()
 		_results.clear_reveal()
@@ -387,7 +388,10 @@ static func compose_banner(headline: String, urgent: Array[String], caught: Stri
 
 ## Heist stats for the top-right corner: secured cash, cameras, vault/safe, hostage time.
 func _stats_text() -> String:
-	var parts := PackedStringArray([tr("Secured: $%s") % HeistScript.money(_heist.cash),
+	var secured := tr("Secured: $%s") % HeistScript.money(_heist.cash)
+	if _heist.score_line() > 0:  # the score line (saboteur win plan)
+		secured = tr("Secured: $%s / $%s") % [HeistScript.money(_heist.cash), HeistScript.money(_heist.score_line())]
+	var parts := PackedStringArray([secured,
 		tr("Cameras: %s") % (tr("ON") if _heist.cameras_on else tr("OFF"))])
 	var obstacles: Dictionary = _heist.level.obstacles
 	if obstacles.has("vault"):
@@ -443,7 +447,14 @@ func _dev_heist_run() -> void:
 			s[1], s[0] if s[0] != "" else "-", _heist.cameras_on, _heist.vault_open, _heist.carried_bag(1) != null])
 	me.global_position = Vector3(0, 0.1, 5.5)
 	await get_tree().create_timer(0.3).timeout
-	print("[dev] at van -> cash=$%d carrying=%s" % [_heist.cash, _heist.carried_bag(1) != null])
+	# A second bag: one isn't the score line (saboteur win plan).
+	me.global_position = Vector3(7, 0.1, -19.5)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_heist.request_interact("item:Loot1")
+	me.global_position = Vector3(0, 0.1, 5.5)
+	await get_tree().create_timer(0.3).timeout
+	print("[dev] at van -> cash=$%d score_line=$%d carrying=%s" % [_heist.cash, _heist.score_line(), _heist.carried_bag(1) != null])
 	_heist.request_interact("van")
 	print("[dev] leave -> state=%s escaped=%s" % [HeistScript.State.keys()[_heist.state], _heist.escaped_ids])
 	# With --shot, keep the results screen up long enough to photograph it

@@ -72,5 +72,6 @@ func test_escape_text_in_assault() -> void:
 	p.name = str(multiplayer.get_unique_id())
 	heist.players_root.add_child(p)
 	p.global_position = Vector3(0, 0.1, 5.5)
+	heist.cash = heist.score_line()  # the score made: a short getaway reads differently
 	heist._escape()
 	assert_string_contains(I18n.show(heist.result_text), "Escaped during the assault")

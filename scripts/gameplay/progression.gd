@@ -36,6 +36,8 @@ const MAX_RANK := 50
 ##   winner: String, escaped_ids: Array, crew_ids: Array (non-saboteur players
 ##   still in the game), objective_id: String, objective_done: bool,
 ##   job_exists: bool, job_done: bool, job_name: String (the job, #227)
+##   haul_ok: bool (default true): the job or the score line made. A getaway
+##   short of it pays your cut but isn't a win (saboteur win plan).
 ## Returns {lines: [[label, amount], ...], total: int, xp: int, won: bool}.
 static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 	var lines: Array = []
@@ -66,7 +68,7 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 					lines.append([I18n.pack("Hired help"), -(int(take * hired) / ROUND_TO * ROUND_TO)])
 				if ctx.get("taped", false):
 					lines.append([I18n.pack("Your face is on the security tapes"), -(int(take * TAPE_SHARE) / ROUND_TO * ROUND_TO)])
-		won = ctx.get("state", -1) == STATE_ESCAPED and escaped
+		won = ctx.get("state", -1) == STATE_ESCAPED and escaped and ctx.get("haul_ok", true)
 		if won and ctx.get("job_exists", false) and ctx.get("job_done", false):
 			lines.append([I18n.pack("The job: %s", [str(ctx.get("job_name", ""))]), int(JOB_BONUS * float(ctx.get("payout_mult", 1.0)))])
 		var obj: String = ctx.get("objective_id", "")

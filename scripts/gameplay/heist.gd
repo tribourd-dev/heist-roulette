@@ -53,6 +53,11 @@ const RACK_TIER := 0.45
 const VAN_LEFT_X := -1.2
 
 const POLICE_TIME := 90.0
+## The score line (saboteur win plan): a getaway only counts for the crew with
+## the job done or at least this share of the target's loot (not counting the
+## job's own item) secured, rounded down to SCORE_ROUND.
+const SCORE_SHARE := 0.25
+const SCORE_ROUND := 500
 const INTERACT_RANGE := 3.5
 const VAULT_CRACK_TIME := 6.0
 const PANEL_HACK_TIME := 4.0
@@ -150,6 +155,7 @@ var _footsteps: Footsteps
 var _skill: SkillChecks
 var _police: Police
 var _job: Job
+var _levers: SaboteurLevers
 ## Host: sender -> {target, t, pos}: when and where each player started holding
 ## E, and T for a take (K15, HoldGate).
 var _hold_starts := {}
@@ -216,7 +222,57 @@ func is_assault() -> bool:
 ## Does running out of police time start an assault here? Not in the tutorial
 ## or the practice warehouse, where it fails as before.
 func assault_enabled() -> bool:
+	return real_heist()
+
+
+## A real target (not the tutorial or the practice warehouse): the assault, the
+## score line and the van's quorum apply.
+func real_heist() -> bool:
 	return level_id != "training" and not Network.dev_tutorial
+
+
+## The score line in $ (0 = none: practice, where any getaway counts).
+## From the target's loot, the same on every peer (the same build); worked out
+## each time, so a job switched after the build (setup_index) is accounted for.
+func score_line() -> int:
+	if not real_heist():
+		return 0
+	var values: Array = []
+	for b in _bags:
+		if is_instance_valid(b) and not b.get("job"):
+			values.append(b.value)
+	return score_line_for(values)
+
+
+## Does the haul count? The job done, or the score line's worth secured.
+func haul_ok() -> bool:
+	return score_line() <= 0 or job_done() or cash >= score_line()
+
+
+## The saboteur's levers once the alarm rings (saboteur_levers.gd).
+func get_levers() -> SaboteurLevers:
+	return _levers
+
+
+## Pure: the score line for loot worth `values`.
+static func score_line_for(values: Array) -> int:
+	var total := 0
+	for v in values:
+		total += int(v)
+	return int(total * SCORE_SHARE) / SCORE_ROUND * SCORE_ROUND
+
+
+## Pure: how many free players must be in the green zone for the van to leave
+## (half, rounded up): one player can't drive off alone and strand the crew.
+static func van_quorum(free: int) -> int:
+	return maxi(1, ceili(free / 2.0))
+
+
+## Pure: how many of the `free` (not held) players must be aboard: the quorum
+## with the score made; everyone when it's short, so nobody (the saboteur
+## least of all) can drive the crew off to a loss.
+static func van_need(free: int, haul_made: bool) -> int:
+	return van_quorum(free) if haul_made else maxi(1, free)
 
 
 func is_cuffed(id: int) -> bool:
@@ -288,6 +344,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append_array(_surprises.banner_lines())
 	if _job != null:
 		out.append_array(_job.banner_lines())  # the job is off (#227)
+	if _levers != null:
+		out.append_array(_levers.banner_lines())  # a stalled van, a tip (saboteur levers)
 	return out
 
 
@@ -436,12 +494,15 @@ func get_catchable_players() -> Array[Node3D]:
 
 
 ## Who won, given how the heist ended. Pure.
-## s = {state, saboteur (peer id or -1), escaped_ids}.
+## s = {state, saboteur (peer id or -1), escaped_ids, haul_ok (default true)}.
+## The crew wins only if a non-saboteur got away AND the haul counts (the job,
+## or the score line): waiting at the van and leaving empty-handed is the
+## saboteur's win.
 static func decide_winner(s: Dictionary) -> String:
 	var saboteur: int = s.saboteur
 	if saboteur == -1:
 		return "none"
-	if s.state == State.ESCAPED:
+	if s.state == State.ESCAPED and s.get("haul_ok", true):
 		for id in s.escaped_ids:
 			if id != saboteur:
 				return "crew"
@@ -661,6 +722,9 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if cash <= 0 and not is_assault() and not job_done():  # overtime, or the job done: a way out (#226, #227)
 			# Otherwise the saboteur could end the heist in the first second.
 			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
+		if _levers != null and _levers.stalled():  # the saboteur pulled a spark plug
+			return {"prompt": tr("The engine's stalled! %d s (or kick it at the hood)") % ceili(_levers.stall_left),
+				"time": 0.0, "info_only": true}
 		# The alarm is ringing: the driver has the engine running (K10). The
 		# prompt says who's aboard, so a quick exit doesn't strand anyone.
 		var free := get_free_players()
@@ -668,6 +732,19 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		for p in free:
 			if in_van_zone(p.global_position):
 				aboard += 1
+		# Who gets a say: free and not held (a grabbed teammate can't veto).
+		var voters := get_catchable_players()
+		var voters_aboard := 0
+		for p in voters:
+			if in_van_zone(p.global_position):
+				voters_aboard += 1
+		var need := van_need(voters.size(), haul_ok()) if real_heist() else 1
+		if need > 1 and voters_aboard < need:
+			if not haul_ok():  # a short getaway is a loss: nobody does it to the others
+				return {"prompt": tr("Leave in the van — SHORT of the score ($%s of $%s): all %d must be aboard, %d are") % [
+					money(cash), money(score_line()), need, voters_aboard], "time": 0.0, "info_only": true}
+			return {"prompt": tr("Leave in the van — %d of %d aboard (needs %d in the green zone)") % [voters_aboard, voters.size(), need],
+				"time": 0.0, "info_only": true}
 		return {"prompt": tr("Leave in the van — %d of %d aboard (everyone in the green zone escapes)") % [aboard, free.size()],
 			"time": VAN_ALARM_TIME if is_alarm() else VAN_TIME}
 	var item = _item_for_target(target)
@@ -1213,6 +1290,8 @@ func reset_state() -> void:
 		_skill.drills = {}
 	if _police:
 		_police.reset()
+	if _levers:
+		_levers.reset()
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1311,6 +1390,10 @@ func _escape() -> void:
 		_end(State.FAILED, I18n.pack("The van left without anyone in it."))
 	elif saboteur != -1 and Array(escaped) == [saboteur]:
 		_end(State.FAILED, I18n.pack("The van left without the crew."))
+	elif not haul_ok():
+		# Out, but short (saboteur win plan): no job and under the score line.
+		_end(State.ESCAPED, I18n.pack("Got away short! No job done, and $%s of the $%s score line. That's not a score.",
+			[money(cash), money(score_line())]))
 	elif is_assault():
 		_end(State.ESCAPED, I18n.pack("Escaped during the assault! The crew got away with $%s.", [money(cash)]))
 	elif cash > 0:
@@ -1327,9 +1410,10 @@ func _end(new_state: int, text: String) -> void:
 	print("[heist] layout seed %d%s" % [layout_seed, " (mirrored)" if level != null and level.mirrored else ""])
 	if _job and _job.result_line() != "":
 		result_text += "\n" + _job.result_line()  # the job (#227)
-	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids})
-	print("[heist] END (%s, winner %s): %s" % [State.keys()[new_state], winner, text])
-	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner})
+	var ok := haul_ok()
+	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids, "haul_ok": ok})
+	print("[heist] END (%s, winner %s, haul %s): %s" % [State.keys()[new_state], winner, "ok" if ok else "short", text])
+	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner, "haul_ok": ok})
 
 
 ## The saboteur's peer id (host only, from Roles), or -1 if there is none or
@@ -1478,8 +1562,10 @@ func _process(delta: float) -> void:
 func brief() -> Array[String]:
 	var lines: Array[String] = level.brief().duplicate()
 	lines.append_array(level.ways_in())  # big maps (#259)
+	if score_line() > 0:
+		lines.push_front(I18n.pack("SCORE LINE: the job, or $%s secured. Less is a loss.", [money(score_line())]))
 	if _job != null and _job.brief_line() != "":
-		lines.push_front(_job.brief_line())  # the job (#227) comes first
+		lines.push_front(_job.brief_line())  # the job (#227) comes first, then the score line
 	if _planning != null:
 		lines.append_array(_planning.brief_lines())  # hired help (#206)
 	return lines
@@ -1696,6 +1782,11 @@ func _build_shared() -> void:
 	_police.name = "Police"
 	_police.heist = self
 	add_child(_police)
+	# The saboteur's levers once the alarm rings: stall the van, call in a tip.
+	_levers = SaboteurLevers.new()
+	_levers.name = "SaboteurLevers"
+	_levers.heist = self
+	add_child(_levers)
 	_surprises = Surprises.new()
 	_surprises.name = "Surprises"
 	_surprises.heist = self

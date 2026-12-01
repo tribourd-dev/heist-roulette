@@ -64,8 +64,8 @@ func test_jewelry_is_registered_after_the_bank() -> void:
 
 
 func test_jewelry_brief_and_tasks() -> void:
-	assert_eq(heist.brief().slice(1, 1 + JewelryLevel.BRIEF.size()), JewelryLevel.BRIEF, "after the job's line (#227)")
-	assert_eq(heist.brief().slice(1 + JewelryLevel.BRIEF.size()), heist.level.ways_in(), "then the ways in (#259)")
+	assert_eq(heist.brief().slice(2, 2 + JewelryLevel.BRIEF.size()), JewelryLevel.BRIEF, "after the job's line (#227) and the score line")
+	assert_eq(heist.brief().slice(2 + JewelryLevel.BRIEF.size()), heist.level.ways_in(), "then the ways in (#259)")
 	for line in JewelryLevel.BRIEF:
 		for id in Tools.DEFS:
 			assert_false(Tools.name_of(id).to_lower() in line.to_lower(), "'%s' names a tool" % line)

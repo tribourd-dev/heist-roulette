@@ -32,6 +32,10 @@ var _level: Node
 var _deal := {}
 ## Host only: peers that disconnected during the running heist.
 var _left: Array[int] = []
+## Every peer: our OWN role for the running heist ("crew", "saboteur", or ""
+## between heists), so our own client can offer the saboteur's levers
+## (saboteur_levers.gd). Never anyone else's: the host re-checks every lever.
+var my_role := ""
 
 
 func _ready() -> void:
@@ -43,6 +47,8 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	Network.session_ended.connect(_clear)
+	Network.session_ended.connect(func() -> void: my_role = "")
+	reveal_received.connect(func(_r: Dictionary) -> void: my_role = "")
 
 
 # --- Host-only API ---------------------------------------------------------------
@@ -175,6 +181,7 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 	return {
 		"state": outcome.get("state", -1), "cash": level.cash, "saboteur": saboteur,
 		"winner": reveal.get("winner", "none"), "escaped_ids": Array(outcome.get("escaped_ids", [])),
+		"haul_ok": bool(outcome.get("haul_ok", true)),  # the score line (saboteur win plan)
 		"crew_ids": crew, "objective_id": reveal.get("objectives", {}).get(peer, ""),
 		"objective_done": reveal.get("completed", {}).get(peer, false),
 		"payout_mult": Difficulty.value(Difficulty.of(level), "payout"),
@@ -233,6 +240,7 @@ func _level_id() -> String:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_role(payload: Dictionary) -> void:
+	my_role = str(payload.role)
 	if Network.dev_log_positions:
 		print("[roles] my role: %s %s" % [payload.role, payload.objective_id])
 	role_received.emit(payload.role, payload.objective_id, payload.task_lines)

@@ -16,8 +16,8 @@ const COLOR_LOYAL := Palette.NORMAL_GOOD
 const COLOR_CHAOS := Palette.NORMAL_CHAOS
 const COLOR_SABOTEUR := Palette.NORMAL_DANGER
 
-const CREW_TITLE := "You are CREW — pull off the heist, and watch your back."
-const SABOTEUR_TITLE := "You are the SABOTEUR — get the alarm tripped, then run out the clock."
+const CREW_TITLE := "You are CREW — make the score and get out. A saboteur? Maybe not."
+const SABOTEUR_TITLE := "You are the SABOTEUR — don't let the crew get out with the score."
 
 ## The card's band ends this far above the screen centre: above the crosshair,
 ## the detection arcs and the "Hold E" prompt (#225), so it never covers them.
@@ -68,6 +68,9 @@ static func secret_lines(role: String, objective_id: String, task_lines: PackedS
 	var lines := PackedStringArray()
 	if role == "saboteur":
 		lines.append(I18n.t("SABOTAGE — only you can see this"))
+		lines.append(I18n.t("You win if the crew is caught, SWAT seals the building, or the van leaves short of the score."))
+		lines.append("• " + Glyphs.fill(I18n.t("After the alarm: hold {interact} on the van's hood to stall it (once).")))
+		lines.append("• " + Glyphs.fill(I18n.t("After the alarm: hold {interact} on a pay phone to tip off the police (twice).")))
 		for t in task_lines:
 			lines.append("• " + t)
 		return lines

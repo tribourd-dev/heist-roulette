@@ -21,6 +21,11 @@ const EVENTS := {
 	"alarm_raised": {"sound": "alarm_bell", "at": ""},
 	"assault_started": {"sound": "assault_siren", "at": ""},
 	"assault_sealed": {"sound": "", "at": ""},
+	# The saboteur's levers (saboteur_levers.gd): heard where they happen, so the
+	# crew can tell where. Placeholders until a stall/restart sound exists.
+	"van_stalled": {"sound": "drill_jam", "at": "by"},
+	"van_restarted": {"sound": "drill_restart", "at": "by"},
+	"tip_off": {"sound": "phone_dial", "at": "by"},
 	"officers_arrived": {"sound": "door_break", "at": "officer"},
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
 	"bag_secured": {"sound": "bag_secure", "at": "by"},

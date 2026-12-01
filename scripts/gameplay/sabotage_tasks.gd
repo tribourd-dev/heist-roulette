@@ -1,7 +1,9 @@
 class_name SabotageTasks
 extends RefCounted
 ## Suggested sabotage tasks shown to the saboteur, per level (saboteur spec).
-## Pure data. Nothing tracks them: the saboteur wins or loses on the clock.
+## Pure data. Nothing tracks them: the saboteur wins if the crew doesn't get
+## out with the score (heist.gd decide_winner). The levers that work after the
+## alarm (stall the van, tip off the police) are listed by RoleCard.secret_lines.
 ## Each task is deniable: a crew member could plausibly do the same by accident.
 
 const BY_LEVEL := {
@@ -10,7 +12,6 @@ const BY_LEVEL := {
 		"Turn the security cameras back on after someone disables them.",
 		"Get an innocent crew member tied up.",
 		"After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people.",
-		"Make the crew wait at the van (be the last one there).",
 		"Make sure the drill never reaches the vault.",
 		"Leave a tool somewhere the crew won't find it.",
 		"Untie a hostage in the hostage area: the police get their time back.",
@@ -28,7 +29,7 @@ const BY_LEVEL := {
 		"Grab the driver: it trips the alarm.",
 		"Drill a truck lock: it's loud.",
 		"Untie a hostage in the hostage area: the police get their time back.",
-		"Make the crew wait at the van (be the last one there).",
+		"Be the last one to the van: every second you stall is a second the police get.",
 	],
 	"casino": [
 		"Trip the count room lasers.",
@@ -37,7 +38,7 @@ const BY_LEVEL := {
 		"Make sure the keycard cloner never gets a card.",
 		"Force a keycard door open: it's loud.",
 		"Untie a hostage in the hostage area: the police get their time back.",
-		"Make the crew wait at the van (be the last one there).",
+		"Be the last one to the van: every second you stall is a second the police get.",
 	],
 	"chemical": [
 		"Set the thermal charge where a camera can see the glow.",
@@ -45,7 +46,7 @@ const BY_LEVEL := {
 		"Drop a drum somewhere awkward: up the stairs is best.",
 		"Force the front office door: its alarm goes off at once.",
 		"Let the watchman see you acting: he goes straight for the phone.",
-		"Make the crew wait at the van (be the last one there).",
+		"Be the last one to the van: every second you stall is a second the police get.",
 	],
 	"museum": [
 		"Smash the marked painting's case: the alarm goes off and the painting's ruined.",
@@ -54,7 +55,7 @@ const BY_LEVEL := {
 		"Make sure the keycard cloner never gets the curator's badge.",
 		"Kick the skylight in instead of cutting it: it's loud.",
 		"Untie a hostage in the hostage area: the police get their time back.",
-		"Make the crew wait at the van (be the last one there).",
+		"Be the last one to the van: every second you stall is a second the police get.",
 	],
 	"marina": [
 		"Smash a trophy case: the alarm goes off at once.",
@@ -63,7 +64,7 @@ const BY_LEVEL := {
 		"Kick the boathouse skylight in instead of cutting it: it's loud.",
 		"Step into the owner's suite lasers while the cameras are on.",
 		"Untie a hostage in the hostage area: the police get their time back.",
-		"Make the crew wait at the van (be the last one there).",
+		"Be the last one to the van: every second you stall is a second the police get.",
 	],
 	"mansion": [
 		"Trip the safe room lasers.",
@@ -73,7 +74,7 @@ const BY_LEVEL := {
 		"Grab the collector: it trips the alarm.",
 		"Make sure the drill never reaches the safe room.",
 		"Untie a hostage in the hostage area: the police get their time back.",
-		"Make the crew wait at the van (be the last one there).",
+		"Be the last one to the van: every second you stall is a second the police get.",
 	],
 	"jewelry": [
 		"Smash a display case: the alarm goes off at once.",
@@ -82,14 +83,14 @@ const BY_LEVEL := {
 		"Grab the manager: it trips the alarm.",
 		"Make sure the drill never reaches the safe.",
 		"Get an innocent crew member tied up.",
-		"Make the crew wait at the van (be the last one there).",
+		"Be the last one to the van: every second you stall is a second the police get.",
 		"Untie a hostage in the hostage area: the police get their time back.",
 	],
 }
 
 
 ## How many tasks the saboteur is dealt per heist (the HUD corner stays short).
-const SHOWN := 6
+const SHOWN := 4
 
 
 ## On every real target (#193): takedowns, bodies, the pay phone.
@@ -98,6 +99,8 @@ const EVERY_TARGET := [
 	"Leave a body where a guard will find it.",
 	"Make sure the pay phone stays connected.",
 	"Fire a warning shot while the crew is sneaking.",
+	"Keep the job undone: without it the crew needs the whole score line in cash.",
+	"Drop loot somewhere silly. Every bag short of the score line is yours.",
 	"Waste the taser's charges.",
 	"Make sure the security tapes stay behind.",
 	"Let the negotiator's deadline run out.",
