@@ -45,7 +45,7 @@ static func build(lvl: Level) -> void:
 	_gate(lvl, ChainedGate.new(), "dock_door", "DockDoor", Vector3(22, g, -48), "x", 4.0)
 	var flight := _push(lvl, "escape_flight", "EscapeFlight", Vector3(31, ONE + 1.1, -15.55), "x", Vector3(0, 0, -1), false, 1.9)
 	flight.push_text = PushBarDoor.LOWER_TEXT
-	lvl._add_scripted_obstacle(Skylight.new(), "escape_window", "EscapeWindow", Vector3(28, ONE + g, -21), Vector3(0.12, 2.4, 1.8), Color(0.6, 0.8, 0.95, 0.55))
+	lvl._add_scripted_obstacle(GlassDoor.new(), "escape_window", "EscapeWindow", Vector3(28, ONE + g, -21), Vector3(0.12, 2.4, 1.8), Color(0.6, 0.8, 0.95, 0.55))
 	_push(lvl, "bulkhead", "RoofBulkhead", Vector3(-8, ROOF + g, -34), "z", Vector3(-1, 0, 0), true)
 	_gate(lvl, ChainedGate.new(), "stair_a_chain", "StairAChain", Vector3(A_W, B1 + g, -35.95), "x", 1.75)
 	_gate(lvl, ChainedGate.new(), "kiosk_gate", "KioskGate", Vector3(-21, g, 1.95), "x", 2.0)
@@ -56,7 +56,7 @@ static func build(lvl: Level) -> void:
 	# door in the outer walls is public or has a gate (test_grand_bank_routes).
 	for t: Array in [["terrace_door_board", Vector3(-20, TWO + g, -12)], ["terrace_door_dining", Vector3(-20, TWO + g, -34)],
 			["terrace_door_vp", Vector3(20, TWO + g, -34)]]:
-		lvl._add_scripted_obstacle(Skylight.new(), t[0], "TerraceDoor", t[1], Vector3(0.12, 2.4, 1.8), Color(0.6, 0.8, 0.95, 0.55))
+		lvl._add_scripted_obstacle(GlassDoor.new(), t[0], "TerraceDoor", t[1], Vector3(0.12, 2.4, 1.8), Color(0.6, 0.8, 0.95, 0.55))
 	_push(lvl, "back_door", "BackLaneDoor", Vector3(0, g, -48), "x", Vector3(0, 0, 1), true)
 	_push(lvl, "deposit_staff_door", "DepositStaffDoor", Vector3(14, B1 + g, -24), "x", Vector3(0, 0, -1), true)
 	# Shafts nobody should fall down by accident: the laundry chute's hatches

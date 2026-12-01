@@ -101,10 +101,10 @@ func test_every_door_to_the_outside_is_public_or_gated() -> void:
 		var outside := false
 		for s in [-1.0, 1.0]:
 			var code := GrandBankRooms.room_at(k, float(d[1]) + n.x * s, float(d[2]) + n.y * s)
-			if code == "OUT" or code == "TER":
+			if code == "OUT" or code == "TER" or (k == 3 and code in ["RF", "PLN", "HEL", "SGN"]):
 				outside = true
 		var at := Vector2(d[1], d[2])
-		if not outside or (k == 0 and at in PUBLIC_DOORS):
+		if not outside or (k == 0 and at in PUBLIC_DOORS) or (k == 3 and at == Vector2(-2, -36)):  # the machine room: its gate is the hatch in its floor
 			continue
 		var gated := gates.any(func(g: Vector3) -> bool: return Vector2(g.x, g.z).distance_to(at) < 0.6 and absf(g.y - Storey.y(k) - 1.2) < 1.3)
 		if not gated:
@@ -132,6 +132,8 @@ func test_gates_and_shortcuts_are_built() -> void:
 	for id in ["escape_door", "president_door", "booth_door", "lift_door_0", "lift_door_1", "lift_door_2", "lmr_hatch",
 			"dome_hatch", "laundry_vent", "cart_hatch", "skylight_ctl", "skylight_ren"]:
 		assert_true(lvl.obstacles.has(id), "%s is built" % id)
+	for id in ["escape_window", "terrace_door_board", "terrace_door_dining", "terrace_door_vp"]:
+		assert_true(lvl.obstacles[id] is GlassDoor, "%s is glass in a wall: heard on its own floor" % id)
 	var door: PushBarDoor = lvl.obstacles.escape_door
 	assert_eq(door.inside, Vector3(1, 0, 0), "mirrored, the control room is on the other side")
 	assert_eq(lvl.get_children().filter(func(c: Node) -> bool: return c is Ladder).size(), GrandBankRooms.LADDERS.size(), "every climb volume")

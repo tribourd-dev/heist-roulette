@@ -810,8 +810,8 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
   - The cover rule and the bolt-hole rule hold (a test samples the main routes).
   - `--dev-walk-run` prints the shortest van-to-vault path as 125–145 m and each approach's time.
 - **Verify:** `--dev-route-run --level=grand_bank` on seeds 0, 1, 2 and 7 prints `12/12 ways in clear`; six windowed screenshots, one per storey.
-- **Result (2026-12-01, #351):** built; `12/12 ways in clear` on seeds 0, 1, 2 and 7; the shortest van-to-vault walk is **124.9 m** (27.8 s), inside the owner's 115–145 m. Measurements are in `docs/PERFORMANCE.md`, "Grand Bank stage 1". What stage 1 changed in the plan, and what it leaves for later:
-  - **The vault stair turned round** again: its top is at the west end of the vault lobby (−6, B1, −45) and it goes down eastwards to (0, B2, −45). From the day gate you now cross the lobby first. That alone moved the shortest walk from 114.8 m to 124.9 m.
+- **Result (2026-12-01, #351):** built; `12/12 ways in clear` on seeds 0, 1, 2 and 7; the shortest van-to-vault walk is **120.4 m** on seed 0 and **124.9 m** on its mirror (27–28 s at a walk), inside the owner's 115–145 m. Measurements are in `docs/PERFORMANCE.md`, "Grand Bank stage 1". What stage 1 changed in the plan, and what it leaves for later:
+  - **The vault stair turned round** again: its top is at the west end of the vault lobby (−6, B1, −45) and it goes down eastwards to (0, B2, −45). From the day gate you now cross the lobby first. That alone moved the shortest walk from 114.8 m to 120–125 m.
   - **The secretary-to-president door is at x 13, not 16:** at 16 it opened straight onto the railing of the president's stair.
   - **The president's stair** runs along x inside its own small lobby (PST, x 14..22, z −12..−9) carved from the private banking lounge; its foot door opens from the stair side only. The east corridor's door into the lounge was dropped (it would have led into that lobby).
   - **The bridge** has 2 m openings at both ends (stage 0 had walled it off from the gallery), and the cold store a door from the stores.

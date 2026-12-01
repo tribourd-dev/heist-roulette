@@ -564,6 +564,7 @@ msgid "A gala downstairs, a masterpiece upstairs."
 msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
+#: scripts/gameplay/obstacles/glass_door.gd
 #: scripts/gameplay/obstacles/skylight.gd
 msgid "A glass cutter opens it quietly"
 msgstr ""
@@ -1352,6 +1353,7 @@ msgid "Cut the chain"
 msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
+#: scripts/gameplay/obstacles/glass_door.gd
 msgid "Cut the glass"
 msgstr ""
 
@@ -4260,6 +4262,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/alarmed_door.gd
 msgid "Smash the door in (alarm)"
+msgstr ""
+
+#: scripts/gameplay/obstacles/glass_door.gd
+msgid "Smash the glass (loud)"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd

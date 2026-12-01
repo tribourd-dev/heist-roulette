@@ -3222,6 +3222,9 @@ msgstr "砸碎展示柜（警报！）"
 msgid "Smash the door in (alarm)"
 msgstr ""
 
+msgid "Smash the glass (loud)"
+msgstr ""
+
 msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
 msgstr ""
 
