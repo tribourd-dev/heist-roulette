@@ -52,7 +52,9 @@ func _ready() -> void:
 	ach.text = "Achievements"  # #277
 	ach.pressed.connect(func() -> void:
 		var s := AchievementsScreen.new()
-		s.closed.connect(s.queue_free)
+		s.closed.connect(func() -> void:
+			s.queue_free()
+			ach.grab_focus())  # gamepads: focus back on the Locker (K13)
 		add_child(s))
 	row.add_child(ach)
 	var close := Button.new()

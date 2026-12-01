@@ -15,19 +15,19 @@ const ACTIVE := 3
 ## id -> {name, text, cash, xp}. Rewards sit beside a heist's payout ($1,500 to
 ## $25,000; a win is 150 XP): a good bonus, not a second heist.
 const LIST := {
-	"ghost_run": {"name": "Ghost Run", "text": "Win as crew without the alarm going off.", "cash": 2000, "xp": 200},
-	"hard_boiled": {"name": "Hard Boiled", "text": "Win as crew on Hard.", "cash": 3000, "xp": 300},
-	"crowd_control": {"name": "Crowd Control", "text": "Tie up 3 people in one heist.", "cash": 1500, "xp": 150},
-	"heavy_lifter": {"name": "Heavy Lifter", "text": "Secure 3 loot bags yourself in one heist.", "cash": 2000, "xp": 200},
-	"clean_hands": {"name": "Clean Hands", "text": "Win as crew without knocking anyone out.", "cash": 2500, "xp": 250},
-	"hot_exit": {"name": "Hot Exit", "text": "Escape during the police assault.", "cash": 2500, "xp": 250},
-	"photo_finish": {"name": "Photo Finish", "text": "Escape with less than 10 seconds on the police timer.", "cash": 2500, "xp": 250},
-	"lights_out": {"name": "Lights Out", "text": "Turn the cameras off and win.", "cash": 1500, "xp": 150},
-	"safecracker": {"name": "Safecracker", "text": "Drill something open and win.", "cash": 1500, "xp": 150},
-	"inside_job": {"name": "Inside Job", "text": "Win as the saboteur.", "cash": 3000, "xp": 300},
-	"model_employee": {"name": "Model Employee", "text": "Complete your secret objective as crew.", "cash": 1500, "xp": 150},
+	"ghost_run": {"name": "No Sirens", "text": "Win as crew without the alarm going off.", "cash": 2000, "xp": 200},
+	"hard_boiled": {"name": "Hard Mode", "text": "Win as crew on Hard.", "cash": 3000, "xp": 300},
+	"crowd_control": {"name": "Full House", "text": "Tie up 3 people in one heist.", "cash": 1500, "xp": 150},
+	"heavy_lifter": {"name": "Pack Mule", "text": "Secure 3 loot bags yourself in one heist.", "cash": 2000, "xp": 200},
+	"clean_hands": {"name": "Clean Hands", "text": "Win as crew without knocking anyone out (no takedowns, punches, tasers or thrown things).", "cash": 2500, "xp": 250},
+	"hot_exit": {"name": "Siren Song", "text": "Escape during the police assault.", "cash": 2500, "xp": 250},
+	"photo_finish": {"name": "Down to the Wire", "text": "Escape with less than 10 seconds on the police timer.", "cash": 2500, "xp": 250},
+	"lights_out": {"name": "Lights Off, Job Done", "text": "Turn the cameras off and win.", "cash": 1500, "xp": 150},
+	"safecracker": {"name": "Crack and Run", "text": "Drill something open and win.", "cash": 1500, "xp": 150},
+	"inside_job": {"name": "Two-Faced", "text": "Win as the saboteur.", "cash": 3000, "xp": 300},
+	"model_employee": {"name": "Teacher's Pet", "text": "Complete your secret objective as crew.", "cash": 1500, "xp": 150},
 	"all_aboard": {"name": "All Aboard", "text": "Win with every crew member in the van.", "cash": 2000, "xp": 200},
-	"pass_it_on": {"name": "Pass It On", "text": "Take a loot bag from a teammate.", "cash": 1000, "xp": 100},
+	"pass_it_on": {"name": "Hot Potato", "text": "Take a loot bag from a teammate.", "cash": 1000, "xp": 100},
 	"bonk_bonk": {"name": "Bonk Bonk", "text": "Knock out 2 people with punches in one heist.", "cash": 1500, "xp": 150},
 	"negotiator": {"name": "The Negotiator", "text": "Release a hostage to the police.", "cash": 2000, "xp": 200},
 }
@@ -63,6 +63,12 @@ static func active_for(w: int, forced := "") -> Array[String]:
 	return out
 
 
+## Do challenges count for this heist? Not in the tutorial or the practice
+## warehouse (#277 review: part 2 handed out Two-Faced every week).
+static func counts_here(f: Dictionary) -> bool:
+	return f.get("level", "") != "training" and not f.get("tutorial", false)
+
+
 ## Did the heist's facts `f` meet challenge `id`?
 static func met(id: String, f: Dictionary) -> bool:
 	var crew: bool = f.get("role", "crew") == "crew"
@@ -77,7 +83,8 @@ static func met(id: String, f: Dictionary) -> bool:
 		"heavy_lifter":
 			return int(f.get("bags_secured", 0)) >= 3
 		"clean_hands":
-			return crew_win and int(f.get("takedowns", 0)) == 0 and int(f.get("punch_kos", 0)) == 0
+			return crew_win and int(f.get("takedowns", 0)) == 0 and int(f.get("punch_kos", 0)) == 0 \
+				and int(f.get("knockouts", 0)) == 0
 		"hot_exit":
 			return crew_win and f.get("assault", false)
 		"photo_finish":

@@ -38,7 +38,6 @@ func test_progress_for_counted_ones() -> void:
 	assert_eq(_row("CAREER_CRIMINAL").progress, "7/25")
 	assert_eq(_row("MASTERMIND").progress, "2/10")
 	assert_eq(_row("OVERACHIEVER").progress, "25/25", "capped at the target")
-	assert_eq(_row("WORLD_TOUR").progress, "2/%d" % Levels.ORDER.size())
 	assert_eq(_row("MADE_MAN").progress, "1/10", "rank 1 at 0 XP")
 	assert_eq(_row("GHOST").progress, "", "a one-off has no counter")
 
@@ -80,3 +79,22 @@ func test_the_locker_has_achievements() -> void:
 	for b in lk.find_children("*", "Button", true, false):
 		found = found or (b as Button).text == "Achievements"
 	assert_true(found)
+
+
+func test_world_tour_counts_the_targets_on_offer() -> void:
+	assert_eq(_row("WORLD_TOUR").progress, "%d/%d" % [mini(2, Levels.available().size()), Levels.available().size()])
+
+
+func test_a_broken_save_doesnt_break_the_screen() -> void:
+	var rows := AchievementsScreen.rows({"achievements": "oops", "achievement_progress": 5, "stats": []})
+	assert_eq(rows.size(), Achievements.LIST.size())
+
+
+func test_the_menu_list_refreshes() -> void:
+	var menu = MainMenuScript.new()
+	add_child_autofree(menu)
+	await wait_process_frames(1)
+	var label := menu.find_child("WeeklyChallenges", true, false) as Label
+	label.text = "stale"
+	Profile.changed.emit()
+	assert_ne(label.text, "stale", "redrawn when the profile changes")

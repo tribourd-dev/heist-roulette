@@ -105,11 +105,13 @@ func _build_ui() -> void:
 	ach_btn.tooltip_text = "Every achievement, your progress, and this week's challenges"
 	ach_btn.pressed.connect(open_achievements)
 	box.add_child(ach_btn)
-	var week := Challenges.this_week()
 	var challenges := Label.new()
 	challenges.name = "WeeklyChallenges"
-	challenges.text = "\n".join(Challenges.menu_lines(Challenges.active_for(week, Network.dev_challenge),
-		Profile.challenges_done_in(Profile.data, week)))
+	_challenges_label = challenges
+	_ach_btn = ach_btn
+	_refresh_challenges()
+	Profile.changed.connect(_refresh_challenges)
+	visibility_changed.connect(_refresh_challenges)  # back to the menu: a new week, a done tick
 	challenges.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	challenges.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	challenges.offset_left = 14
@@ -200,11 +202,27 @@ func start_field_training() -> void:
 		Network.tutorial_part = 1  # hosting failed: back to normal
 
 
+var _challenges_label: Label
+var _ach_btn: Button
+
+
+## This week's challenges on the menu (#277), redrawn when they may have changed.
+func _refresh_challenges() -> void:
+	if _challenges_label == null:
+		return
+	var week := Challenges.this_week()
+	_challenges_label.text = "\n".join(Challenges.menu_lines(Challenges.active_for(week, Network.dev_challenge),
+		Profile.challenges_done_in(Profile.data, week)))
+
+
 ## The Achievements screen (#277) over the menu.
 func open_achievements() -> void:
 	var s := AchievementsScreen.new()
 	s.name = "AchievementsScreen"
-	s.closed.connect(s.queue_free)
+	s.closed.connect(func() -> void:
+		s.queue_free()
+		if _ach_btn != null:
+			_ach_btn.grab_focus())  # gamepads: focus back on the menu (K13)
 	add_child(s)
 
 

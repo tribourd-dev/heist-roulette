@@ -48,6 +48,7 @@ const PHOTO_FINISH_SECONDS := 10.0
 var _counts := {}
 var _alarm := false
 var _assault := false  # the police assault happened (#226)
+var _week := -1  # host: the challenge week the heist started in
 var _level: Node
 ## This peer: what's arrived for the heist that just ended.
 var _facts := {}
@@ -154,7 +155,7 @@ static func facts_for(peer: int, counts: Dictionary, shared: Dictionary) -> Dict
 		"freed": c.get("freed", false), "tied": int(c.get("tied", 0)),
 		"drilled": c.get("drilled", false), "cameras_off": c.get("cameras_off", false),
 		"takedowns": int(c.get("takedowns", 0)), "punch_kos": int(c.get("punch_kos", 0)),
-		"released": int(c.get("released", 0)),
+		"released": int(c.get("released", 0)), "knockouts": int(c.get("knockouts", 0)),
 	}
 	f.merge(shared)
 	return f
@@ -173,8 +174,9 @@ static func count_event(counts: Dictionary, kind: String, data: Dictionary) -> v
 		# Weekly challenges (#277).
 		"takedown": _bump(counts, by, "takedowns")
 		"punched":
-			if data.get("result", "") == "ko":
-				_bump(counts, by, "punch_kos")
+			if data.get("result", "") == "ko" and data.get("kind", "") != "crew":
+				_bump(counts, by, "punch_kos")  # teammates don't count: no farming on friends
+		"tased", "civilian_bonked", "guard_bonked": _bump(counts, by, "knockouts")
 		"hostage_released": _bump(counts, by, "released")
 
 
@@ -198,6 +200,7 @@ func _on_heist_started() -> void:
 	_counts = {}
 	_alarm = false
 	_assault = false
+	_week = Challenges.this_week()  # the host's week at the start judges the heist (#277)
 
 
 func _on_heist_event(kind: String, data: Dictionary) -> void:
@@ -221,7 +224,8 @@ func _on_reveal(reveal: Dictionary) -> void:
 		var id: int = p.name.to_int()
 		if id != saboteur and not id in escaped:
 			all_crew = false
-	var shared := {"alarm": _alarm, "assault": _assault, "all_crew_escaped": all_crew and not escaped.is_empty(),
+	var shared := {"week": _week if _week >= 0 else Challenges.this_week(), "tutorial": Network.dev_tutorial,
+		"alarm": _alarm, "assault": _assault, "all_crew_escaped": all_crew and not escaped.is_empty(),
 		"time_left": float(_level.time_left), "difficulty": str(_level.difficulty),
 		"level": str(_level.level_id)}
 	for p in _level.get_players():
@@ -259,7 +263,7 @@ func _try_evaluate() -> void:
 	if f.get("won", false) and f.get("role", "") == "crew" and not f.get("level", "") in escaped_from:
 		escaped_from.append(f.get("level", ""))
 	f["targets_escaped"] = escaped_from
-	f["all_targets"] = Levels.ORDER
+	f["all_targets"] = Levels.available()  # what's on offer in this build (#277 review: the launch build has the bank only)
 	f["stats"] = Profile.data.get("stats", {})
 	f["owned_count"] = Profile.data.get("owned", []).size()
 	var def := Objectives.get_def(_objective_id)
@@ -268,15 +272,24 @@ func _try_evaluate() -> void:
 	_summary = {}
 	var got := unlock_all(earned(f))
 	var done := complete_challenges(f)
+	var cash := 0
+	var xp := 0
+	for id in done:
+		cash += int(Challenges.LIST[id].cash)
+		xp += int(Challenges.LIST[id].xp)
+	if not done.is_empty():  # the bonus may reach a rank (Made Man) the payout didn't
+		got.append_array(unlock_all(from_profile(Profile.data.get("owned", []).size(), Profile.rank())))
 	var lines := ResultsScreen.format_unlocks(got, done)
 	if not lines.is_empty():
-		get_tree().call_group("results_screen", "set_unlocks", lines)  # the results screen says so (#277)
+		get_tree().call_group("results_screen", "set_unlocks", lines, cash, xp)  # the results screen says so (#277)
 
 
 ## This peer, at the end of a heist (#277): this week's challenges `f` met that
 ## weren't done yet are recorded and paid. Returns their ids.
 func complete_challenges(f: Dictionary) -> Array[String]:
-	var week := Challenges.this_week()
+	if not Challenges.counts_here(f):
+		return [] as Array[String]
+	var week := int(f.get("week", Challenges.this_week()))
 	var active := Challenges.active_for(week, Network.dev_challenge)
 	var new_ids := Challenges.newly_done(f, active, Profile.challenges_done_in(Profile.data, week))
 	for id in new_ids:

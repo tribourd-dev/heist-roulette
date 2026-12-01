@@ -90,7 +90,14 @@ static func migrate(d: Dictionary) -> Dictionary:
 			or typeof(ch.get("done")) != TYPE_ARRAY:
 		out.challenges = {"week": -1, "done": []}
 	else:
-		out.challenges = {"week": int(ch.week), "done": ch.done.filter(func(x) -> bool: return x is String)}
+		var kept: Dictionary = ch.duplicate(true)  # keys a newer version added inside survive
+		kept.week = int(ch.week)
+		kept.done = ch.done.filter(func(x) -> bool: return x is String)
+		out.challenges = kept
+	if typeof(out.get("achievements", [])) != TYPE_ARRAY:
+		out.achievements = []
+	if typeof(out.get("achievement_progress", {})) != TYPE_DICTIONARY:
+		out.achievement_progress = {}
 	out.version = maxi(int(out.get("version", 0)), VERSION)
 	out.xp = int(out.xp)
 	out.cash = int(out.cash)
@@ -110,7 +117,11 @@ static func record_challenge(d: Dictionary, id: String, week: int) -> bool:
 	if id in done or not Challenges.LIST.has(id):
 		return false
 	done.append(id)
-	d.challenges = {"week": week, "done": done}
+	var ch: Dictionary = d.get("challenges", {}) if typeof(d.get("challenges")) == TYPE_DICTIONARY else {}
+	ch = ch.duplicate(true)
+	ch.week = week
+	ch.done = done
+	d.challenges = ch
 	var r: Dictionary = Challenges.LIST[id]
 	d.cash = int(d.get("cash", 0)) + int(r.cash)
 	d.xp = int(d.get("xp", 0)) + int(r.xp)

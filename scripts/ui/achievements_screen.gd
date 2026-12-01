@@ -24,8 +24,9 @@ var _challenges: Label
 
 ## Pure: a row per achievement from profile data `d`: {id, name, text, unlocked, progress ("" or "n/m")}.
 static func rows(d: Dictionary) -> Array[Dictionary]:
-	var have: Array = d.get("achievements", [])
-	var stats: Dictionary = d.get("stats", {})
+	var have: Array = d.get("achievements", []) if d.get("achievements") is Array else []
+	var stats: Dictionary = d.get("stats", {}) if d.get("stats") is Dictionary else {}
+	var progress_d: Dictionary = d.get("achievement_progress", {}) if d.get("achievement_progress") is Dictionary else {}
 	var out: Array[Dictionary] = []
 	for id: String in Achievements.LIST:
 		var progress := ""
@@ -36,9 +37,11 @@ static func rows(d: Dictionary) -> Array[Dictionary]:
 			match src:
 				"rank":
 					n = Progression.rank_for(int(d.get("xp", 0)))
-				"targets":
-					target = Levels.ORDER.size()
-					n = d.get("achievement_progress", {}).get("targets_escaped", []).size()
+				"targets":  # what's on offer in this build (the launch build: the bank)
+					var offer := Levels.available()
+					target = offer.size()
+					var escaped = progress_d.get("targets_escaped", [])
+					n = offer.filter(func(t: String) -> bool: return escaped is Array and t in escaped).size()
 				_:
 					n = int(stats.get(src, 0))
 			progress = "%d/%d" % [mini(n, target), target]
@@ -47,7 +50,7 @@ static func rows(d: Dictionary) -> Array[Dictionary]:
 	return out
 
 
-## "Unlocked 5/24", translated.
+## "Unlocked 5/23", translated.
 static func summary(d: Dictionary) -> String:
 	var have := 0
 	for r in rows(d):

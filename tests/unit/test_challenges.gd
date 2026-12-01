@@ -169,3 +169,63 @@ func test_results_lines_for_unlocks() -> void:
 func test_parse_dev_challenge() -> void:
 	assert_eq(Network.parse_dev_args(PackedStringArray(["--challenge=ghost_run"])).challenge, "ghost_run")
 	assert_eq(Network.parse_dev_args(PackedStringArray([])).challenge, "")
+
+
+# --- Review fixes ---
+
+func test_no_challenges_in_the_tutorial_or_the_practice_warehouse() -> void:
+	assert_false(C.counts_here({"level": "training"}), "the warehouse is practice")
+	assert_false(C.counts_here({"level": "bank", "tutorial": true}))
+	assert_true(C.counts_here({"level": "bank"}))
+
+
+func test_challenge_names_differ_from_achievement_names() -> void:
+	var ach := {}
+	for id: String in Achievements.LIST:
+		ach[Achievements.LIST[id][0]] = true
+	for id: String in C.LIST:
+		assert_false(ach.has(C.LIST[id].name), "%s: its own name, not an achievement's" % id)
+
+
+func test_clean_hands_counts_every_knock_out() -> void:
+	var counts := {}
+	Achievements.count_event(counts, "tased", {"by": 5, "target": "guard:G"})
+	Achievements.count_event(counts, "civilian_bonked", {"by": 5, "civilian": "C", "what": "bag"})
+	var f := Achievements.facts_for(5, counts, {})
+	assert_eq(f.knockouts, 2)
+	assert_false(C.met("clean_hands", _win({"knockouts": 1})), "a taser or a thrown bag isn't clean")
+
+
+func test_punching_teammates_doesnt_count_for_bonk_bonk() -> void:
+	var counts := {}
+	Achievements.count_event(counts, "punched", {"by": 5, "target": "player:6", "kind": "crew", "result": "ko"})
+	assert_eq(Achievements.facts_for(5, counts, {}).punch_kos, 0, "no farming on friends")
+
+
+func test_a_newer_save_and_a_float_week_load() -> void:
+	var m := ProfileScript.migrate({"version": 3, "challenges": {"week": 2900.0, "done": ["ghost_run"], "streak": 4}})
+	assert_eq(m.version, 3, "a newer save keeps its version")
+	assert_eq(m.challenges.week, 2900)
+	assert_eq(m.challenges.done, ["ghost_run"])
+	assert_eq(m.challenges.get("streak"), 4, "keys a newer version added inside survive")
+
+
+func test_record_keeps_extra_keys() -> void:
+	var d := ProfileScript.fresh()
+	d.challenges["streak"] = 2
+	ProfileScript.record_challenge(d, "ghost_run", 5)
+	assert_eq(d.challenges.get("streak"), 2)
+
+
+func test_broken_achievement_entries_are_repaired() -> void:
+	var m := ProfileScript.migrate({"version": 2, "achievements": "oops", "achievement_progress": 3})
+	assert_eq(m.achievements, [])
+	assert_eq(m.achievement_progress, {})
+
+
+func test_the_payout_shows_the_bonus() -> void:
+	var p := {"cash_total": 5000, "xp_total": 400, "rank_before": 1, "rank_after": 1, "xp": 100, "total": 1000, "lines": []}
+	var q := ResultsScreen.with_bonus(p, 2000, 300)
+	assert_eq(q.cash_total, 7000, "the bank line counts the challenge money")
+	assert_eq(q.xp_total, 700)
+	assert_eq(q.rank_after, Progression.rank_for(700))
