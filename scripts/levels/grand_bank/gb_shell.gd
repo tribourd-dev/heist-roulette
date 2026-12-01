@@ -66,6 +66,8 @@ static func edge_kind(k: int, a: int, b: int) -> String:
 	var all := GrandBankRooms.rooms()
 	if a < 0 or b < 0:
 		var r: Dictionary = all[b if a < 0 else a]
+		if r.kind == GrandBankRooms.WELL and k >= 2:
+			return "parapet"  # a court's edge on the terraces' and the roof's level
 		return {GrandBankRooms.ROOM: "wall", GrandBankRooms.SHAFT: "wall", GrandBankRooms.WELL: "wall",
 			GrandBankRooms.OPEN: "parapet", GrandBankRooms.BALCONY: "parapet"}.get(r.kind, "")
 	var ka: String = all[a].kind
@@ -76,6 +78,8 @@ static func edge_kind(k: int, a: int, b: int) -> String:
 		return "railing"
 	if ka == GrandBankRooms.OPEN and kb == GrandBankRooms.OPEN:
 		return ""
+	if k == 2 and "BRG" in [all[a].code, all[b].code] and "GAL" in [all[a].code, all[b].code]:
+		return "railing"  # the bridge meets the round gallery: its balustrade, not a wall
 	if ka == GrandBankRooms.WELL or kb == GrandBankRooms.WELL:
 		var other := kb if ka == GrandBankRooms.WELL else ka
 		if other == GrandBankRooms.WELL:
@@ -111,6 +115,12 @@ static func edge_runs(k: int) -> Array[Dictionary]:
 
 
 static var _runs := {}
+
+
+## Does the thick outline wall replace an edge of `kind` on storey `k`? On 2
+## it's only parapet height, so a room's full-height wall stays. Pure.
+static func _drops(k: int, kind: String) -> bool:
+	return k < 2 or kind != "wall"
 
 
 ## Is the unit edge from `p` to `q` inside a thick outline wall? Pure.
@@ -158,7 +168,7 @@ static func _edge_runs(k: int) -> Array[Dictionary]:
 	for z in range(z0, z1 + 1):  # walls along x, on the line z
 		for x in range(x0, x1):
 			var kind := edge_kind(k, g.get(Vector2i(x, z - 1), -1), g.get(Vector2i(x, z), -1))
-			if kind != "" and clip and _in_band(Vector2(x, z), Vector2(x + 1, z)):
+			if kind != "" and clip and _drops(k, kind) and _in_band(Vector2(x, z), Vector2(x + 1, z)):
 				kind = ""
 			if kind != "":
 				var key := "%s|x|%d" % [kind, z]
@@ -168,7 +178,7 @@ static func _edge_runs(k: int) -> Array[Dictionary]:
 	for x in range(x0, x1 + 1):  # walls along z, on the line x
 		for z in range(z0, z1):
 			var kind := edge_kind(k, g.get(Vector2i(x - 1, z), -1), g.get(Vector2i(x, z), -1))
-			if kind != "" and clip and _in_band(Vector2(x, z), Vector2(x, z + 1)):
+			if kind != "" and clip and _drops(k, kind) and _in_band(Vector2(x, z), Vector2(x, z + 1)):
 				kind = ""
 			if kind != "":
 				var key := "%s|z|%d" % [kind, x]
@@ -253,7 +263,14 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 		for d in doors:
 			gaps.append(d.span)
 		for p in cut_span(span, gaps):
-			_edge_box(lvl, body, run.along, run.line, p, base, height, thick, color)
+			if kind == "railing" and _bridge_rail(k, run):
+				# The bridge's sides: a balustrade to look at (a solid rail to collide with).
+				var a := _pt(run, p.x)
+				var e := _pt(run, p.y)
+				_slab_piece(lvl, body, null, {"a": a, "b": e, "y0": base, "y1": base + height, "ea": 0.0, "eb": 0.0, "thick": thick})
+				_balustrade(_bal_buf(lvl), a, e, base, height)
+			else:
+				_edge_box(lvl, body, run.along, run.line, p, base, height, thick, color)
 			counts[kind] += 1
 		for d in doors:
 			var opts: Dictionary = d.opts
@@ -466,6 +483,9 @@ static func _clipped(rects: Array, g: Dictionary) -> Array[Rect2]:
 
 ## The drum ledge's gap (degrees), over the bridge's west end (z -12..-10): link 17.
 const LEDGE_GAP := Vector2(168, 179)
+## The roof's inner railing (r 6.6..8 is floor the void's cells leave), open over the bridge.
+const INNER_R := 6.55
+const INNER_GAP := Vector2(167, 180)
 
 
 ## How high the outline's thick wall stands on storey `k`: Vector2(bottom, top).
@@ -579,11 +599,13 @@ static func _bands(lvl: Level, body: StaticBody3D, k: int) -> void:
 				_slab_piece(lvl, body, b, p)
 				counts.wall += 1
 	_emit(lvl, body, b, C_WALL)
-	var r := Arch.buf(lvl)
 	for p in round_railing(k):
-		_slab_piece(lvl, body, r, p)
+		_slab_piece(lvl, body, null, p)
+		_balustrade(_bal_buf(lvl), p.a, p.b, p.y0, float(p.y1) - float(p.y0))
 		counts.railing += 1
-	_emit(lvl, body, r, C_RAIL)
+	if _bal != null:
+		_emit(lvl, body, _bal, C_BALUSTER)
+		_bal = null
 
 
 ## The rotunda's railing (2: round the void, open where the bridge crosses) or
@@ -597,6 +619,14 @@ static func round_railing(k: int) -> Array[Dictionary]:
 	var gaps: Array[Vector2] = [LEDGE_GAP]
 	if k == 2:
 		gaps = [Vector2(0, 15), Vector2(165, 180)]
+	else:
+		# On the roof the cells kept round the void leave a floor ring inside the
+		# railing: a second railing fences it off, open only over the bridge.
+		for i in 48:
+			for p in cut_span(Vector2(i * 7.5, (i + 1) * 7.5), [INNER_GAP] as Array[Vector2]):
+				var a := GrandBankRooms.ROTUNDA_CENTRE + Vector2(cos(deg_to_rad(p.x)), sin(deg_to_rad(p.x))) * INNER_R
+				var e := GrandBankRooms.ROTUNDA_CENTRE + Vector2(cos(deg_to_rad(p.y)), sin(deg_to_rad(p.y))) * INNER_R
+				out.append({"a": a, "b": e, "y0": y, "y1": y + Level.EDGE_H, "ea": 0.03, "eb": 0.03, "thick": RAIL_T})
 	var c := GrandBankRooms.ROTUNDA_CENTRE
 	var rr := GrandBankRooms.ROTUNDA_R
 	for i in 24:
@@ -624,8 +654,44 @@ static func _slab_piece(lvl: Level, body: StaticBody3D, b: Arch.Buf, p: Dictiona
 	var md := Vector3(-dir.x if lvl.mirrored else dir.x, 0, dir.y)
 	shape.transform = Transform3D(Basis(md, Vector3.UP, md.cross(Vector3.UP)), lvl._m(centre))
 	body.add_child(shape)
+	if b == null:
+		return  # a collider only: its look is drawn some other way (a balustrade)
 	var d3 := Vector3(dir.x, 0, dir.y)
 	b.box(centre, size, Basis(d3, Vector3.UP, d3.cross(Vector3.UP)))
+
+
+## The rotunda's balustrades (the bridge's sides, the round railings): stone.
+const C_BALUSTER := Color(0.84, 0.8, 0.72)
+static var _bal: Arch.Buf
+
+
+static func _bal_buf(lvl: Level) -> Arch.Buf:
+	if _bal == null:
+		_bal = Arch.buf(lvl)
+	return _bal
+
+
+## Is `run` one of the bridge's sides over the rotunda (storey 2)? Pure.
+static func _bridge_rail(k: int, run: Dictionary) -> bool:
+	return k == 2 and run.along == "x" and (is_equal_approx(run.line, -12.0) or is_equal_approx(run.line, -10.0)) \
+		and run.from >= -8.6 and run.to <= 8.6
+
+
+## A balustrade from `a` to `b` (x, z) on floor `y`, `h` tall: a plinth, a top
+## rail and turned balusters every 0.3 m. Visual.
+static func _balustrade(buf: Arch.Buf, a: Vector2, e: Vector2, y: float, h: float) -> void:
+	var length := a.distance_to(e)
+	if length < 0.05:
+		return
+	var d := Vector3(e.x - a.x, 0, e.y - a.y) / length
+	var basis := Basis(d, Vector3.UP, d.cross(Vector3.UP))
+	var mid := Vector3((a.x + e.x) / 2.0, 0, (a.y + e.y) / 2.0)
+	buf.box(mid + Vector3(0, y + 0.08, 0), Vector3(length, 0.16, 0.2), basis)
+	buf.box(mid + Vector3(0, y + h - 0.07, 0), Vector3(length + 0.04, 0.14, 0.22), basis)
+	var n := maxi(1, floori(length / 0.3))
+	for i in n:
+		var p := Vector3(a.x, 0, a.y) + d * (length * (i + 0.5) / n)
+		buf.box(p + Vector3(0, y + 0.16 + (h - 0.3) / 2.0, 0), Vector3(0.09, h - 0.3, 0.09), basis)
 
 
 ## `b`'s triangles as one mesh on `body`, tagged with the storey being built.

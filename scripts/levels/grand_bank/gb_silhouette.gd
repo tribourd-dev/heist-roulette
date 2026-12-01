@@ -65,8 +65,21 @@ const ARCH_SPRING := 4.0
 ## The vault humps: rise 1.0 (0.75 for the Long Room's narrower span), walkable.
 const HUMPS := [
 	{"id": "LongRoom", "rect": Rect2(-26.8, -22, 5.6, 8), "y": 7.4, "rise": 0.75, "hole": Rect2()},
-	{"id": "Boardroom", "rect": Rect2(-20, -15, 8, 10), "y": 11.1, "rise": 1.0, "hole": Rect2(-17, -11, 2, 2)},
+	{"id": "Boardroom", "rect": Rect2(-20, -15, 8, 8), "y": 11.1, "rise": 1.0, "hole": Rect2(-17, -11, 2, 2)},
 ]
+## Parapets raised where a hump's crown comes within a jump of their top (a jump
+## peaks 0.9 m up): [from, to (x, z), floor y]. Each stands 2.1 m over its floor.
+const PARAPET_STEPS := [
+	[Vector2(-28, -23), Vector2(-28, -13), 7.4], [Vector2(-20, -23), Vector2(-20, -21.65), 7.4],
+	[Vector2(-20, -20.35), Vector2(-20, -18), 7.4], [Vector2(-20, -16), Vector2(-20, -6), 11.1],
+]
+const STEP_H := 2.1
+## The roof's clutter: chimney stacks and vents (x, z, size) that give cover on
+## the deck, and a glazed ridge over the east side (from, to).
+const STACKS := [[Vector2(12, -21.5), Vector2(1.0, 1.0)], [Vector2(-11, -5.5), Vector2(1.2, 0.8)], [Vector2(11, -5.5), Vector2(1.2, 0.8)],
+	[Vector2(5, -41), Vector2(0.9, 0.9)], [Vector2(15, -29), Vector2(1.0, 1.4)], [Vector2(-15, -29.5), Vector2(0.8, 0.8)]]
+const STACK_H := 1.9
+const RIDGE := [Vector2(16, -16), Vector2(16, -7)]
 const SAUCER_C := Vector2(0, -28)
 const SAUCER_R := 4.0
 const SAUCER_RISE := 1.0
@@ -95,6 +108,7 @@ static func build(lvl: Level) -> void:
 	_screen_wall(lvl)
 	_lantern_caps(lvl)
 	_rotunda_trim(lvl)
+	_roof_clutter(lvl)
 	_flush()
 
 
@@ -109,18 +123,31 @@ static func _great_dome(lvl: Level) -> void:
 	for p in ring(c, DRUM_R, DRUM_T, y + DRUM_DOOR_H, DRUM_TOP, [], DRUM_DOOR):
 		GBShell._slab_piece(lvl, _body, wall, p)
 	_emit(lvl, "GreatDrum", wall, Arch.mat(C_STONE, 0.7), 3)
-	# Eight round windows (dark glass) round the drum, between the ledge and the dome.
+	# Eight lit lunettes round the drum (a round head over a glazed panel), on both
+	# faces: from the street they glow, from the hall they're the drum's windows.
 	var glass := Arch.buf(lvl)
+	var frame := Arch.buf(lvl)
 	for i in 8:
 		var a := deg_to_rad(22.5 + i * 45.0)
 		var out := Vector3(cos(a), 0, sin(a))
 		var along := Vector3(-out.z, 0, out.x)
-		var at := Vector3(c.x, y + 1.6, c.y) + out * (DRUM_R + DRUM_T / 2.0 + 0.02)
-		glass.box(at, Vector3(1.0, 1.0, 0.04), Basis(along, Vector3.UP, out))
+		for side: float in [1.0, -1.0]:
+			var face: float = DRUM_R + side * (DRUM_T / 2.0 + 0.02)
+			var at: Vector3 = Vector3(c.x, y + 1.3, c.y) + out * face
+			var n: Vector3 = out * side
+			glass.box(at, Vector3(1.2, 0.9, 0.04), Basis(along, Vector3.UP, out))
+			for k in 6:  # the round head
+				var a0 := PI * k / 6.0
+				var a1 := PI * (k + 1) / 6.0
+				var hc: Vector3 = at + Vector3(0, 0.45, 0)
+				glass.tri(hc, hc + along * cos(a0) * 0.6 + Vector3(0, sin(a0) * 0.6, 0), hc + along * cos(a1) * 0.6 + Vector3(0, sin(a1) * 0.6, 0), n)
+			frame.box(at + Vector3(0, -0.5, 0) + n * 0.04, Vector3(1.5, 0.12, 0.1), Basis(along, Vector3.UP, out))
 	var top := Vector3(c.x, DRUM_TOP, c.y)
-	_emit(lvl, "DrumWindows", glass, Arch.glass(C_GLASS), 3)
+	_emit(lvl, "DrumWindows", glass, Arch.mat(C_LIT, 0.1, 0.0, LIT_GLOW), 3)
+	_emit(lvl, "DrumFrames", frame, Arch.mat(C_STONE, 0.7), 3)
 	var dome := Arch.buf(lvl)
-	dome.dome(top, DRUM_R + DRUM_T / 2.0, DOME_H, 32, 8, true)
+	dome.dome(top, DRUM_R + DRUM_T / 2.0, DOME_H, 32, 8)
+	_dome_inside(lvl, top)
 	var cap := Arch.buf(lvl)
 	cap.dome(top + Vector3(0, DOME_H + LANTERN_H, 0), LANTERN_R + 0.2, 0.8, 12, 3)
 	dome.cylinder(top + Vector3(0, DOME_H - 0.3, 0), LANTERN_R + 0.15, LANTERN_R + 0.15, 0.3, 12)
@@ -134,13 +161,63 @@ static func _great_dome(lvl: Level) -> void:
 	var spot := SpotLight3D.new()
 	spot.name = "LanternLight"
 	spot.light_color = Color(1.0, 0.93, 0.8)
-	spot.light_energy = 3.0
-	spot.spot_range = 24.0
-	spot.spot_angle = 24.0
+	spot.light_energy = 8.0
+	spot.spot_range = 22.0
+	spot.spot_angle = 30.0
 	spot.shadow_enabled = false
 	spot.position = lvl._m(top + Vector3(0, DOME_H - 0.5, 0))
 	spot.rotation_degrees = Vector3(-90, 0, 0)
 	lvl.add_child(spot, true)
+
+
+## The great dome seen from inside (the hall, the gallery, the ledge): warm
+## plaster, not the copper outside, with five rings and sixteen ribs (a coffered
+## look for a few hundred triangles) and a bright oculus under the lantern.
+static func _dome_inside(lvl: Level, top: Vector3) -> void:
+	var r := DRUM_R - DRUM_T / 2.0 + 0.05
+	var h := DOME_H - 0.25
+	var shell := Arch.buf(lvl)
+	var ribs := Arch.buf(lvl)
+	var sides := 32
+	var rings := 8
+	for j in rings:
+		var p0 := PI / 2.0 * j / rings
+		var p1 := PI / 2.0 * (j + 1) / rings
+		for i in sides:
+			var a0 := TAU * i / sides
+			var a1 := TAU * (i + 1) / sides
+			var q := [_dp(top, r, h, a0, p0), _dp(top, r, h, a1, p0), _dp(top, r, h, a1, p1), _dp(top, r, h, a0, p1)]
+			var mid: Vector3 = (q[0] + q[2]) / 2.0
+			shell.quad(q[0], q[1], q[2], q[3], top - mid)  # faces in
+	for j in range(1, 6):  # the rings
+		var p := PI / 2.0 * j / 6.0
+		for i in sides:
+			var a0 := TAU * i / sides
+			var a1 := TAU * (i + 1) / sides
+			var b0 := _dp(top, r - 0.12, h, a0, p)
+			var b1 := _dp(top, r - 0.12, h, a1, p)
+			ribs.quad(b0 - Vector3(0, 0.12, 0), b1 - Vector3(0, 0.12, 0), b1 + Vector3(0, 0.12, 0), b0 + Vector3(0, 0.12, 0), top - (b0 + b1) / 2.0)
+	for i in 16:  # the ribs
+		var a := TAU * i / 16.0
+		var side := Vector3(-sin(a), 0, cos(a)) * 0.13
+		for j in rings - 1:
+			var m0 := _dp(top, r - 0.1, h, a, PI / 2.0 * j / rings)
+			var m1 := _dp(top, r - 0.1, h, a, PI / 2.0 * (j + 1) / rings)
+			ribs.quad(m0 - side, m0 + side, m1 + side, m1 - side, top - (m0 + m1) / 2.0)
+	_emit(lvl, "DomeInside", shell, Arch.mat(Color(0.86, 0.8, 0.68), 0.8), 3)
+	_emit(lvl, "DomeRibs", ribs, Arch.mat(Color(0.72, 0.62, 0.42), 0.6), 3)
+	# The oculus: the lantern's glass seen from below, bright.
+	var oculus := Arch.buf(lvl)
+	var oc := top + Vector3(0, h - 0.05, 0)
+	for i in 16:
+		var a0 := TAU * i / 16.0
+		var a1 := TAU * (i + 1) / 16.0
+		oculus.tri(oc, oc + Vector3(cos(a0), 0, sin(a0)) * LANTERN_R, oc + Vector3(cos(a1), 0, sin(a1)) * LANTERN_R, Vector3.DOWN)
+	_emit(lvl, "Oculus", oculus, Arch.mat(Color(1.0, 0.97, 0.88), 0.2, 0.0, 2.0), 3)
+
+
+static func _dp(c: Vector3, r: float, h: float, a: float, p: float) -> Vector3:
+	return c + Vector3(cos(a) * cos(p) * r, sin(p) * h, sin(a) * cos(p) * r)
 
 
 static func _pavilion(lvl: Level) -> void:
@@ -193,6 +270,56 @@ static func _attic(lvl: Level) -> void:
 	_balusters(stone, panel, Vector2(-8, face), Vector2(8, face), Vector3(0, 0, 1), Storey.y(3))
 	_emit(lvl, "Attic", stone, Arch.mat(C_STONE, 0.7), 2)
 	_emit(lvl, "AtticNiches", panel, Arch.mat(C_BLIND, 0.9), 2)
+
+
+## The raised parapets (PARAPET_STEPS), the chimney stacks and the glazed
+## ridge: solid, so they're cover on the deck and nobody jumps a parapet off a hump.
+static func _roof_clutter(lvl: Level) -> void:
+	var stone := Arch.buf(lvl)
+	var lead := Arch.buf(lvl)
+	var glass := Arch.buf(lvl)
+	for st: Array in PARAPET_STEPS:
+		var a: Vector2 = st[0]
+		var e: Vector2 = st[1]
+		var y: float = st[2]
+		var c := Vector3((a.x + e.x) / 2.0, y + Level.EDGE_H + (STEP_H - Level.EDGE_H) / 2.0, (a.y + e.y) / 2.0)
+		var size := Vector3(absf(e.x - a.x) + 0.4, STEP_H - Level.EDGE_H, absf(e.y - a.y) + 0.4)
+		_solid_box(lvl, stone, c, size)
+		stone.box(c + Vector3(0, size.y / 2.0 + 0.06, 0), size + Vector3(0.2, -size.y + 0.12, 0.2))  # a coping
+	var roof := Storey.y(3)
+	for st: Array in STACKS:
+		var at: Vector2 = st[0]
+		var sz: Vector2 = st[1]
+		_solid_box(lvl, stone, Vector3(at.x, roof + STACK_H / 2.0, at.y), Vector3(sz.x, STACK_H, sz.y))
+		lead.box(Vector3(at.x, roof + STACK_H + 0.08, at.y), Vector3(sz.x + 0.2, 0.16, sz.y + 0.2))
+		for dx in [-0.25, 0.25]:  # chimney pots
+			lead.cylinder(Vector3(at.x + dx * sz.x, roof + STACK_H + 0.16, at.y), 0.11, 0.09, 0.4, 6)
+	# The glazed ridge: a 1 m stone curb with a glass roof, along the east deck.
+	var r0: Vector2 = RIDGE[0]
+	var r1: Vector2 = RIDGE[1]
+	var mid := Vector3(r0.x, roof + 0.5, (r0.y + r1.y) / 2.0)
+	var length := absf(r1.y - r0.y)
+	_solid_box(lvl, stone, mid, Vector3(1.6, 1.0, length))
+	for sx in [-1.0, 1.0]:
+		var lo := Vector3(r0.x + sx * 0.8, roof + 1.0, 0)
+		var hi := Vector3(r0.x, roof + 1.7, 0)
+		glass.quad(Vector3(lo.x, lo.y, r0.y), Vector3(lo.x, lo.y, r1.y), Vector3(hi.x, hi.y, r1.y), Vector3(hi.x, hi.y, r0.y), Vector3(sx, 1, 0))
+	for z in [r0.y, r1.y]:
+		glass.tri(Vector3(r0.x - 0.8, roof + 1.0, z), Vector3(r0.x + 0.8, roof + 1.0, z), Vector3(r0.x, roof + 1.7, z), Vector3(0, 0, signf(z - mid.z)))
+	_emit(lvl, "RoofStone", stone, Arch.mat(C_STONE, 0.7), 3)
+	_emit(lvl, "RoofLead", lead, Arch.mat(C_LEAD, 0.6), 3)
+	_emit(lvl, "RidgeGlass", glass, Arch.mat(C_LIT, 0.1, 0.0, LIT_GLOW), 3)
+
+
+## A box: a collider on the body and its faces in `b`.
+static func _solid_box(lvl: Level, b: Arch.Buf, c: Vector3, size: Vector3) -> void:
+	var bs := BoxShape3D.new()
+	bs.size = size
+	var cs := CollisionShape3D.new()
+	cs.shape = bs
+	cs.position = lvl._m(c)
+	_body.add_child(cs)
+	b.box(c, size)
 
 
 ## A balustrade's look on a parapet's face from `a` to `b` (x, z), facing

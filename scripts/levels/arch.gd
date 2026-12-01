@@ -1294,6 +1294,13 @@ static func batchable(level: Level, mi: MeshInstance3D) -> bool:
 	return true
 
 
+## The storey a mesh's box stands on; anything reaching the street (the ground's
+## slab, 0.5 m deep) is the ground floor's, not a basement's. Pure.
+static func _storey_of(box: AABB) -> int:
+	var k := floori((box.position.y + 0.3) / Storey.HEIGHT)
+	return 0 if k < 0 and box.end.y > -0.05 else k
+
+
 ## Merges every batchable mesh (batchable()) into one ArrayMesh per material,
 ## shadow setting and BATCH_CELL cell, then frees the originals. Colliders, the
 ## navmesh and every interactive or moving thing are untouched. `by_storey`: a
@@ -1313,7 +1320,7 @@ static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false) -
 			var m := mi.get_active_material(s)
 			var key := "%d|%d|%d|%d" % [m.get_instance_id(), mi.cast_shadow, floori(c.x / cell), floori(c.z / cell)]
 			if by_storey:  # the builder's own storey, else the storey its bottom stands on
-				key += "|%d" % int(mi.get_meta("storey", floori(((xf * mi.mesh.get_aabb()).position.y + 0.3) / Storey.HEIGHT)))
+				key += "|%d" % int(mi.get_meta("storey", _storey_of(xf * mi.mesh.get_aabb())))
 			if not groups.has(key):
 				groups[key] = {"mat": m, "shadow": mi.cast_shadow, "v": PackedVector3Array(), "n": PackedVector3Array(), "i": PackedInt32Array()}
 			var g: Dictionary = groups[key]

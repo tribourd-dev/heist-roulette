@@ -15,7 +15,8 @@ extends Node
 ## its storey, under a looser rule (sees_shell), since a stair or shaft shows
 ## the next storey's walls: from above the ground floor no basement is drawn,
 ## from the ground floor not the vault level, and from a basement nothing above
-## the ground floor. From the street that's every basement wall and slab.
+## the first floor's slab (seen up a stair). The street's own slab is the
+## ground floor's (Arch._storey_of), so it never goes.
 
 const EVERY := 0.2
 
@@ -63,7 +64,7 @@ static func sees_shell(cam: int, k: int) -> bool:
 		return k >= 0
 	if cam == 0:
 		return k >= -1
-	return k <= 0
+	return k <= 1
 
 
 ## The storey a camera at height `y` is on: the nearer floor, so on a stair

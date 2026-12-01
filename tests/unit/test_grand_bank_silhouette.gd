@@ -188,4 +188,8 @@ func test_storey_cull_hides_the_shell_out_of_sight() -> void:
 	assert_false(GBStoreyCull.sees_shell(1, -1), "from upstairs: no basement")
 	assert_true(GBStoreyCull.sees_shell(3, 0), "from the roof: the ground floor (the courts)")
 	assert_true(GBStoreyCull.sees_shell(-1, 0), "up the stair from B1: the ground floor")
-	assert_false(GBStoreyCull.sees_shell(-2, 1), "from the vault: nothing upstairs")
+	assert_true(GBStoreyCull.sees_shell(-1, 1), "and the slab over it")
+	assert_false(GBStoreyCull.sees_shell(-2, 2), "from the vault: nothing upstairs")
+	# The street's slab reaches the street (y 0): it is the ground floor's, not a basement's (QA, stage 2b).
+	assert_eq(Arch._storey_of(AABB(Vector3(-52, -0.5, -66), Vector3(104, 0.5, 86))), 0, "the ground's slab")
+	assert_eq(Arch._storey_of(AABB(Vector3(0, -3.7, 0), Vector3(1, 3.5, 1))), -1, "a B1 wall")
