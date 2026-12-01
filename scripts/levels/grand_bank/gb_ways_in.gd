@@ -29,9 +29,9 @@ const A_W := -10.975
 const A_E := -9.025
 const B_W := 9.025
 const B_E := 10.975
-const VAN := Vector3(0, 0, 3.6)
+const VAN := Vector3(0, 0, 4.4)
 ## Round the portico's columns, west and east (stage 2b).
-const PORTICO_W: Array = [Vector3(-9, 0, 3.6), Vector3(-12, 0, 1.2)]
+const PORTICO_W: Array = [Vector3(-9, 0, 4.4), Vector3(-12, 0, 1.2)]
 ## Up the alley, clear of the colonnade (x -32.5) and of the scaffolding's foot (x -31).
 const ALLEY := -32.5
 const C_GATE := Color(0.32, 0.34, 0.36)
@@ -184,7 +184,7 @@ static func approaches() -> Array[Dictionary]:
 	var front := _p([VAN, Vector3(0, 0, 1), Vector3(0, 0, -2), Vector3(4, 0, -14), Vector3(10.8, 0, -18.8), Vector3(10.8, 0, -21.6),
 		Vector3(10, 0, -22), Vector3(10, 0, -25.5), Vector3(0, 0, -30.5), Vector3(0, 0, -33.5), Vector3(-6.5, 0, -33.8),
 		Vector3(-9.2, 0, -34.2)], _via_stair_a(0))
-	var deposit := _p([VAN, Vector3(20, 0, 3.6), Vector3(20, 0, -1), Vector3(23.4, 0, -2.2), Vector3(24, 0, -3), Vector3(24, B1, -9),
+	var deposit := _p([VAN, Vector3(20, 0, 4.4), Vector3(20, 0, -1), Vector3(23.4, 0, -2.2), Vector3(24, 0, -3), Vector3(24, B1, -9),
 		Vector3(24, B1, -10), Vector3(13.5, B1, -18), Vector3(10.5, B1, -18), Vector3(0, B1, -22), Vector3(0, B1, -26),
 		Vector3(4, B1, -30.5)], tail_b1())
 	var cellar := _p([VAN, PORTICO_W[0], PORTICO_W[1], Vector3(-20.67, 0, 1.2), Vector3(-19.33, 0, -2.57), Vector3(-23, 0, -8.6), [Vector3(-23, 0, -10), "climb"],
@@ -195,14 +195,14 @@ static func approaches() -> Array[Dictionary]:
 	var kitchen := _p([VAN, PORTICO_W[0], PORTICO_W[1], Vector3(ALLEY, 0, 1.2), Vector3(ALLEY, 0, -30), Vector3(-31, 0, -33),
 		Vector3(-31, 0, -51), Vector3(-19.5, 0, -51), Vector3(-19.5, 0, -46.5), Vector3(-17, 0, -44), Vector3(-17, 0, -42),
 		Vector3(-14, 0, -42), Vector3(-14, 0, -34), Vector3(-11.3, 0, -34)], _via_stair_a(0))
-	var staff := _p([VAN, Vector3(34, 0, 3.6), Vector3(34, 0, -18), Vector3(29.5, 0, -18), Vector3(26, 0, -18), Vector3(26, 0, -16),
+	var staff := _p([VAN, Vector3(34, 0, 4.4), Vector3(34, 0, -18), Vector3(29.5, 0, -18), Vector3(26, 0, -18), Vector3(26, 0, -16),
 		Vector3(14, 0, -16), Vector3(14, 0, -26), Vector3(14, 0, -33.6)], _via_stair_b(0))
-	var bay := [VAN, Vector3(34, 0, 3.6), Vector3(34, 0, -37.25), Vector3(24, 0, -37.25), Vector3(19.5, 0, -39), [Vector3(17, 0, -39), "climb"],
+	var bay := [VAN, Vector3(34, 0, 4.4), Vector3(34, 0, -37.25), Vector3(24, 0, -37.25), Vector3(19.5, 0, -39), [Vector3(17, 0, -39), "climb"],
 		[Vector3(17, B2, -39), "climb"], Vector3(14.5, B2, -39), Vector3(9.5, B2, -38), Vector3(6, B2, -38), Vector3(0, B2, -37.5),
 		Vector3(0, B2, -16)]
-	var dock := _p([VAN, Vector3(34, 0, 3.6), Vector3(34, 0, -51), Vector3(17.1, 0, -51), Vector3(17.1, 0, -46), Vector3(17.5, 0, -44),
+	var dock := _p([VAN, Vector3(34, 0, 4.4), Vector3(34, 0, -51), Vector3(17.1, 0, -51), Vector3(17.1, 0, -46), Vector3(17.5, 0, -44),
 		Vector3(14, 0, -44), Vector3(14, 0, -33.6)], _via_stair_b(0))
-	var escape := _p([VAN, Vector3(33.5, 0, 3.6), Vector3(31, 0, -7), Vector3(31, 0, -9.5), Vector3(31, ONE, -15.5), Vector3(31, ONE, -16.5),
+	var escape := _p([VAN, Vector3(33.5, 0, 4.4), Vector3(31, 0, -7), Vector3(31, 0, -9.5), Vector3(31, ONE, -15.5), Vector3(31, ONE, -16.5),
 		Vector3(29.5, ONE, -20), Vector3(26.5, ONE, -20), Vector3(24, ONE, -16), Vector3(17.5, ONE, -16), Vector3(14, ONE, -16),
 		Vector3(14, ONE, -33.6)], _via_stair_b(1))
 	# Along the west terrace beside the Long Room's hump (x -26.8..-21.2), to the trading floor's lantern.
