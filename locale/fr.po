@@ -1211,6 +1211,9 @@ msgstr ""
 msgid "First National Bank"
 msgstr "First National Bank"
 
+msgid "First National Bank: Head Office"
+msgstr ""
+
 msgid "First Score"
 msgstr "Premier coup"
 
@@ -1474,6 +1477,9 @@ msgid "HARBOURMASTER — upstairs: the cameras and the suite's lasers"
 msgstr ""
 
 msgid "HAZMAT — AUTHORISED STAFF ONLY"
+msgstr ""
+
+msgid "HEAD OFFICE — five storeys, the vault on the lowest"
 msgstr ""
 
 msgid "HEIST COMPLETE"
@@ -3823,6 +3829,9 @@ msgstr "Vous le ligotez…"
 #, c-format
 msgid "Tying up %s…"
 msgstr "Vous ligotez %s…"
+
+msgid "UNDER CONSTRUCTION — walls and stairs only"
+msgstr ""
 
 msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
 msgstr ""

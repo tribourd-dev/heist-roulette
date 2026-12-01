@@ -1591,6 +1591,10 @@ msgstr ""
 msgid "First National Bank"
 msgstr ""
 
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "First National Bank: Head Office"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "First Score"
 msgstr ""
@@ -1944,6 +1948,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "HAZMAT — AUTHORISED STAFF ONLY"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "HEAD OFFICE — five storeys, the vault on the lowest"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -5058,6 +5066,10 @@ msgstr ""
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Tying up %s…"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "UNDER CONSTRUCTION — walls and stairs only"
 msgstr ""
 
 #: scripts/gameplay/player.gd

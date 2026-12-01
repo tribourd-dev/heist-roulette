@@ -307,9 +307,9 @@ static func _stairwell(lvl: Level, body: StaticBody3D, w: Dictionary) -> void:
 		var landing_d := zh - (r.position.y + T / 2.0)
 		add_box(lvl, body, Vector3(x_mid, y + half - 0.1, (zh + r.position.y + T / 2.0) / 2.0), Vector3(inner_w, 0.2, landing_d), C_SLAB, false)
 		counts.flight += 2
-	var y0 := Storey.y(int(w.from_k))
-	var y1 := Storey.y(int(w.to_k))
-	add_box(lvl, body, Vector3(x_mid, (y0 + y1) / 2.0, (zl + zh) / 2.0), Vector3(0.2, y1 - y0, zl - zh), C_WALL)
+		# The divider between the flights, one storey high (so a storey's batch
+		# and a cutaway stop at its slab).
+		add_box(lvl, body, Vector3(x_mid, y + half, (zl + zh) / 2.0), Vector3(0.2, H, zl - zh), C_WALL)
 
 
 static func _vault_stair(lvl: Level, _body: StaticBody3D) -> void:

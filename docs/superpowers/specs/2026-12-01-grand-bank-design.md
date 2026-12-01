@@ -858,6 +858,18 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
 
 ## 10. Open questions for the owner
 
+### Answered (owner, 2026-12-01)
+
+1. **The size:** yes, about 7.4 times (around 10,500 m² indoors, five storeys, the vault six layers deep, 15-minute runs), as recommended.
+2. **The small bank:** keep it as the five-minute quick job (the "Branch Office") and the demo's map. `bank` stays untouched; `grand_bank` is a separate target. Stage 6's swap therefore *adds* the Grand Bank to the job board beside it rather than replacing it.
+3. **The banking run: no.** Don't design around paying out loot sent off mid-heist. Section 4's banking run is cut: the van stays a getaway, loot pays only when the crew gets away with it, and "not all or nothing" rests on the score line, the job and the Clink. The stashes stay (they hide loot; they don't bank it).
+4. **The Clink: yes.** A cuffed player is hauled to the cell in the security wing, and friends (or, once, they themselves) can break them out (section 4).
+5. **Testing:** full testing is on for every Grand Bank stage: `tools/check.sh` → `CHECK PASSED`, the full `tools/playtest.sh`, route runs on seeds 0, 1, 2 and 7 once a stage has ways in, and an independent qa-reviewer pass on the diff with its real findings fixed.
+
+Still open: **Steam Deck** (question 5 below).
+
+### As first asked
+
 Only the ones that are yours.
 
 1. **The size.** I recommend about 10,500 m² indoors (7.4 times today), not a literal 20 times, for the reasons in section 2. Is that the map you meant, if it plays as 15 minutes with the vault six layers deep?

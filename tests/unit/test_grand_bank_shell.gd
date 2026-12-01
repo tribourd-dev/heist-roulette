@@ -95,7 +95,9 @@ func test_reachable_by_level_flag_only() -> void:
 	var lvl := Levels.create("grand_bank")
 	assert_eq(lvl.level_id(), "grand_bank")
 	lvl.free()
-	assert_eq(Levels.create("bank").level_id(), "bank", "today's bank is untouched")
+	var bank := Levels.create("bank")
+	assert_eq(bank.level_id(), "bank", "today's bank is untouched")
+	bank.free()
 
 
 # --- The shell, built -----------------------------------------------------------------
