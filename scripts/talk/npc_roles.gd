@@ -1,0 +1,122 @@
+class_name NpcRoles
+extends RefCounted
+## Who each talking NPC is (#383, spec docs/superpowers/specs/2026-12-01-local-ai-npc-talk-design.md §5.5, §7):
+## a data table of roles. Each role has a goal (why it cares), a personality,
+## the actions it may pick (the host only ever executes these), salience
+## keywords (how relevant a group call-out is to it) and the room anchors its
+## actions may target. A new role is a table entry, not new code.
+
+const GuardScript := preload("res://scripts/gameplay/guard.gd")
+
+## Every action Godot can execute, and what its target names:
+## "" none, "anchor" a room anchor (NpcActions.ANCHORS), "peer" the speaker
+## ("player:<id>"), "npc" another talking NPC's id.
+const TARGET_KIND := {
+	"continue_task": "", "face": "", "nod": "", "shake_head": "", "step_aside": "",
+	"call_guard": "", "steady_statue": "", "call_manager": "", "check_ledger": "",
+	"point_at": "anchor", "walk_to": "anchor", "block": "anchor", "wet_floor_sign": "anchor", "guide": "anchor",
+	"allow": "peer", "refuse": "peer", "film": "peer",
+	"fetch": "npc", "tell": "npc",
+}
+
+## The fallback for anything a role can't do or the model got wrong.
+const DEFAULT_ACTION := "continue_task"
+
+const ROLES := {
+	"concierge": {
+		"goal": "Nothing leaves this lobby without a signed slip. You guard the Founder's Statue on paper.",
+		"personality": "Officious, loves forms and stamps, very impressed by titles.",
+		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "guide", "fetch", "tell",
+			"call_guard", "block", "step_aside", "allow", "refuse", "check_ledger"],
+		"keywords": ["slip", "form", "paper", "permit", "restoration", "sign", "title", "official", "ledger",
+			"appointment", "statue", "door", "leave", "delivery", "stamp"],
+		"anchors": ["door", "desk", "statue", "hall", "counter"],
+	},
+	"janitor": {
+		"goal": "Finish mopping the lobby floor. Nobody walks on it while it's wet.",
+		"personality": "Grumpy, takes everything literally, warms to anyone who helps with chores.",
+		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "block",
+			"step_aside", "allow", "refuse", "wet_floor_sign", "steady_statue"],
+		"keywords": ["floor", "mop", "wet", "clean", "mess", "chore", "help", "bucket", "spill", "polish",
+			"statue", "careful", "dust", "inspector"],
+		"anchors": ["statue", "hall", "door", "closet"],
+	},
+	"teller": {
+		"goal": "Keep the queue moving and stay out of trouble.",
+		"personality": "Polite, anxious and honest. Points it out when stories don't add up.",
+		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "tell", "call_guard",
+			"call_manager", "allow", "refuse"],
+		"keywords": ["account", "money", "deposit", "queue", "withdraw", "bank", "vault", "manager", "cash",
+			"honest", "story", "loan", "parrot"],
+		"anchors": ["counter", "door", "hall"],
+	},
+	"customer": {
+		"goal": "Get served at the counter, and hear all the gossip on the way.",
+		"personality": "Nosy and chatty. Gets the wrong end of every stick.",
+		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "film", "step_aside"],
+		"keywords": ["gossip", "secret", "news", "queue", "heard", "story", "celebrity", "film", "famous",
+			"statue", "everybody", "everyone"],
+		"anchors": ["counter", "hall", "statue", "door"],
+	},
+	"manager": {
+		"goal": "Protect the bank's spotless reputation.",
+		"personality": "Pompous, hates fuss, can't resist a compliment.",
+		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "call_guard",
+			"allow", "refuse"],
+		"keywords": ["manager", "complaint", "vip", "reputation", "permission", "boss", "vault", "compliment"],
+		"anchors": ["counter", "door", "hall"],
+	},
+	"guard": {
+		"goal": "Keep the bank safe and the shift boring.",
+		"personality": "Bored, by the book, easily distracted by talk of snacks.",
+		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "block", "allow",
+			"refuse", "call_guard"],
+		"keywords": ["guard", "security", "safe", "danger", "snack", "rules", "alarm", "help", "police"],
+		"anchors": ["door", "hall", "counter"],
+	},
+}
+
+
+## The role entry for `id`; unknown roles talk like a customer.
+static func get_role(id: String) -> Dictionary:
+	return ROLES.get(id, ROLES.customer)
+
+
+## Normalised role id: a known role, else "customer".
+static func normalise(id: String) -> String:
+	return id if ROLES.has(id) else "customer"
+
+
+## The role of an NPC node: guards are "guard"; civilians and the teller say
+## theirs in role_name ("Concierge" -> "concierge"); anything else a customer.
+static func role_of(npc: Node) -> String:
+	if npc is GuardScript:
+		return "guard"
+	var r = npc.get("role_name")
+	return normalise(str(r).to_lower()) if r != null else "customer"
+
+
+static func allows(role: String, action: String) -> bool:
+	return action in get_role(role).actions
+
+
+## What `action`'s target names ("", "anchor", "peer", "npc"); unknown actions "?".
+static func target_kind(action: String) -> String:
+	return TARGET_KIND.get(action, "?")
+
+
+## How many of the role's keywords appear in `text` (salience for group calls). Pure.
+static func relevance(role: String, text: String) -> int:
+	var low := text.to_lower()
+	var n := 0
+	for k: String in get_role(role).keywords:
+		if low.contains(k):
+			n += 1
+	return n
+
+
+## One fixed line per role for the prompt's role cards (kept identical across
+## requests so llama-server's prompt cache reuses them).
+static func card(role: String) -> String:
+	var r := get_role(role)
+	return "%s: goal: %s Personality: %s" % [role.to_upper(), r.goal, r.personality]

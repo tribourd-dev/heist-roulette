@@ -1017,6 +1017,9 @@ msgstr "Accomplissez un objectif loyal."
 msgid "Complete your secret objective as crew."
 msgstr ""
 
+msgid "Concierge"
+msgstr ""
+
 msgid "Confiscated"
 msgstr ""
 
@@ -2181,6 +2184,9 @@ msgstr "Brouiller cette caméra"
 #, c-format
 msgid "Jammer recharging (%d s)"
 msgstr "Brouilleur en recharge (%d s)"
+
+msgid "Janitor"
+msgstr ""
 
 msgid "Janitor's vent"
 msgstr ""
@@ -4608,6 +4614,9 @@ msgid "Voice needs Steam: this is a LAN game, so voice is off."
 msgstr ""
 
 msgid "WAYS IN"
+msgstr ""
+
+msgid "WET FLOOR"
 msgstr ""
 
 msgid "Waiter"

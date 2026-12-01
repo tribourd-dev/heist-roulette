@@ -33,7 +33,10 @@ SCAN_DIRS = ["scripts", "scenes"]
 STR = r'"((?:[^"\\]|\\.)*)"'
 MARKERS = [re.compile(r'(?<![A-Za-z_])tr\(\s*' + STR), re.compile(r'I18n\.(?:t|pack)\(\s*' + STR)]
 # Dev-only scripts: never shown to players.
-FILE_IGNORE = re.compile(r'(^|/)dev_[a-z_]+\.gd$|(^|/)net_util\.gd$|(^|/)scripts/dev/')
+# Talk to anyone (#383): prompts, memories and the scripted brain's lines are
+# the English model's language (translation is a non-goal of that spec).
+FILE_IGNORE = re.compile(r'(^|/)dev_[a-z_]+\.gd$|(^|/)net_util\.gd$|(^|/)scripts/dev/'
+                         r'|(^|/)scripts/talk/(npc_roles|npc_mind|witness|talk_director|brain_scripted|brain_llama|talk_log|talk_lobby)\.gd$')
 KEYS = re.compile(r'"(?:text|name|prompt|hint|title)"\s*:\s*' + STR)
 ASSIGN = re.compile(r'(?:\.|\b)(?:text|placeholder_text|tooltip_text)\s*=\s*' + STR)
 ADD_ITEM = re.compile(r'(?:add_item|_grid|_label|_check\(\s*\w+,|_slider\(\s*\w+,|_choice\(\s*\w+,)\(?\s*' + STR)

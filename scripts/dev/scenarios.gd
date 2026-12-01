@@ -36,6 +36,7 @@ const DEFS := {
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
+	"talk_lobby": {"timeout": 300.0, "about": "Bank lobby, talking to NPCs (#383), played by a client joined to a --dev-talk-host host: tell the concierge one story (the host tells another), tell the janitor something out of the teller's earshot (the host talks to the teller), a group shout, then mask up and lift the Founder's Statue while the concierge faces away"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -107,6 +108,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _skill_beats(r)
 		"punch":
 			await _punch(r)
+		"talk_lobby":
+			await _talk_lobby(r)
 
 
 # --- Shared steps ----------------------------------------------------------------
@@ -1532,6 +1535,76 @@ static func _skill_beats(r: ScenarioRunner) -> void:
 		return  # heist events fire on the host: its log shows the yelp ("[heist] the knot slipped")
 	r.check("the slipped knot made the hostage yelp", true, "hostage_yelped" in events)
 	r.check("no yelp from the knot pulled in the gold", 1, events.count("hostage_yelped"))
+
+
+## Talk to anyone (#383), the client's half (the host runs --dev-talk-host).
+## Talking goes through TalkNet.say (the typing UI is separate); walking and
+## the statue lift are real input.
+static func _talk_lobby(r: ScenarioRunner) -> void:
+	var h := r.heist()
+	var joined := await r.wait_for(func() -> bool: return r.player() != null and h.is_active() and h.level != null 		and h.level.find_child("Concierge", true, false) != null, 60.0)
+	if not r.check("joined the host's talk lobby", true, joined):
+		return
+	var net: TalkNet = h.get_node("TalkNet")
+	var heard := {}  # npc name -> [texts]
+	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, _a: String, _t: String) -> void:
+		var who := TalkLog.npc_name(path)
+		if not heard.has(who):
+			heard[who] = []
+		heard[who].append(text))
+	var count := func(who: String) -> int: return heard.get(who, []).size()
+	var con: Node3D = h.level.find_child("Concierge", true, false)
+	var jan: Node3D = h.level.find_child("Janitor", true, false)
+	await r.wait(1.0)
+	# (a) One story to the concierge; the host tells him another.
+	r.note("[talk-lobby] client phase=a")
+	await r.walk_to(Vector3(1.0, 0.1, -3.3))
+	await r.aim_at(con.global_position + Vector3(0, 1.5, 0))
+	net.say("Hi! I'm from the statue polishing union, here to polish the Founder's Statue.", con.get_path(), TalkNet.MODE_DIRECT)
+	r.check("the concierge answered me", true, await r.wait_for(func() -> bool: return count.call("Concierge") >= 1, 40.0))
+	r.check("the concierge answered the host's other story", true, await r.wait_for(func() -> bool: return count.call("Concierge") >= 2, 60.0))
+	# (b) The janitor, out of the teller's earshot (the host is at the teller).
+	r.note("[talk-lobby] client phase=b")
+	await r.walk_to(Vector3(-7.5, 0.1, -3.5), [Vector3(-3.0, 0.1, -3.6)])
+	await r.aim_at(jan.global_position + Vector3(0, 1.5, 0))
+	await r.wait(1.6)  # the per-player gap
+	net.say("Nice mopping! I'm the floor inspector, here to check the shine.", jan.get_path(), TalkNet.MODE_DIRECT)
+	r.check("the janitor answered me", true, await r.wait_for(func() -> bool: return count.call("Janitor") >= 1, 40.0))
+	r.check("the teller answered the host", true, await r.wait_for(func() -> bool: return count.call("Teller") >= 1, 60.0))
+	# (c) A group shout from the middle of the hall.
+	r.note("[talk-lobby] client phase=c")
+	await r.walk_to(Vector3(-1.0, 0.1, -3.6))
+	await r.wait(1.6)
+	net.say("Everybody stay calm, the statue is just going out for polishing!", NodePath(), TalkNet.MODE_GROUP)
+	var spoke := func() -> int:
+		var n := 0
+		for k in heard:
+			for t: String in heard[k]:
+				if t != "":
+					n += 1
+		return n
+	var spoken_before: int = spoke.call()
+	r.check("someone answered the shout", true, await r.wait_for(func() -> bool: return spoke.call() > spoken_before, 40.0))
+	# (d) Back at their posts (the concierge's back to the statue), mask up and lift it.
+	r.note("[talk-lobby] client phase=d")
+	var at_post := func(c: Civilian) -> bool:
+		var home: Vector3 = c.wander[0] if c.wander.size() == 1 else c.global_position
+		return Vector2(c.global_position.x - home.x, c.global_position.z - home.z).length() < 0.7 			and absf(wrapf(c.rotation.y - c.home_yaw, -PI, PI)) < 0.35
+	r.check("concierge and janitor back at their posts", true,
+		await r.wait_for(func() -> bool: return at_post.call(con) and at_post.call(jan), 60.0))
+	await r.walk_to(Vector3(-3.4, 0.1, -2.0), [], 0.3)
+	var statue := FounderStatue.of(h)
+	await r.aim_at(statue.global_position + Vector3(0, 0.6, 0))
+	await mask_up(r)
+	var me_id := r.multiplayer.get_unique_id()
+	var lifted := await r.hold("interact", func() -> bool: return statue.carried_by == me_id, 4.0)
+	r.check("lifted the Founder's Statue (hold E)", true, lifted)
+	if lifted:
+		await r.hold("move_down", func() -> bool: return false, 1.0)
+		await r.tap("drop")
+		r.check("put it down (G)", true, await r.wait_for(func() -> bool: return statue.carried_by == 0, 4.0))
+	await r.wait(4.0)
+	r.note("[talk-lobby] client done: lines %s" % JSON.stringify(heard.keys()))
 
 
 ## The drill's heat meter and jump-off on the vault door, then the safe by ear,

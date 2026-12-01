@@ -1,0 +1,689 @@
+class_name TalkDirector
+extends Node
+## "Talk to anyone", the host's side (#383, spec §5): receives what players
+## say (TalkNet.say_requested), works out who heard it, picks who answers,
+## asks the brain for one batched turn, validates the answer, carries out the
+## actions (NpcActions) and broadcasts every NPC's line (TalkNet.send_line).
+##
+## Rules it owns:
+## - Direct: the target must be a talk-capable NPC within DIRECT_RANGE of the
+##   speaker (host positions). Others in earshot keep it as an overheard claim.
+## - Group: everyone who hears it; ONE primary (goal keywords + facing +
+##   distance + a tiebreak seeded by the utterance), up to MAX_BYSTANDERS more.
+## - Every input is acknowledged at once (a glance and a bark), before any model call.
+## - Per player: one utterance in flight, one per PEER_GAP. Globally: one model
+##   request in flight, a queue of QUEUE_MAX; overflow drops the oldest queued
+##   reaction, never a player's utterance.
+## - Chains (§5.4): a player utterance or a witnessed urgent action is a root
+##   (depth 0); its actions may earn ONE follow-up turn (depth 1); depth 1 never
+##   calls the model again. Urgent witnessed kinds: one turn per NPC per URGENT_GAP.
+## - Contradictions (§10): when the primary holds claims from two players, a
+##   focused two-claim check runs first and its verdict is pinned in its memory.
+## A child of the heist on every peer (its NpcActions child syncs barriers);
+## everything else runs on the host only.
+
+const DIRECT_RANGE := 4.0
+const PEER_GAP := 1.5
+const QUEUE_MAX := 3
+const MAX_BYSTANDERS := 3
+const URGENT_GAP := 20.0
+const LINE_MAX := 140
+const CHAT_SECS := 6.0
+const GLANCE_SECS := 2.5
+
+const SYSTEM_PROMPT := (
+	"You voice the characters in a silly comedy caper game set in a small bank lobby. "
+	+ "The players are a crew of disguised pranksters trying to talk their way past the staff. "
+	+ "Keep everything PG and cartoonish; never describe real-world crime methods. "
+	+ "Each character knows ONLY its own memories; never use what another character saw or heard. "
+	+ "The PRIMARY character answers with one short in-character spoken line (under 20 words) "
+	+ "and one action from its list. Bystanders only pick an action. Reply JSON only. /no_think"
+)
+const CONTRADICTION_SYSTEM := "You judge whether two people are telling the same story. Reply JSON only. /no_think"
+const CONTRADICTION_SCHEMA := {"type": "object", "properties": {"verdict": {"type": "string",
+	"enum": ["same_story", "different_stories"]}}, "required": ["verdict"]}
+
+var heist: Node
+var net: TalkNet
+var witness: TalkWitness
+var actions: NpcActions
+## The brain in use (BrainScripted or BrainLlama); the scripted one answers
+## when it can't. Tests set it directly.
+var brain
+var fallback := BrainScripted.new()
+## npc name -> NpcMind.
+var minds := {}
+## Tests: a fixed clock (seconds); <0 = the real one.
+var clock := -1.0
+## Model requests per root (chain accounting; tests read it).
+var root_requests := {}
+var lines_sent := 0
+
+var _utt := 0
+var _req_id := 0
+var _root := 0
+var _queue: Array[Dictionary] = []
+var _busy := false
+var _peer_last := {}
+var _peer_busy := {}
+var _urgent_last := {}
+var _followups := {}
+var _last_write := {}  # npc name -> time of its last memory
+
+
+func _ready() -> void:
+	witness = TalkWitness.new()
+	witness.name = "Witness"
+	witness.director = self
+	add_child(witness)
+	actions = NpcActions.new()
+	actions.name = "NpcActions"
+	actions.director = self
+	add_child(actions)
+	if heist != null:
+		net = heist.get_node_or_null("TalkNet") as TalkNet
+		if heist.has_signal("restarting"):
+			heist.restarting.connect(reset)
+	if net != null:
+		net.say_requested.connect(handle_say)
+
+
+func reset() -> void:
+	minds.clear()
+	_queue.clear()
+	_peer_busy.clear()
+	_urgent_last.clear()
+	_followups.clear()
+	_last_write.clear()
+	root_requests.clear()
+	if actions != null:
+		actions.reset()
+
+
+func now() -> float:
+	return clock if clock >= 0.0 else Time.get_ticks_msec() / 1000.0
+
+
+func _process(_delta: float) -> void:
+	if brain == null and multiplayer.is_server() and Network.is_online() and heist != null and heist.level != null:
+		brain = make_brain(Network.dev_talk_brain)
+
+
+## Host: the brain for `mode` ("auto", "scripted", "llama"). Auto runs the local
+## model when it's installed and there's a display (headless runs ask for it by name).
+func make_brain(mode: String):
+	var use_llama := mode == "llama" or (mode == "auto" and BrainLlama.available() and DisplayServer.get_name() != "headless")
+	if use_llama and BrainLlama.available():
+		var b := BrainLlama.new()
+		b.name = "BrainLlama"
+		b.warm_system = system_prompt()
+		add_child(b)
+		b.start()
+		TalkLog.out("brain llama starting (mode=%s)" % mode)
+		return b
+	TalkLog.out("brain ready scripted (mode=%s, local_ai=%s)" % [mode, BrainLlama.available()])
+	return fallback
+
+
+# --- NPCs -----------------------------------------------------------------------------
+
+## Talk-capable human NPCs: free civilians, the teller (not held), calm guards.
+func talk_npcs() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if heist == null or heist.level == null or not heist.is_active():
+		return out
+	for c in heist.get_civilians():
+		if is_instance_valid(c) and talk_capable(c):
+			out.append(c)
+	var t = heist.get_teller() if heist.has_method("get_teller") else null
+	if t != null and is_instance_valid(t) and talk_capable(t):
+		out.append(t)
+	for g in heist.level.guards:
+		if is_instance_valid(g) and talk_capable(g):
+			out.append(g)
+	return out
+
+
+static func talk_capable(npc: Node) -> bool:
+	if npc is Civilian:
+		var c := npc as Civilian
+		return (c.cstate == Civilian.CState.IDLE or c.cstate == Civilian.CState.WITNESS) and not c.inert and not c.tumbled
+	if NpcActions.is_guard(npc):
+		return npc.get("police") != true and not npc.is_out() and npc.get("alerted") != true
+	if NpcActions.is_teller(npc):
+		return int(npc.get("escorted_by")) == 0 and int(npc.get("grabbing_by")) == 0
+	return false
+
+
+## NPCs that can perceive at all (awake): talk-capable ones plus held or tied civilians.
+func perceivers() -> Array[Node3D]:
+	var out := talk_npcs()
+	if heist == null or heist.level == null:
+		return out
+	for c in heist.get_civilians():
+		if is_instance_valid(c) and not c in out and (c.cstate == Civilian.CState.HELD or c.cstate == Civilian.CState.TIED):
+			out.append(c)
+	return out
+
+
+func mind_for(npc: Node) -> NpcMind:
+	var key := str(npc.name)
+	if not minds.has(key):
+		minds[key] = NpcMind.new(key, NpcRoles.role_of(npc))
+	return minds[key]
+
+
+## The model's id for an NPC ("concierge", "customer1").
+static func npc_id(npc: Node) -> String:
+	return str(npc.name).to_lower()
+
+
+func npc_by_id(id: String) -> Node:
+	for n in talk_npcs():
+		if npc_id(n) == id:
+			return n
+	return null
+
+
+func name_of(peer: int) -> String:
+	if peer == 0:
+		return "someone"
+	return Network.display_name(peer) if Network.has_method("display_name") else "Player %d" % peer
+
+
+## How NPCs are named in prompts: "the concierge", "the customer (customer1)".
+func npc_label(npc: Node) -> String:
+	var role := NpcRoles.role_of(npc)
+	return "the %s" % role if role != "customer" else "the customer (%s)" % npc_id(npc)
+
+
+func _names() -> Dictionary:
+	var out := {}
+	if heist != null:
+		for p in heist.get_players():
+			out[p.name.to_int()] = name_of(p.name.to_int())
+	for m: NpcMind in minds.values():
+		for e in m.all_entries():
+			var s := int(e.source) if str(e.source).is_valid_int() else 0
+			if s != 0 and not out.has(s):
+				out[s] = name_of(s)
+	return out
+
+
+func _npc_names() -> Dictionary:
+	var out := {}
+	for n in talk_npcs():
+		out[str(n.name)] = npc_label(n)
+	return out
+
+
+# --- Memory writes (only here and in TalkWitness, after a perception check) -------------
+
+func write_seen(npc: Node, text: String, about: int, urgent: bool) -> void:
+	var e := mind_for(npc).remember(NpcMind.SEEN, text, about, "self", now())
+	_logged(npc, e)
+	if urgent:
+		on_urgent(npc, text, about)
+
+
+func write_hearsay(to: Node, from: Node, text: String, about: int) -> void:
+	_logged(to, mind_for(to).remember(NpcMind.HEARSAY, text, about, str(from.name), now()))
+
+
+func _logged(npc: Node, e: Dictionary) -> void:
+	_last_write[str(npc.name)] = now()
+	TalkLog.memory(str(npc.name), e)
+
+
+func last_write(npc: Node) -> float:
+	return float(_last_write.get(str(npc.name), -99.0))
+
+
+## What a tell passes on: the speaker's latest claim to `npc`, else its latest memory.
+func tell_text(npc: Node, peer: int) -> String:
+	var m := mind_for(npc)
+	for i in range(m.memories.size() - 1, -1, -1):
+		var e: Dictionary = m.memories[i]
+		if e.kind == NpcMind.CLAIM and int(e.source) == peer:
+			return "%s says \"%s\"" % [name_of(peer), e.text]
+	return m.summary(_names(), _npc_names())
+
+
+## Whom a claim is about: a player it names ("Player 2", or their name), else the speaker. Pure-ish.
+func about_of(text: String, speaker: int) -> int:
+	var low := text.to_lower()
+	if heist != null:
+		for p in heist.get_players():
+			var id: int = p.name.to_int()
+			if id != speaker and low.contains(name_of(id).to_lower()):
+				return id
+	return speaker
+
+
+# --- Utterances -----------------------------------------------------------------------
+
+## Host: TalkNet.say_requested.
+func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> void:
+	if not multiplayer.is_server() or heist == null:
+		return
+	var t := now()
+	if int(_peer_busy.get(peer, 0)) > 0 or t - float(_peer_last.get(peer, -99.0)) < PEER_GAP:
+		TalkLog.out("drop say peer=%d reason=rate" % peer)
+		return
+	var sp: Node3D = heist.get_player(peer)
+	if sp == null or not heist.is_active():
+		return
+	var group := mode == TalkNet.MODE_GROUP
+	var listeners: Array[Node3D] = []
+	for n in talk_npcs():
+		if TalkWitness.hears_speech(n, sp.global_position, group):
+			listeners.append(n)
+	var target: Node3D = null
+	if not group:
+		target = get_node_or_null(target_path) as Node3D
+		if target == null or not target in talk_npcs() or _flat(target.global_position, sp.global_position) > DIRECT_RANGE:
+			TalkLog.out("drop say peer=%d reason=target %s" % [peer, str(target_path)])
+			return
+		if not target in listeners:
+			listeners.push_front(target)
+	_peer_last[peer] = t
+	_root += 1
+	var root := _root
+	TalkLog.out("say root=%d peer=%d mode=%s target=%s text_hash=%s heard_by=%s" % [root, peer, "group" if group else "direct",
+		target.name if target != null else "-", TalkLog.sha(text), ",".join(PackedStringArray(listeners.map(func(n: Node) -> String: return str(n.name))))])
+	for n in listeners:
+		_logged(n, mind_for(n).remember(NpcMind.CLAIM, text, about_of(text, peer), str(peer), t, not group and n != target))
+	var ranked := rank(listeners, text, sp.global_position, root)
+	var primary: Node3D = target if target != null else (ranked[0] if not ranked.is_empty() else null)
+	if primary == null:
+		TalkLog.out("say root=%d nobody heard" % root)
+		return
+	var bystanders: Array[Node3D] = []
+	for n in ranked:
+		if n != primary and bystanders.size() < MAX_BYSTANDERS:
+			bystanders.append(n)
+	# At once: the primary turns and barks, the others glance.
+	actions.glance(primary, sp.global_position, CHAT_SECS)
+	_ack(primary, peer, "yes" if not group else "hm")
+	for b in bystanders:
+		actions.glance(b, sp.global_position, GLANCE_SECS)
+		_ack(b, peer, "")
+	_peer_busy[peer] = int(_peer_busy.get(peer, 0)) + 1
+	var pair := mind_for(primary).unjudged_pair()
+	if not pair.is_empty():
+		mind_for(primary).judged[NpcMind.pair_key(pair[0], pair[2])] = true
+		enqueue({"kind": "contradiction", "root": root, "depth": 0, "player": true, "npc": primary, "pair": pair, "peer": 0})
+	enqueue({"kind": "turn", "root": root, "depth": 0, "player": true, "peer": peer, "text": text, "group": group,
+		"primary": primary, "bystanders": bystanders})
+
+
+func _ack(npc: Node3D, peer: int, bark: String) -> void:
+	if net != null:
+		net.send_ack(npc.get_path(), peer, bark)
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+## Listeners best first: goal relevance, facing the speaker, closeness, and a
+## tiebreak seeded by the utterance.
+func rank(npcs: Array[Node3D], text: String, speaker: Vector3, seed: int) -> Array[Node3D]:
+	var scored: Array = []
+	for n in npcs:
+		var to := speaker - n.global_position
+		var fwd := -n.global_basis.z
+		var facing := Vector2(fwd.x, fwd.z).normalized().dot(Vector2(to.x, to.z).normalized()) if Vector2(to.x, to.z).length() > 0.01 else 1.0
+		scored.append([score(NpcRoles.relevance(NpcRoles.role_of(n), text), facing, Vector2(to.x, to.z).length(), seed, npc_id(n)), n])
+	scored.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var out: Array[Node3D] = []
+	for s in scored:
+		out.append(s[1])
+	return out
+
+
+## A listener's score for being the one who answers. Pure.
+static func score(relevance: int, facing_dot: float, dist: float, seed: int, id: String) -> float:
+	var tiebreak := float(absi(hash("%d:%s" % [seed, id])) % 1000) / 10000.0
+	return relevance * 2.0 + (1.0 if facing_dot > 0.5 else 0.0) + maxf(0.0, 1.0 - dist / 16.0) + tiebreak
+
+
+# --- Witnessed urgent actions -------------------------------------------------------------
+
+## A witnessed urgent action (statue crash, mask on in view): one depth-0 turn
+## for that NPC, at most one per URGENT_GAP.
+func on_urgent(npc: Node, text: String, about: int) -> void:
+	var key := str(npc.name)
+	if now() - float(_urgent_last.get(key, -999.0)) < URGENT_GAP or not talk_capable(npc):
+		TalkLog.out("urgent skipped npc=%s" % key)
+		return
+	_urgent_last[key] = now()
+	_root += 1
+	enqueue({"kind": "turn", "root": _root, "depth": 0, "player": false, "peer": about, "text": "(Nobody spoke. %s)" % text,
+		"group": false, "primary": npc, "bystanders": [] as Array[Node3D], "reaction": true})
+
+
+# --- The queue ------------------------------------------------------------------------
+
+## Queue a job; overflow drops the oldest queued reaction, never a player's utterance.
+func enqueue(job: Dictionary) -> bool:
+	if _queue.size() >= QUEUE_MAX:
+		var drop := -1
+		for i in _queue.size():
+			if not _queue[i].player:
+				drop = i
+				break
+		if drop >= 0:
+			TalkLog.out("drop queued root=%d kind=%s reason=overflow" % [_queue[drop].root, _queue[drop].kind])
+			_queue.remove_at(drop)
+		elif not job.player:
+			TalkLog.out("drop reaction root=%d reason=overflow" % job.root)
+			return false
+	_queue.append(job)
+	_pump()
+	return true
+
+
+func queue_size() -> int:
+	return _queue.size()
+
+
+## The chain rule (§5.4): may a turn at `depth` whose root already earned
+## `followups_used` follow-ups ask for another? Pure.
+static func chain_allows(depth: int, followups_used: int) -> bool:
+	return depth == 0 and followups_used < 1
+
+
+func _pump() -> void:
+	if _busy or _queue.is_empty():
+		return
+	var job: Dictionary = _queue.pop_front()
+	if job.kind == "turn" and not is_instance_valid(job.primary):
+		_finish(job)
+		return
+	_busy = true
+	var req := build_contradiction(job) if job.kind == "contradiction" else build_turn(job)
+	_req_id += 1
+	req["id"] = _req_id
+	root_requests[job.root] = int(root_requests.get(job.root, 0)) + 1
+	var b = brain if brain != null else fallback
+	TalkLog.request(_req_id, "contradiction" if job.kind == "contradiction" else "batched", job.root, job.depth,
+		req.npcs, req.system + req.user, b.brain_name(), req.get("claims", ""))
+	b.request(req, func(raw: String, ms: int, err: String) -> void: _on_answer(job, req, raw, ms, err, b == fallback))
+
+
+func _on_answer(job: Dictionary, req: Dictionary, raw: String, ms: int, err: String, was_fallback: bool) -> void:
+	if err != "" and not was_fallback:
+		TalkLog.out("fallback id=%d reason=%s" % [req.id, err])
+		fallback.request(req, func(raw2: String, ms2: int, err2: String) -> void: _on_answer(job, req, raw2, ms + ms2, err2, true))
+		return
+	if job.kind == "contradiction":
+		_apply_verdict(job, req, raw, ms)
+	else:
+		_apply_turn(job, req, raw, ms)
+	_finish(job)
+
+
+func _finish(job: Dictionary) -> void:
+	_busy = false
+	if job.kind == "turn" and job.player:
+		_peer_busy[job.peer] = maxi(0, int(_peer_busy.get(job.peer, 0)) - 1)
+	_pump()
+
+
+# --- Requests --------------------------------------------------------------------------
+
+## The fixed part of every turn prompt: the rules and the role cards of this
+## level's roles (sorted), identical request to request (prompt cache).
+func system_prompt() -> String:
+	var roles := {}
+	if heist != null and heist.level != null:
+		for c in heist.get_civilians():
+			roles[NpcRoles.role_of(c)] = true
+		var t = heist.get_teller() if heist.has_method("get_teller") else null
+		if t != null:
+			roles[NpcRoles.role_of(t)] = true
+		if not heist.level.guards.is_empty():
+			roles["guard"] = true
+	var ids := roles.keys()
+	ids.sort()
+	var cards := PackedStringArray()
+	for r: String in ids:
+		cards.append(NpcRoles.card(r))
+	return SYSTEM_PROMPT + "\nCharacters:\n" + "\n".join(cards)
+
+
+## Targets `action` may name for a primary of `role`. Pure.
+static func targets_for(action: String, role: String, peer: int, others: PackedStringArray) -> PackedStringArray:
+	match NpcRoles.target_kind(action):
+		"anchor":
+			var out := PackedStringArray()
+			for a: String in NpcRoles.get_role(role).anchors:
+				if NpcActions.ANCHORS.has(a):
+					out.append(a)
+			return out
+		"peer":
+			return PackedStringArray(["player:%d" % peer])
+		"npc":
+			return others
+	return PackedStringArray([""])
+
+
+## Actions a bystander may take: no target, or the speaker. Pure.
+static func bystander_actions(role: String) -> Array:
+	var out: Array = []
+	for a: String in NpcRoles.get_role(role).actions:
+		if NpcRoles.target_kind(a) in ["", "peer"]:
+			out.append(a)
+	return out
+
+
+func build_turn(job: Dictionary) -> Dictionary:
+	var p: Node3D = job.primary
+	var role := NpcRoles.role_of(p)
+	var m := mind_for(p)
+	var names := _names()
+	var npc_names := _npc_names()
+	var others := PackedStringArray()
+	for n in talk_npcs():
+		if n != p:
+			others.append(npc_id(n))
+	var allowed: Array = []
+	var targets := {}
+	var all_targets := {"": true}
+	for a: String in NpcRoles.get_role(role).actions:
+		var ts := targets_for(a, role, int(job.peer), others)
+		if ts.is_empty():
+			continue  # an npc action with nobody to name
+		allowed.append(a)
+		targets[a] = ts
+		for t in ts:
+			all_targets[t] = true
+	var by_opts := {}
+	var lines := PackedStringArray()
+	lines.append("PRIMARY: %s (id \"%s\"). Mood: %s. Suspicion of %s: %d." % [npc_label(p), npc_id(p), m.mood,
+		name_of(int(job.peer)), int(m.suspicion.get(int(job.peer), 0))])
+	lines.append("What %s knows:" % npc_label(p))
+	for l in m.render(names, npc_names):
+		lines.append("- " + l)
+	if not job.bystanders.is_empty():
+		lines.append("BYSTANDERS (an action each, no lines):")
+		for b: Node3D in job.bystanders:
+			if not is_instance_valid(b):
+				continue
+			by_opts[npc_id(b)] = bystander_actions(NpcRoles.role_of(b))
+			lines.append("- %s (id \"%s\"): %s" % [npc_label(b), npc_id(b), mind_for(b).summary(names, npc_names)])
+	var who := name_of(int(job.peer))
+	if job.get("reaction", false):
+		lines.append("Nobody is talking. React to what you just saw.")
+	elif job.depth > 0:
+		lines.append(str(job.text))
+	elif job.group:
+		lines.append("Now %s calls out to everyone nearby: \"%s\"" % [who, job.text])
+	else:
+		lines.append("Now %s says to %s: \"%s\"" % [who, npc_label(p), job.text])
+	lines.append("Targets: anchors are places in the room; \"player:%d\" is %s; other characters by id. Use \"\" when the action needs none." % [int(job.peer), who])
+	lines.append("Pick the primary's action, target, one short line, and suspicion of %s (-1 trusting, 0, 1 suspicious)." % who)
+	var t_enum: Array = all_targets.keys()
+	var schema := {"type": "object", "properties": {
+		"primary": {"type": "object", "properties": {
+			"action": {"type": "string", "enum": allowed},
+			"target": {"type": "string", "enum": t_enum},
+			"line": {"type": "string", "maxLength": LINE_MAX},
+			"suspicion": {"type": "integer", "enum": [-1, 0, 1]}},
+			"required": ["action", "target", "line", "suspicion"]},
+		"bystanders": _bystander_schema(by_opts)},
+		"required": ["primary", "bystanders"]}
+	var claims := PackedStringArray()
+	var by := m.claims_by_peer()
+	for peer in by:
+		claims.append("%d:%d" % [peer, by[peer].size()])
+	var npcs := PackedStringArray([str(p.name)])
+	for b: Node3D in job.bystanders:
+		if is_instance_valid(b):
+			npcs.append(str(b.name))
+	return {"kind": "turn", "system": system_prompt(), "user": "\n".join(lines), "schema": schema, "schema_name": "turn",
+		"primary_role": role, "primary_id": npc_id(p), "allowed": allowed, "targets": targets, "bystanders": by_opts,
+		"peer": int(job.peer), "text": str(job.text), "npcs": npcs, "claims": ",".join(claims),
+		"contradiction": _holds_contradiction(m)}
+
+
+static func _bystander_schema(by_opts: Dictionary) -> Dictionary:
+	var props := {}
+	for id: String in by_opts:
+		props[id] = {"type": "string", "enum": by_opts[id]}
+	return {"type": "object", "properties": props, "required": by_opts.keys()}
+
+
+static func _holds_contradiction(m: NpcMind) -> bool:
+	for e in m.pinned:
+		if str(e.text).contains("different stories"):
+			return true
+	return false
+
+
+func build_contradiction(job: Dictionary) -> Dictionary:
+	var pair: Array = job.pair
+	var user := "Player 1 said: \"%s\"\nPlayer 2 said: \"%s\"\nAre these two players telling the SAME story about who they are and why they are here, or DIFFERENT incompatible stories?" % [pair[1], pair[3]]
+	return {"kind": "contradiction", "system": CONTRADICTION_SYSTEM, "user": user, "schema": CONTRADICTION_SCHEMA,
+		"schema_name": "verdict", "claim_a": pair[1], "claim_b": pair[3], "npcs": PackedStringArray([str(job.npc.name)]),
+		"claims": "%d:1,%d:1" % [pair[0], pair[2]]}
+
+
+# --- Results -------------------------------------------------------------------------------
+
+## Strip markup and stage directions; trim. Pure.
+static func clean_line(text: String) -> String:
+	var s := TalkNet.sanitise(text)
+	for c in ["*", "\"", "_", "#", "`", "{", "}"]:
+		s = s.replace(c, "")
+	return s.strip_edges()
+
+
+## Check a model answer against what the request allowed (spec §5.3). Pure.
+## Anything wrong -> continue_task with no line, for that NPC only.
+static func validate_turn(raw: String, req: Dictionary) -> Dictionary:
+	var out := {"primary": {"action": NpcRoles.DEFAULT_ACTION, "target": "", "line": "", "suspicion": 0, "valid": false}, "bystanders": {}}
+	var by_opts: Dictionary = req.get("bystanders", {})
+	for id: String in by_opts:
+		out.bystanders[id] = NpcRoles.DEFAULT_ACTION
+	var parsed = parse_json(raw)
+	if not parsed is Dictionary:
+		return out
+	var p = parsed.get("primary")
+	if p is Dictionary:
+		var action := str(p.get("action", ""))
+		var target := str(p.get("target", ""))
+		var line := clean_line(str(p.get("line", "")))
+		var raw_len := str(p.get("line", "")).strip_edges().length()
+		var targets: Dictionary = req.get("targets", {})
+		var kind := NpcRoles.target_kind(action)
+		if kind == "":
+			target = ""  # a verb with no target: whatever the model put there doesn't matter
+		elif kind == "peer" and targets.has(action) and targets[action].size() == 1:
+			target = targets[action][0]  # only ever the speaker
+		var ok: bool = action in req.get("allowed", []) and targets.has(action) and target in targets[action] and raw_len <= LINE_MAX
+		if ok:
+			var s := int(p.get("suspicion", 0)) if (p.get("suspicion") is float or p.get("suspicion") is int) else 0
+			out.primary = {"action": action, "target": target, "line": line, "suspicion": clampi(s, -1, 1), "valid": true}
+	var b = parsed.get("bystanders")
+	if b is Dictionary:
+		for id: String in by_opts:
+			var a := str(b.get(id, ""))
+			if a in by_opts[id]:
+				out.bystanders[id] = a
+	return out
+
+
+func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void:
+	var v := validate_turn(raw, req)
+	var p: Node3D = job.primary
+	var peer := int(job.peer)
+	var pr: Dictionary = v.primary
+	TalkLog.result(req.id, "batched", ms, "npc=%s action=%s target=%s valid=%s line_hash=%s bystanders=%s" % [p.name, pr.action,
+		pr.target if pr.target != "" else "-", pr.valid, TalkLog.sha(pr.line), JSON.stringify(v.bystanders)])
+	if not pr.valid:
+		TalkLog.out("invalid id=%d raw=%s" % [req.id, raw.replace("\n", " ").left(300)])
+	var m := mind_for(p)
+	if peer != 0:
+		m.adjust_suspicion(peer, int(pr.suspicion))
+	var res := actions.apply(p, pr.action, pr.target, peer)
+	if pr.line != "":
+		_logged(p, m.remember(NpcMind.SEEN, "You said to %s: \"%s\"" % [name_of(peer), pr.line], peer, "self", now()))
+		for n in talk_npcs():
+			if n != p and TalkWitness.hears_speech(n, p.global_position, false):
+				write_hearsay(n, p, "\"%s\"" % pr.line, peer)
+	_send(p, pr.line, pr.action, pr.target)
+	for b: Node3D in job.bystanders:
+		if not is_instance_valid(b):
+			continue
+		var a: String = v.bystanders.get(npc_id(b), NpcRoles.DEFAULT_ACTION)
+		actions.apply(b, a, "player:%d" % peer if NpcRoles.target_kind(a) == "peer" else "", peer)
+		_send(b, "", a, "")
+	var follow = res.follow
+	if follow != null and is_instance_valid(follow):
+		var used := int(_followups.get(job.root, 0))
+		if chain_allows(int(job.depth), used):
+			_followups[job.root] = used + 1
+			enqueue({"kind": "turn", "root": job.root, "depth": int(job.depth) + 1, "player": false, "peer": peer,
+				"text": "%s waves you over to deal with %s." % [npc_label(p).capitalize(), name_of(peer)], "group": false,
+				"primary": follow, "bystanders": [] as Array[Node3D]})
+		else:
+			TalkLog.out("chain bound root=%d depth=%d: no follow-up" % [job.root, job.depth])
+
+
+func _send(npc: Node3D, line: String, action: String, target: String) -> void:
+	_utt += 1
+	lines_sent += 1
+	var voice := TalkVoices.for_npc(NpcRoles.role_of(npc), str(npc.name), int(heist.get("layout_seed")) if heist != null and heist.get("layout_seed") != null else 0)
+	TalkLog.out("send utt=%d npc=%s action=%s target=%s voice=%s line_hash=%s" % [_utt, npc.name, action,
+		target if target != "" else "-", voice, TalkLog.line_hash(str(npc.name), action, target, line)])
+	if net != null:
+		net.send_line(_utt, npc.get_path(), voice, line, action, target)
+
+
+func _apply_verdict(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void:
+	var parsed = parse_json(raw)
+	var verdict := str(parsed.get("verdict", "")) if parsed is Dictionary else ""
+	TalkLog.result(req.id, "contradiction", ms, "npc=%s verdict=%s" % [job.npc.name, verdict if verdict != "" else "invalid"])
+	if not is_instance_valid(job.npc) or not verdict in ["same_story", "different_stories"]:
+		return
+	var pair: Array = job.pair
+	var m := mind_for(job.npc)
+	var a := name_of(int(pair[0]))
+	var b := name_of(int(pair[2]))
+	if verdict == "different_stories":
+		m.mood = "suspicious"
+		m.adjust_suspicion(int(pair[0]), 1)
+		m.adjust_suspicion(int(pair[2]), 1)
+		_logged(job.npc, m.pin(NpcMind.SEEN, "You noticed %s and %s tell different stories." % [a, b], int(pair[0]), "self", now()))
+	else:
+		_logged(job.npc, m.pin(NpcMind.SEEN, "You noticed %s and %s tell the same story." % [a, b], int(pair[0]), "self", now()))
+
+
+## Parsed JSON, or null: a model's broken output is expected, not an engine error. Pure.
+static func parse_json(raw: String) -> Variant:
+	if raw.strip_edges() == "":
+		return null
+	var j := JSON.new()
+	return j.data if j.parse(raw) == OK else null

@@ -1328,6 +1328,10 @@ msgstr ""
 msgid "Complete your secret objective as crew."
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Concierge"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "Confiscated"
 msgstr ""
@@ -2880,6 +2884,10 @@ msgid "Jammer recharging (%d s)"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+msgid "Janitor"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
 msgid "Janitor's vent"
 msgstr ""
 
@@ -4263,6 +4271,7 @@ msgid "STAFF DOOR — keyed lock"
 msgstr ""
 
 #: scripts/levels/training_level.gd
+#: scripts/talk/npc_actions.gd
 msgid "STAFF ONLY"
 msgstr ""
 
@@ -6108,6 +6117,10 @@ msgstr ""
 
 #: scripts/levels/level.gd
 msgid "WAYS IN"
+msgstr ""
+
+#: scripts/talk/npc_actions.gd
+msgid "WET FLOOR"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd

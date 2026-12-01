@@ -387,3 +387,12 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_key_hook`, `prop_key`, `prop_staff_badge` | Keys on hooks and desks (`KeyHook`) | 0.3 m | Each key distinct: day gate, the clerk's, the president's, the cabinet's |
 | `prop_janitor_cart` | By the janitor's vent in the loans hall (`JanitorCart`) | 0.6 × 1.0 × 1.0 m | Hides the vent grate |
 | `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Today placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
+
+## Talk to anyone: the bank lobby (#383)
+
+| Asset | Where (code) | Size | Notes |
+|---|---|---|---|
+| `prop_velvet_rope` | The concierge's `block`/`refuse` barrier (`NpcActions`, a red box labelled STAFF ONLY today) | 1.4 × 1.0 × 0.3 m | Two brass posts and a rope; must read as "not this way" from across the hall |
+| `prop_wet_floor_sign` | The janitor's `wet_floor_sign` (`NpcActions`, a yellow box today) | 0.6 × 1.0 × 0.6 m | A folding A-frame with a slipping stick figure |
+| `prop_concierge_desk` | The concierge's post by the front door (`BankLevel.CONCIERGE_AT`; no desk today, so nothing changes the ways in) | about 1.4 × 1.0 × 0.6 m | A lectern with a ledger and a stamp; needs a check of the front-door route before it gets a collider |
+| Concierge and janitor looks | `Concierge`, `Janitor` civilians (`staff`, ToonNpc "staff" role, a colour each) | — | Concierge: a tailcoat; janitor: overalls and a mop |

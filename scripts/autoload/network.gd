@@ -124,6 +124,13 @@ var dev_challenge := ""
 var dev_punch_after := 0.0
 ## --dev-beats-host (#279): guards still, civilians held, for `skill_beats` played by a client.
 var dev_beats_host := false
+## --talk-brain=auto|scripted|llama (#383): who decides what NPCs say. Auto runs
+## the local model when local_ai/ is there and there's a display.
+var dev_talk_brain := "auto"
+## --talk-lobby (host, #383): the statue lobby set up for talking (implies --one-more-thing).
+var dev_talk_lobby := false
+## --dev-talk-host (host, #383): the host's half of the talk_lobby scenario.
+var dev_talk_host := false
 
 ## "enet" (LAN, dev, CI) or "steam" (online through Steam lobbies, #61).
 var transport := "enet"
@@ -301,7 +308,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "cart_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "cart_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -409,6 +416,18 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.restart_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--dev-beats-host":
 			result.beats_host = true
+		elif arg.begins_with("--talk-brain="):
+			var b := arg.get_slice("=", 1)
+			result.talk_brain = b if b in ["auto", "scripted", "llama"] else "auto"
+		elif arg == "--talk-lobby":
+			result.talk_lobby = true
+			result.one_more_thing = true
+			result.start_heist = true
+		elif arg == "--dev-talk-host":
+			result.talk_host = true
+			result.talk_lobby = true
+			result.one_more_thing = true
+			result.start_heist = true
 		elif arg.begins_with("--challenge="):
 			result.challenge = arg.get_slice("=", 1)
 		elif arg.begins_with("--dev-ping-after="):
@@ -443,6 +462,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.seed = 0
 		if result.saboteur == NOT_FORCED:
 			result.saboteur = -1
+	if result.talk_lobby and result.night == "":
+		result.night = "none"  # a plain night: nothing rearranges the lobby
 	return result
 
 
@@ -482,6 +503,9 @@ func apply_dev_args() -> void:
 	dev_challenge = args.challenge
 	dev_punch_after = args.punch_after
 	dev_beats_host = args.beats_host
+	dev_talk_brain = args.talk_brain
+	dev_talk_lobby = args.talk_lobby
+	dev_talk_host = args.talk_host
 	dev_saboteur = args.saboteur
 	dev_net_delay_ms = args.net_delay
 	dev_open_mic = args.open_mic

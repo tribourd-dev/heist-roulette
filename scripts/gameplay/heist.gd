@@ -2091,6 +2091,14 @@ func _build_shared() -> void:
 	talk_net.name = "TalkNet"
 	talk_net.heist = self
 	add_child(talk_net)
+	var talk_log := TalkLog.new()  # "[talk] recv" on every peer
+	talk_log.name = "TalkLog"
+	talk_log.net = talk_net
+	add_child(talk_log)
+	var talk_director := TalkDirector.new()  # the host decides who answers and what they do
+	talk_director.name = "TalkDirector"
+	talk_director.heist = self
+	add_child(talk_director)
 	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
 	_footsteps = Footsteps.new()
 	_footsteps.name = "Footsteps"

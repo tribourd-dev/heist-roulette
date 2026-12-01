@@ -1017,6 +1017,9 @@ msgstr "完成一个忠诚目标。"
 msgid "Complete your secret objective as crew."
 msgstr ""
 
+msgid "Concierge"
+msgstr ""
+
 msgid "Confiscated"
 msgstr ""
 
@@ -2181,6 +2184,9 @@ msgstr "干扰这个摄像头"
 #, c-format
 msgid "Jammer recharging (%d s)"
 msgstr "干扰器充能中（%d 秒）"
+
+msgid "Janitor"
+msgstr ""
 
 msgid "Janitor's vent"
 msgstr ""
@@ -4608,6 +4614,9 @@ msgid "Voice needs Steam: this is a LAN game, so voice is off."
 msgstr ""
 
 msgid "WAYS IN"
+msgstr ""
+
+msgid "WET FLOOR"
 msgstr ""
 
 msgid "Waiter"

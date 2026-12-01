@@ -88,6 +88,8 @@ var color := Color(0.55, 0.45, 0.35)
 var role_name := "civilian"
 ## Staff carry keycards: the keycard cloner can copy theirs (M9).
 var staff := false
+## Which way they face at home (radians): staff at a post, like the concierge (#383).
+var home_yaw := 0.0
 ## Out cold after a takedown (#184): seconds left (synced through cstate OUT).
 var down_left := 0.0
 ## Weapons: held up at gunpoint (synced; the OUT state with hands up).
@@ -225,7 +227,7 @@ func _ready() -> void:
 ## Back home, calm, nobody holding them.
 func reset() -> void:
 	position = _home
-	rotation = Vector3.ZERO
+	rotation = Vector3(0, home_yaw, 0)
 	velocity = Vector3.ZERO
 	cstate = CState.IDLE
 	witness = 0.0
