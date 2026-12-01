@@ -166,3 +166,41 @@ func test_smoke_and_emp_follow_the_synced_effects() -> void:
 	var count := vfx.get_child_count()
 	vfx._process(0.0)
 	assert_eq(vfx.get_child_count(), count, "drawn once each")
+
+
+# --- Punches (#332) ---
+
+func test_a_punch_bonks_where_it_lands() -> void:
+	var me := Node3D.new()
+	me.name = "4242"
+	heist.players_root.add_child(me)
+	me.global_position = Vector3(3, 0, 2)
+	var r := vfx.resolve("punched", {"by": 1, "target": "player:4242", "kind": "crew", "result": "stagger", "victim": 4242})
+	assert_eq(r.effect, "bonk")
+	assert_almost_eq(r.pos.y, me.global_position.y + 1.5, 0.01, "at head height")
+	var g: Node3D = heist._guards[0]
+	r = vfx.resolve("punched", {"by": 1, "target": "guard:" + g.name, "kind": "guard", "result": "ko"})
+	assert_eq(r.effect, "bonk")
+	assert_almost_eq(r.pos.x, g.global_position.x, 0.01)
+	var puncher := Node3D.new()
+	puncher.name = "1"
+	heist.players_root.add_child(puncher)
+	r = vfx.resolve("punched", {"by": 1, "target": "", "kind": "whiff", "result": "none"})
+	assert_eq(r.effect, "whiff", "a whiff: a whoosh, no puff")
+
+
+func test_bonk_and_whiff_captions() -> void:
+	assert_eq(Vfx.caption_for("bonk"), "[Bonk]")
+	assert_eq(Vfx.caption_for("whiff"), "[Whoosh]")
+	assert_eq(Vfx.caption_for("sparks"), "")
+
+
+func test_stars_on_a_knocked_out_npc_go_when_they_wake() -> void:
+	var g: Node3D = heist._guards[0]
+	g.knock_out(0.2)
+	vfx.spawn("stars", g.global_position, "guard:" + g.name)
+	assert_not_null(g.get_node_or_null("KoStars"), "stars over the head")
+	g.down_left = 0.0
+	g.knock_out(0.0)
+	await wait_process_frames(3)
+	assert_null(g.get_node_or_null("KoStars"), "awake: gone")

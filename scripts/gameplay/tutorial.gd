@@ -321,9 +321,9 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	if kind == "alarm_raised" and ((part == 1 and current().get("id", "") != "alarm") or part == 3):
 		_calm_alarm()
 		return
-	# Part 3 teaches the quiet takedown: a loud one doesn't count (#232).
+	# Part 3 teaches the quiet takedown: a loud one (a punch since #332) doesn't count (#232).
 	if kind == "takedown" and part == 3 and not data.get("silent", false):
-		_interject(I18n.pack("That was loud. From behind and unseen, a takedown is silent: try again."), 4.0)
+		_interject(I18n.pack("A punch works too, but everyone hears it. From behind and unseen, a takedown is silent: try again."), 4.0)
 		return
 	# Part 3: the heist ended early (busted, or escaped before the end): back to
 	# the start of the course, no reward (#232).

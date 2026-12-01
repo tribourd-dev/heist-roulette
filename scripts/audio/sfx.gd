@@ -103,7 +103,7 @@ const EVENTS := {
 	"safe_opened_by_keyholder": {"sound": "safe_open", "at": "by"},
 	"smoke_used": {"sound": "smoke_hiss", "at": "by"},
 	"takedown": {"sound": "takedown_thud", "at": "by"},
-	"punched": {"sound": "", "at": "by"},  # #332: hit/whiff sounds come with the punch feedback
+	"punched": {"sound": "", "at": "by"},  # #332: by result, see punch_entry()
 	"demand_made": {"sound": "phone_ring", "at": ""},
 	"demand_failed": {"sound": "", "at": ""},
 	"hostage_released": {"sound": "untie", "at": "by"},
@@ -200,6 +200,20 @@ static func placeholder(sound: String) -> AudioStreamWAV:
 	return w
 
 
+## A punch's sound (#332), by what it did: a whiff whooshes at the puncher; a
+## crewmate's bonk thuds on them; an NPC knocked out already thuds through its
+## takedown event; an alarmed guard or officer reeling thuds at the puncher. Pure.
+static func punch_entry(data: Dictionary) -> Dictionary:
+	match str(data.get("kind", "")):
+		"whiff":
+			return {"sound": "bag_throw", "at": "by"}
+		"crew":
+			return {"sound": "takedown_thud", "at": "victim"}
+	if data.get("result", "") == "stagger":
+		return {"sound": "takedown_thud", "at": "by"}
+	return {}
+
+
 ## True when the event says it was done quietly: `silent: true` (takedowns) or
 ## `loud: false` (the pay phone's line cut).
 static func is_quiet(data: Dictionary) -> bool:
@@ -211,7 +225,7 @@ static func is_quiet(data: Dictionary) -> bool:
 func _on_heist_event(kind: String, data: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
-	var e := entry_for(kind)
+	var e := punch_entry(data) if kind == "punched" else entry_for(kind)
 	if e.is_empty() or e.sound == "":
 		return
 	var pos = _position(e.at, data)

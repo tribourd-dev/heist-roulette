@@ -199,7 +199,10 @@ func _land(peer: int, aim: Vector3) -> void:
 			r = resolve("civilian", false, false, 0, false)
 			_hit_npc(peer, t, r)
 	print("[punch] %d punched %s: %s" % [peer, t.target, r.result])
-	heist.heist_event.emit("punched", {"by": peer, "target": t.target, "kind": t.kind, "result": r.result})
+	var data := {"by": peer, "target": t.target, "kind": t.kind, "result": r.result}
+	if t.kind == "crew":
+		data["victim"] = t.id  # sounds and effects find the player by id
+	heist.heist_event.emit("punched", data)
 
 
 func _hit_crew(_by: int, victim: int, r: Dictionary) -> void:

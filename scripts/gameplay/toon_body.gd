@@ -36,6 +36,11 @@ var _punch_t := -1.0  # seconds into a local punch swing; < 0 = none
 var _punch_right := true
 var _pose := "idle"
 var _look: Array = []  # the last set_look() arguments
+var _stars: Node3D
+## Squash-and-stretch (#332): + squashes (wider, lower), - stretches; decays to 0.
+var _juice := 0.0
+var _juice_v := 0.0
+var _was := {}  # last frame's state bits, to spot landings, starts, stops, hits
 
 
 # --- Pure: which pose, and where the parts go ----------------------------------------
@@ -202,6 +207,38 @@ static func _punch_reach(t: float) -> float:
 	return 0.0
 
 
+## Kicks the squash spring: + squash (landing, a hit), - stretch (setting off).
+func kick_juice(amount: float) -> void:
+	_juice_v += amount * 14.0
+
+
+## One frame of juice (#332): spots a landing, a start, a stop, a hit and a
+## mask-up from the state, and runs a damped spring that settles in ~0.4 s.
+func _step_juice(s: Dictionary, delta: float) -> void:
+	var air: bool = s.get("airborne", false)
+	var moving: bool = s.get("speed", 0.0) >= WALK_AT
+	var hit: bool = s.get("staggered", false) or s.get("knocked_out", false)
+	var masked: bool = s.get("masked", false)
+	if not _was.is_empty():
+		if _was.air and not air:
+			kick_juice(0.35)  # landing
+		if not _was.moving and moving:
+			kick_juice(-0.15)  # setting off
+		elif _was.moving and not moving:
+			kick_juice(0.12)  # stopping: a little jiggle
+		if hit and not _was.hit:
+			kick_juice(0.4)
+		if masked and not _was.masked:
+			kick_juice(-0.2)  # mask on: a pop
+	_was = {"air": air, "moving": moving, "hit": hit, "masked": masked}
+	# Damped spring toward 0 (stiffness 300, damping 26: settles fast, one wobble).
+	_juice_v += (-300.0 * _juice - 26.0 * _juice_v) * delta
+	_juice += _juice_v * delta
+	if absf(_juice) < 0.001 and absf(_juice_v) < 0.01:
+		_juice = 0.0
+		_juice_v = 0.0
+
+
 # --- Building ------------------------------------------------------------------------
 
 func _ready() -> void:
@@ -275,6 +312,19 @@ func _build() -> void:
 		shoe.height = 0.34
 		var shoe_mi := _mesh(foot, "Shoe", shoe, dark)  # i18n-ignore (node name)
 		shoe_mi.rotation.x = PI / 2.0
+	_stars = Node3D.new()
+	_stars.name = "Stars"  # i18n-ignore (node name)
+	head.add_child(_stars)
+	var star_mat := _mat(Color(1.0, 0.86, 0.15))
+	star_mat.emission_enabled = true
+	star_mat.emission = star_mat.albedo_color
+	star_mat.emission_energy_multiplier = 0.6
+	for i in 5:
+		var st := SphereMesh.new()
+		st.radius = 0.045
+		st.height = 0.09
+		_mesh(_stars, "Star", st, star_mat)  # i18n-ignore (node name)
+	_stars.visible = false
 	built = true
 	if not _look.is_empty():
 		set_look(_look[0], _look[1], _look[2])
@@ -292,6 +342,14 @@ func body_color() -> Color:
 
 func belt_color() -> Color:
 	return _belt_mat.albedo_color if _belt_mat else Color.BLACK
+
+
+func juice() -> float:
+	return _juice
+
+
+func stars_visible() -> bool:
+	return _stars != null and _stars.visible
 
 
 func eyes_visible() -> bool:
@@ -350,8 +408,14 @@ func apply_state(s: Dictionary, delta: float) -> void:
 			st["punching"] = true
 	_pose = pose_for(st)
 	visible = _pose != "none"
+	_step_juice(s, delta)
 	if not built:
 		return
+	_stars.visible = _pose in ["ko", "stagger"]
+	if _stars.visible:
+		for i in _stars.get_child_count():
+			var a := _t * 3.5 + TAU * i / _stars.get_child_count()
+			(_stars.get_child(i) as Node3D).position = Vector3(cos(a) * 0.32, 0.36 + sin(a * 2.0) * 0.04, sin(a) * 0.32)
 	var masked: bool = s.get("masked", false)
 	for e in _eyes:
 		e.visible = not masked
@@ -373,3 +437,6 @@ func apply_state(s: Dictionary, delta: float) -> void:
 		node.rotation = Vector3(lerp_angle(node.rotation.x, g.rot.x, k), lerp_angle(node.rotation.y, g.rot.y, k),
 			lerp_angle(node.rotation.z, g.rot.z, k))
 		node.scale = node.scale.lerp(g.scale, k)
+	if _juice != 0.0:  # squash-and-stretch on top of the pose, volume kept roughly
+		var body: Node3D = _parts["body"]
+		body.scale *= Vector3(1.0 + _juice * 0.5, 1.0 - _juice, 1.0 + _juice * 0.5)

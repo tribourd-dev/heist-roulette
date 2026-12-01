@@ -214,7 +214,7 @@ func test_npc_ko_makes_noise_and_witnesses_panic() -> void:
 func test_punched_event() -> void:
 	watch_signals(heist)
 	_punch_at(other)
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["punched", {"by": _id(), "target": "player:%d" % B, "kind": "crew", "result": "stagger"}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["punched", {"by": _id(), "target": "player:%d" % B, "kind": "crew", "result": "stagger", "victim": B}])
 	_step(Punches.COOLDOWN + 0.05)
 	other.global_position = Vector3(30, 0.1, 30)
 	pn.punch(_id(), Vector3.FORWARD)

@@ -125,3 +125,27 @@ func test_a_look_set_before_building_applies_once_built() -> void:
 	add_child_autofree(b)
 	assert_eq(b.body_color(), Color.RED)
 	assert_eq(b.belt_color(), Color.BLUE)
+
+
+func test_juice_returns_to_rest() -> void:
+	var b := _built()
+	for i in 60:
+		b.apply_state({"airborne": true}, 1.0 / 60.0)
+	var peak := 0.0
+	for i in 6:  # landing, then 0.1 s
+		b.apply_state({"airborne": false}, 1.0 / 60.0)
+		peak = maxf(peak, absf(b.juice()))
+	assert_gt(peak, 0.05, "a landing squash")
+	for i in 30:
+		b.apply_state({}, 1.0 / 60.0)
+	assert_almost_eq(b.juice(), 0.0, 0.01, "settled within 0.5 s")
+
+
+func test_stars_while_knocked_out_or_staggered() -> void:
+	var b := _built()
+	b.apply_state({"knocked_out": true}, 0.016)
+	assert_true(b.stars_visible())
+	b.apply_state({"staggered": true}, 0.016)
+	assert_true(b.stars_visible())
+	b.apply_state({}, 0.016)
+	assert_false(b.stars_visible())
