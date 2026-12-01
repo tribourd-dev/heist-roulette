@@ -43,7 +43,7 @@ const PART1: Array[Dictionary] = [
 		"hint": "The van is right behind you.", "done": "started"},
 	{"id": "case", "prompt": "You're UNMASKED: out here you're just a customer, and nobody minds. Now wander into the STAFF ONLY bay where the guard paces, and watch the HUD.",
 		"hint": "The yellow STAFF ONLY floor is right of the roller door as you walk in.", "done": "check:trespass_noticed"},
-	{"id": "mask", "prompt": "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. A lost customer gets shooed out; a masked one gets the police. Get out of sight, then hold {mask} to mask up.",
+	{"id": "mask", "prompt": "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up.",
 		"hint": "Walk back out through the roller door, then hold {mask}.", "done": "event:masked_up"},
 	{"id": "lockpicks", "prompt": "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock.",
 		"hint": "Follow the orange arrows to the office door.", "done": "event:door_picked|door_broken"},
@@ -60,7 +60,7 @@ const PART1: Array[Dictionary] = [
 	{"id": "tie", "prompt": "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it.",
 		"hint": "Tying takes two people unless they're cowering in an alarm.", "done": "event:hostage_tied", "any": true},
 	{"id": "body", "prompt": "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Drag it ({take}) out of his sight before his warning fills.",
-		"hint": "Drag it back to its corner by the whiteboard: too far away for him to see.", "done": "check:body_hidden"},
+		"hint": "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do.", "done": "check:body_hidden"},
 	{"id": "untie", "prompt": "Ace got tied up while nobody was looking! Hold {interact} on Ace to untie him.",
 		"hint": "Untying takes one person, 5 seconds.", "done": "check:ace_free"},
 	{"id": "alarm", "prompt": "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!",
@@ -107,6 +107,9 @@ var _busy := false  # host: a bot script is running
 ## Host: a guard warned during this step (sightline), and the mannequin was
 ## dragged by a player during this step (body).
 var _warned_seen := false
+## Host, sightline step: every guard has been warning-free at some point this
+## step (a warning left over from before the step doesn't count).
+var _calm_in_step := false
 var _body_dragged := false
 ## Synced: the tutorial is done and Advanced training is offered ({skip} starts it).
 var offer_advanced := false
@@ -216,6 +219,7 @@ func _enter(i: int) -> void:
 	_t = 0.0
 	var s := current()
 	_warned_seen = false
+	_calm_in_step = false
 	_body_dragged = false
 	prompt_text = step_prompt()
 	hint_text = ""
@@ -349,7 +353,7 @@ func _on_masked_up(by: int) -> bool:
 	match current().get("id", ""):
 		"start", "case":
 			_enter(_index_of("lockpicks"))
-			_interject(I18n.pack("Masked already? Keen. Unmasked, a staff-only room just gets you shooed out. Masked, anyone who sees you calls it in."), 6.0)
+			_interject(I18n.pack("Masked already? Keen. Unmasked, a staff-only room only gets you noticed slowly. Masked, anyone who sees you calls it in fast."), 6.0)
 			return true
 		"mask":
 			var seen := _seen_now(by)
@@ -362,6 +366,8 @@ func _on_masked_up(by: int) -> bool:
 
 func _calm_alarm() -> void:
 	var msg := I18n.pack("Spotted! In a real heist that starts the police timer. (Training: calling it off.)")
+	if heist.alarm_reason == heist.SNOOPING_ALARM_TEXT:  # unmasked in a staff-only spot: still a real alarm
+		msg = I18n.pack("Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)")
 	prompt_text = msg
 	await get_tree().create_timer(3.0).timeout
 	heist.cancel_alarm()
@@ -420,15 +426,16 @@ func _guard_meters() -> Array:
 	return out
 
 
-## The fullest meter (guard or working camera) in the level right now.
-func _watcher_level() -> float:
+## The fullest meter among the watchers (awake guards, working cameras) that
+## can see player `p` right now: a meter filling on something else doesn't count.
+func _watcher_level_on(p: Node3D) -> float:
 	var top := 0.0
 	for g in heist.get_guards():
-		if is_instance_valid(g) and not g.is_out():
+		if is_instance_valid(g) and not g.is_out() and g.can_spot(p):
 			top = maxf(top, g.suspicion)
 	if heist.cameras_on:
 		for c in get_tree().get_nodes_in_group("security_cameras"):
-			if not c.is_jammed():
+			if not c.is_jammed() and c.in_view(p):
 				top = maxf(top, c.suspicion)
 	return top
 
@@ -438,8 +445,8 @@ func _watcher_level() -> float:
 func _trespass_noticed() -> bool:
 	for p in heist.get_players():
 		var id: int = p.name.to_int()
-		if not Network.is_bot(id) and heist.trespassing(id):
-			return _watcher_level() >= CASE_NOTICED
+		if not Network.is_bot(id) and heist.trespassing(id) and _watcher_level_on(p) >= CASE_NOTICED:
+			return true
 	return false
 
 
@@ -511,9 +518,13 @@ func _step_checks(done: String) -> bool:
 				return true  # nobody awake to warn you (taken down): don't get stuck
 			if heist.is_alarm():
 				return false  # his warning filled: that's getting caught, not beating it
+			var warning := false
 			for g: Array in meters:
-				if g[1] > 0.0:
-					_warned_seen = true
+				warning = warning or g[1] > 0.0
+			if not warning:
+				_calm_in_step = true
+			elif _calm_in_step:
+				_warned_seen = true  # a warning that started during this step
 			return warning_beaten(_warned_seen, meters, false)
 		"check:body_hidden":
 			var m := _mannequin()
@@ -829,7 +840,7 @@ func _draw_ui() -> void:
 	if results != null:
 		results.set_note("")
 		results.set_extra("")
-	if offer_advanced:
+	if offer_advanced and multiplayer.is_server():  # the host's key, like the panel button
 		lines.append(tr("[{skip}] Start Advanced training now"))
 	elif can_skip:
 		lines.append(tr("[{skip}] Skip this step"))

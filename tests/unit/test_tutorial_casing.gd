@@ -81,14 +81,39 @@ func test_staff_only_bay_is_trespassing_only_unmasked() -> void:
 	assert_false(heist.trespassing(_id()), "masked, it's not trespassing: it's robbery")
 
 
-func test_case_step_needs_a_watcher_to_notice() -> void:
+## Freeze the guard facing +x at the west end of his rail, cameras off: only he watches.
+func _guard_looking_east() -> Node:
+	var g := _guard()
+	g.set_physics_process(false)
+	g.global_position = Vector3(3, 0, -5.5)
+	g.rotation.y = -PI / 2.0  # forward (-z) turned to +x
+	heist.cameras_on = false
+	return g
+
+
+func test_case_step_needs_a_watcher_that_sees_you() -> void:
 	_started()
-	me.global_position = Vector3(6, 0.1, -3)
+	var g := _guard_looking_east()
+	me.global_position = Vector3(6, 0.1, -5.5)  # in the bay, 3 m in front of him
+	await wait_physics_frames(2)
+	assert_true(g.can_spot(me), "test setup: he can see you")
 	tut._process(1.0)
 	assert_eq(tut.current().id, "case", "nobody's noticed yet")
-	_guard().suspicion = Tutorial.CASE_NOTICED + 0.05
+	g.suspicion = Tutorial.CASE_NOTICED + 0.05
 	tut._process(0.1)
 	assert_eq(tut.current().id, "mask")
+
+
+func test_a_meter_filling_on_something_else_doesnt_count() -> void:
+	_started()
+	var g := _guard_looking_east()
+	me.global_position = Vector3(11, 0.1, -3)  # in the bay, but behind the pole: not where he's looking
+	g.rotation.y = PI / 2.0  # facing west, his back to you
+	await wait_physics_frames(2)
+	assert_false(g.can_spot(me), "test setup: he can't see you")
+	g.suspicion = 0.9
+	tut._process(1.0)
+	assert_eq(tut.current().id, "case", "his meter isn't about you")
 
 
 func test_case_step_doesnt_count_the_public_floor() -> void:
@@ -149,6 +174,31 @@ func test_sightline_step_needs_a_warning_then_calm() -> void:
 	_guard().suspicion = 0.3
 	tut._process(0.1)
 	assert_eq(tut.current().id, "vault")
+
+
+func test_a_leftover_warning_doesnt_count() -> void:
+	_started()
+	heist.unmasked_ids = PackedInt32Array()
+	_guard().set_physics_process(false)
+	_guard().warning = 0.3  # still warning from before the step
+	_goto("sightline")
+	tut._process(1.0)
+	_guard().warning = 0.0
+	_guard().suspicion = 0.0
+	tut._process(0.1)
+	assert_eq(tut.current().id, "sightline", "a warning from before the step isn't one you beat")
+	_guard().warning = 0.4  # now a new one
+	tut._process(0.1)
+	_guard().warning = 0.0
+	tut._process(0.1)
+	assert_eq(tut.current().id, "vault")
+
+
+func test_snooping_alarm_says_it_counts() -> void:
+	_started()
+	_goto("mask")
+	heist.raise_alarm(heist.SNOOPING_ALARM_TEXT)
+	assert_string_starts_with(I18n.show(tut.prompt_text), "Caught snooping!")
 
 
 func test_an_alarm_resets_the_sightline_step() -> void:

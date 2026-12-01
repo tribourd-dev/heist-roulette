@@ -600,6 +600,10 @@ msgstr ""
 msgid "Catwalk"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 #: scripts/levels/museum_level.gd
 msgid "Champagne"
@@ -948,10 +952,6 @@ msgstr ""
 
 #: scripts/gameplay/negotiation.gd
 msgid "Drag a tied hostage out the front to buy time"
-msgstr ""
-
-#: scripts/gameplay/tutorial.gd
-msgid "Drag it back to its corner by the whiteboard: too far away for him to see."
 msgstr ""
 
 #: scripts/gameplay/hostages.gd
@@ -2390,7 +2390,7 @@ msgid "Maroon"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Masked already? Keen. Unmasked, a staff-only room just gets you shooed out. Masked, anyone who sees you calls it in."
+msgid "Masked already? Keen. Unmasked, a staff-only room only gets you noticed slowly. Masked, anyone who sees you calls it in fast."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -2627,7 +2627,7 @@ msgid "Not with that attitude."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. A lost customer gets shooed out; a masked one gets the police. Get out of sight, then hold {mask} to mask up."
+msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -2784,6 +2784,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/armored_truck.gd
 msgid "Or drill the lock (loud), or bring the driver"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd

@@ -450,6 +450,9 @@ msgstr ""
 msgid "Catwalk"
 msgstr ""
 
+msgid "Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)"
+msgstr ""
+
 msgid "Champagne"
 msgstr ""
 
@@ -710,9 +713,6 @@ msgid "Down. Ooh, nice mask."
 msgstr ""
 
 msgid "Drag a tied hostage out the front to buy time"
-msgstr ""
-
-msgid "Drag it back to its corner by the whiteboard: too far away for him to see."
 msgstr ""
 
 msgid "Drag them"
@@ -1796,7 +1796,7 @@ msgstr ""
 msgid "Maroon"
 msgstr "栗色"
 
-msgid "Masked already? Keen. Unmasked, a staff-only room just gets you shooed out. Masked, anyone who sees you calls it in."
+msgid "Masked already? Keen. Unmasked, a staff-only room only gets you noticed slowly. Masked, anyone who sees you calls it in fast."
 msgstr ""
 
 msgid "Masked up in plain view? Bold. Next time, somewhere nobody's looking."
@@ -1974,7 +1974,7 @@ msgstr ""
 msgid "Not with that attitude."
 msgstr ""
 
-msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. A lost customer gets shooed out; a masked one gets the police. Get out of sight, then hold {mask} to mask up."
+msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
 msgstr ""
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
@@ -2093,6 +2093,9 @@ msgstr "先打开错误的卡车。"
 
 msgid "Or drill the lock (loud), or bring the driver"
 msgstr "或者钻开锁（很吵），或者带司机过来"
+
+msgid "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do."
+msgstr ""
 
 msgid "Outfits"
 msgstr "服装"
