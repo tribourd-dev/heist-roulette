@@ -149,6 +149,10 @@ func _on_heist_ended(outcome: Dictionary) -> void:
 		for p in _level.get_players():
 			ids.append(p.name.to_int())
 		reveal["completed"] = tracker.results(outcome, reveal.objectives, ids)
+	# The blooper reel and crew awards travel with the reveal (blooper_reel.gd).
+	var reel := get_tree().get_first_node_in_group("blooper_reel")
+	if reel != null:
+		reveal["reel"] = reel.build_for(outcome)
 	_show_reveal.rpc(reveal)
 	_send_payouts(outcome, reveal)
 	_clear()

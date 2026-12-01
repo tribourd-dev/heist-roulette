@@ -28,6 +28,7 @@ const EVENTS := {
 	"tip_off": {"sound": "phone_dial", "at": "by"},
 	"officers_arrived": {"sound": "door_break", "at": "officer"},
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
+	"bag_dropped": {"sound": "", "at": ""},  # counted by the blooper reel; no sound of its own yet
 	"bag_secured": {"sound": "bag_secure", "at": "by"},
 	"bag_taken": {"sound": "bag_handover", "at": "by"},
 	"bag_thrown": {"sound": "bag_throw", "at": "by"},

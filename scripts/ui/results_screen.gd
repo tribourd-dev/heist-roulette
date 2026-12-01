@@ -12,6 +12,13 @@ extends ColorRect
 ## that fits, so a typical result needs no scrolling at 1280x720, even at UI
 ## scale 1.5. The layout seed isn't shown (it goes to the log).
 ##
+## The blooper reel (blooper_reel.gd, in the reveal): 3 to 5 lines under the
+## crew that retell the heist, appearing one by one with a soft tick, and each
+## player's award beside their name. The lines keep their place from the start
+## (they only fade in), so nothing moves and the buttons work at once; Enter,
+## A or a click shows the rest. On a small window the reel drops to its best 3
+## lines before the body ever scrolls.
+##
 ## The tutorial puts its words here while the panel is up (set_note: its own
 ## prompt would sit under the panel), plus a button for its next step
 ## (set_extra: "Advanced training").
@@ -31,6 +38,19 @@ const COL_GAP := 36.0
 ## (the scroll bar is only the last resort).
 const FONT_SIZES: Array[int] = [18, 16, 14, 13, 12]
 
+## The blooper reel: the wait before its first line, then between lines (s).
+const REEL_DELAY := 0.9
+const REEL_STEP := 0.55
+const REEL_FADE := 0.15
+## Presses this soon after the reel starts don't skip it (keys still held from the heist).
+const REEL_SKIP_GRACE := 0.5
+## The fewest reel lines kept when the window is short.
+const REEL_MIN := 3
+## The tick as a line appears: a short existing clip, quiet, until a UI tick exists.
+const REEL_TICK := "tool_handover"
+const REEL_TICK_DB := -14.0
+const GOLD := Color(1, 0.88, 0.35)
+
 signal play_again_pressed
 signal leave_pressed
 signal extra_pressed
@@ -45,6 +65,21 @@ var _body: Label
 ## The right column: the payout, XP, rank and bank. Hidden until it arrives.
 var _side: Label
 var _cols: HBoxContainer
+## The left column's stack: the crew, then the blooper reel.
+var _left: VBoxContainer
+var _reel_box: VBoxContainer
+var _reel_gap: Control
+var _reel_head: Label
+var _reel_lines: Array[Label] = []
+## How many reel lines fit (the rest are hidden), and how many have appeared.
+var _reel_keep := 0
+var _reel_shown := 0
+## Seconds since the reel started on screen; it runs while _reel_live.
+var _reel_clock := 0.0
+var _reel_live := false
+## The body's lines are set closer together (a short window with a long result).
+var _tight := false
+var _tick: AudioStreamPlayer
 ## The body scrolls only when it's taller than the window allows even at the
 ## smallest text size, so the title and buttons always stay on screen.
 var _scroll: ScrollContainer
@@ -96,8 +131,21 @@ func _ready() -> void:
 	_cols.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_cols)
-	_body = _make_column()
-	_side = _make_column()
+	_left = VBoxContainer.new()
+	_left.add_theme_constant_override("separation", 0)
+	_left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_cols.add_child(_left)
+	_body = _make_column(_left)
+	_reel_box = VBoxContainer.new()
+	_reel_box.add_theme_constant_override("separation", 0)
+	_reel_box.hide()
+	_left.add_child(_reel_box)
+	_reel_gap = Control.new()
+	_reel_box.add_child(_reel_gap)
+	_reel_head = _make_column(_reel_box)
+	_reel_head.text = "BLOOPER REEL"
+	_reel_head.add_theme_color_override("font_color", GOLD)
+	_side = _make_column(_cols)
 	_side.hide()
 	box.add_child(_scroll)
 	_scroll.gui_input.connect(_scroll_input)
@@ -110,7 +158,7 @@ func _ready() -> void:
 	# The tutorial's note sits just above the buttons (clear of the title's stamp).
 	_note = _make_label(20)
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_note.add_theme_color_override("font_color", Color(1, 0.88, 0.35))  # the tutorial prompt's gold
+	_note.add_theme_color_override("font_color", GOLD)  # the tutorial prompt's gold
 	_note.hide()
 	box.add_child(_note)
 
@@ -141,6 +189,10 @@ func _ready() -> void:
 	_waiting.text = "Waiting for the host to start again…"
 	_waiting.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(_waiting)
+	_tick = AudioStreamPlayer.new()
+	_tick.bus = "UI" if AudioServer.get_bus_index("UI") >= 0 else "Master"
+	_tick.volume_db = REEL_TICK_DB
+	add_child(_tick)
 	resized.connect(_fit_body)
 
 
@@ -191,6 +243,7 @@ func show_result(success: bool, is_host: bool) -> void:
 func set_reveal(reveal: Dictionary) -> void:
 	_reveal = reveal
 	_apply_reveal_title()
+	_set_reel(reveal.get("reel", {}).get("lines", PackedStringArray()))
 
 
 ## Roles.payout_received: what we earned (Profile.apply_heist's summary).
@@ -202,6 +255,7 @@ func set_payout(summary: Dictionary) -> void:
 func clear_reveal() -> void:
 	_reveal = {}
 	_payout = {}
+	_set_reel(PackedStringArray())
 
 
 ## players: [{id, name, status}] (status: escaped / caught / tied / left behind / busted).
@@ -251,8 +305,20 @@ func _fit_body() -> void:
 	for l in [_body, _side]:
 		l.custom_minimum_size.x = col_w
 	var want := 0.0
-	for fs in FONT_SIZES:  # leaves both columns at the size that fits (or the smallest)
-		want = maxf(UiTheme.wrapped_height(_body, col_w, fs), UiTheme.wrapped_height(_side, col_w, fs))
+	# The whole reel at the largest size that fits; if none does, its best lines;
+	# and if those don't either, the same with the lines set closer together.
+	for tight: bool in [false, true] if not _reel_lines.is_empty() else [false]:
+		_set_tight(tight)
+		_reel_keep = _reel_lines.size()
+		while true:
+			for fs in FONT_SIZES:  # leaves both columns at the size that fits (or the smallest)
+				want = maxf(UiTheme.wrapped_height(_body, col_w, fs) + _reel_height(col_w, fs),
+					UiTheme.wrapped_height(_side, col_w, fs))
+				if want <= room:
+					break
+			if want <= room or _reel_keep <= mini(REEL_MIN, _reel_lines.size()):
+				break
+			_reel_keep -= 1
 		if want <= room:
 			break
 	var h := minf(want, room)
@@ -260,6 +326,94 @@ func _fit_body() -> void:
 	_scroll.custom_minimum_size = Vector2(col_w * cols + (COL_GAP if two else 0.0) + 2.0 * bar, h)  # both sides: stays centred
 	# A focus stop only when there's something to scroll (gamepad and keys).
 	_scroll.focus_mode = Control.FOCUS_ALL if h < want else Control.FOCUS_NONE
+
+
+## The blooper reel's lines (packed; none hides it). They start unseen and
+## appear one by one once the panel is up.
+func _set_reel(lines: PackedStringArray) -> void:
+	for l in _reel_lines:
+		l.queue_free()
+	_reel_lines.clear()
+	for line in lines:
+		var l := _make_column(_reel_box)
+		l.text = I18n.show(line)
+		l.modulate.a = 0.0
+		_reel_lines.append(l)
+	_reel_box.visible = not _reel_lines.is_empty()
+	_reel_shown = 0
+	_reel_clock = 0.0
+	_reel_live = not _reel_lines.is_empty()
+	_fit_body()
+
+
+## Set the body's lines closer together (the last resort before scrolling).
+func _set_tight(on: bool) -> void:
+	_tight = on
+	var labels: Array[Label] = [_body, _side, _reel_head]
+	for l: Label in labels + _reel_lines:
+		if on:
+			l.add_theme_constant_override("line_spacing", 0)
+		else:
+			l.remove_theme_constant_override("line_spacing")
+
+
+## The reel's height at text size `fs`, showing its first _reel_keep lines.
+func _reel_height(width: float, fs: int) -> float:
+	if _reel_lines.is_empty():
+		return 0.0
+	_reel_gap.custom_minimum_size.y = roundf(fs * (0.3 if _tight else 0.7))
+	_reel_head.custom_minimum_size.x = width
+	# Between its lines, the same space a column has between its own.
+	var sep := 0 if _tight else _body.get_theme_constant("line_spacing")
+	_reel_box.add_theme_constant_override("separation", sep)
+	var h := _reel_gap.custom_minimum_size.y + sep + UiTheme.wrapped_height(_reel_head, width, fs)
+	for i in _reel_lines.size():
+		var l := _reel_lines[i]
+		l.visible = i < _reel_keep
+		l.custom_minimum_size.x = width
+		if l.visible:
+			h += sep + UiTheme.wrapped_height(l, width, fs)
+	return h
+
+
+func _process(delta: float) -> void:
+	if not _reel_live or not is_visible_in_tree():
+		return
+	_reel_clock += delta
+	while _reel_live and _reel_clock >= REEL_DELAY + REEL_STEP * _reel_shown:
+		_show_reel_line(true)
+
+
+## Enter, A or a click shows the rest of the reel at once. The press isn't
+## used up: a button under it still gets it.
+func _input(e: InputEvent) -> void:
+	if not _reel_live or not is_visible_in_tree() or _reel_clock < REEL_SKIP_GRACE or not e.is_pressed() or e.is_echo():
+		return
+	if e.is_action("ui_accept") or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
+		skip_reel()
+
+
+## Show every reel line now (no ticks).
+func skip_reel() -> void:
+	while _reel_live:
+		_show_reel_line(false)
+
+
+func _show_reel_line(animated: bool) -> void:
+	if _reel_shown >= mini(_reel_keep, _reel_lines.size()):
+		_reel_live = false
+		return
+	var l := _reel_lines[_reel_shown]
+	_reel_shown += 1
+	if not animated:
+		l.modulate.a = 1.0
+		return
+	create_tween().tween_property(l, "modulate:a", 1.0, REEL_FADE)
+	if _tick.stream == null:
+		var f := Sfx.file_for(REEL_TICK)
+		_tick.stream = load(f) if f != "" else Sfx.placeholder(REEL_TICK)
+	_tick.pitch_scale = 1.0 + 0.06 * (_reel_shown - 1)  # each line a touch higher
+	_tick.play()
 
 
 ## Up / down scroll the focused body; at either end they move focus on as usual.
@@ -302,9 +456,13 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 	var saboteur: int = reveal.get("saboteur", -1)
 	var objectives: Dictionary = reveal.get("objectives", {})
 	var completed: Dictionary = reveal.get("completed", {})
+	var awards: Dictionary = reveal.get("reel", {}).get("awards", {})
 	var lines := PackedStringArray()
 	for p in players:
-		var line := "%s — %s" % [p.name, I18n.show(p.status)]
+		var who: String = p.name
+		if awards.has(p.id):
+			who += " “%s”" % I18n.t(awards[p.id])  # the crew award, like a nickname
+		var line := "%s — %s" % [who, I18n.show(p.status)]
 		if p.id == saboteur:
 			line += " · SABOTEUR"
 		elif objectives.has(p.id):
@@ -351,13 +509,14 @@ func _apply_reveal_title() -> void:
 		_title.modulate = t.color
 
 
-## One body column: wrapped, left-aligned text in the columns' row.
-func _make_column() -> Label:
+## One body column: wrapped, left-aligned text in `parent` (the columns' row,
+## or the left column's stack).
+func _make_column(parent: Node) -> Label:
 	var l := _make_label(FONT_SIZES[0])
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # both columns start at the top
-	_cols.add_child(l)
+	parent.add_child(l)
 	return l
 
 
@@ -378,6 +537,16 @@ func body_box() -> VBoxContainer:
 ## The body's columns: [reveal, payout] (for tests).
 func columns() -> Array[Label]:
 	return [_body, _side]
+
+
+## The blooper reel's lines that fit, in order (for tests).
+func reel_labels() -> Array[Label]:
+	return _reel_lines.slice(0, _reel_keep)
+
+
+## How many reel lines have appeared so far (for tests).
+func reel_shown() -> int:
+	return _reel_shown
 
 
 ## The body's scroll area (for tests).

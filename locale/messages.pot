@@ -62,6 +62,31 @@ msgstr ""
 msgid "%s banged the statue into something"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked a guard off a teammate %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s broke a door down."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s broke down %s doors."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s carried $%s to the van."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s civilians screamed."
+msgstr ""
+
 #: scripts/gameplay/founder_statue.gd
 #, c-format
 msgid "%s clipped a column with the statue"
@@ -77,9 +102,84 @@ msgstr ""
 msgid "%s dropped the Founder's Statue! Now worth $%s"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s dropped the loot %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s dropped the loot."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s fired %s warning shots."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s fired a warning shot."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got a teammate out of cuffs."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got cuffed %s times and freed %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got cuffed %s times and freed once."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got cuffed %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got cuffed, and a friend got them out."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got cuffed."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got grabbed by a guard."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got nabbed %s times and wriggled free %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got nabbed %s times and wriggled free once."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got nabbed %s times."
+msgstr ""
+
 #: scripts/gameplay/guard_catch.gd
 #, c-format
 msgid "%s got nabbed! Bonk, tase or tackle that guard before the cuffs click!"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got teammates out of cuffs %s times."
 msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
@@ -87,9 +187,144 @@ msgstr ""
 msgid "%s got the Founder's Statue to the van! +$%s"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s had the police called on them %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s jammed the drill %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s jammed the drill."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s knocked %s people out cold."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s knocked over %s things."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s knocked someone out cold."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s knocked something over."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s set off the alarm %s in."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s set off the alarm %s seconds in."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s set off the alarm straight away."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s spent %s in handcuffs."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s stalled the van %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s stalled the van."
+msgstr ""
+
 #: scripts/gameplay/founder_statue.gd
 #, c-format
 msgid "%s steadied the statue"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s tased %s people."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s tased somebody."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s threw %s loot bags."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s threw a loot bag."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s threw something at a guard. It worked."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s tied somebody up."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s tied up %s people."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s tipped off the police %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s tipped off the police."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s took a loot bag off %s."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s walked into the lasers %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s walked into the lasers."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s walked off with the security tapes."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s wriggled out of a guard's arms."
 msgstr ""
 
 #: scripts/ui/ping_marker.gd
@@ -134,12 +369,26 @@ msgstr ""
 msgid "...I've been doing ten."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "A camera got %s's face on tape."
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "A civilian alerted security!"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "A civilian called the police on %s."
+msgstr ""
+
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "A civilian called the police!"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "A civilian screamed."
 msgstr ""
 
 #: scripts/gameplay/obstacles/alarmed_door.gd
@@ -296,6 +545,10 @@ msgstr ""
 msgid "Agent of Chaos"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Along for the Ride"
+msgstr ""
+
 #: scripts/gameplay/guard.gd
 msgid "An untied guard raised the alarm!"
 msgstr ""
@@ -335,6 +588,10 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "BASEMENT — the strongroom: the best pieces"
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+msgid "BLOOPER REEL"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -470,6 +727,10 @@ msgstr ""
 msgid "Burn the loading door"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Butterfingers"
+msgstr ""
+
 #: scripts/ui/locker.gd
 msgid "Buy"
 msgstr ""
@@ -480,6 +741,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Buy your first unlock."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "Bystander"
 msgstr ""
 
 #: scripts/levels/training_level.gd
@@ -1107,6 +1372,10 @@ msgstr ""
 msgid "Equipped"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Escape Artist"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Escape during the police assault."
 msgstr ""
@@ -1168,6 +1437,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Excuse me! Staff only!"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "Extra Pair of Hands"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -1415,6 +1688,7 @@ msgid "Get your own phone."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+#: scripts/gameplay/blooper_reel.gd
 msgid "Ghost"
 msgstr ""
 
@@ -2119,6 +2393,10 @@ msgstr ""
 msgid "JOB: %s"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Jailbird"
+msgstr ""
+
 #: scripts/gameplay/jammer.gd
 msgid "Jam this camera"
 msgstr ""
@@ -2340,6 +2618,10 @@ msgstr ""
 msgid "Look at Ace and hold {take}."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Lookout"
+msgstr ""
+
 #: scripts/gameplay/pings.gd
 #: scripts/levels/museum_level.gd
 msgid "Loot"
@@ -2351,6 +2633,10 @@ msgstr ""
 
 #: scripts/autoload/network.gd
 msgid "Lost connection to the host."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "Loudest"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2543,6 +2829,10 @@ msgstr ""
 msgid "Money, mostly."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Moral Support"
+msgstr ""
+
 #: scripts/ui/job_picker.gd
 msgid "More jobs coming after launch."
 msgstr ""
@@ -2668,12 +2958,28 @@ msgstr ""
 msgid "No."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Nobody got cuffed."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "Nobody made it out."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Nobody move, nobody gets hurt."
 msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Nobody needs to get hurt!"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "Nobody touched the drill."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "Nobody tripped the alarm."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -2919,6 +3225,10 @@ msgstr ""
 
 #: scripts/gameplay/guard.gd
 msgid "POLICE"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "Pack Mule"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -3697,6 +4007,10 @@ msgstr ""
 msgid "Sure. No problem. Up they go."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Suspiciously Helpful"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Swap the laptop for the drill and crack the mock vault."
 msgstr ""
@@ -3867,6 +4181,10 @@ msgstr ""
 msgid "Tea break. Fifteen minutes. I've timed it to the second."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "Team Player"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Teller"
 msgstr ""
@@ -3961,12 +4279,30 @@ msgstr ""
 msgid "The Golden Ace Hotel"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "The Muscle"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "The Star"
 msgstr ""
 
 #: scripts/gameplay/job.gd
 msgid "The Star cracked: the job is off"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "The alarm went off %s in."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "The alarm went off %s seconds in."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "The alarm went off straight away."
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -4019,6 +4355,20 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "The courier's package"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "The crew banked $%s."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "The crew cleaned the place out."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "The crew left $%s behind."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -4216,6 +4566,10 @@ msgstr ""
 msgid "The police arrived. The crew is busted."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "The police stormed the building."
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "The pump room's pressure log"
 msgstr ""
@@ -4290,6 +4644,11 @@ msgstr ""
 msgid "The van is right behind you."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "The van left without %s."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "The van left without anyone in it."
 msgstr ""
@@ -4306,12 +4665,21 @@ msgstr ""
 msgid "The vintage car keys"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "The whole crew ended up in cuffs."
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "The whole crew escapes: nobody caught or left behind."
 msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "The whole crew got caught or tied up."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "The whole thing took %s."
 msgstr ""
 
 #: scripts/levels/marina_level.gd
