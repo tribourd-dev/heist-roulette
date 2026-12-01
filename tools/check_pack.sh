@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # What would actually ship (Phase 9): export the Windows preset's .pck (no export
-# templates needed) and fail if it holds anything dev-only or a secret. CI runs
+# templates needed) and fail if it holds anything dev-only, a secret, or the
+# offline AI's binaries (local_ai/ goes beside the .exe, #383). CI runs
 # it after tools/check.sh. Code under scripts/dev/ ships on purpose: it is only
 # ever created in debug builds (tests/unit/test_release_safety.gd).
 set -uo pipefail
@@ -25,6 +26,14 @@ secrets = [s for s in (b"ingest.sentry.io", b"sntrys_", b"SENTRY_AUTH_TOKEN=") i
 print("pack: %d paths, %.1f MB" % (len(paths), len(data) / 1048576))
 if bad:
 	print("PACK CHECK FAILED: dev-only files in the pack:", ", ".join(bad[:10]))
+	sys.exit(1)
+# Offline AI (#383): local_ai/ ships beside the .exe (tools/export.sh), never inside the pack.
+ai = sorted(set(m.decode("utf-8", "ignore") for m in
+	re.findall(rb"(?:res://)?local_ai/(?:[\w.\-]+/)*[\w.\-]+", data)))
+if b"!This program cannot be run in DOS mode" in data:
+	ai.append("(a Windows executable or DLL)")
+if ai:
+	print("PACK CHECK FAILED: local_ai binaries in the pack:", ", ".join(ai[:10]))
 	sys.exit(1)
 if secrets:
 	print("PACK CHECK FAILED: secret-looking text in the pack:", secrets)
