@@ -337,8 +337,9 @@ func _candidates(peer: int) -> Array:
 	for g in heist.get_guards():
 		if is_instance_valid(g) and not g.is_out() and not g.get("surrendered"):
 			out.append({"kind": "guard", "target": "guard:" + g.name, "node": g})
-	for c: Civilian in heist.get_civilians():  # the training mannequin too: it never reacts, but it can be bonked (#280)
-		if is_instance_valid(c) and not (c.is_out() or c.is_restrained() or c.surrendered or c.cstate == Civilian.CState.PANIC):
+	for c: Civilian in heist.get_civilians():  # the training mannequin only in Field training (#280)
+		if is_instance_valid(c) and not (c.is_out() or c.is_restrained() or c.surrendered or c.cstate == Civilian.CState.PANIC
+				or (c.inert and heist.get("training_extras") != true)):
 			out.append({"kind": "civilian", "target": "civ:" + c.name, "node": c})
 	return out
 

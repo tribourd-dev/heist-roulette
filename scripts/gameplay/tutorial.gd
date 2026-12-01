@@ -36,6 +36,9 @@ const CASE_NOTICED := 0.25
 ## 4 s), and out of the pole camera's range (13 m), which Rook has switched back
 ## on by now: the lesson is the guard, not the camera.
 const BODY_SPOT := Vector3(-4.0, 0.0, -5.0)
+## Field training (#280): the police timer never drops below this during the
+## hostage step, so the assault waits for its own step.
+const HOSTAGE_TIME_FLOOR := 60.0
 
 ## done: "event:a|b" (a heist event by a player), "started", "ended", "check:<name>", "wait:<s>".
 const PART1: Array[Dictionary] = [
@@ -380,6 +383,8 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	if kind == "ended" and current().get("done", "") != "ended" and not current().get("id", "").begins_with("reveal"):
 		_enter(steps().size() - 1)
 		return
+	if kind == "hire_changed" and not data.get("hired", false):
+		return  # a cancel isn't a hire (#280 review)
 	var done: String = current().get("done", "")
 	if done == kind or (done.begins_with("event:") and kind in done.substr(6).split("|")):
 		if done.begins_with("event:") and not current().get("any", false) and Network.is_bot(int(data.get("by", 0))):
@@ -410,6 +415,8 @@ func _calm_alarm() -> void:
 		msg = I18n.pack("Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)")
 	prompt_text = msg
 	await get_tree().create_timer(3.0).timeout
+	if part == 4 and step >= _index_of("f4_hostage"):
+		return  # Field training reached its own alarm meanwhile: keep it (#280 review)
 	heist.cancel_alarm()
 	_warned_seen = false  # the warning that caused it doesn't count as beaten
 	if prompt_text == msg:  # not already replaced by the next step
@@ -603,6 +610,8 @@ func _process(delta: float) -> void:
 		_advance()
 	elif done.begins_with("check:") and _t > 0.5 and _step_checks(done):
 		_advance()
+	if part == 4 and s.id == "f4_hostage":
+		heist.time_left = maxf(heist.time_left, HOSTAGE_TIME_FLOOR)  # the assault is the next lesson
 	_bots_tick()
 	if can_skip and _skip_pressed():
 		skip_step()
@@ -621,6 +630,8 @@ func _is_tied(id: int) -> bool:
 # --- Bots ---------------------------------------------------------------------------------
 
 func _exit_tree() -> void:
+	if heist != null:
+		heist.training_extras = false  # Field training (#280): a later game is plain practice
 	Network.dev_tutorial = false  # a later session is a normal heist again
 	Network.tutorial_part = 1
 	if is_instance_valid(_results):
@@ -722,12 +733,22 @@ func _tape_the_unmasked() -> void:
 ## What happens when a step starts (the bots' parts solo only).
 func _on_enter(id: String) -> void:
 	match id:
-		"f4_frisk":
+		"f4_frisk", "f4_tie":
 			var m := _mannequin()
 			if m != null:
-				m.has_phone = true  # something to find
-				m.frisked = false
+				if id == "f4_frisk":
+					m.has_phone = true  # something to find
+					m.frisked = false
+				if not (m.is_out() or m.is_restrained()):
+					m.knock_out(Takedowns.OUT_TIME)  # the punch was skipped: as the prompt says
+		"f4_plan":
+			var pl = heist.get_planning()
+			if pl != null:
+				pl.hires = PackedStringArray()  # a fresh course: nobody hired yet
 		"f4_hostage":
+			var mh := _mannequin()
+			if mh != null and mh.cstate != Civilian.CState.TIED:
+				mh.set_tied(true)  # the tie was skipped: the negotiator only takes a tied hostage
 			for g in heist.get_guards():
 				if not g.tied:
 					g.knock_out(600.0)

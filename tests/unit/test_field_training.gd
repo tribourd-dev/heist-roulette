@@ -179,3 +179,74 @@ func test_the_mannequin_can_be_punched_and_frisked_here() -> void:
 	assert_false(m.can_frisk() and not m.has_phone, "no phone, nothing to frisk")
 	_goto("f4_frisk")
 	assert_true(m.can_frisk(), "Field training gave it a phone")
+
+
+# --- Review fixes ---
+
+func test_an_old_call_off_doesnt_cancel_the_lessons_alarm() -> void:
+	heist.start_heist()
+	_goto("f4_weapons")
+	heist.raise_alarm("Shots fired!")  # a warning shot: the tutorial starts calling it off
+	_goto("f4_hostage")  # held the guard up within the 3 s
+	await wait_seconds(3.4)
+	assert_true(heist.is_alarm(), "the negotiator's alarm stays on")
+
+
+func test_the_police_wait_while_you_release_the_hostage() -> void:
+	heist.start_heist()
+	_goto("f4_hostage")
+	heist.time_left = 1.0
+	tut._process(0.1)
+	assert_gte(heist.time_left, Tutorial.HOSTAGE_TIME_FLOOR, "no assault until the next step")
+
+
+func test_skipping_puts_the_mannequin_where_the_next_step_needs_it() -> void:
+	heist.start_heist()
+	var m: Civilian = tut._mannequin()
+	tut.skip_step()  # skip the punch
+	assert_eq(tut.current().id, "f4_frisk")
+	assert_true(m.is_out(), "out cold, as the frisk prompt says")
+	assert_true(m.can_frisk())
+	_goto("f4_hostage")
+	assert_eq(m.cstate, Civilian.CState.TIED, "tied, so the negotiator takes it")
+
+
+func test_leaving_clears_the_extras() -> void:
+	assert_true(heist.training_extras)
+	remove_child(tut)
+	tut.queue_free()
+	assert_false(heist.training_extras, "a later game on the warehouse is plain practice")
+
+
+func test_a_restart_clears_the_hire_and_cancelling_doesnt_count() -> void:
+	var pl = heist.get_planning()
+	pl.toggle("inside_man")
+	heist.start_heist()
+	tut._restart_advanced()
+	assert_false(pl.is_hired("inside_man"), "the course starts over with nobody hired")
+	assert_eq(tut.current().id, "f4_plan")
+	pl.toggle("inside_man")
+	pl.toggle("inside_man")  # hire then cancel: the last one was a cancel
+	assert_eq(tut.current().id, "f4_start", "the hire counted; the cancel after it doesn't move anything back")
+	tut._restart_advanced()
+	heist.heist_event.emit("hire_changed", {"by": 1, "id": "inside_man", "hired": false})
+	assert_eq(tut.current().id, "f4_plan", "a cancel alone isn't a hire")
+
+
+func test_the_mannequin_is_only_punchable_in_field_training() -> void:
+	Network.tutorial_part = 1
+	tut._setup_part(1)
+	heist.start_heist()
+	heist.unmasked_ids = PackedInt32Array()
+	var m: Civilian = tut._mannequin()
+	me.global_position = m.global_position + Vector3(0, 0.1, 1.1)
+	var pn: Punches = heist.get_punches()
+	pn.punch(_id(), m.global_position - me.global_position)
+	pn._host_step(Punches.WINDUP + 0.02)
+	assert_false(m.is_out(), "part 1 teaches tying in pairs: no bonking the mannequin there")
+
+
+func test_the_officers_come_in_well_away_from_the_van() -> void:
+	for e: Vector3 in heist.level.police_entries():
+		assert_gt(e.z, 0.0, "on the street")
+		assert_gt(Vector2(e.x, e.z - 6.0).length(), 10.0, "not on top of the van")

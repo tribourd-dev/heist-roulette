@@ -43,7 +43,7 @@ func brief() -> Array[String]:
 ## Field training (#280): the officers come in from the street, either side of
 ## the roller door (the assault is off in the other lessons).
 func police_entries() -> Array[Vector3]:
-	return [_m(Vector3(-6, 0, 3)), _m(Vector3(6, 0, 3))]
+	return [_m(Vector3(-11, 0, 1.5)), _m(Vector3(11, 0, 1.5))]
 
 
 ## Only what the course teaches.
