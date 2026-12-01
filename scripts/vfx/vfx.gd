@@ -31,6 +31,9 @@ const EVENTS := {
 	"skylight_cut": ["glint", "obstacle_data:skylight"],
 	"skylight_smashed": ["shards", "obstacle_data:skylight"],
 	"wall_drilled": ["dust", "obstacle_data:wall"],
+	"plug_blown": ["dust", "obstacle_data:wall"],
+	"charge_fizzled": ["smoke_puff", "obstacle_data:door"],
+	"drill_jumped": ["sparks", "by"],
 	"vent_opened": ["dust", "obstacle_data:vent"],
 	"truck_opened": ["dust", "obstacle_data:truck"],  # the doors spread; sparks if drilled
 	# The Founder's Statue: sparks off whatever it clipped, dust where it lands.
@@ -47,6 +50,7 @@ const LOOKS := {
 	"chain": {"amount": 12, "life": 0.6, "color": Color(0.85, 0.8, 0.25), "size": 0.04, "speed": [1.5, 3.0], "spread": 120.0, "gravity": -9.8, "glow": false},
 	"static": {"amount": 20, "life": 0.5, "color": Color(0.7, 0.85, 1.0), "size": 0.03, "speed": [0.5, 1.5], "spread": 180.0, "gravity": 0.0, "glow": true},
 	"dust": {"amount": 24, "life": 0.9, "color": Color(0.72, 0.66, 0.55, 0.6), "size": 0.12, "speed": [0.6, 1.6], "spread": 160.0, "gravity": 0.6, "glow": false},
+	"smoke_puff": {"amount": 14, "life": 1.4, "color": Color(0.6, 0.6, 0.62, 0.5), "size": 0.14, "speed": [0.3, 0.8], "spread": 60.0, "gravity": 0.5, "glow": false},
 	"smoke": {"amount": 70, "life": 4.0, "color": Color(0.68, 0.68, 0.7, 0.55), "size": 0.9, "speed": [0.3, 0.9], "spread": 180.0, "gravity": 0.15, "glow": false},
 }
 

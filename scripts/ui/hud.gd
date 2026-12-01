@@ -314,7 +314,8 @@ func _draw_gauge() -> void:
 	_gauge.draw_rect(Rect2(0, 0, w, h), Color(0, 0, 0, 0.65))
 	var lo: float = clampf(_gauge_data.lo, 0.0, 1.0)
 	var hi: float = clampf(_gauge_data.hi, 0.0, 1.0)
-	_gauge.draw_rect(Rect2(lo * w, 0, (hi - lo) * w, h), Color(1, 0.8, 0.2))
+	# Gold: where to press. Red ("hot"): the drill's heat meter, where not to be.
+	_gauge.draw_rect(Rect2(lo * w, 0, (hi - lo) * w, h), Color(0.9, 0.2, 0.15) if _gauge_data.get("hot", false) else Color(1, 0.8, 0.2))
 	_gauge.draw_rect(Rect2(_gauge_data.needle * w - 2.0, -4.0, 4.0, h + 8.0), Color.WHITE)
 
 

@@ -119,7 +119,7 @@ func _wanted() -> Dictionary:
 		if s != "" and p is Node3D:
 			out["tool:%s:%s" % [p.name, s]] = {"sound": s, "node": p, "db": 0.0}
 	for n in _scan(heist):
-		if n is RollUpDoor and n.is_burning():
+		if (n is RollUpDoor or n is ChargePlug) and n.is_burning():
 			out["fuse:%d" % n.get_instance_id()] = {"sound": "thermal_fuse", "node": n, "db": 0.0}
 		elif n is LaserGrid and n.is_live():
 			out["laser:%d" % n.get_instance_id()] = {"sound": "laser_hum", "node": n, "db": 0.0, "at": n.area.get_center()}
@@ -143,7 +143,7 @@ func _scan(heist: Node) -> Array:
 		var stack: Array[Node] = [level]
 		while not stack.is_empty():
 			var n: Node = stack.pop_back()
-			if n is RollUpDoor or n is LaserGrid:
+			if n is RollUpDoor or n is LaserGrid or n is ChargePlug:
 				_scan_cache.append(n)
 			stack.append_array(n.get_children())
 	return _scan_cache

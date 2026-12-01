@@ -315,6 +315,9 @@ msgstr ""
 msgid "A cloned keycard opens it quietly"
 msgstr "Une carte clonée l'ouvre en silence"
 
+msgid "A concrete plug: a thermal charge would shift it"
+msgstr ""
+
 msgid "A display case alarm went off!"
 msgstr "L'alarme d'une vitrine s'est déclenchée !"
 
@@ -376,6 +379,9 @@ msgid "A thermal charge is quicker and quiet"
 msgstr ""
 
 msgid "A thin wall: a thermal drill would get through"
+msgstr ""
+
+msgid "A tumbler! Press {interact} when the needle is in the gold"
 msgstr ""
 
 msgid "AAAAH! Robbers!"
@@ -446,7 +452,7 @@ msgstr "Audio"
 msgid "BASEMENT — a chained loading bay and the strongroom"
 msgstr ""
 
-msgid "BASEMENT — deposit boxes under the vault"
+msgid "BASEMENT — deposit boxes; a plug under the vault that wants a bang"
 msgstr ""
 
 msgid "BASEMENT — the coin vault, down the vehicle ramp"
@@ -546,6 +552,12 @@ msgstr "Un coupe-boulons l'ouvre en silence"
 #, c-format
 msgid "Bought %s."
 msgstr "%s acheté."
+
+msgid "Brace the drill (it heats slower)"
+msgstr ""
+
+msgid "Bracing the drill…"
+msgstr ""
 
 msgid "Break something open the loud way."
 msgstr "Forcez quelque chose bruyamment."
@@ -818,9 +830,6 @@ msgstr ""
 msgid "CountLasers"
 msgstr ""
 
-msgid "Crack the vault"
-msgstr "Percer le coffre"
-
 msgid "Crack the vault yourself."
 msgstr "Percez le coffre vous-même."
 
@@ -983,10 +992,13 @@ msgstr ""
 msgid "Drill the lock (loud)"
 msgstr "Percer la serrure (bruyant)"
 
-msgid "Drill the safe"
-msgstr "Percer le coffre-fort"
+msgid "Drill the vault door"
+msgstr ""
 
 msgid "Drill through the wall"
+msgstr ""
+
+msgid "Drilling… watch the heat"
 msgstr ""
 
 msgid "Driver"
@@ -1004,7 +1016,7 @@ msgstr ""
 msgid "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at the office panel."
 msgstr ""
 
-msgid "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse."
+msgid "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse. The drill runs hot: let go before the meter stays in the red."
 msgstr ""
 
 msgid "EMP"
@@ -1784,10 +1796,19 @@ msgstr ""
 msgid "It burns bright: keep it out of sight"
 msgstr ""
 
+msgid "It fizzled out"
+msgstr ""
+
+msgid "It runs hot: ease off before it bucks"
+msgstr ""
+
 msgid "It sets off the alarm"
 msgstr ""
 
 msgid "It's a work phone! No."
+msgstr ""
+
+msgid "It's bucking! Ease off!"
 msgstr ""
 
 msgid "It's opening, it's opening!"
@@ -1953,6 +1974,9 @@ msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
 msgstr "Laissez le chef de salle vous voir agir (ou attrapez-le : ça déclenche l'alarme)."
 
 msgid "Let the watchman see you acting: he goes straight for the phone."
+msgstr ""
+
+msgid "Light it and back off"
 msgstr ""
 
 msgid "Light loot, loud glass. The cases don't judge."
@@ -2256,6 +2280,9 @@ msgid "Nobody tripped the alarm."
 msgstr ""
 
 msgid "Nobody's moving! See? Statue."
+msgstr ""
+
+msgid "Noise nearby drowns the clicks"
 msgstr ""
 
 msgid "Normal"
@@ -2610,6 +2637,9 @@ msgstr "Arracher le traceur GPS"
 msgid "Push to talk (V)"
 msgstr "Appuyer pour parler (V)"
 
+msgid "Put your ear to the dial"
+msgstr ""
+
 msgid "Quick hands"
 msgstr ""
 
@@ -2664,6 +2694,9 @@ msgid "Relax. It's where it always is — %s."
 msgstr ""
 
 msgid "Release a hostage the negotiator asked for."
+msgstr ""
+
+msgid "Relight the fuse"
 msgstr ""
 
 msgid "Render scale"
@@ -2842,11 +2875,17 @@ msgstr "Envoyer les rapports de plantage"
 msgid "Set the thermal charge on the lock"
 msgstr ""
 
+msgid "Set the thermal charge on the plug"
+msgstr ""
+
 msgid "Set the thermal charge where a camera can see the glow."
 msgstr ""
 
 msgid "Settings"
 msgstr "Paramètres"
+
+msgid "Shh! Someone is listening to the dial"
+msgstr ""
 
 msgid "Shh, it's the good bit. The detective's about to work it out."
 msgstr ""
@@ -3349,6 +3388,9 @@ msgstr ""
 msgid "The front office door alarm went off!"
 msgstr ""
 
+msgid "The fuse is burning: back off!"
+msgstr ""
+
 msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
 msgstr ""
 
@@ -3626,6 +3668,15 @@ msgstr "Ligotez 3 personnes en un casse."
 msgid "Till"
 msgstr ""
 
+msgid "Too noisy! You lost the click"
+msgstr ""
+
+msgid "Too thick to drill. Listen to it."
+msgstr ""
+
+msgid "Too thick to drill: it wants a thermal charge"
+msgstr ""
+
 msgid "Tool"
 msgstr ""
 
@@ -3663,6 +3714,9 @@ msgstr "Rallumez la caméra après que quelqu'un l'a coupée."
 msgid "Turn the security cameras back on after someone disables them."
 msgstr "Rallumez les caméras après que quelqu'un les a coupées."
 
+msgid "Turning the dial… listen"
+msgstr ""
+
 msgid "Tutorial"
 msgstr "Tutoriel"
 
@@ -3697,7 +3751,7 @@ msgstr ""
 msgid "UPSTAIRS — the manager's office, the cutting workshop"
 msgstr ""
 
-msgid "UPSTAIRS — the manager's safe, the tape room"
+msgid "UPSTAIRS — the tape room; the manager's safe (its dial talks, if it's quiet)"
 msgstr ""
 
 msgid "Uh, you alright down there?"
@@ -3773,8 +3827,8 @@ msgstr "Synchro verticale"
 msgid "VAULT — a mock one (it still needs the drill)"
 msgstr "CHAMBRE FORTE — factice (il faut quand même la perceuse)"
 
-msgid "VAULT — thermal-locked door"
-msgstr "CHAMBRE FORTE — porte à verrou thermique"
+msgid "VAULT — thermal-locked door; what cuts it runs hot"
+msgstr ""
 
 msgid "Valet"
 msgstr ""

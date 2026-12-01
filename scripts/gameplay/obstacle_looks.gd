@@ -78,7 +78,7 @@ static func _build(looks: Node3D, body: Node3D, how: String, size: Vector3) -> v
 		"gate_forced":
 			# Forced: the padlock held, the hasp snapped. The lock lies there, still shut.
 			_padlock(looks, Vector3(0.1, -size.y / 2.0 + 0.06, 0.35), true)
-		"safe_drilled", "safe_keyholder":
+		"safe_drilled", "safe_keyholder", "safe_cracked":
 			_open_safe(looks, body, size, how == "safe_drilled")
 
 

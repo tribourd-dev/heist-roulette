@@ -396,6 +396,10 @@ msgstr ""
 msgid "A cloned keycard opens it quietly"
 msgstr ""
 
+#: scripts/gameplay/obstacles/charge_plug.gd
+msgid "A concrete plug: a thermal charge would shift it"
+msgstr ""
+
 #: scripts/gameplay/obstacles/display_case.gd
 msgid "A display case alarm went off!"
 msgstr ""
@@ -478,8 +482,12 @@ msgstr ""
 msgid "A thermal charge is quicker and quiet"
 msgstr ""
 
-#: scripts/gameplay/obstacles/drill_wall.gd
+#: scripts/gameplay/drill_heat.gd
 msgid "A thin wall: a thermal drill would get through"
+msgstr ""
+
+#: scripts/gameplay/safe_ear.gd
+msgid "A tumbler! Press {interact} when the needle is in the gold"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -575,7 +583,7 @@ msgid "BASEMENT — a chained loading bay and the strongroom"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
-msgid "BASEMENT — deposit boxes under the vault"
+msgid "BASEMENT — deposit boxes; a plug under the vault that wants a bang"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -709,6 +717,14 @@ msgstr ""
 #: scripts/ui/locker.gd
 #, c-format
 msgid "Bought %s."
+msgstr ""
+
+#: scripts/gameplay/drill_heat.gd
+msgid "Brace the drill (it heats slower)"
+msgstr ""
+
+#: scripts/gameplay/drill_heat.gd
+msgid "Bracing the drill…"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -1072,10 +1088,6 @@ msgstr ""
 msgid "CountLasers"
 msgstr ""
 
-#: scripts/gameplay/heist.gd
-msgid "Crack the vault"
-msgstr ""
-
 #: scripts/gameplay/objectives.gd
 msgid "Crack the vault yourself."
 msgstr ""
@@ -1292,12 +1304,16 @@ msgstr ""
 msgid "Drill the lock (loud)"
 msgstr ""
 
-#: scripts/gameplay/obstacles/safe.gd
-msgid "Drill the safe"
+#: scripts/gameplay/drill_heat.gd
+msgid "Drill the vault door"
 msgstr ""
 
-#: scripts/gameplay/obstacles/drill_wall.gd
+#: scripts/gameplay/drill_heat.gd
 msgid "Drill through the wall"
+msgstr ""
+
+#: scripts/gameplay/drill_heat.gd
+msgid "Drilling… watch the heat"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -1321,7 +1337,7 @@ msgid "Drop the lockpicks ({drop}), take the laptop, and turn off the camera at 
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse."
+msgid "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse. The drill runs hot: let go before the meter stays in the red."
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -2356,12 +2372,24 @@ msgstr ""
 msgid "It burns bright: keep it out of sight"
 msgstr ""
 
+#: scripts/gameplay/obstacles/charge_plug.gd
+msgid "It fizzled out"
+msgstr ""
+
+#: scripts/gameplay/drill_heat.gd
+msgid "It runs hot: ease off before it bucks"
+msgstr ""
+
 #: scripts/gameplay/weapons.gd
 msgid "It sets off the alarm"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "It's a work phone! No."
+msgstr ""
+
+#: scripts/gameplay/drill_heat.gd
+msgid "It's bucking! Ease off!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -2580,6 +2608,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Let the watchman see you acting: he goes straight for the phone."
+msgstr ""
+
+#: scripts/gameplay/obstacles/charge_plug.gd
+msgid "Light it and back off"
 msgstr ""
 
 #: scripts/levels/job_listings.gd
@@ -2908,8 +2940,7 @@ msgstr ""
 msgid "Needs a laptop"
 msgstr ""
 
-#: scripts/gameplay/heist.gd
-#: scripts/gameplay/obstacles/safe.gd
+#: scripts/gameplay/drill_heat.gd
 msgid "Needs a thermal drill"
 msgstr ""
 
@@ -2984,6 +3015,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Nobody's moving! See? Statue."
+msgstr ""
+
+#: scripts/gameplay/safe_ear.gd
+msgid "Noise nearby drowns the clicks"
 msgstr ""
 
 #: scripts/gameplay/difficulty.gd
@@ -3452,6 +3487,10 @@ msgstr ""
 msgid "Push to talk (V)"
 msgstr ""
 
+#: scripts/gameplay/safe_ear.gd
+msgid "Put your ear to the dial"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Quick hands"
 msgstr ""
@@ -3523,6 +3562,10 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Release a hostage the negotiator asked for."
+msgstr ""
+
+#: scripts/gameplay/obstacles/charge_plug.gd
+msgid "Relight the fuse"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -3761,6 +3804,10 @@ msgstr ""
 msgid "Set the thermal charge on the lock"
 msgstr ""
 
+#: scripts/gameplay/obstacles/charge_plug.gd
+msgid "Set the thermal charge on the plug"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Set the thermal charge where a camera can see the glow."
 msgstr ""
@@ -3768,6 +3815,10 @@ msgstr ""
 #: scripts/ui/main_menu.gd
 #: scripts/ui/pause_menu.gd
 msgid "Settings"
+msgstr ""
+
+#: scripts/gameplay/safe_ear.gd
+msgid "Shh! Someone is listening to the dial"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4435,6 +4486,10 @@ msgstr ""
 msgid "The front office door alarm went off!"
 msgstr ""
 
+#: scripts/gameplay/obstacles/charge_plug.gd
+msgid "The fuse is burning: back off!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
 msgstr ""
@@ -4802,6 +4857,18 @@ msgstr ""
 msgid "Till"
 msgstr ""
 
+#: scripts/gameplay/safe_ear.gd
+msgid "Too noisy! You lost the click"
+msgstr ""
+
+#: scripts/gameplay/safe_ear.gd
+msgid "Too thick to drill. Listen to it."
+msgstr ""
+
+#: scripts/gameplay/obstacles/charge_plug.gd
+msgid "Too thick to drill: it wants a thermal charge"
+msgstr ""
+
 #: scripts/gameplay/pings.gd
 msgid "Tool"
 msgstr ""
@@ -4852,6 +4919,10 @@ msgstr ""
 msgid "Turn the security cameras back on after someone disables them."
 msgstr ""
 
+#: scripts/gameplay/safe_ear.gd
+msgid "Turning the dial… listen"
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Tutorial"
 msgstr ""
@@ -4898,7 +4969,7 @@ msgid "UPSTAIRS — the manager's office, the cutting workshop"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
-msgid "UPSTAIRS — the manager's safe, the tape room"
+msgid "UPSTAIRS — the tape room; the manager's safe (its dial talks, if it's quiet)"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4999,7 +5070,7 @@ msgid "VAULT — a mock one (it still needs the drill)"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
-msgid "VAULT — thermal-locked door"
+msgid "VAULT — thermal-locked door; what cuts it runs hot"
 msgstr ""
 
 #: scripts/levels/casino_level.gd

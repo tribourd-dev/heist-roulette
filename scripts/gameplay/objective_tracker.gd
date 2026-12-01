@@ -33,11 +33,12 @@ const TOOL_EVENTS := {
 	"keycard_cloned": "keycard_cloner", "keycard_door_opened": "keycard_cloner", "emp_used": "emp", "smoke_used": "smoke",
 	"skylight_cut": "glass_cutter", "wall_drilled": "drill",  # big maps (#259)
 	"thermal_charge_lit": "thermal_charge", "rollup_drilled": "drill",
+	"plug_blown": "thermal_charge",
 }
 const QUIET_EVENTS: Array[String] = ["door_picked", "gate_cut", "keycard_door_opened", "vent_opened", "skylight_cut",
 	"rollup_burned"]
 const LOUD_EVENTS: Array[String] = ["door_broken", "gate_forced", "case_smashed", "keycard_door_forced", "skylight_smashed",
-	"wall_drilled", "rollup_drilled"]
+	"wall_drilled", "rollup_drilled", "plug_blown"]
 const STATE_ESCAPED := 3  # heist.gd State.ESCAPED (STAGING, CASING, ALARM, ESCAPED, FAILED)
 
 var _facts := new_facts()
@@ -122,7 +123,7 @@ static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
 		"hostage_bonus":
 			if d.get("seconds", 0) > 0 and f.tied_by.has(d.get("civilian", "")):
 				f.negotiated.append(f.tied_by[d.civilian])
-		"safe_drilled":
+		"safe_drilled", "safe_cracked":
 			f.safe.append(d.get("by", 0))
 		"truck_opened":
 			if d.get("empty", false):

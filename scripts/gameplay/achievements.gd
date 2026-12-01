@@ -165,7 +165,7 @@ static func count_event(counts: Dictionary, kind: String, data: Dictionary) -> v
 		"bag_secured": _bump(counts, by, "bags_secured")
 		"hostage_tied": _bump(counts, by, "tied")
 		"bag_taken": _flag(counts, by, "took_bag")
-		"vault_cracked", "safe_drilled": _flag(counts, by, "drilled")
+		"vault_cracked", "safe_drilled", "wall_drilled": _flag(counts, by, "drilled")
 		"cameras_disabled": _flag(counts, by, "cameras_off")
 		"freed": _flag(counts, int(data.get("id", 0)), "freed")
 

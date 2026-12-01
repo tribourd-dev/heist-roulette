@@ -196,7 +196,7 @@ func test_floors_link_in_two_places() -> void:
 func test_the_hatch_comes_up_inside_the_vault() -> void:
 	var lvl := _build(0)
 	var plug: Node3D = lvl.obstacles["vault_floor"]
-	assert_true(plug is DrillWall, "a thin plug the drill cuts")
+	assert_true(plug is ChargePlug, "a concrete plug the thermal charge shifts")
 	assert_almost_eq(plug.global_position.y, DOWN + Level.WALL_H / 2.0, 0.01, "in the basement")
 	var top: Vector3 = ApproachCheck.point_of(lvl.approaches().filter(func(a): return a.id == "utility")[0].path.back())
 	assert_true(top.x > 3 and top.x < 13 and top.z > -22 and top.z < -14 and absf(top.y) < 0.1,
@@ -229,11 +229,11 @@ func test_every_variant_of_the_ways_in_is_walkable() -> void:
 		await wait_physics_frames(2)
 
 
-func test_drilling_the_vault_floor_opens_the_vault() -> void:
+func test_blowing_the_vault_floor_opens_the_vault() -> void:
 	var lvl := _build(0)
 	assert_false(lvl.heist.vault_open)
 	lvl.heist.heist_event.emit("wall_drilled", {"by": 1, "wall": "cafe_wall"})
 	assert_false(lvl.heist.vault_open, "not the cafe's wall")
-	lvl.heist.heist_event.emit("wall_drilled", {"by": 1, "wall": "vault_floor"})
+	lvl.heist.heist_event.emit("plug_blown", {"by": 1, "wall": "vault_floor"})
 	assert_true(lvl.heist.vault_open, "in through the floor: the door opens from inside")
 	_free(lvl)

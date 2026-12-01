@@ -219,11 +219,13 @@ class FakeHeist:
 
 
 ## The interactions that run the drill or the laptop say so ("tool"), and only those:
-## player.gd syncs that as `using_tool` while E is held.
+## player.gd syncs that as `using_tool` while E is held. (The vault door and thin
+## walls say it through DrillHeat's hold_status: test_tools_personality.gd. Safes
+## aren't drilled any more.)
 func test_drill_offers_name_their_tool() -> void:
 	var fake := FakeHeist.new()
 	add_child_autofree(fake)
-	for o: Node in [Safe.new(), DrillWall.new(), RollUpDoor.new(), ArmoredTruck.new()]:
+	for o: Node in [RollUpDoor.new(), ArmoredTruck.new()]:
 		o.set("heist", fake)
 		var offer: Dictionary = o._offer(1)
 		assert_eq(offer.get("tool", ""), "drill", "%s with the drill" % o.get_class())

@@ -41,8 +41,10 @@ func test_vault_needs_drill() -> void:
 	heist.request_interact("vault")
 	assert_false(heist.vault_open, "the host refuses without the drill")
 	_hold("drill")
-	assert_eq(heist.get_interaction("vault", _id()).get("prompt"), "Crack the vault")
+	assert_eq(heist.get_interaction("vault", _id()).get("prompt"), "Drill the vault door")
 	heist.request_interact("vault")
+	assert_false(heist.vault_open, "a finished hold opens nothing: the drill runs on the host (DrillHeat)")
+	_drill_carefully()
 	assert_true(heist.vault_open)
 
 
@@ -79,5 +81,20 @@ func test_vault_cracked_event_only_on_drill_route() -> void:
 	me.global_position = Vector3(8, 0.1, -12.8)
 	_hold("drill")
 	watch_signals(heist)
-	heist.request_interact("vault")
+	_drill_carefully()
 	assert_signal_emitted_with_parameters(heist, "heist_event", ["vault_cracked", {"by": _id()}])
+
+
+## Drill the vault like a careful player (tools with personality): 2 s on, ease
+## off 0.6 s, until it opens; the host's heat meter does the work.
+func _drill_carefully() -> void:
+	var heat: DrillHeat = heist.get_drill_heat()
+	for cycle in 20:
+		if heist.vault_open:
+			return
+		heist.request_action_start("drill:vault", 0)
+		for i in 40:
+			heat.host_step(0.05)
+		heist.request_action_end()
+		for i in 12:
+			heat.host_step(0.05)

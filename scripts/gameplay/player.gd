@@ -717,7 +717,7 @@ func _physics_process(delta: float) -> void:
 	using_tool = _hold_tool if not aiming else ""  # last frame's hold (lock picks, ties: "")
 	if _held_view != null:
 		_held_view.aiming = aiming
-		_held_view.using = _hold > 0.0 and not aiming and _heist != null and _heist.carried_tool(name.to_int()) != ""
+		_held_view.using = (_hold > 0.0 or _hold_tool != "") and not aiming and _heist != null and _heist.carried_tool(name.to_int()) != ""
 		_held_view.speed = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
 	if _feel != null:
 		_feel.aiming = aiming
@@ -1201,8 +1201,10 @@ func _show_active_hold() -> void:
 	var provider: Node = _active_hold.provider
 	if provider.has_method("hold_status"):  # e.g. the teller: the provider says what to show
 		var st: Dictionary = provider.hold_status(name.to_int())
-		interact_prompt = tr(st.get("prompt", ""))  # "" = refused or over; release E
+		interact_prompt = Glyphs.fill(tr(st.get("prompt", "")))  # "" = refused or over; release E
 		interact_progress = st.get("progress", 0.0)
+		interact_gauge = st.get("gauge", {})  # the drill's heat meter (DrillHeat)
+		_hold_tool = st.get("tool", "")  # ... and its loop and held-view motion
 		return
 	var target: int = _active_hold.target
 	var other = get_parent().get_node_or_null(str(target))

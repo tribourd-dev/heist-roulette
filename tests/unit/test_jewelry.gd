@@ -197,22 +197,26 @@ func test_light_bags_dont_slow() -> void:
 
 # --- The safe and the manager -------------------------------------------------------
 
-func test_safe_needs_drill() -> void:
+func test_safe_is_cracked_by_ear_not_drilled() -> void:
 	_stand_at("safe")
 	var safe := _obstacle("safe")
 	var info: Dictionary = safe.get_interaction("safe", _id())
-	assert_eq(info, {"prompt": "Needs a thermal drill", "time": 0.0, "info_only": true})
-	safe.request_interact("safe")
-	assert_false(safe.open, "info only")
+	assert_eq(info.prompt, "Put your ear to the dial")
+	assert_eq(info.hold_action, "listen:safe", "no tool needed")
 	_hold("drill")
-	info = safe.get_interaction("safe", _id())
-	assert_eq(info.prompt, "Drill the safe")
-	assert_eq(info.time, Safe.DRILL_TIME)
-	watch_signals(heist)
+	assert_eq(safe.get_interaction("safe", _id()).hint, "Too thick to drill. Listen to it.")
 	safe.request_interact("safe")
+	assert_false(safe.open, "the drill opens nothing")
+	watch_signals(heist)
+	var ear: SafeEar = heist.get_safe_ear()
+	safe.request_action_start("listen:safe", 0)
+	for i in SafeEar.TUMBLERS:
+		for f in int((SafeEar.TURN_TIME + 0.1) * 60):
+			ear.host_step(1.0 / 60.0)
+		safe.request_knot(true)
 	assert_true(safe.open)
 	assert_true(_bag("Safe0").is_pickable())
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["safe_drilled", {"by": _id()}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["safe_cracked", {"by": _id()}])
 
 
 func test_manager_opens_safe_in_15s() -> void:
