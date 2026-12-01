@@ -62,6 +62,7 @@ func before_each() -> void:
 	p.position = IN_ZONE
 	heist.reset_state()
 	heist.start_heist()
+	heist.crew_size = 4  # the base tuning: a full crew (CrewScale, #377)
 	for g in heist._guards:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
 	for c in heist.get_civilians():
@@ -187,6 +188,7 @@ func test_an_alarm_called_off_still_counts_as_loud() -> void:
 	heist.reset_state()
 	heist.set_level("training")
 	heist.start_heist()
+	heist.crew_size = 4  # the base tuning: a full crew (CrewScale, #377)
 	heist.raise_alarm("test")
 	heist.cancel_alarm()
 	assert_true(heist.alarm_rang, "no quiet bonus after a called-off alarm")
@@ -202,6 +204,7 @@ func test_the_practice_warehouse_has_no_flooded_engine() -> void:
 	heist.reset_state()
 	heist.set_level("training")
 	heist.start_heist()
+	heist.crew_size = 4  # the base tuning: a full crew (CrewScale, #377)
 	heist.raise_alarm("test")
 	assert_eq(heist.engine_left, 0.0, "the tutorial and practice keep the old van")
 

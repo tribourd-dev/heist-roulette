@@ -701,6 +701,7 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
 		return
 	var h := r.heist()
+	h.crew_size = 4  # this run checks the loud balance at the base tuning: a full crew's flooded engine (#377)
 	var id := r.player().name.to_int()
 	# The job board, by the van: press E, click the jewellers in the list.
 	var picked_job := await pick_job(r, "jewelry", true)
@@ -1722,6 +1723,24 @@ static func _pause_settings(r: ScenarioRunner) -> void:
 ## office door, grab a cash drawer, sprint to the van and hold E. A measurement:
 ## it passes whether the van gets away or the guards make the catch, as long as
 ## the heist ends, and notes how long it took, how and for how much.
+## In the background while the heist runs: whenever a guard has hold of us,
+## tap Jump the way a person mashes it (#377: a scripted player that never
+## fights a grab measures nothing about how winnable a heist is).
+static func struggle_when_grabbed(r: ScenarioRunner, id: int, count: Array) -> void:
+	var h := r.heist()
+	var was := false
+	while h != null and is_instance_valid(h) and h.is_active():
+		var nabbed: bool = h.has_method("is_nabbed") and h.is_nabbed(id)
+		if nabbed and not was:
+			count[0] += 1
+		was = nabbed
+		if nabbed:
+			await r.tap("jump")
+			await r.wait(0.08)
+		else:
+			await r.get_tree().physics_frame
+
+
 static func _bank_grab(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
 		return
@@ -1732,6 +1751,8 @@ static func _bank_grab(r: ScenarioRunner) -> void:
 	await mask_up(r)
 	var pay := watch_payout(r)
 	var t0: float = h.heist_seconds
+	var wriggles := [0]
+	struggle_when_grabbed(r, id, wriggles)  # a person fights a guard's grab (#377)
 	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
 	await wait_clear(r, TO_OFFICE_DOOR, 90.0)
 	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
@@ -1759,8 +1780,8 @@ static func _bank_grab(r: ScenarioRunner) -> void:
 		r.release("interact")
 	var ended := await r.wait_for(func() -> bool: return not h.is_active(), 150.0)
 	r.check("the heist ended (got away or caught)", true, ended)
-	r.note("outcome %s: %s, $%d secured, %.1f s from mask-up (engine %.1f s left)" % [
-		HeistScript.State.keys()[h.state], I18n.show(h.result_text).replace("\n", " / "), h.cash, h.heist_seconds - t0, h.engine_left])
+	r.note("outcome %s: %s, $%d secured, %.1f s from mask-up (engine %.1f s left), grabs fought %d" % [
+		HeistScript.State.keys()[h.state], I18n.show(h.result_text).replace("\n", " / "), h.cash, h.heist_seconds - t0, h.engine_left, wriggles[0]])
 	await r.wait_for(func() -> bool: return not pay.is_empty(), 4.0)
 	r.check("a payout arrived", true, not pay.is_empty())
 	if not pay.is_empty():

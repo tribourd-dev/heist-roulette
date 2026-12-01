@@ -126,6 +126,8 @@ const VAN_ALARM_TIME := 0.75
 ## smash-and-grab by the van waits it out with guards jogging in; an alarm
 ## tripped deep inside costs nothing extra (it's over by the time you're out).
 const ENGINE_WARMUP := 5.0
+## An override for the crew size (tests pin the base tuning); 0 = count it live (crew()).
+var crew_size := 0
 const TRESPASS_RATE := 0.5
 const SNOOPING_ALARM_TEXT := "A guard caught someone snooping!"
 ## Security tapes (#203): players whose face a camera recorded while unmasked. Synced.
@@ -1255,7 +1257,7 @@ func raise_alarm(reason: String, by := 0) -> void:
 	time_left = alarm_police_time()
 	alarm_reason = reason
 	alarm_rang = true
-	engine_left = ENGINE_WARMUP if floods_engine() else 0.0  # the driver floods the engine
+	engine_left = CrewScale.engine_warmup(crew()) if floods_engine() else 0.0  # the driver floods the engine (shorter for a small crew, #377)
 	print("[heist] ALARM: ", reason)
 	heist_event.emit("alarm_raised", {"by": by})
 
@@ -1433,6 +1435,13 @@ func drop_bag_of(id: int) -> void:
 
 ## Host: STAGING -> CASING. Guards and cameras come alive, and roles get dealt
 ## (by whoever listens to heist_started).
+## How many are in the crew right now (host): the bodies in the heist, tutorial
+## bots included (the tutorial plays as its crew of four). Counted live, so a
+## crew that loses players gets the small-crew break (CrewScale, #377).
+func crew() -> int:
+	return crew_size if crew_size > 0 else get_players().size()
+
+
 func start_heist() -> void:
 	if not multiplayer.is_server() or state != State.STAGING:
 		return

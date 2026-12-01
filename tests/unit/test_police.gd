@@ -29,6 +29,7 @@ func before_each() -> void:
 	me.global_position = Vector3(-14, 0, -20)  # the security office: out of the way
 	heist.reset_state()
 	heist.start_heist()
+	heist.crew_size = 4  # the base tuning: a full crew (CrewScale, #377)
 	heist.unmasked_ids = PackedInt32Array()
 	for g in heist._guards:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
