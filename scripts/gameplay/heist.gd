@@ -304,6 +304,12 @@ func get_levers() -> SaboteurLevers:
 	return _levers
 
 
+## Can `item` be thrown (Q)? Not a Blue Ember drum (#259) nor the Founder's
+## Statue: those are carried. The HUD's carry line asks too (#342).
+static func throwable(item) -> bool:
+	return item != null and not HandTruck.is_drum(item) and item.get("unthrowable") != true
+
+
 ## Pure: the score line for loot worth `values`.
 static func score_line_for(values: Array) -> int:
 	var total := 0
@@ -1176,7 +1182,7 @@ func request_throw() -> void:
 	var p := get_player(sender)
 	if bag == null or p == null or not can_act(sender):
 		return
-	if HandTruck.is_drum(bag) or bag.get("unthrowable") == true:
+	if not throwable(bag):
 		return  # nobody throws a drum of Blue Ember (#259) or the Founder's Statue: carry it
 	var head := p.get_node_or_null("Head") as Node3D
 	var aim: Node3D = head if head != null else p

@@ -57,6 +57,14 @@ msgid "%s banged the statue into something"
 msgstr ""
 
 #, c-format
+msgid "%s banged the statue into something."
+msgstr ""
+
+#, c-format
+msgid "%s banged the statue into things %s times."
+msgstr ""
+
+#, c-format
 msgid "%s bonked %s by mistake. Probably."
 msgstr ""
 
@@ -113,7 +121,31 @@ msgid "%s clipped a column with the statue"
 msgstr ""
 
 #, c-format
+msgid "%s clipped a column with the statue."
+msgstr ""
+
+#, c-format
+msgid "%s clipped a column with the statue. Twice."
+msgstr ""
+
+#, c-format
 msgid "%s clipped the door frame with the statue"
+msgstr ""
+
+#, c-format
+msgid "%s clipped the door frame with the statue."
+msgstr ""
+
+#, c-format
+msgid "%s clipped the door frame with the statue. Twice."
+msgstr ""
+
+#, c-format
+msgid "%s crashed the statue %s times."
+msgstr ""
+
+#, c-format
+msgid "%s crashed the statue."
 msgstr ""
 
 #, c-format
@@ -189,6 +221,18 @@ msgid "%s got the Founder's Statue to the van! +$%s"
 msgstr ""
 
 #, c-format
+msgid "%s got the statue into the van without a scratch."
+msgstr ""
+
+#, c-format
+msgid "%s got the statue to the van, dented %s times."
+msgstr ""
+
+#, c-format
+msgid "%s got the statue to the van, dented once."
+msgstr ""
+
+#, c-format
 msgid "%s had the police called on them %s times."
 msgstr ""
 
@@ -250,6 +294,14 @@ msgstr ""
 
 #, c-format
 msgid "%s steadied the statue"
+msgstr ""
+
+#, c-format
+msgid "%s steadied the statue %s times."
+msgstr ""
+
+#, c-format
+msgid "%s steadied the statue for a friend."
 msgstr ""
 
 #, c-format
@@ -753,6 +805,10 @@ msgstr ""
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
+msgstr ""
+
+#, c-format
+msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop)"
 msgstr ""
 
 msgid "Casing: staff-only rooms draw half the usual suspicion"
@@ -3467,6 +3523,9 @@ msgstr ""
 msgid "The crew left $%s behind."
 msgstr ""
 
+msgid "The crew left the Founder's Statue behind."
+msgstr ""
+
 msgid "The crew secures at least $30,000."
 msgstr "团伙存放至少 $30,000。"
 
@@ -3666,6 +3725,9 @@ msgid "The safe? I'm the only one with the code, and I'm very nervous."
 msgstr ""
 
 msgid "The staff keep fussing over something."
+msgstr ""
+
+msgid "The statue made it to the van."
 msgstr ""
 
 msgid "The storm culvert"

@@ -193,3 +193,11 @@ func test_at_most_four_blocks_ten_seconds_in() -> void:
 		card._process(0.1)  # 10 s
 	assert_true(hud.is_secret_visible(), "the corner appeared as the card landed")
 	assert_eq(HudDeclutter.visible_blocks(ui), 4, "status, banner, prompt, corner")
+
+
+## #342: no throw hint for what can't be thrown (the Founder's Statue, a drum).
+func test_no_throw_hint_for_the_statue() -> void:
+	var keys := HudDeclutter.hints({"holding": true, "throwable": false}, {})
+	assert_true("drop" in keys)
+	assert_false("throw" in keys)
+	assert_true("throw" in HudDeclutter.hints({"holding": true}, {}), "throwable unless said otherwise")

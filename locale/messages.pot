@@ -69,6 +69,16 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s banged the statue into something."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s banged the statue into things %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s bonked %s by mistake. Probably."
 msgstr ""
 
@@ -137,9 +147,39 @@ msgstr ""
 msgid "%s clipped a column with the statue"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s clipped a column with the statue."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s clipped a column with the statue. Twice."
+msgstr ""
+
 #: scripts/gameplay/founder_statue.gd
 #, c-format
 msgid "%s clipped the door frame with the statue"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s clipped the door frame with the statue."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s clipped the door frame with the statue. Twice."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s crashed the statue %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s crashed the statue."
 msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
@@ -234,6 +274,21 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s got the statue into the van without a scratch."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got the statue to the van, dented %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s got the statue to the van, dented once."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s had the police called on them %s times."
 msgstr ""
 
@@ -310,6 +365,16 @@ msgstr ""
 #: scripts/gameplay/founder_statue.gd
 #, c-format
 msgid "%s steadied the statue"
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s steadied the statue %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s steadied the statue for a friend."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -978,9 +1043,14 @@ msgstr ""
 msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
 msgstr ""
 
-#: scripts/gameplay/game.gd
+#: scripts/ui/carry_line.gd
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
+msgstr ""
+
+#: scripts/ui/carry_line.gd
+#, c-format
+msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop)"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -4587,6 +4657,10 @@ msgstr ""
 msgid "The crew left $%s behind."
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+msgid "The crew left the Founder's Statue behind."
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "The crew secures at least $30,000."
 msgstr ""
@@ -4850,6 +4924,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The staff keep fussing over something."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+msgid "The statue made it to the van."
 msgstr ""
 
 #: scripts/levels/chemical_level.gd

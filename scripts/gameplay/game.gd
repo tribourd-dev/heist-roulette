@@ -261,7 +261,8 @@ func _process(delta: float) -> void:
 	var status := tr("%s  ·  %d/%d crew") % [who, _players.get_child_count(), Network.MAX_PLAYERS]
 	if status_shows_hints(_heist.state, Time.get_ticks_msec(), _hints_until_ms):
 		var my_body := _players.get_node_or_null(str(my_id))
-		var keys := HudDeclutter.hints({"holding": _heist.carried_item(my_id) != null,
+		var held = _heist.carried_item(my_id)
+		var keys := HudDeclutter.hints({"holding": held != null, "throwable": HeistScript.throwable(held),
 			"staging": _heist.is_staging(), "punchable": my_body != null and my_body.get("punch_hint") == true}, HudDeclutter.used)
 		if not keys.is_empty():
 			status += "  ·  " + HudDeclutter.hint_text(keys)  # at most 3, until used (#278)
@@ -397,7 +398,7 @@ func _banner_text(my_id: int) -> String:
 		var bag = _heist.carried_bag(my_id)
 		var tool_id: String = _heist.carried_tool(my_id)
 		if bag != null:
-			holding = Glyphs.fill(tr("Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)")) % HeistScript.money(bag.value)
+			holding = CarryLine.text(bag.value, HeistScript.throwable(bag))  # no "throw" for the statue (#342)
 		elif tool_id != "":
 			holding = Glyphs.fill(tr("Holding: %s  ({drop} drop · {throw} throw)")) % Tools.name_of(tool_id)
 	return compose_banner(headline, urgent, caught, notes, holding)
