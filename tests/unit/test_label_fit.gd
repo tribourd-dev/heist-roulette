@@ -50,4 +50,41 @@ func test_fit_applies_from_the_camera() -> void:
 
 func test_guard_and_civilian_labels_are_fitted() -> void:
 	for p in ["res://scripts/gameplay/guard.gd", "res://scripts/gameplay/civilian.gd"]:
-		assert_string_contains(FileAccess.get_file_as_string(p), "LabelFit.fit(_label)", p)
+		assert_string_contains(FileAccess.get_file_as_string(p), "LabelFit.fit(_label", p)
+
+
+## Review (#343): the cuff bar on a guard cuffing a teammate stays readable for
+## the rescuer; fit() can be told to keep a label full size.
+func test_fit_can_keep_full_size() -> void:
+	var cam := Camera3D.new()
+	add_child_autofree(cam)
+	cam.make_current()
+	var l := _shout()
+	l.global_position = Vector3(0, 0, -2.0)
+	LabelFit.fit(l)
+	LabelFit.fit(l, true)
+	assert_eq(l.scale, Vector3.ONE)
+
+
+## Review (#343): an empty label isn't touched each frame.
+func test_empty_label_left_alone() -> void:
+	var cam := Camera3D.new()
+	add_child_autofree(cam)
+	cam.make_current()
+	var l := _shout()
+	l.text = ""
+	l.global_position = Vector3(0, 0, -2.0)
+	LabelFit.fit(l)
+	assert_eq(l.scale, Vector3.ONE)
+
+
+## Right overhead (a label 2.4 m up, eyes 1.6 m: 0.8 m away) it still fits.
+func test_the_shout_fits_right_overhead() -> void:
+	var l := _shout()
+	var font: Font = l.font if l.font != null else ThemeDB.fallback_font
+	var width := font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x * l.pixel_size
+	assert_lt(width * LabelFit.scale_for(0.8) / 0.8, 0.6)
+
+
+func test_the_guard_keeps_the_cuff_bar_full_size() -> void:
+	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/guard.gd"), "LabelFit.fit(_label, holding() != 0)")
