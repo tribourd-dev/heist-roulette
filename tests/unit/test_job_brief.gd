@@ -7,12 +7,12 @@ const BRIEF := BankLevel.BRIEF
 
 func test_bank_brief_matches_spec() -> void:
 	assert_eq(PackedStringArray(BRIEF), PackedStringArray([
-		"VAULT — thermal-locked door",
+		"VAULT — thermal-locked door; what cuts it runs hot",
 		"OFFICE — keyed lock",
 		"CAMERAS — wired to the office panel",
 		"STAFF — one teller at the counter",
-		"UPSTAIRS — the manager's safe, the tape room",
-		"BASEMENT — deposit boxes under the vault",
+		"UPSTAIRS — the tape room; the manager's safe (its dial talks, if it's quiet)",
+		"BASEMENT — deposit boxes; a plug under the vault that wants a bang",
 	]))
 
 
