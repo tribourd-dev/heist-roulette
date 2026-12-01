@@ -618,6 +618,10 @@ msgstr ""
 msgid "AAAAH! Robbers!"
 msgstr ""
 
+#: scripts/ui/achievements_screen.gd
+msgid "ACHIEVEMENTS"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 #, c-format
 msgid "ADVANCED TRAINING — %s"
@@ -642,6 +646,16 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Ace left the laptop by the office panel."
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+#, c-format
+msgid "Achievement: %s"
+msgstr ""
+
+#: scripts/ui/locker.gd
+#: scripts/ui/main_menu.gd
+msgid "Achievements"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -679,6 +693,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time."
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "All Aboard"
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -738,6 +756,7 @@ msgstr ""
 msgid "BUSTED!"
 msgstr ""
 
+#: scripts/ui/achievements_screen.gd
 #: scripts/ui/locker.gd
 #: scripts/ui/settings_menu.gd
 msgid "Back"
@@ -840,6 +859,10 @@ msgstr ""
 #: scripts/gameplay/obstacles/chained_gate.gd
 #: scripts/gameplay/obstacles/hatch.gd
 msgid "Bolt cutters open it quietly"
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Bonk Bonk"
 msgstr ""
 
 #: scripts/ui/locker.gd
@@ -1066,6 +1089,11 @@ msgstr ""
 msgid "Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)"
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+#, c-format
+msgid "Challenge complete: %s (+$%s, +%d XP)"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 #: scripts/levels/museum_level.gd
 msgid "Champagne"
@@ -1104,6 +1132,10 @@ msgstr ""
 #: scripts/gameplay/unlocks.gd
 #, c-format
 msgid "Civilians take 25% longer to notice you"
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Clean Hands"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -1157,6 +1189,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Complete a loyal objective."
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Complete your secret objective as crew."
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -1223,6 +1259,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "CountLasers"
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Crack and Run"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -1413,6 +1453,10 @@ msgstr ""
 msgid "Double Agent"
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "Down to the Wire"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Down. Ooh, nice mask."
 msgstr ""
@@ -1435,6 +1479,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
 msgid "Drill out the padlock (loud)"
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Drill something open and win."
 msgstr ""
 
 #: scripts/gameplay/obstacles/armored_truck.gd
@@ -1534,6 +1582,7 @@ msgid "Escape Artist"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+#: scripts/gameplay/challenges.gd
 msgid "Escape during the police assault."
 msgstr ""
 
@@ -1542,6 +1591,7 @@ msgid "Escape from every target."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+#: scripts/gameplay/challenges.gd
 msgid "Escape with less than 10 seconds on the police timer."
 msgstr ""
 
@@ -1569,6 +1619,10 @@ msgstr ""
 #: scripts/gameplay/teller.gd
 #, c-format
 msgid "Escorting the %s — bring them to the %s"
+msgstr ""
+
+#: scripts/ui/main_menu.gd
+msgid "Every achievement, your progress, and this week's challenges"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -1772,6 +1826,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "Front doors: straight for the cage"
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Full House"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -2123,6 +2181,10 @@ msgstr ""
 msgid "Hard Boiled"
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "Hard Mode"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Have a nice day!"
 msgstr ""
@@ -2333,6 +2395,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Hot Exit"
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Hot Potato"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -2687,6 +2753,10 @@ msgstr ""
 msgid "Knock on wood."
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "Knock out 2 people with punches in one heist."
+msgstr ""
+
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "LINE CUT"
 msgstr ""
@@ -2787,6 +2857,10 @@ msgstr ""
 
 #: scripts/levels/job_listings.gd
 msgid "Light loot, loud glass. The cases don't judge."
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Lights Off, Job Done"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -3147,6 +3221,10 @@ msgstr ""
 msgid "No One Left Behind"
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "No Sirens"
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "No friends hosting right now"
 msgstr ""
@@ -3460,6 +3538,7 @@ msgid "POWER CUT — cameras are down, drills and laptops are dead (%d s)"
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/challenges.gd
 msgid "Pack Mule"
 msgstr ""
 
@@ -3773,6 +3852,10 @@ msgstr ""
 msgid "Release a hostage the negotiator asked for."
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "Release a hostage to the police."
+msgstr ""
+
 #: scripts/gameplay/obstacles/charge_plug.gd
 msgid "Relight the fuse"
 msgstr ""
@@ -3971,6 +4054,10 @@ msgstr ""
 msgid "Secure 3 jewelry bags in the van yourself."
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "Secure 3 loot bags yourself in one heist."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Secure 5 loot bags yourself in one heist."
 msgstr ""
@@ -4060,6 +4147,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Sir, you can't be back here!"
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Siren Song"
 msgstr ""
 
 #: scripts/ui/pause_menu.gd
@@ -4330,6 +4421,10 @@ msgstr ""
 msgid "THE VAN STALLED! %d s — or hold {interact} on its hood to kick it"
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "THIS WEEK'S CHALLENGES"
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 #: scripts/gameplay/guard.gd
 msgid "TIED"
@@ -4391,6 +4486,7 @@ msgid "Tailor"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+#: scripts/gameplay/challenges.gd
 msgid "Take a loot bag from a teammate."
 msgstr ""
 
@@ -4465,6 +4561,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Tea break. Fifteen minutes. I've timed it to the second."
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Teacher's Pet"
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -4567,6 +4667,10 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "The Muscle"
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "The Negotiator"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -5121,6 +5225,7 @@ msgid "Tie up 2 civilians."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+#: scripts/gameplay/challenges.gd
 msgid "Tie up 3 people in one heist."
 msgstr ""
 
@@ -5190,6 +5295,10 @@ msgstr ""
 msgid "Turn the camera back on after someone turns it off."
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "Turn the cameras off and win."
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Turn the security cameras back on after someone disables them."
 msgstr ""
@@ -5214,6 +5323,10 @@ msgstr ""
 msgid "Twelve years on this gate. Nothing ever happens. Ever."
 msgstr ""
 
+#: scripts/gameplay/challenges.gd
+msgid "Two-Faced"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Tying takes two people unless they're cowering in an alarm."
 msgstr ""
@@ -5229,6 +5342,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "UNDER CONSTRUCTION — walls and stairs only"
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+msgid "UNLOCKED"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -5281,6 +5398,11 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Unlimited"
+msgstr ""
+
+#: scripts/ui/achievements_screen.gd
+#, c-format
+msgid "Unlocked %d/%d"
 msgstr ""
 
 #: scripts/gameplay/obstacles/vent_grate.gd
@@ -5536,11 +5658,20 @@ msgid "Why is everyone lying down? Is this a drill?"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+#: scripts/gameplay/challenges.gd
 msgid "Win as crew on Hard."
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Win as crew without knocking anyone out (no takedowns, punches, tasers or thrown things)."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Win as crew without the alarm ever going off."
+msgstr ""
+
+#: scripts/gameplay/challenges.gd
+msgid "Win as crew without the alarm going off."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -5548,10 +5679,12 @@ msgid "Win as the saboteur 10 times."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+#: scripts/gameplay/challenges.gd
 msgid "Win as the saboteur."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
+#: scripts/gameplay/challenges.gd
 msgid "Win with every crew member in the van."
 msgstr ""
 
