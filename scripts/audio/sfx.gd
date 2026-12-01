@@ -92,6 +92,7 @@ const EVENTS := {
 	"masked_up": {"sound": "mask_on", "at": "by"},
 	"lasers_tripped": {"sound": "laser_trip", "at": "by"},
 	"prop_knocked": {"sound": "prop_knock", "at": "prop"},
+	"tripped": {"sound": "prop_knock", "at": "by"},  # slip and trip (#337); sfx_slip in ASSET_MANIFEST
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},

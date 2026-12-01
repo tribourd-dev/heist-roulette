@@ -333,3 +333,11 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `anim_npc_stagger` | A bonked guard (today the dizzy pinwheel and a 0.4 m shove) | ~1 s | Rocks back a step, hand to the head, shakes it off |
 | `anim_npc_flop` | Going down: out cold, or a customer knocked over (today a 35° sideways roll of the whole body for 0.4 s before the `out` pose) | 0.4 s, then `Death01` | A sideways topple that blends into the collapse |
 | `anim_npc_get_up` | A tumbled customer getting up after 2 s (today a snap back to standing) | ~0.8 s | |
+
+## Slip and trip (#337; a code-built puddle and placeholder sounds today)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `decal_spill` | The mop bucket's puddle (`slip_trip.gd _draw_spills`; today a flat translucent blue disc, which runs into the wall where the bucket stands against it) | 1.4 m across, 2.6 m once the bucket is knocked over | A decal that follows the floor and stops at walls: soapy grey water, a few bubbles, a wet sheen |
+| `sfx_slip` | A trip (`tripped` event; today `prop_knock`) | ≤ 0.8 s | A squeak of a shoe, a flail, a thump |
+

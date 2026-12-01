@@ -82,6 +82,7 @@ const COUNTS := {
 	"statue_clang": [["statue_clangs", "by"]],
 	"statue_crashed": [["statue_crashes", "by"]],
 	"statue_steadied": [["statue_steadies", "by"]],
+	"tripped": [["trips", "by"]],  # slip and trip (#337)
 	"van_stalled": [["stalls", "by"]],
 	"tip_off": [["tips", "by"]],
 }
@@ -343,6 +344,7 @@ static func candidates(f: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 
 	# Slapstick and noise.
 	_counted(out, f, names, "knocked", 5.0, I18n.pack("%s knocked something over."), I18n.pack("%s knocked over %s things."))
+	_counted(out, f, names, "trips", 6.0, I18n.pack("%s went sprinting and fell flat."), I18n.pack("%s tripped over things %s times."))
 	_counted(out, f, names, "lasers", 7.0, I18n.pack("%s walked into the lasers."), I18n.pack("%s walked into the lasers %s times."))
 	_counted(out, f, names, "jams", 5.0, I18n.pack("%s jammed the drill."), I18n.pack("%s jammed the drill %s times."))
 	_counted(out, f, names, "doors", 4.0, I18n.pack("%s broke a door down."), I18n.pack("%s broke down %s doors."))
@@ -455,7 +457,8 @@ static func award_score(id: String, f: Dictionary, peer: int, duration: float) -
 				+ int(n.get("shots", 0)) + int(n.get("lasers", 0)) + int(n.get("jams", 0)))
 		"butterfingers":
 			return float(int(n.get("bag_drops", 0)) + int(n.get("tool_drops", 0)) + int(n.get("knocked", 0))
-				+ int(n.get("statue_clangs", 0)) + 2 * int(n.get("statue_crashes", 0)))  # the statue (#342)
+				+ int(n.get("statue_clangs", 0)) + 2 * int(n.get("statue_crashes", 0))  # the statue (#342)
+				+ int(n.get("trips", 0)))  # slip and trip (#337)
 		"muscle":
 			return float(int(n.get("takedowns", 0)) + int(n.get("tased", 0)) + int(n.get("tied", 0))
 				+ int(n.get("holdups", 0)) + int(n.get("grabs", 0)))

@@ -345,6 +345,10 @@ msgid "%s took a loot bag off %s."
 msgstr ""
 
 #, c-format
+msgid "%s tripped over things %s times."
+msgstr ""
+
+#, c-format
 msgid "%s walked into the lasers %s times."
 msgstr ""
 
@@ -354,6 +358,10 @@ msgstr ""
 
 #, c-format
 msgid "%s walked off with the security tapes."
+msgstr ""
+
+#, c-format
+msgid "%s went sprinting and fell flat."
 msgstr ""
 
 #, c-format
@@ -3147,6 +3155,9 @@ msgid "Skull"
 msgstr "Totenkopf"
 
 msgid "Skylight"
+msgstr ""
+
+msgid "Slipped!"
 msgstr ""
 
 msgid "Slippery little... I just had these trousers pressed!"

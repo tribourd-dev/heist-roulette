@@ -28,6 +28,7 @@ const DEFS := {
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
+	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and trip (stumble, the view tips, the lockpicks drop close by); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
@@ -57,6 +58,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _movement(r)
 		"bank_stealth":
 			await _bank_stealth(r)
+		"slip_trip":
+			await _slip_trip(r)
 		"hot_drill":
 			await _hot_drill(r)
 		"jewelry_heist":
@@ -1571,6 +1574,117 @@ static func _loud_fail(r: ScenarioRunner) -> void:
 	await r.shot("failed")
 	await r.wait(0.4)
 	await _play_again(r)
+
+
+## Slip and trip (#337), with real movement input: Shift+W over the spill.
+static func _slip_trip(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	if not await start_heist_at_van(r):
+		return
+	for g in h.get_guards():
+		g.set_physics_process(false)
+	var st: SlipTrip = h.get_slip_trip()
+	var spill := {}
+	for hz: Dictionary in st.current_hazards():
+		if hz.kind == "spill":
+			spill = hz
+	if not r.check("the basement mop bucket leaves a spill", true, not spill.is_empty()):
+		return
+	var at: Vector3 = spill.pos
+	var floor_y: float = at.y - 0.3
+	var trips := []
+	var trip_at := [0.0]
+	h.heist_event.connect(func(k: String, d: Dictionary) -> void:
+		if k == "tripped" and int(d.by) == id:
+			trips.append(me.global_position)
+			trip_at[0] = r._now())
+	# Setup shortcut: the lockpicks handed over (the van's rack is upstairs).
+	var picks: Node3D = null
+	for t in h.get_tools():
+		if t.tool_id == "lockpicks":
+			picks = t
+	picks.carried_by = id
+	var east := Vector3(at.x + 3.0, floor_y, at.z)
+	var west := Vector3(at.x - 3.0, floor_y, at.z)
+	me.respawn(east + Vector3(0, 0.1, 0), PI / 2.0)  # facing west
+	await r.wait(0.6)
+	await r.aim_at(Vector3(at.x, floor_y, at.z))  # the puddle on the floor ahead
+	await r.wait(3.5)  # the role card fades
+	await r.shot("spill")
+	await r.aim_at(Vector3(west.x, floor_y + 1.4, west.z))
+	# Shift+W towards the spill until the trip (at most 2 s).
+	r.press("move_up")
+	r.press("sprint")
+	await r.wait_for(func() -> bool: return not trips.is_empty(), 2.0)
+	r.release("sprint")
+	r.release("move_up")
+	r.check("sprinting over the spill trips you", 1, trips.size(), trips.size() == 1)
+	r.check("a stumble", true, h.get_punches().is_staggered(id))
+	var tipped := await r.wait_for(func() -> bool: return absf(me.get_node("Head").rotation.z) > 0.2, 0.6)
+	r.check("the view tips", true, tipped)
+	r.check("the lockpicks dropped", "", h.carried_tool(id), h.carried_tool(id) == "")
+	r.check("it says you slipped", true, "Slipped" in me.interact_prompt)
+	if not trips.is_empty():
+		var d := Vector2(picks.global_position.x - trips[0].x, picks.global_position.z - trips[0].z).length()
+		r.check("they land within 1.5 m", "<1.5", snappedf(d, 0.01), d < 1.5)
+	await r.shot("tripped")
+	r.note("after the trip at %s" % me.global_position)
+	var bucket: Node3D = null
+	for p in h.level.props:
+		if str(p.name).begins_with(SlipTrip.BUCKET):
+			bucket = p
+	await r.wait_for(func() -> bool: return not h.get_punches().is_staggered(id), 2.0)
+	# Back on your feet, under 3 s since the trip: walk out east, then sprint
+	# back across the spill's middle at full speed.
+	await r.aim_at(Vector3(east.x, floor_y + 1.4, east.z))
+	r.press("move_up")
+	await r.wait_for(func() -> bool: return me.global_position.x > at.x + 1.6, 1.5)
+	r.release("move_up")
+	await r.aim_at(Vector3(west.x, floor_y + 1.4, west.z))
+	var mid := [false, 0.0]  # sprinting as it crossed the middle; seconds after the trip
+	r.press("move_up")
+	r.press("sprint")
+	await r.wait_for(func() -> bool:
+		# Well inside the spill (it sits against the corridor's end wall, so
+		# its exact centre is out of reach): 0.3 m from the middle.
+		if me.global_position.x <= at.x + 0.3 and mid[1] == 0.0:
+			mid[0] = int(me.gait) == Footsteps.GAIT_SPRINT
+			mid[1] = r._now() - trip_at[0]
+		return mid[1] > 0.0, 1.5)
+	r.release("sprint")
+	r.release("move_up")
+	r.note("crossed the middle %.1f s after the trip, sprinting: %s" % [mid[1], mid[0]])
+	r.check("sprinting across the middle again under 3 s later: no second trip", 1, trips.size(),
+		trips.size() == 1 and mid[0] and float(mid[1]) < SlipTrip.COOLDOWN)
+	await r.wait_for(func() -> bool: return r._now() - trip_at[0] > SlipTrip.COOLDOWN + 0.2, 4.0)
+	# Walking over it both ways: safe.
+	await r.aim_at(Vector3(east.x, floor_y + 1.4, east.z))
+	r.press("move_up")
+	await r.wait_for(func() -> bool: return me.global_position.x > at.x + 1.6, 2.0)
+	r.release("move_up")
+	await r.aim_at(Vector3(west.x, floor_y + 1.4, west.z))
+	r.press("move_up")
+	await r.wait_for(func() -> bool: return me.global_position.x < at.x + 0.3, 2.0)
+	r.release("move_up")
+	await r.aim_at(Vector3(east.x, floor_y + 1.4, east.z))
+	r.press("move_up")
+	await r.wait_for(func() -> bool: return me.global_position.x > at.x + 1.6, 2.0)
+	r.release("move_up")
+	r.note("walk ended at %s" % me.global_position)
+	r.check("walking over it both ways is safe", 1, trips.size(), trips.size() == 1)
+	await r.aim_at(Vector3(west.x, floor_y + 1.4, west.z))
+	r.press("move_up")
+	r.press("sprint")
+	await r.wait_for(func() -> bool: return trips.size() >= 2, 2.0)
+	r.release("sprint")
+	r.release("move_up")
+	r.check("sprinting over it again trips you again", 2, trips.size(), trips.size() == 2)
+	r.check("crossing the spill never knocked the bucket over", false, bucket.knocked)
+	r.note("trips at: %s" % [trips])
 
 
 static func _guard_catch(r: ScenarioRunner) -> void:
