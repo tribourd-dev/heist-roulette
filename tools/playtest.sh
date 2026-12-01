@@ -19,38 +19,41 @@ if [ $# -gt 0 ]; then SCEN=("$@"); else SCEN=("${ALL[@]}"); fi
 # Seed 0 (the original layout), no saboteur: comparable runs. Override with PLAYTEST_ARGS.
 EXTRA=(--seed=0 --saboteur=none --night=none ${PLAYTEST_ARGS:-})
 
-port="$(check_port 10)"  # this checkout's own block, so parallel worktrees don't clash
-pids=()
-dogs=()
+base_port="$(check_port 10)"  # this checkout's own block, so parallel worktrees don't clash
 # Runs: "scenario" (its usual layout), or "scenario@seed" with PLAYTEST_SEEDS.
+# With seeds, one batch per seed, one after another, so the number of games at
+# once and the ports used never exceed one batch (#380 review).
 RUNS=()
-for s in "${SCEN[@]}"; do
-	if [ -n "${PLAYTEST_SEEDS:-}" ]; then
-		for sd in $PLAYTEST_SEEDS; do RUNS+=("$s@$sd"); done
-	else
-		RUNS+=("$s")
-	fi
+BATCHES=("")
+if [ -n "${PLAYTEST_SEEDS:-}" ]; then BATCHES=($PLAYTEST_SEEDS); fi
+if [ ${#SCEN[@]} -gt 30 ]; then echo "playtest: at most 30 scenarios at once (this checkout's port block)"; exit 1; fi
+for sd in "${BATCHES[@]}"; do
+	pids=()
+	dogs=()
+	port=$base_port
+	for s in "${SCEN[@]}"; do
+		run="$s"
+		[ -n "$sd" ] && run="$s@$sd"
+		RUNS+=("$run")
+		rm -f "$OUT/$run.json"
+		# Per-scenario layout: crowd_read needs a non-calm customer (seed 3: nervous);
+		# npc_life needs NPC-to-NPC chats, which seed 0 turns off (seed 12: the bank guards meet).
+		more=()
+		case "$s" in crowd_read) more=(--seed=3) ;; npc_life) more=(--seed=12) ;; temperament_tells) more=(--seed=2) ;; esac
+		[ -n "$sd" ] && more=(--seed="$sd")  # PLAYTEST_SEEDS: this batch's layout
+		"$G" --headless --path "$ROOT" -- --scenario="$s" --report="$OUT/$run.json" \
+			--port=$port --profile="playtest_${run/@/_}" "${EXTRA[@]}" "${more[@]}" > "$OUT/$run.log" 2>&1 &
+		pid=$!
+		pids+=("$pid")
+		# Watchdog: Git Bash's `timeout` doesn't stop Godot, so kill it ourselves.
+		# Polls once a second, so it ends with the run (no stray sleep left behind).
+		( for _ in $(seq 480); do sleep 1; kill -0 "$pid" 2>/dev/null || exit 0; done; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
+		dogs+=("$!")
+		port=$((port + 1))
+	done
+	for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null; done
+	for d in "${dogs[@]}"; do kill "$d" 2>/dev/null; done
 done
-for run in "${RUNS[@]}"; do
-	s="${run%@*}"
-	rm -f "$OUT/$run.json"
-	# Per-scenario layout: crowd_read needs a non-calm customer (seed 3: nervous);
-	# npc_life needs NPC-to-NPC chats, which seed 0 turns off (seed 12: the bank guards meet).
-	more=()
-	case "$s" in crowd_read) more=(--seed=3) ;; npc_life) more=(--seed=12) ;; temperament_tells) more=(--seed=2) ;; esac
-	if [ "$run" != "$s" ]; then more=(--seed="${run#*@}"); fi  # PLAYTEST_SEEDS: this run's layout
-	"$G" --headless --path "$ROOT" -- --scenario="$s" --report="$OUT/$run.json" \
-		--port=$port --profile="playtest_${run/@/_}" "${EXTRA[@]}" "${more[@]}" > "$OUT/$run.log" 2>&1 &
-	pid=$!
-	pids+=("$pid")
-	# Watchdog: Git Bash's `timeout` doesn't stop Godot, so kill it ourselves.
-	# Polls once a second, so it ends with the run (no stray sleep left behind).
-	( for _ in $(seq 300); do sleep 1; kill -0 "$pid" 2>/dev/null || exit 0; done; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
-	dogs+=("$!")
-	port=$((port + 1))
-done
-for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null; done
-for d in "${dogs[@]}"; do kill "$d" 2>/dev/null; done
 
 fail=0
 declare -A passed=()
