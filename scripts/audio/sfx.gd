@@ -113,6 +113,7 @@ const EVENTS := {
 	"night_power_cut": {"sound": "surprise_sting", "at": ""},
 	"night_power_back": {"sound": "keycard_beep", "at": ""},
 	"night_fire_bell": {"sound": "phone_ring", "at": ""},
+	"night_fire_over": {"sound": "", "at": ""},
 	"balloon_popped": {"sound": "prop_knock", "at": "balloon"},
 	"face_taped": {"sound": "", "at": ""},
 	"tapes_taken": {"sound": "tape_eject", "at": "by"},
