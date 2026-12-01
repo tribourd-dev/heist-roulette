@@ -30,6 +30,7 @@ const DEFS := {
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and trip (stumble, the view tips, the lockpicks drop close by); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
 	"lemon_tools": {"timeout": 130.0, "about": "Bank, guards on hold (a lemon tool each run): the lemon laptop has its sticker, blue-screens at the panel, LMB smacks it back and the hack finishes; then the lemon lockpicks snap on the third missed pin at the office door and a spare set is back on the van rack 30 s later"},  # i18n-ignore
+	"slapstick": {"timeout": 90.0, "about": "Bank, guards on hold, the host is the saboteur (slapstick sabotage): hold T on the drill at the rack: it's the lemon now and the sticker stays on the laptop; hold T on a loot bag to rig it, pick it up, throw it: it bursts into confetti a short way off"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
@@ -63,6 +64,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _slip_trip(r)
 		"lemon_tools":
 			await _lemon_tools(r)
+		"slapstick":
+			await _slapstick(r)
 		"hot_drill":
 			await _hot_drill(r)
 		"jewelry_heist":
@@ -1329,6 +1332,79 @@ static func _lemon_tools(r: ScenarioRunner) -> void:
 	var spare := await r.wait_for(func() -> bool: return picks.visible, LemonTools.SPARE_TIME + 3.0)
 	r.check("a spare set is back on the van rack", true, spare and picks.position.distance_to(picks.home) < 0.05)
 	r.check("the spare isn't a lemon", "", lt.lemon, lt.lemon == "")
+
+
+## Slapstick sabotage (#341), with real input: T holds, E, Q. Setup shortcuts:
+## the host is forced to be the saboteur and tonight's lemon the laptop, and the
+## player is put next to a bag (the vault is locked).
+static func _slapstick(r: ScenarioRunner) -> void:
+	Network.dev_lemon = "laptop"
+	var was_sab := Network.dev_saboteur
+	Network.dev_saboteur = 1
+	var ok := await host_from_menu(r)
+	if ok:
+		# A stand-in crew member (a bot body): with only a saboteur, "the whole
+		# crew got caught" would be true at once.
+		Network.bot_ids.append(4242)
+		r.get_tree().current_scene.spawn_bot(4242)
+		await r.wait(0.3)
+		ok = await start_heist_at_van(r)
+	Network.dev_lemon = ""
+	Network.dev_saboteur = was_sab
+	if not ok:
+		Network.bot_ids.erase(4242)
+		return
+	await mask_up(r)  # tricks, like every crew action, need a mask
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	var lt: LemonTools = h.get_lemons()
+	await r.wait(0.5)
+	r.check("the host is the saboteur", true, h.get_levers().is_saboteur(id))
+	var drill: Node3D = null
+	for t in h.get_tools():
+		if t.tool_id == "drill":
+			drill = t
+	# Walk to the rack as take_tool does, but hold T on the drill instead of E.
+	var near := drill.global_position.x > HeistScript.RACK_X - HeistScript.RACK_ROW_GAP / 2.0
+	var stand_x := HeistScript.rack_aisle_x() if near else drill.global_position.x - 1.0
+	await r.walk_to(Vector3(stand_x, 0, drill.global_position.z), [Vector3(stand_x, 0, 4.2)], 0.35, 8.0)
+	await r.aim_at(drill.global_position)
+	await r.wait(0.3)
+	r.check("the T prompt (only the saboteur sees it)", true, "lemon" in str(me.get("interact_prompt")))
+	var swapped := await r.hold("take", func() -> bool: return lt.lemon == "drill", SlapstickSabotage.SWAP_HOLD + 2.0)
+	r.check("hold T: the drill is the lemon now", true, swapped)
+	r.check("the sticker still says the laptop", "laptop", lt.sticker, lt.sticker == "laptop")
+	r.check("nothing announced (no lever banner)", 0, h.get_levers().banner_lines().size(), h.get_levers().banner_lines().is_empty())
+	# A loot bag: the petty cash upstairs (put next to it).
+	var bag: Node3D = null
+	for b in h.get_bags():
+		if b.kind == "petty":
+			bag = b
+	if not r.check("a bag to rig", true, bag != null):
+		return
+	await place(r, bag.global_position + Vector3(0, -0.9, 1.1), false)
+	await r.aim_at(bag.global_position)
+	await r.wait(0.3)
+	var rigged := await r.hold("take", func() -> bool: return SlapstickSabotage.rigged(bag), SlapstickSabotage.RIG_HOLD + 2.0)
+	r.check("hold T: the bag is rigged", true, rigged)
+	var took := await r.hold("interact", func() -> bool: return bag.carried_by == id, 3.0)
+	r.check("picked it up (hold E)", true, took)
+	var bursts := []
+	h.heist_event.connect(func(k: String, _d: Dictionary) -> void:
+		if k == "bag_burst":
+			bursts.append(k))
+	await r.aim_at(me.global_position + Vector3(0, 1.4, 0) - me.global_basis.z * 4.0)
+	await r.tap("throw")
+	await r.wait(0.4)
+	r.check("thrown: it bursts into confetti", 1, bursts.size(), bursts.size() == 1)
+	var d := Vector2(bag.global_position.x - me.global_position.x, bag.global_position.z - me.global_position.z).length()
+	r.check("the loot spills a short way, out of your hands", "<=2", snappedf(d, 0.01),
+		bursts.size() == 1 and bag.carried_by == 0 and d <= SlapstickSabotage.BURST_DIST + 0.5)
+	await r.shot("confetti")
+	Network.bot_ids.erase(4242)
 
 
 ## Skill beats (#279) through real input. The guards stand still (process off)

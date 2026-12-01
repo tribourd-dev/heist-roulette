@@ -15,6 +15,8 @@ const BY_LEVEL := {
 		"Make sure the drill never reaches the vault.",
 		"Leave a tool somewhere the crew won't find it.",
 		"Untie a hostage in the hostage area: the police get their time back.",
+		"Swap in a lemon: hold T on a tool on the rack (the sticker stays where it was).",
+		"Rig a bag with confetti: hold T on a loot bag; whoever throws it is in for a surprise.",
 	],
 	"training": [
 		"Turn the camera back on after someone turns it off.",

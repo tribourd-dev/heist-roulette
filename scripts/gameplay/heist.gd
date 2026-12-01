@@ -174,6 +174,7 @@ var _punches: Punches  # punching (#332)
 var _slip_trip: SlipTrip  # slip and trip (#337)
 var _lemons: LemonTools  # a lemon tool each run (#336)
 var _shouts: ShoutNoise  # shouting draws guards (#340)
+var _slapstick: SlapstickSabotage  # the saboteur's slapstick tricks (#341)
 var _bonk: Bonk  # thrown things hit people (#335)
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
@@ -706,6 +707,10 @@ func get_shouts() -> ShoutNoise:
 	return _shouts
 
 
+func get_slapstick() -> SlapstickSabotage:
+	return _slapstick
+
+
 ## Is `npc` one of the assault's police officers (#226)? Punches only stagger them.
 func is_officer(npc: Node) -> bool:
 	return _police != null and npc in _police.officers
@@ -1149,6 +1154,8 @@ func get_take(target: String, peer: int) -> Dictionary:
 		var drag := _hostages.get_drag(target, peer)  # T on a tied civilian or player: drag them
 		if not drag.is_empty():
 			return drag
+	if _slapstick != null and target.begins_with("item:"):
+		return _slapstick.get_offer(target, peer)  # the saboteur's tricks (#341): nobody else sees one
 	if not is_active() or not target.begins_with("player:"):
 		return {}
 	var from := target.substr(7).to_int()
@@ -1177,6 +1184,9 @@ func request_take_target(target: String) -> void:
 		var at = _target_position(target)
 		if p != null and at != null and _flat_dist(p.global_position, at) <= INTERACT_RANGE:
 			_hostages.start_drag(sender, target)
+		return
+	if target.begins_with("item:") and _slapstick != null:
+		_slapstick.use(target, sender)  # re-checks the role, the hold and the range
 		return
 	if target.begins_with("player:"):
 		var take := get_take(target, sender)
@@ -1222,6 +1232,8 @@ func request_throw() -> void:
 	var start := aim.global_position + forward * 0.6
 	if head == null:
 		start += Vector3.UP * 1.5
+	if _slapstick != null and _slapstick.burst_if_rigged(bag, sender, forward):
+		return  # a rigged bag bursts into confetti instead (#341)
 	bag.launch(start, forward * THROW_SPEED + Vector3.UP * THROW_LIFT, sender)
 	if bag in _bags:
 		heist_event.emit("bag_thrown", {"by": sender, "bag": str(bag.name), "kind": bag.kind, "value": bag.value})
@@ -1485,6 +1497,8 @@ func reset_state() -> void:
 		_lemons.reset()
 	if _shouts:
 		_shouts.reset()
+	if _slapstick:
+		_slapstick.reset()
 	if _bonk:
 		_bonk.reset()
 	if _weapons:
@@ -2007,6 +2021,10 @@ func _build_shared() -> void:
 	_shouts.name = "ShoutNoise"
 	_shouts.heist = self
 	add_child(_shouts)
+	_slapstick = SlapstickSabotage.new()  # swap in a lemon, rig a bag (#341)
+	_slapstick.name = "SlapstickSabotage"
+	_slapstick.heist = self
+	add_child(_slapstick)
 	_bonk = Bonk.new()  # bonk and tumble (#335)
 	_bonk.name = "Bonk"
 	_bonk.heist = self

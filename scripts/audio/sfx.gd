@@ -94,6 +94,10 @@ const EVENTS := {
 	"prop_knocked": {"sound": "prop_knock", "at": "prop"},
 	"cart_joined": {"sound": "bag_pickup", "at": "by"},  # the gold cart (#339)
 	"cart_lurched": {"sound": "door_force", "at": "by"},  # sfx_cart_lurch in ASSET_MANIFEST
+	# The saboteur's slapstick (#341): the swap and the rig are silent (deniable).
+	"lemon_swapped": {"sound": "", "at": ""},
+	"bag_rigged": {"sound": "", "at": ""},
+	"bag_burst": {"sound": "glass_smash", "at": "by"},  # sfx_confetti_pop in ASSET_MANIFEST
 	"tripped": {"sound": "prop_knock", "at": "by"},  # slip and trip (#337); sfx_slip in ASSET_MANIFEST
 	# A lemon tool each run (#336); sfx_lemon_* in ASSET_MANIFEST.
 	"lemon_snapped": {"sound": "tool_drop", "at": "by"},

@@ -34,6 +34,9 @@ var heist: Node
 # Synced
 var lemon := ""
 var bluescreen := false
+## The tool showing the sticker (and "(lemon)"): tonight's lemon, until the
+## saboteur swaps the lemon to another tool (#341) and the sticker lies.
+var sticker := ""
 
 # Host
 var _misses := 0
@@ -45,13 +48,14 @@ var _sticker_on := ""  # every peer: the tool id carrying the sticker
 
 func _ready() -> void:
 	add_to_group("lemon_tools")
-	NetUtil.add_sync(self, [".:lemon", ".:bluescreen"])
+	NetUtil.add_sync(self, [".:lemon", ".:bluescreen", ".:sticker"])
 
 
 func reset() -> void:
 	if _spare_left > 0.0:
 		_bring_spare()
 	lemon = ""
+	sticker = ""
 	bluescreen = false
 	_misses = 0
 	_blued_once = false
@@ -93,8 +97,19 @@ func choose() -> void:
 		lemon = forced if forced in have else ""
 	else:
 		lemon = pick(int(heist.layout_seed), have)
+	sticker = lemon
 	if lemon != "":
 		print("[lemon] tonight's lemon: %s" % lemon)
+
+
+## Host (#341, the saboteur): tool `id` is the lemon now. The sticker stays
+## where it was. A fresh lemon: its misses and its blue screen start over.
+func swap_to(id: String) -> void:
+	lemon = id
+	_misses = 0
+	_blued_once = false
+	bluescreen = false
+	_stuck.clear()
 
 
 ## Would lemon `id` do anything on this target? Lockpicks need the office door
@@ -144,6 +159,8 @@ func _snap(peer: int) -> void:
 		picks.visible = false
 		picks.position = picks.home + Vector3(0, -100, 0)  # out of play until the spare
 	lemon = ""  # the spare is a plain set
+	if sticker == "lockpicks":
+		sticker = ""
 	_spare_left = SPARE_TIME
 	print("[lemon] the lockpicks snapped (%d)" % peer)
 	heist.heist_event.emit("lemon_snapped", {"by": peer, "tool": "lockpicks"})
@@ -250,13 +267,13 @@ func _physics_process(delta: float) -> void:
 # --- Every peer ----------------------------------------------------------------------
 
 func _process(_delta: float) -> void:
-	if heist == null or lemon == _sticker_on:
+	if heist == null or sticker == _sticker_on:
 		return
 	var old := _tool(_sticker_on) if _sticker_on != "" else null
 	if old != null and old.get_node_or_null(STICKER) != null:
 		old.get_node(STICKER).queue_free()
-	_sticker_on = lemon
-	var t := _tool(lemon) if lemon != "" else null
+	_sticker_on = sticker
+	var t := _tool(sticker) if sticker != "" else null
 	if t != null:
 		var s := MeshInstance3D.new()
 		s.name = STICKER
