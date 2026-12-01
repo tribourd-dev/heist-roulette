@@ -141,14 +141,14 @@ var _rng := RandomNumberGenerator.new()
 var _noticed: Array[int] = []  # host: crew members this civilian has half-noticed
 ## Synced (set by the host from the layout seed): one of TEMPERAMENTS.
 var temperament := "calm"
-## The rigged, animated body (NpcBody); the capsule hides when it builds.
-var npc_body: NpcBody
+## The cartoon body (ToonNpc, #333); the capsule hides when it builds.
+var npc_body: ToonNpc
 ## Synced: what they do while standing about (activity_for), "talk" in a chat.
 var activity := ""
 ## Host: chatting with another civilian (NpcTalk).
 var chat_left := 0.0
 var _chat_face := Vector3.ZERO
-## Idle activities by temperament (NpcBody poses; "" = just stand). The phone
+## Idle activities by temperament (ToonNpc poses; "" = just stand). The phone
 ## isn't one: on a phone always means calling the police.
 ## Disjoint since #276: a pose names the temperament.
 const ACTIVITIES := {
@@ -209,7 +209,7 @@ func _ready() -> void:
 	_agent.radius = 0.4
 	add_child(_agent)
 
-	npc_body = NpcBody.for_role("staff" if staff else "civilian", name, color)
+	npc_body = ToonNpc.for_role("staff" if staff else "civilian", name, color)
 	add_child(npc_body)
 	_body.visible = not npc_body.is_built()
 

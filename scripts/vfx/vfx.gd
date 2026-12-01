@@ -188,10 +188,19 @@ func spawn(effect: String, pos: Vector3, text: String) -> void:
 		get_tree().call_group("captions", "add_line", cap)
 
 
+## Does `npc` need the effect's stars? Not when its cartoon body (#333) is
+## built: that draws its own while knocked out.
+static func needs_ko_stars(npc: Node) -> bool:
+	var b = npc.get("npc_body")
+	if b == null and npc.has_meta("npc_body"):
+		b = npc.get_meta("npc_body")
+	return not (b is ToonBody and b.built)
+
+
 ## Stars circling a knocked-out NPC's head (#332) until they're up again.
 func _ko_stars(target: String) -> void:
 	var npc := _punched_node(target)
-	if npc == null or npc.get_node_or_null("KoStars") != null:
+	if npc == null or npc.get_node_or_null("KoStars") != null or not needs_ko_stars(npc):
 		return
 	var stars := KoStars.new()
 	stars.name = "KoStars"

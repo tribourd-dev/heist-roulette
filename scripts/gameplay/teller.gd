@@ -52,8 +52,8 @@ var grab_progress := 0.0
 
 ## The level (heist.gd), set by whoever spawns her.
 var heist: Node
-## The rigged, animated body (NpcBody); the capsule hides when it builds.
-var npc_body: NpcBody
+## The cartoon body (ToonNpc, #333); the capsule hides when it builds.
+var npc_body: ToonNpc
 
 # --- Host only ---------------------------------------------------------------------
 var _home := Vector3.ZERO
@@ -88,7 +88,7 @@ func _ready() -> void:
 	body.material_override = mat
 	add_child(body)
 
-	npc_body = NpcBody.for_role("staff", name, color)
+	npc_body = ToonNpc.for_role("staff", name, color)
 	add_child(npc_body)
 	body.visible = not npc_body.is_built()
 
@@ -203,7 +203,7 @@ func _process(_delta: float) -> void:
 static func pose_for(progress: float, held: bool, moving_speed: float) -> String:
 	if progress > 0.0 and progress < 1.0:
 		return "work"
-	if held and moving_speed < NpcBody.WALK_AT:
+	if held and moving_speed < ToonBody.WALK_AT:
 		return "hands_up"
 	return ""
 
