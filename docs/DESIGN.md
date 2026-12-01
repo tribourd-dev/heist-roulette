@@ -144,6 +144,18 @@ First National Bank is the multi-storey reference map (`scripts/levels/bank_leve
 - **NPCs** (at most 12): the hall, vault and office guards, an upstairs guard (offices or mezzanine), on some layouts one more in the alley *or* the basement, Hard's extra guard; the teller; three customers (one on the mezzanine), the barista and a cafe customer.
 - **Layout variants** (`choice()`; seed 0 is the reference): the hall guards' route set, the upstairs guard's post, the alley/basement guard, the staff door (open/keycard), the skylight (records/manager), the roof door (locked/propped open), the vault and annex loot, the phone carrier; odd seeds mirror it all.
 
+### One More Thing: the Founder's Statue (bank)
+
+A gold statue of the bank's founder, 3 m from coin to money sack, on a plinth just inside the front door (`scripts/gameplay/founder_statue.gd`). It's worth $7,500 (three ordinary vault bags) and the crew never needs it: it isn't in the score line or any objective. It's there so that someone says "we could take that".
+
+- **Carrying.** Hold E for a second. One carrier; it's held across the chest and fills most of their view (they can peek round the edges and by looking up or down). 2.4 m/s, no sprint, no jump, no throwing. G puts it down anywhere, always.
+- **It doesn't fit.** The front door is 2.1 m between the jambs and the portico columns stand 2.8 m apart. Face-on, the frame stops it; the carrier turns sideways and shuffles while a friend who can see calls directions. Turning into a wall stops (or pushes the carrier back a step), so the statue is never inside a wall and backing out always works.
+- **Clang.** Hit something at 1.3 m/s or more (or swing an arm into it) and it clangs: guards within 9 m come and look, everyone sees it wobble, and a caption says who clipped what. Then a beat to react: stand still and it settles in 0.6 s; keep walking and it takes 2 s; a teammate pressing E on it (or on the carrier) steadies it at once.
+- **Crash.** A second bump while it wobbles and it slips: twice the noise, a dent, $1,500 off (never below $3,000), and it lies where it fell to be picked up again.
+- **The van.** Carried into the green zone it's secured like loot, at its dented value, jammed in the van's back doors, with its own line on the results screen.
+
+Host-authoritative like all loot: the carrier's machine reports bumps, the host accepts only the carrier's, one per 0.4 s, and decides clang or crash. `--one-more-thing` starts a bank heist with the score line already met and the crew in the hall.
+
 ### The Jewelry Store across four storeys (#259 rev. 2)
 
 Lumière Jewellers becomes a big map (`scripts/levels/jewelry_level.gd`; ASCII plan at the top). The shop floor keeps its rooms, coordinates and names (the gate, the six cases, the office door, the back office with the safe, panel and tapes, the manager, the stock room and its hostage area), so `--dev-tools-run --level=jewelry`, the `jewelry_heist` scenario and the old tests still work. What moved: the stock room's shelves went to its east wall (its west wall is now the tailor's drill wall), the boxes shifted, the second window-shopper became the tailor next door, and the room that holds the safe is called the back office (the manager's office is upstairs now). Around it:

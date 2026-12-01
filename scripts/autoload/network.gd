@@ -63,6 +63,10 @@ var dev_job_run := false
 ## --dev-route-run (#259): check every way in of the current target (host).
 var dev_route_run := false
 var dev_stealth_run := false
+## --one-more-thing (host): the bank's Founder's Statue encounter, playable at
+## once (dev_statue_run.gd). --dev-statue-run: both peers play it by script.
+var dev_one_more_thing := false
+var dev_statue_run := false
 ## From --level: the target to load when hosting, or "".
 var dev_level := ""
 ## From --difficulty: the tier to start on when hosting, or "".
@@ -274,7 +278,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -319,6 +323,13 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.start_heist = true
 		elif arg == "--dev-route-run":
 			result.route_run = true
+			result.start_heist = true
+		elif arg == "--one-more-thing":
+			result.one_more_thing = true
+			result.start_heist = true
+		elif arg == "--dev-statue-run":
+			result.statue_run = true
+			result.one_more_thing = true
 			result.start_heist = true
 		elif arg.begins_with("--scenario="):
 			result.scenario = arg.get_slice("=", 1)
@@ -382,6 +393,13 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.all_levels = true
 		elif arg.begins_with("--join-lobby="):
 			result.join_lobby = arg.get_slice("=", 1).to_int()
+	if result.one_more_thing:
+		# The Founder's Statue is in the bank; layout 0 and no saboteur unless asked.
+		result.level = "bank"
+		if result.seed < 0:
+			result.seed = 0
+		if result.saboteur == NOT_FORCED:
+			result.saboteur = -1
 	return result
 
 
@@ -399,6 +417,8 @@ func apply_dev_args() -> void:
 	dev_job_run = args.job_run
 	dev_route_run = args.route_run
 	dev_stealth_run = args.stealth_run
+	dev_one_more_thing = args.one_more_thing
+	dev_statue_run = args.statue_run
 	dev_level = args.level
 	dev_difficulty = args.difficulty
 	dev_seed = args.seed

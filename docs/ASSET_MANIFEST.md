@@ -301,3 +301,18 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `prop_maintenance_stairs` | The outdoor stairs behind the garage (`MaintStairs1/2`, landings) and the alley and staff stairs | 1.6 m wide flights | Galvanised steel |
 | `kit_staff_block`, `prop_lockers`, `prop_canteen_table`, `prop_vending_machine` | The locker room and canteen | 18 × 12 m | Uses the existing lockers and cafe tables today |
 | `char_cook`, `char_trucker` | The canteen cook, the trucker on his tea break by the turnstile (a mug) | 1.7–1.8 m | Staff: read as cardholders (hi-vis vests) |
+
+## One More Thing: the Founder's Statue (bank; primitives and placeholder sounds today)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `prop_founder_statue` | The statue (`FounderStatue`, built from boxes, cylinders and spheres in `founder_statue.gd`) | 3.0 m wide, 1.75 m tall, 0.5 m deep | A portly gentleman in a top hat and cape, a giant coin held up in one hand, a money sack swinging from the other. Polished gold. Front is -z; the origin 0.25 m above the base's underside. Seen from behind at 0.5 m by its carrier: the back must leave gaps to peek through (between the arms and the body, above the shoulders) |
+| `prop_founder_statue_dent_1..3` | The same after each crash (today: the hat squashes and tilts, the coin twists, an arm droops) | — | Blend shapes or three meshes; dents must read from 5 m |
+| `prop_statue_plinth` | `StatuePlinth` by the hall's south wall, with the plaque "THE FOUNDER" | 1.4 × 0.8 × 0.6 m | Marble, a brass plaque on the hall side |
+| `anim_carry_statue`, `anim_statue_stagger` | The carrier's arms (third person): hugging it; a stagger on a clang | — | Today the statue floats at the chest of the normal crew body |
+| `sfx_statue_clang` | A clang (today `sfx_gate_force`) | ≤ 1.2 s | A loud, comic brass CLANG with a ring; heard 25 m |
+| `sfx_statue_wobble` (loop) | While it wobbles (today silent) | 2 s loop | A wavering metallic hum that rises until it's steadied |
+| `sfx_statue_crash` | A crash (today `sfx_truck_doors`) | ≤ 2 s | Brass on marble, a long ring-out; heard 40 m |
+| `sfx_statue_steady` | A teammate's hand or standing still (today `sfx_tool_pickup`) | ≤ 0.5 s | A slap of a palm on metal, the ring cut short |
+| `sfx_statue_secured` | Into the van (today `sfx_job_done`) | ≤ 2 s | A short triumphant stinger with a suspension creak |
+| `vfx_statue_sparks`, `vfx_statue_dust` | Clang and crash (today the shared `sparks` and `dust`) | — | Gold flecks would be nice |

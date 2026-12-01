@@ -316,6 +316,8 @@ func build_target() -> void:
 	# Its character (the Arch kit): portico, facade, hall, street. Visual, or solid
 	# clear of every way in; after the walls, which it paints.
 	BankArchitecture.build(self)
+	# "One More Thing": the Founder's Statue by the front door (last in `bags`).
+	FounderStatue.add_to(self)
 
 
 ## Host: the vault's floor plug was drilled: the vault counts as open.

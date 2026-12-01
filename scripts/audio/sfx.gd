@@ -115,6 +115,12 @@ const EVENTS := {
 	"witnessed": {"sound": "civilian_gasp", "at": "civilian"},
 	"npc_chat": {"sound": "", "at": ""},  # a chat (NpcTalk): the speech bubble and caption say it
 	"civilian_screamed": {"sound": "civilian_gasp", "at": "civilian"},
+	# The Founder's Statue (founder_statue.gd). Placeholders until it has its own
+	# brass clang, crash and fanfare (docs/ASSET_MANIFEST.md).
+	"statue_clang": {"sound": "gate_force", "at": "by"},
+	"statue_crashed": {"sound": "truck_doors", "at": "by"},
+	"statue_steadied": {"sound": "tool_pickup", "at": "by"},
+	"statue_secured": {"sound": "job_done", "at": "by"},
 }
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
 const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}

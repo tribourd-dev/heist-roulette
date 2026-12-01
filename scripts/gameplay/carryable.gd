@@ -76,6 +76,11 @@ func pickup_prompt() -> String:
 	return tr("Pick up")
 
 
+## How long E is held to pick it up (the Founder's Statue takes a real heave).
+func pickup_time() -> float:
+	return PICKUP_TIME
+
+
 ## How it reads in "Take their ..." prompts.
 func describe() -> String:
 	return "item"
