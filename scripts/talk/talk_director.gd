@@ -23,6 +23,8 @@ extends Node
 ## everything else runs on the host only.
 
 const DIRECT_RANGE := 4.0
+## Behaviours only on the menu when the speaker is threatening (medium or high).
+const SCARED_ONLY: Array[String] = ["get_down", "hands_up", "give", "panic", "hide"]
 ## step_aside is on the menu only when the speaker is this close (in their way).
 const ASIDE_RANGE := 2.0
 const PEER_GAP := 1.5
@@ -46,9 +48,9 @@ const SYSTEM_PROMPT := (
 	+ "(masks, weapons, robbery talk): scared people do what they're told, nervous ones panic, bold ones run for "
 	+ "a guard or a phone, staff cooperate fearfully. When an action is already fixed, only say a line that fits it. "
 	+ "The PRIMARY character answers with one short spoken line (under 12 words) "
-	+ "and one action from its list. Bystanders only pick an action. Reply JSON only. /no_think"
+	+ "and one action from its list. Bystanders only pick an action. Reply with compact JSON on one line, no spaces or newlines. /no_think"
 )
-const CONTRADICTION_SYSTEM := "You judge whether two people are telling the same story. Reply JSON only. /no_think"
+const CONTRADICTION_SYSTEM := "You judge whether two people are telling the same story. Reply with compact JSON on one line, no spaces or newlines. /no_think"
 const CONTRADICTION_SCHEMA := {"type": "object", "properties": {"verdict": {"type": "string",
 	"enum": ["same_story", "different_stories"]}}, "required": ["verdict"]}
 
@@ -564,9 +566,12 @@ func build_turn(job: Dictionary) -> Dictionary:
 	var all_targets := {"": true}
 	var sp: Node3D = heist.get_player(int(job.peer)) if heist != null and int(job.peer) != 0 else null
 	var fixed := orders.reflex_of(p) if orders != null else ""
+	var threat := orders.threat_of(int(job.peer)) if orders != null and int(job.peer) != 0 else "low"
 	for a: String in NpcRoles.get_role(role).actions:
 		if fixed != "" and a != fixed:
 			continue  # the reflex already decided what they do
+		if fixed == "" and threat == "low" and a in SCARED_ONLY:
+			continue  # nobody surrenders to an unmasked, unarmed chat (#383 --llama run: hands up to a story)
 		if a == "step_aside" and fixed == "" and (sp == null or _flat(sp.global_position, p.global_position) > ASIDE_RANGE):
 			continue  # only when the speaker is actually in their way
 		var ts := targets_for(a, role, int(job.peer), others)
@@ -593,7 +598,10 @@ func build_turn(job: Dictionary) -> Dictionary:
 			if not is_instance_valid(b):
 				continue
 			var bf := orders.reflex_of(b) if orders != null else ""
-			by_opts[npc_id(b)] = [bf] if bf != "" else bystander_actions(NpcRoles.role_of(b))
+			var opts: Array = [bf] if bf != "" else bystander_actions(NpcRoles.role_of(b))
+			if bf == "" and (sp == null or _flat(sp.global_position, b.global_position) > ASIDE_RANGE):
+				opts.erase("step_aside")  # only someone actually in the way steps aside
+			by_opts[npc_id(b)] = opts
 			lines.append("- %s (id \"%s\"): %s" % [npc_label(b), npc_id(b), mind_for(b).summary(names, npc_names)])
 	var who := name_of(int(job.peer))
 	if orders != null and int(job.peer) != 0 and not job.get("reaction", false):

@@ -151,7 +151,7 @@ const BRAIN_SYSTEM := (
 	"You interpret what a player in a silly, PG comedy caper game shouts while pointing a cartoon prop pistol "
 	+ "at bank customers. Nobody gets hurt. Pick which ONE order the player means from the list, or \"confused\" "
 	+ "if it isn't an order (a question, small talk, a contradiction). Optionally give the person's short "
-	+ "frightened or sarcastic reply (under 18 words, PG, no real crime details). Reply JSON only. /no_think"
+	+ "frightened or sarcastic reply (under 18 words, PG, no real crime details). Reply with compact JSON on one line, no spaces or newlines. /no_think"
 )
 const BRAIN_MEANINGS := {
 	"hands_up": "raise your hands / don't move", "phone": "hand over your phone", "walk": "walk with me",

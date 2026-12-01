@@ -594,3 +594,33 @@ func test_a_good_line_survives_a_bad_target() -> void:
 func test_bystanders_get_no_behaviour_verbs() -> void:
 	for a in TalkDirector.bystander_actions("customer"):
 		assert_false(a in NpcRoles.BEHAVIOURS, "%s comes from the reflex layer, not chat" % a)
+
+
+func test_no_surrender_menu_for_an_unthreatening_chat() -> void:
+	await _setup()
+	_unarmed()
+	heist.unmasked_ids = [me.name.to_int()]
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var req := director.build_turn({"primary": civ, "bystanders": [] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "I'm from the statue polishing union.", "group": false, "depth": 0})
+	for a in TalkDirector.SCARED_ONLY:
+		assert_false(a in req.allowed, "%s isn't offered to an unmasked, unarmed chat" % a)
+	assert_true("follow" in req.allowed and "argue" in req.allowed, "favours and arguments are")
+	heist.unmasked_ids = []
+	req = director.build_turn({"primary": civ, "bystanders": [] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "x", "group": false, "depth": 0})
+	assert_true("hands_up" in req.allowed, "masked: the scared verbs are back")
+
+
+func test_step_aside_only_when_in_the_way() -> void:
+	await _setup()
+	_unarmed()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var other: Civilian = heist.get_civilians()[1]
+	other.global_position = Vector3(-2, 0, -6)  # ~5 m from the speaker
+	civ.global_position = Vector3(1.0, 0, -3)  # 1 m: in the way
+	await wait_physics_frames(2)
+	var req := director.build_turn({"primary": civ, "bystanders": [other] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "Hello", "group": true, "depth": 0})
+	assert_true("step_aside" in req.allowed, "the one right by the speaker may step aside")
+	assert_false("step_aside" in req.bystanders[TalkDirector.npc_id(other)], "the one across the room may not")
