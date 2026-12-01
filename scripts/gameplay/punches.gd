@@ -327,6 +327,8 @@ func _candidates(peer: int) -> Array:
 		var id: int = str(p.name).to_int()
 		if id == peer or heist.get_player(id) == null or heist.is_cuffed(id) or is_knocked_out(id):
 			continue
+		if heist.has_method("is_nabbed") and heist.is_nabbed(id):
+			continue  # in a guard's grip (#330): held by an NPC
 		if r != null and r.is_tied(id):
 			continue
 		if "escaped_ids" in heist and id in heist.escaped_ids:

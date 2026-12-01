@@ -370,6 +370,9 @@ msgstr ""
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
 
+msgid "A punch works too, but everyone hears it. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
 msgid "A screaming customer alerted a guard!"
 msgstr ""
 
@@ -3255,9 +3258,6 @@ msgstr ""
 msgid "That isn't a Heist Roulette game"
 msgstr "Isso não é uma partida de Heist Roulette"
 
-msgid "That was loud. From behind and unseen, a takedown is silent: try again."
-msgstr "Isso fez barulho. Por trás e sem ser visto, a neutralização é silenciosa: tente de novo."
-
 msgid "That's assault on a hero!"
 msgstr ""
 
@@ -4133,6 +4133,9 @@ msgstr ""
 msgid "[Alarm blaring]"
 msgstr "[Alarme tocando]"
 
+msgid "[Bonk]"
+msgstr ""
+
 msgid "[Cameras hum back on]"
 msgstr "[Câmeras voltam a zumbir]"
 
@@ -4156,6 +4159,9 @@ msgstr "[Portas da van batem, o motor ronca]"
 
 msgid "[Vault door grinds open]"
 msgstr "[A porta do cofre range ao abrir]"
+
+msgid "[Whoosh]"
+msgstr ""
 
 msgid "[{skip}] Skip this step"
 msgstr ""

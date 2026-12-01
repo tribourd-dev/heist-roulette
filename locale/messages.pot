@@ -470,6 +470,10 @@ msgstr ""
 msgid "A patrol car is cruising past: if the alarm goes now, the police are here in half the time"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "A punch works too, but everyone hears it. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "A screaming customer alerted a guard!"
 msgstr ""
@@ -4310,10 +4314,6 @@ msgstr ""
 msgid "That isn't a Heist Roulette game"
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd
-msgid "That was loud. From behind and unseen, a takedown is silent: try again."
-msgstr ""
-
 #: scripts/audio/barks.gd
 msgid "That's assault on a hero!"
 msgstr ""
@@ -5480,6 +5480,10 @@ msgstr ""
 msgid "[Alarm blaring]"
 msgstr ""
 
+#: scripts/vfx/vfx.gd
+msgid "[Bonk]"
+msgstr ""
+
 #: scripts/ui/captions.gd
 msgid "[Cameras hum back on]"
 msgstr ""
@@ -5510,6 +5514,10 @@ msgstr ""
 
 #: scripts/ui/captions.gd
 msgid "[Vault door grinds open]"
+msgstr ""
+
+#: scripts/vfx/vfx.gd
+msgid "[Whoosh]"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd

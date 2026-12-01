@@ -274,3 +274,12 @@ func test_holding_a_hostage_means_full_hands() -> void:
 		hs._host_step(0.1)
 	assert_eq(civ.cstate, Civilian.CState.HELD)
 	assert_false(pn.can_punch(_id()), "a hand on the hostage")
+
+
+func test_someone_in_a_guards_grip_isnt_punched() -> void:
+	heist.raise_alarm("test")
+	var g2: Node3D = heist._guards[1]
+	g2.global_position = other.global_position + Vector3(0.6, 0, 0)
+	assert_true(heist.guard_grab(B, g2), "a guard has them")
+	_punch_at(other)
+	assert_false(pn.is_staggered(B), "held by an NPC: no punching them (#330)")
