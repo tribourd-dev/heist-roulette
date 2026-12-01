@@ -1412,7 +1412,7 @@ func _end(new_state: int, text: String) -> void:
 		result_text += "\n" + _job.result_line()  # the job (#227)
 	var ok := haul_ok()
 	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids, "haul_ok": ok})
-	print("[heist] END (%s, winner %s, haul %s): %s" % [State.keys()[new_state], winner, "ok" if ok else "short", text])
+	print("[heist] END (%s, winner %s, haul %s): %s" % [State.keys()[new_state], winner, "ok" if ok else "short", I18n.show(text)])  # unpacked (a packed line printed raw)
 	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner, "haul_ok": ok})
 
 
