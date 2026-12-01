@@ -110,6 +110,7 @@ static func build(lvl: Level) -> void:
 	_rotunda_trim(lvl)
 	_roof_clutter(lvl)
 	_courts(lvl)
+	_rotunda_light(lvl)
 	_flush()
 
 
@@ -312,9 +313,122 @@ static func _roof_clutter(lvl: Level) -> void:
 	_emit(lvl, "RidgeGlass", glass, Arch.mat(C_LIT, 0.1, 0.0, LIT_GLOW), 3)
 
 
+## The rotunda lit from round the drum: a glowing trim ring at the drum's foot
+## and under the dome (seen through the void from every gallery), a lit cornice
+## under each round soffit, a lit fascia round the first floor's square void,
+## a thin fascia under the bridge, and one omni light in the drum (no shadows).
+static func _rotunda_light(lvl: Level) -> void:
+	var c := GrandBankRooms.ROTUNDA_CENTRE
+	var lit := Arch.buf(lvl)
+	var stone := Arch.buf(lvl)
+	var n := 48
+	var o := Vector3(c.x, 0, c.y)
+	for band: Vector2 in [Vector2(Storey.y(3) + 0.05, Storey.y(3) + 0.3), Vector2(DRUM_TOP - 0.3, DRUM_TOP)]:
+		var r := DRUM_R - DRUM_T / 2.0 - 0.02
+		for i in n:
+			var d0 := Vector3(cos(TAU * i / n), 0, sin(TAU * i / n))
+			var d1 := Vector3(cos(TAU * (i + 1) / n), 0, sin(TAU * (i + 1) / n))
+			lit.quad(o + d0 * r + Vector3(0, band.x, 0), o + d1 * r + Vector3(0, band.x, 0), o + d1 * r + Vector3(0, band.y, 0),
+				o + d0 * r + Vector3(0, band.y, 0), -(d0 + d1))
+	# A lit cornice under the soffits on 2 and the roof (inside face, at r 6.5).
+	for k in [2, 3]:
+		var y := Storey.y(k) - 0.55
+		for i in n:
+			var deg := 360.0 * (i + 0.5) / n
+			if k == 2 and (deg < 15.0 or (deg > 165.0 and deg < 180.0)):
+				continue
+			var d0 := Vector3(cos(TAU * i / n), 0, sin(TAU * i / n))
+			var d1 := Vector3(cos(TAU * (i + 1) / n), 0, sin(TAU * (i + 1) / n))
+			lit.quad(o + d0 * 6.48 + Vector3(0, y - 0.12, 0), o + d1 * 6.48 + Vector3(0, y - 0.12, 0), o + d1 * 6.48 + Vector3(0, y, 0),
+				o + d0 * 6.48 + Vector3(0, y, 0), -(d0 + d1))
+	# The first floor's square void: a fascia and a lit cornice round its edge.
+	var y1 := Storey.y(1)
+	var sq := Rect2(-8, -20, 16, 16)
+	for e: Array in [[Vector2(sq.position.x, sq.position.y), Vector2(sq.end.x, sq.position.y), Vector3(0, 0, 1)],
+			[Vector2(sq.position.x, sq.end.y), Vector2(sq.end.x, sq.end.y), Vector3(0, 0, -1)],
+			[Vector2(sq.position.x, sq.position.y), Vector2(sq.position.x, sq.end.y), Vector3(1, 0, 0)],
+			[Vector2(sq.end.x, sq.position.y), Vector2(sq.end.x, sq.end.y), Vector3(-1, 0, 0)]]:
+		var a: Vector2 = e[0]
+		var b: Vector2 = e[1]
+		var out: Vector3 = e[2]
+		var mid := Vector3((a.x + b.x) / 2.0, 0, (a.y + b.y) / 2.0) + out * 0.12
+		var length := a.distance_to(b)
+		var along := Vector3(b.x - a.x, 0, b.y - a.y) / length
+		var basis := Basis(along, Vector3.UP, along.cross(Vector3.UP))
+		stone.box(mid + Vector3(0, y1 - 0.45, 0), Vector3(length, 0.5, 0.2), basis)
+		lit.box(mid + out * 0.11 + Vector3(0, y1 - 0.66, 0), Vector3(length, 0.08, 0.04), basis)
+	# The bridge: a thin fascia under each side, so it reads as a deck.
+	var y2 := Storey.y(2)
+	for z in [-12.0, -10.0]:
+		stone.box(Vector3(0, y2 - 0.32, z), Vector3(16, 0.24, 0.12))
+	# A pale coffered underside to the bridge, softly lit, so it reads as a deck.
+	var pale := Arch.buf(lvl)
+	pale.box(Vector3(0, y2 - 0.22, -11), Vector3(16, 0.02, 1.76))
+	for x in range(-7, 8, 2):
+		stone.box(Vector3(x, y2 - 0.3, -11), Vector3(0.14, 0.14, 1.76))
+	# The gallery's ceiling round the void: a coffered grid of beams every 2 m
+	# (under the roof slab, outside r 8.3), so the space over the gallery isn't a flat grey lid.
+	var y3 := Storey.y(3) - 0.2
+	for v in range(-12, 13, 2):
+		if v <= 8:  # (south of z -4 is the front terrace, open to the sky)
+			for seg in _outside_circle(Vector2(-12, 12), float(v), true):
+				stone.box(Vector3((seg.x + seg.y) / 2.0, y3 - 0.12, float(v) - 12.0), Vector3(seg.y - seg.x, 0.24, 0.16))
+		for seg in _outside_circle(Vector2(-24, -4), float(v), false):
+			stone.box(Vector3(float(v), y3 - 0.12, (seg.x + seg.y) / 2.0), Vector3(0.16, 0.24, seg.y - seg.x))
+	_emit(lvl, "BridgeSoffit", pale, Arch.mat(Color(0.92, 0.88, 0.8), 0.8, 0.0, 0.35), 2)
+	_emit(lvl, "RotundaGlow", lit, Arch.mat(Color(1.0, 0.92, 0.75), 0.4, 0.0, 1.2), 3)
+	_emit(lvl, "RotundaFascia", stone, Arch.mat(C_STONE, 0.7), 1)
+	var omni := OmniLight3D.new()
+	omni.name = "RotundaLight"
+	omni.light_color = Color(1.0, 0.9, 0.75)
+	omni.light_energy = 2.5
+	omni.omni_range = 16.0
+	omni.shadow_enabled = false
+	omni.position = lvl._m(Vector3(c.x, Storey.y(3) + 1.5, c.y))
+	lvl.add_child(omni, true)
+
+
+## The parts of a line across the gallery's ceiling outside the rotunda's circle
+## (r 8.3): along x at z = `v` - 12 (`along_x`), or along z at x = `v`, over
+## `span`. Pure.
+static func _outside_circle(span: Vector2, v: float, along_x: bool) -> Array[Vector2]:
+	var c := GrandBankRooms.ROTUNDA_CENTRE
+	var off := (v - 12.0 - c.y) if along_x else (v - c.x)
+	var r := 8.3
+	if absf(off) >= r:
+		return [span]
+	var h := sqrt(r * r - off * off)
+	var mid := c.x if along_x else c.y
+	return GBShell.cut_span(span, [Vector2(mid - h, mid + h)] as Array[Vector2])
+
+
 ## The courts' walls: string courses at each floor and a cornice at the top,
-## so a light well reads as a courtyard. Visual, 0.2 m proud.
+## so a light well reads as a courtyard (visual, 0.2 m proud); pale paving, a
+## planter and wall lamps on the ground, one small light each (no shadows).
 static func _courts(lvl: Level) -> void:
+	var paving := Arch.buf(lvl)
+	var lamps := Arch.buf(lvl)
+	for r: Rect2 in [GrandBankRooms.PIGEON_COURT, GrandBankRooms.STAFF_COURT]:
+		for x in range(int(r.position.x), int(r.end.x)):
+			for z in range(int(r.position.y), int(r.end.y)):
+				if (x + z) % 2 == 0:
+					paving.box(Vector3(x + 0.5, 0.025, z + 0.5), Vector3(0.96, 0.01, 0.96))
+		var f := Level.WALL_T / 2.0 + 0.08
+		for p: Array in [[Vector3(r.position.x + f, 2.6, r.get_center().y - 1.5), Vector3(1, 0, 0)],
+				[Vector3(r.end.x - f, 2.6, r.get_center().y + 1.5), Vector3(-1, 0, 0)]]:
+			lamps.box(p[0], Vector3(0.18, 0.32, 0.18))
+		var omni := OmniLight3D.new()
+		omni.name = "CourtLight"
+		omni.light_color = Color(1.0, 0.88, 0.7)
+		omni.light_energy = 1.2
+		omni.omni_range = 7.0
+		omni.shadow_enabled = false
+		omni.position = lvl._m(Vector3(r.get_center().x, 2.8, r.get_center().y))
+		lvl.add_child(omni, true)
+	_emit(lvl, "CourtPaving", paving, Arch.mat(Color(0.78, 0.75, 0.68), 0.9), 0)
+	_emit(lvl, "CourtLamps", lamps, Arch.mat(Color(1.0, 0.9, 0.7), 0.4, 0.0, 1.5), 0)
+	# A planter in Staff Court: cover by the drinks machine.
+	Arch.planter(lvl, Vector3(17.2, 0, -23.0), Vector3(1.4, 0.7, 1.0))
 	var stone := Arch.buf(lvl)
 	for r: Rect2 in [GrandBankRooms.PIGEON_COURT, GrandBankRooms.STAFF_COURT]:
 		var f := Level.WALL_T / 2.0
