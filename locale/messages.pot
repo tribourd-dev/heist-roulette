@@ -7,6 +7,16 @@ msgstr ""
 msgid "\"Hands up!\""
 msgstr ""
 
+#: scripts/levels/job_listings.gd
+#, c-format
+msgid "%d storeys"
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+#, c-format
+msgid "%d ways in"
+msgstr ""
+
 #: scripts/ui/hud.gd
 #, c-format
 msgid "%s  [%s]"
@@ -64,7 +74,7 @@ msgid "((•)) Talking"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
-msgid "(host: hold E for the next job)"
+msgid "(the host picks the job here)"
 msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
@@ -99,6 +109,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
 msgid "A display case alarm went off!"
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+msgid "A gala downstairs, a masterpiece upstairs."
 msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
@@ -148,6 +162,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/armored_truck.gd
 msgid "A hydraulic spreader opens it quietly"
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+msgid "A party on a hill. You're not on the list. The safe is."
 msgstr ""
 
 #: scripts/gameplay/surprises.gd
@@ -485,6 +503,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "CREW WINS"
+msgstr ""
+
+#: scripts/ui/job_picker.gd
+msgid "CURRENT JOB"
 msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
@@ -852,6 +874,11 @@ msgstr ""
 msgid "Difficulty: %s → %s"
 msgstr ""
 
+#: scripts/ui/job_picker.gd
+#, c-format
+msgid "Difficulty: %s. Change it on the sign under the board."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Disable security cameras"
 msgstr ""
@@ -970,6 +997,10 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "EMP"
+msgstr ""
+
+#: scripts/ui/job_picker.gd
+msgid "ESCAPED BEFORE"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -2175,6 +2206,10 @@ msgstr ""
 msgid "Let the watchman see you acting: he goes straight for the phone."
 msgstr ""
 
+#: scripts/levels/job_listings.gd
+msgid "Light loot, loud glass. The cases don't judge."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Lights Out"
 msgstr ""
@@ -2406,6 +2441,10 @@ msgstr ""
 msgid "Money, mostly."
 msgstr ""
 
+#: scripts/ui/job_picker.gd
+msgid "More jobs in the full game."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Mouse sensitivity"
 msgstr ""
@@ -2488,11 +2527,6 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Next customer, please!"
-msgstr ""
-
-#: scripts/gameplay/heist.gd
-#, c-format
-msgid "Next job: %s"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -2656,6 +2690,14 @@ msgstr ""
 msgid "One Mississippi… two Mississippi…"
 msgstr ""
 
+#: scripts/levels/job_listings.gd
+msgid "One storey"
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+msgid "One watchman, one TV, one suspiciously blue drum."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "One, two, f— what comes after two?"
 msgstr ""
@@ -2741,6 +2783,10 @@ msgstr ""
 msgid "PAY PHONE"
 msgstr ""
 
+#: scripts/ui/job_picker.gd
+msgid "PICK THE JOB"
+msgstr ""
+
 #: scripts/gameplay/guard.gd
 msgid "POLICE"
 msgstr ""
@@ -2795,6 +2841,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Photo Finish"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "Pick the job"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -3749,6 +3799,10 @@ msgstr ""
 msgid "The charge is burning through the lock…"
 msgstr ""
 
+#: scripts/levels/job_listings.gd
+msgid "The classic. A big vault and a very nervous teller."
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "The client list"
 msgstr ""
@@ -3775,6 +3829,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+msgid "The crew's practice course. Nobody gets fired here."
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -3843,9 +3901,17 @@ msgstr ""
 msgid "The host hires help here"
 msgstr ""
 
+#: scripts/gameplay/heist.gd
+msgid "The host picks the job"
+msgstr ""
+
 #: scripts/autoload/network.gd
 #, c-format
 msgid "The host turned us away (%s)"
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+msgid "The house always wins. Tonight it's short-staffed."
 msgstr ""
 
 #: scripts/gameplay/progression.gd
@@ -3920,6 +3986,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+msgid "The owner never leaves his yacht. His safe is about to."
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -4102,6 +4172,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "This was meant to be a quiet shift."
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+msgid "Three armoured trucks, one full. Guess wisely."
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -4910,6 +4984,10 @@ msgstr ""
 msgid "on the yard guard"
 msgstr ""
 
+#: scripts/levels/job_listings.gd
+msgid "one way in"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "outside the front door"
 msgstr ""
@@ -5104,6 +5182,14 @@ msgstr ""
 
 #: scripts/ui/hud_declutter.gd
 msgid "{throw} throw"
+msgstr ""
+
+#: scripts/ui/job_picker.gd
+msgid "{ui_accept} or click: take the job   ·   {ui_cancel}: close"
+msgstr ""
+
+#: scripts/ui/job_picker.gd
+msgid "{ui_accept}: take the job   ·   {ui_cancel}: close"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd

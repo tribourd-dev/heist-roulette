@@ -121,6 +121,19 @@ func key(keycode: Key) -> void:
 	inputs.append({"t": _now(), "key": OS.get_keycode_string(keycode)})
 
 
+## A menu action (ui_up, ui_accept, ui_cancel...) pressed and released, straight
+## into the viewport the way a key or pad button reaches the GUI.
+func ui(action: String) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = pressed
+		ev.strength = 1.0 if pressed else 0.0
+		get_viewport().push_input(ev, true)
+		await frames(2)
+	inputs.append({"t": _now(), "ui": action})
+
+
 ## One mouse-wheel notch (down = true), straight into the viewport.
 func wheel(down: bool) -> void:
 	for pressed in [true, false]:
@@ -231,6 +244,12 @@ func click_button(text: String) -> bool:
 	var b := _find_button(get_tree().root, text)
 	if b == null:
 		return false
+	await click_control(b, text)
+	return true
+
+
+## Left-click the centre of `b` (a real mouse event), logged as `label`.
+func click_control(b: Control, label: String) -> void:
 	var at := b.get_global_rect().get_center()  # canvas coordinates, pushed as local below
 	# Hover first, then press and release back to back: in a window the real
 	# mouse can send motion in between and pull the hover off the button.
@@ -251,9 +270,8 @@ func click_button(text: String) -> bool:
 		ev.position = at
 		ev.global_position = at
 		vp.push_input(ev, true)
-	inputs.append({"t": _now(), "click": text})
+	inputs.append({"t": _now(), "click": label})
 	await frames(2)
-	return true
 
 
 func _find_button(n: Node, text: String) -> Button:
