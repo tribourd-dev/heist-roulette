@@ -157,6 +157,38 @@ const EVENTS := {
 	"statue_crashed": {"sound": "truck_doors", "at": "by"},
 	"statue_steadied": {"sound": "tool_pickup", "at": "by"},
 	"statue_secured": {"sound": "job_done", "at": "by"},
+	# The Grand Bank's vault layers and machines (stage 2, #352). Placeholders
+	# from the existing set until their own sounds (docs/ASSET_MANIFEST.md:
+	# buzzer, hoist bell, wheel clank, clock wind and chime); the ones with no
+	# place to sound from are silent for now.
+	"bank_phase": {"sound": "", "at": ""},
+	"clock_wound": {"sound": "hand_truck_roll", "at": "by"},
+	"timelock_opened": {"sound": "", "at": ""},
+	"timelock_shut": {"sound": "", "at": ""},
+	"timelock_forced": {"sound": "door_force", "at": "by"},
+	"terminal_used": {"sound": "keycard_beep", "at": "by"},
+	"door_unlocked": {"sound": "door_unlock", "at": "by"},
+	"door_opened_remotely": {"sound": "", "at": ""},
+	"key_taken": {"sound": "tool_pickup", "at": "by"},
+	"key_frisked": {"sound": "", "at": ""},
+	"mantrap_cycled": {"sound": "keycard_beep", "at": "by"},
+	"mantrap_released": {"sound": "door_unlock", "at": "by"},
+	"mantrap_held": {"sound": "camera_jam", "at": "by"},
+	"mantrap_override": {"sound": "keycard_beep", "at": "by"},
+	"mantrap_squeezed": {"sound": "", "at": ""},
+	"vault_unlocked": {"sound": "safe_open", "at": "by"},
+	"vault_key_turned": {"sound": "door_unlock", "at": "by"},
+	"vault_lock_drilled": {"sound": "drill_breakthrough", "at": "by"},
+	"vault_door_opened": {"sound": "vault_open", "at": "by"},
+	"wheel_solo": {"sound": "", "at": ""},
+	"cage_unlocked": {"sound": "door_unlock", "at": "by"},
+	"bar_through_bars": {"sound": "bag_pickup", "at": "by"},
+	"cart_loaded": {"sound": "bag_secure", "at": "by"},
+	"box_opened": {"sound": "safe_open", "at": "by"},
+	"lift_sent": {"sound": "keycard_beep", "at": "by"},
+	"lift_loaded": {"sound": "bag_secure", "at": "by"},
+	"lift_refused": {"sound": "camera_beep", "at": "by"},
+	"lift_arrived": {"sound": "", "at": ""},
 }
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
 const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}
