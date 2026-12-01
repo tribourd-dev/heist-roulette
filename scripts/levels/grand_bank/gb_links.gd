@@ -48,6 +48,8 @@ static func add_ladder(lvl: Level, l: Dictionary) -> Ladder:
 	if lvl.mirrored:
 		box.position.x = -(box.position.x + box.size.x)
 	lad.box = box
+	var toward: Vector3 = {"n": Vector3(0, 0, -1), "s": Vector3(0, 0, 1), "w": Vector3(-1, 0, 0), "e": Vector3(1, 0, 0)}[l.wall]
+	lad.toward = Vector3(-toward.x, 0, toward.z) if lvl.mirrored else toward
 	lvl.add_child(lad, true)
 	# The rungs: along the wall side, from the bottom floor to the top floor.
 	var along_x: bool = l.wall in ["n", "s"]

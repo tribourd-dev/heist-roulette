@@ -27,8 +27,9 @@ const ESCAPE_LOW := {"low": Vector3(31, 0, -9.5), "high": Vector3(31, 3.7, -15.5
 const ESCAPE_HIGH := {"low": Vector3(31, 3.7, -22.5), "high": Vector3(31, 7.4, -28.5)}
 const ESCAPE_MID := Rect2(28.15, -22.5, 4.35, 7)  # at 3.7
 const ESCAPE_TOP := Rect2(28.15, -30.5, 4.35, 2)  # at 7.4
-## Neighbouring buildings: blank walls two storeys high on the lanes' far sides.
-const NEIGHBOURS := [Rect2(-34.3, -54.3, 0.3, 54.3), Rect2(36, -54.3, 0.3, 54.3), Rect2(-34.3, -54.3, 70.6, 0.3)]
+## Neighbouring buildings: blank walls two storeys high on the lanes' far sides,
+## running on across the street to the ground's south edge, so the map is closed.
+const NEIGHBOURS := [Rect2(-34.3, -54.3, 0.3, 74.3), Rect2(36, -54.3, 0.3, 74.3), Rect2(-34.3, -54.3, 70.6, 0.3)]
 
 
 static func build(lvl: Level) -> void:

@@ -80,6 +80,53 @@ func test_shut_gates_block_their_way_in() -> void:
 	await _free(lvl)
 
 
+## The doors in the street front that anyone may use (spec: public).
+const PUBLIC_DOORS: Array[Vector2] = [Vector2(0, 0), Vector2(-6.5, 0), Vector2(6.5, 0), Vector2(-22, 0), Vector2(-14, 0), Vector2(20, 0)]
+
+
+func test_every_door_to_the_outside_is_public_or_gated() -> void:
+	# A door in the outer walls (street side, lanes, terraces) with no gate would
+	# be a 13th way in that skips every gate: the QA review of stage 1 found three.
+	var lvl := _build(0)
+	var gates: Array[Vector3] = []
+	for o in lvl.obstacles.values():
+		gates.append(lvl._m((o as Node3D).global_position))
+	var bad := PackedStringArray()
+	for d: Array in GrandBankRooms.DOORS:
+		var k := int(d[0])
+		var opts := GrandBankRooms.door_options(d)
+		if opts.get("link", false) or opts.has("sill"):
+			continue  # a ladder's or a stair's top; a window you can only drop out of
+		var n := Vector2(0, 0.6) if d[4] == "x" else Vector2(0.6, 0)
+		var outside := false
+		for s in [-1.0, 1.0]:
+			var code := GrandBankRooms.room_at(k, float(d[1]) + n.x * s, float(d[2]) + n.y * s)
+			if code == "OUT" or code == "TER":
+				outside = true
+		var at := Vector2(d[1], d[2])
+		if not outside or (k == 0 and at in PUBLIC_DOORS):
+			continue
+		var gated := gates.any(func(g: Vector3) -> bool: return Vector2(g.x, g.z).distance_to(at) < 0.6 and absf(g.y - Storey.y(k) - 1.2) < 1.3)
+		if not gated:
+			bad.append(str(d))
+	assert_eq(bad.size(), 0, "outside doors with no gate: %s" % ", ".join(bad))
+	await _free(lvl)
+
+
+func test_climbs_are_on_real_ladders() -> void:
+	# A "climb" leg must be up or down a climb volume, on both mirror images.
+	for s in [0, 1]:
+		var lvl := _build(s)
+		for a in lvl.approaches():
+			for i in range(1, a.path.size()):
+				var p0 := ApproachCheck.point_of(a.path[i - 1])
+				var p1 := ApproachCheck.point_of(a.path[i])
+				if ApproachCheck.is_climb(a.path[i]) and absf(p1.y - p0.y) > 1.0:
+					assert_not_null(Ladder.at(lvl._m(p0)), "seed %d %s: a ladder at the climb's start %s" % [s, a.id, p0])
+					assert_not_null(Ladder.at(lvl._m(p1)), "seed %d %s: a ladder at the climb's end %s" % [s, a.id, p1])
+		await _free(lvl)
+
+
 func test_gates_and_shortcuts_are_built() -> void:
 	var lvl := _build(1)
 	for id in ["escape_door", "president_door", "booth_door", "lift_door_0", "lift_door_1", "lift_door_2", "lmr_hatch",
@@ -94,9 +141,11 @@ func test_gates_and_shortcuts_are_built() -> void:
 # --- Ladders and push-bar doors ---------------------------------------------------------
 
 func test_ladder_rules() -> void:
-	assert_true(Ladder.climbing(false, Vector2.ZERO), "in the air on a ladder you hang on")
-	assert_false(Ladder.climbing(true, Vector2(0, 1)), "at its foot, backing away walks")
-	assert_true(Ladder.climbing(true, Vector2(0, -1)), "at its foot, forward climbs")
+	assert_true(Ladder.climbing(false, Vector2.ZERO, 0.0), "in the air on a ladder you hang on")
+	assert_false(Ladder.climbing(true, Vector2(0, 1), 1.0), "at its foot, backing away walks")
+	assert_true(Ladder.climbing(true, Vector2(0, -1), 1.0), "at its foot, forward climbs, facing the rungs")
+	assert_false(Ladder.climbing(true, Vector2(0, -1), 0.0), "walking past it (side on) doesn't lift you")
+	assert_false(Ladder.climbing(true, Vector2(0, -1), -1.0), "nor does walking away from it")
 	assert_eq(Ladder.climb_speed(Vector2(0, -1)), Ladder.CLIMB_SPEED, "forward is up")
 	assert_eq(Ladder.climb_speed(Vector2(0, 1)), -Ladder.CLIMB_SPEED, "back is down")
 	assert_eq(Ladder.climb_speed(Vector2.ZERO), 0.0, "no input: you stay put")

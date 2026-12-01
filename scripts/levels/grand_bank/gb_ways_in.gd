@@ -50,6 +50,23 @@ static func build(lvl: Level) -> void:
 	_gate(lvl, ChainedGate.new(), "stair_a_chain", "StairAChain", Vector3(A_W, B1 + g, -35.95), "x", 1.75)
 	_gate(lvl, ChainedGate.new(), "kiosk_gate", "KioskGate", Vector3(-21, g, 1.95), "x", 2.0)
 	_gate(lvl, ChainedGate.new(), "tunnel_grille", "TunnelGrille", Vector3(-20, B2 + g, -42), "z", 1.8)
+	# The other doors to the outside that the spec locks: the terraces' glass
+	# doors (the glass cutter, or a smash), the back lane's staff door (a key
+	# card; a push-bar inside), the safe-deposit hall's staff door (keyed). Every
+	# door in the outer walls is public or has a gate (test_grand_bank_routes).
+	for t: Array in [["terrace_door_board", Vector3(-20, TWO + g, -12)], ["terrace_door_dining", Vector3(-20, TWO + g, -34)],
+			["terrace_door_vp", Vector3(20, TWO + g, -34)]]:
+		lvl._add_scripted_obstacle(Skylight.new(), t[0], "TerraceDoor", t[1], Vector3(0.12, 2.4, 1.8), Color(0.6, 0.8, 0.95, 0.55))
+	_push(lvl, "back_door", "BackLaneDoor", Vector3(0, g, -48), "x", Vector3(0, 0, 1), true)
+	_push(lvl, "deposit_staff_door", "DepositStaffDoor", Vector3(14, B1 + g, -24), "x", Vector3(0, 0, -1), true)
+	# Shafts nobody should fall down by accident: the laundry chute's hatches
+	# (in the janitor's closet and the executive washroom) and the hoist's doors
+	# (its platform is stage 2's; with hands full the rungs won't hold you).
+	for k in [1, 2]:
+		lvl._add_scripted_obstacle(Hatch.new(), "chute_hatch_%d" % k, "ChuteHatch%d" % k, Vector3(-7, Storey.y(k) - 0.05, -39),
+			Vector3(2, 0.1, 2), C_DOOR)
+	_gate(lvl, ChainedGate.new(), "hoist_gate", "HoistGate", Vector3(18, g, -39), "z", 1.8)
+	_gate(lvl, ChainedGate.new(), "hoist_gate_b1", "HoistGateB1", Vector3(18, B1 + g, -39), "z", 1.8)
 	# Shortcuts that open from the inside (spec: "a shortcut back").
 	_push(lvl, "escape_door", "EscapeDoor", Vector3(28, ONE + g, -18), "z", Vector3(-1, 0, 0), false)
 	_push(lvl, "president_door", "PresidentStairDoor", Vector3(22, ONE + g, -10.5), "z", Vector3(-1, 0, 0), false)
@@ -168,7 +185,7 @@ static func approaches() -> Array[Dictionary]:
 	var scaffold := _p(_scaffold_up(), [Vector3(-24, TWO, -14.5), [Vector3(-24, TWO, -12), "drop"], [Vector3(-24, ONE, -12), "drop"],
 		Vector3(-14, ONE, -22), Vector3(-14, ONE, -26), Vector3(-14, ONE, -34), Vector3(-11.3, ONE, -34)])
 	scaffold.append_array(_via_stair_a(1))
-	var roof := _p(_scaffold_up(), [Vector3(-21.2, TWO, -26), Vector3(-21.2, TWO, -24), [Vector3(-21.2, ROOF + 0.1, -24), "climb"],
+	var roof := _p(_scaffold_up(), [Vector3(-20.8, TWO, -26), Vector3(-20.8, TWO, -24), [Vector3(-20.8, ROOF + 0.1, -24), "climb"],
 		[Vector3(-18.5, ROOF, -24), "climb"], Vector3(-6.5, ROOF, -30), Vector3(-6.5, ROOF, -33.8), Vector3(-9.2, ROOF, -34.2)])
 	roof.append_array(stair_down(A_W, A_E, 3, -2))
 	roof.append_array([Vector3(-10.5, B2, -34), Vector3(-13.5, B2, -34)])
@@ -182,7 +199,7 @@ static func approaches() -> Array[Dictionary]:
 		{"id": "mail", "name": "The mail door", "kind": "quiet", "enters": 0, "gates": ["mail_door"], "path": mail},
 		{"id": "kitchen", "name": "The kitchen door", "kind": "quiet", "enters": 0, "gates": ["kitchen_door"], "path": kitchen},
 		{"id": "staff", "name": "The staff entrance", "kind": "social", "enters": 0, "gates": ["staff_door"], "path": staff},
-		{"id": "bay", "name": "The armoured-car bay", "kind": "loud", "enters": 0, "gates": ["roller_door"], "path": bay},
+		{"id": "bay", "name": "The armoured-car bay", "kind": "loud", "enters": 0, "gates": ["roller_door", "hoist_gate"], "path": bay},
 		{"id": "dock", "name": "The loading dock", "kind": "quiet", "enters": 0, "gates": ["dock_door"], "path": dock},
 		{"id": "escape", "name": "The fire escape", "kind": "quiet", "enters": 1, "gates": ["escape_flight", "escape_window"], "path": escape},
 		{"id": "scaffold", "name": "Scaffolding to the terrace", "kind": "quiet", "enters": 2, "gates": ["skylight_trd"], "path": scaffold},

@@ -270,7 +270,7 @@ const DOORS := [
 	[-2, -20.0, -42.0, 1.8, "z"], [-2, -20.0, -14.0, 1.8, "z"],
 	[-2, 5.0, -36.0, 1.1, "x", {"vent": true}], [-2, 5.0, -32.0, 1.1, "x", {"vent": true}],  # the cart hatch's crawl
 	[-2, -8.0, -46.0, 1.8, "z"], [-2, -12.0, -46.0, 1.8, "z"], [-2, 8.0, -44.0, 1.8, "z"], [-2, 12.0, -44.0, 1.8, "z"],  # +
-	[-2, 16.0, -37.0, 1.8, "z"], [-2, 16.0, -39.0, 1.8, "z"],  # + the plant room; the hoist's foot
+	[-2, 16.0, -39.0, 1.8, "z"],  # + the hoist's foot (no door from the plant room: it would go round the time-lock gate)
 ]
 
 
@@ -341,7 +341,7 @@ const OPENINGS := [
 	[0, Rect2(-24, -11, 2, 2), "", false],  # the cafe stockroom's trapdoor (a hatch shuts it)
 	# 1
 	[1, Rect2(-3, -40, 2, 2), "", false], [1, Rect2(-8, -40, 2, 2), "", false],  # the lift; the chute's hatch in the closet
-	[1, Rect2(-24, -44, 2, 2), "", false],  # the renovation hole into the canteen
+	[1, Rect2(-26, -47, 2, 2), "", false],  # the renovation hole into the canteen (clear of the skylight above)
 	# 2
 	[2, Rect2(-3, -40, 2, 2), "", false], [2, Rect2(-8, -40, 2, 2), "", false],  # the lift; the chute's top in the washroom
 	[2, Rect2(1, -24, 6, 3), "sw", false],  # the gallery stair
@@ -416,9 +416,10 @@ const LINKS := [
 	{"id": "skylight_ctl", "kind": "drop", "a": [2, 24, -18], "b": [1, 24, -18], "way": "down"},
 	{"id": "skylight_ren", "kind": "drop", "a": [2, -24, -42], "b": [1, -24, -42], "way": "down"},
 	{"id": "dome_hatch", "kind": "drop", "a": [3, 0, -2], "b": [2, 0, -11], "way": "down"},
-	{"id": "reno_hole", "kind": "drop", "a": [1, -23, -43], "b": [0, -23, -43], "way": "down"},
+	{"id": "reno_hole", "kind": "drop", "a": [1, -25, -46], "b": [0, -25, -46], "way": "down"},
 	{"id": "scaffolding", "kind": "stair", "a": [0, -31, -30], "b": [2, -26, -35], "way": "both"},
-	{"id": "fire_escape", "kind": "stair", "a": [0, 32, -8], "b": [2, 26, -29.5], "way": "both"},
+	{"id": "fire_escape_low", "kind": "stair", "a": [1, 30, -19], "b": [0, 32, -8], "way": "down"},  # up only once lowered from above
+	{"id": "fire_escape_high", "kind": "stair", "a": [1, 30, -19], "b": [2, 26, -29.5], "way": "both"},
 ]
 
 ## The vault, the van and the measuring points (the walk run).

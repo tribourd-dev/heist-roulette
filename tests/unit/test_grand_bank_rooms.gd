@@ -195,7 +195,10 @@ func _graph() -> Dictionary:
 		var into_air := false
 		for s in [-1.0, 1.0]:
 			var code := R.room_at(k, float(d[1]) + n.x * s, float(d[2]) + n.y * s)
-			sides.append("OUT" if code == "OUT" else "%d:%s" % [k, code])
+			# Outdoors above the street is a landing of the fire escape, except
+			# under a window you drop out of (to the street).
+			var out := "OUT" if k == 0 or o.has("sill") else "%d:OUT" % k
+			sides.append(out if code == "OUT" else "%d:%s" % [k, code])
 			for r in R.rooms_on(k):
 				if r.code == code and r.kind == R.VOID:
 					into_air = true  # a gap in the atrium's railing: the stairs and drops are links
@@ -208,6 +211,8 @@ func _graph() -> Dictionary:
 			if from == "" or a == "%d:%s" % [k, from]:
 				add.call(a, b)
 	for l: Dictionary in R.LINKS:
+		if l.kind == "bags":
+			continue  # the dumbwaiter and the mail chute carry loot, not people
 		var a := _node(l.a)
 		var b := _node(l.b)
 		add.call(a, b)
@@ -225,8 +230,11 @@ func _graph() -> Dictionary:
 
 
 func _node(p: Array) -> String:
-	var code := R.room_at(int(p[0]), float(p[1]), float(p[2]))
-	return "OUT" if code == "OUT" else "%d:%s" % [int(p[0]), code]
+	var k := int(p[0])
+	var code := R.room_at(k, float(p[1]), float(p[2]))
+	if code == "OUT":
+		return "OUT" if k == 0 else "%d:OUT" % k
+	return "%d:%s" % [k, code]
 
 
 func _reach(g: Dictionary, from: String) -> Dictionary:
@@ -275,6 +283,8 @@ func test_each_storey_joins_the_next_in_four_places() -> void:
 	for k in range(R.LOWEST, R.HIGHEST):
 		var n := 0
 		for l: Dictionary in R.LINKS:
+			if l.kind == "bags":
+				continue
 			var ka := int(l.a[0])
 			var kb := int(l.b[0])
 			if mini(ka, kb) <= k and k < maxi(ka, kb):

@@ -801,8 +801,8 @@ func _physics_process(delta: float) -> void:
 
 	# Ladders (Grand Bank, #351): in a climb volume with no loot in hand (a tool
 	# rides in a pocket), forward climbs and back goes down; no falling.
-	var on_ladder: bool = free and not (holding and _heist.carried_tool(id) == "") \
-		and Ladder.at(global_position) != null and Ladder.climbing(is_on_floor(), input)
+	var ladder: Ladder = Ladder.at(global_position) if free and not (holding and _heist.carried_tool(id) == "") else null
+	var on_ladder: bool = ladder != null and Ladder.climbing(is_on_floor(), input, (-transform.basis.z).dot(ladder.toward))
 	if on_ladder:
 		velocity.x *= Ladder.horizontal_scale(input)
 		velocity.z *= Ladder.horizontal_scale(input)

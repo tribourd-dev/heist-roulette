@@ -17,6 +17,9 @@ const BACK_DRIFT := 0.0
 
 ## The volume in level space (mirrored already).
 var box := AABB()
+## Unit vector towards the rungs (level space, mirrored already): you start
+## climbing only facing them.
+var toward := Vector3(0, 0, -1)
 
 static var _all: Array[Ladder] = []
 
@@ -39,10 +42,15 @@ static func at(feet: Vector3) -> Ladder:
 
 
 ## Is the player climbing rather than walking? In the air in a volume they hang
-## on; standing at its foot they climb only while pushing forward (so they can
-## walk or jump away). Pure.
-static func climbing(on_floor: bool, input: Vector2) -> bool:
-	return not on_floor or input.y < -0.1
+## on; standing at its foot they climb only while pushing forward and facing
+## the rungs (`facing`: their look direction dotted with `toward`), so walking
+## past a ladder, or away from it, is just walking. Pure.
+static func climbing(on_floor: bool, input: Vector2, facing: float) -> bool:
+	return not on_floor or (input.y < -0.1 and facing > FACING_MIN)
+
+
+## How squarely you must face the rungs to start climbing (cos of about 60°).
+const FACING_MIN := 0.5
 
 
 ## Vertical speed on the ladder for move input `input` (y < 0 is forward). Pure.
