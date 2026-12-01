@@ -143,8 +143,10 @@ static func pin_point(i: int) -> float:
 ## = E pressed this frame. Returns the new state plus `gauge` ({} or
 ## {needle, lo, hi}) and `done` (the lock is picked). `easy`: Easier timing.
 ## Also runs the panel's handshakes and the tapes' eject (#279).
+## `paused` (#379, a guard warning nearby): the hold doesn't advance, but a
+## pin's needle keeps sweeping (a frozen needle would make the gold free).
 static func pick_step(s: Dictionary, down: bool, pressed: bool, delta: float, time: float,
-		pins: int, target: String, layout_seed := 0, easy := false) -> Dictionary:
+		pins: int, target: String, layout_seed := 0, easy := false, paused := false) -> Dictionary:
 	var hold: float = s.get("hold", 0.0)
 	var pins_set: int = s.get("pins_set", 0)
 	var reached: bool = s.get("reached", false)
@@ -169,7 +171,7 @@ static func pick_step(s: Dictionary, down: bool, pressed: bool, delta: float, ti
 			out.pin_t = -1.0
 		return out
 	if down:
-		out.hold = hold + delta
+		out.hold = hold + (0.0 if paused else delta)
 	elif not reached:
 		out.hold = 0.0  # let go before the first pin: start over, like any hold
 		out.pins_set = 0
