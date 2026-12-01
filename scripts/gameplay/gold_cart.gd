@@ -181,7 +181,7 @@ func join(peer: int) -> bool:
 
 
 ## Host: the helper lets go (G, caught, too far apart).
-func release_helper(peer: int, why := "let go") -> void:
+func release_helper(peer: int, why := "let go") -> void:  # i18n-ignore (log)
 	if helper == 0 or peer != helper:
 		return
 	print("[cart] %d %s" % [peer, why])
@@ -202,7 +202,7 @@ func host_step(delta: float) -> void:
 	lurch_left = maxf(0.0, lurch_left - delta)
 	if carried_by == 0:
 		if helper != 0:
-			release_helper(helper, "let go (parked)")
+			release_helper(helper, "let go (parked)")  # i18n-ignore (log)
 		return
 	var c: Node3D = heist.get_player(carried_by)
 	if c == null:
@@ -215,11 +215,11 @@ func host_step(delta: float) -> void:
 		return
 	var h: Node3D = heist.get_player(helper)
 	if h == null or not heist.can_act(helper):
-		release_helper(helper, "let go (can't hold on)")
+		release_helper(helper, "let go (can't hold on)")  # i18n-ignore (log)
 		return
 	var d := Vector2(c.global_position.x - h.global_position.x, c.global_position.z - h.global_position.z).length()
 	if breaks(d):
-		release_helper(helper, "lost their grip")
+		release_helper(helper, "lost their grip")  # i18n-ignore (log)
 	elif lurches(d) and lurch_left <= 0.0:
 		lurch_left = LURCH_TIME
 		print("[cart] it lurched (%.1f m apart)" % d)
