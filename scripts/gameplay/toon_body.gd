@@ -35,6 +35,7 @@ var _t := 0.0
 var _punch_t := -1.0  # seconds into a local punch swing; < 0 = none
 var _punch_right := true
 var _pose := "idle"
+var _look: Array = []  # the last set_look() arguments
 
 
 # --- Pure: which pose, and where the parts go ----------------------------------------
@@ -275,12 +276,22 @@ func _build() -> void:
 		var shoe_mi := _mesh(foot, "Shoe", shoe, dark)
 		shoe_mi.rotation.x = PI / 2.0
 	built = true
+	if not _look.is_empty():
+		set_look(_look[0], _look[1], _look[2])
 	apply_state({}, 1.0)
 
 
 ## A part's node (the meshes move with it), or null when nothing is built.
 func part(n: String) -> Node3D:
 	return _parts.get(n)
+
+
+func body_color() -> Color:
+	return _body_mat.albedo_color if _body_mat else Color.BLACK
+
+
+func belt_color() -> Color:
+	return _belt_mat.albedo_color if _belt_mat else Color.BLACK
 
 
 func eyes_visible() -> bool:
@@ -296,8 +307,9 @@ func mask_node() -> MeshInstance3D:
 ## Outfit (color, metal, glow), the player's own colour on the belt, and the
 ## locker mask look ({} = the plain black box).
 func set_look(outfit: Dictionary, player_color: Color, mask_look: Dictionary) -> void:
+	_look = [outfit, player_color, mask_look]
 	if not built:
-		return
+		return  # applied when the body is built
 	_body_mat.albedo_color = outfit.get("color", Color(0.2, 0.2, 0.22))
 	_body_mat.metallic = outfit.get("metal", 0.0)
 	_body_mat.emission_enabled = outfit.get("glow", 0.0) > 0.0

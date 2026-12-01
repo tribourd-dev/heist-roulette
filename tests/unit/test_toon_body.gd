@@ -116,3 +116,12 @@ func test_headless_builds_no_meshes() -> void:
 	assert_false(b.built)
 	b.apply_state({"speed": 2.0}, 0.016)  # no crash without meshes
 	assert_eq(ToonBody.pose_for({"speed": 2.0}), "walk")
+
+
+func test_a_look_set_before_building_applies_once_built() -> void:
+	var b := ToonBody.new()
+	b.force_build = true
+	b.set_look({"color": Color.RED}, Color.BLUE, {})
+	add_child_autofree(b)
+	assert_eq(b.body_color(), Color.RED)
+	assert_eq(b.belt_color(), Color.BLUE)

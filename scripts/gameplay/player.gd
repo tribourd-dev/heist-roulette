@@ -165,7 +165,7 @@ func _ready() -> void:
 		crouching = Network.dev_crouch
 	else:
 		_camera.current = false
-		CrewBody.attach(self)  # the character others see (#68)
+		ToonCrew.attach(self)  # the cartoon character others see (#332)
 
 
 var _trim: MeshInstance3D
@@ -422,7 +422,30 @@ func body_state() -> Dictionary:
 		"masked": _heist == null or not _heist.is_unmasked(id),
 		"outfit_look": outfit.look if not outfit.is_empty() else {"color": Color(0.2, 0.2, 0.22)},
 		"mask_look": mask.look if not mask.is_empty() else {},
+		# The cartoon body's poses (#332).
+		"holding": str(_heist.carried_tool(id)) if _heist != null and _heist.has_method("carried_tool") else "",
+		"dragged": _is_dragged(id),
+		"staggered": _punch_state("is_staggered", id),
+		"knocked_out": _punch_state("is_knocked_out", id),
+		"airborne": not is_on_floor(),
+		"escaped": _heist != null and "escaped_ids" in _heist and id in _heist.escaped_ids,
+		"punching": _punching_left > 0.0,
 	}
+
+
+## Seconds left of our own punch swing (#332), for body_state().
+var _punching_left := 0.0
+
+
+func _is_dragged(id: int) -> bool:
+	var h = _heist.get_hostages() if _heist != null and _heist.has_method("get_hostages") else null
+	return h != null and h.drags.values().has("player:%d" % id)
+
+
+## Punches (#332) asked about `id`: false while there's no Punches node.
+func _punch_state(method: String, id: int) -> bool:
+	var pn = _heist.get_punches() if _heist != null and _heist.has_method("get_punches") else null
+	return pn != null and pn.call(method, id)
 
 
 func _is_tied(id: int) -> bool:
