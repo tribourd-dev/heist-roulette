@@ -707,7 +707,13 @@ The brief asked for "at most 70 % axis-aligned" against this addendum's 79.4 %. 
 7. **The president's desk and safe moved south of Staff Court** (16, -14.5) and (19.4, -16.5); the signet stamp and the vault key's stand-in moved with the desk. **The armoury's key cabinet** moved to the notch's wall (21.6, 1, -37), in the swapped armoury.
 8. **The janitor's vent moved 1 m east** to (-13, -24): at x -14 it straddled Pigeon Court's corner.
 9. **The massing is one mesh per material** (the domes, the drum, the humps, the screen wall's arches and cornice, the lanterns' caps), and every column is one MultiMesh: 21 columns, 13 colliders. Only the stone and the domes cast shadows.
-10. **The storey cull now hides the shell's own batches** (`GBStoreyCull.sees_shell`): from the street or upstairs no basement wall or slab is drawn, from a basement nothing above the ground floor. That is what keeps the street under 1,100 draw calls.
+10. **The storey cull now hides the shell's own batches** (`GBStoreyCull.sees_shell`): from upstairs no basement wall or slab is drawn, from the ground floor not the vault level, from a basement nothing above the first floor's slab. The street's own slab counts as the ground floor's. That is what keeps the street under 1,100 draw calls.
+11. **Ladders, not drops, from the terraces onto the courts' balconies** (`PigeonLadder`, `StaffLadder`, both ways): a jump over a low rail carried a player past a 2 m balcony and 7.4 m down into the court (the QA pass simulated it).
+12. **Staff Court's ground-floor doors are gated** (`staff_court_door`, a card door with a push-bar on the lobby's side; `staff_court_bay`, lockpicks): with the ladder, the court was otherwise a 13th way in past every gate. Pigeon Court's open door leads only into the public loans hall, and the mail room's back door is locked.
+13. **The pavilion window's sill is 0.5 m** (a jump didn't clear 0.9 m).
+14. **Parapets beside the humps are raised to 2.1 m** (`PARAPET_STEPS`), and the boardroom's hump runs z -15..-7: a jump from a crown cleared a 1.25 m parapet.
+15. **On storey 2 the angled parapet keeps the rooms' full-height walls** inside it, and the vice-presidents' north-east corner (x 18..20, z -44..-40) is terrace, so the ring passes the angled corner. The ring is closed except at the pavilion, where it goes through the gallery's glass doors.
+16. **The front is windowless:** blind arches, niches and balustrades; the light comes from the roof (lit lanterns, lit lunettes in the drum, a spot and one omni light in the rotunda, a small light in each court: none casts shadows). The colonnade has five columns (130°..190°), sweeping on into the alley; the attic over the portico steps back with short columns and niches.
 
 ### Not built in 2b
 
@@ -715,3 +721,4 @@ The brief asked for "at most 70 % axis-aligned" against this addendum's 79.4 %. 
 - **The yard's truck, hand cart, pallets and dumpster**, and the armoury's window in the notch.
 - **The Clink's cell** inside the Clink (stage 3's jail).
 - **The bank's name on the pavilion's frieze**: lettering is in `docs/ASSET_MANIFEST.md`.
+- **Wider courts.** At 6 × 6 m and 11 m deep the courts read as light wells from inside, not courtyards. Widening one to about 9 m doesn't fit without re-planning stage 2: Staff Court grows into the car bay, the Clink, the vice-presidents' offices and the east terrace ladder; Pigeon Court into the west corridor (the kitchen and mail routes) or the west terrace walk (the scaffold and signet routes). Recommended for stage 3: widen Staff Court north into the bay and move the Clink with it.
