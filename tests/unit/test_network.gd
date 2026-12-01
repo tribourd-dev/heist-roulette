@@ -202,6 +202,14 @@ func test_parse_route_run_implies_start_heist() -> void:
 	assert_false(Network.parse_dev_args(PackedStringArray([])).route_run)
 
 
+func test_parse_walk_run() -> void:
+	var a := Network.parse_dev_args(PackedStringArray(["--dev-walk-run", "--level=grand_bank"]))
+	assert_true(a.walk_run)
+	assert_eq(a.level, "grand_bank")
+	assert_false(a.start_heist, "it measures the shell in staging")
+	assert_false(Network.parse_dev_args(PackedStringArray([])).walk_run)
+
+
 func test_parse_one_more_thing_is_the_bank_on_layout_0_without_a_saboteur() -> void:
 	var a := Network.parse_dev_args(PackedStringArray(["--host", "--one-more-thing"]))
 	assert_true(a.one_more_thing)

@@ -1296,9 +1296,10 @@ static func batchable(level: Level, mi: MeshInstance3D) -> bool:
 
 ## Merges every batchable mesh (batchable()) into one ArrayMesh per material,
 ## shadow setting and BATCH_CELL cell, then frees the originals. Colliders, the
-## navmesh and every interactive or moving thing are untouched. Returns
-## {"merged": meshes merged, "batches": meshes made}.
-static func batch_static(level: Level, cell := BATCH_CELL) -> Dictionary:
+## navmesh and every interactive or moving thing are untouched. `by_storey`: a
+## batch never spans storeys (the Grand Bank: a storey can be hidden or culled
+## on its own). Returns {"merged": meshes merged, "batches": meshes made}.
+static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false) -> Dictionary:
 	var groups := {}
 	var merged: Array[MeshInstance3D] = []
 	for mi: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
@@ -1311,6 +1312,8 @@ static func batch_static(level: Level, cell := BATCH_CELL) -> Dictionary:
 		for s in mi.mesh.get_surface_count():
 			var m := mi.get_active_material(s)
 			var key := "%d|%d|%d|%d" % [m.get_instance_id(), mi.cast_shadow, floori(c.x / cell), floori(c.z / cell)]
+			if by_storey:
+				key += "|%d" % Storey.of((xf * mi.mesh.get_aabb()).position.y + 0.3)
 			if not groups.has(key):
 				groups[key] = {"mat": m, "shadow": mi.cast_shadow, "v": PackedVector3Array(), "n": PackedVector3Array(), "i": PackedInt32Array()}
 			var g: Dictionary = groups[key]
