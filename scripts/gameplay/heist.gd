@@ -2086,6 +2086,11 @@ func _build_shared() -> void:
 	talk.name = "NpcTalk"
 	talk.heist = self
 	add_child(talk)
+	# Talking to NPCs in free text or by voice (#383): the network contract.
+	var talk_net := TalkNet.new()
+	talk_net.name = "TalkNet"
+	talk_net.heist = self
+	add_child(talk_net)
 	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
 	_footsteps = Footsteps.new()
 	_footsteps.name = "Footsteps"
