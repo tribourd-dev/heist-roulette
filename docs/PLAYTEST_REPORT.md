@@ -129,5 +129,6 @@ Both need people.
   - completion and abandonment;
   - favourite and most frustrating mechanic;
   - "would you play another round right now?";
+  - "Could you tell who was nervous or bold before reading them?" (temperament tells, #276; ask before they've used the read prompt);
   - one memorable story from each player.
 - **Record:** `--log` output and the heist log; screen capture if consented.

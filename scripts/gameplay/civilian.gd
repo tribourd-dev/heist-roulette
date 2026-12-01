@@ -48,6 +48,11 @@ const SNEAK_DELAY := 12.0
 ##            cower (guards within SCREAM_RADIUS come to look) instead of reporting.
 ##   bold:    the meter fills faster and they run to report faster.
 ##   nosy:    walks over to look at loud noises (NOSY_MIN_RADIUS and up).
+## Tells (#276), so a casing crew can read them without the prompt: calm sip
+## coffee or just stand; nervous shake their heads, hug themselves and glance
+## over their shoulders; bold lean on things and stride; nosy peer at things
+## and turn to watch an unmasked crew member nearby. Glances and looks turn the
+## body model only (look_yaw), not their facing: what they see is unchanged.
 const TEMPERAMENTS: Array[String] = ["calm", "nervous", "bold", "nosy"]
 const SCREAM_RADIUS := 9.0
 const NOSY_MIN_RADIUS := 5.0  # a walk (3 m) isn't interesting; a sprint (9 m) or a door is
@@ -56,6 +61,24 @@ const NOSY_LOOK_TIME := 5.0
 const SCREAM_RECOVER := 9.0
 const SCREAM_ALARM_TEXT := "A screaming customer alerted a guard!"
 const WATCH_RANGE := 4.0
+## Temperament tells (#276): what a casing crew can see without the read prompt.
+## Each temperament's idle poses (ACTIVITIES) and behaviour (BEHAVIOUR_TELLS)
+## are its own; no two share one (tells()).
+const BEHAVIOUR_TELLS := {
+	"calm": [],
+	"nervous": ["glances"],  # looks over a shoulder every few seconds while standing
+	"bold": ["brisk_walk"],  # walks BOLD_WALK times as fast between stops
+	"nosy": ["watches_crew"],  # turns to watch the nearest unmasked crew member
+}
+const BOLD_WALK := 1.25
+const GLANCE_EVERY := Vector2(2.0, 3.5)  # nervous: seconds between glances
+const GLANCE_TIME := 0.7
+const GLANCE_ANGLE := 1.1  # radians over the shoulder, either way
+const NOSY_WATCH_RANGE := 7.0
+const NOSY_WATCH_EVERY := Vector2(3.0, 5.0)  # nosy: seconds between looks
+const NOSY_WATCH_TIME := 2.0
+const LOOK_LIMIT := 1.6  # radians: the body turns at most this far for a look
+const LOOK_EASE := 9.0
 
 var heist: Node
 ## Points to wander between (the spawn point is home and the first stop).
@@ -121,15 +144,23 @@ var chat_left := 0.0
 var _chat_face := Vector3.ZERO
 ## Idle activities by temperament (NpcBody poses; "" = just stand). The phone
 ## isn't one: on a phone always means calling the police.
+## Disjoint since #276: a pose names the temperament.
 const ACTIVITIES := {
-	"calm": ["", "arms_folded", "coffee"],
+	"calm": ["", "coffee"],
 	"nervous": ["no", "arms_folded"],
-	"bold": ["lean", "arms_folded"],
-	"nosy": ["", "interact"],
+	"bold": ["lean"],
+	"nosy": ["interact"],
 }
 var _curious_point = null  # host: a noise a nosy civilian is going to look at
 var _curious_left := 0.0
 var _scream_left := 0.0  # host: cowering after a scream (no alarm), then back to IDLE
+var _look_wait := 0.0  # host: seconds to the next glance or look (#276)
+var _look_left := 0.0  # host: seconds left of the current one
+var _look_yaw := 0.0  # host: the current glance's turn (radians)
+var _look_goal := 0.0  # host: where a tell wants look_yaw this frame (0 = straight)
+## Synced (#276): the body model's turn from their facing, for the nervous
+## glance and the nosy look. Visual only: sight uses the civilian's facing.
+var look_yaw := 0.0
 
 
 func _ready() -> void:
@@ -179,7 +210,7 @@ func _ready() -> void:
 	net_position = position
 	_pick_temperament()
 	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness", ".:surrendered",
-		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored"])
+		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored", ".:look_yaw"])
 	sync.synchronized.connect(func() -> void:
 		if not multiplayer.is_server():
 			_interp.push(Time.get_ticks_msec() + Network.dev_net_delay_ms, net_position, net_yaw))
@@ -210,6 +241,11 @@ func reset() -> void:
 	_scream_left = 0.0
 	activity = ""
 	chat_left = 0.0
+	_look_wait = 0.0
+	_look_left = 0.0
+	_look_yaw = 0.0
+	_look_goal = 0.0
+	look_yaw = 0.0
 	_pick_temperament()
 
 
@@ -406,6 +442,7 @@ func _physics_process(delta: float) -> void:
 
 ## One host tick, given who (if anyone) they can see acting right now.
 func _think(delta: float, seen: int) -> void:
+	_ease_look(delta)  # last frame's tell goal (#276)
 	if cstate == CState.RELEASED:
 		return
 	if chat_left > 0.0 and cstate != CState.IDLE:
@@ -482,6 +519,92 @@ func _think(delta: float, seen: int) -> void:
 					cstate = CState.IDLE
 
 
+## Every tell of temperament `temper` (#276): its idle poses ("pose:<name>",
+## "pose:stand" for just standing) and its behaviour tells. Pure.
+static func tells(temper: String) -> Array[String]:
+	var out: Array[String] = []
+	for a: String in ACTIVITIES.get(temper, []):
+		out.append("pose:" + (a if a != "" else "stand"))
+	for b: String in BEHAVIOUR_TELLS.get(temper, []):
+		out.append(b)
+	return out
+
+
+## Walking speed between stops: bold people stride (#276). Pure.
+static func walk_speed_for(temper: String) -> float:
+	return WALK_SPEED * (BOLD_WALK if temper == "bold" else 1.0)
+
+
+## Host, standing about: a nervous glance over the shoulder, or a nosy look at
+## the nearest unmasked crew member in sight (#276). Cosmetic: it turns the
+## body model (look_yaw, synced), never the civilian's facing, so what they
+## see (the witness cone) is unchanged by a tell.
+func _idle_look(delta: float) -> void:
+	if not temperament in ["nervous", "nosy"]:
+		return
+	if _look_left > 0.0:
+		_look_left -= delta
+		if temperament == "nosy":
+			var who := _nosy_target()
+			if who == null:
+				_look_left = 0.0
+				return
+			_look_goal = clampf(_yaw_to(who.global_position), -LOOK_LIMIT, LOOK_LIMIT)
+		else:
+			_look_goal = _look_yaw
+		return
+	_look_wait -= delta
+	if _look_wait > 0.0:
+		return
+	if temperament == "nervous":
+		_look_wait = _rng.randf_range(GLANCE_EVERY.x, GLANCE_EVERY.y)
+		_look_left = GLANCE_TIME
+		_look_yaw = GLANCE_ANGLE if _rng.randf() < 0.5 else -GLANCE_ANGLE
+	else:
+		_look_wait = _rng.randf_range(NOSY_WATCH_EVERY.x, NOSY_WATCH_EVERY.y)
+		_look_left = NOSY_WATCH_TIME if _nosy_target() != null else 0.0
+
+
+## Host: ease look_yaw toward this frame's goal (0 unless a tell set one), so
+## a look ends by turning back, and any other state turns it back too.
+func _ease_look(delta: float) -> void:
+	var goal := _look_goal
+	_look_goal = 0.0
+	if goal == 0.0 and _look_left > 0.0 and not (cstate == CState.IDLE and _pause > 0.0):
+		_look_left = 0.0  # left standing about mid-look (walking, a chat, a witness…): drop it
+	look_yaw = lerp_angle(look_yaw, goal, 1.0 - exp(-LOOK_EASE * delta))
+	if absf(look_yaw) < 0.001:
+		look_yaw = 0.0
+
+
+## The yaw from our facing to `point` (radians, + = to our left).
+func _yaw_to(point: Vector3) -> float:
+	var d := point - global_position
+	return angle_difference(rotation.y, atan2(-d.x, -d.z))
+
+
+## The nearest unmasked crew member within NOSY_WATCH_RANGE, on our floor and in
+## plain sight, or null. Masked crew don't draw a look (that's the witness
+## meter's business).
+func _nosy_target() -> Node3D:
+	if heist == null or not heist.has_method("get_visible_players"):
+		return null
+	var best: Node3D = null
+	var best_d := NOSY_WATCH_RANGE
+	var eye := global_position + Vector3(0, 1.6, 0)
+	for p: Node3D in heist.get_visible_players():
+		if not heist.is_unmasked(p.name.to_int()) or absf(p.global_position.y - global_position.y) > 1.5:
+			continue
+		var d := _flat_dist(p.global_position)
+		if d >= best_d:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(eye, p.global_position + Vector3(0, 1.2, 0), DoorSwing.SIGHT_MASK)
+		if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			best = p
+			best_d = d
+	return best
+
+
 ## A standing-about activity for `temperament`, from a 0..1 roll. Pure.
 static func activity_for(temper: String, roll: float) -> String:
 	var options: Array = ACTIVITIES.get(temper, ACTIVITIES.calm)
@@ -553,6 +676,7 @@ func _wander(delta: float) -> void:
 		return
 	if _pause > 0.0:
 		_pause -= delta
+		_idle_look(delta)
 		return
 	var goal: Vector3 = wander[_wp]
 	if Vector2(global_position.x - goal.x, global_position.z - goal.z).length() < 0.5:
@@ -561,7 +685,7 @@ func _wander(delta: float) -> void:
 		activity = activity_for(temperament, _rng.randf())
 		return
 	activity = ""
-	_move_to(goal, WALK_SPEED, delta)
+	_move_to(goal, walk_speed_for(temperament), delta)
 
 
 func _run_to_guard(delta: float) -> void:
@@ -786,6 +910,7 @@ func _process(_delta: float) -> void:
 	collision_layer = 0 if cstate == CState.RELEASED else 2
 	var cower := cstate == CState.PANIC or cstate == CState.TIED or cstate == CState.OUT
 	if npc_body != null:
+		npc_body.rotation.y = look_yaw  # a tell's look (#276): the body only
 		npc_body.set_pose("cower" if floored and cstate == CState.OUT else pose_for(cstate, surrendered, activity, sneaking_call))
 	_body.scale.y = 0.6 if cower else 1.0
 	_body.position.y = 0.85 * _body.scale.y

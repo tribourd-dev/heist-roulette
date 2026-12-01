@@ -18,7 +18,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25  # unit tests alone take ~11.5 min on the runner (2026-12-01); 15 started cancelling green runs
     steps:
       - uses: actions/checkout@v4
 
