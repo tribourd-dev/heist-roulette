@@ -85,6 +85,10 @@ func test_a_real_guard_catches_you_in_reach() -> void:
 	heist.raise_alarm("test")
 	me.global_position = guard.global_position + Vector3(0, 0, -0.5)
 	guard._physics_process(0.1)
+	# Guards grab first, then cuff over a few seconds (GuardCatch, #330).
+	assert_true(heist.get_guard_catch().is_nabbed(me.name.to_int()), "control: a normal guard grabs")
+	for i in 40:
+		heist.get_guard_catch().step(0.1)
 	assert_eq(heist.cuffed_ids.size(), 1, "control: a normal guard cuffs")
 
 
