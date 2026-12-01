@@ -103,11 +103,27 @@ func test_overlay_flags_a_stuck_npc() -> void:
 ## that a slow run or another layout's longer heist went past.
 func test_pocket_money_cap_bounds_a_lone_short_escape() -> void:
 	var scen = Scenarios
-	for line: int in [2000, 4000, 6000]:
+	for cash: int in [370, 2480, 5900]:
 		for secs: float in [21.3, 60.0, 111.2, 300.0]:
-			var ctx := {"state": Progression.STATE_ESCAPED, "cash": line - 100, "escaped_ids": [1],
-				"crew_ids": [1], "job_exists": true, "job_done": false, "haul_ok": false, "heist_seconds": secs}
-			var total: int = Progression.payout(1, ctx).total
-			assert_lte(total, scen.pocket_money_cap(line, secs), "line %d, %.0f s" % [line, secs])
-	assert_eq(scen.pocket_money_cap(4000, 21.3), 1000 + 88, "a quarter of the line plus the pro-rated finish")
+			for mult: float in [0.75, 1.0, 1.5]:  # the difficulty tiers' payout
+				for missed: bool in [true, false]:  # the job missed, or no job at all
+					var ctx := {"state": Progression.STATE_ESCAPED, "cash": cash, "escaped_ids": [1],
+						"crew_ids": [1], "job_exists": missed, "job_done": false, "haul_ok": false,
+						"heist_seconds": secs, "payout_mult": mult}
+					var got: int = scen.cut_and_finish(Progression.payout(1, ctx).lines)
+					var most: int = scen.pocket_money_cap(cash, secs, mult, missed)
+					var why := "$%d, %.0f s, x%.2f, missed %s" % [cash, secs, mult, missed]
+					assert_lte(got, most, why)
+					assert_gt(got, most - 2 * Progression.ROUND_TO, "tight: only rounding apart (%s)" % why)
+	assert_eq(scen.pocket_money_cap(4000, 21.3), 1000 + 88, "a quarter of the cash plus the pro-rated finish")
 	assert_gt(scen.pocket_money_cap(4000, 111.2), 1000, "a long run may pass $1,000 and still be pocket money")
+
+
+## The secret objective's line is a bonus of its own, not the cut (review of #344).
+func test_cut_and_finish_leaves_the_objective_out() -> void:
+	var ctx := {"state": Progression.STATE_ESCAPED, "cash": 2000, "escaped_ids": [1], "crew_ids": [1],
+		"job_exists": true, "job_done": false, "haul_ok": false, "heist_seconds": 110.0,
+		"objective_id": "case_smasher", "objective_done": true}
+	var p := Progression.payout(1, ctx)
+	assert_gt(p.total, Scenarios.cut_and_finish(p.lines), "the objective paid on top")
+	assert_lte(Scenarios.cut_and_finish(p.lines), Scenarios.pocket_money_cap(2000, 110.0))

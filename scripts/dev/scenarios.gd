@@ -660,11 +660,23 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 ## A whole heist, loud: break the office door, grab a cash drawer, sprint to the
 ## van (guards chase at 4 m/s, a sprint is 7 m/s, a drawer is light), escape,
 ## then Play again.
-## Pure (#344): the most a lone escape short of the score line can pay: the
-## short quarter of the score line plus the finish line pro-rated by time.
-static func pocket_money_cap(score_line: int, heist_seconds: float) -> int:
-	return int(score_line * Progression.SHORT_SHARE * Progression.JOB_MISSED_SHARE) \
-		+ int(Progression.JOB_DONE * Progression.time_scale(heist_seconds))
+## Pure (#344): the most a lone escape short of the score line pays in cut and
+## finish line: the short share of the cash secured (a quarter with the job
+## missed, a half with no job) plus the finish line pro-rated by time, both
+## times the difficulty's payout. The secret objective is a bonus on top
+## (cut_and_finish() leaves it out).
+static func pocket_money_cap(cash: int, heist_seconds: float, mult := 1.0, job_missed := true) -> int:
+	var share := Progression.SHORT_SHARE * (Progression.JOB_MISSED_SHARE if job_missed else 1.0)
+	return int(cash * share * mult) + int(Progression.JOB_DONE * mult * Progression.time_scale(heist_seconds))
+
+
+## Pure (#344): a payout's lines added up, without the secret objective's.
+static func cut_and_finish(lines: Array) -> int:
+	var total := 0
+	for l in lines:
+		if not (l[0] is String and str(l[0]).begins_with("Objective:")):
+			total += int(l[1])
+	return total
 
 
 ## A whole heist at the jewellers, quietly: pick it on the job board, bolt
@@ -739,7 +751,6 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 	r.check("jewels secured at the van (cash > 0)", true, secured)
 	r.note("alarm: %s (%s)" % [h.is_alarm(), h.alarm_reason])
 	var pay := watch_payout(r)
-	var line_now: int = h.score_line()  # before the van leaves with the bags
 	# Loud balance: the alarm flooded the engine, so the van can't leave yet.
 	await r.aim_at(Vector3(0, 1.2, 7.5))
 	await r.frames(3)
@@ -780,12 +791,15 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 		for l in pay[0].lines:
 			lines.append("%s %d" % [I18n.show(str(l[0])), int(l[1])])
 		r.note("payout: $%d, +%d XP: %s" % [pay[0].total, pay[0].xp, ", ".join(lines)])
-		# Out short of the score line, solo: pocket money, at most a quarter of the
-		# score line plus the finish line pro-rated by time (#344: a fixed $1,000
-		# failed when a slow run or another layout stretched the heist).
-		var most := pocket_money_cap(line_now, h.heist_seconds)
-		r.check("a lone smash-and-grab pays pocket money (short, quick)", "<=%d" % most, pay[0].total,
-			not h.haul_ok() and pay[0].total <= most)
+		# Out short of the score line, solo: pocket money, the short share of what
+		# was secured plus the finish line pro-rated by time (#344: a fixed $1,000
+		# failed when a slow run or another layout stretched the heist, or the
+		# secret objective dealt was one this run completes).
+		var job_missed: bool = h.get_job() != null and not h.get_job().current.is_empty() and not h.job_done()
+		var most := pocket_money_cap(h.cash, h.heist_seconds, Difficulty.value(Difficulty.of(h), "payout"), job_missed)
+		var cut_fin := cut_and_finish(pay[0].lines)
+		r.check("a lone smash-and-grab pays pocket money (short, quick)", "<=%d" % most, cut_fin,
+			not h.haul_ok() and cut_fin <= most)
 	await r.wait(1.0)
 	await r.shot("results")
 	await _play_again(r)
