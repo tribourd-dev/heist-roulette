@@ -12,6 +12,12 @@ extends RefCounted
 ##
 ## Paths are unmirrored floor points: [Vector3, "climb"] is a point on a ladder
 ## (Ladder), [Vector3, "drop"] one you reach by dropping.
+##
+## Stage 2b (#373) moved five gates with the outline: the cafe's door is in the
+## round corner, the kitchen's east of the north-west chamfer, the roller door in
+## the notch (through the yard's gateway), the dock door into the pallet store and
+## the fire escape's window off the corner. Paths start from the van's side of
+## the portico and keep clear of its columns and the colonnade's.
 
 const B1 := -3.7
 const B2 := -7.4
@@ -23,7 +29,11 @@ const A_W := -10.975
 const A_E := -9.025
 const B_W := 9.025
 const B_E := 10.975
-const VAN := Vector3(0, 0, 3)
+const VAN := Vector3(0, 0, 3.6)
+## Round the portico's columns, west and east (stage 2b).
+const PORTICO_W: Array = [Vector3(-9, 0, 3.6), Vector3(-12, 0, 1.2)]
+## Up the alley, clear of the colonnade (x -32.5) and of the scaffolding's foot (x -31).
+const ALLEY := -32.5
 const C_GATE := Color(0.32, 0.34, 0.36)
 const C_DOOR := Color(0.45, 0.36, 0.26)
 
@@ -37,15 +47,15 @@ static func build(lvl: Level) -> void:
 	lvl._add_scripted_obstacle(Hatch.new(), "cellar_hatch", "CellarHatch", Vector3(-23, -0.05, -10), Vector3(2, 0.1, 2), C_DOOR)
 	lvl._add_drill_wall("cellar_wall", "CellarWall", Vector3(-12, B1, -6), false, 2.0)
 	_gate(lvl, ChainedGate.new(), "mail_door", "MailDoor", Vector3(-28, g, -30), "z", 1.8)
-	_gate(lvl, ChainedGate.new(), "kitchen_door", "KitchenDoor", Vector3(-22, g, -48), "x", 1.8)
+	_gate(lvl, ChainedGate.new(), "kitchen_door", "KitchenDoor", Vector3(-19.5, g, -48), "x", 1.8)
 	_push(lvl, "staff_door", "StaffDoor", Vector3(28, g, -18), "z", Vector3(-1, 0, 0), true)
 	var roller := RollUpDoor.new()
 	roller.inside = _dir(lvl, Vector3(-1, 0, 0))
-	_gate(lvl, roller, "roller_door", "RollerDoor", Vector3(28, g, -32), "z", 8.0)
-	_gate(lvl, ChainedGate.new(), "dock_door", "DockDoor", Vector3(22, g, -48), "x", 4.0)
+	_gate(lvl, roller, "roller_door", "RollerDoor", Vector3(22, g, -37.25), "z", 2.8)
+	_gate(lvl, ChainedGate.new(), "dock_door", "DockDoor", Vector3(17.1, g, -48), "x", 1.8)
 	var flight := _push(lvl, "escape_flight", "EscapeFlight", Vector3(31, ONE + 1.1, -15.55), "x", Vector3(0, 0, -1), false, 1.9)
 	flight.push_text = PushBarDoor.LOWER_TEXT
-	lvl._add_scripted_obstacle(GlassDoor.new(), "escape_window", "EscapeWindow", Vector3(28, ONE + g, -21), Vector3(0.12, 2.4, 1.8), Color(0.6, 0.8, 0.95, 0.55))
+	lvl._add_scripted_obstacle(GlassDoor.new(), "escape_window", "EscapeWindow", Vector3(28, ONE + g, -20), Vector3(0.12, 2.4, 1.8), Color(0.6, 0.8, 0.95, 0.55))
 	_push(lvl, "bulkhead", "RoofBulkhead", Vector3(-8, ROOF + g, -34), "z", Vector3(-1, 0, 0), true)
 	_gate(lvl, ChainedGate.new(), "stair_a_chain", "StairAChain", Vector3(A_W, B1 + g, -35.95), "x", 1.75)
 	_gate(lvl, ChainedGate.new(), "kiosk_gate", "KioskGate", Vector3(-21, g, 1.95), "x", 2.0)
@@ -55,8 +65,21 @@ static func build(lvl: Level) -> void:
 	# card; a push-bar inside), the safe-deposit hall's staff door (keyed). Every
 	# door in the outer walls is public or has a gate (test_grand_bank_routes).
 	for t: Array in [["terrace_door_board", Vector3(-20, TWO + g, -12)], ["terrace_door_dining", Vector3(-20, TWO + g, -34)],
-			["terrace_door_vp", Vector3(20, TWO + g, -34)]]:
+			["terrace_door_vp", Vector3(20, TWO + g, -34)], ["terrace_door_gal_w", Vector3(-8, TWO + g, -2)],
+			["terrace_door_gal_e", Vector3(8, TWO + g, -2)]]:
 		lvl._add_scripted_obstacle(GlassDoor.new(), t[0], "TerraceDoor", t[1], Vector3(0.12, 2.4, 1.8), Color(0.6, 0.8, 0.95, 0.55))
+	# Stage 2b: the front terrace's doors from the boardroom and the secretary's room.
+	for t: Array in [["terrace_door_front_w", Vector3(-16, TWO + g, -4)], ["terrace_door_front_e", Vector3(16, TWO + g, -4)]]:
+		lvl._add_scripted_obstacle(GlassDoor.new(), t[0], "TerraceDoor", t[1], Vector3(1.8, 2.4, 0.12), Color(0.6, 0.8, 0.95, 0.55))
+	# The courts (stage 2b): the mail room's back door into Pigeon Court
+	# (lockpicks), the trading floor's French window onto its balcony (the glass
+	# cutter), the Clink's barred window onto Staff Court's balcony (cut the bars
+	# from outside) and the control room's balcony door (opens from inside).
+	_gate(lvl, ChainedGate.new(), "mail_back_door", "MailBackDoor", Vector3(-18, g, -24), "x", 1.8)
+	lvl._add_scripted_obstacle(GlassDoor.new(), "pigeon_window", "PigeonWindow", Vector3(-20, ONE + g, -21), Vector3(0.12, 2.4, 1.8),
+		Color(0.6, 0.8, 0.95, 0.55))
+	lvl._add_scripted_obstacle(ChainedGate.new(), "clink_window", "ClinkWindow", Vector3(18, ONE + 1.55, -24), Vector3(1.4, 1.3, 0.15), C_GATE)
+	_push(lvl, "control_balcony_door", "ControlBalconyDoor", Vector3(22, ONE + g, -21), "z", Vector3(1, 0, 0), false)
 	_push(lvl, "back_door", "BackLaneDoor", Vector3(0, g, -48), "x", Vector3(0, 0, 1), true)
 	_push(lvl, "deposit_staff_door", "DepositStaffDoor", Vector3(14, B1 + g, -24), "x", Vector3(0, 0, -1), true)
 	# Shafts nobody should fall down by accident: the laundry chute's hatches
@@ -146,7 +169,7 @@ static func _via_stair_b(k: int) -> Array:
 
 ## Up the alley's scaffolding to the west terrace (by the parapet gap).
 static func _scaffold_up() -> Array:
-	return [VAN, Vector3(-2, 0, 1), Vector3(-33, 0, 1), Vector3(-33, 0, -36), Vector3(-33, ONE, -42), Vector3(-33, ONE, -43.3), Vector3(-30.6, ONE, -43.3),
+	return [VAN, PORTICO_W[0], PORTICO_W[1], Vector3(-33, 0, 1.2), Vector3(-33, 0, -36), Vector3(-33, ONE, -42), Vector3(-33, ONE, -43.3), Vector3(-30.6, ONE, -43.3),
 		Vector3(-30.6, ONE, -42), Vector3(-30.6, TWO, -36), Vector3(-30.6, TWO, -35), Vector3(-26.5, TWO, -35)]
 
 
@@ -161,36 +184,39 @@ static func approaches() -> Array[Dictionary]:
 	var front := _p([VAN, Vector3(0, 0, 1), Vector3(0, 0, -2), Vector3(4, 0, -14), Vector3(10.8, 0, -18.8), Vector3(10.8, 0, -21.6),
 		Vector3(10, 0, -22), Vector3(10, 0, -25.5), Vector3(0, 0, -30.5), Vector3(0, 0, -33.5), Vector3(-6.5, 0, -33.8),
 		Vector3(-9.2, 0, -34.2)], _via_stair_a(0))
-	var deposit := _p([VAN, Vector3(20, 0, 3), Vector3(20, 0, -1), Vector3(24, 0, -2), Vector3(24, 0, -3), Vector3(24, B1, -9),
+	var deposit := _p([VAN, Vector3(20, 0, 3.6), Vector3(20, 0, -1), Vector3(23.4, 0, -2.2), Vector3(24, 0, -3), Vector3(24, B1, -9),
 		Vector3(24, B1, -10), Vector3(13.5, B1, -18), Vector3(10.5, B1, -18), Vector3(0, B1, -22), Vector3(0, B1, -26),
 		Vector3(4, B1, -30.5)], tail_b1())
-	var cellar := _p([VAN, Vector3(-2, 0, 1), Vector3(-22, 0, 1), Vector3(-22, 0, -1), Vector3(-23, 0, -8.6), [Vector3(-23, 0, -10), "climb"],
+	var cellar := _p([VAN, PORTICO_W[0], PORTICO_W[1], Vector3(-20.67, 0, 1.2), Vector3(-19.33, 0, -2.57), Vector3(-23, 0, -8.6), [Vector3(-23, 0, -10), "climb"],
 		[Vector3(-23, B1, -10), "climb"], Vector3(-20, B1, -10), Vector3(-13.6, B1, -6), Vector3(-10.5, B1, -6), Vector3(0, B1, -22),
 		Vector3(0, B1, -26), Vector3(4, B1, -30.5)], tail_b1())
-	var mail := _p([VAN, Vector3(-2, 0, 1), Vector3(-31, 0, 1), Vector3(-31, 0, -30), Vector3(-26.5, 0, -30), Vector3(-14, 0, -30),
+	var mail := _p([VAN, PORTICO_W[0], PORTICO_W[1], Vector3(ALLEY, 0, 1.2), Vector3(ALLEY, 0, -30), Vector3(-26.5, 0, -30), Vector3(-14, 0, -30),
 		Vector3(-14, 0, -34), Vector3(-11.3, 0, -34)], _via_stair_a(0))
-	var kitchen := _p([VAN, Vector3(-2.5, 0, 1.2), Vector3(-31.5, 0, 1.2), Vector3(-31, 0, 0.5), Vector3(-31, 0, -51),
-		Vector3(-22, 0, -51), Vector3(-22, 0, -42), Vector3(-14, 0, -42), Vector3(-14, 0, -34), Vector3(-11.3, 0, -34)],
-		_via_stair_a(0))
-	var staff := _p([VAN, Vector3(34, 0, 3), Vector3(34, 0, -18), Vector3(29.5, 0, -18), Vector3(26, 0, -18), Vector3(14, 0, -22.6),
-		Vector3(14, 0, -26), Vector3(14, 0, -33.6)], _via_stair_b(0))
-	var bay := [VAN, Vector3(34, 0, 2.5), Vector3(34, 0, -32), Vector3(24, 0, -32), Vector3(19.5, 0, -39), [Vector3(17, 0, -39), "climb"],
+	var kitchen := _p([VAN, PORTICO_W[0], PORTICO_W[1], Vector3(ALLEY, 0, 1.2), Vector3(ALLEY, 0, -30), Vector3(-31, 0, -33),
+		Vector3(-31, 0, -51), Vector3(-19.5, 0, -51), Vector3(-19.5, 0, -46.5), Vector3(-17, 0, -44), Vector3(-17, 0, -42),
+		Vector3(-14, 0, -42), Vector3(-14, 0, -34), Vector3(-11.3, 0, -34)], _via_stair_a(0))
+	var staff := _p([VAN, Vector3(34, 0, 3.6), Vector3(34, 0, -18), Vector3(29.5, 0, -18), Vector3(26, 0, -18), Vector3(26, 0, -16),
+		Vector3(14, 0, -16), Vector3(14, 0, -26), Vector3(14, 0, -33.6)], _via_stair_b(0))
+	var bay := [VAN, Vector3(34, 0, 3.6), Vector3(34, 0, -37.25), Vector3(24, 0, -37.25), Vector3(19.5, 0, -39), [Vector3(17, 0, -39), "climb"],
 		[Vector3(17, B2, -39), "climb"], Vector3(14.5, B2, -39), Vector3(9.5, B2, -38), Vector3(6, B2, -38), Vector3(0, B2, -37.5),
 		Vector3(0, B2, -16)]
-	var dock := _p([VAN, Vector3(34, 0, 2), Vector3(34, 0, -51), Vector3(22, 0, -51), Vector3(22, 0, -45), Vector3(17.5, 0, -44),
+	var dock := _p([VAN, Vector3(34, 0, 3.6), Vector3(34, 0, -51), Vector3(17.1, 0, -51), Vector3(17.1, 0, -46), Vector3(17.5, 0, -44),
 		Vector3(14, 0, -44), Vector3(14, 0, -33.6)], _via_stair_b(0))
-	var escape := _p([VAN, Vector3(33.5, 0, 3), Vector3(31, 0, -7), Vector3(31, 0, -9.5), Vector3(31, ONE, -15.5), Vector3(31, ONE, -16.5),
-		Vector3(29.5, ONE, -21), Vector3(26.5, ONE, -21), Vector3(17.5, ONE, -18), Vector3(14, ONE, -18), Vector3(14, ONE, -33.6)],
-		_via_stair_b(1))
-	var scaffold := _p(_scaffold_up(), [Vector3(-24, TWO, -14.5), [Vector3(-24, TWO, -12), "drop"], [Vector3(-24, ONE, -12), "drop"],
-		Vector3(-14, ONE, -22), Vector3(-14, ONE, -26), Vector3(-14, ONE, -34), Vector3(-11.3, ONE, -34)])
+	var escape := _p([VAN, Vector3(33.5, 0, 3.6), Vector3(31, 0, -7), Vector3(31, 0, -9.5), Vector3(31, ONE, -15.5), Vector3(31, ONE, -16.5),
+		Vector3(29.5, ONE, -20), Vector3(26.5, ONE, -20), Vector3(24, ONE, -16), Vector3(17.5, ONE, -16), Vector3(14, ONE, -16),
+		Vector3(14, ONE, -33.6)], _via_stair_b(1))
+	# Along the west terrace beside the Long Room's hump (x -26.8..-21.2), to the trading floor's lantern.
+	var scaffold := _p(_scaffold_up(), [Vector3(-27.4, TWO, -30), Vector3(-27.4, TWO, -13.6), Vector3(-24, TWO, -13.6),
+		[Vector3(-24, TWO, -12), "drop"], [Vector3(-24, ONE, -12), "drop"], Vector3(-13, ONE, -16), Vector3(-13, ONE, -26),
+		Vector3(-14, ONE, -27), Vector3(-14, ONE, -34), Vector3(-11.3, ONE, -34)])
 	scaffold.append_array(_via_stair_a(1))
-	var roof := _p(_scaffold_up(), [Vector3(-20.8, TWO, -26), Vector3(-20.8, TWO, -24), [Vector3(-20.8, ROOF + 0.1, -24), "climb"],
-		[Vector3(-18.5, ROOF, -24), "climb"], Vector3(-6.5, ROOF, -30), Vector3(-6.5, ROOF, -33.8), Vector3(-9.2, ROOF, -34.2)])
+	var roof := _p(_scaffold_up(), [Vector3(-22.5, TWO, -30), Vector3(-20.8, TWO, -28), Vector3(-20.8, TWO, -26),
+		[Vector3(-20.8, ROOF + 0.1, -26), "climb"], [Vector3(-18.5, ROOF, -26), "climb"], Vector3(-6.5, ROOF, -30), Vector3(-6.5, ROOF, -33.8),
+		Vector3(-9.2, ROOF, -34.2)])
 	roof.append_array(stair_down(A_W, A_E, 3, -2))
 	roof.append_array([Vector3(-10.5, B2, -34), Vector3(-13.5, B2, -34)])
 	roof.append_array(tail_b2_west())
-	var subway := _p([VAN, Vector3(-21, 0, 1.2), Vector3(-21, 0, 2), Vector3(-21, B1, 8), Vector3(-21, B1, 9), Vector3(-23, B1, 9),
+	var subway := _p([VAN, PORTICO_W[0], PORTICO_W[1], Vector3(-21, 0, 1.2), Vector3(-21, 0, 2), Vector3(-21, B1, 8), Vector3(-21, B1, 9), Vector3(-23, B1, 9),
 		Vector3(-23, B1, 8), Vector3(-23, B2, 2), Vector3(-22, B2, 1), Vector3(-22, B2, -42), Vector3(-18.5, B2, -42)], tail_b2_west())
 	return [
 		{"id": "front", "name": "The revolving door", "kind": "social", "enters": 0, "gates": [], "path": front},

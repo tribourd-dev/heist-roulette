@@ -44,7 +44,7 @@ const PACING := {
 const JOBS := [
 	{"id": "box_404", "name": "Box 404", "where": "the safe-deposit hall, downstairs", "at": Vector3(26.4, -3.7, -7), "on": 0.0, "locked_by": ""},
 	{"id": "founders_ledger", "name": "The Founder's ledger", "where": "the archives", "at": Vector3(-8, -3.7, -4), "on": 0.0, "locked_by": ""},
-	{"id": "signet_stamp", "name": "The president's signet stamp", "where": "the president's desk, top floor", "at": Vector3(16.6, 7.4, -20), "on": 0.8, "locked_by": ""},
+	{"id": "signet_stamp", "name": "The president's signet stamp", "where": "the president's desk, top floor", "at": Vector3(16.6, 7.4, -14.5), "on": 0.8, "locked_by": ""},
 	{"id": "timelock_tape", "name": "The time-lock tape", "where": "the server room, first floor", "at": Vector3(5, 3.7, -46), "on": 0.0, "locked_by": ""},
 	{"id": "misprint_sheet", "name": "The misprinted banknote sheet", "where": "the counting room, downstairs", "at": Vector3(26, -3.7, -26), "on": 0.0, "locked_by": ""},
 	{"id": "bond_plate", "name": "The bond plate", "where": "the bullion cage, in the vault", "at": Vector3(0, -7.4, -9.4), "on": 0.0, "locked_by": "bullion_cage"},
@@ -100,6 +100,7 @@ func build_target() -> void:
 	GBLinks.build(self)
 	GBOutdoors.build(self)
 	GBWaysIn.build(self)
+	GBSilhouette.build(self)
 	var before := get_child_count()
 	GBLayers.build(self)
 	GBLoot.build(self)

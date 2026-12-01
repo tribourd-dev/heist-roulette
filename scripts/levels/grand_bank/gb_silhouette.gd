@@ -1,0 +1,473 @@
+class_name GBSilhouette
+extends RefCounted
+## The Grand Bank's massing (stage 2b, #373; docs/superpowers/specs/2026-12-01-grand-bank-silhouette.md
+## sections 4 to 6): what makes it not a box from the street and the air.
+## - the great drum (solid, with the ledge's door), the great dome and its lantern
+##   over the rotunda; the pavilion's drum, dome and lantern over the portico;
+## - the walkable vault humps (the Long Room on the west terrace, the boardroom
+##   and the lounge's saucer on the deck), faceted at under 30°;
+## - every column (the colonnade round the curved corner, the portico, the
+##   screen wall's engaged columns) as one MultiMesh, with colliders only on the
+##   eight free ones;
+## - the screen wall's blind arches and cornice, the pavilion's frieze and
+##   windows, the cafe's curved windows, and the lanterns' glass caps.
+## Cheap on draw calls: shared materials, one mesh per material per part (the
+## batcher merges them by storey), one MultiMesh. Everything visual is out of
+## reach or thin; the solids are shapes on one body ("Silhouette").
+
+const C_STONE := Color(0.8, 0.77, 0.7)
+const C_BLIND := Color(0.56, 0.54, 0.5)
+const C_LEAD := Color(0.4, 0.43, 0.45)
+const C_DOME := Color(0.36, 0.5, 0.46)
+const C_GLASS := Color(0.2, 0.26, 0.3)
+
+## The great drum (spec section 5): centre-line r 9.8, 1.2 m thick, 11.1 to 13.6.
+const DRUM_R := 9.8
+const DRUM_T := 1.2
+const DRUM_TOP := 13.6
+const DOME_H := 5.0
+const LANTERN_R := 1.6
+const LANTERN_H := 2.0
+## Its door onto the ledge, on the west side (degrees; 180° is west).
+const DRUM_DOOR := Vector2(175.3, 184.7)
+const DRUM_DOOR_H := 2.2
+## The pavilion's drum, dome and lantern.
+const PAV_C := Vector2(0, 0.8)
+const PAV_R := 2.2
+const PAV_DRUM_H := 1.2
+const PAV_DOME_H := 2.0
+## The colonnade round the curved corner: four free columns on r 15 from the
+## corner's centre (0° east, 90° south). The street mouth (90°..125°) stays open.
+const COLONNADE_R := 15.0
+const COLONNADE_DEG: Array[float] = [130.0, 145.0, 160.0, 175.0]
+## The portico's four free columns, a giant order (G and 1), in front of the
+## pavilion's wall: the middle gap is 4.1 m clear, the side gaps 4.5 m.
+const PORTICO: Array[Vector2] = [Vector2(-7.6, 3.55), Vector2(-2.4, 3.55), Vector2(2.4, 3.55), Vector2(7.6, 3.55)]
+const COLUMN_R := 0.35
+const COLUMN_H := 7.4
+## The screen wall (spec section 6): engaged columns and blind arches between
+## them, where no door takes an arch's place. South front x, east front z.
+const SOUTH_COLUMNS: Array[float] = [-12.0, -8.4, 8.4, 12.0, 16.0, 22.2]
+const SOUTH_ARCHES: Array[float] = [-10.2, 10.2, 14.0]
+const EAST_COLUMNS: Array[float] = [-4.6, -8.5, -12.5, -16.5]
+const EAST_ARCHES: Array[float] = [-6.5, -10.5, -14.5]
+const ARCH_W := 2.4
+const ARCH_SPRING := 4.0
+## The vault humps: rise 1.0 (0.75 for the Long Room's narrower span), walkable.
+const HUMPS := [
+	{"id": "LongRoom", "rect": Rect2(-26.8, -22, 5.6, 8), "y": 7.4, "rise": 0.75, "hole": Rect2()},
+	{"id": "Boardroom", "rect": Rect2(-20, -15, 8, 10), "y": 11.1, "rise": 1.0, "hole": Rect2(-17, -11, 2, 2)},
+]
+const SAUCER_C := Vector2(0, -28)
+const SAUCER_R := 4.0
+const SAUCER_RISE := 1.0
+## The lantern hole and its collar on the saucer's crown.
+const SAUCER_HOLE := 1.0
+const SAUCER_COLLAR := 1.6
+## The skylights that get a lantern's glass cap: centre (x, z) and the floor
+## their pane sits on (the terraces at 7.4; the crowns over the deck).
+const LANTERN_CAPS := [[Vector2(-24, -12), 7.4], [Vector2(24, -18), 7.4], [Vector2(-24, -42), 7.4], [Vector2(-16, -10), 12.1],
+	[Vector2(0, -28), 12.1]]
+
+static var _body: StaticBody3D
+
+
+static func build(lvl: Level) -> void:
+	_body = StaticBody3D.new()
+	_body.name = "Silhouette"
+	lvl._nav.add_child(_body, true)
+	_great_dome(lvl)
+	_pavilion(lvl)
+	for h: Dictionary in HUMPS:
+		_barrel(lvl, h)
+	_saucer(lvl)
+	_columns(lvl)
+	_screen_wall(lvl)
+	_lantern_caps(lvl)
+
+
+# --- The domes ---------------------------------------------------------------------------
+
+static func _great_dome(lvl: Level) -> void:
+	var c := GrandBankRooms.ROTUNDA_CENTRE
+	var y := Storey.y(3)
+	var wall := Arch.buf(lvl)
+	for p in ring(c, DRUM_R, DRUM_T, y, DRUM_TOP, [DRUM_DOOR]):
+		GBShell._slab_piece(lvl, _body, wall, p)
+	for p in ring(c, DRUM_R, DRUM_T, y + DRUM_DOOR_H, DRUM_TOP, [], DRUM_DOOR):
+		GBShell._slab_piece(lvl, _body, wall, p)
+	_emit(lvl, "GreatDrum", wall, Arch.mat(C_STONE, 0.7), 3)
+	# Eight round windows (dark glass) round the drum, between the ledge and the dome.
+	var glass := Arch.buf(lvl)
+	for i in 8:
+		var a := deg_to_rad(22.5 + i * 45.0)
+		var out := Vector3(cos(a), 0, sin(a))
+		var along := Vector3(-out.z, 0, out.x)
+		var at := Vector3(c.x, y + 1.6, c.y) + out * (DRUM_R + DRUM_T / 2.0 + 0.02)
+		glass.box(at, Vector3(1.0, 1.0, 0.04), Basis(along, Vector3.UP, out))
+	var top := Vector3(c.x, DRUM_TOP, c.y)
+	_emit(lvl, "DrumWindows", glass, Arch.glass(C_GLASS), 3)
+	var dome := Arch.buf(lvl)
+	dome.dome(top, DRUM_R + DRUM_T / 2.0, DOME_H, 32, 8, true)
+	var cap := Arch.buf(lvl)
+	cap.dome(top + Vector3(0, DOME_H + LANTERN_H, 0), LANTERN_R + 0.2, 0.8, 12, 3)
+	dome.cylinder(top + Vector3(0, DOME_H - 0.3, 0), LANTERN_R + 0.15, LANTERN_R + 0.15, 0.3, 12)
+	_emit(lvl, "GreatDome", dome, Arch.mat(C_DOME, 0.55, 0.3), 3)
+	_emit(lvl, "LanternCap", cap, Arch.mat(C_LEAD, 0.6), 3)
+	var lantern := Arch.buf(lvl)
+	lantern.cylinder(top + Vector3(0, DOME_H, 0), LANTERN_R, LANTERN_R, LANTERN_H, 12, false)
+	_emit(lvl, "GreatLantern", lantern, Arch.glass(C_GLASS), 3)
+
+
+static func _pavilion(lvl: Level) -> void:
+	var y := Storey.y(3)
+	var base := Vector3(PAV_C.x, y, PAV_C.y)
+	var shape := CylinderShape3D.new()
+	shape.radius = PAV_R
+	shape.height = PAV_DRUM_H
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position = lvl._m(base + Vector3(0, PAV_DRUM_H / 2.0, 0))
+	_body.add_child(cs)
+	var stone := Arch.buf(lvl)
+	stone.cylinder(base, PAV_R, PAV_R, PAV_DRUM_H, 16)
+	_emit(lvl, "PavilionDrum", stone, Arch.mat(C_STONE, 0.7), 3)
+	# The frieze over the portico (the bank's name goes here: ASSET_MANIFEST), an
+	# entablature across the giant order.
+	var frieze := Arch.buf(lvl)
+	frieze.box(Vector3(0, Storey.y(2) - 0.25, 3.35), Vector3(16.6, 0.5, 0.5))
+	_emit(lvl, "Frieze", frieze, Arch.mat(C_STONE, 0.7), 1)
+	var dome := Arch.buf(lvl)
+	dome.dome(base + Vector3(0, PAV_DRUM_H, 0), PAV_R, PAV_DOME_H, 16, 5)
+	_emit(lvl, "PavilionDome", dome, Arch.mat(C_DOME, 0.55, 0.3), 3)
+	var lantern := Arch.buf(lvl)
+	lantern.cylinder(base + Vector3(0, PAV_DRUM_H + PAV_DOME_H - 0.1, 0), 0.6, 0.6, 1.1, 8)
+	_emit(lvl, "PavilionLantern", lantern, Arch.glass(C_GLASS), 3)
+
+
+## A ring wall as straight pieces for GBShell._slab_piece: centre-line radius
+## `r`, `thick`, from `y0` to `y1`, chords of at most 1 m, open over `gaps`
+## (degree ranges); `only`: just that degree range. Pure.
+static func ring(c: Vector2, r: float, thick: float, y0: float, y1: float, gaps: Array, only := Vector2(0, 360)) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var g: Array[Vector2] = []
+	for v: Vector2 in gaps:
+		g.append(v)
+	for part in GBShell.cut_span(only, g):
+		var n := maxi(1, ceili(deg_to_rad(part.y - part.x) * r))
+		var step := deg_to_rad(part.y - part.x) / n
+		var joint := thick / 2.0 * tan(step / 2.0) + 0.02
+		for i in n:
+			var a0 := deg_to_rad(part.x) + step * i
+			var a1 := a0 + step
+			out.append({"a": c + Vector2(cos(a0), sin(a0)) * r, "b": c + Vector2(cos(a1), sin(a1)) * r, "y0": y0, "y1": y1,
+				"ea": joint, "eb": joint, "thick": thick})
+	return out
+
+
+# --- The humps ---------------------------------------------------------------------------
+
+## A segmental vault's height over its springing at `u` m from its middle: span
+## `span`, rise `rise` (the arc's radius from both). Pure.
+static func arc_height(u: float, span: float, rise: float) -> float:
+	var r := (span * span / 4.0 + rise * rise) / (2.0 * rise)
+	return maxf(0.0, sqrt(maxf(r * r - u * u, 0.0)) - (r - rise))
+
+
+## The steepest slope of such a vault, at its springing (degrees). Pure.
+static func edge_slope(span: float, rise: float) -> float:
+	var r := (span * span / 4.0 + rise * rise) / (2.0 * rise)
+	return rad_to_deg(asin(span / 2.0 / r))
+
+
+## A barrel vault along z over `h.rect`, standing on `h.y`, in 1 m strips across
+## x (each a convex prism you walk on), less `h.hole` (its lantern).
+static func _barrel(lvl: Level, h: Dictionary) -> void:
+	var r: Rect2 = h.rect
+	var hole: Rect2 = h.hole
+	var y: float = h.y
+	var n := ceili(r.size.x)
+	var buf := Arch.buf(lvl)
+	for i in n:
+		var x0 := r.position.x + r.size.x * i / n
+		var x1 := r.position.x + r.size.x * (i + 1) / n
+		var h0 := arc_height(x0 - r.get_center().x, r.size.x, h.rise)
+		var h1 := arc_height(x1 - r.get_center().x, r.size.x, h.rise)
+		var spans: Array[Vector2] = [Vector2(r.position.y, r.end.y)]
+		if hole.size.x > 0.0 and x0 >= hole.position.x - 0.01 and x1 <= hole.end.x + 0.01:
+			spans = GBShell.cut_span(Vector2(r.position.y, r.end.y), [Vector2(hole.position.y, hole.end.y)] as Array[Vector2])
+		var sec: Array = [Vector2(x0, y), Vector2(x1, y)]
+		if h1 > 0.001:
+			sec.append(Vector2(x1, y + h1))
+		if h0 > 0.001:
+			sec.append(Vector2(x0, y + h0))
+		for s in spans:
+			_prism(lvl, buf, sec, s)
+	_emit(lvl, "Vault" + str(h.id), buf, Arch.mat(C_LEAD, 0.6), Storey.of(y))
+
+
+## A convex prism: the section `sec` (x, y points) run along z over `span`.
+## A collider on the body, its faces in `buf`.
+static func _prism(lvl: Level, buf: Arch.Buf, sec: Array, span: Vector2) -> void:
+	var pts := PackedVector3Array()
+	for z in [span.x, span.y]:
+		for p: Vector2 in sec:
+			pts.append(lvl._m(Vector3(p.x, p.y, z)))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	_body.add_child(cs)
+	var m := sec.size()
+	var mid := Vector3.ZERO
+	for p: Vector2 in sec:
+		mid += Vector3(p.x, p.y, (span.x + span.y) / 2.0) / m
+	for i in m:
+		var a: Vector2 = sec[i]
+		var b: Vector2 = sec[(i + 1) % m]
+		var qa := Vector3(a.x, a.y, span.x)
+		var qb := Vector3(b.x, b.y, span.x)
+		var face_mid := (qa + qb) / 2.0 + Vector3(0, 0, (span.y - span.x) / 2.0)
+		buf.quad(qa, qb, Vector3(b.x, b.y, span.y), Vector3(a.x, a.y, span.y), face_mid - mid)
+	for z in [span.x, span.y]:
+		var n := Vector3(0, 0, signf(z - mid.z))
+		for i in range(1, m - 1):
+			buf.tri(Vector3(sec[0].x, sec[0].y, z), Vector3(sec[i].x, sec[i].y, z), Vector3(sec[i + 1].x, sec[i + 1].y, z), n)
+
+
+## The lounge's saucer dome: eight convex sectors round a lantern hole, and a
+## flat collar at the crown round the hole (so there's no pit beside the glass).
+static func _saucer(lvl: Level) -> void:
+	var y := Storey.y(3)
+	var buf := Arch.buf(lvl)
+	var span := SAUCER_R * 2.0
+	var rings := [SAUCER_COLLAR, 2.4, 3.2, SAUCER_R]
+	for s in 8:
+		var pts := PackedVector3Array()
+		var a0 := TAU * s / 8.0
+		var a1 := TAU * (s + 1) / 8.0
+		for k in rings.size():
+			var rr: float = rings[k]
+			var hh := arc_height(rr, span, SAUCER_RISE)
+			for a in [a0, (a0 + a1) / 2.0, a1]:
+				var p := Vector3(SAUCER_C.x + cos(a) * rr, y + hh, SAUCER_C.y + sin(a) * rr)
+				pts.append(lvl._m(p))
+				pts.append(lvl._m(Vector3(p.x, y, p.z)))
+		var shape := ConvexPolygonShape3D.new()
+		shape.points = pts
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		_body.add_child(cs)
+		# Its top surface, smooth enough: quads between the rings.
+		for k in rings.size() - 1:
+			var r0: float = rings[k]
+			var r1: float = rings[k + 1]
+			for j in 2:
+				var b0 := a0 + (a1 - a0) * j / 2.0
+				var b1 := a0 + (a1 - a0) * (j + 1) / 2.0
+				var q := [_sp(r0, b0, y), _sp(r1, b0, y), _sp(r1, b1, y), _sp(r0, b1, y)]
+				buf.quad(q[0], q[1], q[2], q[3], Vector3.UP)
+	# The collar round the hole, flush with the crown.
+	var crown := y + SAUCER_RISE
+	var hw := SAUCER_HOLE
+	var cw := SAUCER_COLLAR
+	for b: Array in [[Vector2(0, -(hw + cw) / 2.0), Vector2(cw * 2.0, cw - hw)], [Vector2(0, (hw + cw) / 2.0), Vector2(cw * 2.0, cw - hw)],
+			[Vector2(-(hw + cw) / 2.0, 0), Vector2(cw - hw, hw * 2.0)], [Vector2((hw + cw) / 2.0, 0), Vector2(cw - hw, hw * 2.0)]]:
+		var c := Vector3(SAUCER_C.x + b[0].x, (y + crown) / 2.0, SAUCER_C.y + b[0].y)
+		var size := Vector3(b[1].x, crown - y, b[1].y)
+		var bs := BoxShape3D.new()
+		bs.size = size
+		var cs := CollisionShape3D.new()
+		cs.shape = bs
+		cs.position = lvl._m(c)
+		_body.add_child(cs)
+		buf.box(c, size)
+	_emit(lvl, "VaultLounge", buf, Arch.mat(C_LEAD, 0.6), 3)
+
+
+static func _sp(r: float, a: float, y: float) -> Vector3:
+	return Vector3(SAUCER_C.x + cos(a) * r, y + arc_height(r, SAUCER_R * 2.0, SAUCER_RISE), SAUCER_C.y + sin(a) * r)
+
+
+# --- The columns and the screen wall -----------------------------------------------------
+
+## Every column, as {at (floor point), scale (radius ×), solid}. Pure.
+static func columns() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cc := GrandBankRooms.CORNER_C
+	for d in COLONNADE_DEG:
+		var a := deg_to_rad(d)
+		out.append({"at": Vector3(cc.x + cos(a) * COLONNADE_R, 0, cc.y + sin(a) * COLONNADE_R), "scale": 1.0, "solid": true})
+	for p in PORTICO:
+		out.append({"at": Vector3(p.x, 0, p.y), "scale": 1.0, "solid": true})
+	var face := Level.WALL_T / 2.0 + 0.2
+	for x in SOUTH_COLUMNS:
+		out.append({"at": Vector3(x, 0, face), "scale": 0.85, "solid": true})
+	for z in EAST_COLUMNS:
+		out.append({"at": Vector3(28 + face, 0, z), "scale": 0.85, "solid": true})
+	# Round the curved corner, on the thick wall's face.
+	var outer := GrandBankRooms.CORNER_R + GrandBankRooms.CURVE_T / 2.0 + 0.2
+	for d in [137.5, 152.5, 167.5]:
+		var a := deg_to_rad(d)
+		out.append({"at": Vector3(cc.x + cos(a) * outer, 0, cc.y + sin(a) * outer), "scale": 0.85, "solid": true})
+	return out
+
+
+## One MultiMesh for every column (a draw call), colliders on the free ones.
+static func _columns(lvl: Level) -> void:
+	var b := Arch.Buf.new(false)
+	var r := COLUMN_R
+	b.box(Vector3(0, 0.15, 0), Vector3(r * 2.6, 0.3, r * 2.6))
+	b.cylinder(Vector3(0, 0.3, 0), r * 1.1, r, 0.15, 12)
+	b.cylinder(Vector3(0, 0.45, 0), r, r * 0.88, COLUMN_H - 0.45 - 0.55, 12, false)
+	b.cylinder(Vector3(0, COLUMN_H - 0.55, 0), r * 0.88, r * 1.25, 0.25, 12)
+	b.box(Vector3(0, COLUMN_H - 0.15, 0), Vector3(r * 2.8, 0.3, r * 2.8))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = b.to_mesh(Arch.mat(C_STONE, 0.5))
+	var all := columns()
+	mm.instance_count = all.size()
+	for i in all.size():
+		var c: Dictionary = all[i]
+		var s: float = c.scale
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, 1, s)), lvl._m(c.at)))
+		if c.solid:
+			var shape := CylinderShape3D.new()
+			shape.radius = r * 1.2 * s
+			shape.height = COLUMN_H
+			var cs := CollisionShape3D.new()
+			cs.shape = shape
+			cs.position = lvl._m(c.at + Vector3(0, COLUMN_H / 2.0, 0))
+			_body.add_child(cs)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Columns"
+	mmi.multimesh = mm
+	lvl.add_child(mmi, true)
+	# The colonnade's entablature: a curved ring on the columns (visual, out of reach).
+	var ent := Arch.buf(lvl)
+	var cc := GrandBankRooms.CORNER_C
+	for p in ring(cc, COLONNADE_R, 0.9, COLUMN_H, COLUMN_H + 0.5, [], Vector2(COLONNADE_DEG[0] - 4.0, COLONNADE_DEG[-1] + 4.0)):
+		var a: Vector2 = p.a
+		var e: Vector2 = p.b
+		var d := Vector3(e.x - a.x, 0, e.y - a.y).normalized()
+		ent.box(Vector3((a.x + e.x) / 2.0, COLUMN_H + 0.25, (a.y + e.y) / 2.0), Vector3(a.distance_to(e) + 0.1, 0.5, 0.9),
+			Basis(d, Vector3.UP, d.cross(Vector3.UP)))
+	_emit(lvl, "Entablature", ent, Arch.mat(C_STONE, 0.5), 1)
+
+
+## The screen wall's blind arches (a darker panel with a round head, a frame
+## proud of the face) and the cornice at 7.4 m along the street fronts, round
+## the chamfer and the curve. The cafe's curved windows. Visual only.
+static func _screen_wall(lvl: Level) -> void:
+	var panel := Arch.buf(lvl)
+	var stone := Arch.buf(lvl)
+	var face := Level.WALL_T / 2.0
+	for x in SOUTH_ARCHES:
+		_blind_arch(panel, stone, Vector3(x, 0, face), Vector3(0, 0, 1))
+	for z in EAST_ARCHES:
+		_blind_arch(panel, stone, Vector3(28 + face, 0, z), Vector3(1, 0, 0))
+	# The cornice: along the south front, round the chamfer, up the east front,
+	# and round the curve on its thick wall's face.
+	var top := Storey.y(2)
+	_strip(stone, Vector2(-16, face), Vector2(24, face), Vector3(0, 0, 1), top)
+	_strip(stone, Vector2(28 + face, -4), Vector2(28 + face, -21), Vector3(1, 0, 0), top)
+	var ch := GrandBankRooms.CURVE_T / 2.0
+	var n := Vector2(0.7071, 0.7071)
+	_strip(stone, Vector2(24, 0) + n * ch, Vector2(28, -4) + n * ch, Vector3(n.x, 0, n.y), top)
+	var cc := GrandBankRooms.CORNER_C
+	var outer := GrandBankRooms.CORNER_R + ch
+	for i in 12:
+		var a0 := deg_to_rad(180.0 - i * 7.5)
+		var a1 := deg_to_rad(180.0 - (i + 1) * 7.5)
+		var am := (a0 + a1) / 2.0
+		_strip(stone, cc + Vector2(cos(a0), sin(a0)) * outer, cc + Vector2(cos(a1), sin(a1)) * outer, Vector3(cos(am), 0, sin(am)), top)
+	_emit(lvl, "ScreenStone", stone, Arch.mat(C_STONE, 0.7), 0)
+	_emit(lvl, "BlindArches", panel, Arch.mat(C_BLIND, 0.9), 0)
+	# The cafe's curved windows onto the colonnade, and the pavilion room's two
+	# side windows (the middle one is a real gap): dark glass on the faces.
+	var glass := Arch.buf(lvl)
+	for d in [130.0, 145.0, 160.0]:
+		var a := deg_to_rad(d)
+		var out := Vector3(cos(a), 0, sin(a))
+		var along := Vector3(-out.z, 0, out.x)
+		for rr in [outer + 0.01, GrandBankRooms.CORNER_R - ch - 0.01]:
+			glass.box(Vector3(cc.x + cos(a) * rr, 1.65, cc.y + sin(a) * rr), Vector3(1.6, 1.5, 0.02), Basis(along, Vector3.UP, out))
+	for x in [-5.0, 5.0]:
+		glass.box(Vector3(x, Storey.y(1) + 1.55, GrandBankRooms.PAVILION.end.y + face + 0.01), Vector3(1.4, 1.3, 0.02))
+	_emit(lvl, "FrontGlass", glass, Arch.glass(C_GLASS), 0)
+
+
+## One blind arch on a wall face at floor point `at`, facing `out`.
+static func _blind_arch(panel: Arch.Buf, stone: Arch.Buf, at: Vector3, out: Vector3) -> void:
+	var along := Vector3(-out.z, 0, out.x)
+	var basis := Basis(along, Vector3.UP, out)
+	var hw := ARCH_W / 2.0
+	var p := at + out * 0.01
+	panel.box(p + Vector3(0, (0.6 + ARCH_SPRING) / 2.0, 0), Vector3(ARCH_W, ARCH_SPRING - 0.6, 0.02), basis)
+	for i in 8:  # the round head
+		var a0 := PI * i / 8.0
+		var a1 := PI * (i + 1) / 8.0
+		var c := p + Vector3(0, ARCH_SPRING, 0)
+		panel.tri(c, c + along * cos(a0) * hw + Vector3(0, sin(a0) * hw, 0), c + along * cos(a1) * hw + Vector3(0, sin(a1) * hw, 0), out)
+		var m := c + (along * cos((a0 + a1) / 2.0) + Vector3(0, sin((a0 + a1) / 2.0), 0)) * (hw + 0.1)
+		var t := (along * -sin((a0 + a1) / 2.0) + Vector3(0, cos((a0 + a1) / 2.0), 0)).normalized()
+		stone.box(m + out * 0.04, Vector3(0.2, hw * PI / 8.0 + 0.05, 0.08), Basis(t.cross(out), t, out))
+	for s in [-1.0, 1.0]:  # the jambs
+		stone.box(p + along * s * (hw + 0.1) + Vector3(0, (0.6 + ARCH_SPRING) / 2.0, 0) + out * 0.04, Vector3(0.2, ARCH_SPRING - 0.6, 0.08), basis)
+	stone.box(p + Vector3(0, 0.55, 0) + out * 0.05, Vector3(ARCH_W + 0.4, 0.1, 0.1), basis)
+
+
+## A cornice strip on a wall face from `a` to `b` (x, z), facing `out`, its top at `top`.
+static func _strip(b: Arch.Buf, a: Vector2, e: Vector2, out: Vector3, top: float) -> void:
+	var d := Vector3(e.x - a.x, 0, e.y - a.y)
+	var x := d.normalized()
+	var basis := Basis(x, Vector3.UP, x.cross(Vector3.UP))
+	var c := Vector3((a.x + e.x) / 2.0, top - 0.2, (a.y + e.y) / 2.0) + out * 0.2
+	b.box(c, Vector3(d.length() + 0.1, 0.4, 0.4), basis)
+
+
+## The lanterns' glass caps over the skylights: four thin posts and a low glass
+## pyramid 2.8 m over the pane (out of a jump's reach), so a skylight reads as a
+## lantern from the street and the roof.
+static func _lantern_caps(lvl: Level) -> void:
+	var glass := Arch.buf(lvl)
+	var iron := Arch.buf(lvl)
+	for l: Array in LANTERN_CAPS:
+		var c: Vector2 = l[0]
+		var y: float = l[1]
+		var top := y + 2.8
+		for s in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			iron.box(Vector3(c.x + s.x * 1.05, (y + top) / 2.0, c.y + s.y * 1.05), Vector3(0.06, top - y, 0.06))
+		var apex := Vector3(c.x, top + 0.7, c.y)
+		var q := [Vector3(c.x - 1.2, top, c.y - 1.2), Vector3(c.x + 1.2, top, c.y - 1.2), Vector3(c.x + 1.2, top, c.y + 1.2),
+			Vector3(c.x - 1.2, top, c.y + 1.2)]
+		for i in 4:
+			var mid: Vector3 = (q[i] + q[(i + 1) % 4]) / 2.0
+			glass.tri(q[i], q[(i + 1) % 4], apex, mid - Vector3(c.x, top, c.y) + Vector3(0, 0.6, 0))
+		glass.quad(q[0], q[1], q[2], q[3], Vector3.DOWN)
+		var k := Storey.of(y) if y < 11.0 else 3
+		_emit(lvl, "LanternGlass", glass, Arch.glass(C_GLASS), k)
+		_emit(lvl, "LanternIron", iron, Arch.mat(C_LEAD, 0.6), k)
+		glass = Arch.buf(lvl)
+		iron = Arch.buf(lvl)
+
+
+## `b` as one mesh on the body, tagged with storey `k` (the batcher merges by
+## storey). Anything taller than a storey or reaching high over it (the great
+## dome, the screen wall, the lantern's cap) stays its own mesh, so no batch
+## spans storeys (a cutaway, GBStoreyCull).
+static func _emit(lvl: Level, n: String, b: Arch.Buf, m: Material, k: int) -> void:
+	if b.is_empty():
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = n
+	mi.mesh = b.to_mesh(m)
+	mi.set_meta("storey", k)
+	var box := mi.mesh.get_aabb()
+	if box.size.y > TALL or box.end.y > Storey.y(k) + TALL:
+		mi.set_meta("no_batch", true)
+	_body.add_child(mi)
+
+
+## Taller than this (m) and a mesh isn't batched (test_grand_bank_shell's limit).
+const TALL := Storey.HEIGHT + 0.6

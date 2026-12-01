@@ -112,8 +112,9 @@ static func job_routes() -> Array[Dictionary]:
 	var stair_b_to_b1 := GBWaysIn.stair_down(GBWaysIn.B_W, GBWaysIn.B_E, 0, -1)
 	var to_cnt := [Vector3(GBWaysIn.B_E, B1, -34), Vector3(13.5, B1, -34), Vector3(14, B1, -30), Vector3(14, B1, -28),
 		Vector3(17.5, B1, -28), Vector3(25.4, B1, -26)]
-	var gallery_to_prs := [Vector3(10.5, TWO, -2.2), Vector3(10.5, TWO, -4), Vector3(13.5, TWO, -4), Vector3(13, TWO, -7),
-		Vector3(13, TWO, -9.2), Vector3(13, TWO, -21.2), Vector3(16.6, TWO, -21.2)]
+	# Stage 2b: the secretary's door is at z -6, and the desk is south of Staff Court.
+	var gallery_to_prs := [Vector3(10.5, TWO, -6), Vector3(13.5, TWO, -6), Vector3(13, TWO, -7),
+		Vector3(13, TWO, -9.2), Vector3(13, TWO, -13.4), Vector3(16.6, TWO, -13.4)]
 	var core_to_srv := [Vector3(2, ONE, -34), Vector3(2, ONE, -38), Vector3(2, ONE, -41.5), Vector3(5, ONE, -45.4)]
 	var vault_in_bay: Array = GBWaysIn.approaches()[6].path.duplicate()
 	var vault_in_subway := _head("subway", 99)
@@ -123,19 +124,20 @@ static func job_routes() -> Array[Dictionary]:
 			[Vector3(26, 0, -13.5), Vector3(26, 0, -10.5), Vector3(26.2, 0, -2), Vector3(24, 0, -2), Vector3(24, 0, -3), Vector3(24, B1, -9),
 			Vector3(24, B1, -10), Vector3(26.4, B1, -10), Vector3(26.4, B1, -7.6)]])},
 		{"job": "founders_ledger", "via": "deposit", "gates": ["deposit_grille"], "path": _cat([_head("deposit", 10), [Vector3(-8, B1, -4.6)]])},
-		{"job": "founders_ledger", "via": "cellar", "gates": ["cellar_hatch", "cellar_wall"], "path": _cat([_head("cellar", 10), [Vector3(-8, B1, -4.6)]])},
+		{"job": "founders_ledger", "via": "cellar", "gates": ["cellar_hatch", "cellar_wall"], "path": _cat([_head("cellar", 11), [Vector3(-8, B1, -4.6)]])},
 		{"job": "signet_stamp", "via": "front", "gates": [], "path": _cat([_head("front", 3), [Vector3(4.5, 0, -13.2), Vector3(6.8, 0, -13.2), Vector3(6.8, 0, -12),
 			Vector3(6.8, ONE, -4), Vector3(6.8, ONE, -2.4), Vector3(10, ONE, -2.4), Vector3(10, ONE, -20.8), Vector3(0, ONE, -20.8),
 			Vector3(0, ONE, -22.5), Vector3(1, ONE, -22.5), Vector3(7, TWO, -22.5), Vector3(8.5, TWO, -22.5), Vector3(8.5, TWO, -13.5),
-			Vector3(8.6, TWO, -12.58), Vector3(9.5, TWO, -12), Vector3(9.5, TWO, -2.2)], gallery_to_prs])},
+			Vector3(8.6, TWO, -12.58), Vector3(9.5, TWO, -12), Vector3(9.5, TWO, -6)], gallery_to_prs])},
 		{"job": "signet_stamp", "via": "scaffold", "gates": ["terrace_door_board"], "path": _cat([GBWaysIn._scaffold_up(),
-			[Vector3(-22, TWO, -30), Vector3(-22, TWO, -12), Vector3(-19, TWO, -12), Vector3(-13, TWO, -12), Vector3(-11, TWO, -12),
-			Vector3(-9.5, TWO, -12), Vector3(-9.5, TWO, -2.2)], gallery_to_prs])},
-		{"job": "timelock_tape", "via": "escape", "gates": ["escape_flight", "escape_window"], "path": _cat([_head("escape", 11),
+			[Vector3(-22.5, TWO, -28), Vector3(-20.7, TWO, -23), Vector3(-20.7, TWO, -12), Vector3(-19, TWO, -12), Vector3(-13, TWO, -12),
+			Vector3(-11, TWO, -12), Vector3(-9.5, TWO, -12), Vector3(-9.5, TWO, -5), Vector3(-7, TWO, -2), Vector3(7, TWO, -2),
+			Vector3(9.5, TWO, -5), Vector3(9.5, TWO, -6)], gallery_to_prs])},
+		{"job": "timelock_tape", "via": "escape", "gates": ["escape_flight", "escape_window"], "path": _cat([_head("escape", 12),
 			[Vector3(11.3, ONE, -34), Vector3(6.5, ONE, -34)], core_to_srv])},
-		{"job": "timelock_tape", "via": "scaffold", "gates": ["skylight_trd"], "path": _cat([_head("scaffold", 18),
+		{"job": "timelock_tape", "via": "scaffold", "gates": ["skylight_trd"], "path": _cat([_head("scaffold", 22),
 			[Vector3(-9.2, ONE, -34), Vector3(-6.5, ONE, -34)], core_to_srv])},
-		{"job": "misprint_sheet", "via": "staff", "gates": ["staff_door"], "path": _cat([_head("staff", 8), stair_b_to_b1, to_cnt])},
+		{"job": "misprint_sheet", "via": "staff", "gates": ["staff_door"], "path": _cat([_head("staff", 9), stair_b_to_b1, to_cnt])},
 		{"job": "misprint_sheet", "via": "dock", "gates": ["dock_door"], "path": _cat([_head("dock", 8), stair_b_to_b1, to_cnt])},
 		{"job": "bond_plate", "via": "bay", "gates": ["roller_door", "hoist_gate", "mantrap_out", "mantrap_in", "vault_door", "bullion_cage"],
 			"path": _cat([vault_in_bay, [Vector3(0, B2, -10)]])},

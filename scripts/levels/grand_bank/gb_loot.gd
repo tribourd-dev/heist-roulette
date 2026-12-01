@@ -82,11 +82,12 @@ static func build(lvl: GrandBankLevel) -> void:
 	# The president's safe, by ear; and his desk (the vault key's stand-in and the signet stamp lie on it).
 	var safe := Safe.new()
 	safe.lock_name = "the president's safe"
-	lvl._add_scripted_obstacle(safe, "president_safe", "PresidentSafe", Vector3(19.4, TWO + 0.6, -22), Vector3(0.9, 1.2, 1.0), Color(0.3, 0.3, 0.32))
+	# Stage 2b: Staff Court took the office's north-east, so desk and safe sit south of it.
+	lvl._add_scripted_obstacle(safe, "president_safe", "PresidentSafe", Vector3(19.4, TWO + 0.6, -16.5), Vector3(0.9, 1.2, 1.0), Color(0.3, 0.3, 0.32))
 	for k in 2:
-		var b = _loot(lvl, "PresidentSafe%d" % (k + 1), Vector3(18.5, TWO, -22.4 + k * 0.8), 4000, "safe", false, true)
+		var b = _loot(lvl, "PresidentSafe%d" % (k + 1), Vector3(18.5, TWO, -16.9 + k * 0.8), 4000, "safe", false, true)
 		safe.locked_bags.append(b)
-	lvl._box(lvl._nav, "PresidentDesk", Vector3(16, TWO + 0.4, -20), Vector3(1.8, 0.8, 0.9), Color(0.35, 0.22, 0.12))
+	lvl._box(lvl._nav, "PresidentDesk", Vector3(16, TWO + 0.4, -14.5), Vector3(1.8, 0.8, 0.9), Color(0.35, 0.22, 0.12))
 	# The hall: the Founder's Statue on its plinth by the door.
 	FounderStatue.add_to(lvl)
 	# The trading floor's bearer bonds (light).

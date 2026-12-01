@@ -594,7 +594,9 @@ static func round_railing(k: int) -> Array[Dictionary]:
 	if k != 2 and k != 3:
 		return out
 	var y := Storey.y(k)
-	var gaps: Array[Vector2] = [Vector2(0, 15), Vector2(165, 180)] if k == 2 else [LEDGE_GAP]
+	var gaps: Array[Vector2] = [LEDGE_GAP]
+	if k == 2:
+		gaps = [Vector2(0, 15), Vector2(165, 180)]
 	var c := GrandBankRooms.ROTUNDA_CENTRE
 	var rr := GrandBankRooms.ROTUNDA_R
 	for i in 24:

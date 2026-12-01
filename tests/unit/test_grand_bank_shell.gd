@@ -25,15 +25,16 @@ func test_no_two_rooms_on_a_storey_overlap() -> void:
 
 
 func test_storey_areas_match_the_spec() -> void:
-	# Section 3: the ground floor fills the 56 x 48 m block; the first floor's
-	# walkable area is the block less the atrium (2,688 - 256); the executive
-	# floor is 40 x 44 m less the atrium either side of the bridge, plus 928 m²
-	# of terraces; the roof is 40 x 44 m less the dome.
-	assert_eq(GrandBankRooms.area(0) + GrandBankRooms.area(0, GrandBankRooms.SHAFT), 2688.0, "G (the laundry chute is boxed in)")
-	assert_eq(GrandBankRooms.area(1), 2432.0, "1")
-	assert_eq(GrandBankRooms.area(2), 1536.0, "2 indoors")
-	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 928.0, "2 terraces")
-	assert_eq(GrandBankRooms.area(3) + GrandBankRooms.area(3, GrandBankRooms.OPEN), 1760.0 - 256.0, "the roof")
+	# Stage 2b's cell counts (the silhouette addendum's result section): the
+	# outline clips G, 1 and 2; the courts are open air (WELL); the pavilion adds
+	# a room on 1 and 2; the front row on 2 is the terrace. Exact, as a regression
+	# check: test_grand_bank_rooms checks them against stage 1's within 10 %.
+	assert_eq(GrandBankRooms.area(0) + GrandBankRooms.area(0, GrandBankRooms.SHAFT), 2423.0, "G (the laundry chute is boxed in)")
+	assert_eq(GrandBankRooms.area(1), 2215.0, "1")
+	assert_eq(GrandBankRooms.area(2), 1516.0, "2 indoors")
+	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 819.0, "2 terraces")
+	assert_eq(GrandBankRooms.area(3) + GrandBankRooms.area(3, GrandBankRooms.OPEN), 1488.0, "the roof")
+	assert_eq(GrandBankRooms.area(0, GrandBankRooms.WELL), 72.0, "two 6 x 6 m courts")
 	var indoor := 0.0
 	for k in range(GrandBankRooms.LOWEST, GrandBankRooms.HIGHEST):
 		indoor += GrandBankRooms.area(k)
@@ -42,6 +43,8 @@ func test_storey_areas_match_the_spec() -> void:
 
 func test_every_door_is_in_a_wall_between_two_places() -> void:
 	for d: Array in GrandBankRooms.DOORS:
+		if GrandBankRooms.door_options(d).get("band", false):
+			continue  # in a thick angled or curved wall: test_grand_bank_silhouette
 		var k := int(d[0])
 		var along: String = d[4]
 		var line: float = d[2] if along == "x" else d[1]
@@ -122,8 +125,10 @@ func test_a_guard_walks_through_every_door() -> void:
 	for d: Array in GrandBankRooms.DOORS:
 		var opts := GrandBankRooms.door_options(d)
 		if opts.get("edge", false) or opts.get("link", false) or opts.get("vent", false) or opts.get("drill", false) \
-				or opts.get("low_rail", false) or opts.get("shaft", false) or opts.get("no_nav", false):
-			continue  # outdoors, a ladder's top, a crawl, the drill's wall, a drop, a shaft, a door kept off the navmesh: not a guard's way
+				or opts.get("low_rail", false) or opts.get("shaft", false) or opts.get("no_nav", false) or opts.has("sill") \
+				or opts.get("plank", false):
+			continue  # outdoors, a ladder's top, a crawl, the drill's wall, a drop, a shaft, a door kept off the navmesh,
+			# a window, the plank: not a guard's way
 		var y := Storey.y(int(d[0]))
 		var c := Vector3(d[1], y, d[2])
 		var n := Vector3(0, 0, 1) if d[4] == "x" else Vector3(1, 0, 0)
