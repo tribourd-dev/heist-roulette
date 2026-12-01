@@ -39,6 +39,7 @@ func before_each() -> void:
 	heist.players_root.add_child(victim)
 	heist.reset_state()
 	heist.start_heist()
+	heist.crew_size = 4  # the base tuning: a full crew (CrewScale, #377)
 	heist.unmasked_ids = PackedInt32Array()
 	for gg in heist._guards:
 		gg.process_mode = Node.PROCESS_MODE_DISABLED

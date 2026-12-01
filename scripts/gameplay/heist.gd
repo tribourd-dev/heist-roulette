@@ -126,6 +126,8 @@ const VAN_ALARM_TIME := 0.75
 ## smash-and-grab by the van waits it out with guards jogging in; an alarm
 ## tripped deep inside costs nothing extra (it's over by the time you're out).
 const ENGINE_WARMUP := 5.0
+## Players in the heist when it started (host): a smaller crew gets a break (CrewScale, #377).
+var crew_size := 0
 const TRESPASS_RATE := 0.5
 const SNOOPING_ALARM_TEXT := "A guard caught someone snooping!"
 ## Security tapes (#203): players whose face a camera recorded while unmasked. Synced.
@@ -1255,7 +1257,7 @@ func raise_alarm(reason: String, by := 0) -> void:
 	time_left = alarm_police_time()
 	alarm_reason = reason
 	alarm_rang = true
-	engine_left = ENGINE_WARMUP if floods_engine() else 0.0  # the driver floods the engine
+	engine_left = CrewScale.engine_warmup(crew_size) if floods_engine() else 0.0  # the driver floods the engine (shorter for a small crew, #377)
 	print("[heist] ALARM: ", reason)
 	heist_event.emit("alarm_raised", {"by": by})
 
@@ -1437,6 +1439,7 @@ func start_heist() -> void:
 	if not multiplayer.is_server() or state != State.STAGING:
 		return
 	state = State.CASING
+	crew_size = get_players().size()
 	unmasked_ids = PackedInt32Array()
 	if casing_enabled and level_id != "training":
 		for p in get_players():
