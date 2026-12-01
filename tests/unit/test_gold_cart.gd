@@ -40,8 +40,12 @@ func before_each() -> void:
 	for c in heist.get_civilians():
 		c.process_mode = Node.PROCESS_MODE_DISABLED
 	cart = GoldCart.of(heist)
-	me.global_position = cart.global_position + Vector3(0, 0.1, 1.0)
+	me.global_position = _floor_at(cart.global_position + Vector3(0, 0, 1.0))
 	other.global_position = Vector3(30, 0.1, 30)
+
+
+func _floor_at(p: Vector3) -> Vector3:
+	return Vector3(p.x, cart.global_position.y - GoldCart.SIZE.y / 2.0 + 0.05, p.z)
 
 
 func _id() -> int:
@@ -187,3 +191,75 @@ func test_it_doesnt_raise_the_score_line() -> void:
 		if b != cart and not b.get("job") and not b.get("bonus") and not b.has_meta("bonus"):
 			values.append(b.value)
 	assert_eq(heist.score_line(), HeistScript.score_line_for(values))
+
+
+# --- Review fixes (#339) -------------------------------------------------------------
+
+func test_the_last_pusher_can_grab_it_again() -> void:
+	_push()
+	await wait_process_frames(1)
+	assert_eq(cart.collision_layer, 0, "your own aim passes through it while you push")
+	heist.drop_item_of(_id())
+	await wait_process_frames(1)
+	assert_eq(cart.collision_layer, 4, "parked: you can aim at it again")
+	_push()
+	await wait_process_frames(1)
+	heist.reset_state()
+	assert_eq(cart.collision_layer, 4, "and after Play again")
+
+
+func test_regrabbing_doesnt_beat_the_stairs() -> void:
+	_push()
+	me.global_position += Vector3(0, -(GoldCart.STAIRS_DROP + 0.2), 0)
+	cart.host_step(0.1)
+	assert_eq(cart.carried_by, 0, "parked at the stairs")
+	_push()
+	cart.host_step(0.1)
+	assert_eq(cart.carried_by, 0, "grabbed again off its floor: it stays put")
+
+
+func test_no_join_from_too_far_from_the_carrier() -> void:
+	_push()
+	await wait_process_frames(1)
+	other.global_position = cart.global_position + Vector3(0, 0, -2.4)  # in front of the cart, 3.3 m from the carrier
+	other.global_position.y = me.global_position.y
+	assert_false(cart.join(B), "would lurch or break at once")
+
+
+func test_both_hands_on_the_cart() -> void:
+	_push()
+	other.global_position = me.global_position + Vector3(1.4, 0, 0)
+	assert_true(cart.join(B))
+	assert_true(heist.hands_full(B))
+	assert_false(heist.get_punches().can_punch(B), "no punching")
+	assert_eq(heist.get_takedowns().get_takedown("civ:" + str(heist.get_civilians()[0].name), B), {}, "no takedowns")
+	assert_eq(heist.get_hostages().get_drag("civ:" + str(heist.get_civilians()[0].name), B), {}, "no dragging")
+
+
+func test_one_lurch_per_steering_apart() -> void:
+	_push()
+	other.global_position = me.global_position + Vector3(1.4, 0, 0)
+	cart.join(B)
+	var lurches := [0]
+	heist.heist_event.connect(func(k: String, _d: Dictionary) -> void:
+		if k == "cart_lurched":
+			lurches[0] += 1)
+	other.global_position = me.global_position + Vector3(GoldCart.LURCH_DIST + 0.3, 0, 0)
+	for i in 30:
+		cart.host_step(0.1)
+	assert_eq(lurches[0], 1, "staying apart is one lurch, not one every 0.8 s")
+	other.global_position = me.global_position + Vector3(1.4, 0, 0)
+	cart.host_step(0.1)
+	other.global_position = me.global_position + Vector3(GoldCart.LURCH_DIST + 0.3, 0, 0)
+	cart.host_step(0.1)
+	assert_eq(lurches[0], 2, "back together, then apart again: another")
+
+
+func test_the_helpers_aim_passes_through_it() -> void:
+	cart.carried_by = B
+	other.global_position = cart.global_position + Vector3(0, 0, 1.0)
+	other.global_position.y = me.global_position.y
+	me.global_position = other.global_position + Vector3(1.4, 0, 0)
+	assert_true(cart.join(_id()))
+	await wait_process_frames(1)
+	assert_eq(cart.collision_layer, 0)

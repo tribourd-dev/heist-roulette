@@ -724,6 +724,11 @@ func get_hostages() -> Hostages:
 
 
 ## Dragging someone (#55) fills your one free hand too.
+## Public (#339): punches, takedowns and drags ask too.
+func hands_full(peer: int) -> bool:
+	return _hands_full(peer)
+
+
 func _hands_full(peer: int) -> bool:
 	return carried_item(peer) != null or (_hostages != null and _hostages.dragging(peer) != "") \
 		or GoldCart.helping(self, peer) != null  # both hands on the cart (#339)

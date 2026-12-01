@@ -19,6 +19,7 @@
   - If the two drift more than `LURCH_DIST` = 2.2 m apart, they're steering apart and the cart lurches.
   - A lurch: a gold clatter (noise 6 m), and both are held to `LURCH_SPEED` = 0.6 m/s for `LURCH_TIME` = 0.8 s.
   - At more than `BREAK_DIST` = 3.2 m the helper loses their grip.
+- **Through doors:** the vault door is 2 m wide, so a pair takes the cart out in line (the helper behind), not side by side. Found in the two-machine run.
 - **No stairs:** if the carrier ends up more than 0.45 m above or below the floor the cart was grabbed on, it parks there, as the hand truck does. The bank vault's way to the van is all on the ground floor.
 - **Where it's drawn:**
   - Ahead of the carrier, between the two when there's a helper.

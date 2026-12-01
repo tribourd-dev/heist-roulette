@@ -14,6 +14,7 @@ var _heist: Node
 var _players: Node
 var _started := false
 var _t := 0.0
+var _done_walk := false
 
 
 static func start(game: Node, heist: Node, players: Node) -> void:
@@ -118,8 +119,18 @@ func _host_script() -> void:
 	var joined := await _until(func() -> bool: return cart.helper != 0, 15.0)
 	print("[cart-run] the client took the other side: %s" % joined)
 	await _wait(0.6)
+	var clean := [true]
+	var watch := func() -> void:
+		while clean[0] and cart.helper != 0 and not _done_walk:
+			if cart.lurch_left > 0.0:
+				clean[0] = false
+			await get_tree().physics_frame
+	_done_walk = false
+	watch.call()
 	var pair := await _walk_for("move_up", 1.5)
-	print("[cart-run] together: %.2f m/s (pair %.1f)" % [pair / 1.5, GoldCart.PAIR_SPEED])
+	_done_walk = true
+	print("[cart-run] together: %.2f m/s (pair %.1f), no lurch while walking together: %s" % [pair / 1.5, GoldCart.PAIR_SPEED, clean[0]])
+	await _until(func() -> bool: return cart.lurch_left <= 0.0, 2.0)
 	var lurched := await _until(func() -> bool: return cart.lurch_left > 0.0, 6.0)
 	print("[cart-run] it lurched when the client steered away: %s" % lurched)
 	await _wait(2.0)
@@ -133,9 +144,11 @@ func _client_script() -> void:
 	var cart := _cart()
 	var me_id := multiplayer.get_unique_id()
 	await _until(func() -> bool: return cart.carried_by != 0, 20.0)
-	await _wait(0.5)
+	await _wait(2.4)  # the host's crawl (1.5 s): take the other side once it has stopped
 	var host := _other()
-	await _place(host.global_position + Vector3(1.3, 0, 0), PI)
+	# Behind the host (facing south, so behind is -z): the vault door is 2 m wide,
+	# so a pair goes through it in line, not side by side.
+	await _place(host.global_position + Vector3(0, 0, -1.2), PI)
 	await _wait(MoveGuard.PAUSE + 0.4)  # the host refuses actions just after a teleport (#255)
 	_heist.request_hold_start.rpc_id(1, TARGET)
 	await _wait(GoldCart.JOIN_TIME + 0.25)
@@ -143,8 +156,10 @@ func _client_script() -> void:
 	var joined := await _until(func() -> bool: return cart.helper == me_id, 3.0)
 	print("[cart-run] client grabbed the other side: %s" % joined)
 	await _wait(0.6)
-	await _walk_for("move_up", 1.5)
-	await _wait(0.3)
+	var mine := await _walk_for("move_up", 1.5)
+	print("[cart-run] client walked at %.2f m/s on its own machine (pair %.1f)" % [mine / 1.5, GoldCart.PAIR_SPEED])
+	await _wait(0.4)
+	await _until(func() -> bool: return cart.lurch_left <= 0.0, 2.0)  # a fresh lurch, not an old one
 	var apart := 0.0
 	Input.action_press("move_right")
 	var lurched := await _until(func() -> bool: return cart.lurch_left > 0.0, 2.0)

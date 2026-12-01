@@ -145,7 +145,7 @@ func punch(peer: int, aim: Vector3) -> void:
 
 ## Host: may `peer` throw a punch now?
 func can_punch(peer: int) -> bool:
-	if heist.get_player(peer) == null or not heist.can_act(peer) or heist.carried_item(peer) != null:
+	if heist.get_player(peer) == null or not heist.can_act(peer) or heist.hands_full(peer):
 		return false
 	var hs = heist.get_hostages()
 	if hs != null and (hs.dragging(peer) != "" or str(hs.actions.get(peer, [""])[0]) == "grab_civ"):

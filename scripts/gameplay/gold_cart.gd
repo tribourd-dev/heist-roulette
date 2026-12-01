@@ -29,6 +29,7 @@ const STAIRS_DROP := 0.45
 const GRAB_TIME := 0.6
 const JOIN_TIME := 0.5
 const JOIN_RANGE := 2.6
+const JOIN_MAX_APART := 1.8  # from the carrier: under LURCH_DIST
 ## Rolled this far ahead of its pusher (alone) or of the pair's middle (m).
 const AHEAD := 0.9
 ## The vault spot (bank coordinates, before mirroring): mid-room, between the
@@ -40,7 +41,9 @@ const SIZE := Vector3(1.2, 0.8, 0.8)
 var helper := 0
 var lurch_left := 0.0
 
-var _floor_y := 0.0  # host: the floor it was grabbed on
+var _floor_y := 0.0  # the floor it stands on at home (its storey): it never leaves it
+var _apart := false  # host: the pair are steering apart (one lurch until they come back)
+var _last_ok := Vector3.ZERO  # host: where it last was with its carrier on its floor
 
 
 ## Adds the cart to `level` (the bank's vault).
@@ -103,7 +106,9 @@ func reset() -> void:
 	super.reset()
 	helper = 0
 	lurch_left = 0.0
+	_apart = false
 	rotation = Vector3.ZERO
+	collision_layer = 4
 
 
 func extra_sync() -> Array[String]:
@@ -133,17 +138,8 @@ func _ready() -> void:
 	super._ready()
 	add_to_group("interaction_providers")
 	add_to_group("gold_cart")
-	if heist != null and heist.has_signal("heist_event"):
-		heist.heist_event.connect(_on_heist_event)
-
-
-## Host: picked up: the floor its pusher stands on is its floor (no stairs).
-func _on_heist_event(kind: String, data: Dictionary) -> void:
-	if kind != "bag_grabbed" or data.get("bag", "") != str(name) or not multiplayer.is_server():
-		return
-	var who: Node3D = heist.get_player(int(data.get("by", 0)))
-	if who != null:
-		_floor_y = who.global_position.y
+	_floor_y = global_position.y - SIZE.y / 2.0  # its storey: grabbing it again elsewhere doesn't move it
+	_last_ok = global_position
 
 
 func get_interaction(target: String, peer: int) -> Dictionary:
@@ -158,7 +154,11 @@ func _can_join(peer: int) -> bool:
 	if not heist.can_act(peer) or heist.carried_item(peer) != null:
 		return false
 	var p: Node3D = heist.get_player(peer)
-	return p != null and p.global_position.distance_to(global_position) <= JOIN_RANGE
+	var c: Node3D = heist.get_player(carried_by)
+	if p == null or c == null or p.global_position.distance_to(global_position) > JOIN_RANGE:
+		return false
+	# Close enough to the carrier not to lurch (or slip) the moment you take hold.
+	return Vector2(p.global_position.x - c.global_position.x, p.global_position.z - c.global_position.z).length() <= JOIN_MAX_APART
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -187,6 +187,7 @@ func release_helper(peer: int, why := "let go") -> void:  # i18n-ignore (log)
 	print("[cart] %d %s" % [peer, why])
 	helper = 0
 	lurch_left = 0.0
+	_apart = false
 
 
 # --- Host ------------------------------------------------------------------------------
@@ -208,28 +209,45 @@ func host_step(delta: float) -> void:
 	if c == null:
 		return
 	if absf(c.global_position.y - _floor_y) > STAIRS_DROP:
-		print("[cart] it won't take stairs: parked")
-		heist.drop_item_of(carried_by, Vector3(global_position.x, _floor_y, global_position.z))
+		print("[cart] it won't take stairs: parked")  # i18n-ignore (log)
+		heist.drop_item_of(carried_by, _last_ok)
 		return
+	_last_ok = global_position
 	if helper == 0:
 		return
 	var h: Node3D = heist.get_player(helper)
 	if h == null or not heist.can_act(helper):
 		release_helper(helper, "let go (can't hold on)")  # i18n-ignore (log)
 		return
-	var d := Vector2(c.global_position.x - h.global_position.x, c.global_position.z - h.global_position.z).length()
+	var cp := _own_pos(c)
+	var hp := _own_pos(h)
+	var d := Vector2(cp.x - hp.x, cp.z - hp.z).length()
 	if breaks(d):
 		release_helper(helper, "lost their grip")  # i18n-ignore (log)
-	elif lurches(d) and lurch_left <= 0.0:
+	elif not lurches(d):
+		_apart = false
+	elif not _apart:
+		_apart = true
 		lurch_left = LURCH_TIME
 		print("[cart] it lurched (%.1f m apart)" % d)
 		heist.make_noise(global_position, LURCH_NOISE)
 		heist.heist_event.emit("cart_lurched", {"by": carried_by, "helper": helper})
 
 
+## A player's own latest position (what they sent), not the host's delayed
+## copy of a remote player: a pair walking side by side under lag isn't "apart".
+static func _own_pos(p: Node3D) -> Vector3:
+	var at = p.get("net_position")
+	return at if at is Vector3 and at != Vector3.ZERO else p.global_position
+
+
 # --- Every peer ---------------------------------------------------------------------------
 
 func _process(_delta: float) -> void:
+	var me := multiplayer.get_unique_id()
+	# The pushers' own aim passes through it (it sits right in front of them);
+	# parked, everyone can aim at it again.
+	collision_layer = 0 if carried_by != 0 and (carried_by == me or helper == me) else 4
 	if carried_by == 0 or heist == null:
 		return
 	var c: Node3D = heist.get_player(carried_by)
@@ -239,8 +257,6 @@ func _process(_delta: float) -> void:
 	var at := place(c.global_position, c.global_rotation.y, h.global_position if h != null else null)
 	global_position = Vector3(at.x, c.global_position.y - 0.05 + SIZE.y / 2.0, at.z)
 	rotation.y = c.global_rotation.y
-	var me := multiplayer.get_unique_id()
-	collision_layer = 0 if carried_by == me else 4  # the pusher's own aim passes through it
 
 
 func _build_visual() -> void:
