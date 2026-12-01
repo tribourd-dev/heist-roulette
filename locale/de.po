@@ -4217,6 +4217,9 @@ msgstr ""
 msgid "door"
 msgstr "Tür"
 
+msgid "drill"
+msgstr ""
+
 msgid "driver"
 msgstr "Fahrer"
 

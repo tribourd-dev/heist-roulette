@@ -293,24 +293,31 @@ func test_power_cut_stops_the_drill_and_the_laptop() -> void:
 	heist.start_heist()
 	_hold("drill")
 	me.global_position = heist.vault_door_position() + Vector3(0, -1.5, 1.5)
-	assert_eq(heist.get_interaction("vault", my_id).get("prompt"), "Crack the vault")
-	var safe: Node = heist.level.obstacles["safe"]
-	assert_eq(safe.get_interaction("safe", my_id).get("tool"), "drill")
+	assert_eq(heist.get_interaction("vault", my_id).get("prompt"), "Drill the vault door")
 	_run_to_on()
 	var offer: Dictionary = heist.get_interaction("vault", my_id)
 	assert_true(offer.get("info_only", false), "no power: nothing to hold")
 	assert_string_contains(offer.prompt, "No power")
 	heist.request_interact("vault")
 	assert_false(heist.vault_open, "and the host agrees")
-	assert_true(safe.get_interaction("safe", my_id).get("info_only", false), "the safe's drill too")
 	_hold("laptop")
 	assert_true(heist.get_interaction("panel", my_id).get("info_only", false), "the panel is dead")
 	_hold("lockpicks")
 	assert_eq(heist.get_interaction("office_door", my_id).get("prompt"), "Pick the lock", "hand tools still work")
 	_hold("drill")
 	nights.night.tick(NightPowerCut.DURATION + 0.1)
-	assert_eq(heist.get_interaction("vault", my_id).get("prompt"), "Crack the vault", "the power's back: drill away")
-	heist.request_interact("vault")
+	assert_eq(heist.get_interaction("vault", my_id).get("prompt"), "Drill the vault door", "the power's back: drill away")
+	var heat: DrillHeat = heist.get_drill_heat()
+	heat.process_mode = Node.PROCESS_MODE_DISABLED
+	for cycle in 20:  # drill carefully on the host (tools with personality)
+		if heist.vault_open:
+			break
+		heist.request_action_start("drill:vault", 0)
+		for i in 40:
+			heat.host_step(0.05)
+		heist.request_action_end()
+		for i in 12:
+			heat.host_step(0.05)
 	assert_true(heist.vault_open, "the heist can still be won")
 
 
@@ -606,3 +613,21 @@ func test_a_new_layout_takes_the_old_night_with_it() -> void:
 	if nights.night_id() != "party":
 		assert_null(heist.level.find_child("PartyTable", true, false), "the party went with the old level")
 		assert_null(heist.level.find_child("Cake", true, false))
+
+
+## The power cut stops the heat-meter drill too (tools with personality): the
+## prompt says "No power", and a drill already running on the host stops.
+func test_power_cut_stops_a_running_drill() -> void:
+	_make("power_cut")
+	heist.start_heist()
+	_hold("drill")
+	me.global_position = Vector3(8, 0.1, -12.8)  # at the vault door (seed 0)
+	var heat: DrillHeat = heist.get_drill_heat()
+	heat.process_mode = Node.PROCESS_MODE_DISABLED
+	heist.request_action_start("drill:vault", 0)
+	heat.host_step(0.5)
+	assert_eq(int(heat._state_of("vault").by), my_id, "drilling before the cut")
+	_run_to_on()
+	heat.host_step(0.1)
+	assert_eq(int(heat._state_of("vault").by), 0, "the cut stops the drill")
+	assert_true(heist.get_interaction("vault", my_id).get("info_only", false), "and the prompt says there's no power")

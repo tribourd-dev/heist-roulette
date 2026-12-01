@@ -5592,6 +5592,10 @@ msgstr ""
 msgid "door"
 msgstr ""
 
+#: scripts/gameplay/drill_heat.gd
+msgid "drill"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "driver"
 msgstr ""
