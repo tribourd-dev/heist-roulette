@@ -272,6 +272,9 @@ func _apply_cosmetics() -> void:
 		return
 	_applied_look = key
 	var outfit := Unlocks.get_def(public_profile.get("outfit", ""))
+	if _held_view != null and _held_view.hands != null:  # first-person mitts (#332): the outfit, lightened
+		var oc: Color = outfit.look.color if not outfit.is_empty() else Color(0.2, 0.2, 0.22)
+		_held_view.hands.set_color(oc.lightened(0.55))
 	if not outfit.is_empty():
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = outfit.look.color
