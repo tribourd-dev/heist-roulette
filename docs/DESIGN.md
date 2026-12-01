@@ -75,7 +75,7 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 ### M2 implementation notes (the bank)
 
 - Level is built in code (`scripts/gameplay/heist.gd`) from a simple box layout: hall, security office, vault antechamber, vault, street with van. Navmesh is baked at load for guards.
-- **Guards** (3): patrol routes; vision cone 80° / 11 m (shown by their flashlight); suspicion "?" builds faster up close; full = alarm. On alarm they chase at 4.0 m/s and catch within 1.2 m.
+- **Guards** (3): patrol routes; vision cone 80° / 11 m (shown by their flashlight); suspicion "?" builds faster up close; full = alarm. On alarm they jog after the nearest player they can see at 5.4 m/s (faster than a walk or a bag carrier, slower than a sprint); seeing nobody, they head for the nearest at 4.0 m/s (under a walk). They catch within 1.2 m.
 - **Cameras** (2): sweep ±40°, 52° cone / 13 m, ~0.8 s to spot. Disabled at the office security panel (4 s hold).
 - **Vault**: 6 s hold to crack. 6 bags inside ($2.5k–$7.5k) + 2 cash drawers in the office ($1k).
 - **Speeds**: walk 4.5, sprint 7.0, carrying 3.4 (no sprint/jump) — guards (4.0) catch loot carriers, so dropping loot is a real decision.
@@ -229,6 +229,7 @@ Spec: `docs/superpowers/specs/2026-11-29-police-assault-design.md`.
 - **Officers** (`scripts/gameplay/police.gd`): waves of 2 / 2 / 3 every 20 s, starting at once, through each level's `police_entries()`, each at least 12 m from the van.
   - The bank gets two breach gaps (a fire exit behind the vault, a side door in the hall) that are blocked until the assault.
   - Officers are guards with `police = true`: black body, a hi-vis band and a POLICE tag. They're built on every peer by RPC and replayed to late joiners.
+- **The flooded engine** (every real target): when the alarm rings the driver floods the engine, and the van can't leave for 5 s ("The driver panicked and flooded the engine!"); then the 0.75 s hold as before. No flood if the crew already has the score and someone's in the green zone when it rings. A saboteur's stall is separate (10 s from when it's pulled). A smash-and-grab by the van has to hold the street for it; an alarm tripped deep inside is over by the time you're out.
 - **During the assault every guard chases only who it can see** (18 m, line of sight; smoke, walls and open-door panels block it). Losing someone, it hunts where it last saw them for 8 s; with nobody known, it heads for the van.
   - The taser and warning shot work on officers. Hold-ups and takedowns don't (they're off during the alarm).
 - Music: the alarm at full, plus an `assault.ogg` sting. Caption "[Police burst in]". Barks "Police! Get down!" and others as officers arrive. Achievement HOT_EXIT; Photo Finish no longer counts assault escapes.
@@ -345,12 +346,14 @@ The depot becomes a big map (`scripts/levels/depot_level.gd`; ASCII plan at the 
 Spec: `docs/superpowers/specs/2026-11-29-progression-economy-design.md`. Progress is **cosmetic and social only**: nothing you earn changes a gameplay number.
 
 - **Payouts** (`scripts/gameplay/progression.gd`), computed by the host at the reveal and sent privately:
-  - The crew split the secured cash; anyone left behind gets half.
+  - The crew split the secured cash; anyone left behind gets half. A getaway short of the score line pays a quarter.
+  - **Quiet job:** crew who win a heist where the alarm never rang get +25 % of their cut.
   - A completed objective pays its bonus.
   - The saboteur gets a fixed $6k for a win or $1.5k for a loss.
   - Everyone gets $500 for finishing, and $0 for leaving early.
+  - **A heist under 2 minutes** pays everything but your cut pro rata (the $500, the objective, the job bonus, the saboteur's pay, the finishing and win XP): a 25 s smash-and-grab or a quick bust isn't worth farming.
   - One heist pays at most $25k.
-- **Crew rank**: XP = payout ÷ 10 + 100, + 150 for a win. Rank `r` needs `500 × r^1.6` XP, up to rank 50. It's shown next to names as `[12]`.
+- **Crew rank**: XP = payout ÷ 10 + 100, + 150 for a win (the 100 and 150 pro rata under 2 minutes). Rank `r` needs `500 × r^1.6` XP, up to rank 50. It's shown next to names as `[12]`.
 - **Unlocks** (`scripts/gameplay/unlocks.gd`): 24 cosmetics (8 masks, 8 outfits, 4 van paints, 4 tool skins), each gated by rank and bought with cash in the **Locker** (pause menu, staging only).
   - Masks and outfits sync to everyone. Each player also wears a band in their own colour, so they stay easy to tell apart.
   - The van shows the host's paint. Tool skins only show in your own hands.

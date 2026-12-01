@@ -535,6 +535,10 @@ msgstr "Fallo de conexión"
 msgid "Consolation"
 msgstr ""
 
+#, c-format
+msgid "Consolation (over in %s s)"
+msgstr ""
+
 msgid "Controller"
 msgstr "Mando"
 
@@ -1214,6 +1218,10 @@ msgstr "Forzudo"
 
 msgid "Heist finished"
 msgstr "Golpe terminado"
+
+#, c-format
+msgid "Heist finished (over in %s s)"
+msgstr ""
 
 msgid "Help!"
 msgstr "¡Socorro!"
@@ -2269,6 +2277,9 @@ msgstr "Pulsar para hablar (V)"
 msgid "Quick hands"
 msgstr ""
 
+msgid "Quiet job: nobody heard a thing"
+msgstr ""
+
 msgid "Quiet night."
 msgstr ""
 
@@ -2895,8 +2906,16 @@ msgstr "¡El taladro se ha atascado! Reactívalo (%d s antes de que cueste tiemp
 msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
 msgstr "¡El taladro se ha atascado! Reactívalo (se ha enfriado: ahora más lento)"
 
+#, c-format
+msgid "The driver flooded the engine! %d s — hold the street"
+msgstr ""
+
 msgid "The driver hit the panic button!"
 msgstr "¡El conductor ha pulsado el botón del pánico!"
+
+#, c-format
+msgid "The driver panicked and flooded the engine! The van can leave in %d s"
+msgstr ""
 
 msgid "The driver's keys"
 msgstr "Las llaves del conductor"
@@ -3538,6 +3557,12 @@ msgstr ""
 
 msgid "Your cut (left behind: half)"
 msgstr "Tu parte (abandonado: la mitad)"
+
+msgid "Your cut (short of the score)"
+msgstr ""
+
+msgid "Your cut (short of the score: a quarter)"
+msgstr ""
 
 msgid "Your cut (the job wasn't done: half)"
 msgstr "Tu parte (el trabajo no se hizo: la mitad)"

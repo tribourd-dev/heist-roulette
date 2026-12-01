@@ -182,6 +182,9 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		"state": outcome.get("state", -1), "cash": level.cash, "saboteur": saboteur,
 		"winner": reveal.get("winner", "none"), "escaped_ids": Array(outcome.get("escaped_ids", [])),
 		"haul_ok": bool(outcome.get("haul_ok", true)),  # the score line (saboteur win plan)
+		# Loud balance: the quiet-job bonus and the short-heist scaling.
+		"alarm_rang": bool(level.get("alarm_rang")) if level.get("alarm_rang") != null else true,
+		"heist_seconds": float(level.get("heist_seconds")) if level.get("heist_seconds") != null else Progression.FULL_PAY_TIME,
 		"crew_ids": crew, "objective_id": reveal.get("objectives", {}).get(peer, ""),
 		"objective_done": reveal.get("completed", {}).get(peer, false),
 		"payout_mult": Difficulty.value(Difficulty.of(level), "payout"),

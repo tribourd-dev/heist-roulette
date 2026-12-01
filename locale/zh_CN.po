@@ -535,6 +535,10 @@ msgstr "连接失败"
 msgid "Consolation"
 msgstr ""
 
+#, c-format
+msgid "Consolation (over in %s s)"
+msgstr ""
+
 msgid "Controller"
 msgstr "手柄"
 
@@ -1214,6 +1218,10 @@ msgstr "大力士"
 
 msgid "Heist finished"
 msgstr "抢劫结束"
+
+#, c-format
+msgid "Heist finished (over in %s s)"
+msgstr ""
 
 msgid "Help!"
 msgstr "救命！"
@@ -2269,6 +2277,9 @@ msgstr "按键说话（V）"
 msgid "Quick hands"
 msgstr ""
 
+msgid "Quiet job: nobody heard a thing"
+msgstr ""
+
 msgid "Quiet night."
 msgstr ""
 
@@ -2895,8 +2906,16 @@ msgstr "钻头卡住了！重新启动它（%d 秒内，否则会耽误时间）
 msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
 msgstr "钻头卡住了！重新启动它（已经冷却：现在更慢）"
 
+#, c-format
+msgid "The driver flooded the engine! %d s — hold the street"
+msgstr ""
+
 msgid "The driver hit the panic button!"
 msgstr "司机按下了紧急按钮！"
+
+#, c-format
+msgid "The driver panicked and flooded the engine! The van can leave in %d s"
+msgstr ""
 
 msgid "The driver's keys"
 msgstr "司机的钥匙"
@@ -3538,6 +3557,12 @@ msgstr ""
 
 msgid "Your cut (left behind: half)"
 msgstr "你的分成（被落下：一半）"
+
+msgid "Your cut (short of the score)"
+msgstr ""
+
+msgid "Your cut (short of the score: a quarter)"
+msgstr ""
 
 msgid "Your cut (the job wasn't done: half)"
 msgstr "你的分成（任务没完成：一半）"

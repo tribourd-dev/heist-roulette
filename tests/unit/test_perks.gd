@@ -126,6 +126,7 @@ func test_van_hold_is_short_during_the_alarm() -> void:
 	heist.cash = 1000
 	assert_eq(heist.get_interaction("van", me.name.to_int()).time, HeistScript.VAN_TIME)
 	heist.raise_alarm("test")
+	heist.engine_left = 0.0  # past the flooded engine (loud balance, test_loud_balance.gd)
 	assert_eq(heist.get_interaction("van", me.name.to_int()).time, HeistScript.VAN_ALARM_TIME)
 
 

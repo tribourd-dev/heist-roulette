@@ -19,6 +19,20 @@ const JOB_BONUS := 1500
 const JOB_MISSED_SHARE := 0.5
 ## Security tapes (#203): a taped face loses this share of their cut.
 const TAPE_SHARE := 0.5
+## Loud balance (docs/DECISIONS.md 2026-11-30, measured in the economy spec):
+## - QUIET_BONUS: crew who win a heist where the alarm never rang get this share
+##   of their cut on top ("Quiet job").
+## - SHORT_SHARE: a getaway short of the score line (saboteur win plan) pays
+##   this share of the cut, on top of the job-missed half: a quarter in all.
+## - FULL_PAY_TIME: everything but your cut of the take (the saboteur's pay,
+##   the job bonus, the objective, "Heist finished"/"Consolation", and the
+##   finishing and win XP) is paid in full only for heists at least this long,
+##   pro rata below it, so a 25 s smash-and-grab, a deliberate bust after a
+##   quick objective, or a colluding crew handing the saboteur a 20 s win can't
+##   be farmed. Your cut needs real loot, so it's never scaled.
+const QUIET_BONUS := 0.25
+const SHORT_SHARE := 0.5
+const FULL_PAY_TIME := 120.0
 ## Planning (#206): hired help is paid out of every cut (ctx "hired_share").
 const MAX_PAYOUT := 25000
 const ROUND_TO := 10
@@ -37,15 +51,18 @@ const MAX_RANK := 50
 ##   still in the game), objective_id: String, objective_done: bool,
 ##   job_exists: bool, job_done: bool, job_name: String (the job, #227)
 ##   haul_ok: bool (default true): the job or the score line made. A getaway
-##   short of it pays your cut but isn't a win (saboteur win plan).
+##   short of it pays SHORT_SHARE of your cut and isn't a win (saboteur win plan).
+##   alarm_rang: bool (default true): false = a quiet job (QUIET_BONUS).
+##   heist_seconds: float (default FULL_PAY_TIME): how long the heist ran.
 ## Returns {lines: [[label, amount], ...], total: int, xp: int, won: bool}.
 static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 	var lines: Array = []
 	var won := false
 	var saboteur: int = ctx.get("saboteur", -1)
+	var scale := time_scale(float(ctx.get("heist_seconds", FULL_PAY_TIME)))
 	if peer == saboteur:
 		won = ctx.get("winner", "") == "saboteur"
-		lines.append(["Saboteur " + ("win" if won else "loss"), SABOTEUR_WIN if won else SABOTEUR_LOSS])
+		lines.append(["Saboteur " + ("win" if won else "loss"), _pro_rata(SABOTEUR_WIN if won else SABOTEUR_LOSS, scale)])
 	else:
 		var escaped: bool = peer in ctx.get("escaped_ids", [])
 		var crew: Array = ctx.get("crew_ids", [])
@@ -56,13 +73,22 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 			var job_missed: bool = ctx.get("job_exists", false) and not ctx.get("job_done", false)
 			if job_missed:
 				share *= JOB_MISSED_SHARE  # the job wasn't done (#227)
+			var short: bool = not ctx.get("haul_ok", true)
+			if short:
+				share *= SHORT_SHARE  # out, but short of the score line: a loss
 			share *= float(ctx.get("payout_mult", 1.0))
 			var take := int(share) / ROUND_TO * ROUND_TO
 			if take > 0:
 				var label := I18n.pack("Your cut of the take") if escaped else I18n.pack("Your cut (left behind: half)")
 				if job_missed:
 					label = I18n.pack("Your cut (the job wasn't done: half)")
+				if short:  # the quarter only when that's what it is (escaped, no job)
+					label = I18n.pack("Your cut (short of the score: a quarter)") if escaped and job_missed \
+						else I18n.pack("Your cut (short of the score)")
 				lines.append([label, take])
+				# Quiet: a win with no alarm ever, and your face not on the tapes.
+				if escaped and not short and not ctx.get("alarm_rang", true) and not ctx.get("taped", false):
+					lines.append([I18n.pack("Quiet job: nobody heard a thing"), int(take * QUIET_BONUS) / ROUND_TO * ROUND_TO])
 				var hired := float(ctx.get("hired_share", 0.0))
 				if hired > 0.0:
 					lines.append([I18n.pack("Hired help"), -(int(take * hired) / ROUND_TO * ROUND_TO)])
@@ -70,27 +96,44 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 					lines.append([I18n.pack("Your face is on the security tapes"), -(int(take * TAPE_SHARE) / ROUND_TO * ROUND_TO)])
 		won = ctx.get("state", -1) == STATE_ESCAPED and escaped and ctx.get("haul_ok", true)
 		if won and ctx.get("job_exists", false) and ctx.get("job_done", false):
-			lines.append([I18n.pack("The job: %s", [str(ctx.get("job_name", ""))]), int(JOB_BONUS * float(ctx.get("payout_mult", 1.0)))])
+			lines.append([I18n.pack("The job: %s", [str(ctx.get("job_name", ""))]), _pro_rata(JOB_BONUS * float(ctx.get("payout_mult", 1.0)), scale)])
 		var obj: String = ctx.get("objective_id", "")
 		if obj != "" and ctx.get("objective_done", false):
-			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), int(Objectives.get_def(obj).get("payout", 0))])
+			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), _pro_rata(Objectives.get_def(obj).get("payout", 0), scale)])
 	# Everyone is paid for turning up; after a bust it's a consolation, not a "job done".
 	# "Heist finished", not "Job done": the job (#227) is something else now.
 	var turn_up := I18n.pack("Heist finished") if ctx.get("state", -1) == STATE_ESCAPED else I18n.pack("Consolation")
-	lines.append([turn_up, int(JOB_DONE * float(ctx.get("payout_mult", 1.0)))])
+	if scale < 1.0:  # says why the flat lines are smaller
+		turn_up = I18n.pack("Heist finished (over in %s s)", [int(ctx.get("heist_seconds", 0.0))]) \
+			if ctx.get("state", -1) == STATE_ESCAPED else I18n.pack("Consolation (over in %s s)", [int(ctx.get("heist_seconds", 0.0))])
+	lines.append([turn_up, _pro_rata(JOB_DONE * float(ctx.get("payout_mult", 1.0)), scale)])
 	var total := 0
 	for l in lines:
 		total += int(l[1])
 	if total > MAX_PAYOUT:
 		lines.append([I18n.pack("Payout cap"), MAX_PAYOUT - total])
 		total = MAX_PAYOUT
-	return {"lines": lines, "total": total, "xp": xp_for(total, won), "won": won,
+	return {"lines": lines, "total": total, "xp": xp_for(total, won, scale), "won": won,
 		"role": "saboteur" if peer == saboteur else "crew",
 		"objective_done": peer != saboteur and ctx.get("objective_id", "") != "" and ctx.get("objective_done", false)}
 
 
-static func xp_for(payout_total: int, won: bool) -> int:
-	return int(payout_total * XP_PER_CASH) + XP_FINISHED + (XP_WIN if won else 0)
+## `scale`: the share of the finishing and win XP earned (time_scale()).
+static func xp_for(payout_total: int, won: bool, scale := 1.0) -> int:
+	return int(payout_total * XP_PER_CASH) + int((XP_FINISHED + (XP_WIN if won else 0)) * scale)
+
+
+## `amount` x `scale`, rounded down to ROUND_TO (a scale of 1 leaves it as is).
+static func _pro_rata(amount: float, scale: float) -> int:
+	if scale >= 1.0:
+		return int(amount)
+	return int(amount * scale) / ROUND_TO * ROUND_TO
+
+
+## The share of the flat rewards a heist of `seconds` earns: all of it from
+## FULL_PAY_TIME up, pro rata below.
+static func time_scale(seconds: float) -> float:
+	return clampf(seconds / FULL_PAY_TIME, 0.0, 1.0)
 
 
 ## Lifetime XP needed for rank `r` (rank 1 = 0).

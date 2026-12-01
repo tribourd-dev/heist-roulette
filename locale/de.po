@@ -535,6 +535,10 @@ msgstr "Verbindung fehlgeschlagen"
 msgid "Consolation"
 msgstr ""
 
+#, c-format
+msgid "Consolation (over in %s s)"
+msgstr ""
+
 msgid "Controller"
 msgstr "Controller"
 
@@ -1214,6 +1218,10 @@ msgstr "Schwerstarbeiter"
 
 msgid "Heist finished"
 msgstr "Coup beendet"
+
+#, c-format
+msgid "Heist finished (over in %s s)"
+msgstr ""
 
 msgid "Help!"
 msgstr "Hilfe!"
@@ -2269,6 +2277,9 @@ msgstr "Push-to-Talk (V)"
 msgid "Quick hands"
 msgstr ""
 
+msgid "Quiet job: nobody heard a thing"
+msgstr ""
+
 msgid "Quiet night."
 msgstr ""
 
@@ -2895,8 +2906,16 @@ msgstr "Der Bohrer klemmt! Starte ihn neu (%d s, bevor es Zeit kostet)"
 msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
 msgstr "Der Bohrer klemmt! Starte ihn neu (er ist abgekühlt: jetzt langsamer)"
 
+#, c-format
+msgid "The driver flooded the engine! %d s — hold the street"
+msgstr ""
+
 msgid "The driver hit the panic button!"
 msgstr "Der Fahrer hat den Panikknopf gedrückt!"
+
+#, c-format
+msgid "The driver panicked and flooded the engine! The van can leave in %d s"
+msgstr ""
 
 msgid "The driver's keys"
 msgstr "Die Schlüssel des Fahrers"
@@ -3538,6 +3557,12 @@ msgstr ""
 
 msgid "Your cut (left behind: half)"
 msgstr "Dein Anteil (zurückgelassen: halb)"
+
+msgid "Your cut (short of the score)"
+msgstr ""
+
+msgid "Your cut (short of the score: a quarter)"
+msgstr ""
 
 msgid "Your cut (the job wasn't done: half)"
 msgstr "Dein Anteil (Auftrag nicht erledigt: halb)"
