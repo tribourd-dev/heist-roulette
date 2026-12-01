@@ -31,6 +31,9 @@ func _run() -> void:
 	if _tut.part == 3:
 		await _run_advanced()
 		return
+	if _tut.part == 4:
+		await _run_field()
+		return
 	# Part 1 -----------------------------------------------------------------------
 	await _go(Vector3(0, 0.1, 5.4))
 	await _until("start")
@@ -147,6 +150,59 @@ func _run_advanced(label := "done") -> void:
 	await _until("adv_done")
 	await _wait_for(func() -> bool: return _tut.finished, 15.0)
 	print("[dev-tutorial] %s: finished=%s" % [label, _tut.finished])
+
+
+## Field training (#280): hire, punch, frisk, tie, hold up, release a hostage,
+## then the assault and the van. A step that doesn't come prints STUCK and the
+## run ends "finished=false".
+func _run_field() -> void:
+	await _until("f4_plan")
+	_heist.get_planning().toggle("inside_man")
+	print("[dev-tutorial] hired: %s" % _heist.get_planning().is_hired("inside_man"))
+	await _until("f4_start")
+	await _go(Vector3(0, 0.1, 5.4))
+	_heist.request_interact("van")
+	await _until("f4_punch")
+	var m: Civilian = _tut._mannequin()
+	await _go(m.global_position + Vector3(0, 0.1, 1.1))
+	_face(m.global_position)
+	_heist.get_punches().punch(_id(), m.global_position - _me.global_position)
+	await _until("f4_frisk")
+	print("[dev-tutorial] mannequin out=%s phone=%s" % [m.is_out(), m.has_phone])
+	var tds: Takedowns = _heist.get_takedowns()
+	tds.request_action_start("civ:" + m.name)
+	await _until("f4_tie", 4.0)
+	tds.request_action_end()
+	_heist.get_hostages()._start(_id(), "tie_civ:" + m.name, true)  # no screen to press the knot on
+	await _until("f4_weapons", 6.0)
+	var pistol: Node3D = null
+	for t in _heist.get_tools():
+		if t.tool_id == "pistol":
+			pistol = t
+	await _go(Vector3(pistol.global_position.x - 1.0, 0.1, pistol.global_position.z))
+	_heist.request_interact("item:" + pistol.name)
+	var guard: Node3D = _heist.get_guards()[0]
+	await _go(_in_front_of(guard, 4.0))
+	_face(guard.global_position)
+	var w = _heist.get_weapons()
+	w.request_action_start("guard:" + guard.name)
+	await _until("f4_hostage", 4.0)
+	w.request_action_end()
+	_heist.request_drop()  # the pistol: one free hand for the drag
+	await _go(m.global_position + Vector3(0.8, 0.1, 0))
+	_heist.request_take_target("civ:" + m.name)
+	print("[dev-tutorial] dragging=%s" % _heist.get_hostages().dragging(_id()))
+	for p in [Vector3(-4, 0.1, -2.0), Vector3(0, 0.1, -1.0), Vector3(0, 0.1, 3.0)]:
+		await _drag_to(p, m)
+	_heist.request_drop()  # let go out on the street
+	await _until("f4_assault", 6.0)
+	await _wait_for(func() -> bool: return _heist.is_assault(), 8.0)
+	print("[dev-tutorial] assault=%s officers=%d" % [_heist.is_assault(), _heist.get_guards().size() - 1])
+	await _go(Vector3(0, 0.1, 5.4))
+	_heist.request_interact("van")
+	await _until("f4_done", 6.0)
+	await _wait_for(func() -> bool: return _tut.finished, 15.0)
+	print("[dev-tutorial] field training done: finished=%s" % _tut.finished)
 
 
 func _id() -> int:

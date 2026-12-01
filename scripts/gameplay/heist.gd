@@ -251,7 +251,12 @@ func is_assault() -> bool:
 ## Does running out of police time start an assault here? Not in the tutorial
 ## or the practice warehouse, where it fails as before.
 func assault_enabled() -> bool:
-	return real_heist()
+	return real_heist() or training_extras
+
+
+## Field training (#280): the practice warehouse gets the planning board, the
+## negotiator and the police assault for that lesson only (set by Tutorial).
+var training_extras := false
 
 
 ## A real target (not the tutorial or the practice warehouse): the assault, the

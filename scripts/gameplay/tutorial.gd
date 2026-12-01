@@ -36,6 +36,9 @@ const CASE_NOTICED := 0.25
 ## 4 s), and out of the pole camera's range (13 m), which Rook has switched back
 ## on by now: the lesson is the guard, not the camera.
 const BODY_SPOT := Vector3(-4.0, 0.0, -5.0)
+## Field training (#280): the police timer never drops below this during the
+## hostage step, so the assault waits for its own step.
+const HOSTAGE_TIME_FLOOR := 60.0
 
 ## done: "event:a|b" (a heist event by a player), "started", "ended", "check:<name>", "wait:<s>".
 const PART1: Array[Dictionary] = [
@@ -91,6 +94,30 @@ const PART3: Array[Dictionary] = [
 		"hint": "", "done": "wait:8"},
 ]
 
+## Field training (#280): its own entry in the main menu, no bots. One short
+## step each for what the other parts don't teach. The planning board, the
+## negotiator and the police assault are on for this part (heist.training_extras).
+const PART4: Array[Dictionary] = [
+	{"id": "f4_plan", "prompt": "Field training. Before a job, the host can hire help at the planning board, the signs on the van's east side. Hire the inside man (hold {interact}).",
+		"hint": "Walk round the van to its right side: three signs. Each hire costs a share of the take.", "done": "event:hire_changed"},
+	{"id": "f4_start", "prompt": "The inside man opens the office for you on a real job. Start the heist at the van.",
+		"hint": "Hold {interact} on the van's back doors.", "done": "started"},
+	{"id": "f4_punch", "prompt": "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)",
+		"hint": "The mannequin stands by the whiteboard, left as you walk in.", "done": "check:mannequin_out"},
+	{"id": "f4_frisk", "prompt": "Out cold. Someone on every job carries a phone and will call the police: frisk the mannequin (hold {takedown}).",
+		"hint": "Look at the mannequin on the floor and hold {takedown}.", "done": "event:frisked"},
+	{"id": "f4_tie", "prompt": "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold.",
+		"hint": "Out cold, one person can tie them. Miss the knot and they yelp.", "done": "event:hostage_tied"},
+	{"id": "f4_weapons", "prompt": "Take the pistol from the van's rack. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys.",
+		"hint": "The pistol hangs on the rack by the van. Aim at the guard within 8 m and hold {takedown}.", "done": "event:held_up"},
+	{"id": "f4_hostage", "prompt": "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time.",
+		"hint": "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}.", "done": "event:hostage_released"},
+	{"id": "f4_assault", "prompt": "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave.",
+		"hint": "The van is out front. Hold {interact} on its back doors.", "done": "ended"},
+	{"id": "f4_done", "prompt": "That's field training: the planning board, punches, phones, the knot, weapons, the negotiator and the police. Good luck out there.",
+		"hint": "", "done": "wait:8"},
+]
+
 # --- Synced (host -> everyone) -------------------------------------------------------
 var part := 1
 var step := 0
@@ -139,7 +166,7 @@ func _ready() -> void:
 		heist.heist_event.connect(_on_event)
 		heist.heist_started.connect(func() -> void: _on_event("started", {}))
 		heist.heist_ended.connect(func(outcome: Dictionary) -> void: _on_event("ended", outcome))
-		_setup_part(3 if Network.tutorial_part == 3 else 1)
+		_setup_part(Network.tutorial_part if Network.tutorial_part in [3, 4] else 1)
 
 
 ## The steps of the current part.
@@ -147,6 +174,7 @@ func steps() -> Array[Dictionary]:
 	match part:
 		1: return PART1
 		3: return PART3
+		4: return PART4
 	return PART2
 
 
@@ -175,9 +203,10 @@ func _setup_part(p: int) -> void:
 	offer_advanced = false
 	# The score line (saboteur win plan) is taught in parts 1-2: the practice
 	# warehouse shows it like a real target. Part 3 is about masks and tapes.
-	heist.practice_score_line = p != 3
+	heist.practice_score_line = p != 3 and p != 4
+	heist.training_extras = p == 4  # Field training (#280): planning, negotiator, assault
 	var roles := get_tree().get_first_node_in_group("roles")
-	if p == 3:
+	if p == 3 or p == 4:
 		# Advanced training (#232): the warehouse as drawn, no bots, no saboteur.
 		heist.set_seed(0)
 		heist.set_level("training")
@@ -243,6 +272,10 @@ func _advance() -> void:
 		finished = true
 		prompt_text = I18n.pack("Advanced training complete! Leave from the pause menu, or play again.")
 		print("[tutorial] finished")
+	elif part == 4:
+		finished = true
+		prompt_text = I18n.pack("Field training complete! Leave from the pause menu, or play again.")
+		print("[tutorial] finished")
 	else:
 		finished = true
 		heist.practice_score_line = false  # Play again from here is free practice
@@ -254,6 +287,8 @@ func _advance() -> void:
 ## Every player: a part is finished. Saved to the profile, rewarded once (#153).
 @rpc("authority", "call_local", "reliable")
 func _part_done(p: int) -> void:
+	if p == 4:
+		return  # Field training (#280): no reward of its own
 	if p == 3:
 		if Profile.complete_advanced():
 			print("[tutorial] advanced training complete: rewards granted")
@@ -303,6 +338,9 @@ func _on_event(kind: String, data: Dictionary) -> void:
 		offer_advanced = false  # played again instead: the offer's over (it's in the main menu)
 	if not multiplayer.is_server() or finished:
 		return
+	if kind == "started" and part == 4 and current().get("id", "") in ["f4_plan", "f4_start"]:
+		_enter(_index_of("f4_punch"))  # the board is staging only: started without hiring, move on (#280)
+		return
 	if kind == "started" and part == 3:
 		_unmask_everyone()  # Advanced training: casing (#232)
 		heist.office_door_open = true  # the lesson is masks and tapes, not lockpicks
@@ -318,7 +356,8 @@ func _on_event(kind: String, data: Dictionary) -> void:
 		_warned_seen = false  # an alarm (called off below) isn't a beaten warning
 	# Too early an alarm in part 1 (or any in part 3): say so, then call it off so
 	# the lesson can go on.
-	if kind == "alarm_raised" and ((part == 1 and current().get("id", "") != "alarm") or part == 3):
+	var before_alarm_lesson := part == 4 and step < _index_of("f4_hostage")
+	if kind == "alarm_raised" and ((part == 1 and current().get("id", "") != "alarm") or part == 3 or before_alarm_lesson):
 		_calm_alarm()
 		return
 	# Part 3 teaches the quiet takedown: a loud one (a punch since #332) doesn't count (#232).
@@ -328,6 +367,10 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	# Part 3: the heist ended early (busted, or escaped before the end): back to
 	# the start of the course, no reward (#232).
 	if kind == "ended" and part == 3 and current().get("id", "") != "adv_done":
+		_restart_advanced.call_deferred()
+		return
+	# Field training (#280): the same, until the police assault (which any ending finishes).
+	if kind == "ended" and part == 4 and step < _index_of("f4_assault"):
 		_restart_advanced.call_deferred()
 		return
 	if kind == "alarm_raised" and part == 2:
@@ -340,6 +383,8 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	if kind == "ended" and current().get("done", "") != "ended" and not current().get("id", "").begins_with("reveal"):
 		_enter(steps().size() - 1)
 		return
+	if kind == "hire_changed" and not data.get("hired", false):
+		return  # a cancel isn't a hire (#280 review)
 	var done: String = current().get("done", "")
 	if done == kind or (done.begins_with("event:") and kind in done.substr(6).split("|")):
 		if done.begins_with("event:") and not current().get("any", false) and Network.is_bot(int(data.get("by", 0))):
@@ -370,6 +415,8 @@ func _calm_alarm() -> void:
 		msg = I18n.pack("Caught snooping! Unmasked or not, in a real heist that's the alarm and the police timer. (Training: calling it off.)")
 	prompt_text = msg
 	await get_tree().create_timer(3.0).timeout
+	if part == 4 and step >= _index_of("f4_hostage"):
+		return  # Field training reached its own alarm meanwhile: keep it (#280 review)
 	heist.cancel_alarm()
 	_warned_seen = false  # the warning that caused it doesn't count as beaten
 	if prompt_text == msg:  # not already replaced by the next step
@@ -526,6 +573,9 @@ func _step_checks(done: String) -> bool:
 			elif _calm_in_step:
 				_warned_seen = true  # a warning that started during this step
 			return warning_beaten(_warned_seen, meters, false)
+		"check:mannequin_out":
+			var mo := _mannequin()
+			return mo == null or mo.is_out() or mo.is_restrained()  # Field training (#280)
 		"check:body_hidden":
 			var m := _mannequin()
 			if m == null or _guard_meters().is_empty():
@@ -560,6 +610,8 @@ func _process(delta: float) -> void:
 		_advance()
 	elif done.begins_with("check:") and _t > 0.5 and _step_checks(done):
 		_advance()
+	if part == 4 and s.id == "f4_hostage":
+		heist.time_left = maxf(heist.time_left, HOSTAGE_TIME_FLOOR)  # the assault is the next lesson
 	_bots_tick()
 	if can_skip and _skip_pressed():
 		skip_step()
@@ -578,6 +630,8 @@ func _is_tied(id: int) -> bool:
 # --- Bots ---------------------------------------------------------------------------------
 
 func _exit_tree() -> void:
+	if heist != null:
+		heist.training_extras = false  # Field training (#280): a later game is plain practice
 	Network.dev_tutorial = false  # a later session is a normal heist again
 	Network.tutorial_part = 1
 	if is_instance_valid(_results):
@@ -644,7 +698,7 @@ func _tool(tool_id: String) -> Node3D:
 ## Advanced training (#232): the heist ended before the course did. A fresh
 ## heist, back to the first step.
 func _restart_advanced() -> void:
-	if finished or part != 3:
+	if finished or not part in [3, 4]:
 		return
 	heist.restart_heist()
 	_enter(0)
@@ -655,6 +709,8 @@ func _restart_advanced() -> void:
 func heading() -> String:
 	if part == 3:
 		return tr("ADVANCED TRAINING — %s") % I18n.show(prompt_text)
+	if part == 4:
+		return tr("FIELD TRAINING — %s") % I18n.show(prompt_text)
 	return tr("TRAINING %d/2 — %s") % [part, I18n.show(prompt_text)]
 
 
@@ -677,6 +733,30 @@ func _tape_the_unmasked() -> void:
 ## What happens when a step starts (the bots' parts solo only).
 func _on_enter(id: String) -> void:
 	match id:
+		"f4_frisk", "f4_tie":
+			var m := _mannequin()
+			if m != null:
+				if id == "f4_frisk":
+					m.has_phone = true  # something to find
+					m.frisked = false
+				if not (m.is_out() or m.is_restrained()):
+					m.knock_out(Takedowns.OUT_TIME)  # the punch was skipped: as the prompt says
+		"f4_plan":
+			var pl = heist.get_planning()
+			if pl != null:
+				pl.hires = PackedStringArray()  # a fresh course: nobody hired yet
+		"f4_hostage":
+			var mh := _mannequin()
+			if mh != null and mh.cstate != Civilian.CState.TIED:
+				mh.set_tied(true)  # the tie was skipped: the negotiator only takes a tied hostage
+			for g in heist.get_guards():
+				if not g.tied:
+					g.knock_out(600.0)
+					g.set_tied(true)  # the guard won't catch you mid-lesson
+			if not heist.is_alarm():
+				heist.raise_alarm(I18n.pack("The training alarm went off!"))
+		"f4_assault":
+			heist.time_left = minf(heist.time_left, 1.0 if Network.dev_tutorial_run else 3.0)
 		"adv_tapes":
 			_tape_the_unmasked()
 		"lockpicks":

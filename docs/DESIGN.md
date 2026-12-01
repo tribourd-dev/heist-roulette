@@ -226,6 +226,10 @@ Lumière Jewellers becomes a big map (`scripts/levels/jewelry_level.gd`; ASCII p
   - Each level's `objective_ids()` offers only what its layout makes possible, and a test checks every level can deal 4 loyal + 4 chaos.
 - **Laser grids** (`LaserGrid`) trip the alarm when you step in while they're live. They're off while the cameras are off (the panel) or under an EMP.
 
+### Field training (#280)
+
+A main-menu button, "Field training", hosts the practice warehouse at **Part 4** (`Tutorial.PART4`, `--tutorial-part=4`), no bots, masked from the start. One short step each: hire help at the planning board (staging; starting without hiring moves on), punch the mannequin out ({fire}), frisk it for a phone, tie it (the knot), take the pistol and hold up the guard, then the alarm: drag the mannequin onto the street for the negotiator, and the police assault (from the street, either side of the roller door) ends in a getaway. `heist.training_extras` turns the planning board, the negotiator and the assault on for this part only. An early alarm is called off; getting busted before the assault restarts the course. No reward of its own.
+
 ### Advanced training (#232)
 
 Spec: `docs/superpowers/specs/2026-11-29-advanced-training-design.md`. A main-menu button, "Advanced training", hosts the practice warehouse at **Part 3** (`Tutorial.PART3`, `Network.tutorial_part`), with no bots.
