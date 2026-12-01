@@ -43,7 +43,7 @@ func test_every_step_has_a_prompt_and_a_way_to_finish() -> void:
 			assert_ne(s.prompt, "", s.id)
 			var d: String = s.done
 			assert_true(d.begins_with("event:") or d.begins_with("check:") or d.begins_with("wait:") or d in ["started", "ended"], s.id)
-	assert_eq(Tutorial.PART1.size(), 11)
+	assert_eq(Tutorial.PART1.size(), 14)
 	assert_eq(Tutorial.PART2.size(), 5)
 
 
@@ -51,7 +51,7 @@ func test_starts_part_one_in_the_warehouse_with_bots() -> void:
 	assert_eq(heist.level_id, "training")
 	assert_eq(heist.layout_seed, 0, "the warehouse as drawn")
 	assert_eq(tut.part, 1)
-	assert_eq(tut.current().id, "to_van")
+	assert_eq(tut.current().id, "start")
 	assert_eq(Network.bot_ids.size(), 3)
 	assert_eq(Network.display_name(Tutorial.ROOK), "Rook")
 
@@ -67,7 +67,7 @@ func test_advances_on_a_players_event_not_a_bots() -> void:
 func test_steps_where_the_bot_helps_count_its_event() -> void:
 	_goto("tie")
 	tut._on_event("hostage_tied", {"by": Tutorial.MOUSE, "civilian": "Mannequin"})
-	assert_eq(tut.current().id, "untie")
+	assert_eq(tut.current().id, "body")
 
 
 func test_hint_then_skip() -> void:
@@ -81,11 +81,10 @@ func test_hint_then_skip() -> void:
 	assert_eq(tut.current().id, "bag")
 
 
-func test_van_zone_check() -> void:
-	_goto("to_van")
+func test_starting_the_heist_starts_casing() -> void:
 	me.global_position = Vector3(0, 0.1, 5.5)
-	tut._process(0.1)
-	assert_eq(tut.current().id, "start")
+	heist.start_heist()
+	assert_eq(tut.current().id, "case")
 
 
 func test_early_end_goes_to_the_reveal() -> void:

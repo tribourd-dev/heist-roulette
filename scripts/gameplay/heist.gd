@@ -106,6 +106,9 @@ var cuffed_ids := PackedInt32Array()
 var unmasked_ids := PackedInt32Array()
 ## Set by the game for real sessions: start_heist() unmasks everyone.
 var casing_enabled := false
+## Synced: the tutorial shows the score line in the practice warehouse (parts
+## 1-2), so the getaway rule is taught where it's learned.
+var practice_score_line := false
 const MASK_TIME := 1.0
 ## Leaving in the van: a deliberate 2 s while casing, 0.75 s once the alarm
 ## rings (K10: a guard chasing at 4 m/s covered 8 m during a 2 s hold).
@@ -205,7 +208,7 @@ func _ready() -> void:
 	add_child(_move_watch)
 	add_to_group("interaction_providers")  # player.gd routes "Hold E" through this group
 	NetUtil.add_sync(self, [".:level_id", ".:layout_seed", ".:effects", ".:difficulty", ".:van_paint", ".:state", ".:time_left", ".:assault_left", ".:cameras_on", ".:vault_open", ".:office_door_open", ".:cash",
-		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text", ".:engine_left"])
+		".:cuffed_ids", ".:unmasked_ids", ".:taped_ids", ".:escaped_ids", ".:alarm_reason", ".:result_text", ".:engine_left", ".:practice_score_line"])
 	_build_shared()
 	_load_level(level_id)
 
@@ -248,11 +251,12 @@ func real_heist() -> bool:
 	return level_id != "training" and not Network.dev_tutorial
 
 
-## The score line in $ (0 = none: practice, where any getaway counts).
+## The score line in $ (0 = none: practice, where any getaway counts, unless
+## the tutorial is teaching it).
 ## From the target's loot, the same on every peer (the same build); worked out
 ## each time, so a job switched after the build (setup_index) is accounted for.
 func score_line() -> int:
-	if not real_heist():
+	if not real_heist() and not practice_score_line:
 		return 0
 	var values: Array = []
 	for b in _bags:
@@ -330,6 +334,12 @@ func spot_factor(p: Node3D) -> float:
 	if level != null and level.is_restricted(p.global_position):
 		return TRESPASS_RATE * (Perks.SMOOTH_TALKER if Perks.has(p, "perk_smooth_talker") else 1.0)
 	return 0.0
+
+
+## Casing: is unmasked `peer` standing somewhere staff-only (drawing attention)?
+func trespassing(peer: int) -> bool:
+	var p := get_player(peer)
+	return p != null and is_unmasked(peer) and level != null and level.is_restricted(p.global_position)
 
 
 ## Security tapes (#203): is `peer`'s face on the tapes?

@@ -236,7 +236,7 @@ msgstr "返回"
 msgid "Back gate to the cases"
 msgstr ""
 
-msgid "Bags are in the vault. {drop} drops one if a guard is coming."
+msgid "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming."
 msgstr ""
 
 msgid "Balcony"
@@ -436,8 +436,9 @@ msgstr ""
 msgid "Career Criminal"
 msgstr "职业罪犯"
 
-msgid "Carry a bag to the green zone behind the van. Loot slows you down."
-msgstr "把一个袋子带到货车后面的绿色区域。赃物会让你变慢。"
+#, c-format
+msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
+msgstr ""
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
@@ -709,6 +710,9 @@ msgid "Down. Ooh, nice mask."
 msgstr ""
 
 msgid "Drag a tied hostage out the front to buy time"
+msgstr ""
+
+msgid "Drag it back to its corner by the whiteboard: too far away for him to see."
 msgstr ""
 
 msgid "Drag them"
@@ -1288,7 +1292,7 @@ msgstr ""
 msgid "Hold {interact} on the van's back doors once you're in the green zone."
 msgstr ""
 
-msgid "Hold {interact} on the van's back doors to start the heist."
+msgid "Hold {interact} on the van's back doors to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
 msgid "Hold {interact} on the van's back doors."
@@ -1694,9 +1698,6 @@ msgstr ""
 msgid "Look at Ace and hold {take}."
 msgstr ""
 
-msgid "Look at the van's back doors and hold E."
-msgstr "看着货车后门并按住 E。"
-
 msgid "Loot"
 msgstr ""
 
@@ -1795,6 +1796,12 @@ msgstr ""
 msgid "Maroon"
 msgstr "栗色"
 
+msgid "Masked already? Keen. Unmasked, a staff-only room just gets you shooed out. Masked, anyone who sees you calls it in."
+msgstr ""
+
+msgid "Masked up in plain view? Bold. Next time, somewhere nobody's looking."
+msgstr ""
+
 msgid "Masks"
 msgstr "面具"
 
@@ -1844,6 +1851,9 @@ msgid "Money, mostly."
 msgstr ""
 
 msgid "More jobs in the full game."
+msgstr ""
+
+msgid "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Drag it ({take}) out of his sight before his warning fills."
 msgstr ""
 
 msgid "Mouse sensitivity"
@@ -1962,6 +1972,9 @@ msgid "Not on my shift… fine. Hands up."
 msgstr ""
 
 msgid "Not with that attitude."
+msgstr ""
+
+msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. A lost customer gets shooed out; a masked one gets the police. Get out of sight, then hold {mask} to mask up."
 msgstr ""
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
@@ -2398,6 +2411,12 @@ msgstr "正在观战 %s——点击切换 · 你可以和其他观众交谈"
 msgid "STAFF DOOR — keyed lock"
 msgstr "员工门——钥匙锁"
 
+msgid "STAFF ONLY"
+msgstr ""
+
+msgid "STAFF ONLY — you're trespassing: guards and cameras notice you here"
+msgstr ""
+
 msgid "STAFF — a driver with keys"
 msgstr "员工——一名带着钥匙的司机"
 
@@ -2615,6 +2634,9 @@ msgstr "员工"
 msgid "Staff areas are staff only. Even if the door's open."
 msgstr ""
 
+msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
+msgstr ""
+
 msgid "Stand in front of the camera by the roller door."
 msgstr "站到卷帘门旁的摄像头前面。"
 
@@ -2830,9 +2852,6 @@ msgstr "%s 正在打开：%s…继续按住 E"
 msgid "The '62 Château Fauxbourg"
 msgstr ""
 
-msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
-msgstr "保安头上的 ? 表示他看到你了。离开他的视线，他就会平静下来；如果待着不动，他就会拉响警报。"
-
 msgid "The GPS tracker"
 msgstr "GPS 定位器"
 
@@ -2862,6 +2881,9 @@ msgstr "摄像头又开了，说明有人把它打开了。警报响了：带所
 
 msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
 msgstr "你进门时，杆子上的摄像头拍下了你的脸。在没人看见的地方戴上面具（{mask}），然后去办公室面板旁的录像机拿走录像带。"
+
+msgid "The camera's off. The guard isn't. Let him see you: his \"?\" fills, then he WARNS you and it turns red. Get out of his sight before the warning fills."
+msgstr ""
 
 msgid "The charge is burning through the lock…"
 msgstr ""
@@ -3115,6 +3137,9 @@ msgstr ""
 msgid "The yard guard's key ring"
 msgstr ""
 
+msgid "The yellow STAFF ONLY floor is right of the roller door as you walk in."
+msgstr ""
+
 msgid "There goes my high score."
 msgstr ""
 
@@ -3230,8 +3255,8 @@ msgstr "有人关闭监控摄像头后，把它们重新打开。"
 msgid "Tutorial"
 msgstr "教程"
 
-msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
-msgstr "教程完成！想玩的时候，进阶训练就在主菜单里。可在暂停菜单离开，或再玩一次。"
+msgid "Tutorial complete! Next up: Advanced training, about 5 minutes of tapes and takedowns. Or leave from the pause menu."
+msgstr ""
 
 msgid "Twelve years and nobody's ever tried anything here."
 msgstr ""
@@ -3392,7 +3417,7 @@ msgstr "等待房主重新开始…"
 msgid "Waiting for the host to start the heist"
 msgstr "等待房主开始行动"
 
-msgid "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump."
+msgid "Walk back out through the roller door, then hold {mask}."
 msgstr ""
 
 msgid "Walk with me."
@@ -3543,6 +3568,9 @@ msgstr ""
 msgid "You're TIED UP — talk someone into untying you"
 msgstr "你被绑起来了——说服别人给你松绑"
 
+msgid "You're UNMASKED: out here you're just a customer, and nobody minds. Now wander into the STAFF ONLY bay where the guard paces, and watch the HUD."
+msgstr ""
+
 msgid "You're coming with me."
 msgstr "你跟我走。"
 
@@ -3623,6 +3651,9 @@ msgid "[Vault door grinds open]"
 msgstr "[金库门嘎吱打开]"
 
 msgid "[{skip}] Skip this step"
+msgstr ""
+
+msgid "[{skip}] Start Advanced training now"
 msgstr ""
 
 msgid "basement pump room"
@@ -3920,3 +3951,15 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
+
+#~ msgid "Carry a bag to the green zone behind the van. Loot slows you down."
+#~ msgstr "把一个袋子带到货车后面的绿色区域。赃物会让你变慢。"
+
+#~ msgid "Look at the van's back doors and hold E."
+#~ msgstr "看着货车后门并按住 E。"
+
+#~ msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
+#~ msgstr "保安头上的 ? 表示他看到你了。离开他的视线，他就会平静下来；如果待着不动，他就会拉响警报。"
+
+#~ msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
+#~ msgstr "教程完成！想玩的时候，进阶训练就在主菜单里。可在暂停菜单离开，或再玩一次。"

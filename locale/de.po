@@ -236,7 +236,7 @@ msgstr "Zurück"
 msgid "Back gate to the cases"
 msgstr ""
 
-msgid "Bags are in the vault. {drop} drops one if a guard is coming."
+msgid "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming."
 msgstr ""
 
 msgid "Balcony"
@@ -436,8 +436,9 @@ msgstr ""
 msgid "Career Criminal"
 msgstr "Berufsverbrecher"
 
-msgid "Carry a bag to the green zone behind the van. Loot slows you down."
-msgstr "Trag einen Sack zur grünen Zone hinter dem Transporter. Beute macht dich langsamer."
+#, c-format
+msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
+msgstr ""
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop · {throw} throw)"
@@ -709,6 +710,9 @@ msgid "Down. Ooh, nice mask."
 msgstr ""
 
 msgid "Drag a tied hostage out the front to buy time"
+msgstr ""
+
+msgid "Drag it back to its corner by the whiteboard: too far away for him to see."
 msgstr ""
 
 msgid "Drag them"
@@ -1288,7 +1292,7 @@ msgstr ""
 msgid "Hold {interact} on the van's back doors once you're in the green zone."
 msgstr ""
 
-msgid "Hold {interact} on the van's back doors to start the heist."
+msgid "Hold {interact} on the van's back doors to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
 msgid "Hold {interact} on the van's back doors."
@@ -1694,9 +1698,6 @@ msgstr ""
 msgid "Look at Ace and hold {take}."
 msgstr ""
 
-msgid "Look at the van's back doors and hold E."
-msgstr "Sieh die Hecktüren des Transporters an und halte E."
-
 msgid "Loot"
 msgstr ""
 
@@ -1795,6 +1796,12 @@ msgstr ""
 msgid "Maroon"
 msgstr "Weinrot"
 
+msgid "Masked already? Keen. Unmasked, a staff-only room just gets you shooed out. Masked, anyone who sees you calls it in."
+msgstr ""
+
+msgid "Masked up in plain view? Bold. Next time, somewhere nobody's looking."
+msgstr ""
+
 msgid "Masks"
 msgstr "Masken"
 
@@ -1844,6 +1851,9 @@ msgid "Money, mostly."
 msgstr ""
 
 msgid "More jobs in the full game."
+msgstr ""
+
+msgid "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Drag it ({take}) out of his sight before his warning fills."
 msgstr ""
 
 msgid "Mouse sensitivity"
@@ -1962,6 +1972,9 @@ msgid "Not on my shift… fine. Hands up."
 msgstr ""
 
 msgid "Not with that attitude."
+msgstr ""
+
+msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. A lost customer gets shooed out; a masked one gets the police. Get out of sight, then hold {mask} to mask up."
 msgstr ""
 
 msgid "Now get the alarm tripped: let the camera on the pole see you."
@@ -2398,6 +2411,12 @@ msgstr "ZUSCHAUER: %s — klicken zum Wechseln · du kannst mit anderen Zuschaue
 msgid "STAFF DOOR — keyed lock"
 msgstr "PERSONALTÜR — Schlüsselschloss"
 
+msgid "STAFF ONLY"
+msgstr ""
+
+msgid "STAFF ONLY — you're trespassing: guards and cameras notice you here"
+msgstr ""
+
 msgid "STAFF — a driver with keys"
 msgstr "PERSONAL — ein Fahrer mit Schlüsseln"
 
@@ -2615,6 +2634,9 @@ msgstr "Personal"
 msgid "Staff areas are staff only. Even if the door's open."
 msgstr ""
 
+msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
+msgstr ""
+
 msgid "Stand in front of the camera by the roller door."
 msgstr "Stell dich vor die Kamera beim Rolltor."
 
@@ -2830,9 +2852,6 @@ msgstr "%s öffnet: %s… halte E gedrückt"
 msgid "The '62 Château Fauxbourg"
 msgstr ""
 
-msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
-msgstr "Das ? über der Wache heißt, dass sie dich gesehen hat. Geh ihr aus dem Blickfeld, dann beruhigt sie sich; bleibst du, schlägt sie Alarm."
-
 msgid "The GPS tracker"
 msgstr "Der GPS-Tracker"
 
@@ -2862,6 +2881,9 @@ msgstr "Die Kamera ist wieder AN, also hat sie jemand eingeschaltet. Der Alarm l
 
 msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
 msgstr "Die Kamera am Mast hat dein Gesicht beim Reinkommen aufgenommen. Setz ungesehen die Maske auf ({mask}) und nimm dann die Bänder aus dem Rekorder beim Büropanel."
+
+msgid "The camera's off. The guard isn't. Let him see you: his \"?\" fills, then he WARNS you and it turns red. Get out of his sight before the warning fills."
+msgstr ""
 
 msgid "The charge is burning through the lock…"
 msgstr ""
@@ -3115,6 +3137,9 @@ msgstr ""
 msgid "The yard guard's key ring"
 msgstr ""
 
+msgid "The yellow STAFF ONLY floor is right of the roller door as you walk in."
+msgstr ""
+
 msgid "There goes my high score."
 msgstr ""
 
@@ -3230,8 +3255,8 @@ msgstr "Schalte die Überwachungskameras wieder ein, nachdem jemand sie ausgesch
 msgid "Tutorial"
 msgstr "Tutorial"
 
-msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
-msgstr "Tutorial abgeschlossen! Das fortgeschrittene Training findest du jederzeit im Hauptmenü. Verlasse es über das Pausenmenü oder spiel noch einmal."
+msgid "Tutorial complete! Next up: Advanced training, about 5 minutes of tapes and takedowns. Or leave from the pause menu."
+msgstr ""
 
 msgid "Twelve years and nobody's ever tried anything here."
 msgstr ""
@@ -3392,7 +3417,7 @@ msgstr "Warte, bis der Host neu startet…"
 msgid "Waiting for the host to start the heist"
 msgstr "Warte, bis der Host den Coup startet"
 
-msgid "Walk to the green zone behind the van. {move} to move, {sprint} to sprint, {jump} to jump."
+msgid "Walk back out through the roller door, then hold {mask}."
 msgstr ""
 
 msgid "Walk with me."
@@ -3543,6 +3568,9 @@ msgstr ""
 msgid "You're TIED UP — talk someone into untying you"
 msgstr "Du bist GEFESSELT — überrede jemanden, dich loszubinden"
 
+msgid "You're UNMASKED: out here you're just a customer, and nobody minds. Now wander into the STAFF ONLY bay where the guard paces, and watch the HUD."
+msgstr ""
+
 msgid "You're coming with me."
 msgstr "Du kommst mit mir."
 
@@ -3623,6 +3651,9 @@ msgid "[Vault door grinds open]"
 msgstr "[Tresortür öffnet sich knirschend]"
 
 msgid "[{skip}] Skip this step"
+msgstr ""
+
+msgid "[{skip}] Start Advanced training now"
 msgstr ""
 
 msgid "basement pump room"
@@ -3920,3 +3951,15 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
+
+#~ msgid "Carry a bag to the green zone behind the van. Loot slows you down."
+#~ msgstr "Trag einen Sack zur grünen Zone hinter dem Transporter. Beute macht dich langsamer."
+
+#~ msgid "Look at the van's back doors and hold E."
+#~ msgstr "Sieh die Hecktüren des Transporters an und halte E."
+
+#~ msgid "The ? over the guard means it has seen you. Step out of its sight and it calms down; stay, and it raises the alarm."
+#~ msgstr "Das ? über der Wache heißt, dass sie dich gesehen hat. Geh ihr aus dem Blickfeld, dann beruhigt sie sich; bleibst du, schlägt sie Alarm."
+
+#~ msgid "Tutorial complete! Advanced training is in the main menu when you want it. Leave from the pause menu, or play again."
+#~ msgstr "Tutorial abgeschlossen! Das fortgeschrittene Training findest du jederzeit im Hauptmenü. Verlasse es über das Pausenmenü oder spiel noch einmal."

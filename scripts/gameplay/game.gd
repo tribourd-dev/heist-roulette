@@ -356,6 +356,8 @@ func _banner_text(my_id: int) -> String:
 	elif _heist.is_alarm():
 		var t := int(ceil(_heist.time_left))
 		headline = tr("ALARM!  %s  Police arrive in %d:%02d") % [I18n.show(_heist.alarm_reason), t / 60, t % 60]
+	elif _heist.trespassing(my_id):
+		headline = tr("STAFF ONLY — you're trespassing: guards and cameras notice you here")
 	elif _heist.is_unmasked(my_id):
 		headline = tr("CASING — look around like a customer; staff-only rooms draw attention")
 	else:

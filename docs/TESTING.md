@@ -73,7 +73,7 @@ Debug builds only (`OS.is_debug_build()`); a release export never creates it. It
 | `--host --dev-job-run` | Every job of every target (#227): carried, frisked, cut, pulled | `[dev-job] done: 28/28 jobs completed` |
 | `--host --dev-stealth-run` | Takedown, tie, drag, phone, getaway; then the weapons | `done: silent=true tied=true line_cut=true alarm=false` |
 | `--host --dev-restraint-run` (+2 clients) | Grab, tie, untie, struggle | Each step printed |
-| `--dev-tutorial-run` | Both tutorial parts with bots | `[dev-tutorial] done: finished=true` |
+| `--dev-tutorial-run` | Both tutorial parts with bots, then on to Advanced training from the end-of-tutorial offer. With a window it saves each new part 1 lesson's screen to `.smoke/tutorial/` | `[dev-tutorial] done: finished=true`, then `[dev-tutorial] advanced done: finished=true` |
 | `--host --start-heist --perf=S` | Performance sample | `[perf] …` lines (see `PERFORMANCE.md`) |
 
 Run several at once on different `--port`s. On Git Bash `timeout` doesn't kill Godot: run in the background and `kill` after N seconds.
