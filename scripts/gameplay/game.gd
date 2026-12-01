@@ -144,7 +144,8 @@ func _on_session_started() -> void:
 		_spawn_player(1)
 		# Casing (masks off at the start) for real heists, not dev runs or the tutorial.
 		_heist.casing_enabled = not (Network.dev_tutorial or Network.dev_heist_run or Network.dev_tools_run
-			or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_assault_run or Network.dev_job_run)
+			or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_assault_run or Network.dev_job_run
+			or Network.dev_statue_run)
 		_heist.surprises_enabled = _heist.casing_enabled  # mid-heist surprises (#207): same sessions
 		if Network.dev_tutorial:
 			var tut := Tutorial.start(self, _heist)  # the training heist (#152)
@@ -173,6 +174,8 @@ func _on_session_started() -> void:
 			preload("res://scripts/gameplay/dev_job_run.gd").start(self, _heist, _players.get_node("1"))  # the job (#227)
 		if Network.dev_stealth_run:
 			DevStealthRun.start_stealth(self, _heist, _players.get_node("1"))
+	if Network.dev_statue_run or (Network.dev_one_more_thing and multiplayer.is_server()):
+		DevStatueRun.start(self, _heist, _players)  # "One More Thing": the Founder's Statue
 	_apply_mouse()
 
 
@@ -200,7 +203,8 @@ func _on_session_ended() -> void:
 
 func _on_peer_connected(id: int) -> void:
 	# Joining mid-heist makes you a spectator: no body until back at the van (#63).
-	if multiplayer.is_server() and not _session.admit(id):
+	# (--one-more-thing: the heist is already on, and late joiners play.)
+	if multiplayer.is_server() and (Network.dev_one_more_thing or not _session.admit(id)):
 		_spawn_player(id)
 
 
@@ -216,7 +220,10 @@ func _spawn_player(id: int) -> void:
 	if _players.has_node(str(id)):
 		return
 	var index := _players.get_child_count()
-	_spawner.spawn({"id": id, "pos": _heist.spawn_point(index), "yaw": _heist.spawn_yaw(index)})
+	var at := {"pos": _heist.spawn_point(index), "yaw": _heist.spawn_yaw(index)}
+	if Network.dev_one_more_thing:
+		at = DevStatueRun.hall_spawn(index)  # in the hall, by the statue
+	_spawner.spawn({"id": id, "pos": at.pos, "yaw": at.yaw})
 
 
 ## Host: spawn a tutorial bot's body (#152). Same as a player's.

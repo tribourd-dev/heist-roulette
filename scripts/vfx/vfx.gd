@@ -33,6 +33,9 @@ const EVENTS := {
 	"wall_drilled": ["dust", "obstacle_data:wall"],
 	"vent_opened": ["dust", "obstacle_data:vent"],
 	"truck_opened": ["dust", "obstacle_data:truck"],  # the doors spread; sparks if drilled
+	# The Founder's Statue: sparks off whatever it clipped, dust where it lands.
+	"statue_clang": ["sparks", "by"],
+	"statue_crashed": ["dust", "by"],
 }
 
 ## Effect look: amount, lifetime (s), colour, size (m), speed range, spread (deg), gravity.

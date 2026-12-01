@@ -602,7 +602,7 @@ func _look(d: Vector2) -> void:
 		d *= look_scale(_feel.ads_amount())
 	if _held_view != null:
 		_held_view.add_look(d)
-	rotate_y(d.x)
+	rotate_y(FounderStatue.gate_turn(self, d.x))  # a carried statue stops at the walls
 	_head.rotation.x = clampf(_head.rotation.x + d.y, -MAX_PITCH, MAX_PITCH)
 
 
@@ -840,6 +840,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		# targets cameras 3 m up).
 		target = first_aim_target(get_tree().get_nodes_in_group("interaction_providers"),
 			name.to_int(), from, -_camera.global_basis.z)
+	target = FounderStatue.retarget(_heist, target, name.to_int())  # E on a wobbling statue's carrier steadies it
 	aim_target = target
 
 	_update_take(delta, target)

@@ -49,7 +49,31 @@ msgid "%s (grabbed)"
 msgstr "%s (agarrado)"
 
 #, c-format
+msgid "%s banged the statue into something"
+msgstr ""
+
+#, c-format
+msgid "%s clipped a column with the statue"
+msgstr ""
+
+#, c-format
+msgid "%s clipped the door frame with the statue"
+msgstr ""
+
+#, c-format
+msgid "%s dropped the Founder's Statue! Now worth $%s"
+msgstr ""
+
+#, c-format
 msgid "%s got nabbed! Bonk, tase or tackle that guard before the cuffs click!"
+msgstr ""
+
+#, c-format
+msgid "%s got the Founder's Statue to the van! +$%s"
+msgstr ""
+
+#, c-format
+msgid "%s steadied the statue"
 msgstr ""
 
 #, c-format
@@ -1245,6 +1269,10 @@ msgstr ""
 
 #, c-format
 msgid "Heave up a drum of Blue Ember ($%s)"
+msgstr ""
+
+#, c-format
+msgid "Heave up the Founder's Statue ($%s)"
 msgstr ""
 
 msgid "Heavy Lifter"
@@ -2697,6 +2725,9 @@ msgstr ""
 msgid "Stand in front of the camera by the roller door."
 msgstr "Ponte delante de la cámara junto a la persiana metálica."
 
+msgid "Stand still to steady it, or get a hand"
+msgstr ""
+
 msgid "Start heist"
 msgstr "Empezar el golpe"
 
@@ -2707,6 +2738,9 @@ msgid "Stay out of their sight"
 msgstr "No dejes que te vea"
 
 msgid "Staying. Right here. Like a plant."
+msgstr ""
+
+msgid "Steady the statue"
 msgstr ""
 
 #, c-format
@@ -2757,6 +2791,9 @@ msgid "System default"
 msgstr "Idioma del sistema"
 
 msgid "TAPES TAKEN"
+msgstr ""
+
+msgid "THE FOUNDER"
 msgstr ""
 
 msgid "THE GOLDEN PARACHUTE — the owner's yacht, stern-to; the safe's below deck"
@@ -2910,6 +2947,28 @@ msgid "The %s is opening the %s… keep holding E"
 msgstr "%s está abriendo: %s… sigue manteniendo E"
 
 msgid "The '62 Château Fauxbourg"
+msgstr ""
+
+#, c-format
+msgid "The Founder's Statue: $%s, dented %s times"
+msgstr ""
+
+#, c-format
+msgid "The Founder's Statue: $%s, dented once"
+msgstr ""
+
+#, c-format
+msgid "The Founder's Statue: $%s, not a scratch on it"
+msgstr ""
+
+msgid "The Founder's Statue: left behind"
+msgstr ""
+
+#, c-format
+msgid "The Founder's Statue: left behind, dented %s times"
+msgstr ""
+
+msgid "The Founder's Statue: left behind, dented once"
 msgstr ""
 
 msgid "The GPS tracker"
@@ -3917,6 +3976,10 @@ msgid "staff gate"
 msgstr ""
 
 msgid "stairwell"
+msgstr ""
+
+#, c-format
+msgid "statue ($%s)"
 msgstr ""
 
 msgid "strongroom"

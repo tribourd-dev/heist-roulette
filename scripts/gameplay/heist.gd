@@ -261,7 +261,7 @@ func score_line() -> int:
 		return 0
 	var values: Array = []
 	for b in _bags:
-		if is_instance_valid(b) and not b.get("job"):
+		if is_instance_valid(b) and not b.get("job") and not b.get("bonus"):  # nor the Founder's Statue: never required
 			values.append(b.value)
 	return score_line_for(values)
 
@@ -593,6 +593,8 @@ func carrying_heavy(peer: int) -> bool:
 ## a Blue Ember drum by hand crawls and the hand truck rolls (#259, HandTruck).
 func carry_speed(peer: int, normal: float) -> float:
 	var bag = carried_bag(peer)
+	if bag != null and bag.has_method("carry_speed"):
+		return bag.carry_speed(normal)  # the Founder's Statue (founder_statue.gd)
 	var dragging := _hostages != null and _hostages.dragging(peer) != ""
 	if HandTruck.of_peer(level, peer) != null and not dragging and (bag == null or HandTruck.is_drum(bag)):
 		return HandTruck.SPEED  # the truck rolls a drum (or nothing), not other loot or a hostage
@@ -821,7 +823,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		# One free hand: nothing to pick up while you're holding something.
 		if not item.is_pickable() or _hands_full(peer):
 			return {}
-		var pick_time: float = item.PICKUP_TIME * (Perks.QUICK_HANDS if item in _bags and Perks.has(get_player(peer), "perk_quick_hands") else 1.0)
+		var pick_time: float = item.pickup_time() * (Perks.QUICK_HANDS if item in _bags and Perks.has(get_player(peer), "perk_quick_hands") else 1.0)
 		return {"prompt": item.pickup_prompt(), "time": pick_time}
 	if target.begins_with("player:"):
 		var id := target.substr(7).to_int()
@@ -1096,8 +1098,8 @@ func request_throw() -> void:
 	var p := get_player(sender)
 	if bag == null or p == null or not can_act(sender):
 		return
-	if HandTruck.is_drum(bag):
-		return  # nobody throws a drum of Blue Ember (#259): carry it or wheel it
+	if HandTruck.is_drum(bag) or bag.get("unthrowable") == true:
+		return  # nobody throws a drum of Blue Ember (#259) or the Founder's Statue: carry it
 	var head := p.get_node_or_null("Head") as Node3D
 	var aim: Node3D = head if head != null else p
 	var forward := -aim.global_basis.z
@@ -1493,6 +1495,9 @@ func _end(new_state: int, text: String) -> void:
 	print("[heist] layout seed %d%s" % [layout_seed, " (mirrored)" if level != null and level.mirrored else ""])
 	if _job and _job.result_line() != "":
 		result_text += "\n" + _job.result_line()  # the job (#227)
+	for b in _bags:
+		if is_instance_valid(b) and b.has_method("result_line") and b.result_line() != "":
+			result_text += "\n" + b.result_line()  # the Founder's Statue
 	var ok := haul_ok()
 	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids, "haul_ok": ok})
 	print("[heist] END (%s, winner %s, haul %s): %s" % [State.keys()[new_state], winner, "ok" if ok else "short", I18n.show(text)])  # unpacked (a packed line printed raw)
@@ -1548,7 +1553,8 @@ func _secure(bag) -> void:
 	print("[heist] secured $%d (total $%d)" % [bag.value, cash])
 	var most := 0
 	for b in _bags:
-		most = maxi(most, b.value)
+		if not b.get("bonus"):  # the Founder's Statue isn't "the biggest bag"
+			most = maxi(most, b.value)
 	heist_event.emit("bag_secured", {"by": carrier, "bag": str(bag.name), "kind": bag.kind,
 		"value": bag.value, "max_value": most})
 	if bag.get("job") == true and _job:

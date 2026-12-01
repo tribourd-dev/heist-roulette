@@ -57,9 +57,39 @@ msgstr ""
 msgid "%s (grabbed)"
 msgstr ""
 
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "%s banged the statue into something"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "%s clipped a column with the statue"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "%s clipped the door frame with the statue"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "%s dropped the Founder's Statue! Now worth $%s"
+msgstr ""
+
 #: scripts/gameplay/guard_catch.gd
 #, c-format
 msgid "%s got nabbed! Bonk, tase or tackle that guard before the cuffs click!"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "%s got the Founder's Statue to the van! +$%s"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "%s steadied the statue"
 msgstr ""
 
 #: scripts/ui/ping_marker.gd
@@ -1659,6 +1689,11 @@ msgstr ""
 #: scripts/gameplay/loot_bag.gd
 #, c-format
 msgid "Heave up a drum of Blue Ember ($%s)"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "Heave up the Founder's Statue ($%s)"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -3588,6 +3623,10 @@ msgstr ""
 msgid "Stand in front of the camera by the roller door."
 msgstr ""
 
+#: scripts/gameplay/founder_statue.gd
+msgid "Stand still to steady it, or get a hand"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Start heist"
 msgstr ""
@@ -3602,6 +3641,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Staying. Right here. Like a plant."
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+msgid "Steady the statue"
 msgstr ""
 
 #: scripts/autoload/steam_service.gd
@@ -3668,6 +3711,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/tape_recorder.gd
 msgid "TAPES TAKEN"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+msgid "THE FOUNDER"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -3871,6 +3918,34 @@ msgstr ""
 
 #: scripts/levels/mansion_level.gd
 msgid "The '62 Château Fauxbourg"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "The Founder's Statue: $%s, dented %s times"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "The Founder's Statue: $%s, dented once"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "The Founder's Statue: $%s, not a scratch on it"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+msgid "The Founder's Statue: left behind"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "The Founder's Statue: left behind, dented %s times"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+msgid "The Founder's Statue: left behind, dented once"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -5219,6 +5294,11 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "stairwell"
+msgstr ""
+
+#: scripts/gameplay/founder_statue.gd
+#, c-format
+msgid "statue ($%s)"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
