@@ -6,8 +6,21 @@ extends GutTest
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
 
+func before_each() -> void:
+	Levels.all_levels = true  # picking between targets: the full roster (the launch board is just the bank)
+
+
 func after_each() -> void:
 	Demo.forced = false
+	Levels.all_levels = false
+
+
+func test_launch_board_lists_just_the_bank() -> void:
+	Levels.all_levels = false
+	var ids: Array[String] = []
+	for e in JobListings.entries("bank"):
+		ids.append(e.id)
+	assert_eq(ids, ["bank"] as Array[String], "the launch job board (Levels.LAUNCH)")
 
 
 func _heist() -> Node:

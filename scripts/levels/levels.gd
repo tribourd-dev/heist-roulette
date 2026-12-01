@@ -17,17 +17,27 @@ const ALL := {
 }
 const ORDER: Array[String] = ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina"]
 const DEFAULT := "bank"
+## Launch scope (owner, 2026-12-01: "focus on just the bank map for now and leave
+## the other maps for post launch"): the job board offers these; the other
+## targets stay built and tested (--level=, the dev runs, the route and job
+## checks) for after launch. `--all-levels` (dev) puts them all back on the board.
+const LAUNCH: Array[String] = ["bank"]
+## Every target on the job board (dev: `--all-levels`; tests and scenarios set it).
+static var all_levels := false
 
 
 static func has(id: String) -> bool:
 	return ALL.has(id) and (not Demo.is_demo() or id in Demo.LEVELS)
 
 
-## The job board's targets in this build (just the bank in the demo, #89).
+## The job board's targets in this build: the launch roster (LAUNCH), every
+## target with `--all-levels`, just the bank in the demo (#89).
 static func available() -> Array[String]:
-	if not Demo.is_demo():
+	if Demo.is_demo():
+		return ORDER.filter(func(id: String) -> bool: return id in Demo.LEVELS)
+	if all_levels:
 		return ORDER
-	return ORDER.filter(func(id: String) -> bool: return id in Demo.LEVELS)
+	return ORDER.filter(func(id: String) -> bool: return id in LAUNCH)
 
 
 ## A new, unbuilt Level for `id` (the default level for an unknown id).

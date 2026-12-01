@@ -88,6 +88,8 @@ func open(entries: Array[Dictionary], tier_name: String) -> void:
 	_subtitle.text = tr("Difficulty: %s. Change it on the sign under the board.") % tier_name
 	if Demo.is_demo():
 		_subtitle.text += " " + tr("More jobs in the full game.")  # the demo's list is just the bank
+	elif not Levels.all_levels and Levels.available().size() < Levels.ORDER.size():
+		_subtitle.text += " " + tr("More jobs coming after launch.")  # the launch roster (Levels.LAUNCH)
 	_footer_pad = not Glyphs.gamepad
 	_update_footer()
 	for c in _cards:

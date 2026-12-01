@@ -103,6 +103,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--crash-test` | With `--telemetry`: send one test error to Sentry at start-up and print its id |
 | `--native-crash-test` | With `--telemetry`: crash the engine 2 s after start-up, to check native crash reports and their debug symbols in Sentry |
 | `--demo` | Behave like the Next Fest demo build: bank only (plus the tutorial), wishlist button on the results screen |
+| `--all-levels` | Put every target on the job board. The launch board offers just the bank (`Levels.LAUNCH`); the others are post-launch but still load with `--level` |
 | `--quit-after=SECONDS` | Leave and quit cleanly after that long |
 
 New dev flags go in `Network.parse_dev_args()` (with a test in `tests/unit/test_network.gd`) and in this table and the README's.

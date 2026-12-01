@@ -8,12 +8,19 @@ const SteamServiceScript := preload("res://scripts/autoload/steam_service.gd")
 
 func after_each() -> void:
 	Demo.forced = false
+	Levels.all_levels = false
 
 
-func test_full_game_has_every_target() -> void:
+func test_launch_board_is_the_bank_and_the_rest_stay_loadable() -> void:
 	assert_false(Demo.is_demo())
+	assert_eq(Levels.available(), Levels.LAUNCH, "the launch job board (owner: bank first, the rest post launch)")
+	assert_eq(Levels.available(), ["bank"] as Array[String])
+	assert_true(Levels.has("jewelry"), "post-launch targets still load for --level and the dev runs")
+
+
+func test_all_levels_puts_every_target_on_the_board() -> void:
+	Levels.all_levels = true
 	assert_eq(Levels.available(), Levels.ORDER)
-	assert_true(Levels.has("jewelry"))
 
 
 func test_demo_is_bank_only() -> void:

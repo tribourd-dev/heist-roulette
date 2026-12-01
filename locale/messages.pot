@@ -2462,6 +2462,10 @@ msgid "Money, mostly."
 msgstr ""
 
 #: scripts/ui/job_picker.gd
+msgid "More jobs coming after launch."
+msgstr ""
+
+#: scripts/ui/job_picker.gd
 msgid "More jobs in the full game."
 msgstr ""
 

@@ -651,6 +651,7 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 ## A whole heist at the jewellers, quietly: pick it on the job board, bolt
 ## cutters on the gate, the glass cutter on a case, the jewels to the van, escape.
 static func _jewelry_heist(r: ScenarioRunner) -> void:
+	Levels.all_levels = true  # a post-launch target: on the board for this run
 	if not await host_from_menu(r):
 		return
 	var h := r.heist()
@@ -978,6 +979,7 @@ static func _said(npc: Node3D) -> bool:
 ## (each swap frees one level and builds the next), then check the bank comes
 ## back with the same node count and memory hasn't crept up: leaks show here.
 static func _level_soak(r: ScenarioRunner) -> void:
+	Levels.all_levels = true  # soak every target (post-launch ones too) for leaks
 	if not await host_from_menu(r):
 		return
 	var h := r.heist()
