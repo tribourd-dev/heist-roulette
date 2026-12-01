@@ -1,5 +1,5 @@
 extends GutTest
-## First National Bank as the multi-storey reference map (#259 rev. 2): a
+## The Prosperous & Unassailable Bank (the small bank, formerly "First National Bank") as the multi-storey reference map (#259 rev. 2): a
 ## basement, the street-level bank, an executive floor over a mezzanine, and
 ## the roof. Each floor has its floor, its casing rules and its NPC budget;
 ## floors link in two or more places (guards can follow); the ways in and the

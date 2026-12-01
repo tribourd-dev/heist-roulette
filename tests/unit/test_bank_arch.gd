@@ -174,4 +174,4 @@ func test_facade_and_dressing_are_visual() -> void:
 	assert_eq(signs.size(), 1)
 	var sign := signs[0] as Label3D
 	assert_not_null(sign)
-	assert_eq(sign.text, "First National Bank", "a translation key: the Label3D translates it")
+	assert_eq(sign.text, "The Prosperous & Unassailable Bank", "a translation key: the Label3D translates it")

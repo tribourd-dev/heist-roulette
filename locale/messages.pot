@@ -1902,10 +1902,6 @@ msgstr ""
 msgid "Firing…"
 msgstr ""
 
-#: scripts/levels/bank_level.gd
-msgid "First National Bank"
-msgstr ""
-
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "First National Bank: Head Office"
 msgstr ""
@@ -5050,6 +5046,10 @@ msgstr ""
 
 #: scripts/gameplay/challenges.gd
 msgid "The Negotiator"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "The Prosperous & Unassailable Bank"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
