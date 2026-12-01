@@ -6,8 +6,9 @@ extends Node
 ##   [walk] van->vault / roof->lower lobby: the navmesh path's metres, its
 ##          seconds at a walk (Player.WALK_SPEED), and a player-sized capsule
 ##          actually walking it (stairs included) with the seconds it took
+##   [walk] way in <id>: each way in's path, street to vault, metres and seconds
 ## Ends "[dev-walk] done: ...". Host only; for --level=grand_bank (other targets
-## have no measuring points). Stage 1 extends it to every way in.
+## have no measuring points).
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 ## A capsule that makes no progress towards its next corner for this long is stuck.
@@ -63,10 +64,56 @@ func _run() -> void:
 			via, via / PlayerScript.WALK_SPEED, " ".join(legs)])
 	else:
 		print("[walk] van->vault by the main route: NO PATH on a leg (%s)" % " ".join(legs))
+	# Doors and gates aren't in the navmesh (a guard's path goes through a door,
+	# and the door decides), so open them all before the capsule walks.
+	ApproachCheck.open_gates(gb, {"gates": gb.obstacles.keys()}, true)
+	for i in 2:
+		await get_tree().physics_frame
 	var van := await _walk_leg(gb, map, "van->vault", GrandBankRooms.VAN_POINT, GrandBankRooms.VAULT_POINT)
 	var roof := await _walk_leg(gb, map, "roof->lower lobby", GrandBankRooms.ROOF_POINT, GrandBankRooms.LOWER_LOBBY_POINT)
-	print("[dev-walk] done: storeys joined %d/%d, van->vault %.1f m %.1f s walked %s, roof->lower lobby %.1f m walked %s (layout %d)" % [
-		joined, pairs, van.metres, van.metres / PlayerScript.WALK_SPEED, van.walked, roof.metres, roof.walked, gb.built_seed])
+	# Every way in (stage 1): its declared path, street to vault, at a player's speeds.
+	var shortest := INF
+	for a in gb.approaches():
+		var t := approach_time(a.path)
+		shortest = minf(shortest, t.metres)
+		print("[walk] way in %s (%s, storey %d): %.1f m, %.1f s (%.0f m climbed, %d drops, %.0f m crawled)" % [
+			a.id, a.kind, a.enters, t.metres, t.seconds, t.climbed, t.drops, t.crawled])
+	var in_range: bool = van.metres >= VAN_VAULT_MIN and van.metres <= VAN_VAULT_MAX
+	print("[dev-walk] done: storeys joined %d/%d, van->vault %.1f m %.1f s walked %s (%s %.0f-%.0f m), roof->lower lobby %.1f m walked %s, shortest way in %.1f m (layout %d)" % [
+		joined, pairs, van.metres, van.metres / PlayerScript.WALK_SPEED, van.walked, "in" if in_range else "OUT OF", VAN_VAULT_MIN,
+		VAN_VAULT_MAX, roof.metres, roof.walked, shortest, gb.built_seed])
+
+
+## The owner's range for the shortest van-to-vault walk (#351).
+const VAN_VAULT_MIN := 115.0
+const VAN_VAULT_MAX := 145.0
+## Seconds a one-storey drop takes, landing included.
+const DROP_S := 0.9
+
+
+## An approach path's length and time at a player's speeds: walking, crawling
+## (crouched) in vents, climbing ladders (Ladder.CLIMB_SPEED for the height),
+## dropping. {metres, seconds, climbed, drops, crawled}. Pure.
+static func approach_time(path: Array) -> Dictionary:
+	var out := {"metres": 0.0, "seconds": 0.0, "climbed": 0.0, "drops": 0, "crawled": 0.0}
+	for i in range(1, path.size()):
+		var a := ApproachCheck.point_of(path[i - 1])
+		var b := ApproachCheck.point_of(path[i])
+		var d := a.distance_to(b)
+		out.metres += d
+		if ApproachCheck.is_climb(path[i]):
+			var up := absf(b.y - a.y)
+			out.climbed += up
+			out.seconds += up / Ladder.CLIMB_SPEED + Vector2(b.x - a.x, b.z - a.z).length() / PlayerScript.WALK_SPEED
+		elif ApproachCheck.is_drop(path[i]) and b.y < a.y - 1.0:
+			out.drops += 1
+			out.seconds += DROP_S
+		elif ApproachCheck.is_crouch(path[i - 1]) or ApproachCheck.is_crouch(path[i]):
+			out.crawled += d
+			out.seconds += d / PlayerScript.CROUCH_SPEED
+		else:
+			out.seconds += d / PlayerScript.WALK_SPEED
+	return out
 
 
 func _print_build(gb: GrandBankLevel) -> void:

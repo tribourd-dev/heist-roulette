@@ -36,6 +36,32 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## Grand Bank stage 1 (2026-12-01): shell and circulation (#351)
+
+Stage 0's shell plus every link between storeys (stairs, ladders, the chute, drops, skylights, vents), the lanes, the scaffolding, the fire escape, the tunnel's stairs and the 12 ways in with their placeholder gates. Still no NPCs, loot or dressing. Same machine and method as stage 0 (headless `--dev-walk-run` and `--perf=10` on Hard; windowed 1600 × 900, vsync on, `--perf=12` at fixed cameras with the local-only camera hack). `tools/bench.sh` now includes `grand_bank` (headless, parked at 0,10).
+
+| Measure | Stage 1 | Stage 0 | Limit (spec) |
+|---|---|---|---|
+| Navmesh bake | **105 ms**: 3 ms parse + 58 zone bakes (slowest 7 ms), 53 regions, 1,694 polygons. One region: 98 ms | 94 ms | 5 s (thread over 1 s) |
+| Storey pairs a guard paths between | **15/15**, seeds 0 and 1 | 15/15 | all |
+| Nodes | **1,857** in the level, 2,556 in the tree headless; 1,923 windowed after batching | 1,107 / 1,789 / 1,420 | 4,500 |
+| Level build | **226 ms**, bake included | 190 ms | 2 s |
+| Memory (static) | 148 MB headless, 165 MB windowed (video 294 MB) | 132 / 158 MB | 400 MB |
+| Host idle (headless, Hard, no NPCs) | process **1.49 ms** + physics **0.66 ms** | 0.88 + 0.48 | 4 ms |
+| Draw calls, worst viewpoint found | **1,040**: the archives (B1), looking north-east. The bridge looking down: 1,019; the hall floor: 905; the trading floor: 888; the street: 837; the east terrace: 774; the bridge looking north: 725; an aerial view: 656; the rotunda: 484; the atrium looking up: 249 | 613 | 1,100 (greybox) |
+| Frame, vsync on | 60 fps, 1 % low 60, no slow frames, at all ten viewpoints | 60 | no worse than the bank |
+
+**The walks (seed 0 / seed 1):**
+- **Van to vault, the shortest path: 120.4 m / 124.9 m** (26.8 / 27.8 s at a walk; walked by the capsule in 26.0 / 26.9 s), with every door open. Inside the owner's 115–145 m. Stage 0 was 114.8 m: the vault stair now starts at the far (west) end of the vault lobby.
+- The spec's main route (teller gate, cash office, core): 130.5 m, 29.0 s.
+- Roof to the lower lobby: 121.7 / 122.0 m, walked in 25.8 / 25.5 s.
+- **Each way in, along its declared path, street to vault** (`[walk] way in`), at a walk, 2 m/s on ladders, 0.9 s a drop: revolving door 150 m 33 s; deposit 137 m 31 s; cellar 143 m 33 s; mail 180 m 40 s; kitchen 214 m 48 s; staff entrance 178 m 40 s; armoured-car bay 135 m 32 s; loading dock 214 m 48 s; fire escape 201 m 45 s; scaffolding 263 m 59 s; roof 297 m 67 s; old tunnel 142 m 32 s. These follow the gates and stairs, so they're longer than the shortest path.
+
+**Reading it:**
+- **Draw calls are the one to watch.** 1,040 at the worst viewpoint is within the 1,100 greybox budget, but stage 0's 613 has grown with the stairs, rails, ladders' rungs, gates and outdoor structures, and nothing is culled yet. Stage 3's district visibility (spec section 8) must land before dressing (stage 5) adds more.
+- Bake, nodes, memory and build time have wide margins.
+- **Not measured yet:** 4 players with NPCs (stage 3), the network, the Steam Deck, the 12-swap leak soak.
+
 ## Grand Bank stage 0 (2026-12-01): the measuring prototype
 
 The shell of `grand_bank` (spec `docs/superpowers/specs/2026-12-01-grand-bank-design.md`, section 9): every room of the plan on six levels (B2, B1, G, 1, 2 and the roof) at the full 56 × 48 m footprint, with walls, door gaps, slabs, railings, parapets, both stairwells and the vault stair. No doors, NPCs, loot or dressing. Same machine as above (Ryzen 7 3700X, RTX 2060, Forward+, Godot 4.7.2). Headless: `--host --level=grand_bank --seed=0 --dev-walk-run` and `--perf=10`. Windowed: 1600 × 900 at fixed cameras (a local-only free-camera hack, not committed), `--perf=12`, vsync on and off (`--profile=archnovsync`).

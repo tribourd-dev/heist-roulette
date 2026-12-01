@@ -564,6 +564,7 @@ msgid "A gala downstairs, a masterpiece upstairs."
 msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
+#: scripts/gameplay/obstacles/glass_door.gd
 #: scripts/gameplay/obstacles/skylight.gd
 msgid "A glass cutter opens it quietly"
 msgstr ""
@@ -622,6 +623,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "A punch works too, but everyone hears it. From behind and unseen, a takedown is silent: try again."
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "A safe-deposit appointment"
 msgstr ""
 
 #: scripts/gameplay/civilian.gd
@@ -1348,6 +1353,7 @@ msgid "Cut the chain"
 msgstr ""
 
 #: scripts/gameplay/obstacles/display_case.gd
+#: scripts/gameplay/obstacles/glass_door.gd
 msgid "Cut the glass"
 msgstr ""
 
@@ -2918,6 +2924,10 @@ msgstr ""
 msgid "Loading dock"
 msgstr ""
 
+#: scripts/gameplay/obstacles/push_bar_door.gd
+msgid "Locked: it opens from the other side"
+msgstr ""
+
 #: scripts/ui/pause_menu.gd
 msgid "Locker"
 msgstr ""
@@ -2981,6 +2991,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Low"
+msgstr ""
+
+#: scripts/gameplay/obstacles/push_bar_door.gd
+msgid "Lower the bottom flight"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3810,6 +3824,10 @@ msgstr ""
 msgid "Pull the GPS tracker"
 msgstr ""
 
+#: scripts/gameplay/obstacles/push_bar_door.gd
+msgid "Push the bar"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Push to talk (V)"
 msgstr ""
@@ -4073,6 +4091,10 @@ msgstr ""
 msgid "Same thing, apparently."
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "Scaffolding to the terrace"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "SculptureLasers"
 msgstr ""
@@ -4240,6 +4262,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/alarmed_door.gd
 msgid "Smash the door in (alarm)"
+msgstr ""
+
+#: scripts/gameplay/obstacles/glass_door.gd
+msgid "Smash the glass (loud)"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -4742,12 +4768,20 @@ msgstr ""
 msgid "The alarm went off straight away."
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The armoured-car bay"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "The batch-tagged drum"
 msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "The building is surrounded!"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The cafe's cellar"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -4868,6 +4902,10 @@ msgstr ""
 msgid "The fence's weak stretch"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The fire escape"
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "The forged provenance papers"
 msgstr ""
@@ -4931,6 +4969,10 @@ msgstr ""
 msgid "The job: %s %s"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The kitchen door"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "The kitchen's staff only. So is the cellar. The good stuff's down there."
 msgstr ""
@@ -4959,12 +5001,20 @@ msgstr ""
 msgid "The lights have been flickering all week. Creepy, right?"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The loading dock"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "The loan papers"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The machine eats everyone's card. It's a lifestyle."
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The mail door"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -5001,6 +5051,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The old tunnel"
 msgstr ""
 
 #: scripts/levels/job_listings.gd
@@ -5043,8 +5097,16 @@ msgstr ""
 msgid "The registrar hit the panic button!"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The revolving door"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "The rigged deck"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The roof bulkhead"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -5071,6 +5133,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The safe? I'm the only one with the code, and I'm very nervous."
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_ways_in.gd
+msgid "The staff entrance"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -5388,7 +5454,7 @@ msgid "Tying up %s…"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
-msgid "UNDER CONSTRUCTION — walls and stairs only"
+msgid "UNDER CONSTRUCTION — no guards or loot yet"
 msgstr ""
 
 #: scripts/ui/results_screen.gd

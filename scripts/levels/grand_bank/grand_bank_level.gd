@@ -3,20 +3,22 @@ extends Level
 ## First National Bank: Head Office (level id "grand_bank"), the 15-minute bank
 ## with the vault deep within. Spec: docs/superpowers/specs/2026-12-01-grand-bank-design.md.
 ##
-## STAGE 0, the measuring prototype: the shell only (slabs, walls, door gaps,
-## the two stairwells and the vault stair) at the full planned footprint and
-## storey count, with no doors, NPCs or loot. It exists to measure the navmesh
-## bake, the node count, draw calls and build time before stage 1 builds on it
-## (docs/PERFORMANCE.md, "Grand Bank stage 0"). Reachable only with
+## STAGE 1, the shell and circulation (#351): every room and door gap (GBShell),
+## every stair, ladder, chute, drop and vent between storeys (GBLinks), the
+## lanes, scaffolding and fire escape (GBOutdoors), and the 12 ways in with
+## placeholder gates and the shortcuts that open from inside (GBWaysIn). No
+## NPCs, loot or set pieces yet (stages 2-4). Reachable only with
 ## --level=grand_bank: it is not on the job board (Levels.IN_CONSTRUCTION).
 ##
 ## The navmesh is baked per zone (GrandBankRooms.nav_zones(): districts by
 ## storey, each stairwell a zone of its own), from one parse of the level's
 ## colliders, and the zones join by edge connections at doors and landings.
+## Gates and doors (obstacles) aren't part of it, as on every map: a guard's
+## path goes through a door, and the door decides.
 
 const BRIEF: Array[String] = [
 	"HEAD OFFICE — five storeys, the vault on the lowest",
-	"UNDER CONSTRUCTION — walls and stairs only",
+	"UNDER CONSTRUCTION — no guards or loot yet",
 ]
 ## Bake each zone's edge flush with its box (no agent-radius shrink there), so
 ## neighbouring zones meet and join (NavigationMesh.border_size, metres).
@@ -54,13 +56,21 @@ func ground_holes() -> Array[Rect2]:
 
 func build_target() -> void:
 	GBShell.build(self)
+	GBLinks.build(self)
+	GBOutdoors.build(self)
+	GBWaysIn.build(self)
+
+
+## The 12 ways in (GBWaysIn), street to vault.
+func approaches() -> Array[Dictionary]:
+	return GBWaysIn.approaches()
 
 
 ## One region per zone, all baked from a single parse of the colliders.
 func _bake_navigation() -> void:
 	var t0 := Time.get_ticks_usec()
 	var source := NavigationMeshSourceGeometryData3D.new()
-	NavigationServer3D.parse_source_geometry_data(_nav.navigation_mesh, source, self)
+	NavigationServer3D.parse_source_geometry_data(_nav.navigation_mesh, source, _nav)
 	nav_parse_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	var i := 0
 	for zone in GrandBankRooms.nav_zones():
@@ -101,7 +111,7 @@ static func zone_navmesh(base: NavigationMesh, box: AABB) -> NavigationMesh:
 func bake_whole_ms() -> float:
 	var t0 := Time.get_ticks_usec()
 	var source := NavigationMeshSourceGeometryData3D.new()
-	NavigationServer3D.parse_source_geometry_data(_nav.navigation_mesh, source, self)
+	NavigationServer3D.parse_source_geometry_data(_nav.navigation_mesh, source, _nav)
 	var nm := NavigationMesh.new()
 	nm.geometry_parsed_geometry_type = _nav.navigation_mesh.geometry_parsed_geometry_type
 	nm.geometry_collision_mask = _nav.navigation_mesh.geometry_collision_mask

@@ -493,6 +493,9 @@ msgstr ""
 msgid "A punch works too, but everyone hears it. From behind and unseen, a takedown is silent: try again."
 msgstr ""
 
+msgid "A safe-deposit appointment"
+msgstr ""
+
 msgid "A screaming customer alerted a guard!"
 msgstr ""
 
@@ -2213,6 +2216,9 @@ msgstr ""
 msgid "Loading dock"
 msgstr ""
 
+msgid "Locked: it opens from the other side"
+msgstr ""
+
 msgid "Locker"
 msgstr "Spind"
 
@@ -2259,6 +2265,9 @@ msgid "Lovely weather. Don't touch anything."
 msgstr ""
 
 msgid "Low"
+msgstr ""
+
+msgid "Lower the bottom flight"
 msgstr ""
 
 msgid "Lucky fern."
@@ -2885,6 +2894,9 @@ msgstr ""
 msgid "Pull the GPS tracker"
 msgstr "GPS-Tracker abreißen"
 
+msgid "Push the bar"
+msgstr ""
+
 msgid "Push to talk (V)"
 msgstr "Push-to-Talk (V)"
 
@@ -3082,6 +3094,9 @@ msgstr ""
 msgid "Same thing, apparently."
 msgstr ""
 
+msgid "Scaffolding to the terrace"
+msgstr ""
+
 msgid "SculptureLasers"
 msgstr ""
 
@@ -3205,6 +3220,9 @@ msgid "Smash the case (alarm!)"
 msgstr "Vitrine einschlagen (Alarm!)"
 
 msgid "Smash the door in (alarm)"
+msgstr ""
+
+msgid "Smash the glass (loud)"
 msgstr ""
 
 msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
@@ -3584,11 +3602,17 @@ msgstr ""
 msgid "The alarm went off straight away."
 msgstr ""
 
+msgid "The armoured-car bay"
+msgstr ""
+
 msgid "The batch-tagged drum"
 msgstr ""
 
 msgid "The building is surrounded!"
 msgstr "Das Gebäude ist umstellt!"
+
+msgid "The cafe's cellar"
+msgstr ""
 
 msgid "The cage ledger"
 msgstr "Das Kassenbuch des Käfigs"
@@ -3680,6 +3704,9 @@ msgstr ""
 msgid "The fence's weak stretch"
 msgstr ""
 
+msgid "The fire escape"
+msgstr ""
+
 msgid "The forged provenance papers"
 msgstr ""
 
@@ -3728,6 +3755,9 @@ msgstr "Der Auftrag: %s"
 msgid "The job: %s %s"
 msgstr "Der Auftrag: %s %s"
 
+msgid "The kitchen door"
+msgstr ""
+
 msgid "The kitchen's staff only. So is the cellar. The good stuff's down there."
 msgstr ""
 
@@ -3749,10 +3779,16 @@ msgstr ""
 msgid "The lights have been flickering all week. Creepy, right?"
 msgstr ""
 
+msgid "The loading dock"
+msgstr ""
+
 msgid "The loan papers"
 msgstr ""
 
 msgid "The machine eats everyone's card. It's a lifestyle."
+msgstr ""
+
+msgid "The mail door"
 msgstr ""
 
 msgid "The manager hit the panic button!"
@@ -3781,6 +3817,9 @@ msgstr ""
 
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr "Das Büro ist nur fürs Personal: Geh wie ein Kunde hinein und setz drinnen, weg von der Kamera, die Maske auf. Der Rekorder steht neben dem Panel."
+
+msgid "The old tunnel"
+msgstr ""
 
 msgid "The owner never leaves his yacht. His safe is about to."
 msgstr ""
@@ -3812,8 +3851,14 @@ msgstr ""
 msgid "The registrar hit the panic button!"
 msgstr ""
 
+msgid "The revolving door"
+msgstr ""
+
 msgid "The rigged deck"
 msgstr "Das gezinkte Kartenspiel"
+
+msgid "The roof bulkhead"
+msgstr ""
 
 msgid "The route manifest"
 msgstr "Das Routenmanifest"
@@ -3833,6 +3878,9 @@ msgid "The safe room? Only I can open it, and I'm very ticklish about it."
 msgstr ""
 
 msgid "The safe? I'm the only one with the code, and I'm very nervous."
+msgstr ""
+
+msgid "The staff entrance"
 msgstr ""
 
 msgid "The staff keep fussing over something."
@@ -4070,7 +4118,7 @@ msgstr "Du fesselst…"
 msgid "Tying up %s…"
 msgstr "Du fesselst %s…"
 
-msgid "UNDER CONSTRUCTION — walls and stairs only"
+msgid "UNDER CONSTRUCTION — no guards or loot yet"
 msgstr ""
 
 msgid "UNLOCKED"

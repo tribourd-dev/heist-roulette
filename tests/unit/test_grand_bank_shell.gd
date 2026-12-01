@@ -29,7 +29,7 @@ func test_storey_areas_match_the_spec() -> void:
 	# walkable area is the block less the atrium (2,688 - 256); the executive
 	# floor is 40 x 44 m less the atrium either side of the bridge, plus 928 m²
 	# of terraces; the roof is 40 x 44 m less the dome.
-	assert_eq(GrandBankRooms.area(0), 2688.0, "G")
+	assert_eq(GrandBankRooms.area(0) + GrandBankRooms.area(0, GrandBankRooms.SHAFT), 2688.0, "G (the laundry chute is boxed in)")
 	assert_eq(GrandBankRooms.area(1), 2432.0, "1")
 	assert_eq(GrandBankRooms.area(2), 1536.0, "2 indoors")
 	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 928.0, "2 terraces")
@@ -48,7 +48,7 @@ func test_every_door_is_in_a_wall_between_two_places() -> void:
 		var at: float = d[1] if along == "x" else d[2]
 		var found := false
 		for run in GBShell.edge_runs(k):
-			if run.along == along and is_equal_approx(run.line, line) and run.kind in ["wall", "counter"] \
+			if run.along == along and is_equal_approx(run.line, line) and run.kind in ["wall", "counter", "railing", "parapet"] \
 					and at - float(d[3]) / 2.0 >= run.from - 0.01 and at + float(d[3]) / 2.0 <= run.to + 0.01:
 				found = true
 		assert_true(found, "door %s sits wholly in a wall" % [d])
@@ -110,7 +110,7 @@ func test_shell_builds_within_the_stage_0_limits() -> void:
 	assert_gt(lvl.nav_regions.size(), 30, "one region per zone")
 	assert_lte(lvl.lowest_floor(), Storey.y(GrandBankRooms.LOWEST), "B2 isn't 'off the map'")
 	var bodies := lvl.find_children("Shell*", "StaticBody3D", true, false)
-	assert_eq(bodies.size(), 7, "one merged collider per storey, plus the stairs")
+	assert_eq(bodies.size(), 9, "one merged collider per storey, plus the stairs, the links and the outdoors")
 
 
 func test_a_guard_walks_through_every_door() -> void:
@@ -120,6 +120,10 @@ func test_a_guard_walks_through_every_door() -> void:
 	var crossed := 0
 	var checked := 0
 	for d: Array in GrandBankRooms.DOORS:
+		var opts := GrandBankRooms.door_options(d)
+		if opts.get("edge", false) or opts.get("link", false) or opts.get("vent", false) or opts.get("drill", false) \
+				or opts.get("low_rail", false) or opts.get("shaft", false):
+			continue  # outdoors, a ladder's top, a crawl, the drill's wall, a drop, a shaft: not a guard's way
 		var y := Storey.y(int(d[0]))
 		var c := Vector3(d[1], y, d[2])
 		var n := Vector3(0, 0, 1) if d[4] == "x" else Vector3(1, 0, 0)
@@ -127,15 +131,14 @@ func test_a_guard_walks_through_every_door() -> void:
 		var b := lvl._m(c + n)
 		var ca := NavigationServer3D.map_get_closest_point(map, a)
 		var cb := NavigationServer3D.map_get_closest_point(map, b)
-		if ca.distance_to(a) > 0.8 or cb.distance_to(b) > 0.8:
-			continue  # air on one side (the fire escape's door, before stage 1 builds the stair)
+		assert_true(ca.distance_to(a) <= 0.8 and cb.distance_to(b) <= 0.8, "door %s has navmesh on both sides" % [d])
 		checked += 1
 		var r: Dictionary = WalkRun.path_between(map, a, b)
 		if r.ok and r.metres < 4.0:
 			crossed += 1
 		else:
 			assert_true(false, "door %s: a guard goes %.1f m round instead of through" % [d, r.metres])
-	assert_gte(checked, GrandBankRooms.DOORS.size() - 2, "nearly every door has floor both sides")
+	assert_gt(checked, 100, "the walkable doors")
 	assert_eq(crossed, checked)
 
 

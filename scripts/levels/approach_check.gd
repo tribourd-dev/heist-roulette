@@ -37,6 +37,12 @@ static func is_drop(item) -> bool:
 	return item is Array and item.size() > 1 and item[1] == "drop"
 
 
+## A point on a ladder (the Grand Bank's shafts and roof ladders, Ladder): the
+## leg to it climbs, so it needs clearance, not floor, like a drop.
+static func is_climb(item) -> bool:
+	return item is Array and item.size() > 1 and item[1] == "climb"
+
+
 ## Open `approach`'s gates (or close them again), as the heist would.
 static func open_gates(level: Level, approach: Dictionary, now_open := true) -> Array[String]:
 	var missing: Array[String] = []
@@ -67,7 +73,7 @@ static func blocked_leg(level: Level, approach: Dictionary) -> int:
 		var b := level._m(point_of(path[i]))
 		if not leg_clear(space, a, b, crouch):
 			return i
-		if not is_drop(path[i]) and not leg_floored(space, a, b):
+		if not is_drop(path[i]) and not is_climb(path[i]) and not leg_floored(space, a, b):
 			return i
 	return -1
 

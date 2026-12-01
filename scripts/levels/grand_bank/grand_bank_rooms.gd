@@ -6,17 +6,20 @@ extends RefCounted
 ## tables, and tests check them, so the plan in the spec and the plan in the
 ## game can't drift. Everything here is unmirrored; the level mirrors (Level._m).
 ##
-## Stage 0 (the measuring prototype): rooms, walls, door gaps and stairs only.
-## Room names are plan labels, not shown to players yet (the directory boards
-## of stage 5 will translate them).
+## Stage 0 built the rooms, walls, door gaps and the two stairwells; stage 1
+## (#351) adds the shafts, the openings in the floors (stairs, ladders, chutes,
+## drops), the links between storeys (LINKS) and what each door gap is
+## (DOORS' options). Room names are plan labels, not shown to players yet (the
+## directory boards of stage 5 will translate them).
 ## North is -z, the street is south (+z). A rect is Rect2(x, z, width, depth).
 
 ## Storeys (Storey.y(k)): B2 -2, B1 -1, G 0, 1, 2, the roof 3.
 const LOWEST := -2
 const HIGHEST := 3
-## The block: x -28..28, z -48..0 (the old tunnel runs on under the pavement to z 2).
+## The block: x -28..28, z -48..0. The old tunnel runs on under the pavement to
+## its stairs up to the subway kiosk (z 0..10), so the plan reaches z 10.
 const BLOCK := Rect2(-28, -48, 56, 48)
-const PLAN := Rect2(-28, -48, 56, 50)
+const PLAN := Rect2(-28, -48, 56, 58)
 
 ## Room kinds. "room": walls round it. "open": open air (terraces, the roof):
 ## a parapet at the block's edge, no wall to another open room. "void": the
@@ -24,6 +27,9 @@ const PLAN := Rect2(-28, -48, 56, 50)
 const ROOM := "room"
 const OPEN := "open"
 const VOID := "void"
+## A closed shaft: walls round it like a room, but no floor (the laundry chute
+## boxed in on the ground floor).
+const SHAFT := "shaft"
 
 ## Spec section 3's districts (the colour bands on the walls), for floor colours.
 const DISTRICT_COLOR := {
@@ -50,13 +56,15 @@ static func rooms() -> Array[Dictionary]:
 	_r("WCO", "West corridor", 0, [Rect2(-16, -48, 4, 24)], "D4", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("CSH", "Cash office", 0, [Rect2(-12, -32, 24, 8)], "D5", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_core(0, "concrete")
+	_r("CHU", "Laundry chute", 0, [Rect2(-8, -40, 2, 2)], "D5", SHAFT, "")  # i18n-ignore (plan labels)
+	_r("HST", "Cash hoist", 0, [Rect2(16, -40, 2, 2)], "D6", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("LOK", "Staff lockers", 0, [Rect2(-8, -48, 16, 8)], "D5", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("RIS", "Riser", 0, [Rect2(-12, -48, 4, 4)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("STO", "Cleaning store", 0, [Rect2(8, -48, 4, 4)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("SDR", "Safe-deposit reception", 0, [Rect2(12, -12, 16, 12)], "D6", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("SEC", "Security lobby", 0, [Rect2(12, -24, 16, 12)], "D6", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("ECO", "East corridor", 0, [Rect2(12, -48, 4, 24)], "D6", ROOM, "tile")  # i18n-ignore (plan labels)
-	_r("BAY", "Armoured-car bay", 0, [Rect2(16, -40, 12, 16)], "D6", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("BAY", "Armoured-car bay", 0, [Rect2(18, -40, 10, 2), Rect2(16, -38, 12, 14)], "D6", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("DOK", "Loading dock", 0, [Rect2(16, -48, 12, 8)], "D6", ROOM, "concrete")  # i18n-ignore (plan labels)
 	# --- First floor (1) ---
 	_r("REN", "Wing under renovation", 1, [Rect2(-28, -48, 12, 12)], "D7", ROOM, "concrete")  # i18n-ignore (plan labels)
@@ -76,7 +84,8 @@ static func rooms() -> Array[Dictionary]:
 	_r("GBR", "Guards' break room", 1, [Rect2(16, -40, 12, 8)], "D8", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("ARM", "Armoury", 1, [Rect2(16, -32, 12, 8)], "D8", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("CTL", "Security control room", 1, [Rect2(16, -24, 12, 12)], "D8", ROOM, "tile")  # i18n-ignore (plan labels)
-	_r("PVT", "Private banking lounge", 1, [Rect2(12, -12, 16, 12)], "D2", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("PVT", "Private banking lounge", 1, [Rect2(12, -12, 2, 3), Rect2(22, -12, 6, 3), Rect2(12, -9, 16, 9)], "D2", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("PST", "President's stair", 1, [Rect2(14, -12, 8, 3)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	# --- Executive floor (2) ---
 	_r("TER", "Terraces", 2, [Rect2(-28, -48, 8, 48), Rect2(20, -48, 8, 48), Rect2(-20, -48, 40, 4)], "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
 	_r("DIN", "Executive dining", 2, [Rect2(-20, -44, 8, 20)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
@@ -124,7 +133,9 @@ static func rooms() -> Array[Dictionary]:
 	_r("RIS", "Riser", -1, [Rect2(-12, -48, 4, 4)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("GCP", "Guard's cupboard", -1, [Rect2(8, -48, 4, 4)], "D11", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("ECO", "East corridor", -1, [Rect2(12, -48, 4, 24)], "D11", ROOM, "concrete")  # i18n-ignore (plan labels)
-	_r("CNT", "Counting room", -1, [Rect2(16, -40, 12, 16)], "D11", ROOM, "tile")  # i18n-ignore (plan labels)
+	_r("CNT", "Counting room", -1, [Rect2(18, -40, 10, 2), Rect2(16, -38, 12, 14)], "D11", ROOM, "tile")  # i18n-ignore (plan labels)
+	_r("HST", "Cash hoist", -1, [Rect2(16, -40, 2, 2)], "D11", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("TSH", "Tunnel stair", -1, [Rect2(-24, 0, 4, 10)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("COI", "Coin store", -1, [Rect2(16, -48, 12, 8)], "D11", ROOM, "concrete")  # i18n-ignore (plan labels)
 	# --- Vault level (B2) ---
 	_r("LLB", "Lower lobby", -2, [Rect2(-8, -48, 16, 8)], "D12", ROOM, "concrete")  # i18n-ignore (plan labels)
@@ -135,11 +146,12 @@ static func rooms() -> Array[Dictionary]:
 	_r("ROT", "The rotunda", -2, [Rect2(-8, -32, 16, 8)], "D12", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("VLT", "The vault", -2, [Rect2(-8, -24, 16, 16)], "D12", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("BUL", "Bullion passage", -2, [Rect2(8, -40, 8, 4)], "D12", ROOM, "concrete")  # i18n-ignore (plan labels)
-	_r("PLT", "Plant room", -2, [Rect2(12, -48, 16, 8), Rect2(16, -40, 12, 4), Rect2(12, -36, 16, 12)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("PLT", "Plant room", -2, [Rect2(12, -48, 16, 8), Rect2(18, -40, 10, 2), Rect2(16, -38, 12, 2), Rect2(12, -36, 16, 12)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("HST", "Cash hoist", -2, [Rect2(16, -40, 2, 2)], "D12", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("PSW", "West passage", -2, [Rect2(-12, -48, 4, 4)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("PSE", "East passage", -2, [Rect2(8, -48, 4, 8)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("PMP", "Pump room", -2, [Rect2(-20, -48, 8, 16)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
-	_r("TUN", "The old bullion tunnel", -2, [Rect2(-24, -44, 4, 46)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("TUN", "The old bullion tunnel", -2, [Rect2(-24, -44, 4, 54)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("SPR", "The spur", -2, [Rect2(-20, -16, 12, 4)], "D13", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("STA", "Stair A", -2, [Rect2(-12, -44, 4, 12)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	return _rooms
@@ -160,7 +172,9 @@ static func _core(k: int, surface: String) -> void:
 	_r("STA", "Stair A", k, [Rect2(-12, -44, 4, 12)], "D5", ROOM, surface)  # i18n-ignore (plan labels)
 	_r("STB", "Stair B", k, [Rect2(8, -44, 4, 12)], "D5", ROOM, surface)  # i18n-ignore (plan labels)
 	_r("COR", "Core corridor", k, [Rect2(-8, -36, 16, 4)], "D5", ROOM, surface)  # i18n-ignore (plan labels)
-	_r("JAN", "Janitor's closet", k, [Rect2(-8, -40, 4, 4)], "D5", ROOM, surface)  # i18n-ignore (plan labels)
+	# On the ground floor the laundry chute (CHU) is boxed in in its corner.
+	var jan: Array = [Rect2(-6, -40, 2, 4), Rect2(-8, -38, 2, 2)] if k == 0 else [Rect2(-8, -40, 4, 4)]
+	_r("JAN", "Janitor's closet", k, jan, "D5", ROOM, surface)  # i18n-ignore (plan labels)
 	_r("LFT", "Dead lift shaft", k, [Rect2(-4, -40, 4, 4)], "D5", ROOM, surface)  # i18n-ignore (plan labels)
 	_r("NPS", "North passage", k, [Rect2(0, -40, 4, 4)], "D5", ROOM, surface)  # i18n-ignore (plan labels)
 	_r("WC", "Toilets", k, [Rect2(4, -40, 4, 4)], "D5", ROOM, "tile")  # i18n-ignore (plan labels)
@@ -175,10 +189,22 @@ static func rooms_on(k: int) -> Array[Dictionary]:
 	return out
 
 
-## Door gaps: [k, x, z, width, along]. `along` "x": the wall runs along x (the
-## door is in a wall at that z); "z": the wall runs along z. From the spec's
-## door tables; the ones it leaves out (so a room isn't sealed) are marked +.
-## Stage 0 has gaps only: no doors, locks or gates.
+## Door gaps: [k, x, z, width, along] or [k, x, z, width, along, options].
+## `along` "x": the wall runs along x (the door is in a wall at that z); "z":
+## the wall runs along z. From the spec's door tables; the ones it leaves out
+## (so a room isn't sealed) are marked +. A gap can be in a wall, the teller
+## counter, a railing or a parapet. Options:
+##   "edge": the far side is outdoors with no navmesh (a window or a door onto
+##           the fire escape, a window over the alley).
+##   "link": the gap is one end of a LINKS entry (a ladder's top, the
+##           scaffolding's): the room graph follows the link, not the gap.
+##   "from": only passable from that room (a push-bar door, a window you drop out of).
+##   "vent": a crawl gap, Level.VENT_H high (a duct runs through it).
+##   "drill": the drill's thin wall stands in it (guards' navmesh never crosses it).
+##   "shaft": one side is a shaft you climb (the hoist's rungs): no floor, no navmesh.
+##   "sill"/"head": a window: wall up to the sill, open up to the head.
+##   "low_rail": a railing gap filled with a LOW_RAIL_H rail a running jump clears (a drop).
+## Gates (stage 1's placeholders, GBWaysIn) stand in some of these gaps.
 const DOORS := [
 	# G: the street front
 	[0, 0.0, 0.0, 3.2, "x"], [0, -6.5, 0.0, 2.1, "x"], [0, 6.5, 0.0, 2.1, "x"],
@@ -196,35 +222,61 @@ const DOORS := [
 	[0, -12.0, -34.0, 1.8, "z"], [0, -8.0, -34.0, 1.8, "z"], [0, 8.0, -34.0, 1.8, "z"], [0, 12.0, -34.0, 1.8, "z"],
 	[0, 16.0, -28.0, 2.4, "z"], [0, 16.0, -44.0, 1.8, "z"], [0, 14.0, -24.0, 1.8, "x"], [0, 24.0, -40.0, 2.4, "x"],
 	[0, -6.0, -36.0, 1.8, "x"], [0, 2.0, -36.0, 1.8, "x"], [0, 2.0, -40.0, 1.8, "x"], [0, 6.0, -36.0, 1.8, "x"],  # +
+	[0, 18.0, -39.0, 1.8, "z", {"shaft": true}], [0, 12.0, -46.0, 1.8, "z"],  # + the hoist's bay door; the cleaning store
+	[0, -2.0, -36.0, 1.8, "x", {"from": "LFT"}],  # + the dead lift's door: pried open from inside the shaft
 	# 1
 	[1, -12.0, -12.0, 1.8, "z"], [1, -6.0, -24.0, 1.8, "x"], [1, 6.0, -24.0, 1.8, "x"], [1, 12.0, -6.0, 1.8, "z"],
-	[1, 12.0, -14.0, 1.8, "z"], [1, 28.0, -18.0, 1.8, "z"], [1, -22.0, -24.0, 1.8, "x"],
+	[1, 12.0, -14.0, 1.8, "z"], [1, -22.0, -24.0, 1.8, "x"],
+	[1, 28.0, -18.0, 1.8, "z", {"edge": true, "from": "CTL"}],  # the fire escape door: opens from inside only
+	[1, 28.0, -21.0, 1.8, "z", {"edge": true}],  # + the control room's window onto the fire escape (the glass cutter)
+	[1, -28.0, -6.0, 1.4, "z", {"edge": true, "from": "TRD", "sill": 0.9, "head": 2.2}],  # + the trading floor's
+	[1, -28.0, -18.0, 1.4, "z", {"edge": true, "from": "TRD", "sill": 0.9, "head": 2.2}],  # + windows over the alley
 	[1, -12.0, -34.0, 1.8, "z"], [1, -8.0, -34.0, 1.8, "z"], [1, 8.0, -34.0, 1.8, "z"], [1, 12.0, -34.0, 1.8, "z"],
 	[1, -16.0, -30.0, 1.8, "z"], [1, -16.0, -42.0, 1.8, "z"], [1, -14.0, -24.0, 1.8, "x"],  # +
 	[1, 16.0, -18.0, 1.8, "z"], [1, 16.0, -28.0, 1.8, "z"], [1, 16.0, -36.0, 1.8, "z"], [1, 16.0, -44.0, 1.8, "z"],  # +
-	[1, 14.0, -12.0, 1.8, "x"], [1, -6.0, -36.0, 1.8, "x"], [1, 2.0, -36.0, 1.8, "x"], [1, 6.0, -36.0, 1.8, "x"],  # +
-	[1, 2.0, -40.0, 1.8, "x"], [1, -4.0, -32.0, 1.8, "x"], [1, 4.0, -32.0, 1.8, "x"],  # +
+	[1, -6.0, -36.0, 1.8, "x"], [1, 2.0, -36.0, 1.8, "x"], [1, 6.0, -36.0, 1.8, "x"],  # +
+	[1, 2.0, -40.0, 1.8, "x"], [1, -4.0, -32.0, 1.8, "x"], [1, 4.0, -32.0, 1.8, "x"], [1, 12.0, -46.0, 1.8, "z"],  # +
+	[1, 22.0, -10.5, 1.8, "z", {"from": "PST"}],  # + the foot of the president's stair: opens from the stair side
+	[1, -2.0, -36.0, 1.8, "x", {"from": "LFT"}],  # +
+	[1, -6.8, -4.0, 2.2, "x"], [1, 6.8, -4.0, 2.2, "x"],  # + the grand stairs' heads, in the atrium railing
+	[1, -5.0, -20.0, 2.0, "x", {"low_rail": true}], [1, 5.0, -20.0, 2.0, "x", {"low_rail": true}],  # + drops onto the counter
+	[1, 0.0, -4.0, 2.0, "x", {"low_rail": true}],  # + a drop into the hall by the door
 	# 2
-	[2, -12.0, -12.0, 1.8, "z"], [2, 12.0, -4.0, 1.8, "z"], [2, 16.0, -8.0, 1.8, "x"], [2, 0.0, -24.0, 3.0, "x"],
+	[2, -12.0, -12.0, 1.8, "z"], [2, 12.0, -4.0, 1.8, "z"], [2, 0.0, -24.0, 3.0, "x"],
+	[2, 13.0, -8.0, 1.8, "x"],  # the secretary to the president: at x 13, not the spec's 16, clear of his stair's railing
 	[2, -20.0, -12.0, 1.8, "z"], [2, -20.0, -34.0, 1.8, "z"], [2, 20.0, -34.0, 1.8, "z"],
 	[2, -8.0, -34.0, 1.8, "z"], [2, 8.0, -34.0, 1.8, "z"],
 	[2, -12.0, -34.0, 1.8, "z"], [2, 12.0, -34.0, 1.8, "z"], [2, -6.0, -36.0, 1.8, "x"], [2, 4.0, -36.0, 1.8, "x"],  # +
 	[2, 4.0, -40.0, 1.8, "x"], [2, 0.0, -32.0, 1.8, "x"], [2, -8.0, -28.0, 1.8, "z"], [2, 8.0, -28.0, 1.8, "z"],  # +
-	# The roof: the bulkhead door
-	[3, -8.0, -34.0, 1.8, "z"],
+	[2, -2.0, -36.0, 1.8, "x", {"from": "LFT"}],  # +
+	[2, -8.0, -11.0, 2.0, "z"], [2, 8.0, -11.0, 2.0, "z"],  # + the bridge's ends, open to the gallery
+	[2, -28.0, -35.0, 1.8, "z", {"link": true}], [2, 28.0, -29.5, 1.8, "z", {"link": true}],  # + the scaffolding's and the fire escape's tops
+	# The roof: the bulkhead door, the machine room, the ladders' tops and the dome's catwalk
+	[3, -8.0, -34.0, 1.8, "z"], [3, -2.0, -36.0, 1.8, "x"],  # + the machine room
+	[3, -20.0, -24.0, 1.2, "z", {"link": true}], [3, 20.0, -24.0, 1.2, "z", {"link": true}], [3, 0.0, -4.0, 1.4, "x", {"link": true}],  # +
 	# B1
 	[-1, 12.0, -18.0, 1.8, "z"], [-1, 14.0, -24.0, 1.8, "x"], [-1, 0.0, -24.0, 3.0, "x"],
 	[-1, -4.0, -32.0, 1.8, "x"], [-1, 4.0, -32.0, 1.8, "x"], [-1, -6.0, -36.0, 1.8, "x"], [-1, 4.0, -36.0, 1.8, "x"],
 	[-1, -12.0, -34.0, 1.8, "z"], [-1, 4.0, -40.0, 1.8, "x"],
+	[-1, -12.0, -6.0, 2.0, "z", {"drill": true}],  # the cafe cellar's thin wall into the archives
+	[-1, -6.0, -40.0, 1.1, "x", {"vent": true}],  # the laundry vent into the vault lobby
 	[-1, -8.0, -34.0, 1.8, "z"], [-1, 8.0, -34.0, 1.8, "z"], [-1, 12.0, -34.0, 1.8, "z"],  # +
 	[-1, 16.0, -28.0, 1.8, "z"], [-1, 16.0, -44.0, 1.8, "z"], [-1, -4.0, -38.0, 1.8, "z"], [-1, 12.0, -46.0, 1.8, "z"],  # +
+	[-1, 18.0, -39.0, 1.8, "z", {"shaft": true}],  # + the hoist's middle stop
+	[-1, -20.0, -36.0, 1.8, "x"],  # + the cold store, from the stores
 	# B2
 	[-2, 0.0, -40.0, 3.0, "x"], [-2, 0.0, -36.0, 1.8, "x"], [-2, 0.0, -32.0, 1.8, "x"], [-2, 0.0, -24.0, 3.0, "x"],
 	[-2, -8.0, -34.0, 1.8, "z"], [-2, -12.0, -34.0, 1.8, "z"], [-2, 8.0, -38.0, 1.8, "z"],
 	[-2, -20.0, -42.0, 1.8, "z"], [-2, -20.0, -14.0, 1.8, "z"],
+	[-2, 5.0, -36.0, 1.1, "x", {"vent": true}], [-2, 5.0, -32.0, 1.1, "x", {"vent": true}],  # the cart hatch's crawl
 	[-2, -8.0, -46.0, 1.8, "z"], [-2, -12.0, -46.0, 1.8, "z"], [-2, 8.0, -44.0, 1.8, "z"], [-2, 12.0, -44.0, 1.8, "z"],  # +
-	[-2, 16.0, -38.0, 1.8, "z"],  # +
+	[-2, 16.0, -39.0, 1.8, "z"],  # + the hoist's foot (no door from the plant room: it would go round the time-lock gate)
 ]
+
+
+## A door entry's options (its sixth item), or {}. Pure.
+static func door_options(d: Array) -> Dictionary:
+	return d[5] if d.size() > 5 else {}
 
 ## Boundaries that aren't walls: [k, code a, code b, kind]. The teller counter
 ## is waist high (the gates in it are door gaps).
@@ -245,17 +297,132 @@ const LANDING_Z := -36.0
 const HALF_LANDING_Z := -42.0
 
 ## The vault stair, 1.8 m wide, 32°: from the B1 vault lobby down to the B2
-## lower lobby. Stage 0 turned it to run along x (west, down): the spec's
-## (-5, -41) -> (-5, -47) left 0.85 m at each end between the stair and a wall,
-## too little to turn onto it (no path used it). This way each end has 3-7 m.
-const VAULT_STAIR_TOP := Vector3(1, -3.7, -44)
-const VAULT_STAIR_FOOT := Vector3(-5, -7.4, -44)
+## lower lobby. Stage 0 turned it to run along x: the spec's (-5, -41) ->
+## (-5, -47) left 0.85 m at each end between the stair and a wall, too little to
+## turn onto it. Stage 1 turned it round (top at the west end, down eastwards),
+## so the walk from the day gate crosses the lobby first: it puts the van-to-vault
+## walk inside the owner's 115-145 m (stage 0's way round measured 114.8 m).
+const VAULT_STAIR_TOP := Vector3(-6, -3.7, -45)
+const VAULT_STAIR_FOOT := Vector3(0, -7.4, -45)
 const VAULT_STAIR_W := 1.8
-const VAULT_STAIR_HOLE := Rect2(-5, -45, 6, 2)
+const VAULT_STAIR_HOLE := Rect2(-6, -46, 6, 2)
 ## Its navigation zone: from flat floor at one end to flat floor at the other.
 const VAULT_STAIR_ZONE := Rect2(-8, -48, 10, 8)
 
-## The vault, the van and the measuring points (stage 0's walk run).
+## Straight flights inside the block (the stairwells are STAIRWELLS; the
+## scaffolding and the fire escape are GBOutdoors'): {id, low, high, w}, the
+## low end on its floor, unmirrored. At most 32° (test_grand_bank_rooms).
+const STAIRS := [
+	# The grand stairs: along the atrium's edges, up towards the front (spec section 3).
+	{"id": "GrandStairW", "low": Vector3(-6.8, 0, -12), "high": Vector3(-6.8, 3.7, -4), "w": 2.2},
+	{"id": "GrandStairE", "low": Vector3(6.8, 0, -12), "high": Vector3(6.8, 3.7, -4), "w": 2.2},
+	# The gallery stair, mezzanine to the executive gallery, along the north wall.
+	{"id": "GalleryStair", "low": Vector3(1, 3.7, -22.5), "high": Vector3(7, 7.4, -22.5), "w": 1.8},
+	# The marble stair, reception down to the safe-deposit hall (lands at (24, -9)).
+	{"id": "MarbleStair", "low": Vector3(24, -3.7, -9), "high": Vector3(24, 0, -3), "w": 2.4},
+	# The president's private stair: his office down to its own lobby (PST) off the lounge.
+	{"id": "PresidentStair", "low": Vector3(20, 3.7, -10.5), "high": Vector3(14, 7.4, -10.5), "w": 1.8},
+	# The tunnel's stairs: B2 up to a landing under the pavement, then up to the kiosk.
+	{"id": "TunnelStairLow", "low": Vector3(-23, -7.4, 2), "high": Vector3(-23, -3.7, 8), "w": 1.8},
+	{"id": "TunnelStairHigh", "low": Vector3(-21, -3.7, 8), "high": Vector3(-21, 0, 2), "w": 1.8},
+]
+
+## Holes in the floors besides the stairwells' flights and the atrium:
+## [k, rect, railed sides, low]. Sides: "n" the -z edge, "s" +z, "w" -x, "e"
+## +x; `low` rails are LOW_RAIL_H (a drop a running jump clears). Rects in
+## storeys other than G are whole 1 m cells (the slabs are built from cells).
+const OPENINGS := [
+	# G (holes in the ground)
+	[0, Rect2(22.8, -9, 2.4, 6), "nwe", false],  # the marble stair
+	[0, Rect2(-22, 2, 2, 6), "wes", false],  # the subway kiosk's stair (its gate is the north side)
+	[0, Rect2(16, -40, 2, 2), "", false],  # the cash hoist's shaft
+	[0, Rect2(-3, -40, 2, 2), "", false],  # the dead lift's ladder
+	[0, Rect2(-8, -40, 2, 2), "", false],  # the laundry chute (boxed in: CHU)
+	[0, Rect2(-24, -11, 2, 2), "", false],  # the cafe stockroom's trapdoor (a hatch shuts it)
+	# 1
+	[1, Rect2(-3, -40, 2, 2), "", false], [1, Rect2(-8, -40, 2, 2), "", false],  # the lift; the chute's hatch in the closet
+	[1, Rect2(-26, -47, 2, 2), "", false],  # the renovation hole into the canteen (clear of the skylight above)
+	# 2
+	[2, Rect2(-3, -40, 2, 2), "", false], [2, Rect2(-8, -40, 2, 2), "", false],  # the lift; the chute's top in the washroom
+	[2, Rect2(1, -24, 6, 3), "sw", false],  # the gallery stair
+	[2, Rect2(14, -12, 6, 3), "ns", false],  # the president's stair
+	[2, Rect2(-25, -13, 2, 2), "", false], [2, Rect2(23, -19, 2, 2), "", false], [2, Rect2(-25, -43, 2, 2), "", false],  # skylights: trading floor, control room, renovation
+	[2, Rect2(-11, -15, 2, 2), "nswe", true], [2, Rect2(9, -15, 2, 2), "nswe", true],  # the gallery's drops onto the mezzanine
+	# The roof
+	[3, Rect2(-3, -40, 2, 2), "", false],  # the machine room's hatch onto the lift's ladder
+	# B1
+	[-1, Rect2(-6, -46, 6, 2), "nse", false],  # the vault stair
+	[-1, Rect2(16, -40, 2, 2), "", false],  # the hoist
+	[-1, Rect2(-24, 2, 2, 6), "ne", false],  # the tunnel's lower flight
+]
+## A railing a running jump clears (player.gd: about 0.9 m): the atrium's drops.
+const LOW_RAIL_H := 0.8
+
+## Climb volumes (Ladder): {id, rect (x, z), y0, y1, wall}: hands free of
+## loot, W up and S down. `wall` is the side the rungs are on. y1 is a little
+## over the top floor, so you climb out onto it.
+const LADDERS := [
+	{"id": "LiftLadder", "rect": Rect2(-3, -39.85, 2, 1.85), "y0": -3.7, "y1": 11.8, "wall": "n"},
+	{"id": "HoistRungs", "rect": Rect2(16.15, -39.85, 1.7, 1.7), "y0": -7.4, "y1": 0.7, "wall": "n"},
+	{"id": "CellarLadder", "rect": Rect2(-23.85, -11, 1.85, 2), "y0": -3.7, "y1": 0.7, "wall": "w"},
+	{"id": "TerraceLadderW", "rect": Rect2(-21.2, -24.6, 1.05, 1.2), "y0": 7.4, "y1": 11.8, "wall": "e"},
+	{"id": "TerraceLadderE", "rect": Rect2(20.15, -24.6, 1.05, 1.2), "y0": 7.4, "y1": 11.8, "wall": "w"},
+]
+
+## The links between storeys (spec section 3, "the 20 links"): {id, kind, a,
+## b, way}. a and b are [k, x, z] points in the rooms they join (outside the
+## block at any storey is the street, "OUT"); way "both" or "down" (a to b
+## only). Kinds: stair, ladder, drop, chute, bags (loot only: the dumbwaiter
+## and the mail chute, whose machines are stage 2's). For the room graph and the
+## "every storey joins the next in four places" test; GBLinks builds them.
+const LINKS := [
+	{"id": "grand_w", "kind": "stair", "a": [0, -6.8, -13], "b": [1, -6.8, -2], "way": "both"},
+	{"id": "grand_e", "kind": "stair", "a": [0, 6.8, -13], "b": [1, 6.8, -2], "way": "both"},
+	{"id": "gallery", "kind": "stair", "a": [1, 0, -22.5], "b": [2, 7.5, -22.5], "way": "both"},
+	{"id": "stair_a_b2", "kind": "stair", "a": [-2, -10, -34], "b": [-1, -10, -34], "way": "both"},
+	{"id": "stair_a_b1", "kind": "stair", "a": [-1, -10, -34], "b": [0, -10, -34], "way": "both"},
+	{"id": "stair_a_g", "kind": "stair", "a": [0, -10, -34], "b": [1, -10, -34], "way": "both"},
+	{"id": "stair_a_1", "kind": "stair", "a": [1, -10, -34], "b": [2, -10, -34], "way": "both"},
+	{"id": "stair_a_2", "kind": "stair", "a": [2, -10, -34], "b": [3, -10, -34], "way": "both"},
+	{"id": "stair_b_b1", "kind": "stair", "a": [-1, 10, -34], "b": [0, 10, -34], "way": "both"},
+	{"id": "stair_b_g", "kind": "stair", "a": [0, 10, -34], "b": [1, 10, -34], "way": "both"},
+	{"id": "stair_b_1", "kind": "stair", "a": [1, 10, -34], "b": [2, 10, -34], "way": "both"},
+	{"id": "marble", "kind": "stair", "a": [0, 24, -2], "b": [-1, 24, -10], "way": "both"},
+	{"id": "vault_stair", "kind": "stair", "a": [-1, -7, -45], "b": [-2, 1, -45], "way": "both"},
+	{"id": "president", "kind": "stair", "a": [2, 13, -10.5], "b": [1, 20, -10.5], "way": "both"},
+	{"id": "tunnel_low", "kind": "stair", "a": [-2, -22, 1], "b": [-1, -22, 9], "way": "both"},
+	{"id": "tunnel_high", "kind": "stair", "a": [-1, -22, 9], "b": [0, -21, 1], "way": "both"},
+	{"id": "lift_b1", "kind": "ladder", "a": [-1, -2, -38], "b": [0, -2, -38], "way": "both"},
+	{"id": "lift_g", "kind": "ladder", "a": [0, -2, -38], "b": [1, -2, -38], "way": "both"},
+	{"id": "lift_1", "kind": "ladder", "a": [1, -2, -38], "b": [2, -2, -38], "way": "both"},
+	{"id": "lift_2", "kind": "ladder", "a": [2, -2, -38], "b": [3, -2, -38], "way": "both"},
+	{"id": "hoist_b2", "kind": "ladder", "a": [-2, 17, -39], "b": [-1, 17, -39], "way": "both"},
+	{"id": "hoist_b1", "kind": "ladder", "a": [-1, 17, -39], "b": [0, 17, -39], "way": "both"},
+	{"id": "cellar", "kind": "ladder", "a": [0, -23, -10], "b": [-1, -23, -10], "way": "both"},
+	{"id": "terrace_ladder_w", "kind": "ladder", "a": [2, -21, -24], "b": [3, -19, -24], "way": "both"},
+	{"id": "terrace_ladder_e", "kind": "ladder", "a": [2, 21, -24], "b": [3, 19, -24], "way": "both"},
+	{"id": "laundry_2", "kind": "chute", "a": [2, -7, -39], "b": [-1, -7, -39], "way": "down"},
+	{"id": "laundry_1", "kind": "chute", "a": [1, -7, -39], "b": [-1, -7, -39], "way": "down"},
+	{"id": "mail_chute", "kind": "bags", "a": [1, -26, -23], "b": [0, -26, -25], "way": "down"},
+	{"id": "dumbwaiter_b1", "kind": "bags", "a": [-1, -18, -43], "b": [0, -18, -43], "way": "both"},
+	{"id": "dumbwaiter_g", "kind": "bags", "a": [0, -18, -43], "b": [1, -18, -43], "way": "both"},
+	{"id": "dumbwaiter_1", "kind": "bags", "a": [1, -18, -43], "b": [2, -18, -43], "way": "both"},
+	{"id": "atrium_w", "kind": "drop", "a": [1, -5, -21], "b": [0, -5, -19], "way": "down"},
+	{"id": "atrium_e", "kind": "drop", "a": [1, 5, -21], "b": [0, 5, -19], "way": "down"},
+	{"id": "atrium_s", "kind": "drop", "a": [1, 0, -2], "b": [0, 0, -5], "way": "down"},
+	{"id": "gallery_drop_w", "kind": "drop", "a": [2, -10, -14], "b": [1, -10, -14], "way": "down"},
+	{"id": "gallery_drop_e", "kind": "drop", "a": [2, 10, -14], "b": [1, 10, -14], "way": "down"},
+	{"id": "skylight_trd", "kind": "drop", "a": [2, -24, -12], "b": [1, -24, -12], "way": "down"},
+	{"id": "skylight_ctl", "kind": "drop", "a": [2, 24, -18], "b": [1, 24, -18], "way": "down"},
+	{"id": "skylight_ren", "kind": "drop", "a": [2, -24, -42], "b": [1, -24, -42], "way": "down"},
+	{"id": "dome_hatch", "kind": "drop", "a": [3, 0, -2], "b": [2, 0, -11], "way": "down"},
+	{"id": "reno_hole", "kind": "drop", "a": [1, -25, -46], "b": [0, -25, -46], "way": "down"},
+	{"id": "scaffolding", "kind": "stair", "a": [0, -31, -30], "b": [2, -26, -35], "way": "both"},
+	{"id": "fire_escape_low", "kind": "stair", "a": [1, 30, -19], "b": [0, 32, -8], "way": "down"},  # up only once lowered from above
+	{"id": "fire_escape_high", "kind": "stair", "a": [1, 30, -19], "b": [2, 26, -29.5], "way": "both"},
+]
+
+## The vault, the van and the measuring points (the walk run).
 const VAN_POINT := Vector3(0, 0, 4.5)
 const VAULT_POINT := Vector3(0, -7.4, -16)
 const ROOF_POINT := Vector3(0, 11.1, -28)
@@ -276,14 +443,41 @@ static func flight_rect(well: Dictionary) -> Rect2:
 	return Rect2(r.position.x, r.position.y, r.size.x, FLIGHT_DEPTH)
 
 
-## Holes in storey `k`'s floor, besides the atrium (a "void" room): stair flights.
+## Holes in storey `k`'s floor, besides the atrium (a "void" room) and shafts:
+## the stairwells' flights and OPENINGS.
 static func holes_on(k: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for w: Dictionary in STAIRWELLS:
 		if k > int(w.from_k) and k <= int(w.to_k):
 			out.append(flight_rect(w))
-	if k == -1:
-		out.append(VAULT_STAIR_HOLE)
+	for o: Array in OPENINGS:
+		if int(o[0]) == k:
+			out.append(o[1])
+	return out
+
+
+## The room code at a point [k, x, z] (unmirrored), "OUT" outside the block's
+## rooms (the street, the lanes, the outside stairs), or "" in solid ground. Pure.
+static func room_at(k: int, x: float, z: float) -> String:
+	var g := grid(k)
+	var cell := Vector2i(floori(x), floori(z))
+	if g.has(cell):
+		return rooms()[g[cell]].code
+	if k < 0 and PLAN.has_point(Vector2(x, z)):
+		return ""  # solid ground below the street
+	return "OUT"
+
+
+## Each district's boxes (spec section 8, `_add_district`): {district: [AABB]},
+## one storey-high box per room rect, unmirrored. Stage 3 hides districts out
+## of sight and puts their NPCs to sleep; for now it's data. Pure.
+static func district_boxes() -> Dictionary:
+	var out := {}
+	for r in rooms():
+		if not out.has(r.district):
+			out[r.district] = []
+		for rect: Rect2 in r.rects:
+			out[r.district].append(_band(rect, r.k, r.k))
 	return out
 
 
@@ -339,13 +533,13 @@ static func nav_zones() -> Array[AABB]:
 	var vertical: Array[Dictionary] = []
 	for w: Dictionary in STAIRWELLS:
 		vertical.append({"rect": w.rect, "from_k": w.from_k, "to_k": w.to_k})
-	vertical.append({"rect": VAULT_STAIR_ZONE, "from_k": -2, "to_k": -1})  # the vault stair
+	vertical.append_array(VERTICAL_ZONES)
 	for v in vertical:
 		out.append(_band(v.rect, v.from_k, v.to_k))
 	for k in range(LOWEST, HIGHEST + 1):
-		# West, the middle (south and north of the cash office line) and east. The
-		# tunnel runs on under the pavement on B2 only.
-		var columns: Array[Rect2] = [Rect2(-28, -48, 16, 50 if k == LOWEST else 48), Rect2(-12, -24, 24, 24),
+		# West, the middle (south and north of the cash office line) and east.
+		# Below the street the west column runs on under the pavement (the tunnel).
+		var columns: Array[Rect2] = [Rect2(-28, -48, 16, 58 if k < 0 else 48), Rect2(-12, -24, 24, 24),
 			Rect2(-12, -48, 24, 24), Rect2(12, -48, 16, 48)]
 		var cut: Array[Rect2] = []
 		for v in vertical:
@@ -354,10 +548,24 @@ static func nav_zones() -> Array[AABB]:
 		for c in columns:
 			for part in Level.cut_rects(c, cut):
 				out.append(_band(part, k, k))
-	# The street, the lanes and the yards round the block (the ground's ring).
-	for part in Level.cut_rects(Rect2(-52, -66, 104, 86), [BLOCK]):
+	# The street, the lanes and the yards round the block (the ground's ring),
+	# less the tunnel's stairs (a zone of their own).
+	for part in Level.cut_rects(Rect2(-52, -66, 104, 86), [BLOCK, TUNNEL_STAIR_ZONE]):
 		out.append(_band(part, 0, 0))
 	return out
+
+
+## Zones spanning storeys besides the stairwells: each holds a stair and flat
+## floor at both ends. {rect, from_k, to_k}.
+const TUNNEL_STAIR_ZONE := Rect2(-24, 0, 4, 10)
+const VERTICAL_ZONES := [
+	{"rect": VAULT_STAIR_ZONE, "from_k": -2, "to_k": -1},
+	{"rect": TUNNEL_STAIR_ZONE, "from_k": -2, "to_k": 0},
+	# The hall, mezzanine and executive gallery round the atrium: the grand stairs and the gallery stair.
+	{"rect": Rect2(-12, -24, 24, 24), "from_k": 0, "to_k": 2},
+	{"rect": Rect2(20, -12, 8, 12), "from_k": -1, "to_k": 0},  # the marble stair
+	{"rect": Rect2(12, -14, 16, 6), "from_k": 1, "to_k": 2},  # the president's stair
+]
 
 
 ## A zone over `rect` from storey `k0`'s floor to storey `k1`'s (headroom included,
