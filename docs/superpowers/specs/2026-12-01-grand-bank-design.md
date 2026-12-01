@@ -117,6 +117,8 @@ Twenty times the indoor floor is about **28,400 m²**. Four things break:
 
 ## 3. The layout
 
+> **Addendum (#373): the silhouette.** The block above ground stops being a 56 × 48 m box: an angled north-east side with a loading notch, a rounded colonnaded south-west corner, a domed entrance pavilion, two courts and a yard, a rotunda under a great dome, and a playable roofscape. B1 and B2 don't change. Where they disagree, [`2026-12-01-grand-bank-silhouette.md`](2026-12-01-grand-bank-silhouette.md) replaces this section's plans for G, 1, 2 and the roof, and section 2's area figures. It is built in stage 2b, after stage 2.
+
 ### Conventions
 
 - North is −z. The street, the van and the green zone are south (+z), as on every map. The van zone stays at x −2.5..2.5, z 4..7.6.
