@@ -2,6 +2,12 @@
 
 > What's been done, newest first, with where it was verified. The milestone plan is `docs/ROADMAP.md`; the backlog is `docs/audit/`.
 
+## 2026-12-01
+
+| Change | PR | Verified by |
+|---|---|---|
+| **Blooper reel and crew awards** (`blooper_reel.gd`): every heist, failures included, ends on a retelling. The host keeps plain facts from `heist_event`s (guard grabs, wriggles and bonks from `guard_catch.gd` included, plus a new `bag_dropped` when a player drops loot with G) and, at heist end, builds **3–5 lines** (60 characters at most, names cut to 12) and **one award per player**; both travel inside the Roles reveal, so every peer sees the same reel and never before the saboteur is named. Lines are scored rare-first (a stalled van or a third arrest 9, an alarm by a named player 8 and +2 under 30 s, a bag taken off a teammate 7, throws 5, drops 4, "Nobody touched the drill." 3, the heist's length 1) and each line a player already has costs their next one 3, so the reel spreads across the crew; always-true fillers mean a quiet or empty heist still gets one. Awards, rarest first, go to the best scorer without a title: Escape Artist, Jailbird, Loudest, Butterfingers, The Muscle, Pack Mule, Suspiciously Helpful, Ghost; spare titles (Team Player, Bystander, Lookout…) cover the rest, all different for up to 4 players. Awards never read the saboteur or anything only the saboteur can do. The results screen shows the award beside the name (`Mo “Pack Mule” — escaped`) and the reel under the crew: lines fade in one by one (0.9 s, then every 0.55 s) with a quiet tick, in places reserved from the start so nothing moves; Enter, A or a click shows the rest, and Play again works throughout. On a short window the reel drops to its best 3 lines, then sets lines closer, before the body scrolls | this PR | 23 reel tests (`test_blooper_reel.gd`), 6 more in `test_results_fit.gd`; `--dev-heist-run` and `--dev-assault-run` print the reel (`[reel] …`); windowed screenshots at 1280×720 and 1920×1080. Not covered: a real multi-player session (clients get it through the existing reveal RPC), the tick by ear, 32-character names with the reel at UI scale 1.5 (may scroll by under a line) |
+
 ## 2026-11-30
 
 | Change | PR | Verified by |

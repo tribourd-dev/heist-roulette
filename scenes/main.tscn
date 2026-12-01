@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/gameplay/roles.gd" id="8_roles"]
 [ext_resource type="PackedScene" path="res://scenes/ui/role_card.tscn" id="9_role_card"]
 [ext_resource type="Script" path="res://scripts/gameplay/objective_tracker.gd" id="10_tracker"]
+[ext_resource type="Script" path="res://scripts/gameplay/blooper_reel.gd" id="30_blooper_reel"]
 [ext_resource type="Script" path="res://scripts/gameplay/heist_log.gd" id="11_heist_log"]
 [ext_resource type="Script" path="res://scripts/gameplay/achievements.gd" id="18_achievements"]
 [ext_resource type="Script" path="res://scripts/audio/sfx.gd" id="17_sfx"]
@@ -68,6 +69,9 @@ script = ExtResource("8_roles")
 
 [node name="ObjectiveTracker" type="Node" parent="."]
 script = ExtResource("10_tracker")
+
+[node name="BlooperReel" type="Node" parent="."]
+script = ExtResource("30_blooper_reel")
 
 [node name="HeistLog" type="Node" parent="."]
 script = ExtResource("11_heist_log")

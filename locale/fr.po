@@ -53,6 +53,26 @@ msgid "%s banged the statue into something"
 msgstr ""
 
 #, c-format
+msgid "%s bonked a guard off a teammate %s times."
+msgstr ""
+
+#, c-format
+msgid "%s broke a door down."
+msgstr ""
+
+#, c-format
+msgid "%s broke down %s doors."
+msgstr ""
+
+#, c-format
+msgid "%s carried $%s to the van."
+msgstr ""
+
+#, c-format
+msgid "%s civilians screamed."
+msgstr ""
+
+#, c-format
 msgid "%s clipped a column with the statue"
 msgstr ""
 
@@ -65,7 +85,67 @@ msgid "%s dropped the Founder's Statue! Now worth $%s"
 msgstr ""
 
 #, c-format
+msgid "%s dropped the loot %s times."
+msgstr ""
+
+#, c-format
+msgid "%s dropped the loot."
+msgstr ""
+
+#, c-format
+msgid "%s fired %s warning shots."
+msgstr ""
+
+#, c-format
+msgid "%s fired a warning shot."
+msgstr ""
+
+#, c-format
+msgid "%s got a teammate out of cuffs."
+msgstr ""
+
+#, c-format
+msgid "%s got cuffed %s times and freed %s times."
+msgstr ""
+
+#, c-format
+msgid "%s got cuffed %s times and freed once."
+msgstr ""
+
+#, c-format
+msgid "%s got cuffed %s times."
+msgstr ""
+
+#, c-format
+msgid "%s got cuffed, and a friend got them out."
+msgstr ""
+
+#, c-format
+msgid "%s got cuffed."
+msgstr ""
+
+#, c-format
+msgid "%s got grabbed by a guard."
+msgstr ""
+
+#, c-format
+msgid "%s got nabbed %s times and wriggled free %s times."
+msgstr ""
+
+#, c-format
+msgid "%s got nabbed %s times and wriggled free once."
+msgstr ""
+
+#, c-format
+msgid "%s got nabbed %s times."
+msgstr ""
+
+#, c-format
 msgid "%s got nabbed! Bonk, tase or tackle that guard before the cuffs click!"
+msgstr ""
+
+#, c-format
+msgid "%s got teammates out of cuffs %s times."
 msgstr ""
 
 #, c-format
@@ -73,7 +153,115 @@ msgid "%s got the Founder's Statue to the van! +$%s"
 msgstr ""
 
 #, c-format
+msgid "%s had the police called on them %s times."
+msgstr ""
+
+#, c-format
+msgid "%s jammed the drill %s times."
+msgstr ""
+
+#, c-format
+msgid "%s jammed the drill."
+msgstr ""
+
+#, c-format
+msgid "%s knocked %s people out cold."
+msgstr ""
+
+#, c-format
+msgid "%s knocked over %s things."
+msgstr ""
+
+#, c-format
+msgid "%s knocked someone out cold."
+msgstr ""
+
+#, c-format
+msgid "%s knocked something over."
+msgstr ""
+
+#, c-format
+msgid "%s set off the alarm %s in."
+msgstr ""
+
+#, c-format
+msgid "%s set off the alarm %s seconds in."
+msgstr ""
+
+#, c-format
+msgid "%s set off the alarm straight away."
+msgstr ""
+
+#, c-format
+msgid "%s spent %s in handcuffs."
+msgstr ""
+
+#, c-format
+msgid "%s stalled the van %s times."
+msgstr ""
+
+#, c-format
+msgid "%s stalled the van."
+msgstr ""
+
+#, c-format
 msgid "%s steadied the statue"
+msgstr ""
+
+#, c-format
+msgid "%s tased %s people."
+msgstr ""
+
+#, c-format
+msgid "%s tased somebody."
+msgstr ""
+
+#, c-format
+msgid "%s threw %s loot bags."
+msgstr ""
+
+#, c-format
+msgid "%s threw a loot bag."
+msgstr ""
+
+#, c-format
+msgid "%s threw something at a guard. It worked."
+msgstr ""
+
+#, c-format
+msgid "%s tied somebody up."
+msgstr ""
+
+#, c-format
+msgid "%s tied up %s people."
+msgstr ""
+
+#, c-format
+msgid "%s tipped off the police %s times."
+msgstr ""
+
+#, c-format
+msgid "%s tipped off the police."
+msgstr ""
+
+#, c-format
+msgid "%s took a loot bag off %s."
+msgstr ""
+
+#, c-format
+msgid "%s walked into the lasers %s times."
+msgstr ""
+
+#, c-format
+msgid "%s walked into the lasers."
+msgstr ""
+
+#, c-format
+msgid "%s walked off with the security tapes."
+msgstr ""
+
+#, c-format
+msgid "%s wriggled out of a guard's arms."
 msgstr ""
 
 #, c-format
@@ -107,10 +295,21 @@ msgstr ""
 msgid "...I've been doing ten."
 msgstr ""
 
+#, c-format
+msgid "A camera got %s's face on tape."
+msgstr ""
+
 msgid "A civilian alerted security!"
 msgstr "Un civil a alerté la sécurité !"
 
+#, c-format
+msgid "A civilian called the police on %s."
+msgstr ""
+
 msgid "A civilian called the police!"
+msgstr ""
+
+msgid "A civilian screamed."
 msgstr ""
 
 msgid "A cloned keycard opens it quietly"
@@ -226,6 +425,9 @@ msgstr ""
 msgid "Agent of Chaos"
 msgstr "Agent du chaos"
 
+msgid "Along for the Ride"
+msgstr ""
+
 msgid "An untied guard raised the alarm!"
 msgstr ""
 
@@ -254,6 +456,9 @@ msgid "BASEMENT — the reserve: the house's own chips"
 msgstr ""
 
 msgid "BASEMENT — the strongroom: the best pieces"
+msgstr ""
+
+msgid "BLOOPER REEL"
 msgstr ""
 
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
@@ -354,6 +559,9 @@ msgstr ""
 msgid "Burn the loading door"
 msgstr ""
 
+msgid "Butterfingers"
+msgstr ""
+
 msgid "Buy"
 msgstr "Acheter"
 
@@ -362,6 +570,9 @@ msgstr "Faites gagner du temps à l'équipe avec un otage que vous avez ligoté.
 
 msgid "Buy your first unlock."
 msgstr "Achetez votre premier déblocage."
+
+msgid "Bystander"
+msgstr ""
 
 msgid "CAGE — chained gate in front of the pallet"
 msgstr "CAGE — grille cadenassée devant la palette"
@@ -832,6 +1043,9 @@ msgstr "Équiper"
 msgid "Equipped"
 msgstr "Équipé"
 
+msgid "Escape Artist"
+msgstr ""
+
 msgid "Escape during the police assault."
 msgstr "Fuir pendant l'assaut de la police."
 
@@ -878,6 +1092,9 @@ msgid "Everything's alarmed. Even me."
 msgstr ""
 
 msgid "Excuse me! Staff only!"
+msgstr ""
+
+msgid "Extra Pair of Hands"
 msgstr ""
 
 msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
@@ -1595,6 +1812,9 @@ msgstr "COUP"
 msgid "JOB: %s"
 msgstr "CASSE : %s"
 
+msgid "Jailbird"
+msgstr ""
+
 msgid "Jam this camera"
 msgstr "Brouiller cette caméra"
 
@@ -1762,6 +1982,9 @@ msgstr ""
 msgid "Look at Ace and hold {take}."
 msgstr ""
 
+msgid "Lookout"
+msgstr ""
+
 msgid "Loot"
 msgstr ""
 
@@ -1770,6 +1993,9 @@ msgstr "Perdez en tant que saboteur."
 
 msgid "Lost connection to the host."
 msgstr "Connexion à l'hôte perdue."
+
+msgid "Loudest"
+msgstr ""
 
 msgid "Lovely day for it."
 msgstr ""
@@ -1914,6 +2140,9 @@ msgstr "Employé modèle"
 msgid "Money, mostly."
 msgstr ""
 
+msgid "Moral Support"
+msgstr ""
+
 msgid "More jobs coming after launch."
 msgstr ""
 
@@ -2008,11 +2237,23 @@ msgstr ""
 msgid "No."
 msgstr ""
 
+msgid "Nobody got cuffed."
+msgstr ""
+
+msgid "Nobody made it out."
+msgstr ""
+
 msgid "Nobody move, nobody gets hurt."
 msgstr ""
 
 msgid "Nobody needs to get hurt!"
 msgstr "Personne n'a besoin d'être blessé !"
+
+msgid "Nobody touched the drill."
+msgstr ""
+
+msgid "Nobody tripped the alarm."
+msgstr ""
 
 msgid "Nobody's moving! See? Statue."
 msgstr ""
@@ -2197,6 +2438,9 @@ msgstr ""
 
 msgid "POLICE"
 msgstr "POLICE"
+
+msgid "Pack Mule"
+msgstr ""
 
 msgid "Pack mule"
 msgstr ""
@@ -2781,6 +3025,9 @@ msgstr ""
 msgid "Sure. No problem. Up they go."
 msgstr ""
 
+msgid "Suspiciously Helpful"
+msgstr ""
+
 msgid "Swap the laptop for the drill and crack the mock vault."
 msgstr "Échangez le portable contre la perceuse et percez la fausse chambre forte."
 
@@ -2909,6 +3156,9 @@ msgstr ""
 msgid "Tea break. Fifteen minutes. I've timed it to the second."
 msgstr ""
 
+msgid "Team Player"
+msgstr ""
+
 msgid "Teller"
 msgstr "Guichetier"
 
@@ -2980,11 +3230,25 @@ msgstr "The Golden Ace"
 msgid "The Golden Ace Hotel"
 msgstr ""
 
+msgid "The Muscle"
+msgstr ""
+
 msgid "The Star"
 msgstr "L'Étoile"
 
 msgid "The Star cracked: the job is off"
 msgstr "L'Étoile s'est fêlée : le coup est annulé"
+
+#, c-format
+msgid "The alarm went off %s in."
+msgstr ""
+
+#, c-format
+msgid "The alarm went off %s seconds in."
+msgstr ""
+
+msgid "The alarm went off straight away."
+msgstr ""
 
 msgid "The batch-tagged drum"
 msgstr ""
@@ -3024,6 +3288,17 @@ msgstr ""
 
 msgid "The courier's package"
 msgstr "Le colis du coursier"
+
+#, c-format
+msgid "The crew banked $%s."
+msgstr ""
+
+msgid "The crew cleaned the place out."
+msgstr ""
+
+#, c-format
+msgid "The crew left $%s behind."
+msgstr ""
 
 msgid "The crew secures at least $30,000."
 msgstr "L'équipe met au moins $30,000 à l'abri."
@@ -3173,6 +3448,9 @@ msgstr "Le chef de salle a appuyé sur le bouton d'alarme !"
 msgid "The police arrived. The crew is busted."
 msgstr "La police est arrivée. L'équipe est arrêtée."
 
+msgid "The police stormed the building."
+msgstr ""
+
 msgid "The pump room's pressure log"
 msgstr ""
 
@@ -3229,6 +3507,10 @@ msgstr ""
 msgid "The van is right behind you."
 msgstr "Le fourgon est juste derrière vous."
 
+#, c-format
+msgid "The van left without %s."
+msgstr ""
+
 msgid "The van left without anyone in it."
 msgstr "Le fourgon est parti sans personne."
 
@@ -3241,11 +3523,18 @@ msgstr "La carte d'accès du coffre"
 msgid "The vintage car keys"
 msgstr ""
 
+msgid "The whole crew ended up in cuffs."
+msgstr ""
+
 msgid "The whole crew escapes: nobody caught or left behind."
 msgstr "Toute l'équipe s'échappe : personne d'arrêté ni laissé derrière."
 
 msgid "The whole crew got caught or tied up."
 msgstr "Toute l'équipe a été arrêtée ou ligotée."
+
+#, c-format
+msgid "The whole thing took %s."
+msgstr ""
 
 msgid "The yacht's keys"
 msgstr ""
