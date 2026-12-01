@@ -15,7 +15,7 @@ mkdir -p "$OUT"
 ALL=(new_game movement pause_settings crowd_read npc_life bank_stealth jewelry_heist loud_fail random_input level_soak held_items holdup_lines heist_start_hud bank_grab guard_catch hot_drill)
 if [ $# -gt 0 ]; then SCEN=("$@"); else SCEN=("${ALL[@]}"); fi
 # Seed 0 (the original layout), no saboteur: comparable runs. Override with PLAYTEST_ARGS.
-EXTRA=(--seed=0 --saboteur=none ${PLAYTEST_ARGS:-})
+EXTRA=(--seed=0 --saboteur=none --night=none ${PLAYTEST_ARGS:-})
 
 port="$(check_port 10)"  # this checkout's own block, so parallel worktrees don't clash
 pids=()

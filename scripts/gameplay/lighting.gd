@@ -89,7 +89,9 @@ func _process(delta: float) -> void:
 		police = 1.0 - _heist.time_left / _heist.police_time()
 	elif _heist.state == HeistScript.State.FAILED or _heist.state == HeistScript.State.ASSAULT:
 		police = 1.0  # they're here
-	apply(params(_blend, Palette.enabled(), police))
+	var p := params(_blend, Palette.enabled(), police)
+	var nights = _heist.get_nights() if _heist.has_method("get_nights") else null
+	apply(nights.light_params(p) if nights != null else p)  # a power cut (bank nights)
 
 
 func apply(p: Dictionary) -> void:

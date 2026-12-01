@@ -8,6 +8,8 @@ extends Node
 ## - power_flicker: every camera is dark for FLICKER_TIME (like the jammer).
 ## Rules: docs/superpowers/specs/2026-11-29-robbery-extras-design.md
 ##
+## Not on the bank (but its original layout, seeds 0 and 1): there a bank
+## night (bank_nights.gd) takes its place.
 ## Off for dev runs and the tutorial (`heist.surprises_enabled`), which need
 ## fixed timing, and on the training warehouse.
 
@@ -60,7 +62,11 @@ func reset() -> void:
 
 
 func enabled() -> bool:
-	return heist != null and heist.get("surprises_enabled") == true and heist.level_id != "training"
+	if heist == null or heist.get("surprises_enabled") != true or heist.level_id == "training":
+		return false
+	# The bank has a bank night instead (bank_nights.gd), but for the original layout.
+	var nights = heist.get_nights() if heist.has_method("get_nights") else null
+	return nights == null or not nights.replaces_surprises()
 
 
 ## Host, at the heist's start: pick this heist's surprise and when it comes.

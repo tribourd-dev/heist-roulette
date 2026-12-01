@@ -175,6 +175,7 @@ var _holdup_lines: HoldupLines
 var _negotiation: Negotiation
 var _planning: Planning
 var _surprises: Surprises
+var _nights: BankNights  # tonight's event on the bank (bank_nights.gd)
 var _footsteps: Footsteps
 var _skill: SkillChecks
 var _drill_heat: DrillHeat
@@ -266,7 +267,8 @@ func score_line() -> int:
 		return 0
 	var values: Array = []
 	for b in _bags:
-		if is_instance_valid(b) and not b.get("job") and not b.get("bonus"):  # nor the Founder's Statue: never required
+		# Not the job's item, nor a bonus: the Founder's Statue, a bank night's extras (never required).
+		if is_instance_valid(b) and not b.get("job") and not b.get("bonus") and not b.has_meta("bonus"):
 			values.append(b.value)
 	return score_line_for(values)
 
@@ -351,7 +353,9 @@ func is_unmasked(peer: int) -> bool:
 ## public and TRESPASS_RATE in a restricted area.
 func spot_factor(p: Node3D) -> float:
 	if not is_unmasked(p.name.to_int()):
-		return 1.0
+		return _nights.masked_factor(p) if _nights != null else 1.0  # a mask in a fire drill's crowd
+	if _nights != null and _nights.blends_in(p):
+		return 0.0  # a fire drill: one of the crowd, wherever they walk
 	if level != null and level.is_restricted(p.global_position):
 		return TRESPASS_RATE * (Perks.SMOOTH_TALKER if Perks.has(p, "perk_smooth_talker") else 1.0)
 	return 0.0
@@ -360,7 +364,8 @@ func spot_factor(p: Node3D) -> float:
 ## Casing: is unmasked `peer` standing somewhere staff-only (drawing attention)?
 func trespassing(peer: int) -> bool:
 	var p := get_player(peer)
-	return p != null and is_unmasked(peer) and level != null and level.is_restricted(p.global_position)
+	return p != null and is_unmasked(peer) and level != null and level.is_restricted(p.global_position) \
+		and not (_nights != null and _nights.blends_in(p))
 
 
 ## Security tapes (#203): is `peer`'s face on the tapes?
@@ -404,6 +409,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append_array(_negotiation.banner_lines())
 	if _surprises != null:
 		out.append_array(_surprises.banner_lines())
+	if _nights != null:
+		out.append_array(_nights.banner_lines())  # a power cut, a fire drill
 	if _job != null:
 		out.append_array(_job.banner_lines())  # the job is off (#227)
 	if _levers != null:
@@ -425,6 +432,17 @@ func get_planning() -> Planning:
 
 func get_surprises() -> Surprises:
 	return _surprises
+
+
+## Tonight's event on the bank (bank_nights.gd).
+func get_nights() -> BankNights:
+	return _nights
+
+
+## An interaction offer, or "no power" in its place while a power cut stops
+## its tool (bank nights).
+func powered(offer: Dictionary) -> Dictionary:
+	return _nights.powered(offer) if _nights != null else offer
 
 
 func get_footsteps() -> Footsteps:
@@ -782,8 +800,9 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if vault_open:
 			return {}
 		# The clean way in needs the drill (#43), and the drill runs hot (DrillHeat:
-		# a host-timed hold); the dirty way is the teller (teller.gd).
-		return _drill_heat.offer("vault", peer) if _drill_heat else {}
+		# a host-timed hold); the dirty way is the teller (teller.gd). A power cut
+		# (bank nights) kills it: powered() and DrillHeat.host_step agree.
+		return powered(_drill_heat.offer("vault", peer)) if _drill_heat else {}
 	if target == "office_door":
 		if office_door_open:
 			return {}
@@ -799,7 +818,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {"prompt": "Needs a laptop", "time": 0.0, "info_only": true}
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
 		# Handshakes (#279): the hack stops twice for a well-timed press, like lock pins.
-		return {"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop", "pins": SkillChecks.HACK_STOPS, "beat": "hack"}
+		return powered({"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop", "pins": SkillChecks.HACK_STOPS, "beat": "hack"})
 	if target == "van":
 		if cash <= 0 and not is_assault() and not job_done():  # overtime, or the job done: a way out (#226, #227)
 			# Otherwise the saboteur could end the heist in the first second.
@@ -865,6 +884,8 @@ static func staging_banner(is_host: bool, job_line: String, ways: int, at_van :=
 ## main job's, which the banner above it already shows.
 func brief_panel_lines() -> PackedStringArray:
 	var out := PackedStringArray([tr("THE JOB") + "   ·   " + tr(Difficulty.get_tier(difficulty).name)])
+	if _nights != null and _nights.brief_line() != "":
+		out.append(_nights.brief_line())  # tonight's bank night: plan around it
 	var job := job_brief_line()
 	for b in brief():
 		if job == "" or b != job:
@@ -1401,6 +1422,8 @@ func reset_state() -> void:
 		_negotiation.reset()
 	if _surprises:
 		_surprises.reset()
+	if _nights:
+		_nights.reset()
 	if _footsteps:
 		_footsteps.reset()
 	if _skill:
@@ -1666,12 +1689,12 @@ func _process(delta: float) -> void:
 		_painted = van_paint + level_id
 		level.paint_van(Unlocks.get_def(van_paint).get("look", {}).get("color", Color(0.85, 0.85, 0.88)))
 	if not multiplayer.is_server() and (level_id != level.level_id() or difficulty != level.built_difficulty \
-			or layout_seed != level.built_seed):
+			or layout_seed != level.built_seed or (_nights != null and _nights.stale())):
 		_swap_level(level_id)  # the host switched targets or tiers (or we joined after it did)
 	# Ack every rebuild: a new layout (Play again) or tier rebuilds the same
 	# target, and the host hides the new level's synchronizers until we ack it.
 	var built := build_key(level.level_id(), level.built_seed, level.built_difficulty)
-	if not multiplayer.is_server() and _online() and _acked_level != built:
+	if not multiplayer.is_server() and _online() and _acked_level != built and (_nights == null or _nights.synced()):
 		_acked_level = built
 		_level_built.rpc_id(1, level.level_id(), level.built_seed, level.built_difficulty)
 		# Our copy of the level hid its synchronizers too (built offline, or by
@@ -1718,8 +1741,10 @@ static func pick_seed() -> int:
 
 ## Host, at session start: build the layout for `s`.
 func set_seed(s: int) -> void:
-	if not multiplayer.is_server() or not is_staging() or s == layout_seed:
+	if not multiplayer.is_server() or not is_staging():
 		return
+	if s == layout_seed and (_nights == null or not _nights.replan_needed()):
+		return  # (a night forced by --night, read after the first build, still needs a rebuild)
 	layout_seed = s
 	_swap_level(level_id)
 
@@ -1845,6 +1870,8 @@ func _load_level(id: String) -> void:
 	level.name = level_id
 	level.heist = self
 	add_child(level)
+	if _nights:
+		_nights.plan(level_id, layout_seed)  # before the build: the bank builds tonight's night in
 	level.build()
 	if _move_watch:
 		_move_watch.grace_all()  # a new level: everyone moves (#255)
@@ -1955,6 +1982,11 @@ func _build_shared() -> void:
 	_levers.name = "SaboteurLevers"
 	_levers.heist = self
 	add_child(_levers)
+	# Bank nights: one event on the bank's map per heist, from the layout seed.
+	_nights = BankNights.new()
+	_nights.name = "BankNights"
+	_nights.heist = self
+	add_child(_nights)
 	_surprises = Surprises.new()
 	_surprises.name = "Surprises"
 	_surprises.heist = self

@@ -313,6 +313,11 @@ func build_target() -> void:
 	_build_roof()
 	# Last, so the bank's own NPCs and loot keep their order (#259).
 	_build_neighbours()
+	# Tonight's bank night (bank_nights.gd): after everything it rearranges,
+	# before the navmesh bakes.
+	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
+	if nights != null:
+		nights.build_into(self)
 	# Its character (the Arch kit): portico, facade, hall, street. Visual, or solid
 	# clear of every way in; after the walls, which it paints.
 	BankArchitecture.build(self)

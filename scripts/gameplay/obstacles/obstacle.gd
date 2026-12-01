@@ -48,7 +48,8 @@ func is_open() -> bool:
 func get_interaction(target: String, peer: int) -> Dictionary:
 	if target != interact_id or open or heist == null or not heist.is_active() or not heist.can_act(peer):
 		return {}
-	return _offer(peer)
+	# Bank nights: nothing electric works in a power cut.
+	return heist.powered(_offer(peer)) if heist.has_method("powered") else _offer(peer)
 
 
 @rpc("any_peer", "call_local", "reliable")

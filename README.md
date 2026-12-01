@@ -89,7 +89,7 @@ Everyone starts **staging at the van**: guards are idle until the host holds E o
 - Only **one gangway** is down on each layout, and the yacht is tied to one of the two piers. Fall in the harbour and you wade back to a ladder.
 - **Hostages** go in the clubhouse lounge.
 
-**Every heist is a little different.** The tier sign under the job board sets the difficulty (Easy, Normal or Hard: detection speed, police timer, an extra guard on Hard, the payout). Each Play again picks a new **layout**: other guard routes, where the best loot is, and sometimes the whole target mirrored left to right. The results screen shows the layout number; replay one with `--seed=N`.
+**Every heist is a little different.** The tier sign under the job board sets the difficulty (Easy, Normal or Hard: detection speed, police timer, an extra guard on Hard, the payout). Each Play again picks a new **layout**: other guard routes, where the best loot is, and sometimes the whole target mirrored left to right. The results screen shows the layout number; replay one with `--seed=N`. On the bank every layout also has its **night**, announced on the brief by the van ("TONIGHT: …"): an armoured delivery out back (bonus cash, one more guard), a power cut (45 s of dark: cameras down, drills dead), a staff birthday on the mezzanine (balloons that go bang, a cake to steal) or a fire drill (everyone files out; bare faces blend in, masks stand out). Force one with `--night=ID`.
 
 **More tools** (on the second row of the rack):
 - The **keycard cloner** copies a staff member's card if you get close without them seeing you; the card opens one keycard door.
@@ -139,6 +139,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--dev-tutorial-run` | Play both tutorial parts headless and print each step (implies `--tutorial`) |
 | `--tutorial-part=N` | Start the tutorial at part N: `3` = Advanced training (masks, tapes, takedowns; #232). Implies `--tutorial`; with `--dev-tutorial-run` it plays that part |
 | `--seed=N` | (host) Layout seed: `0` = the original layout, odd = mirrored; otherwise random each heist |
+| `--night=ID\|none` | (host) Force tonight's bank night (`delivery`, `power_cut`, `party`, `fire_drill`) whatever the seed, or `none` for a plain night (`scripts/gameplay/bank_nights.gd`) |
 | `--difficulty=ID` | (host) Start on a tier: `easy`, `normal` or `hard` |
 | `--profile=NAME` | Use a separate save, `user://profile_NAME.json` (two windows on one machine, or dev runs) |
 | `--level=ID` | (host) Start on target ID: `bank`, `jewelry`, `casino`, `depot`, `chemical`, `museum`, `mansion`, `marina`, or `training` (the tutorial's practice warehouse) (see `scripts/levels/levels.gd`) |
