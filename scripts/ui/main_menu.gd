@@ -99,6 +99,16 @@ func _build_ui() -> void:
 	host_btn.pressed.connect(_on_host_pressed)
 	box.add_child(host_btn)
 
+	# The Character screen: build your crew member from the toon kit.
+	var char_btn := Button.new()
+	char_btn.text = "Character"
+	char_btn.tooltip_text = "Build your crew member: body, face, hat and colours"
+	char_btn.pressed.connect(open_character)
+	box.add_child(char_btn)
+	_char_btn = char_btn
+	if Network.parse_dev_args(OS.get_cmdline_user_args()).customize:  # --customize
+		open_character.call_deferred()
+
 	# Achievements and this week's challenges (#277), from the local profile.
 	var ach_btn := Button.new()
 	ach_btn.text = "Achievements"
@@ -204,6 +214,7 @@ func start_field_training() -> void:
 
 var _challenges_label: Label
 var _ach_btn: Button
+var _char_btn: Button
 
 
 ## This week's challenges on the menu (#277), redrawn when they may have changed.
@@ -213,6 +224,17 @@ func _refresh_challenges() -> void:
 	var week := Challenges.this_week()
 	_challenges_label.text = "\n".join(Challenges.menu_lines(Challenges.active_for(week, Network.dev_challenge),
 		Profile.challenges_done_in(Profile.data, week)))
+
+
+## The Character screen (docs/art/toon-kit.md) over the menu.
+func open_character() -> void:
+	var s := CharacterScreen.new()
+	s.name = "CharacterScreen"
+	s.closed.connect(func() -> void:
+		s.queue_free()
+		if _char_btn != null:
+			_char_btn.grab_focus())
+	add_child(s)
 
 
 ## The Achievements screen (#277) over the menu.

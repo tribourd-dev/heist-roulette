@@ -132,3 +132,18 @@ the network, or on Steam Deck. The Blender gap check samples every fourth frame.
 - The Blinker has thin brows the sheet doesn't show, so the brow beat reads. Set
   `"brows": "none"` to match the sheet.
 - The clipboard faces the viewer, not the Foreman, so the upside-down gag can be seen.
+
+## Character screen and playtest flags
+
+![Character screen](../screenshots/toon-kit-character-screen.png)
+
+- **Character** on the main menu (`scripts/ui/character_screen.gd`, or `--customize` to open it
+  at once): a preview you can drag round, the presets and a shuffle, every option, slider and
+  colour, the three beats and a mask toggle. Save writes a bounded look to the profile as
+  `toon_look` (an extra key: older builds keep it and ignore it). The outfit colour and the
+  mask stay the Locker's.
+- **`--toon-kit`** (`scripts/gameplay/toon_kit_skin.gd`): NPCs and other players are drawn with
+  the kit. `ToonBody` still poses them. A player's saved look is shared in their public
+  profile only when the flag is on, and is bounded by `ToonKit.sanitize()` on arrival.
+- Not done: option and slider names on the screen are English only; two players seeing each
+  other's saved look has not been run; without `--toon-kit` the saved look shows nowhere in a heist.

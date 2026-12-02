@@ -888,13 +888,17 @@ msgid "BUSTED!"
 msgstr ""
 
 #: scripts/ui/achievements_screen.gd
+#: scripts/ui/character_screen.gd
 #: scripts/ui/locker.gd
-#: scripts/ui/settings_menu.gd
 msgid "Back"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "Back gate to the cases"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Back to the character you last saved"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -972,12 +976,20 @@ msgstr ""
 msgid "Blue screen! Smack it ({fire})"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Bluff"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Boardwalk"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Boathouse roof"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Body"
 msgstr ""
 
 #: scripts/gameplay/crowd_read.gd
@@ -1033,6 +1045,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "Bucket"
+msgstr ""
+
+#: scripts/ui/main_menu.gd
+msgid "Build your crew member: body, face, hat and colours"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -1109,6 +1125,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "CAUGHT — hold E to free"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "CHARACTER"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -1247,6 +1267,10 @@ msgstr ""
 msgid "Catwalk"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Caught"
+msgstr ""
+
 #: scripts/gameplay/lineup.gd
 msgid "Caught in the lineup: half your win"
 msgstr ""
@@ -1263,6 +1287,10 @@ msgstr ""
 #: scripts/levels/marina_level.gd
 #: scripts/levels/museum_level.gd
 msgid "Champagne"
+msgstr ""
+
+#: scripts/ui/main_menu.gd
+msgid "Character"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -1421,6 +1449,10 @@ msgstr ""
 
 #: scripts/autoload/steam_service.gd
 msgid "Couldn't join that game (it may have ended)"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Couldn't save"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -1672,6 +1704,10 @@ msgstr ""
 msgid "Drag them"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Drag to turn"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Drill a truck lock: it's loud."
 msgstr ""
@@ -1879,6 +1915,14 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "Extra Pair of Hands"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Extras"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Eyes"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -2511,6 +2555,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "He's staring at the fern behind you."
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Head"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3400,6 +3448,10 @@ msgstr ""
 msgid "Maroon"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Mask"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Masked already? Keen. Unmasked, a staff-only room only gets you noticed slowly. Masked, anyone who sees you calls it in fast."
 msgstr ""
@@ -3464,6 +3516,10 @@ msgstr ""
 msgid "Misdirection: the crew blamed someone else"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Mix every part at random"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Mmmph!"
 msgstr ""
@@ -3494,6 +3550,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Mouse sensitivity"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Mouth"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3687,6 +3747,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Not on my shift… fine. Hands up."
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Not saved yet"
 msgstr ""
 
 #: scripts/levels/grand_bank/lift_panel.gd
@@ -4074,6 +4138,10 @@ msgstr ""
 
 #: scripts/ui/pause_menu.gd
 msgid "Play the tutorial heist together (no bots)"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Play this beat on your character"
 msgstr ""
 
 #: scenes/player.tscn
@@ -4488,6 +4556,14 @@ msgstr ""
 msgid "Same thing, apparently."
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Save"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Saved"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_ways_in.gd
 msgid "Scaffolding to the terrace"
 msgstr ""
@@ -4614,6 +4690,14 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Shouting draws guards (host)"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Shuffle"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Side-eye"
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -4781,6 +4865,10 @@ msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
 msgid "Stand still to steady it, or get a hand"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Start from this character"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -5161,6 +5249,14 @@ msgstr ""
 msgid "The '62 Château Fauxbourg"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "The Blinker"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "The Foreman"
+msgstr ""
+
 #: scripts/gameplay/founder_statue.gd
 #, c-format
 msgid "The Founder's Statue: $%s, dented %s times"
@@ -5204,6 +5300,14 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "The Golden Ace Hotel"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "The Gulper"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "The Mix-up"
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -5997,6 +6101,10 @@ msgstr ""
 msgid "Trucker"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Try your Locker mask on this face"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Turn off the security cameras."
 msgstr ""
@@ -6112,6 +6220,10 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Under the boardwalk"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Undo changes"
 msgstr ""
 
 #: scripts/ui/locker.gd
@@ -6611,6 +6723,10 @@ msgstr ""
 
 #: scripts/autoload/steam_service.gd
 msgid "Your game version doesn't match the host's"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Your outfit colour and your mask come from the Locker."
 msgstr ""
 
 #: scripts/autoload/profile.gd

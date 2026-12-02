@@ -12,6 +12,7 @@ extends Node3D
 var player: Node3D
 var toon: ToonBody
 var _look_key := ""
+var _skin: ToonKitSkin
 var _last_pos := Vector3.INF
 var _speed := 0.0
 var _vy := 0.0  # smoothed vertical speed (a remote copy never knows is_on_floor())
@@ -36,7 +37,7 @@ func _ready() -> void:
 	if toon.built:
 		_hide_capsule()
 		if ToonKitSkin.enabled:  # --toon-kit playtest: the character kit draws it
-			ToonKitSkin.attach(toon, str(player.name).to_int())
+			_skin = ToonKitSkin.attach(toon, str(player.name).to_int())
 
 
 ## The capsule, its bands and its box mask give way to the body.
@@ -71,4 +72,6 @@ func _process(delta: float) -> void:
 			_look_key = key
 			var col: Color = player.call("color_for_peer", str(player.name).to_int()) if player.has_method("color_for_peer") else Color.WHITE
 			toon.set_look(s.get("outfit_look", {}), col, s.get("mask_look", {}))
+	if _skin != null:
+		_skin.set_appearance(s.get("toon_look", {}))
 	toon.apply_state(s, delta)

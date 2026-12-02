@@ -96,3 +96,23 @@ func test_mouth_fits_narrow_and_wide_faces() -> void:
 		var half: float = ToonKitSpec.DATA.base.mouth_hw * r.bones.mouth_id.scale.x
 		assert_lt(half, r.derived.head_r.x * 0.82, "the mouth stays inside the face's width")
 	assert_lt(narrow.bones.mouth_id.scale.x, wide.bones.mouth_id.scale.x)
+
+
+func test_character_screen_edits_a_bounded_look() -> void:
+	assert_eq(CharacterScreen.label_for("round_bean"), "Round bean")
+	assert_eq(CharacterScreen.saved_look({}), ToonKit.sanitize({}), "no saved look: the kit's default")
+	assert_eq(CharacterScreen.saved_look({"toon_look": {"options": {"torso": "dragon"}}}).options.torso, "round_bean")
+	var s := CharacterScreen.new()
+	add_child_autofree(s)
+	s._use_preset("gulper")
+	assert_eq(s._app, ToonKit.sanitize(_json(DIR + "appearances/gulper.json")))
+	var pick := s._controls["options/torso"] as OptionButton
+	assert_eq(pick.get_item_metadata(pick.selected), s._app.options.torso, "the controls show the preset")
+	(s._controls["sliders/eye_size"] as HSlider).value = 99.0
+	assert_eq(s._app.sliders.eye_size, 0.12, "a slider can't leave its bounds")
+	(s._controls["accessories/glasses"] as CheckBox).button_pressed = true
+	assert_true("glasses" in s._app.options.accessories)
+	s._shuffle()
+	assert_eq(s._app, ToonKit.sanitize(s._app), "a shuffle is a valid look")
+	for k: String in s._app.sliders:
+		assert_false(k.contains("blink") or k.contains("open"), "no performance in the look")

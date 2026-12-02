@@ -58,6 +58,7 @@ var _phase := 0.0
 var _blink_in := 2.0
 var _blink_left := 0.0
 var _hide_in := 0
+var _given := 0
 
 
 ## Dresses a built `b` in the kit. `pick_seed` picks the same character on every peer;
@@ -128,6 +129,16 @@ func _ready() -> void:
 		torch.position = Vector3.ZERO
 	_sync_look()
 	_hide_old()
+
+
+## A player's own saved look (from their synced profile) replaces the seeded one.
+## Whatever arrives is bounded by ToonKit.sanitize().
+func set_appearance(app) -> void:
+	if not app is Dictionary or app.is_empty() or app.hash() == _given:
+		return
+	_given = app.hash()
+	_app = ToonKit.sanitize(app).duplicate(true)
+	_look_key = ""
 
 
 ## The old shapes stop drawing (ToonBody still toggles their `visible`).
