@@ -49,7 +49,7 @@ func test_bank_van_has_every_tool_on_the_rack() -> void:
 	assert_eq(heist.get_tools().size(), 13)
 	for t in heist.get_tools():
 		assert_eq(t.carried_by, 0)
-		assert_true(heist.VAN_ZONE.grow(1.0).has_point(t.global_position), "%s is by the van" % t.tool_id)
+		assert_true(heist.VAN_CARGO.has_point(t.global_position), "%s is in the van (#395)" % t.tool_id)
 		assert_has(heist.get_items(), t, "tools are carryable items")
 
 

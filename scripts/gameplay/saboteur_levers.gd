@@ -245,7 +245,8 @@ func _physics_process(delta: float) -> void:
 
 func _near_hood(pos: Vector3) -> bool:
 	var hood: Vector3 = _hood.global_position if _hood.is_inside_tree() else HOOD_POS
-	return Vector2(pos.x - hood.x, pos.z - hood.z).length() <= RANGE + 1.0
+	# In front of the van: not through the cab from the cargo behind it (#395).
+	return Vector2(pos.x - hood.x, pos.z - hood.z).length() <= RANGE + 1.0 and pos.z > hood.z - 0.6
 
 
 func _sender() -> int:

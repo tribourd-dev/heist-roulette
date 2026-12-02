@@ -1022,7 +1022,7 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	var to := from - _camera.global_basis.z * INTERACT_REACH
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1 | 2 | 4)
 	query.collide_with_areas = true
-	query.exclude = [get_rid()]
+	query.exclude = [get_rid()] + _heist.aim_excludes(global_position)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var target := ""
 	if hit and hit.collider.has_meta("interact_id"):

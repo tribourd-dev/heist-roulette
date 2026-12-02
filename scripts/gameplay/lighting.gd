@@ -16,8 +16,8 @@ const BLEND_TIME := 1.5
 ## Beacon sweep (turns per second) and police pulse (Hz): both under 3 Hz.
 const BEACON_TURNS := 0.8
 const POLICE_PULSE_HZ := 1.5
-## Where the police lights sit: on the street behind the van (level.gd builds
-## the van at z = 10), mirrored layouts don't change the street.
+## Where the police lights sit: on the street either side of the van's cab
+## (DispatchVan, z 7.4..15.4), mirrored layouts don't change the street.
 const POLICE_SPOTS: Array[Vector3] = [Vector3(-7, 2.5, 15), Vector3(7, 2.5, 15)]
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")

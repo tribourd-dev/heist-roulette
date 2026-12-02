@@ -61,7 +61,8 @@ const RACK_ROW_GAP := 0.14
 const RACK_TIER := 1.12
 ## The cargo's left wall, inside (DispatchVan.INNER_X, parked at x 0).
 const VAN_LEFT_X := -1.98
-## The crew radio on the cargo's right wall: the host can start the job here too.
+## The crew radio on the cargo's east wall ("van_radio"): the van's own target from inside, to
+## start the job (host) and to leave, like its open back.
 const VAN_RADIO := Vector3(1.84, 1.39, DispatchVan.REAR_Z + 4.93)
 
 const POLICE_TIME := 90.0
@@ -846,6 +847,17 @@ static func rack_slot(i: int) -> Vector3:
 	return Vector3(RACK_X - RACK_ROW_GAP * row, RACK_TOP + RACK_TIER * row + 0.2, RACK_Z0 + RACK_STEP * (i % RACK_PER_ROW))
 
 
+## What a player standing at `pos` aims through: in the van's cargo, its open
+## back (the "van" target, the whole width of the opening) so nothing outside is
+## blocked from inside (#395). From the street it stays: aim at the van to leave;
+## inside, the crew radio does the van's job.
+func aim_excludes(pos: Vector3) -> Array[RID]:
+	var out: Array[RID] = []
+	if level != null and level.van_door != null and VAN_CARGO.has_point(pos + Vector3(0, 0.5, 0)):
+		out.append(level.van_door.get_rid())
+	return out
+
+
 func in_van_zone(pos: Vector3) -> bool:
 	var at := pos + Vector3(0, 0.5, 0)
 	return VAN_ZONE.has_point(at) or VAN_CARGO.has_point(at)
@@ -911,7 +923,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
 		# Handshakes (#279): the hack stops twice for a well-timed press, like lock pins.
 		return powered({"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop", "pins": SkillChecks.HACK_STOPS, "beat": "hack"})
-	if target == "van":
+	if target == "van" or target == "van_radio":  # the crew radio in the cargo is the van's too (#395)
 		if cash <= 0 and not is_assault() and not job_done():  # overtime, or the job done: a way out (#226, #227)
 			# Otherwise the saboteur could end the heist in the first second.
 			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
@@ -1136,9 +1148,7 @@ func request_interact(target: String) -> void:
 		cameras_on = not cameras_on
 		print("[heist] cameras %s" % ("enabled" if cameras_on else "disabled"))
 		heist_event.emit("cameras_enabled" if cameras_on else "cameras_disabled", {"by": sender})
-	elif target == "van_radio":
-		start_heist()  # staging only (get_interaction): the radio is the van's start
-	elif target == "van":
+	elif target == "van" or target == "van_radio":
 		if is_staging():
 			start_heist()
 		elif cash > 0 or is_assault() or job_done():
@@ -2216,7 +2226,7 @@ func _build_shared() -> void:
 	_tier_label.rotation.y = PI
 	add_child(_tier_label)
 
-	# The crew radio on the right wall ("HOLD TO DISPATCH"): the van's start, inside.
+	# The crew radio on the east wall ("HOLD TO DISPATCH"): the van's target from inside.
 	_van_radio = _board_area("VanRadio", "van_radio", VAN_RADIO, Vector3(0.3, 0.6, 0.95))
 
 	# The tool rack: a cabinet along the cargo's left wall (rack_rect), the near

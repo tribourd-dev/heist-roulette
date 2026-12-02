@@ -1,7 +1,7 @@
 extends GutTest
 ## The Pigeon Parcel dispatch van (#395): the crew's van on every target. Its
 ## spot and a walkway round it are clear on every target and layout, the cargo
-## counts as in the van, the crew radio starts the job (host only), the paint
+## counts as in the van, the crew radio is the van's target inside (start: host only), the paint
 ## recolours only the body, and the saboteur's hood is at its front.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -90,7 +90,19 @@ func test_the_radio_starts_the_job_for_the_host_only() -> void:
 	assert_eq(radio.get_meta("interact_id"), "van_radio")
 	assert_true(HeistScript.VAN_CARGO.grow(0.1).has_point(radio.global_position), "it's in the cargo")
 	h.start_heist()
-	assert_eq(h.get_interaction("van_radio", 1), {}, "once the job runs it's just a radio")
+	assert_eq(h.get_interaction("van_radio", 1), h.get_interaction("van", 1), "then it's the van's: leave from inside")
+	assert_eq(h.get_interaction("van_radio", 2), h.get_interaction("van", 2), "for everyone")
+
+
+## From inside the cargo the open back's "van" target doesn't block the aim at
+## what's outside (a teammate to free, a guard); from the street it does.
+func test_inside_the_cargo_the_aim_passes_the_open_back() -> void:
+	var h := _build("bank", 0)
+	await wait_physics_frames(1)
+	var door_rid: RID = h.level.van_door.get_rid()
+	assert_has(h.aim_excludes(Vector3(0, 0.0, 9.0)), door_rid, "in the cargo")
+	assert_does_not_have(h.aim_excludes(Vector3(0, 0.0, 5.5)), door_rid, "in the green zone")
+	assert_does_not_have(h.aim_excludes(Vector3(4.0, 0.0, 9.0)), door_rid, "beside the van")
 
 
 ## The host only acts on targets on the player's floor (heist._flat_dist:
@@ -157,6 +169,12 @@ func test_the_hood_is_at_the_front() -> void:
 	var foot := DispatchVan.world_footprint()
 	assert_almost_eq(LeversScript.HOOD_POS.z, foot.end.y + 0.14, 0.2, "just past the bumper")
 	assert_lt(absf(LeversScript.HOOD_POS.x), 0.01)
+	var h := _build("bank", 0)
+	await wait_physics_frames(1)
+	var levers = h.get_levers()
+	assert_true(levers._near_hood(Vector3(0, 0, foot.end.y + 0.9)), "in front of the bumper")
+	assert_true(levers._near_hood(Vector3(2.6, 0, foot.end.y - 0.2)), "at the front corner")
+	assert_false(levers._near_hood(Vector3(0, 0, 13.0)), "not from the cargo, through the cab")
 
 
 func test_secured_loot_rests_on_the_roof() -> void:

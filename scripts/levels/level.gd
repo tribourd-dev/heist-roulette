@@ -211,6 +211,9 @@ func _build_street() -> void:
 	van_door.add_child(door_shape)
 	add_child(van_door)
 	_visual_box(self, Vector3(0, 0.02, 5.8), Vector3(5.0, 0.02, 3.6), Color(0.2, 0.9, 0.3, 0.35))
+	# The cargo counts as in the van too (heist.gd VAN_CARGO): green on its floor.
+	_visual_box(self, Vector3(0, 0.09, DispatchVan.REAR_Z + DispatchVan.BULKHEAD_Z / 2.0),
+		Vector3(3.9, 0.02, DispatchVan.BULKHEAD_Z - 0.1), Color(0.2, 0.9, 0.3, 0.35))
 
 
 ## The van's paint (#78): the host's equipped van colour.

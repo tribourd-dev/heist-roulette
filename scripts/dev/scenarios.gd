@@ -230,7 +230,7 @@ static func van_via(r: ScenarioRunner, to: Vector3) -> Array:
 		return []
 	var via: Array = []
 	if at.z > DispatchVan.REAR_Z - 0.8:  # beside the van: back to the street behind it
-		via.append(Vector3(signf(at.x) * maxf(absf(at.x), 3.2), 0, DispatchVan.REAR_Z - 1.0))
+		via.append(Vector3((1.0 if at.x >= 0.0 else -1.0) * maxf(absf(at.x), 3.2), 0, DispatchVan.REAR_Z - 1.0))
 	via.append(Vector3(clampf(to.x, -1.0, 1.0), 0, DispatchVan.REAR_Z - 0.8))
 	return via
 
@@ -506,8 +506,10 @@ static func _held_items(r: ScenarioRunner) -> void:
 	if not await start_heist_at_van(r):
 		return
 	await mask_up(r)
-	await r.walk_to(Vector3(-0.6, 0, 6.6), [], 0.35, 8.0)
-	await r.aim_at(Vector3(-3.0, 0.9, 6.85))  # the middle of the rack
+	var mid := HeistScript.rack_rect().get_center()  # the rack, inside the van (#395)
+	var stand := Vector3(HeistScript.rack_aisle_x(), 0, mid.y - 1.5)
+	await r.walk_to(stand, van_via(r, stand), 0.35, 8.0)
+	await r.aim_at(Vector3(mid.x, 1.1, mid.y))
 	await r.wait(0.5)
 	await r.shot("rack")
 	var view: HeldView = r.player().find_child("HeldView", true, false)

@@ -1462,7 +1462,7 @@ msgstr ""
 msgid "Field training complete! Leave from the pause menu, or play again."
 msgstr ""
 
-msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the van's east side. Hire the inside man (hold {interact})."
+msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact})."
 msgstr ""
 
 msgid "Find the phone on a hostage."
@@ -1996,13 +1996,13 @@ msgstr ""
 msgid "Hold {interact} on the van to start the heist"
 msgstr ""
 
-msgid "Hold {interact} on the van's back doors once you're in the green zone."
+msgid "Hold {interact} on the van's open back once you're in the green zone."
 msgstr ""
 
-msgid "Hold {interact} on the van's back doors to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
+msgid "Hold {interact} on the van's open back to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
-msgid "Hold {interact} on the van's back doors."
+msgid "Hold {interact} on the van's open back."
 msgstr ""
 
 #, c-format
@@ -4317,7 +4317,7 @@ msgstr "Le casse d'entraînement, en solo avec des équipiers bots (environ 10 m
 msgid "The turnstile wants my card. Every single time. Like it's never met me."
 msgstr ""
 
-msgid "The van is out front. Hold {interact} on its back doors."
+msgid "The van is out front. Hold {interact} on its open back."
 msgstr ""
 
 msgid "The van is right behind you."
@@ -4763,7 +4763,7 @@ msgstr "En attente que l'hôte lance le casse"
 msgid "Walk back out through the roller door, then hold {mask}."
 msgstr ""
 
-msgid "Walk round the van to its right side: three signs. Each hire costs a share of the take."
+msgid "Walk into the van by its open back: three signs on the left-hand wall. Each hire costs a share of the take."
 msgstr ""
 
 msgid "Walk with me."
