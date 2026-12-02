@@ -216,14 +216,20 @@ func build_target() -> void:
 	# the hall at its east end saw a picker 17 m away). A guard on the hall patrol
 	# sees in only from about 1.5 m either side of straight in front. The wings
 	# stop 0.5 m short of that patrol (z -8.6), the guards' agent radius, and the
-	# doorway stays 2 m wide so guards still walk through it.
-	_add_obstacle("office_door", "OfficeDoor", Vector3(-8, 1.5, -10.9), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+	# doorway stays 2 m wide so guards still walk through it. The door is turned
+	# round so it swings into the office (its hinge at the east end), clear of the
+	# wings.
+	var office_door := _add_obstacle("office_door", "OfficeDoor", Vector3(-8, 1.5, -10.9), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+	office_door.rotation.y = PI
 	for wx in [-9.15, -6.85]:
 		_box(_nav, "OfficeAlcove%s" % ("W" if wx < -8.0 else "E"), Vector3(wx, WALL_H / 2, -10.09), Vector3(WALL_T, WALL_H, 1.88), C_WALL)
 	# Casing: the back rooms (office, vault, antechamber) and the executive
 	# offices above them are staff only, and so are the janitor's closet (not
 	# the mezzanine over it), the alley and the back lane, the basement and the roof.
-	_add_restricted(AABB(Vector3(-15, -1, -22), Vector3(30, 5, 12)))
+	# The office door's recess (#384) is the hall's side of the door: public up to the door.
+	_add_restricted(AABB(Vector3(-15, -1, -22), Vector3(6, 5, 12)))
+	_add_restricted(AABB(Vector3(-9, -1, -22), Vector3(2, 5, 11.1)))
+	_add_restricted(AABB(Vector3(-7, -1, -22), Vector3(22, 5, 12)))
 	# (and their own box upstairs, so standing on the safe or a cabinet, or
 	# half-way up the roof flight, still counts)
 	_add_restricted(AABB(Vector3(-15, UP - 1, -22), Vector3(30, 5, 12)))

@@ -304,12 +304,20 @@ static func _office_route(r: ScenarioRunner) -> Array:
 	return TO_OFFICE_DOOR.map(func(p: Vector3) -> Vector3: return _mx(r, p))
 
 
-## Is a guard near `at` walking towards it (what the hold arrows show, #379)?
-static func _guard_coming(r: ScenarioRunner, at: Vector3) -> bool:
+## Is a guard near `at` walking towards it (the hold arrows' rule, #379)?
+## `last` keeps each guard's position from the previous call; a guard seen for
+## the first time counts if he faces us (we can't tell yet if he's moving).
+static func _guard_coming(r: ScenarioRunner, at: Vector3, last: Dictionary) -> bool:
+	var coming := false
 	for g in r.heist().get_guards():
-		if not g.is_down() and HoldWatch.coming(g.global_position, g.global_rotation.y, at):
-			return true
-	return false
+		var known: bool = last.has(g)
+		var before: Vector3 = last.get(g, g.global_position)
+		last[g] = g.global_position
+		if g.is_down() or not HoldWatch.coming(g.global_position, g.global_rotation.y, at):
+			continue
+		if not known or HoldWatch.approaching(g.global_position, before, at):
+			coming = true
+	return coming
 
 
 ## A wall between the guard and `spot` (different rooms): his distance doesn't matter.
@@ -695,29 +703,34 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 		# footsteps pass (#384), then carry on (the pins stay set).
 		backed_off += 1
 		await r.tap("crouch")
-		# The arrows only show while holding, so listen instead: wait until
-		# nobody near is walking our way (he's passed, or turned back).
+		# The arrows only show while holding, so listen instead (a player hears
+		# the footsteps too): wait until nobody near is walking our way (he's
+		# passed, or turned back).
+		var heard := {}
 		await r.wait_for(func() -> bool:
 			var me := r.player()
-			return me == null or not _guard_coming(r, me.global_position) or h.is_alarm(), 20.0)
+			return me == null or not _guard_coming(r, me.global_position, heard) or h.is_alarm(), 20.0)
 		await r.wait(1.5)
 		await r.tap("crouch")
 		await r.aim_at(door_aim)
 	r.note("backed off %d time(s) for a hold arrow" % backed_off)
 	r.check("office door picked open (hold E with lockpicks)", true, picked)
-	# The goal (#380), checked here so the long watch below can't time it out.
-	await r.wait(2.0)
-	seen.door = seen.alarm
-	r.check("the quiet run stayed quiet: no alarm through the office door (#380)", -1.0, seen.alarm, seen.alarm < 0.0)
-	r.check("no alarm after picking the lock", false, h.is_alarm())
 	await r.tap("drop")
 	r.check("G drops the lockpicks", "", h.carried_tool(id))
 	await r.shot("office_door_open")
-	# Watch the office guard for a while from the street: does he stay on his route?
+	# Slip away at once (#384 review): the open doorway looks straight into the
+	# office guard's patrol, 1.6 m in. Back out to the street the way we came.
 	var back: Array = route.duplicate()
 	back.reverse()
-	await wait_clear(r, back, 40.0)
-	await r.walk_to(Vector3(0, 0, 1.4), back, 0.5, 10.0)
+	back.append(Vector3(-0.3, 0, 0.8))
+	await r.walk_to(Vector3(-4.5, 0, 0.6), back.slice(1), 0.5, 15.0, true)
+	await r.wait(3.0)  # the last glimpse of us has time to turn into a warning
+	# The goal (#380): the door open and the crew back outside with no alarm,
+	# checked here so the long watch below can't time it out.
+	seen.door = seen.alarm
+	r.check("the quiet run stayed quiet: no alarm through the office door and back out (#380)", -1.0, seen.alarm, seen.alarm < 0.0)
+	r.check("no alarm after picking the lock", false, h.is_alarm())
+	# Watch the office guard for a while from the street: does he stay on his route?
 	var g: Node3D = null
 	for gg in h.get_guards():
 		if gg.name == "GuardOffice":

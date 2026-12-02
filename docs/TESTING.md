@@ -31,7 +31,7 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 | `new_game` | Training offer if shown → **Host game** click → spawned at the van in staging | Pass |
 | `movement` | W/Shift/C/Space: walk 4.5, sprint 7.1, crouch 2.2 m/s; jump 0.95 m; lands | Pass |
 | `pause_settings` | Esc pauses → **Settings** click → Esc closes it → Esc resumes → moving works | Pass |
-| `bank_stealth` | Hold E at the van → mask key → lockpicks → wait for the hall guard → pick the office door with no alarm → G drops | 4/5 layouts quiet (seed 1: a customer reports the crook). Records K11 when the run gets that far |
+| `bank_stealth` | Hold E at the van → mask key → lockpicks → wait for the hall guard → pick the office door with no alarm → G drops | 4/5 layouts quiet through the door and back out (seed 1: a customer reports the crook). Records K11 when the run gets that far |
 | `jewelry_heist` | Job board (hold E) → start → mask → bolt cutters on the gate → smash the case by the back door → jewels to the van (cash secured) → leave → **Play again** | Pass. The escape under pursuit is recorded, not asserted (K10) |
 | `loud_fail` | Break the office door without lockpicks → alarm → a guard **grabs** you (never cuffed without a grab) → real Jump taps wriggle free → grabbed again and cuffed → the heist fails → **Play again** → staging | Pass |
 | `guard_catch` | Bank, alarm, one guard: he grabs you (NABBED prompt, cuffs closing, no instant cuffs) → Space taps wriggle free, he's dizzy → he grabs again (more taps) → nobody helps, the cuffs click → solo, the heist is lost. Windowed: `guard_catch_nabbed.png`, `guard_catch_wriggled.png` | Pass |

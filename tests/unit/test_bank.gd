@@ -259,3 +259,38 @@ func test_the_office_door_alcove_hides_the_picker_from_the_hall() -> void:
 			x += 0.1
 	assert_eq(", ".join(seen), "", "the picker is out of sight from down the hall")
 	_free(lvl)
+
+
+func test_the_office_door_recess_is_public_up_to_the_door() -> void:
+	# #384: the recess is the hall's side of the door, so an unmasked customer
+	# stepping up to it isn't trespassing; the office behind it is staff only.
+	var lvl := _build(0)
+	assert_false(lvl.is_restricted(Vector3(-8, 0.5, -10.5)), "in the recess, in front of the door")
+	assert_true(lvl.is_restricted(Vector3(-8, 0.5, -11.5)), "behind the door, in the office")
+	assert_true(lvl.is_restricted(Vector3(-11, 0.5, -10.5)), "the office beside the recess")
+	_free(lvl)
+
+
+func test_the_office_door_seals_its_recess() -> void:
+	# No slit beside the shut door: slanted rays from the hall past its edges stay out.
+	var lvl := _build(0)
+	await wait_physics_frames(2)
+	var space := lvl.get_world_3d().direct_space_state
+	var leaks: Array[String] = []
+	for line in [[Vector3(-8.5, 1.2, -3), Vector3(-9.1, 1.2, -15)], [Vector3(-7.5, 1.2, -3), Vector3(-6.9, 1.2, -15)],
+			[Vector3(-8.2, 1.2, -9.2), Vector3(-9.2, 1.2, -12.5)], [Vector3(-7.8, 1.2, -9.2), Vector3(-6.8, 1.2, -12.5)],
+			[Vector3(-8.95, 1.2, -9.3), Vector3(-8.95, 1.2, -12.5)], [Vector3(-7.05, 1.2, -9.3), Vector3(-7.05, 1.2, -12.5)]]:
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(line[0], line[1], DoorSwing.SIGHT_MASK)).is_empty():
+			leaks.append("%s -> %s" % [line[0], line[1]])
+	assert_eq(", ".join(leaks), "", "the shut door and its recess block every slanted ray")
+	_free(lvl)
+
+
+func test_the_office_door_swings_into_the_office() -> void:
+	# Open, the panel lies in the office, not buried in the recess's wing wall.
+	var lvl := _build(0)
+	var door: Node3D = lvl.obstacles["office_door"]
+	var size: Vector3 = ((door.find_children("*", "CollisionShape3D", false, false)[0] as CollisionShape3D).shape as BoxShape3D).size
+	var open_mid: Vector3 = door.global_transform * DoorSwing.swing(size, DoorSwing.OPEN_ANGLE) * Vector3.ZERO
+	assert_lt(open_mid.z, door.global_position.z - 0.5, "the open panel is in the office (%s)" % open_mid)
+	_free(lvl)
