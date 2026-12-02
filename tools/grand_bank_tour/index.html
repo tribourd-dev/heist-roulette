@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Bank Walkthrough</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;color:#f6eedb;background:#101717}
+*{box-sizing:border-box}body{margin:0;overflow:hidden}canvas.world{display:block;width:100vw;height:100vh}
+.hud{position:fixed;top:26px;left:30px;user-select:none;text-shadow:0 2px 8px #000}.hud strong{font:27px Georgia,serif;display:block}.hud span{color:#edcc8e}.map{position:fixed;right:24px;top:24px;background:#101918e8;border:1px solid #d2aa66;border-radius:8px;padding:10px}.map canvas{display:block}.map figcaption{font-size:12px;color:#edcc8e;letter-spacing:.08em}.map{margin:0}
+#dot{position:fixed;left:50%;top:50%;width:5px;height:5px;background:#fbedd0;border-radius:50%;box-shadow:0 0 0 1px #000;pointer-events:none}
+#panel{position:fixed;left:30px;bottom:28px;width:min(440px,calc(100vw - 60px));background:#111d1bee;padding:27px;border:1px solid #9b835a;border-radius:12px;box-shadow:0 12px 45px #0008}
+h1{font:normal 42px/.99 Georgia,serif;margin:10px 0 12px}p{color:#ddd3be;line-height:1.5}small{color:#edcc8e;letter-spacing:.12em}button{font:600 14px system-ui;background:#203731;color:#f6eedb;border:1px solid #738579;border-radius:5px;padding:9px 12px;cursor:pointer}button:hover,button:focus-visible{border-color:#f1d094}button.primary{background:#e8c88b;color:#17241f;border-color:#e8c88b;font-size:16px;margin-bottom:15px}button:disabled{opacity:.5;cursor:wait}.stops{border-top:1px solid #526057;padding-top:13px;display:flex;gap:6px;flex-wrap:wrap}.help{font-size:13px;color:#d0c6af;margin:12px 0 0}
+</style>
+<body>
+<div class="hud"><span id="floor">GROUND FLOOR</span><strong id="location">Front steps</strong></div>
+<figure class="map"><canvas id="plan" width="160" height="157"></canvas><figcaption>FLOOR PLAN · NORTH ↑</figcaption></figure>
+<div id="dot" hidden></div>
+<section id="panel">
+<small>THE PROSPEROUS &amp; UNASSAILABLE BANK</small>
+<h1>Grand Bank</h1>
+<p id="status">Loading the Head Office walkthrough…</p>
+<button class="primary" id="enter" disabled>Start walking</button>
+<div class="stops" id="stops"></div>
+<p class="help">WASD to walk · Mouse to look · Shift to sprint · Esc for floor shortcuts</p>
+</section>
+<script id="layout" type="application/json">__LAYOUT__</script>
+<script id="geometry" type="application/octet-stream">__GLB__</script>
+<script type="module">__SCRIPT__</script>
+</body></html>

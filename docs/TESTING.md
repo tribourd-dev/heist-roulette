@@ -138,6 +138,8 @@ Report the numbers in the PR or issue. If latency is over 250 ms, the knobs are 
 
 `--shot=PATH` (needs a window) saves a screenshot after about 4 s; the window losing focus doesn't pause a screenshot run. Combine it with `--start-at=X,Z` (or `X,Y,Z` for another storey), `--crouch`, `--level=ID` and `--start-heist`. Screenshots are evidence for presentation and feel, and they go in `docs/screenshots/` when kept.
 
+**Share a walkthrough (Grand Bank, optional).** To let someone without the game walk round the Grand Bank in a browser, export it with `tools/export_grand_bank_tour.gd` (Godot only, headless: a GLB plus a layout JSON) and pack it into one HTML with `tools/grand_bank_tour/` (Node.js; `npm install --ignore-scripts` in a copy outside the repo). Steps in `tools/grand_bank_tour/README.md`. It is a sharing aid, not a test: its walking and colliders are simplified.
+
 ## Writing tests
 
 - `extends GutTest`; build a real `heist.gd` with stand-in players (see `test_tapes.gd`, `test_stealth_movement.gd`).
