@@ -1532,6 +1532,10 @@ msgstr ""
 msgid "Did you see the game last night?"
 msgstr ""
 
+#: scripts/talk/talk_input.gd
+msgid "Didn't catch that."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Difficulty: %s"
@@ -1733,6 +1737,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Enjoy your visit. Quietly."
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "Enter: send · Esc: cancel"
 msgstr ""
 
 #: scripts/ui/locker.gd
@@ -3108,6 +3116,10 @@ msgstr ""
 msgid "Listen to the dial, or ask the branch manager"
 msgstr ""
 
+#: scripts/talk/talk_input.gd
+msgid "Listening…"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "Loading bay"
 msgstr ""
@@ -4360,6 +4372,10 @@ msgstr ""
 msgid "Same thing, apparently."
 msgstr ""
 
+#: scripts/talk/talk_input.gd
+msgid "Say something…"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_ways_in.gd
 msgid "Scaffolding to the terrace"
 msgstr ""
@@ -4617,6 +4633,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Soup of the day is soup."
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "Speaking to NPCs needs the offline voice files. Tap to type instead."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -5686,6 +5706,10 @@ msgstr ""
 msgid "They're cutting the coffee budget again."
 msgstr ""
 
+#: scripts/talk/talk_input.gd
+msgid "Thinking…"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "This is the police! Come out with your hands up!"
 msgstr ""
@@ -5783,6 +5807,15 @@ msgstr ""
 
 #: scripts/levels/grand_bank/timelock_gate.gd
 msgid "Time-locked: sealed for the night"
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "To everyone nearby:"
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+#, c-format
+msgid "To the %s:"
 msgstr ""
 
 #: scripts/levels/grand_bank/man_trap.gd
@@ -6409,6 +6442,11 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "You've been standing there a while, friend."
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+#, c-format
+msgid "You: \"%s\""
 msgstr ""
 
 #: scripts/npc/npc_lines.gd

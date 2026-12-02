@@ -113,6 +113,8 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--net-delay=MS` | Pretend every received movement update arrives MS ms late, to try the interpolation under lag |
 | `--open-mic` | Voice chat is always on (no push-to-talk), whatever the setting says |
 | `--voice-test` | Voice chat sends a quiet test tone instead of your microphone, on any transport (LAN too), so the voice path can be checked without Steam (implies open mic; debug builds only). `tools/voice_check.sh` uses it |
+| `--dev-stt-file=PATH` | Once in the heist, feed a 16-bit PCM WAV through the push-to-talk path (resample to 16 kHz, whisper.cpp from `local_ai/`) and say the transcript to everyone nearby; prints `[stt] ms=… text="…"` (#383). Needs `tools/fetch_local_ai.sh`; `tools/render_talk_barks.sh` writes a test WAV to `.smoke/talk_barks/stt_test.wav`. Works in exported builds |
+| `--dev-talk-voices` | (host) Once the heist runs, two NPCs in different rooms (concierge + janitor, else the Teller and the Barista) speak a new test line every 6 s through TalkNet, so NPC voices can be measured: `[voice] … first_audio_ms=…` on every peer, plus `--perf` (#383). Works in exported builds |
 | `--voice-shout` | Like `--voice-test`, but the test tone is a shout: the host's ShoutNoise makes a noise each time (`[shout] 1 shouted (N guard(s) within 5 m)`), so shouting drawing guards can be checked without a microphone (#340; debug builds only) |
 | `--telemetry` | Start crash reporting / stats in a dev build, using the `SENTRY_DSN` environment variable (see `docs/privacy.md`) |
 | `--crash-test` | With `--telemetry`: send one test error to Sentry at start-up and print its id |

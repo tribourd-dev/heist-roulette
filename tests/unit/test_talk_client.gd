@@ -1,0 +1,145 @@
+extends GutTest
+## Talking to NPCs, the client side (#383): NpcVoice's overlap rule and barks,
+## TalkInput's crosshair target and tap/hold, SttWhisper's audio plumbing, and
+## where local AI is looked for. Runs without local AI (CI): no model calls.
+
+const NpcTalkScript := preload("res://scripts/npc/npc_talk.gd")
+
+
+class StubHeist:
+	extends Node
+	signal heist_started
+	var layout_seed := 0
+	var level = null
+
+	func get_player(_id: int) -> Node3D:
+		return null
+
+	func get_civilians() -> Array:
+		return []
+
+
+# --- NpcVoice ------------------------------------------------------------------------
+
+func test_only_newer_lines_replace() -> void:
+	assert_true(NpcVoice.is_newer(-1, 1))
+	assert_true(NpcVoice.is_newer(4, 5))
+	assert_false(NpcVoice.is_newer(5, 5), "a repeat is not newer")
+	assert_false(NpcVoice.is_newer(5, 3), "an older line never plays over a newer one")
+
+
+func test_finished_synth_plays_only_if_newest_and_fresh() -> void:
+	assert_true(NpcVoice.should_play(7, 7, 1000, 1000 + NpcVoice.MAX_AGE_MS - 1))
+	assert_false(NpcVoice.should_play(8, 7, 1000, 1500), "superseded by utt 8")
+	assert_false(NpcVoice.should_play(7, 7, 1000, 1000 + NpcVoice.MAX_AGE_MS), "6 s old: dropped")
+
+
+func test_every_voice_has_every_bark() -> void:
+	var voices: Array = TalkVoices.NAMED.values() + TalkVoices.POOL
+	for v: String in voices:
+		for b in NpcVoice.BARKS:
+			var p := NpcVoice.bark_path(v, b)
+			assert_true(ResourceLoader.exists(p), "bark %s" % p)
+	assert_eq(NpcVoice.bark_path("af_heart", "nope"), "", "unknown bark id")
+
+
+func test_bark_clip_loads_as_audio() -> void:
+	var s = load(NpcVoice.bark_path("bm_george", "hm"))
+	assert_true(s is AudioStream, "an imported OGG (Git LFS checked out)")
+
+
+func test_voice_for_npc_without_host_voice() -> void:
+	var n := Node3D.new()
+	n.name = "Customer1"
+	var t := Teller.new()
+	assert_eq(NpcVoice.voice_for(t, 0), TalkVoices.NAMED.teller, "the teller's named voice")
+	assert_true(NpcVoice.voice_for(n, 3) in TalkVoices.POOL, "no role: a pool voice")
+	n.free()
+	t.free()
+
+
+func test_lines_show_at_once_and_stale_lines_are_dropped() -> void:
+	var h := StubHeist.new()
+	add_child_autofree(h)
+	var talk: Node = NpcTalkScript.new()
+	talk.name = "NpcTalk"
+	talk.heist = h
+	h.add_child(talk)
+	var npc := Node3D.new()
+	npc.name = "Teller"
+	h.add_child(npc)
+	var v := NpcVoice.new()
+	v.heist = h
+	h.add_child(v)
+	v.tts_on = false  # headless: subtitles only
+	var path := h.get_path_to(npc)
+	v._on_line(5, path, "af_bella", "The vault? Never heard of it.", "continue_task", "")
+	var bubble := npc.get_node_or_null("SpeechBubble") as Label3D
+	assert_not_null(bubble, "the subtitle shows at once")
+	assert_eq(bubble.text, "The vault? Never heard of it.")
+	v._on_line(3, path, "af_bella", "An older line.", "continue_task", "")
+	assert_eq(bubble.text, "The vault? Never heard of it.", "an older utt never replaces a newer one")
+	v._on_line(6, path, "af_bella", "", "nod", "")
+	assert_eq(bubble.text, "The vault? Never heard of it.", "an action with no line shows nothing new")
+	assert_eq(v._latest[npc.get_instance_id()], 6)
+
+
+# --- TalkInput -----------------------------------------------------------------------
+
+func test_target_is_the_head_nearest_the_crosshair() -> void:
+	var eye := Vector3(0, 1.6, 0)
+	var fwd := Vector3(0, 0, -1)
+	var heads: Array[Vector3] = [Vector3(1.5, 1.6, -3), Vector3(0.1, 1.6, -3), Vector3(0, 1.6, -6)]
+	assert_eq(TalkInput.pick_target(eye, fwd, heads), 1, "almost dead ahead, in range")
+	var far: Array[Vector3] = [Vector3(0, 1.6, -6)]
+	assert_eq(TalkInput.pick_target(eye, fwd, far), -1, "past 4 m: nobody (group)")
+	var behind: Array[Vector3] = [Vector3(0, 1.6, 2)]
+	assert_eq(TalkInput.pick_target(eye, fwd, behind), -1)
+
+
+func test_tap_or_hold() -> void:
+	assert_false(TalkInput.is_hold(200))
+	assert_true(TalkInput.is_hold(301))
+
+
+# --- SttWhisper ----------------------------------------------------------------------
+
+func test_resample_48k_to_16k_keeps_duration_and_level() -> void:
+	var src := PackedFloat32Array()
+	src.resize(48000)
+	src.fill(0.5)
+	var out := SttWhisper.resample(src, 48000, 16000)
+	assert_eq(out.size(), 16000)
+	assert_almost_eq(out[100], 0.5, 0.001)
+	var up := SttWhisper.resample(SttWhisper.resample(src, 48000, 24000), 24000, 16000)
+	assert_eq(up.size(), 16000)
+
+
+func test_wav_round_trip() -> void:
+	var s := PackedFloat32Array([0.0, 0.25, -0.5, 0.999])
+	var bytes := SttWhisper.wav_bytes(s, 16000)
+	assert_eq(bytes.size(), 44 + 8)
+	var back := SttWhisper.decode_wav(bytes)
+	assert_eq(back.rate, 16000)
+	assert_eq(back.samples.size(), 4)
+	assert_almost_eq(back.samples[2], -0.5, 0.001)
+	assert_eq(SttWhisper.decode_wav(PackedByteArray([1, 2, 3])), {}, "not a WAV")
+
+
+func test_transcript_cleanup() -> void:
+	assert_eq(SttWhisper.clean_transcript(" [BLANK_AUDIO]\n"), "")
+	assert_eq(SttWhisper.clean_transcript("  Excuse me,\n could you help? (coughs)\r\n"), "Excuse me, could you help?")
+
+
+# --- Local AI paths ------------------------------------------------------------------
+
+func test_local_ai_beside_the_exe_when_exported() -> void:
+	assert_eq(TalkLocalAI.pick_dir(true, "C:/Games/HR", "D:/dev/hr"), "C:/Games/HR/local_ai")
+	assert_eq(TalkLocalAI.pick_dir(false, "C:/Godot", "D:/dev/hr"), "D:/dev/hr/local_ai")
+
+
+func test_headless_has_no_tts() -> void:
+	if DisplayServer.get_name() == "headless":
+		assert_false(TalkLocalAI.tts_available(), "no GPU device headless: subtitles only")
+	else:
+		pass_test("windowed run")
