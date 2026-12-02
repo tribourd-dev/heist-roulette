@@ -145,6 +145,8 @@ const BODY_OUT_COLD_ALARM_TEXT := "A guard found someone napping on the floor an
 const BODY_TIED_ALARM_TEXT := "A guard found someone tied up like a parcel and called it in!"
 ## Someone held up at gunpoint (#267) is out of the game too, but not out cold.
 const BODY_HANDS_UP_ALARM_TEXT := "A guard found someone surrendering to nobody in particular and called it in!"
+## The same, when someone from the crew made them surrender (a hold-up or a spoken order, #383).
+const BODY_HOSTAGE_ALARM_TEXT := "A guard found the crew's hostages and called it in!"
 const HELD_UP_ALARM_TEXT := "A guard you held up raised the alarm!"
 ## Weapons: held up at gunpoint (hands up, out of the game like out cold). Synced.
 var surrendered := false
@@ -531,13 +533,18 @@ static func body_kind(body: Node3D) -> String:
 	return "out"
 
 
+## Who has `body` surrendering (Civilian.captor), 0 for nobody or not surrendering. Pure.
+static func captor_of(body: Node3D) -> int:
+	return int(body.get("captor")) if body.get("captor") != null and body_kind(body) == "hands_up" else 0
+
+
 ## The alarm text for finding `body`, by body_kind(). Pure.
 static func body_alarm_text(body: Node3D) -> String:
 	match body_kind(body):
 		"tied":
 			return BODY_TIED_ALARM_TEXT
 		"hands_up":
-			return BODY_HANDS_UP_ALARM_TEXT
+			return BODY_HOSTAGE_ALARM_TEXT if captor_of(body) != 0 else BODY_HANDS_UP_ALARM_TEXT
 	return BODY_OUT_COLD_ALARM_TEXT
 
 
@@ -572,6 +579,8 @@ func _warn(trespass: bool, body := "") -> void:
 			lines = NpcLines.GUARD_WARN_TIED
 		"hands_up":
 			lines = NpcLines.GUARD_WARN_HANDS_UP
+		"hostage":
+			lines = NpcLines.GUARD_WARN_HOSTAGE
 		"out":
 			lines = NpcLines.GUARD_WARN_OUT_COLD
 	var line: String = lines[absi(hash(name + str(Time.get_ticks_msec()))) % lines.size()]
@@ -951,13 +960,13 @@ func _step_body(body: Node3D, delta: float) -> void:
 	if _body_t >= bt:
 		if not _body_warned:
 			_body_warned = true
-			var found := body_kind(body)
+			var found := "hostage" if captor_of(body) != 0 else body_kind(body)
 			print("[guard] %s found %s (%s): warning, alarm in %.1f s if it stays in view" % [
 				name, body.name, found, 1.0 / confirm_rate(detect, on_rail)])
 			_warn(false, found)
 		_body_warn = minf(1.0, _body_warn + delta * confirm_rate(detect, on_rail))  # the "!?" over his head
 		if _body_warn >= 1.0:
-			heist.raise_alarm(body_alarm_text(body))
+			heist.raise_alarm(body_alarm_text(body), captor_of(body))  # a hostage: the alarm is on their captor
 			return
 		if not on_rail and _flat(global_position).distance_to(_flat(body.global_position)) > BODY_APPROACH:
 			_move_to(body.global_position, WALK_SPEED, delta)  # goes over for a closer look

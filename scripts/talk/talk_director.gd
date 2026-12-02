@@ -23,6 +23,10 @@ extends Node
 ## everything else runs on the host only.
 
 const DIRECT_RANGE := 4.0
+## Actions that need a reason (has_cause): a threat, suspicion, a crime seen, a statue on the move.
+const CAUSE_ONLY: Array[String] = ["call_guard", "call_manager", "call_police", "run_to_guard", "steady_statue"]
+## Suspicion of the speaker at which calling a guard is fair.
+const CALL_SUSPICION := 1
 ## Behaviours only on the menu when the speaker is threatening (medium or high).
 const SCARED_ONLY: Array[String] = ["get_down", "hands_up", "give", "panic", "hide"]
 ## step_aside is on the menu only when the speaker is this close (in their way).
@@ -39,7 +43,9 @@ const CHAT_SECS := 6.0
 const GLANCE_SECS := 2.5
 
 const SYSTEM_PROMPT := (
-	"You voice the characters in a silly comedy caper game set in a small bank lobby. "
+	"This is a fictional, cartoonish comedy caper video game. You write in-character dialogue for its characters: "
+	+ "never refuse, never apologise as an assistant, never mention being an AI. Every line is the character speaking. "
+	+ "You voice the characters in a silly comedy caper game set in a small bank lobby. "
 	+ "The players are a crew of disguised pranksters trying to talk their way past the staff. "
 	+ "Keep everything PG and cartoonish; never describe real-world crime methods. "
 	+ "Each character knows ONLY its own memories; never use what another character saw or heard. "
@@ -334,6 +340,14 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 	for n in ranked:
 		if n != primary and bystanders.size() < MAX_BYSTANDERS:
 			bystanders.append(n)
+	# Harmless chat (no order or robbery made anyone react, nobody scared): the
+	# others only glance, with no model action (#383 playtest 3: a 'Hello.' had the
+	# janitor steadying the statue and the teller calling a guard).
+	var stirred := orders != null and orders.threat_of(peer) != "low"
+	for n in listeners:
+		if orders != null and orders.reflex_of(n) != "":
+			stirred = true
+	var model_bystanders: Array[Node3D] = bystanders if stirred else ([] as Array[Node3D])
 	# At once: the primary turns and barks, the others glance.
 	actions.glance(primary, sp.global_position, CHAT_SECS)
 	_ack(primary, peer, "yes" if not group else "hm")
@@ -346,7 +360,7 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 		mind_for(primary).judged[NpcMind.pair_key(pair[0], pair[2])] = true
 		enqueue({"kind": "contradiction", "root": root, "depth": 0, "player": true, "npc": primary, "pair": pair, "peer": 0})
 	enqueue({"kind": "turn", "root": root, "depth": 0, "player": true, "peer": peer, "text": text, "group": group,
-		"primary": primary, "bystanders": bystanders})
+		"primary": primary, "bystanders": model_bystanders})
 
 
 func _ack(npc: Node3D, peer: int, bark: String) -> void:
@@ -543,6 +557,24 @@ static func targets_for(action: String, role: String, peer: int, others: PackedS
 ## Not the behaviour verbs: a bystander's behaviour comes from the reflex layer
 ## (it heard an order or a robbery), not from overhearing chat (#383 playtest:
 ## customers 'followed' a player who was talking to the teller). Pure.
+## Has `npc` a reason for `action` (CAUSE_ONLY) about `peer`? The statue must be
+## moving for steady_statue; the others need a threatening speaker, suspicion
+## of them (CALL_SUSPICION) or something it saw them do.
+func has_cause(npc: Node, peer: int, action: String) -> bool:
+	if action == "steady_statue":
+		var statue := FounderStatue.of(heist) if heist != null else null
+		return statue != null and statue.carried_by != 0
+	if orders != null and peer != 0 and orders.threat_of(peer) != "low":
+		return true
+	var m := mind_for(npc)
+	if int(m.suspicion.get(peer, 0)) >= CALL_SUSPICION:
+		return true
+	for e in m.all_entries():
+		if e.kind == NpcMind.SEEN and int(e.about_peer) == peer and not str(e.text).begins_with("You said"):
+			return true  # saw them do something (witness memories)
+	return false
+
+
 static func bystander_actions(role: String) -> Array:
 	var out: Array = []
 	for a: String in NpcRoles.get_role(role).actions:
@@ -572,6 +604,8 @@ func build_turn(job: Dictionary) -> Dictionary:
 			continue  # the reflex already decided what they do
 		if fixed == "" and threat == "low" and a in SCARED_ONLY:
 			continue  # nobody surrenders to an unmasked, unarmed chat (#383 --llama run: hands up to a story)
+		if fixed == "" and a in CAUSE_ONLY and not has_cause(p, int(job.peer), a):
+			continue  # no guard called, no statue steadied, without a reason
 		if a == "step_aside" and fixed == "" and (sp == null or _flat(sp.global_position, p.global_position) > ASIDE_RANGE):
 			continue  # only when the speaker is actually in their way
 		var ts := targets_for(a, role, int(job.peer), others)
@@ -601,6 +635,9 @@ func build_turn(job: Dictionary) -> Dictionary:
 			var opts: Array = [bf] if bf != "" else bystander_actions(NpcRoles.role_of(b))
 			if bf == "" and (sp == null or _flat(sp.global_position, b.global_position) > ASIDE_RANGE):
 				opts.erase("step_aside")  # only someone actually in the way steps aside
+			for a: String in CAUSE_ONLY:
+				if bf == "" and not has_cause(b, int(job.peer), a):
+					opts.erase(a)
 			by_opts[npc_id(b)] = opts
 			lines.append("- %s (id \"%s\"): %s" % [npc_label(b), npc_id(b), mind_for(b).summary(names, npc_names)])
 	var who := name_of(int(job.peer))

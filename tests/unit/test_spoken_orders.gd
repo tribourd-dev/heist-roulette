@@ -472,7 +472,7 @@ func test_robbery_reactions() -> void:
 	assert_eq(SpokenOrders.robbery_reaction("bold", free).do, "run_to_guard")
 	assert_eq(SpokenOrders.robbery_reaction("staff", free).do, "hands_up", "staff cooperate fearfully")
 	assert_eq(SpokenOrders.robbery_reaction("calm", free).do, "hide")
-	assert_eq(SpokenOrders.robbery_reaction("keyholder", free).do, "")
+	assert_eq(SpokenOrders.robbery_reaction("keyholder", free).do, "hands_up", "the teller cooperates fearfully (playtest 3)")
 	assert_eq(SpokenOrders.robbery_reaction("calm", {"surrendered": true}).do, "", "already held")
 
 
@@ -624,3 +624,164 @@ func test_step_aside_only_when_in_the_way() -> void:
 		"text": "Hello", "group": true, "depth": 0})
 	assert_true("step_aside" in req.allowed, "the one right by the speaker may step aside")
 	assert_false("step_aside" in req.bystanders[TalkDirector.npc_id(other)], "the one across the room may not")
+
+
+# --- Playtest 3 fixes -----------------------------------------------------------------------------
+
+func _teller() -> Node3D:
+	var t: Node3D = heist.get_teller()
+	t.global_position = Vector3(-1, 0, -4)
+	return t
+
+
+func test_teller_takes_reflex_orders() -> void:
+	await _setup()
+	_unarmed()
+	var t := _teller()
+	await wait_physics_frames(2)
+	net.say("Everybody on the ground!", NodePath(), TalkNet.MODE_GROUP)  # masked: medium threat
+	await wait_physics_frames(2)
+	assert_eq(t.cowering, "down", "the teller gets down too (playtest 3: only the model got her)")
+	assert_eq(orders.reflex_of(t), "get_down")
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var req := director.build_turn({"primary": t, "bystanders": [] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "x", "group": true, "depth": 0})
+	assert_eq(req.allowed, ["get_down"], "the model only voices it")
+
+
+func test_teller_argues_with_an_unmasked_stranger() -> void:
+	await _setup()
+	_unarmed()
+	heist.unmasked_ids = [me.name.to_int()]
+	var t := _teller()
+	await wait_physics_frames(2)
+	net.say("Get down.", t.get_path(), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_eq(t.cowering, "", "no")
+	assert_eq(orders.reflex_of(t), "argue")
+
+
+func test_keyholder_reactions() -> void:
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "keyholder", "medium", {}, {}).do, "get_down")
+	assert_eq(SpokenOrders.reflex_reaction("hands_up", "keyholder", "medium", {}, {}).do, "hands_up")
+	assert_eq(SpokenOrders.reflex_reaction("follow", "keyholder", "medium", {}, {}).do, "", "she stays at her post")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "keyholder", "low", {}, {}).do, "argue")
+	assert_eq(SpokenOrders.reflex_reaction("get_down", "keyholder", "medium", {"restrained": true}, {}).do, "", "escorted")
+	assert_eq(SpokenOrders.robbery_reaction("keyholder", {}).do, "hands_up")
+
+
+func test_assistant_refusals_are_never_spoken() -> void:
+	assert_true(BrainLlama.is_refusal("I'm sorry, but I can't help with that."))
+	assert_true(BrainLlama.is_refusal("As an AI, I cannot do that."))
+	assert_true(BrainLlama.is_refusal("I cannot assist with robbing a bank."))
+	assert_false(BrainLlama.is_refusal("I'm sorry, but the vault is closed on Sundays."), "in character")
+	assert_false(BrainLlama.is_refusal("I can't do that, I'm on my break!"), "in character")
+	var raw := "{\"primary\":{\"action\":\"tell\",\"line\":\"I'm sorry, but I can't help with that.\",\"suspicion\":0,\"target\":\"player:1\"},\"bystanders\":{}}"
+	var out = TalkDirector.parse_json(BrainLlama.scrub(raw, {"primary_role": "teller"}))
+	assert_eq(out.primary.line, BrainScripted.DEFAULT_LINES.teller, "the role's own line instead")
+	out = TalkDirector.parse_json(BrainLlama.scrub(raw, {"primary_role": "teller", "fixed": "get_down"}))
+	assert_eq(out.primary.line, SpokenOrders.reflex_line("get_down"), "a line that fits the reflex")
+	assert_eq(BrainLlama.scrub("{\"primary\":{\"line\":\"Hi!\"}}", {}), "{\"primary\":{\"line\":\"Hi!\"}}", "untouched")
+	assert_string_contains(TalkDirector.SYSTEM_PROMPT, "never refuse")
+
+
+func test_small_talk_doesnt_stir_bystanders() -> void:
+	await _setup()
+	_unarmed()
+	heist.unmasked_ids = [me.name.to_int()]
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var other: Civilian = heist.get_civilians()[1]
+	civ.global_position = Vector3(0.5, 0, -3)
+	other.global_position = Vector3(0, 0, -5)
+	await wait_physics_frames(2)
+	var req := director.build_turn({"primary": civ, "bystanders": [other] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "Hello.", "group": false, "depth": 0})
+	assert_false("call_guard" in req.allowed, "no guard called over a hello")
+	assert_false("steady_statue" in req.allowed, "no statue to steady")
+	assert_false("call_guard" in req.bystanders[TalkDirector.npc_id(other)])
+	director.mind_for(civ).adjust_suspicion(me.name.to_int(), 1)
+	req = director.build_turn({"primary": civ, "bystanders": [] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "Hello.", "group": false, "depth": 0})
+	assert_eq("call_guard" in req.allowed, "call_guard" in NpcRoles.get_role(NpcRoles.role_of(civ)).actions,
+		"suspicious of them: calling a guard is fair")
+
+
+func test_hello_sends_no_bystanders_to_the_model() -> void:
+	await _setup()
+	_unarmed()
+	heist.unmasked_ids = [me.name.to_int()]
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	civ.global_position = Vector3(1.0, 0, -3)
+	heist.get_civilians()[1].global_position = Vector3(1.5, 0, -4)
+	await wait_physics_frames(2)
+	var seen: Array = []
+	director.brain = BrainSpy.new(seen)
+	net.say("Hello.", civ.get_path(), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(4)
+	assert_eq(seen.size(), 1)
+	assert_eq(seen[0].bystanders, {}, "the others only glance")
+
+
+class BrainSpy extends RefCounted:
+	var seen: Array
+
+	func _init(s: Array) -> void:
+		seen = s
+
+	func brain_name() -> String:
+		return "spy"
+
+	func is_ready() -> bool:
+		return true
+
+	func request(req: Dictionary, done: Callable) -> void:
+		seen.append(req)
+		done.call_deferred(BrainScripted.decide(req), 0, "")
+
+
+func test_ordered_down_is_the_speakers_hostage() -> void:
+	await _setup()
+	await _say("Get on the floor!", civ)
+	assert_eq(civ.captor, me.name.to_int(), "held by whoever ordered them down")
+	var GuardScript := preload("res://scripts/gameplay/guard.gd")
+	assert_eq(GuardScript.captor_of(civ), me.name.to_int())
+	assert_eq(GuardScript.body_alarm_text(civ), GuardScript.BODY_HOSTAGE_ALARM_TEXT, "a hostage, not an orphan surrender")
+	civ.knock_out(5.0)
+	assert_eq(civ.captor, 0, "out cold: nobody's hostage")
+	assert_eq(GuardScript.body_alarm_text(civ), GuardScript.BODY_OUT_COLD_ALARM_TEXT)
+
+
+func test_unarmed_order_down_is_a_hostage_too() -> void:
+	await _setup()
+	_unarmed()
+	civ.temperament = "calm"
+	civ.staff = false
+	civ.global_position = Vector3(0, 0, -3)
+	await wait_physics_frames(2)
+	net.say("Everybody get down!", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	assert_true(civ.floored)
+	assert_eq(civ.captor, me.name.to_int())
+
+
+func test_talk_log_writer_thread_drains_and_stops() -> void:
+	TalkLog.quiet = false
+	TalkLog.threaded = true
+	TalkLog.out("test line one (talk log writer)")
+	TalkLog.out("test line two (talk log writer)")
+	TalkLog.shutdown()
+	assert_null(TalkLog._thread, "stopped")
+	assert_eq(TalkLog._queue.size(), 0, "drained")
+	TalkLog.quiet = true
+
+
+func test_whisper_server_helpers() -> void:
+	var wav := WhisperServer.silent_wav(0.5)
+	assert_eq(wav.size(), 44 + 16000, "header + 0.5 s of 16-bit mono at 16 kHz")
+	assert_eq(wav.slice(0, 4).get_string_from_ascii(), "RIFF")
+	var body := WhisperServer.multipart(PackedByteArray([1, 2, 3]), "B")
+	var text := body.get_string_from_ascii()
+	assert_string_contains(text, "--B\r\nContent-Disposition: form-data; name=\"file\"")
+	assert_string_contains(text, "name=\"response_format\"\r\n\r\ntext\r\n--B--")
+	assert_eq(WhisperServer.clean(" Everybody on\n the ground. \n"), "Everybody on the ground.")
+	assert_eq(WhisperServer.clean(" [BLANK_AUDIO]\n"), "")

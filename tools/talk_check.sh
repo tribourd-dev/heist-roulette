@@ -193,6 +193,8 @@ grep -q "order=get_down target=Customer2 result=Customer2:refuse" "$ohost" && gr
 crowd_line="$(grep -h "\[talk\] order peer=.*order=crowd_floor target=crowd" "$ohost" | head -n 1)"
 [[ -n "$crowd_line" ]] && pass "O5. 'Everybody down!': $(sed -E 's/.*result=([^ ]+).*/\1/' <<< "$crowd_line")" || fail "O5. no crowd order"
 [[ "$oreq" -ge 1 ]] && grep -q "\[talk\] order peer=.*via=\(brain\|timeout\)" "$ohost" 	&& pass "O6. the unsure order went to the brain ($oreq request(s)): $(grep -h "\[talk\] order peer=.*via=\(brain\|timeout\)" "$ohost" | sed -E 's/.*(via=[a-z]+ perceived=[a-z_-]+ order=[a-z_-]+).*result=([^ ]+).*/\1 \2/' | head -n 1)" 	|| fail "O6. no model request for the unsure order"
+worst="$(grep -h "\[talk\] reflex peer=" "$ohost" | sed -E 's/.*total_ms=([0-9.]+).*/\1/' | sort -n | tail -n 1)"
+awk -v w="${worst:-999}" 'BEGIN { exit !(w < 2.0) }' && pass "R. reflex applied in under 2 ms on the host (worst ${worst} ms, logging off the main thread)" 	|| fail "R. reflex took ${worst:-?} ms on the host"
 grep -q '"status": "pass"' "$out/orders_client.json" 2>/dev/null && pass "O7. client scenario talk_orders passed" || fail "O7. client scenario talk_orders failed (see $oclient)"
 ! grep -qE "SCRIPT ERROR|Parse Error" "$ohost" "$oclient" && pass "O8. no script errors (orders)" || fail "O8. script errors (orders)"
 

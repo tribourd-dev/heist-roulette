@@ -505,6 +505,9 @@ msgstr ""
 msgid "A guard found someone tied up like a parcel and called it in!"
 msgstr ""
 
+msgid "A guard found the crew's hostages and called it in!"
+msgstr ""
+
 msgid "A guard spotted the burning lock!"
 msgstr ""
 
@@ -1366,6 +1369,9 @@ msgstr ""
 msgid "Everybody on the floor!"
 msgstr ""
 
+msgid "Everybody stay down! Nobody's a hero today. Especially me."
+msgstr ""
+
 msgid "Everyone suspected everyone. There was no saboteur."
 msgstr ""
 
@@ -1965,6 +1971,9 @@ msgstr "Hospedar online (Steam)"
 #, c-format
 msgid "Hostages: +%d s"
 msgstr "Reféns: +%d s"
+
+msgid "Hostages?! Okay. Okay. Deep breaths. Calling it in."
+msgstr ""
 
 msgid "Hosting"
 msgstr "Hospedando"
@@ -3747,6 +3756,9 @@ msgid "That isn't a Heist Roulette game"
 msgstr "Isso não é uma partida de Heist Roulette"
 
 msgid "That won't sit on the cart: carry it"
+msgstr ""
+
+msgid "That's a hostage. That's definitely a hostage."
 msgstr ""
 
 msgid "That's assault on a hero!"

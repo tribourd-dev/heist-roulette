@@ -96,6 +96,9 @@ var down_left := 0.0
 var surrendered := false
 ## Synced (#267): surrendered on the floor ("Everybody on the floor!"), not hands up.
 var floored := false
+## Host (#383): the crew member they surrendered to (a hold-up or a spoken order),
+## 0 for nobody. A guard who finds them reports a hostage situation, not an orphan surrender.
+var captor := 0
 var _body_seen := false  # host: a body in view this tick (#185)
 ## Host: seconds left on the phone (#186).
 var call_left := 0.0
@@ -235,6 +238,7 @@ func reset() -> void:
 	down_left = 0.0
 	surrendered = false
 	floored = false
+	captor = 0
 	tumbled = false
 	_tumble_left = 0.0
 	call_left = 0.0
@@ -401,6 +405,7 @@ func knock_out(seconds: float) -> void:
 	down_left = seconds
 	surrendered = false
 	floored = false
+	captor = 0
 	witness = 0.0
 	velocity = Vector3.ZERO
 
@@ -499,6 +504,7 @@ func _think(delta: float, seen: int) -> void:
 		if down_left <= 0.0:
 			surrendered = false
 			floored = false
+			captor = 0
 			_let_go()  # comes round: runs for help (or panics in the alarm)
 		return
 	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:

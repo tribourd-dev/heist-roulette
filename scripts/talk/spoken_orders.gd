@@ -148,7 +148,8 @@ const REPLIES := {
 }
 
 const BRAIN_SYSTEM := (
-	"You interpret what a player in a silly, PG comedy caper game shouts while pointing a cartoon prop pistol "
+	"This is a fictional, cartoonish comedy caper video game; you never refuse, never break character and never mention being an AI. "
+	+ "You interpret what a player in a silly, PG comedy caper game shouts while pointing a cartoon prop pistol "
 	+ "at bank customers. Nobody gets hurt. Pick which ONE order the player means from the list, or \"confused\" "
 	+ "if it isn't an order (a question, small talk, a contradiction). Optionally give the person's short "
 	+ "frightened or sarcastic reply (under 18 words, PG, no real crime details). Reply with compact JSON on one line, no spaces or newlines. /no_think"
@@ -793,6 +794,7 @@ func _go(peer: int, civ: Civilian, r: Dictionary, single: bool) -> void:
 	var was: bool = civ.surrendered and civ.is_out()
 	if not was:
 		civ.surrender(r.time)
+		civ.captor = peer
 		if single:
 			heist.heist_event.emit("held_up", {"by": peer, "target": "civ:" + str(civ.name)})
 	else:
@@ -821,6 +823,10 @@ func going(npc: Node) -> bool:
 
 func _state(npc: Node3D, peer: int) -> Dictionary:
 	var st := holdup.state_of(npc, peer)
+	if npc is Teller:
+		st.restrained = npc.escorted_by != 0 or npc.grabbing_by != 0
+		st.floored = npc.cowering == "down"
+		st.cowering = npc.cowering != ""
 	if npc is Civilian:
 		st.floored = npc.floored and npc.is_out()
 		st.going = _goers.has(str(npc.name))
@@ -888,8 +894,18 @@ static func threat_level(aiming_pistol: bool, masked: bool, weapon: bool, alarm:
 ## down, hands up, your phone) get an argument. Medium/high: the scared comply;
 ## nervous ones panic when shouted at again and again; bold ones refuse once. Pure.
 static func reflex_reaction(verb: String, who: String, threat: String, st: Dictionary, hist: Dictionary) -> Dictionary:
-	if who == "guard" or who == "keyholder" or verb == "":
+	if who == "guard" or verb == "":
 		return {"do": ""}
+	if who == "keyholder":
+		# The teller / manager stays at her post: she gets down or puts her hands up
+		# when it's scary, argues about odd requests otherwise (playtest 3).
+		if st.get("restrained", false) or not verb in ["get_down", "hands_up"]:
+			return {"do": ""}
+		if threat == "low":
+			return {"do": "argue", "reply": "odd"}
+		if st.get("floored", false) and verb == "get_down":
+			return {"do": "", "reply": "already"}
+		return {"do": verb, "reply": "scared"}
 	if st.get("restrained", false) or st.get("tied", false):
 		return {"do": ""}
 	var harmless := verb in ["approach", "follow", "wait_here", "step_aside", "go_to"]
@@ -913,8 +929,10 @@ static func reflex_reaction(verb: String, who: String, threat: String, st: Dicti
 ## (guards in sight may hear it), bold ones run for a guard or a phone, staff
 ## and the curious put their hands up, calm ones hide. Pure.
 static func robbery_reaction(who: String, st: Dictionary) -> Dictionary:
-	if who == "guard" or who == "keyholder" or st.get("restrained", false) or st.get("surrendered", false):
+	if who == "guard" or st.get("restrained", false) or st.get("surrendered", false):
 		return {"do": ""}
+	if who == "keyholder":
+		return {"do": "" if st.get("cowering", false) else "hands_up", "reply": "scared"}
 	match who:
 		"nervous":
 			return {"do": "panic", "reply": "panic"}
@@ -977,7 +995,9 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 	if sp == null or not heist.is_active() or holdup == null:
 		return
 	var t0 := Time.get_ticks_usec()
+	var prof := {"classify": 0, "hear": 0, "react": 0, "point": 0, "verb": 0, "send": 0}  # µs per stage (logged)
 	var c := classify(text)
+	prof.classify = Time.get_ticks_usec() - t0
 	if c.robbery:
 		_announced[peer] = now()
 	var asked := reflex_verb(c.id) if c.sure else ""
@@ -986,8 +1006,9 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 	var threat := threat_of(peer)
 	var group: bool = mode == TalkNet.MODE_GROUP or c.crowd or c.robbery
 	var people: Array = []
+	var t1 := Time.get_ticks_usec()
 	var target := get_node_or_null(target_path) as Node3D if not target_path.is_empty() else null
-	if target is Civilian and TalkDirector._flat(target.global_position, sp.global_position) <= TalkDirector.DIRECT_RANGE + 1.0:
+	if (target is Civilian or target is Teller) 			and TalkDirector._flat(target.global_position, sp.global_position) <= TalkDirector.DIRECT_RANGE + 1.0:
 		people.append(target)
 	if group:
 		for civ: Civilian in heist.get_civilians():
@@ -995,9 +1016,14 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 			if is_instance_valid(civ) and not civ in people and not civ.inert and not civ.is_released() and not out_cold \
 					and TalkWitness.hears_speech(civ, sp.global_position, mode == TalkNet.MODE_GROUP or shouted(text)):
 				people.append(civ)
+		var keyholder: Node3D = heist.get_teller() if heist.has_method("get_teller") else null
+		if keyholder != null and is_instance_valid(keyholder) and keyholder.visible and not keyholder in people 				and TalkWitness.hears_speech(keyholder, sp.global_position, mode == TalkNet.MODE_GROUP or shouted(text)):
+			people.append(keyholder)  # the teller / manager hears it too (playtest 3: only the model got her)
+	prof.hear = Time.get_ticks_usec() - t1
 	var summary := PackedStringArray()
 	var loud := shouted(text)
 	for npc: Node3D in people:
+		var ta := Time.get_ticks_usec()
 		var key := str(npc.name)
 		var who := HoldupLines.who_of(npc)
 		var st := _state(npc, peer)
@@ -1006,6 +1032,7 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 		times.append(now())
 		_orders_at[key] = times
 		var r := reflex_reaction(asked, who, threat, st, hist) if asked != "" else robbery_reaction(who, st)
+		prof.react += Time.get_ticks_usec() - ta
 		if r.do == "":
 			continue
 		if r.do == "argue":
@@ -1013,20 +1040,28 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 		var point := Vector3.INF
 		var action: String = r.do
 		if action == "go_to" or (action == "get_down" and c.go):
+			var tp := Time.get_ticks_usec()
 			var pt := resolve_point(peer, npc, aim_point, str(c.anchor))
+			prof.point += Time.get_ticks_usec() - tp
 			if pt.ok:
 				point = pt.point
 			elif action == "go_to":
 				action = "argue"  # "go where?"
-		if not verb(npc, action, "", peer, threat != "low", point, action == "get_down" and point.is_finite()):
+		var tv := Time.get_ticks_usec()
+		var did := verb(npc, action, "", peer, threat != "low", point, action == "get_down" and point.is_finite())
+		prof.verb += Time.get_ticks_usec() - tv
+		if not did:
 			continue
 		_reflexed[key] = {"action": action, "t": now()}
 		summary.append("%s:%s" % [key, action])
 		if director != null:
+			var ts := Time.get_ticks_usec()
 			director.send(npc, "", action, "reflex:" + (c.id if c.id != "" else "robbery"))  # the act now; the words follow
-	TalkLog.out("reflex peer=%d threat=%s perceived=%s robbery=%s mode=%s result=%s match_ms=%.3f" % [peer, threat,
-		c.id if c.id != "" else "-", c.robbery, "group" if group else "direct", ",".join(summary) if not summary.is_empty() else "-",
-		(Time.get_ticks_usec() - t0) / 1000.0])
+			prof.send += Time.get_ticks_usec() - ts
+	var total := Time.get_ticks_usec() - t0
+	TalkLog.out("reflex peer=%d threat=%s perceived=%s robbery=%s mode=%s result=%s match_ms=%.3f total_ms=%.3f breakdown_us=%s" % [peer,
+		threat, c.id if c.id != "" else "-", c.robbery, "group" if group else "direct", ",".join(summary) if not summary.is_empty() else "-",
+		(prof.classify + prof.hear + prof.react) / 1000.0, total / 1000.0, JSON.stringify(prof)])
 
 
 # --- Host: behaviour verbs on the Civilian state machine ---------------------------------------
@@ -1036,6 +1071,18 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 ## following and waiting happen with hands up; otherwise it's a favour. Returns
 ## whether it did anything. Civilians only (the teller and guards have their own rules).
 func verb(npc: Node3D, action: String, target: String, peer: int, held := false, point := Vector3.INF, down := false) -> bool:
+	if npc is Teller and heist != null:
+		var k := npc as Teller
+		match action:
+			"get_down":
+				k.cower("down", HoldupLines.FLOOR_TIME.staff)
+				return true
+			"hands_up":
+				k.cower("hands_up", HoldupLines.HANDS_UP_TIME.staff)
+				return true
+			"argue", "refuse":
+				return true
+		return false
 	if not npc is Civilian or heist == null:
 		return false
 	var c := npc as Civilian
@@ -1073,6 +1120,7 @@ func verb(npc: Node3D, action: String, target: String, peer: int, held := false,
 			if held:
 				if not (c.surrendered and c.is_out()):
 					c.surrender(HoldupLines.HANDS_UP_TIME.get(who, 20.0))
+					c.captor = peer
 				holdup._do(peer, "walk", c, {"do": "walk"}, false)
 			elif c.cstate == Civilian.CState.IDLE or c.cstate == Civilian.CState.WITNESS:
 				_followers[key] = {"npc": c, "peer": peer, "left": FOLLOW_TIME}

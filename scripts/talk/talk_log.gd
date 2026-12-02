@@ -11,6 +11,16 @@ extends Node
 static var requests := 0
 ## Tests switch printing off.
 static var quiet := false
+## Print on a background thread (#383 playtest 3): a print costs 2 ms to a log
+## file and ~13 ms to a pipe on Windows, and a group order logged 8 lines in
+## one frame (a 200-300 ms hitch). Lines keep their order; shutdown() drains them.
+static var threaded := true
+
+static var _queue := PackedStringArray()
+static var _mutex := Mutex.new()
+static var _sem := Semaphore.new()
+static var _thread: Thread
+static var _stopping := false
 
 var net: TalkNet
 
@@ -40,8 +50,49 @@ static func sha(text: String) -> String:
 
 
 static func out(line: String) -> void:
-	if not quiet:
+	if quiet:
+		return
+	if not threaded:
 		print("[talk] " + line)
+		return
+	_mutex.lock()
+	_queue.append("[talk] " + line)
+	if _thread == null:
+		_stopping = false
+		_thread = Thread.new()
+		_thread.start(_drain)
+	_mutex.unlock()
+	_sem.post()
+
+
+static func _drain() -> void:
+	while true:
+		_sem.wait()
+		_mutex.lock()
+		var batch := _queue
+		_queue = PackedStringArray()
+		var stop := _stopping
+		_mutex.unlock()
+		if not batch.is_empty():
+			print("\n".join(batch))
+		if stop:
+			return
+
+
+## Print whatever is queued and stop the writer (at exit; out() starts it again).
+static func shutdown() -> void:
+	_mutex.lock()
+	var th := _thread
+	_thread = null
+	_stopping = true
+	_mutex.unlock()
+	if th != null:
+		_sem.post()
+		th.wait_to_finish()
+
+
+func _exit_tree() -> void:
+	shutdown()
 
 
 ## Host: a memory was written.

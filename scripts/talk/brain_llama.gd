@@ -220,7 +220,45 @@ func request(req: Dictionary, done: Callable) -> void:
 	if not is_ready():
 		done.call_deferred("", 0, "not ready (%s)" % status)
 		return
-	_post(body_for(req), done)
+	_post(body_for(req), func(raw: String, ms: int, err: String) -> void: done.call(scrub(raw, req), ms, err))
+
+
+## Assistant-style refusals (#383 playtest 3: the teller said "I'm sorry, but I
+## can't help with that." aloud). Lowercase fragments; never spoken.
+const REFUSALS: Array[String] = ["i can't help with that", "i cannot help with that", "i can't help you with that",
+	"i can't assist", "i cannot assist", "as an ai", "language model", "i'm sorry, but i can't", "i'm sorry, but i cannot",
+	"i am sorry, but i cannot", "i am sorry, but i can't", "i'm unable to help", "i cannot fulfill", "i can't fulfill",
+	"i cannot provide", "i can't provide", "i won't be able to help"]
+
+
+## Is `line` the model refusing as an assistant rather than a character speaking? Pure.
+static func is_refusal(line: String) -> bool:
+	var low := line.to_lower().replace("’", "'")
+	for r in REFUSALS:
+		if low.contains(r):
+			return true
+	return false
+
+
+## The answer with any refusal swapped for an in-character line (the reflex's
+## line, else the role's scripted default; an order's reply is just dropped). Pure.
+static func scrub(raw: String, req: Dictionary) -> String:
+	var parsed = TalkDirector.parse_json(raw)
+	if not parsed is Dictionary:
+		return raw
+	var changed := false
+	var p = parsed.get("primary")
+	if p is Dictionary and is_refusal(str(p.get("line", ""))):
+		var fixed := str(req.get("fixed", ""))
+		var line := SpokenOrders.reflex_line(fixed) if fixed != "" else ""
+		p.line = line if line != "" else BrainScripted.DEFAULT_LINES.get(str(req.get("primary_role", "customer")), "Hm?")
+		changed = true
+	if is_refusal(str(parsed.get("reply", ""))):
+		parsed.reply = ""
+		changed = true
+	if changed:
+		TalkLog.out("refusal scrubbed id=%s" % str(req.get("id", "?")))
+	return JSON.stringify(parsed) if changed else raw
 
 
 func _post(body: Dictionary, done: Callable) -> void:

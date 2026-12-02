@@ -56,7 +56,7 @@ const ROLES := {
 		"goal": "Keep the queue moving and stay out of trouble.",
 		"personality": "Polite, anxious and honest. Points it out when stories don't add up.",
 		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "tell", "call_guard",
-			"call_manager", "allow", "refuse", "argue"],
+			"call_manager", "allow", "refuse", "argue", "get_down", "hands_up"],
 		"keywords": ["account", "money", "deposit", "queue", "withdraw", "bank", "vault", "manager", "cash",
 			"honest", "story", "loan", "parrot"],
 		"anchors": ["counter", "door", "hall"],

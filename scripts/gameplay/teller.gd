@@ -44,6 +44,11 @@ var color := Color(0.85, 0.85, 0.9)  # bank-uniform grey-white
 # --- Synced (host -> everyone) ---------------------------------------------------
 ## Peer escorting her, or 0.
 var escorted_by := 0
+## Synced (#383): told to get down or put her hands up (spoken orders): "down",
+## "hands_up" or "". Only a pose: she stays at her post, and a grab ends it.
+var cowering := ""
+## Host: seconds until she stands up again.
+var cower_left := 0.0
 ## Vault opening progress, 0..1.
 var opening := 0.0
 ## Peer mid-grab (before GRAB_TIME), or 0, and their progress 0..1. For the HUD.
@@ -101,11 +106,13 @@ func _ready() -> void:
 	add_child(tag)
 
 	NetUtil.add_sync(self, [".:position", ".:rotation", ".:escorted_by", ".:opening",
-		".:grabbing_by", ".:grab_progress"])
+		".:grabbing_by", ".:grab_progress", ".:cowering"])
 
 
 ## Back behind the counter, nobody holding her, alarm trigger re-armed.
 func reset() -> void:
+	cowering = ""
+	cower_left = 0.0
 	position = _home
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -195,7 +202,16 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if npc_body != null:
-		npc_body.set_pose(pose_for(opening, grabbing_by != 0 or escorted_by != 0, npc_body.speed))
+		var held := grabbing_by != 0 or escorted_by != 0
+		npc_body.set_pose(pose_for(opening, held, npc_body.speed) if cowering == "" or held else ("cower" if cowering == "down" else "hands_up"))
+
+
+## Host (#383): down on the floor ("down") or hands up ("hands_up") for `seconds`.
+func cower(kind: String, seconds: float) -> void:
+	if escorted_by != 0 or grabbing_by != 0:
+		return
+	cowering = kind
+	cower_left = maxf(cower_left, seconds)
 
 
 ## The body's pose for these synced states. Pure: while opening the vault or
@@ -209,6 +225,11 @@ static func pose_for(progress: float, held: bool, moving_speed: float) -> String
 
 
 func _host_step(delta: float) -> void:
+	if cower_left > 0.0:
+		cower_left = maxf(0.0, cower_left - delta)
+		if cower_left <= 0.0 or grabbing_by != 0 or escorted_by != 0:
+			cowering = ""
+			cower_left = 0.0
 	if heist == null or not heist.is_active():
 		if escorted_by != 0 or grabbing_by != 0:
 			_release()
