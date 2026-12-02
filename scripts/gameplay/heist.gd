@@ -101,6 +101,8 @@ const SPAWN_LOOK_AT := Vector3(-0.6, 0.0, 10.5)
 const BRIEF_ZONE := AABB(Vector3(-2.5, -1.0, 4.0), Vector3(5.0, 5.0, 9.5))
 ## Once showing, the panel stays until you're this much further out (m).
 const BRIEF_MARGIN := 0.4
+## On the ride (#400) a newcomer's cargo spot is free if nobody stands this near (m).
+const RIDE_SPOT_CLEAR := 0.7
 
 # --- Synced state (host -> everyone) -----------------------------------------
 var state: int = State.STAGING
@@ -876,6 +878,22 @@ func spawn_point(index: int) -> Vector3:
 ## at the van (spawn_yaw).
 func spawn_facing(index: int) -> float:
 	return Ride.spawn_yaw(index) if ride_enabled() else spawn_yaw(index)
+
+
+## Where a newcomer spawns: {pos, yaw}. On the ride the cargo is tight and a job
+## switch leaves everyone where they stand, so it's the first cargo spot (from
+## `index` on) with nobody within RIDE_SPOT_CLEAR; else spawn_point(index).
+func join_spot(index: int) -> Dictionary:
+	if ride_enabled():
+		for k in Ride.SPAWNS.size():
+			var sp := Ride.spawn_point(index + k)
+			var taken := false
+			for p in get_players():
+				if _flat_dist((p as Node3D).global_position, sp) < RIDE_SPOT_CLEAR:
+					taken = true
+			if not taken:
+				return {"pos": sp, "yaw": Ride.yaw_from(sp)}
+	return {"pos": spawn_point(index), "yaw": spawn_facing(index)}
 
 
 ## The ride (#400): does this session ride to the job (the target loaded now)?
@@ -1660,6 +1678,8 @@ func reset_state() -> void:
 		_police.reset()
 	if _levers:
 		_levers.reset()
+	if _ride:
+		_ride.reset()  # no brake or arrival left over (#400)
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():

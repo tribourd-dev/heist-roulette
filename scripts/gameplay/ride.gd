@@ -111,6 +111,8 @@ var _sign: Node3D
 var _parcel: Node3D
 var _pigeon: Node3D
 var _fade: ColorRect
+var _tail_sign: Label3D
+var _hold_text: Label3D
 var _shown := true
 var _painted := ""
 
@@ -134,6 +136,10 @@ var _brake_t := -1.0
 ## still say STAGING for a moment.
 var _arrived := false
 var _host_arrived := false
+var _arrived_for := 0.0  # seconds arrived while the state still says STAGING
+## Arrived but no CASING from the host this long: the arrival is dropped (a
+## session that ended, or Play again, in the middle of it).
+const ARRIVAL_LATCH := 3.0
 var _reveal: Camera3D
 var _reveal_t := -1.0  # seconds into the arrival's reveal (-1: none)
 var _rng := RandomNumberGenerator.new()
@@ -261,6 +267,18 @@ func _ready() -> void:
 	_fade.visible = false
 	layer.add_child(_fade)
 	_apply_mode(false)
+	_retext()
+
+
+## The signs' words, in the current language (again when it changes).
+func _retext() -> void:
+	_tail_sign.text = tr("PLEASE HOLD ON") + "\n" + tr("no jumping out of moving vans — Pigeon Parcel management")
+	_hold_text.text = tr("HOLD ON")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _tail_sign != null:
+		_retext()
 
 
 func _solid_box(n: String, at: Vector3, size: Vector3) -> StaticBody3D:
@@ -395,7 +413,7 @@ func _build_tailgate() -> void:
 	_set.add_child(mi)
 	var sign := Label3D.new()
 	sign.name = "TailgateSign"
-	sign.text = tr("PLEASE HOLD ON") + "\n" + tr("no jumping out of moving vans — Pigeon Parcel management")
+	_tail_sign = sign
 	sign.font_size = 32
 	sign.outline_size = 8
 	sign.pixel_size = 0.0026
@@ -436,7 +454,7 @@ func _build_props() -> void:
 	_put(cols, DispatchVan.GOLD, Vector3(0, -0.36, 0), Vector3(1.24, 0.34, 0.04))
 	_sign = _prop_mesh("HoldOnSign", cols, Vector3(0, 2.86, 8.2))
 	var text := Label3D.new()
-	text.text = tr("HOLD ON")
+	_hold_text = text
 	text.font_size = 48
 	text.outline_size = 8
 	text.pixel_size = 0.004
@@ -593,7 +611,31 @@ func _online() -> bool:
 # --- Every peer: running --------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	if not Network.is_online():
+		# The main menu: no ride behind it (the heist node stays, in STAGING).
+		if _brake_t >= 0.0 or _arrived or _shown:
+			reset()
+		return
 	tick(delta)
+
+
+## Back to a plain ride, nothing pending (heist.reset_state, a session's end,
+## the menu): no brake, no arrival, no reveal, no fade, the target showing
+## until the next tick decides.
+func reset() -> void:
+	_brake_t = -1.0
+	_arrived = false
+	_arrived_for = 0.0
+	_host_arrived = false
+	if _reveal_t >= 0.0:
+		_reveal_t = -1.0
+		var eyes := _my_camera() if heist != null else null
+		if eyes != null and _reveal != null and _reveal.current:
+			eyes.make_current()
+	_update_fade()
+	if heist != null:
+		_apply_mode(false)
+		_set_feel(Vector3.ZERO, 0.0, 0.0)
 
 
 ## One frame of the ride (tests call it directly).
@@ -601,6 +643,11 @@ func tick(delta: float) -> void:
 	if heist == null:
 		return
 	if not heist.is_staging() and _brake_t < 0.0:  # past STAGING: a later Play again rides again
+		_arrived = false
+	# Arrived, but STAGING again or still (the session ended, or Play again came
+	# within the fade): give up the arrival after a while, so the radio works.
+	_arrived_for = _arrived_for + delta if _arrived and heist.is_staging() else 0.0
+	if _arrived_for > ARRIVAL_LATCH and _brake_t < 0.0:
 		_arrived = false
 	if _brake_t >= 0.0:
 		_brake_t += delta

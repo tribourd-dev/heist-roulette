@@ -351,11 +351,58 @@ func test_dusk_and_the_rumble() -> void:
 	assert_eq(Loops.pitch_for("drill"), 1.0)
 
 
+## QA pass 1: an arrival left over (the session ended or Play again came inside
+## the fade) never leaves the radio dead; reset_state clears the brake.
+func test_a_stale_arrival_lets_go_and_reset_clears_the_brake() -> void:
+	var h := _build()
+	var ride: Ride = h.get_ride()
+	ride.set_process(false)
+	_player(h, 1, Ride.spawn_point(0))
+	ride.depart()
+	_ride_for(ride, Ride.BRAKE_TIME + Ride.FADE_OUT + 0.05)
+	h.state = HeistScript.State.STAGING  # back before the client ever saw CASING
+	_ride_for(ride, Ride.FADE_IN + 0.1)
+	assert_false(h.riding(), "for a moment the arrival stands")
+	_ride_for(ride, Ride.ARRIVAL_LATCH + 0.1)
+	assert_true(h.riding(), "then it's dropped: riding again")
+	assert_eq(h.get_interaction("van_radio", 1).get("prompt", ""), tr("Drive to the job"), "and the radio works")
+	ride.depart()
+	assert_true(ride.braking())
+	h.reset_state()
+	assert_false(ride.braking(), "reset_state clears a brake")
+	_ride_for(ride, 0.1)
+	assert_true(h.riding())
+
+
+func test_hires_are_settled_once_the_van_brakes() -> void:
+	var h := _build()
+	var ride: Ride = h.get_ride()
+	ride.set_process(false)
+	_player(h, 1, Ride.spawn_point(0))
+	var plan: Planning = h.get_node("Planning")
+	assert_false(plan.get_interaction("plan:cleaner", 1).is_empty(), "hiring on the ride")
+	ride.depart()
+	assert_true(plan.get_interaction("plan:cleaner", 1).is_empty(), "not once it brakes")
+	plan.toggle("cleaner")
+	assert_false(plan.is_hired("cleaner"))
+
+
+func test_a_joiner_takes_a_free_spot_in_the_cargo() -> void:
+	var h := _build()
+	_player(h, 1, Ride.spawn_point(0))
+	_player(h, 3, Ride.spawn_point(2) + Vector3(0.1, 0, 0.1))  # where index 2 would go
+	var at: Dictionary = h.join_spot(2)
+	assert_true(Ride.in_cargo(at.pos), "in the cargo")
+	assert_ne(at.pos, Ride.spawn_point(2), "not on top of player 3")
+	assert_ne(at.pos, Ride.spawn_point(0), "nor on player 1")
+	assert_almost_eq(at.yaw, Ride.yaw_from(at.pos), 0.001, "facing out of the back")
+
+
 ## The hired-help signs sit on a board in the cargo and their text fits it
 ## (the bulkhead's rule), whatever the language does to its length.
 func test_the_hired_help_board_fits_its_text() -> void:
 	var h := _build()
-	await wait_frames(2)
+	await wait_process_frames(2)
 	var plan: Node = h.get_node("Planning")
 	assert_true(plan.get_node("PlanBoard").visible, "the board shows on the ride")
 	var labels: Array = plan._labels.values()

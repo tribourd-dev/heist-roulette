@@ -117,7 +117,7 @@ func apply() -> void:
 
 ## Host: hire or cancel `id`.
 func toggle(id: String) -> void:
-	if not multiplayer.is_server() or not available(id) or not heist.is_staging():
+	if not multiplayer.is_server() or not available(id) or not heist.is_staging() or _settled():
 		return
 	_forget_stale()
 	var next := PackedStringArray(hires)
@@ -130,10 +130,15 @@ func toggle(id: String) -> void:
 	heist.heist_event.emit("hire_changed", {"by": 1, "id": id, "hired": id in next})  # the host hires (#280: the tutorial listens)
 
 
+## The van is braking for the job (#400): the hires are settled, like the job and tier.
+func _settled() -> bool:
+	return heist.has_method("ride_phase") and heist.ride_phase() == "braking"
+
+
 # --- Interaction provider (E on a sign) ---------------------------------------------------
 
 func get_interaction(target: String, peer: int) -> Dictionary:
-	if not target.begins_with("plan:") or heist == null or not heist.is_staging():
+	if not target.begins_with("plan:") or heist == null or not heist.is_staging() or _settled():
 		return {}
 	var id := target.substr(5)
 	if not available(id):

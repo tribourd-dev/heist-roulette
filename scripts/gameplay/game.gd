@@ -226,7 +226,7 @@ func _spawn_player(id: int) -> void:
 	if _players.has_node(str(id)):
 		return
 	var index := _players.get_child_count()
-	var at := {"pos": _heist.spawn_point(index), "yaw": _heist.spawn_facing(index)}  # in the moving van (#400)
+	var at: Dictionary = _heist.join_spot(index)  # a free spot in the moving van's cargo (#400)
 	if Network.dev_one_more_thing:
 		at = DevStatueRun.hall_spawn(index)  # in the hall, by the statue
 	_spawner.spawn({"id": id, "pos": at.pos, "yaw": at.yaw})
