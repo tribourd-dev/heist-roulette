@@ -2062,6 +2062,7 @@ func _load_level(id: String) -> void:
 	_tier_label.text = tr("TIER: %s\n(host: hold E)") % tr(Difficulty.get_tier(difficulty).name)
 	if level_id in Levels.available():
 		_job_label.text += "\n" + tr("(the host picks the job here)")
+	fit_brief_board(_job_label, JOB_LABEL_SIZE)  # a long name (the Head Office) wraps and shrinks
 
 
 ## What every target shares in the van: the tool rack with the van tools, the
@@ -2208,7 +2209,7 @@ func _build_shared() -> void:
 	_job_label.name = "JobLabel"
 	_job_label.font_size = 36
 	_job_label.outline_size = 8
-	_job_label.pixel_size = 0.0025
+	_job_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_job_label.modulate = Color(1, 0.85, 0.3)
 	_job_label.position = _job_board.position + Vector3(0, 0.14, -0.01)  # its area is lower: within a floor of the street
 	_job_label.rotation.y = PI
@@ -2280,6 +2281,8 @@ func _board_area(node_name: String, id: String, at: Vector3, size: Vector3) -> A
 ## The brief board's text area on the bulkhead (m): under the job board, down
 ## to knee height.
 const BRIEF_BOARD_SIZE := Vector2(3.3, 1.15)
+## The job board's text area, left of the tier sign (m).
+const JOB_LABEL_SIZE := Vector2(2.1, 0.36)
 ## The brief board's largest and smallest text (m a pixel).
 const BRIEF_PX := 0.0026
 const BRIEF_PX_MIN := 0.0014

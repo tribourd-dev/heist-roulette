@@ -42,6 +42,11 @@ const FOOTPRINT := Rect2(-2.26, -0.12, 4.52, 8.08)
 const BULKHEAD_Z := 5.97
 ## The inside faces of the side walls (local x): the cargo is 4 m wide.
 const INNER_X := 1.98
+## The tool rack's cabinet against the west wall (local x, z; heist.gd's
+## rack_rect() in world space) and its height. The van carries a collider for it
+## so the navmesh, baked before heist.gd builds the rack, leaves it out.
+const CABINET := Rect2(-INNER_X, 0.425, 0.46, 5.39)
+const CABINET_TOP := 0.38
 ## The textures (assets/textures/shared/, owner-supplied pack).
 const TEX := "res://assets/textures/shared/dispatch_van_%s.jpg"
 
@@ -101,6 +106,7 @@ func _build() -> void:
 	_trim(Vector3(0, 1.57, 6.008), Vector3(3.43, 2.10, 0.05), DARK)
 	_panel("header", Vector3(0, 2.40, BULKHEAD_Z), Vector2(3.32, 0.49), PI)
 	# The left wall: the equipment pegboard and its sign (the tools: heist.gd).
+	_solid(Vector3(CABINET.get_center().x, CABINET_TOP / 2.0, CABINET.get_center().y), Vector3(CABINET.size.x, CABINET_TOP, CABINET.size.y))
 	# Low enough that the top row (on its shelf) is within a floor's reach (Storey.SAME_FLOOR).
 	_panel("toolboard", Vector3(-1.972, 1.22, 3.12), Vector2(5.39, 1.95), PI / 2.0)
 	_panel("rack", Vector3(-1.965, 2.63, 3.12), Vector2(3.25, 0.49), PI / 2.0)

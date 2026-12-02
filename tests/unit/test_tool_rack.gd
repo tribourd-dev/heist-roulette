@@ -89,6 +89,11 @@ func test_the_rack_footprint_matches_rack_rect() -> void:
 		assert_true(r.grow(-0.05).has_point(Vector2(p.x, p.z)), "%s sits over the cabinet" % t.tool_id)
 	var van := DispatchVan.world_footprint()
 	assert_true(van.encloses(r), "the cabinet is inside the van")
+	# The van's own cabinet collider (baked into the navmesh) matches it.
+	var cab := Rect2(DispatchVan.CABINET.position + Vector2(0, DispatchVan.REAR_Z), DispatchVan.CABINET.size)
+	assert_almost_eq(cab.position, r.position, Vector2.ONE * 0.001, "the van's cabinet is where the rack is")
+	assert_almost_eq(cab.size, r.size, Vector2.ONE * 0.001)
+	assert_almost_eq(DispatchVan.CABINET_TOP, HeistScript.RACK_TOP, 0.001)
 
 
 func _assert_aim_reaches(t: Node3D, eye: Vector3) -> void:

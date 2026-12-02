@@ -70,6 +70,24 @@ func test_the_van_is_parked_at_the_old_door() -> void:
 	assert_true(h.level._van.get_parent() is NavigationRegion3D, "on the navmesh's source geometry")
 
 
+## Guards and police path round the tool cabinet, not through it (the navmesh is
+## baked before heist.gd builds the rack: the van carries its collider).
+func test_the_navmesh_keeps_off_the_cabinet() -> void:
+	var h := _build("bank", 0)
+	var map: RID = h.level.get_world_3d().navigation_map
+	for i in 180:  # until the map has synced the baked region (as test_bank.gd)
+		await get_tree().physics_frame
+		if NavigationServer3D.map_get_iteration_id(map) > 0 \
+				and NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, 3)).distance_to(Vector3(0, 0, 3)) < 1.0:
+			break
+	var r: Rect2 = HeistScript.rack_rect()
+	var p := NavigationServer3D.map_get_closest_point(map, Vector3(r.get_center().x, 0.0, r.get_center().y))
+	var radius: float = h.level._nav.navigation_mesh.agent_radius
+	assert_gt(p.x, r.end.x + radius - 0.1, "the nearest walkable point is an agent radius off the cabinet (%s)" % p)
+	var inside := NavigationServer3D.map_get_closest_point(map, Vector3(0, 0.0, 10.0))
+	assert_almost_eq(Vector2(inside.x, inside.z), Vector2(0, 10), Vector2.ONE * 0.3, "the cargo's aisle is walkable")
+
+
 func test_the_cargo_counts_as_in_the_van() -> void:
 	var h := _build("bank", 0)
 	await wait_physics_frames(1)
@@ -147,6 +165,10 @@ func test_the_brief_board_fits_its_text() -> void:
 		var board: Label3D = h._brief_board
 		assert_lte(HeistScript.brief_board_height(board.text, board.font_size, board.pixel_size, HeistScript.BRIEF_BOARD_SIZE.x),
 			HeistScript.BRIEF_BOARD_SIZE.y, "%s: the brief fits the board" % id)
+		var job: Label3D = h._job_label  # "The Prosperous & Unassailable Bank: Head Office" is long
+		assert_lte(HeistScript.brief_board_height(job.text, job.font_size, job.pixel_size, HeistScript.JOB_LABEL_SIZE.x),
+			HeistScript.JOB_LABEL_SIZE.y, "%s: the job board's name fits" % id)
+		assert_almost_eq(job.width * job.pixel_size, HeistScript.JOB_LABEL_SIZE.x, 0.001, "%s: it wraps left of the tier sign" % id)
 
 
 func test_the_paint_recolours_only_the_body() -> void:
