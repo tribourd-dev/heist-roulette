@@ -37,10 +37,6 @@ msgid "%s  ·  %d/%d crew"
 msgstr ""
 
 #, c-format
-msgid "%s %s (%d%%)\n%s"
-msgstr ""
-
-#, c-format
 msgid "%s (%d charges)"
 msgstr ""
 
@@ -1337,8 +1333,24 @@ msgstr ""
 msgid "Drilling… watch the heat"
 msgstr ""
 
+msgid "Drive to the job"
+msgstr ""
+
+#, c-format
+msgid "Drive to the job (%d still climbing in)"
+msgstr ""
+
 msgid "Driver"
 msgstr "司机"
+
+msgid "Driver: Hold on to something!"
+msgstr ""
+
+msgid "Driver: Pick a job back there, I'm just driving in circles."
+msgstr ""
+
+msgid "Driver: We're here. Act natural."
+msgstr ""
 
 msgid "Drivers eat first. Then the guards. Then me, if there's anything left."
 msgstr ""
@@ -1598,6 +1610,9 @@ msgid "Full House"
 msgstr ""
 
 msgid "Full brief at the van"
+msgstr ""
+
+msgid "Full brief on the van's wall"
 msgstr ""
 
 msgid "Fullscreen"
@@ -1864,6 +1879,9 @@ msgstr ""
 
 #, c-format
 msgid "HIRED: %s — %s"
+msgstr ""
+
+msgid "HOLD ON"
 msgstr ""
 
 msgid "HOSTAGES"
@@ -3016,6 +3034,9 @@ msgstr ""
 msgid "PICK THE JOB"
 msgstr ""
 
+msgid "PLEASE HOLD ON"
+msgstr ""
+
 msgid "POLICE"
 msgstr "警察"
 
@@ -3072,6 +3093,9 @@ msgid "Pick the deposit boxes"
 msgstr ""
 
 msgid "Pick the job"
+msgstr ""
+
+msgid "Pick the job on the board, then hold {interact} on the radio to drive there"
 msgstr ""
 
 msgid "Pick the lock"
@@ -3221,6 +3245,9 @@ msgstr "拔掉 GPS 定位器"
 msgid "Pull the inside release"
 msgstr ""
 
+msgid "Pulling up at the job…"
+msgstr ""
+
 msgid "Push the bar"
 msgstr ""
 
@@ -3314,6 +3341,9 @@ msgstr "恢复默认按键"
 
 msgid "Resume"
 msgstr "继续"
+
+msgid "Riding to the job: the host picks it and calls the driver"
+msgstr ""
 
 msgid "Rig a bag with confetti: hold T on a loot bag; whoever throws it is in for a surprise."
 msgstr ""
@@ -4884,6 +4914,10 @@ msgstr ""
 msgid "Ways in: %d — full brief at the van"
 msgstr ""
 
+#, c-format
+msgid "Ways in: %d — full brief on the van's wall"
+msgstr ""
+
 msgid "We work days."
 msgstr ""
 
@@ -5290,6 +5324,9 @@ msgid "mezzanine lab"
 msgstr ""
 
 msgid "modern wing"
+msgstr ""
+
+msgid "no jumping out of moving vans — Pigeon Parcel management"
 msgstr ""
 
 msgid "no saboteur"

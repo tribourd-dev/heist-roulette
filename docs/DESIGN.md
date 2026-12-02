@@ -18,11 +18,14 @@ The crew rolls up in a van with their tools and hits a target. Each target is a 
 ## 3. Core loop
 
 ```
-Staging at the van (gather; later: pick tools) → host starts the heist
+The ride (staging in the moving van: gather, pick the job, hire help) → host calls the driver on the radio
+  → the van brakes and arrives at the target's kerb
   → Role card (CREW + secret objective, or SABOTEUR + tasks)
   → Heist (sneak / loot / grab & tie suspects / escape)
-  → Reveal (who won, the saboteur, objectives ✓/✗) → Play again → back at the van
+  → Reveal (who won, the saboteur, objectives ✓/✗) → Play again → back in the moving van
 ```
+
+**Session flow: the ride (#400, `scripts/gameplay/ride.gd`).** The pregame lobby is the back of the Pigeon Parcel van, driving through a dusk street. Players who join in STAGING spawn in its cargo facing out of the open back; a tailgate and cargo net keep everyone in. The host picks the job at the job board on the bulkhead (the `JobPicker`; the launch board is the bank only unless `--all-levels`), the tier at the tier sign and hired help at the planning signs; the brief board, the tier sign and the full brief panel update at once for everyone, and nobody is moved by a pick (the van just drives on). Holding E on the crew radio ("Drive to the job"; it says how many are still climbing in, if anyone is still loading) makes the van brake on every peer (a lurch, the tools jingle), the screen dips to black, and the doors open on the target's kerb: the crew is in the cargo facing the target, the heist starts in CASING, and roles, masks and the saboteur are dealt exactly as before. Play again puts everyone back in the moving van; the old target (its NPCs, alarm, loot) is reset and hidden. How it's staged: the van never moves. The target stays loaded but hidden while riding, and a small road set (a static road, a 96 m street strip drawn three times and slid out of the back, a passing car, a visual copy of the van) is shown round the parked van. The motion is a camera effect only (a small sway, a bump every few seconds, the brake's lurch), scaled by the camera-motion setting; bodies never move. The tutorial's warehouse and `--one-more-thing` keep the parked van. `--start-heist` skips the ride (the heist starts with the crew in the cargo at the kerb), `--start-heist-in` shortens it. Mid-heist joiners still spectate.
 
 ## 4. The Saboteur
 

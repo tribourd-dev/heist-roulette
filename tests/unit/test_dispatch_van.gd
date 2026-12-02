@@ -49,7 +49,8 @@ func test_the_van_spot_is_clear_on_every_target() -> void:
 			q.shape = box
 			q.collision_mask = 1 | Prop.LAYER
 			q.transform = Transform3D(Basis.IDENTITY, Vector3(foot.get_center().x, 0.15 + box.size.y / 2.0, foot.get_center().y))
-			q.exclude = [(h.level._van as CollisionObject3D).get_rid(), (h.get_node("ToolRack") as CollisionObject3D).get_rid()]
+			q.exclude = [(h.level._van as CollisionObject3D).get_rid(), (h.get_node("ToolRack") as CollisionObject3D).get_rid(),
+				(h.get_node("Ride/Tailgate") as CollisionObject3D).get_rid(), (h.get_node("Ride/RideFloor") as CollisionObject3D).get_rid()]  # the ride's (#400)
 			var hits := space.intersect_shape(q, 8)
 			var names: Array[String] = []
 			for hit in hits:
@@ -102,7 +103,7 @@ func test_the_radio_starts_the_job_for_the_host_only() -> void:
 	var h := _build("bank", 0)
 	await wait_physics_frames(1)
 	assert_true(h.is_staging())
-	assert_eq(h.get_interaction("van_radio", 1).get("prompt", ""), "Start heist")
+	assert_eq(h.get_interaction("van_radio", 1).get("prompt", ""), tr("Drive to the job"), "on the ride (#400)")
 	assert_eq(h.get_interaction("van_radio", 2), {}, "a client can't start it")
 	var radio: Area3D = h.get_node("VanRadio")
 	assert_eq(radio.get_meta("interact_id"), "van_radio")

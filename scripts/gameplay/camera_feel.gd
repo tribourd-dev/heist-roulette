@@ -54,6 +54,13 @@ var drill_shake := 0.0
 const SHAKE_POS := 0.02  # metres
 const DRILL_SHAKE_DEG := 1.2
 const SHAKE_FADE := 4.0  # per second
+## The ride (#400): the moving van's sway, bumps and the brake's lurch, set by
+## Ride every frame while it runs (zero otherwise). Camera only, never the
+## body: an offset in the head's space (m) and extra pitch and roll (radians),
+## scaled by camera_motion like the rest.
+var ride_offset := Vector3.ZERO
+var ride_pitch := 0.0
+var ride_roll := 0.0
 
 
 ## Pure: (side, up) camera offset for a bob `phase` (radians) and amplitude.
@@ -143,6 +150,9 @@ func step(delta: float, horizontal_speed: float, vertical_speed: float, on_floor
 	camera.rotation.z += deg_to_rad(DRILL_SHAKE_DEG * s * randf_range(-1.0, 1.0))
 	camera.position += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * SHAKE_POS * s
 	drill_shake = move_toward(drill_shake, 0.0, SHAKE_FADE * delta)
+	camera.position += ride_offset * motion  # the ride (#400)
+	camera.rotation.x += ride_pitch * motion
+	camera.rotation.z += ride_roll * motion
 
 
 ## The current camera offset (tests and the overlay).
