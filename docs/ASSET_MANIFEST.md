@@ -418,7 +418,7 @@ The population reuses the cartoon bodies (`ToonNpc`: guard, staff, civilian, pol
 
 | Asset | Where (code) | Size | Notes |
 |---|---|---|---|
-| `lettering_bank_name` | The frieze over the portico (`GBExtras._frieze`) | about 3 × 0.45 m, two lines | **"THE PROSPEROUS & UNASSAILABLE BANK"**, fictional (renamed in stage 3: no real bank's name). Bronze letters, a Label3D today |
+| `lettering_bank_name` | The frieze over the portico (`GBLandmarks._frieze`; `GBExtras._frieze` stands down when it exists) | the jade panel, 15.4 × 0.44 m lettering | **"THE PROSPEROUS & UNASSAILABLE BANK"**, fictional. **Done: gold `Label3D` on jade, by design (owner, 2026-12-02)**: no lettering asset wanted (see the texture pack below) |
 | `prop_armoured_truck`, `prop_pallet_stack` | The Bullion Yard (`GBExtras._yard`) | 2.3 × 2.6 × 5.6 m truck; 1.2 m pallets | Solid cover: keep inside the boxes. The delivery night (stage 6) parks it in the bay |
 | `prop_pigeon` (×7), `sfx_pigeons_flap`, `sfx_pigeons_coo` | Pigeon Court (`GBPigeons`) | 0.3 m birds | Pecking idle, a take-off that swirls up 13 m over 3 s; the flap is the noise a running crew makes (12 m) |
 | `prop_cell_door_barred`, `sign_the_clink`, `sfx_cell_door_clang` | The Clink's door off the east corridor (`GrandBankLevel._build_clink`) | 1.8 m door | A comic jail: a bench, a "THE CLINK" sign; the clang when a prisoner arrives (event `clinked`, silent today) |

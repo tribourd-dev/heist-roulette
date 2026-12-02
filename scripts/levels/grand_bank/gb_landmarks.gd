@@ -8,8 +8,11 @@ extends RefCounted
 ## building by its landmarks ("meet at the Iron Ox").
 ## Visual only: nothing here has a collider, so no route or rule notices. Every
 ## position is unmirrored and goes through Level._m(); plaques (textured quads)
-## are merged into one mesh per picture and storey, with no shadow, tagged with
-## their storey for GBStoreyCull. Player-facing words are Label3D translation keys.
+## are merged into one mesh per picture and district area, with no shadow.
+## Everything here is culled like the rest of the level by stage 3's district
+## visibility (GBDistricts.track_static tags each node by the areas its box
+## touches), and plaques and small signs also stop drawing beyond DRAW_RANGE.
+## Player-facing words are Label3D translation keys.
 
 const DECO := "res://assets/textures/grand_bank/deco_%s.jpg"
 const BRASS := Color(0.69, 0.47, 0.20)
@@ -118,11 +121,15 @@ static func plaque(lvl: Level, quads: Dictionary, art: String, pos: Vector3, siz
 	if floor_panel:
 		b = b * Basis(Vector3.RIGHT, -PI / 2)
 	var at := lvl._m(pos)
-	# One mesh per picture, storey and 16 m cell (like Arch.batch_static), so each
-	# can stop drawing on its own beyond DRAW_RANGE: nothing culls through walls.
-	var key := "%s|%d|%d|%d" % [art, GBStoreyCull.storey_of(pos.y), floori(at.x / Arch.BATCH_CELL), floori(at.z / Arch.BATCH_CELL)]
+	# One mesh per picture and district area (GBDistricts: a district on one
+	# storey, or OUT), so a plaque hides with its district and none spans two.
+	var k := GBDistricts.storey_of(pos.y)
+	var area := GBDistricts.area_at(k, pos.x, pos.z)
+	if area.is_empty():  # in a wall's thickness at the block's edge: by 16 m cell
+		area = "%d:%d,%d" % [k, floori(at.x / Arch.BATCH_CELL), floori(at.z / Arch.BATCH_CELL)]
+	var key := "%s|%s" % [art, area]
 	if not quads.has(key):
-		quads[key] = {"art": art, "k": GBStoreyCull.storey_of(pos.y), "v": PackedVector3Array(), "uv": PackedVector2Array(), "t": PackedFloat32Array()}
+		quads[key] = {"art": art, "k": k, "v": PackedVector3Array(), "uv": PackedVector2Array(), "t": PackedFloat32Array()}
 	var q: Dictionary = quads[key]
 	var v: PackedVector3Array = q.v
 	var uv: PackedVector2Array = q.uv
@@ -141,8 +148,8 @@ static func plaque(lvl: Level, quads: Dictionary, art: String, pos: Vector3, siz
 	q.t = t
 
 
-## One mesh per picture, storey and cell (a draw call each, when in range): no
-## shadows, culled by storey (GBStoreyCull) and by distance (DRAW_RANGE).
+## One mesh per picture and area (a draw call each, when in sight): no shadows,
+## culled by district (GBDistricts) and by distance (DRAW_RANGE).
 static func _emit_quads(lvl: Level, quads: Dictionary) -> void:
 	var mats := {}
 	for key: String in quads:
@@ -320,8 +327,8 @@ static func _deco(lvl: Level, quads: Dictionary) -> void:
 	plaque(lvl, quads, "last_train", Vector3(-21, 3.375, 4.895), Vector2(2.92, 0.85), PI)
 	# No shadows: a shadow pass is a draw call too, for every caster in the sun's view.
 	# Not batched: the portico's fluting and bands rise through two storeys, and a
-	# batch must stay within one (a hidden storey hides all of it). Each area's
-	# mesh is culled by the storey it stands on instead.
+	# batch must stay within one. Each area's mesh is culled by the districts its
+	# box touches (GBDistricts.track_static) instead.
 	for area: String in areas:
 		for mi in Arch.emit(lvl, "DecoStonework", areas[area].parts, false):
 			mi.set_meta("no_batch", true)

@@ -38,28 +38,31 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 
 ## Grand Bank texture and decoration pack (2026-12-02)
 
-The owner's pack on stage 2b: textured, normal-mapped finishes on the batched shell (`GBSurfaces`), plus plaques, trim, the frieze, signs and 4 omni lights without shadows (`GBLandmarks`). Same machine (Ryzen 7 3700X, RTX 2060, Forward+).
-- **Method:** windowed 1600 × 900, vsync on, `--perf=8` at 18 fixed free cameras using the local-only camera hack (`SHOT_CAM`). The cameras approximate stage 2b's named viewpoints (only two of those were recorded), so **main was measured at the same 18 cameras** for the comparison. The lighting comparison used vsync off (`--profile=archnovsync`). The build figures come from `--dev-walk-run`, windowed and headless.
-- **Caveat:** other agents were running Godot on the same machine during these runs.
+The owner's pack on stage 3. It adds textured, normal-mapped finishes on the batched shell (`GBSurfaces`), plus plaques, trim, the frieze, signs and 4 short-range omni lights without shadows (`GBLandmarks`). Everything is culled by stage 3's district visibility (`GBDistricts`). Plaques are merged per picture and district area and drawn within 30 m; the trim casts no shadow.
 
-| Measure | With the pack | Main, same cameras | Limit |
+- **Method:** same machine (Ryzen 7 3700X, RTX 2060, Forward+), windowed 1600 × 900, vsync on, seed 0, `--start-heist`, `--perf=8` at fixed free cameras (local-only `SHOT_CAM` hack).
+- **Cameras:** stage 3's own 16 viewpoints, so the numbers compare directly with its table below, plus this pack's 18 cameras and a hall view across the floor at the patrols.
+- **Population:** 15 guards, 14 cameras and 15 civilians at every viewpoint.
+- **Caveat:** the machine was shared with other agents' Godot runs.
+
+| Measure | With the pack (on stage 3) | Stage 3 alone | Limit |
 |---|---|---|---|
-| Draw calls, worst viewpoint | **1,091**, the yard (0, 1.7, -56) looking at the north front. The street 1,071 / 1,063; the hall 1,059; the corner 1,019; the east lane 855; the bridge looking north 837; the archives looking north 749; the rotunda (B2) 733; the trading floor 695; the archives looking north-east 685; the bridge looking down 668; the vault 496; the roofscape 480; the plank 476; the deck 463; the courts 300 | 1,077 (yard), 1,043 (street), 1,041 (hall) | 1,100 |
-| Frame, vsync on | **16.67 ms avg, p95 16.67** at all 18 viewpoints; 1 % low 60 everywhere but one hitch at the rotunda (B2), 48 | same | 60 fps |
-| Frame, vsync off (the hall, the street, the teller wall) | 2.7–3.3 ms avg; the differences are within run-to-run noise | 2.8–3.2 ms | — |
-| Level build, windowed (batching and finishes included) | **1,313 ms** seed 0, **1,029 ms** seed 1 | 1,076 / 864 ms | 2 s |
-| Nodes, headless | **3,435** in the level, 4,146 in the tree | 3,381 / 4,091 (stage 2b) | 4,500 |
-| Memory | static 172–174 MB headless, 188–195 MB windowed; video 344–380 MB | 162 MB headless; video 317 MB | 400 MB static |
+| Draw calls, worst viewpoint, with the people | **950**, the bridge looking down. Hall 893, street 803, street2 776, trading floor 752, corner 710, bridge north 695, yard 678, east terrace 595, roofscape 556, east lane 537, archives 499, plank 435, archives NE 434, rotunda 248, Staff Court 222 | 953 (hall, two patrols), bridge down 950, hall 889, street 772, yard 665 | 1,100 |
+| Draw calls, the pack's own 18 cameras plus the hall across the floor | worst **925**, the hall across the floor at the patrols (7, 1.7, -3). Hall 887, bridge north 760, street 759, yard 712, bridge down 677, trading floor 656 | — | 1,100 |
+| Frame, vsync on | **16.67 ms avg, p95 16.67** at all 35 viewpoints; 1 % low 55–60 | 60 fps | 60 fps |
+| Frame, vsync off (the hall, the street, the teller wall; measured on stage 2b) | 2.7–3.3 ms avg; the 4 lights and the normal maps cost nothing measurable | — | — |
+| Level build, windowed, batching and finishes included (measured on stage 2b) | 1,321 ms seed 0, 1,026 ms seed 1; the finishes add about 240 ms | — | 2 s |
+| Nodes, windowed | **4,370** | 4,323 | 4,500 |
+| Memory, windowed | static 210 MB; video 423 MB | 205 MB | 400 MB static |
 
 **Reading it:**
-- **The pack's first cut broke the draw-call budget:** the yard reached 1,125. Nothing culls through walls, so the hall's plaques and trim were drawn from outside, and the trim cast shadows (a shadow pass draws every caster in the sun's view). Three changes brought it back:
-  - plaques are merged per picture, storey and 16 m cell, and drawn only within 30 m;
-  - the signs have the same 30 m range;
-  - the trim casts no shadows and is split by area.
-- **The 4 lights stay.** They have no shadows, so they cost no draw calls, and vsync-off frames show no measurable cost. Their ranges are kept short (3.6–7.5 m) so they don't light the storey under a slab.
-- **Video memory rose by about 60 MB.** This comes from the textures and the UVs and tangents now on every shell vertex. It is a cost to watch on the Steam Deck.
-- **Build time:** about 240 ms of the windowed build is the finishes, the per-vertex reprojection of the batches in GDScript. It runs on every Play again. If stage 3 adds much geometry, it's the first thing to move to a cached or native path.
+- **The pack costs few draw calls once stage 3 culls by district.** The worst viewpoint is unchanged (950), and the street rises by about 30.
+- **Before stage 3 the yard reached 1,125.** On stage 2b nothing culled through walls, so the hall's plaques and trim were drawn from outside, and the trim cast shadows. Draw distances, area merges and shadowless trim brought it to 1,091; districts did the rest.
+- **The lights stay.** They have no shadows, cost no draw calls, and show no frame cost with vsync off. Their ranges (3.6–7.5 m) keep them from lighting the storey under a slab.
+- **Video memory rose by about 60 MB** with the textures and the UVs and tangents on every shell vertex. Watch it on the Steam Deck.
+- **The finishes run in GDScript at every build:** about 240 ms, re-run on each Play again. If the shell grows, move them to a cached or native path first.
 - **Not measured:** odd seeds windowed beyond the seed 1 street shot, 4 players, and the Steam Deck.
+
 ## Grand Bank stage 3 (2026-12-02): with the people (#353)
 
 Same machine. Headless `--perf=12`, Hard, seed 0, `--start-heist`, the host at the van. Windowed runs are 1600 × 900 with vsync on, at the 16 viewpoints of step 1 below. **The machine was shared with other agents' Godot runs all session**, so headless numbers vary from run to run by up to 2×. While the bench ran, even the small bank read 3.0 + 4.2 ms against its usual 0.7 + 0.7. The table gives medians of three quiet runs, plus a same-session baseline with the population switched off.

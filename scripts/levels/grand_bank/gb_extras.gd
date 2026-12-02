@@ -31,6 +31,8 @@ static func build(lvl: GrandBankLevel) -> void:
 
 ## The name in bronze letters across the frieze, facing the street.
 static func _frieze(lvl: Level) -> void:
+	if lvl.has_node("FriezeName"):
+		return  # the texture pack's gold lettering on jade names it (GBLandmarks; the owner's choice, 2026-12-02)
 	var l := Label3D.new()
 	l.name = "FriezeName"
 	l.text = I18n.t(NAME_TEXT)
