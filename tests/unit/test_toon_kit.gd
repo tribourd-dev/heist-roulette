@@ -1,0 +1,98 @@
+extends GutTest
+## The toon character kit's appearance logic (scripts/gameplay/toon_kit.gd): bounded
+## saved data, identity kept apart from performance, the hat and mask rules, and the
+## same bone placement as the Blender build (tools/blender/toon_kit/resolved.json).
+
+const DIR := "res://tools/blender/toon_kit/"
+
+
+func _json(path: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+func test_sanitize_bounds_everything() -> void:
+	var a := ToonKit.sanitize({"options": {"torso": "dragon", "accessories": ["glasses", "jetpack"], "mask": 7},
+		"sliders": {"eye_size": 9.0, "mouth_width": -3, "head_size": "big"}, "colors": {"body": "red", "skin": "#12ab9f"}})
+	assert_eq(a.options.torso, "round_bean", "an unknown option id falls back to the default")
+	assert_eq(a.options.accessories, ["glasses"])
+	assert_eq(a.options.mask, "")
+	assert_eq(a.sliders.eye_size, 0.12, "sliders clamp to their bounds")
+	assert_eq(a.sliders.mouth_width, 0.4)
+	assert_eq(a.sliders.head_size, 1.0)
+	assert_eq(a.colors.body, ToonKitSpec.DATA.colors.body)
+	assert_eq(a.colors.skin, "#12ab9f")
+
+
+func test_saved_appearance_holds_no_performance() -> void:
+	var a := ToonKit.sanitize({})
+	for k: String in a.sliders:
+		for word in ["blink", "squint", "gaze", "open", "smile", "frown", "purse", "skew", "grip", "point"]:
+			assert_false(k.contains(word), "%s is animation, not identity" % k)
+	var r := ToonKit.resolve({})
+	for b: String in r.bones:
+		assert_false(b in ToonKitSpec.DATA.bones.performance, "%s is a performance bone" % b)
+	for mesh: String in r.keys:
+		for key: String in r.keys[mesh]:
+			assert_true(key.begins_with("id_"), "%s is an identity key" % key)
+
+
+func test_default_matches_the_game_body() -> void:
+	var r := ToonKit.resolve({})
+	var body := ToonBody.pose_targets("idle", 0.0)
+	assert_almost_eq(r.derived.top, 1.75, 0.001)
+	assert_almost_eq(r.derived.head_y, body.head.pos.y, 0.001)
+	assert_almost_eq(r.derived.belt_y, body.body.pos.y - 0.12, 0.001)
+	assert_almost_eq(r.bones.foot_l_id.pos.x, body.foot_l.pos.x, 0.001)
+	assert_almost_eq(r.derived.reach, 1.0, 0.002, "the default body moves its mitts by the clips' own offsets")
+
+
+func test_same_placement_as_blender() -> void:
+	var want := _json(DIR + "resolved.json")
+	for id: String in want:
+		var app := _json(DIR + "appearances/%s.json" % id)
+		for variant in ["plain", "masked"]:
+			var r := ToonKit.resolve(app, variant == "masked")
+			var w: Dictionary = want[id][variant]
+			assert_eq(r.bones.size(), w.bones.size(), id)
+			for b: String in w.bones:
+				for f in ["pos", "rot", "scale"]:
+					var v: Array = w.bones[b][f]
+					assert_almost_eq((r.bones[b][f] as Vector3).distance_to(Vector3(v[0], v[1], v[2])), 0.0, 1e-4, "%s %s %s" % [id, b, f])
+			var got: Array = Array(r.visible)
+			got.sort()
+			var vis: Array = w.visible
+			vis.sort()
+			assert_eq(got, vis, "%s %s shows the same meshes" % [id, variant])
+			for mesh: String in w["keys"]:
+				for key: String in w["keys"][mesh]:
+					assert_almost_eq(float(r.keys[mesh][key]), float(w["keys"][mesh][key]), 1e-4, "%s %s" % [mesh, key])
+
+
+func test_mask_hides_the_face_and_keeps_the_saved_one() -> void:
+	var app := _json(DIR + "appearances/mix.json")
+	var plain := ToonKit.resolve(app)
+	var masked := ToonKit.resolve(app, true)
+	assert_eq(masked.appearance, plain.appearance, "the toggle never edits the appearance")
+	for mesh in ["eye_l", "pupil_r", "mouth", "acc__glasses", "acc__moustache", "headwear__parcel_cap"]:
+		assert_true(mesh in plain.visible, mesh)
+		assert_false(mesh in masked.visible, mesh)
+	for mesh in ["acc__badge", "acc__satchel", "torso__tall_bean", "head__wide"]:
+		assert_true(mesh in masked.visible, mesh)
+
+
+func test_hat_rim_clears_the_biggest_eyes() -> void:
+	var r := ToonKit.resolve({"options": {"head": "wide", "headwear": "parcel_cap"},
+		"sliders": {"head_size": 1.25, "head_width": 1.2, "eye_size": 0.12, "eye_bulge": 1.0, "eye_height": 0.5, "headwear_tilt": 1.0}})
+	assert_lt(r.derived.hat_tilt, 0.0, "the cap tips back instead of cutting through the eyes")
+	assert_between(r.derived.hat_raise, 0.0, 0.3)
+	var hair := ToonKit.resolve({"options": {"headwear": "beanie", "hair": "tuft"}})
+	assert_false("hair__tuft" in hair.visible, "no hair tuft through a hat")
+
+
+func test_mouth_fits_narrow_and_wide_faces() -> void:
+	var narrow := ToonKit.resolve({"options": {"head": "egg"}, "sliders": {"head_size": 0.75, "head_width": 0.85, "mouth_width": 1.6}})
+	var wide := ToonKit.resolve({"options": {"head": "wide"}, "sliders": {"head_size": 1.25, "head_width": 1.2, "mouth_width": 1.6}})
+	for r in [narrow, wide]:
+		var half: float = ToonKitSpec.DATA.base.mouth_hw * r.bones.mouth_id.scale.x
+		assert_lt(half, r.derived.head_r.x * 0.82, "the mouth stays inside the face's width")
+	assert_lt(narrow.bones.mouth_id.scale.x, wide.bones.mouth_id.scale.x)
