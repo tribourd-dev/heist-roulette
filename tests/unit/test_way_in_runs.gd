@@ -126,3 +126,24 @@ func test_goals_by_kind() -> void:
 		var want := "score" if w.kind == "loud" or w.id == "inside" else "quiet"
 		assert_eq(goal, want, "%s (%s) aims for %s" % [w.id, w.kind, want])
 	_free(lvl)
+
+
+func test_the_dock_carries_the_drill_in_and_forces_the_door_with_it() -> void:
+	# One trip (#385 review): no round trip to the van after a loud forced door.
+	var lvl := _build(0)
+	assert_eq(_kinds(_plan(lvl, "dock")), ["mask", "tool:drill", "walk", "gate:dock_door", "walk", "gate:vault", "drop", "haul", "leave"])
+	assert_eq(_kinds(_plan(lvl, "utility")), ["mask", "tool:bolt_cutters", "walk", "gate:utility_gate", "drop", "walk", "tool:thermal_charge",
+		"walk", "gate:vault_floor", "drop", "haul", "leave"])
+	_free(lvl)
+
+
+func test_the_mezzanine_clones_a_keycard_when_the_staff_door_is_there() -> void:
+	for layout_seed in [0, 1, 2, 3, 4]:
+		var lvl := _build(layout_seed)
+		var k := _kinds(_plan(lvl, "mezzanine"))
+		if lvl.obstacles.has("exec_door"):
+			assert_eq(k, ["mask", "tool:keycard_cloner", "clone", "walk", "gate:exec_door", "drop", "walk", "tool:drill", "walk", "gate:vault", "drop", "haul", "leave"],
+				"seed %d: the barista's card for the staff door, then the drill" % layout_seed)
+		else:
+			assert_eq(k, ["mask", "tool:drill", "walk", "gate:vault", "drop", "haul", "leave"], "seed %d: no staff door" % layout_seed)
+		_free(lvl)

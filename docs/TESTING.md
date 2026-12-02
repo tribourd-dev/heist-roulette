@@ -60,23 +60,28 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 - `lineup` (`tools/playtest.sh lineup`): the host and two stand-in bots, a bot the saboteur; the heist ends, the Lineup opens before the reveal, a real click on the saboteur's name, the reveal shows the ballot and "caught", and the payout the right-guess line (#376). Three instances: `--host --start-heist-in=8 --dev-end-heist-after=6 --saboteur=1 --dev-lineup-vote=none --log` and two `--join --dev-lineup-vote=1 --log` clients: every log's reveal has the same verdict.
 - **Across layouts** (#380): `PLAYTEST_SEEDS="0 1 2 3 4" tools/playtest.sh NAME` runs NAME on each layout seed (reports `NAME@SEED.json`) and prints `RATE NAME: k/n layouts passed`. Seeds run one batch after another (one game per scenario at a time). So far `bank_stealth` checks its real goal (quiet through the office door): a run that misses it fails even if every step worked. It passes on 4 of seeds 0–4 (#384). The on-foot runs per way in (below) check theirs too.
 - **On foot through every way in** (#385, `scripts/dev/way_in_runs.gd`): `way_in_<id>` plays a whole bank heist solo through one way in (`inside`, `roof`, `vent`, `cafe`, `dock`, `utility`, `mezzanine`, the ways `approaches()` lists).
-  - **How it plays:** real input, no teleports, from the van to the loot and back. A pure planner (`test_way_in_runs.gd`) turns the way's path and gates into steps for one carry slot: fetch a tool, walk to the gate, open it, drop the tool, back for the next one, then haul.
-  - **Fair play:** it masks as late as it can. On quiet ways it waits for the guards to clear each masked stretch (reading their positions, which a player can't). On loud ways it runs.
-  - **Goals:** loud ways and the inside job must escape with the score; quiet and social ways must reach the van with loot and no alarm.
-  - **`way_in_<id>_calm`** plays the same with guards, cameras and customers on hold and one bag home: the way's mechanics end to end (every gate with real input, the loot, the van).
+  - **How it plays:** real input, no teleports, from the van to the loot and back. A pure planner (`test_way_in_runs.gd`) turns the way's path and gates into steps for one carry slot: fetch a tool, walk to the gate, open it, drop the tool, back for the next one. A bare-hands gate takes the next tool along. Then it hauls.
+  - **What the bot doesn't do:** it's a naive bot.
+    - It masks as late as it can.
+    - On quiet ways it waits up to a minute for the **guards** to clear each masked stretch, reading their positions, which a player can't. It ignores cameras and customers, and walks on when the minute is up.
+    - On loud ways it runs.
+    - It never uses the panel, a takedown, ties or the crowd.
+  - **Goals:** the game's own win, escaped with the haul (`haul_ok()`: the score line secured, or the job done). Quiet and social ways must also raise no alarm.
+  - **`way_in_<id>_calm`:** the same with guards, cameras and customers on hold, and one bag home. It checks the way's mechanics end to end: every gate with real input, the loot, the van.
   - Not in `check.sh` (a few minutes each). Run them with `PLAYTEST_SEEDS="0 1 2 3 4" tools/playtest.sh way_in_inside way_in_roof …`.
+  - The runs repeat by layout, so seeds 0–4 are fewer distinct trials than 5.
 
-  | Way in | Calm (mechanics) | Live, solo (goal) | Where the live run breaks (seeds 0–4) |
+  | Way in | Calm (mechanics) | Live, naive solo bot (a win) | Where it's caught (seeds 0–4) |
   |---|---|---|---|
-  | inside (teller) | 5/5 | 0/5 | Grabbing her raises the alarm (by design); a guard nabs you on the way to the vault |
-  | roof | 5/5 | 0/5 | At the vault door with the drill: the vault guard and CamVault |
-  | vent | 5/5 | 0/5 | Out of the duct into the office: the office guard |
-  | cafe | 5/5 | 0/5 | Masked through the public cafe: a customer reports you |
-  | dock | 5/5 | 0/5 | Forcing the dock door: CamAlley and CamVault, then the vault guard |
-  | utility | 5/5 | 0/5 | The yard cameras, then guards after the charge's bang |
-  | mezzanine | 5/5 | 0/5 | Masked in the cafe for the barista's keycard: witnesses |
+  | inside (teller) | 5/5 | 0/5 | Leading her to the vault: grabbing her raises the alarm (by design) and a guard nabs you before she opens it |
+  | roof | 5/5 | 0/5 | At the vault door with the drill: the vault guard and CamVault. It would also have to carry the bag home through the public hall (no climbing back up) |
+  | vent | 5/5 | 0/5 | Out of the duct into the office: the office guard. And the office's loot is two $1,000 drawers, short of the score line: a win needs the vault or the job too |
+  | cafe | 5/5 | 0/5 | Masked through the public cafe (the drill needs a mask): a customer reports you. Same office loot as the vent |
+  | dock | 5/5 | 0/5 | At the vault door with the drill: CamAlley and CamVault, then the vault guard |
+  | utility | 5/5 | 0/5 | Hauling the bag out: the yard cameras, then guards after the charge's bang |
+  | mezzanine | 5/5 | 0/5 | Seeds 0, 1, 4 (no staff door): witnessed on the hall stairs and the mezzanine. Seeds 2, 3: masked in the cafe cloning the barista's keycard |
 
-  The calm runs show every way in works. The live ones show that a lone player wins through none of them: the crew tactics (cameras off at the panel, a lookout, a takedown, someone holding the crowd) aren't in a solo bot. See #393.
+  The calm runs show every way in works. The live runs show a naive solo bot wins through none. That doesn't show a skilled player can't (`bank_stealth` gets through the office door quietly on 4 of 5 layouts). See #393.
 - `punch` (`tools/playtest.sh punch`; screenshots need a window): the bank, masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out: a bonk, "[Bonk]", stars), at a guard (knocked out, guards nearby come to look) (#332). Shots `punch_punch_bonk`, `punch_punch_stars`. `tools/toon_contact_sheet.gd` renders every cartoon-body pose side by side.
 - `temperament_tells` (`tools/playtest.sh temperament_tells`, layout 2: one customer of each temperament; screenshots need a window): casing unmasked, the four customers stand in a row in the bank hall (NPC chats paused) and idle for 8 s: each shows only its own poses, the nervous one glances about, the nosy one turns to watch the player, calm and bold don't turn (#276). Screenshot `temperament_tells_tells_100` (left to right: calm, nervous, bold, nosy).
 - `holdup_lines` (`tools/playtest.sh holdup_lines`; screenshots need a window): the bank with guards and cameras paused; the pistol from the van, aimed with RMB (zoom, sights, slower walk), "Hands up!" said with F, "Count to a hundred" by its number key, "Walk with me" picked with the wheel (the customer follows), "Nobody move" on another customer's crowd; then the taser aimed and fired with LMB. Screenshots: `holdup_lines_pistol_hip`, `_pistol_aimed_lines`, `_hands_up_answer`, `_walk_with_me`, `_crowd_freeze`, `_taser_aimed`, `_taser_fired`. Guard reactions, "Everybody on the floor" by temperament and every validation rule are in `test_holdup_lines.gd`.

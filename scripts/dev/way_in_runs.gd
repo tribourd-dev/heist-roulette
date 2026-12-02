@@ -53,9 +53,18 @@ static func plan(way: Dictionary, gate_points: Dictionary) -> Array:
 	var gates: Array = way.gates.duplicate()
 	gates.sort_custom(func(a: String, b: String) -> bool:
 		return stand_index(path, gate_points.get(a, Vector3.ZERO)) < stand_index(path, gate_points.get(b, Vector3.ZERO)))
-	for g: String in gates:
+	var carrying := ""
+	for gi in gates.size():
+		var g: String = gates[gi]
 		var s := stand_index(path, gate_points.get(g, Vector3.ZERO))
 		var tool: String = "teller" if way.id == "inside" and g == "vault" else GATE_TOOLS.get(g, "")
+		# A bare-hands gate before a tool's gate: take that tool along from the
+		# van (forcing a door works with it in hand), not a trip back for it.
+		if tool == "" and at == 0 and carrying == "" and gi + 1 < gates.size():
+			var next_tool: String = GATE_TOOLS.get(gates[gi + 1], "")
+			if next_tool not in ["", "keycard_cloner"] and not (way.id == "inside"):
+				steps.append({"do": "tool", "tool": next_tool})
+				carrying = next_tool
 		if tool == "teller":
 			# Grab her in the hall (path point 1) and walk her to the vault door.
 			if at != 1:
@@ -63,11 +72,12 @@ static func plan(way: Dictionary, gate_points: Dictionary) -> Array:
 			steps.append({"do": "gate", "gate": g, "tool": tool, "stand": 1, "to": s})
 			at = s
 			continue
-		if tool != "":
+		if tool != "" and carrying != tool:
 			if at != 0:
 				steps.append({"do": "walk", "from": at, "to": 0})
 				at = 0
 			steps.append({"do": "tool", "tool": tool})
+			carrying = tool
 			if tool == "keycard_cloner":
 				steps.append({"do": "clone"})
 		if at != s:
@@ -76,6 +86,7 @@ static func plan(way: Dictionary, gate_points: Dictionary) -> Array:
 		steps.append({"do": "gate", "gate": g, "tool": tool, "stand": s})
 		if tool != "":
 			steps.append({"do": "drop"})
+			carrying = ""
 	var drops := path.any(func(p) -> bool: return ApproachCheck.is_drop(p))
 	steps.append({"do": "haul", "from": at, "goal": "score" if way.kind == "loud" or way.id == "inside" else "quiet",
 		"home": "inside" if drops else "back"})
@@ -147,17 +158,22 @@ static func run(r: ScenarioRunner, id: String, calm := false) -> void:
 			alarm_at_leave = h.is_alarm()
 		ok = await _step(r, way, s)
 		if not ok:
+			if _caught(r):
+				r.note("caught during %s (not a stuck route)" % _label(s))
 			break
 	r.get_tree().physics_frame.disconnect(watch)
 	var escaped: bool = h.state == HeistScript.State.ESCAPED
 	r.note("cash $%d of a $%d score line; alarm at %.1f s; %s" % [h.cash, h.score_line(), seen.alarm, HeistScript.State.keys()[h.state]])
 	var goal: String = steps[-2].goal
+	# The game's own verdict (game.gd): escaped with the haul (the score line
+	# secured, or the job done).
+	var won: bool = escaped and h.haul_ok()
 	if goal == "one":
 		r.check("the way in works end to end, guards on hold (%s)" % id, true, ok and escaped and h.cash > 0)
 	elif goal == "quiet":
-		r.check("the goal: quiet until the van (%s)" % id, true, ok and escaped and h.cash > 0 and not alarm_at_leave and seen.alarm < 0.0)
+		r.check("the goal: a win with no alarm (%s)" % id, true, ok and won and not alarm_at_leave and seen.alarm < 0.0)
 	else:
-		r.check("the goal: escaped with the score (%s)" % id, true, ok and escaped and h.cash >= h.score_line())
+		r.check("the goal: a win, escaped with the score (%s)" % id, true, ok and won)
 
 
 static func _label(s: Dictionary) -> String:
@@ -230,13 +246,15 @@ static func walk_path(r: ScenarioRunner, path: Array, from: int, to: int, sprint
 		var prev := i
 		i += step
 		var me := r.player()
-		if me == null:
+		if me == null or _caught(r):
 			return false
 		# A crawl leg: either end of it is a crouch point (into, along or out of a duct).
-		var want_crouch := ApproachCheck.is_crouch(path[i]) or (step < 0 and ApproachCheck.is_crouch(path[prev]))
+		var want_crouch := ApproachCheck.is_crouch(path[i]) or ApproachCheck.is_crouch(path[prev])
 		if want_crouch != (me.get("crouching") == true):
 			await r.tap("crouch")
 		if not await r.walk_to(_pt(r, path[i]), [], 0.45, 25.0, sprint and not want_crouch):
+			if _caught(r):
+				return false
 			r.note("stuck walking to path point %d %s at %s" % [i, _pt(r, path[i]), r.player().global_position if r.player() else Vector3.ZERO])
 			return false
 	var me2 := r.player()
@@ -448,7 +466,7 @@ static func _haul(r: ScenarioRunner, way: Dictionary, s: Dictionary) -> bool:
 		await r.wait_for(func() -> bool: return h.cash > cash0, 3.0)
 		r.check("secured %s at the van" % bag.name, true, h.cash > cash0)
 		trips += 1
-		if s.goal != "score" or h.cash >= h.score_line():
+		if s.goal == "one" or h.haul_ok():
 			break
 		await r.walk_to(_pt(r, STREET), [], 0.5, 6.0)
 		on_way = trip_way
@@ -461,7 +479,7 @@ static func _haul(r: ScenarioRunner, way: Dictionary, s: Dictionary) -> bool:
 static func _best_bag(r: ScenarioRunner, near: Vector3):
 	var best = null
 	for b in r.heist().get_bags():
-		if b.secured or b.carried_by != 0 or b.get("bonus") == true or b.get("job") == true:
+		if b.secured or b.carried_by != 0 or b.get("bonus") == true or b.has_meta("bonus") or b.get("job") == true:
 			continue
 		if b.global_position.distance_to(near) > 7.0 or absf(b.global_position.y - near.y) > 2.0:
 			continue
