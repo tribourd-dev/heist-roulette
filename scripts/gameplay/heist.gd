@@ -258,6 +258,8 @@ func is_staging() -> bool:
 
 ## True while players may walk around: staging at the van, or a running heist.
 func can_move() -> bool:
+	if _ride != null and _ride.revealing():
+		return false  # the arrival's shot (#400): a second's stillness, then the cut lands where you stood
 	return state == State.STAGING or is_active()
 
 
@@ -893,6 +895,17 @@ func join_spot(index: int) -> Dictionary:
 					taken = true
 			if not taken:
 				return {"pos": sp, "yaw": Ride.yaw_from(sp)}
+		# Every spot crowded: the one farthest from everyone.
+		var best := Ride.spawn_point(index)
+		var best_gap := -1.0
+		for sp: Vector3 in Ride.SPAWNS:
+			var gap := INF
+			for p in get_players():
+				gap = minf(gap, _flat_dist((p as Node3D).global_position, sp))
+			if gap > best_gap:
+				best_gap = gap
+				best = sp
+		return {"pos": best, "yaw": Ride.yaw_from(best)}
 	return {"pos": spawn_point(index), "yaw": spawn_facing(index)}
 
 

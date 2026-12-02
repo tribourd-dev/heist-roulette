@@ -44,6 +44,9 @@ func _build(id := "bank") -> Node:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
 	for c in h.get_civilians():
 		c.process_mode = Node.PROCESS_MODE_DISABLED
+	# Physics only: no navmesh edge-merge chatter (CI's Linux warned on it, #398).
+	for nav: NavigationRegion3D in h.level.find_children("*", "NavigationRegion3D", true, false):
+		nav.enabled = false
 	return h
 
 
@@ -396,6 +399,65 @@ func test_a_joiner_takes_a_free_spot_in_the_cargo() -> void:
 	assert_ne(at.pos, Ride.spawn_point(2), "not on top of player 3")
 	assert_ne(at.pos, Ride.spawn_point(0), "nor on player 1")
 	assert_almost_eq(at.yaw, Ride.yaw_from(at.pos), 0.001, "facing out of the back")
+
+
+## QA pass 2: the reveal hands the view back to the player's own camera, holds
+## them still for it, and a reset mid-reveal never leaves its camera current.
+func test_the_reveal_cuts_back_to_the_eyes() -> void:
+	var h := _build()
+	var ride: Ride = h.get_ride()
+	ride.set_process(false)
+	ride.reveal_headless = true
+	var p := _player(h, 1, Ride.spawn_point(0))
+	var head := Node3D.new()
+	head.name = "Head"
+	p.add_child(head)
+	var eyes := Camera3D.new()
+	eyes.name = "Camera3D"
+	head.add_child(eyes)
+	eyes.make_current()
+	ride.depart()
+	_ride_for(ride, Ride.BRAKE_TIME + Ride.FADE_OUT + 0.05)
+	assert_true(ride.revealing(), "the reveal is up")
+	assert_false(eyes.current, "on the establishing shot")
+	assert_false(h.can_move(), "holding still for it")
+	_ride_for(ride, Ride.REVEAL_TIME)
+	assert_false(ride.revealing())
+	assert_true(eyes.current, "cut back to the player's eyes")
+	assert_true(h.can_move())
+	# Play again in the middle of it: straight back to the eyes.
+	h.restart_heist()
+	_ride_for(ride, 0.1)
+	ride.depart()
+	_ride_for(ride, Ride.BRAKE_TIME + Ride.FADE_OUT + 0.3)
+	assert_true(ride.revealing())
+	h.reset_state()
+	assert_false(ride.revealing())
+	assert_true(eyes.current, "a reset mid-reveal gives the view back")
+
+
+func test_on_the_ride_the_brief_shows_facing_the_bulkhead() -> void:
+	assert_true(Ride.faces_bulkhead(Vector3(0, 0, 1)), "facing the boards")
+	assert_false(Ride.faces_bulkhead(Vector3(0, 0, -1)), "looking out of the back")
+	assert_false(Ride.faces_bulkhead(Vector3(1, 0, 0)), "at the side wall")
+	var turned := Vector3(1, 0, 1.0).normalized()  # 45 degrees off the bulkhead
+	assert_true(Ride.faces_bulkhead(turned, true), "once up, a little turn keeps it")
+	assert_false(Ride.faces_bulkhead(Vector3(1, 0, 0.3).normalized(), true), "a bigger turn hides it")
+
+
+func test_a_crowded_cargo_still_gives_the_roomiest_spot() -> void:
+	var h := _build()
+	for i in 4:
+		_player(h, 10 + i, Ride.spawn_point(i) + Vector3(0.1, 0, 0))
+	var at: Dictionary = h.join_spot(4)
+	assert_true(Ride.in_cargo(at.pos))
+	assert_true(at.pos in Ride.SPAWNS)
+
+
+func test_no_dusk_behind_the_menu() -> void:
+	var h := _build()
+	assert_true(h.riding(), "the heist node rides offline")
+	assert_false(Network.is_online(), "but the menu has no session, so Lighting leaves the day as it is")
 
 
 ## The hired-help signs sit on a board in the cargo and their text fits it

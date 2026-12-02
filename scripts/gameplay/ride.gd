@@ -141,6 +141,8 @@ var _arrived_for := 0.0  # seconds arrived while the state still says STAGING
 ## session that ended, or Play again, in the middle of it).
 const ARRIVAL_LATCH := 3.0
 var _reveal: Camera3D
+## Tests: run the reveal headless too (it needs a window otherwise).
+var reveal_headless := false
 var _reveal_t := -1.0  # seconds into the arrival's reveal (-1: none)
 var _rng := RandomNumberGenerator.new()
 
@@ -170,6 +172,16 @@ static func spawn_point(index: int) -> Vector3:
 
 static func spawn_yaw(index: int) -> float:
 	return yaw_from(spawn_point(index))
+
+
+## Riding, the full brief shows while you face the bulkhead (where it hangs):
+## your view's flat direction points that way (+Z). `was`: it showed last frame,
+## so a little more turn is needed to hide it (no flicker).
+static func faces_bulkhead(forward: Vector3, was := false) -> bool:
+	var flat := Vector2(forward.x, forward.z)
+	if flat.length() < 0.01:
+		return was
+	return flat.normalized().y > (0.35 if was else 0.5)
 
 
 ## The strip's slide after `delta` seconds at `speed`: wraps every SEGMENT.
@@ -630,8 +642,11 @@ func reset() -> void:
 	if _reveal_t >= 0.0:
 		_reveal_t = -1.0
 		var eyes := _my_camera() if heist != null else null
-		if eyes != null and _reveal != null and _reveal.current:
-			eyes.make_current()
+		if _reveal != null and _reveal.current:
+			if eyes != null:
+				eyes.make_current()
+			else:
+				_reveal.current = false
 	_update_fade()
 	if heist != null:
 		_apply_mode(false)
@@ -701,7 +716,7 @@ func _my_camera() -> Camera3D:
 ## Every peer, at the black: the fade comes up on the target from over the van.
 func _start_reveal() -> void:
 	var eyes := _my_camera()
-	if eyes == null or not eyes.current or DisplayServer.get_name() == "headless":
+	if eyes == null or not eyes.current or (DisplayServer.get_name() == "headless" and not reveal_headless):
 		return
 	if _reveal == null:
 		_reveal = Camera3D.new()
@@ -727,6 +742,7 @@ func _step_reveal(delta: float) -> void:
 	var eyes := _my_camera()
 	if eyes == null or not _reveal.current:
 		_reveal_t = -1.0
+		_reveal.current = false  # no body to cut to: let the viewport pick (spectator, overview)
 		return
 	var motion: float = clampf(float(Settings.get_value("camera_motion")), 0.0, 1.0)
 	_reveal.global_transform = reveal_shot(_reveal_t, motion)

@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 	var nights = _heist.get_nights() if _heist.has_method("get_nights") else null
 	if nights != null:
 		p = nights.light_params(p)  # a power cut (bank nights)
-	if _heist.has_method("riding") and _heist.riding():
+	if _heist.has_method("riding") and _heist.riding() and Network.is_online():
 		p = Ride.dusk(p)  # the ride to the job (#400): dusk, and fog down the street
 	apply(p)
 

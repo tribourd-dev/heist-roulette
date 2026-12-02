@@ -162,7 +162,8 @@ port=$((port + 1))  # its own port, whatever an earlier section left behind
 run "$out/f_host.log" --host "${LVL[@]}" --start-heist-in=3 --saboteur=none --net-delay=150 --dev-punch-after=1 --quit-after=17 &
 host_pid=$!
 sleep 1.5
-run "$out/f_client.log" --join --start-at=-3,2.0 --net-delay=150 --quit-after=15
+# The host spawns in the moving van's cargo (#400): the client stands a step in front of it.
+run "$out/f_client.log" --join --start-at=-0.65,11.1 --net-delay=150 --quit-after=15
 wait "$host_pid"
 pc="$(client_id "$out/f_client.log")"
 if [[ -n "$pc" ]] && grep -q "\[punch\] 1 punched player:$pc: stagger" "$out/f_host.log"; then
