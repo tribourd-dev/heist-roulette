@@ -14,7 +14,7 @@ if [ ${#presets[@]} -eq 0 ]; then
 	presets=("Windows" "Linux" "Windows Demo" "Linux Demo")
 fi
 # The Windows full game ships the offline AI for talking to NPCs (#383) beside
-# its .exe, pruned to what runs: llama-server and whisper-cli with the DLLs they
+# its .exe, pruned to what runs: llama-server, whisper-server and whisper-cli with the DLLs they
 # import plus the ggml backends ggml loads at run time (ggml-cpu-*, ggml-vulkan),
 # the two models and the licences. Without local_ai/ (CI) the game still runs:
 # scripted NPC answers and subtitles. The demo and Linux builds never get it.
@@ -34,12 +34,14 @@ copy_local_ai() {
 	done
 	cp "$src/bin/llama-vulkan/ggml-vulkan.dll" "$dest/bin/llama-vulkan/" || return 1
 	mkdir -p "$dest/bin/whisper"
-	for f in whisper-cli.exe whisper.dll ggml.dll ggml-base.dll; do
+	for f in whisper-cli.exe whisper-server.exe whisper.dll ggml.dll ggml-base.dll; do
 		cp "$src/bin/whisper/$f" "$dest/bin/whisper/" || return 1
 	done
 	cp "$src/bin/whisper"/ggml-cpu-*.dll "$dest/bin/whisper/"
 	mkdir -p "$dest/models" "$dest/licenses"
 	cp "$src/models/Qwen3-4B-Q4_K_M.gguf" "$src/models/ggml-base.en.bin" "$dest/models/" || return 1
+	# tiny.en: the default speech model when present (twice as fast, #383); base.en stays as the fallback.
+	[ -f "$src/models/ggml-tiny.en.bin" ] && cp "$src/models/ggml-tiny.en.bin" "$dest/models/"
 	cp "$REPO_ROOT"/third_party/licenses/* "$dest/licenses/"
 	cp "$REPO_ROOT/THIRD_PARTY_NOTICES.md" "$dest/licenses/"
 	echo "   local_ai: $(du -sh "$dest" | cut -f1) beside the exe"
