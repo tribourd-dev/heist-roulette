@@ -33,8 +33,9 @@ const TIP_POLICE_CUT := 15.0
 const TIP_FLOOR := 5.0
 ## How long the "tip came in" banner and the warm receiver last.
 const TIP_NEWS_TIME := 8.0
-## The van's hood: the front of the van (Level's van box is centred at z 10, 5 m long).
-const HOOD_POS := Vector3(0, 1.0, 12.75)
+## The van's hood: the front of the dispatch van (DispatchVan: its bumper is 7.95 m
+## past the open back).
+const HOOD_POS := Vector3(0, 1.0, DispatchVan.REAR_Z + 8.1)
 const HOOD_SIZE := Vector3(2.2, 1.2, 0.4)
 const RANGE := 3.5
 
@@ -244,7 +245,8 @@ func _physics_process(delta: float) -> void:
 
 func _near_hood(pos: Vector3) -> bool:
 	var hood: Vector3 = _hood.global_position if _hood.is_inside_tree() else HOOD_POS
-	return Vector2(pos.x - hood.x, pos.z - hood.z).length() <= RANGE + 1.0
+	# In front of the van: not through the cab from the cargo behind it (#395).
+	return Vector2(pos.x - hood.x, pos.z - hood.z).length() <= RANGE + 1.0 and pos.z > hood.z - 0.6
 
 
 func _sender() -> int:

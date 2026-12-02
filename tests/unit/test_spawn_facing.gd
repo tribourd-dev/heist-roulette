@@ -10,9 +10,10 @@ const GameScript := preload("res://scripts/gameplay/game.gd")
 const PLAYER_R := 0.4
 const PLAYER_H := 1.8
 const GAP := 0.4
-const VAN_CENTRE := Vector3(0, 0, 10)
-## The tool rack's middle (heist.gd rack_rect(): two rows, x -3.7..-2.3, z 5.1..8.6).
-const RACK_MID := Vector3(-3.0, 0, 6.85)
+## The dispatch van's middle (#395: DispatchVan.world_footprint(), z 7.33..15.41).
+const VAN_CENTRE := Vector3(0, 0, 11.37)
+## The tool rack's middle (heist.gd rack_rect(): in the van, x -1.98..-1.52, z 7.88..13.27).
+const RACK_MID := Vector3(-1.75, 0, 10.575)
 
 
 func _build(id: String, layout_seed: int) -> Node:
@@ -49,6 +50,9 @@ func test_rack_mid_matches_the_rack() -> void:
 	var r: Rect2 = HeistScript.rack_rect()
 	assert_almost_eq(RACK_MID.x, r.get_center().x, 0.01)
 	assert_almost_eq(RACK_MID.z, r.get_center().y, 0.01)
+	var v: Rect2 = DispatchVan.world_footprint()
+	assert_almost_eq(VAN_CENTRE.x, v.get_center().x, 0.01)
+	assert_almost_eq(VAN_CENTRE.z, v.get_center().y, 0.01)
 
 
 func test_spawns_clear_of_the_rack() -> void:

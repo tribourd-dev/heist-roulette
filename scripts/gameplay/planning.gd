@@ -18,8 +18,9 @@ const HIRES := {
 }
 const ORDER: Array[String] = ["inside_man", "phone_tap", "cleaner"]
 const TOGGLE_TIME := 0.5
-const SIGN_X := 1.3
-const SIGN_Z := 10.0
+## On the dispatch van's right wall, inside, facing the cargo (#395).
+const SIGN_X := 1.93
+const SIGN_Z := 9.4
 const SIGN_TOP := 1.75
 const SIGN_STEP := 0.55
 
@@ -40,8 +41,8 @@ func _ready() -> void:
 	_header.font_size = 30
 	_header.outline_size = 8
 	_header.modulate = Color(1, 0.85, 0.3)
-	_header.position = Vector3(SIGN_X + 0.04, SIGN_TOP + 0.45, SIGN_Z)
-	_header.rotation.y = deg_to_rad(90)
+	_header.position = Vector3(SIGN_X - 0.04, SIGN_TOP + 0.45, SIGN_Z)
+	_header.rotation.y = deg_to_rad(-90)
 	add_child(_header)
 	for i in ORDER.size():
 		_add_sign(ORDER[i], Vector3(SIGN_X, SIGN_TOP - SIGN_STEP * i, SIGN_Z))
@@ -170,8 +171,8 @@ func _add_sign(id: String, pos: Vector3) -> void:
 	var label := Label3D.new()
 	label.font_size = 24
 	label.outline_size = 8
-	label.position = pos + Vector3(0.04, 0, 0)
-	label.rotation.y = deg_to_rad(90)  # readable from the east side
+	label.position = pos + Vector3(-0.04, 0, 0)
+	label.rotation.y = deg_to_rad(-90)  # readable from inside the van
 	add_child(label)
 	_labels[id] = label
 

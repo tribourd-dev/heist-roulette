@@ -1462,7 +1462,7 @@ msgstr ""
 msgid "Field training complete! Leave from the pause menu, or play again."
 msgstr ""
 
-msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the van's east side. Hire the inside man (hold {interact})."
+msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact})."
 msgstr ""
 
 msgid "Find the phone on a hostage."
@@ -1996,13 +1996,13 @@ msgstr ""
 msgid "Hold {interact} on the van to start the heist"
 msgstr ""
 
-msgid "Hold {interact} on the van's back doors once you're in the green zone."
+msgid "Hold {interact} on the van's open back once you're in the green zone."
 msgstr ""
 
-msgid "Hold {interact} on the van's back doors to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
+msgid "Hold {interact} on the van's open back to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
-msgid "Hold {interact} on the van's back doors."
+msgid "Hold {interact} on the van's open back."
 msgstr ""
 
 #, c-format
@@ -3043,6 +3043,9 @@ msgstr ""
 msgid "Pier"
 msgstr ""
 
+msgid "Pigeon jade"
+msgstr ""
+
 #, c-format
 msgid "Pin %d/%d — press {interact} when the needle is in the gold"
 msgstr "Pino %d/%d — aperte {interact} quando a agulha estiver no dourado"
@@ -3796,7 +3799,7 @@ msgstr "Tire algo das mãos de um colega."
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
 msgstr ""
 
-msgid "Take the pistol from the van's rack. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
+msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
 msgstr ""
 
 msgid "Take the security tapes"
@@ -4219,7 +4222,7 @@ msgstr ""
 msgid "The panel is on the office's back wall."
 msgstr "O painel fica na parede do fundo do escritório."
 
-msgid "The pistol hangs on the rack by the van. Aim at the guard within 8 m and hold {takedown}."
+msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}."
 msgstr ""
 
 msgid "The pit boss hit the panic button!"
@@ -4314,7 +4317,7 @@ msgstr "O assalto de treino, sozinho com colegas bots (cerca de 10 minutos)"
 msgid "The turnstile wants my card. Every single time. Like it's never met me."
 msgstr ""
 
-msgid "The van is out front. Hold {interact} on its back doors."
+msgid "The van is out front. Hold {interact} on its open back."
 msgstr ""
 
 msgid "The van is right behind you."
@@ -4760,7 +4763,7 @@ msgstr "Esperando o anfitrião começar o assalto"
 msgid "Walk back out through the roller door, then hold {mask}."
 msgstr ""
 
-msgid "Walk round the van to its right side: three signs. Each hire costs a share of the take."
+msgid "Walk into the van by its open back: three signs on the left-hand wall. Each hire costs a share of the take."
 msgstr ""
 
 msgid "Walk with me."

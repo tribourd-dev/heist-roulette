@@ -476,7 +476,7 @@ func _dev_heist_run() -> void:
 		if s[0] != "":
 			for t in _heist.get_tools():
 				if t.tool_id == s[0]:
-					me.global_position = Vector3(t.global_position.x - 1.0, 0.1, t.global_position.z)
+					me.global_position = Vector3(_heist.rack_aisle_x(), 0.1, t.global_position.z)  # in the van (#395)
 					await get_tree().physics_frame
 					_heist.request_interact("item:" + t.name)
 		me.global_position = s[2]

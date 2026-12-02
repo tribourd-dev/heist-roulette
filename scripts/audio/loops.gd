@@ -152,13 +152,13 @@ func _scan(heist: Node) -> Array:
 var _van: Node3D
 
 
-## A node at the van (made once): the heist's van zone centre.
+## A node at the van (made once): its engine, under the cab (#395).
 func _van_anchor() -> Node3D:
 	if _van == null or not is_instance_valid(_van):
 		_van = Node3D.new()
 		_van.name = "VanIdleAnchor"
 		add_child(_van)
-	_van.global_position = HeistScript.VAN_ZONE.get_center()
+	_van.global_position = Vector3(0, 1.0, DispatchVan.REAR_Z + 7.0)
 	return _van
 
 

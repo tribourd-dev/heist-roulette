@@ -462,3 +462,18 @@ Source: **owner-supplied, made with ChatGPT, 2026-12-02**. The owner holds the r
 - **`deco_clock.jpg` and `deco_sun_grille.jpg` are edited from the owner's originals** (`clock.jpg`, `sun_grille.jpg` in the pack): they carried the initials "FNB" (First National Bank). A script filled one rectangle in each with that picture's own flat background colour (clock: x 215-300, y 165-205, `#103f39`; sun grille: x 170-310, y 760-812, `#0a2e2c`; every edge pixel of each rectangle was that colour, so the fill is seamless) and re-saved them as JPG (quality 93). Nothing else in them changed. The other 18 pictures and all 12 surface files are byte-for-byte as supplied.
 
 **Baked English text** (not translatable): the waymark plaques (badge names and their captions, e.g. "IRON OX / MOTOR BAY"), `deco_entrance` ("GRAND HALL / PUBLIC ENTRANCE"), `deco_tellers` ("TELLERS / DEPOSITS / WITHDRAWALS") and `deco_clock` ("EST. 1928"). They are decoration: nothing in play depends on reading them, and the badges (key, envelope, ox...) carry the meaning. The text that matters for play stays translatable `Label3D`: the frieze's name, the storeys' floor signs ("B1  CASH SERVICES"...) and "BULLION RESERVE". Wanted later: text-free versions of the waymarks (badge only) with the names as `Label3D` (`docs/KNOWN_ISSUES.md`).
+| ~~`prop_van_brief_backing`~~ | Retired by the dispatch van (#395): the brief hangs on its bulkhead, which backs it | — | — |
+
+## The Pigeon Parcel dispatch van (#395; owner-supplied textures on code-built boxes)
+
+Owner-supplied, made with ChatGPT, 2026-12-02. The pack's five images are in `assets/textures/shared/` (renamed from the pack's `assets/dispatch/` to pass `tools/check_assets.sh`), drawn on quads by `scripts/levels/dispatch_van.gd`; the van's body is code-built boxes (the pack's dimensions). The pack's copy of the Grand Bank textures was not taken from it (that work has its own branch).
+
+| File | Where | Size (px) | Baked text (English, can't be translated) |
+|---|---|---|---|
+| `dispatch_van_livery.jpg` | Both sides of the van, 5.62 × 1.75 m | 1440 × 448 | "PIGEON PARCEL", "DISPATCH COMPANY", "LOCAL DELIVERY / FLEET 07" |
+| `dispatch_van_header.jpg` | The bulkhead, over the brief and job boards | 960 × 170 | "DISPATCH", "FIELD OPERATIONS / UNIT 07" |
+| `dispatch_van_rack.jpg` | Over the pegboard | 960 × 170 | "EQUIPMENT", "ISSUE WALL / RETURN AFTER SHIFT" |
+| `dispatch_van_radio.jpg` | Over the crew radio (host: start the job) | 960 × 170 | "CREW RADIO", "HOLD TO DISPATCH" |
+| `dispatch_van_toolboard.jpg` | The pegboard on the cargo's west wall, 5.39 × 1.95 m | 1400 × 560 | The 13 tool names, one under each slot, in `VAN_TOOLS` order (rack and board must change together: `test_tool_rack.gd`) |
+
+Play-relevant text stays translatable: every tool's name and prompt, the brief, the job and tier boards, the radio's "Start heist" prompt are `Label3D`/HUD text through `tr()`. The baked words are decoration that repeats them (K28 in `KNOWN_ISSUES.md`). Still wanted: a van model (`big_dispatch_van`, ≤ 5,000 tris, the same 4.3 × 8.1 × 3.05 m footprint, open rear, the livery as a texture), a horn and an idle sound of its own (`loops.gd` plays `van_idle` at the green zone today), and text-free versions of the boards for translated builds.

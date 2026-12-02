@@ -10,7 +10,7 @@ const HOST := 1  # the test runner is the host (offline peer)
 const A := 101
 const B := 202
 const IN_ZONE := Vector3(0, 0.1, 5.5)
-const AT_HOOD := Vector3(0, 0.1, 13.5)
+const AT_HOOD := Vector3(0, 0.1, 16.3)  # in front of the dispatch van's bumper (#395)
 
 
 class FakeRoles extends Node:

@@ -200,8 +200,9 @@ func test_cart_takes_six_bars_and_secures_them_in_the_van() -> void:
 	assert_true(cart.get_interaction("hand_truck", _id()).get("info_only", false), "the cart is full")
 	bars[6].carried_by = 0
 	# Wheel it into the green zone (the walk there is the dev run's): the lot is secured.
-	cart.global_position = Vector3(0, 0, 9.5)
-	me.global_position = Vector3(0, 0, 9)
+	# On the pavement short of it (z 9 was inside the old van; the dispatch van's cargo counts, #395).
+	cart.global_position = Vector3(0, 0, 3.0)
+	me.global_position = Vector3(0, 0, 2.5)
 	cart.grab(_id())
 	cart._physics_process(0.016)
 	assert_eq(cart.cargo.size(), BullionCart.CAPACITY, "outside the zone: still on the cart")

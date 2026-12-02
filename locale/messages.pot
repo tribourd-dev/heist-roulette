@@ -1924,7 +1924,7 @@ msgid "Field training complete! Leave from the pause menu, or play again."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the van's east side. Hire the inside man (hold {interact})."
+msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact})."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2636,15 +2636,15 @@ msgid "Hold {interact} on the van to start the heist"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Hold {interact} on the van's back doors once you're in the green zone."
+msgid "Hold {interact} on the van's open back once you're in the green zone."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Hold {interact} on the van's back doors to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
+msgid "Hold {interact} on the van's open back to start the heist. {move} to move, {sprint} to sprint, {jump} to jump."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Hold {interact} on the van's back doors."
+msgid "Hold {interact} on the van's open back."
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -4027,6 +4027,10 @@ msgstr ""
 msgid "Pier"
 msgstr ""
 
+#: scripts/gameplay/unlocks.gd
+msgid "Pigeon jade"
+msgstr ""
+
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Pin %d/%d — press {interact} when the needle is in the gold"
@@ -5033,7 +5037,7 @@ msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the of
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Take the pistol from the van's rack. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
+msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
 msgstr ""
 
 #: scripts/gameplay/obstacles/tape_recorder.gd
@@ -5593,7 +5597,7 @@ msgid "The panel is on the office's back wall."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "The pistol hangs on the rack by the van. Aim at the guard within 8 m and hold {takedown}."
+msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}."
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -5719,7 +5723,7 @@ msgid "The turnstile wants my card. Every single time. Like it's never met me."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "The van is out front. Hold {interact} on its back doors."
+msgid "The van is out front. Hold {interact} on its open back."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -6315,7 +6319,7 @@ msgid "Walk back out through the roller door, then hold {mask}."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Walk round the van to its right side: three signs. Each hire costs a share of the take."
+msgid "Walk into the van by its open back: three signs on the left-hand wall. Each hire costs a share of the take."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
