@@ -103,6 +103,7 @@ func build_target() -> void:
 	GBOutdoors.build(self)
 	GBWaysIn.build(self)
 	GBSilhouette.build(self)
+	GBLandmarks.build(self)
 	var before := get_child_count()
 	GBLayers.build(self)
 	GBLoot.build(self)
@@ -372,6 +373,7 @@ const THINK_HZ := 10.0
 func _batch_visuals() -> void:
 	var m := mirrored
 	Arch.batch_static(self, VIS_CELL, true, func(box: AABB) -> Array: return GBDistricts.batch_group(box, m))
+	apply_surface_finishes()  # the owner's texture pack (GBSurfaces): re-skins the batches in place
 	for c in get_children():
 		if c is GeometryInstance3D and c.has_meta("vis") and not GBDistricts.outdoor(c.get_meta("vis")):
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # indoors: under the roof's shadow
@@ -409,3 +411,8 @@ func _mirror_box(box: AABB) -> AABB:
 	if mirrored:
 		box.position.x = -(box.position.x + box.size.x)
 	return box
+
+
+## The owner's texture pack on the batched shell (GBSurfaces; visual only).
+func apply_surface_finishes() -> void:
+	GBSurfaces.apply(self)

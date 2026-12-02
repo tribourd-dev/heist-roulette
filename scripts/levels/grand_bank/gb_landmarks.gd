@@ -1,0 +1,276 @@
+class_name GBLandmarks
+extends RefCounted
+## The Grand Bank's landmarks and wayfinding (the owner's decoration pack,
+## 2026-12-02; docs/ASSET_MANIFEST.md): art-deco plaques and signs on the walls,
+## a marble medallion in the hall and paving at the steps, the portico's frieze
+## with the bank's name, brass and jade trim, a chandelier under the bridge, the
+## storeys' floor signs and a few warm lights. First-time crews learn the
+## building by its landmarks ("meet at the Iron Ox").
+## Visual only: nothing here has a collider, so no route or rule notices. Every
+## position is unmirrored and goes through Level._m(); plaques (textured quads)
+## are merged into one mesh per picture and storey, with no shadow, tagged with
+## their storey for GBStoreyCull. Player-facing words are Label3D translation keys.
+
+const DECO := "res://assets/textures/grand_bank/deco_%s.jpg"
+const BRASS := Color(0.69, 0.47, 0.20)
+const STONE := Color(0.83, 0.78, 0.67)
+const DARK := Color(0.10, 0.17, 0.17)
+## The frieze's lettering: the pack's gold on its jade.
+const GOLD := Color("#ffdf94")
+const JADE := Color("#19463f")
+
+## The bank's name on the frieze (the key the small bank's sign uses too, so it
+## is translated already; shown in capitals).
+const FRIEZE_TEXT := "The Prosperous & Unassailable Bank"
+const RESERVE_TEXT := "BULLION RESERVE"
+## The storeys' signs by the stairs, -2 (B2) to 3 (the roof); 0 has none.
+const B2_TEXT := "B2  BULLION"
+const B1_TEXT := "B1  CASH SERVICES"
+const G_TEXT := "G  GRAND HALL"
+const F1_TEXT := "01  TRADING"
+const F2_TEXT := "02  EXECUTIVE"
+const ROOF_TEXT := "R  ROOF"
+const LEVELS: Array[String] = [B2_TEXT, B1_TEXT, G_TEXT, F1_TEXT, F2_TEXT, ROOF_TEXT]
+
+## The frieze's jade panel (unmirrored centre and size; its face is at z + size.z / 2).
+const FRIEZE_AT := Vector3(0, 7.35, 3.56)
+const FRIEZE_SIZE := Vector3(16.65, 1.39, 0.48)
+## The lettering's box (m): the panel's upper band, clear of the column capitals
+## (they rise to 7.4 m, into the panel's lower half), centred at FRIEZE_TEXT_Y.
+const FRIEZE_TEXT_W := 15.4
+const FRIEZE_TEXT_H := 0.44
+const FRIEZE_TEXT_Y := 7.74
+
+## The wall plaques: [picture, x, y, z, yaw in degrees] (2.92 x 0.85 m), one per
+## district entrance or landmark room, named after its badge.
+const WAYMARKS := [
+	["gold_clock", 4, 2.8, 0.17, 0], ["blue_key", 20, 2.99, 0.17, 0],
+	["air_mail", -28.17, 3, -30, -90], ["soup_bell", -19.5, 3, -48.17, 180], ["green_umbrella", 28.17, 3, -18, 90],
+	["iron_ox", 22.17, 3, -37.25, 90], ["parcel_crane", 16.6, 3, -48.17, 180], ["red_ladder", 28.17, 6.6, -19.6, 90],
+	["paint_pail", -28.17, 3.1, -37, -90], ["weathercock", -20.17, 9.6, -26, -90],
+]
+const LIGHT := Color("#ffe0a8")
+## The warm lights (unmirrored): the chandelier, the teller wall (two), the portico.
+const LIGHTS: Array[Vector3] = [Vector3(0, 4.5, -11), Vector3(-4, 2.8, -20.9), Vector3(4, 2.8, -20.9), Vector3(0, 3.05, 1.5)]
+
+
+static func build(lvl: Level) -> void:
+	var quads := {}
+	_deco(lvl, quads)
+	_frieze(lvl)
+	# The bullion vestibule gets a dark surround and contrasting panel edges.
+	for x in [-1.48, 1.48]:
+		lvl._visual_box(lvl, Vector3(x, -6.15, -23.81), Vector3(0.28, 2.48, 0.18), DARK)
+		lvl._visual_box(lvl, Vector3(x, -6.15, -23.68), Vector3(0.045, 2.46, 0.07), BRASS)
+	lvl._visual_box(lvl, Vector3(0, -4.88, -23.81), Vector3(3.22, 0.24, 0.18), DARK)
+	add_sign(lvl, RESERVE_TEXT, Vector3(0, -4.57, -23.72), 0.011, BRASS)
+	for k: int in range(-2, 4):
+		if k == 0:
+			continue
+		var at: Vector3 = GrandBankRooms.STOREY_POINTS[k]
+		add_sign(lvl, LEVELS[k + 2], at + Vector3(0, 2.28, -1.8), 0.007, STONE, true)
+	_emit_quads(lvl, quads)
+	for pos in LIGHTS:
+		var light := OmniLight3D.new()
+		light.name = "LandmarkLight"
+		light.position = lvl._m(pos)
+		light.light_color = LIGHT
+		light.light_energy = 1.65
+		light.omni_range = 9
+		light.set_meta("tour_light", true)
+		lvl.add_child(light, true)
+
+
+## A Label3D sign (a translation key) at unmirrored `at`, facing the street (+z).
+static func add_sign(lvl: Level, text: String, at: Vector3, scale: float, tint: Color, billboard := false) -> Label3D:
+	var label := Label3D.new()
+	label.name = "LandmarkSign"
+	label.position = lvl._m(at)
+	label.text = text
+	label.pixel_size = scale
+	label.font_size = 54
+	label.outline_size = 8
+	label.outline_modulate = DARK
+	label.modulate = tint
+	if billboard:
+		label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	lvl.add_child(label, true)
+	return label
+
+
+## Queues a textured quad of picture `art` (DECO) at unmirrored `pos`, facing +z
+## turned by `yaw` (or lying face up with `floor_panel`), into `quads`.
+static func plaque(lvl: Level, quads: Dictionary, art: String, pos: Vector3, size: Vector2, yaw := 0.0, floor_panel := false) -> void:
+	var b := Basis(Vector3.UP, -yaw if lvl.mirrored else yaw)
+	if floor_panel:
+		b = b * Basis(Vector3.RIGHT, -PI / 2)
+	var at := lvl._m(pos)
+	var key := "%s|%d" % [art, GBStoreyCull.storey_of(pos.y)]
+	if not quads.has(key):
+		quads[key] = {"art": art, "k": GBStoreyCull.storey_of(pos.y), "v": PackedVector3Array(), "uv": PackedVector2Array()}
+	var q: Dictionary = quads[key]
+	var v: PackedVector3Array = q.v
+	var uv: PackedVector2Array = q.uv
+	var hx := b.x * size.x / 2.0
+	var hy := b.y * size.y / 2.0
+	# Two triangles, clockwise seen from the front (Godot's front faces).
+	var corners := [at - hx + hy, at + hx + hy, at + hx - hy, at - hx - hy]
+	var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	for i in [0, 1, 2, 0, 2, 3]:
+		v.append(corners[i])
+		uv.append(uvs[i])
+	q.v = v
+	q.uv = uv
+
+
+## One mesh per picture and storey (a draw call each), no shadows, culled by storey.
+static func _emit_quads(lvl: Level, quads: Dictionary) -> void:
+	var mats := {}
+	for key: String in quads:
+		var q: Dictionary = quads[key]
+		var art: String = q.art
+		if not mats.has(art):
+			var mat := StandardMaterial3D.new()
+			mat.resource_name = "Deco_" + art
+			mat.albedo_texture = load(DECO % art)
+			mat.roughness = 0.52
+			mats[art] = mat
+		var v: PackedVector3Array = q.v
+		var n := PackedVector3Array()
+		var t := PackedFloat32Array()
+		for i in range(0, v.size(), 3):
+			var normal := (v[i + 2] - v[i]).cross(v[i + 1] - v[i]).normalized()
+			var tangent := (v[i + 1] - v[i]).normalized()
+			for _j in 3:
+				n.append(normal)
+				t.append_array([tangent.x, tangent.y, tangent.z, 1.0])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = v
+		arrays[Mesh.ARRAY_NORMAL] = n
+		arrays[Mesh.ARRAY_TANGENT] = t
+		arrays[Mesh.ARRAY_TEX_UV] = q.uv
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, mats[art])
+		var mi := MeshInstance3D.new()
+		mi.name = "Deco_" + art
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.set_meta("storey", int(q.k))
+		mi.set_meta("deco", art)
+		lvl.add_child(mi, true)
+
+
+## The portico's frieze: a jade panel with the bank's name in the pack's gold
+## (a Label3D by design, owner 2026-12-02), under the treasurer's roundel.
+static func _frieze(lvl: Level) -> void:
+	var parts := {}
+	Arch.part(lvl, parts, Arch.mat(JADE, 0.48)).box(FRIEZE_AT, FRIEZE_SIZE)
+	Arch.emit(lvl, "FriezePanel", parts)
+	var face := FRIEZE_AT.z + FRIEZE_SIZE.z / 2.0
+	var label := add_sign(lvl, FRIEZE_TEXT, Vector3(0, FRIEZE_TEXT_Y, face + 0.02), 0.01, GOLD)
+	label.name = "FriezeName"
+	label.uppercase = true
+	label.font_size = 128
+	label.outline_size = 0
+	label.double_sided = false
+	label.shaded = true
+	var font := FontVariation.new()
+	font.base_font = ThemeDB.fallback_font
+	font.variation_embolden = 0.55
+	font.spacing_glyph = 10
+	label.font = font
+	label.pixel_size = frieze_pixel_size(font, TranslationServer.translate(FRIEZE_TEXT).to_upper(), label.font_size)
+
+
+## The pixel size that fits `text` into the frieze's lettering box. Pure.
+static func frieze_pixel_size(font: Font, text: String, font_size: int) -> float:
+	var px := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var cap := font.get_ascent(font_size) * 0.72  # capitals only: no descenders
+	return minf(FRIEZE_TEXT_W / maxf(px.x, 1.0), FRIEZE_TEXT_H / maxf(cap, 1.0))
+
+
+## The cafe's sign (the Copper Penny), hung off the round corner on a brass bar
+## like a pub sign: double-sided, so the curve's facets never clip it.
+const CAFE_WALL := Vector3(-20.17, 3.35, 0.01)
+## Out from the round corner at the cafe's sign (unit, unmirrored).
+const CAFE_OUT := Vector3(-0.309, 0, 0.951)
+
+
+static func _hanging_sign(lvl: Level, quads: Dictionary, jade: Arch.Buf, brass: Arch.Buf) -> void:
+	var yaw := atan2(CAFE_OUT.z, -CAFE_OUT.x)  # the board's faces look along the wall
+	var b := Basis(Vector3.UP, yaw)
+	var centre := CAFE_WALL + CAFE_OUT * 0.83
+	jade.box(centre, Vector3(1.5, 0.48, 0.06), b)
+	brass.box(CAFE_WALL + CAFE_OUT * 0.8 + Vector3(0, 0.29, 0), Vector3(1.6, 0.05, 0.05), b)
+	for k in [0.3, 1.36]:
+		brass.box(CAFE_WALL + CAFE_OUT * k + Vector3(0, 0.27, 0), Vector3(0.03, 0.04, 0.03), b)
+	for side in [1.0, -1.0]:
+		plaque(lvl, quads, "copper_penny", centre + b.z * 0.035 * side, Vector2(1.44, 0.42), yaw if side > 0 else yaw + PI)
+
+
+static func _deco(lvl: Level, quads: Dictionary) -> void:
+	var parts := {}
+	var brass := Arch.part(lvl, parts, Arch.mat(Color("#d4a454"), 0.4, 0.17))
+	var jade := Arch.part(lvl, parts, Arch.mat(JADE, 0.48))
+	var stone := Arch.part(lvl, parts, Arch.mat(Color("#dbccb1"), 0.8))
+	var lamp := Arch.part(lvl, parts, Arch.mat(Color("#ffdc95"), 0.35, 0, 1.25))
+	plaque(lvl, quads, "rotunda_marble", Vector3(0, 0.041, -10), Vector2(23.6, 19.8), 0, true)
+	plaque(lvl, quads, "paving", Vector3(0, 0.025, 4.0), Vector2(31, 7.9), 0, true)
+	# The portico's bands above and below the frieze (FRIEZE_AT).
+	for y in [6.61, 8.09, 10.77]:
+		stone.box(Vector3(0, y, 3.54), Vector3(17.1, 0.16, 0.85))
+		brass.box(Vector3(0, y + 0.09, 3.83), Vector3(17.18, 0.065, 0.4))
+	for x in [-7.6, -2.4, 2.4, 7.6]:
+		for y in [0.08, 0.56, 5.98, 6.29, 6.52]:
+			brass.cylinder(Vector3(x, y, 3.55), 0.40, 0.40, 0.10, 12)
+		for i in 12:
+			var a := TAU * i / 12.0
+			var at := Vector3(x + cos(a) * 0.34, 0.64, 3.55 + sin(a) * 0.34)
+			jade.cylinder(at, 0.038, 0.038, 5.32, 6)
+	for x in [-5.0, 5.0]:
+		plaque(lvl, quads, "sun_grille", Vector3(x, 5.25, 3.275), Vector2(1.72, 2.55))
+		plaque(lvl, quads, "sun_grille", Vector3(x, 9.35, 3.255), Vector2(1.58, 2.28))
+	plaque(lvl, quads, "treasurer", Vector3(0, 9.38, 3.19), Vector2(2.4, 2.4))
+	for side in [-1, 1]:
+		for i in 4:
+			brass.box(Vector3(side * (1.25 + (2.6 - i * 0.37) / 2), 9.75 - i * 0.20, 3.24), Vector3(2.6 - i * 0.37, 0.09, 0.12))
+	for x in [-3.5, 3.5]:
+		plaque(lvl, quads, "sun_grille", Vector3(x, 1.66, 0.17), Vector2(1.35, 2.68))
+	for x in [-10.2, 10.2, 14.0]:
+		plaque(lvl, quads, "sun_grille", Vector3(x, 2.82, 0.19), Vector2(2.08, 3.45))
+	plaque(lvl, quads, "entrance", Vector3(0, 2.98, 0.17), Vector2(4.0, 0.96))
+	# Inset panels and edge lighting on the counter's face and the teller wall.
+	for x in [-7.8, -5.2, -2.6, 0, 2.6, 5.2, 7.8]:
+		plaque(lvl, quads, "millwork", Vector3(x, 0.50, -19.738), Vector2(2.57, 0.88))
+	jade.box(Vector3(0, 0.93, -19.74), Vector3(19.65, 0.095, 0.055))
+	brass.box(Vector3(0, 0.98, -19.74), Vector3(19.65, 0.034, 0.06))
+	plaque(lvl, quads, "clock", Vector3(0, 2.1, -23.83), Vector2(2.92, 2.92))
+	for side in [-1, 1]:
+		plaque(lvl, quads, "tellers", Vector3(side * 4.7, 2.12, -23.83), Vector2(4.5, 1.72))
+		for x in [1.64, 7.45, 8.0]:
+			lamp.box(Vector3(side * x, 2.05, -23.80), Vector3(0.095, 2.55, 0.10))
+		for z in [-2.4, -10.8, -18.7]:
+			plaque(lvl, quads, "sun_grille", Vector3(side * 11.83, 1.82, z), Vector2(1.92, 2.95), -side * PI / 2)
+		for z in [-6.0, -16.0]:
+			plaque(lvl, quads, "copper_penny" if side < 0 else "blue_key", Vector3(side * 11.83, 2.99, z), Vector2(3.12, 0.91), -side * PI / 2)
+	# The chandelier hangs from the underside of the executive bridge, clear of the balcony drops.
+	for ring in [[4.85, 0.58], [5.19, 1.0], [5.57, 1.42]]:
+		var y: float = ring[0]
+		var r: float = ring[1]
+		lamp.cylinder(Vector3(0, y, -11), r * 0.83, r, 0.32, 12, true, true)
+		brass.cylinder(Vector3(0, y + 0.27, -11), r + 0.035, r + 0.035, 0.085, 12, true, true)
+		for i in 12:
+			var a := TAU * i / 12
+			brass.cylinder(Vector3(cos(a) * r * 0.94, y, -11 + sin(a) * r * 0.94), 0.03, 0.03, 0.35, 6)
+	brass.cylinder(Vector3(0, 5.9, -11), 0.06, 0.06, 1.49, 8)
+	for row: Array in WAYMARKS:
+		plaque(lvl, quads, row[0], Vector3(row[1], row[2], row[3]), Vector2(2.92, 0.85), deg_to_rad(row[4]))
+	_hanging_sign(lvl, quads, jade, brass)
+	# The old tunnel's sign: a board standing on the subway kiosk's canopy (GBOutdoors._kiosk,
+	# top at 2.9 m), read from the street and from the bank's front alike.
+	jade.box(Vector3(-21, 3.375, 4.95), Vector3(3.06, 0.95, 0.08))
+	plaque(lvl, quads, "last_train", Vector3(-21, 3.375, 5.005), Vector2(2.92, 0.85))
+	plaque(lvl, quads, "last_train", Vector3(-21, 3.375, 4.895), Vector2(2.92, 0.85), PI)
+	Arch.emit(lvl, "DecoStonework", parts)

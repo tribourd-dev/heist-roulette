@@ -569,6 +569,14 @@ msgstr ""
 msgid "...I've been doing ten."
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_landmarks.gd
+msgid "01  TRADING"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_landmarks.gd
+msgid "02  EXECUTIVE"
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "A camera got %s's face on tape."
@@ -831,6 +839,14 @@ msgstr ""
 msgid "Audio"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_landmarks.gd
+msgid "B1  CASH SERVICES"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_landmarks.gd
+msgid "B2  BULLION"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "BASEMENT — a chained loading bay and the strongroom"
 msgstr ""
@@ -861,6 +877,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "BULLION CART"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_landmarks.gd
+msgid "BULLION RESERVE"
 msgstr ""
 
 #: scripts/ui/busted_stamp.gd
@@ -2046,6 +2066,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Fullscreen"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_landmarks.gd
+msgid "G  GRAND HALL"
 msgstr ""
 
 #: scripts/gameplay/hand_truck.gd
@@ -4205,6 +4229,10 @@ msgstr ""
 msgid "Quiet night."
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_landmarks.gd
+msgid "R  ROOF"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "RANK UP → %d!"
@@ -5183,6 +5211,7 @@ msgid "The Negotiator"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+#: scripts/levels/grand_bank/gb_landmarks.gd
 msgid "The Prosperous & Unassailable Bank"
 msgstr ""
 
