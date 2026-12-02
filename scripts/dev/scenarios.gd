@@ -37,6 +37,21 @@ const DEFS := {
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
+	# On foot through each way into the bank (#385, way_in_runs.gd): van to loot and back, real input, the goal checked.
+	"way_in_inside": {"timeout": 600.0, "about": "Bank on foot, the inside job: grab the teller, walk her to the vault, haul bags home until the score line, leave (goal: a win, escaped with the score)"},  # i18n-ignore
+	"way_in_roof": {"timeout": 600.0, "about": "Bank on foot, the roof: glass cutter to the skylight, back for the drill, drop in, drill the vault, bags home through the hall, leave (goal: a win with no alarm)"},  # i18n-ignore
+	"way_in_vent": {"timeout": 600.0, "about": "Bank on foot, the janitor's vent: unscrew both grates, crawl into the office, the drawers home the same way, leave (goal: a win with no alarm)"},  # i18n-ignore
+	"way_in_cafe": {"timeout": 600.0, "about": "Bank on foot, through the cafe: drill the stockroom wall into the office, the drawers home the same way, leave (goal: a win with no alarm)"},  # i18n-ignore
+	"way_in_dock": {"timeout": 600.0, "about": "Bank on foot, the loading dock: take the drill, force the dock door with it in hand, drill the vault, haul bags home until the score line, leave (goal: a win)"},  # i18n-ignore
+	"way_in_utility": {"timeout": 600.0, "about": "Bank on foot, the utility steps: bolt cutters on the shed gate, back for the thermal charge, blow the vault floor, haul bags home until the score line, leave (goal: a win, escaped with the score)"},  # i18n-ignore
+	"way_in_mezzanine": {"timeout": 600.0, "about": "Bank on foot, the mezzanine: clone the barista's keycard, the staff door (when the layout has it), back for the drill, the vault, bags home, leave (goal: a win with no alarm)"},  # i18n-ignore
+	"way_in_inside_calm": {"timeout": 420.0, "about": "Bank on foot, the inside job, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
+	"way_in_roof_calm": {"timeout": 420.0, "about": "Bank on foot, the roof, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
+	"way_in_vent_calm": {"timeout": 420.0, "about": "Bank on foot, the janitor's vent, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
+	"way_in_cafe_calm": {"timeout": 420.0, "about": "Bank on foot, through the cafe, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
+	"way_in_dock_calm": {"timeout": 420.0, "about": "Bank on foot, the loading dock, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
+	"way_in_utility_calm": {"timeout": 420.0, "about": "Bank on foot, the utility steps, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
+	"way_in_mezzanine_calm": {"timeout": 420.0, "about": "Bank on foot, the mezzanine, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
 }
 
 
@@ -89,6 +104,34 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _bank_grab(r)
 		"random_input":
 			await _random_input(r)
+		"way_in_inside":
+			await _way_in(r, n)
+		"way_in_inside_calm":
+			await _way_in(r, n)
+		"way_in_roof":
+			await _way_in(r, n)
+		"way_in_roof_calm":
+			await _way_in(r, n)
+		"way_in_vent":
+			await _way_in(r, n)
+		"way_in_vent_calm":
+			await _way_in(r, n)
+		"way_in_cafe":
+			await _way_in(r, n)
+		"way_in_cafe_calm":
+			await _way_in(r, n)
+		"way_in_dock":
+			await _way_in(r, n)
+		"way_in_dock_calm":
+			await _way_in(r, n)
+		"way_in_utility":
+			await _way_in(r, n)
+		"way_in_utility_calm":
+			await _way_in(r, n)
+		"way_in_mezzanine":
+			await _way_in(r, n)
+		"way_in_mezzanine_calm":
+			await _way_in(r, n)
 		"bonk":
 			await _bonk(r)
 		"guard_catch":
@@ -352,6 +395,11 @@ static func wait_clear(r: ScenarioRunner, points: Array, max_s: float, spot_dist
 
 
 # --- Scenarios -------------------------------------------------------------------
+
+## A way-in run (#385): way_in_<id>, or way_in_<id>_calm with the guards on hold.
+static func _way_in(r: ScenarioRunner, n: String) -> void:
+	await WayInRuns.run(r, n.trim_prefix("way_in_").trim_suffix("_calm"), n.ends_with("_calm"))
+
 
 static func _new_game(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
