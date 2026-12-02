@@ -455,6 +455,12 @@ msgstr ""
 msgid "...I've been doing ten."
 msgstr ""
 
+msgid "01  TRADING"
+msgstr ""
+
+msgid "02  EXECUTIVE"
+msgstr ""
+
 #, c-format
 msgid "A camera got %s's face on tape."
 msgstr ""
@@ -647,6 +653,12 @@ msgstr "Cinza blindado"
 msgid "Audio"
 msgstr "Áudio"
 
+msgid "B1  CASH SERVICES"
+msgstr ""
+
+msgid "B2  BULLION"
+msgstr ""
+
 msgid "BASEMENT — a chained loading bay and the strongroom"
 msgstr ""
 
@@ -669,6 +681,9 @@ msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
 msgid "BULLION CART"
+msgstr ""
+
+msgid "BULLION RESERVE"
 msgstr ""
 
 msgid "BUSTED!"
@@ -1554,6 +1569,9 @@ msgstr ""
 
 msgid "Fullscreen"
 msgstr "Tela cheia"
+
+msgid "G  GRAND HALL"
+msgstr ""
 
 msgid "G lets go. It won't take stairs"
 msgstr ""
@@ -3176,6 +3194,9 @@ msgid "Quiet job: nobody heard a thing"
 msgstr ""
 
 msgid "Quiet night."
+msgstr ""
+
+msgid "R  ROOF"
 msgstr ""
 
 #, c-format

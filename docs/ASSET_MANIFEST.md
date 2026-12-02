@@ -397,7 +397,7 @@ The massing that makes the Grand Bank "not a box" (spec `docs/superpowers/specs/
 | `arch_great_drum`, `arch_great_dome`, `arch_lantern_great` | Over the rotunda (`GBSilhouette._great_dome`) | Drum r 9.2–10.4 m, 11.1–13.6 m, a door on the west side; dome r 10.4 m × 5 m; lantern r 1.6 m × 2 m | Eight round windows in the drum; the dome is seen from inside (the drum ledge) too: coffers |
 | `arch_pavilion_drum`, `arch_pavilion_dome`, `arch_lantern_small` | Over the portico (`_pavilion`) | Drum r 2.2 m × 1.2 m; dome 2 m; lantern 1 m | The street's landmark from the van |
 | `arch_column_giant` | Every column (`GBSilhouette.columns()`: 4 colonnade, 4 portico, 13 engaged) | r 0.35 m (engaged 0.3 m), 7.4 m | One mesh, instanced; a classical order, plinth to capital |
-| `arch_entablature_curved`, `arch_frieze_pavilion` | On the colonnade; over the portico (`_columns`, `_pavilion`) | 0.9 × 0.5 m section; 16.6 × 0.5 m | **The frieze carries the bank's fictional name ("The Prosperous & Unassailable Bank", stage 3): lettering needed**, no real bank's branding |
+| `arch_entablature_curved`, `arch_frieze_pavilion` | On the colonnade; over the portico (`_columns`, `_pavilion`) | 0.9 × 0.5 m section; 16.6 × 0.5 m | The portico's name frieze is done: a jade panel with the name as a gold `Label3D`, **by design (owner, 2026-12-02)**; see the texture pack below. No real bank's branding |
 | `arch_blind_arch_panel`, `arch_cornice` | The screen wall (`_screen_wall`): 3 on the south front, 3 on the east, the cornice at 7.4 m round the fronts and the curve | 2.4 × 4.6 m panel with a round head; 0.4 × 0.4 m cornice | Recessed look; rustication on the thick walls |
 | `arch_vault_lead`, `arch_saucer_dome` | The walkable humps: the Long Room, the boardroom, the lounge (`_barrel`, `_saucer`) | 5.6 × 8 m (rise 0.75); 8 × 10 m (rise 1); r 4 m (rise 1) | Lead roofing with standing seams; keep the surface on the colliders (players walk on them) |
 | `arch_lantern_glass` | Every skylight's cap (`_lantern_caps`: three on the terraces, two on the vaults' crowns) | 2.4 × 2.4 m, 0.7 m pyramid on 2.8 m posts | Glazing bars |
@@ -418,10 +418,47 @@ The population reuses the cartoon bodies (`ToonNpc`: guard, staff, civilian, pol
 
 | Asset | Where (code) | Size | Notes |
 |---|---|---|---|
-| `lettering_bank_name` | The frieze over the portico (`GBExtras._frieze`) | about 3 × 0.45 m, two lines | **"THE PROSPEROUS & UNASSAILABLE BANK"**, fictional (renamed in stage 3: no real bank's name). Bronze letters, a Label3D today |
+| `lettering_bank_name` | The frieze over the portico (`GBLandmarks._frieze`; `GBExtras._frieze` stands down when it exists) | the jade panel, 15.4 × 0.44 m lettering | **"THE PROSPEROUS & UNASSAILABLE BANK"**, fictional. **Done: gold `Label3D` on jade, by design (owner, 2026-12-02)**: no lettering asset wanted (see the texture pack below) |
 | `prop_armoured_truck`, `prop_pallet_stack` | The Bullion Yard (`GBExtras._yard`) | 2.3 × 2.6 × 5.6 m truck; 1.2 m pallets | Solid cover: keep inside the boxes. The delivery night (stage 6) parks it in the bay |
 | `prop_pigeon` (×7), `sfx_pigeons_flap`, `sfx_pigeons_coo` | Pigeon Court (`GBPigeons`) | 0.3 m birds | Pecking idle, a take-off that swirls up 13 m over 3 s; the flap is the noise a running crew makes (12 m) |
 | `prop_cell_door_barred`, `sign_the_clink`, `sfx_cell_door_clang` | The Clink's door off the east corridor (`GrandBankLevel._build_clink`) | 1.8 m door | A comic jail: a bench, a "THE CLINK" sign; the clang when a prisoner arrives (event `clinked`, silent today) |
 | `prop_security_console`, `prop_tape_recorder` | The control room (`GBPopulation.build`) | 1.4 × 0.9 m panel; 1 × 1.2 m cabinet | The operator's monitors: a bank of screens |
 | `prop_pay_phone` | The ATM lobby | as the bank's | Reuses the bank's pay phone |
 | `prop_van_brief_backing` | The van's side behind the brief board (`heist.gd`, every map) | 5 × 1.6 m | A painted board; today a dark panel so the street doesn't see mirrored text |
+
+## Grand Bank texture and decoration pack (owner-supplied, made with ChatGPT, 2026-12-02)
+
+Source: **owner-supplied, made with ChatGPT, 2026-12-02**. The owner holds the rights and gave it to the project; no third-party licence. All files are in `assets/textures/grand_bank/` (Git LFS), renamed to the asset conventions (the pack had `assets/grand_bank/surfaces/` and `deco/`; deco pictures now start with `deco_`). Normal maps import with `compress/normal_map=1`.
+
+**Surfaces** (`GBSurfaces`, `gb_surfaces.gd`: box-projected UVs on the batched shell, picked by the shell's flat colour). Each is a 512 px JPG albedo plus a `_normal.png`:
+
+| File | Finish | Used on |
+|---|---|---|
+| `ashlar` | Cut-stone blocks, 3.2 m repeat | Every wall (`Level.C_WALL`), the screen wall's blind panels (`GBSilhouette.C_BLIND`) |
+| `travertine` | Polished stone, 2.6 m | The silhouette's stonework (`GBSilhouette.C_STONE`): drums, frieze band, pavilion |
+| `setts` | Granite setts, 2.4 m | The street, lanes and yard (`Level.C_GROUND`) |
+| `terrazzo` | Terrazzo tiles, 3.0 m, tinted by district | Every district floor (`GrandBankRooms.DISTRICT_COLOR`) |
+| `coffer` | Coffered panels, 2.4 m | Ceilings (`Level.C_CEILING`) |
+| `tread` | Checker-plate steel, 0.65 m | Steel stairs, railings and the cage (`Level.C_STEEL`) |
+| (tinted) `terrazzo` + `coffer_normal` | Patina, 2.0 m: the dome's green over the terrazzo's grain, a faint panel relief | The great dome and the pavilion dome (`GBSilhouette.C_DOME`) |
+| (tinted) `terrazzo` + `coffer_normal` | Lead, 1.6 m: the lead's grey, panels like standing seams | The walkable vault humps, the lantern caps (`GBSilhouette.C_LEAD`) |
+
+**Decoration** (`GBLandmarks`, `gb_landmarks.gd`: textured quads, one mesh per picture and storey):
+
+| File | Where |
+|---|---|
+| `deco_rotunda_marble` | The hall's floor medallion under the rotunda (the top-hatted bird) |
+| `deco_paving` | The paving band on the front steps |
+| `deco_treasurer` | The bird roundel over the portico, above the frieze |
+| `deco_sun_grille` | Sunburst panels: the portico, the vestibule, the hall's side walls |
+| `deco_entrance` | "Grand Hall / Public entrance" over the door |
+| `deco_millwork` | The teller counter's front panels |
+| `deco_clock` | The teller wall's clock |
+| `deco_tellers` | "Tellers" over the counter (two) |
+| `deco_copper_penny`, `deco_blue_key`, `deco_gold_clock`, `deco_air_mail`, `deco_soup_bell`, `deco_green_umbrella`, `deco_iron_ox`, `deco_parcel_crane`, `deco_red_ladder`, `deco_paint_pail`, `deco_weathercock`, `deco_last_train` | The district waymark plaques (badge name + what's there), one per district entrance or landmark (`GBLandmarks.WAYMARKS`) |
+
+**Changed or dropped on review (no real names in the game):**
+- `frieze.jpg` **is not committed**: it said "FIRST NATIONAL", a real bank's name. The frieze is now a jade panel with the bank's name, "The Prosperous & Unassailable Bank", as a gold `Label3D` (the pack's gold, `#ffdf94`) in the panel's upper band, clear of the column capitals. (Roundels either end were tried and dropped: the outer columns hid them.) **Label3D by design (owner, 2026-12-02)**: no new frieze image is wanted. The name is the translation key the small bank's sign already uses.
+- **`deco_clock.jpg` and `deco_sun_grille.jpg` are edited from the owner's originals** (`clock.jpg`, `sun_grille.jpg` in the pack): they carried the initials "FNB" (First National Bank). A script filled one rectangle in each with that picture's own flat background colour (clock: x 215-300, y 165-205, `#103f39`; sun grille: x 170-310, y 760-812, `#0a2e2c`; every edge pixel of each rectangle was that colour, so the fill is seamless) and re-saved them as JPG (quality 93). Nothing else in them changed. The other 18 pictures and all 12 surface files are byte-for-byte as supplied.
+
+**Baked English text** (not translatable): the waymark plaques (badge names and their captions, e.g. "IRON OX / MOTOR BAY"), `deco_entrance` ("GRAND HALL / PUBLIC ENTRANCE"), `deco_tellers` ("TELLERS / DEPOSITS / WITHDRAWALS") and `deco_clock` ("EST. 1928"). They are decoration: nothing in play depends on reading them, and the badges (key, envelope, ox...) carry the meaning. The text that matters for play stays translatable `Label3D`: the frieze's name, the storeys' floor signs ("B1  CASH SERVICES"...) and "BULLION RESERVE". Wanted later: text-free versions of the waymarks (badge only) with the names as `Label3D` (`docs/KNOWN_ISSUES.md`).
