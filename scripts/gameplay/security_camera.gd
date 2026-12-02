@@ -113,8 +113,12 @@ func _process(_delta: float) -> void:
 	var on: bool = heist != null and heist.cameras_on and not is_jammed()
 	_light.visible = on
 	var alert: bool = heist != null and (heist.is_alarm() or suspicion > 0.3 or warning > 0.0)
-	_light.light_color = Palette.danger(Palette.enabled()) if alert else Color(0.75, 0.85, 1.0)
-	_led_mat.albedo_color = (Color(1, 0.1, 0.1) if alert else Color(0.2, 1, 0.3)) if on else Color(0.1, 0.1, 0.1)
+	var light_c := Palette.danger(Palette.enabled()) if alert else Color(0.75, 0.85, 1.0)
+	if _light.light_color != light_c:
+		_light.light_color = light_c  # only on a change: fourteen cameras on the Grand Bank (#353)
+	var led_c := (Color(1, 0.1, 0.1) if alert else Color(0.2, 1, 0.3)) if on else Color(0.1, 0.1, 0.1)
+	if _led_mat.albedo_color != led_c:
+		_led_mat.albedo_color = led_c
 
 
 func _physics_process(delta: float) -> void:

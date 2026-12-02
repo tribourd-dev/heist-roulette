@@ -498,6 +498,20 @@ var _players_key := ""
 var _pass_left := 0.0
 var _since_pass := 0.0
 var _last_area := {}  # host: peer -> their last area that was on the plan
+## Host: areas a body keeps awake (whoever's near), and the players' positions.
+var body_set := {}
+var _player_points: Array[Vector3] = []
+## An NPC in sight of a player's area sleeps anyway past this far from every
+## player (m): further than anyone perceives (18 m) and than NPC bodies are drawn
+## (NPC_DRAW_RANGE), so nobody can tell; the street sees half the ground floor.
+const WAKE_RANGE := 32.0
+
+
+func _near_a_player(p: Vector3) -> bool:
+	for q in _player_points:
+		if q.distance_squared_to(p) <= WAKE_RANGE * WAKE_RANGE:
+			return true
+	return false
 ## Host: each sleeper's area at the last full pass (relevance reads it).
 var npc_area := {}
 
@@ -534,6 +548,11 @@ func step_host(players: Array, delta := FULL_PASS_EVERY) -> void:
 		for b: String in visible_for(a, k):
 			awake_set[b] = true
 		relevant[id] = relevant_from(a, k)
+	body_set = {}
+	_player_points.clear()
+	for p: Node3D in players:
+		if is_instance_valid(p):
+			_player_points.append(p.global_position)
 	# A body (out cold, tied, hands up) keeps its own district awake, so the
 	# guards there find it on their rounds, whether a player is near or not (QA).
 	if heist != null and heist.has_method("get_bodies") and not players.is_empty():
@@ -541,7 +560,7 @@ func step_host(players: Array, delta := FULL_PASS_EVERY) -> void:
 			if is_instance_valid(b) and b.get("off_duty") != true:
 				var ba := area_of(_to_level(b.global_position), mirrored)
 				for c: String in visible_from(ba):
-					awake_set[c] = true
+					body_set[c] = true
 	awake_count = 0
 	asleep_count = 0
 	for n in sleepers:
@@ -549,7 +568,8 @@ func step_host(players: Array, delta := FULL_PASS_EVERY) -> void:
 			continue
 		var a := area_of(_to_level(n.global_position), mirrored)
 		npc_area[n] = a
-		var sleep := a != "" and not awake_set.has(a) and not players.is_empty() and not all_awake
+		var seen := awake_set.has(a) and _near_a_player(n.global_position)
+		var sleep := a != "" and not seen and not body_set.has(a) and not players.is_empty() and not all_awake
 		n.set_sleeping(sleep)
 		if n.has_method("sleep_tick"):
 			n.sleep_tick(since)  # asleep, a guard walks his rail from here
