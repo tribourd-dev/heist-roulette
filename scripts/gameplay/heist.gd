@@ -998,7 +998,7 @@ func ways_in_count() -> int:
 
 
 ## Is a player at `pos` by the van, where the full brief shows? Its back (the
-## van zone), the tool rack and the brief board on its side. `was`: it showed
+## van zone) and its cargo, with the tool rack and the brief board. `was`: it showed
 ## last frame, so the zone is BRIEF_MARGIN bigger (stepping about on its edge
 ## doesn't flicker the panel and the banner).
 static func reads_brief(pos: Vector3, was := false) -> bool:
@@ -2054,8 +2054,8 @@ func _load_level(id: String) -> void:
 		_job_label.text += "\n" + tr("(the host picks the job here)")
 
 
-## What every target shares by the van: the tool rack with the van tools, and
-## the brief board above it. (The ground, van and green zone are in Level,
+## What every target shares in the van: the tool rack with the van tools, the
+## boards on its bulkhead, the crew radio. (The ground, van and green zone are in Level,
 ## because the navmesh needs them.)
 func _build_shared() -> void:
 	# Hostages (#55): grab/tie/drag civilians and the hostage-area bonus.
@@ -2187,32 +2187,32 @@ func _build_shared() -> void:
 	_brief_board.outline_size = 8
 	_brief_board.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_brief_board.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_brief_board.position = Vector3(0, 1.53, face)
+	_brief_board.position = Vector3(0, 1.7, face)
 	_brief_board.rotation.y = PI  # readable from the back of the van
 	_brief_board.double_sided = false  # backed by the bulkhead: never mirrored
 	add_child(_brief_board)
 
 	# The job board, top left of the bulkhead: the host picks the target.
-	_job_board = _board_area("JobBoard", "job_board", Vector3(-0.6, 1.75, face), Vector3(2.0, 0.4, 0.1))
+	_job_board = _board_area("JobBoard", "job_board", Vector3(-0.6, 1.78, face), Vector3(2.0, 0.5, 0.1))
 	_job_label = Label3D.new()
 	_job_label.name = "JobLabel"
 	_job_label.font_size = 36
 	_job_label.outline_size = 8
 	_job_label.pixel_size = 0.0025
 	_job_label.modulate = Color(1, 0.85, 0.3)
-	_job_label.position = _job_board.position + Vector3(0, 0, -0.01)
+	_job_label.position = _job_board.position + Vector3(0, 0.14, -0.01)  # its area is lower: within a floor of the street
 	_job_label.rotation.y = PI
 	add_child(_job_label)
 
 	# The tier sign, top right: the host picks the difficulty (#85).
-	_tier_sign = _board_area("TierSign", "tier_sign", Vector3(1.1, 1.75, face), Vector3(1.2, 0.4, 0.1))
+	_tier_sign = _board_area("TierSign", "tier_sign", Vector3(1.1, 1.78, face), Vector3(1.2, 0.5, 0.1))
 	_tier_label = Label3D.new()
 	_tier_label.name = "TierLabel"
 	_tier_label.font_size = 28
 	_tier_label.outline_size = 8
 	_tier_label.pixel_size = 0.0032
 	_tier_label.modulate = Color(0.6, 0.9, 1.0)
-	_tier_label.position = _tier_sign.position + Vector3(0, 0, -0.01)
+	_tier_label.position = _tier_sign.position + Vector3(0, 0.14, -0.01)
 	_tier_label.rotation.y = PI
 	add_child(_tier_label)
 
@@ -2269,7 +2269,7 @@ func _board_area(node_name: String, id: String, at: Vector3, size: Vector3) -> A
 
 ## The brief board's text area on the bulkhead (m): under the job board, down
 ## to knee height.
-const BRIEF_BOARD_SIZE := Vector2(3.3, 1.0)
+const BRIEF_BOARD_SIZE := Vector2(3.3, 1.15)
 ## The brief board's largest and smallest text (m a pixel).
 const BRIEF_PX := 0.0026
 const BRIEF_PX_MIN := 0.0014
@@ -2292,7 +2292,7 @@ static func brief_board_height(text: String, font_size: int, px: float, width: f
 	var lines := 0
 	for line in text.split("\n"):
 		lines += maxi(1, ceili(line.length() / float(per_line)))
-	return lines * font_size * 1.25 * px
+	return lines * font_size * 1.45 * px  # a line with its spacing and outline
 
 
 ## One solid box of the tool rack (the cabinet), with its mesh.

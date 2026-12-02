@@ -5037,7 +5037,7 @@ msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the of
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Take the pistol from the van's rack. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
+msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
 msgstr ""
 
 #: scripts/gameplay/obstacles/tape_recorder.gd
@@ -5597,7 +5597,7 @@ msgid "The panel is on the office's back wall."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "The pistol hangs on the rack by the van. Aim at the guard within 8 m and hold {takedown}."
+msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}."
 msgstr ""
 
 #: scripts/levels/casino_level.gd

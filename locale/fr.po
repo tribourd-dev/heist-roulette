@@ -3799,7 +3799,7 @@ msgstr "Prenez quelque chose des mains d'un équipier."
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
 msgstr ""
 
-msgid "Take the pistol from the van's rack. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
+msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
 msgstr ""
 
 msgid "Take the security tapes"
@@ -4222,7 +4222,7 @@ msgstr ""
 msgid "The panel is on the office's back wall."
 msgstr "Le panneau est sur le mur du fond du bureau."
 
-msgid "The pistol hangs on the rack by the van. Aim at the guard within 8 m and hold {takedown}."
+msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}."
 msgstr ""
 
 msgid "The pit boss hit the panic button!"

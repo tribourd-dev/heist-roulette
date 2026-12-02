@@ -110,6 +110,33 @@ func test_every_target_in_the_van_is_within_a_floor_of_the_street() -> void:
 		assert_lt(HeistScript._flat_dist(Vector3(at.x, 0.0, at.z - 1.2), at), HeistScript.INTERACT_RANGE, id)
 
 
+## The brief on the bulkhead: a short one reads large, a long one shrinks to stay
+## on the board (the bank's ran 0.3 m off it at a fixed size).
+func test_the_brief_board_fits_its_text() -> void:
+	var label := Label3D.new()
+	label.font_size = 36
+	label.text = "THE JOB\nOFFICE — keyed lock"
+	HeistScript.fit_brief_board(label, HeistScript.BRIEF_BOARD_SIZE)
+	assert_almost_eq(label.pixel_size, HeistScript.BRIEF_PX, 0.00001, "short: full size")
+	var lines := PackedStringArray()
+	for i in 16:
+		lines.append("UPSTAIRS — the tape room; the manager's safe (its dial talks, if it's quiet)")
+	label.text = "\n".join(lines)
+	HeistScript.fit_brief_board(label, HeistScript.BRIEF_BOARD_SIZE)
+	assert_lt(label.pixel_size, HeistScript.BRIEF_PX, "long: smaller")
+	assert_almost_eq(label.width * label.pixel_size, HeistScript.BRIEF_BOARD_SIZE.x, 0.001, "wraps at the board's width")
+	if label.pixel_size > HeistScript.BRIEF_PX_MIN:
+		assert_lte(HeistScript.brief_board_height(label.text, 36, label.pixel_size, HeistScript.BRIEF_BOARD_SIZE.x),
+			HeistScript.BRIEF_BOARD_SIZE.y, "and fits")
+	label.free()
+	for id in ["bank", "grand_bank"]:
+		var h := _build(id, 0)
+		await wait_physics_frames(1)
+		var board: Label3D = h._brief_board
+		assert_lte(HeistScript.brief_board_height(board.text, board.font_size, board.pixel_size, HeistScript.BRIEF_BOARD_SIZE.x),
+			HeistScript.BRIEF_BOARD_SIZE.y, "%s: the brief fits the board" % id)
+
+
 func test_the_paint_recolours_only_the_body() -> void:
 	var van := DispatchVan.new()
 	add_child_autofree(van)

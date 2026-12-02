@@ -179,7 +179,7 @@ func _run_field() -> void:
 	for t in _heist.get_tools():
 		if t.tool_id == "pistol":
 			pistol = t
-	await _go(Vector3(pistol.global_position.x - 1.0, 0.1, pistol.global_position.z))
+	await _go(_beside(pistol))
 	_heist.request_interact("item:" + pistol.name)
 	var guard: Node3D = _heist.get_guards()[0]
 	await _go(_in_front_of(guard, 4.0))
@@ -251,7 +251,7 @@ func _use(tool_id: String, target: String, stand: Vector3) -> void:
 		_heist.request_drop()
 	for t in _heist.get_tools():
 		if t.tool_id == tool_id:
-			await _go(Vector3(t.global_position.x - 1.0, 0.1, t.global_position.z))
+			await _go(_beside(t))
 			_heist.request_interact("item:" + t.name)
 	await _go(stand)
 	_heist.request_interact(target)
@@ -282,3 +282,12 @@ func _go(pos: Vector3) -> void:
 
 func _wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
+
+
+## Where to stand to take tool `t`: the aisle in the dispatch van (#395) while
+## it's on the rack, else 1 m west of it.
+func _beside(t: Node3D) -> Vector3:
+	var p := t.global_position
+	if _heist.in_van_zone(Vector3(p.x, 0.1, p.z)):
+		return Vector3(_heist.rack_aisle_x(), 0.1, p.z)
+	return Vector3(p.x - 1.0, 0.1, p.z)

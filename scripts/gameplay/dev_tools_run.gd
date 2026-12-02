@@ -102,7 +102,7 @@ func _drill_vault(careful: bool, limit := 30.0) -> float:
 	if _heist.carried_item(1) != null:
 		_heist.request_drop()
 	var drill = _tool("drill")
-	await _teleport(Vector3(drill.global_position.x - 1.0, 0.1, drill.global_position.z))
+	await _teleport(_beside(drill))
 	_heist.request_interact("item:" + drill.name)
 	await _teleport(_lp(Vector3(8, 0.1, -12.8)))
 	var t := 0.0
@@ -149,7 +149,7 @@ func _blow_plug() -> bool:
 	if _heist.carried_item(1) != null:
 		_heist.request_drop()
 	var charge = _tool("thermal_charge")
-	await _teleport(Vector3(charge.global_position.x - 1.0, 0.1, charge.global_position.z))
+	await _teleport(_beside(charge))
 	_heist.request_interact("item:" + charge.name)
 	var at := plug.global_position + Vector3(0, -Level.WALL_H / 2.0 + 0.1, 1.2)
 	await _teleport(at)
@@ -183,7 +183,7 @@ func _use_tool(tool: String, target: String, stand: Vector3) -> void:
 		_heist.request_drop()
 	for t in _heist.get_tools():
 		if t.tool_id == tool:
-			await _teleport(Vector3(t.global_position.x - 1.0, 0.1, t.global_position.z))
+			await _teleport(_beside(t))
 			_heist.request_interact("item:" + t.name)
 	await _teleport(stand)
 	_interact(target)
@@ -318,7 +318,7 @@ func _fetch(tool: String):
 		_heist.request_drop()
 	for t in _heist.get_tools():
 		if t.tool_id == tool:
-			await _teleport(Vector3(t.global_position.x - 1.0, 0.1, t.global_position.z))
+			await _teleport(_beside(t))
 			_heist.request_interact("item:" + t.name)
 			return t
 	return null
@@ -445,3 +445,12 @@ func _lp(v: Vector3) -> Vector3:
 ## +1, or -1 on a mirrored layout: for x offsets from something already placed.
 func _sx() -> float:
 	return -1.0 if _heist.level.mirrored else 1.0
+
+
+## Where to stand to take tool `t`: the aisle in the dispatch van (#395) while
+## it's on the rack, else 1 m west of it.
+func _beside(t: Node3D) -> Vector3:
+	var p := t.global_position
+	if _heist.in_van_zone(Vector3(p.x, 0.1, p.z)):
+		return Vector3(_heist.rack_aisle_x(), 0.1, p.z)
+	return Vector3(p.x - 1.0, 0.1, p.z)
