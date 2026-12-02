@@ -2,6 +2,12 @@
 
 > What's been done, newest first, with where it was verified. The milestone plan is `docs/ROADMAP.md`; the backlog is `docs/audit/`.
 
+## 2026-12-02
+
+| Change | PR | Verified by |
+|---|---|---|
+| **On foot through every way into the bank** (#385): `way_in_<id>` scenarios, one per way in (`inside`, `roof`, `vent`, `cafe`, `dock`, `utility`, `mezzanine`), play a whole heist solo with real input and no teleports, from the van to the loot and back, and check the goal (loud ways and the inside job: escaped with the score; quiet and social: loot to the van with no alarm). A pure planner (`scripts/dev/way_in_runs.gd`) turns a way's path and gates into steps for one carry slot: fetch a tool, walk to the gate's stand point, open it (the drill's heat dance, the charge's fuse and fizzle, the teller led round the counter, the barista's keycard cloned), drop it, back for the next. `way_in_<id>_calm` plays the same with guards, cameras and customers on hold: the way's mechanics end to end | this PR | `test_way_in_runs.gd` (6): stand points, every way's plan opens its gates in order, one tool at a time from the van, the roof's two trips and home through the hall, goals by kind. `PLAYTEST_SEEDS="0 1 2 3 4"`: calm 35/35 (every way in works on every layout); live 0/35 (a lone player wins through none: vault guard and camera, the office guard, cafe witnesses; #393, K25) |
+
 ## 2026-12-01
 
 | Change | PR | Verified by |
