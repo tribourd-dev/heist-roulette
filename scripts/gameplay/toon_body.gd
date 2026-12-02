@@ -440,6 +440,11 @@ func mask_node() -> MeshInstance3D:
 	return _mask
 
 
+## The last set_look() arguments: [outfit, player colour, mask look], or [].
+func look() -> Array:
+	return _look
+
+
 # --- Every frame ---------------------------------------------------------------------
 
 ## Outfit (color, metal, glow), the player's own colour on the belt, and the

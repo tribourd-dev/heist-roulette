@@ -35,6 +35,8 @@ static func attach(p: Node3D, force_build := false) -> ToonCrew:
 func _ready() -> void:
 	if toon.built:
 		_hide_capsule()
+		if ToonKitSkin.enabled:  # --toon-kit playtest: the character kit draws it
+			ToonKitSkin.attach(toon, str(player.name).to_int())
 
 
 ## The capsule, its bands and its box mask give way to the body.
