@@ -167,10 +167,11 @@ func test_every_plaque_hangs_on_a_surface() -> void:
 	for seed_value in [0, 1]:
 		var lvl := _level(seed_value)
 		_visual_bodies(lvl)
-		# Only physics is needed here: keep the navmesh out of the map sync, whose
-		# edge-merge warnings differ by platform (CI's Linux reports 58, Windows none).
+		# Only physics is needed here: keep the navmesh out of the map sync (the regions
+		# drop their meshes), whose edge-merge warnings differ by platform (CI's
+		# Linux reports 58, Windows none).
 		for r: NavigationRegion3D in lvl.find_children("*", "NavigationRegion3D", true, false):
-			r.enabled = false
+			r.navigation_mesh = null
 		await wait_physics_frames(2)
 		var space := lvl.get_world_3d().direct_space_state
 		var bad := PackedStringArray()
