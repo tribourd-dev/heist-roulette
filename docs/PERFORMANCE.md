@@ -36,6 +36,30 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## Grand Bank texture and decoration pack (2026-12-02)
+
+The owner's pack on stage 2b: textured, normal-mapped finishes on the batched shell (`GBSurfaces`), plus plaques, trim, the frieze, signs and 4 omni lights without shadows (`GBLandmarks`). Same machine (Ryzen 7 3700X, RTX 2060, Forward+).
+- **Method:** windowed 1600 × 900, vsync on, `--perf=8` at 18 fixed free cameras using the local-only camera hack (`SHOT_CAM`). The cameras approximate stage 2b's named viewpoints (only two of those were recorded), so **main was measured at the same 18 cameras** for the comparison. The lighting comparison used vsync off (`--profile=archnovsync`). The build figures come from `--dev-walk-run`, windowed and headless.
+- **Caveat:** other agents were running Godot on the same machine during these runs.
+
+| Measure | With the pack | Main, same cameras | Limit |
+|---|---|---|---|
+| Draw calls, worst viewpoint | **1,091**, the yard (0, 1.7, -56) looking at the north front. The street 1,071 / 1,063; the hall 1,059; the corner 1,019; the east lane 855; the bridge looking north 837; the archives looking north 749; the rotunda (B2) 733; the trading floor 695; the archives looking north-east 685; the bridge looking down 668; the vault 496; the roofscape 480; the plank 476; the deck 463; the courts 300 | 1,077 (yard), 1,043 (street), 1,041 (hall) | 1,100 |
+| Frame, vsync on | **16.67 ms avg, p95 16.67** at all 18 viewpoints; 1 % low 60 everywhere but one hitch at the rotunda (B2), 48 | same | 60 fps |
+| Frame, vsync off (the hall, the street, the teller wall) | 2.7–3.3 ms avg; the differences are within run-to-run noise | 2.8–3.2 ms | — |
+| Level build, windowed (batching and finishes included) | **1,313 ms** seed 0, **1,029 ms** seed 1 | 1,076 / 864 ms | 2 s |
+| Nodes, headless | **3,435** in the level, 4,146 in the tree | 3,381 / 4,091 (stage 2b) | 4,500 |
+| Memory | static 172–174 MB headless, 188–195 MB windowed; video 344–380 MB | 162 MB headless; video 317 MB | 400 MB static |
+
+**Reading it:**
+- **The pack's first cut broke the draw-call budget:** the yard reached 1,125. Nothing culls through walls, so the hall's plaques and trim were drawn from outside, and the trim cast shadows (a shadow pass draws every caster in the sun's view). Three changes brought it back:
+  - plaques are merged per picture, storey and 16 m cell, and drawn only within 30 m;
+  - the signs have the same 30 m range;
+  - the trim casts no shadows and is split by area.
+- **The 4 lights stay.** They have no shadows, so they cost no draw calls, and vsync-off frames show no measurable cost. Their ranges are kept short (3.6–7.5 m) so they don't light the storey under a slab.
+- **Video memory rose by about 60 MB.** This comes from the textures and the UVs and tangents now on every shell vertex. It is a cost to watch on the Steam Deck.
+- **Build time:** about 240 ms of the windowed build is the finishes, the per-vertex reprojection of the batches in GDScript. It runs on every Play again. If stage 3 adds much geometry, it's the first thing to move to a cached or native path.
+- **Not measured:** odd seeds windowed beyond the seed 1 street shot, 4 players, and the Steam Deck.
 ## Grand Bank stage 3 (2026-12-02): with the people (#353)
 
 Same machine. Headless `--perf=12`, Hard, seed 0, `--start-heist`, the host at the van. Windowed runs are 1600 × 900 with vsync on, at the 16 viewpoints of step 1 below. **The machine was shared with other agents' Godot runs all session**, so headless numbers vary from run to run by up to 2×. While the bench ran, even the small bank read 3.0 + 4.2 ms against its usual 0.7 + 0.7. The table gives medians of three quiet runs, plus a same-session baseline with the population switched off.
