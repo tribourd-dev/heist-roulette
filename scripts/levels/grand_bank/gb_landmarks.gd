@@ -49,6 +49,8 @@ const WAYMARKS := [
 	["iron_ox", 22.17, 3, -37.25, 90], ["parcel_crane", 16.6, 3, -48.17, 180], ["red_ladder", 28.17, 6.6, -19.6, 90],
 	["paint_pail", -28.17, 3.1, -37, -90], ["weathercock", -20.17, 9.6, -26, -90],
 ]
+## How far plaques and the small signs are drawn (m, plus a plaque group's half size).
+const DRAW_RANGE := 30.0
 const LIGHT := Color("#ffe0a8")
 ## The warm lights (unmirrored): the chandelier, the teller wall (two), the portico.
 const LIGHTS: Array[Vector3] = [Vector3(0, 4.5, -11), Vector3(-4, 2.8, -20.9), Vector3(4, 2.8, -20.9), Vector3(0, 3.05, 1.5)]
@@ -94,6 +96,8 @@ static func add_sign(lvl: Level, text: String, at: Vector3, scale: float, tint: 
 	label.modulate = tint
 	if billboard:
 		label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	label.visibility_range_end = DRAW_RANGE
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lvl.add_child(label, true)
 	return label
 
@@ -105,7 +109,9 @@ static func plaque(lvl: Level, quads: Dictionary, art: String, pos: Vector3, siz
 	if floor_panel:
 		b = b * Basis(Vector3.RIGHT, -PI / 2)
 	var at := lvl._m(pos)
-	var key := "%s|%d" % [art, GBStoreyCull.storey_of(pos.y)]
+	# One mesh per picture, storey and 16 m cell (like Arch.batch_static), so each
+	# can stop drawing on its own beyond DRAW_RANGE: nothing culls through walls.
+	var key := "%s|%d|%d|%d" % [art, GBStoreyCull.storey_of(pos.y), floori(at.x / Arch.BATCH_CELL), floori(at.z / Arch.BATCH_CELL)]
 	if not quads.has(key):
 		quads[key] = {"art": art, "k": GBStoreyCull.storey_of(pos.y), "v": PackedVector3Array(), "uv": PackedVector2Array()}
 	var q: Dictionary = quads[key]
@@ -123,7 +129,8 @@ static func plaque(lvl: Level, quads: Dictionary, art: String, pos: Vector3, siz
 	q.uv = uv
 
 
-## One mesh per picture and storey (a draw call each), no shadows, culled by storey.
+## One mesh per picture, storey and cell (a draw call each, when in range): no
+## shadows, culled by storey (GBStoreyCull) and by distance (DRAW_RANGE).
 static func _emit_quads(lvl: Level, quads: Dictionary) -> void:
 	var mats := {}
 	for key: String in quads:
@@ -136,6 +143,12 @@ static func _emit_quads(lvl: Level, quads: Dictionary) -> void:
 			mat.roughness = 0.52
 			mats[art] = mat
 		var v: PackedVector3Array = q.v
+		var box := AABB(v[0], Vector3.ZERO)
+		for p in v:
+			box = box.expand(p)
+		var centre := box.get_center()
+		for i in v.size():
+			v[i] -= centre  # the node sits at the centre: its visibility range is measured from there
 		var n := PackedVector3Array()
 		var t := PackedFloat32Array()
 		for i in range(0, v.size(), 3):
@@ -156,6 +169,8 @@ static func _emit_quads(lvl: Level, quads: Dictionary) -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = "Deco_" + art
 		mi.mesh = mesh
+		mi.position = centre
+		mi.visibility_range_end = DRAW_RANGE + box.size.length() / 2.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.set_meta("storey", int(q.k))
 		mi.set_meta("deco", art)
@@ -167,10 +182,11 @@ static func _emit_quads(lvl: Level, quads: Dictionary) -> void:
 static func _frieze(lvl: Level) -> void:
 	var parts := {}
 	Arch.part(lvl, parts, Arch.mat(JADE, 0.48)).box(FRIEZE_AT, FRIEZE_SIZE)
-	Arch.emit(lvl, "FriezePanel", parts)
+	Arch.emit(lvl, "FriezePanel", parts, false)
 	var face := FRIEZE_AT.z + FRIEZE_SIZE.z / 2.0
 	var label := add_sign(lvl, FRIEZE_TEXT, Vector3(0, FRIEZE_TEXT_Y, face + 0.02), 0.01, GOLD)
 	label.name = "FriezeName"
+	label.visibility_range_end = 0.0  # the street's landmark: always drawn
 	label.uppercase = true
 	label.font_size = 128
 	label.outline_size = 0
@@ -273,4 +289,5 @@ static func _deco(lvl: Level, quads: Dictionary) -> void:
 	jade.box(Vector3(-21, 3.375, 4.95), Vector3(3.06, 0.95, 0.08))
 	plaque(lvl, quads, "last_train", Vector3(-21, 3.375, 5.005), Vector2(2.92, 0.85))
 	plaque(lvl, quads, "last_train", Vector3(-21, 3.375, 4.895), Vector2(2.92, 0.85), PI)
-	Arch.emit(lvl, "DecoStonework", parts)
+	# No shadows: a shadow pass is a draw call too, for every caster in the sun's view.
+	Arch.emit(lvl, "DecoStonework", parts, false)

@@ -63,7 +63,10 @@ func test_landmarks_on_plain_and_mirrored_seeds() -> void:
 		var arts := {}
 		for c in lvl.get_children():
 			if c is MeshInstance3D and c.has_meta("deco"):
-				arts[c.get_meta("deco")] = c
+				if not arts.has(c.get_meta("deco")):
+					arts[c.get_meta("deco")] = []
+				arts[c.get_meta("deco")].append(c)
+				assert_gt((c as MeshInstance3D).visibility_range_end, 0.0, "plaques stop drawing far away")
 				assert_eq((c as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "plaques cast no shadow")
 				assert_true(c.has_meta("storey"), "plaques are culled by storey")
 		for row: Array in GBLandmarks.WAYMARKS:
@@ -77,7 +80,7 @@ func test_landmarks_on_plain_and_mirrored_seeds() -> void:
 			assert_eq(name_label.text, GBLandmarks.FRIEZE_TEXT, "a translation key")
 			assert_almost_eq(name_label.position.x, 0.0, 0.01, "centred on the portico")
 		# The air-mail plaque is on the west front; mirrored, on the east.
-		var air: Vector3 = _quad_centres(arts["air_mail"])[0]
+		var air: Vector3 = _quad_centres(arts["air_mail"][0])[0]
 		assert_almost_eq(air.x, -28.17 if seed_value % 2 == 0 else 28.17, 0.05, "seed %d: mirrored with the layout" % seed_value)
 
 
@@ -91,7 +94,7 @@ func test_every_plaque_hangs_on_a_surface() -> void:
 		for c in lvl.get_children():
 			if not (c is MeshInstance3D and c.has_meta("deco")):
 				continue
-			var v: PackedVector3Array = (c as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var v: PackedVector3Array = (c as MeshInstance3D).transform * ((c as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 			for q in range(0, v.size(), 6):
 				var tl := v[q]
 				var tr := v[q + 1]
@@ -145,7 +148,7 @@ func _nav_polys(lvl: Level) -> int:
 
 ## Centres of the quads in a merged plaque mesh.
 func _quad_centres(mi: MeshInstance3D) -> Array[Vector3]:
-	var v: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var v: PackedVector3Array = mi.transform * (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 	var out: Array[Vector3] = []
 	for q in range(0, v.size(), 6):
 		out.append((v[q] + v[q + 2]) / 2.0)
