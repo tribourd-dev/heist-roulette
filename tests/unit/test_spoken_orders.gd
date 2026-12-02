@@ -282,7 +282,7 @@ func test_not_aiming_is_conversation() -> void:
 	await _say("Get on the floor!", civ)
 	assert_eq(said, ["Get on the floor!"], "not at gunpoint: TalkDirector gets it (for the words)")
 	assert_true(civ.floored, "a pistol in hand, not aimed: still scary enough (the reflex layer)")
-	assert_eq(lines[-1][2], "reflex:get_down")
+	assert_false(lines.filter(func(l: Array) -> bool: return l[2] == "reflex:get_down").is_empty(), "the reflex went out")
 
 
 func test_get_down_puts_them_on_the_floor() -> void:
@@ -1082,3 +1082,177 @@ class SlowBrain extends BrainLlama:
 
 	func request(_req: Dictionary, _done: Callable) -> void:
 		pass
+
+
+# --- Playtest 7: talking to hostages, "open the vault" ------------------------------------------
+
+func test_hostages_are_talk_capable() -> void:
+	await _setup()
+	civ.surrender(20.0)
+	assert_true(TalkDirector.talk_capable(civ), "hands up: can be talked to")
+	assert_true(TalkDirector.is_hostage(civ))
+	civ.floored = true
+	assert_true(TalkDirector.talk_capable(civ), "on the floor too")
+	civ.set_tied(true)
+	assert_true(TalkDirector.talk_capable(civ), "tied: yes")
+	civ.reset()
+	civ.knock_out(20.0)
+	assert_false(TalkDirector.talk_capable(civ), "out cold: no")
+	civ.reset()
+	civ.cstate = Civilian.CState.RUN
+	assert_false(TalkDirector.talk_capable(civ), "running for a guard: gone")
+	civ.cstate = Civilian.CState.PANIC
+	assert_true(TalkDirector.talk_capable(civ), "cowering: yes")
+	var t := _teller()
+	t.escorted_by = me.name.to_int()
+	assert_true(TalkDirector.talk_capable(t), "a led teller can be talked to")
+	assert_true(TalkDirector.is_hostage(t))
+	t.escorted_by = 0
+
+
+func test_hostage_menu_and_knowledge() -> void:
+	await _setup()
+	_unarmed()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	t.escorted_by = me.name.to_int()
+	await wait_physics_frames(2)
+	var req := director.build_turn({"primary": t, "bystanders": [] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "How do I get into the vault?", "group": false, "depth": 0})
+	for a: String in req.allowed:
+		assert_true(a in TalkDirector.HOSTAGE_ACTIONS, "%s is a hostage's action" % a)
+	assert_true("speak" in req.allowed)
+	assert_false("call_manager" in req.allowed, "no wandering off")
+	assert_string_contains(req.user, "being led along by Player 1")
+	assert_string_contains(req.system, "only with your key", "the teller knows how the vault opens")
+	t.escorted_by = 0
+
+
+func test_talking_to_a_led_teller_isnt_dropped() -> void:
+	await _setup()
+	_unarmed()
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	net.say("Everybody on the ground!", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	net.say("Teller, come with me.", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	assert_eq(t.escorted_by, me.name.to_int())
+	var before := lines.size()
+	await wait_physics_frames(60)  # the director's rate gap
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	director._peer_last.clear()
+	net.say("How do I get into the vault?", heist.get_path_to(t), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(4)
+	var hers := lines.slice(before).filter(func(l: Array) -> bool: return l[0] == "Teller" and l[3] != "")
+	assert_false(hers.is_empty(), "she answers (the scripted brain: her key)")
+	assert_string_contains(str(hers[-1][3]), "key")
+
+
+func test_unheard_speech_tells_the_speaker() -> void:
+	await _setup()
+	_unarmed()
+	for c in heist.get_civilians():
+		c.global_position = Vector3(14, 0, -18)
+	heist.get_teller().global_position = Vector3(14, 0, -19)
+	for g in heist._guards:
+		g.global_position = Vector3(14, 0, -20)
+	var heard: Array = []
+	net.unheard.connect(func(reason: String) -> void: heard.append(reason))
+	await wait_physics_frames(2)
+	net.say("Anybody there?", civ.get_path(), TalkNet.MODE_DIRECT)  # far away: not silence
+	await wait_physics_frames(3)
+	assert_eq(heard, ["nobody"], "the talk box can say nobody heard")
+
+
+func test_open_the_vault_is_an_order() -> void:
+	assert_eq(SpokenOrders.reflex_verb("open_vault"), "open_vault")
+	assert_eq(SpokenOrders.reflex_verb("open_safe"), "open_vault")
+	assert_eq(SpokenOrders.reflex_reaction("open_vault", "keyholder", "medium", {}, {}).do, "open_vault")
+	assert_eq(SpokenOrders.reflex_reaction("open_vault", "keyholder", "low", {}, {}).do, "argue", "unthreatened: no")
+	assert_eq(SpokenOrders.reflex_reaction("open_vault", "calm", "medium", {"free": true}, {}).do, "", "only the keyholder")
+	await _setup()
+	_unarmed()
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	net.say("Open the vault!", heist.get_path_to(t), TalkNet.MODE_DIRECT)  # masked: medium threat
+	await wait_physics_frames(2)
+	assert_eq(orders.reflex_of(t), "open_vault")
+	assert_eq(t.escorted_by, me.name.to_int(), "she comes along to the vault")
+
+
+func test_unmasked_open_the_vault_is_refused() -> void:
+	await _setup()
+	_unarmed()
+	heist.unmasked_ids = [me.name.to_int()]
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	net.say("Open the vault, please.", heist.get_path_to(t), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_eq(orders.reflex_of(t), "argue")
+	assert_eq(t.escorted_by, 0)
+
+
+func test_led_to_the_door_she_opens_the_vault() -> void:
+	await _setup()
+	_unarmed()
+	var t := _teller()
+	var door: Vector3 = heist.vault_door_position()
+	if not door.is_finite():
+		pass_test("no vault on this level")
+		return
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	net.say("Open the vault!", heist.get_path_to(t), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	me.global_position = door + Vector3(0, 0.1, 0.8)
+	t.global_position = door + Vector3(0.6, 0, 1.2)
+	for i in int((Teller.OPEN_TIME + 1.0) * 30):
+		t._host_step(1.0 / 30.0)
+	assert_true(heist.vault_open, "the existing teller-opens-the-vault path (escort, timing)")
+	assert_true(heist.is_alarm(), "the existing rule: the first escort trips the panic button (as at gunpoint)")
+
+
+func test_a_teller_already_down_opens_it_without_the_alarm() -> void:
+	await _setup()
+	_unarmed()
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	net.say("Everybody on the ground!", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	orders._orders_at.clear()
+	net.say("Open the vault!", heist.get_path_to(t), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_eq(t.escorted_by, me.name.to_int())
+	assert_false(heist.is_alarm(), "she complied first: their hostage, no panic button (playtest 6)")
+
+
+func test_teller_keeps_up_with_a_sprint() -> void:
+	assert_eq(Teller.catch_up_speed(1.0), Teller.SPEED)
+	assert_gt(Teller.catch_up_speed(3.5), 7.0, "a 7 m/s sprint doesn't lose her before BREAK_RANGE")
+	assert_lte(Teller.catch_up_speed(10.0), Teller.CATCH_UP_MAX)
+
+
+func test_a_quick_second_utterance_waits_instead_of_vanishing() -> void:
+	await _setup()
+	_unarmed()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var slow := SlowBrain.new()
+	add_child_autofree(slow)
+	director.brain = slow
+	civ.global_position = Vector3(1.0, 0, -3)
+	await wait_physics_frames(2)
+	net.say("Hello there.", civ.get_path(), TalkNet.MODE_DIRECT)
+	net.say("Who's in charge of the vault?", civ.get_path(), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_true(director._deferred_say.has(me.name.to_int()), "kept, not dropped")
+	director._busy = false  # the first answer came back
+	director._peer_busy.clear()
+	director._peer_last.clear()
+	await wait_physics_frames(3)
+	assert_false(director._deferred_say.has(me.name.to_int()), "handled once the first was answered")

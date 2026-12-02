@@ -28,6 +28,8 @@ const AIM_REACH := 20.0
 signal say_requested(peer_id: int, text: String, target_path: NodePath, mode: int)
 ## Every peer: an NPC acknowledged a speaker (glance + canned bark).
 signal ack_received(npc_path: NodePath, peer_id: int, bark_id: String)
+## The speaker only: nobody heard what they said (the reason, for the hint).
+signal unheard(reason: String)
 ## Every peer: an NPC's decided action and optional line.
 signal line_received(utt_id: int, npc_path: NodePath, voice_id: String, text: String, action: String, target: String)
 
@@ -111,6 +113,21 @@ func _my_aim_point() -> Vector3:
 func send_ack(npc_path: NodePath, peer_id: int, bark_id: String) -> void:
 	if multiplayer.is_server():
 		broadcast_ack.rpc(npc_path, peer_id, bark_id)
+
+
+## Host: tell `peer` that nobody heard them ("far", "nobody"), so the talk box can say so.
+func send_unheard(peer: int, reason: String) -> void:
+	if not multiplayer.is_server():
+		return
+	if peer == multiplayer.get_unique_id():
+		unheard.emit(reason)
+	else:
+		notify_unheard.rpc_id(peer, reason)
+
+
+@rpc("authority", "call_remote", "reliable")
+func notify_unheard(reason: String) -> void:
+	unheard.emit(reason)
 
 
 ## Host: tell everyone what an NPC does and says.

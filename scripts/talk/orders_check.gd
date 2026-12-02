@@ -98,7 +98,7 @@ func _run() -> void:
 	orders.reset()
 	_set_up(cid)
 	await _until(func() -> bool: return orders.applied > 0, 120.0)
-	await _until(func() -> bool: return _client() == null, 200.0)  # the client finishes its checks
+	await _until(func() -> bool: return _client() == null, 330.0)  # the client finishes its checks
 	_dump()
 	print("[orders-host] done orders=%d model_requests=%d order_requests=%d" % [orders.applied, TalkLog.requests, orders.brain_requests])
 	await get_tree().create_timer(1.0).timeout

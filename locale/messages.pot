@@ -3528,6 +3528,10 @@ msgstr ""
 msgid "Nobody got cuffed."
 msgstr ""
 
+#: scripts/talk/talk_input.gd
+msgid "Nobody heard you."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Nobody made it out."
 msgstr ""
@@ -5816,6 +5820,10 @@ msgstr ""
 #: scripts/talk/talk_input.gd
 #, c-format
 msgid "To the %s:"
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "Too far away: nobody heard you."
 msgstr ""
 
 #: scripts/levels/grand_bank/man_trap.gd

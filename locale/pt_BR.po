@@ -2670,6 +2670,9 @@ msgstr ""
 msgid "Nobody got cuffed."
 msgstr ""
 
+msgid "Nobody heard you."
+msgstr ""
+
 msgid "Nobody made it out."
 msgstr ""
 
@@ -4389,6 +4392,9 @@ msgstr ""
 
 #, c-format
 msgid "To the %s:"
+msgstr ""
+
+msgid "Too far away: nobody heard you."
 msgstr ""
 
 msgid "Too many in here: back out the way you came"

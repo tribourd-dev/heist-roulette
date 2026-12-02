@@ -93,6 +93,8 @@ func _connect_net() -> void:
 	if net != null:
 		net.ack_received.connect(func(_p: NodePath, peer: int, _b: String) -> void: _reacted(peer))
 		net.line_received.connect(func(_u: int, _p: NodePath, _v: String, _t: String, _a: String, _g: String) -> void: _reacted(-1))
+		net.unheard.connect(func(reason: String) -> void:
+			_show_hint(tr("Nobody heard you.") if reason == "nobody" else tr("Too far away: nobody heard you.")))
 
 
 func _net() -> TalkNet:

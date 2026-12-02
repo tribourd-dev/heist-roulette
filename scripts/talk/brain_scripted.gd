@@ -24,6 +24,7 @@ const RULES := {
 		[["floor", "walk", "wet", "inspector"], "wet_floor_sign", "statue", "Floor's wet. Sign's going up. Walk round."],
 	],
 	"teller": [
+		[["vault", "in charge", "key"], "speak", "", "I can open it, but only with my key, and it takes a minute at the door."],
 		[["account", "deposit", "money", "cash", "parrot", "loan"], "nod", "", "Of course! Please take a number and fill in this form."],
 		[["manager", "boss"], "call_manager", "", "One moment, I'll ring the manager."],
 		[["guard", "police", "rob", "help"], "call_guard", "", "Oh dear. I'm calling security, just to be safe."],

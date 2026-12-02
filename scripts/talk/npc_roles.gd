@@ -20,11 +20,11 @@ const TARGET_KIND := {
 	"allow": "peer", "refuse": "peer", "film": "peer",
 	"fetch": "npc", "tell": "npc",
 	"get_down": "", "hands_up": "", "wait_here": "", "flee": "", "panic": "", "run_to_guard": "",
-	"call_police": "", "hide": "", "go_to": "place", "follow": "peer", "approach": "peer", "give": "peer", "argue": "peer",
+	"call_police": "", "hide": "", "open_vault": "", "go_to": "place", "follow": "peer", "approach": "peer", "give": "peer", "argue": "peer",
 }
 ## The behaviour verbs every civilian and staff role has.
 const BEHAVIOURS: Array[String] = ["get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police",
-	"hide", "go_to", "follow", "approach", "give", "argue"]
+	"hide", "go_to", "follow", "approach", "give", "argue", "open_vault"]
 
 ## Words a model uses for "just talk" (#383 playtest 5: the teller kept picking
 ## "tell" with a player as target). normalise_action() maps them to "speak".
@@ -36,6 +36,7 @@ const DEFAULT_ACTION := "continue_task"
 const ROLES := {
 	"concierge": {
 		"goal": "Nothing leaves this lobby without a signed slip. You guard the Founder's Statue on paper.",
+		"knows": "The vault is behind the counter; only the teller has the key.",
 		"personality": "Officious, loves forms and stamps, very impressed by titles.",
 		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "guide", "fetch", "tell",
 			"call_guard", "block", "step_aside", "allow", "refuse", "check_ledger",
@@ -47,6 +48,7 @@ const ROLES := {
 	},
 	"janitor": {
 		"goal": "Finish mopping the lobby floor. Nobody walks on it while it's wet.",
+		"knows": "You mop the vault corridor; the teller keeps the vault key.",
 		"personality": "Grumpy, takes everything literally, warms to anyone who helps with chores.",
 		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "tell", "block",
 			"step_aside", "allow", "refuse", "wet_floor_sign", "steady_statue",
@@ -60,8 +62,10 @@ const ROLES := {
 		"goal": "Keep the queue moving, help customers, and stay out of trouble.",
 		"personality": "Friendly, a little anxious and very honest. Greets people warmly and asks how she can help; "
 			+ "only asks for ID when someone wants money or an account. Points it out when stories don't add up.",
+		"knows": "You hold the vault key: you can open the vault, but only with your key, standing at the vault door, "
+			+ "and it takes about twenty seconds. Nobody else can open it.",
 		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "tell", "call_guard",
-			"call_manager", "allow", "refuse", "argue", "get_down", "hands_up"],
+			"call_manager", "allow", "refuse", "argue", "get_down", "hands_up", "follow", "open_vault"],
 		"keywords": ["account", "money", "deposit", "queue", "withdraw", "bank", "vault", "manager", "cash",
 			"honest", "story", "loan", "parrot"],
 		"anchors": ["counter", "door", "hall"],
@@ -79,15 +83,17 @@ const ROLES := {
 	"manager": {
 		"goal": "Protect the bank's spotless reputation.",
 		"personality": "Pompous, hates fuss, can't resist a compliment.",
+		"knows": "You hold the key to the safe: you can open it, only with your key, standing at the safe, and it takes a while.",
 		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "tell", "call_guard",
 			"allow", "refuse",
 			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
-			"follow", "approach", "give", "argue"],
+			"follow", "approach", "give", "argue", "open_vault"],
 		"keywords": ["manager", "complaint", "vip", "reputation", "permission", "boss", "vault", "compliment"],
 		"anchors": ["counter", "door", "hall"],
 	},
 	"guard": {
 		"goal": "Keep the bank safe and the shift boring.",
+		"knows": "Only the teller can open the vault, with her key.",
 		"personality": "Bored, by the book, easily distracted by talk of snacks.",
 		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "block", "allow",
 			"refuse", "call_guard"],
@@ -148,4 +154,5 @@ static func relevance(role: String, text: String) -> int:
 ## requests so llama-server's prompt cache reuses them).
 static func card(role: String) -> String:
 	var r := get_role(role)
-	return "%s: goal: %s Personality: %s" % [role.to_upper(), r.goal, r.personality]
+	var knows: String = r.get("knows", "")
+	return "%s: goal: %s Personality: %s%s" % [role.to_upper(), r.goal, r.personality, (" Knows: " + knows) if knows != "" else ""]

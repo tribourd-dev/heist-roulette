@@ -53,6 +53,8 @@ const REPEAT_WINDOW := 8.0
 const ROBBERY_MEMORY := 90.0
 ## The model may only voice a reflex this recent (s); it can't change it.
 const REFLEX_FRESH := 6.0
+## A reflex this close before a turn's utterance (s) was caused by it.
+const REFLEX_SAME := 0.25
 ## Unheld favours: following (s, gap in m), waiting (s); hiding (cowering, s).
 const FOLLOW_TIME := 30.0
 const FOLLOW_GAP := 1.8
@@ -66,6 +68,7 @@ const REFLEX_LINES := {
 	"run_to_guard": "Security! Security!", "call_police": "I'm calling the police!", "panic": "Aaaah! Robbers!",
 	"hide": "I'm not here. I'm a pot plant.", "give": "Here, take my phone! Just take it!",
 	"argue": "Why would I do that?",
+	"open_vault": "Okay, okay! Take me to the vault, my key does the rest.",
 }
 ## How long people stay where they were sent (surrender seconds), by who.
 const GO_TIME := {"calm": 30.0, "nervous": 35.0, "nosy": 25.0, "staff": 25.0, "bold": 20.0}
@@ -787,6 +790,8 @@ func _apply_one(peer: int, npc: Node3D, order: String, job: Dictionary, shot_rec
 		_orders_at[key] = times
 		if r.do == "go_there":
 			r.point = job.point
+	elif order.begins_with("open_") and who == "keyholder" and npc.get("escorted_by") == peer:
+		r = {"do": "open_vault", "reply": "*"}  # already coming along: she opens it at the door
 	elif order == "walk" and who == "keyholder":
 		r = {"do": "follow", "reply": "*"} if verb(npc, "follow", "", peer, true) else {"do": "", "reply": "confused"}
 	elif order == "stay" and st.get("going", false):
@@ -878,6 +883,7 @@ func _state(npc: Node3D, peer: int) -> Dictionary:
 	var st := holdup.state_of(npc, peer)
 	if npc is Teller:
 		st.restrained = npc.escorted_by != 0 or npc.grabbing_by != 0
+		st.led_by_speaker = npc.escorted_by == peer
 		st.floored = npc.cowering == "down"
 		st.cowering = npc.cowering != ""
 	if npc is Civilian:
@@ -926,6 +932,8 @@ static func reflex_verb(id: String) -> String:
 			return "approach"
 		"phone", "crowd_phones":
 			return "give"
+		"open_vault", "open_safe":
+			return "open_vault"  # the keyholder takes you to it (#383 playtest 7)
 	return ""
 
 
@@ -949,7 +957,14 @@ static func threat_level(aiming_pistol: bool, masked: bool, weapon: bool, alarm:
 static func reflex_reaction(verb: String, who: String, threat: String, st: Dictionary, hist: Dictionary) -> Dictionary:
 	if who == "guard" or verb == "":
 		return {"do": ""}
+	if verb == "open_vault" and who != "keyholder":
+		return {"do": ""}  # only the teller / manager has the key
 	if who == "keyholder":
+		if verb == "open_vault":
+			# "Open the vault": she leads on (escorted, opening at the door). Unthreatened, no.
+			if st.get("restrained", false) and not st.get("led_by_speaker", false):
+				return {"do": ""}
+			return {"do": "argue", "reply": "odd"} if threat == "low" else {"do": "open_vault", "reply": "scared"}
 		# The teller / manager stays at her post: she gets down or puts her hands up
 		# when it's scary, argues about odd requests otherwise (playtest 3).
 		if st.get("restrained", false):
@@ -1046,6 +1061,18 @@ func situation(peer: int, who: String) -> String:
 		bits.append("has announced a robbery")
 	return "Situation: %s is %s; the alarm is %s. Threat: %s." % [who, ", ".join(bits), "ringing" if heist.is_alarm() else "quiet",
 		threat_of(peer)]
+
+
+## The reflex `npc` had at or after time `since` (within REFLEX_FRESH s), or "":
+## a turn only voices the reflex its own utterance caused (#383 playtest 7: a
+## question a second after "come with me" got "Right behind you.").
+func reflex_since(npc: Node, since: float) -> String:
+	if npc == null:
+		return ""
+	var r: Dictionary = _reflexed.get(str(npc.name), {})
+	if r.is_empty() or float(r.t) < since - REFLEX_SAME or now() - float(r.t) > REFLEX_FRESH:
+		return ""
+	return str(r.action)
 
 
 ## The action an utterance made `npc` take at once (within REFLEX_FRESH s), or "".
@@ -1182,6 +1209,10 @@ func verb(npc: Node3D, action: String, target: String, peer: int, held := false,
 				return true
 			"follow", "approach":
 				return k.lead(peer)
+			"open_vault":
+				# Led to the vault door by `peer`, she opens it there (Teller._step_escort, the
+				# --dev-tools-run path): already theirs, she just agrees; otherwise she comes along.
+				return k.escorted_by == peer or k.lead(peer)
 			"argue", "refuse":
 				return true
 		return false

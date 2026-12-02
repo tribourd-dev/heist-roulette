@@ -145,13 +145,13 @@ fi
 oport="$(check_port 6)"
 ohost="$out/orders_host.log"
 oclient="$out/orders_client.log"
-run_with_timeout 330 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$oport" --host --dev-orders-host 	--talk-brain="$brain" --profile=talk_host --quit-after=320 > "$ohost" 2>&1 &
+run_with_timeout 450 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$oport" --host --dev-orders-host 	--talk-brain="$brain" --profile=talk_host --quit-after=440 > "$ohost" 2>&1 &
 ohost_pid=$!
 for _ in $(seq 1 180); do
 	grep -q "\[orders-host\] brain ready\|\[orders-host\] FAIL" "$ohost" 2>/dev/null && break
 	sleep 1
 done
-run_with_timeout 280 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$oport" --join --scenario=talk_orders 	--report="$out/orders_client.json" --profile=talk_client > "$oclient" 2>&1
+run_with_timeout 400 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$oport" --join --scenario=talk_orders 	--report="$out/orders_client.json" --profile=talk_client > "$oclient" 2>&1
 wait "$ohost_pid" 2>/dev/null
 
 echo "=================== SPOKEN ORDERS (brain: $brain) ==================="
@@ -195,6 +195,11 @@ crowd_line="$(grep -h "\[talk\] order peer=.*order=crowd_floor target=crowd" "$o
 [[ "$oreq" -ge 1 ]] && grep -q "\[talk\] order peer=.*via=\(brain\|timeout\)" "$ohost" 	&& pass "O6. the unsure order went to the brain ($oreq request(s)): $(grep -h "\[talk\] order peer=.*via=\(brain\|timeout\)" "$ohost" | sed -E 's/.*(via=[a-z]+ perceived=[a-z_-]+ order=[a-z_-]+).*result=([^ ]+).*/\1 \2/' | head -n 1)" 	|| fail "O6. no model request for the unsure order"
 worst="$(grep -h "\[talk\] reflex peer=" "$ohost" | sed -E 's/.*total_ms=([0-9.]+).*/\1/' | sort -n | tail -n 1)"
 awk -v w="${worst:-999}" 'BEGIN { exit !(w < 2.0) }' && pass "R. reflex applied in under 2 ms on the host (worst ${worst} ms, logging off the main thread)" 	|| fail "R. reflex took ${worst:-?} ms on the host"
+grep -qE "\[talk\] reflex peer=.*result=.*Teller:follow" "$ohost" && pass "V1. 'Teller, come with me.' led her away" || fail "V1. the teller wasn't led"
+grep -qE "\[talk\] say root=[0-9]+ peer=[0-9]+ mode=direct target=Teller" "$ohost" && ! grep -q "drop say .*Teller" "$ohost" \
+	&& pass "V2. the led teller (a hostage) heard the question and answered" || fail "V2. talking to the led teller was dropped"
+grep -qE "\[talk\] reflex peer=.*result=.*Teller:open_vault" "$ohost" && pass "V3. 'Open the vault.' is an order she takes" || fail "V3. 'Open the vault.' did nothing"
+grep -q "\[heist\] the teller opened the vault" "$ohost" && pass "V4. led to the door, the teller opened the vault" || fail "V4. the vault stayed shut"
 grep -q '"status": "pass"' "$out/orders_client.json" 2>/dev/null && pass "O7. client scenario talk_orders passed" || fail "O7. client scenario talk_orders failed (see $oclient)"
 ! grep -qE "SCRIPT ERROR|Parse Error" "$ohost" "$oclient" && pass "O8. no script errors (orders)" || fail "O8. script errors (orders)"
 

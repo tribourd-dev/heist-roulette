@@ -25,6 +25,9 @@ const GRAB_RANGE := 2.0
 const BREAK_RANGE := 4.0
 const FOLLOW_DISTANCE := 1.2
 const SPEED := 4.5
+## Past this gap (m) she hurries, up to CATCH_UP_MAX (a crew sprint is 7 m/s).
+const CATCH_UP_FROM := 2.0
+const CATCH_UP_MAX := 7.5
 const VAULT_RANGE := 2.5
 const OPEN_TIME := 20.0
 const ALARM_TEXT := "The teller hit the panic button!"
@@ -329,7 +332,7 @@ func _follow(escort_pos: Vector3, delta: float) -> void:
 		velocity = Vector3.ZERO
 		return
 	var dir := to_escort / gap
-	var step := minf(SPEED * delta, gap - FOLLOW_DISTANCE)
+	var step := minf(catch_up_speed(gap) * delta, gap - FOLLOW_DISTANCE)
 	rotation.y = atan2(-dir.x, -dir.z)
 	if is_inside_tree():
 		# move_and_slide() moves velocity × the engine's frame time, not our delta
@@ -341,6 +344,14 @@ func _follow(escort_pos: Vector3, delta: float) -> void:
 		Storey.settle(self, delta)
 	else:
 		global_position += dir * step
+
+
+## How fast she walks to keep up (#383 playtest 7): SPEED close behind, faster as
+## the gap grows, up to a sprint, so a running escort doesn't leave her past BREAK_RANGE. Pure.
+static func catch_up_speed(gap: float) -> float:
+	if gap <= CATCH_UP_FROM:
+		return SPEED
+	return minf(CATCH_UP_MAX, SPEED + (gap - CATCH_UP_FROM) * 4.0)
 
 
 ## The escort can't keep holding E if they're held, tied or caught.

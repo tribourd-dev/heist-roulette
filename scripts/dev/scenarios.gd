@@ -38,7 +38,7 @@ const DEFS := {
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
 	"talk_lobby": {"timeout": 300.0, "about": "Bank lobby, talking to NPCs (#383), played by a client joined to a --dev-talk-host host: tell the concierge one story (the host tells another), tell the janitor something out of the teller's earshot (the host talks to the teller), a group shout, then mask up and lift the Founder's Statue while the concierge faces away"},  # i18n-ignore
-	"talk_orders": {"timeout": 240.0, "about": "Bank lobby, spoken orders (#383), played by a client joined to a --dev-orders-host host: unarmed, announce a robbery and 'everybody get on the ground'; then the pistol aimed down sights, 'get on the floor' at a customer, 'go stand over there' at a floor point, a bold customer refusing once, an unsure order for the brain, then 'everybody down'"},  # i18n-ignore
+	"talk_orders": {"timeout": 340.0, "about": "Bank lobby, spoken orders (#383), played by a client joined to a --dev-orders-host host: unarmed, announce a robbery and 'everybody get on the ground'; then the pistol aimed down sights, 'get on the floor' at a customer, 'go stand over there' at a floor point, a bold customer refusing once, an unsure order for the brain, then 'everybody down'"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
 }
 
@@ -1839,6 +1839,40 @@ static func _talk_orders(r: ScenarioRunner) -> void:
 	r.check("e. a crowd of at least two in front", true, expect.size() >= 2)
 	r.check("e. everybody in front is down (synced)", true, all_down)
 	r.release("aim")
+	await r.wait(2.0)
+	# (v) Interrogate the teller and have her open the vault (#383 playtest 7): from
+	# behind the counter, "Teller, come with me." leads her; a question to her (now
+	# a hostage) is answered, not dropped; "Open the vault." and the tools run's
+	# route to the vault door, where she opens it.
+	r.note("[orders] client phase=v vault")
+	var teller: Node3D = h.get_teller()
+	await place(r, Vector3(0.0, 0.1, -8.9), true)
+	await r.aim_at(teller.global_position + Vector3(0, 1.4, 0))
+	await r.wait(1.6)
+	n = got.size()
+	net.say("Teller, come with me.", NodePath(), TalkNet.MODE_GROUP)
+	var led := func() -> bool: return int(teller.get("escorted_by")) == me_id
+	r.check("v. 'Teller, come with me.' leads her (synced)", true, await r.wait_for(led, 5.0))
+	var said_something := func() -> bool:
+		for i in range(n, got.size()):
+			if got[i][0] == "Teller" and str(got[i][3]) != "":
+				return true
+		return false
+	await r.wait_for(said_something, 12.0)  # her reply to "come with me" (a model turn) first
+	await r.wait(1.6)
+	n = got.size()
+	net.say("How do I get into the vault?", h.get_path_to(teller), TalkNet.MODE_DIRECT)  # heist-relative, as the talk box sends
+	var answered_v := func() -> bool:
+		var l: Array = line_for.call("Teller", n)
+		return not l.is_empty() and str(l[3]) != ""
+	r.check("v. the led teller answers a question (not dropped)", true, await r.wait_for(answered_v, 12.0))
+	await r.wait(1.6)
+	net.say("Open the vault.", NodePath(), TalkNet.MODE_GROUP)
+	for p in [Vector3(7, 0.1, -8.9), Vector3(7, 0.1, -11.0), Vector3(8, 0.1, -13.1)]:
+		await r.walk_to(p)
+	var opened := func() -> bool: return h.vault_open
+	r.check("v. she opened the vault (synced)", true, await r.wait_for(opened, Teller.OPEN_TIME + 8.0))
+	r.note("[orders] client vault_open=%s teller_escort=%d" % [h.vault_open, int(teller.get("escorted_by"))])
 	await r.wait(2.0)
 	r.note("[orders] client done: lines=%d" % got.size())
 

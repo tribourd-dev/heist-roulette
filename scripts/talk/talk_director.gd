@@ -27,8 +27,20 @@ const DIRECT_RANGE := 4.0
 const CAUSE_ONLY: Array[String] = ["call_guard", "call_manager", "call_police", "run_to_guard", "steady_statue"]
 ## Suspicion of the speaker at which calling a guard is fair.
 const CALL_SUSPICION := 1
+## What a fixed reflex means, for the line that voices it (#383 playtest 7: a
+## teller following the player said "I'm not going with you").
+const FIXED_MEANING := {
+	"follow": "they are going along with the speaker, complying", "open_vault": "they agree to open the vault for the speaker",
+	"get_down": "they lie down on the floor", "hands_up": "they put their hands up", "hide": "they duck and hide",
+	"panic": "they scream in fright", "run_to_guard": "they run for a guard", "call_police": "they reach for a phone",
+	"argue": "they refuse", "wait_here": "they stay put", "approach": "they come over", "give": "they hand over their phone",
+	"go_to": "they walk where they were told", "step_aside": "they step aside",
+}
+## A hostage's menu (#383 playtest 7): talk, comply, refuse, give, point the way.
+const HOSTAGE_ACTIONS: Array[String] = ["speak", "face", "nod", "shake_head", "argue", "refuse", "give", "point_at",
+	"hands_up", "get_down", "continue_task", "follow", "open_vault"]
 ## Behaviours only on the menu when the speaker is threatening (medium or high).
-const SCARED_ONLY: Array[String] = ["get_down", "hands_up", "give", "panic", "hide"]
+const SCARED_ONLY: Array[String] = ["get_down", "hands_up", "give", "panic", "hide", "open_vault"]
 ## step_aside is on the menu only when the speaker is this close (in their way).
 const ASIDE_RANGE := 2.0
 ## A model turn still out after this long (s) gets a filler bark.
@@ -105,6 +117,7 @@ var _last_write := {}  # npc name -> time of its last memory
 ## GPU turn-taking with this PC's voices (HR_TALK_GPU_GATE=0 switches it off, to measure).
 static var gpu_gate := OS.get_environment("HR_TALK_GPU_GATE") != "0"
 var _retry_pump := false
+var _deferred_say := {}  # peer -> {text, path, mode}: their latest utterance, waiting for the one in flight
 var _waiting_turn := {}  # the model turn in flight (for a filler)
 var _waiting_since := 0.0
 var _filler_sent := false
@@ -129,6 +142,7 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	_deferred_say.clear()
 	minds.clear()
 	_queue.clear()
 	_peer_busy.clear()
@@ -150,6 +164,11 @@ func _process(_delta: float) -> void:
 	if _retry_pump:
 		_retry_pump = false
 		_pump()
+	for peer in _deferred_say.keys():
+		if int(_peer_busy.get(peer, 0)) == 0 and now() - float(_peer_last.get(peer, -99.0)) >= PEER_GAP:
+			var d: Dictionary = _deferred_say[peer]
+			_deferred_say.erase(peer)
+			handle_say(peer, d.text, d.path, d.mode)
 	_maybe_filler()
 
 
@@ -228,14 +247,49 @@ func talk_npcs() -> Array[Node3D]:
 	return out
 
 
+## Who can be talked to (#383 playtest 7: interrogating hostages is the point).
+## Everyone awake and here: free, held, tied, surrendered (hands up or on the
+## floor), cowering, led or grabbed. Not: knocked out, tumbled over, running for
+## a guard or on the phone, released, police and alerted guards.
 static func talk_capable(npc: Node) -> bool:
 	if npc is Civilian:
 		var c := npc as Civilian
-		return (c.cstate == Civilian.CState.IDLE or c.cstate == Civilian.CState.WITNESS) and not c.inert and not c.tumbled
+		if c.inert or c.tumbled or c.is_released():
+			return false
+		if c.cstate == Civilian.CState.OUT:
+			return c.surrendered  # hands up / on the floor yes, out cold no
+		return c.cstate != Civilian.CState.RUN and c.cstate != Civilian.CState.CALL
 	if NpcActions.is_guard(npc):
 		return npc.get("police") != true and not npc.is_out() and npc.get("alerted") != true
 	if NpcActions.is_teller(npc):
-		return int(npc.get("escorted_by")) == 0 and int(npc.get("grabbing_by")) == 0
+		return (npc as Node3D).visible
+	return false
+
+
+## How a hostage is held, for the prompt ("on the floor", "being led by Player 1").
+func hostage_state(npc: Node) -> String:
+	if NpcActions.is_teller(npc):
+		var by := int(npc.get("escorted_by"))
+		if by != 0:
+			return "being led along by %s (their hostage)" % name_of(by)
+		return "on the floor" if str(npc.get("cowering")) == "down" else "standing with hands up"
+	var c := npc as Civilian
+	if c.cstate == Civilian.CState.TIED:
+		return "tied up"
+	if c.cstate == Civilian.CState.HELD:
+		return "held by the crew"
+	if c.cstate == Civilian.CState.PANIC:
+		return "cowering"
+	return "on the floor" if c.floored else "standing with hands up"
+
+
+## Held one way or another: they answer, comply or refuse, but don't wander off. Pure-ish.
+static func is_hostage(npc: Node) -> bool:
+	if npc is Civilian:
+		var c := npc as Civilian
+		return c.is_restrained() or c.cstate == Civilian.CState.PANIC or (c.is_out() and c.surrendered)
+	if NpcActions.is_teller(npc):
+		return int(npc.get("escorted_by")) != 0 or int(npc.get("grabbing_by")) != 0 or str(npc.get("cowering")) != ""
 	return false
 
 
@@ -377,7 +431,10 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 		return
 	var t := now()
 	if int(_peer_busy.get(peer, 0)) > 0 or t - float(_peer_last.get(peer, -99.0)) < PEER_GAP:
-		TalkLog.out("drop say peer=%d reason=rate" % peer)
+		# Not dropped (#383 playtest 7: a question right after an order vanished): the
+		# latest one waits until this player's last utterance is answered.
+		_deferred_say[peer] = {"text": text, "path": target_path, "mode": mode}
+		TalkLog.out("say peer=%d deferred (one in flight)" % peer)
 		return
 	var sp: Node3D = heist.get_player(peer)
 	if sp == null or not heist.is_active():
@@ -392,9 +449,15 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 		# The talk box sends a path relative to the heist node; tests send absolute ones.
 		target = (get_node_or_null(target_path) if target_path.is_absolute() else heist.get_node_or_null(target_path)) as Node3D
 		if target == null or not target in talk_npcs() or _flat(target.global_position, sp.global_position) > DIRECT_RANGE:
-			TalkLog.out("drop say peer=%d reason=target %s" % [peer, str(target_path)])
-			return
-		if not target in listeners:
+			# Not silence (#383 playtest 7): it goes to whoever hears it, like a call-out.
+			TalkLog.out("say peer=%d target %s unavailable: heard as a group call" % [peer, str(target_path)])
+			target = null
+			group = true
+			listeners.clear()
+			for n in talk_npcs():
+				if TalkWitness.hears_speech(n, sp.global_position, false):
+					listeners.append(n)
+		elif not target in listeners:
 			listeners.push_front(target)
 	_peer_last[peer] = t
 	_root += 1
@@ -413,6 +476,8 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 				break
 	if primary == null:
 		TalkLog.out("say root=%d nobody heard" % root)
+		if net != null:
+			net.send_unheard(peer, "nobody")
 		return
 	var bystanders: Array[Node3D] = []
 	for n in ranked:
@@ -438,7 +503,7 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 		mind_for(primary).judged[NpcMind.pair_key(pair[0], pair[2])] = true
 		enqueue({"kind": "contradiction", "root": root, "depth": 0, "player": true, "npc": primary, "pair": pair, "peer": 0})
 	enqueue({"kind": "turn", "root": root, "depth": 0, "player": true, "peer": peer, "text": text, "group": group,
-		"primary": primary, "bystanders": model_bystanders})
+		"primary": primary, "bystanders": model_bystanders, "t": t})
 
 
 func _ack(npc: Node3D, peer: int, bark: String) -> void:
@@ -484,7 +549,7 @@ func on_urgent(npc: Node, text: String, about: int) -> void:
 		return
 	_urgent_last[key] = now()
 	_root += 1
-	enqueue({"kind": "turn", "root": _root, "depth": 0, "player": false, "peer": about, "text": "(Nobody spoke. %s)" % text,
+	enqueue({"kind": "turn", "root": _root, "depth": 0, "player": false, "peer": about, "t": now(), "text": "(Nobody spoke. %s)" % text,
 		"group": false, "primary": npc, "bystanders": [] as Array[Node3D], "reaction": true})
 
 
@@ -691,11 +756,15 @@ func build_turn(job: Dictionary) -> Dictionary:
 	var targets := {}
 	var all_targets := {"": true}
 	var sp: Node3D = heist.get_player(int(job.peer)) if heist != null and int(job.peer) != 0 else null
-	var fixed := orders.reflex_of(p) if orders != null else ""
+	var since := float(job.get("t", now()))
+	var fixed := orders.reflex_since(p, since) if orders != null else ""
 	var threat := orders.threat_of(int(job.peer)) if orders != null and int(job.peer) != 0 else "low"
+	var hostage := is_hostage(p)
 	for a: String in NpcRoles.get_role(role).actions:
 		if fixed != "" and a != fixed:
 			continue  # the reflex already decided what they do
+		if fixed == "" and hostage and not a in HOSTAGE_ACTIONS:
+			continue  # a hostage answers, complies or refuses; no wandering off to the ledger
 		if fixed == "" and threat == "low" and a in SCARED_ONLY:
 			continue  # nobody surrenders to an unmasked, unarmed chat (#383 --llama run: hands up to a story)
 		if fixed == "" and a in CAUSE_ONLY and not has_cause(p, int(job.peer), a):
@@ -714,6 +783,7 @@ func build_turn(job: Dictionary) -> Dictionary:
 		allowed.append(NpcRoles.DEFAULT_ACTION)
 		targets[NpcRoles.DEFAULT_ACTION] = PackedStringArray([""])
 	var by_opts := {}
+	var by_fixed := {}
 	var lines := PackedStringArray()
 	lines.append("PRIMARY: %s (id \"%s\"). Mood: %s. Suspicion of %s: %d." % [npc_label(p), npc_id(p), m.mood,
 		name_of(int(job.peer)), int(m.suspicion.get(int(job.peer), 0))])
@@ -725,8 +795,13 @@ func build_turn(job: Dictionary) -> Dictionary:
 		for b: Node3D in job.bystanders:
 			if not is_instance_valid(b):
 				continue
-			var bf := orders.reflex_of(b) if orders != null else ""
+			var bf := orders.reflex_since(b, since) if orders != null else ""
+			by_fixed[npc_id(b)] = bf
 			var opts: Array = [bf] if bf != "" else bystander_actions(NpcRoles.role_of(b))
+			if bf == "" and is_hostage(b):
+				opts = opts.filter(func(a: String) -> bool: return a in HOSTAGE_ACTIONS)
+				if opts.is_empty():
+					opts = [NpcRoles.DEFAULT_ACTION]
 			if bf == "" and (sp == null or _flat(sp.global_position, b.global_position) > ASIDE_RANGE):
 				opts.erase("step_aside")  # only someone actually in the way steps aside
 			for a: String in CAUSE_ONLY:
@@ -737,8 +812,12 @@ func build_turn(job: Dictionary) -> Dictionary:
 	var who := name_of(int(job.peer))
 	if orders != null and int(job.peer) != 0 and not job.get("reaction", false):
 		lines.append(orders.situation(int(job.peer), who))
+	if hostage:
+		lines.append("%s is %s: they can't leave. Scared, they answer questions truthfully with what they know, comply, or refuse in character." % [
+			npc_label(p).capitalize(), hostage_state(p)])
 	if fixed != "":
-		lines.append("%s already reacted to it: action \"%s\" (fixed). Say one short line that fits it." % [npc_label(p).capitalize(), fixed])
+		lines.append("%s already reacted to it: action \"%s\" (fixed: %s). Say one short line that fits it." % [
+			npc_label(p).capitalize(), fixed, FIXED_MEANING.get(fixed, "it already happened")])
 	if job.get("reaction", false):
 		lines.append("Nobody is talking. React to what you just saw.")
 	elif job.depth > 0:
@@ -770,6 +849,7 @@ func build_turn(job: Dictionary) -> Dictionary:
 	return {"kind": "turn", "system": system_prompt(), "user": "\n".join(lines), "schema": schema, "schema_name": "turn",
 		"primary_role": role, "primary_id": npc_id(p), "allowed": allowed, "targets": targets, "bystanders": by_opts,
 		"peer": int(job.peer), "text": str(job.text), "npcs": npcs, "claims": ",".join(claims), "fixed": fixed,
+		"by_fixed": by_fixed,
 		"contradiction": _holds_contradiction(m)}
 
 
@@ -863,7 +943,7 @@ func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void
 	var m := mind_for(p)
 	if peer != 0:
 		m.adjust_suspicion(peer, int(pr.suspicion))
-	var reflexed: bool = orders != null and orders.reflex_of(p) == pr.action and pr.action != ""
+	var reflexed: bool = str(req.get("fixed", "")) != "" and str(req.fixed) == pr.action
 	var res := {"follow": null} if reflexed else actions.apply(p, pr.action, pr.target, peer)  # a reflex is done already
 	if pr.line != "":
 		# Its own words, in its own memory only (others overhearing a reply isn't evidence: #383 playtest).
@@ -873,7 +953,7 @@ func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void
 		if not is_instance_valid(b):
 			continue
 		var a: String = v.bystanders.get(npc_id(b), NpcRoles.DEFAULT_ACTION)
-		if orders == null or orders.reflex_of(b) != a:
+		if str(req.get("by_fixed", {}).get(npc_id(b), "")) != a:
 			actions.apply(b, a, "player:%d" % peer if NpcRoles.target_kind(a) == "peer" else "", peer)
 		_send(b, "", a, "")
 	var follow = res.follow
