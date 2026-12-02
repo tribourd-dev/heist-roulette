@@ -326,6 +326,7 @@ func _bake_navigation() -> void:
 		nav_regions.append(region)
 		nav_polygons += nm.get_polygon_count()
 		i += 1
+	GBColliderFold.fold(_nav)  # the shell's shapes without a node each: same physics
 
 
 ## A zone's navmesh: `base`'s agent and parsing settings, baked only inside
@@ -377,6 +378,7 @@ func _batch_visuals() -> void:
 	for c in get_children():
 		if c is GeometryInstance3D and c.has_meta("vis") and not GBDistricts.outdoor(c.get_meta("vis")):
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # indoors: under the roof's shadow
+	GBShadows.build(self)  # the sun's casters, merged into a few shadow-only meshes
 	_track_visibility()
 
 
