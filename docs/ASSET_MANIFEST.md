@@ -15,7 +15,7 @@
 | Orientation | Godot convention: +Y up, the model faces **−Z** (forward) |
 | Pivot | At floor level, centred on the footprint (characters: between the feet; props: bottom centre) |
 | Materials | The shared palette texture `assets/textures/shared/palette.png` and the 3 shared materials in `assets/materials/shared/`. No per-asset PBR sets |
-| Triangle budget | By name prefix: `char_` ≤3,000 · `mask_` ≤600 · `tool_` ≤800 · `loot_` ≤400 · `prop_` ≤300 · `kit_` ≤1,500 · `big_` ≤5,000 |
+| Triangle guide (not a cap since 2026-12-02; the test only reports) | By name prefix: `char_` ≤3,000 · `mask_` ≤600 · `tool_` ≤800 · `loot_` ≤400 · `prop_` ≤300 · `kit_` ≤1,500 · `big_` ≤5,000 |
 | LOD | Auto-generated on import (`meshes/generate_lods`); `char_` and `big_` must look right at LOD1 |
 | Collision | Never use the render mesh. Gameplay collision stays the code-built boxes and capsules unless the asset ships a `-col` simple hull |
 | Paths | `assets/<type>/<shared\|level id>/<snake_case>.<ext>`, tracked by Git LFS |

@@ -1,9 +1,10 @@
 extends GutTest
-## Art budgets (#148, art spec "Budgets"): every model under assets/models stays
-## under its triangle budget, chosen by its name prefix; and the shared palette
-## and materials exist.
+## Art budgets (#148, art spec "Budgets"): every model under assets/models has a
+## triangle guide, chosen by its name prefix; and the shared palette and
+## materials exist. The guide is not a cap (owner's decision, 2026-12-02): models
+## over it are listed in the test output and nothing fails.
 
-## Name prefix -> max triangles. Models without a known prefix use DEFAULT.
+## Name prefix -> guide triangles. Models without a known prefix use DEFAULT.
 const BUDGETS := {"char_": 3000, "mask_": 600, "tool_": 800, "loot_": 400, "prop_": 300,
 	"kit_": 1500, "big_": 5000}
 const DEFAULT := 5000
@@ -35,7 +36,7 @@ func test_budget_by_prefix() -> void:
 	assert_eq(budget_for("sample_crate.glb"), DEFAULT)
 
 
-func test_every_model_is_within_budget() -> void:
+func test_models_load_and_report_triangles() -> void:
 	var over: Array[String] = []
 	var checked := 0
 	for dir in DirAccess.get_directories_at("res://assets/models"):
@@ -51,9 +52,11 @@ func test_every_model_is_within_budget() -> void:
 			inst.free()
 			checked += 1
 			if tris > budget_for(f):
-				over.append("%s: %d triangles (budget %d)" % [f, tris, budget_for(f)])
+				over.append("%s: %d triangles (guide %d)" % [f, tris, budget_for(f)])
 	assert_gt(checked, 0, "found models to check")
-	assert_eq(over, [] as Array[String], "see docs/art/style-guide.md for budgets")
+	for line in over:
+		gut.p("over the guide: " + line)
+	pass_test("%d models counted, %d over the guide (docs/art/style-guide.md)" % [checked, over.size()])
 
 
 func test_shared_palette_and_materials() -> void:
