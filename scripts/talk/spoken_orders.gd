@@ -85,7 +85,9 @@ const PHRASES := [
 		"freeze", "stay still", "hold still", "stand still", "keep still", "not a muscle", "stop right there"]],
 	["hands_up", ["hands up", "hands in the air", "hands where i can see", "reach for the sky", "stick em up",
 		"stick them up", "put em up", "arms up", "raise your hands", "raise your arms", "hands on your head",
-		"hands high", "paws up", "up against the wall"]],
+		"hands high", "paws up", "up against the wall",
+		# Common whisper mishears (#383 playtest STT: "Hands where…" came back "Hence where…").
+		"hence up", "hence where i can see", "hans up", "hands app", "hence in the air"]],
 	["get_down", ["get down", "get on the floor", "on the floor", "to the floor", "hit the deck",
 		"hit the floor", "lie down", "lay down", "on the ground", "to the ground", "kiss the floor",
 		"face down", "on your belly", "duck", "eat carpet", "kiss the carpet", "down on the", "get on the ground"]],
@@ -612,7 +614,7 @@ func _target(peer: int, c: Dictionary, target_path: NodePath, mode: int) -> Dict
 func _named(peer: int, p: Node3D, path: NodePath, eye: Vector3, forward: Vector3) -> Node3D:
 	if path.is_empty():
 		return null
-	var n := get_node_or_null(path) as Node3D
+	var n := _resolve(path)
 	if n == null or not (n is Civilian or NpcActions.is_guard(n) or NpcActions.is_teller(n)):
 		TalkLog.out("order target peer=%d named=%s rejected=not_a_person" % [peer, str(path)])
 		return null
@@ -636,6 +638,14 @@ func _aimed(peer: int, eye: Vector3, forward: Vector3) -> Node3D:
 	if id == "" or id == "shot:":
 		return null
 	return holdup._npc(id)
+
+
+## A target path from the talk box: relative to the heist (what the talk input
+## sends) or absolute (tests, dev scripts). Null for an empty or unknown path.
+func _resolve(path: NodePath) -> Node3D:
+	if path.is_empty() or heist == null:
+		return null
+	return (get_node_or_null(path) if path.is_absolute() else heist.get_node_or_null(path)) as Node3D
 
 
 ## The person this speaker last ordered about, if it's still them (FOCUS_TIME, POINT_RANGE).
@@ -1007,7 +1017,7 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 	var group: bool = mode == TalkNet.MODE_GROUP or c.crowd or c.robbery
 	var people: Array = []
 	var t1 := Time.get_ticks_usec()
-	var target := get_node_or_null(target_path) as Node3D if not target_path.is_empty() else null
+	var target := _resolve(target_path)
 	if (target is Civilian or target is Teller) 			and TalkDirector._flat(target.global_position, sp.global_position) <= TalkDirector.DIRECT_RANGE + 1.0:
 		people.append(target)
 	if group:

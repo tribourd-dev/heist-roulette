@@ -785,3 +785,29 @@ func test_whisper_server_helpers() -> void:
 	assert_string_contains(text, "name=\"response_format\"\r\n\r\ntext\r\n--B--")
 	assert_eq(WhisperServer.clean(" Everybody on\n the ground. \n"), "Everybody on the ground.")
 	assert_eq(WhisperServer.clean(" [BLANK_AUDIO]\n"), "")
+
+
+func test_stt_mishears_still_order() -> void:
+	assert_eq(SpokenOrders.classify("Hence where I can see them, nobody move.").id, "freeze", "freeze wins (it's first)")
+	assert_eq(SpokenOrders.classify("Hence up!").id, "hands_up")
+	assert_eq(SpokenOrders.classify("Hans up, everybody!").id, "hands_up")
+
+
+func test_stt_routing() -> void:
+	assert_eq(SttWhisper.route(true, false), "server")
+	assert_eq(SttWhisper.route(false, true), "wait", "a warming server is worth a short wait")
+	assert_eq(SttWhisper.route(false, false), "cli", "no server or it failed: whisper-cli")
+
+
+func test_talk_box_paths_relative_to_the_heist() -> void:
+	await _setup()
+	_unarmed()
+	civ.temperament = "calm"
+	civ.staff = false
+	civ.global_position = Vector3(0, 0, -3)
+	await wait_physics_frames(2)
+	var rel: NodePath = heist.get_path_to(civ)  # what the talk box sends
+	assert_false(rel.is_absolute())
+	net.say("Hands up!", rel, TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_eq(orders.reflex_of(civ), "hands_up", "a heist-relative target path reaches the reflex layer")

@@ -12,11 +12,12 @@ extends Node
 ## caller falls back to its per-utterance path.
 
 const EXE := "bin/whisper/whisper-server"
-const MODEL := "models/ggml-base.en.bin"
 const WAIT := 30.0
 const TIMEOUT := 10.0
 const THREADS := 4
 
+## The model (TalkLocalAI's, base.en; tools/stt_bench.gd tries others).
+var model_path := TalkLocalAI.whisper_model()
 ## "", "starting", "ready", "failed".
 var status := ""
 var port := 0
@@ -32,18 +33,9 @@ var _done: Callable
 var _sent := 0
 
 
-## local_ai/ beside the exe (exported), else res://local_ai (as BrainLlama finds it;
-## kept separate so this works on a client and in tools without the talk scripts).
-static func root_dir() -> String:
-	var beside := OS.get_executable_path().get_base_dir().path_join("local_ai")
-	if FileAccess.file_exists(beside.path_join(MODEL)) or OS.has_feature("template"):
-		return beside
-	return ProjectSettings.globalize_path("res://local_ai")
-
-
-static func exe(rel: String) -> String:
-	var p := root_dir().path_join(rel)
-	return p + ".exe" if OS.get_name() == "Windows" else p
+## whisper-server beside whisper-cli (TalkLocalAI's local_ai folder).
+static func exe() -> String:
+	return TalkLocalAI.dir().path_join(EXE) + (".exe" if OS.get_name() == "Windows" else "")
 
 
 ## A free TCP port on 127.0.0.1.
@@ -56,13 +48,18 @@ static func free_port() -> int:
 	return p
 
 
-## Are whisper-server and the model there? (local_ai/ beside the exe or in the project)
-static func available() -> bool:
-	return FileAccess.file_exists(root_dir().path_join(MODEL)) and FileAccess.file_exists(exe(EXE))
+## Are whisper-server and the model there?
+func available() -> bool:
+	return FileAccess.file_exists(model_path) and FileAccess.file_exists(exe())
 
 
 func is_ready() -> bool:
-	return status == "ready" and not _busy
+	return status == "ready" and not _busy and warm_ms >= 0
+
+
+## Still coming up: the process starting or its warm-up clip running.
+func starting() -> bool:
+	return status == "starting" or (status == "ready" and warm_ms < 0)
 
 
 func _ready() -> void:
@@ -81,9 +78,9 @@ func start() -> void:
 		status = "failed"
 		return
 	port = free_port()
-	var args := PackedStringArray(["-m", root_dir().path_join(MODEL), "--host", "127.0.0.1",
+	var args := PackedStringArray(["-m", model_path, "--host", "127.0.0.1",
 		"--port", str(port), "-t", str(THREADS)])
-	_pid = OS.create_process(exe(EXE), args, false)
+	_pid = OS.create_process(exe(), args, false)
 	status = "starting" if _pid > 0 else "failed"
 	_waited = 0.0
 	print("[stt] whisper-server pid=%d port=%d status=%s" % [_pid, port, status])

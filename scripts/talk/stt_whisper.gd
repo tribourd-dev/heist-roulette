@@ -2,7 +2,11 @@ class_name SttWhisper
 extends Node
 ## Speech to text on the speaker's own PC (#383, spec §5.2): records the
 ## microphone while push-to-talk is held, resamples it to 16 kHz mono 16-bit,
-## writes user://talk/ptt.wav and runs whisper.cpp's whisper-cli on a thread.
+## writes user://talk/ptt.wav and transcribes it with a resident whisper-server
+## (WhisperServer, started and warmed when the talk input is ready: the
+## per-utterance whisper-cli reloaded the model every time, 2.0 s for the first
+## sentence and ~1.0 s after vs ~0.7 s resident). whisper-cli on a thread stays
+## the fallback while the server starts or if it fails.
 ## The text then goes the same way as typed text (TalkNet.say). Audio never
 ## leaves this PC.
 ## - Capture: AudioStreamMicrophone on its own muted "TalkMic" bus with an
@@ -27,6 +31,12 @@ var _recording := false
 var _rec := PackedFloat32Array()
 var _thread: Thread
 var _busy := false
+## The resident server (null when local AI is absent or nobody here can speak).
+var server: WhisperServer
+## A recording waiting for a server that's still starting (at most SERVER_WAIT s).
+const SERVER_WAIT := 3.0
+var _pending := ""
+var _pending_t := 0.0
 
 
 # --- Pure helpers (unit-tested) -------------------------------------------------
@@ -133,6 +143,21 @@ static func clean_transcript(raw: String) -> String:
 
 # --- Recording ---------------------------------------------------------------------
 
+func _ready() -> void:
+	_start_server.call_deferred()  # after the dev flags are read
+
+
+## Every peer that may speak: a window (a player), or a headless dev run
+## feeding a WAV (--dev-stt-file). Headless checks otherwise skip it.
+func _start_server() -> void:
+	if server == null and available() and (DisplayServer.get_name() != "headless" or Network.dev_stt_file != ""):
+		server = WhisperServer.new()
+		server.name = "WhisperServer"
+		add_child(server)
+		if server.available():
+			server.start()
+
+
 ## whisper.cpp and its model are present.
 static func available() -> bool:
 	return TalkLocalAI.stt_available()
@@ -177,7 +202,16 @@ func cancel_recording() -> void:
 		_rec = PackedFloat32Array()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _pending != "":
+		_pending_t += delta
+		if server == null or not server.starting() or _pending_t > SERVER_WAIT:
+			var wav := _pending
+			_pending = ""
+			if server != null and server.is_ready():
+				server.transcribe(wav, func(text: String, ms: int, err: String) -> void: _on_server(wav, text, ms, err))
+			else:
+				_run_cli(wav)
 	if _recording:
 		_drain()
 		if _rec.size() > MAX_SECONDS * AudioServer.get_mix_rate():
@@ -250,11 +284,45 @@ func transcribe_samples(samples: PackedFloat32Array, rate: int) -> bool:
 		return false
 	f.store_buffer(wav_bytes(pcm, RATE))
 	f.close()
-	var args := PackedStringArray(["-m", TalkLocalAI.whisper_model(), "-f", wav_path, "-nt", "-np", "-l", "en", "-t", str(THREADS)])
 	_busy = true
+	match route(server != null and server.is_ready(), server != null and server.starting()):
+		"server":
+			server.transcribe(wav_path, func(text: String, ms: int, err: String) -> void: _on_server(wav_path, text, ms, err))
+		"wait":
+			_pending = wav_path  # warming up: worth a short wait (_process)
+			_pending_t = 0.0
+		_:
+			_run_cli(wav_path)
+	return true
+
+
+## Where a recording goes: the resident server when it's ready, a short wait
+## while it starts or warms, else whisper-cli (no server, or it failed). Pure.
+static func route(server_ready: bool, server_starting: bool) -> String:
+	if server_ready:
+		return "server"
+	return "wait" if server_starting else "cli"
+
+
+## The resident server answered; on an error, whisper-cli gets the same file.
+func _on_server(wav_path: String, text: String, ms: int, err: String) -> void:
+	if err != "":
+		print("[stt] server error (%s): whisper-cli instead" % err)
+		_run_cli(wav_path)
+		return
+	_busy = false
+	var clean := clean_transcript(text)
+	print("[stt] ms=%d via=server text=\"%s\"" % [ms, clean])
+	if clean.is_empty():
+		failed.emit("nothing heard")  # i18n-ignore (dev reason; the player sees TalkInput's hint)
+	else:
+		transcribed.emit(clean)
+
+
+func _run_cli(wav_path: String) -> void:
+	var args := PackedStringArray(["-m", TalkLocalAI.whisper_model(), "-f", wav_path, "-nt", "-np", "-l", "en", "-t", str(THREADS)])
 	_thread = Thread.new()
 	_thread.start(_run.bind(TalkLocalAI.whisper_exe(), args))
-	return true
 
 
 ## Worker thread: run whisper-cli and hand the result back to the main thread.
@@ -271,7 +339,7 @@ func _done(code: int, raw: String, ms: int) -> void:
 		_thread = null
 	_busy = false
 	var text := clean_transcript(raw)
-	print("[stt] ms=%d text=\"%s\"" % [ms, text])
+	print("[stt] ms=%d via=cli text=\"%s\"" % [ms, text])
 	if code != 0:
 		failed.emit("whisper exited with %d" % code)  # i18n-ignore (dev reason; the player sees TalkInput's hint)
 	elif text.is_empty():
