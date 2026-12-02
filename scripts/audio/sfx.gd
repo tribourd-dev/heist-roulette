@@ -171,6 +171,13 @@ const EVENTS := {
 	"door_opened_remotely": {"sound": "", "at": ""},
 	"key_taken": {"sound": "tool_pickup", "at": "by"},
 	"key_frisked": {"sound": "", "at": ""},
+	# Stage 3 (#353): the Clink and the pigeons. Silent until their own sounds
+	# (docs/ASSET_MANIFEST.md: a cell door's clang, a flock taking off); the
+	# pigeons' noise already brings the guards.
+	"clinked": {"sound": "", "at": ""},
+	"clink_escape": {"sound": "", "at": ""},
+	"pigeons": {"sound": "", "at": ""},
+	"false_alarm": {"sound": "keycard_beep", "at": "by"},
 	"mantrap_cycled": {"sound": "keycard_beep", "at": "by"},
 	"mantrap_released": {"sound": "door_unlock", "at": "by"},
 	"mantrap_held": {"sound": "camera_jam", "at": "by"},

@@ -150,9 +150,7 @@ static func _day_gate(lvl: GrandBankLevel) -> void:
 	term.target = g
 	term.method = "open_by"
 	lvl._add_scripted_obstacle(term, "checkpoint_terminal", "CheckpointTerminal", Vector3(7.5, B1 + 0.5, -38), Vector3(0.6, 1.0, 1.2), C_PANEL)
-	# The checkpoint guard (a stand-in for stage 3's): frisk him for the key.
-	lvl._add_guard("CheckpointGuard", [Vector3(1.5, B1, -37.5), Vector3(5.5, B1, -37.5)] as Array[Vector3])
-	lvl.guards[-1].set_meta("carries", "day_gate_key")
+	# The checkpoint guard who carries its key is GBPopulation's (stage 3).
 
 
 # --- Layer 3: the time-lock gate -------------------------------------------------------
@@ -354,8 +352,9 @@ static func _keys(lvl: GrandBankLevel) -> void:
 	# The vault clerk's cage key hangs in the counting room.
 	_key(lvl, "key_clerk", "clerk_key", Vector3(27.7, B1 + 1.4, -30))
 	if lvl.vault_door.lock == "keys":
-		# A stand-in until stage 3's president carries his: a spare in his desk.
-		_key(lvl, "key_president", "president_key", Vector3(15.2, TWO + 0.95, -14.5))
+		# The president carries his when he's in (GBPopulation); otherwise a spare in his desk.
+		if not GBPopulation.president_in(lvl, Difficulty.of(lvl.heist)):
+			_key(lvl, "key_president", "president_key", Vector3(15.2, TWO + 0.95, -14.5))
 		# The cabinet's: the armoury's key cabinet, or the company secretary's office.
 		# (Stage 2b moved the armoury into the notch's corner: its key cabinet is on the notch's wall.)
 		var cabinet := Vector3(21.6, ONE + 1.4, -37) if lvl.choice("second_key", 2) == 0 else Vector3(-7.7, TWO + 1.4, -42)

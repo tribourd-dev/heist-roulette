@@ -20,7 +20,13 @@ for lv in bank jewelry casino depot training grand_bank; do
 	"$G" --headless --path "$ROOT" -- "${ARGS[@]}" "${EXTRA[@]}" --level=$lv --port=$port --profile=bench 2>&1 | grep "\[perf\]" | sed "s/^/headless $lv: /" | tee -a "$OUT"
 	port=$((port + 1))
 done
+# The Grand Bank on Hard (stage 3, #353): its full population, the budget's own case.
+"$G" --headless --path "$ROOT" -- "${ARGS[@]}" --start-at=0,10 --difficulty=hard --level=grand_bank --port=$port --profile=bench 2>&1 | grep "\[perf\]" | sed "s/^/headless grand_bank hard: /" | tee -a "$OUT"
+port=$((port + 1))
 if [ "${1:-}" != "--no-window" ]; then
 	"$G" --path "$ROOT" --resolution 1280x720 -- --host --start-heist --seed=0 --saboteur=none --start-at=0,-3 --perf=10 --quit-after=14 --level=bank --port=$port --profile=bench 2>&1 | grep "\[perf\]" | sed "s/^/window bank: /" | tee -a "$OUT"
+	port=$((port + 1))
+	# The Grand Bank's hall with its people (district visibility, NPC bodies).
+	"$G" --path "$ROOT" --resolution 1280x720 -- --host --start-heist --seed=0 --saboteur=none --start-at=0,-3 --perf=10 --quit-after=14 --level=grand_bank --port=$port --profile=bench 2>&1 | grep "\[perf\]" | sed "s/^/window grand_bank: /" | tee -a "$OUT"
 fi
 echo "bench: wrote $OUT"

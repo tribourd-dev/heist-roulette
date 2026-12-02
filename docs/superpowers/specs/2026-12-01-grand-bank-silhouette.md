@@ -18,7 +18,7 @@ The stage 1 shell (#351) is a 56 × 48 m rectangle on every storey. Every outer 
 - **The outside:** a windowless screen wall with blind arches and engaged columns, the pavilion and the colonnaded corner. All 12 ways in keep their ids and kinds; five of them move a little.
 - **The stage 2b build plan**, with measurable "not a box" criteria.
 
-**The style reference is only a reference.** The bank stays fictional ("First National Bank: Head Office"). It has no real names and no real branding, and nothing here copies the drawings' plan. What I took from them is a set of rules, listed next.
+**The style reference is only a reference.** The bank stays fictional ("The Prosperous & Unassailable Bank: Head Office"). It has no real names and no real branding, and nothing here copies the drawings' plan. What I took from them is a set of rules, listed next.
 
 ---
 

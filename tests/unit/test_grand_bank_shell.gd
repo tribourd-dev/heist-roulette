@@ -29,12 +29,12 @@ func test_storey_areas_match_the_spec() -> void:
 	# outline clips G, 1 and 2; the courts are open air (WELL); the pavilion adds
 	# a room on 1 and 2; the front row on 2 is the terrace. Exact, as a regression
 	# check: test_grand_bank_rooms checks them against stage 1's within 10 %.
-	assert_eq(GrandBankRooms.area(0) + GrandBankRooms.area(0, GrandBankRooms.SHAFT), 2423.0, "G (the laundry chute is boxed in)")
-	assert_eq(GrandBankRooms.area(1), 2215.0, "1")
-	assert_eq(GrandBankRooms.area(2), 1507.0, "2 indoors")
-	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 828.0, "2 terraces")
-	assert_eq(GrandBankRooms.area(3) + GrandBankRooms.area(3, GrandBankRooms.OPEN), 1488.0, "the roof")
-	assert_eq(GrandBankRooms.area(0, GrandBankRooms.WELL), 72.0, "two 6 x 6 m courts")
+	assert_eq(GrandBankRooms.area(0) + GrandBankRooms.area(0, GrandBankRooms.SHAFT), 2405.0, "G (the laundry chute is boxed in; stage 3: the wider court)")
+	assert_eq(GrandBankRooms.area(1), 2197.0, "1")
+	assert_eq(GrandBankRooms.area(2), 1495.0, "2 indoors")
+	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 822.0, "2 terraces")
+	assert_eq(GrandBankRooms.area(3) + GrandBankRooms.area(3, GrandBankRooms.OPEN), 1476.0, "the roof")
+	assert_eq(GrandBankRooms.area(0, GrandBankRooms.WELL), 90.0, "Pigeon Court 6 x 6 m, Staff Court 6 x 9 m (stage 3)")
 	var indoor := 0.0
 	for k in range(GrandBankRooms.LOWEST, GrandBankRooms.HIGHEST):
 		indoor += GrandBankRooms.area(k)

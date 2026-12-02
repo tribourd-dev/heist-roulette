@@ -397,7 +397,7 @@ The massing that makes the Grand Bank "not a box" (spec `docs/superpowers/specs/
 | `arch_great_drum`, `arch_great_dome`, `arch_lantern_great` | Over the rotunda (`GBSilhouette._great_dome`) | Drum r 9.2–10.4 m, 11.1–13.6 m, a door on the west side; dome r 10.4 m × 5 m; lantern r 1.6 m × 2 m | Eight round windows in the drum; the dome is seen from inside (the drum ledge) too: coffers |
 | `arch_pavilion_drum`, `arch_pavilion_dome`, `arch_lantern_small` | Over the portico (`_pavilion`) | Drum r 2.2 m × 1.2 m; dome 2 m; lantern 1 m | The street's landmark from the van |
 | `arch_column_giant` | Every column (`GBSilhouette.columns()`: 4 colonnade, 4 portico, 13 engaged) | r 0.35 m (engaged 0.3 m), 7.4 m | One mesh, instanced; a classical order, plinth to capital |
-| `arch_entablature_curved`, `arch_frieze_pavilion` | On the colonnade; over the portico (`_columns`, `_pavilion`) | 0.9 × 0.5 m section; 16.6 × 0.5 m | **The frieze carries the bank's fictional name ("First National Bank"): lettering needed**, no real bank's branding |
+| `arch_entablature_curved`, `arch_frieze_pavilion` | On the colonnade; over the portico (`_columns`, `_pavilion`) | 0.9 × 0.5 m section; 16.6 × 0.5 m | **The frieze carries the bank's fictional name ("The Prosperous & Unassailable Bank", stage 3): lettering needed**, no real bank's branding |
 | `arch_blind_arch_panel`, `arch_cornice` | The screen wall (`_screen_wall`): 3 on the south front, 3 on the east, the cornice at 7.4 m round the fronts and the curve | 2.4 × 4.6 m panel with a round head; 0.4 × 0.4 m cornice | Recessed look; rustication on the thick walls |
 | `arch_vault_lead`, `arch_saucer_dome` | The walkable humps: the Long Room, the boardroom, the lounge (`_barrel`, `_saucer`) | 5.6 × 8 m (rise 0.75); 8 × 10 m (rise 1); r 4 m (rise 1) | Lead roofing with standing seams; keep the surface on the colliders (players walk on them) |
 | `arch_lantern_glass` | Every skylight's cap (`_lantern_caps`: three on the terraces, two on the vaults' crowns) | 2.4 × 2.4 m, 0.7 m pyramid on 2.8 m posts | Glazing bars |
@@ -412,3 +412,16 @@ The massing that makes the Grand Bank "not a box" (spec `docs/superpowers/specs/
 |---|---|---|---|
 | `ui_hold_arrow` | The edge arrow for a guard coming while you hold (`hold_watch.gd`; today an amber triangle) | ~36 px | A footsteps glyph or a small guard silhouette with an arrow, readable at the edge of view |
 
+## Grand Bank stage 3: people, the Clink and 2b's leftovers (#353; placeholders today)
+
+The population reuses the cartoon bodies (`ToonNpc`: guard, staff, civilian, police); no new rigs. Everything else is code-built boxes and labels (`gb_population.gd`, `gb_clink.gd`, `gb_extras.gd`, `gb_pigeons.gd`).
+
+| Asset | Where (code) | Size | Notes |
+|---|---|---|---|
+| `lettering_bank_name` | The frieze over the portico (`GBExtras._frieze`) | about 3 × 0.45 m, two lines | **"THE PROSPEROUS & UNASSAILABLE BANK"**, fictional (renamed in stage 3: no real bank's name). Bronze letters, a Label3D today |
+| `prop_armoured_truck`, `prop_pallet_stack` | The Bullion Yard (`GBExtras._yard`) | 2.3 × 2.6 × 5.6 m truck; 1.2 m pallets | Solid cover: keep inside the boxes. The delivery night (stage 6) parks it in the bay |
+| `prop_pigeon` (×7), `sfx_pigeons_flap`, `sfx_pigeons_coo` | Pigeon Court (`GBPigeons`) | 0.3 m birds | Pecking idle, a take-off that swirls up 13 m over 3 s; the flap is the noise a running crew makes (12 m) |
+| `prop_cell_door_barred`, `sign_the_clink`, `sfx_cell_door_clang` | The Clink's door off the east corridor (`GrandBankLevel._build_clink`) | 1.8 m door | A comic jail: a bench, a "THE CLINK" sign; the clang when a prisoner arrives (event `clinked`, silent today) |
+| `prop_security_console`, `prop_tape_recorder` | The control room (`GBPopulation.build`) | 1.4 × 0.9 m panel; 1 × 1.2 m cabinet | The operator's monitors: a bank of screens |
+| `prop_pay_phone` | The ATM lobby | as the bank's | Reuses the bank's pay phone |
+| `prop_van_brief_backing` | The van's side behind the brief board (`heist.gd`, every map) | 5 × 1.6 m | A painted board; today a dark panel so the street doesn't see mirrored text |

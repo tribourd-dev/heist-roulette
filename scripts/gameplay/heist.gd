@@ -459,6 +459,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append_array(_guard_catch.banner_lines(peer))  # a teammate is being cuffed
 	if engine_left > 0.0 and is_active():
 		out.append(tr("The driver panicked and flooded the engine! The van can leave in %d s") % ceili(engine_left))
+	if level != null and is_instance_valid(level) and level.has_method("banner_lines"):
+		out.append_array(level.banner_lines(peer))  # a level's own (the Grand Bank's Clink)
 	return out
 
 
@@ -527,7 +529,10 @@ func alarm_police_time() -> float:
 
 ## How fast guards grow suspicious right now (a shift change halves it, #207).
 func guard_focus() -> float:
-	return _surprises.guard_focus() if _surprises != null else 1.0
+	var f: float = _surprises.guard_focus() if _surprises != null else 1.0
+	if level != null and is_instance_valid(level) and level.has_method("guard_focus"):
+		f *= level.guard_focus()  # a level's own (the Grand Bank's false alarm: on edge)
+	return f
 
 
 ## Any peer: put my mask on (after holding the key MASK_TIME). One-way.
@@ -938,8 +943,10 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return {"prompt": item.pickup_prompt(), "time": pick_time}
 	if target.begins_with("player:"):
 		var id := target.substr(7).to_int()
-		if id != peer and is_cuffed(id):
-			return {"prompt": "Free teammate", "time": FREE_TIME}
+		var me := get_player(peer)
+		var them := get_player(id)
+		if id != peer and is_cuffed(id) and (me == null or them == null or Storey.same(me.global_position, them.global_position)):
+			return {"prompt": "Free teammate", "time": FREE_TIME}  # a floor apart, not offered (the host refuses it)
 	return {}
 
 
@@ -1092,6 +1099,8 @@ func request_interact(target: String) -> void:
 	var target_pos = _target_position(target)
 	if target_pos == null or _flat_dist(p.global_position, target_pos) > INTERACT_RANGE + 1.0:
 		return
+	if target.begins_with("player:") and not Storey.same(p.global_position, target_pos):
+		return  # a floor apart: no freeing anyone through it (the Grand Bank's Clink, #353)
 	if not hold_ok(sender, target, float(info.get("time", 0.0))):
 		return  # the hold wasn't really held (K15)
 
@@ -1291,6 +1300,8 @@ func cancel_alarm() -> void:
 		c.suspicion = 0.0
 		c.warning = 0.0
 	for c in get_civilians():
+		if c.is_released() or c.is_out():
+			continue  # gone home, or still out cold: a call-off brings nobody back (QA, #353)
 		c.cstate = Civilian.CState.IDLE if not c.is_restrained() else c.cstate
 		c.witness = 0.0
 
@@ -2160,7 +2171,19 @@ func _build_shared() -> void:
 	_brief_board.outline_size = 8
 	_brief_board.position = Vector3(-1.26, 1.75, 10.6)
 	_brief_board.rotation.y = deg_to_rad(-90)  # readable from the west side, where the rack is
+	_brief_board.double_sided = false  # from the street (east) no mirrored text: a plain backing
 	add_child(_brief_board)
+	var backing := MeshInstance3D.new()
+	backing.name = "BriefBacking"
+	var backing_mesh := BoxMesh.new()
+	backing_mesh.size = Vector3(0.04, 1.6, 5.0)
+	var backing_mat := StandardMaterial3D.new()
+	backing_mat.albedo_color = Color(0.16, 0.18, 0.22)
+	backing_mesh.material = backing_mat
+	backing.mesh = backing_mesh
+	backing.position = Vector3(-1.23, 2.0, 10.6)  # on the van's side, just behind the text
+	backing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(backing)
 
 	# The job board, on the van's side next to the brief: the host picks the target.
 	_job_board = Area3D.new()

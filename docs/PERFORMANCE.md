@@ -36,6 +36,62 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## Grand Bank stage 3 (2026-12-02): with the people (#353)
+
+Same machine. Headless `--perf=12`, Hard, seed 0, `--start-heist`, the host at the van. Windowed runs are 1600 × 900 with vsync on, at the 16 viewpoints of step 1 below. **The machine was shared with other agents' Godot runs all session**, so headless numbers vary from run to run by up to 2×. While the bench ran, even the small bank read 3.0 + 4.2 ms against its usual 0.7 + 0.7. The table gives medians of three quiet runs, plus a same-session baseline with the population switched off.
+
+| Measure | Stage 3 | Limit |
+|---|---|---|
+| Host simulation, Hard, idle, alone (process + physics) | **2.1 + 2.1 = 4.2 ms** (three runs: 4.1, 4.2, 4.4). Without the population, same session: 1.8 + 1.0 = 2.8 ms (stage 2's 2.85) | 4 ms: **just over** |
+| Host simulation, Hard, four peers on one machine | 5.1 + 6.3 (p95 11.9 / 4.5), measured before the wake range and the camera changes. Four Godot processes share 8 threads here: the small bank reads 3.5 + 2.5 the same way, the Grand Bank without NPCs 4.2 + 6.0 | needs separate machines |
+| Host simulation in the assault | Not cleanly measured. `--dev-assault-run`'s `--perf` window takes in two heist restarts and a level rebuild (avg 8–9 + 18 ms, p95 up to 110). Needs a steady-state assault probe | 6 ms |
+| Stuck guards, 10 minutes, Hard, every NPC awake (`HR_GB_AWAKE=1`) | **longest still: 2 s** (the booth guard turning at his post) | 3 s |
+| Draw calls with the people, worst viewpoint | **953**, the hall with two patrols. Bridge looking down 950, hall 889, street 772, street2 755, trading floor 743, corner 678, bridge north 677, yard 665, east terrace 616, roofscape 532, east lane 528, archives 468, archives NE 415, plank 413, Staff Court 244, rotunda 236 | 1,100 |
+| Nodes | **4,323** windowed (batched); 4,517 headless (not batched); 4,567 headless with four players | 4,500 (windowed: in; headless: 1.5 % over) |
+| Memory | 205 MB windowed, 180 MB headless | 400 MB |
+| Frame, windowed, the hall | 16.7 ms avg, 1 % low 60, no slow frames | 60 fps |
+| NPC count on duty | 30 (Normal, four players), 32 (Hard, president in); `test_the_budget_holds_on_every_seed`, seeds 0–20 × tiers × crews × before and after closing | 30 / 32 |
+
+**What the host cost took** (the population cost 3.6 ms at first):
+- Sleepers have no physics tick at all. GBDistricts walks their rails at each full pass, and their navigation agents are switched off.
+- A calm NPC that nobody sees from the host thinks 10 times a second, and each step covers the time since the last.
+- An NPC in sight of a player's area still sleeps past 32 m from every player (`WAKE_RANGE`). That's further than anyone perceives and further than NPC bodies are drawn.
+- The full pass runs when a player changes area, or every 0.25 s.
+- Dormant cameras only sweep.
+- NPC synchronizers send every 0.1 s, and their visibility is re-checked at each full pass, not every frame.
+- NPC bodies aren't animated where nobody sees them, nor on a headless host.
+
+**Draw calls with the people:** NPC bodies cast no sun shadow and are drawn within 30 m, and only the two guard torches nearest the camera cast shadows. Before those three changes the hall measured 1,454 and the bridge 1,898.
+
+**Not measured:** the network (64 kbit/s), the Steam Deck, and the assault in a steady state.
+
+## Grand Bank stage 3, step 1 (2026-12-01): district visibility (#353)
+
+`GBDistricts` replaces stage 2's storey cull. Every mesh, label and fixed light is tagged with the areas (a district on a storey, or outside) it touches; a camera hides what its area can't see. What sees what is derived from the room plan: neighbours on the storey, holes in floors, and the atrium and courts as open columns. Batches group one area's meshes per material over 64 m cells (16 m cells with areas tripled the batches), and indoor batches don't cast the sun's shadow (the roof's shadow already covers them). Measured before any NPC is added, same machine and method as stage 2b: windowed 1600 × 900, vsync on, free camera (local-only `SHOT_CAM` hack), seed 0, draw calls at the end of `--perf=9`.
+
+| Viewpoint | Before (stage 2b on today's main) | After |
+|---|---|---|
+| The street from (10, 1.7, 16) | 1,095 | **645** |
+| The street from (14, 1.7, 18) | 1,079 | 640 |
+| The hall floor | 1,029 | 713 |
+| The bridge looking down (the worst now) | — | **798** |
+| The trading floor | — | 627 |
+| The yard | — | 628 |
+| The round corner | — | 586 |
+| The bridge looking north | — | 573 |
+| The east lane | — | 501 |
+| The archives looking north | — | 483 |
+| The east terrace | — | 473 |
+| The roofscape | — | 412 |
+| The archives looking north-east | — | 361 |
+| The plank | — | 349 |
+| The rotunda (B2) | — | 205 |
+| Staff Court | — | 198 |
+
+- **Worst viewpoint 798, inside the ≤ 900 target** set for before the NPCs, and 1,100 for the greybox. Nodes in the tree fell from 3,513 to 3,411 (fewer batches). The screenshots match stage 2b's at the street and in the hall (nothing pops at these viewpoints).
+- **A trade-off:** an area two doors away isn't drawn; looking through two aligned doors you may see the far room's contents appear as you step through the first. Its walls are always drawn (a wall belongs to every area it touches).
+- **Network relevance and NPC sleep** share the same areas (see step 2 below).
+
 ## Grand Bank stage 2b (2026-12-01): the silhouette, not a box (#373)
 
 Measured at `ba4e77d` (windowed) and at the final commit (headless). Stage 2 plus the new outline, the thick angled and curved walls, the courts, the rotunda, the domes, the pavilion, the colonnade, the screen wall, the humps, the roof clutter, 21 columns in one MultiMesh, 1 spot and 3 omni lights (no shadows).

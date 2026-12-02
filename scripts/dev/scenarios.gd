@@ -2116,7 +2116,7 @@ static func _guard_catch(r: ScenarioRunner) -> void:
 	await r.shot("wriggled")
 	var again := await r.wait_for(func() -> bool: return h.is_nabbed(id) or h.is_cuffed(id), 8.0)
 	r.check("grabbed again once the slip and the daze are over", true, again and h.is_nabbed(id))
-	r.check("harder the second time", true, c._taps.get(id, 0) > GuardCatch.STRUGGLE_TAPS)
+	r.check("harder the second time", true, c._taps.get(id, 0) > CrewScale.taps(h.crew(), GuardCatch.STRUGGLE_TAPS))  # a solo crew's taps are scaled (#377)
 	var t0 := r._now()
 	var cuffed := await r.wait_for(func() -> bool: return h.is_cuffed(id), 4.0)
 	r.check("nobody helps: the cuffs click", true, cuffed)

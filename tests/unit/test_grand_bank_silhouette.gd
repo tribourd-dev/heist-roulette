@@ -181,15 +181,14 @@ func test_no_gate_stands_in_a_skew_or_curved_wall() -> void:
 	assert_eq(bad.size(), 0, "gates in a thick angled or curved wall: %s" % ", ".join(bad))
 
 
-func test_storey_cull_hides_the_shell_out_of_sight() -> void:
-	# Stage 2b's draw-call stopgap: the shell's batches by storey (GBStoreyCull.sees_shell).
-	assert_false(GBStoreyCull.sees_shell(0, -2), "from the street: not the vault level")
-	assert_true(GBStoreyCull.sees_shell(0, -1), "down the marble stair: B1")
-	assert_false(GBStoreyCull.sees_shell(1, -1), "from upstairs: no basement")
-	assert_true(GBStoreyCull.sees_shell(3, 0), "from the roof: the ground floor (the courts)")
-	assert_true(GBStoreyCull.sees_shell(-1, 0), "up the stair from B1: the ground floor")
-	assert_true(GBStoreyCull.sees_shell(-1, 1), "and the slab over it")
-	assert_false(GBStoreyCull.sees_shell(-2, 2), "from the vault: nothing upstairs")
+func test_district_visibility_hides_the_shell_out_of_sight() -> void:
+	# Stage 3's district visibility (GBDistricts) replaced 2b's storey cull.
+	var street := GBDistricts.visible_for(GBDistricts.OUT, 0)
+	assert_false(street.has("-2:D12"), "from the street: not the vault level")
+	assert_false(GBDistricts.visible_from("1:D7").has("-1:D11"), "from upstairs: no basement")
+	assert_true(GBDistricts.visible_from("0:D6").has("-1:D11"), "down the marble stair: B1")
+	assert_true(GBDistricts.visible_from("3:D10").has("3:D14"), "from the roof: down into the courts")
+	assert_false(GBDistricts.visible_from("-2:D12").has("2:D9"), "from the vault: nothing upstairs")
 	# The street's slab reaches the street (y 0): it is the ground floor's, not a basement's (QA, stage 2b).
 	assert_eq(Arch._storey_of(AABB(Vector3(-52, -0.5, -66), Vector3(104, 0.5, 86))), 0, "the ground's slab")
 	assert_eq(Arch._storey_of(AABB(Vector3(0, -3.7, 0), Vector3(1, 3.5, 1))), -1, "a B1 wall")

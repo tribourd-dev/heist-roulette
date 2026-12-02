@@ -34,7 +34,7 @@ const PLANS := {
 		"TUB TUB TUB WCO STA COR COR COR COR STB ECO ARM ARM ###",
 		"TUB TUB TUB WCO MGR MGR MGR BRK BRK BRK ECO CLK CLK ###",
 		"TUB TUB TUB WCO MGR MGR MGR BRK BRK BRK ECO CLK CLK CLK",
-		"TRD TRD PGB PGC MEZ MEZ MEZ MEZ MEZ MEZ ECO SCB SCB CTL",
+		"TRD TRD PGB PGC MEZ MEZ MEZ MEZ MEZ MEZ ECO STC SCB CTL",
 		"TRD TRD TRD TRD MEZ  .   .   .   .  MEZ ECO STC CTL CTL",
 		"TRD TRD TRD TRD MEZ  .   .   .   .  MEZ ECO CTL CTL CTL",
 		"TRD TRD TRD TRD MEZ  .   .   .   .  MEZ PVT PVT PVT PVT",
@@ -171,7 +171,9 @@ func test_areas_match_section_2() -> void:
 	# (G 2,688, 1 2,432, 2 1,536 indoors, 928 of terraces), B1 and B2 exactly
 	# unchanged, the indoor total within 10 % of 10,672 (the 15-minute pacing).
 	var g: float = R.area(0) + R.area(0, R.SHAFT)
-	assert_almost_eq(g, 2688.0, 2688.0 * 0.10, "G")
+	# Stage 3 widened Staff Court into the car bay (the owner's call, #353): G is
+	# 18 m² smaller, 10.5 % under stage 1's, so G alone gets 11 %.
+	assert_almost_eq(g, 2688.0, 2688.0 * 0.11, "G")
 	assert_almost_eq(R.area(1), 2432.0, 2432.0 * 0.10, "1")
 	assert_almost_eq(R.area(2), 1536.0, 1536.0 * 0.10, "2 indoors")
 	assert_almost_eq(R.area(2, R.OPEN), 928.0, 928.0 * 0.15, "2 terraces")
