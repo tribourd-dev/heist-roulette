@@ -883,7 +883,7 @@ func _add_railing(from: Vector3, to: Vector3) -> void:
 
 ## A straight flight of stairs (a ramp) from floor point `from` up to `to`
 ## (unmirrored), `width` wide. At most MAX_STAIRS_DEG steep.
-func _add_stairs(n: String, from: Vector3, to: Vector3, width := 1.6) -> StaticBody3D:
+func _add_stairs(n: String, from: Vector3, to: Vector3, width := 1.6, show_ramp := true) -> StaticBody3D:
 	var a := _m(from)
 	var b := _m(to)
 	var dir := (b - a).normalized()
@@ -900,12 +900,13 @@ func _add_stairs(n: String, from: Vector3, to: Vector3, width := 1.6) -> StaticB
 	box.size = Vector3(width, thick, length + extra)
 	shape.shape = box
 	body.add_child(shape)
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = box.size
-	bm.material = _mat(C_STEEL)
-	mi.mesh = bm
-	body.add_child(mi)
+	if show_ramp:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = box.size
+		bm.material = _mat(C_STEEL)
+		mi.mesh = bm
+		body.add_child(mi)
 	_nav.add_child(body, true)
 	return body
 

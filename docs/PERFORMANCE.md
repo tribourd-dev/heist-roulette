@@ -36,6 +36,27 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## Grand Bank: the owner's Codex machines, neighbour fronts and shell finishes (2026-12-02, #401)
+
+The owner's Codex work on main after the texture pack (#398) and the van (#399): four animated machines, twelve neighbour fronts, stepped treads, skirting and casings, rail caps, handrails, teller stations. Same machine and method as the pack below: windowed 1600 × 900, vsync on, seed 0, `--start-heist`, `--perf=8` at fixed free cameras (local-only `SHOT_CAM` hack), 15 guards, 14 cameras and 15 civilians. The machine was shared with other agents' Godot runs.
+
+| Measure | As Codex made it | After review | The pack alone (below) | Limit |
+|---|---|---|---|---|
+| Draw calls, worst viewpoint | 1,158, the hall floor (7, 1.7, -3) | **1,038**, the hall floor | 925 | 1,100 |
+| Hall / bridge looking down / street / yard / trading floor | 1,070 / 1,088 / 971 / 818 / 938 | 961 / 997 / 867 / 738 / 822 | 893 / 950 / 803 / 678 / 752 | 1,100 |
+| The machines' rooms: teller 02 / counting room / mail room / Tube Exchange | — | 717 / 84 / 285 / 275 | — | 1,100 |
+| The fronts: the street looking east / west, the roof looking west / east | — | 236 / 279 / 343 / 111 | — | 1,100 |
+| Nodes, windowed | 4,553 | **4,473** | 4,370 | 4,500 |
+| Frame, vsync on | 16.7 ms avg at every viewpoint, 1 % low 30–60 | 16.7 ms avg, p95 16.67 at all 23, 1 % low 50–60 | 60 fps | 60 fps |
+
+**What brought it back under the limits:** one trim mesh per storey for the skirting, casings and rail caps (not one per wall run, and one material, not two); stair treads in the shell's own stone, steel and trim materials (no new batches); the handrails and teller stations in the hall trim's brass, walnut and stone; one neighbour-front mesh per material per side (21, not 60); no shadows from the machines.
+
+**Trade-off, recorded:** each storey's trim is one mesh, so district culling can't hide part of it: it draws whenever any area on its storey is in sight. That costs triangles (a few thousand per storey), not draw calls; splitting it by district would cost a draw call per visible district instead.
+
+**Host and clients:** the machines animate only where something draws (a headless host doesn't play them): four AnimationPlayers, 14 tracks in all. Nothing about them is networked.
+
+**Not measured:** odd seeds windowed, 4 players, the Steam Deck. Headroom is thin: 62 draw calls and 27 nodes.
+
 ## Grand Bank texture and decoration pack (2026-12-02)
 
 The owner's pack on stage 3. It adds textured, normal-mapped finishes on the batched shell (`GBSurfaces`), plus plaques, trim, the frieze, signs and 4 short-range omni lights without shadows (`GBLandmarks`). Everything is culled by stage 3's district visibility (`GBDistricts`). Plaques are merged per picture and district area and drawn within 30 m; the trim casts no shadow.
