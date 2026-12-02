@@ -270,3 +270,13 @@ Real microphones are noisier than synthetic voices: if players report misheard o
 - **A reflex is voiced only by the turn of the utterance that caused it** (a question a second after "come with me" got "Right behind you." before).
 - **She keeps up:** `Teller.catch_up_speed` hurries her when the gap passes 2 m, up to 7.5 m/s (a crew sprint is 7), so a running escort doesn't leave her behind BREAK_RANGE. The group "Open the vault." in the playtest missed her because a led teller wasn't a listener (now she is).
 - **Two-peer check:** `talk_orders` phase v (tools/talk_check.sh V1–V4): from behind the counter "Teller, come with me." leads her, a direct question to her is answered, "Open the vault." is taken, and walking the tools run's route to the door, she opens the vault.
+
+### 12.7 Line quality (2026-12-02)
+
+The owner's playtests showed a 4B model copying itself ("I'm not a robber, I'm just the bank's friend" to four different things in one run), ignoring the question, and claiming other roles.
+
+- **Never repeat:** the NPC's last three lines are listed in the turn ("already said, never repeat these") and kept out of the memory list (where the model copied them as a template). After the model answers, `LineQuality.near_repeat` (normalised, word overlap ≥ 0.75 or containment) catches a repeat anyway; the line is replaced by the first fresh in-character variant: the fixed reflex's line, a role knowledge line (`NpcRoles.KNOWLEDGE_LINES`, when the question was about the vault or key), the scripted brain's line, the role's default, its fillers; else no line.
+- **Role knowledge first:** when the question touches what the role knows (vault, key, safe, door, who's in charge…), "Use this first, briefly: <knows>" opens the turn.
+- **Answer what was asked:** three short few-shot examples in the fixed system prompt (a hostage question about the vault, a fixed get_down order, small talk). The prefix stays identical between turns (cached).
+- **No false claims:** the prompt forbids claiming another role or calling itself a robber / denying it; `LineQuality.bad_claim` catches "I'm (not) a robber", "I'm just the teller" (from someone else), not accusations ("You're not the janitor"). `LineQuality.foreign` catches a line drifting into another script. Every turn logs `[talk] exchange … asked="…" said="…"` (with the model's original when replaced).
+- Tried and dropped: llama-server `presence_penalty` 0.4 (didn't stop the copying, pushed a line into Chinese).

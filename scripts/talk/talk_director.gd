@@ -80,7 +80,17 @@ const SYSTEM_PROMPT := (
 	+ "(masks, weapons, robbery talk): scared people do what they're told, nervous ones panic, bold ones run for "
 	+ "a guard or a phone, staff cooperate fearfully. When an action is already fixed, only say a line that fits it. "
 	+ "The PRIMARY character answers with one short spoken line (under 12 words) "
-	+ "and one action from its list. Bystanders only pick an action. Reply with compact JSON on one line, no spaces or newlines. /no_think"
+	+ "and one action from its list. Bystanders only pick an action. "
+	+ "The line answers what was just said, using what the character knows. Never repeat a line the character "
+	+ "already said: always say something new. A character never claims to be someone else, and never calls "
+	+ "itself a robber or says it isn't one. "
+	+ "Examples. Asked \"How do I get into the vault?\" by a masked robber, the teller (who holds the key) answers: "
+	+ "{\"primary\":{\"action\":\"speak\",\"target\":\"\",\"line\":\"Only my key opens it, at the vault door. Please, don't hurt me!\",\"suspicion\":1},\"bystanders\":{}} "
+	+ "Told \"Everybody get down!\" with the action fixed to get_down, a customer answers: "
+	+ "{\"primary\":{\"action\":\"get_down\",\"target\":\"\",\"line\":\"Okay, okay, I'm down! Nobody panic!\",\"suspicion\":0},\"bystanders\":{}} "
+	+ "Greeted \"Lovely day, isn't it?\", the concierge answers: "
+	+ "{\"primary\":{\"action\":\"speak\",\"target\":\"\",\"line\":\"Indeed. Have you an appointment?\",\"suspicion\":0},\"bystanders\":{}} "
+	+ "Reply with compact JSON on one line, no spaces or newlines. /no_think"
 )
 const CONTRADICTION_SYSTEM := "You judge whether two people are telling the same story. Reply with compact JSON on one line, no spaces or newlines. /no_think"
 const CONTRADICTION_SCHEMA := {"type": "object", "properties": {"verdict": {"type": "string",
@@ -787,9 +797,16 @@ func build_turn(job: Dictionary) -> Dictionary:
 	var lines := PackedStringArray()
 	lines.append("PRIMARY: %s (id \"%s\"). Mood: %s. Suspicion of %s: %d." % [npc_label(p), npc_id(p), m.mood,
 		name_of(int(job.peer)), int(m.suspicion.get(int(job.peer), 0))])
+	var knows: String = NpcRoles.get_role(role).get("knows", "")
+	if knows != "" and LineQuality.knowledge_asked(str(job.text)):
+		lines.append("Use this first, briefly: %s" % knows)  # asked about the vault, the key… (#383)
 	lines.append("What %s knows:" % npc_label(p))
-	for l in m.render(names, npc_names):
-		lines.append("- " + l)
+	for e in m.all_entries():
+		if not LineQuality.is_own_line(e):  # its own lines go below, not as a template to copy
+			lines.append("- " + NpcMind.render_entry(e, names, npc_names))
+	var recent := LineQuality.own_lines(m.all_entries())
+	if not recent.is_empty():
+		lines.append("%s already said (never repeat these, say something new): \"%s\"" % [npc_label(p).capitalize(), "\" / \"".join(recent)])
 	if not job.bystanders.is_empty():
 		lines.append("BYSTANDERS (an action each, no lines):")
 		for b: Node3D in job.bystanders:
@@ -943,6 +960,7 @@ func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void
 	var m := mind_for(p)
 	if peer != 0:
 		m.adjust_suspicion(peer, int(pr.suspicion))
+	pr.line = _fresh_line(p, pr, req, str(job.text))
 	var reflexed: bool = str(req.get("fixed", "")) != "" and str(req.fixed) == pr.action
 	var res := {"follow": null} if reflexed else actions.apply(p, pr.action, pr.target, peer)  # a reflex is done already
 	if pr.line != "":
@@ -966,6 +984,45 @@ func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void
 				"primary": follow, "bystanders": [] as Array[Node3D]})
 		else:
 			TalkLog.out("chain bound root=%d depth=%d: no follow-up" % [job.root, job.depth])
+
+
+## The model's line, unless it repeats one of the NPC's last lines or makes a
+## bad claim ("I'm not a robber"): then an in-character variant (the scripted
+## brain's line, the reflex's line, the role's default), else no line. Logs the
+## exchange for QA. (#383, owner's playtests)
+func _fresh_line(npc: Node3D, pr: Dictionary, req: Dictionary, asked: String) -> String:
+	var line: String = pr.line
+	if line == "":
+		return ""
+	var role := NpcRoles.role_of(npc)
+	var recent := LineQuality.own_lines(mind_for(npc).all_entries())
+	var why := ""
+	if LineQuality.near_repeat(line, recent):
+		why = "repeat"
+	elif LineQuality.bad_claim(line, role):
+		why = "claim"
+	elif LineQuality.foreign(line):
+		why = "script"
+	var out := line
+	if why != "":
+		var scripted = parse_json(BrainScripted.decide(req))
+		var candidates: Array = []
+		var fixed := str(req.get("fixed", ""))
+		if fixed != "":
+			candidates.append(SpokenOrders.reflex_line(fixed))  # the action's own words first
+		if LineQuality.knowledge_asked(asked):
+			var known: Array = NpcRoles.KNOWLEDGE_LINES.get(role, []).duplicate()
+			var start := absi(int(req.get("id", 0))) % maxi(1, known.size())
+			candidates.append_array(known.slice(start) + known.slice(0, start))  # a different one each time
+		if scripted is Dictionary and scripted.get("primary") is Dictionary:
+			candidates.append(str(scripted.primary.get("line", "")))
+		candidates.append(SpokenOrders.reflex_line(str(req.get("fixed", ""))))
+		candidates.append(BrainScripted.DEFAULT_LINES.get(role, ""))
+		candidates.append_array(FILLERS.get(role, FILLERS["*"]))
+		out = LineQuality.pick_fresh(candidates, recent, role)
+	TalkLog.out("exchange id=%s npc=%s asked=\"%s\" said=\"%s\"%s" % [str(req.get("id", "?")), npc.name,
+		asked.replace("\"", "'"), out.replace("\"", "'"), (" replaced=%s model=\"%s\"" % [why, line.replace("\"", "'")]) if why != "" else ""])
+	return out
 
 
 ## Host: broadcast `npc`'s line and action (SpokenOrders uses it too: same utt ids, log and hashes).

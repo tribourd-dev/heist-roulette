@@ -1867,6 +1867,10 @@ static func _talk_orders(r: ScenarioRunner) -> void:
 		return not l.is_empty() and str(l[3]) != ""
 	r.check("v. the led teller answers a question (not dropped)", true, await r.wait_for(answered_v, 12.0))
 	await r.wait(1.6)
+	n = got.size()
+	net.say("Who has the key?", h.get_path_to(teller), TalkNet.MODE_DIRECT)
+	r.check("v. and a second one", true, await r.wait_for(answered_v, 12.0))
+	await r.wait(1.6)
 	net.say("Open the vault.", NodePath(), TalkNet.MODE_GROUP)
 	for p in [Vector3(7, 0.1, -8.9), Vector3(7, 0.1, -11.0), Vector3(8, 0.1, -13.1)]:
 		await r.walk_to(p)

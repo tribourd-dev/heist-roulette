@@ -27,6 +27,8 @@ const TIMEOUT := 8.0
 ## Flash attention stays "auto": forcing "-fa on" put it on the CPU on the
 ## dev PC's Vulkan build (~10 s a turn instead of ~1.7 s).
 const MAX_TOKENS := 96
+## (#383: presence_penalty 0.4 didn't stop a 4B model copying its last line and
+## once pushed a line into Chinese; repeats are caught after the fact instead.)
 
 ## "starting", "ready", "failed" or "" (not started).
 var status := ""

@@ -1256,3 +1256,100 @@ func test_a_quick_second_utterance_waits_instead_of_vanishing() -> void:
 	director._peer_last.clear()
 	await wait_physics_frames(3)
 	assert_false(director._deferred_say.has(me.name.to_int()), "handled once the first was answered")
+
+
+# --- Line quality (#383: repeats, "I'm not a robber", answering the question) ---------------------
+
+func test_near_repeats_are_caught() -> void:
+	var recent := PackedStringArray(["I'm not a robber, I'm just the bank's friend", "I need to verify your union membership."])
+	assert_true(LineQuality.near_repeat("I’m not a robber, I’m just the bank’s friend", recent), "curly quotes, same line")
+	assert_true(LineQuality.near_repeat("I need to verify your union membership!", recent))
+	assert_false(LineQuality.near_repeat("Only my key opens it, at the vault door.", recent))
+	assert_false(LineQuality.near_repeat("", recent))
+
+
+func test_bad_claims_are_caught() -> void:
+	assert_true(LineQuality.bad_claim("I'm not a robber, I'm just the bank's friend", "teller"))
+	assert_true(LineQuality.bad_claim("I'm just the teller here", "janitor"), "another role's job")
+	assert_false(LineQuality.bad_claim("I'm just the teller here, please don't hurt me", "teller"), "her own role is fine")
+	assert_false(LineQuality.bad_claim("Only my key opens the vault.", "teller"))
+
+
+func test_knowledge_questions() -> void:
+	assert_true(LineQuality.knowledge_asked("How do I get into the vault?"))
+	assert_true(LineQuality.knowledge_asked("Who has the key?"))
+	assert_false(LineQuality.knowledge_asked("Lovely weather today."))
+
+
+func test_own_lines_and_pick_fresh() -> void:
+	var entries := [
+		{"kind": NpcMind.SEEN, "text": "You saw Player 1 pull on a mask!"},
+		{"kind": NpcMind.SEEN, "text": "You said to Player 1: \"First line.\""},
+		{"kind": NpcMind.CLAIM, "text": "Open the vault."},
+		{"kind": NpcMind.SEEN, "text": "You said to Player 1: \"Second line.\""},
+	]
+	assert_eq(LineQuality.own_lines(entries), PackedStringArray(["First line.", "Second line."]))
+	assert_true(LineQuality.is_own_line(entries[1]))
+	assert_false(LineQuality.is_own_line(entries[0]))
+	assert_eq(LineQuality.pick_fresh(["Second line.", "", "I'm not a robber!", "Something new."], PackedStringArray(["Second line."]), "teller"),
+		"Something new.")
+
+
+func test_prompt_puts_knowledge_first_and_lists_own_lines() -> void:
+	await _setup()
+	_unarmed()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	var m := director.mind_for(t)
+	m.remember(NpcMind.SEEN, "You said to Player 1: \"I'm not a robber, I'm just the bank's friend\"", me.name.to_int(), "self", 1.0)
+	var req := director.build_turn({"primary": t, "bystanders": [] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "How do I get into the vault?", "group": false, "depth": 0})
+	assert_string_contains(req.user, "Use this first, briefly: You hold the vault key")
+	assert_string_contains(req.user, "already said (never repeat these")
+	assert_false(req.user.contains("- You said to Player 1"), "its own lines aren't in the memory list as a template")
+	assert_string_contains(req.system, "never calls itself a robber")
+	assert_string_contains(req.system, "Only my key opens it", "few-shot examples in the fixed prefix")
+	req = director.build_turn({"primary": t, "bystanders": [] as Array[Node3D], "peer": me.name.to_int(),
+		"text": "Lovely weather.", "group": false, "depth": 0})
+	assert_false(req.user.contains("Use this first"), "small talk doesn't drag the vault in")
+
+
+func test_a_repeated_model_line_is_replaced() -> void:
+	await _setup()
+	_unarmed()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var t := _teller()
+	director.mind_for(t).remember(NpcMind.SEEN, "You said to Player 1: \"I'm not a robber, I'm just the bank's friend\"",
+		me.name.to_int(), "self", 1.0)
+	var req := {"primary_role": "teller", "allowed": ["speak"], "text": "How do I get into the vault?", "peer": me.name.to_int(), "id": 9}
+	var out := director._fresh_line(t, {"line": "I’m not a robber, I’m just the bank’s friend"}, req, "How do I get into the vault?")
+	assert_ne(out, "")
+	assert_false(LineQuality.near_repeat(out, PackedStringArray(["I'm not a robber, I'm just the bank's friend"])))
+	assert_string_contains(out, "key", "the scripted vault answer stands in")
+	assert_eq(director._fresh_line(t, {"line": "Only my key opens it."}, req, "x"), "Only my key opens it.", "a fresh line stays")
+
+
+func test_accusations_are_not_bad_claims() -> void:
+	assert_false(LineQuality.bad_claim("You're not the janitor. I saw you come in!", "concierge"))
+	assert_true(LineQuality.bad_claim("I'm the janitor, honest.", "concierge"))
+
+
+func test_a_repeated_key_answer_falls_back_to_knowledge() -> void:
+	await _setup()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var t := _teller()
+	director.mind_for(t).remember(NpcMind.SEEN, "You said to Player 1: \"I can open it, but only with my key, and it takes a minute at the door.\"",
+		me.name.to_int(), "self", 1.0)
+	var req := {"primary_role": "teller", "allowed": ["speak"], "text": "Who has the key?", "peer": me.name.to_int(), "id": 4}
+	var out := director._fresh_line(t, {"line": "I can open it, but only with my key, and it takes a minute at the door."}, req, "Who has the key?")
+	assert_true(out in NpcRoles.KNOWLEDGE_LINES.teller, "a knowledge answer, not 'Next in the queue': %s" % out)
+	for role: String in ["teller", "concierge", "janitor", "customer", "guard", "manager"]:
+		assert_false(NpcRoles.KNOWLEDGE_LINES[role].is_empty(), role)
+
+
+func test_lines_drifting_into_another_script_are_caught() -> void:
+	assert_true(LineQuality.foreign("I won't let you leave until you're干净"))
+	assert_false(LineQuality.foreign("Okay, okay! Don’t hurt me… please."), "curly quotes and an ellipsis are fine")
+	assert_false(LineQuality.foreign("Café au lait, señor?"), "accented Latin is fine")
