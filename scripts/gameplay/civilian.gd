@@ -253,6 +253,10 @@ var evacuates := false
 var leaving := false
 ## Every peer: when their state last arrived (or was made, on the host).
 var net_seen_ms := 0
+## Set by the level (GBDistricts.filter_syncs): its updates stop when out of a
+## peer's relevance, so a long silence means "hide". False elsewhere: a
+## network hiccup on the small maps hides nobody.
+var relevance_managed := false
 
 
 ## Host: nothing on their mind, so they may sleep.
@@ -287,7 +291,7 @@ func _step_leave(delta: float, speed: float) -> void:
 
 ## Every peer: a client that hasn't heard about them lately (out of relevance).
 func is_stale() -> bool:
-	return not multiplayer.is_server() and Time.get_ticks_msec() - net_seen_ms > STALE_MS
+	return relevance_managed and not multiplayer.is_server() and Time.get_ticks_msec() - net_seen_ms > STALE_MS
 
 
 ## Back home, calm, nobody holding them.
@@ -561,7 +565,7 @@ func _physics_process(delta: float) -> void:
 	# Before the alarm, a free civilian thinks think_hz times a second (the
 	# Grand Bank's crowd); each step covers the time since the last.
 	_step_k = 1.0
-	if think_hz > 0.0 and not heist.is_alarm() and not is_restrained():
+	if think_hz > 0.0 and not drawn and not heist.is_alarm() and cstate == CState.IDLE and witness <= 0.0 and _curious_point == null:
 		_think_acc += delta
 		if _think_acc < 1.0 / think_hz:
 			return

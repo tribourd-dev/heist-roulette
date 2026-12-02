@@ -310,8 +310,13 @@ var off_duty := false
 var reserve := false
 ## Every peer: when this guard's state last arrived (or was made, on the host).
 var net_seen_ms := 0
+## Set by the level (GBDistricts.filter_syncs): its updates stop when out of a
+## peer's relevance, so a long silence means "hide". False elsewhere: a
+## network hiccup on the small maps hides nobody.
+var relevance_managed := false
 var _rail := PackedVector3Array()
 var _rail_wp := PackedInt32Array()
+var _rail_rough := false
 var _rail_i := 0
 var _sleep_t := 0.0
 
@@ -328,6 +333,8 @@ func can_sleep() -> bool:
 ## rail was taking him to.
 func set_sleeping(on: bool) -> void:
 	on = on and can_sleep()
+	if on and is_inside_tree() and NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) == 0:
+		on = false  # no navmesh yet: no rail to walk
 	if on == sleeping:
 		return
 	sleeping = on
@@ -346,6 +353,10 @@ func set_sleeping(on: bool) -> void:
 
 ## The patrol as the navmesh's own path between waypoints, built once.
 func _build_rail() -> void:
+	if _rail_rough:
+		_rail = PackedVector3Array()
+		_rail_wp = PackedInt32Array()
+		_rail_rough = false
 	if not _rail.is_empty() or not is_inside_tree():
 		return
 	var map := get_world_3d().navigation_map
@@ -356,6 +367,7 @@ func _build_rail() -> void:
 		var path := NavigationServer3D.map_get_path(map, a, b, true) if NavigationServer3D.map_get_iteration_id(map) > 0 else PackedVector3Array()
 		if path.size() < 2:
 			path = PackedVector3Array([a, b])
+			_rail_rough = true  # no navmesh path for this leg (yet): rebuilt next time (QA)
 		for j in path.size() - 1:  # the next leg starts where this one ends
 			_rail.append(path[j])
 			_rail_wp.append((i + 1) % n)
@@ -425,7 +437,7 @@ func report_for_duty(at: Vector3) -> void:
 
 ## Every peer: a client that hasn't heard about him lately (out of relevance).
 func is_stale() -> bool:
-	return not multiplayer.is_server() and Time.get_ticks_msec() - net_seen_ms > STALE_MS
+	return relevance_managed and not multiplayer.is_server() and Time.get_ticks_msec() - net_seen_ms > STALE_MS
 
 
 const INVESTIGATE_SPEED := 3.0
@@ -949,11 +961,13 @@ func _physics_process(delta: float) -> void:
 		_agent.process_mode = agent_mode
 	if off_duty:
 		return  # parked under the map until his shift (#353)
-	# The Grand Bank (#353): before the alarm, a guard thinks think_hz times a
-	# second, not every tick (thirty NPCs on one host); each step covers the
-	# time since the last. In the alarm, or holding someone, every tick.
+	# The Grand Bank (#353): a calm guard nobody on this machine can see thinks
+	# think_hz times a second, not every tick (thirty NPCs on one host); each
+	# step covers the time since the last. Suspicious, in the alarm, holding
+	# someone or in view of the host's own camera: every tick.
 	_step_k = 1.0
-	if think_hz > 0.0 and not heist.is_alarm() and not police and holding() == 0:
+	if think_hz > 0.0 and not drawn and not heist.is_alarm() and not police and holding() == 0 and suspicion <= 0.05 \
+			and warning <= 0.0 and _investigate_point == null and not searching and not _body_warned and _body_sus <= 0.05:
 		_think_acc += delta
 		if _think_acc < 1.0 / think_hz:
 			return

@@ -422,6 +422,43 @@ func test_customers_evacuate_in_the_alarm() -> void:
 	assert_eq(staff.cstate, Civilian.CState.PANIC, "staff below ground cower instead")
 
 
+func test_a_call_off_brings_nobody_back() -> void:
+	var c := _civ("Customer2")
+	heist.raise_alarm("test")
+	c.global_position = lvl.population.EXIT + Vector3(0.3, 0, -0.3)
+	c._think(0.1, 0)
+	assert_true(c.is_released(), "evacuated")
+	heist.cancel_alarm()
+	assert_true(c.is_released(), "the false alarm called off: still gone home")
+	c.reset()
+
+
+func test_a_calm_guard_at_ten_hertz_walks_as_far() -> void:
+	var g := _guard("GuardHall")
+	g.drawn = false
+	me.global_position = Vector3(0, 0, 10)  # on the street, out of his sight
+	g.global_position = Vector3(-9, 0, -4)
+	g._wp = 1  # off along the hall's south side, 18 m of straight walk
+	g._think_acc = 0.0
+	var start: Vector3 = g.global_position
+	var ticks := 0
+	for i in 60:
+		await get_tree().physics_frame
+		ticks += 1
+	var walked := Vector2(g.global_position.x - start.x, g.global_position.z - start.z).length()
+	var secs := ticks / float(Engine.physics_ticks_per_second)
+	assert_gt(walked, 2.2 * secs * 0.7, "a walk's worth of %.1f s, thinking ten times a second (%.2f m)" % [secs, walked])
+	assert_lt(walked, 2.2 * secs * 1.3)
+	g.reset()
+
+
+func test_stale_only_where_relevance_filters() -> void:
+	assert_true(_guard("GuardHall").relevance_managed, "the Grand Bank's NPCs")
+	var plain = load("res://scripts/gameplay/guard.gd").new()
+	assert_false(plain.relevance_managed, "a small map's guard never hides for silence")
+	plain.free()
+
+
 func test_police_entries() -> void:
 	assert_eq(lvl.police_entries().size(), 5, "five on Normal")
 	for e in lvl.police_entries():

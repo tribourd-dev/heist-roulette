@@ -497,6 +497,7 @@ const FULL_PASS_EVERY := 0.25
 var _players_key := ""
 var _pass_left := 0.0
 var _since_pass := 0.0
+var _last_area := {}  # host: peer -> their last area that was on the plan
 ## Host: each sleeper's area at the last full pass (relevance reads it).
 var npc_area := {}
 
@@ -510,7 +511,11 @@ func step_host(players: Array, delta := FULL_PASS_EVERY) -> void:
 		var pos := _to_level(p.global_position)
 		var k := storey_of(pos.y)
 		var a := area_of(pos, mirrored)
-		areas[str(p.name).to_int()] = [a, k]
+		var pid := str(p.name).to_int()
+		if a == "":
+			a = _last_area.get(pid, OUT)  # in a wall's doorway or off the plan: as before (QA)
+		_last_area[pid] = a
+		areas[pid] = [a, k]
 		key += "%s|%s@%d;" % [p.name, a, k]
 	_pass_left -= delta
 	_since_pass += delta
@@ -544,7 +549,7 @@ func step_host(players: Array, delta := FULL_PASS_EVERY) -> void:
 			continue
 		var a := area_of(_to_level(n.global_position), mirrored)
 		npc_area[n] = a
-		var sleep := not awake_set.has(a) and not players.is_empty() and not all_awake
+		var sleep := a != "" and not awake_set.has(a) and not players.is_empty() and not all_awake
 		n.set_sleeping(sleep)
 		if n.has_method("sleep_tick"):
 			n.sleep_tick(since)  # asleep, a guard walks his rail from here
@@ -567,12 +572,12 @@ func relevant_to(peer: int, npc: Node3D) -> bool:
 	if not relevant.has(peer) or not is_instance_valid(npc):
 		return true
 	var a: String = npc_area[npc] if npc_area.has(npc) else area_of(_to_level(npc.global_position), mirrored)
-	return relevant[peer].has(a)
+	return a == "" or relevant[peer].has(a)  # off the plan (a doorway): to be safe, everyone
 
 
 ## Host: NPC `npc`'s synchronizers only reach peers it's relevant to.
-## They send 20 times a second, not every frame (clients render NPCs 100 ms in
-## the past, NetInterp, so 50 ms apart is smooth), and their visibility is
+## They send 10 times a second, not every frame (clients render NPCs 100 ms in
+## the past, NetInterp; a calm NPC moves 10 times a second), and their visibility is
 ## re-checked at each full pass, not every frame: thirty NPCs to three peers
 ## were most of the host's process time.
 func filter_syncs(npc: Node) -> void:
@@ -580,12 +585,13 @@ func filter_syncs(npc: Node) -> void:
 		if c is MultiplayerSynchronizer:
 			var s := c as MultiplayerSynchronizer
 			s.add_visibility_filter(func(peer: int) -> bool: return relevant_to(peer, npc))
+			npc.set("relevance_managed", true)  # only these hide when unheard of (is_stale)
 			s.replication_interval = NPC_SEND_EVERY
 			s.visibility_update_mode = MultiplayerSynchronizer.VISIBILITY_PROCESS_NONE
 			_syncs.append(s)
 
 
-const NPC_SEND_EVERY := 0.05
+const NPC_SEND_EVERY := 0.1  # as often as a calm NPC moves (Guard.think_hz 10)
 var _syncs: Array[MultiplayerSynchronizer] = []
 
 

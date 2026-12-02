@@ -943,8 +943,10 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return {"prompt": item.pickup_prompt(), "time": pick_time}
 	if target.begins_with("player:"):
 		var id := target.substr(7).to_int()
-		if id != peer and is_cuffed(id):
-			return {"prompt": "Free teammate", "time": FREE_TIME}
+		var me := get_player(peer)
+		var them := get_player(id)
+		if id != peer and is_cuffed(id) and (me == null or them == null or Storey.same(me.global_position, them.global_position)):
+			return {"prompt": "Free teammate", "time": FREE_TIME}  # a floor apart, not offered (the host refuses it)
 	return {}
 
 
@@ -1298,6 +1300,8 @@ func cancel_alarm() -> void:
 		c.suspicion = 0.0
 		c.warning = 0.0
 	for c in get_civilians():
+		if c.is_released() or c.is_out():
+			continue  # gone home, or still out cold: a call-off brings nobody back (QA, #353)
 		c.cstate = Civilian.CState.IDLE if not c.is_restrained() else c.cstate
 		c.witness = 0.0
 
