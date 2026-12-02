@@ -205,6 +205,7 @@ var _safe_ear: SafeEar
 var _police: Police
 var _job: Job
 var _levers: SaboteurLevers
+var _ride: Ride  # the ride to the job (#400)
 ## Host: sender -> {target, t, pos}: when and where each player started holding
 ## E, and T for a take (K15, HoldGate).
 var _hold_starts := {}
@@ -863,8 +864,63 @@ func in_van_zone(pos: Vector3) -> bool:
 	return VAN_ZONE.has_point(at) or VAN_CARGO.has_point(at)
 
 
+## Where player `index` (re)spawns: in the moving van's cargo when this session
+## rides to the job (#400), else on the pavement behind the van (the tutorial).
 func spawn_point(index: int) -> Vector3:
+	if ride_enabled():
+		return Ride.spawn_point(index)
 	return SPAWN_POINTS[maxi(index, 0) % SPAWN_POINTS.size()]
+
+
+## The body's yaw at spawn_point(index): out of the open back on the ride, else
+## at the van (spawn_yaw).
+func spawn_facing(index: int) -> float:
+	return Ride.spawn_yaw(index) if ride_enabled() else spawn_yaw(index)
+
+
+## The ride (#400): does this session ride to the job (the target loaded now)?
+func ride_enabled() -> bool:
+	return _ride != null and _ride.enabled()
+
+
+## Riding in the moving van right now (this peer): STAGING on a target that rides.
+func riding() -> bool:
+	return _ride != null and _ride.riding()
+
+
+## "riding", "braking" (the host called the driver) or "" (not riding).
+func ride_phase() -> String:
+	if not riding():
+		return ""
+	return "braking" if _ride.braking() else "riding"
+
+
+func get_ride() -> Ride:
+	return _ride
+
+
+## Host, from the ride on arrival (Ride._arrive_now): the doors open on the
+## target. The crew has just been placed in the cargo; the heist starts.
+func arrive_at_target() -> void:
+	if not multiplayer.is_server() or not is_staging():
+		return
+	_move_watch.grace_all()  # the arrival's turn and step aren't a teleport (#255)
+	start_heist()
+	heist_event.emit("van_arrived", {})
+
+
+## Host: connected players still loading the job (no body yet, or not done
+## building the target): the radio says so before anyone leaves without them.
+func crew_loading() -> int:
+	if not multiplayer.is_server():
+		return 0
+	var n := 0
+	for peer in multiplayer.get_peers():
+		if Network.is_bot(peer):
+			continue
+		if get_player(peer) == null or _built_peers.get(peer, "") != _current_build():
+			n += 1
+	return n
 
 
 ## The body's yaw at spawn point `index`: facing SPAWN_LOOK_AT (forward is -Z).
@@ -881,7 +937,19 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	if is_staging():
 		# Before the job, only the host acts: start it at the van (its back, or the
 		# crew radio inside), or pick the target.
-		if target in ["van", "van_radio"] and peer == 1:
+		if ride_enabled():
+			# The ride (#400): the van is moving, its back netted; the radio tells the
+			# driver to go to the job. Nothing more once the van is braking.
+			if _ride.braking():
+				return {}
+			if target == "van_radio" and peer == 1:
+				var loading := crew_loading()
+				if loading > 0:  # "not everyone's here": the hold still goes
+					return {"prompt": tr("Drive to the job (%d still climbing in)") % loading, "time": START_TIME}
+				return {"prompt": tr("Drive to the job"), "time": START_TIME}
+			if target == "van":
+				return {}
+		elif target in ["van", "van_radio"] and peer == 1:
 			return {"prompt": "Start heist", "time": START_TIME}
 		# The host picks the target at the job board (levels + hostages spec).
 		if target == "tier_sign" and peer == 1:
@@ -976,9 +1044,20 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 ## and where the full brief is, then what to do next. The full brief is the
 ## brief panel by the van (brief_panel_lines, reads_brief).
 ## `at_van`: the brief panel is up, so the pointer to it goes (one line fewer).
-static func staging_banner(is_host: bool, job_line: String, ways: int, at_van := false) -> String:
+## `ride` (#400, ride_phase()): "riding" in the moving van, "braking" on the way
+## in, "" at a parked van (the tutorial).
+static func staging_banner(is_host: bool, job_line: String, ways: int, at_van := false, ride := "") -> String:
 	var lines := PackedStringArray()
 	lines.append(I18n.show(job_line) if job_line != "" else I18n.t("STAGING — the crew gathers at the van"))
+	if ride == "braking":
+		lines.append(I18n.t("Pulling up at the job…"))
+		return "\n".join(lines)
+	if ride == "riding":
+		if not at_van:
+			lines.append(I18n.t("Ways in: %d — full brief on the van's wall") % ways if ways > 0 else I18n.t("Full brief on the van's wall"))
+		lines.append(Glyphs.fill(I18n.t("Pick the job on the board, then hold {interact} on the radio to drive there")) if is_host
+			else I18n.t("Riding to the job: the host picks it and calls the driver"))
+		return "\n".join(lines)
 	if not at_van:
 		lines.append(I18n.t("Ways in: %d — full brief at the van") % ways if ways > 0 else I18n.t("Full brief at the van"))
 	lines.append(Glyphs.fill(I18n.t("Hold {interact} on the van to start the heist")) if is_host else I18n.t("Waiting for the host to start the heist"))
@@ -1150,7 +1229,10 @@ func request_interact(target: String) -> void:
 		heist_event.emit("cameras_enabled" if cameras_on else "cameras_disabled", {"by": sender})
 	elif target == "van" or target == "van_radio":
 		if is_staging():
-			start_heist()
+			if ride_enabled():
+				_ride.depart()  # the van brakes; the heist starts on arrival (#400)
+			else:
+				start_heist()
 		elif cash > 0 or is_assault() or job_done():
 			heist_event.emit("van_left", {"by": sender})
 			_escape()
@@ -1604,18 +1686,23 @@ func restart_heist(new_seed := -1) -> void:
 	print("[heist] restarted")
 
 
+## Every peer: put our own player back at their spawn point. `keep_aboard`: on
+## the ride (#400) a job or tier switch leaves anyone in the cargo where they
+## stand (the van just keeps driving); Play again always moves everyone.
 @rpc("authority", "call_local", "reliable")
-func _respawn_players() -> void:
+func _respawn_players(keep_aboard := false) -> void:
 	var my_id := multiplayer.get_unique_id()
 	var me = get_player(my_id)
 	if me == null:
+		return
+	if keep_aboard and riding() and Ride.in_cargo(me.global_position):
 		return
 	var ids: Array[int] = []
 	for p in get_players():
 		ids.append(p.name.to_int())
 	ids.sort()
 	var index := ids.find(my_id)
-	me.respawn(spawn_point(index), spawn_yaw(index))
+	me.respawn(spawn_point(index), spawn_facing(index))
 
 
 func _physics_process(delta: float) -> void:
@@ -1938,13 +2025,13 @@ func level_pacing() -> Dictionary:
 ## Host, during staging: pick the difficulty tier. The level is rebuilt (Hard
 ## adds a guard) and the crew goes back to the van.
 func set_difficulty(id: String) -> void:
-	if not multiplayer.is_server() or not is_staging() or not Difficulty.TABLE.has(id):
+	if not multiplayer.is_server() or not is_staging() or not Difficulty.TABLE.has(id) or _ride_braking():
 		return
 	difficulty = id
 	_swap_level(level_id)
 	reset_state()
 	_move_watch.grace_all()  # the respawn jump isn't a teleport (#255)
-	_respawn_players.rpc()
+	_respawn_players.rpc(true)
 	print("[heist] difficulty: %s" % Difficulty.get_tier(id).name)
 
 
@@ -1955,9 +2042,14 @@ func set_difficulty(id: String) -> void:
 func request_job(id: String) -> void:
 	if not multiplayer.is_server():
 		return
-	if not job_pick_ok(_sender(), multiplayer.get_unique_id(), is_staging(), id, level_id):
+	if not job_pick_ok(_sender(), multiplayer.get_unique_id(), is_staging() and not _ride_braking(), id, level_id):
 		return
 	set_level(id)
+
+
+## The van is braking for the job (#400): the pick and the tier are settled.
+func _ride_braking() -> bool:
+	return _ride != null and _ride.braking()
 
 
 ## Pure: may `sender` switch the job to `id`? The host, at staging, to another
@@ -1976,7 +2068,7 @@ func set_level(id: String) -> void:
 	_swap_level(id)
 	reset_state()
 	_move_watch.grace_all()  # the respawn jump isn't a teleport (#255)
-	_respawn_players.rpc()
+	_respawn_players.rpc(true)  # on the ride, nobody moves: the van drives on (#400)
 	print("[heist] next job: %s" % level.display_name())
 
 
@@ -2188,6 +2280,11 @@ func _build_shared() -> void:
 	vfx.name = "Vfx"
 	vfx.heist = self
 	add_child(vfx)
+	# The ride (#400): STAGING in the moving van's cargo, the road set round it.
+	_ride = Ride.new()
+	_ride.name = "Ride"
+	_ride.heist = self
+	add_child(_ride)
 
 	# The dispatch board (#395): the van's bulkhead, facing the open back. The job
 	# board and the tier sign across the top, under DISPATCH; the brief below.

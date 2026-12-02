@@ -88,7 +88,8 @@ func test_what_plays_follows_the_heist() -> void:
 	add_child_autofree(loops)
 	h.state = HeistScript.State.STAGING
 	var want: Dictionary = loops._wanted()
-	assert_true(want.has("room:bank"), "staging: the bank's room tone")
+	assert_true(want.has("ride"), "staging is the ride (#400): the van's engine rumble")
+	assert_false(want.has("room:bank"), "not the bank's room tone in the moving van")
 	assert_false(want.has("van"), "the van only idles once the alarm is up (the crew talks there)")
 	assert_false(want.has("sirens"))
 	h.state = HeistScript.State.CASING
@@ -97,6 +98,8 @@ func test_what_plays_follows_the_heist() -> void:
 	p.name = "7"
 	_players.add_child(p)
 	want = loops._wanted()
+	assert_true(want.has("room:bank"), "at the target: the bank's room tone")
+	assert_false(want.has("ride"), "the engine's off")
 	assert_false(want.has("tool:7"), "a player not using a tool makes no loop")
 	assert_true(want.keys().any(func(k: String) -> bool: return k.begins_with("cam:")), "active cameras whir")
 	h.cameras_on = false

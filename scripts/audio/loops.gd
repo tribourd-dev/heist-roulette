@@ -31,6 +31,7 @@ const SOUNDS := {
 	"laser_hum": [5.0, 0.0, "Loops"],  # i18n-ignore
 	"camera_servo": [6.0, 8.0, "Loops"],  # i18n-ignore (the file is sparse and quiet, -36 LUFS)
 	"van_idle": [14.0, -6.0, "Loops"],  # i18n-ignore
+	"van_ride": [0.0, -3.0, "Ambience"],  # i18n-ignore (the ride's engine rumble, #400)
 	"sirens": [0.0, 0.0, "Ambience"],  # i18n-ignore
 	"room": [0.0, -6.0, "Ambience"],  # i18n-ignore
 }
@@ -58,10 +59,26 @@ static func siren_db(state: int, time_left: float, total: float) -> float:
 	return lerpf(SIREN_FAR_DB, SIREN_NEAR_DB, near)
 
 
+## Placeholders for loops with no file yet: sound -> [the loop to use, pitch
+## scale]. The ride's rumble (#400) is the van's idle pitched down until
+## loop_van_ride.ogg exists (docs/ASSET_MANIFEST.md).
+const STAND_INS := {"van_ride": ["van_idle", 0.72]}  # i18n-ignore
+
+
 ## The file for a loop sound ("room" takes the level id), or "" if none exists.
+## A sound with a stand-in uses the stand-in's file until its own exists.
 static func file_for(sound: String, level_id := "") -> String:
 	var p := SOUND_DIR + ("amb_room_%s.ogg" % level_id if sound == "room" else "loop_%s.ogg" % sound)
-	return p if ResourceLoader.exists(p) else ""
+	if ResourceLoader.exists(p):
+		return p
+	return file_for(STAND_INS[sound][0]) if STAND_INS.has(sound) else ""
+
+
+## The pitch scale a loop plays at: 1, or its stand-in's while it has no file.
+static func pitch_for(sound: String) -> float:
+	if STAND_INS.has(sound) and not ResourceLoader.exists(SOUND_DIR + "loop_%s.ogg" % sound):
+		return STAND_INS[sound][1]
+	return 1.0
 
 
 ## The loop for a player using a tool, or "".
@@ -100,7 +117,10 @@ func _wanted() -> Dictionary:
 		return out
 	var active: bool = heist.is_active()
 	var level_id: String = heist.level_id
-	if active or heist.state == HeistScript.State.STAGING:
+	var riding: bool = heist.has_method("riding") and heist.riding()
+	if riding:  # the ride (#400): the engine under the floor, not the target's room tone
+		out["ride"] = {"sound": "van_ride", "node": null, "db": 0.0}
+	elif active or heist.state == HeistScript.State.STAGING:
 		out["room:" + level_id] = {"sound": "room", "node": null, "db": 0.0, "level": level_id}
 	if heist.is_alarm():  # the getaway driver keeps the engine running (not while the crew talks at the van)
 		out["van"] = {"sound": "van_idle", "node": _van_anchor(), "db": 0.0}
@@ -188,6 +208,7 @@ func _reconcile(want: Dictionary) -> void:
 			player = AudioStreamPlayer.new()
 		player.bus = cfg[2]
 		player.stream = load(f)
+		player.pitch_scale = pitch_for(w.sound)
 		player.volume_db = -80.0
 		add_child(player)
 		var node: Node3D = w.node

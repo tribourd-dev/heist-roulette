@@ -178,6 +178,8 @@ func _on_session_started() -> void:
 			DevStealthRun.start_stealth(self, _heist, _players.get_node("1"))
 	if Network.dev_cart_run:
 		DevCartRun.start(self, _heist, _players)  # the two-person gold cart (#339)
+	if Network.dev_ride_run:
+		DevRideRun.start(self, _heist, _players)  # the ride to the job (#400)
 	if Network.dev_statue_run or (Network.dev_one_more_thing and multiplayer.is_server()):
 		DevStatueRun.start(self, _heist, _players)  # "One More Thing": the Founder's Statue
 	_apply_mouse()
@@ -224,7 +226,7 @@ func _spawn_player(id: int) -> void:
 	if _players.has_node(str(id)):
 		return
 	var index := _players.get_child_count()
-	var at := {"pos": _heist.spawn_point(index), "yaw": _heist.spawn_yaw(index)}
+	var at := {"pos": _heist.spawn_point(index), "yaw": _heist.spawn_facing(index)}  # in the moving van (#400)
 	if Network.dev_one_more_thing:
 		at = DevStatueRun.hall_spawn(index)  # in the hall, by the statue
 	_spawner.spawn({"id": id, "pos": at.pos, "yaw": at.yaw})
@@ -251,6 +253,7 @@ func _process(delta: float) -> void:
 		return
 	var my_id := multiplayer.get_unique_id()
 	var me = _players.get_node_or_null(str(my_id))
+	_hud.visible = _heist.get_ride() == null or not _heist.get_ride().revealing()  # the arrival's shot, clean (#400)
 
 	if _heist.state != _last_state:
 		if hints_restart(_last_state, _heist.state):
@@ -278,7 +281,7 @@ func _process(delta: float) -> void:
 		banner = tr("SPECTATING %s — click to switch · you can talk to other spectators") % (
 			watching.display_name() if watching else "…")
 	elif _heist.is_staging():
-		banner = HeistScript.staging_banner(multiplayer.is_server(), _heist.job_brief_line(), _heist.ways_in_count(), at_van)
+		banner = HeistScript.staging_banner(multiplayer.is_server(), _heist.job_brief_line(), _heist.ways_in_count(), at_van, _heist.ride_phase())
 	elif _heist.is_active():
 		banner = _banner_text(my_id)
 	_hud.set_banner(banner, _heist.is_alarm())
@@ -315,6 +318,9 @@ func _process(delta: float) -> void:
 
 ## Our own role for this heist (only ever ours: Roles sends it by rpc_id).
 func _on_role_received(role: String, objective_id: String, task_lines: PackedStringArray) -> void:
+	var ride: Ride = _heist.get_ride()
+	while ride != null and (ride.braking() or ride.revealing()):  # the arrival's shot of the target first (#400)
+		await get_tree().process_frame
 	_role_card.show_role(role, objective_id)
 	var card := RoleCard.card_for(role, objective_id, Palette.enabled())
 	_hud.set_secret(RoleCard.secret_lines(role, objective_id, task_lines), card.color, _role_card.is_showing())

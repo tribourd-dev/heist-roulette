@@ -21,6 +21,9 @@ const POLICE_PULSE_HZ := 1.5
 const POLICE_SPOTS: Array[Vector3] = [Vector3(-7, 2.5, 15), Vector3(7, 2.5, 15)]
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
+## The ride's depth fog (#400): clear inside the van, the street gone by here (m).
+const RIDE_FOG_BEGIN := 25.0
+const RIDE_FOG_END := 150.0
 
 @export var sun_path := NodePath("../Sun")
 @export var environment_path := NodePath("../WorldEnvironment")
@@ -91,7 +94,11 @@ func _process(delta: float) -> void:
 		police = 1.0  # they're here
 	var p := params(_blend, Palette.enabled(), police)
 	var nights = _heist.get_nights() if _heist.has_method("get_nights") else null
-	apply(nights.light_params(p) if nights != null else p)  # a power cut (bank nights)
+	if nights != null:
+		p = nights.light_params(p)  # a power cut (bank nights)
+	if _heist.has_method("riding") and _heist.riding():
+		p = Ride.dusk(p)  # the ride to the job (#400): dusk, and fog down the street
+	apply(p)
 
 
 func apply(p: Dictionary) -> void:
@@ -102,6 +109,17 @@ func apply(p: Dictionary) -> void:
 		_env.ambient_light_energy = p.ambient_energy
 		_env.ambient_light_color = p.ambient_color
 		_env.background_color = p.background
+		var fog: bool = p.get("fog", false)
+		if _env.fog_enabled != fog:
+			_env.fog_enabled = fog
+			if fog:  # the ride (#400): the street's far end melts into the sky
+				_env.fog_mode = Environment.FOG_MODE_DEPTH
+				_env.fog_depth_begin = RIDE_FOG_BEGIN
+				_env.fog_depth_end = RIDE_FOG_END
+				_env.fog_density = 1.0
+				_env.fog_sky_affect = 1.0
+		if fog:
+			_env.fog_light_color = p.fog_color
 	var pulse := sin(_time * TAU * POLICE_PULSE_HZ) * 0.5 + 0.5
 	for i in _police.size():
 		# Alternate red and blue between the two cars.
