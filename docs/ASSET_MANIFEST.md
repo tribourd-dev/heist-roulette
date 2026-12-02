@@ -491,3 +491,24 @@ The pregame lobby is the moving van's cargo (`scripts/gameplay/ride.gd`). Everyt
 | A street kit for the ride | The scrolling strip (`Ride._build_segment`) | Coloured boxes | Modular facades 8–16 m wide (shop fronts with awnings, lit windows as an emissive atlas), a lamp post, a street tree, 2–3 parked cars; ≤ 800 tris a piece; one atlas so a 96 m segment stays at most two draw calls |
 | Tailgate and cargo net | Across the van's rear while riding | Boxes and a `Label3D` ("PLEASE HOLD ON") | Fits the open rear (3.96 × 2.75 m); the net see-through; the sign as translatable `Label3D` text, not baked |
 | The riding pigeon, a loose parcel, hand straps, the HOLD ON sign | Inside the cargo (they hop and swing on bumps) | Boxes | Small props, ≤ 300 tris each, pivots at the top (straps, sign) and the base (parcel, pigeon) |
+Play-relevant text stays translatable: every tool's name and prompt, the brief, the job and tier boards, the radio's "Start heist" prompt are `Label3D`/HUD text through `tr()`. The baked words are decoration that repeats them (K28 in `KNOWN_ISSUES.md`). Still wanted: a van model (`big_dispatch_van`, ≤ 5,000 tris, the same 4.3 × 8.1 × 3.05 m footprint, open rear, the livery as a texture), a horn and an idle sound of its own (`loops.gd` plays `van_idle` at the green zone today), and text-free versions of the boards for translated builds.
+
+## Grand Bank working machines and neighbour fronts (owner-supplied, made with Codex, 2026-12-02; #401)
+
+Source: **owner-supplied, made with OpenAI Codex, 2026-12-02**. The owner holds the rights and gave it to the project; no third-party licence. Integrated in #401.
+
+**Working machines** (`GBLandmarks._working_machines`, `gb_landmarks.gd`): three animated models in `assets/models/grand_bank/` (Git LFS), built from code by `tools/build_grand_bank_machines.py` in Blender 5.3 (`docs/DEPENDENCIES.md`). Each GLB holds one looping clip. Flat materials, no textures.
+
+| File | Triangles | Clip | Where |
+|---|---|---|---|
+| `bill_counter.glb` | 2,936 | 1.0 s: three notes flip through the feed | On the counter beside teller 02 (public side), and on a jade-and-walnut cabinet in the counting room (B1) |
+| `post_press.glb` | 2,636 | 2.5 s: an envelope slides under the ram, the ram stamps it, it moves on | On a cabinet in the mail room (G) |
+| `tube_dispatch.glb` | 4,744 | 4.0 s: a capsule rises up the glass riser and comes back; the pressure needle kicks | On the Tube Exchange's north wall (1), floor to ceiling; its footprint is a collider |
+
+Changed on review: the GLBs had one clip per moving part and the game played only the first, so the stamp ram, the needle and two of the three notes stood still. The script now exports one clip per machine (`export_anim_scene_split_object=False`). The tube dispatch was 5,032 triangles, over the 5,000 default budget; its guide rods and riser have fewer sides now (4,744). The `.blend` sources aren't kept in the repo (source art lives outside it, ROADMAP §4): the script rebuilds every GLB on its own, and `HR_BLEND_OUT=<folder>` saves `.blend` files elsewhere.
+
+Wanted later (artist or the ComfyUI pipeline): textured versions with the same clip lengths and pivots, if the flat look doesn't hold up next to the textured shell.
+
+**Neighbour fronts** (`GBOutdoors._neighbour_fronts`, `gb_outdoors.gd`): code-built, no asset files. Twelve buildings, four on each of the three walls that close the map (west alley, east lane, back lane): painted masonry or slate, sash windows or shopfront lights with blinds, sills, string courses, piers, a chimney each, canopies over the street-side shopfronts, and a water tank on the west corner workshop. Visual only, behind the walls' faces (nothing within reach stands more than 0.13 m proud). One mesh per material per side.
+
+**Shell finishes** (`gb_shell.gd`, `gb_links.gd`, `gb_outdoors.gd`, `gb_landmarks.gd`; code-built): stepped treads with a nosing on every flight (over the unchanged ramp collider), skirting and door casings on every wall, caps on the landing rails, walnut-and-brass handrails on the grand stairs, iron rails and posts on the scaffold and fire escape, the teller stations (number plates "01"–"03", slip trays) on the counter, the teller wall's skirting and pilasters with housed light bars, and the forecourt's granite curb and drain.
