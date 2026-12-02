@@ -4027,6 +4027,10 @@ msgstr ""
 msgid "Pier"
 msgstr ""
 
+#: scripts/gameplay/unlocks.gd
+msgid "Pigeon jade"
+msgstr ""
+
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Pin %d/%d — press {interact} when the needle is in the gold"

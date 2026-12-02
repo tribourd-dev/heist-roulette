@@ -6,8 +6,8 @@ extends Node3D
 ## heist.gd owns the rules and creates one Level as a child. A level builds its
 ## layout in code and hands heist.gd what it needs: guards, cameras, loot bags,
 ## obstacles (by interact_id), alarm lights and the NPCs. Every level shares the
-## street south of the building: the ground, the van, its back door and the
-## green zone. heist.gd adds the tool rack and the brief board there.
+## street south of the building: the ground, the van (DispatchVan), its back
+## door and the green zone. heist.gd puts the tool rack and the boards inside it.
 ##
 ## A subclass overrides level_id(), display_name(), brief() and build_target(),
 ## and builds with the helpers below. It is built on every peer the same way,
@@ -193,19 +193,20 @@ func _build_street() -> void:
 		var c := part.get_center()
 		_box(_nav, "Ground" if k == 0 else "Ground%d" % k, Vector3(c.x, g.get_center().y, c.y), Vector3(part.size.x, g.size.y, part.size.y), C_GROUND)
 		k += 1
-	_van = _box(_nav, "Van", Vector3(0, 1.25, 10), Vector3(2.4, 2.1, 5), Color(0.85, 0.85, 0.88))
-	for wx in [-1.1, 1.1]:
-		for wz in [8.5, 11.5]:
-			_visual_box(self, Vector3(wx, 0.35, wz), Vector3(0.4, 0.7, 0.8), Color(0.08, 0.08, 0.08))
+	# The Pigeon Parcel dispatch van (#395): walk-in, its open rear at the old door.
+	_van = DispatchVan.new()
+	_van.name = "Van"
+	_van.position = Vector3(0, 0, DispatchVan.REAR_Z)
+	_nav.add_child(_van, true)
 	van_door = Area3D.new()
 	van_door.name = "VanDoor"
-	van_door.position = Vector3(0, 1.2, 7.45)
+	van_door.position = Vector3(0, 1.4, DispatchVan.REAR_Z)
 	van_door.collision_layer = 4
 	van_door.collision_mask = 0
 	van_door.set_meta("interact_id", "van")
 	var door_shape := CollisionShape3D.new()
 	var door_box := BoxShape3D.new()
-	door_box.size = Vector3(2.2, 2.0, 0.2)
+	door_box.size = Vector3(3.8, 2.6, 0.2)  # the whole open back
 	door_shape.shape = door_box
 	van_door.add_child(door_shape)
 	add_child(van_door)
@@ -216,11 +217,7 @@ func _build_street() -> void:
 func paint_van(color: Color) -> void:
 	if _van == null:
 		return
-	for c in _van.get_children():
-		if c is MeshInstance3D:
-			var m := StandardMaterial3D.new()
-			m.albedo_color = color
-			(c as MeshInstance3D).material_override = m
+	(_van as DispatchVan).paint(color)  # the jade body; the trim and livery keep theirs
 
 
 func _add_guard(n: String, route: Array[Vector3]) -> void:

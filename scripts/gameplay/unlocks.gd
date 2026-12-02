@@ -33,7 +33,8 @@ const CATALOGUE := {
 	"outfit_camo": {"kind": "outfit", "name": "Camo", "rank": 16, "price": 15000, "look": {"color": Color(0.36, 0.4, 0.26), "metal": 0.0}},
 	"outfit_gold_trim": {"kind": "outfit", "name": "Gold trim", "rank": 24, "price": 30000, "look": {"color": Color(0.1, 0.1, 0.12), "trim": Color(1.0, 0.8, 0.25)}},
 	"outfit_holo": {"kind": "outfit", "name": "Holo", "rank": 35, "price": 60000, "look": {"color": Color(0.6, 0.5, 0.95), "metal": 0.8, "glow": 0.4}},
-	"van_white": {"kind": "van", "name": "White", "rank": 1, "price": 0, "look": {"color": Color(0.85, 0.85, 0.88)}},
+	# The starter paint: the Pigeon Parcel jade (#395; the id is older than the van).
+	"van_white": {"kind": "van", "name": "Pigeon jade", "rank": 1, "price": 0, "look": {"color": Color(0.13725, 0.32549, 0.27843)}},
 	"van_black": {"kind": "van", "name": "Black", "rank": 4, "price": 5000, "look": {"color": Color(0.08, 0.08, 0.1)}},
 	"van_flower": {"kind": "van", "name": "Flower power", "rank": 12, "price": 15000, "look": {"color": Color(0.95, 0.55, 0.8)}},
 	"van_armoured": {"kind": "van", "name": "Armoured grey", "rank": 30, "price": 40000, "look": {"color": Color(0.38, 0.4, 0.42)}},

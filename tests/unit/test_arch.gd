@@ -220,7 +220,9 @@ func test_batching_merges_visuals_and_spares_the_rest() -> void:
 	assert_lt(lvl.find_children("*", "", true, false).size(), nodes_before - stats.merged + stats.batches + 1, "fewer nodes")
 	# Colliders stay; the van and the green zone (transparent) are untouched.
 	assert_gt(lvl.find_children("Column*", "StaticBody3D", true, false).size(), 0)
-	assert_eq(lvl._van.find_children("*", "MeshInstance3D", false, false).size(), 1, "the van keeps its mesh (it's painted)")
+	# The dispatch van (#395) merges its own meshes: body (painted), trim, lamps, panels.
+	assert_eq(lvl._van.find_children("*", "MeshInstance3D", false, false).size(), 8, "the van keeps its meshes (it's painted)")
+	assert_true((lvl._van as DispatchVan).paint_mesh().is_inside_tree(), "the painted body is still there")
 
 
 func test_batching_spares_bank_obstacles_props_and_dressing() -> void:
@@ -281,7 +283,9 @@ func test_batching_spares_the_moving_parts_on_every_target() -> void:
 				for mi in (o as Node).find_children("*", "MeshInstance3D", true, false):
 					keep[mi] = true
 		var stats := Arch.batch_static(lvl)
-		assert_gt(stats.merged, 20, "%s: its static visuals merge" % id)
+		# 16: the old van's four wheel boxes batched here; the dispatch van (#395)
+		# merges its own meshes.
+		assert_gt(stats.merged, 16, "%s: its static visuals merge" % id)
 		var lost := 0
 		for mi in keep:
 			if not (is_instance_valid(mi) and (mi as Node).is_inside_tree()):

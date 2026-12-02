@@ -3043,6 +3043,9 @@ msgstr ""
 msgid "Pier"
 msgstr ""
 
+msgid "Pigeon jade"
+msgstr ""
+
 #, c-format
 msgid "Pin %d/%d — press {interact} when the needle is in the gold"
 msgstr "Stift %d/%d — drück {interact}, wenn die Nadel im Gold ist"
