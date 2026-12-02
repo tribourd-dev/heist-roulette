@@ -210,7 +210,16 @@ func build_target() -> void:
 
 	# Locked office door in the hall -> office doorway (x -9..-7). Not part of the
 	# navmesh, like the vault door. Opened by lockpicks (quiet) or force (loud).
-	_add_obstacle("office_door", "OfficeDoor", Vector3(-8, 1.5, -10), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+	# It's set back in a recess (#384): the door stands 0.9 m into the office and
+	# two wing walls jut 0.85 m into the hall, so whoever picks the lock stands
+	# deep in the recess, out of the hall's long sightline (a guard turning onto
+	# the hall at its east end saw a picker 17 m away). A guard on the hall patrol
+	# sees in only from about 1.5 m either side of straight in front. The wings
+	# stop 0.5 m short of that patrol (z -8.6), the guards' agent radius, and the
+	# doorway stays 2 m wide so guards still walk through it.
+	_add_obstacle("office_door", "OfficeDoor", Vector3(-8, 1.5, -10.9), Vector3(1.8, 3, 0.25), Color(0.42, 0.3, 0.22))
+	for wx in [-9.15, -6.85]:
+		_box(_nav, "OfficeAlcove%s" % ("W" if wx < -8.0 else "E"), Vector3(wx, WALL_H / 2, -10.09), Vector3(WALL_T, WALL_H, 1.88), C_WALL)
 	# Casing: the back rooms (office, vault, antechamber) and the executive
 	# offices above them are staff only, and so are the janitor's closet (not
 	# the mezzanine over it), the alley and the back lane, the basement and the roof.

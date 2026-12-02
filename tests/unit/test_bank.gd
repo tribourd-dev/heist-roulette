@@ -237,3 +237,25 @@ func test_blowing_the_vault_floor_opens_the_vault() -> void:
 	lvl.heist.heist_event.emit("plug_blown", {"by": 1, "wall": "vault_floor"})
 	assert_true(lvl.heist.vault_open, "in through the floor: the door opens from inside")
 	_free(lvl)
+
+
+func test_the_office_door_alcove_hides_the_picker_from_the_hall() -> void:
+	# #384: whoever picks the office door stands in its alcove. A guard walking
+	# the hall's patrol line (z -8.6) or cutting its corners (z -8, -7.5) only
+	# sees in from about straight in front (1.5 to 2.5 m either side), not from down the hall.
+	var lvl := _build(0)
+	await wait_physics_frames(2)
+	var picker := Vector3(-8, 1.2, -10.35)  # standing: the higher, easier target
+	var space := lvl.get_world_3d().direct_space_state
+	var seen: Array[String] = []
+	for line in [[-8.6, -6.4, -9.6], [-8.0, -5.9, -10.1], [-7.5, -5.5, -10.5]]:
+		var x := -12.0
+		while x <= 12.0:
+			if x >= line[1] or x <= line[2]:
+				var eye := Vector3(x, 1.6, line[0])
+				var q := PhysicsRayQueryParameters3D.create(eye, picker, DoorSwing.SIGHT_MASK)
+				if space.intersect_ray(q).is_empty():
+					seen.append("(%.1f, %.1f)" % [x, line[0]])
+			x += 0.1
+	assert_eq(", ".join(seen), "", "the picker is out of sight from down the hall")
+	_free(lvl)

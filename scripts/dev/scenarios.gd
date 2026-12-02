@@ -8,12 +8,12 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 
 ## From outside the back door to the office door, round the west desk.
-const TO_OFFICE_DOOR: Array[Vector3] = [Vector3(0, 0, -1.5), Vector3(-4.5, 0, -1.5), Vector3(-4.5, 0, -7.6), Vector3(-8, 0, -8.4)]
+const TO_OFFICE_DOOR: Array[Vector3] = [Vector3(0, 0, -1.5), Vector3(-4.5, 0, -1.5), Vector3(-4.5, 0, -7.6), Vector3(-8, 0, -8.4), Vector3(-8, 0, -10.3)]  # into the door's recess (#384)
 
 const DEFS := {
 	"new_game": {"timeout": 20.0, "about": "Main menu -> Host game -> spawned at the van in staging"},  # i18n-ignore
 	"movement": {"timeout": 40.0, "about": "Walk, sprint, crouch and jump speeds through WASD/Shift/C/Space"},  # i18n-ignore
-	"bank_stealth": {"timeout": 400.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
+	"bank_stealth": {"timeout": 480.0, "about": "Bank, quiet: lockpicks from the van, wait for the hall guard, pick the office door with no alarm"},  # i18n-ignore
 	"jewelry_heist": {"timeout": 200.0, "about": "Jewellers, start to finish: job board, bolt cutters on the gate, stash a pistol by the van, smash the case by the back door, sprint the jewels to the van, a warning shot while the flooded engine starts, escape short, play again"},  # i18n-ignore
 	"crowd_read": {"timeout": 60.0, "about": "Casing unmasked in the bank hall: looking at a customer reads their temperament"},  # i18n-ignore
 	"temperament_tells": {"timeout": 70.0, "about": "Bank casing (#276), layout 2 (one customer of each temperament): the four stand in a row in the hall; each idles in its own way (calm coffee or standing, nervous head shakes and glances, bold leaning, nosy peering and turning to watch the unmasked player)"},  # i18n-ignore
@@ -292,6 +292,24 @@ static func route_clear(r: ScenarioRunner, points: Array, spot_dist := 12.0) -> 
 			if g.global_position.distance_to(p) < minf(7.0, spot_dist + 1.0) or g.sees(at):
 				return false
 	return true
+
+
+## `v` on this layout: odd seeds mirror the target's x (level.gd `_m`).
+static func _mx(r: ScenarioRunner, v: Vector3) -> Vector3:
+	return Vector3(-v.x, v.y, v.z) if r.heist().level.mirrored else v
+
+
+## TO_OFFICE_DOOR on this layout.
+static func _office_route(r: ScenarioRunner) -> Array:
+	return TO_OFFICE_DOOR.map(func(p: Vector3) -> Vector3: return _mx(r, p))
+
+
+## Is a guard near `at` walking towards it (what the hold arrows show, #379)?
+static func _guard_coming(r: ScenarioRunner, at: Vector3) -> bool:
+	for g in r.heist().get_guards():
+		if not g.is_down() and HoldWatch.coming(g.global_position, g.global_rotation.y, at):
+			return true
+	return false
 
 
 ## A wall between the guard and `spot` (different rooms): his distance doesn't matter.
@@ -643,22 +661,28 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 	var id := r.player().name.to_int()
 	if not await start_heist_at_van(r):
 		return
-	await mask_up(r)
+	await mask_up(r)  # the rack's tools need a mask (customers can't take them)
 	if not await take_tool(r, "lockpicks"):
 		return
+	# Odd seeds mirror the bank (the office on the east side); the street doesn't.
+	var route := _office_route(r)
+	var door_aim := _mx(r, Vector3(-8, 1.3, -10.9))
 	var seen := {"cue": -1.0, "alarm": -1.0}
 	_watch_hold_cues(r, seen)  # #379: does the edge arrow come before the alarm?
-	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
-	r.check("hall clear to run for the office door", true, await wait_clear(r, TO_OFFICE_DOOR, 90.0))
-	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
-	await r.aim_at(Vector3(-8, 1.3, -10))
+	# Masked, wait on the rack's side, against the front wall well clear of the
+	# doorway (#384: the hall sees out of it at a slant). The door's
+	# recess hides the picker from anyone more than a few metres off, so the hall
+	# only needs to be clear along the way there and around the door.
+	await r.walk_to(Vector3(-4.5, 0, 0.6), [Vector3(-3.5, 0, 4.0)], 0.4)
+	r.check("hall clear to run for the office door", true, await wait_clear(r, route, 120.0, 6.0))
+	await r.walk_to(route[-1], [Vector3(-0.3, 0, 0.8)] + route.slice(0, -1), 0.4, 14.0, true)
+	await r.aim_at(door_aim)
 	# Play it quietly (#380): an arrow while picking means a guard is walking at
-	# us, so let go, back off down the corridor, wait for the hall to clear and
-	# come back (the pins we set stay set).
+	# us, so let go and wait it out (the pins we set stay set).
 	var picked := false
 	var backed_off := 0
 	var arrow := [false]
-	for attempt in 3:
+	for attempt in 5:  # the hall patrol passes the door often
 		arrow[0] = false
 		picked = await pick_lock(r, func() -> bool: return h.office_door_open, 20.0, "",
 			func() -> bool:
@@ -667,24 +691,30 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 				return arrow[0])
 		if picked or h.is_alarm() or not arrow[0]:
 			break  # open, caught, or the pick just ran out (not an arrow): no backing off
+		# Someone's walking at us: let go, crouch in the alcove's shadow until the
+		# footsteps pass (#384), then carry on (the pins stay set).
 		backed_off += 1
-		var away: Array = TO_OFFICE_DOOR.duplicate()
-		away.reverse()
-		await r.walk_to(Vector3(0, 0, -1.5), away.slice(1), 0.5, 10.0, true)
-		await wait_clear(r, TO_OFFICE_DOOR, 60.0)
-		await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
-		await r.aim_at(Vector3(-8, 1.3, -10))
+		await r.tap("crouch")
+		# The arrows only show while holding, so listen instead: wait until
+		# nobody near is walking our way (he's passed, or turned back).
+		await r.wait_for(func() -> bool:
+			var me := r.player()
+			return me == null or not _guard_coming(r, me.global_position) or h.is_alarm(), 20.0)
+		await r.wait(1.5)
+		await r.tap("crouch")
+		await r.aim_at(door_aim)
 	r.note("backed off %d time(s) for a hold arrow" % backed_off)
 	r.check("office door picked open (hold E with lockpicks)", true, picked)
 	# The goal (#380), checked here so the long watch below can't time it out.
 	await r.wait(2.0)
+	seen.door = seen.alarm
 	r.check("the quiet run stayed quiet: no alarm through the office door (#380)", -1.0, seen.alarm, seen.alarm < 0.0)
 	r.check("no alarm after picking the lock", false, h.is_alarm())
 	await r.tap("drop")
 	r.check("G drops the lockpicks", "", h.carried_tool(id))
 	await r.shot("office_door_open")
 	# Watch the office guard for a while from the street: does he stay on his route?
-	var back: Array = TO_OFFICE_DOOR.duplicate()
+	var back: Array = route.duplicate()
 	back.reverse()
 	await wait_clear(r, back, 40.0)
 	await r.walk_to(Vector3(0, 0, 1.4), back, 0.5, 10.0)
@@ -715,20 +745,15 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 		r.check("office guard never stands still off-duty after the door opens (longest, s)", "<3", worst, worst < 3.0)
 	else:
 		r.note("K11 watch cut short by an alarm after %.1f s: not measured this run" % watched_s)
+	if seen.get("door", -1.0) >= 0.0:  # #379: the patrol came back while we picked: the arrow came first
+		r.check("a hold arrow showed before the alarm", true, seen.cue >= 0.0 and seen.cue < seen.alarm)
 
 
-## A whole heist, loud: break the office door, grab a cash drawer, sprint to the
-## van (guards chase at 4 m/s, a sprint is 7 m/s, a drawer is light), escape,
-## then Play again.
 ## Pure (#344): the most a lone escape short of the score line pays in cut and
 ## finish line: the short share of the cash secured (a quarter with the job
 ## missed, a half with no job) plus the finish line pro-rated by time, both
 ## times the difficulty's payout. The secret objective is a bonus on top
 ## (cut_and_finish() leaves it out).
-	if seen.alarm >= 0.0:  # #379: the patrol came back while we picked: the arrow came first
-		r.check("a hold arrow showed before the alarm", true, seen.cue >= 0.0 and seen.cue < seen.alarm)
-
-
 static func pocket_money_cap(cash: int, heist_seconds: float, mult := 1.0, job_missed := true) -> int:
 	var share := Progression.SHORT_SHARE * (Progression.JOB_MISSED_SHARE if job_missed else 1.0)
 	return int(cash * share * mult) + int(Progression.JOB_DONE * mult * Progression.time_scale(heist_seconds))
@@ -1353,7 +1378,7 @@ static func _lemon_tools(r: ScenarioRunner) -> void:
 		return
 	await r.walk_to(Vector3(0, 0, -1.5), [], 0.4, 8.0)
 	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 15.0)
-	await r.aim_at(Vector3(-8, 1.3, -10))
+	await r.aim_at(Vector3(-8, 1.3, -10.9))
 	var snaps := []
 	h.heist_event.connect(func(k: String, _d: Dictionary) -> void:
 		if k == "lemon_snapped":
@@ -1805,7 +1830,7 @@ static func _bank_grab(r: ScenarioRunner) -> void:
 	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
 	await wait_clear(r, TO_OFFICE_DOOR, 90.0)
 	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4, 10.0, true)
-	await r.aim_at(Vector3(-8, 1.3, -10))
+	await r.aim_at(Vector3(-8, 1.3, -10.9))
 	var broke := await r.hold("interact", func() -> bool: return h.office_door_open or h.is_cuffed(id), h.DOOR_BREAK_TIME + 3.0)
 	r.check("office door broken open (or caught trying)", true, broke)
 	var drawer: Node3D = null
@@ -1850,7 +1875,7 @@ static func _loud_fail(r: ScenarioRunner) -> void:
 	await r.walk_to(Vector3(0, 0, 1.4), [Vector3(0, 0, 3)], 0.4)
 	await wait_clear(r, TO_OFFICE_DOOR, 90.0)
 	await r.walk_to(TO_OFFICE_DOOR[-1], TO_OFFICE_DOOR.slice(0, -1), 0.4)
-	await r.aim_at(Vector3(-8, 1.3, -10))
+	await r.aim_at(Vector3(-8, 1.3, -10.9))
 	var broke := await r.hold("interact", func() -> bool: return h.office_door_open, h.DOOR_BREAK_TIME + 3.0)
 	r.check("office door broken open without lockpicks", true, broke)
 	var alarm := await r.wait_for(func() -> bool: return h.is_alarm(), 20.0)
