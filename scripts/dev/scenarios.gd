@@ -176,8 +176,9 @@ static func host_from_menu(r: ScenarioRunner) -> bool:
 static func pick_job(r: ScenarioRunner, id: String, mouse: bool) -> bool:
 	var h := r.heist()
 	var board: Node3D = h._job_board
-	# It hangs on the van's left side, near the front: go round the tool rack.
-	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.7..-2.3, z 5.1..8.6)
+	# It hangs on the dispatch van's bulkhead (#395): in at the open back, up the cargo.
+	var stand := Vector3(board.global_position.x, 0, board.global_position.z - 1.3)
+	await r.walk_to(stand, van_via(r, stand), 0.4, 12.0)
 	await r.aim_at(board.global_position)
 	var picker := r.get_tree().get_first_node_in_group("job_picker") as JobPicker
 	await r.tap("interact")
@@ -221,6 +222,19 @@ static func mask_up(r: ScenarioRunner) -> bool:
 	return r.check("masked up (hold the mask key)", true, ok)
 
 
+## The waypoints from where the player stands to `to` in the dispatch van's
+## cargo (#395): from outside, round to its open back first, then in.
+static func van_via(r: ScenarioRunner, to: Vector3) -> Array:
+	var at: Vector3 = r.player().global_position
+	if HeistScript.VAN_CARGO.has_point(at + Vector3(0, 0.5, 0)):
+		return []
+	var via: Array = []
+	if at.z > DispatchVan.REAR_Z - 0.8:  # beside the van: back to the street behind it
+		via.append(Vector3(signf(at.x) * maxf(absf(at.x), 3.2), 0, DispatchVan.REAR_Z - 1.0))
+	via.append(Vector3(clampf(to.x, -1.0, 1.0), 0, DispatchVan.REAR_Z - 0.8))
+	return via
+
+
 ## Walk to the van rack and hold E on `tool_id` until it's in hand.
 static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 	var h := r.heist()
@@ -231,24 +245,10 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 			tool = t
 	if tool == null:
 		return r.check("%s on the rack" % tool_id, true, false)
-	# Two rows, each reached square-on from its own side, so the aim crosses no
-	# other tool's pick-up sphere: the near row (x RACK_X) from the aisle between
-	# the table and the van, the far row from the west. Come in from the south
-	# (z 4.2), clear of the table, then straight up the aisle or the west side.
-	var near := tool.global_position.x > HeistScript.RACK_X - HeistScript.RACK_ROW_GAP / 2.0
-	var stand_x := HeistScript.rack_aisle_x() if near else tool.global_position.x - 1.0
-	var stand := Vector3(stand_x, 0, tool.global_position.z)
-	var via: Array = []
-	if me.global_position.z > 4.4:  # back out south first, round the table if it's in the way
-		var x := me.global_position.x
-		if x > HeistScript.RACK_X - HeistScript.RACK_ROW_GAP - 0.9 and x < HeistScript.RACK_X + 0.5:
-			via.append(Vector3(HeistScript.RACK_X - HeistScript.RACK_ROW_GAP - 1.3, 0, me.global_position.z))
-			x = HeistScript.RACK_X - HeistScript.RACK_ROW_GAP - 1.3
-		via.append(Vector3(x, 0, 4.2))
-	via.append(Vector3(stand_x, 0, 4.2))
-	if tool.global_position.z > 7.0:
-		via.append(Vector3(stand_x, 0, 6.8))  # lined up before the aisle narrows beside the van
-	await r.walk_to(stand, via, 0.35, 8.0)
+	# Both rows are reached square-on from the aisle down the dispatch van's cargo
+	# (#395), so the aim crosses no other tool's pick-up sphere.
+	var stand := Vector3(HeistScript.rack_aisle_x(), 0, tool.global_position.z)
+	await r.walk_to(stand, van_via(r, stand), 0.35, 10.0)
 	await r.aim_at(tool.global_position)
 	var ok := await r.hold("interact", func() -> bool: return h.carried_tool(me.name.to_int()) == tool_id, 3.0)
 	return r.check("picked up %s (hold E)" % tool_id, true, ok)
@@ -520,9 +520,9 @@ static func _held_items(r: ScenarioRunner) -> void:
 		await r.wait(0.4)
 		r.check("%s shown in view" % tool_id, tool_id, view.shown() if view else "")
 		await r.shot("held_" + tool_id)
-		# Drop it clear of the rack, so dropped tools don't catch the aim at the next one.
-		# South first, out of the aisle and round the van's back: never through its side.
-		await r.walk_to(Vector3(2.0, 0, 9.5), [Vector3(r.player().global_position.x, 0, 4.2), Vector3(2.0, 0, 4.2)], 0.5, 8.0)
+		# Drop it clear of the rack, so dropped tools don't catch the aim at the next
+		# one: out of the van's open back (#395) onto the green zone.
+		await r.walk_to(Vector3(2.0, 0, 5.2), [Vector3(0.5, 0, 7.0)], 0.5, 8.0)
 		for attempt in 3:  # a tap mid-walk can be eaten; a full hand would fail every later pick-up
 			await r.tap("drop")
 			if await r.wait_for(func() -> bool: return h.carried_tool(id) == "", 1.0):
@@ -1175,7 +1175,8 @@ static func _level_soak(r: ScenarioRunner) -> void:
 	var picker := r.get_tree().get_first_node_in_group("job_picker") as JobPicker
 	# Esc / B closes the list without a rebuild.
 	var board: Node3D = h._job_board
-	await r.walk_to(Vector3(board.global_position.x - 2.0, 0, board.global_position.z), [Vector3(-5.2, 0, 4.0), Vector3(-5.2, 0, 10.5)], 0.4, 12.0)  # round the tool rack (x -3.7..-2.3, z 5.1..8.6)
+	var stand := Vector3(board.global_position.x, 0, board.global_position.z - 1.3)
+	await r.walk_to(stand, van_via(r, stand), 0.4, 12.0)  # on the van's bulkhead (#395)
 	await r.aim_at(board.global_position)
 	await r.tap("interact")
 	var opened := await r.wait_for(func() -> bool: return picker.visible, 2.0)
@@ -1507,9 +1508,8 @@ static func _slapstick(r: ScenarioRunner) -> void:
 		if t.tool_id == "drill":
 			drill = t
 	# Walk to the rack as take_tool does, but hold T on the drill instead of E.
-	var near := drill.global_position.x > HeistScript.RACK_X - HeistScript.RACK_ROW_GAP / 2.0
-	var stand_x := HeistScript.rack_aisle_x() if near else drill.global_position.x - 1.0
-	await r.walk_to(Vector3(stand_x, 0, drill.global_position.z), [Vector3(stand_x, 0, 4.2)], 0.35, 8.0)
+	var stand := Vector3(HeistScript.rack_aisle_x(), 0, drill.global_position.z)
+	await r.walk_to(stand, van_via(r, stand), 0.35, 10.0)
 	await r.aim_at(drill.global_position)
 	await r.wait(0.3)
 	r.check("the T prompt (only the saboteur sees it)", true, "lemon" in str(me.get("interact_prompt")))

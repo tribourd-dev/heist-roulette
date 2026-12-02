@@ -1,0 +1,142 @@
+extends GutTest
+## The Pigeon Parcel dispatch van (#395): the crew's van on every target. Its
+## spot and a walkway round it are clear on every target and layout, the cargo
+## counts as in the van, the crew radio starts the job (host only), the paint
+## recolours only the body, and the saboteur's hood is at its front.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const LeversScript := preload("res://scripts/gameplay/saboteur_levers.gd")
+## A player's capsule (scenes/player.tscn) and a gap: room to walk round the van.
+const WALKWAY := 0.4 + 0.4
+## The finished targets, the tutorial's warehouse and the Grand Bank (in construction).
+const TARGETS: Array[String] = ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina",
+	"training", "grand_bank"]
+
+
+func _build(id: String, layout_seed: int) -> Node:
+	var h: Node = HeistScript.new()
+	h.layout_seed = layout_seed
+	add_child_autofree(h)
+	h.players_root = Node3D.new()
+	add_child_autofree(h.players_root)
+	h._swap_level(id)
+	for g in h.get_guards():
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c in h.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	return h
+
+
+func test_every_target_is_listed() -> void:
+	for id in Levels.ORDER:
+		assert_has(TARGETS, id)
+	for id in Levels.IN_CONSTRUCTION:
+		assert_has(TARGETS, id)
+
+
+## The van's footprint grown by a walkway, from a kerb's height to the roof, hits
+## nothing solid but the van and its rack on any target, seeds 0 and 1 (mirrored).
+func test_the_van_spot_is_clear_on_every_target() -> void:
+	var foot := DispatchVan.world_footprint().grow(WALKWAY)
+	var box := BoxShape3D.new()
+	box.size = Vector3(foot.size.x, 3.0 - 0.15, foot.size.y)
+	for id in TARGETS:
+		for s in [0, 1]:
+			var h := _build(id, s)
+			await wait_physics_frames(2)
+			var space: PhysicsDirectSpaceState3D = h.level.get_world_3d().direct_space_state
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = box
+			q.collision_mask = 1 | Prop.LAYER
+			q.transform = Transform3D(Basis.IDENTITY, Vector3(foot.get_center().x, 0.15 + box.size.y / 2.0, foot.get_center().y))
+			q.exclude = [(h.level._van as CollisionObject3D).get_rid(), (h.get_node("ToolRack") as CollisionObject3D).get_rid()]
+			var hits := space.intersect_shape(q, 8)
+			var names: Array[String] = []
+			for hit in hits:
+				names.append(str((hit.collider as Node).get_path()).get_file())
+			assert_eq(hits.size(), 0, "%s seed %d: the van's spot is clear (hit %s)" % [id, s, names])
+			h.get_parent().remove_child(h)
+			h.free()
+			await wait_physics_frames(2)
+
+
+func test_the_van_is_parked_at_the_old_door() -> void:
+	var h := _build("bank", 0)
+	await wait_physics_frames(1)
+	var van := h.level._van as DispatchVan
+	assert_not_null(van)
+	assert_almost_eq(van.global_position, Vector3(0, 0, DispatchVan.REAR_Z), Vector3.ONE * 0.001)
+	assert_almost_eq(h.level.van_door.global_position.z, DispatchVan.REAR_Z, 0.001, "hold E on its open back")
+	assert_true(h.level._van.get_parent() is NavigationRegion3D, "on the navmesh's source geometry")
+
+
+func test_the_cargo_counts_as_in_the_van() -> void:
+	var h := _build("bank", 0)
+	await wait_physics_frames(1)
+	assert_true(h.in_van_zone(Vector3(0, 0.1, 5.5)), "the green zone behind it")
+	assert_true(h.in_van_zone(Vector3(0, 0.1, 10.0)), "the cargo")
+	assert_true(h.in_van_zone(Vector3(HeistScript.rack_aisle_x(), 0.1, 13.0)), "by the bulkhead")
+	assert_false(h.in_van_zone(Vector3(3.0, 0.1, 10.0)), "beside it in the street")
+	assert_false(h.in_van_zone(Vector3(0, 0.1, 14.5)), "the cab")
+
+
+func test_the_radio_starts_the_job_for_the_host_only() -> void:
+	var h := _build("bank", 0)
+	await wait_physics_frames(1)
+	assert_true(h.is_staging())
+	assert_eq(h.get_interaction("van_radio", 1).get("prompt", ""), "Start heist")
+	assert_eq(h.get_interaction("van_radio", 2), {}, "a client can't start it")
+	var radio: Area3D = h.get_node("VanRadio")
+	assert_eq(radio.get_meta("interact_id"), "van_radio")
+	assert_true(HeistScript.VAN_CARGO.grow(0.1).has_point(radio.global_position), "it's in the cargo")
+	h.start_heist()
+	assert_eq(h.get_interaction("van_radio", 1), {}, "once the job runs it's just a radio")
+
+
+## The host only acts on targets on the player's floor (heist._flat_dist:
+## Storey.SAME_FLOOR). A board or a tool hung higher than that above the street
+## can be aimed at but never used (the first job board here sat at 1.93 m).
+func test_every_target_in_the_van_is_within_a_floor_of_the_street() -> void:
+	var h := _build("bank", 0)
+	await wait_physics_frames(1)
+	var feet := Vector3(0, 0.0, 10.0)
+	var targets: Array[Node3D] = [h._job_board, h._tier_sign, h.get_node("VanRadio"), h.level.van_door]
+	for t in h.get_tools():
+		targets.append(t)
+	for t in targets:
+		assert_true(Storey.same(feet, t.global_position), "%s (y %.2f) is usable from the street" % [t.name, t.global_position.y])
+	for id in ["job_board", "tier_sign", "van_radio", "van"]:
+		var at = h._target_position(id)
+		assert_lt(HeistScript._flat_dist(Vector3(at.x, 0.0, at.z - 1.2), at), HeistScript.INTERACT_RANGE, id)
+
+
+func test_the_paint_recolours_only_the_body() -> void:
+	var van := DispatchVan.new()
+	add_child_autofree(van)
+	van.paint(Color(0.95, 0.55, 0.8))
+	var body := van.paint_mesh()
+	assert_not_null(body.material_override, "the body is repainted")
+	for mi in van.find_children("*", "MeshInstance3D", false, false):
+		if mi != body:
+			assert_null((mi as MeshInstance3D).material_override, "%s keeps its look" % mi.name)
+
+
+func test_the_starter_paint_is_the_company_jade() -> void:
+	var look: Dictionary = Unlocks.get_def("van_white").get("look", {})
+	assert_true((look.get("color", Color.WHITE) as Color).is_equal_approx(DispatchVan.JADE), "the free paint is the livery's jade")
+
+
+func test_the_hood_is_at_the_front() -> void:
+	var foot := DispatchVan.world_footprint()
+	assert_almost_eq(LeversScript.HOOD_POS.z, foot.end.y + 0.14, 0.2, "just past the bumper")
+	assert_lt(absf(LeversScript.HOOD_POS.x), 0.01)
+
+
+func test_secured_loot_rests_on_the_roof() -> void:
+	var h := _build("bank", 0)
+	await wait_physics_frames(1)
+	var bag = h.get_bags()[0]
+	h._secure(bag)
+	var p: Vector3 = bag.global_position
+	assert_gt(p.y, 3.05, "above the roof")
+	assert_true(DispatchVan.world_footprint().has_point(Vector2(p.x, p.z)), "over the van")

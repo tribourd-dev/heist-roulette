@@ -167,7 +167,10 @@ func test_running_through_pigeon_court_puts_the_pigeons_up() -> void:
 	assert_not_null(guard)
 
 
+## The dispatch van (#395) hangs the brief on its bulkhead, inside: the bulkhead
+## is its backing (the old van's side board had a separate one).
 func test_the_van_board_has_a_backing() -> void:
-	var b: Node = heist.get_node_or_null("BriefBacking")
-	assert_not_null(b, "a plain backing on the van's side")
-	assert_false((heist.get_node("BriefBoard") as Label3D).double_sided, "no mirrored text from the street")
+	var board := heist.get_node("BriefBoard") as Label3D
+	assert_false(board.double_sided, "no mirrored text")
+	assert_almost_eq(board.global_position.z, DispatchVan.REAR_Z + DispatchVan.BULKHEAD_Z, 0.05, "just in front of the bulkhead")
+	assert_lt(absf(board.global_position.x), DispatchVan.INNER_X, "inside the van")

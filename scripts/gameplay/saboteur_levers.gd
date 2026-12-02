@@ -33,8 +33,9 @@ const TIP_POLICE_CUT := 15.0
 const TIP_FLOOR := 5.0
 ## How long the "tip came in" banner and the warm receiver last.
 const TIP_NEWS_TIME := 8.0
-## The van's hood: the front of the van (Level's van box is centred at z 10, 5 m long).
-const HOOD_POS := Vector3(0, 1.0, 12.75)
+## The van's hood: the front of the dispatch van (DispatchVan: its bumper is 7.95 m
+## past the open back).
+const HOOD_POS := Vector3(0, 1.0, DispatchVan.REAR_Z + 8.1)
 const HOOD_SIZE := Vector3(2.2, 1.2, 0.4)
 const RANGE := 3.5
 

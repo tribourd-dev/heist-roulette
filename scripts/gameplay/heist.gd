@@ -45,20 +45,24 @@ const EMP_RADIUS := 6.0
 const EMP_TIME := 20.0
 const SMOKE_RADIUS := 5.0
 const SMOKE_TIME := 15.0
-## The tool rack: a low table along the van's left side, by the back doors.
-## Two rows of RACK_PER_ROW: the near row (RACK_X) by the aisle beside the van,
-## the far row on a step RACK_TIER higher, so it can be aimed at over the near
-## row from the aisle (or square-on from the west). A middle row could only be
-## aimed at past a full row's pick-up spheres (#259 had three).
-const RACK_X := -2.6
-const RACK_Z0 := 5.35
-const RACK_STEP := 0.5
-const RACK_TOP := 0.75
+## The tool rack (#395): inside the dispatch van, against its west wall (x < 0),
+## under the pegboard's painted slots (DispatchVan's toolboard). Two rows of
+## RACK_PER_ROW, rear to cab: the near row (RACK_X) on a knee-high cabinet (under
+## the bottom row's painted labels), the far row on a shelf RACK_TIER higher and
+## RACK_ROW_GAP nearer the wall, each square-on from the aisle down the cargo's
+## middle (rack_aisle_x). A middle row could only be aimed at past a full row's
+## pick-up spheres (#259 had three).
+const RACK_X := -1.72
+const RACK_Z0 := 8.26
+const RACK_STEP := 0.77
+const RACK_TOP := 0.38
 const RACK_PER_ROW := 7
-const RACK_ROW_GAP := 0.8
-const RACK_TIER := 0.45
-## The van's left side (level.gd builds it 2.4 m wide at x 0).
-const VAN_LEFT_X := -1.2
+const RACK_ROW_GAP := 0.14
+const RACK_TIER := 1.12
+## The cargo's left wall, inside (DispatchVan.INNER_X, parked at x 0).
+const VAN_LEFT_X := -1.98
+## The crew radio on the cargo's right wall: the host can start the job here too.
+const VAN_RADIO := Vector3(1.84, 1.39, DispatchVan.REAR_Z + 4.93)
 
 const POLICE_TIME := 90.0
 ## The score line (saboteur win plan): a getaway only counts for the crew with
@@ -80,18 +84,20 @@ const THROW_LIFT := 2.5   # extra upward kick, for an arc
 const TAKE_TIME := 1.0    # hold T on a teammate to take the loot they carry
 ## Players standing in this box (behind the van) count as "in the van".
 const VAN_ZONE := AABB(Vector3(-2.5, -1.0, 4.0), Vector3(5.0, 5.0, 3.6))
+## So does the walk-in cargo, rear to bulkhead (#395).
+const VAN_CARGO := AABB(Vector3(-1.98, -1.0, DispatchVan.REAR_Z), Vector3(3.96, 5.0, DispatchVan.BULKHEAD_Z))
 ## On the pavement just short of the van zone (z 4), a capsule radius clear of
 ## every target's entrance columns (z 2.5 stood 0.6 m from the bank's portico).
 const SPAWN_POINTS: Array[Vector3] = [
 	Vector3(-3, 0.1, 3.2), Vector3(-1, 0.1, 3.2), Vector3(1, 0.1, 3.2), Vector3(3, 0.1, 3.2),
 ]
-## Everyone spawns looking here: between the van's back doors and the tool rack,
-## so the van, the rack and the brief board are the first thing on screen and
-## "Hold E on the van" points at something you can see.
-const SPAWN_LOOK_AT := Vector3(-1.0, 0.0, 7.0)
-## By the van: the full brief shows here (HUD brief panel). The van zone, the
-## tool rack's side and the brief board; 0.8 m past the spawn points (z 3.2).
-const BRIEF_ZONE := AABB(Vector3(-4.5, -1.0, 4.0), Vector3(7.0, 5.0, 9.0))
+## Everyone spawns looking here: into the van's open back, a little left, so the
+## van, the rack on its left wall and the boards on its bulkhead are the first
+## thing on screen and "Hold E on the van" points at something you can see.
+const SPAWN_LOOK_AT := Vector3(-0.6, 0.0, 10.5)
+## By the van: the full brief shows here (HUD brief panel). The van zone and the
+## cargo (the rack, the boards); 0.8 m past the spawn points (z 3.2).
+const BRIEF_ZONE := AABB(Vector3(-2.5, -1.0, 4.0), Vector3(5.0, 5.0, 9.5))
 ## Once showing, the panel stays until you're this much further out (m).
 const BRIEF_MARGIN := 0.4
 
@@ -173,6 +179,7 @@ var _panel: StaticBody3D
 var _van_door: Area3D
 var _brief_board: Label3D
 var _job_board: Area3D
+var _van_radio: Area3D
 var _tier_sign: Area3D
 var _tier_label: Label3D
 var _hostages: Hostages
@@ -816,10 +823,10 @@ func carried_tool(peer: int) -> String:
 	return item.tool_id if item != null and item in _tools else ""
 
 
-## The middle of the aisle between the rack's near row and the van's left side
-## (level.gd's van: x -1.2..1.2), where a player stands for a near-row tool.
+## Where a player stands for any tool: in the cargo, a capsule and a hand's
+## width off the cabinet, square-on to both rows.
 static func rack_aisle_x() -> float:
-	return (RACK_X + 0.3 + VAN_LEFT_X) / 2.0
+	return rack_rect().end.x + 0.65
 
 
 ## How many rows the rack has (RACK_PER_ROW tools each).
@@ -827,10 +834,10 @@ static func rack_rows() -> int:
 	return ceili(VAN_TOOLS.size() / float(RACK_PER_ROW))
 
 
-## The rack table's footprint on the ground (x, z), for layout checks.
+## The rack cabinet's footprint on the ground (x, z): from the van's left wall
+## to 0.2 m past the near row.
 static func rack_rect() -> Rect2:
-	var w := 0.6 + RACK_ROW_GAP * (rack_rows() - 1)
-	return Rect2(RACK_X + 0.3 - w, RACK_Z0 - RACK_STEP / 2.0, w, RACK_STEP * RACK_PER_ROW)
+	return Rect2(VAN_LEFT_X, RACK_Z0 - RACK_STEP / 2.0, RACK_X + 0.2 - VAN_LEFT_X, RACK_STEP * RACK_PER_ROW)
 
 
 ## Where tool `i` of VAN_TOOLS sits on the rack (the far row on its step).
@@ -840,7 +847,8 @@ static func rack_slot(i: int) -> Vector3:
 
 
 func in_van_zone(pos: Vector3) -> bool:
-	return VAN_ZONE.has_point(pos + Vector3(0, 0.5, 0))
+	var at := pos + Vector3(0, 0.5, 0)
+	return VAN_ZONE.has_point(at) or VAN_CARGO.has_point(at)
 
 
 func spawn_point(index: int) -> Vector3:
@@ -859,8 +867,9 @@ static func spawn_yaw(index: int) -> float:
 ## item:<name> (bag:<name> is an older alias), player:<peer id>.
 func get_interaction(target: String, peer: int) -> Dictionary:
 	if is_staging():
-		# Before the job, only the host acts: start it at the van, or pick the target.
-		if target == "van" and peer == 1:
+		# Before the job, only the host acts: start it at the van (its back, or the
+		# crew radio inside), or pick the target.
+		if target in ["van", "van_radio"] and peer == 1:
 			return {"prompt": "Start heist", "time": START_TIME}
 		# The host picks the target at the job board (levels + hostages spec).
 		if target == "tier_sign" and peer == 1:
@@ -1127,6 +1136,8 @@ func request_interact(target: String) -> void:
 		cameras_on = not cameras_on
 		print("[heist] cameras %s" % ("enabled" if cameras_on else "disabled"))
 		heist_event.emit("cameras_enabled" if cameras_on else "cameras_disabled", {"by": sender})
+	elif target == "van_radio":
+		start_heist()  # staging only (get_interaction): the radio is the van's start
 	elif target == "van":
 		if is_staging():
 			start_heist()
@@ -1745,9 +1756,9 @@ func _secure(bag) -> void:
 	bag.carried_by = 0
 	bag.secured = true
 	cash += bag.value
-	# Stack secured loot on the van roof where everyone can see it.
+	# Stack secured loot on the van roof where everyone can see it (roof top 3.05 m).
 	var i := _secured_count
-	bag.global_position = Vector3(-0.7 + (i % 3) * 0.7, 2.55 + (i / 9) * 0.45, 8.6 + ((i / 3) % 3) * 1.2)
+	bag.global_position = Vector3(-0.7 + (i % 3) * 0.7, 3.3 + (i / 9) * 0.45, 8.6 + ((i / 3) % 3) * 1.2)
 	_secured_count += 1
 	print("[heist] secured $%d (total $%d)" % [bag.value, cash])
 	var most := 0
@@ -1789,6 +1800,8 @@ func _target_position(target: String):
 		return o.global_position if o else null
 	if target == "van":
 		return _van_door.global_position
+	if target == "van_radio":
+		return _van_radio.global_position
 	if target == "job_board":
 		return _job_board.global_position
 	if target == "tier_sign":
@@ -2034,6 +2047,7 @@ func _load_level(id: String) -> void:
 	for b in brief():
 		brief_lines.append(I18n.show(b))
 	_brief_board.text = "\n".join(brief_lines)
+	fit_brief_board(_brief_board, BRIEF_BOARD_SIZE)
 	_job_label.text = tr("JOB: %s") % tr(level.display_name())
 	_tier_label.text = tr("TIER: %s\n(host: hold E)") % tr(Difficulty.get_tier(difficulty).name)
 	if level_id in Levels.available():
@@ -2164,85 +2178,67 @@ func _build_shared() -> void:
 	vfx.heist = self
 	add_child(vfx)
 
-	# The job brief, painted on the van's side above the rack.
+	# The dispatch board (#395): the van's bulkhead, facing the open back. The job
+	# board and the tier sign across the top, under DISPATCH; the brief below.
+	var face := DispatchVan.REAR_Z + DispatchVan.BULKHEAD_Z - 0.02
 	_brief_board = Label3D.new()
 	_brief_board.name = "BriefBoard"
 	_brief_board.font_size = 36
 	_brief_board.outline_size = 8
-	_brief_board.position = Vector3(-1.26, 1.75, 10.6)
-	_brief_board.rotation.y = deg_to_rad(-90)  # readable from the west side, where the rack is
-	_brief_board.double_sided = false  # from the street (east) no mirrored text: a plain backing
+	_brief_board.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_brief_board.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_brief_board.position = Vector3(0, 1.53, face)
+	_brief_board.rotation.y = PI  # readable from the back of the van
+	_brief_board.double_sided = false  # backed by the bulkhead: never mirrored
 	add_child(_brief_board)
-	var backing := MeshInstance3D.new()
-	backing.name = "BriefBacking"
-	var backing_mesh := BoxMesh.new()
-	backing_mesh.size = Vector3(0.04, 1.6, 5.0)
-	var backing_mat := StandardMaterial3D.new()
-	backing_mat.albedo_color = Color(0.16, 0.18, 0.22)
-	backing_mesh.material = backing_mat
-	backing.mesh = backing_mesh
-	backing.position = Vector3(-1.23, 2.0, 10.6)  # on the van's side, just behind the text
-	backing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(backing)
 
-	# The job board, on the van's side next to the brief: the host picks the target.
-	_job_board = Area3D.new()
-	_job_board.name = "JobBoard"
-	_job_board.position = Vector3(-1.3, 1.3, 12.2)
-	_job_board.collision_layer = 4
-	_job_board.collision_mask = 0
-	_job_board.set_meta("interact_id", "job_board")
-	var board_shape := CollisionShape3D.new()
-	var board_box := BoxShape3D.new()
-	board_box.size = Vector3(0.1, 1.0, 1.0)
-	board_shape.shape = board_box
-	_job_board.add_child(board_shape)
-	add_child(_job_board)
+	# The job board, top left of the bulkhead: the host picks the target.
+	_job_board = _board_area("JobBoard", "job_board", Vector3(-0.6, 1.75, face), Vector3(2.0, 0.4, 0.1))
 	_job_label = Label3D.new()
 	_job_label.name = "JobLabel"
 	_job_label.font_size = 36
 	_job_label.outline_size = 8
+	_job_label.pixel_size = 0.0025
 	_job_label.modulate = Color(1, 0.85, 0.3)
-	_job_label.position = Vector3(-1.26, 1.3, 12.2)
-	_job_label.rotation.y = deg_to_rad(-90)
+	_job_label.position = _job_board.position + Vector3(0, 0, -0.01)
+	_job_label.rotation.y = PI
 	add_child(_job_label)
 
-	# The tier sign, under the job board: the host picks the difficulty (#85).
-	_tier_sign = Area3D.new()
-	_tier_sign.name = "TierSign"
-	_tier_sign.position = Vector3(-1.3, 0.45, 12.2)
-	_tier_sign.collision_layer = 4
-	_tier_sign.collision_mask = 0
-	_tier_sign.set_meta("interact_id", "tier_sign")
-	var tier_shape := CollisionShape3D.new()
-	var tier_box := BoxShape3D.new()
-	tier_box.size = Vector3(0.1, 0.5, 1.0)
-	tier_shape.shape = tier_box
-	_tier_sign.add_child(tier_shape)
-	add_child(_tier_sign)
+	# The tier sign, top right: the host picks the difficulty (#85).
+	_tier_sign = _board_area("TierSign", "tier_sign", Vector3(1.1, 1.75, face), Vector3(1.2, 0.4, 0.1))
 	_tier_label = Label3D.new()
 	_tier_label.name = "TierLabel"
 	_tier_label.font_size = 28
 	_tier_label.outline_size = 8
+	_tier_label.pixel_size = 0.0032
 	_tier_label.modulate = Color(0.6, 0.9, 1.0)
-	_tier_label.position = Vector3(-1.26, 0.5, 12.2)
-	_tier_label.rotation.y = deg_to_rad(-90)
+	_tier_label.position = _tier_sign.position + Vector3(0, 0, -0.01)
+	_tier_label.rotation.y = PI
 	add_child(_tier_label)
 
-	# The tool rack: a low table along the van's left side, by the back doors.
-	# (Inside the van body the tools couldn't be targeted.)
-	# Two rows of RACK_PER_ROW (rack_rect: x -3.7..-2.3), leaving a 1.1 m aisle to
-	# the van (x -1.2); the far row stands on a step (RACK_TIER), aimable over the near one.
+	# The crew radio on the right wall ("HOLD TO DISPATCH"): the van's start, inside.
+	_van_radio = _board_area("VanRadio", "van_radio", VAN_RADIO, Vector3(0.3, 0.6, 0.95))
+
+	# The tool rack: a cabinet along the cargo's left wall (rack_rect), the near
+	# row on it, the far row on a shelf above under the pegboard's top slots.
 	var foot := rack_rect()
 	var rack := StaticBody3D.new()
 	rack.name = "ToolRack"
 	rack.position = Vector3(foot.get_center().x, RACK_TOP / 2.0, foot.get_center().y)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.3, 0.3, 0.33)
+	mat.albedo_color = DispatchVan.IRON
 	_rack_box(rack, Vector3.ZERO, Vector3(foot.size.x, RACK_TOP, foot.size.y), mat)
 	for row in range(1, rack_rows()):
-		var x := RACK_X - RACK_ROW_GAP * row - rack.position.x
-		_rack_box(rack, Vector3(x, RACK_TOP / 2.0 + RACK_TIER * row / 2.0, 0), Vector3(0.6, RACK_TIER * row, foot.size.y), mat)
+		# A shelf: thin, against the wall, out of reach over the cabinet (visual).
+		var top := RACK_TOP + RACK_TIER * row
+		var depth := RACK_X - RACK_ROW_GAP * row + 0.12 - VAN_LEFT_X
+		var shelf := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(depth, 0.04, foot.size.y)
+		bm.material = mat
+		shelf.mesh = bm
+		shelf.position = Vector3(VAN_LEFT_X + depth / 2.0 - rack.position.x, top - 0.02 - rack.position.y, 0)
+		rack.add_child(shelf)
 	add_child(rack)
 	for i in VAN_TOOLS.size():
 		var t = ToolScript.new()
@@ -2254,7 +2250,52 @@ func _build_shared() -> void:
 		_tools.append(t)
 
 
-## One solid box of the tool rack (the table, or a row's step), with its mesh.
+## An interaction target on a board: an Area3D on the interactables layer.
+func _board_area(node_name: String, id: String, at: Vector3, size: Vector3) -> Area3D:
+	var area := Area3D.new()
+	area.name = node_name
+	area.position = at
+	area.collision_layer = 4
+	area.collision_mask = 0
+	area.set_meta("interact_id", id)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	area.add_child(shape)
+	add_child(area)
+	return area
+
+
+## The brief board's text area on the bulkhead (m): under the job board, down
+## to knee height.
+const BRIEF_BOARD_SIZE := Vector2(3.3, 1.0)
+## The brief board's largest and smallest text (m a pixel).
+const BRIEF_PX := 0.0026
+const BRIEF_PX_MIN := 0.0014
+
+
+## Sizes `label`'s text to fill `size` (m): as large as reads well (BRIEF_PX),
+## smaller for a long brief so every line stays on the board. Lines wrap at the
+## board's width; a character is taken as half the font size wide.
+static func fit_brief_board(label: Label3D, size: Vector2) -> void:
+	var px := BRIEF_PX
+	while px > BRIEF_PX_MIN and brief_board_height(label.text, label.font_size, px, size.x) > size.y:
+		px -= 0.0001
+	label.pixel_size = px
+	label.width = size.x / px
+
+
+## The height (m) `text` takes at `px` metres a pixel on a board `width` m wide.
+static func brief_board_height(text: String, font_size: int, px: float, width: float) -> float:
+	var per_line := maxi(1, floori(width / px / (font_size * 0.5)))
+	var lines := 0
+	for line in text.split("\n"):
+		lines += maxi(1, ceili(line.length() / float(per_line)))
+	return lines * font_size * 1.25 * px
+
+
+## One solid box of the tool rack (the cabinet), with its mesh.
 func _rack_box(rack: StaticBody3D, at: Vector3, size: Vector3, mat: Material) -> void:
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
