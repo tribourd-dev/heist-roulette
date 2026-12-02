@@ -110,13 +110,17 @@ Debug builds only (`OS.is_debug_build()`); a release export never creates it. It
 | `--host --dev-restraint-run` (+2 clients) | Grab, tie, untie, struggle | Each step printed |
 | `--dev-tutorial-run --tutorial-part=4` | Field training (#280): hire the inside man, punch the mannequin out, frisk it, tie it (knot auto-pulled), take the pistol and hold up the guard, drag the mannequin onto the street for the negotiator, the police assault (two officers), the van. About 16 s | `[dev-tutorial] field training done: finished=true` |
 | `--dev-tutorial-run` | Both tutorial parts with bots, then on to Advanced training from the end-of-tutorial offer. With a window it saves each new part 1 lesson's screen to `.smoke/tutorial/` | `[dev-tutorial] done: finished=true`, then `[dev-tutorial] advanced done: finished=true` |
+| `--host --dev-ride-run` (+ any `--join --dev-ride-run` clients) | The ride to the job (#400): riding in the cargo with the target hidden, the job board (with `--all-levels` another target, then the bank), the radio, the brake, the arrival in CASING with everyone in the cargo, Play again back on the ride; each client prints what it saw | `[ride-run] done: ok=true crew=N` on the host; `client arrived at bank: in cargo=true shown=true` on each client |
+| `--host --perf=S` (no `--start-heist`) | The ride's frame time and draw calls (staging is the ride) | `[perf] …` (2026-12-02, bank, 1600x900, RTX 2060: 60 fps, 107 draw calls; the bank in casing 1,512) |
 | `--host --start-heist --perf=S` | Performance sample | `[perf] …` lines (see `PERFORMANCE.md`) |
 
 Run several at once on different `--port`s. On Git Bash `timeout` doesn't kill Godot: run in the background and `kill` after N seconds.
 
 **The Grand Bank (#353):** every run above takes `--level=grand_bank`. On it, `--dev-assault-run` adds a jailbreak (a bot friend waits on the street, the host is caught deep inside, marched to the Clink, and the friend picks its door and frees him: `[dev-assault] 5 jailbreak: freed=true jailed=false`), and `--dev-stealth-run` sends every guard but the hall's off duty first (it checks the rules, not thirteen patrols). Two more checks:
 - **The stuck soak:** `HR_GB_AWAKE=1` keeps every NPC awake (no sleep on rails), so every patrol walks its real path. Run `--host --level=grand_bank --difficulty=hard --start-heist --log --quit-after=610` and read the `[guard]` lines: no guard that should be walking stays within 0.35 m for 3 s or more.
-- **`HR_SESSION_LEVEL=grand_bank tools/session_check.sh`** runs the session checks A–D and F on the Grand Bank (E is the bank's skill-beats scenario).
+- **`HR_SESSION_LEVEL=grand_bank tools/session_check.sh`** runs the session checks A–D, F and G on the Grand Bank (E is the bank's skill-beats scenario).
+
+**The ride (#400):** every session but the tutorial and `--one-more-thing` starts in the moving van's cargo, so `--start-at` and dev runs that teleport are unaffected, but anything that walks from the spawn now starts in the van: the scenarios' `start_heist_at_van` holds the radio, waits for the arrival, and walks out of the back to the green zone. `tools/session_check.sh` G plays the ride with a client under 150 ms lag. `tests/unit/test_ride.gd` covers spawning, the tailgate, picks, the brake and arrival, Play again, spectators and the visual-only sway; motion comfort and the arrival's feel need a human.
 
 **Limitations:** these dev runs prove the rules, not the controls; the scenarios above prove the controls. Neither proves feel or fun.
 

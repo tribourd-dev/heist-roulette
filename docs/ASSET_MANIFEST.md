@@ -476,4 +476,17 @@ Owner-supplied, made with ChatGPT, 2026-12-02. The pack's five images are in `as
 | `dispatch_van_radio.jpg` | Over the crew radio (host: start the job) | 960 × 170 | "CREW RADIO", "HOLD TO DISPATCH" |
 | `dispatch_van_toolboard.jpg` | The pegboard on the cargo's west wall, 5.39 × 1.95 m | 1400 × 560 | The 13 tool names, one under each slot, in `VAN_TOOLS` order (rack and board must change together: `test_tool_rack.gd`) |
 
-Play-relevant text stays translatable: every tool's name and prompt, the brief, the job and tier boards, the radio's "Start heist" prompt are `Label3D`/HUD text through `tr()`. The baked words are decoration that repeats them (K28 in `KNOWN_ISSUES.md`). Still wanted: a van model (`big_dispatch_van`, ≤ 5,000 tris, the same 4.3 × 8.1 × 3.05 m footprint, open rear, the livery as a texture), a horn and an idle sound of its own (`loops.gd` plays `van_idle` at the green zone today), and text-free versions of the boards for translated builds.
+Play-relevant text stays translatable: every tool's name and prompt, the brief, the job and tier boards, the radio's "Drive to the job" prompt (#400; "Start heist" at a parked van) are `Label3D`/HUD text through `tr()`. The baked words are decoration that repeats them (K28 in `KNOWN_ISSUES.md`). Still wanted: a van model (`big_dispatch_van`, ≤ 5,000 tris, the same 4.3 × 8.1 × 3.05 m footprint, open rear, the livery as a texture), a horn and an idle sound of its own (`loops.gd` plays `van_idle` at the green zone today), and text-free versions of the boards for translated builds.
+
+## The ride to the job (#400; code-built placeholders today)
+
+The pregame lobby is the moving van's cargo (`scripts/gameplay/ride.gd`). Everything outside the van is a road set built in code from vertex-coloured boxes: one static road mesh, and a 96 m street strip (buildings, lit windows, lamp posts, trees, parked cars) drawn three times end to end and slid out of the open back. Art must keep the draw-call budget: the strip is 2 meshes (trim, glow) per copy, the road 1, the passing car 2.
+
+| Wanted | Where it goes | Today | Requirements |
+|---|---|---|---|
+| `loop_van_ride.ogg` | `loops.gd` `van_ride`: flat on the Ambience bus while riding | `loop_van_idle.ogg` pitched to 0.72 (`Loops.STAND_INS`) | A seamless 6–10 s loop of a box van cruising (engine, tyres on asphalt, a faint rattle), −23 LUFS like the other loops, imported with loop on; it replaces the stand-in by existing |
+| `sfx_van_brake.ogg` | The `van_braking` event (`Sfx.EVENTS`) | `tool_drop` (the tools on the rack jingle) | A brake squeal into a stop with a jingle of loose tools, 1.5–2 s, flat |
+| `sfx_van_doors_open.ogg` | The `van_arrived` event | `truck_doors` | The van's rear roller door going up, 0.8–1.2 s |
+| A street kit for the ride | The scrolling strip (`Ride._build_segment`) | Coloured boxes | Modular facades 8–16 m wide (shop fronts with awnings, lit windows as an emissive atlas), a lamp post, a street tree, 2–3 parked cars; ≤ 800 tris a piece; one atlas so a 96 m segment stays at most two draw calls |
+| Tailgate and cargo net | Across the van's rear while riding | Boxes and a `Label3D` ("PLEASE HOLD ON") | Fits the open rear (3.96 × 2.75 m); the net see-through; the sign as translatable `Label3D` text, not baked |
+| The riding pigeon, a loose parcel, hand straps, the HOLD ON sign | Inside the cargo (they hop and swing on bumps) | Boxes | Small props, ≤ 300 tris each, pivots at the top (straps, sign) and the base (parcel, pigeon) |
