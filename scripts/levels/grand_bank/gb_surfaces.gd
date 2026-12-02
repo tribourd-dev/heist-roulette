@@ -65,7 +65,7 @@ static func apply(level: Level) -> void:
 static func finish(color: Color) -> String:
 	if color.is_equal_approx(Level.C_WALL) or color.is_equal_approx(GBSilhouette.C_BLIND):
 		return "ashlar"
-	if color.is_equal_approx(GBSilhouette.C_STONE) or color.is_equal_approx(GBShell.PUBLIC_STAIR):
+	if color.is_equal_approx(GBSilhouette.C_STONE):
 		return "travertine"
 	if color.is_equal_approx(Level.C_GROUND):
 		return "setts"

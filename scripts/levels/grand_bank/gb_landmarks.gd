@@ -5,8 +5,11 @@ extends RefCounted
 ## a marble medallion in the hall and paving at the steps, the portico's frieze
 ## with the bank's name, brass and jade trim, a chandelier under the bridge, the
 ## storeys' floor signs and a few warm lights. First-time crews learn the
-## building by its landmarks ("meet at the Iron Ox").
-## Visual only: nothing here has a collider, so no route or rule notices. Every
+## building by its landmarks ("meet at the Iron Ox"). The owner's Codex work
+## (2026-12-02) added the teller stations, the hall's skirting and pilasters, the
+## forecourt's curb and four animated working machines (_working_machines).
+## Visual only, except the machines' two work cabinets and the tube dispatch's
+## footprint: small solids against walls, clear of every door and route. Every
 ## position is unmirrored and goes through Level._m(); plaques (textured quads)
 ## are merged into one mesh per picture and district area, with no shadow.
 ## Everything here is culled like the rest of the level by stage 3's district
@@ -65,9 +68,30 @@ const LIGHTS := [[Vector3(0, 4.5, -11), 7.5], [Vector3(-4, 2.8, -20.9), 3.6], [V
 const VESTIBULE_Z := -24.2
 
 
+## The working machines (the owner's Codex work, 2026-12-02; rebuilt by
+## tools/build_grand_bank_machines.py): each GLB loops one clip.
 const BILL_COUNTER := preload("res://assets/models/grand_bank/bill_counter.glb")
 const POST_PRESS := preload("res://assets/models/grand_bank/post_press.glb")
 const TUBE_DISPATCH := preload("res://assets/models/grand_bank/tube_dispatch.glb")
+## The back-room work cabinets under the bill counter and the date press
+## (unmirrored floor points; 1.42 x 0.76 m, against a north wall) and the tube
+## dispatch's footprint on the Tube Exchange's north wall (a collider, so nobody
+## walks through the switchboard).
+const COUNT_DESK := Vector3(24.4, -3.7, -39.43)
+const MAIL_DESK := Vector3(-25.5, 0, -35.43)
+const DESK_SIZE := Vector3(1.42, 0.88, 0.76)
+const TUBE_AT := Vector3(-25.5, 3.7, -35.71)
+const TUBE_SIZE := Vector3(0.78, 2.4, 0.56)
+
+
+## The hall trim's brass (shared: the grand stair's handrails batch with it).
+static func trim_brass() -> StandardMaterial3D:
+	return Arch.mat(Color("#d4a454"), 0.4, 0.17)
+
+
+## Walnut: the teller stations' tops and the grand stair's handrails.
+static func walnut() -> StandardMaterial3D:
+	return Arch.mat(WALNUT, 0.52)
 
 
 static func build(lvl: Level) -> void:
@@ -102,36 +126,54 @@ static func build(lvl: Level) -> void:
 		lvl.add_child(light, true)
 
 
-## The counter beside teller 02 is visible from the public side. The larger
-## machines have their own work surfaces against the back-room walls.
+## Working machines (the owner's Codex work, 2026-12-02): a bill counter on the
+## counter beside teller 02, seen from the public side; another on a cabinet in
+## the counting room (B1); a date press on a cabinet in the mail room; and the
+## tube dispatch on the Tube Exchange's wall (1). The cabinets and the tube's
+## footprint are solid (on the navmesh, against a wall, clear of every door);
+## the machines themselves are visual.
 static func _working_machines(lvl: Level) -> void:
-	_place_machine(lvl, BILL_COUNTER, "TellerBillCounter", Vector3(-1.15, 1.07, -20), 0.0)
-	var count := Vector3(24.4, Storey.y(-1), -39.43)
-	var mail := Vector3(-25.5, 0, -35.43)
-	for desk in [count, mail]:
-		lvl._box(lvl._nav, "WorkCabinet", desk + Vector3.UP * 0.44, Vector3(1.42, 0.88, 0.76), JADE)
+	_place_machine(lvl, BILL_COUNTER, "TellerBillCounter", Vector3(-1.15, GrandBankRooms.COUNTER_H + 0.07, -20), 0.0)
+	for desk: Vector3 in [COUNT_DESK, MAIL_DESK]:
+		lvl._box(lvl._nav, "WorkCabinet", desk + Vector3.UP * DESK_SIZE.y / 2.0, DESK_SIZE, JADE)
 		lvl._visual_box(lvl, desk + Vector3.UP * 0.91, Vector3(1.46, 0.06, 0.79), WALNUT)
 		for y in [0.34, 0.69]:
 			lvl._visual_box(lvl, desk + Vector3(0, y, 0.385), Vector3(0.36, 0.035, 0.04), BRASS)
-	_place_machine(lvl, BILL_COUNTER, "BackOfficeBillCounter", count + Vector3.UP * 0.94, 0.33)
-	_place_machine(lvl, POST_PRESS, "MailDatePress", mail + Vector3.UP * 0.94, 0.16)
-	_place_machine(lvl, TUBE_DISPATCH, "TubeDispatch", Vector3(-25.5, Storey.y(1) + 0.92, -35.71), 0.0)
+	_place_machine(lvl, BILL_COUNTER, "BackOfficeBillCounter", COUNT_DESK + Vector3.UP * 0.94, 0.33)
+	_place_machine(lvl, POST_PRESS, "MailDatePress", MAIL_DESK + Vector3.UP * 0.94, 0.16)
+	_place_machine(lvl, TUBE_DISPATCH, "TubeDispatch", TUBE_AT + Vector3.UP * 0.92, 0.0)
+	var tube := StaticBody3D.new()
+	tube.name = "TubeDispatchBody"
+	tube.position = lvl._m(TUBE_AT + Vector3(0, TUBE_SIZE.y / 2.0, 0.09))
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = TUBE_SIZE - Vector3(0, 0, 0.1)
+	tube.add_child(shape)
+	lvl._nav.add_child(tube, true)
 
 
-static func _place_machine(lvl: Level, scene: PackedScene, id: String, at: Vector3, offset: float) -> void:
+## A machine at unmirrored `at`, looping its one clip from `offset` seconds (so
+## the two bill counters don't flip in step). Its meshes cast no shadow (desk
+## props indoors) and never batch (the clip moves them). A headless peer, which
+## draws nothing, doesn't animate it.
+static func _place_machine(lvl: Level, scene: PackedScene, id: String, at: Vector3, offset: float) -> Node3D:
 	var machine := scene.instantiate() as Node3D
 	machine.name = id
 	machine.position = lvl._m(at)
-	# Animated mesh targets must remain available after district batching.
 	machine.set_meta("no_batch", true)
-	lvl.add_child(machine)
+	for g in machine.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lvl.add_child(machine, true)
 	var player := machine.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if player == null or DisplayServer.get_name() == "headless":
+		return machine
 	for clip in player.get_animation_list():
 		if clip != "RESET":
 			player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 			player.play(clip)
 			player.seek(offset, true)
 			break
+	return machine
 
 
 ## A Label3D sign (a translation key) at unmirrored `at`, facing the street (+z).
@@ -290,7 +332,7 @@ static func _trim(lvl: Level, areas: Dictionary, area: String) -> Dictionary:
 	if not areas.has(area):
 		var parts := {}
 		areas[area] = {"parts": parts,
-			"brass": Arch.part(lvl, parts, Arch.mat(Color("#d4a454"), 0.4, 0.17)),
+			"brass": Arch.part(lvl, parts, trim_brass()),
 			"jade": Arch.part(lvl, parts, Arch.mat(JADE, 0.48)),
 			"stone": Arch.part(lvl, parts, Arch.mat(Color("#dbccb1"), 0.8)),
 			"lamp": Arch.part(lvl, parts, Arch.mat(Color("#ffdc95"), 0.35, 0, 1.25))}
@@ -316,8 +358,8 @@ static func _forecourt(lvl: Level, areas: Dictionary) -> void:
 ## Number plates and deposit slip trays sit on the counter between the gates.
 static func _teller_stations(lvl: Level, hall: Dictionary) -> void:
 	var brass: Arch.Buf = hall.brass
-	var wood := Arch.part(lvl, hall.parts, Arch.mat(WALNUT, 0.52))
-	var paper := Arch.part(lvl, hall.parts, Arch.mat(Color("#e8ddc6"), 0.88))
+	var wood := Arch.part(lvl, hall.parts, walnut())
+	var paper: Arch.Buf = hall.stone  # the slips in the trim's pale stone: no extra batch
 	var cap := GrandBankRooms.COUNTER_H
 	wood.box(Vector3(0, cap + 0.035, -20), Vector3(19.65, 0.07, GBShell.COUNTER_T + 0.075))
 	for bay in 3:

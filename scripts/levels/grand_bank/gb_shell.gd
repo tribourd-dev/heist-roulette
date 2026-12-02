@@ -26,9 +26,15 @@ const FLIGHT_W := 1.75
 const C_SLAB := Level.C_CEILING
 const C_WALL := Level.C_WALL
 const C_RAIL := Level.C_STEEL
-const PUBLIC_STAIR := Color(0.68, 0.63, 0.54)
+## Stepped flights (add_stairs, the owner's Codex work, 2026-12-02): public
+## stairs in the silhouette's stone (travertine once GBSurfaces finishes it),
+## service stairs in steel (steel treads), each with a nosing in its trim colour.
+## They share those materials with the shell, so they add no batch of their own.
+const PUBLIC_STAIR := GBSilhouette.C_STONE
 const SERVICE_STAIR := Level.C_STEEL
 const STEP_RISE := 0.15
+## Skirting, door casings, landing rail caps and nosings: one colour above
+## ground, one below.
 const PUBLIC_TRIM := Color(0.45, 0.38, 0.29)
 const SERVICE_TRIM := Color(0.27, 0.30, 0.32)
 
@@ -251,9 +257,17 @@ static func cut_span(span: Vector2, gaps: Array[Vector2]) -> Array[Vector2]:
 	return out
 
 
+## The trim colour's material (above ground or below). Shared, so it batches.
+static func trim_material(public: bool) -> StandardMaterial3D:
+	return Arch.mat(PUBLIC_TRIM if public else SERVICE_TRIM, 0.78)
+
+
 static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 	var base := Storey.y(k)
-	var trim_color := PUBLIC_TRIM if k >= 0 else SERVICE_TRIM
+	# One trim mesh per storey (skirting, casings, rail caps): a storey's few
+	# thousand triangles in one draw call, not one per wall run or area.
+	var trim_parts := {}
+	var trim := Arch.part(lvl, trim_parts, trim_material(k >= 0))
 	for run in edge_runs(k):
 		var kind: String = run.kind
 		var thick: float = {"wall": T, "railing": RAIL_T, "parapet": PARAPET_T, "counter": COUNTER_T}[kind]
@@ -268,10 +282,6 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 		var gaps: Array[Vector2] = []
 		for d in doors:
 			gaps.append(d.span)
-		var parts := {}
-		var trim: Arch.Buf
-		if kind == "wall":
-			trim = Arch.part(lvl, parts, Arch.mat(trim_color, 0.78))
 		for p in cut_span(span, gaps):
 			if kind == "railing" and _bridge_rail(k, run):
 				# The bridge's sides: a balustrade to look at (a solid rail to collide with).
@@ -281,7 +291,7 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 				_balustrade(_bal_buf(lvl), a, e, base, height)
 			else:
 				_edge_box(lvl, body, run.along, run.line, p, base, height, thick, color)
-			if trim != null:
+			if kind == "wall":
 				# Stop short of junctions so perpendicular or angled finishes
 				# don't overlap. Two profiles give each wall a visible footing.
 				var inset := Vector2(p.x + 0.035, p.y - 0.035)
@@ -308,8 +318,6 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 			elif kind in ["railing", "parapet"] and opts.get("low_rail", false):
 				_edge_box(lvl, body, run.along, run.line, d.span, base, GrandBankRooms.LOW_RAIL_H, thick, C_RAIL)
 				counts.railing += 1
-		for mesh in Arch.emit(lvl, "WallJoinery", parts, false):
-			mesh.set_meta("storey", k)
 	# A stairwell's top storey: its up flight's well is open beside the landing.
 	for w: Dictionary in GrandBankRooms.STAIRWELLS:
 		if int(w.to_k) == k:
@@ -322,8 +330,6 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 			continue
 		var h: Rect2 = o[1]
 		var rail_h: float = GrandBankRooms.LOW_RAIL_H if o[3] else Level.EDGE_H
-		var parts := {}
-		var cap := Arch.part(lvl, parts, Arch.mat(trim_color, 0.58))
 		for side: String in String(o[2]).split("", false):
 			var along := "x" if side in ["n", "s"] else "z"
 			var span := Vector2(h.position.x, h.end.x) if along == "x" else Vector2(h.position.y, h.end.y)
@@ -335,10 +341,11 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 				"e": line = h.end.x
 			_edge_box(lvl, body, along, line, span, base, rail_h, RAIL_T, C_RAIL)
 			var edge := {"along": along, "line": line}
-			_wall_profile(cap, edge, span + Vector2(0.095, -0.095), base + rail_h - 0.028, 0.062, RAIL_T + 0.056)
+			_wall_profile(trim, edge, span + Vector2(0.095, -0.095), base + rail_h - 0.028, 0.062, RAIL_T + 0.056)
 			counts.railing += 1
-		for mesh in Arch.emit(lvl, "LandingRailCap", parts, false):
-			mesh.set_meta("storey", k)
+	for mesh in Arch.emit(lvl, "WallJoinery", trim_parts, false):
+		mesh.set_meta("storey", k)
+		mesh.set_meta("no_batch", true)  # already one mesh: merging it would spread its areas onto a batch
 
 
 static func _wall_profile(buf: Arch.Buf, run: Dictionary, span: Vector2, y: float, height: float, depth: float) -> void:
@@ -498,14 +505,20 @@ static func _vault_stair(lvl: Level, _body: StaticBody3D) -> void:
 	counts.flight += 1
 
 
-## Keep the continuous walking surface for movement and navmesh. Centring each
-## tread on it limits visual foot penetration to half a riser. The half treads
-## at either end meet the landings at their exact height and stop at the edge.
+## A flight of stairs drawn as steps (the owner's Codex work, 2026-12-02): the
+## collider stays Level._add_stairs' continuous ramp, so movement, the navmesh
+## and every route are unchanged; only its flat mesh is left out. Centring each
+## tread on the ramp limits visual foot penetration to half a riser. The half
+## treads at either end meet the landings at their exact height and stop at the
+## edge. Public and service flights use the shell's own stone, steel and trim
+## materials; other colours (the scaffold, the fire escape) their flat colour.
 static func add_stairs(lvl: Level, id: String, low: Vector3, high: Vector3, width: float, color: Color, handrails := false) -> void:
 	lvl._add_stairs(id, low, high, width, false)
 	var parts := {}
-	var stone := Arch.part(lvl, parts, Arch.mat(color, 0.82))
-	var edge := Arch.part(lvl, parts, Arch.mat(color.darkened(0.27), 0.92))
+	var public := color.is_equal_approx(PUBLIC_STAIR)
+	var service := color.is_equal_approx(SERVICE_STAIR)
+	var stone := Arch.part(lvl, parts, Arch.mat(color, 0.7) if public else lvl._mat(color))
+	var edge := Arch.part(lvl, parts, trim_material(public) if public or service else Arch.mat(color.darkened(0.27), 0.92))
 	var run := Vector3(high.x - low.x, 0, high.z - low.z)
 	var dir := run.normalized()
 	var side := dir.cross(Vector3.UP)
@@ -542,8 +555,8 @@ static func add_stairs(lvl: Level, id: String, low: Vector3, high: Vector3, widt
 
 static func _grand_stair_rails(lvl: Level, low: Vector3, high: Vector3, across: Vector3) -> void:
 	var parts := {}
-	var brass := Arch.part(lvl, parts, Arch.mat(GBLandmarks.BRASS, 0.42, 0.52))
-	var timber := Arch.part(lvl, parts, Arch.mat(GBLandmarks.WALNUT, 0.52))
+	var brass := Arch.part(lvl, parts, GBLandmarks.trim_brass())
+	var timber := Arch.part(lvl, parts, GBLandmarks.walnut())
 	var basis := Basis.looking_at((high - low).normalized(), Vector3.UP)
 	var rail_height := 0.85
 	for side: float in [-1.0, 1.0]:
@@ -554,9 +567,9 @@ static func _grand_stair_rails(lvl: Level, low: Vector3, high: Vector3, across: 
 		for post in 10:
 			var foot := start.lerp(end, float(post) / 9.0)
 			brass.cylinder(foot - Vector3.UP * 0.08, 0.03, 0.029, rail_height + 0.075, 8)
-	for mesh in Arch.emit(lvl, "GrandStairHandrails", parts):
+	# Batched with the hall's own brass and walnut (the same materials).
+	for mesh in Arch.emit(lvl, "GrandStairHandrails", parts, false):
 		mesh.set_meta("storey", _k)
-		mesh.set_meta("no_batch", true)  # the handrails continue above the mezzanine
 
 
 ## The parts of `rects` whose cells are in grid `g` (the outline clips them), as

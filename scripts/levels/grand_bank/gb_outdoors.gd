@@ -60,8 +60,13 @@ static func build(lvl: Level) -> void:
 	_courts(lvl)
 
 
-## Give the three enclosing walls a street-facing elevation and a roof that
-## reads from the fire escape. The masonry sits behind the lane boundary.
+## The neighbours' fronts (the owner's Codex work, 2026-12-02): the three
+## enclosing walls get four buildings each, with a street-facing elevation and a
+## roof that reads from the fire escape and the terraces. Visual only: the
+## masonry stands behind the walls' faces (the colliders above are unchanged),
+## and nothing in reach of the lanes, the scaffold or the fire escape stands
+## more than 0.13 m proud (the shopfront canopies on the street, 0.7 m, hang at
+## 3 m). One mesh per material per side (21 at most), culled as outdoors.
 static func _neighbour_fronts(lvl: Level) -> void:
 	for face in [
 		[Vector3(-34, 0, -54), Vector3.BACK, Vector3.RIGHT, 74.0],
@@ -72,14 +77,17 @@ static func _neighbour_fronts(lvl: Level) -> void:
 		var out: Vector3 = face[2]
 		var basis := Basis(along, Vector3.UP, out)
 		var frontage := float(face[3]) / 4.0
+		var parts := {}
 		for lot in 4:
 			var origin: Vector3 = face[0] + along * frontage * (lot + 0.5)
 			var shop := (lot + int(out.x > 0.0)) % 3
-			_neighbour_building(lvl, origin, basis, frontage, shop)
+			_neighbour_building(lvl, parts, origin, basis, frontage, shop)
+		for mesh in Arch.emit(lvl, "NeighbourFront", parts, false):
+			mesh.set_meta("storey", 0)
+			mesh.set_meta("no_batch", true)  # a building is taller than a storey's batch may be
 
 
-static func _neighbour_building(lvl: Level, front: Vector3, axes: Basis, frontage: float, style: int) -> void:
-	var parts := {}
+static func _neighbour_building(lvl: Level, parts: Dictionary, front: Vector3, axes: Basis, frontage: float, style: int) -> void:
 	var paints := [Color("#936858"), Color("#777e79"), Color("#aa8869")]
 	var masonry := Arch.part(lvl, parts, Arch.mat(paints[style], 0.92))
 	var stone := Arch.part(lvl, parts, Arch.mat(Color("#b3a697"), 0.84))
@@ -133,8 +141,6 @@ static func _neighbour_building(lvl: Level, front: Vector3, axes: Basis, frontag
 		for y: float in [0.12, 0.76, 1.45, 2.10]:
 			metal.cylinder(tank + Vector3.UP * y, 1.35, 1.35, 0.07, 16)
 		metal.cylinder(tank + Vector3.UP * 2.18, 1.46, 0.08, 0.62, 16)
-	for mesh in Arch.emit(lvl, "NeighbourFront", parts, false):
-		mesh.set_meta("no_batch", true)  # one building spans several storeys
 
 
 static func _scaffolding(lvl: Level, body: StaticBody3D) -> void:
@@ -248,9 +254,12 @@ static func _slope_box(lvl: Level, body: StaticBody3D, a: Vector3, b: Vector3, h
 	var posts := ceili(length / 0.85)
 	for i in range(posts + 1):
 		iron.box(a.lerp(b, float(i) / posts) + Vector3.UP * (height / 2.0), Vector3(0.055, height, 0.055))
+	# Rails and posts to look at (the owner's Codex work), on the solid box above.
+	# Unbatched: a flight's posts reach above its upper landing, taller than a
+	# storey's batch may be (test_batches_never_span_storeys).
 	for mesh in Arch.emit(lvl, "ExteriorStairRail", parts):
 		mesh.set_meta("storey", GBShell._k)
-		mesh.set_meta("no_batch", true)  # the posts extend above the upper landing
+		mesh.set_meta("no_batch", true)
 
 
 ## A landing slab `r` whose top is storey `k`'s floor height.
