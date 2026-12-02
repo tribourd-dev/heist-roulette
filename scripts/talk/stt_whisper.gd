@@ -38,6 +38,10 @@ var server: WhisperServer
 ## model is present). Short orders go to the fast one; long sentences, which wait
 ## on the NPC's model turn anyway, get the more accurate one.
 var server_long: WhisperServer
+## Off for now (owner's call, 2026-12-02): tiny.en takes everything. true starts
+## the base.en server too and sends long sentences to it (tested: exact on the
+## long clips tiny.en got a word wrong, ~0.85 s; short orders stay on tiny.en).
+const DUAL_MODEL := false
 ## Recordings with at least this much speech (seconds, quiet ends trimmed) go
 ## to server_long. Short orders ("Everybody get on the ground!") are ~1.5-2.5 s.
 const LONG_SECONDS := 3.0
@@ -168,7 +172,7 @@ func _start_server() -> void:
 		if server.available():
 			server.start()
 		var long_model := TalkLocalAI.whisper_model_long()
-		if long_model != "" and server.status != "failed":
+		if DUAL_MODEL and long_model != "" and server.status != "failed":
 			server_long = WhisperServer.new()
 			server_long.name = "WhisperServerLong"
 			server_long.model_path = long_model
