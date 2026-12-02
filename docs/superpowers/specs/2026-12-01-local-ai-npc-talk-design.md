@@ -233,3 +233,18 @@ The playtest log showed the model hearing "Everybody get on the ground" and choo
 - **The reflex hitch was logging:** the breakdown (`reflex … total_ms=… breakdown_us={classify, hear, react, point, verb, send}`) showed matching at ~0.5 ms and `send` at ~300 ms: each `print` costs ~2 ms to a log file and ~13 ms to a pipe on Windows, and a group order logged two lines per NPC. `TalkLog` now writes on a background thread (order kept; drained at exit). Windowed host: 0.78-0.93 ms for a 5-NPC group order (was 199 ms in the playtest, ~300 ms headless). talk_check checks < 2 ms.
 - **Ordered down = the speaker's hostage:** `Civilian.captor` (set by every hold-up and spoken order, cleared when they come round, are knocked out or reset). A guard who finds a surrendered civilian with a captor says `BODY_HOSTAGE_ALARM_TEXT` ("A guard found the crew's hostages and called it in!") with new hostage warn lines, and the alarm is attributed to the captor. Timing and the rest of the body rules are unchanged; a surrender with no captor keeps the old "surrendering to nobody in particular".
 - **STT:** `WhisperServer` (scripts/talk/whisper_server.gd) keeps whisper-server (same b5907 zip, base.en) resident on the speaker's PC and warms it with a silent clip. Measured (dev PC, CPU build, SAPI test sentences): whisper-cli per utterance 2030 ms first / ~950 ms after; resident 635-690 ms every time (`tools/stt_bench.gd`). Wiring it into `stt_whisper.gd` is for the local-ai-voice branch. ggml-tiny.en was **not** evaluated: it needs a new download, which waits for the owner's go-ahead (its SHA-256 then gets pinned in `tools/fetch_local_ai.sh`).
+
+### 12.3 Speech to text: resident server, tiny.en (2026-12-02)
+
+`SttWhisper` sends each recording to a resident `WhisperServer` (started and warmed when the talk input is ready; a recording made while it warms waits up to 3 s; whisper-cli is the fallback). The default model is now **ggml-tiny.en** (pinned in `tools/fetch_local_ai.sh`, SHA-256 921e4cf8…920b1f, 77.7 MB), falling back to base.en when a checkout or build only has that.
+
+Measured on the dev PC (CPU build, resident server, Windows SAPI voices David/Zira, `tools/stt_bench.gd`):
+
+| Clip | base.en | tiny.en |
+|---|---|---|
+| 12 short orders (get on the ground, go stand over there, robbery, hands up, follow me, get down, freeze, phone, vault, wait here, step aside, nobody move) | 12/12 correct, 655-693 ms | 12/12 correct, 296-324 ms |
+| 6 earlier clips (hello, everybody on the ground, rob this bank, by the window, step aside, hands where I can see them) | 5/6 ("Hands" → "Hence") | 5/6 (same mishear; the matcher accepts it) |
+| 2 long sentences (16-17 words) | 2/2, 773-780 ms | 1 word off ("parrot" → "parent"), 365-386 ms |
+| Warm-up | 649 ms | 338 ms |
+
+Real microphones are noisier than synthetic voices: if players report misheard orders, switch back by removing tiny.en (the code falls back to base.en). `tools/export.sh` still copies only whisper-cli and base.en into builds, so an exported game uses the per-utterance fallback until the export copies whisper-server.exe and ggml-tiny.en.bin (a packaging change, not made here).

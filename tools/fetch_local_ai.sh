@@ -3,7 +3,8 @@
 ## (speech-to-text, NPC decisions, NPC voices) at pinned versions, verifies
 ## each SHA-256, and links them into the checkout:
 ##   local_ai/   llama.cpp (llama-server), whisper.cpp (whisper-cli), the
-##               Qwen3-4B and whisper base.en weights      (gitignored)
+##               Qwen3-4B and whisper tiny.en + base.en weights (gitignored;
+##               the game uses tiny.en, base.en is the fallback)
 ##   addons/best-tts/  the best-tts-godot Kokoro voice addon (gitignored)
 ## Downloads land in a cache outside the repo (HR_AI_CACHE, default
 ## $LOCALAPPDATA/HeistRoulette/ai-cache), so worktrees share one copy.
@@ -35,6 +36,7 @@ FILES=(
 	"whisper|https://github.com/ggml-org/whisper.cpp/releases/download/${WHISPER_TAG}/whisper-bin-x64.zip|ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b|zip"
 	"models/Qwen3-4B-Q4_K_M.gguf|https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf|7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5|file"
 	"models/ggml-base.en.bin|https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin|a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002|file"
+	"models/ggml-tiny.en.bin|https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin|921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f|file"
 )
 
 sha_of() { sha256sum "$1" | cut -d' ' -f1; }
@@ -95,7 +97,7 @@ copy_dir() { # copy a release folder's contents (some zips nest one folder)
 copy_dir "$cache/llama-vulkan" "$la/bin/llama-vulkan"
 copy_dir "$cache/llama-cpu" "$la/bin/llama-cpu"
 copy_dir "$cache/whisper" "$la/bin/whisper"
-for m in Qwen3-4B-Q4_K_M.gguf ggml-base.en.bin; do
+for m in Qwen3-4B-Q4_K_M.gguf ggml-base.en.bin ggml-tiny.en.bin; do
 	[[ -f "$la/models/$m" && "$(stat -c%s "$la/models/$m")" == "$(stat -c%s "$cache/models/$m")" ]] \
 		|| cp "$cache/models/$m" "$la/models/$m"
 done

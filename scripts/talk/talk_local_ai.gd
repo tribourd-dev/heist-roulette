@@ -9,7 +9,11 @@ extends RefCounted
 
 const TTS_SCRIPT := "res://addons/best-tts/best_tts.gd"
 const WHISPER_EXE := "bin/whisper/whisper-cli.exe"
-const WHISPER_MODEL := "models/ggml-base.en.bin"
+## tiny.en first (#383: the same transcripts as base.en on short orders at half
+## the time, ~0.3 s vs ~0.65 s resident on the dev PC); base.en when a checkout
+## or build only has that.
+const WHISPER_MODEL := "models/ggml-tiny.en.bin"
+const WHISPER_MODEL_FALLBACK := "models/ggml-base.en.bin"
 ## Spike (spec §10): the addon's defaults (512 nodes per GPU submit, 160-phoneme
 ## chunks) hitch frames by ~385 ms while two voices synthesise; 64/64 kept p95
 ## at 57 ms in an empty scene.
@@ -37,7 +41,12 @@ static func whisper_exe() -> String:
 
 
 static func whisper_model() -> String:
-	return dir().path_join(WHISPER_MODEL)
+	return pick_model(FileAccess.file_exists(dir().path_join(WHISPER_MODEL)), dir())
+
+
+## Pure: tiny.en when it's there, else base.en.
+static func pick_model(tiny_present: bool, root: String) -> String:
+	return root.path_join(WHISPER_MODEL if tiny_present else WHISPER_MODEL_FALLBACK)
 
 
 ## whisper.cpp and its model are both present (Windows only for now).

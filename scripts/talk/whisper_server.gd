@@ -5,7 +5,7 @@ extends Node
 ## sentence, ~1.0 s after; the resident server answers in ~0.7 s on the dev PC).
 ## Runs on the speaker's own PC (STT never crosses the network), bound to
 ## 127.0.0.1 on a free port, using whisper-server from the same pinned b5907
-## zip and the same model (base.en). Started once (e.g. when the talk UI loads),
+## zip and the same model (TalkLocalAI.whisper_model: tiny.en, else base.en). Started once (e.g. when the talk UI loads),
 ## warmed with a short silent clip, then transcribe(wav, done) per utterance.
 ## The talk input (stt_whisper.gd, local-ai-voice) can call it instead of
 ## whisper-cli; with no server (missing, failed) it reports an error and the
@@ -16,7 +16,7 @@ const WAIT := 30.0
 const TIMEOUT := 10.0
 const THREADS := 4
 
-## The model (TalkLocalAI's, base.en; tools/stt_bench.gd tries others).
+## The model (TalkLocalAI's; tools/stt_bench.gd tries others).
 var model_path := TalkLocalAI.whisper_model()
 ## "", "starting", "ready", "failed".
 var status := ""

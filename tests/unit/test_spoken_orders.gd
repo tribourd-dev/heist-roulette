@@ -811,3 +811,8 @@ func test_talk_box_paths_relative_to_the_heist() -> void:
 	net.say("Hands up!", rel, TalkNet.MODE_DIRECT)
 	await wait_physics_frames(2)
 	assert_eq(orders.reflex_of(civ), "hands_up", "a heist-relative target path reaches the reflex layer")
+
+
+func test_stt_model_prefers_tiny() -> void:
+	assert_eq(TalkLocalAI.pick_model(true, "C:/x/local_ai"), "C:/x/local_ai/models/ggml-tiny.en.bin")
+	assert_eq(TalkLocalAI.pick_model(false, "C:/x/local_ai"), "C:/x/local_ai/models/ggml-base.en.bin", "base.en if tiny's missing")
