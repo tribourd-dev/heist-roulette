@@ -104,8 +104,34 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _bank_grab(r)
 		"random_input":
 			await _random_input(r)
-		_ when n.begins_with("way_in_"):
-			await WayInRuns.run(r, n.trim_prefix("way_in_").trim_suffix("_calm"), n.ends_with("_calm"))
+		"way_in_inside":
+			await _way_in(r, n)
+		"way_in_inside_calm":
+			await _way_in(r, n)
+		"way_in_roof":
+			await _way_in(r, n)
+		"way_in_roof_calm":
+			await _way_in(r, n)
+		"way_in_vent":
+			await _way_in(r, n)
+		"way_in_vent_calm":
+			await _way_in(r, n)
+		"way_in_cafe":
+			await _way_in(r, n)
+		"way_in_cafe_calm":
+			await _way_in(r, n)
+		"way_in_dock":
+			await _way_in(r, n)
+		"way_in_dock_calm":
+			await _way_in(r, n)
+		"way_in_utility":
+			await _way_in(r, n)
+		"way_in_utility_calm":
+			await _way_in(r, n)
+		"way_in_mezzanine":
+			await _way_in(r, n)
+		"way_in_mezzanine_calm":
+			await _way_in(r, n)
 		"bonk":
 			await _bonk(r)
 		"guard_catch":
@@ -369,6 +395,11 @@ static func wait_clear(r: ScenarioRunner, points: Array, max_s: float, spot_dist
 
 
 # --- Scenarios -------------------------------------------------------------------
+
+## A way-in run (#385): way_in_<id>, or way_in_<id>_calm with the guards on hold.
+static func _way_in(r: ScenarioRunner, n: String) -> void:
+	await WayInRuns.run(r, n.trim_prefix("way_in_").trim_suffix("_calm"), n.ends_with("_calm"))
+
 
 static func _new_game(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
