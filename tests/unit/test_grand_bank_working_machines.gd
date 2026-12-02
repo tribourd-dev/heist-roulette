@@ -74,14 +74,53 @@ func test_the_solids_stand_in_their_rooms_clear_of_every_door() -> void:
 			assert_false(foot.intersects(gap), "%s clear of the door at (%s, %s)" % [s[2], d[1], d[2]])
 
 
-func test_the_solids_are_on_the_navmesh_source() -> void:
-	var lvl := _level(0)
-	var bodies := lvl._nav.find_children("WorkCabinet*", "StaticBody3D", false, false)
-	assert_eq(bodies.size(), 2, "two work cabinets, as colliders under the navmesh region")
-	assert_not_null(lvl._nav.get_node_or_null("TubeDispatchBody"), "the tube dispatch's footprint is solid")
+func test_the_solids_are_on_the_navmesh_source_on_both_layouts() -> void:
+	for seed_value in [0, 1]:
+		var lvl := _level(seed_value)
+		var sign := -1.0 if seed_value % 2 == 1 else 1.0
+		var bodies := lvl._nav.find_children("WorkCabinet*", "StaticBody3D", false, false)
+		assert_eq(bodies.size(), 2, "two work cabinets, as colliders under the navmesh region")
+		var xs := bodies.map(func(b: Node) -> float: return snappedf((b as Node3D).position.x, 0.01))
+		for desk: Vector3 in [GBLandmarks.COUNT_DESK, GBLandmarks.MAIL_DESK]:
+			assert_has(xs, snappedf(desk.x * sign, 0.01), "seed %d: the cabinet at x %s" % [seed_value, desk.x * sign])
+		var tube := lvl._nav.get_node_or_null("TubeDispatchBody") as Node3D
+		assert_not_null(tube, "the tube dispatch's footprint is solid")
+		assert_almost_eq(tube.position.x, GBLandmarks.TUBE_AT.x * sign, 0.001, "seed %d: under the machine" % seed_value)
+		assert_almost_eq((lvl.get_node("TubeDispatch") as Node3D).position.x, GBLandmarks.TUBE_AT.x * sign, 0.001)
+
+
+func test_start_clip_loops_the_machine_from_its_offset() -> void:
+	var machine := GBLandmarks.POST_PRESS.instantiate() as Node3D
+	add_child_autofree(machine)
+	var player := machine.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var clip := GBLandmarks.start_clip(player, 0.16)
+	assert_ne(clip, "", "the machine has a clip")
+	assert_true(player.is_playing(), "it plays")
+	assert_eq(player.current_animation, clip)
+	assert_eq(player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, "and loops")
+	assert_almost_eq(player.current_animation_position, 0.16, 0.02, "from its offset")
+
+
+func test_the_teller_stations_leave_the_drops_onto_the_counter_bare() -> void:
+	# The mezzanine's drops onto the counter: low-rail gaps on storey 1 at z -20.
+	for d: Array in GrandBankRooms.DOORS:
+		if int(d[0]) != 1 or not GrandBankRooms.door_options(d).get("low_rail", false) or float(d[2]) != -20.0:
+			continue
+		var lo := float(d[1]) - float(d[3]) / 2.0
+		var hi := float(d[1]) + float(d[3]) / 2.0
+		for x: float in [-GBLandmarks.TELLER_BAY_X, 0.0, GBLandmarks.TELLER_BAY_X]:
+			var tray := x + (0.65 if x == 0.0 else signf(x) * 0.65)
+			for at: float in [x - 0.22, x + 0.22, tray - 0.17, tray + 0.2]:
+				assert_false(at > lo and at < hi, "a station at %s is clear of the drop %s..%s" % [at, lo, hi])
+		var bill := -1.15
+		assert_false(bill + 0.27 > lo and bill - 0.27 < hi, "the bill counter is clear of the drop")
 
 
 func test_the_neighbour_fronts_stay_behind_the_walls_within_reach() -> void:
+	# Within reach of the ground or of the scaffold's middle landing (3.7 m, on
+	# the west wall), only the street's shopfront canopies, at 3 m over the
+	# pavement, stand more than a sill proud. Higher up nothing touches a wall:
+	# the scaffold's top landing is 2 m off it, the fire escape's 3.5 m.
 	for seed_value in [0, 1]:
 		var lvl := _level(seed_value)
 		var fronts := lvl.find_children("NeighbourFront*", "MeshInstance3D", false, false)
@@ -94,9 +133,12 @@ func test_the_neighbour_fronts_stay_behind_the_walls_within_reach() -> void:
 				var x := -p.x if seed_value % 2 == 1 else p.x
 				# How far in front of its wall's face (west x -34, east x 36, back z -54).
 				var out := minf(minf(x + 34.0, 36.0 - x), p.z + 54.0)
-				if p.y < REACH:
-					proud = maxf(proud, out)
-		assert_lt(proud, 0.14, "seed %d: nothing within reach stands more than a sill proud" % seed_value)
+				if p.y > (GBOutdoors.SCAFFOLD_HIGH["low"] as Vector3).y + REACH:
+					continue
+				if out > 0.0 and p.z > 0.0 and p.y > REACH:
+					continue  # a canopy over the street: out of reach of the pavement
+				proud = maxf(proud, out)
+		assert_lt(proud, 0.14, "seed %d: nothing stands more than a sill proud of the walls" % seed_value)
 
 
 func test_stepped_flights_keep_their_ramp_collider_and_show_no_ramp() -> void:
@@ -109,6 +151,12 @@ func test_stepped_flights_keep_their_ramp_collider_and_show_no_ramp() -> void:
 		assert_true(body.get_child(0) is CollisionShape3D, "%s keeps its ramp" % body.name)
 		assert_eq(body.find_children("*", "MeshInstance3D", false, false).size(), 0, "%s draws treads, not the ramp" % body.name)
 	assert_eq(flights, 28, "every Grand Bank flight is stepped")
+	var rails := lvl._nav.find_children("GrandStairRail*", "StaticBody3D", false, false)
+	assert_eq(rails.size(), 2, "both grand stairs' handrails are solid")
+	for r: Node in rails:
+		assert_eq(r.get_child_count(), 2, "a solid each side")
+		for s: CollisionShape3D in r.get_children():
+			assert_lt((s.shape as BoxShape3D).size.y, 1.0, "low enough for a running jump into the hall")
 
 
 func test_the_small_bank_keeps_its_ramp_meshes() -> void:

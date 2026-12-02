@@ -248,12 +248,19 @@ static func _slope_box(lvl: Level, body: StaticBody3D, a: Vector3, b: Vector3, h
 	body.add_child(shape)
 	var parts := {}
 	var iron := Arch.part(lvl, parts, Arch.mat(C_IRON, 0.62, 0.32))
+	# In the collider's own frame (tilted with the slope), so the top rail is
+	# where the solid's top is.
 	var rail_basis := Basis.looking_at((b - a).normalized(), Vector3.UP)
+	var mid := (a + b) / 2.0
 	for y in [0.15, height - 0.05]:
-		iron.box((a + b) / 2.0 + Vector3.UP * y, Vector3(0.065, 0.065, length), rail_basis)
+		iron.box(mid + rail_basis.y * y, Vector3(0.065, 0.065, length), rail_basis)
+	# A thin kick panel between the rails: the solid is a full panel (a crouched
+	# player can't slip under a rail two storeys up), so it shows as one, and
+	# nobody expects to see or shoot through it.
+	iron.box(mid + rail_basis.y * (height / 2.0 + 0.05), Vector3(0.02, height - 0.2, length), rail_basis)
 	var posts := ceili(length / 0.85)
 	for i in range(posts + 1):
-		iron.box(a.lerp(b, float(i) / posts) + Vector3.UP * (height / 2.0), Vector3(0.055, height, 0.055))
+		iron.box(a.lerp(b, float(i) / posts) + rail_basis.y * (height / 2.0), Vector3(0.055, height, 0.055))
 	# Rails and posts to look at (the owner's Codex work), on the solid box above.
 	# Unbatched: a flight's posts reach above its upper landing, taller than a
 	# storey's batch may be (test_batches_never_span_storeys).

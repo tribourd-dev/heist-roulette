@@ -82,6 +82,8 @@ const MAIL_DESK := Vector3(-25.5, 0, -35.43)
 const DESK_SIZE := Vector3(1.42, 0.88, 0.76)
 const TUBE_AT := Vector3(-25.5, 3.7, -35.71)
 const TUBE_SIZE := Vector3(0.78, 2.4, 0.56)
+## The teller stations' outer bays (x, unmirrored; the middle one is at 0).
+const TELLER_BAY_X := 6.6
 
 
 ## The hall trim's brass (shared: the grand stair's handrails batch with it).
@@ -165,15 +167,21 @@ static func _place_machine(lvl: Level, scene: PackedScene, id: String, at: Vecto
 		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lvl.add_child(machine, true)
 	var player := machine.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if player == null or DisplayServer.get_name() == "headless":
-		return machine
+	if player != null and DisplayServer.get_name() != "headless":
+		start_clip(player, offset)
+	return machine
+
+
+## Loops `player`'s one clip (the first that isn't RESET) from `offset` seconds.
+## Returns the clip's name, or "" if it has none.
+static func start_clip(player: AnimationPlayer, offset: float) -> String:
 	for clip in player.get_animation_list():
 		if clip != "RESET":
 			player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 			player.play(clip)
 			player.seek(offset, true)
-			break
-	return machine
+			return clip
+	return ""
 
 
 ## A Label3D sign (a translation key) at unmirrored `at`, facing the street (+z).
@@ -362,15 +370,20 @@ static func _teller_stations(lvl: Level, hall: Dictionary) -> void:
 	var paper: Arch.Buf = hall.stone  # the slips in the trim's pale stone: no extra batch
 	var cap := GrandBankRooms.COUNTER_H
 	wood.box(Vector3(0, cap + 0.035, -20), Vector3(19.65, 0.07, GBShell.COUNTER_T + 0.075))
+	# The outer bays stand clear of the mezzanine's two drops onto the counter
+	# (x 4..6 each side, GrandBankRooms.DOORS' low rails): the crew lands on bare
+	# wood, and each tray sits on the plate's far side from the drop.
 	for bay in 3:
-		var x := (bay - 1) * 5.2
+		var x := (bay - 1) * TELLER_BAY_X
+		var tray := x + (0.65 if bay == 1 else signf(x) * 0.65)
 		wood.box(Vector3(x, cap + 0.2, -20.02), Vector3(0.43, 0.24, 0.115))
 		brass.box(Vector3(x, cap + 0.2, -19.955), Vector3(0.35, 0.175, 0.022))
 		var number := add_sign(lvl, "%02d" % (bay + 1), Vector3(x, cap + 0.2, -19.94), 0.0027, DARK)
 		number.outline_size = 0
-		wood.box(Vector3(x + 0.65, cap + 0.085, -19.99), Vector3(0.33, 0.03, 0.27))
-		paper.box(Vector3(x + 0.65, cap + 0.105, -19.99), Vector3(0.25, 0.015, 0.2))
-		brass.box(Vector3(x + 0.78, cap + 0.12, -19.99), Vector3(0.018, 0.018, 0.17))
+		number.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # a number, not a key
+		wood.box(Vector3(tray, cap + 0.085, -19.99), Vector3(0.33, 0.03, 0.27))
+		paper.box(Vector3(tray, cap + 0.105, -19.99), Vector3(0.25, 0.015, 0.2))
+		brass.box(Vector3(tray + 0.13, cap + 0.12, -19.99), Vector3(0.018, 0.018, 0.17))
 
 
 static func _deco(lvl: Level, quads: Dictionary) -> void:

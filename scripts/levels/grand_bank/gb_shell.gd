@@ -553,16 +553,36 @@ static func add_stairs(lvl: Level, id: String, low: Vector3, high: Vector3, widt
 		_grand_stair_rails(lvl, low, high, across)
 
 
+## The grand stairs' handrails over the atrium (the owner's Codex work): brass
+## posts and a walnut rail, each side backed by a thin solid as tall as the rail
+## (GRAND_RAIL_H), so they hold you as they look: nobody walks off the side by
+## accident, and a jump still clears them into the hall (a running jump clears
+## 1.0 m; the guards' navmesh already kept off the edges).
+const GRAND_RAIL_H := 0.9
+
+
 static func _grand_stair_rails(lvl: Level, low: Vector3, high: Vector3, across: Vector3) -> void:
 	var parts := {}
 	var brass := Arch.part(lvl, parts, GBLandmarks.trim_brass())
 	var timber := Arch.part(lvl, parts, GBLandmarks.walnut())
 	var basis := Basis.looking_at((high - low).normalized(), Vector3.UP)
 	var rail_height := 0.85
+	var body := StaticBody3D.new()
+	body.name = "GrandStairRail"
+	lvl._nav.add_child(body, true)
 	for side: float in [-1.0, 1.0]:
 		var offset := across.normalized() * (across.length() - 0.045) * side
 		var start := low.lerp(high, 0.035) + offset
 		var end := low.lerp(high, 0.965) + offset
+		var solid := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.08, GRAND_RAIL_H, start.distance_to(end))
+		solid.shape = box
+		var a := lvl._m(start)
+		var b := lvl._m(end)
+		var tilt := Basis.looking_at((b - a).normalized(), Vector3.UP)
+		solid.transform = Transform3D(tilt, (a + b) / 2.0 + Vector3.UP * (GRAND_RAIL_H / 2.0))
+		body.add_child(solid)
 		timber.box((start + end) / 2.0 + Vector3.UP * rail_height, Vector3(0.085, 0.075, start.distance_to(end)), basis)
 		for post in 10:
 			var foot := start.lerp(end, float(post) / 9.0)
