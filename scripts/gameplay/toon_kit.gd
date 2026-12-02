@@ -50,10 +50,10 @@ static func sanitize(app: Dictionary) -> Dictionary:
 			out.options[k] = v if v is String else ""
 		else:
 			out.options[k] = v if v is String and spec.options[k].has(v) else d[k]
-	var sin_: Dictionary = app.get("sliders", {}) if app.get("sliders") is Dictionary else {}
+	var sliders_in: Dictionary = app.get("sliders", {}) if app.get("sliders") is Dictionary else {}
 	for k: String in spec.sliders:
 		var lim: Array = spec.sliders[k]
-		var v: Variant = sin_.get(k, lim[2])
+		var v: Variant = sliders_in.get(k, lim[2])
 		out.sliders[k] = clampf(float(v), lim[0], lim[1]) if (v is float or v is int) else float(lim[2])
 	var cin: Dictionary = app.get("colors", {}) if app.get("colors") is Dictionary else {}
 	for k: String in spec.colors:
