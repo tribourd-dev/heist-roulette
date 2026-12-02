@@ -31,8 +31,19 @@ var _recording := false
 var _rec := PackedFloat32Array()
 var _thread: Thread
 var _busy := false
-## The resident server (null when local AI is absent or nobody here can speak).
+## The resident server (null when local AI is absent or nobody here can speak):
+## tiny.en, for short recordings.
 var server: WhisperServer
+## A second resident server with base.en for long recordings (null when only one
+## model is present). Short orders go to the fast one; long sentences, which wait
+## on the NPC's model turn anyway, get the more accurate one.
+var server_long: WhisperServer
+## Recordings with at least this much speech (seconds, quiet ends trimmed) go
+## to server_long. Short orders ("Everybody get on the ground!") are ~1.5-2.5 s.
+const LONG_SECONDS := 3.0
+## Below this level a sample counts as quiet when trimming the ends.
+const QUIET := 0.02
+var _pending_server: WhisperServer
 ## A recording waiting for a server that's still starting (at most SERVER_WAIT s).
 const SERVER_WAIT := 3.0
 var _pending := ""
@@ -156,6 +167,13 @@ func _start_server() -> void:
 		add_child(server)
 		if server.available():
 			server.start()
+		var long_model := TalkLocalAI.whisper_model_long()
+		if long_model != "" and server.status != "failed":
+			server_long = WhisperServer.new()
+			server_long.name = "WhisperServerLong"
+			server_long.model_path = long_model
+			add_child(server_long)
+			server_long.start()
 
 
 ## whisper.cpp and its model are present.
@@ -205,11 +223,13 @@ func cancel_recording() -> void:
 func _process(delta: float) -> void:
 	if _pending != "":
 		_pending_t += delta
-		if server == null or not server.starting() or _pending_t > SERVER_WAIT:
+		var ps := _pending_server
+		if ps == null or not ps.starting() or _pending_t > SERVER_WAIT:
 			var wav := _pending
 			_pending = ""
-			if server != null and server.is_ready():
-				server.transcribe(wav, func(text: String, ms: int, err: String) -> void: _on_server(wav, text, ms, err))
+			_pending_server = null
+			if ps != null and ps.is_ready():
+				ps.transcribe(wav, func(text: String, ms: int, err: String) -> void: _on_server(wav, text, ms, err, ps))
 			else:
 				_run_cli(wav)
 	if _recording:
@@ -285,15 +305,46 @@ func transcribe_samples(samples: PackedFloat32Array, rate: int) -> bool:
 	f.store_buffer(wav_bytes(pcm, RATE))
 	f.close()
 	_busy = true
-	match route(server != null and server.is_ready(), server != null and server.starting()):
+	var seconds := speech_seconds(samples, rate)
+	var s := _server_for(seconds)
+	print("[stt] speech=%.1fs -> %s" % [seconds, s.model_path.get_file().get_basename() if s != null else "cli"])
+	match route(s != null and s.is_ready(), s != null and s.starting()):
 		"server":
-			server.transcribe(wav_path, func(text: String, ms: int, err: String) -> void: _on_server(wav_path, text, ms, err))
+			s.transcribe(wav_path, func(text: String, ms: int, err: String) -> void: _on_server(wav_path, text, ms, err, s))
 		"wait":
 			_pending = wav_path  # warming up: worth a short wait (_process)
+			_pending_server = s
 			_pending_t = 0.0
 		_:
 			_run_cli(wav_path)
 	return true
+
+
+## How long the speech in a recording lasts: its length with the quiet before
+## and after (push-to-talk held before speaking, released late) trimmed. Pure.
+static func speech_seconds(samples: PackedFloat32Array, rate: int) -> float:
+	var first := 0
+	while first < samples.size() and absf(samples[first]) < QUIET:
+		first += 1
+	var last := samples.size() - 1
+	while last > first and absf(samples[last]) < QUIET:
+		last -= 1
+	return maxf(0.0, float(last - first + 1)) / float(rate) if first < samples.size() else 0.0
+
+
+## Which resident server takes a recording of `seconds`.
+func _server_for(seconds: float) -> WhisperServer:
+	var use_long := pick_long(seconds, server != null and (server.is_ready() or server.starting()),
+		server_long != null and (server_long.is_ready() or server_long.starting()))
+	return server_long if use_long else server
+
+
+## Long recordings go to the accurate model when it's up; when only one server
+## is up, it takes everything. Pure.
+static func pick_long(seconds: float, fast_up: bool, long_up: bool) -> bool:
+	if not long_up:
+		return false
+	return seconds >= LONG_SECONDS or not fast_up
 
 
 ## Where a recording goes: the resident server when it's ready, a short wait
@@ -305,14 +356,14 @@ static func route(server_ready: bool, server_starting: bool) -> String:
 
 
 ## The resident server answered; on an error, whisper-cli gets the same file.
-func _on_server(wav_path: String, text: String, ms: int, err: String) -> void:
+func _on_server(wav_path: String, text: String, ms: int, err: String, by: WhisperServer = null) -> void:
 	if err != "":
 		print("[stt] server error (%s): whisper-cli instead" % err)
 		_run_cli(wav_path)
 		return
 	_busy = false
 	var clean := clean_transcript(text)
-	print("[stt] ms=%d via=server text=\"%s\"" % [ms, clean])
+	print("[stt] ms=%d via=server model=%s text=\"%s\"" % [ms, by.model_path.get_file().get_basename() if by != null else "?", clean])
 	if clean.is_empty():
 		failed.emit("nothing heard")  # i18n-ignore (dev reason; the player sees TalkInput's hint)
 	else:

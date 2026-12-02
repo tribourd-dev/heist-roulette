@@ -799,6 +799,19 @@ func test_stt_routing() -> void:
 	assert_eq(SttWhisper.route(false, false), "cli", "no server or it failed: whisper-cli")
 
 
+func test_stt_short_to_tiny_long_to_base() -> void:
+	assert_false(SttWhisper.pick_long(1.2, true, true), "a short order goes to the fast model")
+	assert_true(SttWhisper.pick_long(SttWhisper.LONG_SECONDS, true, true), "a long sentence goes to the accurate model")
+	assert_false(SttWhisper.pick_long(6.0, true, false), "no accurate server: the fast one takes everything")
+	assert_true(SttWhisper.pick_long(1.0, false, true), "no fast server: the accurate one takes everything")
+	var clip := PackedFloat32Array()
+	clip.resize(16000 * 3)  # 3 s: 1 s quiet, 1 s speech, 1 s quiet
+	for i in range(16000, 32000):
+		clip[i] = 0.3 if i % 2 == 0 else -0.3
+	assert_almost_eq(SttWhisper.speech_seconds(clip, 16000), 1.0, 0.01, "quiet held before and after doesn't count")
+	assert_eq(SttWhisper.speech_seconds(PackedFloat32Array([0.0, 0.0]), 16000), 0.0, "silence is no speech")
+
+
 func test_talk_box_paths_relative_to_the_heist() -> void:
 	await _setup()
 	_unarmed()

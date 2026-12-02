@@ -44,6 +44,13 @@ static func whisper_model() -> String:
 	return pick_model(FileAccess.file_exists(dir().path_join(WHISPER_MODEL)), dir())
 
 
+## The model for long recordings (base.en: more accurate on long or unusual
+## sentences), or "" when it's missing or would be the same as whisper_model().
+static func whisper_model_long() -> String:
+	var long := dir().path_join(WHISPER_MODEL_FALLBACK)
+	return long if FileAccess.file_exists(long) and long != whisper_model() else ""
+
+
 ## Pure: tiny.en when it's there, else base.en.
 static func pick_model(tiny_present: bool, root: String) -> String:
 	return root.path_join(WHISPER_MODEL if tiny_present else WHISPER_MODEL_FALLBACK)
