@@ -14,6 +14,10 @@
 #   F. Punching between players under 150 ms lag (#332): the host masks up and
 #      punches a client twice: the client staggers, is knocked out, gets up, and
 #      sees both on its own screen.
+#   G. The ride (#400) under 150 ms lag: a client joins the moving van, the
+#      host picks the job and calls the driver; the client rides in the cargo,
+#      feels the brake, arrives in the cargo at the target, and Play again puts
+#      both back on the ride (--dev-ride-run on both).
 # Logs go to .smoke/session/. Exits 0 on pass, 1 on fail.
 # HR_SESSION_LEVEL=ID runs A-D and F on that target (e.g. grand_bank, #353); E
 # is the bank's skill-beats scenario and runs only on the bank.
@@ -158,7 +162,8 @@ port=$((port + 1))  # its own port, whatever an earlier section left behind
 run "$out/f_host.log" --host "${LVL[@]}" --start-heist-in=3 --saboteur=none --net-delay=150 --dev-punch-after=1 --quit-after=17 &
 host_pid=$!
 sleep 1.5
-run "$out/f_client.log" --join --start-at=-3,2.0 --net-delay=150 --quit-after=15
+# The host spawns in the moving van's cargo (#400): the client stands a step in front of it.
+run "$out/f_client.log" --join --start-at=-0.65,11.1 --net-delay=150 --quit-after=15
 wait "$host_pid"
 pc="$(client_id "$out/f_client.log")"
 if [[ -n "$pc" ]] && grep -q "\[punch\] 1 punched player:$pc: stagger" "$out/f_host.log"; then
@@ -177,6 +182,32 @@ else
 	fail "F: the client never saw its knock-out start and end"
 fi
 no_errors "$out/f_host.log" "$out/f_client.log" && pass "F: no script errors" || fail "F: script errors"
+
+# --- G. The ride to the job, host and client, under lag (#400) ----------------------------
+port=$((port + 1))
+run "$out/g_host.log" --host "${LVL[@]}" --dev-ride-run --net-delay=150 --quit-after=24 &
+host_pid=$!
+sleep 1.5
+run "$out/g_client.log" --join --dev-ride-run --net-delay=150 --quit-after=22
+wait "$host_pid"
+if grep -q "\[ride-run\] client riding: level=[a-z_]* in cargo=true hidden=true" "$out/g_client.log"; then
+	pass "G: the client spawned riding in the cargo, the target hidden"
+else
+	fail "G: the client never rode in the cargo"
+fi
+if grep -q "\[ride-run\] client: the van brakes" "$out/g_client.log" \
+		&& grep -q "\[ride-run\] client arrived at [a-z_]*: in cargo=true shown=true" "$out/g_client.log"; then
+	pass "G: the client felt the brake and arrived in the cargo at the target"
+else
+	fail "G: the client missed the brake or the arrival"
+fi
+if grep -q "\[ride-run\] client back on the ride: in cargo=true" "$out/g_client.log" \
+		&& grep -q "\[ride-run\] done: ok=true crew=2" "$out/g_host.log"; then
+	pass "G: Play again put both back on the ride"
+else
+	fail "G: not both back on the ride after Play again"
+fi
+no_errors "$out/g_host.log" "$out/g_client.log" && pass "G: no script errors" || fail "G: script errors"
 
 if [[ $failed -ne 0 ]]; then
 	for f in "$out"/*.log; do echo "===== $(basename "$f") ====="; cat "$f"; done

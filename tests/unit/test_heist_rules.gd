@@ -20,10 +20,18 @@ func test_reset_state_starts_in_staging() -> void:
 
 
 func test_van_offers_start_only_to_host_in_staging() -> void:
-	assert_eq(heist.get_interaction("van", 1).get("prompt"), "Start heist")
-	assert_true(heist.get_interaction("van", 2).is_empty(), "only the host can start")
+	# The ride (#400): the radio in the moving van drives to the job; its netted back doesn't.
+	assert_eq(heist.get_interaction("van_radio", 1).get("prompt"), tr("Drive to the job"))
+	assert_true(heist.get_interaction("van_radio", 2).is_empty(), "only the host can start")
+	assert_true(heist.get_interaction("van", 1).is_empty(), "the back is netted on the ride")
 	assert_true(heist.get_interaction("vault", 1).is_empty(), "no heist actions in staging")
 	assert_true(heist.get_interaction("panel", 1).is_empty(), "no heist actions in staging")
+
+
+func test_a_parked_van_still_starts_from_its_back_in_the_tutorial() -> void:
+	heist._swap_level("training")
+	assert_eq(heist.get_interaction("van", 1).get("prompt"), "Start heist")
+	assert_true(heist.get_interaction("van", 2).is_empty(), "only the host can start")
 
 
 func test_start_heist_goes_to_casing_and_emits() -> void:

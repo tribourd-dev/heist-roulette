@@ -42,11 +42,6 @@ msgstr ""
 msgid "%s  ·  %d/%d crew"
 msgstr ""
 
-#: scripts/gameplay/planning.gd
-#, c-format
-msgid "%s %s (%d%%)\n%s"
-msgstr ""
-
 #: scripts/gameplay/tool_item.gd
 #, c-format
 msgid "%s (%d charges)"
@@ -1720,8 +1715,29 @@ msgstr ""
 msgid "Drilling… watch the heat"
 msgstr ""
 
+#: scripts/gameplay/heist.gd
+msgid "Drive to the job"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "Drive to the job (%d still climbing in)"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Driver"
+msgstr ""
+
+#: scripts/gameplay/ride.gd
+msgid "Driver: Hold on to something!"
+msgstr ""
+
+#: scripts/gameplay/ride.gd
+msgid "Driver: Pick a job back there, I'm just driving in circles."
+msgstr ""
+
+#: scripts/gameplay/ride.gd
+msgid "Driver: We're here. Act natural."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2062,6 +2078,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "Full brief at the van"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "Full brief on the van's wall"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -2418,6 +2438,10 @@ msgstr ""
 #: scripts/gameplay/planning.gd
 #, c-format
 msgid "HIRED: %s — %s"
+msgstr ""
+
+#: scripts/gameplay/ride.gd
+msgid "HOLD ON"
 msgstr ""
 
 #: scripts/levels/level.gd
@@ -3926,6 +3950,10 @@ msgstr ""
 msgid "PICK THE JOB"
 msgstr ""
 
+#: scripts/gameplay/ride.gd
+msgid "PLEASE HOLD ON"
+msgstr ""
+
 #: scripts/gameplay/guard.gd
 msgid "POLICE"
 msgstr ""
@@ -4002,6 +4030,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "Pick the job"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "Pick the job on the board, then hold {interact} on the radio to drive there"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -4195,6 +4227,10 @@ msgstr ""
 msgid "Pull the inside release"
 msgstr ""
 
+#: scripts/gameplay/heist.gd
+msgid "Pulling up at the job…"
+msgstr ""
+
 #: scripts/gameplay/obstacles/push_bar_door.gd
 msgid "Push the bar"
 msgstr ""
@@ -4316,6 +4352,10 @@ msgstr ""
 
 #: scripts/ui/pause_menu.gd
 msgid "Resume"
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "Riding to the job: the host picks it and calls the driver"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -6369,6 +6409,11 @@ msgstr ""
 msgid "Ways in: %d — full brief at the van"
 msgstr ""
 
+#: scripts/gameplay/heist.gd
+#, c-format
+msgid "Ways in: %d — full brief on the van's wall"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "We work days."
 msgstr ""
@@ -6910,6 +6955,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "modern wing"
+msgstr ""
+
+#: scripts/gameplay/ride.gd
+msgid "no jumping out of moving vans — Pigeon Parcel management"
 msgstr ""
 
 #: scripts/ui/results_screen.gd

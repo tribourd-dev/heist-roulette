@@ -27,6 +27,11 @@ const EVENTS := {
 	"van_restarted": {"sound": "drill_restart", "at": "by"},
 	"tip_off": {"sound": "phone_dial", "at": "by"},
 	"officers_arrived": {"sound": "door_break", "at": "officer"},
+	# The ride (#400): the van brakes (the tools on the rack jingle) and its doors
+	# open at the job. Placeholders from existing clips until a brake squeal and a
+	# roller door exist (ASSET_MANIFEST). Everyone's in the van: heard flat.
+	"van_braking": {"sound": "tool_drop", "at": ""},
+	"van_arrived": {"sound": "truck_doors", "at": ""},
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
 	"bag_dropped": {"sound": "", "at": ""},  # counted by the blooper reel; no sound of its own yet
 	"bag_secured": {"sound": "bag_secure", "at": "by"},

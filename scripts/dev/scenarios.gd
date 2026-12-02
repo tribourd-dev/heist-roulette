@@ -207,6 +207,20 @@ static func pick_job(r: ScenarioRunner, id: String, mouse: bool) -> bool:
 
 static func start_heist_at_van(r: ScenarioRunner) -> bool:
 	var h := r.heist()
+	if h.ride_enabled():
+		# The ride (#400): hold E on the crew radio in the moving van; it brakes, the
+		# doors open at the target. Then out of the back to where the parked-van start
+		# left everyone (the green zone), so the rest of each scenario reads the same.
+		var radio := Vector3(HeistScript.VAN_RADIO.x - 0.95, 0, HeistScript.VAN_RADIO.z)
+		await r.walk_to(radio, van_via(r, radio), 0.4, 8.0)
+		await r.aim_at(HeistScript.VAN_RADIO)
+		var arrived := await r.hold("interact", func() -> bool: return h.state != HeistScript.State.STAGING, 7.0)
+		r.check("heist started from the radio in the moving van (hold E, the van brakes)", true, arrived)
+		if not arrived:
+			return false
+		r.check("arrived in the cargo at the target", true, Ride.in_cargo(r.player().global_position))
+		await r.walk_to(Vector3(0, 0, 6.0), [Vector3(0, 0, 9.5)], 0.5)
+		return true
 	await r.walk_to(Vector3(0, 0, 6.0), [], 0.5)
 	await r.aim_at(Vector3(0, 1.2, 7.5))
 	var started := await r.hold("interact", func() -> bool: return h.state != HeistScript.State.STAGING, 4.0)
@@ -407,12 +421,17 @@ static func _new_game(r: ScenarioRunner) -> void:
 	var h := r.heist()
 	r.check("state is STAGING", "STAGING", HeistScript.State.keys()[h.state])
 	var me := r.player()
-	r.check("spawned by the van", true, me.global_position.z > 2.0)
+	r.check("spawned in the moving van's cargo (#400)", true, Ride.in_cargo(me.global_position))
+	r.check("riding: the target hidden, the street moving", [true, false, true],
+		[h.riding(), h.level.visible, h.get_ride().speed() > 1.0])
 	await r.shot("staging")
 
 
 static func _movement(r: ScenarioRunner) -> void:
 	if not await host_from_menu(r):
+		return
+	# The ride's cargo (#400) is 4 m wide: drive to the job and measure on its street.
+	if not await start_heist_at_van(r):
 		return
 	var me := r.player()
 	# Face west (open street) and measure each gait over 1 s after a 0.3 s ramp.
@@ -1242,6 +1261,10 @@ static func _play_again(r: ScenarioRunner) -> void:
 	r.check("back in staging after Play again", true, back)
 	var respawned := await r.wait_for(func() -> bool: return r.player() != null, 3.0)
 	r.check("player respawned", true, respawned)
+	if respawned and h.ride_enabled():  # back in the moving van (#400)
+		await r.frames(3)
+		r.check("back on the ride: in the cargo, the target hidden", [true, true, false],
+			[Ride.in_cargo(r.player().global_position), h.riding(), h.level.visible])
 
 
 static func _heist_start_hud(r: ScenarioRunner) -> void:

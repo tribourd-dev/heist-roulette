@@ -32,6 +32,10 @@ const CONTROL_HINTS_MS := 20000
 var _hints_until_ms := 0
 ## The brief panel showed last frame (HeistScript.reads_brief's hysteresis).
 var _at_van := false
+var _brief_facing := false  # the ride: last frame's facing test (hysteresis)
+## The roles dealt so far (a role arriving during the arrival's shot waits; a
+## newer one, or the end of the heist, drops it).
+var _role_seq := 0
 ## #278: the stats block's text when this heist started (hidden until it
 ## changes), the language it was in, and whether it has shown (then it stays).
 var _stats_start := ""
@@ -178,6 +182,8 @@ func _on_session_started() -> void:
 			DevStealthRun.start_stealth(self, _heist, _players.get_node("1"))
 	if Network.dev_cart_run:
 		DevCartRun.start(self, _heist, _players)  # the two-person gold cart (#339)
+	if Network.dev_ride_run:
+		DevRideRun.start(self, _heist, _players)  # the ride to the job (#400)
 	if Network.dev_statue_run or (Network.dev_one_more_thing and multiplayer.is_server()):
 		DevStatueRun.start(self, _heist, _players)  # "One More Thing": the Founder's Statue
 	_apply_mouse()
@@ -224,7 +230,7 @@ func _spawn_player(id: int) -> void:
 	if _players.has_node(str(id)):
 		return
 	var index := _players.get_child_count()
-	var at := {"pos": _heist.spawn_point(index), "yaw": _heist.spawn_yaw(index)}
+	var at: Dictionary = _heist.join_spot(index)  # a free spot in the moving van's cargo (#400)
 	if Network.dev_one_more_thing:
 		at = DevStatueRun.hall_spawn(index)  # in the hall, by the statue
 	_spawner.spawn({"id": id, "pos": at.pos, "yaw": at.yaw})
@@ -251,6 +257,7 @@ func _process(delta: float) -> void:
 		return
 	var my_id := multiplayer.get_unique_id()
 	var me = _players.get_node_or_null(str(my_id))
+	_hud.visible = _heist.get_ride() == null or not _heist.get_ride().revealing()  # the arrival's shot, clean (#400)
 
 	if _heist.state != _last_state:
 		if hints_restart(_last_state, _heist.state):
@@ -272,13 +279,16 @@ func _process(delta: float) -> void:
 	var banner := ""
 	# By the van in staging the full brief sits beside the view (the brief panel).
 	_at_van = me != null and _heist.is_staging() and HeistScript.reads_brief(me.global_position, _at_van)
+	if _at_van and _heist.riding():  # in the moving van (#400): the brief is on the bulkhead, when you face it
+		_at_van = Ride.faces_bulkhead(-me.global_basis.z, _at_van and _brief_facing)
+	_brief_facing = _at_van
 	var at_van := _at_van
 	if _session.is_spectator(my_id):
 		var watching: Node = _players.get_node_or_null(str(_spectator_cam.target()))
 		banner = tr("SPECTATING %s — click to switch · you can talk to other spectators") % (
 			watching.display_name() if watching else "…")
 	elif _heist.is_staging():
-		banner = HeistScript.staging_banner(multiplayer.is_server(), _heist.job_brief_line(), _heist.ways_in_count(), at_van)
+		banner = HeistScript.staging_banner(multiplayer.is_server(), _heist.job_brief_line(), _heist.ways_in_count(), at_van, _heist.ride_phase())
 	elif _heist.is_active():
 		banner = _banner_text(my_id)
 	_hud.set_banner(banner, _heist.is_alarm())
@@ -315,6 +325,16 @@ func _process(delta: float) -> void:
 
 ## Our own role for this heist (only ever ours: Roles sends it by rpc_id).
 func _on_role_received(role: String, objective_id: String, task_lines: PackedStringArray) -> void:
+	_role_seq += 1
+	var seq := _role_seq
+	var ride: Ride = _heist.get_ride()
+	var saw_heist := false
+	while ride != null and (ride.braking() or ride.revealing()):  # the arrival's shot of the target first (#400)
+		await get_tree().process_frame
+		saw_heist = saw_heist or _heist.is_active()  # (a client may see CASING after its role)
+		var over: bool = _heist.state in [HeistScript.State.ESCAPED, HeistScript.State.FAILED] or (saw_heist and _heist.is_staging())
+		if seq != _role_seq or not Network.is_online() or over:
+			return  # a newer deal, the menu, or the heist ended (or Play again) meanwhile
 	_role_card.show_role(role, objective_id)
 	var card := RoleCard.card_for(role, objective_id, Palette.enabled())
 	_hud.set_secret(RoleCard.secret_lines(role, objective_id, task_lines), card.color, _role_card.is_showing())
