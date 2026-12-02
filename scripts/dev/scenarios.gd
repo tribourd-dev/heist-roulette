@@ -1633,11 +1633,16 @@ static func _talk_lobby(r: ScenarioRunner) -> void:
 		return
 	var net: TalkNet = h.get_node("TalkNet")
 	var heard := {}  # npc name -> [texts]
-	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, _a: String, _t: String) -> void:
+	var startled := {}  # npc name -> still owes a line after a mask reflex (#383 playtest 5)
+	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, _a: String, t: String) -> void:
 		var who := TalkLog.npc_name(path)
 		if not heard.has(who):
 			heard[who] = []
-		heard[who].append(text))
+		heard[who].append(text)
+		if t == "reflex:masked_up":
+			startled[who] = true
+		elif text != "":
+			startled.erase(who))
 	var count := func(who: String) -> int: return heard.get(who, []).size()
 	var con: Node3D = h.level.find_child("Concierge", true, false)
 	var jan: Node3D = h.level.find_child("Janitor", true, false)
@@ -1690,6 +1695,8 @@ static func _talk_lobby(r: ScenarioRunner) -> void:
 		await r.tap("drop")
 		r.check("put it down (G)", true, await r.wait_for(func() -> bool: return statue.carried_by == 0, 4.0))
 	await r.wait(4.0)
+	# Everyone the mask startled says their piece (a model turn each) before we leave.
+	await r.wait_for(func() -> bool: return startled.is_empty(), 15.0)
 	r.note("[talk-lobby] client done: lines %s" % JSON.stringify(heard.keys()))
 
 

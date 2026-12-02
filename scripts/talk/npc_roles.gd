@@ -14,7 +14,7 @@ const GuardScript := preload("res://scripts/gameplay/guard.gd")
 ## The behaviour verbs (get_down … argue) run on the Civilian state machine
 ## (SpokenOrders.verb): they're the same ones a spoken order triggers.
 const TARGET_KIND := {
-	"continue_task": "", "face": "", "nod": "", "shake_head": "", "step_aside": "",
+	"continue_task": "", "face": "", "speak": "", "nod": "", "shake_head": "", "step_aside": "",
 	"call_guard": "", "steady_statue": "", "call_manager": "", "check_ledger": "",
 	"point_at": "anchor", "walk_to": "place", "block": "anchor", "wet_floor_sign": "anchor", "guide": "anchor",
 	"allow": "peer", "refuse": "peer", "film": "peer",
@@ -26,6 +26,10 @@ const TARGET_KIND := {
 const BEHAVIOURS: Array[String] = ["get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police",
 	"hide", "go_to", "follow", "approach", "give", "argue"]
 
+## Words a model uses for "just talk" (#383 playtest 5: the teller kept picking
+## "tell" with a player as target). normalise_action() maps them to "speak".
+const TALK_ONLY: Array[String] = ["tell", "say", "speak", "answer", "reply", "greet", "talk", "respond", "chat", "ask"]
+
 ## The fallback for anything a role can't do or the model got wrong.
 const DEFAULT_ACTION := "continue_task"
 
@@ -33,7 +37,7 @@ const ROLES := {
 	"concierge": {
 		"goal": "Nothing leaves this lobby without a signed slip. You guard the Founder's Statue on paper.",
 		"personality": "Officious, loves forms and stamps, very impressed by titles.",
-		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "guide", "fetch", "tell",
+		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "guide", "fetch", "tell",
 			"call_guard", "block", "step_aside", "allow", "refuse", "check_ledger",
 			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
 			"follow", "approach", "give", "argue"],
@@ -44,7 +48,7 @@ const ROLES := {
 	"janitor": {
 		"goal": "Finish mopping the lobby floor. Nobody walks on it while it's wet.",
 		"personality": "Grumpy, takes everything literally, warms to anyone who helps with chores.",
-		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "block",
+		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "tell", "block",
 			"step_aside", "allow", "refuse", "wet_floor_sign", "steady_statue",
 			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
 			"follow", "approach", "give", "argue"],
@@ -53,9 +57,10 @@ const ROLES := {
 		"anchors": ["statue", "hall", "door", "closet"],
 	},
 	"teller": {
-		"goal": "Keep the queue moving and stay out of trouble.",
-		"personality": "Polite, anxious and honest. Points it out when stories don't add up.",
-		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "tell", "call_guard",
+		"goal": "Keep the queue moving, help customers, and stay out of trouble.",
+		"personality": "Friendly, a little anxious and very honest. Greets people warmly and asks how she can help; "
+			+ "only asks for ID when someone wants money or an account. Points it out when stories don't add up.",
+		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "tell", "call_guard",
 			"call_manager", "allow", "refuse", "argue", "get_down", "hands_up"],
 		"keywords": ["account", "money", "deposit", "queue", "withdraw", "bank", "vault", "manager", "cash",
 			"honest", "story", "loan", "parrot"],
@@ -64,7 +69,7 @@ const ROLES := {
 	"customer": {
 		"goal": "Get served at the counter, and hear all the gossip on the way.",
 		"personality": "Nosy and chatty. Gets the wrong end of every stick.",
-		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "film", "step_aside",
+		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "tell", "film", "step_aside",
 			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
 			"follow", "approach", "give", "argue"],
 		"keywords": ["gossip", "secret", "news", "queue", "heard", "story", "celebrity", "film", "famous",
@@ -74,7 +79,7 @@ const ROLES := {
 	"manager": {
 		"goal": "Protect the bank's spotless reputation.",
 		"personality": "Pompous, hates fuss, can't resist a compliment.",
-		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "tell", "call_guard",
+		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "tell", "call_guard",
 			"allow", "refuse",
 			"get_down", "hands_up", "wait_here", "flee", "panic", "run_to_guard", "call_police", "hide", "go_to",
 			"follow", "approach", "give", "argue"],
@@ -84,7 +89,7 @@ const ROLES := {
 	"guard": {
 		"goal": "Keep the bank safe and the shift boring.",
 		"personality": "Bored, by the book, easily distracted by talk of snacks.",
-		"actions": ["continue_task", "face", "nod", "shake_head", "point_at", "walk_to", "block", "allow",
+		"actions": ["continue_task", "face", "speak", "nod", "shake_head", "point_at", "walk_to", "block", "allow",
 			"refuse", "call_guard"],
 		"keywords": ["guard", "security", "safe", "danger", "snack", "rules", "alarm", "help", "police"],
 		"anchors": ["door", "hall", "counter"],
@@ -109,6 +114,15 @@ static func role_of(npc: Node) -> String:
 		return "guard"
 	var r = npc.get("role_name")
 	return normalise(str(r).to_lower()) if r != null else "customer"
+
+
+## A talk-only verb (TALK_ONLY) is "speak", unless it's a real "tell" with an
+## NPC to tell (`target_ok`). Anything else is left as it is. Pure.
+static func normalise_action(action: String, target_ok: bool) -> String:
+	var a := action.strip_edges().to_lower()
+	if a == "tell" and target_ok:
+		return a
+	return "speak" if a in TALK_ONLY else action
 
 
 static func allows(role: String, action: String) -> bool:

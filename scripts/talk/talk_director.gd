@@ -31,6 +31,8 @@ const CALL_SUSPICION := 1
 const SCARED_ONLY: Array[String] = ["get_down", "hands_up", "give", "panic", "hide"]
 ## step_aside is on the menu only when the speaker is this close (in their way).
 const ASIDE_RANGE := 2.0
+## A model request waits at most this long (s) for a voice this PC is synthesising.
+const VOICE_WAIT := 1.5
 const PEER_GAP := 1.5
 const QUEUE_MAX := 3
 ## At most this many bystanders in a model turn (speed, #383 playtest); the rest react by reflex only.
@@ -88,6 +90,10 @@ var _peer_busy := {}
 var _urgent_last := {}
 var _followups := {}
 var _last_write := {}  # npc name -> time of its last memory
+## GPU turn-taking with this PC's voices (HR_TALK_GPU_GATE=0 switches it off, to measure).
+static var gpu_gate := OS.get_environment("HR_TALK_GPU_GATE") != "0"
+var _retry_pump := false
+var _voice_wait_from := -1.0
 
 
 func _ready() -> void:
@@ -126,6 +132,21 @@ func now() -> float:
 func _process(_delta: float) -> void:
 	if brain == null and multiplayer.is_server() and Network.is_online() and heist != null and heist.level != null:
 		brain = make_brain(Network.dev_talk_brain)
+	if _retry_pump:
+		_retry_pump = false
+		_pump()
+
+
+## Is a local-model request in flight? (NpcVoice holds new voice synthesis meanwhile: same GPU.)
+func model_busy() -> bool:
+	return _busy and brain is BrainLlama
+
+
+## The GPU turn-taking rule (#383 playtest 5: a turn sent while Kokoro was
+## synthesising took 6.2 s instead of ~1.2 s): wait while this PC synthesises a
+## voice, at most VOICE_WAIT s. Pure.
+static func wait_for_voice(llama: bool, synthesizing: bool, waited: float) -> bool:
+	return llama and synthesizing and waited < VOICE_WAIT
 
 
 ## Host: the brain for `mode` ("auto", "scripted", "llama"). Auto runs the local
@@ -174,13 +195,17 @@ static func talk_capable(npc: Node) -> bool:
 	return false
 
 
-## NPCs that can perceive at all (awake): talk-capable ones plus held or tied civilians.
+## NPCs that can perceive at all (awake): talk-capable ones plus held, tied,
+## surrendered (hands up or on the floor) and cowering civilians.
 func perceivers() -> Array[Node3D]:
 	var out := talk_npcs()
 	if heist == null or heist.level == null:
 		return out
 	for c in heist.get_civilians():
-		if is_instance_valid(c) and not c in out and (c.cstate == Civilian.CState.HELD or c.cstate == Civilian.CState.TIED):
+		# Held, tied, hands up or on the floor, cowering: still watching.
+		var awake_held: bool = c.cstate == Civilian.CState.HELD or c.cstate == Civilian.CState.TIED \
+				or (c.is_out() and c.surrendered) or c.cstate == Civilian.CState.PANIC
+		if is_instance_valid(c) and not c in out and awake_held:
 			out.append(c)
 	return out
 
@@ -257,9 +282,11 @@ func _npc_names() -> Dictionary:
 
 # --- Memory writes (only here and in TalkWitness, after a perception check) -------------
 
-func write_seen(npc: Node, text: String, about: int, urgent: bool) -> void:
+func write_seen(npc: Node, text: String, about: int, urgent: bool, kind := "") -> void:
 	var e := mind_for(npc).remember(NpcMind.SEEN, text, about, "self", now())
 	_logged(npc, e)
+	if orders != null and kind != "":
+		orders.perceive(npc, kind, about)  # a firsthand sighting acts at once (a mask pulled on, playtest 5)
 	if urgent:
 		on_urgent(npc, text, about)
 
@@ -401,7 +428,8 @@ static func score(relevance: int, facing_dot: float, dist: float, seed: int, id:
 ## for that NPC, at most one per URGENT_GAP.
 func on_urgent(npc: Node, text: String, about: int) -> void:
 	var key := str(npc.name)
-	if now() - float(_urgent_last.get(key, -999.0)) < URGENT_GAP or not talk_capable(npc):
+	var reflexed := orders != null and orders.reflex_of(npc) != ""  # down or hands up: still says something
+	if now() - float(_urgent_last.get(key, -999.0)) < URGENT_GAP or not (talk_capable(npc) or reflexed):
 		TalkLog.out("urgent skipped npc=%s" % key)
 		return
 	_urgent_last[key] = now()
@@ -452,6 +480,16 @@ func ask(req: Dictionary, done: Callable) -> void:
 func _pump() -> void:
 	if _busy or _queue.is_empty():
 		return
+	var voice := heist.get_node_or_null("NpcVoice") if heist != null else null
+	var synth: bool = gpu_gate and voice != null and voice.has_method("synthesizing") and voice.synthesizing()
+	if _voice_wait_from < 0.0 and synth and brain is BrainLlama:
+		_voice_wait_from = now()
+	if wait_for_voice(brain is BrainLlama, synth, now() - _voice_wait_from if _voice_wait_from >= 0.0 else 0.0):
+		_retry_pump = true  # try again next frame
+		return
+	if _voice_wait_from >= 0.0:
+		TalkLog.out("gpu waited for a voice ms=%d" % int((now() - _voice_wait_from) * 1000.0))
+		_voice_wait_from = -1.0
 	var job: Dictionary = _queue.pop_front()
 	if job.kind == "ask":
 		_pump_ask(job)
@@ -729,6 +767,12 @@ static func validate_turn(raw: String, req: Dictionary) -> Dictionary:
 		var line := clean_line(str(p.get("line", "")))
 		var raw_len := str(p.get("line", "")).strip_edges().length()
 		var targets: Dictionary = req.get("targets", {})
+		var talk := NpcRoles.normalise_action(action, targets.has("tell") and target in targets["tell"])
+		if talk != action:
+			action = talk  # "tell" / "say" / "greet" to the speaker: just talking (playtest 5)
+			target = ""
+			if not action in req.get("allowed", []) and "face" in req.get("allowed", []):
+				action = "face"  # a fixed reflex or a narrow menu without "speak"
 		var kind := NpcRoles.target_kind(action)
 		if kind == "":
 			target = ""  # a verb with no target: whatever the model put there doesn't matter

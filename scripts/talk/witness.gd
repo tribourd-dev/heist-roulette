@@ -156,7 +156,7 @@ func _on_event(kind: String, data: Dictionary) -> void:
 		return
 	for npc: Node3D in director.perceivers():
 		if sees(npc, at):
-			director.write_seen(npc, text, by, kind in URGENT)
+			director.write_seen(npc, text, by, kind in URGENT, kind)
 		elif kind == "statue_crashed" and hears(npc, at, FounderStatue.CRASH_NOISE):
 			director.write_seen(npc, "You heard a tremendous crash %s." % area_of(at), by, false)
 

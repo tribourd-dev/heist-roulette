@@ -41,6 +41,11 @@ var _players := {}
 ## npc instance id -> utt being played (0 = a bark)
 var _playing_utt := {}
 var _occl_t := 0.0
+## Lines waiting to be synthesised while this PC's model answers (GPU turn-taking,
+## #383 playtest 5): npc key -> {line, voice, utt, t0, npc, waited}.
+var _held := {}
+## The longest a line waits for the model before it's synthesised anyway (s).
+const HOLD_MAX := 2.0
 var _bark_cache := {}
 static var _announced := false
 
@@ -177,6 +182,31 @@ func _on_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, _
 	var voice := voice_id
 	if voice == "" or not bool(_tts.call("has_voice", voice)):
 		voice = TalkVoices.FALLBACK
+	if hold_for_model(_model_busy(), 0.0):
+		_held[key] = {"line": line, "voice": voice, "utt": utt_id, "t0": t0, "npc": npc, "waited": 0.0}
+		return  # the subtitle shows now; the voice once the model is done (same GPU)
+	_synth(key, line, voice, utt_id, t0, npc)
+
+
+## Is a voice being synthesised on this PC right now? (TalkDirector waits for it.)
+func synthesizing() -> bool:
+	return not _pending.is_empty()
+
+
+## The GPU turn-taking rule: hold a new synthesis while this PC's model answers,
+## at most HOLD_MAX s. Pure.
+static func hold_for_model(model_busy: bool, waited: float) -> bool:
+	return model_busy and waited < HOLD_MAX
+
+
+func _model_busy() -> bool:
+	if not TalkDirector.gpu_gate or heist == null:
+		return false
+	var d := heist.get_node_or_null("TalkDirector")
+	return d != null and d.has_method("model_busy") and d.model_busy()
+
+
+func _synth(key: int, line: String, voice: String, utt_id: int, t0: int, npc: Node3D) -> void:
 	var req: Object = _tts.call("say", line, voice)
 	if req == null:
 		print("[voice] utt=%d npc=%s first_audio_ms=-1 (no engine)" % [utt_id, npc.name])
@@ -201,6 +231,7 @@ func _on_synth(clip: AudioStream, key: int, utt: int, t0: int, npc: Node3D) -> v
 
 ## Stops what the NPC is saying and cancels its pending synthesis.
 func _stop(key: int) -> void:
+	_held.erase(key)
 	var pend: Dictionary = _pending.get(key, {})
 	if not pend.is_empty():
 		_pending.erase(key)
@@ -238,6 +269,15 @@ func _play(npc: Node3D, clip: AudioStream, utt: int) -> void:
 
 
 func _process(delta: float) -> void:
+	for key in _held.keys():
+		var h: Dictionary = _held[key]
+		h.waited += delta
+		if not is_instance_valid(h.npc):
+			_held.erase(key)
+		elif not hold_for_model(_model_busy(), h.waited):
+			_held.erase(key)
+			print("[voice] utt=%d held %d ms for the model" % [h.utt, int(h.waited * 1000.0)])
+			_synth(key, h.line, h.voice, h.utt, h.t0, h.npc)
 	_occl_t += delta
 	if _occl_t < OCCLUDE_EVERY:
 		return

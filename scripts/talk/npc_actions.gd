@@ -128,7 +128,7 @@ func apply(npc: Node3D, action: String, target: String, peer: int) -> Dictionary
 		"continue_task":
 			if is_civilian(npc):
 				npc.end_chat()
-		"face", "nod", "shake_head", "allow", "refuse", "film":
+		"face", "speak", "nod", "shake_head", "allow", "refuse", "film":
 			if speaker != null:
 				glance(npc, speaker.global_position, 5.0)
 			if action == "allow":

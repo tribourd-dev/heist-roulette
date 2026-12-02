@@ -185,6 +185,7 @@ var _goers := {}  # npc name -> {npc, point, left, hold, peer, down}
 var _followers := {}  # npc name -> {npc, peer, left}: following a player, unheld
 var _announced := {}  # peer -> time they announced a robbery
 var _reflexed := {}  # npc name -> {action, t}: what an utterance made them do at once
+var _perceived := {}  # "npc|peer|kind" -> true: a sighting reflex fires once per NPC per player
 var _rng := RandomNumberGenerator.new()
 
 
@@ -196,6 +197,7 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	_perceived.clear()
 	_followers.clear()
 	_announced.clear()
 	_reflexed.clear()
@@ -953,6 +955,16 @@ static func robbery_reaction(who: String, st: Dictionary) -> Dictionary:
 	return {"do": "hands_up", "reply": "scared"}  # staff, nosy
 
 
+## What `who` does on SEEING a player pull on a mask (#383 playtest 5: the
+## concierge just checked his ledger): like hearing a robbery announced, but a
+## nosy one reaches for the phone instead of putting their hands up. Pure.
+static func mask_reaction(who: String, st: Dictionary) -> Dictionary:
+	var r := robbery_reaction(who, st)
+	if who == "nosy" and r.do == "hands_up":
+		return {"do": "call_police", "reply": "scared"}
+	return r
+
+
 ## A short line for a reflex, when the model can't give one (scripted brain). Pure.
 static func reflex_line(action: String) -> String:
 	return REFLEX_LINES.get(action, "")
@@ -1072,6 +1084,28 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 	TalkLog.out("reflex peer=%d threat=%s perceived=%s robbery=%s mode=%s result=%s match_ms=%.3f total_ms=%.3f breakdown_us=%s" % [peer,
 		threat, c.id if c.id != "" else "-", c.robbery, "group" if group else "direct", ",".join(summary) if not summary.is_empty() else "-",
 		(prof.classify + prof.hear + prof.react) / 1000.0, total / 1000.0, JSON.stringify(prof)])
+
+
+## Host: something `npc` saw firsthand (TalkWitness, through TalkDirector.write_seen).
+## A mask pulled on (kind "masked_up") acts at once like a robbery announcement,
+## once per NPC per player; the model's urgent turn then only voices it (its
+## action is fixed to the reflex). Returns what they did, or "".
+func perceive(npc: Node, kind: String, peer: int) -> String:
+	if kind != "masked_up" or peer == 0 or heist == null or not (npc is Civilian or npc is Teller):
+		return ""
+	var key := "%s|%d|%s" % [npc.name, peer, kind]
+	if _perceived.has(key):
+		return ""
+	_perceived[key] = true
+	var n := npc as Node3D
+	var r := mask_reaction(HoldupLines.who_of(n), _state(n, peer))
+	if r.do == "" or not verb(n, r.do, "", peer, true):
+		return ""
+	_reflexed[str(n.name)] = {"action": r.do, "t": now()}
+	if director != null:
+		director.send(n, "", r.do, "reflex:" + kind)
+	TalkLog.out("perceive npc=%s saw=%s by=%d did=%s" % [n.name, kind, peer, r.do])
+	return r.do
 
 
 # --- Host: behaviour verbs on the Civilian state machine ---------------------------------------

@@ -829,3 +829,83 @@ func test_talk_box_paths_relative_to_the_heist() -> void:
 func test_stt_model_prefers_tiny() -> void:
 	assert_eq(TalkLocalAI.pick_model(true, "C:/x/local_ai"), "C:/x/local_ai/models/ggml-tiny.en.bin")
 	assert_eq(TalkLocalAI.pick_model(false, "C:/x/local_ai"), "C:/x/local_ai/models/ggml-base.en.bin", "base.en if tiny's missing")
+
+
+# --- Playtest 5 fixes -----------------------------------------------------------------------------
+
+func test_talk_only_verbs_become_speak() -> void:
+	for v: String in ["tell", "say", "speak", "answer", "reply", "greet", "talk"]:
+		assert_eq(NpcRoles.normalise_action(v, false), "speak", v)
+	assert_eq(NpcRoles.normalise_action("tell", true), "tell", "a real tell (to another NPC) stays")
+	assert_eq(NpcRoles.normalise_action("nod", false), "nod")
+	assert_eq(NpcRoles.target_kind("speak"), "")
+	for role: String in NpcRoles.ROLES:
+		assert_true("speak" in NpcRoles.get_role(role).actions, "%s can just talk" % role)
+
+
+func test_teller_tell_to_the_player_is_valid_speech() -> void:
+	var req := {"allowed": ["face", "speak", "tell", "nod"], "targets": {"face": [""], "speak": [""], "tell": ["janitor"], "nod": [""]},
+		"bystanders": {}}
+	var raw := "{\"primary\":{\"action\":\"tell\",\"line\":\"Hello! How can I help you today?\",\"suspicion\":0,\"target\":\"player:1\"},\"bystanders\":{}}"
+	var v := TalkDirector.validate_turn(raw, req)
+	assert_eq([v.primary.action, v.primary.target, v.primary.valid], ["speak", "", true], "valid, not logged as invalid (playtest 5)")
+	assert_eq(v.primary.line, "Hello! How can I help you today?")
+	raw = "{\"primary\":{\"action\":\"tell\",\"line\":\"Hey!\",\"suspicion\":0,\"target\":\"janitor\"},\"bystanders\":{}}"
+	assert_eq(TalkDirector.validate_turn(raw, req).primary.action, "tell", "telling the janitor is still a tell")
+
+
+func test_teller_is_friendly() -> void:
+	var p: String = NpcRoles.get_role("teller").personality
+	assert_string_contains(p, "only asks for ID when someone wants money or an account")
+
+
+func test_seeing_a_mask_is_a_reflex() -> void:
+	await _setup()
+	_unarmed()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var tempers := ["calm", "nervous", "bold", "nosy"]
+	var people: Array = []
+	for i in 4:
+		var c: Civilian = heist.get_civilians()[i]
+		c.temperament = tempers[i]
+		c.staff = false
+		c.global_position = Vector3(-1, 0, -2.0 - i)
+		people.append(c)
+	await wait_physics_frames(2)
+	var me_id := me.name.to_int()
+	for c: Civilian in people:
+		director.write_seen(c, "You saw Player 1 pull on a mask!", me_id, true, "masked_up")
+	assert_eq(orders.reflex_of(people[0]), "hide", "calm: hides")
+	assert_eq(orders.reflex_of(people[1]), "panic", "nervous: screams")
+	assert_eq(orders.reflex_of(people[2]), "run_to_guard", "bold: runs for a guard")
+	assert_eq(orders.reflex_of(people[3]), "call_police", "nosy: reaches for a phone")
+	var req := director.build_turn({"primary": people[0], "bystanders": [] as Array[Node3D], "peer": me_id,
+		"text": "(Nobody spoke.)", "group": false, "depth": 0, "reaction": true})
+	assert_eq(req.allowed, ["hide"], "the model only voices it")
+	assert_eq(orders.perceive(people[0], "masked_up", me_id), "", "once per NPC per player")
+
+
+func test_mask_reactions() -> void:
+	assert_eq(SpokenOrders.mask_reaction("staff", {}).do, "hands_up")
+	assert_eq(SpokenOrders.mask_reaction("keyholder", {}).do, "hands_up")
+	assert_eq(SpokenOrders.mask_reaction("calm", {"surrendered": true}).do, "", "already held")
+	assert_eq(SpokenOrders.mask_reaction("guard", {}).do, "", "guards have their own rules")
+
+
+func test_gpu_turn_taking() -> void:
+	assert_true(TalkDirector.wait_for_voice(true, true, 0.2), "a model turn waits for a voice being synthesised")
+	assert_false(TalkDirector.wait_for_voice(true, true, TalkDirector.VOICE_WAIT + 0.1), "but not for ever")
+	assert_false(TalkDirector.wait_for_voice(false, true, 0.0), "the scripted brain needs no GPU")
+	assert_false(TalkDirector.wait_for_voice(true, false, 0.0))
+	assert_true(NpcVoice.hold_for_model(true, 0.5), "a new voice waits while this PC's model answers")
+	assert_false(NpcVoice.hold_for_model(true, NpcVoice.HOLD_MAX + 0.1))
+	assert_false(NpcVoice.hold_for_model(false, 0.0))
+
+
+func test_hands_up_hostages_still_watch() -> void:
+	await _setup()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	civ.surrender(20.0)
+	assert_true(civ in director.perceivers(), "hands up, still watching (a mask reflex mustn't blind them)")
+	civ.knock_out(20.0)
+	assert_false(civ in director.perceivers(), "out cold sees nothing")
