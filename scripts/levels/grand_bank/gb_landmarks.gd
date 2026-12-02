@@ -53,32 +53,41 @@ const WAYMARKS := [
 const DRAW_RANGE := 30.0
 const LIGHT := Color("#ffe0a8")
 ## The warm lights (unmirrored): the chandelier, the teller wall (two), the portico.
-const LIGHTS: Array[Vector3] = [Vector3(0, 4.5, -11), Vector3(-4, 2.8, -20.9), Vector3(4, 2.8, -20.9), Vector3(0, 3.05, 1.5)]
+## Each with its range (m), short enough not to light the storey under its slab
+## (the lights have no shadows, so they would shine through floors).
+const LIGHTS := [[Vector3(0, 4.5, -11), 7.5], [Vector3(-4, 2.8, -20.9), 3.6], [Vector3(4, 2.8, -20.9), 3.6], [Vector3(0, 3.05, 1.5), 5.0]]
+## The vault door's rotunda face (GBLayers.VAULT_DOOR: 3 m wide, 0.4 m deep at
+## z -24; the rotunda is on its -z side, and the leaf swings into the vault).
+const VESTIBULE_Z := -24.2
 
 
 static func build(lvl: Level) -> void:
 	var quads := {}
 	_deco(lvl, quads)
 	_frieze(lvl)
-	# The bullion vestibule gets a dark surround and contrasting panel edges.
-	for x in [-1.48, 1.48]:
-		lvl._visual_box(lvl, Vector3(x, -6.15, -23.81), Vector3(0.28, 2.48, 0.18), DARK)
-		lvl._visual_box(lvl, Vector3(x, -6.15, -23.68), Vector3(0.045, 2.46, 0.07), BRASS)
-	lvl._visual_box(lvl, Vector3(0, -4.88, -23.81), Vector3(3.22, 0.24, 0.18), DARK)
-	add_sign(lvl, RESERVE_TEXT, Vector3(0, -4.57, -23.72), 0.011, BRASS)
+	# The vault door gets a dark surround with brass edges on the rotunda side,
+	# where the crew comes from, clear of the leaf (|x| <= 1.5) and its swing.
+	var z := VESTIBULE_Z - 0.09
+	for x in [-1.64, 1.64]:
+		lvl._visual_box(lvl, Vector3(x, -6.15, z), Vector3(0.28, 2.48, 0.18), DARK).set_meta("storey", -2)
+		lvl._visual_box(lvl, Vector3(signf(x) * 1.525, -6.15, z - 0.1), Vector3(0.045, 2.46, 0.04), BRASS).set_meta("storey", -2)
+	lvl._visual_box(lvl, Vector3(0, -4.78, z), Vector3(3.56, 0.26, 0.18), DARK).set_meta("storey", -2)
+	var reserve := add_sign(lvl, RESERVE_TEXT, Vector3(0, -4.78, z - 0.1), 0.0045, BRASS)
+	reserve.rotation.y = PI  # it faces the rotunda (-z)
+	reserve.set_meta("storey", -2)
 	for k: int in range(-2, 4):
 		if k == 0:
 			continue
 		var at: Vector3 = GrandBankRooms.STOREY_POINTS[k]
-		add_sign(lvl, LEVELS[k + 2], at + Vector3(0, 2.28, -1.8), 0.007, STONE, true)
+		add_sign(lvl, LEVELS[k + 2], at + Vector3(0, 2.28, -1.8), 0.007, STONE, true).set_meta("storey", k)
 	_emit_quads(lvl, quads)
-	for pos in LIGHTS:
+	for l: Array in LIGHTS:
 		var light := OmniLight3D.new()
 		light.name = "LandmarkLight"
-		light.position = lvl._m(pos)
+		light.position = lvl._m(l[0])
 		light.light_color = LIGHT
 		light.light_energy = 1.65
-		light.omni_range = 9
+		light.omni_range = l[1]
 		light.set_meta("tour_light", true)
 		lvl.add_child(light, true)
 
@@ -113,10 +122,11 @@ static func plaque(lvl: Level, quads: Dictionary, art: String, pos: Vector3, siz
 	# can stop drawing on its own beyond DRAW_RANGE: nothing culls through walls.
 	var key := "%s|%d|%d|%d" % [art, GBStoreyCull.storey_of(pos.y), floori(at.x / Arch.BATCH_CELL), floori(at.z / Arch.BATCH_CELL)]
 	if not quads.has(key):
-		quads[key] = {"art": art, "k": GBStoreyCull.storey_of(pos.y), "v": PackedVector3Array(), "uv": PackedVector2Array()}
+		quads[key] = {"art": art, "k": GBStoreyCull.storey_of(pos.y), "v": PackedVector3Array(), "uv": PackedVector2Array(), "t": PackedFloat32Array()}
 	var q: Dictionary = quads[key]
 	var v: PackedVector3Array = q.v
 	var uv: PackedVector2Array = q.uv
+	var t: PackedFloat32Array = q.t
 	var hx := b.x * size.x / 2.0
 	var hy := b.y * size.y / 2.0
 	# Two triangles, clockwise seen from the front (Godot's front faces).
@@ -125,8 +135,10 @@ static func plaque(lvl: Level, quads: Dictionary, art: String, pos: Vector3, siz
 	for i in [0, 1, 2, 0, 2, 3]:
 		v.append(corners[i])
 		uv.append(uvs[i])
+		t.append_array([b.x.x, b.x.y, b.x.z, 1.0])  # u runs along b.x on both triangles
 	q.v = v
 	q.uv = uv
+	q.t = t
 
 
 ## One mesh per picture, storey and cell (a draw call each, when in range): no
@@ -150,18 +162,15 @@ static func _emit_quads(lvl: Level, quads: Dictionary) -> void:
 		for i in v.size():
 			v[i] -= centre  # the node sits at the centre: its visibility range is measured from there
 		var n := PackedVector3Array()
-		var t := PackedFloat32Array()
 		for i in range(0, v.size(), 3):
 			var normal := (v[i + 2] - v[i]).cross(v[i + 1] - v[i]).normalized()
-			var tangent := (v[i + 1] - v[i]).normalized()
 			for _j in 3:
 				n.append(normal)
-				t.append_array([tangent.x, tangent.y, tangent.z, 1.0])
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = v
 		arrays[Mesh.ARRAY_NORMAL] = n
-		arrays[Mesh.ARRAY_TANGENT] = t
+		arrays[Mesh.ARRAY_TANGENT] = q.t
 		arrays[Mesh.ARRAY_TEX_UV] = q.uv
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -214,7 +223,9 @@ const CAFE_WALL := Vector3(-20.17, 3.35, 0.01)
 const CAFE_OUT := Vector3(-0.309, 0, 0.951)
 
 
-static func _hanging_sign(lvl: Level, quads: Dictionary, jade: Arch.Buf, brass: Arch.Buf) -> void:
+static func _hanging_sign(lvl: Level, quads: Dictionary, trim: Dictionary) -> void:
+	var jade: Arch.Buf = trim.jade
+	var brass: Arch.Buf = trim.brass
 	var yaw := atan2(CAFE_OUT.z, -CAFE_OUT.x)  # the board's faces look along the wall
 	var b := Basis(Vector3.UP, yaw)
 	var centre := CAFE_WALL + CAFE_OUT * 0.83
@@ -226,12 +237,27 @@ static func _hanging_sign(lvl: Level, quads: Dictionary, jade: Arch.Buf, brass: 
 		plaque(lvl, quads, "copper_penny", centre + b.z * 0.035 * side, Vector2(1.44, 0.42), yaw if side > 0 else yaw + PI)
 
 
+## The trim's buffers for one area ({parts, brass, jade, stone, lamp}): each area
+## is its own mesh per material, so the batcher keeps them in their own cells and
+## the camera culls a far area (one mesh spanning the portico and the hall can't be).
+static func _trim(lvl: Level, areas: Dictionary, area: String) -> Dictionary:
+	if not areas.has(area):
+		var parts := {}
+		areas[area] = {"parts": parts,
+			"brass": Arch.part(lvl, parts, Arch.mat(Color("#d4a454"), 0.4, 0.17)),
+			"jade": Arch.part(lvl, parts, Arch.mat(JADE, 0.48)),
+			"stone": Arch.part(lvl, parts, Arch.mat(Color("#dbccb1"), 0.8)),
+			"lamp": Arch.part(lvl, parts, Arch.mat(Color("#ffdc95"), 0.35, 0, 1.25))}
+	return areas[area]
+
+
 static func _deco(lvl: Level, quads: Dictionary) -> void:
-	var parts := {}
-	var brass := Arch.part(lvl, parts, Arch.mat(Color("#d4a454"), 0.4, 0.17))
-	var jade := Arch.part(lvl, parts, Arch.mat(JADE, 0.48))
-	var stone := Arch.part(lvl, parts, Arch.mat(Color("#dbccb1"), 0.8))
-	var lamp := Arch.part(lvl, parts, Arch.mat(Color("#ffdc95"), 0.35, 0, 1.25))
+	var areas := {}
+	var portico := _trim(lvl, areas, "portico")
+	var hall := _trim(lvl, areas, "hall")
+	var brass: Arch.Buf = portico.brass
+	var jade: Arch.Buf = portico.jade
+	var stone: Arch.Buf = portico.stone
 	plaque(lvl, quads, "rotunda_marble", Vector3(0, 0.041, -10), Vector2(23.6, 19.8), 0, true)
 	plaque(lvl, quads, "paving", Vector3(0, 0.025, 4.0), Vector2(31, 7.9), 0, true)
 	# The portico's bands above and below the frieze (FRIEZE_AT).
@@ -258,6 +284,9 @@ static func _deco(lvl: Level, quads: Dictionary) -> void:
 		plaque(lvl, quads, "sun_grille", Vector3(x, 2.82, 0.19), Vector2(2.08, 3.45))
 	plaque(lvl, quads, "entrance", Vector3(0, 2.98, 0.17), Vector2(4.0, 0.96))
 	# Inset panels and edge lighting on the counter's face and the teller wall.
+	brass = hall.brass
+	jade = hall.jade
+	var lamp: Arch.Buf = hall.lamp
 	for x in [-7.8, -5.2, -2.6, 0, 2.6, 5.2, 7.8]:
 		plaque(lvl, quads, "millwork", Vector3(x, 0.50, -19.738), Vector2(2.57, 0.88))
 	jade.box(Vector3(0, 0.93, -19.74), Vector3(19.65, 0.095, 0.055))
@@ -283,11 +312,17 @@ static func _deco(lvl: Level, quads: Dictionary) -> void:
 	brass.cylinder(Vector3(0, 5.9, -11), 0.06, 0.06, 1.49, 8)
 	for row: Array in WAYMARKS:
 		plaque(lvl, quads, row[0], Vector3(row[1], row[2], row[3]), Vector2(2.92, 0.85), deg_to_rad(row[4]))
-	_hanging_sign(lvl, quads, jade, brass)
+	_hanging_sign(lvl, quads, _trim(lvl, areas, "cafe"))
 	# The old tunnel's sign: a board standing on the subway kiosk's canopy (GBOutdoors._kiosk,
 	# top at 2.9 m), read from the street and from the bank's front alike.
-	jade.box(Vector3(-21, 3.375, 4.95), Vector3(3.06, 0.95, 0.08))
+	(_trim(lvl, areas, "kiosk").jade as Arch.Buf).box(Vector3(-21, 3.375, 4.95), Vector3(3.06, 0.95, 0.08))
 	plaque(lvl, quads, "last_train", Vector3(-21, 3.375, 5.005), Vector2(2.92, 0.85))
 	plaque(lvl, quads, "last_train", Vector3(-21, 3.375, 4.895), Vector2(2.92, 0.85), PI)
 	# No shadows: a shadow pass is a draw call too, for every caster in the sun's view.
-	Arch.emit(lvl, "DecoStonework", parts, false)
+	# Not batched: the portico's fluting and bands rise through two storeys, and a
+	# batch must stay within one (a hidden storey hides all of it). Each area's
+	# mesh is culled by the storey it stands on instead.
+	for area: String in areas:
+		for mi in Arch.emit(lvl, "DecoStonework", areas[area].parts, false):
+			mi.set_meta("no_batch", true)
+			mi.set_meta("storey", Arch._storey_of(mi.mesh.get_aabb()))

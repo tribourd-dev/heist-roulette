@@ -29,6 +29,8 @@ func test_finish_by_colour() -> void:
 	assert_eq(GBSurfaces.finish(Level.C_STEEL), "tread")
 	assert_eq(GBSurfaces.finish(Level.C_CEILING), "coffer")
 	assert_eq(GBSurfaces.finish(GrandBankRooms.DISTRICT_COLOR["D4"]), "terrazzo")
+	assert_eq(GBSurfaces.finish(GBSilhouette.C_DOME), "patina")
+	assert_eq(GBSurfaces.finish(GBSilhouette.C_LEAD), "lead")
 	assert_eq(GBSurfaces.finish(GBSilhouette.C_GLASS), "", "glass keeps its flat colour")
 	for f in GBSurfaces.FINISHES:
 		assert_true(ResourceLoader.exists(GBSurfaces.DIRECTORY + f + ".jpg"), f)
@@ -39,9 +41,18 @@ func test_finishes_apply_and_leave_colliders_and_navmesh_alone() -> void:
 	var lvl := _level(1)
 	var before := _colliders(lvl)
 	var nav_before := _nav_polys(lvl)
+	# What a window does (headless skips it): batch, then finish the batches.
+	Arch.batch_static(lvl, Arch.BATCH_CELL, true)
 	lvl.apply_surface_finishes()
-	assert_gt(GBSurfaces.last_count, 500, "the shell's meshes are re-skinned")
-	assert_lt(GBSurfaces.last_ms, 2000.0, "well inside the 2 s build budget (headless: unbatched, so more meshes than a window)")
+	assert_gt(GBSurfaces.last_count, 200, "the shell's batches are re-skinned")
+	assert_lt(GBSurfaces.last_ms, 1000.0, "a small part of the 2 s build budget")
+	var batches := 0
+	for mi in lvl.get_children():
+		if mi is MeshInstance3D and String(mi.name).begins_with("StaticBatch"):  # i18n-ignore (node names)
+			var m := (mi as MeshInstance3D).get_active_material(0) as StandardMaterial3D
+			if m != null and m.albedo_texture != null:
+				batches += 1
+	assert_gt(batches, 100, "the batches themselves carry the textures")
 	var found := {}
 	for mi: MeshInstance3D in lvl.find_children("*", "MeshInstance3D", true, false):
 		var m := mi.get_active_material(0) as StandardMaterial3D if mi.mesh != null else null
@@ -55,6 +66,74 @@ func test_finishes_apply_and_leave_colliders_and_navmesh_alone() -> void:
 		assert_true(found.has(f), "%s is on the level" % f)
 	assert_eq(_colliders(lvl), before, "no collider moved, resized or appeared")
 	assert_eq(_nav_polys(lvl), nav_before, "the navmesh is untouched")
+
+
+func test_tangents_match_godots_own() -> void:
+	# A box seen from every side: our tangents and signs against Mesh.regen_normal_maps().
+	var lvl := _level(0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = BoxMesh.new()
+	lvl.add_child(mi)
+	var ours := GBSurfaces._reprojected(lvl, mi, 1.0)
+	var arrays := ours.surface_get_arrays(0)
+	arrays[Mesh.ARRAY_TANGENT] = null
+	var ref := ArrayMesh.new()
+	ref.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	ref.regen_normal_maps()
+	var a: PackedFloat32Array = ours.surface_get_arrays(0)[Mesh.ARRAY_TANGENT]
+	var rv: PackedVector3Array = ref.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var rn: PackedVector3Array = ref.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	var rt: PackedFloat32Array = ref.surface_get_arrays(0)[Mesh.ARRAY_TANGENT]
+	var ov: PackedVector3Array = ours.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var on: PackedVector3Array = ours.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	var checked := 0
+	for j in rv.size():
+		for i in ov.size():
+			if ov[i].is_equal_approx(rv[j]) and on[i].is_equal_approx(rn[j]):
+				var mine := Vector3(a[i * 4], a[i * 4 + 1], a[i * 4 + 2])
+				var theirs := Vector3(rt[j * 4], rt[j * 4 + 1], rt[j * 4 + 2])
+				assert_gt(mine.dot(theirs), 0.99, "tangent at %s n %s" % [rv[j], rn[j]])
+				assert_eq(signf(a[i * 4 + 3]), signf(rt[j * 4 + 3]), "tangent sign at %s n %s" % [rv[j], rn[j]])
+				checked += 1
+				break
+	assert_eq(checked, 24, "all six faces")
+
+
+func test_a_smooth_drum_is_not_smeared() -> void:
+	# Each triangle takes one projection, even where its corners' normals face different ways.
+	var lvl := _level(0)
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.radial_segments = 16
+	mi.mesh = cyl
+	lvl.add_child(mi)
+	var m := GBSurfaces._reprojected(lvl, mi, 1.0)
+	var arrays := m.surface_get_arrays(0)
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var bad := 0
+	for t in range(0, idx.size() - 2, 3):
+		var face := GBSurfaces.axis_of(n[idx[t]] + n[idx[t + 1]] + n[idx[t + 2]])
+		for k in 3:
+			var i := idx[t + k]
+			if not (GBSurfaces.project(v[i], n[i], face)[0] as Vector2).is_equal_approx(uv[i]):
+				bad += 1
+	assert_eq(bad, 0, "corners projected off their triangle's axis")
+
+
+func test_vault_door_dressing_is_on_the_rotunda_side() -> void:
+	for seed_value in [0, 1]:
+		var lvl := _level(seed_value)
+		var reserve: Label3D = null
+		for l: Label3D in lvl.find_children("*", "Label3D", false, false):
+			if l.text == GBLandmarks.RESERVE_TEXT:
+				reserve = l
+		assert_not_null(reserve)
+		if reserve != null:
+			assert_lt(reserve.position.z, GBLandmarks.VESTIBULE_Z, "in front of the door, on the rotunda side")
+			assert_almost_eq(absf(reserve.rotation.y), PI, 0.01, "facing the rotunda")
 
 
 func test_landmarks_on_plain_and_mirrored_seeds() -> void:

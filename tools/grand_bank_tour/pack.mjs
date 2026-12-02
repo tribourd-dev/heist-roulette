@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { rolldown } from 'rolldown';
 
@@ -8,7 +9,8 @@ if (!dataDir || !output) throw new Error('Usage: node pack.mjs EXPORTED_DATA_DIR
 const read = name => readFile(new URL(name, import.meta.url), 'utf8');
 const require = createRequire(import.meta.url);
 const license = await readFile(require.resolve('three').replace(/build[\\/]three\.cjs$/, 'LICENSE'), 'utf8');
-const build = await rolldown({ input: new URL('tour.js', import.meta.url).pathname });
+// fileURLToPath, not .pathname: on Windows .pathname is "/D:/...", which isn't a path.
+const build = await rolldown({ input: fileURLToPath(new URL('tour.js', import.meta.url)) });
 const bundle = await build.generate({ format: 'es', codeSplitting: false });
 await build.close();
 
