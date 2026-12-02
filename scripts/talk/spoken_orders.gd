@@ -103,6 +103,11 @@ const ROBBERY: Array[String] = ["this is a robbery", "robbery", "rob this", "rob
 	"nobody be a hero", "nobody try anything"]
 ## Places that come with "get down" and mean "go there first" ("on the ground in the corner over there").
 const GO_WITH_DOWN: Array[String] = ["over there", "in the corner", "the corner", "corner", "over by", "by the"]
+## A role named at the start addresses that NPC ("Teller, come with me."),
+## with common speech-to-text mishears ("Tell her, come with me.", playtest 6).
+const ADDRESS := {"teller": ["teller", "tell her", "tella", "tellers"], "janitor": ["janitor", "janitors"],
+	"concierge": ["concierge", "concierges"], "customer": ["customer", "sir", "madam", "maam"],
+	"manager": ["manager"], "guard": ["guard", "officer"]}
 ## Words that address everyone.
 const CROWD_WORDS: Array[String] = ["everybody", "everyone", "every one", "all of you", "you all", "yall",
 	"nobody", "no one", "noone", "folks", "people", "ladies and gentlemen", "you lot", "the lot of you"]
@@ -270,6 +275,20 @@ static func addresses_crowd(text: String) -> bool:
 	return false
 
 
+## The role the text opens by addressing ("Teller, come with me" -> "teller"),
+## or "". Only the first words count, and "tell her to ..." is an instruction
+## about her, not an address. Pure.
+static func addressee_in(text: String) -> String:
+	var norm := normalise(text)
+	for role: String in ADDRESS:
+		for w: String in ADDRESS[role]:
+			if norm == w or norm.begins_with(w + " "):
+				if w == "tell her" and (norm.begins_with("tell her to ") or norm.begins_with("tell her that ")):
+					continue
+				return role
+	return ""
+
+
 ## The named anchor in the text ("by the door" -> "door"), or "". Pure.
 static func anchor_in(text: String) -> String:
 	var norm := normalise(text)
@@ -387,7 +406,7 @@ static func resolve_id(id: String, crowd: bool, who: String, st: Dictionary) -> 
 	if who == "keyholder":
 		if id in ["open_vault", "open_safe"]:
 			return "open_safe" if st.get("opens_safe", false) else "open_vault"
-		return ""
+		return "walk" if id == "walk" else ""  # "Come with me" at gunpoint: she comes along
 	if id == "stay" and not st.get("walking", false):
 		return "stay" if st.get("going", false) else ("hands_up" if st.get("free", false) else "")
 	if id in ["open_vault", "open_safe"]:
@@ -642,6 +661,26 @@ func _aimed(peer: int, eye: Vector3, forward: Vector3) -> Node3D:
 	return holdup._npc(id)
 
 
+## The nearest NPC of `role` who can hear `sp` speak up, or null.
+func _addressed(role: String, sp: Node3D) -> Node3D:
+	if role == "" or sp == null:
+		return null
+	var best: Node3D = null
+	var d := INF
+	var pool: Array = heist.get_civilians().duplicate()
+	var keyholder: Node3D = heist.get_teller() if heist.has_method("get_teller") else null
+	if keyholder != null:
+		pool.append(keyholder)
+	for n: Node3D in pool:
+		if not is_instance_valid(n) or NpcRoles.role_of(n) != role or not TalkWitness.hears_speech(n, sp.global_position, true):
+			continue
+		var nd := n.global_position.distance_to(sp.global_position)
+		if nd < d:
+			d = nd
+			best = n
+	return best
+
+
 ## A target path from the talk box: relative to the heist (what the talk input
 ## sends) or absolute (tests, dev scripts). Null for an empty or unknown path.
 func _resolve(path: NodePath) -> Node3D:
@@ -748,6 +787,8 @@ func _apply_one(peer: int, npc: Node3D, order: String, job: Dictionary, shot_rec
 		_orders_at[key] = times
 		if r.do == "go_there":
 			r.point = job.point
+	elif order == "walk" and who == "keyholder":
+		r = {"do": "follow", "reply": "*"} if verb(npc, "follow", "", peer, true) else {"do": "", "reply": "confused"}
 	elif order == "stay" and st.get("going", false):
 		_stop_go(key)
 		r = {"do": "stay", "reply": "*", "go_stop": true}
@@ -911,7 +952,15 @@ static func reflex_reaction(verb: String, who: String, threat: String, st: Dicti
 	if who == "keyholder":
 		# The teller / manager stays at her post: she gets down or puts her hands up
 		# when it's scary, argues about odd requests otherwise (playtest 3).
-		if st.get("restrained", false) or not verb in ["get_down", "hands_up"]:
+		if st.get("restrained", false):
+			return {"do": ""}
+		if verb in ["follow", "approach"]:
+			# "Teller, come with me." (#383 playtest 6): led away from her post when
+			# it's scary (the classic move); an unmasked stranger gets an argument.
+			return {"do": "argue", "reply": "odd"} if threat == "low" else {"do": "follow", "reply": "scared"}
+		if verb == "go_to":
+			return {"do": "argue", "reply": "go_argue"}
+		if not verb in ["get_down", "hands_up"]:
 			return {"do": ""}
 		if threat == "low":
 			return {"do": "argue", "reply": "odd"}
@@ -1030,7 +1079,14 @@ func reflex(peer: int, text: String, target_path: NodePath, mode: int, aim_point
 	var people: Array = []
 	var t1 := Time.get_ticks_usec()
 	var target := _resolve(target_path)
-	if (target is Civilian or target is Teller) 			and TalkDirector._flat(target.global_position, sp.global_position) <= TalkDirector.DIRECT_RANGE + 1.0:
+	var named := _addressed(addressee_in(text), sp)
+	if named != null:
+		target = named  # "Teller, come with me": she's the one, whoever's under the crosshair
+		if mode == TalkNet.MODE_GROUP and not c.crowd and not c.robbery:
+			group = false
+	var near_enough: bool = target != null \
+			and TalkDirector._flat(target.global_position, sp.global_position) <= TalkDirector.DIRECT_RANGE + (6.0 if named != null else 1.0)
+	if (target is Civilian or target is Teller) and near_enough:
 		people.append(target)
 	if group:
 		for civ: Civilian in heist.get_civilians():
@@ -1119,11 +1175,13 @@ func verb(npc: Node3D, action: String, target: String, peer: int, held := false,
 		var k := npc as Teller
 		match action:
 			"get_down":
-				k.cower("down", HoldupLines.FLOOR_TIME.staff)
+				k.cower("down", HoldupLines.FLOOR_TIME.staff, peer)
 				return true
 			"hands_up":
-				k.cower("hands_up", HoldupLines.HANDS_UP_TIME.staff)
+				k.cower("hands_up", HoldupLines.HANDS_UP_TIME.staff, peer)
 				return true
+			"follow", "approach":
+				return k.lead(peer)
 			"argue", "refuse":
 				return true
 		return false

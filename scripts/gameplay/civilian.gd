@@ -843,6 +843,9 @@ func _flat_dist(p: Vector3) -> float:
 
 
 func _move_to(goal: Vector3, speed: float, delta: float) -> void:
+	if not goal.is_finite():
+		velocity = Vector3.ZERO  # never walk at INF/NaN (a missing aim point, #383 playtest 6)
+		return
 	_agent.target_position = goal
 	# Once we've stepped past a point, keep heading for the one after it until
 	# the agent catches up (else at the 0.1 m edge we'd flip back and forth).

@@ -48,7 +48,9 @@ func _ready() -> void:
 	process_physics_priority = 60  # after the civilians' own think
 	var net := _net()
 	if net != null:
-		net.line_received.connect(func(_u: int, path: NodePath, _v: String, _t: String, _a: String, _tg: String) -> void:
+		net.line_received.connect(func(_u: int, path: NodePath, _v: String, _t: String, a: String, _tg: String) -> void:
+			if a == "filler":
+				return  # a stopgap while the model thinks, not an answer
 			var who := TalkLog.npc_name(path)
 			_lines[who] = int(_lines.get(who, 0)) + 1)
 	if _scripted:

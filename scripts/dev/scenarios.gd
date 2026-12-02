@@ -1634,7 +1634,9 @@ static func _talk_lobby(r: ScenarioRunner) -> void:
 	var net: TalkNet = h.get_node("TalkNet")
 	var heard := {}  # npc name -> [texts]
 	var startled := {}  # npc name -> still owes a line after a mask reflex (#383 playtest 5)
-	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, _a: String, t: String) -> void:
+	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, a: String, t: String) -> void:
+		if a == "filler":
+			return  # a stopgap while the model thinks, not an answer
 		var who := TalkLog.npc_name(path)
 		if not heard.has(who):
 			heard[who] = []
@@ -1713,6 +1715,8 @@ static func _talk_orders(r: ScenarioRunner) -> void:
 	var net: TalkNet = h.get_node("TalkNet")
 	var got: Array = []  # [npc, action, order, text]
 	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, a: String, t: String) -> void:
+		if a == "filler":
+			return
 		got.append([TalkLog.npc_name(path), a, t, text])
 		r.note("[orders] client recv npc=%s action=%s order=%s line=\"%s\"" % [TalkLog.npc_name(path), a, t, text]))
 	var line_for := func(npc: String, from: int) -> Array:

@@ -481,6 +481,8 @@ func current_pose() -> String:
 func apply_state(s: Dictionary, delta: float) -> void:
 	_t += delta
 	var spd: float = s.get("speed", 0.0)
+	if not is_finite(spd):
+		spd = 0.0
 	var ref := RUN_REF if spd >= float(s.get("run_at", RUN_AT)) else WALK_REF
 	_gait_t += delta * clampf(spd / ref, 0.6, 2.2)
 	var st := s
@@ -508,6 +510,10 @@ func apply_state(s: Dictionary, delta: float) -> void:
 		_mask.visible = masked
 	if _pose == "none":
 		return
+	if not (is_finite(_t) and is_finite(_gait_t) and is_finite(_juice)):
+		_t = 0.0  # never let a bad sample animate the limbs with NaN (#383 playtest 6)
+		_gait_t = 0.0
+		_juice = 0.0
 	var t := _t
 	if _pose == "punch":
 		t = maxf(_punch_t, 0.0) + (0.0 if _punch_right else 10.0)
@@ -520,6 +526,12 @@ func apply_state(s: Dictionary, delta: float) -> void:
 	for n: String in PARTS:
 		var node: Node3D = _parts[n]
 		var g: Dictionary = tg[n]
+		if not (g.pos.is_finite() and g.rot.is_finite() and g.scale.is_finite()):
+			continue
+		if not (node.position.is_finite() and node.rotation.is_finite() and node.scale.is_finite()):
+			node.position = g.pos  # recover a part that went bad, rather than ease from NaN
+			node.rotation = g.rot
+			node.scale = g.scale
 		node.position = node.position.lerp(g.pos, k)
 		node.rotation = Vector3(lerp_angle(node.rotation.x, g.rot.x, k), lerp_angle(node.rotation.y, g.rot.y, k),
 			lerp_angle(node.rotation.z, g.rot.z, k))

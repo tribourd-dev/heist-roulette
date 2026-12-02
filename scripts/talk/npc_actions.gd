@@ -89,6 +89,8 @@ static func is_guard(npc: Node) -> bool:
 
 ## Host: `npc` turns to `point` for `seconds` (the acknowledgement glance).
 func glance(npc: Node3D, point: Vector3, seconds: float) -> void:
+	if not point.is_finite():
+		return
 	if is_civilian(npc) or is_guard(npc):
 		if npc.has_method("start_chat"):
 			npc.start_chat(point, seconds)
@@ -97,6 +99,8 @@ func glance(npc: Node3D, point: Vector3, seconds: float) -> void:
 
 
 func _turn_to(npc: Node3D, point: Vector3) -> void:
+	if not point.is_finite():
+		return
 	var d := point - npc.global_position
 	if Vector2(d.x, d.z).length() > 0.05:
 		npc.rotation.y = atan2(-d.x, -d.z)
@@ -189,7 +193,7 @@ func _face_point(npc: Node3D, point: Vector3) -> void:
 ## Walk a civilian somewhere (the teller and guards stay put: their own rules
 ## move them); it goes back to its post after RETURN_AFTER.
 func _walk(npc: Node3D, to: Vector3) -> void:
-	if not is_civilian(npc):
+	if not is_civilian(npc) or not to.is_finite():
 		return
 	var c := npc as Civilian
 	var key := str(c.name)

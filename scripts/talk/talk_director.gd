@@ -31,6 +31,18 @@ const CALL_SUSPICION := 1
 const SCARED_ONLY: Array[String] = ["get_down", "hands_up", "give", "panic", "hide"]
 ## step_aside is on the menu only when the speaker is this close (in their way).
 const ASIDE_RANGE := 2.0
+## A model turn still out after this long (s) gets a filler bark.
+const FILLER_AFTER := 2.5
+## Canned fillers per role (subtitles; the "Hm?" clip is the sound).
+const FILLERS := {
+	"teller": ["Oh! Um, one moment…", "Sorry, just a second…"],
+	"concierge": ["Hmm. One moment, please…", "Let me just… consider that."],
+	"janitor": ["Hang on…", "Hmph. Gimme a sec…"],
+	"customer": ["Uh… wait, what?", "Um…"],
+	"manager": ["Ahem. One moment…"],
+	"guard": ["Hold on…"],
+	"*": ["Um…", "Hm…"],
+}
 ## A model request waits at most this long (s) for a voice this PC is synthesising.
 const VOICE_WAIT := 1.5
 const PEER_GAP := 1.5
@@ -93,6 +105,9 @@ var _last_write := {}  # npc name -> time of its last memory
 ## GPU turn-taking with this PC's voices (HR_TALK_GPU_GATE=0 switches it off, to measure).
 static var gpu_gate := OS.get_environment("HR_TALK_GPU_GATE") != "0"
 var _retry_pump := false
+var _waiting_turn := {}  # the model turn in flight (for a filler)
+var _waiting_since := 0.0
+var _filler_sent := false
 var _voice_wait_from := -1.0
 
 
@@ -135,6 +150,35 @@ func _process(_delta: float) -> void:
 	if _retry_pump:
 		_retry_pump = false
 		_pump()
+	_maybe_filler()
+
+
+## A model turn still out after FILLER_AFTER s (#383 playtest 6: 4-10 s on a
+## busy GPU): the NPC says a canned filler so the player isn't left in silence.
+## The instant bark clip plays at once (no synthesis); the line is a subtitle
+## that the real answer replaces. Once per turn.
+func _maybe_filler() -> void:
+	if _waiting_turn.is_empty() or _filler_sent or not filler_due(now() - _waiting_since, brain is BrainLlama):
+		return
+	_filler_sent = true
+	var npc = _waiting_turn.get("primary")
+	if npc == null or not is_instance_valid(npc):
+		return
+	var role := NpcRoles.role_of(npc)
+	_ack(npc, int(_waiting_turn.get("peer", 0)), "hm")
+	_send(npc, filler_line(role, _utt), "filler", "")
+	TalkLog.out("filler npc=%s after %.1f s" % [npc.name, now() - _waiting_since])
+
+
+## Is a filler due after `waited` s? Only for the model (the scripted brain answers at once). Pure.
+static func filler_due(waited: float, llama: bool) -> bool:
+	return llama and waited >= FILLER_AFTER
+
+
+## A filler line for `role`, picked by `seed`. Pure.
+static func filler_line(role: String, seed: int) -> String:
+	var lines: Array = FILLERS.get(role, FILLERS["*"])
+	return lines[absi(seed) % lines.size()]
 
 
 ## Is a local-model request in flight? (NpcVoice holds new voice synthesis meanwhile: same GPU.)
@@ -361,6 +405,12 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 		_logged(n, mind_for(n).remember(NpcMind.CLAIM, text, about_of(text, peer), str(peer), t, not group and n != target))
 	var ranked := rank(listeners, text, sp.global_position, root)
 	var primary: Node3D = target if target != null else (ranked[0] if not ranked.is_empty() else null)
+	var role_named := SpokenOrders.addressee_in(text)  # "Teller, …" called out: she answers (playtest 6)
+	if target == null and role_named != "":
+		for n in ranked:
+			if NpcRoles.role_of(n) == role_named:
+				primary = n
+				break
 	if primary == null:
 		TalkLog.out("say root=%d nobody heard" % root)
 		return
@@ -498,6 +548,10 @@ func _pump() -> void:
 		_finish(job)
 		return
 	_busy = true
+	if job.kind == "turn":
+		_waiting_turn = job  # a filler bark if the model takes long (_process)
+		_waiting_since = now()
+		_filler_sent = false
 	var req := build_contradiction(job) if job.kind == "contradiction" else build_turn(job)
 	_req_id += 1
 	req["id"] = _req_id
@@ -543,6 +597,7 @@ func _on_answer(job: Dictionary, req: Dictionary, raw: String, ms: int, err: Str
 
 func _finish(job: Dictionary) -> void:
 	_busy = false
+	_waiting_turn = {}
 	if job.kind == "turn" and job.player:
 		_peer_busy[job.peer] = maxi(0, int(_peer_busy.get(job.peer, 0)) - 1)
 	_pump()

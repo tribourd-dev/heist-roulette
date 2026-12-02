@@ -49,6 +49,11 @@ var escorted_by := 0
 var cowering := ""
 ## Host: seconds until she stands up again.
 var cower_left := 0.0
+## Host (#383 playtest 6): the player she's cowering for. Grabbed or led by them
+## while she still complies, she doesn't hit the panic button: she's their
+## hostage already, not a teller taken by surprise.
+var complied_with := 0
+var _compliant := false  # host: this grab / escort began while she complied
 ## Vault opening progress, 0..1.
 var opening := 0.0
 ## Peer mid-grab (before GRAB_TIME), or 0, and their progress 0..1. For the HUD.
@@ -113,6 +118,7 @@ func _ready() -> void:
 func reset() -> void:
 	cowering = ""
 	cower_left = 0.0
+	complied_with = 0
 	position = _home
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -165,6 +171,7 @@ func hold_status(peer: int) -> Dictionary:
 func _start(peer: int, kind: String) -> void:
 	if kind != "grab" or get_interaction(interact_id, peer).is_empty():
 		return
+	_compliant = complies_with(cowering, complied_with, peer)  # before the grab ends the cowering
 	grabbing_by = peer
 	grab_progress = 0.0
 	_grab_t = 0.0
@@ -179,10 +186,12 @@ func escort_at_gunpoint(peer: int) -> void:
 	var p: Node3D = heist.get_player(peer)
 	if p == null or _flat_dist(p.global_position, global_position) > BREAK_RANGE - 0.5:
 		return  # too far to come along: no panic button for nothing
+	var compliant := complies_with(cowering, complied_with, peer)
 	_release()
+	_compliant = compliant
 	escorted_by = peer
 	_gunpoint = true
-	if not _alarm_tripped:
+	if not _alarm_tripped and not _compliant:
 		_alarm_tripped = true
 		heist.raise_alarm(alarm_text, escorted_by)
 		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
@@ -206,12 +215,41 @@ func _process(_delta: float) -> void:
 		npc_body.set_pose(pose_for(opening, held, npc_body.speed) if cowering == "" or held else ("cower" if cowering == "down" else "hands_up"))
 
 
-## Host (#383): down on the floor ("down") or hands up ("hands_up") for `seconds`.
-func cower(kind: String, seconds: float) -> void:
+## Host (#383): down on the floor ("down") or hands up ("hands_up") for
+## `seconds`, because of `peer` (0 for nobody in particular).
+func cower(kind: String, seconds: float, peer := 0) -> void:
 	if escorted_by != 0 or grabbing_by != 0:
 		return
 	cowering = kind
 	cower_left = maxf(cower_left, seconds)
+	if peer != 0:
+		complied_with = peer
+
+
+## Does a grab or lead by `peer` now find her complying (no panic button)? Pure.
+static func complies_with(cowering_now: String, complied: int, peer: int) -> bool:
+	return cowering_now != "" and complied != 0 and complied == peer
+
+
+## Host (#383 playtest 6): "Come with me." from `peer` she complies with: she
+## walks along like an escort (no pistol needed, no panic button). Returns
+## whether she came.
+func lead(peer: int) -> bool:
+	if escorted_by != 0 or grabbing_by != 0 or heist == null:
+		return false
+	var p: Node3D = heist.get_player(peer)
+	if p == null or _flat_dist(p.global_position, global_position) > BREAK_RANGE - 0.5:
+		return false
+	_compliant = complies_with(cowering, complied_with, peer)
+	cowering = ""
+	cower_left = 0.0
+	escorted_by = peer
+	_gunpoint = false
+	if not _alarm_tripped and not _compliant:
+		_alarm_tripped = true
+		heist.raise_alarm(alarm_text, escorted_by)
+		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
+	return true
 
 
 ## The body's pose for these synced states. Pure: while opening the vault or
@@ -252,7 +290,7 @@ func _step_grab(delta: float) -> void:
 	escorted_by = grabbing_by
 	grabbing_by = 0
 	grab_progress = 0.0
-	if not _alarm_tripped:
+	if not _alarm_tripped and not _compliant:
 		_alarm_tripped = true
 		heist.raise_alarm(alarm_text, escorted_by)
 		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
@@ -314,6 +352,7 @@ func _escort_busy(id: int) -> bool:
 
 
 func _release() -> void:
+	_compliant = false
 	escorted_by = 0
 	grabbing_by = 0
 	_gunpoint = false

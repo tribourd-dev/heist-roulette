@@ -664,7 +664,7 @@ func test_teller_argues_with_an_unmasked_stranger() -> void:
 func test_keyholder_reactions() -> void:
 	assert_eq(SpokenOrders.reflex_reaction("get_down", "keyholder", "medium", {}, {}).do, "get_down")
 	assert_eq(SpokenOrders.reflex_reaction("hands_up", "keyholder", "medium", {}, {}).do, "hands_up")
-	assert_eq(SpokenOrders.reflex_reaction("follow", "keyholder", "medium", {}, {}).do, "", "she stays at her post")
+	assert_eq(SpokenOrders.reflex_reaction("follow", "keyholder", "medium", {}, {}).do, "follow", "led away from her post when it is scary (playtest 6)")
 	assert_eq(SpokenOrders.reflex_reaction("get_down", "keyholder", "low", {}, {}).do, "argue")
 	assert_eq(SpokenOrders.reflex_reaction("get_down", "keyholder", "medium", {"restrained": true}, {}).do, "", "escorted")
 	assert_eq(SpokenOrders.robbery_reaction("keyholder", {}).do, "hands_up")
@@ -909,3 +909,176 @@ func test_hands_up_hostages_still_watch() -> void:
 	assert_true(civ in director.perceivers(), "hands up, still watching (a mask reflex mustn't blind them)")
 	civ.knock_out(20.0)
 	assert_false(civ in director.perceivers(), "out cold sees nothing")
+
+
+# --- Playtest 6 fixes -----------------------------------------------------------------------------
+
+func test_toon_speed_never_goes_nan() -> void:
+	var body := ToonNpc.for_role("civilian", "Probe", Color.WHITE)
+	add_child_autofree(body)
+	await wait_physics_frames(1)
+	body._last_p = Vector3.ZERO
+	body.global_position = Vector3(1.0e30, 0, 0)  # a teleport across the universe
+	body._process(1.0e-30)  # in a near-zero frame
+	assert_true(is_finite(body.speed), "speed stays finite")
+	assert_lte(body.speed, ToonNpc.MAX_SPEED)
+	body.speed = NAN
+	body._process(0.016)
+	assert_eq(body.speed, 0.0, "a NaN speed is dropped, not carried along by the lerp")
+
+
+func test_toon_parts_recover_from_nan() -> void:
+	var body := ToonNpc.for_role("civilian", "Probe2", Color.WHITE)
+	add_child_autofree(body)
+	await wait_physics_frames(1)
+	if not body.built:
+		pass_test("no toon model in this checkout")
+		return
+	body._gait_t = NAN
+	body.apply_state({"npc_pose": "", "speed": NAN}, 0.016)
+	for n: String in ToonBody.PARTS:
+		var part: Node3D = body._parts[n]
+		assert_true(part.position.is_finite() and part.rotation.is_finite() and part.scale.is_finite(), "%s stays finite" % n)
+
+
+func test_finite_watch_names_the_bad_node() -> void:
+	assert_true(FiniteWatch.finite(Transform3D()))
+	assert_false(FiniteWatch.finite(Transform3D(Basis(), Vector3(NAN, 0, 0))))
+	var root := Node3D.new()
+	add_child_autofree(root)
+	var parent := Node3D.new()
+	parent.name = "Parent"
+	root.add_child(parent)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Limb"
+	parent.add_child(mesh)
+	var w := FiniteWatch.install(self, root)
+	assert_eq(w.scan(root), 0)
+	parent.position = Vector3(INF, 0, 0)
+	assert_eq(w.scan(root), 1, "the visual under a bad parent is reported")
+	assert_string_contains(FiniteWatch.first_bad(mesh), "Parent")
+	assert_eq(w.scan(root), 0, "once per node")
+	w.queue_free()
+
+
+func test_movement_ignores_non_finite_targets() -> void:
+	await _setup()
+	civ.process_mode = Node.PROCESS_MODE_INHERIT
+	var at := civ.global_position
+	civ._move_to(Vector3.INF, 2.0, 0.016)
+	civ._move_to(Vector3(NAN, 0, 0), 2.0, 0.016)
+	assert_true(civ.global_position.is_finite())
+	assert_eq(civ.global_position, at, "no step at all")
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	director.actions._walk(civ, Vector3.INF)
+	director.actions.glance(civ, Vector3(NAN, 0, 0), 2.0)
+	assert_true(civ.rotation.is_finite())
+	assert_false(orders.verb(civ, "go_to", "nowhere", me.name.to_int(), false, Vector3.INF), "no place, no walk")
+
+
+func test_teller_who_complied_doesnt_hit_the_panic_button() -> void:
+	assert_true(Teller.complies_with("down", 7, 7))
+	assert_false(Teller.complies_with("", 7, 7), "not cowering any more")
+	assert_false(Teller.complies_with("down", 7, 8), "someone else grabbing her")
+	await _setup()
+	_unarmed()
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	net.say("Everybody on the ground!", NodePath(), TalkNet.MODE_GROUP)  # masked: she gets down
+	await wait_physics_frames(2)
+	assert_eq(t.cowering, "down")
+	assert_eq(t.complied_with, me.name.to_int())
+	t._start(me.name.to_int(), "grab")
+	for i in 60:
+		t._host_step(1.0 / 60.0)
+	assert_eq(t.escorted_by, me.name.to_int(), "grabbed and coming along")
+	assert_false(heist.is_alarm(), "no panic button: she's already their hostage")
+
+
+func test_a_surprised_teller_still_hits_the_panic_button() -> void:
+	await _setup()
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	t._start(me.name.to_int(), "grab")
+	for i in 60:
+		t._host_step(1.0 / 60.0)
+	assert_true(heist.is_alarm(), "the existing rule for a teller grabbed out of the blue")
+
+
+func test_teller_come_with_me_under_threat() -> void:
+	await _setup()
+	_unarmed()
+	var t := _teller()
+	me.global_position = t.global_position + Vector3(0, 0, 1.2)
+	await wait_physics_frames(2)
+	net.say("Everybody on the ground!", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	net.say("Tell her, come with me.", NodePath(), TalkNet.MODE_GROUP)  # whisper's mishear of "Teller, ..."
+	await wait_physics_frames(2)
+	assert_eq(orders.reflex_of(t), "follow", "the address finds her; the order leads her")
+	assert_eq(t.escorted_by, me.name.to_int())
+	assert_false(heist.is_alarm(), "she complied: no panic button")
+
+
+func test_teller_argues_come_with_me_from_a_stranger() -> void:
+	await _setup()
+	_unarmed()
+	heist.unmasked_ids = [me.name.to_int()]
+	var t := _teller()
+	await wait_physics_frames(2)
+	net.say("Teller, come with me.", NodePath(), TalkNet.MODE_GROUP)
+	await wait_physics_frames(2)
+	assert_eq(orders.reflex_of(t), "argue", "a refusal, not silence")
+	assert_eq(t.escorted_by, 0)
+
+
+func test_address_parsing() -> void:
+	assert_eq(SpokenOrders.addressee_in("Teller, come with me."), "teller")
+	assert_eq(SpokenOrders.addressee_in("Tell her, come with me."), "teller", "the STT mishear")
+	assert_eq(SpokenOrders.addressee_in("Janitor! Get down!"), "janitor")
+	assert_eq(SpokenOrders.addressee_in("Tell her to come here."), "", "an instruction about her, not an address")
+	assert_eq(SpokenOrders.addressee_in("Come with me, teller."), "", "only a leading name counts")
+	assert_eq(SpokenOrders.classify("Tell her, come with me.").id, "walk", "the order still parses")
+	assert_eq(SpokenOrders.reflex_reaction("follow", "keyholder", "medium", {}, {}).do, "follow")
+	assert_eq(SpokenOrders.reflex_reaction("follow", "keyholder", "low", {}, {}).do, "argue")
+
+
+func test_filler_for_a_slow_model() -> void:
+	assert_false(TalkDirector.filler_due(1.0, true))
+	assert_true(TalkDirector.filler_due(TalkDirector.FILLER_AFTER, true))
+	assert_false(TalkDirector.filler_due(10.0, false), "the scripted brain answers at once")
+	for role: String in ["teller", "concierge", "janitor", "customer", "unknown"]:
+		assert_ne(TalkDirector.filler_line(role, 3), "", role)
+	await _setup()
+	_unarmed()
+	var director: TalkDirector = heist.get_node("TalkDirector")
+	var slow := SlowBrain.new()
+	add_child_autofree(slow)
+	director.brain = slow
+	director.clock = 100.0
+	civ.global_position = Vector3(1.0, 0, -3)
+	await wait_physics_frames(2)
+	net.say("Lovely weather.", civ.get_path(), TalkNet.MODE_DIRECT)
+	await wait_physics_frames(2)
+	assert_true(lines.filter(func(l: Array) -> bool: return l[1] == "filler").is_empty(), "not yet")
+	director.clock = 100.0 + TalkDirector.FILLER_AFTER + 0.1
+	await wait_physics_frames(3)
+	var fillers := lines.filter(func(l: Array) -> bool: return l[1] == "filler")
+	assert_eq(fillers.size(), 1, "one filler while the model thinks")
+	director.clock = 120.0
+	await wait_physics_frames(3)
+	assert_eq(lines.filter(func(l: Array) -> bool: return l[1] == "filler").size(), 1, "once per turn")
+
+
+## A model that never answers (in the test's time).
+class SlowBrain extends BrainLlama:
+	func brain_name() -> String:
+		return "slow"
+
+	func is_ready() -> bool:
+		return true
+
+	func request(_req: Dictionary, _done: Callable) -> void:
+		pass
