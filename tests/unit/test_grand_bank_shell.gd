@@ -116,6 +116,32 @@ func test_shell_builds_within_the_stage_0_limits() -> void:
 	assert_eq(bodies.size(), 9, "one merged collider per storey, plus the stairs, the links and the outdoors")
 
 
+func test_stair_treads_meet_landings_and_flights_have_headroom() -> void:
+	var lvl := _build(0)
+	await wait_physics_frames(2)
+	var space := lvl.get_world_3d().direct_space_state
+	var checked := 0
+	for mesh: MeshInstance3D in lvl.find_children("*Treads", "MeshInstance3D", false, false):
+		# The first mesh is the stair body. The separate nosing mesh receives
+		# an auto-generated name because Arch.emit gives them the same prefix.
+		var id := String(mesh.name).trim_suffix("Treads")
+		var flight := lvl._nav.get_node(id) as StaticBody3D
+		var box := (flight.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		var xf := flight.global_transform
+		var top := xf * Vector3(0, box.size.y / 2.0, -box.size.z / 2.0)
+		var bottom := xf * Vector3(0, box.size.y / 2.0, box.size.z / 2.0 - 0.4)
+		var bounds := mesh.mesh.get_aabb()
+		assert_almost_eq(bounds.end.y, top.y, 0.002, "%s meets its upper landing" % id)
+		for sample in range(1, 20):
+			for lateral: float in [-0.32, 0.0, 0.32]:
+				var at := bottom.lerp(top, sample / 20.0) + xf.basis.x * lateral
+				var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.04, at + Vector3.UP * 1.65, 1, [flight.get_rid()])
+				ray.hit_from_inside = true
+				assert_true(space.intersect_ray(ray).is_empty(), "%s clear at %s" % [id, at])
+		checked += 1
+	assert_eq(checked, 28, "all built flights have stepped geometry")
+
+
 func test_a_guard_walks_through_every_door() -> void:
 	var lvl := _build(0)
 	await wait_physics_frames(30)

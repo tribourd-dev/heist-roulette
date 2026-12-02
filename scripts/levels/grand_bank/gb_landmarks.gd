@@ -21,6 +21,7 @@ const DARK := Color(0.10, 0.17, 0.17)
 ## The frieze's lettering: the pack's gold on its jade.
 const GOLD := Color("#ffdf94")
 const JADE := Color("#19463f")
+const WALNUT := Color("#563827")
 
 ## The bank's name on the frieze (the key the small bank's sign uses too, so it
 ## is translated already; shown in capitals).
@@ -64,7 +65,13 @@ const LIGHTS := [[Vector3(0, 4.5, -11), 7.5], [Vector3(-4, 2.8, -20.9), 3.6], [V
 const VESTIBULE_Z := -24.2
 
 
+const BILL_COUNTER := preload("res://assets/models/grand_bank/bill_counter.glb")
+const POST_PRESS := preload("res://assets/models/grand_bank/post_press.glb")
+const TUBE_DISPATCH := preload("res://assets/models/grand_bank/tube_dispatch.glb")
+
+
 static func build(lvl: Level) -> void:
+	_working_machines(lvl)
 	var quads := {}
 	_deco(lvl, quads)
 	_frieze(lvl)
@@ -93,6 +100,38 @@ static func build(lvl: Level) -> void:
 		light.omni_range = l[1]
 		light.set_meta("tour_light", true)
 		lvl.add_child(light, true)
+
+
+## The counter beside teller 02 is visible from the public side. The larger
+## machines have their own work surfaces against the back-room walls.
+static func _working_machines(lvl: Level) -> void:
+	_place_machine(lvl, BILL_COUNTER, "TellerBillCounter", Vector3(-1.15, 1.07, -20), 0.0)
+	var count := Vector3(24.4, Storey.y(-1), -39.43)
+	var mail := Vector3(-25.5, 0, -35.43)
+	for desk in [count, mail]:
+		lvl._box(lvl._nav, "WorkCabinet", desk + Vector3.UP * 0.44, Vector3(1.42, 0.88, 0.76), JADE)
+		lvl._visual_box(lvl, desk + Vector3.UP * 0.91, Vector3(1.46, 0.06, 0.79), WALNUT)
+		for y in [0.34, 0.69]:
+			lvl._visual_box(lvl, desk + Vector3(0, y, 0.385), Vector3(0.36, 0.035, 0.04), BRASS)
+	_place_machine(lvl, BILL_COUNTER, "BackOfficeBillCounter", count + Vector3.UP * 0.94, 0.33)
+	_place_machine(lvl, POST_PRESS, "MailDatePress", mail + Vector3.UP * 0.94, 0.16)
+	_place_machine(lvl, TUBE_DISPATCH, "TubeDispatch", Vector3(-25.5, Storey.y(1) + 0.92, -35.71), 0.0)
+
+
+static func _place_machine(lvl: Level, scene: PackedScene, id: String, at: Vector3, offset: float) -> void:
+	var machine := scene.instantiate() as Node3D
+	machine.name = id
+	machine.position = lvl._m(at)
+	# Animated mesh targets must remain available after district batching.
+	machine.set_meta("no_batch", true)
+	lvl.add_child(machine)
+	var player := machine.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	for clip in player.get_animation_list():
+		if clip != "RESET":
+			player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+			player.play(clip)
+			player.seek(offset, true)
+			break
 
 
 ## A Label3D sign (a translation key) at unmirrored `at`, facing the street (+z).
@@ -258,6 +297,40 @@ static func _trim(lvl: Level, areas: Dictionary, area: String) -> Dictionary:
 	return areas[area]
 
 
+## The curb and drainage seam distinguish the forecourt from the road.
+## The centre of the apron stays flush on the approach from the van.
+static func _forecourt(lvl: Level, areas: Dictionary) -> void:
+	var parts: Dictionary = _trim(lvl, areas, "forecourt").parts
+	var granite := Arch.part(lvl, parts, Arch.mat(Color("#ada595"), 0.9))
+	var drain := Arch.part(lvl, parts, Arch.mat(Color("#474c50"), 0.88))
+	for side in [-1.0, 1.0]:
+		for i in 8:
+			granite.box(Vector3(side * (4.75 + i * 1.42), 0.035, 7.89), Vector3(1.394, 0.07, 0.18))
+		drain.box(Vector3(side * 9.72, 0.008, 8.04), Vector3(11.25, 0.012, 0.08))
+		for x in [5.5, 13.4]:
+			drain.box(Vector3(side * x, 0.012, 8.08), Vector3(0.5, 0.012, 0.24))
+			for slot in 6:
+				granite.box(Vector3(side * x - 0.19 + slot * 0.076, 0.022, 8.08), Vector3(0.024, 0.016, 0.21))
+
+
+## Number plates and deposit slip trays sit on the counter between the gates.
+static func _teller_stations(lvl: Level, hall: Dictionary) -> void:
+	var brass: Arch.Buf = hall.brass
+	var wood := Arch.part(lvl, hall.parts, Arch.mat(WALNUT, 0.52))
+	var paper := Arch.part(lvl, hall.parts, Arch.mat(Color("#e8ddc6"), 0.88))
+	var cap := GrandBankRooms.COUNTER_H
+	wood.box(Vector3(0, cap + 0.035, -20), Vector3(19.65, 0.07, GBShell.COUNTER_T + 0.075))
+	for bay in 3:
+		var x := (bay - 1) * 5.2
+		wood.box(Vector3(x, cap + 0.2, -20.02), Vector3(0.43, 0.24, 0.115))
+		brass.box(Vector3(x, cap + 0.2, -19.955), Vector3(0.35, 0.175, 0.022))
+		var number := add_sign(lvl, "%02d" % (bay + 1), Vector3(x, cap + 0.2, -19.94), 0.0027, DARK)
+		number.outline_size = 0
+		wood.box(Vector3(x + 0.65, cap + 0.085, -19.99), Vector3(0.33, 0.03, 0.27))
+		paper.box(Vector3(x + 0.65, cap + 0.105, -19.99), Vector3(0.25, 0.015, 0.2))
+		brass.box(Vector3(x + 0.78, cap + 0.12, -19.99), Vector3(0.018, 0.018, 0.17))
+
+
 static func _deco(lvl: Level, quads: Dictionary) -> void:
 	var areas := {}
 	var portico := _trim(lvl, areas, "portico")
@@ -267,6 +340,7 @@ static func _deco(lvl: Level, quads: Dictionary) -> void:
 	var stone: Arch.Buf = portico.stone
 	plaque(lvl, quads, "rotunda_marble", Vector3(0, 0.041, -10), Vector2(23.6, 19.8), 0, true)
 	plaque(lvl, quads, "paving", Vector3(0, 0.025, 4.0), Vector2(31, 7.9), 0, true)
+	_forecourt(lvl, areas)
 	# The portico's bands above and below the frieze (FRIEZE_AT).
 	for y in [6.61, 8.09, 10.77]:
 		stone.box(Vector3(0, y, 3.54), Vector3(17.1, 0.16, 0.85))
@@ -294,15 +368,25 @@ static func _deco(lvl: Level, quads: Dictionary) -> void:
 	brass = hall.brass
 	jade = hall.jade
 	var lamp: Arch.Buf = hall.lamp
+	var hall_stone: Arch.Buf = hall.stone
+	# The teller wall gets a skirting and pilasters. The light bars sit in
+	# shallow brass housings instead of appearing painted onto the masonry.
+	hall_stone.box(Vector3(0, 0.13, -23.79), Vector3(18.16, 0.26, 0.14))
+	for x in [-11.35, -8.6, 8.6, 11.35]:
+		hall_stone.box(Vector3(x, 1.73, -23.81), Vector3(0.32, 3.45, 0.17))
+		jade.box(Vector3(x, 0.17, -23.72), Vector3(0.44, 0.34, 0.15))
+		brass.box(Vector3(x, 3.23, -23.72), Vector3(0.45, 0.08, 0.15))
 	for x in [-7.8, -5.2, -2.6, 0, 2.6, 5.2, 7.8]:
 		plaque(lvl, quads, "millwork", Vector3(x, 0.50, -19.738), Vector2(2.57, 0.88))
 	jade.box(Vector3(0, 0.93, -19.74), Vector3(19.65, 0.095, 0.055))
 	brass.box(Vector3(0, 0.98, -19.74), Vector3(19.65, 0.034, 0.06))
+	_teller_stations(lvl, hall)
 	plaque(lvl, quads, "clock", Vector3(0, 2.1, -23.83), Vector2(2.92, 2.92))
 	for side in [-1, 1]:
 		plaque(lvl, quads, "tellers", Vector3(side * 4.7, 2.12, -23.83), Vector2(4.5, 1.72))
 		for x in [1.64, 7.45, 8.0]:
-			lamp.box(Vector3(side * x, 2.05, -23.80), Vector3(0.095, 2.55, 0.10))
+			brass.box(Vector3(side * x, 2.05, -23.80), Vector3(0.14, 2.44, 0.09))
+			lamp.box(Vector3(side * x, 2.05, -23.744), Vector3(0.062, 2.28, 0.04))
 		for z in [-2.4, -10.8, -18.7]:
 			plaque(lvl, quads, "sun_grille", Vector3(side * 11.83, 1.82, z), Vector2(1.92, 2.95), -side * PI / 2)
 		for z in [-6.0, -16.0]:

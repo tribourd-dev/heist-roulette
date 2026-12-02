@@ -26,6 +26,11 @@ const FLIGHT_W := 1.75
 const C_SLAB := Level.C_CEILING
 const C_WALL := Level.C_WALL
 const C_RAIL := Level.C_STEEL
+const PUBLIC_STAIR := Color(0.68, 0.63, 0.54)
+const SERVICE_STAIR := Level.C_STEEL
+const STEP_RISE := 0.15
+const PUBLIC_TRIM := Color(0.45, 0.38, 0.29)
+const SERVICE_TRIM := Color(0.27, 0.30, 0.32)
 
 ## What build() made, for the stage 0 measurements: box counts by kind.
 static var counts := {}
@@ -248,6 +253,7 @@ static func cut_span(span: Vector2, gaps: Array[Vector2]) -> Array[Vector2]:
 
 static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 	var base := Storey.y(k)
+	var trim_color := PUBLIC_TRIM if k >= 0 else SERVICE_TRIM
 	for run in edge_runs(k):
 		var kind: String = run.kind
 		var thick: float = {"wall": T, "railing": RAIL_T, "parapet": PARAPET_T, "counter": COUNTER_T}[kind]
@@ -262,6 +268,10 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 		var gaps: Array[Vector2] = []
 		for d in doors:
 			gaps.append(d.span)
+		var parts := {}
+		var trim: Arch.Buf
+		if kind == "wall":
+			trim = Arch.part(lvl, parts, Arch.mat(trim_color, 0.78))
 		for p in cut_span(span, gaps):
 			if kind == "railing" and _bridge_rail(k, run):
 				# The bridge's sides: a balustrade to look at (a solid rail to collide with).
@@ -271,6 +281,12 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 				_balustrade(_bal_buf(lvl), a, e, base, height)
 			else:
 				_edge_box(lvl, body, run.along, run.line, p, base, height, thick, color)
+			if trim != null:
+				# Stop short of junctions so perpendicular or angled finishes
+				# don't overlap. Two profiles give each wall a visible footing.
+				var inset := Vector2(p.x + 0.035, p.y - 0.035)
+				_wall_profile(trim, run, inset, base + 0.11, 0.22, T + 0.088)
+				_wall_profile(trim, run, inset, base + 0.245, 0.05, T + 0.126)
 			counts[kind] += 1
 		for d in doors:
 			var opts: Dictionary = d.opts
@@ -282,9 +298,18 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 					_edge_box(lvl, body, run.along, run.line, d.span, base, sill, thick, C_WALL)
 				_edge_box(lvl, body, run.along, run.line, d.span, base + head, H - head, thick, C_WALL)
 				counts.lintel += 1
+				if sill == 0.0 and not opts.get("vent", false) and head <= H - 0.16 \
+						and d.span.x >= run.from + 0.13 and d.span.y <= run.to - 0.13:
+					# Casing sits on the wall around the opening. It leaves the
+					# door swing, threshold and whole clear span available.
+					for jamb in [Vector2(d.span.x - 0.105, d.span.x), Vector2(d.span.y, d.span.y + 0.105)]:
+						_wall_profile(trim, run, jamb, base + head / 2.0, head, T + 0.082)
+					_wall_profile(trim, run, d.span + Vector2(-0.105, 0.105), base + head + 0.06, 0.12, T + 0.082)
 			elif kind in ["railing", "parapet"] and opts.get("low_rail", false):
 				_edge_box(lvl, body, run.along, run.line, d.span, base, GrandBankRooms.LOW_RAIL_H, thick, C_RAIL)
 				counts.railing += 1
+		for mesh in Arch.emit(lvl, "WallJoinery", parts, false):
+			mesh.set_meta("storey", k)
 	# A stairwell's top storey: its up flight's well is open beside the landing.
 	for w: Dictionary in GrandBankRooms.STAIRWELLS:
 		if int(w.to_k) == k:
@@ -297,13 +322,34 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 			continue
 		var h: Rect2 = o[1]
 		var rail_h: float = GrandBankRooms.LOW_RAIL_H if o[3] else Level.EDGE_H
+		var parts := {}
+		var cap := Arch.part(lvl, parts, Arch.mat(trim_color, 0.58))
 		for side: String in String(o[2]).split("", false):
+			var along := "x" if side in ["n", "s"] else "z"
+			var span := Vector2(h.position.x, h.end.x) if along == "x" else Vector2(h.position.y, h.end.y)
+			var line: float
 			match side:
-				"n": _edge_box(lvl, body, "x", h.position.y, Vector2(h.position.x, h.end.x), base, rail_h, RAIL_T, C_RAIL)
-				"s": _edge_box(lvl, body, "x", h.end.y, Vector2(h.position.x, h.end.x), base, rail_h, RAIL_T, C_RAIL)
-				"w": _edge_box(lvl, body, "z", h.position.x, Vector2(h.position.y, h.end.y), base, rail_h, RAIL_T, C_RAIL)
-				"e": _edge_box(lvl, body, "z", h.end.x, Vector2(h.position.y, h.end.y), base, rail_h, RAIL_T, C_RAIL)
+				"n": line = h.position.y
+				"s": line = h.end.y
+				"w": line = h.position.x
+				"e": line = h.end.x
+			_edge_box(lvl, body, along, line, span, base, rail_h, RAIL_T, C_RAIL)
+			var edge := {"along": along, "line": line}
+			_wall_profile(cap, edge, span + Vector2(0.095, -0.095), base + rail_h - 0.028, 0.062, RAIL_T + 0.056)
 			counts.railing += 1
+		for mesh in Arch.emit(lvl, "LandingRailCap", parts, false):
+			mesh.set_meta("storey", k)
+
+
+static func _wall_profile(buf: Arch.Buf, run: Dictionary, span: Vector2, y: float, height: float, depth: float) -> void:
+	var length := span.y - span.x
+	if length <= 0.0:
+		return
+	var mid := (span.x + span.y) / 2.0
+	if run.along == "x":
+		buf.box(Vector3(mid, y, run.line), Vector3(length, height, depth))
+	else:
+		buf.box(Vector3(run.line, y, mid), Vector3(depth, height, length))
 
 
 ## A box along a grid line: `along` "x" = it runs along x on the line z = `line`.
@@ -436,8 +482,8 @@ static func _stairwell(lvl: Level, body: StaticBody3D, w: Dictionary) -> void:
 	for k in range(int(w.from_k), int(w.to_k)):
 		var y := Storey.y(k)
 		_k = k
-		_tag(lvl._add_stairs("Stair%sUp%d_E" % [w.id, k], Vector3(x_e, y, zl), Vector3(x_e, y + half, zh), FLIGHT_W))
-		_tag(lvl._add_stairs("Stair%sUp%d_W" % [w.id, k], Vector3(x_w, y + half, zh), Vector3(x_w, y + H, zl), FLIGHT_W))
+		add_stairs(lvl, "Stair%sUp%d_E" % [w.id, k], Vector3(x_e, y, zl), Vector3(x_e, y + half, zh), FLIGHT_W, SERVICE_STAIR)
+		add_stairs(lvl, "Stair%sUp%d_W" % [w.id, k], Vector3(x_w, y + half, zh), Vector3(x_w, y + H, zl), FLIGHT_W, SERVICE_STAIR)
 		var landing_d := zh - (r.position.y + T / 2.0)
 		add_box(lvl, body, Vector3(x_mid, y + half - 0.1, (zh + r.position.y + T / 2.0) / 2.0), Vector3(inner_w, 0.2, landing_d), C_SLAB, false)
 		counts.flight += 2
@@ -448,15 +494,69 @@ static func _stairwell(lvl: Level, body: StaticBody3D, w: Dictionary) -> void:
 
 static func _vault_stair(lvl: Level, _body: StaticBody3D) -> void:
 	_k = -2
-	_tag(lvl._add_stairs("VaultStair", GrandBankRooms.VAULT_STAIR_FOOT, GrandBankRooms.VAULT_STAIR_TOP, GrandBankRooms.VAULT_STAIR_W))
+	add_stairs(lvl, "VaultStair", GrandBankRooms.VAULT_STAIR_FOOT, GrandBankRooms.VAULT_STAIR_TOP, GrandBankRooms.VAULT_STAIR_W, SERVICE_STAIR)
 	counts.flight += 1
 
 
-## Tags a stair flight's mesh with the storey being built (_k).
-static func _tag(flight: StaticBody3D) -> void:
-	for c in flight.get_children():
-		if c is MeshInstance3D:
-			c.set_meta("storey", _k)
+## Keep the continuous walking surface for movement and navmesh. Centring each
+## tread on it limits visual foot penetration to half a riser. The half treads
+## at either end meet the landings at their exact height and stop at the edge.
+static func add_stairs(lvl: Level, id: String, low: Vector3, high: Vector3, width: float, color: Color, handrails := false) -> void:
+	lvl._add_stairs(id, low, high, width, false)
+	var parts := {}
+	var stone := Arch.part(lvl, parts, Arch.mat(color, 0.82))
+	var edge := Arch.part(lvl, parts, Arch.mat(color.darkened(0.27), 0.92))
+	var run := Vector3(high.x - low.x, 0, high.z - low.z)
+	var dir := run.normalized()
+	var side := dir.cross(Vector3.UP)
+	var across := side * width / 2.0
+	var steps := ceili((high.y - low.y) / STEP_RISE)
+	var depth := Vector3.DOWN * 0.26
+	var previous_y := low.y
+	for step in range(steps + 1):
+		var t := float(step) / steps
+		var t0 := maxf(0.0, (step - 0.5) / steps)
+		var t1 := minf(1.0, (step + 0.5) / steps)
+		var a := low + run * t0
+		var b := low + run * t1
+		a.y = lerpf(low.y, high.y, t)
+		b.y = a.y
+		var nose := a + dir * 0.026
+		edge.quad(a - across, a + across, nose + across, nose - across, Vector3.UP)
+		stone.quad(nose - across, nose + across, b + across, b - across, Vector3.UP)
+		var bottom_a := low.lerp(high, t0) + depth
+		var bottom_b := low.lerp(high, t1) + depth
+		for s: float in [-1.0, 1.0]:
+			var offset := across * s
+			stone.quad(a + offset, b + offset, bottom_b + offset, bottom_a + offset, side * s)
+		stone.quad(bottom_a - across, bottom_a + across, bottom_b + across, bottom_b - across, Vector3.DOWN)
+		var riser_foot := Vector3(a.x, previous_y, a.z) if step > 0 else bottom_a
+		stone.quad(a - across, a + across, riser_foot + across, riser_foot - across, -dir)
+		previous_y = a.y
+	stone.quad(high - across, high + across, high + depth + across, high + depth - across, dir)
+	for mesh in Arch.emit(lvl, id + "Treads", parts):  # i18n-ignore (node name)
+		mesh.set_meta("storey", _k)
+	if handrails:
+		_grand_stair_rails(lvl, low, high, across)
+
+
+static func _grand_stair_rails(lvl: Level, low: Vector3, high: Vector3, across: Vector3) -> void:
+	var parts := {}
+	var brass := Arch.part(lvl, parts, Arch.mat(GBLandmarks.BRASS, 0.42, 0.52))
+	var timber := Arch.part(lvl, parts, Arch.mat(GBLandmarks.WALNUT, 0.52))
+	var basis := Basis.looking_at((high - low).normalized(), Vector3.UP)
+	var rail_height := 0.85
+	for side: float in [-1.0, 1.0]:
+		var offset := across.normalized() * (across.length() - 0.045) * side
+		var start := low.lerp(high, 0.035) + offset
+		var end := low.lerp(high, 0.965) + offset
+		timber.box((start + end) / 2.0 + Vector3.UP * rail_height, Vector3(0.085, 0.075, start.distance_to(end)), basis)
+		for post in 10:
+			var foot := start.lerp(end, float(post) / 9.0)
+			brass.cylinder(foot - Vector3.UP * 0.08, 0.03, 0.029, rail_height + 0.075, 8)
+	for mesh in Arch.emit(lvl, "GrandStairHandrails", parts):
+		mesh.set_meta("storey", _k)
+		mesh.set_meta("no_batch", true)  # the handrails continue above the mezzanine
 
 
 ## The parts of `rects` whose cells are in grid `g` (the outline clips them), as

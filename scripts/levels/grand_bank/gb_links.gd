@@ -34,7 +34,8 @@ static func build(lvl: Level) -> void:
 	lvl._nav.add_child(body, true)
 	for s: Dictionary in GrandBankRooms.STAIRS:
 		GBShell._k = Storey.of(s.low.y)
-		GBShell._tag(lvl._add_stairs(s.id, s.low, s.high, s.w))
+		var color := GBShell.SERVICE_STAIR if s.low.y < 0.0 and s.id != "MarbleStair" else GBShell.PUBLIC_STAIR
+		GBShell.add_stairs(lvl, s.id, s.low, s.high, s.w, color, String(s.id).begins_with("GrandStair"))
 	for l: Dictionary in GrandBankRooms.LADDERS:
 		add_ladder(lvl, l)
 	_vents(lvl)
