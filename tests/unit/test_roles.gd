@@ -129,3 +129,12 @@ func test_bank_has_five_sabotage_tasks() -> void:
 
 func test_unknown_level_has_no_tasks() -> void:
 	assert_eq(SabotageTasks.for_level("moon_base").size(), 0)
+
+
+func test_a_forced_saboteur_ends_with_the_session() -> void:
+	# #406 review: the tutorial forces the saboteur (the host in part 2) and the
+	# roles node outlives a session, so every later game kept that saboteur.
+	var roles: Roles = autofree(Roles.new())
+	roles.forced_saboteur = 1
+	roles._clear()  # what Network.session_ended runs
+	assert_eq(roles.forced_saboteur, Roles.NOT_FORCED, "the next session deals its own saboteur")

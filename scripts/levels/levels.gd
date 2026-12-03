@@ -48,6 +48,19 @@ static func available() -> Array[String]:
 	return ORDER.filter(func(id: String) -> bool: return id in LAUNCH)
 
 
+## The level a new session should switch to, or "" to keep `current` (#406).
+## `--level` (`dev_level`) wins. Otherwise a normal session starts on a job
+## board target: the heist node outlives a session, so after the tutorial (the
+## training warehouse) a game would start there too, where the board is off.
+## The tutorial sets its own warehouse.
+static func session_level(current: String, dev_level: String, tutorial: bool) -> String:
+	if dev_level != "":
+		return dev_level
+	if not tutorial and current not in available():
+		return DEFAULT
+	return ""
+
+
 ## A new, unbuilt Level for `id` (the default level for an unknown id).
 static func create(id: String) -> Level:
 	if IN_CONSTRUCTION.has(id):

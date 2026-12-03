@@ -292,6 +292,9 @@ func current_saboteur() -> int:
 func _clear() -> void:
 	_deal = {}
 	_left.clear()
+	# This node outlives a session: a saboteur the tutorial forced (the host, in
+	# part 2) would be every later game's saboteur (#406).
+	forced_saboteur = NOT_FORCED
 
 
 ## The loaded level's objective ids, or [] (the whole pool).
