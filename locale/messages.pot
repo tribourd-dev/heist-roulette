@@ -3535,10 +3535,6 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
-#: scripts/levels/grand_bank/gb_dressing.gd
-msgid "LOANS"
-msgstr ""
-
 #: scripts/gameplay/game.gd
 msgid "LOCKED"
 msgstr ""
@@ -4935,10 +4931,6 @@ msgstr ""
 msgid "SABOTEUR WINS"
 msgstr ""
 
-#: scripts/levels/grand_bank/gb_dressing.gd
-msgid "SAFE DEPOSIT"
-msgstr ""
-
 #: scripts/levels/mansion_level.gd
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
@@ -4985,7 +4977,6 @@ msgstr ""
 msgid "STAFF LOCKERS"
 msgstr ""
 
-#: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/training_level.gd
 msgid "STAFF ONLY"
 msgstr ""

@@ -81,7 +81,7 @@ func build_look() -> void:
 	boxes("Drum", sides, Color(0.75, 0.9, 1.0, 0.25), true, 45.0)  # i18n-ignore (node names)
 	var cap := Arch.Buf.new(mirrored)
 	cap.cylinder(Vector3(0, 2.4, 0), RADIUS + 0.1, RADIUS + 0.1, 0.3, 16, true, true)
-	mesh_of("Canopy", cap, Color(0.55, 0.42, 0.2), false, 45.0)  # i18n-ignore (node names)
+	mesh_of("Canopy", cap, Color(0.16, 0.14, 0.12), false, 45.0)  # i18n-ignore (node names)
 	var wings := Node3D.new()
 	wings.name = "Wings"
 	add_child(wings)
@@ -102,6 +102,32 @@ func build_look() -> void:
 		cs.transform = Transform3D(b, b * Vector3(w / 2.0, 1.15, 0))
 		body.add_child(cs)
 	boxes("WingGlass", list, Color(0.7, 0.85, 0.95, 0.35), true, 45.0, wings)
+	_dress_brass(wings, w)
+
+
+## Stage 5 (#355): the brass that makes it read as a bank's revolving door: a
+## threshold ring, posts at the drum's openings and a banded canopy; on each
+## wing a top rail, a kick plate, an outer stile and a push bar (they turn with
+## it), round a brass centre post. Visual only: the rules and colliders above.
+func _dress_brass(wings: Node3D, w: float) -> void:
+	var brass := Arch.mat(Color(0.86, 0.66, 0.32), 0.3, 0.75)
+	var drum := Arch.Buf.new(mirrored)
+	drum.cylinder(Vector3(0, 0.0, 0), RADIUS + 0.08, RADIUS + 0.08, 0.025, 24, true)
+	drum.cylinder(Vector3(0, 2.37, 0), RADIUS + 0.13, RADIUS + 0.13, 0.1, 24, true, true)
+	for side: float in [1.0, -1.0]:
+		for deg: float in [48.0, 132.0]:
+			var th := deg_to_rad(deg) * side + (PI if side < 0.0 else 0.0)
+			drum.cylinder(Vector3(sin(th) * RADIUS, 0.0, cos(th) * RADIUS), 0.055, 0.055, 2.4, 8)
+	mesh_with("DrumBrass", drum, brass, 45.0)  # i18n-ignore (node names)
+	var leaf := Arch.Buf.new(mirrored)
+	leaf.cylinder(Vector3.ZERO, 0.09, 0.09, 2.4, 10)
+	for k in 4:
+		var b := Basis(Vector3.UP, k * PI / 2.0)
+		leaf.box(b * Vector3(w / 2.0, 2.23, 0), Vector3(w, 0.06, 0.08), b)
+		leaf.box(b * Vector3(w / 2.0, 0.12, 0), Vector3(w, 0.22, 0.08), b)
+		leaf.box(b * Vector3(w - 0.03, 1.15, 0), Vector3(0.06, 2.2, 0.08), b)
+		leaf.box(b * Vector3(w * 0.55, 1.05, 0), Vector3(w * 0.6, 0.045, 0.14), b)
+	mesh_with("WingBrass", leaf, brass, 45.0, wings)  # i18n-ignore (node names)
 
 
 # --- Pure rules (tested) ------------------------------------------------------------

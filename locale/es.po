@@ -2670,9 +2670,6 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
-msgid "LOANS"
-msgstr ""
-
 msgid "LOCKED"
 msgstr "CERRADA"
 
@@ -3720,9 +3717,6 @@ msgstr "SABOTEADOR"
 
 msgid "SABOTEUR WINS"
 msgstr "GANA EL SABOTEADOR"
-
-msgid "SAFE DEPOSIT"
-msgstr ""
 
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""

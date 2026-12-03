@@ -13,6 +13,11 @@ extends GBSetPiece
 ## Host-authoritative: `fallen` is synced; every peer drops its own copy (the
 ## platform and the look) from the moment it sees it, so the fall looks the
 ## same everywhere.
+##
+## Stage 5 (#355): the one chandelier in the atrium. It wears the texture
+## pack's look (three glowing tiers with brass bands and rods, and its warm
+## light), which used to hang, fixed, under the bridge (GBLandmarks); the light
+## rides the rig down and goes out when it lands.
 
 ## Where it hangs (unmirrored): its platform's top.
 const AT := Vector3(0, 6.3, -15.5)
@@ -28,6 +33,8 @@ const STUN_R := 2.2
 const STUN_TIME := 2.5
 const CRYSTALS := 4
 const CRYSTAL_VALUE := 750
+## The pack's three tiers under the platform: [height under its top, radius] (m).
+const TIERS := [[-1.45, 0.58], [-1.11, 1.0], [-0.73, 1.42]]
 
 # Synced
 var fallen := false
@@ -35,6 +42,7 @@ var fallen := false
 var crystals: Array = []
 var _rig: Node3D                 # the platform and the look, together
 var _platform: AnimatableBody3D
+var _light: OmniLight3D
 var _on_for := 0.0               # host: seconds with anyone on it
 var _first := 0                  # host: who got on first
 var _fall_t := -1.0              # every peer: seconds since it let go (-1: hanging)
@@ -56,6 +64,8 @@ func reset() -> void:
 	if _rig != null:
 		_rig.position = m(AT)
 		_rig.rotation = Vector3.ZERO
+	if _light != null:
+		_light.visible = true
 	for c in crystals:
 		c.position = _crystal_home(crystals.find(c))
 
@@ -76,17 +86,31 @@ func build_look() -> void:
 	cs.position = Vector3(0, -0.1, 0)
 	_platform.add_child(cs)
 	_rig.add_child(_platform)
+	# The pack's look (GBLandmarks' brass and lamp glow): a brass disc to land on,
+	# three glowing tiers under it, each with a brass band and twelve rods.
 	var brass := Arch.Buf.new(mirrored)
+	var lamp := Arch.Buf.new(mirrored)
 	brass.cylinder(Vector3(0, -0.2, 0), RADIUS, RADIUS, 0.2, 16, true, true)
-	brass.cylinder(Vector3(0, -0.9, 0), 0.35, RADIUS * 0.8, 0.7, 12, false, true)
-	mesh_of("Brass", brass, Color(0.78, 0.62, 0.3), false, 60.0, _rig)  # i18n-ignore (node names)
+	brass.cylinder(Vector3(0, -0.42, 0), 0.06, 0.06, 0.22, 8)
+	for tier: Array in TIERS:
+		var y: float = tier[0]
+		var r: float = tier[1]
+		lamp.cylinder(Vector3(0, y, 0), r * 0.83, r, 0.32, 12, true, true)
+		brass.cylinder(Vector3(0, y + 0.27, 0), r + 0.035, r + 0.035, 0.085, 12, true, true)
+		for i in 12:
+			var a := TAU * i / 12
+			brass.cylinder(Vector3(cos(a) * r * 0.94, y, sin(a) * r * 0.94), 0.03, 0.03, 0.35, 6)
+	mesh_with("Brass", brass, GBLandmarks.trim_brass(), 60.0, _rig)  # i18n-ignore (node names)
+	mesh_with("Glow", lamp, Arch.mat(Color("#ffdc95"), 0.35, 0.0, 1.25), 60.0, _rig)  # i18n-ignore (node names)
+	_light = OmniLight3D.new()
+	_light.name = "Light"
+	_light.position = Vector3(0, -1.0, 0)
+	_light.light_color = GBLandmarks.LIGHT
+	_light.light_energy = 1.65
+	_light.omni_range = 7.5  # short enough not to light the storey under the hall
+	_rig.add_child(_light)
 	# The chain stays up when it snaps (it isn't part of the rig that falls).
 	boxes("Chain", [[AT + Vector3(0, 3.6, 0), Vector3(0.08, 7.2, 0.08)]], Color(0.78, 0.62, 0.3), false, 60.0)  # i18n-ignore (node names)
-	var glass := Arch.Buf.new(mirrored)
-	for i in 16:
-		var a := TAU * i / 16.0
-		glass.box(Vector3(cos(a) * (RADIUS - 0.08), -0.55, sin(a) * (RADIUS - 0.08)), Vector3(0.07, 0.5, 0.07))
-	mesh_of("Drops", glass, Color(0.9, 0.95, 1.0, 0.6), true, 60.0, _rig)  # i18n-ignore (node names)
 	target_body("chandelier_leap", "ChandelierLeap", LEAP_AT, Vector3(3.0, 0.8, 0.4))
 
 
@@ -101,7 +125,7 @@ func add_crystals() -> void:
 
 func _crystal_home(i: int) -> Vector3:
 	var a := TAU * (i + 0.5) / CRYSTALS
-	return lvl._m(AT + Vector3(cos(a) * 0.7, -1.2, sin(a) * 0.7))
+	return lvl._m(AT + Vector3(cos(a) * 0.7, -1.75, sin(a) * 0.7))  # under the bottom tier
 
 
 # --- Pure (tested) ---------------------------------------------------------------------
@@ -180,6 +204,8 @@ func _step_fall(delta: float) -> void:
 		_crash()
 	if y <= FLOOR_Y and _platform != null:
 		_platform.collision_layer = 0  # lying in the hall: a wreck to step over, not a wall
+	if y <= FLOOR_Y and _light != null:
+		_light.visible = false  # the bulbs go with the crash
 
 
 func _crash() -> void:

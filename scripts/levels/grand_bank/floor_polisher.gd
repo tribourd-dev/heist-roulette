@@ -88,11 +88,23 @@ func build_look() -> void:
 	cs.position = Vector3(0, 0.35, 0)
 	machine.add_child(cs)
 	add_child(machine, true)
-	boxes("Body", [[Vector3(0, 0.25, 0), Vector3(0.7, 0.4, 0.7)], [Vector3(0, 0.7, 0.75), Vector3(0.08, 1.0, 0.08), Basis(Vector3.RIGHT, -0.45)],  # i18n-ignore (node names)
-		[Vector3(0, 1.12, 0.97), Vector3(0.6, 0.06, 0.06)]], Color(0.85, 0.45, 0.15), false, 30.0, machine)
+	# Stage 5 (#355): a round housing with a motor on top, a steel handle tube
+	# raked back with rubber grips and a coil of flex (was a box on a disc).
+	var shell := Arch.Buf.new(mirrored)
+	shell.cylinder(Vector3(0, 0.08, 0), 0.4, 0.37, 0.2, 16, true)
+	shell.cylinder(Vector3(0, 0.28, -0.05), 0.2, 0.17, 0.22, 12, true)
+	mesh_of("Body", shell, Color(0.8, 0.22, 0.14), false, 30.0, machine)  # i18n-ignore (node names)
+	var steel := Arch.Buf.new(mirrored)
+	steel.cylinder(Vector3(0, 0.5, -0.05), 0.1, 0.1, 0.04, 10, true)
+	steel.box(Vector3(0, 0.755, 0.39), Vector3(0.05, 1.0, 0.05), Basis(Vector3.RIGHT, 0.62))  # up and back, to the holder
+	steel.box(Vector3(0, 1.16, 0.68), Vector3(0.56, 0.04, 0.04))
+	mesh_with("Handle", steel, Arch.mat(Color(0.62, 0.64, 0.66), 0.35, 0.7), 30.0, machine)  # i18n-ignore (node names)
 	var b := Arch.Buf.new(mirrored)
 	b.cylinder(Vector3(0, 0.0, 0), 0.42, 0.42, 0.08, 12)
-	mesh_of("Pad", b, Color(0.2, 0.2, 0.22), false, 30.0, machine)  # i18n-ignore (node names)
+	for x: float in [-0.24, 0.24]:
+		b.box(Vector3(x, 1.16, 0.68), Vector3(0.12, 0.06, 0.06))
+	b.cylinder(Vector3(0, 0.56, 0.24), 0.1, 0.1, 0.07, 10, true, true)  # the flex, coiled on the handle
+	mesh_of("Pad", b, Color(0.12, 0.12, 0.13), false, 30.0, machine)  # i18n-ignore (node names)
 	var t := target_body("polisher", "PolisherHandle", Vector3.ZERO, Vector3(0.9, 1.2, 1.4))
 	remove_child(t)
 	machine.add_child(t)

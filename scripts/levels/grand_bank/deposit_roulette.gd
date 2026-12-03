@@ -75,27 +75,24 @@ func reset() -> void:
 func build_look() -> void:
 	opened.resize(BOXES)
 	rolls = roll_all(lvl.built_seed if lvl != null else 0)
-	var cab: Array = []
 	for z in BANK_Z:
-		var c := Vector3(BANK_X, B1 + CABINET.y / 2.0, z)
-		cab.append([c, CABINET])
 		var body := StaticBody3D.new()
 		body.name = "DepositCabinet"
-		body.position = m(c)
+		body.position = m(Vector3(BANK_X, B1 + CABINET.y / 2.0, z))
 		var cs := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
 		sh.size = CABINET
 		cs.shape = sh
 		body.add_child(cs)
 		add_child(body, true)
-	boxes("Cabinets", cab, Color(0.5, 0.47, 0.38), false, 30.0)  # i18n-ignore (node names)
+	_build_wall()
 	_fronts = MultiMeshInstance3D.new()
 	_fronts.name = "BoxFronts"
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	var bm := BoxMesh.new()
 	bm.size = Vector3(0.04, 0.42, 0.44)
-	bm.material = material(Color(0.78, 0.7, 0.45))
+	bm.material = Arch.mat(BRASS, 0.32, 0.75)  # polished: the forty that open
 	mm.mesh = bm
 	mm.instance_count = BOXES
 	_fronts.multimesh = mm
@@ -113,6 +110,78 @@ func build_look() -> void:
 		l.visible = false
 		_stars.append(l)
 	_draw_fronts()
+
+
+## The whole east wall as one bank of brass safe-deposit boxes (stage 5, #355):
+## a dark casing from the first bank to the last, the forty that open in its
+## middle rows (BoxFronts) and a hundred-odd that don't round them, each a brass
+## door with a keyhole and a number tab, under a brass cornice. The gaps between
+## the four banks are solid too (DepositFiller). Only the look: the forty, their
+## rolls and their targets are as stage 4 built them.
+const BRASS := Color(0.86, 0.66, 0.32)
+const WALL_TOP := 2.45
+const ROWS_ALL: Array[float] = [0.45, 0.95, 1.45, 1.95]
+const TOP_ROW := 2.29
+
+
+func _build_wall() -> void:
+	var z0: float = BANK_Z[0] - CABINET.z / 2.0
+	var z1: float = BANK_Z[BANKS - 1] + CABINET.z / 2.0
+	var casing := Arch.Buf.new(mirrored)
+	var depth := 27.85 - (FACE_X + 0.02)
+	casing.box(Vector3(FACE_X + 0.02 + depth / 2.0, B1 + WALL_TOP / 2.0, (z0 + z1) / 2.0), Vector3(depth, WALL_TOP, z1 - z0 + 0.2))
+	var trim := Arch.Buf.new(mirrored)
+	trim.box(Vector3(FACE_X - 0.02, B1 + WALL_TOP + 0.03, (z0 + z1) / 2.0), Vector3(0.12, 0.08, z1 - z0 + 0.3))
+	trim.box(Vector3(FACE_X - 0.01, B1 + 0.1, (z0 + z1) / 2.0), Vector3(0.08, 0.2, z1 - z0 + 0.25))
+	var doors := Arch.Buf.new(mirrored)
+	var marks := Arch.Buf.new(mirrored)
+	for i in BANKS - 1:  # the gaps between the banks: solid, and boxes too
+		var gz := (BANK_Z[i] + BANK_Z[i + 1]) / 2.0
+		var gap := BANK_Z[i + 1] - BANK_Z[i] - CABINET.z
+		var body := StaticBody3D.new()
+		body.name = "DepositFiller"
+		body.position = m(Vector3(BANK_X, B1 + CABINET.y / 2.0, gz))
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(CABINET.x, CABINET.y, gap)
+		cs.shape = sh
+		body.add_child(cs)
+		add_child(body, true)
+	for z in wall_columns():
+		var in_bank := false
+		for bz in BANK_Z:
+			if absf(z - bz) < CABINET.z / 2.0:
+				in_bank = true
+		var rows: Array[float] = ROWS_ALL
+		if in_bank:
+			rows = [ROWS_ALL[0], ROWS_ALL[3]]  # the middle two rows are the forty that open
+		for y in rows:
+			_door(doors, marks, z, y, 0.42)
+		_door(doors, marks, z, TOP_ROW, 0.2)
+	mesh_with("DepositCasing", casing, Arch.mat(Color(0.16, 0.12, 0.09), 0.55), 30.0)  # i18n-ignore (node names)
+	mesh_with("DepositTrim", trim, GBLandmarks.trim_brass(), 30.0)  # i18n-ignore (node names)
+	mesh_with("DepositDoors", doors, Arch.mat(Color(0.66, 0.5, 0.25), 0.5, 0.6), 30.0)  # i18n-ignore (node names)
+	mesh_with("DepositMarks", marks, Arch.mat(Color(0.1, 0.09, 0.08), 0.6), 30.0)  # i18n-ignore (node names)
+
+
+## The wall's columns of boxes (z, unmirrored): five per bank, three per gap. Pure.
+static func wall_columns() -> Array[float]:
+	var out: Array[float] = []
+	for i in BANKS:
+		for col in COLS:
+			out.append(BANK_Z[i] + (col - (COLS - 1) / 2.0) * COL_STEP)
+		if i < BANKS - 1:
+			var gz := (BANK_Z[i] + BANK_Z[i + 1]) / 2.0
+			for k in [-1, 0, 1]:
+				out.append(gz + k * COL_STEP)
+	return out
+
+
+## One box that doesn't open: a brass door, its keyhole and its number tab.
+func _door(doors: Arch.Buf, marks: Arch.Buf, z: float, y: float, h: float) -> void:
+	doors.box(Vector3(FACE_X, B1 + y, z), Vector3(0.03, h, 0.44))
+	marks.box(Vector3(FACE_X - 0.02, B1 + y - h * 0.1, z + 0.12), Vector3(0.01, 0.05, 0.03))
+	marks.box(Vector3(FACE_X - 0.02, B1 + y + h * 0.3, z - 0.08), Vector3(0.01, minf(0.05, h * 0.2), 0.14))
 
 
 ## The cash bags, locked inside their boxes until opened (built with the loot).

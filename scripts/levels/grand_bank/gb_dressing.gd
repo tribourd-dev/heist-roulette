@@ -202,9 +202,6 @@ const PROP_RANGE := 30.0
 ## Room plaques over the main doors: {text, k, x, z, out} (the door's centre and
 ## the side the plaque faces, unmirrored). Translated (Label3D keys).
 const SIGNS := [
-	{"text": "LOANS", "k": 0, "x": -12.0, "z": -16.0, "out": Vector3(1, 0, 0)},
-	{"text": "SAFE DEPOSIT", "k": 0, "x": 12.0, "z": -6.0, "out": Vector3(-1, 0, 0)},
-	{"text": "STAFF ONLY", "k": 0, "x": 12.0, "z": -16.0, "out": Vector3(-1, 0, 0)},
 	{"text": "MAIL ROOM", "k": 0, "x": -16.0, "z": -30.0, "out": Vector3(1, 0, 0)},
 	{"text": "CANTEEN", "k": 0, "x": -16.0, "z": -42.0, "out": Vector3(1, 0, 0)},
 	{"text": "CASH OFFICE", "k": 0, "x": 0.0, "z": -32.0, "out": Vector3(0, 0, -1)},
@@ -451,7 +448,7 @@ static func _furnish(lvl: GrandBankLevel) -> int:
 # --- Signs ---------------------------------------------------------------------------------------
 
 static func _signs(lvl: GrandBankLevel) -> int:
-	var parts := {}
+	var by_k := {}  # storey -> parts: a batch never spans storeys
 	var count := 0
 	for s: Dictionary in SIGNS:
 		var out: Vector3 = s.out
@@ -460,6 +457,7 @@ static func _signs(lvl: GrandBankLevel) -> int:
 		var district := _district(int(s.k), GrandBankRooms.room_at(int(s.k), at.x + out.x * 0.6, at.z + out.z * 0.6))
 		var band: Array = BANDS.get(district, BANDS.D5)
 		var b := Basis(Vector3.UP, atan2(out.x, out.z))
+		var parts: Dictionary = by_k.get_or_add(int(s.k), {})
 		Arch.part(lvl, parts, Arch.mat(band[0], 0.6)).box(at, Vector3(1.9, 0.32, 0.03), b)
 		Arch.part(lvl, parts, GBFurniture.material("brass")).box(at - out * 0.006, Vector3(1.98, 0.38, 0.02), b)
 		var label := GBLandmarks.add_sign(lvl, s.text, at + out * 0.025, 0.0042, Color(0.97, 0.95, 0.88))
@@ -475,6 +473,7 @@ static func _signs(lvl: GrandBankLevel) -> int:
 		var base := Storey.y(k)
 		var at := Vector3(float(bd.x), base + 1.75, -32.0 - 0.17)
 		var b := Basis(Vector3.UP, PI)  # faces the corridor (-z)
+		var parts: Dictionary = by_k.get_or_add(k, {})
 		Arch.part(lvl, parts, GBFurniture.material("dark")).box(at, Vector3(1.7, 1.1, 0.04), b)
 		Arch.part(lvl, parts, GBFurniture.material("brass")).box(at + Vector3(0, 0, 0.006), Vector3(1.78, 1.18, 0.02), b)
 		var lines: Array[String] = [I18n.t(YOU_ARE_HERE_TEXT)]
@@ -490,8 +489,9 @@ static func _signs(lvl: GrandBankLevel) -> int:
 		label.visibility_range_end = SIGN_RANGE
 		label.set_meta("storey", k)
 		count += 1
-	for mi in Arch.emit(lvl, "SignBoard", parts, false):  # i18n-ignore (node names)
-		mi.set_meta("storey", Arch._storey_of(mi.mesh.get_aabb()))
+	for k: int in by_k:
+		for mi in Arch.emit(lvl, "SignBoard", by_k[k], false):  # i18n-ignore (node names)
+			mi.set_meta("storey", k)
 	return count
 
 

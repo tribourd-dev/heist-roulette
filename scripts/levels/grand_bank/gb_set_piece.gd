@@ -97,9 +97,14 @@ func boxes(node_name: String, list: Array, color: Color, glass := false, range_m
 
 
 func mesh_of(node_name: String, b: Arch.Buf, color: Color, glass := false, range_m := 40.0, parent: Node3D = null) -> MeshInstance3D:
+	return mesh_with(node_name, b, material(color, glass), range_m, parent)
+
+
+## mesh_of() with a given material (the texture pack's brass, a metal from Arch.mat).
+func mesh_with(node_name: String, b: Arch.Buf, mat: Material, range_m := 40.0, parent: Node3D = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
-	mi.mesh = b.to_mesh(material(color, glass))
+	mi.mesh = b.to_mesh(mat)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = range_m
 	mi.set_meta("no_batch", true)

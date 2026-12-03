@@ -80,6 +80,24 @@ func build_look() -> void:
 		cs.position = m(c[0])
 		body.add_child(cs)
 	add_child(body)
+	# Stage 5 (#355): slats across the belt, hazard stripes on the rails, the
+	# end drums and a switch box with a lamp. Visual only.
+	var slats := Arch.Buf.new(mirrored)
+	var x := TO.x + 0.25
+	while x < FROM.x - 0.1:
+		slats.box(Vector3(x, 0.062, FROM.z), Vector3(0.05, 0.004, HALF_WIDTH * 2.0 - 0.06))
+		x += 0.5
+	for end: float in [FROM.x, TO.x]:
+		slats.box(Vector3(end, 0.07, FROM.z), Vector3(0.16, 0.14, HALF_WIDTH * 2.0 + 0.2))
+	mesh_of("BeltSlats", slats, Color(0.08, 0.08, 0.09), false, 30.0)  # i18n-ignore (node names)
+	var stripes := Arch.Buf.new(mirrored)
+	x = TO.x + 0.15
+	while x < FROM.x:
+		for side: float in [1.0, -1.0]:
+			stripes.box(Vector3(x, 0.165, FROM.z + side * (HALF_WIDTH + 0.05)), Vector3(0.2, 0.01, 0.085))
+		x += 0.4
+	stripes.box(SWITCH_AT + Vector3(0.06, 0.2, 0), Vector3(0.06, 0.06, 0.06))  # the switch's lamp
+	mesh_of("BeltStripes", stripes, Color(0.95, 0.75, 0.1), false, 30.0)  # i18n-ignore (node names)
 	target_body("conveyor_switch", "ConveyorSwitch", SWITCH_AT, Vector3(0.3, 0.45, 0.4))
 	label("ConveyorLabel", I18n.t("MAIL OUT →"), mid + Vector3(0, 1.0, 0), 22)
 
