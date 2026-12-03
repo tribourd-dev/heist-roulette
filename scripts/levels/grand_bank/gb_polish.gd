@@ -16,8 +16,8 @@ extends RefCounted
 ## - the **curved and angled walls** the same way (GBCurvedWalls, #431);
 ## - **corner clutter**: a solid piece in each free corner (a palm, a coat
 ##   stand, a water cooler, archive boxes, a tool chest...), each a box collider
-##   in a body per district and storey *outside* the navmesh region, so the
-##   navmesh's walkable shape doesn't change. Every corner piece keeps clear of
+##   in a body per district and storey under the navmesh region (#432: guards
+##   path round them, like stage 5's furniture; they used to brush them). Every corner piece keeps clear of
 ##   every door, way in, layer answer, patrol, person, stair and spawn
 ##   (clutter_rows() filters by the same rules test_grand_bank_dressing.gd
 ##   checks), and of every other visual already built there.
@@ -61,6 +61,11 @@ const WALL_EVERY := 3.2
 const WALL_END := 0.6
 ## Radiators along outer walls (m apart).
 const RADIATOR_EVERY := 4.5
+## A rect side shorter than this gets no corner pieces (#432): the navmesh keeps
+## an agent's radius (0.5 m) off a piece and off the far wall, so in a 2 m
+## alcove a 0.6 m palm left guards no way past, and a nook behind it that
+## players could reach and guards couldn't.
+const CORNER_MIN_SIDE := 3.0
 ## How far a corner piece stands off each wall (m).
 const CORNER_GAP := 0.08
 ## The clearances a solid keeps (test_grand_bank_dressing.gd's rules).
@@ -499,6 +504,8 @@ static func clutter_rows(runs: Array[Dictionary], taken: GBPolish.Taken) -> Arra
 			var b := _covering(by_side.get(c[2], []), c[3])
 			if a.is_empty() or b.is_empty():
 				continue
+			if minf(float(a.length), float(b.length)) < CORNER_MIN_SIDE:
+				continue  # #432: in a strip this narrow a piece the guards path round pinches it shut
 			var kinds: Array = MOODS[a.mood].corner
 			var kind: String = kinds[turn % kinds.size()]
 			turn += 1
@@ -695,7 +702,7 @@ static func seg_rect(a: Vector3, b: Vector3, r: Rect2) -> float:
 
 
 ## Places the corner pieces (visual into `areas`, a box collider each in a body
-## per district and storey, outside the navmesh region). Returns how many.
+## per district and storey, under the navmesh region, #432). Returns how many.
 static func _corners(lvl: GrandBankLevel, areas: Dictionary, rows: Array) -> int:
 	var bodies := {}
 	last_rows = rows
@@ -707,7 +714,7 @@ static func _corners(lvl: GrandBankLevel, areas: Dictionary, rows: Array) -> int
 			var body := StaticBody3D.new()
 			body.name = BODY + bkey.replace("-", "B")
 			body.set_meta("no_paint", true)
-			lvl.add_child(body, true)
+			lvl._nav.add_child(body, true)  # #432: navmesh source, so guards path round it (the furniture's rule)
 			bodies[bkey] = body
 		var box := clutter_box(row)
 		var cs := CollisionShape3D.new()
