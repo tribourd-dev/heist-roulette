@@ -158,7 +158,10 @@ static func _reach(lvl: GrandBankLevel) -> GBPolish.Taken:
 	for n in lvl.find_children("*", "Node3D", true, false):
 		if not n.has_meta("interact_id") and not n in lvl.bags:
 			continue
-		var p: Vector3 = inv * (n as Node3D).global_position
+		# A knock-over prop's item reports where the prop falls (#414: the item
+		# itself now stands at the prop's centre), so the islands stay put.
+		var at = n.call("reach_point") if n.has_method("reach_point") else (n as Node3D).global_position
+		var p: Vector3 = inv * (at as Vector3)
 		if lvl.mirrored:
 			p.x = -p.x
 		out.add(AABB(p - Vector3(0.6, 1.0, 0.6), Vector3(1.2, 2.0, 1.2)).grow(REACH))

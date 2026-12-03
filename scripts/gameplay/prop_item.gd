@@ -65,6 +65,17 @@ func topple(dir: Vector3, by := 0) -> void:
 	_settle_pending = true
 
 
+## Where the prop lies once it falls the level's way (world): what level
+## dressing keeps clear for reaching it (GBPolishRooms).
+func reach_point() -> Vector3:
+	if prop == null or not is_instance_valid(prop):
+		return global_position
+	var size: Vector3 = prop.get("size")
+	var yaw: float = prop.get("fall_yaw")
+	var dir := Vector3(sin(yaw), 0, cos(yaw))
+	return prop.global_position + dir * (size.x + size.y) / 2.0 + Vector3(0, -size.y / 2.0 + 0.25, 0)
+
+
 ## Away from where the prop stood: carried, in the air, or lying somewhere.
 func moved() -> bool:
 	return carried_by != 0 or flying or position.distance_squared_to(home) > 0.0001

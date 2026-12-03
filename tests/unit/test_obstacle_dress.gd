@@ -342,7 +342,10 @@ func test_a_knocked_prop_tips_its_model() -> void:
 	assert_not_null(mi)
 	var model: Node3D = mi.get_node("Model")
 	var before := model.global_transform
-	bin.knocked = true  # as synced from the host: every peer tips the mesh
+	# As synced from the host (#414): its item's body lies tipped over, and every
+	# peer draws the prop (mesh and model) as the item lies.
+	bin.item.tumble = Quaternion(Vector3.RIGHT, PI / 2.0)
+	bin.knocked = true
 	await wait_seconds(1.0)
 	assert_false(model.global_transform.is_equal_approx(before), "the bin model falls with the prop")
 
