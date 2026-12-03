@@ -90,6 +90,36 @@ func _dev_punch() -> void:
 			print("[punch] dev: punching %s" % best.name)
 			request_punch.rpc_id(1, best.global_position - me.global_position)
 		await get_tree().create_timer(COOLDOWN + 0.3).timeout
+	if Network.dev_carry and multiplayer.is_server():
+		await _dev_carry(me_id)
+
+
+## --dev-carry (#411, tools/session_check.sh D2): the host picks up the player it
+## knocked out, walks 4 m and throws them, through the host's own rules.
+func _dev_carry(me_id: int) -> void:
+	var limp: LimpBodies = heist.get_limp_bodies()
+	var me: Node3D = heist.get_player(me_id)
+	var body: LimpBody = null
+	for i in 20:
+		for b in limp.all():
+			if limp.character_for(b) != me:
+				body = b
+		if body != null and body.at_rest():
+			break
+		await get_tree().create_timer(0.2).timeout
+	if body == null or me == null:
+		print("[limp] dev: nobody to carry")
+		return
+	me.global_position = body.rest_point() + Vector3(0, 0.05, 1.0)
+	me.rotation = Vector3.ZERO
+	await get_tree().physics_frame
+	limp.pick_up(me_id, body)
+	print("[limp] dev: carrying %s: %s" % [limp.character_for(body).name, body.carried_by == me_id])
+	for i in 40:  # 4 m in 1.3 s
+		me.global_position += Vector3(0, 0, -0.1)
+		await get_tree().physics_frame
+	limp.throw(me_id)
+	print("[limp] dev: threw %s" % limp.character_for(body).name)
 
 
 func is_staggered(peer: int) -> bool:

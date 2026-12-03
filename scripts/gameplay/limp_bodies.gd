@@ -619,6 +619,10 @@ func _despawn(body_name: String) -> void:
 		return
 	var b := heist.level.get_node_or_null(body_name) as LimpBody
 	if b != null:
+		if Network.dev_log_positions:
+			var c := character_for(b)
+			var p := b.global_position
+			print("[limp] %s body last at (%.2f, %.2f, %.2f)" % [c.name if c != null else b.name, p.x, p.y, p.z])  # every peer: compare them
 		_free_body(b)
 
 

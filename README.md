@@ -127,6 +127,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--challenge=ID` | This week's challenges include ID (`Challenges.LIST`), e.g. `--dev-heist-run --challenge=ghost_run` prints `[challenges] completed ghost_run` (#277) |
 | `--dev-punch-after=SECONDS` | Once in a heist, mask up and punch the nearest player twice (headless punch check in `tools/session_check.sh` F, #332) |
 | `--dev-limp=N` | (host) Once the heist runs, knock out N NPCs (guards first, then civilians) so their limp bodies can be watched and measured (#409); with `--log`, every peer prints each body's place once a second (`[limp] …`) |
+| `--dev-carry` | (host, with `--dev-punch-after`) Then pick up the knocked-out player, walk 4 m and throw them (`tools/session_check.sh` D2, #411) |
 | `--dev-beats-host` | (host) For the `skill_beats` scenario played by a joined client (#279): once the heist runs, guards stand still and every free civilian is held by a stand-in (`tools/session_check.sh` E) |
 | `--talk-brain=auto\|scripted\|llama` | (host) Who decides what NPCs say when talked to (#383): `scripted` keyword rules, `llama` the local llama-server (`local_ai/`), `auto` (default) the local model when `local_ai/` is there and there's a display (headless runs ask for `llama` by name) |
 | `--talk-lobby` | (host) The bank lobby set up for talking (#383): implies `--one-more-thing`, a plain night, guards walking the back offices, cameras off, the teller facing the hall, the old witness meter never full |
