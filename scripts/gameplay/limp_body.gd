@@ -27,6 +27,9 @@ var _skin_priority := 0
 var _toon_xf := Transform3D.IDENTITY
 var _parts := {}  # ToonLimp state
 var _last_pos := Vector3.INF
+var _fall_vy := 0.0  # last frame's vertical speed: a landing squashes the toon
+## Falling faster than this (m/s) and stopping is a landing that squashes.
+const LAND_SQUASH_SPEED := 3.0
 
 
 func _init() -> void:
@@ -97,6 +100,10 @@ func _flop(delta: float) -> void:
 	var here := global_position
 	var vel := Vector3.ZERO if _last_pos == Vector3.INF or delta <= 0.0 else (here - _last_pos) / delta
 	_last_pos = here
+	# A hard landing (every peer, from its motion): the cartoon body squashes (#412).
+	if _fall_vy < -LAND_SQUASH_SPEED and vel.y > -0.5 and toon != null and is_instance_valid(toon) and toon.has_method("kick_juice"):
+		toon.kick_juice(clampf(-_fall_vy / 10.0, 0.2, 0.6))
+	_fall_vy = vel.y
 	if toon == null or not is_instance_valid(toon) or delta <= 0.0:
 		return
 	var rot := global_basis.get_rotation_quaternion()

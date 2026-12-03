@@ -567,9 +567,13 @@ func _dragger(c: Node3D) -> Node3D:
 
 
 ## Host: a body landed hard: a thud guards hear (walls muffle it).
-func _on_impact(speed: float, at: Vector3) -> void:
-	if speed >= THUD_SPEED and heist != null and heist.has_method("make_noise"):
+func _on_impact(speed: float, at: Vector3, b: LimpBody) -> void:
+	if speed < THUD_SPEED or heist == null:
+		return
+	if heist.has_method("make_noise"):
 		heist.make_noise(at, clampf(speed, THUD_MIN, THUD_MAX), false)
+	if heist.has_signal("heist_event") and is_instance_valid(b):
+		heist.heist_event.emit("limp_thud", {"body": str(b.name), "speed": snappedf(speed, 0.1)})  # Sfx: a thud there
 
 
 ## The point of segment a-b nearest `p`, on the flat (x, z).
@@ -604,7 +608,7 @@ func _spawn(character_path: NodePath, xf: Transform3D) -> void:
 	if "limp_body" in c:
 		c.set("limp_body", b)
 	if multiplayer.is_server():
-		b.impact.connect(_on_impact)
+		b.impact.connect(_on_impact.bind(b))
 		var sync := b.get_node_or_null("Sync") as MultiplayerSynchronizer
 		if sync != null and heist.has_method("built_peers"):
 			sync.public_visibility = false  # only peers that have this level (police's pattern)

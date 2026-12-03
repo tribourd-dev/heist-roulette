@@ -350,3 +350,36 @@ func test_a_body_never_bonks_itself() -> void:
 	var b := _limp().body_for(c)
 	b.thrown_by = _id()
 	assert_false(heist.thrown_hit(b, c.global_position + Vector3(0, 1, 1), c.global_position + Vector3(0, 1, -1)))
+
+
+# --- Feel (#412) ------------------------------------------------------------------------
+
+func test_a_hard_landing_thuds_once() -> void:
+	var g := _guard()
+	g.knock_out(45.0)
+	await wait_seconds(2.0)
+	var b := _limp().body_for(g)
+	var thuds: Array = []
+	heist.heist_event.connect(func(kind: String, d: Dictionary) -> void:
+		if kind == "limp_thud":
+			thuds.append(d))
+	b.push(Vector3.ZERO)  # awake again
+	b.global_position += Vector3(0, 2.0, 0)
+	await wait_seconds(1.5)
+	assert_eq(thuds.size(), 1, "one thud for one landing, not one per frame")
+	if thuds.size() == 1:
+		assert_eq(thuds[0].body, str(b.name))
+
+
+func test_a_body_hit_is_the_bonk_bark() -> void:
+	var g: Node3D = await _resting_guard()
+	var b := _limp().body_for(g)
+	var target: Node3D = heist.level.find_child("GuardVault", true, false)
+	target.global_position = Vector3(-2, 0, -6)
+	var seen: Array = []
+	heist.heist_event.connect(func(kind: String, d: Dictionary) -> void:
+		if kind == "guard_staggered":
+			seen.append(d.what))
+	b.thrown_by = _id()
+	heist.thrown_hit(b, Vector3(-2, 1, -3), Vector3(-2, 1, -7))
+	assert_eq(seen, ["body"], "the bonk (and its bark), as a body")
