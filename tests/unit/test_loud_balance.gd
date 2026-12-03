@@ -78,6 +78,19 @@ func _tick(seconds: float) -> void:
 
 # --- Chase speeds ---------------------------------------------------------------------
 
+func test_an_unreachable_goal_gets_a_reachable_stand_in() -> void:
+	# gb-grand's full test: a player on the roof sign's ledge made every chasing
+	# guard ask for an unreachable path every frame (an engine error each).
+	var path := PackedVector3Array([Vector3.ZERO, Vector3(5, 0, 0)])
+	var goal := Vector3(5, 11, 3)
+	var here := Vector3(1, 0, 1)
+	assert_eq(GuardScript.reach_proxy(path, false, Vector3(5, 0, 0), goal, here, true), Vector3(5, 0, 0), "the path's end, for a while")
+	assert_eq(GuardScript.reach_proxy(path, true, Vector3(5, 0, 0), goal, here, true), Vector3.INF, "reachable: the goal itself")
+	assert_eq(GuardScript.reach_proxy(path, false, Vector3(5, 0.4, 0), Vector3(5, 0, 0.3), here, true), Vector3.INF, "a few decimetres off counts as there")
+	assert_eq(GuardScript.reach_proxy(PackedVector3Array(), false, Vector3.ZERO, goal, here, true), here, "no way at all: stop asking, never the origin")
+	assert_eq(GuardScript.reach_proxy(PackedVector3Array(), false, Vector3.ZERO, goal, here, false), Vector3.INF, "a map still syncing: nothing")
+
+
 func test_chase_speeds_are_pinned() -> void:
 	assert_eq(GuardScript.CHASE_SPEED, 5.4, "a jog: 1.2x a walk")
 	assert_eq(GuardScript.HUNT_SPEED, 4.0, "the old chase speed, now only out of sight")

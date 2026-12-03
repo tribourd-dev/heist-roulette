@@ -43,9 +43,15 @@ func clerk_at_work() -> bool:
 		lvl = lvl.get_parent()
 	if lvl == null:
 		return true  # built outside a level
+	var nights = heist.get_nights() if heist.has_method("get_nights") else null
+	if nights != null and nights.is_on("fire_drill"):
+		return false  # she's out on the pavement with everyone else (QA 2)
 	for c in lvl.civilians:
 		if is_instance_valid(c) and str(c.name) == CLERK:
-			return not (c.is_out() or c.is_restrained() or c.is_released())
+			# Calm or just watching; not running to a guard, panicking, on the
+			# phone, restrained, out or gone (QA 2: a clerk reporting you still
+			# signed you in).
+			return c.cstate in [c.CState.IDLE, c.CState.WITNESS]
 	return false
 
 

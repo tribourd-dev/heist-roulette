@@ -92,10 +92,15 @@ func _try_close() -> void:
 	print("[night] audit over: the vault door shuts")
 
 
-func _send_back() -> void:
+## Host: the guard and the clerk get their own rounds back. `move`: and walk
+## back in a blink (the audit's over); never someone out, tied, held or with
+## their hands up, and never on Play again, whose resets already put everyone
+## home (QA, gb-grand: a tied clerk was snapped out of the vault; Play again
+## mid-audit started them mid-route).
+func _send_back(move := true) -> void:
 	var g := guard_named(GUARD)
 	if g != null and not _guard_route.is_empty():
-		if not g.is_out():
+		if move and not (g.is_out() or g.tied or g.surrendered):
 			g.position = _guard_was
 			g.net_position = _guard_was
 		restore(g, _guard_route)
@@ -103,7 +108,7 @@ func _send_back() -> void:
 		_guard_route = []
 	var c := civilian_named(CLERK)
 	if c != null and not _clerk_wander.is_empty():
-		if not c.is_out():
+		if move and not (c.is_out() or c.is_restrained() or c.is_released()):
 			c.position = _clerk_was
 		c.wander = _clerk_wander
 		_clerk_wander = []
@@ -112,7 +117,7 @@ func _send_back() -> void:
 func cleanup() -> void:
 	fire_at = -1.0
 	_closing = false
-	_send_back()
+	_send_back(false)
 
 
 func banner() -> String:

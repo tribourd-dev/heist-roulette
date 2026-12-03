@@ -107,6 +107,12 @@ func _use(target: String, peer: int) -> void:
 func _process(delta: float) -> void:
 	for i in _letters.size():
 		var l := _letters[i]
+		if l != null and _fall.has(i) and (i >= gone.size() or gone[i] == 0):
+			# Back up: reset() runs on the host only; a client sees `gone` cleared
+			# (QA, gb-grand: the letters stayed on the pavement on clients).
+			_fall.erase(i)
+			l.position = m(_home(i))
+			l.rotation = Vector3.ZERO
 		if l == null or i >= gone.size() or gone[i] == 0:
 			continue
 		var t := float(_fall.get(i, 0.0))

@@ -59,17 +59,25 @@ func reset() -> void:
 	fallen = false
 	_on_for = 0.0
 	_first = 0
-	_fall_t = -1.0
 	_landed = false
+	_hang_again()
+	for c in crystals:
+		c.position = _crystal_home(crystals.find(c))
+
+
+## Every peer: back up on its chain, lit and solid to land on. reset() runs on
+## the host only; a client does this when the synced `fallen` turns false
+## under a fallen rig (QA, gb-grand: the wreck stayed on the floor, no
+## collision, on clients after Play again).
+func _hang_again() -> void:
+	_fall_t = -1.0
 	if _rig != null:
 		_rig.position = m(AT)
 		_rig.rotation = Vector3.ZERO
 	if _light != null:
 		_light.visible = true
 	if _platform != null:
-		_platform.collision_layer = 1  # solid to land on again (QA, gb-grand: the wreck's 0 stayed)
-	for c in crystals:
-		c.position = _crystal_home(crystals.find(c))
+		_platform.collision_layer = 1
 
 
 func build_look() -> void:
@@ -170,6 +178,8 @@ func _use(_target: String, peer: int) -> void:
 # --- Host -------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if _fall_t >= 0.0 and not fallen and not multiplayer.is_server():
+		_hang_again()  # Play again on the host
 	if _fall_t >= 0.0 or fallen:
 		_step_fall(delta)
 	if not multiplayer.is_server() or heist == null or not heist.is_active() or fallen:

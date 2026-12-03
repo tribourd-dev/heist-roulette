@@ -271,9 +271,48 @@ func test_freezer_rules() -> void:
 	assert_false(WalkInFreezer.inside(Vector3(-20, 0, -42)), "the floor above")
 	assert_true(WalkInFreezer.rattles_loose(true, WalkInFreezer.ESCAPE_TIME), "nobody is shut in for good")
 	assert_false(WalkInFreezer.rattles_loose(false, 100.0), "a guard stays in")
+	assert_true(WalkInFreezer.in_doorway(WalkInFreezer.DOOR_AT + Vector3(0.5, 0, 0.3)), "in the leaf's swing")
+	assert_false(WalkInFreezer.in_doorway(Vector3(-20, -3.7, -42)), "deep inside: shut in, not crushed")
+
+
+func test_a_frozen_guard_comes_round_when_the_door_opens() -> void:
+	# QA 2 (gb-grand): latch and unlatch took a guard out for the rest of the heist.
+	var lvl := _level(0)
+	var fz := lvl.set_pieces.freezer
+	var g: Node3D = lvl.guards[0]
+	lvl.heist.state = lvl.heist.State.CASING
+	g.global_position = lvl.to_global(lvl._m(Vector3(-20, -3.7, -42)))
+	fz._use("freezer_latch", 1)
+	assert_true(fz.latched)
+	assert_gt(g.down_left, 1000.0, "out of the run while it's latched")
+	fz._use("freezer_latch", 1)
+	assert_false(fz.latched)
+	assert_almost_eq(g.down_left, WalkInFreezer.THAW_TIME, 0.001, "he comes round once it's open")
 
 
 # --- 12. The sign -------------------------------------------------------------------------------------
+
+func test_a_client_puts_the_letters_and_the_chandelier_back_from_the_synced_state() -> void:
+	# QA 2 (gb-grand): reset() runs on the host only; a client saw `gone` and
+	# `fallen` cleared but kept its own fallen letters and wreck.
+	var sp := _level(0).set_pieces
+	var s := sp.sign
+	s.gone[4] = 1
+	s._process(RoofSign.FALL_TIME + 0.1)
+	var down: Vector3 = s._letters[4].position
+	assert_lt(down.y, 1.0, "the letter fell")
+	s.gone[4] = 0  # what the host's Play again syncs
+	s._process(0.016)
+	assert_almost_eq(s._letters[4].position.y, s.m(s._home(4)).y, 0.01, "back up on the roof")
+	var ch := sp.chandelier
+	ch.fallen = true
+	for i in 120:
+		ch._step_fall(0.05)
+	ch.fallen = false
+	ch._hang_again()
+	assert_eq(ch._platform.collision_layer, 1)
+	assert_almost_eq(ch._rig.position.y, Chandelier.AT.y, 0.01)
+
 
 func test_sign_reads_what_is_left() -> void:
 	var g := PackedInt32Array()

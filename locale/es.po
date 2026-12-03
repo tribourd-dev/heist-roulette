@@ -4081,6 +4081,9 @@ msgstr ""
 msgid "Someone on the inside tipped off the police: they know where %s is!"
 msgstr ""
 
+msgid "Someone's in the doorway"
+msgstr ""
+
 msgid "Someone's on this handle: take the other one"
 msgstr ""
 

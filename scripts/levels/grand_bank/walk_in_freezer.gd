@@ -27,6 +27,13 @@ const THUMP_NOISE := 4.0
 const THUMP_EVERY := 4.0
 const ESCAPE_TIME := 45.0
 const OUT_COLD := 100000.0
+## A guard let out comes round this long after the door opens (s): he was out
+## of the run only while it stayed latched (QA, gb-grand: latch and unlatch
+## took him out for good).
+const THAW_TIME := 3.0
+## The doorway the leaf swings through (m either side of the gap's line): the
+## latch won't close on someone standing in it.
+const DOORWAY_DEPTH := 0.7
 
 # Synced
 var latched := false
@@ -119,6 +126,19 @@ func _unm(p: Vector3) -> Vector3:
 	return Vector3(-l.x, l.y, l.z) if mirrored else l
 
 
+## Is floor point `p` (unmirrored, level space) in the doorway, where the
+## leaf would close on it? Pure.
+static func in_doorway(p: Vector3) -> bool:
+	return absf(p.y - B1) < 1.8 and absf(p.x - DOOR_AT.x) <= DOOR_W / 2.0 + 0.3 and absf(p.z - DOOR_AT.z) <= DOORWAY_DEPTH
+
+
+func _doorway_blocked() -> bool:
+	for p in heist.get_players():
+		if in_doorway(_unm(p.global_position)):
+			return true
+	return false
+
+
 ## Every peer: is `peer`'s player shut in?
 func shut_in(peer: int) -> bool:
 	var p: Node3D = heist.get_player(peer) if heist != null else null
@@ -136,13 +156,18 @@ func _offer(target: String, peer: int) -> Dictionary:
 		return {}
 	if latched:
 		return {"prompt": "Unlatch the freezer", "time": OPEN_TIME}
+	if _doorway_blocked():
+		return {"prompt": "Someone's in the doorway", "time": 0.0, "info_only": true}
 	return {"prompt": "Shut and latch the freezer", "time": SHUT_TIME, "hint": "Whoever is inside stays inside"}
 
 
 func _use(_target: String, peer: int) -> void:
 	if latched:
 		latched = false
+		_thaw()
 		print("[setpiece] %d unlatched the freezer" % peer)
+		return
+	if _doorway_blocked():
 		return
 	latched = true
 	_latched_for = 0.0
@@ -177,7 +202,16 @@ func _physics_process(delta: float) -> void:
 			friend = true
 	if rattles_loose(friend, _latched_for):
 		latched = false
+		_thaw()
 		print("[setpiece] the freezer's latch rattled loose")
+
+
+## Host: the door's open again: whoever was shut in comes round, shivering.
+func _thaw() -> void:
+	for g in _frozen_guards:
+		if is_instance_valid(g) and g.down_left > THAW_TIME:
+			g.down_left = THAW_TIME
+	_frozen_guards.clear()
 
 
 # --- Every peer: the door swings, a frosty view ---------------------------------------------------

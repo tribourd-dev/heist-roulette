@@ -5414,6 +5414,10 @@ msgstr ""
 msgid "Someone on the inside tipped off the police: they know where %s is!"
 msgstr ""
 
+#: scripts/levels/grand_bank/walk_in_freezer.gd
+msgid "Someone's in the doorway"
+msgstr ""
+
 #: scripts/levels/grand_bank/vault_wheel.gd
 msgid "Someone's on this handle: take the other one"
 msgstr ""
