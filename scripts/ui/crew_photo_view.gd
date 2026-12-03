@@ -276,7 +276,8 @@ func _process(delta: float) -> void:
 			n.rotation.y += delta * 2.0
 			if n.position.y < 0.05:
 				n.position.y = 3.0
-	if _hold_left > 0.0 and not _card.get_global_rect().has_point(get_global_mouse_position()):
+	# Counts down wherever the mouse is: it sits mid-screen, over the card, after the heist.
+	if _hold_left > 0.0:
 		_hold_left -= delta
 		if _hold_left <= 0.0:
 			tuck()
