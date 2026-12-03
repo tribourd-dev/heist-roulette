@@ -678,7 +678,7 @@ func test_assistant_refusals_are_never_spoken() -> void:
 	assert_false(BrainLlama.is_refusal("I can't do that, I'm on my break!"), "in character")
 	var raw := "{\"primary\":{\"action\":\"tell\",\"line\":\"I'm sorry, but I can't help with that.\",\"suspicion\":0,\"target\":\"player:1\"},\"bystanders\":{}}"
 	var out = TalkDirector.parse_json(BrainLlama.scrub(raw, {"primary_role": "teller"}))
-	assert_eq(out.primary.line, BrainScripted.DEFAULT_LINES.teller, "the role's own line instead")
+	assert_eq(out.primary.line, BrainScripted.default_line("teller"), "the role's own line instead")
 	out = TalkDirector.parse_json(BrainLlama.scrub(raw, {"primary_role": "teller", "fixed": "get_down"}))
 	assert_eq(out.primary.line, SpokenOrders.reflex_line("get_down"), "a line that fits the reflex")
 	assert_eq(BrainLlama.scrub("{\"primary\":{\"line\":\"Hi!\"}}", {}), "{\"primary\":{\"line\":\"Hi!\"}}", "untouched")
@@ -1352,9 +1352,9 @@ func test_a_repeated_key_answer_falls_back_to_knowledge() -> void:
 		me.name.to_int(), "self", 1.0)
 	var req := {"primary_role": "teller", "allowed": ["speak"], "text": "Who has the key?", "peer": me.name.to_int(), "id": 4}
 	var out := director._fresh_line(t, {"line": "I can open it, but only with my key, and it takes a minute at the door."}, req, "Who has the key?")
-	assert_true(out in NpcRoles.KNOWLEDGE_LINES.teller, "a knowledge answer, not 'Next in the queue': %s" % out)
+	assert_true(out in NpcRoles.knowledge_lines("teller"), "a knowledge answer, not 'Next in the queue': %s" % out)
 	for role: String in ["teller", "concierge", "janitor", "customer", "guard", "manager"]:
-		assert_false(NpcRoles.KNOWLEDGE_LINES[role].is_empty(), role)
+		assert_false(NpcRoles.knowledge_lines(role).is_empty(), role)
 
 
 func test_lines_drifting_into_another_script_are_caught() -> void:

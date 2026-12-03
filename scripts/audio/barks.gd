@@ -8,9 +8,12 @@ extends Node
 ##   peer works them out itself. Staff/civilian lines come from the host's
 ##   heist events (sent to every peer); police megaphone lines from the timer.
 ## - Heard (and captioned) only within HEAR_RANGE of you, like voice chat.
-## - Audio: assets/audio/shared/bark_<speaker>_<situation>_<n>.ogg (n = line
-##   index, 1-based) when it exists, from a licensed TTS voice (owner's decision);
-##   until then the caption alone shows. Barks never say anything a player
+## - Audio: the speaker's recorded voice (TalkVoices, the 12 voices of
+##   docs/audio/npc-voice-script.md), assets/audio/shared/talk_<voice>_bark_<situation>_<n>.ogg
+##   (police: talk_<voice>_<situation>_<n>; n = line index, 1-based; TalkLines.bark_clip),
+##   else the older voiceless assets/audio/shared/bark_<speaker>_<situation>_<n>.ogg;
+##   until a clip exists the caption alone shows. The lines to record are in
+##   docs/audio/npc-voice-lines.csv. Barks never say anything a player
 ##   couldn't see or hear for themselves, and never mention roles.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -47,6 +50,7 @@ const LINES := {
 	"police": {
 		"megaphone": ["This is the police! Come out with your hands up!", "The building is surrounded!", "Nobody needs to get hurt!"],
 		"assault": ["Police! Get down!", "Hands where I can see them!", "Go, go, go!"],
+		"catch": ["Got one!", "Stay down!", "Nobody move! Especially you!"],
 	},
 }
 ## Caption speaker names (translated where shown).
@@ -114,6 +118,17 @@ static func audio_path(speaker: String, situation: String, index: int) -> String
 	return SOUND_DIR + "bark_%s_%s_%d.ogg" % [speaker.replace(" ", "_"), situation, index + 1]
 
 
+## The clip to play: the voice's recorded bark if it exists, else the older
+## per-speaker file, else "" (caption only).
+static func clip_for(voice: String, group: String, situation: String, index: int) -> String:
+	if voice != "":
+		var v := TalkLines.clip_path(TalkLines.bark_clip(voice, group, situation, index))
+		if ResourceLoader.exists(v):
+			return v
+	var f := audio_path(group, situation, index)
+	return f if ResourceLoader.exists(f) else ""
+
+
 # --- Host: events -> every peer ------------------------------------------------------
 
 func _on_heist_event(kind: String, data: Dictionary) -> void:
@@ -138,24 +153,37 @@ func _on_heist_event(kind: String, data: Dictionary) -> void:
 			speaker = str(keyholder.get("role_name")) if keyholder.get("role_name") else "staff"
 	if node:
 		pos = node.global_position + Vector3(0, 1.6, 0)
+	var group: String = b[0]
+	var situation: String = b[1]
 	if data.get("police", false):
-		speaker = "police"  # an officer's grab: same lines, his badge on the caption
-	var lines: Array = LINES[b[0]][b[1]]
-	bark.rpc(speaker, b[0], b[1], randi() % lines.size(), pos)
+		speaker = "police"  # an officer's grab: the police voice's own lines, his badge on the caption
+		if group == "guard":
+			group = "police"
+			situation = "catch"
+	var voice := "police" if group == "police" else _voice_of(node)
+	var lines: Array = LINES[group][situation]
+	bark.rpc(speaker, group, situation, randi() % lines.size(), pos, voice)
+
+
+## The recorded voice of an NPC that barks ("" for a player or nothing).
+func _voice_of(node: Node3D) -> String:
+	if node == null or not (node is Civilian or node is Teller or NpcActions.is_guard(node)):
+		return ""
+	return TalkVoices.for_node(node, int(_heist.get("layout_seed")))
 
 
 # --- Every peer ---------------------------------------------------------------------------
 
 @rpc("authority", "call_local", "reliable")
-func bark(speaker: String, group: String, situation: String, index: int, pos: Vector3) -> void:
+func bark(speaker: String, group: String, situation: String, index: int, pos: Vector3, voice := "") -> void:
 	var lines: Array = LINES.get(group, {}).get(situation, [])
 	if lines.is_empty():
 		return
 	index = clampi(index, 0, lines.size() - 1)
 	if pos != Vector3.INF and not _in_range(pos):
 		return
-	var f := audio_path(group, situation, index)
-	if ResourceLoader.exists(f):
+	var f := clip_for(voice, group, situation, index)
+	if f != "":
 		var p := AudioStreamPlayer3D.new()
 		p.bus = "World"
 		p.max_distance = HEAR_RANGE
@@ -190,8 +218,8 @@ func _process(_delta: float) -> void:
 		if situation != "":
 			var lines: Array = LINES.guard[situation]
 			bark("guard", "guard", situation, (g.get_instance_id() + Time.get_ticks_msec() / 1000) % lines.size(),
-				g.global_position + Vector3(0, 1.6, 0))
+				g.global_position + Vector3(0, 1.6, 0), TalkVoices.for_node(g, int(_heist.get("layout_seed"))))
 	if not _megaphone_done and _heist.state == HeistScript.State.ALARM and _heist.time_left < MEGAPHONE_AT:
 		_megaphone_done = true
-		bark("police", "police", "megaphone", 0, Vector3.INF)
+		bark("police", "police", "megaphone", 0, Vector3.INF, "police")
 

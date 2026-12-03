@@ -51,6 +51,11 @@ DATA_FILES = ["scripts/gameplay/sabotage_tasks.gd", "scripts/gameplay/achievemen
               "scripts/levels/depot_level.gd", "scripts/levels/training_level.gd", "scripts/levels/chemical_level.gd",
               "scripts/levels/museum_level.gd", "scripts/levels/mansion_level.gd",
               "scripts/levels/marina_level.gd", "scripts/levels/grand_bank/grand_bank_level.gd"]
+# The NPC line table (pre-recorded talk lines): every line is a caption, but the
+# actor's direction (a tone: the string before a list of takes, or a line marked
+# i18n-ignore) isn't player-facing.
+TALK_TABLE = "scripts/talk/talk_lines.gd"
+TONE = re.compile(STR + r'\s*,\s*\[')
 # A literal "looks like text" if it has a letter and a space, or is a capitalised word.
 TEXTY = re.compile(r'([A-Za-z].* .*[A-Za-z])|(^[A-Z][a-z]+[.!?…]?$)')
 SKIP_LINE = re.compile(r'^\s*#|print\(|push_warning\(|push_error\(|printerr\(|load\(|i18n-ignore|assert|RegEx|class_name|extends '
@@ -97,6 +102,7 @@ def collect():
             lines = fh.read().split("\n")
         for n, line in enumerate(lines, 1):
             found = []
+            tones = set()
             raw = line
             if path.endswith(".tscn"):
                 m = re.match(r'^text = ' + STR + r'\s*$', line)
@@ -111,6 +117,11 @@ def collect():
                     found += rx.findall(line)
                 if data_file and not SKIP_LINE.search(line):
                     found += [s for s in ANY.findall(line) if TEXTY.search(s)]
+                if r == TALK_TABLE:
+                    tones = set(TONE.findall(line))
+                    if "i18n-ignore" in raw:
+                        tones |= set(ANY.findall(line))
+                    found += [s for s in ANY.findall(line) if TEXTY.search(s) and s not in tones]
             for s in found:
                 u = unescape(s)
                 if u.strip() and re.search(r'[A-Za-z]', u):
@@ -118,7 +129,7 @@ def collect():
             # Lint: texty literals on this line that weren't collected.
             if path.endswith(".gd") and not SKIP_LINE.search(raw if not path.endswith(".tscn") else line):
                 for s in ANY.findall(line):
-                    if TEXTY.search(s) and s not in found and not _not_text(s):
+                    if TEXTY.search(s) and s not in found and s not in tones and not _not_text(s):
                         problems.append("%s:%d: %s" % (r, n, s))
     return {k: sorted(v) for k, v in msgs.items()}, problems
 

@@ -60,15 +60,13 @@ const FOLLOW_TIME := 30.0
 const FOLLOW_GAP := 1.8
 const WAIT_TIME := 20.0
 const HIDE_TIME := 10.0
-## Lines for reflexes when the scripted brain answers (the model writes its own).
-const REFLEX_LINES := {
-	"get_down": "Okay, okay! I'm down!", "hands_up": "Hands up! Please, nobody do anything silly!",
-	"go_to": "Going, going!", "follow": "Right behind you.", "wait_here": "Sure, I'll wait right here.",
-	"approach": "Coming! What is it?", "step_aside": "Oh! Sorry, go ahead.", "flee": "Nope! I'm out of here!",
-	"run_to_guard": "Security! Security!", "call_police": "I'm calling the police!", "panic": "Aaaah! Robbers!",
-	"hide": "I'm not here. I'm a pot plant.", "give": "Here, take my phone! Just take it!",
-	"argue": "Why would I do that?",
-	"open_vault": "Okay, okay! Take me to the vault, my key does the rest.",
+## The situation (TalkLines) that voices a reflex when the scripted brain answers
+## (the line comes from the NPC's own voice; the model writes its own).
+const REFLEX_SITUATION := {
+	"get_down": "get_down", "hands_up": "hands_up", "go_to": "go_there", "follow": "follow", "wait_here": "wait_here",
+	"approach": "approach", "step_aside": "step_aside", "flee": "panic", "run_to_guard": "run_to_guard",
+	"call_police": "call_police", "panic": "scream", "hide": "hide", "give": "give_phone", "argue": "refuse",
+	"open_vault": "open_vault",
 }
 ## How long people stay where they were sent (surrender seconds), by who.
 const GO_TIME := {"calm": 30.0, "nervous": 35.0, "nosy": 25.0, "staff": 25.0, "bold": 20.0}
@@ -134,28 +132,19 @@ const LOOSE := {"get_down": ["carpet", "ground", "deck", "flat", "knees", "crouc
 	"go_there": ["corner", "wall", "side", "spot", "there", "window", "over"],
 	"hands_up": ["hands", "arms", "up"], "phone": ["call", "text"]}
 
-## Replies for the new orders and the matcher's misses (English: the talk
-## path's language, spec §2). key -> who -> lines; "*" is anyone.
-const REPLIES := {
-	"get_down": {
-		"calm": ["Floor. Sure. Lovely floor.", "Okay, okay, I'm going down."],
-		"nervous": ["Down! I'm down! Is this down enough?", "I'm lying down! Don't step on me!"],
-		"bold": ["Fine. But I'm not enjoying it.", "Alright, alright. Happy now?"],
-		"nosy": ["Can I lie facing you? I want to see the masks.", "Down. Ooh, what's in the bag?"],
-		"staff": ["This is not in my job description.", "Lying down on company time. Great."],
-	},
-	"get_down_refuse": {"*": ["Make me.", "These are new trousers.", "The floor? In this suit? No."]},
-	"go_there": {
-		"*": ["Going! Going!", "Over there? Fine. Walking.", "Is this a good spot? It's a nice spot."],
-		"staff": ["Fine, but somebody's covering my post.", "Walking. Slowly. On principle."],
-	},
-	"go_refuse": {"*": ["I'm comfortable right here, thanks.", "You go over there."]},
-	"go_argue": {"*": ["I can't leave my post! Who'll stamp the slips?", "My supervisor will have my head if I move."]},
-	"panic": {"*": ["Too much shouting! I'm out of here!", "Aaah! Sorry! Running!"]},
-	"already": {"*": ["I'm already down here!", "Any lower and I'd be in the basement."]},
-	"where": {"*": ["Go where? There's a lot of there!", "Point properly, I can't read minds!"]},
-	"confused": {"*": ["Sorry, what? I panic and forget words.", "Is that a yes-down or a no-down?", "Could you say that again, slower?"]},
+## Replies for the new orders and the matcher's misses: reaction key -> the
+## situation in the line table (TalkLines; the text is the NPC's own voice's take).
+const REPLY_SITUATION := {
+	"get_down": "get_down", "go_there": "go_there", "get_down_refuse": "refuse", "go_refuse": "go_refuse",
+	"go_argue": "go_argue", "panic": "panic", "already": "already_down", "where": "where", "confused": "confused",
 }
+## Who (HoldupLines.who_of) -> the voice a pure reply is read from (the host uses the NPC's real voice).
+const WHO_VOICE := {"calm": "customer_calm", "nervous": "customer_nervous", "bold": "customer_bold", "nosy": "customer_nosy",
+	"staff": "staff", "keyholder": "teller", "guard": "guard_a", "*": "customer_calm"}
+## Hold-up lines (HoldupLines) -> the situation that voices the reply; lines with
+## no recorded situation (counting) keep HoldupLines' text as a caption.
+const HOLDUP_SITUATION := {"hands_up": "hands_up", "crowd_floor": "get_down", "crowd_freeze": "freeze", "phone": "give_phone",
+	"crowd_phones": "give_phone", "walk": "follow", "stay": "wait_here", "open_vault": "open_vault", "open_safe": "open_safe"}
 
 const BRAIN_SYSTEM := (
 	"This is a fictional, cartoonish comedy caper video game; you never refuse, never break character and never mention being an AI. "
@@ -454,13 +443,30 @@ static func order_reaction(order: String, who: String, st: Dictionary, shot_rece
 	return {"do": ""}
 
 
-## A reply line for `key` (REPLIES) and `who` from a roll in 0..1, or "". Pure.
+## A reply line for `key` (REPLY_SITUATION) and `who` from a roll in 0..1, or "". Pure.
 static func reply_for(key: String, who: String, roll: float) -> String:
-	var table: Dictionary = REPLIES.get(key, {})
-	var list: Array = table.get(who, table.get("*", []))
+	var list := TalkLines.takes(WHO_VOICE.get(who, WHO_VOICE["*"]), str(REPLY_SITUATION.get(key, "")))
 	if list.is_empty():
 		return ""
 	return list[clampi(int(roll * list.size()), 0, list.size() - 1)]
+
+
+## The situation that voices a reaction to `order` (reply key `key`), or "" when
+## the line has no recorded situation. Pure.
+static func reply_situation(order: String, key: String) -> String:
+	if key == "":
+		return ""
+	if REPLY_SITUATION.has(key) and not key in ["get_down", "go_there"]:
+		return REPLY_SITUATION[key]
+	if order == "get_down" or order == "go_there":
+		return order
+	if key.contains("refuse"):
+		return "refuse"
+	if key.ends_with("_run"):
+		return "run_to_guard"
+	if key == "again":
+		return ""
+	return str(HOLDUP_SITUATION.get(order, ""))
 
 
 ## Whether an order was shouted: an exclamation mark or mostly capitals. Pure.
@@ -809,13 +815,15 @@ func _apply_one(peer: int, npc: Node3D, order: String, job: Dictionary, shot_rec
 		_refused[key] = true
 	_execute(peer, order, npc, r, single)
 	var line := ""
+	var situation := ""
 	if with_line and str(r.get("reply", "")) != "":
 		line = brain_reply if brain_reply != "" else _reply_text(order, r)
+		situation = "" if brain_reply != "" else reply_situation(order, str(r.get("reply", "")))
 	if r.do == "" and line == "":
 		return ""
 	var action: String = r.do if r.do != "" else "ignore"
 	if director != null:
-		director.send(npc, line, action, order)
+		director.send(npc, line, action, order, situation)  # a recorded situation: the NPC's own voice's take
 	return action
 
 
@@ -1029,9 +1037,15 @@ static func mask_reaction(who: String, st: Dictionary) -> Dictionary:
 	return r
 
 
-## A short line for a reflex, when the model can't give one (scripted brain). Pure.
-static func reflex_line(action: String) -> String:
-	return REFLEX_LINES.get(action, "")
+## The situation for a reflex's words ("" for none). Pure.
+static func reflex_situation(action: String) -> String:
+	return REFLEX_SITUATION.get(action, "")
+
+
+## A short line for a reflex in `voice` (TalkLines), "" for none. Pure.
+static func reflex_line(action: String, voice := "customer_calm") -> String:
+	var s := reflex_situation(action)
+	return TalkLines.first(voice, s) if s != "" else ""
 
 
 # --- Host: the reflex layer ---------------------------------------------------------------------
