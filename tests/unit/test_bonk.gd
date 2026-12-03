@@ -181,7 +181,7 @@ func test_the_nearer_person_is_hit_not_both() -> void:
 func test_a_flying_bag_bonks_for_real_and_drops() -> void:
 	bag.process_mode = Node.PROCESS_MODE_INHERIT
 	var chest: Vector3 = g.global_position + Vector3(0, Bonk.CHEST, 0)
-	var start := chest + Vector3(0, 0.2, 3.0)
+	var start := chest + Vector3(0, 0.2, 2.5)  # in the hall (3 m back is the front wall: a throw from inside it starts outside, #413)
 	bag.launch(start, (chest - start) / 0.3 + Vector3.UP * 0.5 * 18.0 * 0.3, _me_id)
 	var t := 0
 	while not g.dizzy and t < 60:

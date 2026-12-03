@@ -119,6 +119,10 @@ func pickup_time() -> float:
 	return GRAB_TIME
 
 
+func physical() -> bool:
+	return false
+
+
 func pickup_prompt() -> String:
 	return tr("Push the gold cart ($%s)") % heist.money(value)
 

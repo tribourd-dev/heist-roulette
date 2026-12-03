@@ -238,6 +238,11 @@ func pickup_time() -> float:
 	return GRAB_TIME
 
 
+## The statue stays a two-person carry with its own rules, not a rigid body (#413).
+func physical() -> bool:
+	return false
+
+
 func pickup_prompt() -> String:
 	return tr("Heave up the Founder's Statue ($%s)") % heist.money(value)
 
