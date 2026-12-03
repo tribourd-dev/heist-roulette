@@ -13,6 +13,7 @@ extends RefCounted
 ##   pictures and sconces, notices, charts and fire extinguishers, conduit and
 ##   switch boxes, and a radiator under every window and along outer walls;
 ## - **rugs** in the public and executive rooms;
+## - the **curved and angled walls** the same way (GBCurvedWalls, #431);
 ## - **corner clutter**: a solid piece in each free corner (a palm, a coat
 ##   stand, a water cooler, archive boxes, a tool chest...), each a box collider
 ##   in a body per district and storey *outside* the navmesh region, so the
@@ -93,6 +94,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	var t2 := Time.get_ticks_usec()
 	var fits := _fittings(lvl, areas)
 	var walls := _wall_dressing(lvl, areas, runs, taken)
+	var curved := GBCurvedWalls.build(lvl, areas, taken)  # #431: the curved and angled walls, the same way
 	var rugs := _rugs(lvl, areas)
 	var t3 := Time.get_ticks_usec()
 	GBGrandHall.build(lvl, taken)
@@ -101,7 +103,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	for area: String in areas:
 		for mi in Arch.emit(lvl, "Polish", areas[area], false):  # i18n-ignore (node names)
 			mi.set_meta("storey", int(area.get_slice(":", 0)))
-	last_counts = {"fittings": fits[0], "lights": fits[1], "wall": walls, "rugs": rugs, "corners": corners, "islands": islands,
+	last_counts = {"fittings": fits[0], "lights": fits[1], "wall": walls, "curved": curved, "rugs": rugs, "corners": corners, "islands": islands,
 		"ms": [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (t4 - t3) / 1000.0]}
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 
