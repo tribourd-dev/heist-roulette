@@ -44,6 +44,11 @@ var fill := false
 var mirror := false
 ## A facing chosen by the level (radians, unmirrored), or NAN to find it from walls.
 var yaw_override := NAN
+## Once dressed, bake the model into the box's own mesh node and drop the model's
+## nodes and this dresser (the Grand Bank's knock-over props: about four nodes
+## each, K40). The node that hides and swings is the same, so is the look. Only
+## for a model of plain meshes; anything else stays as it is.
+var flatten := false
 var _done := false
 
 
@@ -127,6 +132,74 @@ func dress() -> bool:
 		if extra is MeshInstance3D and extra.has_meta("dress_hides"):
 			(extra as MeshInstance3D).mesh = null
 	_done = true
+	if flatten and bake_into(mi, holder):
+		queue_free()
+	return true
+
+
+## Bakes every mesh under `holder` (a child of `mi`) into one mesh on `mi`, a
+## surface per source surface with its material, and frees `holder`. False (and
+## nothing changed) when `holder` holds anything but plain meshes.
+static func bake_into(mi: MeshInstance3D, holder: Node3D) -> bool:
+	var parts: Array = []  # [MeshInstance3D, transform relative to mi]
+	for n in holder.find_children("*", "", true, false):
+		if n is MeshInstance3D:
+			if (n as MeshInstance3D).mesh == null or (n as MeshInstance3D).skeleton != NodePath("") and (n as MeshInstance3D).skin != null:
+				return false
+			var xf := Transform3D.IDENTITY
+			var up: Node = n
+			while up != mi:
+				xf = (up as Node3D).transform * xf
+				up = up.get_parent()
+			parts.append([n, xf])
+		elif n.get_class() != "Node3D":
+			return false
+	var mesh := ArrayMesh.new()
+	for part: Array in parts:
+		var src: MeshInstance3D = part[0]
+		var xf: Transform3D = part[1]
+		var nb := xf.basis.inverse().transposed()
+		var flip := xf.basis.determinant() < 0.0
+		for s in src.mesh.get_surface_count():
+			if src.mesh is ArrayMesh and (src.mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+				return false
+			var arrays := src.mesh.surface_get_arrays(s)
+			arrays[Mesh.ARRAY_VERTEX] = xf * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+			if arrays[Mesh.ARRAY_NORMAL] != null:
+				var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+				for i in normals.size():
+					normals[i] = (nb * normals[i]).normalized()
+				arrays[Mesh.ARRAY_NORMAL] = normals
+			if arrays[Mesh.ARRAY_TANGENT] != null:
+				var t: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+				for i in range(0, t.size(), 4):
+					var v := (xf.basis * Vector3(t[i], t[i + 1], t[i + 2])).normalized()
+					t[i] = v.x
+					t[i + 1] = v.y
+					t[i + 2] = v.z
+					if flip:
+						t[i + 3] = -t[i + 3]
+				arrays[Mesh.ARRAY_TANGENT] = t
+			if flip:  # a mirrored model: keep its front faces in front
+				var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+				if idx.is_empty():
+					idx.resize((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+					for i in idx.size():
+						idx[i] = i
+				for i in range(0, idx.size() - 2, 3):
+					var b := idx[i + 1]
+					idx[i + 1] = idx[i + 2]
+					idx[i + 2] = b
+				arrays[Mesh.ARRAY_INDEX] = idx
+			for slot in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+				arrays[slot] = null
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			mesh.surface_set_material(mesh.get_surface_count() - 1, src.get_active_material(s))
+	if mesh.get_surface_count() == 0:
+		return false
+	mi.mesh = mesh
+	mi.remove_child(holder)
+	holder.queue_free()
 	return true
 
 

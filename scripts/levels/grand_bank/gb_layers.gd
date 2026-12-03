@@ -271,11 +271,12 @@ static func _cage(lvl: GrandBankLevel) -> void:
 	GBShell._k = -2  # the batcher's storey tag
 	var y := B2 + 1.2
 	var n := CAGE.position.y
-	# The north side, with its gate in the middle; the west and east sides.
-	GBShell.add_box(lvl, body, Vector3((CAGE.position.x - 0.9) / 2.0, y, n), Vector3(-0.9 - CAGE.position.x, 2.4, 0.1), C_STEEL)
-	GBShell.add_box(lvl, body, Vector3((CAGE.end.x + 0.9) / 2.0, y, n), Vector3(CAGE.end.x - 0.9, 2.4, 0.1), C_STEEL)
+	# The north side, with its gate in the middle; the west and east sides. Solid
+	# boxes, drawn as bars (GBVaultDressing, stage 6).
+	_solid(lvl, body, Vector3((CAGE.position.x - 0.9) / 2.0, y, n), Vector3(-0.9 - CAGE.position.x, 2.4, 0.1))
+	_solid(lvl, body, Vector3((CAGE.end.x + 0.9) / 2.0, y, n), Vector3(CAGE.end.x - 0.9, 2.4, 0.1))
 	for x in [CAGE.position.x, CAGE.end.x]:
-		GBShell.add_box(lvl, body, Vector3(x, y, (n + CAGE.end.y) / 2.0), Vector3(0.1, 2.4, CAGE.size.y), C_STEEL)
+		_solid(lvl, body, Vector3(x, y, (n + CAGE.end.y) / 2.0), Vector3(0.1, 2.4, CAGE.size.y))
 	var cage := BullionCage.new()
 	cage.keyring = lvl.keyring
 	lvl._add_scripted_obstacle(cage, "bullion_cage", "BullionCage", Vector3(0, y, n), _door_size("x", 1.8), C_STEEL)
@@ -284,6 +285,16 @@ static func _cage(lvl: GrandBankLevel) -> void:
 	slot.cage = cage
 	slot.out_at = lvl._m(Vector3(3.5, B2 + 0.25, n - 0.7))
 	lvl._add_scripted_obstacle(slot, "cage_slot", "CageSlot", Vector3(3.5, B2 + 1.0, n - 0.12), Vector3(0.8, 0.6, 0.1), C_GOLD)
+
+
+## A collider with no mesh of its own (unmirrored centre).
+static func _solid(lvl: Level, body: StaticBody3D, center: Vector3, size: Vector3) -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = lvl._m(center)
+	body.add_child(shape)
 
 
 static func _cart(lvl: GrandBankLevel) -> void:

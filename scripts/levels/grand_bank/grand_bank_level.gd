@@ -398,6 +398,7 @@ func _batch_visuals() -> void:
 		if c is GeometryInstance3D and c.has_meta("vis") and not GBDistricts.outdoor(c.get_meta("vis")):
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # indoors: under the roof's shadow
 	GBShadows.build(self)  # the sun's casters, merged into a few shadow-only meshes
+	GBBatchMerge.merge(self, VIS_CELL)  # a node per area, not per material (K40)
 	_track_visibility()
 	Arch.drop_arrays(self)
 

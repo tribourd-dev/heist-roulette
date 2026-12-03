@@ -51,7 +51,7 @@ const BANDS := {
 }
 ## Rooms the bands skip: the hall and the teller line have the texture pack's
 ## own trim; shafts, wells and voids have no walls of their own.
-const BAND_SKIP: Array[String] = ["HAL", "TLR", "CHU", "HST", "RIS", "LFT", "PIT"]
+const BAND_SKIP: Array[String] = ["HAL", "TLR", "CHU", "HST", "RIS", "LFT", "PIT", "VLT"]  # the vault: GBVaultDressing
 const DADO_H := 1.05
 const FRIEZE := Vector2(2.62, 2.86)
 
@@ -264,6 +264,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	var signs := _signs(lvl)
 	var t3 := Time.get_ticks_usec()
 	var props := _props(lvl)
+	GBVaultDressing.build(lvl)  # stage 6: the vault in brass, steel and jade
 	last_counts = {"panels": panels, "items": made, "signs": signs, "props": props,
 		"ms": [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0]}
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
@@ -522,4 +523,7 @@ static func _props(lvl: GrandBankLevel) -> int:
 			mesh.visibility_range_end = PROP_RANGE
 		if str(pk[2]) != "":
 			lvl._furnish(p, pk[2])
+			var dress := p.get_node_or_null("Dress") as ObstacleDress
+			if dress != null:
+				dress.flatten = true  # the model baked into "Mesh" (K40)
 	return PROPS.size()
