@@ -84,10 +84,15 @@ func test_clock_ticks_only_while_the_heist_runs_and_winds_once() -> void:
 	c._physics_process(1.0)
 	assert_almost_eq(c.elapsed, 1.0, 0.001)
 	assert_true(c.wind(_id()))
-	assert_true(c.window_open(), "wound: the time lock opens now")
 	assert_almost_eq(c.bank_time(), 1.0 + BankClock.WIND_JUMP, 0.001, "closing time comes sooner")
 	assert_false(c.wind(_id()), "once a heist")
-	c.elapsed = 1.0 + BankClock.WIND_WINDOW + 1.0
+	# #429: the works catch up a minute later, then the wound window.
+	if not BankClock.scheduled_open(c.schedule, c.bank_time()):
+		assert_false(c.window_open(), "wound: not yet")
+		assert_almost_eq(c.seconds_to_window(), minf(BankClock.WIND_DELAY, BankClock.next_window(c.schedule, c.bank_time())), 0.01)
+	c.elapsed = 1.0 + BankClock.WIND_DELAY + 0.5
+	assert_true(c.window_open(), "90 s on: the time lock opens")
+	c.elapsed = 1.0 + BankClock.WIND_DELAY + BankClock.WIND_WINDOW + 1.0
 	assert_eq(c.window_open(), BankClock.scheduled_open(c.schedule, c.bank_time()), "the wound window is over")
 	heist.reset_state()
 	assert_eq(c.elapsed, 0.0, "Play again: back to 4:45")

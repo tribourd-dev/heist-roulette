@@ -77,6 +77,25 @@ Same machine (Ryzen 7 3700X, RTX 2060), **shared all session with other agents' 
 - The Head Office's host simulation is about 5.5 ms a frame headless, inside the 16.7 ms frame and well over the small maps' ~3.5 ms (four times the NPCs). The 4 ms host budget in `docs/qa/performance.md` was set for the small maps; the owner lifted the Grand Bank's caps (`docs/DECISIONS.md`).
 - Windowed at the hall's door the Head Office holds 60 fps with the polish, the vault dressing and stage 6's nights all in. Steam Deck: still unmeasured.
 
+## Grand Bank guard routes (2026-12-03, #429)
+
+`--dev-grand-run` against moving guards (the careful crew; K43), headless with `--fixed-fps 60` (heist time, deterministic per layout), after the master clock's 90 s catch-up (`BankClock.WIND_DELAY`):
+
+| Crew | Layout (night, lock) | Way in | Heist time (guards parked, stage 6) | Heist time now | Take | Hid (s each) | Takedowns | Close calls |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 0 (none, dial) | subway | 10:40 | **13:08** | $90,000 (18 trips) | 134 | 12 | 1 |
+| 3 | 2 (Founder's Day) | front | — | **12:41** | $85,000 (17) | 176 | 11 | 3 |
+| 3 | 4 (armoured car, thermal) | subway | 10:43 | **13:03** | $90,000 (18) | 140 | 12 | 4 |
+| 3 | 6 (mail day, keys) | subway | 10:35 | **12:45** | $90,000 (18) | 193 | 6 | 0 |
+| 1 | 0 (none, dial) | subway | 7:10 | **10:05** | $20,000 (4) | 119 | 4 | 2 |
+| 1 | 8 (night shift, thermal) | kitchen | 8:30 | **10:00** | $20,000 (4) | 153 | 3 | 0 |
+
+- **Three bots: 12:41–13:08 (median 12:54), up from 10:35–10:43.** Two of four layouts are inside the spec's 13–17 minutes, two are 15–19 s short. Every run met the line with no alarm.
+- **What moved it:** waiting for guards and slipping round them (2–3 minutes each), and one lever. With the clock opening the time lock at once the crew finished in 12:10–12:46; the 90 s catch-up adds about 25 s where the crew winds it (layouts 0 and 4). A 60 s catch-up gave 12:38–13:39 on the same layouts (the bots' paths diverge a little). Shortening the man-trap panel's hold from 60 to 30 s was tried and changed nothing (13:11 / 12:35 / 13:03 / 12:45), so it was reverted.
+- **What caps it:** the run's own stopping rule. Three bots stop carrying once the line is met and the bank has closed (minute 12), then walk out; on layouts 2 and 6 that, not the guards, ends the run at about 12:40. A longer run there needs a human crew that wants more than the line; the timed check in `docs/PLAYTEST_REPORT.md` asks.
+- **Solo: 10:00–10:05**, up from 7:10–8:30.
+- Each run takes 1.5–4 minutes of wall time at `--fixed-fps 60` (up to six at once on the 3700X).
+
 ## Grand Bank stage 6: variation, nights, the swap (2026-12-02, #356)
 
 Same local viewpoint probe and machine as stage 5 (Ryzen 7 3700X, RTX 2060, windowed 1600 × 900, seed 0, full population on Normal), at stage 4–5's 26 viewpoints plus three in the vault. The baseline is gb-stage5 measured the same day.

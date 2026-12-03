@@ -1695,7 +1695,7 @@ msgstr "Escoltando: %s — llévalo a: %s"
 msgid "Every achievement, your progress, and this week's challenges"
 msgstr ""
 
-msgid "Every clock in the bank jumps: the time lock opens now"
+msgid "Every clock in the bank jumps: the time lock opens 90 s later"
 msgstr ""
 
 msgid "Everybody on the floor!"

@@ -207,6 +207,30 @@ func test_night_shift_posts_clear_of_the_polish_islands() -> void:
 		await after_each()
 
 
+func test_every_nights_rounds_are_walkable() -> void:
+	# #429: the guards walk their rounds in --dev-grand-run and in play; each
+	# night that reposts a guard (the audit, the bodyguard, the armoured car's
+	# beat, the drill...) leaves every round with a navmesh path, once it's on.
+	for id in BankNights.GB_IDS:
+		await _make(id)
+		await wait_physics_frames(30)  # the navmesh
+		if nights.night.fire_at >= 0.0:
+			_run_to_on()
+		var map: RID = lvl.get_world_3d().navigation_map
+		for g in lvl.guards:
+			if g.off_duty:
+				continue
+			var w: Array = g.waypoints
+			for i in w.size():
+				var path := NavigationServer3D.map_get_path(map, w[i], w[(i + 1) % w.size()], true)
+				assert_false(path.is_empty(), "%s: %s leg %d has a path" % [id, g.name, i])
+				if not path.is_empty():
+					assert_lt(path[path.size() - 1].distance_to(w[(i + 1) % w.size()]), 1.0, "%s: %s leg %d reaches its end" % [id, g.name, i])
+		for r in lvl.find_children("*", "NavigationRegion3D", true, false):
+			(r as NavigationRegion3D).navigation_mesh = null  # CI: nothing to wait for but physics
+		await after_each()
+
+
 func test_president_in_on_normal_within_the_budget() -> void:
 	await _make("president_in")
 	assert_not_null(lvl.population.president, "he's in, on Normal too")

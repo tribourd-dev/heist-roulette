@@ -3,8 +3,8 @@ extends Obstacle
 ## The master clock on the mezzanine's north wall, over the hall (Grand Bank;
 ## stage 2, #352; spec section 5, set piece 8). Crank its hands forward (hold E,
 ## WIND_TIME, in full view of the hall) and every clock in the bank jumps
-## (BankClock.wind): the time-lock gate opens now, and closing time comes
-## sooner. Once a heist. The guards' reaction (stage 4, #354): any guard who
+## (BankClock.wind): the time-lock gate opens 90 s later (BankClock.WIND_DELAY,
+## #429: the works catch up), and closing time comes sooner. Once a heist. The guards' reaction (stage 4, #354): any guard who
 ## can see you at it as the hands jump warns at once, and for WATCH_TIME every
 ## guard is sharper (a clock that jumped is on everyone's mind: guard_focus).
 
@@ -33,7 +33,7 @@ func focus() -> float:
 func _offer(_peer: int) -> Dictionary:
 	if clock == null or clock.was_wound():
 		return {}
-	return {"prompt": "Wind the master clock forward", "time": WIND_TIME, "hint": "Every clock in the bank jumps: the time lock opens now"}
+	return {"prompt": "Wind the master clock forward", "time": WIND_TIME, "hint": "Every clock in the bank jumps: the time lock opens 90 s later"}
 
 
 func _use(peer: int) -> void:

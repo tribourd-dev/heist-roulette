@@ -88,8 +88,12 @@ const GUARDS := [
 	{"name": "GuardLane", "crew": 4, "lane": true, "route": []},
 	{"name": "GuardRotunda", "hard": true, "route": [Vector3(-4, B2, -28), Vector3(4, B2, -28)], "stand": true},
 	{"name": "GuardHall2", "hard": true, "route": [Vector3(9, 0, -16.5), Vector3(-9, 0, -16.5), Vector3(-9, 0, -4), Vector3(9, 0, -4)]},
-	{"name": "NightGuardA", "night": true, "route": [Vector3(24, 0, -15), Vector3(9, 0, -4), Vector3(-9, 0, -4), Vector3(-9, 0, -16.5), Vector3(14, 0, -15)]},
-	{"name": "NightGuardB", "night": true, "route": [Vector3(14, 0, -18), Vector3(14, 0, -28), Vector3(-8, 0, -28), Vector3(8, 0, -28), Vector3(14, 0, -40)]},
+	# The night guards' rounds cross storeys (#429; stage 3 left them on the ground floor): A up the
+	# grand stairs to the mezzanine and back down the other flight; B down Stair B to the lower ground.
+	{"name": "NightGuardA", "night": true, "route": [Vector3(24, 0, -15), Vector3(9, 0, -4), Vector3(-9, 0, -4), Vector3(-6.8, 0, -13),
+		Vector3(-6.8, ONE, -2), Vector3(6.8, ONE, -2), Vector3(6.8, 0, -13), Vector3(-9, 0, -16.5), Vector3(14, 0, -15)]},
+	{"name": "NightGuardB", "night": true, "route": [Vector3(14, 0, -18), Vector3(14, 0, -28), Vector3(-8, 0, -28), Vector3(8, 0, -28),
+		Vector3(10.5, 0, -33), Vector3(14, B1, -40), Vector3(22, B1, -31), Vector3(9.5, 0, -33), Vector3(14, 0, -40)]},
 ]
 ## G13's lane, by seed: the alley, the back lane, the terraces.
 const LANES := [
@@ -314,6 +318,8 @@ func on_started() -> void:
 		if is_instance_valid(g):
 			_set_route(g, _on_break[g])
 	_on_break.clear()
+	end_round()  # Play again mid-round: back at the monitors
+	_round_t = 0.0
 	shift_at = SHIFT_AT[lvl.choice("shift_change", SHIFT_AT.size())]
 	apply_crew(heist.crew())
 	if president != null:
@@ -398,9 +404,10 @@ func frisked(npc: Node3D, by: int) -> void:
 		heist.heist_event.emit("job_frisked", {"by": by, "guard": str(npc.name)})
 
 
-## Is anyone watching the monitors? The operator, awake and not held up.
+## Is anyone watching the monitors? The operator, awake, not held up and not
+## away on his round.
 func cameras_watched() -> bool:
-	return operator == null or not (operator.is_out() or operator.surrendered)
+	return operator == null or not (operator.is_out() or operator.surrendered or on_round)
 
 
 func _on_event(kind: String, _data: Dictionary) -> void:
@@ -424,6 +431,7 @@ func _physics_process(delta: float) -> void:
 ## Host: one round of the rules (tests call it).
 func step(dt: float) -> void:
 	_shift_change(dt)
+	_operator_round(dt)
 	_staff_doors()
 	if booth_guard != null and lvl.man_trap != null:
 		lvl.man_trap.set_guard_override(booth_guard.surrendered and not booth_guard.off_duty)
@@ -468,6 +476,48 @@ func _shift_change(dt: float) -> void:
 				_set_route(g, _on_break[g])
 		_on_break.clear()
 		print("[population] shift change over: back to their posts")
+
+
+## The operator's round (spec section 6, #429): every ROUND_EVERY s he leaves
+## the monitors and walks the security wing's corridor for ROUND_TIME s, then
+## goes back. While he's away nobody watches the cameras (cameras_watched): a
+## window a crew can time.
+const ROUND_EVERY := 180.0
+const ROUND_TIME := 35.0
+const OPERATOR_ROUND: Array[Vector3] = [Vector3(14, ONE, -22.5), Vector3(14, ONE, -36), Vector3(14, ONE, -18)]
+var _round_t := 0.0
+var on_round := false
+var _post: Array[Vector3] = []
+
+
+func _operator_round(dt: float) -> void:
+	if operator == null or not is_instance_valid(operator):
+		return
+	_round_t += dt
+	if not on_round and _round_t >= ROUND_EVERY:
+		_round_t = 0.0
+		if operator.is_out() or operator.surrendered or operator.alerted or operator.off_duty:
+			return
+		on_round = true
+		_post = operator.waypoints
+		var pts: Array[Vector3] = []
+		for p in OPERATOR_ROUND:
+			pts.append(lvl._m(p))
+		_set_route(operator, pts)
+		print("[population] the operator leaves the monitors for his round")
+	elif on_round and _round_t >= ROUND_TIME:
+		end_round()
+
+
+## Host: the operator back to his monitors (his round's over, or Play again).
+func end_round() -> void:
+	if not on_round:
+		return
+	on_round = false
+	_round_t = 0.0
+	if operator != null and is_instance_valid(operator) and not _post.is_empty():
+		_set_route(operator, _post)
+	print("[population] the operator's back at the monitors")
 
 
 func _set_route(g: Node3D, pts: Array[Vector3]) -> void:
