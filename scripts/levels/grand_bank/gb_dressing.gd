@@ -142,10 +142,7 @@ const ITEMS := [
 	[-1, "CEL", "sacks", -14.0, -0.7, 180], [-1, "CEL", "sacks", -16.0, -0.7, 180], [-1, "CEL", "crates", -21.0, -1.2, 0],
 	[-1, "LAU", "washer", -7.515, -38.3, 90],
 	# --- D12: the vault (B2) ---
-	[-2, "VLT", "pallet", -6.0, -21.0, 0], [-2, "VLT", "pallet", -3.5, -21.0, 0], [-2, "VLT", "pallet", -1.5, -21.0, 0],
-	[-2, "VLT", "pallet", 3.5, -21.0, 0], [-2, "VLT", "pallet", 6.0, -21.0, 0], [-2, "VLT", "pallet", -6.0, -18.5, 0],
-	[-2, "VLT", "pallet", -3.5, -18.5, 0], [-2, "VLT", "pallet", -1.5, -18.5, 0], [-2, "VLT", "pallet", 3.5, -18.5, 0],
-	[-2, "VLT", "pallet", 6.0, -18.5, 0],
+	# (stage 6: the bags stand on GBVaultDressing's brass-trimmed plinths, not pallets)
 	[-2, "ROT", "hose_reel", -7.84, -27.0, 90],
 	[-2, "VLT", "cash_cage", -7.15, -19.75, 90], [-2, "VLT", "cash_cage", 7.15, -19.75, -90],
 	# --- D13: the plant room, the pump room (B2) ---

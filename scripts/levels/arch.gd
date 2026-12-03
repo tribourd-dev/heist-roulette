@@ -248,7 +248,7 @@ const ARRAYS_META := &"arrays"
 ## Surface `s`'s arrays: the kept copy (ARRAYS_META) for surface 0 of a mesh
 ## built here, else Mesh.surface_get_arrays.
 ## A primitive (a BoxMesh, a CylinderMesh...) is read back once per shape and
-## kept (_PRIMITIVES); a plain box once at all, scaled to size.
+## kept (_primitives); a plain box once at all, scaled to size.
 static func surface_arrays(mesh: Mesh, s: int) -> Array:
 	if s == 0 and mesh.has_meta(ARRAYS_META):
 		return (mesh.get_meta(ARRAYS_META) as Array).duplicate()  # shallow: the caller may set slots
@@ -258,7 +258,7 @@ static func surface_arrays(mesh: Mesh, s: int) -> Array:
 
 
 ## Each primitive shape's arrays, by _primitive_key().
-static var _PRIMITIVES := {}
+static var _primitives := {}
 const _PRIMITIVE_PROPS: Array[StringName] = [&"size", &"radius", &"top_radius", &"bottom_radius", &"height",
 	&"radial_segments", &"rings", &"subdivide_width", &"subdivide_height", &"subdivide_depth", &"is_hemisphere",
 	&"cap_top", &"cap_bottom", &"left_to_right", &"sections", &"section_length", &"section_rings",
@@ -271,14 +271,14 @@ static func _primitive_arrays(mesh: PrimitiveMesh) -> Array:
 	var key := "box" if box else _primitive_key(mesh)
 	if key == "" or mesh is TextMesh:
 		return mesh.surface_get_arrays(0)
-	if not _PRIMITIVES.has(key):
+	if not _primitives.has(key):
 		if box:
 			var unit := BoxMesh.new()
 			unit.size = Vector3.ONE
-			_PRIMITIVES[key] = unit.surface_get_arrays(0)
+			_primitives[key] = unit.surface_get_arrays(0)
 		else:
-			_PRIMITIVES[key] = mesh.surface_get_arrays(0)
-	var arrays: Array = (_PRIMITIVES[key] as Array).duplicate()
+			_primitives[key] = mesh.surface_get_arrays(0)
+	var arrays: Array = (_primitives[key] as Array).duplicate()
 	if box:
 		# A plain box's corners are its size times the unit box's; its normals
 		# and triangles are the same (BoxMesh with no subdivisions).

@@ -133,7 +133,7 @@ func _run() -> void:
 	var take: int = _heist.cash
 	var line: int = _heist.score_line()
 	_heist.request_interact("van")
-	await _wait(0.5)
+	await get_tree().create_timer(0.5).timeout  # (heist time stops once they're away)
 	var t := _now()
 	var walked := PackedStringArray()
 	for id in ids:
@@ -305,7 +305,8 @@ func _gates_on(path: Array, gate_ids: Array) -> Dictionary:
 		for i in range(1, path.size()):
 			var a := _lvl._m(ApproachCheck.point_of(path[i - 1]))
 			var b := _lvl._m(ApproachCheck.point_of(path[i]))
-			if absf(at.y - maxf(a.y, b.y)) > 2.6 and absf(at.y - minf(a.y, b.y)) > 2.6:
+			var floor_y := at.y - 1.3  # a gate stands on its floor, its centre about 1.2-1.3 m up (a hatch lies in it)
+			if absf(floor_y - a.y) > 1.4 and absf(floor_y - b.y) > 1.4 and absf(at.y - a.y) > 0.6 and absf(at.y - b.y) > 0.6:
 				continue
 			var d := _seg_dist(Vector2(at.x, at.z), Vector2(a.x, a.z), Vector2(b.x, b.z))
 			if d < best_d:
@@ -348,6 +349,14 @@ func _nav_walk(id: int, to: Vector3) -> void:
 	var path := NavigationServer3D.map_get_path(map, from, NavigationServer3D.map_get_closest_point(map, to), true)
 	if path.is_empty():
 		path = PackedVector3Array([to])
+	if path.is_empty() or path[path.size() - 1].distance_to(to) > 2.0:
+		# No navmesh path (a stand-off the mesh doesn't reach): the time a walk
+		# round would take (1.4 times as the crow flies), then there.
+		var d := _body(id).global_position.distance_to(to)
+		_walked[id] = float(_walked.get(id, 0.0)) + d * 1.4
+		await _wait(d * 1.4 / PlayerScript.WALK_SPEED)
+		_place(id, to)
+		return
 	var pts: Array = []
 	for p in path:
 		pts.append(p)
@@ -408,7 +417,7 @@ func _open_gate(id: int, g: String) -> void:
 					await get_tree().physics_frame
 			elif not _lvl.clock.was_wound():
 				# Nobody waits minutes: one of the crew goes up and winds the master clock.
-				var winder := ids[-1]
+				var winder := id  # the one at the gate goes; the others wait there
 				_say(winder, "goes up to wind the master clock (the window's %s off)" % ("never" if is_inf(wait) else "%d s" % int(wait)))
 				var back := _body(winder).global_position
 				await _nav_walk(winder, _lvl._m(Vector3(-4, ONE + 0.05, -22.6)))

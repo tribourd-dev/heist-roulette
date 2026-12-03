@@ -732,9 +732,6 @@ msgstr "警报！  %s  警察将在 %d:%02d 后到达"
 msgid "ARCHIVES"
 msgstr ""
 
-msgid "ARMOURED CAR"
-msgstr ""
-
 msgid "ARMOURED-CAR BAY"
 msgstr ""
 
@@ -858,6 +855,9 @@ msgid "BULLION CART"
 msgstr ""
 
 msgid "BULLION RESERVE"
+msgstr ""
+
+msgid "BULLION RETURNS\nONE BAR AT A TIME"
 msgstr ""
 
 msgid "BUSTED!"
@@ -3352,6 +3352,9 @@ msgstr ""
 msgid "Owned"
 msgstr "已拥有"
 
+msgid "P&U"
+msgstr ""
+
 msgid "PAUSED"
 msgstr "已暂停"
 
@@ -3381,6 +3384,9 @@ msgid "POWER CUT — cameras are down, drills and laptops are dead (%d s)"
 msgstr ""
 
 msgid "PRIVATE BANKING"
+msgstr ""
+
+msgid "PROSPEROUS & UNASSAILABLE\nARMOURED TRANSIT"
 msgstr ""
 
 msgid "PUMP ROOM"

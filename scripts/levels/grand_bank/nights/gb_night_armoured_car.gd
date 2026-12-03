@@ -35,12 +35,8 @@ func duration() -> float:
 
 
 func setup() -> void:
-	var green := Color(0.2, 0.3, 0.26)
-	var car := solid("ArmouredCar", CAR_AT, CAR_SIZE, green)
-	mesh(car, _box(Vector3(2.32, 0.5, 1.2)), Vector3(0, 0.55, -2.2), Color(0.55, 0.75, 0.85))
-	for wz in [-1.8, 1.8]:
-		mesh(car, _box(Vector3(2.4, 0.7, 0.8)), Vector3(0, -0.8, wz), Color(0.07, 0.07, 0.07))
-	label(car, tr("ARMOURED CAR"), Vector3(0, 1.5, 0), Color(1, 0.9, 0.5))
+	var car := solid("ArmouredCar", CAR_AT, CAR_SIZE, GREEN)
+	_model(car)
 	bags.clear()
 	for i in BAGS:
 		var bag = level._add_loot("CarCash%d" % i, Vector3(30.2 + i * 0.8, 0.25, CAR_AT.z + CAR_SIZE.z / 2.0 + 0.6), BAG_VALUE, "vault")
@@ -90,6 +86,89 @@ func banner() -> String:
 	if not is_on():
 		return ""
 	return tr("DELIVERY — the bay door is up (%d s)") % ceili(nights.left)
+
+
+const GREEN := Color(0.2, 0.3, 0.26)
+const PLATE := Color(0.15, 0.22, 0.19)
+const GLASS := Color(0.16, 0.24, 0.32)
+const STEEL := Color(0.62, 0.64, 0.66)
+const TYRE := Color(0.06, 0.06, 0.06)
+const CREST_TEXT := "P&U"
+const SIDE_TEXT := "PROSPEROUS & UNASSAILABLE\nARMOURED TRANSIT"
+
+
+## The car's look over its collision box (placeholder primitives; ASSET_MANIFEST
+## `prop_armoured_car`), in the body's own space: the cab at -z (the lane end),
+## the armoured box behind it with its back doors open towards the bags (+z).
+func _model(car: StaticBody3D) -> void:
+	for c in car.get_children():
+		if c is MeshInstance3D:
+			(c as MeshInstance3D).mesh = null  # the plain box: the model stands in its place
+	mesh(car, _box(Vector3(2.2, 0.3, 5.3)), Vector3(0, -0.72, 0), TYRE)  # chassis
+	mesh(car, _box(Vector3(2.3, 1.72, 3.7)), Vector3(0, 0.24, 0.9), GREEN)  # the armoured box
+	mesh(car, _box(Vector3(2.24, 0.08, 3.74)), Vector3(0, 1.12, 0.9), PLATE)  # its roof plate
+	mesh(car, _box(Vector3(2.2, 1.3, 1.72)), Vector3(0, 0.03, -1.86), GREEN)  # the cab
+	mesh(car, _box(Vector3(2.0, 0.52, 0.04)), Vector3(0, 0.36, -2.73), GLASS)  # windscreen
+	for side: float in [-1.0, 1.0]:
+		mesh(car, _box(Vector3(0.04, 0.44, 0.9)), Vector3(side * 1.11, 0.36, -1.95), GLASS)  # cab windows
+		mesh(car, _box(Vector3(0.05, 0.16, 0.5)), Vector3(side * 1.12, -0.05, -1.95), STEEL)  # door handle strip
+		# Plating lines down the box and a seam along it.
+		for k in 6:
+			mesh(car, _box(Vector3(0.025, 1.6, 0.04)), Vector3(side * 1.16, 0.24, -0.85 + k * 0.7), PLATE)
+		mesh(car, _box(Vector3(0.025, 0.05, 3.7)), Vector3(side * 1.16, 0.85, 0.9), PLATE)
+		mesh(car, _box(Vector3(0.025, 0.05, 3.7)), Vector3(side * 1.16, -0.4, 0.9), PLATE)
+		# The bank's crest: a jade roundel with a brass rim and the monogram.
+		var rim := mesh(car, _disc(0.5, 0.03), Vector3(side * 1.165, 0.3, 0.9), Color(0.83, 0.64, 0.33))
+		rim.rotation.z = PI / 2.0
+		var jade := mesh(car, _disc(0.43, 0.04), Vector3(side * 1.17, 0.3, 0.9), GBLandmarks.JADE)
+		jade.rotation.z = PI / 2.0
+		var crest := Label3D.new()
+		crest.text = tr(CREST_TEXT)
+		crest.font_size = 72
+		crest.pixel_size = 0.006
+		crest.modulate = Color(0.95, 0.78, 0.4)
+		crest.outline_size = 0
+		crest.double_sided = false
+		crest.position = Vector3(side * 1.2, 0.3, 0.9)
+		crest.rotation.y = side * PI / 2.0  # facing out of its side
+		car.add_child(crest)
+		var words := Label3D.new()
+		words.text = tr(SIDE_TEXT)
+		words.font_size = 40
+		words.pixel_size = 0.004
+		words.modulate = Color(0.95, 0.85, 0.6)
+		words.outline_size = 0
+		words.double_sided = false
+		words.position = Vector3(side * 1.2, -0.12, 0.9)
+		words.rotation.y = side * PI / 2.0
+		car.add_child(words)
+		# Wheels, front and back, with steel hubs.
+		for wz: float in [-1.9, 1.75]:
+			var tyre := mesh(car, _disc(0.46, 0.34), Vector3(side * 1.02, -0.62, wz), TYRE)
+			tyre.rotation.z = PI / 2.0
+			var hub := mesh(car, _disc(0.22, 0.36), Vector3(side * 1.03, -0.62, wz), STEEL)
+			hub.rotation.z = PI / 2.0
+		# The back doors, swung open flat against the sides.
+		mesh(car, _box(Vector3(0.06, 1.6, 1.05)), Vector3(side * 1.2, 0.2, 2.75 + 0.55), PLATE)
+	# The front: grille, headlamps, bumpers; the open back's dark inside.
+	mesh(car, _box(Vector3(1.5, 0.42, 0.05)), Vector3(0, -0.32, -2.74), TYRE)
+	for k in 7:
+		mesh(car, _box(Vector3(0.04, 0.38, 0.06)), Vector3(-0.6 + k * 0.2, -0.32, -2.75), STEEL)
+	for hx: float in [-0.85, 0.85]:
+		mesh(car, _box(Vector3(0.26, 0.18, 0.05)), Vector3(hx, -0.3, -2.75), Color(1.0, 0.95, 0.8), 1.5)
+	mesh(car, _box(Vector3(2.4, 0.16, 0.22)), Vector3(0, -0.66, -2.82), STEEL)
+	mesh(car, _box(Vector3(2.4, 0.16, 0.22)), Vector3(0, -0.66, 2.82), STEEL)
+	mesh(car, _box(Vector3(1.9, 1.5, 0.04)), Vector3(0, 0.25, 2.76), TYRE)
+	mesh(car, _box(Vector3(0.6, 0.12, 0.12)), Vector3(0, 1.2, -1.2), Color(1.0, 0.6, 0.1), 0.8)  # the roof beacon
+
+
+static func _disc(r: float, h: float) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = r
+	c.bottom_radius = r
+	c.height = h
+	c.radial_segments = 20
+	return c
 
 
 static func _box(size: Vector3) -> BoxMesh:

@@ -943,10 +943,6 @@ msgstr ""
 msgid "ARCHIVES"
 msgstr ""
 
-#: scripts/levels/grand_bank/nights/gb_night_armoured_car.gd
-msgid "ARMOURED CAR"
-msgstr ""
-
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "ARMOURED-CAR BAY"
 msgstr ""
@@ -1115,6 +1111,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_landmarks.gd
 msgid "BULLION RESERVE"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_dressing.gd
+msgid "BULLION RETURNS\nONE BAR AT A TIME"
 msgstr ""
 
 #: scripts/ui/busted_stamp.gd
@@ -4442,6 +4442,10 @@ msgstr ""
 msgid "Owned"
 msgstr ""
 
+#: scripts/levels/grand_bank/nights/gb_night_armoured_car.gd
+msgid "P&U"
+msgstr ""
+
 #: scripts/ui/pause_menu.gd
 msgid "PAUSED"
 msgstr ""
@@ -4481,6 +4485,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "PRIVATE BANKING"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_armoured_car.gd
+msgid "PROSPEROUS & UNASSAILABLE\nARMOURED TRANSIT"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd

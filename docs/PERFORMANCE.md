@@ -37,6 +37,22 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
 ## Toon kit as the default look (#423), 2026-12-03
+## Grand Bank stage 6: variation, nights, the swap (2026-12-02, #356)
+
+Same local viewpoint probe and machine as stage 5 (Ryzen 7 3700X, RTX 2060, windowed 1600 × 900, seed 0, full population on Normal), at stage 4–5's 26 viewpoints plus three in the vault. The baseline is gb-stage5 measured the same day.
+
+| | Stage 5 | Stage 6 (carried-over work only) | Stage 6, all of it |
+|---|---|---|---|
+| Nodes, windowed | 4,407 | 3,870 | 3,885 (3,893–3,910 with a night's props) |
+| Build (ms) | 2,041–2,090 | 1,369–1,386 | 1,417 |
+| Worst viewpoint (draw calls) | 840 (hall floor) | 839 (hall floor) | 839 |
+| Vault (in / back / side / door / cage) | 264 / 416 / 252 / — / — | 264 / 416 / 252 | 266 / 409 / 256 / 361 / 217 |
+
+- **Build time: 2.09 s to 1.37 s.** `Arch.batch_static` spent 563 ms reading meshes back from the GPU (`surface_get_arrays` on a rendering peer copies the renderer's buffers back). A mesh built by `Arch.Buf` now keeps its arrays (`Arch.ARRAYS_META`), a primitive is read once per shape (a plain box once at all, scaled), and GBSurfaces and GBShadows read the kept copies. Batching fell from 934 ms to 300 ms and the shadow merge from 50 ms to 9 ms. Screenshots at all 29 viewpoints match stage 5 within 0.43 % of pixels (moving NPCs).
+- **Nodes: 4,407 to 3,870.** `GBBatchMerge` gives batches that differ only by material one node with a surface each (500 to 263 nodes; the same surfaces, so the same draw calls). Knock-over props' models are baked into their own mesh node (`ObstacleDress.bake_into`; about 4 nodes each). `ToonBody` makes the dizzy stars when someone first sees stars (6 nodes per NPC). A merged batch is culled as one box, so some viewpoints draw a little more (bridge looking down 723 to 762, Staff Court 196 to 242) and some less (the street 777 to 757). The worst stays the hall floor at 839.
+- **Then the owner lifted the caps** ("No limits are needed, build it as grand as you'd like"): no node, draw-call or build budget for the Grand Bank; the floor is about 60 fps at the worst viewpoint and a load under about 5 s (docs/DECISIONS.md).
+- **The vault's dressing** (`GBVaultDressing`) adds 3 lights, the door's face and the cage gate's bars as 6 nodes, and its geometry to the vault's batches: the vault's views stay at 217–409 draw calls.
+
 ## Grand Bank stage 5: dressing (2026-12-02, #355)
 
 Measured with the same local viewpoint probe as stage 4: one windowed process, 1600 × 900, the full population on Normal, at stage 4's 34 viewpoints plus stage 5's district views. Then `--perf=12` windowed with vsync on.

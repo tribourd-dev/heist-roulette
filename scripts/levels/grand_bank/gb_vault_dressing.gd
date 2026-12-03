@@ -54,12 +54,15 @@ static func build(lvl: GrandBankLevel) -> void:
 	_door_ring(Arch.part(lvl, parts, brass), Arch.part(lvl, parts, steel))
 	_floor(Arch.part(lvl, parts, jade), Arch.part(lvl, parts, brass))
 	_coffers(Arch.part(lvl, parts, dark), Arch.part(lvl, parts, brass))
-	_lamps(Arch.part(lvl, parts, brass), Arch.part(lvl, parts, Arch.mat(LIGHT, 0.3, 0.0, 2.0)))
+	_lamps(Arch.part(lvl, parts, brass), Arch.part(lvl, parts, Arch.mat(Color(1.0, 0.72, 0.38), 0.5, 0.0, 0.18)))
+	_plinths(Arch.part(lvl, parts, steel), Arch.part(lvl, parts, brass), Arch.part(lvl, parts, dark))
+	_door_surround(Arch.part(lvl, parts, Arch.mat(Color(0.5, 0.52, 0.56), 0.35, 0.7)), Arch.part(lvl, parts, dark), Arch.part(lvl, parts, brass))
 	for mi in Arch.emit(lvl, "VaultDress", parts, false):  # i18n-ignore (node names)
 		mi.set_meta("storey", -2)
 	_lights(lvl)
 	_door_face(lvl)
 	_gate_bars(lvl)
+	_slot_plate(lvl)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 
@@ -180,25 +183,34 @@ static func _shelves(steel: Arch.Buf, gold: Arch.Buf) -> void:
 		steel.box(Vector3(x0 + bw * i, B2 + 1.1, z), Vector3(0.06, 2.2, 0.45))
 	for sy: float in [0.35, 0.95, 1.55, 2.15]:
 		steel.box(Vector3((x0 + x1) / 2.0, B2 + sy, z), Vector3(x1 - x0, 0.04, 0.45))
-		if sy > 2.0:
-			continue
-		# Stacked bars on each shelf: two layers, the top one crosswise and shorter.
+	# Full shelves: every bay stacked edge to edge, two bars deep, in courses that
+	# step in (bricklaid, crosswise on alternate courses), on the floor under the
+	# bottom shelf too.
+	for base: float in [0.0, 0.37, 0.97, 1.57, 2.17]:
+		var courses := 3 if base < 0.1 else 5
 		for bay in bays:
-			var cx := x0 + bw * (bay + 0.5)
-			for k in 5:
-				var bx := cx + (k - 2) * 0.27
-				gold.box(Vector3(bx, B2 + sy + 0.06, z), Vector3(0.24, 0.08, 0.36))
-			for k in 4:
-				var bx := cx + (k - 1.5) * 0.27
-				gold.box(Vector3(bx, B2 + sy + 0.14, z), Vector3(0.22, 0.08, 0.3))
-			gold.box(Vector3(cx, B2 + sy + 0.22, z), Vector3(0.5, 0.08, 0.26))
+			var bx0 := x0 + bw * bay + 0.08
+			var span := bw - 0.16
+			for c in courses:
+				var inset := c * 0.09
+				var y := B2 + base + 0.045 + c * 0.08
+				if c % 2 == 0:
+					var n := int((span - 2.0 * inset) / 0.27)
+					for k in n:
+						var bx := bx0 + inset + 0.135 + k * 0.27
+						for dz: float in [-0.1, 0.1]:
+							gold.box(Vector3(bx, y, z + dz), Vector3(0.24, 0.075, 0.17))
+				else:
+					var n := int((span - 2.0 * inset) / 0.2)
+					for k in n:
+						gold.box(Vector3(bx0 + inset + 0.1 + k * 0.2, y, z), Vector3(0.17, 0.075, 0.36))
 
 
 # --- The round door ------------------------------------------------------------------------------
 
 ## The doorway's ring in the wall, round the opening (its inside faces the vault).
 static func _door_ring(brass: Arch.Buf, steel: Arch.Buf) -> void:
-	var c := Vector3(0, B2 + 1.3, Z_DOOR + 0.04)
+	var c := Vector3(0, B2 + 1.3, Z_DOOR + 0.45)  # proud of the stepped surround
 	var r_in := 2.0  # clear of the opening's corners (1.98 m from the centre)
 	var r_out := 2.18
 	var sides := 40
@@ -213,7 +225,7 @@ static func _door_ring(brass: Arch.Buf, steel: Arch.Buf) -> void:
 	# Steel bolt heads round the ring.
 	for i in 16:
 		var a := TAU * i / 16.0
-		var at := c + Vector3(cos(a) * 2.09, sin(a) * 2.09, 0.03)
+		var at := c + Vector3(cos(a) * 2.09, sin(a) * 2.09, 0.02)
 		if at.y > B2 + 0.1:
 			steel.box(at, Vector3(0.09, 0.09, 0.06))
 
@@ -272,6 +284,42 @@ static func _gate_bars(lvl: GrandBankLevel) -> void:
 		mi.set_meta("no_batch", true)
 
 
+## The cage's slot (CageSlot: a bar out through the bars, one at a time): an
+## engraved brass plate with a slot in it instead of a blank gold board.
+const SLOT_TEXT := "BULLION RETURNS\nONE BAR AT A TIME"
+
+
+static func _slot_plate(lvl: GrandBankLevel) -> void:
+	var slot = lvl.obstacles.get("cage_slot")
+	var mesh_node := (slot as Node).get_node_or_null("Mesh") as MeshInstance3D if slot != null else null
+	if mesh_node == null:
+		return
+	mesh_node.mesh = null
+	var parts := {}
+	var brass := Arch.part(lvl, parts, GBFurniture.material("brass"))
+	var dark := Arch.part(lvl, parts, GBFurniture.material("dark"))
+	brass.box(Vector3(0, 0, 0), Vector3(0.8, 0.6, 0.03))  # the plate
+	dark.box(Vector3(0, -0.12, 0.0), Vector3(0.5, 0.1, 0.05))  # the slot itself
+	for sx: float in [-0.35, 0.35]:
+		for sy: float in [-0.25, 0.25]:
+			dark.box(Vector3(sx, sy, 0.0), Vector3(0.04, 0.04, 0.045))  # the screws
+	for mi in Arch.emit(lvl, "CageSlotPlate", parts, false, mesh_node):  # i18n-ignore (node names)
+		mi.set_meta("no_batch", true)
+	for side: float in [1.0, -1.0]:
+		var label := Label3D.new()
+		label.name = "CageSlotText"
+		label.text = I18n.t(SLOT_TEXT)
+		label.font_size = 40
+		label.pixel_size = 0.0028
+		label.outline_size = 0
+		label.modulate = Color(0.2, 0.14, 0.06)
+		label.double_sided = false
+		label.position = Vector3(0, 0.12, 0.02 * side)
+		label.rotation.y = 0.0 if side > 0.0 else PI
+		label.visibility_range_end = 20.0
+		mesh_node.add_child(label)
+
+
 ## A disc (or a ring from `r_in`) facing ±z, `depth` thick.
 static func _disc(b: Arch.Buf, c: Vector3, r: float, depth: float, face: float, r_in := 0.0) -> void:
 	var sides := 32
@@ -316,6 +364,60 @@ static func _flat_ring(b: Arch.Buf, c: Vector3, r_in: float, r: float, sides: in
 			b.quad(c + d0 * r_in, c + d1 * r_in, c + d1 * r, c + d0 * r, Vector3.UP)
 
 
+## The bags' plinths (stage 2's spots: two rows of five; the bags stay where
+## they were): low steel plinths with a brass edge and a dark base.
+const PLINTHS: Array[Vector2] = [Vector2(-6, -21), Vector2(-3.5, -21), Vector2(-1.5, -21), Vector2(3.5, -21), Vector2(6, -21),
+	Vector2(-6, -18.5), Vector2(-3.5, -18.5), Vector2(-1.5, -18.5), Vector2(3.5, -18.5), Vector2(6, -18.5)]
+
+
+static func _plinths(steel: Arch.Buf, brass: Arch.Buf, dark: Arch.Buf) -> void:
+	for p: Vector2 in PLINTHS:
+		var c := Vector3(p.x, B2, p.y)
+		dark.box(c + Vector3(0, 0.03, 0), Vector3(1.1, 0.06, 0.9))
+		steel.box(c + Vector3(0, 0.1, 0), Vector3(1.2, 0.08, 1.0))
+		for e: Array in [[Vector3(0, 0, 0.5), Vector3(1.24, 0.03, 0.05)], [Vector3(0, 0, -0.5), Vector3(1.24, 0.03, 0.05)],
+				[Vector3(0.6, 0, 0), Vector3(0.05, 0.03, 1.04)], [Vector3(-0.6, 0, 0), Vector3(0.05, 0.03, 1.04)]]:
+			brass.box(c + Vector3(0, 0.145, 0) + (e[0] as Vector3), e[1])  # a brass edge round the steel top
+		for sx: float in [-0.55, 0.55]:
+			for sz: float in [-0.45, 0.45]:
+				brass.box(c + Vector3(sx, 0.1, sz), Vector3(0.07, 0.1, 0.07))  # brass corner caps
+
+
+## The round door's wall, seen from inside: a massive stepped steel surround
+## round the doorway (three steps, each prouder), bolts round it, and a brass
+## band on the outermost step.
+static func _door_surround(steel: Arch.Buf, dark: Arch.Buf, brass: Arch.Buf) -> void:
+	var w := DOOR_W / 2.0
+	for face: float in [1.0]:  # the vault side (the rotunda's face keeps the dial, the keyholes and the wheel clear)
+		var z0 := Z_DOOR if face > 0.0 else Z_DOOR - 0.3
+		for step in 3:
+			var grow := 0.45 + step * 0.45
+			var proud := 0.42 - step * 0.12
+			var zc := z0 + face * proud / 2.0
+			var top := B2 + DOOR_H + grow
+			if top > B2 + Level.WALL_H - 0.05:
+				top = B2 + Level.WALL_H - 0.05
+			var b := steel if step != 1 else dark  # steel, a dark recess, steel: it reads as steps
+			# The two jambs and the head of this step.
+			b.box(Vector3(-w - grow / 2.0 - 0.01, B2 + (top - B2) / 2.0, zc), Vector3(grow, top - B2, proud))
+			b.box(Vector3(w + grow / 2.0 + 0.01, B2 + (top - B2) / 2.0, zc), Vector3(grow, top - B2, proud))
+			var head_h := top - (B2 + DOOR_H)
+			if head_h > 0.04:
+				b.box(Vector3(0, B2 + DOOR_H + head_h / 2.0, zc), Vector3(DOOR_W + 2.0 * grow, head_h, proud))
+		# Bolts down each jamb and across the head; a brass band round the outer step.
+		var zb := z0 + face * 0.44
+		for k in 7:
+			var y := B2 + 0.3 + k * 0.38
+			for sx: float in [-1.0, 1.0]:
+				steel.box(Vector3(sx * (w + 0.18), y, zb), Vector3(0.1, 0.1, 0.06))
+		for k in 7:
+			steel.box(Vector3(-1.5 + k * 0.5, B2 + DOOR_H + 0.18, zb), Vector3(0.1, 0.1, 0.06))
+		var outer := w + 1.35
+		var zr := z0 + face * 0.2
+		brass.box(Vector3(-outer + 0.02, B2 + 1.6, zr), Vector3(0.05, 3.2, 0.03))
+		brass.box(Vector3(outer - 0.02, B2 + 1.6, zr), Vector3(0.05, 3.2, 0.03))
+
+
 ## A coffered steel ceiling: deep beams every COFFER m each way, brass-edged.
 const COFFER := 2.0
 
@@ -339,8 +441,11 @@ static func _lamps(brass: Arch.Buf, glow: Arch.Buf) -> void:
 	for z: float in LAMP_Z:
 		var top := Vector3(0, B2 + Level.WALL_H, z)
 		brass.box(top + Vector3(0, -0.3, 0), Vector3(0.03, 0.6, 0.03))
-		brass.cylinder(top + Vector3(0, -0.85, 0), 0.55, 0.12, 0.3, 16, true, false)
-		glow.cylinder(top + Vector3(0, -0.9, 0), 0.4, 0.4, 0.05, 16, false, true)
+		brass.cylinder(top + Vector3(0, -0.66, 0), 0.07, 0.07, 0.06, 12)  # the collar
+		brass.cylinder(top + Vector3(0, -0.9, 0), 0.5, 0.1, 0.26, 20, false, false)  # the shade
+		brass.cylinder(top + Vector3(0, -0.93, 0), 0.52, 0.52, 0.03, 20, false, false)  # its rolled rim
+		glow.cylinder(top + Vector3(0, -0.89, 0), 0.36, 0.36, 0.02, 20, false, true)  # the glowing inside of the shade
+		glow.cylinder(top + Vector3(0, -0.84, 0), 0.08, 0.05, 0.1, 10, true, true)  # the bulb
 
 
 const LAMP_Z: Array[float] = [-20.0, -15.0, -10.5]
