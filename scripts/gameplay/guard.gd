@@ -36,6 +36,9 @@ const WALK_SPEED := 2.2
 ## walk: before the assault he still heads for the nearest player, during it he
 ## hunts where he lost them. Patrols and searches are unchanged.
 const CHASE_SPEED := 5.4
+## How long a guard paths to the nearest reachable point of an unreachable goal (s), and how far the goal may move meanwhile (m).
+const UNREACHABLE_HOLD := 2.0
+const UNREACHABLE_NEAR := 1.0
 const HUNT_SPEED := 4.0
 ## Seconds between a chasing guard's checks of whom he can see (pre-assault).
 const SIGHT_RECHECK := 0.15
@@ -130,6 +133,14 @@ var _agent: NavigationAgent3D
 var _skip_to := -1  # host: path index steer_point moved on to (K11)
 var _skip_goal := Vector3.INF
 var _skip_point := Vector3.INF  # the point _skip_to named: a repath can renumber them
+## Host: a goal the navmesh can't reach (a player on a roof ledge with no way
+## up) and the nearest point it can, held for UNREACHABLE_HOLD s: the agent
+## paths to that instead, so it doesn't ask the engine for an unreachable path
+## every frame (each one logs an error; gb-grand's full test: 500+ in a minute,
+## frames crawled).
+var _unreachable_goal := Vector3.INF
+var _reachable_proxy := Vector3.INF
+var _unreachable_until := 0.0
 var _label: Label3D
 var _light: SpotLight3D
 
@@ -1326,10 +1337,16 @@ static func chase_speed(in_sight: bool) -> float:
 
 
 func _move_to(goal: Vector3, speed: float, delta: float) -> void:
-	_agent.target_position = goal
+	var now := Time.get_ticks_msec() / 1000.0
+	var proxied := now < _unreachable_until and goal.distance_to(_unreachable_goal) < UNREACHABLE_NEAR
+	_agent.target_position = _reachable_proxy if proxied else goal
 	# Once we've stepped past a point, keep heading for the one after it until
 	# the agent catches up (else at the 0.1 m edge we'd flip back and forth).
 	var agent_next := _agent.get_next_path_position()  # also (re)computes the path
+	if not proxied and not _agent.is_target_reachable():
+		_unreachable_goal = goal
+		_reachable_proxy = _agent.get_final_position()
+		_unreachable_until = now + UNREACHABLE_HOLD
 	var path := _agent.get_current_navigation_path()
 	var idx := maxi(_agent.get_current_navigation_path_index(), resume_index(path, _skip_to, _skip_point) if _skip_goal == goal else -1)
 	var next := steer_point(global_position, path[idx] if idx < path.size() else agent_next, path, idx)

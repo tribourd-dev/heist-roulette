@@ -181,8 +181,6 @@ func _on_session_started() -> void:
 			preload("res://scripts/gameplay/dev_route_run.gd").start(self, _heist)  # big maps (#259)
 		if Network.dev_walk_run:
 			preload("res://scripts/gameplay/dev_walk_run.gd").start(self, _heist)  # Grand Bank stage 0
-		if Network.dev_setpiece_run != "":
-			preload("res://scripts/levels/grand_bank/dev_setpiece_run.gd").start(self, _heist, Network.dev_setpiece_run)  # stage 4
 		if Network.dev_grand_run > 0:
 			preload("res://scripts/levels/grand_bank/dev_grand_run.gd").start(self, _heist, Network.dev_grand_run)  # stage 6
 		if Network.dev_beats_host:
@@ -193,6 +191,8 @@ func _on_session_started() -> void:
 			DevStealthRun.start_stealth(self, _heist, _players.get_node("1"))
 	if Network.dev_cart_run:
 		DevCartRun.start(self, _heist, _players)  # the two-person gold cart (#339)
+	if Network.dev_setpiece_run != "":  # stage 4; a joined client watches the synced state (K35)
+		preload("res://scripts/levels/grand_bank/dev_setpiece_run.gd").start(self, _heist, Network.dev_setpiece_run)
 	if Network.dev_ride_run:
 		DevRideRun.start(self, _heist, _players)  # the ride to the job (#400)
 	if Network.dev_statue_run or (Network.dev_one_more_thing and multiplayer.is_server()):

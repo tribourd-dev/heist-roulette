@@ -460,6 +460,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.all_levels = true
 		elif arg.begins_with("--join-lobby="):
 			result.join_lobby = arg.get_slice("=", 1).to_int()
+	if result.setpiece_run != "" and result.start_heist_in > 0.0:
+		result.start_heist = false  # K35: wait for a joined client, then play the set pieces
 	if result.one_more_thing:
 		# The Founder's Statue is in the bank; layout 0 and no saboteur unless asked.
 		result.level = "bank"

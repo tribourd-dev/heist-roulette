@@ -33,6 +33,14 @@ static func start(parent: Node, heist: Node, which: String) -> void:
 
 
 func _run(which: String) -> void:
+	# With --start-heist-in (K35's two-instance run) the host waits for the heist.
+	for i in 3000:
+		if _heist.is_active():
+			break
+		await get_tree().create_timer(0.1).timeout
+	if not _heist.is_active():
+		print("[setpiece-run] FAILED: the heist never started (5 min)")
+		return
 	for i in 20:
 		await get_tree().physics_frame
 	_lvl = _heist.level as GrandBankLevel
@@ -40,6 +48,9 @@ func _run(which: String) -> void:
 		print("[setpiece-run] FAILED: not the Grand Bank (use --level=grand_bank)")
 		return
 	_sp = _lvl.set_pieces
+	_watch()  # every peer: the synced state, for comparing host and client (K35)
+	if not multiplayer.is_server():
+		return
 	_id = multiplayer.get_unique_id()
 	_me = _heist.get_player(_id) as CharacterBody3D
 	_heist.heist_event.connect(func(kind: String, _d: Dictionary) -> void: _events.append(kind))
@@ -60,6 +71,81 @@ func _run(which: String) -> void:
 		_me.crouching = false
 	if which == "all":
 		print("[setpiece-run] done: %d/%d set pieces ok" % [ok, ids.size()])
+
+
+# --- K35: what every peer sees ---------------------------------------------------------------------
+
+## Every peer, until the game quits: prints "[setpiece-sync] <unix time> <json>"
+## whenever the set pieces' synced properties (and what each peer draws from
+## them) change, at most four times a second: compare a host's log with a
+## joined client's (the client should reach each host state within a second).
+func _watch() -> void:
+	var last := ""
+	while is_inside_tree():
+		if not is_instance_valid(_sp) or not is_instance_valid(_lvl):
+			print("[setpiece-sync] stopped: the level was rebuilt")
+			return
+		var snap := _snapshot()
+		var line := JSON.stringify(snap, "", true)
+		if line != last:
+			print("[setpiece-sync] %.2f %s" % [Time.get_unix_time_from_system(), line])
+			last = line
+		await get_tree().create_timer(0.25).timeout
+
+
+func _snapshot() -> Dictionary:
+	var out := {}
+	var roots: Array[Node] = [_sp]
+	for piece in _sp.pieces:  # the pieces live in the level, not under GBSetPieces
+		roots.append(piece)
+	if _lvl.vault_door != null:
+		roots.append(_lvl.vault_door)
+	if _lvl.obstacles.has("master_clock"):
+		roots.append(_lvl.obstacles.master_clock)
+	var stack: Array[Node] = roots.duplicate()
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		var sync := n as MultiplayerSynchronizer
+		if sync == null or sync.replication_config == null:
+			continue
+		var owner_node := sync.get_node(sync.root_path)
+		var key := str(_lvl.get_path_to(owner_node))
+		for prop in sync.replication_config.get_properties():
+			out["%s:%s" % [key, prop.get_concatenated_subnames()]] = _plain(owner_node.get_indexed(NodePath(prop.get_concatenated_subnames())))
+	# What each peer draws from the synced state.
+	var ch := _sp.chandelier
+	if ch != null and ch._rig != null:
+		out["drawn:chandelier_y"] = snappedf(ch._rig.position.y, 0.5)
+		out["drawn:chandelier_solid"] = ch._platform.collision_layer if ch._platform != null else -1
+	var fz := _sp.freezer
+	if fz != null and fz._door != null:
+		out["drawn:freezer_door_solid"] = fz._door.collision_layer
+	var po := _sp.polisher
+	if po != null and po._puddles != null:
+		out["drawn:puddles"] = po._puddles.multimesh.visible_instance_count
+	var sg := _sp.sign
+	if sg != null:
+		var fallen_letters := 0
+		for l in sg._letters:
+			if l != null and l.position.y < 1.0:
+				fallen_letters += 1
+		out["drawn:sign_letters_down"] = fallen_letters
+	return out
+
+
+static func _plain(v: Variant) -> Variant:
+	match typeof(v):
+		TYPE_FLOAT:
+			return snappedf(v, 0.5)
+		TYPE_VECTOR3:
+			return "%.0f,%.0f,%.0f" % [v.x, v.y, v.z]
+		TYPE_PACKED_VECTOR3_ARRAY:
+			return "%d points" % v.size()
+		TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_BYTE_ARRAY, TYPE_ARRAY, TYPE_DICTIONARY:
+			return str(v)
+	return v
 
 
 # --- Helpers -------------------------------------------------------------------------------------

@@ -210,6 +210,15 @@ func test_parse_setpiece_run_picks_the_grand_bank() -> void:
 	assert_eq(Network.parse_dev_args(PackedStringArray([])).setpiece_run, "")
 
 
+func test_parse_setpiece_run_waits_for_start_heist_in() -> void:
+	# K35: the two-instance run starts the heist once the client has joined.
+	var a := Network.parse_dev_args(PackedStringArray(["--dev-setpiece-run=all", "--start-heist-in=12"]))
+	assert_false(a.start_heist)
+	assert_eq(a.start_heist_in, 12.0)
+	var b := Network.parse_dev_args(PackedStringArray(["--start-heist-in=12", "--dev-setpiece-run=all"]))
+	assert_false(b.start_heist, "whatever the order")
+
+
 func test_parse_grand_run_crew_and_level() -> void:
 	var a := Network.parse_dev_args(PackedStringArray(["--dev-grand-run"]))
 	assert_eq(a.grand_run, 3, "a crew of three by default")
