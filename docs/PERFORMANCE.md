@@ -51,7 +51,25 @@ Same local viewpoint probe and machine as stage 5 (Ryzen 7 3700X, RTX 2060, wind
 - **Build time: 2.09 s to 1.37 s.** `Arch.batch_static` spent 563 ms reading meshes back from the GPU (`surface_get_arrays` on a rendering peer copies the renderer's buffers back). A mesh built by `Arch.Buf` now keeps its arrays (`Arch.ARRAYS_META`), a primitive is read once per shape (a plain box once at all, scaled), and GBSurfaces and GBShadows read the kept copies. Batching fell from 934 ms to 300 ms and the shadow merge from 50 ms to 9 ms. Screenshots at all 29 viewpoints match stage 5 within 0.43 % of pixels (moving NPCs).
 - **Nodes: 4,407 to 3,870.** `GBBatchMerge` gives batches that differ only by material one node with a surface each (500 to 263 nodes; the same surfaces, so the same draw calls). Knock-over props' models are baked into their own mesh node (`ObstacleDress.bake_into`; about 4 nodes each). `ToonBody` makes the dizzy stars when someone first sees stars (6 nodes per NPC). A merged batch is culled as one box, so some viewpoints draw a little more (bridge looking down 723 to 762, Staff Court 196 to 242) and some less (the street 777 to 757). The worst stays the hall floor at 839.
 - **Then the owner lifted the caps** ("No limits are needed, build it as grand as you'd like"): no node, draw-call or build budget for the Grand Bank; the floor is about 60 fps at the worst viewpoint and a load under about 5 s (docs/DECISIONS.md).
-- **The vault's dressing** (`GBVaultDressing`) adds 3 lights, the door's face and the cage gate's bars as 6 nodes, and its geometry to the vault's batches: the vault's views stay at 217–409 draw calls.
+- **The vault's dressing** (`GBVaultDressing`, after its look pass) adds 3 lights, the door's face, the cage gate's bars and the slot's plate as a few nodes, and its geometry to the vault's batches: the vault's views are 225–410 draw calls.
+- **Playable floor:** `--perf=12` windowed (vsync on) at the hall floor, the worst viewpoint: **60 fps, 1 % low 60, no slow frames**, 889 draw calls with the HUD, process 13.3 ms average, physics 5.0 ms, 3,888 nodes, 251 MB static. The level builds in 1.4 s (the floor: about 5 s). Armoured-car night, its yard: 375 draw calls; its side view 732.
+
+**`--dev-grand-run`** (scripted, guards parked; K43), headless, heist time:
+
+| Crew | Layout (night, lock) | Way in (planner) | Heist time | Take | Line | Met |
+|---|---|---|---|---|---|---|
+| 3 | 0 (none, dial) | deposit | 10:39 | $90,000 (the vault emptied: 18 trips) | $25,000 | yes |
+| 3 | 4 (armoured car, thermal) | deposit | 10:43 | $90,000 | $25,000 | yes |
+| 3 | 6 (mail day, keys) | deposit | 10:35 | $90,000 | $25,000 | yes |
+| 1 | 0 (none, dial) | subway | 7:10 | $20,000 (4 trips) | $15,000 | yes |
+| 1 | 8 (night shift, thermal) | kitchen | 8:30 | $20,000 | $15,000 | yes |
+| 1 | 2 (Founder's Day, keys), windowed | deposit | 7:04 | $20,000 | $15,000 | yes (the results screen shot) |
+
+- **The three-bot runs take 10:35–10:43, under the spec's 13–17 minutes.** They walk, hold and carry only; the spec's budget has 150 s of waiting and hiding on top, which would make about 13 minutes. The crew of three empties the vault (ten bags and eight bars) before the bank closes at minute 12, so the run's own stopping rule (the line met and closing time, or the vault empty) ends on the empty vault.
+- Each three-bot crew walked 2.2–2.4 km. Way in to the vault took about 2 minutes (casing walk 17 s, then the gates; the time lock by the master clock, wound by whoever reached the gate first).
+- **The planner over 20 layouts** (seeds 0–38 even, crew 3): the deposit appointment 17, the kitchen 2, the tunnel 1 (K42).
+
+## Grand Bank stage 5: dressing (2026-12-02, #355)
 
 ## Grand Bank stage 5: dressing (2026-12-02, #355)
 
