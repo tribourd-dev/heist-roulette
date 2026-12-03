@@ -37,12 +37,22 @@ const LOOK_OUT := Vector3(0, 0, -30)
 ## The walk-in cargo, rear to bulkhead (heist.gd VAN_CARGO).
 const CARGO := AABB(Vector3(-DispatchVan.INNER_X, -1.0, DispatchVan.REAR_Z), Vector3(DispatchVan.INNER_X * 2.0, 5.0, DispatchVan.BULKHEAD_Z))
 
-## The street sliding by: cruising speed (m/s), the strip's repeat (m) and copies.
+## The street sliding by: cruising speed (m/s), one segment of street (m), and
+## VARIANTS different segments laid in turn (#408: one segment repeated showed the
+## same buildings twice at once), so the whole street repeats every LOOP metres.
+## COPIES segments end to end cover the van's back to past the fog all lap.
 const CRUISE := 11.0
 const SEGMENT := 96.0
-const COPIES := 3
-## The strip's front edge (z), well ahead of the van's open back.
+const VARIANTS := 2
+const LOOP := SEGMENT * VARIANTS
+const COPIES := 4
+## The lowest the strip's top edge ever slides (z), ahead of the van's open
+## back; the strip starts a LOOP above it (behind the cab, unseen: copy_z).
 const STRIP_TOP := DispatchVan.REAR_Z + 20.0
+## The static road's far end (z), past the fog from the tailgate.
+const ROAD_FAR := -200.0
+## The lane line's dashes: one every LANE_STEP metres (a divisor of SEGMENT).
+const LANE_STEP := 8.0
 ## Lamp posts this far apart: a band of streetlight sweeps the cargo each time.
 const LAMP_STEP := 24.0
 ## The brake: seconds slowing to a stop, then the dip to black, a beat, the fade in.
@@ -184,9 +194,32 @@ static func faces_bulkhead(forward: Vector3, was := false) -> bool:
 	return flat.normalized().y > (0.35 if was else 0.5)
 
 
-## The strip's slide after `delta` seconds at `speed`: wraps every SEGMENT.
+## Where strip copy `k` starts (its top edge, z). Each copy runs SEGMENT down
+## the street. As the strip slides out of the back by 0..LOOP it uncovers the
+## street at its top, so the strip starts a LOOP ahead of STRIP_TOP (behind the
+## cab, unseen) and the street behind the van stays built up all lap (#408).
+static func copy_z(k: int) -> float:
+	return STRIP_TOP + LOOP - SEGMENT * k
+
+
+## The strip's slide after `delta` seconds at `speed`: wraps every LOOP.
 static func slide(offset: float, speed: float, delta: float) -> float:
-	return fposmod(offset + speed * delta, SEGMENT)
+	return fposmod(offset + speed * delta, LOOP)
+
+
+## A row of building widths filling `length` exactly, none under 7 m: the last
+## building takes up whatever would be left over (#408: rows used to stop up
+## to 4 m short, a gap of sky at every seam).
+static func row_widths(rng: RandomNumberGenerator, length: float) -> Array[float]:
+	var out: Array[float] = []
+	var left := length
+	while left > 0.01:
+		var w := rng.randf_range(7.0, 15.0)
+		if left - w < 7.0:
+			w = left
+		out.append(w)
+		left -= w
+	return out
 
 
 ## The van's speed `t` seconds into the brake: easing out to a stop at BRAKE_TIME.
@@ -244,12 +277,14 @@ func _ready() -> void:
 	_scenery = Node3D.new()
 	_scenery.name = "Street"
 	_set.add_child(_scenery)
-	var seg := _build_segment()
+	var segs: Array = []
+	for v in VARIANTS:
+		segs.append(_build_segment())  # the rng runs on: each variant differs
 	for k in COPIES:
-		for m: Mesh in seg:
+		for m: Mesh in segs[k % VARIANTS]:
 			var mi := MeshInstance3D.new()
 			mi.mesh = m
-			mi.position.z = STRIP_TOP - SEGMENT * k
+			mi.position.z = copy_z(k)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_scenery.add_child(mi)
 	_van = DispatchVan.new()  # a visual copy: the level's van is batched with the hidden level
@@ -309,8 +344,8 @@ func _solid_box(n: String, at: Vector3, size: Vector3) -> StaticBody3D:
 ## The static road: asphalt, pavements and kerbs either side (one mesh).
 func _build_road() -> void:
 	var cols := {}
-	var z0 := -200.0
-	var z1 := STRIP_TOP + 10.0
+	var z0 := ROAD_FAR
+	var z1 := STRIP_TOP + 10.0  # just past the van's cab: nothing ahead of it is ever seen
 	var length := z1 - z0
 	var mid := (z0 + z1) / 2.0
 	_put(cols, ASPHALT, Vector3((ROAD_LEFT + ROAD_RIGHT) / 2.0, -0.02, mid), Vector3(ROAD_LEFT - ROAD_RIGHT, 0.04, length))
@@ -336,17 +371,16 @@ func _put(table: Dictionary, color: Color, at: Vector3, size: Vector3) -> void:
 func _build_segment() -> Array[Mesh]:
 	var trim := {}
 	var glow := {}
-	# The lane line between us and the oncoming lane: 3 m dashes every 9 m.
+	# The lane line between us and the oncoming lane: 3 m dashes every LANE_STEP.
 	var z := 0.0
-	while z > -SEGMENT:
+	while z > -SEGMENT + 0.01:
 		_put(trim, LANE, Vector3(2.45, 0.005, z - 1.5), Vector3(0.14, 0.02, 3.0))
-		z -= 9.0
+		z -= LANE_STEP
 	# Buildings, shoulder to shoulder, both sides.
 	for side: float in [-1.0, 1.0]:
 		var front: float = RIGHT_FRONT if side < 0.0 else LEFT_FRONT
 		z = 0.0
-		while z > -SEGMENT + 4.0:
-			var w := minf(_rng.randf_range(7.0, 15.0), z + SEGMENT)
+		for w: float in row_widths(_rng, SEGMENT):
 			var h := _rng.randf_range(6.0, 17.0)
 			var colour: Color = FACADES[_rng.randi() % FACADES.size()]
 			var depth := 8.0
