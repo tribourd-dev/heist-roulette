@@ -102,6 +102,11 @@ msgstr ""
 msgid "%s bonked a guard off a teammate %s times."
 msgstr ""
 
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s bonked a guard off a teammate."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s bonked a guard with a loot bag."
@@ -118,8 +123,14 @@ msgid "%s bonked a guard with the furniture."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s bonked a guard."
+msgstr ""
+
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s bonked a teammate."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -133,6 +144,7 @@ msgid "%s bonked their own crew %s times."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s broke a door down."
 msgstr ""
@@ -150,6 +162,11 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s civilians screamed."
+msgstr ""
+
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s clanged the statue into something."
 msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
@@ -193,6 +210,7 @@ msgid "%s crashed the statue %s times."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s crashed the statue."
 msgstr ""
@@ -218,11 +236,13 @@ msgid "%s fired %s warning shots."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s fired a warning shot."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s fixed the laptop with a slap."
 msgstr ""
@@ -258,11 +278,13 @@ msgid "%s got cuffed, and a friend got them out."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s got cuffed."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s got grabbed by a guard."
 msgstr ""
@@ -337,6 +359,11 @@ msgstr ""
 msgid "%s knocked a customer flat with a throw."
 msgstr ""
 
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s knocked a customer flat."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s knocked customers flat %s times."
@@ -348,13 +375,20 @@ msgid "%s knocked over %s things."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s knocked someone out cold."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s knocked something over."
+msgstr ""
+
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s lost control of the gold cart."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -382,9 +416,19 @@ msgstr ""
 msgid "%s set off the alarm straight away."
 msgstr ""
 
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s set off the alarm."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s snapped the lemon lockpicks."
+msgstr ""
+
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s snapped the lockpicks."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -452,6 +496,11 @@ msgstr ""
 msgid "%s threw something at a guard. It worked."
 msgstr ""
 
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s threw the loot."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s tied somebody up."
@@ -503,6 +552,7 @@ msgid "%s walked into the lasers %s times."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s walked into the lasers."
 msgstr ""
@@ -512,12 +562,18 @@ msgstr ""
 msgid "%s walked off with the security tapes."
 msgstr ""
 
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s went flat on their face."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s went sprinting and fell flat."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
+#: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s wriggled out of a guard's arms."
 msgstr ""
@@ -525,6 +581,11 @@ msgstr ""
 #: scripts/ui/ping_marker.gd
 #, c-format
 msgid "%s · %d m"
+msgstr ""
+
+#: scripts/gameplay/moment_replay.gd
+#, c-format
+msgid "%s's bag burst into confetti."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -570,6 +631,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_landmarks.gd
 msgid "02  EXECUTIVE"
+msgstr ""
+
+#: scripts/gameplay/moment_replay.gd
+msgid "A bag burst into confetti."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -1329,6 +1394,7 @@ msgid "Clone their keycard"
 msgstr ""
 
 #: scripts/ui/crew_photo_view.gd
+#: scripts/ui/replay_view.gd
 msgid "Close"
 msgstr ""
 
@@ -2878,6 +2944,10 @@ msgstr ""
 msgid "I've never done this before! Is this right?"
 msgstr ""
 
+#: scripts/ui/replay_view.gd
+msgid "INSTANT REPLAY"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "If anyone robs this place, I'm going to be very disappointed in them."
 msgstr ""
@@ -4354,6 +4424,10 @@ msgstr ""
 msgid "Render scale"
 msgstr ""
 
+#: scripts/ui/results_screen.gd
+msgid "Replay"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Reset controls to defaults"
 msgstr ""
@@ -5330,6 +5404,10 @@ msgstr ""
 msgid "The alarm went off straight away."
 msgstr ""
 
+#: scripts/gameplay/moment_replay.gd
+msgid "The alarm went off."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_ways_in.gd
 msgid "The armoured-car bay"
 msgstr ""
@@ -5761,6 +5839,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The staff keep fussing over something."
+msgstr ""
+
+#: scripts/gameplay/moment_replay.gd
+msgid "The statue crashed."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -6434,6 +6516,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "Watch"
+msgstr ""
+
+#: scripts/ui/replay_view.gd
+msgid "Watch again"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
