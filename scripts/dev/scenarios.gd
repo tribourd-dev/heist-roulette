@@ -19,6 +19,7 @@ const DEFS := {
 	"temperament_tells": {"timeout": 70.0, "about": "Bank casing (#276), layout 2 (one customer of each temperament): the four stand in a row in the hall; each idles in its own way (calm coffee or standing, nervous head shakes and glances, bold leaning, nosy peering and turning to watch the unmasked player)"},  # i18n-ignore
 	"npc_life": {"timeout": 150.0, "about": "Casing unmasked in the bank: NPC bodies animate, chat up a customer and the hall guard with E (speech bubbles, the guard stops), then wait for two NPCs to chat by themselves"},  # i18n-ignore
 	"level_soak": {"timeout": 160.0, "about": "Stability: the job board through every target four times; nodes, orphans and memory per cycle"},  # i18n-ignore
+	"tutorial_then_heist": {"timeout": 60.0, "about": "Main menu -> Tutorial (the warehouse), Esc -> Leave game, then Host game: a normal session on the job board's target, not the warehouse, and the job board opens (#406)"},  # i18n-ignore
 	"pause_settings": {"timeout": 25.0, "about": "Esc pauses, the settings menu opens and closes, Esc resumes"},  # i18n-ignore
 	"bank_grab": {"timeout": 200.0, "about": "Bank smash-and-grab, solo, measured: break the office door (loud), a cash drawer, sprint to the van, try to leave; notes the time, the outcome and the payout (loud balance)"},  # i18n-ignore
 	"loud_fail": {"timeout": 240.0, "about": "Break the office door (loud), the alarm rings, the police timer runs out, the heist fails, play again"},  # i18n-ignore
@@ -150,6 +151,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _skill_beats(r)
 		"punch":
 			await _punch(r)
+		"tutorial_then_heist":
+			await _tutorial_then_heist(r)
 
 
 # --- Shared steps ----------------------------------------------------------------
@@ -1848,6 +1851,28 @@ static func _achievements(r: ScenarioRunner) -> void:
 	r.check("Back closes it", true, await r.click_button("Back"))
 	await r.frames(5)
 	r.check("closed", true, r.get_tree().root.find_child("AchievementsScreen", true, false) == null)
+
+
+## #406: after the tutorial, a hosted game used to start in the warehouse
+## again (the heist node outlives a session), where the job board is off.
+static func _tutorial_then_heist(r: ScenarioRunner) -> void:
+	await r.wait(0.5)
+	await r.click_button("Not now")
+	r.check("clicked Tutorial", true, await r.click_button("Tutorial"))
+	var h := r.heist()
+	r.check("the tutorial is in the warehouse", "training",
+		h.level_id if await r.wait_for(func() -> bool: return r.player() != null and h.level_id == "training", 8.0) else h.level_id)
+	await r.wait(1.0)
+	await r.tap("ui_cancel")
+	r.check("left the tutorial (Esc, Leave game)", true, await r.click_button("Leave game"))
+	r.check("back at the main menu", true, await r.wait_for(func() -> bool: return r.player() == null, 5.0))
+	await r.wait(0.5)
+	if not await host_from_menu(r):
+		return
+	h = r.heist()
+	r.check("a hosted game after the tutorial starts on the job board's target", Levels.DEFAULT, h.level_id)
+	var me_id := r.player().name.to_int()
+	r.check("the job board opens for the host", "Pick the job", str(h.get_interaction("job_board", me_id).get("prompt", "")))
 
 
 static func _pause_settings(r: ScenarioRunner) -> void:

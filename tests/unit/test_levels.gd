@@ -195,3 +195,13 @@ func _covered(lvl: Level, ceilings: Array, b: AABB, p: Vector3) -> bool:
 		if absf(r.position.y - (b.end.y + 0.2)) < 0.4 and p.x >= r.position.x and p.x <= r.end.x and p.z >= r.position.z and p.z <= r.end.z:
 			return true
 	return false
+
+
+func test_a_new_session_after_the_tutorial_leaves_the_warehouse() -> void:
+	# #406: the tutorial sets the level to "training" and the heist node lives on,
+	# so the next hosted game started in the warehouse, where the job board is off.
+	assert_eq(Levels.session_level("training", "", false), Levels.DEFAULT, "a normal session after the tutorial: back to the bank")
+	assert_eq(Levels.session_level("training", "", true), "", "the tutorial itself keeps its warehouse")
+	assert_eq(Levels.session_level("jewelry", "", false), "", "a target the crew picked stays picked")
+	assert_eq(Levels.session_level("bank", "casino", false), "casino", "--level wins")
+	assert_eq(Levels.session_level("bank", "training", false), "training", "--level=training is a deliberate choice")
