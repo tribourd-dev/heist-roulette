@@ -83,6 +83,13 @@ A test that passes alone but fails sharded is an isolation bug (shared files, po
     - It never uses the panel, a takedown, ties or the crowd.
   - **Goals:** the game's own win, escaped with the haul (`haul_ok()`: the score line secured, or the job done). Quiet and social ways must also raise no alarm.
   - **`way_in_<id>_calm`:** the same with guards, cameras and customers on hold, and one bag home. It checks the way's mechanics end to end: every gate with real input, the loot, the van.
+  - **`way_in_<id>_crew`** (#393, `scripts/dev/crew_tactics.gd`): the same plan played by a patient, well-informed solo bot, to see what a skilled solo player can do. Same goal as the live run.
+    - **The panel first** (not on the social ways, which cross the hall unmasked as customers; masks don't come off): the laptop through the janitor's vent (its grates open with a tool in hand), the office guard taken down from behind and tied, the cameras off, back to the closet, and out through the hall once nobody faces it.
+    - **Eyes:** before each stretch, every 2 m along it, no guard facing it (within 75° of his facing and in sight range, or within footstep range), no camera looking, and no customer looking while it carries something. If someone could see where it stands, it steps back a path point to wait.
+    - **Takedowns:** a guard in the way with his back to it is taken down and tied; one still in the way after 30 s, or standing where it has to work, is tried too. It walks up to just outside footstep range (3 m), then crouches (silent) and closes in as he turns a corner (a crouch only matches his walk).
+    - **Quiet doors:** the dock door with the barista's cloned card (cloned from behind her), not forced. After a gate that drew guards, it walks back two path points and waits for them to give up.
+    - Like the naive bot it reads every NPC's position and facing, which a player can't.
+    - Its scenarios time out at 720 s, past `tools/playtest.sh`'s 480 s watchdog: run them with `PLAYTEST_WATCHDOG=760`.
   - Not in `check.sh` (a few minutes each). Run them with `PLAYTEST_SEEDS="0 1 2 3 4" tools/playtest.sh way_in_inside way_in_roof …`.
   - The runs repeat by layout, so seeds 0–4 are fewer distinct trials than 5.
 
@@ -97,6 +104,25 @@ A test that passes alone but fails sharded is an isolation bug (shared files, po
   | mezzanine | 5/5 | 0/5 | Seeds 0, 1, 4 (no staff door): witnessed on the hall stairs and the mezzanine. Seeds 2, 3: masked in the cafe cloning the barista's keycard |
 
   The calm runs show every way in works. The live runs show a naive solo bot wins through none. That doesn't show a skilled player can't (`bank_stealth` gets through the office door quietly on 4 of 5 layouts). See #393.
+
+  **With crew tactics** (`PLAYTEST_WATCHDOG=760 PLAYTEST_SEEDS="0 1 2 3 4" tools/playtest.sh way_in_<id>_crew …`, 2026-12-03; the naive runs re-measured the same day: still 0/35): **2/35** wins, the utility steps on seeds 0 and 1 ($12,500, no alarm). Where it's caught instead:
+
+  | Where | Runs | What happens |
+  |---|---|---|
+  | The hall, laptop in hand, on the way to the janitor's closet (seeds 2, 3: cafe, dock, roof, utility, vent) | 10 | The hall guard turns the corner by the closet as it arrives (17 s in). His patrol runs 1.5 m from the route |
+  | The teller (inside, every seed) | 5 | Grabbing her raises the alarm (by design); a guard nabs it before she opens the vault (10 s in) |
+  | The mezzanine (every seed) | 5 | Seeds 0, 1, 4: witnessed on the hall stairs or the mezzanine. Seeds 2, 3: cloning the barista's card in the cafe |
+  | Cloning the barista's card for the dock door (seeds 0, 1, 4) | 3 | A tool in hand in the public cafe is "acting": a customer reports it, even cloning from behind her |
+  | The vent way itself, after the panel (seeds 0, 1, 4) | 3 | Back across the hall masked to the closet a second time: the hall guard |
+  | Hauling the office drawers home (cafe, seeds 0, 1, 4) | 3 | Back through the public cafe with a drawer. (Two $1,000 drawers are short of the score line anyway) |
+  | The roof (every seed but 2, 3) | 3 | The vault guard at the drill (seed 0); seen on the way round (seeds 1, 4) |
+  | Hauling home from the basement (utility, seed 4) | 1 | Seen on the utility steps with the bag |
+
+  What it shows:
+  - **What works:** the panel detour. In all 15 runs that reached the office it took the office guard down from behind, tied him and turned the cameras off. The cloned-card swipe at the dock door was never reached (every dock run was reported while cloning).
+  - **No takedown outside the office succeeded:** the guards it met elsewhere were facing it or had already seen it.
+  - **The wall is the public hall and cafe, masked with a tool in hand:** tools need a mask, masks don't come off, the hall guard's patrol covers the route, and customers report a tool. A crew splits that (one watches or distracts, one carries); a solo player can't.
+  - The design call (solo tuning or "solo is practice") is #393's step 2.
 - `punch` (`tools/playtest.sh punch`; screenshots need a window): the bank, masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out: a bonk, "[Bonk]", stars), at a guard (knocked out, guards nearby come to look) (#332). Shots `punch_punch_bonk`, `punch_punch_stars`. `tools/toon_contact_sheet.gd` renders every cartoon-body pose side by side.
 - `temperament_tells` (`tools/playtest.sh temperament_tells`, layout 2: one customer of each temperament; screenshots need a window): casing unmasked, the four customers stand in a row in the bank hall (NPC chats paused) and idle for 8 s: each shows only its own poses, the nervous one glances about, the nosy one turns to watch the player, calm and bold don't turn (#276). Screenshot `temperament_tells_tells_100` (left to right: calm, nervous, bold, nosy).
 - `holdup_lines` (`tools/playtest.sh holdup_lines`; screenshots need a window): the bank with guards and cameras paused; the pistol from the van, aimed with RMB (zoom, sights, slower walk), "Hands up!" said with F, "Count to a hundred" by its number key, "Walk with me" picked with the wheel (the customer follows), "Nobody move" on another customer's crowd; then the taser aimed and fired with LMB. Screenshots: `holdup_lines_pistol_hip`, `_pistol_aimed_lines`, `_hands_up_answer`, `_walk_with_me`, `_crowd_freeze`, `_taser_aimed`, `_taser_fired`. Guard reactions, "Everybody on the floor" by temperament and every validation rule are in `test_holdup_lines.gd`.

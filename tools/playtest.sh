@@ -47,7 +47,7 @@ for sd in "${BATCHES[@]}"; do
 		pids+=("$pid")
 		# Watchdog: Git Bash's `timeout` doesn't stop Godot, so kill it ourselves.
 		# Polls once a second, so it ends with the run (no stray sleep left behind).
-		( for _ in $(seq 480); do sleep 1; kill -0 "$pid" 2>/dev/null || exit 0; done; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
+		( for _ in $(seq "${PLAYTEST_WATCHDOG:-480}"); do sleep 1; kill -0 "$pid" 2>/dev/null || exit 0; done; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
 		dogs+=("$!")
 		port=$((port + 1))
 	done

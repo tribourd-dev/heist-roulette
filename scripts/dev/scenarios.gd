@@ -59,6 +59,13 @@ const DEFS := {
 	"way_in_dock_calm": {"timeout": 420.0, "about": "Bank on foot, the loading dock, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
 	"way_in_utility_calm": {"timeout": 420.0, "about": "Bank on foot, the utility steps, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
 	"way_in_mezzanine_calm": {"timeout": 420.0, "about": "Bank on foot, the mezzanine, guards, cameras and customers on hold: every gate opened with real input, a bag home, the van leaves (the way's mechanics end to end)"},  # i18n-ignore
+	"way_in_inside_crew": {"timeout": 720.0, "about": "Bank on foot, the inside job, with crew tactics (#393): the panel first (laptop through the vent), waits for guards, cameras and customers, takes down and ties the guard where it works; the goal as the live run"},  # i18n-ignore
+	"way_in_roof_crew": {"timeout": 720.0, "about": "Bank on foot, the roof, with crew tactics (#393): the panel first (laptop through the vent), waits for guards, cameras and customers, takes down and ties the guard where it works; the goal as the live run"},  # i18n-ignore
+	"way_in_vent_crew": {"timeout": 720.0, "about": "Bank on foot, the janitor's vent, with crew tactics (#393): the panel first (laptop through the vent), waits for guards, cameras and customers, takes down and ties the guard where it works; the goal as the live run"},  # i18n-ignore
+	"way_in_cafe_crew": {"timeout": 720.0, "about": "Bank on foot, through the cafe, with crew tactics (#393): the panel first (laptop through the vent), waits for guards, cameras and customers, takes down and ties the guard where it works; the goal as the live run"},  # i18n-ignore
+	"way_in_dock_crew": {"timeout": 720.0, "about": "Bank on foot, the loading dock, with crew tactics (#393): the panel first (laptop through the vent), waits for guards, cameras and customers, takes down and ties the guard where it works; the goal as the live run"},  # i18n-ignore
+	"way_in_utility_crew": {"timeout": 720.0, "about": "Bank on foot, the utility steps, with crew tactics (#393): the panel first (laptop through the vent), waits for guards, cameras and customers, takes down and ties the guard where it works; the goal as the live run"},  # i18n-ignore
+	"way_in_mezzanine_crew": {"timeout": 720.0, "about": "Bank on foot, the mezzanine, with crew tactics (#393): the panel first (laptop through the vent), waits for guards, cameras and customers, takes down and ties the guard where it works; the goal as the live run"},  # i18n-ignore
 }
 
 
@@ -142,6 +149,20 @@ static func run(n: String, r: ScenarioRunner) -> void:
 		"way_in_mezzanine":
 			await _way_in(r, n)
 		"way_in_mezzanine_calm":
+			await _way_in(r, n)
+		"way_in_inside_crew":
+			await _way_in(r, n)
+		"way_in_roof_crew":
+			await _way_in(r, n)
+		"way_in_vent_crew":
+			await _way_in(r, n)
+		"way_in_cafe_crew":
+			await _way_in(r, n)
+		"way_in_dock_crew":
+			await _way_in(r, n)
+		"way_in_utility_crew":
+			await _way_in(r, n)
+		"way_in_mezzanine_crew":
 			await _way_in(r, n)
 		"bonk":
 			await _bonk(r)
@@ -435,9 +456,10 @@ static func wait_clear(r: ScenarioRunner, points: Array, max_s: float, spot_dist
 
 # --- Scenarios -------------------------------------------------------------------
 
-## A way-in run (#385): way_in_<id>, or way_in_<id>_calm with the guards on hold.
+## A way-in run (#385): way_in_<id>, way_in_<id>_calm with the guards on hold, or
+## way_in_<id>_crew with crew tactics (#393).
 static func _way_in(r: ScenarioRunner, n: String) -> void:
-	await WayInRuns.run(r, n.trim_prefix("way_in_").trim_suffix("_calm"), n.ends_with("_calm"))
+	await WayInRuns.run(r, n.trim_prefix("way_in_").trim_suffix("_calm").trim_suffix("_crew"), n.ends_with("_calm"), n.ends_with("_crew"))
 
 
 static func _new_game(r: ScenarioRunner) -> void:

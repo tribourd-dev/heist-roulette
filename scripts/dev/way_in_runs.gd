@@ -24,6 +24,11 @@ const VAN_SPOT := Vector3(0, 0, 4.6)
 
 # --- The plan (pure, unit-tested) ------------------------------------------------
 
+## Crew tactics (#393): keycard doors are swiped with the barista's cloned
+## card, quietly, instead of forced (loud).
+const CREW_GATE_TOOLS := {"dock_door": "keycard_cloner"}
+
+
 ## Index of the path point to stand on to open a gate at `gate` (its floor
 ## point): the start of the leg passing nearest to it.
 static func stand_index(path: Array, gate: Vector3) -> int:
@@ -45,8 +50,12 @@ static func stand_index(path: Array, gate: Vector3) -> int:
 ## walk (`from` -> `to`, path indices); gate (open `gate` with `tool` from path
 ## point `stand`; the teller walks us on `to` the vault); drop; haul (loot
 ## from path point `from` until `goal`: "score" or "quiet", home by `home`:
-## "back" the same way or "inside" through the hall); leave.
-static func plan(way: Dictionary, gate_points: Dictionary) -> Array:
+## "back" the same way or "inside" through the hall); leave. `crew`: with
+## CREW_GATE_TOOLS (#393).
+static func plan(way: Dictionary, gate_points: Dictionary, crew := false) -> Array:
+	var tools := GATE_TOOLS.duplicate()
+	if crew:
+		tools.merge(CREW_GATE_TOOLS, true)
 	var path: Array = way.path
 	var steps: Array = []
 	var at := 0
@@ -57,11 +66,11 @@ static func plan(way: Dictionary, gate_points: Dictionary) -> Array:
 	for gi in gates.size():
 		var g: String = gates[gi]
 		var s := stand_index(path, gate_points.get(g, Vector3.ZERO))
-		var tool: String = "teller" if way.id == "inside" and g == "vault" else GATE_TOOLS.get(g, "")
+		var tool: String = "teller" if way.id == "inside" and g == "vault" else tools.get(g, "")
 		# A bare-hands gate before a tool's gate: take that tool along from the
 		# van (forcing a door works with it in hand), not a trip back for it.
 		if tool == "" and at == 0 and carrying == "" and gi + 1 < gates.size():
-			var next_tool: String = GATE_TOOLS.get(gates[gi + 1], "")
+			var next_tool: String = tools.get(gates[gi + 1], "")
 			if next_tool not in ["", "keycard_cloner"] and not (way.id == "inside"):
 				steps.append({"do": "tool", "tool": next_tool})
 				carrying = next_tool
@@ -119,8 +128,10 @@ static func gate_floor_points(level: Level, way: Dictionary) -> Dictionary:
 
 ## Play way in `id` start to finish. Checks each step, then the goal. `calm`:
 ## guards, cameras and customers on hold (the way's mechanics end to end, one
-## bag home); otherwise the real thing, its goal by kind.
-static func run(r: ScenarioRunner, id: String, calm := false) -> void:
+## bag home); otherwise the real thing, its goal by kind. `crew` (#393): the
+## same plan played with crew tactics (CrewTactics): the panel first, eyes on
+## cameras and customers too, takedowns where we work.
+static func run(r: ScenarioRunner, id: String, calm := false, crew := false) -> void:
 	Network.dev_lemon = "none"  # the route under test, not a lemon tool (lemon_tools covers those)
 	if not await Scenarios.host_from_menu(r):
 		return
@@ -130,8 +141,9 @@ static func run(r: ScenarioRunner, id: String, calm := false) -> void:
 	var way := _way(h.level, id)
 	if not r.check("the bank has the way in %s" % id, true, not way.is_empty()):
 		return
-	var steps := plan(way, gate_floor_points(h.level, way))
+	var steps := plan(way, gate_floor_points(h.level, way), crew)
 	r.set_meta("calm", calm)
+	r.set_meta("crew", crew)
 	if calm:
 		for n: Node in h.level.guards + h.level.cameras + h.level.civilians:
 			if n is CollisionObject3D:
@@ -139,7 +151,11 @@ static func run(r: ScenarioRunner, id: String, calm := false) -> void:
 				(n as CollisionObject3D).disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 			n.process_mode = Node.PROCESS_MODE_DISABLED
 		steps[-2].goal = "one"
-	r.note("%s (%s): %s" % [way.name, way.kind, " > ".join(steps.map(_label))])
+	if crew and way.kind != "social":
+		# The social ways cross the public hall unmasked as customers; the panel
+		# detour masks at the van (its laptop), and masks don't come off.
+		steps.insert(0, {"do": "panel"})
+	r.note("%s (%s)%s: %s" % [way.name, way.kind, " with crew tactics" if crew else "", " > ".join(steps.map(_label))])
 	var seen := {"alarm": -1.0}
 	var t0: float = r._now()
 	var watch := func() -> void:
@@ -186,6 +202,8 @@ static func _label(s: Dictionary) -> String:
 			return "%s (%s)" % [s.gate, s.tool if s.tool != "" else "hands"]
 		"haul":
 			return "haul to %s, home %s" % [s.goal, s.home]
+		"panel":
+			return "the panel first (laptop, vent)"
 	return s.do
 
 
@@ -217,15 +235,32 @@ static func _step(r: ScenarioRunner, way: Dictionary, s: Dictionary) -> bool:
 		"tool":
 			return await Scenarios.take_tool(r, s.tool)
 		"clone":
+			if r.get_meta("crew", false):
+				return await CrewTactics.clone(r)
 			return await _clone(r)
+		"panel":
+			return r.check("cameras off before the way in", true, await CrewTactics.panel_run(r))
 		"walk":
 			# Quietly: masked, wait for the guards to clear the way. Loudly: just run.
 			var loud: bool = way.kind == "loud"
+			if r.get_meta("crew", false):
+				return r.check("walked %s %d -> %d" % [way.id, s.from, s.to], true, await CrewTactics.walk(r, way.path, s.from, s.to, loud and h.is_alarm()))
 			if not h.is_unmasked(me_id) and not loud:
 				await _wait_clear(r, way.path, s.from, s.to)
 			return r.check("walked %s %d -> %d" % [way.id, s.from, s.to], true, await walk_path(r, way.path, s.from, s.to, loud))
 		"gate":
-			return r.check("opened %s (%s)" % [s.gate, s.tool if s.tool != "" else "hands"], true, await _open(r, way, s))
+			if r.get_meta("crew", false) and s.tool != "teller" and not h.is_alarm():
+				# Nobody to watch us work: take down whoever stands there.
+				if not await CrewTactics.clear_spot(r, _pt(r, way.path[s.stand])) and _caught(r):
+					return false
+				var me := r.player()
+				if me.get("crouching") == true and not ApproachCheck.is_crouch(way.path[s.stand]):
+					await r.tap("crouch")
+				await r.walk_to(_pt(r, way.path[s.stand]), [], 0.45, 15.0)
+			var opened: bool = r.check("opened %s (%s)" % [s.gate, s.tool if s.tool != "" else "hands"], true, await _open(r, way, s))
+			if opened and r.get_meta("crew", false) and s.tool != "teller":
+				await CrewTactics.lie_low(r, way.path, s.stand)
+			return opened
 		"drop":
 			if h.carried_item(me_id) != null:
 				await r.tap("drop")
@@ -436,9 +471,13 @@ static func _haul(r: ScenarioRunner, way: Dictionary, s: Dictionary) -> bool:
 		# To the last point but one: the loot lies about the way's end (bags in a
 		# vault can stand on its last point).
 		var near_end: int = maxi(on_way.path.size() - 2, at)
-		await _wait_clear(r, on_way.path, at, on_way.path.size() - 1)
-		if not await walk_path(r, on_way.path, at, near_end):
-			return r.check("reached the loot (%s)" % way.id, true, false)
+		if r.get_meta("crew", false):
+			if not await CrewTactics.walk(r, on_way.path, at, near_end):
+				return r.check("reached the loot (%s)" % way.id, true, false)
+		else:
+			await _wait_clear(r, on_way.path, at, on_way.path.size() - 1)
+			if not await walk_path(r, on_way.path, at, near_end):
+				return r.check("reached the loot (%s)" % way.id, true, false)
 		var bag = _best_bag(r, _pt(r, on_way.path[-1]))
 		if bag == null:
 			r.note("no loot left near the end of the way in")
@@ -459,8 +498,13 @@ static func _haul(r: ScenarioRunner, way: Dictionary, s: Dictionary) -> bool:
 		# Home from wherever the loot was: back to the way's last point but one first.
 		var home_from: int = trip_way.path.size() - 2
 		await r.walk_to(_pt(r, trip_way.path[home_from]), [], 0.6, 8.0)
-		await _wait_clear(r, trip_way.path, home_from, 0)
-		if not await walk_path(r, trip_way.path, home_from, 0, true):
+		var home := false
+		if r.get_meta("crew", false):
+			home = await CrewTactics.walk(r, trip_way.path, home_from, 0, h.is_alarm())
+		else:
+			await _wait_clear(r, trip_way.path, home_from, 0)
+			home = await walk_path(r, trip_way.path, home_from, 0, true)
+		if not home:
 			return r.check("carried the loot home (%s)" % way.id, true, false)
 		await r.walk_to(VAN_SPOT, [], 0.5, 6.0)
 		await r.wait_for(func() -> bool: return h.cash > cash0, 3.0)
