@@ -34,6 +34,9 @@ const CREW_NOISE := 4.0
 ## After a stagger wears off, crew punches do nothing this long, and after a
 ## knock-out KO_IMMUNITY: a griefer can't keep a teammate down (review fix).
 const STAGGER_GAP := 1.0
+## A knocked-out NPC's limp body (#409) sets off along the punch this fast (m/s), and up.
+const KNOCK_SPEED := 3.0
+const KNOCK_LIFT := 1.0
 
 var heist: Node
 
@@ -232,10 +235,14 @@ func _land(peer: int, aim: Vector3) -> void:
 				_hit_crew(peer, victim, r)
 		"guard":
 			r = resolve("guard", heist.is_alarm(), heist.has_method("is_officer") and heist.is_officer(t.node), 0, false)
-			_hit_npc(peer, t, r)
+			_hit_npc(peer, t, r, aim)
+		"limp":
+			r = {"result": "shove", "seconds": 0.0}  # a limp body goes flying; nobody's more out (#409)
+			heist.get_limp_bodies().punch(t.node, aim)
+			heist.make_noise(t.node.global_position, CREW_NOISE)  # a thump guards come to look at
 		_:
 			r = resolve("civilian", false, false, 0, false)
-			_hit_npc(peer, t, r)
+			_hit_npc(peer, t, r, aim)
 	print("[punch] %d punched %s: %s" % [peer, t.target, r.result])
 	var data := {"by": peer, "target": t.target, "kind": t.kind, "result": r.result}
 	if t.kind == "crew":
@@ -278,11 +285,20 @@ func stumble(victim: int, seconds: float, at := Vector3.INF) -> void:
 	staggered = s
 
 
-func _hit_npc(by: int, t: Dictionary, r: Dictionary) -> void:
+func _hit_npc(by: int, t: Dictionary, r: Dictionary, aim := Vector3.ZERO) -> void:
+	var push := knock_push(aim)  # the limp body sets off along the swing (#409)
 	if r.result == "ko":
-		heist.get_takedowns().take_down(by, t.target, false)
+		heist.get_takedowns().take_down(by, t.target, false, push)
 	else:
-		t.node.knock_out(r.seconds)
+		t.node.knock_out(r.seconds, push)
+
+
+## The velocity a punch along `aim` gives the body it knocks out (#409). Pure.
+static func knock_push(aim: Vector3) -> Vector3:
+	var flat := Vector3(aim.x, 0, aim.z)
+	if flat.length() < 0.0001 or not flat.is_finite():
+		return Vector3.ZERO
+	return flat.normalized() * KNOCK_SPEED + Vector3.UP * KNOCK_LIFT
 
 
 ## Host: whatever `peer` was doing stops (a grab they had breaks).
@@ -355,6 +371,12 @@ func _candidates(peer: int) -> Array:
 		if is_instance_valid(c) and not (c.is_out() or c.is_restrained() or c.surrendered or c.cstate == Civilian.CState.PANIC
 				or (c.inert and heist.get("training_extras") != true)):
 			out.append({"kind": "civilian", "target": "civ:" + c.name, "node": c})
+	var limp = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
+	if limp != null:
+		for b: LimpBody in limp.all():  # knocked-out bodies: a punch sends them flying (#409)
+			var who: Node3D = limp.character_for(b)
+			if b.carried_by == 0 and who != null and who != heist.get_player(peer):
+				out.append({"kind": "limp", "target": "limp:" + str(who.name), "node": b})
 	return out
 
 

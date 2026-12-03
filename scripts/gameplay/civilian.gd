@@ -301,6 +301,8 @@ func is_stale() -> bool:
 
 ## Back home, calm, nobody holding them.
 func reset() -> void:
+	if is_limp() and heist != null and heist.get_limp_bodies() != null:
+		heist.get_limp_bodies().wake(self, false)  # back on their feet (#409); home below
 	sleeping = false
 	set_physics_process(true)
 	leaving = false
@@ -447,6 +449,8 @@ func set_held(by: int) -> void:
 
 ## Host: tied up (true) or untied (false).
 func set_tied(tied: bool) -> void:
+	if tied and is_limp() and heist != null and heist.get_limp_bodies() != null:
+		heist.get_limp_bodies().wake(self, false)  # tied right where the body lay (#409)
 	if tied:
 		cstate = CState.TIED
 		witness = 0.0
@@ -472,8 +476,35 @@ func follow(leader: Vector3, delta: float) -> void:
 		global_position += step
 
 
-## Host: knocked out for `seconds`. Out cold, they can't witness or report.
-func knock_out(seconds: float) -> void:
+## Every peer: the LimpBody standing in for them while they're limp (#409), or null.
+var limp_body: Node3D = null
+
+
+## Lying limp (#409): out cold or tumbling; LimpBodies keeps them where the body lies.
+func is_limp() -> bool:
+	return limp_body != null and is_instance_valid(limp_body)
+
+
+## Host (LimpBodies): they get up at `point`.
+func wake_at(point: Vector3) -> void:
+	global_position = point
+	velocity = Vector3.ZERO
+
+
+func _go_limp(push: Vector3, seconds := -1.0) -> void:
+	var lb = heist.get_limp_bodies() if heist != null and heist.has_method("get_limp_bodies") else null
+	if lb != null:
+		lb.go_limp(self, push, seconds)
+
+
+## Host: knocked out for `seconds`, limp (#409), pushed by `push` (a velocity).
+## Out cold, they can't witness or report.
+func knock_out(seconds: float, push := Vector3.ZERO) -> void:
+	_knock(seconds)
+	_go_limp(push)
+
+
+func _knock(seconds: float) -> void:
 	_on_mobile = false
 	sneaking_call = false
 	cstate = CState.OUT
@@ -487,19 +518,20 @@ func knock_out(seconds: float) -> void:
 
 ## Host: held up at gunpoint for `seconds` (Weapons). Tie them to keep them.
 func surrender(seconds: float) -> void:
-	knock_out(seconds)
+	_knock(seconds)  # hands up: not limp
 	surrendered = true
 
 
 ## Host: something thrown knocked them over (#335): flat on the floor for
-## `seconds`, then up again, carrying on as they were.
-func tumble(seconds: float) -> void:
+## `seconds`, then up again, carrying on as they were. Limp meanwhile (#409).
+func tumble(seconds: float, push := Vector3.ZERO) -> void:
 	if cstate == CState.RELEASED or is_out() or is_restrained() or inert:
 		return
 	_tumble_left = maxf(_tumble_left, seconds)
 	tumbled = true
 	velocity = Vector3.ZERO
 	end_chat()
+	_go_limp(push, seconds)
 
 
 ## Level build (#205): this civilian carries a mobile phone.
@@ -598,6 +630,12 @@ func _think(delta: float, seen: int) -> void:
 			floored = false
 			captor = 0
 			_let_go()  # comes round: runs for help (or panics in the alarm)
+		return
+	if is_limp():
+		# Lying limp (#409): the tumble's clock runs; LimpBodies has the body.
+		_tumble_left = maxf(0.0, _tumble_left - delta)
+		tumbled = _tumble_left > 0.0
+		velocity = Vector3.ZERO
 		return
 	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:
 		position = _home  # fell off the map (storeys)

@@ -18,7 +18,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25  # unit tests alone take ~11.5 min on the runner (2026-12-01); 15 started cancelling green runs
+    timeout-minutes: 25  # unit tests took ~16 min serial on the runner (2026-12-03), now in 4 shards (#437); 15 used to cancel green runs
     steps:
       - uses: actions/checkout@v4
 
@@ -49,6 +49,8 @@ jobs:
 
       - name: Unit tests + multiplayer smoke test
         run: bash tools/check.sh
+        env:
+          TEST_JOBS: 4  # the runner's 4 cores, all for the unit-test shards (tools/test.sh, #437)
 
       - name: What would ship (export the pack, check for dev files and secrets)
         run: bash tools/check_pack.sh

@@ -308,6 +308,8 @@ static func punch_entry(data: Dictionary) -> Dictionary:
 			return {"sound": "bag_throw", "at": "by"}
 		"crew":
 			return {"sound": "takedown_thud", "at": "victim"}
+		"limp":
+			return {"sound": "takedown_thud", "at": "by"}  # a limp body punched across the floor (#409)
 	if data.get("result", "") == "stagger":
 		return {"sound": "takedown_thud", "at": "by"}
 	return {}

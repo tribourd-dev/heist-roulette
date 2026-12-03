@@ -146,12 +146,13 @@ func _host_step(delta: float) -> void:
 
 
 ## Host: `target` ("guard:<name>"/"civ:<name>") is out cold. Loud (a punch,
-## #332) also makes noise and panics witnesses.
-func take_down(actor: int, target: String, silent: bool) -> void:
+## #332) also makes noise and panics witnesses. `push`: the velocity their limp
+## body (#409) sets off with (a punch's swing).
+func take_down(actor: int, target: String, silent: bool, push := Vector3.ZERO) -> void:
 	var npc := _npc(target)
 	if npc == null:
 		return
-	npc.knock_out(OUT_TIME)
+	npc.knock_out(OUT_TIME, push)
 	print("[heist] %s taken down (%s)" % [npc.name, "silent" if silent else "loud"])
 	heist.heist_event.emit("takedown", {"by": actor, "target": target, "silent": silent})
 	if silent:

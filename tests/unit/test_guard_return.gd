@@ -27,6 +27,7 @@ func before_each() -> void:
 		if NavigationServer3D.map_get_iteration_id(map) > 0 \
 				and NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, 3)).distance_to(Vector3(0, 0, 3)) < 1.0:
 			break
+	await NavSettle.settle(heist.level)  # "> 0" can still be an older map (#437)
 
 
 func _office_guard() -> Node3D:

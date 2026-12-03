@@ -11,6 +11,34 @@ func _heist() -> Node:
 	return heist
 
 
+## Every target on the board, built once for the read-only tests below (#437:
+## each test used to build all of them again). Built in the tree, as before, then
+## taken out of it at once, so nothing moves between the tests that read them.
+var _built: Array[Level] = []
+
+
+func _every_level() -> Array[Level]:
+	if _built.is_empty():
+		for id in Levels.ORDER:
+			var heist: Node = HeistScript.new()
+			add_child(heist)
+			var lvl: Level = Levels.create(id)
+			lvl.heist = heist
+			add_child(lvl)
+			lvl.build()
+			remove_child(lvl)
+			remove_child(heist)
+			_built.append(lvl)
+	return _built
+
+
+func after_all() -> void:
+	for lvl in _built:
+		lvl.heist.free()
+		lvl.free()
+	_built.clear()
+
+
 func test_registry_order_matches_all() -> void:
 	for id in Levels.ORDER:
 		assert_true(Levels.has(id), id)
@@ -19,11 +47,10 @@ func test_registry_order_matches_all() -> void:
 
 
 func test_every_level_builds() -> void:
-	for id in Levels.ORDER:
-		var lvl: Level = Levels.create(id)
-		lvl.heist = _heist()
-		add_child_autofree(lvl)
-		lvl.build()
+	var built := _every_level()
+	for k in Levels.ORDER.size():
+		var id: String = Levels.ORDER[k]
+		var lvl := built[k]
 		assert_eq(lvl.level_id(), id)
 		assert_ne(lvl.display_name(), "", id)
 		assert_gt(lvl.brief().size(), 0, "%s has a brief" % id)
@@ -33,11 +60,10 @@ func test_every_level_builds() -> void:
 
 
 func test_positions_on_floor() -> void:
-	for id in Levels.ORDER:
-		var lvl: Level = Levels.create(id)
-		lvl.heist = _heist()
-		add_child_autofree(lvl)
-		lvl.build()
+	var built := _every_level()
+	for k in Levels.ORDER.size():
+		var id: String = Levels.ORDER[k]
+		var lvl := built[k]
 		# On a storey's floor (#259: basements, mezzanines and roofs count). A guard
 		# not on shift yet (the Head Office's night guards, until closing time) waits
 		# off the map, as a retired guard does.
@@ -51,11 +77,10 @@ func test_positions_on_floor() -> void:
 
 
 func test_names_unique() -> void:
-	for id in Levels.ORDER:
-		var lvl: Level = Levels.create(id)
-		lvl.heist = _heist()
-		add_child_autofree(lvl)
-		lvl.build()
+	var built := _every_level()
+	for k in Levels.ORDER.size():
+		var id: String = Levels.ORDER[k]
+		var lvl := built[k]
 		var seen := {}
 		for n in lvl.guards + lvl.cameras + lvl.bags:
 			assert_false(seen.has(n.name), "%s: %s twice" % [id, n.name])
@@ -157,11 +182,10 @@ func test_level_syncs_wait_for_each_peer() -> void:
 ## K2 (Phase 8): one ceiling per building; the depot's garage and office keep
 ## the alley between them open to the sky.
 func test_ceilings_per_building() -> void:
-	for id in Levels.ORDER:
-		var lvl: Level = Levels.create(id)
-		lvl.heist = _heist()
-		add_child_autofree(lvl)
-		lvl.build()
+	var built := _every_level()
+	for k in Levels.ORDER.size():
+		var id: String = Levels.ORDER[k]
+		var lvl := built[k]
 		var roofs := lvl.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Ceiling"))
 		if lvl.roofs.is_empty():
 			assert_eq(roofs.size(), lvl.buildings.size(), id)
