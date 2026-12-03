@@ -61,6 +61,7 @@ static func build(lvl: GrandBankLevel) -> void:
 		mi.set_meta("storey", -2)
 	_lights(lvl)
 	_door_face(lvl)
+	_crest(lvl)
 	_gate_bars(lvl)
 	_slot_plate(lvl)
 	_storey_sign(lvl)
@@ -356,17 +357,47 @@ static func _disc(b: Arch.Buf, c: Vector3, r: float, depth: float, face: float, 
 
 # --- The floor and the light ---------------------------------------------------------------------
 
+## The crest in the middle of the floor, under the middle pendant: the hall's
+## marble medallion (the pack's rotunda marble) inlaid in a brass frame, on the
+## walk from the door to the cage between the plinths. Flat, no collider: it
+## blocks nothing (the owner's review of the final shots: the middle of the
+## floor was an empty grey field).
+const CREST_AT := Vector3(1.0, B2 + 0.03, -15.0)
+const CREST_SIZE := Vector2(4.6, 3.86)  # the medallion's own aspect (23.6 x 19.8)
+
+
 static func _floor(jade: Arch.Buf, brass: Arch.Buf) -> void:
-	var c := Vector3(1.0, B2 + 0.006, -15.0)  # between the pallets and the cage, clear of the cart
-	_flat_ring(jade, c, 0.0, 1.5, 36)
-	_flat_ring(brass, c + Vector3(0, 0.002, 0), 1.5, 1.65, 36)
-	_flat_ring(brass, c + Vector3(0, 0.002, 0), 0.55, 0.62, 24)
-	for i in 8:  # the compass's points
-		var a := TAU * i / 8.0
-		var r := 1.4 if i % 2 == 0 else 0.9
-		var d := Vector3(cos(a), 0, sin(a))
-		var s := Vector3(-d.z, 0, d.x) * 0.12
-		brass.tri(c + Vector3(0, 0.003, 0) + d * r, c + Vector3(0, 0.003, 0) + s, c + Vector3(0, 0.003, 0) - s, Vector3.UP)
+	var c := CREST_AT
+	var hx := CREST_SIZE.x / 2.0
+	var hz := CREST_SIZE.y / 2.0
+	# A jade band round the medallion, then a brass frame, each a hair proud.
+	for e: Array in [[Vector3(0, 0, hz + 0.18), Vector3(CREST_SIZE.x + 0.72, 0.012, 0.36)], [Vector3(0, 0, -hz - 0.18), Vector3(CREST_SIZE.x + 0.72, 0.012, 0.36)],
+			[Vector3(hx + 0.18, 0, 0), Vector3(0.36, 0.012, CREST_SIZE.y)], [Vector3(-hx - 0.18, 0, 0), Vector3(0.36, 0.012, CREST_SIZE.y)]]:
+		jade.box(c + e[0] + Vector3(0, -0.012, 0), e[1])
+	for e: Array in [[Vector3(0, 0, hz + 0.39), Vector3(CREST_SIZE.x + 0.86, 0.02, 0.07)], [Vector3(0, 0, -hz - 0.39), Vector3(CREST_SIZE.x + 0.86, 0.02, 0.07)],
+			[Vector3(hx + 0.39, 0, 0), Vector3(0.07, 0.02, CREST_SIZE.y + 0.86)], [Vector3(-hx - 0.39, 0, 0), Vector3(0.07, 0.02, CREST_SIZE.y + 0.86)],
+			[Vector3(0, 0, hz + 0.02), Vector3(CREST_SIZE.x + 0.04, 0.02, 0.04)], [Vector3(0, 0, -hz - 0.02), Vector3(CREST_SIZE.x + 0.04, 0.02, 0.04)],
+			[Vector3(hx + 0.02, 0, 0), Vector3(0.04, 0.02, CREST_SIZE.y)], [Vector3(-hx - 0.02, 0, 0), Vector3(0.04, 0.02, CREST_SIZE.y)]]:
+		brass.box(c + e[0], e[1])
+
+
+## The medallion itself: one textured quad (a draw call in the vault).
+static func _crest(lvl: GrandBankLevel) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "VaultCrest"
+	var plane := PlaneMesh.new()
+	plane.size = CREST_SIZE
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load(GBLandmarks.DECO % "rotunda_marble")
+	mat.roughness = 0.35
+	mat.metallic_specular = 0.7
+	plane.material = mat
+	mi.mesh = plane
+	mi.position = lvl._m(CREST_AT + Vector3(0, 0.004, 0))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta("no_batch", true)
+	mi.set_meta("storey", -2)
+	lvl.add_child(mi, true)
 
 
 static func _flat_ring(b: Arch.Buf, c: Vector3, r_in: float, r: float, sides: int) -> void:

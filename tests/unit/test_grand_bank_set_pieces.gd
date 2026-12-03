@@ -314,6 +314,12 @@ func test_a_client_puts_the_letters_and_the_chandelier_back_from_the_synced_stat
 	assert_almost_eq(ch._rig.position.y, Chandelier.AT.y, 0.01)
 
 
+func test_the_sign_stands_in_front_of_the_pavilion_drum() -> void:
+	# The owner's review of the final shots: the drum hid "ROU" from the street.
+	var front := GBSilhouette.PAV_C.y + GBSilhouette.PAV_R + 0.35  # its ring and colonnettes
+	assert_gt(RoofSign.Z, front, "every letter is proud of the drum, so the street reads the whole name")
+
+
 func test_sign_reads_what_is_left() -> void:
 	var g := PackedInt32Array()
 	g.resize(RoofSign.TEXT.length())

@@ -13,8 +13,11 @@ extends GBSetPiece
 
 const TEXT := "PROSPEROUS BANK"  # i18n-ignore (big letters on a sign: the bank's name)
 const Y := 11.1
-## The parapet's line (unmirrored z) and the letters' spacing.
-const Z := 3.0
+## The letters' line (unmirrored z) and their spacing. Proud of the parapet,
+## in front of the pavilion's drum (r 2.4 round z 0.8, its ring to 3.5): at
+## the parapet's own line (3.0) the drum hid "ROU" from the street (the
+## owner's review of the final shots).
+const Z := 3.75
 const STEP := 0.85
 const LETTER_Y := 1.75
 const PAVEMENT_Z := 6.8
@@ -64,7 +67,10 @@ func build_look() -> void:
 		add_child(l, true)
 		_letters.append(l)
 		target_body("sign_%d" % i, "SignLetterGrip%d" % i, _home(i) + Vector3(0, -0.6, -0.35), Vector3(0.7, 0.9, 0.5))
-	boxes("SignFrame", [[Vector3(0, Y + 1.15, Z + 0.05), Vector3(TEXT.length() * STEP + 0.4, 0.12, 0.12)]], Color(0.3, 0.3, 0.32), false, 120.0)
+	var frame := [[Vector3(0, Y + 1.15, Z + 0.05), Vector3(TEXT.length() * STEP + 0.4, 0.12, 0.12)]]
+	for x in [-6.0, -3.0, 3.0, 6.0]:  # brackets back to the parapet
+		frame.append([Vector3(x, Y + 1.15, (3.0 + Z) / 2.0 + 0.05), Vector3(0.1, 0.1, Z - 3.0 + 0.1)])
+	boxes("SignFrame", frame, Color(0.3, 0.3, 0.32), false, 120.0)
 
 
 func _home(i: int) -> Vector3:
