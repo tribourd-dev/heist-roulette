@@ -22,6 +22,7 @@ The target is **60 fps on the minimum spec**, and **Steam Deck Verified**. This 
 | **Rendering** (min spec, Low) | ≤ 10 ms | Leaves headroom for spikes |
 | **Single-frame spikes** | ≤ 33 ms, never during play | No hitch when a level loads mid-session |
 | **Scene size** | ≤ 2,000 nodes per level | Today about 700 |
+| **Grand Bank only** | nodes ≤ 4,500, draw calls ≤ 1,100 (worst viewpoint), build ≤ 2 s: **reported, not gating (owner, 2026-12-02)**. The floor is about 60 fps at the worst viewpoint on the dev machine, a load under about 5 s, and about 30 NPCs | The owner lifted the caps for the polish pass (`docs/DECISIONS.md`) |
 | **Draw calls** (after art) | ≤ 1,500 on Low | Check with the windowed `--perf` capture and Godot's monitors |
 | **Memory** | ≤ 2 GB | Below the Deck's shared-memory pressure |
 

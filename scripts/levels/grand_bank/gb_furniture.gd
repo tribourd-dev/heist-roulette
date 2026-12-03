@@ -169,6 +169,14 @@ static func pieces(kind: String, accent := "blue") -> Array:
 			_p(o, Vector3(0, 0.795, -0.2), Vector3(0.9, 0.01, 0.55), "felt")
 			_p(o, Vector3(-0.6, 0.86, -0.45), Vector3(0.14, 0.14, 0.14), "brass", true)
 			_p(o, Vector3(0.5, 0.82, -0.1), Vector3(0.3, 0.04, 0.22), "paper", true)
+			# The banker's lamp, the inkstand and the telephone.
+			_p(o, Vector3(0.75, 0.81, -0.55), Vector3(0.14, 0.03, 0.14), "brass", true)
+			_p(o, Vector3(0.75, 0.95, -0.55), Vector3(0.03, 0.26, 0.03), "brass", true)
+			_p(o, Vector3(0.75, 1.08, -0.48), Vector3(0.34, 0.1, 0.16), "green", true)
+			_p(o, Vector3(0.75, 1.03, -0.48), Vector3(0.28, 0.02, 0.1), "lamp", true)
+			_p(o, Vector3(-0.15, 0.81, -0.55), Vector3(0.3, 0.04, 0.14), "brass", true)
+			_p(o, Vector3(-0.2, 0.86, -0.55), Vector3(0.05, 0.06, 0.05), "dark", true)
+			_p(o, Vector3(-0.8, 0.83, -0.05), Vector3(0.2, 0.08, 0.16), "dark", true)
 			_armchair(o, Vector3(0, 0, -1.25 + 1.6), accent, 0.62, true)
 		"console":
 			_p(o, Vector3(0, 0.74, -0.15), Vector3(2.6, 0.08, 0.9), "dark")
@@ -178,12 +186,18 @@ static func pieces(kind: String, accent := "blue") -> Array:
 				_p(o, Vector3(x, 1.0, -0.365), Vector3(0.54, 0.34, 0.01), "screen", true)
 			_p(o, Vector3(0, 0.79, 0.05), Vector3(1.6, 0.03, 0.3), "dark", true)
 			_chair(o, Vector3(0, 0, 0.35), accent)
+			for x in [-1.1, 0.55]:
+				_p(o, Vector3(x, 0.83, -0.05), Vector3(0.08, 0.1, 0.08), "enamel", true)  # mugs
+			_p(o, Vector3(0.95, 0.79, -0.25), Vector3(0.3, 0.02, 0.22), "paper", true)  # the log book
 		"counter":
 			_p(o, Vector3(0, 0.5, 0), Vector3(2.0, 1.0, 0.66), "wood")
 			_p(o, Vector3(0, 1.025, 0), Vector3(2.06, 0.05, 0.72), "enamel")
 			_p(o, Vector3(0, 0.95, 0.34), Vector3(2.0, 0.04, 0.02), "brass")
 			_p(o, Vector3(-0.6, 1.15, 0.0), Vector3(0.3, 0.2, 0.3), "steel", true)  # a till
 			_p(o, Vector3(0.5, 1.1, -0.1), Vector3(0.1, 0.1, 0.1), "enamel", true)
+			_p(o, Vector3(0.1, 1.06, -0.15), Vector3(0.36, 0.02, 0.36), "brass", true)  # a cake stand
+			_p(o, Vector3(0.1, 1.12, -0.15), Vector3(0.26, 0.1, 0.26), "ochre", true)
+			_p(o, Vector3(0.8, 1.08, 0.1), Vector3(0.08, 0.06, 0.08), "enamel", true)
 		"kitchen":
 			_p(o, Vector3(0, 0.44, 0), Vector3(2.0, 0.88, 0.66), "enamel")
 			_p(o, Vector3(0, 0.9, 0), Vector3(2.04, 0.04, 0.7), "steel")
@@ -191,6 +205,10 @@ static func pieces(kind: String, accent := "blue") -> Array:
 			_p(o, Vector3(0.55, 0.9, 0), Vector3(0.5, 0.02, 0.4), "dark")  # the sink
 			_p(o, Vector3(0.55, 1.1, -0.28), Vector3(0.04, 0.36, 0.04), "steel", true)
 			_p(o, Vector3(-0.5, 1.0, 0.05), Vector3(0.28, 0.16, 0.28), "steel", true)  # a pan
+			_p(o, Vector3(0.05, 1.02, -0.15), Vector3(0.16, 0.2, 0.14), "red", true)  # the kettle
+			_p(o, Vector3(-0.85, 1.0, -0.2), Vector3(0.26, 0.16, 0.16), "enamel", true)  # the toaster
+			for i in 3:
+				_p(o, Vector3(0.3 + i * 0.1, 0.96, -0.25), Vector3(0.07, 0.09, 0.07), ["blue", "enamel", "ochre"][i], true)
 		"bar":
 			_p(o, Vector3(0, 0.52, 0.1), Vector3(2.4, 1.04, 0.5), "wood")
 			_p(o, Vector3(0, 1.07, 0.15), Vector3(2.5, 0.06, 0.6), "enamel")
@@ -224,6 +242,8 @@ static func pieces(kind: String, accent := "blue") -> Array:
 				for k in 3:
 					_p(o, Vector3(-0.8 + i * 0.4, 1.55 + k * 0.05, 0.227), Vector3(0.24, 0.02, 0.01), "dark")
 				_p(o, Vector3(-0.66 + i * 0.4, 1.0, 0.235), Vector3(0.03, 0.12, 0.02), "dark", true)
+			_p(o, Vector3(-0.5, 2.0, 0), Vector3(0.5, 0.2, 0.3), "hessian", true)  # a holdall on top
+			_p(o, Vector3(0.45, 1.98, -0.05), Vector3(0.3, 0.16, 0.26), "card", true)
 		"bench":
 			_p(o, Vector3(0, 0.42, 0), Vector3(1.8, 0.06, 0.42), "oak")
 			for x in [-0.75, 0.75]:
@@ -245,6 +265,8 @@ static func pieces(kind: String, accent := "blue") -> Array:
 				for z in [-0.24, 0.24]:
 					_p(o, Vector3(x, 0.17, z), Vector3(0.06, 0.34, 0.06), "wood")
 			_p(o, Vector3(0.2, 0.43, 0), Vector3(0.3, 0.04, 0.22), "paper", true)
+			_p(o, Vector3(-0.3, 0.45, 0.1), Vector3(0.08, 0.08, 0.08), "enamel", true)  # a cup
+			_p(o, Vector3(-0.25, 0.42, -0.12), Vector3(0.26, 0.02, 0.2), "red", true)  # a magazine
 		"cafe_set":
 			_round_table(o, Vector3.ZERO, 0.42)
 			_chair(o, Vector3(-0.68, 0, 0), accent, false, 90.0)
@@ -259,6 +281,8 @@ static func pieces(kind: String, accent := "blue") -> Array:
 				_p(o, Vector3(0, 0.21, z), Vector3(0.06, 0.42, 0.22), "steel")
 			for x in [-0.6, 0.1, 0.7]:
 				_p(o, Vector3(x, 0.8, 0.15 if x > 0 else -0.15), Vector3(0.3, 0.03, 0.22), "steel", true)  # trays
+				_p(o, Vector3(x + 0.08, 0.86, 0.15 if x > 0 else -0.15), Vector3(0.08, 0.09, 0.08), "enamel", true)
+			_p(o, Vector3(-0.2, 0.84, 0.0), Vector3(0.1, 0.18, 0.1), "red", true)  # the sauce
 		"dining_table":
 			_p(o, Vector3(0, 0.74, 0), Vector3(1.2, 0.06, 5.8), "wood")
 			_p(o, Vector3(0, 0.775, 0), Vector3(1.0, 0.01, 5.6), "enamel")  # the cloth
@@ -290,6 +314,8 @@ static func pieces(kind: String, accent := "blue") -> Array:
 				_p(o, Vector3(x, 1.15, -0.22), Vector3(0.3, 0.1, 0.16), "green", true)  # the banker's lamp
 				_p(o, Vector3(x, 1.09, -0.22), Vector3(0.24, 0.02, 0.1), "lamp", true)
 			_p(o, Vector3(0.1, 0.8, 0.15), Vector3(0.5, 0.05, 0.35), "paper", true)
+			for i in 3:
+				_p(o, Vector3(-0.7 + i * 0.12, 0.83 + i * 0.06, 0.25), Vector3(0.26, 0.06, 0.34), ["red", "green", "blue"][i], true)  # a pile of ledgers
 		"sorting_table":
 			_p(o, Vector3(0, 0.87, 0), Vector3(2.0, 0.06, 1.0), "oak")
 			for x in [-0.9, 0.9]:
@@ -471,6 +497,16 @@ static func _desk(o: Array, at: Vector3, accent: String, no_chair := false, flip
 	_p(o, at + Vector3(-0.45, 0.77, 0.05 * f), Vector3(0.24, 0.02, 0.32), "paper", true)
 	_p(o, at + Vector3(-0.15, 0.79, 0.12 * f), Vector3(0.36, 0.03, 0.12), "dark", true)  # a keyboard
 	_p(o, at + Vector3(0.62, 0.8, 0.1 * f), Vector3(0.18, 0.06, 0.12), "dark", true)  # a phone
+	# The polish pass: whose desk it is. A mug, a pen pot, a framed photo, a
+	# stack of folders and, where someone sits, a little plant.
+	_p(o, at + Vector3(-0.68, 0.805, 0.2 * f), Vector3(0.08, 0.1, 0.08), ["red", "enamel", "blue", "ochre"][int(absf(at.z * 10.0)) % 4], true)
+	_p(o, at + Vector3(-0.7, 0.81, -0.25 * f), Vector3(0.07, 0.11, 0.07), "dark", true)
+	_p(o, at + Vector3(0.55, 0.84, -0.28 * f), Vector3(0.14, 0.17, 0.02), "brass", true, Basis(Vector3.RIGHT, 0.2 * f))
+	_p(o, at + Vector3(-0.35, 0.8, -0.28 * f), Vector3(0.3, 0.06, 0.22), "ochre", true)
+	_p(o, at + Vector3(-0.35, 0.84, -0.28 * f), Vector3(0.28, 0.03, 0.21), "blue", true)
+	if not no_chair:
+		_p(o, at + Vector3(0.7, 0.82, -0.3 * f), Vector3(0.1, 0.09, 0.1), "orange", true)  # a pot
+		_p(o, at + Vector3(0.7, 0.93, -0.3 * f), Vector3(0.18, 0.14, 0.16), "green", true)
 	if not no_chair:
 		_chair(o, at + Vector3(0.1, 0, 0.62 * f), accent, false, 0.0 if not flip else 180.0)
 

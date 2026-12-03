@@ -29,7 +29,7 @@ const B1 := -3.7
 const B2 := -7.4
 const ONE := 3.7
 const TWO := 7.4
-const DRAW_RANGE := 28.0
+const DRAW_RANGE := 45.0  # the polish pass: was 28
 ## The day's cash, by the "cash" choice: where its six bags lie.
 const DAY_CASH := [
 	[Vector3(-5, 0, -29), Vector3(-3, 0, -29), Vector3(-1, 0, -29), Vector3(1, 0, -29), Vector3(3, 0, -29), Vector3(5, 0, -29)],

@@ -69,7 +69,26 @@ Same local viewpoint probe and machine as stage 5 (Ryzen 7 3700X, RTX 2060, wind
 - Each three-bot crew walked 2.2–2.4 km. Way in to the vault took about 2 minutes (casing walk 17 s, then the gates; the time lock by the master clock, wound by whoever reached the gate first).
 - **The planner over 20 layouts** (seeds 0–38 even, crew 3): at first the deposit appointment 17, the kitchen 2, the tunnel 1 (K42). After the appointment became the clerk's (12 s) and a camera went on the archives: **the tunnel 8 (40 %), the front 5, the appointment 4, the kitchen 3**. The runs in the table above were made before that change (they used the appointment).
 
-## Grand Bank stage 5: dressing (2026-12-02, #355)
+## Grand Bank polish pass (gb-polish, 2026-12-02)
+
+The owner lifted the node, draw-call and build-time caps (`docs/DECISIONS.md`): they are reported, not gating. Same local probe as stage 5: one windowed process, 1600 × 900, seed 0, the full population on Normal, 39 viewpoints (stage 5's plus a view per district and the atrium). New: frame times with **vsync off** (the average over 90 frames). The machine (Ryzen 7 3700X, RTX 2060) was shared with stage 6's headless dev runs and a local LLM during both runs, so the fps are a floor, not a baseline.
+
+| | Before (stage 5) | After the polish | Floor |
+|---|---|---|---|
+| Worst viewpoint (draw calls) | 853 (hall floor) | 1,214 (the loans hall) | reported only |
+| Hall floor / bridge down / trading / archives / rotunda / east terrace (the spec's six) | 853 / 682 / 700 / 511 / 290 / 486 | 1,072 / 864 / 965 / 689 / 337 / 599 | |
+| Street / atrium from the mezzanine | 776 / — | 1,094 / 1,012 | |
+| Slowest viewpoint, vsync off | 109 fps (cash office) | 90 fps (loans hall) | about 60 fps |
+| Spec's six, vsync off | 117 / 115 / 115 / 173 / 178 / 150 fps | 98 / 107 / 94 / 145 / 162 / 144 fps | about 60 fps |
+| Nodes, windowed | 4,416 | 5,094 | reported only |
+| Level build (`build_ms`, the load) | 2,268 ms | 3,402–3,601 ms | about 5 s |
+| Of which the polish pass | — | 770–810 ms (scan 45, corners 243, walls and fittings 150, hall and street 300–340) | |
+| Static memory | 239 MB | 317 MB | |
+
+- **What the draw calls went on:** about 214 shadowless mood lights don't add draw calls by themselves (Forward+ clusters them); the new batches do: fittings, wall dressing and corner pieces add a few materials per district in sight, the hall trim and balustrades a handful, and the street's cars and lamps cast the sun's shadow (they don't batch: the lamps are taller than a storey).
+- **Nodes:** +678. The lights (226), the corner pieces' box colliders (166 shapes in a body per district, outside the navmesh region, not folded), the street's colliders, and the batches.
+- **The worst frame spikes** (25–45 ms, before and after alike) come with switching viewpoints in the probe, not with the polish.
+- `--dev-route-run --level=grand_bank`: 12/12 ways in and 19/19 layer answers on seeds 0, 1 and 7.
 
 ## Grand Bank stage 5: dressing (2026-12-02, #355)
 

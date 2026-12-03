@@ -581,3 +581,20 @@ Built in code (`gb_dressing.gd`, `gb_furniture.gd`), no asset files: GBFurniture
 | `fx_pest_haze`, `prop_pest_tent_sign` | translucent green sheets; "PEST CONTROL — KEEP OUT" labels | the east wing's ground floor (pest control) | a fog volume and tent tape |
 | `prop_reno_board`, `prop_tarp`, `prop_stud_wall`, `prop_rubble` | plywood box, blue tarp boxes, a pale wall panel with a sign, brick-coloured boxes | the renovation hole, the control room's skylight, the deposit hall's south wall, the spur's mouth | plywood sheet, tarp with ropes, plasterboard on studs, a collapsed tunnel |
 | `amb_room_grand_bank.ogg` | the small bank's room tone (`Loops.ROOM_STAND_INS`) | the Head Office | a bigger, echoing marble-hall tone |
+
+## Grand Bank polish pass (gb-polish, 2026-12-02; code-built placeholders today)
+
+Built in code (`gb_polish.gd`, `gb_polish_kit.gd`, `gb_grand_hall.gd`, `gb_street.gd`), no asset files. Wall kinds must stay within 0.2 m of their wall (`GBPolishKit.WALL_PROUD`); solid kinds inside their footprint (`GBPolishKit.KINDS`). Art that would lift these the most, in order:
+
+| Asset | Placeholder now | Where | Needed |
+|---|---|---|---|
+| `kit_car_parked` (three or four body styles) | chamfered boxes, round box wheels, chrome strips | ten cars along both kerbs of the street | 1930s-ish saloons and a delivery van, 4.2 × 1.8 m, read at 40 m: the street is the first impression |
+| `kit_terrace_shopfront` | the neighbour fronts' boxes, reused across the road | the far side of the street (five lots) | shopfronts with signs and lit windows facing the bank |
+| `prop_lamp_standard` | iron cylinders and a glowing globe | eleven along both pavements | a fluted cast-iron lamp standard with a lantern |
+| `kit_soane_trim` (pilaster with Ionic capital, cornice with dentils, coffer panel, balustrade baluster) | travertine boxes and cylinders | the great hall, the teller line, the soffit, the atrium's balustrades | carved stone pieces at the same sizes; the coffers want a rosette |
+| `prop_pendant_lamp`, `prop_lantern_hall`, `prop_wall_sconce`, `prop_troffer`, `prop_bulkhead`, `prop_strip_light` | brass cylinders with an emissive shade; steel trays with an emissive panel | every ceiling, by district mood | light fittings in the bank's brass and green |
+| `prop_radiator`, `prop_picture_frame` (landscape, portrait), `prop_office_poster`, `prop_wall_chart`, `prop_fire_extinguisher`, `prop_switch_box`, `prop_conduit`, `prop_coat_hooks` | enamel fins; brass frames round flat canvases; paper boxes | the walls of every room (769 pieces) | wall pieces under 0.2 m deep; posters and charts with comedic bank-internal text (translated, or wordless) |
+| `prop_potted_palm`, `prop_coat_stand`, `prop_water_cooler`, `prop_umbrella_stand`, `prop_archive_boxes`, `prop_photocopier`, `prop_founder_bust`, `prop_floor_lamp`, `prop_small_safe`, `prop_tool_chest`, `prop_oil_drum` | boxes and cylinders | 166 room corners | corner props inside their footprints |
+| Desk clutter (mug, pen pot, photo frame, folders, desk plant, banker's lamp, inkstand, kettle, toaster) | small boxes on the furniture | every desk, counter and table | a small-props sheet; they are part of the furniture batches |
+| `vfx_light_shaft` | three additive quads with a generated gradient | two shafts from the dome to the hall floor | a soft volumetric shaft texture, or a fog volume if the renderer allows |
+

@@ -757,9 +757,9 @@ That is over a million combinations before mirroring. More usefully, the five th
 | Host simulation, 4 players, Hard, idle | ≤ 4 ms process + physics (the existing budget) | headless, `--level=grand_bank --seed=0 --difficulty=hard --perf=10`, with three `--join --bot` clients |
 | Host simulation, alarm and 8 officers | ≤ 6 ms, no frame over 12 ms | `--dev-assault-run --level=grand_bank` with `--perf` |
 | Windowed frame, dev machine, High | 60 fps; 1 % low no worse than today's bank (34–42 fps, T7) | `--perf=12` at six viewpoints with `--start-at=X,Z,K`: the hall floor, the bridge, the trading floor, the archives, the rotunda, the east terrace. Once with vsync on, once with the vsync-off profile |
-| Draw calls | ≤ 1,100 at the worst viewpoint (greybox); ≤ 1,500 on Low after art | the same captures |
-| Nodes | ≤ 4,500 total | `--perf` prints nodes |
-| Level build | ≤ 2 s on the dev machine, no orphan nodes, no leak over 12 swaps | a build timer in the log; the `level_soak` scenario with the Grand Bank in its cycle |
+| Draw calls | ≤ 1,100 at the worst viewpoint (greybox); ≤ 1,500 on Low after art. **Reported, not gating (owner, 2026-12-02)** | the same captures |
+| Nodes | ≤ 4,500 total. **Reported, not gating (owner, 2026-12-02)** | `--perf` prints nodes |
+| Level build | ≤ 2 s on the dev machine (**reported, not gating, owner 2026-12-02; the floor is a load under about 5 s**), no orphan nodes, no leak over 12 swaps | a build timer in the log; the `level_soak` scenario with the Grand Bank in its cycle |
 | Memory | ≤ 400 MB RAM greybox (today 111 MB); the 2 GB ceiling stands | `--perf` |
 | Network | ≤ 64 kbit/s host to client | Godot's network profiler in a two-instance run; a number in the PR |
 
@@ -939,6 +939,13 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
     - The secretary has no desk, because she wanders where it would stand.
     - Three planned hall-door plaques were dropped because the pack already labels those doors.
     - Nodes are now 4,407 of 4,500 (K40).
+
+### The polish pass (2026-12-02, gb-polish)
+
+- **The owner lifted the caps** ("No limits are needed, build it as grand as you'd like"): nodes, draw calls and build time are reported, not gating (section 8's table). The floor is about 60 fps at the worst viewpoint, a load under about 5 s, and about 30 NPCs.
+- **Cut for budget before, and restored:** draw ranges (props 30 → 60 m, room signs 22 → 40, plaques 30 → 55, loot 28 → 45, the layers' machines 36 → 60, NPC bodies 30 → 50); no ceiling fittings and one or two lights in the whole interior (now fittings in every room and 214 district lights); bare walls and corners (now wall dressing and corner pieces); plain columns (now fluted Ionic); the atrium's steel railings (now balustrades); an empty street. Shadows stay off indoors (the roof's shadow covers everything there); the street's cars and lamps cast them.
+- **Built:** `GBPolish`, `GBPolishKit`, `GBGrandHall`, `GBStreet` (one hook in `GrandBankLevel.build_target`). Numbers: `docs/PERFORMANCE.md`, "Grand Bank polish pass".
+- **Left alone:** the vault (D12) and its dressing, the seeded variation, nights, tuning, payouts and the launch list (stage 6's). The curved and angled walls (the cafe's round corner, the north-east wall) get no wall dressing: the wall runs are axis-aligned.
 
 ### Stage 6: variation, nights, tuning, and the swap
 

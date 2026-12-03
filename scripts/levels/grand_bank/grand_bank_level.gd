@@ -150,6 +150,7 @@ func build_target() -> void:
 	if nights != null:
 		nights.build_into(self)
 	GBDressing.build(self)  # stage 5: colour bands, furniture, signs and knock-over props
+	GBPolish.build(self)  # the polish pass: fittings, lights, wall dressing, corners, the hall, the street
 	districts = GBDistricts.new()
 	districts.name = "Districts"
 	districts.mirrored = mirrored
@@ -287,7 +288,7 @@ func cameras_watched() -> bool:
 
 
 ## How far stage 2's obstacles and machines are drawn (m).
-const DRAW_RANGE := 36.0
+const DRAW_RANGE := 60.0  # the polish pass: was 36
 
 ## The 12 ways in (GBWaysIn), street to vault, each with the vault's layers
 ## it passes on the way (`layers`: ApproachCheck opens them too).

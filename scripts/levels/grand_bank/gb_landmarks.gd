@@ -58,7 +58,7 @@ const WAYMARKS := [
 	["paint_pail", -28.17, 3.1, -37, -90], ["weathercock", -20.17, 9.6, -26, -90],
 ]
 ## How far plaques and the small signs are drawn (m, plus a plaque group's half size).
-const DRAW_RANGE := 30.0
+const DRAW_RANGE := 55.0  # the polish pass: was 30
 const LIGHT := Color("#ffe0a8")
 ## The warm lights (unmirrored): the teller wall (two), the portico (the
 ## chandelier's rides with it: Chandelier). Each with its range (m), short

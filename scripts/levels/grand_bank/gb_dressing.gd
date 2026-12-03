@@ -29,7 +29,7 @@ const B2 := -7.4
 const ONE := 3.7
 const TWO := 7.4
 ## How far room signs and directory boards are drawn (m).
-const SIGN_RANGE := 22.0
+const SIGN_RANGE := 40.0  # the polish pass: was 22
 ## Node-name prefix of the furniture's collider bodies (GBColliderFold folds them).
 const BODY := "Dressing"  # i18n-ignore (node names)
 
@@ -204,7 +204,7 @@ const PROP_KINDS := {
 	"bucket": [Vector3(0.4, 0.45, 0.4), Color(0.4, 0.43, 0.46), ""],
 }
 ## How far props' meshes are drawn (m).
-const PROP_RANGE := 30.0
+const PROP_RANGE := 60.0  # the polish pass: was 30 (draw calls no longer gate, owner 2026-12-02)
 
 ## Room plaques over the main doors: {text, k, x, z, out} (the door's centre and
 ## the side the plaque faces, unmirrored). Translated (Label3D keys).

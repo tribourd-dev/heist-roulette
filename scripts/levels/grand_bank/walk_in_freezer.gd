@@ -63,7 +63,40 @@ func build_look() -> void:
 	_door.collision_layer = 0
 	add_child(_door)
 	boxes("Leaf", [[Vector3(DOOR_W / 2.0, 1.15, 0), Vector3(DOOR_W, 2.3, 0.12)], [Vector3(DOOR_W - 0.2, 1.1, -0.1), Vector3(0.1, 0.3, 0.08)]],  # i18n-ignore (node names)
-		Color(0.82, 0.86, 0.9), false, 30.0, _door)
+		Color(0.82, 0.86, 0.9), false, 50.0, _door)
+	# The polish pass: a cold-room door, not a plain slab. Embossed panels, a
+	# rubber gasket, big hinges, a lever latch both sides; a frosted frame, a
+	# hazard-striped kick plate and a dial thermometer reading far too cold.
+	var panels: Array = []
+	for side in [-1.0, 1.0]:
+		for y in [0.62, 1.68]:
+			panels.append([Vector3(DOOR_W / 2.0, y, side * 0.068), Vector3(DOOR_W - 0.36, 0.82, 0.016)])
+	boxes("LeafPanels", panels, Color(0.7, 0.75, 0.8), false, 50.0, _door)  # i18n-ignore (node names)
+	var dark: Array = [[Vector3(0.02, 1.15, 0), Vector3(0.04, 2.3, 0.14)], [Vector3(DOOR_W - 0.02, 1.15, 0), Vector3(0.04, 2.3, 0.14)]]
+	for y in [0.4, 1.9]:
+		dark.append([Vector3(0.06, y, 0), Vector3(0.2, 0.16, 0.18)])  # the hinges
+	for side in [-1.0, 1.0]:
+		dark.append([Vector3(DOOR_W - 0.32, 1.12, side * 0.11), Vector3(0.36, 0.06, 0.06)])  # the levers
+		dark.append([Vector3(DOOR_W - 0.16, 1.12, side * 0.08), Vector3(0.08, 0.12, 0.04)])
+	boxes("LeafGasket", dark, Color(0.12, 0.13, 0.14), false, 50.0, _door)  # i18n-ignore (node names)
+	var stripes: Array = []
+	for i in 6:
+		stripes.append([Vector3(0.15 + i * 0.3, 0.12, 0.07), Vector3(0.14, 0.2, 0.01), Basis(Vector3.BACK, 0.6)])
+	boxes("LeafKick", stripes, Color(0.95, 0.75, 0.1), false, 50.0, _door)  # i18n-ignore (node names)
+	# The frame and its frost (outside the doorway's width: nothing to walk into).
+	var frame: Array = []
+	for x in [-DOOR_W / 2.0 - 0.07, DOOR_W / 2.0 + 0.07]:
+		frame.append([DOOR_AT + Vector3(x, 1.22, 0), Vector3(0.12, 2.44, 0.34)])
+	frame.append([DOOR_AT + Vector3(0, 2.5, 0), Vector3(DOOR_W + 0.26, 0.14, 0.34)])
+	boxes("FreezerFrame", frame, Color(0.86, 0.9, 0.94), false, 50.0)  # i18n-ignore (node names)
+	var frost: Array = []
+	for i in 7:
+		var x := -DOOR_W / 2.0 - 0.07 + (DOOR_W + 0.14) * (i % 2)
+		frost.append([DOOR_AT + Vector3(x, 0.3 + i * 0.32, 0.18), Vector3(0.14, 0.12 + 0.05 * (i % 3), 0.02)])
+	frost.append([DOOR_AT + Vector3(0, 2.58, 0.18), Vector3(DOOR_W + 0.2, 0.05, 0.03)])
+	boxes("FreezerFrost", frost, Color(0.92, 0.97, 1.0), false, 50.0)  # i18n-ignore (node names)
+	boxes("FreezerDial", [[DOOR_AT + Vector3(DOOR_W / 2.0 + 0.4, 1.6, 0.2), Vector3(0.22, 0.22, 0.04)]], Color(0.95, 0.95, 0.92), false, 30.0)  # i18n-ignore (node names)
+	boxes("FreezerNeedle", [[DOOR_AT + Vector3(DOOR_W / 2.0 + 0.36, 1.62, 0.225), Vector3(0.08, 0.012, 0.01), Basis(Vector3.BACK, -0.9)]], Color(0.8, 0.1, 0.1), false, 30.0)  # i18n-ignore (node names)
 	target_body("freezer_latch", "FreezerLatch", DOOR_AT + Vector3(0, 1.2, -0.25), Vector3(DOOR_W, 2.0, 0.3))
 	target_body("freezer_inside", "FreezerInside", DOOR_AT + Vector3(0, 1.2, 0.25), Vector3(DOOR_W, 2.0, 0.3))
 	label("FreezerSign", I18n.t("WALK-IN FREEZER"), DOOR_AT + Vector3(0, 2.6, 0.2), 22, Color(0.7, 0.9, 1.0))

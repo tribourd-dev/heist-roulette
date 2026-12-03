@@ -693,10 +693,27 @@ static func columns() -> Array[Dictionary]:
 static func _columns(lvl: Level) -> void:
 	var b := Arch.Buf.new(false)
 	var r := COLUMN_R
+	# The polish pass (2026-12-02): an Attic base (plinth, two rolls and a
+	# scotia), a fluted shaft with entasis, and an Ionic capital (necking,
+	# echinus, volutes and abacus). Still one mesh, one draw call for them all.
 	b.box(Vector3(0, 0.15, 0), Vector3(r * 2.6, 0.3, r * 2.6))
-	b.cylinder(Vector3(0, 0.3, 0), r * 1.1, r, 0.15, 12)
-	b.cylinder(Vector3(0, 0.45, 0), r, r * 0.88, COLUMN_H - 0.45 - 0.55, 12, false)
-	b.cylinder(Vector3(0, COLUMN_H - 0.55, 0), r * 0.88, r * 1.25, 0.25, 12)
+	b.cylinder(Vector3(0, 0.3, 0), r * 1.22, r * 1.18, 0.1, 20)
+	b.cylinder(Vector3(0, 0.4, 0), r * 1.02, r * 0.98, 0.06, 20)
+	b.cylinder(Vector3(0, 0.46, 0), r * 1.1, r * 1.04, 0.08, 20)
+	var shaft := COLUMN_H - 0.54 - 0.72
+	b.cylinder(Vector3(0, 0.54, 0), r, r * 0.88, shaft, 20, false)
+	for i in 20:  # the fillets between the flutes, standing proud of the shaft
+		var a := TAU * (i + 0.5) / 20.0
+		var dir := Vector3(cos(a), 0, sin(a))
+		b.box(Vector3(0, 0.54 + shaft / 2.0, 0) + dir * r * 0.95, Vector3(0.022, shaft - 0.2, 0.03), Basis(Vector3.UP, -a + PI / 2.0))
+	var top := 0.54 + shaft
+	b.cylinder(Vector3(0, top, 0), r * 0.94, r * 0.94, 0.06, 20)  # the astragal
+	b.cylinder(Vector3(0, top + 0.06, 0), r * 0.88, r * 0.9, 0.16, 20)  # the necking
+	b.cylinder(Vector3(0, top + 0.22, 0), r * 0.95, r * 1.25, 0.22, 20)  # the echinus
+	for side in [-1.0, 1.0]:  # the volutes, front and back
+		for zs in [-1.0, 1.0]:
+			GBPolishKit._cylinder(b, Vector3(side * r * 1.25, top + 0.36, zs * r * 1.2 - 0.04), Vector3(r * 0.26, 0.08, r * 0.26), Basis(Vector3.RIGHT, PI / 2.0))
+		b.box(Vector3(side * r * 1.2, top + 0.36, 0), Vector3(r * 0.28, r * 0.5, r * 2.4))
 	b.box(Vector3(0, COLUMN_H - 0.15, 0), Vector3(r * 2.8, 0.3, r * 2.8))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
