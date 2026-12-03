@@ -31,6 +31,10 @@ const RAIL_PROUD := 0.03
 const DADO := GBDressing.DADO_H
 const PICTURE_RAIL := Vector2(2.5, 2.56)
 const FRIEZE := GBDressing.FRIEZE
+## A bench stands this far off its wall (clear of the drum's skirting).
+const BENCH_GAP := 0.24
+## The drum ledge's skirting: [height, how far proud] (m).
+const SKIRTING := Vector2(0.42, 0.2)
 ## Pieces along a face (m apart), and how far in from its ends and gaps.
 const EVERY := 3.4
 const END := 0.8
@@ -172,6 +176,10 @@ static func _bands(lvl: Level, areas: Dictionary, k: int, district: String, a: V
 	# [y0, y1, colour index, proud]: wainscot, dado rail, picture rail, frieze.
 	var spans := [[0.0, DADO, 0, BAND_PROUD], [DADO - 0.03, DADO + 0.05, 1, RAIL_PROUD], [PICTURE_RAIL.x, PICTURE_RAIL.y, 1, RAIL_PROUD],
 		[FRIEZE.x, FRIEZE.y, 0, BAND_PROUD]]
+	if k == DRUM_K:
+		# The ledge's stone curb runs along the drum's foot and poked through the
+		# wainscot between chords (review, #431): a deep skirting covers it.
+		spans.append([0.0, SKIRTING.x, 1, SKIRTING.y])
 	for sp: Array in spans:
 		var y0: float = base + float(sp[0])
 		var y1: float = minf(base + float(sp[1]), top)
@@ -207,7 +215,7 @@ static func _bench(lvl: GrandBankLevel, areas: Dictionary, taken: GBPolish.Taken
 	var p: Vector2 = fp[0]
 	var inward: Vector2 = fp[1]
 	var size: Vector3 = GBFurniture.KINDS.bench.size
-	var centre := p + inward * (size.z / 2.0 + 0.06)
+	var centre := p + inward * (size.z / 2.0 + BENCH_GAP)
 	var at := Vector3(centre.x, base, centre.y)
 	var box := _box("bench", Vector3(p.x, base, p.y), inward)
 	var row := [k, "", "bench", centre.x, centre.y, 0.0, district]
@@ -255,7 +263,7 @@ static func _box(kind: String, at: Vector3, inward: Vector2) -> AABB:
 	var depth := s.z if kind == "bench" else GBPolishKit.WALL_PROUD
 	var corners: Array[Vector2] = []
 	for u in [-half_w, half_w]:
-		for v in [0.0, depth + (0.06 if kind == "bench" else 0.0)]:
+		for v in [0.0, depth + (BENCH_GAP if kind == "bench" else 0.0)]:
 			corners.append(Vector2(at.x, at.z) + x * u + inward * v)
 	var mn := corners[0]
 	var mx := corners[0]

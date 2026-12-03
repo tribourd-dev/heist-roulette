@@ -103,7 +103,7 @@ func test_benches_keep_the_solids_rules_and_are_solid() -> void:
 		benches += 1
 		var inward: Vector3 = r[4]
 		var size: Vector3 = GBFurniture.KINDS.bench.size
-		var c: Vector3 = (r[2] as Vector3) + inward * (size.z / 2.0 + 0.06)
+		var c: Vector3 = (r[2] as Vector3) + inward * (size.z / 2.0 + GBCurvedWalls.BENCH_GAP)
 		var box := GBCurvedWalls._box("bench", r[2], Vector2(inward.x, inward.z))
 		assert_true(GBPolish.clear([int(r[0]), "", "bench", c.x, c.z, 0.0, ""], box), "the bench at %s keeps clear of routes" % c)
 	var shapes := 0
