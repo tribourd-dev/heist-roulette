@@ -58,7 +58,7 @@ func _investigating() -> Array:
 # --- The level --------------------------------------------------------------------
 
 func test_jewelry_is_registered_after_the_bank() -> void:
-	assert_eq(Levels.ORDER.slice(0, 2), ["bank", "jewelry"] as Array[String])
+	assert_eq(Levels.ORDER.slice(0, 3), ["grand_bank", "bank", "jewelry"] as Array[String])
 	assert_eq(heist.level_id, "jewelry")
 	assert_eq(heist.level.display_name(), "Lumière Jewellers")
 

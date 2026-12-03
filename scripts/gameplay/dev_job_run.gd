@@ -29,8 +29,9 @@ func _run() -> void:
 	await _wait(1.0)
 	var ok := 0
 	var total := 0
-	# A target being built (--level=grand_bank, #352): just its own jobs, all six.
-	var levels: Array = [_heist.level_id] if Levels.IN_CONSTRUCTION.has(_heist.level_id) else LEVELS
+	# The Grand Bank (--level=grand_bank, #352): just its own jobs, all six; its
+	# coordinates are its own, so it stays out of the small maps' tour (LEVELS).
+	var levels: Array = [_heist.level_id] if _heist.level_id == "grand_bank" or Levels.IN_CONSTRUCTION.has(_heist.level_id) else LEVELS
 	for level_id: String in levels:
 		var count: int = _heist.level.jobs().size() if level_id == _heist.level_id else 4
 		for i in count:

@@ -9,9 +9,14 @@ extends Node3D
 ## Purely visual and local to each peer. Headless builds no meshes, and the
 ## capsule stays.
 
+## Room between the top of a kit character and its name label (m).
+const LABEL_GAP := 0.3
+
 var player: Node3D
 var toon: ToonBody
 var _look_key := ""
+var _skin: ToonKitSkin
+var _label_y := -1.0  # the name label's own height, before _lift_label()
 var _last_pos := Vector3.INF
 var _speed := 0.0
 var _vy := 0.0  # smoothed vertical speed (a remote copy never knows is_on_floor())
@@ -35,6 +40,8 @@ static func attach(p: Node3D, force_build := false) -> ToonCrew:
 func _ready() -> void:
 	if toon.built:
 		_hide_capsule()
+		if ToonKitSkin.enabled:  # the character kit draws it (#423; not with --bean-bodies)
+			_skin = ToonKitSkin.attach(toon, str(player.name).to_int())
 
 
 ## The capsule, its bands and its box mask give way to the body.
@@ -69,4 +76,17 @@ func _process(delta: float) -> void:
 			_look_key = key
 			var col: Color = player.call("color_for_peer", str(player.name).to_int()) if player.has_method("color_for_peer") else Color.WHITE
 			toon.set_look(s.get("outfit_look", {}), col, s.get("mask_look", {}))
+	if _skin != null:
+		_skin.set_appearance(s.get("toon_look", {}))
+		_lift_label()
 	toon.apply_state(s, delta)
+
+
+## The name label floats over the kit character's head or mask, however tall (#423).
+func _lift_label() -> void:
+	var label := player.get_node_or_null("NameLabel") as Node3D  # i18n-ignore (node name)
+	if label == null:
+		return
+	if _label_y < 0.0:
+		_label_y = label.position.y
+	label.position.y = maxf(_label_y, toon.position.y + _skin.kit.top() * toon.scale.y + LABEL_GAP)

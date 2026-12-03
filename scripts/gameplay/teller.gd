@@ -302,37 +302,104 @@ func _step_grab(delta: float) -> void:
 func _step_escort(delta: float) -> void:
 	var escort: Node3D = heist.get_player(escorted_by)
 	if escort == null or _escort_busy(escorted_by) \
-			or not Storey.near(escort.global_position, global_position, BREAK_RANGE) \
-			or (_gunpoint and heist.carried_tool(escorted_by) != "pistol"):  # a floor apart breaks it too
+			or (_gunpoint and heist.carried_tool(escorted_by) != "pistol"):
 		_release()
 		return
-	_follow(escort.global_position, delta)
+	var to: Vector3 = escort.global_position
+	_note_crumb(to)
+	if _in_view(to):
+		_trail = [to]  # in plain sight: straight after them
+	elif _trail_length(to) > BREAK_TRAIL:
+		_release()  # ran off (or a floor apart, the long way round)
+		return
+	while _trail.size() > 1 and _flat_dist(global_position, _trail[0]) < CRUMB_REACHED:
+		_trail.pop_front()  # caught up with that step of their path
+	if _trail.size() > 1:
+		_follow(_trail[0], delta, 0.0)  # round a corner, up a stair: where they walked
+	else:
+		_follow(to, delta)
 
-	var vault: Vector3 = opens.global_position if opens else heist.vault_door_position()
-	var both_near := Storey.near(escort.global_position, vault, VAULT_RANGE) \
+	var target := _lock_target(to)
+	var vault: Vector3 = target.global_position if target else heist.vault_door_position()
+	var both_near := Storey.near(to, vault, VAULT_RANGE) \
 		and Storey.near(global_position, vault, VAULT_RANGE)
-	var already: bool = opens.is_open() if opens else heist.vault_open
+	var already: bool = target.is_open() if target else heist.vault_open
 	if already or not both_near:
 		opening = 0.0
 		return
 	opening = minf(1.0, opening + delta / open_time)
 	if opening >= 1.0:
-		if opens:
-			opens.open_by_keyholder(escorted_by)
+		if target:
+			target.open_by_keyholder(escorted_by)
 		else:
 			heist.open_vault_by_teller(escorted_by)
 		opening = 0.0
 
 
-## Walk toward a spot FOLLOW_DISTANCE short of the escort, facing them.
-func _follow(escort_pos: Vector3, delta: float) -> void:
+# --- Following through a big building (the Grand Bank, #353) ------------------------------
+# On the flat with a clear view she walks straight after her escort, as on the
+# small bank. Round a corner or up a switchback stair she follows their path
+# instead: a trail of where they walked. Only when that trail grows longer than
+# BREAK_TRAIL is she let go, so a stair no longer drops her a storey away.
+
+## Metres between the escort's breadcrumbs, and how close counts as reached.
+const CRUMB := 0.5
+const CRUMB_REACHED := 0.45
+## The longest trail she'll follow before she's let go (m).
+const BREAK_TRAIL := 5.0
+## More locks she opens besides `opens` (the branch manager: the day gate and
+## tonight's vault combination). The one nearest the escort counts.
+var opens_also: Array[Node3D] = []
+## What the prompts call the locks when she opens more than one (translated where shown).
+var lock_text := ""
+var _trail: Array[Vector3] = []
+
+
+func _note_crumb(p: Vector3) -> void:
+	if _trail.is_empty() or _trail[_trail.size() - 1].distance_to(p) >= CRUMB:
+		_trail.append(p)
+
+
+## The escort is on her floor, close, with nothing solid between: no trail needed.
+func _in_view(p: Vector3) -> bool:
+	if not Storey.near(p, global_position, BREAK_RANGE):
+		return false
+	if not is_inside_tree():
+		return true
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.0, 0), p + Vector3(0, 1.0, 0), 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Her way to `p` along the trail (m).
+func _trail_length(p: Vector3) -> float:
+	if _trail.is_empty():
+		return global_position.distance_to(p)
+	var d := global_position.distance_to(_trail[0])
+	for i in range(1, _trail.size()):
+		d += _trail[i - 1].distance_to(_trail[i])
+	return d + _trail[_trail.size() - 1].distance_to(p)
+
+
+## The lock she's brought to: whichever of `opens` and `opens_also` is nearest
+## the escort (null: heist.gd's vault).
+func _lock_target(near: Vector3) -> Node3D:
+	var best: Node3D = opens
+	for o in opens_also:
+		if is_instance_valid(o) and (best == null or o.global_position.distance_to(near) < best.global_position.distance_to(near)):
+			best = o
+	return best
+
+
+## Walk toward a spot `keep` short of the escort (or a breadcrumb), facing it.
+func _follow(escort_pos: Vector3, delta: float, keep := FOLLOW_DISTANCE) -> void:
 	var to_escort := Vector3(escort_pos.x - global_position.x, 0.0, escort_pos.z - global_position.z)
 	var gap := to_escort.length()
-	if gap <= FOLLOW_DISTANCE + 0.05:
+	if gap <= keep + 0.05:
 		velocity = Vector3.ZERO
+		Storey.settle(self, delta)
 		return
 	var dir := to_escort / gap
-	var step := minf(catch_up_speed(gap) * delta, gap - FOLLOW_DISTANCE)
+	var step := minf(catch_up_speed(gap) * delta, gap - keep)
 	rotation.y = atan2(-dir.x, -dir.z)
 	if is_inside_tree():
 		# move_and_slide() moves velocity × the engine's frame time, not our delta
@@ -371,9 +438,12 @@ func _release() -> void:
 	opening = 0.0
 	_grab_t = 0.0
 	velocity = Vector3.ZERO
+	_trail.clear()
 
 
 func _lock_name() -> String:
+	if lock_text != "":
+		return I18n.pack(lock_text)  # several locks (the branch manager)
 	return str(opens.get("lock_name")) if opens else I18n.pack(vault_lock_name)
 
 

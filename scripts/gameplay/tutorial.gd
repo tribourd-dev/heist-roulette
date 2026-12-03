@@ -42,7 +42,7 @@ const HOSTAGE_TIME_FLOOR := 60.0
 
 ## done: "event:a|b" (a heist event by a player), "started", "ended", "check:<name>", "wait:<s>".
 const PART1: Array[Dictionary] = [
-	{"id": "start", "prompt": "Hold {interact} on the van's back doors to start the heist. {move} to move, {sprint} to sprint, {jump} to jump.",
+	{"id": "start", "prompt": "Hold {interact} on the van's open back to start the heist. {move} to move, {sprint} to sprint, {jump} to jump.",
 		"hint": "The van is right behind you.", "done": "started"},
 	{"id": "case", "prompt": "You're UNMASKED: out here you're just a customer, and nobody minds. Now wander into the STAFF ONLY bay where the guard paces, and watch the HUD.",
 		"hint": "The yellow STAFF ONLY floor is right of the roller door as you walk in.", "done": "check:trespass_noticed"},
@@ -67,13 +67,13 @@ const PART1: Array[Dictionary] = [
 	{"id": "untie", "prompt": "Ace got tied up while nobody was looking! Hold {interact} on Ace to untie him.",
 		"hint": "Untying takes one person, 5 seconds.", "done": "check:ace_free"},
 	{"id": "alarm", "prompt": "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!",
-		"hint": "Hold {interact} on the van's back doors once you're in the green zone.", "done": "ended"},
+		"hint": "Hold {interact} on the van's open back once you're in the green zone.", "done": "ended"},
 	{"id": "reveal_1", "prompt": "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone.",
 		"hint": "", "done": "wait:10"},
 ]
 const PART2: Array[Dictionary] = [
 	{"id": "sab_start", "prompt": "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van.",
-		"hint": "Hold {interact} on the van's back doors.", "done": "started"},
+		"hint": "Hold {interact} on the van's open back.", "done": "started"},
 	{"id": "sab_camera", "prompt": "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop.",
 		"hint": "Ace left the laptop by the office panel.", "done": "event:cameras_enabled"},
 	{"id": "sab_alarm", "prompt": "Now get the alarm tripped: let the camera on the pole see you.",
@@ -85,7 +85,7 @@ const PART2: Array[Dictionary] = [
 ## Advanced training (#232): its own entry in the main menu, no bots.
 const PART3: Array[Dictionary] = [
 	{"id": "adv_start", "prompt": "Advanced training: you start UNMASKED, like a customer. Start the heist at the van.",
-		"hint": "Hold {interact} on the van's back doors.", "done": "started"},
+		"hint": "Hold {interact} on the van's open back.", "done": "started"},
 	{"id": "adv_tapes", "prompt": "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel.",
 		"hint": "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel.", "done": "event:tapes_taken", "any": true},
 	{"id": "adv_takedown", "prompt": "The training guard has his back to you. Sneak up behind him and take him down ({takedown}).",
@@ -98,22 +98,22 @@ const PART3: Array[Dictionary] = [
 ## step each for what the other parts don't teach. The planning board, the
 ## negotiator and the police assault are on for this part (heist.training_extras).
 const PART4: Array[Dictionary] = [
-	{"id": "f4_plan", "prompt": "Field training. Before a job, the host can hire help at the planning board, the signs on the van's east side. Hire the inside man (hold {interact}).",
-		"hint": "Walk round the van to its right side: three signs. Each hire costs a share of the take.", "done": "event:hire_changed"},
+	{"id": "f4_plan", "prompt": "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact}).",
+		"hint": "Walk into the van by its open back: three signs on the left-hand wall. Each hire costs a share of the take.", "done": "event:hire_changed"},
 	{"id": "f4_start", "prompt": "The inside man opens the office for you on a real job. Start the heist at the van.",
-		"hint": "Hold {interact} on the van's back doors.", "done": "started"},
+		"hint": "Hold {interact} on the van's open back.", "done": "started"},
 	{"id": "f4_punch", "prompt": "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)",
 		"hint": "The mannequin stands by the whiteboard, left as you walk in.", "done": "check:mannequin_out"},
 	{"id": "f4_frisk", "prompt": "Out cold. Someone on every job carries a phone and will call the police: frisk the mannequin (hold {takedown}).",
 		"hint": "Look at the mannequin on the floor and hold {takedown}.", "done": "event:frisked"},
 	{"id": "f4_tie", "prompt": "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold.",
 		"hint": "Out cold, one person can tie them. Miss the knot and they yelp.", "done": "event:hostage_tied"},
-	{"id": "f4_weapons", "prompt": "Take the pistol from the van's rack. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys.",
-		"hint": "The pistol hangs on the rack by the van. Aim at the guard within 8 m and hold {takedown}.", "done": "event:held_up"},
+	{"id": "f4_weapons", "prompt": "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys.",
+		"hint": "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}.", "done": "event:held_up"},
 	{"id": "f4_hostage", "prompt": "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time.",
 		"hint": "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}.", "done": "event:hostage_released"},
 	{"id": "f4_assault", "prompt": "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave.",
-		"hint": "The van is out front. Hold {interact} on its back doors.", "done": "ended"},
+		"hint": "The van is out front. Hold {interact} on its open back.", "done": "ended"},
 	{"id": "f4_done", "prompt": "That's field training: the planning board, punches, phones, the knot, weapons, the negotiator and the police. Good luck out there.",
 		"hint": "", "done": "wait:8"},
 ]
@@ -191,6 +191,12 @@ func _index_of(id: String) -> int:
 	return step
 
 
+## Co-op part 1 with `humans` players (#378): two training together get no
+## saboteur (a duo would otherwise have one half the time); three or more, the usual deal.
+static func _coop_saboteur(humans: int) -> int:
+	return -1 if humans <= 2 else Network.NOT_FORCED
+
+
 func is_solo() -> bool:
 	return multiplayer.get_peers().is_empty()
 
@@ -219,7 +225,7 @@ func _setup_part(p: int) -> void:
 		if is_solo():
 			_spawn_bots()
 		if roles:
-			roles.forced_saboteur = ROOK if is_solo() else Network.NOT_FORCED
+			roles.forced_saboteur = ROOK if is_solo() else _coop_saboteur(1 + multiplayer.get_peers().size())
 	else:
 		var first_sab: int = roles.current_saboteur() if roles else -1
 		if roles:

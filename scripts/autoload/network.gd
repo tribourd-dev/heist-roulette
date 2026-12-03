@@ -66,6 +66,11 @@ var dev_job_run := false
 var dev_route_run := false
 ## --dev-walk-run (Grand Bank stage 0): measure the target's shell, paths and walk (host).
 var dev_walk_run := false
+## --dev-setpiece-run=ID (Grand Bank stage 4, #354): play one set piece by script, or "all" (host).
+var dev_setpiece_run := ""
+## --dev-grand-run[=CREW] (Grand Bank stage 6, #356): a scripted full run at real
+## walking speeds by a crew of CREW (default 3: the host and bots), timed (host).
+var dev_grand_run := 0
 var dev_stealth_run := false
 ## --one-more-thing (host): the bank's Founder's Statue encounter, playable at
 ## once (dev_statue_run.gd). --dev-statue-run: both peers play it by script.
@@ -73,6 +78,8 @@ var dev_one_more_thing := false
 var dev_statue_run := false
 ## --dev-cart-run (host and a client, #339): the two-person gold cart by script (dev_cart_run.gd).
 var dev_cart_run := false
+## --dev-ride-run (#400): the ride to the job by script (dev_ride_run.gd), host and any joined clients.
+var dev_ride_run := false
 ## From --level: the target to load when hosting, or "".
 var dev_level := ""
 ## From --difficulty: the tier to start on when hosting, or "".
@@ -318,7 +325,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "cart_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -366,9 +373,26 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.start_heist = true
 		elif arg == "--dev-walk-run":
 			result.walk_run = true
+		elif arg == "--bean-bodies":
+			result.bean_bodies = true
+		elif arg == "--toon-kit":
+			pass  # the kit is the default look now (#423); kept so old scripts still run
+		elif arg == "--customize":
+			result.customize = true
+		elif arg == "--dev-grand-run" or arg.begins_with("--dev-grand-run="):
+			result.grand_run = clampi(arg.get_slice("=", 1).to_int(), 1, 4) if arg.contains("=") else 3
+			if result.level == "":
+				result.level = "grand_bank"
+		elif arg.begins_with("--dev-setpiece-run="):
+			result.setpiece_run = arg.get_slice("=", 1)
+			result.start_heist = true
+			if result.level == "":
+				result.level = "grand_bank"
 		elif arg == "--one-more-thing":
 			result.one_more_thing = true
 			result.start_heist = true
+		elif arg == "--dev-ride-run":
+			result.ride_run = true  # rides, picks, brakes, arrives; never --start-heist
 		elif arg == "--dev-cart-run":
 			result.cart_run = true  # the host starts the heist once the client is in
 		elif arg == "--dev-statue-run":
@@ -474,6 +498,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.stt_file = arg.substr(arg.find("=") + 1)
 		elif arg == "--dev-talk-voices":
 			result.talk_voices = true
+	if result.setpiece_run != "" and result.start_heist_in > 0.0:
+		result.start_heist = false  # K35: wait for a joined client, then play the set pieces
 	if result.one_more_thing:
 		# The Founder's Statue is in the bank; layout 0 and no saboteur unless asked.
 		result.level = "bank"
@@ -500,10 +526,14 @@ func apply_dev_args() -> void:
 	dev_job_run = args.job_run
 	dev_route_run = args.route_run
 	dev_walk_run = args.walk_run
+	ToonKitSkin.enabled = not args.bean_bodies
+	dev_setpiece_run = args.setpiece_run
+	dev_grand_run = args.grand_run
 	dev_stealth_run = args.stealth_run
 	dev_one_more_thing = args.one_more_thing
 	dev_statue_run = args.statue_run
 	dev_cart_run = args.cart_run
+	dev_ride_run = args.ride_run
 	dev_level = args.level
 	dev_difficulty = args.difficulty
 	dev_seed = args.seed

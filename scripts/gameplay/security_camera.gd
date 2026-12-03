@@ -28,6 +28,12 @@ const WARN_HOLD := 0.5  # like the guards': no fading, no re-beep while still on
 var _warned := false
 ## Seconds left blinded by the jammer (0 = working).
 var jammed_left := 0.0
+## Host (the Grand Bank's GBDistricts, #353): no player is anywhere it could
+## see, so it only sweeps: no checks, no recording. Always false elsewhere.
+var dormant := false
+## Out of order for the whole heist (the Grand Bank's `cams_down` variant, #356):
+## dark, it sees and records nobody. Set by the level when it builds.
+var broken := false
 
 var _t := 0.0
 var _rec_t := 0.0  # host: time since the last face check (#203)
@@ -103,15 +109,19 @@ func jam(seconds: float) -> void:
 
 
 func is_jammed() -> bool:
-	return jammed_left > 0.0
+	return broken or jammed_left > 0.0
 
 
 func _process(_delta: float) -> void:
 	var on: bool = heist != null and heist.cameras_on and not is_jammed()
 	_light.visible = on
 	var alert: bool = heist != null and (heist.is_alarm() or suspicion > 0.3 or warning > 0.0)
-	_light.light_color = Palette.danger(Palette.enabled()) if alert else Color(0.75, 0.85, 1.0)
-	_led_mat.albedo_color = (Color(1, 0.1, 0.1) if alert else Color(0.2, 1, 0.3)) if on else Color(0.1, 0.1, 0.1)
+	var light_c := Palette.danger(Palette.enabled()) if alert else Color(0.75, 0.85, 1.0)
+	if _light.light_color != light_c:
+		_light.light_color = light_c  # only on a change: fourteen cameras on the Grand Bank (#353)
+	var led_c := (Color(1, 0.1, 0.1) if alert else Color(0.2, 1, 0.3)) if on else Color(0.1, 0.1, 0.1)
+	if _led_mat.albedo_color != led_c:
+		_led_mat.albedo_color = led_c
 
 
 func _physics_process(delta: float) -> void:
@@ -121,6 +131,10 @@ func _physics_process(delta: float) -> void:
 	rotation.y = base_yaw + deg_to_rad(SWEEP) * sin(_t * SWEEP_SPEED)
 	if jammed_left > 0.0:
 		jammed_left = maxf(0.0, jammed_left - delta)
+	if dormant:
+		suspicion = maxf(0.0, suspicion - delta * 0.5)  # nobody in view: it calms, and only sweeps
+		warning = maxf(0.0, warning - delta * CONFIRM_DECAY)
+		return
 
 	if heist.cameras_on and not is_jammed():
 		_rec_t += delta
@@ -141,7 +155,11 @@ func _physics_process(delta: float) -> void:
 				_warned = true
 				heist.heist_event.emit("camera_warning", {"camera": str(name), "on": seen})
 			warning = minf(1.0, warning + delta * detect / CONFIRM_TIME)
-			if warning >= 1.0:
+			# Nobody at the monitors (the Grand Bank's operator out, #353): it
+			# beeps and records, but nobody calls it in.
+			var lvl = heist.get("level")
+			var watched: bool = lvl == null or not lvl.has_method("cameras_watched") or lvl.cameras_watched()
+			if warning >= 1.0 and watched:
 				heist.raise_alarm("A security camera spotted the crew!" if factor >= 1.0 else heist.SNOOPING_ALARM_TEXT, seen)
 	else:
 		suspicion = maxf(0.0, suspicion - delta * 0.5)

@@ -45,20 +45,25 @@ const EMP_RADIUS := 6.0
 const EMP_TIME := 20.0
 const SMOKE_RADIUS := 5.0
 const SMOKE_TIME := 15.0
-## The tool rack: a low table along the van's left side, by the back doors.
-## Two rows of RACK_PER_ROW: the near row (RACK_X) by the aisle beside the van,
-## the far row on a step RACK_TIER higher, so it can be aimed at over the near
-## row from the aisle (or square-on from the west). A middle row could only be
-## aimed at past a full row's pick-up spheres (#259 had three).
-const RACK_X := -2.6
-const RACK_Z0 := 5.35
-const RACK_STEP := 0.5
-const RACK_TOP := 0.75
+## The tool rack (#395): inside the dispatch van, against its west wall (x < 0),
+## under the pegboard's painted slots (DispatchVan's toolboard). Two rows of
+## RACK_PER_ROW, rear to cab: the near row (RACK_X) on a knee-high cabinet (under
+## the bottom row's painted labels), the far row on a shelf RACK_TIER higher and
+## RACK_ROW_GAP nearer the wall, each square-on from the aisle down the cargo's
+## middle (rack_aisle_x). A middle row could only be aimed at past a full row's
+## pick-up spheres (#259 had three).
+const RACK_X := -1.72
+const RACK_Z0 := 8.26
+const RACK_STEP := 0.77
+const RACK_TOP := 0.38
 const RACK_PER_ROW := 7
-const RACK_ROW_GAP := 0.8
-const RACK_TIER := 0.45
-## The van's left side (level.gd builds it 2.4 m wide at x 0).
-const VAN_LEFT_X := -1.2
+const RACK_ROW_GAP := 0.14
+const RACK_TIER := 1.12
+## The cargo's left wall, inside (DispatchVan.INNER_X, parked at x 0).
+const VAN_LEFT_X := -1.98
+## The crew radio on the cargo's east wall ("van_radio"): the van's own target from inside, to
+## start the job (host) and to leave, like its open back.
+const VAN_RADIO := Vector3(1.84, 1.39, DispatchVan.REAR_Z + 4.93)
 
 const POLICE_TIME := 90.0
 ## The score line (saboteur win plan): a getaway only counts for the crew with
@@ -80,20 +85,25 @@ const THROW_LIFT := 2.5   # extra upward kick, for an arc
 const TAKE_TIME := 1.0    # hold T on a teammate to take the loot they carry
 ## Players standing in this box (behind the van) count as "in the van".
 const VAN_ZONE := AABB(Vector3(-2.5, -1.0, 4.0), Vector3(5.0, 5.0, 3.6))
+## So does the walk-in cargo, rear to bulkhead (#395).
+const VAN_CARGO := AABB(Vector3(-1.98, -1.0, DispatchVan.REAR_Z), Vector3(3.96, 5.0, DispatchVan.BULKHEAD_Z))
 ## On the pavement just short of the van zone (z 4), a capsule radius clear of
-## every target's entrance columns (z 2.5 stood 0.6 m from the bank's portico).
+## every target's entrance columns (z 2.5 stood 0.6 m from the bank's portico;
+## x ±3 stood in the Head Office's portico columns at x ±2.4, z 3.55: stage 6).
 const SPAWN_POINTS: Array[Vector3] = [
-	Vector3(-3, 0.1, 3.2), Vector3(-1, 0.1, 3.2), Vector3(1, 0.1, 3.2), Vector3(3, 0.1, 3.2),
+	Vector3(-4.8, 0.1, 3.2), Vector3(-1, 0.1, 3.2), Vector3(1, 0.1, 3.2), Vector3(4.8, 0.1, 3.2),
 ]
-## Everyone spawns looking here: between the van's back doors and the tool rack,
-## so the van, the rack and the brief board are the first thing on screen and
-## "Hold E on the van" points at something you can see.
-const SPAWN_LOOK_AT := Vector3(-1.0, 0.0, 7.0)
-## By the van: the full brief shows here (HUD brief panel). The van zone, the
-## tool rack's side and the brief board; 0.8 m past the spawn points (z 3.2).
-const BRIEF_ZONE := AABB(Vector3(-4.5, -1.0, 4.0), Vector3(7.0, 5.0, 9.0))
+## Everyone spawns looking here: into the van's open back, a little left, so the
+## van, the rack on its left wall and the boards on its bulkhead are the first
+## thing on screen and "Hold E on the van" points at something you can see.
+const SPAWN_LOOK_AT := Vector3(-0.6, 0.0, 10.5)
+## By the van: the full brief shows here (HUD brief panel). The van zone and the
+## cargo (the rack, the boards); 0.8 m past the spawn points (z 3.2).
+const BRIEF_ZONE := AABB(Vector3(-2.5, -1.0, 4.0), Vector3(5.0, 5.0, 9.5))
 ## Once showing, the panel stays until you're this much further out (m).
 const BRIEF_MARGIN := 0.4
+## On the ride (#400) a newcomer's cargo spot is free if nobody stands this near (m).
+const RIDE_SPOT_CLEAR := 0.7
 
 # --- Synced state (host -> everyone) -----------------------------------------
 var state: int = State.STAGING
@@ -126,6 +136,12 @@ const VAN_ALARM_TIME := 0.75
 ## smash-and-grab by the van waits it out with guards jogging in; an alarm
 ## tripped deep inside costs nothing extra (it's over by the time you're out).
 const ENGINE_WARMUP := 5.0
+## An override for the crew size (tests pin the base tuning); 0 = count it live (crew()).
+var crew_size := 0
+## A lone crew member caught while the saboteur is free (a duo, #378): the heist
+## ends only if they stay caught this long, so the saboteur may free them.
+const CREW_CAUGHT_GRACE := 8.0
+var _caught_for := 0.0  # host: seconds the whole (lone) crew has been caught
 const TRESPASS_RATE := 0.5
 const SNOOPING_ALARM_TEXT := "A guard caught someone snooping!"
 ## Security tapes (#203): players whose face a camera recorded while unmasked. Synced.
@@ -167,6 +183,7 @@ var _panel: StaticBody3D
 var _van_door: Area3D
 var _brief_board: Label3D
 var _job_board: Area3D
+var _van_radio: Area3D
 var _tier_sign: Area3D
 var _tier_label: Label3D
 var _hostages: Hostages
@@ -191,6 +208,7 @@ var _safe_ear: SafeEar
 var _police: Police
 var _job: Job
 var _levers: SaboteurLevers
+var _ride: Ride  # the ride to the job (#400)
 ## Host: sender -> {target, t, pos}: when and where each player started holding
 ## E, and T for a take (K15, HoldGate).
 var _hold_starts := {}
@@ -241,6 +259,8 @@ func is_staging() -> bool:
 
 ## True while players may walk around: staging at the van, or a running heist.
 func can_move() -> bool:
+	if _ride != null and _ride.revealing():
+		return false  # the arrival's shot (#400): a second's stillness, then the cut lands where you stood
 	return state == State.STAGING or is_active()
 
 
@@ -329,15 +349,20 @@ static func score_line_for(values: Array) -> int:
 
 ## Pure: how many free players must be in the green zone for the van to leave
 ## (half, rounded up): one player can't drive off alone and strand the crew.
-static func van_quorum(free: int) -> int:
+## A duo (`players` in the heist, 2 or fewer): everyone (#378: a duo saboteur
+## mustn't drive off alone). A bigger crew down to two free keeps the half, so
+## a saboteur holding someone can't veto the van by staying away.
+static func van_quorum(free: int, players := -1) -> int:
+	if (players if players >= 0 else free) <= 2:
+		return maxi(1, free)
 	return maxi(1, ceili(free / 2.0))
 
 
 ## Pure: how many of the `free` (not held) players must be aboard: the quorum
 ## with the score made; everyone when it's short, so nobody (the saboteur
 ## least of all) can drive the crew off to a loss.
-static func van_need(free: int, haul_made: bool) -> int:
-	return van_quorum(free) if haul_made else maxi(1, free)
+static func van_need(free: int, haul_made: bool, players := -1) -> int:
+	return van_quorum(free, players) if haul_made else maxi(1, free)
 
 
 func is_cuffed(id: int) -> bool:
@@ -448,6 +473,8 @@ func banner_extras(peer: int) -> PackedStringArray:
 		out.append_array(_guard_catch.banner_lines(peer))  # a teammate is being cuffed
 	if engine_left > 0.0 and is_active():
 		out.append(tr("The driver panicked and flooded the engine! The van can leave in %d s") % ceili(engine_left))
+	if level != null and is_instance_valid(level) and level.has_method("banner_lines"):
+		out.append_array(level.banner_lines(peer))  # a level's own (the Grand Bank's Clink)
 	return out
 
 
@@ -516,7 +543,10 @@ func alarm_police_time() -> float:
 
 ## How fast guards grow suspicious right now (a shift change halves it, #207).
 func guard_focus() -> float:
-	return _surprises.guard_focus() if _surprises != null else 1.0
+	var f: float = _surprises.guard_focus() if _surprises != null else 1.0
+	if level != null and is_instance_valid(level) and level.has_method("guard_focus"):
+		f *= level.guard_focus()  # a level's own (the Grand Bank's false alarm: on edge)
+	return f
 
 
 ## Any peer: put my mask on (after holding the key MASK_TIME). One-way.
@@ -770,7 +800,7 @@ func get_bodies() -> Array[Node3D]:
 	if level == null:
 		return out
 	for g in level.guards:
-		if is_instance_valid(g) and g.is_out():
+		if is_instance_valid(g) and g.is_out() and not g.has_meta("dev_unseen"):  # (--dev-grand-run counts its own: #429)
 			out.append(g)
 	for c in level.civilians:
 		if is_instance_valid(c) and (c.is_out() or c.cstate == Civilian.CState.TIED):
@@ -800,10 +830,10 @@ func carried_tool(peer: int) -> String:
 	return item.tool_id if item != null and item in _tools else ""
 
 
-## The middle of the aisle between the rack's near row and the van's left side
-## (level.gd's van: x -1.2..1.2), where a player stands for a near-row tool.
+## Where a player stands for any tool: in the cargo, a capsule and a hand's
+## width off the cabinet, square-on to both rows.
 static func rack_aisle_x() -> float:
-	return (RACK_X + 0.3 + VAN_LEFT_X) / 2.0
+	return rack_rect().end.x + 0.65
 
 
 ## How many rows the rack has (RACK_PER_ROW tools each).
@@ -811,10 +841,10 @@ static func rack_rows() -> int:
 	return ceili(VAN_TOOLS.size() / float(RACK_PER_ROW))
 
 
-## The rack table's footprint on the ground (x, z), for layout checks.
+## The rack cabinet's footprint on the ground (x, z): from the van's left wall
+## to 0.2 m past the near row.
 static func rack_rect() -> Rect2:
-	var w := 0.6 + RACK_ROW_GAP * (rack_rows() - 1)
-	return Rect2(RACK_X + 0.3 - w, RACK_Z0 - RACK_STEP / 2.0, w, RACK_STEP * RACK_PER_ROW)
+	return Rect2(VAN_LEFT_X, RACK_Z0 - RACK_STEP / 2.0, RACK_X + 0.2 - VAN_LEFT_X, RACK_STEP * RACK_PER_ROW)
 
 
 ## Where tool `i` of VAN_TOOLS sits on the rack (the far row on its step).
@@ -823,12 +853,106 @@ static func rack_slot(i: int) -> Vector3:
 	return Vector3(RACK_X - RACK_ROW_GAP * row, RACK_TOP + RACK_TIER * row + 0.2, RACK_Z0 + RACK_STEP * (i % RACK_PER_ROW))
 
 
+## What a player standing at `pos` aims through: in the van's cargo, its open
+## back (the "van" target, the whole width of the opening) so nothing outside is
+## blocked from inside (#395). From the street it stays: aim at the van to leave;
+## inside, the crew radio does the van's job.
+func aim_excludes(pos: Vector3) -> Array[RID]:
+	var out: Array[RID] = []
+	if level != null and level.van_door != null and VAN_CARGO.has_point(pos + Vector3(0, 0.5, 0)):
+		out.append(level.van_door.get_rid())
+	return out
+
+
 func in_van_zone(pos: Vector3) -> bool:
-	return VAN_ZONE.has_point(pos + Vector3(0, 0.5, 0))
+	var at := pos + Vector3(0, 0.5, 0)
+	return VAN_ZONE.has_point(at) or VAN_CARGO.has_point(at)
 
 
+## Where player `index` (re)spawns: in the moving van's cargo when this session
+## rides to the job (#400), else on the pavement behind the van (the tutorial).
 func spawn_point(index: int) -> Vector3:
+	if ride_enabled():
+		return Ride.spawn_point(index)
 	return SPAWN_POINTS[maxi(index, 0) % SPAWN_POINTS.size()]
+
+
+## The body's yaw at spawn_point(index): out of the open back on the ride, else
+## at the van (spawn_yaw).
+func spawn_facing(index: int) -> float:
+	return Ride.spawn_yaw(index) if ride_enabled() else spawn_yaw(index)
+
+
+## Where a newcomer spawns: {pos, yaw}. On the ride the cargo is tight and a job
+## switch leaves everyone where they stand, so it's the first cargo spot (from
+## `index` on) with nobody within RIDE_SPOT_CLEAR; else spawn_point(index).
+func join_spot(index: int) -> Dictionary:
+	if ride_enabled():
+		for k in Ride.SPAWNS.size():
+			var sp := Ride.spawn_point(index + k)
+			var taken := false
+			for p in get_players():
+				if _flat_dist((p as Node3D).global_position, sp) < RIDE_SPOT_CLEAR:
+					taken = true
+			if not taken:
+				return {"pos": sp, "yaw": Ride.yaw_from(sp)}
+		# Every spot crowded: the one farthest from everyone.
+		var best := Ride.spawn_point(index)
+		var best_gap := -1.0
+		for sp: Vector3 in Ride.SPAWNS:
+			var gap := INF
+			for p in get_players():
+				gap = minf(gap, _flat_dist((p as Node3D).global_position, sp))
+			if gap > best_gap:
+				best_gap = gap
+				best = sp
+		return {"pos": best, "yaw": Ride.yaw_from(best)}
+	return {"pos": spawn_point(index), "yaw": spawn_facing(index)}
+
+
+## The ride (#400): does this session ride to the job (the target loaded now)?
+func ride_enabled() -> bool:
+	return _ride != null and _ride.enabled()
+
+
+## Riding in the moving van right now (this peer): STAGING on a target that rides.
+func riding() -> bool:
+	return _ride != null and _ride.riding()
+
+
+## "riding", "braking" (the host called the driver) or "" (not riding).
+func ride_phase() -> String:
+	if not riding():
+		return ""
+	return "braking" if _ride.braking() else "riding"
+
+
+func get_ride() -> Ride:
+	return _ride
+
+
+## Host, from the ride on arrival (Ride._arrive_now): the doors open on the
+## target. The crew has just been placed in the cargo; the heist starts.
+func arrive_at_target() -> void:
+	if not multiplayer.is_server() or not is_staging():
+		return
+	_move_watch.grace_all()  # the arrival's turn and step aren't a teleport (#255)
+	start_heist()
+	heist_event.emit("van_arrived", {})
+
+
+## Host: connected players still loading the job (no body yet, or not done
+## building the target): the radio says so before anyone leaves without them.
+func crew_loading() -> int:
+	if not multiplayer.is_server():
+		return 0
+	var n := 0
+	for peer in multiplayer.get_peers():
+		if Network.is_bot(peer):
+			continue
+		if get_player(peer) == null or _built_peers.get(peer, "") != _current_build():
+			n += 1
+	return n
 
 
 ## The body's yaw at spawn point `index`: facing SPAWN_LOOK_AT (forward is -Z).
@@ -843,8 +967,21 @@ static func spawn_yaw(index: int) -> float:
 ## item:<name> (bag:<name> is an older alias), player:<peer id>.
 func get_interaction(target: String, peer: int) -> Dictionary:
 	if is_staging():
-		# Before the job, only the host acts: start it at the van, or pick the target.
-		if target == "van" and peer == 1:
+		# Before the job, only the host acts: start it at the van (its back, or the
+		# crew radio inside), or pick the target.
+		if ride_enabled():
+			# The ride (#400): the van is moving, its back netted; the radio tells the
+			# driver to go to the job. Nothing more once the van is braking.
+			if _ride.braking():
+				return {}
+			if target == "van_radio" and peer == 1:
+				var loading := crew_loading()
+				if loading > 0:  # "not everyone's here": the hold still goes
+					return {"prompt": tr("Drive to the job (%d still climbing in)") % loading, "time": START_TIME}
+				return {"prompt": tr("Drive to the job"), "time": START_TIME}
+			if target == "van":
+				return {}
+		elif target in ["van", "van_radio"] and peer == 1:
 			return {"prompt": "Start heist", "time": START_TIME}
 		# The host picks the target at the job board (levels + hostages spec).
 		if target == "tier_sign" and peer == 1:
@@ -886,7 +1023,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
 		# Handshakes (#279): the hack stops twice for a well-timed press, like lock pins.
 		return powered({"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop", "pins": SkillChecks.HACK_STOPS, "beat": "hack"})
-	if target == "van":
+	if target == "van" or target == "van_radio":  # the crew radio in the cargo is the van's too (#395)
 		if cash <= 0 and not is_assault() and not job_done():  # overtime, or the job done: a way out (#226, #227)
 			# Otherwise the saboteur could end the heist in the first second.
 			return {"prompt": "Secure some loot first", "time": 0.0, "info_only": true}
@@ -909,7 +1046,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		for p in voters:
 			if in_van_zone(p.global_position):
 				voters_aboard += 1
-		var need := van_need(voters.size(), haul_ok()) if real_heist() else 1
+		var need := van_need(voters.size(), haul_ok(), get_players().size()) if real_heist() else 1
 		if need > 1 and voters_aboard < need:
 			if not haul_ok():  # a short getaway is a loss: nobody does it to the others
 				return {"prompt": tr("Leave in the van — SHORT of the score ($%s of $%s): all %d must be aboard, %d are") % [
@@ -927,8 +1064,10 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return {"prompt": item.pickup_prompt(), "time": pick_time}
 	if target.begins_with("player:"):
 		var id := target.substr(7).to_int()
-		if id != peer and is_cuffed(id):
-			return {"prompt": "Free teammate", "time": FREE_TIME}
+		var me := get_player(peer)
+		var them := get_player(id)
+		if id != peer and is_cuffed(id) and (me == null or them == null or Storey.same(me.global_position, them.global_position)):
+			return {"prompt": "Free teammate", "time": FREE_TIME}  # a floor apart, not offered (the host refuses it)
 	return {}
 
 
@@ -937,9 +1076,20 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 ## and where the full brief is, then what to do next. The full brief is the
 ## brief panel by the van (brief_panel_lines, reads_brief).
 ## `at_van`: the brief panel is up, so the pointer to it goes (one line fewer).
-static func staging_banner(is_host: bool, job_line: String, ways: int, at_van := false) -> String:
+## `ride` (#400, ride_phase()): "riding" in the moving van, "braking" on the way
+## in, "" at a parked van (the tutorial).
+static func staging_banner(is_host: bool, job_line: String, ways: int, at_van := false, ride := "") -> String:
 	var lines := PackedStringArray()
 	lines.append(I18n.show(job_line) if job_line != "" else I18n.t("STAGING — the crew gathers at the van"))
+	if ride == "braking":
+		lines.append(I18n.t("Pulling up at the job…"))
+		return "\n".join(lines)
+	if ride == "riding":
+		if not at_van:
+			lines.append(I18n.t("Ways in: %d — full brief on the van's wall") % ways if ways > 0 else I18n.t("Full brief on the van's wall"))
+		lines.append(Glyphs.fill(I18n.t("Pick the job on the board, then hold {interact} on the radio to drive there")) if is_host
+			else I18n.t("Riding to the job: the host picks it and calls the driver"))
+		return "\n".join(lines)
 	if not at_van:
 		lines.append(I18n.t("Ways in: %d — full brief at the van") % ways if ways > 0 else I18n.t("Full brief at the van"))
 	lines.append(Glyphs.fill(I18n.t("Hold {interact} on the van to start the heist")) if is_host else I18n.t("Waiting for the host to start the heist"))
@@ -971,7 +1121,7 @@ func ways_in_count() -> int:
 
 
 ## Is a player at `pos` by the van, where the full brief shows? Its back (the
-## van zone), the tool rack and the brief board on its side. `was`: it showed
+## van zone) and its cargo, with the tool rack and the brief board. `was`: it showed
 ## last frame, so the zone is BRIEF_MARGIN bigger (stepping about on its edge
 ## doesn't flicker the panel and the banner).
 static func reads_brief(pos: Vector3, was := false) -> bool:
@@ -1081,6 +1231,8 @@ func request_interact(target: String) -> void:
 	var target_pos = _target_position(target)
 	if target_pos == null or _flat_dist(p.global_position, target_pos) > INTERACT_RANGE + 1.0:
 		return
+	if target.begins_with("player:") and not Storey.same(p.global_position, target_pos):
+		return  # a floor apart: no freeing anyone through it (the Grand Bank's Clink, #353)
 	if not hold_ok(sender, target, float(info.get("time", 0.0))):
 		return  # the hold wasn't really held (K15)
 
@@ -1107,9 +1259,12 @@ func request_interact(target: String) -> void:
 		cameras_on = not cameras_on
 		print("[heist] cameras %s" % ("enabled" if cameras_on else "disabled"))
 		heist_event.emit("cameras_enabled" if cameras_on else "cameras_disabled", {"by": sender})
-	elif target == "van":
+	elif target == "van" or target == "van_radio":
 		if is_staging():
-			start_heist()
+			if ride_enabled():
+				_ride.depart()  # the van brakes; the heist starts on arrival (#400)
+			else:
+				start_heist()
 		elif cash > 0 or is_assault() or job_done():
 			heist_event.emit("van_left", {"by": sender})
 			_escape()
@@ -1255,7 +1410,7 @@ func raise_alarm(reason: String, by := 0) -> void:
 	time_left = alarm_police_time()
 	alarm_reason = reason
 	alarm_rang = true
-	engine_left = ENGINE_WARMUP if floods_engine() else 0.0  # the driver floods the engine
+	engine_left = CrewScale.engine_warmup(crew()) if floods_engine() else 0.0  # the driver floods the engine (shorter for a small crew, #377)
 	print("[heist] ALARM: ", reason)
 	heist_event.emit("alarm_raised", {"by": by})
 
@@ -1280,6 +1435,8 @@ func cancel_alarm() -> void:
 		c.suspicion = 0.0
 		c.warning = 0.0
 	for c in get_civilians():
+		if c.is_released() or c.is_out():
+			continue  # gone home, or still out cold: a call-off brings nobody back (QA, #353)
 		c.cstate = Civilian.CState.IDLE if not c.is_restrained() else c.cstate
 		c.witness = 0.0
 
@@ -1384,8 +1541,8 @@ func _draw_effects() -> void:
 ## (footsteps): a wall between them muffles it.
 func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
 	noise_made.emit(point, radius, through_walls)
-	if state != State.CASING:
-		return
+	if state != State.CASING or (level != null and level.has_method("masks_noise") and level.masks_noise(point, radius)):
+		return  # (the Grand Bank's floor polisher drowns out footsteps and picks)
 	for g in _guards:
 		if not Storey.hears(point, g.global_position, radius):
 			continue  # muffled through floors
@@ -1433,6 +1590,13 @@ func drop_bag_of(id: int) -> void:
 
 ## Host: STAGING -> CASING. Guards and cameras come alive, and roles get dealt
 ## (by whoever listens to heist_started).
+## How many are in the crew right now (host): the bodies in the heist, tutorial
+## bots included (the tutorial plays as its crew of four). Counted live, so a
+## crew that loses players gets the small-crew break (CrewScale, #377).
+func crew() -> int:
+	return crew_size if crew_size > 0 else get_players().size()
+
+
 func start_heist() -> void:
 	if not multiplayer.is_server() or state != State.STAGING:
 		return
@@ -1528,6 +1692,8 @@ func reset_state() -> void:
 		_police.reset()
 	if _levers:
 		_levers.reset()
+	if _ride:
+		_ride.reset()  # no brake or arrival left over (#400)
 	# Nobody stays tied or held into the next heist (Play again, job switch).
 	var r := get_tree().get_first_node_in_group("restraints") if is_inside_tree() else null
 	if r != null and multiplayer.is_server():
@@ -1554,18 +1720,23 @@ func restart_heist(new_seed := -1) -> void:
 	print("[heist] restarted")
 
 
+## Every peer: put our own player back at their spawn point. `keep_aboard`: on
+## the ride (#400) a job or tier switch leaves anyone in the cargo where they
+## stand (the van just keeps driving); Play again always moves everyone.
 @rpc("authority", "call_local", "reliable")
-func _respawn_players() -> void:
+func _respawn_players(keep_aboard := false) -> void:
 	var my_id := multiplayer.get_unique_id()
 	var me = get_player(my_id)
 	if me == null:
+		return
+	if keep_aboard and riding() and Ride.in_cargo(me.global_position):
 		return
 	var ids: Array[int] = []
 	for p in get_players():
 		ids.append(p.name.to_int())
 	ids.sort()
 	var index := ids.find(my_id)
-	me.respawn(spawn_point(index), spawn_yaw(index))
+	me.respawn(spawn_point(index), spawn_facing(index))
 
 
 func _physics_process(delta: float) -> void:
@@ -1605,8 +1776,20 @@ func _physics_process(delta: float) -> void:
 	for p in get_free_players():
 		if p.name.to_int() != saboteur:
 			crew_free += 1
-	if not get_players().is_empty() and crew_free == 0:
-		_end(State.FAILED, I18n.pack("The whole crew got caught or tied up."))
+	var crew_here := 0
+	for p in get_players():
+		if p.name.to_int() != saboteur:
+			crew_here += 1
+	if not get_players().is_empty() and crew_here == 0:
+		# Everyone but the saboteur left (#378): nobody beat anybody.
+		_end(State.FAILED, I18n.pack("The crew walked out."), true)
+	elif not get_players().is_empty() and crew_free == 0:
+		var saboteur_free: bool = saboteur != -1 and get_free_players().any(func(p: Node3D) -> bool: return p.name.to_int() == saboteur)
+		_caught_for += delta
+		if crew_here > 1 or not saboteur_free or _caught_for >= CREW_CAUGHT_GRACE:
+			_end(State.FAILED, I18n.pack("The whole crew got caught or tied up."))
+	else:
+		_caught_for = 0.0
 
 
 ## Host: the police timer ran out: they storm the building (#226).
@@ -1644,7 +1827,8 @@ func _escape() -> void:
 		_end(State.ESCAPED, I18n.pack("You got away... with nothing. $0 secured."))
 
 
-func _end(new_state: int, text: String) -> void:
+## `no_winner`: nobody won (the crew walked out, #378).
+func _end(new_state: int, text: String, no_winner := false) -> void:
 	state = new_state
 	# The difficulty is for players; the layout seed is for bug reports (the log).
 	result_text = "%s\n%s" % [text, difficulty_packed()]
@@ -1656,7 +1840,7 @@ func _end(new_state: int, text: String) -> void:
 		if is_instance_valid(b) and b.has_method("result_line") and b.result_line() != "":
 			result_text += "\n" + b.result_line()  # the Founder's Statue
 	var ok := haul_ok()
-	var winner := decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids, "haul_ok": ok})
+	var winner := "none" if no_winner else decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids, "haul_ok": ok})
 	print("[heist] END (%s, winner %s, haul %s): %s" % [State.keys()[new_state], winner, "ok" if ok else "short", I18n.show(text)])  # unpacked (a packed line printed raw)
 	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner, "haul_ok": ok})
 
@@ -1703,9 +1887,9 @@ func _secure(bag) -> void:
 	bag.carried_by = 0
 	bag.secured = true
 	cash += bag.value
-	# Stack secured loot on the van roof where everyone can see it.
+	# Stack secured loot on the van roof where everyone can see it (roof top 3.05 m).
 	var i := _secured_count
-	bag.global_position = Vector3(-0.7 + (i % 3) * 0.7, 2.55 + (i / 9) * 0.45, 8.6 + ((i / 3) % 3) * 1.2)
+	bag.global_position = Vector3(-0.7 + (i % 3) * 0.7, 3.3 + (i / 9) * 0.45, 8.6 + ((i / 3) % 3) * 1.2)
 	_secured_count += 1
 	print("[heist] secured $%d (total $%d)" % [bag.value, cash])
 	var most := 0
@@ -1747,6 +1931,8 @@ func _target_position(target: String):
 		return o.global_position if o else null
 	if target == "van":
 		return _van_door.global_position
+	if target == "van_radio":
+		return _van_radio.global_position
 	if target == "job_board":
 		return _job_board.global_position
 	if target == "tier_sign":
@@ -1829,7 +2015,7 @@ static func pick_seed() -> int:
 	if Network.dev_seed >= 0:
 		return Network.dev_seed
 	if Network.dev_heist_run or Network.dev_tools_run or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_tutorial \
-			or Network.dev_assault_run or Network.dev_job_run:
+			or Network.dev_assault_run or Network.dev_job_run or Network.dev_grand_run > 0:
 		return 0
 	return randi_range(1, 99999)
 
@@ -1873,13 +2059,13 @@ func level_pacing() -> Dictionary:
 ## Host, during staging: pick the difficulty tier. The level is rebuilt (Hard
 ## adds a guard) and the crew goes back to the van.
 func set_difficulty(id: String) -> void:
-	if not multiplayer.is_server() or not is_staging() or not Difficulty.TABLE.has(id):
+	if not multiplayer.is_server() or not is_staging() or not Difficulty.TABLE.has(id) or _ride_braking():
 		return
 	difficulty = id
 	_swap_level(level_id)
 	reset_state()
 	_move_watch.grace_all()  # the respawn jump isn't a teleport (#255)
-	_respawn_players.rpc()
+	_respawn_players.rpc(true)
 	print("[heist] difficulty: %s" % Difficulty.get_tier(id).name)
 
 
@@ -1890,9 +2076,14 @@ func set_difficulty(id: String) -> void:
 func request_job(id: String) -> void:
 	if not multiplayer.is_server():
 		return
-	if not job_pick_ok(_sender(), multiplayer.get_unique_id(), is_staging(), id, level_id):
+	if not job_pick_ok(_sender(), multiplayer.get_unique_id(), is_staging() and not _ride_braking(), id, level_id):
 		return
 	set_level(id)
+
+
+## The van is braking for the job (#400): the pick and the tier are settled.
+func _ride_braking() -> bool:
+	return _ride != null and _ride.braking()
 
 
 ## Pure: may `sender` switch the job to `id`? The host, at staging, to another
@@ -1911,7 +2102,7 @@ func set_level(id: String) -> void:
 	_swap_level(id)
 	reset_state()
 	_move_watch.grace_all()  # the respawn jump isn't a teleport (#255)
-	_respawn_players.rpc()
+	_respawn_players.rpc(true)  # on the ride, nobody moves: the van drives on (#400)
 	print("[heist] next job: %s" % level.display_name())
 
 
@@ -1992,14 +2183,16 @@ func _load_level(id: String) -> void:
 	for b in brief():
 		brief_lines.append(I18n.show(b))
 	_brief_board.text = "\n".join(brief_lines)
+	fit_brief_board(_brief_board, BRIEF_BOARD_SIZE)
 	_job_label.text = tr("JOB: %s") % tr(level.display_name())
 	_tier_label.text = tr("TIER: %s\n(host: hold E)") % tr(Difficulty.get_tier(difficulty).name)
 	if level_id in Levels.available():
 		_job_label.text += "\n" + tr("(the host picks the job here)")
+	fit_brief_board(_job_label, JOB_LABEL_SIZE)  # a long name (the Head Office) wraps and shrinks
 
 
-## What every target shares by the van: the tool rack with the van tools, and
-## the brief board above it. (The ground, van and green zone are in Level,
+## What every target shares in the van: the tool rack with the van tools, the
+## boards on its bulkhead, the crew radio. (The ground, van and green zone are in Level,
 ## because the navmesh needs them.)
 func _build_shared() -> void:
 	# Hostages (#55): grab/tie/drag civilians and the hostage-area bonus.
@@ -2144,74 +2337,73 @@ func _build_shared() -> void:
 	vfx.name = "Vfx"
 	vfx.heist = self
 	add_child(vfx)
+	# The ride (#400): STAGING in the moving van's cargo, the road set round it.
+	_ride = Ride.new()
+	_ride.name = "Ride"
+	_ride.heist = self
+	add_child(_ride)
 
-	# The job brief, painted on the van's side above the rack.
+	# The dispatch board (#395): the van's bulkhead, facing the open back. The job
+	# board and the tier sign across the top, under DISPATCH; the brief below.
+	var face := DispatchVan.REAR_Z + DispatchVan.BULKHEAD_Z - 0.02
 	_brief_board = Label3D.new()
 	_brief_board.name = "BriefBoard"
 	_brief_board.font_size = 36
 	_brief_board.outline_size = 8
-	_brief_board.position = Vector3(-1.26, 1.75, 10.6)
-	_brief_board.rotation.y = deg_to_rad(-90)  # readable from the west side, where the rack is
+	_brief_board.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_brief_board.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_brief_board.position = Vector3(0, 1.7, face)
+	_brief_board.rotation.y = PI  # readable from the back of the van
+	_brief_board.double_sided = false  # backed by the bulkhead: never mirrored
 	add_child(_brief_board)
 
-	# The job board, on the van's side next to the brief: the host picks the target.
-	_job_board = Area3D.new()
-	_job_board.name = "JobBoard"
-	_job_board.position = Vector3(-1.3, 1.3, 12.2)
-	_job_board.collision_layer = 4
-	_job_board.collision_mask = 0
-	_job_board.set_meta("interact_id", "job_board")
-	var board_shape := CollisionShape3D.new()
-	var board_box := BoxShape3D.new()
-	board_box.size = Vector3(0.1, 1.0, 1.0)
-	board_shape.shape = board_box
-	_job_board.add_child(board_shape)
-	add_child(_job_board)
+	# The job board, top left of the bulkhead: the host picks the target.
+	_job_board = _board_area("JobBoard", "job_board", Vector3(-0.6, 1.78, face), Vector3(2.0, 0.5, 0.1))
 	_job_label = Label3D.new()
 	_job_label.name = "JobLabel"
 	_job_label.font_size = 36
 	_job_label.outline_size = 8
+	_job_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_job_label.modulate = Color(1, 0.85, 0.3)
-	_job_label.position = Vector3(-1.26, 1.3, 12.2)
-	_job_label.rotation.y = deg_to_rad(-90)
+	_job_label.position = _job_board.position + Vector3(0, 0.14, -0.01)  # its area is lower: within a floor of the street
+	_job_label.rotation.y = PI
 	add_child(_job_label)
 
-	# The tier sign, under the job board: the host picks the difficulty (#85).
-	_tier_sign = Area3D.new()
-	_tier_sign.name = "TierSign"
-	_tier_sign.position = Vector3(-1.3, 0.45, 12.2)
-	_tier_sign.collision_layer = 4
-	_tier_sign.collision_mask = 0
-	_tier_sign.set_meta("interact_id", "tier_sign")
-	var tier_shape := CollisionShape3D.new()
-	var tier_box := BoxShape3D.new()
-	tier_box.size = Vector3(0.1, 0.5, 1.0)
-	tier_shape.shape = tier_box
-	_tier_sign.add_child(tier_shape)
-	add_child(_tier_sign)
+	# The tier sign, top right: the host picks the difficulty (#85).
+	_tier_sign = _board_area("TierSign", "tier_sign", Vector3(1.1, 1.78, face), Vector3(1.2, 0.5, 0.1))
 	_tier_label = Label3D.new()
 	_tier_label.name = "TierLabel"
 	_tier_label.font_size = 28
 	_tier_label.outline_size = 8
+	_tier_label.pixel_size = 0.0032
 	_tier_label.modulate = Color(0.6, 0.9, 1.0)
-	_tier_label.position = Vector3(-1.26, 0.5, 12.2)
-	_tier_label.rotation.y = deg_to_rad(-90)
+	_tier_label.position = _tier_sign.position + Vector3(0, 0.14, -0.01)
+	_tier_label.rotation.y = PI
 	add_child(_tier_label)
 
-	# The tool rack: a low table along the van's left side, by the back doors.
-	# (Inside the van body the tools couldn't be targeted.)
-	# Two rows of RACK_PER_ROW (rack_rect: x -3.7..-2.3), leaving a 1.1 m aisle to
-	# the van (x -1.2); the far row stands on a step (RACK_TIER), aimable over the near one.
+	# The crew radio on the east wall ("HOLD TO DISPATCH"): the van's target from inside.
+	_van_radio = _board_area("VanRadio", "van_radio", VAN_RADIO, Vector3(0.3, 0.6, 0.95))
+
+	# The tool rack: a cabinet along the cargo's left wall (rack_rect), the near
+	# row on it, the far row on a shelf above under the pegboard's top slots.
 	var foot := rack_rect()
 	var rack := StaticBody3D.new()
 	rack.name = "ToolRack"
 	rack.position = Vector3(foot.get_center().x, RACK_TOP / 2.0, foot.get_center().y)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.3, 0.3, 0.33)
+	mat.albedo_color = DispatchVan.IRON
 	_rack_box(rack, Vector3.ZERO, Vector3(foot.size.x, RACK_TOP, foot.size.y), mat)
 	for row in range(1, rack_rows()):
-		var x := RACK_X - RACK_ROW_GAP * row - rack.position.x
-		_rack_box(rack, Vector3(x, RACK_TOP / 2.0 + RACK_TIER * row / 2.0, 0), Vector3(0.6, RACK_TIER * row, foot.size.y), mat)
+		# A shelf: thin, against the wall, out of reach over the cabinet (visual).
+		var top := RACK_TOP + RACK_TIER * row
+		var depth := RACK_X - RACK_ROW_GAP * row + 0.12 - VAN_LEFT_X
+		var shelf := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(depth, 0.04, foot.size.y)
+		bm.material = mat
+		shelf.mesh = bm
+		shelf.position = Vector3(VAN_LEFT_X + depth / 2.0 - rack.position.x, top - 0.02 - rack.position.y, 0)
+		rack.add_child(shelf)
 	add_child(rack)
 	for i in VAN_TOOLS.size():
 		var t = ToolScript.new()
@@ -2223,7 +2415,54 @@ func _build_shared() -> void:
 		_tools.append(t)
 
 
-## One solid box of the tool rack (the table, or a row's step), with its mesh.
+## An interaction target on a board: an Area3D on the interactables layer.
+func _board_area(node_name: String, id: String, at: Vector3, size: Vector3) -> Area3D:
+	var area := Area3D.new()
+	area.name = node_name
+	area.position = at
+	area.collision_layer = 4
+	area.collision_mask = 0
+	area.set_meta("interact_id", id)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	area.add_child(shape)
+	add_child(area)
+	return area
+
+
+## The brief board's text area on the bulkhead (m): under the job board, down
+## to knee height.
+const BRIEF_BOARD_SIZE := Vector2(3.3, 1.15)
+## The job board's text area, left of the tier sign (m).
+const JOB_LABEL_SIZE := Vector2(2.1, 0.36)
+## The brief board's largest and smallest text (m a pixel).
+const BRIEF_PX := 0.0026
+const BRIEF_PX_MIN := 0.0014
+
+
+## Sizes `label`'s text to fill `size` (m): as large as reads well (BRIEF_PX),
+## smaller for a long brief so every line stays on the board. Lines wrap at the
+## board's width; a character is taken as half the font size wide.
+static func fit_brief_board(label: Label3D, size: Vector2) -> void:
+	var px := BRIEF_PX
+	while px > BRIEF_PX_MIN and brief_board_height(label.text, label.font_size, px, size.x) > size.y:
+		px -= 0.0001
+	label.pixel_size = px
+	label.width = size.x / px
+
+
+## The height (m) `text` takes at `px` metres a pixel on a board `width` m wide.
+static func brief_board_height(text: String, font_size: int, px: float, width: float) -> float:
+	var per_line := maxi(1, floori(width / px / (font_size * 0.5)))
+	var lines := 0
+	for line in text.split("\n"):
+		lines += maxi(1, ceili(line.length() / float(per_line)))
+	return lines * font_size * 1.45 * px  # a line with its spacing and outline
+
+
+## One solid box of the tool rack (the cabinet), with its mesh.
 func _rack_box(rack: StaticBody3D, at: Vector3, size: Vector3, mat: Material) -> void:
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()

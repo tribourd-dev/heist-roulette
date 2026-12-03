@@ -4,6 +4,7 @@ extends RefCounted
 ## Level script plus a line here (levels + hostages spec).
 
 const ALL := {
+	"grand_bank": preload("res://scripts/levels/grand_bank/grand_bank_level.gd"),
 	"bank": preload("res://scripts/levels/bank_level.gd"),
 	"jewelry": preload("res://scripts/levels/jewelry_level.gd"),
 	"casino": preload("res://scripts/levels/casino_level.gd"),
@@ -15,19 +16,25 @@ const ALL := {
 	# Not on the job board (ORDER): the tutorial's practice warehouse (#151).
 	"training": preload("res://scripts/levels/training_level.gd"),
 }
-## Targets being built in stages (the Grand Bank, spec 2026-12-01): reachable
-## only with --level=ID, never on the job board, and not in ALL (so the tests
-## that hold every finished target to its rules leave them alone until they ship).
-const IN_CONSTRUCTION := {
-	"grand_bank": preload("res://scripts/levels/grand_bank/grand_bank_level.gd"),
-}
-const ORDER: Array[String] = ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina"]
+## Targets being built in stages: reachable only with --level=ID, never on the
+## job board, and not in ALL (so the tests that hold every finished target to
+## its rules leave them alone until they ship). Empty since the Grand Bank
+## shipped (stage 6, #356).
+const IN_CONSTRUCTION := {}
+## The board's order: the headline job first (the Head Office, stage 6), then
+## the Branch Office (the small bank: the five-minute quick job), then the rest.
+const ORDER: Array[String] = ["grand_bank", "bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina"]
+## A session opens on the Branch Office: the five-minute first heist, the demo's
+## map, and the one every scripted dev run and scenario is written for. The
+## Head Office is one pick away on the ride's job board (stage 6's decision).
 const DEFAULT := "bank"
 ## Launch scope (owner, 2026-12-01: "focus on just the bank map for now and leave
-## the other maps for post launch"): the job board offers these; the other
-## targets stay built and tested (--level=, the dev runs, the route and job
-## checks) for after launch. `--all-levels` (dev) puts them all back on the board.
-const LAUNCH: Array[String] = ["bank"]
+## the other maps for post launch"; stage 6, #356: both banks, the Head Office
+## as the headline, the small bank as the Branch Office quick job): the job
+## board offers these; the other targets stay built and tested (--level=, the
+## dev runs, the route and job checks) for after launch. `--all-levels` (dev)
+## puts them all back on the board.
+const LAUNCH: Array[String] = ["grand_bank", "bank"]
 ## Every target on the job board (dev: `--all-levels`; tests and scenarios set it).
 static var all_levels := false
 
@@ -46,6 +53,19 @@ static func available() -> Array[String]:
 	if all_levels:
 		return ORDER
 	return ORDER.filter(func(id: String) -> bool: return id in LAUNCH)
+
+
+## The level a new session should switch to, or "" to keep `current` (#406).
+## `--level` (`dev_level`) wins. Otherwise a normal session starts on a job
+## board target: the heist node outlives a session, so after the tutorial (the
+## training warehouse) a game would start there too, where the board is off.
+## The tutorial sets its own warehouse.
+static func session_level(current: String, dev_level: String, tutorial: bool) -> String:
+	if dev_level != "":
+		return dev_level
+	if not tutorial and current not in available():
+		return DEFAULT
+	return ""
 
 
 ## A new, unbuilt Level for `id` (the default level for an unknown id).

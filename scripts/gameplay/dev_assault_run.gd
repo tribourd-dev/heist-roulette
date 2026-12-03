@@ -61,6 +61,8 @@ func _run() -> void:
 	await _wait(0.3)
 	_park_guards()
 	await _to_assault()
+	if _heist.level.get("clink") != null:
+		await _spawn_friend()  # the Grand Bank: a friend outside, so a catch isn't the end
 	_me.global_position = Vector3(8, 0.1, -12)  # the antechamber, deep inside
 	var caught := false
 	var nabbed_at := -1.0
@@ -75,7 +77,60 @@ func _run() -> void:
 			caught = true
 			break
 	print("[dev-assault] 4 deep inside: caught=%s after %.1f s (%.1f s in the grab)" % [caught, t, t - nabbed_at if nabbed_at >= 0.0 else 0.0])
+	if _heist.level.get("clink") != null:
+		await _jailbreak()
 	print("[dev-assault] done: escaped_near_van=%s caught_deep=%s" % [escaped, caught])
+
+
+const FRIEND := 901
+
+
+## The friend (a bot, "Mouse"), waiting out on the street, out of sight.
+func _spawn_friend() -> void:
+	Network.bot_ids.append(FRIEND)
+	Network.bot_names[FRIEND] = "Mouse"
+	get_tree().current_scene.spawn_bot(FRIEND)
+	await get_tree().physics_frame
+	var bot: Node3D = _heist.get_player(FRIEND)
+	if bot != null:
+		bot.global_position = Vector3(40, 0.1, 40)
+
+
+## The Grand Bank (#353): the caught host is marched off to the Clink, and the
+## friend picks its door and frees them.
+func _jailbreak() -> void:
+	var lvl = _heist.level
+	var clink: GBClink = lvl.clink
+	var t := 0.0
+	while not clink.is_jailed(1) and t < GBClink.CLINK_DELAY + 2.0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	var me_at := _me.global_position
+	var room := GrandBankRooms.room_at(1, -me_at.x if lvl.mirrored else me_at.x, me_at.z)
+	print("[dev-assault] 5a clink: jailed=%s after %.1f s, in=%s" % [clink.is_jailed(1), t, room])
+	var bot: Node3D = _heist.get_player(FRIEND)
+	for o in _heist.get_guards():
+		if o.police:
+			o.process_mode = Node.PROCESS_MODE_DISABLED  # the officers look the other way: this checks the jailbreak
+	var door: Node3D = lvl.obstacles["clink_door"]
+	for tool in _heist.get_tools():
+		if tool.tool_id == "lockpicks":
+			tool.carried_by = FRIEND
+	bot.global_position = door.global_position + Vector3(-1.0 if not lvl.mirrored else 1.0, -1.2, 0)
+	await get_tree().physics_frame
+	Network.act_as_bot(FRIEND, func() -> void: door.request_interact("clink_door"))
+	print("[dev-assault] 5b the Clink's door picked: open=%s" % door.open)
+	for tool in _heist.get_tools():
+		if tool.carried_by == FRIEND:
+			tool.carried_by = 0
+	bot.global_position = _me.global_position + Vector3(1.0, 0.1, 0)
+	await get_tree().physics_frame
+	Network.act_as_bot(FRIEND, func() -> void: _heist.request_interact("player:1"))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	print("[dev-assault] 5 jailbreak: freed=%s jailed=%s" % [not _heist.is_cuffed(1), clink.is_jailed(1)])
+	for o in _heist.get_guards():
+		o.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## Every guard out of the way: this run is about the police.

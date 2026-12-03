@@ -18,17 +18,20 @@ The crew rolls up in a van with their tools and hits a target. Each target is a 
 ## 3. Core loop
 
 ```
-Staging at the van (gather; later: pick tools) → host starts the heist
+The ride (staging in the moving van: gather, pick the job, hire help) → host calls the driver on the radio
+  → the van brakes and arrives at the target's kerb
   → Role card (CREW + secret objective, or SABOTEUR + tasks)
   → Heist (sneak / loot / grab & tie suspects / escape)
-  → Reveal (who won, the saboteur, objectives ✓/✗) → Play again → back at the van
+  → Reveal (who won, the saboteur, objectives ✓/✗) → Play again → back in the moving van
 ```
+
+**Session flow: the ride (#400, `scripts/gameplay/ride.gd`).** The pregame lobby is the back of the Pigeon Parcel van, driving through a dusk street. Players who join in STAGING spawn in its cargo facing out of the open back; a tailgate and cargo net keep everyone in. The host picks the job at the job board on the bulkhead (the `JobPicker`; the launch board is the two banks, the Head Office first, unless `--all-levels`), the tier at the tier sign and hired help at the planning signs; the brief board, the tier sign and the full brief panel update at once for everyone, and nobody is moved by a pick (the van just drives on). Holding E on the crew radio ("Drive to the job"; it says how many are still climbing in, if anyone is still loading) makes the van brake on every peer (a lurch, the tools jingle), the screen dips to black, and the doors open on the target's kerb: the crew is in the cargo facing the target, the heist starts in CASING, and roles, masks and the saboteur are dealt exactly as before. Play again puts everyone back in the moving van; the old target (its NPCs, alarm, loot) is reset and hidden. How it's staged: the van never moves. The target stays loaded but hidden while riding, and a small road set (a static road, a 96 m street strip drawn three times and slid out of the back, a passing car, a visual copy of the van) is shown round the parked van. The motion is a camera effect only (a small sway, a bump every few seconds, the brake's lurch), scaled by the camera-motion setting; bodies never move. The tutorial's warehouse and `--one-more-thing` keep the parked van. `--start-heist` skips the ride (the heist starts with the crew in the cargo at the kerb), `--start-heist-in` shortens it. Mid-heist joiners still spectate.
 
 ## 4. The Saboteur
 
 > Full rules: [`docs/superpowers/specs/2026-11-28-saboteur-design.md`](superpowers/specs/2026-11-28-saboteur-design.md). Build plan: [`docs/superpowers/plans/2026-11-28-saboteur.md`](superpowers/plans/2026-11-28-saboteur.md).
 
-- **Maybe one saboteur** per heist with 3+ players, picked at random when the host starts the heist, **but with a 20 % chance of none at all** (`Objectives.NO_SABOTEUR_CHANCE`; host-authoritative, from the deal's seeded RNG; `--saboteur=PEER|none` still forces it). Everyone's role card looks the same either way, so nobody can be sure. The Reveal says "There was no saboteur this time." With 1–2 players there's never a saboteur: a co-op practice heist.
+- **Maybe one saboteur** per heist with 2+ players, picked at random when the host starts the heist, **but with a 20 % chance of none at all** (`Objectives.NO_SABOTEUR_CHANCE`; host-authoritative, from the deal's seeded RNG; `--saboteur=PEER|none` still forces it). Everyone's role card looks the same either way, so nobody can be sure. The Reveal says "There was no saboteur this time." With exactly 2 players the chance of none is 50 % (`DUO_NO_SABOTEUR_CHANCE`, #378): "was that an accident?" carries a duo. Solo there's never a saboteur.
 - **The score line** (every real target): the crew needs **the job done, or 25 % of the target's loot secured** (`heist.gd` `SCORE_SHARE`, rounded down to $500; the job's own item doesn't count). It's on the brief at the van ("SCORE LINE: the job, or $X secured") and in the HUD ("Secured: $X / $Y"). The practice warehouse and the tutorial have none.
 - **The saboteur's goal**: the crew must not get out with the score. Tripping the alarm is still the opening move (it starts the police clock, then the assault), but the clock alone doesn't win. They see their win conditions and two levers in their secret corner, plus a short list of deniable sabotage tasks (suggestions, not tracked).
 - **The saboteur's levers** once the alarm rings (`saboteur_levers.gd`; only the saboteur is offered them, the host re-checks every use, and using one proves there *is* a saboteur):
@@ -55,7 +58,7 @@ Staging at the van (gather; later: pick tools) → host starts the heist
 - **Loyal** ($1.5k–2.5k): crack the vault yourself; secure 2 bags yourself; escape with no alarm; disable the cameras yourself; whole crew escapes.
 - **Chaos** ($2k–3k + cosmetic token): set off the alarm; secure the most valuable bag; grab both cash drawers; get caught then freed by a teammate.
 - `Objectives.deal(player_ids, rng)` returns `{saboteur, objectives}`:
-  - `saboteur` is one random player with 3+ players (`MIN_PLAYERS_FOR_SABOTEUR`), or `-1` with 1–2.
+  - `saboteur` is one random player with 2+ players (`MIN_PLAYERS_FOR_SABOTEUR`; 50 % none with exactly 2), or `-1` solo.
   - `objectives` maps every other player to their objective id.
 - The deal takes a seeded `RandomNumberGenerator`, so the host can reproduce a game's deal from its seed.
 
@@ -150,6 +153,16 @@ First National Bank is the multi-storey reference map (`scripts/levels/bank_leve
 - **The job** spans three floors: the deposit box in the annex (basement), the bonds behind the counter and the antechamber guard's key card (street level), the ledger in the manager's office (upstairs).
 - **NPCs** (at most 12): the hall, vault and office guards, an upstairs guard (offices or mezzanine), on some layouts one more in the alley *or* the basement, Hard's extra guard; the teller; three customers (one on the mezzanine), the barista and a cafe customer.
 - **Layout variants** (`choice()`; seed 0 is the reference): the hall guards' route set, the upstairs guard's post, the alley/basement guard, the staff door (open/keycard), the skylight (records/manager), the roof door (locked/propped open), the vault and annex loot, the phone carrier; odd seeds mirror it all.
+
+### The Prosperous & Unassailable Bank: Head Office (the Grand Bank, stage 6)
+
+The launch board's headline job (`grand_bank`, `scripts/levels/grand_bank/`; spec `docs/superpowers/specs/2026-12-01-grand-bank-design.md`): five storeys and a roof, a vault six layers down, about 15-minute runs. The small bank beside it is **the Branch Office**, the five-minute quick job and the demo's only target; a session opens on it. Stage 6 added:
+
+- **Seeded variation** (`GBVariants`): the renovation's wing (a hole to the canteen, a tarp over the control room's skylight, or plasterboard into the counting room), which three of six inside shortcuts are left open, the spur to the vault collapsed or not, where the tube dial points, two cameras out of order, the patrols' direction; plus stage 2–3's vault lock, time-lock schedule, the day's cash, the second key, the lane guard and the shift change. The original layout (seeds 0 and 1) is option 0 of everything. The brief names the vault door, the time lock and the renovation.
+- **Eight bank nights** (`nights/`, through `BankNights`): delivery day (the bay's roller door up at minute 3, bonus bags in the armoured car), a fire drill at minute 5 for 90 s, Founder's Day (a reception round the statue, the top floor empty), the night shift (power tools cover noise in the renovated wing), the audit (the vault door open from minute 4 to 6), mail day (the van empties the mail cage at minute 10; its driver's key card), the president is in (his key on him, a bodyguard), pest control (the east wing tented: nobody there, cameras off, a haze).
+- **The vault dressed as the big moment** (`GBVaultDressing`): jade and brass walls, a coffered ceiling, deposit drawers, gold-bar shelving behind a barred cage, the round door's face from inside, strong pendant light.
+- **Payouts**: a fixed score line ($15,000 / $20,000 / $25,000 by crew size), $4,000 a job, full pay from 360 s, and a $50,000 cap (the small maps' $25,000).
+- **`--dev-grand-run`** measures a full run at real speeds (docs/PERFORMANCE.md, "Grand Bank stage 6").
 
 ### One More Thing: the Founder's Statue (bank)
 

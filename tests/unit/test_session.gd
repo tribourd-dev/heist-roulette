@@ -59,13 +59,14 @@ func test_leaving_spectator_is_forgotten() -> void:
 
 
 func test_spectators_excluded_from_deal_count() -> void:
-	# 2 players + 1 spectator: under the 3+ rule there's no saboteur.
+	# 2 players + 1 spectator: the deal is the 2 players; the spectator is never the saboteur.
 	var all_ids: Array[int] = [1, 1002, 1003]
 	var ids := Roles.deal_ids(all_ids, PackedInt32Array([1003]))
 	assert_eq(ids, [1, 1002] as Array[int])
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	assert_eq(Roles.deal_with(ids, Roles.NOT_FORCED, rng).saboteur, -1)
+	for s in 50:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = s
+		assert_ne(Roles.deal_with(ids, Roles.NOT_FORCED, rng).saboteur, 1003)
 
 
 func test_join_on_heist_start_tick_is_one_or_the_other() -> void:

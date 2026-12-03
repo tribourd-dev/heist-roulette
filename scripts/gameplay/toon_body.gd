@@ -392,23 +392,33 @@ func _build() -> void:
 		shoe.height = 0.34
 		var shoe_mi := _mesh(foot, "Shoe", shoe, dark)  # i18n-ignore (node name)
 		shoe_mi.rotation.x = PI / 2.0
-	_stars = Node3D.new()
-	_stars.name = "Stars"  # i18n-ignore (node name)
-	head.add_child(_stars)
-	var star_mat := _mat(Color(1.0, 0.86, 0.15))
-	star_mat.emission_enabled = true
-	star_mat.emission = star_mat.albedo_color
-	star_mat.emission_energy_multiplier = 0.6
-	for i in 5:
-		var st := SphereMesh.new()
-		st.radius = 0.045
-		st.height = 0.09
-		_mesh(_stars, "Star", st, star_mat)  # i18n-ignore (node name)
-	_stars.visible = false
 	built = true
 	if not _look.is_empty():
 		set_look(_look[0], _look[1], _look[2])
 	apply_state({}, 1.0)
+
+
+## The dizzy stars round the head, made the first time they're needed (a crowd
+## of thirty NPCs would otherwise carry 180 nodes for them: the Grand Bank, K40).
+func _make_stars() -> void:
+	_stars = Node3D.new()
+	_stars.name = "Stars"  # i18n-ignore (node name)
+	part("head").add_child(_stars)
+	var star_mat := _mat(Color(1.0, 0.86, 0.15))
+	star_mat.emission_enabled = true
+	star_mat.emission = star_mat.albedo_color
+	star_mat.emission_energy_multiplier = 0.6
+	# Drawn like the rest of the body (a level may have turned its shadow and range down).
+	var like := part("body").get_node_or_null("Torso") as GeometryInstance3D
+	for i in 5:
+		var st := SphereMesh.new()
+		st.radius = 0.045
+		st.height = 0.09
+		var star := _mesh(_stars, "Star", st, star_mat)  # i18n-ignore (node name)
+		if like != null:
+			star.cast_shadow = like.cast_shadow
+			star.visibility_range_end = like.visibility_range_end
+			star.layers = like.layers
 
 
 ## A part's node (the meshes move with it), or null when nothing is built.
@@ -438,6 +448,11 @@ func eyes_visible() -> bool:
 
 func mask_node() -> MeshInstance3D:
 	return _mask
+
+
+## The last set_look() arguments: [outfit, player colour, mask look], or [].
+func look() -> Array:
+	return _look
 
 
 # --- Every frame ---------------------------------------------------------------------
@@ -498,8 +513,12 @@ func apply_state(s: Dictionary, delta: float) -> void:
 	_step_juice(s, delta)
 	if not built:
 		return
-	_stars.visible = _pose in ["ko", "stagger"]
-	if _stars.visible:
+	var dizzy := _pose in ["ko", "stagger"]
+	if dizzy and _stars == null:
+		_make_stars()
+	if _stars != null:
+		_stars.visible = dizzy
+	if dizzy:
 		for i in _stars.get_child_count():
 			var a := _t * 3.5 + TAU * i / _stars.get_child_count()
 			(_stars.get_child(i) as Node3D).position = Vector3(cos(a) * 0.32, 0.36 + sin(a * 2.0) * 0.04, sin(a) * 0.32)

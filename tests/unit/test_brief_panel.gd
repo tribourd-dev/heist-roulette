@@ -59,8 +59,9 @@ func test_reads_brief_by_the_van_not_at_spawn() -> void:
 	for sp in HeistScript.SPAWN_POINTS:
 		assert_false(HeistScript.reads_brief(sp), "spawn %s shows the short banner" % sp)
 	assert_true(HeistScript.reads_brief(Vector3(0, 0.1, 5.5)), "in the van zone")
-	assert_true(HeistScript.reads_brief(Vector3(-2.6, 0.1, 6.9)), "at the tool rack")
-	assert_true(HeistScript.reads_brief(Vector3(-2.0, 0.1, 10.6)), "at the brief board")
+	# In the dispatch van (#395): the rack's aisle and the bulkhead's board.
+	assert_true(HeistScript.reads_brief(Vector3(HeistScript.rack_aisle_x(), 0.1, HeistScript.RACK_Z0)), "at the tool rack")
+	assert_true(HeistScript.reads_brief(Vector3(0, 0.1, 12.6)), "at the brief board")
 
 
 ## At `size`, the HUD's banner and brief panel (as by the van) stay on screen,

@@ -13,8 +13,19 @@ func test_scenarios_are_listed_with_timeouts() -> void:
 
 func test_every_scenario_has_a_body() -> void:
 	var src: String = load("res://scripts/dev/scenarios.gd").source_code
+	var grand: String = load("res://scripts/dev/grand_scenarios.gd").source_code  # the Head Office's (stage 6)
 	for n in Scenarios.names():
-		assert_string_contains(src, '"%s":\n\t\t\tawait _' % n, "match arm for " + n)
+		if GrandScenarios.DEFS.has(n):
+			assert_string_contains(grand, '"%s":\n\t\t\tawait _' % n, "match arm for " + n)
+			continue
+		assert_string_contains(src,'"%s":\n\t\t\tawait _' % n, "match arm for " + n)
+
+
+func test_the_head_office_scenarios_are_listed() -> void:
+	for n in ["grand_quiet", "grand_loud", "grand_solo"]:
+		assert_true(Scenarios.has(n), n)
+		assert_gt(Scenarios.timeout_of(n), 0.0, n)
+		assert_has(Scenarios.names(), n)
 
 
 func test_status_of() -> void:

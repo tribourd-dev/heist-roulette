@@ -9,7 +9,10 @@ extends RefCounted
 ## Stage 0 built the rooms, walls, door gaps and the two stairwells; stage 1
 ## (#351) adds the shafts, the openings in the floors (stairs, ladders, chutes,
 ## drops), the links between storeys (LINKS) and what each door gap is
-## (DOORS' options). Room names are plan labels, not shown to players yet (the
+## (DOORS' options). Stage 2b (#373, docs/superpowers/specs/2026-12-01-grand-bank-silhouette.md)
+## clips G, 1 and 2 to outline() (a round corner, chamfers, the angled side and
+## its notch: no longer a box), opens two courts (WELL) with balconies, makes the
+## rotunda's void round on 2 and on the roof, and adds the pavilion's rooms. Room names are plan labels, not shown to players yet (the
 ## directory boards of stage 5 will translate them).
 ## North is -z, the street is south (+z). A rect is Rect2(x, z, width, depth).
 
@@ -30,6 +33,11 @@ const VOID := "void"
 ## A closed shaft: walls round it like a room, but no floor (the laundry chute
 ## boxed in on the ground floor).
 const SHAFT := "shaft"
+## A court open to the sky (stage 2b): walls round it like a room, a floor only
+## on the ground floor, open above (a railing to a balcony, a parapet to a terrace).
+const WELL := "well"
+## A balcony inside a court (stage 2b): a floor, a railing to the court's air.
+const BALCONY := "balcony"
 
 ## Spec section 3's districts (the colour bands on the walls), for floor colours.
 const DISTRICT_COLOR := {
@@ -41,6 +49,17 @@ const DISTRICT_COLOR := {
 }
 
 
+## Stage 2b's courts and the pavilion (unmirrored).
+const PIGEON_COURT := Rect2(-20, -24, 6, 6)
+## Stage 3 (#353) widened Staff Court north into the car bay: 6 x 9 m, not 6 x 6.
+const STAFF_COURT := Rect2(16, -27, 6, 9)
+## The pavilion's rooms on 1 and 2, projecting over the portico.
+const PAVILION := Rect2(-8, 0, 16, 3)
+## The rotunda (2) and the great drum's ledge (the roof): a round void.
+const ROTUNDA_CENTRE := Vector2(0, -12)
+const ROTUNDA_R := 8.0
+
+
 ## Every room: {code, name, k, rects, district, kind, surface}. Built once.
 static func rooms() -> Array[Dictionary]:
 	if not _rooms.is_empty():
@@ -50,7 +69,8 @@ static func rooms() -> Array[Dictionary]:
 	_r("TLR", "Teller aisle", 0, [Rect2(-12, -24, 24, 4)], "D2", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("CAF", "Penny's Cafe", 0, [Rect2(-28, -12, 12, 12)], "D3", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("ATM", "ATM lobby", 0, [Rect2(-16, -12, 4, 12)], "D3", ROOM, "tile")  # i18n-ignore (plan labels)
-	_r("LOA", "Loans hall", 0, [Rect2(-28, -24, 16, 12)], "D3", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("LOA", "Loans hall", 0, [Rect2(-28, -24, 8, 12), Rect2(-20, -18, 8, 6), Rect2(-14, -24, 2, 6)], "D3", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("PGC", "Pigeon Court", 0, [PIGEON_COURT], "D14", WELL, "concrete")  # i18n-ignore (plan labels)
 	_r("MAI", "Mail room", 0, [Rect2(-28, -36, 12, 12)], "D4", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("CAN", "Canteen and kitchen", 0, [Rect2(-28, -48, 12, 12)], "D4", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("WCO", "West corridor", 0, [Rect2(-16, -48, 4, 24)], "D4", ROOM, "tile")  # i18n-ignore (plan labels)
@@ -62,14 +82,18 @@ static func rooms() -> Array[Dictionary]:
 	_r("RIS", "Riser", 0, [Rect2(-12, -48, 4, 4)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("STO", "Cleaning store", 0, [Rect2(8, -48, 4, 4)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("SDR", "Safe-deposit reception", 0, [Rect2(12, -12, 16, 12)], "D6", ROOM, "tile")  # i18n-ignore (plan labels)
-	_r("SEC", "Security lobby", 0, [Rect2(12, -24, 16, 12)], "D6", ROOM, "tile")  # i18n-ignore (plan labels)
+	_r("SEC", "Security lobby", 0, [Rect2(12, -24, 4, 12), Rect2(16, -18, 12, 6), Rect2(22, -24, 6, 6)], "D6", ROOM, "tile")  # i18n-ignore (plan labels)
+	_r("STC", "Staff Court", 0, [STAFF_COURT], "D14", WELL, "concrete")  # i18n-ignore (plan labels)
 	_r("ECO", "East corridor", 0, [Rect2(12, -48, 4, 24)], "D6", ROOM, "tile")  # i18n-ignore (plan labels)
-	_r("BAY", "Armoured-car bay", 0, [Rect2(18, -40, 10, 2), Rect2(16, -38, 12, 14)], "D6", ROOM, "concrete")  # i18n-ignore (plan labels)
-	_r("DOK", "Loading dock", 0, [Rect2(16, -48, 12, 8)], "D6", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("BAY", "Armoured-car bay", 0, [Rect2(18, -40, 10, 2), Rect2(16, -38, 12, 11), Rect2(22, -27, 6, 3)], "D6", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("PLS", "Pallet store", 0, [Rect2(16, -48, 12, 8)], "D6", ROOM, "concrete")  # i18n-ignore (plan labels)
 	# --- First floor (1) ---
 	_r("REN", "Wing under renovation", 1, [Rect2(-28, -48, 12, 12)], "D7", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("TUB", "Tube Exchange", 1, [Rect2(-28, -36, 12, 12)], "D7", ROOM, "carpet")  # i18n-ignore (plan labels)
-	_r("TRD", "Trading floor", 1, [Rect2(-28, -24, 16, 24)], "D7", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("TRD", "Trading floor", 1, [Rect2(-28, -24, 8, 24), Rect2(-20, -18, 8, 18), Rect2(-14, -24, 2, 6)], "D7", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("PGB", "Pigeon Court balcony", 1, [Rect2(-20, -24, 2, 6)], "D14", BALCONY, "concrete")  # i18n-ignore (plan labels)
+	_r("PGC", "Pigeon Court", 1, [Rect2(-18, -24, 4, 6)], "D14", WELL, "")  # i18n-ignore (plan labels)
+	_r("PAV", "Pavilion room", 1, [PAVILION], "D2", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("WCO", "West corridor", 1, [Rect2(-16, -48, 4, 24)], "D7", ROOM, "tile")  # i18n-ignore (plan labels)
 	_core(1, "concrete")
 	_r("RIS", "Riser", 1, [Rect2(-12, -48, 4, 4)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
@@ -80,16 +104,25 @@ static func rooms() -> Array[Dictionary]:
 	_r("MEZ", "Mezzanine gallery", 1, [Rect2(-12, -24, 24, 4), Rect2(-12, -4, 24, 4), Rect2(-12, -20, 4, 16), Rect2(8, -20, 4, 16)], "D2", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("VD1", "Atrium", 1, [Rect2(-8, -20, 16, 16)], "D2", VOID, "")  # i18n-ignore (plan labels)
 	_r("ECO", "East corridor", 1, [Rect2(12, -48, 4, 36)], "D8", ROOM, "tile")  # i18n-ignore (plan labels)
-	_r("CLK", "The Clink", 1, [Rect2(16, -48, 12, 8)], "D8", ROOM, "concrete")  # i18n-ignore (plan labels)
-	_r("GBR", "Guards' break room", 1, [Rect2(16, -40, 12, 8)], "D8", ROOM, "tile")  # i18n-ignore (plan labels)
-	_r("ARM", "Armoury", 1, [Rect2(16, -32, 12, 8)], "D8", ROOM, "concrete")  # i18n-ignore (plan labels)
-	_r("CTL", "Security control room", 1, [Rect2(16, -24, 12, 12)], "D8", ROOM, "tile")  # i18n-ignore (plan labels)
+	# Stage 2b re-plans the security wing round the angled side: the Clink moves
+	# next to Staff Court (a friend breaks you out from the balcony).
+	_r("GBR", "Guards' break room", 1, [Rect2(16, -48, 12, 8)], "D8", ROOM, "tile")  # i18n-ignore (plan labels)
+	_r("ARM", "Armoury", 1, [Rect2(16, -40, 12, 8)], "D8", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("CLK", "The Clink", 1, [Rect2(16, -32, 12, 5), Rect2(22, -27, 6, 3)], "D8", ROOM, "concrete")  # i18n-ignore (plan labels)
+	_r("CTL", "Security control room", 1, [Rect2(16, -18, 12, 6), Rect2(22, -24, 6, 6)], "D8", ROOM, "tile")  # i18n-ignore (plan labels)
+	_r("SCB", "Staff Court balcony", 1, [Rect2(20, -27, 2, 9), Rect2(16, -27, 4, 2)], "D14", BALCONY, "concrete")  # i18n-ignore (plan labels)
+	_r("STC", "Staff Court", 1, [Rect2(16, -25, 4, 7)], "D14", WELL, "")  # i18n-ignore (plan labels)
 	_r("PVT", "Private banking lounge", 1, [Rect2(12, -12, 2, 3), Rect2(22, -12, 6, 3), Rect2(12, -9, 16, 9)], "D2", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("PST", "President's stair", 1, [Rect2(14, -12, 8, 3)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	# --- Executive floor (2) ---
-	_r("TER", "Terraces", 2, [Rect2(-28, -48, 8, 48), Rect2(20, -48, 8, 48), Rect2(-20, -48, 40, 4)], "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
+	# The terrace ring: west, the front (stage 2b's setback), east and the north strip.
+	_r("TER", "Terraces", 2, [Rect2(-28, -48, 8, 48), Rect2(20, -48, 8, 21), Rect2(22, -27, 6, 9), Rect2(20, -18, 8, 18), Rect2(18, -44, 2, 4), Rect2(19, -40, 1, 1),  # i18n-ignore
+		Rect2(-20, -48, 40, 4), Rect2(-20, -4, 12, 4), Rect2(8, -4, 12, 4)], "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
+	_r("PGC", "Pigeon Court", 2, [PIGEON_COURT], "D14", WELL, "")  # i18n-ignore (plan labels)
+	_r("STC", "Staff Court", 2, [STAFF_COURT], "D14", WELL, "")  # i18n-ignore (plan labels)
+	_r("PVU", "The Founder's Room", 2, [PAVILION], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("DIN", "Executive dining", 2, [Rect2(-20, -44, 8, 20)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
-	_r("BRD", "Boardroom", 2, [Rect2(-20, -24, 8, 24)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("BRD", "Boardroom", 2, [Rect2(-20, -18, 8, 14), Rect2(-14, -24, 2, 6)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("STA", "Stair A", 2, [Rect2(-12, -44, 4, 12)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("STB", "Stair B", 2, [Rect2(8, -44, 4, 12)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("PAN", "Pantry", 2, [Rect2(-12, -32, 4, 8)], "D9", ROOM, "tile")  # i18n-ignore (plan labels)
@@ -100,22 +133,35 @@ static func rooms() -> Array[Dictionary]:
 	_r("CLO", "Cloakroom", 2, [Rect2(0, -40, 8, 4)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("COR", "Core corridor", 2, [Rect2(-8, -36, 16, 4)], "D5", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("LNG", "Executive lounge", 2, [Rect2(-8, -32, 16, 8)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
-	_r("GAL", "Executive gallery", 2, [Rect2(-12, -24, 24, 4), Rect2(-12, -4, 24, 4), Rect2(-12, -20, 4, 16), Rect2(8, -20, 4, 16)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
+	# The rotunda: the void is round on 2 (r 8); the old square's corners are gallery floor.
+	var round2 := _round_void([Rect2(-8, -20, 16, 8), Rect2(-8, -10, 16, 6)])
+	var gal: Array = [Rect2(-12, -24, 24, 4), Rect2(-8, -4, 16, 4), Rect2(-12, -20, 4, 16), Rect2(8, -20, 4, 16)]
+	gal.append_array(round2[1])
+	_r("GAL", "Executive gallery", 2, gal, "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	_r("BRG", "The bridge", 2, [Rect2(-8, -12, 16, 2)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
-	_r("VD2", "Atrium", 2, [Rect2(-8, -20, 16, 8), Rect2(-8, -10, 16, 6)], "D2", VOID, "")  # i18n-ignore (plan labels)
-	_r("VPO", "Vice-presidents' offices", 2, [Rect2(12, -44, 8, 20)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
-	_r("PRS", "President's office", 2, [Rect2(12, -24, 8, 16)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
-	_r("SCY", "Secretary's room", 2, [Rect2(12, -8, 8, 8)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("VD2", "Atrium", 2, round2[0], "D2", VOID, "")  # i18n-ignore (plan labels)
+	# (Stage 2b: its north-east corner is terrace, so the ring passes inside the angled parapet.)
+	_r("VPO", "Vice-presidents' offices", 2, [Rect2(12, -44, 6, 4), Rect2(12, -40, 7, 1), Rect2(12, -39, 8, 12), Rect2(12, -27, 4, 3)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("PRS", "President's office", 2, [Rect2(12, -24, 4, 6), Rect2(12, -18, 8, 10)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
+	_r("SCY", "Secretary's room", 2, [Rect2(12, -8, 8, 4)], "D9", ROOM, "carpet")  # i18n-ignore (plan labels)
 	# --- The roof (3) ---
-	_r("RF", "Roof", 3, [Rect2(-8, -44, 4, 12), Rect2(-4, -44, 4, 4), Rect2(-4, -36, 4, 4), Rect2(0, -44, 8, 12),  # i18n-ignore (plan labels)
-		Rect2(-12, -32, 32, 8), Rect2(-20, -24, 40, 4), Rect2(-20, -20, 12, 16), Rect2(8, -20, 12, 16),  # i18n-ignore
-		Rect2(-20, -4, 4, 4), Rect2(16, -4, 4, 4)], "D10", OPEN, "concrete")  # i18n-ignore
+	# Stage 2b: the courts open in the deck, the front row is the terrace below
+	# (the sign moves to the pavilion's frieze), the belvedere round the pavilion's
+	# drum, and the great drum's ledge round the round void.
+	var round3 := _round_void([Rect2(-8, -20, 16, 16)])
+	var rf: Array = [Rect2(-8, -44, 4, 12), Rect2(-4, -44, 4, 4), Rect2(-4, -36, 4, 4), Rect2(0, -44, 8, 12),
+		Rect2(-12, -32, 28, 8), Rect2(16, -32, 4, 5), Rect2(-14, -24, 30, 4), Rect2(-14, -20, 6, 2), Rect2(-20, -18, 12, 14), Rect2(8, -20, 8, 2),
+		Rect2(8, -18, 12, 14)]
+	rf.append_array(round3[1])
+	_r("RF", "Roof", 3, rf, "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
 	_r("PLN", "Plant deck", 3, [Rect2(-20, -44, 8, 20)], "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
 	_r("HEL", "Helipad", 3, [Rect2(8, -44, 12, 12)], "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
-	_r("SGN", "The sign", 3, [Rect2(-16, -4, 32, 4)], "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
+	_r("BEL", "The belvedere", 3, [Rect2(-8, -4, 16, 7)], "D10", OPEN, "concrete")  # i18n-ignore (plan labels)
 	_r("BLK", "Stair A bulkhead", 3, [Rect2(-12, -44, 4, 12)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
 	_r("LMR", "Lift machine room", 3, [Rect2(-4, -40, 4, 4)], "D5", ROOM, "concrete")  # i18n-ignore (plan labels)
-	_r("DOM", "The dome", 3, [Rect2(-8, -20, 16, 16)], "D2", VOID, "")  # i18n-ignore (plan labels)
+	_r("PGC", "Pigeon Court", 3, [PIGEON_COURT], "D14", WELL, "")  # i18n-ignore (plan labels)
+	_r("STC", "Staff Court", 3, [Rect2(16, -27, 4, 9)], "D14", WELL, "")  # i18n-ignore (plan labels)
+	_r("DOM", "The dome", 3, round3[0], "D2", VOID, "")  # i18n-ignore (plan labels)
 	# --- Lower ground (B1) ---
 	_r("SDH", "Safe-deposit hall", -1, [Rect2(12, -24, 16, 24)], "D11", ROOM, "tile")  # i18n-ignore (plan labels)
 	_r("ARC", "Archives", -1, [Rect2(-12, -24, 24, 24)], "D11", ROOM, "concrete")  # i18n-ignore (plan labels)
@@ -167,6 +213,40 @@ static func _r(code: String, name: String, k: int, rects: Array, district: Strin
 	_rooms.append({"code": code, "name": name, "k": k, "rects": rs, "district": district, "kind": kind, "surface": surface})
 
 
+## `square`'s cells split by the rotunda's circle: [the cells wholly inside it
+## (the void), the rest (floor)], each as rects one row deep. Pure.
+static func _round_void(square: Array) -> Array:
+	var inside: Array = []
+	var rest: Array = []
+	for sq: Rect2 in square:
+		for z in range(int(sq.position.y), int(sq.end.y)):
+			var x0 := int(sq.position.x)
+			var x1 := int(sq.end.x)
+			var a := x1
+			var b := x0
+			for x in range(x0, x1):
+				if _cell_in_circle(Vector2i(x, z), ROTUNDA_CENTRE, ROTUNDA_R):
+					a = mini(a, x)
+					b = maxi(b, x + 1)
+			if a >= b:
+				rest.append(Rect2(x0, z, x1 - x0, 1))
+				continue
+			inside.append(Rect2(a, z, b - a, 1))
+			if a > x0:
+				rest.append(Rect2(x0, z, a - x0, 1))
+			if b < x1:
+				rest.append(Rect2(b, z, x1 - b, 1))
+	return [inside, rest]
+
+
+## Are all four corners of `cell` inside the circle? Pure.
+static func _cell_in_circle(cell: Vector2i, c: Vector2, r: float) -> bool:
+	for d in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+		if (Vector2(cell) + d).distance_to(c) > r + 0.0001:
+			return false
+	return true
+
+
 ## The core rooms repeated on G and the first floor (spec: "as on the ground floor").
 static func _core(k: int, surface: String) -> void:
 	_r("STA", "Stair A", k, [Rect2(-12, -44, 4, 12)], "D5", ROOM, surface)  # i18n-ignore (plan labels)
@@ -205,37 +285,48 @@ static func rooms_on(k: int) -> Array[Dictionary]:
 ##   "sill"/"head": a window: wall up to the sill, open up to the head.
 ##   "low_rail": a railing gap filled with a LOW_RAIL_H rail a running jump clears (a drop).
 ##   "no_nav": kept off the guards' navmesh (GBLayers blocks it: the control booth's door into the rotunda).
+##   "band": the gap is in a thick angled or curved outer wall (stage 2b), not on
+##           a grid line: GBShell cuts it out of that wall; x, z is on its centre line.
+##   "plank": the end of the plank across Pigeon Court (a parapet gap on the roof).
 ## Gates (stage 1's placeholders, GBWaysIn) stand in some of these gaps.
 const DOORS := [
 	# G: the street front
 	[0, 0.0, 0.0, 3.2, "x"], [0, -6.5, 0.0, 2.1, "x"], [0, 6.5, 0.0, 2.1, "x"],
-	[0, -22.0, 0.0, 1.8, "x"], [0, -14.0, 0.0, 1.8, "x"], [0, 20.0, 0.0, 1.8, "x"],
+	[0, -14.0, 0.0, 1.8, "x"], [0, 20.0, 0.0, 1.8, "x"],
+	[0, -20.1, -0.72, 1.8, "x", {"band": true}],  # the cafe's street door, in the round corner (stage 2b; was (-22, 0))
 	# G: the hall
 	[0, -12.0, -6.0, 3.0, "z"], [0, -12.0, -16.0, 3.0, "z"], [0, 12.0, -6.0, 3.0, "z"], [0, 12.0, -16.0, 1.8, "z"],
 	[0, -10.8, -20.0, 1.8, "x"], [0, 10.8, -20.0, 1.8, "x"],  # the teller gates: 1.8 m, not the spec's 1.2 m (guards path through)
 	[0, -10.0, -24.0, 1.8, "x"], [0, 10.0, -24.0, 1.8, "x"],
 	[0, -12.0, -28.0, 1.8, "z"], [0, 12.0, -28.0, 1.8, "z"], [0, 0.0, -32.0, 1.8, "x"],
-	# G: outside doors
-	[0, -28.0, -30.0, 1.8, "z"], [0, -22.0, -48.0, 1.8, "x"], [0, 0.0, -48.0, 1.8, "x"],
-	[0, 28.0, -18.0, 1.8, "z"], [0, 28.0, -32.0, 8.0, "z"], [0, 22.0, -48.0, 4.0, "x"],
+	# G: outside doors (the kitchen's moved east of the north-west chamfer, stage 2b)
+	[0, -28.0, -30.0, 1.8, "z"], [0, -19.5, -48.0, 1.8, "x"], [0, 0.0, -48.0, 1.8, "x"],
+	[0, -28.0, -34.0, 1.1, "z", {"vent": true}],  # the mail conveyor's flap into the mail cage (stage 4: MailConveyor; a push-bar flap)
+	[0, 28.0, -18.0, 1.8, "z"], [0, 22.0, -37.25, 2.8, "z"], [0, 17.1, -48.0, 1.8, "x"],  # the roller door in the notch; the dock door
 	# G: staff
 	[0, 26.0, -12.0, 1.8, "x"], [0, -16.0, -30.0, 1.8, "z"], [0, -16.0, -42.0, 1.8, "z"],
 	[0, -12.0, -34.0, 1.8, "z"], [0, -8.0, -34.0, 1.8, "z"], [0, 8.0, -34.0, 1.8, "z"], [0, 12.0, -34.0, 1.8, "z"],
-	[0, 16.0, -28.0, 2.4, "z"], [0, 16.0, -44.0, 1.8, "z"], [0, 14.0, -24.0, 1.8, "x"], [0, 24.0, -40.0, 2.4, "x"],
+	[0, 16.0, -29.5, 2.4, "z"], [0, 16.0, -44.0, 1.8, "z"], [0, 14.0, -24.0, 1.8, "x"], [0, 19.8, -40.0, 1.8, "x"],
 	[0, -6.0, -36.0, 1.8, "x"], [0, 2.0, -36.0, 1.8, "x"], [0, 2.0, -40.0, 1.8, "x"], [0, 6.0, -36.0, 1.8, "x"],  # +
 	[0, 18.0, -39.0, 1.8, "z", {"shaft": true}], [0, 12.0, -46.0, 1.8, "z"],  # + the hoist's bay door; the cleaning store
 	[0, -2.0, -36.0, 1.8, "x", {"from": "LFT"}],  # + the dead lift's door: pried open from inside the shaft
-	[0, -14.0, -24.0, 1.1, "x", {"vent": true}],  # + the janitor's vent: the loans hall to the west corridor (stage 2's design call)
+	[0, -13.0, -24.0, 1.1, "x", {"vent": true}],  # + the janitor's vent: the loans hall to the west corridor (stage 2; 2b moved it 1 m east, off Pigeon Court's corner)
+	# G: the courts (stage 2b). Pigeon Court: the loans hall's service door, its
+	# window, the mail room's back door (lockpicks), the west corridor's window.
+	[0, -20.0, -21.0, 1.8, "z"], [0, -17.0, -18.0, 1.4, "x", {"sill": 0.9, "head": 2.2}],
+	[0, -18.0, -24.0, 1.8, "x"], [0, -15.0, -24.0, 1.4, "x", {"sill": 0.9, "head": 2.2}],
+	# Staff Court: from the security lobby, and on to the bay.
+	[0, 19.0, -18.0, 1.8, "x"], [0, 19.0, -27.0, 1.8, "x"],  # stage 3: the court reaches z -27
 	# 1
 	[1, -12.0, -12.0, 1.8, "z"], [1, -6.0, -24.0, 1.8, "x"], [1, 6.0, -24.0, 1.8, "x"], [1, 12.0, -6.0, 1.8, "z"],
 	[1, 12.0, -14.0, 1.8, "z"], [1, -22.0, -24.0, 1.8, "x"],
 	[1, 28.0, -18.0, 1.8, "z", {"edge": true, "from": "CTL"}],  # the fire escape door: opens from inside only
-	[1, 28.0, -21.0, 1.8, "z", {"edge": true}],  # + the control room's window onto the fire escape (the glass cutter)
-	[1, -28.0, -6.0, 1.4, "z", {"edge": true, "from": "TRD", "sill": 0.9, "head": 2.2}],  # + the trading floor's
+	[1, 28.0, -20.0, 1.8, "z", {"edge": true}],  # + the control room's window onto the fire escape (the glass cutter; 2b: off the corner)
+	[1, -28.0, -14.5, 1.4, "z", {"edge": true, "from": "TRD", "sill": 0.9, "head": 2.2}],  # + the trading floor's
 	[1, -28.0, -18.0, 1.4, "z", {"edge": true, "from": "TRD", "sill": 0.9, "head": 2.2}],  # + windows over the alley
 	[1, -12.0, -34.0, 1.8, "z"], [1, -8.0, -34.0, 1.8, "z"], [1, 8.0, -34.0, 1.8, "z"], [1, 12.0, -34.0, 1.8, "z"],
-	[1, -16.0, -30.0, 1.8, "z"], [1, -16.0, -42.0, 1.8, "z"], [1, -14.0, -24.0, 1.8, "x"],  # +
-	[1, 16.0, -18.0, 1.8, "z"], [1, 16.0, -28.0, 1.8, "z"], [1, 16.0, -36.0, 1.8, "z"], [1, 16.0, -44.0, 1.8, "z"],  # +
+	[1, -16.0, -30.0, 1.8, "z"], [1, -16.0, -42.0, 1.8, "z"], [1, -13.0, -24.0, 1.8, "x"],  # +
+	[1, 16.0, -16.0, 1.8, "z"], [1, 16.0, -28.0, 1.8, "z"], [1, 16.0, -36.0, 1.8, "z"], [1, 16.0, -44.0, 1.8, "z"],  # +
 	[1, -6.0, -36.0, 1.8, "x"], [1, 2.0, -36.0, 1.8, "x"], [1, 6.0, -36.0, 1.8, "x"],  # +
 	[1, 2.0, -40.0, 1.8, "x"], [1, -4.0, -32.0, 1.8, "x"], [1, 4.0, -32.0, 1.8, "x"], [1, 12.0, -46.0, 1.8, "z"],  # +
 	[1, 22.0, -10.5, 1.8, "z", {"from": "PST"}],  # + the foot of the president's stair: opens from the stair side
@@ -243,8 +334,20 @@ const DOORS := [
 	[1, -6.8, -4.0, 2.2, "x"], [1, 6.8, -4.0, 2.2, "x"],  # + the grand stairs' heads, in the atrium railing
 	[1, -5.0, -20.0, 2.0, "x", {"low_rail": true}], [1, 5.0, -20.0, 2.0, "x", {"low_rail": true}],  # + drops onto the counter
 	[1, 0.0, -4.0, 2.0, "x", {"low_rail": true}],  # + a drop into the hall by the door
+	# 1: the courts' balconies (stage 2b). Pigeon Court: the trading floor's French
+	# window and window, the balcony's drop. Staff Court: the control room's
+	# balcony door and window, the Clink's barred window, the balcony's drop.
+	[1, -20.0, -21.0, 1.8, "z"], [1, -17.0, -18.0, 1.4, "x", {"sill": 0.9, "head": 2.2}],
+	[1, -18.0, -19.0, 1.6, "z", {"low_rail": true}],  # the balcony's drop into the court (clear of the ladder's foot)
+	[1, 22.0, -21.0, 1.8, "z", {"from": "CTL"}], [1, 18.0, -18.0, 1.4, "x", {"sill": 0.9, "head": 2.2}],
+	[1, 18.0, -27.0, 1.4, "x", {"sill": 0.9, "head": 2.2}], [1, 20.0, -19.0, 1.6, "z", {"low_rail": true}],
+	# 1: the pavilion room, off the mezzanine; its middle window, out only (a drop by the van).
+	[1, -4.0, 0.0, 1.8, "x"], [1, 4.0, 0.0, 1.8, "x"],
+	[1, 0.0, 3.0, 1.4, "x", {"edge": true, "from": "PAV", "sill": 0.5, "head": 2.5}],  # a low sill a jump clears, 2 m clear over it (QA)
+	# 1: the guards' break room's window over the yard, in the angled wall.
+	[1, 20.3, -44.0, 1.4, "z", {"band": true, "edge": true, "from": "GBR", "sill": 0.9, "head": 2.2}],
 	# 2
-	[2, -12.0, -12.0, 1.8, "z"], [2, 12.0, -4.0, 1.8, "z"], [2, 0.0, -24.0, 3.0, "x"],
+	[2, -12.0, -12.0, 1.8, "z"], [2, 12.0, -6.0, 1.8, "z"], [2, 0.0, -24.0, 3.0, "x"],
 	[2, 13.0, -8.0, 1.8, "x"],  # the secretary to the president: at x 13, not the spec's 16, clear of his stair's railing
 	[2, -20.0, -12.0, 1.8, "z"], [2, -20.0, -34.0, 1.8, "z"], [2, 20.0, -34.0, 1.8, "z"],
 	[2, -8.0, -34.0, 1.8, "z"], [2, 8.0, -34.0, 1.8, "z"],
@@ -252,10 +355,19 @@ const DOORS := [
 	[2, 4.0, -40.0, 1.8, "x"], [2, 0.0, -32.0, 1.8, "x"], [2, -8.0, -28.0, 1.8, "z"], [2, 8.0, -28.0, 1.8, "z"],  # +
 	[2, -2.0, -36.0, 1.8, "x", {"from": "LFT"}],  # +
 	[2, -8.0, -11.0, 2.0, "z"], [2, 8.0, -11.0, 2.0, "z"],  # + the bridge's ends, open to the gallery
-	[2, -28.0, -35.0, 1.8, "z", {"link": true}], [2, 28.0, -29.5, 1.8, "z", {"link": true}],  # + the scaffolding's and the fire escape's tops
+	[2, -28.0, -35.0, 1.8, "z", {"link": true}],  # + the scaffolding's top
+	[2, 25.17, -29.5, 1.8, "z", {"link": true, "band": true}],  # + the fire escape's gangway, through the angled parapet (stage 2b)
+	# 2 (stage 2b): the front terrace's glass doors (the boardroom, the secretary,
+	# the gallery's south strip each side of the Founder's Room), the Founder's
+	# Room off the gallery, and the courts' low-railed drops.
+	[2, -16.0, -4.0, 1.8, "x"], [2, 16.0, -4.0, 1.8, "x"], [2, -8.0, -2.0, 1.8, "z"], [2, 8.0, -2.0, 1.8, "z"],
+	[2, 0.0, 0.0, 3.0, "x"],
+	# The terraces' ladders down onto the courts' balconies (a jump off a 2 m balcony overshoots it).
+	[2, -20.0, -21.0, 1.2, "z", {"link": true}], [2, 22.0, -21.0, 1.2, "z", {"link": true}],
 	# The roof: the bulkhead door, the machine room, the ladders' tops and the dome's catwalk
 	[3, -8.0, -34.0, 1.8, "z"], [3, -2.0, -36.0, 1.8, "x"],  # + the machine room
-	[3, -20.0, -24.0, 1.2, "z", {"link": true}], [3, 20.0, -24.0, 1.2, "z", {"link": true}], [3, 0.0, -4.0, 1.4, "x", {"link": true}],  # +
+	[3, -20.0, -26.0, 1.2, "z", {"link": true}], [3, 20.0, -30.0, 1.2, "z", {"link": true}],  # + (stage 2b: off the courts; stage 3: 3 m further north, off the wider court)
+	[3, -17.0, -24.0, 1.0, "x", {"plank": true}], [3, -17.0, -18.0, 1.0, "x", {"plank": true}],  # + the plank's ends
 	# B1
 	[-1, 12.0, -18.0, 1.8, "z"], [-1, 14.0, -24.0, 1.8, "x"], [-1, 0.0, -24.0, 3.0, "x"],
 	[-1, -4.0, -32.0, 1.8, "x"], [-1, 4.0, -32.0, 1.8, "x"], [-1, -6.0, -36.0, 1.8, "x"], [-1, 4.0, -36.0, 1.8, "x"],
@@ -273,6 +385,7 @@ const DOORS := [
 	[-2, 5.0, -36.0, 1.1, "x", {"vent": true}], [-2, 5.0, -32.0, 1.1, "x", {"vent": true}],  # the cart hatch's crawl
 	[-2, -8.0, -46.0, 1.8, "z"], [-2, -12.0, -46.0, 1.8, "z"], [-2, 8.0, -44.0, 1.8, "z"], [-2, 12.0, -44.0, 1.8, "z"],  # +
 	[-2, 16.0, -39.0, 1.8, "z"],  # + the hoist's foot (no door from the plant room: it would go round the time-lock gate)
+	[-1, 23.5, -24.0, 1.8, "x", {"no_nav": true}],  # + stage 6: the stud wall from the deposit hall to the counting room (GBVariants, StudWall)
 	[-2, -5.0, -32.0, 1.8, "x", {"no_nav": true}],  # + the control booth into the rotunda (stage 2: the booth is on the inside, so its back door is a way round the man-trap once opened from inside)
 	[-2, -8.0, -14.0, 2.0, "z", {"drill": true}],  # + the spur's thick wall into the vault (the drill, from the tunnel)
 ]
@@ -345,7 +458,7 @@ const OPENINGS := [
 	[0, Rect2(-24, -11, 2, 2), "", false],  # the cafe stockroom's trapdoor (a hatch shuts it)
 	# 1
 	[1, Rect2(-3, -40, 2, 2), "", false], [1, Rect2(-8, -40, 2, 2), "", false],  # the lift; the chute's hatch in the closet
-	[1, Rect2(-26, -47, 2, 2), "", false],  # the renovation hole into the canteen (clear of the skylight above)
+	[1, Rect2(-20, -39, 2, 2), "", false],  # the renovation hole into the canteen (clear of the skylight above; 2b: off the chamfer)
 	# 2
 	[2, Rect2(-3, -40, 2, 2), "", false], [2, Rect2(-8, -40, 2, 2), "", false],  # the lift; the chute's top in the washroom
 	[2, Rect2(1, -24, 6, 3), "sw", false],  # the gallery stair
@@ -354,6 +467,7 @@ const OPENINGS := [
 	[2, Rect2(-11, -15, 2, 2), "nswe", true], [2, Rect2(9, -15, 2, 2), "nswe", true],  # the gallery's drops onto the mezzanine
 	# The roof
 	[3, Rect2(-3, -40, 2, 2), "", false],  # the machine room's hatch onto the lift's ladder
+	[3, Rect2(-17, -11, 2, 2), "", false], [3, Rect2(-1, -29, 2, 2), "", false],  # stage 2b's lanterns: the boardroom, the lounge
 	# B1
 	[-1, Rect2(-6, -46, 6, 2), "nse", false],  # the vault stair
 	[-1, Rect2(16, -40, 2, 2), "", false],  # the hoist
@@ -369,8 +483,11 @@ const LADDERS := [
 	{"id": "LiftLadder", "rect": Rect2(-3, -39.85, 2, 1.85), "y0": -3.7, "y1": 11.8, "wall": "n"},
 	{"id": "HoistRungs", "rect": Rect2(16.15, -39.85, 1.7, 1.7), "y0": -7.4, "y1": 0.7, "wall": "n"},
 	{"id": "CellarLadder", "rect": Rect2(-23.85, -11, 1.85, 2), "y0": -3.7, "y1": 0.7, "wall": "w"},
-	{"id": "TerraceLadderW", "rect": Rect2(-21.2, -24.6, 1.05, 1.2), "y0": 7.4, "y1": 11.8, "wall": "e"},
-	{"id": "TerraceLadderE", "rect": Rect2(20.15, -24.6, 1.05, 1.2), "y0": 7.4, "y1": 11.8, "wall": "w"},
+	{"id": "TerraceLadderW", "rect": Rect2(-21.2, -26.6, 1.05, 1.2), "y0": 7.4, "y1": 11.8, "wall": "e"},
+	{"id": "TerraceLadderE", "rect": Rect2(20.15, -30.6, 1.05, 1.2), "y0": 7.4, "y1": 11.8, "wall": "w"},
+	# Stage 2b: down from the terraces onto the courts' balconies (through a gap in the parapet).
+	{"id": "PigeonLadder", "rect": Rect2(-19.95, -21.6, 0.95, 1.2), "y0": 3.7, "y1": 8.1, "wall": "w"},
+	{"id": "StaffLadder", "rect": Rect2(21.0, -21.6, 0.95, 1.2), "y0": 3.7, "y1": 8.1, "wall": "e"},
 ]
 
 ## The links between storeys (spec section 3, "the 20 links"): {id, kind, a,
@@ -403,8 +520,8 @@ const LINKS := [
 	{"id": "hoist_b2", "kind": "ladder", "a": [-2, 17, -39], "b": [-1, 17, -39], "way": "both"},
 	{"id": "hoist_b1", "kind": "ladder", "a": [-1, 17, -39], "b": [0, 17, -39], "way": "both"},
 	{"id": "cellar", "kind": "ladder", "a": [0, -23, -10], "b": [-1, -23, -10], "way": "both"},
-	{"id": "terrace_ladder_w", "kind": "ladder", "a": [2, -21, -24], "b": [3, -19, -24], "way": "both"},
-	{"id": "terrace_ladder_e", "kind": "ladder", "a": [2, 21, -24], "b": [3, 19, -24], "way": "both"},
+	{"id": "terrace_ladder_w", "kind": "ladder", "a": [2, -21, -26], "b": [3, -19, -26], "way": "both"},
+	{"id": "terrace_ladder_e", "kind": "ladder", "a": [2, 21, -30], "b": [3, 19, -30], "way": "both"},
 	{"id": "laundry_2", "kind": "chute", "a": [2, -7, -39], "b": [-1, -7, -39], "way": "down"},
 	{"id": "laundry_1", "kind": "chute", "a": [1, -7, -39], "b": [-1, -7, -39], "way": "down"},
 	{"id": "mail_chute", "kind": "bags", "a": [1, -26, -23], "b": [0, -26, -25], "way": "down"},
@@ -419,17 +536,25 @@ const LINKS := [
 	{"id": "skylight_trd", "kind": "drop", "a": [2, -24, -12], "b": [1, -24, -12], "way": "down"},
 	{"id": "skylight_ctl", "kind": "drop", "a": [2, 24, -18], "b": [1, 24, -18], "way": "down"},
 	{"id": "skylight_ren", "kind": "drop", "a": [2, -24, -42], "b": [1, -24, -42], "way": "down"},
-	{"id": "dome_hatch", "kind": "drop", "a": [3, 0, -2], "b": [2, 0, -11], "way": "down"},
-	{"id": "reno_hole", "kind": "drop", "a": [1, -25, -46], "b": [0, -25, -46], "way": "down"},
+	{"id": "drum_ledge", "kind": "drop", "a": [3, -8.6, -11], "b": [2, -7, -11], "way": "down"},  # stage 2b: was the dome's hatch
+	{"id": "reno_hole", "kind": "drop", "a": [1, -19, -38], "b": [0, -19, -38], "way": "down"},
 	{"id": "scaffolding", "kind": "stair", "a": [0, -31, -30], "b": [2, -26, -35], "way": "both"},
 	{"id": "fire_escape_low", "kind": "stair", "a": [1, 30, -19], "b": [0, 32, -8], "way": "down"},  # up only once lowered from above
-	{"id": "fire_escape_high", "kind": "stair", "a": [1, 30, -19], "b": [2, 26, -29.5], "way": "both"},
+	{"id": "fire_escape_high", "kind": "stair", "a": [1, 30, -19], "b": [2, 24, -29.5], "way": "both"},  # by the gangway (2b)
+	# Stage 2b's links, all down only: the courts' drops, two new lanterns, the pavilion's window.
+	{"id": "pigeon_ladder", "kind": "ladder", "a": [2, -21, -21], "b": [1, -19, -21], "way": "both"},
+	{"id": "pigeon_drop_1", "kind": "drop", "a": [1, -19, -21], "b": [0, -17, -21], "way": "down"},
+	{"id": "staff_ladder", "kind": "ladder", "a": [2, 23, -21], "b": [1, 21, -21], "way": "both"},
+	{"id": "staff_drop_1", "kind": "drop", "a": [1, 21, -21], "b": [0, 18, -20], "way": "down"},
+	{"id": "lantern_brd", "kind": "drop", "a": [3, -16, -10], "b": [2, -16, -10], "way": "down"},
+	{"id": "lantern_lng", "kind": "drop", "a": [3, 0, -28], "b": [2, 0, -28], "way": "down"},
+	{"id": "pavilion_window", "kind": "drop", "a": [1, 0, 2], "b": [0, 0, 3.8], "way": "down"},
 ]
 
 ## The vault, the van and the measuring points (the walk run).
 const VAN_POINT := Vector3(0, 0, 4.5)
 const VAULT_POINT := Vector3(0, -7.4, -16)
-const ROOF_POINT := Vector3(0, 11.1, -28)
+const ROOF_POINT := Vector3(6, 11.1, -28)  # 2b: off the lounge's saucer dome
 const LOWER_LOBBY_POINT := Vector3(4, -7.4, -44)
 ## The spec's main way down (section 1): through a teller gate, the cash office
 ## and its core door, then the stairs, the day gate and the vault stair.
@@ -437,7 +562,7 @@ const MAIN_ROUTE_VIA: Array[Vector3] = [Vector3(11, 0, -21), Vector3(10, 0, -25)
 ## One point per storey, far from the stairs, for the path query between every pair.
 const STOREY_POINTS := {
 	-2: Vector3(0, -7.4, -16), -1: Vector3(0, -3.7, -10), 0: Vector3(0, 0, -10),
-	1: Vector3(-20, 3.7, -10), 2: Vector3(-16, 7.4, -12), 3: Vector3(0, 11.1, -28),
+	1: Vector3(-20, 3.7, -10), 2: Vector3(-16, 7.4, -12), 3: Vector3(6, 11.1, -28),
 }
 
 
@@ -488,10 +613,15 @@ static func district_boxes() -> Dictionary:
 # --- The 1 m grid ---------------------------------------------------------------------
 
 ## Storey `k` on a 1 m grid over PLAN: {Vector2i(x, z) cell min corner: room index
-## in rooms()}. Cells no room covers are absent (outside, or solid).
+## in rooms()}. Cells no room covers are absent (outside, or solid). On the
+## storeys OUTLINE shapes (G, 1, 2) a cell inside the block belongs to the
+## building only when its centre is inside the outline (stage 2b). Cached.
 static func grid(k: int) -> Dictionary:
+	if _grids.has(k):
+		return _grids[k]
 	var out := {}
 	var all := rooms()
+	var clip := k in OUTLINE_KS
 	for i in all.size():
 		var r: Dictionary = all[i]
 		if r.k != k:
@@ -499,8 +629,126 @@ static func grid(k: int) -> Dictionary:
 		for rect: Rect2 in r.rects:
 			for x in range(int(rect.position.x), int(rect.end.x)):
 				for z in range(int(rect.position.y), int(rect.end.y)):
+					var c := Vector2(x + 0.5, z + 0.5)
+					if clip and BLOCK.has_point(c) and not in_outline(c.x, c.y):
+						continue
 					out[Vector2i(x, z)] = i
+	_grids[k] = out
 	return out
+
+
+static var _grids := {}
+
+
+# --- The outline (stage 2b, #373: "not a box") ---------------------------------------------
+
+## The storeys whose outer wall follows outline(); B1, B2 and the roof keep the block.
+const OUTLINE_KS := [0, 1, 2]
+## Non-axis walls are thick enough to hide the 1 m grid's steps (the silhouette
+## addendum, "How angled and curved walls get built"): a 1:3 line steps at most
+## (3 + 1) / (2 √10) = 0.63 m off it, a 45° line or the curve 0.71 m.
+const SKEW_T := 1.3
+const CURVE_T := 1.45
+## The round south-west corner.
+const CORNER_C := Vector2(-16, -12)
+const CORNER_R := 12.0
+
+
+## The outline above ground, clockwise from the alley's south end, unmirrored:
+## [{kind "line"/"arc", a, b (Vector2: x, z), thick (0 = an ordinary 1 m grid
+## wall), c, r, from, to (an arc: centre, radius, degrees; 0° east, 90° south)}].
+## Pure. Stage 2b went past the addendum's 22 m cut (see its result section): a
+## bigger round corner (r 12, not 8), a south-east chamfer and a longer
+## north-west chamfer take the axis-aligned share from 79 % to under 70 %.
+static func outline() -> Array[Dictionary]:
+	if not _outline.is_empty():
+		return _outline
+	var pts: Array[Vector2] = [Vector2(-16, 0), Vector2(24, 0), Vector2(28, -4), Vector2(28, -21), Vector2(24, -33), Vector2(22, -35),
+		Vector2(22, -39), Vector2(19, -48), Vector2(-22, -48), Vector2(-28, -42), Vector2(-28, -12)]
+	_outline.append({"kind": "arc", "a": Vector2(-28, -12), "b": Vector2(-16, 0), "thick": CURVE_T, "c": CORNER_C, "r": CORNER_R,
+		"from": 180.0, "to": 90.0})
+	for i in pts.size() - 1:
+		var a := pts[i]
+		var b := pts[i + 1]
+		var axis := is_equal_approx(a.x, b.x) or is_equal_approx(a.y, b.y)
+		var steep := absf(b.x - a.x) != absf(b.y - a.y)
+		_outline.append({"kind": "line", "a": a, "b": b, "thick": 0.0 if axis else (SKEW_T if steep else CURVE_T)})
+	return _outline
+
+
+static var _outline: Array[Dictionary] = []
+
+
+## A segment's length (m). Pure.
+static func seg_length(s: Dictionary) -> float:
+	if s.kind == "arc":
+		return deg_to_rad(absf(float(s.to) - float(s.from))) * float(s.r)
+	return (s.a as Vector2).distance_to(s.b)
+
+
+## Is (x, z) inside the outline (the block less its cut corners)? Strictly:
+## a point on the line is outside. Pure.
+static func in_outline(x: float, z: float) -> bool:
+	if x <= BLOCK.position.x or x >= BLOCK.end.x or z <= BLOCK.position.y or z >= BLOCK.end.y:
+		return false
+	if x < CORNER_C.x and z > CORNER_C.y and Vector2(x, z).distance_to(CORNER_C) >= CORNER_R:
+		return false  # the round corner
+	if x + z >= 24.0 or x + z <= -70.0:
+		return false  # the south-east and north-west chamfers
+	if z <= -21.0 and z > -33.0:
+		return x < 28.0 + (z + 21.0) / 3.0  # the angled side, 1:3
+	if z <= -33.0 and z > -35.0:
+		return x < 22.0 + (z + 35.0)  # the notch's cheek, 45°
+	if z <= -35.0 and z > -39.0:
+		return x < 22.0  # the notch
+	if z <= -39.0:
+		return x < 22.0 + (z + 39.0) / 3.0  # the angled side past the notch
+	return true
+
+
+## Where point `p` is from non-axis segment `s`: Vector2(d, t), `d` its signed
+## distance from the line (outward +), `t` how far along it from `a`. Pure.
+static func seg_frame(s: Dictionary, p: Vector2) -> Vector2:
+	if s.kind == "arc":
+		var c: Vector2 = s.c
+		var v := p - c
+		var ang := rad_to_deg(atan2(v.y, v.x))
+		var from: float = s.from
+		var sweep := float(s.to) - from
+		var rel := wrapf(ang - from, -180.0, 180.0) * signf(sweep)
+		return Vector2(v.length() - float(s.r), deg_to_rad(rel) * float(s.r))
+	var a: Vector2 = s.a
+	var dir: Vector2 = ((s.b as Vector2) - a).normalized()
+	var n := Vector2(dir.y, -dir.x)  # clockwise round the building: the outside is on the left of travel
+	var mid := (a + (s.b as Vector2)) / 2.0
+	if in_outline(mid.x + n.x * 0.5, mid.y + n.y * 0.5):
+		n = -n
+	return Vector2((p - a).dot(n), (p - a).dot(dir))
+
+
+## The non-axis segment whose thick wall holds point `p`, or {}. `slack` widens
+## the band along its length (its ends overlap the next wall). Pure.
+static func band_at(p: Vector2, slack := 0.05) -> Dictionary:
+	for s in outline():
+		if float(s.thick) <= 0.0:
+			continue
+		var f := seg_frame(s, p)
+		if absf(f.x) <= float(s.thick) / 2.0 + 0.001 and f.y >= -slack and f.y <= seg_length(s) + slack:
+			return s
+	return {}
+
+
+## The share of the outline's length that runs along x or z, and its total
+## length (m): Vector2(share, perimeter). Pure.
+static func axis_share() -> Vector2:
+	var axis := 0.0
+	var total := 0.0
+	for s in outline():
+		var l := seg_length(s)
+		total += l
+		if float(s.thick) <= 0.0:
+			axis += l
+	return Vector2(axis / total, total)
 
 
 ## Pure check: pairs of rooms on the same storey whose rects overlap (none expected).
@@ -518,14 +766,16 @@ static func overlaps() -> Array[String]:
 	return out
 
 
-## Floor area (m²) of storey `k`: indoor rooms ("room"), open air ("open"). Voids excluded.
+## Floor area (m²) of storey `k`: indoor rooms ("room"), open air ("open"),
+## courts ("well"). Counted in grid cells, so the outline clips it (stage 2b).
 static func area(k: int, kind := ROOM) -> float:
-	var total := 0.0
-	for r in rooms_on(k):
-		if r.kind == kind:
-			for rect: Rect2 in r.rects:
-				total += rect.get_area()
-	return total
+	var all := rooms()
+	var g := grid(k)
+	var n := 0
+	for cell: Vector2i in g:
+		if all[g[cell]].kind == kind:
+			n += 1
+	return float(n)
 
 
 ## Navigation zones (spec section 8: one region per district, joined at doors
@@ -552,6 +802,8 @@ static func nav_zones() -> Array[AABB]:
 		for c in columns:
 			for part in Level.cut_rects(c, cut):
 				out.append(_band(part, k, k))
+		if k == 1 or k == 2:
+			out.append(_band(PAVILION, k, k))  # stage 2b: the pavilion's rooms, over the portico
 	# The street, the lanes and the yards round the block (the ground's ring),
 	# less the tunnel's stairs (a zone of their own).
 	for part in Level.cut_rects(Rect2(-52, -66, 104, 86), [BLOCK, TUNNEL_STAIR_ZONE]):

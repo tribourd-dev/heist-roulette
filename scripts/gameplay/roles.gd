@@ -92,7 +92,7 @@ static func deal_ids(all_ids: Array[int], spectators: PackedInt32Array) -> Array
 static func payload_for(peer: int, deal: Dictionary, level_id: String) -> Dictionary:
 	if peer != -1 and deal.get("saboteur", -1) == peer:
 		# A different handful each heist (the deal differs), the same on every call.
-		return {"role": "saboteur", "objective_id": "", "task_lines": SabotageTasks.pick(level_id, hash([level_id, deal]))}
+		return {"role": "saboteur", "objective_id": "", "task_lines": SabotageTasks.pick(level_id, hash([level_id, deal]), SabotageTasks.SHOWN, 1 + deal.get("objectives", {}).size())}
 	return {"role": "crew", "objective_id": deal.get("objectives", {}).get(peer, ""), "task_lines": PackedStringArray()}
 
 
@@ -193,6 +193,14 @@ func _snapshot_end(outcome: Dictionary) -> Dictionary:
 	var reel := get_tree().get_first_node_in_group("blooper_reel")
 	if reel != null:
 		reveal["reel"] = reel.build_for(outcome)
+	var photo := CrewPhoto.build_for(_level, outcome, reveal, reel)  # the crew photo (#424)
+	if not photo.is_empty():
+		reveal["photo"] = photo
+	var replay := get_tree().get_first_node_in_group("moment_replay")  # the slow-mo replay (#426)
+	if replay != null:
+		var clip: Dictionary = replay.build_for(outcome)
+		if not clip.is_empty():
+			reveal["replay"] = clip
 	var contexts := {}
 	var names := {}
 	if _level != null:
@@ -259,6 +267,7 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		# A level's own job bonus and full-pay length (Level.pacing(): the Grand Bank).
 		"job_bonus": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "job_bonus", Progression.JOB_BONUS),
 		"full_pay_time": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "full_pay_time", Progression.FULL_PAY_TIME),
+		"max_payout": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "max_payout", Progression.MAX_PAYOUT),
 		"lineup": reveal.get("lineup", {}),  # the vote before the reveal (#376)
 	}
 
@@ -292,6 +301,9 @@ func current_saboteur() -> int:
 func _clear() -> void:
 	_deal = {}
 	_left.clear()
+	# This node outlives a session: a saboteur the tutorial forced (the host, in
+	# part 2) would be every later game's saboteur (#406).
+	forced_saboteur = NOT_FORCED
 
 
 ## The loaded level's objective ids, or [] (the whole pool).
@@ -319,7 +331,10 @@ func _receive_role(payload: Dictionary) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_payout(result: Dictionary) -> void:
-	var summary := Profile.apply_heist(result)
+	# Capped by this peer's own loaded level (QA, gb-grand: the Head Office's
+	# $50,000 isn't a bad host's licence to pay that on the Branch Office).
+	var pacing: Dictionary = _level.level_pacing() if _level != null and _level.has_method("level_pacing") else {}
+	var summary := Profile.apply_heist(result, int(Pacing.value(pacing, "max_payout", Progression.MAX_PAYOUT)))
 	if Network.dev_log_positions:
 		print("[roles] payout: $%d +%d XP rank %d -> %d" % [summary.total, summary.xp, summary.rank_before, summary.rank_after])
 	payout_received.emit(summary)

@@ -1,5 +1,6 @@
 extends GutTest
 ## The Grand Bank's plan (stage 1, #351; spec docs/superpowers/specs/2026-12-01-grand-bank-design.md
+## section 3, and from stage 2b (#373) the silhouette addendum for G, 1, 2 and the roof)
 ## section 3) against the room table: every 4 x 4 m cell of the spec's six
 ## plans holds the room the spec says; the rooms tile each storey with no gap
 ## or overlap; the areas match section 2; every room can be reached from the
@@ -10,55 +11,58 @@ extends GutTest
 const R := preload("res://scripts/levels/grand_bank/grand_bank_rooms.gd")
 
 ## The spec's plans, row by row from the north edge (z -48), 4 m cells from
-## x -28 (the roof's from x -20, z -44). `###` solid; `.` open air (the atrium).
+## x -28 (the roof's from x -20, z -44). `###` solid, or outside the outline;
+## `.` open air (the atrium). G, 1, 2 and the roof are stage 2b's: the outline,
+## the courts (PGC, STC) and their balconies (PGB, SCB), the pallet store (PLS),
+## the round void and the belvedere (BEL).
 const PLANS := {
-	0: ["CAN CAN CAN WCO RIS LOK LOK LOK LOK STO ECO DOK DOK DOK",
-		"CAN CAN CAN WCO STA LOK LOK LOK LOK STB ECO DOK DOK DOK",
-		"CAN CAN CAN WCO STA JAN LFT NPS WC  STB ECO BAY BAY BAY",
-		"MAI MAI MAI WCO STA COR COR COR COR STB ECO BAY BAY BAY",
+	0: ["### CAN CAN WCO RIS LOK LOK LOK LOK STO ECO PLS ### ###",
+		"CAN CAN CAN WCO STA LOK LOK LOK LOK STB ECO PLS ### ###",
+		"CAN CAN CAN WCO STA JAN LFT NPS WC  STB ECO BAY BAY ###",
+		"MAI MAI MAI WCO STA COR COR COR COR STB ECO BAY BAY ###",
+		"MAI MAI MAI WCO CSH CSH CSH CSH CSH CSH ECO BAY BAY ###",
 		"MAI MAI MAI WCO CSH CSH CSH CSH CSH CSH ECO BAY BAY BAY",
-		"MAI MAI MAI WCO CSH CSH CSH CSH CSH CSH ECO BAY BAY BAY",
-		"LOA LOA LOA LOA TLR TLR TLR TLR TLR TLR SEC SEC SEC SEC",
-		"LOA LOA LOA LOA HAL HAL HAL HAL HAL HAL SEC SEC SEC SEC",
+		"LOA LOA PGC PGC TLR TLR TLR TLR TLR TLR SEC STC STC SEC",
+		"LOA LOA PGC LOA HAL HAL HAL HAL HAL HAL SEC STC SEC SEC",
 		"LOA LOA LOA LOA HAL HAL HAL HAL HAL HAL SEC SEC SEC SEC",
 		"CAF CAF CAF ATM HAL HAL HAL HAL HAL HAL SDR SDR SDR SDR",
 		"CAF CAF CAF ATM HAL HAL HAL HAL HAL HAL SDR SDR SDR SDR",
-		"CAF CAF CAF ATM HAL HAL HAL HAL HAL HAL SDR SDR SDR SDR"],
-	1: ["REN REN REN WCO RIS SRV SRV SRV SRV STO ECO CLK CLK CLK",
-		"REN REN REN WCO STA SRV SRV SRV SRV STB ECO CLK CLK CLK",
-		"REN REN REN WCO STA JAN LFT NPS WC  STB ECO GBR GBR GBR",
-		"TUB TUB TUB WCO STA COR COR COR COR STB ECO GBR GBR GBR",
-		"TUB TUB TUB WCO MGR MGR MGR BRK BRK BRK ECO ARM ARM ARM",
-		"TUB TUB TUB WCO MGR MGR MGR BRK BRK BRK ECO ARM ARM ARM",
-		"TRD TRD TRD TRD MEZ MEZ MEZ MEZ MEZ MEZ ECO CTL CTL CTL",
-		"TRD TRD TRD TRD MEZ  .   .   .   .  MEZ ECO CTL CTL CTL",
+		"### CAF CAF ATM HAL HAL HAL HAL HAL HAL SDR SDR SDR ###"],
+	1: ["### REN REN WCO RIS SRV SRV SRV SRV STO ECO GBR ### ###",
+		"REN REN REN WCO STA SRV SRV SRV SRV STB ECO GBR ### ###",
+		"REN REN REN WCO STA JAN LFT NPS WC  STB ECO ARM ARM ###",
+		"TUB TUB TUB WCO STA COR COR COR COR STB ECO ARM ARM ###",
+		"TUB TUB TUB WCO MGR MGR MGR BRK BRK BRK ECO CLK CLK ###",
+		"TUB TUB TUB WCO MGR MGR MGR BRK BRK BRK ECO CLK CLK CLK",
+		"TRD TRD PGB PGC MEZ MEZ MEZ MEZ MEZ MEZ ECO STC SCB CTL",
+		"TRD TRD TRD TRD MEZ  .   .   .   .  MEZ ECO STC CTL CTL",
 		"TRD TRD TRD TRD MEZ  .   .   .   .  MEZ ECO CTL CTL CTL",
 		"TRD TRD TRD TRD MEZ  .   .   .   .  MEZ PVT PVT PVT PVT",
 		"TRD TRD TRD TRD MEZ  .   .   .   .  MEZ PVT PVT PVT PVT",
-		"TRD TRD TRD TRD MEZ MEZ MEZ MEZ MEZ MEZ PVT PVT PVT PVT"],
-	2: ["ter ter ter ter ter ter ter ter ter ter ter ter ter ter",
-		"ter ter DIN DIN STA CMP CMP CMP CMP STB VPO VPO ter ter",
-		"ter ter DIN DIN STA EXW LFT CLO CLO STB VPO VPO ter ter",
-		"ter ter DIN DIN STA COR COR COR COR STB VPO VPO ter ter",
+		"### TRD TRD TRD MEZ MEZ MEZ MEZ MEZ MEZ PVT PVT PVT ###"],
+	2: ["### ter ter ter ter ter ter ter ter ter ter ter ### ###",
+		"ter ter DIN DIN STA CMP CMP CMP CMP STB VPO VPO ### ###",
+		"ter ter DIN DIN STA EXW LFT CLO CLO STB VPO VPO ter ###",
+		"ter ter DIN DIN STA COR COR COR COR STB VPO VPO ter ###",
+		"ter ter DIN DIN PAN LNG LNG LNG LNG TRO VPO VPO ter ###",
 		"ter ter DIN DIN PAN LNG LNG LNG LNG TRO VPO VPO ter ter",
-		"ter ter DIN DIN PAN LNG LNG LNG LNG TRO VPO VPO ter ter",
-		"ter ter BRD BRD GAL GAL GAL GAL GAL GAL PRS PRS ter ter",
-		"ter ter BRD BRD GAL  .   .   .   .  GAL PRS PRS ter ter",
+		"ter ter PGC PGC GAL GAL GAL GAL GAL GAL PRS STC STC ter",
+		"ter ter PGC BRD GAL GAL  .   .  GAL GAL PRS STC ter ter",
 		"ter ter BRD BRD GAL  .   .   .   .  GAL PRS PRS ter ter",
 		"ter ter BRD BRD GAL BRG BRG BRG BRG GAL PRS PRS ter ter",
-		"ter ter BRD BRD GAL  .   .   .   .  GAL SCY SCY ter ter",
-		"ter ter BRD BRD GAL GAL GAL GAL GAL GAL SCY SCY ter ter"],
+		"ter ter BRD BRD GAL GAL  .   .  GAL GAL SCY SCY ter ter",
+		"### ter ter ter ter GAL GAL GAL GAL ter ter ter ter ###"],
 	3: ["PLN PLN BLK rf  rf  rf  rf  HEL HEL HEL",
 		"PLN PLN BLK rf  LMR rf  rf  HEL HEL HEL",
 		"PLN PLN BLK rf  rf  rf  rf  HEL HEL HEL",
 		"PLN PLN rf  rf  rf  rf  rf  rf  rf  rf ",
 		"PLN PLN rf  rf  rf  rf  rf  rf  rf  rf ",
-		"rf  rf  rf  rf  rf  rf  rf  rf  rf  rf ",
+		"PGC PGC rf  rf  rf  rf  rf  rf  rf  STC",
+		"PGC rf  rf  rf  DOM DOM rf  rf  rf  STC",
 		"rf  rf  rf  DOM DOM DOM DOM rf  rf  rf ",
 		"rf  rf  rf  DOM DOM DOM DOM rf  rf  rf ",
-		"rf  rf  rf  DOM DOM DOM DOM rf  rf  rf ",
-		"rf  rf  rf  DOM DOM DOM DOM rf  rf  rf ",
-		"rf  SGN SGN SGN SGN SGN SGN SGN SGN rf "],
+		"rf  rf  rf  rf  DOM DOM rf  rf  rf  rf ",
+		"### ### ### BEL BEL BEL BEL ### ### ###"],
 	-1: ["CLD CLD CLD CLD RIS VLB VLB VLB VLB GCP ECO COI COI COI",
 		"CLD CLD CLD CLD STA VLB VLB VLB VLB STB ECO COI COI COI",
 		"CLD CLD CLD CLD STA LAU PIT CHK CHK STB ECO CNT CNT CNT",
@@ -139,11 +143,19 @@ func test_every_spec_room_is_in_the_table() -> void:
 
 func test_no_two_rooms_overlap_and_each_storey_is_tiled() -> void:
 	assert_eq(R.overlaps(), [] as Array[String])
-	# G, 1 and 2 cover the whole block (rooms, the atrium, the terraces, shafts);
-	# the roof covers x -20..20, z -44..0.
+	# G, 1 and 2 cover the whole outline (rooms, the atrium, the courts, the
+	# terraces, shafts) and nothing outside it; the roof covers x -20..20,
+	# z -44..-4, and the belvedere over the pavilion.
+	var inside := 0
+	for x in range(-28, 28):
+		for z in range(-48, 0):
+			if R.in_outline(x + 0.5, z + 0.5):
+				inside += 1
+	assert_between(inside, 2400, 2560, "the outline cuts the block's corners")
 	for k in [0, 1, 2]:
-		assert_eq(_cells_in(k, R.BLOCK), int(R.BLOCK.get_area()), "storey %d tiles the block" % k)
-	assert_eq(_cells_in(3, Rect2(-20, -44, 40, 44)), 1760, "the roof tiles its deck")
+		assert_eq(_cells_in(k, R.BLOCK), inside, "storey %d tiles the outline" % k)
+	assert_eq(_cells_in(3, Rect2(-20, -44, 40, 40)), 1600, "the roof tiles its deck")
+	assert_eq(_cells_in(3, Rect2(-8, -4, 16, 7)), 112, "and the belvedere")
 
 
 func _cells_in(k: int, r: Rect2) -> int:
@@ -155,20 +167,23 @@ func _cells_in(k: int, r: Rect2) -> int:
 
 
 func test_areas_match_section_2() -> void:
-	# Section 3's headers: G 2,688; 1 2,400 walkable; 2 1,520 indoors and 928 of
-	# terraces; the roof, B1 and B2 "about" 1,450, 2,400 and 1,520 (5 %).
+	# The silhouette addendum, section 3: each storey within 10 % of stage 1's
+	# (G 2,688, 1 2,432, 2 1,536 indoors, 928 of terraces), B1 and B2 exactly
+	# unchanged, the indoor total within 10 % of 10,672 (the 15-minute pacing).
 	var g: float = R.area(0) + R.area(0, R.SHAFT)
-	assert_almost_eq(g, 2688.0, 2688.0 * 0.02, "G")
-	assert_almost_eq(R.area(1), 2400.0, 2400.0 * 0.02, "1")
-	assert_almost_eq(R.area(2), 1520.0, 1520.0 * 0.02, "2 indoors")
-	assert_eq(R.area(2, R.OPEN), 928.0, "2 terraces")
-	assert_almost_eq(R.area(3) + R.area(3, R.OPEN), 1450.0, 1450.0 * 0.05, "the roof")
-	assert_almost_eq(R.area(-1), 2400.0, 2400.0 * 0.05, "B1")
-	assert_almost_eq(R.area(-2), 1520.0, 1520.0 * 0.05, "B2")
+	# Stage 3 widened Staff Court into the car bay (the owner's call, #353): G is
+	# 18 m² smaller, 10.5 % under stage 1's, so G alone gets 11 %.
+	assert_almost_eq(g, 2688.0, 2688.0 * 0.11, "G")
+	assert_almost_eq(R.area(1), 2432.0, 2432.0 * 0.10, "1")
+	assert_almost_eq(R.area(2), 1536.0, 1536.0 * 0.10, "2 indoors")
+	assert_almost_eq(R.area(2, R.OPEN), 928.0, 928.0 * 0.15, "2 terraces")
+	assert_almost_eq(R.area(3) + R.area(3, R.OPEN), 1504.0, 1504.0 * 0.15, "the roof")
+	assert_eq(R.area(-1), 2488.0, "B1, unchanged")
+	assert_eq(R.area(-2), 1528.0, "B2, unchanged")
 	var indoor := 0.0
 	for k in range(R.LOWEST, R.HIGHEST):
 		indoor += R.area(k)
-	assert_almost_eq(indoor, 10500.0, 10500.0 * 0.02, "about 10,500 m² indoors (section 2)")
+	assert_almost_eq(indoor, 10672.0, 10672.0 * 0.10, "the indoor total (stage 1: 10,672 m²)")
 
 
 # --- The room graph -------------------------------------------------------------------
@@ -200,8 +215,8 @@ func _graph() -> Dictionary:
 			var out := "OUT" if k == 0 or o.has("sill") else "%d:OUT" % k
 			sides.append(out if code == "OUT" else "%d:%s" % [k, code])
 			for r in R.rooms_on(k):
-				if r.code == code and r.kind == R.VOID:
-					into_air = true  # a gap in the atrium's railing: the stairs and drops are links
+				if r.code == code and (r.kind == R.VOID or (r.kind == R.WELL and k > 0)):
+					into_air = true  # a gap in the atrium's railing, a court's air: the stairs and drops are links
 		if into_air:
 			continue
 		var from: String = o.get("from", "")
@@ -272,8 +287,8 @@ func test_every_room_can_be_reached_and_left() -> void:
 			back[m].append(n)
 	var home := _reach(back, "OUT")
 	for r in R.rooms():
-		if r.kind in [R.VOID, R.SHAFT] or r.code in SEALED:
-			continue
+		if r.kind in [R.VOID, R.SHAFT] or r.code in SEALED or (r.kind == R.WELL and r.k > 0):
+			continue  # a court is somewhere only on the ground floor; above it, it's air
 		var n := "%d:%s" % [r.k, r.code]
 		assert_true(there.has(n), "%s (%s) can be reached from the street" % [n, r.name])
 		assert_true(home.has(n), "from %s (%s) there's a way back to the street (no soft-lock)" % [n, r.name])

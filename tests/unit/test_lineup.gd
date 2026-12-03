@@ -48,7 +48,8 @@ func test_right_guessers() -> void:
 
 func test_when_it_runs() -> void:
 	assert_true(Lineup.runs(3, 3, true))
-	assert_false(Lineup.runs(2, 2, true), "two players: nothing to work out")
+	assert_true(Lineup.runs(2, 2, true), "a duo (#378): one guess, \"was it you?\"")
+	assert_false(Lineup.runs(1, 1, true), "solo: nobody to point at")
 	assert_false(Lineup.runs(4, 4, false), "the tutorial, the practice warehouse, dev runs")
 	assert_false(Lineup.runs(3, 0, true), "nobody to vote")
 
@@ -184,3 +185,12 @@ func test_restart_finishes_the_vote_first() -> void:
 	assert_string_contains(src, "restarting.connect")
 	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/heist.gd"), "restarting.emit()")
 	assert_string_contains(src, "saboteur_id() in _left")
+
+
+## #378: in a duo the one crew member's pick is the verdict.
+func test_a_duo_verdict_is_the_one_guess() -> void:
+	assert_eq(Lineup.verdict({2: SAB, SAB: 2}, SAB, [2]).kind, "caught")
+	assert_eq(Lineup.verdict({2: Lineup.NOBODY}, SAB, [2]).kind, "split", "said nobody, there was one: no catch")
+	assert_eq(Lineup.verdict({2: Lineup.NOBODY}, -1, [2, 3]).kind, "split", "a duo with no saboteur: both are crew, one vote isn't most")
+	assert_eq(Lineup.verdict({2: Lineup.NOBODY, 3: Lineup.NOBODY}, -1, [2, 3]).kind, "nobody", "both said nobody")
+

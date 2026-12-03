@@ -6,8 +6,8 @@ extends Node3D
 ## heist.gd owns the rules and creates one Level as a child. A level builds its
 ## layout in code and hands heist.gd what it needs: guards, cameras, loot bags,
 ## obstacles (by interact_id), alarm lights and the NPCs. Every level shares the
-## street south of the building: the ground, the van, its back door and the
-## green zone. heist.gd adds the tool rack and the brief board there.
+## street south of the building: the ground, the van (DispatchVan), its back
+## door and the green zone. heist.gd puts the tool rack and the boards inside it.
 ##
 ## A subclass overrides level_id(), display_name(), brief() and build_target(),
 ## and builds with the helpers below. It is built on every peer the same way,
@@ -181,6 +181,7 @@ func _bake_navigation() -> void:
 ## Rendering peers: merge the static visual-only meshes (Arch.batch_static).
 func _batch_visuals() -> void:
 	Arch.batch_static(self)
+	Arch.drop_arrays(self)
 
 
 ## The shared street: ground under everything, the van, its back door (interact
@@ -193,34 +194,34 @@ func _build_street() -> void:
 		var c := part.get_center()
 		_box(_nav, "Ground" if k == 0 else "Ground%d" % k, Vector3(c.x, g.get_center().y, c.y), Vector3(part.size.x, g.size.y, part.size.y), C_GROUND)
 		k += 1
-	_van = _box(_nav, "Van", Vector3(0, 1.25, 10), Vector3(2.4, 2.1, 5), Color(0.85, 0.85, 0.88))
-	for wx in [-1.1, 1.1]:
-		for wz in [8.5, 11.5]:
-			_visual_box(self, Vector3(wx, 0.35, wz), Vector3(0.4, 0.7, 0.8), Color(0.08, 0.08, 0.08))
+	# The Pigeon Parcel dispatch van (#395): walk-in, its open rear at the old door.
+	_van = DispatchVan.new()
+	_van.name = "Van"
+	_van.position = Vector3(0, 0, DispatchVan.REAR_Z)
+	_nav.add_child(_van, true)
 	van_door = Area3D.new()
 	van_door.name = "VanDoor"
-	van_door.position = Vector3(0, 1.2, 7.45)
+	van_door.position = Vector3(0, 1.4, DispatchVan.REAR_Z)
 	van_door.collision_layer = 4
 	van_door.collision_mask = 0
 	van_door.set_meta("interact_id", "van")
 	var door_shape := CollisionShape3D.new()
 	var door_box := BoxShape3D.new()
-	door_box.size = Vector3(2.2, 2.0, 0.2)
+	door_box.size = Vector3(3.8, 2.6, 0.2)  # the whole open back
 	door_shape.shape = door_box
 	van_door.add_child(door_shape)
 	add_child(van_door)
 	_visual_box(self, Vector3(0, 0.02, 5.8), Vector3(5.0, 0.02, 3.6), Color(0.2, 0.9, 0.3, 0.35))
+	# The cargo counts as in the van too (heist.gd VAN_CARGO): green on its floor.
+	_visual_box(self, Vector3(0, 0.09, DispatchVan.REAR_Z + DispatchVan.BULKHEAD_Z / 2.0),
+		Vector3(3.9, 0.02, DispatchVan.BULKHEAD_Z - 0.1), Color(0.2, 0.9, 0.3, 0.18))  # fainter: lit inside
 
 
 ## The van's paint (#78): the host's equipped van colour.
 func paint_van(color: Color) -> void:
 	if _van == null:
 		return
-	for c in _van.get_children():
-		if c is MeshInstance3D:
-			var m := StandardMaterial3D.new()
-			m.albedo_color = color
-			(c as MeshInstance3D).material_override = m
+	(_van as DispatchVan).paint(color)  # the jade body; the trim and livery keep theirs
 
 
 func _add_guard(n: String, route: Array[Vector3]) -> void:
@@ -641,6 +642,8 @@ static func clear_of_walls(spots: PackedVector3Array, boxes: Array[AABB]) -> Pac
 func _ceiling_boxes() -> Array[AABB]:
 	var out: Array[AABB] = []
 	for body: StaticBody3D in find_children("*", "StaticBody3D", true, false):
+		if body.has_meta("shapes_folded"):  # GBColliderFold: no holder nodes to read
+			push_warning("Level._ceiling_boxes: %s's shapes were folded; call it during the build" % body.name)  # i18n-ignore (dev warning)
 		for c in body.get_children():
 			if c is CollisionShape3D and ((c as CollisionShape3D).shape is BoxShape3D or (c as CollisionShape3D).shape is CylinderShape3D):
 				var t := Transform3D.IDENTITY
@@ -883,7 +886,7 @@ func _add_railing(from: Vector3, to: Vector3) -> void:
 
 ## A straight flight of stairs (a ramp) from floor point `from` up to `to`
 ## (unmirrored), `width` wide. At most MAX_STAIRS_DEG steep.
-func _add_stairs(n: String, from: Vector3, to: Vector3, width := 1.6) -> StaticBody3D:
+func _add_stairs(n: String, from: Vector3, to: Vector3, width := 1.6, show_ramp := true) -> StaticBody3D:
 	var a := _m(from)
 	var b := _m(to)
 	var dir := (b - a).normalized()
@@ -900,12 +903,13 @@ func _add_stairs(n: String, from: Vector3, to: Vector3, width := 1.6) -> StaticB
 	box.size = Vector3(width, thick, length + extra)
 	shape.shape = box
 	body.add_child(shape)
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = box.size
-	bm.material = _mat(C_STEEL)
-	mi.mesh = bm
-	body.add_child(mi)
+	if show_ramp:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = box.size
+		bm.material = _mat(C_STEEL)
+		mi.mesh = bm
+		body.add_child(mi)
 	_nav.add_child(body, true)
 	return body
 

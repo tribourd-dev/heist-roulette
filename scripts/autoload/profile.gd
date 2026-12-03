@@ -131,9 +131,12 @@ static func record_challenge(d: Dictionary, id: String, week: int) -> bool:
 ## Adds one heist's payout (Progression.payout(): lines, total, xp, won, and the
 ## role/escaped/objective flags) and saves. Returns a summary for the results
 ## screen: the payout plus rank_before, rank_after, xp_total, cash_total.
-func apply_heist(result: Dictionary) -> Dictionary:
-	var total := clampi(int(result.get("total", 0)), 0, Progression.MAX_PAYOUT)
-	var xp := clampi(int(result.get("xp", 0)), 0, Progression.xp_for(Progression.MAX_PAYOUT, true))
+## `cap`: the loaded level's own cap (Level.pacing() max_payout), never over
+## the highest any level has (QA, gb-grand).
+func apply_heist(result: Dictionary, cap := Progression.MAX_ANY_PAYOUT) -> Dictionary:
+	cap = clampi(cap, 0, Progression.MAX_ANY_PAYOUT)
+	var total := clampi(int(result.get("total", 0)), 0, cap)
+	var xp := clampi(int(result.get("xp", 0)), 0, Progression.xp_for(cap, true))
 	var rank_before := Progression.rank_for(int(data.xp))
 	data.cash = int(data.cash) + total
 	data.xp = int(data.xp) + xp

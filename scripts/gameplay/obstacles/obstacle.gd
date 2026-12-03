@@ -23,6 +23,9 @@ var open := false
 ## How it was opened ("case_cut", "safe_drilled", ...; "" = shut or not drawn),
 ## for ObstacleLooks (#118).
 var how := ""
+## Open from the start of every heist (a level's variant: the Grand Bank's
+## shortcuts left open, #356). Play again opens it again.
+var starts_open := false
 
 
 func _ready() -> void:
@@ -32,10 +35,10 @@ func _ready() -> void:
 
 
 func reset() -> void:
-	open = false
+	open = starts_open
 	how = ""
 	for b in locked_bags:
-		b.locked = true
+		b.locked = not starts_open
 
 
 ## Is it open? (A keyholder asks this.)

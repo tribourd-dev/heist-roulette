@@ -38,8 +38,12 @@ func test_positions_on_floor() -> void:
 		lvl.heist = _heist()
 		add_child_autofree(lvl)
 		lvl.build()
-		# On a storey's floor (#259: basements, mezzanines and roofs count).
+		# On a storey's floor (#259: basements, mezzanines and roofs count). A guard
+		# not on shift yet (the Head Office's night guards, until closing time) waits
+		# off the map, as a retired guard does.
 		for g in lvl.guards:
+			if g.get("off_duty") == true:
+				continue
 			assert_almost_eq(g.position.y, Storey.y(Storey.of(g.position.y)), 0.01, "%s/%s" % [id, g.name])
 		for b in lvl.bags:
 			var above: float = b.position.y - Storey.y(Storey.of(b.position.y - 0.5))
@@ -131,7 +135,7 @@ func test_set_level_ignores_unknown_ids() -> void:
 func test_job_board() -> void:
 	var heist := _heist()
 	var label: Label3D = heist.get_node("JobLabel")
-	assert_string_contains(label.text, "First National Bank")
+	assert_string_contains(label.text, "The Prosperous & Unassailable Bank")
 	var info: Dictionary = heist.get_interaction("job_board", 2)
 	assert_true(info.get("info_only", false), "only the host picks the job: the crew gets a hint")
 	info = heist.get_interaction("job_board", 1)
@@ -195,3 +199,19 @@ func _covered(lvl: Level, ceilings: Array, b: AABB, p: Vector3) -> bool:
 		if absf(r.position.y - (b.end.y + 0.2)) < 0.4 and p.x >= r.position.x and p.x <= r.end.x and p.z >= r.position.z and p.z <= r.end.z:
 			return true
 	return false
+
+
+func test_a_new_session_after_the_tutorial_leaves_the_warehouse() -> void:
+	# #406: the tutorial sets the level to "training" and the heist node lives on,
+	# so the next hosted game started in the warehouse, where the job board is off.
+	assert_eq(Levels.session_level("training", "", false), Levels.DEFAULT, "a normal session after the tutorial: back to the bank")
+	assert_eq(Levels.session_level("training", "", true), "", "the tutorial itself keeps its warehouse")
+	var was := Levels.all_levels
+	Levels.all_levels = true  # jewelry on the board
+	assert_eq(Levels.session_level("jewelry", "", false), "", "a target the crew picked stays picked")
+	Levels.all_levels = false  # the launch board: just the bank
+	assert_eq(Levels.session_level("jewelry", "", false), Levels.DEFAULT, "any level off the job board, not just the warehouse")
+	assert_eq(Levels.session_level("grand_bank", "", false), "", "the Head Office is on the launch board (stage 6's swap): it stays picked")
+	Levels.all_levels = was
+	assert_eq(Levels.session_level("bank", "casino", false), "casino", "--level wins")
+	assert_eq(Levels.session_level("bank", "training", false), "training", "--level=training is a deliberate choice")

@@ -29,3 +29,6 @@ Thumbs.db
 # Offline AI runtimes and weights (tools/fetch_local_ai.sh), never committed
 /local_ai/
 /addons/best-tts/
+
+# Toon character kit build output (rebuilt by tools/blender/run.sh)
+art/toon_kit/

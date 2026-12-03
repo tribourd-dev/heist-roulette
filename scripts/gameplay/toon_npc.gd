@@ -65,6 +65,13 @@ func _ready() -> void:
 	super()
 	if built:
 		_dress()
+		if ToonKitSkin.enabled:  # the character kit draws it (#423; not with --bean-bodies)
+			var extras := {}
+			if has_cap():
+				extras = {"headwear": "parcel_cap", "headwear_color": ROLES[role].cap}
+			if ROLES[role].has("badge"):
+				extras["accessories"] = ["badge"]
+			ToonKitSkin.attach(self, _seed, extras)
 
 
 ## "" = walk/run/idle by speed; else an NpcBody pose name. Call every frame or on change.

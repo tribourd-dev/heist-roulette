@@ -62,6 +62,7 @@ func before_each() -> void:
 	p.position = IN_ZONE
 	heist.reset_state()
 	heist.start_heist()
+	heist.crew_size = 4  # the base tuning: a full crew (CrewScale, #377)
 	for g in heist._guards:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
 	for c in heist.get_civilians():
@@ -76,6 +77,19 @@ func _tick(seconds: float) -> void:
 
 
 # --- Chase speeds ---------------------------------------------------------------------
+
+func test_an_unreachable_goal_gets_a_reachable_stand_in() -> void:
+	# gb-grand's full test: a player on the roof sign's ledge made every chasing
+	# guard ask for an unreachable path every frame (an engine error each).
+	var path := PackedVector3Array([Vector3.ZERO, Vector3(5, 0, 0)])
+	var goal := Vector3(5, 11, 3)
+	var here := Vector3(1, 0, 1)
+	assert_eq(GuardScript.reach_proxy(path, false, Vector3(5, 0, 0), goal, here, true), Vector3(5, 0, 0), "the path's end, for a while")
+	assert_eq(GuardScript.reach_proxy(path, true, Vector3(5, 0, 0), goal, here, true), Vector3.INF, "reachable: the goal itself")
+	assert_eq(GuardScript.reach_proxy(path, false, Vector3(5, 0.4, 0), Vector3(5, 0, 0.3), here, true), Vector3.INF, "a few decimetres off counts as there")
+	assert_eq(GuardScript.reach_proxy(PackedVector3Array(), false, Vector3.ZERO, goal, here, true), here, "no way at all: stop asking, never the origin")
+	assert_eq(GuardScript.reach_proxy(PackedVector3Array(), false, Vector3.ZERO, goal, here, false), Vector3.INF, "a map still syncing: nothing")
+
 
 func test_chase_speeds_are_pinned() -> void:
 	assert_eq(GuardScript.CHASE_SPEED, 5.4, "a jog: 1.2x a walk")
@@ -187,6 +201,7 @@ func test_an_alarm_called_off_still_counts_as_loud() -> void:
 	heist.reset_state()
 	heist.set_level("training")
 	heist.start_heist()
+	heist.crew_size = 4  # the base tuning: a full crew (CrewScale, #377)
 	heist.raise_alarm("test")
 	heist.cancel_alarm()
 	assert_true(heist.alarm_rang, "no quiet bonus after a called-off alarm")
@@ -202,6 +217,7 @@ func test_the_practice_warehouse_has_no_flooded_engine() -> void:
 	heist.reset_state()
 	heist.set_level("training")
 	heist.start_heist()
+	heist.crew_size = 4  # the base tuning: a full crew (CrewScale, #377)
 	heist.raise_alarm("test")
 	assert_eq(heist.engine_left, 0.0, "the tutorial and practice keep the old van")
 

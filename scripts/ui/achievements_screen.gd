@@ -37,7 +37,7 @@ static func rows(d: Dictionary) -> Array[Dictionary]:
 			match src:
 				"rank":
 					n = Progression.rank_for(int(d.get("xp", 0)))
-				"targets":  # what's on offer in this build (the launch build: the bank)
+				"targets":  # what's on offer in this build (the launch build: the two banks)
 					var offer := Levels.available()
 					target = offer.size()
 					var escaped = progress_d.get("targets_escaped", [])

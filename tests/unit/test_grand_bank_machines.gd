@@ -84,10 +84,15 @@ func test_clock_ticks_only_while_the_heist_runs_and_winds_once() -> void:
 	c._physics_process(1.0)
 	assert_almost_eq(c.elapsed, 1.0, 0.001)
 	assert_true(c.wind(_id()))
-	assert_true(c.window_open(), "wound: the time lock opens now")
 	assert_almost_eq(c.bank_time(), 1.0 + BankClock.WIND_JUMP, 0.001, "closing time comes sooner")
 	assert_false(c.wind(_id()), "once a heist")
-	c.elapsed = 1.0 + BankClock.WIND_WINDOW + 1.0
+	# #429: the works catch up a minute later, then the wound window.
+	if not BankClock.scheduled_open(c.schedule, c.bank_time()):
+		assert_false(c.window_open(), "wound: not yet")
+		assert_almost_eq(c.seconds_to_window(), minf(BankClock.WIND_DELAY, BankClock.next_window(c.schedule, c.bank_time())), 0.01)
+	c.elapsed = 1.0 + BankClock.WIND_DELAY + 0.5
+	assert_true(c.window_open(), "90 s on: the time lock opens")
+	c.elapsed = 1.0 + BankClock.WIND_DELAY + BankClock.WIND_WINDOW + 1.0
 	assert_eq(c.window_open(), BankClock.scheduled_open(c.schedule, c.bank_time()), "the wound window is over")
 	heist.reset_state()
 	assert_eq(c.elapsed, 0.0, "Play again: back to 4:45")
@@ -200,8 +205,9 @@ func test_cart_takes_six_bars_and_secures_them_in_the_van() -> void:
 	assert_true(cart.get_interaction("hand_truck", _id()).get("info_only", false), "the cart is full")
 	bars[6].carried_by = 0
 	# Wheel it into the green zone (the walk there is the dev run's): the lot is secured.
-	cart.global_position = Vector3(0, 0, 9.5)
-	me.global_position = Vector3(0, 0, 9)
+	# On the pavement short of it (z 9 was inside the old van; the dispatch van's cargo counts, #395).
+	cart.global_position = Vector3(0, 0, 3.0)
+	me.global_position = Vector3(0, 0, 2.5)
 	cart.grab(_id())
 	cart._physics_process(0.016)
 	assert_eq(cart.cargo.size(), BullionCart.CAPACITY, "outside the zone: still on the cart")
@@ -244,21 +250,12 @@ func test_cart_rides_the_hoist() -> void:
 
 # --- Drawing ---------------------------------------------------------------------------------
 
-func test_storey_cull_rule() -> void:
-	assert_true(GBStoreyCull.sees(0, 2), "the hall sees up the atrium")
-	assert_true(GBStoreyCull.sees(2, 0))
-	assert_false(GBStoreyCull.sees(0, -1), "not the basement from the hall")
-	assert_false(GBStoreyCull.sees(0, -2), "nor the vault")
-	assert_false(GBStoreyCull.sees(-2, 1), "nor the mezzanine from the vault")
-	assert_false(GBStoreyCull.sees(-2, -1), "a basement draws its own storey")
-	assert_true(GBStoreyCull.sees(-1, -1))
-	assert_eq(GBStoreyCull.camera_storey(-3.7 + 1.6), -1, "standing on B1")
-	assert_eq(GBStoreyCull.camera_storey(-1.0 + 1.6), 0, "near the top of the stair down: still G")
-	assert_eq(GBStoreyCull.storey_of(B1 + 2.6), -1, "a wall clock high on B1's wall is on B1")
-	assert_eq(GBStoreyCull.storey_of(B2 - 0.075), -2, "the hoist's platform at B2")
-	assert_eq(GBStoreyCull.storey_of(3.7 + 1.7), 1, "the master clock")
-	var cull: GBStoreyCull = lvl.get_node("StoreyCull")
-	assert_gt(cull._geos.size(), 100, "the layers and the loot are tracked")
+func test_district_storeys() -> void:
+	assert_eq(GBDistricts.camera_storey(-3.7 + 1.6), -1, "standing on B1")
+	assert_eq(GBDistricts.camera_storey(-1.0 + 1.6), 0, "near the top of the stair down: still G")
+	assert_eq(GBDistricts.storey_of(B1 + 2.6), -1, "a wall clock high on B1's wall is on B1")
+	assert_eq(GBDistricts.storey_of(B2 - 0.075), -2, "the hoist's platform at B2")
+	assert_eq(GBDistricts.storey_of(3.7 + 1.7), 1, "the master clock")
 
 
 # --- Keys, loot, pacing ---------------------------------------------------------------------
@@ -273,7 +270,14 @@ func test_keyring() -> void:
 
 func test_loot_is_about_156k() -> void:
 	var total := GBLoot.total(lvl.bags)
-	assert_eq(total, 156000, "the spec's loot table, all of it")
+	# Stage 4 (#354): the forty deposit boxes' cash (by seed) replaced stage 2's
+	# twelve $1,000 boxes; the chandelier's crystals and the ATM's payouts are new.
+	var boxes := 0
+	for r: Dictionary in lvl.set_pieces.roulette.rolls:
+		boxes += int(r.value)
+	var extra := Chandelier.CRYSTALS * Chandelier.CRYSTAL_VALUE + GBGags.ATM_PAYOUTS * GBGags.ATM_VALUE
+	assert_eq(total, 156000 - 12000 + boxes + extra, "the spec's loot table, all of it, with stage 4's set pieces")
+	assert_between(total, 145000, 180000, "still about the spec's $156,000")
 	assert_eq(lvl.bags.filter(func(b) -> bool: return b.get("kind") == "gold").size(), 8)
 
 

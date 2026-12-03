@@ -25,15 +25,16 @@ func test_no_two_rooms_on_a_storey_overlap() -> void:
 
 
 func test_storey_areas_match_the_spec() -> void:
-	# Section 3: the ground floor fills the 56 x 48 m block; the first floor's
-	# walkable area is the block less the atrium (2,688 - 256); the executive
-	# floor is 40 x 44 m less the atrium either side of the bridge, plus 928 m²
-	# of terraces; the roof is 40 x 44 m less the dome.
-	assert_eq(GrandBankRooms.area(0) + GrandBankRooms.area(0, GrandBankRooms.SHAFT), 2688.0, "G (the laundry chute is boxed in)")
-	assert_eq(GrandBankRooms.area(1), 2432.0, "1")
-	assert_eq(GrandBankRooms.area(2), 1536.0, "2 indoors")
-	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 928.0, "2 terraces")
-	assert_eq(GrandBankRooms.area(3) + GrandBankRooms.area(3, GrandBankRooms.OPEN), 1760.0 - 256.0, "the roof")
+	# Stage 2b's cell counts (the silhouette addendum's result section): the
+	# outline clips G, 1 and 2; the courts are open air (WELL); the pavilion adds
+	# a room on 1 and 2; the front row on 2 is the terrace. Exact, as a regression
+	# check: test_grand_bank_rooms checks them against stage 1's within 10 %.
+	assert_eq(GrandBankRooms.area(0) + GrandBankRooms.area(0, GrandBankRooms.SHAFT), 2405.0, "G (the laundry chute is boxed in; stage 3: the wider court)")
+	assert_eq(GrandBankRooms.area(1), 2197.0, "1")
+	assert_eq(GrandBankRooms.area(2), 1495.0, "2 indoors")
+	assert_eq(GrandBankRooms.area(2, GrandBankRooms.OPEN), 822.0, "2 terraces")
+	assert_eq(GrandBankRooms.area(3) + GrandBankRooms.area(3, GrandBankRooms.OPEN), 1476.0, "the roof")
+	assert_eq(GrandBankRooms.area(0, GrandBankRooms.WELL), 90.0, "Pigeon Court 6 x 6 m, Staff Court 6 x 9 m (stage 3)")
 	var indoor := 0.0
 	for k in range(GrandBankRooms.LOWEST, GrandBankRooms.HIGHEST):
 		indoor += GrandBankRooms.area(k)
@@ -42,6 +43,8 @@ func test_storey_areas_match_the_spec() -> void:
 
 func test_every_door_is_in_a_wall_between_two_places() -> void:
 	for d: Array in GrandBankRooms.DOORS:
+		if GrandBankRooms.door_options(d).get("band", false):
+			continue  # in a thick angled or curved wall: test_grand_bank_silhouette
 		var k := int(d[0])
 		var along: String = d[4]
 		var line: float = d[2] if along == "x" else d[1]
@@ -87,11 +90,12 @@ func test_cut_span_leaves_the_door_gap() -> void:
 
 # --- The registry ---------------------------------------------------------------------
 
-func test_reachable_by_level_flag_only() -> void:
+func test_the_headline_job_on_the_launch_board() -> void:
 	assert_true(Levels.has("grand_bank"))
-	assert_false("grand_bank" in Levels.ORDER, "not on the job board")
-	assert_false("grand_bank" in Levels.available())
-	assert_false(Levels.ALL.has("grand_bank"), "not a finished target yet")
+	assert_eq(Levels.ORDER[0], "grand_bank", "the headline job comes first (stage 6, #356)")
+	assert_eq(Levels.available().slice(0, 2), ["grand_bank", "bank"] as Array[String], "the Head Office, then the Branch Office")
+	assert_true(Levels.ALL.has("grand_bank"), "a finished target: every target's rules apply")
+	assert_true(Levels.IN_CONSTRUCTION.is_empty())
 	var lvl := Levels.create("grand_bank")
 	assert_eq(lvl.level_id(), "grand_bank")
 	lvl.free()
@@ -105,12 +109,41 @@ func test_reachable_by_level_flag_only() -> void:
 func test_shell_builds_within_the_stage_0_limits() -> void:
 	var lvl := _build(0)
 	var nodes := lvl.find_children("*", "", true, false).size()
-	assert_lt(nodes, 4500, "nodes (spec target 4,500; stop at 6,000)")
+	# The owner lifted the 4,500 node cap (2026-12-02: reported, not gating). 9,000 is
+	# where to stop and look: the toon kit as the default look (#402) instances the
+	# kit per body, about +1,840 nodes on the Head Office (6,363 measured).
+	assert_lt(nodes, 9000, "nodes (reported, not gating since 2026-12-02; stop at 9,000)")
 	assert_lt(lvl.bake_ms, 5000.0, "the navmesh bake (stop at 5 s)")
 	assert_gt(lvl.nav_regions.size(), 30, "one region per zone")
 	assert_lte(lvl.lowest_floor(), Storey.y(GrandBankRooms.LOWEST), "B2 isn't 'off the map'")
 	var bodies := lvl.find_children("Shell*", "StaticBody3D", true, false)
 	assert_eq(bodies.size(), 9, "one merged collider per storey, plus the stairs, the links and the outdoors")
+
+
+func test_stair_treads_meet_landings_and_flights_have_headroom() -> void:
+	var lvl := _build(0)
+	await wait_physics_frames(2)
+	var space := lvl.get_world_3d().direct_space_state
+	var checked := 0
+	for mesh: MeshInstance3D in lvl.find_children("*Treads", "MeshInstance3D", false, false):
+		# The first mesh is the stair body. The separate nosing mesh receives
+		# an auto-generated name because Arch.emit gives them the same prefix.
+		var id := String(mesh.name).trim_suffix("Treads")
+		var flight := lvl._nav.get_node(id) as StaticBody3D
+		var box := (flight.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		var xf := flight.global_transform
+		var top := xf * Vector3(0, box.size.y / 2.0, -box.size.z / 2.0)
+		var bottom := xf * Vector3(0, box.size.y / 2.0, box.size.z / 2.0 - 0.4)
+		var bounds := mesh.mesh.get_aabb()
+		assert_almost_eq(bounds.end.y, top.y, 0.002, "%s meets its upper landing" % id)
+		for sample in range(1, 20):
+			for lateral: float in [-0.32, 0.0, 0.32]:
+				var at := bottom.lerp(top, sample / 20.0) + xf.basis.x * lateral
+				var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.04, at + Vector3.UP * 1.65, 1, [flight.get_rid()])
+				ray.hit_from_inside = true
+				assert_true(space.intersect_ray(ray).is_empty(), "%s clear at %s" % [id, at])
+		checked += 1
+	assert_eq(checked, 28, "all built flights have stepped geometry")
 
 
 func test_a_guard_walks_through_every_door() -> void:
@@ -122,8 +155,10 @@ func test_a_guard_walks_through_every_door() -> void:
 	for d: Array in GrandBankRooms.DOORS:
 		var opts := GrandBankRooms.door_options(d)
 		if opts.get("edge", false) or opts.get("link", false) or opts.get("vent", false) or opts.get("drill", false) \
-				or opts.get("low_rail", false) or opts.get("shaft", false) or opts.get("no_nav", false):
-			continue  # outdoors, a ladder's top, a crawl, the drill's wall, a drop, a shaft, a door kept off the navmesh: not a guard's way
+				or opts.get("low_rail", false) or opts.get("shaft", false) or opts.get("no_nav", false) or opts.has("sill") \
+				or opts.get("plank", false):
+			continue  # outdoors, a ladder's top, a crawl, the drill's wall, a drop, a shaft, a door kept off the navmesh,
+			# a window, the plank: not a guard's way
 		var y := Storey.y(int(d[0]))
 		var c := Vector3(d[1], y, d[2])
 		var n := Vector3(0, 0, 1) if d[4] == "x" else Vector3(1, 0, 0)

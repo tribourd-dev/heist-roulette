@@ -31,7 +31,8 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 | `new_game` | Training offer if shown → **Host game** click → spawned at the van in staging | Pass |
 | `movement` | W/Shift/C/Space: walk 4.5, sprint 7.1, crouch 2.2 m/s; jump 0.95 m; lands | Pass |
 | `pause_settings` | Esc pauses → **Settings** click → Esc closes it → Esc resumes → moving works | Pass |
-| `bank_stealth` | Hold E at the van → mask key → lockpicks → wait for the hall guard → pick the office door with no alarm → G drops | Pass. Records K11 |
+| `tutorial_then_heist` | Main menu → Tutorial (the warehouse) → Esc → Leave game → Host game | The bank, the job board opens, no forced saboteur left over (#406) |
+| `bank_stealth` | Hold E at the van → mask key → lockpicks → wait for the hall guard → pick the office door with no alarm → G drops | 4/5 layouts quiet through the door and back out (seed 1: a customer reports the crook). Records K11 when the run gets that far |
 | `jewelry_heist` | Job board (hold E) → start → mask → bolt cutters on the gate → smash the case by the back door → jewels to the van (cash secured) → leave → **Play again** | Pass. The escape under pursuit is recorded, not asserted (K10) |
 | `loud_fail` | Break the office door without lockpicks → alarm → a guard **grabs** you (never cuffed without a grab) → real Jump taps wriggle free → grabbed again and cuffed → the heist fails → **Play again** → staging | Pass |
 | `guard_catch` | Bank, alarm, one guard: he grabs you (NABBED prompt, cuffs closing, no instant cuffs) → Space taps wriggle free, he's dizzy → he grabs again (more taps) → nobody helps, the cuffs click → solo, the heist is lost. Windowed: `guard_catch_nabbed.png`, `guard_catch_wriggled.png` | Pass |
@@ -58,6 +59,30 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 - The gold cart (#339), two instances: `"$(godot_bin)" --headless --path . -- --host --dev-cart-run --port=N --quit-after=45` and a `--join --dev-cart-run --port=N` client. Compare the `[cart-run] cart at (x, z)` lines of both logs (the same within a tenth of a metre), and the host's `alone`, `together`, `lurched` and `done: secured=true` lines.
 - `slapstick` (`tools/playtest.sh slapstick`): the bank, the host forced to be the saboteur with a stand-in bot as crew: hold T on the drill at the rack (it's the lemon now, the sticker stays on the laptop, nothing announced), hold T on a bag to rig it, pick it up, throw it: confetti, and it lands a short way off (#341). Shot `confetti`.
 - `lineup` (`tools/playtest.sh lineup`): the host and two stand-in bots, a bot the saboteur; the heist ends, the Lineup opens before the reveal, a real click on the saboteur's name, the reveal shows the ballot and "caught", and the payout the right-guess line (#376). Three instances: `--host --start-heist-in=8 --dev-end-heist-after=6 --saboteur=1 --dev-lineup-vote=none --log` and two `--join --dev-lineup-vote=1 --log` clients: every log's reveal has the same verdict.
+- **Across layouts** (#380): `PLAYTEST_SEEDS="0 1 2 3 4" tools/playtest.sh NAME` runs NAME on each layout seed (reports `NAME@SEED.json`) and prints `RATE NAME: k/n layouts passed`. Seeds run one batch after another (one game per scenario at a time). So far `bank_stealth` checks its real goal (quiet through the office door): a run that misses it fails even if every step worked. It passes on 4 of seeds 0–4 (#384). The on-foot runs per way in (below) check theirs too.
+- **On foot through every way in** (#385, `scripts/dev/way_in_runs.gd`): `way_in_<id>` plays a whole bank heist solo through one way in (`inside`, `roof`, `vent`, `cafe`, `dock`, `utility`, `mezzanine`, the ways `approaches()` lists).
+  - **How it plays:** real input, no teleports, from the van to the loot and back. A pure planner (`test_way_in_runs.gd`) turns the way's path and gates into steps for one carry slot: fetch a tool, walk to the gate, open it, drop the tool, back for the next one. A bare-hands gate takes the next tool along. Then it hauls.
+  - **What the bot doesn't do:** it's a naive bot.
+    - It masks as late as it can.
+    - On quiet ways it waits up to a minute for the **guards** to clear each masked stretch, reading their positions, which a player can't. It ignores cameras and customers, and walks on when the minute is up.
+    - On loud ways it runs.
+    - It never uses the panel, a takedown, ties or the crowd.
+  - **Goals:** the game's own win, escaped with the haul (`haul_ok()`: the score line secured, or the job done). Quiet and social ways must also raise no alarm.
+  - **`way_in_<id>_calm`:** the same with guards, cameras and customers on hold, and one bag home. It checks the way's mechanics end to end: every gate with real input, the loot, the van.
+  - Not in `check.sh` (a few minutes each). Run them with `PLAYTEST_SEEDS="0 1 2 3 4" tools/playtest.sh way_in_inside way_in_roof …`.
+  - The runs repeat by layout, so seeds 0–4 are fewer distinct trials than 5.
+
+  | Way in | Calm (mechanics) | Live, naive solo bot (a win) | Where it's caught (seeds 0–4) |
+  |---|---|---|---|
+  | inside (teller) | 5/5 | 0/5 | Leading her to the vault: grabbing her raises the alarm (by design) and a guard nabs you before she opens it |
+  | roof | 5/5 | 0/5 | At the vault door with the drill: the vault guard and CamVault. It would also have to carry the bag home through the public hall (no climbing back up) |
+  | vent | 5/5 | 0/5 | Out of the duct into the office: the office guard. And the office's loot is two $1,000 drawers, short of the score line: a win needs the vault or the job too |
+  | cafe | 5/5 | 0/5 | Masked through the public cafe (the drill needs a mask): a customer reports you. Same office loot as the vent |
+  | dock | 5/5 | 0/5 | At the vault door with the drill: CamAlley and CamVault, then the vault guard |
+  | utility | 5/5 | 0/5 | Hauling the bag out: the yard cameras, then guards after the charge's bang |
+  | mezzanine | 5/5 | 0/5 | Seeds 0, 1, 4 (no staff door): witnessed on the hall stairs and the mezzanine. Seeds 2, 3: masked in the cafe cloning the barista's keycard |
+
+  The calm runs show every way in works. The live runs show a naive solo bot wins through none. That doesn't show a skilled player can't (`bank_stealth` gets through the office door quietly on 4 of 5 layouts). See #393.
 - `punch` (`tools/playtest.sh punch`; screenshots need a window): the bank, masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out: a bonk, "[Bonk]", stars), at a guard (knocked out, guards nearby come to look) (#332). Shots `punch_punch_bonk`, `punch_punch_stars`. `tools/toon_contact_sheet.gd` renders every cartoon-body pose side by side.
 - `temperament_tells` (`tools/playtest.sh temperament_tells`, layout 2: one customer of each temperament; screenshots need a window): casing unmasked, the four customers stand in a row in the bank hall (NPC chats paused) and idle for 8 s: each shows only its own poses, the nervous one glances about, the nosy one turns to watch the player, calm and bold don't turn (#276). Screenshot `temperament_tells_tells_100` (left to right: calm, nervous, bold, nosy).
 - `holdup_lines` (`tools/playtest.sh holdup_lines`; screenshots need a window): the bank with guards and cameras paused; the pistol from the van, aimed with RMB (zoom, sights, slower walk), "Hands up!" said with F, "Count to a hundred" by its number key, "Walk with me" picked with the wheel (the customer follows), "Nobody move" on another customer's crowd; then the taser aimed and fired with LMB. Screenshots: `holdup_lines_pistol_hip`, `_pistol_aimed_lines`, `_hands_up_answer`, `_walk_with_me`, `_crowd_freeze`, `_taser_aimed`, `_taser_fired`. Guard reactions, "Everybody on the floor" by temperament and every validation rule are in `test_holdup_lines.gd`.
@@ -86,9 +111,17 @@ Debug builds only (`OS.is_debug_build()`); a release export never creates it. It
 | `--host --dev-restraint-run` (+2 clients) | Grab, tie, untie, struggle | Each step printed |
 | `--dev-tutorial-run --tutorial-part=4` | Field training (#280): hire the inside man, punch the mannequin out, frisk it, tie it (knot auto-pulled), take the pistol and hold up the guard, drag the mannequin onto the street for the negotiator, the police assault (two officers), the van. About 16 s | `[dev-tutorial] field training done: finished=true` |
 | `--dev-tutorial-run` | Both tutorial parts with bots, then on to Advanced training from the end-of-tutorial offer. With a window it saves each new part 1 lesson's screen to `.smoke/tutorial/` | `[dev-tutorial] done: finished=true`, then `[dev-tutorial] advanced done: finished=true` |
+| `--host --dev-ride-run` (+ any `--join --dev-ride-run` clients) | The ride to the job (#400): riding in the cargo with the target hidden, the job board (with `--all-levels` another target, then the bank), the radio, the brake, the arrival in CASING with everyone in the cargo, Play again back on the ride; each client prints what it saw | `[ride-run] done: ok=true crew=N` on the host; `client arrived at bank: in cargo=true shown=true` on each client |
+| `--host --perf=S` (no `--start-heist`) | The ride's frame time and draw calls (staging is the ride) | `[perf] …` (2026-12-02, bank, 1600x900, RTX 2060: 60 fps, 107 draw calls; the bank in casing 1,512) |
 | `--host --start-heist --perf=S` | Performance sample | `[perf] …` lines (see `PERFORMANCE.md`) |
 
 Run several at once on different `--port`s. On Git Bash `timeout` doesn't kill Godot: run in the background and `kill` after N seconds.
+
+**The Grand Bank (#353):** every run above takes `--level=grand_bank`. On it, `--dev-assault-run` adds a jailbreak (a bot friend waits on the street, the host is caught deep inside, marched to the Clink, and the friend picks its door and frees him: `[dev-assault] 5 jailbreak: freed=true jailed=false`), and `--dev-stealth-run` sends every guard but the hall's off duty first (it checks the rules, not thirteen patrols). Two more checks:
+- **The stuck soak:** `HR_GB_AWAKE=1` keeps every NPC awake (no sleep on rails), so every patrol walks its real path. Run `--host --level=grand_bank --difficulty=hard --start-heist --log --quit-after=610` and read the `[guard]` lines: no guard that should be walking stays within 0.35 m for 3 s or more.
+- **`HR_SESSION_LEVEL=grand_bank tools/session_check.sh`** runs the session checks A–D, F and G on the Grand Bank (E is the bank's skill-beats scenario).
+
+**The ride (#400):** every session but the tutorial and `--one-more-thing` starts in the moving van's cargo, so `--start-at` and dev runs that teleport are unaffected, but anything that walks from the spawn now starts in the van: the scenarios' `start_heist_at_van` holds the radio, waits for the arrival, and walks out of the back to the green zone. `tools/session_check.sh` G plays the ride with a client under 150 ms lag. `tests/unit/test_ride.gd` covers spawning, the tailgate, picks, the brake and arrival, Play again, spectators and the visual-only sway; motion comfort and the arrival's feel need a human.
 
 **Limitations:** these dev runs prove the rules, not the controls; the scenarios above prove the controls. Neither proves feel or fun.
 
@@ -109,6 +142,8 @@ Report the numbers in the PR or issue. If latency is over 250 ms, the knobs are 
 ## Visual checks
 
 `--shot=PATH` (needs a window) saves a screenshot after about 4 s; the window losing focus doesn't pause a screenshot run. Combine it with `--start-at=X,Z` (or `X,Y,Z` for another storey), `--crouch`, `--level=ID` and `--start-heist`. Screenshots are evidence for presentation and feel, and they go in `docs/screenshots/` when kept.
+
+**Share a walkthrough (Grand Bank, optional).** To let someone without the game walk round the Grand Bank in a browser, export it with `tools/export_grand_bank_tour.gd` (Godot only, headless: a GLB plus a layout JSON) and pack it into one HTML with `tools/grand_bank_tour/` (Node.js; `npm install --ignore-scripts` in a copy outside the repo). Steps in `tools/grand_bank_tour/README.md`. It is a sharing aid, not a test: its walking and colliders are simplified.
 
 ## Writing tests
 

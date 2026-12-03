@@ -10,7 +10,7 @@ const HOST := 1  # the test runner is the host (offline peer)
 const A := 101
 const B := 202
 const IN_ZONE := Vector3(0, 0.1, 5.5)
-const AT_HOOD := Vector3(0, 0.1, 13.5)
+const AT_HOOD := Vector3(0, 0.1, 16.3)  # in front of the dispatch van's bumper (#395)
 
 
 class FakeRoles extends Node:
@@ -194,7 +194,7 @@ func test_short_getaway_pays_your_cut_but_is_no_win() -> void:
 
 func test_van_quorum_is_half_rounded_up() -> void:
 	assert_eq(HeistScript.van_quorum(1), 1)
-	assert_eq(HeistScript.van_quorum(2), 1)
+	assert_eq(HeistScript.van_quorum(2), 2, "a duo: both (#378)")
 	assert_eq(HeistScript.van_quorum(3), 2)
 	assert_eq(HeistScript.van_quorum(4), 2)
 

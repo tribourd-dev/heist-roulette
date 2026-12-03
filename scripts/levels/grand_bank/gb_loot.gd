@@ -9,7 +9,8 @@ extends RefCounted
 ## | vault cash | the vault | 10 x $5,000 |
 ## | gold bars (GoldBar: a crawl by hand; the cart takes six) | the bullion cage | 8 x $5,000 |
 ## | the day's cash ("cash" choice: the cash office, the counting room, the armoured car, the tellers' drawers) | by seed | 6 x $2,000 |
-## | deposit boxes (DepositBank; stage 4's roulette) | the deposit hall | 12 x $1,000, light |
+## | deposit boxes (DepositRoulette, stage 4: 8 of 40 hold cash, by seed) | the deposit hall | 8 x $500-$4,000, light |
+## | the chandelier's crystals (Chandelier, stage 4) | the hall, once it falls | 4 x $750, light |
 ## | counting room | the counting room | 4 x $2,500 |
 ## | the president's safe (a Safe, by ear) | his office | 2 x $4,000 |
 ## | the Founder's Statue (FounderStatue) | the hall | $7,500 |
@@ -28,7 +29,7 @@ const B1 := -3.7
 const B2 := -7.4
 const ONE := 3.7
 const TWO := 7.4
-const DRAW_RANGE := 28.0
+const DRAW_RANGE := 45.0  # the polish pass: was 28
 ## The day's cash, by the "cash" choice: where its six bags lie.
 const DAY_CASH := [
 	[Vector3(-5, 0, -29), Vector3(-3, 0, -29), Vector3(-1, 0, -29), Vector3(1, 0, -29), Vector3(3, 0, -29), Vector3(5, 0, -29)],
@@ -68,25 +69,19 @@ static func build(lvl: GrandBankLevel) -> void:
 	for p: Vector3 in DAY_CASH[where]:
 		i += 1
 		_loot(lvl, "DayCash%d" % i, p, 2000, "drawer")
-	# The deposit hall: four banks of boxes on the east wall, three boxes' worth each.
-	for b in 4:
-		var z := -22.0 + b * 4.0
-		var bank := DepositBank.new()
-		lvl._add_scripted_obstacle(bank, "deposit_bank_%d" % (b + 1), "DepositBank", Vector3(27.5, B1 + 1.0, z), Vector3(0.6, 2.0, 2.4), Color(0.6, 0.55, 0.4))
-		for k in 3:
-			var box = _loot(lvl, "DepositBox%d" % (b * 3 + k + 1), Vector3(26.6, B1, z - 0.8 + k * 0.8), 1000, "petty", true, true)
-			bank.locked_bags.append(box)
+	# The deposit hall's forty boxes are stage 4's roulette (DepositRoulette: GBSetPieces adds its cash).
 	# The counting room.
 	for k in 4:
 		_loot(lvl, "CountCash%d" % (k + 1), Vector3(20 + (k % 2) * 3.0, B1, -29 + floorf(k / 2.0) * 2.5), 2500, "count")
 	# The president's safe, by ear; and his desk (the vault key's stand-in and the signet stamp lie on it).
 	var safe := Safe.new()
 	safe.lock_name = "the president's safe"
-	lvl._add_scripted_obstacle(safe, "president_safe", "PresidentSafe", Vector3(19.4, TWO + 0.6, -22), Vector3(0.9, 1.2, 1.0), Color(0.3, 0.3, 0.32))
+	# Stage 2b: Staff Court took the office's north-east, so desk and safe sit south of it.
+	lvl._add_scripted_obstacle(safe, "president_safe", "PresidentSafe", Vector3(19.4, TWO + 0.6, -16.5), Vector3(0.9, 1.2, 1.0), Color(0.3, 0.3, 0.32))
 	for k in 2:
-		var b = _loot(lvl, "PresidentSafe%d" % (k + 1), Vector3(18.5, TWO, -22.4 + k * 0.8), 4000, "safe", false, true)
+		var b = _loot(lvl, "PresidentSafe%d" % (k + 1), Vector3(18.5, TWO, -16.9 + k * 0.8), 4000, "safe", false, true)
 		safe.locked_bags.append(b)
-	lvl._box(lvl._nav, "PresidentDesk", Vector3(16, TWO + 0.4, -20), Vector3(1.8, 0.8, 0.9), Color(0.35, 0.22, 0.12))
+	lvl._box(lvl._nav, "PresidentDesk", Vector3(16, TWO + 0.4, -14.5), Vector3(1.8, 0.8, 0.9), Color(0.35, 0.22, 0.12))
 	# The hall: the Founder's Statue on its plinth by the door.
 	FounderStatue.add_to(lvl)
 	# The trading floor's bearer bonds (light).

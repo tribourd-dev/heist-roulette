@@ -68,6 +68,10 @@ func get_takedown(target: String, peer: int) -> Dictionary:
 			and npc.name == job.current.get("guard", "") and npc.is_out() and not job.frisked() \
 			and _flat(p.global_position, npc.global_position) <= BRUTE_RANGE:
 		return {"prompt": "Frisk him", "kind": "frisk_guard", "time": FRISK_TIME}
+	# A guard with a key on him (the Grand Bank's checkpoint guard, #353), out cold, tied or held up.
+	if npc != null and p != null and not npc is Civilian and npc.has_meta("carries") and npc.get("key_taken") != true \
+			and (npc.is_down() or npc.get("tied") == true) and _flat(p.global_position, npc.global_position) <= BRUTE_RANGE:
+		return {"prompt": "Frisk him", "kind": "frisk_guard", "time": FRISK_TIME, "hint": "He carries a key"}
 	if npc == null or p == null or not _can_be_taken_down(npc):
 		return {}
 	var d := _flat(p.global_position, npc.global_position)
@@ -169,6 +173,8 @@ func _frisk(actor: int, target: String) -> void:
 	if c == null or not c is Civilian:
 		return
 	var found: bool = c.frisk()
+	if c.has_meta("carries") and heist.level.has_method("frisked"):
+		heist.level.frisked(c, actor)  # a key or badge on them (the Grand Bank's staff, #353)
 	print("[heist] %s frisked: %s" % [c.name, "a phone" if found else "nothing"])
 	heist.heist_event.emit("frisked", {"by": actor, "civilian": str(c.name), "found": found})
 

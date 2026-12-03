@@ -8,7 +8,8 @@ extends RefCounted
 ## Per target: "text" = the pitch (comedic, one line), "storeys" = floors from
 ## the lowest to the highest walkable one (the level scripts' own headers).
 const LISTINGS := {
-	"bank": {"text": "The classic. A big vault and a very nervous teller.", "storeys": 4},
+	"grand_bank": {"text": "The headline job. Five storeys, a vault six layers down, and a bank clock ticking towards closing time.", "storeys": 6},
+	"bank": {"text": "The five-minute quick job. A big vault and a very nervous teller.", "storeys": 4},
 	"jewelry": {"text": "Light loot, loud glass. The cases don't judge.", "storeys": 4},
 	"casino": {"text": "The house always wins. Tonight it's short-staffed.", "storeys": 4},
 	"depot": {"text": "Three armoured trucks, one full. Guess wisely.", "storeys": 4},

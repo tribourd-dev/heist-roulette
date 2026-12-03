@@ -3,22 +3,27 @@ extends RefCounted
 ## The Grand Bank's links between storeys, inside the block (stage 1, #351;
 ## spec section 3, "the 20 links"): the straight stairs (GrandBankRooms.STAIRS),
 ## the climb volumes (LADDERS) with their rungs, the laundry chute's box, the
-## dome's glass, catwalk and hatch, the skylights, the crawl ducts, and markers
-## for the loot-only links whose machines are stage 2's (the dumbwaiter and the
-## mail chute). The floors' holes and their railings are GBShell's (OPENINGS).
+## skylights and lanterns, the crawl ducts, the plank across Pigeon Court, and
+## markers for the loot-only links whose machines are stage 2's (the dumbwaiter
+## and the mail chute). The floors' holes and their railings are GBShell's
+## (OPENINGS). Stage 2b (#373) replaced stage 1's glass dome, catwalk and hatch
+## with the great drum's ledge (GBShell's round railing, GBSilhouette's drum).
 ##
 ## Everything solid here is a shape on one StaticBody3D ("ShellLinks", in the
-## navmesh's parse), except the dome's glass, which guards mustn't path on.
+## navmesh's parse).
 
 const C_LADDER := Color(0.3, 0.32, 0.35)
 const C_GLASS := Color(0.6, 0.8, 0.95, 0.45)
 const C_MACHINE := Color(0.4, 0.37, 0.33)
 const RUNG_STEP := 0.45
 
-## The dome's catwalk from the sign's strip to the hatch over the bridge.
-const CATWALK := Rect2(-0.7, -10.4, 1.4, 6.4)
-const DOME_HATCH := Rect2(-0.7, -11.6, 1.4, 1.2)
-const DOME_Y := 11.1
+## Stage 2b's lanterns on the vaults' crowns (GBSilhouette's humps): the
+## boardroom's and the lounge's, centre (x, z) and their crown's height.
+const LANTERNS := [["lantern_brd", "LanternBoardroom", Vector2(-16, -10)], ["lantern_lng", "LanternLounge", Vector2(0, -28)]]
+const CROWN := 1.0
+## The plank across Pigeon Court on the roof: x, from z to z, its width.
+const PLANK_X := -17.0
+const PLANK_W := 0.6
 ## The dumbwaiter's column (a shaft whose cage is stage 2's), on every storey B1..2.
 const DUMBWAITER := Rect2(-20, -44, 1, 1)
 
@@ -29,12 +34,13 @@ static func build(lvl: Level) -> void:
 	lvl._nav.add_child(body, true)
 	for s: Dictionary in GrandBankRooms.STAIRS:
 		GBShell._k = Storey.of(s.low.y)
-		GBShell._tag(lvl._add_stairs(s.id, s.low, s.high, s.w))
+		var color := GBShell.SERVICE_STAIR if s.low.y < 0.0 and s.id != "MarbleStair" else GBShell.PUBLIC_STAIR
+		GBShell.add_stairs(lvl, s.id, s.low, s.high, s.w, color, String(s.id).begins_with("GrandStair"))
 	for l: Dictionary in GrandBankRooms.LADDERS:
 		add_ladder(lvl, l)
-	_dome(lvl, body)
 	_vents(lvl)
 	_skylights(lvl)
+	_plank(lvl, body)
 	_loot_links(lvl, body)
 
 
@@ -79,30 +85,6 @@ static func add_ladder(lvl: Level, l: Dictionary) -> Ladder:
 	return lad
 
 
-## The glass dome (solid, not walkable: railed off, and kept out of the
-## navmesh), its catwalk from the sign strip and the hatch onto the bridge.
-static func _dome(lvl: Level, body: StaticBody3D) -> void:
-	GBShell._k = 3
-	var dome := Rect2(-8, -20, 16, 16)
-	var glass := StaticBody3D.new()
-	glass.name = "DomeGlass"
-	lvl.add_child(glass, true)
-	for part in Level.cut_rects(dome, [Rect2(CATWALK.position.x, DOME_HATCH.position.y, CATWALK.size.x, CATWALK.end.y - DOME_HATCH.position.y)] as Array[Rect2]):
-		var c := part.get_center()
-		GBShell.add_box(lvl, glass, Vector3(c.x, DOME_Y - 0.05, c.y), Vector3(part.size.x, 0.1, part.size.y), C_GLASS, false)
-	var cw := CATWALK.get_center()
-	GBShell.add_box(lvl, body, Vector3(cw.x, DOME_Y - 0.1, cw.y), Vector3(CATWALK.size.x, 0.2, CATWALK.size.y), GBShell.C_SLAB, false)
-	# Railings along both sides and across the far end (past the hatch).
-	for x in [CATWALK.position.x, CATWALK.end.x]:
-		GBShell.add_box(lvl, body, Vector3(x, DOME_Y + Level.EDGE_H / 2.0, (DOME_HATCH.position.y + CATWALK.end.y) / 2.0),
-			Vector3(GBShell.RAIL_T, Level.EDGE_H, CATWALK.end.y - DOME_HATCH.position.y), GBShell.C_RAIL)
-	GBShell.add_box(lvl, body, Vector3(cw.x, DOME_Y + Level.EDGE_H / 2.0, DOME_HATCH.position.y),
-		Vector3(CATWALK.size.x, Level.EDGE_H, GBShell.RAIL_T), GBShell.C_RAIL)
-	var hc := DOME_HATCH.get_center()
-	lvl._add_scripted_obstacle(Hatch.new(), "dome_hatch", "DomeHatch", Vector3(hc.x, DOME_Y - 0.05, hc.y),
-		Vector3(DOME_HATCH.size.x, 0.1, DOME_HATCH.size.y), Color(0.42, 0.44, 0.46))
-
-
 ## The crawl ducts: the laundry vent (B1, into the vault lobby) and the cart
 ## hatch's pass-through (B2, the gate hall to the rotunda beside the man-trap).
 ## A grate shuts each one's near end.
@@ -125,6 +107,23 @@ static func _skylights(lvl: Level) -> void:
 	for s: Array in [["skylight_trd", "SkylightTrading", Vector3(-24, one, -12)], ["skylight_ctl", "SkylightControl", Vector3(24, one, -18)],
 			["skylight_ren", "SkylightRenovation", Vector3(-24, one, -42)]]:
 		lvl._add_skylight(s[0], s[1], s[2], Vector2(2, 2))
+	# The lanterns on the crowns of the boardroom's vault and the lounge's saucer:
+	# the glass sits on the crown, 1 m over the deck (a 4.7 m drop: under 4.8).
+	var two := Storey.y(2)
+	for l: Array in LANTERNS:
+		var c: Vector2 = l[2]
+		lvl._add_skylight(l[0], l[1], Vector3(c.x, two + CROWN + Storey.HEIGHT - Level.ROOF_Y, c.y), Vector2(2, 2))
+
+
+## The plank across Pigeon Court at roof level (a scaffold board, 6 m), with a
+## rope rail along its east side. Falling off is a fall into the court.
+static func _plank(lvl: Level, body: StaticBody3D) -> void:
+	GBShell._k = 3
+	var y := Storey.y(3)
+	var c := GrandBankRooms.PIGEON_COURT
+	var length := c.size.y + 0.6
+	GBShell.add_box(lvl, body, Vector3(PLANK_X, y - 0.04, c.get_center().y), Vector3(PLANK_W, 0.08, length), Color(0.55, 0.42, 0.25), false)
+	GBShell.add_box(lvl, body, Vector3(PLANK_X + PLANK_W / 2.0 + 0.03, y + 0.5, c.get_center().y), Vector3(0.04, 1.0, length - 0.4), Color(0.6, 0.55, 0.4), false)
 
 
 ## The loot-only links, as their shells: the dumbwaiter's column on each storey

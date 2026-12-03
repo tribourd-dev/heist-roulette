@@ -196,7 +196,21 @@ func go(to: int, by := 0) -> String:
 	_riders = _gather() if physical else []
 	print("[heist] the %s goes from %s to %s with %d aboard" % [lift_name, _stop_label(from), stop_names[to], _riders.size() + inside.size()])
 	heist.heist_event.emit("lift_sent", {"by": by, "lift": lift_name, "to": to, "load": _riders.size() + inside.size()})
+	if stolen(_riders.size() + inside.size(), _caller_y(by), stops[from] if from >= 0 else NAN):
+		print("[setpiece] %d called the %s away, loaded, from another storey" % [by, lift_name])
+		heist.heist_event.emit("hoist_stolen", {"by": by, "lift": lift_name, "load": _riders.size() + inside.size()})
 	return ""
+
+
+## Stage 4 (#354, set piece 10): the car left loaded, called from another
+## storey than the one it stood at: somebody's loot just went for a ride. Pure.
+static func stolen(load: int, caller_y: float, from_y: float) -> bool:
+	return load > 0 and not is_nan(caller_y) and not is_nan(from_y) and absf(caller_y - from_y) > Storey.SAME_FLOOR
+
+
+func _caller_y(by: int) -> float:
+	var p: Node3D = heist.get_player(by) if by != 0 else null
+	return p.global_position.y if p != null else NAN
 
 
 ## Host: put `bag` in the car (a panel). False if there's no room or it isn't here.
