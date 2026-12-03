@@ -373,6 +373,14 @@ msgid "%s posted loot down the tubes."
 msgstr ""
 
 #, c-format
+msgid "%s rang the SELL! bell %s times."
+msgstr ""
+
+#, c-format
+msgid "%s rang the SELL! bell."
+msgstr ""
+
+#, c-format
 msgid "%s rigged a bag with confetti."
 msgstr ""
 
@@ -565,6 +573,14 @@ msgid "%s's bag burst into confetti."
 msgstr ""
 
 #, c-format
+msgid "%s's trader stampede bowled over %s people."
+msgstr ""
+
+#, c-format
+msgid "%s's trader stampede bowled someone over."
+msgstr ""
+
+#, c-format
 msgid "%s's tube capsule went to the wrong room."
 msgstr ""
 
@@ -715,6 +731,9 @@ msgstr ""
 msgid "A tumbler! Press {interact} when the needle is in the gold"
 msgstr ""
 
+msgid "AAAAH!"
+msgstr ""
+
 msgid "AAAAH! Robbers!"
 msgstr ""
 
@@ -728,6 +747,9 @@ msgstr "ENTRAÎNEMENT AVANCÉ — %s"
 #, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr "ALARME !  %s  Police dans %d:%02d"
+
+msgid "ANVIL & SONS ▼12"
+msgstr ""
 
 msgid "ARCHIVES"
 msgstr ""
@@ -827,6 +849,9 @@ msgstr ""
 msgid "B2  BULLION"
 msgstr ""
 
+msgid "BANANA PEEL HLDGS ▼9"
+msgstr ""
+
 msgid "BASEMENT — a chained loading bay and the strongroom"
 msgstr ""
 
@@ -864,6 +889,9 @@ msgid "BULLION RETURNS\nONE BAR AT A TIME"
 msgstr ""
 
 msgid "BUSTED!"
+msgstr ""
+
+msgid "BUY! No — SELL!"
 msgstr ""
 
 msgid "Back"
@@ -1451,7 +1479,13 @@ msgstr "RÉPARTITION\nAujourd'hui : CAMION %s"
 msgid "DISPATCH — the office knows which"
 msgstr "RÉPARTITION — le bureau sait lequel"
 
+msgid "DONUT FUTURES ▲7"
+msgstr ""
+
 msgid "DRUMS — Blue Ember catalyst, caged on the warehouse floor. Heavy: there's a hand truck"
+msgstr ""
+
+msgid "DUMP THE DONUTS!"
 msgstr ""
 
 msgid "DYE PACK!"
@@ -1624,6 +1658,9 @@ msgstr "IEM"
 msgid "ESCAPED BEFORE"
 msgstr ""
 
+msgid "EVERYTHING ▼▼▼"
+msgstr ""
+
 msgid "EXECUTIVE LOUNGE"
 msgstr ""
 
@@ -1699,6 +1736,9 @@ msgid "Every clock in the bank jumps: the time lock opens 90 s later"
 msgstr ""
 
 msgid "Everybody on the floor!"
+msgstr ""
+
+msgid "Everyone on the floor will panic. Loudly"
 msgstr ""
 
 msgid "Everyone suspected everyone. There was no saboteur."
@@ -2883,6 +2923,9 @@ msgstr "COUP PRINCIPAL : %s, %s"
 msgid "METAL DETECTOR"
 msgstr ""
 
+msgid "MY PENSION!"
+msgstr ""
+
 msgid "Made Man"
 msgstr "Affranchi"
 
@@ -3358,6 +3401,9 @@ msgstr "Possédé"
 msgid "P&U"
 msgstr ""
 
+msgid "PANIC ▲100"
+msgstr ""
+
 msgid "PAUSED"
 msgstr "PAUSE"
 
@@ -3368,6 +3414,9 @@ msgid "PEST CONTROL — KEEP OUT"
 msgstr ""
 
 msgid "PICK THE JOB"
+msgstr ""
+
+msgid "PIGEON PARCEL ▲3"
 msgstr ""
 
 msgid "PLANT ROOM"
@@ -3390,6 +3439,9 @@ msgid "PRIVATE BANKING"
 msgstr ""
 
 msgid "PROSPEROUS & UNASSAILABLE\nARMOURED TRANSIT"
+msgstr ""
+
+msgid "PROSPEROUS & UNASSAILABLE ▲ (OF COURSE)"
 msgstr ""
 
 msgid "PUMP ROOM"
@@ -3657,6 +3709,9 @@ msgstr ""
 msgid "ROOF — comms gear and two padlocked hatches"
 msgstr ""
 
+msgid "RUBBER CHICKEN CO ▲42"
+msgstr ""
+
 msgid "Rail spur and the comms roof"
 msgstr ""
 
@@ -3730,6 +3785,9 @@ msgstr ""
 msgid "Right on the hat! I just got this hat!"
 msgstr ""
 
+msgid "Ring the SELL! bell"
+msgstr ""
+
 msgid "Rip out the phone (loud)"
 msgstr ""
 
@@ -3788,11 +3846,23 @@ msgstr ""
 msgid "SECURITY TAPES"
 msgstr ""
 
+msgid "SELL SELL SELL!"
+msgstr ""
+
+msgid "SELL!"
+msgstr ""
+
+msgid "SELL! SELL! SELL!"
+msgstr ""
+
 msgid "SERVER ROOM"
 msgstr ""
 
 msgid "SETTINGS"
 msgstr "PARAMÈTRES"
+
+msgid "SOCK PUPPET INC ▼1"
+msgstr ""
 
 #, c-format
 msgid "SPECTATING %s — click to switch · you can talk to other spectators"
@@ -4581,6 +4651,9 @@ msgid "The armoured-car bay"
 msgstr ""
 
 msgid "The batch-tagged drum"
+msgstr ""
+
+msgid "The bell's still ringing in everyone's ears"
 msgstr ""
 
 msgid "The bond plate"

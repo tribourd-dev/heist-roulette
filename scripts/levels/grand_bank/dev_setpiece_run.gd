@@ -11,10 +11,10 @@ extends Node
 ## --shot taken a few seconds in catches the moment mid-action.
 ##
 ## IDs: door, tubes, polisher, conveyor, vault, chandelier, roulette, clock,
-## freezer, sign, gags.
+## freezer, sign, gags, bell (the trading floor's SELL! bell, #430).
 
 const IDS: Array[String] = ["door", "tubes", "polisher", "conveyor", "vault", "chandelier", "roulette", "clock",
-	"freezer", "sign", "gags"]
+	"freezer", "sign", "gags", "bell"]
 
 var _heist: Node
 var _lvl: GrandBankLevel
@@ -125,6 +125,13 @@ func _snapshot() -> Dictionary:
 	var po := _sp.polisher
 	if po != null and po._puddles != null:
 		out["drawn:puddles"] = po._puddles.multimesh.visible_instance_count
+	var sb := _sp.bell
+	if sb != null:
+		var running := 0
+		for r in sb._runners:
+			if r.visible:
+				running += 1
+		out["drawn:traders_running"] = running
 	var sg := _sp.sign
 	if sg != null:
 		var fallen_letters := 0
@@ -393,3 +400,29 @@ func _gags() -> String:
 		tool.carried_by = 0
 	_log("the metal detector beeped: %s" % _had("detector_beep"))
 	return "" if hid and _had("atm_thumped") and _had("piano_played") and _had("detector_beep") else "events %s" % [_events]
+
+
+## #430: stand in a stampede lane on the trading floor, ring the bell from the
+## wall (the ringer is in no lane), then step into the rush: bowled over; a
+## guard nearby comes to look at the bell; the bell won't ring again at once.
+func _bell() -> String:
+	var b := _sp.bell
+	var g: Node3D = null
+	for gd in _lvl.guards:
+		if str(gd.name) == "GuardTea":
+			g = gd
+	if g != null:
+		g.global_position = _at(Vector3(-20, SellBell.ONE, -16))  # within earshot, on the floor
+	await _put(SellBell.BELL_AT - Vector3(0.8, 1.7, 0), -PI / 2.0)
+	b._use("sell_bell", _id)
+	_log("rang the SELL! bell: ready again %s" % SellBell.ready_at(b.rang_at, _heist.heist_seconds))
+	await _put(Vector3(-19.0, SellBell.ONE, SellBell.LANE_Z[0]))  # into the first lane, ahead of the runner
+	await _wait(SellBell.RUSH_TIME + 0.5)
+	var punches = _heist.get_punches()
+	var bowled := _had("stampede_bowled")
+	var looked: bool = g != null and g.is_investigating()
+	var again: Dictionary = b.get_interaction("sell_bell", _id)
+	_log("bowled over: %s (stumbled %s); %s came to look: %s; the bell again: %s" % [bowled,
+		punches.staggered.has(_id) if punches != null else "?", g.name if g != null else "-", looked, again.get("prompt", "")])
+	var ok: bool = _had("sell_bell") and bowled and bool(again.get("info_only", false))
+	return "" if ok else "events %s, guard looked %s, again %s" % [_events, looked, again]

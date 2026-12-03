@@ -111,6 +111,8 @@ const COUNTS := {
 	"freezer_friend": [["freezes", "by"], ["frozen", "id"]],
 	"freezer_guard": [["guards_frozen", "by"]],
 	"sign_edited": [["letters", "by"]],
+	"sell_bell": [["sell_bells", "by"]],
+	"stampede_bowled": [["stampedes_bowled", "by"]],
 	"hoist_stolen": [["hoists", "by"]],
 	"detector_beep": [["beeps", "by"]],
 	"atm_thumped": [["thumps", "by"]],
@@ -123,7 +125,7 @@ const SABOTEUR_ONLY: Array[String] = ["stalls", "tips", "swaps", "rigs", "rigs_p
 const ACTIVE: Array[String] = ["thrown", "grabbed", "secured", "took", "rescues", "takedowns", "tased", "shots",
 	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks",
 	"statue_steadies", "statue_clangs", "statue_crashes", "cart_helps", "tubes", "rides", "chandeliers", "boxes", "clocks",
-	"guards_frozen", "letters"]
+	"guards_frozen", "letters", "sell_bells"]
 
 ## Awards, rarest first: each goes to its best scorer who has no title yet.
 const AWARDS: Array[Dictionary] = [
@@ -691,6 +693,9 @@ static func _set_piece_lines(out: Array[Dictionary], f: Dictionary, names: Dicti
 	_counted(out, f, names, "thumps", 4.0, I18n.pack("%s thumped the ATM."), I18n.pack("%s thumped the ATM %s times."))
 	_counted(out, f, names, "piano", 4.5, I18n.pack("%s played the grand piano."), "")
 	_counted(out, f, names, "laundry", 5.0, I18n.pack("%s hid in a laundry cart."), "")
+	_counted(out, f, names, "stampedes_bowled", 8.0, I18n.pack("%s's trader stampede bowled someone over."),
+		I18n.pack("%s's trader stampede bowled over %s people."))
+	_counted(out, f, names, "sell_bells", 5.5, I18n.pack("%s rang the SELL! bell."), I18n.pack("%s rang the SELL! bell %s times."))
 	var junk: Array = f.get("junk", [])
 	if junk.size() == 2 and names.has(junk[0]):
 		_add(out, 7.5, junk[0], I18n.pack("%s found %s in a deposit box.", [names[junk[0]], junk[1]]))
