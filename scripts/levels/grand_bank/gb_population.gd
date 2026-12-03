@@ -174,6 +174,11 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 		var route: Array[Vector3] = []
 		for p: Vector3 in (LANES[level.choice("lane_guard", LANES.size())] if g.get("lane", false) else g.route):
 			route.append(p)
+		if level.choice("shift", 2) == 1 and not g.get("stand", false) and route.size() > 2:
+			var rest := route.slice(1)
+			rest.reverse()
+			route = [route[0]] as Array[Vector3]
+			route.append_array(rest)  # stage 6's `shift`: the same round from the same post, walked the other way (GBVariants)
 		level._add_guard(g.name, route)
 		var guard: Node3D = level.guards[-1]
 		if g.has("carries"):
@@ -198,6 +203,8 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 	for c: Dictionary in CUSTOMERS:
 		if c.get("hard_out", false) and tier == "hard":
 			continue
+		if c.name == MAKES_ROOM and _room_for_president(level, tier):
+			continue
 		pop._civilian(c, false)
 	for cam: Array in CAMERAS:
 		level._add_camera(cam[0], cam[1], yaw_to(cam[1], cam[2]))
@@ -214,7 +221,26 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 ## Is the president in tonight? Hard, on seeds whose "president" choice is 1:
 ## on Normal he'd make 31, one over the budget. Pure (given the level's seed).
 static func president_in(level: Level, tier: String) -> bool:
-	return tier == "hard" and level.choice("president", 2) == 1
+	return tier == "hard" and level.choice("president", 2) == 1 or night_of(level) == "president_in"
+
+
+## Tonight's bank night for `level`'s layout ("" for none): planned before the
+## level builds (BankNights.plan), so the roster can make room for it.
+static func night_of(level: Level) -> String:
+	var h = level.heist
+	var nights = h.get_nights() if h != null and h.has_method("get_nights") else null
+	return nights.night_id() if nights != null else ""
+
+
+## The customer who stays home so the president fits the budget on his night
+## (on Hard his own seeds already leave room: the trader and a customer are out).
+const MAKES_ROOM := "Customer6"
+
+
+## Does a customer stay home to make room for the president? On his night,
+## unless Hard's own roster already has him (and room for him).
+static func _room_for_president(level: Level, tier: String) -> bool:
+	return night_of(level) == "president_in" and not (tier == "hard" and level.choice("president", 2) == 1)
 
 
 ## The yaw that faces from `from` towards `to` (the guards' convention). Pure.
@@ -338,7 +364,7 @@ static func planned_count(level: Level, tier: String, crew: int, closed := false
 		n += 1
 	if not closed:
 		for c: Dictionary in CUSTOMERS:
-			if not (c.get("hard_out", false) and tier == "hard"):
+			if not (c.get("hard_out", false) and tier == "hard") and not (c.name == MAKES_ROOM and _room_for_president(level, tier)):
 				n += 1
 	return n
 

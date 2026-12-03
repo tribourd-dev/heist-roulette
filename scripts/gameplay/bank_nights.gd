@@ -28,6 +28,10 @@ enum Stage { WAIT, WARN, ON, OVER }
 const NetUtil := preload("res://scripts/net_util.gd")
 
 const IDS: Array[String] = ["delivery", "power_cut", "party", "fire_drill"]
+## The Grand Bank's eight (stage 6, #356; scripts/levels/grand_bank/nights/).
+## Its fire drill keeps the id "fire_drill", so the crowd rules below apply.
+const GB_IDS: Array[String] = ["armoured_car", "fire_drill", "founders_day", "night_shift", "audit", "mail_day", "president_in", "pest_control"]
+const GB_SALT := "grand-bank-night"
 ## Mixed into the seed's hash. Chosen so the first varied layout (seeds 2 and
 ## 3, which many tests and scenarios use) is the power cut: it moves nobody.
 const SALT := "bank-night-f"
@@ -70,20 +74,50 @@ func _ready() -> void:
 ## its mirror, or when forced to "none"; `forced` (--night) wins on the bank.
 ## An odd seed has its even neighbour's night (it's that layout mirrored).
 static func pick(level_id: String, layout_seed: int, forced := "") -> String:
-	if level_id != "bank" or forced == "none":
+	var ids := ids_for(level_id)
+	if ids.is_empty() or forced == "none":
 		return ""
-	if forced in IDS:
+	if forced in ids:
 		return forced
 	@warning_ignore("integer_division")
 	var k := layout_seed / 2
 	if k == 0:
 		return ""
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s:%d" % [SALT, k])
-	return IDS[rng.randi_range(0, IDS.size() - 1)]
+	rng.seed = hash("%s:%d" % [SALT if level_id == "bank" else GB_SALT, k])
+	return ids[rng.randi_range(0, ids.size() - 1)]
 
 
-static func make(id: String) -> BankNight:
+## The nights target `level_id` has ([] = none).
+static func ids_for(level_id: String) -> Array[String]:
+	match level_id:
+		"bank":
+			return IDS
+		"grand_bank":
+			return GB_IDS
+	return []
+
+
+static func make(id: String, level_id := "bank") -> BankNight:
+	if level_id == "grand_bank":
+		match id:
+			"armoured_car":
+				return GBNightArmouredCar.new()
+			"fire_drill":
+				return GBNightFireDrill.new()
+			"founders_day":
+				return GBNightFoundersDay.new()
+			"night_shift":
+				return GBNightNightShift.new()
+			"audit":
+				return GBNightAudit.new()
+			"mail_day":
+				return GBNightMailDay.new()
+			"president_in":
+				return GBNightPresidentIn.new()
+			"pest_control":
+				return GBNightPestControl.new()
+		return null
 	match id:
 		"delivery":
 			return NightDelivery.new()
@@ -103,7 +137,7 @@ static func prefix_for(level_id: String, layout_seed: int) -> String:
 ## Does a bank night stand in for the mid-heist surprise here? On the bank,
 ## on every layout but the original and its mirror, or whenever one is on.
 func replaces_surprises() -> bool:
-	return night != null or (heist != null and heist.level_id == "bank" and heist.layout_seed >= 2)
+	return night != null or (heist != null and heist.level_id in ["bank", "grand_bank"] and heist.layout_seed >= 2)
 
 
 # --- Building (every peer) ----------------------------------------------------------------
@@ -130,7 +164,7 @@ func plan(level_id: String, layout_seed: int) -> void:
 	elif key.begins_with(prefix):
 		id = key.substr(prefix.length())
 	built_key = prefix + id
-	night = make(id)
+	night = make(id, level_id)
 	if night != null:
 		night.nights = self
 

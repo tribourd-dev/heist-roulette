@@ -190,3 +190,103 @@ func test_the_vault_dressing_adds_no_collider_and_keeps_the_loot() -> void:
 		if String(bag.name).begins_with("VaultCash") or String(bag.name).begins_with("GoldBar"):
 			vault += 1
 	assert_eq(vault, 18, "ten bags and eight bars, as in stage 2")
+
+
+# --- Seeded variation (GBVariants) -------------------------------------------------------------
+
+func _picks(layout_seed: int) -> Dictionary:
+	var lvl := GrandBankLevel.new()
+	lvl.built_seed = layout_seed
+	var v := GBVariants.pick(lvl)
+	lvl.free()
+	return v
+
+
+## The first even seed whose picks satisfy `ok`, or -1.
+func _seed_where(ok: Callable) -> int:
+	for s in range(2, 2000, 2):
+		if ok.call(_picks(s)):
+			return s
+	return -1
+
+
+func test_variant_picks_follow_the_seed_and_its_mirror() -> void:
+	assert_eq(GBVariants.combinations(6, 3).size(), 20, "three of six shortcuts: twenty ways")
+	var ref := _picks(0)
+	assert_eq(ref.reno, "north_west", "the original layout is option 0 of everything")
+	assert_eq(ref.shortcuts, [] as Array[String])
+	assert_true(ref.tunnel_open)
+	assert_eq(ref.dial, TubeNetwork.DEFAULT_DIAL)
+	assert_eq(ref.cams_down, [])
+	assert_eq(ref.shift, 0)
+	assert_eq(_picks(1), ref, "seed 1 is seed 0 mirrored")
+	for s in [2, 6, 30, 76]:
+		assert_eq(_picks(s + 1), _picks(s), "seed %d and its mirror agree" % s)
+	# Every option of every choice turns up somewhere.
+	var seen := {"reno": {}, "tunnel": {}, "dial": {}, "cams": {}, "shift": {}, "shortcuts": {}}
+	for s in range(2, 600, 2):
+		var v := _picks(s)
+		seen.reno[v.reno] = true
+		seen.tunnel[v.tunnel_open] = true
+		seen.dial[v.dial] = true
+		seen.cams[str(v.cams_down)] = true
+		seen.shift[v.shift] = true
+		seen.shortcuts[str(v.shortcuts)] = true
+		assert_eq(v.shortcuts.size(), 3, "seed %d: three shortcuts open" % s)
+		assert_eq(v.cams_down.size(), 2, "seed %d: two cameras down" % s)
+	assert_eq(seen.reno.size(), 3)
+	assert_eq(seen.tunnel.size(), 2)
+	assert_eq(seen.dial.size(), 2)
+	assert_eq(seen.cams.size(), GBVariants.CAM_PAIRS.size())
+	assert_eq(seen.shift.size(), 2)
+	assert_eq(seen.shortcuts.size(), 20)
+
+
+func test_a_collapsed_spur_drops_its_route_but_leaves_two_ways_through() -> void:
+	var routes := GBRoutes.layer_routes()
+	var open := GBVariants.routes_open(routes, {"tunnel_open": false})
+	assert_eq(open.size(), routes.size() - 1, "only the spur's wall goes")
+	var fifth := open.filter(func(r: Dictionary) -> bool: return r.layer == 5)
+	assert_eq(fifth.size(), 1, "the vault door: its lock, its keyholder and its wheel are all at the one door")
+	assert_eq(fifth[0].id, "vault_door")
+	assert_eq(GBVariants.routes_open(routes, {"tunnel_open": true}).size(), routes.size())
+
+
+func test_a_varied_layout_builds_its_variants() -> void:
+	var s := _seed_where(func(v: Dictionary) -> bool: return v.reno == "deposit_hall" and not v.tunnel_open)
+	assert_gt(s, 0, "some layout renovates the deposit hall with the spur collapsed")
+	var lvl := _build(s + 1)  # its mirror, to check the mirroring too
+	var v: Dictionary = lvl.variants
+	assert_eq(v.reno, "deposit_hall")
+	var stud: StudWall = lvl.obstacles["stud_wall"]
+	assert_true(stud.weak, "plasterboard tonight")
+	assert_almost_eq(stud.position.x, -GBVariants.STUD_WALL.x, 0.01, "mirrored with the layout")
+	assert_false(stud._offer(1).is_empty(), "it can be kicked in")
+	assert_not_null(lvl._nav.get_node_or_null("RenoBoard"), "the north-west hole is boarded")
+	assert_not_null(lvl._nav.get_node_or_null("SpurRubble"), "the spur is full of rubble")
+	for id: String in v.shortcuts:
+		assert_true(lvl.obstacles[id].open, "%s starts open" % id)
+		lvl.obstacles[id].reset()
+		assert_true(lvl.obstacles[id].open, "%s is open again after Play again" % id)
+	var down := 0
+	for c in lvl.cameras:
+		down += 1 if c.broken else 0
+		if c.broken:
+			assert_true(c.is_jammed(), "an out-of-order camera sees nobody")
+	assert_eq(down, 2)
+	assert_eq(lvl.set_pieces.tubes.dial, v.dial)
+	assert_false(lvl.layer_routes().any(func(r: Dictionary) -> bool: return r.id == "spur_wall"))
+	var lines := lvl.brief()
+	assert_true(lines.any(func(l: String) -> bool: return I18n.show(l).contains("deposit hall")), "the brief names the renovation")
+
+
+func test_the_original_layout_builds_no_variant() -> void:
+	var lvl := _build(0)
+	assert_false(lvl.obstacles["stud_wall"].weak, "finished wall")
+	assert_true(lvl.obstacles["stud_wall"]._offer(1).is_empty())
+	assert_null(lvl._nav.get_node_or_null("RenoBoard"))
+	assert_null(lvl._nav.get_node_or_null("SpurRubble"))
+	for id: String in GBVariants.SHORTCUTS:
+		assert_false(lvl.obstacles[id].open, "%s shut" % id)
+	for c in lvl.cameras:
+		assert_false(c.broken)

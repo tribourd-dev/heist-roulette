@@ -57,7 +57,7 @@ func tick(delta: float) -> void:
 		stop()  # a real alarm: nobody's drilling any more
 		return
 	tick_timeline(delta)
-	if is_on() and not _swept and DURATION - nights.left >= SWEEP_DELAY:
+	if is_on() and not _swept and duration() - nights.left >= SWEEP_DELAY:
 		_swept = true
 		_sweep()
 
@@ -75,7 +75,7 @@ func begin() -> bool:
 		var spot: Array[Vector3] = [m(ASSEMBLY[i % ASSEMBLY.size()])]
 		c.send_to(spot)
 		i += 1
-	print("[night] fire drill: the bell rings, %d people file out for %d s" % [i, int(DURATION)])
+	print("[night] fire drill: the bell rings, %d people file out for %d s" % [i, int(duration())])
 	heist().heist_event.emit("night_fire_bell", {})
 	return true
 

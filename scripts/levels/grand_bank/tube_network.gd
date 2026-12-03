@@ -47,6 +47,8 @@ const STATION_SIZE := Vector3(0.5, 1.3, 0.5)
 
 # Synced
 var dial := DEFAULT_DIAL
+## Where it points at the start of every heist (GBVariants' `tubes`).
+var start_dial := DEFAULT_DIAL
 
 ## Host: in flight: [{item, path (PackedVector3Array, level space), d (m done), from, to, by, dial_at_send}].
 var _flights: Array = []
@@ -60,7 +62,7 @@ func _ready() -> void:
 
 
 func reset() -> void:
-	dial = DEFAULT_DIAL
+	dial = start_dial
 	_flights.clear()
 
 

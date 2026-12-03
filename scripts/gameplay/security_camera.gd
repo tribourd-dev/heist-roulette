@@ -31,6 +31,9 @@ var jammed_left := 0.0
 ## Host (the Grand Bank's GBDistricts, #353): no player is anywhere it could
 ## see, so it only sweeps: no checks, no recording. Always false elsewhere.
 var dormant := false
+## Out of order for the whole heist (the Grand Bank's `cams_down` variant, #356):
+## dark, it sees and records nobody. Set by the level when it builds.
+var broken := false
 
 var _t := 0.0
 var _rec_t := 0.0  # host: time since the last face check (#203)
@@ -106,7 +109,7 @@ func jam(seconds: float) -> void:
 
 
 func is_jammed() -> bool:
-	return jammed_left > 0.0
+	return broken or jammed_left > 0.0
 
 
 func _process(_delta: float) -> void:

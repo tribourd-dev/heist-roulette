@@ -23,8 +23,17 @@ extends Level
 
 const BRIEF: Array[String] = [
 	"HEAD OFFICE — five storeys, the vault six layers down",
-	"The time lock opens on the bank's clock: watch the wall clocks",
-	"UNDER CONSTRUCTION — hardly anyone on duty yet",
+]
+## The brief's line on tonight's vault door (GBLayers.LOCKS) and time lock (BankClock.SCHEDULES).
+const LOCK_TEXT := {
+	"dial": "THE VAULT DOOR: a combination dial — crack it by ear, or walk the manager down",
+	"thermal": "THE VAULT DOOR: a thermal lock — the drill, and mind the heat",
+	"keys": "THE VAULT DOOR: two keys turned together — the president's and the cabinet's",
+}
+const TIMELOCK_TEXT: Array[String] = [
+	"THE TIME LOCK: open 45 s every 4 minutes — watch the wall clocks",
+	"THE TIME LOCK: open 30 s every 3 minutes — watch the wall clocks",
+	"THE TIME LOCK: open once, for 90 s, at minute 6 — watch the wall clocks",
 ]
 ## Spec section 4: the police take twice as long, the assault lasts twice as
 ## long, waves come every 30 s with at most 8 officers alive, and the score
@@ -63,6 +72,8 @@ var dumbwaiter: LootLift
 var districts: GBDistricts
 ## Where tonight's day cash is ("cash" choice, GBLoot.DAY_CASH_WHERE), for stage 6's brief.
 var day_cash_where := ""
+## Stage 6's variation (GBVariants.pick): the renovation, the open shortcuts...
+var variants := {}
 ## Bake each zone's edge flush with its box (no agent-radius shrink there), so
 ## neighbouring zones meet and join (NavigationMesh.border_size, metres).
 const NAV_BORDER := 1.0
@@ -84,7 +95,14 @@ func display_name() -> String:
 
 
 func brief() -> Array[String]:
-	return BRIEF
+	var out: Array[String] = BRIEF.duplicate()
+	if vault_door != null and LOCK_TEXT.has(vault_door.lock):
+		out.append(I18n.pack(LOCK_TEXT[vault_door.lock]))
+	if clock != null and clock.schedule < TIMELOCK_TEXT.size():
+		out.append(I18n.pack(TIMELOCK_TEXT[clock.schedule]))
+	if not variants.is_empty():
+		out.append(GBVariants.brief_line(variants))
+	return out
 
 
 ## The street, the lanes round the block and the back lane (spec section 3).
@@ -117,6 +135,11 @@ func build_target() -> void:
 	_build_clink()
 	GBExtras.build(self)
 	set_pieces = GBSetPieces.build(self)  # stage 4: the set pieces and the smaller gags
+	GBVariants.build(self)  # stage 6: the renovation, the open shortcuts, the spur, the dial, cameras down
+	# Tonight's bank night (stage 6: bank_nights.gd, scripts/levels/grand_bank/nights/).
+	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
+	if nights != null:
+		nights.build_into(self)
 	GBDressing.build(self)  # stage 5: colour bands, furniture, signs and knock-over props
 	districts = GBDistricts.new()
 	districts.name = "Districts"
@@ -229,7 +252,16 @@ func guard_focus() -> float:
 ## Stage 4's hooks (GBSetPieces): a noise the polisher's drone covers (heist.make_noise),
 ## the wet floor (SlipTrip), how far guards recognise someone (guard.can_spot).
 func masks_noise(point: Vector3, radius: float) -> bool:
-	return set_pieces != null and set_pieces.masks_noise(point, radius)
+	if set_pieces != null and set_pieces.masks_noise(point, radius):
+		return true
+	var n = night()
+	return n != null and n.has_method("masks_noise") and n.masks_noise(point, radius)
+
+
+## Tonight's bank night built into this level (a GBNight), or null.
+func night() -> BankNight:
+	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
+	return nights.night if nights != null and nights.night != null and nights.night.level == self else null
 
 
 func extra_hazards() -> Array[Dictionary]:
@@ -274,7 +306,7 @@ static func layers_of(id: String) -> Array[String]:
 
 
 func layer_routes() -> Array[Dictionary]:
-	return GBRoutes.layer_routes()
+	return GBVariants.routes_open(GBRoutes.layer_routes(), variants)
 
 
 func jobs() -> Array[Dictionary]:
