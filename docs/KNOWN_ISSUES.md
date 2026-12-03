@@ -45,6 +45,8 @@
 | K37 | **A guard shut in the freezer lies out cold** (`knock_out`) rather than standing and thumping. The thump is a noise at the door, with no animation | `WalkInFreezer`; #354 | Low: needs a "locked in" guard state |
 | K38 | **The tube capsule goes straight through walls** between the drawn pipe pieces: only the station stubs and the atrium crossing are drawn | `TubeNetwork`; #354 | Low: stage 5's dressing can run pipes along the routes |
 | K39 | **The deposit-box junk in the reel line stays in English** (it's packed as a value, not a translated string) | `BlooperReel._set_piece_lines`; #354 | Low |
+| K40 | **The Grand Bank has 93 nodes of headroom** (4,407 of 4,500 windowed) after stage 5. The 46 knock-over props are about 410 of them: each is a Prop and a PropItem, with models for bins, plants and chairs. Stage 6's nights and variants will need room | `GBDressing.PROPS`; `docs/PERFORMANCE.md`, "Grand Bank stage 5"; #355 | Medium: before stage 6 adds anything, drop the props' models (about 3 nodes each), make PropItem lazily built, or merge the street's or NPCs' nodes |
+| K41 | **The dressing's furniture isn't in the guards' sight or cover rules beyond the navmesh.** Desks and shelving are colliders, so they block bodies, paths and raycasts. Stage 1's cover rule (no 10 m corridor without cover) and the bolt-hole rule weren't re-measured with them | `GBDressing`; #355 | Low: furniture only adds cover |
 
 ## Technical
 

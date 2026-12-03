@@ -37,7 +37,22 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
 ## Toon kit as the default look (#423), 2026-12-03
-## Grand Bank stage 4: the set pieces (2026-12-02, #354)
+## Grand Bank stage 5: dressing (2026-12-02, #355)
+
+Measured with the same local viewpoint probe as stage 4: one windowed process, 1600 × 900, the full population on Normal, at stage 4's 34 viewpoints plus stage 5's district views. Then `--perf=12` windowed with vsync on.
+
+| | Stage 4 | Stage 5, seed 0 | Stage 5, seed 1 | Limit |
+|---|---|---|---|---|
+| Worst viewpoint (draw calls) | 706 (hall floor) | 851 (hall floor) | 829 (hall floor) | 1,100 |
+| Street / bridge looking down / cash office / trading floor | 658 / 614 / 535 / 482 | 763 / 716 / 661 / 595 | 810 / — / — / — | |
+| Nodes, windowed | 3,746 | 4,407 | 4,407 | 4,500 |
+| Build (ms) | 1,917 | 2,091–2,178 | 2,168 | — |
+| `--perf=12` at the hall floor | — | 60 fps, 1 % low 60, no slow frames, 918 draw calls with the HUD | — | 60 fps |
+| `--perf=12` on the trading floor | — | 60 fps, 1 % low 60, 855 draw calls | — | |
+
+- **What the nodes went on.** The props are about 410 nodes: 46 props, each a Prop and a PropItem with their shapes, synchronizers, meshes and models for the bins, plants and chairs. The rest is about 165 new batches (one per material per district and storey), 29 labels and 13 collider bodies. The furniture itself adds no node per piece. Its 400-odd collider holders are folded.
+- **Build time.** `GBDressing` takes about 70 ms headless. The bands take about 38 ms, from wall boxes collected once and grouped by grid line. The furniture takes about 18 ms: each kind is triangulated once and moved into place. A first version spent 505 ms (box-per-panel bands sampled every 10 cm, and furniture rebuilt box by box).
+- Indoor batches cast no sun shadow, as before. Nothing new opts into `GBShadows`' merge. The props, the chandelier's rig and its light hide or move, so they stay out of it.
 
 Measured with the local viewpoint probe (one windowed process, 1600x900, seed 0 and 1, full population on Normal). It covers the 26 viewpoints from #405 plus 8 at the set pieces.
 

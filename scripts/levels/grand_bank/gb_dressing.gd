@@ -104,7 +104,7 @@ const ITEMS := [
 	[1, "CTL", "console", 25.0, -12.75, 180], [1, "CTL", "monitor_wall", 25.0, -12.16, 180],
 	[1, "GBR", "kitchen", 18.4, -40.5, 180], [1, "GBR", "dartboard", 17.5, -47.85, 0], [1, "GBR", "noticeboard", 16.16, -46.5, 90],
 	[1, "ARM", "lockers", 18.2, -32.6, 180], [1, "ARM", "lockers", 20.4, -32.6, 180], [1, "ARM", "key_cabinet", 16.16, -38.4, 90],
-	[1, "CLK", "shelf_stock", 17.3, -31.55, 180],
+	[1, "CLK", "shelf_stock", 17.3, -31.55, 180], [1, "ARM", "bench", 20.0, -36.0, 0], [1, "CTL", "rack_row", 27.4, -15.5, -90],
 	# --- D9: the executive floor (2) ---
 	[2, "BRD", "grand_table_chairs", -16.0, -7.8, 0], [2, "BRD", "sideboard", -12.4, -16.0, -90],
 	[2, "BRD", "portrait", -19.85, -16.0, 90], [2, "BRD", "portrait", -19.85, -7.0, 90],
@@ -122,15 +122,23 @@ const ITEMS := [
 	[-1, "ARC", "shelf_ledgers", -11.55, -1.25, 90], [-1, "ARC", "shelf_ledgers", -11.55, -3.35, 90],
 	[-1, "ARC", "shelf_ledgers", -4.5, -23.55, 0], [-1, "ARC", "shelf_ledgers", -6.6, -23.55, 0], [-1, "ARC", "shelf_ledgers", -8.7, -23.55, 0],
 	[-1, "ARC", "shelf_ledgers", 4.5, -23.55, 0], [-1, "ARC", "shelf_ledgers", 6.6, -23.55, 0], [-1, "ARC", "shelf_ledgers", 8.7, -23.55, 0],
+	# Back-to-back stacks off the archivist's walk and the ways through (deposit, cellar).
+	[-1, "ARC", "shelf_ledgers", -10.0, -16.0, 0], [-1, "ARC", "shelf_ledgers", -10.0, -16.55, 180],
+	[-1, "ARC", "shelf_ledgers", -10.0, -13.0, 0], [-1, "ARC", "shelf_ledgers", -10.0, -13.55, 180],
+	[-1, "ARC", "shelf_ledgers", 8.0, -4.0, 0], [-1, "ARC", "shelf_ledgers", 8.0, -4.55, 180],
+	[-1, "ARC", "shelf_ledgers", 8.0, -7.5, 0], [-1, "ARC", "shelf_ledgers", 8.0, -8.05, 180],
+	[-1, "ARC", "shelf_ledgers", 2.0, -4.0, 0], [-1, "ARC", "shelf_ledgers", 2.0, -4.55, 180],
 	[-1, "RDG", "reading_table", -7.0, -28.0, 0], [-1, "RDG", "reading_table", 7.0, -28.0, 0],
 	[-1, "RDG", "map_drawers", -8.5, -31.4, 0], [-1, "RDG", "map_drawers", 8.5, -31.4, 0],
 	[-1, "SDH", "booth", 12.85, -9.0, 90], [-1, "SDH", "booth", 12.85, -7.4, 90], [-1, "SDH", "bench", 20.0, -17.0, 0],
-	[-1, "SDH", "rug", 19.0, -17.0, 0],
+	[-1, "SDH", "rug", 19.0, -17.0, 0], [-1, "SDH", "desk", 18.5, -23.1, 0], [-1, "SDH", "bench", 19.5, -8.0, 0],
 	[-1, "CNT", "sorting_table", 16.7, -32.5, 90], [-1, "CNT", "filing_row", 19.4, -24.5, 180],
+	[-1, "CNT", "sorting_table", 27.35, -34.0, -90], [-1, "CNT", "filing_row", 20.5, -39.5, 0], [-1, "CNT", "cash_cage", 16.85, -25.4, 90],
 	[-1, "COI", "shelf_stock", 20.0, -47.55, 0], [-1, "COI", "shelf_stock", 22.2, -47.55, 0],
 	[-1, "STR", "shelf_stock", -27.55, -27.0, 90], [-1, "STR", "shelf_stock", -27.55, -29.2, 90],
-	[-1, "STR", "shelf_parcels", -16.0, -24.55, 180],
-	[-1, "CLD", "shelf_stock", -14.0, -47.55, 0], [-1, "CLD", "crates", -16.4, -47.3, 0],
+	[-1, "STR", "shelf_parcels", -16.0, -24.55, 180], [-1, "STR", "shelf_stock", -20.2, -24.55, 180],
+	[-1, "STR", "shelf_stock", -22.3, -24.55, 180], [-1, "STR", "crates", -27.3, -34.8, 0],
+	[-1, "CLD", "shelf_stock", -14.0, -47.55, 0], [-1, "CLD", "crates", -16.4, -47.3, 0], [-1, "CLD", "shelf_stock", -12.55, -41.5, -90],
 	[-1, "CEL", "sacks", -14.0, -0.7, 180], [-1, "CEL", "sacks", -16.0, -0.7, 180], [-1, "CEL", "crates", -21.0, -1.2, 0],
 	[-1, "LAU", "washer", -7.515, -38.3, 90],
 	# --- D12: the vault (B2) ---
@@ -139,9 +147,11 @@ const ITEMS := [
 	[-2, "VLT", "pallet", -3.5, -18.5, 0], [-2, "VLT", "pallet", -1.5, -18.5, 0], [-2, "VLT", "pallet", 3.5, -18.5, 0],
 	[-2, "VLT", "pallet", 6.0, -18.5, 0],
 	[-2, "ROT", "hose_reel", -7.84, -27.0, 90],
+	[-2, "VLT", "cash_cage", -7.15, -19.75, 90], [-2, "VLT", "cash_cage", 7.15, -19.75, -90],
 	# --- D13: the plant room, the pump room (B2) ---
 	[-2, "PLT", "boiler", 25.6, -27.6, 0], [-2, "PLT", "boiler", 25.6, -32.2, 0], [-2, "PLT", "generator", 14.0, -26.0, 0],
 	[-2, "PLT", "pipes", 20.0, -24.5, 0], [-2, "PLT", "pipes", 20.0, -47.5, 0],
+	[-2, "PLT", "switchboard", 12.42, -30.0, 90], [-2, "PLT", "crates", 27.2, -47.2, 0],
 	[-2, "PMP", "pump", -18.6, -36.0, 90], [-2, "PMP", "pump", -18.6, -46.4, 90], [-2, "PMP", "pipes", -16.0, -32.5, 0],
 ]
 

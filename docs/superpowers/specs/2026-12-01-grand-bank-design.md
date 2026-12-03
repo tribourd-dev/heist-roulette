@@ -920,6 +920,25 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
   - ≤ 1,100 draw calls at the worst viewpoint; 60 fps and a 1 % low no worse than the small bank at all six viewpoints.
   - Every district can be told from the next in a screenshot with no labels.
 - **Verify:** six windowed `--perf=12` captures with vsync on and off; screenshots in the PR.
+- **Result (2026-12-02, #355):** built on the stage 4 branch. The owner ordered targeted testing only until stage 6 (no `check.sh`, playtests or QA pass). Numbers are in `docs/PERFORMANCE.md`, "Grand Bank stage 5".
+  - **`GBDressing`** (`gb_dressing.gd`) and **`GBFurniture`** (`gb_furniture.gd`) build it, with one hook in `GrandBankLevel.build_target`. Everything is data: `ITEMS` (192 pieces of furniture), `PROPS` (46 knock-over props), `SIGNS` (24 door plaques) and `BOARDS` (5 directory boards).
+  - **Colour bands:** every district from D2 to D13 gets a dado, a rail and a frieze band in its colour on every wall of its rooms. The hall and the teller line keep the pack's trim. Thin quads go only where a wall really stands, so doorways stay clear, and the frieze band runs over the lintels.
+  - **Furniture:** 56 kinds in a 16-colour shared palette.
+    - Each kind is triangulated once and moved into place, so the whole build takes about 70 ms.
+    - It is batched per district and storey, so it adds about 130 batches and no node per piece.
+    - Solid kinds get one box collider each, in a body per district and storey. The navmesh bakes round them, and `GBColliderFold` folds them like the shell.
+    - Rooms that were bare now have furniture. The mail room has parcel shelving and a sorting table. The canteen has a kitchen, tables and a vending machine. The cash office has desks and filing. The trading floor has desk pairs and ticker boards. The Tube Exchange has the telephone frame. The control room has consoles and a monitor wall. The archives have back-to-back ledger stacks. The counting room has tables and a cash cage. The vault has pallets under the bags and two cash cages. The plant room has boilers and a generator.
+  - **Throwables (section 5):** every guard waypoint has a knock-over prop within 12 m on its storey. The props are bins, plants, chairs, mugs, a stapler, parcels, paint tins, a vending machine, trolleys, a globe and coffee sacks. Each is a Prop with its PropItem, has no shadow and is drawn within 30 m. Coin sacks and cash bags stay throwable as before.
+  - **Stage 4's placeholders:**
+    - **The chandelier:** the texture pack's chandelier is the one you ride and drop. `Chandelier` wears its tiers, bands and rods. Its light rides down with it and goes out when it lands. The fixed copy under the bridge is gone.
+    - **The deposit wall:** it is one dark casing of brass boxes. The forty that open are polished, and about 110 that don't have keyholes and number tabs. The gaps between the banks are solid.
+    - **The other three:** the revolving door has brass frames, the polisher a round red housing, and the conveyor slats and hazard stripes.
+    - No rule changed.
+  - **Cuts and limits:**
+    - The pallet store and most of the bay stay bare. The angled north-east wall leaves them little room, and GuardBay walks through them.
+    - The secretary has no desk, because she wanders where it would stand.
+    - Three planned hall-door plaques were dropped because the pack already labels those doors.
+    - Nodes are now 4,407 of 4,500 (K40).
 
 ### Stage 6: variation, nights, tuning, and the swap
 
