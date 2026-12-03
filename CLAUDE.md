@@ -47,7 +47,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 | `python3 tools/i18n/extract.py` | Collect player-facing text into `locale/` (run after adding text; `--check` is part of `check.sh`). See `docs/localisation.md`. |
 | `tools/export.sh` | Release builds of every preset (full game + demo, Windows + Linux) into `build/`. Needs `tools/install_export_templates.sh` once. CI: the `export` workflow (tags `v*` or `gh workflow run export.yml`). |
 | `tools/release_check.sh [BUILD] [--window]` | Plays the **exported** game (after `tools/export.sh`): connect, every scripted dev run, the demo's bank-only lock; `--window` adds a screenshot and perf. Logs in `.smoke/release/`. CI: the `release-check` workflow (Linux). |
-| `tools/playtest.sh [NAME…]` | Input-driven scenarios, headless and in parallel; JSON reports in `.smoke/reports/`. `check.sh` runs the quick three. |
+| `tools/playtest.sh [NAME…]` | Input-driven scenarios, headless and in parallel; JSON reports in `.smoke/reports/`. `check.sh` runs the quick four (new_game, movement, pause_settings, punch). |
 | `tools/bench.sh [--no-window]` | Performance baseline: every target headless plus the bank windowed (avg/p95/p99, memory, draw calls, machine). Compare with `docs/PERFORMANCE.md`. |
 | `tools/lint.sh` | GDScript lint (gdtoolkit 4.5.0, `gdlintrc`). `pip install gdtoolkit==4.5.0` once; skipped locally if missing, required on CI. |
 | `tools/check.sh` | Asset check + lint + unit tests + smoke test + session check. **Must print `CHECK PASSED` before every PR.** CI runs the same thing. |

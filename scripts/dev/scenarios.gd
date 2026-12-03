@@ -1474,13 +1474,16 @@ static func _punch(r: ScenarioRunner) -> void:
 	var whiffed := await r.wait_for(func() -> bool: return "none" in events, 2.0)
 	r.check("LMB at nothing: a whiff", true, whiffed)
 	await r.wait(Punches.COOLDOWN + 0.1)
-	# A customer, standing about.
+	# A customer, standing about, out of every other civilian's sight: a punch
+	# in view sends the witness running for a guard (#332), and since #383 the
+	# janitor's post looks over Customer1's spot, so his report would beat the
+	# guard punch below (#446).
 	var civ: Civilian = null
 	for c: Civilian in h.get_civilians():
-		if not c.staff and c.cstate == Civilian.CState.IDLE:
+		if not c.staff and c.cstate == Civilian.CState.IDLE and not _seen_by_civilians(h, c):
 			civ = c
 			break
-	if not r.check("a customer to punch", true, civ != null):
+	if not r.check("a customer to punch, out of other civilians' sight", true, civ != null):
 		return
 	me.global_position = civ.global_position + Vector3(0, 0.1, 1.1)
 	await r.wait(0.2)
@@ -1509,6 +1512,16 @@ static func _punch(r: ScenarioRunner) -> void:
 	await r.wait(0.6)
 	await r.shot("punch_stars")
 	r.check("both knock-outs reported as punches", true, events.count("ko") >= 2)
+
+
+## Whether any other awake, free civilian can see `who` right now (the same
+## sight check a loud takedown's witnesses use, Takedowns.take_down).
+static func _seen_by_civilians(h: Node, who: Civilian) -> bool:
+	for o: Civilian in h.get_civilians():
+		if o != who and not o.inert and not o.is_restrained() and not o.is_out() \
+				and o.can_see_point(who.global_position + Vector3.UP):
+			return true
+	return false
 
 
 ## Knocked-out bodies go limp (#409), with real input: LMB on the hall guard,
