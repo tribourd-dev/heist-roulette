@@ -177,10 +177,12 @@ func _sample() -> void:
 		if not is_instance_valid(b) or not b.is_inside_tree() or not near(b.global_position, crew):
 			continue
 		var key := "i%d" % b.get_instance_id()
-		e[key] = [b.global_position, b.global_rotation.y, "show" if b.is_visible_in_tree() else "none"]
+		var rot: Vector3 = b.global_basis.get_euler()  # items tumble and tilt (a crashed statue): all three
+		e[key] = [b.global_position, rot.y, "show" if b.is_visible_in_tree() else "none", rot]
 		if not _meta.has(key):
 			var model := str(b.get("tool_id")) if b.get("tool_id") != null else ("statue" if b.get("kind") == "statue" else "bag")
-			_meta[key] = {"t": "i", "model": model}
+			# The path finds the same item on every peer, to copy its real look (replay_view.gd).
+			_meta[key] = {"t": "i", "model": model, "path": str(_level.get_path_to(b))}
 	_ring.append({"t": _clock, "e": e})
 	while _ring.size() > ring_size():
 		_ring.pop_front()
@@ -301,20 +303,27 @@ static func cut(frames: Array, meta: Dictionary, m: Dictionary, radius := RADIUS
 		var p := PackedVector3Array()
 		var y := PackedByteArray()
 		var s := PackedByteArray()
+		var tilt := PackedByteArray()  # items only: pitch and roll bytes, in pairs
 		var last: Array = _first_seen(picked, key)
 		for f: Dictionary in picked:
-			var row: Array = f.e.get(key, [last[0], last[1], "none"])
+			var row: Array = f.e.get(key, [last[0], last[1], "none"] + ([last[3]] if last.size() > 3 else []))
 			if f.e.has(key):
 				last = row
 			p.append(row[0])
 			y.append(yaw_byte(float(row[1])))
+			if row.size() > 3:
+				tilt.append(yaw_byte((row[3] as Vector3).x))
+				tilt.append(yaw_byte((row[3] as Vector3).z))
 			var pose := str(row[2])
 			var idx := poses.find(pose)
 			if idx < 0:
 				poses.append(pose)
 				idx = poses.size() - 1
 			s.append(idx)
-		ents.append({"m": meta.get(key, {"t": "i", "model": "bag"}), "p": p, "y": y, "s": s})
+		var ent := {"m": meta.get(key, {"t": "i", "model": "bag"}), "p": p, "y": y, "s": s}
+		if tilt.size() == 2 * p.size():
+			ent["r"] = tilt
+		ents.append(ent)
 	return {"kind": str(m.get("kind", "")), "caption": str(m.get("caption", "")), "score": float(m.get("score", 0.0)),
 		"rate": RATE, "event": event, "focus": focus, "poses": poses, "ents": ents}
 
@@ -352,8 +361,13 @@ static func sample_at(ent: Dictionary, f: float) -> Dictionary:
 	var i := mini(int(fc), n - 1)
 	var j := mini(i + 1, n - 1)
 	var k := fc - i
-	return {"pos": p[i].lerp(p[j], k), "yaw": lerp_angle(byte_yaw(ent.y[i]), byte_yaw(ent.y[j]), k),
+	var out := {"pos": p[i].lerp(p[j], k), "yaw": lerp_angle(byte_yaw(ent.y[i]), byte_yaw(ent.y[j]), k),
 		"pose": int(ent.s[j if k >= 0.5 else i])}
+	if ent.has("r"):  # an item's pitch and roll
+		var r: PackedByteArray = ent.r
+		out["pitch"] = lerp_angle(byte_yaw(r[2 * i]), byte_yaw(r[2 * j]), k)
+		out["roll"] = lerp_angle(byte_yaw(r[2 * i + 1]), byte_yaw(r[2 * j + 1]), k)
+	return out
 
 
 ## Playback speed (clip frames a second) at frame `f`: real time leading in,

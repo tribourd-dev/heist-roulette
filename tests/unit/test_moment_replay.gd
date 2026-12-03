@@ -188,3 +188,44 @@ func test_the_camera_films_from_the_front_where_there_is_room() -> void:
 	rooms[4] = 1.0  # a wall there
 	var pick := ReplayView.pick_angle(rooms, PI, 5.5)
 	assert_true(pick in [3, 5], "the nearest clear angle (%d)" % pick)
+
+
+func test_items_keep_their_tilt() -> void:
+	var frames: Array = []
+	for i in 20:
+		frames.append({"t": i / MomentReplay.RATE, "e": {
+			"p1": [Vector3.ZERO, 0.0, "idle"],
+			"i3": [Vector3(1, 0, 0), 0.5, "show", Vector3(0.0, 0.5, 0.42 * i / 19.0)],  # a statue toppling
+		}})
+	var clip := MomentReplay.cut(frames, {"p1": {"t": "p", "id": 1}, "i3": {"t": "i", "model": "statue", "path": "Level/FounderStatue"}},
+		{"kind": "statue_crashed", "t": 1.0, "focus": "p1"})
+	var item: Dictionary = clip.ents.filter(func(e: Dictionary) -> bool: return e.m.t == "i")[0]
+	assert_true(item.has("r"), "pitch and roll travel for items")
+	assert_eq(item.m.path, "Level/FounderStatue", "and where to find the real thing")
+	var end := MomentReplay.sample_at(item, float(item.p.size() - 1))
+	assert_almost_eq(float(end.roll), 0.42, TAU / 256.0, "toppled at the end")
+	var body: Dictionary = clip.ents.filter(func(e: Dictionary) -> bool: return e.m.get("t", "") != "i")[0]
+	assert_false(MomentReplay.sample_at(body, 0.0).has("roll"), "bodies don't tilt")
+
+
+func test_an_item_stand_in_copies_the_real_meshes() -> void:
+	var src := Node3D.new()
+	add_child_autofree(src)
+	src.position = Vector3(5, 0, 5)
+	var vis := Node3D.new()
+	vis.position.y = -0.5
+	src.add_child(vis)
+	var mi := MeshInstance3D.new()
+	mi.mesh = SphereMesh.new()
+	mi.position = Vector3(0, 1, 0)
+	vis.add_child(mi)
+	var hidden := MeshInstance3D.new()
+	hidden.mesh = BoxMesh.new()
+	hidden.visible = false
+	src.add_child(hidden)
+	var copy := ReplayView.copy_look(src)
+	autofree(copy)
+	assert_eq(copy.get_child_count(), 1, "visible meshes only")
+	var c := copy.get_child(0) as MeshInstance3D
+	assert_eq(c.mesh, mi.mesh, "the same mesh and look")
+	assert_almost_eq(c.position, Vector3(0, 0.5, 0), Vector3.ONE * 0.001, "placed as on the item, not where the item is")

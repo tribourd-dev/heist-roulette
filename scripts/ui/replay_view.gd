@@ -264,12 +264,22 @@ func _build() -> void:
 				node = npc
 				_stage.add_child(node)
 			_:
-				node = _item(str(m.get("model", "bag")))
+				node = _item(m)
 				_stage.add_child(node)
 		_ents.append({"node": node, "toon": toon, "ent": ent, "kind": str(m.get("t", "i")), "poses": poses})
 
 
-func _item(model: String) -> Node3D:
+## An item's stand-in: a copy of the real item's meshes (the same item on this
+## peer, by its path), or a model by kind when it's gone.
+func _item(m: Dictionary) -> Node3D:
+	var heist := get_tree().get_first_node_in_group("heist")
+	var src := heist.get_node_or_null(NodePath(str(m.get("path", "")))) as Node3D if heist != null and m.has("path") else null
+	if src != null:
+		var copy := copy_look(src)
+		if copy.get_child_count() > 0:
+			return copy
+		copy.free()
+	var model := str(m.get("model", "bag"))
 	if model == "statue":
 		var s := Node3D.new()
 		var cap := CapsuleMesh.new()
@@ -296,6 +306,25 @@ func _item(model: String) -> Node3D:
 	return box
 
 
+## A node holding copies of `src`'s visible meshes, placed as they sit on it
+## (its own transform left out: the replay places the copy).
+static func copy_look(src: Node3D) -> Node3D:
+	var root := Node3D.new()
+	var inv := src.global_transform.affine_inverse() if src.is_inside_tree() else Transform3D.IDENTITY
+	for v in src.find_children("*", "MeshInstance3D", true, false):
+		var mi := v as MeshInstance3D
+		if mi.mesh == null or not mi.visible:
+			continue
+		var c := MeshInstance3D.new()
+		c.mesh = mi.mesh
+		c.material_override = mi.material_override
+		for i in mi.get_surface_override_material_count():
+			c.set_surface_override_material(i, mi.get_surface_override_material(i))
+		c.transform = inv * mi.global_transform if src.is_inside_tree() else mi.transform
+		root.add_child(c)
+	return root
+
+
 ## Places every stand-in at frame `f` and moves the camera.
 func _pose_all(f: float, delta: float) -> void:
 	for e: Dictionary in _ents:
@@ -303,7 +332,7 @@ func _pose_all(f: float, delta: float) -> void:
 		var node: Node3D = e.node
 		var pose: String = e.poses[s.pose] if s.pose < e.poses.size() else "none"
 		node.position = s.pos
-		node.rotation.y = s.yaw
+		node.rotation = Vector3(s.get("pitch", 0.0), s.yaw, s.get("roll", 0.0))
 		if e.toon != null:
 			if e.kind == "n":
 				(e.toon as ToonNpc).set_pose("" if pose in ["idle", "walk", "run"] else pose)
