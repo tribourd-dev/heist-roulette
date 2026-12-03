@@ -62,29 +62,32 @@ Memory: Grand Bank 255 MB static (bean 225), video 441 MB (430); bank 201 MB (19
 - **Not measured:** 4 players windowed, the Steam Deck, a headless host (unchanged: no bodies are built headless).
 
 ## Grand Bank: headroom before stage 4 (2026-12-02, #405)
-Measured on main plus the owner's Codex work (#401), since that's where main is heading. Same machine (Ryzen 7 3700X, RTX 2060, Forward+), windowed 1600 × 900, vsync on, seed 0, `--start-heist`, 15 guards, 14 cameras and 15 civilians.
+Measured on main after the owner's Codex work (#404) and the ride (#403). Same machine (Ryzen 7 3700X, RTX 2060, Forward+), windowed 1600 × 900, vsync on, seed 0, `--start-heist`, 15 guards, 14 cameras and 15 civilians.
 - **Method:** one process visits 26 fixed free-camera viewpoints in turn (a local-only probe, never committed: 1.5 s at each, then the median draw calls over 30 frames, plus a screenshot). It starts 7 s after the heist does, so the NPCs stand in the same places on every run.
 - **Viewpoints:** stage 3's 16, plus the Codex work's 10: the hall floor, the machines' rooms, the fronts and the roofs.
 - **Repeatability:** two runs of the same build agree within 1–2 draw calls at every viewpoint.
 - **Finding the costs:** the probe pauses the game and hides each group of visuals in turn (or switches off its shadow) to see what it costs.
-| Measure | Before | After | Target | Limit |
-| Draw calls, worst viewpoint | **1,021** (bridge looking down); hall floor 1,005–1,039 | **694** (hall floor) | ≤ 850 | 1,100 |
-| Street / street2 / corner / yard / lane west | 866 / 846 / 753 / 738 / 639 | 652 / 637 / 560 / 533 / 427 | | |
-| Hall / bridge down / bridge north / trading floor / teller 02 | 926 / 1,021 / 705 / 843 / 741 | 654 / 630 / 479 / 594 / 483 | | |
-| East terrace / roofscape / plank / roof west / east lane | 655 / 572 / 469 / 343 / 582 | 411 / 437 / 357 / 244 / 379 | | |
-| Archives / archives NE / rotunda / Staff Court | 490 / 466 / 255 / 253 | 413 / 420 / 251 / 168 | | |
-| Counting room / mail room / Tube Exchange / fronts E / fronts W / roof east | 84 / 285 / 273 / 236 / 286 / 111 | 77 / 146 / 147 / 160 / 182 / 73 | | |
-| Draw calls, seed 1 (mirrored), worst | not measured | 680 (hall floor) | | |
-| Nodes, windowed | **4,473** | **3,429** (seed 1: 3,430) | ≤ 3,900 | 4,500 |
-| Shadow merge at each build | — | 64–71 ms (140 batches into 11 meshes), with tests running on the machine | | |
-| Memory, windowed | static ~210 MB; video ~423 MB (the pack's figures) | static 213 MB; video 430 MB | | 400 MB static |
+
+| Measure | Before (main) | After | Target | Limit |
+|---|---|---|---|---|
+| Draw calls, worst viewpoint | **1,021** (bridge looking down); hall floor 994 (1,005–1,039 before the ride) | **675** (hall floor) | ≤ 850 | 1,100 |
+| Street / street2 / corner / yard / lane west | 862 / 848 / 741 / 734 / 639 | 637 / 628 / 539 / 518 / 415 | | |
+| Hall / bridge down / bridge north / trading floor / teller 02 | 926 / 1,021 / 708 / 843 / 741 | 641 / 615 / 468 / 582 / 472 | | |
+| East terrace / roofscape / plank / roof west / east lane | 649 / 571 / 466 / 343 / 582 | 398 / 436 / 358 / 242 / 362 | | |
+| Archives / archives NE / rotunda / Staff Court | 490 / 477 / 248 / 265 | 413 / 431 / 244 / 167 | | |
+| Counting room / mail room / Tube Exchange / fronts E / fronts W / roof east | 84 / 285 / 273 / 236 / 279 / 111 | 77 / 134 / 135 / 156 / 169 / 73 | | |
+| Draw calls, seed 1 (mirrored), worst | not measured | 680 (hall floor; measured before the rebase and the review fixes) | | |
+| Nodes, windowed | **4,523** | **3,479** | ≤ 3,900 | 4,500 |
+| Shadow merge at each build | — | 49–71 ms (140 batches and 7 stair rails into 11 meshes) | | |
+| Memory, windowed | static 220 MB, video 430 MB | static 217 MB, video 431 MB | | 400 MB static |
+
 **Where the draw calls went (before):**
 - **The sun's shadows were half of every frame.** Switching them off saved 409 draw calls at the street, 515 at the hall floor and 695 at the bridge.
 - Each outdoor batch (one per district, storey and material, so `GBDistricts` can hide it) is drawn once more into each shadow cascade it touches. The ashlar batches alone were 110–150 shadow draw calls, the terrazzo 32–62, the steel 27–37.
 - After that come the visible passes of the same batches, the NPC bodies (10–36), and the security cameras' heads (3–9 each).
 **What changed:**
-- **`GBShadows`.** After batching, every mesh that casts the sun's shadow is copied into a shadow-only mesh, one per 24 m of plan and cull mode (11 meshes), and stops casting its own shadow. The copy has the same triangles, the same normals (the shadow's normal bias uses them) and the same cull mode, so the shadows are the same.
-  - The screenshots are pixel-identical at all 26 viewpoints; the only differences are NPCs that moved.
+- **`GBShadows`.** After batching, every batch that casts the sun's shadow (and the fixed stair rails, which opt in with the meta `shadow_merge`) is copied into a shadow-only mesh, one per 24 m of plan and cull mode (11 meshes), and stops casting its own shadow. The copy has the same triangles, the same normals (the shadow's normal bias uses them) and the same cull mode, so the shadows are the same.
+  - The screenshots are pixel-identical at all 26 viewpoints (at most 0.1 % of pixels differ, all on NPCs that moved).
   - A shadow mesh casts whatever district the camera is in. Before, a batch hidden with its district cast no shadow.
 - **`GBColliderFold`.** The shell's merged-collider bodies (`Shell*`, `ShellB*`, `ShellStairs`, `ShellLinks`, `ShellOutdoors`, `Silhouette`) held 1,055 `CollisionShape3D` nodes.
   - A `CollisionShape3D` only hands its shape and transform to its body. After the navmesh bake, each one's shape goes straight onto its body as a shape owner, and the holder node is freed. The bodies, shapes, transforms, layers and masks are the same, and so are the physics.
@@ -93,8 +96,17 @@ Measured on main plus the owner's Codex work (#401), since that's where main is 
 - Fewer cascades or a shorter shadow distance would cost the look from the street.
 - The NPC bodies (about 19 meshes each) are character art.
 - Merging the shell's boxes into trimeshes would change collision.
-**Headroom now:** 406 draw calls and 1,071 nodes under the limits, for stage 4's twelve set pieces.
-**Not measured:** frame time with vsync off, 4 players, the Steam Deck.
+
+**Headroom now:** 425 draw calls and 1,021 nodes under the limits, for stage 4's twelve set pieces.
+
+**For stage 4 on:** a shadow mesh never changes after the build, so only the batches and meshes marked `shadow_merge` join one. A set piece that hides, moves or breaks a mesh keeps its own shadow, so leave it unmarked. `Arch.wall_boxes` and `Level._ceiling_boxes` read holder nodes, so call them during the build: after the fold they warn on a folded body.
+
+**Not measured:**
+- frame time with vsync off;
+- 4 players;
+- the Steam Deck;
+- a guard's shadowed torch next to the street on its own. The shadow meshes cast into torches too, but a torch's range now holds a few shadow meshes where it used to hold every lit batch, so it shouldn't cost more.
+
 **Culling, checked while measuring:** rooms behind a closed door are **not** culled. `GBDistricts` works by district, and a door doesn't split one. Within a district, everything in the camera's view frustum is drawn. With this headroom it isn't needed yet (K32).
 ## Grand Bank: the owner's Codex machines, neighbour fronts and shell finishes (2026-12-02, #401)
 

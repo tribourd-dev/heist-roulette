@@ -1157,6 +1157,8 @@ static func wall_boxes(level: Level, base: float) -> Array[AABB]:
 	for body: StaticBody3D in level.find_children("*", "StaticBody3D", true, false):
 		if body.get_script() != null or body.has_meta("interact_id") or body.has_meta("no_paint") or str(body.name).begins_with("Breach"):  # i18n-ignore (node names)
 			continue
+		if body.has_meta("shapes_folded"):  # GBColliderFold: no holder nodes to read
+			push_warning("Arch.wall_boxes: %s's shapes were folded; call it during the build" % body.name)  # i18n-ignore (dev warning)
 		for c in body.get_children():
 			if not (c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D):
 				continue

@@ -14,12 +14,16 @@ extends RefCounted
 ## It runs after the navmesh bake (GrandBankLevel._bake_navigation); a re-parse
 ## (bake_whole_ms) reads shape owners too, so it bakes the same mesh. Build-time
 ## code that reads CollisionShape3D children (Arch.wall_boxes, Level._ceiling_boxes)
-## has run by then. Doors, gates and every other body keep their nodes.
+## has run by then, and warns if it ever runs on a folded body (meta FOLDED).
+## Doors, gates and every other body keep their nodes.
 
 ## The merged-collider bodies (direct children of the level's Nav) whose shapes
 ## are folded: GBShell's storeys ("Shell0", "ShellB1"), its stairs, GBLinks,
 ## GBOutdoors and GBSilhouette.
 const PREFIXES: Array[String] = ["Shell", "Silhouette"]  # i18n-ignore (node names)
+
+## Meta on a folded body: its shapes have no CollisionShape3D nodes any more.
+const FOLDED := "shapes_folded"
 
 ## How many holders the last fold freed (tests, the perf notes).
 static var last_folded := 0
@@ -51,6 +55,8 @@ static func fold_body(body: StaticBody3D) -> int:
 		body.remove_child(cs)  # removes the holder's own owner from the body
 		cs.free()
 		n += 1
+	if n > 0:
+		body.set_meta(FOLDED, true)  # build-time readers of holder nodes warn (Arch.wall_boxes)
 	return n
 
 

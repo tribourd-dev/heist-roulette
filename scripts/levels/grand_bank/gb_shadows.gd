@@ -26,17 +26,28 @@ const CELL := 24.0
 static var last_ms := 0.0
 static var last_merged := 0
 static var last_proxies := 0
+## What the last build merged, one entry per mesh: [its "vis" tags (or none), its triangles] (tests).
+static var last_sources: Array = []
 
 
-## Can `mi` (a direct child of the level) hand its sun shadow to a proxy? A
-## plain mesh with no script or children, casting shadows, opaque, every
-## surface's material cull back or cull disabled, no texture cut-outs. Pure.
+## Can `mi` (a direct child of the level) hand its sun shadow to a proxy? The
+## copy never changes, so only what never moves, hides or goes: the batcher's
+## own output (Arch.batch_static: "StaticBatch", tagged "vis"), or a mesh built
+## to stay that opts in with the meta "shadow_merge". A stage's set piece that
+## hides or moves a plain mesh is therefore never swept in. It must cast, be
+## opaque, plainly drawn (no visibility range or parent, layer 1), every
+## surface's material cull back or cull disabled. Pure.
 static func mergeable(mi: MeshInstance3D) -> bool:
+	var batch := String(mi.name).begins_with("StaticBatch") and mi.has_meta("vis")  # i18n-ignore (node names)
+	if not batch and not mi.has_meta("shadow_merge"):
+		return false
 	if mi.get_script() != null or mi.mesh == null or mi.get_child_count() > 0 or not mi.visible:
 		return false
 	if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON or mi.transparency > 0.0:
 		return false
-	if mi.has_meta("dress_hides") or mi.has_meta("no_batch") or mi.visibility_range_end > 0.0:
+	if mi.has_meta("dress_hides") or mi.visibility_range_end > 0.0 or mi.visibility_range_begin > 0.0:
+		return false
+	if not mi.visibility_parent.is_empty() or mi.layers != 1:
 		return false
 	if not (mi.mesh is ArrayMesh or mi.mesh is PrimitiveMesh):
 		return false
@@ -59,6 +70,7 @@ static func build(level: Node3D) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var groups := {}
 	var merged: Array[MeshInstance3D] = []
+	var sources: Array = []
 	for c in level.get_children():
 		var mi := c as MeshInstance3D
 		if mi == null or not mergeable(mi):
@@ -68,6 +80,7 @@ static func build(level: Node3D) -> Dictionary:
 		var identity := xf.is_equal_approx(Transform3D.IDENTITY)
 		var nb := xf.basis.inverse().transposed()
 		var flip := xf.basis.determinant() < 0.0
+		var mi_tris := 0
 		for s in mi.mesh.get_surface_count():
 			var m := mi.get_active_material(s) as BaseMaterial3D
 			var key := "%d|%d|%d" % [m.cull_mode, floori(c3.x / CELL), floori(c3.z / CELL)]
@@ -100,6 +113,7 @@ static func build(level: Node3D) -> Dictionary:
 				tri.resize(verts.size())
 				for k in verts.size():
 					tri[k] = k
+			mi_tris += tri.size() / 3
 			var base := gi.size()
 			gi.resize(base + tri.size())
 			if flip:
@@ -114,6 +128,7 @@ static func build(level: Node3D) -> Dictionary:
 			g.n = gn
 			g.i = gi
 		merged.append(mi)
+		sources.append([mi.get_meta("vis", PackedStringArray()), mi_tris])
 	var mats := {}
 	var made := 0
 	for key: String in groups:
@@ -143,4 +158,5 @@ static func build(level: Node3D) -> Dictionary:
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	last_merged = merged.size()
 	last_proxies = made
+	last_sources = sources
 	return {"merged": merged.size(), "proxies": made}

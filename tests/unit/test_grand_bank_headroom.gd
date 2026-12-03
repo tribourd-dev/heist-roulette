@@ -25,6 +25,7 @@ func _box_mesh(at: Vector3, size: Vector3, mat: Material, shadow := GeometryInst
 	mi.material_override = mat
 	mi.position = at
 	mi.cast_shadow = shadow
+	mi.set_meta("shadow_merge", true)  # built to stay: may join the proxies
 	return mi
 
 
@@ -45,7 +46,11 @@ func test_casters_hand_their_shadow_to_a_proxy_with_the_same_triangles() -> void
 	var see_through := _box_mesh(Vector3(5, 1, 1), Vector3(1, 1, 1), glass)
 	var indoor := _box_mesh(Vector3(6, 1, 1), Vector3(1, 1, 1), stone, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var sheet := _box_mesh(Vector3(7, 1, 1), Vector3(1, 1, 0.1), two_sided)
-	for m in [a, b, mirrored, see_through, indoor, sheet]:
+	var set_piece := _box_mesh(Vector3(8, 1, 1), Vector3(1, 1, 1), stone)
+	set_piece.remove_meta("shadow_merge")  # a plain mesh that may hide or move later
+	var far_only := _box_mesh(Vector3(9, 1, 1), Vector3(1, 1, 1), stone)
+	far_only.visibility_range_begin = 10.0
+	for m in [a, b, mirrored, see_through, indoor, sheet, set_piece, far_only]:
 		lvl.add_child(m)
 	var r := GBShadows.build(lvl)
 	assert_eq(r.merged, 4, "the opaque casters (the glass and the shadowless box stay as they are)")
@@ -53,6 +58,8 @@ func test_casters_hand_their_shadow_to_a_proxy_with_the_same_triangles() -> void
 	for m: MeshInstance3D in [a, b, mirrored, sheet]:
 		assert_eq(m.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s no longer casts its own" % m.name)
 	assert_eq(see_through.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "the glass keeps its own shadow")
+	assert_eq(set_piece.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "a mesh that didn't opt in keeps its own")
+	assert_eq(far_only.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "so does one with a visibility range")
 	var tris := 0
 	var verts := PackedVector3Array()
 	for p: MeshInstance3D in lvl.find_children("SunShadow*", "MeshInstance3D", false, false):
@@ -102,18 +109,22 @@ func test_a_mirrored_caster_keeps_its_winding() -> void:
 
 func test_the_level_s_outdoor_batches_cast_through_proxies() -> void:
 	var lvl := _build(0)
-	Arch.batch_static(lvl, GrandBankLevel.VIS_CELL, true, func(box: AABB) -> Array: return GBDistricts.batch_group(box, false))
-	var casting := 0
-	for c in lvl.get_children():
-		if c is MeshInstance3D and String(c.name).begins_with("StaticBatch") and (c as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
-			casting += 1
-	assert_gt(casting, 50, "the outdoor batches cast the sun's shadow")
-	var r := GBShadows.build(lvl)
-	assert_gte(r.merged, casting, "every one of them moves to a proxy")
-	assert_lt(r.proxies, 40, "a handful of proxies")
+	lvl._batch_visuals()  # the real path, headless: batching, finishes, indoor shadows off, the proxies
+	assert_gt(GBShadows.last_merged, 50, "the outdoor batches handed their shadows over")
+	assert_lt(GBShadows.last_proxies, 40, "to a handful of proxies")
+	var source_tris := 0
+	for src: Array in GBShadows.last_sources:
+		var tags: PackedStringArray = src[0]
+		if not tags.is_empty():
+			assert_true(GBDistricts.outdoor(tags), "only outdoor batches cast the sun (%s)" % ",".join(tags))
+		source_tris += int(src[1])
+	var proxy_tris := 0
+	for p: MeshInstance3D in lvl.find_children("SunShadow*", "MeshInstance3D", false, false):
+		proxy_tris += (p.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	assert_eq(proxy_tris, source_tris, "the proxies hold exactly the casters' triangles")
 	for c in lvl.get_children():
 		if c is MeshInstance3D and String(c.name).begins_with("StaticBatch"):
-			assert_eq((c as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s" % c.name)
+			assert_ne((c as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "%s casts through a proxy" % c.name)
 
 
 # --- GBColliderFold -----------------------------------------------------------------------
@@ -173,6 +184,7 @@ func test_the_level_s_shell_has_no_holders_and_the_same_navmesh() -> void:
 		for c in lvl._nav.get_children():
 			if GBColliderFold.foldable(c):
 				assert_eq(c.find_children("*", "CollisionShape3D", false, false).size(), 0, "%s: no holder nodes" % c.name)
+				assert_true(c.has_meta(GBColliderFold.FOLDED), "%s: marked, so a late reader of holders warns" % c.name)
 				for o in (c as StaticBody3D).get_shape_owners():
 					shapes += (c as StaticBody3D).shape_owner_get_shape_count(o)
 		assert_gt(GBColliderFold.last_folded, 900, "seed %d: the shell's shapes folded" % layout_seed)

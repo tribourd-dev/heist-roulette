@@ -641,6 +641,8 @@ static func clear_of_walls(spots: PackedVector3Array, boxes: Array[AABB]) -> Pac
 func _ceiling_boxes() -> Array[AABB]:
 	var out: Array[AABB] = []
 	for body: StaticBody3D in find_children("*", "StaticBody3D", true, false):
+		if body.has_meta("shapes_folded"):  # GBColliderFold: no holder nodes to read
+			push_warning("Level._ceiling_boxes: %s's shapes were folded; call it during the build" % body.name)  # i18n-ignore (dev warning)
 		for c in body.get_children():
 			if c is CollisionShape3D and ((c as CollisionShape3D).shape is BoxShape3D or (c as CollisionShape3D).shape is CylinderShape3D):
 				var t := Transform3D.IDENTITY
