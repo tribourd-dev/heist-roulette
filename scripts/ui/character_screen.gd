@@ -173,7 +173,7 @@ func _show() -> void:
 	kit.apply(shown, BELT)
 	if _masked:
 		var mask := Unlocks.get_def(Profile.data.get("equipped", {}).get("mask", ""))
-		kit.set_masked(true, mask.look if not mask.is_empty() else {"shape": "box", "color": Color.BLACK})
+		kit.set_masked(true, mask.look if not mask.is_empty() else ToonKit.DEFAULT_MASK)
 	if not kit.anim.is_playing():
 		kit.play("idle")
 

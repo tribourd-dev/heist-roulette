@@ -14,10 +14,16 @@ extends Node3D
 const SCENE_PATH := "res://assets/models/shared/char_toon_kit.glb"
 const SIDES := [["l", -1.0], ["r", 1.0]]
 const FACE_ONLY: Array[String] = ["glasses", "moustache"]
+## Meshes too small to cast a shadow worth drawing (each would be one more draw call).
+const NO_SHADOW: Array[String] = ["eye_", "pupil_", "lid_", "brow__", "mouth", "teeth__", "nose__", "buckle__",
+	"acc__glasses", "acc__moustache", "acc__badge"]
 ## Mask fit (#423): how much bigger than the head a locker mask is made, across
 ## (x) and front to back / top to bottom. A generated mask is a whole head, so it
 ## takes the head's place (the head is hidden under it) at about the head's size.
 const MASK_MARGIN := Vector3(1.04, 1.02, 1.02)
+## The mask of someone with none on record (a tutorial bot, an empty profile):
+## the locker's plain one (#423), or its black box shape without the model.
+const DEFAULT_MASK := {"model": "mask_plain", "shape": "box", "color": Color(0.1, 0.1, 0.1)}
 ## How far a mask may be stretched upward beyond its own shape for a tall head.
 const MASK_STRETCH_Y := 1.6
 ## How far a mask may be widened or deepened out of its own shape to match a head.
@@ -35,6 +41,8 @@ var _crew := Color.WHITE
 var _masked := false
 var _mask: MeshInstance3D
 var _mask_box := AABB()  # the mask model's bounds in its own space, before the fit
+var _teeth_bone := -1
+var _key_index := {}  # "mesh:key" -> blend shape index (-1: none)
 var _mask_whole := false  # a generated mask model: a whole head, so the head hides under it
 
 
@@ -293,7 +301,11 @@ func _setup(model: Node) -> void:
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	anim = model.find_children("*", "AnimationPlayer", true, false)[0]
 	for mi: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
-		_meshes[String(mi.name).trim_prefix("m_")] = mi  # the GLB prefixes meshes: bones own the plain names
+		var mesh_id := String(mi.name).trim_prefix("m_")
+		_meshes[mesh_id] = mi  # the GLB prefixes meshes: bones own the plain names
+		for small: String in NO_SHADOW:
+			if mesh_id.begins_with(small):  # a face part's shadow is lost in the head's (#423: draw calls)
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
 			var mname := src.resource_name
@@ -386,6 +398,18 @@ static func mask_fit(head_r: Vector3, box: AABB, taper := 0.0) -> Transform3D:
 	return Transform3D(Basis.from_scale(k), pos)
 
 
+## The character's highest point standing at rest (m above its feet): the head or
+## hat, or the mask's top while masked. Name labels go above it.
+func top() -> float:
+	if resolved.is_empty():
+		return 1.75
+	var d: Dictionary = resolved.derived
+	var t: float = d.top
+	if _masked and _mask != null and _mask_box.size != Vector3.ZERO:
+		t = maxf(t, d.head_y + (mask_fit(d.head_r, _mask_box, d.taper) * _mask_box).end.y)
+	return t
+
+
 ## Puts the mask node on the head by mask_fit(), undoing socket_mask's own scale and offset.
 func _fit_mask() -> void:
 	if _mask == null or resolved.is_empty() or _mask_box.size == Vector3.ZERO:
@@ -414,7 +438,11 @@ func set_key(mname: String, key: String, value: float) -> void:
 	var mi: MeshInstance3D = _meshes.get(mname)
 	if mi == null:
 		return
-	var i := mi.find_blend_shape_by_name(key)
+	var id := mname + ":" + key
+	var i: int = _key_index.get(id, -2)
+	if i == -2:  # looked up once per mesh and key: the faces set them every frame
+		i = mi.find_blend_shape_by_name(key)
+		_key_index[id] = i
 	if i >= 0:
 		mi.set_blend_shape_value(i, value)
 
@@ -462,7 +490,8 @@ func look_at_point(world: Vector3, offset_l := Vector2.ZERO, offset_r := Vector2
 
 
 func _process(_delta: float) -> void:
-	_update_teeth()
+	if is_visible_in_tree():
+		_update_teeth()
 
 
 ## The one derived channel: upper teeth hang from a fixed root and show as far as the
@@ -473,4 +502,6 @@ func _update_teeth() -> void:
 	var d: Dictionary = resolved.derived
 	var open: float = d.teeth_rest_open + ToonKitSpec.DATA.base.mouth_open * get_key("mouth", "mouth_open")
 	var sy := maxf(float(d.teeth_always), clampf(open / maxf(d.teeth_h, 0.001), 0.0, 1.0))
-	skeleton.set_bone_pose_scale(skeleton.find_bone("teeth"), Vector3(1, sy, 1))
+	if _teeth_bone < 0:
+		_teeth_bone = skeleton.find_bone("teeth")
+	skeleton.set_bone_pose_scale(_teeth_bone, Vector3(1, sy, 1))

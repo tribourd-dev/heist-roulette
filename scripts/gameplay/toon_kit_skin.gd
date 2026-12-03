@@ -41,6 +41,17 @@ const FACES := {
 }
 const TALKING: Array[String] = ["talk", "phone"]
 const EYES_SHUT: Array[String] = ["ko", "dragged"]
+## Faces aren't readable past this (m from the camera): blinks, expressions and
+## the gaze stop there and the face keeps its last state (#423, frame cost).
+const FACE_RANGE := 14.0
+## An old shape is drawn only beyond this far (m) from the camera: never.
+const HIDDEN_FROM := 100000.0
+## How often (frames) the outfit, belt and mask are compared with the ToonBody's.
+const LOOK_EVERY := 10
+## Within NEAR (m) of the camera the pose is copied every frame, within FAR every
+## 2nd frame, beyond it every 3rd (#423, frame cost in the Grand Bank's crowd).
+const NEAR := 10.0
+const FAR := 20.0
 
 ## On unless Network saw `--bean-bodies`. A static, so the body scripts stay
 ## loadable without the autoloads (tools/toon_contact_sheet.gd).
@@ -60,6 +71,12 @@ var _blink_in := 2.0
 var _blink_left := 0.0
 var _hide_in := 0
 var _given := 0
+var _look_in := 0
+var _frame := 0
+var _stagger := 0
+var _skip_dt := 0.0
+var _face_bones := {}  # "lid_up_l", "brow_r", "pupil_l"... -> bone index
+var _mitt_meshes: Array[String] = []  # the shown mitts' mesh names (kit.mesh() keys)
 
 
 ## Dresses a built `b` in the kit. `pick_seed` picks the same character on every peer;
@@ -76,6 +93,7 @@ static func attach(b: ToonBody, pick_seed: int, extras := {}) -> ToonKitSkin:
 	s.kit = k
 	s._app = appearance_for(pick_seed, extras)
 	s._phase = float(pick_seed % 628) * 0.01
+	s._stagger = absi(pick_seed) % 6
 	s.add_child(k)
 	b.add_child(s)
 	return s
@@ -124,6 +142,9 @@ func _ready() -> void:
 		_bone[p] = sk.find_bone(PARTS[p])
 		_rest[p] = sk.get_bone_rest(_bone[p]).origin
 		_home[p] = home[p].pos
+	for sd: String in ["l", "r"]:
+		for b: String in ["lid_up_", "lid_low_", "brow_", "eye_", "pupil_"]:
+			_face_bones[b + sd] = sk.find_bone(b + sd)
 	var torch := body.part("mitt_r").get_node_or_null("Torch") as Node3D  # i18n-ignore (node name)
 	if torch != null:
 		torch.reparent(kit.socket("socket_tool_r"), false)
@@ -143,11 +164,16 @@ func set_appearance(app) -> void:
 
 
 ## The old shapes stop drawing (ToonBody still toggles their `visible`).
+## Not by their render layers: changing those on meshes a light already lights
+## leaves the renderer's light pairing broken at exit (Godot 4.7.2, "indexing did
+## not unpair geometries from light"); a draw range that starts past any camera
+## culls them the same way.
 func _hide_old() -> void:
 	for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		if is_ancestor_of(mi) or String(mi.name) in KEPT:
 			continue
-		mi.layers = 0
+		mi.visibility_range_begin = HIDDEN_FROM
+		mi.visibility_range_end = 0.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -164,19 +190,40 @@ func _sync_look() -> void:
 	_app.colors.gloves = "#" + body.body_color().lightened(0.55).to_html(false)
 	kit.apply(_app, body.belt_color())
 	if masked:
-		kit.set_masked(true, mask_look if not mask_look.is_empty() else {"shape": "box", "color": Color.BLACK})
+		kit.set_masked(true, mask_look if not mask_look.is_empty() else ToonKit.DEFAULT_MASK)
 	_hide_in = 2  # a new mask model was just built under the old head
+	_mitt_meshes.clear()
+	for mname: String in kit.resolved.visible:
+		if mname.begins_with("mitt__"):
+			_mitt_meshes.append(mname)
 
 
 func _process(delta: float) -> void:
 	if body == null or not body.built:
 		return
 	_t += delta
-	_sync_look()
+	# Hidden (out of sight in the Grand Bank's districts, or no pose): nothing to draw.
+	if not body.is_visible_in_tree():
+		return
+	_look_in -= 1
+	if _look_in <= 0:
+		_look_in = LOOK_EVERY
+		_sync_look()
 	_hide_in -= 1
 	if _hide_in <= 0:
 		_hide_in = 30
 		_hide_old()
+	# Further away, the pose is copied every 2nd or 3rd frame (each copy re-skins
+	# every part of the body), staggered per body so the cost spreads out.
+	_skip_dt += delta
+	var cam := get_viewport().get_camera_3d()
+	var d2 := cam.global_position.distance_squared_to(kit.global_position) if cam != null else 0.0
+	var every := 1 if d2 < NEAR * NEAR else (2 if d2 < FAR * FAR else 3)
+	_frame += 1
+	if (_frame + _stagger) % every != 0:
+		return
+	var dt := _skip_dt
+	_skip_dt = 0.0
 	var sk := kit.skeleton
 	for p: String in PARTS:
 		var node := body.part(p)
@@ -184,10 +231,11 @@ func _process(delta: float) -> void:
 		sk.set_bone_pose_position(i, _rest[p] + node.position - _home[p])
 		sk.set_bone_pose_rotation(i, Quaternion.from_euler(node.rotation))
 		sk.set_bone_pose_scale(i, node.scale)
-	_step_face(delta)
+	if d2 < FACE_RANGE * FACE_RANGE:
+		_step_face(dt, cam)
 
 
-func _step_face(delta: float) -> void:
+func _step_face(delta: float, cam: Camera3D) -> void:
 	var pose := body.current_pose()
 	var want := FACE_ZERO.duplicate()
 	want.merge(FACES.get(pose, {}), true)
@@ -212,25 +260,23 @@ func _step_face(delta: float) -> void:
 	var bl := deg_to_rad(b.lid_blink)
 	for sd: String in ["l", "r"]:
 		var up := -minf(bl, bl * _face.blink + deg_to_rad(b.lid_squint) * _face.squint)
-		sk.set_bone_pose_rotation(sk.find_bone("lid_up_" + sd), Quaternion.from_euler(Vector3(up, 0, 0)))
-		sk.set_bone_pose_rotation(sk.find_bone("lid_low_" + sd), Quaternion.from_euler(Vector3(deg_to_rad(b.lid_low_squint) * _face.squint, 0, 0)))
-		var brow := sk.find_bone("brow_" + sd)
+		sk.set_bone_pose_rotation(_face_bones["lid_up_" + sd], Quaternion.from_euler(Vector3(up, 0, 0)))
+		sk.set_bone_pose_rotation(_face_bones["lid_low_" + sd], Quaternion.from_euler(Vector3(deg_to_rad(b.lid_low_squint) * _face.squint, 0, 0)))
+		var brow: int = _face_bones["brow_" + sd]
 		sk.set_bone_pose_position(brow, sk.get_bone_rest(brow).origin + Vector3(0, _face.brow, 0))
-		sk.set_bone_pose_scale(sk.find_bone("eye_" + sd), Vector3.ONE * _face.pop)
-		for mname: String in kit.resolved.visible:
-			if mname.begins_with("mitt__") and mname.ends_with("_" + sd):
-				kit.set_key(mname, "mitt_grip", _face.grip)
-				kit.set_key(mname, "mitt_open", _face.spread)
+		sk.set_bone_pose_scale(_face_bones["eye_" + sd], Vector3.ONE * _face.pop)
+	for mname: String in _mitt_meshes:
+		kit.set_key(mname, "mitt_grip", _face.grip)
+		kit.set_key(mname, "mitt_open", _face.spread)
 	# Eyes: on whoever is watching when they are close, else a slow look around
 	# (a guard on his round looks further to each side).
 	if pose in EYES_SHUT:
 		return
-	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	var head := sk.global_transform * sk.get_bone_global_pose(_bone["head"]).origin
 	if cam != null and cam.global_position.distance_to(head) < 7.0:
 		kit.look_at_point(cam.global_position)
 	else:
 		var sweep := deg_to_rad(minf(28.0 if pose == "torch" else 12.0, b.gaze_yaw))
 		var q := Quaternion.from_euler(Vector3(0, sin(_t * 0.8 + _phase) * sweep, 0))
-		sk.set_bone_pose_rotation(sk.find_bone("pupil_l"), q)
-		sk.set_bone_pose_rotation(sk.find_bone("pupil_r"), q)
+		sk.set_bone_pose_rotation(_face_bones["pupil_l"], q)
+		sk.set_bone_pose_rotation(_face_bones["pupil_r"], q)
