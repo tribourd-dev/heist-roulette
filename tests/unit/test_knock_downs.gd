@@ -219,3 +219,15 @@ func test_a_tumbling_customer_hit_hard_is_knocked_down() -> void:
 	c.tumble(2.0)  # the bonk's own tumble
 	assert_true(_kd().object_hit(c, 8.0, 6.0, 1, Vector3(-2, 1, -5)), "the tumble becomes a knock-down")
 	assert_true(_kd().is_down(c))
+
+
+func test_a_guard_knocked_flat_lets_go_of_whoever_he_held() -> void:
+	_setup()
+	var g := _guard()
+	var catch: GuardCatch = heist.get_guard_catch()
+	me.global_position = g.global_position + Vector3(0, 0, 0.8)
+	heist.raise_alarm("test")
+	assert_true(heist.guard_grab(me.name.to_int(), g), "he grabbed me")
+	assert_true(_kd().knock_down(g, Vector3(2, 1, 0), KnockDowns.BLAST, 0, g.global_position + Vector3(-3, 0, 0)))
+	assert_eq(catch.holding(str(g.name)), 0, "knocked flat: he lets go")
+	assert_false(heist.is_nabbed(me.name.to_int()))

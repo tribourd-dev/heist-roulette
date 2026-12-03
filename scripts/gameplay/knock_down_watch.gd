@@ -96,7 +96,12 @@ func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from 
 	if KnockDowns.immune(float(_up_at.get(character, -INF)), now) or not KnockDowns.can_fall(_state_of(character)):
 		return false
 	var limp: LimpBodies = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
-	if limp == null or limp.go_limp(character, push, seconds) == null:
+	if limp == null:
+		return false
+	var catch = heist.get_guard_catch() if heist.has_method("get_guard_catch") else null
+	if catch != null and character.has_method("holding") and character.holding() != 0:
+		catch.bonk(character, by if by != character.holding() else 0)  # a guard knocked flat lets go (a rescue)
+	if limp.go_limp(character, push, seconds) == null:
 		return false
 	_down[character] = true
 	var at: Vector3 = character.global_position
