@@ -442,7 +442,7 @@ func set_held(by: int) -> void:
 ## Host: tied up (true) or untied (false).
 func set_tied(tied: bool) -> void:
 	if tied and is_limp() and heist != null and heist.get_limp_bodies() != null:
-		heist.get_limp_bodies().wake(self)  # tied where the body lay (#409)
+		heist.get_limp_bodies().wake(self, false)  # tied right where the body lay (#409)
 	if tied:
 		cstate = CState.TIED
 		witness = 0.0

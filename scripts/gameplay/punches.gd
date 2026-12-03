@@ -239,6 +239,7 @@ func _land(peer: int, aim: Vector3) -> void:
 		"limp":
 			r = {"result": "shove", "seconds": 0.0}  # a limp body goes flying; nobody's more out (#409)
 			heist.get_limp_bodies().punch(t.node, aim)
+			heist.make_noise(t.node.global_position, CREW_NOISE)  # a thump guards come to look at
 		_:
 			r = resolve("civilian", false, false, 0, false)
 			_hit_npc(peer, t, r, aim)

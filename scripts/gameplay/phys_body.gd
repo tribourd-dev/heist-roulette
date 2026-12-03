@@ -27,7 +27,7 @@ const REST_SPEED := 0.3
 const REST_TIME := 0.5
 ## At rest this long (s), it freezes until something pushes it.
 const FREEZE_AFTER := 2.0
-## Below this height it fell out of the world (Milestone 4 puts it back).
+## Below this height it fell out of the world: it goes back where it last lay (or home).
 const FLOOR_Y_MIN := -12.5
 ## A contact that changes its speed by more than this (m/s) is an impact.
 const IMPACT_SPEED := 1.5
@@ -68,6 +68,7 @@ var _last_vel := Vector3.ZERO  # host
 var _impact_cool := 0.0  # host
 var _skip_impact := false  # host: the velocity change next tick is our own push
 var _interp := NetInterp.new()  # clients
+var _last_rest := Vector3.INF  # host: the last place it lay at rest (the bounds return)
 
 
 func _init() -> void:
@@ -195,6 +196,15 @@ func _physics_process(delta: float) -> void:
 		_publish()
 		return
 	_impact_cool = maxf(0.0, _impact_cool - delta)
+	if global_position.y < FLOOR_Y_MIN:
+		# Out of the world (through a floor, off the map): back where it last lay.
+		freeze = false
+		global_position = _last_rest if _last_rest != Vector3.INF else home
+		linear_velocity = Vector3.ZERO
+		angular_velocity = Vector3.ZERO
+		_still_t = 0.0
+		_publish()
+		return
 	var v := linear_velocity
 	if not freeze:
 		var dv := (v - _last_vel).length()
@@ -213,6 +223,8 @@ func _physics_process(delta: float) -> void:
 			_still_t += delta
 		else:
 			_still_t = 0.0
+		if _still_t >= REST_TIME:
+			_last_rest = global_position
 		if is_asleep_after(_still_t):
 			freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 			freeze = true

@@ -32,12 +32,16 @@ const PLAYER_R := 0.4
 ## Slower than this (m/s) a player doesn't shove anything.
 const SHOVE_MIN := 0.5
 ## Faster than this (m/s) it's a teleport, not a walk.
-const SHOVE_MAX := 12.0
+const SHOVE_MAX := 15.0
 ## Going limp: the sack tips over at this spin (rad/s), the way it's pushed (or backwards).
 const TOPPLE_SPIN := 3.0
 ## A punch on a body: this fast along the swing, and this much up (m/s).
 const PUNCH_SPEED := 4.5
 const PUNCH_LIFT := 2.0
+## A body landing faster than this (m/s) thuds: a noise of that many metres, clamped.
+const THUD_SPEED := 3.0
+const THUD_MIN := 2.0
+const THUD_MAX := 6.0
 ## How far (flat) the navmesh may be from where a body lies, to wake there.
 const WAKE_REACH := 6.0
 
@@ -84,6 +88,8 @@ func _dev_limp() -> void:
 
 ## --log: every peer prints where each body is once a second (the two-machine check).
 func _process(delta: float) -> void:
+	if multiplayer.is_server() and heist != null:
+		_shoves(delta)
 	if not Network.dev_log_positions or _bodies.is_empty():
 		return
 	_log_t += delta
@@ -164,14 +170,16 @@ func go_limp(character: Node3D, push := Vector3.ZERO, seconds := -1.0) -> LimpBo
 	return b
 
 
-## Host: `character` gets up now, on the navmesh nearest where its body lies.
-## Returns where (its own position if it wasn't limp).
-func wake(character: Node3D) -> Vector3:
+## Host: `character` gets up now, on the navmesh nearest where its body lies
+## (`snap` false: right where it lies, e.g. being tied). Returns where (its own
+## position if it wasn't limp).
+func wake(character: Node3D, snap := true) -> Vector3:
 	var b := body_for(character)
 	if b == null:
 		_info.erase(character)
 		return character.global_position if character != null and is_instance_valid(character) else Vector3.ZERO
-	var point := wake_point(heist.level if heist != null else null, b.rest_point())
+	var rest := b.rest_point()
+	var point := wake_point(heist.level if heist != null else null, rest) if snap else rest
 	_info.erase(character)
 	_despawn.rpc(str(b.name))
 	if character.has_method("wake_at"):
@@ -240,9 +248,15 @@ static func wake_point(level: Node3D, rest: Vector3) -> Vector3:
 	if not NavigationServer3D.map_get_closest_point_owner(map, rest).is_valid():
 		return rest  # regions without a mesh (tests): nothing to snap to
 	var p := NavigationServer3D.map_get_closest_point(map, rest)
-	if Storey.near(p, rest, WAKE_REACH):
-		return p
-	return rest
+	if not Storey.near(p, rest, WAKE_REACH):
+		return rest
+	# Only where they could have crawled to: no wall (layer 1) in between, so a
+	# body in a nook never gets up in the next room.
+	var up := Vector3.UP * 0.5
+	var q := PhysicsRayQueryParameters3D.create(rest + up, p + up, 1)
+	if not level.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		return rest
+	return p
 
 
 ## Host: everything back to standing (Play again), on every peer. Characters
@@ -278,8 +292,11 @@ func _physics_process(delta: float) -> void:
 	for c in _bodies.keys():
 		var b := body_for(c)
 		if b == null or not is_instance_valid(c):
+			var ghost = _bodies[c]
 			_bodies.erase(c)
 			_info.erase(c)
+			if is_instance_valid(ghost) and multiplayer.is_server():
+				_despawn.rpc(str(ghost.name))  # its character is gone: no body left lying about
 			continue
 		var info: Dictionary = _info.get(c, {})
 		if info.is_empty():
@@ -288,14 +305,23 @@ func _physics_process(delta: float) -> void:
 			wake(c)  # tied (or grabbed): back to the tied pose, dragged as today
 			continue
 		_step_body(c, b, info, delta)
-	if heist.has_method("get_players") and not _bodies.is_empty():
-		for p: Node3D in heist.get_players():
-			var last: Vector3 = _last_player_pos.get(p, p.global_position)
-			_last_player_pos[p] = p.global_position
-			if delta > 0.0:
-				shove_from(p, (p.global_position - last) / delta)
-	elif not _last_player_pos.is_empty():
+
+
+## Host, every frame (remote players move on the host at render rate, not per
+## physics tick): shove what each player walks into, at their real speed.
+func _shoves(delta: float) -> void:
+	if _bodies.is_empty() or not heist.has_method("get_players") or delta <= 0.0:
 		_last_player_pos.clear()
+		return
+	for p: Node3D in heist.get_players():
+		var last: Array = _last_player_pos.get(p, [p.global_position, 0.0])
+		var moved: Vector3 = p.global_position - (last[0] as Vector3)
+		var dt: float = float(last[1]) + delta
+		if moved.length_squared() < 0.000001 and dt < 0.25:
+			_last_player_pos[p] = [last[0], dt]  # no new position yet: keep timing
+			continue
+		_last_player_pos[p] = [p.global_position, 0.0]
+		shove_from(p, moved / dt)
 
 
 func _step_body(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void:
@@ -354,6 +380,12 @@ func _dragger(c: Node3D) -> Node3D:
 	return null
 
 
+## Host: a body landed hard: a thud guards hear (walls muffle it).
+func _on_impact(speed: float, at: Vector3) -> void:
+	if speed >= THUD_SPEED and heist != null and heist.has_method("make_noise"):
+		heist.make_noise(at, clampf(speed, THUD_MIN, THUD_MAX), false)
+
+
 ## The point of segment a-b nearest `p`, on the flat (x, z).
 static func _closest_flat(p: Vector3, a: Vector3, b: Vector3) -> Vector3:
 	var d := Vector2(b.x - a.x, b.z - a.z)
@@ -386,6 +418,7 @@ func _spawn(character_path: NodePath, xf: Transform3D) -> void:
 	if "limp_body" in c:
 		c.set("limp_body", b)
 	if multiplayer.is_server():
+		b.impact.connect(_on_impact)
 		var sync := b.get_node_or_null("Sync") as MultiplayerSynchronizer
 		if sync != null and heist.has_method("built_peers"):
 			sync.public_visibility = false  # only peers that have this level (police's pattern)

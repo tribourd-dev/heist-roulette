@@ -543,10 +543,11 @@ func is_down() -> bool:
 	return down_left > 0.0
 
 
-## Out of the game for now: out cold or tied (or off duty, or, on a client,
+## Out of the game for now: out cold, lying limp (#409: up to 3 s past his
+## knock-out, until the body is at rest) or tied (or off duty, or, on a client,
 ## not heard about lately: is_stale).
 func is_out() -> bool:
-	return is_down() or tied or off_duty or is_stale()
+	return is_down() or tied or off_duty or is_stale() or is_limp()
 
 
 ## Every peer: the LimpBody standing in for him while he's out cold (#409), or null.
@@ -596,7 +597,7 @@ func _knock(seconds: float) -> void:
 ## Host: tied up (true) or untied (false). Untied and awake, he raises the alarm.
 func set_tied(t: bool) -> void:
 	if t and is_limp() and heist != null and heist.get_limp_bodies() != null:
-		heist.get_limp_bodies().wake(self)  # tied: back to the tied pose where his body lay (#409)
+		heist.get_limp_bodies().wake(self, false)  # tied: right where his body lay (#409)
 	tied = t
 	end_chat()
 	if t:

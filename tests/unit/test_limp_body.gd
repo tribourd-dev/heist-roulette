@@ -92,6 +92,15 @@ func test_carried_it_rides_on_the_carriers_back_frozen() -> void:
 	assert_false(b.freeze, "put down: simulated again")
 
 
+func test_out_of_bounds_goes_back() -> void:
+	var b := _spawn_body(Vector3(2, 0.4, 0))
+	await wait_seconds(1.0)  # at rest: that's where it goes back to
+	var lay := b.global_position
+	b.global_position = Vector3(2, PhysBody.FLOOR_Y_MIN - 1.0, 0)
+	await wait_physics_frames(2)
+	assert_almost_eq(b.global_position, lay, Vector3.ONE * 0.1, "back where it last lay")
+
+
 func test_asleep_after_two_seconds() -> void:
 	assert_false(PhysBody.is_asleep_after(1.9))
 	assert_true(PhysBody.is_asleep_after(2.0))

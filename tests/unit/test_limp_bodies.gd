@@ -140,6 +140,29 @@ func test_a_knocked_out_civilian_goes_limp() -> void:
 	assert_true(c in heist.get_bodies())
 
 
+func test_a_limp_guard_is_out_until_he_is_up() -> void:
+	var g := _guard()
+	g.process_mode = Node.PROCESS_MODE_INHERIT  # his own clock and brain run
+	g.knock_out(0.3)
+	assert_true(g.is_out())
+	await wait_physics_frames(30)  # his knock-out is over; the body may still be moving
+	if g.is_limp():
+		assert_true(g.is_out(), "still lying limp: out (nobody holds him up, he doesn't sleep on his rail)")
+		assert_false(g.can_sleep())
+	await wait_seconds(4.0)
+	assert_false(g.is_limp(), "up within the 3 s wait")
+	assert_true(heist.is_alarm(), "and he called it in, as before")
+
+
+func test_tying_doesnt_move_him() -> void:
+	var g := _guard()
+	g.knock_out(45.0)
+	await wait_seconds(2.0)
+	var lay: Vector3 = _limp().body_for(g).rest_point()
+	g.set_tied(true)
+	assert_almost_eq(g.global_position, lay, Vector3.ONE * 0.05, "tied right where the body lay")
+
+
 func test_play_again_stands_everyone_up() -> void:
 	var g := _guard()
 	g.knock_out(45.0)
@@ -209,6 +232,17 @@ func test_wakes_on_the_navmesh_near_where_it_lies() -> void:
 	assert_almost_eq(p.x, 205.0, 0.1, "on the walkable edge")
 	assert_lt(Vector2(p.x - in_wall.x, p.z - in_wall.z).length(), 3.0, "within 3 m")
 	assert_true(Storey.same(p, in_wall), "same storey")
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.3, 3, 4)
+	shape.shape = box
+	wall.add_child(shape)
+	add_child_autofree(wall)
+	wall.global_position = Vector3(205.8, 1.5, 200)
+	await wait_physics_frames(2)
+	assert_eq(LimpBodies.wake_point(heist.level, in_wall + Vector3(0.6, 0, 0)), in_wall + Vector3(0.6, 0, 0),
+		"a wall between: gets up where it lies, never in the next room")
 	var upstairs := Vector3(200, Storey.HEIGHT, 200)  # nothing walkable on that floor here
 	assert_eq(LimpBodies.wake_point(heist.level, upstairs), upstairs, "no other floor's navmesh: where it lies")
 	assert_eq(LimpBodies.wake_point(null, in_wall), in_wall)

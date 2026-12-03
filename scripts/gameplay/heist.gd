@@ -2137,12 +2137,12 @@ func _level_built(id: String, built_seed := 0, tier := "") -> void:
 		return  # stale (an older layout or tier): they'll ack again once they've caught up
 	var peer := multiplayer.get_remote_sender_id()
 	_built_peers[peer] = _current_build()
+	if _limp_bodies:
+		_limp_bodies.replay_to(peer)  # bodies lying about (#409): built there before their syncs show
 	for sync in _level_syncs():
 		sync.set_visibility_for(peer, true)
 	if _police:
 		_police.replay_to(peer)  # an assault already under way (#226)
-	if _limp_bodies:
-		_limp_bodies.replay_to(peer)  # bodies lying about (#409)
 
 
 ## Host: what's built here now (a client's ack must match it).
