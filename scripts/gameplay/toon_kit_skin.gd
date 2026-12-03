@@ -13,6 +13,8 @@ const APPEARANCES := "res://tools/blender/toon_kit/appearances/%s.json"
 const SKINS: Array[String] = ["#f2c5a0", "#e0a878", "#b97a50", "#8a5a3c", "#f6d7bd"]
 const HAIRS: Array[String] = ["#241f1e", "#40261a", "#d9b25a", "#8c4019", "#9a9a9a"]
 const KEPT: Array[String] = ["Star", "Torch"]  # i18n-ignore (node names)
+## A mesh under the ToonBody with this meta stays drawn (a prop on a part: the crew photo's).
+const KEEP_META := &"toon_kit_keep"
 const FACE_ZERO := {"open": 0.0, "smile": 0.0, "purse": 0.0, "brow": 0.0, "pop": 1.0, "blink": 0.0, "squint": 0.0,
 	"grip": 0.0, "spread": 0.0}
 ## The face that goes with a ToonBody pose (anything else: the resting face).
@@ -170,7 +172,7 @@ func set_appearance(app) -> void:
 ## culls them the same way.
 func _hide_old() -> void:
 	for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		if is_ancestor_of(mi) or String(mi.name) in KEPT:
+		if is_ancestor_of(mi) or String(mi.name) in KEPT or mi.has_meta(KEEP_META):
 			continue
 		mi.visibility_range_begin = HIDDEN_FROM
 		mi.visibility_range_end = 0.0
