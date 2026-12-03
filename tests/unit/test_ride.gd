@@ -494,3 +494,27 @@ func test_the_arrival_reveal_frames_the_target_from_over_the_van() -> void:
 	assert_eq(Ride.reveal_shot(Ride.REVEAL_TIME, 0.0).origin, Ride.REVEAL_FROM, "camera motion off: no push")
 	assert_gt(Ride.REVEAL_FROM.y + Ride.REVEAL_PUSH.y, 3.05, "never into the roof")
 	assert_lt(Ride.BRAKE_TIME + Ride.FADE_OUT + Ride.REVEAL_TIME, 3.0, "radio to first person in under 3 s")
+
+
+func test_the_street_behind_the_van_never_runs_out() -> void:
+	# #408: the strip slid out of the back left the street behind the van bare
+	# mid-lap (buildings ~30 m out at 50 m in), then snapped back at the wrap.
+	# At every offset the copies cover the van's back down to the fog's end.
+	var near := DispatchVan.REAR_Z + 2.0
+	var far := DispatchVan.REAR_Z - Lighting.RIDE_FOG_END
+	var bare: Array[String] = []
+	var offset := 0.0
+	while offset < Ride.SEGMENT:
+		var z := near
+		while z > far:
+			var covered := false
+			for k in Ride.COPIES:
+				var top := Ride.copy_z(k) - offset
+				if z <= top and z >= top - Ride.SEGMENT:
+					covered = true
+			if not covered:
+				bare.append("z %.0f at %.0f m in" % [z, offset])
+				break
+			z -= 1.0
+		offset += 4.0
+	assert_eq(", ".join(bare), "", "buildings all the way down the street, the whole lap")

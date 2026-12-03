@@ -184,6 +184,14 @@ static func faces_bulkhead(forward: Vector3, was := false) -> bool:
 	return flat.normalized().y > (0.35 if was else 0.5)
 
 
+## Where strip copy `k` starts (its top edge, z). Each copy runs SEGMENT down
+## the street. As the strip slides out of the back by 0..SEGMENT it uncovers the
+## street at its top, so the strip starts a SEGMENT ahead of STRIP_TOP (behind
+## the cab, unseen) and the street behind the van stays built up all lap (#408).
+static func copy_z(k: int) -> float:
+	return STRIP_TOP + SEGMENT - SEGMENT * k
+
+
 ## The strip's slide after `delta` seconds at `speed`: wraps every SEGMENT.
 static func slide(offset: float, speed: float, delta: float) -> float:
 	return fposmod(offset + speed * delta, SEGMENT)
@@ -249,7 +257,7 @@ func _ready() -> void:
 		for m: Mesh in seg:
 			var mi := MeshInstance3D.new()
 			mi.mesh = m
-			mi.position.z = STRIP_TOP - SEGMENT * k
+			mi.position.z = copy_z(k)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_scenery.add_child(mi)
 	_van = DispatchVan.new()  # a visual copy: the level's van is batched with the hidden level
