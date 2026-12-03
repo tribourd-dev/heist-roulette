@@ -43,6 +43,7 @@ func _run(which: String) -> void:
 	_id = multiplayer.get_unique_id()
 	_me = _heist.get_player(_id) as CharacterBody3D
 	_heist.heist_event.connect(func(kind: String, _d: Dictionary) -> void: _events.append(kind))
+	_log("start: %s" % which)
 	var ids: Array[String] = IDS if which == "all" else ([which] as Array[String])
 	var ok := 0
 	for id in ids:
@@ -232,7 +233,7 @@ func _roulette() -> String:
 	var junk := -1
 	var dye := -1
 	for i in r.rolls.size():
-		if junk < 0 and r.rolls[i].what == "junk":
+		if r.rolls[i].what == "junk" and (junk < 0 or (r.rolls[i].junk == "false teeth" and r.rolls[junk].junk != "false teeth")):
 			junk = i
 		if dye < 0 and r.rolls[i].what == "dye":
 			dye = i
@@ -240,7 +241,8 @@ func _roulette() -> String:
 	r.open_box(junk, _id)
 	await _wait(0.5)
 	var cash = r.cash_bags.get(best[0])
-	_log("box %d: $%d cash out: %s; box %d: %s" % [best[0] + 1, r.rolls[best[0]].value, not cash.locked, junk + 1, r.rolls[junk].junk])
+	_log("box %d: $%d cash out: %s; box %d: %s, at %s" % [best[0] + 1, r.rolls[best[0]].value, not cash.locked, junk + 1, r.rolls[junk].junk,
+		_lvl.to_global(_lvl._m(DepositRoulette.face(junk)))])
 	r.open_box(dye, _id)
 	await _wait(0.3)
 	_log("box %d was a dye pack: dyed %s, guards see me from %.0fx as far" % [dye + 1, r.is_dyed(_id), _sp.spot_reach(_me)])

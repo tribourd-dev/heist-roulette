@@ -508,6 +508,21 @@ The pregame lobby is the moving van's cargo (`scripts/gameplay/ride.gd`). Everyt
 | The riding pigeon, a loose parcel, hand straps, the HOLD ON sign | Inside the cargo (they hop and swing on bumps) | Boxes | Small props, ≤ 300 tris each, pivots at the top (straps, sign) and the base (parcel, pigeon) |
 Play-relevant text stays translatable: every tool's name and prompt, the brief, the job and tier boards, the radio's "Start heist" prompt are `Label3D`/HUD text through `tr()`. The baked words are decoration that repeats them (K28 in `KNOWN_ISSUES.md`). Still wanted: a van model (`big_dispatch_van`, ≤ 5,000 tris, the same 4.3 × 8.1 × 3.05 m footprint, open rear, the livery as a texture), a horn and an idle sound of its own (`loops.gd` plays `van_idle` at the green zone today), and text-free versions of the boards for translated builds.
 
+## Grand Bank stage 4: the set pieces (#354; placeholder boxes, labels and borrowed sounds today)
+
+| Asset | Placeholder now | Needed |
+|---|---|---|
+| Revolving door: drum, canopy, four wings | glass boxes, a brass disc | a brass-and-glass revolving door; a clunk (jam), a whoosh (spin) |
+| Pneumatic tube station (x6), Exchange dial, glass pipe, capsule | brass box, a dial plate, a glass bar, a capsule mesh | a station with a flap; a dial; a pipe run; a capsule; sounds: whoosh, thunk (now `vent_unscrew`) |
+| Floor polisher, wet puddle decal | orange box on a disc, blue discs | a polisher model with a handle; a drone loop; a squeak-and-slip sound (now `prop_knock`) |
+| Mail conveyor belt, the flap, the mail cage | dark strip, a door box, glass panes | belt with rollers; a rubber flap; a wire cage; a motor hum, a jam bell (now `alarm_bell`) |
+| Vault door sweep | — | a door-bonk thud (now `takedown_thud`) |
+| Chandelier and four crystals | brass cylinders, glass drops, loot bags | a crystal chandelier; crystal loot; a crash (now `glass_smash`) |
+| Forty deposit boxes, the clerk's lectern and ledger, junk items | a MultiMesh of box fronts, a lectern box, labels | box doors that swing; a ledger; small junk props (false teeth, sandwich, rubber duck...); a deposit bell; a dye-pack puff |
+| Walk-in freezer door, frost overlay | white box, a pale screen tint | a freezer door with a latch; a frost overlay; thumping and shivering sounds |
+| Roof sign letters (14) | Label3D letters | big metal letters; a crash on the pavement (now `door_break`) |
+| Metal detector, ATM, boardroom table, grand piano, archive stacks, laundry cart | boxes and labels | a walk-through arch and its beep (now `camera_beep`); an ATM and its chirp; a long table; a grand piano and notes (now `surprise_sting`); rolling stacks with a crank (now `rollup_rattle`); a laundry cart |
+
 ## Grand Bank working machines and neighbour fronts (owner-supplied, made with Codex, 2026-12-02; #401)
 
 Source: **owner-supplied, made with OpenAI Codex, 2026-12-02**. The owner holds the rights and gave it to the project; no third-party licence. Integrated in #401.

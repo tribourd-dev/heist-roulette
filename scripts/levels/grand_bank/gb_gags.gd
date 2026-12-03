@@ -33,8 +33,9 @@ const ATM_PAYOUTS := 3
 const ATM_VALUE := 200
 const ATM_NOISE := 3.0
 const ATM_TIME := 0.5
-## The boardroom table (centre, size): along the room's west side.
-const TABLE := [Vector3(-18.2, TWO + 0.39, -12.0), Vector3(1.4, 0.78, 6.0)]
+## The boardroom table (centre, size): pointing at the front terrace door
+## (z -4), south of the way across the room (z -12).
+const TABLE := [Vector3(-16.0, TWO + 0.39, -7.8), Vector3(1.4, 0.78, 4.0)]
 ## The grand piano in the executive lounge.
 const PIANO := Vector3(5.0, TWO, -27.0)
 const PIANO_NOISE := 8.0

@@ -269,7 +269,7 @@ func test_sign_reads_what_is_left() -> void:
 	assert_eq(RoofSign.reads(g), RoofSign.TEXT)
 	g[1] = 1
 	g[6] = 1
-	assert_eq(RoofSign.reads(g), "P OSP ROUS BANK")
+	assert_eq(RoofSign.reads(g), "P OSPE OUS BANK")
 
 
 # --- The smaller gags -----------------------------------------------------------------------------------

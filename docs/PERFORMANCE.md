@@ -37,6 +37,23 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
 ## Toon kit as the default look (#423), 2026-12-03
+## Grand Bank stage 4: the set pieces (2026-12-02, #354)
+
+Measured with the local viewpoint probe (one windowed process, 1600x900, seed 0 and 1, full population on Normal). It covers the 26 viewpoints from #405 plus 8 at the set pieces.
+
+| | Before (#405) | Stage 4, seed 0 | Stage 4, seed 1 | Limit |
+|---|---|---|---|---|
+| Worst viewpoint (draw calls) | 675 (hall_floor) | 694 (hall_floor) | 692 (s3_street2) | 1,100 |
+| Nodes | 3,479 | 3,736 | 3,737 | 4,500 |
+| Build (ms) | 1,875 | 1,867 | — | — |
+
+At the set pieces (seed 0): door 274, polisher 488, deposit hall 77, mail cage 326, sign from the street 204, chandelier from the hall 591, freezer 155, archive stacks 363.
+
+- Each piece is a mesh per material: placeholder boxes merged with `Arch.Buf`. They cast no shadow, are drawn within 25–60 m, and are never batched or merged into the shadow meshes (`no_batch`; they move or hide). The forty box fronts are one `MultiMesh`, and so is the wet trail. The chandelier's rig, the polisher and the rolling stack are tracked by `GBDistricts` as things that move.
+- Colliders are plain bodies under the pieces, not under `Nav`, so `GBColliderFold` and the navmesh bake are untouched. The one exception is the mail flap's crawl gap, a new `vent` door in the room table.
+- `--dev-route-run --level=grand_bank`: 12/12 ways in and 19/19 layer answers on seeds 0 and 1.
+
+## Grand Bank: headroom before stage 4 (2026-12-02, #405)
 
 Same machine (Ryzen 7 3700X, RTX 2060, Forward+). Windowed 1600 × 900, seed 0, `--start-heist`, `--perf=10` at a fixed free camera (local-only `SHOT_CAM` hack), the kit against `--bean-bodies` in the same session, alternating. **Another agent ran the full test suite on this machine at the same time**, so these are lower bounds; the bean runs read the same noise.
 

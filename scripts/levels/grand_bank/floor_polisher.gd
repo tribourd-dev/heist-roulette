@@ -110,7 +110,7 @@ func build_look() -> void:
 	disc.bottom_radius = WET_R
 	disc.height = 0.01
 	disc.radial_segments = 12
-	disc.material = material(Color(0.35, 0.55, 0.75, 0.5), true)
+	disc.material = material(Color(0.3, 0.55, 0.85, 0.6), true)
 	mm.mesh = disc
 	mm.instance_count = MAX_WET
 	mm.visible_instance_count = 0
@@ -288,4 +288,4 @@ func _process(_delta: float) -> void:
 	var n := mini(wet.size(), MAX_WET)
 	mm.visible_instance_count = n
 	for i in n:
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, wet[i] + Vector3(0, 0.015, 0)))
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, wet[i] + Vector3(0, 0.04, 0)))

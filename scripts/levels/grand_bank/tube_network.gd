@@ -23,7 +23,7 @@ const STATIONS := {
 	"TLR": [Vector3(-11.7, 0, -22.0), Vector3(1, 0, 0)],
 	"CSH": [Vector3(-11.7, 0, -31.0), Vector3(1, 0, 0)],
 	"MAI": [Vector3(-22.5, 0, -24.4), Vector3(0, 0, -1)],
-	"TRD": [Vector3(-27.6, 3.7, -3.0), Vector3(1, 0, 0)],
+	"TRD": [Vector3(-26.0, 3.7, -23.6), Vector3(0, 0, 1)],  # the north wall (the west wall is the 2b outline)
 	"PRS": [Vector3(19.6, 7.4, -9.0), Vector3(-1, 0, 0)],
 	"CNT": [Vector3(27.6, -3.7, -25.0), Vector3(-1, 0, 0)],
 }
@@ -218,7 +218,8 @@ func _process(_delta: float) -> void:
 		cap.radius = 0.32
 		cap.height = 1.0
 		mi.mesh = cap
-		mi.material_override = material(Color(0.8, 0.95, 1.0, 0.35), true)
+		mi.material_override = material(Color(0.85, 0.7, 0.35, 0.7), true)  # a brass capsule behind the glass
+		mi.rotation.z = PI / 2.0  # lying in the pipe (most of its way runs along x)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		_capsules.append(mi)
@@ -231,5 +232,5 @@ func _process(_delta: float) -> void:
 ## Is a locked bag above head height (in the pipes, not lying on a floor)? Rough.
 func _in_pipe(p: Vector3) -> bool:
 	var lp := lvl.to_local(p)
-	var floor_y := Storey.y(Storey.of(lp.y + 0.3))
+	var floor_y := Storey.y(floori((lp.y + 0.3) / Storey.HEIGHT))  # the floor below (Storey.of rounds to the nearer)
 	return lp.y - floor_y > 1.4
