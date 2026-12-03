@@ -21,7 +21,7 @@ const HEAVY := 30.0
 ## Up to this mass (kg) a shove sets it moving at SHOVE × the walking pace.
 const LIGHT := 6.0
 ## A shove sets a light thing moving this many times as fast as the player walks.
-const SHOVE := 1.2
+const SHOVE := 1.6
 ## A player's capsule radius, for overlapping things.
 const PLAYER_R := 0.4
 ## Slower than this (m/s) a player doesn't shove anything.
@@ -30,6 +30,8 @@ const SHOVE_MIN := 0.5
 const SHOVE_MAX := 15.0
 ## This much overlap (m) is a full shove; less is a nudge.
 const FULL_OVERLAP := 0.1
+## A shove never sets anything moving faster than this (m/s).
+const MAX_SPEED := 6.0
 
 var heist: Node
 
@@ -50,7 +52,7 @@ static func shove_impulse(player_vel: Vector3, overlap: float, mass: float) -> V
 	if speed < SHOVE_MIN or speed > SHOVE_MAX or mass >= HEAVY or overlap <= 0.0 or not flat.is_finite():
 		return Vector3.ZERO
 	var k := clampf((HEAVY - mass) / (HEAVY - LIGHT), 0.25, 1.0)  # heavier moves slower
-	var depth := clampf(overlap / FULL_OVERLAP, 0.3, 1.0)
+	var depth := clampf(overlap / FULL_OVERLAP, 0.6, 1.0)
 	return flat * SHOVE * k * depth * mass
 
 
@@ -119,7 +121,7 @@ func shove_from(player: Node3D, velocity: Vector3, items: Array = []) -> void:
 		var imp := shove_impulse(velocity, overlap, b.mass)
 		if imp == Vector3.ZERO:
 			continue
-		var target := imp.length() / b.mass
+		var target := minf(imp.length() / b.mass, MAX_SPEED)  # a jittery speed estimate never flings it
 		var now := b.linear_velocity.dot(dir)
 		if now < target:
 			b.push(dir * (target - now) * b.mass)

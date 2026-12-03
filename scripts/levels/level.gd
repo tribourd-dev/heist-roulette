@@ -376,6 +376,23 @@ func _add_prop(n: String, pos: Vector3, size: Vector3, color: Color, fall_yaw :=
 	return p
 
 
+## Light furniture (#414, FurnitureItem): a `kind` ("chair", "office_chair",
+## "cone", "parcel") standing on the floor at `pos` (unmirrored), turned `yaw`.
+## A loose physical thing from the start: shoved, picked up and thrown. Kept
+## with the props' items (heist.gd's throwables).
+func _add_furniture(n: String, pos: Vector3, kind: String, yaw := 0.0) -> Area3D:
+	var f := FurnitureItem.new()
+	f.name = n
+	f.heist = heist
+	f.furniture = kind
+	var size: Vector3 = FurnitureItem.KINDS.get(kind, FurnitureItem.KINDS["chair"]).size
+	f.position = _m(pos + Vector3(0, size.y / 2.0, 0))
+	f.tumble = Quaternion(Vector3.UP, -yaw if mirrored else yaw)
+	add_child(f, true)
+	prop_items.append(f)
+	return f
+
+
 func _add_alarm_light(pos: Vector3) -> void:
 	var light := OmniLight3D.new()
 	light.position = _m(pos)

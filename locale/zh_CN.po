@@ -3549,6 +3549,10 @@ msgstr "拾取：%s"
 msgid "Pick up loot 30% faster"
 msgstr ""
 
+#, c-format
+msgid "Pick up the %s"
+msgstr ""
+
 msgid "Pier"
 msgstr ""
 
@@ -5907,6 +5911,9 @@ msgstr "被抓"
 msgid "cellar gate"
 msgstr ""
 
+msgid "chair"
+msgstr ""
+
 msgid "civilian"
 msgstr "平民"
 
@@ -5917,6 +5924,9 @@ msgid "collector"
 msgstr ""
 
 msgid "commodore's office"
+msgstr ""
+
+msgid "cone"
 msgstr ""
 
 msgid "count room"
@@ -6053,6 +6063,9 @@ msgstr ""
 msgid "nothing goes on the security tapes"
 msgstr ""
 
+msgid "office chair"
+msgstr ""
+
 msgid "old masters gallery"
 msgstr ""
 
@@ -6081,6 +6094,9 @@ msgid "owner"
 msgstr ""
 
 msgid "owner's safe"
+msgstr ""
+
+msgid "parcel"
 msgstr ""
 
 msgid "pit boss"

@@ -31,6 +31,9 @@ const MASS_LIGHT := 3.0
 const MASS_TOOL := 2.0
 const MASS_PROP := 4.0
 const MASS_CART := 60.0
+## Moving faster than this (m/s) into a frozen loose thing (a chair at rest, a
+## cone) knocks it: frozen bodies are static and wouldn't feel the hit.
+const KNOCK_SPEED := 1.5
 
 ## Its Carryable.
 var item: Area3D
@@ -71,8 +74,10 @@ static func make(it: Area3D) -> ItemBody:
 	shape.position = bounds.get_center() if bounds.size != Vector3.ZERO else Vector3.ZERO
 	b.add_child(shape)
 	it.add_child(b)
-	b.global_transform = Transform3D(Basis.IDENTITY, it.global_position) if it.is_inside_tree() \
-			else Transform3D(Basis.IDENTITY, it.position)
+	var q = it.get("tumble")
+	var lie := Basis(q) if q is Quaternion else Basis.IDENTITY  # turned furniture stands turned
+	b.global_transform = Transform3D(lie, it.global_position) if it.is_inside_tree() \
+			else Transform3D(lie, it.position)
 	b.home = b.global_position
 	b.park()
 	return b
@@ -154,3 +159,19 @@ func _physics_process(delta: float) -> void:
 	if parked:
 		return  # led by the item: no bounds return, no rest timer
 	super._physics_process(delta)
+	if not freeze and linear_velocity.length_squared() > KNOCK_SPEED * KNOCK_SPEED:
+		_knock_frozen()
+
+
+## Host: a frozen loose thing this one runs into gets knocked along.
+func _knock_frozen() -> void:
+	for c in get_colliding_bodies():
+		var other := c as ItemBody
+		if other == null or not other.freeze or other.item == null or not is_instance_valid(other.item):
+			continue
+		if not other.item.has_method("shoveable") or not other.item.shoveable():
+			continue
+		var share := clampf(mass / maxf(other.mass, 0.1), 0.2, 1.0) * 0.6
+		other.push(linear_velocity * share * other.mass)
+		if item != null and "last_touch" in item and "last_touch" in other.item:
+			other.item.last_touch = item.last_touch

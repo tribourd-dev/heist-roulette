@@ -53,6 +53,8 @@ var flying := false
 ## Where the host has it (clients interpolate it), and how it lies.
 var net_pos := Vector3.ZERO
 var tumble := Quaternion.IDENTITY
+## How it stands where the level put it (furniture is turned; Play again turns it back).
+var home_tumble := Quaternion.IDENTITY
 
 ## Host: its rigid body (null on clients, and for kinds that aren't physical).
 var body: ItemBody
@@ -78,6 +80,7 @@ var _tumble_count := -1
 
 func _ready() -> void:
 	home = position
+	home_tumble = tumble
 	net_pos = position
 	collision_layer = 4  # "interactables": found by the player's interact ray
 	collision_mask = 0
@@ -108,13 +111,13 @@ func reset() -> void:
 	flying = false
 	position = home
 	net_pos = home
-	tumble = Quaternion.IDENTITY
+	tumble = home_tumble
 	_phys_carried = false
 	_settle_pending = false
 	if body != null and is_instance_valid(body):
 		body.collision_layer = PhysBody.LAYER
 		body.park()
-		body.global_transform = Transform3D(Basis.IDENTITY, global_position if is_inside_tree() else position)
+		body.global_transform = Transform3D(Basis(tumble), global_position if is_inside_tree() else position)
 		_written = body.global_position
 
 

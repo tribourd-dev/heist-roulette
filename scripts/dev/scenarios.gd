@@ -2826,6 +2826,33 @@ static func _loose_things(r: ScenarioRunner) -> void:
 	r.note("the bag came to rest at %s (nearest walkable %s)" % [bag.global_position, nav])
 	r.check("the bag on the stairs came to rest and is reachable", true, not bag.flying and not Reach.needs_move(rest, nav))
 	await r.shot("bag_on_the_stairs")
+	# The cafe (#414): walk into a chair (it slides), pick it up, throw it at a customer.
+	var chair: Node3D = h.level.find_child("CafeChair0", true, false)
+	if not r.check("the cafe has loose chairs", true, chair != null):
+		return
+	await place(r, Vector3(chair.global_position.x, 0.1, chair.global_position.z + 1.0), false)  # walking north: the table is east of it
+	await r.aim_at(chair.global_position + Vector3(0, 0.6, 0))
+	var chair_was: Vector3 = chair.global_position
+	r.press("move_up")
+	await r.wait(0.7)
+	r.release("move_up")
+	await r.wait(1.0)
+	var slid := chair.global_position.distance_to(chair_was)
+	var tipped := rad_to_deg((Basis(chair.tumble) * Vector3.UP).angle_to(Vector3.UP))
+	r.note("the chair slid %.2f m and tipped %.0f degrees" % [slid, tipped])
+	r.check("walking into a cafe chair shoves it (it slides or tips over)", true, slid > 0.2 or tipped > 30.0)
+	await r.aim_at(chair.global_position)
+	var held := await r.hold("interact", func() -> bool: return h.carried_item(id) == chair, 3.0)
+	r.check("the chair picks up (hold E)", true, held)
+	var civ: Node3D = h.get_civilians()[0]
+	await place(r, Vector3(-22.5, 0.1, -2.5), false)  # an open lane in the cafe
+	civ.global_position = Vector3(-22.5, 0.0, -6.0)
+	await r.wait(0.3)
+	await r.aim_at(civ.global_position + Vector3(0, 1.3, 0))
+	await r.tap("throw")
+	var floored := await r.wait_for(func() -> bool: return civ.tumbled, 2.0)
+	r.check("the thrown chair knocks the customer over", true, floored)
+	await r.shot("chair_thrown")
 	for o: Node3D in h.get_guards():
 		o.set_physics_process(true)
 

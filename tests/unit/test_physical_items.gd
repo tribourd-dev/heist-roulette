@@ -175,7 +175,7 @@ func test_every_job_item_and_loot_and_tool_stays_reachable() -> void:
 		for it in h.get_items():
 			if it.get("prop") != null:
 				continue
-			if it.get("kind") == "furniture":
+			if it is FurnitureItem:
 				continue
 			if not it.physical():
 				continue  # the Founder's Statue: carried, never loose

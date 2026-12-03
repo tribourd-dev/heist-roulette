@@ -353,6 +353,36 @@ func build_target() -> void:
 	GoldCart.add_to(self)
 	# "One More Thing": the Founder's Statue by the front door (last in `bags`).
 	FounderStatue.add_to(self)
+	_build_furniture()
+
+
+## Light furniture (#414): loose physical things to shove, pick up and throw.
+## Nobody collides with them, so they block no way in. Unmirrored, floor points.
+func _build_furniture() -> void:
+	# Cafe chairs: two by each cafe table.
+	var i := 0
+	for t: Vector3 in [Vector3(-17.5, 0, -4), Vector3(-17.5, 0, -8.5), Vector3(-20, 0, -8)]:
+		for side: float in [-1.0, 1.0]:
+			if i < 8:
+				_add_furniture("CafeChair%d" % i, t + Vector3(side * 0.85, 0, 0), "chair", -side * PI / 2.0)
+			i += 1
+	_add_furniture("CafeChair6", Vector3(-17.5, 0, -2.9), "chair", PI)
+	_add_furniture("CafeChair7", Vector3(-17.5, 0, -9.6), "chair", 0.0)
+	# The office: a chair at each desk.
+	_add_furniture("DeskChair1", Vector3(-10, 0, -13.9), "office_chair", PI)
+	_add_furniture("DeskChair2", Vector3(-6, 0, -15.9), "office_chair", PI)
+	# Queue posts in front of the hall counter.
+	for k in 4:
+		_add_furniture("QueueCone%d" % k, Vector3(-2.1 + 1.4 * k, 0, -4.9), "cone")
+	# Traffic cones by the loading dock.
+	_add_furniture("DockCone1", Vector3(17.6, 0, -14.4), "cone")
+	_add_furniture("DockCone2", Vector3(18.4, 0, -15.2), "cone")
+	_add_furniture("DockCone3", Vector3(17.8, 0, -19.6), "cone")
+	# Parcels left in the alley and the back lane.
+	_add_furniture("Parcel1", Vector3(17.3, 0, -2.6), "parcel", 0.3)
+	_add_furniture("Parcel2", Vector3(17.6, 0, -3.3), "parcel", -0.2)
+	_add_furniture("Parcel3", Vector3(16.2, 0, -23.8), "parcel", 0.9)
+	_add_furniture("Parcel4", Vector3(-4.0, 0, -24.4), "parcel", 0.1)
 
 
 ## A member of staff standing at a post (one wander point), facing `yaw`
