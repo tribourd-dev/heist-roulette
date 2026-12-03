@@ -8,6 +8,8 @@ extends RefCounted
 ## An object hit: faster than this (m/s) and heavier than this (kg).
 const OBJECT_SPEED := 6.0
 const OBJECT_MASS := 5.0
+## A thrown body (heavy, but thrown at 0.6x an item's speed): faster than this (m/s).
+const BODY_SPEED := 4.0
 ## A sprint collision (#417, deferred): closing faster than this within this range.
 const SPRINT_CLOSING := 5.0
 const SPRINT_RANGE := 0.8
@@ -26,6 +28,11 @@ const NOISE := 8.0
 ## Seconds down for an object at `speed` (m/s) weighing `mass` (kg), or 0.
 static func from_object(speed: float, mass: float) -> float:
 	return OBJECT if speed > OBJECT_SPEED and mass > OBJECT_MASS else 0.0
+
+
+## Seconds down for a thrown body hitting at `speed` (m/s), or 0.
+static func from_body(speed: float) -> float:
+	return OBJECT if speed > BODY_SPEED else 0.0
 
 
 ## Seconds down for a blast `dist` m away with a reach of `range_m`, or 0.

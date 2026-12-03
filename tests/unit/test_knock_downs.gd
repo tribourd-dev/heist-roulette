@@ -10,6 +10,11 @@ func test_a_fast_heavy_object_knocks_down() -> void:
 	assert_eq(KnockDowns.from_object(8.0, 2.0), 0.0, "a thrown tool only bonks")
 
 
+func test_a_thrown_body_knocks_down_slower() -> void:
+	assert_eq(KnockDowns.from_body(4.5), KnockDowns.OBJECT, "heavy: a body at its throw speed does it")
+	assert_eq(KnockDowns.from_body(3.0), 0.0, "a body dropped, rolled or shoved doesn't")
+
+
 func test_the_blast_within_range() -> void:
 	assert_eq(KnockDowns.from_blast(3.9, 4.0), KnockDowns.BLAST)
 	assert_eq(KnockDowns.from_blast(4.1, 4.0), 0.0)
@@ -204,7 +209,7 @@ func test_a_light_or_slow_thing_only_bonks() -> void:
 func test_a_thrown_body_counts_as_heavy() -> void:
 	_setup()
 	var g := _guard()
-	assert_true(_kd().object_hit(g, 7.0, KnockDownWatch.BODY_MASS, 1, Vector3(-6, 1, -5)), "a body at 7 m/s knocks him down")
+	assert_true(_kd().object_hit(g, 4.5, KnockDownWatch.BODY_MASS, 1, Vector3(-6, 1, -5)), "a body at its throw speed knocks him down")
 
 
 func test_a_tumbling_customer_hit_hard_is_knocked_down() -> void:

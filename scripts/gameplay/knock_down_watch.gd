@@ -17,7 +17,7 @@ extends Node
 ## (Shoves.item_struck for every loose item, Part 2; a thrown body counts as
 ## BODY_MASS, from LimpBodies) through object_hit().
 
-## A thrown body counts as this heavy (kg) for a knock-down.
+## A thrown body counts as this heavy (kg): it knocks down at KnockDowns.BODY_SPEED.
 const BODY_MASS := 60.0
 ## A knock-down by an object sends them off along its flight this fast (m/s), and up.
 const HIT_SPEED := 3.0
@@ -48,7 +48,7 @@ func _on_item_struck(_item: Node3D, who: Node3D, speed: float, mass: float, by: 
 ## Host: something thrown by `by` from `from` hit `who` at `speed` (m/s), weighing
 ## `mass` (kg): a knock-down if it's fast and heavy enough (KnockDowns.from_object).
 func object_hit(who: Node3D, speed: float, mass: float, by: int, from: Vector3) -> bool:
-	var seconds := KnockDowns.from_object(speed, mass)
+	var seconds := KnockDowns.from_body(speed) if mass >= BODY_MASS else KnockDowns.from_object(speed, mass)
 	if who == null or seconds <= 0.0 or not is_instance_valid(who):
 		return false
 	var dir: Vector3 = who.global_position - from
