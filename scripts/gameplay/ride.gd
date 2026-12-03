@@ -345,7 +345,7 @@ func _solid_box(n: String, at: Vector3, size: Vector3) -> StaticBody3D:
 func _build_road() -> void:
 	var cols := {}
 	var z0 := ROAD_FAR
-	var z1 := copy_z(0) + 10.0  # under the whole strip, ahead of the van too
+	var z1 := STRIP_TOP + 10.0  # just past the van's cab: nothing ahead of it is ever seen
 	var length := z1 - z0
 	var mid := (z0 + z1) / 2.0
 	_put(cols, ASPHALT, Vector3((ROAD_LEFT + ROAD_RIGHT) / 2.0, -0.02, mid), Vector3(ROAD_LEFT - ROAD_RIGHT, 0.04, length))
