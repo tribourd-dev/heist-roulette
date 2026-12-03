@@ -570,6 +570,13 @@ func wake_at(point: Vector3) -> void:
 	_stuck_for = 0.0
 
 
+## Host (KnockDownWatch, #416): up again after a knock-down. He keeps what he
+## knew (suspicion, the alarm) and, in the quiet, goes to look where it came from.
+func wake_from_knock_down(from: Vector3) -> void:
+	if heist != null and not heist.is_alarm() and from.is_finite():
+		investigate(from)
+
+
 ## Host: knocked out for `seconds` (in the alarm, at most ALARM_OUT_MAX), and
 ## goes limp (#409), pushed by `push` (a velocity: a punch's direction).
 func knock_out(seconds: float, push := Vector3.ZERO) -> void:

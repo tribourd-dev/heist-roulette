@@ -60,6 +60,7 @@ const EVENTS := {
 	"nabbed": {"sound": "takedown_thud", "at": "id"},
 	"wriggled_free": {"sound": "prop_knock", "at": "id"},
 	"limp_thud": {"sound": "prop_knock", "at": "body"},
+	"knocked_down": {"sound": "takedown_thud", "at": "who"},  # a hard hit knocks someone flat (#416)
 	"body_picked_up": {"sound": "bag_pickup", "at": "by"},  # over the shoulder (#410; a grunt is in the asset manifest)
 	"body_thrown": {"sound": "bag_throw", "at": "by"},  # (#410)  # a limp body lands hard (#412; a body thud is in the asset manifest)
 	"guard_bonked": {"sound": "prop_knock", "at": "id"},

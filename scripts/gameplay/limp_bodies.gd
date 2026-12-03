@@ -189,6 +189,7 @@ func wake(character: Node3D, snap := true) -> Vector3:
 		return character.global_position if character != null and is_instance_valid(character) else Vector3.ZERO
 	var rest := b.rest_point()
 	var point := wake_point(heist.level if heist != null else null, rest) if snap else rest
+	var then: Callable = _info.get(character, {}).get("then", Callable())
 	_info.erase(character)
 	_despawn.rpc(str(b.name))
 	var peer := player_id(character)
@@ -202,7 +203,16 @@ func wake(character: Node3D, snap := true) -> Vector3:
 	else:
 		character.global_position = point
 	print("[limp] %s woke at (%.1f, %.1f)" % [character.name, point.x, point.z])
+	if then.is_valid():
+		then.call(point)
 	return point
+
+
+## Host: once `character` (limp now) is up again, call `then(point)` (a
+## knock-down's get-up, #416). Replaces any earlier one; dropped on Play again.
+func when_up(character: Node3D, then: Callable) -> void:
+	if _info.has(character):
+		_info[character].then = then
 
 
 ## The peer id of `c` if it's a player (a crewmate, a tutorial bot), else 0.
