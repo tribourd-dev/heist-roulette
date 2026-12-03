@@ -863,6 +863,10 @@ msgstr ""
 msgid "A guard found someone tied up like a parcel and called it in!"
 msgstr ""
 
+#: scripts/gameplay/guard.gd
+msgid "A guard found the crew's hostages and called it in!"
+msgstr ""
+
 #: scripts/gameplay/obstacles/roll_up_door.gd
 msgid "A guard spotted the burning lock!"
 msgstr ""
@@ -1739,6 +1743,10 @@ msgstr ""
 msgid "Complete your secret objective as crew."
 msgstr ""
 
+#: scripts/levels/bank_level.gd
+msgid "Concierge"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "Confiscated"
 msgstr ""
@@ -1992,6 +2000,10 @@ msgstr ""
 msgid "Did you see the game last night?"
 msgstr ""
 
+#: scripts/talk/talk_input.gd
+msgid "Didn't catch that."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Difficulty: %s"
@@ -2229,6 +2241,10 @@ msgstr ""
 msgid "Enjoy your visit. Quietly."
 msgstr ""
 
+#: scripts/talk/talk_input.gd
+msgid "Enter: send · Esc: cancel"
+msgstr ""
+
 #: scripts/ui/locker.gd
 msgid "Equip"
 msgstr ""
@@ -2291,6 +2307,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Everybody on the floor!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Everybody stay down! Nobody's a hero today. Especially me."
 msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
@@ -3200,6 +3220,10 @@ msgstr ""
 msgid "Hostages: +%d s"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Hostages?! Okay. Okay. Deep breaths. Calling it in."
+msgstr ""
+
 #: scripts/gameplay/game.gd
 msgid "Hosting"
 msgstr ""
@@ -3516,6 +3540,10 @@ msgid "Jammer recharging (%d s)"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
+msgid "Janitor"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
 msgid "Janitor's vent"
 msgstr ""
 
@@ -3742,6 +3770,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_door.gd
 msgid "Listen to the dial, or ask the branch manager"
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "Listening…"
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -4207,6 +4239,10 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "Nobody got cuffed."
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "Nobody heard you."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_gags.gd
@@ -5137,6 +5173,7 @@ msgid "STAFF LOCKERS"
 msgstr ""
 
 #: scripts/levels/training_level.gd
+#: scripts/talk/npc_actions.gd
 msgid "STAFF ONLY"
 msgstr ""
 
@@ -5240,6 +5277,10 @@ msgstr ""
 #: scripts/ui/crew_photo_view.gd
 #, c-format
 msgid "Saved to %s"
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "Say something…"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_ways_in.gd
@@ -5532,6 +5573,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Soup of the day is soup."
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "Speaking to NPCs needs the offline voice files. Tap to type instead."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -5991,6 +6036,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "That won't sit on the cart: carry it"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "That's a hostage. That's definitely a hostage."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -6783,6 +6832,10 @@ msgstr ""
 msgid "They're cutting the coffee budget again."
 msgstr ""
 
+#: scripts/talk/talk_input.gd
+msgid "Thinking…"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "This is the police! Come out with your hands up!"
 msgstr ""
@@ -6884,6 +6937,19 @@ msgstr ""
 
 #: scripts/levels/grand_bank/timelock_gate.gd
 msgid "Time-locked: sealed for the night"
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "To everyone nearby:"
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+#, c-format
+msgid "To the %s:"
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+msgid "Too far away: nobody heard you."
 msgstr ""
 
 #: scripts/levels/grand_bank/false_alarm_desk.gd
@@ -7272,6 +7338,10 @@ msgstr ""
 msgid "WAYS IN"
 msgstr ""
 
+#: scripts/talk/npc_actions.gd
+msgid "WET FLOOR"
+msgstr ""
+
 #: scripts/levels/grand_bank/nights/gb_night_night_shift.gd
 msgid "WORK IN PROGRESS"
 msgstr ""
@@ -7571,6 +7641,11 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "You've been standing there a while, friend."
+msgstr ""
+
+#: scripts/talk/talk_input.gd
+#, c-format
+msgid "You: \"%s\""
 msgstr ""
 
 #: scripts/npc/npc_lines.gd

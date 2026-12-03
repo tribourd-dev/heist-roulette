@@ -673,6 +673,9 @@ msgstr ""
 msgid "A guard found someone tied up like a parcel and called it in!"
 msgstr ""
 
+msgid "A guard found the crew's hostages and called it in!"
+msgstr ""
+
 msgid "A guard spotted the burning lock!"
 msgstr ""
 
@@ -1323,6 +1326,9 @@ msgstr "Schließe ein loyales Ziel ab."
 msgid "Complete your secret objective as crew."
 msgstr ""
 
+msgid "Concierge"
+msgstr ""
+
 msgid "Confiscated"
 msgstr ""
 
@@ -1512,6 +1518,9 @@ msgstr "Hast du das gehört?"
 msgid "Did you see the game last night?"
 msgstr ""
 
+msgid "Didn't catch that."
+msgstr ""
+
 #, c-format
 msgid "Difficulty: %s"
 msgstr ""
@@ -1691,6 +1700,9 @@ msgstr ""
 msgid "Enjoy your visit. Quietly."
 msgstr ""
 
+msgid "Enter: send · Esc: cancel"
+msgstr ""
+
 msgid "Equip"
 msgstr "Ausrüsten"
 
@@ -1736,6 +1748,9 @@ msgid "Every clock in the bank jumps: the time lock opens 90 s later"
 msgstr ""
 
 msgid "Everybody on the floor!"
+msgstr ""
+
+msgid "Everybody stay down! Nobody's a hero today. Especially me."
 msgstr ""
 
 msgid "Everyone on the floor will panic. Loudly"
@@ -2419,6 +2434,9 @@ msgstr "Online hosten (Steam)"
 msgid "Hostages: +%d s"
 msgstr "Geiseln: +%d s"
 
+msgid "Hostages?! Okay. Okay. Deep breaths. Calling it in."
+msgstr ""
+
 msgid "Hosting"
 msgstr "Host"
 
@@ -2656,6 +2674,9 @@ msgstr "Diese Kamera stören"
 msgid "Jammer recharging (%d s)"
 msgstr "Störsender lädt (%d s)"
 
+msgid "Janitor"
+msgstr ""
+
 msgid "Janitor's vent"
 msgstr ""
 
@@ -2826,6 +2847,9 @@ msgid "Lintel"
 msgstr ""
 
 msgid "Listen to the dial, or ask the branch manager"
+msgstr ""
+
+msgid "Listening…"
 msgstr ""
 
 msgid "Loading bay"
@@ -3176,6 +3200,9 @@ msgid "No."
 msgstr ""
 
 msgid "Nobody got cuffed."
+msgstr ""
+
+msgid "Nobody heard you."
 msgstr ""
 
 msgid "Nobody looks in a laundry cart"
@@ -3954,6 +3981,9 @@ msgstr ""
 msgid "Saved to %s"
 msgstr ""
 
+msgid "Say something…"
+msgstr ""
+
 msgid "Scaffolding to the terrace"
 msgstr ""
 
@@ -4170,6 +4200,9 @@ msgid "Sound captions"
 msgstr "Geräusch-Untertitel"
 
 msgid "Soup of the day is soup."
+msgstr ""
+
+msgid "Speaking to NPCs needs the offline voice files. Tap to type instead."
 msgstr ""
 
 msgid "Spiritually."
@@ -4513,6 +4546,9 @@ msgid "That isn't a Heist Roulette game"
 msgstr "Das ist kein Heist-Roulette-Spiel"
 
 msgid "That won't sit on the cart: carry it"
+msgstr ""
+
+msgid "That's a hostage. That's definitely a hostage."
 msgstr ""
 
 msgid "That's assault on a hero!"
@@ -5113,6 +5149,9 @@ msgstr ""
 msgid "They're cutting the coffee budget again."
 msgstr ""
 
+msgid "Thinking…"
+msgstr ""
+
 msgid "This is the police! Come out with your hands up!"
 msgstr "Hier spricht die Polizei! Kommt mit erhobenen Händen raus!"
 
@@ -5188,6 +5227,16 @@ msgid "Time-locked: opens in %d s"
 msgstr ""
 
 msgid "Time-locked: sealed for the night"
+msgstr ""
+
+msgid "To everyone nearby:"
+msgstr ""
+
+#, c-format
+msgid "To the %s:"
+msgstr ""
+
+msgid "Too far away: nobody heard you."
 msgstr ""
 
 msgid "Too late to call it a false alarm"
@@ -5479,6 +5528,9 @@ msgstr ""
 msgid "WAYS IN"
 msgstr ""
 
+msgid "WET FLOOR"
+msgstr ""
+
 msgid "WORK IN PROGRESS"
 msgstr ""
 
@@ -5698,6 +5750,10 @@ msgid "You're not from round here, are you? I know everyone."
 msgstr ""
 
 msgid "You've been standing there a while, friend."
+msgstr ""
+
+#, c-format
+msgid "You: \"%s\""
 msgstr ""
 
 msgid "Your cousin says a lot of things."

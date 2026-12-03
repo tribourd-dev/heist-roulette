@@ -25,6 +25,9 @@ const GRAB_RANGE := 2.0
 const BREAK_RANGE := 4.0
 const FOLLOW_DISTANCE := 1.2
 const SPEED := 4.5
+## Past this gap (m) she hurries, up to CATCH_UP_MAX (a crew sprint is 7 m/s).
+const CATCH_UP_FROM := 2.0
+const CATCH_UP_MAX := 7.5
 const VAULT_RANGE := 2.5
 const OPEN_TIME := 20.0
 const ALARM_TEXT := "The teller hit the panic button!"
@@ -44,6 +47,16 @@ var color := Color(0.85, 0.85, 0.9)  # bank-uniform grey-white
 # --- Synced (host -> everyone) ---------------------------------------------------
 ## Peer escorting her, or 0.
 var escorted_by := 0
+## Synced (#383): told to get down or put her hands up (spoken orders): "down",
+## "hands_up" or "". Only a pose: she stays at her post, and a grab ends it.
+var cowering := ""
+## Host: seconds until she stands up again.
+var cower_left := 0.0
+## Host (#383 playtest 6): the player she's cowering for. Grabbed or led by them
+## while she still complies, she doesn't hit the panic button: she's their
+## hostage already, not a teller taken by surprise.
+var complied_with := 0
+var _compliant := false  # host: this grab / escort began while she complied
 ## Vault opening progress, 0..1.
 var opening := 0.0
 ## Peer mid-grab (before GRAB_TIME), or 0, and their progress 0..1. For the HUD.
@@ -101,11 +114,14 @@ func _ready() -> void:
 	add_child(tag)
 
 	NetUtil.add_sync(self, [".:position", ".:rotation", ".:escorted_by", ".:opening",
-		".:grabbing_by", ".:grab_progress"])
+		".:grabbing_by", ".:grab_progress", ".:cowering"])
 
 
 ## Back behind the counter, nobody holding her, alarm trigger re-armed.
 func reset() -> void:
+	cowering = ""
+	cower_left = 0.0
+	complied_with = 0
 	position = _home
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -158,6 +174,7 @@ func hold_status(peer: int) -> Dictionary:
 func _start(peer: int, kind: String) -> void:
 	if kind != "grab" or get_interaction(interact_id, peer).is_empty():
 		return
+	_compliant = complies_with(cowering, complied_with, peer)  # before the grab ends the cowering
 	grabbing_by = peer
 	grab_progress = 0.0
 	_grab_t = 0.0
@@ -172,10 +189,12 @@ func escort_at_gunpoint(peer: int) -> void:
 	var p: Node3D = heist.get_player(peer)
 	if p == null or _flat_dist(p.global_position, global_position) > BREAK_RANGE - 0.5:
 		return  # too far to come along: no panic button for nothing
+	var compliant := complies_with(cowering, complied_with, peer)
 	_release()
+	_compliant = compliant
 	escorted_by = peer
 	_gunpoint = true
-	if not _alarm_tripped:
+	if not _alarm_tripped and not _compliant:
 		_alarm_tripped = true
 		heist.raise_alarm(alarm_text, escorted_by)
 		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
@@ -195,7 +214,45 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if npc_body != null:
-		npc_body.set_pose(pose_for(opening, grabbing_by != 0 or escorted_by != 0, npc_body.speed))
+		var held := grabbing_by != 0 or escorted_by != 0
+		npc_body.set_pose(pose_for(opening, held, npc_body.speed) if cowering == "" or held else ("cower" if cowering == "down" else "hands_up"))
+
+
+## Host (#383): down on the floor ("down") or hands up ("hands_up") for
+## `seconds`, because of `peer` (0 for nobody in particular).
+func cower(kind: String, seconds: float, peer := 0) -> void:
+	if escorted_by != 0 or grabbing_by != 0:
+		return
+	cowering = kind
+	cower_left = maxf(cower_left, seconds)
+	if peer != 0:
+		complied_with = peer
+
+
+## Does a grab or lead by `peer` now find her complying (no panic button)? Pure.
+static func complies_with(cowering_now: String, complied: int, peer: int) -> bool:
+	return cowering_now != "" and complied != 0 and complied == peer
+
+
+## Host (#383 playtest 6): "Come with me." from `peer` she complies with: she
+## walks along like an escort (no pistol needed, no panic button). Returns
+## whether she came.
+func lead(peer: int) -> bool:
+	if escorted_by != 0 or grabbing_by != 0 or heist == null:
+		return false
+	var p: Node3D = heist.get_player(peer)
+	if p == null or _flat_dist(p.global_position, global_position) > BREAK_RANGE - 0.5:
+		return false
+	_compliant = complies_with(cowering, complied_with, peer)
+	cowering = ""
+	cower_left = 0.0
+	escorted_by = peer
+	_gunpoint = false
+	if not _alarm_tripped and not _compliant:
+		_alarm_tripped = true
+		heist.raise_alarm(alarm_text, escorted_by)
+		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
+	return true
 
 
 ## The body's pose for these synced states. Pure: while opening the vault or
@@ -209,6 +266,11 @@ static func pose_for(progress: float, held: bool, moving_speed: float) -> String
 
 
 func _host_step(delta: float) -> void:
+	if cower_left > 0.0:
+		cower_left = maxf(0.0, cower_left - delta)
+		if cower_left <= 0.0 or grabbing_by != 0 or escorted_by != 0:
+			cowering = ""
+			cower_left = 0.0
 	if heist == null or not heist.is_active():
 		if escorted_by != 0 or grabbing_by != 0:
 			_release()
@@ -231,7 +293,7 @@ func _step_grab(delta: float) -> void:
 	escorted_by = grabbing_by
 	grabbing_by = 0
 	grab_progress = 0.0
-	if not _alarm_tripped:
+	if not _alarm_tripped and not _compliant:
 		_alarm_tripped = true
 		heist.raise_alarm(alarm_text, escorted_by)
 		heist.heist_event.emit("teller_grabbed", {"by": escorted_by})
@@ -337,7 +399,7 @@ func _follow(escort_pos: Vector3, delta: float, keep := FOLLOW_DISTANCE) -> void
 		Storey.settle(self, delta)
 		return
 	var dir := to_escort / gap
-	var step := minf(SPEED * delta, gap - keep)
+	var step := minf(catch_up_speed(gap) * delta, gap - keep)
 	rotation.y = atan2(-dir.x, -dir.z)
 	if is_inside_tree():
 		# move_and_slide() moves velocity × the engine's frame time, not our delta
@@ -351,6 +413,14 @@ func _follow(escort_pos: Vector3, delta: float, keep := FOLLOW_DISTANCE) -> void
 		global_position += dir * step
 
 
+## How fast she walks to keep up (#383 playtest 7): SPEED close behind, faster as
+## the gap grows, up to a sprint, so a running escort doesn't leave her past BREAK_RANGE. Pure.
+static func catch_up_speed(gap: float) -> float:
+	if gap <= CATCH_UP_FROM:
+		return SPEED
+	return minf(CATCH_UP_MAX, SPEED + (gap - CATCH_UP_FROM) * 4.0)
+
+
 ## The escort can't keep holding E if they're held, tied or caught.
 func _escort_busy(id: int) -> bool:
 	if heist.is_cuffed(id):
@@ -360,6 +430,7 @@ func _escort_busy(id: int) -> bool:
 
 
 func _release() -> void:
+	_compliant = false
 	escorted_by = 0
 	grabbing_by = 0
 	_gunpoint = false

@@ -45,7 +45,7 @@ func _think(seconds: float, seen: int) -> void:
 
 
 func test_levels_place_civilians() -> void:
-	assert_eq(heist.get_civilians().size(), 5, "two customers in the bank hall, one on the mezzanine, a barista and a customer next door (#259)")
+	assert_eq(heist.get_civilians().size(), 7, "two customers, the concierge and the janitor in the bank hall (#383), one on the mezzanine, a barista and a customer next door (#259)")
 	heist._swap_level("jewelry")
 	assert_eq(heist.get_civilians().size(), 7, "2 clerks, 3 customers, a window-shopper and the tailor next door (#259)")
 	for c in heist.get_civilians():

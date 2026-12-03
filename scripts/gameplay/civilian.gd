@@ -88,12 +88,17 @@ var color := Color(0.55, 0.45, 0.35)
 var role_name := "civilian"
 ## Staff carry keycards: the keycard cloner can copy theirs (M9).
 var staff := false
+## Which way they face at home (radians): staff at a post, like the concierge (#383).
+var home_yaw := 0.0
 ## Out cold after a takedown (#184): seconds left (synced through cstate OUT).
 var down_left := 0.0
 ## Weapons: held up at gunpoint (synced; the OUT state with hands up).
 var surrendered := false
 ## Synced (#267): surrendered on the floor ("Everybody on the floor!"), not hands up.
 var floored := false
+## Host (#383): the crew member they surrendered to (a hold-up or a spoken order),
+## 0 for nobody. A guard who finds them reports a hostage situation, not an orphan surrender.
+var captor := 0
 var _body_seen := false  # host: a body in view this tick (#185)
 ## Host: seconds left on the phone (#186).
 var call_left := 0.0
@@ -302,7 +307,7 @@ func reset() -> void:
 	set_physics_process(true)
 	leaving = false
 	position = _home
-	rotation = Vector3.ZERO
+	rotation = Vector3(0, home_yaw, 0)
 	velocity = Vector3.ZERO
 	cstate = CState.IDLE
 	witness = 0.0
@@ -310,6 +315,7 @@ func reset() -> void:
 	down_left = 0.0
 	surrendered = false
 	floored = false
+	captor = 0
 	tumbled = false
 	_tumble_left = 0.0
 	call_left = 0.0
@@ -505,6 +511,7 @@ func _knock(seconds: float) -> void:
 	down_left = seconds
 	surrendered = false
 	floored = false
+	captor = 0
 	witness = 0.0
 	velocity = Vector3.ZERO
 
@@ -621,6 +628,7 @@ func _think(delta: float, seen: int) -> void:
 		if down_left <= 0.0:
 			surrendered = false
 			floored = false
+			captor = 0
 			_let_go()  # comes round: runs for help (or panics in the alarm)
 		return
 	if is_limp():
@@ -974,6 +982,9 @@ func _flat_dist(p: Vector3) -> float:
 
 
 func _move_to(goal: Vector3, speed: float, delta: float) -> void:
+	if not goal.is_finite():
+		velocity = Vector3.ZERO  # never walk at INF/NaN (a missing aim point, #383 playtest 6)
+		return
 	_agent.target_position = goal
 	# Once we've stepped past a point, keep heading for the one after it until
 	# the agent catches up (else at the 0.1 m edge we'd flip back and forth).

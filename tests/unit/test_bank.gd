@@ -71,16 +71,17 @@ func test_casing_areas_on_every_floor() -> void:
 
 
 func test_npcs_stay_within_budget() -> void:
-	# Rigged bodies cost ~14k triangles each: at most 12 NPCs, even on Hard with
-	# the extra guard and a variant's alley or basement guard.
+	# At most 14 NPCs, even on Hard with the extra guard and a variant's alley or
+	# basement guard. (12 when bodies were rigged at ~14k triangles each; the
+	# lobby's concierge and janitor (#383) came with the cartoon bodies, #333.)
 	var most := 0
 	for s in range(0, 16):
 		var lvl := _build(s, "hard")
 		var n: int = lvl.guards.size() + lvl.civilians.size() + (1 if lvl.keyholder != null else 0)
 		most = maxi(most, n)
-		assert_lte(n, 12, "seed %d: %d NPCs" % [s, n])
+		assert_lte(n, 14, "seed %d: %d NPCs" % [s, n])
 		_free(lvl)
-	assert_eq(most, 12, "the budget is used, not exceeded")
+	assert_eq(most, 14, "the budget is used, not exceeded")
 
 
 func test_seed_zero_is_the_reference_layout() -> void:

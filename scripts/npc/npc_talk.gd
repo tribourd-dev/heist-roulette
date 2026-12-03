@@ -393,7 +393,14 @@ func _show(path: NodePath, packed: String, secs: float) -> void:
 	var npc := heist.get_node_or_null(path) as Node3D
 	if npc == null:
 		return
-	var text := I18n.show(packed)
+	show_line(npc, I18n.show(packed), secs)
+
+
+## This peer only: `text` (already in the player's language, or an AI line) as a
+## bubble over `npc` and, within HEAR_RANGE, a caption. NpcVoice uses it (#383).
+func show_line(npc: Node3D, text: String, secs: float) -> void:
+	if heist == null or npc == null:
+		return
 	_bubble(npc, text, secs)
 	var me: Node3D = heist.get_player(multiplayer.get_unique_id())
 	if me != null and me.global_position.distance_to(npc.global_position) <= HEAR_RANGE:

@@ -185,6 +185,8 @@ func _on_session_started() -> void:
 			preload("res://scripts/levels/grand_bank/dev_grand_run.gd").start(self, _heist, Network.dev_grand_run)  # stage 6
 		if Network.dev_beats_host:
 			preload("res://scripts/gameplay/dev_beats_host.gd").start(self, _heist)  # skill beats by a client (#279)
+		if Network.dev_talk_lobby:
+			preload("res://scripts/talk/talk_lobby.gd").start(self, _heist, _players)  # talk to anyone (#383)
 		if Network.dev_job_run:
 			preload("res://scripts/gameplay/dev_job_run.gd").start(self, _heist, _players.get_node("1"))  # the job (#227)
 		if Network.dev_stealth_run:

@@ -2300,11 +2300,34 @@ func _build_shared() -> void:
 	talk.name = "NpcTalk"
 	talk.heist = self
 	add_child(talk)
+	# Talking to NPCs in free text or by voice (#383): the network contract.
+	var talk_net := TalkNet.new()
+	talk_net.name = "TalkNet"
+	talk_net.heist = self
+	add_child(talk_net)
+	var talk_log := TalkLog.new()  # "[talk] recv" on every peer
+	talk_log.name = "TalkLog"
+	talk_log.net = talk_net
+	add_child(talk_log)
+	var talk_director := TalkDirector.new()  # the host decides who answers and what they do
+	talk_director.name = "TalkDirector"
+	talk_director.heist = self
+	add_child(talk_director)
+	var orders := SpokenOrders.new()  # said at gunpoint, it's an order (#383)
+	orders.name = "SpokenOrders"
+	orders.heist = self
+	orders.holdup = _holdup_lines
+	orders.director = talk_director
+	add_child(orders)
+	talk_net.interceptor = orders.intercept
+	talk_director.orders = orders
 	# Footstep noise (audit P1): walking and sprinting are heard; crouching isn't.
 	_footsteps = Footsteps.new()
 	_footsteps.name = "Footsteps"
 	_footsteps.heist = self
 	add_child(_footsteps)
+	# Talking to NPCs, every peer (#383): their voices, the text box and push-to-talk.
+	NpcVoice.attach(self)
 	# Mid-heist surprises (#207).
 	# The job (#227): picked when each level is built.
 	_job = Job.new()

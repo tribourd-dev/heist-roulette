@@ -53,6 +53,14 @@ const BRIEF: Array[String] = [
 	"BASEMENT — deposit boxes; a plug under the vault that wants a bang",
 ]
 
+## The lobby's staff posts (#383; unmirrored). The concierge faces the front
+## door with the Founder's Statue well outside his view; the janitor faces the
+## statue's plinth from the hall's west side.
+const CONCIERGE_AT := Vector3(1.6, 0, -1.8)
+const CONCIERGE_YAW := 2.85
+const JANITOR_AT := Vector3(-7.5, 0, -2.0)
+const JANITOR_YAW := -1.928
+
 const C_CARPET := Color(0.36, 0.22, 0.2)
 const C_CONCRETE := Color(0.4, 0.4, 0.4)
 const C_SCREEN := Color(0.35, 0.85, 1.0, 0.92)
@@ -305,6 +313,11 @@ func build_target() -> void:
 	# Customers in the hall (#54), and one who wandered up to the mezzanine
 	# (before the second, so the phone carrier stays the hall's on layout 0).
 	_add_civilian("Customer1", Vector3(-4, 0, -2.5), [Vector3(-2, 0, -4.2), Vector3(4, 0, -2.6)], Color(0.55, 0.4, 0.3))
+	# The lobby's staff (#383, talk to anyone): the concierge by the front door,
+	# facing it with the statue behind him, and the janitor mopping between the
+	# statue and the hall, facing the statue. Each stays at a post.
+	_add_post("Concierge", CONCIERGE_AT, CONCIERGE_YAW, Color(0.2, 0.22, 0.35))
+	_add_post("Janitor", JANITOR_AT, JANITOR_YAW, Color(0.3, 0.42, 0.32))
 	_add_civilian("Customer4", Vector3(12, UP, -3), [Vector3(12, UP, -9), Vector3(5, UP, -9)], Color(0.45, 0.3, 0.5))
 	_add_civilian("Customer2", Vector3(5, 0, -8.5), [Vector3(9, 0, -8.0), Vector3(3.5, 0, -7.5)], Color(0.35, 0.45, 0.55))
 
@@ -340,6 +353,15 @@ func build_target() -> void:
 	GoldCart.add_to(self)
 	# "One More Thing": the Founder's Statue by the front door (last in `bags`).
 	FounderStatue.add_to(self)
+
+
+## A member of staff standing at a post (one wander point), facing `yaw`
+## (unmirrored; the layout mirrors it). Its role is its name.
+func _add_post(n: String, at: Vector3, yaw: float, color: Color) -> void:
+	_add_civilian(n, at, [], color, true)
+	var c: Civilian = civilians[-1]
+	c.home_yaw = -yaw if mirrored else yaw
+	c.rotation.y = c.home_yaw
 
 
 ## Host: the vault's floor plug was blown: the vault counts as open.

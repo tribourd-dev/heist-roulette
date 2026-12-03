@@ -46,6 +46,8 @@ const GUARD_WARN_TRESPASS: Array = ["Sir, you can't be back here!", "Excuse me! 
 ## (Guard.BODY_TIME, then the warning): the crew's window to drag them away.
 const GUARD_WARN_OUT_COLD: Array = ["Hey... buddy? Are you napping on the job?", "Why is everyone lying down? Is this a drill?", "Uh, you alright down there?"]
 const GUARD_WARN_TIED: Array = ["Who wrapped you up like a birthday present?", "Hang on, is that a knot? Hang on!", "Is this a team-building thing? Nobody told me about a team-building thing."]
+## A guard finds the crew's hostages (someone surrendered to a crew member, #383).
+const GUARD_WARN_HOSTAGE: Array = ["Hostages?! Okay. Okay. Deep breaths. Calling it in.", "Everybody stay down! Nobody's a hero today. Especially me.", "That's a hostage. That's definitely a hostage."]
 const GUARD_WARN_HANDS_UP: Array = ["Who are you surrendering to? ...Oh. Oh no.", "Is this a hold-up or a yoga class?", "Hands up? Who said hands up? I didn't say hands up."]
 
 ## Two customers standing about.

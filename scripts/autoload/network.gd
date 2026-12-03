@@ -21,7 +21,7 @@ const NOT_FORCED := -2
 const MAX_PLAYERS := 4
 ## Bump whenever RPC signatures or synced properties change: peers on different
 ## versions can't play together (checked in SteamPeer's handshake and lobby data).
-const PROTOCOL_VERSION := 5  # 5: layouts (choice() per seed pair, the museum); 4: host-timed holds (K15)
+const PROTOCOL_VERSION := 6  # 6: NPC speech delivery in TalkNet
 
 ## Dev/test flags, set from command-line user args (after `--`):
 ##   --host            start hosting immediately
@@ -106,6 +106,13 @@ var dev_open_mic := false
 ## --voice-test: voice sends a test tone instead of the microphone, on any
 ## transport (ENet too), so the voice path can be checked without Steam (#62).
 var dev_voice_test := false
+## --dev-stt-file=PATH (#383): once in the heist, transcribe this WAV through the
+## push-to-talk path (whisper.cpp) and say it to everyone nearby. Works in
+## exported builds too (tools/release_check.sh can check local AI there).
+var dev_stt_file := ""
+## --dev-talk-voices (#383, host): two NPCs in different rooms speak test lines
+## every few seconds through TalkNet, to measure NPC voices (--perf), exported builds too.
+var dev_talk_voices := false
 ## --voice-shout (#340): the test tone is a shout (implies --voice-test), so a
 ## shout's noise can be checked without a microphone. Debug builds only.
 var dev_voice_shout := false
@@ -133,6 +140,16 @@ var dev_punch_after := 0.0
 var dev_limp := 0
 ## --dev-beats-host (#279): guards still, civilians held, for `skill_beats` played by a client.
 var dev_beats_host := false
+## --talk-brain=auto|scripted|llama (#383): who decides what NPCs say. Auto runs
+## the local model when local_ai/ is there and there's a display.
+var dev_talk_brain := "auto"
+## --talk-lobby (host, #383): the statue lobby set up for talking (implies --one-more-thing).
+var dev_talk_lobby := false
+## --dev-talk-host (host, #383): the host's half of the talk_lobby scenario.
+var dev_talk_host := false
+## --dev-orders-host (host, #383): the host's half of the talk_orders scenario
+## (spoken orders at gunpoint; implies --talk-lobby).
+var dev_orders_host := false
 
 ## "enet" (LAN, dev, CI) or "steam" (online through Steam lobbies, #61).
 var transport := "enet"
@@ -310,7 +327,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -435,6 +452,23 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.restart_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--dev-beats-host":
 			result.beats_host = true
+		elif arg.begins_with("--talk-brain="):
+			var b := arg.get_slice("=", 1)
+			result.talk_brain = b if b in ["auto", "scripted", "llama"] else "auto"
+		elif arg == "--talk-lobby":
+			result.talk_lobby = true
+			result.one_more_thing = true
+			result.start_heist = true
+		elif arg == "--dev-orders-host":
+			result.orders_host = true
+			result.talk_lobby = true
+			result.one_more_thing = true
+			result.start_heist = true
+		elif arg == "--dev-talk-host":
+			result.talk_host = true
+			result.talk_lobby = true
+			result.one_more_thing = true
+			result.start_heist = true
 		elif arg.begins_with("--challenge="):
 			result.challenge = arg.get_slice("=", 1)
 		elif arg.begins_with("--dev-ping-after="):
@@ -464,6 +498,10 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.all_levels = true
 		elif arg.begins_with("--join-lobby="):
 			result.join_lobby = arg.get_slice("=", 1).to_int()
+		elif arg.begins_with("--dev-stt-file="):
+			result.stt_file = arg.substr(arg.find("=") + 1)
+		elif arg == "--dev-talk-voices":
+			result.talk_voices = true
 	if result.setpiece_run != "" and result.start_heist_in > 0.0:
 		result.start_heist = false  # K35: wait for a joined client, then play the set pieces
 	if result.one_more_thing:
@@ -473,6 +511,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.seed = 0
 		if result.saboteur == NOT_FORCED:
 			result.saboteur = -1
+	if result.talk_lobby and result.night == "":
+		result.night = "none"  # a plain night: nothing rearranges the lobby
 	return result
 
 
@@ -517,10 +557,16 @@ func apply_dev_args() -> void:
 	dev_punch_after = args.punch_after
 	dev_limp = args.limp
 	dev_beats_host = args.beats_host
+	dev_talk_brain = args.talk_brain
+	dev_talk_lobby = args.talk_lobby
+	dev_talk_host = args.talk_host
+	dev_orders_host = args.orders_host
 	dev_saboteur = args.saboteur
 	dev_net_delay_ms = args.net_delay
 	dev_open_mic = args.open_mic
 	dev_voice_test = args.voice_test and OS.is_debug_build()
+	dev_stt_file = args.stt_file
+	dev_talk_voices = args.talk_voices
 	dev_voice_shout = args.voice_shout and OS.is_debug_build()
 	dev_scenario = args.scenario
 	dev_report = args.report

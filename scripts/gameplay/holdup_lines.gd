@@ -461,6 +461,7 @@ func _do(peer: int, _line: String, npc: Node3D, r: Dictionary, emit_held: bool) 
 				npc.surrender(t)
 			if npc is Civilian:
 				npc.floored = r.do == "floor"
+				npc.captor = peer  # their hostage now (the guards' alarm says so)
 			if emit_held and not was_surrendered:
 				heist.heist_event.emit("held_up", {"by": peer, "target": _key(npc)})
 		"phone":

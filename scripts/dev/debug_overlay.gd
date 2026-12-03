@@ -27,6 +27,8 @@ static func install(parent: Node, level: Node, visible_at_start: bool) -> DebugO
 	o.visible = visible_at_start
 	o.process_mode = Node.PROCESS_MODE_ALWAYS
 	parent.add_child(o)
+	if DisplayServer.get_name() != "headless":
+		FiniteWatch.install(o, parent)  # names any visual whose transform goes NaN/INF (#383 playtest 6)
 	return o
 
 

@@ -28,6 +28,8 @@ const ACCESSORIES: Array[String] = ["none", "hair", "hat", "bun"]
 const HAIR: Array[Color] = [Color(0.25, 0.15, 0.08), Color(0.08, 0.06, 0.05), Color(0.85, 0.7, 0.35), Color(0.55, 0.25, 0.1)]
 
 var role := "civilian"
+## Measured speeds above this (m/s) are a teleport, not a walk.
+const MAX_SPEED := 20.0
 ## Horizontal speed (m/s), measured from how the NPC really moves.
 var speed := 0.0
 var _npc_pose := ""
@@ -100,10 +102,14 @@ func accessory() -> String:
 
 func _process(delta: float) -> void:
 	var gp := global_position
-	if _last_p != Vector3.INF and delta > 0.0:
-		var flat := Vector2(gp.x - _last_p.x, gp.z - _last_p.z).length() / delta
+	if _last_p != Vector3.INF and delta > 0.0 and gp.is_finite():
+		# A teleport or a near-zero frame can make this huge; an infinite sample would
+		# turn the lerp into NaN for good, and NaN reaches every limb (#383 playtest 6).
+		var flat := minf(Vector2(gp.x - _last_p.x, gp.z - _last_p.z).length() / delta, MAX_SPEED)
 		speed = lerpf(speed, flat, clampf(delta * 8.0, 0.0, 1.0))
-	_last_p = gp
+	if not is_finite(speed):
+		speed = 0.0
+	_last_p = gp if gp.is_finite() else _last_p
 	apply_state({"npc_pose": toon_pose(_npc_pose), "speed": speed, "idle_pose": ROLES[role].idle,
 		"run_at": NPC_RUN_AT, "knocked_out": _npc_pose == "out"}, delta)
 	if _torch != null:

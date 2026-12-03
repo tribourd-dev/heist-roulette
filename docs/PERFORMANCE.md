@@ -48,6 +48,21 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## NPC voices (#383, talk to anyone), 2026-12-03
+
+Same machine (Ryzen 7 3700X, RTX 2060, Forward+), windowed 1280 × 720, vsync on, `--perf=24`, scripted brain, two rounds each, run under the shared lock (no other windowed run, other agents' headless work going on). Bank: `--talk-lobby` (the statue lobby, the player in the hall); voices: `--dev-talk-voices` (the concierge and the janitor each say a new line every 6 s, both synthesising at once). Grand Bank: `--start-heist --seed=0 --start-at=0,-3`; `--dev-talk-voices` picks the Teller and the Barista, and only the Teller is within the 20 m hearing range, so one voice.
+
+| Run | fps | frame avg / p95 / p99 / worst (ms) | 1 % low |
+|---|---|---|---|
+| Bank, silent | 60, 60 | 16.67 / 16.67 / 16.67 / 16.67 (both rounds) | 60 |
+| Bank, two voices | 47, 46 | 21.5–21.9 / 50.0 / 104–112 / 132–142 | 9–10 |
+| Grand Bank, silent | 59, 59 | 16.9–17.0 / 18.1–18.4 / 20.5–25.0 / 25–33 | 40–49 |
+| Grand Bank, one voice | 52, 52 | 19.1–19.2 / 32–33 / 59–68 / 119–130 | 15–17 |
+
+- **Criterion 8 (≤ 10 % of the average fps and p95 versus silence) is not met:** the bank loses ~22 % of its fps and triples p95. The cost is GPU contention: best-tts runs Kokoro as compute shaders on the same RTX 2060 that draws the frame. It comes in bursts while a line synthesises (~1.4–3.8 s from the line to its first audio here), not while it plays.
+- First audio (line received → audible): bank 1.4–3.8 s (the second voice waits for the first), Grand Bank 1.3–2.1 s.
+- The spec's fallback, godot-kokoro on the CPU (ONNX), is an owner decision (they chose best-tts). Recorded as `KNOWN_ISSUES.md` T10.
+
 ## Toon kit as the default look (#423), 2026-12-03
 
 Same machine (Ryzen 7 3700X, RTX 2060, Forward+). Windowed 1600 × 900, seed 0, `--start-heist`, `--perf=10` at a fixed free camera (local-only `SHOT_CAM` hack), the kit against `--bean-bodies` in the same session, alternating. **Another agent ran the full test suite on this machine at the same time**, so these are lower bounds; the bean runs read the same noise.
