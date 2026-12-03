@@ -1408,7 +1408,8 @@ func can_spot(p: Node3D) -> bool:
 	var low: bool = p.get("crouching") == true
 	var target := p.global_position + Vector3(0, 0.7 if low else 1.2, 0)
 	var to := target - eye
-	if to.length() > VIEW_RANGE * view_scale * (CROUCH_VIEW if low else 1.0):
+	var reach: float = heist.level.spot_reach(p) if heist.level != null and heist.level.has_method("spot_reach") else 1.0  # a dye pack; a hiding place (Grand Bank)
+	if to.length() > VIEW_RANGE * view_scale * (CROUCH_VIEW if low else 1.0) * reach:
 		return false
 	if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 		return false

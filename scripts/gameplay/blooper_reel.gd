@@ -94,13 +94,36 @@ const COUNTS := {
 	"bag_burst": [["bursts", "by"], ["rigs_popped", "rigged_by"]],
 	"van_stalled": [["stalls", "by"]],
 	"tip_off": [["tips", "by"]],
+	# The Grand Bank's set pieces (stage 4, #354).
+	"door_jammed": [["door_jams", "by"]],
+	"door_flung": [["flings", "by"], ["flung", "id"]],
+	"tube_sent": [["tubes", "by"]],
+	"tube_wrong_room": [["tube_misses", "by"]],
+	"polisher_runaway": [["runaways", "by"]],
+	"slipped": [["slips", "by"]],
+	"conveyor_rode": [["rides", "by"]],
+	"conveyor_reversed": [["reversals", "by"]],
+	"door_bonk": [["door_bonked", "id"]],
+	"chandelier_fell": [["chandeliers", "by"]],
+	"box_opened": [["boxes", "by"]],
+	"wheel_solo": [["wheel_solos", "by"]],
+	"clock_wound": [["clocks", "by"]],
+	"freezer_friend": [["freezes", "by"], ["frozen", "id"]],
+	"freezer_guard": [["guards_frozen", "by"]],
+	"sign_edited": [["letters", "by"]],
+	"hoist_stolen": [["hoists", "by"]],
+	"detector_beep": [["beeps", "by"]],
+	"atm_thumped": [["thumps", "by"]],
+	"piano_played": [["piano", "by"]],
+	"laundry_hid": [["laundry", "by"]],
 }
 ## Counters only the saboteur can earn: no award may read them.
 const SABOTEUR_ONLY: Array[String] = ["stalls", "tips", "swaps", "rigs", "rigs_popped"]
 ## Counters that mean a player did something (for Bystander and Ghost).
 const ACTIVE: Array[String] = ["thrown", "grabbed", "secured", "took", "rescues", "takedowns", "tased", "shots",
 	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks",
-	"statue_steadies", "statue_clangs", "statue_crashes", "cart_helps"]
+	"statue_steadies", "statue_clangs", "statue_crashes", "cart_helps", "tubes", "rides", "chandeliers", "boxes", "clocks",
+	"guards_frozen", "letters"]
 
 ## Awards, rarest first: each goes to its best scorer who has no title yet.
 const AWARDS: Array[Dictionary] = [
@@ -190,6 +213,8 @@ static func new_facts() -> Dictionary:
 		"stagger_what": {},  # peer -> what they first bonked a guard with (#335)
 		"team_bonk": [],     # [by, id, dropped], the first teammate bonk (#335)
 		"statue": {},        # the Founder's Statue (#342): {what: {peer: first thing clanged}, by, dents, touched}
+		"junk": [],          # Grand Bank deposit boxes (#354): [by, what], the first junk found
+		"sign": "",          # Grand Bank roof sign (#354): what it says now, if anyone edited it
 	}
 
 
@@ -232,6 +257,11 @@ static func record(f: Dictionary, kind: String, data: Dictionary, t: float) -> v
 				f["team_bonk"] = [int(data.get("by", 0)), int(data.get("id", 0)), bool(data.get("dropped", false))]
 		"assault_started":
 			f.assault = true
+		"box_opened":
+			if data.get("what", "") == "junk" and f.get("junk", []).is_empty():
+				f["junk"] = [int(data.get("by", 0)), str(data.get("junk", ""))]
+		"sign_edited":
+			f["sign"] = str(data.get("reads", ""))
 		"bag_grabbed":
 			if data.get("kind", "") == "statue":  # picked up counts as touched (#342)
 				var sg: Dictionary = f.get("statue", {})
@@ -381,6 +411,7 @@ static func candidates(f: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 	_counted(out, f, names, "taped", 5.0, I18n.pack("A camera got %s's face on tape."), "")
 	_counted(out, f, names, "tapes", 6.0, I18n.pack("%s walked off with the security tapes."), "")
 	_statue_lines(out, f, names)
+	_set_piece_lines(out, f, names)
 	if f.screams == 1:
 		_add(out, 4.0, 0, I18n.pack("A civilian screamed."))
 	elif f.screams > 1:
@@ -636,3 +667,32 @@ static func _counted(out: Array[Dictionary], f: Dictionary, names: Dictionary, k
 		_add(out, s, top[0], I18n.pack(one, [names[top[0]]]))
 	else:
 		_add(out, s, top[0], I18n.pack(many, [names[top[0]], top[1]]))
+
+
+## The Grand Bank's set pieces (stage 4, #354): one line each, the rare ones first.
+static func _set_piece_lines(out: Array[Dictionary], f: Dictionary, names: Dictionary) -> void:
+	_counted(out, f, names, "chandeliers", 9.5, I18n.pack("%s brought the chandelier down."), "")
+	_counted(out, f, names, "flung", 8.5, I18n.pack("%s got flung out of the revolving door."),
+		I18n.pack("%s got flung out of the revolving door %s times."))
+	_counted(out, f, names, "door_jams", 6.0, I18n.pack("%s jammed the revolving door."), I18n.pack("%s jammed the revolving door %s times."))
+	_counted(out, f, names, "tube_misses", 7.0, I18n.pack("%s's tube capsule went to the wrong room."), "")
+	_counted(out, f, names, "tubes", 4.0, I18n.pack("%s posted loot down the tubes."), I18n.pack("%s posted loot down the tubes %s times."))
+	_counted(out, f, names, "runaways", 7.5, I18n.pack("%s let go of the floor polisher."), "")
+	_counted(out, f, names, "slips", 7.0, I18n.pack("%s slipped on the wet floor."), I18n.pack("%s slipped on the wet floor %s times."))
+	_counted(out, f, names, "rides", 7.0, I18n.pack("%s rode the mail conveyor out."), "")
+	_counted(out, f, names, "reversals", 5.0, I18n.pack("%s flipped the mail conveyor."), "")
+	_counted(out, f, names, "door_bonked", 7.0, I18n.pack("%s got bonked by the vault door."), "")
+	_counted(out, f, names, "wheel_solos", 6.0, I18n.pack("%s turned the vault wheel alone."), "")
+	_counted(out, f, names, "clocks", 6.5, I18n.pack("%s wound the master clock forward."), "")
+	_counted(out, f, names, "frozen", 8.0, I18n.pack("%s got shut in the freezer."), I18n.pack("%s got shut in the freezer %s times."))
+	_counted(out, f, names, "guards_frozen", 7.5, I18n.pack("%s shut a guard in the freezer."), "")
+	_counted(out, f, names, "hoists", 6.5, I18n.pack("%s sent the loaded hoist off."), "")
+	_counted(out, f, names, "beeps", 5.0, I18n.pack("%s set off the metal detector."), "")
+	_counted(out, f, names, "thumps", 4.0, I18n.pack("%s thumped the ATM."), I18n.pack("%s thumped the ATM %s times."))
+	_counted(out, f, names, "piano", 4.5, I18n.pack("%s played the grand piano."), "")
+	_counted(out, f, names, "laundry", 5.0, I18n.pack("%s hid in a laundry cart."), "")
+	var junk: Array = f.get("junk", [])
+	if junk.size() == 2 and names.has(junk[0]):
+		_add(out, 7.5, junk[0], I18n.pack("%s found %s in a deposit box.", [names[junk[0]], junk[1]]))
+	if str(f.get("sign", "")) != "":
+		_add(out, 8.0, 0, I18n.pack("The sign now says: %s", [f.sign]))

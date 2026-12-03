@@ -301,6 +301,7 @@ const DOORS := [
 	[0, -12.0, -28.0, 1.8, "z"], [0, 12.0, -28.0, 1.8, "z"], [0, 0.0, -32.0, 1.8, "x"],
 	# G: outside doors (the kitchen's moved east of the north-west chamfer, stage 2b)
 	[0, -28.0, -30.0, 1.8, "z"], [0, -19.5, -48.0, 1.8, "x"], [0, 0.0, -48.0, 1.8, "x"],
+	[0, -28.0, -34.0, 1.1, "z", {"vent": true}],  # the mail conveyor's flap into the mail cage (stage 4: MailConveyor; a push-bar flap)
 	[0, 28.0, -18.0, 1.8, "z"], [0, 22.0, -37.25, 2.8, "z"], [0, 17.1, -48.0, 1.8, "x"],  # the roller door in the notch; the dock door
 	# G: staff
 	[0, 26.0, -12.0, 1.8, "x"], [0, -16.0, -30.0, 1.8, "z"], [0, -16.0, -42.0, 1.8, "z"],

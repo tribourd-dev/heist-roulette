@@ -102,7 +102,10 @@ func current_hazards() -> Array[Dictionary]:
 		var home: Vector3 = p.get("_home")
 		list.append({"name": str(p.name), "pos": p.global_position, "knocked": bool(p.knocked), "carried": held,
 			"home": parent.to_global(home) if parent != null else home, "fall_yaw": float(p.fall_yaw), "size": p.size})
-	return hazards(list)
+	var out := hazards(list)
+	if level.has_method("extra_hazards"):
+		out.append_array(level.extra_hazards())  # the Grand Bank's wet floor (FloorPolisher)
+	return out
 
 
 func _process(_delta: float) -> void:
@@ -186,3 +189,5 @@ func _trip(id: int, h: Dictionary, at: Vector3) -> void:
 		heist.drop_item_of(id, at)
 	print("[trip] %d tripped on %s (%s)" % [id, h.kind, h.prop])
 	heist.heist_event.emit("tripped", {"by": id, "on": h.kind, "prop": h.prop})
+	if h.kind == "wet":
+		heist.heist_event.emit("slipped", {"by": id, "on": "wet"})  # the polisher's trail (Grand Bank)

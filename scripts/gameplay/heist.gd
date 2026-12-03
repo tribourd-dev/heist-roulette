@@ -1540,8 +1540,8 @@ func _draw_effects() -> void:
 ## (footsteps): a wall between them muffles it.
 func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
 	noise_made.emit(point, radius, through_walls)
-	if state != State.CASING:
-		return
+	if state != State.CASING or (level != null and level.has_method("masks_noise") and level.masks_noise(point, radius)):
+		return  # (the Grand Bank's floor polisher drowns out footsteps and picks)
 	for g in _guards:
 		if not Storey.hears(point, g.global_position, radius):
 			continue  # muffled through floors

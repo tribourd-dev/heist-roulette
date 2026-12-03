@@ -116,6 +116,7 @@ func build_target() -> void:
 	population = GBPopulation.build(self)
 	_build_clink()
 	GBExtras.build(self)
+	set_pieces = GBSetPieces.build(self)  # stage 4: the set pieces and the smaller gags
 	districts = GBDistricts.new()
 	districts.name = "Districts"
 	districts.mirrored = mirrored
@@ -137,6 +138,8 @@ func build_target() -> void:
 
 ## Stage 3's people (GBPopulation).
 var population: GBPopulation
+## Stage 4's set pieces (GBSetPieces).
+var set_pieces: GBSetPieces
 ## Stage 3: the Clink (GBClink) and Pigeon Court's pigeons (GBPigeons).
 var clink: GBClink
 var pigeons: GBPigeons
@@ -218,7 +221,22 @@ func is_restricted(point: Vector3) -> bool:
 ## false alarm was called off at the desk.
 func guard_focus() -> float:
 	var desk = obstacles.get("false_alarm_desk")
-	return desk.focus() if desk != null else 1.0
+	var f: float = desk.focus() if desk != null else 1.0
+	return f * (set_pieces.focus() if set_pieces != null else 1.0)  # the master clock's minute (stage 4)
+
+
+## Stage 4's hooks (GBSetPieces): a noise the polisher's drone covers (heist.make_noise),
+## the wet floor (SlipTrip), how far guards recognise someone (guard.can_spot).
+func masks_noise(point: Vector3, radius: float) -> bool:
+	return set_pieces != null and set_pieces.masks_noise(point, radius)
+
+
+func extra_hazards() -> Array[Dictionary]:
+	return set_pieces.hazards() if set_pieces != null else ([] as Array[Dictionary])
+
+
+func spot_reach(p: Node3D) -> float:
+	return set_pieces.spot_reach(p) if set_pieces != null else 1.0
 
 
 ## Is anyone watching the cameras? (The operator: GBPopulation.)
@@ -287,7 +305,7 @@ func objective_ids() -> Array[String]:
 ## obstacles start over.
 func reset_target() -> void:
 	var manager: Node = population.manager if population != null else null
-	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons]:
+	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons, set_pieces]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 
@@ -393,6 +411,8 @@ func _track_visibility() -> void:
 	moving.append_array(civilians)
 	moving.append_array(prop_items)
 	moving.append_array(props)
+	if set_pieces != null:
+		moving.append_array(set_pieces.moving())
 	for n in [cart, keyholder, population.manager if population != null else null]:
 		if n != null:
 			moving.append(n)
