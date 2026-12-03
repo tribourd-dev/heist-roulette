@@ -31,6 +31,12 @@ const LOCK_TEXT := {
 	"thermal": "THE VAULT DOOR: a thermal lock — the drill, and mind the heat",
 	"keys": "THE VAULT DOOR: two keys turned together — the president's and the cabinet's",
 }
+## The brief's line on the renovation (GBVariants' `reno`).
+const RENO_TEXT := {
+	"north_west": "RENOVATION: the first floor's north-west wing — a hole through to the canteen",
+	"vice_presidents": "RENOVATION: the vice-presidents' offices — a tarp over the control room's skylight",
+	"deposit_hall": "RENOVATION: half the deposit hall — plasterboard through to the counting room",
+}
 const TIMELOCK_TEXT: Array[String] = [
 	"THE TIME LOCK: open 45 s every 4 minutes — watch the wall clocks",
 	"THE TIME LOCK: open 30 s every 3 minutes — watch the wall clocks",

@@ -8,7 +8,7 @@ extends GBNight
 
 const TOWER_AT := Vector3(-5.6, 0.0, -1.9)
 const TOWER_SIZE := Vector3(0.7, 1.2, 0.7)
-const GUESTS: Array[String] = ["Secretary", "Trader"]
+const GUESTS: Array[String] = ["Secretary", "Trader"]  # i18n-ignore (node names)
 ## Where the guests mingle (unmirrored), round the statue.
 const MINGLE: Array[Vector3] = [Vector3(-2.2, 0, -2.4), Vector3(-4.6, 0, -2.2), Vector3(-1.0, 0, -3.2), Vector3(-5.2, 0, -3.4)]
 const GUARD := "GuardExec"

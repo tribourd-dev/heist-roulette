@@ -29,7 +29,7 @@ extends Node
 ## hiding are not in it). Tools are not fetched: a gate's hold time stands for
 ## its answer. Prints "[grand-run] ..." lines and ends
 ## "[grand-run] done: crew N, way in X, M:SS heist time, take $T, line $L, met=..",
-## then quits.
+## then quits when headless.
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -141,8 +141,9 @@ func _run() -> void:
 	@warning_ignore("integer_division")
 	print("[grand-run] done: crew %d, way in %s, %d:%02d heist time, take $%d, line $%d, met=%s, trips %d, state=%s (walked: %s)" % [
 		crew, _approach.id, int(t) / 60, int(t) % 60, take, line, take >= line, _trips, HeistScript.State.keys()[_heist.state], ", ".join(walked)])
-	await get_tree().create_timer(1.0).timeout
-	get_tree().quit()  # a measurement: done is done
+	if DisplayServer.get_name() == "headless":
+		await get_tree().create_timer(1.0).timeout
+		get_tree().quit()  # a measurement: done is done (windowed, the results screen stays up)
 
 
 func _night_id() -> String:
@@ -391,9 +392,10 @@ func _open_gate(id: int, g: String) -> void:
 	if o == null or _gate_open(g):
 		return
 	if _busy.has(g):
-		while not _gate_open(g):
+		while not _gate_open(g) and _busy.has(g):
 			await get_tree().physics_frame
-		return
+		if _gate_open(g):
+			return
 	_busy[g] = id
 	match g:
 		"timelock_gate":
@@ -442,6 +444,7 @@ func _open_gate(id: int, g: String) -> void:
 				_lvl.cage._open()
 			_say(id, "opens %s" % g)
 	_done_gates[g] = true
+	_busy.erase(g)  # a door that shuts behind them is someone's to open again
 
 
 func _gate_open(g: String) -> bool:

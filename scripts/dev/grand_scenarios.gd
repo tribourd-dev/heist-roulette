@@ -10,7 +10,7 @@ extends RefCounted
 ##   up, Box 404 (seed 0's job) off its shelf, back up and out to the van, and
 ##   away. Guards, cameras and customers on hold (the way's mechanics, as the
 ##   bank's `_calm` runs). Goal: a win, the job done, no alarm.
-## - grand_loud: the alarm and the Head Office's own pacing: a door forced in
+## - grand_loud (guards, cameras and customers on hold): the alarm and the Head Office's own pacing: a door forced in
 ##   the security wing rings it, the police are 180 s out (Normal, the Grand
 ##   Bank's pacing, not the small maps' 90), and the false-alarm desk in the
 ##   control room, held for 4 s within 40 s, calls it off ("Sorry, wrong
@@ -29,7 +29,7 @@ const ONE := 3.7
 
 const DEFS := {
 	"grand_quiet": {"timeout": 300.0, "about": "Head Office, quiet (guards, cameras and customers on hold): the job board, the brief's vault, time-lock and renovation lines, in unmasked by reception and the marble stair, mask up, Box 404 from the deposit hall to the van, leave (goal: a win, the job done, no alarm)"},  # i18n-ignore
-	"grand_loud": {"timeout": 200.0, "about": "Head Office, loud: force a door in the security wing, the alarm rings with the police 180 s out (the Grand Bank's pacing), hold E at the false-alarm desk within 40 s: called off, the police timer stopped"},  # i18n-ignore
+	"grand_loud": {"timeout": 200.0, "about": "Head Office, loud (guards, cameras and customers on hold): force a door in the security wing, the alarm rings with the police 180 s out (the Grand Bank's pacing), hold E at the false-alarm desk within 40 s: called off, the police timer stopped"},  # i18n-ignore
 	"grand_solo": {"timeout": 240.0, "about": "Head Office, solo (guards, cameras and customers on hold): the brief's score line is the solo line, wind the master clock (hold E 8 s), the time lock opens now, walk through it to the man-trap"},  # i18n-ignore
 }
 
@@ -106,8 +106,7 @@ static func _loud(r: ScenarioRunner) -> void:
 	if not await to_head_office(r):
 		return
 	var h := r.heist()
-	for n in h.get_civilians() + h._cameras:
-		n.process_mode = Node.PROCESS_MODE_DISABLED  # the guards stay: the desk is theirs to ignore
+	_hold_everyone(r)  # a guard who heard it would catch a solo player at the desk: this checks the desk
 	# The east corridor's door into the security wing (first floor): force it.
 	await Scenarios.mask_up(r)
 	await Scenarios.place(r, _m(r, Vector3(10.6, ONE + 0.1, -14)), false)
@@ -122,8 +121,10 @@ static func _loud(r: ScenarioRunner) -> void:
 	# The control room's desk: hold E for 4 s within 40 s.
 	var desk: Node3D = h.level.obstacles.get("false_alarm_desk")
 	var stand := _m(r, Vector3(20, ONE, -13.8))
-	await r.walk_to(stand, [_m(r, Vector3(14, ONE, -14)), _m(r, Vector3(17.5, ONE, -14))], 0.5, 15.0)
+	await r.walk_to(stand, [_m(r, Vector3(14, ONE, -14)), _m(r, Vector3(14, ONE, -16)), _m(r, Vector3(17.5, ONE, -16)), _m(r, Vector3(20, ONE, -15))], 0.5, 15.0)  # the control room's door is at z -16
 	await r.aim_at(desk.global_position)
+	r.note("at the desk: me %s, desk %s, offer %s, aiming at %s" % [r.player().global_position, desk.global_position,
+		desk.get_interaction("false_alarm_desk", r.player().name.to_int()), r.player().get("aim_target")])
 	var off := await r.hold("interact", func() -> bool: return not h.is_alarm(), 7.0)
 	r.check("'Sorry, wrong button': the alarm called off at the desk", true, off)
 	r.check("back to sneaking", HeistScript.State.CASING, h.state)

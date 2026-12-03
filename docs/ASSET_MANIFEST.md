@@ -563,3 +563,21 @@ Built in code (`gb_dressing.gd`, `gb_furniture.gd`), no asset files: GBFurniture
 | Knock-over props: water cooler, parcel, stock pot, stapler, mug, paint tin, vending machine, drinks trolley, globe, wet-floor sign, coffee sack, bucket | coloured boxes (bins, plants and chairs already have models) | 46 props on every storey: a throwable near every guard | small props, one mesh each, that read at 10 m and look right lying on their side |
 | Room plaques (24) and directory boards (5) | district-coloured boards with brass edges, Label3D text | over the main doors, and on the core corridor's south wall on B1, G, 1 and 2 | enamel door plaques; a "you are here" board (the text stays a translated Label3D) |
 | Deposit wall, revolving door, polisher, conveyor, chandelier (stage 4's, restyled) | brass boxes on a dark casing; brass frames on glass; a red round housing; slats and hazard stripes; the pack's tiers on the rideable rig | the deposit hall, the portico, the hall, the mail room, the atrium | see stage 4's table; the deposit wall wants a model of a box door that swings |
+
+## Grand Bank stage 6: the vault, the nights and the room tone (#356; code-built placeholders today)
+
+| Asset | Placeholder now | Where | Needed |
+|---|---|---|---|
+| `kit_vault_interior` (jade wainscot, brass pilasters, coffered steel ceiling) | jade and brass boxes, dark steel beams with brass edges (`gb_vault_dressing.gd`) | the vault (D12, B2) | marble and jade panels, brass mouldings, a riveted coffered ceiling |
+| `kit_deposit_drawers_vault` | dark casings with steel drawer fronts and brass pulls, six banks | the vault's side walls | drawer banks with numbered brass plates and keyholes |
+| `kit_bullion_shelving`, `prop_gold_bar_stack` | steel shelves with stacked gold boxes, lit by a spot | behind the bullion cage | shelving with bar stacks that read as gold at 10 m |
+| `prop_bullion_cage_bars` | steel rods and brass rails on the cage's collision | the bullion cage and its gate | a riveted cage with a padlocked gate |
+| `prop_vault_door_round` (inner face) | a steel disc, brass rings, a six-spoke handwheel, locking bolts; a brass ring round the doorway | the vault door | the great round door, both faces, bolts that read as withdrawn when open |
+| `prop_pendant_lamp_vault` | a brass cone and a glowing disc | the vault's ceiling (three) | brass industrial pendants |
+| `prop_armoured_car` | a green box with a cab window and wheels, "ARMOURED CAR" | the yard behind the bay (delivery day) | an armoured truck, back doors open |
+| `prop_mail_van` | a red box, "MAIL" | the kerb by the west alley (mail day) | a postal van with a dashboard key card |
+| `prop_champagne_tower` | a pale yellow knock-over box, "CHAMPAGNE" | by the Founder's Statue (Founder's Day) | a glass pyramid that shatters when knocked |
+| `prop_work_light`, `prop_power_tools` | a yellow pole and a glowing box | the renovated wing (the night shift) | tripod work lights, tool boxes, a cement mixer |
+| `fx_pest_haze`, `prop_pest_tent_sign` | translucent green sheets; "PEST CONTROL — KEEP OUT" labels | the east wing's ground floor (pest control) | a fog volume and tent tape |
+| `prop_reno_board`, `prop_tarp`, `prop_stud_wall`, `prop_rubble` | plywood box, blue tarp boxes, a pale wall panel with a sign, brick-coloured boxes | the renovation hole, the control room's skylight, the deposit hall's south wall, the spur's mouth | plywood sheet, tarp with ropes, plasterboard on studs, a collapsed tunnel |
+| `amb_room_grand_bank.ogg` | the small bank's room tone (`Loops.ROOM_STAND_INS`) | the Head Office | a bigger, echoing marble-hall tone |

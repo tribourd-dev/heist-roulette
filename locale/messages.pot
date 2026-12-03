@@ -943,6 +943,10 @@ msgstr ""
 msgid "ARCHIVES"
 msgstr ""
 
+#: scripts/levels/grand_bank/nights/gb_night_armoured_car.gd
+msgid "ARMOURED CAR"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "ARMOURED-CAR BAY"
 msgstr ""
@@ -953,6 +957,11 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_gags.gd
 msgid "ATM"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_audit.gd
+#, c-format
+msgid "AUDIT — the vault door is open (%d s)"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1368,6 +1377,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "CAUGHT — hold E to free"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_founders_day.gd
+msgid "CHAMPAGNE"
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -1870,6 +1883,11 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "Cut the yard gate"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_armoured_car.gd
+#, c-format
+msgid "DELIVERY — the bay door is up (%d s)"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -3515,6 +3533,10 @@ msgstr ""
 msgid "Kick the skylight in instead of cutting it: it's loud."
 msgstr ""
 
+#: scripts/levels/grand_bank/stud_wall.gd
+msgid "Kick through the stud wall (loud)"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "Kitchen loading door"
 msgstr ""
@@ -3631,6 +3653,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Let the watchman see you acting: he goes straight for the phone."
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_mail_day.gd
+msgid "Lift the driver's key card"
 msgstr ""
 
 #: scripts/gameplay/obstacles/charge_plug.gd
@@ -3761,6 +3787,15 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "Lumière Jewellers"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_mail_day.gd
+msgid "MAIL"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_mail_day.gd
+#, c-format
+msgid "MAIL DAY — the van empties the mail cage in %d s"
 msgstr ""
 
 #: scripts/levels/grand_bank/mail_conveyor.gd
@@ -4415,12 +4450,20 @@ msgstr ""
 msgid "PAY PHONE"
 msgstr ""
 
+#: scripts/levels/grand_bank/nights/gb_night_pest_control.gd
+msgid "PEST CONTROL — KEEP OUT"
+msgstr ""
+
 #: scripts/ui/job_picker.gd
 msgid "PICK THE JOB"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "PLANT ROOM"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_variants.gd
+msgid "PLASTERBOARD — MIND THE WIRES"
 msgstr ""
 
 #: scripts/gameplay/ride.gd
@@ -4770,6 +4813,18 @@ msgstr ""
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "RANK UP → %d!"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "RENOVATION: half the deposit hall — plasterboard through to the counting room"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "RENOVATION: the first floor's north-west wing — a hole through to the canteen"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "RENOVATION: the vice-presidents' offices — a tarp over the control room's skylight"
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
@@ -5573,9 +5628,33 @@ msgstr ""
 msgid "THE STAR"
 msgstr ""
 
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "THE TIME LOCK: open 30 s every 3 minutes — watch the wall clocks"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "THE TIME LOCK: open 45 s every 4 minutes — watch the wall clocks"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "THE TIME LOCK: open once, for 90 s, at minute 6 — watch the wall clocks"
+msgstr ""
+
 #: scripts/gameplay/saboteur_levers.gd
 #, c-format
 msgid "THE VAN STALLED! %d s — or hold {interact} on its hood to kick it"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "THE VAULT DOOR: a combination dial — crack it by ear, or walk the manager down"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "THE VAULT DOOR: a thermal lock — the drill, and mind the heat"
+msgstr ""
+
+#: scripts/levels/grand_bank/grand_bank_level.gd
+msgid "THE VAULT DOOR: two keys turned together — the president's and the cabinet's"
 msgstr ""
 
 #: scripts/gameplay/challenges.gd
@@ -5604,6 +5683,14 @@ msgstr ""
 msgid "TIER: %s\n(host: hold E)"
 msgstr ""
 
+#: scripts/levels/grand_bank/nights/gb_night_founders_day.gd
+msgid "TONIGHT: Founder's Day — a reception round the statue; the top floor's empty, the statue has an audience"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_fire_drill.gd
+msgid "TONIGHT: a fire drill at minute 5 — the building empties, bare faces walk anywhere, masks stand out"
+msgstr ""
+
 #: scripts/gameplay/nights/night_fire_drill.gd
 msgid "TONIGHT: a fire drill — bare faces walk anywhere with the crowd, masks stand out"
 msgstr ""
@@ -5619,6 +5706,30 @@ msgstr ""
 #: scripts/gameplay/nights/night_delivery.gd
 #, c-format
 msgid "TONIGHT: an armoured delivery out back — $%s on the cart, one more guard"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_armoured_car.gd
+msgid "TONIGHT: delivery day — the armoured car's in the yard, and the bay door opens at minute 3"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_mail_day.gd
+msgid "TONIGHT: mail day — the van empties the mail cage at minute 10 (its driver's key card is on the dashboard)"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_pest_control.gd
+msgid "TONIGHT: pest control — the east wing's ground floor is tented: nobody there, its cameras off, and a haze you can't see far in"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_audit.gd
+msgid "TONIGHT: the audit — the vault door stands open from minute 4 to 6, with an auditor and a guard inside"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_night_shift.gd
+msgid "TONIGHT: the night shift — workmen in the renovation; their power tools cover your noise in there"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_president_in.gd
+msgid "TONIGHT: the president is in — he walks the top floor with a bodyguard, his vault key in his pocket"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -5910,9 +6021,12 @@ msgstr ""
 msgid "The Negotiator"
 msgstr ""
 
-#: scripts/levels/bank_level.gd
 #: scripts/levels/grand_bank/gb_landmarks.gd
 msgid "The Prosperous & Unassailable Bank"
+msgstr ""
+
+#: scripts/levels/bank_level.gd
+msgid "The Prosperous & Unassailable Bank: Branch Office"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
@@ -5991,10 +6105,6 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
 msgid "The charge is burning through the lock…"
-msgstr ""
-
-#: scripts/levels/job_listings.gd
-msgid "The classic. A big vault and a very nervous teller."
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -6109,6 +6219,10 @@ msgstr ""
 msgid "The fire escape"
 msgstr ""
 
+#: scripts/levels/job_listings.gd
+msgid "The five-minute quick job. A big vault and a very nervous teller."
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "The forged provenance papers"
 msgstr ""
@@ -6135,6 +6249,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
 msgid "The head teller hit the panic button!"
+msgstr ""
+
+#: scripts/levels/job_listings.gd
+msgid "The headline job. Five storeys, a vault six layers down, and a bank clock ticking towards closing time."
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -6409,10 +6527,6 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "The tiara"
-msgstr ""
-
-#: scripts/levels/grand_bank/grand_bank_level.gd
-msgid "The time lock opens on the bank's clock: watch the wall clocks"
 msgstr ""
 
 #: scripts/levels/grand_bank/timelock_charge.gd
@@ -6807,10 +6921,6 @@ msgstr ""
 msgid "Tying up %s…"
 msgstr ""
 
-#: scripts/levels/grand_bank/grand_bank_level.gd
-msgid "UNDER CONSTRUCTION — hardly anyone on duty yet"
-msgstr ""
-
 #: scripts/ui/results_screen.gd
 msgid "UNLOCKED"
 msgstr ""
@@ -7048,6 +7158,10 @@ msgstr ""
 
 #: scripts/levels/level.gd
 msgid "WAYS IN"
+msgstr ""
+
+#: scripts/levels/grand_bank/nights/gb_night_night_shift.gd
+msgid "WORK IN PROGRESS"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd

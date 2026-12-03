@@ -732,6 +732,9 @@ msgstr "警报！  %s  警察将在 %d:%02d 后到达"
 msgid "ARCHIVES"
 msgstr ""
 
+msgid "ARMOURED CAR"
+msgstr ""
+
 msgid "ARMOURED-CAR BAY"
 msgstr ""
 
@@ -739,6 +742,10 @@ msgid "ARMOURY"
 msgstr ""
 
 msgid "ATM"
+msgstr ""
+
+#, c-format
+msgid "AUDIT — the vault door is open (%d s)"
 msgstr ""
 
 msgid "Accessibility"
@@ -1044,6 +1051,9 @@ msgstr ""
 
 msgid "CAUGHT — hold E to free"
 msgstr "被捕——按住 E 解救"
+
+msgid "CHAMPAGNE"
+msgstr ""
 
 msgid "CHARACTER"
 msgstr ""
@@ -1419,6 +1429,10 @@ msgid "Cut the skylight"
 msgstr ""
 
 msgid "Cut the yard gate"
+msgstr ""
+
+#, c-format
+msgid "DELIVERY — the bay door is up (%d s)"
 msgstr ""
 
 msgid "DESERT CHEMICAL SUPPLY"
@@ -2655,6 +2669,9 @@ msgstr ""
 msgid "Kick the skylight in instead of cutting it: it's loud."
 msgstr ""
 
+msgid "Kick through the stud wall (loud)"
+msgstr ""
+
 msgid "Kitchen loading door"
 msgstr ""
 
@@ -2742,6 +2759,9 @@ msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
 msgstr "让赌场主管看到你动手（或抓住他：会触发警报）。"
 
 msgid "Let the watchman see you acting: he goes straight for the phone."
+msgstr ""
+
+msgid "Lift the driver's key card"
 msgstr ""
 
 msgid "Light it and back off"
@@ -2839,6 +2859,13 @@ msgstr ""
 
 msgid "Lumière Jewellers"
 msgstr "Lumière Jewellers"
+
+msgid "MAIL"
+msgstr ""
+
+#, c-format
+msgid "MAIL DAY — the van empties the mail cage in %d s"
+msgstr ""
 
 msgid "MAIL OUT →"
 msgstr ""
@@ -3331,10 +3358,16 @@ msgstr "已暂停"
 msgid "PAY PHONE"
 msgstr ""
 
+msgid "PEST CONTROL — KEEP OUT"
+msgstr ""
+
 msgid "PICK THE JOB"
 msgstr ""
 
 msgid "PLANT ROOM"
+msgstr ""
+
+msgid "PLASTERBOARD — MIND THE WIRES"
 msgstr ""
 
 msgid "PLEASE HOLD ON"
@@ -3599,6 +3632,15 @@ msgstr ""
 #, c-format
 msgid "RANK UP → %d!"
 msgstr "等级提升 → %d！"
+
+msgid "RENOVATION: half the deposit hall — plasterboard through to the counting room"
+msgstr ""
+
+msgid "RENOVATION: the first floor's north-west wing — a hole through to the canteen"
+msgstr ""
+
+msgid "RENOVATION: the vice-presidents' offices — a tarp over the control room's skylight"
+msgstr ""
 
 msgid "RING RING"
 msgstr ""
@@ -4199,8 +4241,26 @@ msgstr ""
 msgid "THE STAR"
 msgstr "星钻"
 
+msgid "THE TIME LOCK: open 30 s every 3 minutes — watch the wall clocks"
+msgstr ""
+
+msgid "THE TIME LOCK: open 45 s every 4 minutes — watch the wall clocks"
+msgstr ""
+
+msgid "THE TIME LOCK: open once, for 90 s, at minute 6 — watch the wall clocks"
+msgstr ""
+
 #, c-format
 msgid "THE VAN STALLED! %d s — or hold {interact} on its hood to kick it"
+msgstr ""
+
+msgid "THE VAULT DOOR: a combination dial — crack it by ear, or walk the manager down"
+msgstr ""
+
+msgid "THE VAULT DOOR: a thermal lock — the drill, and mind the heat"
+msgstr ""
+
+msgid "THE VAULT DOOR: two keys turned together — the president's and the cabinet's"
 msgstr ""
 
 msgid "THIS WEEK'S CHALLENGES"
@@ -4222,6 +4282,12 @@ msgstr "被绑——按住 E 松绑"
 msgid "TIER: %s\n(host: hold E)"
 msgstr "难度：%s\n（房主：按住 E）"
 
+msgid "TONIGHT: Founder's Day — a reception round the statue; the top floor's empty, the statue has an audience"
+msgstr ""
+
+msgid "TONIGHT: a fire drill at minute 5 — the building empties, bare faces walk anywhere, masks stand out"
+msgstr ""
+
 msgid "TONIGHT: a fire drill — bare faces walk anywhere with the crowd, masks stand out"
 msgstr ""
 
@@ -4233,6 +4299,24 @@ msgstr ""
 
 #, c-format
 msgid "TONIGHT: an armoured delivery out back — $%s on the cart, one more guard"
+msgstr ""
+
+msgid "TONIGHT: delivery day — the armoured car's in the yard, and the bay door opens at minute 3"
+msgstr ""
+
+msgid "TONIGHT: mail day — the van empties the mail cage at minute 10 (its driver's key card is on the dashboard)"
+msgstr ""
+
+msgid "TONIGHT: pest control — the east wing's ground floor is tented: nobody there, its cameras off, and a haze you can't see far in"
+msgstr ""
+
+msgid "TONIGHT: the audit — the vault door stands open from minute 4 to 6, with an auditor and a guard inside"
+msgstr ""
+
+msgid "TONIGHT: the night shift — workmen in the renovation; their power tools cover your noise in there"
+msgstr ""
+
+msgid "TONIGHT: the president is in — he walks the top floor with a bodyguard, his vault key in his pocket"
 msgstr ""
 
 msgid "TRADING FLOOR"
@@ -4455,6 +4539,9 @@ msgstr ""
 msgid "The Prosperous & Unassailable Bank"
 msgstr ""
 
+msgid "The Prosperous & Unassailable Bank: Branch Office"
+msgstr ""
+
 msgid "The Prosperous & Unassailable Bank: Head Office"
 msgstr ""
 
@@ -4512,9 +4599,6 @@ msgid "The cart is full (six bars)"
 msgstr ""
 
 msgid "The charge is burning through the lock…"
-msgstr ""
-
-msgid "The classic. A big vault and a very nervous teller."
 msgstr ""
 
 msgid "The client list"
@@ -4603,6 +4687,9 @@ msgstr ""
 msgid "The fire escape"
 msgstr ""
 
+msgid "The five-minute quick job. A big vault and a very nervous teller."
+msgstr ""
+
 msgid "The forged provenance papers"
 msgstr ""
 
@@ -4622,6 +4709,9 @@ msgid "The head of security's lanyard"
 msgstr ""
 
 msgid "The head teller hit the panic button!"
+msgstr ""
+
+msgid "The headline job. Five storeys, a vault six layers down, and a bank clock ticking towards closing time."
 msgstr ""
 
 msgid "The high-roller's marker"
@@ -4830,9 +4920,6 @@ msgstr "柜员按下了紧急按钮！"
 
 msgid "The tiara"
 msgstr "王冠"
-
-msgid "The time lock opens on the bank's clock: watch the wall clocks"
-msgstr ""
 
 msgid "The time lock's box: a thermal charge would blow it"
 msgstr ""
@@ -5128,9 +5215,6 @@ msgstr "正在捆绑…"
 msgid "Tying up %s…"
 msgstr "正在捆绑 %s…"
 
-msgid "UNDER CONSTRUCTION — hardly anyone on duty yet"
-msgstr ""
-
 msgid "UNLOCKED"
 msgstr ""
 
@@ -5308,6 +5392,9 @@ msgid "WALK-IN FREEZER"
 msgstr ""
 
 msgid "WAYS IN"
+msgstr ""
+
+msgid "WORK IN PROGRESS"
 msgstr ""
 
 msgid "Waiter"

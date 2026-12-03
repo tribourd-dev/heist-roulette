@@ -14,7 +14,7 @@ const WINGS := {
 	"vice_presidents": [AABB(Vector3(12, 7.4, -44), Vector3(8, 3.5, 17)), Vector3(16, 7.4, -34)],
 	"deposit_hall": [AABB(Vector3(12, -3.7, -24), Vector3(16, 3.5, 12)), Vector3(20, -3.7, -18)],
 }
-const WITNESS := "Trader"
+const WITNESS := "Trader"  # i18n-ignore (a node name)
 const GUARD := "GuardLane"
 
 var wing := "north_west"

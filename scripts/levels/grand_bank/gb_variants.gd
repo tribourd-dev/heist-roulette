@@ -29,11 +29,7 @@ const B2 := -7.4
 ## The six shortcuts that open from the inside: interact ids (GBWaysIn).
 const SHORTCUTS: Array[String] = ["bulkhead", "kitchen_door", "stair_a_chain", "booth_door", "escape_door", "president_door"]
 const RENO_WINGS: Array[String] = ["north_west", "vice_presidents", "deposit_hall"]
-const RENO_TEXT := {
-	"north_west": "RENOVATION: the first floor's north-west wing — a hole through to the canteen",
-	"vice_presidents": "RENOVATION: the vice-presidents' offices — a tarp over the control room's skylight",
-	"deposit_hall": "RENOVATION: half the deposit hall — plasterboard through to the counting room",
-}
+const RENO_TEXT := GrandBankLevel.RENO_TEXT  # a level script's table: i18n collects it there
 ## The renovation hole in the first floor (GrandBankRooms' holes on storey 1).
 const RENO_HOLE := Rect2(-20, -39, 2, 2)
 ## The stud wall in the deposit hall's south wall, into the counting room (B1).
