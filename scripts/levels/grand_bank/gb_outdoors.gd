@@ -267,6 +267,7 @@ static func _slope_box(lvl: Level, body: StaticBody3D, a: Vector3, b: Vector3, h
 	for mesh in Arch.emit(lvl, "ExteriorStairRail", parts):
 		mesh.set_meta("storey", GBShell._k)
 		mesh.set_meta("no_batch", true)
+		mesh.set_meta("shadow_merge", true)  # fixed for good: its sun shadow joins GBShadows' meshes
 
 
 ## A landing slab `r` whose top is storey `k`'s floor height.

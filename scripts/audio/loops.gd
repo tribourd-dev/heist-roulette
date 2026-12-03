@@ -63,6 +63,9 @@ static func siren_db(state: int, time_left: float, total: float) -> float:
 ## scale]. The ride's rumble (#400) is the van's idle pitched down until
 ## loop_van_ride.ogg exists (docs/ASSET_MANIFEST.md).
 const STAND_INS := {"van_ride": ["van_idle", 0.72]}  # i18n-ignore
+## A target whose room tone isn't made yet borrows another's: the Head Office
+## the small bank's, until amb_room_grand_bank.ogg is made (docs/ASSET_MANIFEST.md).
+const ROOM_STAND_INS := {"grand_bank": "bank"}  # i18n-ignore
 
 
 ## The file for a loop sound ("room" takes the level id), or "" if none exists.
@@ -71,6 +74,8 @@ static func file_for(sound: String, level_id := "") -> String:
 	var p := SOUND_DIR + ("amb_room_%s.ogg" % level_id if sound == "room" else "loop_%s.ogg" % sound)
 	if ResourceLoader.exists(p):
 		return p
+	if sound == "room" and ROOM_STAND_INS.has(level_id):
+		return file_for("room", ROOM_STAND_INS[level_id])
 	return file_for(STAND_INS[sound][0]) if STAND_INS.has(sound) else ""
 
 

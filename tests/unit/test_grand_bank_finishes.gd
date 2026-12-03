@@ -219,6 +219,15 @@ func _colliders(lvl: Level) -> Dictionary:
 	for cs: CollisionShape3D in lvl.find_children("*", "CollisionShape3D", true, false):
 		var size: Variant = cs.shape.get("size") if cs.shape != null else null
 		out[str(lvl.get_path_to(cs))] = [cs.global_transform, size, cs.disabled]
+	# The shell's shapes have no holder nodes (GBColliderFold): its shape owners.
+	for body: StaticBody3D in lvl.find_children("*", "StaticBody3D", true, false):
+		for o in body.get_shape_owners():
+			if body.shape_owner_get_owner(o) != body:
+				continue  # a holder node's own owner, counted above
+			for i in body.shape_owner_get_shape_count(o):
+				var sh := body.shape_owner_get_shape(o, i)
+				out["%s#%d.%d" % [lvl.get_path_to(body), o, i]] = [body.global_transform * body.shape_owner_get_transform(o),
+					sh.get("size"), body.is_shape_owner_disabled(o)]
 	return out
 
 

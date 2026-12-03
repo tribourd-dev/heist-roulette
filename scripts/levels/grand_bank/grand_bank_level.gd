@@ -12,8 +12,9 @@ extends Level
 ## dumbwaiter (GBLayers), all the loot (GBLoot), the six jobs and the routes
 ## that prove them (GBRoutes), and the pacing (pacing()). Two stand-in NPCs
 ## (the head teller, the checkpoint guard); the population is stage 3's.
-## Reachable only with --level=grand_bank: it is not on the job board
-## (Levels.IN_CONSTRUCTION).
+## STAGE 6 (#356): seeded variation (GBVariants), the eight bank nights
+## (nights/), the tuning, --dev-grand-run, and the swap: the headline job on the
+## launch board (Levels.LAUNCH), the small bank beside it as the Branch Office.
 ##
 ## The navmesh is baked per zone (GrandBankRooms.nav_zones(): districts by
 ## storey, each stairwell a zone of its own), from one parse of the level's
@@ -23,8 +24,23 @@ extends Level
 
 const BRIEF: Array[String] = [
 	"HEAD OFFICE — five storeys, the vault six layers down",
-	"The time lock opens on the bank's clock: watch the wall clocks",
-	"UNDER CONSTRUCTION — hardly anyone on duty yet",
+]
+## The brief's line on tonight's vault door (GBLayers.LOCKS) and time lock (BankClock.SCHEDULES).
+const LOCK_TEXT := {
+	"dial": "THE VAULT DOOR: a combination dial — crack it by ear, or walk the manager down",
+	"thermal": "THE VAULT DOOR: a thermal lock — the drill, and mind the heat",
+	"keys": "THE VAULT DOOR: two keys turned together — the president's and the cabinet's",
+}
+## The brief's line on the renovation (GBVariants' `reno`).
+const RENO_TEXT := {
+	"north_west": "RENOVATION: the first floor's north-west wing — a hole through to the canteen",
+	"vice_presidents": "RENOVATION: the vice-presidents' offices — a tarp over the control room's skylight",
+	"deposit_hall": "RENOVATION: half the deposit hall — plasterboard through to the counting room",
+}
+const TIMELOCK_TEXT: Array[String] = [
+	"THE TIME LOCK: open 45 s every 4 minutes — watch the wall clocks",
+	"THE TIME LOCK: open 30 s every 3 minutes — watch the wall clocks",
+	"THE TIME LOCK: open once, for 90 s, at minute 6 — watch the wall clocks",
 ]
 ## Spec section 4: the police take twice as long, the assault lasts twice as
 ## long, waves come every 30 s with at most 8 officers alive, and the score
@@ -37,6 +53,8 @@ const PACING := {
 	"score_line": {1: 15000, 2: 20000, 3: 25000},
 	"job_bonus": 4000,
 	"full_pay_time": 360.0,
+	# Stage 6: a 15-minute job pays up to twice the small maps' cap (docs/DECISIONS.md).
+	"max_payout": 50000,
 }
 
 ## The six jobs (spec section 7; GBRoutes.jobs() builds Level.jobs() from it):
@@ -63,6 +81,8 @@ var dumbwaiter: LootLift
 var districts: GBDistricts
 ## Where tonight's day cash is ("cash" choice, GBLoot.DAY_CASH_WHERE), for stage 6's brief.
 var day_cash_where := ""
+## Stage 6's variation (GBVariants.pick): the renovation, the open shortcuts...
+var variants := {}
 ## Bake each zone's edge flush with its box (no agent-radius shrink there), so
 ## neighbouring zones meet and join (NavigationMesh.border_size, metres).
 const NAV_BORDER := 1.0
@@ -84,7 +104,14 @@ func display_name() -> String:
 
 
 func brief() -> Array[String]:
-	return BRIEF
+	var out: Array[String] = BRIEF.duplicate()
+	if vault_door != null and LOCK_TEXT.has(vault_door.lock):
+		out.append(I18n.pack(LOCK_TEXT[vault_door.lock]))
+	if clock != null and clock.schedule < TIMELOCK_TEXT.size():
+		out.append(I18n.pack(TIMELOCK_TEXT[clock.schedule]))
+	if not variants.is_empty():
+		out.append(GBVariants.brief_line(variants))
+	return out
 
 
 ## The street, the lanes round the block and the back lane (spec section 3).
@@ -116,6 +143,14 @@ func build_target() -> void:
 	population = GBPopulation.build(self)
 	_build_clink()
 	GBExtras.build(self)
+	set_pieces = GBSetPieces.build(self)  # stage 4: the set pieces and the smaller gags
+	GBVariants.build(self)  # stage 6: the renovation, the open shortcuts, the spur, the dial, cameras down
+	# Tonight's bank night (stage 6: bank_nights.gd, scripts/levels/grand_bank/nights/).
+	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
+	if nights != null:
+		nights.build_into(self)
+	GBDressing.build(self)  # stage 5: colour bands, furniture, signs and knock-over props
+	GBPolish.build(self)  # the polish pass: fittings, lights, wall dressing, corners, the hall, the street
 	districts = GBDistricts.new()
 	districts.name = "Districts"
 	districts.mirrored = mirrored
@@ -137,6 +172,8 @@ func build_target() -> void:
 
 ## Stage 3's people (GBPopulation).
 var population: GBPopulation
+## Stage 4's set pieces (GBSetPieces).
+var set_pieces: GBSetPieces
 ## Stage 3: the Clink (GBClink) and Pigeon Court's pigeons (GBPigeons).
 var clink: GBClink
 var pigeons: GBPigeons
@@ -218,7 +255,31 @@ func is_restricted(point: Vector3) -> bool:
 ## false alarm was called off at the desk.
 func guard_focus() -> float:
 	var desk = obstacles.get("false_alarm_desk")
-	return desk.focus() if desk != null else 1.0
+	var f: float = desk.focus() if desk != null else 1.0
+	return f * (set_pieces.focus() if set_pieces != null else 1.0)  # the master clock's minute (stage 4)
+
+
+## Stage 4's hooks (GBSetPieces): a noise the polisher's drone covers (heist.make_noise),
+## the wet floor (SlipTrip), how far guards recognise someone (guard.can_spot).
+func masks_noise(point: Vector3, radius: float) -> bool:
+	if set_pieces != null and set_pieces.masks_noise(point, radius):
+		return true
+	var n = night()
+	return n != null and n.has_method("masks_noise") and n.masks_noise(point, radius)
+
+
+## Tonight's bank night built into this level (a GBNight), or null.
+func night() -> BankNight:
+	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
+	return nights.night if nights != null and nights.night != null and nights.night.level == self else null
+
+
+func extra_hazards() -> Array[Dictionary]:
+	return set_pieces.hazards() if set_pieces != null else ([] as Array[Dictionary])
+
+
+func spot_reach(p: Node3D) -> float:
+	return set_pieces.spot_reach(p) if set_pieces != null else 1.0
 
 
 ## Is anyone watching the cameras? (The operator: GBPopulation.)
@@ -227,7 +288,7 @@ func cameras_watched() -> bool:
 
 
 ## How far stage 2's obstacles and machines are drawn (m).
-const DRAW_RANGE := 36.0
+const DRAW_RANGE := 60.0  # the polish pass: was 36
 
 ## The 12 ways in (GBWaysIn), street to vault, each with the vault's layers
 ## it passes on the way (`layers`: ApproachCheck opens them too).
@@ -255,7 +316,7 @@ static func layers_of(id: String) -> Array[String]:
 
 
 func layer_routes() -> Array[Dictionary]:
-	return GBRoutes.layer_routes()
+	return GBVariants.routes_open(GBRoutes.layer_routes(), variants)
 
 
 func jobs() -> Array[Dictionary]:
@@ -287,7 +348,7 @@ func objective_ids() -> Array[String]:
 ## obstacles start over.
 func reset_target() -> void:
 	var manager: Node = population.manager if population != null else null
-	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons]:
+	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons, set_pieces]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 
@@ -326,6 +387,7 @@ func _bake_navigation() -> void:
 		nav_regions.append(region)
 		nav_polygons += nm.get_polygon_count()
 		i += 1
+	GBColliderFold.fold(_nav)  # the shell's shapes without a node each: same physics
 
 
 ## A zone's navmesh: `base`'s agent and parsing settings, baked only inside
@@ -377,7 +439,10 @@ func _batch_visuals() -> void:
 	for c in get_children():
 		if c is GeometryInstance3D and c.has_meta("vis") and not GBDistricts.outdoor(c.get_meta("vis")):
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # indoors: under the roof's shadow
+	GBShadows.build(self)  # the sun's casters, merged into a few shadow-only meshes
+	GBBatchMerge.merge(self, VIS_CELL)  # a node per area, not per material (K40)
 	_track_visibility()
+	Arch.drop_arrays(self)
 
 
 ## District visibility (stage 3): everything drawn in the level is tracked; what
@@ -391,6 +456,8 @@ func _track_visibility() -> void:
 	moving.append_array(civilians)
 	moving.append_array(prop_items)
 	moving.append_array(props)
+	if set_pieces != null:
+		moving.append_array(set_pieces.moving())
 	for n in [cart, keyholder, population.manager if population != null else null]:
 		if n != null:
 			moving.append(n)

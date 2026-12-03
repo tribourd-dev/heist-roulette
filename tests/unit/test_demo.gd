@@ -13,8 +13,8 @@ func after_each() -> void:
 
 func test_launch_board_is_the_bank_and_the_rest_stay_loadable() -> void:
 	assert_false(Demo.is_demo())
-	assert_eq(Levels.available(), Levels.LAUNCH, "the launch job board (owner: bank first, the rest post launch)")
-	assert_eq(Levels.available(), ["bank"] as Array[String])
+	assert_eq(Levels.available(), Levels.LAUNCH, "the launch job board (owner: the banks first, the rest post launch)")
+	assert_eq(Levels.available(), ["grand_bank", "bank"] as Array[String], "the Head Office and the Branch Office (stage 6)")
 	assert_true(Levels.has("jewelry"), "post-launch targets still load for --level and the dev runs")
 
 
@@ -29,6 +29,7 @@ func test_demo_is_bank_only() -> void:
 	assert_true(Levels.has("bank"))
 	assert_true(Levels.has("training"), "the tutorial still works in the demo")
 	assert_false(Levels.has("jewelry"), "--level=jewelry falls back to the bank")
+	assert_false(Levels.has("grand_bank"), "the demo stays small-bank only (stage 6)")
 	assert_eq(Levels.next_id("bank"), "bank", "the job board has nowhere to go")
 
 

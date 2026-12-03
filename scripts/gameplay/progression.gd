@@ -35,6 +35,9 @@ const SHORT_SHARE := 0.5
 const FULL_PAY_TIME := 120.0
 ## Planning (#206): hired help is paid out of every cut (ctx "hired_share").
 const MAX_PAYOUT := 25000
+## The most any level may raise its cap to (Level.pacing() "max_payout": the
+## Head Office's 15-minute job, stage 6): what a profile accepts from a host.
+const MAX_ANY_PAYOUT := 50000
 const ROUND_TO := 10
 
 const XP_PER_CASH := 0.1
@@ -54,7 +57,8 @@ const MAX_RANK := 50
 ##   short of it pays SHORT_SHARE of your cut and isn't a win (saboteur win plan).
 ##   alarm_rang: bool (default true): false = a quiet job (QUIET_BONUS).
 ##   heist_seconds: float (default FULL_PAY_TIME): how long the heist ran.
-##   job_bonus, full_pay_time: a level's own (Level.pacing(): the Grand Bank), else JOB_BONUS and FULL_PAY_TIME.
+##   job_bonus, full_pay_time, max_payout: a level's own (Level.pacing(): the Grand Bank), else JOB_BONUS,
+##   FULL_PAY_TIME and MAX_PAYOUT (never over MAX_ANY_PAYOUT).
 ## Returns {lines: [[label, amount], ...], total: int, xp: int, won: bool}.
 static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 	var lines: Array = []
@@ -114,9 +118,10 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 	var total := 0
 	for l in lines:
 		total += int(l[1])
-	if total > MAX_PAYOUT:
-		lines.append([I18n.pack("Payout cap"), MAX_PAYOUT - total])
-		total = MAX_PAYOUT
+	var cap := mini(int(ctx.get("max_payout", MAX_PAYOUT)), MAX_ANY_PAYOUT)
+	if total > cap:
+		lines.append([I18n.pack("Payout cap"), cap - total])
+		total = cap
 	return {"lines": lines, "total": total, "xp": xp_for(total, won, scale) + int(lu.xp), "won": won,
 		"role": "saboteur" if peer == saboteur else "crew",
 		"objective_done": peer != saboteur and ctx.get("objective_id", "") != "" and ctx.get("objective_done", false)}

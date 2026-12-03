@@ -73,3 +73,22 @@ Ranked by player benefit × exposure × severity, against effort and risk.
 - a formatter;
 - signing the Windows build;
 - the memory slope (about 30 KB per level swap).
+
+## Grand Bank, the combined branch (2026-12-03, gb-grand): the one full test
+
+| Category | Change | Evidence | Still open |
+|---|---|---|---|
+| Stability | The combined stages pass everything automated: the full check, every dev run, both session checks, voice, 21 route seeds | `docs/PROGRESS.md` 2026-12-03 | Two scenarios failed once under heavy load (K46) |
+| Multiplayer | The set pieces' synced state checked with a joined client (K35); two client-side resets fixed (the chandelier, the sign's letters) | `--dev-setpiece-run=all` on host and client: 0 final differences | The client watches; nobody has ridden the chandelier or spun the door as a client |
+| NPC intelligence | Guards no longer stall the frame chasing someone they can't reach (K47) | 500+ engine errors a minute to 50–70 | The roof sign's ledge is still navmesh nobody can reach |
+| Exploits | Closed: a free deposit appointment with the clerk out, tied, panicking or at the fire drill; the freezer as a permanent takedown; a $50,000 payout on the small map from a bad host | QA reviews 1 and 2, with tests | Human playtests |
+| Performance | Head Office 60 fps windowed at the hall's door with everything in; host 5.5 ms headless | `tools/bench.sh` | Steam Deck |
+
+## Grand Bank stage 6 (2026-12-03, #356): what changed in the assessment
+
+| Category | Change | Evidence | Still open |
+|---|---|---|---|
+| Replayability | Up: the Head Office varies its renovation, open shortcuts, the spur, cameras down, patrol direction, the vault lock, the time lock and the day's cash by seed, and has one of eight nights | `test_grand_bank_stage6.gd` (every option of every choice turns up over 300 layouts), `test_grand_bank_nights.gd`, route runs on seeds 0–20 | One way in still wins the planner on 17 of 20 layouts (K42) |
+| Level design | The vault reads as the destination (jade, brass, gold shelving, the round door) | `scratchpad/shots_stage6/vault3/` screenshots | Human playtest: does it feel like the big moment? |
+| Gameplay depth | Two jobs on the board: a 15-minute headline and a 5-minute quick job | `--dev-grand-run`: three bots 10:35–10:43 (no waiting or hiding), solo 7–8.5 min | The 13–17 minute target is unmeasured with guards awake (K43) |
+| Performance | The build 2.1 s to 1.4 s; 60 fps at the worst viewpoint after the owner lifted the caps | `--perf=12` at the hall floor | Steam Deck unmeasured |

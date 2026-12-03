@@ -17,6 +17,9 @@ extends Obstacle
 ## From inside the vault (the spur's drill wall comes out there) a lever opens
 ## it at once: nobody is ever shut in. Open, it stays open.
 ##
+## The swing (stage 4, #354, set piece 5): the door sweeps a SWEEP-metre arc
+## into the vault and shoves whoever stands in it (`door_bonk`; GBShove).
+##
 ## Host-authoritative: `unlocked`, `wheel` (0..1) and `turning` (who holds
 ## which handle) are synced for the prompts.
 
@@ -26,6 +29,9 @@ const CLANK_RADIUS := 12.0
 const CLANK_EVERY := 1.5
 const RELEASE_TIME := 0.6
 const WHEEL_REACH := 2.0
+const SWEEP := 3.0
+const SWEEP_SPEED := 6.0
+const SWEEP_TIME := 0.4
 
 ## "dial", "thermal" or "keys".
 var lock := "dial"
@@ -124,6 +130,28 @@ func _swing(why: String, by := 0) -> void:
 	if why == "wheel_solo":
 		heist.heist_event.emit("wheel_solo", {"by": by})
 	_open()
+	_sweep(by)
+
+
+## Host: the door swings through its arc: whoever stands in it is shoved out of the way.
+func _sweep(by: int) -> void:
+	var lvl = heist.get("level")
+	var sp = lvl.get("set_pieces") if lvl != null else null
+	var hinge := to_global(DoorSwing.hinge(DoorSwing._size_of(self)))
+	for p in heist.get_free_players():
+		if not GBShove.in_sweep(p.global_position, hinge, inside, SWEEP):
+			continue
+		var id: int = p.name.to_int()
+		var away: Vector3 = p.global_position - hinge
+		away.y = 0.0
+		var dir: Vector3 = (away.normalized() + inside).normalized()
+		if sp != null:
+			sp.shove.shove(id, dir * SWEEP_SPEED, SWEEP_TIME)
+		print("[setpiece] the vault door bonked %d" % id)
+		heist.heist_event.emit("door_bonk", {"by": by, "id": id})
+	for g in heist.get_guards():
+		if is_instance_valid(g) and not g.is_out() and GBShove.in_sweep(g.global_position, hinge, inside, SWEEP):
+			g.shake_off(hinge, 1.0, 0.8)
 
 
 # --- The wheel (VaultWheel hands its holds here) ---------------------------------------

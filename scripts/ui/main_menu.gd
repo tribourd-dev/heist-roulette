@@ -190,7 +190,7 @@ func _build_ui() -> void:
 ## Host a solo session that starts the training heist (#152, #153).
 func start_tutorial() -> void:
 	Network.dev_tutorial = true
-	var err := Network.host_game()
+	var err := Network.host_game(Network.dev_port)  # --port too (the full test: 7777 was taken)
 	if err != OK:
 		Network.dev_tutorial = false
 		_log(tr("Could not host (error %d)") % err)

@@ -88,9 +88,10 @@ const VAN_ZONE := AABB(Vector3(-2.5, -1.0, 4.0), Vector3(5.0, 5.0, 3.6))
 ## So does the walk-in cargo, rear to bulkhead (#395).
 const VAN_CARGO := AABB(Vector3(-1.98, -1.0, DispatchVan.REAR_Z), Vector3(3.96, 5.0, DispatchVan.BULKHEAD_Z))
 ## On the pavement just short of the van zone (z 4), a capsule radius clear of
-## every target's entrance columns (z 2.5 stood 0.6 m from the bank's portico).
+## every target's entrance columns (z 2.5 stood 0.6 m from the bank's portico;
+## x ±3 stood in the Head Office's portico columns at x ±2.4, z 3.55: stage 6).
 const SPAWN_POINTS: Array[Vector3] = [
-	Vector3(-3, 0.1, 3.2), Vector3(-1, 0.1, 3.2), Vector3(1, 0.1, 3.2), Vector3(3, 0.1, 3.2),
+	Vector3(-4.8, 0.1, 3.2), Vector3(-1, 0.1, 3.2), Vector3(1, 0.1, 3.2), Vector3(4.8, 0.1, 3.2),
 ]
 ## Everyone spawns looking here: into the van's open back, a little left, so the
 ## van, the rack on its left wall and the boards on its bulkhead are the first
@@ -1540,8 +1541,8 @@ func _draw_effects() -> void:
 ## (footsteps): a wall between them muffles it.
 func make_noise(point: Vector3, radius: float, through_walls := true) -> void:
 	noise_made.emit(point, radius, through_walls)
-	if state != State.CASING:
-		return
+	if state != State.CASING or (level != null and level.has_method("masks_noise") and level.masks_noise(point, radius)):
+		return  # (the Grand Bank's floor polisher drowns out footsteps and picks)
 	for g in _guards:
 		if not Storey.hears(point, g.global_position, radius):
 			continue  # muffled through floors
@@ -2014,7 +2015,7 @@ static func pick_seed() -> int:
 	if Network.dev_seed >= 0:
 		return Network.dev_seed
 	if Network.dev_heist_run or Network.dev_tools_run or Network.dev_stealth_run or Network.dev_restraint_run or Network.dev_tutorial \
-			or Network.dev_assault_run or Network.dev_job_run:
+			or Network.dev_assault_run or Network.dev_job_run or Network.dev_grand_run > 0:
 		return 0
 	return randi_range(1, 99999)
 

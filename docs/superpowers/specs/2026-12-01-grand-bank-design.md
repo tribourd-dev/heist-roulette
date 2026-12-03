@@ -757,9 +757,9 @@ That is over a million combinations before mirroring. More usefully, the five th
 | Host simulation, 4 players, Hard, idle | ≤ 4 ms process + physics (the existing budget) | headless, `--level=grand_bank --seed=0 --difficulty=hard --perf=10`, with three `--join --bot` clients |
 | Host simulation, alarm and 8 officers | ≤ 6 ms, no frame over 12 ms | `--dev-assault-run --level=grand_bank` with `--perf` |
 | Windowed frame, dev machine, High | 60 fps; 1 % low no worse than today's bank (34–42 fps, T7) | `--perf=12` at six viewpoints with `--start-at=X,Z,K`: the hall floor, the bridge, the trading floor, the archives, the rotunda, the east terrace. Once with vsync on, once with the vsync-off profile |
-| Draw calls | ≤ 1,100 at the worst viewpoint (greybox); ≤ 1,500 on Low after art | the same captures |
-| Nodes | ≤ 4,500 total | `--perf` prints nodes |
-| Level build | ≤ 2 s on the dev machine, no orphan nodes, no leak over 12 swaps | a build timer in the log; the `level_soak` scenario with the Grand Bank in its cycle |
+| Draw calls | ≤ 1,100 at the worst viewpoint (greybox); ≤ 1,500 on Low after art. **Reported, not gating (owner, 2026-12-02)** | the same captures |
+| Nodes | ≤ 4,500 total. **Reported, not gating (owner, 2026-12-02)** | `--perf` prints nodes |
+| Level build | ≤ 2 s on the dev machine (**reported, not gating, owner 2026-12-02; the floor is a load under about 5 s**), no orphan nodes, no leak over 12 swaps | a build timer in the log; the `level_soak` scenario with the Grand Bank in its cycle |
 | Memory | ≤ 400 MB RAM greybox (today 111 MB); the 2 GB ceiling stands | `--perf` |
 | Network | ≤ 64 kbit/s host to client | Godot's network profiler in a two-instance run; a number in the PR |
 
@@ -892,6 +892,25 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
 - **Build, in this order:** the revolving door (with the statue from #331 placed), the tubes, the vault wheel, deposit-box roulette, the master clock, the conveyor, the polisher, the chandelier; then the four after the must-ship set.
 - **Accept, for each:** a GUT test of its rules; host-authoritative with a two-instance run where both logs agree; its blooper event fires; it is usable by anyone and can't soft-lock the heist; its text is through `tr()` and `extract.py` has been run.
 - **Verify:** a `--dev-setpiece-run=ID` per piece, in the style of `--dev-statue-run`; a windowed screenshot each; the independent QA review.
+- **Result (2026-12-02, #354):** built, in one branch rather than one PR each. The owner ordered targeted testing only until stage 6: no full `check.sh`, no playtests and no QA pass. Each piece is its own script under `scripts/levels/grand_bank/` and is built by `GBSetPieces`. Its hooks are one line each in `GrandBankLevel`, `heist.make_noise`, `guard.can_spot` and `SlipTrip`. Measurements are in `docs/PERFORMANCE.md`, "Grand Bank stage 4".
+
+  | # | Set piece | Script | Status |
+  |---|---|---|---|
+  | 1 | The revolving door | `RevolvingDoor` | Built: one per quarter; a sprinter spins it, and the next one in is flung out the far side; two to a quarter, or the statue or the painting, jams it for 5 s (9 m). The wings are glass you clip while it turns and are solid only while jammed. A wide thing jams it folded, so the statue still gets out (K34) |
+  | 2 | The pneumatic tubes | `TubeNetwork` | Built: six stations and the Exchange's dial beside the Codex dispatch. Light loot rides a brass capsule across the atrium in a glass pipe, at 12 m/s, and lands with a thunk (5 m). `tube_wrong_room` fires if the dial turned in flight or the capsule lands by a guard. The trading floor's station is on its north wall, because the west wall is the 2b outline |
+  | 3 | The floor polisher | `FloorPolisher` | Built: it drags the holder at 3.5 m/s, steering late with a wobble. Its drone covers noises of 9 m or less within 8 m (`masks_noise`). The wet trail lasts 20 s: sprinting players slip through SlipTrip (`slipped`), and running guards slip too. Let go and it runs away for 20 s. **Parked in the hall's north-west corner, not the janitor's closet**: nobody would find it there |
+  | 4 | The mail conveyor | `MailConveyor` | Built: loot and crouched players ride out through a new crawl flap in the mail room's west wall (`mail_flap`, a push-bar flap that opens from inside) into a wire cage tight to the wall, clear of the kitchen way in's lane. The wall switch reverses it; three arrivals in 1.5 s jam it with a bell (9 m, `conveyor_jammed`) |
+  | 5 | The vault wheel | `VaultWheel`, `GBVaultDoor` | Checked: the handles are 2.4 m apart, 4 s with two, 12 s and clanking (12 m) alone. **Added** the 3 m sweep into the vault that shoves whoever stands in it (`door_bonk`) |
+  | 6 | The chandelier | `Chandelier` | Built: it hangs at (0, -15.5), south of the owner's Codex chandelier under the bridge. Hold E at the bridge's rail to leap on (no geometry change: the rail is higher than a jump). More than 3 s on it, or a second person, and it falls into the hall: 18 m of noise, a 2.2 m stun for players, guards and civilians, and four $750 crystals that scatter. Once a heist |
+  | 7 | Deposit-box roulette | `DepositRoulette` | Built: it replaces stage 2's four banks (`DepositBank` is gone). Forty boxes are rolled from the layout seed: 8 cash ($500–$4,000), 16 junk, 8 dye packs (guards see you from twice as far for 60 s) and 8 bells (12 m). Lockpicks take 4 s, the drill 6 s (9 m). The clerk's ledger is a 2 s read on a lectern; it stars the three richest boxes. Junk, dye packs and bells show a label in the open box |
+  | 8 | The master clock | `MasterClock` | Checked. **Added** the guards' reaction: a guard who can see you as it's wound warns at once, and every guard is 1.5 times as sharp for 60 s (`guard_focus`). Looking at a clock specifically isn't modelled |
+  | 9 | The man-trap | `ManTrap` | Checked: two people in it and neither door opens, with a buzzer (6 m, `mantrap_squeezed`) |
+  | 10 | The cash hoist | `LootLift` | Checked. **Added** `hoist_stolen`: the car leaves loaded, called from another storey |
+  | 11 | The walk-in freezer | `WalkInFreezer` | Built: the cold store's door is propped open. From outside you can shut and latch it, or unlatch it. A guard shut in is out of the run (out cold for the rules) and thumps (4 m). A friend shut in gets a frosted view, and the latch rattles loose after 45 s, so nobody is shut in for good |
+  | 12 | The sign | `RoofSign` | Built: "PROSPEROUS BANK" in 14 letters on the belvedere's south parapet. Each one shoves off into the street (15 m); civilians nearby turn to look. The reel says what it reads now |
+  | - | Smaller gags | `GBGags` | Built: the metal detector (a carried tool beeps, 6 m), the ATM (one thump in three pays $200, three times at most, otherwise a chirp), the boardroom table (pointing at the front terrace door, south of the room's way across), the grand piano (8 m), the rolling archive stacks (crank an aisle shut on yourself: hidden), the laundry cart (climb in: hidden while you stay) |
+
+  Every event has an `Sfx` entry, using placeholder sounds, and a blooper reel line. The reel tells the first junk found ("Bo found false teeth in a deposit box.") and the sign ("The sign now says: PROS    US BANK"). The loot total is now the spec's $156,000 − $12,000 (the old boxes) + the roulette's cash by seed + $3,600. **Not done:** a two-instance run (`--dev-setpiece-run` is host-only and drives the two-person moments through the rules); the independent QA review; human playtests. Known issues K34–K39.
 
 ### Stage 5: dressing
 
@@ -901,6 +920,33 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
   - ≤ 1,100 draw calls at the worst viewpoint; 60 fps and a 1 % low no worse than the small bank at all six viewpoints.
   - Every district can be told from the next in a screenshot with no labels.
 - **Verify:** six windowed `--perf=12` captures with vsync on and off; screenshots in the PR.
+- **Result (2026-12-02, #355):** built on the stage 4 branch. The owner ordered targeted testing only until stage 6 (no `check.sh`, playtests or QA pass). Numbers are in `docs/PERFORMANCE.md`, "Grand Bank stage 5".
+  - **`GBDressing`** (`gb_dressing.gd`) and **`GBFurniture`** (`gb_furniture.gd`) build it, with one hook in `GrandBankLevel.build_target`. Everything is data: `ITEMS` (192 pieces of furniture), `PROPS` (46 knock-over props), `SIGNS` (24 door plaques) and `BOARDS` (5 directory boards).
+  - **Colour bands:** every district from D2 to D13 gets a dado, a rail and a frieze band in its colour on every wall of its rooms. The hall and the teller line keep the pack's trim. Thin quads go only where a wall really stands, so doorways stay clear, and the frieze band runs over the lintels.
+  - **Furniture:** 56 kinds in a 16-colour shared palette.
+    - Each kind is triangulated once and moved into place, so the whole build takes about 70 ms.
+    - It is batched per district and storey, so it adds about 130 batches and no node per piece.
+    - Solid kinds get one box collider each, in a body per district and storey. The navmesh bakes round them, and `GBColliderFold` folds them like the shell.
+    - Rooms that were bare now have furniture. The mail room has parcel shelving and a sorting table. The canteen has a kitchen, tables and a vending machine. The cash office has desks and filing. The trading floor has desk pairs and ticker boards. The Tube Exchange has the telephone frame. The control room has consoles and a monitor wall. The archives have back-to-back ledger stacks. The counting room has tables and a cash cage. The vault has pallets under the bags and two cash cages. The plant room has boilers and a generator.
+  - **Throwables (section 5):** every guard waypoint has a knock-over prop within 12 m on its storey. The props are bins, plants, chairs, mugs, a stapler, parcels, paint tins, a vending machine, trolleys, a globe and coffee sacks. Each is a Prop with its PropItem, has no shadow and is drawn within 30 m. Coin sacks and cash bags stay throwable as before.
+  - **Stage 4's placeholders:**
+    - **The chandelier:** the texture pack's chandelier is the one you ride and drop. `Chandelier` wears its tiers, bands and rods. Its light rides down with it and goes out when it lands. The fixed copy under the bridge is gone.
+    - **The deposit wall:** it is one dark casing of brass boxes. The forty that open are polished, and about 110 that don't have keyholes and number tabs. The gaps between the banks are solid.
+    - **The other three:** the revolving door has brass frames, the polisher a round red housing, and the conveyor slats and hazard stripes.
+    - No rule changed.
+  - **Cuts and limits:**
+    - The pallet store and most of the bay stay bare. The angled north-east wall leaves them little room, and GuardBay walks through them.
+    - The secretary has no desk, because she wanders where it would stand.
+    - Three planned hall-door plaques were dropped because the pack already labels those doors.
+    - Nodes are now 4,407 of 4,500 (K40).
+
+### The polish pass (2026-12-02, gb-polish)
+
+- **The owner lifted the caps** ("No limits are needed, build it as grand as you'd like"): nodes, draw calls and build time are reported, not gating (section 8's table). The floor is about 60 fps at the worst viewpoint, a load under about 5 s, and about 30 NPCs.
+- **Cut for budget before, and restored:** draw ranges (props 30 → 60 m, room signs 22 → 40, plaques 30 → 55, loot 28 → 45, the layers' machines 36 → 60, NPC bodies 30 → 50); no ceiling fittings and one or two lights in the whole interior (now fittings in every room and 214 district lights); bare walls and corners (now wall dressing and corner pieces); plain columns (now fluted Ionic); the atrium's steel railings (now balustrades); an empty street. Shadows stay off indoors (the roof's shadow covers everything there); the street's cars and lamps cast them.
+- **Built:** `GBPolish`, `GBPolishKit`, `GBGrandHall`, `GBStreet` (one hook in `GrandBankLevel.build_target`). Numbers: `docs/PERFORMANCE.md`, "Grand Bank polish pass".
+- **Round two (the owner's review):** `GBPolishRooms` fills the rooms' middles: islands under the navmesh region, a metre from every other solid, clear of every route, job way, person and interactable. Corridors, the hall, the galleries and the security lobby are walkways and stay open, and so do the parts of rooms a way in, a patrol or a job crosses (the trading floor's middle).
+- **Left alone:** the vault (D12) and its dressing, the seeded variation, nights, tuning, payouts and the launch list (stage 6's). The curved and angled walls (the cafe's round corner, the north-east wall) get no wall dressing: the wall runs are axis-aligned.
 
 ### Stage 6: variation, nights, tuning, and the swap
 
@@ -911,6 +957,17 @@ Each stage is one or a few PRs, mergeable alone, with `tools/check.sh` printing 
   - No approach is used by more than 40 % of twenty bot runs across seeds (the "one dominant route" anti-goal).
   - Two human playtests with 3–4 players: the median successful run is 12–18 minutes, and each produced at least one reel moment from a set piece.
 - **Verify:** `tools/playtest.sh` with new scenarios (`grand_quiet`, `grand_loud`, `grand_solo`); `tools/release_check.sh` on an exported build; `docs/QUALITY_SCORECARD.md` updated.
+- **Result (2026-12-03, #356):** built on the stage 5 branch, targeted tests only (the coordinator moved the full test to the "grand pass" after stage 6). Numbers are in `docs/PERFORMANCE.md`, "Grand Bank stage 6".
+  - **The owner lifted the caps** mid-stage ("No limits are needed, build it as grand as you'd like"): no node, draw-call or build budget; the floor is about 60 fps and a load under about 5 s. Measured: 60 fps, 1 % low 60 at the worst viewpoint; the build 1.4 s (it was 2.1 s: the batcher no longer reads meshes back from the GPU).
+  - **Variation** (`GBVariants`): `reno` (3), `shortcuts` (20), `tunnel` (2), `tubes` (2), `cams_down` (6), `shift` (2), with stage 2–3's `vault_lock`, `timelock`, `cash`, `second_key`, `lane_guard`, `shift_change` and `president`. Seeds 0 and 1 are option 0 of everything; odd seeds mirror (the deposit boxes now roll from the seed's even twin too). **Decided:** the scaffolding stays in the west alley on every layout (two ways in climb it); the renovation moves its hole, a tarp (the control room's skylight, open and quiet) and a stud wall (the deposit hall into the counting room: `StudWall`, kicked in) instead. The brief names the vault door, the time lock and the renovation.
+  - **The eight nights** (`nights/`, through `bank_nights.gd`): all of section 6's, each moving people the map already has rather than adding them (K44). Seeds 0 and 1 have none; `--night=ID` forces one.
+  - **Tuning:** the score line, job bonus and full-pay time as stage 2 set them; a **$50,000 cap** for the Head Office (the small maps keep $25,000). A careful three-player run takes about $90,000 (the vault) in 10–11 minutes of walking and carrying, so about $30,000 a player plus the quiet bonus: under the old cap it would have paid about the same per hour as the Branch Office.
+  - **`--dev-grand-run[=CREW]`:** three bots finish in **10:35–10:43** with the line met on layouts 0, 4 and 6; solo meets the solo line in 7:04–8:30. Under the 13–17 minutes: the run has no waiting or hiding (guards parked; the spec's 150 s), and three empty the vault before closing. **Not met as written.**
+  - **One dominant route: met, at the limit.** At first the planner picked the deposit appointment on 17 of 20 layouts. Its grille did lead into the archives, as section 3 says, but the archives were an open, unwatched walk to the core, and the grille was free. Now the grille is "the clerk (chat)" as section 3 has it (`AppointmentGrille`: a customer waits 12 s to be signed in; masked, bolt cutters or force as before) and a camera watches the archives (`CamArchives`, the map's 15th). Over 20 layouts: the tunnel 8 (40 %), the front 5, the appointment 4, the kitchen 3. Route runs pass on seeds 0–20 after the change.
+  - **The swap:** both banks on the launch board, the Head Office first; the small bank is "The Prosperous & Unassailable Bank: Branch Office" and the demo's only target; a session opens on the Branch Office. Tests that pinned the board, the order or the targets were updated, not loosened; the Head Office now meets every target's rules (it needed spawn points clear of its portico columns and a borrowed room tone).
+  - **Scenarios:** `grand_quiet`, `grand_loud` and `grand_solo` pass (guards on hold in all three).
+  - **The vault (D12)** dressed as the big moment: jade and brass, a coffered ceiling, drawer banks, the cage as bars with full gold shelving behind it, the round door's face and a stepped surround, plinths, pendant lamps.
+  - **Not done:** the human playtests (a checklist in `docs/PLAYTEST_REPORT.md`, pending: human); `tools/release_check.sh` and the full test (the grand pass); the cover and bolt-hole rules re-measured with the furniture (K41).
 
 **Rough size:** stage 0 is days; stages 1–3 are the bulk of the level script; stage 4 is twelve small features. The map is playable end to end after stage 3 and is already a better launch map than today's at that point.
 

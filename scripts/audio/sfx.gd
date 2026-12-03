@@ -201,6 +201,40 @@ const EVENTS := {
 	"lift_loaded": {"sound": "bag_secure", "at": "by"},
 	"lift_refused": {"sound": "camera_beep", "at": "by"},
 	"lift_arrived": {"sound": "", "at": ""},
+	# The Grand Bank's set pieces and gags (stage 4, #354). Placeholders from the
+	# existing set until their own sounds (docs/ASSET_MANIFEST.md: a revolving
+	# door's clunk, a tube's whoosh and thunk, a polisher's drone, a conveyor
+	# bell, a chandelier's crash, a deposit box's bell, a freezer's thump, a
+	# metal detector's beep, an ATM's chirp, piano notes, a stack's crank).
+	"door_jammed": {"sound": "gate_force", "at": "by"},
+	"door_flung": {"sound": "takedown_thud", "at": "id"},
+	"tube_sent": {"sound": "vent_unscrew", "at": "by"},
+	"tube_wrong_room": {"sound": "", "at": ""},
+	"polisher_runaway": {"sound": "hand_truck_roll", "at": "by"},
+	"slipped": {"sound": "prop_knock", "at": "by"},
+	"conveyor_rode": {"sound": "hand_truck_roll", "at": "by"},
+	"conveyor_reversed": {"sound": "keycard_beep", "at": "by"},
+	"conveyor_jammed": {"sound": "alarm_bell", "at": ""},
+	"door_bonk": {"sound": "takedown_thud", "at": "id"},
+	"chandelier_fell": {"sound": "glass_smash", "at": ""},
+	"ledger_read": {"sound": "tool_pickup", "at": "by"},
+	"freezer_friend": {"sound": "door_unlock", "at": "by"},
+	"freezer_guard": {"sound": "door_unlock", "at": "by"},
+	"sign_edited": {"sound": "door_break", "at": "by"},
+	"hoist_stolen": {"sound": "", "at": ""},
+	"detector_beep": {"sound": "camera_beep", "at": "by"},
+	"atm_thumped": {"sound": "prop_knock", "at": "by"},
+	"piano_played": {"sound": "surprise_sting", "at": "by"},
+	"stacks_cranked": {"sound": "rollup_rattle", "at": "by"},
+	"laundry_hid": {"sound": "bag_pickup", "at": "by"},
+	# Stage 6 (#356): the deposit appointment, the renovation's stud wall and the
+	# Head Office's nights. Placeholders from the existing set.
+	"grille_appointment": {"sound": "door_unlock", "at": "by"},
+	"wall_kicked": {"sound": "door_break", "at": "by"},
+	"night_roller_up": {"sound": "rollup_rattle", "at": ""},
+	"night_audit_open": {"sound": "keycard_beep", "at": ""},
+	"night_audit_shut": {"sound": "", "at": ""},
+	"night_mail_emptied": {"sound": "truck_doors", "at": ""},
 }
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
 const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}

@@ -209,7 +209,7 @@ func _make_card(e: Dictionary) -> Button:
 	var id: String = e.id
 	b.pressed.connect(func() -> void: _pick(id))
 	var name_l := _line("Name", e.name, NAME_SIZE, UiTheme.TEXT)  # i18n-ignore (node name)
-	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the banks' long names wrap, never cut (stage 6, K45)
 	b.add_child(name_l)
 	if e.get("current", false):
 		var tag := _line("Tag", tr("CURRENT JOB"), TEXT_SIZE - 2, Palette.good(Palette.enabled()))  # i18n-ignore (node name)
@@ -294,12 +294,14 @@ func _layout_card(c: Button, w: float) -> float:
 	var name_l := c.get_node("Name") as Label
 	var tag := c.get_node_or_null("Tag") as Label
 	var tag_w := tag.get_minimum_size().x if tag != null else 0.0
+	var name_w := maxf(0.0, w - tag_w - (GAP if tag != null else 0.0))
+	var name_h := UiTheme.wrapped_height(name_l, name_w, NAME_SIZE)
 	name_l.position = Vector2(PAD, y)
-	name_l.size = Vector2(maxf(0.0, w - tag_w - (GAP if tag != null else 0.0)), 0)
+	name_l.size = Vector2(name_w, name_h)
 	if tag != null:
 		tag.position = Vector2(PAD + w - tag_w, y + 3.0)
 		tag.size = Vector2(tag_w, 0)
-	y += name_l.get_minimum_size().y + LINE_GAP
+	y += name_h + LINE_GAP
 	var pitch := c.get_node("Pitch") as Label
 	var ph := UiTheme.wrapped_height(pitch, w, TEXT_SIZE)
 	pitch.position = Vector2(PAD, y)

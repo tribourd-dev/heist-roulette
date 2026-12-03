@@ -36,6 +36,9 @@ const WALK_SPEED := 2.2
 ## walk: before the assault he still heads for the nearest player, during it he
 ## hunts where he lost them. Patrols and searches are unchanged.
 const CHASE_SPEED := 5.4
+## How long a guard paths to the nearest reachable point of an unreachable goal (s), and how far the goal may move meanwhile (m).
+const UNREACHABLE_HOLD := 1.0
+const UNREACHABLE_NEAR := 1.0
 const HUNT_SPEED := 4.0
 ## Seconds between a chasing guard's checks of whom he can see (pre-assault).
 const SIGHT_RECHECK := 0.15
@@ -130,6 +133,14 @@ var _agent: NavigationAgent3D
 var _skip_to := -1  # host: path index steer_point moved on to (K11)
 var _skip_goal := Vector3.INF
 var _skip_point := Vector3.INF  # the point _skip_to named: a repath can renumber them
+## Host: a goal the navmesh can't reach (a player on a roof ledge with no way
+## up) and the nearest point it can, held for UNREACHABLE_HOLD s: the agent
+## paths to that instead, so it doesn't ask the engine for an unreachable path
+## every frame (each one logs an error; gb-grand's full test: 500+ in a minute,
+## frames crawled).
+var _unreachable_goal := Vector3.INF
+var _reachable_proxy := Vector3.INF
+var _unreachable_until := 0.0
 var _label: Label3D
 var _light: SpotLight3D
 
@@ -474,6 +485,9 @@ var _stuck_for := 0.0  # host: seconds patrolling without moving
 
 func reset() -> void:
 	_stuck_for = 0.0
+	_unreachable_until = 0.0
+	_unreachable_goal = Vector3.INF
+	_reachable_proxy = Vector3.INF
 	_sight_target = null
 	_sight_left = 0.0
 	_skip_to = -1
@@ -1319,6 +1333,24 @@ func _nearest_seen(players: Array[Node3D]) -> Node3D:
 	return null
 
 
+## Pure: where to path instead of `goal` for a while (Vector3.INF: path to the
+## goal). A path that ends more than UNREACHABLE_NEAR short of the goal: its
+## end (a path that stops a few decimetres off, K11's raised points, counts as
+## reaching it). No path at all (the engine found no way: the goal's on an
+## island of navmesh): `here`, so the agent stops asking and the guard heads
+## straight for the goal meanwhile, as he does while a map syncs. Never the
+## end a failed query reports (the origin), and nothing on a map that isn't
+## ready yet.
+static func reach_proxy(path: PackedVector3Array, reachable: bool, final: Vector3, goal: Vector3, here: Vector3, map_ready: bool) -> Vector3:
+	if reachable:
+		return Vector3.INF
+	if path.is_empty():
+		return here if map_ready else Vector3.INF
+	if final.distance_to(goal) <= UNREACHABLE_NEAR:
+		return Vector3.INF
+	return final
+
+
 ## Pure: how fast a chasing guard moves: a jog with someone in sight, a
 ## hunting walk (under a walk) without.
 static func chase_speed(in_sight: bool) -> float:
@@ -1326,11 +1358,20 @@ static func chase_speed(in_sight: bool) -> float:
 
 
 func _move_to(goal: Vector3, speed: float, delta: float) -> void:
-	_agent.target_position = goal
+	var now := Time.get_ticks_msec() / 1000.0
+	var proxied := now < _unreachable_until and goal.distance_to(_unreachable_goal) < UNREACHABLE_NEAR
+	_agent.target_position = _reachable_proxy if proxied else goal
 	# Once we've stepped past a point, keep heading for the one after it until
 	# the agent catches up (else at the 0.1 m edge we'd flip back and forth).
 	var agent_next := _agent.get_next_path_position()  # also (re)computes the path
 	var path := _agent.get_current_navigation_path()
+	if not proxied:
+		var ready := NavigationServer3D.map_get_iteration_id(_agent.get_navigation_map()) > 0
+		var proxy := reach_proxy(path, _agent.is_target_reachable(), _agent.get_final_position(), goal, global_position, ready)
+		if proxy != Vector3.INF:
+			_unreachable_goal = goal
+			_reachable_proxy = proxy
+			_unreachable_until = now + UNREACHABLE_HOLD
 	var idx := maxi(_agent.get_current_navigation_path_index(), resume_index(path, _skip_to, _skip_point) if _skip_goal == goal else -1)
 	var next := steer_point(global_position, path[idx] if idx < path.size() else agent_next, path, idx)
 	for i in range(idx, path.size()):
@@ -1408,7 +1449,8 @@ func can_spot(p: Node3D) -> bool:
 	var low: bool = p.get("crouching") == true
 	var target := p.global_position + Vector3(0, 0.7 if low else 1.2, 0)
 	var to := target - eye
-	if to.length() > VIEW_RANGE * view_scale * (CROUCH_VIEW if low else 1.0):
+	var reach: float = heist.level.spot_reach(p) if heist.level != null and heist.level.has_method("spot_reach") else 1.0  # a dye pack; a hiding place (Grand Bank)
+	if to.length() > VIEW_RANGE * view_scale * (CROUCH_VIEW if low else 1.0) * reach:
 		return false
 	if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 		return false

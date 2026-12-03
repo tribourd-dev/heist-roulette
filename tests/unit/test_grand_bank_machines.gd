@@ -265,7 +265,14 @@ func test_keyring() -> void:
 
 func test_loot_is_about_156k() -> void:
 	var total := GBLoot.total(lvl.bags)
-	assert_eq(total, 156000, "the spec's loot table, all of it")
+	# Stage 4 (#354): the forty deposit boxes' cash (by seed) replaced stage 2's
+	# twelve $1,000 boxes; the chandelier's crystals and the ATM's payouts are new.
+	var boxes := 0
+	for r: Dictionary in lvl.set_pieces.roulette.rolls:
+		boxes += int(r.value)
+	var extra := Chandelier.CRYSTALS * Chandelier.CRYSTAL_VALUE + GBGags.ATM_PAYOUTS * GBGags.ATM_VALUE
+	assert_eq(total, 156000 - 12000 + boxes + extra, "the spec's loot table, all of it, with stage 4's set pieces")
+	assert_between(total, 145000, 180000, "still about the spec's $156,000")
 	assert_eq(lvl.bags.filter(func(b) -> bool: return b.get("kind") == "gold").size(), 8)
 
 

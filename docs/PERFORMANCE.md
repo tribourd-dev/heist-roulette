@@ -61,6 +61,159 @@ Memory: Grand Bank 255 MB static (bean 225), video 441 MB (430); bank 201 MB (19
 - **Triangles:** reported by `test_asset_budgets.gd`, not capped (owner). The 300k-per-level Steam Deck target is **not measured** with the kit; a crowd of kit bodies on the Deck is the open risk.
 - **Not measured:** 4 players windowed, the Steam Deck, a headless host (unchanged: no bodies are built headless).
 
+## Grand Bank, the combined branch (gb-grand, 2026-12-03): `tools/bench.sh`
+
+Same machine (Ryzen 7 3700X, RTX 2060), **shared all session with other agents' Godot runs and a local LLM host**. Headless: Normal, seed 0, `--perf=10`; windowed: 1280 × 720, vsync on, at the hall's door (0, -3).
+
+| Run | Simulating | Process avg / p95 ms | Physics avg / p95 ms | Nodes | Memory |
+|---|---|---|---|---|---|
+| Headless bank | 4 guards, 5 cameras, 5 civilians | 1.77 / 2.28 | 1.83 / 2.09 | 2,192 | 178 MB |
+| Headless jewelry / casino / depot / training | | 1.66 / 1.61 / 1.49 / 1.69 | 1.72 / 2.02 / 1.96 / 0.91 | 2,131–2,251 | 186–198 MB |
+| Headless Grand Bank | 15 guards, 15 cameras, 15 civilians | 2.62 / 3.01 | 2.85 / 3.27 | 5,309 | 294 MB |
+| Headless Grand Bank, Hard | 17 guards, 15 cameras, 13 civilians | 2.26 / 2.94 | 2.81 / 3.03 | 5,313 | 298 MB |
+| Window bank | | 60 fps, 1 % low 60, no slow frames | | 2,186 | 206 MB, 931 draw calls |
+| Window Grand Bank | | **60 fps, 1 % low 60, no slow frames** | physics 6.08 / 7.28 | 4,412 | 338 MB, 1,139 draw calls |
+
+- The Head Office's host simulation is about 5.5 ms a frame headless, inside the 16.7 ms frame and well over the small maps' ~3.5 ms (four times the NPCs). The 4 ms host budget in `docs/qa/performance.md` was set for the small maps; the owner lifted the Grand Bank's caps (`docs/DECISIONS.md`).
+- Windowed at the hall's door the Head Office holds 60 fps with the polish, the vault dressing and stage 6's nights all in. Steam Deck: still unmeasured.
+
+## Grand Bank stage 6: variation, nights, the swap (2026-12-02, #356)
+
+Same local viewpoint probe and machine as stage 5 (Ryzen 7 3700X, RTX 2060, windowed 1600 × 900, seed 0, full population on Normal), at stage 4–5's 26 viewpoints plus three in the vault. The baseline is gb-stage5 measured the same day.
+
+| | Stage 5 | Stage 6 (carried-over work only) | Stage 6, all of it |
+|---|---|---|---|
+| Nodes, windowed | 4,407 | 3,870 | 3,885 (3,893–3,910 with a night's props) |
+| Build (ms) | 2,041–2,090 | 1,369–1,386 | 1,417 |
+| Worst viewpoint (draw calls) | 840 (hall floor) | 839 (hall floor) | 839 |
+| Vault (in / back / side / door / cage) | 264 / 416 / 252 / — / — | 264 / 416 / 252 | 266 / 409 / 256 / 361 / 217 |
+
+- **Build time: 2.09 s to 1.37 s.** `Arch.batch_static` spent 563 ms reading meshes back from the GPU (`surface_get_arrays` on a rendering peer copies the renderer's buffers back). A mesh built by `Arch.Buf` now keeps its arrays (`Arch.ARRAYS_META`), a primitive is read once per shape (a plain box once at all, scaled), and GBSurfaces and GBShadows read the kept copies. Batching fell from 934 ms to 300 ms and the shadow merge from 50 ms to 9 ms. Screenshots at all 29 viewpoints match stage 5 within 0.43 % of pixels (moving NPCs).
+- **Nodes: 4,407 to 3,870.** `GBBatchMerge` gives batches that differ only by material one node with a surface each (500 to 263 nodes; the same surfaces, so the same draw calls). Knock-over props' models are baked into their own mesh node (`ObstacleDress.bake_into`; about 4 nodes each). `ToonBody` makes the dizzy stars when someone first sees stars (6 nodes per NPC). A merged batch is culled as one box, so some viewpoints draw a little more (bridge looking down 723 to 762, Staff Court 196 to 242) and some less (the street 777 to 757). The worst stays the hall floor at 839.
+- **Then the owner lifted the caps** ("No limits are needed, build it as grand as you'd like"): no node, draw-call or build budget for the Grand Bank; the floor is about 60 fps at the worst viewpoint and a load under about 5 s (docs/DECISIONS.md).
+- **The vault's dressing** (`GBVaultDressing`, after its look pass) adds 3 lights, the door's face, the cage gate's bars and the slot's plate as a few nodes, and its geometry to the vault's batches: the vault's views are 225–410 draw calls.
+- **Playable floor:** `--perf=12` windowed (vsync on) at the hall floor, the worst viewpoint: **60 fps, 1 % low 60, no slow frames**, 889 draw calls with the HUD, process 13.3 ms average, physics 5.0 ms, 3,888 nodes, 251 MB static. The level builds in 1.4 s (the floor: about 5 s). Armoured-car night, its yard: 375 draw calls; its side view 732.
+
+**`--dev-grand-run`** (scripted, guards parked; K43), headless, heist time:
+
+| Crew | Layout (night, lock) | Way in (planner) | Heist time | Take | Line | Met |
+|---|---|---|---|---|---|---|
+| 3 | 0 (none, dial) | deposit | 10:39 | $90,000 (the vault emptied: 18 trips) | $25,000 | yes |
+| 3 | 4 (armoured car, thermal) | deposit | 10:43 | $90,000 | $25,000 | yes |
+| 3 | 6 (mail day, keys) | deposit | 10:35 | $90,000 | $25,000 | yes |
+| 1 | 0 (none, dial) | subway | 7:10 | $20,000 (4 trips) | $15,000 | yes |
+| 1 | 8 (night shift, thermal) | kitchen | 8:30 | $20,000 | $15,000 | yes |
+| 1 | 2 (Founder's Day, keys), windowed | deposit | 7:04 | $20,000 | $15,000 | yes (the results screen shot) |
+
+- **The three-bot runs take 10:35–10:43, under the spec's 13–17 minutes.** They walk, hold and carry only; the spec's budget has 150 s of waiting and hiding on top, which would make about 13 minutes. The crew of three empties the vault (ten bags and eight bars) before the bank closes at minute 12, so the run's own stopping rule (the line met and closing time, or the vault empty) ends on the empty vault.
+- Each three-bot crew walked 2.2–2.4 km. Way in to the vault took about 2 minutes (casing walk 17 s, then the gates; the time lock by the master clock, wound by whoever reached the gate first).
+- **The planner over 20 layouts** (seeds 0–38 even, crew 3): at first the deposit appointment 17, the kitchen 2, the tunnel 1 (K42). After the appointment became the clerk's (12 s) and a camera went on the archives: **the tunnel 8 (40 %), the front 5, the appointment 4, the kitchen 3**. The runs in the table above were made before that change (they used the appointment).
+
+## Grand Bank polish pass (gb-polish, 2026-12-02)
+
+The owner lifted the node, draw-call and build-time caps (`docs/DECISIONS.md`): they are reported, not gating. Same local probe as stage 5: one windowed process, 1600 × 900, seed 0, the full population on Normal, 39 viewpoints (stage 5's plus a view per district and the atrium). New: frame times with **vsync off** (the average over 90 frames). The machine (Ryzen 7 3700X, RTX 2060) was shared with stage 6's headless dev runs and a local LLM during both runs, so the fps are a floor, not a baseline.
+
+| | Before (stage 5) | After the polish | Floor |
+|---|---|---|---|
+| Worst viewpoint (draw calls) | 853 (hall floor) | 1,214 (the loans hall) | reported only |
+| Hall floor / bridge down / trading / archives / rotunda / east terrace (the spec's six) | 853 / 682 / 700 / 511 / 290 / 486 | 1,072 / 864 / 965 / 689 / 337 / 599 | |
+| Street / atrium from the mezzanine | 776 / — | 1,094 / 1,012 | |
+| Slowest viewpoint, vsync off | 109 fps (cash office) | 90 fps (loans hall) | about 60 fps |
+| Spec's six, vsync off | 117 / 115 / 115 / 173 / 178 / 150 fps | 98 / 107 / 94 / 145 / 162 / 144 fps | about 60 fps |
+| Nodes, windowed | 4,416 | 5,094 | reported only |
+| Level build (`build_ms`, the load) | 2,268 ms | 3,402–3,601 ms | about 5 s |
+| Of which the polish pass | — | 770–810 ms (scan 45, corners 243, walls and fittings 150, hall and street 300–340) | |
+| Static memory | 239 MB | 317 MB | |
+
+- **What the draw calls went on:** about 214 shadowless mood lights don't add draw calls by themselves (Forward+ clusters them); the new batches do: fittings, wall dressing and corner pieces add a few materials per district in sight, the hall trim and balustrades a handful, and the street's cars and lamps cast the sun's shadow (they don't batch: the lamps are taller than a storey).
+- **Nodes:** +678. The lights (226), the corner pieces' box colliders (166 shapes in a body per district, outside the navmesh region, not folded), the street's colliders, and the batches.
+- **The worst frame spikes** (25–45 ms, before and after alike) come with switching viewpoints in the probe, not with the polish.
+- `--dev-route-run --level=grand_bank`: 12/12 ways in and 19/19 layer answers on seeds 0, 1 and 7.
+
+**Round two** (the rooms' middles, `GBPolishRooms`; same probe, machine and load): 264 islands and cabinets. Worst viewpoint **1,230** draw calls (the loans hall), the president's office 1,195; slowest **101 fps** with vsync off (the president's office); nodes 5,129; the build **3,658 ms** (the polish 994 ms, of which the islands 483 ms: each candidate is checked against the routes, the people and the other solids, with a 2 m grid and a per-storey cache of what to keep clear).
+
+## Grand Bank stage 5: dressing (2026-12-02, #355)
+
+Measured with the same local viewpoint probe as stage 4: one windowed process, 1600 × 900, the full population on Normal, at stage 4's 34 viewpoints plus stage 5's district views. Then `--perf=12` windowed with vsync on.
+
+| | Stage 4 | Stage 5, seed 0 | Stage 5, seed 1 | Limit |
+|---|---|---|---|---|
+| Worst viewpoint (draw calls) | 706 (hall floor) | 851 (hall floor) | 829 (hall floor) | 1,100 |
+| Street / bridge looking down / cash office / trading floor | 658 / 614 / 535 / 482 | 763 / 716 / 661 / 595 | 810 / — / — / — | |
+| Nodes, windowed | 3,746 | 4,407 | 4,407 | 4,500 |
+| Build (ms) | 1,917 | 2,091–2,178 | 2,168 | — |
+| `--perf=12` at the hall floor | — | 60 fps, 1 % low 60, no slow frames, 918 draw calls with the HUD | — | 60 fps |
+| `--perf=12` on the trading floor | — | 60 fps, 1 % low 60, 855 draw calls | — | |
+
+- **What the nodes went on.** The props are about 410 nodes: 46 props, each a Prop and a PropItem with their shapes, synchronizers, meshes and models for the bins, plants and chairs. The rest is about 165 new batches (one per material per district and storey), 29 labels and 13 collider bodies. The furniture itself adds no node per piece. Its 400-odd collider holders are folded.
+- **Build time.** `GBDressing` takes about 70 ms headless. The bands take about 38 ms, from wall boxes collected once and grouped by grid line. The furniture takes about 18 ms: each kind is triangulated once and moved into place. A first version spent 505 ms (box-per-panel bands sampled every 10 cm, and furniture rebuilt box by box).
+- Indoor batches cast no sun shadow, as before. Nothing new opts into `GBShadows`' merge. The props, the chandelier's rig and its light hide or move, so they stay out of it.
+
+Measured with the local viewpoint probe (one windowed process, 1600x900, seed 0 and 1, full population on Normal). It covers the 26 viewpoints from #405 plus 8 at the set pieces.
+
+| | Before (#405) | Stage 4, seed 0 | Stage 4, seed 1 | Limit |
+|---|---|---|---|---|
+| Worst viewpoint (draw calls) | 675 (hall_floor) | 694 (hall_floor) | 692 (s3_street2) | 1,100 |
+| Nodes | 3,479 | 3,736 | 3,737 | 4,500 |
+| Build (ms) | 1,875 | 1,867 | — | — |
+
+At the set pieces (seed 0): door 274, polisher 488, deposit hall 77, mail cage 326, sign from the street 204, chandelier from the hall 591, freezer 155, archive stacks 363.
+
+- Each piece is a mesh per material: placeholder boxes merged with `Arch.Buf`. They cast no shadow, are drawn within 25–60 m, and are never batched or merged into the shadow meshes (`no_batch`; they move or hide). The forty box fronts are one `MultiMesh`, and so is the wet trail. The chandelier's rig, the polisher and the rolling stack are tracked by `GBDistricts` as things that move.
+- Colliders are plain bodies under the pieces, not under `Nav`, so `GBColliderFold` and the navmesh bake are untouched. The one exception is the mail flap's crawl gap, a new `vent` door in the room table.
+- `--dev-route-run --level=grand_bank`: 12/12 ways in and 19/19 layer answers on seeds 0 and 1.
+
+## Grand Bank: headroom before stage 4 (2026-12-02, #405)
+
+Measured on main after the owner's Codex work (#404) and the ride (#403). Same machine (Ryzen 7 3700X, RTX 2060, Forward+), windowed 1600 × 900, vsync on, seed 0, `--start-heist`, 15 guards, 14 cameras and 15 civilians.
+- **Method:** one process visits 26 fixed free-camera viewpoints in turn (a local-only probe, never committed: 1.5 s at each, then the median draw calls over 30 frames, plus a screenshot). It starts 7 s after the heist does, so the NPCs stand in the same places on every run.
+- **Viewpoints:** stage 3's 16, plus the Codex work's 10: the hall floor, the machines' rooms, the fronts and the roofs.
+- **Repeatability:** two runs of the same build agree within 1–2 draw calls at every viewpoint.
+- **Finding the costs:** the probe pauses the game and hides each group of visuals in turn (or switches off its shadow) to see what it costs.
+
+| Measure | Before (main) | After | Target | Limit |
+|---|---|---|---|---|
+| Draw calls, worst viewpoint | **1,021** (bridge looking down); hall floor 994 (1,005–1,039 before the ride) | **675** (hall floor) | ≤ 850 | 1,100 |
+| Street / street2 / corner / yard / lane west | 862 / 848 / 741 / 734 / 639 | 637 / 628 / 539 / 518 / 415 | | |
+| Hall / bridge down / bridge north / trading floor / teller 02 | 926 / 1,021 / 708 / 843 / 741 | 641 / 615 / 468 / 582 / 472 | | |
+| East terrace / roofscape / plank / roof west / east lane | 649 / 571 / 466 / 343 / 582 | 398 / 436 / 358 / 242 / 362 | | |
+| Archives / archives NE / rotunda / Staff Court | 490 / 477 / 248 / 265 | 413 / 431 / 244 / 167 | | |
+| Counting room / mail room / Tube Exchange / fronts E / fronts W / roof east | 84 / 285 / 273 / 236 / 279 / 111 | 77 / 134 / 135 / 156 / 169 / 73 | | |
+| Draw calls, seed 1 (mirrored), worst | not measured | 680 (hall floor; measured before the rebase and the review fixes) | | |
+| Nodes, windowed | **4,523** | **3,479** | ≤ 3,900 | 4,500 |
+| Shadow merge at each build | — | 49–71 ms (140 batches and 7 stair rails into 11 meshes) | | |
+| Memory, windowed | static 220 MB, video 430 MB | static 217 MB, video 431 MB | | 400 MB static |
+
+**Where the draw calls went (before):**
+- **The sun's shadows were half of every frame.** Switching them off saved 409 draw calls at the street, 515 at the hall floor and 695 at the bridge.
+- Each outdoor batch (one per district, storey and material, so `GBDistricts` can hide it) is drawn once more into each shadow cascade it touches. The ashlar batches alone were 110–150 shadow draw calls, the terrazzo 32–62, the steel 27–37.
+- After that come the visible passes of the same batches, the NPC bodies (10–36), and the security cameras' heads (3–9 each).
+
+**What changed:**
+- **`GBShadows`.** After batching, every batch that casts the sun's shadow (and the fixed stair rails, which opt in with the meta `shadow_merge`) is copied into a shadow-only mesh, one per 24 m of plan and cull mode (11 meshes), and stops casting its own shadow. The copy has the same triangles, the same normals (the shadow's normal bias uses them) and the same cull mode, so the shadows are the same.
+  - The screenshots are pixel-identical at all 26 viewpoints (at most 0.1 % of pixels differ, all on NPCs that moved).
+  - A shadow mesh casts whatever district the camera is in. Before, a batch hidden with its district cast no shadow.
+- **`GBColliderFold`.** The shell's merged-collider bodies (`Shell*`, `ShellB*`, `ShellStairs`, `ShellLinks`, `ShellOutdoors`, `Silhouette`) held 1,055 `CollisionShape3D` nodes.
+  - A `CollisionShape3D` only hands its shape and transform to its body. After the navmesh bake, each one's shape goes straight onto its body as a shape owner, and the holder node is freed. The bodies, shapes, transforms, layers and masks are the same, and so are the physics.
+  - `test_grand_bank_headroom.gd` checks this two ways: rays hit the same points with the same normals before and after a fold, and the zones re-baked from the folded shell give the same polygons as the real bake, on seeds 0 and 1.
+
+**Not done, and why:**
+- Fewer cascades or a shorter shadow distance would cost the look from the street.
+- The NPC bodies (about 19 meshes each) are character art.
+- Merging the shell's boxes into trimeshes would change collision.
+
+**Headroom now:** 425 draw calls and 1,021 nodes under the limits, for stage 4's twelve set pieces.
+
+**For stage 4 on:** a shadow mesh never changes after the build, so only the batches and meshes marked `shadow_merge` join one. A set piece that hides, moves or breaks a mesh keeps its own shadow, so leave it unmarked. `Arch.wall_boxes` and `Level._ceiling_boxes` read holder nodes, so call them during the build: after the fold they warn on a folded body.
+
+**Not measured:**
+- frame time with vsync off;
+- 4 players;
+- the Steam Deck;
+- a guard's shadowed torch next to the street on its own. The shadow meshes cast into torches too, but a torch's range now holds a few shadow meshes where it used to hold every lit batch, so it shouldn't cost more.
+
+**Culling, checked while measuring:** rooms behind a closed door are **not** culled. `GBDistricts` works by district, and a door doesn't split one. Within a district, everything in the camera's view frustum is drawn. With this headroom it isn't needed yet (K32).
+
 ## Grand Bank: the owner's Codex machines, neighbour fronts and shell finishes (2026-12-02, #401)
 
 The owner's Codex work on main after the texture pack (#398) and the van (#399): four animated machines, twelve neighbour fronts, stepped treads, skirting and casings, rail caps, handrails, teller stations. Same machine and method as the pack below: windowed 1600 × 900, vsync on, seed 0, `--start-heist`, `--perf=8` at fixed free cameras (local-only `SHOT_CAM` hack), 15 guards, 14 cameras and 15 civilians. The machine was shared with other agents' Godot runs.

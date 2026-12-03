@@ -3,7 +3,8 @@ extends RefCounted
 ## The Grand Bank's landmarks and wayfinding (the owner's decoration pack,
 ## 2026-12-02; docs/ASSET_MANIFEST.md): art-deco plaques and signs on the walls,
 ## a marble medallion in the hall and paving at the steps, the portico's frieze
-## with the bank's name, brass and jade trim, a chandelier under the bridge, the
+## with the bank's name, brass and jade trim, the chandelier's look (since stage
+## 5 it is the one you can ride and drop: Chandelier builds it), the
 ## storeys' floor signs and a few warm lights. First-time crews learn the
 ## building by its landmarks ("meet at the Iron Ox"). The owner's Codex work
 ## (2026-12-02) added the teller stations, the hall's skirting and pilasters, the
@@ -57,12 +58,13 @@ const WAYMARKS := [
 	["paint_pail", -28.17, 3.1, -37, -90], ["weathercock", -20.17, 9.6, -26, -90],
 ]
 ## How far plaques and the small signs are drawn (m, plus a plaque group's half size).
-const DRAW_RANGE := 30.0
+const DRAW_RANGE := 55.0  # the polish pass: was 30
 const LIGHT := Color("#ffe0a8")
-## The warm lights (unmirrored): the chandelier, the teller wall (two), the portico.
-## Each with its range (m), short enough not to light the storey under its slab
-## (the lights have no shadows, so they would shine through floors).
-const LIGHTS := [[Vector3(0, 4.5, -11), 7.5], [Vector3(-4, 2.8, -20.9), 3.6], [Vector3(4, 2.8, -20.9), 3.6], [Vector3(0, 3.05, 1.5), 5.0]]
+## The warm lights (unmirrored): the teller wall (two), the portico (the
+## chandelier's rides with it: Chandelier). Each with its range (m), short
+## enough not to light the storey under its slab (the lights have no shadows,
+## so they would shine through floors).
+const LIGHTS := [[Vector3(-4, 2.8, -20.9), 3.6], [Vector3(4, 2.8, -20.9), 3.6], [Vector3(0, 3.05, 1.5), 5.0]]
 ## The vault door's rotunda face (GBLayers.VAULT_DOOR: 3 m wide, 0.4 m deep at
 ## z -24; the rotunda is on its -z side, and the leaf swings into the vault).
 const VESTIBULE_Z := -24.2
@@ -446,16 +448,7 @@ static func _deco(lvl: Level, quads: Dictionary) -> void:
 			plaque(lvl, quads, "sun_grille", Vector3(side * 11.83, 1.82, z), Vector2(1.92, 2.95), -side * PI / 2)
 		for z in [-6.0, -16.0]:
 			plaque(lvl, quads, "copper_penny" if side < 0 else "blue_key", Vector3(side * 11.83, 2.99, z), Vector2(3.12, 0.91), -side * PI / 2)
-	# The chandelier hangs from the underside of the executive bridge, clear of the balcony drops.
-	for ring in [[4.85, 0.58], [5.19, 1.0], [5.57, 1.42]]:
-		var y: float = ring[0]
-		var r: float = ring[1]
-		lamp.cylinder(Vector3(0, y, -11), r * 0.83, r, 0.32, 12, true, true)
-		brass.cylinder(Vector3(0, y + 0.27, -11), r + 0.035, r + 0.035, 0.085, 12, true, true)
-		for i in 12:
-			var a := TAU * i / 12
-			brass.cylinder(Vector3(cos(a) * r * 0.94, y, -11 + sin(a) * r * 0.94), 0.03, 0.03, 0.35, 6)
-	brass.cylinder(Vector3(0, 5.9, -11), 0.06, 0.06, 1.49, 8)
+	# The pack's chandelier is the one you can ride and drop (stage 5): Chandelier wears its look.
 	for row: Array in WAYMARKS:
 		plaque(lvl, quads, row[0], Vector3(row[1], row[2], row[3]), Vector2(2.92, 0.85), deg_to_rad(row[4]))
 	_hanging_sign(lvl, quads, _trim(lvl, areas, "cafe"))

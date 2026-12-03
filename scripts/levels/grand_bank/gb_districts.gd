@@ -355,7 +355,7 @@ func track_npc(npc: Node3D, body: Node3D) -> void:
 
 
 ## How far an NPC's body is drawn (m): the hall's length and a bit.
-const NPC_DRAW_RANGE := 30.0
+const NPC_DRAW_RANGE := 50.0  # the polish pass: was 30
 
 
 ## What's switched off to hide it: a mesh's render layers; a fixed light is

@@ -90,11 +90,12 @@ func test_cut_span_leaves_the_door_gap() -> void:
 
 # --- The registry ---------------------------------------------------------------------
 
-func test_reachable_by_level_flag_only() -> void:
+func test_the_headline_job_on_the_launch_board() -> void:
 	assert_true(Levels.has("grand_bank"))
-	assert_false("grand_bank" in Levels.ORDER, "not on the job board")
-	assert_false("grand_bank" in Levels.available())
-	assert_false(Levels.ALL.has("grand_bank"), "not a finished target yet")
+	assert_eq(Levels.ORDER[0], "grand_bank", "the headline job comes first (stage 6, #356)")
+	assert_eq(Levels.available().slice(0, 2), ["grand_bank", "bank"] as Array[String], "the Head Office, then the Branch Office")
+	assert_true(Levels.ALL.has("grand_bank"), "a finished target: every target's rules apply")
+	assert_true(Levels.IN_CONSTRUCTION.is_empty())
 	var lvl := Levels.create("grand_bank")
 	assert_eq(lvl.level_id(), "grand_bank")
 	lvl.free()
@@ -108,7 +109,10 @@ func test_reachable_by_level_flag_only() -> void:
 func test_shell_builds_within_the_stage_0_limits() -> void:
 	var lvl := _build(0)
 	var nodes := lvl.find_children("*", "", true, false).size()
-	assert_lt(nodes, 4500, "nodes (spec target 4,500; stop at 6,000)")
+	# The owner lifted the 4,500 node cap (2026-12-02: reported, not gating). 9,000 is
+	# where to stop and look: the toon kit as the default look (#402) instances the
+	# kit per body, about +1,840 nodes on the Head Office (6,363 measured).
+	assert_lt(nodes, 9000, "nodes (reported, not gating since 2026-12-02; stop at 9,000)")
 	assert_lt(lvl.bake_ms, 5000.0, "the navmesh bake (stop at 5 s)")
 	assert_gt(lvl.nav_regions.size(), 30, "one region per zone")
 	assert_lte(lvl.lowest_floor(), Storey.y(GrandBankRooms.LOWEST), "B2 isn't 'off the map'")

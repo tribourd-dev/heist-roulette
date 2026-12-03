@@ -2,6 +2,25 @@
 
 > What has actually been observed in the running game, and by whom. Automated runs prove function, not fun. **No human playtest with real players has been recorded yet.**
 
+## The Head Office, full runs (Grand Bank stage 6, #356): pending: human
+
+The spec's stage 6 accept asks for two human playtests with 3–4 players: the median successful run 12–18 minutes, and at least one reel moment from a set piece in each. Claude can't run them. A timed checklist for the owner and two or three friends, two runs, about 50 minutes in all.
+
+**Launch** (host; friends `--join=<host IP>`, or `--steam` / `--join-lobby=ID`): start normally, pick **The Prosperous & Unassailable Bank: Head Office** on the job board in the van, hold E on the radio. Run 1 on any layout; run 2 add `--seed=` a different even number (another renovation, open shortcuts and night).
+
+| Minute | Do | Write down |
+|---|---|---|
+| 0 | Read the brief panel in the van (the night, the vault door, the time lock, the renovation) | Which line did each player read? Did anyone plan around the night? |
+| 0–3 | Case it unmasked: walk in as customers, find the wall clocks, look down from the mezzanine | Did anyone find the master clock? Who noticed the renovation or an open shortcut? |
+| 3 | Mask up and go | Which way in did you pick, and why? |
+| 3–9 | The six layers: staff line, day gate, time lock, man-trap, vault door, cage | Time at each layer. Did anyone wait for the time lock's window, or wind the clock? |
+| ~9 | **The vault.** Stop for five seconds and look round | Does it feel like the big moment? (gold shelving, the round door from inside, the drawers, the light) |
+| 9–15 | Carry out: bags by hand, bars on the cart and the hoist | Time from the vault to the van per trip. Closing time (minute 12): did anyone notice the chime and the night guards? |
+| end | The results screen | Run length, take, score line met? Which set piece made a blooper reel line? |
+| after | Talk | What was the funniest moment? What dragged? Would you pick the Head Office over the Branch Office again? |
+
+**Pass:** the median successful run of the two is 12–18 minutes; each run has at least one reel moment from a set piece; nobody was stuck behind a gate with no way out; at least two different ways in were used across the two runs.
+
 ## Grand Bank, grey shell with gates (stage 2, #352): pending: human
 
 The spec (section 9, stage 2) asks for the first human playtest here, before any dressing. Claude can't run it. A checklist for the owner and 1–3 friends, about 25 minutes in all.

@@ -38,8 +38,12 @@ func test_positions_on_floor() -> void:
 		lvl.heist = _heist()
 		add_child_autofree(lvl)
 		lvl.build()
-		# On a storey's floor (#259: basements, mezzanines and roofs count).
+		# On a storey's floor (#259: basements, mezzanines and roofs count). A guard
+		# not on shift yet (the Head Office's night guards, until closing time) waits
+		# off the map, as a retired guard does.
 		for g in lvl.guards:
+			if g.get("off_duty") == true:
+				continue
 			assert_almost_eq(g.position.y, Storey.y(Storey.of(g.position.y)), 0.01, "%s/%s" % [id, g.name])
 		for b in lvl.bags:
 			var above: float = b.position.y - Storey.y(Storey.of(b.position.y - 0.5))
@@ -207,7 +211,7 @@ func test_a_new_session_after_the_tutorial_leaves_the_warehouse() -> void:
 	assert_eq(Levels.session_level("jewelry", "", false), "", "a target the crew picked stays picked")
 	Levels.all_levels = false  # the launch board: just the bank
 	assert_eq(Levels.session_level("jewelry", "", false), Levels.DEFAULT, "any level off the job board, not just the warehouse")
-	assert_eq(Levels.session_level("grand_bank", "", false), Levels.DEFAULT, "the Grand Bank (not on the board) too")
+	assert_eq(Levels.session_level("grand_bank", "", false), "", "the Head Office is on the launch board (stage 6's swap): it stays picked")
 	Levels.all_levels = was
 	assert_eq(Levels.session_level("bank", "casino", false), "casino", "--level wins")
 	assert_eq(Levels.session_level("bank", "training", false), "training", "--level=training is a deliberate choice")

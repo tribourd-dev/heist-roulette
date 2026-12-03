@@ -508,6 +508,21 @@ The pregame lobby is the moving van's cargo (`scripts/gameplay/ride.gd`). Everyt
 | The riding pigeon, a loose parcel, hand straps, the HOLD ON sign | Inside the cargo (they hop and swing on bumps) | Boxes | Small props, ≤ 300 tris each, pivots at the top (straps, sign) and the base (parcel, pigeon) |
 Play-relevant text stays translatable: every tool's name and prompt, the brief, the job and tier boards, the radio's "Start heist" prompt are `Label3D`/HUD text through `tr()`. The baked words are decoration that repeats them (K28 in `KNOWN_ISSUES.md`). Still wanted: a van model (`big_dispatch_van`, ≤ 5,000 tris, the same 4.3 × 8.1 × 3.05 m footprint, open rear, the livery as a texture), a horn and an idle sound of its own (`loops.gd` plays `van_idle` at the green zone today), and text-free versions of the boards for translated builds.
 
+## Grand Bank stage 4: the set pieces (#354; placeholder boxes, labels and borrowed sounds today)
+
+| Asset | Placeholder now | Needed |
+|---|---|---|
+| Revolving door: drum, canopy, four wings | glass boxes, a brass disc | a brass-and-glass revolving door; a clunk (jam), a whoosh (spin) |
+| Pneumatic tube station (x6), Exchange dial, glass pipe, capsule | brass box, a dial plate, a glass bar, a capsule mesh | a station with a flap; a dial; a pipe run; a capsule; sounds: whoosh, thunk (now `vent_unscrew`) |
+| Floor polisher, wet puddle decal | orange box on a disc, blue discs | a polisher model with a handle; a drone loop; a squeak-and-slip sound (now `prop_knock`) |
+| Mail conveyor belt, the flap, the mail cage | dark strip, a door box, glass panes | belt with rollers; a rubber flap; a wire cage; a motor hum, a jam bell (now `alarm_bell`) |
+| Vault door sweep | — | a door-bonk thud (now `takedown_thud`) |
+| Chandelier and four crystals | brass cylinders, glass drops, loot bags | a crystal chandelier; crystal loot; a crash (now `glass_smash`) |
+| Forty deposit boxes, the clerk's lectern and ledger, junk items | a MultiMesh of box fronts, a lectern box, labels | box doors that swing; a ledger; small junk props (false teeth, sandwich, rubber duck...); a deposit bell; a dye-pack puff |
+| Walk-in freezer door, frost overlay | white box, a pale screen tint | a freezer door with a latch; a frost overlay; thumping and shivering sounds |
+| Roof sign letters (14) | Label3D letters | big metal letters; a crash on the pavement (now `door_break`) |
+| Metal detector, ATM, boardroom table, grand piano, archive stacks, laundry cart | boxes and labels | a walk-through arch and its beep (now `camera_beep`); an ATM and its chirp; a long table; a grand piano and notes (now `surprise_sting`); rolling stacks with a crank (now `rollup_rattle`); a laundry cart |
+
 ## Grand Bank working machines and neighbour fronts (owner-supplied, made with Codex, 2026-12-02; #401)
 
 Source: **owner-supplied, made with OpenAI Codex, 2026-12-02**. The owner holds the rights and gave it to the project; no third-party licence. Integrated in #401.
@@ -527,3 +542,60 @@ Wanted later (artist or the ComfyUI pipeline): textured versions with the same c
 **Neighbour fronts** (`GBOutdoors._neighbour_fronts`, `gb_outdoors.gd`): code-built, no asset files. Twelve buildings, four on each of the three walls that close the map (west alley, east lane, back lane): painted masonry or slate, sash windows or shopfront lights with blinds, sills, string courses, piers, a chimney each, canopies over the street-side shopfronts, and a water tank on the west corner workshop. Visual only, behind the walls' faces (nothing within reach stands more than 0.13 m proud). One mesh per material per side.
 
 **Shell finishes** (`gb_shell.gd`, `gb_links.gd`, `gb_outdoors.gd`, `gb_landmarks.gd`; code-built): stepped treads with a nosing on every flight (over the unchanged ramp collider), skirting and door casings on every wall, caps on the landing rails, walnut-and-brass handrails on the grand stairs, iron rails and posts on the scaffold and fire escape, the teller stations (number plates "01"–"03", slip trays) on the counter, the teller wall's skirting and pilasters with housed light bars, and the forecourt's granite curb and drain.
+
+## Grand Bank stage 5: dressing (#355; code-built placeholders today)
+
+Built in code (`gb_dressing.gd`, `gb_furniture.gd`), no asset files: GBFurniture's kinds are boxes in a 16-colour shared palette, batched per district and storey; solid kinds have one box collider each (folded into a body per district). Art that replaces a kind must stay inside its footprint (`GBFurniture.KINDS[kind].size`; the boardroom chairs' `colliders`) and keep to a few materials per district, or the draw calls go up (one batch per material per district in sight).
+
+| Asset | Placeholder now | Where | Needed |
+|---|---|---|---|
+| `kit_desk_office`, `kit_desk_pair`, `kit_desk_exec`, office chair | oak/walnut boxes with a box monitor, keyboard, phone | cash office, trading floor (pairs), loans hall, manager, president, company secretary, VPs, Tube Exchange | desks with drawers and a monitor; a swivel chair (the prop chair has a model already) |
+| `kit_counter_cafe`, `kit_kitchen_unit`, `kit_bar` | wood and enamel boxes, a box till | Penny's Cafe, the canteen kitchen, the staff break room, the lounge bar, the pantry, the guards' mess | a cafe counter with a till and cake stand; kitchen units with a hob and sink; a bar with bottles |
+| `kit_shelving_steel` (parcels, stock, ledgers), `kit_bookcase` | steel posts and shelves with card, tin and ledger boxes | mail room, stores, cold store, coin store, the Clink's evidence shelf, archives, manager, president | steel shelving with the three loads; a wooden bookcase |
+| `kit_filing_cabinet`, `kit_map_drawers`, `kit_lockers_row` | steel boxes with brass pulls; ochre drawer fronts; district-coloured locker doors | cash office, loans, Tube Exchange, company secretary, counting room; reading room; staff lockers, security lobby, armoury | filing cabinets; plan chests; a row of five lockers (the shared `kit_lockers` is single) |
+| `kit_sofa`, `kit_armchair_pair`, `kit_coffee_table`, `kit_bench` | upholstered boxes in the district accent | break room, lounge, private banking, reception, the hall and mezzanine, lockers, the deposit hall | a club sofa; leather armchairs with a side table; a slatted bench |
+| `kit_cafe_set`, `kit_canteen_table`, `kit_dining_table`, `kit_board_chairs`, `kit_reading_table` | enamel and walnut boxes | cafe, canteen, break room, executive dining, the boardroom's table, the reading room | bistro tables and chairs; a canteen table with benches; a laid dining table for ten; boardroom chairs; a library table with green banker's lamps |
+| `kit_server_rack`, `kit_switchboard`, `kit_security_console`, `kit_monitor_wall` | dark boxes with emissive dots; a jack field with cords | server room, the control room's tape racks, the Tube Exchange's telephone frame, the plant room's panel, the security lobby and the control room | racks with blinking lights; a switchboard with patch cords; a security desk; a wall of 18 CCTV monitors |
+| `kit_boiler`, `kit_generator`, `kit_sump_pump`, `kit_pipe_run` | rust and green boxes with a lit firebox | the plant room, the pump room | riveted boilers with gauges and flues; a generator; pumps; overhead pipe runs with brackets |
+| `kit_pallet_stack`, `kit_crates`, `kit_sacks`, `kit_cash_cage`, `kit_pallet` | oak and card boxes; steel bars | the bay, stores, cellar (coffee sacks), counting room and vault (cash cages), the vault (pallets under the bags) | pallets of boxes; crates; coffee sacks; a wire cash cage with bags; a low pallet |
+| `kit_viewing_booth`, `kit_display_case`, `kit_coat_rail`, `kit_washer`, stepladder, sawhorses, plastic sheet, drop cloth | wood and steel boxes | the deposit hall, the trophy nook, the cloakroom, the laundry, the wing under renovation | a deposit viewing booth; a glass trophy case; a coat rail with coats; a washing machine; renovation clutter |
+| Wall pieces: `prop_ticker_board`, `prop_portrait_frame`, `prop_noticeboard`, `prop_dartboard`, `prop_key_cabinet`, `prop_hose_reel` | flat boxes, emissive amber strip | trading floor, executive floor, every staff room | a stock ticker with moving text; gilt-framed portraits of dead chairmen; cork boards; a dartboard; a key cabinet; a fire-hose reel |
+| Knock-over props: water cooler, parcel, stock pot, stapler, mug, paint tin, vending machine, drinks trolley, globe, wet-floor sign, coffee sack, bucket | coloured boxes (bins, plants and chairs already have models) | 46 props on every storey: a throwable near every guard | small props, one mesh each, that read at 10 m and look right lying on their side |
+| Room plaques (24) and directory boards (5) | district-coloured boards with brass edges, Label3D text | over the main doors, and on the core corridor's south wall on B1, G, 1 and 2 | enamel door plaques; a "you are here" board (the text stays a translated Label3D) |
+| Deposit wall, revolving door, polisher, conveyor, chandelier (stage 4's, restyled) | brass boxes on a dark casing; brass frames on glass; a red round housing; slats and hazard stripes; the pack's tiers on the rideable rig | the deposit hall, the portico, the hall, the mail room, the atrium | see stage 4's table; the deposit wall wants a model of a box door that swings |
+
+## Grand Bank stage 6: the vault, the nights and the room tone (#356; code-built placeholders today)
+
+| Asset | Placeholder now | Where | Needed |
+|---|---|---|---|
+| `kit_vault_interior` (jade wainscot, brass pilasters, coffered steel ceiling) | jade and brass boxes, dark steel beams with brass edges (`gb_vault_dressing.gd`) | the vault (D12, B2) | marble and jade panels, brass mouldings, a riveted coffered ceiling |
+| `kit_deposit_drawers_vault` | dark casings with steel drawer fronts and brass pulls, six banks | the vault's side walls | drawer banks with numbered brass plates and keyholes |
+| `kit_bullion_shelving`, `prop_gold_bar_stack` | steel shelves with stacked gold boxes, lit by a spot | behind the bullion cage | shelving with bar stacks that read as gold at 10 m |
+| `prop_bullion_cage_bars` | steel rods and brass rails on the cage's collision | the bullion cage and its gate | a riveted cage with a padlocked gate |
+| `prop_vault_door_round` (inner face) | a steel disc, brass rings, a six-spoke handwheel, locking bolts; a brass ring round the doorway | the vault door | the great round door, both faces, bolts that read as withdrawn when open |
+| `prop_pendant_lamp_vault` | a brass cone and a glowing disc | the vault's ceiling (three) | brass industrial pendants |
+| `prop_armoured_car` | a green box with a cab window and wheels, "ARMOURED CAR" | the yard behind the bay (delivery day) | an armoured truck, back doors open |
+| `prop_mail_van` | a red box, "MAIL" | the kerb by the west alley (mail day) | a postal van with a dashboard key card |
+| `prop_champagne_tower` | a pale yellow knock-over box, "CHAMPAGNE" | by the Founder's Statue (Founder's Day) | a glass pyramid that shatters when knocked |
+| `prop_work_light`, `prop_power_tools` | a yellow pole and a glowing box | the renovated wing (the night shift) | tripod work lights, tool boxes, a cement mixer |
+| `fx_pest_haze`, `prop_pest_tent_sign` | translucent green sheets; "PEST CONTROL — KEEP OUT" labels | the east wing's ground floor (pest control) | a fog volume and tent tape |
+| `prop_reno_board`, `prop_tarp`, `prop_stud_wall`, `prop_rubble` | plywood box, blue tarp boxes, a pale wall panel with a sign, brick-coloured boxes | the renovation hole, the control room's skylight, the deposit hall's south wall, the spur's mouth | plywood sheet, tarp with ropes, plasterboard on studs, a collapsed tunnel |
+| `amb_room_grand_bank.ogg` | the small bank's room tone (`Loops.ROOM_STAND_INS`) | the Head Office | a bigger, echoing marble-hall tone |
+
+## Grand Bank polish pass (gb-polish, 2026-12-02; code-built placeholders today)
+
+Built in code (`gb_polish.gd`, `gb_polish_kit.gd`, `gb_grand_hall.gd`, `gb_street.gd`), no asset files. Wall kinds must stay within 0.2 m of their wall (`GBPolishKit.WALL_PROUD`); solid kinds inside their footprint (`GBPolishKit.KINDS`). Art that would lift these the most, in order:
+
+| Asset | Placeholder now | Where | Needed |
+|---|---|---|---|
+| `kit_car_parked` (three or four body styles) | chamfered boxes, round box wheels, chrome strips | ten cars along both kerbs of the street | 1930s-ish saloons and a delivery van, 4.2 × 1.8 m, read at 40 m: the street is the first impression |
+| `kit_terrace_shopfront` | the neighbour fronts' boxes, reused across the road | the far side of the street (five lots) | shopfronts with signs and lit windows facing the bank |
+| `prop_lamp_standard` | iron cylinders and a glowing globe | eleven along both pavements | a fluted cast-iron lamp standard with a lantern |
+| `kit_soane_trim` (pilaster with Ionic capital, cornice with dentils, coffer panel, balustrade baluster) | travertine boxes and cylinders | the great hall, the teller line, the soffit, the atrium's balustrades | carved stone pieces at the same sizes; the coffers want a rosette |
+| `prop_pendant_lamp`, `prop_lantern_hall`, `prop_wall_sconce`, `prop_troffer`, `prop_bulkhead`, `prop_strip_light` | brass cylinders with an emissive shade; steel trays with an emissive panel | every ceiling, by district mood | light fittings in the bank's brass and green |
+| `prop_radiator`, `prop_picture_frame` (landscape, portrait), `prop_office_poster`, `prop_wall_chart`, `prop_fire_extinguisher`, `prop_switch_box`, `prop_conduit`, `prop_coat_hooks` | enamel fins; brass frames round flat canvases; paper boxes | the walls of every room (769 pieces) | wall pieces under 0.2 m deep; posters and charts with comedic bank-internal text (translated, or wordless) |
+| `prop_potted_palm`, `prop_coat_stand`, `prop_water_cooler`, `prop_umbrella_stand`, `prop_archive_boxes`, `prop_photocopier`, `prop_founder_bust`, `prop_floor_lamp`, `prop_small_safe`, `prop_tool_chest`, `prop_oil_drum` | boxes and cylinders | 166 room corners | corner props inside their footprints |
+| Desk clutter (mug, pen pot, photo frame, folders, desk plant, banker's lamp, inkstand, kettle, toaster) | small boxes on the furniture | every desk, counter and table | a small-props sheet; they are part of the furniture batches |
+| `vfx_light_shaft` | three additive quads with a generated gradient | two shafts from the dome to the hall floor | a soft volumetric shaft texture, or a fog volume if the renderer allows |
+
+| Round two (rooms' middles, `gb_polish_rooms.gd`): `kit_counting_table` (with note counters), `prop_coin_sacks`, `prop_cash_trolley`, `prop_money_pallet`, `kit_supervisor_desk`, `kit_trading_pod` and `kit_trading_row` (three screens a trader), `prop_quote_board`, `kit_partners_desk` dressing, `prop_leather_chair`, `prop_globe_stand`, `kit_drinks_cabinet`, `kit_trophy_case`, `kit_serving_counter`, `kit_canteen_set`, `kit_lounge_set`, `kit_meeting_table`, `prop_parcel_cage`, `kit_workbench`, `kit_server_cabinet`, `prop_display_plinth`, `prop_menu_board`, `kit_pipe_run`, floor tape decal | boxes and cylinders in the shared palette | about 300 islands and cabinets in every district but the vault | pieces inside the same footprints (`GBPolishKit.KINDS`); the trading floor's screens want a scrolling-prices shader |

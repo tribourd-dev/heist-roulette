@@ -137,7 +137,7 @@ static func project(p: Vector3, n: Vector3, axis: int) -> Array:
 ## turning from facing x to facing z), its corners are split off so the texture
 ## doesn't smear across it.
 static func _reprojected(level: Level, instance: MeshInstance3D, scale: float) -> ArrayMesh:
-	var arrays := instance.mesh.surface_get_arrays(0)
+	var arrays := Arch.surface_arrays(instance.mesh, 0)
 	for slot in [Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3,
 			Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
 		if arrays[slot] != null:
@@ -207,4 +207,5 @@ static func _reprojected(level: Level, instance: MeshInstance3D, scale: float) -
 	arrays[Mesh.ARRAY_TANGENT] = tangents
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.set_meta(Arch.ARRAYS_META, arrays)  # for GBShadows (Arch.surface_arrays)
 	return mesh

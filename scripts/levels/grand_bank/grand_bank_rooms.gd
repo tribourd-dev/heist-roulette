@@ -301,6 +301,7 @@ const DOORS := [
 	[0, -12.0, -28.0, 1.8, "z"], [0, 12.0, -28.0, 1.8, "z"], [0, 0.0, -32.0, 1.8, "x"],
 	# G: outside doors (the kitchen's moved east of the north-west chamfer, stage 2b)
 	[0, -28.0, -30.0, 1.8, "z"], [0, -19.5, -48.0, 1.8, "x"], [0, 0.0, -48.0, 1.8, "x"],
+	[0, -28.0, -34.0, 1.1, "z", {"vent": true}],  # the mail conveyor's flap into the mail cage (stage 4: MailConveyor; a push-bar flap)
 	[0, 28.0, -18.0, 1.8, "z"], [0, 22.0, -37.25, 2.8, "z"], [0, 17.1, -48.0, 1.8, "x"],  # the roller door in the notch; the dock door
 	# G: staff
 	[0, 26.0, -12.0, 1.8, "x"], [0, -16.0, -30.0, 1.8, "z"], [0, -16.0, -42.0, 1.8, "z"],
@@ -384,6 +385,7 @@ const DOORS := [
 	[-2, 5.0, -36.0, 1.1, "x", {"vent": true}], [-2, 5.0, -32.0, 1.1, "x", {"vent": true}],  # the cart hatch's crawl
 	[-2, -8.0, -46.0, 1.8, "z"], [-2, -12.0, -46.0, 1.8, "z"], [-2, 8.0, -44.0, 1.8, "z"], [-2, 12.0, -44.0, 1.8, "z"],  # +
 	[-2, 16.0, -39.0, 1.8, "z"],  # + the hoist's foot (no door from the plant room: it would go round the time-lock gate)
+	[-1, 23.5, -24.0, 1.8, "x", {"no_nav": true}],  # + stage 6: the stud wall from the deposit hall to the counting room (GBVariants, StudWall)
 	[-2, -5.0, -32.0, 1.8, "x", {"no_nav": true}],  # + the control booth into the rotunda (stage 2: the booth is on the inside, so its back door is a way round the man-trap once opened from inside)
 	[-2, -8.0, -14.0, 2.0, "z", {"drill": true}],  # + the spur's thick wall into the vault (the drill, from the tunnel)
 ]

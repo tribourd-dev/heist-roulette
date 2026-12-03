@@ -122,8 +122,9 @@ const CUSTOMERS := [
 	{"name": "Customer5", "at": Vector3(-14, 0, -8), "wander": [Vector3(-14, 0, -2), Vector3(-14, 0, -10)]},
 	{"name": "Customer6", "at": Vector3(18, B1, -6), "wander": [Vector3(18, B1, -16), Vector3(15, B1, -4)], "hard_out": true},
 ]
-## Cameras: [name, position, what it looks at] (unmirrored), 14 (the spec's
-## fifteen less the dock's, which the bay's covers).
+## Cameras: [name, position, what it looks at] (unmirrored), 15: the spec's
+## fifteen less the dock's, which the bay's covers, plus the archives' (stage 6,
+## K42: the deposit appointment walked through them unwatched).
 const CAMERAS := [
 	["CamTellers", Vector3(-11.5, 3.0, -1.0), Vector3(0, 0, -18)],
 	["CamEntrance", Vector3(11.5, 3.0, -0.5), Vector3(0, 0, -6)],
@@ -136,8 +137,9 @@ const CAMERAS := [
 	["CamTrading", Vector3(-12.5, ONE + 3.0, -0.5), Vector3(-22, ONE, -14)],
 	["CamMezzanine", Vector3(11.5, ONE + 3.0, -23.5), Vector3(0, ONE, -22)],
 	["CamGallery", Vector3(-11.5, TWO + 3.0, -23.5), Vector3(-10, TWO, -8)],
-	["CamDeposit", Vector3(12.5, B1 + 3.0, -0.5), Vector3(22, B1, -14)],
+	["CamDeposit", Vector3(12.5, B1 + 3.0, -23.5), Vector3(18, B1, -14)],  # stage 6: on the staff grille, not the public hall (the appointment was the free way in)
 	["CamVaultLobby", Vector3(7.5, B1 + 3.0, -47.5), Vector3(0, B1, -42)],
+	["CamArchives", Vector3(6.5, B1 + 3.0, -23.5), Vector3(4, B1, -10)],  # stage 6 (K42): the archives' way through to the reading room
 	["CamRotunda", Vector3(7.5, B2 + 3.0, -24.5), Vector3(0, B2, -30)],
 ]
 ## The cash office, where the tellers take their drawers at closing time.
@@ -174,6 +176,11 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 		var route: Array[Vector3] = []
 		for p: Vector3 in (LANES[level.choice("lane_guard", LANES.size())] if g.get("lane", false) else g.route):
 			route.append(p)
+		if level.choice("shift", 2) == 1 and not g.get("stand", false) and route.size() > 2:
+			var rest := route.slice(1)
+			rest.reverse()
+			route = [route[0]] as Array[Vector3]
+			route.append_array(rest)  # stage 6's `shift`: the same round from the same post, walked the other way (GBVariants)
 		level._add_guard(g.name, route)
 		var guard: Node3D = level.guards[-1]
 		if g.has("carries"):
@@ -198,6 +205,8 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 	for c: Dictionary in CUSTOMERS:
 		if c.get("hard_out", false) and tier == "hard":
 			continue
+		if c.name == MAKES_ROOM and _room_for_president(level, tier):
+			continue
 		pop._civilian(c, false)
 	for cam: Array in CAMERAS:
 		level._add_camera(cam[0], cam[1], yaw_to(cam[1], cam[2]))
@@ -214,7 +223,26 @@ static func build(level: GrandBankLevel) -> GBPopulation:
 ## Is the president in tonight? Hard, on seeds whose "president" choice is 1:
 ## on Normal he'd make 31, one over the budget. Pure (given the level's seed).
 static func president_in(level: Level, tier: String) -> bool:
-	return tier == "hard" and level.choice("president", 2) == 1
+	return tier == "hard" and level.choice("president", 2) == 1 or night_of(level) == "president_in"
+
+
+## Tonight's bank night for `level`'s layout ("" for none): planned before the
+## level builds (BankNights.plan), so the roster can make room for it.
+static func night_of(level: Level) -> String:
+	var h = level.heist
+	var nights = h.get_nights() if h != null and h.has_method("get_nights") else null
+	return nights.night_id() if nights != null else ""
+
+
+## The customer who stays home so the president fits the budget on his night
+## (on Hard his own seeds already leave room: the trader and a customer are out).
+const MAKES_ROOM := "Customer6"
+
+
+## Does a customer stay home to make room for the president? On his night,
+## unless Hard's own roster already has him (and room for him).
+static func _room_for_president(level: Level, tier: String) -> bool:
+	return night_of(level) == "president_in" and not (tier == "hard" and level.choice("president", 2) == 1)
 
 
 ## The yaw that faces from `from` towards `to` (the guards' convention). Pure.
@@ -338,7 +366,7 @@ static func planned_count(level: Level, tier: String, crew: int, closed := false
 		n += 1
 	if not closed:
 		for c: Dictionary in CUSTOMERS:
-			if not (c.get("hard_out", false) and tier == "hard"):
+			if not (c.get("hard_out", false) and tier == "hard") and not (c.name == MAKES_ROOM and _room_for_president(level, tier)):
 				n += 1
 	return n
 
