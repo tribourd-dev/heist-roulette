@@ -37,7 +37,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 | Command | What it does |
 |---|---|
 | `tools/setup.sh` | First-time setup: installs Godot 4.7.2 outside the repo, writes `.godot-bin`, imports the project. Safe to re-run. |
-| `tools/test.sh` | GUT unit tests (`tests/unit/`), headless. |
+| `tools/test.sh` | GUT unit tests (`tests/unit/`), headless, in parallel shards balanced by `tests/test_timings.tsv` (own port and user data dir each). `TEST_JOBS=N` sets the shards (default half the cores, at most 6); `TEST_JOBS=1` is one process. Checks the count of tests run; logs and per-file times in `.smoke/unit/`. |
 | `tools/smoke_test.sh` | Headless host + bot client; checks they connect and sync. Logs go to `.smoke/`. |
 | `tools/session_check.sh` | Headless session rules: a mid-heist joiner spectates (no body, no role); a client dropping mid-heist doesn't break the host; after Play again on a new layout a client's guards keep moving; a client's ping reaches the host and the other client; a client plays the skill beats under 150 ms lag; the host punches a client (stagger, knock-out, up again, seen on the client). Logs go to `.smoke/session/`. |
 | `tools/voice_check.sh` | Headless voice path over ENet with the test tone: host, player and a mid-heist spectator hear the right people (players never hear spectators). Logs go to `.smoke/voice/`. Not part of `check.sh`. |

@@ -216,6 +216,9 @@ func test_every_nights_rounds_are_walkable() -> void:
 		await wait_physics_frames(30)  # the navmesh
 		if nights.night.fire_at >= 0.0:
 			_run_to_on()
+		# The navmesh as this night left it, really in the map: 30 frames weren't
+		# always enough on a busy CI runner (an audit leg ended 1.7 m short, #437).
+		await NavSettle.settle(lvl)
 		var map: RID = lvl.get_world_3d().navigation_map
 		for g in lvl.guards:
 			if g.off_duty:
