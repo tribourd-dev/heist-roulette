@@ -2,6 +2,18 @@
 
 > Budgets, method and history: **`docs/qa/performance.md`** (the authoritative page, #97). This file only records the latest baseline and the open questions.
 
+## Unit-test wall time (2026-12-03, #437): parallel shards
+
+`tools/test.sh` (201 files, 2,463 tests), before (one serial Godot) and after (shards balanced by `tests/test_timings.tsv`):
+
+| Where | Before | After | Speed-up |
+|---|---|---|---|
+| Local, Windows 10, 8 cores (default 4 shards), other agents idle | 1,076 s (17:56) | 379 s GUT, 395 s with the import (6:35) | 2.7-2.8x |
+| CI, ubuntu-latest, 4 cores (`TEST_JOBS=4`) | 986 s (16:26, run 47149894158) | 289 s, 390 s, 284 s (run 47176847027, attempts 1-3) | 3.4x typical, 2.5x on the slow runner |
+| CI, the whole `check.sh` step | 21:14 | 9:17, 11:19, 9:11 | 2.3x |
+
+The shards finish within about 10 % of each other (local 330-370 s; CI 264-278 s, 360-374 s on the slow attempt). The longest single file, `test_variants.gd` (69 s serial), is far below a shard's share, so more shards would still help on a bigger machine; 6 is the cap (the port block). `test_levels.gd` went from 23.6 s to 10.4 s (its read-only tests share one build per target). Per-file times: `.smoke/unit/timings.tsv` after any run.
+
 ## Baseline (2026-11-29, Phase 1, `main` after #212 plus the stealth movement branch)
 
 Same machine and method as `docs/qa/performance.md`. Headless host, seed 0, Normal, `--start-heist --saboteur=none --start-at=0,40 --perf=10`:
