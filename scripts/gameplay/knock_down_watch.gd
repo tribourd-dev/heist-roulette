@@ -32,6 +32,25 @@ var _down := {}  # character -> true while knocked down (not a knock-out)
 func _ready() -> void:
 	add_to_group("knock_downs")
 	_hook_items.call_deferred()
+	_dev_knock.call_deferred()
+
+
+## --dev-knock-after (#416, tools/session_check.sh D4): the host knocks every
+## other player down, as a thrown chair would, once there's someone to knock.
+func _dev_knock() -> void:
+	if Network.dev_knock_after <= 0.0:
+		return
+	var me_id := multiplayer.get_unique_id()
+	while heist == null or not heist.is_active() or heist.get_players().size() < 2:
+		await get_tree().create_timer(0.5).timeout
+	if not multiplayer.is_server():
+		return
+	await get_tree().create_timer(Network.dev_knock_after).timeout
+	var me: Node3D = heist.get_player(me_id)
+	for p: Node3D in heist.get_players():
+		if p != me:
+			var ok := object_hit(p, 8.0, 6.0, me_id, me.global_position + Vector3.UP if me != null else p.global_position + Vector3.BACK)
+			print("[knock] dev: knocked %s down: %s" % [p.name, ok])
 
 
 ## Every loose thing's throw that hits someone (Part 2 relays them all).
