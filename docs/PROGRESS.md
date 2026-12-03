@@ -2,6 +2,12 @@
 
 > What's been done, newest first, with where it was verified. The milestone plan is `docs/ROADMAP.md`; the backlog is `docs/audit/`.
 
+## 2026-12-03
+
+| Change | PR | Verified by |
+|---|---|---|
+| **The crew photo** (#424): the results screen opens on a polaroid of the crew, posed by how the run went (`crew_photo.gd` rules, `crew_photo_view.gd` drawing): a clean run is smug with cash in hand and bills falling, the top carrier holding the bag; a loud one is singed with soot puffs and dizzy stars; a failed one is a police lineup (height chart, name placards), cuffed hands up, tied in rope; whoever got the Founder's Statue into the van holds it; the saboteur is on the phone. A caption ("The Crew, moments before…"). The host picks every pose and sends the photo in the reveal (a few hundred bytes), so all peers draw the same; spectators aren't in it; none in the practice warehouse. It pops with a flash and a shutter (a fade with camera motion off), never covers the buttons, tucks away after 6 s or a click, the "Crew photo" button brings it back, P / "Save photo" writes `user://photos/crew_<date>.png` | this PR | `test_crew_photo.gd` (16: moods, pose priorities, props and poses all known to `ToonBody`, captions, payload < 2 KB, results layout keeps the buttons clear at 1280x720 and 853x480, the button, clearing); `test_results_fit` / `test_blooper_reel` / `test_roles` green; lint; i18n check. Real runs: `--dev-heist-run` + a `--join` client (a spectator): the same `[photo]` line on both; a 2-player run ending busted: the same 2-person lineup on host and client; windowed screenshots of both, and the three moods rendered to PNG through the save path |
+
 ## 2026-12-02
 
 | Change | PR | Verified by |

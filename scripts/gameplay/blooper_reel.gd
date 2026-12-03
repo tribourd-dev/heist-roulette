@@ -139,6 +139,11 @@ func _on_heist_event(kind: String, data: Dictionary) -> void:
 		record(_facts, kind, data, float(_level.heist_seconds))
 
 
+## Host: this heist's facts so far (read-only; the crew photo uses them, #424).
+func facts() -> Dictionary:
+	return _facts
+
+
 ## Host, at heist end (Roles calls it with the heist's outcome): the reel and
 ## the awards for the reveal: {"lines": [packed text], "awards": {peer: title}}.
 func build_for(outcome: Dictionary) -> Dictionary:

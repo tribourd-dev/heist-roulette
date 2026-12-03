@@ -1016,6 +1016,9 @@ msgstr "Clona una tarjeta y abre tú una puerta con ella."
 msgid "Clone their keycard"
 msgstr "Clonar su tarjeta"
 
+msgid "Close"
+msgstr ""
+
 msgid "Clown"
 msgstr "Payaso"
 
@@ -1102,6 +1105,9 @@ msgstr "Creando una sala de Steam..."
 #, c-format
 msgid "Crew %d"
 msgstr "Miembro %d"
+
+msgid "Crew photo"
+msgstr ""
 
 msgid "Crowd Control"
 msgstr "Control de masas"
@@ -3420,6 +3426,13 @@ msgstr ""
 msgid "Same thing, apparently."
 msgstr ""
 
+msgid "Save photo (P)"
+msgstr ""
+
+#, c-format
+msgid "Saved to %s"
+msgstr ""
+
 msgid "Scaffolding to the terrace"
 msgstr ""
 
@@ -3921,6 +3934,27 @@ msgid "The %s is opening the %s… keep holding E"
 msgstr "%s está abriendo: %s… sigue manteniendo E"
 
 msgid "The '62 Château Fauxbourg"
+msgstr ""
+
+msgid "The Crew and one (1) statue, moments before the bank noticed."
+msgstr ""
+
+msgid "The Crew, moments before a very long ride."
+msgstr ""
+
+msgid "The Crew, moments before anyone mentioned the sirens."
+msgstr ""
+
+msgid "The Crew, moments before anyone showed up."
+msgstr ""
+
+msgid "The Crew, moments before retiring. Again."
+msgstr ""
+
+msgid "The Crew, moments before the champagne."
+msgstr ""
+
+msgid "The Crew, moments before their mugshots."
 msgstr ""
 
 #, c-format

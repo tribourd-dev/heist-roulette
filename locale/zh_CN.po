@@ -1016,6 +1016,9 @@ msgstr "克隆一张门卡并亲自用它开门。"
 msgid "Clone their keycard"
 msgstr "克隆对方的门卡"
 
+msgid "Close"
+msgstr ""
+
 msgid "Clown"
 msgstr "小丑"
 
@@ -1102,6 +1105,9 @@ msgstr "正在创建 Steam 大厅..."
 #, c-format
 msgid "Crew %d"
 msgstr "成员 %d"
+
+msgid "Crew photo"
+msgstr ""
 
 msgid "Crowd Control"
 msgstr "人群控制"
@@ -3420,6 +3426,13 @@ msgstr ""
 msgid "Same thing, apparently."
 msgstr ""
 
+msgid "Save photo (P)"
+msgstr ""
+
+#, c-format
+msgid "Saved to %s"
+msgstr ""
+
 msgid "Scaffolding to the terrace"
 msgstr ""
 
@@ -3921,6 +3934,27 @@ msgid "The %s is opening the %s… keep holding E"
 msgstr "%s 正在打开：%s…继续按住 E"
 
 msgid "The '62 Château Fauxbourg"
+msgstr ""
+
+msgid "The Crew and one (1) statue, moments before the bank noticed."
+msgstr ""
+
+msgid "The Crew, moments before a very long ride."
+msgstr ""
+
+msgid "The Crew, moments before anyone mentioned the sirens."
+msgstr ""
+
+msgid "The Crew, moments before anyone showed up."
+msgstr ""
+
+msgid "The Crew, moments before retiring. Again."
+msgstr ""
+
+msgid "The Crew, moments before the champagne."
+msgstr ""
+
+msgid "The Crew, moments before their mugshots."
 msgstr ""
 
 #, c-format

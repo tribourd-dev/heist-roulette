@@ -19,6 +19,11 @@ extends ColorRect
 ## A or a click shows the rest. On a small window the reel drops to its best 3
 ## lines before the body ever scrolls.
 ##
+## The crew photo (crew_photo_view.gd, #424, in the reveal): a polaroid of the
+## crew that pops up over the body when the reveal arrives, tucks away by
+## itself, and comes back with the "Crew photo" button. It never covers the
+## buttons. The reel waits while it's up.
+##
 ## The tutorial puts its words here while the panel is up (set_note: its own
 ## prompt would sit under the panel), plus a button for its next step
 ## (set_extra: "Advanced training").
@@ -95,6 +100,9 @@ var _extra: Button
 var _reveal := {}
 ## Our own payout summary (#77), or {} until it arrives.
 var _payout := {}
+## The crew photo (#424) and the button that brings it back.
+var _photo: CrewPhotoView
+var _photo_btn: Button
 
 
 func _ready() -> void:
@@ -180,6 +188,11 @@ func _ready() -> void:
 		_wishlist.text = "Wishlist on Steam"
 		_wishlist.pressed.connect(Demo.open_store)
 		row.add_child(_wishlist)
+	_photo_btn = Button.new()
+	_photo_btn.text = "Crew photo"
+	_photo_btn.hide()
+	_photo_btn.pressed.connect(_toggle_photo)
+	row.add_child(_photo_btn)
 	var leave := Button.new()
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)
@@ -193,7 +206,16 @@ func _ready() -> void:
 	_tick.bus = "UI" if AudioServer.get_bus_index("UI") >= 0 else "Master"
 	_tick.volume_db = REEL_TICK_DB
 	add_child(_tick)
+	_photo = CrewPhotoView.new()  # last: over everything else on the panel
+	add_child(_photo)
 	resized.connect(_fit_body)
+
+
+func _toggle_photo() -> void:
+	if _photo.is_open():
+		_photo.tuck()
+	else:
+		_photo.open()
 
 
 ## The tutorial's words under the title ("" hides them). Already translated.
@@ -244,6 +266,8 @@ func set_reveal(reveal: Dictionary) -> void:
 	_reveal = reveal
 	_apply_reveal_title()
 	_set_reel(reveal.get("reel", {}).get("lines", PackedStringArray()))
+	_photo.develop(reveal.get("photo", {}))
+	_photo_btn.visible = _photo.has_photo()
 
 
 ## Roles.payout_received: what we earned (Profile.apply_heist's summary).
@@ -289,6 +313,8 @@ func clear_reveal() -> void:
 	_payout = {}
 	_unlocks = PackedStringArray()
 	_set_reel(PackedStringArray())
+	_photo.clear()
+	_photo_btn.hide()
 
 
 ## players: [{id, name, status}] (status: escaped / caught / tied / left behind / busted).
@@ -412,6 +438,11 @@ func _reel_height(width: float, fs: int) -> float:
 
 
 func _process(delta: float) -> void:
+	if _photo.is_open() and is_visible_in_tree():
+		# The room above the buttons row (#424): the photo never covers them.
+		var top := Captions.TOP_BAND_END
+		_photo.place(Rect2(MARGIN, top, size.x - 2.0 * MARGIN, _play_again.get_parent().position.y + _box.position.y - top - 8.0))
+		return  # the reel waits for the photo
 	if not _reel_live or not is_visible_in_tree():
 		return
 	_reel_clock += delta
@@ -422,6 +453,11 @@ func _process(delta: float) -> void:
 ## Enter, A or a click shows the rest of the reel at once. The press isn't
 ## used up: a button under it still gets it.
 func _input(e: InputEvent) -> void:
+	# P saves the crew photo (#424).
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_P and is_visible_in_tree() and _photo.has_photo():
+		_photo.save_png()
+		get_viewport().set_input_as_handled()
+		return
 	if not _reel_live or not is_visible_in_tree() or _reel_clock < REEL_SKIP_GRACE or not e.is_pressed() or e.is_echo():
 		return
 	if e.is_action("ui_accept") or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
@@ -608,6 +644,16 @@ func reel_shown() -> int:
 ## The body's scroll area (for tests).
 func body_scroll() -> ScrollContainer:
 	return _scroll
+
+
+## The crew photo (for tests).
+func crew_photo() -> CrewPhotoView:
+	return _photo
+
+
+## The "Crew photo" button (for tests).
+func photo_button() -> Button:
+	return _photo_btn
 
 
 ## The BUSTED stamp (for tests).
