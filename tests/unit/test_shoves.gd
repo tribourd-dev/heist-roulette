@@ -84,7 +84,7 @@ func test_shoves_never_move_players() -> void:
 		assert_eq(c.collision_mask & PhysBody.LAYER, 0, "nor do civilians")
 	# Walking into a bag against a wall: the bag takes the shove, the player stays put.
 	var bag = heist.get_bags()[0]
-	bag.launch(Vector3(0, 0.4, -0.5), Vector3.ZERO, 0)  # against the front wall (z = 0)
+	bag.launch(Vector3(-6, 0.4, -0.5), Vector3.ZERO, 0)  # against the front wall (z = 0), clear of the door
 	await wait_seconds(1.5)
 	var at := Vector3(bag.global_position.x, 0.1, bag.global_position.z - 0.5)
 	me.global_position = at

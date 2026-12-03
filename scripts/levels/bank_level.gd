@@ -371,9 +371,9 @@ func _build_furniture() -> void:
 	# The office: a chair at each desk.
 	_add_furniture("DeskChair1", Vector3(-10, 0, -13.9), "office_chair", PI)
 	_add_furniture("DeskChair2", Vector3(-6, 0, -15.9), "office_chair", PI)
-	# Queue posts in front of the hall counter.
+	# Queue posts across the east end of the hall.
 	for k in 4:
-		_add_furniture("QueueCone%d" % k, Vector3(-2.1 + 1.4 * k, 0, -4.9), "cone")
+		_add_furniture("QueueCone%d" % k, Vector3(9.0 + 1.2 * k, 0, -7.5), "cone")
 	# Traffic cones by the loading dock.
 	_add_furniture("DockCone1", Vector3(17.6, 0, -14.4), "cone")
 	_add_furniture("DockCone2", Vector3(18.4, 0, -15.2), "cone")

@@ -22,6 +22,11 @@ extends Area3D
 ## (carried_item), and pick up / drop / throw / take work on any item.
 ## Kinds extend this script and override the hooks at the bottom.
 
+## Host: a throw of this just hit `who` (a guard, civilian or player; Bonk
+## decided) at `speed` m/s; it weighs `mass` kg; `by` threw it from `from`.
+## The hook for knock-downs (#416); Shoves.item_struck relays every item's.
+signal struck(who: Node3D, speed: float, mass: float, by: int, from: Vector3)
+
 const NetUtil := preload("res://scripts/net_util.gd")
 
 ## The old arc's gravity (m/s²); ItemBody falls at it too (dev runs aim with it).
@@ -334,6 +339,12 @@ func _host_step(b: ItemBody, delta: float) -> void:
 			and heist.has_method("thrown_hit") and heist.thrown_hit(self, _last_body_pos, now):
 		# Bonk (#335): it hit someone on the way. It stops dead on them and drops.
 		_bonked = true
+		var bonk = heist.get("_bonk")
+		var who: Node3D = bonk.get("last_victim") if bonk != null else null
+		struck.emit(who, v.length(), b.mass, thrown_by, _last_body_pos)
+		var relay := get_tree().get_first_node_in_group("shoves")
+		if relay != null and relay.has_signal("item_struck"):
+			relay.item_struck.emit(self, who, v.length(), b.mass, thrown_by, _last_body_pos)
 		b.linear_velocity = Vector3(0.0, minf(v.y, 0.0), 0.0)
 		b.angular_velocity *= 0.3
 	_last_body_pos = now

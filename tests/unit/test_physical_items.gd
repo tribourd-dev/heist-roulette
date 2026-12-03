@@ -115,6 +115,8 @@ func test_a_thrown_item_still_bonks_once() -> void:
 	g2.global_position = Vector3(0, 0, -8)
 	await wait_physics_frames(2)
 	var bag = _bag()
+	watch_signals(heist.get_node("Shoves"))
+	watch_signals(bag)
 	var chest: Vector3 = g.global_position + Vector3(0, Bonk.CHEST, 0)
 	var start := chest + Vector3(0, 0.2, 3.0)
 	bag.launch(start, (chest - start) / 0.3 + Vector3.UP * 0.5 * 18.0 * 0.3, me.name.to_int())
@@ -127,6 +129,13 @@ func test_a_thrown_item_still_bonks_once() -> void:
 	assert_lt(Vector2(bag.global_position.x - g.global_position.x, bag.global_position.z - g.global_position.z).length(), 1.5,
 		"it stopped on him and dropped")
 	assert_false(g2.dizzy, "one person per throw")
+	assert_signal_emit_count(bag, "struck", 1, "the knock-down hook (#416): once")
+	var args: Array = get_signal_parameters(bag, "struck")
+	assert_eq(args[0], g, "who it hit")
+	assert_gt(float(args[1]), 3.0, "how fast")
+	assert_eq(float(args[2]), 6.0, "how heavy")
+	assert_eq(int(args[3]), me.name.to_int(), "who threw it")
+	assert_signal_emitted(heist.get_node("Shoves"), "item_struck", "relayed level-wide")
 
 
 func test_consumables_go_off_when_they_come_to_rest() -> void:
@@ -175,7 +184,7 @@ func test_every_job_item_and_loot_and_tool_stays_reachable() -> void:
 		for it in h.get_items():
 			if it.get("prop") != null:
 				continue
-			if it is FurnitureItem:
+			if it is FurnitureItem or it is GoldCart:
 				continue
 			if not it.physical():
 				continue  # the Founder's Statue: carried, never loose

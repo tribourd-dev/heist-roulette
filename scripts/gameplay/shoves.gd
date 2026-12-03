@@ -16,6 +16,10 @@ extends Node
 ## runs) and, with --log, a `[loose] NAME at (x, y, z)` line per moved item on
 ## every peer once a second: the two-machine check (session check D3).
 
+## Host: any loose thing's throw hit someone (Carryable.struck, relayed here so
+## one connection hears every item): the hook for knock-downs (#416).
+signal item_struck(item: Node3D, who: Node3D, speed: float, mass: float, by: int, from: Vector3)
+
 ## Heavier than this (kg): walking into it doesn't move it.
 const HEAVY := 30.0
 ## Up to this mass (kg) a shove sets it moving at SHOVE × the walking pace.
