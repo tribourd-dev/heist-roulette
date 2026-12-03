@@ -13,8 +13,15 @@ extends Node
 ## - Fair: nothing knocks the same person down again within KnockDowns.IMMUNITY
 ##   of getting up, and tied, cuffed, held or already limp people can't fall.
 ## - A knocked-down player drops what they carried.
-## Sources: the thermal charge's blast (blast()); fast heavy objects (Part 2's
-## physical items) call knock_down() with KnockDowns.from_object().
+## Sources: the thermal charge's blast (blast()); a fast heavy thrown thing
+## (Shoves.item_struck for every loose item, Part 2; a thrown body counts as
+## BODY_MASS, from LimpBodies) through object_hit().
+
+## A thrown body counts as this heavy (kg) for a knock-down.
+const BODY_MASS := 60.0
+## A knock-down by an object sends them off along its flight this fast (m/s), and up.
+const HIT_SPEED := 3.0
+const HIT_LIFT := 1.0
 
 var heist: Node
 
@@ -24,6 +31,30 @@ var _down := {}  # character -> true while knocked down (not a knock-out)
 
 func _ready() -> void:
 	add_to_group("knock_downs")
+	_hook_items.call_deferred()
+
+
+## Every loose thing's throw that hits someone (Part 2 relays them all).
+func _hook_items() -> void:
+	var relay := get_tree().get_first_node_in_group("shoves") if is_inside_tree() else null
+	if relay != null and relay.has_signal("item_struck") and not relay.item_struck.is_connected(_on_item_struck):
+		relay.item_struck.connect(_on_item_struck)
+
+
+func _on_item_struck(_item: Node3D, who: Node3D, speed: float, mass: float, by: int, from: Vector3) -> void:
+	object_hit(who, speed, mass, by, from)
+
+
+## Host: something thrown by `by` from `from` hit `who` at `speed` (m/s), weighing
+## `mass` (kg): a knock-down if it's fast and heavy enough (KnockDowns.from_object).
+func object_hit(who: Node3D, speed: float, mass: float, by: int, from: Vector3) -> bool:
+	var seconds := KnockDowns.from_object(speed, mass)
+	if who == null or seconds <= 0.0 or not is_instance_valid(who):
+		return false
+	var dir: Vector3 = who.global_position - from
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length() > 0.05 else Vector3.ZERO
+	return knock_down(who, dir * HIT_SPEED + Vector3.UP * HIT_LIFT, seconds, by, from)
 
 
 func _now() -> float:
@@ -114,7 +145,9 @@ func _people() -> Array[Node3D]:
 ## {tied, cuffed, held, limp} for KnockDowns.can_fall.
 func _state_of(c: Node3D) -> Dictionary:
 	var limp: LimpBodies = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
-	var s := {"limp": limp != null and limp.body_for(c) != null}
+	# Limp already: out cold or knocked down. (A bonk's tumble, a timed limp of
+	# its own, can still become a knock-down: the same body, longer.)
+	var s := {"limp": limp != null and limp.body_for(c) != null and (_down.has(c) or not limp.timed(c))}
 	var peer := limp.player_id(c) if limp != null else 0
 	if peer != 0:
 		s.cuffed = heist.is_cuffed(peer)

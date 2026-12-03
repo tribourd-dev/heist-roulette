@@ -174,3 +174,43 @@ func test_a_knock_down_shows_stars_for_its_length_only() -> void:
 	assert_false(g.is_limp())
 	await wait_frames(3)
 	assert_ne(g.npc_body.get_pose(), "out", "no stars once up")
+
+
+# --- Objects (#416 with Part 2's physical items) -----------------------------------------
+
+func test_a_thrown_chair_knocks_a_guard_down_and_he_gets_up_investigating() -> void:
+	_setup()
+	var g := _guard()
+	var relay: Node = heist.get_tree().get_first_node_in_group("shoves")
+	assert_not_null(relay, "Part 2's relay is there")
+	await wait_frames(2)  # the watch hooks the relay a frame in
+	var from := Vector3(-7, 1, -5)
+	relay.item_struck.emit(null, g, 8.0, 6.0, me.name.to_int(), from)  # a 6 kg chair at 8 m/s
+	assert_true(g.is_limp(), "he went down")
+	assert_eq(g.down_left, 0.0, "not knocked out")
+	await wait_seconds(4.5)
+	assert_false(g.is_limp(), "up again")
+	assert_true(g.curious or g.is_investigating(), "looking where it came from")
+
+
+func test_a_light_or_slow_thing_only_bonks() -> void:
+	_setup()
+	var g := _guard()
+	assert_false(_kd().object_hit(g, 8.0, 2.0, 1, Vector3(-6, 1, -5)), "a tool: too light")
+	assert_false(_kd().object_hit(g, 5.0, 6.0, 1, Vector3(-6, 1, -5)), "a lob: too slow")
+	assert_false(g.is_limp())
+
+
+func test_a_thrown_body_counts_as_heavy() -> void:
+	_setup()
+	var g := _guard()
+	assert_true(_kd().object_hit(g, 7.0, KnockDownWatch.BODY_MASS, 1, Vector3(-6, 1, -5)), "a body at 7 m/s knocks him down")
+
+
+func test_a_tumbling_customer_hit_hard_is_knocked_down() -> void:
+	_setup()
+	var c: Civilian = heist.level.find_child("Customer1", true, false)
+	c.global_position = Vector3(2, 0, -5)
+	c.tumble(2.0)  # the bonk's own tumble
+	assert_true(_kd().object_hit(c, 8.0, 6.0, 1, Vector3(-2, 1, -5)), "the tumble becomes a knock-down")
+	assert_true(_kd().is_down(c))
