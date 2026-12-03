@@ -264,14 +264,14 @@ func _on_submit(text: String) -> void:
 
 
 ## Sends `text` to `target` (direct) or to everyone nearby (group / no target).
-func send(text: String, target: Node3D, group: bool) -> void:
+func send(text: String, target: Node3D, group: bool, delivery := "neutral") -> void:
 	var net := _net()
 	var clean := TalkNet.sanitise(text)
 	if net == null or clean.is_empty():
 		return
 	var direct := not group and target != null and is_instance_valid(target)
 	var path := heist.get_path_to(target) if direct else NodePath()
-	net.say(clean, path, TalkNet.MODE_DIRECT if direct else TalkNet.MODE_GROUP)
+	net.say(clean, path, TalkNet.MODE_DIRECT if direct else TalkNet.MODE_GROUP, Vector3.INF, delivery)
 	print("[talk-input] said \"%s\" to %s" % [clean, str(target.name) if direct else "group"])
 	_show_hint(tr("Thinking…"), 999.0)
 	_thinking_since = Time.get_ticks_msec()
@@ -292,7 +292,7 @@ func _show_hint(text: String, secs: float = HINT_SECS) -> void:
 # --- Push-to-talk results ---------------------------------------------------------------
 
 func _on_transcribed(text: String) -> void:
-	send(text, _target, _group)
+	send(text, _target, _group, _stt.delivery)
 	_show_hint(tr("You: \"%s\"") % TalkNet.sanitise(text), HINT_SECS)
 	_thinking_since = Time.get_ticks_msec()
 

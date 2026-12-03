@@ -105,6 +105,7 @@ static func decide(req: Dictionary) -> String:
 	var target := ""
 	var line: String = DEFAULT_LINES.get(role, "Hm?")
 	var suspicion := 0
+	var matched := false
 	if str(req.get("fixed", "")) != "" and str(req.fixed) in allowed:
 		action = str(req.fixed)  # a reflex already happened: words that fit it
 		line = SpokenOrders.reflex_line(action) if SpokenOrders.reflex_line(action) != "" else line
@@ -124,10 +125,17 @@ static func decide(req: Dictionary) -> String:
 					hit = true
 					break
 			if hit:
+				matched = true
 				action = rule[1]
 				target = rule[2]
 				line = rule[3]
 				break
+	if not matched and action == "":
+		match req.get("delivery", "neutral"):
+			"hesitant":
+				line = "Take your time. What do you need?"
+			"forceful":
+				line = "Easy. Tell me what's going on." if role == "guard" else "Okay, I'm listening. What do you need?"
 	if action == "":
 		action = "face" if "face" in allowed else NpcRoles.DEFAULT_ACTION
 	if target == "peer":

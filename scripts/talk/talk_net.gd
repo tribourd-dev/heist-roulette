@@ -4,7 +4,8 @@ extends Node
 ## A child of the heist node, named "TalkNet". It only moves messages: the host's
 ## TalkDirector decides; every peer's NpcVoice shows and speaks.
 ##
-## Client → host:  request_say(text, target_path, mode, aim_point)
+## Client → host:  request_say(text, target_path, mode, aim_point, delivery)
+##   delivery: a coarse client cue used for dialogue only.
 ##   text: typed text or a whisper.cpp transcript (the same path for both).
 ##   target_path: the NPC addressed (MODE_DIRECT), or empty (MODE_GROUP).
 ##   aim_point: where the speaker pointed when they started talking (optional,
@@ -25,7 +26,7 @@ const MAX_TEXT := 200
 const AIM_REACH := 20.0
 
 ## Host only: a player said something (already sanitised).
-signal say_requested(peer_id: int, text: String, target_path: NodePath, mode: int)
+signal say_requested(peer_id: int, text: String, target_path: NodePath, mode: int, delivery: String)
 ## Every peer: an NPC acknowledged a speaker (glance + canned bark).
 signal ack_received(npc_path: NodePath, peer_id: int, bark_id: String)
 ## The speaker only: nobody heard what they said (the reason, for the hint).
@@ -59,20 +60,20 @@ static func sanitise(text: String) -> String:
 ## Call on any peer (the host included) to say something to an NPC or a group.
 ## `aim_point`: where the speaker pointed when they started (aim_point_of());
 ## left out, it's taken now when the speaker is aiming down sights.
-func say(text: String, target_path: NodePath, mode: int, aim_point := Vector3.INF) -> void:
+func say(text: String, target_path: NodePath, mode: int, aim_point := Vector3.INF, delivery := "neutral") -> void:
 	var clean := sanitise(text)
 	if clean.is_empty():
 		return
 	if not aim_point.is_finite():
 		aim_point = _my_aim_point()
 	if multiplayer.is_server():
-		_deliver(multiplayer.get_unique_id(), clean, target_path, mode, aim_point)
+		_deliver(multiplayer.get_unique_id(), clean, target_path, mode, aim_point, delivery)
 	else:
-		request_say.rpc_id(1, clean, target_path, mode, aim_point)
+		request_say.rpc_id(1, clean, target_path, mode, aim_point, delivery)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_say(text: String, target_path: NodePath, mode: int, aim_point := Vector3.INF) -> void:
+func request_say(text: String, target_path: NodePath, mode: int, aim_point := Vector3.INF, delivery := "neutral") -> void:
 	if not multiplayer.is_server():
 		return
 	if mode != MODE_DIRECT and mode != MODE_GROUP:
@@ -80,14 +81,15 @@ func request_say(text: String, target_path: NodePath, mode: int, aim_point := Ve
 	var clean := sanitise(text)
 	if clean.is_empty():
 		return
-	_deliver(multiplayer.get_remote_sender_id(), clean, target_path, mode, aim_point if aim_point.is_finite() else Vector3.INF)
+	_deliver(multiplayer.get_remote_sender_id(), clean, target_path, mode, aim_point if aim_point.is_finite() else Vector3.INF, delivery)
 
 
 ## Host: an order at gunpoint (interceptor) or conversation (say_requested).
-func _deliver(peer: int, clean: String, target_path: NodePath, mode: int, aim_point: Vector3) -> void:
+func _deliver(peer: int, clean: String, target_path: NodePath, mode: int, aim_point: Vector3, delivery := "neutral") -> void:
 	if interceptor.is_valid() and interceptor.call(peer, clean, target_path, mode, aim_point):
 		return
-	say_requested.emit(peer, clean, target_path, mode)
+	var cue := delivery if delivery in ["forceful", "hesitant"] else "neutral"
+	say_requested.emit(peer, clean, target_path, mode, cue)
 
 
 ## The floor or wall point `p` points at (head ray, world geometry only), or

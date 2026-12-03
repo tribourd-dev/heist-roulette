@@ -21,7 +21,7 @@ const NOT_FORCED := -2
 const MAX_PLAYERS := 4
 ## Bump whenever RPC signatures or synced properties change: peers on different
 ## versions can't play together (checked in SteamPeer's handshake and lobby data).
-const PROTOCOL_VERSION := 5  # 5: layouts (choice() per seed pair, the museum); 4: host-timed holds (K15)
+const PROTOCOL_VERSION := 6  # 6: NPC speech delivery in TalkNet
 
 ## Dev/test flags, set from command-line user args (after `--`):
 ##   --host            start hosting immediately

@@ -178,7 +178,7 @@ func _process(_delta: float) -> void:
 		if int(_peer_busy.get(peer, 0)) == 0 and now() - float(_peer_last.get(peer, -99.0)) >= PEER_GAP:
 			var d: Dictionary = _deferred_say[peer]
 			_deferred_say.erase(peer)
-			handle_say(peer, d.text, d.path, d.mode)
+			handle_say(peer, d.text, d.path, d.mode, d.delivery)
 	_maybe_filler()
 
 
@@ -436,14 +436,14 @@ func about_of(text: String, speaker: int) -> int:
 # --- Utterances -----------------------------------------------------------------------
 
 ## Host: TalkNet.say_requested.
-func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> void:
+func handle_say(peer: int, text: String, target_path: NodePath, mode: int, delivery := "neutral") -> void:
 	if not multiplayer.is_server() or heist == null:
 		return
 	var t := now()
 	if int(_peer_busy.get(peer, 0)) > 0 or t - float(_peer_last.get(peer, -99.0)) < PEER_GAP:
 		# Not dropped (#383 playtest 7: a question right after an order vanished): the
 		# latest one waits until this player's last utterance is answered.
-		_deferred_say[peer] = {"text": text, "path": target_path, "mode": mode}
+		_deferred_say[peer] = {"text": text, "path": target_path, "mode": mode, "delivery": delivery}
 		TalkLog.out("say peer=%d deferred (one in flight)" % peer)
 		return
 	var sp: Node3D = heist.get_player(peer)
@@ -512,7 +512,7 @@ func handle_say(peer: int, text: String, target_path: NodePath, mode: int) -> vo
 	if not pair.is_empty():
 		mind_for(primary).judged[NpcMind.pair_key(pair[0], pair[2])] = true
 		enqueue({"kind": "contradiction", "root": root, "depth": 0, "player": true, "npc": primary, "pair": pair, "peer": 0})
-	enqueue({"kind": "turn", "root": root, "depth": 0, "player": true, "peer": peer, "text": text, "group": group,
+	enqueue({"kind": "turn", "root": root, "depth": 0, "player": true, "peer": peer, "text": text, "group": group, "delivery": delivery,
 		"primary": primary, "bystanders": model_bystanders, "t": t})
 
 
@@ -827,6 +827,13 @@ func build_turn(job: Dictionary) -> Dictionary:
 			by_opts[npc_id(b)] = opts
 			lines.append("- %s (id \"%s\"): %s" % [npc_label(b), npc_id(b), mind_for(b).summary(names, npc_names)])
 	var who := name_of(int(job.peer))
+	var delivery: String = job.get("delivery", "neutral")
+	match delivery:
+		"hesitant":
+			lines.append("The speaker sounds hesitant. If they seem scared, answer gently. If you're scared too, keep it brief and ask what they need.")
+		"forceful":
+			lines.append("The speaker sounds forceful. Use their actual words and what you saw to tell urgency from a threat. If threatened, a civilian may plead while a guard may stay firm.")
+	lines.append("Answer what they just said in one spoken sentence. Use contractions when natural. Skip stage directions and generic greetings.")
 	if orders != null and int(job.peer) != 0 and not job.get("reaction", false):
 		lines.append(orders.situation(int(job.peer), who))
 	if hostage:
@@ -865,7 +872,7 @@ func build_turn(job: Dictionary) -> Dictionary:
 			npcs.append(str(b.name))
 	return {"kind": "turn", "system": system_prompt(), "user": "\n".join(lines), "schema": schema, "schema_name": "turn",
 		"primary_role": role, "primary_id": npc_id(p), "allowed": allowed, "targets": targets, "bystanders": by_opts,
-		"peer": int(job.peer), "text": str(job.text), "npcs": npcs, "claims": ",".join(claims), "fixed": fixed,
+		"peer": int(job.peer), "text": str(job.text), "delivery": delivery, "npcs": npcs, "claims": ",".join(claims), "fixed": fixed,
 		"by_fixed": by_fixed,
 		"contradiction": _holds_contradiction(m)}
 

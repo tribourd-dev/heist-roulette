@@ -143,3 +143,29 @@ func test_headless_has_no_tts() -> void:
 		assert_false(TalkLocalAI.tts_available(), "no GPU device headless: subtitles only")
 	else:
 		pass_test("windowed run")
+
+
+func test_delivery_uses_voiced_frames_and_ignores_padding() -> void:
+	var samples := PackedFloat32Array()
+	samples.resize(16000)
+	assert_eq(SttWhisper.speech_delivery(samples), "neutral")
+	for i in range(3200, 9600):
+		samples[i] = 0.18 if i % 2 == 0 else -0.18
+	assert_eq(SttWhisper.speech_delivery(samples), "forceful")
+	for i in range(3200, 9600):
+		samples[i] = 0.05 if i % 2 == 0 else -0.05
+	assert_eq(SttWhisper.speech_delivery(samples), "neutral")
+	samples.resize(32000)
+	for i in range(24000, 27200):
+		samples[i] = 0.05 if i % 2 == 0 else -0.05
+	assert_eq(SttWhisper.speech_delivery(samples), "hesitant")
+
+
+func test_delivery_changes_the_fallback_line_without_changing_its_action() -> void:
+	var req := {"kind": "turn", "primary_role": "guard", "text": "Hello.", "allowed": ["face"]}
+	req.delivery = "hesitant"
+	var hesitant: Dictionary = JSON.parse_string(BrainScripted.decide(req))
+	req.delivery = "forceful"
+	var forceful: Dictionary = JSON.parse_string(BrainScripted.decide(req))
+	assert_ne(hesitant.primary.line, forceful.primary.line)
+	assert_eq(hesitant.primary.action, forceful.primary.action)

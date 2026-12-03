@@ -242,7 +242,7 @@ func _setup() -> void:
 	director.brain = director.fallback
 	said.clear()
 	lines.clear()
-	net.say_requested.connect(func(_p: int, t: String, _path: NodePath, _m: int) -> void: said.append(t))
+	net.say_requested.connect(func(_p: int, t: String, _path: NodePath, _m: int, _delivery: String) -> void: said.append(t))
 	net.line_received.connect(func(_u: int, path: NodePath, _v: String, text: String, a: String, tg: String) -> void:
 		lines.append([TalkLog.npc_name(path), a, tg, text]))
 	for g in heist._guards:

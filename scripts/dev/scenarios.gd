@@ -1330,7 +1330,7 @@ static func _talk_text(r: ScenarioRunner) -> void:
 	var box: TalkInput = h.get_node("TalkInput")
 	var teller: Node3D = h.level.keyholder
 	var said: Array = []
-	net.say_requested.connect(func(peer: int, text: String, path: NodePath, mode: int) -> void:
+	net.say_requested.connect(func(peer: int, text: String, path: NodePath, mode: int, _delivery: String) -> void:
 		said.append({"peer": peer, "text": text, "path": path, "mode": mode}))
 	# 2.5 m in front of the Teller, looking at her face.
 	var spot := teller.global_position + teller.global_basis.z * 2.5

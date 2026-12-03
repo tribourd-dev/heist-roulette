@@ -155,7 +155,7 @@ func _bark(voice: String, bark: String) -> AudioStream:
 	return _bark_cache[path]
 
 
-func _on_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, _action: String, _target: String) -> void:
+func _on_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, action: String, _target: String) -> void:
 	var t0 := Time.get_ticks_msec()
 	var npc := _resolve(npc_path)
 	if npc == null:
@@ -179,13 +179,14 @@ func _on_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, _
 	if dist > HEAR_RANGE:
 		print("[voice] utt=%d npc=%s first_audio_ms=-1 (out of range %.0f m)" % [utt_id, npc.name, dist])
 		return
+	var pace := line_pace(action, line)
 	var voice := voice_id
 	if voice == "" or not bool(_tts.call("has_voice", voice)):
 		voice = TalkVoices.FALLBACK
 	if hold_for_model(_model_busy(), 0.0):
-		_held[key] = {"line": line, "voice": voice, "utt": utt_id, "t0": t0, "npc": npc, "waited": 0.0}
+		_held[key] = {"line": line, "voice": voice, "utt": utt_id, "t0": t0, "npc": npc, "waited": 0.0, "pace": pace}
 		return  # the subtitle shows now; the voice once the model is done (same GPU)
-	_synth(key, line, voice, utt_id, t0, npc)
+	_synth(key, line, voice, utt_id, t0, npc, pace)
 
 
 ## Is a voice being synthesised on this PC right now? (TalkDirector waits for it.)
@@ -206,16 +207,25 @@ func _model_busy() -> bool:
 	return d != null and d.has_method("model_busy") and d.model_busy()
 
 
-func _synth(key: int, line: String, voice: String, utt_id: int, t0: int, npc: Node3D) -> void:
+## Modest delivery changes keep each character's voice recognizable.
+static func line_pace(action: String, line: String) -> float:
+	if action in ["call_guard", "argue", "block"] or line.ends_with("!"):
+		return 1.06
+	if action in ["hands_up", "get_down", "open_vault"] or "…" in line:
+		return 0.95
+	return 1.0
+
+
+func _synth(key: int, line: String, voice: String, utt_id: int, t0: int, npc: Node3D, pace: float) -> void:
 	var req: Object = _tts.call("say", line, voice)
 	if req == null:
 		print("[voice] utt=%d npc=%s first_audio_ms=-1 (no engine)" % [utt_id, npc.name])
 		return
 	_pending[key] = {"req": req, "utt": utt_id, "t0": t0}
-	req.connect("finished", _on_synth.bind(key, utt_id, t0, npc), CONNECT_ONE_SHOT)
+	req.connect("finished", _on_synth.bind(key, utt_id, t0, npc, pace), CONNECT_ONE_SHOT)
 
 
-func _on_synth(clip: AudioStream, key: int, utt: int, t0: int, npc: Node3D) -> void:
+func _on_synth(clip: AudioStream, key: int, utt: int, t0: int, npc: Node3D, pace: float) -> void:
 	var pend: Dictionary = _pending.get(key, {})
 	if pend.get("utt", -1) == utt:
 		_pending.erase(key)
@@ -225,7 +235,7 @@ func _on_synth(clip: AudioStream, key: int, utt: int, t0: int, npc: Node3D) -> v
 	if not should_play(int(_latest.get(key, -1)), utt, t0, now):
 		print("[voice] utt=%d npc=%s dropped (superseded or %d ms old)" % [utt, npc.name, now - t0])
 		return
-	_play(npc, clip, utt)
+	_play(npc, clip, utt, pace)
 	print("[voice] utt=%d npc=%s first_audio_ms=%d" % [utt, npc.name, Time.get_ticks_msec() - t0])
 
 
@@ -249,7 +259,7 @@ func _show(npc: Node3D, text: String) -> void:
 		talk.show_line(npc, text, NpcLines.line_time(text))
 
 
-func _play(npc: Node3D, clip: AudioStream, utt: int) -> void:
+func _play(npc: Node3D, clip: AudioStream, utt: int, pace := 1.0) -> void:
 	var key := npc.get_instance_id()
 	var p: AudioStreamPlayer3D = _players.get(key)
 	if p == null or not is_instance_valid(p):
@@ -262,6 +272,7 @@ func _play(npc: Node3D, clip: AudioStream, utt: int) -> void:
 		p.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
 		npc.add_child(p)
 		_players[key] = p
+	p.pitch_scale = pace
 	p.stream = clip
 	_playing_utt[key] = utt
 	_occlude(npc, p)
@@ -277,7 +288,7 @@ func _process(delta: float) -> void:
 		elif not hold_for_model(_model_busy(), h.waited):
 			_held.erase(key)
 			print("[voice] utt=%d held %d ms for the model" % [h.utt, int(h.waited * 1000.0)])
-			_synth(key, h.line, h.voice, h.utt, h.t0, h.npc)
+			_synth(key, h.line, h.voice, h.utt, h.t0, h.npc, h.pace)
 	_occl_t += delta
 	if _occl_t < OCCLUDE_EVERY:
 		return

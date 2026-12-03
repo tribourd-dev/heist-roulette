@@ -19,6 +19,8 @@ extends Node
 signal transcribed(text: String)
 signal failed(reason: String)
 
+var delivery := "neutral"
+
 const RATE := 16000
 const MIC_BUS := &"TalkMic"
 ## Longest recording kept (s).
@@ -308,6 +310,7 @@ func transcribe_samples(samples: PackedFloat32Array, rate: int) -> bool:
 		return false
 	f.store_buffer(wav_bytes(pcm, RATE))
 	f.close()
+	delivery = speech_delivery(pcm)
 	_busy = true
 	var seconds := speech_seconds(samples, rate)
 	var s := _server_for(seconds)
@@ -324,8 +327,37 @@ func transcribe_samples(samples: PackedFloat32Array, rate: int) -> bool:
 	return true
 
 
-## How long the speech in a recording lasts: its length with the quiet before
-## and after (push-to-talk held before speaking, released late) trimmed. Pure.
+## A coarse delivery cue from 20 ms frames. Quiet lead-in and release are excluded.
+static func speech_delivery(samples: PackedFloat32Array) -> String:
+	var voiced := 0
+	var strong := 0
+	var first := -1
+	var last := -1
+	const FRAME := 320  # 20 ms at RATE (16 kHz)
+	for start in range(0, samples.size() - FRAME + 1, FRAME):
+		var energy := 0.0
+		for i in range(start, start + FRAME):
+			energy += samples[i] * samples[i]
+		var rms := sqrt(energy / FRAME)
+		if rms < 0.018:
+			continue
+		if first == -1:
+			first = start
+		last = start
+		voiced += 1
+		if rms >= 0.13:
+			strong += 1
+	if voiced < 12:
+		return "neutral"
+	if float(strong) / voiced >= 0.55:
+		return "forceful"
+	var span := (last - first) / float(FRAME) + 1.0
+	if span >= 35.0 and float(voiced) / span < 0.48:
+		return "hesitant"
+	return "neutral"
+
+
+## Speech duration with quiet lead-in and release trimmed.
 static func speech_seconds(samples: PackedFloat32Array, rate: int) -> float:
 	var first := 0
 	while first < samples.size() and absf(samples[first]) < QUIET:
