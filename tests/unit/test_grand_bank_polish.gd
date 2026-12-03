@@ -65,8 +65,8 @@ func test_built_on_both_layouts() -> void:
 		assert_gt(islands.size(), 8, "the islands' bodies are under the navmesh region (guards path round them)")
 		for b in islands:
 			assert_true(b.has_meta(GBColliderFold.FOLDED), "%s is folded" % b.name)
-		assert_eq(lvl._nav.find_children(GBPolish.BODY + "*", "", true, false).size(), 0, "no polish collider under the navmesh region")
-		assert_gt(lvl.find_children(GBPolish.BODY + "*", "StaticBody3D", false, false).size(), 8, "a body per district and storey")
+		assert_eq(lvl.find_children(GBPolish.BODY + "*", "", false, false).size(), 0, "no corner collider outside the navmesh region (#432)")
+		assert_gt(lvl._nav.find_children(GBPolish.BODY + "*", "StaticBody3D", false, false).size(), 8, "a body per district and storey, under the navmesh region (#432: guards path round them)")
 		for row: Array in GBPolish.last_rows:
 			assert_ne(row[6], "D12", "nothing in the vault (stage 6's): %s" % [row])
 
@@ -129,7 +129,7 @@ func _overlaps(seed_value: int) -> void:
 	await wait_physics_frames(2)
 	var space := lvl.get_world_3d().direct_space_state
 	var own: Array[RID] = []
-	for b in lvl.find_children(GBPolish.BODY + "*", "StaticBody3D", false, false):
+	for b in lvl._nav.find_children(GBPolish.BODY + "*", "StaticBody3D", false, false):
 		own.append((b as CollisionObject3D).get_rid())
 	for b in lvl._nav.find_children(GBPolishRooms.BODY + "*", "StaticBody3D", false, false):
 		own.append((b as CollisionObject3D).get_rid())
