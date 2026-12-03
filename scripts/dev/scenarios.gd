@@ -57,18 +57,22 @@ const DEFS := {
 
 
 static func names() -> Array:
-	return DEFS.keys()
+	return DEFS.keys() + GrandScenarios.DEFS.keys()
 
 
 static func has(n: String) -> bool:
-	return DEFS.has(n)
+	return DEFS.has(n) or GrandScenarios.DEFS.has(n)
 
 
 static func timeout_of(n: String) -> float:
-	return DEFS[n].timeout
+	return DEFS[n].timeout if DEFS.has(n) else GrandScenarios.DEFS[n].timeout
 
 
 static func run(n: String, r: ScenarioRunner) -> void:
+	if GrandScenarios.DEFS.has(n):  # the Head Office's (grand_scenarios.gd, stage 6)
+		r.note(GrandScenarios.DEFS[n].about)
+		await GrandScenarios.run(n, r)
+		return
 	r.note(DEFS[n].about)
 	match n:
 		"new_game":

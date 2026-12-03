@@ -53,6 +53,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	_shelves(Arch.part(lvl, parts, steel), Arch.part(lvl, parts, gold))
 	_door_ring(Arch.part(lvl, parts, brass), Arch.part(lvl, parts, steel))
 	_floor(Arch.part(lvl, parts, jade), Arch.part(lvl, parts, brass))
+	_coffers(Arch.part(lvl, parts, dark), Arch.part(lvl, parts, brass))
 	_lamps(Arch.part(lvl, parts, brass), Arch.part(lvl, parts, Arch.mat(LIGHT, 0.3, 0.0, 2.0)))
 	for mi in Arch.emit(lvl, "VaultDress", parts, false):  # i18n-ignore (node names)
 		mi.set_meta("storey", -2)
@@ -313,6 +314,24 @@ static func _flat_ring(b: Arch.Buf, c: Vector3, r_in: float, r: float, sides: in
 			b.tri(c, c + d0 * r, c + d1 * r, Vector3.UP)
 		else:
 			b.quad(c + d0 * r_in, c + d1 * r_in, c + d1 * r, c + d0 * r, Vector3.UP)
+
+
+## A coffered steel ceiling: deep beams every COFFER m each way, brass-edged.
+const COFFER := 2.0
+
+
+static func _coffers(dark: Arch.Buf, brass: Arch.Buf) -> void:
+	var y := B2 + Level.WALL_H - 0.14
+	var x := -X_IN + COFFER
+	while x < X_IN - 0.5:
+		dark.box(Vector3(x, y, (Z_DOOR + Z_BACK) / 2.0), Vector3(0.22, 0.28, Z_BACK - Z_DOOR))
+		brass.box(Vector3(x, y - 0.15, (Z_DOOR + Z_BACK) / 2.0), Vector3(0.26, 0.03, Z_BACK - Z_DOOR))
+		x += COFFER
+	var z := Z_DOOR + COFFER
+	while z < Z_BACK - 0.5:
+		dark.box(Vector3(0, y, z), Vector3(2.0 * X_IN, 0.28, 0.22))
+		brass.box(Vector3(0, y - 0.15, z), Vector3(2.0 * X_IN, 0.03, 0.26))
+		z += COFFER
 
 
 ## Three brass pendant lamps down the room's middle.

@@ -13,7 +13,7 @@ func after_each() -> void:
 func test_parse_empty() -> void:
 	var a := Network.parse_dev_args(PackedStringArray())
 	assert_eq(a, {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": ""})
+		"port": Network.DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": Network.NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0})
 
 
 func test_parse_bare_join_defaults_to_localhost() -> void:
@@ -208,6 +208,17 @@ func test_parse_setpiece_run_picks_the_grand_bank() -> void:
 	assert_true(a.start_heist)
 	assert_eq(a.level, "grand_bank")
 	assert_eq(Network.parse_dev_args(PackedStringArray([])).setpiece_run, "")
+
+
+func test_parse_grand_run_crew_and_level() -> void:
+	var a := Network.parse_dev_args(PackedStringArray(["--dev-grand-run"]))
+	assert_eq(a.grand_run, 3, "a crew of three by default")
+	assert_eq(a.level, "grand_bank")
+	assert_false(a.start_heist, "the run spawns its bots before it starts the heist")
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--dev-grand-run=1"])).grand_run, 1, "solo")
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--dev-grand-run=9"])).grand_run, 4, "at most four")
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--level=bank", "--dev-grand-run"])).level, "bank", "--level still wins")
+	assert_eq(Network.parse_dev_args(PackedStringArray([])).grand_run, 0)
 
 
 func test_parse_walk_run() -> void:

@@ -38,8 +38,12 @@ func test_positions_on_floor() -> void:
 		lvl.heist = _heist()
 		add_child_autofree(lvl)
 		lvl.build()
-		# On a storey's floor (#259: basements, mezzanines and roofs count).
+		# On a storey's floor (#259: basements, mezzanines and roofs count). A guard
+		# not on shift yet (the Head Office's night guards, until closing time) waits
+		# off the map, as a retired guard does.
 		for g in lvl.guards:
+			if g.get("off_duty") == true:
+				continue
 			assert_almost_eq(g.position.y, Storey.y(Storey.of(g.position.y)), 0.01, "%s/%s" % [id, g.name])
 		for b in lvl.bags:
 			var above: float = b.position.y - Storey.y(Storey.of(b.position.y - 0.5))

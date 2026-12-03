@@ -15,12 +15,12 @@ func after_each() -> void:
 	Levels.all_levels = false
 
 
-func test_launch_board_lists_just_the_bank() -> void:
+func test_launch_board_lists_both_banks() -> void:
 	Levels.all_levels = false
 	var ids: Array[String] = []
 	for e in JobListings.entries("bank"):
 		ids.append(e.id)
-	assert_eq(ids, ["bank"] as Array[String], "the launch job board (Levels.LAUNCH)")
+	assert_eq(ids, ["grand_bank", "bank"] as Array[String], "the launch job board (Levels.LAUNCH): the Head Office headline, then the Branch Office")
 
 
 func _heist() -> Node:

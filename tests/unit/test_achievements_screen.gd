@@ -82,7 +82,10 @@ func test_the_locker_has_achievements() -> void:
 
 
 func test_world_tour_counts_the_targets_on_offer() -> void:
-	assert_eq(_row("WORLD_TOUR").progress, "%d/%d" % [mini(2, Levels.available().size()), Levels.available().size()])
+	# The profile escaped from the bank and the jewellers: on the launch board (the
+	# two banks, stage 6) that's one of the two on offer.
+	var escaped := ["bank", "jewelry"].filter(func(t: String) -> bool: return t in Levels.available()).size()
+	assert_eq(_row("WORLD_TOUR").progress, "%d/%d" % [escaped, Levels.available().size()])
 
 
 func test_a_broken_save_doesnt_break_the_screen() -> void:

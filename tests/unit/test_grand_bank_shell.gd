@@ -90,11 +90,12 @@ func test_cut_span_leaves_the_door_gap() -> void:
 
 # --- The registry ---------------------------------------------------------------------
 
-func test_reachable_by_level_flag_only() -> void:
+func test_the_headline_job_on_the_launch_board() -> void:
 	assert_true(Levels.has("grand_bank"))
-	assert_false("grand_bank" in Levels.ORDER, "not on the job board")
-	assert_false("grand_bank" in Levels.available())
-	assert_false(Levels.ALL.has("grand_bank"), "not a finished target yet")
+	assert_eq(Levels.ORDER[0], "grand_bank", "the headline job comes first (stage 6, #356)")
+	assert_eq(Levels.available().slice(0, 2), ["grand_bank", "bank"] as Array[String], "the Head Office, then the Branch Office")
+	assert_true(Levels.ALL.has("grand_bank"), "a finished target: every target's rules apply")
+	assert_true(Levels.IN_CONSTRUCTION.is_empty())
 	var lvl := Levels.create("grand_bank")
 	assert_eq(lvl.level_id(), "grand_bank")
 	lvl.free()

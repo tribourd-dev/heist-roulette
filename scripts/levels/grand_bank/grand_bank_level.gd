@@ -12,8 +12,9 @@ extends Level
 ## dumbwaiter (GBLayers), all the loot (GBLoot), the six jobs and the routes
 ## that prove them (GBRoutes), and the pacing (pacing()). Two stand-in NPCs
 ## (the head teller, the checkpoint guard); the population is stage 3's.
-## Reachable only with --level=grand_bank: it is not on the job board
-## (Levels.IN_CONSTRUCTION).
+## STAGE 6 (#356): seeded variation (GBVariants), the eight bank nights
+## (nights/), the tuning, --dev-grand-run, and the swap: the headline job on the
+## launch board (Levels.LAUNCH), the small bank beside it as the Branch Office.
 ##
 ## The navmesh is baked per zone (GrandBankRooms.nav_zones(): districts by
 ## storey, each stairwell a zone of its own), from one parse of the level's
@@ -46,6 +47,8 @@ const PACING := {
 	"score_line": {1: 15000, 2: 20000, 3: 25000},
 	"job_bonus": 4000,
 	"full_pay_time": 360.0,
+	# Stage 6: a 15-minute job pays up to twice the small maps' cap (docs/DECISIONS.md).
+	"max_payout": 50000,
 }
 
 ## The six jobs (spec section 7; GBRoutes.jobs() builds Level.jobs() from it):

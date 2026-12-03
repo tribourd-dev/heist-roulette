@@ -267,6 +267,7 @@ static func payout_context(peer: int, outcome: Dictionary, reveal: Dictionary, l
 		# A level's own job bonus and full-pay length (Level.pacing(): the Grand Bank).
 		"job_bonus": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "job_bonus", Progression.JOB_BONUS),
 		"full_pay_time": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "full_pay_time", Progression.FULL_PAY_TIME),
+		"max_payout": Pacing.value(level.level_pacing() if level.has_method("level_pacing") else {}, "max_payout", Progression.MAX_PAYOUT),
 		"lineup": reveal.get("lineup", {}),  # the vote before the reveal (#376)
 	}
 

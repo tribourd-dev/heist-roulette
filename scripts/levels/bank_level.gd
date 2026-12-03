@@ -94,7 +94,7 @@ func level_id() -> String:
 
 
 func display_name() -> String:
-	return I18n.pack("The Prosperous & Unassailable Bank")  # translated where shown
+	return I18n.pack("The Prosperous & Unassailable Bank: Branch Office")  # translated where shown (stage 6: the quick job)
 
 
 ## The job (#227), one per storey where it can be: the deposit annex in the

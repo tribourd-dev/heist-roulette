@@ -68,7 +68,8 @@ func _host_script() -> void:
 	var me := _me()
 	var board := Levels.available()
 	print("[ride-run] job board: %s" % ", ".join(board))
-	for id: String in ([board[1], "bank"] if board.size() > 1 else ["bank"]):
+	var others := board.filter(func(t: String) -> bool: return t != "bank")  # the Head Office first, on the launch board
+	for id: String in ([others[0], "bank"] if not others.is_empty() else ["bank"]):
 		me.global_position = Vector3(-0.6, 0.1, DispatchVan.REAR_Z + DispatchVan.BULKHEAD_Z - 1.6)
 		me.rotation.y = PI  # facing the bulkhead's boards
 		await get_tree().physics_frame

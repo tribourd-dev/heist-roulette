@@ -136,7 +136,7 @@ const CAMERAS := [
 	["CamTrading", Vector3(-12.5, ONE + 3.0, -0.5), Vector3(-22, ONE, -14)],
 	["CamMezzanine", Vector3(11.5, ONE + 3.0, -23.5), Vector3(0, ONE, -22)],
 	["CamGallery", Vector3(-11.5, TWO + 3.0, -23.5), Vector3(-10, TWO, -8)],
-	["CamDeposit", Vector3(12.5, B1 + 3.0, -0.5), Vector3(22, B1, -14)],
+	["CamDeposit", Vector3(12.5, B1 + 3.0, -23.5), Vector3(18, B1, -14)],  # stage 6: on the staff grille, not the public hall (the appointment was the free way in)
 	["CamVaultLobby", Vector3(7.5, B1 + 3.0, -47.5), Vector3(0, B1, -42)],
 	["CamRotunda", Vector3(7.5, B2 + 3.0, -24.5), Vector3(0, B2, -30)],
 ]

@@ -74,7 +74,8 @@ func reset() -> void:
 
 func build_look() -> void:
 	opened.resize(BOXES)
-	rolls = roll_all(lvl.built_seed if lvl != null else 0)
+	@warning_ignore("integer_division")
+	rolls = roll_all(lvl.built_seed / 2 if lvl != null else 0)  # an odd seed is its even twin mirrored (stage 6): the same boxes
 	for z in BANK_Z:
 		var body := StaticBody3D.new()
 		body.name = "DepositCabinet"

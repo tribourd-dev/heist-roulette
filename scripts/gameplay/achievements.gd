@@ -263,7 +263,7 @@ func _try_evaluate() -> void:
 	if f.get("won", false) and f.get("role", "") == "crew" and not f.get("level", "") in escaped_from:
 		escaped_from.append(f.get("level", ""))
 	f["targets_escaped"] = escaped_from
-	f["all_targets"] = Levels.available()  # what's on offer in this build (#277 review: the launch build has the bank only)
+	f["all_targets"] = Levels.available()  # what's on offer in this build (#277 review; stage 6: the launch build has both banks)
 	f["stats"] = Profile.data.get("stats", {})
 	f["owned_count"] = Profile.data.get("owned", []).size()
 	var def := Objectives.get_def(_objective_id)

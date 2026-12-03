@@ -145,7 +145,7 @@ func test_profile_rejects_absurd_payouts() -> void:
 	add_child_autofree(prof)
 	prof.data = P.fresh()
 	prof.apply_heist({"total": 99999999, "xp": 99999999, "lines": []})
-	assert_eq(prof.data.cash, Progression.MAX_PAYOUT, "a bad host can't hand out more than the cap")
+	assert_eq(prof.data.cash, Progression.MAX_ANY_PAYOUT, "a bad host can't hand out more than the highest cap any level has")
 	DirAccess.remove_absolute(prof.path)
 
 
