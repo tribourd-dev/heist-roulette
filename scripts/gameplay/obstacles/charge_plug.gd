@@ -150,6 +150,9 @@ func _bang() -> void:
 		away.y = 0.0
 		away = away.normalized() if away.length() > 0.05 else Vector3.BACK
 		item.launch(p.global_position + Vector3(0, 1.2, 0), away * BLAST_SPEED + Vector3.UP * BLAST_LIFT)
+	var limp = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
+	if limp != null:
+		limp.blast(global_position, BLAST_RANGE, BLAST_SPEED, BLAST_LIFT)  # bodies lying near go flying (#409)
 	heist.heist_event.emit("plug_blown", {"by": _lit_by, "wall": interact_id, "spot": str(name)})
 	heist.make_noise(global_position, BANG_RADIUS)
 	_open()

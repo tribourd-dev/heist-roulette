@@ -190,6 +190,7 @@ var _hostages: Hostages
 var _takedowns: Takedowns
 var _guard_catch: GuardCatch  # guards grab, then cuff
 var _punches: Punches  # punching (#332)
+var _limp_bodies: LimpBodies  # knocked-out bodies go limp (#409)
 var _slip_trip: SlipTrip  # slip and trip (#337)
 var _lemons: LemonTools  # a lemon tool each run (#336)
 var _shouts: ShoutNoise  # shouting draws guards (#340)
@@ -728,6 +729,18 @@ func get_takedowns() -> Takedowns:
 
 func get_punches() -> Punches:
 	return _punches
+
+
+## Knocked-out bodies (#409): LimpBodies, or null before the level is built.
+func get_limp_bodies() -> LimpBodies:
+	return _limp_bodies
+
+
+## Where body `b` (a character from get_bodies()) lies: its LimpBody while it's
+## limp (#409), otherwise where the character is.
+func body_position(b: Node3D) -> Vector3:
+	var lb: LimpBody = _limp_bodies.body_for(b) if _limp_bodies != null else null
+	return lb.global_position if lb != null else b.global_position
 
 
 func get_slip_trip() -> SlipTrip:
@@ -1639,6 +1652,8 @@ func reset_state() -> void:
 	_secured_count = 0
 	if _job:
 		_job.reset()  # first: a frisked card's home goes back under the floor (#227)
+	if _limp_bodies:
+		_limp_bodies.reset()  # first: the bodies give their characters back (#409)
 	for it in _items:
 		it.reset()
 	for g in _guards:
@@ -2126,6 +2141,8 @@ func _level_built(id: String, built_seed := 0, tier := "") -> void:
 		sync.set_visibility_for(peer, true)
 	if _police:
 		_police.replay_to(peer)  # an assault already under way (#226)
+	if _limp_bodies:
+		_limp_bodies.replay_to(peer)  # bodies lying about (#409)
 
 
 ## Host: what's built here now (a client's ack must match it).
@@ -2215,6 +2232,10 @@ func _build_shared() -> void:
 	_punches.name = "Punches"
 	_punches.heist = self
 	add_child(_punches)
+	_limp_bodies = LimpBodies.new()  # anyone out cold goes limp (#409)
+	_limp_bodies.name = "LimpBodies"
+	_limp_bodies.heist = self
+	add_child(_limp_bodies)
 	_slip_trip = SlipTrip.new()  # spills and fallen props trip sprinters (#337)
 	_slip_trip.name = "SlipTrip"
 	_slip_trip.heist = self

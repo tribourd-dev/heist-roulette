@@ -22,6 +22,8 @@ var character: Node3D
 var toon: Node3D
 
 var _toon_parent: Node
+var _skin: Node  # the toon kit's skin (#423), which copies the parts each frame
+var _skin_priority := 0
 var _toon_xf := Transform3D.IDENTITY
 var _parts := {}  # ToonLimp state
 var _last_pos := Vector3.INF
@@ -60,6 +62,10 @@ func attach(c: Node3D) -> void:
 		_toon_xf = toon.transform
 		toon.reparent(self, false)
 		toon.transform = Transform3D(Basis.IDENTITY, Vector3(0, -TOON_CENTRE, 0))
+		_skin = toon.get_node_or_null("ToonKitSkin")
+		if _skin != null:
+			_skin_priority = _skin.process_priority
+			_skin.process_priority = process_priority + 1  # it copies the parts after the flop
 	_parts = ToonLimp.rest_offsets()
 	for n: String in _parts:
 		_parts[n].offset = global_basis * (_parts[n].offset as Vector3)
@@ -67,6 +73,9 @@ func attach(c: Node3D) -> void:
 
 ## Every peer: give the ToonBody back to the character (it eases back to its pose).
 func detach() -> void:
+	if _skin != null and is_instance_valid(_skin):
+		_skin.process_priority = _skin_priority
+	_skin = null
 	if toon != null and is_instance_valid(toon) and _toon_parent != null and is_instance_valid(_toon_parent):
 		toon.reparent(_toon_parent, false)
 		toon.transform = _toon_xf

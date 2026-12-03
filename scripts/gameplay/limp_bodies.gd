@@ -1,0 +1,371 @@
+class_name LimpBodies
+extends Node
+## Knocked-out bodies (spec docs/superpowers/specs/2026-12-03-ko-ragdoll-design.md,
+## plan docs/superpowers/plans/2026-12-03-ko-ragdoll.md): anyone out cold goes
+## limp as a LimpBody that can be shoved, punched and blown about, and gets up
+## where it lies. Lives under heist.gd ("LimpBodies"); the bodies live in the
+## level, named "Limp_<character>", the same on every peer.
+##
+## Host-authoritative:
+## - go_limp() spawns the body on every peer (an RPC, like the police's
+##   officers) where the character stood, toppling over (and along a punch).
+## - While it's limp the character's brain is parked (its own is_limp() check)
+##   and the host keeps the character at the floor under the body, so every
+##   rule that asks where the character is (bodies found, ties, drags, labels)
+##   gets the body's place. Dragged (T), it's the other way round: the body
+##   lies at the character's feet.
+## - Once the character's own knock-out is over (or `seconds` ran out), it
+##   wakes when the body has come to rest, or WAKE_WAIT s later at most, on the
+##   navmesh nearest where the body lies (wake_point).
+## - A player walking into a body shoves it; punches and the thermal charge's
+##   blast push it.
+## Tied characters never go limp: tying one wakes the body first.
+
+const LimpBodyScript := preload("res://scripts/gameplay/limp_body.gd")
+
+## Seconds a body that's still moving may keep someone down after their knock-out ends.
+const WAKE_WAIT := 3.0
+## A shove sets the body moving this many times as fast as the player walks into it.
+const SHOVE := 1.2
+## A player's capsule radius, for overlapping a body.
+const PLAYER_R := 0.4
+## Slower than this (m/s) a player doesn't shove anything.
+const SHOVE_MIN := 0.5
+## Faster than this (m/s) it's a teleport, not a walk.
+const SHOVE_MAX := 12.0
+## Going limp: the sack tips over at this spin (rad/s), the way it's pushed (or backwards).
+const TOPPLE_SPIN := 3.0
+## A punch on a body: this fast along the swing, and this much up (m/s).
+const PUNCH_SPEED := 4.5
+const PUNCH_LIFT := 2.0
+## How far (flat) the navmesh may be from where a body lies, to wake there.
+const WAKE_REACH := 6.0
+
+var heist: Node
+
+var _bodies := {}  # character -> LimpBody (every peer)
+var _info := {}  # character -> {seconds, t, over_t, dragged} (host)
+var _last_player_pos := {}  # player -> position last tick (host: shove speeds)
+
+
+func _ready() -> void:
+	add_to_group("limp_bodies")
+
+
+# --- Queries (every peer) -----------------------------------------------------------------
+
+func body_for(character: Node3D) -> LimpBody:
+	if character == null or not _bodies.has(character):
+		return null
+	var b = _bodies[character]
+	return b if is_instance_valid(b) and b.is_inside_tree() else null
+
+
+func character_for(body: LimpBody) -> Node3D:
+	if body == null or not is_instance_valid(body):
+		return null
+	var c = body.character
+	return c if c != null and is_instance_valid(c) else null
+
+
+func all() -> Array[LimpBody]:
+	var out: Array[LimpBody] = []
+	for c in _bodies.keys():
+		var b := body_for(c)
+		if b != null:
+			out.append(b)
+	return out
+
+
+# --- Host ---------------------------------------------------------------------------------
+
+## Host: `character` goes limp where it stands, pushed by `push` (a velocity,
+## m/s, added to its own). `seconds` >= 0 wakes it after that long whatever its
+## own timer says (a tumble, Part 3's knock-downs); -1 follows its knock-out.
+## Returns the body (the one it already had, pushed again), or null if it can't.
+func go_limp(character: Node3D, push := Vector3.ZERO, seconds := -1.0) -> LimpBody:
+	if not multiplayer.is_server() or character == null or not character.is_inside_tree() \
+			or heist == null or heist.get("level") == null or _restrained(character):
+		return null
+	var b := body_for(character)
+	if b == null:
+		var yaw: float = character.global_rotation.y
+		# Stood up in the character's own capsule (never inside a wall), head up.
+		var xf := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI / 2.0),
+			character.global_position + Vector3(0, LimpBody.HEIGHT / 2.0 + 0.02, 0))
+		_spawn.rpc(heist.get_path_to(character), xf)
+		b = body_for(character)
+		if b == null:
+			return null
+		var was = character.get("velocity")
+		if was is Vector3 and (was as Vector3).is_finite():
+			b.linear_velocity = was
+		# It tips over the way it's pushed (backwards without a push).
+		var flat := Vector3(push.x, 0, push.z)
+		var dir := flat.normalized() if flat.length() > 0.05 else Basis(Vector3.UP, yaw).z
+		b.angular_velocity = Vector3.UP.cross(dir) * TOPPLE_SPIN
+		_info[character] = {"seconds": seconds, "t": 0.0, "over_t": 0.0, "dragged": false}
+		var at: Vector3 = character.global_position
+		print("[limp] %s limp at (%.1f, %.1f)" % [character.name, at.x, at.z])
+	elif _info.has(character):
+		# Already limp: a knock-out takes over a short limp; a short one adds to a short one.
+		var info: Dictionary = _info[character]
+		if seconds < 0.0:
+			info.seconds = -1.0
+		elif float(info.seconds) >= 0.0:
+			info.seconds = maxf(float(info.seconds), float(info.t) + seconds)
+		info.over_t = 0.0
+	if push != Vector3.ZERO:
+		b.push(push * b.mass)
+	return b
+
+
+## Host: `character` gets up now, on the navmesh nearest where its body lies.
+## Returns where (its own position if it wasn't limp).
+func wake(character: Node3D) -> Vector3:
+	var b := body_for(character)
+	if b == null:
+		_info.erase(character)
+		return character.global_position if character != null and is_instance_valid(character) else Vector3.ZERO
+	var point := wake_point(heist.level if heist != null else null, b.rest_point())
+	_info.erase(character)
+	_despawn.rpc(str(b.name))
+	if character.has_method("wake_at"):
+		character.wake_at(point)
+	else:
+		character.global_position = point
+	print("[limp] %s woke at (%.1f, %.1f)" % [character.name, point.x, point.z])
+	return point
+
+
+## Host: a player at `player` moving at `velocity` shoves any body their capsule overlaps.
+func shove_from(player: Node3D, velocity: Vector3) -> void:
+	var flat_v := Vector3(velocity.x, 0, velocity.z)
+	var speed := flat_v.length()
+	if player == null or speed < SHOVE_MIN or speed > SHOVE_MAX or not flat_v.is_finite():
+		return  # standing still, or a teleport (a respawn), not a walk
+	var dir := flat_v / speed
+	var at: Vector3 = player.global_position
+	for b in all():
+		if b.carried_by != 0 or b.held:
+			continue
+		var dy := b.global_position.y - at.y
+		if dy < -0.5 or dy > 1.8:
+			continue  # a floor apart (or under their feet on the stairs below)
+		var half: Vector3 = b.global_basis.z * (LimpBody.HEIGHT / 2.0 - LimpBody.RADIUS)
+		var near := _closest_flat(at, b.global_position - half, b.global_position + half)
+		var gap := Vector2(near.x - at.x, near.z - at.z)
+		if gap.length() > PLAYER_R + LimpBody.RADIUS:
+			continue
+		if gap.length() > 0.01 and Vector2(dir.x, dir.z).dot(gap.normalized()) <= 0.0:
+			continue  # walking away from it
+		var target := speed * SHOVE
+		var now := b.linear_velocity.dot(dir)
+		if now < target:
+			b.push(dir * (target - now) * b.mass)
+
+
+## Host: a punch from `peer` along `aim` landed on `body`: it goes flying.
+func punch(body: LimpBody, aim: Vector3) -> void:
+	var flat := Vector3(aim.x, 0, aim.z)
+	if body == null or flat.length() < 0.0001:
+		return
+	body.push((flat.normalized() * PUNCH_SPEED + Vector3.UP * PUNCH_LIFT) * body.mass)
+
+
+## Host: a blast at `at` throws every body within `radius` (same floor) away from it.
+func blast(at: Vector3, radius: float, speed: float, lift: float) -> void:
+	for b in all():
+		if b.carried_by != 0 or not Storey.near(b.global_position, at, radius):
+			continue
+		var away := b.global_position - at
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.05 else Vector3.BACK
+		b.push((away * speed + Vector3.UP * lift) * b.mass)
+
+
+## Where someone whose body lies at `rest` gets up: the nearest navmesh point on
+## the same storey (within WAKE_REACH), so a body in a wall, a sealed room or off
+## a ledge wakes where they can walk from; `rest` itself if there's none.
+static func wake_point(level: Node3D, rest: Vector3) -> Vector3:
+	if level == null or not level.is_inside_tree() or not rest.is_finite():
+		return rest
+	var map := level.get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) == 0 or NavigationServer3D.map_get_regions(map).is_empty():
+		return rest
+	if not NavigationServer3D.map_get_closest_point_owner(map, rest).is_valid():
+		return rest  # regions without a mesh (tests): nothing to snap to
+	var p := NavigationServer3D.map_get_closest_point(map, rest)
+	if Storey.near(p, rest, WAKE_REACH):
+		return p
+	return rest
+
+
+## Host: everything back to standing (Play again), on every peer. Characters
+## reset themselves (this doesn't move them).
+func reset() -> void:
+	_info.clear()
+	_last_player_pos.clear()
+	for b in all():
+		if multiplayer.is_server():
+			_despawn.rpc(str(b.name))
+		else:
+			_free_body(b)
+	_bodies.clear()
+
+
+## Host: `peer_id` just built the current level: build the bodies lying there now.
+func replay_to(peer_id: int) -> void:
+	if not multiplayer.is_server() or heist == null:
+		return
+	for b in all():
+		var c := character_for(b)
+		if c == null:
+			continue
+		_spawn.rpc_id(peer_id, heist.get_path_to(c), b.global_transform)
+		var sync := b.get_node_or_null("Sync") as MultiplayerSynchronizer
+		if sync != null:
+			sync.set_visibility_for(peer_id, true)
+
+
+func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server() or heist == null:
+		return
+	for c in _bodies.keys():
+		var b := body_for(c)
+		if b == null or not is_instance_valid(c):
+			_bodies.erase(c)
+			_info.erase(c)
+			continue
+		var info: Dictionary = _info.get(c, {})
+		if info.is_empty():
+			continue
+		if _restrained(c):
+			wake(c)  # tied (or grabbed): back to the tied pose, dragged as today
+			continue
+		_step_body(c, b, info, delta)
+	if heist.has_method("get_players") and not _bodies.is_empty():
+		for p: Node3D in heist.get_players():
+			var last: Vector3 = _last_player_pos.get(p, p.global_position)
+			_last_player_pos[p] = p.global_position
+			if delta > 0.0:
+				shove_from(p, (p.global_position - last) / delta)
+	elif not _last_player_pos.is_empty():
+		_last_player_pos.clear()
+
+
+func _step_body(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void:
+	var dragger := _dragger(c)
+	if dragger != null:
+		# Dragged (T): the body lies at the character's feet, head towards the dragger.
+		var to := dragger.global_position - c.global_position
+		to.y = 0.0
+		var yaw := atan2(to.x, to.z) if to.length() > 0.05 else c.global_rotation.y
+		b.hold(Transform3D(Basis(Vector3.UP, yaw), c.global_position + Vector3.UP * LimpBody.RADIUS))
+		info.dragged = true
+	else:
+		if info.dragged:
+			b.let_go()
+			info.dragged = false
+		c.global_position = b.rest_point()  # where the rules look for it
+	info.t += delta
+	var seconds: float = info.seconds
+	var over: bool = float(info.t) >= seconds if seconds >= 0.0 else not _out_cold(c)
+	if not over:
+		info.over_t = 0.0
+		return
+	info.over_t += delta
+	if dragger == null and (b.at_rest() or info.over_t >= WAKE_WAIT):
+		wake(c)
+
+
+## Is `c`'s own knock-out still running? (Guards: down_left; civilians: OUT.)
+func _out_cold(c: Node3D) -> bool:
+	if c is Civilian:
+		return (c as Civilian).cstate == Civilian.CState.OUT
+	if c.has_method("is_down"):
+		return c.is_down()
+	return false
+
+
+## Tied, held as a hostage, or let go to the police: never limp.
+func _restrained(c: Node3D) -> bool:
+	if c.get("tied") == true:
+		return true
+	if c is Civilian:
+		var civ := c as Civilian
+		return civ.is_restrained() or civ.is_released()
+	return false
+
+
+## The player dragging `c` (T), or null.
+func _dragger(c: Node3D) -> Node3D:
+	var hs = heist.get_hostages() if heist.has_method("get_hostages") else null
+	if hs == null or not c.has_meta("interact_id"):
+		return null
+	var id: String = c.get_meta("interact_id")
+	for peer in hs.drags:
+		if hs.drags[peer] == id:
+			return heist.get_player(peer)
+	return null
+
+
+## The point of segment a-b nearest `p`, on the flat (x, z).
+static func _closest_flat(p: Vector3, a: Vector3, b: Vector3) -> Vector3:
+	var d := Vector2(b.x - a.x, b.z - a.z)
+	var len2 := d.length_squared()
+	var t := 0.0 if len2 < 0.000001 else clampf(Vector2(p.x - a.x, p.z - a.z).dot(d) / len2, 0.0, 1.0)
+	return a.lerp(b, t)
+
+
+# --- Every peer ---------------------------------------------------------------------------
+
+## Build `character`'s body at `xf` (the same name on every peer).
+@rpc("authority", "call_local", "reliable")
+func _spawn(character_path: NodePath, xf: Transform3D) -> void:
+	if heist == null or heist.get("level") == null:
+		return
+	var c := heist.get_node_or_null(character_path) as Node3D
+	if c == null or body_for(c) != null:
+		return
+	var body_name := "Limp_" + str(c.name)
+	if heist.level.has_node(body_name):
+		return
+	var b: LimpBody = LimpBodyScript.new()
+	b.name = body_name
+	b.heist = heist
+	b.transform = xf
+	b.home = xf.origin
+	heist.level.add_child(b)
+	b.attach(c)
+	_bodies[c] = b
+	if "limp_body" in c:
+		c.set("limp_body", b)
+	if multiplayer.is_server():
+		var sync := b.get_node_or_null("Sync") as MultiplayerSynchronizer
+		if sync != null and heist.has_method("built_peers"):
+			sync.public_visibility = false  # only peers that have this level (police's pattern)
+			for peer: int in heist.built_peers():
+				sync.set_visibility_for(peer, true)
+
+
+## Free the body called `body_name`; its character gets its ToonBody back.
+@rpc("authority", "call_local", "reliable")
+func _despawn(body_name: String) -> void:
+	if heist == null or heist.get("level") == null:
+		return
+	var b := heist.level.get_node_or_null(body_name) as LimpBody
+	if b != null:
+		_free_body(b)
+
+
+func _free_body(b: LimpBody) -> void:
+	var c := character_for(b)
+	b.detach()
+	if c != null:
+		_bodies.erase(c)
+		if "limp_body" in c and c.get("limp_body") == b:
+			c.set("limp_body", null)
+	if b.get_parent() != null:
+		b.get_parent().remove_child(b)  # now: a new body may take the name this tick
+	b.queue_free()

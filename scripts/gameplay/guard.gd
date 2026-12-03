@@ -549,8 +549,33 @@ func is_out() -> bool:
 	return is_down() or tied or off_duty or is_stale()
 
 
-## Host: knocked out for `seconds` (in the alarm, at most ALARM_OUT_MAX).
-func knock_out(seconds: float) -> void:
+## Every peer: the LimpBody standing in for him while he's out cold (#409), or null.
+var limp_body: Node3D = null
+
+
+## Lying limp (#409): his brain is parked; LimpBodies keeps him where the body lies.
+func is_limp() -> bool:
+	return limp_body != null and is_instance_valid(limp_body)
+
+
+## Host (LimpBodies): he gets up at `point`.
+func wake_at(point: Vector3) -> void:
+	global_position = point
+	velocity = Vector3.ZERO
+	_stuck_for = 0.0
+
+
+## Host: knocked out for `seconds` (in the alarm, at most ALARM_OUT_MAX), and
+## goes limp (#409), pushed by `push` (a velocity: a punch's direction).
+func knock_out(seconds: float, push := Vector3.ZERO) -> void:
+	var was := velocity
+	_knock(seconds)
+	var lb = heist.get_limp_bodies() if heist != null and heist.has_method("get_limp_bodies") else null
+	if lb != null:
+		lb.go_limp(self, push + was)
+
+
+func _knock(seconds: float) -> void:
 	if heist != null and heist.is_alarm():
 		seconds = minf(seconds, ALARM_OUT_MAX)
 	down_left = seconds
@@ -570,6 +595,8 @@ func knock_out(seconds: float) -> void:
 
 ## Host: tied up (true) or untied (false). Untied and awake, he raises the alarm.
 func set_tied(t: bool) -> void:
+	if t and is_limp() and heist != null and heist.get_limp_bodies() != null:
+		heist.get_limp_bodies().wake(self)  # tied: back to the tied pose where his body lay (#409)
 	tied = t
 	end_chat()
 	if t:
@@ -582,7 +609,8 @@ func set_tied(t: bool) -> void:
 ## Host, while out: count down; waking up untied calls it in.
 func _step_out(delta: float) -> void:
 	velocity = Vector3.ZERO
-	Storey.settle(self, delta)  # out cold mid-fall: down to the floor
+	if not is_limp():
+		Storey.settle(self, delta)  # out cold mid-fall: down to the floor
 	alerted = false
 	if tied or down_left <= 0.0:
 		return
@@ -597,7 +625,7 @@ func _step_out(delta: float) -> void:
 
 ## Host: held up at gunpoint for `seconds` (Weapons). Tie him to keep him.
 func surrender(seconds: float) -> void:
-	knock_out(seconds)
+	_knock(seconds)  # hands up on his knees: not limp
 	surrendered = true
 
 
@@ -975,6 +1003,9 @@ func _physics_process(delta: float) -> void:
 		_agent.process_mode = agent_mode
 	if off_duty:
 		return  # parked under the map until his shift (#353)
+	if is_limp():
+		_step_out(delta)  # lying limp (#409): the clock runs, LimpBodies has his body
+		return
 	# The Grand Bank (#353): a calm guard nobody on this machine can see thinks
 	# think_hz times a second, not every tick (thirty NPCs on one host); each
 	# step covers the time since the last. Suspicious, in the alarm, holding
@@ -1465,7 +1496,8 @@ func can_spot(p: Node3D) -> bool:
 ## First body (out cold or tied, not this guard) in the cone with a clear view.
 func _visible_body() -> Node3D:
 	for b in heist.get_bodies():
-		if b != self and sees(b.global_position + Vector3(0, 0.4, 0)):
+		var at: Vector3 = heist.body_position(b) if heist.has_method("body_position") else b.global_position
+		if b != self and sees(at + Vector3(0, 0.4, 0)):  # a limp body where it lies (#409)
 			return b
 	return null
 
