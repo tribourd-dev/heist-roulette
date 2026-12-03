@@ -59,16 +59,17 @@ const EVENTS := {
 	# him into the furniture, a bonk. A rescue is heard as whatever did it.
 	"nabbed": {"sound": "takedown_thud", "at": "id"},
 	"wriggled_free": {"sound": "prop_knock", "at": "id"},
-	"limp_thud": {"sound": "prop_knock", "at": "body"},
+	"limp_thud": {"sound": "body_thud", "at": "body"},  # a limp body lands hard (#412, #444)
 	"knocked_down": {"sound": "takedown_thud", "at": "who"},  # a hard hit knocks someone flat (#416)
-	"body_picked_up": {"sound": "bag_pickup", "at": "by"},  # over the shoulder (#410; a grunt is in the asset manifest)
-	"body_thrown": {"sound": "bag_throw", "at": "by"},  # (#410)  # a limp body lands hard (#412; a body thud is in the asset manifest)
-	"guard_bonked": {"sound": "prop_knock", "at": "id"},
+	"body_picked_up": {"sound": "body_pickup", "at": "by"},  # over the shoulder with a grunt (#410, #444)
+	"body_thrown": {"sound": "body_throw", "at": "by"},  # a heave and a whoosh (#410, #444)
+	"guard_bonked": {"sound": "bonk", "at": "guard"},
 	"rescued": {"sound": "", "at": ""},
-	# Bonk and tumble (#335): a thrown thing hits someone (placeholder thuds, ASSET_MANIFEST).
-	"guard_staggered": {"sound": "prop_knock", "at": "guard"},
-	"civilian_bonked": {"sound": "civilian_gasp", "at": "civilian"},
-	"teammate_bonked": {"sound": "prop_knock", "at": "id"},
+	# Bonk and tumble (#335): a thrown thing hits someone (#444: one bonk for now;
+	# by-object variants are in ASSET_MANIFEST).
+	"guard_staggered": {"sound": "bonk", "at": "guard"},
+	"civilian_bonked": {"sound": "civilian_tumble", "at": "civilian"},
+	"teammate_bonked": {"sound": "bonk", "at": "id"},
 	"gate_cut": {"sound": "bolt_cut", "at": "by"},
 	# Big maps (#259).
 	"vent_opened": {"sound": "vent_unscrew", "at": "by"},
@@ -107,7 +108,7 @@ const EVENTS := {
 	"lemon_swapped": {"sound": "", "at": ""},
 	"bag_rigged": {"sound": "", "at": ""},
 	"bag_burst": {"sound": "glass_smash", "at": "by"},  # sfx_confetti_pop in ASSET_MANIFEST
-	"tripped": {"sound": "prop_knock", "at": "by"},  # slip and trip (#337); sfx_slip in ASSET_MANIFEST
+	"tripped": {"sound": "slip", "at": "by"},  # slip and trip (#337, #444)
 	# A lemon tool each run (#336); sfx_lemon_* in ASSET_MANIFEST.
 	"lemon_snapped": {"sound": "tool_drop", "at": "by"},
 	"laptop_bluescreen": {"sound": "camera_beep", "at": "by"},
@@ -160,12 +161,12 @@ const EVENTS := {
 	"witnessed": {"sound": "civilian_gasp", "at": "civilian"},
 	"npc_chat": {"sound": "", "at": ""},  # a chat (NpcTalk): the speech bubble and caption say it
 	"civilian_screamed": {"sound": "civilian_gasp", "at": "civilian"},
-	# The Founder's Statue (founder_statue.gd). Placeholders until it has its own
-	# brass clang, crash and fanfare (docs/ASSET_MANIFEST.md).
-	"statue_clang": {"sound": "gate_force", "at": "by"},
-	"statue_crashed": {"sound": "truck_doors", "at": "by"},
-	"statue_steadied": {"sound": "tool_pickup", "at": "by"},
-	"statue_secured": {"sound": "job_done", "at": "by"},
+	# The Founder's Statue (founder_statue.gd): its own brass clang, crash, a palm
+	# stopping the ring, and a thump into the van with a fanfare (#444).
+	"statue_clang": {"sound": "statue_clang", "at": "by"},
+	"statue_crashed": {"sound": "statue_crash", "at": "by"},
+	"statue_steadied": {"sound": "statue_steady", "at": "by"},
+	"statue_secured": {"sound": "statue_secured", "at": "by"},
 	# The Grand Bank's vault layers and machines (stage 2, #352). Placeholders
 	# from the existing set until their own sounds (docs/ASSET_MANIFEST.md:
 	# buzzer, hoist bell, wheel clank, clock wind and chime); the ones with no
@@ -215,7 +216,7 @@ const EVENTS := {
 	"tube_sent": {"sound": "vent_unscrew", "at": "by"},
 	"tube_wrong_room": {"sound": "", "at": ""},
 	"polisher_runaway": {"sound": "hand_truck_roll", "at": "by"},
-	"slipped": {"sound": "prop_knock", "at": "by"},
+	"slipped": {"sound": "slip", "at": "guard"},  # a guard on the wet trail; see slip_entry()
 	"conveyor_rode": {"sound": "hand_truck_roll", "at": "by"},
 	"conveyor_reversed": {"sound": "keycard_beep", "at": "by"},
 	"conveyor_jammed": {"sound": "alarm_bell", "at": ""},
@@ -243,7 +244,7 @@ const EVENTS := {
 	"night_mail_emptied": {"sound": "truck_doors", "at": ""},
 }
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
-const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}
+const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0, "statue_crash": 40.0}
 const DEFAULT_RANGE := 25.0
 ## A quiet action (a silent takedown, a quiet line cut): heard this far, this much softer.
 const QUIET_RANGE := 6.0
@@ -272,6 +273,24 @@ func _attach() -> void:
 ## {sound, at} for an event kind, or {} if it has none.
 static func entry_for(kind: String) -> Dictionary:
 	return EVENTS.get(kind, {})
+
+
+## The sound an event plays, given its data: punches by result, slips by who. Pure.
+static func event_entry(kind: String, data: Dictionary) -> Dictionary:
+	match kind:
+		"punched":
+			return punch_entry(data)
+		"slipped":
+			return slip_entry(data)
+	return entry_for(kind)
+
+
+## A slip on the polisher's wet trail (#444): a player's slip already squeaks
+## through its `tripped` event, so only a guard's (no `by`) plays here, at him. Pure.
+static func slip_entry(data: Dictionary) -> Dictionary:
+	if data.has("by") or not data.has("guard"):
+		return {}
+	return entry_for("slipped")
 
 
 ## The file for `sound` if one exists, else "".
@@ -313,7 +332,7 @@ static func punch_entry(data: Dictionary) -> Dictionary:
 		"crew":
 			return {"sound": "takedown_thud", "at": "victim"}
 		"limp":
-			return {"sound": "takedown_thud", "at": "by"}  # a limp body punched across the floor (#409)
+			return {"sound": "bonk", "at": "by"}  # a limp body punched: its landing thuds through limp_thud (#409, #444)
 	if data.get("result", "") == "stagger":
 		return {"sound": "takedown_thud", "at": "by"}
 	return {}
@@ -330,7 +349,7 @@ static func is_quiet(data: Dictionary) -> bool:
 func _on_heist_event(kind: String, data: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
-	var e := punch_entry(data) if kind == "punched" else entry_for(kind)
+	var e := event_entry(kind, data)
 	if e.is_empty() or e.sound == "":
 		return
 	var pos = _position(e.at, data)

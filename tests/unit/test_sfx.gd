@@ -117,3 +117,29 @@ func test_punch_sounds() -> void:
 	assert_eq(SfxScript.punch_entry({"kind": "crew", "result": "stagger", "victim": 5}), {"sound": "takedown_thud", "at": "victim"})
 	assert_eq(SfxScript.punch_entry({"kind": "guard", "result": "ko"}), {}, "the takedown event already thuds")
 	assert_eq(SfxScript.punch_entry({"kind": "guard", "result": "stagger"}), {"sound": "takedown_thud", "at": "by"}, "an alarmed guard reels")
+	assert_eq(SfxScript.punch_entry({"kind": "limp", "result": "none"}), {"sound": "bonk", "at": "by"}, "a limp body is bonked; its landing thuds via limp_thud (#444)")
+
+
+## The goofy moments have their own comic clips, not borrowed generic ones (#444).
+func test_gags_have_their_own_sounds() -> void:
+	var own := {
+		"statue_clang": "statue_clang", "statue_crashed": "statue_crash",
+		"statue_steadied": "statue_steady", "statue_secured": "statue_secured",
+		"guard_staggered": "bonk", "teammate_bonked": "bonk", "guard_bonked": "bonk",
+		"civilian_bonked": "civilian_tumble", "tripped": "slip", "slipped": "slip",
+		"limp_thud": "body_thud", "body_picked_up": "body_pickup", "body_thrown": "body_throw",
+	}
+	for kind: String in own:
+		assert_eq(SfxScript.entry_for(kind).sound, own[kind], kind)
+		var stream = load("res://assets/audio/shared/sfx_%s.ogg" % own[kind])
+		assert_true(stream is AudioStream and stream.get_length() > 0.1, own[kind] + " ships and imports")
+
+
+## A slip squeaks once (#444): a player's wet-floor slip sounds through `tripped`
+## (it emits `slipped` too, for the blooper reel); a guard's slips at the guard.
+func test_slips_squeak_once_and_in_the_right_place() -> void:
+	assert_eq(SfxScript.event_entry("slipped", {"by": 2, "on": "wet"}), {}, "the player's tripped already plays it")
+	assert_eq(SfxScript.event_entry("tripped", {"by": 2, "on": "wet"}).sound, "slip")
+	assert_eq(SfxScript.event_entry("slipped", {"guard": "GuardHall", "on": "wet"}), {"sound": "slip", "at": "guard"})
+	assert_eq(SfxScript.event_entry("guard_bonked", {"by": 1, "id": 2, "guard": "G"}).at, "guard", "the bonk is on the guard")
+	assert_eq(SfxScript.RANGES.get("statue_crash"), 40.0, "the crash carries to the van")
