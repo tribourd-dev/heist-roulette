@@ -48,6 +48,9 @@ func _init() -> void:
 	mat.friction = 0.8
 	mat.bounce = 0.1
 	physics_material_override = mat
+	# Boxes stop by friction; the rolling resistance (made for a body's capsule)
+	# would also damp a toppling bin's spin and stand it back up.
+	settle_drag = 0.0
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
 

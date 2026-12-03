@@ -6,6 +6,7 @@ extends GutTest
 ## Uses the real bank.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const CarryableScript := preload("res://scripts/gameplay/carryable.gd")
 
 class FakePlayer extends Node3D:
 	var gait := 0
@@ -240,3 +241,53 @@ func test_the_carried_bag_is_frozen_on_the_back_and_a_throw_starts_in_front_of_a
 	bag.launch(Vector3(100, 1.5, 99.4), Vector3(0, 0, -8), 0)  # starts inside the wall
 	await wait_seconds(2.0)
 	assert_gt(bag.global_position.z, 99.5, "it bounced off the wall, never through it (%s)" % bag.global_position)
+
+
+# --- Props topple; impacts make noise (#414) ---------------------------------------------------
+
+func test_a_bumped_bin_topples_away_from_the_bumper() -> void:
+	var prop: Prop = heist.level.find_child("BinHall", true, false)
+	var it = prop.item
+	var home: Vector3 = it.global_position
+	me.global_position = prop.global_position + Vector3(-0.6, -prop.size.y / 2.0, 0)  # west of it
+	me.gait = Footsteps.GAIT_WALK
+	prop._physics_process(0.016)
+	assert_true(prop.knocked)
+	await wait_seconds(1.5)
+	var up: Vector3 = Basis(it.tumble) * Vector3.UP
+	assert_gt(rad_to_deg(up.angle_to(Vector3.UP)), 60.0, "it lies on its side")
+	assert_gt(it.global_position.x, home.x + 0.1, "it fell east, away from the bumper (%s)" % it.global_position)
+	await wait_physics_frames(2)
+	assert_almost_eq(prop.global_position.x, it.global_position.x, 0.01, "the prop is drawn where its body lies")
+	assert_true(it.is_pickable(), "down: pick it up")
+
+
+func test_impacts_make_noise_by_speed_and_mass() -> void:
+	assert_eq(CarryableScript.impact_radius(2.0, 6.0), 0.0, "below 3 m/s: no noise")
+	assert_almost_eq(CarryableScript.impact_radius(6.0, 6.0), 6.0 * sqrt(6.0) * 0.6, 0.01)
+	assert_eq(CarryableScript.impact_radius(20.0, 6.0), 10.0, "clamped")
+	assert_eq(CarryableScript.impact_radius(3.5, 0.2), 2.0, "at least 2 m")
+
+
+func _guard_near(at: Vector3) -> Node3D:
+	var g: Node3D = heist.get_guards()[0]
+	g.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+	g.global_position = at
+	g.waypoints.clear()
+	return g
+
+
+func test_a_hard_landing_draws_a_guard_but_a_customers_doesnt() -> void:
+	var bag = _bag()
+	var g := _guard_near(Vector3(-4, 0, -3))
+	await wait_physics_frames(2)
+	heist.unmasked_ids = PackedInt32Array([me.name.to_int()])  # a customer (casing, in public)
+	bag.launch(Vector3(-1, 3.0, -3), Vector3(0, -6, 0), 0)
+	bag.last_touch = me.name.to_int()
+	await wait_seconds(1.0)
+	assert_false(g.is_investigating(), "a customer's clumsiness is nobody's business")
+	heist.unmasked_ids = PackedInt32Array()  # masked
+	bag.launch(Vector3(-1, 3.0, -3), Vector3(0, -6, 0), 0)
+	bag.last_touch = me.name.to_int()
+	await wait_seconds(1.0)
+	assert_true(g.is_investigating(), "a bag slammed down 3 m off: he comes to look")
