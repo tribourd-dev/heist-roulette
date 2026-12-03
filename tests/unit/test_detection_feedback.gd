@@ -68,7 +68,7 @@ func test_role_card_fits_at_every_ui_scale() -> void:
 
 func test_stats_sit_beside_the_banner_only_when_there_is_room() -> void:
 	assert_eq(HudScript.stats_top(1280.0), 12.0, "720p: top right, beside the banner")
-	assert_gt(HudScript.stats_top(853.0), 100.0, "ui_scale 1.5: below the 2-line banner")
+	assert_gte(HudScript.stats_top(853.0), HudScript.BANNER_TOP + 3 * HudScript.BANNER_LINE, "ui_scale 1.5: below the 3-line banner")
 
 
 func test_banner_is_at_most_two_lines() -> void:

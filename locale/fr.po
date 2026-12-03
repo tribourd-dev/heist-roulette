@@ -18,7 +18,7 @@ msgstr ""
 
 #, c-format
 msgid "%d s"
-msgstr ""
+msgstr "%d s"
 
 #, c-format
 msgid "%d storeys"
@@ -30,10 +30,6 @@ msgstr ""
 
 #, c-format
 msgid "%s  [%s]"
-msgstr ""
-
-#, c-format
-msgid "%s  ·  %d/%d crew"
 msgstr ""
 
 #, c-format
@@ -630,6 +626,10 @@ msgstr "(garde d'entraînement)"
 msgid "*%s*"
 msgstr ""
 
+#, c-format
+msgid "+%ds"
+msgstr ""
+
 msgid "...I've been doing ten."
 msgstr ""
 
@@ -775,9 +775,8 @@ msgstr ""
 msgid "ADVANCED TRAINING — %s"
 msgstr "ENTRAÎNEMENT AVANCÉ — %s"
 
-#, c-format
-msgid "ALARM!  %s  Police arrive in %d:%02d"
-msgstr "ALARME !  %s  Police dans %d:%02d"
+msgid "ALARM"
+msgstr "ALARME"
 
 msgid "ANVIL & SONS ▼12"
 msgstr ""
@@ -790,6 +789,9 @@ msgstr ""
 
 msgid "ARMOURY"
 msgstr ""
+
+msgid "ASSAULT"
+msgstr "ASSAUT"
 
 msgid "ATM"
 msgstr ""
@@ -1171,8 +1173,8 @@ msgstr ""
 msgid "CASH OFFICE"
 msgstr ""
 
-msgid "CASING — look around like a customer; staff-only rooms draw attention"
-msgstr ""
+msgid "CASING"
+msgstr "REPÉRAGE"
 
 msgid "CAUGHT — hold E to free"
 msgstr "ARRÊTÉ — maintenir E pour libérer"
@@ -1242,10 +1244,6 @@ msgstr "Caméra brouillée (%d s)"
 msgid "Camera motion (head bob, landing, sprint)"
 msgstr ""
 
-#, c-format
-msgid "Cameras: %s"
-msgstr "Caméras : %s"
-
 msgid "Camo"
 msgstr "Camouflage"
 
@@ -1306,7 +1304,7 @@ msgid "Carried off! Mash {jump} to wriggle free!"
 msgstr ""
 
 #, c-format
-msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
+msgid "Carry a bag to the green zone behind the van. See the loot bar top right, filling towards $%s? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
 msgstr ""
 
 #, c-format
@@ -1444,9 +1442,6 @@ msgstr ""
 msgid "Confiscated"
 msgstr ""
 
-msgid "Connected"
-msgstr "Connecté"
-
 #, c-format
 msgid "Connected! My id: %d"
 msgstr "Connecté ! Mon id : %d"
@@ -1535,10 +1530,6 @@ msgid "Crown"
 msgstr "Couronne"
 
 msgid "Cufflinks"
-msgstr ""
-
-#, c-format
-msgid "Cuffs closing: %d%%"
 msgstr ""
 
 msgid "Culvert"
@@ -2700,6 +2691,9 @@ msgstr ""
 msgid "Hold {interact} — %s"
 msgstr ""
 
+msgid "Hold {mask} to mask up"
+msgstr ""
+
 #, c-format
 msgid "Hold {takedown} — %s"
 msgstr ""
@@ -2737,15 +2731,8 @@ msgstr "Héberger une partie"
 msgid "Host online (Steam)"
 msgstr "Héberger en ligne (Steam)"
 
-#, c-format
-msgid "Hostages: +%d s"
-msgstr "Otages : +%d s"
-
 msgid "Hostages?! Okay. Okay. Deep breaths. Calling it in."
 msgstr ""
-
-msgid "Hosting"
-msgstr "Hôte"
 
 #, c-format
 msgid "Hosting on port %d"
@@ -3143,10 +3130,6 @@ msgstr ""
 msgid "Janitor's vent"
 msgstr ""
 
-#, c-format
-msgid "Job: %s"
-msgstr "Coup : %s"
-
 msgid "Join"
 msgstr "Rejoindre"
 
@@ -3213,9 +3196,6 @@ msgstr ""
 
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
-
-msgid "LOCKED"
-msgstr "VERROUILLÉ"
 
 msgid "LOCKER"
 msgstr "VESTIAIRE"
@@ -3349,6 +3329,9 @@ msgid "Lockpicks open it quietly"
 msgstr ""
 
 msgid "Loft"
+msgstr ""
+
+msgid "Look around like a customer; staff-only rooms draw attention"
 msgstr ""
 
 msgid "Look at Ace and hold {take}."
@@ -3822,23 +3805,14 @@ msgstr ""
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr "Maintenant, déclenchez l'alarme : laissez la caméra sur le poteau vous voir."
 
-msgid "OFF"
-msgstr "ÉTEINTES"
-
 msgid "OFFICE — keyed lock"
 msgstr "BUREAU — serrure à clé"
 
 msgid "OFFICE — keyed lock, the camera panel inside"
 msgstr "BUREAU — serrure à clé, le panneau des caméras à l'intérieur"
 
-msgid "ON"
-msgstr "ALLUMÉES"
-
 msgid "ON THE FLOOR"
 msgstr ""
-
-msgid "OPEN"
-msgstr "OUVERT"
 
 msgid "OW! Who threw a—"
 msgstr ""
@@ -4569,10 +4543,7 @@ msgid "STAFF LOCKERS"
 msgstr ""
 
 msgid "STAFF ONLY"
-msgstr ""
-
-msgid "STAFF ONLY — you're trespassing: guards and cameras notice you here"
-msgstr ""
+msgstr "PERSONNEL"
 
 msgid "STAFF ROOM"
 msgstr ""
@@ -4604,8 +4575,8 @@ msgstr ""
 msgid "STALLED"
 msgstr ""
 
-msgid "STEALTH — stay out of sight of guards and cameras"
-msgstr "DISCRÉTION — restez hors de vue des gardes et des caméras"
+msgid "STEALTH"
+msgstr "DISCRÉTION"
 
 msgid "STORES"
 msgstr ""
@@ -4618,10 +4589,6 @@ msgstr "Le GIGN a bouclé le bâtiment. L'équipe est arrêtée."
 
 msgid "Safe deposits"
 msgstr ""
-
-#, c-format
-msgid "Safe: %s"
-msgstr "Coffre-fort : %s"
 
 msgid "SafeLasers"
 msgstr ""
@@ -4693,14 +4660,6 @@ msgstr "Mettez d'abord du butin à l'abri"
 
 msgid "Secure the most valuable loot bag yourself."
 msgstr "Mettez vous-même à l'abri le sac le plus précieux."
-
-#, c-format
-msgid "Secured: $%s"
-msgstr "À l'abri : $%s"
-
-#, c-format
-msgid "Secured: $%s / $%s"
-msgstr ""
 
 msgid "Security wing"
 msgstr ""
@@ -4963,6 +4922,9 @@ msgstr ""
 msgid "Stay here."
 msgstr ""
 
+msgid "Stay out of sight of guards and cameras"
+msgstr "Restez hors de vue des gardes et des caméras"
+
 msgid "Stay out of their sight"
 msgstr "Restez hors de sa vue"
 
@@ -5079,10 +5041,6 @@ msgstr ""
 
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
 msgstr "LE PLAN\n1. crochets → bureau\n2. portable → panneau des caméras\n3. perceuse → coffre\n4. coupe-boulons → cage\n5. sacs → fourgon !"
-
-#, c-format
-msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
-msgstr "LA POLICE DONNE L'ASSAUT !  %d s"
 
 msgid "THE PRESIDENT"
 msgstr ""
@@ -5749,6 +5707,9 @@ msgstr ""
 msgid "The pit boss hit the panic button!"
 msgstr "Le chef de salle a appuyé sur le bouton d'alarme !"
 
+msgid "The police are storming the building!"
+msgstr "La police donne l'assaut !"
+
 msgid "The police arrived. The crew is busted."
 msgstr "La police est arrivée. L'équipe est arrêtée."
 
@@ -6185,9 +6146,6 @@ msgstr "Vous ligotez %s…"
 msgid "UNLOCKED"
 msgstr ""
 
-msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
-msgstr ""
-
 msgid "UPSTAIRS — the control room, a catwalk over the bays, a guard tower"
 msgstr ""
 
@@ -6313,10 +6271,6 @@ msgstr "Peinture du fourgon"
 
 msgid "Vase"
 msgstr ""
-
-#, c-format
-msgid "Vault: %s"
-msgstr "Coffre : %s"
 
 msgid "VaultClerk"
 msgstr ""
@@ -6659,6 +6613,9 @@ msgid "You're not from round here, are you? I know everyone."
 msgstr ""
 
 msgid "You're not getting my phone."
+msgstr ""
+
+msgid "You're trespassing: guards and cameras notice you here"
 msgstr ""
 
 msgid "You've been so nice. What do you need?"

@@ -58,10 +58,10 @@ func test_pause_ranks_high_in_staging() -> void:
 	assert_eq(HudDeclutter.hints({"staging": true}, {}), ["interact", "ui_cancel", "crouch"] as Array[String])
 
 
-func test_hint_text_fills_keys() -> void:
-	var t := HudDeclutter.hint_text(["interact"] as Array[String])
-	assert_false(t.contains("{"), t)
-	assert_true(t.ends_with(" use"), t)
+func test_hint_pairs_fill_keys() -> void:
+	var p: Array = HudDeclutter.hint_pairs(["interact"] as Array[String])[0]
+	assert_false(p[0].contains("{"), str(p))
+	assert_eq(p[1], "use")
 
 
 func test_stats_hidden_until_something_changes() -> void:
@@ -181,18 +181,20 @@ func test_at_most_four_blocks_ten_seconds_in() -> void:
 	card.show_role("crew", "vault_cracker")
 	hud.set_secret(RoleCardScript.secret_lines("crew", "vault_cracker", PackedStringArray()), Color.GREEN, true)
 	card.collapsed.connect(hud.reveal_secret)
-	var start := "Secured: $0\nCameras: ON\nVault: LOCKED"
-	hud.set_status("Hosting  ·  1/4 crew  ·  " + HudDeclutter.hint_text(
-		HudDeclutter.hints({"holding": false, "staging": false}, {})))
-	hud.set_banner("CASING — look around like a customer; staff-only rooms draw attention")
-	hud.set_stats(start if HudDeclutter.stats_shown(start, start, false) else "")
-	hud.set_prompt("UNMASKED — you're a customer. Hold X to mask up")
+	var start := "{\"cameras\":true}"
+	hud.set_crew(1, 4, true)
+	hud.set_hints(HudDeclutter.hint_pairs(HudDeclutter.hints({"holding": false, "staging": false}, {})))
+	hud.set_mode("casing")
+	hud.set_banner("Look around like a customer; staff-only rooms draw attention")  # the first 6 s
+	hud.set_stat_data({"cameras": true} if HudDeclutter.stats_shown(start, start, false) else {})
+	hud.set_prompt("Hold X to mask up")
 	card._process(0.01)
-	assert_eq(HudDeclutter.visible_blocks(ui), 4, "at 0 s: status, banner, prompt and the card (the corner held)")
+	assert_eq(HudDeclutter.visible_blocks(ui), 5, "at 0 s: keycaps, badge, its explanation, prompt and the card (the corner held)")
+	hud.set_banner("")  # HudMode.EXPLAIN_MS later
 	for i in 99:
 		card._process(0.1)  # 10 s
 	assert_true(hud.is_secret_visible(), "the corner appeared as the card landed")
-	assert_eq(HudDeclutter.visible_blocks(ui), 4, "status, banner, prompt, corner")
+	assert_eq(HudDeclutter.visible_blocks(ui), 4, "keycaps, badge, prompt, corner")
 
 
 ## #342: no throw hint for what can't be thrown (the Founder's Statue, a drum).

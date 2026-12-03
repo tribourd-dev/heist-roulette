@@ -18,7 +18,7 @@ msgstr ""
 
 #, c-format
 msgid "%d s"
-msgstr ""
+msgstr "%d 秒"
 
 #, c-format
 msgid "%d storeys"
@@ -30,10 +30,6 @@ msgstr ""
 
 #, c-format
 msgid "%s  [%s]"
-msgstr ""
-
-#, c-format
-msgid "%s  ·  %d/%d crew"
 msgstr ""
 
 #, c-format
@@ -630,6 +626,10 @@ msgstr "（训练保安）"
 msgid "*%s*"
 msgstr ""
 
+#, c-format
+msgid "+%ds"
+msgstr ""
+
 msgid "...I've been doing ten."
 msgstr ""
 
@@ -775,9 +775,8 @@ msgstr ""
 msgid "ADVANCED TRAINING — %s"
 msgstr "进阶训练 — %s"
 
-#, c-format
-msgid "ALARM!  %s  Police arrive in %d:%02d"
-msgstr "警报！  %s  警察将在 %d:%02d 后到达"
+msgid "ALARM"
+msgstr "警报"
 
 msgid "ANVIL & SONS ▼12"
 msgstr ""
@@ -790,6 +789,9 @@ msgstr ""
 
 msgid "ARMOURY"
 msgstr ""
+
+msgid "ASSAULT"
+msgstr "突袭"
 
 msgid "ATM"
 msgstr ""
@@ -1171,8 +1173,8 @@ msgstr ""
 msgid "CASH OFFICE"
 msgstr ""
 
-msgid "CASING — look around like a customer; staff-only rooms draw attention"
-msgstr ""
+msgid "CASING"
+msgstr "踩点"
 
 msgid "CAUGHT — hold E to free"
 msgstr "被捕——按住 E 解救"
@@ -1242,10 +1244,6 @@ msgstr "摄像头已干扰（%d 秒）"
 msgid "Camera motion (head bob, landing, sprint)"
 msgstr ""
 
-#, c-format
-msgid "Cameras: %s"
-msgstr "摄像头：%s"
-
 msgid "Camo"
 msgstr "迷彩"
 
@@ -1306,7 +1304,7 @@ msgid "Carried off! Mash {jump} to wriggle free!"
 msgstr ""
 
 #, c-format
-msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
+msgid "Carry a bag to the green zone behind the van. See the loot bar top right, filling towards $%s? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
 msgstr ""
 
 #, c-format
@@ -1444,9 +1442,6 @@ msgstr ""
 msgid "Confiscated"
 msgstr ""
 
-msgid "Connected"
-msgstr "已连接"
-
 #, c-format
 msgid "Connected! My id: %d"
 msgstr "已连接！我的 ID：%d"
@@ -1535,10 +1530,6 @@ msgid "Crown"
 msgstr "王冠"
 
 msgid "Cufflinks"
-msgstr ""
-
-#, c-format
-msgid "Cuffs closing: %d%%"
 msgstr ""
 
 msgid "Culvert"
@@ -2700,6 +2691,9 @@ msgstr ""
 msgid "Hold {interact} — %s"
 msgstr ""
 
+msgid "Hold {mask} to mask up"
+msgstr ""
+
 #, c-format
 msgid "Hold {takedown} — %s"
 msgstr ""
@@ -2737,15 +2731,8 @@ msgstr "创建房间"
 msgid "Host online (Steam)"
 msgstr "在线创建房间（Steam）"
 
-#, c-format
-msgid "Hostages: +%d s"
-msgstr "人质：+%d 秒"
-
 msgid "Hostages?! Okay. Okay. Deep breaths. Calling it in."
 msgstr ""
-
-msgid "Hosting"
-msgstr "创建房间"
 
 #, c-format
 msgid "Hosting on port %d"
@@ -3143,10 +3130,6 @@ msgstr ""
 msgid "Janitor's vent"
 msgstr ""
 
-#, c-format
-msgid "Job: %s"
-msgstr "任务：%s"
-
 msgid "Join"
 msgstr "加入"
 
@@ -3213,9 +3196,6 @@ msgstr ""
 
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
-
-msgid "LOCKED"
-msgstr "锁定"
 
 msgid "LOCKER"
 msgstr "储物柜"
@@ -3349,6 +3329,9 @@ msgid "Lockpicks open it quietly"
 msgstr ""
 
 msgid "Loft"
+msgstr ""
+
+msgid "Look around like a customer; staff-only rooms draw attention"
 msgstr ""
 
 msgid "Look at Ace and hold {take}."
@@ -3822,23 +3805,14 @@ msgstr ""
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr "现在去触发警报：让杆子上的摄像头看到你。"
 
-msgid "OFF"
-msgstr "关闭"
-
 msgid "OFFICE — keyed lock"
 msgstr "办公室——钥匙锁"
 
 msgid "OFFICE — keyed lock, the camera panel inside"
 msgstr "办公室——钥匙锁，摄像头控制面板在里面"
 
-msgid "ON"
-msgstr "开启"
-
 msgid "ON THE FLOOR"
 msgstr ""
-
-msgid "OPEN"
-msgstr "已打开"
 
 msgid "OW! Who threw a—"
 msgstr ""
@@ -4569,10 +4543,7 @@ msgid "STAFF LOCKERS"
 msgstr ""
 
 msgid "STAFF ONLY"
-msgstr ""
-
-msgid "STAFF ONLY — you're trespassing: guards and cameras notice you here"
-msgstr ""
+msgstr "员工专用"
 
 msgid "STAFF ROOM"
 msgstr ""
@@ -4604,8 +4575,8 @@ msgstr ""
 msgid "STALLED"
 msgstr ""
 
-msgid "STEALTH — stay out of sight of guards and cameras"
-msgstr "潜行——避开保安和摄像头的视线"
+msgid "STEALTH"
+msgstr "潜行"
 
 msgid "STORES"
 msgstr ""
@@ -4618,10 +4589,6 @@ msgstr "特警封锁了大楼。团伙被捕了。"
 
 msgid "Safe deposits"
 msgstr ""
-
-#, c-format
-msgid "Safe: %s"
-msgstr "保险箱：%s"
 
 msgid "SafeLasers"
 msgstr ""
@@ -4693,14 +4660,6 @@ msgstr "先存放一些赃物"
 
 msgid "Secure the most valuable loot bag yourself."
 msgstr "亲自存放最值钱的那袋赃物。"
-
-#, c-format
-msgid "Secured: $%s"
-msgstr "已存放：$%s"
-
-#, c-format
-msgid "Secured: $%s / $%s"
-msgstr ""
 
 msgid "Security wing"
 msgstr ""
@@ -4963,6 +4922,9 @@ msgstr ""
 msgid "Stay here."
 msgstr ""
 
+msgid "Stay out of sight of guards and cameras"
+msgstr "避开保安和摄像头的视线"
+
 msgid "Stay out of their sight"
 msgstr "别被他们看到"
 
@@ -5079,10 +5041,6 @@ msgstr ""
 
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
 msgstr "计划\n1. 开锁器 → 办公室\n2. 笔记本 → 摄像头面板\n3. 电钻 → 金库\n4. 断线钳 → 铁笼\n5. 赃物 → 货车！"
-
-#, c-format
-msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
-msgstr "警察正在冲进大楼！  %d 秒"
 
 msgid "THE PRESIDENT"
 msgstr ""
@@ -5749,6 +5707,9 @@ msgstr ""
 msgid "The pit boss hit the panic button!"
 msgstr "赌场主管按下了紧急按钮！"
 
+msgid "The police are storming the building!"
+msgstr "警察正在冲进大楼！"
+
 msgid "The police arrived. The crew is busted."
 msgstr "警察到了。团伙被捕。"
 
@@ -6185,9 +6146,6 @@ msgstr "正在捆绑 %s…"
 msgid "UNLOCKED"
 msgstr ""
 
-msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
-msgstr ""
-
 msgid "UPSTAIRS — the control room, a catwalk over the bays, a guard tower"
 msgstr ""
 
@@ -6313,10 +6271,6 @@ msgstr "货车涂装"
 
 msgid "Vase"
 msgstr ""
-
-#, c-format
-msgid "Vault: %s"
-msgstr "金库：%s"
 
 msgid "VaultClerk"
 msgstr ""
@@ -6659,6 +6613,9 @@ msgid "You're not from round here, are you? I know everyone."
 msgstr ""
 
 msgid "You're not getting my phone."
+msgstr ""
+
+msgid "You're trespassing: guards and cameras notice you here"
 msgstr ""
 
 msgid "You've been so nice. What do you need?"

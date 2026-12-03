@@ -17,6 +17,7 @@ msgstr ""
 msgid "%d of %d have voted"
 msgstr ""
 
+#: scripts/ui/hud_mode.gd
 #: scripts/ui/lineup_screen.gd
 #, c-format
 msgid "%d s"
@@ -35,11 +36,6 @@ msgstr ""
 #: scripts/ui/hud.gd
 #, c-format
 msgid "%s  [%s]"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "%s  ·  %d/%d crew"
 msgstr ""
 
 #: scripts/gameplay/tool_item.gd
@@ -800,6 +796,11 @@ msgstr ""
 msgid "*%s*"
 msgstr ""
 
+#: scripts/ui/hud_stat_chips.gd
+#, c-format
+msgid "+%ds"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "...I've been doing ten."
 msgstr ""
@@ -999,9 +1000,8 @@ msgstr ""
 msgid "ADVANCED TRAINING — %s"
 msgstr ""
 
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "ALARM!  %s  Police arrive in %d:%02d"
+#: scripts/ui/hud_mode.gd
+msgid "ALARM"
 msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
@@ -1018,6 +1018,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "ARMOURY"
+msgstr ""
+
+#: scripts/ui/hud_mode.gd
+msgid "ASSAULT"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_gags.gd
@@ -1536,8 +1540,8 @@ msgstr ""
 msgid "CASH OFFICE"
 msgstr ""
 
-#: scripts/gameplay/game.gd
-msgid "CASING — look around like a customer; staff-only rooms draw attention"
+#: scripts/ui/hud_mode.gd
+msgid "CASING"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -1630,11 +1634,6 @@ msgstr ""
 msgid "Camera motion (head bob, landing, sprint)"
 msgstr ""
 
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "Cameras: %s"
-msgstr ""
-
 #: scripts/gameplay/unlocks.gd
 msgid "Camo"
 msgstr ""
@@ -1716,7 +1715,7 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 #, c-format
-msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
+msgid "Carry a bag to the green zone behind the van. See the loot bar top right, filling towards $%s? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
 msgstr ""
 
 #: scripts/ui/carry_line.gd
@@ -1901,10 +1900,6 @@ msgstr ""
 msgid "Confiscated"
 msgstr ""
 
-#: scripts/gameplay/game.gd
-msgid "Connected"
-msgstr ""
-
 #: scripts/ui/main_menu.gd
 #, c-format
 msgid "Connected! My id: %d"
@@ -2022,11 +2017,6 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Cufflinks"
-msgstr ""
-
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Cuffs closing: %d%%"
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -3579,6 +3569,10 @@ msgid "Hold {interact} — %s"
 msgstr ""
 
 #: scripts/gameplay/player.gd
+msgid "Hold {mask} to mask up"
+msgstr ""
+
+#: scripts/gameplay/player.gd
 #, c-format
 msgid "Hold {takedown} — %s"
 msgstr ""
@@ -3626,17 +3620,8 @@ msgstr ""
 msgid "Host online (Steam)"
 msgstr ""
 
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "Hostages: +%d s"
-msgstr ""
-
 #: scripts/npc/npc_lines.gd
 msgid "Hostages?! Okay. Okay. Deep breaths. Calling it in."
-msgstr ""
-
-#: scripts/gameplay/game.gd
-msgid "Hosting"
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -4168,11 +4153,6 @@ msgstr ""
 msgid "Janitor's vent"
 msgstr ""
 
-#: scripts/gameplay/job.gd
-#, c-format
-msgid "Job: %s"
-msgstr ""
-
 #: scripts/ui/main_menu.gd
 msgid "Join"
 msgstr ""
@@ -4260,10 +4240,6 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-msgid "LOCKED"
 msgstr ""
 
 #: scripts/ui/locker.gd
@@ -4443,6 +4419,10 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Loft"
+msgstr ""
+
+#: scripts/gameplay/game.gd
+msgid "Look around like a customer; staff-only rooms draw attention"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -5071,10 +5051,6 @@ msgstr ""
 msgid "Now get the alarm tripped: let the camera on the pole see you."
 msgstr ""
 
-#: scripts/gameplay/game.gd
-msgid "OFF"
-msgstr ""
-
 #: scripts/levels/bank_level.gd
 msgid "OFFICE — keyed lock"
 msgstr ""
@@ -5083,16 +5059,8 @@ msgstr ""
 msgid "OFFICE — keyed lock, the camera panel inside"
 msgstr ""
 
-#: scripts/gameplay/game.gd
-msgid "ON"
-msgstr ""
-
 #: scripts/gameplay/civilian.gd
 msgid "ON THE FLOOR"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-msgid "OPEN"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -6067,11 +6035,8 @@ msgstr ""
 
 #: scripts/levels/training_level.gd
 #: scripts/talk/npc_actions.gd
+#: scripts/ui/hud_mode.gd
 msgid "STAFF ONLY"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-msgid "STAFF ONLY — you're trespassing: guards and cameras notice you here"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -6114,8 +6079,8 @@ msgstr ""
 msgid "STALLED"
 msgstr ""
 
-#: scripts/gameplay/game.gd
-msgid "STEALTH — stay out of sight of guards and cameras"
+#: scripts/ui/hud_mode.gd
+msgid "STEALTH"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -6132,11 +6097,6 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "Safe deposits"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "Safe: %s"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -6231,16 +6191,6 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Secure the most valuable loot bag yourself."
-msgstr ""
-
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "Secured: $%s"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "Secured: $%s / $%s"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -6593,6 +6543,10 @@ msgstr ""
 msgid "Stay here."
 msgstr ""
 
+#: scripts/gameplay/game.gd
+msgid "Stay out of sight of guards and cameras"
+msgstr ""
+
 #: scripts/gameplay/hostages.gd
 msgid "Stay out of their sight"
 msgstr ""
@@ -6748,11 +6702,6 @@ msgstr ""
 
 #: scripts/levels/training_level.gd
 msgid "THE PLAN\n1. lockpicks → office\n2. laptop → camera panel\n3. drill → vault\n4. cutters → cage\n5. bags → van!"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -7637,6 +7586,10 @@ msgstr ""
 msgid "The pit boss hit the panic button!"
 msgstr ""
 
+#: scripts/gameplay/game.gd
+msgid "The police are storming the building!"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "The police arrived. The crew is busted."
 msgstr ""
@@ -8217,10 +8170,6 @@ msgstr ""
 msgid "UNLOCKED"
 msgstr ""
 
-#: scripts/gameplay/player.gd
-msgid "UNMASKED — you're a customer. Hold {mask} to mask up"
-msgstr ""
-
 #: scripts/levels/depot_level.gd
 msgid "UPSTAIRS — the control room, a catwalk over the bays, a guard tower"
 msgstr ""
@@ -8388,11 +8337,6 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Vase"
-msgstr ""
-
-#: scripts/gameplay/game.gd
-#, c-format
-msgid "Vault: %s"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
@@ -8856,6 +8800,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "You're not getting my phone."
+msgstr ""
+
+#: scripts/gameplay/game.gd
+msgid "You're trespassing: guards and cameras notice you here"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
