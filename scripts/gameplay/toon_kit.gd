@@ -15,10 +15,13 @@ const SCENE_PATH := "res://assets/models/shared/char_toon_kit.glb"
 const SIDES := [["l", -1.0], ["r", 1.0]]
 const FACE_ONLY: Array[String] = ["glasses", "moustache"]
 ## Mask fit (#423): how much bigger than the head a locker mask is made, across
-## (x) and front to back / top to bottom, so no skin shows through on any head.
-const MASK_MARGIN := Vector3(1.1, 1.04, 1.04)
+## (x) and front to back / top to bottom. A generated mask is a whole head, so it
+## takes the head's place (the head is hidden under it) at about the head's size.
+const MASK_MARGIN := Vector3(1.04, 1.02, 1.02)
 ## How far a mask may be stretched upward beyond its own shape for a tall head.
 const MASK_STRETCH_Y := 1.6
+## How far a mask may be widened or deepened out of its own shape to match a head.
+const MASK_SQUASH := 1.35
 
 var skeleton: Skeleton3D
 var anim: AnimationPlayer
@@ -32,6 +35,7 @@ var _crew := Color.WHITE
 var _masked := false
 var _mask: MeshInstance3D
 var _mask_box := AABB()  # the mask model's bounds in its own space, before the fit
+var _mask_whole := false  # a generated mask model: a whole head, so the head hides under it
 
 
 # --- Pure: a saved appearance -> what the rig needs -----------------------------------
@@ -324,8 +328,9 @@ func apply(app: Dictionary, crew: Color, masked := false) -> void:
 		skeleton.set_bone_pose_position(i, tr.pos)
 		skeleton.set_bone_pose_rotation(i, Quaternion.from_euler(tr.rot))
 		skeleton.set_bone_pose_scale(i, tr.scale)
+	var head_under_mask := masked and _mask_whole and _mask != null
 	for mname: String in _meshes:
-		(_meshes[mname] as MeshInstance3D).visible = mname in resolved.visible
+		(_meshes[mname] as MeshInstance3D).visible = mname in resolved.visible and not (head_under_mask and mname.begins_with("head__"))
 	for mname: String in resolved.keys:
 		for key: String in resolved.keys[mname]:
 			set_key(mname, key, resolved.keys[mname][key])
@@ -351,7 +356,8 @@ func set_masked(on: bool, mask_look := {}) -> void:
 			_mask.remove_child(c)
 			c.queue_free()
 		_mask.transform = Transform3D.IDENTITY
-		if not MaskModels.apply(_mask, mask_look):  # the generated model, else the game's shapes
+		_mask_whole = MaskModels.apply(_mask, mask_look)  # the generated model, else the game's shapes
+		if not _mask_whole:
 			load("res://scripts/gameplay/player.gd").apply_mask_look(_mask, mask_look)
 		_mask_box = ItemModels.bounds(_mask)
 		if _mask.mesh != null:
@@ -360,19 +366,24 @@ func set_masked(on: bool, mask_look := {}) -> void:
 
 
 ## Where a mask with bounds `box` (its own space) goes on a head with radii `r`, in
-## the head bone's space (#423): wide enough across and deep enough front to back
-## to hide the whole head (one scale, so its shape is kept), stretched upward a
-## little for a tall head, its back at the back of the head and anything longer
-## (a snout, a visor) sticking out in front. Pure.
-static func mask_fit(r: Vector3, box: AABB) -> Transform3D:
+## the head bone's space (#423): as wide and as deep as the head (a wide head gets
+## a wide mask, but never more than MASK_SQUASH out of the mask's own shape), at
+## least as tall and stretched upward a little for a tall head; its chin on the
+## head's, its back at the back of the head, and anything longer (a snout, a
+## visor, a crown) sticking out in front or on top. `taper` (the head option's)
+## widens an egg's jaw, so it counts too. Pure.
+static func mask_fit(head_r: Vector3, box: AABB, taper := 0.0) -> Transform3D:
+	var widest := 1.0 + absf(taper) * 0.6  # the ring at v = -0.6 (an egg's jaw)
+	var r := Vector3(head_r.x * widest, head_r.y, head_r.z * widest)
 	var sz := box.size.max(Vector3.ONE * 0.001)
 	var need := Vector3(2.0 * r.x * MASK_MARGIN.x / sz.x, 2.0 * r.y * MASK_MARGIN.y / sz.y, 2.0 * r.z * MASK_MARGIN.z / sz.z)
-	var u := maxf(need.x, need.z)
-	var k := Vector3(u, clampf(need.y, u, u * MASK_STRETCH_Y), u)
-	var c := box.get_center() * k
-	var back := r.z * MASK_MARGIN.z  # the mask's back face, behind the head's
-	var z := -(sz.z * k.z / 2.0 - back)  # the mask faces -Z: extra depth goes forward
-	return Transform3D(Basis.from_scale(k), Vector3(-c.x, -c.y, z - c.z))
+	var kx := maxf(need.x, need.z / MASK_SQUASH)
+	var kz := maxf(need.z, need.x / MASK_SQUASH)
+	var k := Vector3(kx, clampf(need.y, minf(kx, kz), maxf(kx, kz) * MASK_STRETCH_Y), kz)
+	var pos := Vector3(-box.get_center().x * k.x,
+		-r.y * MASK_MARGIN.y - box.position.y * k.y,
+		r.z * MASK_MARGIN.z - box.end.z * k.z)
+	return Transform3D(Basis.from_scale(k), pos)
 
 
 ## Puts the mask node on the head by mask_fit(), undoing socket_mask's own scale and offset.
@@ -381,7 +392,7 @@ func _fit_mask() -> void:
 		return
 	var sock: Dictionary = resolved.bones["socket_mask"]
 	var to_head := Transform3D(Basis.from_scale(sock.scale), sock.pos)
-	_mask.transform = to_head.affine_inverse() * mask_fit(resolved.derived.head_r, _mask_box)
+	_mask.transform = to_head.affine_inverse() * mask_fit(resolved.derived.head_r, _mask_box, resolved.derived.taper)
 
 
 ## A node that follows a socket bone (socket_tool_l, socket_chest, socket_mask...).

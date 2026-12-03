@@ -119,7 +119,8 @@ func test_character_screen_edits_a_bounded_look() -> void:
 
 
 ## #423: every locker mask covers every preset's head (and the slider extremes)
-## across and front to back, keeps its own shape sideways, and never shrinks.
+## across and front to back (and top to bottom on the presets), chin on chin, keeping
+## most of its shape.
 func test_mask_fit_covers_every_head() -> void:
 	# Bounds of the real locker masks at MaskModels.WIDTH (x, y, z), centred.
 	var masks: Array[Vector3] = [Vector3(0.72, 1.14, 0.92), Vector3(0.72, 0.72, 0.62), Vector3(0.72, 0.71, 1.0),
@@ -137,9 +138,13 @@ func test_mask_fit_covers_every_head() -> void:
 			var t := ToonKit.mask_fit(r, box)
 			var on_head: AABB = t * box
 			var what := "mask %s on head %s" % [size, r]
-			assert_true(on_head.size.x >= 2.0 * r.x * 1.09, "covers the head across: " + what)
+			assert_true(on_head.size.x >= 2.0 * r.x * 1.03, "covers the head across: " + what)
 			assert_true(on_head.position.z <= -r.z and on_head.end.z >= r.z, "covers front to back: " + what)
+			if apps.find(app) < 4:  # the presets; the tallest slider head outgrows a stretched mask (it hides under it)
+				assert_true(on_head.position.y <= -r.y and on_head.end.y >= r.y, "covers top to bottom: " + what)
+			assert_almost_eq(on_head.position.y, -r.y * ToonKit.MASK_MARGIN.y, 0.001, "its chin on the head's: " + what)
 			assert_almost_eq(on_head.get_center().x, 0.0, 0.001, "centred: " + what)
 			var k := t.basis.get_scale()
-			assert_almost_eq(k.x, k.z, 0.0001, "keeps its shape sideways: " + what)
-			assert_true(k.y >= k.x - 0.0001 and k.y <= k.x * ToonKit.MASK_STRETCH_Y + 0.0001, "stretches up a little at most: " + what)
+			assert_true(maxf(k.x, k.z) / minf(k.x, k.z) <= ToonKit.MASK_SQUASH + 0.0001, "keeps most of its shape: " + what)
+			assert_true(k.y >= minf(k.x, k.z) - 0.0001 and k.y <= maxf(k.x, k.z) * ToonKit.MASK_STRETCH_Y + 0.0001,
+				"stretches up a little at most: " + what)
