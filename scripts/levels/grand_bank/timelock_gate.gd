@@ -7,7 +7,7 @@ extends DrillWall
 ##
 ## Answers:
 ## - wait for the window (it's on every wall clock), or wind the master clock
-##   (MasterClock): it opens now;
+##   (MasterClock): it opens 90 s later (BankClock.WIND_DELAY, #429);
 ## - the laptop on its controller in the server room, upstairs (GBTerminal):
 ##   open for good;
 ## - the thermal drill on the gate itself (DrillHeat, as a DrillWall: loud);

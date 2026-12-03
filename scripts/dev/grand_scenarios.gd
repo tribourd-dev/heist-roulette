@@ -30,7 +30,7 @@ const ONE := 3.7
 const DEFS := {
 	"grand_quiet": {"timeout": 300.0, "about": "Head Office, quiet (guards, cameras and customers on hold): the job board, the brief's vault, time-lock and renovation lines, in unmasked by reception and the marble stair, mask up, Box 404 from the deposit hall to the van, leave (goal: a win, the job done, no alarm)"},  # i18n-ignore
 	"grand_loud": {"timeout": 200.0, "about": "Head Office, loud (guards, cameras and customers on hold): force a door in the security wing, the alarm rings with the police 180 s out (the Grand Bank's pacing), hold E at the false-alarm desk within 40 s: called off, the police timer stopped"},  # i18n-ignore
-	"grand_solo": {"timeout": 240.0, "about": "Head Office, solo (guards, cameras and customers on hold): the brief's score line is the solo line, wind the master clock (hold E 8 s), the time lock opens now, walk through it to the man-trap"},  # i18n-ignore
+	"grand_solo": {"timeout": 240.0, "about": "Head Office, solo (guards, cameras and customers on hold): the brief's score line is the solo line, wind the master clock (hold E 8 s), the time lock opens 90 s later, walk through it to the man-trap"},  # i18n-ignore
 }
 
 
@@ -146,7 +146,7 @@ static func _solo(r: ScenarioRunner) -> void:
 	var wound := await r.hold("interact", func() -> bool: return lvl.clock.was_wound(), 11.0)
 	r.check("wound the master clock (hold E)", true, wound)
 	var gate: Node3D = lvl.obstacles.get("timelock_gate")
-	r.check("the time lock opens now", true, await r.wait_for(func() -> bool: return gate.open, 3.0))
+	r.check("the time lock opens 90 s later (#429)", true, await r.wait_for(func() -> bool: return gate.open, BankClock.WIND_DELAY + 5.0))
 	# Down to it: the vault stair's foot, then through the gate on foot.
 	await Scenarios.place(r, _m(r, Vector3(1.2, B2 + 0.1, -43)), false)
 	var through := await r.walk_to(_m(r, Vector3(0, B2, -38.2)), [_m(r, Vector3(0, B2, -41.2))], 0.6, 10.0)

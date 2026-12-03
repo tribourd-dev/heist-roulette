@@ -117,6 +117,8 @@ func hazards() -> Array[Dictionary]:
 ## their view (2: a dye pack; 0: hidden).
 func spot_reach(p: Node3D) -> float:
 	var id: int = p.name.to_int()
+	if p.has_meta("dev_unseen"):
+		return 0.0  # --dev-grand-run's crew: it keeps out of sight by its own rules and counts its close calls (#429)
 	if gags != null and gags.hidden(id):
 		return 0.0
 	return 2.0 if roulette != null and roulette.is_dyed(id) else 1.0

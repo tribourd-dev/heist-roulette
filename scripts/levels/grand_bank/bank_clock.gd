@@ -10,8 +10,8 @@ extends Node
 ## schedule (the level's "timelock" choice), all before night.
 ##
 ## Winding the master clock (MasterClock) pushes every clock in the bank
-## forward: the time lock opens now (a wound window) and closing time comes
-## WIND_JUMP sooner. Once a heist.
+## forward: the time lock's works catch up WIND_DELAY later and it opens (a
+## wound window), and closing time comes WIND_JUMP sooner. Once a heist.
 ##
 ## Host-authoritative: the host counts `elapsed` while the heist runs; `elapsed`,
 ## `offset` and `wound_at` are synced, and every peer works out the rest from
@@ -32,9 +32,11 @@ const SCHEDULES := [
 	{"first": 360.0, "every": 0.0, "length": 90.0},
 ]
 ## Winding the master clock: closing time comes this much sooner, and the time
-## lock opens for this long now.
+## lock opens for WIND_WINDOW once its works catch up, WIND_DELAY later (#429:
+## a pacing lever; it opened at once, and a crank of 8 s skipped minutes).
 const WIND_JUMP := 180.0
 const WIND_WINDOW := 45.0
+const WIND_DELAY := 90.0
 
 enum Phase { OPEN, CLOSING, NIGHT }
 
@@ -126,14 +128,25 @@ func phase() -> Phase:
 
 ## Is the time lock's window open now (the schedule, or the master clock wound)?
 func window_open() -> bool:
-	if wound_at >= 0.0 and elapsed - wound_at < WIND_WINDOW:
+	if wound_open(wound_at, elapsed):
 		return true
 	return scheduled_open(schedule, bank_time())
 
 
+## Is the wound window open `now` (heist seconds), the clock wound at `at` (-1:
+## not)? It opens WIND_DELAY after the winding, for WIND_WINDOW. Pure.
+static func wound_open(at: float, now: float) -> bool:
+	return at >= 0.0 and now - at >= WIND_DELAY and now - at < WIND_DELAY + WIND_WINDOW
+
+
 ## Seconds until the next window (0 while one is open; INF if none before night).
 func seconds_to_window() -> float:
-	return 0.0 if window_open() else next_window(schedule, bank_time())
+	if window_open():
+		return 0.0
+	var next := next_window(schedule, bank_time())
+	if wound_at >= 0.0 and elapsed - wound_at < WIND_DELAY:
+		next = minf(next, WIND_DELAY - (elapsed - wound_at))  # the works catching up
+	return next
 
 
 func was_wound() -> bool:
@@ -157,7 +170,7 @@ func wind(by := 0) -> bool:
 		return false
 	wound_at = elapsed
 	offset += WIND_JUMP
-	print("[clock] master clock wound: %s, the time lock is open" % face(bank_time()))
+	print("[clock] master clock wound: %s, the time lock opens in %d s" % [face(bank_time()), int(WIND_DELAY)])
 	if heist != null:
 		heist.heist_event.emit("clock_wound", {"by": by})
 	return true

@@ -129,6 +129,8 @@ func test_night_guards_wait_for_closing_time() -> void:
 	assert_gt(a.global_position.y, -1.0)
 	assert_true(_civ("Customer1").leaving, "customers walk out")
 	assert_lte(lvl.population.on_duty_count() - 6, GBPopulation.BUDGET, "with the customers gone, within budget")
+	for g in lvl.population.night_guards:
+		g.retire()  # back off shift: their rounds (#429) cross the hall the later tests look across
 
 
 func test_every_route_is_walkable() -> void:
@@ -388,6 +390,53 @@ func test_the_shift_change() -> void:
 	assert_eq(desk.waypoints, own, "and back to his post")
 
 
+func test_the_operators_round() -> void:
+	# #429 (spec section 6): every 3 minutes the operator leaves the monitors
+	# for a round of the corridor; nobody watches the cameras meanwhile.
+	var pop := lvl.population
+	var op := _guard("GuardOperator")
+	var post: Array[Vector3] = op.waypoints.duplicate()
+	pop.step(GBPopulation.ROUND_EVERY - 1.0)
+	assert_false(pop.on_round, "not yet")
+	assert_true(lvl.cameras_watched())
+	pop.step(1.1)
+	assert_true(pop.on_round, "his round")
+	assert_ne(op.waypoints, post, "off along the corridor")
+	assert_false(lvl.cameras_watched(), "nobody at the monitors while he's away")
+	var map: RID = lvl.get_world_3d().navigation_map
+	var path := NavigationServer3D.map_get_path(map, post[0], op.waypoints[0], true)
+	assert_lt(path[path.size() - 1].distance_to(op.waypoints[0]), 1.0, "a walk the navmesh knows")
+	pop.step(GBPopulation.ROUND_TIME)
+	assert_false(pop.on_round)
+	assert_eq(op.waypoints, post, "back at the monitors")
+	assert_true(lvl.cameras_watched())
+	op.knock_out(5.0)
+	pop.step(GBPopulation.ROUND_EVERY + 0.1)
+	assert_false(pop.on_round, "out cold: no round")
+	op.reset()
+
+
+func test_patrols_are_rounds_that_cross_storeys() -> void:
+	# #429: every walking guard's round covers ground (not a post's two steps),
+	# and the spec's cross-storey patrols cross, the night guards' too.
+	var crosses := {}
+	for g: Dictionary in GBPopulation.GUARDS:
+		var r: Array = g.route
+		if g.get("stand", false) or g.get("lane", false):
+			continue
+		var span := 0.0
+		for i in r.size():
+			span += Vector2(r[i].x - r[(i + 1) % r.size()].x, r[i].z - r[(i + 1) % r.size()].z).length()
+		assert_gt(span, 20.0, "%s walks a round" % g.name)
+		var ys := {}
+		for p: Vector3 in r:
+			ys[Storey.of(p.y)] = true
+		crosses[g.name] = ys.size() > 1
+	for n in ["GuardTea", "GuardBay", "GuardRover", "NightGuardA", "NightGuardB"]:
+		assert_true(crosses[n], "%s crosses storeys" % n)
+
+
+
 # --- The alarm -------------------------------------------------------------------------------
 
 func test_the_false_alarm_desk() -> void:
@@ -473,3 +522,26 @@ func test_what_is_restricted() -> void:
 	lvl.clock.offset = BankClock.NIGHT
 	assert_true(lvl.is_restricted(Vector3(0, 0, -10)), "at night even the hall")
 	lvl.clock.reset()
+
+
+# --- --dev-grand-run's careful eyes (#429) ------------------------------------------------------
+
+func test_the_grand_runs_careful_eyes() -> void:
+	# The run waits for a guard who'd see the way on: his cone (widened a
+	# little), his range, his storey and his line of sight, like Guard.can_spot.
+	var run = load("res://scripts/levels/grand_bank/dev_grand_run.gd").new()
+	run._heist = heist
+	run._lvl = lvl
+	var g := _guard("GuardHall")
+	g.global_position = Vector3(0, 0, -10)
+	g.rotation = Vector3.ZERO  # facing north (-z)
+	me.global_position = Vector3(0, 0, -16)
+	assert_eq(run._threat(_id(), Vector3(0, 0, -16)), g, "6 m in front of him")
+	assert_ne(run._threat(_id(), Vector3(0, 0, -4.5)), g, "behind his back")
+	assert_ne(run._threat(_id(), Vector3(0, ONE * 2.0, -16)), g, "two storeys up (one up, the atrium shows him)")
+	assert_ne(run._threat(_id(), Vector3(0, 0, -30)), g, "out of his range")
+	assert_true(run._sees(g, me), "the run's close-call eyes see what he sees")
+	me.global_position = Vector3(0, 0, -4)
+	assert_false(run._sees(g, me))
+	run.free()
+	g.reset()

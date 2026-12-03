@@ -2238,7 +2238,7 @@ msgid "Every achievement, your progress, and this week's challenges"
 msgstr ""
 
 #: scripts/levels/grand_bank/master_clock.gd
-msgid "Every clock in the bank jumps: the time lock opens now"
+msgid "Every clock in the bank jumps: the time lock opens 90 s later"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd

@@ -21,6 +21,18 @@ The spec's stage 6 accept asks for two human playtests with 3–4 players: the m
 
 **Pass:** the median successful run of the two is 12–18 minutes; each run has at least one reel moment from a set piece; nobody was stuck behind a gate with no way out; at least two different ways in were used across the two runs.
 
+**The timed check (#429): is the waiting fun?** Bots can measure how long a careful run takes against moving guards (`--dev-grand-run`, docs/PERFORMANCE.md "Grand Bank guard routes"), not whether the waiting is any fun. One player keeps a stopwatch with splits (a phone is fine) and calls them out:
+
+| Split | When | Bots (crew 3, median) | Write down |
+|---|---|---|---|
+| A | Masks on (the first gate) | see PERFORMANCE.md | |
+| B | In the vault (the door swings) | see PERFORMANCE.md | Longest single wait for a guard before it, and what you did (waited, threw something, took him down, went round) |
+| C | Closing time (the chime, minute 12) | 12:00 | Were you still carrying? Did the night guards' rounds catch anyone out? |
+| D | The van leaves | see PERFORMANCE.md | |
+
+- After the run, each player answers: "the longest wait felt **tense / fine / boring**", and "did you ever know where a guard would walk next?" (patrol loops should be learnable).
+- **Pass:** the run is 13–17 minutes; no single wait felt boring to more than one player; at least one player predicted a patrol and used it. If B comes well after the bots' time, note which guard held you up: that round may want a gap.
+
 ## Grand Bank, grey shell with gates (stage 2, #352): pending: human
 
 The spec (section 9, stage 2) asks for the first human playtest here, before any dressing. Claude can't run it. A checklist for the owner and 1–3 friends, about 25 minutes in all.

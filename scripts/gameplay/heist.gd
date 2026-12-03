@@ -800,7 +800,7 @@ func get_bodies() -> Array[Node3D]:
 	if level == null:
 		return out
 	for g in level.guards:
-		if is_instance_valid(g) and g.is_out():
+		if is_instance_valid(g) and g.is_out() and not g.has_meta("dev_unseen"):  # (--dev-grand-run counts its own: #429)
 			out.append(g)
 	for c in level.civilians:
 		if is_instance_valid(c) and (c.is_out() or c.cstate == Civilian.CState.TIED):
