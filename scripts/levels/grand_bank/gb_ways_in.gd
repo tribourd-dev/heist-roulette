@@ -43,7 +43,7 @@ const C_DOOR := Color(0.45, 0.36, 0.26)
 static func build(lvl: Level) -> void:
 	var g := 1.2  # a door leaf's centre height (2.4 m doors)
 	# The ways in.
-	_gate(lvl, ChainedGate.new(), "deposit_grille", "DepositGrille", Vector3(12, B1 + g, -18), "z", 1.8)
+	_gate(lvl, AppointmentGrille.new(), "deposit_grille", "DepositGrille", Vector3(12, B1 + g, -18), "z", 1.8)
 	lvl._add_scripted_obstacle(Hatch.new(), "cellar_hatch", "CellarHatch", Vector3(-23, -0.05, -10), Vector3(2, 0.1, 2), C_DOOR)
 	lvl._add_drill_wall("cellar_wall", "CellarWall", Vector3(-12, B1, -6), false, 2.0)
 	_gate(lvl, ChainedGate.new(), "mail_door", "MailDoor", Vector3(-28, g, -30), "z", 1.8)

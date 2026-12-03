@@ -63,6 +63,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	_door_face(lvl)
 	_gate_bars(lvl)
 	_slot_plate(lvl)
+	_storey_sign(lvl)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 
@@ -282,6 +283,22 @@ static func _gate_bars(lvl: GrandBankLevel) -> void:
 	mesh_node.mesh = null  # the plain steel box: the bars stand in its place
 	for mi in Arch.emit(lvl, "CageGateBars", parts, false, mesh_node):  # i18n-ignore (node names)
 		mi.set_meta("no_batch", true)
+
+
+## GBLandmarks' "B2" storey sign hangs over the vault's middle, where it floats
+## in front of the round door: on the wall beside the door's surround instead,
+## flat on the wall, facing into the vault.
+const SIGN_AT := Vector3(-4.7, B2 + 2.15, Z_DOOR + 0.12)  # between two pilasters, proud of them
+
+
+static func _storey_sign(lvl: GrandBankLevel) -> void:
+	for c in lvl.get_children():
+		var l := c as Label3D
+		if l != null and l.text == GBLandmarks.B2_TEXT:
+			l.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+			l.position = lvl._m(SIGN_AT)
+			l.rotation = Vector3.ZERO  # Label3D faces +z: into the vault
+			l.double_sided = false
 
 
 ## The cage's slot (CageSlot: a bar out through the bars, one at a time): an

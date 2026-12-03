@@ -67,7 +67,7 @@ Same local viewpoint probe and machine as stage 5 (Ryzen 7 3700X, RTX 2060, wind
 
 - **The three-bot runs take 10:35–10:43, under the spec's 13–17 minutes.** They walk, hold and carry only; the spec's budget has 150 s of waiting and hiding on top, which would make about 13 minutes. The crew of three empties the vault (ten bags and eight bars) before the bank closes at minute 12, so the run's own stopping rule (the line met and closing time, or the vault empty) ends on the empty vault.
 - Each three-bot crew walked 2.2–2.4 km. Way in to the vault took about 2 minutes (casing walk 17 s, then the gates; the time lock by the master clock, wound by whoever reached the gate first).
-- **The planner over 20 layouts** (seeds 0–38 even, crew 3): the deposit appointment 17, the kitchen 2, the tunnel 1 (K42).
+- **The planner over 20 layouts** (seeds 0–38 even, crew 3): at first the deposit appointment 17, the kitchen 2, the tunnel 1 (K42). After the appointment became the clerk's (12 s) and a camera went on the archives: **the tunnel 8 (40 %), the front 5, the appointment 4, the kitchen 3**. The runs in the table above were made before that change (they used the appointment).
 
 ## Grand Bank stage 5: dressing (2026-12-02, #355)
 

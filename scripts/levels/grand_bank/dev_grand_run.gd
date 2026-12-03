@@ -43,7 +43,7 @@ const CASE_ROUTE: Array[Vector3] = [Vector3(0, 0, 3), Vector3(0, 0, 1), Vector3(
 ## holds, from their scripts); unlisted: DEFAULT_GATE_S.
 const GATE_S := {
 	"teller_gate_e": 4.0, "day_gate": 6.0, "mantrap_out": 3.0, "mantrap_in": 0.0, "bullion_cage": 2.0,
-	"deposit_grille": 4.0, "cellar_hatch": 1.5, "cellar_wall": 14.0, "mail_door": 4.0, "kitchen_door": 2.0,
+	"deposit_grille": AppointmentGrille.APPOINTMENT_TIME, "cellar_hatch": 1.5, "cellar_wall": 14.0, "mail_door": 4.0, "kitchen_door": 2.0,
 	"staff_door": 3.0, "roller_door": 8.0, "hoist_gate": 2.0, "dock_door": 4.0, "escape_flight": 0.6,
 	"escape_window": 3.0, "skylight_trd": 3.0, "bulkhead": 3.0, "stair_a_chain": 2.0, "kiosk_gate": 2.0,
 	"tunnel_grille": 2.0, "timelock_gate": 14.0,

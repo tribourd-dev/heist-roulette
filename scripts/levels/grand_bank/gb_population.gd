@@ -122,8 +122,9 @@ const CUSTOMERS := [
 	{"name": "Customer5", "at": Vector3(-14, 0, -8), "wander": [Vector3(-14, 0, -2), Vector3(-14, 0, -10)]},
 	{"name": "Customer6", "at": Vector3(18, B1, -6), "wander": [Vector3(18, B1, -16), Vector3(15, B1, -4)], "hard_out": true},
 ]
-## Cameras: [name, position, what it looks at] (unmirrored), 14 (the spec's
-## fifteen less the dock's, which the bay's covers).
+## Cameras: [name, position, what it looks at] (unmirrored), 15: the spec's
+## fifteen less the dock's, which the bay's covers, plus the archives' (stage 6,
+## K42: the deposit appointment walked through them unwatched).
 const CAMERAS := [
 	["CamTellers", Vector3(-11.5, 3.0, -1.0), Vector3(0, 0, -18)],
 	["CamEntrance", Vector3(11.5, 3.0, -0.5), Vector3(0, 0, -6)],
@@ -138,6 +139,7 @@ const CAMERAS := [
 	["CamGallery", Vector3(-11.5, TWO + 3.0, -23.5), Vector3(-10, TWO, -8)],
 	["CamDeposit", Vector3(12.5, B1 + 3.0, -23.5), Vector3(18, B1, -14)],  # stage 6: on the staff grille, not the public hall (the appointment was the free way in)
 	["CamVaultLobby", Vector3(7.5, B1 + 3.0, -47.5), Vector3(0, B1, -42)],
+	["CamArchives", Vector3(6.5, B1 + 3.0, -23.5), Vector3(4, B1, -10)],  # stage 6 (K42): the archives' way through to the reading room
 	["CamRotunda", Vector3(7.5, B2 + 3.0, -24.5), Vector3(0, B2, -30)],
 ]
 ## The cash office, where the tellers take their drawers at closing time.

@@ -117,6 +117,10 @@ func test_open_lists_marks_and_focuses_the_current_target() -> void:
 		var facts := c.get_node("Facts") as Label
 		assert_true(name_l.text != "" and facts.text != "", id)
 		assert_true(facts.position.y + facts.size.y <= c.custom_minimum_size.y, "%s's lines fit its card" % id)
+		# The banks' long names (stage 6, K45): wrapped in full, never cut short.
+		assert_eq(name_l.text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING, "%s: its name isn't trimmed" % id)
+		assert_ne(name_l.autowrap_mode, TextServer.AUTOWRAP_OFF, "%s: its name wraps" % id)
+		assert_lte(name_l.position.y + name_l.size.y, facts.position.y, "%s: the name's lines sit above the rest" % id)
 
 
 func test_pick_emits_and_closes() -> void:

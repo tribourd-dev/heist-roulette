@@ -290,3 +290,23 @@ func test_the_original_layout_builds_no_variant() -> void:
 		assert_false(lvl.obstacles[id].open, "%s shut" % id)
 	for c in lvl.cameras:
 		assert_false(c.broken)
+
+
+# --- The deposit appointment (K42) --------------------------------------------------------------
+
+func test_the_deposit_grille_opens_for_a_customer_after_the_appointment() -> void:
+	var lvl := _build(0)
+	var h: Node = lvl.heist
+	var grille: AppointmentGrille = lvl.obstacles["deposit_grille"]
+	h.state = h.State.CASING
+	h.unmasked_ids = PackedInt32Array([1])
+	var offer := grille.get_interaction("deposit_grille", 1)
+	assert_eq(float(offer.get("time", 0.0)), AppointmentGrille.APPOINTMENT_TIME, "a customer asks the clerk: a long wait")
+	grille._use(1)
+	assert_true(grille.open)
+	assert_eq(grille.how, "appointment")
+	grille.reset()
+	h.unmasked_ids = PackedInt32Array()
+	var masked := grille.get_interaction("deposit_grille", 1)
+	assert_ne(float(masked.get("time", 0.0)), AppointmentGrille.APPOINTMENT_TIME, "masked: a chained grille like any other")
+	assert_true(lvl.cameras.any(func(c: Node) -> bool: return str(c.name) == "CamArchives"), "and the archives are watched")

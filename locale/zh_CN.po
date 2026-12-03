@@ -815,6 +815,9 @@ msgstr ""
 msgid "Armoured grey"
 msgstr "装甲灰"
 
+msgid "Ask the clerk for your box (she signs you in and opens the grille)"
+msgstr ""
+
 msgid "Audio"
 msgstr "音频"
 

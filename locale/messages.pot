@@ -1056,6 +1056,10 @@ msgstr ""
 msgid "Armoured grey"
 msgstr ""
 
+#: scripts/levels/grand_bank/appointment_grille.gd
+msgid "Ask the clerk for your box (she signs you in and opens the grille)"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Audio"
 msgstr ""

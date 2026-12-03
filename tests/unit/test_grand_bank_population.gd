@@ -83,7 +83,7 @@ func test_the_built_level_matches_the_plan() -> void:
 	pop.apply_crew(4)
 	assert_eq(pop.on_duty_count(), GBPopulation.planned_count(lvl, "normal", 4), "seed 0, Normal, four players")
 	assert_eq(pop.on_duty_count(), 30, "the budget, exactly")
-	assert_eq(lvl.cameras.size(), 14, "the spec's cameras")
+	assert_eq(lvl.cameras.size(), 15, "the spec's cameras, and the archives' (stage 6, K42)")
 
 
 func test_fewer_players_fewer_guards() -> void:
