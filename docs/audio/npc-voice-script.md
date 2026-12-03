@@ -15,7 +15,9 @@
 6. **Reactions.** NPCs nearby react with short grunts and gasps (the Shared set), so a conversation feels like a room, not a menu.
 7. **Captions.** Every recorded line has the same text as its caption, and the caption text goes through translation as now.
 
-**File naming:** `assets/audio/talk/<voice>_<situation>_<n>.ogg`, for example `teller_vault_2.ogg`. Barks keep their existing `bark_<speaker>_<situation>_<n>.ogg` names.
+**File naming:** `assets/audio/shared/talk_<voice>_<situation>_<n>.ogg`, for example `talk_teller_vault_2.ogg` (the asset convention allows no `audio/talk/` folder). Barks use the same voices: `talk_<voice>_bark_<situation>_<n>.ogg`, and the police voice's barks are its own situations (`talk_police_megaphone_1.ogg`).
+
+**The recording kit:** `docs/audio/npc-voice-lines.csv` lists every clip (voice, situation, take, file name, line, tone). It's generated from the line table in `scripts/talk/talk_lines.gd`, which is the source of truth: change a line there, then run `tools/talk_lines.sh --write`. `tools/talk_lines.sh` counts what's recorded per voice. A recorded clip plays with no code change.
 
 **Recording:**
 - 48 kHz mono, clean room, about 0.3 s of silence at each end.
@@ -221,13 +223,15 @@ That's 19 situations × 5 voices, about 100 lines. Also record a chat set for ea
 
 That's 7 situations × 4 voices = 28 lines.
 
+**Staff chat (voice 11, added in the build):** greet "Can I help you? Please say no." · default "Not my department, sorry." / "That's not in my job description." · statue "That statue isn't on my inventory." · famous "I don't watch telly. I work." · gossip "I hear things. I'm paid not to repeat them." · contradiction "Your friend said something else. I'll put it in a memo." · bye "Have a... day." (weary office worker).
+
 ## 12. Police (barks, megaphone)
 
 | Situation | Lines | Tone |
 |---|---|---|
 | megaphone | "This is the police! Come out with your hands up!" · "The building is surrounded!" · "Nobody needs to get hurt!" | theatrical, through a megaphone (record dry; the effect goes on in the engine) |
 | assault | "Police! Get down!" · "Hands where I can see them!" · "Go, go, go!" | urgent, clipped |
-| catch | "Got one!" · "Stay down!" | breathless |
+| catch | "Got one!" · "Stay down!" · "Nobody move! Especially you!" | breathless |
 
 ---
 
@@ -248,8 +252,8 @@ These come from `scripts/audio/barks.gd`. They're captions today and need the sa
 | civilian / report (7–10) | "Police? There's a robbery!" · "Somebody call the cops!" · "Security! Over here!" |
 | civilian / tied (7–10) | "This isn't happening..." · "Mmmph!" · "I'll stay quiet, I promise!" |
 | civilian / scream (7–10) | "AAAAH! Robbers!" · "Help! HELP!" · "Somebody do something!" |
-| staff / grabbed (1, 11) | "Okay, okay!" · "Don't shoot! I'll do it!" · "Just take what you want!" |
-| staff / opening (1, 11) | "It's opening, it's opening!" · "Give me a second..." · "There. It's open." |
+| staff / grabbed (1, 3, 11) | "Okay, okay!" · "Don't shoot! I'll do it!" · "Just take what you want!" |
+| staff / opening (1, 3, 11) | "It's opening, it's opening!" · "Give me a second..." · "There. It's open." |
 
 ## New physics moments (knock-downs, limp bodies, the SELL! bell)
 
@@ -277,9 +281,10 @@ These come from `scripts/audio/barks.gd`. They're captions today and need the sa
 | Physics and the bell | ~15 |
 | **Total** | **about 600 clips**, mostly under 3 s: roughly 25–30 minutes of finished audio |
 
-## What changes in code (for later, not done yet)
+## In the code (done 2026-12-03)
 
-- **The talk director:** with no language model, it always uses `BrainScripted` (it already does on CI and when the AI is missing). It gains the new intents: greet, bye, compliment, claim_official, repeat and annoyed, suspicious and charmed.
-- **`npc_voice.gd`:** plays `assets/audio/talk/<voice>_<situation>_<n>.ogg` in place of synthesising, and picks the take with no back-to-back repeat.
-- **Kokoro and llama.cpp:** removed from the default build, which drops the 5 GB download and the frame-rate hitches (T10). Whisper tiny stays for speech input, and is optional.
-- **Placeholders:** the line table doubles as the caption table, so the feature works with captions only until the clips exist.
+- **`scripts/talk/talk_lines.gd`** holds every line here as data (voice → situation → takes, with the tone). It feeds the captions, the scripted brain, spoken-order replies and the CSV.
+- **The talk director** always uses `BrainScripted` (the live model only with the dev flag `--talk-brain=llama`). The brain names a situation, with the new intents greet, bye, compliment, claim_official, repeat and annoyed, suspicious and charmed; the host picks the voice and the take (no back-to-back repeat) and sends the clip id, so everyone hears the same take.
+- **A voice without a situation** says the nearest one it has (a fallback chain ending in the shared set): for example a customer complimented answers with its default line, the teller told to get down with her "robbery" line.
+- **`npc_voice.gd`** plays the clip from the NPC's head and moves the mouth for its length; with no clip yet, the caption shows and the mouth moves for a time estimated from the words.
+- **Kokoro and llama.cpp** are out of the default build and launch (no 5 GB download, no T10 hitches). Whisper tiny stays for speech input, optional (`tools/fetch_local_ai.sh`).

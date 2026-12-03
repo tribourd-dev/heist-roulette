@@ -131,7 +131,7 @@ Same model and settings; played by `scripts/audio/loops.gd`. **Processing** (`pr
 
 ## NPC talk barks (#383)
 
-`assets/audio/shared/talk_<voice>_<bark>.ogg`: 60 clips, five instant reactions ("Hm?", "Yes?", "Hey!", "Careful!", "Excuse me!") in each of the 12 Kokoro voices NPCs speak with (`TalkVoices`). Synthesised with Kokoro-82M (Apache-2.0, hexgrad) through best-tts-godot @ 47dee58 (Apache-2.0) by `tools/render_talk_barks.sh`, loudness-normalised to about −18 LUFS with ffmpeg. No restriction on synthesised audio (`THIRD_PARTY_NOTICES.md`). Placeholder-quality: re-render after the final voice picks.
+`assets/audio/shared/talk_<voice>_<bark>.ogg`: 60 clips, five instant reactions ("Hm?", "Yes?", "Hey!", "Careful!", "Excuse me!") in each of 12 Kokoro voices; since 2026-12-03 they stand in for the 12 recorded voices' own acks (`TalkVoices.KOKORO`, `NpcVoice.legacy_bark_path`) until those are recorded (`docs/audio/npc-voice-lines.csv`). Synthesised with Kokoro-82M (Apache-2.0, hexgrad) through best-tts-godot @ 47dee58 (Apache-2.0) by the former `tools/render_talk_barks.sh` (removed 2026-12-03), loudness-normalised to about −18 LUFS with ffmpeg. No restriction on synthesised audio (`THIRD_PARTY_NOTICES.md`). Placeholder-quality: re-render after the final voice picks.
 
 ## Naming
 

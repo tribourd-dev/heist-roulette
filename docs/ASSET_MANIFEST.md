@@ -417,6 +417,10 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_janitor_cart` | By the janitor's vent in the loans hall (`JanitorCart`) | 0.6 × 1.0 × 1.0 m | Hides the vent grate |
 | `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Today placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
 
+## NPC voice lines (pre-recorded talk, 2026-12-03)
+
+**The recording kit is `docs/audio/npc-voice-lines.csv`**: one row per clip (voice, situation, take, file name, line, tone), about 600 clips in 12 voices, generated from `scripts/talk/talk_lines.gd` (`tools/talk_lines.sh --write`; a unit test fails if they drift). The cast, the direction and the recording spec are in `docs/audio/npc-voice-script.md`. Files go in `assets/audio/shared/` as `talk_<voice>_<situation>_<n>.ogg` (48 kHz mono, about 0.3 s of silence each end, loudness per `tools/check_audio.sh`); barks are `talk_<voice>_bark_<situation>_<n>.ogg`. A clip that's there plays at once, no code change; until then the line is a caption and the mouth moves. `tools/talk_lines.sh` counts what's recorded per voice (`--list` names the rest).
+
 ## Talk to anyone: the bank lobby (#383)
 
 | Asset | Where (code) | Size | Notes |
@@ -425,7 +429,7 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_wet_floor_sign` | The janitor's `wet_floor_sign` (`NpcActions`, a yellow box today) | 0.6 × 1.0 × 0.6 m | A folding A-frame with a slipping stick figure |
 | `prop_concierge_desk` | The concierge's post by the front door (`BankLevel.CONCIERGE_AT`; no desk today, so nothing changes the ways in) | about 1.4 × 1.0 × 0.6 m | A lectern with a ledger and a stamp; needs a check of the front-door route before it gets a collider |
 | Concierge and janitor looks | `Concierge`, `Janitor` civilians (`staff`, ToonNpc "staff" role, a colour each) | — | Concierge: a tailcoat; janitor: overalls and a mop |
-| Mouth shapes for speech | Speaking NPCs (`ToonKitSkin`: the kit's `mouth_open` key flaps while `ToonBody.is_speaking()`) | — | Optional: a few viseme shape keys (A/E/O/M-B-P/F-V) on the kit's mouth would allow lip-sync from best-tts's word timings; today the mouth opens and closes on a sine |
+| Mouth shapes for speech | Speaking NPCs (`ToonKitSkin`: the kit's `mouth_open` key flaps while `ToonBody.is_speaking()`) | — | Optional: a few viseme shape keys (A/E/O/M-B-P/F-V) on the kit's mouth would allow lip-sync from the recorded clips; today the mouth opens and closes on a sine |
 
 ## Grand Bank stage 2b: the silhouette (#373; greybox today)
 

@@ -19,6 +19,11 @@ extends Node
 ##   calls the model again. Urgent witnessed kinds: one turn per NPC per URGENT_GAP.
 ## - Contradictions (§10): when the primary holds claims from two players, a
 ##   focused two-claim check runs first and its verdict is pinned in its memory.
+## - Lines (owner's decision 2026-12-03): the brain is the scripted one unless a
+##   dev run asks for the model (--talk-brain=llama). It names a situation; this
+##   host picks the NPC's voice (TalkVoices) and the take (TalkLines.next_take:
+##   no back-to-back repeat) and sends the clip id with the text, so every peer
+##   shows and plays the same take.
 ## A child of the heist on every peer (its NpcActions child syncs barriers);
 ## everything else runs on the host only.
 
@@ -132,6 +137,8 @@ var _waiting_turn := {}  # the model turn in flight (for a filler)
 var _waiting_since := 0.0
 var _filler_sent := false
 var _voice_wait_from := -1.0
+var _last_take := {}  # "npc|situation" -> the take it said last (1-based)
+var _asked := {}  # "npc|peer" -> [[intent, time], ...]: what a player asked it lately
 
 
 func _ready() -> void:
@@ -159,6 +166,8 @@ func reset() -> void:
 	_urgent_last.clear()
 	_followups.clear()
 	_last_write.clear()
+	_last_take.clear()
+	_asked.clear()
 	root_requests.clear()
 	if actions != null:
 		actions.reset()
@@ -222,11 +231,11 @@ static func wait_for_voice(llama: bool, synthesizing: bool, waited: float) -> bo
 	return llama and synthesizing and waited < VOICE_WAIT
 
 
-## Host: the brain for `mode` ("auto", "scripted", "llama"). Auto runs the local
-## model when it's installed and there's a display (headless runs ask for it by name).
+## Host: the brain for `mode` ("scripted", the default, or "llama"). The local
+## model only runs when a dev run asks for it by name (--talk-brain=llama):
+## NPCs answer from the recorded line table (owner's decision 2026-12-03).
 func make_brain(mode: String):
-	var use_llama := mode == "llama" or (mode == "auto" and BrainLlama.available() and DisplayServer.get_name() != "headless")
-	if use_llama and BrainLlama.available():
+	if mode == "llama" and BrainLlama.available():
 		var b := BrainLlama.new()
 		b.name = "BrainLlama"
 		b.warm_system = system_prompt()
@@ -874,7 +883,8 @@ func build_turn(job: Dictionary) -> Dictionary:
 		"primary_role": role, "primary_id": npc_id(p), "allowed": allowed, "targets": targets, "bystanders": by_opts,
 		"peer": int(job.peer), "text": str(job.text), "delivery": delivery, "npcs": npcs, "claims": ",".join(claims), "fixed": fixed,
 		"by_fixed": by_fixed,
-		"contradiction": _holds_contradiction(m)}
+		"contradiction": _holds_contradiction(m),
+		"voice": voice_of(p), "suspicion": int(m.suspicion.get(int(job.peer), 0)), "asked": asked_counts(p, int(job.peer))}
 
 
 static func _bystander_schema(by_opts: Dictionary) -> Dictionary:
@@ -941,6 +951,9 @@ static func validate_turn(raw: String, req: Dictionary) -> Dictionary:
 		var s := int(p.get("suspicion", 0)) if (p.get("suspicion") is float or p.get("suspicion") is int) else 0
 		if ok:
 			out.primary = {"action": action, "target": target, "line": line, "suspicion": clampi(s, -1, 1), "valid": true}
+			for k: String in ["situation", "intent"]:
+				if p.get(k) is String:
+					out.primary[k] = p[k]  # the scripted brain's: the host picks the take
 		elif raw_len <= LINE_MAX and line != "":
 			# A good line with an action/target pair we can't do (#383 playtest: walk_to "player:1"):
 			# keep the words, just face the speaker. Godot never runs an unvalidated action.
@@ -967,13 +980,20 @@ func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void
 	var m := mind_for(p)
 	if peer != 0:
 		m.adjust_suspicion(peer, int(pr.suspicion))
-	pr.line = _fresh_line(p, pr, req, str(job.text))
+	var situation := str(pr.get("situation", ""))
+	if str(pr.get("intent", "")) != "" and peer != 0:
+		_note_asked(p, peer, str(pr.intent))
+	if situation == "":
+		pr.line = _fresh_line(p, pr, req, str(job.text))  # a model's own words
+	else:
+		TalkLog.out("exchange id=%s npc=%s asked=\"%s\" situation=%s" % [str(req.get("id", "?")), p.name,
+			str(job.text).replace("\"", "'"), situation])
 	var reflexed: bool = str(req.get("fixed", "")) != "" and str(req.fixed) == pr.action
 	var res := {"follow": null} if reflexed else actions.apply(p, pr.action, pr.target, peer)  # a reflex is done already
+	pr.line = _send(p, pr.line, pr.action, pr.target, situation)  # the take actually said
 	if pr.line != "":
 		# Its own words, in its own memory only (others overhearing a reply isn't evidence: #383 playtest).
 		_logged(p, m.remember(NpcMind.SEEN, "You said to %s: \"%s\"" % [name_of(peer), pr.line], peer, "self", now()))
-	_send(p, pr.line, pr.action, pr.target)
 	for b: Node3D in job.bystanders:
 		if not is_instance_valid(b):
 			continue
@@ -1018,13 +1038,13 @@ func _fresh_line(npc: Node3D, pr: Dictionary, req: Dictionary, asked: String) ->
 		if fixed != "":
 			candidates.append(SpokenOrders.reflex_line(fixed))  # the action's own words first
 		if LineQuality.knowledge_asked(asked):
-			var known: Array = NpcRoles.KNOWLEDGE_LINES.get(role, []).duplicate()
+			var known: Array = NpcRoles.knowledge_lines(role).duplicate()
 			var start := absi(int(req.get("id", 0))) % maxi(1, known.size())
 			candidates.append_array(known.slice(start) + known.slice(0, start))  # a different one each time
 		if scripted is Dictionary and scripted.get("primary") is Dictionary:
 			candidates.append(str(scripted.primary.get("line", "")))
 		candidates.append(SpokenOrders.reflex_line(str(req.get("fixed", ""))))
-		candidates.append(BrainScripted.DEFAULT_LINES.get(role, ""))
+		candidates.append(BrainScripted.default_line(role))
 		candidates.append_array(FILLERS.get(role, FILLERS["*"]))
 		out = LineQuality.pick_fresh(candidates, recent, role)
 	TalkLog.out("exchange id=%s npc=%s asked=\"%s\" said=\"%s\"%s" % [str(req.get("id", "?")), npc.name,
@@ -1032,19 +1052,62 @@ func _fresh_line(npc: Node3D, pr: Dictionary, req: Dictionary, asked: String) ->
 	return out
 
 
-## Host: broadcast `npc`'s line and action (SpokenOrders uses it too: same utt ids, log and hashes).
-func send(npc: Node3D, line: String, action: String, target: String) -> void:
-	_send(npc, line, action, target)
+## Host: broadcast `npc`'s line and action (SpokenOrders uses it too: same utt
+## ids, log and hashes). With a `situation`, the line is the NPC's own voice's
+## next take of it (TalkLines) and `line` only a fallback. Returns the line sent.
+func send(npc: Node3D, line: String, action: String, target: String, situation := "") -> String:
+	return _send(npc, line, action, target, situation)
 
 
-func _send(npc: Node3D, line: String, action: String, target: String) -> void:
+## The recorded voice of `npc` in this layout (TalkVoices).
+func voice_of(npc: Node) -> String:
+	return TalkVoices.for_node(npc, int(heist.get("layout_seed")) if heist != null and heist.get("layout_seed") != null else 0)
+
+
+## How often `peer` asked `npc` each intent within BrainScripted.REPEAT_WINDOW.
+func asked_counts(npc: Node, peer: int) -> Dictionary:
+	var out := {}
+	for e: Array in _asked.get("%s|%d" % [npc.name, peer], []):
+		if now() - float(e[1]) <= BrainScripted.REPEAT_WINDOW:
+			out[e[0]] = int(out.get(e[0], 0)) + 1
+	return out
+
+
+func _note_asked(npc: Node, peer: int, intent: String) -> void:
+	var key := "%s|%d" % [npc.name, peer]
+	var list: Array = _asked.get(key, []).filter(func(e: Array) -> bool: return now() - float(e[1]) <= BrainScripted.REPEAT_WINDOW)
+	list.append([intent, now()])
+	_asked[key] = list
+
+
+## The take `npc` says next for `situation` in `voice`: [resolved situation, take
+## (1-based), text], or [] when the voice has no line for it. Rotates per NPC.
+func pick_take(npc: Node, voice: String, situation: String) -> Array:
+	var resolved := TalkLines.resolve(voice, situation)
+	if resolved == "":
+		return []
+	var takes := TalkLines.takes(voice, resolved)
+	var key := "%s|%s" % [npc.name, resolved]
+	var n := TalkLines.next_take(takes.size(), int(_last_take.get(key, 0)), hash(str(npc.name)))
+	_last_take[key] = n
+	return [resolved, n, str(takes[n - 1])]
+
+
+func _send(npc: Node3D, line: String, action: String, target: String, situation := "") -> String:
 	_utt += 1
 	lines_sent += 1
-	var voice := TalkVoices.for_npc(NpcRoles.role_of(npc), str(npc.name), int(heist.get("layout_seed")) if heist != null and heist.get("layout_seed") != null else 0)
-	TalkLog.out("send utt=%d npc=%s action=%s target=%s voice=%s line_hash=%s" % [_utt, npc.name, action,
-		target if target != "" else "-", voice, TalkLog.line_hash(str(npc.name), action, target, line)])
+	var voice := voice_of(npc)
+	var clip := ""
+	if situation != "":
+		var t := pick_take(npc, voice, situation)
+		if not t.is_empty():
+			line = t[2]
+			clip = TalkLines.clip_id(voice, t[0], t[1])
+	TalkLog.out("send utt=%d npc=%s action=%s target=%s voice=%s clip=%s line_hash=%s" % [_utt, npc.name, action,
+		target if target != "" else "-", voice, clip if clip != "" else "-", TalkLog.line_hash(str(npc.name), action, target, line)])
 	if net != null:
-		net.send_line(_utt, npc.get_path(), voice, line, action, target)
+		net.send_line(_utt, npc.get_path(), voice, line, action, target, clip)
+	return line
 
 
 func _apply_verdict(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void:
