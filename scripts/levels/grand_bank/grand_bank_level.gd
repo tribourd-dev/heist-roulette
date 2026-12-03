@@ -399,6 +399,7 @@ func _batch_visuals() -> void:
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # indoors: under the roof's shadow
 	GBShadows.build(self)  # the sun's casters, merged into a few shadow-only meshes
 	_track_visibility()
+	Arch.drop_arrays(self)
 
 
 ## District visibility (stage 3): everything drawn in the level is tracked; what

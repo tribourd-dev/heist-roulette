@@ -234,7 +234,75 @@ class Buf:
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		m.surface_set_material(0, material)
+		m.set_meta(ARRAYS_META, arrays)  # the batcher reads these, not the GPU's copy (surface_arrays)
 		return m
+
+
+## A mesh built here keeps the arrays it was made from under this meta, so the
+## batcher (and GBSurfaces, GBShadows) needn't read them back from the GPU:
+## ArrayMesh.surface_get_arrays on a rendering peer copies the buffers back from
+## the renderer, which was half the Grand Bank's build time. drop_arrays() frees them.
+const ARRAYS_META := &"arrays"
+
+
+## Surface `s`'s arrays: the kept copy (ARRAYS_META) for surface 0 of a mesh
+## built here, else Mesh.surface_get_arrays.
+## A primitive (a BoxMesh, a CylinderMesh...) is read back once per shape and
+## kept (_PRIMITIVES); a plain box once at all, scaled to size.
+static func surface_arrays(mesh: Mesh, s: int) -> Array:
+	if s == 0 and mesh.has_meta(ARRAYS_META):
+		return (mesh.get_meta(ARRAYS_META) as Array).duplicate()  # shallow: the caller may set slots
+	if s == 0 and mesh is PrimitiveMesh and not (mesh as PrimitiveMesh).flip_faces and not (mesh as PrimitiveMesh).add_uv2:
+		return _primitive_arrays(mesh as PrimitiveMesh)
+	return mesh.surface_get_arrays(s)
+
+
+## Each primitive shape's arrays, by _primitive_key().
+static var _PRIMITIVES := {}
+const _PRIMITIVE_PROPS: Array[StringName] = [&"size", &"radius", &"top_radius", &"bottom_radius", &"height",
+	&"radial_segments", &"rings", &"subdivide_width", &"subdivide_height", &"subdivide_depth", &"is_hemisphere",
+	&"cap_top", &"cap_bottom", &"left_to_right", &"sections", &"section_length", &"section_rings",
+	&"section_segments", &"inner_radius", &"outer_radius", &"ring_segments", &"orientation", &"center_offset",
+	&"curve_step", &"text", &"font_size", &"depth", &"pixel_size"]
+
+
+static func _primitive_arrays(mesh: PrimitiveMesh) -> Array:
+	var box := mesh is BoxMesh and (mesh as BoxMesh).subdivide_width == 0 and (mesh as BoxMesh).subdivide_height == 0 			and (mesh as BoxMesh).subdivide_depth == 0
+	var key := "box" if box else _primitive_key(mesh)
+	if key == "" or mesh is TextMesh:
+		return mesh.surface_get_arrays(0)
+	if not _PRIMITIVES.has(key):
+		if box:
+			var unit := BoxMesh.new()
+			unit.size = Vector3.ONE
+			_PRIMITIVES[key] = unit.surface_get_arrays(0)
+		else:
+			_PRIMITIVES[key] = mesh.surface_get_arrays(0)
+	var arrays: Array = (_PRIMITIVES[key] as Array).duplicate()
+	if box:
+		# A plain box's corners are its size times the unit box's; its normals
+		# and triangles are the same (BoxMesh with no subdivisions).
+		var size := (mesh as BoxMesh).size
+		var unit_verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		arrays[Mesh.ARRAY_VERTEX] = Transform3D(Basis.from_scale(size), Vector3.ZERO) * unit_verts
+	return arrays
+
+
+static func _primitive_key(mesh: PrimitiveMesh) -> String:
+	var parts := [mesh.get_class()]
+	for p in _PRIMITIVE_PROPS:
+		var v = mesh.get(p)
+		if v != null:
+			parts.append(v)
+	return str(parts)
+
+
+## Forgets the kept arrays (ARRAYS_META) of `level`'s direct children's meshes
+## once nothing will merge them again.
+static func drop_arrays(level: Node) -> void:
+	for c in level.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).mesh.has_meta(ARRAYS_META):
+			(c as MeshInstance3D).mesh.remove_meta(ARRAYS_META)
 
 
 ## A fresh buffer for `level` (mirrored like it).
@@ -1338,7 +1406,7 @@ static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false, t
 			var g: Dictionary = groups[key]
 			for t in tags.split(",", false):
 				g.tags[t] = true
-			var arrays := mi.mesh.surface_get_arrays(s)
+			var arrays := surface_arrays(mi.mesh, s)
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var norms = arrays[Mesh.ARRAY_NORMAL]
 			var idx = arrays[Mesh.ARRAY_INDEX]
@@ -1376,6 +1444,7 @@ static func batch_static(level: Level, cell := BATCH_CELL, by_storey := false, t
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(0, g.mat)
+		mesh.set_meta(ARRAYS_META, arrays)
 		var out := MeshInstance3D.new()
 		out.name = "StaticBatch"
 		out.mesh = mesh

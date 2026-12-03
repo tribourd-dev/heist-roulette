@@ -87,7 +87,7 @@ static func build(level: Node3D) -> Dictionary:
 			if not groups.has(key):
 				groups[key] = {"cull": m.cull_mode, "v": PackedVector3Array(), "n": PackedVector3Array(), "i": PackedInt32Array()}
 			var g: Dictionary = groups[key]
-			var arrays := mi.mesh.surface_get_arrays(s)
+			var arrays := Arch.surface_arrays(mi.mesh, s)
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var norms = arrays[Mesh.ARRAY_NORMAL]
 			var idx = arrays[Mesh.ARRAY_INDEX]

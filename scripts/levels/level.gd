@@ -181,6 +181,7 @@ func _bake_navigation() -> void:
 ## Rendering peers: merge the static visual-only meshes (Arch.batch_static).
 func _batch_visuals() -> void:
 	Arch.batch_static(self)
+	Arch.drop_arrays(self)
 
 
 ## The shared street: ground under everything, the van, its back door (interact
