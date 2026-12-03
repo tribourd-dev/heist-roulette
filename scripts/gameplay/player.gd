@@ -936,9 +936,11 @@ func _physics_process(delta: float) -> void:
 			interact_progress = _td_progress
 	var dragging: bool = _heist != null and _heist.get_hostages() != null and _heist.get_hostages().dragging(id) != ""
 	var pushing: bool = _heist != null and _heist.pushing_truck(id)  # the hand truck (#259)
-	if controls_active and (holding or dragging or pushing) and Input.is_action_just_pressed("drop"):
+	var limp = _heist.get_limp_bodies() if _heist != null and _heist.has_method("get_limp_bodies") else null
+	var shouldering: bool = limp != null and limp.carried_by(id) != null  # a body over the shoulder (#410)
+	if controls_active and (holding or dragging or pushing or shouldering) and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
-	elif controls_active and holding and Input.is_action_just_pressed("throw"):
+	elif controls_active and (holding or shouldering) and Input.is_action_just_pressed("throw"):
 		_heist.request_throw.rpc_id(1)
 
 	# Casing: unmasked, hold the mask key to put it on (one-way).

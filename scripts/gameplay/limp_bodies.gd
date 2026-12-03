@@ -33,6 +33,9 @@ const PLAYER_R := 0.4
 const SHOVE_MIN := 0.5
 ## Faster than this (m/s) it's a teleport, not a walk.
 const SHOVE_MAX := 15.0
+## A position change after more than this long (s), or longer than SHOVE_STEP (m), isn't a walk.
+const SHOVE_GAP := 0.15
+const SHOVE_STEP := 1.0
 ## Going limp: the sack tips over at this spin (rad/s), the way it's pushed (or backwards).
 const TOPPLE_SPIN := 3.0
 ## A punch on a body: this fast along the swing, and this much up (m/s).
@@ -457,6 +460,8 @@ func _shoves(delta: float) -> void:
 			_last_player_pos[p] = [last[0], dt]  # no new position yet: keep timing
 			continue
 		_last_player_pos[p] = [p.global_position, 0.0]
+		if dt > SHOVE_GAP or moved.length() > SHOVE_STEP:
+			continue  # after a long still spell, or a jump: a teleport (a respawn, a dev placement), not a walk
 		shove_from(p, moved / dt)
 
 
