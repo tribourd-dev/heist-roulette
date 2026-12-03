@@ -1356,6 +1356,10 @@ msgstr ""
 msgid "Clone their keycard"
 msgstr ""
 
+#: scripts/ui/crew_photo_view.gd
+msgid "Close"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Clown"
 msgstr ""
@@ -1473,6 +1477,10 @@ msgstr ""
 #: scripts/autoload/network.gd
 #, c-format
 msgid "Crew %d"
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+msgid "Crew photo"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -4600,8 +4608,17 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+#: scripts/ui/crew_photo_view.gd
+msgid "Save photo (P)"
+msgstr ""
+
 #: scripts/ui/character_screen.gd
 msgid "Saved"
+msgstr ""
+
+#: scripts/ui/crew_photo_view.gd
+#, c-format
+msgid "Saved to %s"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_ways_in.gd
@@ -5291,6 +5308,34 @@ msgstr ""
 
 #: scripts/ui/character_screen.gd
 msgid "The Blinker"
+msgstr ""
+
+#: scripts/gameplay/crew_photo.gd
+msgid "The Crew and one (1) statue, moments before the bank noticed."
+msgstr ""
+
+#: scripts/gameplay/crew_photo.gd
+msgid "The Crew, moments before a very long ride."
+msgstr ""
+
+#: scripts/gameplay/crew_photo.gd
+msgid "The Crew, moments before anyone mentioned the sirens."
+msgstr ""
+
+#: scripts/gameplay/crew_photo.gd
+msgid "The Crew, moments before anyone showed up."
+msgstr ""
+
+#: scripts/gameplay/crew_photo.gd
+msgid "The Crew, moments before retiring. Again."
+msgstr ""
+
+#: scripts/gameplay/crew_photo.gd
+msgid "The Crew, moments before the champagne."
+msgstr ""
+
+#: scripts/gameplay/crew_photo.gd
+msgid "The Crew, moments before their mugshots."
 msgstr ""
 
 #: scripts/ui/character_screen.gd
