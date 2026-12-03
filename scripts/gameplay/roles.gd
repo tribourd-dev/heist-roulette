@@ -196,6 +196,11 @@ func _snapshot_end(outcome: Dictionary) -> Dictionary:
 	var photo := CrewPhoto.build_for(_level, outcome, reveal, reel)  # the crew photo (#424)
 	if not photo.is_empty():
 		reveal["photo"] = photo
+	var replay := get_tree().get_first_node_in_group("moment_replay")  # the slow-mo replay (#426)
+	if replay != null:
+		var clip: Dictionary = replay.build_for(outcome)
+		if not clip.is_empty():
+			reveal["replay"] = clip
 	var contexts := {}
 	var names := {}
 	if _level != null:
