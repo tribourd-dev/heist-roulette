@@ -1475,8 +1475,9 @@ static func _limp_guard(r: ScenarioRunner) -> void:
 	var rest := [b.rest_point()]
 	g.down_left = minf(g.down_left, 1.0)
 	var up := await r.wait_for(func() -> bool:
-		if is_instance_valid(b) and b.is_inside_tree():
-			rest[0] = b.rest_point()
+		var now := limp.body_for(g)  # not `b`: a lambda mustn't capture the body it outlives
+		if now != null:
+			rest[0] = now.rest_point()
 		return not g.is_limp(), 6.0)
 	r.check("he came round", true, up)
 	var woke: Vector3 = g.global_position
