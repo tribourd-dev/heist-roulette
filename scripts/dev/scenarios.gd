@@ -1456,10 +1456,20 @@ static func _limp_guard(r: ScenarioRunner) -> void:
 	r.note("walked into it: it moved %.2f m" % shoved)
 	r.check("walking into it shoved it (moved > 0.3 m)", true, shoved > 0.3)
 	await r.wait_for(func() -> bool: return b.at_rest(), 4.0)
-	# Punch it.
+	# Punch it, from the side with the most open floor beyond it (the shove may
+	# have left it by a counter).
 	var before := b.global_position
 	var me := r.player()
-	await place(r, Vector3(before.x, 0.1, before.z) + Vector3(0, 0, 1.1), false)
+	var best := Vector3.FORWARD
+	var best_room := -1.0
+	for d: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		var q := PhysicsRayQueryParameters3D.create(before, before + d * 4.0, 1)
+		var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
+		var room: float = 4.0 if hit.is_empty() else before.distance_to(hit.position)
+		if room > best_room:
+			best_room = room
+			best = d
+	await place(r, Vector3(before.x, 0.1, before.z) - best * 1.1, false)
 	await r.aim_at(b.global_position)
 	await r.wait(Punches.COOLDOWN)
 	await r.tap("fire")
