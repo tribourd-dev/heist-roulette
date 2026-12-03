@@ -162,3 +162,15 @@ func test_a_knocked_down_player_drops_what_they_carry() -> void:
 	assert_null(heist.carried_item(me.name.to_int()), "dropped the bag")
 	assert_not_null(heist.get_limp_bodies().body_for(me), "limp")
 	assert_false(heist.get_punches().is_knocked_out(me.name.to_int()), "not a crew knock-out")
+
+
+func test_a_knock_down_shows_stars_for_its_length_only() -> void:
+	_setup()
+	var g := _guard()
+	_kd().knock_down(g, Vector3(2, 1, 0), 0.5)
+	await wait_frames(30)
+	assert_eq(g.npc_body.get_pose(), "out", "the knocked-out pose, stars and all, while down")
+	await wait_seconds(4.0)
+	assert_false(g.is_limp())
+	await wait_frames(3)
+	assert_ne(g.npc_body.get_pose(), "out", "no stars once up")

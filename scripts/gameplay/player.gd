@@ -440,7 +440,7 @@ func body_state() -> Dictionary:
 		"holding": str(_heist.carried_tool(id)) if _heist != null and _heist.has_method("carried_tool") else "",
 		"dragged": _is_dragged(id),
 		"staggered": _punch_state("is_staggered", id),
-		"knocked_out": _punch_state("is_knocked_out", id),
+		"knocked_out": _punch_state("is_knocked_out", id) or _my_limp_body() != null,  # knocked flat too (#416)
 		"airborne": not is_on_floor(),
 		"escaped": _heist != null and "escaped_ids" in _heist and id in _heist.escaped_ids,
 		"punching": _punching_left > 0.0,

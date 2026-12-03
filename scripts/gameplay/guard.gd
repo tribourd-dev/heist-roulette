@@ -954,7 +954,7 @@ func _process(delta: float) -> void:
 	var flopping := down and _flop_t < Bonk.FLOP_TIME
 	var roll := Bonk.flop_roll(_flop_t) if down else 0.0
 	if npc_body != null:
-		npc_body.set_pose(pose_for(tied, surrendered, is_down() and not flopping, chatting))
+		npc_body.set_pose(pose_for(tied, surrendered, (is_down() or is_limp()) and not flopping, chatting))  # limp: knocked down too (#416)
 	# Lying on the floor while out: the body flat, the cap at its head end.
 	if _visuals.size() == 2:
 		var lying := is_out() and not surrendered and not flopping

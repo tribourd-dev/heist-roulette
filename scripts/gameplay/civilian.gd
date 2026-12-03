@@ -1138,8 +1138,8 @@ func _process(delta: float) -> void:
 		npc_body.rotation.z = Bonk.flop_roll(_flop_t) if down else 0.0
 		if flopping:
 			npc_body.set_pose("shocked")
-		elif tumbled:
-			npc_body.set_pose("out")
+		elif tumbled or is_limp():
+			npc_body.set_pose("out")  # flat, seeing stars (a tumble, a knock-down: #416)
 		else:
 			npc_body.set_pose("cower" if floored and cstate == CState.OUT else pose_for(cstate, surrendered, activity, sneaking_call))
 	_body.rotation.z = Bonk.flop_roll(_flop_t) if down else 0.0
