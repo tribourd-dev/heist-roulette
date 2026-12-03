@@ -35,6 +35,7 @@ const DEFS := {
 	"lineup": {"timeout": 90.0, "about": "Bank, the host plus two stand-in bots, one bot forced to be the saboteur (the Lineup): the heist ends, the Lineup opens before the reveal, the host clicks the saboteur's name, the vote ends (the bots don't vote: time runs out), and the reveal shows the ballot and the verdict and the payout the right-guess line"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
+	"limp_guard": {"timeout": 120.0, "about": "Bank, guards on hold but the hall guard (#409): punch him out (LMB): a limp body lies where he fell; walk into it (it's shoved), punch it (it flies), then he comes round and gets up where the body lay, and moves again"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
 	"random_input": {"timeout": 60.0, "about": "Seeded random inputs for 40 s in the bank heist: no errors, no falling out, no stuck state"},  # i18n-ignore
@@ -155,6 +156,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _skill_beats(r)
 		"punch":
 			await _punch(r)
+		"limp_guard":
+			await _limp_guard(r)
 		"tutorial_then_heist":
 			await _tutorial_then_heist(r)
 
@@ -1408,6 +1411,93 @@ static func _punch(r: ScenarioRunner) -> void:
 	await r.wait(0.6)
 	await r.shot("punch_stars")
 	r.check("both knock-outs reported as punches", true, events.count("ko") >= 2)
+
+
+## Knocked-out bodies go limp (#409), with real input: LMB on the hall guard,
+## W into his body, LMB on the body. Setup shortcuts: the other guards and the
+## customers are on hold, and his knock-out is cut short at the end (the real
+## one lasts Takedowns.OUT_TIME).
+static func _limp_guard(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var limp: LimpBodies = h.get_limp_bodies()
+	var g: Node3D = h.level.find_child("GuardHall", true, false)
+	if not r.check("the hall guard is here", true, g != null and limp != null):
+		return
+	for o: Node3D in h.get_guards():
+		o.set_physics_process(false)
+	for c: Node3D in h.get_civilians():
+		c.global_position = Vector3(14, 0, -18)
+	# Punch him out: he stands still for the swing.
+	g.global_position = Vector3(-3, 0, -5)
+	g.rotation = Vector3.ZERO
+	await place(r, Vector3(-3, 0.1, -3.9), false)
+	await r.aim_at(g.global_position + Vector3(0, 1.3, 0))
+	await r.tap("fire")
+	var out := await r.wait_for(func() -> bool: return limp.body_for(g) != null, 2.0)
+	if not r.check("a limp body stands in for him", true, out):
+		return
+	g.set_physics_process(true)  # his own clock runs (he's parked while limp)
+	var b := limp.body_for(g)
+	await r.wait_for(func() -> bool: return b.at_rest(), 4.0)
+	await r.wait(0.3)
+	await r.shot("limp_guard_down")
+	# Walk into it (W), straight through it.
+	var from := b.global_position
+	var flat_from := Vector3(from.x, 0.1, from.z)
+	await place(r, flat_from + Vector3(-1.6, 0, 0), false)
+	await r.walk_to(flat_from + Vector3(1.8, 0, 0), [], 0.4, 4.0)
+	await r.wait(0.5)
+	var shoved := Vector2(b.global_position.x - from.x, b.global_position.z - from.z).length()
+	r.note("walked into it: it moved %.2f m" % shoved)
+	r.check("walking into it shoved it (moved > 0.3 m)", true, shoved > 0.3)
+	await r.wait_for(func() -> bool: return b.at_rest(), 4.0)
+	# Punch it, from the side with the most open floor beyond it (the shove may
+	# have left it by a counter).
+	var before := b.global_position
+	var me := r.player()
+	var best := Vector3.FORWARD
+	var best_room := -1.0
+	for d: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		var q := PhysicsRayQueryParameters3D.create(before, before + d * 4.0, 1)
+		var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
+		var room: float = 4.0 if hit.is_empty() else before.distance_to(hit.position)
+		if room > best_room:
+			best_room = room
+			best = d
+	await place(r, Vector3(before.x, 0.1, before.z) - best * 1.1, false)
+	await r.aim_at(b.global_position)
+	await r.wait(Punches.COOLDOWN)
+	await r.tap("fire")
+	await r.wait_for(func() -> bool: return b.global_position.distance_to(before) > 1.0, 2.0)
+	await r.wait_for(func() -> bool: return b.at_rest(), 5.0)
+	var sent := b.global_position.distance_to(before)
+	r.note("punched: it went %.2f m" % sent)
+	r.check("the punch sent it (moved > 1 m)", true, sent > 1.0)
+	r.check("still out cold, no more than before", true, g.is_down())
+	await r.shot("limp_guard_punched")
+	me.global_position = Vector3(0, 0.1, 4)  # out of his way
+	# He comes round (shortcut: the knock-out cut to 1 s).
+	var rest := [b.rest_point()]
+	g.down_left = minf(g.down_left, 1.0)
+	var up := await r.wait_for(func() -> bool:
+		var now := limp.body_for(g)  # not `b`: a lambda mustn't capture the body it outlives
+		if now != null:
+			rest[0] = now.rest_point()
+		return not g.is_limp(), 6.0)
+	r.check("he came round", true, up)
+	var woke: Vector3 = g.global_position
+	var off := Vector2(woke.x - rest[0].x, woke.z - rest[0].z).length()
+	r.note("woke %.2f m from where the body lay" % off)
+	r.check("he got up where it lay (within 1.5 m of the body's last rest point)", true, off <= 1.5)
+	var moves := await r.wait_for(func() -> bool: return g.global_position.distance_to(woke) > 0.5, 5.0)
+	r.check("he walks again within 5 s", true, moves)
+	for o: Node3D in h.get_guards():
+		o.set_physics_process(true)
 
 
 ## A lemon tool each run (#336), with real input: E holds, LMB, missed pins.

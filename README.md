@@ -125,6 +125,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--dev-ping-after=SECONDS` | Once in a heist, ping the floor a few metres ahead after that long (headless ping check in `tools/session_check.sh`, #275) |
 | `--challenge=ID` | This week's challenges include ID (`Challenges.LIST`), e.g. `--dev-heist-run --challenge=ghost_run` prints `[challenges] completed ghost_run` (#277) |
 | `--dev-punch-after=SECONDS` | Once in a heist, mask up and punch the nearest player twice (headless punch check in `tools/session_check.sh` F, #332) |
+| `--dev-limp=N` | (host) Once the heist runs, knock out N NPCs (guards first, then civilians) so their limp bodies can be watched and measured (#409); with `--log`, every peer prints each body's place once a second (`[limp] …`) |
 | `--dev-beats-host` | (host) For the `skill_beats` scenario played by a joined client (#279): once the heist runs, guards stand still and every free civilian is held by a stand-in (`tools/session_check.sh` E) |
 | `--dev-restraint-run` | (host) Once 2 clients join, grab → tie → untie → struggle on them and print each step |
 | `--dev-stealth-run` | (host) Scripted stealth run on the bank: laptop → panel, silent takedown of a guard, tie and drag him, bolt cutters → pay phone, lockpicks → a cash drawer → van (implies `--start-heist`). Ends `done: … alarm=false`, then a restart for the weapons: hold-up, taser, warning shot, taser on a chasing guard |
