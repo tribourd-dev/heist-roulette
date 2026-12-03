@@ -227,6 +227,14 @@ const EVENTS := {
 	"piano_played": {"sound": "surprise_sting", "at": "by"},
 	"stacks_cranked": {"sound": "rollup_rattle", "at": "by"},
 	"laundry_hid": {"sound": "bag_pickup", "at": "by"},
+	# Stage 6 (#356): the deposit appointment, the renovation's stud wall and the
+	# Head Office's nights. Placeholders from the existing set.
+	"grille_appointment": {"sound": "door_unlock", "at": "by"},
+	"wall_kicked": {"sound": "door_break", "at": "by"},
+	"night_roller_up": {"sound": "rollup_rattle", "at": ""},
+	"night_audit_open": {"sound": "keycard_beep", "at": ""},
+	"night_audit_shut": {"sound": "", "at": ""},
+	"night_mail_emptied": {"sound": "truck_doors", "at": ""},
 }
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
 const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0}
