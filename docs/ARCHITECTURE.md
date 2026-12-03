@@ -85,6 +85,13 @@ graph LR
 - **A resource-driven config rewrite.** Tuning lives in `const`s at the top of each script with tests that pin them. Moving them to `.tres` adds indirection without a designer who needs it yet.
 - **Object pooling.** No profile shows allocation cost (`docs/PERFORMANCE.md`).
 
+## Physical bodies (2026-12-03, #409-#412)
+
+- **The first RigidBody3D in the project:** `PhysBody` (`phys_body.gd`), the base for everything physical. Only the host simulates it with Jolt. It syncs one transform (`net_position`, `net_quat`) plus `carried_by` and `asleep`. Clients keep it frozen and kinematic, placed through NetInterp and a slerp. It's on layer 64 with mask world, props and bodies, so players and NPCs walk through it and sight rays ignore it. It freezes after 2 s at rest and goes back where it last lay if it falls below y −12.5.
+- **`LimpBody`** is the sack of anyone knocked out. **`LimpBodies`** (under Heist) spawns and frees bodies on every peer by RPC (the police's pattern: per-peer sync visibility, late joiners replayed, Play again cleans up).
+- **The character stays in charge of its own rules.** The host keeps an NPC at the floor under its body. A player's own machine keeps them there, so movement networking is unchanged. Tying, dragging, finding bodies and the van all read the character's position.
+- **Part 2** (loose objects) builds `ItemBody` on `PhysBody`.
+
 ## Known structural debt
 
 - `heist.gd` (1,439 lines) is the hub for rules, boards, the rack and level wiring. New features go in modules, but the core is still large.

@@ -2,6 +2,17 @@
 
 > What has actually been observed in the running game, and by whom. Automated runs prove function, not fun. **No human playtest with real players has been recorded yet.**
 
+## Knocked-out bodies (#409-#412): pending: human
+
+For humans to tick; an agent never ticks these.
+
+- [ ] Does a flung body read as funny, not grim?
+- [ ] Is carrying a body (T, then walking at carry speed) too slow?
+- [ ] Is being carried while knocked out (up to 10 s) fun or frustrating for the carried player?
+- [ ] Does the wriggle (mash Jump) land, and is 8 taps right?
+- [ ] Is T to pick up a body discoverable next to E to tie them?
+- [ ] Windowed: do the limbs flop believably with the toon kit, without popping on clients?
+
 ## The Head Office, full runs (Grand Bank stage 6, #356): pending: human
 
 The spec's stage 6 accept asks for two human playtests with 3–4 players: the median successful run 12–18 minutes, and at least one reel moment from a set piece in each. Claude can't run them. A timed checklist for the owner and two or three friends, two runs, about 50 minutes in all.
