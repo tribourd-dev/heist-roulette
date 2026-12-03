@@ -11,7 +11,7 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 | Assets | `tools/check_assets.sh` | Folder layout, names, Git LFS under `assets/` |
 | Lint | `tools/lint.sh` | gdtoolkit 4.5.0: parse errors, naming, suspicious code |
 | Localisation | `python3 tools/i18n/extract.py --check` | Player-facing text is translatable, and `locale/` is current |
-| Unit tests | `tools/test.sh` | GUT, `tests/unit/` (146 files, about 700 tests), headless |
+| Unit tests | `tools/test.sh` | GUT, `tests/unit/` (201 files, 2,463 tests), headless, in parallel shards (below) |
 | Smoke | `tools/smoke_test.sh` | A headless host and a bot client connect and sync (logs in `.smoke/`) |
 | Session | `tools/session_check.sh` | A mid-heist joiner spectates; a client dropping doesn't break the host; after Play again on a new layout, a client's guards keep moving; a client's ping reaches everyone; a client plays the skill beats (`skill_beats`) against a `--dev-beats-host` host under 150 ms lag; the host punches a client under 150 ms lag (stagger, knock-out, up again, all seen on the client; F) |
 | Playtest (quick) | `tools/playtest.sh new_game movement pause_settings` | The menu, movement speeds and the pause menu through real input |
@@ -19,6 +19,17 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 Voice (not in `check.sh`): `tools/voice_check.sh` runs host, player and a mid-heist spectator over ENet with `--voice-test` (a test tone instead of the microphone) and checks who hears whom, 3D playback and the latency log. It can't judge Steam Voice itself: real latency and clarity need two machines on Steam (protocol below).
 
 Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`.
+
+### Unit-test shards (#437)
+
+`tools/test.sh` imports once, then splits the test files into `TEST_JOBS` shards (default half the cores, at most 6; CI sets 4) and runs each in its own headless Godot:
+
+- **Balanced by measured time**: `tests/test_timings.tsv` lists each file's seconds (a GUT pre-run hook, `tests/timing_hook.gd`, records them). A file not in the table is estimated from its size. Each file goes, longest first, to the least-loaded shard. Refresh the table after big test changes: `TEST_TIMINGS_UPDATE=1 tools/test.sh` (times from a parallel run are a little inflated, which is fine for balancing).
+- **Isolated**: each shard has its own `HR_TEST_PORT` (`check_port` +4..+9: clear of the smoke test's +0, the session check's +1..+3 and the playtests' +10 up, and of other worktrees) and its own user data dir (`APPDATA` on Windows, `XDG_DATA_HOME` on Linux), so `user://` saves can't collide. A file always runs whole in one shard, so `before_all` and file-level state work as before.
+- **Checked**: it fails if any shard fails, a script doesn't parse (`Parse Error`, `Ignoring script`, `Nothing was run`), a shard runs no tests, or the total run isn't the number of top-level `func test_` in `tests/unit/` (a file silently dropped). Failing shards' logs are printed; every shard's log, the plan and the per-file times are in `.smoke/unit/`.
+- `TEST_JOBS=1` is the old single process (port `check_port` +2, the normal user dir, output streamed).
+
+A test that passes alone but fails sharded is an isolation bug (shared files, ports, a global): fix it, don't skip it.
 
 ## Input-driven scenarios (Phase 3): the real game through real controls
 

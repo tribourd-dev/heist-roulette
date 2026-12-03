@@ -315,6 +315,11 @@ func test_the_operator_is_the_cameras_brain() -> void:
 	assert_false(lvl.cameras_watched(), "nobody at the monitors")
 	var cam = lvl.cameras[0]  # the teller line's, from (-11.5, 3, -1) at (0, 0, -18)
 	me.global_position = Vector3(-7.1, 0, -7.5)  # 8 m along its look
+	# Wake the camera for where I stand now: the last districts pass may have run
+	# with me outside (before_each), leaving it dormant. That depended on whether
+	# GUT let a frame pass between tests, so this flaked under load (#437).
+	lvl.districts.step_host([me])
+	assert_false(cam.dormant, "I'm in its district: it's awake")
 	cam._t = 0.0
 	cam.suspicion = 1.0
 	cam.warning = 0.99

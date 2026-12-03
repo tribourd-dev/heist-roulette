@@ -76,9 +76,15 @@ func test_the_van_is_parked_at_the_old_door() -> void:
 func test_the_navmesh_keeps_off_the_cabinet() -> void:
 	var h := _build("bank", 0)
 	var map: RID = h.level.get_world_3d().navigation_map
-	for i in 180:  # until the map has synced the baked region (as test_bank.gd)
+	# Until the map has synced this region (as test_bank.gd). Two iterations past
+	# the build, not just "any" (> 0 was true from the first frame): an iteration
+	# already running when the level was built can still hold the regions of the
+	# levels earlier tests built and freed. This test flaked on CI with a walkable
+	# point right by the cabinet (#437).
+	var it0 := NavigationServer3D.map_get_iteration_id(map)
+	for i in 180:
 		await get_tree().physics_frame
-		if NavigationServer3D.map_get_iteration_id(map) > 0 \
+		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1 \
 				and NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, 3)).distance_to(Vector3(0, 0, 3)) < 1.0:
 			break
 	var r: Rect2 = HeistScript.rack_rect()
