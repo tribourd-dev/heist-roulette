@@ -440,7 +440,7 @@ func body_state() -> Dictionary:
 		"holding": str(_heist.carried_tool(id)) if _heist != null and _heist.has_method("carried_tool") else "",
 		"dragged": _is_dragged(id),
 		"staggered": _punch_state("is_staggered", id),
-		"knocked_out": _punch_state("is_knocked_out", id),
+		"knocked_out": _punch_state("is_knocked_out", id) or _my_limp_body() != null,  # knocked flat too (#416)
 		"airborne": not is_on_floor(),
 		"escaped": _heist != null and "escaped_ids" in _heist and id in _heist.escaped_ids,
 		"punching": _punching_left > 0.0,
@@ -809,7 +809,7 @@ func _physics_process(delta: float) -> void:
 	var held := _is_held(id)
 	var tied := _is_tied(id)
 	var nabbed: bool = _heist != null and _heist.has_method("is_nabbed") and _heist.is_nabbed(id)  # a guard's grip
-	var knocked := _punch_state("is_knocked_out", id)  # punched (#332): flat for a moment
+	var knocked := _punch_state("is_knocked_out", id) or _my_limp_body() != null  # punched (#332), or knocked flat (#416)
 	var staggered := _punch_state("is_staggered", id)  # punched (#332): wobbling, no actions
 	var free := not (caught or held or tied or nabbed or knocked)
 	# Loot slows you and blocks sprint/jump; drop (G) and throw (Q) work on anything you hold.

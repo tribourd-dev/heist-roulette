@@ -140,6 +140,8 @@ var dev_punch_after := 0.0
 var dev_limp := 0
 ## --dev-carry (#411): with --dev-punch-after, the host then picks the knocked-out player up, walks 4 m and throws them.
 var dev_carry := false
+## --dev-knock-after=SECONDS (#416): (host) once in a heist with another player, wait, then knock every other player down as if hit by a thrown chair.
+var dev_knock_after := 0.0
 ## --dev-loose=N (#413): (host) once the heist runs, throw N loot bags about: loose things to watch and measure.
 var dev_loose := 0
 ## --dev-beats-host (#279): guards still, civilians held, for `skill_beats` played by a client.
@@ -331,7 +333,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "knock_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -479,6 +481,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.ping_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg.begins_with("--dev-punch-after="):
 			result.punch_after = maxf(0.0, arg.get_slice("=", 1).to_float())
+		elif arg.begins_with("--dev-knock-after="):
+			result.knock_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--dev-carry":
 			result.carry = true
 		elif arg.begins_with("--dev-limp="):
@@ -565,6 +569,7 @@ func apply_dev_args() -> void:
 	dev_punch_after = args.punch_after
 	dev_limp = args.limp
 	dev_carry = args.carry
+	dev_knock_after = args.knock_after
 	dev_loose = args.loose
 	dev_beats_host = args.beats_host
 	dev_talk_brain = args.talk_brain

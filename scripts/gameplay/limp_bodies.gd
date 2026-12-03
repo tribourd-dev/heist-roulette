@@ -189,6 +189,7 @@ func wake(character: Node3D, snap := true) -> Vector3:
 		return character.global_position if character != null and is_instance_valid(character) else Vector3.ZERO
 	var rest := b.rest_point()
 	var point := wake_point(heist.level if heist != null else null, rest) if snap else rest
+	var then: Callable = _info.get(character, {}).get("then", Callable())
 	_info.erase(character)
 	_despawn.rpc(str(b.name))
 	var peer := player_id(character)
@@ -202,7 +203,21 @@ func wake(character: Node3D, snap := true) -> Vector3:
 	else:
 		character.global_position = point
 	print("[limp] %s woke at (%.1f, %.1f)" % [character.name, point.x, point.z])
+	if then.is_valid():
+		then.call(point)
 	return point
+
+
+## Host: is `character` limp on a timer of its own (a tumble, a knock-down), not out cold?
+func timed(character: Node3D) -> bool:
+	return float(_info.get(character, {}).get("seconds", -1.0)) >= 0.0
+
+
+## Host: once `character` (limp now) is up again, call `then(point)` (a
+## knock-down's get-up, #416). Replaces any earlier one; dropped on Play again.
+func when_up(character: Node3D, then: Callable) -> void:
+	if _info.has(character):
+		_info[character].then = then
 
 
 ## The peer id of `c` if it's a player (a crewmate, a tutorial bot), else 0.
@@ -393,7 +408,12 @@ func _step_carry(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void
 		b.thrown_by = 0
 		return
 	if heist.has_method("thrown_hit") and heist.thrown_hit(b, last, b.global_position):
+		var by := b.thrown_by
 		b.thrown_by = 0  # one bonk per throw; it stops on them and drops
+		var bonk = heist.get("_bonk")
+		var kd = heist.get_knock_downs() if heist.has_method("get_knock_downs") else null
+		if kd != null and bonk != null and bonk.get("last_victim") != null:
+			kd.object_hit(bonk.last_victim, b.linear_velocity.length(), KnockDownWatch.BODY_MASS, by, last)  # (#416)
 		b.linear_velocity = Vector3(0, minf(b.linear_velocity.y, 0.0), 0)
 
 

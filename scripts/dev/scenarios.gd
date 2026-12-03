@@ -37,6 +37,7 @@ const DEFS := {
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"limp_guard": {"timeout": 120.0, "about": "Bank, guards on hold but the hall guard (#409): punch him out (LMB): a limp body lies where he fell; walk into it (it's shoved), punch it (it flies), then he comes round and gets up where the body lay, and moves again"},  # i18n-ignore
+	"knock_downs": {"timeout": 150.0, "about": "Bank (#416): pick up a cafe chair (hold E) and throw it (Q) at the hall guard's back: he's knocked flat (limp, not out), gets up within 3.5 s and goes to look where it came from, and the clatter is loud; then punch a customer out, carry her (T) and throw her at a second customer: she goes down and gets up"},  # i18n-ignore
 	"limp_throw": {"timeout": 120.0, "about": "Bank, guards on hold but the hall guard (#410): punch a customer out, hold T on her body (over the shoulder: hands full), walk 3 m, Q at the hall guard 3 m off: she flies, he's bonked (dizzy) but not out, and she gets up where she landed"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"loose_things": {"timeout": 120.0, "about": "Bank, guards on hold (#413-#415): throw the drill down the hall (Q): it flies, tumbles and lies where it came to rest; pick it up there (hold E); throw a vault bag up the grand stair: it comes to rest somewhere reachable"},  # i18n-ignore
@@ -173,6 +174,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _limp_guard(r)
 		"limp_throw":
 			await _limp_throw(r)
+		"knock_downs":
+			await _knock_downs(r)
 		"tutorial_then_heist":
 			await _tutorial_then_heist(r)
 
@@ -1591,6 +1594,100 @@ static func _limp_guard(r: ScenarioRunner) -> void:
 	r.check("he got up where it lay (within 1.5 m of the body's last rest point)", true, off <= 1.5)
 	var moves := await r.wait_for(func() -> bool: return g.global_position.distance_to(woke) > 0.5, 5.0)
 	r.check("he walks again within 5 s", true, moves)
+	for o: Node3D in h.get_guards():
+		o.set_physics_process(true)
+
+
+## Knock-downs (#416), with real input: E, Q, LMB, T. Setup shortcuts: the
+## other guards on hold and out of the way, people placed in an open lane.
+static func _knock_downs(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	var limp: LimpBodies = h.get_limp_bodies()
+	var g: Node3D = h.level.find_child("GuardHall", true, false)
+	var chair: Node3D = h.level.find_child("CafeChair0", true, false)
+	if not r.check("the hall guard and a cafe chair are here", true, g != null and chair != null):
+		return
+	for o: Node3D in h.get_guards():
+		if o != g:
+			o.set_physics_process(false)
+			o.global_position = Vector3(14, 0, -20)
+	for c: Node3D in h.get_civilians():
+		c.global_position = Vector3(14, 0, -18)
+	var noises: Array = []
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	# The chair, picked up for real.
+	await place(r, Vector3(chair.global_position.x, 0.1, chair.global_position.z + 1.0), false)
+	await r.aim_at(chair.global_position + Vector3(0, 0.3, 0))
+	var held := await r.hold("interact", func() -> bool: return h.carried_item(id) == chair, 3.0)
+	if not r.check("picked up a cafe chair (hold E)", true, held):
+		return
+	# The guard, back turned, in an open lane of the cafe; thrown at from 3 m behind.
+	g.set_physics_process(false)
+	g.global_position = Vector3(-22.5, 0.0, -6.0)
+	g.rotation = Vector3.ZERO  # facing -z, away from us
+	await place(r, Vector3(-22.5, 0.1, -3.0), false)
+	g.set_physics_process(true)
+	await r.aim_at(g.global_position + Vector3(0, 1.1, 0))
+	var thrown_from := me.global_position
+	noises.clear()
+	await r.tap("throw")
+	var down := await r.wait_for(func() -> bool: return g.is_limp(), 2.0)
+	r.check("he went down (limp)", true, down)
+	r.check("he isn't knocked out (down_left 0)", true, g.down_left == 0.0)
+	r.check("the clatter was loud (a knock-down's noise)", true, KnockDowns.NOISE in noises)
+	await r.shot("knocked_down")
+	var t0 := r._now()
+	var up := await r.wait_for(func() -> bool: return not g.is_limp(), 6.0)
+	r.note("down for %.1f s" % (r._now() - t0))
+	r.check("he got up within 3.5 s", true, up and r._now() - t0 <= 3.5)
+	var looked := await r.wait_for(func() -> bool: return g.curious or g.is_investigating() or g.alerted, 1.0)
+	r.check("he went to look where the chair came from", true, looked and (g.curious or g.is_investigating()))
+	r.note("he looks towards %s (thrown from %s)" % [g.get("_investigate_point"), thrown_from])
+	g.set_physics_process(false)
+	g.global_position = Vector3(14, 0, -20)
+	# A customer, punched out, carried and thrown at a second customer.
+	var civs: Array = h.get_civilians().filter(func(c: Civilian) -> bool: return not c.staff and not c.inert)
+	if not r.check("two customers", true, civs.size() >= 2):
+		return
+	var a: Civilian = civs[0]
+	var b2: Civilian = civs[1]
+	for c: Civilian in [a, b2]:
+		c.cstate = Civilian.CState.IDLE  # shortcut: calm again after the clatter
+		c.witness = 0.0
+	a.set_physics_process(false)  # she stands still for the swing
+	b2.set_physics_process(false)
+	a.global_position = Vector3(-22.5, 0, -5.0)
+	await place(r, Vector3(-22.5, 0.1, -3.9), false)
+	await r.aim_at(a.global_position + Vector3(0, 1.3, 0))
+	await r.wait(Punches.COOLDOWN)
+	await r.tap("fire")
+	if not r.check("she's out cold, limp", true, await r.wait_for(func() -> bool: return limp.body_for(a) != null, 2.0)):
+		return
+	a.set_physics_process(true)  # her own clock runs (she's parked while limp)
+	var body := limp.body_for(a)
+	await r.wait_for(func() -> bool: return body.at_rest(), 4.0)
+	await place(r, Vector3(body.global_position.x, 0.1, body.global_position.z + 1.0), false)
+	await r.aim_at(body.global_position)
+	var carried := await r.hold("take", func() -> bool: return limp.carried_by(id) == body, 3.0)
+	if not r.check("carried her (hold T)", true, carried):
+		return
+	b2.global_position = me.global_position + Vector3(0, -0.1, -2.6)
+	await r.wait(0.2)
+	await r.aim_at(b2.global_position + Vector3(0, 1.0, 0))
+	b2.set_physics_process(true)
+	await r.tap("throw")
+	var b2_down := await r.wait_for(func() -> bool: return b2.is_limp(), 2.0)
+	r.check("the second customer went down", true, b2_down)
+	r.check("knocked down, not just tumbling", true, h.get_knock_downs().is_down(b2))
+	var b2_up := await r.wait_for(func() -> bool: return not b2.is_limp(), 7.0)
+	r.check("and got up", true, b2_up)
 	for o: Node3D in h.get_guards():
 		o.set_physics_process(true)
 

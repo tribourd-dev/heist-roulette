@@ -19,6 +19,9 @@
 #   D2. Limp players (#411): the host knocks a client out, picks them up, walks
 #      4 m and throws them (--dev-carry): both machines log the body in the same
 #      place at rest, the client wakes where it landed, no MoveGuard violation.
+#   D4. Knock-downs (#416): the host knocks a client flat as a thrown chair would
+#      (--dev-knock-after): both machines log the body in the same place, the
+#      client gets up where it lay, not knocked out, no MoveGuard violation.
 #   G. The ride (#400) under 150 ms lag: a client joins the moving van, the
 #      host picks the job and calls the driver; the client rides in the cargo,
 #      feels the brake, arrives in the cargo at the target, and Play again puts
@@ -243,6 +246,35 @@ else
 	fail "D2: MoveGuard flagged the limp client"
 fi
 no_errors "$out/d2_host.log" "$out/d2_client.log" && pass "D2: no script errors" || fail "D2: script errors"
+
+# --- D4. A client knocked down by a hard hit (#416) ----------------------------------------
+port=$((port + 1))
+run "$out/d4_host.log" --host "${LVL[@]}" --start-heist-in=3 --saboteur=none --dev-knock-after=2 --log --quit-after=16 &
+host_pid=$!
+sleep 1.5
+run "$out/d4_client.log" --join --start-at=-0.65,11.1 --log --quit-after=14
+wait "$host_pid"
+pc="$(client_id "$out/d4_client.log")"
+hr="$(last_rest "$out/d4_host.log" "$pc")"; cr="$(last_rest "$out/d4_client.log" "$pc")"
+if [[ -n "$pc" ]] && grep -q "\[knock\] dev: knocked $pc down: true" "$out/d4_host.log" && [[ -n "$hr" && -n "$cr" ]] \
+		&& awk -v a="$hr" -v b="$cr" 'BEGIN { split(a, p, ", "); split(b, q, ", "); d = sqrt((p[1]-q[1])^2 + (p[3]-q[3])^2); exit !(d <= 0.5) }'; then
+	pass "D4: the client was knocked down; host and client have its body in the same place ($hr / $cr)"
+else
+	fail "D4: no matching body for knocked-down client ${pc:-?} (host: ${hr:-none}, client: ${cr:-none})"
+fi
+woke="$(grep -oE "\[limp\] $pc woke at \(-?[0-9.]+, -?[0-9.]+\)" "$out/d4_client.log" | tail -n 1 | grep -oE '\(.*\)' | tr -d '()')"
+if [[ -n "$woke" && -n "$cr" ]] && awk -v a="$cr" -v b="$woke" 'BEGIN { split(a, p, ", "); split(b, q, ", "); d = sqrt((p[1]-q[1])^2 + (p[3]-q[2])^2); exit !(d <= 1.5) }' \
+		&& ! grep -q "punched player:$pc" "$out/d4_host.log"; then
+	pass "D4: the client got up where it lay ($woke), knocked down, not out"
+else
+	fail "D4: the client didn't get up within 1.5 m of its body, or was knocked out (${woke:-never})"
+fi
+if [[ -n "$pc" ]] && ! grep -q "\[move-guard\] peer $pc moved" "$out/d4_host.log"; then
+	pass "D4: no MoveGuard violation for the knocked-down client"
+else
+	fail "D4: MoveGuard flagged the knocked-down client"
+fi
+no_errors "$out/d4_host.log" "$out/d4_client.log" && pass "D4: no script errors" || fail "D4: script errors"
 
 # --- G. The ride to the job, host and client, under lag (#400) ----------------------------
 port=$((port + 1))

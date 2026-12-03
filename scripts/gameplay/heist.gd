@@ -191,6 +191,7 @@ var _takedowns: Takedowns
 var _guard_catch: GuardCatch  # guards grab, then cuff
 var _punches: Punches  # punching (#332)
 var _limp_bodies: LimpBodies  # knocked-out bodies go limp (#409)
+var _knock_downs: KnockDownWatch  # hard hits knock people flat for a moment (#416)
 var _slip_trip: SlipTrip  # slip and trip (#337)
 var _lemons: LemonTools  # a lemon tool each run (#336)
 var _shouts: ShoutNoise  # shouting draws guards (#340)
@@ -733,6 +734,11 @@ func get_punches() -> Punches:
 	return _punches
 
 
+## Knock-downs (#416): KnockDownWatch, or null.
+func get_knock_downs() -> KnockDownWatch:
+	return _knock_downs
+
+
 ## Knocked-out bodies (#409): LimpBodies, or null before the level is built.
 func get_limp_bodies() -> LimpBodies:
 	return _limp_bodies
@@ -816,7 +822,7 @@ func get_bodies() -> Array[Node3D]:
 	if level == null:
 		return out
 	for g in level.guards:
-		if is_instance_valid(g) and g.is_out() and not g.has_meta("dev_unseen"):  # (--dev-grand-run counts its own: #429)
+		if is_instance_valid(g) and g.is_out() and not g.has_meta("dev_unseen") 				and not (_knock_downs != null and _knock_downs.is_down(g)):  # (--dev-grand-run counts its own: #429; knocked flat for a second isn't a body, #416)
 			out.append(g)
 	for c in level.civilians:
 		if is_instance_valid(c) and (c.is_out() or c.cstate == Civilian.CState.TIED):
@@ -1677,6 +1683,8 @@ func reset_state() -> void:
 		_job.reset()  # first: a frisked card's home goes back under the floor (#227)
 	if _limp_bodies:
 		_limp_bodies.reset()  # first: the bodies give their characters back (#409)
+	if _knock_downs:
+		_knock_downs.reset()
 	for it in _items:
 		it.reset()
 	for g in _guards:
@@ -2265,6 +2273,10 @@ func _build_shared() -> void:
 	shoves.name = "Shoves"
 	shoves.heist = self
 	add_child(shoves)
+	_knock_downs = KnockDownWatch.new()  # knock-downs (#416)
+	_knock_downs.name = "KnockDownWatch"
+	_knock_downs.heist = self
+	add_child(_knock_downs)
 	_slip_trip = SlipTrip.new()  # spills and fallen props trip sprinters (#337)
 	_slip_trip.name = "SlipTrip"
 	_slip_trip.heist = self
