@@ -221,6 +221,8 @@ const EVENTS := {
 	"freezer_friend": {"sound": "door_unlock", "at": "by"},
 	"freezer_guard": {"sound": "door_unlock", "at": "by"},
 	"sign_edited": {"sound": "door_break", "at": "by"},
+	"sell_bell": {"sound": "alarm_bell", "at": ""},
+	"stampede_bowled": {"sound": "takedown_thud", "at": ""},
 	"hoist_stolen": {"sound": "", "at": ""},
 	"detector_beep": {"sound": "camera_beep", "at": "by"},
 	"atm_thumped": {"sound": "prop_knock", "at": "by"},

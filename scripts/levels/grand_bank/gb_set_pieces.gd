@@ -25,6 +25,7 @@ extends Node
 ## | 11 | the walk-in freezer | WalkInFreezer |
 ## | 12 | the sign | RoofSign |
 ## | - | the smaller gags | GBGags |
+## | - | the trading floor's SELL! bell and ticker (#430) | SellBell |
 
 ## The revolving door's centre: the front gap (unmirrored floor point).
 const DOOR_AT := Vector3(0, 0, 0)
@@ -40,6 +41,7 @@ var roulette: DepositRoulette
 var freezer: WalkInFreezer
 var sign: RoofSign
 var gags: GBGags
+var bell: SellBell
 ## Every piece, for reset and the tests.
 var pieces: Array[GBSetPiece] = []
 
@@ -63,6 +65,7 @@ static func build(level: GrandBankLevel) -> GBSetPieces:
 	sp.freezer = sp._add(WalkInFreezer.new(), "Freezer")  # i18n-ignore (node names)
 	sp.sign = sp._add(RoofSign.new(), "RoofSign")
 	sp.gags = sp._add(GBGags.new(), "Gags")  # i18n-ignore (node names)
+	sp.bell = sp._add(SellBell.new(), "SellBell")
 	sp.conveyor.build_flap()
 	var first := level.bags.size()
 	sp.roulette.add_cash()

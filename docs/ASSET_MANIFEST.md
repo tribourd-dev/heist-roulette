@@ -521,6 +521,7 @@ Play-relevant text stays translatable: every tool's name and prompt, the brief, 
 | Forty deposit boxes, the clerk's lectern and ledger, junk items | a MultiMesh of box fronts, a lectern box, labels | box doors that swing; a ledger; small junk props (false teeth, sandwich, rubber duck...); a deposit bell; a dye-pack puff |
 | Walk-in freezer door, frost overlay | white box, a pale screen tint | a freezer door with a latch; a frost overlay; thumping and shivering sounds |
 | Roof sign letters (14) | Label3D letters | big metal letters; a crash on the pavement (now `door_break`) |
+| The trading floor's SELL! bell and its ticker (#430) | a stack of brass boxes, a red rope, Label3D ticker strips on dark bands; the stampeding traders are toon-kit stand-ins | a big brass trading bell on a wall bracket; an LED ticker strip (or a text-free board the Label3D sits on); traders' jackets and lanyards; a bell clang (now `alarm_bell`), a crowd roar "SELL!" loop, a bowling thud (now `takedown_thud`) |
 | Metal detector, ATM, boardroom table, grand piano, archive stacks, laundry cart | boxes and labels | a walk-through arch and its beep (now `camera_beep`); an ATM and its chirp; a long table; a grand piano and notes (now `surprise_sting`); rolling stacks with a crank (now `rollup_rattle`); a laundry cart |
 
 ## Grand Bank working machines and neighbour fronts (owner-supplied, made with Codex, 2026-12-02; #401)

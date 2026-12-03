@@ -473,6 +473,16 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s rang the SELL! bell %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s rang the SELL! bell."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s rigged a bag with confetti."
 msgstr ""
 
@@ -715,6 +725,16 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s's trader stampede bowled over %s people."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s's trader stampede bowled someone over."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s's tube capsule went to the wrong room."
 msgstr ""
 
@@ -921,6 +941,10 @@ msgstr ""
 msgid "A tumbler! Press {interact} when the needle is in the gold"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "AAAAH!"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "AAAAH! Robbers!"
 msgstr ""
@@ -937,6 +961,10 @@ msgstr ""
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "ALARM!  %s  Police arrive in %d:%02d"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "ANVIL & SONS ▼12"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -1073,6 +1101,10 @@ msgstr ""
 msgid "B2  BULLION"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "BANANA PEEL HLDGS ▼9"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "BASEMENT — a chained loading bay and the strongroom"
 msgstr ""
@@ -1123,6 +1155,10 @@ msgstr ""
 
 #: scripts/ui/busted_stamp.gd
 msgid "BUSTED!"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "BUY! No — SELL!"
 msgstr ""
 
 #: scripts/ui/achievements_screen.gd
@@ -1911,8 +1947,16 @@ msgstr ""
 msgid "DISPATCH — the office knows which"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "DONUT FUTURES ▲7"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "DRUMS — Blue Ember catalyst, caged on the warehouse floor. Heavy: there's a hand truck"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "DUMP THE DONUTS!"
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
@@ -2141,6 +2185,10 @@ msgstr ""
 msgid "ESCAPED BEFORE"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "EVERYTHING ▼▼▼"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "EXECUTIVE LOUNGE"
 msgstr ""
@@ -2243,6 +2291,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Everybody on the floor!"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "Everyone on the floor will panic. Loudly"
 msgstr ""
 
 #: scripts/gameplay/lineup.gd
@@ -3819,6 +3871,10 @@ msgstr ""
 msgid "METAL DETECTOR"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "MY PENSION!"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Made Man"
 msgstr ""
@@ -4450,6 +4506,10 @@ msgstr ""
 msgid "P&U"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "PANIC ▲100"
+msgstr ""
+
 #: scripts/ui/pause_menu.gd
 msgid "PAUSED"
 msgstr ""
@@ -4464,6 +4524,10 @@ msgstr ""
 
 #: scripts/ui/job_picker.gd
 msgid "PICK THE JOB"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "PIGEON PARCEL ▲3"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -4493,6 +4557,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_armoured_car.gd
 msgid "PROSPEROUS & UNASSAILABLE\nARMOURED TRANSIT"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "PROSPEROUS & UNASSAILABLE ▲ (OF COURSE)"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -4847,6 +4915,10 @@ msgstr ""
 msgid "ROOF — comms gear and two padlocked hatches"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "RUBBER CHICKEN CO ▲42"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "Rail spur and the comms roof"
 msgstr ""
@@ -4943,6 +5015,10 @@ msgstr ""
 msgid "Right on the hat! I just got this hat!"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "Ring the SELL! bell"
+msgstr ""
+
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "Rip out the phone (loud)"
 msgstr ""
@@ -5023,12 +5099,28 @@ msgstr ""
 msgid "SECURITY TAPES"
 msgstr ""
 
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "SELL SELL SELL!"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "SELL!"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "SELL! SELL! SELL!"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "SERVER ROOM"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "SETTINGS"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "SOCK PUPPET INC ▼1"
 msgstr ""
 
 #: scripts/gameplay/game.gd
@@ -6081,6 +6173,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "The batch-tagged drum"
+msgstr ""
+
+#: scripts/levels/grand_bank/sell_bell.gd
+msgid "The bell's still ringing in everyone's ears"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
