@@ -36,6 +36,8 @@ const MASS_CART := 60.0
 var item: Area3D
 ## Frozen and led by the item (see above).
 var parked := true
+## Half its widest flat side (m): how close a player's capsule comes before shoving it.
+var flat_radius := 0.25
 
 
 func _init() -> void:
@@ -61,6 +63,8 @@ static func make(it: Area3D) -> ItemBody:
 	var bounds := bounds_for(it)
 	var shape := CollisionShape3D.new()
 	shape.shape = shape_for(it)
+	var size: Vector3 = (shape.shape as BoxShape3D).size
+	b.flat_radius = maxf(size.x, size.z) / 2.0
 	shape.position = bounds.get_center() if bounds.size != Vector3.ZERO else Vector3.ZERO
 	b.add_child(shape)
 	it.add_child(b)

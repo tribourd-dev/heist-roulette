@@ -2259,6 +2259,10 @@ func _build_shared() -> void:
 	_limp_bodies.name = "LimpBodies"
 	_limp_bodies.heist = self
 	add_child(_limp_bodies)
+	var shoves := Shoves.new()  # walking into loose things shoves them (#414)
+	shoves.name = "Shoves"
+	shoves.heist = self
+	add_child(shoves)
 	_slip_trip = SlipTrip.new()  # spills and fallen props trip sprinters (#337)
 	_slip_trip.name = "SlipTrip"
 	_slip_trip.heist = self
