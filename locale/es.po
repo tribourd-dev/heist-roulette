@@ -85,6 +85,10 @@ msgid "%s bonked a guard off a teammate %s times."
 msgstr ""
 
 #, c-format
+msgid "%s bonked a guard off a teammate."
+msgstr ""
+
+#, c-format
 msgid "%s bonked a guard with a loot bag."
 msgstr ""
 
@@ -98,6 +102,10 @@ msgstr ""
 
 #, c-format
 msgid "%s bonked a guard."
+msgstr ""
+
+#, c-format
+msgid "%s bonked a teammate."
 msgstr ""
 
 #, c-format
@@ -122,6 +130,10 @@ msgstr ""
 
 #, c-format
 msgid "%s civilians screamed."
+msgstr ""
+
+#, c-format
+msgid "%s clanged the statue into something."
 msgstr ""
 
 #, c-format
@@ -273,6 +285,10 @@ msgid "%s knocked a customer flat with a throw."
 msgstr ""
 
 #, c-format
+msgid "%s knocked a customer flat."
+msgstr ""
+
+#, c-format
 msgid "%s knocked customers flat %s times."
 msgstr ""
 
@@ -286,6 +302,10 @@ msgstr ""
 
 #, c-format
 msgid "%s knocked something over."
+msgstr ""
+
+#, c-format
+msgid "%s lost control of the gold cart."
 msgstr ""
 
 #, c-format
@@ -309,7 +329,15 @@ msgid "%s set off the alarm straight away."
 msgstr ""
 
 #, c-format
+msgid "%s set off the alarm."
+msgstr ""
+
+#, c-format
 msgid "%s snapped the lemon lockpicks."
+msgstr ""
+
+#, c-format
+msgid "%s snapped the lockpicks."
 msgstr ""
 
 #, c-format
@@ -365,6 +393,10 @@ msgid "%s threw something at a guard. It worked."
 msgstr ""
 
 #, c-format
+msgid "%s threw the loot."
+msgstr ""
+
+#, c-format
 msgid "%s tied somebody up."
 msgstr ""
 
@@ -413,6 +445,10 @@ msgid "%s walked off with the security tapes."
 msgstr ""
 
 #, c-format
+msgid "%s went flat on their face."
+msgstr ""
+
+#, c-format
 msgid "%s went sprinting and fell flat."
 msgstr ""
 
@@ -422,6 +458,10 @@ msgstr ""
 
 #, c-format
 msgid "%s · %d m"
+msgstr ""
+
+#, c-format
+msgid "%s's bag burst into confetti."
 msgstr ""
 
 #, c-format
@@ -455,6 +495,9 @@ msgid "01  TRADING"
 msgstr ""
 
 msgid "02  EXECUTIVE"
+msgstr ""
+
+msgid "A bag burst into confetti."
 msgstr ""
 
 #, c-format
@@ -2216,6 +2259,9 @@ msgstr ""
 msgid "I've never done this before! Is this right?"
 msgstr ""
 
+msgid "INSTANT REPLAY"
+msgstr ""
+
 msgid "If anyone robs this place, I'm going to be very disappointed in them."
 msgstr ""
 
@@ -3342,6 +3388,9 @@ msgstr ""
 msgid "Render scale"
 msgstr "Escala de renderizado"
 
+msgid "Replay"
+msgstr ""
+
 msgid "Reset controls to defaults"
 msgstr "Restablecer controles"
 
@@ -4098,6 +4147,9 @@ msgstr ""
 msgid "The alarm went off straight away."
 msgstr ""
 
+msgid "The alarm went off."
+msgstr ""
+
 msgid "The armoured-car bay"
 msgstr ""
 
@@ -4424,6 +4476,9 @@ msgid "The staff entrance"
 msgstr ""
 
 msgid "The staff keep fussing over something."
+msgstr ""
+
+msgid "The statue crashed."
 msgstr ""
 
 msgid "The statue made it to the van."
@@ -4933,6 +4988,9 @@ msgid "Waste the taser's charges."
 msgstr ""
 
 msgid "Watch"
+msgstr ""
+
+msgid "Watch again"
 msgstr ""
 
 msgid "Watches"

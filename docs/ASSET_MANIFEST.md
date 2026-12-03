@@ -378,6 +378,13 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Photo props | `crew_photo_view.gd` `_prop()`: cash bills and a stack, cuffs, rope, a phone, a lineup placard, soot puffs, a stand-in Founder's Statue (gold capsule) | small | Optional: cartoon versions in the toon kit's style. The real statue model could replace the stand-in |
 | Photo backdrops | `crew_photo_view.gd` `BACKDROPS`, `_height_chart()`: a flat gold wall (clean), a smoky wall (loud), a police height chart (busted) | 960x540 | Optional: painted backdrops (a getaway van at sunset, a smoky bank front, a precinct lineup wall) |
 
+## The slow-mo replay (#426; no assets yet)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `sfx_slowmo_whoosh` | The replay slows down around the moment (`replay_view.gd`; silent today) | ~1 s | A comic tape-slowing "wooo" whoosh; -16 LUFS |
+| `ui_replay_frame` | The "INSTANT REPLAY" card (`replay_view.gd`, a gold-edged panel today) | 960x540 overlay | Optional: a TV-sports replay frame with a REC dot |
+
 ## Grand Bank stage 2: the vault's layers, the machines and the loot (#352; greybox boxes and labels today)
 
 The spec's full kit list (section "Art and audio needed") lands at stage 5; these are the stage 2 pieces that exist in code as placeholders now. Collision boxes stay when art arrives.

@@ -24,6 +24,10 @@ extends ColorRect
 ## itself, and comes back with the "Crew photo" button. It never covers the
 ## buttons. The reel waits while it's up.
 ##
+## The slow-mo replay (replay_view.gd, #426, in the reveal): the heist's best
+## moment replayed in the level, after the photo (one card at a time), with a
+## "Replay" button to watch it again. Nothing funny happened: no replay.
+##
 ## The tutorial puts its words here while the panel is up (set_note: its own
 ## prompt would sit under the panel), plus a button for its next step
 ## (set_extra: "Advanced training").
@@ -103,6 +107,10 @@ var _payout := {}
 ## The crew photo (#424) and the button that brings it back.
 var _photo: CrewPhotoView
 var _photo_btn: Button
+## The slow-mo replay (#426), its button, and whether it has played by itself yet.
+var _replay: ReplayView
+var _replay_btn: Button
+var _replay_due := false
 
 
 func _ready() -> void:
@@ -193,6 +201,11 @@ func _ready() -> void:
 	_photo_btn.hide()
 	_photo_btn.pressed.connect(_toggle_photo)
 	row.add_child(_photo_btn)
+	_replay_btn = Button.new()
+	_replay_btn.text = "Replay"
+	_replay_btn.hide()
+	_replay_btn.pressed.connect(_toggle_replay)
+	row.add_child(_replay_btn)
 	var leave := Button.new()
 	leave.text = "Leave game"
 	leave.pressed.connect(leave_pressed.emit)
@@ -206,8 +219,11 @@ func _ready() -> void:
 	_tick.bus = "UI" if AudioServer.get_bus_index("UI") >= 0 else "Master"
 	_tick.volume_db = REEL_TICK_DB
 	add_child(_tick)
+	_replay = ReplayView.new()
+	add_child(_replay)
 	_photo = CrewPhotoView.new()  # last: over everything else on the panel
 	add_child(_photo)
+	_photo.closed.connect(_play_replay_if_due)
 	resized.connect(_fit_body)
 
 
@@ -215,7 +231,24 @@ func _toggle_photo() -> void:
 	if _photo.is_open():
 		_photo.tuck()
 	else:
+		_replay.tuck()
 		_photo.open()
+
+
+func _toggle_replay() -> void:
+	if _replay.is_open():
+		_replay.tuck()
+	else:
+		_photo.tuck()
+		_replay_due = false
+		_replay.play()
+
+
+## The replay plays by itself once, after the photo (or at once without one).
+func _play_replay_if_due() -> void:
+	if _replay_due and _replay.has_clip() and is_visible_in_tree():
+		_replay_due = false
+		_replay.play()
 
 
 ## The tutorial's words under the title ("" hides them). Already translated.
@@ -266,8 +299,13 @@ func set_reveal(reveal: Dictionary) -> void:
 	_reveal = reveal
 	_apply_reveal_title()
 	_set_reel(reveal.get("reel", {}).get("lines", PackedStringArray()))
+	_replay.load_clip(reveal.get("replay", {}))
+	_replay_btn.visible = _replay.has_clip()
+	_replay_due = _replay.has_clip()
 	_photo.develop(reveal.get("photo", {}))
 	_photo_btn.visible = _photo.has_photo()
+	if not _photo.is_open():
+		_play_replay_if_due()
 
 
 ## Roles.payout_received: what we earned (Profile.apply_heist's summary).
@@ -315,6 +353,9 @@ func clear_reveal() -> void:
 	_set_reel(PackedStringArray())
 	_photo.clear()
 	_photo_btn.hide()
+	_replay.clear()
+	_replay_btn.hide()
+	_replay_due = false
 
 
 ## players: [{id, name, status}] (status: escaped / caught / tied / left behind / busted).
@@ -438,11 +479,16 @@ func _reel_height(width: float, fs: int) -> float:
 
 
 func _process(delta: float) -> void:
-	if _photo.is_open() and is_visible_in_tree():
-		# The room above the buttons row (#424): the photo never covers them.
+	if (_photo.is_open() or _replay.is_open()) and is_visible_in_tree():
+		# The room above the buttons row (#424): the photo and the replay never cover them.
 		var top := Captions.TOP_BAND_END
-		_photo.place(Rect2(MARGIN, top, size.x - 2.0 * MARGIN, _play_again.get_parent().position.y + _box.position.y - top - 8.0))
-		return  # the reel waits for the photo
+		var area := Rect2(MARGIN, top, size.x - 2.0 * MARGIN, _play_again.get_parent().position.y + _box.position.y - top - 8.0)
+		_photo.place(area)
+		_replay.place(area)
+		return  # the reel waits for them
+	if _replay_due and _replay.has_clip() and is_visible_in_tree():
+		_play_replay_if_due()  # the reveal came while the panel was hidden
+		return
 	if not _reel_live or not is_visible_in_tree():
 		return
 	_reel_clock += delta
@@ -654,6 +700,15 @@ func crew_photo() -> CrewPhotoView:
 ## The "Crew photo" button (for tests).
 func photo_button() -> Button:
 	return _photo_btn
+
+
+## The slow-mo replay and its button (for tests).
+func replay_view() -> ReplayView:
+	return _replay
+
+
+func replay_button() -> Button:
+	return _replay_btn
 
 
 ## The BUSTED stamp (for tests).

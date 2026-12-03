@@ -65,6 +65,7 @@ func _ready() -> void:
 		roles.reveal_received.connect(_results.set_reveal)
 		roles.payout_received.connect(_results.set_payout)
 	_spectator_cam.players_root = _players
+	add_child(MomentReplay.new())  # the slow-mo replay's recorder (#426; host only)
 	_picker = JobPicker.new()
 	_picker.name = "JobPicker"
 	$UI.add_child(_picker)
