@@ -1863,6 +1863,8 @@ static func _tutorial_then_heist(r: ScenarioRunner) -> void:
 	r.check("the tutorial is in the warehouse", "training",
 		h.level_id if await r.wait_for(func() -> bool: return r.player() != null and h.level_id == "training", 8.0) else h.level_id)
 	await r.wait(1.0)
+	var forced = r.get_tree().get_first_node_in_group("roles").forced_saboteur
+	r.note("the tutorial forced the saboteur: %s" % forced)
 	await r.tap("ui_cancel")
 	r.check("left the tutorial (Esc, Leave game)", true, await r.click_button("Leave game"))
 	r.check("back at the main menu", true, await r.wait_for(func() -> bool: return r.player() == null, 5.0))
@@ -1873,6 +1875,8 @@ static func _tutorial_then_heist(r: ScenarioRunner) -> void:
 	r.check("a hosted game after the tutorial starts on the job board's target", Levels.DEFAULT, h.level_id)
 	var me_id := r.player().name.to_int()
 	r.check("the job board opens for the host", "Pick the job", str(h.get_interaction("job_board", me_id).get("prompt", "")))
+	var roles := r.get_tree().get_first_node_in_group("roles")
+	r.check("the tutorial's forced saboteur is gone", Roles.NOT_FORCED, roles.forced_saboteur if roles else null)
 
 
 static func _pause_settings(r: ScenarioRunner) -> void:

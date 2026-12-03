@@ -49,13 +49,14 @@ static func available() -> Array[String]:
 
 
 ## The level a new session should switch to, or "" to keep `current` (#406).
-## `--level` (`dev_level`) wins. Otherwise only the tutorial starts in the
-## training warehouse: the heist node outlives a session, so after the
-## tutorial a normal game would start there too, where the job board is off.
+## `--level` (`dev_level`) wins. Otherwise a normal session starts on a job
+## board target: the heist node outlives a session, so after the tutorial (the
+## training warehouse) a game would start there too, where the board is off.
+## The tutorial sets its own warehouse.
 static func session_level(current: String, dev_level: String, tutorial: bool) -> String:
 	if dev_level != "":
 		return dev_level
-	if current == "training" and not tutorial:
+	if not tutorial and current not in available():
 		return DEFAULT
 	return ""
 

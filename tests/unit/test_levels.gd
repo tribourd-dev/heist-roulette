@@ -202,6 +202,12 @@ func test_a_new_session_after_the_tutorial_leaves_the_warehouse() -> void:
 	# so the next hosted game started in the warehouse, where the job board is off.
 	assert_eq(Levels.session_level("training", "", false), Levels.DEFAULT, "a normal session after the tutorial: back to the bank")
 	assert_eq(Levels.session_level("training", "", true), "", "the tutorial itself keeps its warehouse")
+	var was := Levels.all_levels
+	Levels.all_levels = true  # jewelry on the board
 	assert_eq(Levels.session_level("jewelry", "", false), "", "a target the crew picked stays picked")
+	Levels.all_levels = false  # the launch board: just the bank
+	assert_eq(Levels.session_level("jewelry", "", false), Levels.DEFAULT, "any level off the job board, not just the warehouse")
+	assert_eq(Levels.session_level("grand_bank", "", false), Levels.DEFAULT, "the Grand Bank (not on the board) too")
+	Levels.all_levels = was
 	assert_eq(Levels.session_level("bank", "casino", false), "casino", "--level wins")
 	assert_eq(Levels.session_level("bank", "training", false), "training", "--level=training is a deliberate choice")

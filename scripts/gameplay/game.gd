@@ -140,11 +140,15 @@ func _on_session_started() -> void:
 	_hud.show()
 	if multiplayer.is_server():
 		_heist.reset_state()
-		# --level, or out of the tutorial's warehouse (#406); before spawning, so --start-at still applies
+		# --level, or back on the job board after the tutorial's warehouse (#406);
+		# before spawning, so --start-at still applies. A fresh layout each
+		# session (#81): its seed set first, so a level switch builds once.
 		var start_level := Levels.session_level(_heist.level_id, Network.dev_level, Network.dev_tutorial)
+		var start_seed: int = _heist.pick_seed()
 		if start_level != "":
+			_heist.layout_seed = start_seed
 			_heist.set_level(start_level)
-		_heist.set_seed(_heist.pick_seed())  # a fresh layout each session (#81)
+		_heist.set_seed(start_seed)
 		if Network.dev_difficulty != "":
 			_heist.set_difficulty(Network.dev_difficulty)
 		_spawn_player(1)
