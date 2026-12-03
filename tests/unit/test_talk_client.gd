@@ -186,3 +186,19 @@ func test_delivery_changes_the_fallback_line_without_changing_its_action() -> vo
 	var forceful: Dictionary = JSON.parse_string(BrainScripted.decide(req))
 	assert_ne(hesitant.primary.line, forceful.primary.line)
 	assert_eq(hesitant.primary.action, forceful.primary.action)
+
+
+func test_dev_voices_pick_two_nearby_npcs_apart_on_any_level() -> void:
+	var dev := load("res://scripts/talk/dev_talk_voices.gd")
+	var spots := [Vector3(30, 0, 0), Vector3(2, 0, 0), Vector3(3, 0, 0), Vector3(7, 0, 0)]
+	var npcs: Array = []
+	for p: Vector3 in spots:
+		var n := Node3D.new()
+		add_child_autofree(n)
+		n.global_position = p
+		npcs.append(n)
+	var pair: Array[Node3D] = dev.nearest_pair(npcs, Vector3.ZERO)
+	assert_eq(pair.size(), 2)
+	assert_eq(pair[0], npcs[1], "the nearest first")
+	assert_eq(pair[1], npcs[3], "then the nearest one far enough from it to be its own voice")
+	assert_eq(dev.nearest_pair([npcs[0]], Vector3.ZERO).size(), 1, "one NPC: no pair")

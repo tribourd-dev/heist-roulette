@@ -4,12 +4,14 @@ extends Node
 ## PERIOD seconds (the second just after the first, so both synthesise at once),
 ## to measure NPC voices: `[voice] ... first_audio_ms` on every peer and frame
 ## times with --perf. The concierge and janitor when the level has them; the
-## Teller (hall) and the Barista (café) otherwise.
+## Teller (hall) and the Barista (café) otherwise; on any other level (the Grand
+## Bank) the two NPCs nearest the host at least APART metres from each other.
 
 const PERIOD := 6.0
 const OFFSET := 0.4
 ## Far above anything the director hands out, so the two never collide.
 const UTT_BASE := 900000
+const APART := 4.0
 const LINES: Array[String] = [
 	"Nothing leaves this lobby without a signed slip, I'm afraid.",
 	"Mind the floor, it's still wet from this morning.",
@@ -62,6 +64,30 @@ static func speakers(h: Node) -> Array[Node3D]:
 		out = [by_role.concierge, by_role.janitor]
 	elif by_name.has("Teller") and by_name.has("Barista"):
 		out = [by_name.Teller, by_name.Barista]
+	else:
+		out = nearest_pair(all, _host_pos(h))
+	return out
+
+
+static func _host_pos(h: Node) -> Vector3:
+	var p: Node3D = h.get_player(1) if h.has_method("get_player") else null
+	return p.global_position if p != null else Vector3.ZERO
+
+
+## The NPC nearest `from`, and the next nearest at least APART m from it. Pure.
+static func nearest_pair(npcs: Array, from: Vector3) -> Array[Node3D]:
+	var list: Array[Node3D] = []
+	for n in npcs:
+		if n is Node3D and is_instance_valid(n):
+			list.append(n)
+	list.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return a.global_position.distance_squared_to(from) < b.global_position.distance_squared_to(from))
+	var out: Array[Node3D] = []
+	for n in list:
+		if out.is_empty() or n.global_position.distance_to(out[0].global_position) >= APART:
+			out.append(n)
+		if out.size() == 2:
+			break
 	return out
 
 
