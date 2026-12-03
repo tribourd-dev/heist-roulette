@@ -1,7 +1,7 @@
 class_name FpHands
 extends Node3D
-## First-person hands (#69, cartoon mitts since #332): two mitts, built from
-## primitives like the cartoon body's, holding what you carry in your own view
+## First-person hands (#69, cartoon mitts since #332, the toon kit's own mitt
+## since #423; balls of primitives with `--bean-bodies`): two mitts, holding what you carry in your own view
 ## (HeldView), or both low in view with empty hands, ready to punch (punch()).
 ##
 ## The grips are worked out once per item from its bounding box in the view
@@ -47,6 +47,8 @@ var _size_l := Vector3.ONE
 var _mat := StandardMaterial3D.new()
 var _punch_t := -1.0  # seconds into a jab; < 0 = none
 var _punch_right := true
+## The kit's mitt meshes by option id (#423), loaded once; {} = no kit (bean look).
+static var _kit_mitts := {}
 
 
 func _ready() -> void:
@@ -62,6 +64,23 @@ func _ready() -> void:
 func _glove(mirror: bool) -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "LeftGlove" if mirror else "RightGlove"  # i18n-ignore (node names)
+	var kit_mesh := kit_mitt(_mitt_option())
+	if kit_mesh != null:
+		_add_kit_mitt(holder, kit_mesh)
+	else:
+		_add_ball_mitt(holder)
+	var size := Vector3(-1.0 if mirror else 1.0, 1.0, 1.0)
+	holder.scale = size
+	if mirror:
+		_size_l = size
+	else:
+		_size_r = size
+	add_child(holder)
+	return holder
+
+
+## The old mitt: a ball and a thumb (`--bean-bodies`, or no kit model).
+func _add_ball_mitt(holder: Node3D) -> void:
 	var ball := SphereMesh.new()
 	ball.radius = MITT_R
 	ball.height = MITT_R * 1.8
@@ -80,14 +99,48 @@ func _glove(mirror: bool) -> Node3D:
 	th.material_override = _mat
 	th.position = Vector3(-MITT_R * 0.8, MITT_R * 0.3, -MITT_R * 0.4)  # toward the middle of the view
 	holder.add_child(th)
-	var size := Vector3(-1.0 if mirror else 1.0, 1.0, 1.0)
-	holder.scale = size
-	if mirror:
-		_size_l = size
-	else:
-		_size_r = size
-	add_child(holder)
-	return holder
+
+
+## The toon kit's own right mitt (#423), closed, centred and shrunk to MITT_R.
+## The left glove is the same mesh mirrored by its holder.
+func _add_kit_mitt(holder: Node3D, m: Mesh) -> void:
+	var box := m.get_aabb()
+	var k := MITT_R / maxf(box.size.x * 0.5, 0.001)
+	var mi := MeshInstance3D.new()
+	mi.name = "Mitt"  # i18n-ignore (node name)
+	mi.mesh = m
+	mi.material_override = _mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.scale = Vector3.ONE * k
+	mi.position = -box.get_center() * k
+	holder.add_child(mi)
+	var grip := mi.find_blend_shape_by_name("mitt_grip")
+	if grip >= 0:
+		mi.set_blend_shape_value(grip, 1.0)  # a closed fist: on a handle, or ready to punch
+
+
+## The mitt option the player saved on the Character screen (the kit's default otherwise).
+static func _mitt_option() -> String:
+	var prof: Node = Engine.get_main_loop().root.get_node_or_null("Profile") if Engine.get_main_loop() is SceneTree else null
+	var d: Dictionary = prof.get("data") if prof != null and prof.get("data") is Dictionary else {}
+	return CharacterScreen.saved_look(d).options.mitts
+
+
+## The kit's right mitt mesh for an option id, or null (`--bean-bodies`, no model).
+static func kit_mitt(option: String) -> Mesh:
+	if not ToonKitSkin.enabled:
+		return null
+	if _kit_mitts.is_empty():
+		if not ResourceLoader.exists(ToonKit.SCENE_PATH):
+			return null
+		var packed := load(ToonKit.SCENE_PATH) as PackedScene
+		if packed == null:
+			return null
+		var model := packed.instantiate()
+		for mi: MeshInstance3D in model.find_children("m_mitt__*_r", "MeshInstance3D", true, false):
+			_kit_mitts[String(mi.name).trim_prefix("m_mitt__").trim_suffix("_r")] = mi.mesh
+		model.free()
+	return _kit_mitts.get(option, _kit_mitts.get("round"))
 
 
 ## The mitts' colour (the outfit, lightened, like the cartoon body's).

@@ -259,7 +259,9 @@ func _publish_profile() -> void:
 	public_profile = {"rank": Profile.rank(), "mask": Profile.data.equipped.get("mask", "mask_plain"),
 		"outfit": Profile.data.equipped.get("outfit", "outfit_charcoal"),
 		"perk": Profile.data.equipped.get("perk", "")}  # gear perks (#231) are public
-	if ToonKitSkin.enabled:  # --toon-kit playtest: the Character screen's look, bounded on arrival
+	# The Character screen's look (#423), bounded on arrival. Nobody saved one yet:
+	# nothing is sent and the others see the character picked from our peer id.
+	if ToonKitSkin.enabled and Profile.data.get("toon_look") is Dictionary:
 		public_profile["toon_look"] = CharacterScreen.saved_look(Profile.data)
 	_apply_cosmetics()
 

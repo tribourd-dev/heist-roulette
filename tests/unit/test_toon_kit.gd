@@ -116,3 +116,30 @@ func test_character_screen_edits_a_bounded_look() -> void:
 	assert_eq(s._app, ToonKit.sanitize(s._app), "a shuffle is a valid look")
 	for k: String in s._app.sliders:
 		assert_false(k.contains("blink") or k.contains("open"), "no performance in the look")
+
+
+## #423: every locker mask covers every preset's head (and the slider extremes)
+## across and front to back, keeps its own shape sideways, and never shrinks.
+func test_mask_fit_covers_every_head() -> void:
+	# Bounds of the real locker masks at MaskModels.WIDTH (x, y, z), centred.
+	var masks: Array[Vector3] = [Vector3(0.72, 1.14, 0.92), Vector3(0.72, 0.72, 0.62), Vector3(0.72, 0.71, 1.0),
+		Vector3(0.72, 0.81, 0.69), Vector3(0.72, 0.75, 1.03), Vector3(0.72, 0.5, 0.5)]
+	var apps: Array[Dictionary] = []
+	for id: String in ["blinker", "foreman", "gulper", "mix"]:
+		apps.append(_json(DIR + "appearances/%s.json" % id))
+	apps.append({"options": {"head": "wide"}, "sliders": {"head_size": 1.25, "head_width": 1.2, "head_height": 1.2}})
+	apps.append({"options": {"head": "egg"}, "sliders": {"head_size": 1.25, "head_width": 0.85, "head_height": 1.2}})
+	apps.append({"options": {"head": "egg"}, "sliders": {"head_size": 0.75, "head_width": 0.85, "head_height": 0.85}})
+	for app: Dictionary in apps:
+		var r: Vector3 = ToonKit.resolve(app).derived.head_r
+		for size: Vector3 in masks:
+			var box := AABB(-size / 2.0, size)
+			var t := ToonKit.mask_fit(r, box)
+			var on_head: AABB = t * box
+			var what := "mask %s on head %s" % [size, r]
+			assert_true(on_head.size.x >= 2.0 * r.x * 1.09, "covers the head across: " + what)
+			assert_true(on_head.position.z <= -r.z and on_head.end.z >= r.z, "covers front to back: " + what)
+			assert_almost_eq(on_head.get_center().x, 0.0, 0.001, "centred: " + what)
+			var k := t.basis.get_scale()
+			assert_almost_eq(k.x, k.z, 0.0001, "keeps its shape sideways: " + what)
+			assert_true(k.y >= k.x - 0.0001 and k.y <= k.x * ToonKit.MASK_STRETCH_Y + 0.0001, "stretches up a little at most: " + what)

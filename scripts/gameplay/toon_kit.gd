@@ -2,7 +2,7 @@ class_name ToonKit
 extends Node3D
 ## The modular toon character (docs/art/toon-kit.md): one shared skeleton and every
 ## option mesh from assets/models/shared/char_toon_kit.glb, dressed from a saved
-## appearance. Not wired into the player or the NPCs yet: ToonBody still draws them.
+## appearance. ToonKitSkin dresses every ToonBody with it (#423); ToonBody still poses them.
 ##
 ## Two layers that never mix:
 ##  - identity: apply() puts a saved appearance on the `*_id` and `socket_*` bones,
@@ -14,6 +14,11 @@ extends Node3D
 const SCENE_PATH := "res://assets/models/shared/char_toon_kit.glb"
 const SIDES := [["l", -1.0], ["r", 1.0]]
 const FACE_ONLY: Array[String] = ["glasses", "moustache"]
+## Mask fit (#423): how much bigger than the head a locker mask is made, across
+## (x) and front to back / top to bottom, so no skin shows through on any head.
+const MASK_MARGIN := Vector3(1.1, 1.04, 1.04)
+## How far a mask may be stretched upward beyond its own shape for a tall head.
+const MASK_STRETCH_Y := 1.6
 
 var skeleton: Skeleton3D
 var anim: AnimationPlayer
@@ -26,6 +31,7 @@ var _app := {}
 var _crew := Color.WHITE
 var _masked := false
 var _mask: MeshInstance3D
+var _mask_box := AABB()  # the mask model's bounds in its own space, before the fit
 
 
 # --- Pure: a saved appearance -> what the rig needs -----------------------------------
@@ -330,6 +336,7 @@ func apply(app: Dictionary, crew: Color, masked := false) -> void:
 		(_mats["crew_stripe"] as StandardMaterial3D).albedo_color = crew
 	if _mask != null:
 		_mask.visible = masked
+		_fit_mask()
 	_update_teeth()
 
 
@@ -343,9 +350,38 @@ func set_masked(on: bool, mask_look := {}) -> void:
 		for c in _mask.get_children():
 			_mask.remove_child(c)
 			c.queue_free()
+		_mask.transform = Transform3D.IDENTITY
 		if not MaskModels.apply(_mask, mask_look):  # the generated model, else the game's shapes
 			load("res://scripts/gameplay/player.gd").apply_mask_look(_mask, mask_look)
+		_mask_box = ItemModels.bounds(_mask)
+		if _mask.mesh != null:
+			_mask_box = _mask.mesh.get_aabb() if _mask_box.size == Vector3.ZERO else _mask_box.merge(_mask.mesh.get_aabb())
 	apply(_app, _crew, on)
+
+
+## Where a mask with bounds `box` (its own space) goes on a head with radii `r`, in
+## the head bone's space (#423): wide enough across and deep enough front to back
+## to hide the whole head (one scale, so its shape is kept), stretched upward a
+## little for a tall head, its back at the back of the head and anything longer
+## (a snout, a visor) sticking out in front. Pure.
+static func mask_fit(r: Vector3, box: AABB) -> Transform3D:
+	var sz := box.size.max(Vector3.ONE * 0.001)
+	var need := Vector3(2.0 * r.x * MASK_MARGIN.x / sz.x, 2.0 * r.y * MASK_MARGIN.y / sz.y, 2.0 * r.z * MASK_MARGIN.z / sz.z)
+	var u := maxf(need.x, need.z)
+	var k := Vector3(u, clampf(need.y, u, u * MASK_STRETCH_Y), u)
+	var c := box.get_center() * k
+	var back := r.z * MASK_MARGIN.z  # the mask's back face, behind the head's
+	var z := -(sz.z * k.z / 2.0 - back)  # the mask faces -Z: extra depth goes forward
+	return Transform3D(Basis.from_scale(k), Vector3(-c.x, -c.y, z - c.z))
+
+
+## Puts the mask node on the head by mask_fit(), undoing socket_mask's own scale and offset.
+func _fit_mask() -> void:
+	if _mask == null or resolved.is_empty() or _mask_box.size == Vector3.ZERO:
+		return
+	var sock: Dictionary = resolved.bones["socket_mask"]
+	var to_head := Transform3D(Basis.from_scale(sock.scale), sock.pos)
+	_mask.transform = to_head.affine_inverse() * mask_fit(resolved.derived.head_r, _mask_box)
 
 
 ## A node that follows a socket bone (socket_tool_l, socket_chest, socket_mask...).

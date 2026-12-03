@@ -63,7 +63,7 @@ func _ready() -> void:
 	super()
 	if built:
 		_dress()
-		if ToonKitSkin.enabled:  # --toon-kit playtest: the character kit draws it
+		if ToonKitSkin.enabled:  # the character kit draws it (#423; not with --bean-bodies)
 			var extras := {}
 			if has_cap():
 				extras = {"headwear": "parcel_cap", "headwear_color": ROLES[role].cap}

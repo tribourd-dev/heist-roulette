@@ -1,10 +1,11 @@
 class_name ToonKitSkin
 extends Node3D
-## Playtest only (`--toon-kit`, docs/art/toon-kit.md): draws a ToonBody with the
-## toon character kit. The ToonBody keeps picking and easing every pose (so the
-## game's rules and poses are untouched); this copies its six parts onto the
-## kit's performance bones, hides the old shapes and adds a face: blinks, a
-## gaze, and an expression per pose. Off by default; nothing is saved or synced.
+## The crew's and the NPCs' look (docs/art/toon-kit.md, the default since #423):
+## draws a ToonBody with the toon character kit. The ToonBody keeps picking and
+## easing every pose (so the game's rules, poses and capsules are untouched);
+## this copies its six parts onto the kit's performance bones, hides the old
+## shapes and adds a face: blinks, a gaze, and an expression per pose. Purely
+## visual and local; `--bean-bodies` turns it off (the old look).
 
 const PARTS := {"body": "torso", "head": "head", "mitt_l": "mitt_l", "mitt_r": "mitt_r", "foot_l": "foot_l", "foot_r": "foot_r"}
 const PRESETS: Array[String] = ["blinker", "foreman", "gulper", "mix"]
@@ -41,9 +42,9 @@ const FACES := {
 const TALKING: Array[String] = ["talk", "phone"]
 const EYES_SHUT: Array[String] = ["ko", "dragged"]
 
-## Set by Network from `--toon-kit`. A static, so the body scripts stay loadable
-## without the autoloads (tools/toon_contact_sheet.gd).
-static var enabled := false
+## On unless Network saw `--bean-bodies`. A static, so the body scripts stay
+## loadable without the autoloads (tools/toon_contact_sheet.gd).
+static var enabled := true
 
 var body: ToonBody
 var kit: ToonKit

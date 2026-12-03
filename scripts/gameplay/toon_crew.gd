@@ -36,7 +36,7 @@ static func attach(p: Node3D, force_build := false) -> ToonCrew:
 func _ready() -> void:
 	if toon.built:
 		_hide_capsule()
-		if ToonKitSkin.enabled:  # --toon-kit playtest: the character kit draws it
+		if ToonKitSkin.enabled:  # the character kit draws it (#423; not with --bean-bodies)
 			_skin = ToonKitSkin.attach(toon, str(player.name).to_int())
 
 
