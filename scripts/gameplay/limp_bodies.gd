@@ -33,6 +33,9 @@ const PLAYER_R := 0.4
 const SHOVE_MIN := 0.5
 ## Faster than this (m/s) it's a teleport, not a walk.
 const SHOVE_MAX := 15.0
+## A position change after more than this long (s), or longer than SHOVE_STEP (m), isn't a walk.
+const SHOVE_GAP := 0.15
+const SHOVE_STEP := 1.0
 ## Going limp: the sack tips over at this spin (rad/s), the way it's pushed (or backwards).
 const TOPPLE_SPIN := 3.0
 ## A punch on a body: this fast along the swing, and this much up (m/s).
@@ -42,6 +45,12 @@ const PUNCH_LIFT := 2.0
 const THUD_SPEED := 3.0
 const THUD_MIN := 2.0
 const THUD_MAX := 6.0
+## Hold T this long on a limp body to put it over your shoulder (#410).
+const PICKUP_TIME := 0.6
+## A thrown body flies at this share of an item's throw (heavier).
+const THROW_SCALE := 0.6
+## A thrown body can bonk someone for this long, or until it comes to rest.
+const THROWN_FOR := 2.0
 ## How far (flat) the navmesh may be from where a body lies, to wake there.
 const WAKE_REACH := 6.0
 
@@ -182,12 +191,44 @@ func wake(character: Node3D, snap := true) -> Vector3:
 	var point := wake_point(heist.level if heist != null else null, rest) if snap else rest
 	_info.erase(character)
 	_despawn.rpc(str(b.name))
-	if character.has_method("wake_at"):
+	var peer := player_id(character)
+	if peer != 0:
+		# A player (#411): their own machine owns their movement. It's put back
+		# where the body lay, and the host takes the jump for a respawn.
+		_grace(peer)
+		_wake_player.rpc(peer, point, character.global_rotation.y)
+	elif character.has_method("wake_at"):
 		character.wake_at(point)
 	else:
 		character.global_position = point
 	print("[limp] %s woke at (%.1f, %.1f)" % [character.name, point.x, point.z])
 	return point
+
+
+## The peer id of `c` if it's a player (a crewmate, a tutorial bot), else 0.
+func player_id(c: Node3D) -> int:
+	if c == null or heist == null or not heist.has_method("get_player"):
+		return 0
+	var id := str(c.name).to_int()
+	return id if id != 0 and heist.get_player(id) == c else 0
+
+
+## Host: the jumps a limp player's position makes aren't teleports (MoveGuard).
+func _grace(peer: int) -> void:
+	var mw = heist.get_node_or_null("MoveWatch") if heist != null else null
+	if mw != null and mw.has_method("grace"):
+		mw.grace(peer)
+
+
+## Every peer: `peer` gets up at `pos` (only their own machine moves them).
+@rpc("authority", "call_local", "reliable")
+func _wake_player(peer: int, pos: Vector3, yaw: float) -> void:
+	if heist == null:
+		return
+	var p: Node3D = heist.get_player(peer)
+	if p != null and p.is_multiplayer_authority() and p.has_method("respawn"):
+		p.respawn(pos, yaw)
+		print("[limp] %d woke at (%.2f, %.2f)" % [peer, pos.x, pos.z])
 
 
 ## Host: a player at `player` moving at `velocity` shoves any body their capsule overlaps.
@@ -223,6 +264,137 @@ func punch(body: LimpBody, aim: Vector3) -> void:
 	if body == null or flat.length() < 0.0001:
 		return
 	body.push((flat.normalized() * PUNCH_SPEED + Vector3.UP * PUNCH_LIFT) * body.mass)
+
+
+# --- Carrying and throwing (#410) ------------------------------------------------------
+
+## The limp body an aim target names ("guard:<name>", "civ:<name>", "limp:<name>"), or null.
+func body_for_target(target: String) -> LimpBody:
+	var n := target.get_slice(":", 1)
+	if n == "" or not (target.begins_with("guard:") or target.begins_with("civ:") or target.begins_with("limp:")
+			or target.begins_with("player:")):
+		return null
+	for b in all():
+		var c := character_for(b)
+		if c != null and str(c.name) == n:
+			return b
+	return null
+
+
+## The body `peer` carries over their shoulder, or null. Every peer (carried_by is synced).
+func carried_by(peer: int) -> LimpBody:
+	if peer == 0:
+		return null
+	for b in all():
+		if b.carried_by == peer:
+			return b
+	return null
+
+
+## Is someone carrying `character`'s body?
+func carried_by_anyone(character: Node3D) -> bool:
+	var b := body_for(character)
+	return b != null and b.carried_by != 0
+
+
+## The colliders of characters whose bodies are being carried: the aim ray looks past them.
+func carried_rids() -> Array[RID]:
+	var out: Array[RID] = []
+	for b in all():
+		var c := character_for(b)
+		if b.carried_by != 0 and c is CollisionObject3D:
+			out.append((c as CollisionObject3D).get_rid())
+	return out
+
+
+## What holding T on `body` offers `peer`: {prompt, time}, or {} (hands full, carried already, their own body).
+func offer(peer: int, body: LimpBody) -> Dictionary:
+	if body == null or body.carried_by != 0 or heist == null or not heist.is_active() or not heist.can_act(peer):
+		return {}
+	if heist.hands_full(peer) or character_for(body) == heist.get_player(peer):
+		return {}
+	return {"prompt": tr("Pick them up"), "time": PICKUP_TIME}
+
+
+## Host: `peer` puts `body` over their shoulder (range and hold already checked).
+func pick_up(peer: int, body: LimpBody) -> void:
+	if offer(peer, body).is_empty():
+		return
+	body.let_go()
+	body.set_carried(peer)
+	var c := character_for(body)
+	print("[limp] %d picked up %s" % [peer, c.name if c != null else body.name])
+	heist.heist_event.emit("body_picked_up", {"by": peer, "who": str(c.name) if c != null else ""})
+
+
+## Host: `peer` puts down what they carry (G): in front of them, on the floor.
+func drop(peer: int) -> void:
+	var b := carried_by(peer)
+	if b == null:
+		return
+	var p: Node3D = heist.get_player(peer)
+	var at := b.global_position
+	if p != null:
+		var fwd := -Basis(Vector3.UP, p.global_rotation.y).z
+		at = _clear_spot(p.global_position + Vector3.UP * 0.6, fwd, 0.9)
+	b.set_carried(0)
+	b.global_position = at
+	print("[limp] %d put down a body" % peer)
+
+
+## Host: `peer` throws what they carry (Q), from their head along their view.
+func throw(peer: int) -> void:
+	var b := carried_by(peer)
+	var p: Node3D = heist.get_player(peer)
+	if b == null or p == null:
+		return
+	var head := p.get_node_or_null("Head") as Node3D
+	var aim: Node3D = head if head != null else p
+	var forward := -aim.global_basis.z
+	var from: Vector3 = aim.global_position if head != null else p.global_position + Vector3.UP * 1.5
+	b.set_carried(0)
+	b.global_position = _clear_spot(from, forward, 0.8)
+	b.global_basis = Basis(Vector3.UP, p.global_rotation.y) * Basis(Vector3.UP, PI / 2.0)  # sideways, like a log
+	b.push((forward * heist.THROW_SPEED + Vector3.UP * heist.THROW_LIFT) * THROW_SCALE * b.mass)
+	b.thrown_by = peer
+	var c := character_for(b)
+	if c != null and _info.has(c):
+		_info[c].thrown_t = 0.0
+		_info[c].last = b.global_position
+	print("[limp] %d threw %s" % [peer, c.name if c != null else b.name])
+	heist.heist_event.emit("body_thrown", {"by": peer, "who": str(c.name) if c != null else ""})
+
+
+## A spot `dist` along `dir` from `from`, short of any wall (layer 1).
+func _clear_spot(from: Vector3, dir: Vector3, dist: float) -> Vector3:
+	var to := from + dir * dist
+	if heist == null or not heist.is_inside_tree():
+		return to
+	var hit: Dictionary = heist.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	return to if hit.is_empty() else (hit.position as Vector3) - dir * (LimpBody.RADIUS + 0.05)
+
+
+## Host, each tick: a carrier who can't hold on any more (punched, grabbed, cuffed,
+## gone) drops the body at their feet; a thrown body bonks the first person it reaches.
+func _step_carry(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void:
+	if b.carried_by != 0:
+		var p: Node3D = heist.get_player(b.carried_by)
+		if p == null or not heist.can_act(b.carried_by):
+			var at: Vector3 = p.global_position + Vector3.UP * 0.5 if p != null else b.global_position
+			print("[limp] %d lost hold of %s" % [b.carried_by, c.name])
+			b.set_carried(0)
+			b.global_position = at
+	if b.thrown_by == 0:
+		return
+	info.thrown_t = float(info.get("thrown_t", 0.0)) + delta
+	var last: Vector3 = info.get("last", b.global_position)
+	info.last = b.global_position
+	if float(info.thrown_t) > THROWN_FOR or (float(info.thrown_t) > 0.3 and b.at_rest()):
+		b.thrown_by = 0
+		return
+	if heist.has_method("thrown_hit") and heist.thrown_hit(b, last, b.global_position):
+		b.thrown_by = 0  # one bonk per throw; it stops on them and drops
+		b.linear_velocity = Vector3(0, minf(b.linear_velocity.y, 0.0), 0)
 
 
 ## Host: a blast at `at` throws every body within `radius` (same floor) away from it.
@@ -314,6 +486,9 @@ func _shoves(delta: float) -> void:
 		_last_player_pos.clear()
 		return
 	for p: Node3D in heist.get_players():
+		if body_for(p) != null:
+			_last_player_pos.erase(p)
+			continue  # limp: where they are is where their body is
 		var last: Array = _last_player_pos.get(p, [p.global_position, 0.0])
 		var moved: Vector3 = p.global_position - (last[0] as Vector3)
 		var dt: float = float(last[1]) + delta
@@ -321,6 +496,8 @@ func _shoves(delta: float) -> void:
 			_last_player_pos[p] = [last[0], dt]  # no new position yet: keep timing
 			continue
 		_last_player_pos[p] = [p.global_position, 0.0]
+		if dt > SHOVE_GAP or moved.length() > SHOVE_STEP:
+			continue  # after a long still spell, or a jump: a teleport (a respawn, a dev placement), not a walk
 		shove_from(p, moved / dt)
 
 
@@ -337,7 +514,12 @@ func _step_body(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void:
 		if info.dragged:
 			b.let_go()
 			info.dragged = false
-		c.global_position = b.rest_point()  # where the rules look for it
+		var peer := player_id(c)
+		if peer != 0:
+			_grace(peer)  # their own machine keeps them at the body (player.gd): no teleport
+		else:
+			c.global_position = b.rest_point()  # where the rules look for it
+	_step_carry(c, b, info, delta)
 	info.t += delta
 	var seconds: float = info.seconds
 	var over: bool = float(info.t) >= seconds if seconds >= 0.0 else not _out_cold(c)
@@ -351,6 +533,10 @@ func _step_body(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void:
 
 ## Is `c`'s own knock-out still running? (Guards: down_left; civilians: OUT.)
 func _out_cold(c: Node3D) -> bool:
+	var peer := player_id(c)
+	if peer != 0:
+		var pn = heist.get_punches() if heist.has_method("get_punches") else null
+		return pn != null and pn.is_knocked_out(peer)
 	if c is Civilian:
 		return (c as Civilian).cstate == Civilian.CState.OUT
 	if c.has_method("is_down"):
@@ -381,9 +567,13 @@ func _dragger(c: Node3D) -> Node3D:
 
 
 ## Host: a body landed hard: a thud guards hear (walls muffle it).
-func _on_impact(speed: float, at: Vector3) -> void:
-	if speed >= THUD_SPEED and heist != null and heist.has_method("make_noise"):
+func _on_impact(speed: float, at: Vector3, b: LimpBody) -> void:
+	if speed < THUD_SPEED or heist == null:
+		return
+	if heist.has_method("make_noise"):
 		heist.make_noise(at, clampf(speed, THUD_MIN, THUD_MAX), false)
+	if heist.has_signal("heist_event") and is_instance_valid(b):
+		heist.heist_event.emit("limp_thud", {"body": str(b.name), "speed": snappedf(speed, 0.1)})  # Sfx: a thud there
 
 
 ## The point of segment a-b nearest `p`, on the flat (x, z).
@@ -418,7 +608,7 @@ func _spawn(character_path: NodePath, xf: Transform3D) -> void:
 	if "limp_body" in c:
 		c.set("limp_body", b)
 	if multiplayer.is_server():
-		b.impact.connect(_on_impact)
+		b.impact.connect(_on_impact.bind(b))
 		var sync := b.get_node_or_null("Sync") as MultiplayerSynchronizer
 		if sync != null and heist.has_method("built_peers"):
 			sync.public_visibility = false  # only peers that have this level (police's pattern)
@@ -433,6 +623,10 @@ func _despawn(body_name: String) -> void:
 		return
 	var b := heist.level.get_node_or_null(body_name) as LimpBody
 	if b != null:
+		if Network.dev_log_positions:
+			var c := character_for(b)
+			var p := b.global_position
+			print("[limp] %s body last at (%.2f, %.2f, %.2f)" % [c.name if c != null else b.name, p.x, p.y, p.z])  # every peer: compare them
 		_free_body(b)
 
 

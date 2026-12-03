@@ -1196,6 +1196,9 @@ msgstr ""
 msgid "Career Criminal"
 msgstr "Criminel de carrière"
 
+msgid "Carried off! Mash {jump} to wriggle free!"
+msgstr ""
+
 #, c-format
 msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
 msgstr ""
@@ -3531,6 +3534,9 @@ msgstr ""
 
 msgid "Pick the lock"
 msgstr "Crocheter la serrure"
+
+msgid "Pick them up"
+msgstr ""
 
 msgid "Pick up"
 msgstr "Ramasser"

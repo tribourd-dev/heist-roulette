@@ -2,6 +2,21 @@
 
 > Budgets, method and history: **`docs/qa/performance.md`** (the authoritative page, #97). This file only records the latest baseline and the open questions.
 
+## Limp bodies (2026-12-03, #412): measured, not gated
+
+Headless host, seed 0, Normal, `--start-heist --start-at=0,40 --perf=20`, the same session with and without `--dev-limp=12` (12 NPCs knocked out one second into the heist; the bank has only 9 who can be). Logs go to a file: the printing alone costs 20-40 ms a line through a piped console on this machine, which inflates any knock-out frame measured with piped output.
+
+| Target | Bodies | Process ms avg / p95 / max | Physics ms avg / p95 / max | Nodes |
+|---|---|---|---|---|
+| Bank | 0 | 1.49 / 1.77 / 2.11 | 1.62 / 1.89 / 1.89 | 2,217 |
+| Bank | 9 | 11.20 / 2.26 / 308 (the knock-out frame) | 1.43 / 1.65 / 3.30 | 2,244 |
+| Grand Bank | 0 | 2.29 / 2.71 / 10.9 | 2.65 / 3.31 / 3.31 | 5,369 |
+| Grand Bank | 12 | 2.55 / 3.16 / 3.16 | 3.14 / 3.91 / 5.52 | 5,405 |
+
+- **Steady state:** 12 bodies, settling and then frozen at rest, add about 0.5 ms of host physics on the Grand Bank and nothing measurable on the bank.
+- **Going limp:** spawning the body (new node, add, attach the toon) takes about 0.2 ms. The rest of a knock-out frame's cost was the log line. The bank's 308 ms frame is 9 knock-outs and their prints in one frame, which the game never does.
+- **Not measured:** windowed (the flop and the kit skin per body), clients, the Steam Deck. Caps and interest management belong to the optimization issue.
+
 ## Unit-test wall time (2026-12-03, #437): parallel shards
 
 `tools/test.sh` (201 files, 2,463 tests), before (one serial Godot) and after (shards balanced by `tests/test_timings.tsv`):

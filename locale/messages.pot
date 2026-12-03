@@ -1568,6 +1568,10 @@ msgstr ""
 msgid "Career Criminal"
 msgstr ""
 
+#: scripts/gameplay/player.gd
+msgid "Carried off! Mash {jump} to wriggle free!"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 #, c-format
 msgid "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count."
@@ -4680,6 +4684,10 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #: scripts/levels/grand_bank/gb_door.gd
 msgid "Pick the lock"
+msgstr ""
+
+#: scripts/gameplay/limp_bodies.gd
+msgid "Pick them up"
 msgstr ""
 
 #: scripts/gameplay/carryable.gd

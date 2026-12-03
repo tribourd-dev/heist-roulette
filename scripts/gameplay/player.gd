@@ -563,6 +563,20 @@ func _smack_laptop() -> bool:
 	return true
 
 
+var _was_limp := false
+
+
+## This player's LimpBody while they're knocked out and limp (#411), or null.
+func _my_limp_body() -> LimpBody:
+	var lb = _heist.get_limp_bodies() if _heist != null and _heist.has_method("get_limp_bodies") else null
+	return lb.body_for(self) if lb != null else null
+
+
+## Knocked out and lying limp (#411): no moving yourself; the host owns the body.
+func is_limp() -> bool:
+	return _punch_state("is_knocked_out", name.to_int()) and _my_limp_body() != null
+
+
 ## Knocked out (#332): the view tips onto its side, then rights itself. A trip
 ## (#337) tips it part of the way.
 func _ko_tilt(delta: float, knocked: bool, tripped := false) -> void:
@@ -704,6 +718,10 @@ func _render_remote(now_ms: float) -> void:
 
 func _process(_delta: float) -> void:
 	_update_stance(_delta)
+	if is_multiplayer_authority():
+		var lb := _my_limp_body()
+		if lb != null:
+			_head.global_position = lb.head_point()  # the view rides the limp body (#411)
 	if not is_multiplayer_authority():
 		_set_capsule(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
 	if _mask != null and _heist != null:
@@ -888,8 +906,18 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	else:
 		velocity.y -= GRAVITY * delta
-	_fit_stance()
-	move_and_slide()
+	var limp_body := _my_limp_body()
+	if limp_body != null:
+		# Knocked out, limp (#411): the host's physics has the body; you lie where it lies.
+		global_position = limp_body.rest_point()
+		velocity = Vector3.ZERO
+		_was_limp = true
+	else:
+		if _was_limp:
+			_was_limp = false
+			_head.position = Vector3(0, _head.position.y, 0)  # back on your own feet
+		_fit_stance()
+		move_and_slide()
 
 	gait = Footsteps.gait_for(Vector2(velocity.x, velocity.z).length(), crouching) if (free or waddle) and is_on_floor() else Footsteps.GAIT_STILL
 	# The hold-E timer with a tool in hand (not a bag, not while aiming).
@@ -919,6 +947,13 @@ func _physics_process(delta: float) -> void:
 		_punch_queued = false
 		_update_interaction(delta, false)
 		interact_prompt = tr("Slipped!") if trip != null and trip.is_tripped(id) else tr("Seeing stars…")
+		if knocked and limp_body != null and limp_body.carried_by != 0:
+			# Carried off (#411): mash Jump to wriggle free.
+			interact_prompt = Glyphs.fill(tr("Carried off! Mash {jump} to wriggle free!"))
+			if mouse_captured and Input.is_action_just_pressed("jump"):
+				_heist.get_punches().request_wriggle.rpc_id(1)
+				if _feel != null:
+					_feel.shake(0.45)
 		_publish_hint(false)
 		return
 	if controls_active and Input.is_action_just_pressed("fire") and _smack_laptop():
@@ -936,9 +971,11 @@ func _physics_process(delta: float) -> void:
 			interact_progress = _td_progress
 	var dragging: bool = _heist != null and _heist.get_hostages() != null and _heist.get_hostages().dragging(id) != ""
 	var pushing: bool = _heist != null and _heist.pushing_truck(id)  # the hand truck (#259)
-	if controls_active and (holding or dragging or pushing) and Input.is_action_just_pressed("drop"):
+	var limp = _heist.get_limp_bodies() if _heist != null and _heist.has_method("get_limp_bodies") else null
+	var shouldering: bool = limp != null and limp.carried_by(id) != null  # a body over the shoulder (#410)
+	if controls_active and (holding or dragging or pushing or shouldering) and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
-	elif controls_active and holding and Input.is_action_just_pressed("throw"):
+	elif controls_active and (holding or shouldering) and Input.is_action_just_pressed("throw"):
 		_heist.request_throw.rpc_id(1)
 
 	# Casing: unmasked, hold the mask key to put it on (one-way).

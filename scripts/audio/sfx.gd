@@ -59,6 +59,9 @@ const EVENTS := {
 	# him into the furniture, a bonk. A rescue is heard as whatever did it.
 	"nabbed": {"sound": "takedown_thud", "at": "id"},
 	"wriggled_free": {"sound": "prop_knock", "at": "id"},
+	"limp_thud": {"sound": "prop_knock", "at": "body"},
+	"body_picked_up": {"sound": "bag_pickup", "at": "by"},  # over the shoulder (#410; a grunt is in the asset manifest)
+	"body_thrown": {"sound": "bag_throw", "at": "by"},  # (#410)  # a limp body lands hard (#412; a body thud is in the asset manifest)
 	"guard_bonked": {"sound": "prop_knock", "at": "id"},
 	"rescued": {"sound": "", "at": ""},
 	# Bonk and tumble (#335): a thrown thing hits someone (placeholder thuds, ASSET_MANIFEST).

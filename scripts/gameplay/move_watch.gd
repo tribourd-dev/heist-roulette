@@ -44,6 +44,11 @@ func grace_all(now := -1.0) -> void:
 		MoveGuard.grace(s, t)
 
 
+## Host: one player's jump is the host's doing (a limp body, #411): accept it for a while.
+func grace(peer: int, now := -1.0) -> void:
+	MoveGuard.grace(_states.get_or_add(peer, {}), now if now >= 0.0 else _now())
+
+
 func forget(peer: int) -> void:
 	_states.erase(peer)
 	_hooked.erase(peer)

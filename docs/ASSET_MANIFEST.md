@@ -610,3 +610,12 @@ Built in code (`gb_polish.gd`, `gb_polish_kit.gd`, `gb_grand_hall.gd`, `gb_stree
 | `vfx_light_shaft` | three additive quads with a generated gradient | two shafts from the dome to the hall floor | a soft volumetric shaft texture, or a fog volume if the renderer allows |
 
 | Round two (rooms' middles, `gb_polish_rooms.gd`): `kit_counting_table` (with note counters), `prop_coin_sacks`, `prop_cash_trolley`, `prop_money_pallet`, `kit_supervisor_desk`, `kit_trading_pod` and `kit_trading_row` (three screens a trader), `prop_quote_board`, `kit_partners_desk` dressing, `prop_leather_chair`, `prop_globe_stand`, `kit_drinks_cabinet`, `kit_trophy_case`, `kit_serving_counter`, `kit_canteen_set`, `kit_lounge_set`, `kit_meeting_table`, `prop_parcel_cage`, `kit_workbench`, `kit_server_cabinet`, `prop_display_plinth`, `prop_menu_board`, `kit_pipe_run`, floor tape decal | boxes and cylinders in the shared palette | about 300 islands and cabinets in every district but the vault | pieces inside the same footprints (`GBPolishKit.KINDS`); the trading floor's screens want a scrolling-prices shader |
+
+## Knocked-out bodies (#409-#412; placeholder sounds and procedural motion today)
+
+| Asset | Today | Length | Wanted |
+|---|---|---|---|
+| `sfx_body_thud` | A limp body landing hard (`limp_thud`), or punched across the floor (today `sfx_prop_knock` and `sfx_takedown_thud`) | ≤ 0.6 s | A soft, comic sack-of-flour thump, two weights by speed; never a bone crunch |
+| `sfx_body_pickup` | Hoisting a body over the shoulder (today `sfx_bag_pickup`) | ≤ 0.8 s | A cartoon grunt and a cloth rustle |
+| `sfx_body_throw` | Throwing a body (today `sfx_bag_throw`) | ≤ 0.6 s | A heave and a whoosh |
+| Carried pose (animation) | The ToonBody hangs off the sack in its knocked-out pose, crossways over the carrier's shoulder; the carrier walks in the ordinary carry pose | — | A fireman's-carry pose for the carrier (one arm round the legs) and a dangling pose for the carried body, for the toon kit |

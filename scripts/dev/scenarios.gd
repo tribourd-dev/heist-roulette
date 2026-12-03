@@ -37,6 +37,7 @@ const DEFS := {
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"limp_guard": {"timeout": 120.0, "about": "Bank, guards on hold but the hall guard (#409): punch him out (LMB): a limp body lies where he fell; walk into it (it's shoved), punch it (it flies), then he comes round and gets up where the body lay, and moves again"},  # i18n-ignore
+	"limp_throw": {"timeout": 120.0, "about": "Bank, guards on hold but the hall guard (#410): punch a customer out, hold T on her body (over the shoulder: hands full), walk 3 m, Q at the hall guard 3 m off: she flies, he's bonked (dizzy) but not out, and she gets up where she landed"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
 	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
 	"talk_lobby": {"timeout": 300.0, "about": "Bank lobby, talking to NPCs (#383), played by a client joined to a --dev-talk-host host: tell the concierge one story (the host tells another), tell the janitor something out of the teller's earshot (the host talks to the teller), a group shout, then mask up and lift the Founder's Statue while the concierge faces away"},  # i18n-ignore
@@ -167,6 +168,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _talk_orders(r)
 		"limp_guard":
 			await _limp_guard(r)
+		"limp_throw":
+			await _limp_throw(r)
 		"tutorial_then_heist":
 			await _tutorial_then_heist(r)
 
@@ -1585,6 +1588,74 @@ static func _limp_guard(r: ScenarioRunner) -> void:
 	r.check("he got up where it lay (within 1.5 m of the body's last rest point)", true, off <= 1.5)
 	var moves := await r.wait_for(func() -> bool: return g.global_position.distance_to(woke) > 0.5, 5.0)
 	r.check("he walks again within 5 s", true, moves)
+	for o: Node3D in h.get_guards():
+		o.set_physics_process(true)
+
+
+## Carry and throw a body (#410), with real input: LMB, hold T, W, Q. Setup
+## shortcuts: the other guards on hold, the customer's knock-out cut short at the end.
+static func _limp_throw(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	var limp: LimpBodies = h.get_limp_bodies()
+	var g: Node3D = h.level.find_child("GuardHall", true, false)
+	var civ: Civilian = h.level.find_child("Customer1", true, false)
+	if not r.check("the hall guard and a customer are here", true, g != null and civ != null):
+		return
+	for o: Node3D in h.get_guards():
+		o.set_physics_process(false)
+	for c: Node3D in h.get_civilians():
+		if c != civ:
+			c.global_position = Vector3(14, 0, -18)
+	civ.global_position = Vector3(-3, 0, -2)
+	civ.set_physics_process(false)
+	await place(r, Vector3(-3, 0.1, -0.9), false)
+	civ.set_physics_process(true)
+	await r.aim_at(civ.global_position + Vector3(0, 1.3, 0))
+	await r.tap("fire")
+	if not r.check("the punch knocks her out: a limp body", true, await r.wait_for(func() -> bool: return limp.body_for(civ) != null, 2.0)):
+		return
+	var b := limp.body_for(civ)
+	await r.wait_for(func() -> bool: return b.at_rest(), 4.0)
+	await place(r, Vector3(b.global_position.x, 0.1, b.global_position.z + 1.0), false)
+	await r.aim_at(b.global_position)
+	var got := await r.hold("take", func() -> bool: return limp.carried_by(id) == b, 3.0)
+	r.check("carried her (hold T: hands full)", true, got and h.hands_full(id))
+	if not got:
+		return
+	await r.shot("limp_carried")
+	# Walk 3 m, then face the hall guard 3 m off and throw.
+	var start := me.global_position
+	await r.walk_to(start + Vector3(0, 0, -3.0), [], 0.4, 5.0)
+	r.check("walked 3 m with her", true, me.global_position.distance_to(start) > 2.5)
+	g.global_position = me.global_position + Vector3(0, -0.1, -3.0)
+	g.rotation = Vector3.ZERO  # a still target: awake, he'd see the masked carrier and grab them first
+	await r.aim_at(g.global_position + Vector3(0, 1.0, 0))
+	var thrown_from := b.global_position
+	await r.tap("throw")
+	var dizzy := await r.wait_for(func() -> bool: return g.dizzy, 2.0)
+	await r.wait_for(func() -> bool: return b.at_rest(), 5.0)
+	var flew := Vector2(b.global_position.x - thrown_from.x, b.global_position.z - thrown_from.z).length()
+	r.note("thrown: she flew %.2f m" % flew)
+	r.check("thrown: she flew > 2 m", true, flew > 2.0)
+	r.check("the guard was bonked (dizzy) but not knocked out", true, dizzy and not g.is_down())
+	await r.shot("limp_thrown")
+	var rest := [b.rest_point()]
+	civ.down_left = minf(civ.down_left, 0.5)
+	var up := await r.wait_for(func() -> bool:
+		var now := limp.body_for(civ)
+		if now != null:
+			rest[0] = now.rest_point()
+		return not civ.is_limp(), 6.0)
+	var off := Vector2(civ.global_position.x - rest[0].x, civ.global_position.z - rest[0].z).length()
+	r.note("she woke %.2f m from where she lay" % off)
+	r.check("she woke where she landed (within 1.5 m)", true, up and off <= 1.5)
 	for o: Node3D in h.get_guards():
 		o.set_physics_process(true)
 

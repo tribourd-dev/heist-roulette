@@ -34,6 +34,10 @@ const CREW_NOISE := 4.0
 ## After a stagger wears off, crew punches do nothing this long, and after a
 ## knock-out KO_IMMUNITY: a griefer can't keep a teammate down (review fix).
 const STAGGER_GAP := 1.0
+## A crewmate knocked out stays out while carried (#411), up to this long in all.
+const CARRIED_KO_MAX := 10.0
+## Jump taps that wriggle a carried, knocked-out crewmate free (the guard-grab's bucket).
+const WRIGGLE_TAPS := 8
 ## A knocked-out NPC's limp body (#409) sets off along the punch this fast (m/s), and up.
 const KNOCK_SPEED := 3.0
 const KNOCK_LIFT := 1.0
@@ -52,6 +56,9 @@ var _cool := {}  # puncher -> seconds left
 var _last_hit := {}  # victim -> _clock of the last crew hit
 var _immune := {}  # victim -> seconds of KO immunity left
 var _hits := {}  # victim -> crew hits taken (tests, heist log)
+var _ko_since := {}  # victim -> _clock when knocked out (#411: the carried cap)
+var _wriggles := {}  # victim -> wriggle taps while carried (#411)
+var _tap_bucket := {}  # victim -> [tokens, time (s)]: GuardCatch's rate limit (K15)
 
 
 func _ready() -> void:
@@ -83,6 +90,36 @@ func _dev_punch() -> void:
 			print("[punch] dev: punching %s" % best.name)
 			request_punch.rpc_id(1, best.global_position - me.global_position)
 		await get_tree().create_timer(COOLDOWN + 0.3).timeout
+	if Network.dev_carry and multiplayer.is_server():
+		await _dev_carry(me_id)
+
+
+## --dev-carry (#411, tools/session_check.sh D2): the host picks up the player it
+## knocked out, walks 4 m and throws them, through the host's own rules.
+func _dev_carry(me_id: int) -> void:
+	var limp: LimpBodies = heist.get_limp_bodies()
+	var me: Node3D = heist.get_player(me_id)
+	var body: LimpBody = null
+	for i in 20:
+		for b in limp.all():
+			if limp.character_for(b) != me:
+				body = b
+		if body != null and body.at_rest():
+			break
+		await get_tree().create_timer(0.2).timeout
+	if body == null or me == null:
+		print("[limp] dev: nobody to carry")
+		return
+	me.global_position = body.rest_point() + Vector3(0, 0.05, 1.0)
+	me.rotation = Vector3.ZERO
+	await get_tree().physics_frame
+	limp.pick_up(me_id, body)
+	print("[limp] dev: carrying %s: %s" % [limp.character_for(body).name, body.carried_by == me_id])
+	for i in 40:  # 4 m in 1.3 s
+		me.global_position += Vector3(0, 0, -0.1)
+		await get_tree().physics_frame
+	limp.throw(me_id)
+	print("[limp] dev: threw %s" % limp.character_for(body).name)
 
 
 func is_staggered(peer: int) -> bool:
@@ -167,6 +204,9 @@ func reset() -> void:
 	_last_hit.clear()
 	_immune.clear()
 	_hits.clear()
+	_ko_since.clear()
+	_wriggles.clear()
+	_tap_bucket.clear()
 
 
 func _physics_process(delta: float) -> void:
@@ -194,10 +234,24 @@ func _host_step(delta: float) -> void:
 			_land(p.peer, p.aim)
 
 
+## Pure (#411): a knock-out's seconds left after `delta`. It holds while the
+## crewmate is carried, but never once they've been out CARRIED_KO_MAX in all.
+static func ko_left(left: float, carried: bool, out_for: float, delta: float) -> float:
+	if carried and out_for < CARRIED_KO_MAX:
+		return left
+	return left - delta
+
+
 func _count_down(table: Dictionary, ko: bool, delta: float) -> void:
 	var gone: Array = []
+	var limp = heist.get_limp_bodies() if ko and heist != null and heist.has_method("get_limp_bodies") else null
 	for k in table:
-		table[k] -= delta
+		if ko:
+			var p: Node3D = heist.get_player(k)
+			var carried: bool = limp != null and p != null and limp.carried_by_anyone(p)
+			table[k] = ko_left(table[k], carried, _clock - float(_ko_since.get(k, _clock)), delta)
+		else:
+			table[k] -= delta
 		if table[k] <= 0.0:
 			gone.append(k)
 	if gone.is_empty():
@@ -208,6 +262,8 @@ func _count_down(table: Dictionary, ko: bool, delta: float) -> void:
 		if ko:
 			_immune[k] = KO_IMMUNITY
 			_last_hit.erase(k)  # a fresh start: the next hit is a stagger
+			_ko_since.erase(k)
+			_wriggles.erase(k)
 			print("[punch] %d is up again" % k)
 		elif not knocked_out.has(k):
 			_immune[k] = STAGGER_GAP
@@ -232,7 +288,7 @@ func _land(peer: int, aim: Vector3) -> void:
 			var recent := 1 if _last_hit.has(victim) and _clock - float(_last_hit[victim]) <= COMBO_WINDOW else 0
 			r = resolve("crew", false, false, recent, _immune.has(victim))
 			if r.result != "none":
-				_hit_crew(peer, victim, r)
+				_hit_crew(peer, victim, r, aim)
 		"guard":
 			r = resolve("guard", heist.is_alarm(), heist.has_method("is_officer") and heist.is_officer(t.node), 0, false)
 			_hit_npc(peer, t, r, aim)
@@ -250,7 +306,7 @@ func _land(peer: int, aim: Vector3) -> void:
 	heist.heist_event.emit("punched", data)
 
 
-func _hit_crew(_by: int, victim: int, r: Dictionary) -> void:
+func _hit_crew(_by: int, victim: int, r: Dictionary, aim := Vector3.ZERO) -> void:
 	_last_hit[victim] = _clock
 	_hits[victim] = _hits.get(victim, 0) + 1
 	interrupt(victim)
@@ -262,6 +318,12 @@ func _hit_crew(_by: int, victim: int, r: Dictionary) -> void:
 		var k := knocked_out.duplicate()
 		k[victim] = r.seconds
 		knocked_out = k
+		_ko_since[victim] = _clock
+		_wriggles.erase(victim)
+		var limp = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
+		var vp: Node3D = heist.get_player(victim)
+		if limp != null and vp != null:
+			limp.go_limp(vp, knock_push(aim))  # flat out as a limp body (#411)
 	else:
 		var s2 := staggered.duplicate()
 		s2[victim] = r.seconds
@@ -269,6 +331,51 @@ func _hit_crew(_by: int, victim: int, r: Dictionary) -> void:
 	var p: Node3D = heist.get_player(victim)
 	if p != null:
 		heist.make_noise(p.global_position, CREW_NOISE)
+
+
+## Any peer -> host: a Jump tap from a knocked-out crewmate being carried (#411).
+@rpc("any_peer", "call_local", "reliable")
+func request_wriggle() -> void:
+	if multiplayer.is_server():
+		wriggle(_sender())
+
+
+## Host: one wriggle from `peer`, carried while knocked out. WRIGGLE_TAPS of them
+## (no faster than a human taps) end the knock-out: they drop off the carrier and
+## get up, with KO_IMMUNITY. `now` (s) for tests; -1 = the clock.
+func wriggle(peer: int, now := -1.0) -> void:
+	var limp = heist.get_limp_bodies() if heist != null and heist.has_method("get_limp_bodies") else null
+	var p: Node3D = heist.get_player(peer) if heist != null else null
+	if not knocked_out.has(peer) or limp == null or p == null or not limp.carried_by_anyone(p):
+		return
+	if now < 0.0:
+		now = Time.get_ticks_msec() / 1000.0
+	var b: Array = _tap_bucket.get(peer, [GuardCatch.TAP_BURST, now])
+	var tokens := minf(GuardCatch.TAP_BURST, float(b[0]) + (now - float(b[1])) * GuardCatch.TAP_RATE)
+	if tokens < 1.0:
+		_tap_bucket[peer] = [tokens, now]
+		return  # faster than any human taps (K15)
+	_tap_bucket[peer] = [tokens - 1.0, now]
+	_wriggles[peer] = int(_wriggles.get(peer, 0)) + 1
+	if int(_wriggles[peer]) < WRIGGLE_TAPS:
+		return
+	print("[punch] %d wriggled free" % peer)
+	var body = limp.body_for(p)
+	if body != null and body.carried_by != 0:
+		limp.drop(body.carried_by)
+	var k := knocked_out.duplicate()
+	k.erase(peer)
+	knocked_out = k
+	_immune[peer] = KO_IMMUNITY
+	_last_hit.erase(peer)
+	_ko_since.erase(peer)
+	_wriggles.erase(peer)
+	heist.heist_event.emit("wriggled_free", {"id": peer})
+
+
+## How many wriggle taps `peer` has made (tests, the HUD).
+func wriggles_of(peer: int) -> int:
+	return int(_wriggles.get(peer, 0))
 
 
 ## Host: `victim` stumbles for `seconds` without a punch (a trip, #337): what

@@ -14,6 +14,9 @@
 #   F. Punching between players under 150 ms lag (#332): the host masks up and
 #      punches a client twice: the client staggers, is knocked out, gets up, and
 #      sees both on its own screen.
+#   D2. Limp players (#411): the host knocks a client out, picks them up, walks
+#      4 m and throws them (--dev-carry): both machines log the body in the same
+#      place at rest, the client wakes where it landed, no MoveGuard violation.
 #   G. The ride (#400) under 150 ms lag: a client joins the moving van, the
 #      host picks the job and calls the driver; the client rides in the cargo,
 #      feels the brake, arrives in the cargo at the target, and Play again puts
@@ -182,6 +185,35 @@ else
 	fail "F: the client never saw its knock-out start and end"
 fi
 no_errors "$out/f_host.log" "$out/f_client.log" && pass "F: no script errors" || fail "F: script errors"
+
+# --- D2. A knocked-out client goes limp, is carried and thrown (#411) ---------------------
+port=$((port + 1))
+run "$out/d2_host.log" --host "${LVL[@]}" --start-heist-in=3 --saboteur=none --dev-punch-after=1 --dev-carry --log --quit-after=24 &
+host_pid=$!
+sleep 1.5
+run "$out/d2_client.log" --join --start-at=-0.65,11.1 --log --quit-after=22
+wait "$host_pid"
+pc="$(client_id "$out/d2_client.log")"
+last_rest() { grep -E "\[limp\] $2 body last at \(" "$1" | tail -n 1 | grep -oE '\(-?[0-9.]+, -?[0-9.]+, -?[0-9.]+\)' | tr -d '()' ; }
+hr="$(last_rest "$out/d2_host.log" "$pc")"; cr="$(last_rest "$out/d2_client.log" "$pc")"
+if [[ -n "$pc" ]] && grep -q "\[limp\] dev: threw $pc" "$out/d2_host.log" && [[ -n "$hr" && -n "$cr" ]] \
+		&& awk -v a="$hr" -v b="$cr" 'BEGIN { split(a, p, ", "); split(b, q, ", "); d = sqrt((p[1]-q[1])^2 + (p[3]-q[3])^2); exit !(d <= 0.5) }'; then
+	pass "D2: the client was carried and thrown; host and client have its body in the same place at rest ($hr / $cr)"
+else
+	fail "D2: no matching body at rest for client ${pc:-?} (host: ${hr:-none}, client: ${cr:-none})"
+fi
+woke="$(grep -oE "\[limp\] $pc woke at \(-?[0-9.]+, -?[0-9.]+\)" "$out/d2_client.log" | tail -n 1 | grep -oE '\(.*\)' | tr -d '()')"
+if [[ -n "$woke" && -n "$cr" ]] && awk -v a="$cr" -v b="$woke" 'BEGIN { split(a, p, ", "); split(b, q, ", "); d = sqrt((p[1]-q[1])^2 + (p[3]-q[2])^2); exit !(d <= 1.5) }'; then
+	pass "D2: the client woke where it landed ($woke)"
+else
+	fail "D2: the client didn't wake within 1.5 m of its body (${woke:-never})"
+fi
+if [[ -n "$pc" ]] && ! grep -q "\[move-guard\] peer $pc moved" "$out/d2_host.log"; then
+	pass "D2: no MoveGuard violation for the thrown client"
+else
+	fail "D2: MoveGuard flagged the limp client"
+fi
+no_errors "$out/d2_host.log" "$out/d2_client.log" && pass "D2: no script errors" || fail "D2: script errors"
 
 # --- G. The ride to the job, host and client, under lag (#400) ----------------------------
 port=$((port + 1))

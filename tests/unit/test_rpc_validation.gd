@@ -114,7 +114,7 @@ func test_take_is_host_timed_too() -> void:
 	var src: String = (HeistScript as Script).source_code
 	assert_eq(src.find("func request_take("), -1, "the untimed request_take(from) is gone")
 	var body := src.substr(src.find("func request_take_target("), 1200)
-	assert_eq(body.count("hold_ok("), 2, "both take and drag check the T hold")
+	assert_eq(body.count("hold_ok("), 3, "take, drag and a body pick-up (#410) all check the T hold")
 
 
 func test_lag_bunched_taps_still_count() -> void:

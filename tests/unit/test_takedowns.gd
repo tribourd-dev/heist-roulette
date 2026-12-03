@@ -197,8 +197,15 @@ func test_out_cold_civilian_can_be_tied_by_one() -> void:
 	assert_eq(heist.get_hostages().get_interaction("civ:" + civ.name, _id()).prompt, "Tie them up")
 
 
+func test_t_on_a_knocked_out_guard_picks_him_up() -> void:
+	guard.knock_out(Takedowns.OUT_TIME)
+	_behind()
+	assert_eq(heist.get_take(_target(), _id()).prompt, "Pick them up", "limp (#410): over the shoulder, not dragged")
+
+
 func test_drag_a_guard_out_of_sight() -> void:
 	guard.knock_out(Takedowns.OUT_TIME)
+	guard.set_tied(true)  # tied: dragged as before (#410)
 	_behind()
 	assert_eq(heist.get_take(_target(), _id()).prompt, "Drag them")
 	heist.request_take_target(_target())
