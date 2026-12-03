@@ -327,7 +327,7 @@ func test_sway_is_small_and_slow() -> void:
 
 
 func test_the_street_wraps_and_the_brake_stops_it() -> void:
-	assert_almost_eq(Ride.slide(Ride.SEGMENT - 1.0, 2.0, 1.0), 1.0, 0.001)
+	assert_almost_eq(Ride.slide(Ride.LOOP - 1.0, 2.0, 1.0), 1.0, 0.001)
 	assert_eq(Ride.brake_speed(0.0), Ride.CRUISE)
 	assert_lt(Ride.brake_speed(Ride.BRAKE_TIME * 0.5), Ride.CRUISE)
 	assert_eq(Ride.brake_speed(Ride.BRAKE_TIME), 0.0)
@@ -504,7 +504,7 @@ func test_the_street_behind_the_van_never_runs_out() -> void:
 	var far := DispatchVan.REAR_Z - Lighting.RIDE_FOG_END
 	var bare: Array[String] = []
 	var offset := 0.0
-	while offset < Ride.SEGMENT:
+	while offset < Ride.LOOP:
 		var z := near
 		while z > far:
 			var covered := false
@@ -518,3 +518,30 @@ func test_the_street_behind_the_van_never_runs_out() -> void:
 			z -= 1.0
 		offset += 4.0
 	assert_eq(", ".join(bare), "", "buildings all the way down the street, the whole lap")
+
+
+func test_the_street_ends_inside_the_fog_all_lap() -> void:
+	# #408 review: the strip's far end (and the road's) never comes inside the
+	# fog from the rearmost eye at the tailgate.
+	var eye := DispatchVan.REAR_Z + 0.2
+	var far_end := Ride.copy_z(Ride.COPIES - 1) - Ride.SEGMENT  # at slide 0, its nearest
+	assert_gt(eye - far_end, Lighting.RIDE_FOG_END + 10.0, "the strip ends past the fog (%.0f m)" % (eye - far_end))
+	assert_gt(eye - Ride.ROAD_FAR, Lighting.RIDE_FOG_END + 10.0, "the road ends past the fog")
+	assert_eq(Ride.copy_z(0) - Ride.copy_z(Ride.COPIES - 1), Ride.SEGMENT * (Ride.COPIES - 1), "copies end to end, no overlap or gap")
+	assert_eq(fmod(Ride.LOOP, Ride.SEGMENT * Ride.VARIANTS), 0.0, "a wrap lands each variant on itself")
+
+
+func test_the_street_tiles_at_every_seam() -> void:
+	# #408 review: the lane dashes stuttered (96 m isn't a multiple of 9 m) and
+	# a row of buildings could stop up to 4 m short of a segment's end.
+	assert_eq(fmod(Ride.SEGMENT, Ride.LANE_STEP), 0.0, "lane dashes repeat evenly across a seam")
+	assert_eq(fmod(Ride.SEGMENT, Ride.LAMP_STEP), 0.0, "lamp posts too")
+	var rng := RandomNumberGenerator.new()
+	for s in 30:
+		rng.seed = s
+		var widths := Ride.row_widths(rng, Ride.SEGMENT)
+		var total := 0.0
+		for w: float in widths:
+			total += w
+			assert_gte(w, 7.0, "no sliver of a building (seed %d)" % s)
+		assert_almost_eq(total, Ride.SEGMENT, 0.001, "a row of buildings fills its segment exactly (seed %d)" % s)
