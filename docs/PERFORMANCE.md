@@ -37,6 +37,30 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
 ## Toon kit as the default look (#423), 2026-12-03
+
+Same machine (Ryzen 7 3700X, RTX 2060, Forward+). Windowed 1600 × 900, seed 0, `--start-heist`, `--perf=10` at a fixed free camera (local-only `SHOT_CAM` hack), the kit against `--bean-bodies` in the same session, alternating. **Another agent ran the full test suite on this machine at the same time**, so these are lower bounds; the bean runs read the same noise.
+
+| Viewpoint | Kit: frame ms avg / p99 (fps, 1 % low) | Bean bodies | Draw calls kit / bean | Nodes kit / bean |
+|---|---|---|---|---|
+| Grand Bank hall (7, 1.7, -3), vsync off | **9.9–10.3 / 10.8–12.3 (97–101, 81–92)** | 6.2–6.5 / 7.9–8.3 (155–161, 120–127) | 1,113 / 975–1,036 | 6,363 / 4,526 |
+| Grand Bank bridge looking down, vsync off | 9.5 / 11.6 (105, 86) | — | 1,073 | 6,363 |
+| Grand Bank street, vsync off | 8.4 / 9.8 (119, 103) | — | 879 | 6,363 |
+| Grand Bank trading floor, vsync off | 9.5 / 11.8 (105, 85) | — | 897 | 6,363 |
+| Grand Bank hall, vsync on | 16.95 avg, p95 16.67 (59, 1 % low 57; start-up hitches in the window) | — | 1,113 | 6,363 |
+| Bank hall (1, 1.6, -1), vsync off | **5.6–5.9 / 7.0–7.4 (170–180, 135–143)** | 3.5 / 4.6–4.8 (286–288, 210–220) | 644 / 611 | 2,820 / 2,248 |
+
+Memory: Grand Bank 255 MB static (bean 225), video 441 MB (430); bank 201 MB (193).
+
+**In short:** Grand Bank hall 155 → 100 fps and bank 285 → 175 fps with vsync off (bean bodies → the kit); both hold 60 with vsync on.
+
+**Reading it:**
+- **About 60 fps holds with room:** the Grand Bank's worst view runs at ~100 fps with vsync off and holds 60 with it on. The kit costs ~4 ms there and ~2.3 ms on the bank.
+- **Where the cost goes** (Grand Bank hall, same session): bean 6.4 ms; the kit with its meshes hidden 8.2 ms (script, skeletons); drawn 10.4 ms. Each NPC is ~21 small skinned meshes; 19 are awake and in sight there.
+- **What brought it down from 12.8 ms:** hidden bodies (district culling) skip the skin; the pose is copied every 2nd frame past 10 m and every 3rd past 20 m; faces stop past 14 m; bone and blend-shape indices cached; face parts cast no shadow (bank draw calls 759 → 644).
+- **Nodes:** +1,840 on the Grand Bank (the full kit is instanced per body, hidden options included). The owner lifted the Grand Bank's node cap; reported, not gated.
+- **Triangles:** reported by `test_asset_budgets.gd`, not capped (owner). The 300k-per-level Steam Deck target is **not measured** with the kit; a crowd of kit bodies on the Deck is the open risk.
+- **Not measured:** 4 players windowed, the Steam Deck, a headless host (unchanged: no bodies are built headless).
+
 ## Grand Bank, the combined branch (gb-grand, 2026-12-03): `tools/bench.sh`
 
 Same machine (Ryzen 7 3700X, RTX 2060), **shared all session with other agents' Godot runs and a local LLM host**. Headless: Normal, seed 0, `--perf=10`; windowed: 1280 × 720, vsync on, at the hall's door (0, -3).
@@ -141,30 +165,6 @@ At the set pieces (seed 0): door 274, polisher 488, deposit hall 77, mail cage 3
 
 ## Grand Bank: headroom before stage 4 (2026-12-02, #405)
 
-Same machine (Ryzen 7 3700X, RTX 2060, Forward+). Windowed 1600 × 900, seed 0, `--start-heist`, `--perf=10` at a fixed free camera (local-only `SHOT_CAM` hack), the kit against `--bean-bodies` in the same session, alternating. **Another agent ran the full test suite on this machine at the same time**, so these are lower bounds; the bean runs read the same noise.
-
-| Viewpoint | Kit: frame ms avg / p99 (fps, 1 % low) | Bean bodies | Draw calls kit / bean | Nodes kit / bean |
-|---|---|---|---|---|
-| Grand Bank hall (7, 1.7, -3), vsync off | **9.9–10.3 / 10.8–12.3 (97–101, 81–92)** | 6.2–6.5 / 7.9–8.3 (155–161, 120–127) | 1,113 / 975–1,036 | 6,363 / 4,526 |
-| Grand Bank bridge looking down, vsync off | 9.5 / 11.6 (105, 86) | — | 1,073 | 6,363 |
-| Grand Bank street, vsync off | 8.4 / 9.8 (119, 103) | — | 879 | 6,363 |
-| Grand Bank trading floor, vsync off | 9.5 / 11.8 (105, 85) | — | 897 | 6,363 |
-| Grand Bank hall, vsync on | 16.95 avg, p95 16.67 (59, 1 % low 57; start-up hitches in the window) | — | 1,113 | 6,363 |
-| Bank hall (1, 1.6, -1), vsync off | **5.6–5.9 / 7.0–7.4 (170–180, 135–143)** | 3.5 / 4.6–4.8 (286–288, 210–220) | 644 / 611 | 2,820 / 2,248 |
-
-Memory: Grand Bank 255 MB static (bean 225), video 441 MB (430); bank 201 MB (193).
-
-**In short:** Grand Bank hall 155 → 100 fps and bank 285 → 175 fps with vsync off (bean bodies → the kit); both hold 60 with vsync on.
-
-**Reading it:**
-- **About 60 fps holds with room:** the Grand Bank's worst view runs at ~100 fps with vsync off and holds 60 with it on. The kit costs ~4 ms there and ~2.3 ms on the bank.
-- **Where the cost goes** (Grand Bank hall, same session): bean 6.4 ms; the kit with its meshes hidden 8.2 ms (script, skeletons); drawn 10.4 ms. Each NPC is ~21 small skinned meshes; 19 are awake and in sight there.
-- **What brought it down from 12.8 ms:** hidden bodies (district culling) skip the skin; the pose is copied every 2nd frame past 10 m and every 3rd past 20 m; faces stop past 14 m; bone and blend-shape indices cached; face parts cast no shadow (bank draw calls 759 → 644).
-- **Nodes:** +1,840 on the Grand Bank (the full kit is instanced per body, hidden options included). The owner lifted the Grand Bank's node cap; reported, not gated.
-- **Triangles:** reported by `test_asset_budgets.gd`, not capped (owner). The 300k-per-level Steam Deck target is **not measured** with the kit; a crowd of kit bodies on the Deck is the open risk.
-- **Not measured:** 4 players windowed, the Steam Deck, a headless host (unchanged: no bodies are built headless).
-
-## Grand Bank: headroom before stage 4 (2026-12-02, #405)
 Measured on main after the owner's Codex work (#404) and the ride (#403). Same machine (Ryzen 7 3700X, RTX 2060, Forward+), windowed 1600 × 900, vsync on, seed 0, `--start-heist`, 15 guards, 14 cameras and 15 civilians.
 - **Method:** one process visits 26 fixed free-camera viewpoints in turn (a local-only probe, never committed: 1.5 s at each, then the median draw calls over 30 frames, plus a screenshot). It starts 7 s after the heist does, so the NPCs stand in the same places on every run.
 - **Viewpoints:** stage 3's 16, plus the Codex work's 10: the hall floor, the machines' rooms, the fronts and the roofs.
@@ -188,6 +188,7 @@ Measured on main after the owner's Codex work (#404) and the ride (#403). Same m
 - **The sun's shadows were half of every frame.** Switching them off saved 409 draw calls at the street, 515 at the hall floor and 695 at the bridge.
 - Each outdoor batch (one per district, storey and material, so `GBDistricts` can hide it) is drawn once more into each shadow cascade it touches. The ashlar batches alone were 110–150 shadow draw calls, the terrazzo 32–62, the steel 27–37.
 - After that come the visible passes of the same batches, the NPC bodies (10–36), and the security cameras' heads (3–9 each).
+
 **What changed:**
 - **`GBShadows`.** After batching, every batch that casts the sun's shadow (and the fixed stair rails, which opt in with the meta `shadow_merge`) is copied into a shadow-only mesh, one per 24 m of plan and cull mode (11 meshes), and stops casting its own shadow. The copy has the same triangles, the same normals (the shadow's normal bias uses them) and the same cull mode, so the shadows are the same.
   - The screenshots are pixel-identical at all 26 viewpoints (at most 0.1 % of pixels differ, all on NPCs that moved).
@@ -195,6 +196,7 @@ Measured on main after the owner's Codex work (#404) and the ride (#403). Same m
 - **`GBColliderFold`.** The shell's merged-collider bodies (`Shell*`, `ShellB*`, `ShellStairs`, `ShellLinks`, `ShellOutdoors`, `Silhouette`) held 1,055 `CollisionShape3D` nodes.
   - A `CollisionShape3D` only hands its shape and transform to its body. After the navmesh bake, each one's shape goes straight onto its body as a shape owner, and the holder node is freed. The bodies, shapes, transforms, layers and masks are the same, and so are the physics.
   - `test_grand_bank_headroom.gd` checks this two ways: rays hit the same points with the same normals before and after a fold, and the zones re-baked from the folded shell give the same polygons as the real bake, on seeds 0 and 1.
+
 **Not done, and why:**
 - Fewer cascades or a shorter shadow distance would cost the look from the street.
 - The NPC bodies (about 19 meshes each) are character art.
@@ -211,6 +213,7 @@ Measured on main after the owner's Codex work (#404) and the ride (#403). Same m
 - a guard's shadowed torch next to the street on its own. The shadow meshes cast into torches too, but a torch's range now holds a few shadow meshes where it used to hold every lit batch, so it shouldn't cost more.
 
 **Culling, checked while measuring:** rooms behind a closed door are **not** culled. `GBDistricts` works by district, and a door doesn't split one. Within a district, everything in the camera's view frustum is drawn. With this headroom it isn't needed yet (K32).
+
 ## Grand Bank: the owner's Codex machines, neighbour fronts and shell finishes (2026-12-02, #401)
 
 The owner's Codex work on main after the texture pack (#398) and the van (#399): four animated machines, twelve neighbour fronts, stepped treads, skirting and casings, rail caps, handrails, teller stations. Same machine and method as the pack below: windowed 1600 × 900, vsync on, seed 0, `--start-heist`, `--perf=8` at fixed free cameras (local-only `SHOT_CAM` hack), 15 guards, 14 cameras and 15 civilians. The machine was shared with other agents' Godot runs.
