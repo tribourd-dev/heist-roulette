@@ -296,6 +296,8 @@ func is_stale() -> bool:
 
 ## Back home, calm, nobody holding them.
 func reset() -> void:
+	if is_limp() and heist != null and heist.get_limp_bodies() != null:
+		heist.get_limp_bodies().wake(self, false)  # back on their feet (#409); home below
 	sleeping = false
 	set_physics_process(true)
 	leaving = false

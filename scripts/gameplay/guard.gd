@@ -484,6 +484,8 @@ var _stuck_for := 0.0  # host: seconds patrolling without moving
 
 
 func reset() -> void:
+	if is_limp() and heist != null and heist.get_limp_bodies() != null:
+		heist.get_limp_bodies().wake(self, false)  # back on his feet (#409); home below
 	_stuck_for = 0.0
 	_unreachable_until = 0.0
 	_unreachable_goal = Vector3.INF
