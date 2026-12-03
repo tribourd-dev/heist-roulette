@@ -2,6 +2,15 @@
 
 > What has actually been observed in the running game, and by whom. Automated runs prove function, not fun. **No human playtest with real players has been recorded yet.**
 
+## Knock-downs (#416): pending: human
+
+For humans to tick; an agent never ticks these.
+
+- [ ] Are knock-downs funny or annoying?
+- [ ] Is 4 s of immunity long enough?
+- [ ] Is a thrown chair too strong against guards, given that it's loud?
+- [ ] Does the blast knocking your own crew flat feel fair?
+
 ## Knocked-out bodies (#409-#412): pending: human
 
 For humans to tick; an agent never ticks these.
