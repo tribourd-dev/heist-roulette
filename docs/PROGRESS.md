@@ -2,6 +2,12 @@
 
 > What's been done, newest first, with where it was verified. The milestone plan is `docs/ROADMAP.md`; the backlog is `docs/audit/`.
 
+## 2026-12-03
+
+| Change | PR | Verified by |
+|---|---|---|
+| **The toon kit is the default look** (#423): every crew member, guard, civilian, staff member, officer and tutorial bot is drawn with the toon character kit (`ToonKitSkin`; `ToonBody` still poses them). A saved Character-screen look is shared with the other players; without one, others see a character picked from your peer id. First-person mitts use the kit's mitt. Locker masks take the head's place and fit every preset and slider extreme. Name labels clear the kit's head or mask. `--bean-bodies` brings back the old look; `--toon-kit` is a no-op | this PR | `test_toon_kit.gd` (every mask on every preset and the slider extremes: covers, chin on chin, shape kept), `test_toon_crew.gd` (kit by default, saved look, label over the mask, `--bean-bodies`), `test_fp_hands.gd`, `test_network.gd`; 317 targeted tests, lint, i18n check. Real runs: host + 3 joined clients in the ride and the bank (each other's saved looks and masks), the tutorial's bots, bank and Grand Bank NPCs, the Character screen, `--dev-stealth-run` end to end; screenshots of each; a mask × preset grid. `docs/PERFORMANCE.md`: Grand Bank ~100 fps vsync off (bean ~155), bank ~175 (bean ~285). Not covered: the Steam Deck, 4 players windowed perf |
+
 ## 2026-12-02
 
 | Change | PR | Verified by |

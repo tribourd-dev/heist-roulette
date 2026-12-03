@@ -2,8 +2,9 @@
 
 A modular, customizable version of the cartoon body (`ToonBody`): one shared skeleton,
 every option as its own mesh, a saved appearance per player, and reusable clips.
-**Not wired into the game yet.** `ToonBody`, `ToonCrew` and `ToonNpc` still draw every
-player and NPC; this pass is the kit, the lineup and the motion test for approval.
+**The game's default look since #423:** `ToonKitSkin` draws every player and NPC that
+`ToonBody` poses (`ToonCrew`, `ToonNpc`), and the first-person mitts use the kit's mitt.
+`--bean-bodies` brings back the old primitive shapes.
 
 ![Lineup, front](../screenshots/toon-kit-lineup-front.png)
 ![Lineup, three-quarter](../screenshots/toon-kit-lineup-three-quarter.png)
@@ -118,13 +119,16 @@ six decimals); the Gulper's tooth stays put while `caught` drops the jaw; `neutr
 restores every saved face; `look_at_point()` respects the limits; the four real locker
 masks hide the face and give it back.
 
-Not covered: nothing was tested inside a running heist (the kit is not in the game), over
-the network, or on Steam Deck. The Blender gap check samples every fourth frame.
+In the game (#423): a host and three joined clients saw each other's saved looks and masks
+in the ride and the bank; bank and Grand Bank NPCs, the tutorial's bots and a full
+`--dev-stealth-run` ran with the kit. Not covered: the Steam Deck. The Blender gap check
+samples every fourth frame.
 
 ## Known limits
 
-- The locker masks keep `ToonBody`'s fit (scale 0.62), which looks small on the larger
-  heads. Raising it is a look decision for the approval pass.
+- Some locker masks are open at the back, so from behind you can see into them.
+- NPCs that are staff or civilians wear whatever kit hat their pick gives them; there are
+  no role outfits yet.
 - glTF animates all of a mesh's shape keys together, so the imported clips carry the
   mouth's `id_*` keys too. `ToonKit` removes those tracks when it loads the model.
 - New clips are added in the build script (`author_clips`). Clips keyed by hand in the
@@ -133,7 +137,30 @@ the network, or on Steam Deck. The Blender gap check samples every fourth frame.
   `"brows": "none"` to match the sheet.
 - The clipboard faces the viewer, not the Foreman, so the upside-down gag can be seen.
 
-## Character screen and playtest flags
+## Masks (#423)
+
+A generated locker mask is a whole head, so it **takes the head's place**: the kit head
+hides under it (`ToonKit.apply`), and `ToonKit.mask_fit()` sizes it to the head's width
+and depth (`MASK_MARGIN`, at most `MASK_SQUASH` out of the mask's own shape), at least as
+tall, stretched upward at most `MASK_STRETCH_Y` for a tall head, chin on the head's chin
+and back at the back of the head, so snouts, visors and crowns stick out in front or on
+top. An egg's wider jaw (`taper`) counts. Without the model (a Git LFS pointer) the game's
+fallback shapes are fitted the same way and the head stays. Someone with no mask on record
+wears the plain mask (`ToonKit.DEFAULT_MASK`). `test_mask_fit_covers_every_head` checks
+every mask size on every preset and the slider extremes.
+
+## In the game (#423)
+
+- `ToonKitSkin` copies `ToonBody`'s six parts onto the kit's performance bones and adds
+  a face per pose (blinks, gaze, expressions). The old shapes stay in the tree for
+  `ToonBody` but are culled by a draw range (not their render layers: that broke the
+  renderer's light pairing at exit in Godot 4.7.2).
+- Cost control: hidden bodies are skipped; past 10 m the pose is copied every 2nd
+  frame, past 20 m every 3rd; past 14 m the face stops; face parts cast no shadow.
+  Numbers in `docs/PERFORMANCE.md`.
+- A crew member's name label floats over the kit head or mask (`ToonCrew._lift_label`).
+
+## Character screen and flags
 
 ![Character screen](../screenshots/toon-kit-character-screen.png)
 
@@ -142,8 +169,9 @@ the network, or on Steam Deck. The Blender gap check samples every fourth frame.
   colour, the three beats and a mask toggle. Save writes a bounded look to the profile as
   `toon_look` (an extra key: older builds keep it and ignore it). The outfit colour and the
   mask stay the Locker's.
-- **`--toon-kit`** (`scripts/gameplay/toon_kit_skin.gd`): NPCs and other players are drawn with
-  the kit. `ToonBody` still poses them. A player's saved look is shared in their public
-  profile only when the flag is on, and is bounded by `ToonKit.sanitize()` on arrival.
-- Not done: option and slider names on the screen are English only; two players seeing each
-  other's saved look has not been run; without `--toon-kit` the saved look shows nowhere in a heist.
+- A player's saved look is shared in their public profile (`toon_look`) and bounded by
+  `ToonKit.sanitize()` on arrival. Without a saved look nothing is sent, and the others see
+  a character picked from the player's peer id.
+- **`--bean-bodies`**: the old primitive shapes, local to the machine that passes it (your
+  saved look isn't shared). `--toon-kit` is still accepted and does nothing.
+- Not done: option and slider names on the screen are English only.

@@ -36,6 +36,29 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - **The 1% low (T7) isn't rendering cost.** With vsync off the whole frame takes ~2 ms and the worst frame in 12 s is 4–5 ms, before and after: nothing in the frame comes near the 16.7 ms budget. With vsync on, the same build shows a ~30 ms frame every second or two: whole missed vblanks, i.e. frame pacing (the compositor, the swap, or the other processes on the machine), not work. Fewer draw calls can't fix it, and didn't. Vsync-off runs used a dev profile with `"vsync": false` (`--profile=archnovsync`; `--disable-vsync` is overridden by Settings).
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
+## Toon kit as the default look (#423), 2026-12-03
+
+Same machine (Ryzen 7 3700X, RTX 2060, Forward+). Windowed 1600 × 900, seed 0, `--start-heist`, `--perf=10` at a fixed free camera (local-only `SHOT_CAM` hack), the kit against `--bean-bodies` in the same session, alternating. **Another agent ran the full test suite on this machine at the same time**, so these are lower bounds; the bean runs read the same noise.
+
+| Viewpoint | Kit: frame ms avg / p99 (fps, 1 % low) | Bean bodies | Draw calls kit / bean | Nodes kit / bean |
+|---|---|---|---|---|
+| Grand Bank hall (7, 1.7, -3), vsync off | **9.9–10.3 / 10.8–12.3 (97–101, 81–92)** | 6.2–6.5 / 7.9–8.3 (155–161, 120–127) | 1,113 / 975–1,036 | 6,363 / 4,526 |
+| Grand Bank bridge looking down, vsync off | 9.5 / 11.6 (105, 86) | — | 1,073 | 6,363 |
+| Grand Bank street, vsync off | 8.4 / 9.8 (119, 103) | — | 879 | 6,363 |
+| Grand Bank trading floor, vsync off | 9.5 / 11.8 (105, 85) | — | 897 | 6,363 |
+| Grand Bank hall, vsync on | 16.95 avg, p95 16.67 (59, 1 % low 57; start-up hitches in the window) | — | 1,113 | 6,363 |
+| Bank hall (1, 1.6, -1), vsync off | **5.6–5.9 / 7.0–7.4 (170–180, 135–143)** | 3.5 / 4.6–4.8 (286–288, 210–220) | 644 / 611 | 2,820 / 2,248 |
+
+Memory: Grand Bank 255 MB static (bean 225), video 441 MB (430); bank 201 MB (193).
+
+**Reading it:**
+- **About 60 fps holds with room:** the Grand Bank's worst view runs at ~100 fps with vsync off and holds 60 with it on. The kit costs ~4 ms there and ~2.3 ms on the bank.
+- **Where the cost goes** (Grand Bank hall, same session): bean 6.4 ms; the kit with its meshes hidden 8.2 ms (script, skeletons); drawn 10.4 ms. Each NPC is ~21 small skinned meshes; 19 are awake and in sight there.
+- **What brought it down from 12.8 ms:** hidden bodies (district culling) skip the skin; the pose is copied every 2nd frame past 10 m and every 3rd past 20 m; faces stop past 14 m; bone and blend-shape indices cached; face parts cast no shadow (bank draw calls 759 → 644).
+- **Nodes:** +1,840 on the Grand Bank (the full kit is instanced per body, hidden options included). The owner lifted the Grand Bank's node cap; reported, not gated.
+- **Triangles:** reported by `test_asset_budgets.gd`, not capped (owner). The 300k-per-level Steam Deck target is **not measured** with the kit; a crowd of kit bodies on the Deck is the open risk.
+- **Not measured:** 4 players windowed, the Steam Deck, a headless host (unchanged: no bodies are built headless).
+
 ## Grand Bank: the owner's Codex machines, neighbour fronts and shell finishes (2026-12-02, #401)
 
 The owner's Codex work on main after the texture pack (#398) and the van (#399): four animated machines, twelve neighbour fronts, stepped treads, skirting and casings, rail caps, handrails, teller stations. Same machine and method as the pack below: windowed 1600 × 900, vsync on, seed 0, `--start-heist`, `--perf=8` at fixed free cameras (local-only `SHOT_CAM` hack), 15 guards, 14 cameras and 15 civilians. The machine was shared with other agents' Godot runs.
