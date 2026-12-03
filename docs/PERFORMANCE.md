@@ -37,6 +37,22 @@ Same machine and method (bank, seed 0, Normal, standing in the hall at 0,-3, win
 - Next for T7: measure on a quiet machine, try exclusive fullscreen and the Mailbox vsync mode, and check the swapchain frame queue size; then Steam Deck.
 
 ## Toon kit as the default look (#423), 2026-12-03
+## Grand Bank, the combined branch (gb-grand, 2026-12-03): `tools/bench.sh`
+
+Same machine (Ryzen 7 3700X, RTX 2060), **shared all session with other agents' Godot runs and a local LLM host**. Headless: Normal, seed 0, `--perf=10`; windowed: 1280 × 720, vsync on, at the hall's door (0, -3).
+
+| Run | Simulating | Process avg / p95 ms | Physics avg / p95 ms | Nodes | Memory |
+|---|---|---|---|---|---|
+| Headless bank | 4 guards, 5 cameras, 5 civilians | 1.77 / 2.28 | 1.83 / 2.09 | 2,192 | 178 MB |
+| Headless jewelry / casino / depot / training | | 1.66 / 1.61 / 1.49 / 1.69 | 1.72 / 2.02 / 1.96 / 0.91 | 2,131–2,251 | 186–198 MB |
+| Headless Grand Bank | 15 guards, 15 cameras, 15 civilians | 2.62 / 3.01 | 2.85 / 3.27 | 5,309 | 294 MB |
+| Headless Grand Bank, Hard | 17 guards, 15 cameras, 13 civilians | 2.26 / 2.94 | 2.81 / 3.03 | 5,313 | 298 MB |
+| Window bank | | 60 fps, 1 % low 60, no slow frames | | 2,186 | 206 MB, 931 draw calls |
+| Window Grand Bank | | **60 fps, 1 % low 60, no slow frames** | physics 6.08 / 7.28 | 4,412 | 338 MB, 1,139 draw calls |
+
+- The Head Office's host simulation is about 5.5 ms a frame headless, inside the 16.7 ms frame and well over the small maps' ~3.5 ms (four times the NPCs). The 4 ms host budget in `docs/qa/performance.md` was set for the small maps; the owner lifted the Grand Bank's caps (`docs/DECISIONS.md`).
+- Windowed at the hall's door the Head Office holds 60 fps with the polish, the vault dressing and stage 6's nights all in. Steam Deck: still unmeasured.
+
 ## Grand Bank stage 6: variation, nights, the swap (2026-12-02, #356)
 
 Same local viewpoint probe and machine as stage 5 (Ryzen 7 3700X, RTX 2060, windowed 1600 × 900, seed 0, full population on Normal), at stage 4–5's 26 viewpoints plus three in the vault. The baseline is gb-stage5 measured the same day.
