@@ -55,7 +55,22 @@ func test_mitts_replace_gloves() -> void:
 	assert_true(_view.hands.has_gloves(), "two mitts built")
 	var meshes := _view.hands.right.find_children("*", "MeshInstance3D", true, false)
 	assert_false(meshes.is_empty())
-	assert_true((meshes[0] as MeshInstance3D).mesh is SphereMesh, "a cartoon mitt, not the glove model (#332)")
+	var mitt := (meshes[0] as MeshInstance3D).mesh
+	# The toon kit's own mitt (#423), or the ball mitt when the kit isn't there; never the glove model (#332).
+	var kit := FpHands.kit_mitt("round")
+	if kit != null:
+		assert_eq(mitt, kit, "the toon kit's mitt (#423)")
+	else:
+		assert_true(mitt is SphereMesh, "a cartoon mitt, not the glove model (#332)")
+
+
+func test_bean_bodies_keep_the_ball_mitts() -> void:
+	ToonKitSkin.enabled = false
+	var h := FpHands.new()
+	add_child_autofree(h)
+	ToonKitSkin.enabled = true
+	var meshes := h.right.find_children("*", "MeshInstance3D", true, false)
+	assert_true((meshes[0] as MeshInstance3D).mesh is SphereMesh, "--bean-bodies: the ball mitts")
 
 
 func test_empty_hands_show_both_mitts_low() -> void:

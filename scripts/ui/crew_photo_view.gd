@@ -392,8 +392,13 @@ func _add_member(c: Dictionary, x: float) -> void:
 		t.apply_state(t.get_meta("photo_state"), STEP)
 	_bodies.append(t)
 	if t.built:
+		var before := t.find_children("*", "MeshInstance3D", true, false)
 		for p: String in c.get("props", []):
 			_prop(t, p, c)
+		for mi: MeshInstance3D in t.find_children("*", "MeshInstance3D", true, false):
+			if not mi in before:
+				mi.set_meta(ToonKitSkin.KEEP_META, true)  # a prop: the kit draws the body, not this
+		ToonKitSkin.attach(t, int(c.id))  # the crew's toon kit look (#423)
 
 
 ## Builds prop `p` on toon `t` (body space: -Z is the front).

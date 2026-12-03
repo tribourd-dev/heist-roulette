@@ -25,3 +25,6 @@ Thumbs.db
 .godot-bin
 .smoke/
 .claude/settings.local.json
+
+# Toon character kit build output (rebuilt by tools/blender/run.sh)
+art/toon_kit/

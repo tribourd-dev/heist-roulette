@@ -24,11 +24,13 @@ Use only these (in `assets/materials/shared/`); anything else needs a reason in 
 | `mat_palette_emissive` | Screens, lamps, beacons |
 | `mat_glass` | Display cases, windows, the van windscreen |
 
-## Triangle budgets (enforced by `tests/unit/test_asset_budgets.gd`)
+## Triangle guide (reported by `tests/unit/test_asset_budgets.gd`)
 
-Name your model with its prefix so the test knows its budget:
+Not a cap since 2026-12-02 (the owner's decision): the test lists models over the guide
+and does not fail. The whole-level figure below is still the Steam Deck target.
+Name your model with its prefix so the test knows its guide:
 
-| Prefix | What | Max triangles |
+| Prefix | What | Guide triangles |
 |---|---|---|
 | `char_` | Character body + clothes | 3,000 |
 | `mask_` | Mask | 600 |

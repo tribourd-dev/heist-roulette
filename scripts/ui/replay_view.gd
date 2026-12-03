@@ -257,6 +257,7 @@ func _build() -> void:
 				var mask := Unlocks.get_def(str(m.get("mask", "")))
 				toon.set_look(outfit.look if not outfit.is_empty() else {"color": Color(0.2, 0.2, 0.22)},
 					PlayerScript.color_for_peer(int(m.get("id", 0))), mask.look if not mask.is_empty() else {})
+				ToonKitSkin.attach(toon, int(m.get("id", 0)))  # the crew's toon kit look (#423)
 			"n":
 				var npc := ToonNpc.for_role(str(m.get("role", "civilian")), str(m.get("name", "")), m.get("color", Color(0.55, 0.55, 0.6)))
 				npc.force_build = true

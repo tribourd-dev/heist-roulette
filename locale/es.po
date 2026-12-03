@@ -734,6 +734,9 @@ msgstr "Volver"
 msgid "Back gate to the cases"
 msgstr ""
 
+msgid "Back to the character you last saved"
+msgstr ""
+
 msgid "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming."
 msgstr ""
 
@@ -789,10 +792,16 @@ msgstr "Ciega una cámara con el PEM o el inhibidor."
 msgid "Blue screen! Smack it ({fire})"
 msgstr ""
 
+msgid "Bluff"
+msgstr ""
+
 msgid "Boardwalk"
 msgstr ""
 
 msgid "Boathouse roof"
+msgstr ""
+
+msgid "Body"
 msgstr ""
 
 msgid "Bold — notices fast, runs to report fast"
@@ -833,6 +842,9 @@ msgid "Break the door open (loud)"
 msgstr "Derribar la puerta (ruidoso)"
 
 msgid "Bucket"
+msgstr ""
+
+msgid "Build your crew member: body, face, hat and colours"
 msgstr ""
 
 msgid "Burn the loading door"
@@ -891,6 +903,9 @@ msgstr ""
 
 msgid "CAUGHT — hold E to free"
 msgstr "ATRAPADO — mantén E para liberar"
+
+msgid "CHARACTER"
+msgstr ""
 
 msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
 msgstr ""
@@ -995,6 +1010,9 @@ msgstr ""
 msgid "Catwalk"
 msgstr ""
 
+msgid "Caught"
+msgstr ""
+
 msgid "Caught in the lineup: half your win"
 msgstr ""
 
@@ -1006,6 +1024,9 @@ msgid "Challenge complete: %s (+$%s, +%d XP)"
 msgstr ""
 
 msgid "Champagne"
+msgstr ""
+
+msgid "Character"
 msgstr ""
 
 msgid "Charcoal"
@@ -1129,6 +1150,9 @@ msgstr "No se pudo unir (error %d)"
 
 msgid "Couldn't join that game (it may have ended)"
 msgstr "No se pudo unir a esa partida (puede que haya terminado)"
+
+msgid "Couldn't save"
+msgstr ""
 
 msgid "Count to a hundred."
 msgstr ""
@@ -1319,6 +1343,9 @@ msgstr ""
 msgid "Drag them"
 msgstr "Arrastrarlo"
 
+msgid "Drag to turn"
+msgstr ""
+
 msgid "Drill a truck lock: it's loud."
 msgstr "Taladra la cerradura de un camión: hace ruido."
 
@@ -1489,6 +1516,12 @@ msgid "Excuse me! Staff only!"
 msgstr ""
 
 msgid "Extra Pair of Hands"
+msgstr ""
+
+msgid "Extras"
+msgstr ""
+
+msgid "Eyes"
 msgstr ""
 
 msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
@@ -1968,6 +2001,9 @@ msgid "He was right about the soup."
 msgstr ""
 
 msgid "He's staring at the fern behind you."
+msgstr ""
+
+msgid "Head"
 msgstr ""
 
 msgid "Heads up: there's a patrol car doing the rounds later."
@@ -2642,6 +2678,9 @@ msgstr ""
 msgid "Maroon"
 msgstr "Granate"
 
+msgid "Mask"
+msgstr ""
+
 msgid "Masked already? Keen. Unmasked, a staff-only room only gets you noticed slowly. Masked, anyone who sees you calls it in fast."
 msgstr ""
 
@@ -2690,6 +2729,9 @@ msgstr "Espejo"
 msgid "Misdirection: the crew blamed someone else"
 msgstr ""
 
+msgid "Mix every part at random"
+msgstr ""
+
 msgid "Mmmph!"
 msgstr "¡Mmmph!"
 
@@ -2713,6 +2755,9 @@ msgstr ""
 
 msgid "Mouse sensitivity"
 msgstr "Sensibilidad del ratón"
+
+msgid "Mouth"
+msgstr ""
 
 msgid "Move along, please."
 msgstr ""
@@ -2858,6 +2903,9 @@ msgid "Not now"
 msgstr "Ahora no"
 
 msgid "Not on my shift… fine. Hands up."
+msgstr ""
+
+msgid "Not saved yet"
 msgstr ""
 
 msgid "Not that: carry it out yourself"
@@ -3155,6 +3203,9 @@ msgstr "¿Jugar el golpe de entrenamiento? (unos 10 minutos)"
 
 msgid "Play the tutorial heist together (no bots)"
 msgstr "Jugar juntos el golpe tutorial (sin bots)"
+
+msgid "Play this beat on your character"
+msgstr ""
 
 msgid "Player"
 msgstr "Jugador"
@@ -3475,7 +3526,13 @@ msgstr ""
 msgid "Same thing, apparently."
 msgstr ""
 
+msgid "Save"
+msgstr ""
+
 msgid "Save photo (P)"
+msgstr ""
+
+msgid "Saved"
 msgstr ""
 
 #, c-format
@@ -3576,6 +3633,12 @@ msgid "Shots fired!"
 msgstr ""
 
 msgid "Shouting draws guards (host)"
+msgstr ""
+
+msgid "Shuffle"
+msgstr ""
+
+msgid "Side-eye"
 msgstr ""
 
 msgid "Signal jammer"
@@ -3700,6 +3763,9 @@ msgid "Stand in front of the camera by the roller door."
 msgstr "Ponte delante de la cámara junto a la persiana metálica."
 
 msgid "Stand still to steady it, or get a hand"
+msgstr ""
+
+msgid "Start from this character"
 msgstr ""
 
 msgid "Start heist"
@@ -3985,6 +4051,9 @@ msgstr "%s está abriendo: %s… sigue manteniendo E"
 msgid "The '62 Château Fauxbourg"
 msgstr ""
 
+msgid "The Blinker"
+msgstr ""
+
 msgid "The Crew and one (1) statue, moments before the bank noticed."
 msgstr ""
 
@@ -4004,6 +4073,9 @@ msgid "The Crew, moments before the champagne."
 msgstr ""
 
 msgid "The Crew, moments before their mugshots."
+msgstr ""
+
+msgid "The Foreman"
 msgstr ""
 
 #, c-format
@@ -4038,6 +4110,12 @@ msgid "The Golden Ace"
 msgstr "The Golden Ace"
 
 msgid "The Golden Ace Hotel"
+msgstr ""
+
+msgid "The Gulper"
+msgstr ""
+
+msgid "The Mix-up"
 msgstr ""
 
 msgid "The Muscle"
@@ -4642,6 +4720,9 @@ msgstr ""
 msgid "Trucker"
 msgstr ""
 
+msgid "Try your Locker mask on this face"
+msgstr ""
+
 msgid "Turn off the security cameras."
 msgstr "Apaga las cámaras de seguridad."
 
@@ -4728,6 +4809,9 @@ msgid "Undefeated."
 msgstr ""
 
 msgid "Under the boardwalk"
+msgstr ""
+
+msgid "Undo changes"
 msgstr ""
 
 msgid "Unequip"
@@ -5105,6 +5189,9 @@ msgstr ""
 
 msgid "Your game version doesn't match the host's"
 msgstr "Tu versión del juego no coincide con la del anfitrión"
+
+msgid "Your outfit colour and your mask come from the Locker."
+msgstr ""
 
 #, c-format
 msgid "Your profile couldn't be read, so a fresh one was started. The old file was kept as %s."

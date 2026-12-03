@@ -259,6 +259,10 @@ func _publish_profile() -> void:
 	public_profile = {"rank": Profile.rank(), "mask": Profile.data.equipped.get("mask", "mask_plain"),
 		"outfit": Profile.data.equipped.get("outfit", "outfit_charcoal"),
 		"perk": Profile.data.equipped.get("perk", "")}  # gear perks (#231) are public
+	# The Character screen's look (#423), bounded on arrival. Nobody saved one yet:
+	# nothing is sent and the others see the character picked from our peer id.
+	if ToonKitSkin.enabled and Profile.data.get("toon_look") is Dictionary:
+		public_profile["toon_look"] = CharacterScreen.saved_look(Profile.data)
 	_apply_cosmetics()
 
 
@@ -431,6 +435,7 @@ func body_state() -> Dictionary:
 		"masked": _heist == null or not _heist.is_unmasked(id),
 		"outfit_look": outfit.look if not outfit.is_empty() else {"color": Color(0.2, 0.2, 0.22)},
 		"mask_look": mask.look if not mask.is_empty() else {},
+		"toon_look": public_profile.get("toon_look", {}),
 		# The cartoon body's poses (#332).
 		"holding": str(_heist.carried_tool(id)) if _heist != null and _heist.has_method("carried_tool") else "",
 		"dragged": _is_dragged(id),

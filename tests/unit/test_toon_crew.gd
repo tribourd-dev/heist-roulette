@@ -163,3 +163,37 @@ func test_airborne_comes_from_the_copy_moving_up_or_down() -> void:
 		p.global_position.y += 0.08
 		await wait_process_frames(1)
 	assert_true(b.airborne(), "rising: a jump")
+
+
+## #423: the toon kit draws the crew by default, the name label clears the
+## masked kit head, and --bean-bodies keeps the old shapes.
+func test_the_kit_draws_the_crew_by_default() -> void:
+	var p := _fake()
+	var label := Label3D.new()
+	label.name = "NameLabel"
+	label.position.y = 2.15
+	p.add_child(label)
+	p.state = {"masked": true, "outfit_look": {"color": Color(0.2, 0.6, 0.3)}, "mask_look": {"model": "mask_fox"},
+		"toon_look": {"options": {"head": "wide"}, "sliders": {"head_size": 1.25, "head_height": 1.2}}}
+	add_child_autofree(p)
+	var b := ToonCrew.attach(p, true)
+	await wait_process_frames(3)
+	var skin := b.toon.get_node_or_null("ToonKitSkin") as ToonKitSkin
+	if not ResourceLoader.exists(ToonKit.SCENE_PATH):
+		pending("no kit model (Git LFS pointer)")
+		return
+	assert_not_null(skin, "the kit draws the crew body")
+	assert_eq(skin.kit.resolved.appearance.options.head, "wide", "the player's saved look")
+	assert_true(skin.kit.resolved.derived.masked, "masked up")
+	assert_true(label.position.y > skin.kit.top() * b.toon.scale.y, "the name label over the mask")
+
+
+func test_bean_bodies_keep_the_old_shapes() -> void:
+	ToonKitSkin.enabled = false
+	var p := _fake()
+	add_child_autofree(p)
+	var b := ToonCrew.attach(p, true)
+	await wait_process_frames(2)
+	ToonKitSkin.enabled = true
+	assert_true(b.toon.built)
+	assert_null(b.toon.get_node_or_null("ToonKitSkin"), "--bean-bodies: no kit")
