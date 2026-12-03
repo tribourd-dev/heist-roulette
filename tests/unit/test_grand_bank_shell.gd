@@ -109,7 +109,8 @@ func test_the_headline_job_on_the_launch_board() -> void:
 func test_shell_builds_within_the_stage_0_limits() -> void:
 	var lvl := _build(0)
 	var nodes := lvl.find_children("*", "", true, false).size()
-	assert_lt(nodes, 4500, "nodes (spec target 4,500; stop at 6,000)")
+	# The owner lifted the 4,500 node cap (2026-12-02: reported, not gating); 6,000 is still where to stop and look.
+	assert_lt(nodes, 6000, "nodes (reported, not gating since 2026-12-02; stop at 6,000)")
 	assert_lt(lvl.bake_ms, 5000.0, "the navmesh bake (stop at 5 s)")
 	assert_gt(lvl.nav_regions.size(), 30, "one region per zone")
 	assert_lte(lvl.lowest_floor(), Storey.y(GrandBankRooms.LOWEST), "B2 isn't 'off the map'")

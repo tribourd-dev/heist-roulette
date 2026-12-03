@@ -30,6 +30,8 @@ func _solids() -> Array:
 	var out := []
 	for row: Array in GBPolish.last_rows:
 		out.append([GBPolish.clutter_box(row), "%s %s at (%s, %s)" % [row[1], row[2], row[3], row[4]], int(row[0])])
+	for row: Array in GBPolishRooms.last_rows:
+		out.append([GBPolishRooms.box_of(row), "%s %s at (%s, %s)" % [row[1], row[2], row[3], row[4]], int(row[0])])
 	for s: Array in GBStreet.solids():
 		out.append([s[0], s[1], 0])
 	return out
@@ -39,7 +41,7 @@ func test_kit_kinds_build() -> void:
 	for kind: String in GBPolishKit.KINDS:
 		var m := GBPolishKit.local_mesh(kind, 1, false)
 		assert_false(m.is_empty(), "%s has pieces" % kind)
-		if not GBPolishKit.KINDS[kind].solid and not kind in ["troffer", "pendant", "bulkhead", "strip", "lantern"]:
+		if not GBPolishKit.KINDS[kind].solid and not kind in ["troffer", "pendant", "bulkhead", "strip", "lantern", "rug_border", "quote_board", "pipe_run", "president_dress", "pair_screens"]:
 			for mat: String in m:
 				for v: Vector3 in m[mat][0]:
 					assert_lt(v.z, GBPolishKit.WALL_PROUD + 0.001, "%s stays within %.2f m of its wall" % [kind, GBPolishKit.WALL_PROUD])
@@ -55,6 +57,14 @@ func test_built_on_both_layouts() -> void:
 		assert_gt(int(c.get("wall", 0)), 250, "wall dressing (seed %d)" % seed_value)
 		assert_gt(int(c.get("corners", 0)), 40, "corner pieces (seed %d)" % seed_value)
 		assert_gt(int(c.get("rugs", 0)), 8, "rugs (seed %d)" % seed_value)
+		assert_gt(int(c.get("islands", 0)), 80, "islands and cabinets in the rooms' middles (seed %d)" % seed_value)
+		for row: Array in GBPolishRooms.last_rows:
+			assert_ne(row[6], "D12", "no island in the vault: %s" % [row])
+			assert_false(row[1] in GBPolishRooms.WALKWAYS, "no island on a walkway: %s" % [row])
+		var islands := lvl._nav.find_children(GBPolishRooms.BODY + "*", "StaticBody3D", false, false)
+		assert_gt(islands.size(), 8, "the islands' bodies are under the navmesh region (guards path round them)")
+		for b in islands:
+			assert_true(b.has_meta(GBColliderFold.FOLDED), "%s is folded" % b.name)
 		assert_eq(lvl._nav.find_children(GBPolish.BODY + "*", "", true, false).size(), 0, "no polish collider under the navmesh region")
 		assert_gt(lvl.find_children(GBPolish.BODY + "*", "StaticBody3D", false, false).size(), 8, "a body per district and storey")
 		for row: Array in GBPolish.last_rows:
@@ -74,6 +84,8 @@ func test_solids_clear_routes_people_doors_and_van() -> void:
 		paths.append(["way in " + str(a.id), a.path])
 	for r in GBRoutes.layer_routes():
 		paths.append(["layer route " + str(r.get("id", "?")), r.path])
+	for r in GBRoutes.job_routes():
+		paths.append(["job route " + str(r.get("id", "?")), r.path])
 	for sol: Array in _solids():
 		var r := _rect(sol[0])
 		var k: int = sol[2]
@@ -118,6 +130,8 @@ func _overlaps(seed_value: int) -> void:
 	var space := lvl.get_world_3d().direct_space_state
 	var own: Array[RID] = []
 	for b in lvl.find_children(GBPolish.BODY + "*", "StaticBody3D", false, false):
+		own.append((b as CollisionObject3D).get_rid())
+	for b in lvl._nav.find_children(GBPolishRooms.BODY + "*", "StaticBody3D", false, false):
 		own.append((b as CollisionObject3D).get_rid())
 	for b in lvl.find_children(GBStreet.BODY + "*", "StaticBody3D", false, false):
 		own.append((b as CollisionObject3D).get_rid())

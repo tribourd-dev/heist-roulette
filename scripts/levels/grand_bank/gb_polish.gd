@@ -75,16 +75,20 @@ const BODY := "PolishClutter"  # i18n-ignore (node names)
 
 static var last_ms := 0.0
 static var last_counts := {}
+## The last build's taken boxes (diagnostics).
+static var last_taken: Taken
 
 
 static func build(lvl: GrandBankLevel) -> void:
 	var t0 := Time.get_ticks_usec()
 	_walls_of = 0
 	var taken := _taken_boxes(lvl)
+	last_taken = taken
 	var runs := wall_runs(lvl)
 	var t1 := Time.get_ticks_usec()
 	var areas := {}
 	var corners := _corners(lvl, areas, clutter_rows(runs, taken))
+	var islands := GBPolishRooms.build(lvl, areas, runs, taken)
 	var t2 := Time.get_ticks_usec()
 	var fits := _fittings(lvl, areas)
 	var walls := _wall_dressing(lvl, areas, runs, taken)
@@ -96,7 +100,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	for area: String in areas:
 		for mi in Arch.emit(lvl, "Polish", areas[area], false):  # i18n-ignore (node names)
 			mi.set_meta("storey", int(area.get_slice(":", 0)))
-	last_counts = {"fittings": fits[0], "lights": fits[1], "wall": walls, "rugs": rugs, "corners": corners,
+	last_counts = {"fittings": fits[0], "lights": fits[1], "wall": walls, "rugs": rugs, "corners": corners, "islands": islands,
 		"ms": [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (t4 - t3) / 1000.0]}
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 
@@ -116,9 +120,12 @@ static func place(lvl: Level, areas: Dictionary, k: int, district: String, kind:
 		areas[area] = {}
 	var xf := Transform3D(Basis(Vector3.UP, -yaw if lvl.mirrored else yaw), lvl._m(origin))
 	var turn := Transform3D(xf.basis, Vector3.ZERO)
-	var local := GBPolishKit.local_mesh(kind, variant, lvl.mirrored)
+	# The kit's own kinds, or stage 5's furniture (GBFurniture) in the district's accent.
+	var own := GBPolishKit.KINDS.has(kind)
+	var local := GBPolishKit.local_mesh(kind, variant, lvl.mirrored) if own \
+		else GBFurniture.local_mesh(kind, GBFurniture.ACCENT.get(district, "blue"), lvl.mirrored)
 	for mat: String in local:
-		var b := Arch.part(lvl, areas[area], GBPolishKit.material(mat))
+		var b := Arch.part(lvl, areas[area], GBPolishKit.material(mat) if own else GBFurniture.material(mat))
 		b.verts.append_array(xf * (local[mat][0] as PackedVector3Array))
 		b.norms.append_array(turn * (local[mat][1] as PackedVector3Array))
 
@@ -379,6 +386,15 @@ class Taken:
 					return false
 		return true
 
+	## The first box added that `box` (grown 5 cm) meets, or an empty AABB (diagnostics).
+	func hit(box: AABB) -> AABB:
+		var g := box.grow(0.05)
+		for c in _cells(g):
+			for t: AABB in cells.get(c, []):
+				if g.intersects(t):
+					return t
+		return AABB()
+
 	func _cells(box: AABB) -> Array[Vector2i]:
 		var out: Array[Vector2i] = []
 		for x in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
@@ -526,23 +542,59 @@ static func _on(y: float, k: int) -> bool:
 ## answer, patrol, person, door, stair end, hole, spawn and the van? The same
 ## rules test_grand_bank_dressing.gd checks every solid against. Pure.
 static func clear(row: Array, box: AABB) -> bool:
-	var k := int(row[0])
 	var r := _flat(box)
-	for h in GrandBankRooms.holes_on(k):
-		if h.grow(0.3).intersects(r):
+	var c: Dictionary = _keep_clear(int(row[0]))
+	for a: Rect2 in c.rects:
+		if a.intersects(r):
 			return false
+	for sg: Array in c.segs:
+		if (sg[3] as Rect2).intersects(r) and seg_rect(sg[0], sg[1], r) <= float(sg[2]):
+			return false
+	return true
+
+
+static var _clear_cache := {}
+
+
+## What storey `k` keeps clear, built once from the tables: {rects: [Rect2]
+## (holes, door aprons), segs: [[a, b, clearance, a box round them]]: every
+## way-in and layer-answer leg, patrol waypoint and leg, lane, person's spot,
+## stair end and spawn}. Pure (given the tables).
+static func _keep_clear(k: int) -> Dictionary:
+	if _clear_cache.has(k):
+		return _clear_cache[k]
+	var rects: Array[Rect2] = []
+	var segs: Array = []
+	for h in GrandBankRooms.holes_on(k):
+		rects.append(h.grow(0.3))
+	for d: Array in GrandBankRooms.DOORS:
+		if int(d[0]) != k:
+			continue
+		var w := float(d[3]) / 2.0 + DOOR_SIDE
+		var apron := Rect2(d[1] - w, d[2] - DOOR_APRON, w * 2.0, DOOR_APRON * 2.0) if d[4] == "x" \
+			else Rect2(d[1] - DOOR_APRON, d[2] - w, DOOR_APRON * 2.0, w * 2.0)
+		rects.append(apron.grow(0.05))
+	var add := func(a: Vector3, b: Vector3, clearance: float) -> void:
+		var box := Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z))).grow(clearance + 0.01)
+		segs.append([a, b, clearance, box])
 	for path: Array in _paths():
 		for i in range(1, path.size()):
 			var p0 := ApproachCheck.point_of(path[i - 1])
 			var p1 := ApproachCheck.point_of(path[i])
-			if _on(p0.y, k) and _on(p1.y, k) and seg_rect(p0, p1, r) <= SWEEP_CLEAR + 0.05:
-				return false
+			if _on(p0.y, k) and _on(p1.y, k):
+				add.call(p0, p1, SWEEP_CLEAR + 0.05)
+	var routes: Array = []
 	for g: Dictionary in GBPopulation.GUARDS:
-		if not _route_clear(g.route, k, r):
-			return false
-	for lane: Array in GBPopulation.LANES:
-		if not _route_clear(lane, k, r):
-			return false
+		routes.append(g.route)
+	routes.append_array(GBPopulation.LANES)
+	for pts: Array in routes:
+		for i in pts.size():
+			var p: Vector3 = pts[i]
+			if not _on(p.y, k):
+				continue
+			add.call(p, p, GUARD_CLEAR + 0.05)
+			if i > 0 and _on((pts[i - 1] as Vector3).y, k):
+				add.call(pts[i - 1], p, LEG_CLEAR + 0.05)
 	var people: Array = GBPopulation.STAFF.duplicate()
 	people.append_array(GBPopulation.CUSTOMERS)
 	people.append(GBPopulation.PRESIDENT)
@@ -550,37 +602,17 @@ static func clear(row: Array, box: AABB) -> bool:
 		var spots: Array = [s.at]
 		spots.append_array(s.wander)
 		for p: Vector3 in spots:
-			if _on(p.y, k) and seg_rect(p, p, r) <= PERSON_CLEAR + 0.05:
-				return false
-	for d: Array in GrandBankRooms.DOORS:
-		if int(d[0]) != k:
-			continue
-		var w := float(d[3]) / 2.0 + DOOR_SIDE
-		var apron := Rect2(d[1] - w, d[2] - DOOR_APRON, w * 2.0, DOOR_APRON * 2.0) if d[4] == "x" \
-			else Rect2(d[1] - DOOR_APRON, d[2] - w, DOOR_APRON * 2.0, w * 2.0)
-		if r.intersects(apron.grow(0.05)):
-			return false
+			if _on(p.y, k):
+				add.call(p, p, PERSON_CLEAR + 0.05)
 	for s: Dictionary in GrandBankRooms.STAIRS:
 		for end: Vector3 in [s.low, s.high]:
-			if _on(end.y, k) and seg_rect(end, end, r) <= STAIR_CLEAR + 0.05:
-				return false
+			if _on(end.y, k):
+				add.call(end, end, STAIR_CLEAR + 0.05)
 	if k == 0:
 		for sp in [Vector3(-3, 0, 3.2), Vector3(3, 0, 3.2)]:
-			if seg_rect(sp, sp, r) <= 1.0:
-				return false
-	return true
-
-
-static func _route_clear(pts: Array, k: int, r: Rect2) -> bool:
-	for i in pts.size():
-		var p: Vector3 = pts[i]
-		if not _on(p.y, k):
-			continue
-		if seg_rect(p, p, r) <= GUARD_CLEAR + 0.05:
-			return false
-		if i > 0 and _on((pts[i - 1] as Vector3).y, k) and seg_rect(pts[i - 1], p, r) <= LEG_CLEAR + 0.05:
-			return false
-	return true
+			add.call(sp, sp, 1.0)
+	_clear_cache[k] = {"rects": rects, "segs": segs}
+	return _clear_cache[k]
 
 
 static var _path_cache: Array = []
@@ -592,6 +624,8 @@ static func _paths() -> Array:
 			_path_cache.append(a.path)
 		for r in GBRoutes.layer_routes():
 			_path_cache.append(r.path)
+		for r in GBRoutes.job_routes():
+			_path_cache.append(r.path)  # the six jobs' ways (test_grand_bank_layers.gd sweeps them)
 	return _path_cache
 
 

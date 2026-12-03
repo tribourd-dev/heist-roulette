@@ -90,6 +90,8 @@ The owner lifted the node, draw-call and build-time caps (`docs/DECISIONS.md`): 
 - **The worst frame spikes** (25–45 ms, before and after alike) come with switching viewpoints in the probe, not with the polish.
 - `--dev-route-run --level=grand_bank`: 12/12 ways in and 19/19 layer answers on seeds 0, 1 and 7.
 
+**Round two** (the rooms' middles, `GBPolishRooms`; same probe, machine and load): 264 islands and cabinets. Worst viewpoint **1,230** draw calls (the loans hall), the president's office 1,195; slowest **101 fps** with vsync off (the president's office); nodes 5,129; the build **3,658 ms** (the polish 994 ms, of which the islands 483 ms: each candidate is checked against the routes, the people and the other solids, with a 2 m grid and a per-storey cache of what to keep clear).
+
 ## Grand Bank stage 5: dressing (2026-12-02, #355)
 
 Measured with the same local viewpoint probe as stage 4: one windowed process, 1600 × 900, the full population on Normal, at stage 4's 34 viewpoints plus stage 5's district views. Then `--perf=12` windowed with vsync on.
