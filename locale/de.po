@@ -729,6 +729,15 @@ msgstr "FORTGESCHRITTENES TRAINING — %s"
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr "ALARM!  %s  Polizei in %d:%02d"
 
+msgid "ARCHIVES"
+msgstr ""
+
+msgid "ARMOURED-CAR BAY"
+msgstr ""
+
+msgid "ARMOURY"
+msgstr ""
+
 msgid "ATM"
 msgstr ""
 
@@ -787,6 +796,9 @@ msgstr ""
 msgid "An untied guard raised the alarm!"
 msgstr ""
 
+msgid "Archives"
+msgstr ""
+
 msgid "Archivist"
 msgstr ""
 
@@ -826,7 +838,13 @@ msgstr ""
 msgid "BLOOPER REEL"
 msgstr ""
 
+msgid "BOARDROOM"
+msgstr ""
+
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
+msgstr ""
+
+msgid "BRANCH MANAGER"
 msgstr ""
 
 msgid "BULLION CART"
@@ -905,6 +923,9 @@ msgstr ""
 msgid "Bluff"
 msgstr ""
 
+msgid "Boardroom"
+msgstr ""
+
 msgid "Boardwalk"
 msgstr ""
 
@@ -947,6 +968,9 @@ msgid "Brace the drill (it heats slower)"
 msgstr ""
 
 msgid "Bracing the drill…"
+msgstr ""
+
+msgid "Branch manager"
 msgstr ""
 
 msgid "Break something open the loud way."
@@ -1012,6 +1036,9 @@ msgstr ""
 msgid "CASH HOIST: LOOT ONLY"
 msgstr ""
 
+msgid "CASH OFFICE"
+msgstr ""
+
 msgid "CASING — look around like a customer; staff-only rooms draw attention"
 msgstr ""
 
@@ -1019,6 +1046,9 @@ msgid "CAUGHT — hold E to free"
 msgstr "GEFASST — E halten zum Befreien"
 
 msgid "CHARACTER"
+msgstr ""
+
+msgid "CHECKPOINT"
 msgstr ""
 
 msgid "CLERK'S LEDGER"
@@ -1030,7 +1060,13 @@ msgstr ""
 msgid "COIN VAULT"
 msgstr ""
 
+msgid "CONTROL ROOM"
+msgstr ""
+
 msgid "COUNT ROOM — keycard, then lasers; a skylight above"
+msgstr ""
+
+msgid "COUNTING ROOM"
 msgstr ""
 
 msgid "COURIER"
@@ -1103,6 +1139,9 @@ msgstr ""
 msgid "Canopy"
 msgstr ""
 
+msgid "Canteen"
+msgstr ""
+
 msgid "Canvas"
 msgstr ""
 
@@ -1123,6 +1162,9 @@ msgstr ""
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop)"
+msgstr ""
+
+msgid "Cash office"
 msgstr ""
 
 msgid "Cash, junk, a dye pack or a bell"
@@ -1225,6 +1267,9 @@ msgstr "Farben für Farbenblinde"
 msgid "Companionway"
 msgstr ""
 
+msgid "Company secretary"
+msgstr ""
+
 msgid "Complete 25 objectives."
 msgstr "Schließe 25 Ziele ab."
 
@@ -1288,6 +1333,9 @@ msgid "Count to a hundred."
 msgstr ""
 
 msgid "CountLasers"
+msgstr ""
+
+msgid "Counting room"
 msgstr ""
 
 msgid "Crack and Run"
@@ -1559,6 +1607,9 @@ msgstr "EMP"
 msgid "ESCAPED BEFORE"
 msgstr ""
 
+msgid "EXECUTIVE LOUNGE"
+msgstr ""
+
 msgid "Earned in the training heist"
 msgstr "Im Trainingscoup verdient"
 
@@ -1653,6 +1704,9 @@ msgid "Everything's alarmed. Even me."
 msgstr ""
 
 msgid "Excuse me! Staff only!"
+msgstr ""
+
+msgid "Executive lounge"
 msgstr ""
 
 msgid "Extra Pair of Hands"
@@ -1850,6 +1904,9 @@ msgid "GOTCHA! Somebody take a photo for the newsletter!"
 msgstr ""
 
 msgid "GRABBED — tap {jump} to struggle free"
+msgstr ""
+
+msgid "GUARDS' MESS"
 msgstr ""
 
 msgid "Gala guest: staff door"
@@ -2613,6 +2670,9 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
+msgid "LOANS"
+msgstr ""
+
 msgid "LOCKED"
 msgstr "VERSCHLOSSEN"
 
@@ -2786,6 +2846,9 @@ msgstr "Lumière Jewellers"
 msgid "MAIL OUT →"
 msgstr ""
 
+msgid "MAIL ROOM"
+msgstr ""
+
 #, c-format
 msgid "MAIN JOB: %s, %s"
 msgstr "HAUPTAUFTRAG: %s, %s"
@@ -2795,6 +2858,9 @@ msgstr ""
 
 msgid "Made Man"
 msgstr "Ehrenmann"
+
+msgid "Mail room"
+msgstr ""
 
 msgid "MailClerk"
 msgstr ""
@@ -3271,6 +3337,9 @@ msgstr ""
 msgid "PICK THE JOB"
 msgstr ""
 
+msgid "PLANT ROOM"
+msgstr ""
+
 msgid "PLEASE HOLD ON"
 msgstr ""
 
@@ -3279,6 +3348,12 @@ msgstr "POLIZEI"
 
 #, c-format
 msgid "POWER CUT — cameras are down, drills and laptops are dead (%d s)"
+msgstr ""
+
+msgid "PRIVATE BANKING"
+msgstr ""
+
+msgid "PUMP ROOM"
 msgstr ""
 
 msgid "Pack Mule"
@@ -3646,6 +3721,9 @@ msgstr "SABOTEUR"
 msgid "SABOTEUR WINS"
 msgstr "DER SABOTEUR GEWINNT"
 
+msgid "SAFE DEPOSIT"
+msgstr ""
+
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
@@ -3659,7 +3737,13 @@ msgstr ""
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
 msgstr ""
 
+msgid "SECURITY"
+msgstr ""
+
 msgid "SECURITY TAPES"
+msgstr ""
+
+msgid "SERVER ROOM"
 msgstr ""
 
 msgid "SETTINGS"
@@ -3672,10 +3756,16 @@ msgstr "ZUSCHAUER: %s — klicken zum Wechseln · du kannst mit anderen Zuschaue
 msgid "STAFF DOOR — keyed lock"
 msgstr "PERSONALTÜR — Schlüsselschloss"
 
+msgid "STAFF LOCKERS"
+msgstr ""
+
 msgid "STAFF ONLY"
 msgstr ""
 
 msgid "STAFF ONLY — you're trespassing: guards and cameras notice you here"
+msgstr ""
+
+msgid "STAFF ROOM"
 msgstr ""
 
 msgid "STAFF — a driver with keys"
@@ -3708,11 +3798,17 @@ msgstr ""
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr "UNAUFFÄLLIG — bleib außer Sicht von Wachen und Kameras"
 
+msgid "STORES"
+msgstr ""
+
 msgid "STUDY — keyed lock, a wall safe inside"
 msgstr ""
 
 msgid "SWAT sealed the building. The crew is busted."
 msgstr "Das SEK hat das Gebäude abgeriegelt. Die Crew ist geschnappt."
+
+msgid "Safe deposits"
+msgstr ""
 
 #, c-format
 msgid "Safe: %s"
@@ -3785,6 +3881,9 @@ msgstr "Gesichert: $%s"
 
 #, c-format
 msgid "Secured: $%s / $%s"
+msgstr ""
+
+msgid "Security wing"
 msgstr ""
 
 msgid "Security! Over here!"
@@ -3970,6 +4069,9 @@ msgstr "Personal"
 msgid "Staff areas are staff only. Even if the door's open."
 msgstr ""
 
+msgid "Staff lockers"
+msgstr ""
+
 msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
 msgstr ""
 
@@ -4026,6 +4128,9 @@ msgstr ""
 
 msgid "Stick sensitivity"
 msgstr "Stick-Empfindlichkeit"
+
+msgid "Stores"
+msgstr ""
 
 msgid "Storm the yacht"
 msgstr ""
@@ -4091,6 +4196,9 @@ msgstr "DER PLAN\n1. Dietriche → Büro\n2. Laptop → Kamerapanel\n3. Bohrer �
 msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
 msgstr "DIE POLIZEI STÜRMT DAS GEBÄUDE!  %d s"
 
+msgid "THE PRESIDENT"
+msgstr ""
+
 msgid "THE PROSPEROUS &\nUNASSAILABLE BANK"
 msgstr ""
 
@@ -4133,6 +4241,9 @@ msgstr ""
 msgid "TONIGHT: an armoured delivery out back — $%s on the cart, one more guard"
 msgstr ""
 
+msgid "TRADING FLOOR"
+msgstr ""
+
 #, c-format
 msgid "TRAINING %d/2 — %s"
 msgstr "TRAINING %d/2 — %s"
@@ -4142,6 +4253,9 @@ msgstr "TRAINING — der Übungsparcours der Crew"
 
 msgid "TRUCKS — three, one loaded"
 msgstr "LKW — drei, einer beladen"
+
+msgid "TUBE EXCHANGE"
+msgstr ""
 
 msgid "TUBE STATION"
 msgstr ""
@@ -4651,6 +4765,9 @@ msgstr "Die Polizei ist da. Die Crew ist geschnappt."
 msgid "The police stormed the building."
 msgstr ""
 
+msgid "The president"
+msgstr ""
+
 msgid "The president carries one; the other is in a cabinet"
 msgstr ""
 
@@ -4935,6 +5052,9 @@ msgstr "Gesamt: $%s   ·   +%d XP"
 msgid "Trader"
 msgstr ""
 
+msgid "Trading floor"
+msgstr ""
+
 msgid "Training heist"
 msgstr "Trainingscoup"
 
@@ -4951,6 +5071,9 @@ msgid "Trucker"
 msgstr ""
 
 msgid "Try your Locker mask on this face"
+msgstr ""
+
+msgid "Tube Exchange"
 msgstr ""
 
 msgid "Turn off the security cameras."
@@ -5350,6 +5473,9 @@ msgstr "Weltreise"
 
 msgid "YARD — chained gate"
 msgstr "HOF — verkettetes Tor"
+
+msgid "YOU ARE HERE"
+msgstr ""
 
 msgid "YOUR OBJECTIVE (CHAOS)"
 msgstr "DEIN ZIEL (CHAOS)"

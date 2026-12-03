@@ -1151,8 +1151,9 @@ static func _panel(level: Level, parts: Dictionary, side: Array, run: Array, fac
 ## The level's wall-like colliders on the storey whose floor is `base`, as
 ## unmirrored AABBs: boxes at least 2 m tall, not doors or other obstacles, not
 ## breaches, not bodies marked "no_paint" (a plain box standing in for a shut
-## door). (Rotated walls count by their bounding box.)
-static func wall_boxes(level: Level, base: float) -> Array[AABB]:
+## door). (Rotated walls count by their bounding box.) `every_storey`: every
+## storey's at once, whatever `base` (the caller sorts them by height).
+static func wall_boxes(level: Level, base: float, every_storey := false) -> Array[AABB]:
 	var out: Array[AABB] = []
 	for body: StaticBody3D in level.find_children("*", "StaticBody3D", true, false):
 		if body.get_script() != null or body.has_meta("interact_id") or body.has_meta("no_paint") or str(body.name).begins_with("Breach"):  # i18n-ignore (node names)
@@ -1164,7 +1165,7 @@ static func wall_boxes(level: Level, base: float) -> Array[AABB]:
 				continue
 			var size: Vector3 = ((c as CollisionShape3D).shape as BoxShape3D).size
 			var box := _to_level(level, c) * AABB(-size / 2.0, size)
-			if box.size.y < 2.0 or box.end.y < base + 0.5 or box.position.y > base + Level.WALL_H - 0.5:
+			if box.size.y < 2.0 or (not every_storey and (box.end.y < base + 0.5 or box.position.y > base + Level.WALL_H - 0.5)):
 				continue
 			if level.mirrored:
 				box.position.x = -(box.position.x + box.size.x)

@@ -729,6 +729,15 @@ msgstr "进阶训练 — %s"
 msgid "ALARM!  %s  Police arrive in %d:%02d"
 msgstr "警报！  %s  警察将在 %d:%02d 后到达"
 
+msgid "ARCHIVES"
+msgstr ""
+
+msgid "ARMOURED-CAR BAY"
+msgstr ""
+
+msgid "ARMOURY"
+msgstr ""
+
 msgid "ATM"
 msgstr ""
 
@@ -787,6 +796,9 @@ msgstr ""
 msgid "An untied guard raised the alarm!"
 msgstr ""
 
+msgid "Archives"
+msgstr ""
+
 msgid "Archivist"
 msgstr ""
 
@@ -826,7 +838,13 @@ msgstr ""
 msgid "BLOOPER REEL"
 msgstr ""
 
+msgid "BOARDROOM"
+msgstr ""
+
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
+msgstr ""
+
+msgid "BRANCH MANAGER"
 msgstr ""
 
 msgid "BULLION CART"
@@ -905,6 +923,9 @@ msgstr ""
 msgid "Bluff"
 msgstr ""
 
+msgid "Boardroom"
+msgstr ""
+
 msgid "Boardwalk"
 msgstr ""
 
@@ -947,6 +968,9 @@ msgid "Brace the drill (it heats slower)"
 msgstr ""
 
 msgid "Bracing the drill…"
+msgstr ""
+
+msgid "Branch manager"
 msgstr ""
 
 msgid "Break something open the loud way."
@@ -1012,6 +1036,9 @@ msgstr ""
 msgid "CASH HOIST: LOOT ONLY"
 msgstr ""
 
+msgid "CASH OFFICE"
+msgstr ""
+
 msgid "CASING — look around like a customer; staff-only rooms draw attention"
 msgstr ""
 
@@ -1019,6 +1046,9 @@ msgid "CAUGHT — hold E to free"
 msgstr "被捕——按住 E 解救"
 
 msgid "CHARACTER"
+msgstr ""
+
+msgid "CHECKPOINT"
 msgstr ""
 
 msgid "CLERK'S LEDGER"
@@ -1030,7 +1060,13 @@ msgstr ""
 msgid "COIN VAULT"
 msgstr ""
 
+msgid "CONTROL ROOM"
+msgstr ""
+
 msgid "COUNT ROOM — keycard, then lasers; a skylight above"
+msgstr ""
+
+msgid "COUNTING ROOM"
 msgstr ""
 
 msgid "COURIER"
@@ -1103,6 +1139,9 @@ msgstr ""
 msgid "Canopy"
 msgstr ""
 
+msgid "Canteen"
+msgstr ""
+
 msgid "Canvas"
 msgstr ""
 
@@ -1123,6 +1162,9 @@ msgstr ""
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop)"
+msgstr ""
+
+msgid "Cash office"
 msgstr ""
 
 msgid "Cash, junk, a dye pack or a bell"
@@ -1225,6 +1267,9 @@ msgstr "色盲友好配色"
 msgid "Companionway"
 msgstr ""
 
+msgid "Company secretary"
+msgstr ""
+
 msgid "Complete 25 objectives."
 msgstr "完成 25 个目标。"
 
@@ -1288,6 +1333,9 @@ msgid "Count to a hundred."
 msgstr ""
 
 msgid "CountLasers"
+msgstr ""
+
+msgid "Counting room"
 msgstr ""
 
 msgid "Crack and Run"
@@ -1559,6 +1607,9 @@ msgstr "电磁脉冲"
 msgid "ESCAPED BEFORE"
 msgstr ""
 
+msgid "EXECUTIVE LOUNGE"
+msgstr ""
+
 msgid "Earned in the training heist"
 msgstr "在训练行动中获得"
 
@@ -1653,6 +1704,9 @@ msgid "Everything's alarmed. Even me."
 msgstr ""
 
 msgid "Excuse me! Staff only!"
+msgstr ""
+
+msgid "Executive lounge"
 msgstr ""
 
 msgid "Extra Pair of Hands"
@@ -1850,6 +1904,9 @@ msgid "GOTCHA! Somebody take a photo for the newsletter!"
 msgstr ""
 
 msgid "GRABBED — tap {jump} to struggle free"
+msgstr ""
+
+msgid "GUARDS' MESS"
 msgstr ""
 
 msgid "Gala guest: staff door"
@@ -2613,6 +2670,9 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
+msgid "LOANS"
+msgstr ""
+
 msgid "LOCKED"
 msgstr "锁定"
 
@@ -2786,6 +2846,9 @@ msgstr "Lumière Jewellers"
 msgid "MAIL OUT →"
 msgstr ""
 
+msgid "MAIL ROOM"
+msgstr ""
+
 #, c-format
 msgid "MAIN JOB: %s, %s"
 msgstr "主要任务：%s，%s"
@@ -2795,6 +2858,9 @@ msgstr ""
 
 msgid "Made Man"
 msgstr "大人物"
+
+msgid "Mail room"
+msgstr ""
 
 msgid "MailClerk"
 msgstr ""
@@ -3271,6 +3337,9 @@ msgstr ""
 msgid "PICK THE JOB"
 msgstr ""
 
+msgid "PLANT ROOM"
+msgstr ""
+
 msgid "PLEASE HOLD ON"
 msgstr ""
 
@@ -3279,6 +3348,12 @@ msgstr "警察"
 
 #, c-format
 msgid "POWER CUT — cameras are down, drills and laptops are dead (%d s)"
+msgstr ""
+
+msgid "PRIVATE BANKING"
+msgstr ""
+
+msgid "PUMP ROOM"
 msgstr ""
 
 msgid "Pack Mule"
@@ -3646,6 +3721,9 @@ msgstr "内鬼"
 msgid "SABOTEUR WINS"
 msgstr "内鬼获胜"
 
+msgid "SAFE DEPOSIT"
+msgstr ""
+
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
@@ -3659,7 +3737,13 @@ msgstr ""
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
 msgstr ""
 
+msgid "SECURITY"
+msgstr ""
+
 msgid "SECURITY TAPES"
+msgstr ""
+
+msgid "SERVER ROOM"
 msgstr ""
 
 msgid "SETTINGS"
@@ -3672,10 +3756,16 @@ msgstr "正在观战 %s——点击切换 · 你可以和其他观众交谈"
 msgid "STAFF DOOR — keyed lock"
 msgstr "员工门——钥匙锁"
 
+msgid "STAFF LOCKERS"
+msgstr ""
+
 msgid "STAFF ONLY"
 msgstr ""
 
 msgid "STAFF ONLY — you're trespassing: guards and cameras notice you here"
+msgstr ""
+
+msgid "STAFF ROOM"
 msgstr ""
 
 msgid "STAFF — a driver with keys"
@@ -3708,11 +3798,17 @@ msgstr ""
 msgid "STEALTH — stay out of sight of guards and cameras"
 msgstr "潜行——避开保安和摄像头的视线"
 
+msgid "STORES"
+msgstr ""
+
 msgid "STUDY — keyed lock, a wall safe inside"
 msgstr ""
 
 msgid "SWAT sealed the building. The crew is busted."
 msgstr "特警封锁了大楼。团伙被捕了。"
+
+msgid "Safe deposits"
+msgstr ""
 
 #, c-format
 msgid "Safe: %s"
@@ -3785,6 +3881,9 @@ msgstr "已存放：$%s"
 
 #, c-format
 msgid "Secured: $%s / $%s"
+msgstr ""
+
+msgid "Security wing"
 msgstr ""
 
 msgid "Security! Over here!"
@@ -3970,6 +4069,9 @@ msgstr "员工"
 msgid "Staff areas are staff only. Even if the door's open."
 msgstr ""
 
+msgid "Staff lockers"
+msgstr ""
+
 msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
 msgstr ""
 
@@ -4026,6 +4128,9 @@ msgstr ""
 
 msgid "Stick sensitivity"
 msgstr "摇杆灵敏度"
+
+msgid "Stores"
+msgstr ""
 
 msgid "Storm the yacht"
 msgstr ""
@@ -4091,6 +4196,9 @@ msgstr "计划\n1. 开锁器 → 办公室\n2. 笔记本 → 摄像头面板\n3.
 msgid "THE POLICE ARE STORMING THE BUILDING!  %d s"
 msgstr "警察正在冲进大楼！  %d 秒"
 
+msgid "THE PRESIDENT"
+msgstr ""
+
 msgid "THE PROSPEROUS &\nUNASSAILABLE BANK"
 msgstr ""
 
@@ -4133,6 +4241,9 @@ msgstr ""
 msgid "TONIGHT: an armoured delivery out back — $%s on the cart, one more guard"
 msgstr ""
 
+msgid "TRADING FLOOR"
+msgstr ""
+
 #, c-format
 msgid "TRAINING %d/2 — %s"
 msgstr "训练 %d/2——%s"
@@ -4142,6 +4253,9 @@ msgstr "训练——团伙的练习场"
 
 msgid "TRUCKS — three, one loaded"
 msgstr "卡车——三辆，一辆装了货"
+
+msgid "TUBE EXCHANGE"
+msgstr ""
 
 msgid "TUBE STATION"
 msgstr ""
@@ -4651,6 +4765,9 @@ msgstr "警察到了。团伙被捕。"
 msgid "The police stormed the building."
 msgstr ""
 
+msgid "The president"
+msgstr ""
+
 msgid "The president carries one; the other is in a cabinet"
 msgstr ""
 
@@ -4935,6 +5052,9 @@ msgstr "总计：$%s   ·   +%d 经验"
 msgid "Trader"
 msgstr ""
 
+msgid "Trading floor"
+msgstr ""
+
 msgid "Training heist"
 msgstr "训练行动"
 
@@ -4951,6 +5071,9 @@ msgid "Trucker"
 msgstr ""
 
 msgid "Try your Locker mask on this face"
+msgstr ""
+
+msgid "Tube Exchange"
 msgstr ""
 
 msgid "Turn off the security cameras."
@@ -5350,6 +5473,9 @@ msgstr "环游世界"
 
 msgid "YARD — chained gate"
 msgstr "院子——上了锁链的大门"
+
+msgid "YOU ARE HERE"
+msgstr ""
 
 msgid "YOUR OBJECTIVE (CHAOS)"
 msgstr "你的目标（混乱）"

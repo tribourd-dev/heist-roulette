@@ -19,8 +19,8 @@ extends RefCounted
 
 ## The merged-collider bodies (direct children of the level's Nav) whose shapes
 ## are folded: GBShell's storeys ("Shell0", "ShellB1"), its stairs, GBLinks,
-## GBOutdoors and GBSilhouette.
-const PREFIXES: Array[String] = ["Shell", "Silhouette"]  # i18n-ignore (node names)
+## GBOutdoors and GBSilhouette; stage 5's furniture (GBDressing).
+const PREFIXES: Array[String] = ["Shell", "Silhouette", "Dressing"]  # i18n-ignore (node names)
 
 ## Meta on a folded body: its shapes have no CollisionShape3D nodes any more.
 const FOLDED := "shapes_folded"

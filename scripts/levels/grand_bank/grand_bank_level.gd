@@ -117,6 +117,7 @@ func build_target() -> void:
 	_build_clink()
 	GBExtras.build(self)
 	set_pieces = GBSetPieces.build(self)  # stage 4: the set pieces and the smaller gags
+	GBDressing.build(self)  # stage 5: colour bands, furniture, signs and knock-over props
 	districts = GBDistricts.new()
 	districts.name = "Districts"
 	districts.mirrored = mirrored
