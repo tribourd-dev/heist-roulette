@@ -213,6 +213,18 @@ func test_chandelier_snaps_for_two_or_after_three_seconds() -> void:
 	assert_almost_eq(Chandelier.fall_y(Chandelier.FALL_TIME), Chandelier.FLOOR_Y, 0.001)
 
 
+func test_chandelier_is_solid_again_after_play_again() -> void:
+	# QA (gb-grand): the crash cleared the platform's layer and reset() never set it back.
+	var ch := _level(0).set_pieces.chandelier
+	ch.fallen = true
+	for i in 120:
+		ch._step_fall(0.05)
+	assert_eq(ch._platform.collision_layer, 0, "a wreck to step over")
+	ch.reset()
+	assert_eq(ch._platform.collision_layer, 1, "back up and solid to leap onto")
+	assert_almost_eq(ch._rig.position.y, Chandelier.AT.y, 0.01)
+
+
 # --- 7. Deposit-box roulette ------------------------------------------------------------------------
 
 func test_roulette_rolls_from_the_seed() -> void:

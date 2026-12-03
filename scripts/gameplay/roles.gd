@@ -331,7 +331,10 @@ func _receive_role(payload: Dictionary) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_payout(result: Dictionary) -> void:
-	var summary := Profile.apply_heist(result)
+	# Capped by this peer's own loaded level (QA, gb-grand: the Head Office's
+	# $50,000 isn't a bad host's licence to pay that on the Branch Office).
+	var pacing: Dictionary = _level.level_pacing() if _level != null and _level.has_method("level_pacing") else {}
+	var summary := Profile.apply_heist(result, int(Pacing.value(pacing, "max_payout", Progression.MAX_PAYOUT)))
 	if Network.dev_log_positions:
 		print("[roles] payout: $%d +%d XP rank %d -> %d" % [summary.total, summary.xp, summary.rank_before, summary.rank_after])
 	payout_received.emit(summary)

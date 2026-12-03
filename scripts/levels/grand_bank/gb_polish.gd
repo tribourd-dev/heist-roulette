@@ -82,6 +82,7 @@ static var last_taken: Taken
 static func build(lvl: GrandBankLevel) -> void:
 	var t0 := Time.get_ticks_usec()
 	_walls_of = 0
+	_live = _live_points(lvl)
 	var taken := _taken_boxes(lvl)
 	last_taken = taken
 	var runs := wall_runs(lvl)
@@ -550,10 +551,54 @@ static func clear(row: Array, box: AABB) -> bool:
 	for sg: Array in c.segs:
 		if (sg[3] as Rect2).intersects(r) and seg_rect(sg[0], sg[1], r) <= float(sg[2]):
 			return false
+	for sg: Array in _live.get(int(row[0]), []):
+		if (sg[3] as Rect2).intersects(r) and seg_rect(sg[0], sg[1], r) <= float(sg[2]):
+			return false
 	return true
 
 
 static var _clear_cache := {}
+## This build's guards' waypoints and legs and civilians' spots as they stand
+## after tonight's night and variants moved them (QA, gb-grand: the night
+## shift's lane guard was posted into an island): storey -> segs, like
+## _keep_clear's.
+static var _live := {}
+
+
+## Every guard's and civilian's current spots on `lvl` (unmirrored), by storey.
+static func _live_points(lvl: GrandBankLevel) -> Dictionary:
+	var out := {}
+	var add := func(a: Vector3, b: Vector3, clearance: float) -> void:
+		var k := Storey.of(a.y + 0.1)
+		if not _on(b.y, k):
+			return
+		var box := Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z))).grow(clearance + 0.01)
+		if not out.has(k):
+			out[k] = []
+		out[k].append([a, b, clearance, box])
+	var flat := func(v: Vector3) -> Vector3:
+		return Vector3(-v.x, v.y, v.z) if lvl.mirrored else v
+	for g in lvl.guards:
+		if not is_instance_valid(g) or not "waypoints" in g:
+			continue
+		var pts: Array = g.waypoints
+		for i in pts.size():
+			var p: Vector3 = flat.call(pts[i])
+			add.call(p, p, GUARD_CLEAR + 0.05)
+			if i > 0:
+				var q: Vector3 = flat.call(pts[i - 1])
+				if GrandBankRooms.room_at(Storey.of(p.y + 0.1), p.x, p.z) == GrandBankRooms.room_at(Storey.of(q.y + 0.1), q.x, q.z):
+					add.call(q, p, LEG_CLEAR + 0.05)  # a leg across rooms follows the navmesh
+	for c in lvl.civilians:
+		if not is_instance_valid(c):
+			continue
+		var spots: Array = [c.position]
+		if "wander" in c:
+			spots.append_array(c.wander)
+		for v: Vector3 in spots:
+			var p: Vector3 = flat.call(v)
+			add.call(p, p, PERSON_CLEAR + 0.05)
+	return out
 
 
 ## What storey `k` keeps clear, built once from the tables: {rects: [Rect2]

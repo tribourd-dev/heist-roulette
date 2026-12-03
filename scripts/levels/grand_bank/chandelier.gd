@@ -66,6 +66,8 @@ func reset() -> void:
 		_rig.rotation = Vector3.ZERO
 	if _light != null:
 		_light.visible = true
+	if _platform != null:
+		_platform.collision_layer = 1  # solid to land on again (QA, gb-grand: the wreck's 0 stayed)
 	for c in crystals:
 		c.position = _crystal_home(crystals.find(c))
 

@@ -306,6 +306,11 @@ func test_the_deposit_grille_opens_for_a_customer_after_the_appointment() -> voi
 	assert_true(grille.open)
 	assert_eq(grille.how, "appointment")
 	grille.reset()
+	# QA (gb-grand): no appointment with the clerk knocked out.
+	var clerk: Node = lvl.civilians.filter(func(c: Node) -> bool: return str(c.name) == AppointmentGrille.CLERK)[0]
+	clerk.knock_out(30.0)
+	assert_true(grille.get_interaction("deposit_grille", 1).is_empty(), "the clerk's out cold: nobody signs you in")
+	clerk.cstate = clerk.CState.IDLE
 	h.unmasked_ids = PackedInt32Array()
 	var masked := grille.get_interaction("deposit_grille", 1)
 	assert_ne(float(masked.get("time", 0.0)), AppointmentGrille.APPOINTMENT_TIME, "masked: a chained grille like any other")

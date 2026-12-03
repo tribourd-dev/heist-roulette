@@ -142,6 +142,16 @@ func test_solids_clear_patrols_and_people() -> void:
 					assert_gt(seg_rect(p, p, _rect(sol[0])), CIVILIAN_CLEAR, "%s's spot %s clears %s" % [s.name, p, sol[1]])
 
 
+func test_solids_clear_every_day_cash_spot() -> void:
+	# QA (gb-grand): a pallet stack sealed in a bag of the armoured car's cash.
+	# Seeds 0 and 1 always put the cash in the cash office, so check every set.
+	for set_i in GBLoot.DAY_CASH.size():
+		for p: Vector3 in GBLoot.DAY_CASH[set_i]:
+			for sol: Array in _solids():
+				if _on(p.y, sol[2]):
+					assert_gt(seg_rect(p, p, _rect(sol[0])), 0.5, "%s cash at %s clears %s" % [GBLoot.DAY_CASH_WHERE[set_i], p, sol[1]])
+
+
 func test_solids_clear_doors_and_stairs() -> void:
 	for d: Array in GrandBankRooms.DOORS:
 		var k := int(d[0])

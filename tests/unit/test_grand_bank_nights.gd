@@ -161,6 +161,52 @@ func test_mail_day_returns_to_sender_and_has_a_key_card() -> void:
 	assert_true(nights.night.offer(GBNightMailDay.TARGET, my_id).is_empty(), "once")
 
 
+func test_mail_day_warns_through_the_synced_timeline_and_keeps_locked_loot() -> void:
+	# QA (gb-grand): the banner read the host-only heist_seconds, so clients never
+	# saw it; and loot that starts locked away has no reachable home to go back to.
+	await _make("mail_day")
+	var md := nights.night as GBNightMailDay
+	md.start(RandomNumberGenerator.new())
+	assert_eq(md.banner(), "", "no warning before the last minute")
+	nights.stage = BankNights.Stage.WARN  # what a client gets from the host's sync
+	nights.left = 42.0
+	assert_string_contains(md.banner(), "42", "every peer counts down from the synced stage")
+	var bar: Node3D = lvl.bags.filter(func(b: Node3D) -> bool: return String(b.name).begins_with("GoldBar"))[0]
+	bar.locked = false
+	bar.position = lvl._m(Vector3(-28.95, 0.25, -34.0))  # passed out through the bars, stashed in the cage
+	var at := bar.position
+	nights.stage = BankNights.Stage.WAIT
+	heist.heist_seconds = GBNightMailDay.EMPTY_AT
+	for i in 3:
+		md.tick(GBNightMailDay.WARN / 2.0 + 0.1)
+	assert_eq(nights.stage, BankNights.Stage.OVER, "the van has gone")
+	assert_eq(bar.position, at, "a bar's home is behind the bullion cage's bars: it stays in the mail cage")
+	assert_eq(md.banner(), "")
+
+
+func test_night_shift_posts_clear_of_the_polish_islands() -> void:
+	# QA (gb-grand): with the renovation in the deposit hall (seed 4) the lane
+	# guard was posted into a polish island. The polish now keeps clear of the
+	# night's own posts.
+	var Dressing := preload("res://tests/unit/test_grand_bank_dressing.gd")
+	for layout_seed in [4, 5]:
+		await _make("night_shift", layout_seed)
+		var boxes := []
+		for row: Array in GBPolishRooms.last_rows:
+			boxes.append([GBPolishRooms.box_of(row), "%s %s" % [row[1], row[2]], int(row[0])])
+		for row: Array in GBPolish.last_rows:
+			boxes.append([GBPolish.clutter_box(row), "%s %s" % [row[1], row[2]], int(row[0])])
+		for g in lvl.guards:
+			for w: Vector3 in g.waypoints:
+				var p := Vector3(-w.x, w.y, w.z) if lvl.mirrored else w
+				for b: Array in boxes:
+					if absf(p.y - Storey.y(b[2])) < 0.5:
+						var box: AABB = b[0]
+						var d := Dressing.seg_rect(p, p, Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
+						assert_gt(d, 0.9, "seed %d: %s's post %s clears %s" % [layout_seed, g.name, p, b[1]])
+		await after_each()
+
+
 func test_president_in_on_normal_within_the_budget() -> void:
 	await _make("president_in")
 	assert_not_null(lvl.population.president, "he's in, on Normal too")

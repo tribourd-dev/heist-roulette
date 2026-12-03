@@ -92,7 +92,8 @@ const ITEMS := [
 	[0, "SDR", "rug", 16.5, -5.0, 0], [0, "SDR", "portrait", 21.0, -11.85, 0],
 	[0, "SEC", "console", 18.6, -12.75, 180], [0, "SEC", "bench", 12.4, -20.2, 90], [0, "SEC", "lockers", 23.6, -23.6, 0],
 	[0, "SEC", "noticeboard", 14.0, -12.15, 180],
-	[0, "BAY", "pallet_stack", 23.4, -25.0, 0], [0, "BAY", "crates", 24.6, -25.0, 0], [0, "BAY", "pallet_stack", 21.0, -28.0, 0],
+	[0, "BAY", "pallet_stack", 23.4, -25.0, 0], [0, "BAY", "crates", 24.6, -25.0, 0],
+	# (the third pallet stack at (21, -28) went: it sealed in a bag of the armoured car's day cash, gb_loot.gd DAY_CASH)
 	# --- D7: the trading floor, the Tube Exchange, the wing under renovation (1) ---
 	[1, "TRD", "desk_pair", -17.0, -4.0, 90], [1, "TRD", "desk_pair", -15.5, -12.0, 90], [1, "TRD", "desk_pair", -21.0, -5.5, 0],
 	[1, "TRD", "ticker", -12.16, -5.0, -90], [1, "TRD", "ticker", -12.16, -16.5, -90], [1, "TRD", "ticker", -25.0, -23.86, 0],

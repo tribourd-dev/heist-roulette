@@ -12,13 +12,41 @@ const APPOINTMENT_TIME := 12.0
 const APPOINTMENT_TEXT := "Ask the clerk for your box (she signs you in and opens the grille)"
 
 
+## The clerk who keeps the register (GBPopulation's vault clerk, D9's deposit hall).
+const CLERK := "VaultClerk"  # i18n-ignore (a node name)
+
+
 ## A customer can't act on obstacles (heist.can_act: masks off is casing), but
-## the appointment is the one thing a customer does here.
+## the appointment is the one thing a customer does here: free to act but for
+## the mask (not cuffed, tied, held, nabbed, punched), no alarm, and the clerk
+## at work (QA, gb-grand: a knocked-out or tied clerk still opened it).
 func get_interaction(target: String, peer: int) -> Dictionary:
-	if target == interact_id and not open and heist != null and heist.is_active() and heist.is_unmasked(peer) \
-			and not heist.is_cuffed(peer):
-		return _offer(peer)
+	if target == interact_id and not open and heist != null and heist.is_active() and heist.is_unmasked(peer):
+		return _offer(peer) if appointment_ok(peer) else {}
 	return super.get_interaction(target, peer)
+
+
+## Can unmasked `peer` keep an appointment now?
+func appointment_ok(peer: int) -> bool:
+	if heist.is_alarm() or heist.is_cuffed(peer) or heist.is_nabbed(peer) or heist._is_tied(peer) or heist._is_held(peer):
+		return false
+	var punches = heist.get_punches() if heist.has_method("get_punches") else null
+	if punches != null and (punches.is_staggered(peer) or punches.is_knocked_out(peer)):
+		return false
+	return clerk_at_work()
+
+
+## Is the deposit clerk here and free to sign someone in?
+func clerk_at_work() -> bool:
+	var lvl: Node = get_parent()
+	while lvl != null and not "civilians" in lvl:
+		lvl = lvl.get_parent()
+	if lvl == null:
+		return true  # built outside a level
+	for c in lvl.civilians:
+		if is_instance_valid(c) and str(c.name) == CLERK:
+			return not (c.is_out() or c.is_restrained() or c.is_released())
+	return false
 
 
 func _offer(peer: int) -> Dictionary:
