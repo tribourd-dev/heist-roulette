@@ -165,3 +165,30 @@ func test_the_reel_tells_the_bell() -> void:
 	var texts := lines.map(func(l: Dictionary) -> String: return I18n.show(l.text))
 	assert_has(texts, "Ann's trader stampede bowled over 2 people.")
 	assert_true(Sfx.EVENTS.has("sell_bell") and Sfx.EVENTS.has("stampede_bowled"), "both have a sound")
+
+
+func test_the_ticker_strips_clear_every_sign_and_board_on_their_walls() -> void:
+	# The coordinator's review (#430): the first strip ran through the floor's own
+	# yellow ticker board. Each strip must clear everything the polish pass saw
+	# on the walls (GBPolish.last_taken: boards, signs, pictures, fittings,
+	# furniture), bar the bell's own pieces.
+	var taken: GBPolish.Taken = GBPolish.last_taken
+	assert_not_null(taken, "the polish pass ran")
+	var bell_at := Vector3(SellBell.BELL_AT.x, SellBell.BELL_AT.y, SellBell.BELL_AT.z)
+	for t: Array in SellBell.TICKERS:
+		var band := SellBell.ticker_box(t)
+		var g := band.grow(0.05)
+		var east := is_equal_approx(float(t[1]), -90.0)
+		if east:  # 5 cm round it along the wall and up and down, not into the wall it hangs on
+			g = AABB(g.position + Vector3(0.05, 0, 0), g.size - Vector3(0.1, 0, 0))
+		else:
+			g = AABB(g.position + Vector3(0, 0, 0.05), g.size - Vector3(0, 0, 0.1))
+		for cell in taken.cells:
+			for box: AABB in taken.cells[cell]:
+				if box.get_center().distance_to(bell_at) < 1.3 or box.size == Vector3.ZERO:
+					continue  # the bell, its rope and its sign; the strips' own (empty) labels
+				assert_false(g.intersects(box), "the strip %s clears %s" % [band, box])
+	for row: Array in GBDressing.ITEMS:
+		if row[1] == "TRD" and row[2] == "ticker":
+			for t: Array in SellBell.TICKERS:
+				assert_false(SellBell.ticker_box(t).intersects(GBDressing.item_box(row)), "clear of the floor's ticker board at %s, %s" % [row[3], row[4]])

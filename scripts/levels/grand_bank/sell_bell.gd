@@ -40,10 +40,17 @@ const STUMBLE_TIME := 1.6
 const SHAKE_TIME := 2.0
 ## The ticker: straight walls (unmirrored centre, facing), the text scrolled
 ## TICK_EVERY seconds a character.
-## Above the floor's own ticker boards, under the ceiling.
-const TICKERS := [[Vector3(-12.2, ONE + 3.05, -4.5), -90.0], [Vector3(-16.0, ONE + 3.05, -17.8), 0.0]]
+## [centre (unmirrored), facing (yaw, degrees), length (m)]. Under the
+## ceiling, above the floor's own ticker boards (their tops at 3.0 m) and
+## between them on the east wall (they hang at z -5 and -16.5, 3.6 m wide),
+## clear of every sign, board and picture on those walls (a test checks the
+## strips against everything the polish pass saw: GBPolish.last_taken).
+const TICKERS := [[Vector3(-12.2, ONE + 3.22, -10.75), -90.0, 7.4], [Vector3(-16.0, ONE + 3.22, -17.8), 0.0, 6.6]]
+const TICKER_H := 0.28
+## Characters a strip shows: its length over a character's width.
+const CHAR_W := 0.13
 const TICK_EVERY := 0.12
-const TICK_WIDTH := 34
+const TICK_WIDTH := 34  # (the shortest strip's characters; ticker_text's default)
 
 # Synced
 var rang_at := -1.0
@@ -81,7 +88,7 @@ func build_look() -> void:
 	boxes("SellBell", bell, brass, false, 40.0)
 	boxes("SellBellRope", [[BELL_AT + Vector3(-0.15, -0.75, 0), Vector3(0.04, 1.0, 0.04)]], Color(0.85, 0.2, 0.15), false, 40.0)
 	target_body("sell_bell", "SellBellGrip", BELL_AT + Vector3(-0.2, -0.6, 0), Vector3(0.6, 1.4, 0.8))
-	label("SellBellSign", tr("SELL!"), BELL_AT + Vector3(-0.1, 0.95, 0), 64, Color(1.0, 0.3, 0.2), 30.0)
+	label("SellBellSign", tr("SELL!"), BELL_AT + Vector3(-0.1, 0.8, 0), 64, Color(1.0, 0.3, 0.2), 30.0)
 	for t: Array in TICKERS:
 		var l := Label3D.new()
 		l.name = "Ticker%d" % _tickers.size()
@@ -90,12 +97,15 @@ func build_look() -> void:
 		l.outline_size = 6
 		l.modulate = Color(1.0, 0.85, 0.2)
 		l.outline_modulate = Color(0.05, 0.05, 0.05)
-		l.position = m(t[0])
+		var inward := Vector3(-1, 0, 0) if is_equal_approx(float(t[1]), -90.0) else Vector3(0, 0, 1)
+		l.position = m(t[0] + inward * 0.03)  # in front of its band
 		l.rotation.y = deg_to_rad(-t[1] if mirrored else t[1])
 		l.visibility_range_end = 40.0
 		add_child(l, true)
 		_tickers.append(l)
-		boxes("TickerBand%d" % (_tickers.size() - 1), [[t[0] + _back(t[1]) * 0.03, _band(t[1])]], Color(0.06, 0.06, 0.08), false, 40.0)
+		l.set_meta("chars", int(float(t[2]) / CHAR_W))
+		var band := ticker_box(t)
+		boxes("TickerBand%d" % (_tickers.size() - 1), [[band.get_center(), band.size]], Color(0.06, 0.06, 0.08), false, 40.0)
 	if DisplayServer.get_name() == "headless":
 		return  # nobody to show the runners to
 	for i in RUNNERS:
@@ -122,12 +132,13 @@ func build_look() -> void:
 		_shouts.append(s)
 
 
-static func _back(yaw: float) -> Vector3:
-	return Vector3(1, 0, 0) if is_equal_approx(yaw, -90.0) else Vector3(0, 0, -1)
-
-
-static func _band(yaw: float) -> Vector3:
-	return Vector3(0.04, 0.34, 6.6) if is_equal_approx(yaw, -90.0) else Vector3(6.6, 0.34, 0.04)
+## Ticker strip `t`'s dark band (unmirrored, level space): 4 cm deep, a
+## couple of centimetres proud of its wall's face. Pure.
+static func ticker_box(t: Array) -> AABB:
+	var east := is_equal_approx(float(t[1]), -90.0)
+	var size := Vector3(0.04, TICKER_H, float(t[2])) if east else Vector3(float(t[2]), TICKER_H, 0.04)
+	var c: Vector3 = t[0]
+	return AABB(c - size / 2.0, size)
 
 
 # --- Pure (tested) ----------------------------------------------------------------------------
@@ -158,10 +169,10 @@ static func runner_pos(i: int, t: float) -> Variant:
 
 
 ## The ticker's text at scroll step `i`. Pure.
-static func ticker_text(lines: PackedStringArray, i: int) -> String:
+static func ticker_text(lines: PackedStringArray, i: int, width := TICK_WIDTH) -> String:
 	var tape := "  ·  ".join(lines) + "  ·  "
 	var out := ""
-	for k in TICK_WIDTH:
+	for k in width:
 		out += tape[(i + k) % tape.length()]
 	return out
 
@@ -210,9 +221,9 @@ func _process(delta: float) -> void:
 	if _tick_t >= TICK_EVERY:
 		_tick_t = 0.0
 		_tick_i += 1
-		var text := ticker_text(_sell_lines() if t >= 0.0 else _stock_lines(), _tick_i)
+		var lines := _sell_lines() if t >= 0.0 else _stock_lines()
 		for l in _tickers:
-			l.text = text
+			l.text = ticker_text(lines, _tick_i, int(l.get_meta("chars", TICK_WIDTH)))
 
 
 func _physics_process(_delta: float) -> void:
