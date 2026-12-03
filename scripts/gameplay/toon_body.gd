@@ -52,6 +52,9 @@ var _stars: Node3D
 var _juice := 0.0
 var _juice_v := 0.0
 var _was := {}  # last frame's state bits, to spot landings, starts, stops, hits
+## Seconds left of a spoken line (#383, talk to anyone): the toon kit's mouth
+## moves meanwhile, whatever the pose. Local and purely visual.
+var speaking_left := 0.0
 
 
 # --- Pure: which pose, and where the parts go ----------------------------------------
@@ -492,9 +495,19 @@ func current_pose() -> String:
 	return _pose
 
 
+## This body says something for `seconds` (0 stops it): the mouth moves (#383).
+func speak(seconds: float) -> void:
+	speaking_left = maxf(seconds, 0.0) if is_finite(seconds) else 0.0
+
+
+func is_speaking() -> bool:
+	return speaking_left > 0.0
+
+
 ## Picks the pose for `s` and eases every part toward it.
 func apply_state(s: Dictionary, delta: float) -> void:
 	_t += delta
+	speaking_left = maxf(speaking_left - delta, 0.0)
 	var spd: float = s.get("speed", 0.0)
 	if not is_finite(spd):
 		spd = 0.0

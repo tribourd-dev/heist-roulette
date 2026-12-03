@@ -998,7 +998,7 @@ func _apply_turn(job: Dictionary, req: Dictionary, raw: String, ms: int) -> void
 ## brain's line, the reflex's line, the role's default), else no line. Logs the
 ## exchange for QA. (#383, owner's playtests)
 func _fresh_line(npc: Node3D, pr: Dictionary, req: Dictionary, asked: String) -> String:
-	var line: String = pr.line
+	var line := LineQuality.fix_articles(str(pr.line))
 	if line == "":
 		return ""
 	var role := NpcRoles.role_of(npc)

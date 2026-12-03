@@ -82,6 +82,30 @@ static func foreign(line: String) -> bool:
 	return false
 
 
+## Words starting with a vowel letter that still take "a" (a "yoo" or "wuh" sound).
+const A_ANYWAY: Array[String] = ["one", "once", "uni", "use", "usu", "uti", "ure", "euro", "eu"]
+
+
+## `line` with "a" before a vowel sound made "an" (the janitor's "a inspector",
+## #383), keeping the article's capital. Only "a"/"A" as a whole word changes. Pure.
+static func fix_articles(line: String) -> String:
+	var parts := line.split(" ")
+	for i in parts.size() - 1:
+		if parts[i] != "a" and parts[i] != "A":
+			continue
+		var next := parts[i + 1].to_lower()
+		if next == "" or not next[0] in "aeiou":
+			continue
+		var anyway := false
+		for p: String in A_ANYWAY:
+			if next.begins_with(p):
+				anyway = true
+				break
+		if not anyway:
+			parts[i] += "n"
+	return " ".join(parts)
+
+
 ## Did the speaker ask about something the role knows? Pure.
 static func knowledge_asked(text: String) -> bool:
 	for w in words(text):

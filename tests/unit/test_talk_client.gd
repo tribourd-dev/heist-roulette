@@ -84,6 +84,23 @@ func test_lines_show_at_once_and_stale_lines_are_dropped() -> void:
 	assert_eq(v._latest[npc.get_instance_id()], 6)
 
 
+func test_a_spoken_line_moves_the_toon_mouth() -> void:  # the kit's mouth follows ToonBody.is_speaking()
+	var b := ToonNpc.for_role("staff", "Concierge")
+	add_child_autofree(b)
+	var npc := Node3D.new()
+	add_child_autofree(npc)
+	assert_false(b.is_speaking())
+	var holder := Civilian.new()
+	holder.npc_body = b
+	NpcVoice.mouth(holder, NpcVoice.speak_time("Floor's wet. Sign's going up."))
+	assert_true(b.is_speaking(), "the line's body talks")
+	assert_almost_eq(b.speaking_left, 29.0 / 15.0, 0.01)
+	b.apply_state({"speed": 0.0}, 10.0)
+	assert_false(b.is_speaking(), "stops once the line is said")
+	NpcVoice.mouth(npc, 2.0)  # no toon body: nothing happens, nothing breaks
+	holder.free()
+
+
 # --- TalkInput -----------------------------------------------------------------------
 
 func test_target_is_the_head_nearest_the_crosshair() -> void:

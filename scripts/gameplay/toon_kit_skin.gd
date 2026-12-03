@@ -241,8 +241,8 @@ func _step_face(delta: float, cam: Camera3D) -> void:
 	var pose := body.current_pose()
 	var want := FACE_ZERO.duplicate()
 	want.merge(FACES.get(pose, {}), true)
-	if pose in TALKING:
-		want.open = 0.15 + 0.5 * absf(sin(_t * 9.0 + _phase))
+	if pose in TALKING or body.is_speaking():  # a spoken line (#383) moves the mouth in any pose
+		want.open = maxf(want.open, 0.15 + 0.5 * absf(sin(_t * 9.0 + _phase)))
 	_blink_in -= delta
 	if _blink_in <= 0.0:
 		_blink_in = 2.0 + fmod(_t * 7.3 + _phase, 3.0)

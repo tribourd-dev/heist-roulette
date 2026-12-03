@@ -1275,6 +1275,14 @@ func test_bad_claims_are_caught() -> void:
 	assert_false(LineQuality.bad_claim("Only my key opens the vault.", "teller"))
 
 
+func test_articles_before_vowels() -> void:
+	assert_eq(LineQuality.fix_articles("You're a inspector? Since when?"), "You're an inspector? Since when?", "the janitor's slip")
+	assert_eq(LineQuality.fix_articles("A officer is coming."), "An officer is coming.", "keeps the capital")
+	assert_eq(LineQuality.fix_articles("Show me a union card, a ID, a mop."), "Show me a union card, an ID, a mop.")
+	assert_eq(LineQuality.fix_articles("Just a one-off. Plan a."), "Just a one-off. Plan a.", "a 'w' sound, and a last word")
+	assert_eq(LineQuality.fix_articles("Grab a apple and an orange."), "Grab an apple and an orange.")
+
+
 func test_knowledge_questions() -> void:
 	assert_true(LineQuality.knowledge_asked("How do I get into the vault?"))
 	assert_true(LineQuality.knowledge_asked("Who has the key?"))

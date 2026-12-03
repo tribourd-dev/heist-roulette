@@ -251,12 +251,26 @@ func _stop(key: int) -> void:
 	var p: AudioStreamPlayer3D = _players.get(key)
 	if p != null and is_instance_valid(p) and p.playing:
 		p.stop()
+		mouth(p.get_parent() as Node3D, 0.0)
 
 
 func _show(npc: Node3D, text: String) -> void:
 	var talk := heist.get_node_or_null("NpcTalk")
 	if talk != null and talk.has_method("show_line"):
 		talk.show_line(npc, text, NpcLines.line_time(text))
+	mouth(npc, speak_time(text))  # until the voice (if any) says how long it really is
+
+
+## About how long `text` takes to say (s): ~15 characters a second. Pure.
+static func speak_time(text: String) -> float:
+	return clampf(text.length() / 15.0, 0.6, 5.0)
+
+
+## The NPC's toon body moves its mouth for `seconds` (0 stops it; #383).
+static func mouth(npc: Node3D, seconds: float) -> void:
+	var b = npc.get("npc_body") if npc != null else null
+	if b is ToonBody:
+		b.speak(seconds)
 
 
 func _play(npc: Node3D, clip: AudioStream, utt: int, pace := 1.0) -> void:
@@ -274,6 +288,7 @@ func _play(npc: Node3D, clip: AudioStream, utt: int, pace := 1.0) -> void:
 		_players[key] = p
 	p.pitch_scale = pace
 	p.stream = clip
+	mouth(npc, clip.get_length() / maxf(pace, 0.1) if clip != null else 0.0)  # as long as the voice
 	_playing_utt[key] = utt
 	_occlude(npc, p)
 	p.play()
