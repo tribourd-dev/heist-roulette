@@ -51,6 +51,8 @@ Same machine (Ryzen 7 3700X, RTX 2060, Forward+). Windowed 1600 × 900, seed 0, 
 
 Memory: Grand Bank 255 MB static (bean 225), video 441 MB (430); bank 201 MB (193).
 
+**In short:** Grand Bank hall 155 → 100 fps and bank 285 → 175 fps with vsync off (bean bodies → the kit); both hold 60 with vsync on.
+
 **Reading it:**
 - **About 60 fps holds with room:** the Grand Bank's worst view runs at ~100 fps with vsync off and holds 60 with it on. The kit costs ~4 ms there and ~2.3 ms on the bank.
 - **Where the cost goes** (Grand Bank hall, same session): bean 6.4 ms; the kit with its meshes hidden 8.2 ms (script, skeletons); drawn 10.4 ms. Each NPC is ~21 small skinned meshes; 19 are awake and in sight there.

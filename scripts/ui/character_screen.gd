@@ -30,6 +30,8 @@ var _controls := {}  # "options/torso" etc -> Control, to refresh after a preset
 var _filling := false
 var _dragging := false
 var _first: Button
+var _preset_buttons: Array[Button] = []  # in PRESET_IDS order; the loaded one shows pressed
+var _preset_group := ButtonGroup.new()
 
 
 ## The saved look from profile data `d` (the kit's default when there is none). Pure.
@@ -72,7 +74,8 @@ func _ready() -> void:
 	cols.add_child(_build_editor())
 	_fill_controls()
 	_show()
-	_first.grab_focus.call_deferred()  # gamepads (K13)
+	var loaded := loaded_preset(_app)
+	(_preset_buttons[loaded] if loaded >= 0 else _first).grab_focus.call_deferred()  # gamepads (K13)
 
 
 # --- The preview ------------------------------------------------------------------------
@@ -192,8 +195,12 @@ func _build_editor() -> Control:
 		btn.text = preset_names()[i]
 		btn.tooltip_text = "Start from this character"
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.toggle_mode = true
+		btn.button_group = _preset_group
+		_preset_group.allow_unpress = true
 		btn.pressed.connect(_use_preset.bind(PRESET_IDS[i]))
 		presets.add_child(btn)
+		_preset_buttons.append(btn)
 		if _first == null:
 			_first = btn
 	var shuffle := Button.new()
@@ -338,7 +345,21 @@ func _on_accessory(on: bool, id: String) -> void:
 
 
 ## Every control shows what `_app` holds (after a preset, a shuffle or an undo).
+## Which preset `app` was started from (its index in PRESET_IDS), or -1 (a shuffle,
+## the kit's default). Pure.
+static func loaded_preset(app: Dictionary) -> int:
+	return PRESET_IDS.find(str(app.get("id", "")))
+
+
+## The preset the shown look started from shows pressed; none for a shuffle (#423).
+func _mark_preset() -> void:
+	var loaded := loaded_preset(_app)
+	for i in _preset_buttons.size():
+		_preset_buttons[i].set_pressed_no_signal(i == loaded)
+
+
 func _fill_controls() -> void:
+	_mark_preset()
 	_filling = true
 	for key: String in _controls:
 		var group := key.get_slice("/", 0)

@@ -371,10 +371,24 @@ func set_masked(on: bool, mask_look := {}) -> void:
 		_mask_whole = MaskModels.apply(_mask, mask_look)  # the generated model, else the game's shapes
 		if not _mask_whole:
 			load("res://scripts/gameplay/player.gd").apply_mask_look(_mask, mask_look)
+		else:
+			close_mask_back(_mask)
 		_mask_box = ItemModels.bounds(_mask)
 		if _mask.mesh != null:
 			_mask_box = _mask.mesh.get_aabb() if _mask_box.size == Vector3.ZERO else _mask_box.merge(_mask.mesh.get_aabb())
 	apply(_app, _crew, on)
+
+
+## Some generated masks are open at the back. With the head hidden under the mask
+## you'd see into it from behind, so its inside is drawn too (#423): no back face
+## culling, on this mask's own copy of the material.
+static func close_mask_back(mask: Node) -> void:
+	for mi: MeshInstance3D in mask.find_children("*", "MeshInstance3D", true, false):
+		var mat := mi.material_override as BaseMaterial3D
+		if mat != null and mat.cull_mode != BaseMaterial3D.CULL_DISABLED:
+			mat = mat.duplicate() as BaseMaterial3D
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mi.material_override = mat
 
 
 ## Where a mask with bounds `box` (its own space) goes on a head with radii `r`, in

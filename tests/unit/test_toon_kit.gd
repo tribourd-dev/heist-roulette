@@ -148,3 +148,25 @@ func test_mask_fit_covers_every_head() -> void:
 			assert_true(maxf(k.x, k.z) / minf(k.x, k.z) <= ToonKit.MASK_SQUASH + 0.0001, "keeps most of its shape: " + what)
 			assert_true(k.y >= minf(k.x, k.z) - 0.0001 and k.y <= maxf(k.x, k.z) * ToonKit.MASK_STRETCH_Y + 0.0001,
 				"stretches up a little at most: " + what)
+
+
+## #423: the Character screen marks the preset the loaded look started from.
+func test_character_screen_marks_the_loaded_preset() -> void:
+	assert_eq(CharacterScreen.loaded_preset(_json(DIR + "appearances/mix.json")), 3)
+	assert_eq(CharacterScreen.loaded_preset(ToonKit.sanitize(_json(DIR + "appearances/foreman.json"))), 1)
+	assert_eq(CharacterScreen.loaded_preset(ToonKit.sanitize({})), -1, "the kit's default: none")
+
+
+## #423: an open-backed mask is drawn inside too, on its own material copy.
+func test_mask_backs_are_closed() -> void:
+	var shared := StandardMaterial3D.new()
+	var mask := Node3D.new()
+	for i in 2:
+		var mi := MeshInstance3D.new()
+		mi.material_override = shared
+		mask.add_child(mi)
+	ToonKit.close_mask_back(mask)
+	for mi: MeshInstance3D in mask.get_children():
+		assert_eq((mi.material_override as BaseMaterial3D).cull_mode, BaseMaterial3D.CULL_DISABLED)
+	assert_eq(shared.cull_mode, BaseMaterial3D.CULL_BACK, "the shared palette is untouched")
+	mask.free()

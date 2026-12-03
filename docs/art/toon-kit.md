@@ -126,7 +126,8 @@ samples every fourth frame.
 
 ## Known limits
 
-- Some locker masks are open at the back, so from behind you can see into them.
+- Some locker masks are open at the back; their inside is drawn (no back-face culling,
+  `ToonKit.close_mask_back`) so you can't see into them from behind.
 - NPCs that are staff or civilians wear whatever kit hat their pick gives them; there are
   no role outfits yet.
 - glTF animates all of a mesh's shape keys together, so the imported clips carry the
