@@ -245,9 +245,11 @@ func burst(effect: String, pos: Vector3, duration := 0.0) -> CPUParticles3D:
 	var life: float = (duration if duration > 0.0 else 0.0) + look.life + 0.5
 	get_tree().create_timer(life).timeout.connect(p.queue_free)
 	if duration > 0.0:
+		var wp: WeakRef = weakref(p)  # a weak ref: a level freed first (Play again, tests) leaves no freed capture
 		get_tree().create_timer(duration).timeout.connect(func() -> void:
-			if is_instance_valid(p):
-				p.emitting = false)
+			var live = wp.get_ref()
+			if live != null:
+				(live as CPUParticles3D).emitting = false)
 	return p
 
 

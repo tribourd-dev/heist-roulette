@@ -7,6 +7,8 @@
 #      client's guards keep moving (playtest 2026-11-29: they froze at spawn
 #      because the client never re-acked the rebuilt level).
 #   D. Ping: a client's ping reaches the host and the other client (#275).
+#   D3. Loose things (#413): the host throws three bags; the host and a client
+#      agree where each comes to rest (within 0.3 m).
 #   E. Skill beats by a client under 150 ms lag (#279): the `skill_beats`
 #      scenario played on a joined client (laptop handshakes, the tapes' eject,
 #      a knot pulled and a knot slipped) against a --dev-beats-host host. Also
@@ -141,6 +143,33 @@ else
 	fail "the other client never saw the ping"
 fi
 no_errors "$out/d_host.log" "$out/d_c1.log" "$out/d_c2.log" && pass "D: no script errors" || fail "D: script errors"
+
+# --- D3. Thrown bags lie in the same place for everyone (#413) ----------------------------
+# The host throws three bags about (--dev-loose); both print each moved bag's
+# place once a second (--log). Where each last lies must agree within 0.3 m.
+run_with_timeout 40 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --host "${LVL[@]}" --start-heist-in=3 \
+	--saboteur=none --dev-loose=3 --log --quit-after=18 > "$out/d3_host.log" 2>&1 &
+host_pid=$!
+sleep 1.5
+run_with_timeout 40 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --join --start-at=-2,2.5 --log \
+	--quit-after=16 > "$out/d3_client.log" 2>&1
+wait "$host_pid" 2>/dev/null
+last_loose() {  # NAME x z, the last place each bag was logged at rest
+	grep -E '^\[loose\] [A-Za-z0-9_]+ at \(' "$1" | grep -v ' flying' \
+		| sed -E 's/^\[loose\] ([A-Za-z0-9_]+) at \(([-0-9.]+), [-0-9.]+, ([-0-9.]+)\).*/\1 \2 \3/' \
+		| awk '{ last[$1] = $2 " " $3 } END { for (n in last) print n, last[n] }' | sort
+}
+last_loose "$out/d3_host.log" > "$out/d3_host.txt"
+last_loose "$out/d3_client.log" > "$out/d3_client.txt"
+d3="$(join "$out/d3_host.txt" "$out/d3_client.txt" | awk '{ d = sqrt(($2-$4)^2 + ($3-$5)^2); if (d > m) m = d; n++ } END { printf "%d %.2f", n, m }')"
+d3_n="${d3% *}"; d3_m="${d3#* }"
+if grep -q "\[loose\] dev: threw 3" "$out/d3_host.log" && [[ "${d3_n:-0}" -ge 3 ]] && awk -v m="$d3_m" 'BEGIN { exit !(m <= 0.3) }'; then
+	pass "D3: $d3_n thrown bags lie where the host has them on the client too (worst ${d3_m} m)"
+else
+	fail "D3: thrown bags disagree or weren't logged (bags ${d3_n:-0}, worst ${d3_m:-?} m; d3_*.txt)"
+fi
+no_errors "$out/d3_host.log" "$out/d3_client.log" && pass "D3: no script errors" || fail "D3: script errors"
+port=$((port + 1))
 
 # --- E. Skill beats played by a client, under lag -----------------------------------------
 run_with_timeout 120 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --host --dev-beats-host \

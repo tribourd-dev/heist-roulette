@@ -39,6 +39,7 @@ const DEFS := {
 	"limp_guard": {"timeout": 120.0, "about": "Bank, guards on hold but the hall guard (#409): punch him out (LMB): a limp body lies where he fell; walk into it (it's shoved), punch it (it flies), then he comes round and gets up where the body lay, and moves again"},  # i18n-ignore
 	"limp_throw": {"timeout": 120.0, "about": "Bank, guards on hold but the hall guard (#410): punch a customer out, hold T on her body (over the shoulder: hands full), walk 3 m, Q at the hall guard 3 m off: she flies, he's bonked (dizzy) but not out, and she gets up where she landed"},  # i18n-ignore
 	"bonk": {"timeout": 120.0, "about": "Bank, guards on hold (#335): throw a tool (Q) at the hall guard: he staggers a second and isn't out; knock over the bin, pick it up (hold E) and throw it at a customer: she falls over, then gets up"},  # i18n-ignore
+	"loose_things": {"timeout": 120.0, "about": "Bank, guards on hold (#413-#415): throw the drill down the hall (Q): it flies, tumbles and lies where it came to rest; pick it up there (hold E); throw a vault bag up the grand stair: it comes to rest somewhere reachable"},  # i18n-ignore
 	"achievements": {"timeout": 30.0, "about": "Main menu (#277): this week's challenges in the corner; the Achievements button opens the list (every achievement, progress, the challenges); Back closes it"},  # i18n-ignore
 	"talk_lobby": {"timeout": 300.0, "about": "Bank lobby, talking to NPCs (#383), played by a client joined to a --dev-talk-host host: tell the concierge one story (the host tells another), tell the janitor something out of the teller's earshot (the host talks to the teller), a group shout, then mask up and lift the Founder's Statue while the concierge faces away"},  # i18n-ignore
 	"talk_orders": {"timeout": 340.0, "about": "Bank lobby, spoken orders (#383), played by a client joined to a --dev-orders-host host: unarmed, announce a robbery and 'everybody get on the ground'; then the pistol aimed down sights, 'get on the floor' at a customer, 'go stand over there' at a floor point, a bold customer refusing once, an unsure order for the brain, then 'everybody down'"},  # i18n-ignore
@@ -144,6 +145,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _way_in(r, n)
 		"bonk":
 			await _bonk(r)
+		"loose_things":
+			await _loose_things(r)
 		"guard_catch":
 			await _guard_catch(r)
 		"heist_start_hud":
@@ -2260,12 +2263,14 @@ static func _hot_drill(r: ScenarioRunner) -> void:
 	var jumped := await r.wait_for(func() -> bool: return h.carried_tool(id) == "", 4.0)
 	r.check("held in the red it jumps out of your hands", true, jumped)
 	r.release("interact")
-	await r.wait(1.2)
 	var drill: Node3D = null
 	for t in h.get_tools():
 		if t.tool_id == "drill":
 			drill = t
+	await r.wait(1.2)
+	await r.wait_for(func() -> bool: return not drill.flying, 3.0)  # a rigid body now (#413): it settles
 	var away := Vector2(drill.global_position.x - me.global_position.x, drill.global_position.z - me.global_position.z).length()
+	r.note("the drill lies %.1f m off at %s (flying %s)" % [away, drill.global_position, drill.flying])
 	r.check("the drill lies a couple of metres off", true, away > 0.8 and away < 4.5 and not drill.flying)
 	r.check("the vault is still shut, the progress kept", true,
 		not h.vault_open and float(heat.jobs.get("vault", {}).get("p", 0.0)) > 1.0)
@@ -2745,6 +2750,109 @@ static func _bonk(r: ScenarioRunner) -> void:
 	await r.shot("civilian_tumbled")
 	var up := await r.wait_for(func() -> bool: return not civ.tumbled, 4.0)
 	r.check("and she gets back up", true, up and not civ.is_out())
+	for o: Node3D in h.get_guards():
+		o.set_physics_process(true)
+
+
+## Loose things are physical (#413-#415): a thrown drill flies, tumbles and
+## lies where physics put it; it picks up again there; a bag thrown up the
+## grand stair comes to rest somewhere reachable.
+static func _loose_things(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	var id := me.name.to_int()
+	for o: Node3D in h.get_guards():
+		o.set_physics_process(false)
+		o.global_position = Vector3(14, 0, -20)
+	for c: Node3D in h.get_civilians():
+		c.global_position = Vector3(14, 0, -18)
+	if not await take_tool(r, "drill"):
+		return
+	var drill: Node3D = h.carried_item(id)
+	# Down the hall: the drill flies, tumbles and lies where it comes to rest.
+	await place(r, Vector3(7, 0.1, -2), false)
+	await r.aim_at(Vector3(7, 1.6, -12))
+	var from := me.global_position
+	await r.tap("throw")
+	var was_up := await r.wait_for(func() -> bool: return drill.flying, 1.0)
+	r.check("the drill is in the air", true, was_up)
+	var tilt := 0.0
+	var t0 := r._now()
+	while drill.flying and r._now() - t0 < 6.0:
+		tilt = maxf(tilt, drill.tumble.angle_to(Quaternion.IDENTITY))
+		await r.wait(0.05)
+	var away := Vector2(drill.global_position.x - from.x, drill.global_position.z - from.z).length()
+	r.note("the drill came to rest %.1f m away at %s after %.1f s" % [away, drill.global_position, r._now() - t0])
+	r.check("the drill flew and came to rest more than 4 m away", true, not drill.flying and away > 4.0)
+	r.check("it tumbled on the way (not upright all along)", true, tilt > 0.5)
+	r.note("lies at %.0f degrees from upright" % rad_to_deg(drill.tumble.angle_to(Quaternion.IDENTITY)))
+	await r.shot("drill_at_rest")
+	# Walk to it and pick it up where it lies.
+	var lie: Vector3 = drill.global_position
+	await place(r, Vector3(lie.x, 0.1, lie.z + 1.4), false)
+	await r.aim_at(drill.global_position)
+	var got := await r.hold("interact", func() -> bool: return h.carried_item(id) == drill, 3.0)
+	r.check("picked up again where it lay", true, got)
+	await r.tap("drop")
+	await r.wait(0.8)
+	# A vault bag (brought out to the hall) thrown up the grand stair.
+	var bag: Node3D = null
+	for b in h.get_bags():
+		if b.get("kind") == "vault" and b.physical():
+			bag = b
+			break
+	if bag == null:
+		r.check("a vault bag", true, false)
+		return
+	bag.locked = false
+	bag.global_position = Vector3(1.2, 0.25, -2.2)
+	await r.wait(0.3)
+	await place(r, Vector3(1.2, 0.1, -3.4), false)
+	await r.aim_at(bag.global_position)
+	var bag_got := await r.hold("interact", func() -> bool: return h.carried_item(id) == bag, 3.0)
+	r.check("picked up a vault bag", true, bag_got)
+	await place(r, Vector3(1.6, 0.1, -0.95), false)
+	await r.aim_at(Vector3(7.5, 3.2, -0.95))
+	await r.tap("throw")
+	await r.wait_for(func() -> bool: return bag.flying, 1.0)
+	await r.wait_for(func() -> bool: return not bag.flying, 7.0)
+	var rest: Vector3 = bag.body.rest_point() if bag.body != null else bag.global_position
+	var nav := Reach.nearest(h.level, rest)
+	r.note("the bag came to rest at %s (nearest walkable %s)" % [bag.global_position, nav])
+	r.check("the bag on the stairs came to rest and is reachable", true, not bag.flying and not Reach.needs_move(rest, nav))
+	await r.shot("bag_on_the_stairs")
+	# The cafe (#414): walk into a chair (it slides), pick it up, throw it at a customer.
+	var chair: Node3D = h.level.find_child("CafeChair0", true, false)
+	if not r.check("the cafe has loose chairs", true, chair != null):
+		return
+	await place(r, Vector3(chair.global_position.x, 0.1, chair.global_position.z + 1.0), false)  # walking north: the table is east of it
+	await r.aim_at(chair.global_position + Vector3(0, 0.6, 0))
+	var chair_was: Vector3 = chair.global_position
+	r.press("move_up")
+	await r.wait(0.7)
+	r.release("move_up")
+	await r.wait(1.0)
+	var slid := chair.global_position.distance_to(chair_was)
+	var tipped := rad_to_deg((Basis(chair.tumble) * Vector3.UP).angle_to(Vector3.UP))
+	r.note("the chair slid %.2f m and tipped %.0f degrees" % [slid, tipped])
+	r.check("walking into a cafe chair shoves it (it slides or tips over)", true, slid > 0.2 or tipped > 30.0)
+	await r.aim_at(chair.global_position)
+	var held := await r.hold("interact", func() -> bool: return h.carried_item(id) == chair, 3.0)
+	r.check("the chair picks up (hold E)", true, held)
+	var civ: Node3D = h.get_civilians()[0]
+	await place(r, Vector3(-22.5, 0.1, -2.5), false)  # an open lane in the cafe
+	civ.global_position = Vector3(-22.5, 0.0, -6.0)
+	await r.wait(0.3)
+	await r.aim_at(civ.global_position + Vector3(0, 1.3, 0))
+	await r.tap("throw")
+	var floored := await r.wait_for(func() -> bool: return civ.tumbled, 2.0)
+	r.check("the thrown chair knocks the customer over", true, floored)
+	await r.shot("chair_thrown")
 	for o: Node3D in h.get_guards():
 		o.set_physics_process(true)
 

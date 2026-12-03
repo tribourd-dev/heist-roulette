@@ -66,8 +66,9 @@ static func trips(dist: float, r: float, gait: int, crouching: bool, since_last:
 ## The hazards for props `list` ([{name, pos, home, knocked, carried, fall_yaw, size}]):
 ## [{kind: "spill"|"prop", pos, r, prop}] in the list's order. The spill stays
 ## where the bucket stood (`home`), whatever happens to the bucket; a fallen
-## prop's zone is on its body (it tips over its base edge along fall_yaw), and
-## isn't there while it's in someone's hands or in the air (`carried`).
+## prop's zone is on its body (`lies_at`, where its rigid body lies, #414; without
+## it: tipped over its base edge along fall_yaw), and isn't there while it's in
+## someone's hands or in the air (`carried`).
 static func hazards(list: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for p: Dictionary in list:
@@ -81,7 +82,7 @@ static func hazards(list: Array) -> Array[Dictionary]:
 				"prop": str(p.get("name", ""))})
 		elif knocked and not p.get("carried", false):
 			var size: Vector3 = p.get("size", Vector3.ZERO)
-			out.append({"kind": "prop", "pos": pos + dir * (size.x + size.y) / 2.0, "r": PROP_R, "prop": str(p.get("name", ""))})
+			out.append({"kind": "prop", "pos": p.get("lies_at", pos + dir * (size.x + size.y) / 2.0), "r": PROP_R, "prop": str(p.get("name", ""))})
 	return out
 
 
@@ -100,7 +101,7 @@ func current_hazards() -> Array[Dictionary]:
 		var held: bool = item != null and is_instance_valid(item) and (int(item.get("carried_by")) != 0 or item.get("flying") == true)
 		var parent := p.get_parent() as Node3D
 		var home: Vector3 = p.get("_home")
-		list.append({"name": str(p.name), "pos": p.global_position, "knocked": bool(p.knocked), "carried": held,
+		list.append({"name": str(p.name), "pos": p.global_position, "lies_at": p.global_position, "knocked": bool(p.knocked), "carried": held,
 			"home": parent.to_global(home) if parent != null else home, "fall_yaw": float(p.fall_yaw), "size": p.size})
 	var out := hazards(list)
 	if level.has_method("extra_hazards"):

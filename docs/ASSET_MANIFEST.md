@@ -361,6 +361,19 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `sfx_cart_roll` | The cart rolling (today silent) | loop | Heavy casters on marble, a little rattle of bars |
 | `sfx_cart_lurch` | A lurch when the pushers steer apart (`cart_lurched`; today `door_force`) | ≤ 0.8 s | A jolt, gold bars clanking against each other |
 
+## Loose things are physical (#413-#415; code boxes and no impact sounds today)
+
+| Asset | Where | Size | Notes |
+|---|---|---|---|
+| `furn_cafe_chair` | The bank cafe's eight chairs (`FurnitureItem` "chair"; today a seat, back and four legs from boxes) | 0.45 x 0.85 x 0.45 m | A light bentwood cafe chair; reads at a glance lying on its side |
+| `furn_office_chair` | The two office desk chairs ("office_chair") | 0.55 x 0.95 x 0.55 m | A swivel chair without wheels (it tumbles as a box) |
+| `furn_cone` | Queue posts in the hall and traffic cones at the dock ("cone"; today an orange cylinder) | 0.36 x 0.6 x 0.36 m | One cone model; the queue posts could get a stanchion variant later |
+| `furn_parcel` | Parcels in the alley and back lane ("parcel"; today a brown box) | 0.5 x 0.35 x 0.4 m | A taped cardboard parcel with a shipping label |
+| `sfx_impact_soft` | A light loose thing landing hard (`Carryable._on_impact`, under 3 kg: tools, cones, light bags; today silent) | ≤ 0.4 s, 3–4 variants | A thud and a rattle, pitch by mass |
+| `sfx_impact_bag` | A loot bag or parcel landing hard (3–6 kg; today silent) | ≤ 0.5 s, 3–4 variants | A heavy canvas thump, coins shifting |
+| `sfx_impact_wood` | A chair or prop landing hard (today silent; the knock keeps `prop_knock`) | ≤ 0.5 s, 3–4 variants | A clattering wooden chair; a bin's metal clang as a variant |
+| `sfx_scrape` | A loose thing shoved along the floor (today silent) | loop, ≤ 1 s | A short scrape, by surface if cheap |
+
 ## Slapstick sabotage (#341; placeholder particles and sounds today)
 
 | Asset | Where | Size | Notes |

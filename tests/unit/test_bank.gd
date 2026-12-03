@@ -295,3 +295,33 @@ func test_the_office_door_swings_into_the_office() -> void:
 	var open_mid: Vector3 = door.global_transform * DoorSwing.swing(size, DoorSwing.OPEN_ANGLE) * Vector3.ZERO
 	assert_lt(open_mid.z, door.global_position.z - 0.5, "the open panel is in the office (%s)" % open_mid)
 	_free(lvl)
+
+
+func test_the_bank_has_loose_furniture_on_the_navmesh() -> void:
+	# #414: chairs, cones and parcels to shove and throw, standing on walkable
+	# floor and not in a wall, on the reference layout and the mirrored one.
+	for s in [0, 1]:
+		var lvl := _build(s)
+		assert_true(await _rebaked(lvl), "seed %d: the navmesh is up" % s)
+		var map: RID = lvl.get_world_3d().navigation_map
+		var space := lvl.get_world_3d().direct_space_state
+		var found := 0
+		for it in lvl.prop_items:
+			if not it is FurnitureItem:
+				continue
+			found += 1
+			var size: Vector3 = it.body_size()
+			var foot: Vector3 = it.global_position - Vector3(0, size.y / 2.0, 0)
+			assert_almost_eq(_floor_under(lvl, it.global_position), foot.y, 0.05, "seed %d: %s stands on a floor" % [s, it.name])
+			var nav := NavigationServer3D.map_get_closest_point(map, foot)
+			assert_lt(Vector2(nav.x - foot.x, nav.z - foot.z).length(), 0.6, "seed %d: %s is by walkable floor (%s)" % [s, it.name, nav])
+			assert_lt(absf(nav.y - foot.y), 0.5, "seed %d: %s on the navmesh's floor (it floats ~0.3 m over the floor)" % [s, it.name])
+			var q := PhysicsShapeQueryParameters3D.new()
+			var box := BoxShape3D.new()
+			box.size = size - Vector3(0.06, 0.06, 0.06)
+			q.shape = box
+			q.transform = Transform3D(Basis.IDENTITY, it.global_position + Vector3(0, 0.04, 0))
+			q.collision_mask = 1
+			assert_eq(space.intersect_shape(q, 1).size(), 0, "seed %d: %s isn't inside a wall" % [s, it.name])
+		assert_gte(found, 15, "seed %d: at least 15 pieces" % s)
+		_free(lvl)

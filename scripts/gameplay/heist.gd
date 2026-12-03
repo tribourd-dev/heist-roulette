@@ -1906,6 +1906,8 @@ func _is_held(id: int) -> bool:
 func _drop_item(item, pos: Vector3) -> void:
 	item.carried_by = 0
 	item.flying = false
+	if item.has_method("carried_on_back") and not item.carried_on_back():
+		return  # the rolling gold cart (#415): let go, it rolls on where it is
 	item.global_position = _floor_below(pos) + Vector3(0, 0.25, 0)  # on the floor under them (storeys)
 
 
@@ -2259,6 +2261,10 @@ func _build_shared() -> void:
 	_limp_bodies.name = "LimpBodies"
 	_limp_bodies.heist = self
 	add_child(_limp_bodies)
+	var shoves := Shoves.new()  # walking into loose things shoves them (#414)
+	shoves.name = "Shoves"
+	shoves.heist = self
+	add_child(shoves)
 	_slip_trip = SlipTrip.new()  # spills and fallen props trip sprinters (#337)
 	_slip_trip.name = "SlipTrip"
 	_slip_trip.heist = self

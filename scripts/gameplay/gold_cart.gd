@@ -10,11 +10,19 @@ extends "res://scripts/gameplay/loot_bag.gd"
 ## LURCH_TIME); past BREAK_DIST the helper loses their grip. It won't take
 ## stairs: it parks if the carrier ends up STAIRS_DROP above or below the
 ## floor it was grabbed on (the hand truck's rule). Never thrown, never in
-## someone's arms: it rolls in front of its pusher, between the two with a
-## helper, with no collision of its own, so it can't wedge in a doorway.
+## someone's arms.
+##
+## It rolls (#415, Part 2 of the physics spec): a 60 kg rigid body (ItemBody)
+## the host steers toward where it should be (in front of its pusher, between
+## the two with a helper), never faster than the pair's pace (speed_for); a
+## lurch is a sideways shove. Let go, it rolls on and stops. It only collides
+## with the world (walls, floors), with a narrower box than it looks, so loose
+## bags and props never wedge it and it fits doorways. Walking into it parked
+## doesn't move it (Shoves.HEAVY). A carrier who teleports takes it along.
 ##
 ## Host-authoritative (`helper` and `lurch_left` are synced); every peer draws
-## it from the pushers' positions. An interaction provider for the helper's E.
+## it where the host has it (Carryable's net_pos and tumble). An interaction
+## provider for the helper's E.
 
 const NODE_NAME := "GoldCart"
 const CART_VALUE := 4000
@@ -36,6 +44,22 @@ const AHEAD := 0.9
 ## bags, on the way to the door.
 const VAULT_SPOT := Vector3(8.3, 0, -17.6)
 const SIZE := Vector3(1.2, 0.8, 0.8)
+## Its rigid body's box: narrower than it looks, so it fits a doorway.
+const BODY_SIZE := Vector3(0.9, 0.8, 0.7)
+const MASS := 60.0
+## Steering: it heads for its spot at this many times the gap (1/s), and gets
+## to that speed at most this fast (m/s²); it turns to its pusher's facing at
+## this rate (1/s).
+const STEER := 5.0
+const ACCEL := 20.0
+const TURN := 6.0
+## Let go, it rolls on: this little friction and this much drag (1/s).
+const ROLL_FRICTION := 0.08
+const ROLL_DAMP := 0.6
+## A carrier further than this (flat m) from it is stuck behind something: it parks.
+const LEAVE_DIST := 3.5
+## A carrier who moved further than this (m) in one tick teleported: it goes along.
+const TELEPORT := 4.0
 
 # Synced
 var helper := 0
@@ -44,6 +68,7 @@ var lurch_left := 0.0
 var _floor_y := 0.0  # the floor it stands on at home (its storey): it never leaves it
 var _apart := false  # host: the pair are steering apart (one lurch until they come back)
 var _last_ok := Vector3.ZERO  # host: where it last was with its carrier on its floor
+var _carrier_was := Vector3.INF  # host: the carrier last tick (teleports)
 
 
 ## Adds the cart to `level` (the bank's vault).
@@ -107,6 +132,7 @@ func reset() -> void:
 	helper = 0
 	lurch_left = 0.0
 	_apart = false
+	_carrier_was = Vector3.INF
 	rotation = Vector3.ZERO
 	collision_layer = 4
 
@@ -117,6 +143,38 @@ func extra_sync() -> Array[String]:
 
 func pickup_time() -> float:
 	return GRAB_TIME
+
+
+## It rolls in front of its pusher, not on their back (#415).
+func carried_on_back() -> bool:
+	return false
+
+
+func body_mass() -> float:
+	return MASS
+
+
+func body_size() -> Vector3:
+	return BODY_SIZE
+
+
+## Bonus loot that stays on its storey (the stairs rule): no reach rule.
+func needs_reach() -> bool:
+	return false
+
+
+## Host: a rolling body: upright (it never tips), the world only, little friction.
+func _body_made(b: ItemBody) -> void:
+	b.axis_lock_angular_x = true
+	b.axis_lock_angular_z = true
+	b.collision_mask = 1
+	b.gravity_scale = 1.0
+	b.linear_damp = ROLL_DAMP
+	b.settle_drag = 3.0
+	var mat := PhysicsMaterial.new()
+	mat.friction = ROLL_FRICTION
+	mat.bounce = 0.0
+	b.physics_material_override = mat
 
 
 func pickup_prompt() -> String:
@@ -213,11 +271,13 @@ func host_step(delta: float) -> void:
 		heist.drop_item_of(carried_by, _last_ok)
 		return
 	_last_ok = global_position
-	if helper == 0:
-		return
-	var h: Node3D = heist.get_player(helper)
-	if h == null or not heist.can_act(helper):
+	var h: Node3D = heist.get_player(helper) if helper != 0 else null
+	if helper != 0 and (h == null or not heist.can_act(helper)):
 		release_helper(helper, "let go (can't hold on)")  # i18n-ignore (log)
+		h = null
+	if not _steer(c, h, delta):
+		return
+	if helper == 0 or h == null:
 		return
 	var cp := _own_pos(c)
 	var hp := _own_pos(h)
@@ -232,6 +292,48 @@ func host_step(delta: float) -> void:
 		print("[cart] it lurched (%.1f m apart)" % d)
 		heist.make_noise(global_position, LURCH_NOISE)
 		heist.heist_event.emit("cart_lurched", {"by": carried_by, "helper": helper})
+		if body != null:
+			# The lurch (#415): a shove sideways, toward the helper's side.
+			var side := hp - cp
+			side.y = 0.0
+			if side.length() > 0.01:
+				body.push(side.normalized() * LURCH_SPEED * body.mass)
+
+
+## Host: steer the body toward its spot, at the pushers' pace at most. False
+## if it parked (left behind: stuck on something).
+func _steer(c: Node3D, h: Node3D, delta: float) -> bool:
+	var b := _host_body()
+	var cp := c.global_position
+	var at := place(cp, c.global_rotation.y, h.global_position if h != null else null)
+	var teleported := _carrier_was != Vector3.INF and cp.distance_to(_carrier_was) > TELEPORT
+	_carrier_was = cp
+	if b == null:
+		return true
+	if teleported:
+		var to := Vector3(at.x, cp.y - 0.05 + SIZE.y / 2.0, at.z)
+		global_position = to
+		b.global_transform = Transform3D(Basis(Vector3.UP, c.global_rotation.y), to)
+		b.linear_velocity = Vector3.ZERO
+		_written = to
+		return true
+	var gap := Vector2(cp.x - global_position.x, cp.z - global_position.z).length()
+	if gap > LEAVE_DIST:
+		print("[cart] left behind (%.1f m): parked" % gap)  # i18n-ignore (log)
+		heist.drop_item_of(carried_by)
+		return false
+	if b.freeze:
+		b.wake()
+	var cap := speed_for(helper != 0, lurch_left > 0.0)
+	var want := Vector3(at.x - global_position.x, 0, at.z - global_position.z) * STEER
+	if want.length() > cap:
+		want = want.normalized() * cap
+	var v := b.linear_velocity
+	var flat := Vector3(v.x, 0, v.z).move_toward(want, ACCEL * delta)
+	b.linear_velocity = Vector3(flat.x, v.y, flat.z)
+	var yaw := b.global_rotation.y
+	b.angular_velocity = Vector3(0, wrapf(c.global_rotation.y - yaw, -PI, PI) * TURN, 0)
+	return true
 
 
 ## A player's own latest position (what they sent), not the host's delayed
@@ -243,20 +345,12 @@ static func _own_pos(p: Node3D) -> Vector3:
 
 # --- Every peer ---------------------------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	super._process(delta)  # where the host has it, turned as it lies (#415)
 	var me := multiplayer.get_unique_id()
 	# The pushers' own aim passes through it (it sits right in front of them);
 	# parked, everyone can aim at it again.
 	collision_layer = 0 if carried_by != 0 and (carried_by == me or helper == me) else 4
-	if carried_by == 0 or heist == null:
-		return
-	var c: Node3D = heist.get_player(carried_by)
-	if c == null:
-		return
-	var h: Node3D = heist.get_player(helper) if helper != 0 else null
-	var at := place(c.global_position, c.global_rotation.y, h.global_position if h != null else null)
-	global_position = Vector3(at.x, c.global_position.y - 0.05 + SIZE.y / 2.0, at.z)
-	rotation.y = c.global_rotation.y
 
 
 func _build_visual() -> void:

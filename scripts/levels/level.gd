@@ -363,17 +363,34 @@ func _add_prop(n: String, pos: Vector3, size: Vector3, color: Color, fall_yaw :=
 	p.heist = heist
 	add_child(p, true)
 	props.append(p)
-	# Its carryable half (#335): lies where the prop falls, picked up once it's down.
+	# Its carryable half (#335): the prop's own box, a rigid body that topples
+	# when it's knocked (#414); picked up once it's down.
 	var it = PropItemScript.new()
 	it.name = n + "Item"
 	it.prop = p
 	it.heist = heist
-	var dir := Vector3(sin(p.fall_yaw), 0, cos(p.fall_yaw))
-	it.position = p.position + dir * (size.x + size.y) / 2.0 + Vector3(0, -size.y / 2.0 + 0.25, 0)
+	it.position = p.position
 	add_child(it, true)
 	p.item = it
 	prop_items.append(it)
 	return p
+
+
+## Light furniture (#414, FurnitureItem): a `kind` ("chair", "office_chair",
+## "cone", "parcel") standing on the floor at `pos` (unmirrored), turned `yaw`.
+## A loose physical thing from the start: shoved, picked up and thrown. Kept
+## with the props' items (heist.gd's throwables).
+func _add_furniture(n: String, pos: Vector3, kind: String, yaw := 0.0) -> Area3D:
+	var f := FurnitureItem.new()
+	f.name = n
+	f.heist = heist
+	f.furniture = kind
+	var size: Vector3 = FurnitureItem.KINDS.get(kind, FurnitureItem.KINDS["chair"]).size
+	f.position = _m(pos + Vector3(0, size.y / 2.0, 0))
+	f.tumble = Quaternion(Vector3.UP, -yaw if mirrored else yaw)
+	add_child(f, true)
+	prop_items.append(f)
+	return f
 
 
 func _add_alarm_light(pos: Vector3) -> void:

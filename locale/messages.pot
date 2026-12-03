@@ -4704,6 +4704,11 @@ msgstr ""
 msgid "Pick up loot 30% faster"
 msgstr ""
 
+#: scripts/gameplay/furniture_item.gd
+#, c-format
+msgid "Pick up the %s"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Pier"
 msgstr ""
@@ -7849,6 +7854,10 @@ msgstr ""
 msgid "cellar gate"
 msgstr ""
 
+#: scripts/gameplay/furniture_item.gd
+msgid "chair"
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "civilian"
 msgstr ""
@@ -7863,6 +7872,10 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "commodore's office"
+msgstr ""
+
+#: scripts/gameplay/furniture_item.gd
+msgid "cone"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -8043,6 +8056,10 @@ msgstr ""
 msgid "nothing goes on the security tapes"
 msgstr ""
 
+#: scripts/gameplay/furniture_item.gd
+msgid "office chair"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "old masters gallery"
 msgstr ""
@@ -8081,6 +8098,10 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "owner's safe"
+msgstr ""
+
+#: scripts/gameplay/furniture_item.gd
+msgid "parcel"
 msgstr ""
 
 #: scripts/audio/barks.gd

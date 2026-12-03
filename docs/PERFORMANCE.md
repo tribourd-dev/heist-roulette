@@ -2,6 +2,18 @@
 
 > Budgets, method and history: **`docs/qa/performance.md`** (the authoritative page, #97). This file only records the latest baseline and the open questions.
 
+## Loose things (2026-12-03, #413-#415): measured, not gated
+
+Grand Bank, windowed 1600 × 900, vsync on, seed 0, Normal, `--start-heist --saboteur=none --start-at=0,-3 --perf=15`, the same build with and without `--dev-loose=8` (eight loot bags thrown about the hall a second in), logs to a file, under the shared lock. **Other agents' Godot runs shared the machine**, so these are lower bounds.
+
+| | Frame avg / p95 / p99 | fps (1 % low) | Process / physics avg | Draw calls |
+|---|---|---|---|---|
+| No loose bags | 17.75 / 19.05 / 26.70 ms | 56 (37) | 22.2 / 6.6 ms | 1,296 |
+| 8 bags thrown and tumbling | 17.73 / 21.43 / 25.53 ms | 56 (39) | 22.5 / 6.5 ms | 1,277 |
+
+- Eight loose bags cost nothing measurable here; parked items are frozen static bodies, and an item at rest freezes after 2 s. Every Carryable now has a host-only body (the Grand Bank: one per loot bag, tool, prop and piece of furniture), created the first physics tick.
+- Not measured: dozens of things tumbling at once, a client's interpolation cost per item (one NetInterp sample per moving item per frame), the Steam Deck. Caps and interest management are the deferred optimisation pass (#418).
+
 ## Limp bodies (2026-12-03, #412): measured, not gated
 
 Headless host, seed 0, Normal, `--start-heist --start-at=0,40 --perf=20`, the same session with and without `--dev-limp=12` (12 NPCs knocked out one second into the heist; the bank has only 9 who can be). Logs go to a file: the printing alone costs 20-40 ms a line through a piped console on this machine, which inflates any knock-out frame measured with piped output.

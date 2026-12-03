@@ -39,6 +39,8 @@ const FLOP_ANGLE := 0.6
 var heist: Node
 
 var _last := {}  # host: victim key -> when (s) their last bonk counted
+## Host: the person the last hit() reached (null before any), for Carryable.struck (#413).
+var last_victim: Node3D
 
 
 # --- Pure rules (tested) -----------------------------------------------------------------
@@ -111,6 +113,7 @@ func hit(item: Node3D, from: Vector3, to: Vector3, now := -1.0) -> bool:
 			continue  # a wall between them
 		if now < 0.0:
 			now = Time.get_ticks_msec() / 1000.0
+		last_victim = people[i][0]
 		_react(people[i][0], people[i][1], item, by, now)
 		return true
 	return false

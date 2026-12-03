@@ -46,7 +46,7 @@ func test_thrown_bag_flies_forward_and_lands_on_the_ground() -> void:
 	assert_true(heist.get_interaction("bag:" + bag.name, 99).is_empty(), "can't grab it mid-air")
 	await wait_physics_frames(180)
 	assert_false(bag.flying, "it landed")
-	assert_almost_eq(bag.global_position.y, 0.25, 0.05, "resting on the ground")
+	assert_almost_eq(bag.global_position.y, 0.25, 0.15, "resting on the ground (upright or tumbled onto a side, #413)")
 	var travelled: float = me.global_position.z - bag.global_position.z
 	assert_gt(travelled, 2.0, "it went forward (north) a few metres")
 	assert_lt(travelled, 12.0)
