@@ -48,8 +48,52 @@ var _info := {}  # character -> {seconds, t, over_t, dragged} (host)
 var _last_player_pos := {}  # player -> position last tick (host: shove speeds)
 
 
+var _log_t := 0.0  # --log: seconds since the last [limp] lines
+
+
 func _ready() -> void:
 	add_to_group("limp_bodies")
+	_dev_limp.call_deferred()  # after game.gd has applied the dev flags
+
+
+## --dev-limp=N (host): once the heist runs, knock out N NPCs, guards first.
+func _dev_limp() -> void:
+	if Network.dev_limp <= 0:
+		return
+	while heist == null or not heist.is_active():
+		await get_tree().create_timer(0.5).timeout
+	if not multiplayer.is_server():
+		return
+	await get_tree().create_timer(1.0).timeout
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 409
+	var who: Array = []
+	who.append_array(heist.get_guards())
+	who.append_array(heist.get_civilians())
+	var n := 0
+	for c: Node3D in who:
+		if n >= Network.dev_limp:
+			break
+		if not is_instance_valid(c) or c.is_out() or (c is Civilian and ((c as Civilian).inert or (c as Civilian).is_restrained())):
+			continue
+		var a := rng.randf() * TAU
+		c.knock_out(600.0, Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(1.0, 4.0))
+		n += 1
+	print("[limp] dev: knocked out %d" % n)
+
+
+## --log: every peer prints where each body is once a second (the two-machine check).
+func _process(delta: float) -> void:
+	if not Network.dev_log_positions or _bodies.is_empty():
+		return
+	_log_t += delta
+	if _log_t < 1.0:
+		return
+	_log_t = 0.0
+	for b in all():
+		var c := character_for(b)
+		var p := b.global_position
+		print("[limp] %s body at (%.2f, %.2f, %.2f)%s" % [c.name if c != null else b.name, p.x, p.y, p.z, " rest" if b.asleep else ""])
 
 
 # --- Queries (every peer) -----------------------------------------------------------------
