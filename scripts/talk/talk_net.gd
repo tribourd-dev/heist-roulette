@@ -13,9 +13,13 @@ extends Node
 ##     key starts). Said at gunpoint, the host's SpokenOrders uses it for "over there".
 ## Host → everyone (same payload for every peer, so everyone sees the same result):
 ##   broadcast_ack(npc_path, peer_id, bark_id)   at once: a glance and a canned bark
-##   broadcast_line(utt_id, npc_path, voice_id, text, action, target)
+##   broadcast_line(utt_id, npc_path, voice_id, text, action, target, clip)
 ##     text may be empty (an action with no line). utt_id rises per line; a client
-##     never plays a line older than the newest it has for that NPC.
+##     never plays a line older than the newest it has for that NPC. voice_id is
+##     the NPC's recorded voice (TalkVoices), clip the take the host picked
+##     (TalkLines.clip_id, e.g. "teller_vault_2"; "" for none): every peer plays that clip, or shows the
+##     caption alone until it's recorded. Read it with clip_of(utt_id) while
+##     line_received is being emitted.
 
 ## Who an utterance is for.
 const MODE_DIRECT := 0
@@ -39,6 +43,8 @@ var heist: Node
 ## returns true the utterance was taken as something else (an order at
 ## gunpoint, SpokenOrders) and doesn't reach say_requested.
 var interceptor: Callable
+## The clip of the line being emitted (utt_id -> clip), cleared after line_received.
+var _clips := {}
 
 
 ## Strips control characters and markup, collapses whitespace and caps the length.
@@ -132,10 +138,15 @@ func notify_unheard(reason: String) -> void:
 	unheard.emit(reason)
 
 
-## Host: tell everyone what an NPC does and says.
-func send_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, action: String, target: String) -> void:
+## Host: tell everyone what an NPC does and says, and which recorded take it is.
+func send_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, action: String, target: String, clip := "") -> void:
 	if multiplayer.is_server():
-		broadcast_line.rpc(utt_id, npc_path, voice_id, text, action, target)
+		broadcast_line.rpc(utt_id, npc_path, voice_id, text, action, target, clip)
+
+
+## The recorded take of the line `utt_id` (during line_received), "" for none.
+func clip_of(utt_id: int) -> String:
+	return str(_clips.get(utt_id, ""))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -144,5 +155,7 @@ func broadcast_ack(npc_path: NodePath, peer_id: int, bark_id: String) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func broadcast_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, action: String, target: String) -> void:
+func broadcast_line(utt_id: int, npc_path: NodePath, voice_id: String, text: String, action: String, target: String, clip: String) -> void:
+	_clips[utt_id] = clip
 	line_received.emit(utt_id, npc_path, voice_id, text, action, target)
+	_clips.erase(utt_id)

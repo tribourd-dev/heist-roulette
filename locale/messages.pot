@@ -754,6 +754,30 @@ msgstr ""
 msgid "((•)) Talking"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "(groan) ...who put that there?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "(long sigh)"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "(muffled protest)"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "(sharp gasp)"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "(short nervous laugh)"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "(short scream)"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "(the host picks the job here)"
 msgstr ""
@@ -815,6 +839,10 @@ msgstr ""
 #: scripts/gameplay/obstacles/keycard_door.gd
 #: scripts/levels/grand_bank/gb_door.gd
 msgid "A cloned keycard opens it quietly"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "A complaint? Let's keep our voices down, shall we."
 msgstr ""
 
 #: scripts/gameplay/obstacles/charge_plug.gd
@@ -925,6 +953,10 @@ msgstr ""
 msgid "A security camera spotted the crew!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "A slip? Let me consult the ledger. Nothing leaves without a stamp."
+msgstr ""
+
 #: scripts/gameplay/obstacles/roll_up_door.gd
 msgid "A thermal charge is quicker and quiet"
 msgstr ""
@@ -992,6 +1024,10 @@ msgstr ""
 msgid "AUDIT — the vault door is open (%d s)"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Aaah! Sorry! Running!"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Accessibility"
 msgstr ""
@@ -1043,12 +1079,24 @@ msgstr ""
 msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Afternoon."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Again? The lights go out and so do my nerves."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Agent of Chaos"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Ah, a person of title! Right this way, of course."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Ah, the Restoration Society! I've read your newsletter."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -1063,8 +1111,28 @@ msgstr ""
 msgid "Along for the Ride"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Already floored. Literally."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Alright, alright. Happy now?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "An inspection? Nobody told me! Is my hair okay?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "An inspector? An inspector! Quick, hide the bucket!"
+msgstr ""
+
 #: scripts/gameplay/guard.gd
 msgid "An untied guard raised the alarm!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Any lower and I'd be in the basement."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -1073,6 +1141,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "Archivist"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Are you famous? Sorry I didn't recognise you!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1088,8 +1160,20 @@ msgstr ""
 msgid "Armoured grey"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "As I have already stated..."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Ask someone else."
+msgstr ""
+
 #: scripts/levels/grand_bank/appointment_grille.gd
 msgid "Ask the clerk for your box (she signs you in and opens the grille)"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Ask the teller. She's got the only key."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1214,6 +1298,10 @@ msgstr ""
 msgid "Basement"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Be my guest."
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Be the last one to the van: every second you stall is a second the police get."
 msgstr ""
@@ -1232,6 +1320,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Better Luck Next Time"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Between us, I'll see what I can arrange."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1346,6 +1438,10 @@ msgstr ""
 msgid "Burn the loading door"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "But I'll miss everything from there!"
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Butterfingers"
 msgstr ""
@@ -1362,8 +1458,20 @@ msgstr ""
 msgid "Buy your first unlock."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Buy! No, sell!"
+msgstr ""
+
 #: scripts/levels/grand_bank/man_trap.gd
 msgid "Buzz! Too many in the man-trap: they have to back out"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Bye then."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Bye! Sorry! Bye!"
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -1523,6 +1631,7 @@ msgid "Camo jammer"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
+#: scripts/talk/talk_lines.gd
 msgid "Can I help you? Please say no."
 msgstr ""
 
@@ -1534,8 +1643,24 @@ msgstr ""
 msgid "Can I lie facing that way? I want to see."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Can I lie facing you? I want to see the masks."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Can I post one last thing first?"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Can I show you something sparkly?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Can you be more specific?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Can you see me? Don't look."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -1566,6 +1691,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Career Criminal"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Careful!"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -1723,6 +1852,10 @@ msgstr ""
 msgid "Colour-blind colours"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Coming, please don't rush me."
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Companionway"
 msgstr ""
@@ -1803,6 +1936,14 @@ msgstr ""
 #: scripts/ui/main_menu.gd
 #, c-format
 msgid "Could not join (error %d)"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Could you say that again, slower?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Could you send that as an email?"
 msgstr ""
 
 #: scripts/autoload/steam_service.gd
@@ -1983,6 +2124,10 @@ msgstr ""
 msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Deposit or withdrawal? I'll need some ID for a withdrawal."
+msgstr ""
+
 #: scripts/levels/chemical_architecture.gd
 #: scripts/levels/chemical_level.gd
 msgid "Desert Chemical Supply"
@@ -1998,6 +2143,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Did you hear that?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Did you hear? The manager's wig is a wig!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2023,6 +2172,10 @@ msgstr ""
 msgid "Difficulty: %s. Change it on the sign under the board."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Director? Forgive me, I didn't recognise you!"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Disable security cameras"
 msgstr ""
@@ -2039,12 +2192,24 @@ msgstr ""
 msgid "Do I count as everybody?"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Do I have to? I have to."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Do I know you?"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Do sign out on your way."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Do you ever think everyone here is secretly up to something?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Do you know who I am?!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2055,12 +2220,24 @@ msgstr ""
 msgid "Do you think it's safe in here? I always think something's about to happen."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Don't care who you are."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Don't hurt me!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Don't know. Ask someone with a desk."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Don't lean on the truck."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Don't make me do paperwork."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2071,6 +2248,10 @@ msgstr ""
 msgid "Don't shoot! I'll do it!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Don't step there."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Don't tell the dispatcher I'm out here. He thinks I'm checking the tyres."
 msgstr ""
@@ -2079,12 +2260,24 @@ msgstr ""
 msgid "Double Agent"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Down here! Hi!"
+msgstr ""
+
 #: scripts/gameplay/challenges.gd
 msgid "Down to the Wire"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Down! I'm down! Is this down enough?"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Down. Ooh, nice mask."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Down. Ooh, what's in the bag?"
 msgstr ""
 
 #: scripts/gameplay/negotiation.gd
@@ -2229,6 +2422,10 @@ msgstr ""
 msgid "Easy, pal. Easy."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Easy. Tell me what's going on."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Effects"
 msgstr ""
@@ -2346,8 +2543,16 @@ msgstr ""
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Excuse me!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Excuse me! Staff only!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Excuse me, security?"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -2416,12 +2621,28 @@ msgstr ""
 msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact})."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Finally."
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Find the phone on a hostage."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Fine! Fine. Don't touch the carpet."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Fine, but somebody's covering my post."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Fine, but you're filling in the incident report."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Fine. But I'm not enjoying it."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -2460,12 +2681,24 @@ msgstr ""
 msgid "Fitwell & Sons, Tailors"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Flattery will get you... somewhere, actually."
+msgstr ""
+
 #: scripts/levels/grand_bank/mail_conveyor.gd
 msgid "Flip the conveyor's switch"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Floor's wet. Sign's going up. Walk round."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Floor. Got it."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Floor. Sure. Lovely floor."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -2474,6 +2707,14 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Follow the orange arrows to the office door."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "For you, I might skip a stamp. Might."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "For you? I'll see what I can do."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -2505,6 +2746,10 @@ msgstr ""
 msgid "Force the hatch (loud)"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Form 12-B, in triplicate, signed by a manager."
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Fox"
 msgstr ""
@@ -2525,6 +2770,10 @@ msgstr ""
 msgid "Freeze! Stay where you are!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Freeze? Like in the films?"
+msgstr ""
+
 #: scripts/gameplay/takedowns.gd
 msgid "Frisk him"
 msgstr ""
@@ -2541,12 +2790,20 @@ msgstr ""
 msgid "From behind and unseen, a takedown is silent. Crouch to sneak, and mind the camera on the pole: the laptop at the panel turns it off."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "From head office? Why wasn't I told? Everything is in order!"
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "Front doors, through the party"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "Front doors: straight for the cage"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Frozen. Like my salary."
 msgstr ""
 
 #: scripts/gameplay/challenges.gd
@@ -2679,12 +2936,20 @@ msgstr ""
 msgid "Go here"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Go where? There's a lot of there."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Go, go, go!"
 msgstr ""
 
 #: scripts/autoload/steam_service.gd
 msgid "GodotSteam isn't loaded"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Going! Going!"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -2699,12 +2964,32 @@ msgstr ""
 msgid "Gold trim"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Good afternoon! What can I do for you?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Good day."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Good day. Name and purpose of visit?"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Good. My feet have opinions."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Good. Off you go."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Good. They bring doughnuts."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Got a badge? ...Close enough."
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -2811,9 +3096,21 @@ msgstr ""
 msgid "Graphics quality"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Great. More mess."
+msgstr ""
+
 #: scripts/audio/barks.gd
 #: scripts/gameplay/pings.gd
 msgid "Guard"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Guard! Do your job!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Guard! Guard! Something's happening!"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
@@ -2971,12 +3268,28 @@ msgstr ""
 msgid "Hands up! Can I watch, though?"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Hands up! Please, nobody do anything silly!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hands up. Clocking this as overtime."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hands up. There. Satisfied?"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Hands up? Who said hands up? I didn't say hands up."
 msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Hands where I can see them!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hands where I can see them."
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -3004,8 +3317,24 @@ msgstr ""
 msgid "Hard Mode"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Has this been approved?!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Have a boring day."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Have a lovely day!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Have a nice day!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Have a... day."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3030,6 +3359,10 @@ msgstr ""
 
 #: scripts/ui/character_screen.gd
 msgid "Head"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Head office sent you? Nobody tells me anything."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3064,6 +3397,18 @@ msgstr ""
 msgid "Heist finished (over in %s s)"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Hello! Do I know you? You look familiar."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hello! Sorry about the queue."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hello, police? You'll never guess!"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Help!"
 msgstr ""
@@ -3072,12 +3417,28 @@ msgstr ""
 msgid "Help! HELP!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Help? Finally. Grab a mop and we'll talk."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Here! It's got a cracked screen, sorry."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Here! Take it!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Here, take my phone! Just take it!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hero of the lobby, that's me."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hey!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3102,6 +3463,18 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Hey... buddy? Are you napping on the job?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hi there! How can I help?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hi. Long queue, isn't it."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Hideous thing."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -3130,7 +3503,12 @@ msgstr ""
 msgid "Hired help"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Hm. Thanks. Nobody notices the floors."
+msgstr ""
+
 #: scripts/audio/barks.gd
+#: scripts/talk/talk_lines.gd
 msgid "Hm?"
 msgstr ""
 
@@ -3273,16 +3651,36 @@ msgstr ""
 msgid "I already counted. I'm done counting."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "I can open it, but only with my key, and it takes a minute at the door."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "I can't discuss the vault. Or the drawers. Or my lunch."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I can't leave my post! Who'll stamp the slips?"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "I deal cards. I don't deal in rumours. Mostly."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "I didn't hear anything, honestly!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I don't do gossip."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "I don't have a phone. This is a calculator."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I don't know anything! I'm just a customer!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3293,8 +3691,40 @@ msgstr ""
 msgid "I don't think that's how it works."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "I don't watch telly. I work."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I have a meeting in four minutes."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I hear things. I'm paid not to repeat them."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I heard you the first time."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I hold the only key to the safe. Naturally."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I just clean here."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "I just drive it. I don't ask what's in it."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I just mop round the vault."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I just stand here."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3305,8 +3735,20 @@ msgstr ""
 msgid "I park them. I don't drive them. Mostly."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "I polish him every Tuesday. Don't smudge him."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I really, really shouldn't."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "I see stars. And a pension."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I shall summon a guard."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3317,12 +3759,76 @@ msgstr ""
 msgid "I was here. Watching a monitor. Of a door."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "I'll be noting this in the ledger."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'll file a report."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'll just... watch. Quietly."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'll move if I want to."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'll need that in writing."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "I'll stay quiet, I promise!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "I'll wait. Angrily."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm a statue! I'm furniture!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm afraid that's not in the ledger."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm already down here."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm as down as I can go!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm calling head office."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm calling the police!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm calling the police. Calmly."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm comfortable right here, thanks."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "I'm down! I'm down! Don't look at me!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm fine! I meant to do that!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm following under protest."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -3333,16 +3839,41 @@ msgstr ""
 msgid "I'm going to ask for a raise. From the bank. In general."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "I'm going to need to see some ID, actually."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm lying down! Don't step on me!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm not here."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm not here. I'm a pot plant."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm not hiding. I'm resting."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "I'm not moving. Is breathing okay?"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
+#: scripts/talk/talk_lines.gd
 msgid "I'm not paid enough for this."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "I'm on duty. I'm not allowed to have opinions."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I'm on my break."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3357,6 +3888,10 @@ msgstr ""
 msgid "I've decided I'm a night person."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "I've got my eye on you. And my mop."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "I've got my eye on you. Nothing personal."
 msgstr ""
@@ -3367,6 +3902,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "I've never done this before! Is this right?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "I've told you three times now!"
 msgstr ""
 
 #: scripts/ui/replay_view.gd
@@ -3433,24 +3972,64 @@ msgstr ""
 msgid "Is it me, or is it really quiet in here?"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Is someone moving the statue? Should I move?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Is that a banking question?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Is that a donut? Where?"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Is that a robbery?!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Is that a yes-down or a no-down?"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Is the shift change still on tonight?"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Is there a form for that? There's a form for everything."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Is this a good spot? It's a nice spot."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Is this a hold-up or a yoga class?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Is this a meeting? Nobody told me."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Is this a robbery? I'm filming this!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Is this a team-building thing? Nobody told me about a team-building thing."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Is this about a loan? I don't do loans."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Is this floor clean? Doesn't matter!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Is this going to take long?"
 msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
@@ -3497,11 +4076,20 @@ msgstr ""
 msgid "It's a work phone! No."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "It's a work phone. Enjoy the emails."
+msgstr ""
+
 #: scripts/gameplay/drill_heat.gd
 msgid "It's bucking! Ease off!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "It's okay, I don't bite."
+msgstr ""
+
 #: scripts/audio/barks.gd
+#: scripts/talk/talk_lines.gd
 msgid "It's opening, it's opening!"
 msgstr ""
 
@@ -3683,6 +4271,10 @@ msgstr ""
 msgid "Layout %s (mirrored)"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Lead the way."
+msgstr ""
+
 #: scripts/levels/grand_bank/chandelier.gd
 msgid "Leap onto the chandelier"
 msgstr ""
@@ -3766,6 +4358,14 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Lights Out"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Like I said..."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Like this? Are we doing a photo?"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -3881,6 +4481,10 @@ msgstr ""
 msgid "Lumière Jewellers"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Lying down on company time. Great."
+msgstr ""
+
 #: scripts/levels/grand_bank/nights/gb_night_mail_day.gd
 msgid "MAIL"
 msgstr ""
@@ -3925,6 +4529,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Maintenance says the power's been flickering all week."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Make me."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -4060,8 +4668,16 @@ msgstr ""
 msgid "Mind the floor, I've just mopped it. Twice."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Mind the floor. I just mopped it."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Mind the oil."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Mind your business."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -4112,12 +4728,20 @@ msgstr ""
 msgid "Mouth"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Move along, nothing to see here."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Move along, please."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Music"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Must I spell it out? N. O."
 msgstr ""
 
 #: scripts/ui/pause_menu.gd
@@ -4139,6 +4763,18 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "My feet are killing me."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "My hands are tired, actually."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "My key, the vault door, about twenty seconds. That's all it takes."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "My pension!"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -4195,6 +4831,14 @@ msgstr ""
 msgid "Next customer, please!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Next in the queue, please."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Next, please!"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "NightGuardA"
 msgstr ""
@@ -4215,8 +4859,16 @@ msgstr ""
 msgid "No friends hosting right now"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "No loitering, no running, no fun."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "No names, Steam IDs or IP addresses. Details: docs/privacy.md"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "No need to shout, I'm right here."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4235,6 +4887,10 @@ msgstr ""
 #: scripts/gameplay/obstacles/pay_phone.gd
 #, c-format
 msgid "No tip right now (%d left; one every %d s)"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "No way, are you famous? I'm filming this!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4257,8 +4913,16 @@ msgstr ""
 msgid "Nobody made it out."
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Nobody move! Especially you!"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Nobody move, nobody gets hurt."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Nobody moves the Founder. Not without a stamp."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -4273,12 +4937,20 @@ msgstr ""
 msgid "Nobody tripped the alarm."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Nobody's moving anything on my shift."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Nobody's moving! See? Statue."
 msgstr ""
 
 #: scripts/gameplay/safe_ear.gd
 msgid "Noise nearby drowns the clicks"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Nope. I'm going home."
 msgstr ""
 
 #: scripts/gameplay/difficulty.gd
@@ -4293,6 +4965,10 @@ msgstr ""
 msgid "Not a chance!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Not a chance."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Not connected"
 msgstr ""
@@ -4305,12 +4981,36 @@ msgstr ""
 msgid "Not if you're quick."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Not in front of the customers!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Not moving. Wasn't going to."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Not my department, sorry."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Not my department."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Not now"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Not on my branch! Not this quarter!"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Not on my shift… fine. Hands up."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Not on my wet floor."
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -4365,12 +5065,48 @@ msgstr ""
 msgid "Oars"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Of course! Please take a number and fill in this form."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Oh dear. I'm calling security, just to be safe."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Oh my god!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Oh no oh no oh no."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Oh no. Oh no no no."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Oh! Hello! Sorry!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Oh! Sorry — you startled me."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Oh! Sorry, go ahead."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Oh! Well, thank you. Nobody says that."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Oh, come ON. Ten minutes before my break!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Oh, you're official? Then I suppose that's fine..."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -4385,8 +5121,20 @@ msgstr ""
 msgid "Okay, okay! Hands up."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Okay, okay! Take me to the vault, my key does the rest."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Okay, okay, I'm down."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Okay, okay, I'm going down."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Okay, okay, I'm listening!"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -4417,12 +5165,28 @@ msgstr ""
 msgid "On it. Floor. Love the floor."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "On my clean floor? Fine."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "On the floor? This is a pressed suit!"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "One Mississippi… two Mississippi…"
 msgstr ""
 
 #: scripts/levels/grand_bank/cage_slot.gd
 msgid "One at a time: no tool needed"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "One does try to keep standards."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "One moment, I'll ring the manager."
 msgstr ""
 
 #: scripts/levels/job_listings.gd
@@ -4461,12 +5225,32 @@ msgstr ""
 msgid "One… two… you'll never get away with this."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Only the teller can open that vault."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Oof!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Ooh, are they finally moving that ugly statue?"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Ooh, is this a real robbery?"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Ooh, what's going on? Tell me everything."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Ooh, what's in the bag?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Ooh, where are we going?"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -4521,6 +5305,14 @@ msgstr ""
 msgid "Outfits"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Over there where? By the plant?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Over there? Fine. Walking."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 #, c-format
 msgid "Over what? Oh — %s."
@@ -4532,6 +5324,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
 msgid "Override the man-trap's panel: both doors open for a minute"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Ow!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -4788,6 +5584,10 @@ msgstr ""
 msgid "Players near you hear you; walls muffle. Mute someone from the pause menu."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Please don't hurt anyone!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Please don't stand on the furniture. Again."
 msgstr ""
@@ -4808,12 +5608,20 @@ msgstr ""
 msgid "Please, let me go!"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Point properly, I can't read minds."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Police"
 msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Police! Get down!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Police! Now!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -4917,6 +5725,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Put it on the cart"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Put me down! I can walk! I think!"
 msgstr ""
 
 #: scripts/gameplay/safe_ear.gd
@@ -5044,6 +5856,10 @@ msgstr ""
 msgid "Reset controls to defaults"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Restoration, you say? How very official. Do carry on."
+msgstr ""
+
 #: scripts/ui/pause_menu.gd
 msgid "Resume"
 msgstr ""
@@ -5060,8 +5876,20 @@ msgstr ""
 msgid "Rig it with confetti (only you see this)"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Right behind you! Too close? Sorry!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Right behind you."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Right on the hat! I just got this hat!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Right. I'm leaving."
 msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
@@ -5070,6 +5898,10 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "Rip out the phone (loud)"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Robbery! Everybody stay calm! Especially me!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -5097,6 +5929,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Rules are rules."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -5157,6 +5993,7 @@ msgid "SELL!"
 msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
+#: scripts/talk/talk_lines.gd
 msgid "SELL! SELL! SELL!"
 msgstr ""
 
@@ -5267,6 +6104,10 @@ msgstr ""
 msgid "Safecracker"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Same answer as before, I'm afraid."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Same place as the panic. Everywhere."
 msgstr ""
@@ -5358,8 +6199,24 @@ msgstr ""
 msgid "Security wing"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Security! A word, please!"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Security! Over here!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Security! Security!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Security, there's a situation."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Security, to the lobby at once."
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -5400,6 +6257,10 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Shh!"
+msgstr ""
+
 #: scripts/gameplay/safe_ear.gd
 msgid "Shh! Someone is listening to the dial"
 msgstr ""
@@ -5422,6 +6283,14 @@ msgstr ""
 
 #: scripts/gameplay/weapons.gd
 msgid "Shots fired!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Should I get the guard? I'll get the guard."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Should I know you?"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -5523,6 +6392,10 @@ msgstr ""
 msgid "Smooth talker"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Snacks? Now you're speaking my language."
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Soft soles"
 msgstr ""
@@ -5572,6 +6445,22 @@ msgstr ""
 msgid "Someone's riding the polisher"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Something doesn't add up here."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Sorry! Sorry! My fault!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Sorry, I didn't quite catch that."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Sorry, I'm just waiting to be served."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Sorry, duty calls."
 msgstr ""
@@ -5580,12 +6469,24 @@ msgstr ""
 msgid "Sorry, the vault's on a time lock. Nobody gets in without a drill. Or me."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Sorry, what?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Sorry, what? I panic and forget words."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Sound captions"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Soup of the day is soup."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Speak up, speak up. Are you lost?"
 msgstr ""
 
 #: scripts/talk/talk_input.gd
@@ -5634,6 +6535,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "Start heist"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "Stay down!"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -5691,6 +6596,18 @@ msgstr ""
 msgid "Stick sensitivity"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Still don't know. Still mopping."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Still no."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Stop it, you'll make me drop the stamp."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "Stores"
 msgstr ""
@@ -5705,6 +6622,10 @@ msgstr ""
 
 #: scripts/levels/mansion_level.gd
 msgid "Sun deck skylight"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Sure, I'll wait right here."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -5949,6 +6870,10 @@ msgstr ""
 msgid "Take down quietly"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Take it! The password's my cat's name!"
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Take it. My mum calls every hour anyway."
 msgstr ""
@@ -5982,6 +6907,10 @@ msgstr ""
 msgid "Take their %s"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Take your time. What do you need?"
+msgstr ""
+
 #: scripts/gameplay/takedowns.gd
 msgid "Taking them down (loud)…"
 msgstr ""
@@ -5992,6 +6921,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Talk"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Talk to the teller."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -6022,6 +6955,10 @@ msgstr ""
 msgid "Team Player"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Tell you what, I didn't see you."
+msgstr ""
+
 #: scripts/audio/barks.gd
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "Teller"
@@ -6047,6 +6984,18 @@ msgstr ""
 msgid "That isn't a Heist Roulette game"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "That statue isn't on my inventory."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "That statue's heavier than it looks. Careful with it."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "That statue's seen better days."
+msgstr ""
+
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "That won't sit on the cart: carry it"
 msgstr ""
@@ -6069,6 +7018,22 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "That's field training: the planning board, punches, phones, the knot, weapons, the negotiator and the police. Good luck out there."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "That's it, I'm calling my lawyer!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "That's not in my job description."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "That's not what the other person said. I'm a bit worried now."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "That's the Founder. People rub his nose for luck. Please don't."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -6128,6 +7093,10 @@ msgstr ""
 
 #: scripts/ui/character_screen.gd
 msgid "The Foreman"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "The Founder stays put unless I see the proper paperwork."
 msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
@@ -6397,6 +7366,10 @@ msgstr ""
 msgid "The five-minute quick job. A big vault and a very nervous teller."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "The floor? In this suit? No."
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "The forged provenance papers"
 msgstr ""
@@ -6458,6 +7431,10 @@ msgstr ""
 msgid "The inside man opens the office for you on a real job. Start the heist at the van."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "The janitor's over by the statue. Mind the wet floor."
+msgstr ""
+
 #: scripts/gameplay/progression.gd
 #, c-format
 msgid "The job: %s"
@@ -6466,6 +7443,10 @@ msgstr ""
 #: scripts/gameplay/job.gd
 #, c-format
 msgid "The job: %s %s"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "The key's on my lanyard. Nobody else has one."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_ways_in.gd
@@ -6542,6 +7523,10 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "The manager's ledger"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "The manager's very busy, but I'll try."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -6670,6 +7655,10 @@ msgstr ""
 msgid "The safe? I'm the only one with the code, and I'm very nervous."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "The safe? Only my key opens it, and it takes a while."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "The sign now says: %s"
@@ -6689,6 +7678,10 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "The statue made it to the van."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "The statue? It's by the front door. Please don't touch it."
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
@@ -6813,8 +7806,24 @@ msgstr ""
 msgid "There was no saboteur this time."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "There's no need for that tone in a lobby."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "There's plenty of room."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "There. It's open."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "There. It's open. Please go."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "There. Take it. Just don't tell head office."
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -6823,6 +7832,10 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "Thermal drill"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "These are new trousers."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -6845,12 +7858,28 @@ msgstr ""
 msgid "They're cutting the coffee budget again."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Think of the bank's reputation!"
+msgstr ""
+
 #: scripts/talk/talk_input.gd
 msgid "Thinking…"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "This is highly irregular!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "This is not in my job description."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "This is the police! Come out with your hands up!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "This is very undignified."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -6973,6 +8002,10 @@ msgstr ""
 msgid "Too many in here: back out the way you came"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Too much shouting! I'm out of here!"
+msgstr ""
+
 #: scripts/gameplay/safe_ear.gd
 msgid "Too noisy! You lost the click"
 msgstr ""
@@ -7093,6 +8126,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Twelve years on this gate. Nothing ever happens. Ever."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Two stories? That's two forms. Neither approved."
 msgstr ""
 
 #: scripts/gameplay/challenges.gd
@@ -7359,6 +8396,18 @@ msgstr ""
 msgid "WORK IN PROGRESS"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Wait, come back, I have questions!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Wait, your friend said something totally different!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Wait, your friend told me something different."
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 #: scripts/npc/npc_lines.gd
 msgid "Waiter"
@@ -7372,6 +8421,14 @@ msgstr ""
 msgid "Waiting for the host to start the heist"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Waiting! Not moving! Promise!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Waiting. Story of my life."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Walk back out through the roller door, then hold {mask}."
 msgstr ""
@@ -7382,6 +8439,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Walk with me."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Walking. Slowly. On principle."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -7436,12 +8497,28 @@ msgstr ""
 msgid "Ways in: %d — full brief on the van's wall"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "We don't say 'complaint' here. We say 'feedback'."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "We work days."
 msgstr ""
 
 #: scripts/ui/main_menu.gd
 msgid "Welcome to Heist Roulette"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Welcome to the bank. Do you have an appointment?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Well. Finally, someone with taste."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Well. You clearly understand quality."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -7454,6 +8531,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "What did you tell him?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "What do you want?"
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -7470,6 +8551,18 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Where are we going? Is it far?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Where are you off to in a hurry?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Where?! Point! Please point!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Which way? I'll go anywhere!"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -7490,6 +8583,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Who's there?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Who's throwing furniture?!"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -7556,6 +8653,10 @@ msgstr ""
 msgid "Wine cellar vent"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Wipe your feet at least."
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "Wishlist on Steam"
 msgstr ""
@@ -7592,8 +8693,20 @@ msgstr ""
 msgid "YOUR PAYOUT"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Yeah?"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Yep. Then it's the new lot's problem."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Yes, yes. Make it quick."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Yes?"
 msgstr ""
 
 #: scripts/ui/role_card.gd
@@ -7612,12 +8725,28 @@ msgstr ""
 msgid "You ever wonder what we're actually guarding?"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "You go over there."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "You got away... with nothing. $0 secured."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "You look exactly the same."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "You picked the wrong bank, mate."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "You two need to get your story straight."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "You want to help? Bucket's over there."
 msgstr ""
 
 #: scripts/ui/role_card.gd
@@ -7640,6 +8769,10 @@ msgstr ""
 msgid "You're UNMASKED: out here you're just a customer, and nobody minds. Now wander into the STAFF ONLY bay where the guard paces, and watch the HUD."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "You're alright, you are."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "You're coming with me."
 msgstr ""
@@ -7652,6 +8785,14 @@ msgstr ""
 msgid "You're not from round here, are you? I know everyone."
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "You're not getting my phone."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "You've been so nice. What do you need?"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "You've been standing there a while, friend."
 msgstr ""
@@ -7659,6 +8800,14 @@ msgstr ""
 #: scripts/talk/talk_input.gd
 #, c-format
 msgid "You: \"%s\""
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Your buddy said different. Mind if I check your bag?"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Your colleague says otherwise. I smell a lawsuit."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -7693,12 +8842,36 @@ msgstr ""
 msgid "Your face is on the security tapes — take them before you leave"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Your friend said something different, I'm so confused!"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Your friend said something else."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Your friend said something else. I'll put it in a memo."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Your friend told me a very different story. No slip for you."
+msgstr ""
+
 #: scripts/autoload/steam_service.gd
 msgid "Your game version doesn't match the host's"
 msgstr ""
 
+#: scripts/talk/talk_lines.gd
+msgid "Your mate said something else. Which is it?"
+msgstr ""
+
 #: scripts/ui/character_screen.gd
 msgid "Your outfit colour and your mask come from the Locker."
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "Your paperwork is looking very thin."
 msgstr ""
 
 #: scripts/autoload/profile.gd
@@ -7900,6 +9073,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "day gate or the vault door"
+msgstr ""
+
+#: scripts/talk/talk_lines.gd
+msgid "default"
 msgstr ""
 
 #: scripts/levels/bank_level.gd

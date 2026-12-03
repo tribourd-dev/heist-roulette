@@ -253,7 +253,7 @@ static func scrub(raw: String, req: Dictionary) -> String:
 	if p is Dictionary and is_refusal(str(p.get("line", ""))):
 		var fixed := str(req.get("fixed", ""))
 		var line := SpokenOrders.reflex_line(fixed) if fixed != "" else ""
-		p.line = line if line != "" else BrainScripted.DEFAULT_LINES.get(str(req.get("primary_role", "customer")), "Hm?")
+		p.line = line if line != "" else BrainScripted.default_line(str(req.get("primary_role", "customer")))
 		changed = true
 	if is_refusal(str(parsed.get("reply", ""))):
 		parsed.reply = ""
