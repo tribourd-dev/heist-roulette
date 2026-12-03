@@ -193,6 +193,9 @@ func _snapshot_end(outcome: Dictionary) -> Dictionary:
 	var reel := get_tree().get_first_node_in_group("blooper_reel")
 	if reel != null:
 		reveal["reel"] = reel.build_for(outcome)
+	var photo := CrewPhoto.build_for(_level, outcome, reveal, reel)  # the crew photo (#424)
+	if not photo.is_empty():
+		reveal["photo"] = photo
 	var contexts := {}
 	var names := {}
 	if _level != null:
