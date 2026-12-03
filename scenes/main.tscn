@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/gameplay/blooper_reel.gd" id="30_blooper_reel"]
 [ext_resource type="Script" path="res://scripts/gameplay/heist_log.gd" id="11_heist_log"]
 [ext_resource type="Script" path="res://scripts/gameplay/achievements.gd" id="18_achievements"]
+[ext_resource type="Script" path="res://scripts/gameplay/award_locker.gd" id="31_award_locker"]
 [ext_resource type="Script" path="res://scripts/audio/sfx.gd" id="17_sfx"]
 [ext_resource type="Script" path="res://scripts/audio/music.gd" id="20_music"]
 [ext_resource type="Script" path="res://scripts/audio/barks.gd" id="21_barks"]
@@ -78,6 +79,9 @@ script = ExtResource("11_heist_log")
 
 [node name="Achievements" type="Node" parent="."]
 script = ExtResource("18_achievements")
+
+[node name="AwardLocker" type="Node" parent="."]
+script = ExtResource("31_award_locker")
 
 [node name="Sfx" type="Node" parent="."]
 script = ExtResource("17_sfx")

@@ -21,7 +21,7 @@ Motion preview: `docs/screenshots/toon-kit-motion-test.mp4`. The same kit in God
 | `tools/blender/run.sh [--no-render\|--no-motion]` | Runs it (Blender 5.3; `BLENDER=/path` to override) |
 | `tools/blender/toon_kit/appearances/*.json` | Example saved appearances: `blinker`, `foreman`, `gulper`, `mix` |
 | `tools/blender/toon_kit/resolved.json` | Generated: where Blender puts every identity bone for those four (the Godot test compares) |
-| `assets/models/shared/char_toon_kit.glb` | Generated: skeleton, 50 option meshes, 7 clips |
+| `assets/models/shared/char_toon_kit.glb` | Generated: skeleton, 58 option meshes (8 of them the award items, #443), 7 clips |
 | `assets/models/shared/prop_clipboard.glb` | Generated: the Foreman's clipboard |
 | `scripts/gameplay/toon_kit_spec.gd` | Generated: option ids, slider bounds, colours, bone and clip names (`ToonKitSpec.DATA`) |
 | `scripts/gameplay/toon_kit.gd` | `ToonKit`: applies an appearance to the GLB, masks, sockets, gaze, the tooth rule |
@@ -94,8 +94,8 @@ Meshes are named `m_<slot>__<option>[_l|_r]` in the GLB (`ToonKit` drops the `m_
 |---|---|
 | Hat over eyes | The rim never cuts an eyeball: the hat tips back (to -35°), then rides up to 0.3 head radii higher |
 | Hat over brows | A brow above the rim is hidden |
-| Hat and hair | The hair tuft is hidden under any headwear |
-| Mask on | Eyes, pupils, lids, brows, nose, mouth, teeth, glasses, moustache, headwear and hair are hidden. Badge and satchel stay. The saved appearance is not changed |
+| Hat and hair | The hair tuft is hidden under any headwear, except one the kit marks `"hair": 1` (the sweatband) |
+| Mask on | Eyes, pupils, lids, brows, nose, mouth, teeth, headwear, hair and every accessory the kit marks `"face": 1` (glasses, moustache, mule ears, halo) are hidden. Badge and satchel stay. The saved appearance is not changed |
 | Teeth | One or two teeth show as far as the mouth is open; buck teeth always show |
 | Mouth | Scaled down to fit between the nose line and the chin, and to 80% of the face's width |
 
@@ -109,7 +109,9 @@ from the torso through all three beats on all four characters (smallest gap 0.05
 pupils stay on the eyeball with the gaze target thrown 60 m to each side; clearing a
 performance restores the saved face to the vertex; the mouth opens fully on the narrowest
 and the widest face; upper teeth do not move as the mouth opens; the widest head fits
-under the cap and the biggest eyes stay below its rim; an oversized mitt still shows a
+under the cap and the biggest eyes stay below its rim (the caps, and since #443 each of
+the six award hats; the head-under-the-crown part only for the domes: both caps and the
+ghost hood); an oversized mitt still shows a
 0.24 m tool; the biggest eyes against four real mask models.
 
 Godot (`art/toon_kit/checks_godot.txt`, 10 of 10 passed): the GLB imports; all bones,
@@ -123,6 +125,54 @@ In the game (#423): a host and three joined clients saw each other's saved looks
 in the ride and the bank; bank and Grand Bank NPCs, the tutorial's bots and a full
 `--dev-stealth-run` ran with the kit. Not covered: the Steam Deck. The Blender gap check
 samples every fourth frame.
+
+## Earned items (#443)
+
+![The eight award items](../screenshots/earned-cosmetics-items.png)
+![Awards tab: two earned, six to go](../screenshots/earned-cosmetics-awards-tab.png)
+
+Each crew award on the results screen (`BlooperReel.AWARDS`) unlocks one kit item, the
+first time you win it. Spare titles (Team Player, Bystander...) unlock nothing.
+
+| Award | Item | Slot | Built as |
+|---|---|---|---|
+| Escape Artist | `top_hat` | headwear | Brim, tall crown, a ribbon in your headwear colour |
+| Jailbird | `convict_cap` | headwear | A pillbox of four black and white stripes |
+| Loudest | `traffic_cone` | headwear | Orange cone on a square foot, one white band |
+| Butterfingers | `butter_hat` | headwear | A stick of butter half out of its paper |
+| The Muscle | `sweatband` | headwear | A band in your headwear colour, knot tails behind; the hair still shows |
+| Ghost | `ghost_hood` | headwear | A white hood with its own two eyes |
+| Pack Mule | `mule_ears` | accessory (`socket_head_top`) | Two long ears; they poke out of a hat |
+| Suspiciously Helpful | `halo` | accessory (`socket_head_top`) | A gold ring over the head |
+
+- **One source:** an option with an `"award"` entry in the build script's `SPEC` (so in
+  `ToonKitSpec.DATA`). `scripts/gameplay/award_rewards.gd` (pure rules) reads it;
+  `tests/unit/test_award_rewards.gd` checks every award has exactly one item and that
+  what was free stays free.
+- **Profile:** `awards_won: {award id: times won}`, an extra key like `toon_look` (no
+  version bump: an older save has none, `Profile.migrate()` keeps unknown keys, bad values
+  count as 0). `AwardLocker` (in `main.tscn`) records only the local player's own award
+  when the reveal arrives, on their own machine; not in the training warehouse.
+- **Character screen:** reward items sit in the same lists as "Butter hat — Win
+  Butterfingers" until earned, and the **Awards** tab lists all eight with a "Try it on"
+  button. A locked item shows on the preview; Save takes it off and says why.
+- **Results screen:** one line under the payout, "New for your character: Butter hat
+  (Butterfingers)", only on the first win.
+- **NPCs and the Shuffle** never pick a reward item (`AwardRewards.free_ids`); the NPC
+  picks for a given seed are the same as before.
+- **Other players** see it: the look you share is your saved look minus anything you
+  haven't earned (`CharacterScreen.saved_look`). **Not enforced between machines:**
+  `ToonKit.sanitize()` only bounds the ids, it can't know what a remote player earned, so
+  a hand-edited save can wear any hat. Accepted for a cosmetic.
+- **Dev:** `--dev-award=ID` pretends your award at the next results was ID;
+  `--customize=awards` opens the Character screen on that tab.
+- Tall hats: the preview camera stands a little further back so the traffic cone fits.
+  The name label over a crew member still sits at the head's top, so a tall hat can reach it.
+- Placeholders in the kit's style; final art is listed in `docs/ASSET_MANIFEST.md`.
+- Verified in a real run: a headless `--dev-heist-run` won Butterfingers and unlocked the
+  butter hat; a host saw a joined client's butter hat and halo in its shared look.
+  Not covered: an eyes-on look at another player's hat inside a heist, the Steam Deck, and
+  extreme eye sliders against the ghost hood's sides.
 
 ## Known limits
 
@@ -166,7 +216,7 @@ every mask size on every preset and the slider extremes.
 ![Character screen](../screenshots/toon-kit-character-screen.png)
 
 - **Character** on the main menu (`scripts/ui/character_screen.gd`, or `--customize` to open it
-  at once): a preview you can drag round, the presets and a shuffle, every option, slider and
+  at once, `--customize=awards` on a given tab): a preview you can drag round, the presets and a shuffle, every option, slider and
   colour, the three beats and a mask toggle. Save writes a bounded look to the profile as
   `toon_look` (an extra key: older builds keep it and ignore it). The outfit colour and the
   mask stay the Locker's.

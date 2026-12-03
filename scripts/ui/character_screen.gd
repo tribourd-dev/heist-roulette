@@ -6,6 +6,10 @@ extends ColorRect
 ## the test beats on the face you made. Saves a bounded appearance to the local
 ## profile (`toon_look`); the outfit colour and the mask still come from the
 ## Locker. Built in code like the other menu screens.
+##
+## Earned cosmetics (#443): the hats and accessories a crew award unlocks
+## (AwardRewards) sit in the same lists, marked with how to earn them until you
+## have. A locked one can be tried on in the preview, but Save takes it off.
 
 signal closed
 
@@ -18,6 +22,8 @@ const TAB_SLOTS := [
 	[["brows"], ["eye_", "lid_", "pupil_", "brow_"]],
 	[["nose", "mouth_shape", "teeth"], ["nose_", "mouth_"]],
 ]
+## The tabs' ids, in order (`--customize=awards` opens on one).
+const TAB_IDS: Array[String] = ["body", "head", "eyes", "mouth", "extras", "awards"]
 ## Colours the Locker's outfit decides, so they are not offered here.
 const OUTFIT_COLORS: Array[String] = ["body", "gloves"]
 const BELT := Color(1.0, 0.78, 0.25)
@@ -32,12 +38,14 @@ var _dragging := false
 var _first: Button
 var _preset_buttons: Array[Button] = []  # in PRESET_IDS order; the loaded one shows pressed
 var _preset_group := ButtonGroup.new()
+var _tabs: TabContainer
+var _award_rows := {}  # award id -> the Awards tab's Label
 
 
 ## The saved look from profile data `d` (the kit's default when there is none). Pure.
 static func saved_look(d: Dictionary) -> Dictionary:
 	var look = d.get("toon_look", {})
-	return ToonKit.sanitize(look if look is Dictionary else {})
+	return AwardRewards.strip_locked(ToonKit.sanitize(look if look is Dictionary else {}), d)
 
 
 ## A human name for an option or slider id: "round_bean" -> "Round bean".
@@ -50,7 +58,26 @@ static func beat_names() -> Array[String]:
 
 
 static func tab_names() -> Array[String]:
-	return [I18n.t("Body"), I18n.t("Head"), I18n.t("Eyes"), I18n.t("Mouth"), I18n.t("Extras")]
+	return [I18n.t("Body"), I18n.t("Head"), I18n.t("Eyes"), I18n.t("Mouth"), I18n.t("Extras"), I18n.t("Awards")]
+
+
+## What a list shows for `id` of `slot` on profile `d`: its name, and how to earn
+## it while it is locked ("Butter hat — Win Butterfingers"). Pure.
+static func option_label(d: Dictionary, slot: String, id: String) -> String:
+	if AwardRewards.award_for_item(slot, id) == "":
+		return label_for(id)
+	if AwardRewards.is_earned(d, slot, id):
+		return AwardRewards.item_name(id)
+	return "%s — %s" % [AwardRewards.item_name(id), AwardRewards.how_to_earn(slot, id)]  # i18n-ignore (both translated)
+
+
+## The Awards tab's line for `award` on profile `d`. Pure.
+static func award_line(d: Dictionary, award: String) -> String:
+	var it: Dictionary = AwardRewards.items()[award]
+	var won: int = AwardRewards.wins(d)[award]
+	if won <= 0:
+		return option_label(d, it.slot, it.item)
+	return I18n.t("%s — earned (%s × %d)") % [AwardRewards.item_name(it.item), I18n.t(AwardRewards.title_of(award)), won]
 
 
 static func label_for(id: String) -> String:
@@ -74,6 +101,12 @@ func _ready() -> void:
 	cols.add_child(_build_editor())
 	_fill_controls()
 	_show()
+	_mark_locks()
+	visibility_changed.connect(_mark_locks)  # back from a heist: something may be earned now
+	Profile.changed.connect(_mark_locks)
+	var tab := str(Network.parse_dev_args(OS.get_cmdline_user_args()).customize_tab)  # --customize=TAB
+	if TAB_IDS.has(tab):
+		_tabs.current_tab = TAB_IDS.find(tab)
 	var loaded := loaded_preset(_app)
 	(_preset_buttons[loaded] if loaded >= 0 else _first).grab_focus.call_deferred()  # gamepads (K13)
 
@@ -112,7 +145,7 @@ func _build_preview() -> Control:
 	var cam := Camera3D.new()
 	cam.fov = 26
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 1.15, -5.0), Vector3(0, 0.92, 0))  # the kit faces -Z
+	cam.look_at_from_position(Vector3(0, 1.25, -5.7), Vector3(0, 1.0, 0))  # the kit faces -Z; room for a tall hat (#443)
 	kit = ToonKit.create()
 	if kit != null:
 		vp.add_child(kit)
@@ -211,6 +244,7 @@ func _build_editor() -> Control:
 
 	var spec: Dictionary = ToonKitSpec.DATA
 	var tabs := TabContainer.new()
+	_tabs = tabs
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(tabs)
 	var placed: Array[String] = []
@@ -243,6 +277,7 @@ func _build_editor() -> Control:
 	note.modulate = UiTheme.TEXT_DIM
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	extras.add_child(note)
+	_build_awards(_tab(tabs, tab_names()[5]))
 
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
@@ -268,8 +303,64 @@ func _build_editor() -> Control:
 	foot.add_child(close)
 	_status = Label.new()
 	_status.modulate = UiTheme.ACCENT
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.clip_text = true  # a long note never pushes the buttons off the screen
+	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	foot.add_child(_status)
 	return col
+
+
+## The Awards tab (#443): the eight crew awards, what each unlocks and whether
+## you have it yet, with a button to try it on.
+func _build_awards(list: VBoxContainer) -> void:
+	var intro := Label.new()
+	intro.text = "Each crew award on the results screen unlocks one of these, the first time you win it."
+	intro.modulate = UiTheme.TEXT_DIM
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(intro)
+	var its := AwardRewards.items()
+	for a: Dictionary in BlooperReel.AWARDS:
+		if not its.has(a.id):
+			continue
+		var row := HBoxContainer.new()
+		var l := Label.new()
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		row.add_child(l)
+		_award_rows[a.id] = l
+		var btn := Button.new()
+		btn.text = "Try it on"
+		btn.pressed.connect(_try_on.bind(its[a.id].slot, its[a.id].item))
+		row.add_child(btn)
+		list.add_child(row)
+
+
+func _try_on(slot: String, item: String) -> void:
+	if slot == "accessories":
+		if not item in _app.options.accessories:
+			_app.options.accessories.append(item)
+	else:
+		_app.options[slot] = item
+	_changed()
+	_fill_controls()
+
+
+## Every reward item's label says whether it is still locked, and how to earn it.
+func _mark_locks() -> void:
+	var d: Dictionary = Profile.data
+	for key: String in _controls:
+		var slot := key.get_slice("/", 1)
+		var c: Control = _controls[key]
+		if key == "options/headwear":
+			var pick := c as OptionButton
+			for i in pick.item_count:
+				pick.set_item_text(i, option_label(d, slot, pick.get_item_metadata(i)))
+		elif key.begins_with("accessories/"):
+			(c as CheckBox).text = option_label(d, "accessories", slot)
+	for award: String in _award_rows:
+		var l: Label = _award_rows[award]
+		l.text = award_line(d, award)
+		l.modulate = UiTheme.ACCENT if int(AwardRewards.wins(d)[award]) > 0 else UiTheme.TEXT_DIM
 
 
 func _tab(tabs: TabContainer, title: String) -> VBoxContainer:
@@ -384,7 +475,11 @@ func _fill_controls() -> void:
 func _changed() -> void:
 	_app = ToonKit.sanitize(_app).duplicate(true)
 	_show()
-	_say(I18n.t("Not saved yet"))
+	var locked := AwardRewards.locked_in(_app, Profile.data)
+	if locked.is_empty():
+		_say(I18n.t("Not saved yet"))
+	else:
+		_say(I18n.t("Preview only: %s") % AwardRewards.how_to_earn(locked[0][0], locked[0][1]))
 
 
 func _say(text: String) -> void:
@@ -408,6 +503,20 @@ func _shuffle() -> void:
 	_say(I18n.t("Not saved yet"))
 
 
+## Saves the look. Reward items that aren't earned yet are taken off first (#443):
+## the preview and the lists then show what was really saved.
 func _save() -> void:
-	Profile.data["toon_look"] = ToonKit.sanitize(_app)
-	_say(I18n.t("Saved") if Profile.save_profile() else I18n.t("Couldn't save"))
+	var locked := AwardRewards.locked_in(_app, Profile.data)
+	var look := AwardRewards.strip_locked(ToonKit.sanitize(_app), Profile.data)
+	Profile.data["toon_look"] = look
+	var ok := Profile.save_profile()
+	if not locked.is_empty():
+		_app = look.duplicate(true)
+		_fill_controls()
+		_show()
+	if not ok:
+		_say(I18n.t("Couldn't save"))
+	elif locked.is_empty():
+		_say(I18n.t("Saved"))
+	else:
+		_say(I18n.t("Saved without the locked items: %s") % AwardRewards.how_to_earn(locked[0][0], locked[0][1]))

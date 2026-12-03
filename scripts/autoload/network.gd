@@ -45,6 +45,8 @@ const PROTOCOL_VERSION := 6  # 6: NPC speech delivery in TalkNet
 ##   --difficulty=ID   (host) easy, normal or hard
 ##   --night=ID|none   (host) force tonight's bank night (BankNights.IDS), or none
 ##   --lemon=ID|none   (host) force tonight's lemon tool (LemonTools.LEMONS), or none (#336)
+##   --dev-award=ID    pretend your crew award at the next results was ID (AwardLocker, #443)
+##   --customize[=TAB] open the Character screen at the menu (on tab TAB, e.g. awards)
 ##   --profile=NAME    use user://profile_NAME.json (two windows on one machine)
 ##   --level=ID        (host) start on target ID (see scripts/levels/levels.gd)
 ##   --saboteur=PEER|none  (host) force who the saboteur is (testing)
@@ -331,7 +333,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "customize_tab": "", "dev_award": "", "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -385,6 +387,11 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			pass  # the kit is the default look now (#423); kept so old scripts still run
 		elif arg == "--customize":
 			result.customize = true
+		elif arg.begins_with("--customize="):
+			result.customize = true
+			result.customize_tab = arg.trim_prefix("--customize=").to_lower()
+		elif arg.begins_with("--dev-award="):
+			result.dev_award = arg.trim_prefix("--dev-award=")
 		elif arg == "--dev-grand-run" or arg.begins_with("--dev-grand-run="):
 			result.grand_run = clampi(arg.get_slice("=", 1).to_int(), 1, 4) if arg.contains("=") else 3
 			if result.level == "":

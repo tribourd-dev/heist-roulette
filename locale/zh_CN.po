@@ -569,6 +569,10 @@ msgid "%s · %d m"
 msgstr ""
 
 #, c-format
+msgid "%s — earned (%s × %d)"
+msgstr ""
+
+#, c-format
 msgid "%s's bag burst into confetti."
 msgstr ""
 
@@ -846,6 +850,9 @@ msgstr ""
 msgid "Audio"
 msgstr "音频"
 
+msgid "Awards"
+msgstr ""
+
 msgid "B1  CASH SERVICES"
 msgstr ""
 
@@ -1027,6 +1034,9 @@ msgid "Build your crew member: body, face, hat and colours"
 msgstr ""
 
 msgid "Burn the loading door"
+msgstr ""
+
+msgid "Butter hat"
 msgstr ""
 
 msgid "Butterfingers"
@@ -1359,6 +1369,9 @@ msgstr ""
 msgid "Controller"
 msgstr "手柄"
 
+msgid "Convict cap"
+msgstr ""
+
 msgid "Cook"
 msgstr ""
 
@@ -1674,6 +1687,9 @@ msgid "EVERYTHING ▼▼▼"
 msgstr ""
 
 msgid "EXECUTIVE LOUNGE"
+msgstr ""
+
+msgid "Each crew award on the results screen unlocks one of these, the first time you win it."
 msgstr ""
 
 msgid "Earned in the training heist"
@@ -2014,6 +2030,9 @@ msgstr ""
 msgid "Ghost"
 msgstr "幽灵"
 
+msgid "Ghost hood"
+msgstr ""
+
 msgid "Give me a second..."
 msgstr "等我一下……"
 
@@ -2224,6 +2243,9 @@ msgid "Hack the checkpoint terminal: open the day gate"
 msgstr ""
 
 msgid "Hack the time-lock controller: open the gate"
+msgstr ""
+
+msgid "Halo"
 msgstr ""
 
 msgid "Hands behind your back!"
@@ -3107,6 +3129,9 @@ msgstr ""
 msgid "Move along, please."
 msgstr ""
 
+msgid "Mule ears"
+msgstr ""
+
 msgid "Music"
 msgstr "音乐"
 
@@ -3159,6 +3184,10 @@ msgid "Neon"
 msgstr "霓虹"
 
 msgid "Nervous — screams if they see a crime: a guard in sight raises the alarm"
+msgstr ""
+
+#, c-format
+msgid "New for your character: %s (%s)"
 msgstr ""
 
 msgid "New guy asked where the panic button is."
@@ -3673,6 +3702,10 @@ msgstr ""
 msgid "Press {take} — %s"
 msgstr ""
 
+#, c-format
+msgid "Preview only: %s"
+msgstr ""
+
 msgid "Privacy"
 msgstr "隐私"
 
@@ -3989,6 +4022,10 @@ msgstr ""
 
 #, c-format
 msgid "Saved to %s"
+msgstr ""
+
+#, c-format
+msgid "Saved without the locked items: %s"
 msgstr ""
 
 msgid "Say something…"
@@ -4316,6 +4353,9 @@ msgstr ""
 
 msgid "Swap the laptop for the drill and crack the mock vault."
 msgstr "把笔记本电脑换成电钻，钻开模拟金库。"
+
+msgid "Sweatband"
+msgstr ""
 
 msgid "Swipe the badge (one at a time)"
 msgstr ""
@@ -5270,6 +5310,9 @@ msgstr ""
 msgid "Tool skins"
 msgstr "工具皮肤"
 
+msgid "Top hat"
+msgstr ""
+
 #, c-format
 msgid "Total: $%s   ·   +%d XP"
 msgstr "总计：$%s   ·   +%d 经验"
@@ -5278,6 +5321,9 @@ msgid "Trader"
 msgstr ""
 
 msgid "Trading floor"
+msgstr ""
+
+msgid "Traffic cone"
 msgstr ""
 
 msgid "Training heist"
@@ -5293,6 +5339,9 @@ msgid "Trip the safe room lasers."
 msgstr ""
 
 msgid "Trucker"
+msgstr ""
+
+msgid "Try it on"
 msgstr ""
 
 msgid "Try your Locker mask on this face"
@@ -5652,6 +5701,10 @@ msgid "Whoever's in the aisle is hidden"
 msgstr ""
 
 msgid "Why is everyone lying down? Is this a drill?"
+msgstr ""
+
+#, c-format
+msgid "Win %s"
 msgstr ""
 
 msgid "Win as crew on Hard."

@@ -78,9 +78,19 @@ SPEC = {
         "shoes": {"stubby_boot": {}, "long_shoe": {}, "chunky_loafer": {}},
         "belt_strap": {"plain": {}, "wide": {}, "double": {}},
         "belt_buckle": {"square": {}, "round": {}, "plate": {}},
-        "headwear": {"bare": {"rim": 9.0}, "parcel_cap": {"rim": 0.30}, "beanie": {"rim": 0.14}},
+        # "award": earned by winning that crew award (blooper_reel.gd AWARDS; the rules are in
+        # award_rewards.gd, #443), never worn by a random NPC. "hair": the hair still shows.
+        "headwear": {"bare": {"rim": 9.0}, "parcel_cap": {"rim": 0.30}, "beanie": {"rim": 0.14},
+                     "top_hat": {"rim": 0.64, "award": "escape_artist"},
+                     "convict_cap": {"rim": 0.50, "award": "jailbird"},
+                     "traffic_cone": {"rim": 0.62, "award": "loudest"},
+                     "butter_hat": {"rim": 0.64, "award": "butterfingers"},
+                     "sweatband": {"rim": 0.30, "award": "muscle", "hair": 1},
+                     "ghost_hood": {"rim": 0.17, "award": "ghost"}},
         "hair": {"none": {}, "tuft": {}},
-        "accessories": {"glasses": {}, "moustache": {}, "badge": {}, "satchel": {}},
+        # "face": worn on the face or the head, so a mask hides it.
+        "accessories": {"glasses": {"face": 1}, "moustache": {"face": 1}, "badge": {}, "satchel": {},
+                        "mule_ears": {"face": 1, "award": "pack_mule"}, "halo": {"face": 1, "award": "helpful"}},
     },
     # name: [min, max, default]
     "sliders": {
@@ -110,6 +120,7 @@ FIXED_COLORS = {
     "crew_stripe": "#ffd91a", "buckle": "#c9c4b8", "eye_white": "#fbfbf7", "mouth": "#2a1512",
     "teeth": "#fffdf2", "accent": "#e3b53a", "accent_dark": "#26262b", "satchel": "#8a5a33",
     "satchel_flap": "#6f4526", "paper": "#f4eedc", "board": "#8b5a3c",
+    "cone": "#f0641e", "butter": "#f7d955", "sheet": "#f1efe6",
 }
 # Materials tinted from an appearance colour: material -> (colour key, lighten/darken)
 DERIVED_COLORS = {"gloves_trim": ("gloves", -0.25), "shoes_sole": ("shoes", -0.3), "headwear_trim": ("headwear", 0.2)}
@@ -354,10 +365,10 @@ def resolve(app, masked=False):
             vis.append("teeth__" + o["teeth"])
         if not bare:
             vis.append("headwear__" + o["headwear"])
-        elif o["hair"] != "none":
+        if (bare or hat.get("hair")) and o["hair"] != "none":
             vis.append("hair__" + o["hair"])
     for a in o["accessories"]:
-        if face or a in ("badge", "satchel"):
+        if face or not O["accessories"][a].get("face"):
             vis.append("acc__" + a)
 
     colors = {k: v for k, v in A["colors"].items() if k != "nose"}
@@ -508,6 +519,16 @@ def dome(R, rim_y, mat, nu, nr, smooth=True):
     a = (nr - 1) * nu
     faces += [(a + i, a + (i + 1) % nu, top) for i in range(nu)]
     return part(pts, faces, mat, smooth)
+
+
+def tube(y0, y1, r0, r1, mat, nu=20, nv=8, ev=0.3, eh=1.0):
+    """A rounded cylinder or cone section about Y: radius r0 at y0, r1 at y1 (eh below 1: squarer)."""
+    h = (y1 - y0) / 2.0
+
+    def fn(p):
+        f = (r0 + (r1 - r0) * (p.y + h) / (2.0 * h)) / r0
+        return Vector((p.x * f, p.y, p.z * f))
+    return ellipsoid((0, (y0 + y1) / 2.0, 0), (r0, h, r0), mat, ev=ev, eh=eh, nu=nu, nv=nv, fn=fn)
 
 
 def vscale(v, k):
@@ -693,6 +714,34 @@ def gen_headwear(kind):
                 ellipsoid((0, rim + 0.012, -0.25), (0.22, 0.014, 0.17), "headwear", nu=12, nv=6, smooth=False, rot=(-20, 0, 0),
                           fn=lambda p: p + Vector((0, 0, -0.16))),  # the peak droops from the rim's front edge
                 ellipsoid((0, 0.3 * 1.07 + 0.004, 0), (0.03, 0.014, 0.03), "headwear_trim", nu=10, nv=6)]
+    # --- the award hats (#443): one per crew award, in fixed colours so each reads at a glance
+    if kind == "top_hat":  # Escape Artist: a stage magician's hat, the ribbon in your headwear colour
+        return [tube(rim - 0.012, rim + 0.012, 0.36, 0.36, "accent_dark", nu=24, nv=6, ev=0.5),
+                tube(rim, 0.50, 0.24, 0.255, "accent_dark", nu=24),
+                tube(rim + 0.012, rim + 0.075, 0.249, 0.251, "headwear", nu=24, nv=6)]
+    if kind == "convict_cap":  # Jailbird: a striped pillbox
+        radii = (0.277, 0.272, 0.264, 0.25)
+        return [tube(rim + 0.06 * i, rim + 0.06 * (i + 1) + 0.004, radii[i], radii[i] - 0.004,
+                     "paper" if i % 2 else "accent_dark", nv=6) for i in range(4)]
+    if kind == "traffic_cone":  # Loudest
+        return [tube(rim - 0.02, rim + 0.016, 0.34, 0.34, "cone", nv=6, eh=0.35),
+                tube(rim, 0.76, 0.25, 0.07, "cone"),
+                tube(0.42, 0.54, 0.181, 0.143, "paper", nv=6)]
+    if kind == "butter_hat":  # Butterfingers: a stick of butter, half out of its wrapper
+        return [ellipsoid((0, 0.33, 0), (0.29, 0.14, 0.24), "butter", ev=0.25, eh=0.25),
+                ellipsoid((0, 0.268, 0), (0.297, 0.08, 0.247), "paper", ev=0.25, eh=0.25, nv=8),
+                ellipsoid((0.07, 0.468, 0.02), (0.075, 0.024, 0.06), "butter", nu=12, nv=8)]
+    if kind == "sweatband":  # The Muscle: the hair still shows over it
+        y = rim + 0.035
+        return [band(sqrt(0.09 - y * y) + 0.012, y, 0.014, 0.035, "headwear", 1.0, 32, 8)] + \
+               [ellipsoid((x, y - 0.04, 0.305), (0.028, 0.06, 0.016), "headwear_trim", nu=10, nv=6, rot=(-12, 0, r))
+                for x, r in ((-0.035, -20), (0.035, 20))]
+    if kind == "ghost_hood":  # Ghost: a bedsheet with its own two eyes, pushed back off your face
+        Rg = 0.3 * 1.09
+        return [dome(Rg, rim, "sheet", 24, 8),
+                ellipsoid((0, -0.05, 0.14), (0.315, 0.27, 0.24), "sheet", nu=20, nv=12),
+                ellipsoid((-0.1, 0.115, -0.289), (0.04, 0.058, 0.022), "accent_dark", nu=10, nv=6, rot=(-20, 0, 0)),
+                ellipsoid((0.1, 0.115, -0.289), (0.04, 0.058, 0.022), "accent_dark", nu=10, nv=6, rot=(-20, 0, 0))]
     Rd = 0.3 * 1.08
     cuff_y = rim + 0.03
     return [dome(Rd, rim, "headwear", 24, 8),
@@ -736,6 +785,20 @@ def gen_satchel():
             ellipsoid((0.03, 0.0, 0), (0.04, 0.03, 0.022), "satchel_flap", nu=12, nv=8)]
 
 
+def gen_mule_ears():
+    """Pack Mule (#443): two long ears, on socket_head_top so they poke out of a hat."""
+    parts = []
+    for x, r in ((-0.13, 18), (0.13, -18)):
+        parts.append(ellipsoid((x, 0.12, 0.02), (0.048, 0.17, 0.03), "satchel", nu=14, nv=10, rot=(0, 0, r)))
+        parts.append(ellipsoid((x * 1.02, 0.125, 0.0), (0.026, 0.12, 0.022), "satchel_flap", nu=10, nv=8, rot=(0, 0, r)))
+    return parts
+
+
+def gen_halo():
+    """Suspiciously Helpful (#443): floats over the head, and over most hats."""
+    return [band(0.2, 0.23, 0.02, 0.014, "accent", 1.0, 28, 6)]
+
+
 def gen_clipboard():
     """Faces -Z (toward whoever the holder faces), clip at the top (+Y)."""
     parts = [ellipsoid((0, 0, 0), (0.11, 0.15, 0.008), "board", ev=0.25, eh=0.25, nu=16, nv=10),
@@ -776,13 +839,17 @@ def mesh_table(rest_abs):
         T.append(("belt__" + o, "belt_id", lambda o=o, **k: gen_belt(o), {}))
     for o in SPEC["options"]["belt_buckle"]:
         T.append(("buckle__" + o, "socket_buckle", lambda o=o, **k: gen_buckle(o), {}))
-    for o in ("parcel_cap", "beanie"):
+    for o in SPEC["options"]["headwear"]:
+        if o == "bare":
+            continue
         T.append(("headwear__" + o, "socket_headwear", lambda o=o, **k: gen_headwear(o), {}))
     T.append(("hair__tuft", "socket_head_top", lambda **k: gen_hair(), {}))
     T.append(("acc__glasses", "socket_eye_l", lambda **k: gen_glasses(rest_abs), {}))
     T.append(("acc__moustache", "socket_lip", lambda **k: gen_moustache(), {}))
     T.append(("acc__badge", "socket_chest", lambda **k: gen_badge(), {}))
     T.append(("acc__satchel", "socket_hip_r", lambda **k: gen_satchel(), {}))
+    T.append(("acc__mule_ears", "socket_head_top", lambda **k: gen_mule_ears(), {}))
+    T.append(("acc__halo", "socket_head_top", lambda **k: gen_halo(), {}))
     return T
 
 
@@ -882,7 +949,7 @@ class Character:
                 m.use_nodes = True
             except Exception:
                 pass
-            m.use_backface_culling = name not in ("mouth", "iris", "lids", "headwear")
+            m.use_backface_culling = name not in ("mouth", "iris", "lids", "headwear", "sheet")
             self.mats[name] = m
             self.set_color(name, self.default_colors.get(name, "#ff00ff"))
         return self.mats[name]
@@ -1686,7 +1753,10 @@ def check_mouth(probe):
 def check_hat(probe):
     import numpy as np
     worst_out, eye_over, notes, ok = 0.0, 0.0, [], True
-    for label, tilt, hat in (("cap pulled low", 1.0, "parcel_cap"), ("cap tipped back", -0.3, "parcel_cap"), ("beanie", 0.4, "beanie")):
+    cases = [("cap pulled low", 1.0, "parcel_cap"), ("cap tipped back", -0.3, "parcel_cap"), ("beanie", 0.4, "beanie")]
+    cases += [(h.replace("_", " "), 1.0, h) for h, d in SPEC["options"]["headwear"].items() if d.get("award")]
+    domes = {"parcel_cap": 1.07, "beanie": 1.08, "ghost_hood": 1.09}
+    for label, tilt, hat in cases:
         app = {"options": {"head": "wide", "headwear": hat, "brows": "straight"},
                "sliders": {"head_width": 1.2, "head_size": 1.25, "eye_size": 0.12, "eye_bulge": 1.0, "eye_height": 0.5,
                            "headwear_tilt": tilt}}
@@ -1698,14 +1768,14 @@ def check_hat(probe):
         back = (pbn.matrix @ pbn.bone.matrix_local.inverted()).inverted()  # posed -> the cap's build space
         centre = probe.rest_abs["socket_headwear"]
         rim = SPEC["options"]["headwear"][hat]["rim"] * 0.3
-        Rd = 0.3 * (1.07 if hat == "parcel_cap" else 1.08)
+        Rd = 0.3 * domes.get(hat, 0.0)
         for name in ["head__wide", "eye_l", "eye_r"]:
             pts = eval_pts(probe, name, dg)
             q = np.array([G(back @ B(p)) - centre for p in pts])
             above = q[q[:, 1] >= rim]
             if name.startswith("eye"):
                 eye_over = max(eye_over, float(len(above)))
-            elif len(above):
+            elif len(above) and hat in domes:  # the other award hats are not domes: only their rim is checked
                 worst_out = max(worst_out, float(np.sqrt((above ** 2).sum(axis=1)).max() - Rd))
         hidden = [n for n in ("brow__straight_l", "brow__straight_r") if n not in R["visible"]]
         notes.append("%s: hat tips to %.0f deg and rides %.2f higher, brows hidden %d" % (label, R["derived"]["hat_tilt"], R["derived"]["hat_raise"], len(hidden)))
@@ -1738,7 +1808,7 @@ def check_grip(probe):
 
 def check_mask(probe):
     import numpy as np
-    app = {"options": {"head": "egg", "headwear": "parcel_cap", "accessories": ["glasses", "moustache"]},
+    app = {"options": {"head": "egg", "headwear": "parcel_cap", "accessories": ["glasses", "moustache", "mule_ears", "halo"]},
            "sliders": {"eye_size": 0.12, "eye_bulge": 1.0, "eye_asymmetry": 1.0, "eye_spacing": 0.6}}
     R = probe.apply(app)
     refresh()
@@ -1767,7 +1837,7 @@ def check_mask(probe):
         notes.append("%s %.2f x %.2f x %.2f m: eyes poke %.3f m out" % (mid, half[0] * 2, half[1] * 2, half[2] * 2, poke))
     Rm = probe.apply(app, masked=True)
     facey = [v for v in Rm["visible"] if v.split("__")[0] in ("eye_l", "eye_r", "pupil_l", "pupil_r", "lid_up_l", "lid_up_r",
-             "lid_low_l", "lid_low_r", "brow", "nose", "mouth", "teeth", "headwear", "hair") or v in ("acc__glasses", "acc__moustache")]
+             "lid_low_l", "lid_low_r", "brow", "nose", "mouth", "teeth", "headwear", "hair") or v in ("acc__glasses", "acc__moustache", "acc__mule_ears", "acc__halo")]
     same = probe.apply(app)["appearance"] == R["appearance"]
     check("the biggest eyes behind a mask: the mask rule hides what would poke through", not facey and same,
           "0.12 m eyes at full bulge and asymmetry on the egg head, fitted like MaskModels.apply; %s. With the mask on, "
