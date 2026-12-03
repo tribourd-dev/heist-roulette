@@ -412,6 +412,7 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_wet_floor_sign` | The janitor's `wet_floor_sign` (`NpcActions`, a yellow box today) | 0.6 × 1.0 × 0.6 m | A folding A-frame with a slipping stick figure |
 | `prop_concierge_desk` | The concierge's post by the front door (`BankLevel.CONCIERGE_AT`; no desk today, so nothing changes the ways in) | about 1.4 × 1.0 × 0.6 m | A lectern with a ledger and a stamp; needs a check of the front-door route before it gets a collider |
 | Concierge and janitor looks | `Concierge`, `Janitor` civilians (`staff`, ToonNpc "staff" role, a colour each) | — | Concierge: a tailcoat; janitor: overalls and a mop |
+| Mouth shapes for speech | Speaking NPCs (`ToonKitSkin`: the kit's `mouth_open` key flaps while `ToonBody.is_speaking()`) | — | Optional: a few viseme shape keys (A/E/O/M-B-P/F-V) on the kit's mouth would allow lip-sync from best-tts's word timings; today the mouth opens and closes on a sine |
 
 ## Grand Bank stage 2b: the silhouette (#373; greybox today)
 

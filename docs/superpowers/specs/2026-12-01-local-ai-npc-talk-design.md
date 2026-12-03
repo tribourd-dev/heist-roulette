@@ -280,3 +280,21 @@ The owner's playtests showed a 4B model copying itself ("I'm not a robber, I'm j
 - **Answer what was asked:** three short few-shot examples in the fixed system prompt (a hostage question about the vault, a fixed get_down order, small talk). The prefix stays identical between turns (cached).
 - **No false claims:** the prompt forbids claiming another role or calling itself a robber / denying it; `LineQuality.bad_claim` catches "I'm (not) a robber", "I'm just the teller" (from someone else), not accusations ("You're not the janitor"). `LineQuality.foreign` catches a line drifting into another script. Every turn logs `[talk] exchange … asked="…" said="…"` (with the model's original when replaced).
 - Tried and dropped: llama-server `presence_penalty` 0.4 (didn't stop the copying, pushed a line into Chinese).
+
+## 13. Final report (2026-12-03, merged as #439)
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Same result everywhere | **Met.** `tools/talk_check.sh` (scripted and `--llama`): identical `{npc, action, target, line}` hashes on host and client for every utt (11 lobby lines, 41 order lines with llama). |
+| 2 | Perception honesty | **Met.** Unit tests; in the encounter the janitor SAW the statue lifted and the concierge, facing away, nothing. |
+| 3 | Attribution | **Met.** Two CLAIMs with the right peer ids, both in the next prompt, the contradiction flagged and pinned. |
+| 4 | Earshot | **Met.** Each NPC heard only its own player's claims. |
+| 5 | Group shout | **Met.** One batched request (≤ 4 NPCs). |
+| 6 | Chain bound | **Met.** No request at depth ≥ 2. |
+| 7 | Responsiveness | Ack glance + bark at once (reflexes applied in < 1 ms on the host). First audible line: 1.3–3.8 s (bank, two voices at once; Grand Bank, one), 0.9 s in the exported build; Qwen3-4B answers in ~0.8 s warm. |
+| 8 | Frame rate | **Not met:** two voices cost the bank ~22 % of its fps and triple p95 while lines synthesise (`docs/PERFORMANCE.md`, `KNOWN_ISSUES.md` T10). The CPU fallback (godot-kokoro) is the owner's decision. |
+| 9 | Offline | Partly: the exported Windows build ran a spoken exchange end to end (whisper-server 452 ms, the Teller's answer voiced 876 ms later) with no downloads and the licences beside the exe. With networking switched off: **not checked** (the owner's check). |
+| 10 | Fallback | **Met.** Without `local_ai/` the game hosts and plays on the scripted brain with subtitles; CI has no models and passes. |
+
+Also in the last round: the hr-play delivery cue (forceful / hesitant: the answer's tone and the voice's pace), speaking NPCs' toon-kit mouths, the a/an fix, `--dev-talk-voices` on any level. Left for the owner: LAN between two PCs, a run with networking off, and how talking feels.
+
