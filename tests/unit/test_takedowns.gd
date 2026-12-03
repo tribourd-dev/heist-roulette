@@ -140,6 +140,47 @@ func test_witness_panics_and_runs() -> void:
 	assert_eq(civ.cstate, Civilian.CState.RUN, "saw it: running for help")
 
 
+## The report's timing (#446): seeing a punch sends a witness running at once,
+## but the alarm waits until they reach a guard (Civilian.REPORT_RANGE). It's
+## travel-bound, so a witness standing next to a guard (the bank's janitor, #383)
+## reports fast and one across the hall doesn't.
+func test_a_punch_witness_reports_only_on_reaching_a_guard() -> void:
+	var civs: Array = heist.get_civilians()
+	var victim: Civilian = civs[1]
+	var witness: Civilian = civs[0]
+	victim.global_position = Vector3(-5, 0, -5.5)
+	witness.global_position = Vector3(-5, 0, -8)
+	witness.rotation.y = PI  # facing the victim and the guard (+z)
+	witness.has_phone = false
+	heist.get_pay_phone()._open()  # no phone to call from: off to the guard
+	# Stepped by hand below, but still in the physics space so they can walk.
+	witness.process_mode = Node.PROCESS_MODE_INHERIT
+	witness.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+	witness.process_mode = Node.PROCESS_MODE_DISABLED
+	await wait_physics_frames(2)
+	var reported: Array = []
+	heist.heist_event.connect(func(kind: String, d: Dictionary) -> void:
+		if kind == "civilian_reported":
+			reported.append(d))
+	tds.take_down(_id(), "civ:" + victim.name, false)
+	assert_eq(witness.cstate, Civilian.CState.RUN, "saw it: running for help at once")
+	assert_false(heist.is_alarm(), "seeing it isn't reporting it")
+	var start := witness.global_position
+	var t := 0.0
+	while not heist.is_alarm() and t < 8.0:
+		witness._think(0.05, 0)
+		t += 0.05
+	assert_true(heist.is_alarm(), "they get there and report it")
+	assert_eq(heist.alarm_reason, Civilian.ALARM_TEXT)
+	assert_eq(reported, [{"civilian": str(witness.name), "on": _id()}])
+	# Travel-bound: no sooner than running the gap down to REPORT_RANGE.
+	var gap := Vector2(start.x - guard.global_position.x, start.z - guard.global_position.z).length() - Civilian.REPORT_RANGE
+	assert_gt(gap, 2.0, "set-up: the witness starts well away from the guard")
+	assert_gte(t, gap / witness.run_speed() - 0.1, "no faster than running to the guard (%.2f s)" % t)
+	assert_lte(Vector2(witness.global_position.x - guard.global_position.x,
+			witness.global_position.z - guard.global_position.z).length(), Civilian.REPORT_RANGE + 0.01, "reported at the guard")
+
+
 func test_guard_wakes_and_calls_it_in() -> void:
 	guard.knock_out(Takedowns.OUT_TIME)
 	for i in 449:
