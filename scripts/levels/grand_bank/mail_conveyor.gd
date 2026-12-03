@@ -24,7 +24,7 @@ const FROM := Vector3(-18.0, 0, -34.0)
 const TO := Vector3(-27.9, 0, -34.0)
 const HALF_WIDTH := 0.55
 ## Past the flap: the slide down into the mail cage.
-const CAGE := Vector3(-29.6, 0, -34.0)
+const CAGE := Vector3(-28.95, 0, -34.0)  # tight to the wall: the alley lane runs past it
 const SWITCH_AT := Vector3(-16.3, 1.3, -34.7)
 const SPEED := 1.6
 const PILE := 3
@@ -61,14 +61,14 @@ func reset() -> void:
 func build_look() -> void:
 	var mid := (FROM + TO) / 2.0
 	var len := absf(FROM.x - TO.x)
-	_belt_mesh = boxes("Belt", [[mid + Vector3(0, 0.03, 0), Vector3(len, 0.06, HALF_WIDTH * 2.0)]], Color(0.18, 0.18, 0.2), false, 30.0)
+	_belt_mesh = boxes("Belt", [[mid + Vector3(0, 0.03, 0), Vector3(len, 0.06, HALF_WIDTH * 2.0)]], Color(0.18, 0.18, 0.2), false, 30.0)  # i18n-ignore (node names)
 	boxes("BeltSides", [[mid + Vector3(0, 0.08, HALF_WIDTH + 0.05), Vector3(len, 0.16, 0.08)],
 		[mid + Vector3(0, 0.08, -HALF_WIDTH - 0.05), Vector3(len, 0.16, 0.08)],
 		[Vector3((TO.x + CAGE.x) / 2.0, 0.2, TO.z), Vector3(absf(TO.x - CAGE.x), 0.06, HALF_WIDTH * 2.0)],
 		[SWITCH_AT, Vector3(0.1, 0.3, 0.2)]], Color(0.45, 0.45, 0.4), false, 30.0)
 	# The mail cage: a wire pen in the alley, open on its west side.
-	var cage: Array = [[CAGE + Vector3(0, 0.6, 1.2), Vector3(2.2, 1.2, 0.05)], [CAGE + Vector3(0, 0.6, -1.2), Vector3(2.2, 1.2, 0.05)],
-		[CAGE + Vector3(-1.1, 0.6, 0.85), Vector3(0.05, 1.2, 0.7)], [CAGE + Vector3(-1.1, 0.6, -0.85), Vector3(0.05, 1.2, 0.7)]]
+	var cage: Array = [[CAGE + Vector3(0, 0.6, 1.0), Vector3(1.6, 1.2, 0.05)], [CAGE + Vector3(0, 0.6, -1.0), Vector3(1.6, 1.2, 0.05)],
+		[CAGE + Vector3(-0.8, 0.6, 0.7), Vector3(0.05, 1.2, 0.6)], [CAGE + Vector3(-0.8, 0.6, -0.7), Vector3(0.05, 1.2, 0.6)]]
 	boxes("MailCage", cage, Color(0.6, 0.62, 0.65, 0.5), true, 35.0)
 	var body := StaticBody3D.new()
 	body.name = "MailCageBody"
@@ -121,8 +121,9 @@ static func piled(arrivals: Array[float], now: float) -> bool:
 # --- Interaction ----------------------------------------------------------------------
 
 func _offer(_target: String, _peer: int) -> Dictionary:
-	return {"prompt": "Flip the conveyor's switch", "time": 0.3,
-		"hint": "Running out to the alley" if dir == OUT else "Running back in"}
+	if dir == OUT:
+		return {"prompt": "Flip the conveyor's switch", "time": 0.3, "hint": "Running out to the alley"}
+	return {"prompt": "Flip the conveyor's switch", "time": 0.3, "hint": "Running back in"}
 
 
 func _use(_target: String, peer: int) -> void:
@@ -164,7 +165,7 @@ func _physics_process(delta: float) -> void:
 			_arrive(str(b.name))
 		if nu.x <= CAGE.x + 0.3:
 			nu.x = CAGE.x + randf_range(-0.5, 0.3)
-			nu.z = CAGE.z + randf_range(-0.8, 0.8)
+			nu.z = CAGE.z + randf_range(-0.7, 0.7)
 		b.global_position = lvl.to_global(Vector3(-nu.x, nu.y, nu.z) if mirrored else nu)
 	# Riders: crouched players reaching the flap.
 	var now := {}

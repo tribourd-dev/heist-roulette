@@ -78,10 +78,10 @@ func build_look() -> void:
 			var th := deg_to_rad(62.0 + k * 28.0) * side + (PI if side < 0.0 else 0.0)
 			var c := Vector3(sin(th) * RADIUS, 1.2, cos(th) * RADIUS)
 			sides.append([c, Vector3(2.0 * RADIUS * sin(deg_to_rad(14.0)), 2.4, 0.05), Basis(Vector3.UP, th)])
-	boxes("Drum", sides, Color(0.75, 0.9, 1.0, 0.25), true, 45.0)
+	boxes("Drum", sides, Color(0.75, 0.9, 1.0, 0.25), true, 45.0)  # i18n-ignore (node names)
 	var cap := Arch.Buf.new(mirrored)
 	cap.cylinder(Vector3(0, 2.4, 0), RADIUS + 0.1, RADIUS + 0.1, 0.3, 16, true, true)
-	mesh_of("Canopy", cap, Color(0.55, 0.42, 0.2), false, 45.0)
+	mesh_of("Canopy", cap, Color(0.55, 0.42, 0.2), false, 45.0)  # i18n-ignore (node names)
 	var wings := Node3D.new()
 	wings.name = "Wings"
 	add_child(wings)

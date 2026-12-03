@@ -11,7 +11,7 @@ extends GBSetPiece
 ## Host-authoritative: which letters are gone is synced; every peer drops its
 ## own copy of a letter from the moment it sees it go.
 
-const TEXT := "PROSPEROUS BANK"
+const TEXT := "PROSPEROUS BANK"  # i18n-ignore (big letters on a sign: the bank's name)
 const Y := 11.1
 ## The parapet's line (unmirrored z) and the letters' spacing.
 const Z := 3.0

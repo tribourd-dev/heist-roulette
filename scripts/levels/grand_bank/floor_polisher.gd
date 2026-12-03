@@ -88,11 +88,11 @@ func build_look() -> void:
 	cs.position = Vector3(0, 0.35, 0)
 	machine.add_child(cs)
 	add_child(machine, true)
-	boxes("Body", [[Vector3(0, 0.25, 0), Vector3(0.7, 0.4, 0.7)], [Vector3(0, 0.7, 0.75), Vector3(0.08, 1.0, 0.08), Basis(Vector3.RIGHT, -0.45)],
+	boxes("Body", [[Vector3(0, 0.25, 0), Vector3(0.7, 0.4, 0.7)], [Vector3(0, 0.7, 0.75), Vector3(0.08, 1.0, 0.08), Basis(Vector3.RIGHT, -0.45)],  # i18n-ignore (node names)
 		[Vector3(0, 1.12, 0.97), Vector3(0.6, 0.06, 0.06)]], Color(0.85, 0.45, 0.15), false, 30.0, machine)
 	var b := Arch.Buf.new(mirrored)
 	b.cylinder(Vector3(0, 0.0, 0), 0.42, 0.42, 0.08, 12)
-	mesh_of("Pad", b, Color(0.2, 0.2, 0.22), false, 30.0, machine)
+	mesh_of("Pad", b, Color(0.2, 0.2, 0.22), false, 30.0, machine)  # i18n-ignore (node names)
 	var t := target_body("polisher", "PolisherHandle", Vector3.ZERO, Vector3(0.9, 1.2, 1.4))
 	remove_child(t)
 	machine.add_child(t)

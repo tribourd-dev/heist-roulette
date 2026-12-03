@@ -80,12 +80,12 @@ func build_look() -> void:
 	brass.cylinder(Vector3(0, -0.2, 0), RADIUS, RADIUS, 0.2, 16, true, true)
 	brass.cylinder(Vector3(0, -0.9, 0), 0.35, RADIUS * 0.8, 0.7, 12, false, true)
 	brass.box(Vector3(0, 3.6, 0), Vector3(0.08, 7.2, 0.08))  # the chain, up into the dome
-	mesh_of("Brass", brass, Color(0.78, 0.62, 0.3), false, 60.0, _rig)
+	mesh_of("Brass", brass, Color(0.78, 0.62, 0.3), false, 60.0, _rig)  # i18n-ignore (node names)
 	var glass := Arch.Buf.new(mirrored)
 	for i in 16:
 		var a := TAU * i / 16.0
 		glass.box(Vector3(cos(a) * (RADIUS - 0.08), -0.55, sin(a) * (RADIUS - 0.08)), Vector3(0.07, 0.5, 0.07))
-	mesh_of("Drops", glass, Color(0.9, 0.95, 1.0, 0.6), true, 60.0, _rig)
+	mesh_of("Drops", glass, Color(0.9, 0.95, 1.0, 0.6), true, 60.0, _rig)  # i18n-ignore (node names)
 	target_body("chandelier_leap", "ChandelierLeap", LEAP_AT, Vector3(3.0, 0.8, 0.4))
 
 

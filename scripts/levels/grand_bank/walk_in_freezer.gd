@@ -62,7 +62,7 @@ func build_look() -> void:
 	_door.add_child(cs)
 	_door.collision_layer = 0
 	add_child(_door)
-	boxes("Leaf", [[Vector3(DOOR_W / 2.0, 1.15, 0), Vector3(DOOR_W, 2.3, 0.12)], [Vector3(DOOR_W - 0.2, 1.1, -0.1), Vector3(0.1, 0.3, 0.08)]],
+	boxes("Leaf", [[Vector3(DOOR_W / 2.0, 1.15, 0), Vector3(DOOR_W, 2.3, 0.12)], [Vector3(DOOR_W - 0.2, 1.1, -0.1), Vector3(0.1, 0.3, 0.08)]],  # i18n-ignore (node names)
 		Color(0.82, 0.86, 0.9), false, 30.0, _door)
 	target_body("freezer_latch", "FreezerLatch", DOOR_AT + Vector3(0, 1.2, -0.25), Vector3(DOOR_W, 2.0, 0.3))
 	target_body("freezer_inside", "FreezerInside", DOOR_AT + Vector3(0, 1.2, 0.25), Vector3(DOOR_W, 2.0, 0.3))

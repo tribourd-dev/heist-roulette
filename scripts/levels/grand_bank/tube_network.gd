@@ -30,8 +30,8 @@ const STATIONS := {
 ## The dial's order (index 1, the cash office, is where it points at the start).
 const ORDER: Array[String] = ["TLR", "CSH", "MAI", "TRD", "PRS", "CNT"]
 const DEFAULT_DIAL := 1
-const NAMES := {"TLR": "the teller aisle", "CSH": "the cash office", "MAI": "the mail room",
-	"TRD": "the trading floor", "PRS": "the president's office", "CNT": "the counting room"}
+const NAMES := {"TLR": {"name": "the teller aisle"}, "CSH": {"name": "the cash office"}, "MAI": {"name": "the mail room"},
+	"TRD": {"name": "the trading floor"}, "PRS": {"name": "the president's office"}, "CNT": {"name": "the counting room"}}
 ## The dial, beside the Codex dispatch on the Tube Exchange's north wall.
 const DIAL_AT := Vector3(-24.4, 3.7 + 1.25, -35.55)
 ## The glass pipe across the atrium (first floor, under the bridge's level).
@@ -39,7 +39,7 @@ const PIPE_Y := 6.2
 const PIPE_Z := -14.5
 const PIPE_X := 12.0
 const EXCHANGE := Vector3(-25.5, 3.7 + 2.9, -35.4)
-const SPEED := 9.0
+const SPEED := 12.0
 const POST_TIME := 0.8
 const ARRIVE_NOISE := 5.0
 const DIAL_TIME := 0.4
@@ -125,13 +125,13 @@ static func wrong_room(dial_at_send: int, dial_now: int, guard_near: bool) -> bo
 func _offer(target: String, peer: int) -> Dictionary:
 	if target == "tube_dial":
 		return {"prompt": "Turn the tube dial", "time": DIAL_TIME,
-			"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]])}
+			"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]].name)}
 	var item = heist.carried_item(peer)
 	if item == null or not item.get("light") or item.get("value") == null:
 		return {"prompt": "A tube station: light loot only", "time": 0.0, "info_only": true,
-			"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]])}
+			"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]].name)}
 	return {"prompt": "Post it down the tube", "time": POST_TIME,
-		"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]])}
+		"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]].name)}
 
 
 func _use(target: String, peer: int) -> void:
@@ -205,7 +205,7 @@ func _arrive(f: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	if _dial_label != null:
-		_dial_label.text = "→ " + I18n.t(NAMES[ORDER[dial]])
+		_dial_label.text = "→ " + I18n.t(NAMES[ORDER[dial]].name)
 	if DisplayServer.get_name() == "headless" or lvl == null:
 		return
 	var riding: Array = []

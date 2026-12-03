@@ -76,7 +76,7 @@ func reset() -> void:
 
 func build_look() -> void:
 	# The metal detector: an arch, and a pair of velvet ropes (walk-through).
-	boxes("Detector", [[DETECTOR + Vector3(0, 1.1, -0.65), Vector3(0.3, 2.2, 0.12)], [DETECTOR + Vector3(0, 1.1, 0.65), Vector3(0.3, 2.2, 0.12)],
+	boxes("Detector", [[DETECTOR + Vector3(0, 1.1, -0.65), Vector3(0.3, 2.2, 0.12)], [DETECTOR + Vector3(0, 1.1, 0.65), Vector3(0.3, 2.2, 0.12)],  # i18n-ignore (node names)
 		[DETECTOR + Vector3(0, 2.25, 0), Vector3(0.3, 0.2, 1.42)]], Color(0.7, 0.72, 0.75), false, 30.0)
 	label("DetectorLabel", I18n.t("METAL DETECTOR"), DETECTOR + Vector3(0, 2.6, 0), 18)
 	# The ATM: solid, thumpable.
@@ -96,7 +96,7 @@ func build_look() -> void:
 	add_child(table)
 	boxes("TableLook", [[TABLE[0], TABLE[1]]], Color(0.35, 0.2, 0.1), false, 30.0)
 	# The grand piano.
-	target_body("piano", "Piano", PIANO + Vector3(0, 0.5, 0), Vector3(1.5, 1.0, 1.9), true)
+	target_body("piano", "Piano", PIANO + Vector3(0, 0.5, 0), Vector3(1.5, 1.0, 1.9), true)  # i18n-ignore (node names)
 	boxes("PianoLook", [[PIANO + Vector3(0, 0.55, 0), Vector3(1.5, 0.35, 1.9)], [PIANO + Vector3(0, 0.2, 0.7), Vector3(0.1, 0.4, 0.1)],
 		[PIANO + Vector3(0.6, 0.2, -0.7), Vector3(0.1, 0.4, 0.1)], [PIANO + Vector3(-0.6, 0.2, -0.7), Vector3(0.1, 0.4, 0.1)],
 		[PIANO + Vector3(0, 0.75, 0.95), Vector3(1.4, 0.05, 0.2)]], Color(0.08, 0.08, 0.09), false, 25.0)

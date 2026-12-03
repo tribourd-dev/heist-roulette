@@ -39,8 +39,10 @@ const LEDGER_TIME := 2.0
 const STARS := 3
 ## How many of each, shuffled over the forty by the seed.
 const MIX := {"cash": 8, "junk": 16, "dye": 8, "bell": 8}
-const JUNK: Array[String] = ["false teeth", "a sandwich", "a rubber duck", "a love letter", "a jar of buttons",
-	"a photo of nobody", "a single sock", "a participation trophy"]
+## Junk (translated where shown).
+const JUNK: Array[Dictionary] = [{"name": "false teeth"}, {"name": "a sandwich"}, {"name": "a rubber duck"},
+	{"name": "a love letter"}, {"name": "a jar of buttons"}, {"name": "a photo of nobody"}, {"name": "a single sock"},
+	{"name": "a participation trophy"}]
 
 # Synced
 var opened := PackedInt32Array()       # box index -> 1 once open
@@ -53,6 +55,7 @@ var rolls: Array[Dictionary] = []
 var cash_bags := {}
 var _fronts: MultiMeshInstance3D
 var _stars: Array[Label3D] = []
+var _junk_labels := {}                  # every peer: box index -> what was in it, on show
 var _dye_left := {}                     # host: peer -> seconds left
 
 
@@ -85,7 +88,7 @@ func build_look() -> void:
 		cs.shape = sh
 		body.add_child(cs)
 		add_child(body, true)
-	boxes("Cabinets", cab, Color(0.5, 0.47, 0.38), false, 30.0)
+	boxes("Cabinets", cab, Color(0.5, 0.47, 0.38), false, 30.0)  # i18n-ignore (node names)
 	_fronts = MultiMeshInstance3D.new()
 	_fronts.name = "BoxFronts"
 	var mm := MultiMesh.new()
@@ -102,7 +105,7 @@ func build_look() -> void:
 	for i in BOXES:
 		target_body("dbox_%d" % (i + 1), "DepositBox%d" % (i + 1), face(i), Vector3(0.2, 0.44, 0.46))
 	target_body("deposit_ledger", "ClerkLedger", LEDGER_AT + Vector3(0, 0.55, 0), Vector3(0.5, 1.1, 0.5))
-	boxes("Lectern", [[LEDGER_AT + Vector3(0, 0.5, 0), Vector3(0.4, 1.0, 0.4)], [LEDGER_AT + Vector3(0, 1.05, 0), Vector3(0.5, 0.06, 0.4)]],
+	boxes("Lectern", [[LEDGER_AT + Vector3(0, 0.5, 0), Vector3(0.4, 1.0, 0.4)], [LEDGER_AT + Vector3(0, 1.05, 0), Vector3(0.5, 0.06, 0.4)]],  # i18n-ignore (node names)
 		Color(0.35, 0.22, 0.12), false, 25.0)
 	label("LedgerLabel", I18n.t("CLERK'S LEDGER"), LEDGER_AT + Vector3(0, 1.4, 0), 20)
 	for k in STARS:
@@ -153,7 +156,7 @@ static func roll_all(seed_value: int) -> Array[Dictionary]:
 		if k == "cash":
 			r.value = rng.randi_range(5, 40) * 100
 		elif k == "junk":
-			r.junk = JUNK[rng.randi_range(0, JUNK.size() - 1)]
+			r.junk = JUNK[rng.randi_range(0, JUNK.size() - 1)].name
 		out.append(r)
 	return out
 
@@ -254,6 +257,15 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	_draw_fronts()
+	for i in opened.size():
+		if opened[i] != 0 and rolls[i].what in ["junk", "dye", "bell"] and not _junk_labels.has(i):
+			var text: String = I18n.t(rolls[i].junk) if rolls[i].what == "junk" else (I18n.t("DYE PACK!") if rolls[i].what == "dye" else I18n.t("RING RING"))
+			var l := label("Found%d" % i, text, face(i) + Vector3(-0.3, 0.25, 0), 20, Color(1, 1, 1), 12.0)
+			_junk_labels[i] = l
+	if _junk_labels.size() > 0 and opened.count(1) == 0:
+		for l in _junk_labels.values():
+			l.queue_free()
+		_junk_labels.clear()
 	var stars: Array[int] = best(rolls) if ledger_read else ([] as Array[int])
 	for k in _stars.size():
 		_stars[k].visible = k < stars.size() and opened[stars[k]] == 0

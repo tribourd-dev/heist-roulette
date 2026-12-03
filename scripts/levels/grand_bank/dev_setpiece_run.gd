@@ -1,0 +1,307 @@
+extends Node
+## --dev-setpiece-run=ID (Grand Bank stage 4, #354): plays one set piece by
+## script on the host, in the running game, and prints what happened:
+## "[setpiece-run] <id>: ..." lines, then "[setpiece-run] done: <id> ok" (or
+## "FAILED: why"). ID "all" plays every one in turn and ends
+## "[setpiece-run] done: N/N set pieces ok".
+##
+## Each one drives the real rules (the host's own player, moved by teleport
+## where a walk would only take time) and checks the outcome the players would
+## see: a body moved, a bag arrived, a box opened, a letter fell. Timed so a
+## --shot taken a few seconds in catches the moment mid-action.
+##
+## IDs: door, tubes, polisher, conveyor, vault, chandelier, roulette, clock,
+## freezer, sign, gags.
+
+const IDS: Array[String] = ["door", "tubes", "polisher", "conveyor", "vault", "chandelier", "roulette", "clock",
+	"freezer", "sign", "gags"]
+
+var _heist: Node
+var _lvl: GrandBankLevel
+var _sp: GBSetPieces
+var _me: CharacterBody3D
+var _id := 1
+var _events: Array[String] = []
+
+
+static func start(parent: Node, heist: Node, which: String) -> void:
+	var run: Node = load("res://scripts/levels/grand_bank/dev_setpiece_run.gd").new()
+	run.name = "DevSetPieceRun"
+	run._heist = heist
+	parent.add_child(run)
+	run._run(which)
+
+
+func _run(which: String) -> void:
+	for i in 20:
+		await get_tree().physics_frame
+	_lvl = _heist.level as GrandBankLevel
+	if _lvl == null or _lvl.set_pieces == null:
+		print("[setpiece-run] FAILED: not the Grand Bank (use --level=grand_bank)")
+		return
+	_sp = _lvl.set_pieces
+	_id = multiplayer.get_unique_id()
+	_me = _heist.get_player(_id) as CharacterBody3D
+	_heist.heist_event.connect(func(kind: String, _d: Dictionary) -> void: _events.append(kind))
+	var ids: Array[String] = IDS if which == "all" else ([which] as Array[String])
+	var ok := 0
+	for id in ids:
+		if not id in IDS:
+			print("[setpiece-run] FAILED: no set piece %s (%s)" % [id, ", ".join(IDS)])
+			return
+		_events.clear()
+		var why: String = await call("_" + id)
+		if why == "":
+			ok += 1
+			print("[setpiece-run] done: %s ok" % id)
+		else:
+			print("[setpiece-run] done: %s FAILED: %s" % [id, why])
+		_me.crouching = false
+	if which == "all":
+		print("[setpiece-run] done: %d/%d set pieces ok" % [ok, ids.size()])
+
+
+# --- Helpers -------------------------------------------------------------------------------------
+
+func _at(p: Vector3) -> Vector3:
+	return _lvl.to_global(_lvl._m(p))
+
+
+func _put(p: Vector3, yaw := NAN) -> void:
+	_heist._move_watch.grace_all()
+	_me.global_position = _at(p)
+	_me.velocity = Vector3.ZERO
+	if not is_nan(yaw):
+		_me.rotation.y = yaw
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _log(text: String) -> void:
+	print("[setpiece-run] %s (t=%.1f s)" % [text, Time.get_ticks_msec() / 1000.0])
+
+
+func _had(kind: String) -> bool:
+	return kind in _events
+
+
+func _bag(prefix: String) -> Node3D:
+	for b in _lvl.bags:
+		if String(b.name).begins_with(prefix) and not b.locked and int(b.carried_by) == 0:
+			return b
+	return null
+
+
+# --- The set pieces ---------------------------------------------------------------------------------
+
+func _door() -> String:
+	var d := _sp.door
+	await _put(Vector3(0, 0, 3.5))  # in the street
+	await _wait(1.0)
+	d.spin_left = RevolvingDoor.SPIN_TIME
+	d._spinner = 999  # a friend sprinted through a moment ago
+	var before := _me.global_position
+	await _put(Vector3(0, 0, 0.8))  # step into the spinning drum
+	_log("stepped into the spinning door at z %.1f" % _me.global_position.z)
+	await _wait(1.0)
+	var moved := _me.global_position.z - before.z
+	_log("flung: now at z %.1f (%.1f m into the hall)" % [_me.global_position.z, -_me.global_position.z])
+	if not _had("door_flung") or _me.global_position.z > -0.8:
+		return "not flung (z %.2f, events %s)" % [moved, _events]
+	d._jam(_id, "two")
+	await _wait(0.5)
+	_log("jammed: %.1f s left, wings solid %s" % [d.jam_left, d.get_node("WingBody").collision_layer == 1])
+	return "" if _had("door_jammed") and d.jam_left > 0.0 else "didn't jam"
+
+
+func _tubes() -> String:
+	var t := _sp.tubes
+	var bag := _bag("Bonds")
+	if bag == null:
+		return "no light loot"
+	await _put(TubeNetwork.STATIONS.TLR[0] + Vector3(1.0, 0, 0), -PI / 2.0)
+	bag.carried_by = _id
+	await _wait(0.2)
+	t._use("tube:TLR", _id)
+	_log("posted %s at the teller aisle, the dial at %s" % [bag.name, TubeNetwork.ORDER[t.dial]])
+	for i in 60:
+		await _wait(0.25)
+		if not bag.locked:
+			break
+	var at := _lvl.to_local(bag.global_position)
+	_log("it arrived at (%.1f, %.1f, %.1f)" % [at.x, at.y, at.z])
+	var csh: Vector3 = _lvl._m(TubeNetwork.STATIONS.CSH[0])
+	if bag.locked or Vector2(at.x - csh.x, at.z - csh.z).length() > 1.5:
+		return "didn't land in the cash office"
+	return "" if _had("tube_sent") else "no tube_sent"
+
+
+func _polisher() -> String:
+	var p := _sp.polisher
+	await _put(FloorPolisher.PARK + Vector3(-1.0, 0, 0), -PI / 2.0)
+	p._use("polisher", _id)
+	var start := _me.global_position
+	_log("holding on to the polisher")
+	for k in 5:
+		await _wait(1.0)
+		_me.rotation.y = -PI / 2.0 - k * 0.3  # turning: it follows, late
+	var dragged := _me.global_position.distance_to(start)
+	_log("dragged %.1f m; %d wet points" % [dragged, p.wet.size()])
+	p._use("polisher", _id)
+	await _wait(1.5)
+	_log("let go: it runs off on its own (%s)" % ("on" if p.on else "off"))
+	if dragged < 5.0:
+		return "only dragged %.1f m" % dragged
+	if p.wet.size() < 5:
+		return "no wet trail"
+	return "" if _had("polisher_runaway") else "no runaway"
+
+
+func _conveyor() -> String:
+	var c := _sp.conveyor
+	var bag := _bag("DayCash")
+	if bag == null:
+		bag = _bag("Bonds")
+	bag.global_position = _at(MailConveyor.FROM + Vector3(-1.0, 0.25, 0))
+	await _put(MailConveyor.FROM + Vector3(-2.5, 0, 0))
+	_me.crouching = true
+	_log("a bag and a crouched rider on the belt")
+	await _wait(8.0)
+	var b := _lvl.to_local(bag.global_position)
+	var me := _lvl.to_local(_me.global_position)
+	if _lvl.mirrored:
+		b.x = -b.x
+		me.x = -me.x
+	_log("bag at x %.1f, rider at x %.1f, flap open %s" % [b.x, me.x, c.flap.open])
+	_me.crouching = false
+	c._use("conveyor_switch", _id)
+	await _wait(0.3)
+	if b.x > MailConveyor.TO.x:
+		return "the bag stayed inside (x %.1f)" % b.x
+	if not _had("conveyor_rode"):
+		return "the rider didn't ride out (x %.1f)" % me.x
+	return "" if _had("conveyor_reversed") and c.dir == MailConveyor.IN else "the switch didn't reverse it"
+
+
+func _vault() -> String:
+	var d := _lvl.vault_door
+	var hinge := d.to_global(DoorSwing.hinge(DoorSwing._size_of(d)))
+	var spot := hinge + d.inside * 1.6 + (d.to_global(Vector3.ZERO) - hinge).normalized() * 0.6
+	_heist._move_watch.grace_all()
+	_me.global_position = Vector3(spot.x, d.global_position.y - 1.3, spot.z)
+	await _wait(0.5)
+	var before := _me.global_position
+	d._swing("release", _id)
+	await _wait(0.8)
+	_log("the vault door swung: shoved %.1f m" % _me.global_position.distance_to(before))
+	return "" if _had("door_bonk") and _me.global_position.distance_to(before) > 0.8 else "no bonk"
+
+
+func _chandelier() -> String:
+	var c := _sp.chandelier
+	await _put(Vector3(0, 7.4, -11.5), 0.0)
+	await _wait(1.0)
+	c._use("chandelier_leap", _id)
+	_log("leapt onto the chandelier")
+	for i in 30:
+		await _wait(0.25)
+		if c.fallen:
+			break
+	_log("the chain snapped: %s" % c.fallen)
+	await _wait(2.0)
+	var loose := 0
+	for k in c.crystals:
+		if not k.locked:
+			loose += 1
+	_log("crashed: %d crystals loose; I'm at y %.1f" % [loose, _me.global_position.y])
+	if not _had("chandelier_fell"):
+		return "it didn't fall"
+	return "" if loose == Chandelier.CRYSTALS else "crystals still locked"
+
+
+func _roulette() -> String:
+	var r := _sp.roulette
+	await _put(Vector3(25.5, -3.7, -15.5), PI / 2.0)
+	r._use("deposit_ledger", _id)
+	var best := DepositRoulette.best(r.rolls)
+	_log("ledger stars boxes %s" % [best.map(func(i: int) -> int: return i + 1)])
+	var junk := -1
+	var dye := -1
+	for i in r.rolls.size():
+		if junk < 0 and r.rolls[i].what == "junk":
+			junk = i
+		if dye < 0 and r.rolls[i].what == "dye":
+			dye = i
+	r.open_box(best[0], _id)
+	r.open_box(junk, _id)
+	await _wait(0.5)
+	var cash = r.cash_bags.get(best[0])
+	_log("box %d: $%d cash out: %s; box %d: %s" % [best[0] + 1, r.rolls[best[0]].value, not cash.locked, junk + 1, r.rolls[junk].junk])
+	r.open_box(dye, _id)
+	await _wait(0.3)
+	_log("box %d was a dye pack: dyed %s, guards see me from %.0fx as far" % [dye + 1, r.is_dyed(_id), _sp.spot_reach(_me)])
+	if cash.locked or not r.is_dyed(_id) or _sp.spot_reach(_me) != 2.0:
+		return "the boxes didn't pay out as rolled"
+	return "" if _events.count("box_opened") == 3 else "box_opened %d times" % _events.count("box_opened")
+
+
+func _clock() -> String:
+	var c: MasterClock = _lvl.obstacles.get("master_clock")
+	var at := _lvl.to_local(c.global_position)
+	if _lvl.mirrored:
+		at.x = -at.x
+	await _put(Vector3(at.x, 3.7, at.z + 1.2))
+	c._use(_id)
+	await _wait(0.3)
+	_log("wound: the guards' focus is %.1f" % _lvl.guard_focus())
+	return "" if _had("clock_wound") and _lvl.guard_focus() >= MasterClock.WATCH_FOCUS else "no clock"
+
+
+func _freezer() -> String:
+	var f := _sp.freezer
+	await _put(Vector3(-20, -3.7, -40), 0.0)
+	f._use("freezer_latch", _id)
+	await _wait(1.0)
+	_log("latched with me inside: shut in %s; door solid %s" % [f.shut_in(_id), f._door.collision_layer == 1])
+	var ok := _had("freezer_friend") and f.shut_in(_id)
+	f._use("freezer_latch", _id)
+	return "" if ok else "not shut in"
+
+
+func _sign() -> String:
+	var s := _sp.sign
+	await _put(Vector3(0, 11.1, 1.5), 0.0)
+	for i in [4, 5, 6, 7]:
+		s._use("sign_%d" % i, _id)
+		await _wait(0.4)
+	await _wait(1.5)
+	var now := RoofSign.reads(s.gone)
+	_log("the sign reads \"%s\"" % now)
+	return "" if _events.count("sign_edited") == 4 and now == "PROS    US BANK" else "it reads %s" % now
+
+
+func _gags() -> String:
+	var g := _sp.gags
+	for i in 6:
+		g._use("atm", _id)
+	_log("thumped the ATM six times: it paid %d times" % g.atm_paid)
+	g._use("piano", _id)
+	await _put(Vector3(5, -3.7, (GBGags.STACK_FIXED_Z + GBGags.STACK_SHUT_Z) / 2.0))
+	g._use("stacks_crank", _id)
+	await _wait(1.5)
+	_log("cranked the aisle shut on myself: hidden %s" % g.hidden(_id))
+	var hid := g.hidden(_id)
+	g._use("stacks_crank", _id)
+	var tool: Node3D = _heist.get_tools()[0] if not _heist.get_tools().is_empty() else null
+	if tool != null:
+		tool.carried_by = _id
+		await _put(GBGags.DETECTOR + Vector3(-1.5, 0, 0))
+		await _put(GBGags.DETECTOR)
+		await _wait(0.3)
+		tool.carried_by = 0
+	_log("the metal detector beeped: %s" % _had("detector_beep"))
+	return "" if hid and _had("atm_thumped") and _had("piano_played") and _had("detector_beep") else "events %s" % [_events]
