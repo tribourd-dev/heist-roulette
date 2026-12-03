@@ -263,3 +263,54 @@ func test_the_helpers_aim_passes_through_it() -> void:
 	assert_true(cart.join(_id()))
 	await wait_process_frames(1)
 	assert_eq(cart.collision_layer, 0)
+
+
+# --- It rolls (#415) -----------------------------------------------------------------
+
+## Walk `p` (and `q`, side by side) north at `speed` m/s for `seconds`, a tick at a time.
+func _walk(p: Node3D, q: Node3D, speed: float, seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		await wait_physics_frames(1)
+		var step := Vector3(0, 0, -speed / float(Engine.physics_ticks_per_second))
+		p.global_position += step
+		if q != null:
+			q.global_position += step
+		t += 1.0 / float(Engine.physics_ticks_per_second)
+
+
+func test_the_cart_rolls_at_the_pairs_pace_and_no_faster() -> void:
+	me.global_position = _floor_at(cart.global_position + Vector3(-0.6, 0, 1.0))
+	_push()
+	other.global_position = me.global_position + Vector3(1.2, 0, 0)
+	assert_true(cart.join(B))
+	await wait_physics_frames(2)
+	var fastest := 0.0
+	var t := 0.0
+	while t < 3.0:
+		await _walk(me, other, 5.0, 0.1)
+		t += 0.1
+		var v: Vector3 = cart.body.linear_velocity
+		fastest = maxf(fastest, Vector2(v.x, v.z).length())
+	assert_gt(fastest, 2.0, "it rolls along with them")
+	assert_lt(fastest, GoldCart.PAIR_SPEED + 0.1, "never faster than the pair's pace (%.2f)" % fastest)
+
+
+func test_let_go_it_rolls_on_and_stops() -> void:
+	_push()
+	await wait_physics_frames(2)
+	cart.body.wake()
+	heist.drop_item_of(_id())
+	cart.body.linear_velocity = Vector3(0, 0, 3.0)  # rolling south at 3 m/s, towards the vault door
+	var from: Vector3 = cart.global_position
+	var t := 0.0
+	while not cart.body.at_rest() and t < 4.0:
+		await wait_physics_frames(6)
+		t += 0.1
+	assert_gt(cart.global_position.distance_to(from), 0.5, "it rolled on")
+	assert_true(cart.body.at_rest(), "and stopped within 4 s (%.1f s)" % t)
+	assert_eq(cart.carried_by, 0)
+
+
+func test_walking_into_the_parked_cart_doesnt_move_it() -> void:
+	assert_eq(Shoves.shove_impulse(Vector3(5, 0, 0), 0.3, GoldCart.MASS), Vector3.ZERO)

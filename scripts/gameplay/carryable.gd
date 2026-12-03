@@ -225,6 +225,11 @@ func body_size() -> Vector3:
 	return Vector3.ZERO
 
 
+## Host: its body was just made (a kind tunes it: the gold cart's axis locks).
+func _body_made(_b: ItemBody) -> void:
+	pass
+
+
 ## Host: it just came down after a throw (consumables go off here).
 func _on_landed() -> void:
 	pass
@@ -250,6 +255,7 @@ func _host_body() -> ItemBody:
 	if body == null or not is_instance_valid(body):
 		body = ItemBody.make(self)
 		body.impact.connect(_on_impact)
+		_body_made(body)
 		_written = global_position
 	return body
 
