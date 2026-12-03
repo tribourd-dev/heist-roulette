@@ -77,6 +77,8 @@ static func flop_roll(t: float) -> float:
 static func what_of(item: Object) -> String:
 	if item == null:
 		return "thing"
+	if item is LimpBody:
+		return "body"  # a thrown knocked-out body (#410)
 	if item.get("prop") != null:
 		return "prop"
 	if item.get("tool_id") != null:
@@ -98,6 +100,9 @@ func hit(item: Node3D, from: Vector3, to: Vector3, now := -1.0) -> bool:
 	if by == 0:
 		return false  # not thrown (a bucking drill, a blast): nobody's bonk
 	var people := _targets(by)
+	var own = item.get("character")  # a thrown body never bonks the one it is (#410)
+	if own != null:
+		people = people.filter(func(t: Array) -> bool: return t[0] != own)
 	var chests: Array = []
 	for t: Array in people:
 		chests.append((t[0] as Node3D).global_position + Vector3(0, CHEST, 0))

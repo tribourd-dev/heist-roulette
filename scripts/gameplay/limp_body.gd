@@ -113,3 +113,9 @@ func _flop(delta: float) -> void:
 	if torso != null:
 		torso.position = Vector3(0, TOON_CENTRE, 0)
 		torso.rotation = Vector3(-PI / 2.0, 0, 0)
+
+
+## Over the carrier's shoulder, crossways (its head end to one side).
+func carried_transform(carrier: Node3D) -> Transform3D:
+	var yaw := Basis(Vector3.UP, carrier.global_rotation.y)
+	return Transform3D(yaw * Basis(Vector3.UP, PI / 2.0), carrier.global_position + yaw.z * 0.3 + Vector3.UP * 1.45)

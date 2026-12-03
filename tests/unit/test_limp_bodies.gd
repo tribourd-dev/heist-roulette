@@ -246,3 +246,107 @@ func test_wakes_on_the_navmesh_near_where_it_lies() -> void:
 	var upstairs := Vector3(200, Storey.HEIGHT, 200)  # nothing walkable on that floor here
 	assert_eq(LimpBodies.wake_point(heist.level, upstairs), upstairs, "no other floor's navmesh: where it lies")
 	assert_eq(LimpBodies.wake_point(null, in_wall), in_wall)
+
+
+# --- Carrying and throwing (#410) ------------------------------------------------------
+
+func _id() -> int:
+	return me.name.to_int()
+
+
+## A guard out cold, at rest, and me 1 m from him.
+func _resting_guard() -> Node3D:
+	var g := _guard()
+	g.knock_out(45.0)
+	await wait_seconds(2.0)
+	var b := _limp().body_for(g)
+	me.global_position = Vector3(b.global_position.x, 0.0, b.global_position.z + 1.0)
+	me.rotation = Vector3.ZERO
+	return g
+
+
+func test_picking_up_a_body_fills_your_hands_and_slows_you() -> void:
+	var g: Node3D = await _resting_guard()
+	var b := _limp().body_for(g)
+	var offer: Dictionary = heist.get_take("guard:" + g.name, _id())
+	assert_eq(offer.get("time", 0.0), LimpBodies.PICKUP_TIME, "T on a limp body: pick them up")
+	_limp().pick_up(_id(), b)
+	assert_eq(_limp().carried_by(_id()), b)
+	assert_true(heist.hands_full(_id()), "hands full")
+	assert_true(heist.carrying_heavy(_id()), "carry speed")
+	await wait_physics_frames(2)
+	assert_true(b.freeze, "frozen on the carrier's back")
+	assert_gt(b.global_position.y, 1.0, "over the shoulder")
+	assert_lt(Vector2(b.global_position.x - me.global_position.x, b.global_position.z - me.global_position.z).length(), 0.6)
+	assert_eq(heist.get_take("guard:" + g.name, _id()), {}, "nobody picks up a carried body")
+
+
+func test_g_puts_it_down_in_front_of_you() -> void:
+	var g: Node3D = await _resting_guard()
+	var b := _limp().body_for(g)
+	_limp().pick_up(_id(), b)
+	await wait_physics_frames(2)
+	_limp().drop(_id())
+	assert_null(_limp().carried_by(_id()))
+	assert_false(b.freeze, "simulated again")
+	var ahead := me.global_position + Vector3(0, 0, -0.9)  # facing -z
+	assert_lt(Vector2(b.global_position.x - ahead.x, b.global_position.z - ahead.z).length(), 1.5, "in front of you")
+	assert_false(heist.hands_full(_id()))
+
+
+func test_carrier_knocked_out_drops_the_body() -> void:
+	var g: Node3D = await _resting_guard()
+	var b := _limp().body_for(g)
+	_limp().pick_up(_id(), b)
+	await wait_physics_frames(2)
+	heist.cuffed_ids = PackedInt32Array([_id()])  # cuffed (a KO or a grab is the same: can't act)
+	await wait_physics_frames(2)
+	assert_eq(b.carried_by, 0, "dropped at the carrier, not stuck on them")
+	assert_false(heist.hands_full(_id()))
+	heist.cuffed_ids = PackedInt32Array()
+
+
+func test_a_thrown_body_flies_forward_and_lands() -> void:
+	var g: Node3D = await _resting_guard()
+	var b := _limp().body_for(g)
+	var head := Node3D.new()
+	head.name = "Head"
+	me.add_child(head)
+	head.position = Vector3(0, 1.6, 0)
+	me.global_position = Vector3(-2, 0, -2)
+	_limp().pick_up(_id(), b)
+	await wait_physics_frames(2)
+	_limp().throw(_id())
+	assert_eq(b.thrown_by, _id())
+	await wait_seconds(1.5)
+	assert_lt(b.global_position.z, -2.0 - 2.0, "more than 2 m along -z")
+	await wait_seconds(2.5)
+	assert_true(b.at_rest(), "and it lands")
+
+
+func test_a_thrown_body_only_bonks() -> void:
+	var g: Node3D = await _resting_guard()
+	var b := _limp().body_for(g)
+	var target: Node3D = heist.level.find_child("GuardVault", true, false)
+	target.global_position = Vector3(-2, 0, -6)
+	b.thrown_by = _id()
+	var bonk_hit: bool = heist.thrown_hit(b, Vector3(-2, 1, -3), Vector3(-2, 1, -7))
+	assert_true(bonk_hit, "it reaches him")
+	assert_true(target.dizzy, "a guard shakes it off")
+	assert_false(target.is_down(), "never knocked out by a body")
+	assert_false(target.is_limp())
+	var c := _civ()
+	c.global_position = Vector3(-2, 0, -6)
+	target.global_position = Vector3(20, 0, 20)
+	assert_true(heist.thrown_hit(b, Vector3(-2, 1, -3), Vector3(-2, 1, -7)))
+	assert_true(c.tumbled, "a customer tumbles")
+	assert_not_null(_limp().body_for(c), "limp for her tumble")
+	assert_false(c.is_out(), "not out cold")
+
+
+func test_a_body_never_bonks_itself() -> void:
+	var c := _civ()
+	c.tumble(2.0)
+	var b := _limp().body_for(c)
+	b.thrown_by = _id()
+	assert_false(heist.thrown_hit(b, c.global_position + Vector3(0, 1, 1), c.global_position + Vector3(0, 1, -1)))

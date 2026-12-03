@@ -3532,6 +3532,9 @@ msgstr ""
 msgid "Pick the lock"
 msgstr "撬锁"
 
+msgid "Pick them up"
+msgstr ""
+
 msgid "Pick up"
 msgstr "拾取"
 

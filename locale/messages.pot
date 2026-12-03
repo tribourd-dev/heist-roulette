@@ -4682,6 +4682,10 @@ msgstr ""
 msgid "Pick the lock"
 msgstr ""
 
+#: scripts/gameplay/limp_bodies.gd
+msgid "Pick them up"
+msgstr ""
+
 #: scripts/gameplay/carryable.gd
 msgid "Pick up"
 msgstr ""

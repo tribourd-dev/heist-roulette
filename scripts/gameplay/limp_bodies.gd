@@ -42,6 +42,12 @@ const PUNCH_LIFT := 2.0
 const THUD_SPEED := 3.0
 const THUD_MIN := 2.0
 const THUD_MAX := 6.0
+## Hold T this long on a limp body to put it over your shoulder (#410).
+const PICKUP_TIME := 0.6
+## A thrown body flies at this share of an item's throw (heavier).
+const THROW_SCALE := 0.6
+## A thrown body can bonk someone for this long, or until it comes to rest.
+const THROWN_FOR := 2.0
 ## How far (flat) the navmesh may be from where a body lies, to wake there.
 const WAKE_REACH := 6.0
 
@@ -225,6 +231,136 @@ func punch(body: LimpBody, aim: Vector3) -> void:
 	body.push((flat.normalized() * PUNCH_SPEED + Vector3.UP * PUNCH_LIFT) * body.mass)
 
 
+# --- Carrying and throwing (#410) ------------------------------------------------------
+
+## The limp body an aim target names ("guard:<name>", "civ:<name>", "limp:<name>"), or null.
+func body_for_target(target: String) -> LimpBody:
+	var n := target.get_slice(":", 1)
+	if n == "" or not (target.begins_with("guard:") or target.begins_with("civ:") or target.begins_with("limp:")):
+		return null
+	for b in all():
+		var c := character_for(b)
+		if c != null and str(c.name) == n:
+			return b
+	return null
+
+
+## The body `peer` carries over their shoulder, or null. Every peer (carried_by is synced).
+func carried_by(peer: int) -> LimpBody:
+	if peer == 0:
+		return null
+	for b in all():
+		if b.carried_by == peer:
+			return b
+	return null
+
+
+## Is someone carrying `character`'s body?
+func carried_by_anyone(character: Node3D) -> bool:
+	var b := body_for(character)
+	return b != null and b.carried_by != 0
+
+
+## The colliders of characters whose bodies are being carried: the aim ray looks past them.
+func carried_rids() -> Array[RID]:
+	var out: Array[RID] = []
+	for b in all():
+		var c := character_for(b)
+		if b.carried_by != 0 and c is CollisionObject3D:
+			out.append((c as CollisionObject3D).get_rid())
+	return out
+
+
+## What holding T on `body` offers `peer`: {prompt, time}, or {} (hands full, carried already, their own body).
+func offer(peer: int, body: LimpBody) -> Dictionary:
+	if body == null or body.carried_by != 0 or heist == null or not heist.is_active() or not heist.can_act(peer):
+		return {}
+	if heist.hands_full(peer) or character_for(body) == heist.get_player(peer):
+		return {}
+	return {"prompt": tr("Pick them up"), "time": PICKUP_TIME}
+
+
+## Host: `peer` puts `body` over their shoulder (range and hold already checked).
+func pick_up(peer: int, body: LimpBody) -> void:
+	if offer(peer, body).is_empty():
+		return
+	body.let_go()
+	body.set_carried(peer)
+	var c := character_for(body)
+	print("[limp] %d picked up %s" % [peer, c.name if c != null else body.name])
+	heist.heist_event.emit("body_picked_up", {"by": peer, "who": str(c.name) if c != null else ""})
+
+
+## Host: `peer` puts down what they carry (G): in front of them, on the floor.
+func drop(peer: int) -> void:
+	var b := carried_by(peer)
+	if b == null:
+		return
+	var p: Node3D = heist.get_player(peer)
+	var at := b.global_position
+	if p != null:
+		var fwd := -Basis(Vector3.UP, p.global_rotation.y).z
+		at = _clear_spot(p.global_position + Vector3.UP * 0.6, fwd, 0.9)
+	b.set_carried(0)
+	b.global_position = at
+	print("[limp] %d put down a body" % peer)
+
+
+## Host: `peer` throws what they carry (Q), from their head along their view.
+func throw(peer: int) -> void:
+	var b := carried_by(peer)
+	var p: Node3D = heist.get_player(peer)
+	if b == null or p == null:
+		return
+	var head := p.get_node_or_null("Head") as Node3D
+	var aim: Node3D = head if head != null else p
+	var forward := -aim.global_basis.z
+	var from: Vector3 = aim.global_position if head != null else p.global_position + Vector3.UP * 1.5
+	b.set_carried(0)
+	b.global_position = _clear_spot(from, forward, 0.8)
+	b.global_basis = Basis(Vector3.UP, p.global_rotation.y) * Basis(Vector3.UP, PI / 2.0)  # sideways, like a log
+	b.push((forward * heist.THROW_SPEED + Vector3.UP * heist.THROW_LIFT) * THROW_SCALE * b.mass)
+	b.thrown_by = peer
+	var c := character_for(b)
+	if c != null and _info.has(c):
+		_info[c].thrown_t = 0.0
+		_info[c].last = b.global_position
+	print("[limp] %d threw %s" % [peer, c.name if c != null else b.name])
+	heist.heist_event.emit("body_thrown", {"by": peer, "who": str(c.name) if c != null else ""})
+
+
+## A spot `dist` along `dir` from `from`, short of any wall (layer 1).
+func _clear_spot(from: Vector3, dir: Vector3, dist: float) -> Vector3:
+	var to := from + dir * dist
+	if heist == null or not heist.is_inside_tree():
+		return to
+	var hit: Dictionary = heist.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	return to if hit.is_empty() else (hit.position as Vector3) - dir * (LimpBody.RADIUS + 0.05)
+
+
+## Host, each tick: a carrier who can't hold on any more (punched, grabbed, cuffed,
+## gone) drops the body at their feet; a thrown body bonks the first person it reaches.
+func _step_carry(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void:
+	if b.carried_by != 0:
+		var p: Node3D = heist.get_player(b.carried_by)
+		if p == null or not heist.can_act(b.carried_by):
+			var at: Vector3 = p.global_position + Vector3.UP * 0.5 if p != null else b.global_position
+			print("[limp] %d lost hold of %s" % [b.carried_by, c.name])
+			b.set_carried(0)
+			b.global_position = at
+	if b.thrown_by == 0:
+		return
+	info.thrown_t = float(info.get("thrown_t", 0.0)) + delta
+	var last: Vector3 = info.get("last", b.global_position)
+	info.last = b.global_position
+	if float(info.thrown_t) > THROWN_FOR or (float(info.thrown_t) > 0.3 and b.at_rest()):
+		b.thrown_by = 0
+		return
+	if heist.has_method("thrown_hit") and heist.thrown_hit(b, last, b.global_position):
+		b.thrown_by = 0  # one bonk per throw; it stops on them and drops
+		b.linear_velocity = Vector3(0, minf(b.linear_velocity.y, 0.0), 0)
+
+
 ## Host: a blast at `at` throws every body within `radius` (same floor) away from it.
 func blast(at: Vector3, radius: float, speed: float, lift: float) -> void:
 	for b in all():
@@ -338,6 +474,7 @@ func _step_body(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void:
 			b.let_go()
 			info.dragged = false
 		c.global_position = b.rest_point()  # where the rules look for it
+	_step_carry(c, b, info, delta)
 	info.t += delta
 	var seconds: float = info.seconds
 	var over: bool = float(info.t) >= seconds if seconds >= 0.0 else not _out_cold(c)

@@ -677,6 +677,8 @@ func carried_bag(peer: int):
 func carrying_heavy(peer: int) -> bool:
 	if _hostages != null and _hostages.dragging(peer) != "":
 		return true  # dragging a hostage: carry speed, no sprint or jump
+	if _limp_bodies != null and _limp_bodies.carried_by(peer) != null:
+		return true  # a body over the shoulder (#410)
 	if HandTruck.of_peer(level, peer) != null:
 		return true  # wheeling the hand truck (#259): no sprint or jump
 	if GoldCart.helping(self, peer) != null:
@@ -784,6 +786,7 @@ func hands_full(peer: int) -> bool:
 
 func _hands_full(peer: int) -> bool:
 	return carried_item(peer) != null or (_hostages != null and _hostages.dragging(peer) != "") \
+		or (_limp_bodies != null and _limp_bodies.carried_by(peer) != null) \
 		or GoldCart.helping(self, peer) != null  # both hands on the cart (#339)
 
 
@@ -874,6 +877,8 @@ func aim_excludes(pos: Vector3) -> Array[RID]:
 	var out: Array[RID] = []
 	if level != null and level.van_door != null and VAN_CARGO.has_point(pos + Vector3(0, 0.5, 0)):
 		out.append(level.van_door.get_rid())
+	if _limp_bodies != null:
+		out.append_array(_limp_bodies.carried_rids())  # a body over someone's shoulder (#410)
 	return out
 
 
@@ -1305,6 +1310,9 @@ func request_drop() -> void:
 	if _hostages.dragging(sender) != "":
 		_hostages.stop_drag(sender)  # G puts a dragged hostage down
 		return
+	if _limp_bodies != null and _limp_bodies.carried_by(sender) != null:
+		_limp_bodies.drop(sender)  # G puts a carried body down (#410)
+		return
 	var item = carried_item(sender)
 	var p := get_player(sender)
 	if item != null and p != null:
@@ -1323,6 +1331,9 @@ func request_drop() -> void:
 ## because E on a player is grab/tie). You must be free and empty-handed; they
 ## must be carrying and not guard-caught (being held is fine).
 func get_take(target: String, peer: int) -> Dictionary:
+	var limp := _limp_bodies.body_for_target(target) if _limp_bodies != null and is_active() else null
+	if limp != null:
+		return _limp_bodies.offer(peer, limp)  # a limp body: over the shoulder, not dragged (#410)
 	if _hostages != null:
 		var drag := _hostages.get_drag(target, peer)  # T on a tied civilian or player: drag them
 		if not drag.is_empty():
@@ -1349,6 +1360,14 @@ func request_take_target(target: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
+	var limp := _limp_bodies.body_for_target(target) if _limp_bodies != null else null
+	if limp != null:
+		var pick := _limp_bodies.offer(sender, limp)
+		var me := get_player(sender)
+		if not pick.is_empty() and me != null and hold_ok(sender, target, float(pick.time), true) \
+				and _flat_dist(me.global_position, limp.global_position) <= INTERACT_RANGE + 1.0:
+			_limp_bodies.pick_up(sender, limp)  # (#410)
+		return
 	var drag := _hostages.get_drag(target, sender)
 	if not drag.is_empty():
 		if not hold_ok(sender, target, float(drag.get("time", 0.0)), true):
@@ -1393,6 +1412,10 @@ func request_throw() -> void:
 	if not multiplayer.is_server() or not is_active():
 		return
 	var sender := _sender()
+	if _limp_bodies != null and _limp_bodies.carried_by(sender) != null:
+		if can_act(sender):
+			_limp_bodies.throw(sender)  # a body, thrown like a sack (#410)
+		return
 	var bag = carried_item(sender)
 	var p := get_player(sender)
 	if bag == null or p == null or not can_act(sender):

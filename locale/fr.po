@@ -3532,6 +3532,9 @@ msgstr ""
 msgid "Pick the lock"
 msgstr "Crocheter la serrure"
 
+msgid "Pick them up"
+msgstr ""
+
 msgid "Pick up"
 msgstr "Ramasser"
 
