@@ -147,3 +147,55 @@ func test_the_mezzanine_clones_a_keycard_when_the_staff_door_is_there() -> void:
 		else:
 			assert_eq(k, ["mask", "tool:drill", "walk", "gate:vault", "drop", "haul", "leave"], "seed %d: no staff door" % layout_seed)
 		_free(lvl)
+
+
+func test_every_way_in_has_a_crew_tactics_run() -> void:
+	# #393: the naive run, the calm run and the crew-tactics run for each way in.
+	var lvl := _build(0)
+	for w in lvl.approaches():
+		for suffix in ["", "_calm", "_crew"]:
+			assert_true(Scenarios.has("way_in_%s%s" % [w.id, suffix]), "way_in_%s%s is a scenario" % [w.id, suffix])
+	_free(lvl)
+
+
+func test_the_crew_swipes_a_cloned_card_at_the_dock_door() -> void:
+	# #393: a careful crew clones the barista's card for the dock door (quiet)
+	# instead of forcing it (loud, the guards come to look).
+	var lvl := _build(0)
+	var w := _way(lvl, "dock")
+	var k := _kinds(WayInRuns.plan(w, WayInRuns.gate_floor_points(lvl, w), true))
+	assert_eq(k, ["mask", "tool:keycard_cloner", "clone", "walk", "gate:dock_door", "drop", "walk", "tool:drill", "walk", "gate:vault", "drop", "haul", "leave"])
+	assert_eq(_kinds(_plan(lvl, "dock"))[1], "tool:drill", "the naive plan still forces it with the drill in hand")
+	_free(lvl)
+
+
+func test_a_leg_is_checked_every_two_metres() -> void:
+	var pts := CrewTactics.leg_points(Vector3.ZERO, Vector3(0, 0, -7))
+	assert_eq(pts.size(), 4, "7 m: four points, about 1.75 m apart")
+	assert_eq(pts[-1], Vector3(0, 0, -7), "ends where we stop")
+	assert_eq(CrewTactics.leg_points(Vector3.ZERO, Vector3.ZERO).size(), 1, "a leg of nothing: the point itself")
+
+
+func test_crew_plans_differ_only_at_keycard_doors() -> void:
+	# #393 review: the naive plans are untouched; crew tactics change the plan
+	# only where CREW_GATE_TOOLS swaps a tool (the dock door).
+	for layout_seed in [0, 1, 2, 3, 4]:
+		var lvl := _build(layout_seed)
+		for w in lvl.approaches():
+			var gp := WayInRuns.gate_floor_points(lvl, w)
+			var naive := WayInRuns.plan(w, gp)
+			var crew := WayInRuns.plan(w, gp, true)
+			var swapped: bool = w.gates.any(func(g: String) -> bool: return WayInRuns.CREW_GATE_TOOLS.has(g))
+			assert_eq(naive == crew, not swapped, "%s@%d: the crew plan differs only at a keycard door" % [w.id, layout_seed])
+		_free(lvl)
+
+
+func test_back_to_and_catchable_read_his_facing() -> void:
+	var g := Node3D.new()
+	add_child_autofree(g)
+	g.global_position = Vector3.ZERO  # facing -z (north)
+	assert_true(CrewTactics.back_to(g, Vector3(0, 0, 4)), "behind him (south): his back is to us")
+	assert_false(CrewTactics.back_to(g, Vector3(0, 0, -4)), "in front of him: not")
+	assert_false(CrewTactics.back_to(g, Vector3(4, 0, 0)), "at his side (90 degrees): not his back")
+	assert_true(CrewTactics.catchable(g, Vector3(0, 0, 5)), "a standing man (no route) with his back to us: catchable")
+	assert_false(CrewTactics.catchable(g, Vector3(0, 0, -5)), "facing us: never")
