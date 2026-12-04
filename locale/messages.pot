@@ -1606,6 +1606,10 @@ msgstr ""
 msgid "CASING"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/rdg_catalogue.gd
+msgid "CATALOGUE"
+msgstr ""
+
 #: scripts/gameplay/player.gd
 msgid "CAUGHT — hold E to free"
 msgstr ""
@@ -2224,6 +2228,10 @@ msgstr ""
 msgid "DESERT CHEMICAL SUPPLY"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/csh_diary.gd
+msgid "DIARY"
+msgstr ""
+
 #: scripts/gameplay/obstacles/dispatch_board.gd
 msgid "DISPATCH\n(hold E to read)"
 msgstr ""
@@ -2275,6 +2283,7 @@ msgid "Desert Chemical Supply"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
+#: scripts/levels/grand_bank/vault_dial.gd
 msgid "Dial in the combination"
 msgstr ""
 
@@ -2617,6 +2626,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/vpo_digits.gd
+msgid "Empty: the sticky note is in your notebook"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4437,6 +4450,10 @@ msgstr ""
 msgid "Keep the job undone: without it the crew needs the whole score line in cash."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/csh_diary.gd
+msgid "Key in the override code: open the gate"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Key the code into the time-lock controller"
 msgstr ""
@@ -4709,6 +4726,10 @@ msgstr ""
 msgid "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/rdg_catalogue.gd
+msgid "Look up the vault's maker in the card catalogue"
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Lookout"
 msgstr ""
@@ -4896,6 +4917,10 @@ msgstr ""
 
 #: scripts/levels/training_level.gd
 msgid "Mannequin"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/rdg_catalogue.gd
+msgid "Manual for a dial. Tonight's vault doesn't have one."
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -5753,6 +5778,10 @@ msgstr ""
 msgid "Pallet store"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/vpo_digits.gd
+msgid "Paperclips. Hundreds of paperclips."
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "Parapet"
 msgstr ""
@@ -6201,8 +6230,16 @@ msgstr ""
 msgid "Reach rank %d"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pvu_plaque.gd
+msgid "Read the Founder's plaque"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Read the Founder's plaque for a digit"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/csh_diary.gd
+msgid "Read the cash officer's desk diary"
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
@@ -6582,6 +6619,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "SculptureLasers"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/vpo_digits.gd
+msgid "Search the desk drawer"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -7166,6 +7207,7 @@ msgid "THE CLINK"
 msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
+#: scripts/levels/grand_bank/roles/pvu_plaque.gd
 msgid "THE FOUNDER"
 msgstr ""
 
@@ -7674,6 +7716,14 @@ msgstr ""
 msgid "The Founder's ledger"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pvu_plaque.gd
+msgid "The Founder's motto: 'Never trust a lock with no numbers'"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/pvu_plaque.gd
+msgid "The Founder's riddle: its answer is in your notebook"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "The GPS tracker"
 msgstr ""
@@ -8168,6 +8218,10 @@ msgstr ""
 msgid "The mail room, ground floor, west: the clerk's spare cage key comes in the internal post. Get it before he sorts it."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/rdg_catalogue.gd
+msgid "The maker's manual is in your notebook"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "The man-trap"
 msgstr ""
@@ -8254,6 +8308,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_ways_in.gd
 msgid "The old tunnel"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/csh_diary.gd
+msgid "The override code is in your notebook"
 msgstr ""
 
 #: scripts/levels/job_listings.gd
@@ -9567,6 +9625,10 @@ msgstr ""
 msgid "World Tour"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/vpo_digits.gd
+msgid "Wrong vault, wrong night"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "YARD — chained gate"
 msgstr ""
@@ -9767,6 +9829,11 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Your mate said something else. Which is it?"
+msgstr ""
+
+#: scripts/levels/grand_bank/vault_dial.gd
+#, c-format
+msgid "Your notebook sets %d of 3 tumblers"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
