@@ -3357,6 +3357,7 @@ msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while 
 msgstr ""
 
 #: scripts/gameplay/gold_cart.gd
+#: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Grab the other side"
 msgstr ""
 
@@ -4725,6 +4726,10 @@ msgstr ""
 msgid "Load coin sacks on the hoist's counterweight"
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Loaded, it's heavy: a second pair of hands or the pallet jack"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "Loading bay"
 msgstr ""
@@ -5880,6 +5885,10 @@ msgstr ""
 msgid "Pack mule"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pls_jack.gd
+msgid "Pallet jack"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Pallet store"
 msgstr ""
@@ -6986,6 +6995,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Slippery little... I just had these trousers pressed!"
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -9235,6 +9248,10 @@ msgstr ""
 msgid "Two bags secured, by chopper or by van. More is better, but two is the plan."
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Two of you push it at full pace"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Two stories? That's two forms. Neither approved."
 msgstr ""
@@ -9670,6 +9687,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Wheel the bullion cart"
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Wheel the bullion cart with the pallet jack"
 msgstr ""
 
 #: scripts/gameplay/hand_truck.gd
