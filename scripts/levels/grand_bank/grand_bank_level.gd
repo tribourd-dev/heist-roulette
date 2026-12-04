@@ -219,6 +219,9 @@ func _build_clink() -> void:
 func banner_lines(peer: int) -> PackedStringArray:
 	var out: PackedStringArray = clink.banner_lines(peer) if clink != null else PackedStringArray()
 	out.append_array(GBLeverRoom.banners(self))  # vault routes (#485): a running lever's public line
+	var watch = heist.get_node_or_null("ManualWatch") if heist != null else null
+	if watch != null:
+		out.append_array(watch.banner_lines())  # a guard found Heisting for Dummies (#470)
 	return out
 
 
