@@ -54,7 +54,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.use_time = CHAT_TIME
 	s.key_id = "appointment_slip"
 	s.after_text = I18n.t("Approved! Show the slip at the deposit grille")
-	GBRoomSpot.tag(s, I18n.t("LOANS"), 0.45, 20)
+	WorldSign.lying(s, "Heading", I18n.t("LOAN APPLICATIONS"), Vector3(0, SIZE.y / 2.0, 0), 0.0, 14)  # printed on the forms (i18n-ignore: node name)
 
 
 ## The scripted route run (--dev-vault-route-run): mask off, the loan officer

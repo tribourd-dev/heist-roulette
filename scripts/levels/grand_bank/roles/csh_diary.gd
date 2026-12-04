@@ -17,7 +17,6 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.use_time = READ_TIME
 	s.note_id = "timelock_code"
 	s.after_text = I18n.t("The override code is in your notebook")
-	GBRoomSpot.tag(s, I18n.t("DIARY"), 0.35, 20)
 	var term := lvl.obstacles.get("timelock_controller") as GBTerminal
 	if term != null:
 		term.keyring = lvl.keyring

@@ -48,7 +48,6 @@ func setup() -> void:
 		mesh(van, _box_mesh(Vector3(0.7, 0.7, 1.9)), Vector3(wx, -0.75, 0), Color(0.07, 0.07, 0.07))
 	for dz in [-1.1, 1.1]:
 		mesh(van, _box_mesh(Vector3(0.9, 1.7, 0.06)), Vector3(-1.9 * side, 0.0, dz), green.lightened(0.15))
-	label(van, tr("COURIER"), Vector3(0, 1.5, 0), Color(1, 0.9, 0.5))
 	var cart := level._box(level._nav, "CashCart", CART_AT, CART_SIZE, Color(0.5, 0.52, 0.55))
 	cart.set_meta("no_batch", true)
 	bags.clear()

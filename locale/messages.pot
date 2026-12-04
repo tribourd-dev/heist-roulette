@@ -827,10 +827,6 @@ msgstr ""
 msgid "(the receiver's still warm)"
 msgstr ""
 
-#: scripts/levels/training_level.gd
-msgid "(training guard)"
-msgstr ""
-
 #: scripts/ui/hud.gd
 #, c-format
 msgid "*%s*"
@@ -1324,10 +1320,6 @@ msgstr ""
 msgid "BRANCH MANAGER"
 msgstr ""
 
-#: scripts/levels/grand_bank/bullion_cart.gd
-msgid "BULLION CART"
-msgstr ""
-
 #: scripts/levels/grand_bank/gb_landmarks.gd
 msgid "BULLION RESERVE"
 msgstr ""
@@ -1668,7 +1660,7 @@ msgid "CASES — alarmed glass; the paintings are upstairs"
 msgstr ""
 
 #: scripts/levels/grand_bank/loot_lift.gd
-msgid "CASH HOIST: LOOT ONLY"
+msgid "CASH HOIST\nLOOT ONLY"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -1687,24 +1679,12 @@ msgstr ""
 msgid "CAUGHT — hold E to free"
 msgstr ""
 
-#: scripts/levels/grand_bank/roles/brd_box.gd
-msgid "CEREMONIAL"
-msgstr ""
-
-#: scripts/levels/grand_bank/nights/gb_night_founders_day.gd
-msgid "CHAMPAGNE"
-msgstr ""
-
 #: scripts/ui/character_screen.gd
 msgid "CHARACTER"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "CHECKPOINT"
-msgstr ""
-
-#: scripts/levels/grand_bank/deposit_roulette.gd
-msgid "CLERK'S LEDGER"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -1725,10 +1705,6 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "COUNTING ROOM"
-msgstr ""
-
-#: scripts/gameplay/nights/night_delivery.gd
-msgid "COURIER"
 msgstr ""
 
 #: scripts/ui/role_card.gd
@@ -2369,11 +2345,6 @@ msgstr ""
 msgid "DESERT CHEMICAL SUPPLY"
 msgstr ""
 
-#: scripts/levels/grand_bank/roles/csh_diary.gd
-#: scripts/levels/grand_bank/roles/scy_diary.gd
-msgid "DIARY"
-msgstr ""
-
 #: scripts/gameplay/obstacles/dispatch_board.gd
 msgid "DISPATCH\n(hold E to read)"
 msgstr ""
@@ -2984,10 +2955,6 @@ msgstr ""
 #: scripts/gameplay/nights/night_fire_drill.gd
 #, c-format
 msgid "FIRE DRILL — everyone's filing out: bare faces blend in anywhere, masks stand out (%d s)"
-msgstr ""
-
-#: scripts/levels/grand_bank/floor_polisher.gd
-msgid "FLOOR POLISHER"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -3630,10 +3597,6 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "H"
-msgstr ""
-
-#: scripts/gameplay/hand_truck.gd
-msgid "HAND TRUCK"
 msgstr ""
 
 #: scripts/gameplay/civilian.gd
@@ -4769,15 +4732,11 @@ msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/loa_loan.gd
-msgid "LOANS"
+msgid "LOAN APPLICATIONS"
 msgstr ""
 
 #: scripts/ui/locker.gd
 msgid "LOCKER"
-msgstr ""
-
-#: scripts/levels/grand_bank/roles/pav_lookout.gd
-msgid "LOOKOUT"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/sec_lost_property.gd
@@ -5090,16 +5049,12 @@ msgid "Lying down on company time. Great."
 msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_mail_day.gd
-msgid "MAIL"
-msgstr ""
-
-#: scripts/levels/grand_bank/nights/gb_night_mail_day.gd
 #, c-format
 msgid "MAIL DAY — the van empties the mail cage in %d s"
 msgstr ""
 
 #: scripts/levels/grand_bank/mail_conveyor.gd
-msgid "MAIL OUT →"
+msgid "MAIL OUT"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -5732,11 +5687,11 @@ msgid "ON THE FLOOR"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/caf_decaf.gd
-msgid "ORDERS: CONTROL ROOM, 2 COFFEES"
+msgid "ORDERS:\nCONTROL ROOM\n2 COFFEES"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/atm_card.gd
-msgid "OUT OF ORDER"
+msgid "OUT OF\nORDER"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -6083,7 +6038,7 @@ msgid "PAY PHONE (taped together)"
 msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_pest_control.gd
-msgid "PEST CONTROL — KEEP OUT"
+msgid "PEST CONTROL\nKEEP OUT"
 msgstr ""
 
 #: scripts/gameplay/sting.gd
@@ -6108,10 +6063,6 @@ msgstr ""
 
 #: scripts/gameplay/ride.gd
 msgid "PLEASE HOLD ON"
-msgstr ""
-
-#: scripts/gameplay/guard.gd
-msgid "POLICE"
 msgstr ""
 
 #: scripts/gameplay/nights/night_power_cut.gd
@@ -6592,7 +6543,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/mai_parcel.gd
 #, c-format
-msgid "REGISTERED POST %s"
+msgid "REGISTERED POST\n%s"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
@@ -6613,10 +6564,6 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "ROOF — comms gear and two padlocked hatches"
-msgstr ""
-
-#: scripts/levels/grand_bank/roles/brk_rota.gd
-msgid "ROTA"
 msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
@@ -6863,10 +6810,6 @@ msgstr ""
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
 msgstr ""
 
-#: scripts/levels/grand_bank/roles/cmp_seal.gd
-msgid "SEAL"
-msgstr ""
-
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "SECURITY"
 msgstr ""
@@ -6925,6 +6868,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "STAFF ROOM"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/brk_rota.gd
+msgid "STAFF ROTA"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -7268,6 +7215,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/gal_rope.gd
 msgid "Slide down the rope to the hall"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_routes.gd
+msgid "Slide the bridge rope down to the hall"
 msgstr ""
 
 #: scripts/gameplay/informant.gd
@@ -8589,6 +8540,10 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "The engine's stalled! %d s (or kick it at the hood)"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_routes.gd
+msgid "The executive gallery's bridge, top floor: tie the rope off on the rail and slide to the grand hall, by the door."
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -9971,7 +9926,7 @@ msgid "WET FLOOR"
 msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_night_shift.gd
-msgid "WORK IN PROGRESS"
+msgid "WORK IN\nPROGRESS"
 msgstr ""
 
 #: scripts/ui/manual_notes.gd
@@ -10145,6 +10100,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "What phone?"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Wheee! Gloves on for the rope."
 msgstr ""
 
 #: scripts/levels/grand_bank/bullion_cart.gd

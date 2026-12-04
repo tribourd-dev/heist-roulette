@@ -56,7 +56,9 @@ func brief() -> String:
 
 func setup() -> void:
 	level._box(level._nav, "PartyTable", TABLE_AT, TABLE_SIZE, Color(0.85, 0.85, 0.9)).set_meta("no_batch", true)
-	label(level, tr("HAPPY BIRTHDAY"), m(TABLE_AT + Vector3(0, 2.3, 0)), Color(1, 0.7, 0.85), 64)
+	# A banner on a pole from the table (#574: it used to float over it).
+	WorldSign.standing(level, "PartyBanner", tr("HAPPY BIRTHDAY"), m(TABLE_AT + Vector3(0, 1.6, 0)), TABLE_AT.y + TABLE_SIZE.y / 2.0, 0.0,
+		40, Color(0.9, 0.2, 0.5), Color(1.0, 0.95, 0.98))
 	cake = CakeScript.new()
 	cake.name = "Cake"
 	cake.heist = level.heist

@@ -119,7 +119,9 @@ static func build(lvl: Level) -> void:
 		if k == 0:
 			continue
 		var at: Vector3 = GrandBankRooms.STOREY_POINTS[k]
-		add_sign(lvl, LEVELS[k + 2], at + Vector3(0, 2.28, -1.8), 0.007, STONE, true).set_meta("storey", k)
+		# On the wall by the stairs (#574: it used to float, turning to face you).
+		WorldSign.on_wall(lvl, "LevelSign", LEVELS[k + 2], lvl._m(at + Vector3(0, 2.28, -1.8)), at.y, 2.0, 54, STONE, DARK,
+			0.004).set_meta("storey", k)
 	_emit_quads(lvl, quads)
 	for l: Array in LIGHTS:
 		var light := OmniLight3D.new()

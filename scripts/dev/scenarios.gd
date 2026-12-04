@@ -30,7 +30,7 @@ const DEFS := {
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
-	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and trip (stumble, the view tips, the lockpicks drop close by); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
+	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and slip (a ragdoll for 1.5 s, the lockpicks drop close by, up where you land); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
 	"lemon_tools": {"timeout": 130.0, "about": "Bank, guards on hold (a lemon tool each run): the lemon laptop has its sticker, blue-screens at the panel, LMB smacks it back and the hack finishes; then the lemon lockpicks snap on the third missed pin at the office door and a spare set is back on the van rack 30 s later"},  # i18n-ignore
 	"slapstick": {"timeout": 90.0, "about": "Bank, guards on hold, the host is the saboteur (slapstick sabotage): hold T on the drill at the rack: it's the lemon now and the sticker stays on the laptop; hold T on a loot bag to rig it, pick it up, throw it: it bursts into confetti a short way off"},  # i18n-ignore
 	"lineup": {"timeout": 90.0, "about": "Bank, the host plus two stand-in bots, one bot forced to be the saboteur (the Lineup): the heist ends, the Lineup opens before the reveal, the host clicks the saboteur's mugshot in the line-up, the vote ends (the bots don't vote: time runs out), and the reveal shows the ballot and the verdict and the payout the right-guess line"},  # i18n-ignore
@@ -2730,7 +2730,8 @@ static func _slip_trip(r: ScenarioRunner) -> void:
 	r.release("sprint")
 	r.release("move_up")
 	r.check("sprinting over the spill trips you", 1, trips.size(), trips.size() == 1)
-	r.check("a stumble", true, h.get_punches().is_staggered(id))
+	var limp: LimpBodies = h.get_limp_bodies()
+	r.check("flat on the floor: a ragdoll, not just a tipped view", true, limp.body_for(me) != null)
 	var tipped := await r.wait_for(func() -> bool: return absf(me.get_node("Head").rotation.z) > 0.2, 0.6)
 	r.check("the view tips", true, tipped)
 	r.check("the lockpicks dropped", "", h.carried_tool(id), h.carried_tool(id) == "")
@@ -2744,7 +2745,14 @@ static func _slip_trip(r: ScenarioRunner) -> void:
 	for p in h.level.props:
 		if str(p.name).begins_with(SlipTrip.BUCKET):
 			bucket = p
-	await r.wait_for(func() -> bool: return not h.get_punches().is_staggered(id), 2.0)
+	var body := limp.body_for(me)
+	var lay: Vector3 = body.global_position if body != null else me.global_position
+	var up := await r.wait_for(func() -> bool: return limp.body_for(me) == null, 3.0)
+	r.check("back on your feet after the fall", true, up)
+	r.note("fell %.1f s; the body lay at %s, got up at %s" % [r._now() - trip_at[0], lay, me.global_position])
+	r.check("you get up where you landed, not back at the spill", "<1.0",
+		snappedf(Vector2(me.global_position.x - lay.x, me.global_position.z - lay.z).length(), 0.01),
+		Vector2(me.global_position.x - lay.x, me.global_position.z - lay.z).length() < 1.0)
 	# Back on your feet, under 3 s since the trip: walk out east, then sprint
 	# back across the spill's middle at full speed.
 	await r.aim_at(Vector3(east.x, floor_y + 1.4, east.z))

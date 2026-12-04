@@ -118,7 +118,8 @@ func build_look() -> void:
 	boxes("FreezerNeedle", [[DOOR_AT + Vector3(DOOR_W / 2.0 + 0.36, 1.62, 0.225), Vector3(0.08, 0.012, 0.01), Basis(Vector3.BACK, -0.9)]], Color(0.8, 0.1, 0.1), false, 30.0)  # i18n-ignore (node names)
 	target_body("freezer_latch", "FreezerLatch", DOOR_AT + Vector3(0, 1.2, -0.25), Vector3(DOOR_W, 2.0, 0.3))
 	target_body("freezer_inside", "FreezerInside", DOOR_AT + Vector3(0, 1.2, 0.25), Vector3(DOOR_W, 2.0, 0.3))
-	label("FreezerSign", I18n.t("WALK-IN FREEZER"), DOOR_AT + Vector3(0, 2.6, 0.2), 22, Color(0.7, 0.9, 1.0))
+	flat_sign("FreezerSign", I18n.t("WALK-IN FREEZER"), DOOR_AT + Vector3(0, 2.5, Level.WALL_T / 2.0), 0.0, 22, Color(0.1, 0.2, 0.35), Color(0.8, 0.92, 1.0))
+	flat_sign("FreezerSignOut", I18n.t("WALK-IN FREEZER"), DOOR_AT + Vector3(0, 2.5, -Level.WALL_T / 2.0), PI, 22, Color(0.1, 0.2, 0.35), Color(0.8, 0.92, 1.0))
 
 
 # --- Pure (tested) ---------------------------------------------------------------------------

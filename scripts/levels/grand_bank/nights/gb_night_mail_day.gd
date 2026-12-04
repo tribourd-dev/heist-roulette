@@ -33,7 +33,6 @@ func brief() -> String:
 
 func setup() -> void:
 	var van := solid("MailVan", VAN_AT, VAN_SIZE, Color(0.75, 0.12, 0.1))
-	label(van, tr("MAIL"), Vector3(0, 1.4, 0), Color(1, 0.85, 0.2))
 	cab = Area3D.new()
 	cab.name = "MailVanCab"
 	cab.position = m(CAB_AT)

@@ -206,3 +206,16 @@ func test_everything_clears_when_heist_is_not_running() -> void:
 	fake.active = false
 	_tick(0.05)
 	assert_false(r.is_held(3))
+
+
+## A player lying limp (knocked out, knocked down, slipped) isn't grabbed: E ties
+## them from the floor (anyone, quicker), T picks them up (LimpBodies).
+func test_a_limp_player_is_tied_not_grabbed() -> void:
+	var limp := _state({"limp_ids": [3]})
+	assert_false(RestraintsScript.can_act("grab", 2, 3, limp), "limp: no grab")
+	assert_true(RestraintsScript.can_act("grab", 2, 3, _state({"limp_ids": [4]})), "someone else limp")
+	assert_true(RestraintsScript.can_act("tie", 2, 3, limp), "tied from the floor, no grab first")
+	assert_false(RestraintsScript.can_act("tie", 2, 3, _state()), "on their feet: grab first")
+	assert_eq(RestraintsScript.tie_time(3, limp), RestraintsScript.LIMP_TIE_TIME)
+	assert_eq(RestraintsScript.tie_time(3, _state()), RestraintsScript.TIE_TIME)
+	assert_false(RestraintsScript.can_act("grab", 3, 2, limp), "nor do they act from the floor")

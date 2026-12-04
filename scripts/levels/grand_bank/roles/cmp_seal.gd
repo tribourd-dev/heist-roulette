@@ -31,13 +31,23 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.use_time = STAMP_TIME
 	s.key_id = "inspection_order"
 	s.after_text = I18n.t("Stamped: the inspection order is on your keyring")
-	GBRoomSpot.tag(s, I18n.t("SEAL"), 0.3, 18)
 
 
 ## The scripted route run (--dev-vault-route-run): the president's diary first
-## if the crew hasn't read it, then the seal.
-static func drive(run, _step: Dictionary) -> void:
+## if the crew hasn't read it, then the seal. A step for the cabinet's key (the
+## office's other gift, on second_key 1 nights) takes it off its hook instead
+## (#564: seed 7 stamped the seal and never took the key).
+static func drive(run, step: Dictionary) -> void:
 	var lvl: GrandBankLevel = run._lvl()
+	var done: Dictionary = step.get("done", {})
+	if done.get("kind", "") == "key" and done.get("id", "") != "inspection_order":
+		for o in lvl.obstacles.values():
+			if o is KeyHook and o.key_id == done.id and not o.open:
+				run.teleport(lvl.to_local(o.global_position) + Vector3(0, -1.0, 0))
+				await run._frames(2)
+				o.request_interact(o.interact_id)
+				return
+		return
 	if not lvl.keyring.has_note("inspection_time"):
 		await GBRoomSpot.drive_use(run, "scy_diary", "SCY")
 	await GBRoomSpot.drive_use(run, "cmp_seal", "CMP")

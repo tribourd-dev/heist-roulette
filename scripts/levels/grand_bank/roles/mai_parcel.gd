@@ -100,7 +100,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	p.action_text = I18n.t("Grab the registered parcel")
 	p.use_time = GRAB_TIME
 	p.key_id = "clerk_key"
-	GBRoomSpot.tag(p, I18n.t("REGISTERED POST %s") % BankClock.face(POST_AT), 0.5, 20)
+	WorldSign.lying(p, "Tag", I18n.t("REGISTERED POST\n%s") % BankClock.face(POST_AT), Vector3(0, PARCEL_SIZE.y / 2.0, 0), 0.0, 14)  # the label on its lid (i18n-ignore: node name)
 	var hole := Pigeonhole.new()
 	hole.key_id = "clerk_key"
 	hole.keyring = lvl.keyring

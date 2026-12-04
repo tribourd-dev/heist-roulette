@@ -79,7 +79,7 @@ func test_unseen_grab() -> void:
 
 
 func test_clock_face() -> void:
-	assert_eq(ob("mai_parcel").get_node("Tag").text, "REGISTERED POST %s" % BankClock.face(360.0))
+	assert_eq(ob("mai_parcel").get_node("Tag").text, "REGISTERED POST\n%s" % BankClock.face(360.0))
 
 
 func test_mai_placed() -> void:

@@ -147,7 +147,27 @@ func target_body(id: String, node_name: String, center: Vector3, size: Vector3, 
 	return body
 
 
-## A floating label (translated where shown), drawn within `range_m`.
+## A sign on a surface (#574): its back on the surface at local unmirrored `at`,
+## facing +z turned by `yaw` (unmirrored; a mirrored layout flips it).
+func flat_sign(node_name: String, text: String, at: Vector3, yaw: float, size := 28,
+		ink := Color(0.12, 0.1, 0.08), paint := Color(0.92, 0.88, 0.76)) -> WorldSign:
+	return WorldSign.flat(self, node_name, text, m(at), my(yaw), size, ink, paint)
+
+
+## A two-sided sign on a post down to local height `floor_y` (#574).
+func standing_sign(node_name: String, text: String, at: Vector3, floor_y: float, yaw := 0.0, size := 28,
+		ink := Color(0.12, 0.1, 0.08), paint := Color(0.92, 0.88, 0.76)) -> WorldSign:
+	return WorldSign.standing(self, node_name, text, m(at), floor_y, my(yaw), size, ink, paint)
+
+
+## A yaw (unmirrored) on this layout: a mirror turns it the other way.
+func my(yaw: float) -> float:
+	return -yaw if mirrored else yaw
+
+
+## A floating label (translated where shown), drawn within `range_m`. Only for
+## live feedback (a found box's contents, the roulette's stars): a permanent
+## name is a sign (flat_sign, standing_sign; #574).
 func label(node_name: String, text: String, at: Vector3, size := 28, color := Color(1, 0.92, 0.6), range_m := 14.0) -> Label3D:
 	var l := Label3D.new()
 	l.name = node_name

@@ -9,7 +9,7 @@ extends RefCounted
 const STOREY_Y := -3.7
 const READ_TIME := 4.0
 ## The catalogue cabinet against the back wall, between the map drawers.
-const CATALOGUE := Vector3(0.0, STOREY_Y + 0.6, -31.55)
+const CATALOGUE := Vector3(0.0, STOREY_Y + 0.6, -31.45)  # its back clear of the south wall (#567)
 const SIZE := Vector3(1.2, 1.2, 0.7)
 
 
@@ -23,7 +23,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	else:
 		s.dud = true
 		s.after_text = I18n.t("Manual for a dial. Tonight's vault doesn't have one.")
-	GBRoomSpot.tag(s, I18n.t("CATALOGUE"), 0.85, 22)
+	WorldSign.flat(s, "Plate", I18n.t("CATALOGUE"), Vector3(0, 0.45, SIZE.z / 2.0), 0.0, 18, Color(0.25, 0.17, 0.05), Color(0.78, 0.62, 0.25))  # a brass plate on its front (i18n-ignore: node name)
 
 
 ## The scripted route run (--dev-vault-route-run): look the manual up.

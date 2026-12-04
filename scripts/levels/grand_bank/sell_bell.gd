@@ -103,7 +103,8 @@ func build_look() -> void:
 	clang.mesh = striker.to_mesh(Arch.mat(Color("#7b453e"), 0.6, 0.28))
 	_clapper.add_child(clang)
 	target_body("sell_bell", "SellBellGrip", BELL_AT + Vector3(-0.2, -0.6, 0), Vector3(0.6, 1.4, 0.8))
-	label("SellBellSign", tr("SELL!"), BELL_AT + Vector3(-0.1, 0.8, 0), 64, Color(1.0, 0.3, 0.2), 30.0)
+	WorldSign.on_wall(self, "SellBellSign", tr("SELL!"), m(BELL_AT + Vector3(0.1, 0.95, 0)), BELL_AT.y - 1.7, 1.0, 64,
+		Color(1.0, 0.3, 0.2), Color(0.1, 0.08, 0.06))  # on the wall over the bell
 	for t: Array in TICKERS:
 		var l := Label3D.new()
 		l.name = "Ticker%d" % _tickers.size()

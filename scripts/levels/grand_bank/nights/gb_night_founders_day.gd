@@ -30,7 +30,6 @@ func setup() -> void:
 	var mesh_node := tower.get_node_or_null("Mesh") as MeshInstance3D
 	if mesh_node != null:
 		mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	label(tower, tr("CHAMPAGNE"), Vector3(0, 0.9, 0), Color(1, 0.95, 0.7), 32)
 	var g := guard_named(GUARD)
 	if g != null:
 		repost(g, WATCH, true)

@@ -40,8 +40,9 @@ static func build(lvl: GrandBankLevel) -> void:
 		tray.box(at + Vector3(0, TRAY_H + 0.02, s * 0.2), Vector3(0.6, 0.06, 0.02))
 	for mi in Arch.emit(lvl, "LostPropertyTray", parts, true):  # i18n-ignore (node names)
 		mi.set_meta("storey", 0)
-	var tag := GBLandmarks.add_sign(lvl, SIGN_TEXT, at + Vector3(0, TRAY_H + 0.5, 0), 0.003, Color(0.95, 0.9, 0.7), true)
-	tag.name = "LostPropertySign"
+	# A card on a stalk from the tray's rim (#574: it used to float over it).
+	WorldSign.standing(lvl, "LostPropertySign", SIGN_TEXT, lvl._m(at) + Vector3(0, TRAY_H + 0.3, 0), lvl._m(at).y + TRAY_H + 0.05, 0.0,
+		30, Color(0.15, 0.12, 0.08), Color(0.95, 0.9, 0.7), 0.003)
 
 
 ## --dev-vault-route-run (a SEC step): take what's on the tray.

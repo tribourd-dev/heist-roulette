@@ -9,8 +9,9 @@ extends RefCounted
 
 const STOREY_Y := 7.4
 const READ_TIME := 3.0
-## The plaque on the room's inner wall, at eye height, clear of the middle door.
-const PLAQUE := Vector3(-5.5, STOREY_Y + 1.5, 0.08)
+## The plaque on the room's inner wall (its face at z = WALL_T / 2), at eye height, clear of
+## the middle door (#567: it was inside the wall).
+const PLAQUE := Vector3(-5.5, STOREY_Y + 1.5, Level.WALL_T / 2.0 + 0.05)
 const SIZE := Vector3(0.7, 0.45, 0.08)
 
 
@@ -24,7 +25,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	else:
 		s.dud = true
 		s.after_text = I18n.t("The Founder's motto: 'Never trust a lock with no numbers'")
-	GBRoomSpot.tag(s, I18n.t("THE FOUNDER"), 0.45, 22)
+	WorldSign.flat(s, "Engraving", I18n.t("THE FOUNDER"), Vector3(0, 0.1, SIZE.z / 2.0), 0.0, 20, Color(0.25, 0.17, 0.05), Color(0.78, 0.62, 0.25))  # engraved on the brass (i18n-ignore: node name)
 
 
 ## The scripted route run (--dev-vault-route-run): read the plaque.
