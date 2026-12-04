@@ -126,7 +126,7 @@ func test_recall_shows_it_again_without_the_spin() -> void:
 	card.recall()
 	card._process(0.01)
 	assert_true(card.visible)
-	assert_eq(card._spin.text, "SABOTEUR", "no flicker")
+	assert_eq(card._spin.text, "INFORMANT", "no flicker")
 	card._process(RoleCardScript.RECALL_TIME + RoleCardScript.COLLAPSE_TIME)
 	assert_false(card.visible, "goes back to the corner")
 
@@ -203,3 +203,18 @@ func test_no_throw_hint_for_the_statue() -> void:
 	assert_true("drop" in keys)
 	assert_false("throw" in keys)
 	assert_true("throw" in HudDeclutter.hints({"holding": true}, {}), "throwable unless said otherwise")
+
+
+## The informant's progress redraws the corner's text only: a corner the
+## player hid stays hidden (#517).
+func test_new_secret_lines_keep_a_hidden_corner_hidden() -> void:
+	var hud: Hud = HudScript.new()
+	add_child_autofree(hud)
+	hud.set_secret(PackedStringArray(["INFORMANT", "• a mission"]), Color.RED, false)
+	assert_true(hud.is_secret_visible())
+	hud.toggle_secret()
+	assert_false(hud.is_secret_visible(), "hidden by the player")
+	hud.update_secret_lines(PackedStringArray(["INFORMANT", "✓ a mission"]))
+	assert_false(hud.is_secret_visible(), "still hidden")
+	hud.toggle_secret()
+	assert_true(hud.is_secret_visible())

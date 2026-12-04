@@ -318,7 +318,7 @@ func test_the_award_sits_beside_the_name_in_the_reveal() -> void:
 	var reveal := {"saboteur": ACE, "objectives": {}, "winner": "crew", "reel": {"lines": [], "awards": {MO: "Pack Mule", ACE: "Jailbird"}}}
 	var lines := ResultsScreen.format_reveal(reveal, players)
 	assert_eq(lines[0], "Mo “Pack Mule” — escaped")
-	assert_eq(lines[1], "Ace “Jailbird” — caught · SABOTEUR")
+	assert_eq(lines[1], "Ace “Jailbird” — caught · INFORMANT")
 
 
 # --- The Founder's Statue (#342) ----------------------------------------------
@@ -411,3 +411,15 @@ func test_twice_only_for_the_same_thing() -> void:
 func test_left_money_leaves_the_statue_out() -> void:
 	assert_string_contains(FileAccess.get_file_as_string("res://scripts/gameplay/blooper_reel.gd"),
 		"b.get(\"kind\") != \"statue\"")
+
+
+## The Informant (#517): the call (the informant's own trick), a call home and
+## the pay phone's repairs make the reel.
+func test_the_call_and_the_repairs_make_the_reel() -> void:
+	var f := _facts([[30, "phone_repaired", {"by": ROOK, "how": "spliced"}], [60, "phone_call", {"by": ACE, "kind": "contact", "loud": false}],
+		[70, "phone_call", {"by": MO, "kind": "home", "loud": false}]])
+	var lines := _shown(BlooperReel.build(f, _ctx()).lines)
+	assert_true(lines.any(func(l: String) -> bool: return l.contains("called the florist")), "the informant's call: %s" % [lines])
+	assert_true(lines.any(func(l: String) -> bool: return l.contains("fixed the pay phone")), "a repair")
+	assert_true("florist_calls" in BlooperReel.SABOTEUR_ONLY, "the call wins nobody an award")
+	assert_true("phone_fixes" in BlooperReel.ACTIVE and "home_calls" in BlooperReel.ACTIVE, "fixing phones is doing something")

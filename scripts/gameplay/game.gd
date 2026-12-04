@@ -37,6 +37,7 @@ var _brief_facing := false  # the ride: last frame's facing test (hysteresis)
 ## The roles dealt so far (a role arriving during the arrival's shot waits; a
 ## newer one, or the end of the heist, drops it).
 var _role_seq := 0
+var _secret_args := []  # [role, objective, tasks, colour]: the corner, redrawn as the informant progresses
 ## #278: the stats block's text when this heist started (hidden until it
 ## changes), the language it was in, and whether it has shown (then it stays).
 var _stats_start := ""
@@ -71,6 +72,8 @@ func _ready() -> void:
 		roles.role_received.connect(_on_role_received)
 		roles.reveal_received.connect(_results.set_reveal)
 		roles.payout_received.connect(_results.set_payout)
+	if _heist.get_informant():
+		_heist.get_informant().missions_changed.connect(_refresh_secret)  # #517
 	_spectator_cam.players_root = _players
 	add_child(MomentReplay.new())  # the slow-mo replay's recorder (#426; host only)
 	_picker = JobPicker.new()
@@ -221,6 +224,7 @@ func _open_picker() -> void:
 
 
 func _on_session_ended() -> void:
+	_secret_args = []
 	_picker.close()
 	for p in _players.get_children():
 		p.queue_free()
@@ -368,7 +372,24 @@ func _on_role_received(role: String, objective_id: String, task_lines: PackedStr
 			return  # a newer deal, the menu, or the heist ended (or Play again) meanwhile
 	_role_card.show_role(role, objective_id)
 	var card := RoleCard.card_for(role, objective_id, Palette.enabled())
-	_hud.set_secret(RoleCard.secret_lines(role, objective_id, task_lines), card.color, _role_card.is_showing())
+	_secret_args = [role, objective_id, task_lines, card.color]
+	_hud.set_secret(_secret_lines(), card.color, _role_card.is_showing())
+
+
+## Redraw our secret corner's text: the informant's missions, call and sting (#517).
+## Only for this heist's role, while it runs: never a stale corner (#517 review).
+func _refresh_secret() -> void:
+	if not _secret_args.is_empty() and _heist.is_active():
+		_hud.update_secret_lines(_secret_lines())
+
+
+func _secret_lines() -> PackedStringArray:
+	var inf: Informant = _heist.get_informant()
+	var progress := {}
+	if inf != null and _secret_args[0] == "saboteur":
+		progress = {"missions": inf.my_missions, "done": inf.my_done, "called": inf.my_called, "sting": inf.my_sting,
+			"stalled": inf.my_stalled}
+	return RoleCard.secret_lines(_secret_args[0], _secret_args[1], _secret_args[2], progress)
 
 
 ## Pure (K3, #73): whether the status line still lists the keys.
@@ -390,6 +411,8 @@ func _on_heist_state_changed(new_state: int) -> void:
 	var ended := new_state == HeistScript.State.ESCAPED or new_state == HeistScript.State.FAILED
 	var was_ended := _last_state == HeistScript.State.ESCAPED or _last_state == HeistScript.State.FAILED
 	_last_state = new_state
+	if ended or new_state == HeistScript.State.STAGING:
+		_secret_args = []  # the informant's progress redraws only this heist's corner (#517)
 	if new_state == HeistScript.State.STAGING:
 		_hud.clear_secret()  # no stale role from the last heist
 		_role_card.hide_card()

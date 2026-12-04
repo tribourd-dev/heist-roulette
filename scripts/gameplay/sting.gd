@@ -78,8 +78,12 @@ func tick(delta: float) -> void:
 		shown = true
 		if Network.dev_log_positions:
 			print("[sting] the florist van parked")
-	if _clock - delta < STING_SETUP and _clock >= STING_SETUP and Network.dev_log_positions:
-		print("[sting] in place")
+	if _clock - delta < STING_SETUP and _clock >= STING_SETUP:
+		if Network.dev_log_positions:
+			print("[sting] in place")
+		var inf = heist.get_informant() if heist != null and heist.has_method("get_informant") else null
+		if inf != null:
+			inf.sting_placed()  # only the informant's corner says so
 
 
 func _physics_process(delta: float) -> void:
@@ -114,6 +118,24 @@ func _apply() -> void:
 	_van.global_transform = spot
 	_van.visible = true
 	_parked_for = _level_key()
+
+
+## The ending line the Informant adds to the reveal (#517), packed, or "".
+## Pure. `failed`: the heist ended FAILED (busted, SWAT, everyone down);
+## `in_van`: the informant was in the van (escaped), free or held down.
+static func result_line(winner: String, failed: bool, saboteur: int, in_place: bool, informant_aboard: bool,
+		in_van := false) -> String:
+	if saboteur == -1:
+		return ""
+	if winner == "saboteur":
+		return I18n.pack("Pulled over three blocks from the bank: the informant wins.")
+	if winner == "crew" and in_place and not informant_aboard:
+		if in_van:
+			return I18n.pack("The informant was held down in the van: the crew wins.")
+		return I18n.pack("The informant was left behind: the crew wins.")
+	if failed and winner == "none":
+		return I18n.pack("The bank wins.")
+	return ""
 
 
 ## The placeholder florist van (docs/ASSET_MANIFEST.md): a recoloured van box,

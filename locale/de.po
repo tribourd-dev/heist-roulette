@@ -133,6 +133,14 @@ msgid "%s brought the chandelier down."
 msgstr ""
 
 #, c-format
+msgid "%s called the florist."
+msgstr ""
+
+#, c-format
+msgid "%s called their mum, as promised."
+msgstr ""
+
+#, c-format
 msgid "%s carried $%s to the van."
 msgstr ""
 
@@ -202,6 +210,14 @@ msgstr ""
 
 #, c-format
 msgid "%s fixed the laptop with a slap."
+msgstr ""
+
+#, c-format
+msgid "%s fixed the pay phone %s times."
+msgstr ""
+
+#, c-format
+msgid "%s fixed the pay phone."
 msgstr ""
 
 #, c-format
@@ -545,6 +561,10 @@ msgid "%s walked off with the security tapes."
 msgstr ""
 
 #, c-format
+msgid "%s was the informant."
+msgstr ""
+
+#, c-format
 msgid "%s went flat on their face."
 msgstr ""
 
@@ -844,15 +864,6 @@ msgstr "Fortgeschrittenes Training abgeschlossen! Verlasse es über das Pausenme
 msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
 msgstr "Fortgeschrittenes Training: Du startest OHNE MASKE, wie ein Kunde. Starte den Coup am Transporter."
 
-msgid "After the alarm: hold {interact} on a pay phone to tip off the police (twice)."
-msgstr ""
-
-msgid "After the alarm: hold {interact} on the van's hood to stall it (once)."
-msgstr ""
-
-msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
-msgstr "Nach dem Alarm: Bremse die Crew aus. Lass Beute fallen, führe Wachen zu Teammitgliedern, binde die Falschen los."
-
 msgid "Afternoon."
 msgstr ""
 
@@ -1037,7 +1048,7 @@ msgstr ""
 msgid "Be my guest."
 msgstr ""
 
-msgid "Be the last one to the van: every second you stall is a second the police get."
+msgid "Be the last one to the van: every second you stall brings the sting closer."
 msgstr ""
 
 msgid "Be the one who drives off in the van."
@@ -1045,6 +1056,9 @@ msgstr "Sei derjenige, der mit dem Transporter losfährt."
 
 msgid "Be the one who sets off the alarm."
 msgstr "Sei derjenige, der den Alarm auslöst."
+
+msgid "Be there, in sight, when the vault or safe opens."
+msgstr ""
 
 msgid "Bearer bonds"
 msgstr "Inhaberpapiere"
@@ -1284,6 +1298,9 @@ msgid "Call the %s"
 msgstr ""
 
 msgid "Call the news chopper from the helipad"
+msgstr ""
+
+msgid "Call your contact from a pay phone."
 msgstr ""
 
 msgid "Call your mum from a pay phone: you promised."
@@ -1829,6 +1846,9 @@ msgstr ""
 msgid "Don't care who you are."
 msgstr ""
 
+msgid "Don't get tied up: a tied informant stays behind."
+msgstr ""
+
 msgid "Don't hurt me!"
 msgstr "Tut mir nichts!"
 
@@ -1882,9 +1902,6 @@ msgstr "Wegziehen"
 
 msgid "Drag to turn"
 msgstr ""
-
-msgid "Drill a truck lock: it's loud."
-msgstr "Bohre ein LKW-Schloss auf: das ist laut."
 
 #, c-format
 msgid "Drill deposit box %d (loud)"
@@ -1960,7 +1977,7 @@ msgstr ""
 msgid "Drop a drum somewhere awkward: up the stairs is best."
 msgstr ""
 
-msgid "Drop loot somewhere silly. Every bag short of the score line is yours."
+msgid "Drop loot somewhere silly: a slow crew gives the sting time."
 msgstr ""
 
 msgid "Drop the bags down Pigeon Court"
@@ -2202,9 +2219,6 @@ msgstr ""
 msgid "Fire a warning shot"
 msgstr ""
 
-msgid "Fire a warning shot while the crew is sneaking."
-msgstr ""
-
 msgid "Fire a warning shot."
 msgstr ""
 
@@ -2256,20 +2270,11 @@ msgstr ""
 msgid "For you? I'll see what I can do."
 msgstr ""
 
-msgid "Force a keycard door open: it's loud."
-msgstr "Brich eine Keycard-Tür auf: das ist laut."
-
 msgid "Force the cage (loud)"
 msgstr ""
 
 msgid "Force the door (loud)"
 msgstr "Tür aufbrechen (laut)"
-
-msgid "Force the front office door: its alarm goes off at once."
-msgstr ""
-
-msgid "Force the garage door: it's loud."
-msgstr ""
 
 msgid "Force the gate (loud)"
 msgstr "Tor aufbrechen (laut)"
@@ -2409,10 +2414,13 @@ msgstr "Lass dich befreien, nachdem du gefasst oder gefesselt wurdest, und entko
 msgid "Get noticed by a civilian, but never reported."
 msgstr "Werde von einem Zivilisten bemerkt, aber nie gemeldet."
 
-msgid "Get the alarm tripped: be seen by a guard or a camera."
-msgstr "Sorge für den Alarm: lass dich von einer Wache oder Kamera sehen."
+msgid "Get the evidence, call it in, and be on the van when it leaves."
+msgstr ""
 
 msgid "Get two bags away"
+msgstr ""
+
+msgid "Get up close to every crew member while casing."
 msgstr ""
 
 msgid "Get your own phone."
@@ -2509,21 +2517,12 @@ msgstr "Beute nehmen ($%s)"
 msgid "Grab the %s"
 msgstr "Packen: %s"
 
-msgid "Grab the collector: it trips the alarm."
-msgstr ""
-
-msgid "Grab the driver: it trips the alarm."
-msgstr "Pack den Fahrer: das löst den Alarm aus."
-
 msgid "Grab the job"
 msgstr "Auftrag einsacken"
 
 #, c-format
 msgid "Grab the job: %s"
 msgstr "Auftrag einsacken: %s"
-
-msgid "Grab the manager: it trips the alarm."
-msgstr "Pack den Geschäftsführer: das löst den Alarm aus."
 
 msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it."
 msgstr ""
@@ -2534,13 +2533,7 @@ msgstr ""
 msgid "Grab the registered parcel in the mail room"
 msgstr ""
 
-msgid "Grab the registrar: it trips the alarm."
-msgstr ""
-
 msgid "Grab the runaway polisher"
-msgstr ""
-
-msgid "Grab the yacht's owner: it trips the alarm."
 msgstr ""
 
 #, c-format
@@ -2910,7 +2903,13 @@ msgstr ""
 msgid "Hold up 3 people."
 msgstr ""
 
+msgid "Hold up, grab, lead or tie a member of staff, or make one open up."
+msgstr ""
+
 msgid "Hold {interact} on the van to start the heist"
+msgstr ""
+
+msgid "Hold {interact} on the van's hood to stall it (once)."
 msgstr ""
 
 msgid "Hold {interact} on the van's open back once you're in the green zone."
@@ -3195,6 +3194,12 @@ msgstr ""
 msgid "I've told you three times now!"
 msgstr ""
 
+msgid "INFORMANT"
+msgstr ""
+
+msgid "INFORMANT — only you can see this"
+msgstr ""
+
 msgid "INSTANT REPLAY"
 msgstr ""
 
@@ -3390,6 +3395,9 @@ msgstr ""
 msgid "Just take what you want!"
 msgstr "Nehmt einfach, was ihr wollt!"
 
+msgid "Keep a pay phone working: you'll need it. Repair a cut line when nobody's looking."
+msgstr ""
+
 msgid "Keep a torch handy."
 msgstr ""
 
@@ -3399,7 +3407,7 @@ msgstr "Halte dich von der Crew und der Wache fern."
 msgid "Keep holding them — the knot is being pulled tight"
 msgstr ""
 
-msgid "Keep the job undone: without it the crew needs the whole score line in cash."
+msgid "Keep the job undone: a crew still working is a crew still here when the sting lands."
 msgstr ""
 
 msgid "Key in the override code: open the gate"
@@ -3420,16 +3428,10 @@ msgstr ""
 msgid "Khaki"
 msgstr ""
 
-msgid "Kick the boathouse skylight in instead of cutting it: it's loud."
-msgstr ""
-
 msgid "Kick the engine back to life"
 msgstr ""
 
 msgid "Kick the skylight in (loud)"
-msgstr ""
-
-msgid "Kick the skylight in instead of cutting it: it's loud."
 msgstr ""
 
 msgid "Kick through the stud wall (loud)"
@@ -3488,9 +3490,6 @@ msgstr ""
 msgid "Leap onto the chandelier"
 msgstr ""
 
-msgid "Leave a body where a guard will find it."
-msgstr ""
-
 msgid "Leave a tool somewhere the crew won't find it."
 msgstr "Lass ein Werkzeug dort liegen, wo die Crew es nicht findet."
 
@@ -3509,12 +3508,6 @@ msgstr ""
 msgid "Leave in the van — SHORT of the score ($%s of $%s): all %d must be aboard, %d are"
 msgstr ""
 
-msgid "Leave the gate chained (force it instead: it's loud)."
-msgstr "Lass das Tor verkettet (brich es stattdessen auf: das ist laut)."
-
-msgid "Leave the phone on a hostage."
-msgstr ""
-
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr "Linker Stick bewegen · rechter Stick umsehen · A springen · X benutzen · B ablegen · Y werfen"
 
@@ -3522,15 +3515,6 @@ msgid "Let go of the polisher"
 msgstr ""
 
 msgid "Let the chandelier's winch go"
-msgstr ""
-
-msgid "Let the negotiator's deadline run out."
-msgstr ""
-
-msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
-msgstr "Lass dich vom Pit Boss beim Handeln sehen (oder pack ihn: das löst den Alarm aus)."
-
-msgid "Let the watchman see you acting: he goes straight for the phone."
 msgstr ""
 
 msgid "Lift the driver's key card"
@@ -3718,9 +3702,6 @@ msgstr ""
 msgid "Make me."
 msgstr ""
 
-msgid "Make sure the bolt cutters never reach the gate (force it instead: it's loud)."
-msgstr "Sorge dafür, dass der Bolzenschneider nie das Tor erreicht (brich es stattdessen auf: das ist laut)."
-
 msgid "Make sure the drill never reaches the safe room."
 msgstr ""
 
@@ -3746,9 +3727,6 @@ msgid "Make sure the keycard cloner never gets the curator's badge."
 msgstr ""
 
 msgid "Make sure the keycard cloner never gets the valet's card."
-msgstr ""
-
-msgid "Make sure the pay phone stays connected."
 msgstr ""
 
 msgid "Make sure the security tapes stay behind."
@@ -4624,6 +4602,9 @@ msgstr "Bitte, lasst mich los!"
 msgid "Point properly, I can't read minds."
 msgstr ""
 
+msgid "Point the crew at someone else when they get suspicious."
+msgstr ""
+
 msgid "Police"
 msgstr "Polizei"
 
@@ -4705,6 +4686,9 @@ msgid "Pull the inside release"
 msgstr ""
 
 msgid "Pull the lever"
+msgstr ""
+
+msgid "Pulled over three blocks from the bank: the informant wins."
 msgstr ""
 
 msgid "Pulling up at the job…"
@@ -4938,15 +4922,6 @@ msgstr ""
 
 msgid "Running out to the alley"
 msgstr ""
-
-msgid "SABOTAGE — only you can see this"
-msgstr "SABOTAGE — nur du siehst das"
-
-msgid "SABOTEUR"
-msgstr "SABOTEUR"
-
-msgid "SABOTEUR WINS"
-msgstr "DER SABOTEUR GEWINNT"
 
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
@@ -5187,9 +5162,6 @@ msgstr ""
 msgid "Set the thermal charge on the time lock"
 msgstr ""
 
-msgid "Set the thermal charge where a camera can see the glow."
-msgstr ""
-
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -5260,6 +5232,9 @@ msgstr ""
 msgid "Slip a tracker in (only you see this)"
 msgstr ""
 
+msgid "Slip a tracker into a loot bag (hold {take} on it) and see that bag secured."
+msgstr ""
+
 msgid "Slip into the cafe cellar from the street"
 msgstr ""
 
@@ -5278,12 +5253,6 @@ msgstr ""
 msgid "Smash a display case."
 msgstr "Zerschlage eine Vitrine."
 
-msgid "Smash a display case: the alarm goes off at once."
-msgstr "Zerschlage eine Vitrine: der Alarm geht sofort los."
-
-msgid "Smash a trophy case: the alarm goes off at once."
-msgstr ""
-
 msgid "Smash and run"
 msgstr ""
 
@@ -5294,9 +5263,6 @@ msgid "Smash the door in (alarm)"
 msgstr ""
 
 msgid "Smash the glass (loud)"
-msgstr ""
-
-msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
 msgstr ""
 
 msgid "Smash-and-grab"
@@ -5416,6 +5382,9 @@ msgstr ""
 msgid "Start heist"
 msgstr "Coup starten"
 
+msgid "Stay close to the van when it's time to go: the sting needs you aboard."
+msgstr ""
+
 msgid "Stay down!"
 msgstr ""
 
@@ -5451,12 +5420,6 @@ msgstr "Steam: aus — %s"
 
 msgid "Steam: ready"
 msgstr "Steam: bereit"
-
-msgid "Step into the owner's suite lasers while the cameras are on."
-msgstr ""
-
-msgid "Step into the sculpture hall's lasers while the cameras are on."
-msgstr ""
 
 msgid "Steward"
 msgstr ""
@@ -5541,6 +5504,9 @@ msgid "THE FOUNDER"
 msgstr ""
 
 msgid "THE GOLDEN PARACHUTE — the owner's yacht, stern-to; the safe's below deck"
+msgstr ""
+
+msgid "THE INFORMANT WINS"
 msgstr ""
 
 msgid "THE JOB"
@@ -5711,6 +5677,12 @@ msgid "Take the clerk's cage key in the counting room"
 msgstr ""
 
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
+msgstr ""
+
+msgid "Take the long way round the owner's suite lasers: a slow crew gives the sting time."
+msgstr ""
+
+msgid "Take the long way round the sculpture hall's lasers: a slow crew gives the sting time."
 msgstr ""
 
 msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
@@ -5993,6 +5965,9 @@ msgstr ""
 msgid "The armoury, first floor, east: the cabinet's vault key hangs in the guards' key cabinet."
 msgstr ""
 
+msgid "The bank wins."
+msgstr ""
+
 msgid "The batch-tagged drum"
 msgstr ""
 
@@ -6251,6 +6226,16 @@ msgstr "Der Host hat uns abgewiesen (%s)"
 msgid "The house always wins. Tonight it's short-staffed."
 msgstr ""
 
+#, c-format
+msgid "The informant (%s) left the game."
+msgstr ""
+
+msgid "The informant was held down in the van: the crew wins."
+msgstr ""
+
+msgid "The informant was left behind: the crew wins."
+msgstr ""
+
 msgid "The inside man opens the office for you on a real job. Start the heist at the van."
 msgstr ""
 
@@ -6484,14 +6469,6 @@ msgstr "Das Routenmanifest"
 msgid "The rover is on ice"
 msgstr ""
 
-#, c-format
-msgid "The saboteur (%s) left the game."
-msgstr "Der Saboteur (%s) hat das Spiel verlassen."
-
-#, c-format
-msgid "The saboteur was: %s"
-msgstr "Der Saboteur war: %s"
-
 msgid "The saboteur wins. On a real job you win if the crew is caught, sealed in by SWAT, or drives off without the score. Now try it with friends!"
 msgstr ""
 
@@ -6551,6 +6528,12 @@ msgid "The statue made it to the van."
 msgstr ""
 
 msgid "The statue? It's by the front door. Please don't touch it."
+msgstr ""
+
+msgid "The sting is in place."
+msgstr ""
+
+msgid "The sting is setting up: keep the van here."
 msgstr ""
 
 msgid "The stores, lower ground floor, west: tonight there's a pair of bolt cutters on the shelf."
@@ -6886,12 +6869,6 @@ msgstr ""
 msgid "Trip the breaker"
 msgstr ""
 
-msgid "Trip the count room lasers."
-msgstr "Löse die Laser im Zählraum aus."
-
-msgid "Trip the safe room lasers."
-msgstr ""
-
 msgid "Trousers"
 msgstr ""
 
@@ -6921,9 +6898,6 @@ msgstr ""
 
 msgid "Turn the key"
 msgstr ""
-
-msgid "Turn the security cameras back on after someone disables them."
-msgstr "Schalte die Überwachungskameras wieder ein, nachdem jemand sie ausgeschaltet hat."
 
 msgid "Turn the tube dial"
 msgstr ""
@@ -7042,12 +7016,6 @@ msgstr ""
 msgid "Untie"
 msgstr "Losbinden"
 
-msgid "Untie a guard: he calls it in."
-msgstr ""
-
-msgid "Untie a hostage in the hostage area: the police get their time back."
-msgstr "Binde eine Geisel im Geiselbereich los: die Polizei bekommt ihre Zeit zurück."
-
 msgid "Untie a hostage."
 msgstr "Binde eine Geisel los."
 
@@ -7075,6 +7043,9 @@ msgstr "Benutze 3 verschiedene Werkzeuge während des Coups."
 
 msgid "Use a smoke grenade."
 msgstr "Benutze eine Rauchgranate."
+
+msgid "Use two different van tools on the job yourself."
+msgstr ""
 
 msgid "Used up: that won't work twice"
 msgstr ""
@@ -7417,7 +7388,7 @@ msgstr ""
 msgid "You are CREW — make the score and get out. A saboteur? Maybe not."
 msgstr ""
 
-msgid "You are the SABOTEUR — don't let the crew get out with the score."
+msgid "You are the INFORMANT — get the evidence, call it in, ride the van."
 msgstr ""
 
 msgid "You called it in the lineup"
@@ -7446,9 +7417,6 @@ msgid "You voted for %s"
 msgstr ""
 
 msgid "You want to help? Bucket's over there."
-msgstr ""
-
-msgid "You win if the crew is caught, SWAT seals the building, or the van leaves short of the score."
 msgstr ""
 
 msgid "You — open the safe."

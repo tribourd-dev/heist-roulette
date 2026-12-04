@@ -76,13 +76,15 @@ var my_missions: Array = []
 var my_done: Array = []
 var my_tagged := false
 var my_called := false
+var my_sting := false  # the sting is in place (told once it is)
+var my_stalled := false  # the van's stall is used (its corner line ticks)
 
 
 func _ready() -> void:
 	if heist != null:
 		heist.heist_event.connect(_on_event)
 		heist.heist_started.connect(func() -> void: _deal_from_roles.call_deferred())  # after Roles deals
-	Network.session_ended.connect(func() -> void: _receive([], [], false, false))  # nothing of the last session's left here
+	Network.session_ended.connect(func() -> void: _receive([], [], false, false, false, false))  # nothing of the last session's left here
 
 
 func reset() -> void:
@@ -223,27 +225,45 @@ func _pending(id: String) -> bool:
 	return id in _missions and not id in _done and heist != null and heist.is_active()
 
 
+func _stall_used() -> bool:
+	var levers = heist.get_levers() if heist != null and heist.has_method("get_levers") else null
+	return levers != null and levers.stall_used
+
+
+func _sting_in_place() -> bool:
+	var sting = heist.get_sting() if heist != null and heist.has_method("get_sting") else null
+	return sting != null and sting.in_place()
+
+
+## Host: the sting is in place: the informant's corner says so (#517).
+func sting_placed() -> void:
+	_tell()
+
+
 ## Host -> the saboteur only.
 func _tell() -> void:
 	if not is_inside_tree() or _saboteur <= 0 or Network.is_bot(_saboteur):
 		return
 	if _saboteur == multiplayer.get_unique_id():
-		_receive(_missions, _done, _tagged, _called)
+		_receive(_missions, _done, _tagged, _called, _sting_in_place(), _stall_used())
 	elif _saboteur in multiplayer.get_peers():
-		_receive.rpc_id(_saboteur, _missions, _done, _tagged, _called)
+		_receive.rpc_id(_saboteur, _missions, _done, _tagged, _called, _sting_in_place(), _stall_used())
 
 
 func _saboteur_forget(peer: int) -> void:
 	if not is_inside_tree() or Network.is_bot(peer):
 		return
 	if peer == multiplayer.get_unique_id():
-		_receive([], [], false, false)
+		_receive([], [], false, false, false, false)
 	elif peer in multiplayer.get_peers():
-		_receive.rpc_id(peer, [], [], false, false)
+		_receive.rpc_id(peer, [], [], false, false, false, false)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive(missions_now: Array, done_now: Array, tagged: bool, called_now := false) -> void:
+func _receive(missions_now: Array, done_now: Array, tagged: bool, called_now := false, sting_now := false,
+		stalled_now := false) -> void:
+	my_sting = sting_now
+	my_stalled = stalled_now
 	my_missions = missions_now.duplicate()
 	my_done = done_now.duplicate()
 	my_tagged = tagged
@@ -257,6 +277,8 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	if not is_inside_tree() or not multiplayer.is_server() or _saboteur <= 0 or heist == null or not heist.is_active():
 		return
 	var by := int(data.get("by", 0))
+	if kind == "van_stalled" and by == _saboteur:
+		_tell()  # their corner ticks the stall (#517 review)
 	if _pending("tag_bag") and kind == "bag_secured":
 		var bag := _bag(str(data.get("bag", "")))
 		if bag != null and bag.has_meta(TAGGED):

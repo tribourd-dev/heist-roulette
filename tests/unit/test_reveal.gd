@@ -25,16 +25,16 @@ func test_crew_win_lists_objectives_and_unmasks_saboteur() -> void:
 	assert_eq(ResultsScreen.format_reveal(r, _players()), PackedStringArray([
 		"Host — escaped · Crack the vault yourself. ✓",
 		"Crew 2 — escaped · Be the one who sets off the alarm. ✗",
-		"Crew 3 — left behind · SABOTEUR",
+		"Crew 3 — left behind · INFORMANT",
 		"",
-		"The saboteur was: Crew 3",
+		"Crew 3 was the informant.",
 	]))
 
 
 func test_saboteur_win_unmasks_saboteur() -> void:
 	var lines := ResultsScreen.format_reveal(_reveal("saboteur"), _players("escaped"))
-	assert_eq(lines[2], "Crew 3 — escaped · SABOTEUR")
-	assert_eq(lines[-1], "The saboteur was: Crew 3")
+	assert_eq(lines[2], "Crew 3 — escaped · INFORMANT")
+	assert_eq(lines[-1], "Crew 3 was the informant.")
 
 
 func test_no_saboteur() -> void:
@@ -49,7 +49,7 @@ func test_saboteur_left() -> void:
 	var still_here := _players().slice(0, 2)  # the saboteur disconnected
 	var lines := ResultsScreen.format_reveal(_reveal("crew", SAB, true), still_here)
 	assert_eq(lines.size(), 4, "two players, blank, saboteur line")
-	assert_eq(lines[-1], "The saboteur (Crew 3) left the game.")
+	assert_eq(lines[-1], "The informant (Crew 3) left the game.")
 
 
 func test_without_tracking_shows_objectives_without_marks() -> void:
@@ -71,7 +71,7 @@ func test_title_for_crew_win() -> void:
 
 func test_title_for_saboteur_win() -> void:
 	var t := ResultsScreen.title_for("saboteur")
-	assert_eq(t.text, "SABOTEUR WINS")
+	assert_eq(t.text, "THE INFORMANT WINS")
 	assert_eq(t.color, ResultsScreen.RED)
 
 

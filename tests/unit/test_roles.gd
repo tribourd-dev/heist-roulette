@@ -124,7 +124,16 @@ func test_reveal_with_no_deal_has_no_saboteur() -> void:
 # --- sabotage tasks -------------------------------------------------------------
 
 func test_bank_has_five_sabotage_tasks() -> void:
-	assert_eq(SabotageTasks.for_level("bank").size(), 19)  # 4 (minus "wait at the van", saboteur win plan) + 2 score-line tasks + 2 tool tasks (#42) + untie a hostage (#55) + 3 stealth (#193) + 2 weapons (#198) + tapes (#203) + negotiator (#204) + phones (#205) + slapstick (#341)
+	assert_eq(SabotageTasks.for_level("bank").size(), 13)  # 5 of the bank's own + 8 on every target (the Informant's rewrite, #517)
+	# Nothing that only helps the bank (the Informant's rewrite, #517 review): tripping the alarm, the police.
+	var banned := ["alarm", "police", "it's loud", "Trip the", "lasers while", "camera can see", "straight for the phone",
+		"guard will find", "cameras back on"]
+	for id in SabotageTasks.BY_LEVEL:
+		if id == "training":
+			continue  # the practice warehouse keeps its old rules (task 7)
+		for t in SabotageTasks.for_level(id):
+			for b in banned:
+				assert_false(b in t, "%s: %s" % [id, t])
 
 
 func test_unknown_level_has_no_tasks() -> void:
