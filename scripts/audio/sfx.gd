@@ -265,6 +265,8 @@ const EVENTS := {
 	# Stage 6 (#356): the deposit appointment, the renovation's stud wall and the
 	# Head Office's nights. Placeholders from the existing set.
 	"grille_appointment": {"sound": "door_unlock", "at": "by"},
+	"counterweight_loaded": {"sound": "", "at": ""},  # the coin store (#503): clanks in ASSET_MANIFEST
+	"hoist_fast": {"sound": "", "at": ""},
 	"wall_kicked": {"sound": "door_break", "at": "by"},
 	"night_roller_up": {"sound": "rollup_rattle", "at": ""},
 	"night_audit_open": {"sound": "keycard_beep", "at": ""},
