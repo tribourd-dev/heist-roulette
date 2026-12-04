@@ -97,7 +97,7 @@ func _ready() -> void:
 		add_child(_platform)
 		_build_drive(mi)
 	_place_car()
-	NetUtil.add_sync(self, [".:car_y", ".:target", ".:moving", ".:inside"])
+	NetUtil.add_sync(self, [".:car_y", ".:target", ".:moving", ".:inside"], NetUtil.SMOOTH_EVERY)
 
 
 func reset() -> void:

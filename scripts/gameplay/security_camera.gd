@@ -87,7 +87,7 @@ func _ready() -> void:
 	_light.light_energy = 2.0
 	_head.add_child(_light)
 
-	NetUtil.add_sync(self, [".:rotation", ".:suspicion", ".:jammed_left", ".:warning"])
+	NetUtil.add_sync(self, [".:rotation", ".:suspicion", ".:jammed_left", ".:warning"], NetUtil.SMOOTH_EVERY)
 
 
 func reset() -> void:

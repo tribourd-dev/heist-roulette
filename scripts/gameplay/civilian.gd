@@ -221,7 +221,7 @@ func _ready() -> void:
 	net_position = position
 	_pick_temperament()
 	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:cstate", ".:witness", ".:surrendered",
-		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored", ".:look_yaw", ".:tumbled"])
+		".:frisked", ".:phone_taken", ".:sneaking_call", ".:temperament", ".:activity", ".:floored", ".:look_yaw", ".:tumbled"], NetUtil.MOVE_EVERY)
 	net_seen_ms = Time.get_ticks_msec()
 	sync.synchronized.connect(func() -> void:
 		if is_stale():

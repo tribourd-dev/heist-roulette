@@ -69,6 +69,7 @@ var _impact_cool := 0.0  # host
 var _skip_impact := false  # host: the velocity change next tick is our own push
 var _interp := NetInterp.new()  # clients
 var _last_rest := Vector3.INF  # host: the last place it lay at rest (the bounds return)
+var _sync: MultiplayerSynchronizer  # null when sync_self is false
 
 
 func _init() -> void:
@@ -86,8 +87,8 @@ func _ready() -> void:
 	net_position = global_position
 	net_quat = global_basis.get_rotation_quaternion()
 	if sync_self:
-		var sync := NetUtil.add_sync(self, [".:net_position", ".:net_quat", ".:carried_by", ".:asleep"])
-		sync.synchronized.connect(_on_synced)
+		_sync = NetUtil.add_sync(self, [".:net_position", ".:net_quat", ".:carried_by", ".:asleep"], NetUtil.MOVE_EVERY)
+		_sync.synchronized.connect(_on_synced)
 	if not _is_host():
 		freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		freeze = true
@@ -238,6 +239,7 @@ func _physics_process(delta: float) -> void:
 func _publish() -> void:
 	net_position = global_position
 	net_quat = global_basis.get_rotation_quaternion()
+	NetUtil.pace(_sync, not asleep)  # frozen at rest: once a second
 
 
 # --- Every other peer -------------------------------------------------------------------

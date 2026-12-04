@@ -2,6 +2,19 @@
 
 > Budgets, method and history: **`docs/qa/performance.md`** (the authoritative page, #97). This file only records the latest baseline and the open questions.
 
+## Network send rates (2026-12-03): clients behind, NPCs blinking
+
+The owner saw clients far behind the host and NPCs blinking in and out. Every synchronizer had `replication_interval` 0, so it sent every rendered frame (145 fps headless, more on a fast monitor), and since #413-#415 every loose prop, bag and piece of furniture syncs. A client hides an NPC it hasn't heard about for 1 s (`is_stale`), so a congested link shows as blinking. Now `NetUtil.add_sync` sets an interval: state 10/s, interpolated movers (guards, civilians, players, loose bodies while moving) 30/s, the few movers shown without interpolation (teller, cameras, hand truck, polisher, lift, revolving door) 60/s, and a loose body at rest 1/s (bags and tools at rest keep 10/s for their flags).
+
+Host to one client, headless, `--log` (`[net]` line), localhost, seed 0, the client a `--bot`:
+
+| Target | Synchronizers | Before | After |
+|---|---|---|---|
+| Branch Office (`bank`) | 129 | 780 KB/s | 80 KB/s |
+| Grand Bank | 358 | 1,620 KB/s (13 Mbit/s) | 170 KB/s |
+
+A client's own upload: 8.2 KB/s before, 1.7 KB/s after. What's left on the Grand Bank is ~330 state-only synchronizers (doors, bags at rest, knocked props) at 10/s; sending those only on change would cut most of it but needs late joiners checked. **Not measured:** a real Steam or internet link (localhost has no bandwidth limit, so the old blinking didn't show here either).
+
 ## Loose things (2026-12-03, #413-#415): measured, not gated
 
 Grand Bank, windowed 1600 × 900, vsync on, seed 0, Normal, `--start-heist --saboteur=none --start-at=0,-3 --perf=15`, the same build with and without `--dev-loose=8` (eight loot bags thrown about the hall a second in), logs to a file, under the shared lock. **Other agents' Godot runs shared the machine**, so these are lower bounds.

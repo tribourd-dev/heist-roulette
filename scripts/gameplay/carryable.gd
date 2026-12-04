@@ -76,6 +76,7 @@ var _settle_pending := false  # host: it moved since it last came to rest
 var _last_body_pos := Vector3.ZERO  # host: the body last tick (the bonk's swept segment)
 
 var _interp := NetInterp.new()  # clients
+var _sync: MultiplayerSynchronizer
 var _last_push := Vector3.INF  # clients: the last synced position pushed
 var _last_change_ms := -100000.0  # clients: when the synced position last changed
 var _shown_tumble := Quaternion.IDENTITY  # every peer: what the meshes show
@@ -103,7 +104,8 @@ func _ready() -> void:
 	if physical():
 		props = [".:net_pos", ".:tumble", ".:carried_by", ".:flying"]
 	props.append_array(extra_sync())
-	var sync := NetUtil.add_sync(self, props)
+	_sync = NetUtil.add_sync(self, props, NetUtil.MOVE_EVERY)
+	var sync := _sync
 	if physical():
 		sync.synchronized.connect(_on_synced)
 
@@ -294,6 +296,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_host_step(b, delta)
 	net_pos = global_position
+	# Lying still: its flags (secured, charges) at the state rate, not 30 a second.
+	NetUtil.pace(_sync, carried_by != 0 or flying or not b.asleep, NetUtil.STATE_EVERY)
 
 
 func _host_step(b: ItemBody, delta: float) -> void:
