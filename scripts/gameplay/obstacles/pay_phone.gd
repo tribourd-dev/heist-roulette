@@ -27,6 +27,8 @@ const CALLED_ALARM_TEXT := "A civilian called the police!"
 const SPLICE_TIME := 5.0
 const REWIRE_TIME := 10.0
 const REWIRE_NOISE := 3.0
+## A call home (the call_home Chaos objective, #513): hold E on a working phone.
+const CALL_HOME_HOLD := 3.0
 
 # Synced (with Obstacle's `open` and `how`)
 ## The last repair: "" (never), "spliced" or "taped". Kept while it's cut again.
@@ -127,6 +129,8 @@ func _offer(peer: int) -> Dictionary:
 			return {"prompt": tr("Call in a tip on the crew"), "time": levers.TIP_HOLD}
 		return {"prompt": tr("No tip right now (%d left; one every %d s)") % [levers.TIPS_MAX - levers.tips_used,
 			int(levers.TIP_COOLDOWN)], "time": 0.0, "info_only": true}
+	if heist.carried_tool(peer) != "bolt_cutters" and has_call_home(peer):
+		return {"prompt": "Make a call", "time": CALL_HOME_HOLD}  # the informant's call (task 4) reads the same
 	if heist.carried_tool(peer) == "bolt_cutters":
 		return {"prompt": "Cut the phone line", "time": CUT_TIME, "tool": "bolt_cutters"}
 	return {"prompt": "Rip out the phone (loud)", "time": RIP_TIME, "hint": "Bolt cutters cut the line quietly"}
@@ -140,6 +144,9 @@ func _use(peer: int) -> void:
 	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
 		levers.tip(peer)  # the line stays connected: that's the point (tip() re-checks)
 		return
+	if heist.carried_tool(peer) != "bolt_cutters" and has_call_home(peer):
+		heist.heist_event.emit("phone_call", {"by": peer, "kind": "home"})
+		return
 	var quiet: bool = heist.carried_tool(peer) == "bolt_cutters"
 	print("[heist] phone line %s" % ("cut" if quiet else "ripped out"))
 	if not quiet:
@@ -147,6 +154,17 @@ func _use(peer: int) -> void:
 	heist.heist_event.emit("phone_cut", {"by": peer, "loud": not quiet})
 	_open()
 	how = "cut" if quiet else "ripped"
+
+
+## Does `peer` have the call_home objective? The host asks the deal; a client
+## knows only its own (Roles.my_objective).
+func has_call_home(peer: int) -> bool:
+	var roles := get_tree().get_first_node_in_group("roles") if is_inside_tree() else null
+	if roles == null:
+		return false
+	if multiplayer.is_server():
+		return roles.has_method("objective_of") and roles.objective_of(peer) == "call_home"
+	return peer == multiplayer.get_unique_id() and roles.get("my_objective") == "call_home"
 
 
 ## Host: `peer` held the repair long enough (request_interact checked it).

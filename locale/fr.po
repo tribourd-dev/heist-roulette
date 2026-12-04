@@ -1294,6 +1294,9 @@ msgstr ""
 msgid "Call the news chopper from the helipad"
 msgstr ""
 
+msgid "Call your mum from a pay phone: you promised."
+msgstr ""
+
 msgid "Calm — sees a crime, goes and tells a guard"
 msgstr ""
 
@@ -3700,6 +3703,9 @@ msgid "MailClerk"
 msgstr ""
 
 msgid "Maintenance says the power's been flickering all week."
+msgstr ""
+
+msgid "Make a call"
 msgstr ""
 
 msgid "Make me."

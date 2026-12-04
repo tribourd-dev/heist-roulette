@@ -120,6 +120,7 @@ const EVENTS := {
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	# A repaired line (#512): a splice twist / a rewire clunk to come (ASSET_MANIFEST); silent until then.
 	"phone_repaired": {"sound": "", "at": ""},
+	"phone_call": {"sound": "phone_dial", "at": "by"},  # a call home (#513): coin and dial, heard nearby
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},
 	# Tools with personality: placeholders from the existing clips (ASSET_MANIFEST).
