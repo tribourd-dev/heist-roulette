@@ -457,6 +457,11 @@ func _levers() -> String:
 		if d > 0.5:
 			moved += 1
 		_log("%s on an errand (%s): moved %.1f m" % [p.name, _lvl.errands.errand_of(p), d])
+	var we := get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment if get_tree().current_scene != null else null
+	var jammed := _lvl.cameras.filter(func(c: Node) -> bool: return c.is_jammed()).size()
+	var laser = _lvl.get_node_or_null("CartHatchLaser")
+	_log("cameras jammed %d/%d, cart hatch laser lit %s, ambient light %s, hazards %d" % [jammed, _lvl.cameras.size(),
+		laser.lit() if laser != null else "-", "%.2f" % we.environment.ambient_light_energy if we != null else "-", _sp.hazards().size()])
 	_log("%d/%d levers pulled, %d people on errands, %d walking" % [levers.size() - bad.size(), levers.size(), walkers.size(), moved])
 	var pulled := _events.count("lever_pulled")
 	return "" if bad.is_empty() and pulled == levers.size() and moved > 0 else "refused %s, %d pulled, %d walking" % [bad, pulled, moved]

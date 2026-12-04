@@ -1063,6 +1063,9 @@ msgstr "Schwarz"
 msgid "Black out a camera with the EMP or the jammer."
 msgstr "Schalte eine Kamera mit dem EMP oder dem Störsender aus."
 
+msgid "Blackout: the bank is on emergency lighting"
+msgstr ""
+
 msgid "Blow the bay's roller door with a charge"
 msgstr ""
 
@@ -4200,6 +4203,9 @@ msgstr "Offenes Mikro"
 msgid "Open the boardroom's box for the cabinet key"
 msgstr ""
 
+msgid "Open the flood valve"
+msgstr ""
+
 msgid "Open the safe or the loaded truck yourself."
 msgstr "Öffne den Safe oder den beladenen LKW selbst."
 
@@ -4681,6 +4687,9 @@ msgid "Reading room"
 msgstr ""
 
 msgid "Rear-lane cellar hatch"
+msgstr ""
+
+msgid "Reboot the camera server"
 msgstr ""
 
 msgid "Refresh friends' games"
@@ -5361,6 +5370,9 @@ msgstr "Die geklonte Karte durchziehen"
 msgid "Switch on the floor polisher and hold on"
 msgstr ""
 
+msgid "Switch the vault laser off"
+msgstr ""
+
 msgid "System default"
 msgstr "Systemsprache"
 
@@ -5862,6 +5874,9 @@ msgstr "Die Kamera ist wieder AN, also hat sie jemand eingeschaltet. Der Alarm l
 msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
 msgstr "Die Kamera am Mast hat dein Gesicht beim Reinkommen aufgenommen. Setz ungesehen die Maske auf ({mask}) und nimm dann die Bänder aus dem Rekorder beim Büropanel."
 
+msgid "The camera server is rebooting"
+msgstr ""
+
 msgid "The camera's off. The guard isn't. Let him see you: his \"?\" fills, then he WARNS you and it turns red. Get out of his sight before the warning fills."
 msgstr ""
 
@@ -6009,6 +6024,9 @@ msgid "The fuse is burning: back off!"
 msgstr ""
 
 msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
+msgstr ""
+
+msgid "The gate hall is flooded"
 msgstr ""
 
 msgid "The gate hall, vault level: any wall clock tells you when the time lock opens. Be there when it does."
@@ -6411,6 +6429,9 @@ msgstr ""
 msgid "The vault key card"
 msgstr "Die Tresor-Schlüsselkarte"
 
+msgid "The vault laser is switched off"
+msgstr ""
+
 msgid "The vault's thermal lock: a thermal drill burns through it"
 msgstr ""
 
@@ -6657,6 +6678,9 @@ msgid "Training heist"
 msgstr "Trainingscoup"
 
 msgid "Training said to check every corner."
+msgstr ""
+
+msgid "Trip the breaker"
 msgstr ""
 
 msgid "Trip the count room lasers."
