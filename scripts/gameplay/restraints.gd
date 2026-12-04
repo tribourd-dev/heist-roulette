@@ -107,7 +107,10 @@ static func can_act(action: String, actor: int, target: int, s: Dictionary) -> b
 		return false
 	match action:
 		"grab":
-			return not (target in tied or target in caught or held.has(target) or target in s.cooldown_ids or target in nabbed)
+			# Not someone lying limp (knocked out, knocked down, slipped): them you
+			# pick up and carry (LimpBodies, T), one way to take a downed teammate.
+			return not (target in tied or target in caught or held.has(target) or target in s.cooldown_ids or target in nabbed
+				or target in s.get("limp_ids", []))
 		"tie":
 			return held.has(target) and held[target] != actor and not target in tied
 		"untie":
@@ -353,7 +356,21 @@ func _snapshot() -> Dictionary:
 		"cooldown_ids": PackedInt32Array(_cooldown.keys()),
 		"nabbed_ids": lvl.get_guard_catch().grabs.keys() if lvl != null and lvl.has_method("get_guard_catch") and lvl.get_guard_catch() != null else [],
 		"active": lvl != null and lvl.is_active(),
+		"limp_ids": _limp_ids(lvl),
 	}
+
+
+## Players lying limp right now (every peer: the bodies are synced).
+func _limp_ids(lvl: Node) -> Array:
+	var out: Array = []
+	var limp = lvl.get_limp_bodies() if lvl != null and lvl.has_method("get_limp_bodies") else null
+	if limp == null:
+		return out
+	for b in limp.all():
+		var id: int = limp.player_id(limp.character_for(b))
+		if id != 0:
+			out.append(id)
+	return out
 
 
 ## Guard-caught, or in a guard's grip (GuardCatch): either way, hands busy.

@@ -206,3 +206,10 @@ func test_everything_clears_when_heist_is_not_running() -> void:
 	fake.active = false
 	_tick(0.05)
 	assert_false(r.is_held(3))
+
+
+## A player lying limp (knocked out, knocked down, slipped) isn't grabbed: they
+## are picked up and carried (LimpBodies, T), one way to take a downed teammate.
+func test_cannot_grab_a_limp_player() -> void:
+	assert_false(RestraintsScript.can_act("grab", 2, 3, _state({"limp_ids": [3]})), "limp: carry, not grab")
+	assert_true(RestraintsScript.can_act("grab", 2, 3, _state({"limp_ids": [4]})), "someone else limp")

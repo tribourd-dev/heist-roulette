@@ -2,9 +2,11 @@ class_name SlipTrip
 extends Node
 ## Slip and trip (#337). The basement mop bucket leaves a spill beside it, a
 ## knocked-over bucket spreads a bigger one, and a knocked-over prop lying on
-## the floor is in the way. Sprint over one and you trip: the punch stagger
-## (no actions, slow, you drop what you carry, Punches.stumble), and your view
-## tips for a moment. Walking or crouching is safe; one trip per player per
+## the floor is in the way. Sprint over one and you go flat: a quiet
+## knock-down (KnockDownWatch, #416): you ragdoll along your run for FALL_TIME,
+## drop what you carry, and get up where you land. If a knock-down is refused
+## (no KnockDownWatch, or they can't fall), it's the old stumble
+## (Punches.stumble) and your view tips for a moment. Walking or crouching is safe; one trip per player per
 ## COOLDOWN.
 ##
 ## Host-authoritative: the host checks each player's own latest position and
@@ -28,6 +30,11 @@ const PROP_R := 0.55
 const COOLDOWN := 3.0
 ## How long the stumble lasts (s): the stagger and the tipped view.
 const TRIP_TIME := 1.0
+## How long a slip keeps you flat (s), and the shove along your run: forward
+## (m/s) and up, so your feet go and you land a body length on.
+const FALL_TIME := KnockDowns.SHORT
+const SLIP_PUSH := 3.0
+const SLIP_LIFT := 1.5
 ## The bucket prop's name in the levels.
 const BUCKET := "MopBucket"
 
@@ -178,17 +185,31 @@ func _physics_process(delta: float) -> void:
 				break
 
 
+## The shove for a slip by a player facing `yaw` (radians): along their run, and up.
+static func slip_push(yaw: float) -> Vector3:
+	return Basis(Vector3.UP, yaw) * Vector3(0, 0, -1) * SLIP_PUSH + Vector3.UP * SLIP_LIFT
+
+
 func _trip(id: int, h: Dictionary, at: Vector3) -> void:
 	_last[id] = _clock
 	var t := tripped.duplicate()
-	t[id] = TRIP_TIME
+	var flat := false
+	var kd = heist.get_knock_downs() if heist.has_method("get_knock_downs") else null
+	var p = heist.get_player(id) if heist.has_method("get_player") else null
+	if kd != null and p != null:
+		heist.drop_item_of(id, at)  # where they really are (their own position), before the fall
+		var yaw = p.get("net_yaw")
+		# Flat on the floor, quietly: a ragdoll along the run (they drop what they carry).
+		flat = kd.knock_down(p, slip_push(float(yaw) if yaw != null else p.global_rotation.y), FALL_TIME, 0, Vector3.INF, -1.0, true)
+	t[id] = FALL_TIME if flat else TRIP_TIME
 	tripped = t
-	var punches = heist.get_punches() if heist.has_method("get_punches") else null
-	if punches != null:
-		punches.stumble(id, TRIP_TIME, at)  # stagger, interrupt, drop what they carry where they are
-	else:
-		heist.drop_item_of(id, at)
-	print("[trip] %d tripped on %s (%s)" % [id, h.kind, h.prop])
+	if not flat:
+		var punches = heist.get_punches() if heist.has_method("get_punches") else null
+		if punches != null:
+			punches.stumble(id, TRIP_TIME, at)  # stagger, interrupt, drop what they carry where they are
+		else:
+			heist.drop_item_of(id, at)
+	print("[trip] %d tripped on %s (%s)%s" % [id, h.kind, h.prop, " flat" if flat else ""])
 	heist.heist_event.emit("tripped", {"by": id, "on": h.kind, "prop": h.prop})
 	if h.kind == "wet":
 		heist.heist_event.emit("slipped", {"by": id, "on": "wet"})  # the polisher's trail (Grand Bank)
