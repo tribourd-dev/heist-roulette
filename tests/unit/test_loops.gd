@@ -238,3 +238,13 @@ func test_drill_offers_name_their_tool() -> void:
 	truck.set("heist", fake)
 	assert_eq(truck._offer(1).get("tool", ""), "", "the spreader isn't a drill loop")
 	truck.free()
+
+
+func test_the_ride_and_the_head_office_have_their_own_loops() -> void:
+	# #444: the stand-ins (the idle pitched down, the small bank's room) are gone once the files exist.
+	assert_eq(LoopsScript.file_for("van_ride"), LoopsScript.SOUND_DIR + "loop_van_ride.ogg")
+	assert_eq(LoopsScript.pitch_for("van_ride"), 1.0, "its own file plays at its own pitch")
+	assert_eq(LoopsScript.file_for("room", "grand_bank"), LoopsScript.SOUND_DIR + "amb_room_grand_bank.ogg")
+	for f in ["loop_van_ride.ogg", "amb_room_grand_bank.ogg"]:
+		var s: AudioStreamOggVorbis = load(LoopsScript.SOUND_DIR + f)
+		assert_true(s.loop, "%s loops" % f)

@@ -110,8 +110,8 @@ const EVENTS := {
 	"lasers_tripped": {"sound": "laser_trip", "at": "by"},
 	"prop_knocked": {"sound": "prop_knock", "at": "prop"},
 	"cart_joined": {"sound": "bag_pickup", "at": "by"},  # the gold cart (#339)
-	"cart_lurched": {"sound": "door_force", "at": "by"},  # sfx_cart_lurch in ASSET_MANIFEST
-	"jack_clatter": {"sound": "door_force", "at": "by"},  # the pallet jack (#506): sfx_jack_clatter in ASSET_MANIFEST
+	"cart_lurched": {"sound": "cart_lurch", "at": "by"},  # gold bars clanking on the bed (#444)
+	"jack_clatter": {"sound": "jack_clatter", "at": "by"},  # the pallet jack (#506, #444)
 	"cart_let_go": {"sound": "", "at": ""},  # the bullion cart's helper lets go (#506): silent
 	# The saboteur's slapstick (#341): the swap and the rig are silent (deniable).
 	"lemon_swapped": {"sound": "", "at": ""},
@@ -183,8 +183,8 @@ const EVENTS := {
 	# from the existing set until their own sounds (docs/ASSET_MANIFEST.md:
 	# buzzer, hoist bell, wheel clank, clock wind and chime); the ones with no
 	# place to sound from are silent for now.
-	"bank_phase": {"sound": "", "at": ""},
-	"clock_wound": {"sound": "hand_truck_roll", "at": "by"},
+	"bank_phase": {"sound": "clock_chime", "at": ""},  # the bank clock strikes (#444): everywhere, quiet
+	"clock_wound": {"sound": "clock_wind", "at": "by"},
 	"timelock_opened": {"sound": "", "at": ""},
 	"timelock_shut": {"sound": "", "at": ""},
 	"timelock_forced": {"sound": "door_force", "at": "by"},
@@ -203,6 +203,10 @@ const EVENTS := {
 	"errand_ended": {"sound": "", "at": ""},
 	# Vault routes, KEY and CODE rooms (#475): the ATM spits out the engineer's card.
 	"atm_card": {"sound": "tool_pickup", "at": "by"},
+	# (#479) the president's vault inspection starts: silent (the man-trap's doors have their own).
+	"inspection": {"sound": "", "at": ""},
+	# (#481) Mr Fennimore wakes up (a snort; docs/ASSET_MANIFEST.md): silent until it exists.
+	"vip_woke": {"sound": "", "at": ""},
 	"route_voted": {"sound": "", "at": ""},
 	"route_chosen": {"sound": "", "at": ""},
 	"route_step_done": {"sound": "", "at": ""},
@@ -224,10 +228,10 @@ const EVENTS := {
 	"vault_unlocked": {"sound": "safe_open", "at": "by"},
 	"vault_key_turned": {"sound": "door_unlock", "at": "by"},
 	"vault_lock_drilled": {"sound": "drill_breakthrough", "at": "by"},
-	"vault_door_opened": {"sound": "vault_open", "at": "by"},
-	"wheel_solo": {"sound": "", "at": ""},
+	"vault_door_opened": {"sound": "vault_door_swing", "at": "by"},
+	"wheel_solo": {"sound": "vault_wheel_clank", "at": "by"},
 	"cage_unlocked": {"sound": "door_unlock", "at": "by"},
-	"bar_through_bars": {"sound": "bag_pickup", "at": "by"},
+	"bar_through_bars": {"sound": "cage_bar_scrape", "at": "by"},
 	"cart_loaded": {"sound": "bag_secure", "at": "by"},
 	"box_opened": {"sound": "safe_open", "at": "by"},
 	"lift_sent": {"sound": "keycard_beep", "at": "by"},
@@ -270,6 +274,8 @@ const EVENTS := {
 	"viewing_booked": {"sound": "", "at": ""},  # the SDR desk (#499): the gate opening is keyholder_opened
 	"viewing_escort": {"sound": "", "at": ""},
 	"viewing_off": {"sound": "", "at": ""},
+	"rope_tied": {"sound": "", "at": ""},  # the bridge rope (#501): placeholders, ASSET_MANIFEST
+	"rope_slid": {"sound": "", "at": ""},
 	"wall_kicked": {"sound": "door_break", "at": "by"},
 	"night_roller_up": {"sound": "rollup_rattle", "at": ""},
 	"night_audit_open": {"sound": "keycard_beep", "at": ""},
