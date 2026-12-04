@@ -55,7 +55,7 @@ func _ready() -> void:
 	super._ready()
 	NetUtil.add_sync(self, [".:on", ".:holder", ".:wet"])
 	if machine != null:
-		NetUtil.add_sync(machine, [".:position", ".:rotation"])
+		NetUtil.add_sync(machine, [".:position", ".:rotation"], NetUtil.SMOOTH_EVERY)
 
 
 func reset() -> void:

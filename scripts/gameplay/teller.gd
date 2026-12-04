@@ -114,7 +114,7 @@ func _ready() -> void:
 	add_child(tag)
 
 	NetUtil.add_sync(self, [".:position", ".:rotation", ".:escorted_by", ".:opening",
-		".:grabbing_by", ".:grab_progress", ".:cowering"])
+		".:grabbing_by", ".:grab_progress", ".:cowering"], NetUtil.SMOOTH_EVERY)
 
 
 ## Back behind the counter, nobody holding her, alarm trigger re-armed.

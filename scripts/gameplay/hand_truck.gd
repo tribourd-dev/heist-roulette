@@ -52,7 +52,7 @@ func _ready() -> void:
 	shape.position.y = 0.65
 	add_child(shape)
 	_build_visual()
-	NetUtil.add_sync(self, [".:position", ".:rotation", ".:pushed_by"])
+	NetUtil.add_sync(self, [".:position", ".:rotation", ".:pushed_by"], NetUtil.SMOOTH_EVERY)
 
 
 func reset() -> void:

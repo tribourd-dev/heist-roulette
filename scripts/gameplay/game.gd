@@ -12,6 +12,7 @@ extends Node3D
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const NetUtil := preload("res://scripts/net_util.gd")
 
 @onready var _players: Node3D = $Players
 @onready var _spawner: MultiplayerSpawner = $PlayerSpawner
@@ -348,6 +349,7 @@ func _process(delta: float) -> void:
 			for g: Node3D in _heist.level.guards:
 				print("[guard] me=%d %s at (%.2f, %.2f) %s sus=%.2f warn=%.2f" % [my_id, g.name, g.position.x, g.position.z,
 					g.activity() if multiplayer.is_server() else "", g.suspicion, g.warning])
+			print(NetUtil.traffic_line(multiplayer, _heist.level.guards + _heist.level.civilians))  # [net]: bytes a second, stale NPCs
 
 
 ## Our own role for this heist (only ever ours: Roles sends it by rpc_id).

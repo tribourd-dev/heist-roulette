@@ -4,6 +4,8 @@ extends GutTest
 ## collides with the world, props and other bodies; at rest for 2 s it freezes
 ## until something shoves it; carried, it sits on the carrier's back.
 
+const NetUtilScript := preload("res://scripts/net_util.gd")
+
 var _floor: StaticBody3D
 
 
@@ -48,10 +50,13 @@ func test_it_freezes_after_two_seconds_at_rest_and_wakes_when_shoved() -> void:
 	await wait_seconds(3.0)
 	assert_true(b.freeze, "asleep: no physics cost")
 	assert_true(b.asleep, "synced: clients stop interpolating")
+	var sync: MultiplayerSynchronizer = b.get_node("Sync")
+	assert_almost_eq(sync.replication_interval, NetUtilScript.REST_EVERY, 0.0001, "asleep: sent once a second, not 30 times")
 	b.push(Vector3(2, 0, 0) * b.mass)
 	assert_false(b.freeze, "a shove wakes it")
 	await wait_physics_frames(3)
 	assert_gt(b.linear_velocity.x, 0.5, "and it moves")
+	assert_almost_eq(sync.replication_interval, NetUtilScript.MOVE_EVERY, 0.0001, "moving: back to 30 a second")
 
 
 func test_the_synced_state_follows_the_body() -> void:

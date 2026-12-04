@@ -11,6 +11,7 @@ extends CharacterBody3D
 ## long as E is held. While held or tied you can only look around; while held,
 ## Space struggles.
 
+const NetUtil := preload("res://scripts/net_util.gd")
 const WALK_SPEED := 4.5
 ## A trip (#337) tips the view this far (degrees).
 const TRIP_TILT_DEG := 28.0
@@ -143,6 +144,7 @@ func _ready() -> void:
 	# Start the synced copy where the spawner put us, so nobody renders us at the origin.
 	net_position = position
 	net_yaw = rotation.y
+	$Sync.replication_interval = NetUtil.MOVE_EVERY  # not every frame (others interpolate us; NetUtil)
 	if not is_multiplayer_authority():
 		$Sync.synchronized.connect(func() -> void: _on_synchronized_at(Time.get_ticks_msec()))
 

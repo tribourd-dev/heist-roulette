@@ -281,7 +281,7 @@ func _ready() -> void:
 				c.visible = false  # the capsule, cap and police band
 
 	net_position = position
-	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy", ".:curious", ".:off_duty", ".:key_taken"])
+	var sync := NetUtil.add_sync(self, [".:net_position", ".:net_yaw", ".:suspicion", ".:alerted", ".:down_left", ".:tied", ".:surrendered", ".:searching", ".:chatting", ".:warning", ".:dizzy", ".:curious", ".:off_duty", ".:key_taken"], NetUtil.MOVE_EVERY)
 	# Guards exist before anyone connects, so decide host/client per update, not here.
 	net_seen_ms = Time.get_ticks_msec()
 	sync.synchronized.connect(func() -> void:

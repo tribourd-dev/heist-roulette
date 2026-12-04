@@ -55,7 +55,7 @@ var _clock := 0.0
 
 func _ready() -> void:
 	super._ready()
-	NetUtil.add_sync(self, [".:angle", ".:spin_left", ".:jam_left", ".:folded"])
+	NetUtil.add_sync(self, [".:angle", ".:spin_left", ".:jam_left", ".:folded"], NetUtil.SMOOTH_EVERY)
 
 
 func reset() -> void:
