@@ -37,7 +37,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 | Command | What it does |
 |---|---|
 | `tools/setup.sh` | First-time setup: installs Godot 4.7.2 outside the repo, writes `.godot-bin`, imports the project. Safe to re-run. |
-| `tools/test.sh` | GUT unit tests (`tests/unit/`), headless, in parallel shards balanced by `tests/test_timings.tsv` (own port and user data dir each). `TEST_JOBS=N` sets the shards (default half the cores, at most 6); `TEST_JOBS=1` is one process. Checks the count of tests run; logs and per-file times in `.smoke/unit/`. |
+| `tools/test.sh` | GUT unit tests (`tests/unit/`), headless, in parallel shards balanced by `tests/test_timings.tsv` (own port and user data dir each). `TEST_JOBS=N` sets the shards (default half the cores, at most 9); `TEST_JOBS=1` is one process. Checks the count of tests run; logs and per-file times in `.smoke/unit/`. |
 | `tools/smoke_test.sh` | Headless host + bot client; checks they connect and sync. Logs go to `.smoke/`. |
 | `tools/session_check.sh` | Headless session rules: a mid-heist joiner spectates (no body, no role); a client dropping mid-heist doesn't break the host; after Play again on a new layout a client's guards keep moving; a client's ping reaches the host and the other client; a client plays the skill beats under 150 ms lag; the host punches a client (stagger, knock-out, up again, seen on the client). Logs go to `.smoke/session/`. |
 | `tools/voice_check.sh` | Headless voice path over ENet with the test tone: host, player and a mid-heist spectator hear the right people (players never hear spectators). Logs go to `.smoke/voice/`. Not part of `check.sh`. |
@@ -51,7 +51,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 | `tools/playtest.sh [NAME…]` | Input-driven scenarios, headless and in parallel; JSON reports in `.smoke/reports/`. `check.sh` runs the quick four (new_game, movement, pause_settings, punch). |
 | `tools/bench.sh [--no-window]` | Performance baseline: every target headless plus the bank windowed (avg/p95/p99, memory, draw calls, machine). Compare with `docs/PERFORMANCE.md`. |
 | `tools/lint.sh` | GDScript lint (gdtoolkit 4.5.0, `gdlintrc`). `pip install gdtoolkit==4.5.0` once; skipped locally if missing, required on CI. |
-| `tools/check.sh` | Asset check + lint + unit tests + smoke test + session check. **Must print `CHECK PASSED` before every PR.** CI runs the same thing. |
+| `tools/check.sh` | Asset check + localisation + lint + one Godot import + unit tests, then the smoke test, session check and quick playtests (side by side on 12+ cores; logs in `.smoke/check/`; `CHECK_SERIAL=1` for one after another). The session check runs its sections in 4 lanes on 8+ cores (`SESSION_LANES=1\|2\|4`). About 6 min on a 16-thread machine. **Must print `CHECK PASSED` before every PR.** CI runs the same thing. |
 
 - **Git LFS** is required for `assets/` (`tools/setup.sh` sets it up). Without it, assets are pointer files and `test_assets.gd` fails with a hint.
 - Godot binary: `source tools/lib.sh; godot_bin` (or set `GODOT=/path/to/godot`).
