@@ -171,6 +171,13 @@ func build() -> void:
 	build_ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 
+## Leaving the tree (Play again, a job-board switch): the map's answers can
+## outlive this level until its next sync, so it isn't "ready" for the next (#550).
+func _exit_tree() -> void:
+	if is_inside_tree() and get_world_3d() != null:
+		NavReady.forget(get_world_3d().navigation_map)
+
+
 ## How long the last build() took, all of it and the navmesh bake (ms): the
 ## Grand Bank's stage 0 measures them (docs/PERFORMANCE.md).
 var build_ms := 0.0

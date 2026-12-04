@@ -435,7 +435,7 @@ static func wake_point(level: Node3D, rest: Vector3) -> Vector3:
 	if level == null or not level.is_inside_tree() or not rest.is_finite():
 		return rest
 	var map := level.get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(map) == 0 or NavigationServer3D.map_get_regions(map).is_empty():
+	if not NavReady.ready(map, rest):  # no navmesh, or still a freed level's (#550)
 		return rest
 	if not NavigationServer3D.map_get_closest_point_owner(map, rest).is_valid():
 		return rest  # regions without a mesh (tests): nothing to snap to

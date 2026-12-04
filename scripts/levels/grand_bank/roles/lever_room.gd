@@ -54,7 +54,7 @@ static func snap(lvl: Level, p: Vector3) -> Vector3:
 	if not lvl.is_inside_tree():
 		return p
 	var map := lvl.get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(map) == 0:
+	if not NavReady.ready(map, p):
 		return p
 	var q := NavigationServer3D.map_get_closest_point(map, p)
 	return q if q.distance_to(p) <= 1.5 else p
