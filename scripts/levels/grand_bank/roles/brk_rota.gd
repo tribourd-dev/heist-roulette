@@ -19,3 +19,8 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.note_id = "locker_no"
 	s.after_text = I18n.t("The spare badge's locker number is in your notebook")
 	GBRoomSpot.tag(s, I18n.t("ROTA"), 0.5, 20)
+
+
+## The scripted route run (--dev-vault-route-run): read the rota.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "brk_rota", "BRK")

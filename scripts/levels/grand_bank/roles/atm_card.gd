@@ -80,3 +80,18 @@ static func build(lvl: GrandBankLevel) -> void:
 	l.visible = false
 	card.add_child(l, true)
 	card.notice = l
+
+
+## The scripted route run (--dev-vault-route-run): thump the ATM three times.
+static func drive(run, _step: Dictionary) -> void:
+	var lvl: GrandBankLevel = run._lvl()
+	var gags: Node = null
+	for p in lvl.get_tree().get_nodes_in_group("interaction_providers"):
+		if p is GBGags and lvl.is_ancestor_of(p):
+			gags = p
+	if gags == null:
+		return
+	run.teleport(lvl._m(GBGags.ATM + Vector3(0.9, 0, 0)))
+	for i in THUMPS:
+		await run._frames(3)
+		gags.request_interact("atm")

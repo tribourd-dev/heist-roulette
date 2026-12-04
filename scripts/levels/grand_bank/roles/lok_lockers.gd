@@ -55,3 +55,17 @@ static func build(lvl: GrandBankLevel) -> void:
 		else:
 			s.after_text = I18n.t("Gym socks")
 		GBRoomSpot.tag(s, str(n), 0.75, 24)
+
+
+## The scripted route run (--dev-vault-route-run): the rota's locker if the crew
+## read it, otherwise one locker after another until the badge turns up.
+static func drive(run, _step: Dictionary) -> void:
+	var lvl: GrandBankLevel = run._lvl()
+	var badge := lvl.choice("badge_locker", GBRoomRoles.CHOICES.badge_locker) + 1
+	if lvl.keyring.has_note("locker_no"):
+		await GBRoomSpot.drive_use(run, "lok_locker_%d" % badge, "LOK")
+		return
+	for n in range(1, COUNT + 1):
+		if lvl.keyring.has_key("badge"):
+			return
+		await GBRoomSpot.drive_use(run, "lok_locker_%d" % n, "LOK")

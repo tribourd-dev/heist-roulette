@@ -16,3 +16,8 @@ static func build(lvl: GrandBankLevel) -> void:
 	hook.key_id = "maintenance_key"
 	hook.keyring = lvl.keyring
 	lvl._add_scripted_obstacle(hook, "plt_key", "PLTKeyHook", HOOK, SIZE, Color(0.85, 0.7, 0.2))
+
+
+## The scripted route run (--dev-vault-route-run): take the key off its hook.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "plt_key", "PLT")
