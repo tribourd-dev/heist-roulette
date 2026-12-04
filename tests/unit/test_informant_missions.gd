@@ -52,6 +52,7 @@ func before_each() -> void:
 	for c in heist.get_civilians():
 		c.process_mode = Node.PROCESS_MODE_DISABLED
 	inf = heist.get_informant()
+	await wait_physics_frames(1)  # the heist's own deal (deferred) first, then each test's
 
 
 func _id() -> int:

@@ -109,7 +109,7 @@ static func tool_for(kind: String, data: Dictionary, held: String) -> String:
 # --- Host: the deal ----------------------------------------------------------------------
 
 func _deal_from_roles() -> void:
-	if not multiplayer.is_server() or heist == null or not heist.is_active():
+	if not is_inside_tree() or not multiplayer.is_server() or heist == null or not heist.is_active():
 		return
 	var roles := get_tree().get_first_node_in_group("roles") if is_inside_tree() else null
 	var sab: int = roles.saboteur_id() if roles != null else -1
@@ -160,7 +160,7 @@ func _pending(id: String) -> bool:
 
 ## Host -> the saboteur only.
 func _tell() -> void:
-	if _saboteur <= 0 or Network.is_bot(_saboteur):
+	if not is_inside_tree() or _saboteur <= 0 or Network.is_bot(_saboteur):
 		return
 	if _saboteur == multiplayer.get_unique_id():
 		_receive(_missions, _done, _tagged)
@@ -179,7 +179,7 @@ func _receive(missions_now: Array, done_now: Array, tagged: bool) -> void:
 # --- Host: the events --------------------------------------------------------------------
 
 func _on_event(kind: String, data: Dictionary) -> void:
-	if not multiplayer.is_server() or _saboteur <= 0 or heist == null or not heist.is_active():
+	if not is_inside_tree() or not multiplayer.is_server() or _saboteur <= 0 or heist == null or not heist.is_active():
 		return
 	var by := int(data.get("by", 0))
 	if _pending("tag_bag") and kind == "bag_secured":
@@ -286,6 +286,8 @@ func _bag(bag_name: String) -> Node3D:
 # --- tag_bag: T on a loose bag ------------------------------------------------------------
 
 func _is_saboteur(peer: int) -> bool:
+	if not is_inside_tree():
+		return false
 	if multiplayer.is_server():
 		return peer == _saboteur and heist.get_player(peer) != null
 	var levers = heist.get_levers() if heist.has_method("get_levers") else null
@@ -293,6 +295,8 @@ func _is_saboteur(peer: int) -> bool:
 
 
 func _wants_tag(peer: int) -> bool:
+	if not is_inside_tree():
+		return false
 	if multiplayer.is_server():
 		return _pending("tag_bag") and not _tagged and _is_saboteur(peer)
 	return "tag_bag" in my_missions and not "tag_bag" in my_done and not my_tagged and _is_saboteur(peer)
@@ -313,7 +317,7 @@ func get_offer(target: String, peer: int) -> Dictionary:
 
 ## Host: `peer` held T on `target`. True if it was the tracker (handled here).
 func use(target: String, peer: int) -> bool:
-	if not multiplayer.is_server():
+	if not is_inside_tree() or not multiplayer.is_server():
 		return false
 	var offer := get_offer(target, peer)
 	if offer.is_empty():
