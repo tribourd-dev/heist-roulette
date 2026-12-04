@@ -60,11 +60,11 @@ static func siren_db(state: int, time_left: float, total: float) -> float:
 
 
 ## Placeholders for loops with no file yet: sound -> [the loop to use, pitch
-## scale]. The ride's rumble (#400) is the van's idle pitched down until
-## loop_van_ride.ogg exists (docs/ASSET_MANIFEST.md).
+## scale]. The ride's rumble (#400) was the van's idle pitched down until
+## loop_van_ride.ogg existed (2026-12-04); kept for a checkout without it.
 const STAND_INS := {"van_ride": ["van_idle", 0.72]}  # i18n-ignore
 ## A target whose room tone isn't made yet borrows another's: the Head Office
-## the small bank's, until amb_room_grand_bank.ogg is made (docs/ASSET_MANIFEST.md).
+## the small bank's (the Head Office had its own from 2026-12-04, amb_room_grand_bank.ogg).
 const ROOM_STAND_INS := {"grand_bank": "bank"}  # i18n-ignore
 
 
