@@ -349,8 +349,8 @@ func test_dusk_and_the_rumble() -> void:
 	var p := Ride.dusk(Lighting.params(0.0, false, 0.0))
 	assert_true(p.fog)
 	assert_lt(p.sun_energy, Lighting.params(0.0, false, 0.0).sun_energy, "dusk is dimmer than day")
-	assert_ne(Loops.file_for("van_ride"), "", "the rumble has a stand-in until its file exists")
-	assert_lt(Loops.pitch_for("van_ride"), 1.0, "the idle, pitched down")
+	assert_eq(Loops.file_for("van_ride"), Loops.SOUND_DIR + "loop_van_ride.ogg", "the rumble has its own loop (#444)")
+	assert_eq(Loops.pitch_for("van_ride"), 1.0, "no longer the idle pitched down")
 	assert_eq(Loops.pitch_for("drill"), 1.0)
 
 

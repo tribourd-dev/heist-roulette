@@ -379,7 +379,7 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 |---|---|---|---|
 | `big_gold_cart` | The bank vault's gold cart (`gold_cart.gd _build_visual`; today a grey deck, four box wheels, six gold bars and a push bar) | 1.2 x 0.8 x 0.8 m | A squat steel trolley piled with gold bars, a push bar at each end; wheels that read as rolling |
 | `sfx_cart_roll` | The cart rolling (today silent) | loop | Heavy casters on marble, a little rattle of bars |
-| `sfx_cart_lurch` | A lurch when the pushers steer apart (`cart_lurched`; today `door_force`) | ≤ 0.8 s | A jolt, gold bars clanking against each other |
+| `sfx_cart_lurch` | A lurch when the pushers steer apart (`cart_lurched`; delivered 2026-12-04, generated) | ≤ 0.8 s | A jolt, gold bars clanking against each other |
 
 ## Loose things are physical (#413-#415; code boxes and no impact sounds today)
 
@@ -435,7 +435,7 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_deposit_bank` | The deposit hall's four banks (`DepositBank`; stage 4 makes each box its own) | 0.6 × 2.0 × 2.4 m | 3 × 10 small doors |
 | `prop_key_hook`, `prop_key`, `prop_staff_badge` | Keys on hooks and desks (`KeyHook`) | 0.3 m | Each key distinct: day gate, the clerk's, the president's, the cabinet's |
 | `prop_janitor_cart` | By the janitor's vent in the loans hall (`JanitorCart`) | 0.6 × 1.0 × 1.0 m | Hides the vent grate |
-| `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Today placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
+| `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Delivered 2026-12-04 (generated): `sfx_vault_wheel_clank` (`wheel_solo`), `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime` (`bank_phase`, everywhere), `sfx_cage_bar_scrape`. Still wanted: `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_timelock_open` (their events carry no place to sound from yet). Before that: placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
 
 ## NPC voice lines (pre-recorded talk, 2026-12-03)
 
@@ -547,7 +547,7 @@ The pregame lobby is the moving van's cargo (`scripts/gameplay/ride.gd`). Everyt
 
 | Wanted | Where it goes | Today | Requirements |
 |---|---|---|---|
-| `loop_van_ride.ogg` | `loops.gd` `van_ride`: flat on the Ambience bus while riding | `loop_van_idle.ogg` pitched to 0.72 (`Loops.STAND_INS`) | A seamless 6–10 s loop of a box van cruising (engine, tyres on asphalt, a faint rattle), −23 LUFS like the other loops, imported with loop on; it replaces the stand-in by existing |
+| `loop_van_ride.ogg` | `loops.gd` `van_ride`: flat on the Ambience bus while riding | `loop_van_idle.ogg` pitched to 0.72 (`Loops.STAND_INS`) | A seamless 6–10 s loop of a box van cruising (engine, tyres on asphalt, a faint rattle), −23 LUFS like the other loops, imported with loop on; it replaces the stand-in by existing **Delivered 2026-12-04** (generated). |
 | `sfx_van_brake.ogg` | The `van_braking` event (`Sfx.EVENTS`) | **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** | A brake squeal into a stop with a jingle of loose tools, 1.5–2 s, flat |
 | `sfx_van_doors_open.ogg` | The `van_arrived` event | **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** | The van's rear roller door going up, 0.8–1.2 s |
 | A street kit for the ride | The scrolling strip (`Ride._build_segment`) | Coloured boxes | Modular facades 8–16 m wide (shop fronts with awnings, lit windows as an emissive atlas), a lamp post, a street tree, 2–3 parked cars; ≤ 800 tris a piece; one atlas so a 96 m segment stays at most two draw calls |
@@ -628,7 +628,7 @@ Built in code (`gb_dressing.gd`, `gb_furniture.gd`), no asset files: GBFurniture
 | `prop_work_light`, `prop_power_tools` | a yellow pole and a glowing box | the renovated wing (the night shift) | tripod work lights, tool boxes, a cement mixer |
 | `fx_pest_haze`, `prop_pest_tent_sign` | translucent green sheets; "PEST CONTROL — KEEP OUT" labels | the east wing's ground floor (pest control) | a fog volume and tent tape |
 | `prop_reno_board`, `prop_tarp`, `prop_stud_wall`, `prop_rubble` | plywood box, blue tarp boxes, a pale wall panel with a sign, brick-coloured boxes | the renovation hole, the control room's skylight, the deposit hall's south wall, the spur's mouth | plywood sheet, tarp with ropes, plasterboard on studs, a collapsed tunnel |
-| `amb_room_grand_bank.ogg` | the small bank's room tone (`Loops.ROOM_STAND_INS`) | the Head Office | a bigger, echoing marble-hall tone |
+| `amb_room_grand_bank.ogg` | the small bank's room tone (`Loops.ROOM_STAND_INS`) | the Head Office | a bigger, echoing marble-hall tone **Delivered 2026-12-04** (generated). |
 
 ## Grand Bank polish pass (gb-polish, 2026-12-02; code-built placeholders today)
 
@@ -685,7 +685,7 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The stores' pegboard: tool outlines, one hook, a "SIGN TOOLS OUT" header and a "BORROWED - DEREK" luggage tag (#507) | `roles/str_cutters.gd` | Freestanding pegboard on legs, 1.2 m wide; a painted bolt-cutter outline under the hook, so an empty hook reads as "missing" |
 | Builders' dust sheet under the kit (#505) | `roles/ren_kit.gd` | A paint-spattered dust sheet, 2.2 x 1.3 m, flat on the floor |
 | Pigeon Court's skip in the lane, full of old curtains (#496) | `roles/pgc_skip.gd` (a yellow open box of five slabs, 2 x 1 x 1.2 m inside) | A builder's skip, yellow, with a hire company's made-up name stencilled on (no real firm); old curtains and a lampshade inside; a soft "flump" when a bag lands in it (~2 m audible at most) |
-| The pallet jack and its clatter (#506) | `roles/pls_jack.gd` (two forks, a pump box, a handle; `sfx_jack_clatter`: today the clatter plays the placeholder door-force sound) | A hand pallet jack, warehouse yellow, forks 1.1 m, a tiller handle with a lever; held like a long tool (the forks behind). A rattly steel clatter every 2 s while it rolls, readable at 6 m, loud enough that a player hears why a guard turned |
+| The pallet jack and its clatter (#506) | `roles/pls_jack.gd` (two forks, a pump box, a handle; `sfx_jack_clatter`: delivered 2026-12-04, generated) | A hand pallet jack, warehouse yellow, forks 1.1 m, a tiller handle with a lever; held like a long tool (the forks behind). A rattly steel clatter every 2 s while it rolls, readable at 6 m, loud enough that a player hears why a guard turned |
 ## Grand Bank vault routes: KEY and CODE rooms (#471-#484; code-built placeholder boxes and labels today)
 
 | Asset | Where | Acceptance criteria |
@@ -698,6 +698,14 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Staff rota sheet | `roles/brk_rota.gd` (`brk_rota`, pinned on the noticeboard) | A printed shift rota, 0.45 x 0.6 m, readable as a table from 2 m |
 | ATM "OUT OF ORDER" sign and the engineer's card | `roles/atm_card.gd` (a label today) | A taped paper sign on the ATM screen; a card ejected from the card slot (small mesh + a chunky dispense sound) |
 | Plant room key hook | `roles/plt_key.gd` (`plt_key`) | A key on a labelled hook board, 0.3 x 0.35 m |
+| Loan application forms | `roles/loa_loan.gd` (`loa_loan`, on the first loan desk) | A stack of forms and a rubber "APPROVED" stamp, 0.4 x 0.32 m; a stamp thunk when approved |
+| Registered parcel and the counting room's pigeonhole | `roles/mai_parcel.gd` (`mai_parcel`, `cnt_pigeonhole`) | A brown-paper parcel with a red REGISTERED label and a visible delivery time; a wall pigeonhole unit, 0.6 m wide |
+| The boardroom's ceremonial box | `roles/brd_box.gd` (`brd_box`) | A velvet-lined presentation box with a big ribbon, 0.45 x 0.3 m; a music-box chime when opened (~6 m) |
+| The president's diary | `roles/scy_diary.gd` (`scy_diary`, on the filing cabinet) | A navy leather appointment diary, open, 0.32 x 0.26 m |
+| The company seal | `roles/cmp_seal.gd` (`cmp_seal`, on the exec desk) | A brass embossing seal press, 0.22 m; a heavy stamp thunk |
+| The guards' key cabinet | `roles/gbr_cabinet.gd` (`gbr_cabinet`) | A wall key cabinet with labelled hooks, one marked OVERRIDE, 0.5 x 0.6 m; a key-turn click for the override key in the booth |
+| Mr Fennimore (VIP, dozing) and his bowler hat | `gb_population.gd` (`MrFennimore`, a customer body today, standing), `roles/pvt_fennimore.gd` (`pvt_hat`) | A portly gent asleep in a lounge armchair (seated idle + snore loop, a wake-up snort); a black bowler hat that reads at 10 m |
+| The pavilion's lookout spot | `roles/pav_lookout.gd` (a "LOOKOUT" label today) | A pair of opera glasses on the window sill, or a floor mark at the window |
 ## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
 
 | Asset | Where | Acceptance criteria |

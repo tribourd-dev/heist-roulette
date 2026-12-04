@@ -14,10 +14,13 @@ var events: Array = []
 var noises: Array = []
 
 
-## Build the Grand Bank on `layout_seed` (freeing the last one) and start a heist.
-func make(layout_seed := 0) -> void:
+## Build the Grand Bank on `layout_seed` (freeing the last one) and start a
+## heist; `night`: force that bank night ("" = none forced).
+func make(layout_seed := 0, night := "") -> void:
 	if heist != null:
 		await unmake()
+	var was: String = Network.dev_night
+	Network.dev_night = night
 	heist = HeistScript.new()
 	heist.layout_seed = layout_seed
 	add_child(heist)
@@ -33,6 +36,7 @@ func make(layout_seed := 0) -> void:
 	heist.noise_made.connect(func(at: Vector3, r: float, _w: bool) -> void: noises.append([at, r]))
 	await wait_physics_frames(2)
 	fresh()
+	Network.dev_night = was
 
 
 func unmake() -> void:

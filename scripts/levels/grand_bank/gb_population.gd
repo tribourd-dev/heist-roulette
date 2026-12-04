@@ -123,7 +123,10 @@ const CUSTOMERS := [
 	{"name": "Customer2", "at": Vector3(5, 0, -5), "wander": [Vector3(7, 0, -17), Vector3(3, 0, -9)]},
 	{"name": "Customer3", "at": Vector3(-3, 0, -3), "wander": [Vector3(3, 0, -3), Vector3(0, 0, -14)]},
 	{"name": "Customer4", "at": Vector3(8, 0, -10), "wander": [Vector3(4, 0, -14), Vector3(10, 0, -3)]},
-	{"name": "Customer5", "at": Vector3(-14, 0, -8), "wander": [Vector3(-14, 0, -2), Vector3(-14, 0, -10)]},
+	# Mr Fennimore, a VIP dozing in the private banking lounge (vault routes #481:
+	# roles/pvt_fennimore.gd keeps him asleep and offers his bowler hat). He was
+	# Customer5, the ATM lobby's wanderer, so the budget stays the same.
+	{"name": "MrFennimore", "at": Vector3(22, ONE, -3.5), "wander": [Vector3(24, ONE, -2), Vector3(18, ONE, -6)]},  # i18n-ignore (a node name)
 	{"name": "Customer6", "at": Vector3(18, B1, -6), "wander": [Vector3(18, B1, -16), Vector3(15, B1, -4)], "hard_out": true},
 ]
 ## Cameras: [name, position, what it looks at] (unmirrored), 15: the spec's

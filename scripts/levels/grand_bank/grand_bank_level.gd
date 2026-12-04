@@ -105,12 +105,16 @@ func display_name() -> String:
 
 func brief() -> Array[String]:
 	var out: Array[String] = BRIEF.duplicate()
-	if vault_door != null and LOCK_TEXT.has(vault_door.lock):
-		out.append(I18n.pack(LOCK_TEXT[vault_door.lock]))
-	if clock != null and clock.schedule < TIMELOCK_TEXT.size():
-		out.append(I18n.pack(TIMELOCK_TEXT[clock.schedule]))
-	if not variants.is_empty():
-		out.append(GBVariants.brief_line(variants))
+	# Built, from the door, clock and variants; on the ride's van-only level
+	# (#555), the same choices from the seed.
+	var lock: String = vault_door.lock if vault_door != null else GBLayers.LOCKS[choice("vault_lock", GBLayers.LOCKS.size())]
+	if LOCK_TEXT.has(lock):
+		out.append(I18n.pack(LOCK_TEXT[lock]))
+	var schedule: int = clock.schedule if clock != null else choice("timelock", BankClock.SCHEDULES.size())
+	if schedule < TIMELOCK_TEXT.size():
+		out.append(I18n.pack(TIMELOCK_TEXT[schedule]))
+	var v: Dictionary = variants if not variants.is_empty() else GBVariants.pick(self)
+	out.append(GBVariants.brief_line(v))
 	return out
 
 
@@ -222,6 +226,10 @@ func banner_lines(peer: int) -> PackedStringArray:
 	var watch := get_node_or_null("ManualWatch")
 	if watch != null:
 		out.append_array(watch.banner_lines())  # a guard found Heisting for Dummies (#470)
+	# Room scripts with lines of their own (vault routes, #484: the pavilion's lookout).
+	for n in get_tree().get_nodes_in_group("gb_banner_lines") if is_inside_tree() else []:
+		if is_ancestor_of(n):
+			out.append_array(n.banner_lines(peer))
 	return out
 
 

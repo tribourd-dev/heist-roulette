@@ -859,6 +859,10 @@ msgstr ""
 msgid "A camera got %s's face on tape."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/brd_box.gd
+msgid "A ceremonial ribbon. Very ceremonial."
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "A civilian alerted security!"
 msgstr ""
@@ -1159,6 +1163,10 @@ msgstr ""
 msgid "Alright, alright. Happy now?"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gbr_cabinet.gd
+msgid "An empty hook marked OVERRIDE"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "An inspection? Nobody told me! Is my hair okay?"
 msgstr ""
@@ -1173,6 +1181,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Any lower and I'd be in the basement."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/loa_loan.gd
+msgid "Approved! Show the slip at the deposit grille"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -1470,6 +1482,10 @@ msgstr ""
 msgid "Book a box viewing at the appointment desk"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pvt_fennimore.gd
+msgid "Borrow Mr Fennimore's bowler hat (don't wake him)"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Borrow the builders' drill upstairs"
 msgstr ""
@@ -1631,6 +1647,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "CAUGHT — hold E to free"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/brd_box.gd
+msgid "CEREMONIAL"
 msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_founders_day.gd
@@ -2230,10 +2250,6 @@ msgid "Customer4"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
-msgid "Customer5"
-msgstr ""
-
-#: scripts/levels/grand_bank/gb_population.gd
 msgid "Customer6"
 msgstr ""
 
@@ -2284,6 +2300,7 @@ msgid "DESERT CHEMICAL SUPPLY"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/csh_diary.gd
+#: scripts/levels/grand_bank/roles/scy_diary.gd
 msgid "DIARY"
 msgstr ""
 
@@ -2685,6 +2702,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "Eject the tape — press {interact} when the needle is in the gold"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/brd_box.gd
+msgid "Empty but for the ribbon"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -3359,6 +3380,10 @@ msgstr ""
 #: scripts/gameplay/gold_cart.gd
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Grab the other side"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/mai_parcel.gd
+msgid "Grab the registered parcel"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -4300,6 +4325,11 @@ msgstr ""
 msgid "Inside. I've aged inside."
 msgstr ""
 
+#: scripts/ui/prep_board.gd
+#, c-format
+msgid "Inspection at %s"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Interface size"
 msgstr ""
@@ -4524,6 +4554,10 @@ msgstr ""
 msgid "Just take what you want!"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gbr_cabinet.gd
+msgid "KEYS"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Keep a pay phone working: you'll need it. Repair a cut line when nobody's looking."
 msgstr ""
@@ -4596,8 +4630,16 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/loa_loan.gd
+msgid "LOANS"
+msgstr ""
+
 #: scripts/ui/locker.gd
 msgid "LOCKER"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/pav_lookout.gd
+msgid "LOOKOUT"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/sec_lost_property.gd
@@ -4824,6 +4866,16 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "Lookout"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/pav_lookout.gd
+#, c-format
+msgid "Lookout: police in %d s!"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/pav_lookout.gd
+#, c-format
+msgid "Lookout: the armoured car is coming, the bay door opens in %d s"
 msgstr ""
 
 #: scripts/gameplay/pings.gd
@@ -5159,8 +5211,16 @@ msgstr ""
 msgid "Move the tracker here (only you see this)"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pvt_fennimore.gd
+msgid "Mr Fennimore is awake. Keep your hands to yourself."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_keyring.gd
 msgid "Mr Fennimore's bowler hat"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_population.gd
+msgid "MrFennimore"
 msgstr ""
 
 #: scripts/gameplay/award_rewards.gd
@@ -5481,6 +5541,10 @@ msgstr ""
 msgid "Not with that attitude."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gal_rope.gd
+msgid "Not with the cart: let go of it first"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
 msgstr ""
@@ -5720,6 +5784,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Open the boardroom's box for the cabinet key"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/brd_box.gd
+msgid "Open the ceremonial box"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/pmp_valve.gd
@@ -6264,6 +6332,11 @@ msgstr ""
 msgid "Pulled over three blocks from the bank: the informant wins."
 msgstr ""
 
+#: scripts/gameplay/target_load.gd
+#, c-format
+msgid "Pulling up at %s"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Pulling up at the job…"
 msgstr ""
@@ -6329,6 +6402,11 @@ msgstr ""
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "RANK UP → %d!"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/mai_parcel.gd
+#, c-format
+msgid "REGISTERED POST %s"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
@@ -6408,6 +6486,10 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Read the dispatch board."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/scy_diary.gd
+msgid "Read the president's diary"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -6583,8 +6665,16 @@ msgstr ""
 msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
 msgstr ""
 
+#: scripts/gameplay/heist.gd
+msgid "SCORE LINE: the job, or a share of the loot, sized up when you get there."
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/cmp_seal.gd
+msgid "SEAL"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -6982,6 +7072,10 @@ msgstr ""
 msgid "Skylight"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gal_rope.gd
+msgid "Slide down the rope to the hall"
+msgstr ""
+
 #: scripts/gameplay/informant.gd
 msgid "Slip a tracker in (only you see this)"
 msgstr ""
@@ -7173,6 +7267,18 @@ msgstr ""
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Staff lockers"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/cmp_seal.gd
+msgid "Stamp an inspection order with the company seal"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/cmp_seal.gd
+msgid "Stamp what? You need the president's diary note"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/cmp_seal.gd
+msgid "Stamped: the inspection order is on your keyring"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -7602,6 +7708,10 @@ msgstr ""
 msgid "Take the long way round the sculpture hall's lasers: a slow crew gives the sting time."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gbr_cabinet.gd
+msgid "Take the override key from the key cabinet"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
 msgstr ""
@@ -7637,6 +7747,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Talk"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/loa_loan.gd
+msgid "Talk the loan officer into approving a loan (keep your mask off)"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -8212,6 +8326,10 @@ msgstr ""
 msgid "The driver hit the panic button!"
 msgstr ""
 
+#: scripts/gameplay/target_load.gd
+msgid "The driver is parking. Badly."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "The driver panicked and flooded the engine! The van can leave in %d s"
@@ -8365,6 +8483,11 @@ msgstr ""
 #: scripts/gameplay/job.gd
 #, c-format
 msgid "The job: %s %s"
+msgstr ""
+
+#: scripts/levels/grand_bank/man_trap_override.gd
+#, c-format
+msgid "The key resets in %d s"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -9046,6 +9169,10 @@ msgstr ""
 msgid "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gal_rope.gd
+msgid "Tie the rope off on the rail"
+msgstr ""
+
 #: scripts/gameplay/hostages.gd
 msgid "Tie them up"
 msgstr ""
@@ -9232,6 +9359,11 @@ msgstr ""
 
 #: scripts/levels/grand_bank/vault_keyhole.gd
 msgid "Turn the key"
+msgstr ""
+
+#: scripts/levels/grand_bank/man_trap_override.gd
+#, c-format
+msgid "Turn the override key: both doors open for %d s"
 msgstr ""
 
 #: scripts/levels/grand_bank/tube_network.gd
@@ -9474,6 +9606,11 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Vase"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/scy_diary.gd
+#, c-format
+msgid "Vault inspection at %s: it's in your notebook"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd

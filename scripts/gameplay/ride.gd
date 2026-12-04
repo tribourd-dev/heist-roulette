@@ -121,6 +121,10 @@ var _sign: Node3D
 var _parcel: Node3D
 var _pigeon: Node3D
 var _fade: ColorRect
+var _loading: TargetLoad
+## Host: the peers aboard when the driver braked. Only their builds hold the
+## arrival; a joiner at the black never got the brake and catches up in CASING.
+var _brake_crew := PackedInt32Array()
 var _tail_sign: Label3D
 var _hold_text: Label3D
 var _shown := true
@@ -313,6 +317,10 @@ func _ready() -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.visible = false
 	layer.add_child(_fade)
+	_loading = TargetLoad.new()  # the target is built at the black, under its card (#555)
+	_loading.name = "TargetLoad"
+	_loading.ride = self
+	add_child(_loading)
 	_apply_mode(false)
 	_retext()
 
@@ -585,6 +593,17 @@ func braking() -> bool:
 	return _brake_t >= 0.0
 
 
+## The target should be built on this peer (TargetLoad.wants_full): the brake
+## has reached the black and the loading card has been drawn, or we've arrived.
+func target_due() -> bool:
+	return _arrived or (_brake_t >= BRAKE_TIME + FADE_OUT and _loading != null and _loading.drawn())
+
+
+## The loading card is up (at the black, waiting for the build and the crew).
+func loading() -> bool:
+	return _loading != null and _loading.showing()
+
+
 ## The arrival's reveal shot is up (game.gd holds the HUD and the role card).
 func revealing() -> bool:
 	return _reveal_t >= 0.0
@@ -607,6 +626,7 @@ func depart() -> void:
 	if not multiplayer.is_server() or braking() or not riding():
 		return
 	print("[ride] the driver brakes: next stop %s" % heist.level_id)
+	_brake_crew = PackedInt32Array(multiplayer.get_peers())  # the arrival waits for these builds (#555)
 	heist.heist_event.emit("van_braking", {})
 	if _online():
 		_brake.rpc()
@@ -625,6 +645,7 @@ func _brake() -> void:
 ## host calls it on arrival). Anyone already aboard keeps their spot.
 @rpc("authority", "call_local", "reliable")
 func _arrive_crew() -> void:
+	_host_arrived = true  # a client waits at the black for this (#555)
 	var my_id := multiplayer.get_unique_id()
 	var me = heist.get_player(my_id)
 	if me == null:
@@ -673,6 +694,8 @@ func reset() -> void:
 	_arrived = false
 	_arrived_for = 0.0
 	_host_arrived = false
+	if _loading != null:
+		_loading.hide_card()
 	if _reveal_t >= 0.0:
 		_reveal_t = -1.0
 		var eyes := _my_camera() if heist != null else null
@@ -699,13 +722,19 @@ func tick(delta: float) -> void:
 	if _arrived_for > ARRIVAL_LATCH and _brake_t < 0.0:
 		_arrived = false
 	if _brake_t >= 0.0:
-		_brake_t += delta
-		if _brake_t >= BRAKE_TIME + FADE_OUT and not _arrived:
-			_arrived = true
-			_start_reveal()  # first: the host deals the roles on arrival, and the card waits for it
-			if multiplayer.is_server() and not _host_arrived:
-				_arrive_now()
-			get_tree().call_group("captions", "add_line", I18n.t("Driver: We're here. Act natural."))
+		var black := BRAKE_TIME + FADE_OUT
+		# Held at the black until the target is built and the host arrives (#555).
+		_brake_t = _brake_t + delta if _arrived or _brake_t < black else black
+		if _brake_t >= black and not _arrived:
+			_loading.show_for(heist.level.display_name() if heist.level != null else "")
+			_loading.step(delta)
+			if _ready_to_arrive():
+				_arrived = true
+				_loading.hide_card()
+				_start_reveal()  # first: the host deals the roles on arrival, and the card waits for it
+				if multiplayer.is_server() and not _host_arrived:
+					_arrive_now()
+				get_tree().call_group("captions", "add_line", I18n.t("Driver: We're here. Act natural."))
 		if _brake_t >= BRAKE_TIME + FADE_OUT + FADE_IN:
 			_brake_t = -1.0
 	_step_reveal(delta)
@@ -739,6 +768,22 @@ func tick(delta: float) -> void:
 		if head != null:  # toward the cab (+Z) in the head's own space
 			offset += head.global_basis.inverse() * Vector3(0, 0, LURCH_M * lean)
 	_set_feel(offset, s.pitch + deg_to_rad(LURCH_PITCH_DEG) * lean, s.roll)
+
+
+## At the black (#555): our target built (heist._process builds it once the card
+## is drawn); the host also waits for the crew's builds (TargetLoad.LOAD_WAIT),
+## and a client for the host's arrival.
+func _ready_to_arrive() -> bool:
+	var lvl = heist.level
+	var built: bool = lvl != null and is_instance_valid(lvl) and lvl.full
+	if multiplayer.is_server():
+		var loading: int = heist.crew_loading(_brake_crew) if not _brake_crew.is_empty() else 0
+		if TargetLoad.may_arrive(built, loading, _loading.waited()):
+			if built and loading > 0:
+				print("[ride] arriving without %d still building (%.0f s)" % [loading, _loading.waited()])
+			return true
+		return false
+	return built and (_host_arrived or not heist.is_staging())
 
 
 ## The player's own camera, or null (a spectator, a test's stand-in).
