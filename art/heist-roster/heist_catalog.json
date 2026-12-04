@@ -1,0 +1,1314 @@
+{
+  "version": 1,
+  "shared_model": "char_heist_roster.glb",
+  "slots": {
+    "torso": "Body",
+    "head": "Head",
+    "eye": "Eye whites",
+    "pupil": "Pupils",
+    "lid_up": "Upper lids",
+    "lid_low": "Lower lids",
+    "brow": "Brows",
+    "nose": "Noses",
+    "mouth": "Mouths",
+    "teeth": "Teeth",
+    "mitt": "Gloves",
+    "shoe": "Shoes",
+    "belt": "Belt straps",
+    "buckle": "Buckles",
+    "headwear": "Headwear",
+    "hair": "Hair",
+    "acc": "Accessories",
+    "prop": "Props",
+    "mask": "Heist masks",
+    "mask_brows": "Mask brows",
+    "mask_nose": "Mask nose",
+    "mask_mouth": "Mask mouth"
+  },
+  "exclusive_accessory_groups": {
+    "eyewear": [
+      "aviators",
+      "glasses"
+    ],
+    "chest_pin": [
+      "star_pin",
+      "badge"
+    ]
+  },
+  "face_accessories": [
+    "glasses",
+    "aviators",
+    "moustache"
+  ],
+  "sampled_collision_pairs": [
+    [
+      "acc__glasses",
+      "headwear__parcel_cap"
+    ],
+    [
+      "acc__aviators",
+      "headwear__parcel_cap"
+    ],
+    [
+      "brow__arched_l",
+      "hair__side_sweep"
+    ],
+    [
+      "brow__arched_r",
+      "hair__side_sweep"
+    ],
+    [
+      "acc__satchel",
+      "mitt__oversized_r"
+    ],
+    [
+      "headwear__parcel_cap",
+      "lid_up_l"
+    ],
+    [
+      "headwear__parcel_cap",
+      "lid_up_r"
+    ],
+    [
+      "eye_l",
+      "headwear__parcel_cap"
+    ],
+    [
+      "eye_r",
+      "headwear__parcel_cap"
+    ],
+    [
+      "headwear__beanie",
+      "lid_up_l"
+    ],
+    [
+      "headwear__beanie",
+      "lid_up_r"
+    ],
+    [
+      "eye_l",
+      "headwear__beanie"
+    ],
+    [
+      "eye_r",
+      "headwear__beanie"
+    ],
+    [
+      "eye_l",
+      "headwear__watch_cap"
+    ],
+    [
+      "eye_r",
+      "headwear__watch_cap"
+    ],
+    [
+      "headwear__watch_cap",
+      "lid_up_l"
+    ],
+    [
+      "headwear__watch_cap",
+      "lid_up_r"
+    ],
+    [
+      "eye_l",
+      "headwear__hard_hat"
+    ],
+    [
+      "eye_r",
+      "headwear__hard_hat"
+    ],
+    [
+      "headwear__hard_hat",
+      "lid_up_l"
+    ],
+    [
+      "headwear__hard_hat",
+      "lid_up_r"
+    ],
+    [
+      "headwear__parcel_cap",
+      "pupil_l"
+    ],
+    [
+      "headwear__parcel_cap",
+      "pupil_r"
+    ]
+  ],
+  "parts": [
+    {
+      "id": "torso__round_bean",
+      "label": "Round Bean",
+      "slot": "torso",
+      "choice": "round_bean",
+      "side": null,
+      "joint": "torso",
+      "model_node": "m_torso__round_bean"
+    },
+    {
+      "id": "torso__tall_bean",
+      "label": "Tall Bean",
+      "slot": "torso",
+      "choice": "tall_bean",
+      "side": null,
+      "joint": "torso",
+      "model_node": "m_torso__tall_bean"
+    },
+    {
+      "id": "torso__squat_barrel",
+      "label": "Squat Barrel",
+      "slot": "torso",
+      "choice": "squat_barrel",
+      "side": null,
+      "joint": "torso",
+      "model_node": "m_torso__squat_barrel"
+    },
+    {
+      "id": "head__round",
+      "label": "Round",
+      "slot": "head",
+      "choice": "round",
+      "side": null,
+      "joint": "head_shape_id",
+      "model_node": "m_head__round"
+    },
+    {
+      "id": "head__egg",
+      "label": "Egg",
+      "slot": "head",
+      "choice": "egg",
+      "side": null,
+      "joint": "head_shape_id",
+      "model_node": "m_head__egg"
+    },
+    {
+      "id": "head__wide",
+      "label": "Wide",
+      "slot": "head",
+      "choice": "wide",
+      "side": null,
+      "joint": "head_shape_id",
+      "model_node": "m_head__wide"
+    },
+    {
+      "id": "eye_l",
+      "label": "Eye (L)",
+      "slot": "eye",
+      "choice": "eye",
+      "side": "l",
+      "joint": "eye_l",
+      "model_node": "m_eye_l"
+    },
+    {
+      "id": "pupil_l",
+      "label": "Pupil (L)",
+      "slot": "pupil",
+      "choice": "pupil",
+      "side": "l",
+      "joint": "pupil_l_id",
+      "model_node": "m_pupil_l"
+    },
+    {
+      "id": "lid_up_l",
+      "label": "Lid Up (L)",
+      "slot": "lid_up",
+      "choice": "lid_up",
+      "side": "l",
+      "joint": "lid_up_l",
+      "model_node": "m_lid_up_l"
+    },
+    {
+      "id": "lid_low_l",
+      "label": "Lid Low (L)",
+      "slot": "lid_low",
+      "choice": "lid_low",
+      "side": "l",
+      "joint": "lid_low_l",
+      "model_node": "m_lid_low_l"
+    },
+    {
+      "id": "brow__straight_l",
+      "label": "Straight (L)",
+      "slot": "brow",
+      "choice": "straight",
+      "side": "l",
+      "joint": "brow_l",
+      "model_node": "m_brow__straight_l"
+    },
+    {
+      "id": "brow__arched_l",
+      "label": "Arched (L)",
+      "slot": "brow",
+      "choice": "arched",
+      "side": "l",
+      "joint": "brow_l",
+      "model_node": "m_brow__arched_l"
+    },
+    {
+      "id": "mitt__round_l",
+      "label": "Round (L)",
+      "slot": "mitt",
+      "choice": "round",
+      "side": "l",
+      "joint": "mitt_l_fit_id",
+      "model_node": "m_mitt__round_l"
+    },
+    {
+      "id": "mitt__work_glove_l",
+      "label": "Work Glove (L)",
+      "slot": "mitt",
+      "choice": "work_glove",
+      "side": "l",
+      "joint": "mitt_l_fit_id",
+      "model_node": "m_mitt__work_glove_l"
+    },
+    {
+      "id": "mitt__oversized_l",
+      "label": "Oversized (L)",
+      "slot": "mitt",
+      "choice": "oversized",
+      "side": "l",
+      "joint": "mitt_l_fit_id",
+      "model_node": "m_mitt__oversized_l"
+    },
+    {
+      "id": "shoe__stubby_boot_l",
+      "label": "Stubby Boot (L)",
+      "slot": "shoe",
+      "choice": "stubby_boot",
+      "side": "l",
+      "joint": "foot_l",
+      "model_node": "m_shoe__stubby_boot_l"
+    },
+    {
+      "id": "shoe__long_shoe_l",
+      "label": "Long Shoe (L)",
+      "slot": "shoe",
+      "choice": "long_shoe",
+      "side": "l",
+      "joint": "foot_l",
+      "model_node": "m_shoe__long_shoe_l"
+    },
+    {
+      "id": "shoe__chunky_loafer_l",
+      "label": "Chunky Loafer (L)",
+      "slot": "shoe",
+      "choice": "chunky_loafer",
+      "side": "l",
+      "joint": "foot_l",
+      "model_node": "m_shoe__chunky_loafer_l"
+    },
+    {
+      "id": "eye_r",
+      "label": "Eye (R)",
+      "slot": "eye",
+      "choice": "eye",
+      "side": "r",
+      "joint": "eye_r",
+      "model_node": "m_eye_r"
+    },
+    {
+      "id": "pupil_r",
+      "label": "Pupil (R)",
+      "slot": "pupil",
+      "choice": "pupil",
+      "side": "r",
+      "joint": "pupil_r_id",
+      "model_node": "m_pupil_r"
+    },
+    {
+      "id": "lid_up_r",
+      "label": "Lid Up (R)",
+      "slot": "lid_up",
+      "choice": "lid_up",
+      "side": "r",
+      "joint": "lid_up_r",
+      "model_node": "m_lid_up_r"
+    },
+    {
+      "id": "lid_low_r",
+      "label": "Lid Low (R)",
+      "slot": "lid_low",
+      "choice": "lid_low",
+      "side": "r",
+      "joint": "lid_low_r",
+      "model_node": "m_lid_low_r"
+    },
+    {
+      "id": "brow__straight_r",
+      "label": "Straight (R)",
+      "slot": "brow",
+      "choice": "straight",
+      "side": "r",
+      "joint": "brow_r",
+      "model_node": "m_brow__straight_r"
+    },
+    {
+      "id": "brow__arched_r",
+      "label": "Arched (R)",
+      "slot": "brow",
+      "choice": "arched",
+      "side": "r",
+      "joint": "brow_r",
+      "model_node": "m_brow__arched_r"
+    },
+    {
+      "id": "mitt__round_r",
+      "label": "Round (R)",
+      "slot": "mitt",
+      "choice": "round",
+      "side": "r",
+      "joint": "mitt_r_fit_id",
+      "model_node": "m_mitt__round_r"
+    },
+    {
+      "id": "mitt__work_glove_r",
+      "label": "Work Glove (R)",
+      "slot": "mitt",
+      "choice": "work_glove",
+      "side": "r",
+      "joint": "mitt_r_fit_id",
+      "model_node": "m_mitt__work_glove_r"
+    },
+    {
+      "id": "mitt__oversized_r",
+      "label": "Oversized (R)",
+      "slot": "mitt",
+      "choice": "oversized",
+      "side": "r",
+      "joint": "mitt_r_fit_id",
+      "model_node": "m_mitt__oversized_r"
+    },
+    {
+      "id": "shoe__stubby_boot_r",
+      "label": "Stubby Boot (R)",
+      "slot": "shoe",
+      "choice": "stubby_boot",
+      "side": "r",
+      "joint": "foot_r",
+      "model_node": "m_shoe__stubby_boot_r"
+    },
+    {
+      "id": "shoe__long_shoe_r",
+      "label": "Long Shoe (R)",
+      "slot": "shoe",
+      "choice": "long_shoe",
+      "side": "r",
+      "joint": "foot_r",
+      "model_node": "m_shoe__long_shoe_r"
+    },
+    {
+      "id": "shoe__chunky_loafer_r",
+      "label": "Chunky Loafer (R)",
+      "slot": "shoe",
+      "choice": "chunky_loafer",
+      "side": "r",
+      "joint": "foot_r",
+      "model_node": "m_shoe__chunky_loafer_r"
+    },
+    {
+      "id": "nose__button",
+      "label": "Button",
+      "slot": "nose",
+      "choice": "button",
+      "side": null,
+      "joint": "nose_id",
+      "model_node": "m_nose__button"
+    },
+    {
+      "id": "nose__wedge",
+      "label": "Wedge",
+      "slot": "nose",
+      "choice": "wedge",
+      "side": null,
+      "joint": "nose_id",
+      "model_node": "m_nose__wedge"
+    },
+    {
+      "id": "nose__long",
+      "label": "Long",
+      "slot": "nose",
+      "choice": "long",
+      "side": null,
+      "joint": "nose_id",
+      "model_node": "m_nose__long"
+    },
+    {
+      "id": "mouth__line",
+      "label": "Line",
+      "slot": "mouth",
+      "choice": "line",
+      "side": null,
+      "joint": "mouth",
+      "model_node": "m_mouth",
+      "identity_morphs": {
+        "id_mouth_oval": 0.0,
+        "id_mouth_pout": 0.0
+      }
+    },
+    {
+      "id": "mouth__oval",
+      "label": "Oval",
+      "slot": "mouth",
+      "choice": "oval",
+      "side": null,
+      "joint": "mouth",
+      "model_node": "m_mouth",
+      "identity_morphs": {
+        "id_mouth_oval": 1.0,
+        "id_mouth_pout": 0.0
+      }
+    },
+    {
+      "id": "mouth__pout",
+      "label": "Pout",
+      "slot": "mouth",
+      "choice": "pout",
+      "side": null,
+      "joint": "mouth",
+      "model_node": "m_mouth",
+      "identity_morphs": {
+        "id_mouth_oval": 0.0,
+        "id_mouth_pout": 1.0
+      }
+    },
+    {
+      "id": "teeth__one",
+      "label": "One",
+      "slot": "teeth",
+      "choice": "one",
+      "side": null,
+      "joint": "teeth",
+      "model_node": "m_teeth__one"
+    },
+    {
+      "id": "teeth__two",
+      "label": "Two",
+      "slot": "teeth",
+      "choice": "two",
+      "side": null,
+      "joint": "teeth",
+      "model_node": "m_teeth__two"
+    },
+    {
+      "id": "teeth__buck",
+      "label": "Buck",
+      "slot": "teeth",
+      "choice": "buck",
+      "side": null,
+      "joint": "teeth",
+      "model_node": "m_teeth__buck"
+    },
+    {
+      "id": "belt__plain",
+      "label": "Plain",
+      "slot": "belt",
+      "choice": "plain",
+      "side": null,
+      "joint": "belt_id",
+      "model_node": "m_belt__plain"
+    },
+    {
+      "id": "belt__wide",
+      "label": "Wide",
+      "slot": "belt",
+      "choice": "wide",
+      "side": null,
+      "joint": "belt_id",
+      "model_node": "m_belt__wide"
+    },
+    {
+      "id": "belt__double",
+      "label": "Double",
+      "slot": "belt",
+      "choice": "double",
+      "side": null,
+      "joint": "belt_id",
+      "model_node": "m_belt__double"
+    },
+    {
+      "id": "buckle__square",
+      "label": "Square",
+      "slot": "buckle",
+      "choice": "square",
+      "side": null,
+      "joint": "socket_buckle",
+      "model_node": "m_buckle__square"
+    },
+    {
+      "id": "buckle__round",
+      "label": "Round",
+      "slot": "buckle",
+      "choice": "round",
+      "side": null,
+      "joint": "socket_buckle",
+      "model_node": "m_buckle__round"
+    },
+    {
+      "id": "buckle__plate",
+      "label": "Plate",
+      "slot": "buckle",
+      "choice": "plate",
+      "side": null,
+      "joint": "socket_buckle",
+      "model_node": "m_buckle__plate"
+    },
+    {
+      "id": "headwear__parcel_cap",
+      "label": "Parcel Cap",
+      "slot": "headwear",
+      "choice": "parcel_cap",
+      "side": null,
+      "joint": "socket_headwear",
+      "model_node": "m_headwear__parcel_cap"
+    },
+    {
+      "id": "headwear__beanie",
+      "label": "Beanie",
+      "slot": "headwear",
+      "choice": "beanie",
+      "side": null,
+      "joint": "socket_headwear",
+      "model_node": "m_headwear__beanie"
+    },
+    {
+      "id": "hair__tuft",
+      "label": "Tuft",
+      "slot": "hair",
+      "choice": "tuft",
+      "side": null,
+      "joint": "socket_head_top",
+      "model_node": "m_hair__tuft"
+    },
+    {
+      "id": "acc__glasses",
+      "label": "Glasses",
+      "slot": "acc",
+      "choice": "glasses",
+      "side": null,
+      "joint": "socket_eye_l",
+      "model_node": "m_acc__glasses"
+    },
+    {
+      "id": "acc__moustache",
+      "label": "Moustache",
+      "slot": "acc",
+      "choice": "moustache",
+      "side": null,
+      "joint": "socket_lip",
+      "model_node": "m_acc__moustache"
+    },
+    {
+      "id": "acc__badge",
+      "label": "Badge",
+      "slot": "acc",
+      "choice": "badge",
+      "side": null,
+      "joint": "socket_chest",
+      "model_node": "m_acc__badge"
+    },
+    {
+      "id": "acc__satchel",
+      "label": "Satchel",
+      "slot": "acc",
+      "choice": "satchel",
+      "side": null,
+      "joint": "socket_hip_r",
+      "model_node": "m_acc__satchel"
+    },
+    {
+      "id": "headwear__watch_cap",
+      "label": "Watch Cap",
+      "slot": "headwear",
+      "choice": "watch_cap",
+      "side": null,
+      "joint": "socket_headwear",
+      "model_node": "m_headwear__watch_cap"
+    },
+    {
+      "id": "headwear__hard_hat",
+      "label": "Hard Hat",
+      "slot": "headwear",
+      "choice": "hard_hat",
+      "side": null,
+      "joint": "socket_headwear",
+      "model_node": "m_headwear__hard_hat"
+    },
+    {
+      "id": "hair__side_sweep",
+      "label": "Side Sweep",
+      "slot": "hair",
+      "choice": "side_sweep",
+      "side": null,
+      "joint": "socket_head_top",
+      "model_node": "m_hair__side_sweep"
+    },
+    {
+      "id": "acc__aviators",
+      "label": "Aviators",
+      "slot": "acc",
+      "choice": "aviators",
+      "side": null,
+      "joint": "socket_eye_l",
+      "model_node": "m_acc__aviators"
+    },
+    {
+      "id": "acc__star_pin",
+      "label": "Star Pin",
+      "slot": "acc",
+      "choice": "star_pin",
+      "side": null,
+      "joint": "socket_chest",
+      "model_node": "m_acc__star_pin"
+    },
+    {
+      "id": "acc__utility_pouch",
+      "label": "Utility Pouch",
+      "slot": "acc",
+      "choice": "utility_pouch",
+      "side": null,
+      "joint": "socket_hip_l",
+      "model_node": "m_acc__utility_pouch"
+    },
+    {
+      "id": "prop_clipboard",
+      "label": "Clipboard",
+      "slot": "prop",
+      "choice": "clipboard",
+      "side": null,
+      "joint": "socket_tool_l",
+      "model_node": null,
+      "external_glb": "prop_clipboard.glb"
+    },
+    {
+      "id": "mask__nightshift",
+      "label": "Nightshift",
+      "slot": "mask",
+      "choice": "nightshift",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask__nightshift"
+    },
+    {
+      "id": "mask__riveter",
+      "label": "Riveter",
+      "slot": "mask",
+      "choice": "riveter",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask__riveter"
+    },
+    {
+      "id": "mask__breather",
+      "label": "Breather",
+      "slot": "mask",
+      "choice": "breather",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask__breather"
+    },
+    {
+      "id": "mask__patchwork",
+      "label": "Patchwork",
+      "slot": "mask",
+      "choice": "patchwork",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask__patchwork"
+    },
+    {
+      "id": "mask__goofball",
+      "label": "Goofball",
+      "slot": "mask",
+      "choice": "goofball",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask__goofball"
+    },
+    {
+      "id": "mask__lunchbox",
+      "label": "Lunchbox",
+      "slot": "mask",
+      "choice": "lunchbox",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask__lunchbox"
+    },
+    {
+      "id": "mask_brows__alarm",
+      "label": "Alarm",
+      "slot": "mask_brows",
+      "choice": "alarm",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_brows__alarm"
+    },
+    {
+      "id": "mask_brows__unibrow",
+      "label": "Unibrow",
+      "slot": "mask_brows",
+      "choice": "unibrow",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_brows__unibrow"
+    },
+    {
+      "id": "mask_brows__confused",
+      "label": "Confused",
+      "slot": "mask_brows",
+      "choice": "confused",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_brows__confused"
+    },
+    {
+      "id": "mask_nose__squeaker",
+      "label": "Squeaker",
+      "slot": "mask_nose",
+      "choice": "squeaker",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_nose__squeaker"
+    },
+    {
+      "id": "mask_nose__pickle",
+      "label": "Pickle",
+      "slot": "mask_nose",
+      "choice": "pickle",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_nose__pickle"
+    },
+    {
+      "id": "mask_nose__button",
+      "label": "Button",
+      "slot": "mask_nose",
+      "choice": "button",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_nose__button"
+    },
+    {
+      "id": "mask_mouth__bucktooth",
+      "label": "Bucktooth",
+      "slot": "mask_mouth",
+      "choice": "bucktooth",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_mouth__bucktooth"
+    },
+    {
+      "id": "mask_mouth__duckbill",
+      "label": "Duckbill",
+      "slot": "mask_mouth",
+      "choice": "duckbill",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_mouth__duckbill"
+    },
+    {
+      "id": "mask_mouth__gasp",
+      "label": "Gasp",
+      "slot": "mask_mouth",
+      "choice": "gasp",
+      "side": null,
+      "joint": "headwear_fit_id",
+      "model_node": "m_mask_mouth__gasp"
+    }
+  ],
+  "option_parts": {
+    "torso": {
+      "round_bean": [
+        "torso__round_bean"
+      ],
+      "tall_bean": [
+        "torso__tall_bean"
+      ],
+      "squat_barrel": [
+        "torso__squat_barrel"
+      ]
+    },
+    "head": {
+      "round": [
+        "head__round"
+      ],
+      "egg": [
+        "head__egg"
+      ],
+      "wide": [
+        "head__wide"
+      ]
+    },
+    "brows": {
+      "none": [],
+      "straight": [
+        "brow__straight_l",
+        "brow__straight_r"
+      ],
+      "arched": [
+        "brow__arched_l",
+        "brow__arched_r"
+      ]
+    },
+    "nose": {
+      "none": [],
+      "button": [
+        "nose__button"
+      ],
+      "wedge": [
+        "nose__wedge"
+      ],
+      "long": [
+        "nose__long"
+      ]
+    },
+    "mouth_shape": {
+      "line": [
+        "mouth__line"
+      ],
+      "oval": [
+        "mouth__oval"
+      ],
+      "pout": [
+        "mouth__pout"
+      ]
+    },
+    "teeth": {
+      "none": [],
+      "one": [
+        "teeth__one"
+      ],
+      "two": [
+        "teeth__two"
+      ],
+      "buck": [
+        "teeth__buck"
+      ]
+    },
+    "mitts": {
+      "round": [
+        "mitt__round_l",
+        "mitt__round_r"
+      ],
+      "work_glove": [
+        "mitt__work_glove_l",
+        "mitt__work_glove_r"
+      ],
+      "oversized": [
+        "mitt__oversized_l",
+        "mitt__oversized_r"
+      ]
+    },
+    "shoes": {
+      "stubby_boot": [
+        "shoe__stubby_boot_l",
+        "shoe__stubby_boot_r"
+      ],
+      "long_shoe": [
+        "shoe__long_shoe_l",
+        "shoe__long_shoe_r"
+      ],
+      "chunky_loafer": [
+        "shoe__chunky_loafer_l",
+        "shoe__chunky_loafer_r"
+      ]
+    },
+    "belt_strap": {
+      "plain": [
+        "belt__plain"
+      ],
+      "wide": [
+        "belt__wide"
+      ],
+      "double": [
+        "belt__double"
+      ]
+    },
+    "belt_buckle": {
+      "square": [
+        "buckle__square"
+      ],
+      "round": [
+        "buckle__round"
+      ],
+      "plate": [
+        "buckle__plate"
+      ]
+    },
+    "headwear": {
+      "bare": [],
+      "parcel_cap": [
+        "headwear__parcel_cap"
+      ],
+      "beanie": [
+        "headwear__beanie"
+      ],
+      "watch_cap": [
+        "headwear__watch_cap"
+      ],
+      "hard_hat": [
+        "headwear__hard_hat"
+      ]
+    },
+    "hair": {
+      "none": [],
+      "tuft": [
+        "hair__tuft"
+      ],
+      "side_sweep": [
+        "hair__side_sweep"
+      ]
+    },
+    "accessories": {
+      "glasses": [
+        "acc__glasses"
+      ],
+      "moustache": [
+        "acc__moustache"
+      ],
+      "badge": [
+        "acc__badge"
+      ],
+      "satchel": [
+        "acc__satchel"
+      ],
+      "aviators": [
+        "acc__aviators"
+      ],
+      "star_pin": [
+        "acc__star_pin"
+      ],
+      "utility_pouch": [
+        "acc__utility_pouch"
+      ]
+    },
+    "mask": {
+      "": [],
+      "nightshift": [
+        "mask__nightshift"
+      ],
+      "riveter": [
+        "mask__riveter"
+      ],
+      "breather": [
+        "mask__breather"
+      ],
+      "patchwork": [
+        "mask__patchwork"
+      ],
+      "goofball": [
+        "mask__goofball"
+      ],
+      "lunchbox": [
+        "mask__lunchbox"
+      ]
+    }
+  },
+  "default_options": {
+    "torso": "round_bean",
+    "head": "round",
+    "brows": "straight",
+    "nose": "button",
+    "mouth_shape": "line",
+    "teeth": "none",
+    "mitts": "round",
+    "shoes": "stubby_boot",
+    "belt_strap": "plain",
+    "belt_buckle": "square",
+    "headwear": "bare",
+    "hair": "tuft",
+    "accessories": [],
+    "mask": ""
+  },
+  "sliders": {
+    "head_size": {
+      "min": 0.75,
+      "max": 1.25,
+      "default": 1.0
+    },
+    "head_width": {
+      "min": 0.85,
+      "max": 1.2,
+      "default": 1.0
+    },
+    "head_height": {
+      "min": 0.85,
+      "max": 1.2,
+      "default": 1.0
+    },
+    "eye_size": {
+      "min": 0.02,
+      "max": 0.12,
+      "default": 0.06
+    },
+    "eye_spacing": {
+      "min": 0.2,
+      "max": 0.8,
+      "default": 0.36
+    },
+    "eye_height": {
+      "min": -0.1,
+      "max": 0.5,
+      "default": 0.18
+    },
+    "eye_asymmetry": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    "eye_bulge": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.35
+    },
+    "lid_droop": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    "pupil_size": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    "eye_align_x": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    "eye_align_y": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    "brow_thickness": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4
+    },
+    "brow_tilt": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    "brow_height": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3
+    },
+    "nose_size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0
+    },
+    "mouth_width": {
+      "min": 0.4,
+      "max": 1.6,
+      "default": 1.0
+    },
+    "mouth_curve": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    "mouth_height": {
+      "min": -0.7,
+      "max": -0.15,
+      "default": -0.42
+    },
+    "headwear_tilt": {
+      "min": -0.3,
+      "max": 1.0,
+      "default": 0.2
+    }
+  },
+  "default_colors": {
+    "body": "#2b2b33",
+    "skin": "#f2c5a0",
+    "hair": "#241f1e",
+    "gloves": "#2b2b33",
+    "shoes": "#1d1b1b",
+    "headwear": "#6ab33e",
+    "iris": "#141414",
+    "nose": ""
+  },
+  "animations": {
+    "side_eye": {
+      "loop": false,
+      "duration_seconds": 2.1666666666666665,
+      "group": "performance",
+      "description": "",
+      "events": {}
+    },
+    "caught": {
+      "loop": false,
+      "duration_seconds": 2.6333333333333333,
+      "group": "performance",
+      "description": "",
+      "events": {}
+    },
+    "fake_confidence": {
+      "loop": false,
+      "duration_seconds": 4.1,
+      "group": "performance",
+      "description": "",
+      "events": {}
+    },
+    "idle": {
+      "loop": true,
+      "duration_seconds": 2.0,
+      "group": "performance",
+      "description": "",
+      "events": {}
+    },
+    "walk": {
+      "loop": true,
+      "duration_seconds": 0.6666666666666666,
+      "group": "performance",
+      "description": "",
+      "events": {}
+    },
+    "blink": {
+      "loop": false,
+      "duration_seconds": 0.23333333333333334,
+      "group": "performance",
+      "description": "",
+      "events": {}
+    },
+    "nervous": {
+      "loop": true,
+      "duration_seconds": 1.3333333333333333,
+      "group": "performance",
+      "description": "",
+      "events": {}
+    },
+    "staggered_blink": {
+      "loop": false,
+      "duration_seconds": 0.5666666666666667,
+      "group": "performance",
+      "description": "",
+      "events": {}
+    },
+    "preview_inspect": {
+      "loop": false,
+      "duration_seconds": 2.3666666666666667,
+      "group": "customization",
+      "description": "Looks down, checks both sides, returns to neutral.",
+      "events": {}
+    },
+    "preview_equip": {
+      "loop": false,
+      "duration_seconds": 1.1666666666666667,
+      "group": "customization",
+      "description": "Brief nod and open-hand reveal.",
+      "events": {
+        "reveal": 0.4666666666666667
+      }
+    },
+    "run": {
+      "loop": true,
+      "duration_seconds": 0.5333333333333333,
+      "group": "locomotion",
+      "description": "Fast in-place stride.",
+      "events": {}
+    },
+    "sneak": {
+      "loop": true,
+      "duration_seconds": 1.2,
+      "group": "locomotion",
+      "description": "Low, deliberate in-place steps.",
+      "events": {}
+    },
+    "interact": {
+      "loop": false,
+      "duration_seconds": 1.1,
+      "group": "interaction",
+      "description": "Reach, grip and retract with the right hand.",
+      "events": {
+        "grip": 0.5
+      }
+    },
+    "tool_use": {
+      "loop": false,
+      "duration_seconds": 0.9666666666666667,
+      "group": "interaction",
+      "description": "Brace and make a short right-hand tool stroke.",
+      "events": {
+        "contact": 0.43333333333333335
+      }
+    },
+    "wave": {
+      "loop": false,
+      "duration_seconds": 1.9666666666666666,
+      "group": "emote",
+      "description": "Open-hand greeting.",
+      "events": {}
+    },
+    "celebrate": {
+      "loop": false,
+      "duration_seconds": 1.8333333333333333,
+      "group": "emote",
+      "description": "Hands up with a grin and a double bounce.",
+      "events": {}
+    },
+    "startled": {
+      "loop": false,
+      "duration_seconds": 1.4333333333333333,
+      "group": "reaction",
+      "description": "Recoil, wide eyes and a blink on recovery.",
+      "events": {}
+    },
+    "mask_up": {
+      "loop": false,
+      "group": "heist",
+      "description": "Raise both mitts and settle into the masked look.",
+      "duration_seconds": 1.2,
+      "events": {
+        "reveal": 0.5666666666666667
+      }
+    }
+  },
+  "mask_styles": {
+    "blinker": "nightshift",
+    "foreman": "riveter",
+    "gulper": "breather",
+    "mix": "patchwork"
+  },
+  "default_mask_styles": {
+    "blinker": "goofball",
+    "foreman": "lunchbox",
+    "gulper": "goofball",
+    "mix": "lunchbox"
+  },
+  "goofy_shells": [
+    "goofball",
+    "lunchbox"
+  ],
+  "mask_parts": {
+    "brows": [
+      "none",
+      "alarm",
+      "unibrow",
+      "confused"
+    ],
+    "nose": [
+      "none",
+      "squeaker",
+      "pickle",
+      "button"
+    ],
+    "mouth": [
+      "none",
+      "bucktooth",
+      "duckbill",
+      "gasp"
+    ]
+  },
+  "mask_colors": {
+    "shell": "#66498e",
+    "eyes": "#fff8df",
+    "brows": "#301c2e",
+    "nose": "#ed4079",
+    "mouth": "#44233b"
+  },
+  "mask_part_conflicts": []
+}
