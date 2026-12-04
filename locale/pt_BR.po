@@ -3868,6 +3868,9 @@ msgstr ""
 msgid "Move along, please."
 msgstr ""
 
+msgid "Move the tracker here (only you see this)"
+msgstr ""
+
 msgid "Mr Fennimore's bowler hat"
 msgstr ""
 
@@ -5228,6 +5231,9 @@ msgid "Skull"
 msgstr "Caveira"
 
 msgid "Skylight"
+msgstr ""
+
+msgid "Slip a tracker in (only you see this)"
 msgstr ""
 
 msgid "Slip into the cafe cellar from the street"

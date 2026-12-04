@@ -5145,6 +5145,10 @@ msgstr ""
 msgid "Move along, please."
 msgstr ""
 
+#: scripts/gameplay/informant.gd
+msgid "Move the tracker here (only you see this)"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_keyring.gd
 msgid "Mr Fennimore's bowler hat"
 msgstr ""
@@ -6959,6 +6963,10 @@ msgstr ""
 #: scripts/levels/chemical_level.gd
 #: scripts/levels/mansion_level.gd
 msgid "Skylight"
+msgstr ""
+
+#: scripts/gameplay/informant.gd
+msgid "Slip a tracker in (only you see this)"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
