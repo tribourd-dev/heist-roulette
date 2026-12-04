@@ -65,6 +65,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	lvl.keyring.name = "Keyring"
 	lvl.keyring.heist = lvl.heist
 	lvl.add_child(lvl.keyring, true)
+	GBKeyLocks.build(lvl)  # vault routes (#462): "Open with <key>" on the gates a key opens
 	_faces(lvl)
 	_staff_line(lvl)
 	_day_gate(lvl)
@@ -382,9 +383,14 @@ static func _keys(lvl: GrandBankLevel) -> void:
 		# The president carries his when he's in (GBPopulation); otherwise a spare in his desk.
 		if not GBPopulation.president_in(lvl, Difficulty.of(lvl.heist)):
 			_key(lvl, "key_president", "president_key", Vector3(15.2, TWO + 0.95, -14.5))
-		# The cabinet's: the armoury's key cabinet, or the company secretary's office.
+		# The cabinet's: the armoury's key cabinet, the company secretary's office,
+		# or the boardroom's ceremonial box (vault routes, #461: the boardroom's
+		# script, roles/brd_box.gd, places that one; until it exists, a plain hook there).
 		# (Stage 2b moved the armoury into the notch's corner: its key cabinet is on the notch's wall.)
-		var cabinet := Vector3(21.6, ONE + 1.4, -37) if lvl.choice("second_key", 2) == 0 else Vector3(-7.7, TWO + 1.4, -42)
+		var where := lvl.choice("second_key", GBRoomRoles.CHOICES.second_key)
+		if where == 2 and ResourceLoader.exists(GBRoomRoles.ROWS.BRD.scripts[0]):
+			return
+		var cabinet: Vector3 = [Vector3(21.6, ONE + 1.4, -37), Vector3(-7.7, TWO + 1.4, -42), Vector3(-16, TWO + 1.0, -12)][where]
 		_key(lvl, "key_cabinet", "cabinet_key", cabinet)
 
 
