@@ -710,6 +710,14 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The pump room's flood valve | `roles/pmp_valve.gd` (two boxes) | A red wheel valve on a fat pipe, "DO NOT OPEN" stencil |
 | Flood water in the gate hall | five SlipTrip puddle discs | A shallow water sheet over the gate hall floor, ripples, readable as slippery |
 | Sounds: the server relay click, the breaker thunk and emergency hum, pipes groaning and water | levers are silent today (their noise is gameplay only) | Click 0.3 s; thunk 0.5 s plus a 60 s hum loop; pipes 2 s plus running water loop |
+
+## Grand Bank vault routes: the news chopper (#502, 2026-12-04; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| The news chopper (hovering 6 m over the pad) with its winch cable and hook | `roles/hel_chopper.gd` (a white box; a dark cube for the hook) | A cheerful TV-news helicopter with a station logo (made up), a camera operator leaning out; the hook on a cable down to 1.2 m over the roof; reads as "the press" from the street |
+| The flare by the helipad | same (a red cube) | A road flare in a stand, lit and unlit states, red smoke while the chopper comes |
+| Sounds: the flare's hiss; the chopper's rotors (coming, hovering, leaving); the winch | `flare_lit`, `chopper_arrived`, `chopper_left`, `bag_secured_elsewhere` events | Rotors audible across the roof and the terraces; the winch a short ratchet |
 | The cafe's order board and the coffee tray | `roles/caf_decaf.gd` (a board on a post, a shelf; the tray a box and two cups) | A chalk order board ("CONTROL ROOM: 2 COFFEES"); a tray with two mugs readable at 5 m in a player's hand |
 | The donut box and its shelf | `roles/gbr_donuts.gd` (a pink box) | A pink bakery box, lid ajar, donuts visible; under 1k triangles |
 | Sound: the rover banging out of the freezer | `walk_in_freezer.gd` (`freezer_banged_out`, no sound yet) | A door kicked open and a shiver-grumble, 1.5 s |
