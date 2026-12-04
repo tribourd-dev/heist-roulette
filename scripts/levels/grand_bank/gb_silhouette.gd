@@ -321,6 +321,19 @@ static func _roof_clutter(lvl: Level) -> void:
 		var lo := Vector3(r0.x + sx * 0.8, roof + RIDGE_CURB, 0)
 		var hi := Vector3(r0.x, roof + RIDGE_CURB + 0.7, 0)
 		glass.quad(Vector3(lo.x, lo.y, r0.y), Vector3(lo.x, lo.y, r1.y), Vector3(hi.x, hi.y, r1.y), Vector3(hi.x, hi.y, r0.y), Vector3(sx, 1, 0))
+	# Lead glazing bars follow the actual pitch and sit over the joins between
+	# panes. They are shallow enough to stay inside the existing cover shape.
+	for side: float in [-1.0, 1.0]:
+		var sloping := Vector3(-side * 0.8, 0.7, 0)
+		var along := sloping.normalized()
+		var frame := Basis(along, Vector3(-along.y, along.x, 0), Vector3.BACK)
+		var bays := maxi(1, ceili(length / 1.15))
+		for i in range(bays + 1):
+			var z := lerpf(r0.y, r1.y, float(i) / bays)
+			lead.box(Vector3(r0.x + side * 0.4, roof + RIDGE_CURB + 0.35, z),
+				Vector3(sloping.length(), 0.051, 0.064), frame)
+		lead.box(Vector3(r0.x + side * 0.80, roof + RIDGE_CURB + 0.02, mid.z), Vector3(0.09, 0.075, length))
+	lead.box(Vector3(r0.x, roof + RIDGE_CURB + 0.712, mid.z), Vector3(0.115, 0.056, length))
 	for z in [r0.y, r1.y]:
 		glass.tri(Vector3(r0.x - 0.8, roof + RIDGE_CURB, z), Vector3(r0.x + 0.8, roof + RIDGE_CURB, z), Vector3(r0.x, roof + RIDGE_CURB + 0.7, z),
 			Vector3(0, 0, signf(z - mid.z)))
@@ -850,6 +863,11 @@ static func _blind_arch(panel: Arch.Buf, stone: Arch.Buf, at: Vector3, out: Vect
 		var m := c + (along * cos((a0 + a1) / 2.0) + Vector3(0, sin((a0 + a1) / 2.0), 0)) * (hw + 0.1)
 		var t := (along * -sin((a0 + a1) / 2.0) + Vector3(0, cos((a0 + a1) / 2.0), 0)).normalized()
 		stone.box(m + out * 0.04, Vector3(0.2, hw * PI / 8.0 + 0.05, 0.08), Basis(t.cross(out), t, out))
+	# Projecting keystone and impost blocks give the arch a legible crown and spring line.
+	stone.box(p + Vector3.UP * (spring + hw + 0.115) + out * 0.10, Vector3(0.31, 0.34, 0.13), basis)
+	for side in [-1.0, 1.0]:
+		stone.box(p + along * side * (hw + 0.1) + Vector3.UP * spring + out * 0.09,
+				Vector3(0.34, 0.14, 0.14), basis)
 	for s in [-1.0, 1.0]:  # the jambs
 		stone.box(p + along * s * (hw + 0.1) + Vector3(0, (bottom + spring) / 2.0, 0) + out * 0.04, Vector3(0.2, spring - bottom, 0.08), basis)
 	stone.box(p + Vector3(0, bottom - 0.05, 0) + out * 0.05, Vector3(w + 0.4, 0.1, 0.1), basis)

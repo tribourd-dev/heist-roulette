@@ -391,6 +391,11 @@ func tracked_count() -> int:
 
 ## Shows and hides for a camera at `cam_pos` (level space). Tests call it.
 func update_for(cam_pos: Vector3) -> void:
+	_update_static(cam_pos)
+	_update_moving(cam_pos)
+
+
+func _update_static(cam_pos: Vector3) -> void:
 	var k := camera_storey(cam_pos.y)
 	var a := area_at(k, -cam_pos.x if mirrored else cam_pos.x, cam_pos.z)
 	if a == "":
@@ -401,6 +406,9 @@ func update_for(cam_pos: Vector3) -> void:
 		_visible_now = visible_for(a, k)
 		for e in _static:
 			_apply(e, shows(e[1], _visible_now))
+
+
+func _update_moving(cam_pos: Vector3) -> void:
 	for e in _moving:
 		var n: Node3D = e[1]
 		if not is_instance_valid(n) or not is_instance_valid(e[0]):
@@ -459,14 +467,18 @@ func camera_area() -> String:
 func _process(delta: float) -> void:
 	if not render:
 		return
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var camera_pos := _to_level(cam.global_position)
+	# Refresh the architecture before drawing from a new district or floor.
+	# Moving props and torch shadows can still use the slower update interval.
+	_update_static(camera_pos)
 	_t -= delta
 	if _t > 0.0:
 		return
 	_t = EVERY
-	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-	if cam == null:
-		return
-	update_for(_to_level(cam.global_position))
+	_update_moving(camera_pos)
 
 
 # --- The host: players' areas, NPC sleep and relevance ------------------------------------

@@ -138,6 +138,22 @@ func test_cameras_hide_what_they_cant_see() -> void:
 	assert_eq(d.hidden_count(), hidden_hall, "back in the hall: the same set")
 
 
+func test_camera_cut_refreshes_architecture_before_the_next_moving_update() -> void:
+	var d: GBDistricts = lvl.districts
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+	d.render = true
+	camera.global_position = Vector3(0, 1.65, -10)
+	d._process(1.0)
+	assert_eq(d.camera_area(), "0:D2")
+	camera.global_position = Vector3(20, -2.05, -8)
+	d._process(0.0)
+	assert_eq(d.camera_area(), "-1:D11", "the first frame after the cut shows the basement")
+	d.render = false
+	camera.clear_current()
+
+
 func test_bags_go_by_where_they_lie() -> void:
 	var d: GBDistricts = lvl.districts
 	lvl._track_visibility()

@@ -148,3 +148,15 @@ func _overlaps(seed_value: int) -> void:
 		for h in space.intersect_shape(q, 4):
 			names.append(str((h.collider as Node).name))
 		assert_eq(names.size(), 0, "seed %d: %s overlaps %s" % [seed_value, sol[1], ", ".join(names)])
+
+func test_overhead_footprints_keep_clear_of_openings_and_other_fixtures() -> void:
+	var room: Dictionary = GrandBankRooms.rooms_on(0).filter(func(r: Dictionary) -> bool: return r.code == "CSH")[0]
+	var rect: Rect2 = room.rects[0]
+	var plan := Rect2(rect.get_center() - Vector2(0.6, 0.3), Vector2(1.2, 0.6))
+	var grid := GrandBankRooms.grid(0)
+	assert_true(GBPolish.room_covers(plan, room, grid, []))
+	var hole := Rect2(plan.end - Vector2(0.12, 0.15), Vector2(0.5, 0.5))
+	assert_false(GBPolish.room_covers(plan, room, grid, [hole]), "a corner cannot hang into a cutout")
+	var used := GBPolish.Taken.new()
+	assert_true(GBPolish.reserve_overhead(used, plan, 3.5, 0.2))
+	assert_false(GBPolish.reserve_overhead(used, plan, 3.5, 0.7), "a pipe cannot use the same mounting space")

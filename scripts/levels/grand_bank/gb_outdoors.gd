@@ -210,6 +210,16 @@ static func _courts(lvl: Level) -> void:
 			["DrinksMachine", Vector3(21.3, 0.95, -19.0), Vector3(0.8, 1.9, 0.8), Color(0.7, 0.15, 0.12)]]:
 		lvl._box(lvl._nav, b[0], b[1], b[2], b[3])
 
+	# Dark loft openings and short cedar ledges on the court-facing wall.
+	var parts := {}
+	var timber := Arch.part(lvl, parts, Arch.mat(Color("#906248"), 0.78))
+	var dark := Arch.part(lvl, parts, Arch.mat(Color("#31272c"), 0.95))
+	for z: float in [-19.55, -19.1, -18.65]:
+		dark.box(Vector3(-16.008, 1.54, z), Vector3(0.013, 0.28, 0.26))
+		timber.box(Vector3(-16.035, 1.38, z), Vector3(0.09, 0.037, 0.36))
+	for mesh in Arch.emit(lvl, "PigeonLoftTrim", parts, false):
+		mesh.set_meta("storey", 0)
+
 
 ## The subway kiosk: a little roof on posts over the tunnel's stair (the hole
 ## and its railings are GBShell's; its gate is GBWaysIn's). Visual only.

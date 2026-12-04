@@ -251,3 +251,15 @@ func _hits(lvl: Level, space: PhysicsDirectSpaceState3D, own: Array[RID], box: A
 	for h in space.intersect_shape(q, 4):
 		names.append(str((h.collider as Node).name))
 	return names
+
+func test_doorway_band_faces_are_painted_once() -> void:
+	var level := Level.new()
+	add_child_autofree(level)
+	var parts := {}
+	var covered := {}
+	var wall := AABB(Vector3(0, 0, -0.15), Vector3(1.2, 3.7, 0.30))
+	var lines := [{0: [wall]}, {}]
+	var room := Rect2(0, 0, 3, 3)
+	assert_gt(GBDressing._band_rect(level, parts, lines, room, 0.0, Color.BLUE, Color.WHITE, covered), 0)
+	assert_eq(GBDressing._band_rect(level, parts, lines, room, 0.0, Color.BLUE, Color.WHITE, covered), 0,
+		"a second room rectangle over the same wall must not emit overlapping faces")

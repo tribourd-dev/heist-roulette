@@ -104,6 +104,14 @@ static func _kerbs(lvl: Level, parts: Dictionary) -> void:
 	pave.box(Vector3(0, 0.01, (FAR_KERB + 0.24 + EDGE) / 2.0), Vector3(68.0, 0.02, EDGE - FAR_KERB - 0.24))
 	for i in 34:
 		pave.box(Vector3(-33.0 + i * 2.0, 0.021, (FAR_KERB + 0.24 + EDGE) / 2.0), Vector3(0.03, 0.002, EDGE - FAR_KERB - 0.3))
+	# Flush cast catches sit in the gutter beside the pavement.
+	var iron := Arch.part(lvl, parts, Arch.mat(C_IRON, 0.85))
+	var lip := Arch.part(lvl, parts, Arch.mat(C_KERB, 0.88))
+	for x: float in [-29.0, -21.7, -13.3, -5.6, 13.3, 21.7, 29.0]:
+		iron.box(Vector3(x, 0.008, FAR_KERB - 0.105), Vector3(0.59, 0.008, 0.18))
+		for bar in 7:
+			lip.box(Vector3(x - 0.246 + bar * 0.082, 0.014, FAR_KERB - 0.105),
+				Vector3(0.025, 0.005, 0.136))
 	# The bank side's kerb beyond the forecourt's granite (|x| > 16).
 	for side in [-1.0, 1.0]:
 		kerb.box(Vector3(side * 25.0, 0.012, NEAR_KERB + 0.12), Vector3(18.0, 0.024, 0.24))

@@ -72,6 +72,8 @@ const VESTIBULE_Z := -24.2
 
 ## The working machines (the owner's Codex work, 2026-12-02; rebuilt by
 ## tools/build_grand_bank_machines.py): each GLB loops one clip.
+const LAUNDRY_WASHER := preload("res://assets/models/grand_bank/laundry_washer.glb")
+const BUNDLE_BANDER := preload("res://assets/models/grand_bank/bundle_bander.glb")
 const BILL_COUNTER := preload("res://assets/models/grand_bank/bill_counter.glb")
 const POST_PRESS := preload("res://assets/models/grand_bank/post_press.glb")
 const TUBE_DISPATCH := preload("res://assets/models/grand_bank/tube_dispatch.glb")
@@ -137,13 +139,18 @@ static func build(lvl: Level) -> void:
 ## footprint are solid (on the navmesh, against a wall, clear of every door);
 ## the machines themselves are visual.
 static func _working_machines(lvl: Level) -> void:
+	var washer := _place_machine(lvl, LAUNDRY_WASHER, "LaundryWasher", Vector3(-7.515, -3.7, -38.3), 0.65)
+	washer.scale.z = 0.72
+	washer.rotation.y = -PI / 2.0 if lvl.mirrored else PI / 2.0
 	_place_machine(lvl, BILL_COUNTER, "TellerBillCounter", Vector3(-1.15, GrandBankRooms.COUNTER_H + 0.07, -20), 0.0)
 	for desk: Vector3 in [COUNT_DESK, MAIL_DESK]:
 		lvl._box(lvl._nav, "WorkCabinet", desk + Vector3.UP * DESK_SIZE.y / 2.0, DESK_SIZE, JADE)
 		lvl._visual_box(lvl, desk + Vector3.UP * 0.91, Vector3(1.46, 0.06, 0.79), WALNUT)
 		for y in [0.34, 0.69]:
 			lvl._visual_box(lvl, desk + Vector3(0, y, 0.385), Vector3(0.36, 0.035, 0.04), BRASS)
-	_place_machine(lvl, BILL_COUNTER, "BackOfficeBillCounter", COUNT_DESK + Vector3.UP * 0.94, 0.33)
+	_place_machine(lvl, BILL_COUNTER, "BackOfficeBillCounter", COUNT_DESK + Vector3(-0.33, 0.94, 0), 0.33)
+	_place_machine(lvl, BUNDLE_BANDER, "CountingRoomBander", COUNT_DESK + Vector3(0.30, 0.94, 0), 0.18)
+	_place_machine(lvl, BUNDLE_BANDER, "CashOfficeBander", Vector3(4.2, 0.76, -30.65), 1.1)
 	_place_machine(lvl, POST_PRESS, "MailDatePress", MAIL_DESK + Vector3.UP * 0.94, 0.16)
 	_place_machine(lvl, TUBE_DISPATCH, "TubeDispatch", TUBE_AT + Vector3.UP * 0.92, 0.0)
 	var tube := StaticBody3D.new()

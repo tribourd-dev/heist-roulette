@@ -47,6 +47,9 @@ var unlocked := false
 var wheel := 0.0
 ## peer id -> handle interact id, for everyone holding a handle now.
 var turning := {}
+var wheel_visual: Node3D
+var face_bolts: Array[MeshInstance3D] = []
+var lock_lamps: Array[MeshInstance3D] = []
 
 var _clank_t := 0.0
 
@@ -231,4 +234,17 @@ func _handle(id: String) -> Node3D:
 ## Every peer: the round door swings on its hinge.
 func _process(delta: float) -> void:
 	collision_layer = DoorSwing.layer_for(open)
+	# The four lugs retract in opposed pairs as the wheel finishes its turn.
+	var bolt_progress := 1.0 if open else wheel
+	for i in face_bolts.size():
+		var phase := 0.52 if i % 2 == 0 else 0.70
+		var side := -1.0 if i < 2 else 1.0
+		var target := side * lerpf(1.28, 1.035, smoothstep(phase, phase + 0.23, bolt_progress))
+		face_bolts[i].position.x = move_toward(face_bolts[i].position.x, target, delta * 1.9)
+	for lamp in lock_lamps:
+		var tint := Color("#84db91") if unlocked else Color("#d9864a")
+		(lamp.material_override as StandardMaterial3D).albedo_color = tint
+		(lamp.material_override as StandardMaterial3D).emission = tint
 	DoorSwing.step(self, open, delta)
+	if is_instance_valid(wheel_visual):
+		wheel_visual.rotation.z = lerpf(wheel_visual.rotation.z, wheel * TAU, 1.0 - exp(-delta * 18.0))

@@ -34,6 +34,9 @@ const KINDS := {
 	"picture_tall": {"size": Vector3(0.7, 1.0, 0.05), "solid": false},
 	"poster": {"size": Vector3(0.6, 0.8, 0.02), "solid": false},
 	"chart": {"size": Vector3(1.2, 0.8, 0.03), "solid": false},
+	"key_rack": {"size": Vector3(0.72, 0.60, 0.15), "solid": false},
+	"pressure_manifold": {"size": Vector3(0.84, 0.62, 0.17), "solid": false},
+	"dispatch_board": {"size": Vector3(1.02, 0.68, 0.075), "solid": false},
 	"sconce": {"size": Vector3(0.3, 0.45, 0.2), "solid": false},
 	"extinguisher": {"size": Vector3(0.24, 0.62, 0.17), "solid": false},
 	"conduit": {"size": Vector3(4.0, 0.3, 0.14), "solid": false},
@@ -242,11 +245,35 @@ static func pieces(kind: String, variant := 0) -> Array:
 		"picture":
 			_p(o, Vector3(0, 1.6, 0.02), Vector3(0.9, 0.7, 0.04), "brass")
 			_p(o, Vector3(0, 1.6, 0.042), Vector3(0.78, 0.58, 0.01), CANVASES[variant % 4])
-			_p(o, Vector3(0, 1.52, 0.048), Vector3(0.78, 0.18, 0.004), CANVASES[(variant + 2) % 4])  # a horizon
+			# A travel print of the bank district at dusk.
+			_art_disc(o, 0.21, 1.74, 0.048, 0.087, "ochre")
+			for i in 7:
+				var height := 0.09 + 0.038 * ((i * 3 + variant) % 5)
+				var x := -0.318 + i * 0.106
+				_p(o, Vector3(x, 1.48 + height / 2, 0.055), Vector3(0.094, height, 0.004), "dark")
+				for row in int(height / 0.05):
+					_p(o, Vector3(x, 1.51 + row * 0.047, 0.06), Vector3(0.052, 0.01, 0.004), "ochre", true)
+			_p(o, Vector3(0, 1.415, 0.055), Vector3(0.78, 0.13, 0.004), "canvas_c")
+			for i in 3:
+				_p(o, Vector3(0.21, 1.455 - i * 0.035, 0.06), Vector3(0.13 - i * 0.035, 0.009, 0.004), "ochre", true)
 		"picture_tall":
+			# The bank's founder, a piggy bank in formal dress.
 			_p(o, Vector3(0, 1.75, 0.02), Vector3(0.7, 1.0, 0.04), "wood")
 			_p(o, Vector3(0, 1.75, 0.042), Vector3(0.58, 0.88, 0.01), CANVASES[variant % 4])
-			_p(o, Vector3(0, 1.86, 0.048), Vector3(0.22, 0.3, 0.004), "enamel")  # a sitter, more or less
+			_art_disc(o, 0, 1.56, 0.048, 0.20, "dark")
+			_art_disc(o, -0.12, 1.94, 0.048, 0.067, "terracotta")
+			_art_disc(o, 0.12, 1.94, 0.048, 0.067, "terracotta")
+			_art_disc(o, 0, 1.84, 0.055, 0.165, "terracotta")
+			_p(o, Vector3(0, 1.966, 0.062), Vector3(0.08, 0.011, 0.004), "dark")
+			for side in [-1, 1]:
+				_p(o, Vector3(side * 0.052, 1.64, 0.055), Vector3(0.055, 0.096, 0.004), "marble", false, Basis(Vector3.BACK, side * -0.48))
+			_art_disc(o, 0, 1.795, 0.062, 0.073, "canvas_d")
+			for side in [-1, 1]:
+				_art_disc(o, side * 0.027, 1.797, 0.069, 0.012, "dark")
+				_art_disc(o, side * 0.065, 1.87, 0.069, 0.017, "dark")
+			_art_disc(o, 0.065, 1.87, 0.061, 0.038, "brass")
+			_p(o, Vector3(0, 1.635, 0.06), Vector3(0.067, 0.067, 0.005), "ochre", false, Basis(Vector3.BACK, PI / 4))
+			_p(o, Vector3(0, 1.348, 0.053), Vector3(0.15, 0.026, 0.005), "brass")
 		"poster":
 			_p(o, Vector3(0, 1.5, 0.008), Vector3(0.6, 0.8, 0.01), "paper")
 			_p(o, Vector3(0, 1.78, 0.014), Vector3(0.52, 0.12, 0.004), ["red", "blue", "green", "orange"][variant % 4])
@@ -258,6 +285,34 @@ static func pieces(kind: String, variant := 0) -> Array:
 				var h := 0.12 + 0.07 * float((i * 5 + variant) % 6)
 				_p(o, Vector3(-0.45 + i * 0.18, 1.2 + h / 2.0, 0.024), Vector3(0.1, h, 0.006), ["green", "red", "blue"][i % 3])
 			_p(o, Vector3(0, 1.88, 0.024), Vector3(0.9, 0.06, 0.004), "dark", true)
+		"key_rack":
+			_p(o, Vector3(0, 1.55, 0.053), Vector3(0.72, 0.60, 0.106), "wood")
+			_p(o, Vector3(0, 1.55, 0.11), Vector3(0.64, 0.50, 0.024), "dark")
+			for row in 2:
+				for col in 5:
+					var x := (col - 2) * 0.113
+					var y := 1.65 - row * 0.22
+					_p(o, Vector3(x, y + 0.035, 0.131), Vector3(0.056, 0.041, 0.016), "paper")
+					_p(o, Vector3(x, y - 0.025, 0.136), Vector3(0.028, 0.074, 0.020), "brass", true)
+			_p(o, Vector3(0.30, 1.53, 0.13), Vector3(0.035, 0.105, 0.032), "steel")
+		"pressure_manifold":
+			_p(o, Vector3(0, 1.56, 0.025), Vector3(0.84, 0.62, 0.05), "iron")
+			_p(o, Vector3(0, 1.40, 0.092), Vector3(0.72, 0.055, 0.057), "brass")
+			for x: float in [-0.23, 0.0, 0.23]:
+				_c(o, Vector3(x, 1.42, 0.093), 0.018, 0.018, 0.14, "brass")
+				_c(o, Vector3(x, 1.64, 0.076), 0.092, 0.092, 0.045, "brass", true, Basis(Vector3.RIGHT, PI / 2.0))
+				_c(o, Vector3(x, 1.64, 0.123), 0.071, 0.071, 0.008, "enamel", true, Basis(Vector3.RIGHT, PI / 2.0))
+				_p(o, Vector3(x, 1.65, 0.136), Vector3(0.014, 0.091, 0.011), "red", true,
+					Basis(Vector3.BACK, 0.2 + x))
+		"dispatch_board":
+			_p(o, Vector3(0, 1.57, 0.027), Vector3(1.02, 0.68, 0.054), "wood")
+			_p(o, Vector3(0, 1.57, 0.055), Vector3(0.94, 0.59, 0.018), "cork")
+			for col in 3:
+				var x := (col - 1) * 0.27
+				_p(o, Vector3(x, 1.59, 0.066), Vector3(0.21, 0.31, 0.013), "enamel")
+				_p(o, Vector3(x, 1.72, 0.074), Vector3(0.19, 0.045, 0.009), ["green", "blue", "ochre"][col])
+				for j in 3:
+					_p(o, Vector3(x - 0.018, 1.51 + j * 0.057, 0.075), Vector3(0.12, 0.006, 0.007), "dark", true)
 		"sconce":
 			_p(o, Vector3(0, 2.15, 0.03), Vector3(0.14, 0.22, 0.04), "brass")
 			_p(o, Vector3(0, 2.22, 0.07), Vector3(0.04, 0.04, 0.1), "brass")
@@ -559,6 +614,10 @@ static func _islands(o: Array, kind: String, variant: int) -> void:
 			for k in 5:
 				_p(o, Vector3(-0.3, 2.2 - k * 0.12, 0.045), Vector3(0.8, 0.04, 0.005), "enamel", true)
 				_p(o, Vector3(0.55, 2.2 - k * 0.12, 0.045), Vector3(0.2, 0.04, 0.005), "ochre", true)
+
+
+static func _art_disc(o: Array, x: float, y: float, z: float, radius: float, mat: String) -> void:
+	_c(o, Vector3(x, y, z), radius, radius, 0.004, mat, false, Basis(Vector3.RIGHT, PI / 2))
 
 
 static func _p(o: Array, c: Vector3, s: Vector3, mat: String, small := false, basis := Basis.IDENTITY) -> void:

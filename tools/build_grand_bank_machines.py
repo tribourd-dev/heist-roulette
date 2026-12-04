@@ -1,5 +1,5 @@
-"""Rebuild the Grand Bank's three animated desk machines (bill counter, mail
-date press, tube dispatch) into assets/models/grand_bank/*.glb.
+"""Rebuild the Grand Bank's animated desk machines (bill counter, mail
+date press, tube dispatch, bundle bander) into assets/models/grand_bank/*.glb.
 
 Dev tool, optional: blender -b --factory-startup -P tools/build_grand_bank_machines.py
 (Blender 5.3; docs/DEPENDENCIES.md). The GLBs are rebuilt from this script alone.
@@ -9,7 +9,7 @@ Made by the owner with Codex, 2026-12-02.
 """
 import os
 from pathlib import Path
-from math import radians, sin, pi
+from math import radians, sin, cos, pi
 
 import bpy
 
@@ -221,7 +221,94 @@ def tube_station():
     export("tube_dispatch")
 
 
+def bundle_bander():
+    reset(73)
+    box("Cast base", (0,0,.035), (.52,.39,.07), "Enamel", .022)
+    box("Rubber feed bed", (0,-.042,.079), (.37,.29,.023), "Rubber")
+    box("Arch crown", (0,.008,.307), (.34,.099,.061), "Enamel", .014)
+    for x in (-.147,.147):
+        box("Side frame", (x,.008,.187), (.061,.101,.238), "Enamel", .014)
+        cylinder("Frame cap", (x,-.045,.275), .015,.015,"Brass",(pi/2,0,0))
+    cylinder("Paper reel", (.202,.092,.192), .069,.068,"Paper",(0,pi/2,0))
+    cylinder("Reel hub", (.24,.092,.192), .035,.02,"Brass",(0,pi/2,0))
+    box("Tape guide", (.132,.092,.267), (.140,.037,.009),"Paper",.001)
+    box("Outgoing tray", (0,-.158,.081), (.305,.100,.026),"Brass",.008)
+    bundle = assembly("Cash stack", [
+        box("Note layer", (0,0,.012*i), (.212,.105,.010),
+            "Note" if i % 2 else "Paper", .001) for i in range(5)])
+    band = assembly("Bundle wrapper", [
+        box("Band top", (0,0,.052), (.052,.111,.004),"Ivory",.001),
+        *[box("Fold", (0,y,.027), (.052,.004,.052),"Ivory",.001)
+          for y in (-.054,.054)]])
+    band.parent = bundle
+    jaw = box("Press shoe", (0,.008,.236), (.14,.105,.042),"Brass",.01)
+    piston = cylinder("Press link", (0,.008,.264), .022,.119,"Brass")
+    jaw = assembly("Binding head", [jaw,piston])
+    for frame,y,z in ((1,.111,.056),(6,.111,.097),(20,.008,.098),(39,.008,.098),
+                      (57,-.144,.097),(61,-.144,.056),(67,-.144,.056),(68,.111,.056),(73,.111,.056)):
+        bundle.location = (0,y,z)
+        bundle.keyframe_insert(data_path="location",frame=frame)
+    for frame,z in ((1,.236),(20,.236),(29,.167),(34,.167),(42,.236),(73,.236)):
+        jaw.location.z = z
+        jaw.keyframe_insert(data_path="location",frame=frame)
+    for frame,z in ((1,-.064),(29,-.064),(30,.003),(63,.003),(64,-.064),(73,-.064)):
+        band.location = (0,0,z)
+        band.keyframe_insert(data_path="location",frame=frame)
+    export("bundle_bander")
+
+
+def laundry_washer():
+    reset(121)
+    box("Rubber feet", (0,0,.025), (.61,.59,.05),"Rubber",.015)
+    box("Enamel cabinet", (0,.017,.453), (.641,.601,.835),"Enamel",.029)
+    box("Ivory fascia", (0,-.288,.790), (.61,.071,.151),"Ivory",.014)
+    for x in (-.225,.225):
+        cylinder("Programme knob", (x,-.331,.787),.032,.035,"Brass",(pi/2,0,0))
+    box("Programme line", (0,-.33,.79),(.277,.012,.044),"Rubber",.008)
+    for x in (-.071,0,.071):
+        box("Indicator", (x,-.338,.791),(.025,.013,.012),"Note",.002)
+    # Layered gasket, recessed opening, and chrome door rim.
+    for radius,depth,y,material in ((.259,.036,-.314,"Brass"),
+                                    (.228,.043,-.331,"Rubber"),
+                                    (.204,.012,-.346,"Rubber")):
+        cylinder("Door seat", (0,y,.42),radius,depth,material,(pi/2,0,0),48)
+    drum = cylinder("Drum face",(0,-.359,.42),.199,.014,"Enamel",(pi/2,0,0),48)
+    bpy.ops.object.transform_apply(location=False,rotation=True,scale=False)
+    pieces = [drum]
+    for n in range(20):
+        angle = n*2*pi/20
+        pieces.append(cylinder("Drum perforation",(.177*sin(angle),-.371,.42+.177*cos(angle)),
+                               .006,.007,"Brass",(pi/2,0,0),12))
+    for x,z,angle,tint in ((-.075,.38,-24,"Wax"),(.071,.433,34,"Paper"),(-.014,.478,72,"Note")):
+        cloth = box("Tumbling cloth",(x,-.373,z),(.138,.022,.087),tint,.011)
+        cloth.rotation_euler.y = radians(angle)
+        pieces.append(cloth)
+    drum = assembly("Washer drum",pieces)
+    for frame,turns,y in ((1,0,-.359),(12,0.3,-.359),(30,1.5,-.359),(48,3.8,-.359),
+                          (64,5.7,-.359),(75,6.1,-.358),(79,5.96,-.360),
+                          (85,6.05,-.359),(94,6,-.359),(121,6,-.359)):
+        drum.rotation_euler.y = turns*2*pi
+        drum.location.y = y
+        for channel in ("rotation_euler","location"):
+            drum.keyframe_insert(data_path=channel,frame=frame)
+    glass = bpy.data.materials.new("Tinted washer glass")
+    glass.use_nodes = True
+    glass.surface_render_method = "BLENDED"
+    glaze = glass.node_tree.nodes.get("Principled BSDF")
+    glaze.inputs["Base Color"].default_value = (.25,.54,.58,1)
+    glaze.inputs["Alpha"].default_value = .19
+    glaze.inputs["Roughness"].default_value = .24
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.205,depth=.012,
+                                        location=(0,-.393,.42),rotation=(pi/2,0,0))
+    bpy.context.object.name = "Door glass"
+    bpy.context.object.data.materials.append(glass)
+    box("Door grip",(.219,-.390,.42),(.052,.068,.122),"Ivory",.012)
+    export("laundry_washer")
+
+
 counter()
 post_press()
 tube_station()
+bundle_bander()
+laundry_washer()
 
