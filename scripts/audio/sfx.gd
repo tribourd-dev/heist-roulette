@@ -212,6 +212,8 @@ const EVENTS := {
 	"route_step_done": {"sound": "", "at": ""},
 	"manual_read": {"sound": "", "at": ""},
 	"manual_shut": {"sound": "", "at": ""},
+	"map_read": {"sound": "", "at": ""},  # the bank's map (#575): a paper rustle in ASSET_MANIFEST
+	"map_shut": {"sound": "", "at": ""},
 	"manual_confiscated": {"sound": "", "at": ""},
 	# Stage 3 (#353): the Clink and the pigeons. Silent until their own sounds
 	# (docs/ASSET_MANIFEST.md: a cell door's clang, a flock taking off); the

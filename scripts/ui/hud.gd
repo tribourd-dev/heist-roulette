@@ -85,6 +85,7 @@ func _ready() -> void:
 	_place_stats()
 	resized.connect(_place_stats)
 
+	add_child(MapView.new())  # the bank's map, while you read it (#575)
 	add_child(ManualView.new())  # vault routes (#469, #571): Heisting for Dummies, while you read it (under the arcs)
 	add_child(DetectionIndicatorScript.new())
 	add_child(PrepBoard.new())  # vault routes (#464): the Grand Bank's six layer pips and the hold-B board
