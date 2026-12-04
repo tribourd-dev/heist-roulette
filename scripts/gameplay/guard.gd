@@ -346,8 +346,8 @@ func can_sleep() -> bool:
 ## rail was taking him to.
 func set_sleeping(on: bool) -> void:
 	on = on and can_sleep()
-	if on and is_inside_tree() and NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) == 0:
-		on = false  # no navmesh yet: no rail to walk
+	if on and is_inside_tree() and not NavReady.ready_at(self, global_position):
+		on = false  # no navmesh for this level yet (or still the last one's, #550): no rail to walk
 	if on == sleeping:
 		return
 	sleeping = on
@@ -373,11 +373,12 @@ func _build_rail() -> void:
 	if not _rail.is_empty() or not is_inside_tree():
 		return
 	var map := get_world_3d().navigation_map
+	var nav_ok := NavReady.ready(map, global_position)  # not a freed level's paths (#550)
 	var n := waypoints.size()
 	for i in n:
 		var a := waypoints[i]
 		var b := waypoints[(i + 1) % n]
-		var path := NavigationServer3D.map_get_path(map, a, b, true) if NavigationServer3D.map_get_iteration_id(map) > 0 else PackedVector3Array()
+		var path := NavigationServer3D.map_get_path(map, a, b, true) if nav_ok else PackedVector3Array()
 		if path.size() < 2:
 			path = PackedVector3Array([a, b])
 			_rail_rough = true  # no navmesh path for this leg (yet): rebuilt next time (QA)
@@ -877,7 +878,7 @@ func _snap(point: Vector3) -> Vector3:
 	if not is_inside_tree():
 		return point
 	var map := get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(map) == 0:
+	if not NavReady.ready(map, point):
 		return point
 	var p := NavigationServer3D.map_get_closest_point(map, point)
 	return p if p.distance_to(point) <= SNAP_MAX else point
@@ -1416,7 +1417,7 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	var agent_next := _agent.get_next_path_position()  # also (re)computes the path
 	var path := _agent.get_current_navigation_path()
 	if not proxied:
-		var ready := NavigationServer3D.map_get_iteration_id(_agent.get_navigation_map()) > 0
+		var ready := NavReady.ready(_agent.get_navigation_map(), global_position)
 		var proxy := reach_proxy(path, _agent.is_target_reachable(), _agent.get_final_position(), goal, global_position, ready)
 		if proxy != Vector3.INF:
 			_unreachable_goal = goal

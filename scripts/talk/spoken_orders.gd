@@ -1403,8 +1403,8 @@ func _nav_map() -> RID:
 	if not is_inside_tree():
 		return RID()
 	var map := get_viewport().world_3d.navigation_map
-	if not map.is_valid() or NavigationServer3D.map_get_iteration_id(map) == 0 or NavigationServer3D.map_get_regions(map).is_empty():
-		return RID()
+	if not NavReady.ready(map, Vector3.ZERO):
+		return RID()  # no navmesh, or still a freed level's (#550)
 	return map
 
 
