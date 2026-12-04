@@ -49,6 +49,11 @@ msgstr ""
 msgid "%s  [%s]"
 msgstr ""
 
+#: scripts/ui/manual_view.gd
+#, c-format
+msgid "%s %s"
+msgstr ""
+
 #: scripts/gameplay/tool_item.gd
 #, c-format
 msgid "%s (%d charges)"
@@ -850,6 +855,11 @@ msgstr ""
 msgid "02  EXECUTIVE"
 msgstr ""
 
+#: scripts/ui/manual_view.gd
+#, c-format
+msgid "<- %s"
+msgstr ""
+
 #: scripts/gameplay/moment_replay.gd
 msgid "A bag burst into confetti."
 msgstr ""
@@ -1110,6 +1120,10 @@ msgstr ""
 msgid "Achievements"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Across the road. The tunnel smells. Sorry."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 #: scripts/ui/main_menu.gd
 msgid "Advanced training"
@@ -1227,6 +1241,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "As I have already stated..."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Ask nicely. Then ask less nicely."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -1403,6 +1421,10 @@ msgstr ""
 msgid "Bearer bonds"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Before he sorts the post! He's quick."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Better Luck Next Time"
 msgstr ""
@@ -1417,6 +1439,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Big Spender"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Big lever on the roof. Then it's dark."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -1955,6 +1981,10 @@ msgstr ""
 msgid "Chat with the %s"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Check the diary for the time. Be early."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Checkpoint"
 msgstr ""
@@ -2035,6 +2065,14 @@ msgstr ""
 msgid "Clown"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Code's in the desk diary, back page."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Coin sacks on the weight. Physics!"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Coin store"
 msgstr ""
@@ -2111,6 +2149,10 @@ msgstr ""
 msgid "Consolation (over in %s s)"
 msgstr ""
 
+#: scripts/ui/manual_view.gd
+msgid "Contents"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Control booth"
 msgstr ""
@@ -2166,6 +2208,10 @@ msgstr ""
 msgid "Couldn't save"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Count of three. Agree what 'three' means."
+msgstr ""
+
 #: scripts/gameplay/holdup_lines.gd
 msgid "Count to a hundred."
 msgstr ""
@@ -2181,6 +2227,10 @@ msgstr ""
 
 #: scripts/gameplay/challenges.gd
 msgid "Crack and Run"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Crack it, then ALL heave together."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -2207,6 +2257,10 @@ msgstr ""
 msgid "Crawl the cart hatch while the lasers are dark"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Crawl! Before the lasers come back."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Creating a Steam lobby..."
 msgstr ""
@@ -2222,6 +2276,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "Crew photo"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Crouch the whole way. Barrels roll."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -2370,9 +2428,17 @@ msgstr ""
 msgid "Desert Chemical Supply"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Desk, or his pocket if he's in. Sorry, sir."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 #: scripts/levels/grand_bank/vault_dial.gd
 msgid "Dial in the combination"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Diary's in the top drawer. Ignore the doodles."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2551,6 +2617,10 @@ msgstr ""
 msgid "Drill deposit box %d (loud)"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Drill from the tunnel side. Bring snacks."
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Drill open a vault or a safe."
 msgstr ""
@@ -2607,6 +2677,14 @@ msgstr ""
 msgid "Drill through the wall"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Drill through. Loud is fine tonight."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Drill, then ALL heave together."
+msgstr ""
+
 #: scripts/gameplay/drill_heat.gd
 msgid "Drilling… watch the heat"
 msgstr ""
@@ -2650,6 +2728,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Drop the bags down Pigeon Court"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Drop the bags down the court. Someone catch!"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -2726,6 +2808,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/vpo_digits.gd
 msgid "Empty: the sticky note is in your notebook"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Engine running. Do NOT let Rook drive."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -2810,6 +2896,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Everyone in the van"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Everyone loves lunch. Ring it and hide."
 msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
@@ -3307,6 +3397,18 @@ msgstr ""
 msgid "Gold drill"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Gold goes up, you go up. Meet in the bay."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Gold is heavy. Use the cart. Knees!"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Gold rides, you walk. Meet it upstairs."
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Gold trim"
 msgstr ""
@@ -3753,6 +3855,10 @@ msgstr ""
 msgid "Heavy Lifter"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Heavy. Two hands. Builders won't miss it."
+msgstr ""
+
 #: scripts/gameplay/progression.gd
 msgid "Heist finished"
 msgstr ""
@@ -3964,6 +4070,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Holo"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Hook by the door. Easiest key all night."
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/hel_chopper.gd
@@ -4524,6 +4634,10 @@ msgstr ""
 msgid "Jailbird"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Jam it with anything. A shoe works."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Jam the man-trap's panel open"
 msgstr ""
@@ -4578,6 +4692,10 @@ msgstr ""
 msgid "Keep a torch handy."
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Keep going. It ends. Eventually."
+msgstr ""
+
 #: scripts/gameplay/hostages.gd
 msgid "Keep holding them — the knot is being pulled tight"
 msgstr ""
@@ -4586,12 +4704,20 @@ msgstr ""
 msgid "Keep the job undone: a crew still working is a crew still here when the sting lands."
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Key cabinet, left of the rifles. Don't touch the rifles."
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/csh_diary.gd
 msgid "Key in the override code: open the gate"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Key the code into the time-lock controller"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Key's on the wall. Leave the coins."
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -4662,6 +4788,10 @@ msgstr ""
 msgid "Ladder"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Ladder's rusty. Don't look down."
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "Landing"
 msgstr ""
@@ -4672,6 +4802,10 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "Laptop"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Lasers off. Tell everyone. Loudly. Quietly."
 msgstr ""
 
 #: scripts/levels/grand_bank/walk_in_freezer.gd
@@ -4726,6 +4860,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Left, right, left. Or right, left, right."
 msgstr ""
 
 #: scripts/levels/grand_bank/floor_polisher.gd
@@ -5103,6 +5241,10 @@ msgstr ""
 msgid "Masks"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Masks OFF for this one. Look boring."
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 msgid "Masks, tapes and takedowns, about 5 minutes"
 msgstr ""
@@ -5153,6 +5295,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Mind the floor. I just mopped it."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Mind the heat. Then heave the wheel."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -5457,6 +5603,10 @@ msgstr ""
 msgid "Nobody tripped the alarm."
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Nobody under it. Probably nobody."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_lever.gd
 msgid "Nobody's falling for that now"
 msgstr ""
@@ -5559,6 +5709,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Now GET IN THE VAN. Don't wave at the cameras."
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -5701,8 +5855,16 @@ msgstr ""
 msgid "One Mississippi… two Mississippi…"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "One at a time!! Outer door shuts first."
+msgstr ""
+
 #: scripts/levels/grand_bank/cage_slot.gd
 msgid "One at a time: no tool needed"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "One digit per desk. Write them down!"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -6004,6 +6166,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Pass It On"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Pass it through the bars. Don't drop it on toes."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -6652,6 +6818,10 @@ msgstr ""
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone, and who goes near a pay phone."
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Rota's on the fridge. Don't eat the yoghurt."
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Rules are rules."
 msgstr ""
@@ -6997,6 +7167,10 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "She likes compliments. Not about the vault."
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Shh!"
 msgstr ""
@@ -7120,6 +7294,10 @@ msgstr ""
 msgid "Slippery little... I just had these trousers pressed!"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Slow and quiet. Hot. Don't lick it."
+msgstr ""
+
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"
 msgstr ""
@@ -7148,6 +7326,10 @@ msgstr ""
 msgid "Smash-and-grab"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Smile. Customers smile. Probably."
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Smoke grenade"
 msgstr ""
@@ -7158,6 +7340,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Snacks? Now you're speaking my language."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Snip snip. Gold!"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -7297,6 +7483,10 @@ msgstr ""
 msgid "Stamped: the inspection order is on your keyring"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Stand BACK. Further. Further than that."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Stand at the phone and hold {interact} until the call goes through."
 msgstr ""
@@ -7368,6 +7558,11 @@ msgstr ""
 msgid "Steam: ready"
 msgstr ""
 
+#: scripts/ui/manual_view.gd
+#, c-format
+msgid "Step %d"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Steward"
 msgstr ""
@@ -7395,6 +7590,10 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Storm the yacht"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Street hatch by Penny's. Mind your head."
 msgstr ""
 
 #: scripts/gameplay/progression.gd
@@ -7925,6 +8124,10 @@ msgstr ""
 msgid "The Clink"
 msgstr ""
 
+#: scripts/ui/manual_view.gd
+msgid "The Complete Fictional Guide"
+msgstr ""
+
 #: scripts/gameplay/crew_photo.gd
 msgid "The Crew and one (1) statue, moments before the bank noticed."
 msgstr ""
@@ -7951,6 +8154,10 @@ msgstr ""
 
 #: scripts/gameplay/crew_photo.gd
 msgid "The Crew, moments before their mugshots."
+msgstr ""
+
+#: scripts/ui/manual_view.gd
+msgid "The End"
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -8058,6 +8265,10 @@ msgstr ""
 msgid "The Quiet Professional"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "The ROTA says which locker. Read it first!!"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The Smooth Talk"
 msgstr ""
@@ -8134,6 +8345,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "The bond plate"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "The box CHIMES. Grab it and walk away fast."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
@@ -8718,6 +8933,10 @@ msgstr ""
 msgid "The plant deck, on the roof: a minute of emergency lighting. The cameras and the lasers go dark; a guard comes up."
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "The plaque has a digit. Nobody reads plaques."
+msgstr ""
+
 #: scripts/gameplay/game.gd
 msgid "The police are storming the building!"
 msgstr ""
@@ -9008,6 +9227,10 @@ msgstr ""
 msgid "The vault laser is switched off"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "The vault maker's manual. Not this one."
+msgstr ""
+
 #: scripts/levels/grand_bank/vault_thermal_lock.gd
 msgid "The vault's thermal lock: a thermal drill burns through it"
 msgstr ""
@@ -9193,6 +9416,10 @@ msgstr ""
 msgid "Throw the breaker on the plant deck"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Thump it. Harder. It owes you."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_gags.gd
 msgid "Thump the ATM"
 msgstr ""
@@ -9329,6 +9556,10 @@ msgstr ""
 msgid "Top hat"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Top shelf in the stores. Big red handles."
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "Total: $%s   ·   +%d XP"
@@ -9446,6 +9677,10 @@ msgstr ""
 msgid "Two bags secured, by chopper or by van. More is better, but two is the plan."
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Two bags. TWO. Then leave."
+msgstr ""
+
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Two of you push it at full pace"
 msgstr ""
@@ -9469,6 +9704,10 @@ msgstr ""
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Tying up %s…"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Type the code slowly. No laptop needed!"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -9731,6 +9970,10 @@ msgstr ""
 msgid "WORK IN PROGRESS"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Wait for the window. Then GO."
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Wait, come back, I have questions!"
 msgstr ""
@@ -9766,6 +10009,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Walk back out through the roller door, then hold {mask}."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Walk him ALL the way down. He wanders."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -9830,6 +10077,10 @@ msgstr ""
 msgid "Watchman"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Wave at the camera! Smile for the news."
+msgstr ""
+
 #: scripts/gameplay/pings.gd
 msgid "Way in"
 msgstr ""
@@ -9866,6 +10117,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Well. You clearly understand quality."
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Wellies recommended."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -10042,6 +10297,7 @@ msgid "YARD — chained gate"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
+#: scripts/ui/manual_notes.gd
 msgid "YOU ARE HERE"
 msgstr ""
 
@@ -10166,6 +10422,10 @@ msgstr ""
 msgid "You've been standing there a while, friend."
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "You've got this. Probably."
+msgstr ""
+
 #: scripts/talk/talk_input.gd
 #, c-format
 msgid "You: \"%s\""
@@ -10277,6 +10537,11 @@ msgstr ""
 msgid "Zzz"
 msgstr ""
 
+#: scripts/ui/manual_view.gd
+#, c-format
+msgid "[%s]"
+msgstr ""
+
 #: scripts/ui/captions.gd
 msgid "[Alarm blaring]"
 msgstr ""
@@ -10319,6 +10584,16 @@ msgstr ""
 
 #: scripts/vfx/vfx.gd
 msgid "[Whoosh]"
+msgstr ""
+
+#: scripts/ui/manual_view.gd
+#, c-format
+msgid "[bgcolor=#fff06688]%s[/bgcolor]"
+msgstr ""
+
+#: scripts/ui/manual_view.gd
+#, c-format
+msgid "[s]%s[/s]"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -10717,6 +10992,10 @@ msgstr ""
 msgid "president"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "property of THE CREW. hands off!"
+msgstr ""
+
 #: scripts/ui/locker.gd
 #, c-format
 msgid "rank %d · %s"
@@ -10760,6 +11039,10 @@ msgstr ""
 
 #: scripts/levels/chemical_level.gd
 msgid "side door"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "skipped. never mind."
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -11110,6 +11393,10 @@ msgstr ""
 
 #: scripts/ui/hud_declutter.gd
 msgid "{interact} use"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "{line_next}: turn the page"
 msgstr ""
 
 #: scripts/ui/hud_declutter.gd

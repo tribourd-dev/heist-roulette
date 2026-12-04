@@ -12,7 +12,11 @@ func gb() -> GrandBankLevel:
 	return level as GrandBankLevel
 
 
+## `n` on duty, or null. Null too with no level: Play again during the ride
+## cleans the night up before the target is built (#569).
 func guard_named(n: String) -> Node3D:
+	if not is_instance_valid(level):
+		return null
 	for g in level.guards:
 		if is_instance_valid(g) and str(g.name) == n:
 			return g
@@ -20,6 +24,8 @@ func guard_named(n: String) -> Node3D:
 
 
 func civilian_named(n: String) -> Node3D:
+	if not is_instance_valid(level):
+		return null
 	for c in level.civilians:
 		if is_instance_valid(c) and str(c.name) == n:
 			return c
