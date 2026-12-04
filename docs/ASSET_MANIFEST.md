@@ -694,3 +694,11 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The pump room's flood valve | `roles/pmp_valve.gd` (two boxes) | A red wheel valve on a fat pipe, "DO NOT OPEN" stencil |
 | Flood water in the gate hall | five SlipTrip puddle discs | A shallow water sheet over the gate hall floor, ripples, readable as slippery |
 | Sounds: the server relay click, the breaker thunk and emergency hum, pipes groaning and water | levers are silent today (their noise is gameplay only) | Click 0.3 s; thunk 0.5 s plus a 60 s hum loop; pipes 2 s plus running water loop |
+
+
+## Grand Bank vault routes: route and tool rooms (2026-12-03; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| The barrel ramp's crawl (#500): timber ramp and landings, brick sides and lid, the hatch over its mouth, two barrels, the "BARREL RAMP" board | `roles/cel_ramp.gd` builds them from boxes and cylinders | Inside sizes stay as built (1.2 m wide, 1.25 m clear over the floor, 20° ramp); a worn timber ramp with battens to crawl on, a hinged wooden hatch (open and shut states), old ale barrels; reads as a cellar delivery chute at a glance |
+| Sounds: the hatch prised open; crawling on timber | the hatch uses the vent grate's event (`vent_opened`) | Quiet (a stealth way in): under the footstep level |
