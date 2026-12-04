@@ -151,18 +151,94 @@ func test_a_real_remote_player_gets_the_cartoon_body() -> void:
 	assert_null(p.get_node_or_null("CrewBody"), "no mannequin any more")
 
 
-func test_airborne_comes_from_the_copy_moving_up_or_down() -> void:
+func test_airborne_comes_from_the_copy_falling_like_a_jump() -> void:
 	var p := _fake()
 	add_child_autofree(p)
 	var b := ToonCrew.attach(p, true)
 	await wait_process_frames(2)
+	b.set_process(false)  # stepped by hand at 60 fps below
+	var dt := 1.0 / 60.0
 	for i in 10:
-		await wait_process_frames(1)
+		b._process(dt)
 	assert_false(b.airborne(), "standing still: on the floor (a remote copy never calls move_and_slide)")
-	for i in 10:
-		p.global_position.y += 0.08
-		await wait_process_frames(1)
-	assert_true(b.airborne(), "rising: a jump")
+	# Up a flight of stairs at a steady 2.6 m/s (a walk up the staff stairs), then
+	# off the top: at most a blip in the air, too short to land from (the jiggle,
+	# 2026-12-03: every flight used to end in a landing squash).
+	var stairs_air := 0.0
+	var longest := 0.0
+	for i in 70:
+		if i < 40:
+			p.global_position.y += 2.6 * dt
+		b._process(dt)
+		stairs_air = stairs_air + dt if b.airborne() else 0.0
+		longest = maxf(longest, stairs_air)
+	assert_lt(longest, ToonBody.AIR_MIN, "climbing stairs and stepping off the top: no landing")
+	# A jump: up at 6 m/s, gravity 20 (0.6 s up and down).
+	var vy := 6.0
+	var y0 := p.global_position.y
+	var air := 0.0
+	while p.global_position.y >= y0:
+		vy -= 20.0 * dt
+		p.global_position.y += vy * dt
+		b._process(dt)
+		air += dt if b.airborne() else 0.0
+	assert_gt(air, ToonBody.AIR_MIN + 0.1, "a jump: in the air long enough to land")
+	b._process(dt)
+	assert_false(b.airborne(), "landed")
+
+
+func test_a_teleport_up_is_no_fall_and_no_run() -> void:
+	var p := _fake()
+	add_child_autofree(p)
+	var b := ToonCrew.attach(p, true)
+	await wait_process_frames(2)
+	b.set_process(false)
+	for fps: float in [60.0, 144.0, 240.0]:
+		var dt := 1.0 / fps
+		for i in int(fps):
+			b._process(dt)
+		p.global_position += Vector3(3.0, 20.0, 0.0)  # Play again: the basement to the street
+		var air := 0.0
+		var longest := 0.0
+		for i in int(fps):
+			b._process(dt)
+			air = air + dt if b.airborne() else 0.0
+			longest = maxf(longest, air)
+		assert_eq(longest, 0.0, "teleported up at %d fps: never in the air" % fps)
+		assert_ne(b.toon.current_pose(), "run", "not running off from the teleport")
+
+
+func test_a_jump_onto_a_counter_lands_at_any_frame_rate() -> void:
+	var p := _fake()
+	add_child_autofree(p)
+	var b := ToonCrew.attach(p, true)
+	await wait_process_frames(2)
+	b.set_process(false)
+	for fps: float in [60.0, 144.0, 240.0]:
+		var dt := 1.0 / fps
+		var floor_y := p.global_position.y
+		for i in int(fps):
+			b._process(dt)
+		var before := b.toon.landings
+		var vy := 6.0
+		var y := 0.0
+		while y >= 0.85 or vy > 0.0:  # up, then down onto a 0.85 m counter
+			vy -= 20.0 * dt
+			y += vy * dt
+			p.global_position.y = floor_y + maxf(y, 0.85 if vy < 0.0 else y)
+			b._process(dt)
+		for i in int(fps * 0.5):
+			b._process(dt)
+		assert_eq(b.toon.landings - before, 1, "onto a counter at %d fps: one landing" % fps)
+		p.global_position.y = floor_y
+		for i in int(fps):
+			b._process(dt)
+
+
+func test_is_falling_is_gravity_not_speed() -> void:
+	assert_true(ToonCrew.is_falling(-20.0), "gravity: in the air")
+	assert_false(ToonCrew.is_falling(0.0), "steady on stairs, up or down")
+	assert_false(ToonCrew.is_falling(30.0), "a landing's stop")
 
 
 ## #423: the toon kit draws the crew by default, the name label clears the
