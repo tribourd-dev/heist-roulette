@@ -72,7 +72,7 @@ func send_nearest_along(radius: float, at: Vector3, count: int, seconds: float, 
 
 ---
 
-### Task 1: Room-roles data, the builder and the coverage test (issue #ISSUE-F1)
+### Task 1: Room-roles data, the builder and the coverage test (issue #461)
 
 **Files:**
 - Create: `scripts/levels/grand_bank/gb_room_roles.gd`, the folder `scripts/levels/grand_bank/roles/` (one script per room; the room tasks fill it)
@@ -111,7 +111,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 4: Run, expect PASS**; run `--dev-route-run` on seed 0 and 2: unchanged `done: 12/12`.
 - [ ] **Step 5: Commit** `Grand Bank room roles: the data every room track builds on`.
 
-### Task 2: The crew's notebook and key passes (issue #ISSUE-F2)
+### Task 2: The crew's notebook and key passes (issue #462)
 
 **Files:**
 - Modify: `scripts/levels/grand_bank/gb_keyring.gd` (notes, `NOTES`, `PASSES`, `has_pass`), `scripts/levels/grand_bank/man_trap.gd` (`has_key("badge")` -> `has_pass("man_trap") != ""`, prompt names the key)
@@ -127,7 +127,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 4: Run, PASS.** `--dev-grand-run` on seed 0 still ends with the van leaving.
 - [ ] **Step 5: Commit** `Grand Bank: the crew's notebook and key passes`.
 
-### Task 3: Levers, errands and blackouts (issue #ISSUE-F3)
+### Task 3: Levers, errands and blackouts (issue #463)
 
 **Files:**
 - Create: `scripts/levels/grand_bank/gb_lever.gd`, `scripts/levels/grand_bank/gb_errands.gd`
@@ -149,7 +149,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 4: Run, PASS.**
 - [ ] **Step 5: Commit** `Grand Bank: levers, errands and blackouts`.
 
-### Task 4: The prep board (HUD) (issue #ISSUE-F4)
+### Task 4: The prep board (HUD) (issue #464)
 
 **Files:**
 - Create: `scripts/ui/prep_board.gd` (a `Control` built in code)
@@ -164,7 +164,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 4: Run, PASS.** Real run: `--level=grand_bank --seed=2 --start-heist --shot=.smoke/prep.png --shot-at=8` with a window; the six pips are visible.
 - [ ] **Step 5: Commit** `Grand Bank: the prep board`.
 
-### Task 5: The route generator (issue #ISSUE-F5)
+### Task 5: The route generator (issue #465)
 
 **Files:**
 - Create: `scripts/levels/grand_bank/gb_vault_routes.gd`
@@ -186,7 +186,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 4: Run, PASS.**
 - [ ] **Step 5: Commit** `Grand Bank: three routes into the vault, per seed`.
 
-### Task 6: The van route board and the vote (issue #ISSUE-F6)
+### Task 6: The van route board and the vote (issue #466)
 
 **Files:**
 - Create: `scripts/gameplay/route_board.gd` (`class_name RouteBoard extends Node`, interaction provider)
@@ -201,7 +201,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 4: Run, PASS.** Real run: host plus one `--join` client at staging (`--start-heist-in=20`), client votes card 3, host locks card 2; both `--log` lines show `route=1`.
 - [ ] **Step 5: Commit** `The van's route board: three routes, the crew votes, the host decides`.
 
-### Task 7: The route as the main objective (issue #ISSUE-F7)
+### Task 7: The route as the main objective (issue #467)
 
 **Files:**
 - Create: `scripts/levels/grand_bank/gb_route_tracker.gd`, `scripts/ui/route_line.gd`
@@ -216,7 +216,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 4: Run, PASS.** `--perf=30` on `--level=grand_bank --seed=2 --start-heist`: host process time within 0.1 ms of the baseline in `docs/PERFORMANCE.md`.
 - [ ] **Step 5: Commit** `Grand Bank: the chosen route is the main objective`.
 
-### Task 8: The route run (issue #ISSUE-F8)
+### Task 8: The route run (issue #468)
 
 **Files:**
 - Create: `scripts/levels/grand_bank/dev_vault_route_run.gd`
@@ -230,7 +230,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 5: Real run:** `"$G" --headless --path . -- --host --level=grand_bank --seed=0 --dev-vault-route-run --quit-after=900` ends `done: N/3`. N may be below 3 until the room tasks land: the run prints which steps' rooms are not built yet (`SKIP unbuilt <code>`), and counts a route completable when every built step passes. Repeat on seeds 1, 2, 7.
 - [ ] **Step 6: Commit** `--dev-vault-route-run: play each route's steps`.
 
-### Task 9: Heisting for Dummies, the item and reading it (issue #ISSUE-F9)
+### Task 9: Heisting for Dummies, the item and reading it (issue #469)
 
 **Files:**
 - Create: `scripts/gameplay/manual_item.gd` (extends `carryable.gd`), `scripts/ui/manual_view.gd`
@@ -245,7 +245,7 @@ func test_missing_scripts_are_skipped() -> void:  # build() with a row pointing 
 - [ ] **Step 4: Run, PASS.** Real run with a window: `--level=grand_bank --seed=0 --start-heist --shot=.smoke/manual.png` after a scripted pick and read (add a `--dev-manual` sub-step to the route run if simpler).
 - [ ] **Step 5: Commit** `Heisting for Dummies: a manual that costs a hand`.
 
-### Task 10: Guards and the manual (issue #ISSUE-F10)
+### Task 10: Guards and the manual (issue #470)
 
 **Files:**
 - Create: `scripts/gameplay/manual_watch.gd` (host node, child of heist when a manual exists)

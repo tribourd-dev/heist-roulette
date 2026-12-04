@@ -6,7 +6,7 @@ Design spec. Owner request, 2026-12-03, in the owner's words:
 2. "Add to the van an area that lets you pick from 1 of 3 routes into the vault as a main objective, to nudge the players in the right direction, with the steps needed to get out with the money."
 3. "Players will need to memorize the path unless they chose to bring the manual with them, a new item that has a step-by-step guide on how to complete that heist. Call it Heisting for Dummies."
 
-Builds on `docs/superpowers/specs/2026-12-01-grand-bank-design.md` (the Grand Bank spec: sections 3 "The vault deep within", 5 "Set pieces", 6 "Population", 7 "Seeded variation"). Epic #357's family.
+Design issue #460; epic #509 (48 task issues, one per plan task). Builds on `docs/superpowers/specs/2026-12-01-grand-bank-design.md` (the Grand Bank spec: sections 3 "The vault deep within", 5 "Set pieces", 6 "Population", 7 "Seeded variation"). Epic #357's family.
 
 Plans (each task is its own GitHub issue, listed in the epic):
 
