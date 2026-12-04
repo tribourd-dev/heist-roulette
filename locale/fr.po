@@ -7616,6 +7616,9 @@ msgstr ""
 msgid "What phone?"
 msgstr ""
 
+msgid "Wheee! Gloves on for the rope."
+msgstr ""
+
 msgid "Wheel the bullion cart"
 msgstr ""
 

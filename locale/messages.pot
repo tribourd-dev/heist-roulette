@@ -10143,6 +10143,10 @@ msgstr ""
 msgid "What phone?"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Wheee! Gloves on for the rope."
+msgstr ""
+
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Wheel the bullion cart"
 msgstr ""
