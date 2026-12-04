@@ -122,7 +122,7 @@ const COUNTS := {
 ## Counters only the saboteur can earn: no award may read them.
 const SABOTEUR_ONLY: Array[String] = ["stalls", "florist_calls", "swaps", "rigs", "rigs_popped"]
 ## Counters that mean a player did something (for Bystander and Ghost).
-const ACTIVE: Array[String] = ["thrown", "grabbed", "secured", "took", "rescues", "takedowns", "tased", "shots",
+const ACTIVE: Array[String] = ["thrown", "grabbed", "phone_fixes", "home_calls", "secured", "took", "rescues", "takedowns", "tased", "shots",
 	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks",
 	"statue_steadies", "statue_clangs", "statue_crashes", "cart_helps", "tubes", "rides", "chandeliers", "boxes", "clocks",
 	"guards_frozen", "letters", "sell_bells"]

@@ -17,7 +17,7 @@ const COLOR_CHAOS := Palette.NORMAL_CHAOS
 const COLOR_SABOTEUR := Palette.NORMAL_DANGER
 
 const CREW_TITLE := "You are CREW — make the score and get out. A saboteur? Maybe not."
-const SABOTEUR_TITLE := "You are the SABOTEUR — don't let the crew get out with the score."
+const SABOTEUR_TITLE := "You are the INFORMANT — get the evidence, call it in, ride the van."
 
 ## The card's band ends this far above the screen centre: above the crosshair,
 ## the detection arcs and the "Hold E" prompt (#225), so it never covers them.
@@ -153,7 +153,7 @@ static func informant_lines(inf: Dictionary) -> PackedStringArray:
 			out.append("✓ " + I18n.t("The sting is in place."))
 		else:
 			out.append("… " + I18n.t("The sting is setting up: keep the van here."))
-		out.append("• " + Glyphs.fill(I18n.t("Hold {interact} on the van's hood to stall it (once).")))
+		out.append(("✓ " if inf.get("stalled", false) else "• ") + Glyphs.fill(I18n.t("Hold {interact} on the van's hood to stall it (once).")))
 	return out
 
 
@@ -255,10 +255,10 @@ func _process(delta: float) -> void:
 		# Flicker between the two outcomes, slowing down towards the end.
 		var step := 0.06 + 0.12 * (_t / SPIN_TIME)
 		var crew_now := int(_t / step) % 2 == 0
-		_spin.text = "CREW" if crew_now else "SABOTEUR"
+		_spin.text = "CREW" if crew_now else "INFORMANT"
 		_spin.modulate = COLOR_CREW if crew_now else Palette.danger(Palette.enabled())
 		return
-	_spin.text = "SABOTEUR" if _role == "saboteur" else "CREW"
+	_spin.text = "INFORMANT" if _role == "saboteur" else "CREW"
 	_spin.modulate = _card.color
 	_title.text = _card.title
 	var pointer := pointer_text(_role, _objective_id)

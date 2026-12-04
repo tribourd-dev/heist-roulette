@@ -198,6 +198,8 @@ static func suspect_for(id: int, name: String, prof) -> Dictionary:
 ## Host: the reveal and each player's payout context, as the heist ended.
 func _snapshot_end(outcome: Dictionary) -> Dictionary:
 	var reveal := build_reveal(outcome.get("winner", "none"))
+	if str(outcome.get("ending", "")) != "":
+		reveal["ending"] = outcome.ending  # the Informant's ending (#517): after the Lineup, with the winner
 	# Crew objective ✓/✗ (#11): peer id -> completed, from the ObjectiveTracker.
 	var tracker := get_tree().get_first_node_in_group("objective_tracker")
 	if tracker != null and _level != null:

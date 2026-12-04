@@ -120,14 +120,18 @@ func _apply() -> void:
 	_parked_for = _level_key()
 
 
-## The result line the Informant adds (#517), packed for result_text, or "".
-## Pure. `failed`: the heist ended FAILED (busted, SWAT, everyone down).
-static func result_line(winner: String, failed: bool, saboteur: int, in_place: bool, informant_aboard: bool) -> String:
+## The ending line the Informant adds to the reveal (#517), packed, or "".
+## Pure. `failed`: the heist ended FAILED (busted, SWAT, everyone down);
+## `in_van`: the informant was in the van (escaped), free or held down.
+static func result_line(winner: String, failed: bool, saboteur: int, in_place: bool, informant_aboard: bool,
+		in_van := false) -> String:
 	if saboteur == -1:
 		return ""
 	if winner == "saboteur":
 		return I18n.pack("Pulled over three blocks from the bank: the informant wins.")
 	if winner == "crew" and in_place and not informant_aboard:
+		if in_van:
+			return I18n.pack("The informant was held down in the van: the crew wins.")
 		return I18n.pack("The informant was left behind: the crew wins.")
 	if failed and winner == "none":
 		return I18n.pack("The bank wins.")

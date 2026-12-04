@@ -621,6 +621,8 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 			_:
 				lines.append(I18n.t("Verdict: split, no majority."))
 	lines.append("")
+	if str(reveal.get("ending", "")) != "":
+		lines.append(I18n.show(reveal.ending))  # the Informant's ending (#517)
 	if saboteur == -1:
 		lines.append(I18n.t("There was no saboteur this time."))
 	elif reveal.get("saboteur_left", false):

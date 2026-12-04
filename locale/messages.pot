@@ -2517,10 +2517,6 @@ msgstr ""
 msgid "Drag to turn"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Drill a truck lock: it's loud."
-msgstr ""
-
 #: scripts/levels/grand_bank/deposit_roulette.gd
 #, c-format
 msgid "Drill deposit box %d (loud)"
@@ -3011,10 +3007,6 @@ msgstr ""
 msgid "For you? I'll see what I can do."
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Force a keycard door open: it's loud."
-msgstr ""
-
 #: scripts/levels/grand_bank/bullion_cage.gd
 msgid "Force the cage (loud)"
 msgstr ""
@@ -3022,10 +3014,6 @@ msgstr ""
 #: scripts/gameplay/obstacles/keycard_door.gd
 #: scripts/levels/grand_bank/gb_door.gd
 msgid "Force the door (loud)"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Force the garage door: it's loud."
 msgstr ""
 
 #: scripts/gameplay/obstacles/chained_gate.gd
@@ -4250,6 +4238,7 @@ msgid "I've told you three times now!"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
+#: scripts/ui/role_card.gd
 msgid "INFORMANT"
 msgstr ""
 
@@ -4561,20 +4550,12 @@ msgstr ""
 msgid "Khaki"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Kick the boathouse skylight in instead of cutting it: it's loud."
-msgstr ""
-
 #: scripts/gameplay/saboteur_levers.gd
 msgid "Kick the engine back to life"
 msgstr ""
 
 #: scripts/gameplay/obstacles/skylight.gd
 msgid "Kick the skylight in (loud)"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Kick the skylight in instead of cutting it: it's loud."
 msgstr ""
 
 #: scripts/levels/grand_bank/stud_wall.gd
@@ -4648,10 +4629,6 @@ msgid "Leap onto the chandelier"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
-msgid "Leave a body where a guard will find it."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
 msgid "Leave a tool somewhere the crew won't find it."
 msgstr ""
 
@@ -4675,10 +4652,6 @@ msgstr ""
 msgid "Leave in the van — SHORT of the score ($%s of $%s): all %d must be aboard, %d are"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Leave the gate chained (force it instead: it's loud)."
-msgstr ""
-
 #: scripts/ui/settings_menu.gd
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr ""
@@ -4689,10 +4662,6 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/hal_crash.gd
 msgid "Let the chandelier's winch go"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Let the watchman see you acting: he goes straight for the phone."
 msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_mail_day.gd
@@ -4937,10 +4906,6 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Make me."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Make sure the bolt cutters never reach the gate (force it instead: it's loud)."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -6567,10 +6532,6 @@ msgstr ""
 msgid "Running out to the alley"
 msgstr ""
 
-#: scripts/ui/role_card.gd
-msgid "SABOTEUR"
-msgstr ""
-
 #: scripts/levels/mansion_level.gd
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
@@ -6885,10 +6846,6 @@ msgstr ""
 
 #: scripts/levels/grand_bank/timelock_charge.gd
 msgid "Set the thermal charge on the time lock"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Set the thermal charge where a camera can see the glow."
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -7239,14 +7196,6 @@ msgstr ""
 msgid "Steam: ready"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Step into the owner's suite lasers while the cameras are on."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Step into the sculpture hall's lasers while the cameras are on."
-msgstr ""
-
 #: scripts/levels/marina_level.gd
 msgid "Steward"
 msgstr ""
@@ -7593,6 +7542,14 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Take the long way round the owner's suite lasers: a slow crew gives the sting time."
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Take the long way round the sculpture hall's lasers: a slow crew gives the sting time."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -8303,6 +8260,10 @@ msgstr ""
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "The informant (%s) left the game."
+msgstr ""
+
+#: scripts/gameplay/sting.gd
+msgid "The informant was held down in the van: the crew wins."
 msgstr ""
 
 #: scripts/gameplay/sting.gd
@@ -9136,14 +9097,6 @@ msgstr ""
 msgid "Trip the breaker"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Trip the count room lasers."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Trip the safe room lasers."
-msgstr ""
-
 #: scripts/ui/character_screen.gd
 msgid "Trousers"
 msgstr ""
@@ -9184,10 +9137,6 @@ msgstr ""
 
 #: scripts/levels/grand_bank/vault_keyhole.gd
 msgid "Turn the key"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Turn the security cameras back on after someone disables them."
 msgstr ""
 
 #: scripts/levels/grand_bank/tube_network.gd
@@ -9849,7 +9798,7 @@ msgid "You are CREW — make the score and get out. A saboteur? Maybe not."
 msgstr ""
 
 #: scripts/ui/role_card.gd
-msgid "You are the SABOTEUR — don't let the crew get out with the score."
+msgid "You are the INFORMANT — get the evidence, call it in, ride the van."
 msgstr ""
 
 #: scripts/gameplay/lineup.gd

@@ -28,7 +28,7 @@ func test_saboteur_card() -> void:
 	var c := RoleCardScript.card_for("saboteur", "")
 	assert_eq(c.title, RoleCardScript.SABOTEUR_TITLE)
 	assert_false(c.title.contains("run out the clock"), "the clock alone doesn't win any more")
-	assert_string_contains(c.title, "score")
+	assert_string_contains(c.title, "call it in")
 	assert_eq(c.objective, "")
 	assert_eq(c.color, RoleCardScript.COLOR_SABOTEUR)
 
@@ -64,6 +64,9 @@ func test_the_informants_missions_then_the_call_then_the_sting() -> void:
 	inf.sting = true
 	l = RoleCardScript.informant_lines(inf)
 	assert_eq(l[3], "✓ The sting is in place.")
+	assert_true(l[4].begins_with("• "), "the stall not used yet")
+	inf.stalled = true
+	assert_true(RoleCardScript.informant_lines(inf)[4].begins_with("✓ "), "used: ticked (#517 review)")
 	assert_eq(RoleCardScript.informant_lines({}).size(), 0)
 	for m in Informant.POOL:
 		assert_ne(RoleCardScript.mission_text(m), m, "%s has its words" % m)

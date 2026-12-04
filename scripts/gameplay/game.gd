@@ -224,6 +224,7 @@ func _open_picker() -> void:
 
 
 func _on_session_ended() -> void:
+	_secret_args = []
 	_picker.close()
 	for p in _players.get_children():
 		p.queue_free()
@@ -376,8 +377,9 @@ func _on_role_received(role: String, objective_id: String, task_lines: PackedStr
 
 
 ## Redraw our secret corner's text: the informant's missions, call and sting (#517).
+## Only for this heist's role, while it runs: never a stale corner (#517 review).
 func _refresh_secret() -> void:
-	if not _secret_args.is_empty():
+	if not _secret_args.is_empty() and _heist.is_active():
 		_hud.update_secret_lines(_secret_lines())
 
 
@@ -385,7 +387,8 @@ func _secret_lines() -> PackedStringArray:
 	var inf: Informant = _heist.get_informant()
 	var progress := {}
 	if inf != null and _secret_args[0] == "saboteur":
-		progress = {"missions": inf.my_missions, "done": inf.my_done, "called": inf.my_called, "sting": inf.my_sting}
+		progress = {"missions": inf.my_missions, "done": inf.my_done, "called": inf.my_called, "sting": inf.my_sting,
+			"stalled": inf.my_stalled}
 	return RoleCard.secret_lines(_secret_args[0], _secret_args[1], _secret_args[2], progress)
 
 
@@ -408,6 +411,8 @@ func _on_heist_state_changed(new_state: int) -> void:
 	var ended := new_state == HeistScript.State.ESCAPED or new_state == HeistScript.State.FAILED
 	var was_ended := _last_state == HeistScript.State.ESCAPED or _last_state == HeistScript.State.FAILED
 	_last_state = new_state
+	if ended or new_state == HeistScript.State.STAGING:
+		_secret_args = []  # the informant's progress redraws only this heist's corner (#517)
 	if new_state == HeistScript.State.STAGING:
 		_hud.clear_secret()  # no stale role from the last heist
 		_role_card.hide_card()

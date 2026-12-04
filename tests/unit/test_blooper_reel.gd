@@ -422,3 +422,4 @@ func test_the_call_and_the_repairs_make_the_reel() -> void:
 	assert_true(lines.any(func(l: String) -> bool: return l.contains("called the florist")), "the informant's call: %s" % [lines])
 	assert_true(lines.any(func(l: String) -> bool: return l.contains("fixed the pay phone")), "a repair")
 	assert_true("florist_calls" in BlooperReel.SABOTEUR_ONLY, "the call wins nobody an award")
+	assert_true("phone_fixes" in BlooperReel.ACTIVE and "home_calls" in BlooperReel.ACTIVE, "fixing phones is doing something")

@@ -271,13 +271,33 @@ func test_the_endings_line() -> void:
 	assert_eq(Sting.result_line("none", true, -1, false, false), "", "no saboteur: as before")
 
 
-func test_the_sting_line_reaches_the_results() -> void:
+## The ending names a winner: it travels with the reveal, after the Lineup,
+## never in the synced result text the voters can read (#517 review).
+func test_the_ending_waits_for_the_reveal() -> void:
 	roles.saboteur = B
 	_sting_in_place()
 	heist.cash = heist.score_line()
 	_board([HOST, A, B])
+	watch_signals(heist)
 	heist.request_interact("van")
-	assert_string_contains(I18n.show(heist.result_text), "Pulled over three blocks")
+	assert_false(I18n.show(heist.result_text).contains("informant"), "not in the synced result")
+	assert_string_contains(I18n.show(_ended().ending), "Pulled over three blocks")
+	var reveal := {"saboteur": B, "objectives": {}, "winner": "saboteur", "ending": _ended().ending}
+	var lines := ResultsScreen.format_reveal(reveal, [{"id": B, "name": "Bea", "status": I18n.pack("escaped")}])
+	assert_true(Array(lines).any(func(l: String) -> bool: return l.contains("Pulled over")), "the reveal says it")
+
+
+func test_the_endings_edge_cases() -> void:
+	assert_eq(I18n.show(Sting.result_line("none", true, B, true, false)), "The bank wins.", "SWAT with the sting set")
+	assert_eq(I18n.show(Sting.result_line("crew", false, B, true, false, true)), "The informant was held down in the van: the crew wins.")
+	assert_eq(Sting.result_line("none", false, B, true, false), "", "short, the informant left behind: the result says short")
+
+
+func test_walking_out_has_no_ending() -> void:
+	roles.saboteur = B
+	watch_signals(heist)
+	heist._end(S.FAILED, I18n.pack("The crew walked out."), true)
+	assert_eq(_ended().ending, "")
 
 
 func test_the_informant_is_told_the_sting_is_in_place() -> void:

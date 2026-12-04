@@ -1900,9 +1900,6 @@ msgstr "拖走"
 msgid "Drag to turn"
 msgstr ""
 
-msgid "Drill a truck lock: it's loud."
-msgstr "钻开卡车的锁：很吵。"
-
 #, c-format
 msgid "Drill deposit box %d (loud)"
 msgstr ""
@@ -2270,17 +2267,11 @@ msgstr ""
 msgid "For you? I'll see what I can do."
 msgstr ""
 
-msgid "Force a keycard door open: it's loud."
-msgstr "强行打开门卡门：很吵。"
-
 msgid "Force the cage (loud)"
 msgstr ""
 
 msgid "Force the door (loud)"
 msgstr "强行开门（很吵）"
-
-msgid "Force the garage door: it's loud."
-msgstr ""
 
 msgid "Force the gate (loud)"
 msgstr "强行开大门（很吵）"
@@ -3431,16 +3422,10 @@ msgstr ""
 msgid "Khaki"
 msgstr ""
 
-msgid "Kick the boathouse skylight in instead of cutting it: it's loud."
-msgstr ""
-
 msgid "Kick the engine back to life"
 msgstr ""
 
 msgid "Kick the skylight in (loud)"
-msgstr ""
-
-msgid "Kick the skylight in instead of cutting it: it's loud."
 msgstr ""
 
 msgid "Kick through the stud wall (loud)"
@@ -3496,9 +3481,6 @@ msgstr ""
 msgid "Leap onto the chandelier"
 msgstr ""
 
-msgid "Leave a body where a guard will find it."
-msgstr ""
-
 msgid "Leave a tool somewhere the crew won't find it."
 msgstr "把一件工具留在团伙找不到的地方。"
 
@@ -3517,9 +3499,6 @@ msgstr ""
 msgid "Leave in the van — SHORT of the score ($%s of $%s): all %d must be aboard, %d are"
 msgstr ""
 
-msgid "Leave the gate chained (force it instead: it's loud)."
-msgstr "让大门保持上锁（改为强行打开：很吵）。"
-
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr "左摇杆移动 · 右摇杆视角 · A 跳跃 · X 使用 · B 丢下 · Y 投掷"
 
@@ -3527,9 +3506,6 @@ msgid "Let go of the polisher"
 msgstr ""
 
 msgid "Let the chandelier's winch go"
-msgstr ""
-
-msgid "Let the watchman see you acting: he goes straight for the phone."
 msgstr ""
 
 msgid "Lift the driver's key card"
@@ -3713,9 +3689,6 @@ msgstr ""
 
 msgid "Make me."
 msgstr ""
-
-msgid "Make sure the bolt cutters never reach the gate (force it instead: it's loud)."
-msgstr "确保断线钳永远到不了大门（改为强行打开：很吵）。"
 
 msgid "Make sure the drill never reaches the safe room."
 msgstr ""
@@ -4938,9 +4911,6 @@ msgstr ""
 msgid "Running out to the alley"
 msgstr ""
 
-msgid "SABOTEUR"
-msgstr "内鬼"
-
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
@@ -5175,9 +5145,6 @@ msgid "Set the thermal charge on the plug"
 msgstr ""
 
 msgid "Set the thermal charge on the time lock"
-msgstr ""
-
-msgid "Set the thermal charge where a camera can see the glow."
 msgstr ""
 
 msgid "Settings"
@@ -5439,12 +5406,6 @@ msgstr "Steam：关闭——%s"
 msgid "Steam: ready"
 msgstr "Steam：就绪"
 
-msgid "Step into the owner's suite lasers while the cameras are on."
-msgstr ""
-
-msgid "Step into the sculpture hall's lasers while the cameras are on."
-msgstr ""
-
 msgid "Steward"
 msgstr ""
 
@@ -5701,6 +5662,12 @@ msgid "Take the clerk's cage key in the counting room"
 msgstr ""
 
 msgid "Take the lockpicks from the tool rack (hold {interact}), then pick the office lock."
+msgstr ""
+
+msgid "Take the long way round the owner's suite lasers: a slow crew gives the sting time."
+msgstr ""
+
+msgid "Take the long way round the sculpture hall's lasers: a slow crew gives the sting time."
 msgstr ""
 
 msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
@@ -6237,6 +6204,9 @@ msgstr ""
 
 #, c-format
 msgid "The informant (%s) left the game."
+msgstr ""
+
+msgid "The informant was held down in the van: the crew wins."
 msgstr ""
 
 msgid "The informant was left behind: the crew wins."
@@ -6863,12 +6833,6 @@ msgstr ""
 msgid "Trip the breaker"
 msgstr ""
 
-msgid "Trip the count room lasers."
-msgstr "触发点钞室的激光。"
-
-msgid "Trip the safe room lasers."
-msgstr ""
-
 msgid "Trousers"
 msgstr ""
 
@@ -6898,9 +6862,6 @@ msgstr ""
 
 msgid "Turn the key"
 msgstr ""
-
-msgid "Turn the security cameras back on after someone disables them."
-msgstr "有人关闭监控摄像头后，把它们重新打开。"
 
 msgid "Turn the tube dial"
 msgstr ""
@@ -7391,7 +7352,7 @@ msgstr ""
 msgid "You are CREW — make the score and get out. A saboteur? Maybe not."
 msgstr ""
 
-msgid "You are the SABOTEUR — don't let the crew get out with the score."
+msgid "You are the INFORMANT — get the evidence, call it in, ride the van."
 msgstr ""
 
 msgid "You called it in the lineup"

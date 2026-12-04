@@ -10,7 +10,6 @@ extends RefCounted
 
 const BY_LEVEL := {
 	"bank": [
-		"Turn the security cameras back on after someone disables them.",
 		"Get an innocent crew member tied up.",
 		"Make sure the drill never reaches the vault.",
 		"Leave a tool somewhere the crew won't find it.",
@@ -26,45 +25,34 @@ const BY_LEVEL := {
 	"depot": [
 		"Open the wrong truck first.",
 		"Make sure the spreader stays in the van.",
-		"Leave the gate chained (force it instead: it's loud).",
-		"Drill a truck lock: it's loud.",
 		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"casino": [
-		"Trip the count room lasers.",
 		"Waste the EMP: throw it where it does nothing.",
 		"Make sure the keycard cloner never gets a card.",
-		"Force a keycard door open: it's loud.",
 		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"chemical": [
-		"Set the thermal charge where a camera can see the glow.",
 		"Make sure the hand truck stays on the loading bay.",
 		"Drop a drum somewhere awkward: up the stairs is best.",
-		"Let the watchman see you acting: he goes straight for the phone.",
 		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"museum": [
-		"Step into the sculpture hall's lasers while the cameras are on.",
+		"Take the long way round the sculpture hall's lasers: a slow crew gives the sting time.",
 		"Make sure the keycard cloner never gets the curator's badge.",
-		"Kick the skylight in instead of cutting it: it's loud.",
 		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"marina": [
 		"Make sure the keycard cloner never gets a member's card.",
-		"Kick the boathouse skylight in instead of cutting it: it's loud.",
-		"Step into the owner's suite lasers while the cameras are on.",
+		"Take the long way round the owner's suite lasers: a slow crew gives the sting time.",
 		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"mansion": [
-		"Trip the safe room lasers.",
 		"Make sure the keycard cloner never gets the valet's card.",
-		"Force the garage door: it's loud.",
 		"Make sure the drill never reaches the safe room.",
 		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"jewelry": [
-		"Make sure the bolt cutters never reach the gate (force it instead: it's loud).",
 		"Make sure the glass cutter stays at the van.",
 		"Make sure the drill never reaches the safe.",
 		"Get an innocent crew member tied up.",
@@ -83,7 +71,6 @@ const EVERY_TARGET := [
 	"Stay close to the van when it's time to go: the sting needs you aboard.",
 	"Point the crew at someone else when they get suspicious.",
 	"Don't get tied up: a tied informant stays behind.",
-	"Leave a body where a guard will find it.",
 	"Keep the job undone: a crew still working is a crew still here when the sting lands.",
 	"Drop loot somewhere silly: a slow crew gives the sting time.",
 	"Waste the taser's charges.",
