@@ -5119,6 +5119,10 @@ msgstr ""
 msgid "Move along, please."
 msgstr ""
 
+#: scripts/gameplay/informant.gd
+msgid "Move the tracker here (only you see this)"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_keyring.gd
 msgid "Mr Fennimore's bowler hat"
 msgstr ""

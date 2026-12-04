@@ -15,11 +15,11 @@ extends Node
 ##
 ## | id          | done when |
 ## |-------------|-----------|
-## | tag_bag     | T on a loose loot bag (TAG_HOLD), and that bag is later secured by anyone |
+## | tag_bag     | T on a loose loot bag (TAG_HOLD), and that bag is later secured by anyone (the tracker can be moved; T on the tagged bag is the confetti rig) |
 ## | witness_job | within WITNESS_RANGE, in sight, when the job's target opens (JOB_EVENTS) |
 ## | hands_on    | personally used HANDS_ON_TOOLS different van tools on their obstacles |
 ## | face_time   | within FACE_RANGE of every other player for FACE_TIME s each, while casing |
-## | insider     | personally held up, grabbed or tied a member of staff (teller, manager, keyholder) |
+## | insider     | personally held up, grabbed, led or tied a member of staff (teller, manager, keyholder), or made one open the vault or safe |
 ##
 ## The call itself (task 4) asks done().
 
@@ -35,17 +35,20 @@ const HANDS_ON_TOOLS := 2
 const FACE_RANGE := 4.0
 const FACE_TIME := 3.0
 const TAGGED := "informant_tag"  # host-only meta on the tagged bag
+const TAGGED_HERE := "informant_tag_mine"  # the saboteur's own machine: where they put it
 
 ## The job's target opening: the vault, a safe, the armoured truck.
 const JOB_EVENTS: Array[String] = ["vault_cracked", "vault_opened_by_teller", "vault_door_opened", "safe_cracked",
-	"safe_drilled", "safe_opened_by_keyholder", "truck_opened"]
+	"safe_opened_by_keyholder", "truck_opened", "cage_unlocked", "keyholder_opened"]
+## Staff made to open the job's target by whoever leads them (insider).
+const STAFF_OPENS: Array[String] = ["vault_opened_by_teller", "safe_opened_by_keyholder", "keyholder_opened", "teller_grabbed"]
 ## Events that are a van tool used on its obstacle. A string is the tool
 ## itself (the drill keeps running after it's put down); "" means whatever the
 ## doer has in hand (data.tool first, when the event says).
 const TOOL_EVENTS := {
 	"vault_cracked": "drill", "safe_drilled": "drill", "wall_drilled": "drill", "rollup_drilled": "drill",
 	"door_picked": "lockpicks", "cameras_disabled": "", "gate_cut": "", "case_cut": "", "skylight_cut": "",
-	"phone_cut": "", "keycard_cloned": "", "terminal_used": "", "truck_opened": "",
+	"keycard_cloned": "", "terminal_used": "", "truck_opened": "",
 }
 
 var heist: Node
@@ -57,6 +60,7 @@ var _done: Array[String] = []
 var _tools_used: Array[String] = []
 var _face: Dictionary = {}  # peer -> seconds near them while casing
 var _tagged := false
+var _staff_nodes: Array = []  # the level's Tellers (teller, manager), for a quiet lead
 
 # --- The saboteur's own machine (the host too, for itself) --------------------------------
 ## Our own missions and the ones done: only ever set on the saboteur's machine.
@@ -69,10 +73,14 @@ func _ready() -> void:
 	if heist != null:
 		heist.heist_event.connect(_on_event)
 		heist.heist_started.connect(func() -> void: _deal_from_roles.call_deferred())  # after Roles deals
+	Network.session_ended.connect(func() -> void: _receive([], [], false))  # nothing of the last session's left here
 
 
 func reset() -> void:
+	if _saboteur > 0:
+		_saboteur_forget(_saboteur)  # their own screen drops last heist's missions
 	_saboteur = -1
+	_staff_nodes.clear()
 	_missions.clear()
 	_done.clear()
 	_tools_used.clear()
@@ -97,13 +105,16 @@ static func pick(rng: RandomNumberGenerator, n := MISSIONS_PER_HEIST) -> Array[S
 ## The van tool an event of `kind` credits to its doer, given what they hold
 ## (`held`) and the event's data; "" for none.
 static func tool_for(kind: String, data: Dictionary, held: String) -> String:
+	if kind == "phone_cut":
+		return "" if data.get("loud", true) else "bolt_cutters"  # a rip is by hand, whatever's in it
 	if not TOOL_EVENTS.has(kind):
 		return ""
 	var fixed: String = TOOL_EVENTS[kind]
 	if fixed != "":
 		return fixed
-	var t := str(data.get("tool", ""))
-	return t if t != "" else held
+	if data.has("tool"):
+		return str(data.tool)  # the event says ("" = none: a keyholder opened it)
+	return held
 
 
 # --- Host: the deal ----------------------------------------------------------------------
@@ -125,6 +136,10 @@ func deal(saboteur: int, rng: RandomNumberGenerator) -> void:
 		return
 	_saboteur = saboteur
 	_missions = pick(rng)
+	if heist != null and heist.level != null:
+		for n in heist.level.find_children("*", "CharacterBody3D", true, false):
+			if n is Teller:
+				_staff_nodes.append(n)
 	if Network.dev_log_positions:
 		print("[informant] missions for %d: %s" % [saboteur, ", ".join(_missions)])
 	_tell()
@@ -168,6 +183,15 @@ func _tell() -> void:
 		_receive.rpc_id(_saboteur, _missions, _done, _tagged)
 
 
+func _saboteur_forget(peer: int) -> void:
+	if not is_inside_tree() or Network.is_bot(peer):
+		return
+	if peer == multiplayer.get_unique_id():
+		_receive([], [], false)
+	elif peer in multiplayer.get_peers():
+		_receive.rpc_id(peer, [], [], false)
+
+
 @rpc("authority", "call_remote", "reliable")
 func _receive(missions_now: Array, done_now: Array, tagged: bool) -> void:
 	my_missions = missions_now.duplicate()
@@ -200,6 +224,11 @@ func _on_event(kind: String, data: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if multiplayer.is_server() and _pending("insider"):
+		for t in _staff_nodes:  # led quietly (a compliant teller emits nothing)
+			if is_instance_valid(t) and int(t.get("escorted_by")) == _saboteur:
+				_complete("insider")
+				break
 	if not multiplayer.is_server() or not _pending("face_time") or heist.is_alarm() or heist.is_assault():
 		return  # casing only
 	var me: Node3D = heist.get_player(_saboteur)
@@ -259,11 +288,17 @@ func _witnessed(place: Dictionary) -> bool:
 
 
 func _is_staff_event(kind: String, data: Dictionary) -> bool:
-	if kind == "teller_grabbed" or kind == "keyholder_opened":
+	if kind in STAFF_OPENS:
 		return true
 	if kind == "held_up":
 		var target := str(data.get("target", ""))
-		return target.begins_with("civ:") and _staff(target.substr(4))
+		if target.begins_with("civ:"):
+			return _staff(target.substr(4))
+		if target.begins_with("guard:"):  # HoldupLines keys anyone not a Civilian so: a Teller too
+			for t in _staff_nodes:
+				if is_instance_valid(t) and str(t.name) == target.substr(6):
+					return true
+		return false
 	if kind == "civilian_grabbed" or kind == "hostage_tied":
 		return _staff(str(data.get("civilian", "")))
 	return false
@@ -298,8 +333,8 @@ func _wants_tag(peer: int) -> bool:
 	if not is_inside_tree():
 		return false
 	if multiplayer.is_server():
-		return _pending("tag_bag") and not _tagged and _is_saboteur(peer)
-	return "tag_bag" in my_missions and not "tag_bag" in my_done and not my_tagged and _is_saboteur(peer)
+		return _pending("tag_bag") and _is_saboteur(peer)
+	return "tag_bag" in my_missions and not "tag_bag" in my_done and _is_saboteur(peer)
 
 
 ## What T on `target` offers `peer` for the tracker ({prompt, time} or {}).
@@ -312,7 +347,11 @@ func get_offer(target: String, peer: int) -> Dictionary:
 	var bag := _bag(target.substr(5))
 	if bag == null or int(bag.get("carried_by")) != 0 or bag.get("flying") == true or bag.get("secured") == true:
 		return {}
-	return {"prompt": tr("Slip a tracker in (only you see this)"), "time": TAG_HOLD}
+	if bag.has_meta(TAGGED) or (not multiplayer.is_server() and bag.get_meta(TAGGED_HERE, false)):
+		return {}  # already in it: T here is the confetti rig's
+	var prompt := tr("Move the tracker here (only you see this)") if (_tagged or my_tagged) \
+		else tr("Slip a tracker in (only you see this)")
+	return {"prompt": prompt, "time": TAG_HOLD}
 
 
 ## Host: `peer` held T on `target`. True if it was the tracker (handled here).
@@ -328,7 +367,25 @@ func use(target: String, peer: int) -> bool:
 	var p: Node3D = heist.get_player(peer)
 	if p == null or p.global_position.distance_to(bag.global_position) > TAG_RANGE:
 		return true
+	for b in heist.get_bags():  # one tracker: moving it takes it out of the last bag
+		if is_instance_valid(b) and b.has_meta(TAGGED):
+			b.remove_meta(TAGGED)
 	bag.set_meta(TAGGED, peer)
 	_tagged = true
+	_tell_tagged(str(bag.name))
 	_tell()
 	return true
+
+
+## Host -> the saboteur: which bag has the tracker (their own prompt skips it).
+func _tell_tagged(bag_name: String) -> void:
+	if _saboteur == multiplayer.get_unique_id() or not _saboteur in multiplayer.get_peers():
+		return  # the host reads the meta itself
+	_receive_tagged.rpc_id(_saboteur, bag_name)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_tagged(bag_name: String) -> void:
+	for b in heist.get_bags():
+		if is_instance_valid(b):
+			b.set_meta(TAGGED_HERE, str(b.name) == bag_name)

@@ -249,7 +249,7 @@ func test_someone_elses_tools_dont_count() -> void:
 
 func test_a_loud_rip_is_no_tool() -> void:
 	assert_eq(Informant.tool_for("phone_cut", {"by": 1, "loud": true}, ""), "", "ripped out by hand")
-	assert_eq(Informant.tool_for("phone_cut", {"by": 1}, "bolt_cutters"), "bolt_cutters")
+	assert_eq(Informant.tool_for("phone_cut", {"by": 1, "loud": false}, ""), "bolt_cutters")
 	assert_eq(Informant.tool_for("truck_opened", {"tool": "drill"}, ""), "drill")
 	assert_eq(Informant.tool_for("bag_secured", {}, "drill"), "", "not a tool event")
 
@@ -330,3 +330,75 @@ func test_missions_not_dealt_are_ignored() -> void:
 	_give(["insider", "hands_on"])
 	heist.heist_event.emit("vault_cracked", {"by": B})
 	assert_false(inf.is_done("witness_job"))
+
+
+# --- Review fixes ------------------------------------------------------------------------
+
+func test_a_rip_with_a_tool_in_hand_is_no_tool() -> void:
+	assert_eq(Informant.tool_for("phone_cut", {"by": 1, "loud": true}, "drill"), "", "ripped by hand, the drill in the other")
+	assert_eq(Informant.tool_for("truck_opened", {"by": 1, "tool": ""}, "drill"), "", "a keyholder opened it")
+
+
+func test_the_tagged_bag_still_takes_the_confetti_rig() -> void:
+	_give(["tag_bag", "insider"])
+	var bag := _bag()
+	var t := "item:" + str(bag.name)
+	me.global_position = bag.global_position + Vector3(0.5, 0, 0)
+	heist.request_take_target(t)
+	assert_true(bag.has_meta(Informant.TAGGED))
+	assert_string_contains(str(heist.get_take(t, _id()).get("prompt", "")), "confetti", "T on the tagged bag: the rig")
+
+
+func test_the_tracker_can_be_moved() -> void:
+	_give(["tag_bag", "insider"])
+	var bags: Array = []
+	for b in heist.get_bags():
+		if b.kind == "vault" and not b.secured and HeistScript.throwable(b):
+			bags.append(b)
+	assert_gt(bags.size(), 1, "two loose bags")
+	me.global_position = bags[0].global_position + Vector3(0.5, 0, 0)
+	heist.request_take_target("item:" + str(bags[0].name))
+	me.global_position = bags[1].global_position + Vector3(0.5, 0, 0)
+	assert_string_contains(str(inf.get_offer("item:" + str(bags[1].name), _id()).get("prompt", "")), "Move the tracker")
+	heist.request_take_target("item:" + str(bags[1].name))
+	assert_false(bags[0].has_meta(Informant.TAGGED), "one tracker")
+	assert_true(bags[1].has_meta(Informant.TAGGED))
+	bags[0].carried_by = B
+	heist._secure(bags[0])
+	assert_false(inf.is_done("tag_bag"), "the bag it left")
+	bags[1].carried_by = B
+	heist._secure(bags[1])
+	assert_true(inf.is_done("tag_bag"))
+
+
+func test_insider_by_the_teller() -> void:
+	_give(["insider", "hands_on"])
+	var teller: Node3D = heist.get_teller()
+	assert_not_null(teller, "the bank has a teller")
+	heist.heist_event.emit("held_up", {"by": B, "target": "guard:" + str(teller.name)})
+	assert_false(inf.is_done("insider"), "someone else")
+	heist.heist_event.emit("held_up", {"by": _id(), "target": "guard:" + str(teller.name)})
+	assert_true(inf.is_done("insider"), "holding up the teller (a Teller is keyed guard:)")
+
+
+func test_insider_making_the_teller_open_the_vault() -> void:
+	_give(["insider", "hands_on"])
+	heist.heist_event.emit("vault_opened_by_teller", {"by": _id()})
+	assert_true(inf.is_done("insider"))
+
+
+func test_insider_leading_the_teller_quietly() -> void:
+	_give(["insider", "hands_on"])
+	var teller: Node3D = heist.get_teller()
+	inf._physics_process(0.1)
+	assert_false(inf.is_done("insider"))
+	teller.escorted_by = _id()
+	inf._physics_process(0.1)
+	assert_true(inf.is_done("insider"), "a compliant lead emits nothing: the host sees the escort")
+
+
+func test_play_again_clears_the_saboteurs_own_screen() -> void:
+	_give(["insider", "hands_on"])
+	assert_eq(inf.my_missions.size(), 2)
+	heist.reset_state()
+	assert_eq(inf.my_missions.size(), 0)

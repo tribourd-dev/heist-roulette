@@ -3848,6 +3848,9 @@ msgstr ""
 msgid "Move along, please."
 msgstr ""
 
+msgid "Move the tracker here (only you see this)"
+msgstr ""
+
 msgid "Mr Fennimore's bowler hat"
 msgstr ""
 
