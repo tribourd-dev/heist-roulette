@@ -5417,6 +5417,9 @@ msgstr ""
 msgid "Slide down the rope to the hall"
 msgstr ""
 
+msgid "Slide the bridge rope down to the hall"
+msgstr ""
+
 msgid "Slip a tracker in (only you see this)"
 msgstr ""
 
@@ -6403,6 +6406,9 @@ msgstr "司机的钥匙"
 
 #, c-format
 msgid "The engine's stalled! %d s (or kick it at the hood)"
+msgstr ""
+
+msgid "The executive gallery's bridge, top floor: tie the rope off on the rail and slide to the grand hall, by the door."
 msgstr ""
 
 msgid "The fence's weak stretch"
@@ -7569,6 +7575,9 @@ msgid "What do you want?"
 msgstr ""
 
 msgid "What phone?"
+msgstr ""
+
+msgid "Wheee! Gloves on for the rope."
 msgstr ""
 
 msgid "Wheel the bullion cart"

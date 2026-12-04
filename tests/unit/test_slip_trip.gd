@@ -1,8 +1,8 @@
 extends GutTest
 ## Slip and trip (#337): the mop bucket leaves a spill, a knocked-over bucket
 ## spreads it, and a fallen prop lies in the way. Sprinting over one trips you:
-## a stumble (the punch stagger: no actions, slow), the view tips, and you drop
-## what you carry. Walking or crouching is safe; one trip per player per 3 s.
+## a quiet knock-down: you ragdoll along your run, drop what you carry and get
+## up where you land. Walking or crouching is safe; one trip per player per 3 s.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
@@ -112,8 +112,9 @@ func test_sprinting_over_the_spill_trips_and_drops_the_tool() -> void:
 	var events := []
 	heist.heist_event.connect(func(k: String, d: Dictionary) -> void: events.append([k, d]))
 	await _sprint_over()
-	assert_true(heist.get_punches().is_staggered(_id()), "a stumble")
-	assert_true(st.is_tripped(_id()), "the view tips")
+	assert_not_null(heist.get_limp_bodies().body_for(me), "flat on the floor: a ragdoll, not just a tipped view")
+	assert_true(heist.get_knock_downs().is_down(me), "a knock-down: they get up again")
+	assert_true(st.is_tripped(_id()), "the prompt says Slipped!")
 	assert_eq(heist.carried_tool(_id()), "", "dropped it")
 	assert_lt(Vector2(tool.global_position.x - me.global_position.x, tool.global_position.z - me.global_position.z).length(), 1.5,
 		"lands within 1.5 m")
@@ -214,3 +215,116 @@ func test_the_drop_is_at_the_players_own_position() -> void:
 	await wait_physics_frames(3)
 	assert_true(st.is_tripped(_id()))
 	assert_lt(Vector2(tool.global_position.x - h.pos.x, tool.global_position.z - h.pos.z).length(), 1.5)
+
+
+# --- A slip is a ragdoll ---------------------------------------------------------
+
+## The shove follows the run (the player's forward, -z at yaw 0), and lifts.
+func test_the_slip_shoves_along_the_run() -> void:
+	var push := SlipTrip.slip_push(0.0)
+	assert_lt(push.z, -1.0, "forward")
+	assert_gt(push.y, 0.5, "and up")
+	var turned := SlipTrip.slip_push(PI / 2.0)
+	assert_lt(turned.x, -1.0, "facing -x: shoved along -x")
+
+
+## Quiet, as the trip it replaced: no knock-down noise, no witnesses.
+func test_a_slip_is_quiet() -> void:
+	var noises: Array = []
+	heist.noise_made.connect(func(p: Vector3, r: float, _w: bool) -> void: noises.append([p, r]))
+	await _sprint_over()
+	assert_true(heist.get_knock_downs().is_down(me))
+	assert_eq(noises.filter(func(n: Array) -> bool: return float(n[1]) == KnockDowns.NOISE).size(), 0, "no knock-down noise")
+
+
+## Your own doing: just up from a knock-down (immune to hits) still slips you flat.
+func test_a_slip_ignores_the_get_up_immunity() -> void:
+	heist.get_knock_downs()._up_at[me] = Time.get_ticks_msec() / 1000.0
+	await _sprint_over()
+	assert_not_null(heist.get_limp_bodies().body_for(me), "flat")
+
+
+## No knock-down to be had: the old stumble instead, never nothing.
+func test_no_knock_down_falls_back_to_the_stumble() -> void:
+	var kd = heist._knock_downs
+	heist._knock_downs = null
+	await _sprint_over()
+	heist._knock_downs = kd
+	assert_null(heist.get_limp_bodies().body_for(me), "not flat")
+	assert_true(heist.get_punches().is_staggered(_id()), "a stumble")
+	assert_true(st.is_tripped(_id()))
+
+
+## A slipped (or knocked-out) teammate: E ties them from the floor, T picks them
+## up. No Grab (E) next to the carry: one way to hold a downed player.
+func test_a_slipped_player_offers_tie_and_carry_not_grab() -> void:
+	var mate := FakePlayer.new()
+	mate.name = "2"
+	heist.players_root.add_child(mate)
+	mate.global_position = Vector3(31, 0.1, 31)
+	var r: Node = load("res://scripts/gameplay/restraints.gd").new()
+	r.heist = heist
+	add_child_autofree(r)
+	await _sprint_over()
+	var target := "player:%d" % _id()
+	var e: Dictionary = r.get_interaction(target, 2)
+	assert_eq(str(e.get("hold_action", "")), "tie", "E: tie them up, not grab")
+	assert_eq(float(e.get("time", 0.0)), r.LIMP_TIE_TIME, "quicker: they can't fight it")
+	assert_eq(str(heist.get_take(target, 2).get("prompt", "")), tr("Pick them up"), "T: carry them")
+	assert_eq(str(r.get_interaction("player:2", _id()).get("hold_action", "")), "",
+		"and the one on the floor can't act")
+	assert_false(heist.can_act(_id()), "flat: no actions (the host's gate)")
+
+
+## The fall follows the run, sideways or backwards too, not the view.
+func test_the_slip_follows_the_run_not_the_view() -> void:
+	var push := SlipTrip.slip_push(0.0, Vector3(0.1, 0, 0))  # facing -z, strafing +x
+	assert_gt(push.x, 1.0, "along the run")
+	assert_almost_eq(push.z, 0.0, 0.01, "not where they look")
+
+
+## A slip is no shield: getting up from one gives no knock-down immunity, and
+## it's not a "knocked_down" (no thud on top of the slip's own sound).
+func test_a_slip_gives_no_immunity_and_no_knock_down_event() -> void:
+	var events := []
+	heist.heist_event.connect(func(k: String, _d: Dictionary) -> void: events.append(k))
+	await _sprint_over()
+	assert_true(heist.get_knock_downs().is_down(me))
+	heist.get_limp_bodies().wake(me)
+	assert_false(heist.get_knock_downs().is_down(me), "up")
+	assert_false(heist.get_knock_downs()._up_at.has(me), "no immunity")
+	assert_has(events, "tripped")
+	assert_does_not_have(events, "knocked_down")
+
+
+## "Slipped!" stays while the body is still on the floor.
+func test_slipped_lasts_until_up() -> void:
+	await _sprint_over()
+	await wait_seconds(SlipTrip.FALL_TIME + 0.2)
+	if heist.get_limp_bodies().body_for(me) != null:
+		assert_true(st.is_tripped(_id()), "still down: still Slipped!")
+	heist.get_limp_bodies().wake(me)
+	await wait_seconds(0.2)
+	assert_false(st.is_tripped(_id()), "up: gone")
+
+
+## Punched out (3 s), a crewmate can still be tied: from the floor, and the
+## knock-out holds while the knot goes on (the saboteur doesn't get away).
+func test_a_knocked_out_crewmate_is_tied_from_the_floor() -> void:
+	var mate := FakePlayer.new()
+	mate.name = "2"
+	heist.players_root.add_child(mate)
+	mate.global_position = Vector3(31, 0.1, 30)
+	me.global_position = Vector3(30, 0.1, 30)
+	var r: Node = load("res://scripts/gameplay/restraints.gd").new()
+	r.heist = heist
+	add_child_autofree(r)
+	var pn = heist.get_punches()
+	pn.knocked_out = {2: 0.5}
+	assert_not_null(heist.get_limp_bodies().go_limp(mate), "limp")
+	assert_eq(str(r.get_interaction("player:2", _id()).get("hold_action", "")), "tie")
+	r._start_action(_id(), "tie", 2)
+	await wait_seconds(1.0)
+	assert_true(pn.is_knocked_out(2), "still out while being tied (0.5 s left when it began)")
+	await wait_seconds(2.5 + 0.5)
+	assert_true(r.is_tied(2), "tied")

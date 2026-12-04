@@ -65,6 +65,7 @@ const NOTES := {
 	"ci_chopper": "Wave at the camera! Smile for the news.",
 	"ci_skip": "Drop the bags down the court. Someone catch!",
 	"ci_loot": "Two bags. TWO. Then leave.",
+	"ci_rope": "Wheee! Gloves on for the rope.",
 }
 ## A step with no note of its own.
 const FALLBACK := "You've got this. Probably."
