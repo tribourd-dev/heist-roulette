@@ -47,7 +47,9 @@ func setup() -> void:
 		var stand := mesh(level, _cyl(0.04, 1.8), m(at + Vector3(0, 0.9, 0)), Color(0.9, 0.75, 0.1))
 		stand.name = "WorkLightStand"
 		mesh(level, _box(Vector3(0.5, 0.35, 0.3)), m(at + Vector3(0, 1.85, 0)), Color(1, 0.95, 0.8), 2.0).name = "WorkLightHead"
-	label(level, tr("WORK IN PROGRESS"), m(spot + Vector3(0, 2.4, 0)), Color(1, 0.8, 0.2), 40)
+	# A board on a stand (#574: it used to float).
+	WorldSign.standing(level, "WorkSign", tr("WORK IN\nPROGRESS"), m(spot + Vector3(0, 1.5, 0)), spot.y, 0.0, 32,
+		Color(0.1, 0.08, 0.02), Color(1.0, 0.8, 0.2))
 	var c := civilian_named(WITNESS)
 	if c != null:
 		var pts: Array[Vector3] = [m(spot + Vector3(1, 0, 0)), m(spot + Vector3(-1, 0, 1))]

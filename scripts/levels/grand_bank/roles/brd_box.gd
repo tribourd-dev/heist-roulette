@@ -23,7 +23,6 @@ static func build(lvl: GrandBankLevel) -> void:
 		s.after_text = I18n.t("Empty but for the ribbon")
 	else:
 		s.after_text = I18n.t("A ceremonial ribbon. Very ceremonial.")
-	GBRoomSpot.tag(s, I18n.t("CEREMONIAL"), 0.4, 18)
 
 
 ## The scripted route run (--dev-vault-route-run): open the box.

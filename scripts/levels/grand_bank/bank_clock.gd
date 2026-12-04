@@ -43,8 +43,8 @@ enum Phase { OPEN, CLOSING, NIGHT }
 var heist: Node
 ## Which schedule (SCHEDULES index), from the layout.
 var schedule := 0
-## The wall clocks in every district (placeholder faces: a label each).
-var faces: Array[Label3D] = []
+## The wall clocks in every district (WorldSign faces showing the time).
+var faces: Array[Node3D] = []
 var _face_t := 0.0
 
 # Synced

@@ -22,7 +22,7 @@ class Card:
 	var heist: Node
 	## Host: bank-clock times of the recent thumps.
 	var thumps: Array[float] = []
-	var notice: Label3D
+	var notice: Node3D
 
 	# Synced
 	var out_of_order := false
@@ -68,17 +68,10 @@ static func build(lvl: GrandBankLevel) -> void:
 	card.lvl = lvl
 	card.heist = lvl.heist
 	lvl.add_child(card, true)
-	var l := Label3D.new()
-	l.name = "OutOfOrder"
-	l.text = I18n.t("OUT OF ORDER")
-	l.font_size = 26
-	l.outline_size = 8
-	l.modulate = Color(1, 0.35, 0.3)
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.position = lvl._m(GBGags.ATM + Vector3(0, 1.45, 0))
-	l.visibility_range_end = 14.0
+	var mx := -1.0 if lvl.mirrored else 1.0
+	var l := WorldSign.flat(card, "OutOfOrder", I18n.t("OUT OF\nORDER"), lvl._m(GBGags.ATM + Vector3(0.33, 1.15, 0)), PI / 2.0 * mx,
+		16, Color(0.8, 0.1, 0.1), Color(0.97, 0.97, 0.92))  # taped on the screen
 	l.visible = false
-	card.add_child(l, true)
 	card.notice = l
 
 

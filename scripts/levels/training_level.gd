@@ -148,12 +148,6 @@ func build_target() -> void:
 	# East half only, so the mannequin corner (west) is a safe place to practise.
 	_add_guard("GuardCardboard", [Vector3(3, 0, -5.5), Vector3(9, 0, -5.5)])
 	guards[-1].on_rail = true  # slow to spot, never chases or catches
-	var sign := Label3D.new()
-	sign.text = "(training guard)"
-	sign.font_size = 28
-	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sign.position = Vector3(0, 2.75, 0)
-	guards[-1].add_child(sign)
 
 	# One real camera on a pole, watching the floor.
 	_box(_nav, "CameraPole", Vector3(10, 1.4, -1.5), Vector3(0.2, 2.8, 0.2), C_STEEL)

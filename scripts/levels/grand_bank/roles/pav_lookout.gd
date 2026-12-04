@@ -112,13 +112,3 @@ static func build(lvl: GrandBankLevel) -> void:
 	node.heist = lvl.heist
 	node.spot = GBRoomRoles.spot(lvl, "PAV")
 	lvl.add_child(node, true)
-	var l := Label3D.new()
-	l.name = "LookoutTag"
-	l.text = I18n.t("LOOKOUT")
-	l.font_size = 22
-	l.outline_size = 8
-	l.modulate = Color(1, 0.92, 0.6)
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.position = node.spot + Vector3(0, 2.2, 0)
-	l.visibility_range_end = 12.0
-	node.add_child(l, true)

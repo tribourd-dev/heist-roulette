@@ -18,7 +18,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.use_time = READ_TIME
 	s.note_id = "locker_no"
 	s.after_text = I18n.t("The spare badge's locker number is in your notebook")
-	GBRoomSpot.tag(s, I18n.t("ROTA"), 0.5, 20)
+	WorldSign.flat(s, "Heading", I18n.t("STAFF ROTA"), Vector3(0, 0.2, SIZE.z / 2.0), 0.0, 18)  # printed on the sheet (i18n-ignore: node name)
 
 
 ## The scripted route run (--dev-vault-route-run): read the rota.

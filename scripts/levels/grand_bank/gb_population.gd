@@ -560,7 +560,7 @@ func _clock_looks() -> void:
 	for g in lvl.guards:
 		if not is_instance_valid(g) or g.is_out() or g.alerted or g.sleeping or _clock_seen.has(g):
 			continue
-		for f: Label3D in lvl.clock.faces:
+		for f: Node3D in lvl.clock.faces:
 			if g.global_position.distance_to(f.global_position) <= CLOCK_LOOK_RANGE and g.sees(f.global_position):
 				_clock_seen[g] = true
 				g.investigate(Vector3(f.global_position.x, Storey.y(Storey.of(g.global_position.y)), f.global_position.z))

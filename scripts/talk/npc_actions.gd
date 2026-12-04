@@ -308,13 +308,9 @@ func _build_barrier(entry: Dictionary) -> Node3D:
 	mesh.mesh = bm
 	mesh.position.y = size.y / 2.0
 	body.add_child(mesh)
-	var label := Label3D.new()
-	label.text = tr("STAFF ONLY") if rope else tr("WET FLOOR")
-	label.position.y = size.y + 0.3
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.font_size = 64
-	label.outline_size = 12
-	body.add_child(label)
+	# A card on a stalk from its top (#574: the words used to float over it).
+	WorldSign.standing(body, "Sign", tr("STAFF ONLY") if rope else tr("WET FLOOR"), Vector3(0, size.y + 0.2, 0), size.y, 0.0, 40,  # i18n-ignore (node name)
+		Color(0.1, 0.08, 0.02), Color(1.0, 0.85, 0.1))
 	add_child(body)
 	body.global_position = entry.pos
 	return body

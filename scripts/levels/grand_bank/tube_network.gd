@@ -54,7 +54,7 @@ var start_dial := DEFAULT_DIAL
 
 ## Host: in flight: [{item, path (PackedVector3Array, level space), d (m done), from, to, by, dial_at_send}].
 var _flights: Array = []
-var _dial_label: Label3D
+var _dial_label: WorldSign
 var _capsules: Array[MeshInstance3D] = []
 
 
@@ -78,13 +78,14 @@ func build_look() -> void:
 		target_body("tube:" + id, "TubeStation" + id, at + Vector3(0, STATION_SIZE.y / 2.0, 0), STATION_SIZE, true)
 		frames.append([at + Vector3(0, STATION_SIZE.y / 2.0, 0), STATION_SIZE])
 		pipe.append([Vector3(at.x, (at.y + STATION_SIZE.y + top) / 2.0, at.z), Vector3(0.2, top - at.y - STATION_SIZE.y, 0.2)])
-		label("TubeLabel" + id, I18n.t("TUBE STATION"), at + Vector3(0, 1.55, 0), 22)
+		flat_sign("TubeSign" + id, I18n.t("TUBE STATION"), at + Vector3(0, 1.6, 0.1), 0.0, 20)
+		flat_sign("TubeSignBack" + id, I18n.t("TUBE STATION"), at + Vector3(0, 1.6, -0.1), PI, 20)
 	pipe.append([Vector3(0, PIPE_Y, PIPE_Z), Vector3(PIPE_X * 2.0, 0.22, 0.22)])  # across the atrium
 	boxes("TubeFrames", frames, Color(0.55, 0.42, 0.2), false, 30.0)
 	boxes("TubePipes", pipe, Color(0.7, 0.9, 1.0, 0.28), true, 60.0)
 	target_body("tube_dial", "TubeDial", DIAL_AT, Vector3(0.5, 0.5, 0.3), false)
 	boxes("TubeDialFace", [[DIAL_AT, Vector3(0.45, 0.45, 0.08)]], Color(0.85, 0.75, 0.4), false, 20.0)
-	_dial_label = label("TubeDialLabel", "", DIAL_AT + Vector3(0, 0.45, 0.1), 24)
+	_dial_label = standing_sign("TubeDialLabel", "", DIAL_AT + Vector3(0, 0.4, 0), DIAL_AT.y + 0.25, 0.0, 24)
 
 
 # --- Pure (tested) -------------------------------------------------------------------

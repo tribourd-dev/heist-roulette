@@ -105,13 +105,10 @@ func _ready() -> void:
 	add_child(npc_body)
 	body.visible = not npc_body.is_built()
 
-	var tag := Label3D.new()
-	tag.text = role_name.to_upper()
-	tag.position.y = 2.0
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.font_size = 64
-	tag.outline_size = 12
-	add_child(tag)
+	# A name badge on the chest (#574: the role used to float over the head). She
+	# faces -z; her aim prompt names her too.
+	WorldSign.flat(self, "Badge", role_name.to_upper(), Vector3(0, 1.32, -0.17), PI, 18,  # i18n-ignore (node name)
+		Color(0.1, 0.1, 0.1), Color(0.95, 0.93, 0.85), 0.0025)
 
 	NetUtil.add_sync(self, [".:position", ".:rotation", ".:escorted_by", ".:opening",
 		".:grabbing_by", ".:grab_progress", ".:cowering"], NetUtil.SMOOTH_EVERY)

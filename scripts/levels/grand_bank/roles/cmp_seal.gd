@@ -31,7 +31,6 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.use_time = STAMP_TIME
 	s.key_id = "inspection_order"
 	s.after_text = I18n.t("Stamped: the inspection order is on your keyring")
-	GBRoomSpot.tag(s, I18n.t("SEAL"), 0.3, 18)
 
 
 ## The scripted route run (--dev-vault-route-run): the president's diary first

@@ -54,7 +54,7 @@ static func build(lvl: GrandBankLevel) -> void:
 			s.after_text = I18n.t("Locker %d: empty now") % n
 		else:
 			s.after_text = I18n.t("Gym socks")
-		GBRoomSpot.tag(s, str(n), 0.75, 24)
+		WorldSign.flat(s, "Number", str(n), Vector3(0, 0.6, DOOR.z / 2.0), 0.0, 28, Color(0.1, 0.1, 0.1), Color(0.85, 0.85, 0.8))  # a number plate (i18n-ignore: node name)
 
 
 ## The scripted route run (--dev-vault-route-run): the rota's locker if the crew

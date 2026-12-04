@@ -47,7 +47,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	var d := Desk.new()
 	d.lvl = lvl
 	lvl._add_scripted_obstacle(d, "sdr_desk", "SdrDesk", DESK_AT, DESK_SIZE, Color(0.35, 0.22, 0.12))
-	GBRoomSpot.tag(d, I18n.t("APPOINTMENTS"), 0.8, 22)
+	WorldSign.standing(d, "Card", I18n.t("APPOINTMENTS"), Vector3(0, DESK_SIZE.y / 2.0 + 0.13, 0), DESK_SIZE.y / 2.0, 0.0, 18)  # a card on the lectern (i18n-ignore: node name)
 
 
 ## The scripted route run (--dev-vault-route-run): unmasked, book at the desk,

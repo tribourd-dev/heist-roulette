@@ -109,10 +109,6 @@ func build_look() -> void:
 	remove_child(t)
 	machine.add_child(t)
 	t.position = Vector3(0, 0.6, 0.2)
-	var l := label("PolisherLabel", I18n.t("FLOOR POLISHER"), Vector3.ZERO, 20)
-	remove_child(l)
-	machine.add_child(l)
-	l.position = Vector3(0, 1.45, 0)
 	_puddles = MultiMeshInstance3D.new()
 	_puddles.name = "WetTrail"
 	var mm := MultiMesh.new()
