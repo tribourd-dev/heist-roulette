@@ -21,13 +21,16 @@ extends Node
 ## | face_time   | within FACE_RANGE of every other player for FACE_TIME s each, while casing |
 ## | insider     | personally held up, grabbed, led or tied a member of staff (teller, manager, keyholder), or made one open the vault or safe |
 ##
-## The call itself (task 4) asks done().
+## The call (#515): once every mission is done, a working pay phone offers the
+## saboteur "Make a call" (CALL_HOLD s, PayPhone) and make_call() starts the
+## sting (sting.gd). One call per heist.
 
 ## The saboteur's own machine: the missions or their progress changed (the HUD, task 6).
 signal missions_changed
 
 const POOL: Array[String] = ["tag_bag", "witness_job", "hands_on", "face_time", "insider"]
 const MISSIONS_PER_HEIST := 2
+const CALL_HOLD := 4.0
 const TAG_HOLD := 2.0
 const TAG_RANGE := 2.6  # SlapstickSabotage.RANGE
 const WITNESS_RANGE := 6.0
@@ -60,6 +63,7 @@ var _done: Array[String] = []
 var _tools_used: Array[String] = []
 var _face: Dictionary = {}  # peer -> seconds near them while casing
 var _tagged := false
+var _called := false
 var _staff_nodes: Array = []  # the level's Tellers (teller, manager), for a quiet lead
 
 # --- The saboteur's own machine (the host too, for itself) --------------------------------
@@ -67,13 +71,14 @@ var _staff_nodes: Array = []  # the level's Tellers (teller, manager), for a qui
 var my_missions: Array = []
 var my_done: Array = []
 var my_tagged := false
+var my_called := false
 
 
 func _ready() -> void:
 	if heist != null:
 		heist.heist_event.connect(_on_event)
 		heist.heist_started.connect(func() -> void: _deal_from_roles.call_deferred())  # after Roles deals
-	Network.session_ended.connect(func() -> void: _receive([], [], false))  # nothing of the last session's left here
+	Network.session_ended.connect(func() -> void: _receive([], [], false, false))  # nothing of the last session's left here
 
 
 func reset() -> void:
@@ -86,6 +91,7 @@ func reset() -> void:
 	_tools_used.clear()
 	_face.clear()
 	_tagged = false
+	_called = false
 	for b in heist.get_bags() if heist != null else []:
 		if is_instance_valid(b) and b.has_meta(TAGGED):
 			b.remove_meta(TAGGED)
@@ -160,6 +166,37 @@ func done() -> bool:
 	return not _missions.is_empty() and _done.size() >= _missions.size()
 
 
+## Can `peer` call their contact now? Host: the saboteur, every mission done,
+## no call yet, the heist running. A client knows only its own.
+func can_call(peer: int) -> bool:
+	if not is_inside_tree():
+		return false
+	if multiplayer.is_server():
+		return peer == _saboteur and done() and not _called and heist != null and heist.is_active()
+	return peer == multiplayer.get_unique_id() and not my_missions.is_empty() 		and my_done.size() >= my_missions.size() and not my_called
+
+
+## Host: has the informant made their call this heist?
+func called() -> bool:
+	return _called
+
+
+## Host: `peer` held "Make a call" long enough (PayPhone re-checked can_call).
+## The event goes to host-side listeners only (the dial sound plays at the
+## phone, never with a name).
+func make_call(peer: int) -> void:
+	if not can_call(peer):
+		return
+	_called = true
+	if Network.dev_log_positions:
+		print("[informant] %d called their contact" % peer)
+	var sting = heist.get_sting() if heist != null and heist.has_method("get_sting") else null
+	if sting != null:
+		sting.start()
+	heist.heist_event.emit("phone_call", {"by": peer, "kind": "contact", "loud": false})
+	_tell()
+
+
 func _complete(id: String) -> void:
 	if not id in _missions or id in _done:
 		return
@@ -178,25 +215,26 @@ func _tell() -> void:
 	if not is_inside_tree() or _saboteur <= 0 or Network.is_bot(_saboteur):
 		return
 	if _saboteur == multiplayer.get_unique_id():
-		_receive(_missions, _done, _tagged)
+		_receive(_missions, _done, _tagged, _called)
 	elif _saboteur in multiplayer.get_peers():
-		_receive.rpc_id(_saboteur, _missions, _done, _tagged)
+		_receive.rpc_id(_saboteur, _missions, _done, _tagged, _called)
 
 
 func _saboteur_forget(peer: int) -> void:
 	if not is_inside_tree() or Network.is_bot(peer):
 		return
 	if peer == multiplayer.get_unique_id():
-		_receive([], [], false)
+		_receive([], [], false, false)
 	elif peer in multiplayer.get_peers():
-		_receive.rpc_id(peer, [], [], false)
+		_receive.rpc_id(peer, [], [], false, false)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive(missions_now: Array, done_now: Array, tagged: bool) -> void:
+func _receive(missions_now: Array, done_now: Array, tagged: bool, called_now := false) -> void:
 	my_missions = missions_now.duplicate()
 	my_done = done_now.duplicate()
 	my_tagged = tagged
+	my_called = called_now
 	missions_changed.emit()
 
 

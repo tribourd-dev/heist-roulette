@@ -2306,6 +2306,9 @@ msgstr ""
 msgid "Freeze? Like in the films?"
 msgstr ""
 
+msgid "Fresh flowers, fast"
+msgstr ""
+
 msgid "Frisk him"
 msgstr "Durchsuch ihn"
 
@@ -4392,6 +4395,9 @@ msgid "PAY PHONE (taped together)"
 msgstr ""
 
 msgid "PEST CONTROL — KEEP OUT"
+msgstr ""
+
+msgid "PETAL PUSHERS\n"
 msgstr ""
 
 msgid "PICK THE JOB"

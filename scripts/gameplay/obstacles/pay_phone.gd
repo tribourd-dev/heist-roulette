@@ -15,6 +15,12 @@ extends Obstacle
 ## civilians too, and its label shows the repair for the rest of the heist:
 ## a clue, never a name. Lines can be cut and repaired any number of times.
 ##
+## Calls (#513, #515): a player with the call_home objective, and the informant
+## once their evidence missions are done, get "Make a call" on a working phone
+## (the same words, so the prompt gives nobody away; a held pair of bolt cutters
+## still offers the cut). A call dials quietly (6 m) and leaves the receiver
+## warm for WARM_TIME s (the label says so): a clue, not proof.
+##
 ## Once the alarm rings, the saboteur can call in a tip from a working phone
 ## (SaboteurLevers): cutting the line early takes that lever away too.
 
@@ -27,6 +33,8 @@ const CALLED_ALARM_TEXT := "A civilian called the police!"
 const SPLICE_TIME := 5.0
 const REWIRE_TIME := 10.0
 const REWIRE_NOISE := 3.0
+## How long a call leaves the receiver warm (its label says so).
+const WARM_TIME := 30.0
 ## A call home (the call_home Chaos objective, #513): hold E on a working phone.
 const CALL_HOME_HOLD := 3.0
 
@@ -35,6 +43,8 @@ const CALL_HOME_HOLD := 3.0
 var repaired := ""
 ## How many times it was repaired this heist.
 var repairs := 0
+## Seconds the receiver stays warm after a player's call (host counts it down).
+var warm_left := 0.0
 
 var _label: Label3D
 var _cord: MeshInstance3D
@@ -65,7 +75,7 @@ func _ready() -> void:
 	_tape.position = Vector3(0, -0.45, 0)
 	_tape.visible = false
 	add_child(_tape)
-	NetUtil.add_sync(self, [".:repaired", ".:repairs"])
+	NetUtil.add_sync(self, [".:repaired", ".:repairs", ".:warm_left"])
 	_place_label()
 
 
@@ -102,6 +112,7 @@ func reset() -> void:
 	super()
 	repaired = ""
 	repairs = 0
+	warm_left = 0.0
 
 
 ## A dead phone offers its repair to anyone (Obstacle offers nothing once open).
@@ -121,6 +132,9 @@ static func repair_offer(dead_how: String) -> Dictionary:
 
 
 func _offer(peer: int) -> Dictionary:
+	var inf = _informant()
+	if inf != null and heist.carried_tool(peer) != "bolt_cutters" and inf.can_call(peer):
+		return {"prompt": "Make a call", "time": Informant.CALL_HOLD}  # the informant's call reads like call_home's
 	var levers = heist.get_levers() if heist.has_method("get_levers") else null
 	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
 		# After the alarm the saboteur's phone is for tips only: never a cut by
@@ -140,12 +154,18 @@ func _use(peer: int) -> void:
 	if open:
 		_repair(peer)  # first: a dead line carries no tip, whoever holds it (#512 review)
 		return
+	var inf = _informant()
+	if inf != null and heist.carried_tool(peer) != "bolt_cutters" and inf.can_call(peer):
+		inf.make_call(peer)  # the sting's clock starts (sting.gd)
+		warm_left = WARM_TIME
+		return
 	var levers = heist.get_levers() if heist.has_method("get_levers") else null
 	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
 		levers.tip(peer)  # the line stays connected: that's the point (tip() re-checks)
 		return
 	if heist.carried_tool(peer) != "bolt_cutters" and has_call_home(peer):
-		heist.heist_event.emit("phone_call", {"by": peer, "kind": "home"})
+		heist.heist_event.emit("phone_call", {"by": peer, "kind": "home", "loud": false})
+		warm_left = WARM_TIME
 		return
 	var quiet: bool = heist.carried_tool(peer) == "bolt_cutters"
 	print("[heist] phone line %s" % ("cut" if quiet else "ripped out"))
@@ -154,6 +174,10 @@ func _use(peer: int) -> void:
 	heist.heist_event.emit("phone_cut", {"by": peer, "loud": not quiet})
 	_open()
 	how = "cut" if quiet else "ripped"
+
+
+func _informant():
+	return heist.get_informant() if heist != null and heist.has_method("get_informant") else null
 
 
 ## Does `peer` have the call_home objective? The host asks the deal; a client
@@ -188,15 +212,17 @@ func complete_call(civ: Node3D) -> void:
 
 
 ## Cut or not, the phone stays on the wall.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	collision_layer = 1
+	if warm_left > 0.0 and is_inside_tree() and multiplayer.is_server():
+		warm_left = maxf(0.0, warm_left - delta)
 	if _cord:
 		_cord.visible = open
 	if _tape:
 		_tape.visible = repaired != "" and not open
 	if _label:
 		var levers = heist.get_levers() if heist != null and heist.has_method("get_levers") else null
-		var warm: bool = not open and levers != null and levers.phone_warm()
+		var warm: bool = not open and (warm_left > 0.0 or (levers != null and levers.phone_warm()))
 		_label.text = tr("LINE CUT") if open else label_text(repaired)
 		if warm:
 			_label.text += "\n" + tr("(the receiver's still warm)")
