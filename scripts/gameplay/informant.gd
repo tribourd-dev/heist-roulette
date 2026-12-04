@@ -179,7 +179,8 @@ func can_call(peer: int) -> bool:
 		return false
 	if multiplayer.is_server():
 		return peer == _saboteur and done() and not _called and heist != null and heist.is_active()
-	return peer == multiplayer.get_unique_id() and not my_missions.is_empty() 		and my_done.size() >= my_missions.size() and not my_called
+	return peer == multiplayer.get_unique_id() and not my_missions.is_empty() \
+		and my_done.size() >= my_missions.size() and not my_called
 
 
 ## Host: did `peer` just make the call (HANG_UP_MS)? The phone offers them

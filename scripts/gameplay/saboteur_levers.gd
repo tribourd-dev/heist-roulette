@@ -133,7 +133,8 @@ func request_interact(target: String) -> void:
 
 ## Host: the saboteur pulled a spark plug (only once they've made the call).
 func stall(by: int) -> void:
-	if not multiplayer.is_server() or stall_used or heist == null or not heist.is_active() or not is_saboteur(by) 			or not call_made(by):
+	if not multiplayer.is_server() or stall_used or heist == null or not heist.is_active() or not is_saboteur(by) \
+			or not call_made(by):
 		return
 	stall_used = true
 	stall_left = STALL_TIME
