@@ -1330,9 +1330,9 @@ static func _heist_start_hud(r: ScenarioRunner) -> void:
 	r.check("the role card is up", true, got_role)
 	r.check("the corner waits for the card", false, hud.is_secret_visible())
 	r.check("holding E at the van counted as using it", true, HudDeclutter.used.has("interact"))
-	var status: String = hud._status.text
-	r.check("the status line no longer hints E", false, status.contains(Glyphs.fill(I18n.t("{interact} use"))))
-	r.note("status: %s" % status)
+	var hints: Array = hud.status_bar().hints
+	r.check("the status bar no longer hints E", false, hints.has(HudDeclutter.hint_pairs(["interact"] as Array[String])[0]))
+	r.note("status hints: %s" % str(hints))
 	await r.shot("card")
 	await r.wait(RoleCard.SPIN_TIME + 0.2)
 	await r.tap("fire")  # the first interaction (a click)

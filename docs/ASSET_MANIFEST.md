@@ -651,3 +651,15 @@ Built in code (`gb_polish.gd`, `gb_polish_kit.gd`, `gb_grand_hall.gd`, `gb_stree
 | `sfx_body_pickup` | Hoisting a body over the shoulder | ≤ 0.8 s | A cartoon grunt and a cloth rustle. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `sfx_body_throw` | Throwing a body | ≤ 0.6 s | A heave and a whoosh. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | Carried pose (animation) | The ToonBody hangs off the sack in its knocked-out pose, crossways over the carrier's shoulder; the carrier walks in the ordinary carry pose | — | A fireman's-carry pose for the carrier (one arm round the legs) and a dangling pose for the carried body, for the toon kit |
+
+## HUD icons (2026-12-03; drawn in code today)
+
+The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon.gd`, ids below). Today they are vector shapes drawn in code; a proper set replaces them with the same ids.
+
+| Icon id | Where | Acceptance criteria |
+|---|---|---|
+| `eye`, `person`, `warning`, `siren`, `shield` | Mode badge, top centre (stealth, casing, staff only, alarm, assault) | 64 × 64 px white-on-transparent SVG or PNG with a 2 px dark outline, tinted in code; each tells its mode apart by shape alone at 20 px |
+| `camera`, `camera_off`, `vault`, `safe`, `job`, `bag` | Stat chips and loot bar, top right | Same format; `camera_off` is `camera` with a slash; `bag` is a money sack with a `$` |
+| `lock`, `unlock`, `check` | State badges on a chip's corner | Same format, readable at 12 px |
+| `crown` | Status bar (you host) | Same format |
+

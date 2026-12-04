@@ -107,4 +107,4 @@ func test_punch_hint_rules() -> void:
 	assert_true("fire" in HudDeclutter.hints({"punchable": true}, {}), "something punchable in reach")
 	assert_false("fire" in HudDeclutter.hints({"punchable": false}, {}))
 	assert_false("fire" in HudDeclutter.hints({"punchable": true}, {"fire": true}), "dropped once used")
-	assert_string_contains(HudDeclutter.hint_text(["fire"] as Array[String]), "punch")
+	assert_eq(HudDeclutter.hint_pairs(["fire"] as Array[String])[0][1], "punch")

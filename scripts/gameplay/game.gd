@@ -41,6 +41,12 @@ var _role_seq := 0
 var _stats_start := ""
 var _stats_locale := ""
 var _stats_revealed := false
+## The mode badge's mode last frame; the mode being explained and since when
+## (HudMode.explain_shown); the modes explained this heist (each once).
+var _mode_id := ""
+var _explain_mode := ""
+var _explain_since_ms := 0
+var _explained := {}
 var _log_timer := 0.0
 ## The job board's target list (host, staging): built in code, under the pause menu.
 var _picker: JobPicker
@@ -277,19 +283,19 @@ func _process(delta: float) -> void:
 			_hints_until_ms = Time.get_ticks_msec() + CONTROL_HINTS_MS
 			_stats_start = ""
 			_stats_revealed = false
+			_explained.clear()
 		_on_heist_state_changed(_heist.state)
 
-	var who := tr("Hosting") if multiplayer.is_server() else tr("Connected")
-	var status := tr("%s  ·  %d/%d crew") % [who, _players.get_child_count(), Network.MAX_PLAYERS]
+	_hud.set_crew(_players.get_child_count(), Network.MAX_PLAYERS, multiplayer.is_server())
+	var hint_keys: Array[String] = []
 	if status_shows_hints(_heist.state, Time.get_ticks_msec(), _hints_until_ms):
 		var my_body := _players.get_node_or_null(str(my_id))
 		var held = _heist.carried_item(my_id)
-		var keys := HudDeclutter.hints({"holding": held != null, "throwable": HeistScript.throwable(held),
+		hint_keys = HudDeclutter.hints({"holding": held != null, "throwable": HeistScript.throwable(held),
 			"staging": _heist.is_staging(), "punchable": my_body != null and my_body.get("punch_hint") == true}, HudDeclutter.used)
-		if not keys.is_empty():
-			status += "  ·  " + HudDeclutter.hint_text(keys)  # at most 3, until used (#278)
-	_hud.set_status(status)
+	_hud.set_hints(HudDeclutter.hint_pairs(hint_keys))  # keycaps, at most 3, until used (#278)
 	var banner := ""
+	var mode := ""
 	# By the van in staging the full brief sits beside the view (the brief panel).
 	_at_van = me != null and _heist.is_staging() and HeistScript.reads_brief(me.global_position, _at_van)
 	if _at_van and _heist.riding():  # in the moving van (#400): the brief is on the bulkhead, when you face it
@@ -303,15 +309,23 @@ func _process(delta: float) -> void:
 	elif _heist.is_staging():
 		banner = HeistScript.staging_banner(multiplayer.is_server(), _heist.job_brief_line(), _heist.ways_in_count(), at_van, _heist.ride_phase())
 	elif _heist.is_active():
-		banner = _banner_text(my_id)
+		mode = HudMode.mode_for(_heist.is_assault(), _heist.is_alarm(), _heist.trespassing(my_id), _heist.is_unmasked(my_id))
+		if mode != _mode_id and not _explained.has(mode):
+			_explained[mode] = true  # once a heist: crossing a staff door again doesn't repeat it
+			_explain_mode = mode
+			_explain_since_ms = Time.get_ticks_msec()
+		banner = _banner_text(my_id, mode == _explain_mode and HudMode.explain_shown(_explain_since_ms, Time.get_ticks_msec()))
+	_mode_id = mode
+	_hud.set_mode(mode, _mode_timer(mode))
 	_hud.set_banner(banner, _heist.is_alarm())
 	_hud.set_brief(_heist.brief_panel_lines() if at_van else PackedStringArray())
-	var stats := _stats_text() if _heist.is_active() and not _session.is_spectator(my_id) else ""
+	var stat_data := _stats_data() if _heist.is_active() and not _session.is_spectator(my_id) else {}
+	var stats := JSON.stringify(stat_data) if not stat_data.is_empty() else ""
 	if _stats_start == "" or _stats_locale != TranslationServer.get_locale():
 		_stats_start = stats  # a language change re-reads the start, it's no change
 		_stats_locale = TranslationServer.get_locale()
 	_stats_revealed = HudDeclutter.stats_shown(stats, _stats_start, _heist.is_alarm(), _stats_revealed)
-	_hud.set_stats(stats if _stats_revealed else "")
+	_hud.set_stat_data(stat_data if _stats_revealed else {})
 	if me:
 		_hud.set_prompt(me.interact_prompt, me.interact_progress)
 		_hud.set_gauge(me.interact_gauge)
@@ -394,20 +408,24 @@ func _on_heist_state_changed(new_state: int) -> void:
 
 ## The banner (#225): at most 2 lines. The heist state first, then the one
 ## thing that matters most to you right now. The stats live top right
-## (_stats_text).
-func _banner_text(my_id: int) -> String:
+## (_stats_data, drawn as HudStatChips).
+func _banner_text(my_id: int, explain := true) -> String:
+	# The mode itself is the badge above (HudMode): the headline explains it
+	# for a few seconds the first time this heist (`explain`). The alarm's
+	# reason stays for the whole alarm (the badge has the countdown).
 	var headline := ""
-	if _heist.is_assault():
-		headline = assault_headline(_heist.assault_left)
-	elif _heist.is_alarm():
-		var t := int(ceil(_heist.time_left))
-		headline = tr("ALARM!  %s  Police arrive in %d:%02d") % [I18n.show(_heist.alarm_reason), t / 60, t % 60]
+	if _heist.is_alarm() and not _heist.is_assault():
+		headline = I18n.show(_heist.alarm_reason)
+	elif not explain:
+		pass
+	elif _heist.is_assault():
+		headline = tr("The police are storming the building!")
 	elif _heist.trespassing(my_id):
-		headline = tr("STAFF ONLY — you're trespassing: guards and cameras notice you here")
+		headline = tr("You're trespassing: guards and cameras notice you here")
 	elif _heist.is_unmasked(my_id):
-		headline = tr("CASING — look around like a customer; staff-only rooms draw attention")
+		headline = tr("Look around like a customer; staff-only rooms draw attention")
 	else:
-		headline = tr("STEALTH — stay out of sight of guards and cameras")
+		headline = tr("Stay out of sight of guards and cameras")
 	# Timed, team-wide warnings (a negotiator's demand, a surprise's countdown)
 	# outrank everything; standing notes (your face on the tapes, the
 	# negotiator's hint) come after being caught.
@@ -441,11 +459,6 @@ func _banner_text(my_id: int) -> String:
 	return compose_banner(headline, urgent, caught, notes, holding)
 
 
-## The banner's headline during the police assault (#226).
-static func assault_headline(seconds_left: float) -> String:
-	return I18n.t("THE POLICE ARE STORMING THE BUILDING!  %d s") % int(ceil(seconds_left))
-
-
 ## Pure (tested): the headline, then the first of: the timed warnings (all of
 ## them, joined), being caught, a standing note, what you're holding.
 static func compose_banner(headline: String, urgent: Array[String], caught: String, notes: Array[String], holding: String) -> String:
@@ -456,26 +469,36 @@ static func compose_banner(headline: String, urgent: Array[String], caught: Stri
 		second = notes[0]
 	if second == "":
 		second = holding
+	if headline == "":
+		return second  # the mode badge stands for the headline
 	return headline if second == "" else headline + "\n" + second
 
 
+## The mode badge's countdown: the police's arrival in an alarm, the assault's seconds.
+func _mode_timer(mode: String) -> String:
+	if mode == "alarm":
+		return HudMode.countdown(_heist.time_left)
+	if mode == "assault":
+		return HudMode.countdown(_heist.assault_left)
+	return ""
+
+
 ## Heist stats for the top-right corner: secured cash, cameras, vault/safe, hostage time.
-func _stats_text() -> String:
-	var secured := tr("Secured: $%s") % HeistScript.money(_heist.cash)
-	if _heist.score_line() > 0:  # the score line (saboteur win plan)
-		secured = tr("Secured: $%s / $%s") % [HeistScript.money(_heist.cash), HeistScript.money(_heist.score_line())]
-	var parts := PackedStringArray([secured,
-		tr("Cameras: %s") % (tr("ON") if _heist.cameras_on else tr("OFF"))])
-	var obstacles: Dictionary = _heist.level.obstacles
+func _stats_data() -> Dictionary:
+	return stats_data(_heist.cash, _heist.score_line(), _heist.cameras_on, _heist.level.obstacles, _heist.vault_open,
+		int(_heist.get_hostages().hostage_bonus) if _heist.get_hostages() != null else 0, _heist.get_job())
+
+
+## Pure (tested): the stat chips' data (HudStatChips) from the heist's state.
+static func stats_data(cash: int, line: int, cameras: bool, obstacles: Dictionary, vault_open: bool, hostage_s: int, job) -> Dictionary:
+	var d := {"cash": cash, "line": line, "cameras": cameras, "hostage_s": hostage_s, "job": ""}
 	if obstacles.has("vault"):
-		parts.append(tr("Vault: %s") % (tr("OPEN") if _heist.vault_open else tr("LOCKED")))
+		d.vault = "open" if vault_open else "locked"
 	if obstacles.has("safe"):
-		parts.append(tr("Safe: %s") % (tr("OPEN") if obstacles.safe.open else tr("LOCKED")))
-	if _heist.get_hostages() != null and _heist.get_hostages().hostage_bonus > 0.0:
-		parts.append(tr("Hostages: +%d s") % int(_heist.get_hostages().hostage_bonus))
-	if _heist.get_job() != null and _heist.get_job().stat_line() != "":
-		parts.append(_heist.get_job().stat_line())  # the job (#227)
-	return "\n".join(parts)
+		d.safe = "open" if obstacles.safe.open else "locked"
+	if job != null and not job.current.is_empty():
+		d.job = "done" if job.done else "todo"
+	return d
 
 
 ## [{id, name, status}] for the results screen.

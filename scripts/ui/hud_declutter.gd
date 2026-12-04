@@ -47,12 +47,13 @@ static func hints(ctx: Dictionary, used_actions: Dictionary) -> Array[String]:
 	return out
 
 
-## The hint line for `actions` ("E use · C crouch · Shift sprint"), keys filled.
-static func hint_text(actions: Array[String]) -> String:
-	var parts := PackedStringArray()
+## The hints for `actions` as keycap pairs for the status bar: [[key, verb], ...].
+static func hint_pairs(actions: Array[String]) -> Array:
+	var out := []
 	for a in actions:
-		parts.append(Glyphs.fill(I18n.t(HINTS[a].text)))
-	return " · ".join(parts)
+		var token := "{%s}" % HINTS[a].text.get_slice("{", 1).get_slice("}", 0)
+		out.append(HudStatusBar.split_hint(I18n.t(HINTS[a].text), Glyphs.fill(token)))
+	return out
 
 
 ## Pure (tested): whether the stats block shows: once its `text` differs from
@@ -69,7 +70,7 @@ static func in_play() -> bool:
 
 
 ## How many text blocks are visible under `root` (the UI): visible Labels with
-## text, counting a label inside a visible Panel (the role card) once per panel.
+## text and the HUD's drawn badge, chips and keycaps, counting a label inside a visible Panel (the role card) once per panel.
 static func visible_blocks(root: Node) -> int:
 	var n := 0
 	for c in root.get_children():
@@ -80,8 +81,24 @@ static func visible_blocks(root: Node) -> int:
 			continue
 		if c is Label and c.text.strip_edges() != "":
 			n += 1
+		elif _draws_text(c):
+			n += 1
 		n += visible_blocks(c)
 	return n
+
+
+## The HUD's drawn widgets that show words or numbers: the mode badge, the stat
+## chips, the status bar while it has key hints (its crew pips alone are no text).
+static func _draws_text(c: Node) -> bool:
+	if c is HudMode:
+		return HudMode.MODES.has(c.mode)
+	if c is HudStatChips:
+		return not c.data.is_empty()
+	if c is HudStatusBar:
+		return not c.hints.is_empty()
+	if c is HudPrompt:
+		return c.text.strip_edges() != ""
+	return false
 
 
 static func _has_text(node: Node) -> bool:

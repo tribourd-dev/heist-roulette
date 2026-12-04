@@ -56,7 +56,7 @@ const PART1: Array[Dictionary] = [
 		"hint": "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner.", "done": "check:warning_beaten"},
 	{"id": "vault", "prompt": "Swap the laptop for the drill and crack the mock vault.",
 		"hint": "Drop with {drop}; the drill is on the rack. The vault is at the back of the warehouse. The drill runs hot: let go before the meter stays in the red.", "done": "event:vault_cracked"},
-	{"id": "bag", "prompt": "Carry a bag to the green zone behind the van. See \"Secured: $0 / $%s\" top right? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count.",
+	{"id": "bag", "prompt": "Carry a bag to the green zone behind the van. See the loot bar top right, filling towards $%s? That's the SCORE LINE: do the job or secure that much, or the getaway doesn't count.",
 		"hint": "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming.", "done": "event:bag_secured", "args": "score_line"},
 	{"id": "take", "prompt": "Ace is holding a bag. Hold {take} on Ace to take it, then secure it.",
 		"hint": "Look at Ace and hold {take}.", "done": "event:bag_taken"},

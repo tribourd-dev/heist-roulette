@@ -209,13 +209,6 @@ func mark_lost() -> void:
 	heist.heist_event.emit("job_lost", {"job": current.id})
 
 
-## The HUD's stats line: "Job: ✓" / "Job: ✗", or "" without a job.
-func stat_line() -> String:
-	if current.is_empty():
-		return ""
-	return I18n.t("Job: %s") % ("✓" if done else "✗")
-
-
 ## The results line (packed), or "" without a job.
 func result_line() -> String:
 	if current.is_empty():

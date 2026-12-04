@@ -3,7 +3,6 @@ extends GutTest
 ## barks, results text and achievements.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-const GameScript := preload("res://scripts/gameplay/game.gd")
 const MusicScript := preload("res://scripts/audio/music.gd")
 const CaptionsScript := preload("res://scripts/ui/captions.gd")
 const LightingScript := preload("res://scripts/gameplay/lighting.gd")
@@ -14,9 +13,8 @@ const S := HeistScript.State.ASSAULT
 
 
 func test_banner_in_assault() -> void:
-	var line := GameScript.assault_headline(12.3)
-	assert_true(line.begins_with("THE POLICE ARE STORMING THE BUILDING!"))
-	assert_string_contains(line, "13 s", "whole seconds, rounded up")
+	assert_eq(HudMode.mode_for(true, true, false, false), "assault", "the assault outranks the alarm")
+	assert_eq(HudMode.countdown(12.3), "13 s", "whole seconds, rounded up")
 
 
 func test_music_in_assault() -> void:

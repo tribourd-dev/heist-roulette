@@ -1,8 +1,9 @@
 class_name Hud
 extends Control
-## In-game HUD: status line (top left), heist banner (top centre, at most 3
+## In-game HUD: status bar (top left: crew pips, keycaps), mode badge (top
+## centre: icon, word, countdown), heist banner under it (at most 3
 ## lines, wrapped to the screen), the full brief panel by the van in staging
-## (right, under the banner: BriefPanel), heist stats (top right), crosshair dot (screen centre) with the
+## (right, under the banner: BriefPanel), stat chips (top right: loot bar, camera/vault/safe/job icons), crosshair dot (screen centre) with the
 ## detection arcs around it (#225), the "Hold E" prompt with its progress bar,
 ## and the secret corner (bottom left) with your objective or the saboteur's tasks.
 ## The game scene shows/hides the whole HUD via `visible` and feeds it text.
@@ -18,13 +19,15 @@ const BANNER_HALF := 400.0
 const STATS_WIDTH := 220.0
 ## The hold-up lines' left edge, pixels right of the centre (#267).
 const LINES_LEFT := 70.0
+## The banner's top edge: under the mode badge (HudMode at 10 px, HEIGHT tall).
+const BANNER_TOP := 52.0
+## One banner line (20 pt with its outline); the banner has at most 3.
+const BANNER_LINE := 30.0
 
-var _status: Label
-var _stats: Label
 var _banner: Label
 var _brief: BriefPanel
 var _crosshair: ColorRect
-var _prompt: Label
+var _prompt: HudPrompt
 var _progress: ProgressBar
 var _gauge: Control
 var _gauge_data := {}
@@ -35,6 +38,11 @@ var _secret_held := false
 ## Hold-up lines (#267): the list beside the crosshair while aiming the pistol.
 var _lines: Label
 var _lines_key := ""
+## Pictures instead of sentences: the status bar (crew pips, keycaps), the
+## mode badge (top centre) and the stat chips (top right).
+var _status_bar: HudStatusBar
+var _mode: HudMode
+var _chips: HudStatChips
 
 
 func _ready() -> void:
@@ -54,19 +62,28 @@ func _ready() -> void:
 	_secret.hide()
 	add_child(_secret)
 
-	_status = _make_label(18)
-	_status.position = Vector2(16, 12)
-	add_child(_status)
+	_chips = HudStatChips.new()
+	_chips.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_chips.offset_left = -16 - HudStatChips.WIDTH
+	_chips.offset_right = -16
+	_chips.hide()
+	add_child(_chips)
 
-	# Heist stats (secured cash, cameras, vault...), top right, out of the banner.
-	_stats = _make_label(17)
-	_stats.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_stats.offset_left = -16 - STATS_WIDTH
-	_stats.offset_right = -16
-	_stats.offset_top = 12
-	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	add_child(_stats)
-	resized.connect(func() -> void: _stats.offset_top = stats_top(size.x))
+	_status_bar = HudStatusBar.new()
+	_status_bar.position = Vector2(16, 10)
+	_status_bar.size = Vector2(700, HudStatusBar.H)
+	add_child(_status_bar)
+
+	_mode = HudMode.new()
+	_mode.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_mode.offset_left = -BANNER_HALF
+	_mode.offset_right = BANNER_HALF
+	_mode.offset_top = 10
+	_mode.offset_bottom = 10 + HudMode.HEIGHT
+	_mode.hide()
+	add_child(_mode)
+	_place_stats()
+	resized.connect(_place_stats)
 
 	add_child(DetectionIndicatorScript.new())
 
@@ -74,7 +91,7 @@ func _ready() -> void:
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.offset_left = -BANNER_HALF
 	_banner.offset_right = BANNER_HALF
-	_banner.offset_top = 40
+	_banner.offset_top = BANNER_TOP
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Wrapped and clamped to the screen (first impression): never off an edge.
 	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -100,13 +117,14 @@ func _ready() -> void:
 	_crosshair.hide()
 	add_child(_crosshair)
 
-	_prompt = _make_label(22)
-	_prompt.modulate = Color(1, 0.92, 0.6)
+	# Keycaps and short verbs, white; shouting lines red (HudPrompt).
+	_prompt = HudPrompt.new()
 	_prompt.set_anchors_preset(Control.PRESET_CENTER)
-	_prompt.offset_left = -300
-	_prompt.offset_right = 300
+	_prompt.offset_left = -400
+	_prompt.offset_right = 400
 	_prompt.offset_top = PROMPT_TOP
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.offset_bottom = PROMPT_TOP + PROMPT_LINE * 3.0
+	_prompt.hide()
 	add_child(_prompt)
 
 	_progress = ProgressBar.new()
@@ -184,8 +202,53 @@ func is_secret_visible() -> bool:
 	return _secret.visible
 
 
-func set_status(text: String) -> void:
-	_status.text = text
+## The status bar: crew pips (`count` of `max_count`, a crown when hosting).
+func set_crew(count: int, max_count: int, is_host: bool) -> void:
+	_status_bar.set_crew(count, max_count, is_host)
+
+
+## The key hints as keycaps: [[key, verb], ...] (empty: none).
+func set_hints(pairs: Array) -> void:
+	_status_bar.set_hints(pairs)
+
+
+## The mode badge (HudMode.MODES id, "" hides it) with an optional countdown.
+func set_mode(id: String, timer := "") -> void:
+	_mode.set_mode(id, timer)
+	_status_bar.max_x = status_room(size.x, _mode.badge_width() if _mode.visible else 0.0)
+
+
+## The stat chips (HudStatChips data; empty hides them).
+func set_stat_data(d: Dictionary) -> void:
+	_chips.set_data(d)
+
+
+## Pure (tested): how far right the status bar may draw (its own x) on a
+## screen `width` wide with a centred badge `badge_w` wide (0: none): its keycaps
+## stop short of the badge instead of running under it.
+static func status_room(width: float, badge_w: float) -> float:
+	var room := width / 2.0 - badge_w / 2.0 - 16.0 - 16.0 if badge_w > 0.0 else width - 32.0
+	return maxf(room, 0.0)
+
+
+func _place_stats() -> void:
+	var top := stats_top(size.x)
+	_status_bar.max_x = status_room(size.x, _mode.badge_width() if _mode.visible else 0.0)
+	_chips.offset_top = top
+	_chips.offset_bottom = top + HudStatChips.BAR_H + HudStatChips.GAP + HudStatChips.CHIP + 4.0
+
+
+## The icon widgets (for tests).
+func mode_badge() -> HudMode:
+	return _mode
+
+
+func stat_chips() -> HudStatChips:
+	return _chips
+
+
+func status_bar() -> HudStatusBar:
+	return _status_bar
 
 
 func set_crosshair_visible(on: bool) -> void:
@@ -230,13 +293,7 @@ func banner_label() -> Label:
 ## Pure (tested): the stats block's top edge for a screen `width` wide. Beside
 ## the banner when there's room; below it on narrow screens (big UI scale).
 static func stats_top(width: float) -> float:
-	return 12.0 if width / 2.0 - BANNER_HALF >= STATS_WIDTH + 20.0 else 112.0
-
-
-## Heist stats, top right. Empty text hides it.
-func set_stats(text: String) -> void:
-	_stats.text = text
-	_stats.visible = text != ""
+	return 12.0 if width / 2.0 - BANNER_HALF >= STATS_WIDTH + 20.0 else BANNER_TOP + 3.0 * BANNER_LINE + 8.0
 
 
 ## Pure (tested): the progress bar's top edge (pixels below the centre) for a
@@ -247,8 +304,7 @@ static func bar_top(lines: int) -> float:
 
 ## "Hold E — ..." under the crosshair. Empty text hides it; the bar shows while progress > 0.
 func set_prompt(text: String, progress := 0.0) -> void:
-	_prompt.text = text
-	_prompt.visible = text != ""
+	_prompt.set_text(text)
 	_progress.value = progress
 	_progress.visible = text != "" and progress > 0.0
 	var top := bar_top(text.count("\n") + 1)
@@ -261,9 +317,7 @@ func set_prompt(text: String, progress := 0.0) -> void:
 
 ## The prompt's text on screen (its label is wider than the words).
 func prompt_rect() -> Rect2:
-	var r := _prompt.get_global_rect()
-	var w := _prompt.get_minimum_size().x
-	return Rect2(r.get_center().x - w / 2.0, r.position.y, w, _prompt.get_minimum_size().y)
+	return _prompt.content_rect()
 
 
 ## K1: the brief panel steps aside while it would cover the prompt.

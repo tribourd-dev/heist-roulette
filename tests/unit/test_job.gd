@@ -2,6 +2,7 @@ extends GutTest
 ## The job (#227): one public job per real heist, picked from the layout seed,
 ## named first in the brief.
 
+const GameScript := preload("res://scripts/gameplay/game.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
 
@@ -115,9 +116,9 @@ func test_play_again_resets_the_job() -> void:
 
 func test_stat_and_result_lines() -> void:
 	var job: Job = heist.get_job()
-	assert_eq(job.stat_line(), "Job: ✗")
+	assert_eq(GameScript.stats_data(0, 0, true, {}, false, 0, job).job, "todo")
 	job.done = true
-	assert_eq(job.stat_line(), "Job: ✓")
+	assert_eq(GameScript.stats_data(0, 0, true, {}, false, 0, job).job, "done")
 	heist.start_heist()
 	heist._end(HeistScript.State.ESCAPED, I18n.pack("test"))
 	assert_string_contains(I18n.show(heist.result_text), "The job: The marked deposit box ✓")

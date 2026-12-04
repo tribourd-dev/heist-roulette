@@ -987,7 +987,7 @@ func _physics_process(delta: float) -> void:
 				_heist.request_mask_up.rpc_id(1)
 		else:
 			_mask_hold = 0.0
-		var hint := Glyphs.fill(tr("UNMASKED — you're a customer. Hold {mask} to mask up"))
+		var hint := Glyphs.fill(tr("Hold {mask} to mask up"))  # the CASING badge says the rest
 		interact_prompt = hint if interact_prompt == "" else hint + "\n" + interact_prompt
 		if _mask_hold > 0.0:
 			interact_progress = _mask_hold / _heist.MASK_TIME
@@ -1005,7 +1005,7 @@ func _physics_process(delta: float) -> void:
 			if _feel != null:
 				_feel.shake(0.45)  # the wriggle wobbles the view
 		var cuffs := catch.cuff_progress(id)
-		interact_prompt = Glyphs.fill(tr("NABBED! Mash {jump} to wriggle free!")) + "\n" + tr("Cuffs closing: %d%%") % int(cuffs * 100.0)
+		interact_prompt = Glyphs.fill(tr("NABBED! Mash {jump} to wriggle free!"))  # the gauge under the bar is the cuffs
 		interact_progress = catch.struggle_of(id)
 		interact_gauge = {"needle": cuffs, "lo": 0.0, "hi": cuffs}
 	elif tied:
