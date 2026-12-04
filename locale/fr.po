@@ -3843,6 +3843,9 @@ msgstr ""
 msgid "MAIN JOB: %s, %s"
 msgstr "COUP PRINCIPAL : %s, %s"
 
+msgid "MAP"
+msgstr ""
+
 msgid "METAL DETECTOR"
 msgstr ""
 
@@ -4708,6 +4711,9 @@ msgstr ""
 
 #, c-format
 msgid "Pick up the %s"
+msgstr ""
+
+msgid "Pick up the map of the bank"
 msgstr ""
 
 msgid "Pier"
@@ -5765,6 +5771,9 @@ msgid "THE FOUNDER"
 msgstr ""
 
 msgid "THE GOLDEN PARACHUTE — the owner's yacht, stern-to; the safe's below deck"
+msgstr ""
+
+msgid "THE GRAND BANK"
 msgstr ""
 
 msgid "THE INFORMANT WINS"

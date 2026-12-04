@@ -2366,6 +2366,7 @@ func _load_level(id: String, how := Build.AUTO) -> void:
 	_tools.append_array(level.site_tools)
 	_items = _bags + _tools + level.prop_items  # prop_items: knocked-over props to throw (#335)
 	ManualItem.place(self)  # vault routes (#469): Heisting for Dummies on the rack, on a level with routes
+	MapItem.place(self)  # the bank's map beside it, on a level with a room plan (#575)
 	_vault_door = level.obstacles.get("vault")
 	_office_door = level.obstacles.get("office_door")
 	_panel = level.obstacles.get("panel")

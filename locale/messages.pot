@@ -5111,6 +5111,10 @@ msgstr ""
 msgid "MAIN JOB: %s, %s"
 msgstr ""
 
+#: scripts/gameplay/map_item.gd
+msgid "MAP"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_gags.gd
 msgid "METAL DETECTOR"
 msgstr ""
@@ -6263,6 +6267,10 @@ msgstr ""
 #: scripts/gameplay/furniture_item.gd
 #, c-format
 msgid "Pick up the %s"
+msgstr ""
+
+#: scripts/gameplay/map_item.gd
+msgid "Pick up the map of the bank"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -7677,6 +7685,10 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "THE GOLDEN PARACHUTE — the owner's yacht, stern-to; the safe's below deck"
+msgstr ""
+
+#: scripts/ui/map_view.gd
+msgid "THE GRAND BANK"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -10290,6 +10302,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/ui/manual_notes.gd
+#: scripts/ui/map_view.gd
 msgid "YOU ARE HERE"
 msgstr ""
 

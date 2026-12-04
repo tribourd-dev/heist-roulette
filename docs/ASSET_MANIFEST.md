@@ -742,3 +742,12 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The hoist's counterweight cage in the coin store (#503) | `roles/coi_counterweight.gd` (a grey box, an obstacle) | A steel-mesh cage on the counterweight's rails beside the hoist shaft, 1.2 x 1.8 x 0.9 m, room for three coin sacks inside; a chalked "3 SACKS = FAST" note |
 | The spare radio and the cuff keys (#508) | `roles/arm_locker.gd` (the van-tool placeholder box; the key hook's cube) | A chunky handheld radio with a stubby aerial, held in one hand; a ring of three handcuff keys on a hook by the key cabinet |
 | Sounds: the counterweight clanks as each sack goes on; radio squelch before each relayed callout | `counterweight_loaded` / `hoist_fast` events; the radio's caption | Short, quiet; the squelch heard only by the carrier |
+
+## The bank's map (#575; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| The folded map (in hand and on the rack) | `scripts/gameplay/map_item.gd` (a paper box with a blue band, MAP on it) | A tri-folded paper map with the bank's crest on the cover, readable as "a map" in hand at arm's length |
+| The unfolded plan's paper and lettering | `scripts/ui/map_view.gd` (drawn rects, the fallback font) | A cream paper texture with a printed border and compass rose; a clear sans for room names; the YOU ARE HERE arrow as a red pin |
+| Sound: unfolding and folding a map | `map_read` / `map_shut` events (silent today) | A paper rustle, 0.4 s, heard only by the reader |
+
