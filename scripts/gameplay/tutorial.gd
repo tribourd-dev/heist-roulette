@@ -387,6 +387,8 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	# Part 2 (#518): an alarm would bring the police before the sting is set: call it off.
 	if kind == "alarm_raised" and part == 2 and current().get("id", "") != "reveal_2":
 		_calm_alarm()
+		if current().get("id", "") == "sab_mission":
+			_one_mission.call_deferred()  # the alarm swapped face time away (#519): the lesson's mission again
 		return
 	# The heist ended before its step (escaped early, or everyone got caught):
 	# go to the part's reveal instead of getting stuck.

@@ -124,3 +124,16 @@ func test_set_missions_needs_a_dealt_informant() -> void:
 	add_child_autofree(inf)
 	inf.set_missions(["face_time"])
 	assert_true(inf.missions().is_empty(), "nobody dealt: nothing to set")
+
+
+func test_an_alarm_doesnt_take_the_lessons_mission_away() -> void:
+	await wait_process_frames(2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	heist.get_informant().deal(_id(), rng)
+	_goto("sab_mission")
+	await wait_process_frames(3)
+	heist.raise_alarm("A guard spotted the crew!")  # the informant swaps face time (#519)...
+	tut._on_event("alarm_raised", {"by": _id()})
+	await wait_process_frames(3)
+	assert_eq(heist.get_informant().missions(), ["face_time"] as Array[String], "...and the lesson gives it back")
