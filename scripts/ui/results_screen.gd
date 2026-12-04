@@ -55,9 +55,9 @@ const REEL_FADE := 0.15
 const REEL_SKIP_GRACE := 0.5
 ## The fewest reel lines kept when the window is short.
 const REEL_MIN := 3
-## The tick as a line appears: a short existing clip, quiet, until a UI tick exists.
-const REEL_TICK := "tool_handover"
-const REEL_TICK_DB := -14.0
+## The tick as a line appears (`sfx_ui_tick`, #444), quiet and pitched up a step per line.
+const REEL_TICK := "ui_tick"
+const REEL_TICK_DB := -10.0
 const GOLD := Color(1, 0.88, 0.35)
 
 signal play_again_pressed

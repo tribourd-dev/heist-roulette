@@ -28,6 +28,8 @@ const CAM_SWEEP := 0.7
 const CAM_FOV := 50.0
 ## Directions tried around the moment for the camera.
 const ANGLES := 16
+## The slow-motion whoosh (`sfx_slowmo_whoosh`).
+const WHOOSH := "slowmo_whoosh"
 ## Seconds the last frame holds before the card tucks itself away.
 const END_HOLD := 2.5
 const GOLD := Color(0.96, 0.74, 0.2)
@@ -45,6 +47,8 @@ var _hidden: Array = []  # [[VisualInstance3D, layers, cast_shadow or -1]]
 var _f := 0.0
 var _playing := false
 var _end_left := 0.0
+var _whoosh: AudioStreamPlayer
+var _whooshed := false
 var _cam_base := 0.0
 var _cam_dist := CAM_DIST
 var _area := Rect2()
@@ -144,6 +148,7 @@ func play() -> void:
 		_build()
 	_hide_real(true)
 	_f = 0.0
+	_whooshed = false
 	_end_left = END_HOLD
 	_playing = true
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -155,6 +160,7 @@ func tuck() -> void:
 	if not visible:
 		return
 	_playing = false
+	_stop_whoosh()
 	_hide_real(false)
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	hide()
@@ -163,6 +169,7 @@ func tuck() -> void:
 
 func clear() -> void:
 	_playing = false
+	_stop_whoosh()
 	_hide_real(false)
 	_clip = {}
 	_ents.clear()
@@ -208,10 +215,39 @@ func _process(delta: float) -> void:
 	if _f < n - 1:
 		_f = minf(float(n - 1), _f + MomentReplay.play_speed(_f, int(_clip.get("event", 0)), float(_clip.get("rate", MomentReplay.RATE))) * delta)
 		_pose_all(_f, delta)
+		if not _whooshed and _f >= MomentReplay.slow_from(int(_clip.get("event", 0))):
+			_whooshed = true
+			_play_whoosh()
 	else:
 		_end_left -= delta
 		if _end_left <= 0.0:
 			tuck()  # done: the results are underneath
+
+
+## Whether the slow-mo whoosh has played this time round, and whether it's sounding (tests).
+func whooshed() -> bool:
+	return _whooshed
+
+
+func whoosh_playing() -> bool:
+	return _whoosh != null and _whoosh.playing
+
+
+func _stop_whoosh() -> void:
+	if _whoosh != null:
+		_whoosh.stop()
+
+
+## The tape-slowing "wooo" as the replay slows down around the moment (#444).
+func _play_whoosh() -> void:
+	if _whoosh == null:
+		_whoosh = AudioStreamPlayer.new()
+		_whoosh.bus = "UI" if AudioServer.get_bus_index("UI") >= 0 else "Master"
+		_whoosh.volume_db = -14.0  # a −16 LUFS clip; near the photo's peak-limited shutter
+		var f := Sfx.file_for(WHOOSH)
+		_whoosh.stream = load(f) if f != "" else Sfx.placeholder(WHOOSH)
+		add_child(_whoosh)
+	_whoosh.play()
 
 
 func _frames() -> int:

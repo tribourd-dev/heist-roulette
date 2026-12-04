@@ -238,7 +238,7 @@ Each brief has what a generated or modelled asset needs to drop in without code 
 | `char_civilian_*` | Customers and staff (`civilian.gd`) | 1.7 m | Between the feet; −Z | ≤2,500 tris | Palette; per-person colour | Code capsule | idle variants, walk, witness gasp, run, cower, held, tied, calling; **temperament idles** (Phase 6): nervous fidget, bold stand-square, nosy glance | LOD1 at 20 m | `.glb` | Capsule | Temperament readable from posture at 5 m (now only from the casing read prompt) |
 | `kit_bank_ceiling` | Replaces the greybox ceiling (`level.gd _add_ceiling`) | Covers the wall AABB at 3.5 m | Bottom centre | ≤1,500 per tile set | Palette; a light-fitting variant | None (visual only) | None | Auto | `.glb` | A flat grey slab | Interiors read as indoors and stay bright enough to read NPC tells |
 | `prop_star_marker` | The job's marked item (#227) | 0.3 m icon | Centre | ≤100 tris | Emissive gold | None | A slow spin | None | `.glb` or a sprite | A Label3D | Visible through the level at 15 m, not mistaken for loot value |
-| `sfx_ui_tick`, `sfx_bag_drop` | A soft, dry tick as each blooper-reel line appears on the results screen (`results_screen.gd` `REEL_TICK`: today `sfx_tool_handover` at −14 dB, pitched up a step per line); a soft thud for a dropped loot bag (`bag_dropped` is silent in `sfx.gd`) | — | — | — | — | — | — | — | `.ogg`, 44.1 kHz, under 0.15 s for the tick | A reused clip; silence | The tick must stay pleasant five times in three seconds |
+| `sfx_ui_tick`, `sfx_bag_drop` | A soft, dry tick as each blooper-reel line appears on the results screen (`results_screen.gd` `REEL_TICK`, at −10 dB, pitched up a step per line); a soft thud for a dropped loot bag (`bag_dropped`; not the gold cart or the statue, `Sfx.NO_DROP_THUD`). **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** | — | — | — | — | — | — | — | `.ogg`, 44.1 kHz, under 0.15 s for the tick | A reused clip; silence | The tick must stay pleasant five times in three seconds |
 | `sfx_*` (new ids) | `civilian_screamed` (Phase 6), `police_arrived` (#226) | — | — | — | — | — | — | — | `.ogg`, 44.1 kHz | The sfx table reuses other sounds | Loudness per `tools/check_audio.sh` |
 
 ## Hillside Mansion kit (#259 rev. 2, greybox today)
@@ -347,10 +347,10 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Asset | Where | Size | Notes |
 |---|---|---|---|
 | `decal_lemon_sticker` | On tonight's lemon tool (`lemon_tools.gd`; today a flat yellow box on top of the tool) | ~9 cm square | A cartoon lemon on a peeling yellow sticker, readable from a step away |
-| `sfx_lemon_snap` | Lemon lockpicks snap (`lemon_snapped`; today `tool_drop`) | ≤ 0.5 s | A tinny ping and a tinkle of metal |
-| `sfx_laptop_bluescreen` | The lemon laptop blue-screens (`laptop_bluescreen`; today `camera_beep`) | ≤ 1 s | A sad descending chime |
-| `sfx_laptop_smack` | Someone smacks it back to life (`laptop_smacked`; today `prop_knock`) | ≤ 0.4 s | A flat palm on plastic, then a hopeful boot chime |
-| `sfx_cutter_squeak` | Lemon bolt cutters (`lemon_squeak`; today `gate_force`) | ≤ 0.8 s | A long rusty squeal |
+| `sfx_lemon_snap` | Lemon lockpicks snap (`lemon_snapped`) | ≤ 0.5 s | A tinny ping and a tinkle of metal. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
+| `sfx_laptop_bluescreen` | The lemon laptop blue-screens (`laptop_bluescreen`) | ≤ 1 s | A sad descending chime. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
+| `sfx_laptop_smack` | Someone smacks it back to life (`laptop_smacked`) | ≤ 0.4 s | A flat palm on plastic, then a hopeful boot chime. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest. 0.58 s, over the brief because of the boot chime.** |
+| `sfx_cutter_squeak` | Lemon bolt cutters (`lemon_squeak`) | ≤ 0.8 s | A long rusty squeal. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `ui_laptop_bluescreen` | The held laptop's screen while it's blue (today only the prompt says so) | the held view | A blue screen with a frowny face |
 
 ## The two-person gold cart (#339; code-built primitives and placeholder sounds today)
@@ -379,7 +379,7 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Asset | Where | Size | Notes |
 |---|---|---|---|
 | `vfx_confetti` | A rigged bag bursting (`bag_burst`; today Vfx's "confetti": pink squares) | ~1.5 s | Many colours of paper confetti and a few streamers, drifting down slowly |
-| `sfx_confetti_pop` | The burst (today `glass_smash`) | ≤ 0.6 s | A party-popper bang and a paper flutter |
+| `sfx_confetti_pop` | The burst (`bag_burst`) | ≤ 0.6 s | A party-popper bang and a paper flutter. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 
 
 
@@ -387,7 +387,7 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 
 | Asset | Where | Size | Notes |
 |---|---|---|---|
-| `sfx_photo_shutter` | The crew photo pops up on the results screen (`crew_photo_view.gd`, `SHUTTER`; today `Sfx.placeholder`) | ≤ 0.4 s | A chunky film-camera shutter click with a little flash-whine; -16 LUFS like the rest |
+| `sfx_photo_shutter` | The crew photo pops up on the results screen (`crew_photo_view.gd`, `SHUTTER`) | ≤ 0.4 s | A chunky film-camera shutter click with a little flash-whine; -16 LUFS like the rest. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | Photo props | `crew_photo_view.gd` `_prop()`: cash bills and a stack, cuffs, rope, a phone, a lineup placard, soot puffs, a stand-in Founder's Statue (gold capsule) | small | Optional: cartoon versions in the toon kit's style. The real statue model could replace the stand-in |
 | Photo backdrops | `crew_photo_view.gd` `BACKDROPS`, `_height_chart()`: a flat gold wall (clean), a smoky wall (loud), a police height chart (busted) | 960x540 | Optional: painted backdrops (a getaway van at sunset, a smoky bank front, a precinct lineup wall) |
 
@@ -395,7 +395,7 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 
 | Asset | Where | Size | Notes |
 |---|---|---|---|
-| `sfx_slowmo_whoosh` | The replay slows down around the moment (`replay_view.gd`; silent today) | ~1 s | A comic tape-slowing "wooo" whoosh; -16 LUFS |
+| `sfx_slowmo_whoosh` | The replay slows down around the moment (`replay_view.gd` `WHOOSH`, where `MomentReplay.slow_from()` says it starts slowing) | ~1 s | A comic tape-slowing "wooo" whoosh; -16 LUFS. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `ui_replay_frame` | The "INSTANT REPLAY" card (`replay_view.gd`, a gold-edged panel today) | 960x540 overlay | Optional: a TV-sports replay frame with a REC dot |
 
 ## Grand Bank stage 2: the vault's layers, the machines and the loot (#352; greybox boxes and labels today)
@@ -528,8 +528,8 @@ The pregame lobby is the moving van's cargo (`scripts/gameplay/ride.gd`). Everyt
 | Wanted | Where it goes | Today | Requirements |
 |---|---|---|---|
 | `loop_van_ride.ogg` | `loops.gd` `van_ride`: flat on the Ambience bus while riding | `loop_van_idle.ogg` pitched to 0.72 (`Loops.STAND_INS`) | A seamless 6–10 s loop of a box van cruising (engine, tyres on asphalt, a faint rattle), −23 LUFS like the other loops, imported with loop on; it replaces the stand-in by existing |
-| `sfx_van_brake.ogg` | The `van_braking` event (`Sfx.EVENTS`) | `tool_drop` (the tools on the rack jingle) | A brake squeal into a stop with a jingle of loose tools, 1.5–2 s, flat |
-| `sfx_van_doors_open.ogg` | The `van_arrived` event | `truck_doors` | The van's rear roller door going up, 0.8–1.2 s |
+| `sfx_van_brake.ogg` | The `van_braking` event (`Sfx.EVENTS`) | **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** | A brake squeal into a stop with a jingle of loose tools, 1.5–2 s, flat |
+| `sfx_van_doors_open.ogg` | The `van_arrived` event | **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** | The van's rear roller door going up, 0.8–1.2 s |
 | A street kit for the ride | The scrolling strip (`Ride._build_segment`) | Coloured boxes | Modular facades 8–16 m wide (shop fronts with awnings, lit windows as an emissive atlas), a lamp post, a street tree, 2–3 parked cars; ≤ 800 tris a piece; one atlas so a 96 m segment stays at most two draw calls |
 | Tailgate and cargo net | Across the van's rear while riding | Boxes and a `Label3D` ("PLEASE HOLD ON") | Fits the open rear (3.96 × 2.75 m); the net see-through; the sign as translatable `Label3D` text, not baked |
 | The riding pigeon, a loose parcel, hand straps, the HOLD ON sign | Inside the cargo (they hop and swing on bumps) | Boxes | Small props, ≤ 300 tris each, pivots at the top (straps, sign) and the base (parcel, pigeon) |

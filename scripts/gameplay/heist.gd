@@ -1325,7 +1325,7 @@ func request_drop() -> void:
 		_drop_item(item, p.global_position - p.global_basis.z * 0.8)
 		_emit_tool_dropped(item, sender)
 		if item in _bags:
-			heist_event.emit("bag_dropped", {"by": sender})  # the blooper reel counts them
+			heist_event.emit("bag_dropped", {"by": sender, "kind": str(item.get("kind"))})  # the blooper reel counts them
 	elif HandTruck.of_peer(level, sender) != null:
 		HandTruck.of_peer(level, sender).let_go("dropped")  # G with empty hands (#259)
 	elif GoldCart.helping(self, sender) != null:

@@ -18,6 +18,8 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 
 ## Samples a second, and the seconds kept before and after a moment.
 const RATE := 10.0
+## Frames before the moment where playback starts slowing down.
+const SLOW_FROM := -8.0
 const PRE := 2.5
 const POST := 1.5
 ## Things further than this from the moment (m) aren't in the clip, and at most MAX_ENTS are.
@@ -370,14 +372,19 @@ static func sample_at(ent: Dictionary, f: float) -> Dictionary:
 	return out
 
 
+## The frame where the replay starts slowing down (the slow-mo whoosh plays there, #444).
+static func slow_from(event: int) -> float:
+	return maxf(0.0, event + SLOW_FROM)
+
+
 ## Playback speed (clip frames a second) at frame `f`: real time leading in,
 ## slowed to a crawl around the moment, easing back after.
 static func play_speed(f: float, event: int, rate := RATE) -> float:
 	var d := f - event
-	if d < -8.0:
+	if d < SLOW_FROM:
 		return rate
 	if d < -2.0:
-		return rate * lerpf(1.0, 0.25, (d + 8.0) / 6.0)
+		return rate * lerpf(1.0, 0.25, (d - SLOW_FROM) / (-2.0 - SLOW_FROM))
 	if d < 4.0:
 		return rate * 0.25
 	return rate * 0.5

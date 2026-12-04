@@ -27,13 +27,12 @@ const EVENTS := {
 	"van_restarted": {"sound": "drill_restart", "at": "by"},
 	"tip_off": {"sound": "phone_dial", "at": "by"},
 	"officers_arrived": {"sound": "door_break", "at": "officer"},
-	# The ride (#400): the van brakes (the tools on the rack jingle) and its doors
-	# open at the job. Placeholders from existing clips until a brake squeal and a
-	# roller door exist (ASSET_MANIFEST). Everyone's in the van: heard flat.
-	"van_braking": {"sound": "tool_drop", "at": ""},
-	"van_arrived": {"sound": "truck_doors", "at": ""},
+	# The ride (#400): the van brakes with a squeal and a jingle of tools, and its
+	# roller door goes up at the job (#444). Everyone's in the van: heard flat.
+	"van_braking": {"sound": "van_brake", "at": ""},
+	"van_arrived": {"sound": "van_doors_open", "at": ""},
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
-	"bag_dropped": {"sound": "", "at": ""},  # counted by the blooper reel; no sound of its own yet
+	"bag_dropped": {"sound": "bag_drop", "at": "by"},  # a soft thud (#444), see drop_entry(); the blooper reel counts them
 	"bag_secured": {"sound": "bag_secure", "at": "by"},
 	"bag_taken": {"sound": "bag_handover", "at": "by"},
 	"bag_thrown": {"sound": "bag_throw", "at": "by"},
@@ -107,13 +106,13 @@ const EVENTS := {
 	# The saboteur's slapstick (#341): the swap and the rig are silent (deniable).
 	"lemon_swapped": {"sound": "", "at": ""},
 	"bag_rigged": {"sound": "", "at": ""},
-	"bag_burst": {"sound": "glass_smash", "at": "by"},  # sfx_confetti_pop in ASSET_MANIFEST
+	"bag_burst": {"sound": "confetti_pop", "at": "by"},  # the rigged bag (#444)
 	"tripped": {"sound": "slip", "at": "by"},  # slip and trip (#337, #444)
-	# A lemon tool each run (#336); sfx_lemon_* in ASSET_MANIFEST.
-	"lemon_snapped": {"sound": "tool_drop", "at": "by"},
-	"laptop_bluescreen": {"sound": "camera_beep", "at": "by"},
-	"laptop_smacked": {"sound": "prop_knock", "at": "by"},
-	"lemon_squeak": {"sound": "gate_force", "at": "by"},
+	# A lemon tool each run (#336), with its own comic sounds (#444).
+	"lemon_snapped": {"sound": "lemon_snap", "at": "by"},
+	"laptop_bluescreen": {"sound": "laptop_bluescreen", "at": "by"},
+	"laptop_smacked": {"sound": "laptop_smack", "at": "by"},
+	"lemon_squeak": {"sound": "cutter_squeak", "at": "by"},
 	"lemon_drill_stuck": {"sound": "", "at": ""},  # DrillHeat's own loop already screams
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
@@ -246,6 +245,8 @@ const EVENTS := {
 ## How far each sound carries (metres), by sound; others use DEFAULT_RANGE.
 const RANGES := {"gunshot": 70.0, "glass_smash": 50.0, "van_depart": 50.0, "drill_done": 25.0, "vault_open": 40.0, "statue_crash": 40.0}
 const DEFAULT_RANGE := 25.0
+## Loot kinds that make no duffel thud when let go of (drop_entry).
+const NO_DROP_THUD := ["gold_cart", "statue"]
 ## A quiet action (a silent takedown, a quiet line cut): heard this far, this much softer.
 const QUIET_RANGE := 6.0
 const QUIET_DB := -4.0
@@ -282,7 +283,17 @@ static func event_entry(kind: String, data: Dictionary) -> Dictionary:
 			return punch_entry(data)
 		"slipped":
 			return slip_entry(data)
+		"bag_dropped":
+			return drop_entry(data)
 	return entry_for(kind)
+
+
+## Loot let go of with G (#444): a bag thuds; the gold cart rolls on and the
+## statue has its own brass sounds, so they make no duffel thud. Pure.
+static func drop_entry(data: Dictionary) -> Dictionary:
+	if str(data.get("kind", "")) in NO_DROP_THUD:
+		return {}
+	return entry_for("bag_dropped")
 
 
 ## A slip on the polisher's wet trail (#444): a player's slip already squeaks
