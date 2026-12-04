@@ -796,6 +796,9 @@ msgstr "ASSAUT"
 msgid "ATM"
 msgstr ""
 
+msgid "ATM lobby"
+msgstr ""
+
 #, c-format
 msgid "AUDIT — the vault door is open (%d s)"
 msgstr ""
@@ -867,6 +870,9 @@ msgstr ""
 msgid "Already floored. Literally."
 msgstr ""
 
+msgid "Already working: give it a moment"
+msgstr ""
+
 msgid "Alright, alright. Happy now?"
 msgstr ""
 
@@ -899,6 +905,12 @@ msgstr ""
 
 msgid "Armoured grey"
 msgstr "Gris blindé"
+
+msgid "Armoured-car bay"
+msgstr ""
+
+msgid "Armoury"
+msgstr ""
 
 msgid "As I have already stated..."
 msgstr ""
@@ -1095,6 +1107,9 @@ msgstr ""
 msgid "Branch manager"
 msgstr ""
 
+msgid "Branch manager's office"
+msgstr ""
+
 msgid "Break something open the loud way."
 msgstr "Forcez quelque chose bruyamment."
 
@@ -1105,6 +1120,9 @@ msgid "Bucket"
 msgstr ""
 
 msgid "Build your crew member: body, face, hat and colours"
+msgstr ""
+
+msgid "Bullion passage"
 msgstr ""
 
 msgid "Burn the loading door"
@@ -1224,6 +1242,9 @@ msgstr ""
 msgid "CURRENT JOB"
 msgstr ""
 
+msgid "Cafe cellar"
+msgstr ""
+
 msgid "Call in a tip on the crew"
 msgstr ""
 
@@ -1290,6 +1311,9 @@ msgstr ""
 msgid "Canteen"
 msgstr ""
 
+msgid "Canteen and kitchen"
+msgstr ""
+
 msgid "Canvas"
 msgstr ""
 
@@ -1316,6 +1340,9 @@ msgstr ""
 
 #, c-format
 msgid "Carrying $%s — bring it to the green zone by the van  ({drop} drop)"
+msgstr ""
+
+msgid "Cart hatch"
 msgstr ""
 
 msgid "Cash office"
@@ -1357,6 +1384,9 @@ msgstr ""
 
 #, c-format
 msgid "Chat with the %s"
+msgstr ""
+
+msgid "Checkpoint"
 msgstr ""
 
 msgid "CheckpointGuard"
@@ -1412,6 +1442,12 @@ msgstr ""
 msgid "Clown"
 msgstr "Clown"
 
+msgid "Coin store"
+msgstr ""
+
+msgid "Cold store"
+msgstr ""
+
 msgid "Collector"
 msgstr ""
 
@@ -1461,6 +1497,9 @@ msgstr ""
 
 #, c-format
 msgid "Consolation (over in %s s)"
+msgstr ""
+
+msgid "Control booth"
 msgstr ""
 
 msgid "Controller"
@@ -1956,6 +1995,12 @@ msgstr ""
 msgid "Excuse me, security?"
 msgstr ""
 
+msgid "Executive dining"
+msgstr ""
+
+msgid "Executive gallery"
+msgstr ""
+
 msgid "Executive lounge"
 msgstr ""
 
@@ -2204,6 +2249,9 @@ msgstr ""
 msgid "Garden and balcony"
 msgstr ""
 
+msgid "Gate hall"
+msgstr ""
+
 msgid "Get a teammate tied up."
 msgstr "Faites ligoter un équipier."
 
@@ -2358,6 +2406,9 @@ msgstr "Vous attrapez…"
 msgid "Graduate"
 msgstr "Diplômé"
 
+msgid "Grand hall"
+msgstr ""
+
 msgid "Graphics"
 msgstr "Graphismes"
 
@@ -2416,6 +2467,9 @@ msgid "GuardTea"
 msgstr ""
 
 msgid "GuardWing"
+msgstr ""
+
+msgid "Guards' break room"
 msgstr ""
 
 msgid "Guest"
@@ -2590,6 +2644,9 @@ msgstr "Braquage terminé"
 
 #, c-format
 msgid "Heist finished (over in %s s)"
+msgstr ""
+
+msgid "Helipad"
 msgstr ""
 
 msgid "Hello! Do I know you? You look familiar."
@@ -3236,6 +3293,9 @@ msgstr "Ordinateur portable"
 msgid "Latched from outside! Bang on the door and wait"
 msgstr ""
 
+msgid "Laundry"
+msgstr ""
+
 #, c-format
 msgid "Layout %s"
 msgstr "Plan %s"
@@ -3334,6 +3394,9 @@ msgstr ""
 msgid "LoanOfficer"
 msgstr ""
 
+msgid "Loans hall"
+msgstr ""
+
 msgid "Locked: it opens from the other side"
 msgstr ""
 
@@ -3392,6 +3455,9 @@ msgid "Lovely weather. Don't touch anything."
 msgstr ""
 
 msgid "Low"
+msgstr ""
+
+msgid "Lower lobby"
 msgstr ""
 
 msgid "Lower the bottom flight"
@@ -3486,6 +3552,9 @@ msgstr "Faites en sorte que l'écarteur reste dans le fourgon."
 msgid "Make the crew wait at the van (be the last one there)."
 msgstr "Faites attendre l'équipe au fourgon (soyez le dernier arrivé)."
 
+msgid "Man-trap"
+msgstr ""
+
 #, c-format
 msgid "Management's twitchy about the job tonight: %s."
 msgstr ""
@@ -3541,6 +3610,9 @@ msgstr ""
 msgid "Mezzanine and the staff stairs"
 msgstr ""
 
+msgid "Mezzanine gallery"
+msgstr ""
+
 msgid "Mind the floor, I've just mopped it. Twice."
 msgstr ""
 
@@ -3593,6 +3665,9 @@ msgid "Move along, nothing to see here."
 msgstr ""
 
 msgid "Move along, please."
+msgstr ""
+
+msgid "Mr Fennimore's bowler hat"
 msgstr ""
 
 msgid "Mule ears"
@@ -3757,6 +3832,9 @@ msgstr ""
 msgid "Nobody tripped the alarm."
 msgstr ""
 
+msgid "Nobody's falling for that now"
+msgstr ""
+
 msgid "Nobody's moving anything on my shift."
 msgstr ""
 
@@ -3779,6 +3857,9 @@ msgid "Not a chance!"
 msgstr ""
 
 msgid "Not a chance."
+msgstr ""
+
+msgid "Not again yet: people would notice"
 msgstr ""
 
 msgid "Not connected"
@@ -4006,6 +4087,10 @@ msgstr ""
 msgid "Open this door (back out)"
 msgstr ""
 
+#, c-format
+msgid "Open with %s"
+msgstr ""
+
 msgid "Or drill the lock (loud), or bring the driver"
 msgstr "Ou percez la serrure (bruyant), ou amenez le chauffeur"
 
@@ -4107,6 +4192,9 @@ msgstr ""
 msgid "Pack mule"
 msgstr ""
 
+msgid "Pallet store"
+msgstr ""
+
 msgid "Parapet"
 msgstr ""
 
@@ -4125,8 +4213,14 @@ msgstr ""
 msgid "Patrol car's doing a drive-by later."
 msgstr ""
 
+msgid "Pavilion room"
+msgstr ""
+
 msgid "Payout cap"
 msgstr "Plafond de gain"
+
+msgid "Penny's Cafe"
+msgstr ""
 
 msgid "Perks"
 msgstr ""
@@ -4180,6 +4274,9 @@ msgstr ""
 msgid "Pier"
 msgstr ""
 
+msgid "Pigeon Court"
+msgstr ""
+
 msgid "Pigeon jade"
 msgstr ""
 
@@ -4200,6 +4297,12 @@ msgid "Plain"
 msgstr "Uni"
 
 msgid "Planning, punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
+msgstr ""
+
+msgid "Plant deck"
+msgstr ""
+
+msgid "Plant room"
 msgstr ""
 
 msgid "PlantEngineer"
@@ -4285,6 +4388,9 @@ msgstr "Entrepôt d'entraînement"
 msgid "President"
 msgstr ""
 
+msgid "President's office"
+msgstr ""
+
 msgid "Press a key… (Esc cancels)"
 msgstr "Appuyez sur une touche… (Échap annule)"
 
@@ -4313,6 +4419,9 @@ msgstr ""
 msgid "Privacy"
 msgstr "Confidentialité"
 
+msgid "Private banking lounge"
+msgstr ""
+
 msgid "Pseudo (testing)"
 msgstr "Pseudo (test)"
 
@@ -4329,7 +4438,13 @@ msgstr "Arracher le traceur GPS"
 msgid "Pull the inside release"
 msgstr ""
 
+msgid "Pull the lever"
+msgstr ""
+
 msgid "Pulling up at the job…"
+msgstr ""
+
+msgid "Pump room"
 msgstr ""
 
 msgid "Push the bar"
@@ -4418,6 +4533,9 @@ msgstr "Lire le tableau de répartition"
 
 msgid "Read the dispatch board."
 msgstr "Lisez le tableau de répartition."
+
+msgid "Reading room"
+msgstr ""
 
 msgid "Rear-lane cellar hatch"
 msgstr ""
@@ -4617,6 +4735,12 @@ msgstr "Le GIGN a bouclé le bâtiment. L'équipe est arrêtée."
 msgid "Safe deposits"
 msgstr ""
 
+msgid "Safe-deposit hall"
+msgstr ""
+
+msgid "Safe-deposit reception"
+msgstr ""
+
 msgid "SafeLasers"
 msgstr ""
 
@@ -4664,6 +4788,9 @@ msgstr ""
 msgid "Secretary"
 msgstr ""
 
+msgid "Secretary's room"
+msgstr ""
+
 msgid "Secure 2 loot bags in the van yourself."
 msgstr "Mettez vous-même 2 sacs de butin dans le fourgon."
 
@@ -4687,6 +4814,12 @@ msgstr "Mettez d'abord du butin à l'abri"
 
 msgid "Secure the most valuable loot bag yourself."
 msgstr "Mettez vous-même à l'abri le sac le plus précieux."
+
+msgid "Security control room"
+msgstr ""
+
+msgid "Security lobby"
+msgstr ""
 
 msgid "Security wing"
 msgstr ""
@@ -4717,6 +4850,9 @@ msgstr "Envoyer les rapports de plantage"
 
 #, c-format
 msgid "Send the %s to %s"
+msgstr ""
+
+msgid "Server room"
 msgstr ""
 
 msgid "Set the thermal charge on the lock"
@@ -4928,6 +5064,9 @@ msgstr "Personnel"
 msgid "Staff areas are staff only. Even if the door's open."
 msgstr ""
 
+msgid "Staff break room"
+msgstr ""
+
 msgid "Staff lockers"
 msgstr ""
 
@@ -5036,7 +5175,8 @@ msgstr "Échangez le portable contre la perceuse et percez la fausse chambre for
 msgid "Sweatband"
 msgstr ""
 
-msgid "Swipe the badge (one at a time)"
+#, c-format
+msgid "Swipe %s (one at a time)"
 msgstr ""
 
 msgid "Swipe the cloned card"
@@ -5267,6 +5407,9 @@ msgstr ""
 msgid "Teller"
 msgstr "Guichetier"
 
+msgid "Teller aisle"
+msgstr ""
+
 msgid "Terrace"
 msgstr ""
 
@@ -5342,6 +5485,9 @@ msgstr ""
 msgid "The Blinker"
 msgstr ""
 
+msgid "The Clink"
+msgstr ""
+
 msgid "The Crew and one (1) statue, moments before the bank noticed."
 msgstr ""
 
@@ -5367,6 +5513,9 @@ msgid "The Foreman"
 msgstr ""
 
 msgid "The Founder stays put unless I see the proper paperwork."
+msgstr ""
+
+msgid "The Founder's Room"
 msgstr ""
 
 #, c-format
@@ -5453,6 +5602,9 @@ msgstr ""
 msgid "The bell's still ringing in everyone's ears"
 msgstr ""
 
+msgid "The belvedere"
+msgstr ""
+
 msgid "The bond plate"
 msgstr ""
 
@@ -5461,6 +5613,9 @@ msgstr ""
 
 msgid "The building is surrounded!"
 msgstr "Le bâtiment est cerné !"
+
+msgid "The bullion cage"
+msgstr ""
 
 msgid "The cafe's cellar"
 msgstr ""
@@ -5536,6 +5691,9 @@ msgid "The culvert to the coin vault"
 msgstr ""
 
 msgid "The curator's catalogue"
+msgstr ""
+
+msgid "The day gate"
 msgstr ""
 
 #, c-format
@@ -5677,6 +5835,9 @@ msgstr ""
 msgid "The mail door"
 msgstr ""
 
+msgid "The man-trap"
+msgstr ""
+
 msgid "The man-trap is cycling: one at a time"
 msgstr ""
 
@@ -5718,6 +5879,9 @@ msgstr ""
 
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr "Le bureau est réservé au personnel : entrez comme un client, puis masquez-vous à l'intérieur, loin de la caméra. L'enregistreur est à côté du panneau."
+
+msgid "The old bullion tunnel"
+msgstr ""
 
 msgid "The old tunnel"
 msgstr ""
@@ -5773,6 +5937,9 @@ msgstr "Le jeu truqué"
 msgid "The roof bulkhead"
 msgstr ""
 
+msgid "The rotunda"
+msgstr ""
+
 msgid "The route manifest"
 msgstr "Le manifeste de route"
 
@@ -5800,10 +5967,16 @@ msgstr ""
 msgid "The sign now says: %s"
 msgstr ""
 
+msgid "The spur"
+msgstr ""
+
 msgid "The staff entrance"
 msgstr ""
 
 msgid "The staff keep fussing over something."
+msgstr ""
+
+msgid "The staff line"
 msgstr ""
 
 msgid "The statue crashed."
@@ -5823,6 +5996,9 @@ msgstr "Le guichetier a appuyé sur le bouton d'alarme !"
 
 msgid "The tiara"
 msgstr "Le diadème"
+
+msgid "The time lock"
+msgstr ""
 
 msgid "The time lock's box: a thermal charge would blow it"
 msgstr ""
@@ -5857,6 +6033,12 @@ msgstr "Le fourgon est parti sans personne."
 
 msgid "The van left without the crew."
 msgstr "Le fourgon est parti sans l'équipe."
+
+msgid "The vault"
+msgstr ""
+
+msgid "The vault door"
+msgstr ""
 
 msgid "The vault door: a combination lock"
 msgstr ""
@@ -6281,6 +6463,9 @@ msgstr "Utilisez 3 outils différents pendant le casse."
 msgid "Use a smoke grenade."
 msgstr "Utilisez un fumigène."
 
+msgid "Used up: that won't work twice"
+msgstr ""
+
 msgid "Utility steps and the vault floor"
 msgstr ""
 
@@ -6308,6 +6493,9 @@ msgstr "Peinture du fourgon"
 msgid "Vase"
 msgstr ""
 
+msgid "Vault lobby"
+msgstr ""
+
 msgid "VaultClerk"
 msgstr ""
 
@@ -6328,6 +6516,9 @@ msgid "Verdict: split, no majority."
 msgstr ""
 
 msgid "Verdict: the saboteur got caught."
+msgstr ""
+
+msgid "Vice-presidents' offices"
 msgstr ""
 
 msgid "Voice"
@@ -6547,6 +6738,9 @@ msgid "Windowed"
 msgstr "Fenêtré"
 
 msgid "Wine cellar vent"
+msgstr ""
+
+msgid "Wing under renovation"
 msgstr ""
 
 msgid "Wipe your feet at least."
@@ -6773,6 +6967,9 @@ msgstr ""
 msgid "[{skip}] Start Advanced training now"
 msgstr ""
 
+msgid "a digit of the combination"
+msgstr ""
+
 msgid "a jar of buttons"
 msgstr ""
 
@@ -6798,6 +6995,12 @@ msgid "a single sock"
 msgstr ""
 
 msgid "a staff badge"
+msgstr ""
+
+msgid "a vault inspection order"
+msgstr ""
+
+msgid "an approved appointment slip"
 msgstr ""
 
 msgid "archivist"
@@ -7095,7 +7298,13 @@ msgstr ""
 msgid "the Clink"
 msgstr ""
 
+msgid "the Founder's digit"
+msgstr ""
+
 msgid "the archives"
+msgstr ""
+
+msgid "the badge locker's number"
 msgstr ""
 
 msgid "the basement deposit annex"
@@ -7132,7 +7341,13 @@ msgstr ""
 msgid "the counting room, downstairs"
 msgstr ""
 
+msgid "the cuff keys"
+msgstr ""
+
 msgid "the day-gate key"
+msgstr ""
+
+msgid "the engineer's maintenance card"
 msgstr ""
 
 msgid "the first floor"
@@ -7156,6 +7371,9 @@ msgstr ""
 msgid "the mail room"
 msgstr ""
 
+msgid "the man-trap's override key"
+msgstr ""
+
 msgid "the manager's office, upstairs"
 msgstr ""
 
@@ -7166,6 +7384,9 @@ msgid "the office or staff door starts unlocked"
 msgstr ""
 
 msgid "the pay phone starts cut"
+msgstr ""
+
+msgid "the plant room's maintenance key"
 msgstr ""
 
 msgid "the president's desk, top floor"
@@ -7195,6 +7416,9 @@ msgstr ""
 msgid "the teller aisle"
 msgstr ""
 
+msgid "the time-lock override code"
+msgstr ""
+
 msgid "the trading floor"
 msgstr ""
 
@@ -7202,6 +7426,9 @@ msgid "the vault clerk's cage key"
 msgstr ""
 
 msgid "the vault level"
+msgstr ""
+
+msgid "the vault maker's manual"
 msgstr ""
 
 msgid "tied"
@@ -7226,6 +7453,9 @@ msgid "vault clerk"
 msgstr ""
 
 msgid "vault door"
+msgstr ""
+
+msgid "when the vault inspection is"
 msgstr ""
 
 msgid "wine cellar"

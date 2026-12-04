@@ -40,7 +40,7 @@ const OWN_CHOICES := {"chemical": [["guards", 2], ["loot", 2], ["dock", 2]],
 	"marina": [["guards", 2], ["moored", 2], ["gangway", 2], ["safe", 3], ["deck", 2]],
 	"depot": [["guards", 2], ["jackpot", 3], ["fence", 2], ["vault", 2], ["post", 3]],
 	# The Head Office (stage 6): every choice() it makes (GBLayers, GBLoot, GBPopulation, GBVariants).
-	"grand_bank": [["vault_lock", 3], ["timelock", 3], ["cash", 4], ["second_key", 2], ["lane_guard", 3], ["shift_change", 2],
+	"grand_bank": [["vault_lock", 3], ["timelock", 3], ["cash", 4], ["second_key", 3], ["lane_guard", 3], ["shift_change", 2],
 		["president", 2], ["reno", 3], ["shortcuts", 20], ["tunnel", 2], ["tubes", 2], ["cams_down", 6], ["shift", 2]]}
 
 

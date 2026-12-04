@@ -123,8 +123,8 @@ func offer(door: Node3D, peer: int) -> Dictionary:
 	if door == door_in and side == "in":
 		return {"prompt": "Press to go through (one at a time)", "time": BUTTON_TIME}
 	if door == door_out and side == "out":
-		if keyring != null and keyring.has_key("badge"):
-			return {"prompt": "Swipe the badge (one at a time)", "time": SWIPE_TIME}
+		if keyring != null and keyring.has_pass("man_trap") != "":  # a badge, a VIP's hat, an inspection order (#462)
+			return {"prompt": I18n.t("Swipe %s (one at a time)") % GBKeyring.name_of(keyring.has_pass("man_trap")), "time": SWIPE_TIME}
 		return {"prompt": "The man-trap: a staff badge cycles it", "time": 0.0, "info_only": true,
 			"hint": "Or hold both doors open from its panel"}
 	return {}
