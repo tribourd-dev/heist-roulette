@@ -28,6 +28,8 @@ const CHAPTERS: Array[String] = [
 	"Over zero copies sold!",
 ]
 const READ_SPEED := 0.6
+## The heist node's meta holding its manual (place()).
+const META := "manual_item"
 const TITLE_TEXT := "HEISTING FOR DUMMIES"
 const PICK_TEXT := "Pick up Heisting for Dummies"
 const SIZE := Vector3(0.22, 0.05, 0.28)
@@ -97,12 +99,10 @@ func _build_visual() -> void:
 
 ## The heist's manual, or null (a level without routes).
 static func of(h: Node) -> ManualItem:
-	if h == null or not h.has_method("get_items"):
+	if h == null:
 		return null
-	for it in h.get_items():
-		if it is ManualItem and is_instance_valid(it):
-			return it
-	return null
+	var m = h.get_meta(META) if h.has_meta(META) else null  # cached by place(): spot_factor asks for every guard and player
+	return m if m != null and is_instance_valid(m) and not m.is_queued_for_deletion() else null
 
 
 ## The peer reading the manual now, 0 for nobody.
@@ -139,6 +139,8 @@ static func place(h: Node) -> void:
 		h._items.erase(old)
 		old.get_parent().remove_child(old)
 		old.queue_free()
+	if h.has_meta(META):
+		h.remove_meta(META)
 	var lvl = h.get("level")
 	if lvl == null or not lvl.has_method("vault_routes") or lvl.vault_routes().is_empty():
 		return
@@ -148,6 +150,7 @@ static func place(h: Node) -> void:
 	m.position = h.rack_slot(h.VAN_TOOLS.size())
 	h.add_child(m)
 	h._items.append(m)
+	h.set_meta(META, m)
 
 
 # --- Host -----------------------------------------------------------------------------------
