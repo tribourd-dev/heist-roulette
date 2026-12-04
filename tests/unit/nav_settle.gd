@@ -16,3 +16,33 @@ static func settle(node: Node3D, frames := 3) -> void:
 	var tree := node.get_tree()
 	for i in frames:
 		await tree.physics_frame
+
+
+## A navigation map of the level's own: a new map with the world map's settings,
+## and every region and link under `node` moved onto it. A test that asks the
+## map where the floor is (map_get_closest_point, map_get_path) then sees only
+## this level. The shared world map can still answer closest-point queries
+## with an earlier test's freed level when it runs synchronously (after
+## test_bank.gd, test_grand_bank_corner_paths.gd got the bank's floor), though
+## its region list is only this level's. Free it with NavigationServer3D.free_rid
+## once the level is gone.
+static func own_map(node: Node3D, frames := 3) -> RID:
+	var world: RID = node.get_world_3d().navigation_map
+	var map := NavigationServer3D.map_create()
+	NavigationServer3D.map_set_cell_size(map, NavigationServer3D.map_get_cell_size(world))
+	NavigationServer3D.map_set_cell_height(map, NavigationServer3D.map_get_cell_height(world))
+	NavigationServer3D.map_set_up(map, NavigationServer3D.map_get_up(world))
+	NavigationServer3D.map_set_edge_connection_margin(map, NavigationServer3D.map_get_edge_connection_margin(world))
+	NavigationServer3D.map_set_link_connection_radius(map, NavigationServer3D.map_get_link_connection_radius(world))
+	NavigationServer3D.map_set_use_edge_connections(map, NavigationServer3D.map_get_use_edge_connections(world))
+	NavigationServer3D.map_set_merge_rasterizer_cell_scale(map, NavigationServer3D.map_get_merge_rasterizer_cell_scale(world))
+	NavigationServer3D.map_set_use_async_iterations(map, false)
+	NavigationServer3D.map_set_active(map, true)
+	for r in node.find_children("*", "NavigationRegion3D", true, false):
+		(r as NavigationRegion3D).set_navigation_map(map)
+	for l in node.find_children("*", "NavigationLink3D", true, false):
+		(l as NavigationLink3D).set_navigation_map(map)
+	var tree := node.get_tree()
+	for i in frames:
+		await tree.physics_frame
+	return map
