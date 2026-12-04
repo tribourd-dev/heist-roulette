@@ -19,3 +19,8 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.key_id = "override_key"
 	s.after_text = I18n.t("An empty hook marked OVERRIDE")
 	GBRoomSpot.tag(s, I18n.t("KEYS"), 0.45, 18)
+
+
+## The scripted route run (--dev-vault-route-run): take the override key.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "gbr_cabinet", "GBR")

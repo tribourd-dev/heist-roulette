@@ -79,3 +79,8 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.note_id = "inspection_time"
 	s.after_text = I18n.t("Vault inspection at %s: it's in your notebook") % BankClock.face(at)
 	GBRoomSpot.tag(s, I18n.t("DIARY"), 0.3, 18)
+
+
+## The scripted route run (--dev-vault-route-run): read the president's diary.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "scy_diary", "SCY")
