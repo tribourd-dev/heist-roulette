@@ -1,0 +1,619 @@
+voice,situation,take,file,line,tone
+teller,account,1,talk_teller_account_1.ogg,Of course! Please take a number and fill in this form.,professional
+teller,account,2,talk_teller_account_2.ogg,Deposit or withdrawal? I'll need some ID for a withdrawal.,professional
+teller,annoyed,1,talk_teller_annoyed_1.ogg,I've told you three times now!,cracking patience
+teller,bonked,1,talk_teller_bonked_1.ogg,Ow!,hit by a thrown thing
+teller,bye,1,talk_teller_bye_1.ogg,Have a lovely day!,relieved
+teller,bye,2,talk_teller_bye_2.ogg,"Next, please!",relieved
+teller,careful,1,talk_teller_careful_1.ogg,Careful!,quick warning
+teller,charmed,1,talk_teller_charmed_1.ogg,For you? I'll see what I can do.,warm
+teller,charmed,2,talk_teller_charmed_2.ogg,You've been so nice. What do you need?,warm
+teller,claim_official,1,talk_teller_claim_official_1.ogg,An inspection? Nobody told me! Is my hair okay?,eager to believe
+teller,claim_official,2,talk_teller_claim_official_2.ogg,"Oh, you're official? Then I suppose that's fine...",eager to believe
+teller,compliment,1,talk_teller_compliment_1.ogg,"Oh! Well, thank you. Nobody says that.","flattered, giggly"
+teller,compliment,2,talk_teller_compliment_2.ogg,"Stop it, you'll make me drop the stamp.","flattered, giggly"
+teller,contradiction,1,talk_teller_contradiction_1.ogg,That's not what the other person said. I'm a bit worried now.,"uneasy, honest"
+teller,contradiction,2,talk_teller_contradiction_2.ogg,"Wait, your friend told me something different.","uneasy, honest"
+teller,default,1,talk_teller_default_1.ogg,"Next in the queue, please.","friendly, a bit lost"
+teller,default,2,talk_teller_default_2.ogg,"Sorry, I didn't quite catch that.","friendly, a bit lost"
+teller,default,3,talk_teller_default_3.ogg,Is that a banking question?,"friendly, a bit lost"
+teller,excuse_me,1,talk_teller_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+teller,follow,1,talk_teller_follow_1.ogg,Right behind you.,shaky
+teller,follow,2,talk_teller_follow_2.ogg,"Coming, please don't rush me.",shaky
+teller,forceful_reply,1,talk_teller_forceful_reply_1.ogg,"Okay, okay, I'm listening!",flustered
+teller,forceful_reply,2,talk_teller_forceful_reply_2.ogg,"No need to shout, I'm right here.",flustered
+teller,gasp,1,talk_teller_gasp_1.ogg,(sharp gasp),shock
+teller,getting_up,1,talk_teller_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+teller,greet,1,talk_teller_greet_1.ogg,Hi there! How can I help?,"bright, customer-service"
+teller,greet,2,talk_teller_greet_2.ogg,Good afternoon! What can I do for you?,"bright, customer-service"
+teller,greet,3,talk_teller_greet_3.ogg,Hello! Sorry about the queue.,"bright, customer-service"
+teller,help,1,talk_teller_help_1.ogg,"Oh dear. I'm calling security, just to be safe.",worried
+teller,help,2,talk_teller_help_2.ogg,Should I get the guard? I'll get the guard.,worried
+teller,hesitant_reply,1,talk_teller_hesitant_reply_1.ogg,Take your time. What do you need?,"soft, reassuring"
+teller,hesitant_reply,2,talk_teller_hesitant_reply_2.ogg,"It's okay, I don't bite.","soft, reassuring"
+teller,hey,1,talk_teller_hey_1.ogg,Hey!,"surprised, a bit put out"
+teller,hm,1,talk_teller_hm_1.ogg,Hm?,"turning, curious"
+teller,laugh,1,talk_teller_laugh_1.ogg,(short nervous laugh),awkward
+teller,manager,1,talk_teller_manager_1.ogg,"One moment, I'll ring the manager.",eager to pass it up
+teller,manager,2,talk_teller_manager_2.ogg,"The manager's very busy, but I'll try.",eager to pass it up
+teller,mmph,1,talk_teller_mmph_1.ogg,(muffled protest),tied and gagged
+teller,oof,1,talk_teller_oof_1.ogg,Oof!,winded: knocked down or shoved over
+teller,open_vault,1,talk_teller_open_vault_1.ogg,"Okay, okay! Take me to the vault, my key does the rest.",terrified compliance
+teller,open_vault,2,talk_teller_open_vault_2.ogg,"It's opening, it's opening!",terrified compliance
+teller,open_vault,3,talk_teller_open_vault_3.ogg,There. It's open. Please go.,terrified compliance
+teller,refuse_vault,1,talk_teller_refuse_vault_1.ogg,"I really, really shouldn't.",torn
+teller,repeat,1,talk_teller_repeat_1.ogg,Like I said...,patient
+teller,repeat,2,talk_teller_repeat_2.ogg,"Same answer as before, I'm afraid.",patient
+teller,robbery,1,talk_teller_robbery_1.ogg,Oh no. Oh no no no.,panic held together
+teller,robbery,2,talk_teller_robbery_2.ogg,Please don't hurt anyone!,panic held together
+teller,scream,1,talk_teller_scream_1.ogg,(short scream),"real fright, 1 s"
+teller,shh,1,talk_teller_shh_1.ogg,Shh!,hushing someone
+teller,sigh,1,talk_teller_sigh_1.ogg,(long sigh),fed up
+teller,statue,1,talk_teller_statue_1.ogg,The statue? It's by the front door. Please don't touch it.,nervous protectiveness
+teller,statue,2,talk_teller_statue_2.ogg,That's the Founder. People rub his nose for luck. Please don't.,nervous protectiveness
+teller,suspicious,1,talk_teller_suspicious_1.ogg,"I'm going to need to see some ID, actually.",nervous firmness
+teller,suspicious,2,talk_teller_suspicious_2.ogg,Something doesn't add up here.,nervous firmness
+teller,vault,1,talk_teller_vault_1.ogg,"I can open it, but only with my key, and it takes a minute at the door.","honest to a fault, then realising she's said too much"
+teller,vault,2,talk_teller_vault_2.ogg,The key's on my lanyard. Nobody else has one.,"honest to a fault, then realising she's said too much"
+teller,vault,3,talk_teller_vault_3.ogg,"My key, the vault door, about twenty seconds. That's all it takes.","honest to a fault, then realising she's said too much"
+teller,yes,1,talk_teller_yes_1.ogg,Yes?,"polite, attentive"
+concierge,annoyed,1,talk_concierge_annoyed_1.ogg,Must I spell it out? N. O.,icy
+concierge,bonked,1,talk_concierge_bonked_1.ogg,Ow!,hit by a thrown thing
+concierge,bye,1,talk_concierge_bye_1.ogg,Good day.,dismissive
+concierge,bye,2,talk_concierge_bye_2.ogg,Do sign out on your way.,dismissive
+concierge,careful,1,talk_concierge_careful_1.ogg,Careful!,quick warning
+concierge,charmed,1,talk_concierge_charmed_1.ogg,"For you, I might skip a stamp. Might.",conspiratorial
+concierge,compliment,1,talk_concierge_compliment_1.ogg,One does try to keep standards.,preening
+concierge,compliment,2,talk_concierge_compliment_2.ogg,"Well. Finally, someone with taste.",preening
+concierge,contradiction,1,talk_concierge_contradiction_1.ogg,Your friend told me a very different story. No slip for you.,triumphant
+concierge,contradiction,2,talk_concierge_contradiction_2.ogg,Two stories? That's two forms. Neither approved.,triumphant
+concierge,default,1,talk_concierge_default_1.ogg,I'm afraid that's not in the ledger.,prim
+concierge,default,2,talk_concierge_default_2.ogg,Is there a form for that? There's a form for everything.,prim
+concierge,excuse_me,1,talk_concierge_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+concierge,forceful_reply,1,talk_concierge_forceful_reply_1.ogg,There's no need for that tone in a lobby.,affronted
+concierge,gasp,1,talk_concierge_gasp_1.ogg,(sharp gasp),shock
+concierge,get_down,1,talk_concierge_get_down_1.ogg,On the floor? This is a pressed suit!,indignant compliance
+concierge,getting_up,1,talk_concierge_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+concierge,go_argue,1,talk_concierge_go_argue_1.ogg,I can't leave my post! Who'll stamp the slips?,genuinely distressed
+concierge,greet,1,talk_concierge_greet_1.ogg,Welcome to the bank. Do you have an appointment?,"clipped, gatekeeping"
+concierge,greet,2,talk_concierge_greet_2.ogg,Good day. Name and purpose of visit?,"clipped, gatekeeping"
+concierge,help,1,talk_concierge_help_1.ogg,"Security! A word, please!",haughty alarm
+concierge,help,2,talk_concierge_help_2.ogg,I shall summon a guard.,haughty alarm
+concierge,hesitant_reply,1,talk_concierge_hesitant_reply_1.ogg,"Speak up, speak up. Are you lost?",condescending
+concierge,hey,1,talk_concierge_hey_1.ogg,Hey!,"surprised, a bit put out"
+concierge,hm,1,talk_concierge_hm_1.ogg,Hm?,"turning, curious"
+concierge,janitor,1,talk_concierge_janitor_1.ogg,The janitor's over by the statue. Mind the wet floor.,dismissive
+concierge,laugh,1,talk_concierge_laugh_1.ogg,(short nervous laugh),awkward
+concierge,mmph,1,talk_concierge_mmph_1.ogg,(muffled protest),tied and gagged
+concierge,oof,1,talk_concierge_oof_1.ogg,Oof!,winded: knocked down or shoved over
+concierge,repeat,1,talk_concierge_repeat_1.ogg,As I have already stated...,weary
+concierge,restoration,1,talk_concierge_restoration_1.ogg,"Restoration, you say? How very official. Do carry on.",impressed
+concierge,restoration,2,talk_concierge_restoration_2.ogg,"Ah, the Restoration Society! I've read your newsletter.",impressed
+concierge,robbery,1,talk_concierge_robbery_1.ogg,This is highly irregular!,outraged
+concierge,robbery,2,talk_concierge_robbery_2.ogg,Has this been approved?!,outraged
+concierge,scream,1,talk_concierge_scream_1.ogg,(short scream),"real fright, 1 s"
+concierge,shh,1,talk_concierge_shh_1.ogg,Shh!,hushing someone
+concierge,sigh,1,talk_concierge_sigh_1.ogg,(long sigh),fed up
+concierge,slip,1,talk_concierge_slip_1.ogg,A slip? Let me consult the ledger. Nothing leaves without a stamp.,delighted by procedure
+concierge,slip,2,talk_concierge_slip_2.ogg,"Form 12-B, in triplicate, signed by a manager.",delighted by procedure
+concierge,statue,1,talk_concierge_statue_1.ogg,The Founder stays put unless I see the proper paperwork.,firm
+concierge,statue,2,talk_concierge_statue_2.ogg,Nobody moves the Founder. Not without a stamp.,firm
+concierge,suspicious,1,talk_concierge_suspicious_1.ogg,I'll be noting this in the ledger.,cold
+concierge,suspicious,2,talk_concierge_suspicious_2.ogg,Your paperwork is looking very thin.,cold
+concierge,title,1,talk_concierge_title_1.ogg,"Ah, a person of title! Right this way, of course.",grovelling
+concierge,title,2,talk_concierge_title_2.ogg,"Director? Forgive me, I didn't recognise you!",grovelling
+concierge,yes,1,talk_concierge_yes_1.ogg,Yes?,"polite, attentive"
+manager,bonked,1,talk_manager_bonked_1.ogg,Ow!,hit by a thrown thing
+manager,bye,1,talk_manager_bye_1.ogg,Good. Off you go.,relieved
+manager,careful,1,talk_manager_careful_1.ogg,Careful!,quick warning
+manager,charmed,1,talk_manager_charmed_1.ogg,"Between us, I'll see what I can arrange.",oily
+manager,claim_official,1,talk_manager_claim_official_1.ogg,From head office? Why wasn't I told? Everything is in order!,panicked bluster
+manager,complaint,1,talk_manager_complaint_1.ogg,"A complaint? Let's keep our voices down, shall we.",damage control
+manager,complaint,2,talk_manager_complaint_2.ogg,We don't say 'complaint' here. We say 'feedback'.,damage control
+manager,compliment,1,talk_manager_compliment_1.ogg,Well. You clearly understand quality.,instantly softened
+manager,compliment,2,talk_manager_compliment_2.ogg,"Flattery will get you... somewhere, actually.",instantly softened
+manager,contradiction,1,talk_manager_contradiction_1.ogg,Your colleague says otherwise. I smell a lawsuit.,suspicious
+manager,default,1,talk_manager_default_1.ogg,Is this about a loan? I don't do loans.,brushing off
+manager,default,2,talk_manager_default_2.ogg,Talk to the teller.,brushing off
+manager,excuse_me,1,talk_manager_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+manager,gasp,1,talk_manager_gasp_1.ogg,(sharp gasp),shock
+manager,getting_up,1,talk_manager_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+manager,greet,1,talk_manager_greet_1.ogg,"Yes, yes. Make it quick.",impatient
+manager,greet,2,talk_manager_greet_2.ogg,I have a meeting in four minutes.,impatient
+manager,help,1,talk_manager_help_1.ogg,"Security, to the lobby at once.",commanding
+manager,hey,1,talk_manager_hey_1.ogg,Hey!,"surprised, a bit put out"
+manager,hm,1,talk_manager_hm_1.ogg,Hm?,"turning, curious"
+manager,laugh,1,talk_manager_laugh_1.ogg,(short nervous laugh),awkward
+manager,mmph,1,talk_manager_mmph_1.ogg,(muffled protest),tied and gagged
+manager,oof,1,talk_manager_oof_1.ogg,Oof!,winded: knocked down or shoved over
+manager,open_safe,1,talk_manager_open_safe_1.ogg,Fine! Fine. Don't touch the carpet.,bitter compliance
+manager,open_safe,2,talk_manager_open_safe_2.ogg,There. Take it. Just don't tell head office.,bitter compliance
+manager,repeat,1,talk_manager_repeat_1.ogg,I heard you the first time.,curt
+manager,reputation,1,talk_manager_reputation_1.ogg,Not in front of the customers!,hissed
+manager,reputation,2,talk_manager_reputation_2.ogg,Think of the bank's reputation!,hissed
+manager,robbery,1,talk_manager_robbery_1.ogg,Not on my branch! Not this quarter!,bluster cracking
+manager,robbery,2,talk_manager_robbery_2.ogg,Do you know who I am?!,bluster cracking
+manager,scream,1,talk_manager_scream_1.ogg,(short scream),"real fright, 1 s"
+manager,shh,1,talk_manager_shh_1.ogg,Shh!,hushing someone
+manager,sigh,1,talk_manager_sigh_1.ogg,(long sigh),fed up
+manager,suspicious,1,talk_manager_suspicious_1.ogg,I'm calling head office.,threatening
+manager,vault,1,talk_manager_vault_1.ogg,"The safe? Only my key opens it, and it takes a while.",smug
+manager,vault,2,talk_manager_vault_2.ogg,I hold the only key to the safe. Naturally.,smug
+manager,yes,1,talk_manager_yes_1.ogg,Yes?,"polite, attentive"
+janitor,bonked,1,talk_janitor_bonked_1.ogg,Ow!,hit by a thrown thing
+janitor,bye,1,talk_janitor_bye_1.ogg,Don't step there.,warning
+janitor,careful,1,talk_janitor_careful_1.ogg,Careful!,quick warning
+janitor,charmed,1,talk_janitor_charmed_1.ogg,"You're alright, you are.",gruff affection
+janitor,compliment,1,talk_janitor_compliment_1.ogg,Hm. Thanks. Nobody notices the floors.,"touched, gruff"
+janitor,contradiction,1,talk_janitor_contradiction_1.ogg,Your mate said something else. Which is it?,literal
+janitor,default,1,talk_janitor_default_1.ogg,Don't know. Ask someone with a desk.,deadpan
+janitor,default,2,talk_janitor_default_2.ogg,I just clean here.,deadpan
+janitor,excuse_me,1,talk_janitor_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+janitor,floor,1,talk_janitor_floor_1.ogg,Floor's wet. Sign's going up. Walk round.,territorial
+janitor,floor,2,talk_janitor_floor_2.ogg,Not on my wet floor.,territorial
+janitor,gasp,1,talk_janitor_gasp_1.ogg,(sharp gasp),shock
+janitor,get_down,1,talk_janitor_get_down_1.ogg,On my clean floor? Fine.,sighing
+janitor,getting_up,1,talk_janitor_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+janitor,greet,1,talk_janitor_greet_1.ogg,Mind the floor. I just mopped it.,flat
+janitor,greet,2,talk_janitor_greet_2.ogg,Yeah?,flat
+janitor,help,1,talk_janitor_help_1.ogg,Help? Finally. Grab a mop and we'll talk.,grudging warmth
+janitor,help,2,talk_janitor_help_2.ogg,You want to help? Bucket's over there.,grudging warmth
+janitor,hey,1,talk_janitor_hey_1.ogg,Hey!,"surprised, a bit put out"
+janitor,hm,1,talk_janitor_hm_1.ogg,Hm?,"turning, curious"
+janitor,inspector,1,talk_janitor_inspector_1.ogg,"An inspector? An inspector! Quick, hide the bucket!",instant panic
+janitor,laugh,1,talk_janitor_laugh_1.ogg,(short nervous laugh),awkward
+janitor,mmph,1,talk_janitor_mmph_1.ogg,(muffled protest),tied and gagged
+janitor,oof,1,talk_janitor_oof_1.ogg,Oof!,winded: knocked down or shoved over
+janitor,repeat,1,talk_janitor_repeat_1.ogg,Still don't know. Still mopping.,flat
+janitor,robbery,1,talk_janitor_robbery_1.ogg,Great. More mess.,unfazed
+janitor,robbery,2,talk_janitor_robbery_2.ogg,Wipe your feet at least.,unfazed
+janitor,scream,1,talk_janitor_scream_1.ogg,(short scream),"real fright, 1 s"
+janitor,shh,1,talk_janitor_shh_1.ogg,Shh!,hushing someone
+janitor,sigh,1,talk_janitor_sigh_1.ogg,(long sigh),fed up
+janitor,statue,1,talk_janitor_statue_1.ogg,That statue's heavier than it looks. Careful with it.,protective
+janitor,statue,2,talk_janitor_statue_2.ogg,I polish him every Tuesday. Don't smudge him.,protective
+janitor,suspicious,1,talk_janitor_suspicious_1.ogg,I've got my eye on you. And my mop.,"threatening, in a small way"
+janitor,vault,1,talk_janitor_vault_1.ogg,Ask the teller. She's got the only key.,indifferent
+janitor,vault,2,talk_janitor_vault_2.ogg,I just mop round the vault.,indifferent
+janitor,yes,1,talk_janitor_yes_1.ogg,Yes?,"polite, attentive"
+guard_a,bonked,1,talk_guard_a_bonked_1.ogg,Ow!,hit by a thrown thing
+guard_a,bye,1,talk_guard_a_bye_1.ogg,Have a boring day.,sincere
+guard_a,careful,1,talk_guard_a_careful_1.ogg,Careful!,quick warning
+guard_a,charmed,1,talk_guard_a_charmed_1.ogg,"Tell you what, I didn't see you.",conspiratorial
+guard_a,claim_official,1,talk_guard_a_claim_official_1.ogg,Got a badge? ...Close enough.,"gullible, then grumbly"
+guard_a,claim_official,2,talk_guard_a_claim_official_2.ogg,Head office sent you? Nobody tells me anything.,"gullible, then grumbly"
+guard_a,compliment,1,talk_guard_a_compliment_1.ogg,"Hero of the lobby, that's me.",flattered
+guard_a,contradiction,1,talk_guard_a_contradiction_1.ogg,Your buddy said different. Mind if I check your bag?,perking up
+guard_a,default,1,talk_guard_a_default_1.ogg,Not my department.,blank
+guard_a,default,2,talk_guard_a_default_2.ogg,I just stand here.,blank
+guard_a,excuse_me,1,talk_guard_a_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+guard_a,forceful_reply,1,talk_guard_a_forceful_reply_1.ogg,Easy. Tell me what's going on.,tired authority
+guard_a,gasp,1,talk_guard_a_gasp_1.ogg,(sharp gasp),shock
+guard_a,getting_up,1,talk_guard_a_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+guard_a,greet,1,talk_guard_a_greet_1.ogg,"Move along, nothing to see here.",bored
+guard_a,greet,2,talk_guard_a_greet_2.ogg,Afternoon.,bored
+guard_a,hey,1,talk_guard_a_hey_1.ogg,Hey!,"surprised, a bit put out"
+guard_a,hm,1,talk_guard_a_hm_1.ogg,Hm?,"turning, curious"
+guard_a,knocked_down,1,talk_guard_a_knocked_down_1.ogg,Who's throwing furniture?!,dazed pride
+guard_a,knocked_down,2,talk_guard_a_knocked_down_2.ogg,I'm fine! I meant to do that!,dazed pride
+guard_a,laugh,1,talk_guard_a_laugh_1.ogg,(short nervous laugh),awkward
+guard_a,mmph,1,talk_guard_a_mmph_1.ogg,(muffled protest),tied and gagged
+guard_a,oof,1,talk_guard_a_oof_1.ogg,Oof!,winded: knocked down or shoved over
+guard_a,repeat,1,talk_guard_a_repeat_1.ogg,Still no.,flat
+guard_a,robbery,1,talk_guard_a_robbery_1.ogg,"Oh, come ON. Ten minutes before my break!","panicking, pretending not to"
+guard_a,robbery,2,talk_guard_a_robbery_2.ogg,Robbery! Everybody stay calm! Especially me!,"panicking, pretending not to"
+guard_a,rules,1,talk_guard_a_rules_1.ogg,Rules are rules.,recited
+guard_a,rules,2,talk_guard_a_rules_2.ogg,"No loitering, no running, no fun.",recited
+guard_a,scream,1,talk_guard_a_scream_1.ogg,(short scream),"real fright, 1 s"
+guard_a,shh,1,talk_guard_a_shh_1.ogg,Shh!,hushing someone
+guard_a,sigh,1,talk_guard_a_sigh_1.ogg,(long sigh),fed up
+guard_a,snack,1,talk_guard_a_snack_1.ogg,Snacks? Now you're speaking my language.,suddenly alive
+guard_a,snack,2,talk_guard_a_snack_2.ogg,Is that a donut? Where?,suddenly alive
+guard_a,statue,1,talk_guard_a_statue_1.ogg,Nobody's moving anything on my shift.,puffed up
+guard_a,suspicious,1,talk_guard_a_suspicious_1.ogg,Hands where I can see them.,tired authority
+guard_a,suspicious,2,talk_guard_a_suspicious_2.ogg,Don't make me do paperwork.,tired authority
+guard_a,vault,1,talk_guard_a_vault_1.ogg,Only the teller can open that vault.,rote
+guard_a,yes,1,talk_guard_a_yes_1.ogg,Yes?,"polite, attentive"
+guard_b,bonked,1,talk_guard_b_bonked_1.ogg,Ow!,hit by a thrown thing
+guard_b,bye,1,talk_guard_b_bye_1.ogg,Have a boring day.,"sincere, drier"
+guard_b,careful,1,talk_guard_b_careful_1.ogg,Careful!,quick warning
+guard_b,charmed,1,talk_guard_b_charmed_1.ogg,"Tell you what, I didn't see you.","conspiratorial, drier"
+guard_b,claim_official,1,talk_guard_b_claim_official_1.ogg,Got a badge? ...Close enough.,"gullible, then grumbly, drier"
+guard_b,claim_official,2,talk_guard_b_claim_official_2.ogg,Head office sent you? Nobody tells me anything.,"gullible, then grumbly, drier"
+guard_b,compliment,1,talk_guard_b_compliment_1.ogg,"Hero of the lobby, that's me.","flattered, drier"
+guard_b,contradiction,1,talk_guard_b_contradiction_1.ogg,Your buddy said different. Mind if I check your bag?,"perking up, drier"
+guard_b,default,1,talk_guard_b_default_1.ogg,Not my department.,"blank, drier"
+guard_b,default,2,talk_guard_b_default_2.ogg,I just stand here.,"blank, drier"
+guard_b,excuse_me,1,talk_guard_b_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+guard_b,forceful_reply,1,talk_guard_b_forceful_reply_1.ogg,Easy. Tell me what's going on.,"tired authority, drier"
+guard_b,gasp,1,talk_guard_b_gasp_1.ogg,(sharp gasp),shock
+guard_b,getting_up,1,talk_guard_b_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+guard_b,greet,1,talk_guard_b_greet_1.ogg,"Move along, nothing to see here.","bored, drier"
+guard_b,greet,2,talk_guard_b_greet_2.ogg,Afternoon.,"bored, drier"
+guard_b,hey,1,talk_guard_b_hey_1.ogg,Hey!,"surprised, a bit put out"
+guard_b,hm,1,talk_guard_b_hm_1.ogg,Hm?,"turning, curious"
+guard_b,knocked_down,1,talk_guard_b_knocked_down_1.ogg,Who's throwing furniture?!,"dazed pride, drier"
+guard_b,knocked_down,2,talk_guard_b_knocked_down_2.ogg,I'm fine! I meant to do that!,"dazed pride, drier"
+guard_b,laugh,1,talk_guard_b_laugh_1.ogg,(short nervous laugh),awkward
+guard_b,mmph,1,talk_guard_b_mmph_1.ogg,(muffled protest),tied and gagged
+guard_b,oof,1,talk_guard_b_oof_1.ogg,Oof!,winded: knocked down or shoved over
+guard_b,repeat,1,talk_guard_b_repeat_1.ogg,Still no.,"flat, drier"
+guard_b,robbery,1,talk_guard_b_robbery_1.ogg,"Oh, come ON. Ten minutes before my break!","panicking, pretending not to, drier"
+guard_b,robbery,2,talk_guard_b_robbery_2.ogg,Robbery! Everybody stay calm! Especially me!,"panicking, pretending not to, drier"
+guard_b,rules,1,talk_guard_b_rules_1.ogg,Rules are rules.,"recited, drier"
+guard_b,rules,2,talk_guard_b_rules_2.ogg,"No loitering, no running, no fun.","recited, drier"
+guard_b,scream,1,talk_guard_b_scream_1.ogg,(short scream),"real fright, 1 s"
+guard_b,shh,1,talk_guard_b_shh_1.ogg,Shh!,hushing someone
+guard_b,sigh,1,talk_guard_b_sigh_1.ogg,(long sigh),fed up
+guard_b,snack,1,talk_guard_b_snack_1.ogg,Snacks? Now you're speaking my language.,"suddenly alive, drier"
+guard_b,snack,2,talk_guard_b_snack_2.ogg,Is that a donut? Where?,"suddenly alive, drier"
+guard_b,statue,1,talk_guard_b_statue_1.ogg,Nobody's moving anything on my shift.,"puffed up, drier"
+guard_b,suspicious,1,talk_guard_b_suspicious_1.ogg,Hands where I can see them.,"tired authority, drier"
+guard_b,suspicious,2,talk_guard_b_suspicious_2.ogg,Don't make me do paperwork.,"tired authority, drier"
+guard_b,vault,1,talk_guard_b_vault_1.ogg,Only the teller can open that vault.,"rote, drier"
+guard_b,yes,1,talk_guard_b_yes_1.ogg,Yes?,"polite, attentive"
+customer_calm,already_down,1,talk_customer_calm_already_down_1.ogg,I'm already down here.,"unflappable, sarcastic"
+customer_calm,bonked,1,talk_customer_calm_bonked_1.ogg,Ow!,hit by a thrown thing
+customer_calm,bye,1,talk_customer_calm_bye_1.ogg,Bye then.,"unflappable, sarcastic"
+customer_calm,call_police,1,talk_customer_calm_call_police_1.ogg,I'm calling the police. Calmly.,"unflappable, sarcastic"
+customer_calm,careful,1,talk_customer_calm_careful_1.ogg,Careful!,quick warning
+customer_calm,carried,1,talk_customer_calm_carried_1.ogg,Put me down! I can walk! I think!,"unflappable, sarcastic"
+customer_calm,carried,2,talk_customer_calm_carried_2.ogg,This is very undignified.,"unflappable, sarcastic"
+customer_calm,confused,1,talk_customer_calm_confused_1.ogg,"Sorry, what?","unflappable, sarcastic"
+customer_calm,contradiction,1,talk_customer_calm_contradiction_1.ogg,Your friend said something else.,"unflappable, sarcastic"
+customer_calm,default,1,talk_customer_calm_default_1.ogg,"Sorry, I'm just waiting to be served.","unflappable, sarcastic"
+customer_calm,excuse_me,1,talk_customer_calm_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+customer_calm,famous,1,talk_customer_calm_famous_1.ogg,Should I know you?,"unflappable, sarcastic"
+customer_calm,follow,1,talk_customer_calm_follow_1.ogg,Lead the way.,"unflappable, sarcastic"
+customer_calm,freeze,1,talk_customer_calm_freeze_1.ogg,Not moving. Wasn't going to.,"unflappable, sarcastic"
+customer_calm,gasp,1,talk_customer_calm_gasp_1.ogg,(sharp gasp),shock
+customer_calm,get_down,1,talk_customer_calm_get_down_1.ogg,Floor. Sure. Lovely floor.,"unflappable, sarcastic"
+customer_calm,get_down,2,talk_customer_calm_get_down_2.ogg,"Okay, okay, I'm going down.","unflappable, sarcastic"
+customer_calm,getting_up,1,talk_customer_calm_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+customer_calm,give_phone,1,talk_customer_calm_give_phone_1.ogg,"Here, take my phone! Just take it!","unflappable, sarcastic"
+customer_calm,go_refuse,1,talk_customer_calm_go_refuse_1.ogg,"I'm comfortable right here, thanks.","unflappable, sarcastic"
+customer_calm,go_there,1,talk_customer_calm_go_there_1.ogg,Over there? Fine. Walking.,"unflappable, sarcastic"
+customer_calm,gossip,1,talk_customer_calm_gossip_1.ogg,I don't do gossip.,"unflappable, sarcastic"
+customer_calm,greet,1,talk_customer_calm_greet_1.ogg,"Hi. Long queue, isn't it.","unflappable, sarcastic"
+customer_calm,hands_up,1,talk_customer_calm_hands_up_1.ogg,Hands up. There. Satisfied?,"unflappable, sarcastic"
+customer_calm,hey,1,talk_customer_calm_hey_1.ogg,Hey!,"surprised, a bit put out"
+customer_calm,hide,1,talk_customer_calm_hide_1.ogg,I'm not here.,"unflappable, sarcastic"
+customer_calm,hm,1,talk_customer_calm_hm_1.ogg,Hm?,"turning, curious"
+customer_calm,laugh,1,talk_customer_calm_laugh_1.ogg,(short nervous laugh),awkward
+customer_calm,mmph,1,talk_customer_calm_mmph_1.ogg,(muffled protest),tied and gagged
+customer_calm,oof,1,talk_customer_calm_oof_1.ogg,Oof!,winded: knocked down or shoved over
+customer_calm,panic,1,talk_customer_calm_panic_1.ogg,Right. I'm leaving.,"unflappable, sarcastic"
+customer_calm,refuse,1,talk_customer_calm_refuse_1.ogg,The floor? In this suit? No.,"unflappable, sarcastic"
+customer_calm,robbery,1,talk_customer_calm_robbery_1.ogg,Is this going to take long?,"unflappable, sarcastic"
+customer_calm,run_to_guard,1,talk_customer_calm_run_to_guard_1.ogg,"Excuse me, security?","unflappable, sarcastic"
+customer_calm,scream,1,talk_customer_calm_scream_1.ogg,(short scream),"real fright, 1 s"
+customer_calm,shh,1,talk_customer_calm_shh_1.ogg,Shh!,hushing someone
+customer_calm,sigh,1,talk_customer_calm_sigh_1.ogg,(long sigh),fed up
+customer_calm,statue,1,talk_customer_calm_statue_1.ogg,That statue's seen better days.,"unflappable, sarcastic"
+customer_calm,step_aside,1,talk_customer_calm_step_aside_1.ogg,"Oh! Sorry, go ahead.","unflappable, sarcastic"
+customer_calm,wait_here,1,talk_customer_calm_wait_here_1.ogg,"Sure, I'll wait right here.","unflappable, sarcastic"
+customer_calm,where,1,talk_customer_calm_where_1.ogg,Go where? There's a lot of there.,"unflappable, sarcastic"
+customer_calm,yes,1,talk_customer_calm_yes_1.ogg,Yes?,"polite, attentive"
+customer_nervous,already_down,1,talk_customer_nervous_already_down_1.ogg,I'm as down as I can go!,"jumpy, over-apologising"
+customer_nervous,bonked,1,talk_customer_nervous_bonked_1.ogg,Ow!,hit by a thrown thing
+customer_nervous,bye,1,talk_customer_nervous_bye_1.ogg,Bye! Sorry! Bye!,"jumpy, over-apologising"
+customer_nervous,call_police,1,talk_customer_nervous_call_police_1.ogg,I'm calling the police!,"jumpy, over-apologising"
+customer_nervous,careful,1,talk_customer_nervous_careful_1.ogg,Careful!,quick warning
+customer_nervous,carried,1,talk_customer_nervous_carried_1.ogg,Put me down! I can walk! I think!,"jumpy, over-apologising"
+customer_nervous,carried,2,talk_customer_nervous_carried_2.ogg,This is very undignified.,"jumpy, over-apologising"
+customer_nervous,confused,1,talk_customer_nervous_confused_1.ogg,"Sorry, what? I panic and forget words.","jumpy, over-apologising"
+customer_nervous,contradiction,1,talk_customer_nervous_contradiction_1.ogg,"Your friend said something different, I'm so confused!","jumpy, over-apologising"
+customer_nervous,default,1,talk_customer_nervous_default_1.ogg,I don't know anything! I'm just a customer!,"jumpy, over-apologising"
+customer_nervous,excuse_me,1,talk_customer_nervous_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+customer_nervous,famous,1,talk_customer_nervous_famous_1.ogg,Are you famous? Sorry I didn't recognise you!,"jumpy, over-apologising"
+customer_nervous,follow,1,talk_customer_nervous_follow_1.ogg,Right behind you! Too close? Sorry!,"jumpy, over-apologising"
+customer_nervous,freeze,1,talk_customer_nervous_freeze_1.ogg,I'm a statue! I'm furniture!,"jumpy, over-apologising"
+customer_nervous,gasp,1,talk_customer_nervous_gasp_1.ogg,(sharp gasp),shock
+customer_nervous,get_down,1,talk_customer_nervous_get_down_1.ogg,Down! I'm down! Is this down enough?,"jumpy, over-apologising"
+customer_nervous,get_down,2,talk_customer_nervous_get_down_2.ogg,I'm lying down! Don't step on me!,"jumpy, over-apologising"
+customer_nervous,getting_up,1,talk_customer_nervous_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+customer_nervous,give_phone,1,talk_customer_nervous_give_phone_1.ogg,Take it! The password's my cat's name!,"jumpy, over-apologising"
+customer_nervous,go_refuse,1,talk_customer_nervous_go_refuse_1.ogg,Which way? I'll go anywhere!,"jumpy, over-apologising"
+customer_nervous,go_there,1,talk_customer_nervous_go_there_1.ogg,Going! Going!,"jumpy, over-apologising"
+customer_nervous,gossip,1,talk_customer_nervous_gossip_1.ogg,"I didn't hear anything, honestly!","jumpy, over-apologising"
+customer_nervous,greet,1,talk_customer_nervous_greet_1.ogg,Oh! Hello! Sorry!,"jumpy, over-apologising"
+customer_nervous,hands_up,1,talk_customer_nervous_hands_up_1.ogg,"Hands up! Please, nobody do anything silly!","jumpy, over-apologising"
+customer_nervous,hey,1,talk_customer_nervous_hey_1.ogg,Hey!,"surprised, a bit put out"
+customer_nervous,hide,1,talk_customer_nervous_hide_1.ogg,I'm not here. I'm a pot plant.,"jumpy, over-apologising"
+customer_nervous,hm,1,talk_customer_nervous_hm_1.ogg,Hm?,"turning, curious"
+customer_nervous,laugh,1,talk_customer_nervous_laugh_1.ogg,(short nervous laugh),awkward
+customer_nervous,mmph,1,talk_customer_nervous_mmph_1.ogg,(muffled protest),tied and gagged
+customer_nervous,oof,1,talk_customer_nervous_oof_1.ogg,Oof!,winded: knocked down or shoved over
+customer_nervous,panic,1,talk_customer_nervous_panic_1.ogg,Too much shouting! I'm out of here!,"jumpy, over-apologising"
+customer_nervous,refuse,1,talk_customer_nervous_refuse_1.ogg,Do I have to? I have to.,"jumpy, over-apologising"
+customer_nervous,robbery,1,talk_customer_nervous_robbery_1.ogg,Oh no oh no oh no.,"jumpy, over-apologising"
+customer_nervous,run_to_guard,1,talk_customer_nervous_run_to_guard_1.ogg,Security! Security!,"jumpy, over-apologising"
+customer_nervous,scream,1,talk_customer_nervous_scream_1.ogg,(short scream),"real fright, 1 s"
+customer_nervous,sell_bell,1,talk_customer_nervous_sell_bell_1.ogg,SELL! SELL! SELL!,stampede panic
+customer_nervous,sell_bell,2,talk_customer_nervous_sell_bell_2.ogg,My pension!,stampede panic
+customer_nervous,sell_bell,3,talk_customer_nervous_sell_bell_3.ogg,"Buy! No, sell!",stampede panic
+customer_nervous,shh,1,talk_customer_nervous_shh_1.ogg,Shh!,hushing someone
+customer_nervous,sigh,1,talk_customer_nervous_sigh_1.ogg,(long sigh),fed up
+customer_nervous,statue,1,talk_customer_nervous_statue_1.ogg,Is someone moving the statue? Should I move?,"jumpy, over-apologising"
+customer_nervous,step_aside,1,talk_customer_nervous_step_aside_1.ogg,Sorry! Sorry! My fault!,"jumpy, over-apologising"
+customer_nervous,wait_here,1,talk_customer_nervous_wait_here_1.ogg,Waiting! Not moving! Promise!,"jumpy, over-apologising"
+customer_nervous,where,1,talk_customer_nervous_where_1.ogg,Where?! Point! Please point!,"jumpy, over-apologising"
+customer_nervous,yes,1,talk_customer_nervous_yes_1.ogg,Yes?,"polite, attentive"
+customer_bold,already_down,1,talk_customer_bold_already_down_1.ogg,Any lower and I'd be in the basement.,argumentative
+customer_bold,bonked,1,talk_customer_bold_bonked_1.ogg,Ow!,hit by a thrown thing
+customer_bold,bye,1,talk_customer_bold_bye_1.ogg,Finally.,argumentative
+customer_bold,call_police,1,talk_customer_bold_call_police_1.ogg,Police! Now!,argumentative
+customer_bold,careful,1,talk_customer_bold_careful_1.ogg,Careful!,quick warning
+customer_bold,carried,1,talk_customer_bold_carried_1.ogg,Put me down! I can walk! I think!,argumentative
+customer_bold,carried,2,talk_customer_bold_carried_2.ogg,This is very undignified.,argumentative
+customer_bold,confused,1,talk_customer_bold_confused_1.ogg,Is that a yes-down or a no-down?,argumentative
+customer_bold,contradiction,1,talk_customer_bold_contradiction_1.ogg,You two need to get your story straight.,argumentative
+customer_bold,default,1,talk_customer_bold_default_1.ogg,Ask someone else.,argumentative
+customer_bold,excuse_me,1,talk_customer_bold_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+customer_bold,famous,1,talk_customer_bold_famous_1.ogg,Don't care who you are.,argumentative
+customer_bold,follow,1,talk_customer_bold_follow_1.ogg,I'm following under protest.,argumentative
+customer_bold,freeze,1,talk_customer_bold_freeze_1.ogg,I'll move if I want to.,argumentative
+customer_bold,gasp,1,talk_customer_bold_gasp_1.ogg,(sharp gasp),shock
+customer_bold,get_down,1,talk_customer_bold_get_down_1.ogg,Fine. But I'm not enjoying it.,argumentative
+customer_bold,get_down,2,talk_customer_bold_get_down_2.ogg,"Alright, alright. Happy now?",argumentative
+customer_bold,getting_up,1,talk_customer_bold_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+customer_bold,give_phone,1,talk_customer_bold_give_phone_1.ogg,You're not getting my phone.,argumentative
+customer_bold,go_refuse,1,talk_customer_bold_go_refuse_1.ogg,Not a chance.,argumentative
+customer_bold,go_there,1,talk_customer_bold_go_there_1.ogg,You go over there.,argumentative
+customer_bold,gossip,1,talk_customer_bold_gossip_1.ogg,Mind your business.,argumentative
+customer_bold,greet,1,talk_customer_bold_greet_1.ogg,What do you want?,argumentative
+customer_bold,hands_up,1,talk_customer_bold_hands_up_1.ogg,"My hands are tired, actually.",argumentative
+customer_bold,hey,1,talk_customer_bold_hey_1.ogg,Hey!,"surprised, a bit put out"
+customer_bold,hide,1,talk_customer_bold_hide_1.ogg,I'm not hiding. I'm resting.,argumentative
+customer_bold,hm,1,talk_customer_bold_hm_1.ogg,Hm?,"turning, curious"
+customer_bold,laugh,1,talk_customer_bold_laugh_1.ogg,(short nervous laugh),awkward
+customer_bold,mmph,1,talk_customer_bold_mmph_1.ogg,(muffled protest),tied and gagged
+customer_bold,oof,1,talk_customer_bold_oof_1.ogg,Oof!,winded: knocked down or shoved over
+customer_bold,panic,1,talk_customer_bold_panic_1.ogg,"That's it, I'm calling my lawyer!",argumentative
+customer_bold,refuse,1,talk_customer_bold_refuse_1.ogg,Make me.,argumentative
+customer_bold,robbery,1,talk_customer_bold_robbery_1.ogg,"You picked the wrong bank, mate.",argumentative
+customer_bold,run_to_guard,1,talk_customer_bold_run_to_guard_1.ogg,Guard! Do your job!,argumentative
+customer_bold,scream,1,talk_customer_bold_scream_1.ogg,(short scream),"real fright, 1 s"
+customer_bold,shh,1,talk_customer_bold_shh_1.ogg,Shh!,hushing someone
+customer_bold,sigh,1,talk_customer_bold_sigh_1.ogg,(long sigh),fed up
+customer_bold,statue,1,talk_customer_bold_statue_1.ogg,Hideous thing.,argumentative
+customer_bold,step_aside,1,talk_customer_bold_step_aside_1.ogg,There's plenty of room.,argumentative
+customer_bold,wait_here,1,talk_customer_bold_wait_here_1.ogg,I'll wait. Angrily.,argumentative
+customer_bold,where,1,talk_customer_bold_where_1.ogg,"Point properly, I can't read minds.",argumentative
+customer_bold,yes,1,talk_customer_bold_yes_1.ogg,Yes?,"polite, attentive"
+customer_nosy,already_down,1,talk_customer_nosy_already_down_1.ogg,Down here! Hi!,"gossip-hungry, excited"
+customer_nosy,bonked,1,talk_customer_nosy_bonked_1.ogg,Ow!,hit by a thrown thing
+customer_nosy,bye,1,talk_customer_nosy_bye_1.ogg,"Wait, come back, I have questions!","gossip-hungry, excited"
+customer_nosy,call_police,1,talk_customer_nosy_call_police_1.ogg,"Hello, police? You'll never guess!","gossip-hungry, excited"
+customer_nosy,careful,1,talk_customer_nosy_careful_1.ogg,Careful!,quick warning
+customer_nosy,carried,1,talk_customer_nosy_carried_1.ogg,Put me down! I can walk! I think!,"gossip-hungry, excited"
+customer_nosy,carried,2,talk_customer_nosy_carried_2.ogg,This is very undignified.,"gossip-hungry, excited"
+customer_nosy,confused,1,talk_customer_nosy_confused_1.ogg,"Could you say that again, slower?","gossip-hungry, excited"
+customer_nosy,contradiction,1,talk_customer_nosy_contradiction_1.ogg,"Wait, your friend said something totally different!","gossip-hungry, excited"
+customer_nosy,default,1,talk_customer_nosy_default_1.ogg,"Ooh, what's going on? Tell me everything.","gossip-hungry, excited"
+customer_nosy,excuse_me,1,talk_customer_nosy_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+customer_nosy,famous,1,talk_customer_nosy_famous_1.ogg,"No way, are you famous? I'm filming this!","gossip-hungry, excited"
+customer_nosy,follow,1,talk_customer_nosy_follow_1.ogg,"Ooh, where are we going?","gossip-hungry, excited"
+customer_nosy,freeze,1,talk_customer_nosy_freeze_1.ogg,Freeze? Like in the films?,"gossip-hungry, excited"
+customer_nosy,gasp,1,talk_customer_nosy_gasp_1.ogg,(sharp gasp),shock
+customer_nosy,get_down,1,talk_customer_nosy_get_down_1.ogg,Can I lie facing you? I want to see the masks.,"gossip-hungry, excited"
+customer_nosy,get_down,2,talk_customer_nosy_get_down_2.ogg,"Down. Ooh, what's in the bag?","gossip-hungry, excited"
+customer_nosy,getting_up,1,talk_customer_nosy_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+customer_nosy,give_phone,1,talk_customer_nosy_give_phone_1.ogg,Can I post one last thing first?,"gossip-hungry, excited"
+customer_nosy,go_refuse,1,talk_customer_nosy_go_refuse_1.ogg,But I'll miss everything from there!,"gossip-hungry, excited"
+customer_nosy,go_there,1,talk_customer_nosy_go_there_1.ogg,Is this a good spot? It's a nice spot.,"gossip-hungry, excited"
+customer_nosy,gossip,1,talk_customer_nosy_gossip_1.ogg,Did you hear? The manager's wig is a wig!,"gossip-hungry, excited"
+customer_nosy,greet,1,talk_customer_nosy_greet_1.ogg,Hello! Do I know you? You look familiar.,"gossip-hungry, excited"
+customer_nosy,hands_up,1,talk_customer_nosy_hands_up_1.ogg,Like this? Are we doing a photo?,"gossip-hungry, excited"
+customer_nosy,hey,1,talk_customer_nosy_hey_1.ogg,Hey!,"surprised, a bit put out"
+customer_nosy,hide,1,talk_customer_nosy_hide_1.ogg,Can you see me? Don't look.,"gossip-hungry, excited"
+customer_nosy,hm,1,talk_customer_nosy_hm_1.ogg,Hm?,"turning, curious"
+customer_nosy,laugh,1,talk_customer_nosy_laugh_1.ogg,(short nervous laugh),awkward
+customer_nosy,mmph,1,talk_customer_nosy_mmph_1.ogg,(muffled protest),tied and gagged
+customer_nosy,oof,1,talk_customer_nosy_oof_1.ogg,Oof!,winded: knocked down or shoved over
+customer_nosy,panic,1,talk_customer_nosy_panic_1.ogg,Aaah! Sorry! Running!,"gossip-hungry, excited"
+customer_nosy,refuse,1,talk_customer_nosy_refuse_1.ogg,These are new trousers.,"gossip-hungry, excited"
+customer_nosy,robbery,1,talk_customer_nosy_robbery_1.ogg,Is this a robbery? I'm filming this!,"gossip-hungry, excited"
+customer_nosy,run_to_guard,1,talk_customer_nosy_run_to_guard_1.ogg,Guard! Guard! Something's happening!,"gossip-hungry, excited"
+customer_nosy,scream,1,talk_customer_nosy_scream_1.ogg,(short scream),"real fright, 1 s"
+customer_nosy,sell_bell,1,talk_customer_nosy_sell_bell_1.ogg,SELL! SELL! SELL!,stampede panic
+customer_nosy,sell_bell,2,talk_customer_nosy_sell_bell_2.ogg,My pension!,stampede panic
+customer_nosy,sell_bell,3,talk_customer_nosy_sell_bell_3.ogg,"Buy! No, sell!",stampede panic
+customer_nosy,shh,1,talk_customer_nosy_shh_1.ogg,Shh!,hushing someone
+customer_nosy,sigh,1,talk_customer_nosy_sigh_1.ogg,(long sigh),fed up
+customer_nosy,statue,1,talk_customer_nosy_statue_1.ogg,"Ooh, are they finally moving that ugly statue?","gossip-hungry, excited"
+customer_nosy,step_aside,1,talk_customer_nosy_step_aside_1.ogg,Where are you off to in a hurry?,"gossip-hungry, excited"
+customer_nosy,wait_here,1,talk_customer_nosy_wait_here_1.ogg,I'll just... watch. Quietly.,"gossip-hungry, excited"
+customer_nosy,where,1,talk_customer_nosy_where_1.ogg,Over there where? By the plant?,"gossip-hungry, excited"
+customer_nosy,yes,1,talk_customer_nosy_yes_1.ogg,Yes?,"polite, attentive"
+staff,already_down,1,talk_staff_already_down_1.ogg,Already floored. Literally.,weary office worker
+staff,bonked,1,talk_staff_bonked_1.ogg,Ow!,hit by a thrown thing
+staff,bye,1,talk_staff_bye_1.ogg,Have a... day.,weary office worker
+staff,call_police,1,talk_staff_call_police_1.ogg,I'll file a report.,weary office worker
+staff,careful,1,talk_staff_careful_1.ogg,Careful!,quick warning
+staff,carried,1,talk_staff_carried_1.ogg,Put me down! I can walk! I think!,weary office worker
+staff,carried,2,talk_staff_carried_2.ogg,This is very undignified.,weary office worker
+staff,confused,1,talk_staff_confused_1.ogg,Could you send that as an email?,weary office worker
+staff,contradiction,1,talk_staff_contradiction_1.ogg,Your friend said something else. I'll put it in a memo.,weary office worker
+staff,default,1,talk_staff_default_1.ogg,"Not my department, sorry.",weary office worker
+staff,default,2,talk_staff_default_2.ogg,That's not in my job description.,weary office worker
+staff,excuse_me,1,talk_staff_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+staff,famous,1,talk_staff_famous_1.ogg,I don't watch telly. I work.,weary office worker
+staff,follow,1,talk_staff_follow_1.ogg,Is this a meeting? Nobody told me.,weary office worker
+staff,freeze,1,talk_staff_freeze_1.ogg,Frozen. Like my salary.,weary office worker
+staff,gasp,1,talk_staff_gasp_1.ogg,(sharp gasp),shock
+staff,get_down,1,talk_staff_get_down_1.ogg,This is not in my job description.,weary office worker
+staff,get_down,2,talk_staff_get_down_2.ogg,Lying down on company time. Great.,weary office worker
+staff,getting_up,1,talk_staff_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+staff,give_phone,1,talk_staff_give_phone_1.ogg,It's a work phone. Enjoy the emails.,weary office worker
+staff,go_refuse,1,talk_staff_go_refuse_1.ogg,"Fine, but somebody's covering my post.",weary office worker
+staff,go_there,1,talk_staff_go_there_1.ogg,Walking. Slowly. On principle.,weary office worker
+staff,gossip,1,talk_staff_gossip_1.ogg,I hear things. I'm paid not to repeat them.,weary office worker
+staff,greet,1,talk_staff_greet_1.ogg,Can I help you? Please say no.,weary office worker
+staff,hands_up,1,talk_staff_hands_up_1.ogg,Hands up. Clocking this as overtime.,weary office worker
+staff,hey,1,talk_staff_hey_1.ogg,Hey!,"surprised, a bit put out"
+staff,hide,1,talk_staff_hide_1.ogg,I'm on my break.,weary office worker
+staff,hm,1,talk_staff_hm_1.ogg,Hm?,"turning, curious"
+staff,laugh,1,talk_staff_laugh_1.ogg,(short nervous laugh),awkward
+staff,mmph,1,talk_staff_mmph_1.ogg,(muffled protest),tied and gagged
+staff,oof,1,talk_staff_oof_1.ogg,Oof!,winded: knocked down or shoved over
+staff,panic,1,talk_staff_panic_1.ogg,Nope. I'm going home.,weary office worker
+staff,refuse,1,talk_staff_refuse_1.ogg,I'll need that in writing.,weary office worker
+staff,robbery,1,talk_staff_robbery_1.ogg,I'm not paid enough for this.,weary office worker
+staff,run_to_guard,1,talk_staff_run_to_guard_1.ogg,"Security, there's a situation.",weary office worker
+staff,scream,1,talk_staff_scream_1.ogg,(short scream),"real fright, 1 s"
+staff,sell_bell,1,talk_staff_sell_bell_1.ogg,SELL! SELL! SELL!,stampede panic
+staff,sell_bell,2,talk_staff_sell_bell_2.ogg,My pension!,stampede panic
+staff,sell_bell,3,talk_staff_sell_bell_3.ogg,"Buy! No, sell!",stampede panic
+staff,shh,1,talk_staff_shh_1.ogg,Shh!,hushing someone
+staff,sigh,1,talk_staff_sigh_1.ogg,(long sigh),fed up
+staff,statue,1,talk_staff_statue_1.ogg,That statue isn't on my inventory.,weary office worker
+staff,step_aside,1,talk_staff_step_aside_1.ogg,Be my guest.,weary office worker
+staff,wait_here,1,talk_staff_wait_here_1.ogg,Waiting. Story of my life.,weary office worker
+staff,where,1,talk_staff_where_1.ogg,Can you be more specific?,weary office worker
+staff,yes,1,talk_staff_yes_1.ogg,Yes?,"polite, attentive"
+police,assault,1,talk_police_assault_1.ogg,Police! Get down!,"clipped, procedural"
+police,assault,2,talk_police_assault_2.ogg,Hands where I can see them!,"clipped, procedural"
+police,assault,3,talk_police_assault_3.ogg,"Go, go, go!","clipped, procedural"
+police,bonked,1,talk_police_bonked_1.ogg,Ow!,hit by a thrown thing
+police,careful,1,talk_police_careful_1.ogg,Careful!,quick warning
+police,catch,1,talk_police_catch_1.ogg,Got one!,"clipped, procedural"
+police,catch,2,talk_police_catch_2.ogg,Stay down!,"clipped, procedural"
+police,catch,3,talk_police_catch_3.ogg,Nobody move! Especially you!,"clipped, procedural"
+police,excuse_me,1,talk_police_excuse_me_1.ogg,Excuse me!,"indignant, being bumped"
+police,gasp,1,talk_police_gasp_1.ogg,(sharp gasp),shock
+police,getting_up,1,talk_police_getting_up_1.ogg,(groan) ...who put that there?,"dazed, getting up after a knock-down"
+police,hey,1,talk_police_hey_1.ogg,Hey!,"surprised, a bit put out"
+police,hm,1,talk_police_hm_1.ogg,Hm?,"turning, curious"
+police,laugh,1,talk_police_laugh_1.ogg,(short nervous laugh),awkward
+police,megaphone,1,talk_police_megaphone_1.ogg,This is the police! Come out with your hands up!,"clipped, procedural, theatrical (megaphone effect in the engine)"
+police,megaphone,2,talk_police_megaphone_2.ogg,The building is surrounded!,"clipped, procedural, theatrical (megaphone effect in the engine)"
+police,megaphone,3,talk_police_megaphone_3.ogg,Nobody needs to get hurt!,"clipped, procedural, theatrical (megaphone effect in the engine)"
+police,mmph,1,talk_police_mmph_1.ogg,(muffled protest),tied and gagged
+police,oof,1,talk_police_oof_1.ogg,Oof!,winded: knocked down or shoved over
+police,scream,1,talk_police_scream_1.ogg,(short scream),"real fright, 1 s"
+police,shh,1,talk_police_shh_1.ogg,Shh!,hushing someone
+police,sigh,1,talk_police_sigh_1.ogg,(long sigh),fed up
+police,yes,1,talk_police_yes_1.ogg,Yes?,"polite, attentive"
+guard_a,bark_alert,1,talk_guard_a_bark_alert_1.ogg,Hey! Stop right there!,bark
+guard_a,bark_alert,2,talk_guard_a_bark_alert_2.ogg,Intruders!,bark
+guard_a,bark_alert,3,talk_guard_a_bark_alert_3.ogg,"Hey, you!",bark
+guard_a,bark_bonked,1,talk_guard_a_bark_bonked_1.ogg,OW! Who threw a—,bark
+guard_a,bark_bonked,2,talk_guard_a_bark_bonked_2.ogg,I see stars. And a pension.,bark
+guard_a,bark_bonked,3,talk_guard_a_bark_bonked_3.ogg,That's assault on a hero!,bark
+guard_a,bark_bonked,4,talk_guard_a_bark_bonked_4.ogg,Right on the hat! I just got this hat!,bark
+guard_a,bark_cuffing,1,talk_guard_a_bark_cuffing_1.ogg,You're coming with me.,bark
+guard_a,bark_cuffing,2,talk_guard_a_bark_cuffing_2.ogg,Hands behind your back!,bark
+guard_a,bark_cuffing,3,talk_guard_a_bark_cuffing_3.ogg,Got one!,bark
+guard_a,bark_cuffing,4,talk_guard_a_bark_cuffing_4.ogg,Click! Twenty-two years and that's my first one!,bark
+guard_a,bark_nabbing,1,talk_guard_a_bark_nabbing_1.ogg,GOTCHA! Somebody take a photo for the newsletter!,bark
+guard_a,bark_nabbing,2,talk_guard_a_bark_nabbing_2.ogg,Hold still! Where did I put the... I had cuffs this morning!,bark
+guard_a,bark_nabbing,3,talk_guard_a_bark_nabbing_3.ogg,Ha! Wait till the pension office hears about this!,bark
+guard_a,bark_nabbing,4,talk_guard_a_bark_nabbing_4.ogg,"Got one! Employee of the month, here I come!",bark
+guard_a,bark_shaken,1,talk_guard_a_bark_shaken_1.ogg,"Ow, my back! My pension!",bark
+guard_a,bark_shaken,2,talk_guard_a_bark_shaken_2.ogg,They never wriggle in training!,bark
+guard_a,bark_shaken,3,talk_guard_a_bark_shaken_3.ogg,Slippery little... I just had these trousers pressed!,bark
+guard_a,bark_shaken,4,talk_guard_a_bark_shaken_4.ogg,Whoa-whoa-whoa... which way is the floor?,bark
+guard_a,bark_suspicious,1,talk_guard_a_bark_suspicious_1.ogg,Hm?,bark
+guard_a,bark_suspicious,2,talk_guard_a_bark_suspicious_2.ogg,Who's there?,bark
+guard_a,bark_suspicious,3,talk_guard_a_bark_suspicious_3.ogg,Did you hear that?,bark
+guard_b,bark_alert,1,talk_guard_b_bark_alert_1.ogg,Hey! Stop right there!,bark
+guard_b,bark_alert,2,talk_guard_b_bark_alert_2.ogg,Intruders!,bark
+guard_b,bark_alert,3,talk_guard_b_bark_alert_3.ogg,"Hey, you!",bark
+guard_b,bark_bonked,1,talk_guard_b_bark_bonked_1.ogg,OW! Who threw a—,bark
+guard_b,bark_bonked,2,talk_guard_b_bark_bonked_2.ogg,I see stars. And a pension.,bark
+guard_b,bark_bonked,3,talk_guard_b_bark_bonked_3.ogg,That's assault on a hero!,bark
+guard_b,bark_bonked,4,talk_guard_b_bark_bonked_4.ogg,Right on the hat! I just got this hat!,bark
+guard_b,bark_cuffing,1,talk_guard_b_bark_cuffing_1.ogg,You're coming with me.,bark
+guard_b,bark_cuffing,2,talk_guard_b_bark_cuffing_2.ogg,Hands behind your back!,bark
+guard_b,bark_cuffing,3,talk_guard_b_bark_cuffing_3.ogg,Got one!,bark
+guard_b,bark_cuffing,4,talk_guard_b_bark_cuffing_4.ogg,Click! Twenty-two years and that's my first one!,bark
+guard_b,bark_nabbing,1,talk_guard_b_bark_nabbing_1.ogg,GOTCHA! Somebody take a photo for the newsletter!,bark
+guard_b,bark_nabbing,2,talk_guard_b_bark_nabbing_2.ogg,Hold still! Where did I put the... I had cuffs this morning!,bark
+guard_b,bark_nabbing,3,talk_guard_b_bark_nabbing_3.ogg,Ha! Wait till the pension office hears about this!,bark
+guard_b,bark_nabbing,4,talk_guard_b_bark_nabbing_4.ogg,"Got one! Employee of the month, here I come!",bark
+guard_b,bark_shaken,1,talk_guard_b_bark_shaken_1.ogg,"Ow, my back! My pension!",bark
+guard_b,bark_shaken,2,talk_guard_b_bark_shaken_2.ogg,They never wriggle in training!,bark
+guard_b,bark_shaken,3,talk_guard_b_bark_shaken_3.ogg,Slippery little... I just had these trousers pressed!,bark
+guard_b,bark_shaken,4,talk_guard_b_bark_shaken_4.ogg,Whoa-whoa-whoa... which way is the floor?,bark
+guard_b,bark_suspicious,1,talk_guard_b_bark_suspicious_1.ogg,Hm?,bark
+guard_b,bark_suspicious,2,talk_guard_b_bark_suspicious_2.ogg,Who's there?,bark
+guard_b,bark_suspicious,3,talk_guard_b_bark_suspicious_3.ogg,Did you hear that?,bark
+customer_calm,bark_grabbed,1,talk_customer_calm_bark_grabbed_1.ogg,Help!,bark
+customer_calm,bark_grabbed,2,talk_customer_calm_bark_grabbed_2.ogg,"Please, let me go!",bark
+customer_calm,bark_grabbed,3,talk_customer_calm_bark_grabbed_3.ogg,Don't hurt me!,bark
+customer_calm,bark_report,1,talk_customer_calm_bark_report_1.ogg,Police? There's a robbery!,bark
+customer_calm,bark_report,2,talk_customer_calm_bark_report_2.ogg,Somebody call the cops!,bark
+customer_calm,bark_report,3,talk_customer_calm_bark_report_3.ogg,Security! Over here!,bark
+customer_calm,bark_scream,1,talk_customer_calm_bark_scream_1.ogg,AAAAH! Robbers!,bark
+customer_calm,bark_scream,2,talk_customer_calm_bark_scream_2.ogg,Help! HELP!,bark
+customer_calm,bark_scream,3,talk_customer_calm_bark_scream_3.ogg,Somebody do something!,bark
+customer_calm,bark_tied,1,talk_customer_calm_bark_tied_1.ogg,This isn't happening...,bark
+customer_calm,bark_tied,2,talk_customer_calm_bark_tied_2.ogg,Mmmph!,bark
+customer_calm,bark_tied,3,talk_customer_calm_bark_tied_3.ogg,"I'll stay quiet, I promise!",bark
+customer_calm,bark_witness,1,talk_customer_calm_bark_witness_1.ogg,Oh my god!,bark
+customer_calm,bark_witness,2,talk_customer_calm_bark_witness_2.ogg,Is that a robbery?!,bark
+customer_calm,bark_witness,3,talk_customer_calm_bark_witness_3.ogg,What are they doing?,bark
+customer_nervous,bark_grabbed,1,talk_customer_nervous_bark_grabbed_1.ogg,Help!,bark
+customer_nervous,bark_grabbed,2,talk_customer_nervous_bark_grabbed_2.ogg,"Please, let me go!",bark
+customer_nervous,bark_grabbed,3,talk_customer_nervous_bark_grabbed_3.ogg,Don't hurt me!,bark
+customer_nervous,bark_report,1,talk_customer_nervous_bark_report_1.ogg,Police? There's a robbery!,bark
+customer_nervous,bark_report,2,talk_customer_nervous_bark_report_2.ogg,Somebody call the cops!,bark
+customer_nervous,bark_report,3,talk_customer_nervous_bark_report_3.ogg,Security! Over here!,bark
+customer_nervous,bark_scream,1,talk_customer_nervous_bark_scream_1.ogg,AAAAH! Robbers!,bark
+customer_nervous,bark_scream,2,talk_customer_nervous_bark_scream_2.ogg,Help! HELP!,bark
+customer_nervous,bark_scream,3,talk_customer_nervous_bark_scream_3.ogg,Somebody do something!,bark
+customer_nervous,bark_tied,1,talk_customer_nervous_bark_tied_1.ogg,This isn't happening...,bark
+customer_nervous,bark_tied,2,talk_customer_nervous_bark_tied_2.ogg,Mmmph!,bark
+customer_nervous,bark_tied,3,talk_customer_nervous_bark_tied_3.ogg,"I'll stay quiet, I promise!",bark
+customer_nervous,bark_witness,1,talk_customer_nervous_bark_witness_1.ogg,Oh my god!,bark
+customer_nervous,bark_witness,2,talk_customer_nervous_bark_witness_2.ogg,Is that a robbery?!,bark
+customer_nervous,bark_witness,3,talk_customer_nervous_bark_witness_3.ogg,What are they doing?,bark
+customer_bold,bark_grabbed,1,talk_customer_bold_bark_grabbed_1.ogg,Help!,bark
+customer_bold,bark_grabbed,2,talk_customer_bold_bark_grabbed_2.ogg,"Please, let me go!",bark
+customer_bold,bark_grabbed,3,talk_customer_bold_bark_grabbed_3.ogg,Don't hurt me!,bark
+customer_bold,bark_report,1,talk_customer_bold_bark_report_1.ogg,Police? There's a robbery!,bark
+customer_bold,bark_report,2,talk_customer_bold_bark_report_2.ogg,Somebody call the cops!,bark
+customer_bold,bark_report,3,talk_customer_bold_bark_report_3.ogg,Security! Over here!,bark
+customer_bold,bark_scream,1,talk_customer_bold_bark_scream_1.ogg,AAAAH! Robbers!,bark
+customer_bold,bark_scream,2,talk_customer_bold_bark_scream_2.ogg,Help! HELP!,bark
+customer_bold,bark_scream,3,talk_customer_bold_bark_scream_3.ogg,Somebody do something!,bark
+customer_bold,bark_tied,1,talk_customer_bold_bark_tied_1.ogg,This isn't happening...,bark
+customer_bold,bark_tied,2,talk_customer_bold_bark_tied_2.ogg,Mmmph!,bark
+customer_bold,bark_tied,3,talk_customer_bold_bark_tied_3.ogg,"I'll stay quiet, I promise!",bark
+customer_bold,bark_witness,1,talk_customer_bold_bark_witness_1.ogg,Oh my god!,bark
+customer_bold,bark_witness,2,talk_customer_bold_bark_witness_2.ogg,Is that a robbery?!,bark
+customer_bold,bark_witness,3,talk_customer_bold_bark_witness_3.ogg,What are they doing?,bark
+customer_nosy,bark_grabbed,1,talk_customer_nosy_bark_grabbed_1.ogg,Help!,bark
+customer_nosy,bark_grabbed,2,talk_customer_nosy_bark_grabbed_2.ogg,"Please, let me go!",bark
+customer_nosy,bark_grabbed,3,talk_customer_nosy_bark_grabbed_3.ogg,Don't hurt me!,bark
+customer_nosy,bark_report,1,talk_customer_nosy_bark_report_1.ogg,Police? There's a robbery!,bark
+customer_nosy,bark_report,2,talk_customer_nosy_bark_report_2.ogg,Somebody call the cops!,bark
+customer_nosy,bark_report,3,talk_customer_nosy_bark_report_3.ogg,Security! Over here!,bark
+customer_nosy,bark_scream,1,talk_customer_nosy_bark_scream_1.ogg,AAAAH! Robbers!,bark
+customer_nosy,bark_scream,2,talk_customer_nosy_bark_scream_2.ogg,Help! HELP!,bark
+customer_nosy,bark_scream,3,talk_customer_nosy_bark_scream_3.ogg,Somebody do something!,bark
+customer_nosy,bark_tied,1,talk_customer_nosy_bark_tied_1.ogg,This isn't happening...,bark
+customer_nosy,bark_tied,2,talk_customer_nosy_bark_tied_2.ogg,Mmmph!,bark
+customer_nosy,bark_tied,3,talk_customer_nosy_bark_tied_3.ogg,"I'll stay quiet, I promise!",bark
+customer_nosy,bark_witness,1,talk_customer_nosy_bark_witness_1.ogg,Oh my god!,bark
+customer_nosy,bark_witness,2,talk_customer_nosy_bark_witness_2.ogg,Is that a robbery?!,bark
+customer_nosy,bark_witness,3,talk_customer_nosy_bark_witness_3.ogg,What are they doing?,bark
+teller,bark_grabbed,1,talk_teller_bark_grabbed_1.ogg,"Okay, okay!",bark
+teller,bark_grabbed,2,talk_teller_bark_grabbed_2.ogg,Don't shoot! I'll do it!,bark
+teller,bark_grabbed,3,talk_teller_bark_grabbed_3.ogg,Just take what you want!,bark
+teller,bark_opening,1,talk_teller_bark_opening_1.ogg,"It's opening, it's opening!",bark
+teller,bark_opening,2,talk_teller_bark_opening_2.ogg,Give me a second...,bark
+teller,bark_opening,3,talk_teller_bark_opening_3.ogg,There. It's open.,bark
+manager,bark_grabbed,1,talk_manager_bark_grabbed_1.ogg,"Okay, okay!",bark
+manager,bark_grabbed,2,talk_manager_bark_grabbed_2.ogg,Don't shoot! I'll do it!,bark
+manager,bark_grabbed,3,talk_manager_bark_grabbed_3.ogg,Just take what you want!,bark
+manager,bark_opening,1,talk_manager_bark_opening_1.ogg,"It's opening, it's opening!",bark
+manager,bark_opening,2,talk_manager_bark_opening_2.ogg,Give me a second...,bark
+manager,bark_opening,3,talk_manager_bark_opening_3.ogg,There. It's open.,bark
+staff,bark_grabbed,1,talk_staff_bark_grabbed_1.ogg,"Okay, okay!",bark
+staff,bark_grabbed,2,talk_staff_bark_grabbed_2.ogg,Don't shoot! I'll do it!,bark
+staff,bark_grabbed,3,talk_staff_bark_grabbed_3.ogg,Just take what you want!,bark
+staff,bark_opening,1,talk_staff_bark_opening_1.ogg,"It's opening, it's opening!",bark
+staff,bark_opening,2,talk_staff_bark_opening_2.ogg,Give me a second...,bark
+staff,bark_opening,3,talk_staff_bark_opening_3.ogg,There. It's open.,bark

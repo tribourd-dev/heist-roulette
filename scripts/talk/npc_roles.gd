@@ -30,17 +30,11 @@ const BEHAVIOURS: Array[String] = ["get_down", "hands_up", "wait_here", "flee", 
 ## "tell" with a player as target). normalise_action() maps them to "speak".
 const TALK_ONLY: Array[String] = ["tell", "say", "speak", "answer", "reply", "greet", "talk", "respond", "chat", "ask"]
 
-## In-character answers about what a role knows, when the model's own line had
-## to be thrown away (a repeat) and the question was about the vault or the key.
-const KNOWLEDGE_LINES := {
-	"teller": ["Only I have the key, and it only works at the vault door.", "The key's on my lanyard. Nobody else has one.",
-		"My key, the vault door, about twenty seconds. That's all it takes."],
-	"manager": ["The safe? Only my key opens it, and it takes a while.", "I hold the only key to the safe."],
-	"concierge": ["The teller has the vault key, not me.", "Ask the teller. The vault is her department."],
-	"janitor": ["Ask the teller. She's got the only key.", "I just mop round the vault. The teller has the key."],
-	"customer": ["How would I know? Ask the teller!", "I just came to deposit a cheque!"],
-	"guard": ["Only the teller can open that vault."],
-}
+## In-character answers about what a role knows (the line table's "vault"
+## situation for the role's voice), when the model's own line had to be thrown
+## away (a repeat) and the question was about the vault or the key. Pure.
+static func knowledge_lines(role: String) -> Array:
+	return TalkLines.takes(BrainScripted.ROLE_VOICE.get(role, "customer_calm"), "vault")
 
 ## The fallback for anything a role can't do or the model got wrong.
 const DEFAULT_ACTION := "continue_task"

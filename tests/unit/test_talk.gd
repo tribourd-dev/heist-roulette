@@ -212,9 +212,10 @@ func test_scripted_brain_is_deterministic() -> void:
 # --- Flags --------------------------------------------------------------------------------------
 
 func test_flag_parsing() -> void:
-	assert_eq(Network.parse_dev_args(PackedStringArray([])).talk_brain, "auto")
+	assert_eq(Network.parse_dev_args(PackedStringArray([])).talk_brain, "scripted", "recorded lines by default (2026-12-03)")
 	assert_eq(Network.parse_dev_args(PackedStringArray(["--talk-brain=llama"])).talk_brain, "llama")
-	assert_eq(Network.parse_dev_args(PackedStringArray(["--talk-brain=gpt"])).talk_brain, "auto", "unknown -> auto")
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--talk-brain=auto"])).talk_brain, "scripted", "auto is scripted now")
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--talk-brain=gpt"])).talk_brain, "scripted", "unknown -> scripted")
 	var a := Network.parse_dev_args(PackedStringArray(["--talk-lobby"]))
 	assert_true(a.talk_lobby)
 	assert_true(a.one_more_thing, "the statue lobby")

@@ -497,6 +497,13 @@ func _go_limp(push: Vector3, seconds := -1.0) -> void:
 		lb.go_limp(self, push, seconds)
 
 
+## Host (KnockDownWatch, #416): up again after a knock-down: rattled, they run
+## for help (or panic in the alarm), as after being let go.
+func wake_from_knock_down(_from: Vector3) -> void:
+	if cstate in [CState.IDLE, CState.WITNESS, CState.CALL] and not inert:
+		_let_go()
+
+
 ## Host: knocked out for `seconds`, limp (#409), pushed by `push` (a velocity).
 ## Out cold, they can't witness or report.
 func knock_out(seconds: float, push := Vector3.ZERO) -> void:
@@ -1131,8 +1138,8 @@ func _process(delta: float) -> void:
 		npc_body.rotation.z = Bonk.flop_roll(_flop_t) if down else 0.0
 		if flopping:
 			npc_body.set_pose("shocked")
-		elif tumbled:
-			npc_body.set_pose("out")
+		elif tumbled or is_limp():
+			npc_body.set_pose("out")  # flat, seeing stars (a tumble, a knock-down: #416)
 		else:
 			npc_body.set_pose("cower" if floored and cstate == CState.OUT else pose_for(cstate, surrendered, activity, sneaking_call))
 	_body.rotation.z = Bonk.flop_roll(_flop_t) if down else 0.0

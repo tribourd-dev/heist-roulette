@@ -35,26 +35,27 @@ func test_finished_synth_plays_only_if_newest_and_fresh() -> void:
 
 
 func test_every_voice_has_every_bark() -> void:
-	var voices: Array = TalkVoices.NAMED.values() + TalkVoices.POOL
-	for v: String in voices:
+	for v: String in TalkLines.VOICES:
 		for b in NpcVoice.BARKS:
-			var p := NpcVoice.bark_path(v, b)
-			assert_true(ResourceLoader.exists(p), "bark %s" % p)
-	assert_eq(NpcVoice.bark_path("af_heart", "nope"), "", "unknown bark id")
+			assert_eq(NpcVoice.bark_path(v, b), TalkLines.clip_path(TalkLines.clip_id(v, b, 1)), "its own recording")
+			var old := NpcVoice.legacy_bark_path(v, b)
+			assert_true(ResourceLoader.exists(old), "until recorded, the bundled ack %s" % old)
+	assert_eq(NpcVoice.bark_path("teller", "nope"), "", "unknown bark id")
 
 
 func test_bark_clip_loads_as_audio() -> void:
-	var s = load(NpcVoice.bark_path("bm_george", "hm"))
+	var s = load(NpcVoice.legacy_bark_path("concierge", "hm"))
 	assert_true(s is AudioStream, "an imported OGG (Git LFS checked out)")
 
 
 func test_voice_for_npc_without_host_voice() -> void:
-	var n := Node3D.new()
-	n.name = "Customer1"
 	var t := Teller.new()
-	assert_eq(NpcVoice.voice_for(t, 0), TalkVoices.NAMED.teller, "the teller's named voice")
-	assert_true(NpcVoice.voice_for(n, 3) in TalkVoices.POOL, "no role: a pool voice")
-	n.free()
+	assert_eq(NpcVoice.voice_for(t, 0), "teller", "the teller's own voice")
+	var c := Civilian.new()
+	c.name = "Customer1"
+	c.temperament = "nosy"
+	assert_eq(NpcVoice.voice_for(c, 3), "customer_nosy", "a customer speaks by temperament")
+	c.free()
 	t.free()
 
 
@@ -71,7 +72,7 @@ func test_lines_show_at_once_and_stale_lines_are_dropped() -> void:
 	var v := NpcVoice.new()
 	v.heist = h
 	h.add_child(v)
-	v.tts_on = false  # headless: subtitles only
+	v.tts_on = false  # recorded lines only
 	var path := h.get_path_to(npc)
 	v._on_line(5, path, "af_bella", "The vault? Never heard of it.", "continue_task", "")
 	var bubble := npc.get_node_or_null("SpeechBubble") as Label3D
@@ -92,9 +93,9 @@ func test_a_spoken_line_moves_the_toon_mouth() -> void:  # the kit's mouth follo
 	assert_false(b.is_speaking())
 	var holder := Civilian.new()
 	holder.npc_body = b
-	NpcVoice.mouth(holder, NpcVoice.speak_time("Floor's wet. Sign's going up."))
+	NpcVoice.mouth(holder, NpcVoice.mouth_secs(null, "Floor's wet. Sign's going up."))
 	assert_true(b.is_speaking(), "the line's body talks")
-	assert_almost_eq(b.speaking_left, 29.0 / 15.0, 0.01)
+	assert_almost_eq(b.speaking_left, TalkLines.estimate_secs("Floor's wet. Sign's going up."), 0.01, "no clip: from the words")
 	b.apply_state({"speed": 0.0}, 10.0)
 	assert_false(b.is_speaking(), "stops once the line is said")
 	NpcVoice.mouth(npc, 2.0)  # no toon body: nothing happens, nothing breaks
@@ -179,7 +180,7 @@ func test_delivery_uses_voiced_frames_and_ignores_padding() -> void:
 
 
 func test_delivery_changes_the_fallback_line_without_changing_its_action() -> void:
-	var req := {"kind": "turn", "primary_role": "guard", "text": "Hello.", "allowed": ["face"]}
+	var req := {"kind": "turn", "primary_role": "guard", "text": "Uh.", "allowed": ["face"]}
 	req.delivery = "hesitant"
 	var hesitant: Dictionary = JSON.parse_string(BrainScripted.decide(req))
 	req.delivery = "forceful"

@@ -14,7 +14,7 @@ G="$(godot_bin)" || { echo "playtest: no Godot $GODOT_VERSION (run tools/setup.s
 OUT="$ROOT/.smoke/reports"
 mkdir -p "$OUT"
 
-ALL=(new_game movement pause_settings crowd_read npc_life bank_stealth jewelry_heist loud_fail random_input level_soak held_items holdup_lines heist_start_hud bank_grab guard_catch hot_drill slip_trip lemon_tools slapstick lineup grand_quiet grand_loud grand_solo)
+ALL=(new_game movement pause_settings punch crowd_read npc_life bank_stealth jewelry_heist loud_fail random_input level_soak held_items holdup_lines heist_start_hud bank_grab guard_catch hot_drill slip_trip lemon_tools slapstick lineup grand_quiet grand_loud grand_solo)
 if [ $# -gt 0 ]; then SCEN=("$@"); else SCEN=("${ALL[@]}"); fi
 # Seed 0 (the original layout), no saboteur: comparable runs. Override with PLAYTEST_ARGS.
 EXTRA=(--seed=0 --saboteur=none --night=none ${PLAYTEST_ARGS:-})
@@ -47,7 +47,7 @@ for sd in "${BATCHES[@]}"; do
 		pids+=("$pid")
 		# Watchdog: Git Bash's `timeout` doesn't stop Godot, so kill it ourselves.
 		# Polls once a second, so it ends with the run (no stray sleep left behind).
-		( for _ in $(seq 480); do sleep 1; kill -0 "$pid" 2>/dev/null || exit 0; done; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
+		( for _ in $(seq "${PLAYTEST_WATCHDOG:-480}"); do sleep 1; kill -0 "$pid" 2>/dev/null || exit 0; done; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
 		dogs+=("$!")
 		port=$((port + 1))
 	done

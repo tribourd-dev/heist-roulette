@@ -1,69 +1,98 @@
 class_name BrainScripted
 extends RefCounted
-## The deterministic brain (#383, spec §5): keyword rules -> an action and a
-## line from a table. Used on CI, in unit tests, when local AI is missing, and
-## for any turn the model doesn't answer in time. Same input, same output.
-## Answers in the same JSON the model gives, so the director validates both
-## the same way.
+## The talk brain (#383, spec §5; the default since the owner's 2026-12-03
+## decision): keyword rules -> an action and a SITUATION, whose line comes from
+## the recorded line table (TalkLines). Same input, same output. Answers in the
+## same JSON the model gives (plus "situation"), so the director validates both
+## the same way; the host then picks the take (TalkDirector).
+##
+## Intents, in order: a reflex that already happened; a "different stories"
+## verdict; the role's own keyword rules (vault, slip, snack…); then the shared
+## ones (claim_official, compliment, bye, greet). The same intent from the same
+## player again within REPEAT_WINDOW s is "repeat", the third time "annoyed".
+## Suspicion of the speaker (NpcMind) of SUSPICIOUS_AT or more makes it
+## "suspicious"; CHARMED_AT or less turns small talk "charmed".
 
 const NAME := "scripted"
 
-## Per role: [keywords, action, target ("" / anchor / "peer"), line]. First match wins.
+## The same intent again within this long (s) is a repeat (the director keeps the history).
+const REPEAT_WINDOW := 30.0
+const SUSPICIOUS_AT := 2
+const CHARMED_AT := -2
+
+## Per role: [keywords, action, target ("" / anchor / "peer"), situation]. First
+## match wins; a rule whose action isn't allowed right now is skipped. Keywords
+## match anywhere in the lowercased text.
 const RULES := {
 	"concierge": [
-		[["slip", "form", "permit", "paper", "sign"], "check_ledger", "", "A slip? Let me consult the ledger. Nothing leaves without a stamp."],
-		[["restoration", "polish", "union"], "nod", "", "Restoration, you say? How very official. Do carry on."],
-		[["statue"], "refuse", "peer", "The Founder stays put unless I see the proper paperwork."],
-		[["manager", "boss", "vip", "director"], "nod", "", "Ah, a person of title! Right this way, of course."],
-		[["guard", "police", "help"], "call_guard", "", "Security! A word, please!"],
-		[["janitor", "mop", "clean"], "point_at", "statue", "The janitor's over by the statue. Mind the wet floor."],
+		[["slip", "form", "permit", "paper", "sign"], "check_ledger", "", "slip"],
+		[["restoration", "polish", "union"], "nod", "", "restoration"],
+		[["statue"], "refuse", "peer", "statue"],
+		[["manager", "boss", "vip", "director"], "nod", "", "title"],
+		[["guard", "police", "help"], "call_guard", "", "help"],
+		[["janitor", "mop", "clean"], "point_at", "statue", "janitor"],
 	],
 	"janitor": [
-		[["help", "chore", "mop", "clean", "bucket"], "nod", "", "Help? Finally. Grab a mop and we'll talk."],
-		[["statue", "polish", "dust"], "steady_statue", "", "That statue's heavier than it looks. Careful with it."],
-		[["floor", "walk", "wet", "inspector"], "wet_floor_sign", "statue", "Floor's wet. Sign's going up. Walk round."],
+		[["inspector", "inspection"], "nod", "", "inspector"],
+		[["help", "chore", "mop", "clean", "bucket"], "nod", "", "help"],
+		[["statue", "polish", "dust"], "steady_statue", "", "statue"],
+		[["floor", "walk", "wet"], "wet_floor_sign", "statue", "floor"],
+		[["vault", "key"], "speak", "", "vault"],
 	],
 	"teller": [
-		[["vault", "in charge", "key"], "speak", "", "I can open it, but only with my key, and it takes a minute at the door."],
-		[["account", "deposit", "money", "cash", "parrot", "loan"], "nod", "", "Of course! Please take a number and fill in this form."],
-		[["manager", "boss"], "call_manager", "", "One moment, I'll ring the manager."],
-		[["guard", "police", "rob", "help"], "call_guard", "", "Oh dear. I'm calling security, just to be safe."],
-		[["statue"], "point_at", "door", "The statue? It's by the front door. Please don't touch it."],
+		[["vault", "in charge", "key"], "speak", "", "vault"],
+		[["account", "deposit", "money", "cash", "parrot", "loan"], "nod", "", "account"],
+		[["manager", "boss"], "call_manager", "", "manager"],
+		[["guard", "police", "rob", "help"], "call_guard", "", "help"],
+		[["statue"], "point_at", "door", "statue"],
 	],
 	"customer": [
-		[["film", "famous", "celebrity", "star", "camera"], "film", "peer", "No way, are you famous? I'm filming this!"],
-		[["statue", "polish"], "point_at", "statue", "Ooh, are they finally moving that ugly statue?"],
-		[["everybody", "everyone", "calm"], "nod", "", "Calm? I'm perfectly calm. What's going on?"],
+		[["film", "famous", "celebrity", "star", "camera"], "film", "peer", "famous"],
+		[["statue", "polish"], "point_at", "statue", "statue"],
+		[["gossip", "secret", "news", "heard", "rumour", "rumor"], "speak", "", "gossip"],
+		[["everybody", "everyone", "calm"], "nod", "", "default"],
 	],
 	"manager": [
-		[["complaint", "problem"], "nod", "", "A complaint? Let's keep our voices down, shall we."],
-		[["police", "rob"], "call_guard", "", "Security, to the lobby at once."],
+		[["complaint", "problem", "feedback"], "nod", "", "complaint"],
+		[["police", "rob"], "call_guard", "", "help"],
+		[["vault", "safe", "key"], "speak", "", "vault"],
+		[["reputation", "scandal", "press", "newspaper"], "shake_head", "", "reputation"],
 	],
 	"guard": [
-		[["snack", "donut", "coffee"], "nod", "", "Snacks? Now you're speaking my language."],
-		[["statue", "door"], "block", "door", "Nobody's moving anything on my shift."],
+		[["snack", "donut", "doughnut", "coffee", "sandwich"], "nod", "", "snack"],
+		[["statue", "door"], "block", "door", "statue"],
+		[["vault", "key"], "speak", "", "vault"],
+		[["rule", "allowed", "loiter", "permitted"], "speak", "", "rules"],
 	],
 }
 
-## The line when nothing matches, per role.
-const DEFAULT_LINES := {
-	"concierge": "Welcome to the bank. Do you have an appointment?",
-	"janitor": "Mind the floor. I just mopped it.",
-	"teller": "Next in the queue, please.",
-	"customer": "Sorry, I'm just waiting to be served.",
-	"manager": "Yes, yes. Make it quick.",
-	"guard": "Move along, nothing to see here.",
-}
-## When the NPC holds a "different stories" verdict.
-const CONTRADICTION_LINES := {
-	"concierge": "Your friend told me a very different story. No slip for you.",
-	"janitor": "Your mate said something else. Which is it?",
-	"teller": "That's not what the other person said. I'm a bit worried now.",
-	"customer": "Wait, your friend said something totally different!",
-}
+## The shared intents: [situation, whole words or phrases, action]. First match wins.
+const INTENTS := [
+	["claim_official", ["inspector", "inspection", "head office", "official", "officially", "restoration", "delivery", "auditor", "audit"], "nod"],
+	["compliment", ["lovely", "nice", "beautiful", "handsome", "smart", "amazing", "wonderful", "brilliant", "fantastic", "gorgeous",
+		"love your", "like your", "great job", "well done", "looking good", "you look"], "nod"],
+	["bye", ["bye", "goodbye", "see you", "see ya", "cheerio", "farewell", "take care", "later"], "nod"],
+	["greet", ["hello", "hi", "hey", "hiya", "howdy", "greetings", "good morning", "good afternoon", "good evening", "morning", "afternoon"], "nod"],
+]
+## Situations small talk is; a charmed NPC answers these warmly instead.
+const CHAT: Array[String] = ["greet", "default", "hesitant_reply", "forceful_reply", "compliment", "claim_official", "bye"]
+## The action that goes with a mood or escalation line (when allowed).
+const MOOD_ACTION := {"suspicious": "shake_head", "charmed": "nod", "repeat": "face", "annoyed": "shake_head"}
+## Suspicion of the speaker each situation adds.
+const SUSPICION := {"compliment": -1, "charmed": 0, "annoyed": 1, "contradiction": 1}
+
+## A role's voice when the request doesn't name one (tests, the llama brain).
+const ROLE_VOICE := {"teller": "teller", "concierge": "concierge", "manager": "manager", "janitor": "janitor",
+	"guard": "guard_a", "customer": "customer_calm"}
+
 
 func brain_name() -> String:
 	return NAME
+
+
+## The line for `role` when nothing matches (its default situation). Pure.
+static func default_line(role: String) -> String:
+	return TalkLines.first(ROLE_VOICE.get(role, "customer_calm"), "default")
 
 
 ## Words that matter in a claim (lowercase, 4+ letters). Pure.
@@ -92,29 +121,63 @@ static func judge(a: String, b: String) -> String:
 	return "same_story" if overlap >= 0.5 else "different_stories"
 
 
+## The shared intent of `text` (INTENTS: whole words or phrases), or "". Pure.
+static func shared_intent(text: String) -> String:
+	var norm := " " + SpokenOrders.normalise(text) + " "
+	for row: Array in INTENTS:
+		for w: String in row[1]:
+			if norm.contains(" " + w + " "):
+				return row[0]
+	return ""
+
+
+## Repeat or annoyed: `situation` asked `times_before` times already (within
+## REPEAT_WINDOW). Pure.
+static func escalate(situation: String, times_before: int) -> String:
+	if times_before >= 2:
+		return "annoyed"
+	if times_before == 1:
+		return "repeat"
+	return situation
+
+
+## The mood's say on a situation, from suspicion of the speaker. Pure.
+static func mood_situation(situation: String, suspicion: int) -> String:
+	if situation in ["contradiction", "annoyed"]:
+		return situation
+	if suspicion >= SUSPICIOUS_AT:
+		return "suspicious"
+	if suspicion <= CHARMED_AT and situation in CHAT:
+		return "charmed"
+	return situation
+
+
 ## Decide a request (TalkDirector.build_* output). Returns the JSON text. Pure.
+## Turn requests may carry "voice" (the NPC's recorded voice), "suspicion" (of the
+## speaker) and "asked" (intent -> times this player asked it lately).
 static func decide(req: Dictionary) -> String:
 	if req.get("kind", "") == "contradiction":
 		return JSON.stringify({"verdict": judge(str(req.claim_a), str(req.claim_b))})
 	if req.get("kind", "") == "order":
 		return JSON.stringify(SpokenOrders.scripted_guess(str(req.get("text", ""))))  # an order at gunpoint
 	var role: String = req.get("primary_role", "customer")
+	var voice: String = str(req.get("voice", ""))
+	if not TalkLines.is_voice(voice):
+		voice = ROLE_VOICE.get(role, "customer_calm")
 	var text: String = str(req.get("text", "")).to_lower()
 	var allowed: Array = req.get("allowed", [])
 	var action := ""
 	var target := ""
-	var line: String = DEFAULT_LINES.get(role, "Hm?")
-	var suspicion := 0
-	var matched := false
+	var situation := ""
+	var intent := ""  # what was asked (for repeat detection); "" = not counted
 	if str(req.get("fixed", "")) != "" and str(req.fixed) in allowed:
 		action = str(req.fixed)  # a reflex already happened: words that fit it
-		line = SpokenOrders.reflex_line(action) if SpokenOrders.reflex_line(action) != "" else line
+		situation = SpokenOrders.reflex_situation(action)
 		target = ("peer" if NpcRoles.target_kind(action) in ["peer", "place"] else "")
-	elif req.get("contradiction", false) and CONTRADICTION_LINES.has(role):
+	elif req.get("contradiction", false):
 		action = "refuse" if "refuse" in allowed else "shake_head"
 		target = "peer" if action == "refuse" else ""
-		line = CONTRADICTION_LINES[role]
-		suspicion = 1
+		situation = "contradiction"
 	else:
 		for rule: Array in RULES.get(role, []):
 			if not rule[1] in allowed:
@@ -125,26 +188,48 @@ static func decide(req: Dictionary) -> String:
 					hit = true
 					break
 			if hit:
-				matched = true
 				action = rule[1]
 				target = rule[2]
-				line = rule[3]
+				situation = rule[3]
 				break
-	if not matched and action == "":
-		match req.get("delivery", "neutral"):
-			"hesitant":
-				line = "Take your time. What do you need?"
-			"forceful":
-				line = "Easy. Tell me what's going on." if role == "guard" else "Okay, I'm listening. What do you need?"
-	if action == "":
+		if situation == "":
+			situation = shared_intent(text)
+			if situation != "":
+				action = _intent_action(situation)
+		if situation == "":
+			situation = "default"
+			match req.get("delivery", "neutral"):
+				"hesitant":
+					situation = "hesitant_reply"
+				"forceful":
+					situation = "forceful_reply"
+		intent = situation
+		var before := int(req.get("asked", {}).get(intent, 0))
+		situation = escalate(situation, before)
+		situation = mood_situation(situation, int(req.get("suspicion", 0)))
+		if situation != intent:
+			action = str(MOOD_ACTION.get(situation, action))
+			target = ""
+	if action == "" or not action in allowed:
 		action = "face" if "face" in allowed else NpcRoles.DEFAULT_ACTION
+		if NpcRoles.target_kind(action) == "":
+			target = ""
 	if target == "peer":
 		target = "player:%d" % int(req.get("peer", 0))
 	var by := {}
 	for id: String in req.get("bystanders", {}):
 		var opts: Array = req.bystanders[id]
 		by[id] = "face" if "face" in opts else (str(opts[0]) if opts.size() == 1 else NpcRoles.DEFAULT_ACTION)
-	return JSON.stringify({"primary": {"action": action, "target": target, "line": line, "suspicion": suspicion}, "bystanders": by})
+	var line := TalkLines.first(voice, situation)
+	return JSON.stringify({"primary": {"action": action, "target": target, "line": line, "suspicion": int(SUSPICION.get(situation, 0)),
+		"situation": situation, "intent": intent}, "bystanders": by})
+
+
+static func _intent_action(situation: String) -> String:
+	for row: Array in INTENTS:
+		if row[0] == situation:
+			return row[2]
+	return ""
 
 
 ## The brain interface: answer through `done.call(raw_json, latency_ms, error)`.

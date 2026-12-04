@@ -21,7 +21,7 @@ const NOT_FORCED := -2
 const MAX_PLAYERS := 4
 ## Bump whenever RPC signatures or synced properties change: peers on different
 ## versions can't play together (checked in SteamPeer's handshake and lobby data).
-const PROTOCOL_VERSION := 6  # 6: NPC speech delivery in TalkNet
+const PROTOCOL_VERSION := 7  # 7: recorded NPC line takes (clip ids) in TalkNet
 
 ## Dev/test flags, set from command-line user args (after `--`):
 ##   --host            start hosting immediately
@@ -142,13 +142,17 @@ var dev_punch_after := 0.0
 var dev_limp := 0
 ## --dev-carry (#411): with --dev-punch-after, the host then picks the knocked-out player up, walks 4 m and throws them.
 var dev_carry := false
+## --dev-knock-after=SECONDS (#416): (host) once in a heist with another player, wait, then knock every other player down as if hit by a thrown chair.
+var dev_knock_after := 0.0
 ## --dev-loose=N (#413): (host) once the heist runs, throw N loot bags about: loose things to watch and measure.
 var dev_loose := 0
 ## --dev-beats-host (#279): guards still, civilians held, for `skill_beats` played by a client.
 var dev_beats_host := false
-## --talk-brain=auto|scripted|llama (#383): who decides what NPCs say. Auto runs
-## the local model when local_ai/ is there and there's a display.
-var dev_talk_brain := "auto"
+## --talk-brain=scripted|llama (#383): who decides what NPCs say. Scripted (the
+## default) answers from the recorded line table; llama is a dev experiment: the
+## local model and live Kokoro voices (needs tools/fetch_local_ai.sh --live).
+## "auto" is accepted and means scripted.
+var dev_talk_brain := "scripted"
 ## --talk-lobby (host, #383): the statue lobby set up for talking (implies --one-more-thing).
 var dev_talk_lobby := false
 ## --dev-talk-host (host, #383): the host's half of the talk_lobby scenario.
@@ -333,7 +337,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "customize_tab": "", "dev_award": "", "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "talk_brain": "auto", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "knock_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "talk_brain": "scripted", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false, "customize_tab": "", "dev_award": ""}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -465,7 +469,7 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.beats_host = true
 		elif arg.begins_with("--talk-brain="):
 			var b := arg.get_slice("=", 1)
-			result.talk_brain = b if b in ["auto", "scripted", "llama"] else "auto"
+			result.talk_brain = "llama" if b == "llama" else "scripted"  # "auto" (older runs) is scripted now
 		elif arg == "--talk-lobby":
 			result.talk_lobby = true
 			result.one_more_thing = true
@@ -486,6 +490,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.ping_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg.begins_with("--dev-punch-after="):
 			result.punch_after = maxf(0.0, arg.get_slice("=", 1).to_float())
+		elif arg.begins_with("--dev-knock-after="):
+			result.knock_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--dev-carry":
 			result.carry = true
 		elif arg.begins_with("--dev-limp="):
@@ -572,6 +578,7 @@ func apply_dev_args() -> void:
 	dev_punch_after = args.punch_after
 	dev_limp = args.limp
 	dev_carry = args.carry
+	dev_knock_after = args.knock_after
 	dev_loose = args.loose
 	dev_beats_host = args.beats_host
 	dev_talk_brain = args.talk_brain

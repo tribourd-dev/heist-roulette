@@ -333,19 +333,19 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `prop_founder_statue_dent_1..3` | The same after each crash (today: the hat squashes and tilts, the coin twists, an arm droops) | — | Blend shapes or three meshes; dents must read from 5 m |
 | `prop_statue_plinth` | `StatuePlinth` by the hall's south wall, with the plaque "THE FOUNDER" | 1.4 × 0.8 × 0.6 m | Marble, a brass plaque on the hall side |
 | `anim_carry_statue`, `anim_statue_stagger` | The carrier's arms (third person): hugging it; a stagger on a clang | — | Today the statue floats at the chest of the normal crew body |
-| `sfx_statue_clang` | A clang (today `sfx_gate_force`) | ≤ 1.2 s | A loud, comic brass CLANG with a ring; heard 25 m |
+| `sfx_statue_clang` | A clang | ≤ 1.2 s | A loud, comic brass CLANG with a ring; heard 25 m. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `sfx_statue_wobble` (loop) | While it wobbles (today silent) | 2 s loop | A wavering metallic hum that rises until it's steadied |
-| `sfx_statue_crash` | A crash (today `sfx_truck_doors`) | ≤ 2 s | Brass on marble, a long ring-out; heard 40 m |
-| `sfx_statue_steady` | A teammate's hand or standing still (today `sfx_tool_pickup`) | ≤ 0.5 s | A slap of a palm on metal, the ring cut short |
-| `sfx_statue_secured` | Into the van (today `sfx_job_done`) | ≤ 2 s | A short triumphant stinger with a suspension creak |
+| `sfx_statue_crash` | A crash | ≤ 2 s | Brass on marble, a long ring-out; heard 40 m. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
+| `sfx_statue_steady` | A teammate's hand or standing still | ≤ 0.5 s | A slap of a palm on metal, the ring cut short. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
+| `sfx_statue_secured` | Into the van | ≤ 2 s | A short triumphant stinger with a suspension creak. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `vfx_statue_sparks`, `vfx_statue_dust` | Clang and crash (today the shared `sparks` and `dust`) | — | Gold flecks would be nice |
 
 ## Bonk and tumble (#335; placeholder sounds and procedural motion today)
 
 | Asset | Where | Size | Notes |
 |---|---|---|---|
-| `sfx_bonk` | A thrown thing hits a guard or a teammate (`guard_staggered`, `teammate_bonked`; today `prop_knock`) | ≤ 0.5 s | A comic hollow BONK, a little different for a bag (soft thump), a tool (clank) and a prop (plastic bin, pot) |
-| `sfx_civilian_tumble` | A customer knocked over (`civilian_bonked`; today `civilian_gasp`) | ≤ 1 s | A yelp and a bump on the floor |
+| `sfx_bonk` | A thrown thing hits a guard or a teammate (`guard_staggered`, `teammate_bonked`, `guard_bonked`) | ≤ 0.5 s | A comic hollow BONK, a little different for a bag (soft thump), a tool (clank) and a prop (plastic bin, pot). **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest. One bonk for every object; still wanted: the bag, tool and prop variants (need a hook in `sfx.gd`).** |
+| `sfx_civilian_tumble` | A customer knocked over (`civilian_bonked`) | ≤ 1 s | A yelp and a bump on the floor. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `anim_npc_stagger` | A bonked guard (today the dizzy pinwheel and a 0.4 m shove) | ~1 s | Rocks back a step, hand to the head, shakes it off |
 | `anim_npc_flop` | Going down: out cold, or a customer knocked over (today a 35° sideways roll of the whole body for 0.4 s before the `out` pose) | 0.4 s, then `Death01` | A sideways topple that blends into the collapse |
 | `anim_npc_get_up` | A tumbled customer getting up after 2 s (today a snap back to standing) | ~0.8 s | |
@@ -355,7 +355,7 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Asset | Where | Size | Notes |
 |---|---|---|---|
 | `decal_spill` | The mop bucket's puddle (`slip_trip.gd _draw_spills`; today a flat translucent blue disc, which runs into the wall where the bucket stands against it) | 1.4 m across, 2.6 m once the bucket is knocked over | A decal that follows the floor and stops at walls: soapy grey water, a few bubbles, a wet sheen |
-| `sfx_slip` | A trip (`tripped` event; today `prop_knock`) | ≤ 0.8 s | A squeak of a shoe, a flail, a thump |
+| `sfx_slip` | A trip or a slip (`tripped`, `slipped`) | ≤ 0.8 s | A squeak of a shoe, a flail, a thump. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 
 ## A lemon tool each run (#336; a code-built sticker and placeholder sounds today)
 
@@ -432,6 +432,10 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_janitor_cart` | By the janitor's vent in the loans hall (`JanitorCart`) | 0.6 × 1.0 × 1.0 m | Hides the vent grate |
 | `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Today placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
 
+## NPC voice lines (pre-recorded talk, 2026-12-03)
+
+**The recording kit is `docs/audio/npc-voice-lines.csv`**: one row per clip (voice, situation, take, file name, line, tone), about 600 clips in 12 voices, generated from `scripts/talk/talk_lines.gd` (`tools/talk_lines.sh --write`; a unit test fails if they drift). The cast, the direction and the recording spec are in `docs/audio/npc-voice-script.md`. Files go in `assets/audio/shared/` as `talk_<voice>_<situation>_<n>.ogg` (48 kHz mono, about 0.3 s of silence each end, loudness per `tools/check_audio.sh`); barks are `talk_<voice>_bark_<situation>_<n>.ogg`. A clip that's there plays at once, no code change; until then the line is a caption and the mouth moves. `tools/talk_lines.sh` counts what's recorded per voice (`--list` names the rest).
+
 ## Talk to anyone: the bank lobby (#383)
 
 | Asset | Where (code) | Size | Notes |
@@ -440,7 +444,7 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_wet_floor_sign` | The janitor's `wet_floor_sign` (`NpcActions`, a yellow box today) | 0.6 × 1.0 × 0.6 m | A folding A-frame with a slipping stick figure |
 | `prop_concierge_desk` | The concierge's post by the front door (`BankLevel.CONCIERGE_AT`; no desk today, so nothing changes the ways in) | about 1.4 × 1.0 × 0.6 m | A lectern with a ledger and a stamp; needs a check of the front-door route before it gets a collider |
 | Concierge and janitor looks | `Concierge`, `Janitor` civilians (`staff`, ToonNpc "staff" role, a colour each) | — | Concierge: a tailcoat; janitor: overalls and a mop |
-| Mouth shapes for speech | Speaking NPCs (`ToonKitSkin`: the kit's `mouth_open` key flaps while `ToonBody.is_speaking()`) | — | Optional: a few viseme shape keys (A/E/O/M-B-P/F-V) on the kit's mouth would allow lip-sync from best-tts's word timings; today the mouth opens and closes on a sine |
+| Mouth shapes for speech | Speaking NPCs (`ToonKitSkin`: the kit's `mouth_open` key flaps while `ToonBody.is_speaking()`) | — | Optional: a few viseme shape keys (A/E/O/M-B-P/F-V) on the kit's mouth would allow lip-sync from the recorded clips; today the mouth opens and closes on a sine |
 
 ## Grand Bank stage 2b: the silhouette (#373; greybox today)
 
@@ -552,7 +556,7 @@ Play-relevant text stays translatable: every tool's name and prompt, the brief, 
 |---|---|---|
 | Revolving door: drum, canopy, four wings | glass boxes, a brass disc | a brass-and-glass revolving door; a clunk (jam), a whoosh (spin) |
 | Pneumatic tube station (x6), Exchange dial, glass pipe, capsule | brass box, a dial plate, a glass bar, a capsule mesh | a station with a flap; a dial; a pipe run; a capsule; sounds: whoosh, thunk (now `vent_unscrew`) |
-| Floor polisher, wet puddle decal | orange box on a disc, blue discs | a polisher model with a handle; a drone loop; a squeak-and-slip sound (now `prop_knock`) |
+| Floor polisher, wet puddle decal | orange box on a disc, blue discs | a polisher model with a handle; a drone loop; a squeak-and-slip sound (`sfx_slip` since #444) |
 | Mail conveyor belt, the flap, the mail cage | dark strip, a door box, glass panes | belt with rollers; a rubber flap; a wire cage; a motor hum, a jam bell (now `alarm_bell`) |
 | Vault door sweep | — | a door-bonk thud (now `takedown_thud`) |
 | Chandelier and four crystals | brass cylinders, glass drops, loot bags | a crystal chandelier; crystal loot; a crash (now `glass_smash`) |
@@ -643,7 +647,7 @@ Built in code (`gb_polish.gd`, `gb_polish_kit.gd`, `gb_grand_hall.gd`, `gb_stree
 
 | Asset | Today | Length | Wanted |
 |---|---|---|---|
-| `sfx_body_thud` | A limp body landing hard (`limp_thud`), or punched across the floor (today `sfx_prop_knock` and `sfx_takedown_thud`) | ≤ 0.6 s | A soft, comic sack-of-flour thump, two weights by speed; never a bone crunch |
-| `sfx_body_pickup` | Hoisting a body over the shoulder (today `sfx_bag_pickup`) | ≤ 0.8 s | A cartoon grunt and a cloth rustle |
-| `sfx_body_throw` | Throwing a body (today `sfx_bag_throw`) | ≤ 0.6 s | A heave and a whoosh |
+| `sfx_body_thud` | A limp body landing hard (`limp_thud`), or punched across the floor | ≤ 0.6 s | A soft, comic sack-of-flour thump, two weights by speed; never a bone crunch. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest. One weight; the faster, heavier variant is still wanted.** |
+| `sfx_body_pickup` | Hoisting a body over the shoulder | ≤ 0.8 s | A cartoon grunt and a cloth rustle. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
+| `sfx_body_throw` | Throwing a body | ≤ 0.6 s | A heave and a whoosh. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | Carried pose (animation) | The ToonBody hangs off the sack in its knocked-out pose, crossways over the carrier's shoulder; the carrier walks in the ordinary carry pose | — | A fireman's-carry pose for the carrier (one arm round the legs) and a dangling pose for the carried body, for the toon kit |

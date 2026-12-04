@@ -153,6 +153,9 @@ func _bang() -> void:
 	var limp = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
 	if limp != null:
 		limp.blast(global_position, BLAST_RANGE, BLAST_SPEED, BLAST_LIFT)  # bodies lying near go flying (#409)
+	var kd = heist.get_knock_downs() if heist.has_method("get_knock_downs") else null
+	if kd != null:
+		kd.blast(global_position, BLAST_RANGE, BLAST_SPEED, BLAST_LIFT, _lit_by)  # and knocks everyone near flat (#416)
 	heist.heist_event.emit("plug_blown", {"by": _lit_by, "wall": interact_id, "spot": str(name)})
 	heist.make_noise(global_position, BANG_RADIUS)
 	_open()
