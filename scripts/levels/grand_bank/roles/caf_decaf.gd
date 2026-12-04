@@ -102,7 +102,7 @@ class CafDecaf:
 		# The cafe's order board on a post, and the shelf the tray waits on.
 		boxes("OrderBoard", [[Vector3(0, 0.8, 0), Vector3(0.08, 1.6, 0.08)], [Vector3(0, 1.75, 0), Vector3(0.9, 0.6, 0.05)],
 			[Vector3(0.6, 1.0, 0), Vector3(0.6, 0.04, 0.4)]], Color(0.15, 0.14, 0.12), false, 25.0)  # i18n-ignore (node names)
-		label("OrderText", I18n.t("ORDERS: CONTROL ROOM, 2 COFFEES"), Vector3(0, 1.75, 0.05), 18, Color(0.95, 0.95, 0.85), 10.0)
+		flat_sign("OrderText", I18n.t("ORDERS:\nCONTROL ROOM\n2 COFFEES"), Vector3(0, 1.75, 0.025), 0.0, 16, Color(0.95, 0.95, 0.85), Color(0.1, 0.1, 0.09))
 		target_body("caf_order", "OrderBoard", Vector3(0, 1.75, 0), Vector3(0.9, 0.6, 0.3))
 
 	func order_up() -> bool:

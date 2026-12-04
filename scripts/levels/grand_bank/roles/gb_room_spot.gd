@@ -99,19 +99,3 @@ static func drive_use(run, oid: String, code := "") -> void:
 	await run._frames(2)
 	ob.call("request_interact", oid)
 	await run._frames(2)
-
-
-## A floating placeholder label over `spot` (already translated), for the art
-## pass to replace (docs/ASSET_MANIFEST.md).
-static func tag(spot: Node3D, text: String, height := 0.6, size := 28) -> Label3D:
-	var l := Label3D.new()
-	l.name = "Tag"
-	l.text = text
-	l.font_size = size
-	l.outline_size = 8
-	l.modulate = Color(1, 0.92, 0.6)
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.position = Vector3(0, height, 0)
-	l.visibility_range_end = 10.0
-	spot.add_child(l, true)
-	return l

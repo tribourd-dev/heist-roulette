@@ -334,7 +334,7 @@ func test_the_operator_is_the_cameras_brain() -> void:
 
 func test_guards_look_at_a_clock_after_winding() -> void:
 	var g := _guard("GuardHall")
-	var face: Label3D = lvl.clock.faces[0]  # over the hall
+	var face: Node3D = lvl.clock.faces[0]  # over the hall
 	g.global_position = Vector3(face.global_position.x, 0, face.global_position.z + 6)
 	g.rotation = Vector3.ZERO  # facing north, at the clock
 	heist.heist_event.emit("clock_wound", {"by": _id()})

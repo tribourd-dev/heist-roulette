@@ -62,7 +62,7 @@ func test_out_of_order_after() -> void:
 	assert_true(_card().out_of_order)
 	_card()._process(0.0)
 	assert_true(_card().notice.visible, "OUT OF ORDER")
-	assert_eq(_card().notice.text, "OUT OF ORDER")
+	assert_eq(_card().notice.text, "OUT OF\nORDER")  # taped on the screen, two lines (#574)
 	for t in [13.0, 14.0, 15.0]:
 		_thump(t)
 	assert_eq(kinds().count("atm_card"), 1, "the card is given once")

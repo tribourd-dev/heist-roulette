@@ -87,13 +87,9 @@ func _ready() -> void:
 		mi.mesh = bm
 		mi.position.y = -0.075
 		_platform.add_child(mi)
-		var tag := Label3D.new()
-		tag.text = tr("CASH HOIST: LOOT ONLY")
-		tag.font_size = 28
-		tag.outline_size = 8
-		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		tag.position.y = 2.2
-		_platform.add_child(tag)
+		# Painted on the deck (#574: it used to float over it).
+		WorldSign.lying(_platform, "Tag", tr("CASH HOIST\nLOOT ONLY"), Vector3.ZERO, 0.0, 28, Color(0.1, 0.08, 0.02),  # i18n-ignore (node name)
+			Color(0.95, 0.78, 0.1))
 		add_child(_platform)
 		_build_drive(mi)
 	_place_car()

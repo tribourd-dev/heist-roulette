@@ -186,13 +186,6 @@ func _build_visual() -> void:
 		_part(Vector3(x, 0.15, -0.05), Vector3(0.08, 0.3, 0.3), dark)  # the wheels
 	_part(Vector3(0, 1.25, 0.12), Vector3(0.6, 0.05, 0.05), steel)  # the handle
 	_part(Vector3(0, 0.03, -0.12), Vector3(0.6, 0.05, 0.35), steel)  # the nose plate
-	var tag := Label3D.new()
-	tag.text = tr("HAND TRUCK")
-	tag.font_size = 32
-	tag.outline_size = 8
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.position.y = 1.55
-	add_child(tag)
 
 
 func _part(at: Vector3, size: Vector3, mat: Material) -> void:

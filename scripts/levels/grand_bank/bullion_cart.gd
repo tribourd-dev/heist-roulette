@@ -303,10 +303,3 @@ func _build_visual() -> void:
 		for z in [-0.4, 0.4]:
 			_part(Vector3(x, 0.15, z), Vector3(0.08, 0.3, 0.12), dark)  # the wheels
 	_part(Vector3(0, 1.0, 0.48), Vector3(0.9, 0.05, 0.05), steel)  # the handle
-	var tag := Label3D.new()
-	tag.text = tr("BULLION CART")
-	tag.font_size = 32
-	tag.outline_size = 8
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.position.y = 1.4
-	add_child(tag)

@@ -99,7 +99,7 @@ func build_look() -> void:
 	stripes.box(SWITCH_AT + Vector3(0.06, 0.2, 0), Vector3(0.06, 0.06, 0.06))  # the switch's lamp
 	mesh_of("BeltStripes", stripes, Color(0.95, 0.75, 0.1), false, 30.0)  # i18n-ignore (node names)
 	target_body("conveyor_switch", "ConveyorSwitch", SWITCH_AT, Vector3(0.3, 0.45, 0.4))
-	label("ConveyorLabel", I18n.t("MAIL OUT →"), mid + Vector3(0, 1.0, 0), 22)
+	standing_sign("ConveyorSign", I18n.t("MAIL OUT"), mid + Vector3(0, 1.2, HALF_WIDTH + 0.35), 0.0, 0.0, 22)
 
 
 ## The flap in the west wall (an obstacle, so the level's gate list knows it).

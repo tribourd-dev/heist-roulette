@@ -646,9 +646,6 @@ msgstr ""
 msgid "(the receiver's still warm)"
 msgstr ""
 
-msgid "(training guard)"
-msgstr "(garde d'entraînement)"
-
 #, c-format
 msgid "*%s*"
 msgstr ""
@@ -1002,9 +999,6 @@ msgstr ""
 msgid "BRANCH MANAGER"
 msgstr ""
 
-msgid "BULLION CART"
-msgstr ""
-
 msgid "BULLION RESERVE"
 msgstr ""
 
@@ -1248,7 +1242,7 @@ msgstr "VITRINES — verre sous alarme"
 msgid "CASES — alarmed glass; the paintings are upstairs"
 msgstr ""
 
-msgid "CASH HOIST: LOOT ONLY"
+msgid "CASH HOIST\nLOOT ONLY"
 msgstr ""
 
 msgid "CASH OFFICE"
@@ -1263,19 +1257,10 @@ msgstr ""
 msgid "CAUGHT — hold E to free"
 msgstr "ARRÊTÉ — maintenir E pour libérer"
 
-msgid "CEREMONIAL"
-msgstr ""
-
-msgid "CHAMPAGNE"
-msgstr ""
-
 msgid "CHARACTER"
 msgstr ""
 
 msgid "CHECKPOINT"
-msgstr ""
-
-msgid "CLERK'S LEDGER"
 msgstr ""
 
 msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
@@ -1291,9 +1276,6 @@ msgid "COUNT ROOM — keycard, then lasers; a skylight above"
 msgstr ""
 
 msgid "COUNTING ROOM"
-msgstr ""
-
-msgid "COURIER"
 msgstr ""
 
 msgid "CREW"
@@ -1746,9 +1728,6 @@ msgstr ""
 msgid "DESERT CHEMICAL SUPPLY"
 msgstr ""
 
-msgid "DIARY"
-msgstr ""
-
 msgid "DISPATCH\n(hold E to read)"
 msgstr "RÉPARTITION\n(maintenir E pour lire)"
 
@@ -2181,9 +2160,6 @@ msgstr ""
 
 #, c-format
 msgid "FIRE DRILL — everyone's filing out: bare faces blend in anywhere, masks stand out (%d s)"
-msgstr ""
-
-msgid "FLOOR POLISHER"
 msgstr ""
 
 msgid "FLOOR — crowded and watched from the balcony"
@@ -2654,9 +2630,6 @@ msgid "Gym socks"
 msgstr ""
 
 msgid "H"
-msgstr ""
-
-msgid "HAND TRUCK"
 msgstr ""
 
 msgid "HANDS UP"
@@ -3490,14 +3463,11 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
-msgid "LOANS"
+msgid "LOAN APPLICATIONS"
 msgstr ""
 
 msgid "LOCKER"
 msgstr "VESTIAIRE"
-
-msgid "LOOKOUT"
-msgstr ""
 
 msgid "LOST PROPERTY"
 msgstr ""
@@ -3722,14 +3692,11 @@ msgstr ""
 msgid "Lying down on company time. Great."
 msgstr ""
 
-msgid "MAIL"
-msgstr ""
-
 #, c-format
 msgid "MAIL DAY — the van empties the mail cage in %d s"
 msgstr ""
 
-msgid "MAIL OUT →"
+msgid "MAIL OUT"
 msgstr ""
 
 msgid "MAIL ROOM"
@@ -4190,10 +4157,10 @@ msgstr "BUREAU — serrure à clé, le panneau des caméras à l'intérieur"
 msgid "ON THE FLOOR"
 msgstr ""
 
-msgid "ORDERS: CONTROL ROOM, 2 COFFEES"
+msgid "ORDERS:\nCONTROL ROOM\n2 COFFEES"
 msgstr ""
 
-msgid "OUT OF ORDER"
+msgid "OUT OF\nORDER"
 msgstr ""
 
 msgid "OW! Who threw a—"
@@ -4448,7 +4415,7 @@ msgstr ""
 msgid "PAY PHONE (taped together)"
 msgstr ""
 
-msgid "PEST CONTROL — KEEP OUT"
+msgid "PEST CONTROL\nKEEP OUT"
 msgstr ""
 
 msgid "PETAL PUSHERS\n"
@@ -4468,9 +4435,6 @@ msgstr ""
 
 msgid "PLEASE HOLD ON"
 msgstr ""
-
-msgid "POLICE"
-msgstr "POLICE"
 
 #, c-format
 msgid "POWER CUT — cameras are down, drills and laptops are dead (%d s)"
@@ -4826,7 +4790,7 @@ msgid "RANK UP → %d!"
 msgstr "RANG SUPÉRIEUR → %d !"
 
 #, c-format
-msgid "REGISTERED POST %s"
+msgid "REGISTERED POST\n%s"
 msgstr ""
 
 msgid "RENOVATION: half the deposit hall — plasterboard through to the counting room"
@@ -4842,9 +4806,6 @@ msgid "RING RING"
 msgstr ""
 
 msgid "ROOF — comms gear and two padlocked hatches"
-msgstr ""
-
-msgid "ROTA"
 msgstr ""
 
 msgid "RUBBER CHICKEN CO ▲42"
@@ -5026,9 +4987,6 @@ msgstr ""
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
 msgstr ""
 
-msgid "SEAL"
-msgstr ""
-
 msgid "SECURITY"
 msgstr ""
 
@@ -5070,6 +5028,9 @@ msgid "STAFF ONLY"
 msgstr "PERSONNEL"
 
 msgid "STAFF ROOM"
+msgstr ""
+
+msgid "STAFF ROTA"
 msgstr ""
 
 msgid "STAFF — a driver with keys"
@@ -7299,7 +7260,7 @@ msgstr ""
 msgid "WET FLOOR"
 msgstr ""
 
-msgid "WORK IN PROGRESS"
+msgid "WORK IN\nPROGRESS"
 msgstr ""
 
 msgid "Wait, come back, I have questions!"

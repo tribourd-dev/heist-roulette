@@ -57,7 +57,9 @@ func setup() -> void:
 			level.add_child(mi, true)
 			i += 1
 	for at: Vector3 in SIGNS:
-		label(level, tr("PEST CONTROL — KEEP OUT"), m(at), Color(0.95, 0.8, 0.2), 40)
+		# Taped on the nearest wall (#574: it used to float).
+		WorldSign.on_wall(level, "PestSign", tr("PEST CONTROL\nKEEP OUT"), m(at), Storey.y(Storey.of(at.y)), 1.2, 32,
+			Color(0.1, 0.08, 0.02), Color(0.95, 0.8, 0.2))
 	for c in level.cameras:
 		if str(c.name) in CAMERAS:
 			c.broken = true

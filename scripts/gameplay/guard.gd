@@ -250,14 +250,6 @@ func _ready() -> void:
 		band.mesh = band_mesh
 		band.position.y = 1.15
 		add_child(band)
-		var tag := Label3D.new()
-		tag.text = tr("POLICE")
-		tag.position.y = 2.1
-		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		tag.font_size = 40
-		tag.outline_size = 10
-		tag.modulate = Color(0.95, 0.85, 0.1)
-		add_child(tag)
 
 	_label = Label3D.new()
 	_label.position.y = 2.4

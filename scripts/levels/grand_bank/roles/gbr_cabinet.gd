@@ -18,7 +18,9 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.use_time = TAKE_TIME
 	s.key_id = "override_key"
 	s.after_text = I18n.t("An empty hook marked OVERRIDE")
-	GBRoomSpot.tag(s, I18n.t("KEYS"), 0.45, 18)
+	# A plate on the cabinet's door, which faces into the room (-x; +x mirrored).
+	var mx := -1.0 if lvl.mirrored else 1.0
+	WorldSign.flat(s, "Plate", I18n.t("KEYS"), Vector3(-SIZE.x / 2.0 * mx, 0.2, 0), -PI / 2.0 * mx, 18)  # i18n-ignore (node name)
 
 
 ## The scripted route run (--dev-vault-route-run): take the override key.

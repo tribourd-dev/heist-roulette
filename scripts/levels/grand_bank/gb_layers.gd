@@ -49,7 +49,7 @@ const HOIST := Vector3(17, 0, -39)
 const DUMBWAITER := Vector3(-19.5, 0, -43.5)
 ## The wall clocks (placeholder faces): one per district the crew passes.
 const CLOCK_FACES: Array[Vector3] = [
-	Vector3(0, 3.0, -19.6), Vector3(-4, ONE + 2.89, -23.54), Vector3(4, B1 + 2.6, -36.3), Vector3(-6, B1 + 2.6, -47.7),
+	Vector3(0, 1.35, -19.6), Vector3(-4, ONE + 2.89, -23.54), Vector3(4, B1 + 2.6, -36.3), Vector3(-6, B1 + 2.6, -47.7),
 	Vector3(4, B2 + 2.6, -47.7), Vector3(-6, B2 + 2.6, -36.3), Vector3(0, B2 + 2.6, -31.7), Vector3(0, ONE + 2.6, -47.7),
 	Vector3(20, B1 + 2.6, -23.7), Vector3(-17, 2.6, -47.7),
 ]
@@ -80,17 +80,10 @@ static func build(lvl: GrandBankLevel) -> void:
 
 static func _faces(lvl: GrandBankLevel) -> void:
 	for at in CLOCK_FACES:
-		var l := Label3D.new()
-		l.name = "WallClock"
-		l.position = lvl._m(at)
-		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.font_size = 40
-		l.outline_size = 8
-		l.modulate = Color(1, 0.95, 0.8)
-		l.visibility_range_end = 30.0
-		l.text = BankClock.face(0.0)
-		lvl.add_child(l, true)
-		lvl.clock.faces.append(l)
+		# A clock on the nearest wall (#574: it used to float), its time in digits.
+		var c := WorldSign.on_wall(lvl, "WallClock", BankClock.face(0.0), lvl._m(at), Storey.y(Storey.of(at.y)), 1.2, 40,
+			Color(0.1, 0.1, 0.12), Color(0.96, 0.94, 0.86))
+		lvl.clock.faces.append(c)
 
 
 ## A door box filling a gap `width` wide at floor point `at`, `h` high.

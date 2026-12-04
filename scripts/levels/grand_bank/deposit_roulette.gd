@@ -105,7 +105,6 @@ func build_look() -> void:
 	target_body("deposit_ledger", "ClerkLedger", LEDGER_AT + Vector3(0, 0.55, 0), Vector3(0.5, 1.1, 0.5))
 	boxes("Lectern", [[LEDGER_AT + Vector3(0, 0.5, 0), Vector3(0.4, 1.0, 0.4)], [LEDGER_AT + Vector3(0, 1.05, 0), Vector3(0.5, 0.06, 0.4)]],  # i18n-ignore (node names)
 		Color(0.35, 0.22, 0.12), false, 25.0)
-	label("LedgerLabel", I18n.t("CLERK'S LEDGER"), LEDGER_AT + Vector3(0, 1.4, 0), 20)
 	for k in STARS:
 		var l := label("Star%d" % k, "★", Vector3.ZERO, 48, Color(1, 0.85, 0.2), 20.0)
 		l.visible = false

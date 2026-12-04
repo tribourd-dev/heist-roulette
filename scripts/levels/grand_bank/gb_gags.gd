@@ -79,12 +79,12 @@ func build_look() -> void:
 	# The metal detector: an arch, and a pair of velvet ropes (walk-through).
 	boxes("Detector", [[DETECTOR + Vector3(0, 1.1, -0.65), Vector3(0.3, 2.2, 0.12)], [DETECTOR + Vector3(0, 1.1, 0.65), Vector3(0.3, 2.2, 0.12)],  # i18n-ignore (node names)
 		[DETECTOR + Vector3(0, 2.25, 0), Vector3(0.3, 0.2, 1.42)]], Color(0.7, 0.72, 0.75), false, 30.0)
-	label("DetectorLabel", I18n.t("METAL DETECTOR"), DETECTOR + Vector3(0, 2.6, 0), 18)
+	standing_sign("DetectorSign", I18n.t("METAL DETECTOR"), DETECTOR + Vector3(0, 2.46, 0), 2.35, PI / 2.0, 18)
 	# The ATM: solid, thumpable.
 	target_body("atm", "ATMBody", ATM + Vector3(0, 0.8, 0), Vector3(0.6, 1.6, 0.8), true)
 	boxes("ATMLook", [[ATM + Vector3(0, 0.8, 0), Vector3(0.6, 1.6, 0.8)], [ATM + Vector3(0.31, 1.15, 0), Vector3(0.04, 0.35, 0.5)]],
 		Color(0.3, 0.45, 0.55), false, 25.0)
-	label("ATMLabel", I18n.t("ATM"), ATM + Vector3(0, 1.9, 0), 22)
+	flat_sign("ATMSign", I18n.t("ATM"), ATM + Vector3(0.3, 1.47, 0), PI / 2.0, 22, Color(0.95, 0.95, 0.9), Color(0.12, 0.3, 0.45))
 	# The boardroom table.
 	var table := StaticBody3D.new()
 	table.name = "BoardroomTable"
