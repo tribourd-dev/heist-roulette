@@ -98,6 +98,7 @@ func test_the_call_starts_the_sting() -> void:
 	assert_almost_eq(phone.warm_left, PayPhone.WARM_TIME, 0.001, "the receiver's warm")
 	assert_eq(said, [["phone_call", {"by": _id(), "kind": "contact", "loud": false}]], "a quiet dial, host-side only")
 	assert_false(inf.can_call(_id()), "one call is enough")
+	inf._called_at -= Informant.HANG_UP_MS + 1
 	assert_eq(phone.get_interaction("phone", _id()).prompt, "Rip out the phone (loud)", "then the crew's prompts again")
 
 
@@ -223,6 +224,55 @@ func test_a_client_sees_the_van_but_not_the_clock() -> void:
 	sting._process(0.0)
 	assert_true(_van().visible)
 	assert_false(sting.called(), "the clock stays on the host")
+
+
+## A late joiner may get `shown` before its level is the host's: the van moves
+## to the new level's spot when it arrives (#515 review).
+func test_the_van_follows_a_level_that_arrives_later() -> void:
+	sting.shown = true
+	sting._process(0.0)
+	assert_almost_eq(_van().global_position, heist.level.sting_spot().origin, Vector3.ONE * 0.01)
+	heist._swap_level("grand_bank")
+	sting._process(0.0)
+	assert_almost_eq(_van().global_position, heist.level.sting_spot().origin, Vector3.ONE * 0.01, "re-parked")
+	assert_ne(heist.level.sting_spot().origin.z, DispatchVan.REAR_Z, "the Grand Bank's own spot")
+
+
+func test_leaving_the_session_clears_the_van() -> void:
+	sting.start()
+	sting.tick(Sting.TELL_AT)
+	sting._process(0.0)
+	assert_true(_van().visible)
+	Network.session_ended.emit()
+	assert_false(sting.shown)
+	assert_false(sting.called())
+	assert_false(_van().visible)
+
+
+## The caller's own machine hears of the call a round trip later: meanwhile a
+## second hold is offered nothing, never the loud rip (#515 review).
+func test_right_after_the_call_the_phone_only_hangs_up() -> void:
+	_ready_to_call()
+	phone.request_interact("phone")
+	var offer: Dictionary = phone.get_interaction("phone", _id())
+	assert_true(offer.get("info_only", false), "nothing to hold")
+	assert_eq(offer.prompt, "Hang up")
+	phone.request_interact("phone")
+	assert_true(phone.works(), "not ripped out")
+	inf._called_at -= Informant.HANG_UP_MS + 1
+	assert_eq(phone.get_interaction("phone", _id()).prompt, "Rip out the phone (loud)", "then the crew's prompts")
+
+
+## The informant's own machine: can_call from what the host told it by rpc.
+func test_the_informants_own_machine_knows_when_to_call() -> void:
+	inf._receive(["tag_bag", "insider"], ["tag_bag"], false, false)
+	assert_eq(inf.my_missions.size(), 2)
+	inf._receive(["tag_bag", "insider"], ["tag_bag", "insider"], false, false)
+	assert_eq(inf.my_done.size(), 2, "both done")
+	inf._receive(["tag_bag", "insider"], ["tag_bag", "insider"], false, true)
+	assert_true(inf.my_called, "told the call went through")
+	inf._receive([], [], false, false)
+	assert_false(inf.my_called, "forgotten with the rest")
 
 
 func test_the_receiver_stays_warm_for_30_s() -> void:

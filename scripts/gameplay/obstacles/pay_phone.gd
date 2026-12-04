@@ -133,6 +133,8 @@ static func repair_offer(dead_how: String) -> Dictionary:
 
 func _offer(peer: int) -> Dictionary:
 	var inf = _informant()
+	if inf != null and is_inside_tree() and multiplayer.is_server() and inf.just_called(peer):
+		return {"prompt": tr("Hang up"), "time": 0.0, "info_only": true}  # no rip by a second hold (#515 review)
 	if inf != null and heist.carried_tool(peer) != "bolt_cutters" and inf.can_call(peer):
 		return {"prompt": "Make a call", "time": Informant.CALL_HOLD}  # the informant's call reads like call_home's
 	var levers = heist.get_levers() if heist.has_method("get_levers") else null

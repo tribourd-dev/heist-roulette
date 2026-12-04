@@ -26,10 +26,19 @@ var shown := false
 
 var _clock := -1.0  # host: seconds since the call; -1 = no call this heist
 var _van: Node3D
+var _parked_for := ""  # the level (and mirroring) the van was parked for
 
 
 func _ready() -> void:
 	NetUtil.add_sync(self, [".:shown"])
+	Network.session_ended.connect(_forget)  # a client that leaves doesn't keep the van
+
+
+## Every peer: the session ended: nothing of it stays parked in the world.
+func _forget() -> void:
+	_clock = -1.0
+	shown = false
+	_apply()
 
 
 ## Host: the informant got through to their contact. One call is enough: a
@@ -79,8 +88,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if shown != (_van != null and _van.visible):
-		_apply()
+	if shown != (_van != null and _van.visible) or (shown and _level_key() != _parked_for):
+		_apply()  # also when the level arrives or changes after `shown` (a late joiner, Play again)
+
+
+func _level_key() -> String:
+	var lvl = heist.get("level") if heist != null else null
+	if lvl == null or not is_instance_valid(lvl):
+		return ""
+	return "%d:%s" % [lvl.get_instance_id(), lvl.get("mirrored")]
 
 
 ## Every peer: park or clear the florist van to match `shown`.
@@ -97,6 +113,7 @@ func _apply() -> void:
 		add_child(_van)
 	_van.global_transform = spot
 	_van.visible = true
+	_parked_for = _level_key()
 
 
 ## The placeholder florist van (docs/ASSET_MANIFEST.md): a recoloured van box,
