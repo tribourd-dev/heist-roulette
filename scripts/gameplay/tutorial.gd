@@ -68,19 +68,24 @@ const PART1: Array[Dictionary] = [
 		"hint": "Untying takes one person, 5 seconds.", "done": "check:ace_free"},
 	{"id": "alarm", "prompt": "The camera is back ON, so someone switched it on. The alarm is going: get everyone to the van and leave!",
 		"hint": "Hold {interact} on the van's open back once you're in the green zone.", "done": "ended"},
-	{"id": "reveal_1", "prompt": "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone.",
+	{"id": "reveal_1", "prompt": "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone, and who goes near a pay phone.",
 		"hint": "", "done": "wait:10"},
 ]
+## Part 2 (#518): the informant's loop, one rule set with a real job's (#511).
 const PART2: Array[Dictionary] = [
-	{"id": "sab_start", "prompt": "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van.",
+	{"id": "sab_start", "prompt": "Part 2: this time YOU are the saboteur, the INFORMANT. You win only by getting evidence, calling it in and riding the van into the sting. Start the heist at the van.",
 		"hint": "Hold {interact} on the van's open back.", "done": "started"},
-	{"id": "sab_camera", "prompt": "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop.",
-		"hint": "Ace left the laptop by the office panel.", "done": "event:cameras_enabled"},
-	{"id": "sab_alarm", "prompt": "Now get the alarm tripped: let the camera on the pole see you.",
-		"hint": "Stand in front of the camera by the roller door.", "done": "event:alarm_raised", "any": true},
-	{"id": "sab_clock", "prompt": "Run out the clock! Here the police arriving ends it. On a real job they storm in: stall the van, tip off the cops, keep the crew short of the score.",
-		"hint": "Keep away from the crew and the guard.", "done": "ended"},
-	{"id": "reveal_2", "prompt": "The saboteur wins. On a real job you win if the crew is caught, sealed in by SWAT, or drives off without the score. Now try it with friends!", "hint": "", "done": "wait:10"},
+	{"id": "sab_mission", "prompt": "Your evidence missions are in the corner ({toggle_secret}). Today there's one: FACE TIME. Stand close to the crew for a few seconds.",
+		"hint": "Rook, Ace and Mouse are waiting on the street by the van. Stand among them.", "done": "check:missions_done"},
+	{"id": "sab_phone", "prompt": "Evidence in hand: now call it in. But someone cut the pay phone's line! Find the phone and splice it.",
+		"hint": "The pay phone hangs on a wall inside the warehouse: its sign says LINE CUT. Hold {interact} on it.", "done": "event:phone_repaired"},
+	{"id": "sab_call", "prompt": "Make the call: hold {interact} on the phone. It reads just like anyone else's call, so nobody sees who you rang. The receiver stays warm for a while, though.",
+		"hint": "Stand at the phone and hold {interact} until the call goes through.", "done": "event:phone_call"},
+	{"id": "sab_van", "prompt": "Your contact is coming. Watch the street: an unmarked florist van parks near the getaway van. The crew can see it too: it's their warning.",
+		"hint": "Look out at the street, past the getaway van.", "done": "check:sting_shown"},
+	{"id": "sab_ride", "prompt": "The sting is set. (On a real job the florist van parks 25 s after your call and the sting is ready at 75 s.) Get in the van with the crew and leave: they'll be pulled over three blocks away.",
+		"hint": "The crew is waiting in the green zone behind the van. Hold {interact} on the van's open back.", "done": "ended"},
+	{"id": "reveal_2", "prompt": "The informant wins. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!", "hint": "", "done": "wait:10"},
 ]
 ## Advanced training (#232): its own entry in the main menu, no bots.
 const PART3: Array[Dictionary] = [
@@ -379,11 +384,10 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	if kind == "ended" and part == 4 and step < _index_of("f4_assault"):
 		_restart_advanced.call_deferred()
 		return
-	if kind == "alarm_raised" and part == 2:
-		heist.time_left = minf(heist.time_left, 6.0 if Network.dev_tutorial_run else 30.0)
-		if current().get("id", "") == "sab_camera":
-			_enter(_index_of("sab_clock"))  # tripped it early: straight to running the clock
-			return
+	# Part 2 (#518): an alarm would bring the police before the sting is set: call it off.
+	if kind == "alarm_raised" and part == 2 and current().get("id", "") != "reveal_2":
+		_calm_alarm()
+		return
 	# The heist ended before its step (escaped early, or everyone got caught):
 	# go to the part's reveal instead of getting stuck.
 	if kind == "ended" and current().get("done", "") != "ended" and not current().get("id", "").begins_with("reveal"):
@@ -579,6 +583,12 @@ func _step_checks(done: String) -> bool:
 			elif _calm_in_step:
 				_warned_seen = true  # a warning that started during this step
 			return warning_beaten(_warned_seen, meters, false)
+		"check:missions_done":
+			var inf: Informant = heist.get_informant()
+			return inf == null or inf.done()
+		"check:sting_shown":
+			var sting: Sting = heist.get_sting()
+			return sting == null or sting.shown
 		"check:mannequin_out":
 			var mo := _mannequin()
 			return mo == null or mo.is_out() or mo.is_restrained()  # Field training (#280)
@@ -776,6 +786,26 @@ func _on_enter(id: String) -> void:
 		"alarm":
 			if not heist.haul_ok():
 				heist.practice_score_line = false  # the loot steps were skipped: don't fail on them
+		"sab_mission":
+			heist.cameras_on = false  # the crew killed the camera: the lesson is the informant's
+			_one_mission.call_deferred()
+		"sab_phone":
+			_cut_the_phone()
+		"sab_call":
+			_evidence_in_hand()
+		"sab_van":
+			var sting: Sting = heist.get_sting()
+			if sting != null:
+				if not sting.called():
+					_evidence_in_hand()
+					var inf: Informant = heist.get_informant()
+					if inf != null:
+						inf.make_call(Tutorial.informant_of(self))  # the call was skipped
+				sting.skip_to(Sting.TELL_AT - (1.0 if Network.dev_tutorial_run else 4.0))  # a short wait, not 25 s
+		"sab_ride":
+			var st: Sting = heist.get_sting()
+			if st != null:
+				st.skip_to(Sting.STING_SETUP)
 	if Network.bot_ids.is_empty():
 		return
 	match id:
@@ -790,8 +820,8 @@ func _on_enter(id: String) -> void:
 			heist.time_left = minf(heist.time_left, 45.0)
 			for b: int in BOTS:
 				_put(b, Vector3(-1.5 + (b - ROOK) * 1.5, 0.1, 5.2))  # waiting in the green zone
-		"sab_camera":
-			_crew_turns_cameras_off()
+		"sab_ride":
+			_crew_boards_with_a_bag()
 
 
 ## Part 1, the saboteur's move: while you're busy, Rook turns the camera back on.
@@ -850,26 +880,46 @@ func _ace_gets_tied() -> void:
 		r.tied_ids = r.tied_ids.duplicate()
 
 
-## Part 2: Rook picks the office lock, Ace kills the camera and leaves the laptop
-## by the panel, then they all go to the vault.
-func _crew_turns_cameras_off() -> void:
-	_busy = true
-	await get_tree().create_timer(1.0).timeout
-	var o: Dictionary = heist.level.obstacles
-	if _bot_pick(ROOK, _tool("lockpicks")):
-		_put(ROOK, Vector3(o.office_door.global_position.x, 0.1, o.office_door.global_position.z + 1.2))
-		await get_tree().physics_frame
-		_bot_interact(ROOK, "office_door")
-		_bot_drop(ROOK)
-	await get_tree().create_timer(1.0).timeout
-	if _bot_pick(ACE, _tool("laptop")):
-		_put(ACE, Vector3(o.panel.global_position.x, 0.1, o.panel.global_position.z + 1.3))
-		await get_tree().physics_frame
-		_bot_interact(ACE, "panel")
-		_bot_drop(ACE)
+## Part 2 (#518): the informant's one mission for the lesson, once Roles and the
+## Informant have dealt (after "started").
+func _one_mission() -> void:
+	await get_tree().process_frame
+	var inf: Informant = heist.get_informant()
+	if inf != null:
+		inf.set_missions(["face_time"])
+
+
+## Part 2: a skipped mission counts as done, as the next prompt says.
+func _evidence_in_hand() -> void:
+	var inf: Informant = heist.get_informant()
+	if inf != null and not inf.done():
+		for id in inf.missions():
+			inf._complete(id)
+
+
+## Part 2: the pay phone's line is cut, as a crew that suspects someone would.
+func _cut_the_phone() -> void:
+	var phone = heist.get_pay_phone()
+	if phone != null and phone.works():
+		phone._open()
+		phone.how = "cut"
+
+
+## Part 2's informant (the host solo; in co-op whoever Roles dealt).
+static func informant_of(tut: Node) -> int:
+	var roles := tut.get_tree().get_first_node_in_group("roles")
+	return roles.saboteur_id() if roles != null else tut.multiplayer.get_unique_id()
+
+
+## Part 2: the crew got a bag into the van and waits in the green zone (the van
+## won't leave empty), so the informant can ride out with them.
+func _crew_boards_with_a_bag() -> void:
+	if heist.cash <= 0:
+		for b in heist.level.bags:
+			if b.is_pickable() and _bot_pick(ACE, b):
+				break
 	for b: int in BOTS:
-		_put(b, Vector3(1 + (b - ROOK) * 1.2, 0.1, -12.5))  # at the vault
-	_busy = false
+		_put(b, Vector3(-1.5 + (b - ROOK) * 1.5, 0.1, 5.2))  # in the green zone: a carried bag is secured
 
 
 ## Every frame on the host: Mouse ties the mannequin while you hold it.

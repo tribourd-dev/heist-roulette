@@ -63,6 +63,13 @@ func clock() -> float:
 	return _clock
 
 
+## Host: jump a running clock on to `seconds` since the call (never back): the
+## tutorial's short wait (#518). The tell and in_place() follow on the next tick.
+func skip_to(seconds: float) -> void:
+	if _clock >= 0.0 and seconds > _clock:
+		_clock = seconds - 0.001
+
+
 func reset() -> void:
 	_clock = -1.0
 	shown = false

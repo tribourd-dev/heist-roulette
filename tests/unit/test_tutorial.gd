@@ -44,7 +44,7 @@ func test_every_step_has_a_prompt_and_a_way_to_finish() -> void:
 			var d: String = s.done
 			assert_true(d.begins_with("event:") or d.begins_with("check:") or d.begins_with("wait:") or d in ["started", "ended"], s.id)
 	assert_eq(Tutorial.PART1.size(), 14)
-	assert_eq(Tutorial.PART2.size(), 5)
+	assert_eq(Tutorial.PART2.size(), 7)
 
 
 func test_starts_part_one_in_the_warehouse_with_bots() -> void:

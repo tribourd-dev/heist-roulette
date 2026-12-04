@@ -1092,10 +1092,6 @@ msgstr ""
 msgid "Ace is holding a bag. Hold {take} on Ace to take it, then secure it."
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd
-msgid "Ace left the laptop by the office panel."
-msgstr ""
-
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "Achievement: %s"
@@ -2808,6 +2804,10 @@ msgstr ""
 msgid "Everything's alarmed. Even me."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Evidence in hand: now call it in. But someone cut the pay phone's line! Find the phone and splice it."
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Excuse me!"
 msgstr ""
@@ -4514,10 +4514,6 @@ msgstr ""
 msgid "Keep a torch handy."
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd
-msgid "Keep away from the crew and the guard."
-msgstr ""
-
 #: scripts/gameplay/hostages.gd
 msgid "Keep holding them — the knot is being pulled tight"
 msgstr ""
@@ -4784,6 +4780,10 @@ msgstr ""
 msgid "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Look out at the street, past the getaway van."
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/rdg_catalogue.gd
 msgid "Look up the vault's maker in the card catalogue"
 msgstr ""
@@ -4950,6 +4950,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the spreader stays in the van."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Make the call: hold {interact} on the phone. It reads just like anyone else's call, so nobody sees who you rang. The receiver stays warm for a while, though."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -5443,10 +5447,6 @@ msgstr ""
 msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd
-msgid "Now get the alarm tripped: let the camera on the pole see you."
-msgstr ""
-
 #: scripts/levels/bank_level.gd
 msgid "OFFICE — keyed lock"
 msgstr ""
@@ -5877,7 +5877,7 @@ msgid "Parking deck to the count room skylight"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
+msgid "Part 2: this time YOU are the saboteur, the INFORMANT. You win only by getting evidence, calling it in and riding the van into the sting. Start the heist at the van."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -6513,15 +6513,15 @@ msgid "Roof skylight"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone."
+msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone, and who goes near a pay phone."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Rook, Ace and Mouse are waiting on the street by the van. Stand among them."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Rules are rules."
-msgstr ""
-
-#: scripts/gameplay/tutorial.gd
-msgid "Run out the clock! Here the police arriving ends it. On a real job they storm in: stall the van, tip off the cops, keep the crew short of the score."
 msgstr ""
 
 #: scripts/levels/grand_bank/mail_conveyor.gd
@@ -7126,11 +7126,11 @@ msgid "Staff lockers"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
+msgid "Stand at the phone and hold {interact} until the call goes through."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Stand in front of the camera by the roller door."
+msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
 msgstr ""
 
 #: scripts/gameplay/founder_statue.gd
@@ -8081,6 +8081,10 @@ msgstr ""
 msgid "The crew cleaned the place out."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "The crew is waiting in the green zone behind the van. Hold {interact} on the van's open back."
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "The crew left $%s behind."
@@ -8102,10 +8106,6 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "The crew secures at least $30,000."
-msgstr ""
-
-#: scripts/gameplay/tutorial.gd
-msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -8268,6 +8268,10 @@ msgstr ""
 
 #: scripts/gameplay/sting.gd
 msgid "The informant was left behind: the crew wins."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The informant wins. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -8461,6 +8465,10 @@ msgid "The panel is on the office's back wall."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
+msgid "The pay phone hangs on a wall inside the warehouse: its sign says LINE CUT. Hold {interact} on it."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
 msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}."
 msgstr ""
 
@@ -8568,10 +8576,6 @@ msgstr ""
 msgid "The rover is on ice"
 msgstr ""
 
-#: scripts/gameplay/tutorial.gd
-msgid "The saboteur wins. On a real job you win if the crew is caught, sealed in by SWAT, or drives off without the score. Now try it with friends!"
-msgstr ""
-
 #: scripts/npc/npc_lines.gd
 msgid "The safe room? Only I can open it, and I'm very ticklish about it."
 msgstr ""
@@ -8651,6 +8655,10 @@ msgstr ""
 
 #: scripts/ui/role_card.gd
 msgid "The sting is in place."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The sting is set. (On a real job the florist van parks 25 s after your call and the sting is ready at 75 s.) Get in the van with the crew and leave: they'll be pulled over three blocks away."
 msgstr ""
 
 #: scripts/ui/role_card.gd
@@ -9899,6 +9907,10 @@ msgstr ""
 msgid "Your colleague says otherwise. I smell a lawsuit."
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "Your contact is coming. Watch the street: an unmarked florist van parks near the getaway van. The crew can see it too: it's their warning."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Your cousin says a lot of things."
 msgstr ""
@@ -9921,6 +9933,10 @@ msgstr ""
 
 #: scripts/gameplay/progression.gd
 msgid "Your cut of the take"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Your evidence missions are in the corner ({toggle_secret}). Today there's one: FACE TIME. Stand close to the crew for a few seconds."
 msgstr ""
 
 #: scripts/gameplay/progression.gd

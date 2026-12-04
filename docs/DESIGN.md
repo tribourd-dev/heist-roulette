@@ -375,7 +375,7 @@ The depot becomes a big map (`scripts/levels/depot_level.gd`; ASCII plan at the 
 
 - Spec: `docs/superpowers/specs/2026-11-29-tutorial-heist-design.md`. `scripts/gameplay/tutorial.gd` runs a host step machine over the `training` warehouse.
   - **Part 1** (11 steps): you're crew and the bot Rook is the saboteur.
-  - **Part 2** (5 steps): you're the saboteur. The practice warehouse has no assault, so there the police arriving still wins; the last steps say how a real job differs (stall the van, tip off the cops, keep the crew short of the score). Part 1's reveal says some heists have no saboteur at all.
+  - **Part 2** (7 steps, #518): you're the saboteur, the informant, under the same rules as a real job (#511: the police arriving is the bank's win, never the saboteur's). One mission (face time with the crew), the pay phone someone cut (splice it), the call, the florist van (the tutorial forwards the sting's clock: a few seconds, not 25 and 75), and the ride out with the crew for the informant's win. An alarm is called off, as in part 1. Part 1's reveal says some heists have no saboteur at all, and to watch who goes near a pay phone.
   - Steps finish on heist events made by a player (not a bot, unless the step is about the bot helping) or on checks. A hint shows after 20 s, and "[F2] skip" after 60 s.
   - An alarm that trips too early in part 1 is called off. A heist that ends early jumps to the reveal, so it never gets stuck.
 - **Bots** (solo only): Rook, Ace and Mouse are host-local fake peers (`Network.bot_ids`) with real player bodies.

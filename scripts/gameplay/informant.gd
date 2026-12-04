@@ -158,6 +158,18 @@ func deal(saboteur: int, rng: RandomNumberGenerator) -> void:
 	_tell()
 
 
+## Host: give the dealt saboteur these missions instead (the tutorial teaches
+## one, #518; dev runs fix theirs). Progress starts over; the saboteur is told.
+func set_missions(ids: Array) -> void:
+	if _saboteur <= 0:
+		return
+	_missions.assign(ids)
+	_done.clear()
+	_tools_used.clear()
+	_face.clear()
+	_tell()
+
+
 ## Host: the saboteur's missions (for the call, the tutorial and tests).
 func missions() -> Array[String]:
 	return _missions
