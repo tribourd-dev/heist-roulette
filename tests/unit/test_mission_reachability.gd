@@ -55,12 +55,13 @@ func _check_level(id: String, layout_seed: int) -> void:
 	var map: RID = lvl.get_world_3d().navigation_map
 	# The map syncs asynchronously: the previous test's level can still be on it
 	# for a frame or two (and the street from it passes the check below). Wait for
-	# two syncs after this build, so only this layout's navmesh is there (#259:
+	# a sync after this build, so only this layout's navmesh is there (#259:
 	# the mirrored bank's patrol was measured against the unmirrored one's walls).
+	# The unit tests' maps are synchronous (tests/nav_sync.gd, #542): one is enough.
 	var it0 := NavigationServer3D.map_get_iteration_id(map)
 	for i in 90:
 		await get_tree().physics_frame
-		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1 				and NavigationServer3D.map_get_closest_point(map, START).distance_to(START) < 1.0:
+		if NavigationServer3D.map_get_iteration_id(map) > it0 				and NavigationServer3D.map_get_closest_point(map, START).distance_to(START) < 1.0:
 			break
 	var where := "%s seed %d" % [id, layout_seed]
 	for b in lvl.bags:

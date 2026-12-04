@@ -145,12 +145,12 @@ func test_guards_can_follow_through_the_new_doors() -> void:
 	# from the alley: new doors are 1.7 m, wide enough for a guard's agent.
 	var lvl := _build("bank", 0)
 	var map: RID = lvl.get_world_3d().navigation_map
-	# The navmesh syncs asynchronously, slower on CI: wait (up to 3 s) until a
-	# real path across the street resolves, not just for a couple of syncs.
+	# Wait (up to 3 s) for a sync after this build and a real path across the
+	# street (the unit tests' maps are synchronous: tests/nav_sync.gd, #542).
 	var it0 := NavigationServer3D.map_get_iteration_id(map)
 	for i in 180:
 		await get_tree().physics_frame
-		if NavigationServer3D.map_get_iteration_id(map) > it0 + 1 				and NavigationServer3D.map_get_path(map, Vector3(-5, 0, 3), Vector3(5, 0, 3), true).size() > 1:
+		if NavigationServer3D.map_get_iteration_id(map) > it0 				and NavigationServer3D.map_get_path(map, Vector3(-5, 0, 3), Vector3(5, 0, 3), true).size() > 1:
 			break
 	for pair in [[Vector3(0, 0, 3), Vector3(-13.8, 0, -8.8), "the janitor's closet"],
 			[Vector3(0, 0, 3), Vector3(-21, 0, -5), "the cafe"],
