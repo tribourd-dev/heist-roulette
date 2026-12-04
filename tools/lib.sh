@@ -45,10 +45,19 @@ godot_bin() {
 	return 1
 }
 
+# cpu_count: logical cores (for how much the checks run side by side).
+cpu_count() {
+	nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 2
+}
+
 # Headless import so class_name scripts are registered (needed after a pull that
 # adds one, or in a fresh checkout/worktree). Prints a hint and fails on error.
 godot_import() {
 	local bin="$1"
+	# Internal to tools/check.sh: it imports once, first, then sets this, so its
+	# later stages skip the ~10 s re-import and stages running side by side never
+	# import at once. Don't set it yourself.
+	[[ "${HR_IMPORTED:-}" == 1 ]] && return 0
 	if ! "$bin" --headless --path "$REPO_ROOT" --import >/dev/null 2>&1; then
 		echo "Godot import failed. Run: \"$bin\" --headless --path \"$REPO_ROOT\" --import" >&2
 		return 1
@@ -85,8 +94,9 @@ _run_with_timeout_portable() {
 # check_port [OFFSET]: a port for this checkout's headless checks. Two worktrees
 # running tools/check.sh at once used to fight over 7777 ("Couldn't create an
 # ENet host"). HR_PORT pins the base; otherwise it comes from the checkout's
-# path: one of 400 blocks of 40 ports in 20000-35999. Smoke = +0, session = +1,
-# unit tests = +2, playtest scenarios = +10 up.
+# path: one of 400 blocks of 40 ports in 20000-35999. Smoke = +0, session lanes
+# +1..+4, unit-test shards +1..+9 (+2 with one shard), playtest scenarios +10 up.
+# tools/check.sh runs the unit tests alone, before the others, so they can share.
 check_port() {
 	local base
 	if [[ -n "${HR_PORT:-}" ]]; then

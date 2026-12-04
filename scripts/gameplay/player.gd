@@ -844,7 +844,11 @@ func _physics_process(delta: float) -> void:
 	if not weapon or not controls_active:
 		_unlatch("aim")
 	aiming = controls_active and weapon and _held("aim")
-	var sprinting := controls_active and not carrying and not aiming and not staggered and Input.is_action_pressed("sprint") and input != Vector2.ZERO
+	# Heisting for Dummies (#469): hold aim with the manual to read it (the host decides).
+	if controls_active:
+		ManualItem.want_read(_heist, id, Input.is_action_pressed("aim"))
+	var reading := ManualItem.reading_by(_heist, id)  # both hands on the book: slow, no sprint, no actions
+	var sprinting := controls_active and not carrying and not aiming and not reading and not staggered and Input.is_action_pressed("sprint") and input != Vector2.ZERO
 	if sprinting:
 		crouching = false
 	var speed := WALK_SPEED
@@ -857,6 +861,8 @@ func _physics_process(delta: float) -> void:
 		speed = minf(speed, CROUCH_SPEED)
 	if aiming:
 		speed = minf(speed, WALK_SPEED * ADS_SPEED)
+	if reading:
+		speed = minf(speed, WALK_SPEED * ManualItem.READ_SPEED)
 	if waddle:
 		speed = CUFF_WADDLE
 	speed = punch_speed_cap(staggered, speed)
@@ -958,6 +964,8 @@ func _physics_process(delta: float) -> void:
 					_feel.shake(0.45)
 		_publish_hint(false)
 		return
+	if reading:
+		controls_active = false  # reading: no interact, throw, fire or takedown (#469); walking stays
 	if controls_active and Input.is_action_just_pressed("fire") and _smack_laptop():
 		_punch_queued = false
 	_try_punch(controls_active and (_punch_queued or Input.is_action_just_pressed("fire")))

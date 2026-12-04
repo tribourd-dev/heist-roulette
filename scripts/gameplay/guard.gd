@@ -1500,7 +1500,7 @@ func can_spot(p: Node3D) -> bool:
 	var target := p.global_position + Vector3(0, 0.7 if low else 1.2, 0)
 	var to := target - eye
 	var reach: float = heist.level.spot_reach(p) if heist.level != null and heist.level.has_method("spot_reach") else 1.0  # a dye pack; a hiding place (Grand Bank)
-	if to.length() > VIEW_RANGE * view_scale * (CROUCH_VIEW if low else 1.0) * reach:
+	if to.length() > _view_range() * (CROUCH_VIEW if low else 1.0) * reach:
 		return false
 	if rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 		return false
@@ -1521,6 +1521,12 @@ func _visible_body() -> Node3D:
 	return null
 
 
+## His view's reach (m): his own scale, and on his toes after a guard found
+## Heisting for Dummies (heist.guard_view_boost, #470).
+func _view_range() -> float:
+	return VIEW_RANGE * view_scale * (heist.guard_view_boost() if heist != null and heist.has_method("guard_view_boost") else 1.0)
+
+
 ## Can this guard see `point` (cone, range, no smoke or wall in the way)?
 func sees(point: Vector3) -> bool:
 	if not is_inside_tree():
@@ -1529,7 +1535,7 @@ func sees(point: Vector3) -> bool:
 	var forward := -global_basis.z
 	forward.y = 0.0
 	var to := point - eye
-	if to.length() > VIEW_RANGE * view_scale or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
+	if to.length() > _view_range() or rad_to_deg(forward.angle_to(Vector3(to.x, 0, to.z))) > VIEW_HALF_ANGLE:
 		return false
 	if not Storey.in_vertical_view(eye, point):
 		return false

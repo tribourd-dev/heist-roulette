@@ -215,9 +215,14 @@ func _build_clink() -> void:
 	add_child(sign, true)
 
 
-## Lines for the HUD banner (heist.banner_extras): the Clink's.
+## Lines for the HUD banner (heist.banner_extras): the Clink's, and the levers running.
 func banner_lines(peer: int) -> PackedStringArray:
-	return clink.banner_lines(peer) if clink != null else PackedStringArray()
+	var out: PackedStringArray = clink.banner_lines(peer) if clink != null else PackedStringArray()
+	out.append_array(GBLeverRoom.banners(self))  # vault routes (#485): a running lever's public line
+	var watch := get_node_or_null("ManualWatch")
+	if watch != null:
+		out.append_array(watch.banner_lines())  # a guard found Heisting for Dummies (#470)
+	return out
 
 
 ## Hard's extra guards are in GBPopulation's roster.
@@ -291,9 +296,11 @@ func spot_reach(p: Node3D) -> float:
 	return set_pieces.spot_reach(p) if set_pieces != null else 1.0
 
 
-## Is anyone watching the cameras? (The operator: GBPopulation.)
+## Is anyone watching the cameras? (The operator: GBPopulation; not while he
+## dozes on the decaf, vault routes #486.)
 func cameras_watched() -> bool:
-	return population == null or population.cameras_watched()
+	var decaf := get_node_or_null("CafDecaf") as GBLever
+	return (population == null or population.cameras_watched()) and not (decaf != null and decaf.active())
 
 
 ## How far stage 2's obstacles and machines are drawn (m).

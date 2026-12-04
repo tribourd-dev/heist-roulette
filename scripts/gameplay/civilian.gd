@@ -264,10 +264,17 @@ var net_seen_ms := 0
 var relevance_managed := false
 
 
-## Host: nothing on their mind, so they may sleep.
+## Host: nothing on their mind, so they may sleep. Not on an errand (the Grand
+## Bank's lunch bell, GBErrands): asleep, nobody walks, and they'd never get there.
 func can_sleep() -> bool:
 	return cstate == CState.IDLE and witness <= 0.0 and chat_left <= 0.0 and _curious_point == null \
-		and not leaving and not inert and heist != null and not heist.is_alarm()
+		and not leaving and not inert and heist != null and not heist.is_alarm() and not _on_errand()
+
+
+func _on_errand() -> bool:
+	var lvl = heist.get("level") if heist != null else null
+	var errands = lvl.get("errands") if lvl != null and is_instance_valid(lvl) else null
+	return errands != null and errands.on_errand(self)
 
 
 func set_sleeping(on: bool) -> void:

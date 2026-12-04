@@ -40,6 +40,9 @@ Placeholders built in code by `tools/blender/build_toon_kit.py` (option meshes i
 
 | Asset need | Placeholder lives in | Acceptance criteria |
 |---|---|---|
+| Heisting for Dummies (vault routes, #469; spec section 6) | `manual_item.gd`: a yellow box 0.22 x 0.05 x 0.28 m with a black band and a `Label3D` "HEISTING FOR DUMMIES"; `manual_view.gd`: a flat yellow panel for the open page. No sounds yet (`manual_read`, `manual_shut`, `manual_confiscated` are silent in `sfx.gd`) | **Model:** `item_manual` (a chunky yellow-and-black paperback, ~0.22 x 0.05 x 0.28 m, original cover art: a cartoon pigeon in a domino mask; no real book series' logo, colours, layout or tagline), shut and open (held in both hands, first person). **UI:** a page texture for the reading panel. **Audio:** `page_turn` (open, shut), a guard's "Hm, what's this?" bark when he picks it up |
+| The van's route board (vault routes, #466) | `route_board.gd`: three ivory boxes hanging across the cargo with `Label3D` text; "THIS ONE" and the vote pips are text | `prop_route_cards` (three hanging cards or a flip chart, each 1.2 x 0.8 m, with a style icon slot: a handshake, a cat burglar's mask, a circus tent) and a rubber stamp decal |
+| The prep board's pips (vault routes, #464) | `prep_board.gd`: six 18 px coloured squares with a digit or a tick | six small layer icons (staff line, day gate, clock, man-trap, vault door, cage) in grey, gold and green |
 | Tools with personality (the bank): the bucking drill, the safe's dial, the floor plug's fuse and bang | `drill_heat.gd`: the "sparks" burst repeated while the drill is in the red, a camera shake (`camera_feel.gd` `shake`), the heat meter on the HUD's timing gauge with a red zone; the jump-off is a plain ballistic throw of the drill item. `safe_ear.gd`: no picture at all (the prompt and the gauge). `charge_plug.gd`: a dark box cord with an emissive box spark and an `OmniLight3D`, the plug simply vanishes on the bang with the "dust" burst; a new small "smoke_puff" burst for the fizzle. Sounds reuse existing clips: `prop_knock` (drill jump-off), `lock_pick` (a tumbler caught), `keycard_beep` (a click lost to noise), `safe_open` (cracked), `smoke_hiss` (fizzle), `thermal_fuse` (relit, and the loop while it burns), `door_break` (the bang) | **Audio (the jokes are mostly sound):** `drill_buck` (a loop or layer over `loop_drill` rising in pitch with the heat, 0.75 → 1.0), `drill_skitter` (a 1.5 s clatter of a power tool bouncing across a hard floor and spinning down), `safe_dial_turn` (a soft ratchet loop while the dial turns), `safe_tumbler` (a crisp single click, plus a quieter "about to drop" tick as the gauge appears), `safe_click_lost` (a muffled thunk under a cartoon "tsk"), `safe_crack` (a heavy clunk and a door creak), `fuse_fizzle` (a sad descending pfft), `fuse_relight` (a match strike), `plug_bang` (a short comedic boom with rubble, heard two rooms away, not a realistic explosion). **Animation / VFX:** the drill shaking in the hands in the red and a heat glow on its bit (still missing, see VFX below); the drill skittering and spinning on the floor after it lands (today it lies where it falls); a first-person "ear to the dial" pose and a hand on the dial; a real fuse cord and spark sprite; rubble chunks and a scorched hole for the blown plug; a stagger or knock-back for anyone caught by the bang (today only what they carry flies off). **Model:** a clamp-on charge on the plug's face (`tool_thermal_charge` exists for the hand) |
 | Bank night: armoured delivery (`nights/night_delivery.gd`) | Boxes: a green courier van (3.0 × 2.1 × 1.8 m, `CourierVan`) with box wheels, a cab window, two door panels and a "COURIER" `Label3D`; a grey box cart (`CashCart`); the bonus bags are the normal cash bag | `prop_courier_van` (an armoured cash-in-transit van, rear doors open, ≤ 3.0 × 2.1 × 1.8 m so the lane stays passable) and `prop_cash_cart` (a wheeled cage trolley, 1.3 × 0.6 × 0.8 m); the bags could get a courier livery (`bag_courier`) |
 | Bank night: power cut (`nights/night_power_cut.gd`) | No art: lights dimmed in code. Sounds reuse `surprise_sting` (lights out) and `keycard_beep` (power back) | `sfx_power_down` (a breaker thunk and a dying hum, ~1.5 s) and `sfx_power_up` (fluorescents pinging back on, ~1.5 s); an emergency-exit sign prop that stays lit (`prop_exit_sign`) would give the dark a landmark |
@@ -403,8 +406,8 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Asset | Where | Size | Notes |
 |---|---|---|---|
 | `sfx_photo_shutter` | The crew photo pops up on the results screen (`crew_photo_view.gd`, `SHUTTER`) | ≤ 0.4 s | A chunky film-camera shutter click with a little flash-whine; -16 LUFS like the rest. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
-| Photo props | `crew_photo_view.gd` `_prop()`: cash bills and a stack, cuffs, rope, a phone, a lineup placard, soot puffs, a stand-in Founder's Statue (gold capsule) | small | Optional: cartoon versions in the toon kit's style. The real statue model could replace the stand-in |
-| Photo backdrops | `crew_photo_view.gd` `BACKDROPS`, `_height_chart()`: a flat gold wall (clean), a smoky wall (loud), a police height chart (busted) | 960x540 | Optional: painted backdrops (a getaway van at sunset, a smoky bank front, a precinct lineup wall) |
+| Photo props | `photo_stage.gd` `_prop()` (the crew photo and the Lineup's mugshots): cash bills and a stack, cuffs, rope, a phone, a lineup placard, soot puffs, a stand-in Founder's Statue (gold capsule) | small | Optional: cartoon versions in the toon kit's style. The real statue model could replace the stand-in |
+| Photo backdrops | `photo_stage.gd` `BACKDROPS`, `_height_chart()` (the busted one is also the Lineup ballot's wall): a flat gold wall (clean), a smoky wall (loud), a police height chart (busted) | 960x540 | Optional: painted backdrops (a getaway van at sunset, a smoky bank front, a precinct lineup wall) |
 
 ## The slow-mo replay (#426; no assets yet)
 
@@ -679,3 +682,36 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Lost property tray on a stand, with a "LOST PROPERTY" tag (#504) | `roles/sec_lost_property.gd` (cylinders and boxes) | A council-office wire tray on a chrome stand, about 0.95 m high; reads as "things handed in" from across the security lobby |
 | The stores' pegboard: tool outlines, one hook, a "SIGN TOOLS OUT" header and a "BORROWED - DEREK" luggage tag (#507) | `roles/str_cutters.gd` | Freestanding pegboard on legs, 1.2 m wide; a painted bolt-cutter outline under the hook, so an empty hook reads as "missing" |
 | Builders' dust sheet under the kit (#505) | `roles/ren_kit.gd` | A paint-spattered dust sheet, 2.2 x 1.3 m, flat on the floor |
+## Grand Bank vault routes: KEY and CODE rooms (#471-#484; code-built placeholder boxes and labels today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| VP desk drawer pedestal (x3) | `roles/vpo_digits.gd` (`vpo_drawer_1..3`) | A three-drawer pedestal beside a desk, 0.45 x 0.6 x 0.5 m; a top drawer that reads as openable; a drawer-squeak sound (short, wooden, ~3 m audible) |
+| The Founder's brass plaque | `roles/pvu_plaque.gd` (`pvu_plaque`) | 0.7 x 0.45 m engraved brass plate under a portrait; legible "THE FOUNDER" at 3 m |
+| Card catalogue cabinet | `roles/rdg_catalogue.gd` (`rdg_catalogue`) | 1.2 x 1.2 x 0.7 m oak cabinet of small index drawers, library style |
+| Cash officer's desk diary | `roles/csh_diary.gd` (`csh_diary`) | A red leather desk diary lying open on a desk, 0.35 x 0.28 m |
+## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| The canteen's lunch bell on its post | `roles/can_bell.gd` (two boxes) | A brass hand bell on a wall bracket or post, readable as "ring me" at 6 m; under 1k triangles |
+| Sheet music on the grand piano's stand | `roles/lng_anthem.gd` (two boxes) | A music stand with an open score titled for the Founder; reads apart from the piano at 4 m |
+| Sound: the lunch bell | `can_bell.gd` (no sound yet; the lever's 15 m noise is silent) | A loud brass hand bell, 1.5 s, heard across the canteen |
+| Sound: the Founder's anthem on piano | `lng_anthem.gd` (no sound yet) | An original pompous anthem, about 40 s, loopable to the lever's window |
+| The server room's reboot console | `roles/srv_reboot.gd` (two boxes) | A rack console with a big guarded red switch; reads as "reboot" at 4 m |
+| The control room's vault laser switch | `roles/ctl_lasers.gd` (a plate and a lamp) | A key switch on a labelled plate with a red/green lamp, visible from the operator's desk |
+| The roof's breaker cabinet | `roles/pln_breaker.gd` (two boxes) | A weathered breaker cabinet with a big throw handle; readable at 8 m on the roof |
+| The pump room's flood valve | `roles/pmp_valve.gd` (two boxes) | A red wheel valve on a fat pipe, "DO NOT OPEN" stencil |
+| Flood water in the gate hall | five SlipTrip puddle discs | A shallow water sheet over the gate hall floor, ripples, readable as slippery |
+| Sounds: the server relay click, the breaker thunk and emergency hum, pipes groaning and water | levers are silent today (their noise is gameplay only) | Click 0.3 s; thunk 0.5 s plus a 60 s hum loop; pipes 2 s plus running water loop |
+| The cafe's order board and the coffee tray | `roles/caf_decaf.gd` (a board on a post, a shelf; the tray a box and two cups) | A chalk order board ("CONTROL ROOM: 2 COFFEES"); a tray with two mugs readable at 5 m in a player's hand |
+| The donut box and its shelf | `roles/gbr_donuts.gd` (a pink box) | A pink bakery box, lid ajar, donuts visible; under 1k triangles |
+| Sound: the rover banging out of the freezer | `walk_in_freezer.gd` (`freezer_banged_out`, no sound yet) | A door kicked open and a shiver-grumble, 1.5 s |
+
+
+## Grand Bank vault routes: route and tool rooms (2026-12-03; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| The barrel ramp's crawl (#500): timber ramp and landings, brick sides and lid, the hatch over its mouth, two barrels, the "BARREL RAMP" board | `roles/cel_ramp.gd` builds them from boxes and cylinders | Inside sizes stay as built (1.2 m wide, 1.25 m clear over the floor, 20° ramp); a worn timber ramp with battens to crawl on, a hinged wooden hatch (open and shut states), old ale barrels; reads as a cellar delivery chute at a glance |
+| Sounds: the hatch prised open; crawling on timber | the hatch uses the vent grate's event (`vent_opened`) | Quiet (a stealth way in): under the footstep level |
