@@ -3469,6 +3469,9 @@ msgstr "Stick izquierdo mover · stick derecho mirar · A saltar · X usar · B 
 msgid "Let go of the polisher"
 msgstr ""
 
+msgid "Let the chandelier's winch go"
+msgstr ""
+
 msgid "Let the negotiator's deadline run out."
 msgstr ""
 

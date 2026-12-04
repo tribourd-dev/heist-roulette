@@ -3469,6 +3469,9 @@ msgstr "左摇杆移动 · 右摇杆视角 · A 跳跃 · X 使用 · B 丢下 �
 msgid "Let go of the polisher"
 msgstr ""
 
+msgid "Let the chandelier's winch go"
+msgstr ""
+
 msgid "Let the negotiator's deadline run out."
 msgstr ""
 

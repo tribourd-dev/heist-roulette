@@ -14,7 +14,7 @@ func _crash() -> void:
 func test_numbers() -> void:
 	var l := lever("HalCrash")
 	assert_eq(l.lever_id, "hal_crash")
-	assert_numbers(l, 0.0, 20.0, 0.0, 1, 0.0, "GuardHall")
+	assert_numbers(l, 2.0, 20.0, 0.0, 1, 0.0, "GuardHall")
 
 
 func test_crash_sends_hall_guards() -> void:
@@ -31,6 +31,20 @@ func test_crash_sends_hall_guards() -> void:
 	assert_false(lvl.errands.on_errand(person("GuardTea")), "nobody else")
 	_crash()
 	assert_eq(l.used, 1, "once a heist")
+
+
+func test_winch_drops_it() -> void:
+	var l := lever("HalCrash")
+	var ch := lvl.set_pieces.chandelier
+	assert_eq(l.get_interaction("hal_crash", id()), {"prompt": "Let the chandelier's winch go", "time": 2.0})
+	l._use("hal_crash", id())
+	assert_true(ch.fallen, "the chain runs out")
+	assert_true(l.get_interaction("hal_crash", id()).get("info_only", false), "nothing more to let go")
+	assert_true(GrandBankRooms.contains("MEZ", 1, lvl._m(lvl.to_local(l.spot()))), "the winch is on the mezzanine")
+	_crash()  # it lands
+	assert_true(l.active())
+	heist.reset_state()
+	assert_false(ch.fallen, "Play again: it hangs again")
 
 
 func test_not_in_alarm() -> void:

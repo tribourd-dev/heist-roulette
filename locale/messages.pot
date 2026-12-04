@@ -4612,6 +4612,10 @@ msgstr ""
 msgid "Let go of the polisher"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/hal_crash.gd
+msgid "Let the chandelier's winch go"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Let the negotiator's deadline run out."
 msgstr ""
