@@ -22,8 +22,15 @@ fi
 # project; chunks across the cores take a few seconds. xargs exits non-zero if any
 # chunk found a problem. Only the problems (and parse errors) are printed.
 jobs="$(cpu_count)"
-out="$(find scripts tests tools -name '*.gd' -print0 | LC_ALL=C sort -z 	| xargs -0 -P "$jobs" -n 40 "${LINT[@]}" 2>&1)"
+# One file alone first: gdlint's parser (lark) writes its grammar cache to the
+# temp dir on first use, and parallel first uses race on creating it ("Cannot
+# open file ...: File exists" on a fresh CI runner). Then all in parallel.
+out="$("${LINT[@]}" tools/lint_warmup.gd 2>&1)"
 rc=$?
+out+=$'\n'"$(find scripts tests tools -name '*.gd' -print0 | LC_ALL=C sort -z \
+	| xargs -0 -P "$jobs" -n 40 "${LINT[@]}" 2>&1)"
+rc2=$?
+(( rc2 != 0 )) && rc=$rc2
 grep -v '^Success: no problems found' <<<"$out" || true
 if [ "$rc" -ne 0 ]; then
 	echo "lint: problems found"
