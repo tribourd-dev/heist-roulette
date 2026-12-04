@@ -114,3 +114,8 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.use_time = TAKE_TIME
 	s.key_id = "vip_pass"
 	s._doze()
+
+
+## The scripted route run (--dev-vault-route-run): borrow the hat.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "pvt_hat", "PVT")
