@@ -1899,14 +1899,11 @@ func _escape() -> void:
 		if in_van_zone(p.global_position) and move_ok(p.name.to_int()):
 			escaped.append(p.name.to_int())  # a teleporter misses the van (#255)
 	escaped_ids = escaped
-	var saboteur := _saboteur()
+	# A lone informant ends like any lone escape (#519 review): its own line, or
+	# its own state, would name them to the Lineup. decide_winner() tells the
+	# sting's win (informant aboard and free) from nobody's.
 	if escaped.is_empty():
 		_end(State.FAILED, I18n.pack("The van left without anyone in it."))
-	elif saboteur != -1 and Array(escaped) == [saboteur] and not (_sting != null and _sting.in_place() and not _is_held(saboteur)):
-		_end(State.FAILED, I18n.pack("The van left without the crew."))
-	elif saboteur != -1 and Array(escaped) == [saboteur]:
-		# The informant drove off alone into the sting (#516 review): their win.
-		_end(State.ESCAPED, I18n.pack("The van left without the crew."))
 	elif not haul_ok():
 		# Out, but short (saboteur win plan): no job and under the score line.
 		_end(State.ESCAPED, I18n.pack("Got away short! No job done, and $%s of the $%s score line. That's not a score.",
@@ -1934,7 +1931,7 @@ func _end(new_state: int, text: String, no_winner := false) -> void:
 	var ok := haul_ok()
 	var sab := _saboteur()
 	# "Aboard and free": got away, and not held down in the van either (#516).
-	var aboard: bool = sab != -1 and sab in escaped_ids and not _is_held(sab)
+	var aboard: bool = sab != -1 and sab in escaped_ids and _informant_free(sab)
 	var winner := "none" if no_winner else decide_winner({"state": new_state, "saboteur": sab, "escaped_ids": escaped_ids,
 		"haul_ok": ok, "sting_in_place": _sting != null and _sting.in_place(), "informant_aboard": aboard})
 	# The Informant's ending (#517): it names a winner, so it travels with the
@@ -1960,6 +1957,15 @@ func _saboteur() -> int:
 func _is_tied(id: int) -> bool:
 	var r := get_tree().get_first_node_in_group("restraints")
 	return r != null and r.is_tied(id)
+
+
+## The informant can ride into the sting only on their own feet (#516, #519
+## review): not held by the crew, not in a guard's grip, not punched out (a
+## limp body carried aboard is the crew's catch, not the informant's ride).
+func _informant_free(id: int) -> bool:
+	if _punches != null and _punches.is_knocked_out(id):
+		return false
+	return not _is_held(id) and not is_nabbed(id)
 
 
 func _is_held(id: int) -> bool:

@@ -66,7 +66,7 @@ func _run() -> void:
 func _phone_check(lvl: Level) -> void:
 	var phone: Node3D = _heist.get_pay_phone()
 	var line := phone_line(lvl, phone, _street())
-	if " blocked " in line:
+	if " blocked " in line or " NO PATH " in line:
 		for a in lvl.approaches():
 			ApproachCheck.open_gates(lvl, a, true)
 			for i in 2:

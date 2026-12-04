@@ -624,7 +624,7 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 	if str(reveal.get("ending", "")) != "":
 		lines.append(I18n.show(reveal.ending))  # the Informant's ending (#517)
 	if saboteur == -1:
-		lines.append(I18n.t("There was no saboteur this time."))
+		lines.append(I18n.t("There was no informant this time."))
 	elif reveal.get("saboteur_left", false):
 		lines.append(I18n.t("The informant (%s) left the game.") % PlayerScript.name_for(saboteur))
 	else:

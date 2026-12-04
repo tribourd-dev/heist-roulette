@@ -230,8 +230,9 @@ func test_the_informant_alone_with_no_sting_is_nobodys_win() -> void:
 	_board([B])
 	watch_signals(heist)
 	heist._escape()
-	assert_eq(heist.state, S.FAILED)
+	assert_eq(heist.state, S.ESCAPED, "like any lone escape: the state names nobody (#519 review)")
 	assert_eq(_ended().winner, "none")
+	assert_false("without the crew" in I18n.show(heist.result_text), "no line of its own for the informant")
 
 
 func test_only_the_saboteur_can_stall_even_by_a_direct_call() -> void:
@@ -309,3 +310,25 @@ func test_the_informant_is_told_the_sting_is_in_place() -> void:
 	assert_false(inf.my_sting)
 	heist.get_sting().tick(1.0)
 	assert_true(inf.my_sting, "their corner says so")
+
+
+func test_informant_punched_out_in_the_van_the_crew_wins() -> void:
+	roles.saboteur = B
+	_sting_in_place()
+	heist.cash = heist.score_line()
+	heist._punches.knocked_out[B] = 10.0  # punched out and carried aboard (#519 review)
+	_board([HOST, A, B])
+	watch_signals(heist)
+	heist.request_interact("van")
+	assert_eq(heist.state, S.ESCAPED)
+	assert_eq(_ended().winner, "crew", "a limp body carried aboard is the crew's catch")
+
+
+func test_informant_punched_out_alone_in_the_van_is_no_win() -> void:
+	roles.saboteur = B
+	_sting_in_place()
+	heist._punches.knocked_out[B] = 10.0
+	_board([B])
+	watch_signals(heist)
+	heist._escape()
+	assert_eq(_ended().winner, "none")

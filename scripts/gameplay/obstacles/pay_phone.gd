@@ -35,7 +35,7 @@ const REWIRE_NOISE := 3.0
 ## How long a call leaves the receiver warm (its label says so).
 const WARM_TIME := 30.0
 ## A call home (the call_home Chaos objective, #513): hold E on a working phone.
-const CALL_HOME_HOLD := 3.0
+const CALL_HOME_HOLD := Informant.CALL_HOLD  # the informant's call takes as long: timing gives nobody away (#519 review)
 
 # Synced (with Obstacle's `open` and `how`)
 ## The last repair: "" (never), "spliced" or "taped". Kept while it's cut again.
