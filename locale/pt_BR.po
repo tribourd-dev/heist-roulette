@@ -4379,6 +4379,12 @@ msgstr "PAUSADO"
 msgid "PAY PHONE"
 msgstr ""
 
+msgid "PAY PHONE (spliced)"
+msgstr ""
+
+msgid "PAY PHONE (taped together)"
+msgstr ""
+
 msgid "PEST CONTROL — KEEP OUT"
 msgstr ""
 
@@ -4848,6 +4854,9 @@ msgstr ""
 
 msgid "Resume"
 msgstr "Continuar"
+
+msgid "Rewire the phone"
+msgstr ""
 
 msgid "Ride the gold up the hoist to the car bay"
 msgstr ""
@@ -5361,6 +5370,9 @@ msgid "Speaking to NPCs needs the offline voice files. Tap to type instead."
 msgstr ""
 
 msgid "Spiritually."
+msgstr ""
+
+msgid "Splice the line"
 msgstr ""
 
 msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
