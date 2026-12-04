@@ -6906,6 +6906,10 @@ msgstr ""
 msgid "Skylight"
 msgstr ""
 
+#: scripts/gameplay/informant.gd
+msgid "Slip a tracker in (only you see this)"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Slip into the cafe cellar from the street"
 msgstr ""
