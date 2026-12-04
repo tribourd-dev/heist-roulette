@@ -62,7 +62,7 @@ func test_available_by_lock_and_choice() -> void:
 	assert_false(GBRoomRoles.available_on("STR", {"stores_cutters": 0}))
 	assert_true(GBRoomRoles.available_on("LOK", {}))
 	assert_false(GBRoomRoles.available_on("WC", {}), "a minor room has no row")
-	assert_eq(GBRoomRoles.choices_for_seed(0), {"lock": "dial", "second_key": 0, "stores_cutters": 0}, "seed 0 is the original")
+	assert_eq(GBRoomRoles.choices_for_seed(0), {"lock": "dial", "second_key": 0, "stores_cutters": 0, "inspection": 0}, "seed 0 is the original")
 
 
 func test_answers_for_lists_keys_notes_levers_and_tools() -> void:

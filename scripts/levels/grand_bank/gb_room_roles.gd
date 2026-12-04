@@ -40,6 +40,13 @@ const NOTES: Array[String] = ["digit_1", "digit_2", "digit_3", "dial_manual", "l
 ## Lever ids (GBLever.lever_id), one per LURE and POWER room: the room's script name.
 const LEVERS: Array[String] = ["hal_crash", "caf_decaf", "can_bell", "trd_rush", "gbr_donuts", "lng_anthem", "cld_cold",
 	"pmp_valve", "srv_reboot", "ctl_lasers", "pln_breaker"]
+## What players call each lever (the prep board: "the breaker: 41 s").
+const LEVER_NAMES := {
+	"hal_crash": {"name": "the chandelier"}, "caf_decaf": {"name": "the decaf"}, "can_bell": {"name": "the lunch bell"},
+	"trd_rush": {"name": "the SELL! bell"}, "gbr_donuts": {"name": "the donuts"}, "lng_anthem": {"name": "the anthem"},
+	"cld_cold": {"name": "the freezer"}, "pmp_valve": {"name": "the flood"}, "srv_reboot": {"name": "the camera reboot"},
+	"ctl_lasers": {"name": "the laser switch"}, "pln_breaker": {"name": "the breaker"},
+}
 ## Tools and items found on site: the van's tools (Tools.DEFS) plus these.
 const SITE_ITEMS: Array[String] = ["pallet_jack", "spare_radio", "coffee_tray", "donut_box", "flare"]
 
@@ -199,13 +206,100 @@ const ROWS := {
 }
 
 
+## Where the crew stands once it is past each vault layer (#464): [storey,
+## room code] pairs (unmirrored plan codes). The layers nest, so standing past
+## layer N passes every layer before it too. Layer 6 is the cage itself (GBLayers.CAGE).
+const LAYER_BEYOND := {
+	1: [[0, "TLR"], [0, "CSH"], [0, "WCO"], [0, "LOK"], [1, "MGR"], [1, "BRK"]],
+	2: [[-1, "VLB"]],
+	3: [[-2, "GTH"], [-2, "BUL"]],
+	4: [[-2, "ROT"]],
+	5: [[-2, "VLT"]],
+}
+## How often the host checks where the crew stands (Hz).
+const PASS_HZ := 4.0
+
+var lvl: GrandBankLevel
+var heist: Node
+
+# Synced
+## The vault layers the crew has got past (once past, always past this heist).
+var passed := PackedInt32Array()
+
+var _acc := 0.0
+
+
 ## Build the "RoomRoles" node, then every room's scripts that exist.
-static func build(lvl: GrandBankLevel) -> GBRoomRoles:
+static func build(level: GrandBankLevel) -> GBRoomRoles:
 	var node := GBRoomRoles.new()
 	node.name = "RoomRoles"
-	lvl.add_child(node, true)
-	build_rooms(lvl, ROWS)
+	node.lvl = level
+	node.heist = level.heist
+	level.add_child(node, true)
+	build_rooms(level, ROWS)
 	return node
+
+
+func _ready() -> void:
+	preload("res://scripts/net_util.gd").add_sync(self, [".:passed"])
+
+
+## Every peer, on Play again.
+func reset() -> void:
+	passed = PackedInt32Array()
+	_acc = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	if heist == null or lvl == null or not multiplayer.is_server() or not heist.is_active():
+		return
+	_acc += delta
+	if _acc < 1.0 / PASS_HZ:
+		return
+	_acc = 0.0
+	var at: Array[Vector3] = []
+	for p in heist.get_players():
+		at.append(lvl.to_local((p as Node3D).global_position))
+	record(passed_layers(lvl.mirrored, at))
+
+
+## Host: add `layers` to the passed set (each once, in order).
+func record(layers: Array[int]) -> void:
+	var out := passed.duplicate()
+	for l in layers:
+		if not l in out:
+			out.append(l)
+	if out.size() != passed.size():
+		out.sort()
+		passed = out
+		print("[roles] the crew is past layer(s) %s" % [Array(passed)])
+
+
+## The vault layers someone standing at any of `crew` (level space) is past:
+## the deepest one they reach, and every layer before it. Pure.
+static func passed_layers(mirrored: bool, crew: Array[Vector3]) -> Array[int]:
+	var deepest := 0
+	for p in crew:
+		deepest = maxi(deepest, layer_past(mirrored, p))
+	var out: Array[int] = []
+	for l in range(1, deepest + 1):
+		out.append(l)
+	return out
+
+
+## The deepest layer a point (level space) is past, 0 for none. Pure.
+static func layer_past(mirrored: bool, p: Vector3) -> int:
+	var x := -p.x if mirrored else p.x
+	var k := Storey.of(p.y)
+	if k == -2 and GBLayers.CAGE.has_point(Vector2(x, p.z)):
+		return 6
+	var code := GrandBankRooms.room_at(k, x, p.z)
+	var best := 0
+	for layer: int in LAYER_BEYOND:
+		for e: Array in LAYER_BEYOND[layer]:
+			if e[0] == k and e[1] == code:
+				best = maxi(best, layer)
+	return best
 
 
 ## Load each row's scripts that exist and call their static build(lvl). A
@@ -230,7 +324,7 @@ static func available(lvl: GrandBankLevel, code: String) -> bool:
 static func choices_of(lvl: GrandBankLevel) -> Dictionary:
 	var lock: String = lvl.vault_door.lock if lvl.vault_door != null else GBLayers.LOCKS[lvl.choice("vault_lock", GBLayers.LOCKS.size())]
 	return {"lock": lock, "second_key": lvl.choice("second_key", CHOICES.second_key),
-		"stores_cutters": lvl.choice("stores_cutters", CHOICES.stores_cutters)}
+		"stores_cutters": lvl.choice("stores_cutters", CHOICES.stores_cutters), "inspection": lvl.choice("inspection", CHOICES.inspection)}
 
 
 ## The same, for layout seed `layout_seed`, without building it. Pure.
