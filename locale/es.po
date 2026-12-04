@@ -1221,6 +1221,9 @@ msgstr ""
 msgid "CASING"
 msgstr "RECONOCIMIENTO"
 
+msgid "CATALOGUE"
+msgstr ""
+
 msgid "CAUGHT — hold E to free"
 msgstr "ATRAPADO — mantén E para liberar"
 
@@ -1680,6 +1683,9 @@ msgstr ""
 msgid "DESERT CHEMICAL SUPPLY"
 msgstr ""
 
+msgid "DIARY"
+msgstr ""
+
 msgid "DISPATCH\n(hold E to read)"
 msgstr "DESPACHO\n(mantén E para leer)"
 
@@ -1975,6 +1981,9 @@ msgid "Eject the tape — press {interact} when the needle is in the gold"
 msgstr ""
 
 msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
+msgstr ""
+
+msgid "Empty: the sticky note is in your notebook"
 msgstr ""
 
 msgid "Enjoy your visit. Quietly."
@@ -3338,6 +3347,9 @@ msgstr ""
 msgid "Keep the job undone: without it the crew needs the whole score line in cash."
 msgstr ""
 
+msgid "Key in the override code: open the gate"
+msgstr ""
+
 msgid "Key the code into the time-lock controller"
 msgstr ""
 
@@ -3542,6 +3554,9 @@ msgstr ""
 msgid "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}."
 msgstr ""
 
+msgid "Look up the vault's maker in the card catalogue"
+msgstr ""
+
 msgid "Lookout"
 msgstr ""
 
@@ -3681,6 +3696,9 @@ msgid "Manager"
 msgstr "Encargado"
 
 msgid "Mannequin"
+msgstr ""
+
+msgid "Manual for a dial. Tonight's vault doesn't have one."
 msgstr ""
 
 msgid "Marina Yacht Club"
@@ -4326,6 +4344,9 @@ msgstr ""
 msgid "Pallet store"
 msgstr ""
 
+msgid "Paperclips. Hundreds of paperclips."
+msgstr ""
+
 msgid "Parapet"
 msgstr ""
 
@@ -4665,7 +4686,13 @@ msgstr "Alcanza el rango 10."
 msgid "Reach rank %d"
 msgstr "Alcanza el rango %d"
 
+msgid "Read the Founder's plaque"
+msgstr ""
+
 msgid "Read the Founder's plaque for a digit"
+msgstr ""
+
+msgid "Read the cash officer's desk diary"
 msgstr ""
 
 msgid "Read the clerk's ledger"
@@ -4947,6 +4974,9 @@ msgid "Scaffolding to the terrace"
 msgstr ""
 
 msgid "SculptureLasers"
+msgstr ""
+
+msgid "Search the desk drawer"
 msgstr ""
 
 msgid "Seascape"
@@ -5764,6 +5794,12 @@ msgstr ""
 msgid "The Founder's ledger"
 msgstr ""
 
+msgid "The Founder's motto: 'Never trust a lock with no numbers'"
+msgstr ""
+
+msgid "The Founder's riddle: its answer is in your notebook"
+msgstr ""
+
 msgid "The GPS tracker"
 msgstr "El localizador GPS"
 
@@ -6137,6 +6173,9 @@ msgstr ""
 msgid "The mail room, ground floor, west: the clerk's spare cage key comes in the internal post. Get it before he sorts it."
 msgstr ""
 
+msgid "The maker's manual is in your notebook"
+msgstr ""
+
 msgid "The man-trap"
 msgstr ""
 
@@ -6201,6 +6240,9 @@ msgid "The old subway kiosk across the street: down the stairs and into the bank
 msgstr ""
 
 msgid "The old tunnel"
+msgstr ""
+
+msgid "The override code is in your notebook"
 msgstr ""
 
 msgid "The owner never leaves his yacht. His safe is about to."
@@ -7181,6 +7223,9 @@ msgstr ""
 msgid "World Tour"
 msgstr "Vuelta al mundo"
 
+msgid "Wrong vault, wrong night"
+msgstr ""
+
 msgid "YARD — chained gate"
 msgstr "PATIO — reja con cadena"
 
@@ -7331,6 +7376,10 @@ msgid "Your game version doesn't match the host's"
 msgstr "Tu versión del juego no coincide con la del anfitrión"
 
 msgid "Your mate said something else. Which is it?"
+msgstr ""
+
+#, c-format
+msgid "Your notebook sets %d of 3 tumblers"
 msgstr ""
 
 msgid "Your paperwork is looking very thin."

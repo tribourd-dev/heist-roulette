@@ -672,6 +672,14 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Tops: jacket, crew neck, zip hoodie; trousers: charcoal, denim, khaki | `toon_wardrobe.gd` generates them on the torso shapes | Skinned to the toon kit torso, every torso shape, readable silhouettes at 20 m |
 | Baseball cap | `toon_wardrobe.gd` (replaces the kit's parcel cap) | On `socket_headwear`, tinted by the headwear colour |
 
+## Grand Bank vault routes: KEY and CODE rooms (#471-#484; code-built placeholder boxes and labels today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| VP desk drawer pedestal (x3) | `roles/vpo_digits.gd` (`vpo_drawer_1..3`) | A three-drawer pedestal beside a desk, 0.45 x 0.6 x 0.5 m; a top drawer that reads as openable; a drawer-squeak sound (short, wooden, ~3 m audible) |
+| The Founder's brass plaque | `roles/pvu_plaque.gd` (`pvu_plaque`) | 0.7 x 0.45 m engraved brass plate under a portrait; legible "THE FOUNDER" at 3 m |
+| Card catalogue cabinet | `roles/rdg_catalogue.gd` (`rdg_catalogue`) | 1.2 x 1.2 x 0.7 m oak cabinet of small index drawers, library style |
+| Cash officer's desk diary | `roles/csh_diary.gd` (`csh_diary`) | A red leather desk diary lying open on a desk, 0.35 x 0.28 m |
 ## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
 
 | Asset | Where | Acceptance criteria |
