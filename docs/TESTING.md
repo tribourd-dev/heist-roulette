@@ -18,7 +18,7 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 
 Voice (not in `check.sh`): `tools/voice_check.sh` runs host, player and a mid-heist spectator over ENet with `--voice-test` (a test tone instead of the microphone) and checks who hears whom, 3D playback and the latency log. It can't judge Steam Voice itself: real latency and clarity need two machines on Steam (protocol below).
 
-Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`.
+Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`. It reads `.gutconfig.json`, whose pre-run hook (`tests/timing_hook.gd`) makes navigation synchronous (`tests/nav_sync.gd`, #542): a map answers with exactly the levels in the tree a physics step after a build, never a freed one. A run with `-gconfig=` needs `-gpre_run_script=res://tests/timing_hook.gd` (as `tools/test.sh` passes).
 
 ### Unit-test shards (#437)
 

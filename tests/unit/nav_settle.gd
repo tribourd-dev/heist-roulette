@@ -7,7 +7,9 @@ extends RefCounted
 ## machine is busy, as it is with the unit-test shards. This switches the map
 ## to syncing in full on each physics frame, then waits for a few. The navmesh is
 ## the same; it only arrives sooner. The map stays synchronous for the rest of
-## the run, which only makes later tests' waits shorter.
+## the run, which only makes later tests' waits shorter. Since #542 the GUT
+## pre-run hook makes every map and region synchronous from the start
+## (tests/nav_sync.gd), so this is a few physics frames' wait.
 
 
 static func settle(node: Node3D, frames := 3) -> void:
@@ -21,10 +23,9 @@ static func settle(node: Node3D, frames := 3) -> void:
 ## A navigation map of the level's own: a new map with the world map's settings,
 ## and every region and link under `node` moved onto it. A test that asks the
 ## map where the floor is (map_get_closest_point, map_get_path) then sees only
-## this level. The shared world map can still answer closest-point queries
-## with an earlier test's freed level when it runs synchronously (after
-## test_bank.gd, test_grand_bank_corner_paths.gd got the bank's floor), though
-## its region list is only this level's. Free it with NavigationServer3D.free_rid
+## this level. (Before #542 the shared world map could answer with an earlier
+## test's freed level: its last iteration, built on a thread before the free,
+## outlived the regions. tests/nav_sync.gd now keeps it current.) Free it with NavigationServer3D.free_rid
 ## once the level is gone.
 static func own_map(node: Node3D, frames := 3) -> RID:
 	var world: RID = node.get_world_3d().navigation_map
