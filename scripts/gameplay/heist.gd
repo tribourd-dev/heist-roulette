@@ -730,11 +730,18 @@ func carry_speed(peer: int, normal: float) -> float:
 	var bullion := BullionCart.helping(level, peer)
 	if bullion != null:
 		return bullion.pace_for(bullion.pushed_by)  # the bullion cart's other side (#506)
+	var truck := HandTruck.of_peer(level, peer)
+	var speed := _carry_speed_with(peer, normal, truck)
+	if truck is BullionCart:
+		return minf(speed, truck.pace_for(peer))  # loot in hand or a hostage too: never faster than its load (#506)
+	return speed
+
+
+func _carry_speed_with(peer: int, normal: float, truck: HandTruck) -> float:
 	var bag = carried_bag(peer)
 	if bag != null and bag.has_method("carry_speed"):
-		return bag.carry_speed(normal)  # the Founder's Statue (founder_statue.gd)
+		return bag.carry_speed(normal)  # the Founder's Statue (founder_statue.gd), a gold bar
 	var dragging := _hostages != null and _hostages.dragging(peer) != ""
-	var truck := HandTruck.of_peer(level, peer)
 	if truck != null and not dragging and (bag == null or HandTruck.is_drum(bag)):
 		return truck.pace_for(peer)  # the truck rolls a drum (or nothing), not other loot or a hostage
 	return HandTruck.DRUM_SPEED if HandTruck.is_drum(bag) else normal

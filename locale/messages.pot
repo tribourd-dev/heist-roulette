@@ -6998,7 +6998,7 @@ msgid "Slippery little... I just had these trousers pressed!"
 msgstr ""
 
 #: scripts/levels/grand_bank/bullion_cart.gd
-msgid "Slower and louder than two of you, faster than one. G lets go"
+msgid "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd

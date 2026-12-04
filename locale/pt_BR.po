@@ -5256,7 +5256,7 @@ msgstr ""
 msgid "Slippery little... I just had these trousers pressed!"
 msgstr ""
 
-msgid "Slower and louder than two of you, faster than one. G lets go"
+msgid "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"
 msgstr ""
 
 msgid "Smash a display case."

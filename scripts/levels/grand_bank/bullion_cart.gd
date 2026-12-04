@@ -29,8 +29,10 @@ const JACK_SHARE := 0.5
 ## The jack's clatter while the cart moves: a noise this big, this often.
 const CLATTER_RADIUS := 6.0
 const CLATTER_EVERY := 2.0
-## Moving, for the clatter: faster than this (m/s).
+## Moving, for the clatter: faster than this (m/s), averaged over WINDOW s (a
+## client pusher's place reaches the host once a frame, not every physics tick).
 const MOVING := 0.3
+const WINDOW := 0.25
 ## The tool id of the pallet jack (GBPlsJack).
 const JACK_ID := "pallet_jack"
 ## The second pair of hands: hold E this long within JOIN_RANGE of the cart;
@@ -46,6 +48,9 @@ var helper := 0
 ## Host: the clatter's countdown, and where the cart was last tick.
 var _clatter_left := 0.0
 var _was := Vector3.INF
+var _moving := false
+var _win_t := 0.0
+var _win_d := 0.0
 
 
 func _ready() -> void:
@@ -59,6 +64,9 @@ func reset() -> void:
 	helper = 0
 	_clatter_left = 0.0
 	_was = Vector3.INF
+	_moving = false
+	_win_t = 0.0
+	_win_d = 0.0
 
 
 # --- Heavy (#506) ------------------------------------------------------------------------
@@ -141,14 +149,20 @@ func _helper_step() -> void:
 ## Host: the pallet jack clatters while the cart rolls (one noise as it starts, then every CLATTER_EVERY).
 func _clatter_step(delta: float) -> void:
 	var at := global_position
-	var moved := _was != Vector3.INF and delta > 0.0 and Vector2(at.x - _was.x, at.z - _was.z).length() / delta > MOVING
+	if _was != Vector3.INF:
+		_win_d += Vector2(at.x - _was.x, at.z - _was.z).length()
 	_was = at
-	if pushed_by == 0 or not has_jack(pushed_by) or not moved:
+	_win_t += delta
+	if _win_t >= WINDOW:
+		_moving = _win_d / _win_t > MOVING
+		_win_t = 0.0
+		_win_d = 0.0
+	if pushed_by == 0 or not has_jack(pushed_by) or not _moving:
+		_clatter_left = 0.0  # it clatters again as soon as it rolls
 		return
 	_clatter_left -= delta
 	if _clatter_left <= 0.0:
-		_clatter_left += CLATTER_EVERY
-		_clatter_left = maxf(_clatter_left, 0.0)
+		_clatter_left = CLATTER_EVERY
 		heist.make_noise(at, CLATTER_RADIUS)
 		heist.heist_event.emit("jack_clatter", {"by": pushed_by})
 
@@ -174,7 +188,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return {"prompt": "Grab the other side", "time": JOIN_TIME, "hint": "Two of you push it at full pace"}
 	if has_jack(peer):
 		return {"prompt": "Wheel the bullion cart with the pallet jack", "time": GRAB_TIME,
-			"hint": "Slower and louder than two of you, faster than one. G lets go"}
+			"hint": "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"}
 	var bag = heist.carried_bag(peer)
 	if bag != null and pushed_by == 0:
 		if bag.light:

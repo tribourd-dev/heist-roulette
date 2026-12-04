@@ -86,6 +86,11 @@ func test_solo_push() -> void:
 		"50% of the pair's pace")
 	jack.carried_by = 0
 	assert_almost_eq(heist.carry_speed(id(), 3.4), BullionCart.CRAWL, 0.001, "without it, a crawl")
+	var bag = cart.loaded()[0]
+	bag.carried_by = id()  # took a bar off the bed (or was handed a bag) while wheeling
+	assert_lte(heist.carry_speed(id(), 3.4), BullionCart.pace(cart.cargo.size(), false, false) + 0.001,
+		"loot in hand doesn't lighten the cart")
+	bag.carried_by = 0
 
 
 func test_second_pair_of_hands() -> void:
@@ -115,9 +120,9 @@ func test_clatter() -> void:
 	var cart := _loaded(BullionCart.CAPACITY)
 	_jack().carried_by = id()
 	cart.grab(id())
-	_roll(cart, 4.1)
+	_roll(cart, 4.4)
 	var clatters := noises.filter(func(n: Array) -> bool: return is_equal_approx(n[1], BullionCart.CLATTER_RADIUS))
-	assert_eq(clatters.size(), 3, "one as it starts, then every 2 s over 4.1 s: %s" % [noises])
+	assert_eq(clatters.size(), 3, "one as it starts (after a quarter second), then every 2 s over 4.4 s: %s" % [noises])
 	noises.clear()
 	for i in 180:
 		cart._physics_process(TICK)  # standing still: quiet
