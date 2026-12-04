@@ -975,6 +975,9 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+msgid "BORROWED - DEREK"
+msgstr ""
+
 msgid "BRANCH MANAGER"
 msgstr ""
 
@@ -3383,6 +3386,9 @@ msgstr ""
 msgid "LOCKER"
 msgstr "储物柜"
 
+msgid "LOST PROPERTY"
+msgstr ""
+
 msgid "Ladder"
 msgstr ""
 
@@ -4867,6 +4873,9 @@ msgid "STEALTH"
 msgstr "潜行"
 
 msgid "STORES"
+msgstr ""
+
+msgid "STORES - SIGN TOOLS OUT"
 msgstr ""
 
 msgid "STUDY — keyed lock, a wall safe inside"

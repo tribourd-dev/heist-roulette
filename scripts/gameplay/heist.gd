@@ -2223,6 +2223,9 @@ func _load_level(id: String) -> void:
 	_guards = level.guards
 	_cameras = level.cameras
 	_bags = level.bags
+	# Tools found on site (vault routes: GBSiteTool) count as tools, after the van's own.
+	_tools = _tools.filter(func(t) -> bool: return is_instance_valid(t) and not t.has_meta("site_tool"))
+	_tools.append_array(level.site_tools)
 	_items = _bags + _tools + level.prop_items  # prop_items: knocked-over props to throw (#335)
 	_vault_door = level.obstacles.get("vault")
 	_office_door = level.obstacles.get("office_door")
