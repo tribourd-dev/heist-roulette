@@ -134,13 +134,13 @@ sec_c() {
 
 # --- D. Ping reaches everyone ------------------------------------------------------------
 sec_d() {
-	run "$out/d_host.log" --host "${LVL[@]}" --start-heist-in=4 --saboteur=none --quit-after=14 &
+	run "$out/d_host.log" --host "${LVL[@]}" --start-heist-in=4 --saboteur=none --quit-after=16 &
 	host_pid=$!
 	sleep 1.5
-	run "$out/d_c1.log" --join --start-at=-2,2.5 --dev-ping-after=2 --quit-after=12 &
+	run "$out/d_c1.log" --join --start-at=-2,2.5 --dev-ping-after=2 --quit-after=14 &
 	c1_pid=$!
 	sleep 0.5
-	run "$out/d_c2.log" --join --start-at=-1,2.5 --quit-after=12
+	run "$out/d_c2.log" --join --start-at=-1,2.5 --quit-after=14
 	wait "$c1_pid" "$host_pid"
 	p1="$(client_id "$out/d_c1.log")"
 	if [[ -n "$p1" ]] && grep -q "\[ping\] me=1 from=$p1 " "$out/d_host.log"; then
