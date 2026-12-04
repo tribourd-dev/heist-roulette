@@ -339,7 +339,7 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `prop_statue_plinth` | `StatuePlinth` by the hall's south wall, with the plaque "THE FOUNDER" | 1.4 × 0.8 × 0.6 m | Marble, a brass plaque on the hall side |
 | `anim_carry_statue`, `anim_statue_stagger` | The carrier's arms (third person): hugging it; a stagger on a clang | — | Today the statue floats at the chest of the normal crew body |
 | `sfx_statue_clang` | A clang | ≤ 1.2 s | A loud, comic brass CLANG with a ring; heard 25 m. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
-| `sfx_statue_wobble` (loop) | While it wobbles (today silent) | 2 s loop | A wavering metallic hum that rises until it's steadied |
+| `sfx_statue_wobble` (loop) | While it wobbles: `loop_statue_wobble.ogg` (Loops, rising over 2 s) | 2 s loop | A wavering metallic hum that rises until it's steadied. **Generated (#444, 2026-12-04; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `sfx_statue_crash` | A crash | ≤ 2 s | Brass on marble, a long ring-out; heard 40 m. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `sfx_statue_steady` | A teammate's hand or standing still | ≤ 0.5 s | A slap of a palm on metal, the ring cut short. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `sfx_statue_secured` | Into the van | ≤ 2 s | A short triumphant stinger with a suspension creak. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
@@ -378,7 +378,7 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Asset | Where | Size | Notes |
 |---|---|---|---|
 | `big_gold_cart` | The bank vault's gold cart (`gold_cart.gd _build_visual`; today a grey deck, four box wheels, six gold bars and a push bar) | 1.2 x 0.8 x 0.8 m | A squat steel trolley piled with gold bars, a push bar at each end; wheels that read as rolling |
-| `sfx_cart_roll` | The cart rolling (today silent) | loop | Heavy casters on marble, a little rattle of bars |
+| `sfx_cart_roll` | The cart rolling: `loop_cart_roll.ogg` (Loops, louder with speed) | 4 s loop | Heavy casters on marble, a little rattle of bars. **Generated (#444, 2026-12-04; `docs/audio-credits.md`); needs a listen in a playtest.** |
 | `sfx_cart_lurch` | A lurch when the pushers steer apart (`cart_lurched`; delivered 2026-12-04, generated) | ≤ 0.8 s | A jolt, gold bars clanking against each other |
 
 ## Loose things are physical (#413-#415; code boxes and no impact sounds today)
@@ -389,10 +389,10 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | `furn_office_chair` | The two office desk chairs ("office_chair") | 0.55 x 0.95 x 0.55 m | A swivel chair without wheels (it tumbles as a box) |
 | `furn_cone` | Queue posts in the hall and traffic cones at the dock ("cone"; today an orange cylinder) | 0.36 x 0.6 x 0.36 m | One cone model; the queue posts could get a stanchion variant later |
 | `furn_parcel` | Parcels in the alley and back lane ("parcel"; today a brown box) | 0.5 x 0.35 x 0.4 m | A taped cardboard parcel with a shipping label |
-| `sfx_impact_soft` | A light loose thing landing hard (`Carryable._on_impact`, under 3 kg: tools, cones, light bags; today silent) | ≤ 0.4 s, 3–4 variants | A thud and a rattle, pitch by mass |
-| `sfx_impact_bag` | A loot bag or parcel landing hard (3–6 kg; today silent) | ≤ 0.5 s, 3–4 variants | A heavy canvas thump, coins shifting |
-| `sfx_impact_wood` | A chair or prop landing hard (today silent; the knock keeps `prop_knock`) | ≤ 0.5 s, 3–4 variants | A clattering wooden chair; a bin's metal clang as a variant |
-| `sfx_scrape` | A loose thing shoved along the floor (today silent) | loop, ≤ 1 s | A short scrape, by surface if cheap |
+| `sfx_impact_soft` | A light loose thing landing hard (`Carryable._thud`, up to 3 kg: tools, cones, light bags): `sfx_impact_soft_1..3` | ≤ 0.4 s, 3–4 variants | A thud and a rattle, pitch by mass. **Generated (#444, 2026-12-04; `docs/audio-credits.md`); needs a listen in a playtest.** |
+| `sfx_impact_bag` | A loot bag or parcel landing hard (over 3 kg): `sfx_impact_bag_1..3` | ≤ 0.5 s, 3–4 variants | A heavy canvas thump, coins shifting. **Generated (#444, 2026-12-04; `docs/audio-credits.md`); needs a listen in a playtest.** |
+| `sfx_impact_wood` | A chair or prop landing hard (the knock keeps `prop_knock`): `sfx_impact_wood_1..3` | ≤ 0.5 s, 3–4 variants | A clattering wooden chair; a bin's metal clang as a variant. **Generated (#444, 2026-12-04; `docs/audio-credits.md`); needs a listen in a playtest.** |
+| `sfx_scrape` | A loose thing shoved along the floor: `loop_scrape.ogg` (Loops, while `Carryable.sliding`) | 1 s loop | A short scrape, by surface if cheap (one surface today). **Generated (#444, 2026-12-04; `docs/audio-credits.md`); needs a listen in a playtest.** |
 
 ## Slapstick sabotage (#341; placeholder particles and sounds today)
 
@@ -435,7 +435,7 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_deposit_bank` | The deposit hall's four banks (`DepositBank`; stage 4 makes each box its own) | 0.6 × 2.0 × 2.4 m | 3 × 10 small doors |
 | `prop_key_hook`, `prop_key`, `prop_staff_badge` | Keys on hooks and desks (`KeyHook`) | 0.3 m | Each key distinct: day gate, the clerk's, the president's, the cabinet's |
 | `prop_janitor_cart` | By the janitor's vent in the loans hall (`JanitorCart`) | 0.6 × 1.0 × 1.0 m | Hides the vent grate |
-| `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Delivered 2026-12-04 (generated): `sfx_vault_wheel_clank` (`wheel_solo`), `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime` (`bank_phase`, everywhere), `sfx_cage_bar_scrape`. Still wanted: `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_timelock_open` (their events carry no place to sound from yet). Before that: placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
+| `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Delivered 2026-12-04 (generated): `sfx_vault_wheel_clank` (`wheel_solo`), `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime` (`bank_phase`, everywhere), `sfx_cage_bar_scrape`. Delivered 2026-12-04 (#444, generated, played at a `spot` in their events): `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_timelock_open`. Before that: placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
 
 ## NPC voice lines (pre-recorded talk, 2026-12-03)
 

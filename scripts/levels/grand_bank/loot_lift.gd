@@ -292,7 +292,7 @@ func _arrive() -> void:
 	print("[heist] the %s arrived at %s (ding)" % [lift_name, stop_names[target]])
 	var bell := Vector3(center.x, stops[target] + 1.0, center.z)
 	heist.make_noise(bell, BELL_RADIUS)
-	heist.heist_event.emit("lift_arrived", {"lift": lift_name, "at": target})
+	heist.heist_event.emit("lift_arrived", {"lift": lift_name, "at": target, "spot": bell})  # the bell rings there (#444)
 
 
 func _process(delta: float) -> void:

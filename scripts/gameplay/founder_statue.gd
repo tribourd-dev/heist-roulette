@@ -226,6 +226,11 @@ func reset() -> void:
 	_drop_h = 0.0
 
 
+## No duffel thud: the statue clangs, wobbles and crashes with its own brass sounds (#444).
+func impact_kind() -> String:
+	return ""
+
+
 func extra_sync() -> Array[String]:
 	return [".:secured", ".:locked", ".:dents", ".:wobbling", ".:lie_yaw"]
 

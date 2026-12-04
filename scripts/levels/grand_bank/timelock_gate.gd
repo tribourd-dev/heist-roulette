@@ -98,7 +98,7 @@ func _physics_process(_delta: float) -> void:
 		if not open:
 			how = "window"
 			print("[heist] the time lock opened (%s)" % BankClock.face(clock.bank_time()))
-			heist.heist_event.emit("timelock_opened", {})
+			heist.heist_event.emit("timelock_opened", {"spot": global_position})  # the bolts clunk there (#444)
 			_open()
 	elif not _someone_in_doorway():
 		_was_window = false
