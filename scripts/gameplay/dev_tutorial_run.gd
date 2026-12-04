@@ -104,25 +104,36 @@ func _run() -> void:
 	await _go(Vector3(0, 0.1, 5.4))
 	_heist.request_interact("van")
 	await _until("reveal_1")
-	# Part 2 -----------------------------------------------------------------------
+	# Part 2 (#518): the informant ---------------------------------------------------------
+	var winner := ["?"]
+	_heist.heist_ended.connect(func(o: Dictionary) -> void: winner[0] = o.get("winner", "?"))
 	await _until("sab_start", 15.0)
 	await _wait(1.0)
 	await _go(Vector3(0, 0.1, 5.4))
 	_heist.request_interact("van")
-	await _until("sab_camera")
-	await _wait_for(func() -> bool: return not _heist.cameras_on, 10.0)
-	var laptop: Node3D = null
-	for t in _heist.get_tools():
-		if t.tool_id == "laptop":
-			laptop = t
-	await _go(laptop.global_position + Vector3(0.8, 0.1 - laptop.global_position.y, 0))
-	_heist.request_interact("item:" + laptop.name)
-	await _go(Vector3(-8, 0.1, -18.5))
-	_heist.request_interact("panel")
-	await _until("sab_alarm")
-	await _go(Vector3(7, 0.1, -4.5))  # in front of the camera on the pole
-	await _until("sab_clock", 25.0)  # the pole camera sweeps: it can take a while to see you
-	await _until("reveal_2", 20.0)
+	await _until("sab_mission")
+	await _wait(0.5)
+	print("[dev-tutorial] informant missions=%s" % [_heist.get_informant().missions()])
+	await _go(Tutorial.PARK + Vector3(-1.5, 0, 0.8))  # among the crew on the street: face time
+	await _until("sab_phone", 8.0)
+	var phone = _heist.get_pay_phone()
+	print("[dev-tutorial] the phone: works=%s" % phone.works())
+	for side: Vector3 in [Vector3(1.0, 0, 0), Vector3(-1.0, 0, 0), Vector3(0, 0, 1.0), Vector3(0, 0, -1.0)]:
+		if phone.works():
+			break
+		await _go(Vector3(phone.global_position.x, 0.1, phone.global_position.z) + side)
+		phone.request_interact(phone.interact_id)
+	await _until("sab_call")
+	phone.request_interact(phone.interact_id)
+	await _until("sab_van")
+	print("[dev-tutorial] called=%s" % _heist.get_sting().called())
+	await _until("sab_ride", 8.0)
+	print("[dev-tutorial] florist van parked=%s" % _heist.get_sting().shown)
+	await _wait(0.5)
+	await _go(Vector3(0, 0.1, 5.4))
+	_heist.request_interact("van")
+	await _until("reveal_2", 8.0)
+	print("[dev-tutorial] part 2 ended: winner=%s" % winner[0])
 	await _wait_for(func() -> bool: return _tut.finished, 15.0)
 	print("[dev-tutorial] done: finished=%s" % _tut.finished)
 	# Straight on to Advanced training, as the end of the tutorial offers.

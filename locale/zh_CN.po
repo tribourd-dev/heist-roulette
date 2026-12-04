@@ -845,9 +845,6 @@ msgstr ""
 msgid "Ace is holding a bag. Hold {take} on Ace to take it, then secure it."
 msgstr ""
 
-msgid "Ace left the laptop by the office panel."
-msgstr "Ace 把笔记本电脑留在了办公室面板旁边。"
-
 #, c-format
 msgid "Achievement: %s"
 msgstr ""
@@ -2119,6 +2116,9 @@ msgid "Everything in this house is priceless. I checked."
 msgstr ""
 
 msgid "Everything's alarmed. Even me."
+msgstr ""
+
+msgid "Evidence in hand: now call it in. But someone cut the pay phone's line! Find the phone and repair it."
 msgstr ""
 
 msgid "Excuse me!"
@@ -3401,9 +3401,6 @@ msgstr ""
 msgid "Keep a torch handy."
 msgstr ""
 
-msgid "Keep away from the crew and the guard."
-msgstr "远离团伙和保安。"
-
 msgid "Keep holding them — the knot is being pulled tight"
 msgstr ""
 
@@ -3610,6 +3607,9 @@ msgstr ""
 msgid "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}."
 msgstr ""
 
+msgid "Look out at the street, past the getaway van."
+msgstr ""
+
 msgid "Look up the vault's maker in the card catalogue"
 msgstr ""
 
@@ -3734,6 +3734,9 @@ msgstr ""
 
 msgid "Make sure the spreader stays in the van."
 msgstr "确保扩张器留在货车上。"
+
+msgid "Make the call: hold {interact} on the phone. It reads just like anyone else's call, so nobody sees who you rang. The receiver stays warm for a while, though."
+msgstr ""
 
 msgid "Make the crew wait at the van (be the last one there)."
 msgstr "让团伙在货车旁等你（最后一个到）。"
@@ -3997,6 +4000,9 @@ msgstr ""
 msgid "No way, are you famous? I'm filming this!"
 msgstr ""
 
+msgid "No win this time: the sting needs the call made, the florist van parked and you on the van. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!"
+msgstr ""
+
 msgid "No."
 msgstr ""
 
@@ -4104,9 +4110,6 @@ msgstr ""
 
 msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
 msgstr ""
-
-msgid "Now get the alarm tripped: let the camera on the pole see you."
-msgstr "现在去触发警报：让杆子上的摄像头看到你。"
 
 msgid "OFFICE — keyed lock"
 msgstr "办公室——钥匙锁"
@@ -4430,7 +4433,7 @@ msgstr ""
 msgid "Parking deck to the count room skylight"
 msgstr ""
 
-msgid "Part 2: this time YOU are the saboteur. Your tasks are in the corner ({toggle_secret}). Start the heist at the van."
+msgid "Part 2: this time YOU are the saboteur, the INFORMANT. You win only by getting evidence, calling it in and riding the van into the sting. Start the heist at the van."
 msgstr ""
 
 msgid "Pass It On"
@@ -4908,13 +4911,10 @@ msgstr ""
 msgid "Roof skylight"
 msgstr ""
 
-msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone."
+msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone, and who goes near a pay phone."
 msgstr ""
 
 msgid "Rules are rules."
-msgstr ""
-
-msgid "Run out the clock! Here the police arriving ends it. On a real job they storm in: stall the van, tip off the cops, keep the crew short of the score."
 msgstr ""
 
 msgid "Running back in"
@@ -5367,11 +5367,11 @@ msgstr ""
 msgid "Staff lockers"
 msgstr ""
 
-msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
+msgid "Stand at the phone and hold {interact} until the call goes through."
 msgstr ""
 
-msgid "Stand in front of the camera by the roller door."
-msgstr "站到卷帘门旁的摄像头前面。"
+msgid "Stand in front of him in the STAFF ONLY bay. When he shouts, duck out the roller door and round the corner."
+msgstr ""
 
 msgid "Stand still to steady it, or get a hand"
 msgstr ""
@@ -6092,6 +6092,12 @@ msgstr ""
 msgid "The crew cleaned the place out."
 msgstr ""
 
+msgid "The crew is on the street by the van. Stand among them."
+msgstr ""
+
+msgid "The crew is waiting in the green zone behind the van. Hold {interact} on the van's open back."
+msgstr ""
+
 #, c-format
 msgid "The crew left $%s behind."
 msgstr ""
@@ -6109,9 +6115,6 @@ msgstr ""
 
 msgid "The crew secures at least $30,000."
 msgstr "团伙存放至少 $30,000。"
-
-msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
-msgstr "团伙关掉了摄像头。等他们走开后，偷偷溜过去用笔记本电脑把它重新打开。"
 
 msgid "The crew walked out."
 msgstr ""
@@ -6234,6 +6237,9 @@ msgid "The informant was held down in the van: the crew wins."
 msgstr ""
 
 msgid "The informant was left behind: the crew wins."
+msgstr ""
+
+msgid "The informant wins. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!"
 msgstr ""
 
 msgid "The inside man opens the office for you on a real job. Start the heist at the van."
@@ -6388,6 +6394,9 @@ msgstr ""
 msgid "The panel is on the office's back wall."
 msgstr "面板在办公室的后墙上。"
 
+msgid "The pay phone hangs on a wall inside the warehouse: its sign says LINE CUT. Hold {interact} on it."
+msgstr ""
+
 msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}."
 msgstr ""
 
@@ -6469,9 +6478,6 @@ msgstr "路线清单"
 msgid "The rover is on ice"
 msgstr ""
 
-msgid "The saboteur wins. On a real job you win if the crew is caught, sealed in by SWAT, or drives off without the score. Now try it with friends!"
-msgstr ""
-
 msgid "The safe room? Only I can open it, and I'm very ticklish about it."
 msgstr ""
 
@@ -6531,6 +6537,9 @@ msgid "The statue? It's by the front door. Please don't touch it."
 msgstr ""
 
 msgid "The sting is in place."
+msgstr ""
+
+msgid "The sting is set. (On a real job the florist van parks 25 s after your call and the sting is ready at 75 s.) Get in the van with the crew and leave: they'll be pulled over three blocks away."
 msgstr ""
 
 msgid "The sting is setting up: keep the van here."
@@ -7462,6 +7471,9 @@ msgstr ""
 msgid "Your colleague says otherwise. I smell a lawsuit."
 msgstr ""
 
+msgid "Your contact is coming. Watch the street: an unmarked florist van parks near the getaway van. The crew can see it too: it's their warning."
+msgstr ""
+
 msgid "Your cousin says a lot of things."
 msgstr ""
 
@@ -7479,6 +7491,9 @@ msgstr "你的分成（任务没完成：一半）"
 
 msgid "Your cut of the take"
 msgstr "你的赃款分成"
+
+msgid "Your evidence missions are in the corner ({toggle_secret}). Today there's one: FACE TIME. Stand close to the crew for a few seconds."
+msgstr ""
 
 msgid "Your face is on the security tapes"
 msgstr ""
