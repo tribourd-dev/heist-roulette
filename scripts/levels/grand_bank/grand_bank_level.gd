@@ -222,6 +222,10 @@ func banner_lines(peer: int) -> PackedStringArray:
 	var watch := get_node_or_null("ManualWatch")
 	if watch != null:
 		out.append_array(watch.banner_lines())  # a guard found Heisting for Dummies (#470)
+	# Room scripts with lines of their own (vault routes, #484: the pavilion's lookout).
+	for n in get_tree().get_nodes_in_group("gb_banner_lines") if is_inside_tree() else []:
+		if is_ancestor_of(n):
+			out.append_array(n.banner_lines(peer))
 	return out
 
 

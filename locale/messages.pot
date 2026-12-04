@@ -1482,6 +1482,10 @@ msgstr ""
 msgid "Book a box viewing at the appointment desk"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pvt_fennimore.gd
+msgid "Borrow Mr Fennimore's bowler hat (don't wake him)"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Borrow the builders' drill upstairs"
 msgstr ""
@@ -2243,10 +2247,6 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "Customer4"
-msgstr ""
-
-#: scripts/levels/grand_bank/gb_population.gd
-msgid "Customer5"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
@@ -4628,6 +4628,10 @@ msgstr ""
 msgid "LOCKER"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pav_lookout.gd
+msgid "LOOKOUT"
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/sec_lost_property.gd
 msgid "LOST PROPERTY"
 msgstr ""
@@ -4844,6 +4848,16 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "Lookout"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/pav_lookout.gd
+#, c-format
+msgid "Lookout: police in %d s!"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/pav_lookout.gd
+#, c-format
+msgid "Lookout: the armoured car is coming, the bay door opens in %d s"
 msgstr ""
 
 #: scripts/gameplay/pings.gd
@@ -5179,8 +5193,16 @@ msgstr ""
 msgid "Move the tracker here (only you see this)"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pvt_fennimore.gd
+msgid "Mr Fennimore is awake. Keep your hands to yourself."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_keyring.gd
 msgid "Mr Fennimore's bowler hat"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_population.gd
+msgid "MrFennimore"
 msgstr ""
 
 #: scripts/gameplay/award_rewards.gd

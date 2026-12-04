@@ -703,6 +703,8 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The president's diary | `roles/scy_diary.gd` (`scy_diary`, on the filing cabinet) | A navy leather appointment diary, open, 0.32 x 0.26 m |
 | The company seal | `roles/cmp_seal.gd` (`cmp_seal`, on the exec desk) | A brass embossing seal press, 0.22 m; a heavy stamp thunk |
 | The guards' key cabinet | `roles/gbr_cabinet.gd` (`gbr_cabinet`) | A wall key cabinet with labelled hooks, one marked OVERRIDE, 0.5 x 0.6 m; a key-turn click for the override key in the booth |
+| Mr Fennimore (VIP, dozing) and his bowler hat | `gb_population.gd` (`MrFennimore`, a customer body today, standing), `roles/pvt_fennimore.gd` (`pvt_hat`) | A portly gent asleep in a lounge armchair (seated idle + snore loop, a wake-up snort); a black bowler hat that reads at 10 m |
+| The pavilion's lookout spot | `roles/pav_lookout.gd` (a "LOOKOUT" label today) | A pair of opera glasses on the window sill, or a floor mark at the window |
 ## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
 
 | Asset | Where | Acceptance criteria |

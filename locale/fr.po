@@ -1129,6 +1129,9 @@ msgstr ""
 msgid "Book a box viewing at the appointment desk"
 msgstr ""
 
+msgid "Borrow Mr Fennimore's bowler hat (don't wake him)"
+msgstr ""
+
 msgid "Borrow the builders' drill upstairs"
 msgstr ""
 
@@ -1695,9 +1698,6 @@ msgid "Customer3"
 msgstr ""
 
 msgid "Customer4"
-msgstr ""
-
-msgid "Customer5"
 msgstr ""
 
 msgid "Customer6"
@@ -3480,6 +3480,9 @@ msgstr ""
 msgid "LOCKER"
 msgstr "VESTIAIRE"
 
+msgid "LOOKOUT"
+msgstr ""
+
 msgid "LOST PROPERTY"
 msgstr ""
 
@@ -3642,6 +3645,14 @@ msgid "Look up the vault's maker in the card catalogue"
 msgstr ""
 
 msgid "Lookout"
+msgstr ""
+
+#, c-format
+msgid "Lookout: police in %d s!"
+msgstr ""
+
+#, c-format
+msgid "Lookout: the armoured car is coming, the bay door opens in %d s"
 msgstr ""
 
 msgid "Loot"
@@ -3893,7 +3904,13 @@ msgstr ""
 msgid "Move the tracker here (only you see this)"
 msgstr ""
 
+msgid "Mr Fennimore is awake. Keep your hands to yourself."
+msgstr ""
+
 msgid "Mr Fennimore's bowler hat"
+msgstr ""
+
+msgid "MrFennimore"
 msgstr ""
 
 msgid "Mule ears"
