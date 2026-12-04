@@ -23,7 +23,7 @@ const HANDLED := [
 	"card_shark", "dispatcher", "loudmouth", "butterfingers", "smoke_show", "freed_hostage", "hands_full",
 	"getaway_driver", "lights_out", "crowd_pleaser", "wrong_truck",
 	"silent_pro", "line_cutter", "brawler", "crowd_control", "zapper", "trigger_happy",
-	"tape_thief", "movie_star", "deal_maker", "pickpocket",
+	"tape_thief", "movie_star", "deal_maker", "pickpocket", "call_home",
 ]
 
 ## Which tool a heist event shows someone used (for tool_master).
@@ -74,9 +74,9 @@ static func new_facts() -> Dictionary:
 		"jewels": {}, "smashed": [],
 		"tools": {}, "quiet": [], "loud": [], "tied": {}, "tied_by": {}, "negotiated": [], "bags": {}, "cash": 0,
 		"safe": [], "cloned": [], "card_door": [], "dispatch": [], "thrown": [], "smoke": [], "untied": [],
-		"silent": {}, "brute": [], "line_cut": [], "called": false, "held_up": {}, "zapped": [], "shots": [],
+		"silent": {}, "brute": [], "line_cut": [], "line_back": false, "called": false, "held_up": {}, "zapped": [], "shots": [],
 		"took": [], "drove": 0, "blackout": [], "noticed": [], "reported_on": [], "empty_truck": [],
-		"tapes": 0, "taped": [], "deals": [], "phones": [],
+		"tapes": 0, "taped": [], "deals": [], "phones": [], "called_home": [],
 	}
 
 
@@ -155,10 +155,18 @@ static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
 			elif not by in f.brute:
 				f.brute.append(by)
 		"phone_cut":
+			f.line_back = false
 			if not f.called:
 				f.line_cut.append(d.get("by", 0))
+		"phone_call":
+			if d.get("kind", "") == "home" and not d.get("by", 0) in f.called_home:
+				f.called_home.append(d.get("by", 0))
+		"phone_repaired":
+			f.line_back = true  # the line works again (#512)
 		"police_called":
 			f.called = true
+			if f.get("line_back", false):
+				f.line_cut.clear()  # cut, repaired, then a call: the cut stopped nothing
 		"held_up":
 			f.held_up[d.get("by", 0)] = int(f.held_up.get(d.get("by", 0), 0)) + 1
 		"tased":
@@ -282,6 +290,8 @@ static func evaluate(objective: String, peer: int, f: Dictionary, outcome: Dicti
 			return peer in f.deals
 		"pickpocket":
 			return peer in f.phones
+		"call_home":
+			return peer in f.get("called_home", [])
 		"tape_thief":
 			return f.tapes == peer
 		"movie_star":
