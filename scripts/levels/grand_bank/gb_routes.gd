@@ -66,6 +66,8 @@ static func layer_routes() -> Array[Dictionary]:
 		_r(2, "hoist_shaft", "physical", ["hoist_gate"], hoist),
 		_r(2, "tunnel", "physical", ["tunnel_grille"], [Vector3(-22, B2, -30), Vector3(-22, B2, -42), Vector3(-18.5, B2, -42),
 			Vector3(-13.5, B2, -46), Vector3(-7, B2, -46)]),
+		# The barrel ramp (vault routes #500): the cafe cellar's crawl down to the tunnel skips 1 and 2.
+		_r(2, "barrel_ramp", "physical", ["barrel_hatch", "tunnel_grille"], GBWaysIn.barrel_ramp()),
 		# 3: the time-lock gate (the window, the clock, the laptop, the drill, the
 		# charge and the inside release all open the gate itself).
 		_r(3, "timelock_gate", "tool", ["timelock_gate"], [Vector3(0, B2, -42), Vector3(0, B2, -38.5)]),

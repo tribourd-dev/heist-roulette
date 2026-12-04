@@ -957,6 +957,9 @@ msgstr ""
 msgid "BANANA PEEL HLDGS ▼9"
 msgstr ""
 
+msgid "BARREL RAMP"
+msgstr ""
+
 msgid "BASEMENT — a chained loading bay and the strongroom"
 msgstr ""
 
@@ -4625,6 +4628,9 @@ msgstr ""
 msgid "Preview only: %s"
 msgstr ""
 
+msgid "Prise open the barrel hatch"
+msgstr ""
+
 msgid "Privacy"
 msgstr "Datenschutz"
 
@@ -7192,7 +7198,7 @@ msgstr "Weiß"
 msgid "Who are you surrendering to? ...Oh. Oh no."
 msgstr ""
 
-msgid "Who was the saboteur? Ballots stay secret until the reveal."
+msgid "Who was the saboteur? Point them out. Ballots stay secret until the reveal."
 msgstr ""
 
 msgid "Who wrapped you up like a birthday present?"

@@ -406,8 +406,8 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Asset | Where | Size | Notes |
 |---|---|---|---|
 | `sfx_photo_shutter` | The crew photo pops up on the results screen (`crew_photo_view.gd`, `SHUTTER`) | ≤ 0.4 s | A chunky film-camera shutter click with a little flash-whine; -16 LUFS like the rest. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
-| Photo props | `crew_photo_view.gd` `_prop()`: cash bills and a stack, cuffs, rope, a phone, a lineup placard, soot puffs, a stand-in Founder's Statue (gold capsule) | small | Optional: cartoon versions in the toon kit's style. The real statue model could replace the stand-in |
-| Photo backdrops | `crew_photo_view.gd` `BACKDROPS`, `_height_chart()`: a flat gold wall (clean), a smoky wall (loud), a police height chart (busted) | 960x540 | Optional: painted backdrops (a getaway van at sunset, a smoky bank front, a precinct lineup wall) |
+| Photo props | `photo_stage.gd` `_prop()` (the crew photo and the Lineup's mugshots): cash bills and a stack, cuffs, rope, a phone, a lineup placard, soot puffs, a stand-in Founder's Statue (gold capsule) | small | Optional: cartoon versions in the toon kit's style. The real statue model could replace the stand-in |
+| Photo backdrops | `photo_stage.gd` `BACKDROPS`, `_height_chart()` (the busted one is also the Lineup ballot's wall): a flat gold wall (clean), a smoky wall (loud), a police height chart (busted) | 960x540 | Optional: painted backdrops (a getaway van at sunset, a smoky bank front, a precinct lineup wall) |
 
 ## The slow-mo replay (#426; no assets yet)
 
@@ -697,3 +697,11 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The pump room's flood valve | `roles/pmp_valve.gd` (two boxes) | A red wheel valve on a fat pipe, "DO NOT OPEN" stencil |
 | Flood water in the gate hall | five SlipTrip puddle discs | A shallow water sheet over the gate hall floor, ripples, readable as slippery |
 | Sounds: the server relay click, the breaker thunk and emergency hum, pipes groaning and water | levers are silent today (their noise is gameplay only) | Click 0.3 s; thunk 0.5 s plus a 60 s hum loop; pipes 2 s plus running water loop |
+
+
+## Grand Bank vault routes: route and tool rooms (2026-12-03; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| The barrel ramp's crawl (#500): timber ramp and landings, brick sides and lid, the hatch over its mouth, two barrels, the "BARREL RAMP" board | `roles/cel_ramp.gd` builds them from boxes and cylinders | Inside sizes stay as built (1.2 m wide, 1.25 m clear over the floor, 20° ramp); a worn timber ramp with battens to crawl on, a hinged wooden hatch (open and shut states), old ale barrels; reads as a cellar delivery chute at a glance |
+| Sounds: the hatch prised open; crawling on timber | the hatch uses the vent grate's event (`vent_opened`) | Quiet (a stealth way in): under the footstep level |

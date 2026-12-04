@@ -28,7 +28,7 @@ const FRAMED_AWARD := {"title": "Framed"}
 var active := false
 
 var _voters: Array = []  # host: peer ids that vote
-var _suspects: Array = []  # host: [{id, name}]
+var _suspects: Array = []  # host: [{id, name, outfit, mask}]
 var _saboteur := -1
 var _ballots := {}  # host: voter -> pick
 var _left := 0.0
@@ -134,7 +134,7 @@ static func decorate(reveal: Dictionary, result: Dictionary, names: Dictionary) 
 
 # --- Host ------------------------------------------------------------------------------
 
-## Host: open the lineup for `voters` over `suspects` ([{id, name}]); `done`
+## Host: open the lineup for `voters` over `suspects` ([{id, name, outfit, mask}]); `done`
 ## gets {ballots, verdict} when it ends.
 func start(voters: Array, suspects: Array, saboteur: int, done: Callable) -> void:
 	_voters = voters.duplicate()
