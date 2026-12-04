@@ -398,7 +398,7 @@ Spec: `docs/superpowers/specs/2026-11-29-progression-economy-design.md`. Progres
   - The crew split the secured cash; anyone left behind gets half. A getaway short of the score line pays a quarter.
   - **Quiet job:** crew who win a heist where the alarm never rang get +25 % of their cut.
   - A completed objective pays its bonus.
-  - The saboteur gets a fixed $6k for a win or $1.5k for a loss.
+  - The saboteur gets a fixed $6k for a win (the sting, #516) or $1.5k for a loss: anything else, the bank's win (SWAT, everyone caught) included. Open question in the Informant spec: whether the bank's win should pay the informant less.
   - Everyone gets $500 for finishing, and $0 for leaving early.
   - **A heist under 2 minutes** pays everything but your cut pro rata (the $500, the objective, the job bonus, the saboteur's pay, the finishing and win XP): a 25 s smash-and-grab or a quick bust isn't worth farming.
   - One heist pays at most $25k.

@@ -8774,10 +8774,6 @@ msgstr ""
 msgid "The van left without anyone in it."
 msgstr ""
 
-#: scripts/gameplay/heist.gd
-msgid "The van left without the crew."
-msgstr ""
-
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The van, out front: everyone aboard and it leaves. That's the job."
 msgstr ""
@@ -8872,7 +8868,7 @@ msgid "There goes my high score."
 msgstr ""
 
 #: scripts/ui/results_screen.gd
-msgid "There was no saboteur this time."
+msgid "There was no informant this time."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -9850,7 +9846,7 @@ msgid "Yes?"
 msgstr ""
 
 #: scripts/ui/role_card.gd
-msgid "You are CREW — make the score and get out. A saboteur? Maybe not."
+msgid "You are CREW — make the score and get out. An informant? Maybe not."
 msgstr ""
 
 #: scripts/ui/role_card.gd

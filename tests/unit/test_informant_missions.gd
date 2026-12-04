@@ -402,3 +402,39 @@ func test_play_again_clears_the_saboteurs_own_screen() -> void:
 	assert_eq(inf.my_missions.size(), 2)
 	heist.reset_state()
 	assert_eq(inf.my_missions.size(), 0)
+
+
+# --- A mission that can't be done any more is swapped (#519 review) ------------------------
+
+func test_an_unwitnessed_job_swaps_the_mission() -> void:
+	_give(["witness_job", "insider"])
+	var vault: Node3D = heist.level.obstacles.get("vault")
+	me.global_position = vault.global_position + Vector3(Informant.WITNESS_RANGE + 3.0, -1.2, 0)
+	heist.heist_event.emit("vault_cracked", {"by": B})
+	assert_false("witness_job" in inf.missions(), "the job's done: that mission's gone")
+	assert_eq(inf.missions().size(), 2)
+	assert_true(inf.missions()[0] in ["tag_bag", "hands_on"], "a mission that can still be done")
+	assert_eq(inf.missions()[1], "insider", "the other one stays")
+	assert_eq(inf.my_missions, inf.missions(), "the informant is told")
+
+
+func test_the_alarm_swaps_face_time() -> void:
+	_give(["face_time", "hands_on"])
+	heist.raise_alarm("test")
+	assert_false("face_time" in inf.missions())
+	assert_true(inf.missions()[0] in ["tag_bag", "insider"])
+
+
+func test_a_done_mission_is_never_swapped() -> void:
+	_give(["face_time", "hands_on"])
+	inf._complete("face_time")
+	heist.raise_alarm("test")
+	assert_eq(inf.missions(), ["face_time", "hands_on"] as Array[String])
+	assert_true(inf.is_done("face_time"))
+
+
+func test_a_new_deal_forgets_the_clients_tracker_mark() -> void:
+	var bag := _bag()
+	bag.set_meta(Informant.TAGGED_HERE, true)  # this machine put the tracker there last heist
+	inf._receive(["tag_bag", "insider"], [], false)
+	assert_false(bag.has_meta(Informant.TAGGED_HERE), "Play again: no stale tracker in that bag")

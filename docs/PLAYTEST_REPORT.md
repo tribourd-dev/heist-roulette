@@ -2,6 +2,15 @@
 
 > What has actually been observed in the running game, and by whom. Automated runs prove function, not fun. **No human playtest with real players has been recorded yet.**
 
+## The Informant (#511-#519): pending: human
+
+For humans to tick; an agent never ticks these. The loop runs by script (`--dev-informant-run`: `done: 3/3`); none of this has been played by people.
+
+- [ ] Does the informant feel like the main threat? Do crews talk about phones, the florist van and who's been where?
+- [ ] Saboteur win rate in 4-player bank games: target 35-50 %.
+- [ ] Is 4-8 minutes for the two missions right? Is the 25 s / 75 s sting window fair to both sides?
+- [ ] Do crews actually leave someone behind, and how often do they get it wrong?
+
 ## Knock-downs (#416): pending: human
 
 For humans to tick; an agent never ticks these.

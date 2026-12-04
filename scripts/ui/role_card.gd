@@ -16,7 +16,7 @@ const COLOR_LOYAL := Palette.NORMAL_GOOD
 const COLOR_CHAOS := Palette.NORMAL_CHAOS
 const COLOR_SABOTEUR := Palette.NORMAL_DANGER
 
-const CREW_TITLE := "You are CREW — make the score and get out. A saboteur? Maybe not."
+const CREW_TITLE := "You are CREW — make the score and get out. An informant? Maybe not."
 const SABOTEUR_TITLE := "You are the INFORMANT — get the evidence, call it in, ride the van."
 
 ## The card's band ends this far above the screen centre: above the crosshair,
