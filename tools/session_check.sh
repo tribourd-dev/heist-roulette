@@ -26,6 +26,11 @@
 #      host picks the job and calls the driver; the client rides in the cargo,
 #      feels the brake, arrives in the cargo at the target, and Play again puts
 #      both back on the ride (--dev-ride-run on both).
+#   H. The route board and the prep board with two clients (#580; vault-routes
+#      spec A6, A13): on the Grand Bank the clients vote card 1, the host card 2,
+#      then the host locks: every peer goes with card 2 (the host's lock wins),
+#      each client sees it within 0.5 s of the lock; once the heist runs the host
+#      takes the day-gate key and every peer's prep pips agree (--dev-route-vote).
 # Logs go to .smoke/session/. Exits 0 on pass, 1 on fail.
 # HR_SESSION_LEVEL=ID runs A-D and F on that target (e.g. grand_bank, #353); E
 # is the bank's skill-beats scenario and runs only on the bank.
@@ -317,6 +322,44 @@ sec_g() {
 	no_errors "$out/g_host.log" "$out/g_client.log" && pass "G: no script errors" || fail "G: script errors"
 }
 
+sec_h() {
+	run "$out/h_host.log" --host --level=grand_bank --seed=0 --saboteur=none --dev-route-vote=2 --start-heist-in=10 --quit-after=20 &
+	host_pid=$!
+	sleep 2
+	run "$out/h_c1.log" --join --dev-route-vote=1 --quit-after=18 &
+	c1_pid=$!
+	run "$out/h_c2.log" --join --dev-route-vote=1 --quit-after=18
+	wait "$c1_pid"
+	wait "$host_pid"
+	local lock_ms; lock_ms=$(grep -oE "\[route-vote\] 1 locked 2 at [0-9]+" "$out/h_host.log" | grep -oE "[0-9]+$" | head -n 1)
+	if [[ -z "$lock_ms" ]]; then
+		fail "H: the host never locked a card (both clients voted?)"
+	else
+		local ok=1 c ms
+		for c in c1 c2; do
+			ms=$(grep -oE "sees votes [0-9]+ chosen 2 at [0-9]+" "$out/h_$c.log" | grep -oE "[0-9]+$" | head -n 1)
+			if [[ -z "$ms" ]]; then
+				ok=0; echo "  $c never saw card 2 chosen"
+			elif (( ms - lock_ms > 500 )); then
+				ok=0; echo "  $c saw it $((ms - lock_ms)) ms after the lock"
+			else
+				echo "  $c saw card 2 chosen $((ms - lock_ms)) ms after the host's lock"
+			fi
+		done
+		(( ok )) && pass "H: the host's lock wins on every peer within 0.5 s" || fail "H: the lock didn't reach every client within 0.5 s"
+	fi
+	local hp p1 p2
+	hp=$(grep -oE "\[route-vote\] [0-9]+ pips [a-z,]+" "$out/h_host.log" | sed 's/.* pips //' | head -n 1)
+	p1=$(grep -oE "\[route-vote\] [0-9]+ pips [a-z,]+" "$out/h_c1.log" | sed 's/.* pips //' | head -n 1)
+	p2=$(grep -oE "\[route-vote\] [0-9]+ pips [a-z,]+" "$out/h_c2.log" | sed 's/.* pips //' | head -n 1)
+	if [[ -n "$hp" && "$hp" == *gold* && "$hp" == "$p1" && "$hp" == "$p2" ]]; then
+		pass "H: the prep pips agree on the host and both clients ($hp)"
+	else
+		fail "H: prep pips differ (host '$hp', clients '$p1' '$p2')"
+	fi
+	no_errors "$out/h_host.log" "$out/h_c1.log" "$out/h_c2.log" && pass "H: no script errors" || fail "H: script errors"
+}
+
 # --- Run: four lanes side by side ---------------------------------------------------------
 # Each section starts its own host and clients and waits out their timers, so the
 # sections run in lanes at once (was ~5 min one after another): each lane has its
@@ -330,9 +373,9 @@ if [[ -z "$lanes" ]]; then
 	if (( $(cpu_count) >= 8 )); then lanes=4; else lanes=1; fi
 fi
 case "$lanes" in
-	1) LANES=("a b c d d3 e f d2 d4 g") ;;
-	2) LANES=("e a b d" "c d3 f d2 d4 g") ;;
-	*) LANES=("e" "c d2 d3" "g b d" "f d4 a") ;;
+	1) LANES=("a b c d d3 e f d2 d4 g h") ;;
+	2) LANES=("e a b d h" "c d3 f d2 d4 g") ;;
+	*) LANES=("e" "c d2 d3 h" "g b d" "f d4 a") ;;
 esac
 native_path() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s
 ' "$1"; fi; }
@@ -352,7 +395,7 @@ done
 for pid in "${lane_pids[@]}"; do
 	wait "$pid" || fail "a lane exited with an error (see .smoke/session/_*.txt)"
 done
-for sec in a b c d d3 e f d2 d4 g; do  # the results in the usual order
+for sec in a b c d d3 e f d2 d4 g h; do  # the results in the usual order
 	grep -v '^DONE ' "$out/_$sec.txt" 2>/dev/null
 	grep -q '^FAIL ' "$out/_$sec.txt" 2>/dev/null && failed=1
 	grep -q "^DONE $sec\$" "$out/_$sec.txt" 2>/dev/null || fail "$sec: the section didn't run to its end"

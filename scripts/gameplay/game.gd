@@ -215,6 +215,8 @@ func _on_session_started() -> void:
 		preload("res://scripts/levels/grand_bank/dev_setpiece_run.gd").start(self, _heist, Network.dev_setpiece_run)
 	if Network.dev_ride_run:
 		DevRideRun.start(self, _heist, _players)  # the ride to the job (#400)
+	if Network.dev_route_vote >= 0:
+		DevRouteVote.start(self, _heist, Network.dev_route_vote)  # the route vote on every peer (#580)
 	if Network.dev_statue_run or (Network.dev_one_more_thing and multiplayer.is_server()):
 		DevStatueRun.start(self, _heist, _players)  # "One More Thing": the Founder's Statue
 	_apply_mouse()

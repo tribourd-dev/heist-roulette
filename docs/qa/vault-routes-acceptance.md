@@ -10,14 +10,14 @@ Checked 2026-12-04 on main (after #557, #559, #560, #562, #566, #568, #576), God
 | A3 | Two answers per layer on seeds 0-19 | **Proven** | `test_every_layer_has_two_answers_on_every_seed` |
 | A4 | Three routes, styles, 8-14 steps, Jaccard <= 0.4, prep on >= 3 storeys, layers covered, seeds 0-19 | **Proven** | `test_gb_vault_routes.gd` (`SEEDS := 20`: three styles, step counts, routes differ, prep spreads out, layers covered) |
 | A5 | `--dev-vault-route-run` prints `done: 3/3` on seeds 0, 1, 2, 7 | **Proven** | #564/#566: 3/3 on each seed with every room built (seed 7 needed the company secretary's driver fix) |
-| A6 | Route choice syncs to every peer within 0.5 s; lock / votes / tie rules | **Rules proven; sync not** | `test_route_board.gd` (decide, votes, host lock, departure lock, spectators). A two-client check is #580 |
+| A6 | Route choice syncs to every peer within 0.5 s; lock / votes / tie rules | **Proven** | `test_route_board.gd` (the rules); `tools/session_check.sh` H (#580): a host and two clients, the host's lock wins on every peer and reaches both clients in 81-85 ms. Without a lock the departure decides while clients build the target behind the loading card (#561): they see it ~2.4 s later, when nobody can look at the board |
 | A7 | One step's short text (<= 48 chars), updates within 0.5 s | **Proven after a fix** | `test_gb_route_tracker.gd` (one step, length). The rates added up to ~0.6 s on a client (check 4 Hz + sync 0.1 s + line 4 Hz + network): now the tracker checks 8 a second and the line refreshes 10 a second, worst case 0.43 s with 0.1 s of network (`test_vr_acceptance.gd`, `test_a7_route_line_within_half_a_second`) |
 | A8 | Passing a layer by another answer skips its steps | **Proven** | `test_layer_pass_skips` |
 | A9 | Step lists only at staging (board) and in the open manual | **Proven** | `test_lists_only_while_riding`; the manual's page only while read (`test_manual_item.gd`, `test_manual_book.gd`) |
 | A10 | The manual takes the hand; reading blocks interact, throw, fire; 60% speed | **Proven** | `test_takes_the_hand`; new `test_a10_reading_slows_and_locks_actions` drives the real player scene: 1.341 m reading vs 2.235 m free (60.0%), no prompt beside a tool while reading |
 | A11 | A guard who sees the loose manual takes it to the tray within 30 s on the navmesh | **Proven** | New `test_a11_guard_fetches_the_manual_within_30s`: real physics and navigation, a guard on duty, the book 5 m away on the navmesh: on the lost-property tray after 3.3-4.0 game s |
 | A12 | Every lever's numbers, nothing in the alarm, the checker investigates | **Proven** | One test per lever (`test_gb_room_{hal,can,trd,lng,srv,ctl,pln,pmp,caf,gbr_donuts,cld}.gd`) |
-| A13 | Prep board pips match on host and client | **Host proven; client not** | `test_prep_board.gd` (host). The client side is in #580 |
+| A13 | Prep board pips match on host and client | **Proven** | `test_prep_board.gd` (host); `tools/session_check.sh` H (#580): after a key is taken, the host and both clients show the same pips |
 | A14 | No new per-frame host cost above 0.1 ms, four players | **Not met** | See below; #581 |
 | A15 | All new text through `tr()`/`I18n`; `extract.py --check` passes | **Proven** | CI's i18n check on every merged PR; passes on main |
 
