@@ -2309,6 +2309,10 @@ msgstr ""
 msgid "Dealer"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/caf_decaf.gd
+msgid "Decaf it is: take the tray up to the control room"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
 msgstr ""
@@ -2456,6 +2460,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Don't tell the dispatcher I'm out here. He thinks I'm checking the tyres."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/gbr_donuts.gd
+msgid "Donut time in the guards' break room"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -4660,6 +4668,10 @@ msgstr ""
 msgid "Let go of the polisher"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/hal_crash.gd
+msgid "Let the chandelier's winch go"
+msgstr ""
+
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Let the negotiator's deadline run out."
 msgstr ""
@@ -5462,6 +5474,10 @@ msgstr ""
 msgid "ON THE FLOOR"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/caf_decaf.gd
+msgid "ORDERS: CONTROL ROOM, 2 COFFEES"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "OW! Who threw a—"
 msgstr ""
@@ -6224,6 +6240,14 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Put me down! I can walk! I think!"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/caf_decaf.gd
+msgid "Put the decaf on the monitor desk"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/gbr_donuts.gd
+msgid "Put the donuts on the table"
 msgstr ""
 
 #: scripts/gameplay/safe_ear.gd
@@ -7236,6 +7260,10 @@ msgstr ""
 msgid "Swap in a lemon: hold T on a tool on the rack (the sticker stays where it was)."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/caf_decaf.gd
+msgid "Swap the control room's order for decaf"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Swap the laptop for the drill and crack the mock vault."
 msgstr ""
@@ -7943,6 +7971,10 @@ msgstr ""
 msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/caf_decaf.gd
+msgid "The camera operator is dozing"
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/srv_reboot.gd
 msgid "The camera server is rebooting"
 msgstr ""
@@ -8009,6 +8041,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The company secretary's office, executive floor, north: the cabinet's vault key is on a hook by the door."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/caf_decaf.gd
+msgid "The control room's coffee order isn't up yet"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -8502,6 +8538,10 @@ msgstr ""
 msgid "The route manifest"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/cld_cold.gd
+msgid "The rover is on ice"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "The saboteur (%s) left the game."
@@ -8957,6 +8997,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/false_alarm_desk.gd
 msgid "Too late to call it a false alarm"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/caf_decaf.gd
+msgid "Too late: the control room's coffee went up"
 msgstr ""
 
 #: scripts/levels/grand_bank/man_trap.gd
@@ -10061,6 +10105,10 @@ msgstr ""
 msgid "boathouse loft"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gbr_donuts.gd
+msgid "box of donuts"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "branch manager"
 msgstr ""
@@ -10087,6 +10135,10 @@ msgstr ""
 
 #: scripts/gameplay/civilian.gd
 msgid "civilian"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/caf_decaf.gd
+msgid "coffee tray"
 msgstr ""
 
 #: scripts/levels/depot_level.gd

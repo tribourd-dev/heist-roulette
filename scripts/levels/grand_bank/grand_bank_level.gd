@@ -296,9 +296,11 @@ func spot_reach(p: Node3D) -> float:
 	return set_pieces.spot_reach(p) if set_pieces != null else 1.0
 
 
-## Is anyone watching the cameras? (The operator: GBPopulation.)
+## Is anyone watching the cameras? (The operator: GBPopulation; not while he
+## dozes on the decaf, vault routes #486.)
 func cameras_watched() -> bool:
-	return population == null or population.cameras_watched()
+	var decaf := get_node_or_null("CafDecaf") as GBLever
+	return (population == null or population.cameras_watched()) and not (decaf != null and decaf.active())
 
 
 ## How far stage 2's obstacles and machines are drawn (m).
