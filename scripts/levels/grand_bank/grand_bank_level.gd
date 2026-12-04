@@ -361,7 +361,7 @@ func pacing() -> Dictionary:
 const OBJECTIVES: Array[String] = ["bag_runner", "ghost", "no_one_left", "quiet_entry", "tool_master", "packer", "big_score",
 	"safecracker", "card_shark", "alarm_raiser", "heavy_lifter", "loudmouth", "butterfingers", "smoke_show", "hands_full",
 	"getaway_driver", "trigger_happy", "panel_pro", "hostage_taker", "negotiator", "silent_pro", "line_cutter",
-	"crowd_control", "zapper", "pickpocket", "tape_thief", "drawer_thief", "jailbreak", "freed_hostage", "brawler"]
+	"crowd_control", "zapper", "pickpocket", "tape_thief", "drawer_thief", "jailbreak", "freed_hostage", "brawler", "call_home"]
 
 
 func objective_ids() -> Array[String]:

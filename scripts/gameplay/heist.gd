@@ -210,6 +210,7 @@ var _safe_ear: SafeEar
 var _police: Police
 var _job: Job
 var _levers: SaboteurLevers
+var _informant: Informant  # the saboteur's evidence missions (#514)
 var _ride: Ride  # the ride to the job (#400)
 ## Host: sender -> {target, t, pos}: when and where each player started holding
 ## E, and T for a take (K15, HoldGate).
@@ -333,6 +334,11 @@ func floods_engine() -> bool:
 ## The saboteur's levers once the alarm rings (saboteur_levers.gd).
 func get_levers() -> SaboteurLevers:
 	return _levers
+
+
+## The informant's evidence missions (#514).
+func get_informant() -> Informant:
+	return _informant
 
 
 ## Can `item` be thrown (Q)? Not a Blue Ember drum (#259) nor the Founder's
@@ -1353,6 +1359,10 @@ func get_take(target: String, peer: int) -> Dictionary:
 		var drag := _hostages.get_drag(target, peer)  # T on a tied civilian or player: drag them
 		if not drag.is_empty():
 			return drag
+	if _informant != null and target.begins_with("item:"):
+		var tag := _informant.get_offer(target, peer)  # the informant's tracker (#514): only they see it
+		if not tag.is_empty():
+			return tag
 	if _slapstick != null and target.begins_with("item:"):
 		return _slapstick.get_offer(target, peer)  # the saboteur's tricks (#341): nobody else sees one
 	if not is_active() or not target.begins_with("player:"):
@@ -1392,6 +1402,8 @@ func request_take_target(target: String) -> void:
 		if p != null and at != null and _flat_dist(p.global_position, at) <= INTERACT_RANGE:
 			_hostages.start_drag(sender, target)
 		return
+	if target.begins_with("item:") and _informant != null and _informant.use(target, sender):
+		return  # the tracker (#514): re-checks the role, the hold and the range
 	if target.begins_with("item:") and _slapstick != null:
 		_slapstick.use(target, sender)  # re-checks the role, the hold and the range
 		return
@@ -1723,6 +1735,8 @@ func reset_state() -> void:
 		_shouts.reset()
 	if _slapstick:
 		_slapstick.reset()
+	if _informant:
+		_informant.reset()
 	if _bonk:
 		_bonk.reset()
 	if _weapons:
@@ -2232,6 +2246,9 @@ func _load_level(id: String) -> void:
 	_guards = level.guards
 	_cameras = level.cameras
 	_bags = level.bags
+	# Tools found on site (vault routes: GBSiteTool) count as tools, after the van's own.
+	_tools = _tools.filter(func(t) -> bool: return is_instance_valid(t) and not t.has_meta("site_tool"))
+	_tools.append_array(level.site_tools)
 	_items = _bags + _tools + level.prop_items  # prop_items: knocked-over props to throw (#335)
 	ManualItem.place(self)  # vault routes (#469): Heisting for Dummies on the rack, on a level with routes
 	_vault_door = level.obstacles.get("vault")
@@ -2396,6 +2413,10 @@ func _build_shared() -> void:
 	_levers.name = "SaboteurLevers"
 	_levers.heist = self
 	add_child(_levers)
+	_informant = Informant.new()  # the saboteur's evidence missions (#514)
+	_informant.name = "Informant"
+	_informant.heist = self
+	add_child(_informant)
 	# Bank nights: one event on the bank's map per heist, from the layout seed.
 	_nights = BankNights.new()
 	_nights.name = "BankNights"

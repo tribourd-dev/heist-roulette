@@ -34,6 +34,9 @@ const EVENTS := {
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
 	"bag_dropped": {"sound": "bag_drop", "at": "by"},  # a soft thud (#444), see drop_entry(); the blooper reel counts them
 	"bag_secured": {"sound": "bag_secure", "at": "by"},
+	# The armoured car backs into the bay (#497): its own engine and doors play in
+	# bay_delivery.gd; the event is for the HUD and the log, silent here.
+	"delivery_docked": {"sound": "", "at": ""},
 	"bag_taken": {"sound": "bag_handover", "at": "by"},
 	"bag_thrown": {"sound": "bag_throw", "at": "by"},
 	"camera_jammed": {"sound": "camera_jam", "at": "camera"},
@@ -115,6 +118,9 @@ const EVENTS := {
 	"lemon_squeak": {"sound": "cutter_squeak", "at": "by"},
 	"lemon_drill_stuck": {"sound": "", "at": ""},  # DrillHeat's own loop already screams
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
+	# A repaired line (#512): a splice twist / a rewire clunk to come (ASSET_MANIFEST); silent until then.
+	"phone_repaired": {"sound": "", "at": ""},
+	"phone_call": {"sound": "phone_dial", "at": "by"},  # a call home (#513): coin and dial, heard nearby
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},
 	# Tools with personality: placeholders from the existing clips (ASSET_MANIFEST).
@@ -188,6 +194,8 @@ const EVENTS := {
 	"lever_pulled": {"sound": "", "at": ""},
 	"lever_ended": {"sound": "", "at": ""},
 	"errand_ended": {"sound": "", "at": ""},
+	# Vault routes, KEY and CODE rooms (#475): the ATM spits out the engineer's card.
+	"atm_card": {"sound": "tool_pickup", "at": "by"},
 	"route_voted": {"sound": "", "at": ""},
 	"route_chosen": {"sound": "", "at": ""},
 	"route_step_done": {"sound": "", "at": ""},

@@ -46,6 +46,8 @@ var obstacles := {}
 var props: Array = []
 ## Each prop's carryable half (#335, prop_item.gd): heist.gd adds them to its items.
 var prop_items: Array = []
+## Tools found on site (the Grand Bank's tool rooms, GBSiteTool): heist.gd treats them as its own tools.
+var site_tools: Array = []
 ## The pay phone (#186): civilians call the police from it. Null if none.
 var pay_phone: Node3D
 var van_door: Area3D

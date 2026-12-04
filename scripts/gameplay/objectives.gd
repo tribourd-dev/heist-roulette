@@ -77,6 +77,8 @@ const POOL := {
 	"wrong_truck": {"type": Type.CHAOS, "text": "Open a truck with nothing in it.", "payout": 1500, "token": true},
 	"brawler": {"type": Type.CHAOS, "text": "Take someone down the loud way.", "payout": 1500, "token": true},
 	"trigger_happy": {"type": Type.CHAOS, "text": "Fire a warning shot.", "payout": 1500, "token": true},
+	# The Informant (#513): a reason to be seen on a pay phone (and to repair one).
+	"call_home": {"type": Type.CHAOS, "text": "Call your mum from a pay phone: you promised.", "payout": 1500, "token": true},
 }
 
 

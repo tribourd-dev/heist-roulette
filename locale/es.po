@@ -984,6 +984,9 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+msgid "BORROWED - DEREK"
+msgstr ""
+
 msgid "BRANCH MANAGER"
 msgstr ""
 
@@ -1292,6 +1295,9 @@ msgid "Call the %s"
 msgstr ""
 
 msgid "Call the news chopper from the helipad"
+msgstr ""
+
+msgid "Call your mum from a pay phone: you promised."
 msgstr ""
 
 msgid "Calm — sees a crime, goes and tells a guard"
@@ -2628,6 +2634,9 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
+msgid "Gym socks"
+msgstr ""
+
 msgid "H"
 msgstr ""
 
@@ -3446,6 +3455,9 @@ msgstr ""
 msgid "LOCKER"
 msgstr "TAQUILLA"
 
+msgid "LOST PROPERTY"
+msgstr ""
+
 msgid "Ladder"
 msgstr ""
 
@@ -3584,6 +3596,14 @@ msgstr ""
 msgid "Locker"
 msgstr "Taquilla"
 
+#, c-format
+msgid "Locker %d: empty now"
+msgstr ""
+
+#, c-format
+msgid "Locker %d: the rota said this one"
+msgstr ""
+
 msgid "Lockpicks"
 msgstr "Ganzúas"
 
@@ -3689,6 +3709,9 @@ msgid "MailClerk"
 msgstr ""
 
 msgid "Maintenance says the power's been flickering all week."
+msgstr ""
+
+msgid "Make a call"
 msgstr ""
 
 msgid "Make me."
@@ -3855,6 +3878,9 @@ msgid "Move along, nothing to see here."
 msgstr ""
 
 msgid "Move along, please."
+msgstr ""
+
+msgid "Move the tracker here (only you see this)"
 msgstr ""
 
 msgid "Mr Fennimore's bowler hat"
@@ -4119,6 +4145,9 @@ msgstr ""
 msgid "ORDERS: CONTROL ROOM, 2 COFFEES"
 msgstr ""
 
+msgid "OUT OF ORDER"
+msgstr ""
+
 msgid "OW! Who threw a—"
 msgstr ""
 
@@ -4272,6 +4301,10 @@ msgstr "Abre una puerta o reja cerrada sin hacer ruido."
 msgid "Open a truck with nothing in it."
 msgstr "Abre un camión vacío."
 
+#, c-format
+msgid "Open locker %d"
+msgstr ""
+
 msgid "Open mic"
 msgstr "Micro abierto"
 
@@ -4356,6 +4389,12 @@ msgid "PAUSED"
 msgstr "PAUSA"
 
 msgid "PAY PHONE"
+msgstr ""
+
+msgid "PAY PHONE (spliced)"
+msgstr ""
+
+msgid "PAY PHONE (taped together)"
 msgstr ""
 
 msgid "PEST CONTROL — KEEP OUT"
@@ -4734,6 +4773,9 @@ msgstr ""
 msgid "ROOF — comms gear and two padlocked hatches"
 msgstr ""
 
+msgid "ROTA"
+msgstr ""
+
 msgid "RUBBER CHICKEN CO ▲42"
 msgstr ""
 
@@ -4782,6 +4824,9 @@ msgstr ""
 msgid "Read the rota in the staff break room"
 msgstr ""
 
+msgid "Read the staff rota"
+msgstr ""
+
 msgid "Reading room"
 msgstr ""
 
@@ -4821,6 +4866,9 @@ msgstr ""
 
 msgid "Resume"
 msgstr "Continuar"
+
+msgid "Rewire the phone"
+msgstr ""
 
 msgid "Ride the gold up the hoist to the car bay"
 msgstr ""
@@ -4987,6 +5035,9 @@ msgid "STEALTH"
 msgstr "SIGILO"
 
 msgid "STORES"
+msgstr ""
+
+msgid "STORES - SIGN TOOLS OUT"
 msgstr ""
 
 msgid "STUDY — keyed lock, a wall safe inside"
@@ -5206,6 +5257,9 @@ msgstr "Calavera"
 msgid "Skylight"
 msgstr ""
 
+msgid "Slip a tracker in (only you see this)"
+msgstr ""
+
 msgid "Slip into the cafe cellar from the street"
 msgstr ""
 
@@ -5331,6 +5385,9 @@ msgid "Speaking to NPCs needs the offline voice files. Tap to type instead."
 msgstr ""
 
 msgid "Spiritually."
+msgstr ""
+
+msgid "Splice the line"
 msgstr ""
 
 msgid "Spotted! In a real heist that starts the police timer. (Training: calling it off.)"
@@ -5931,6 +5988,9 @@ msgstr ""
 msgid "The alarm went off."
 msgstr ""
 
+msgid "The armoured car is unloading: the hoist gates are open"
+msgstr ""
+
 msgid "The armoured-car bay"
 msgstr ""
 
@@ -6447,6 +6507,9 @@ msgstr ""
 
 #, c-format
 msgid "The sign now says: %s"
+msgstr ""
+
+msgid "The spare badge's locker number is in your notebook"
 msgstr ""
 
 msgid "The spur"
