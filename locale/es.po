@@ -984,6 +984,9 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+msgid "BORROWED - DEREK"
+msgstr ""
+
 msgid "BRANCH MANAGER"
 msgstr ""
 
@@ -3458,6 +3461,9 @@ msgstr ""
 msgid "LOCKER"
 msgstr "TAQUILLA"
 
+msgid "LOST PROPERTY"
+msgstr ""
+
 msgid "Ladder"
 msgstr ""
 
@@ -5038,6 +5044,9 @@ msgid "STEALTH"
 msgstr "SIGILO"
 
 msgid "STORES"
+msgstr ""
+
+msgid "STORES - SIGN TOOLS OUT"
 msgstr ""
 
 msgid "STUDY — keyed lock, a wall safe inside"

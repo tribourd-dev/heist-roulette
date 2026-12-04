@@ -677,6 +677,13 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Tops: jacket, crew neck, zip hoodie; trousers: charcoal, denim, khaki | `toon_wardrobe.gd` generates them on the torso shapes | Skinned to the toon kit torso, every torso shape, readable silhouettes at 20 m |
 | Baseball cap | `toon_wardrobe.gd` (replaces the kit's parcel cap) | On `socket_headwear`, tinted by the headwear colour |
 
+## Grand Bank vault routes: tools found on site (2026-12-04; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| Lost property tray on a stand, with a "LOST PROPERTY" tag (#504) | `roles/sec_lost_property.gd` (cylinders and boxes) | A council-office wire tray on a chrome stand, about 0.95 m high; reads as "things handed in" from across the security lobby |
+| The stores' pegboard: tool outlines, one hook, a "SIGN TOOLS OUT" header and a "BORROWED - DEREK" luggage tag (#507) | `roles/str_cutters.gd` | Freestanding pegboard on legs, 1.2 m wide; a painted bolt-cutter outline under the hook, so an empty hook reads as "missing" |
+| Builders' dust sheet under the kit (#505) | `roles/ren_kit.gd` | A paint-spattered dust sheet, 2.2 x 1.3 m, flat on the floor |
 ## Grand Bank vault routes: KEY and CODE rooms (#471-#484; code-built placeholder boxes and labels today)
 
 | Asset | Where | Acceptance criteria |
