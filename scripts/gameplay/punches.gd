@@ -235,7 +235,8 @@ func _host_step(delta: float) -> void:
 
 
 ## Pure (#411): a knock-out's seconds left after `delta`. It holds while the
-## crewmate is carried, but never once they've been out CARRIED_KO_MAX in all.
+## crewmate is carried (or being tied from the floor, Restraints), but never
+## once they've been out CARRIED_KO_MAX in all.
 static func ko_left(left: float, carried: bool, out_for: float, delta: float) -> float:
 	if carried and out_for < CARRIED_KO_MAX:
 		return left
@@ -245,10 +246,15 @@ static func ko_left(left: float, carried: bool, out_for: float, delta: float) ->
 func _count_down(table: Dictionary, ko: bool, delta: float) -> void:
 	var gone: Array = []
 	var limp = heist.get_limp_bodies() if ko and heist != null and heist.has_method("get_limp_bodies") else null
+	var restraints = get_tree().get_first_node_in_group("restraints") if ko and is_inside_tree() else null
+	if restraints != null and not restraints.has_method("being_tied"):
+		restraints = null
 	for k in table:
 		if ko:
 			var p: Node3D = heist.get_player(k)
 			var carried: bool = limp != null and p != null and limp.carried_by_anyone(p)
+			if not carried and restraints != null:
+				carried = restraints.being_tied(int(k))  # tied from the floor: they stay down for it
 			table[k] = ko_left(table[k], carried, _clock - float(_ko_since.get(k, _clock)), delta)
 		else:
 			table[k] -= delta

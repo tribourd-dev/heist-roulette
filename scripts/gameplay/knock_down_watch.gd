@@ -109,7 +109,7 @@ func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from 
 	_down[character] = true
 	var at: Vector3 = character.global_position
 	var whence := from if from != Vector3.INF else at - Vector3(push.x, 0, push.z)
-	limp.when_up(character, func(point: Vector3) -> void: _got_up(character, point, whence))
+	limp.when_up(character, func(point: Vector3) -> void: _got_up(character, point, whence, slip))
 	var peer := limp.player_id(character)
 	if peer != 0:
 		var pn = heist.get_punches() if heist.has_method("get_punches") else null
@@ -119,8 +119,9 @@ func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from 
 	if not slip:
 		heist.make_noise(at, KnockDowns.NOISE)
 		_witnesses(at, by)
-	print("[knock] %s down %.1f s" % [character.name, seconds])
-	heist.heist_event.emit("knocked_down", {"who": str(character.name), "by": by, "seconds": seconds})
+	print("[knock] %s down %.1f s%s" % [character.name, seconds, " (slipped)" if slip else ""])
+	if not slip:  # a slip has its own event and sound ("tripped"): no knock-down thud
+		heist.heist_event.emit("knocked_down", {"who": str(character.name), "by": by, "seconds": seconds})
 	return true
 
 
@@ -146,11 +147,12 @@ func reset() -> void:
 	_down.clear()
 
 
-func _got_up(c: Node3D, _point: Vector3, from: Vector3) -> void:
+func _got_up(c: Node3D, _point: Vector3, from: Vector3, slip := false) -> void:
 	_down.erase(c)
 	if not is_instance_valid(c):
 		return
-	_up_at[c] = _now()
+	if not slip:
+		_up_at[c] = _now()  # a slip buys no immunity: it'd be a shield on demand
 	if c.has_method("wake_from_knock_down"):
 		c.wake_from_knock_down(from)
 	print("[knock] %s up" % c.name)

@@ -26,7 +26,7 @@ const SPILL_OFFSET := 1.3
 const SPILL_KNOCKED_OFFSET := 1.7
 ## A fallen prop's footprint (m).
 const PROP_R := 0.55
-## One trip per player per this long (s).
+## One trip per player per this long (s), counted from getting up after a slip.
 const COOLDOWN := 3.0
 ## How long the stumble lasts (s): the stagger and the tipped view.
 const TRIP_TIME := 1.0
@@ -44,6 +44,9 @@ var heist: Node
 var tripped := {}
 
 var _last := {}  # host: peer -> heist clock of their last trip
+var _prev := {}  # host: peer -> their own position last tick
+var _run := {}  # host: peer -> their last real step (which way they run; positions arrive at network rate)
+var _flat := {}  # host: peer -> true while a slip has them on the floor
 var _clock := 0.0
 var _spill_meshes: Array[MeshInstance3D] = []
 
@@ -56,6 +59,9 @@ func _ready() -> void:
 func reset() -> void:
 	tripped = {}
 	_last.clear()
+	_prev.clear()
+	_run.clear()
+	_flat.clear()
 
 
 func is_tripped(peer: int) -> bool:
@@ -159,8 +165,12 @@ func _physics_process(delta: float) -> void:
 		var d := tripped.duplicate()
 		for k in tripped:
 			d[k] = float(d[k]) - delta
-			if d[k] <= 0.0:
+			if d[k] <= 0.0 and _flat.has(k) and _still_flat(k):
+				d[k] = 0.05  # "Slipped!" until they're up (a body can take a while to settle)
+			elif d[k] <= 0.0:
 				d.erase(k)
+				if _flat.erase(k):
+					_last[k] = _clock  # the cooldown runs from getting up, not from the fall
 		tripped = d
 	if not heist.is_active():
 		return
@@ -175,6 +185,10 @@ func _physics_process(delta: float) -> void:
 		var at = p.get("net_position")
 		var pos: Vector3 = at if at is Vector3 and at != Vector3.ZERO else p.global_position
 		var since := _clock - float(_last.get(id, -INF))
+		var step: Vector3 = pos - _prev.get(id, pos)
+		_prev[id] = pos
+		if Vector2(step.x, step.z).length() > 0.01:
+			_run[id] = step
 		for h: Dictionary in hz:
 			var hp: Vector3 = h.pos
 			if not Storey.same(pos, hp):
@@ -185,9 +199,19 @@ func _physics_process(delta: float) -> void:
 				break
 
 
-## The shove for a slip by a player facing `yaw` (radians): along their run, and up.
-static func slip_push(yaw: float) -> Vector3:
-	return Basis(Vector3.UP, yaw) * Vector3(0, 0, -1) * SLIP_PUSH + Vector3.UP * SLIP_LIFT
+## The shove for a slip: along `run` (which way they moved, any length), or
+## their facing `yaw` (radians) if they barely moved; and up.
+static func slip_push(yaw: float, run := Vector3.ZERO) -> Vector3:
+	var flat := Vector3(run.x, 0, run.z)
+	var dir := flat.normalized() if flat.length() > 0.01 else Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
+	return dir * SLIP_PUSH + Vector3.UP * SLIP_LIFT
+
+
+## Host: is `peer`'s body still on the floor?
+func _still_flat(peer: int) -> bool:
+	var limp = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
+	var p = heist.get_player(peer) if heist.has_method("get_player") else null
+	return limp != null and p != null and limp.body_for(p) != null
 
 
 func _trip(id: int, h: Dictionary, at: Vector3) -> void:
@@ -199,8 +223,11 @@ func _trip(id: int, h: Dictionary, at: Vector3) -> void:
 	if kd != null and p != null:
 		heist.drop_item_of(id, at)  # where they really are (their own position), before the fall
 		var yaw = p.get("net_yaw")
+		var run: Vector3 = _run.get(id, Vector3.ZERO)  # which way they really ran (sideways, backwards too)
 		# Flat on the floor, quietly: a ragdoll along the run (they drop what they carry).
-		flat = kd.knock_down(p, slip_push(float(yaw) if yaw != null else p.global_rotation.y), FALL_TIME, 0, Vector3.INF, -1.0, true)
+		flat = kd.knock_down(p, slip_push(float(yaw) if yaw != null else p.global_rotation.y, run), FALL_TIME, 0, Vector3.INF, -1.0, true)
+		if flat:
+			_flat[id] = true
 	t[id] = FALL_TIME if flat else TRIP_TIME
 	tripped = t
 	if not flat:
