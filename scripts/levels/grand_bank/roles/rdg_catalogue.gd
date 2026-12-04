@@ -9,7 +9,7 @@ extends RefCounted
 const STOREY_Y := -3.7
 const READ_TIME := 4.0
 ## The catalogue cabinet against the back wall, between the map drawers.
-const CATALOGUE := Vector3(0.0, STOREY_Y + 0.6, -31.55)
+const CATALOGUE := Vector3(0.0, STOREY_Y + 0.6, -31.45)  # its back clear of the south wall (#567)
 const SIZE := Vector3(1.2, 1.2, 0.7)
 
 
