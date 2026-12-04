@@ -9,8 +9,9 @@ extends RefCounted
 
 const STOREY_Y := 7.4
 const READ_TIME := 3.0
-## The plaque on the room's inner wall, at eye height, clear of the middle door.
-const PLAQUE := Vector3(-5.5, STOREY_Y + 1.5, 0.08)
+## The plaque on the room's inner wall (its face at z = WALL_T / 2), at eye height, clear of
+## the middle door (#567: it was inside the wall).
+const PLAQUE := Vector3(-5.5, STOREY_Y + 1.5, Level.WALL_T / 2.0 + 0.05)
 const SIZE := Vector3(0.7, 0.45, 0.08)
 
 
