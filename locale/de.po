@@ -509,14 +509,6 @@ msgid "%s tied up %s people."
 msgstr ""
 
 #, c-format
-msgid "%s tipped off the police %s times."
-msgstr ""
-
-#, c-format
-msgid "%s tipped off the police."
-msgstr ""
-
-#, c-format
 msgid "%s took a loot bag off %s."
 msgstr ""
 
@@ -1282,9 +1274,6 @@ msgid "CURRENT JOB"
 msgstr ""
 
 msgid "Cafe cellar"
-msgstr ""
-
-msgid "Call in a tip on the crew"
 msgstr ""
 
 msgid "Call off the alarm: \"Sorry, wrong button\""
@@ -4027,10 +4016,6 @@ msgstr ""
 msgid "No saboteur"
 msgstr ""
 
-#, c-format
-msgid "No tip right now (%d left; one every %d s)"
-msgstr ""
-
 msgid "No way, are you famous? I'm filming this!"
 msgstr ""
 
@@ -5345,13 +5330,6 @@ msgid "Someone has a hand on the override"
 msgstr ""
 
 msgid "Someone here carries a phone"
-msgstr ""
-
-msgid "Someone on the inside called the police: they're coming faster!"
-msgstr ""
-
-#, c-format
-msgid "Someone on the inside tipped off the police: they know where %s is!"
 msgstr ""
 
 msgid "Someone's in the doorway"

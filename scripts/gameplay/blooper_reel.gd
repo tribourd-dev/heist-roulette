@@ -93,7 +93,6 @@ const COUNTS := {
 	"bag_rigged": [["rigs", "by"]],
 	"bag_burst": [["bursts", "by"], ["rigs_popped", "rigged_by"]],
 	"van_stalled": [["stalls", "by"]],
-	"tip_off": [["tips", "by"]],
 	# The Grand Bank's set pieces (stage 4, #354).
 	"door_jammed": [["door_jams", "by"]],
 	"door_flung": [["flings", "by"], ["flung", "id"]],
@@ -120,7 +119,7 @@ const COUNTS := {
 	"laundry_hid": [["laundry", "by"]],
 }
 ## Counters only the saboteur can earn: no award may read them.
-const SABOTEUR_ONLY: Array[String] = ["stalls", "tips", "swaps", "rigs", "rigs_popped"]
+const SABOTEUR_ONLY: Array[String] = ["stalls", "swaps", "rigs", "rigs_popped"]
 ## Counters that mean a player did something (for Bystander and Ghost).
 const ACTIVE: Array[String] = ["thrown", "grabbed", "secured", "took", "rescues", "takedowns", "tased", "shots",
 	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks",
@@ -423,7 +422,6 @@ static func candidates(f: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 
 	# The saboteur's tricks (the reel travels with the reveal).
 	_counted(out, f, names, "stalls", 9.0, I18n.pack("%s stalled the van."), I18n.pack("%s stalled the van %s times."))
-	_counted(out, f, names, "tips", 9.0, I18n.pack("%s tipped off the police."), I18n.pack("%s tipped off the police %s times."))
 
 	# The ending.
 	if not escaped.is_empty():

@@ -188,19 +188,20 @@ func test_play_again_forgets_the_repair() -> void:
 	assert_eq(phone.how, "")
 
 
-func test_a_dead_line_carries_no_tip() -> void:
-	var levers: SaboteurLevers = heist.get_levers()
+func test_a_dead_line_carries_no_call() -> void:
 	var roles := FakeRoles.new()
 	roles.sab = _id()
 	add_child_autofree(roles)
+	var inf: Informant = heist.get_informant()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	inf.deal(_id(), rng)
+	for m in inf.missions():
+		inf._complete(m)
 	_cut()
-	heist.raise_alarm("test")
-	assert_true(levers.is_saboteur(_id()))
-	heist.time_left = 60.0
-	var tips := levers.tips_used
-	assert_eq(phone.get_interaction("phone", _id()).prompt, "Splice the line", "the saboteur can repair too")
+	assert_eq(phone.get_interaction("phone", _id()).prompt, "Splice the line", "the informant can repair too")
 	phone.request_interact("phone")
-	assert_true(phone.works(), "the saboteur's hold repaired it")
-	assert_eq(levers.tips_used, tips, "no tip through a dead line (#512 review)")
-	assert_almost_eq(heist.time_left, 60.0, 0.5, "the police aren't any closer")
+	assert_true(phone.works(), "the informant's hold repaired it")
+	assert_false(inf.called(), "no call through a dead line (#512 review)")
+	assert_eq(phone.get_interaction("phone", _id()).prompt, "Make a call", "then the call")
 

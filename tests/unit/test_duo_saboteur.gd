@@ -74,7 +74,7 @@ func test_one_cuff_doesnt_end_a_duo_at_once() -> void:
 	heist.cuff(B)
 	await wait_seconds(HeistScript.CREW_CAUGHT_GRACE + 0.5)
 	assert_eq(ended.size(), 1, "left in cuffs: the heist is lost")
-	assert_eq(ended[0].winner, "saboteur")
+	assert_eq(ended[0].winner, "none", "the bank wins, not the saboteur (#516)")
 
 
 func test_a_crew_that_walked_out_isnt_a_saboteur_win() -> void:

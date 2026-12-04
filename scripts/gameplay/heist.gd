@@ -670,20 +670,32 @@ func get_catchable_players() -> Array[Node3D]:
 	return out
 
 
-## Who won, given how the heist ended. Pure.
-## s = {state, saboteur (peer id or -1), escaped_ids, haul_ok (default true)}.
-## The crew wins only if a non-saboteur got away AND the haul counts (the job,
-## or the score line): waiting at the van and leaving empty-handed is the
-## saboteur's win.
+## Who won, given how the heist ended. Pure. The Informant's table (#516,
+## docs/superpowers/specs/2026-12-03-informant-design.md "Win and lose"):
+## s = {state, saboteur (peer id or -1), escaped_ids, haul_ok (default true),
+##      sting_in_place (default false), informant_aboard (default: the saboteur
+##      is in escaped_ids)}.
+## - no saboteur: "none" (the plain result);
+## - the van left, the sting is in place and the informant is aboard and free:
+##   "saboteur", haul or no haul;
+## - the van left with a non-saboteur aboard and the haul counts: "crew" (the
+##   informant left behind beats the sting);
+## - anything else (short, busted, SWAT, everyone tied): "none". A crew that
+##   fails on its own no longer hands the saboteur the win.
 static func decide_winner(s: Dictionary) -> String:
 	var saboteur: int = s.saboteur
 	if saboteur == -1:
 		return "none"
-	if s.state == State.ESCAPED and s.get("haul_ok", true):
+	if s.state != State.ESCAPED:
+		return "none"
+	var aboard: bool = s.get("informant_aboard", saboteur in s.escaped_ids)
+	if s.get("sting_in_place", false) and aboard:
+		return "saboteur"
+	if s.get("haul_ok", true):
 		for id in s.escaped_ids:
 			if id != saboteur:
 				return "crew"
-	return "saboteur"
+	return "none"
 
 
 ## The loot bag `peer` is carrying, or null. Loot only: securing, carry speed
@@ -1890,8 +1902,11 @@ func _escape() -> void:
 	var saboteur := _saboteur()
 	if escaped.is_empty():
 		_end(State.FAILED, I18n.pack("The van left without anyone in it."))
-	elif saboteur != -1 and Array(escaped) == [saboteur]:
+	elif saboteur != -1 and Array(escaped) == [saboteur] and not (_sting != null and _sting.in_place() and not _is_held(saboteur)):
 		_end(State.FAILED, I18n.pack("The van left without the crew."))
+	elif saboteur != -1 and Array(escaped) == [saboteur]:
+		# The informant drove off alone into the sting (#516 review): their win.
+		_end(State.ESCAPED, I18n.pack("The van left without the crew."))
 	elif not haul_ok():
 		# Out, but short (saboteur win plan): no job and under the score line.
 		_end(State.ESCAPED, I18n.pack("Got away short! No job done, and $%s of the $%s score line. That's not a score.",
@@ -1917,7 +1932,11 @@ func _end(new_state: int, text: String, no_winner := false) -> void:
 		if is_instance_valid(b) and b.has_method("result_line") and b.result_line() != "":
 			result_text += "\n" + b.result_line()  # the Founder's Statue
 	var ok := haul_ok()
-	var winner := "none" if no_winner else decide_winner({"state": new_state, "saboteur": _saboteur(), "escaped_ids": escaped_ids, "haul_ok": ok})
+	var sab := _saboteur()
+	# "Aboard and free": got away, and not held down in the van either (#516).
+	var aboard: bool = sab != -1 and sab in escaped_ids and not _is_held(sab)
+	var winner := "none" if no_winner else decide_winner({"state": new_state, "saboteur": sab, "escaped_ids": escaped_ids,
+		"haul_ok": ok, "sting_in_place": _sting != null and _sting.in_place(), "informant_aboard": aboard})
 	print("[heist] END (%s, winner %s, haul %s): %s" % [State.keys()[new_state], winner, "ok" if ok else "short", I18n.show(text)])  # unpacked (a packed line printed raw)
 	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner, "haul_ok": ok})
 

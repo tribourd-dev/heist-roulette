@@ -279,14 +279,13 @@ func test_awards_ignore_what_only_the_saboteur_can_do() -> void:
 		# Whoever the saboteur is, their tricks change nobody's award.
 		var events := with_tricks.duplicate()
 		events.append([140, "van_stalled", {"by": id}])
-		events.append([150, "tip_off", {"by": id, "on": MO}])
-		events.append([151, "tip_off", {"by": id, "on": 0}])
+		events.append([150, "lemon_swapped", {"by": id}])
 		assert_eq(BlooperReel.awards(_facts(events), _ctx()), BlooperReel.awards(_facts(plain), _ctx()), "saboteur %d" % id)
 
 
 func test_no_award_reads_a_saboteur_only_counter() -> void:
 	# A player whose only deeds are the saboteur's is an idle player to the awards.
-	var f := _facts([[10, "van_stalled", {"by": ACE}], [20, "tip_off", {"by": ACE, "on": 0}]])
+	var f := _facts([[10, "van_stalled", {"by": ACE}], [20, "lemon_swapped", {"by": ACE}]])
 	assert_eq(BlooperReel.activity(f, ACE), 0)
 	for a: Dictionary in BlooperReel.AWARDS:
 		if a.id != "ghost":
