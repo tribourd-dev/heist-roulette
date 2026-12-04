@@ -25,8 +25,8 @@ const AT_GATE := 1.6
 const STEP_HZ := 5.0
 ## The clerk who keeps the register (GBPopulation's vault clerk).
 const CLERK := "VaultClerk"  # i18n-ignore (a node name)
-## The appointment book on its lectern (unmirrored; the room's spot, SDR).
-const DESK_AT := Vector3(20, 0.55, -6)
+## The appointment book on its lectern by the counters (unmirrored; off GuardFront's beat).
+const DESK_AT := Vector3(23, 0.55, -10.8)
 const DESK_SIZE := Vector3(0.5, 1.1, 0.5)
 ## Where the clerk stands to open the day gate (unmirrored, the public side of
 ## GBLayers.DAY_GATE at (4, B1, -40)).
