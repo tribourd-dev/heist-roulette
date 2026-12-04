@@ -28,6 +28,11 @@ msgstr ""
 msgid "%d s"
 msgstr ""
 
+#: scripts/gameplay/route_board.gd
+#, c-format
+msgid "%d steps"
+msgstr ""
+
 #: scripts/levels/job_listings.gd
 #, c-format
 msgid "%d storeys"
@@ -4654,6 +4659,11 @@ msgstr ""
 msgid "Loans hall"
 msgstr ""
 
+#: scripts/gameplay/route_board.gd
+#, c-format
+msgid "Lock in %s"
+msgstr ""
+
 #: scripts/gameplay/obstacles/push_bar_door.gd
 msgid "Locked: it opens from the other side"
 msgstr ""
@@ -4931,6 +4941,10 @@ msgstr ""
 msgid "Member's guest"
 msgstr ""
 
+#: scripts/gameplay/route_board.gd
+msgid "Memorised it? Good."
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "Mezzanine"
 msgstr ""
@@ -5129,6 +5143,11 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Next, please!"
+msgstr ""
+
+#: scripts/ui/route_line.gd
+#, c-format
+msgid "Next: %s"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -7043,6 +7062,10 @@ msgstr ""
 msgid "Storm the yacht"
 msgstr ""
 
+#: scripts/gameplay/progression.gd
+msgid "Stuck to the plan"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "SuiteLasers"
 msgstr ""
@@ -7177,6 +7200,10 @@ msgstr ""
 
 #: scripts/ui/prep_board.gd
 msgid "THE VAULT, LAYER BY LAYER"
+msgstr ""
+
+#: scripts/gameplay/route_board.gd
+msgid "THIS ONE"
 msgstr ""
 
 #: scripts/gameplay/challenges.gd
@@ -9164,6 +9191,11 @@ msgstr ""
 msgid "Voice needs Steam: this is a LAN game, so voice is off."
 msgstr ""
 
+#: scripts/gameplay/route_board.gd
+#, c-format
+msgid "Vote for %s"
+msgstr ""
+
 #: scripts/levels/grand_bank/walk_in_freezer.gd
 msgid "WALK-IN FREEZER"
 msgstr ""
@@ -9548,6 +9580,11 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "You two need to get your story straight."
+msgstr ""
+
+#: scripts/gameplay/route_board.gd
+#, c-format
+msgid "You voted for %s"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -10014,6 +10051,10 @@ msgstr ""
 msgid "loot ($%s)"
 msgstr ""
 
+#: scripts/gameplay/route_board.gd
+msgid "loud and goofy"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "mail clerk"
 msgstr ""
@@ -10173,6 +10214,10 @@ msgstr ""
 msgid "slip gate"
 msgstr ""
 
+#: scripts/gameplay/route_board.gd
+msgid "social"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 #: scripts/levels/museum_level.gd
 msgid "staff door"
@@ -10189,6 +10234,10 @@ msgstr ""
 #: scripts/gameplay/founder_statue.gd
 #, c-format
 msgid "statue ($%s)"
+msgstr ""
+
+#: scripts/gameplay/route_board.gd
+msgid "stealth and tools"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd

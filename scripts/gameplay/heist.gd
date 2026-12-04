@@ -2317,6 +2317,7 @@ func _build_shared() -> void:
 	_planning.name = "Planning"
 	_planning.heist = self
 	add_child(_planning)
+	RouteBoard.attach(self)  # vault routes (#466): the van's three routes into the vault (Grand Bank)
 	# Drill jams and lockpick pins (#228).
 	_skill = SkillChecks.new()
 	_skill.name = "SkillChecks"
