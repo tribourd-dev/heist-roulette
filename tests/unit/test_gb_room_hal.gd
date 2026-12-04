@@ -62,27 +62,29 @@ func test_banner() -> void:
 	assert_eq(lvl.banner_lines(id()).size(), 0, "gone when it's over")
 
 
-class TestMirrored:
-	extends "res://tests/unit/gb_room_case.gd"
-	## Every lever room on a mirrored seed: its lever stands where its
-	## constant says, mirrored (lvl._m).
+## Every lever room's lever on a mirrored seed: where its constant says, mirrored.
+const MIRROR_SPOTS := {
+	"HalCrash": preload("res://scripts/levels/grand_bank/roles/hal_crash.gd").AT,
+	"CanBell": preload("res://scripts/levels/grand_bank/roles/can_bell.gd").AT,
+	"TrdRush": preload("res://scripts/levels/grand_bank/roles/trd_rush.gd").AT,
+	"LngAnthem": preload("res://scripts/levels/grand_bank/roles/lng_anthem.gd").PIANO,
+}
 
-	const SPOTS := {
-		"HalCrash": preload("res://scripts/levels/grand_bank/roles/hal_crash.gd").AT,
-		"CanBell": preload("res://scripts/levels/grand_bank/roles/can_bell.gd").AT,
-		"TrdRush": preload("res://scripts/levels/grand_bank/roles/trd_rush.gd").AT,
-		"LngAnthem": preload("res://scripts/levels/grand_bank/roles/lng_anthem.gd").PIANO,
-	}
 
-	func before_all() -> void:
-		layout_seed = 1
-		super.before_all()
-
-	func test_mirrored_placement() -> void:
-		assert_true(lvl.mirrored)
-		for n: String in SPOTS:
-			var l := lever(n)
-			assert_not_null(l, n)
-			var want: Vector3 = SPOTS[n]
-			assert_almost_eq(l.global_position.x, -want.x, 0.01, "%s mirrored" % n)
-			assert_almost_eq(l.global_position.z, want.z, 0.01, n)
+func test_mirrored_placement() -> void:
+	var h: Node = HeistScript.new()
+	h.layout_seed = 1
+	add_child_autofree(h)
+	h.players_root = Node3D.new()
+	add_child_autofree(h.players_root)
+	h._swap_level("grand_bank")
+	var m: GrandBankLevel = h.level
+	assert_true(m.mirrored)
+	for n: String in MIRROR_SPOTS:
+		var l := m.get_node_or_null(n) as GBLever
+		assert_not_null(l, n)
+		if l == null:
+			continue
+		var want: Vector3 = MIRROR_SPOTS[n]
+		assert_almost_eq(l.global_position.x, -want.x, 0.01, "%s mirrored" % n)
+		assert_almost_eq(l.global_position.z, want.z, 0.01, n)
