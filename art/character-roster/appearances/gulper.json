@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "gulper",
+  "name": "The Gulper",
+  "options": {
+    "torso": "round_bean",
+    "head": "round",
+    "brows": "none",
+    "nose": "none",
+    "mouth_shape": "oval",
+    "teeth": "one",
+    "mitts": "round",
+    "shoes": "long_shoe",
+    "belt_strap": "plain",
+    "belt_buckle": "round",
+    "headwear": "watch_cap",
+    "hair": "tuft",
+    "accessories": [],
+    "mask": ""
+  },
+  "sliders": {
+    "head_size": 1.12,
+    "head_width": 1.0,
+    "head_height": 1.0,
+    "eye_size": 0.022,
+    "eye_spacing": 0.62,
+    "eye_height": 0.24,
+    "eye_asymmetry": 0.0,
+    "eye_bulge": 0.5,
+    "lid_droop": 0.0,
+    "pupil_size": 1.0,
+    "eye_align_x": 0.0,
+    "eye_align_y": 0.0,
+    "brow_thickness": 0.4,
+    "brow_tilt": 0.0,
+    "brow_height": 0.3,
+    "nose_size": 1.0,
+    "mouth_width": 1.6,
+    "mouth_curve": -0.8,
+    "mouth_height": -0.27,
+    "headwear_tilt": 0.2
+  },
+  "colors": {
+    "body": "#324d5a",
+    "skin": "#d69775",
+    "hair": "#241f1e",
+    "gloves": "#424252",
+    "shoes": "#292236",
+    "headwear": "#944c39",
+    "iris": "#141414",
+    "nose": ""
+  }
+}

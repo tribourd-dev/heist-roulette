@@ -31,6 +31,8 @@ Motion preview: `docs/screenshots/toon-kit-motion-test.mp4`. The same kit in God
 
 `art/` holds a `.gdignore`, so Godot does not try to import the `.blend`.
 
+Character art made outside the kit build is also in `art/` (a plain-git folder, about 21 MB with the `.blend` files; `.blend1` backups are not kept): `art/blinker/` (the first Blinker pass, `tools/build_blinker.py`), `art/character-roster/` (`tools/build_character_roster.py`, `character_parts.py`, `character_fit.py`, `character_roster_clips.py`) and `art/heist-roster/` (`tools/build_heist_roster.py`, `goofy_masks.py`). Each folder has its own README. None of it is loaded by the game yet: Godot ignores `art/`, and nothing here has been reviewed by a person.
+
 ## Matching the game
 
 Measured against `ToonBody.pose_targets("idle")`, in Blender and again in Godot:

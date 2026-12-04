@@ -1,0 +1,16 @@
+{
+  "presets": {
+    "blinker": [],
+    "foreman": [],
+    "gulper": [],
+    "mix": []
+  },
+  "all_variant_motion": {
+    "blinker": [],
+    "foreman": [],
+    "gulper": [],
+    "mix": []
+  },
+  "cross_slot_pairs_checked": 27,
+  "part_conflicts": []
+}

@@ -1,0 +1,346 @@
+{
+  "method": "Evaluated Blender mesh triangle overlaps; intentional body attachment joins excluded",
+  "head_profiles": [
+    "egg",
+    "round",
+    "wide"
+  ],
+  "combinations": 34,
+  "preset_collisions": {
+    "blinker": [],
+    "foreman": [],
+    "gulper": [],
+    "mix": []
+  },
+  "clip_frames": {
+    "idle": [
+      1,
+      41
+    ],
+    "walk": [
+      6,
+      16
+    ],
+    "run": [
+      5,
+      13
+    ],
+    "sneak": [
+      10,
+      28
+    ],
+    "preview_equip": [
+      17
+    ],
+    "preview_inspect": [
+      28,
+      46
+    ],
+    "wave": [
+      20,
+      36
+    ],
+    "staggered_blink": [
+      7,
+      13
+    ],
+    "blink": [
+      4
+    ],
+    "side_eye": [
+      35
+    ],
+    "caught": [
+      20
+    ],
+    "fake_confidence": [
+      28,
+      75
+    ],
+    "nervous": [
+      12,
+      24
+    ],
+    "interact": [
+      16
+    ],
+    "tool_use": [
+      14
+    ],
+    "celebrate": [
+      17,
+      36
+    ],
+    "startled": [
+      5,
+      23
+    ]
+  },
+  "frames_per_combination": 28,
+  "pair_checks": 80556,
+  "same_mount_rules": {
+    "eyewear": [
+      "aviators",
+      "glasses"
+    ],
+    "chest_pin": [
+      "star_pin",
+      "badge"
+    ]
+  },
+  "collisions": [
+    {
+      "parts": [
+        "acc__glasses",
+        "headwear__parcel_cap"
+      ],
+      "head": "egg",
+      "headwear": "parcel_cap",
+      "clip": "idle",
+      "frame": 1,
+      "triangle_pairs": 70
+    },
+    {
+      "parts": [
+        "acc__aviators",
+        "headwear__parcel_cap"
+      ],
+      "head": "egg",
+      "headwear": "parcel_cap",
+      "clip": "idle",
+      "frame": 1,
+      "triangle_pairs": 50
+    },
+    {
+      "parts": [
+        "brow__arched_l",
+        "hair__side_sweep"
+      ],
+      "head": "wide",
+      "headwear": "bare",
+      "clip": "idle",
+      "frame": 1,
+      "triangle_pairs": 36
+    },
+    {
+      "parts": [
+        "brow__arched_r",
+        "hair__side_sweep"
+      ],
+      "head": "wide",
+      "headwear": "bare",
+      "clip": "idle",
+      "frame": 1,
+      "triangle_pairs": 41
+    },
+    {
+      "parts": [
+        "acc__satchel",
+        "mitt__oversized_r"
+      ],
+      "head": "wide",
+      "headwear": "bare",
+      "clip": "walk",
+      "frame": 16,
+      "triangle_pairs": 82
+    },
+    {
+      "parts": [
+        "headwear__parcel_cap",
+        "lid_up_l"
+      ],
+      "head": "wide",
+      "headwear": "parcel_cap",
+      "clip": "idle",
+      "frame": 1,
+      "triangle_pairs": 12
+    },
+    {
+      "parts": [
+        "headwear__parcel_cap",
+        "lid_up_r"
+      ],
+      "head": "wide",
+      "headwear": "parcel_cap",
+      "clip": "idle",
+      "frame": 1,
+      "triangle_pairs": 16
+    },
+    {
+      "parts": [
+        "eye_l",
+        "headwear__parcel_cap"
+      ],
+      "head": "wide",
+      "headwear": "parcel_cap",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 50
+    },
+    {
+      "parts": [
+        "eye_r",
+        "headwear__parcel_cap"
+      ],
+      "head": "wide",
+      "headwear": "parcel_cap",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 42
+    },
+    {
+      "parts": [
+        "headwear__beanie",
+        "lid_up_l"
+      ],
+      "head": "wide",
+      "headwear": "beanie",
+      "clip": "idle",
+      "frame": 1,
+      "triangle_pairs": 16
+    },
+    {
+      "parts": [
+        "headwear__beanie",
+        "lid_up_r"
+      ],
+      "head": "wide",
+      "headwear": "beanie",
+      "clip": "idle",
+      "frame": 1,
+      "triangle_pairs": 16
+    },
+    {
+      "parts": [
+        "eye_l",
+        "headwear__beanie"
+      ],
+      "head": "wide",
+      "headwear": "beanie",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 49
+    },
+    {
+      "parts": [
+        "eye_r",
+        "headwear__beanie"
+      ],
+      "head": "wide",
+      "headwear": "beanie",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 45
+    },
+    {
+      "parts": [
+        "eye_l",
+        "headwear__watch_cap"
+      ],
+      "head": "wide",
+      "headwear": "watch_cap",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 4
+    },
+    {
+      "parts": [
+        "eye_r",
+        "headwear__watch_cap"
+      ],
+      "head": "wide",
+      "headwear": "watch_cap",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 4
+    },
+    {
+      "parts": [
+        "headwear__watch_cap",
+        "lid_up_l"
+      ],
+      "head": "wide",
+      "headwear": "watch_cap",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 28
+    },
+    {
+      "parts": [
+        "headwear__watch_cap",
+        "lid_up_r"
+      ],
+      "head": "wide",
+      "headwear": "watch_cap",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 25
+    },
+    {
+      "parts": [
+        "eye_l",
+        "headwear__hard_hat"
+      ],
+      "head": "wide",
+      "headwear": "hard_hat",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 42
+    },
+    {
+      "parts": [
+        "eye_r",
+        "headwear__hard_hat"
+      ],
+      "head": "wide",
+      "headwear": "hard_hat",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 42
+    },
+    {
+      "parts": [
+        "headwear__hard_hat",
+        "lid_up_l"
+      ],
+      "head": "wide",
+      "headwear": "hard_hat",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 48
+    },
+    {
+      "parts": [
+        "headwear__hard_hat",
+        "lid_up_r"
+      ],
+      "head": "wide",
+      "headwear": "hard_hat",
+      "clip": "caught",
+      "frame": 20,
+      "triangle_pairs": 43
+    },
+    {
+      "parts": [
+        "headwear__parcel_cap",
+        "pupil_l"
+      ],
+      "head": "round",
+      "headwear": "parcel_cap",
+      "clip": "startled",
+      "frame": 5,
+      "triangle_pairs": 3
+    },
+    {
+      "parts": [
+        "headwear__parcel_cap",
+        "pupil_r"
+      ],
+      "head": "round",
+      "headwear": "parcel_cap",
+      "clip": "startled",
+      "frame": 5,
+      "triangle_pairs": 3
+    }
+  ]
+}

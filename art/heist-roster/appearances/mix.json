@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "mix",
+  "name": "The Mix-up",
+  "options": {
+    "torso": "tall_bean",
+    "head": "wide",
+    "brows": "arched",
+    "nose": "long",
+    "mouth_shape": "pout",
+    "teeth": "buck",
+    "mitts": "oversized",
+    "shoes": "long_shoe",
+    "belt_strap": "double",
+    "belt_buckle": "round",
+    "headwear": "hard_hat",
+    "hair": "none",
+    "accessories": [
+      "aviators",
+      "moustache",
+      "satchel",
+      "utility_pouch"
+    ],
+    "mask": "lunchbox"
+  },
+  "sliders": {
+    "head_size": 1.15,
+    "head_width": 1.2,
+    "head_height": 0.95,
+    "eye_size": 0.085,
+    "eye_spacing": 0.42,
+    "eye_height": 0.02,
+    "eye_asymmetry": -0.3,
+    "eye_bulge": 0.8,
+    "lid_droop": 0.2,
+    "pupil_size": 0.1,
+    "eye_align_x": -0.3,
+    "eye_align_y": 0.0,
+    "brow_thickness": 0.7,
+    "brow_tilt": -0.4,
+    "brow_height": 0.5,
+    "nose_size": 1.2,
+    "mouth_width": 0.9,
+    "mouth_curve": 0.6,
+    "mouth_height": -0.55,
+    "headwear_tilt": -0.3
+  },
+  "colors": {
+    "body": "#216e71",
+    "skin": "#c98d5e",
+    "hair": "#7a2e12",
+    "gloves": "#713c3b",
+    "shoes": "#3a2a54",
+    "headwear": "#b64d68",
+    "iris": "#2c5fa8",
+    "nose": ""
+  },
+  "mask_parts": {
+    "brows": "alarm",
+    "nose": "pickle",
+    "mouth": "bucktooth"
+  },
+  "mask_colors": {
+    "shell": "#25646d",
+    "eyes": "#fff2da",
+    "brows": "#f4a2bd",
+    "nose": "#b9d468",
+    "mouth": "#192d37"
+  }
+}

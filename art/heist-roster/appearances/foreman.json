@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "foreman",
+  "name": "The Foreman",
+  "options": {
+    "torso": "squat_barrel",
+    "head": "round",
+    "brows": "straight",
+    "nose": "wedge",
+    "mouth_shape": "line",
+    "teeth": "none",
+    "mitts": "work_glove",
+    "shoes": "chunky_loafer",
+    "belt_strap": "wide",
+    "belt_buckle": "plate",
+    "headwear": "hard_hat",
+    "hair": "tuft",
+    "accessories": [
+      "badge"
+    ],
+    "mask": "lunchbox"
+  },
+  "sliders": {
+    "head_size": 0.92,
+    "head_width": 1.0,
+    "head_height": 1.0,
+    "eye_size": 0.05,
+    "eye_spacing": 0.4,
+    "eye_height": 0.08,
+    "eye_asymmetry": 0.0,
+    "eye_bulge": 0.45,
+    "lid_droop": 0.75,
+    "pupil_size": -0.2,
+    "eye_align_x": 0.0,
+    "eye_align_y": 0.0,
+    "brow_thickness": 0.9,
+    "brow_tilt": 0.5,
+    "brow_height": 0.0,
+    "nose_size": 1.0,
+    "mouth_width": 0.5,
+    "mouth_curve": -0.3,
+    "mouth_height": -0.6,
+    "headwear_tilt": -0.3
+  },
+  "colors": {
+    "body": "#344554",
+    "skin": "#e5ab7b",
+    "hair": "#241f1e",
+    "gloves": "#282c37",
+    "shoes": "#1d1b1b",
+    "headwear": "#7f973e",
+    "iris": "#141414",
+    "nose": "#f08a3a"
+  },
+  "mask_parts": {
+    "brows": "unibrow",
+    "nose": "button",
+    "mouth": "gasp"
+  },
+  "mask_colors": {
+    "shell": "#55764a",
+    "eyes": "#fff4cf",
+    "brows": "#332322",
+    "nose": "#f17d39",
+    "mouth": "#3b2832"
+  }
+}

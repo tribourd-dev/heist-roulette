@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "blinker",
+  "name": "The Blinker",
+  "options": {
+    "torso": "tall_bean",
+    "head": "egg",
+    "brows": "straight",
+    "nose": "none",
+    "mouth_shape": "line",
+    "teeth": "none",
+    "mitts": "round",
+    "shoes": "stubby_boot",
+    "belt_strap": "plain",
+    "belt_buckle": "square",
+    "headwear": "bare",
+    "hair": "side_sweep",
+    "accessories": [
+      "star_pin"
+    ],
+    "mask": "goofball"
+  },
+  "sliders": {
+    "head_size": 1.0,
+    "head_width": 1.0,
+    "head_height": 1.0,
+    "eye_size": 0.1,
+    "eye_spacing": 0.625,
+    "eye_height": 0.36,
+    "eye_asymmetry": 0.55,
+    "eye_bulge": 0.95,
+    "lid_droop": 0.0,
+    "pupil_size": -0.8,
+    "eye_align_x": 0.45,
+    "eye_align_y": 0.5,
+    "brow_thickness": 0.1,
+    "brow_tilt": -0.35,
+    "brow_height": 0,
+    "nose_size": 1.0,
+    "mouth_width": 0.45,
+    "mouth_curve": 0.1,
+    "mouth_height": -0.3,
+    "headwear_tilt": 0.2
+  },
+  "colors": {
+    "body": "#303044",
+    "skin": "#f2c5a0",
+    "hair": "#241f1e",
+    "gloves": "#28283a",
+    "shoes": "#1d1b1b",
+    "headwear": "#6ab33e",
+    "iris": "#141414",
+    "nose": ""
+  },
+  "mask_parts": {
+    "brows": "alarm",
+    "nose": "squeaker",
+    "mouth": "bucktooth"
+  },
+  "mask_colors": {
+    "shell": "#594084",
+    "eyes": "#ffffff",
+    "brows": "#f9b6ee",
+    "nose": "#ed4079",
+    "mouth": "#262039"
+  }
+}
