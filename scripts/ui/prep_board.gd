@@ -215,6 +215,8 @@ static func answer_name(id: String) -> String:
 		return I18n.t(GBRoomRoles.LEVER_NAMES[id].name)
 	if Tools.DEFS.has(id):
 		return I18n.t(Tools.DEFS[id].name)
+	if id == BullionCart.JACK_ID:
+		return I18n.t(GBPlsJack.NAME_TEXT)
 	return id
 
 

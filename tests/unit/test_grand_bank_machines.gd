@@ -211,7 +211,7 @@ func test_cart_takes_six_bars_and_secures_them_in_the_van() -> void:
 	cart.grab(_id())
 	cart._physics_process(0.016)
 	assert_eq(cart.cargo.size(), BullionCart.CAPACITY, "outside the zone: still on the cart")
-	assert_eq(heist.carry_speed(_id(), 3.4), HandTruck.SPEED, "empty-handed, the cart rolls")
+	assert_almost_eq(heist.carry_speed(_id(), 3.4), BullionCart.CRAWL, 0.001, "six bars alone: a crawl (#506)")
 	me.global_position = Vector3(0, 0, 5.5)
 	var before: int = heist.cash
 	cart._physics_process(0.016)
