@@ -14,8 +14,9 @@ extends Node
 ## No sound depends on anyone's role, and the alarm sound doesn't depend on its
 ## reason or who caused it.
 
-## kind -> {sound, at}. `at`: a data key holding a peer id ("by", "id") or an
-## NPC node name ("civilian", "camera"), or "" for a non-positional sound.
+## kind -> {sound, at}. `at`: a data key holding a peer id ("by", "id"), an
+## NPC node name ("civilian", "camera") or a position (a Vector3, "spot"), or
+## "" for a non-positional sound.
 ## sound "" = deliberately silent.
 const EVENTS := {
 	"alarm_raised": {"sound": "alarm_bell", "at": ""},
@@ -179,13 +180,12 @@ const EVENTS := {
 	"statue_crashed": {"sound": "statue_crash", "at": "by"},
 	"statue_steadied": {"sound": "statue_steady", "at": "by"},
 	"statue_secured": {"sound": "statue_secured", "at": "by"},
-	# The Grand Bank's vault layers and machines (stage 2, #352). Placeholders
-	# from the existing set until their own sounds (docs/ASSET_MANIFEST.md:
-	# buzzer, hoist bell, wheel clank, clock wind and chime); the ones with no
-	# place to sound from are silent for now.
+	# The Grand Bank's vault layers and machines (stage 2, #352; their own
+	# sounds since #444). The buzzer, the hoist's bell and the time lock sound
+	# where the machine is (`spot`, a position).
 	"bank_phase": {"sound": "clock_chime", "at": ""},  # the bank clock strikes (#444): everywhere, quiet
 	"clock_wound": {"sound": "clock_wind", "at": "by"},
-	"timelock_opened": {"sound": "", "at": ""},
+	"timelock_opened": {"sound": "timelock_open", "at": "spot"},
 	"timelock_shut": {"sound": "", "at": ""},
 	"timelock_forced": {"sound": "door_force", "at": "by"},
 	"terminal_used": {"sound": "keycard_beep", "at": "by"},
@@ -226,7 +226,7 @@ const EVENTS := {
 	"mantrap_released": {"sound": "door_unlock", "at": "by"},
 	"mantrap_held": {"sound": "camera_jam", "at": "by"},
 	"mantrap_override": {"sound": "keycard_beep", "at": "by"},
-	"mantrap_squeezed": {"sound": "", "at": ""},
+	"mantrap_squeezed": {"sound": "mantrap_buzzer", "at": "spot"},
 	"vault_unlocked": {"sound": "safe_open", "at": "by"},
 	"vault_key_turned": {"sound": "door_unlock", "at": "by"},
 	"vault_lock_drilled": {"sound": "drill_breakthrough", "at": "by"},
@@ -239,7 +239,7 @@ const EVENTS := {
 	"lift_sent": {"sound": "keycard_beep", "at": "by"},
 	"lift_loaded": {"sound": "bag_secure", "at": "by"},
 	"lift_refused": {"sound": "camera_beep", "at": "by"},
-	"lift_arrived": {"sound": "", "at": ""},
+	"lift_arrived": {"sound": "hoist_bell", "at": "spot"},
 	# The Grand Bank's set pieces and gags (stage 4, #354). Placeholders from the
 	# existing set until their own sounds (docs/ASSET_MANIFEST.md: a revolving
 	# door's clunk, a tube's whoosh and thunk, a polisher's drone, a conveyor
@@ -295,12 +295,23 @@ const NO_DROP_THUD := ["gold_cart", "statue"]
 const QUIET_RANGE := 6.0
 const QUIET_DB := -4.0
 const SOUND_DIR := "res://assets/audio/shared/"
+## Loose things landing hard (#444, Carryable._thud): kind -> its variants
+## (sfx_impact_<kind>_<n>, n from 1), heard this far.
+const IMPACT_VARIANTS := {"soft": 3, "bag": 3, "wood": 3}
+const IMPACT_RANGE := 15.0
+## At most this many thuds start in IMPACT_WINDOW seconds (a pile knocked
+## over makes a clatter, not a wall of sound).
+const IMPACT_BURST := 4
+const IMPACT_WINDOW := 0.25
 
 var _heist: Node
+var _impact_times: Array[int] = []  # host: when recent thuds started (ms)
+var _rng := RandomNumberGenerator.new()
 var _cache := {}  # sound -> AudioStream
 
 
 func _ready() -> void:
+	add_to_group("sfx")  # Carryable finds us for its thuds (#444)
 	_attach.call_deferred()
 	var loops := Loops.new()  # looping sounds and ambience (loops.gd)
 	loops.name = "Loops"
@@ -393,6 +404,25 @@ static func punch_entry(data: Dictionary) -> Dictionary:
 	return {}
 
 
+## The sound id of variant `n` (from 1) of an impact kind, or "" for none. Pure.
+static func impact_sound(kind: String, n: int) -> String:
+	var count: int = IMPACT_VARIANTS.get(kind, 0)
+	if count <= 0:
+		return ""
+	return "impact_%s_%d" % [kind, clampi(n, 1, count)]
+
+
+## Keeps only the start times (ms) within `window` s of `now_ms`, and says
+## whether one more may start under `burst`. Pure.
+static func burst_ok(times: Array[int], now_ms: int, burst: int, window: float) -> bool:
+	var keep: Array[int] = []
+	for t in times:
+		if now_ms - t < int(window * 1000.0):
+			keep.append(t)
+	times.assign(keep)
+	return times.size() < burst
+
+
 ## True when the event says it was done quietly: `silent: true` (takedowns) or
 ## `loud: false` (the pay phone's line cut).
 static func is_quiet(data: Dictionary) -> bool:
@@ -418,12 +448,26 @@ func _position(at: String, data: Dictionary):
 	if at == "" or not data.has(at) or _heist == null:
 		return null
 	var v = data[at]
+	if typeof(v) == TYPE_VECTOR3:
+		return v
 	var node: Node3D = null
 	if typeof(v) == TYPE_INT:
 		node = _heist.get_player(v)
 	else:
 		node = _heist.find_child(str(v), true, false) as Node3D
 	return node.global_position if node else null
+
+
+## Host: a loose thing of `kind` landed hard at `at` (Carryable._thud, #444):
+## a random variant, heard by everyone there; `soft` = a light landing (quiet).
+func impact(kind: String, at: Vector3, soft: bool) -> void:
+	if not multiplayer.has_multiplayer_peer() or not multiplayer.is_server():
+		return
+	var sound := impact_sound(kind, _rng.randi_range(1, IMPACT_VARIANTS.get(kind, 1)))
+	if sound == "" or not burst_ok(_impact_times, Time.get_ticks_msec(), IMPACT_BURST, IMPACT_WINDOW):
+		return
+	_impact_times.append(Time.get_ticks_msec())
+	play.rpc(sound, at, true, soft)
 
 
 # --- Every peer: play ---------------------------------------------------------------------
@@ -434,7 +478,7 @@ func play(sound: String, pos: Vector3, positional: bool, quiet := false) -> void
 	var player: Node
 	if positional:
 		var p3 := AudioStreamPlayer3D.new()
-		p3.max_distance = QUIET_RANGE if quiet else RANGES.get(sound, DEFAULT_RANGE)
+		p3.max_distance = QUIET_RANGE if quiet else RANGES.get(sound, IMPACT_RANGE if sound.begins_with("impact_") else DEFAULT_RANGE)
 		p3.bus = "World"
 		p3.stream = stream
 		add_child(p3)

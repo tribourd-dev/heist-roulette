@@ -246,8 +246,15 @@ func test_timelock_opens_and_shuts_on_its_schedule() -> void:
 	gate._physics_process(0.016)
 	assert_false(gate.open, "before the window")
 	lvl.clock.elapsed = first + 1.0
+	var spots := []
+	var on_event := func(kind: String, d: Dictionary) -> void:
+		if kind == "timelock_opened":
+			spots.append(d.get("spot"))
+	heist.heist_event.connect(on_event)
 	gate._physics_process(0.016)
+	heist.heist_event.disconnect(on_event)
 	assert_true(gate.open, "the window opens it")
+	assert_eq(spots, [gate.global_position], "#444: the bolts clunk at the gate")
 	_at(Vector3(0, B2, -40.3))
 	lvl.clock.elapsed = first + 100.0
 	gate._physics_process(0.016)
@@ -340,8 +347,15 @@ func test_mantrap_two_inside_buzz_and_back_out() -> void:
 	_use("mantrap_out")
 	_at(Vector3(-0.8, B2, -34))
 	friend.global_position = Vector3(0.8, B2, -34)
+	var spots := []
+	var on_event := func(kind: String, d: Dictionary) -> void:
+		if kind == "mantrap_squeezed":
+			spots.append(d.get("spot"))
+	heist.heist_event.connect(on_event)
 	_trap_run(ManTrap.DOOR_TIME + 0.2)
+	heist.heist_event.disconnect(on_event)
 	assert_eq(trap.state, ManTrap.State.STUCK, "two in it: neither door opens")
+	assert_eq(spots, [trap.area.get_center()], "#444: the buzzer sounds in the man-trap")
 	assert_false(trap.door_out.open or trap.door_in.open)
 	# The inside release: open the door you came in by; never the way on.
 	assert_true(trap.offer(trap.door_in, _id()).get("info_only", false), "two inside: the far door won't open from inside")

@@ -137,6 +137,11 @@ func reset() -> void:
 	collision_layer = 4
 
 
+## No duffel thud: it rolls (Loops' cart_roll) and lurches with its own clank (#444).
+func impact_kind() -> String:
+	return ""
+
+
 func extra_sync() -> Array[String]:
 	return super.extra_sync() + [".:helper", ".:lurch_left"]
 

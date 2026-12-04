@@ -250,7 +250,7 @@ func _physics_process(delta: float) -> void:
 				state = State.STUCK
 				print("[heist] man-trap: %d inside, neither door opens (buzz)" % n)
 				heist.make_noise(area.get_center(), BUZZ_RADIUS)
-				heist.heist_event.emit("mantrap_squeezed", {"occupants": n})
+				heist.heist_event.emit("mantrap_squeezed", {"occupants": n, "spot": area.get_center()})  # the buzzer sounds there (#444)
 				return
 			state = State.EXIT
 			_entry = _exit

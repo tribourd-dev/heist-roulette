@@ -132,8 +132,19 @@ func test_hoist_carries_loot_not_people() -> void:
 	assert_eq(h.go(2), "aboard", "it won't leave with someone on it")
 	me.global_position = Vector3(14, B2, -39)
 	assert_eq(h.go(2), "")
+	var spots := []
+	var on_event := func(kind: String, d: Dictionary) -> void:
+		if kind == "lift_arrived":
+			spots.append(d.get("spot"))
+	lvl.heist.heist_event.connect(on_event)
 	_run_lift(h, 30.0)
+	lvl.heist.heist_event.disconnect(on_event)
 	assert_eq(h.at_stop(), 2, "it arrived at the car bay")
+	assert_eq(spots.size(), 1, "one ding")
+	if spots.size() == 1:  # #444: the bell rings at the car, so Sfx plays it there
+		assert_eq(typeof(spots[0]), TYPE_VECTOR3)
+		assert_almost_eq(Vector2(spots[0].x, spots[0].z).distance_to(Vector2(h.center.x, h.center.z)), 0.0, 0.01, "at the car")
+		assert_almost_eq(float(spots[0].y), 1.0, 0.05, "a metre above the car bay's floor")
 	assert_almost_eq(bag.global_position.y, 0.25, 0.05, "the bag rode up")
 	bag.reset()
 
