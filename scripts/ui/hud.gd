@@ -85,10 +85,10 @@ func _ready() -> void:
 	_place_stats()
 	resized.connect(_place_stats)
 
+	add_child(ManualView.new())  # vault routes (#469, #571): Heisting for Dummies, while you read it (under the arcs)
 	add_child(DetectionIndicatorScript.new())
 	add_child(PrepBoard.new())  # vault routes (#464): the Grand Bank's six layer pips and the hold-B board
 	add_child(RouteLine.new())  # vault routes (#467): "Next: ..." under the mode badge
-	add_child(ManualView.new())  # vault routes (#469): the page of Heisting for Dummies, while you read it
 
 	_banner = _make_label(20)
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
