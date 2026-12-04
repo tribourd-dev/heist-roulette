@@ -72,6 +72,20 @@ func test_migrate_repairs_bad_shapes() -> void:
 	assert_typeof(d.cash, TYPE_INT)
 
 
+## A save from before the face-plate masks (v2, owning only the old starters)
+## loads with the four new masks owned and its own choices untouched.
+func test_old_save_gains_the_face_plate_masks() -> void:
+	var old := {"version": 2, "cash": 500, "owned": ["mask_plain", "outfit_charcoal", "outfit_navy", "van_white", "mask_skull"],
+		"equipped": {"mask": "mask_skull", "outfit": "outfit_navy", "van": "van_white", "tool_skins": [], "perk": ""}}
+	var d: Dictionary = ProfileScript.migrate(old)
+	for id in ["mask_copper_owl", "mask_night_courier", "mask_tin_grin", "mask_domino_jester"]:
+		assert_has(d.owned, id)
+	assert_has(d.owned, "mask_skull", "bought masks kept")
+	assert_eq(d.equipped.mask, "mask_skull", "the worn mask is kept")
+	assert_eq(d.version, ProfileScript.VERSION)
+	assert_eq(d.cash, 500)
+
+
 func test_unknown_fields_kept() -> void:
 	var d: Dictionary = ProfileScript.migrate({"version": 1, "future_thing": {"a": 1}, "owned": ["mask_plain", "mask_from_the_future"]})
 	assert_eq(d.future_thing, {"a": 1})

@@ -12,6 +12,8 @@ extends Node3D
 ## resolve() is the same maths as tools/blender/build_toon_kit.py (the test compares them).
 
 const SCENE_PATH := "res://assets/models/shared/char_toon_kit.glb"
+const TOP_STYLES := ["jacket", "crew_neck", "zip_hoodie"]
+const TROUSER_STYLES := ["charcoal", "denim", "khaki"]
 const SIDES := [["l", -1.0], ["r", 1.0]]
 ## Meshes too small to cast a shadow worth drawing (each would be one more draw call).
 const NO_SHADOW: Array[String] = ["eye_", "pupil_", "lid_", "brow__", "mouth", "teeth__", "nose__", "buckle__",
@@ -28,6 +30,16 @@ const MASK_STRETCH_Y := 1.6
 ## How far a mask may be widened or deepened out of its own shape to match a head.
 const MASK_SQUASH := 1.35
 
+var wardrobe_role := "crew"
+var pose_from_body := false
+var _garment: MeshInstance3D
+static var _limb_mesh: SphereMesh
+var _limbs := MultiMesh.new()
+var _limb_bones := PackedInt32Array()
+var _baseball_cap: MeshInstance3D
+var _mask_look := {}
+var _ears: Array[MeshInstance3D] = []
+static var _ear_mesh: SphereMesh
 var skeleton: Skeleton3D
 var anim: AnimationPlayer
 ## The last resolve() result: bones, keys, visible, colors, derived.
@@ -42,6 +54,7 @@ var _mask: MeshInstance3D
 var _mask_box := AABB()  # the mask model's bounds in its own space, before the fit
 var _teeth_bone := -1
 var _key_index := {}  # "mesh:key" -> blend shape index (-1: none)
+var _mask_face_plate := false
 var _mask_whole := false  # a generated mask model: a whole head, so the head hides under it
 
 
@@ -67,6 +80,9 @@ static func sanitize(app: Dictionary) -> Dictionary:
 			out.options[k] = v if v is String else ""
 		else:
 			out.options[k] = v if v is String and spec.options[k].has(v) else d[k]
+	for item in [["top", TOP_STYLES], ["trousers", TROUSER_STYLES]]:
+		var choice = oin.get(item[0])
+		out.options[item[0]] = choice if choice in item[1] else item[1][0]
 	var sliders_in: Dictionary = app.get("sliders", {}) if app.get("sliders") is Dictionary else {}
 	for k: String in spec.sliders:
 		var lim: Array = spec.sliders[k]
@@ -324,6 +340,23 @@ func _setup(model: Node) -> void:
 		for ti in range(an.get_track_count() - 1, -1, -1):
 			if an.track_get_type(ti) == Animation.TYPE_BLEND_SHAPE and String(an.track_get_path(ti)).get_slice(":", 1).begins_with("id_"):
 				an.remove_track(ti)
+	if _limb_mesh == null:
+		_limb_mesh = SphereMesh.new()
+		_limb_mesh.radial_segments = 12
+		_limb_mesh.rings = 6
+		var fabric := StandardMaterial3D.new()
+		fabric.vertex_color_use_as_albedo = true
+		fabric.roughness = 0.88
+		_limb_mesh.material = fabric
+	_limbs.transform_format = MultiMesh.TRANSFORM_3D
+	_limbs.use_colors = true
+	_limbs.mesh = _limb_mesh
+	_limbs.instance_count = 4
+	var limbs_instance := MultiMeshInstance3D.new()
+	limbs_instance.multimesh = _limbs
+	skeleton.add_child(limbs_instance)
+	for joint in ["torso", "mitt_l", "mitt_r", "foot_l", "foot_r"]:
+		_limb_bones.append(skeleton.find_bone(joint))
 	apply({}, _crew)
 
 
@@ -333,21 +366,59 @@ func apply(app: Dictionary, crew: Color, masked := false) -> void:
 	_crew = crew
 	_masked = masked
 	resolved = resolve(app, masked)
+	if _garment == null:
+		_garment = MeshInstance3D.new()
+		socket("torso").add_child(_garment)
+		_garment.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_garment.mesh = preload("res://scripts/gameplay/toon_wardrobe.gd").garment(resolved.appearance.options.torso, wardrobe_role, resolved.appearance.options.top, resolved.appearance.options.trousers)
 	for bname: String in resolved.bones:
 		var i := skeleton.find_bone(bname)
 		var tr: Dictionary = resolved.bones[bname]
 		skeleton.set_bone_pose_position(i, tr.pos)
 		skeleton.set_bone_pose_rotation(i, Quaternion.from_euler(tr.rot))
 		skeleton.set_bone_pose_scale(i, tr.scale)
-	var head_under_mask := masked and _mask_whole and _mask != null
+	if _ears.is_empty():
+		if _ear_mesh == null:
+			_ear_mesh = SphereMesh.new()
+			_ear_mesh.radial_segments = 12
+			_ear_mesh.rings = 6
+		for side in SIDES:
+			var ear := MeshInstance3D.new()
+			ear.mesh = _ear_mesh
+			ear.material_override = _mats.get("skin")
+			ear.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			socket("head_shape_id").add_child(ear)
+			_ears.append(ear)
+	var head_cut: Dictionary = ToonKitSpec.DATA.options.head[resolved.appearance.options.head]
+	for side in _ears.size():
+		var sign_x := -1.0 if side == 0 else 1.0
+		var ear := _ears[side]
+		ear.position = Vector3(sign_x * head_cut.rx * 0.97, -0.025, 0.008)
+		ear.scale = Vector3(0.115, 0.145, 0.084)
+		ear.rotation.z = -sign_x * 0.16
+		ear.visible = not masked or _mask_face_plate
+	if _baseball_cap == null:
+		_baseball_cap = MeshInstance3D.new()
+		_baseball_cap.mesh = preload("res://scripts/gameplay/toon_wardrobe.gd").baseball_cap()
+		socket("socket_headwear").add_child(_baseball_cap)
+	_baseball_cap.visible = not masked and resolved.appearance.options.headwear == "parcel_cap"
+	_baseball_cap.material_override = _mats.get("headwear")
+	var head_under_mask := masked and _mask_whole and not _mask_face_plate and _mask != null
+	var show_hair: bool = masked and _mask_face_plate and resolved.appearance.options.headwear == "bare"
 	for mname: String in _meshes:
-		(_meshes[mname] as MeshInstance3D).visible = mname in resolved.visible and not (head_under_mask and mname.begins_with("head__"))
+		var fitted_hair: bool = show_hair and mname == "hair__" + resolved.appearance.options.hair
+		var visible_part: bool = mname in resolved.visible and not (head_under_mask and mname.begins_with("head__"))
+		(_meshes[mname] as MeshInstance3D).visible = fitted_hair or (visible_part and mname != "headwear__parcel_cap")
 	for mname: String in resolved.keys:
 		for key: String in resolved.keys[mname]:
 			set_key(mname, key, resolved.keys[mname][key])
 	for mat: String in resolved.colors:
 		if _mats.has(mat):
 			(_mats[mat] as StandardMaterial3D).albedo_color = resolved.colors[mat]
+	var trousers: Color = preload("res://scripts/gameplay/toon_wardrobe.gd").TROUSER_COLORS[resolved.appearance.options.trousers]
+	for i in 4:
+		var tint: Color = resolved.colors.body if i < 2 else trousers
+		_limbs.set_instance_color(i, tint.srgb_to_linear())
 	if _mats.has("crew_stripe"):
 		(_mats["crew_stripe"] as StandardMaterial3D).albedo_color = crew
 	if _mask != null:
@@ -358,7 +429,8 @@ func apply(app: Dictionary, crew: Color, masked := false) -> void:
 
 ## Mask on or off: only what shows changes, the saved face stays as it was.
 func set_masked(on: bool, mask_look := {}) -> void:
-	if on and not mask_look.is_empty():
+	if on and not mask_look.is_empty() and (_mask == null or _mask_look != mask_look):
+		_mask_look = mask_look.duplicate(true)
 		if _mask == null:
 			_mask = MeshInstance3D.new()
 			_mask.name = "Mask"
@@ -368,9 +440,10 @@ func set_masked(on: bool, mask_look := {}) -> void:
 			c.queue_free()
 		_mask.transform = Transform3D.IDENTITY
 		_mask_whole = MaskModels.apply(_mask, mask_look)  # the generated model, else the game's shapes
+		_mask_face_plate = _mask_whole and mask_look.has("design")
 		if not _mask_whole:
 			load("res://scripts/gameplay/player.gd").apply_mask_look(_mask, mask_look)
-		else:
+		elif not _mask_face_plate:
 			close_mask_back(_mask)
 		_mask_box = ItemModels.bounds(_mask)
 		if _mask.mesh != null:
@@ -419,7 +492,7 @@ func top() -> float:
 	var d: Dictionary = resolved.derived
 	var t: float = d.top
 	if _masked and _mask != null and _mask_box.size != Vector3.ZERO:
-		t = maxf(t, d.head_y + (mask_fit(d.head_r, _mask_box, d.taper) * _mask_box).end.y)
+		t = maxf(t, d.head_y + (_mask_in_head() * _mask_box).end.y)
 	return t
 
 
@@ -429,7 +502,18 @@ func _fit_mask() -> void:
 		return
 	var sock: Dictionary = resolved.bones["socket_mask"]
 	var to_head := Transform3D(Basis.from_scale(sock.scale), sock.pos)
-	_mask.transform = to_head.affine_inverse() * mask_fit(resolved.derived.head_r, _mask_box, resolved.derived.taper)
+	_mask.transform = to_head.affine_inverse() * _mask_in_head()
+
+
+func _mask_in_head() -> Transform3D:
+	var d: Dictionary = resolved.derived
+	if _mask_face_plate:
+		var model := _mask.get_node("MaskModel") as Node3D
+		var head_r: Vector3 = d.head_r
+		var scale_to_head := Basis.from_scale(head_r / 0.30)
+		var face_to_head := Transform3D(scale_to_head * Basis(Vector3.UP, PI), Vector3.ZERO)
+		return face_to_head * model.transform.affine_inverse()
+	return mask_fit(d.head_r, _mask_box, d.taper)
 
 
 ## A node that follows a socket bone (socket_tool_l, socket_chest, socket_mask...).
@@ -504,7 +588,28 @@ func look_at_point(world: Vector3, offset_l := Vector2.ZERO, offset_r := Vector2
 
 func _process(_delta: float) -> void:
 	if is_visible_in_tree():
+		if not pose_from_body:
+			pose_limbs()
 		_update_teeth()
+
+
+func pose_limbs() -> void:
+	var sk := skeleton
+	var cut: Dictionary = ToonKitSpec.DATA.options.torso[resolved.appearance.options.torso]
+	var h: float = cut.y1 - cut.y0
+	var chest := sk.get_bone_global_pose(_limb_bones[0])
+	for i in 4:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var arm := i < 2
+		var anchor := Vector3(side * cut.R * 0.79, h * 0.18, 0) if arm else Vector3(side * cut.R * 0.41, -h * 0.36, 0)
+		var start := chest * anchor
+		var end := sk.get_bone_global_pose(_limb_bones[i + 1]).origin
+		var length := start.distance_to(end)
+		var direction := (end - start) / maxf(length, 0.0001)
+		var turn := Basis(Quaternion(Vector3.UP, direction)) if length > 0.0001 else Basis.IDENTITY
+		var width := 0.135 if arm else 0.15
+		var scale_local := Basis.from_scale(Vector3(width, length + 0.032, width))
+		_limbs.set_instance_transform(i, Transform3D(turn * scale_local, (start + end) * 0.5))
 
 
 ## The one derived channel: upper teeth hang from a fixed root and show as far as the

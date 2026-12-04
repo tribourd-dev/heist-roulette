@@ -202,6 +202,20 @@ fallback shapes are fitted the same way and the head stays. Someone with no mask
 wears the plain mask (`ToonKit.DEFAULT_MASK`). `test_mask_fit_covers_every_head` checks
 every mask size on every preset and the slider extremes.
 
+**Face plates (Codex, 2026-12).** A mask whose look has a `design` (Copper Owl, Night
+Courier, Tin Grin, Domino Jester; `scripts/gameplay/heist_mask_art.gd`) is a plate drawn
+for a 0.30 m head with an elastic band round the back. It does not replace the head:
+`ToonKit._mask_in_head()` scales it by `head_r / 0.30` onto the face, the head, the ears
+and (when bare-headed) the hair stay on show, and hats, glasses and moustache hide as for
+any mask. `test_new_masks_clear_the_collar_at_customization_limits` checks the chin clears
+the collar on every head and torso at the head sliders' limits.
+
+**Wardrobe (Codex, 2026-12).** `scripts/gameplay/toon_wardrobe.gd` builds the clothes on the
+torso's own cross sections: `options.top` (`jacket`, `crew_neck`, `zip_hoodie`) and
+`options.trousers` (`charcoal`, `denim`, `khaki`), shaped by role for NPCs, plus a baseball
+cap that stands in for the kit's `parcel_cap` mesh. Arms and legs get sleeve shapes
+(one MultiMesh per character). Meshes are cached per shape/role/top/trousers.
+
 ## In the game (#423)
 
 - `ToonKitSkin` copies `ToonBody`'s six parts onto the kit's performance bones and adds

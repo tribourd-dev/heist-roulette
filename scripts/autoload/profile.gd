@@ -16,7 +16,8 @@ signal changed
 const VERSION := 2  # v2 (#277): weekly challenges
 const DEFAULT_PATH := "user://profile.json"
 ## Cosmetics every new profile owns and wears (progression spec, launch tree).
-const STARTERS: Array[String] = ["mask_plain", "outfit_charcoal", "outfit_navy", "van_white"]
+const STARTERS: Array[String] = ["mask_plain", "outfit_charcoal", "outfit_navy", "van_white",
+	"mask_copper_owl", "mask_night_courier", "mask_tin_grin", "mask_domino_jester"]
 const STAT_KEYS: Array[String] = ["heists", "escapes", "saboteur_games", "saboteur_wins", "cash_total", "objectives_done"]
 
 var data: Dictionary = {}
