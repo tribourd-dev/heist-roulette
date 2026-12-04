@@ -5856,6 +5856,9 @@ msgstr ""
 msgid "The alarm went off."
 msgstr ""
 
+msgid "The armoured car is unloading: the hoist gates are open"
+msgstr ""
+
 msgid "The armoured-car bay"
 msgstr ""
 

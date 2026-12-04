@@ -7799,6 +7799,10 @@ msgstr ""
 msgid "The alarm went off."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/bay_delivery.gd
+msgid "The armoured car is unloading: the hoist gates are open"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_ways_in.gd
 msgid "The armoured-car bay"
 msgstr ""
