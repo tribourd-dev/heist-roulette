@@ -897,6 +897,9 @@ msgstr ""
 msgid "Alright, alright. Happy now?"
 msgstr ""
 
+msgid "An empty hook marked OVERRIDE"
+msgstr ""
+
 msgid "An inspection? Nobody told me! Is my hair okay?"
 msgstr ""
 
@@ -3242,6 +3245,10 @@ msgstr ""
 msgid "Inside. I've aged inside."
 msgstr ""
 
+#, c-format
+msgid "Inspection at %s"
+msgstr ""
+
 msgid "Interface size"
 msgstr "Tamaño de la interfaz"
 
@@ -3409,6 +3416,9 @@ msgstr ""
 
 msgid "Just take what you want!"
 msgstr "¡Llevaos lo que queráis!"
+
+msgid "KEYS"
+msgstr ""
 
 msgid "Keep a pay phone working: you'll need it. Repair a cut line when nobody's looking."
 msgstr ""
@@ -4830,6 +4840,9 @@ msgstr "Leer el tablón de despacho"
 msgid "Read the dispatch board."
 msgstr "Lee el tablón de despacho."
 
+msgid "Read the president's diary"
+msgstr ""
+
 msgid "Read the president's diary upstairs"
 msgstr ""
 
@@ -4959,6 +4972,9 @@ msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
 msgstr ""
 
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
+msgstr ""
+
+msgid "SEAL"
 msgstr ""
 
 msgid "SECURITY"
@@ -5392,6 +5408,15 @@ msgstr ""
 msgid "Staff lockers"
 msgstr ""
 
+msgid "Stamp an inspection order with the company seal"
+msgstr ""
+
+msgid "Stamp what? You need the president's diary note"
+msgstr ""
+
+msgid "Stamped: the inspection order is on your keyring"
+msgstr ""
+
 msgid "Stand at the phone and hold {interact} until the call goes through."
 msgstr ""
 
@@ -5708,6 +5733,9 @@ msgid "Take the long way round the owner's suite lasers: a slow crew gives the s
 msgstr ""
 
 msgid "Take the long way round the sculpture hall's lasers: a slow crew gives the sting time."
+msgstr ""
+
+msgid "Take the override key from the key cabinet"
 msgstr ""
 
 msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
@@ -6283,6 +6311,10 @@ msgstr "El trabajo: %s"
 #, c-format
 msgid "The job: %s %s"
 msgstr "El trabajo: %s %s"
+
+#, c-format
+msgid "The key resets in %d s"
+msgstr ""
 
 msgid "The key's on my lanyard. Nobody else has one."
 msgstr ""
@@ -6933,6 +6965,10 @@ msgstr ""
 msgid "Turn the key"
 msgstr ""
 
+#, c-format
+msgid "Turn the override key: both doors open for %d s"
+msgstr ""
+
 msgid "Turn the tube dial"
 msgstr ""
 
@@ -7109,6 +7145,10 @@ msgid "Van paint"
 msgstr "Pintura de furgoneta"
 
 msgid "Vase"
+msgstr ""
+
+#, c-format
+msgid "Vault inspection at %s: it's in your notebook"
 msgstr ""
 
 msgid "Vault lobby"

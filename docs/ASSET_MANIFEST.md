@@ -700,6 +700,9 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Loan application forms | `roles/loa_loan.gd` (`loa_loan`, on the first loan desk) | A stack of forms and a rubber "APPROVED" stamp, 0.4 x 0.32 m; a stamp thunk when approved |
 | Registered parcel and the counting room's pigeonhole | `roles/mai_parcel.gd` (`mai_parcel`, `cnt_pigeonhole`) | A brown-paper parcel with a red REGISTERED label and a visible delivery time; a wall pigeonhole unit, 0.6 m wide |
 | The boardroom's ceremonial box | `roles/brd_box.gd` (`brd_box`) | A velvet-lined presentation box with a big ribbon, 0.45 x 0.3 m; a music-box chime when opened (~6 m) |
+| The president's diary | `roles/scy_diary.gd` (`scy_diary`, on the filing cabinet) | A navy leather appointment diary, open, 0.32 x 0.26 m |
+| The company seal | `roles/cmp_seal.gd` (`cmp_seal`, on the exec desk) | A brass embossing seal press, 0.22 m; a heavy stamp thunk |
+| The guards' key cabinet | `roles/gbr_cabinet.gd` (`gbr_cabinet`) | A wall key cabinet with labelled hooks, one marked OVERRIDE, 0.5 x 0.6 m; a key-turn click for the override key in the booth |
 ## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
 
 | Asset | Where | Acceptance criteria |

@@ -201,6 +201,8 @@ const EVENTS := {
 	"errand_ended": {"sound": "", "at": ""},
 	# Vault routes, KEY and CODE rooms (#475): the ATM spits out the engineer's card.
 	"atm_card": {"sound": "tool_pickup", "at": "by"},
+	# (#479) the president's vault inspection starts: silent (the man-trap's doors have their own).
+	"inspection": {"sound": "", "at": ""},
 	"route_voted": {"sound": "", "at": ""},
 	"route_chosen": {"sound": "", "at": ""},
 	"route_step_done": {"sound": "", "at": ""},

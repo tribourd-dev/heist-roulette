@@ -1163,6 +1163,10 @@ msgstr ""
 msgid "Alright, alright. Happy now?"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gbr_cabinet.gd
+msgid "An empty hook marked OVERRIDE"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "An inspection? Nobody told me! Is my hair okay?"
 msgstr ""
@@ -2296,6 +2300,7 @@ msgid "DESERT CHEMICAL SUPPLY"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/csh_diary.gd
+#: scripts/levels/grand_bank/roles/scy_diary.gd
 msgid "DIARY"
 msgstr ""
 
@@ -4310,6 +4315,11 @@ msgstr ""
 msgid "Inside. I've aged inside."
 msgstr ""
 
+#: scripts/ui/prep_board.gd
+#, c-format
+msgid "Inspection at %s"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Interface size"
 msgstr ""
@@ -4532,6 +4542,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Just take what you want!"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/gbr_cabinet.gd
+msgid "KEYS"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -6421,6 +6435,10 @@ msgstr ""
 msgid "Read the dispatch board."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/scy_diary.gd
+msgid "Read the president's diary"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Read the president's diary upstairs"
 msgstr ""
@@ -6596,6 +6614,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/cmp_seal.gd
+msgid "SEAL"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -7178,6 +7200,18 @@ msgstr ""
 msgid "Staff lockers"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/cmp_seal.gd
+msgid "Stamp an inspection order with the company seal"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/cmp_seal.gd
+msgid "Stamp what? You need the president's diary note"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/cmp_seal.gd
+msgid "Stamped: the inspection order is on your keyring"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Stand at the phone and hold {interact} until the call goes through."
 msgstr ""
@@ -7603,6 +7637,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Take the long way round the sculpture hall's lasers: a slow crew gives the sting time."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/gbr_cabinet.gd
+msgid "Take the override key from the key cabinet"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -8363,6 +8401,11 @@ msgstr ""
 #: scripts/gameplay/job.gd
 #, c-format
 msgid "The job: %s %s"
+msgstr ""
+
+#: scripts/levels/grand_bank/man_trap_override.gd
+#, c-format
+msgid "The key resets in %d s"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -9232,6 +9275,11 @@ msgstr ""
 msgid "Turn the key"
 msgstr ""
 
+#: scripts/levels/grand_bank/man_trap_override.gd
+#, c-format
+msgid "Turn the override key: both doors open for %d s"
+msgstr ""
+
 #: scripts/levels/grand_bank/tube_network.gd
 msgid "Turn the tube dial"
 msgstr ""
@@ -9468,6 +9516,11 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "Vase"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/scy_diary.gd
+#, c-format
+msgid "Vault inspection at %s: it's in your notebook"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd

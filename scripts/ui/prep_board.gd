@@ -162,7 +162,10 @@ static func state_of(heist: Node) -> Dictionary:
 	var passed: Array[int] = []
 	if g.room_roles != null:
 		passed.assign(Array(g.room_roles.passed))
-	return {"keys": Array(g.keyring.keys), "notes": Array(g.keyring.notes), "tools": tools, "levers": levers, "passed": passed}
+	var st := {"keys": Array(g.keyring.keys), "notes": Array(g.keyring.notes), "tools": tools, "levers": levers, "passed": passed}
+	if g.has_meta("inspection_at"):
+		st["inspection_at"] = float(g.get_meta("inspection_at"))  # the president's diary (roles/scy_diary.gd, #479)
+	return st
 
 
 ## "grey", "gold" or "passed" for layers 1-6.
@@ -198,6 +201,8 @@ static func rows(st: Dictionary) -> Array[Dictionary]:
 			var text := answer_name(id)
 			if levers.has(id):
 				text = I18n.t("%s: %d s") % [text, int(levers[id])]
+			elif id == "inspection_time" and st.has("inspection_at"):
+				text = I18n.t("Inspection at %s") % BankClock.face(float(st.inspection_at))
 			if not text in answers:
 				answers.append(text)
 		out.append({"layer": layer, "name": I18n.t(GBRoomRoles.LAYER_NAMES[layer].name), "answers": answers,
