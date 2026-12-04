@@ -179,6 +179,20 @@ static func _scaffold_up() -> Array:
 		Vector3(-30.6, ONE, -42), Vector3(-30.6, TWO, -36), Vector3(-30.6, TWO, -35), Vector3(-26.5, TWO, -35)]
 
 
+## The barrel ramp (vault routes, #500; GBCelRamp): from the cafe cellar (at the
+## foot of its ladder) through the hatch in its west wall, a crouched crawl
+## down the ramp to the old tunnel, along the tunnel and through its grille to
+## the lower lobby (tail_b2_west's start). Skips layers 1 and 2.
+static func barrel_ramp() -> Array:
+	var m := GBCelRamp.MOUTH
+	var f := GBCelRamp.FOOT
+	var x := GBCelRamp.LINE_X
+	return [Vector3(-20, B1, -10), Vector3(m.x + 1.4, B1, m.z), [Vector3(m.x + 0.6, B1, m.z), "crouch"],
+		[Vector3(x, B1, m.z), "crouch"], [GBCelRamp.HIGH, "crouch"], [GBCelRamp.LOW, "crouch"], [Vector3(x, B2, f.z), "crouch"],
+		[Vector3(f.x + 0.6, B2, f.z), "crouch"], Vector3(-22, B2, f.z), Vector3(-22, B2, -42), Vector3(-18.5, B2, -42),
+		Vector3(-13.5, B2, -46), Vector3(-10, B2, -46), Vector3(-7, B2, -46)]
+
+
 static func _p(head: Array, tail: Array) -> Array:
 	var out := head.duplicate()
 	out.append_array(tail)
