@@ -786,7 +786,7 @@ msgstr ""
 msgid "A thin wall: a thermal drill would get through"
 msgstr ""
 
-msgid "A tube station: light loot only"
+msgid "A tube station: light loot and small tools only"
 msgstr ""
 
 msgid "A tumbler! Press {interact} when the needle is in the gold"
@@ -8097,6 +8097,9 @@ msgid "the vault clerk's cage key"
 msgstr ""
 
 msgid "the vault level"
+msgstr ""
+
+msgid "the vault lobby"
 msgstr ""
 
 msgid "the vault maker's manual"

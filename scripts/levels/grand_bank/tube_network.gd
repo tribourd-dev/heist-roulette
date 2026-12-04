@@ -24,14 +24,16 @@ const STATIONS := {
 	"CSH": [Vector3(-11.7, 0, -31.0), Vector3(1, 0, 0)],
 	"MAI": [Vector3(-22.5, 0, -24.4), Vector3(0, 0, -1)],
 	"TRD": [Vector3(-26.0, 3.7, -23.6), Vector3(0, 0, 1)],  # the north wall (the west wall is the 2b outline)
-	"PRS": [Vector3(19.6, 7.4, -9.0), Vector3(-1, 0, 0)],
+	"PRS": [Vector3(19.6, 7.4, -8.4), Vector3(-1, 0, 0)],  # off the president's stair's railing (z -9): a capsule landed in it (#498)
 	"CNT": [Vector3(27.6, -3.7, -25.0), Vector3(-1, 0, 0)],
+	"VLB": [Vector3(4.0, -3.7, -47.6), Vector3(0, 0, 1)],  # vault routes (#498): the vault lobby, by the vault stair
 }
 ## The dial's order (index 1, the cash office, is where it points at the start).
-const ORDER: Array[String] = ["TLR", "CSH", "MAI", "TRD", "PRS", "CNT"]
+const ORDER: Array[String] = ["TLR", "CSH", "MAI", "TRD", "PRS", "CNT", "VLB"]
 const DEFAULT_DIAL := 1
 const NAMES := {"TLR": {"name": "the teller aisle"}, "CSH": {"name": "the cash office"}, "MAI": {"name": "the mail room"},
-	"TRD": {"name": "the trading floor"}, "PRS": {"name": "the president's office"}, "CNT": {"name": "the counting room"}}
+	"TRD": {"name": "the trading floor"}, "PRS": {"name": "the president's office"}, "CNT": {"name": "the counting room"},
+	"VLB": {"name": "the vault lobby"}}
 ## The dial, beside the Codex dispatch on the Tube Exchange's north wall.
 const DIAL_AT := Vector3(-24.4, 3.7 + 1.25, -35.55)
 ## The glass pipe across the atrium (first floor, under the bridge's level).
@@ -122,6 +124,23 @@ static func wrong_room(dial_at_send: int, dial_now: int, guard_near: bool) -> bo
 	return dial_at_send != dial_now or guard_near
 
 
+## The tools small enough for a capsule (vault routes, #498); the drill and
+## the like are not.
+const SMALL_TOOLS: Array[String] = ["lockpicks", "laptop", "jammer", "keycard_cloner"]
+
+
+## Can `item` ride a capsule? Light loot, the small tools, and anything that
+## says so (`tube_ok`, e.g. the maker's manual). Pure.
+static func postable(item) -> bool:
+	if item == null:
+		return false
+	if item.get("tube_ok") == true or (item is Node and (item as Node).get_meta("tube_ok", false)):
+		return true
+	if item.get("tool_id") != null:
+		return str(item.tool_id) in SMALL_TOOLS
+	return item.get("light") == true and item.get("value") != null
+
+
 # --- Interaction -----------------------------------------------------------------------
 
 func _offer(target: String, peer: int) -> Dictionary:
@@ -129,8 +148,8 @@ func _offer(target: String, peer: int) -> Dictionary:
 		return {"prompt": "Turn the tube dial", "time": DIAL_TIME,
 			"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]].name)}
 	var item = heist.carried_item(peer)
-	if item == null or not item.get("light") or item.get("value") == null:
-		return {"prompt": "A tube station: light loot only", "time": 0.0, "info_only": true,
+	if not postable(item):
+		return {"prompt": "A tube station: light loot and small tools only", "time": 0.0, "info_only": true,
 			"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]].name)}
 	return {"prompt": "Post it down the tube", "time": POST_TIME,
 		"hint": I18n.t("Capsules go to: %s") % I18n.t(NAMES[ORDER[dial]].name)}
@@ -143,7 +162,7 @@ func _use(target: String, peer: int) -> void:
 		return
 	var from := target.trim_prefix("tube:")
 	var item = heist.carried_item(peer)
-	if item == null or not item.get("light") or item.get("value") == null:
+	if not postable(item):
 		return
 	var to := ORDER[dial]
 	post(item, from, to, peer)

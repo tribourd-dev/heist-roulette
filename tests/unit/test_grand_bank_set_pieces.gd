@@ -89,7 +89,7 @@ func test_the_solids_stand_in_their_rooms_clear_of_every_door() -> void:
 	for z in DepositRoulette.BANK_Z:
 		solids.append([Vector3(DepositRoulette.BANK_X, DepositRoulette.B1, z), DepositRoulette.CABINET, "SDH"])
 	for id: String in TubeNetwork.STATIONS:
-		var room := {"TLR": "TLR", "CSH": "CSH", "MAI": "MAI", "TRD": "TRD", "PRS": "PRS", "CNT": "CNT"}[id] as String
+		var room := {"TLR": "TLR", "CSH": "CSH", "MAI": "MAI", "TRD": "TRD", "PRS": "PRS", "CNT": "CNT", "VLB": "VLB"}[id] as String
 		solids.append([TubeNetwork.STATIONS[id][0], TubeNetwork.STATION_SIZE, room])
 	for s: Array in solids:
 		var at: Vector3 = s[0]
