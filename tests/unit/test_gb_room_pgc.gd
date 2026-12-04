@@ -131,17 +131,40 @@ func test_not_before_the_heist() -> void:
 
 
 func test_mirrored_placement() -> void:
+	# A world of its own: two Grand Banks on one navigation map overlap (edge errors).
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.world_3d = World3D.new()
+	add_child_autofree(vp)
 	var h: Node = HeistScript.new()
 	h.layout_seed = 1
-	add_child_autofree(h)
+	vp.add_child(h)
 	h.players_root = Node3D.new()
-	add_child_autofree(h.players_root)
+	vp.add_child(h.players_root)
 	h._swap_level("grand_bank")
 	var m: GrandBankLevel = h.level
 	assert_true(m.mirrored)
+	for n in h.get_guards() + h.get_civilians():
+		n.process_mode = Node.PROCESS_MODE_DISABLED
 	var floor_node := m.get_node_or_null("PgcSkipFloor") as Node3D
 	assert_not_null(floor_node, "the skip is built")
 	if floor_node != null:
 		assert_almost_eq(floor_node.global_position.x, -GBPgcSkip.SKIP.x, 0.01, "the skip is on the mirrored lane")
 	assert_almost_eq(GBPgcSkip.skip_box(m).get_center().x, -GBPgcSkip.SKIP.x, 0.01)
 	assert_not_null(m.get_node_or_null("PgcChute"), "the chute watches the mirrored court")
+	# And it catches there: a drop over the mirrored parapet lands in the mirrored skip.
+	h.start_heist()
+	var bag: Node3D = null
+	for b in h.get_bags():
+		if b.carried_by == 0 and b.physical():
+			bag = b
+			break
+	assert_not_null(bag)
+	if bag == null:
+		return
+	bag.launch(m._m(DROP_1), Vector3(-1.0, 0.0, 0.0), 0)
+	for i in 240:
+		await wait_physics_frames(1)
+		if not bag.flying and bag.body != null and (bag.body.parked or bag.body.at_rest()):
+			break
+	assert_true(GBPgcSkip.skip_box(m).grow(0.01).has_point(bag.global_position), "mirrored: in the skip at %s" % bag.global_position)
