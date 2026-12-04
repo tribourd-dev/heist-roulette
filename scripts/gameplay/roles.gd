@@ -164,7 +164,7 @@ func _on_heist_ended(outcome: Dictionary) -> void:
 	if _level != null:
 		for p in _level.get_players():
 			var id: int = p.name.to_int()
-			suspects.append({"id": id, "name": PlayerScript.name_for(id)})
+			suspects.append(suspect_for(id, PlayerScript.name_for(id), p.get("public_profile")))
 			if not Network.is_bot(id):
 				voters.append(id)
 	var real: bool = _level != null and bool(_level.get("casing_enabled")) and not Network.dev_tutorial \
@@ -177,6 +177,16 @@ func _on_heist_ended(outcome: Dictionary) -> void:
 		_lineup.start(voters, suspects, saboteur_id(), func(result: Dictionary) -> void: _deliver_end(end, result))
 		return
 	_deliver_end(end, {})
+
+
+## Pure: one suspect for the Lineup: {id, name, outfit, mask, look}, their
+## looks for the mugshots (`prof` is the player's public_profile; a bot or a
+## peer that never published one has none, and is drawn from their id).
+static func suspect_for(id: int, name: String, prof) -> Dictionary:
+	var p: Dictionary = prof if prof is Dictionary else {}
+	var look = p.get("toon_look", {})
+	return {"id": id, "name": name, "outfit": str(p.get("outfit", "")), "mask": str(p.get("mask", "")),
+		"look": ToonKit.sanitize(look) if look is Dictionary and not look.is_empty() else {}}
 
 
 ## Host: the reveal and each player's payout context, as the heist ended.

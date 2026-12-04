@@ -10,13 +10,15 @@ godot_import "$GODOT_BIN" || exit 1
 
 port="$(check_port 0)"  # this checkout's own port, so parallel worktrees don't clash
 out="$REPO_ROOT/.smoke"
-rm -rf "$out"
 mkdir -p "$out"
 host_log="$out/host.log"
 client_log="$out/client.log"
+# Only its own logs: .smoke/ also holds the unit, session and playtest logs, and
+# tools/check.sh runs this beside the session check and the playtests.
+rm -f "$host_log" "$client_log"
 
 # Each instance quits itself (--quit-after); the outer timeout is only a safety net.
-run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --host --port="$port" --log --quit-after=14 \
+run_with_timeout 40 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --host --port="$port" --log --quit-after=14 \
 	> "$host_log" 2>&1 &
 host_pid=$!
 sleep 2
@@ -36,7 +38,7 @@ fi
 # there, out of every guard's sight. Inside the bank a guard catches it within
 # ~2 s and it stops moving, which would make the movement check a race.
 # If the level changes, pick another spot no guard or camera can see.
-run_with_timeout 25 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --join --port="$port" --bot --start-at=25,12 --log --quit-after=10 \
+run_with_timeout 40 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --join --port="$port" --bot --start-at=25,12 --log --quit-after=10 \
 	> "$client_log" 2>&1
 client_rc=$?
 host_rc=0

@@ -74,6 +74,8 @@ func _play(index: int, route: Dictionary) -> bool:
 	var tracker := lvl.route_tracker
 	tracker.check()
 	print("[vault-route] seed %d route %d %s (%s): %d steps" % [lvl.built_seed, index + 1, route.id, route.name, route.steps.size()])
+	if index == (0 if _which < 0 else _which - 1):
+		await _manual_demo()
 	var all_ok := true
 	for k in route.steps.size():
 		var step: Dictionary = route.steps[k]
@@ -200,3 +202,26 @@ func _secure_up_to(count: int) -> void:
 		if is_instance_valid(b) and not b.secured and not b.get("job") and not b.get("bonus") and not b.has_meta("bonus"):
 			_heist._secure(b)
 
+
+
+## Heisting for Dummies (#469): take it off the rack, read it for a few seconds
+## (a windowed run's --shot sees the page), then put it back down.
+func _manual_demo() -> void:
+	var m := ManualItem.of(_heist)
+	if m == null:
+		print("[vault-route] manual: none on the rack")
+		return
+	_p.global_position = Vector3(_heist.rack_aisle_x(), 0.1, m.global_position.z)
+	await _frames(3)
+	_heist.request_interact("item:" + m.name)
+	await _frames(3)
+	m.set_reading(1, true)
+	await _frames(2)
+	var page := ManualView.page_text(_lvl().route_tracker.route(), _lvl().route_tracker.done, _lvl().route_tracker.skipped,
+		_lvl().route_tracker.current)
+	print("[vault-route] manual (%.1f s): carried_by=%d reading=%s reader=%d page_lines=%d" % [Time.get_ticks_msec() / 1000.0, m.carried_by, m.reading,
+		ManualItem.reader_of(_heist), page.count("\n") + 1])
+	await _frames(180)  # three seconds with the page open
+	m.set_reading(1, false)
+	_heist.drop_item_of(1)
+	await _frames(3)

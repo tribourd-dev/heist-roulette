@@ -191,6 +191,9 @@ const EVENTS := {
 	"route_voted": {"sound": "", "at": ""},
 	"route_chosen": {"sound": "", "at": ""},
 	"route_step_done": {"sound": "", "at": ""},
+	"manual_read": {"sound": "", "at": ""},
+	"manual_shut": {"sound": "", "at": ""},
+	"manual_confiscated": {"sound": "", "at": ""},
 	# Stage 3 (#353): the Clink and the pigeons. Silent until their own sounds
 	# (docs/ASSET_MANIFEST.md: a cell door's clang, a flock taking off); the
 	# pigeons' noise already brings the guards.

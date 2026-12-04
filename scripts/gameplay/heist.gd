@@ -410,11 +410,20 @@ func is_unmasked(peer: int) -> bool:
 func spot_factor(p: Node3D) -> float:
 	if not is_unmasked(p.name.to_int()):
 		return _nights.masked_factor(p) if _nights != null else 1.0  # a mask in a fire drill's crowd
+	if ManualItem.reading_by(self, p.name.to_int()):
+		return TRESPASS_RATE  # a customer reading Heisting for Dummies draws attention anywhere (#470)
 	if _nights != null and _nights.blends_in(p):
 		return 0.0  # a fire drill: one of the crowd, wherever they walk
 	if level != null and level.is_restricted(p.global_position):
 		return TRESPASS_RATE * (Perks.SMOOTH_TALKER if Perks.has(p, "perk_smooth_talker") else 1.0)
 	return 0.0
+
+
+## How far guards see now (guard.gd): x1.2 for a minute after one found Heisting
+## for Dummies (ManualWatch, #470).
+func guard_view_boost() -> float:
+	var w := ManualWatch.of(self)
+	return w.boost() if w != null else 1.0
 
 
 ## Casing: is unmasked `peer` standing somewhere staff-only (drawing attention)?
@@ -2224,6 +2233,7 @@ func _load_level(id: String) -> void:
 	_cameras = level.cameras
 	_bags = level.bags
 	_items = _bags + _tools + level.prop_items  # prop_items: knocked-over props to throw (#335)
+	ManualItem.place(self)  # vault routes (#469): Heisting for Dummies on the rack, on a level with routes
 	_vault_door = level.obstacles.get("vault")
 	_office_door = level.obstacles.get("office_door")
 	_panel = level.obstacles.get("panel")

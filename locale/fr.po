@@ -625,6 +625,9 @@ msgstr ""
 msgid "(short scream)"
 msgstr ""
 
+msgid "(skipped)"
+msgstr ""
+
 msgid "(the host picks the job here)"
 msgstr ""
 
@@ -699,6 +702,9 @@ msgid "A guard came round and called it in!"
 msgstr ""
 
 msgid "A guard caught someone snooping!"
+msgstr ""
+
+msgid "A guard found a copy of Heisting for Dummies!"
 msgstr ""
 
 msgid "A guard found someone napping on the floor and called it in!"
@@ -949,6 +955,9 @@ msgid "B2  BULLION"
 msgstr ""
 
 msgid "BANANA PEEL HLDGS ▼9"
+msgstr ""
+
+msgid "BARREL RAMP"
 msgstr ""
 
 msgid "BASEMENT — a chained loading bay and the strongroom"
@@ -1401,6 +1410,30 @@ msgid "Challenge complete: %s (+$%s, +%d XP)"
 msgstr ""
 
 msgid "Champagne"
+msgstr ""
+
+msgid "Chapter 1: Getting In (Through the Door Is Fine)"
+msgstr ""
+
+msgid "Chapter 2: Staff Only, and Other Suggestions"
+msgstr ""
+
+msgid "Chapter 3: Gates, and Why They Are Locked"
+msgstr ""
+
+msgid "Chapter 4: Time Is a Lock"
+msgstr ""
+
+msgid "Chapter 5: Two Doors, One of You"
+msgstr ""
+
+msgid "Chapter 6: The Big Round Door"
+msgstr ""
+
+msgid "Chapter 7: Gold Is Heavy, Lift With Your Knees"
+msgstr ""
+
+msgid "Chapter 8: Leaving (The Important Part)"
 msgstr ""
 
 msgid "Character"
@@ -2042,6 +2075,9 @@ msgstr ""
 msgid "Every clock in the bank jumps: the time lock opens 90 s later"
 msgstr ""
 
+msgid "Every guard is on their toes"
+msgstr ""
+
 msgid "Everybody on the floor!"
 msgstr ""
 
@@ -2622,6 +2658,9 @@ msgstr "CASSE RATÉ"
 msgid "HEIST ROULETTE"
 msgstr "HEIST ROULETTE"
 
+msgid "HEISTING FOR DUMMIES"
+msgstr ""
+
 msgid "HIRED HELP (host: hold E) — paid from the take"
 msgstr ""
 
@@ -2761,6 +2800,9 @@ msgstr "Braquage terminé"
 
 #, c-format
 msgid "Heist finished (over in %s s)"
+msgstr ""
+
+msgid "Heisting for Dummies: The Complete Fictional Guide"
 msgstr ""
 
 msgid "Helipad"
@@ -3941,6 +3983,9 @@ msgstr ""
 msgid "No power — it's dead for another %d s"
 msgstr ""
 
+msgid "No route chosen. Pick one on the van's board next time."
+msgstr ""
+
 msgid "No saboteur"
 msgstr ""
 
@@ -4283,6 +4328,9 @@ msgstr ""
 msgid "Over what? Oh — %s."
 msgstr ""
 
+msgid "Over zero copies sold!"
+msgstr ""
+
 msgid "Overachiever"
 msgstr "Bon élève"
 
@@ -4429,6 +4477,9 @@ msgstr "Ramasser"
 #, c-format
 msgid "Pick up %s"
 msgstr "Ramasser : %s"
+
+msgid "Pick up Heisting for Dummies"
+msgstr ""
 
 #, c-format
 msgid "Pick up loot 30% faster"
@@ -4587,6 +4638,9 @@ msgstr ""
 
 #, c-format
 msgid "Preview only: %s"
+msgstr ""
+
+msgid "Prise open the barrel hatch"
 msgstr ""
 
 msgid "Privacy"
@@ -7177,7 +7231,7 @@ msgstr "Blanc"
 msgid "Who are you surrendering to? ...Oh. Oh no."
 msgstr ""
 
-msgid "Who was the saboteur? Ballots stay secret until the reveal."
+msgid "Who was the saboteur? Point them out. Ballots stay secret until the reveal."
 msgstr ""
 
 msgid "Who wrapped you up like a birthday present?"

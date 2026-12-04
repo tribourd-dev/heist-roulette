@@ -22,6 +22,7 @@ signal route_chosen(index: int)
 const NetUtil := preload("res://scripts/net_util.gd")
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const LOCK_TIME := 1.0
+const REFRESH_HZ := 4.0
 ## Where the cards hang (heist space): across the cargo, just inside the open
 ## rear, facing the rear (read walking in). The cargo's walls are taken: the
 ## hired-help board, the radio and the tool rack (docs/DECISIONS.md).
@@ -44,6 +45,7 @@ var _cards: Array[Node3D] = []
 var _labels: Array[Label3D] = []
 var _build := ""
 var _shown := ""
+var _acc := 0.0
 
 
 ## heist.gd's one line: a route board beside the planning board.
@@ -260,7 +262,11 @@ func lists_steps() -> bool:
 	return heist != null and heist.is_staging()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_acc += delta
+	if _acc < 1.0 / REFRESH_HZ:
+		return  # the cards change rarely: a vote, a lock, the arrival
+	_acc = 0.0
 	if heist != null and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		_forget_stale()  # a new layout: the old stamp goes
 	var on := enabled()
