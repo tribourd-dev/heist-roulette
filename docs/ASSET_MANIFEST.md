@@ -680,3 +680,9 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Sheet music on the grand piano's stand | `roles/lng_anthem.gd` (two boxes) | A music stand with an open score titled for the Founder; reads apart from the piano at 4 m |
 | Sound: the lunch bell | `can_bell.gd` (no sound yet; the lever's 15 m noise is silent) | A loud brass hand bell, 1.5 s, heard across the canteen |
 | Sound: the Founder's anthem on piano | `lng_anthem.gd` (no sound yet) | An original pompous anthem, about 40 s, loopable to the lever's window |
+| The server room's reboot console | `roles/srv_reboot.gd` (two boxes) | A rack console with a big guarded red switch; reads as "reboot" at 4 m |
+| The control room's vault laser switch | `roles/ctl_lasers.gd` (a plate and a lamp) | A key switch on a labelled plate with a red/green lamp, visible from the operator's desk |
+| The roof's breaker cabinet | `roles/pln_breaker.gd` (two boxes) | A weathered breaker cabinet with a big throw handle; readable at 8 m on the roof |
+| The pump room's flood valve | `roles/pmp_valve.gd` (two boxes) | A red wheel valve on a fat pipe, "DO NOT OPEN" stencil |
+| Flood water in the gate hall | five SlipTrip puddle discs | A shallow water sheet over the gate hall floor, ripples, readable as slippery |
+| Sounds: the server relay click, the breaker thunk and emergency hum, pipes groaning and water | levers are silent today (their noise is gameplay only) | Click 0.3 s; thunk 0.5 s plus a 60 s hum loop; pipes 2 s plus running water loop |

@@ -68,6 +68,10 @@ const MIRROR_SPOTS := {
 	"CanBell": preload("res://scripts/levels/grand_bank/roles/can_bell.gd").AT,
 	"TrdRush": preload("res://scripts/levels/grand_bank/roles/trd_rush.gd").AT,
 	"LngAnthem": preload("res://scripts/levels/grand_bank/roles/lng_anthem.gd").PIANO,
+	"SrvReboot": preload("res://scripts/levels/grand_bank/roles/srv_reboot.gd").AT,
+	"CtlLasers": preload("res://scripts/levels/grand_bank/roles/ctl_lasers.gd").AT,
+	"PlnBreaker": preload("res://scripts/levels/grand_bank/roles/pln_breaker.gd").AT,
+	"PmpValve": preload("res://scripts/levels/grand_bank/roles/pmp_valve.gd").AT,
 }
 
 

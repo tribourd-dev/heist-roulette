@@ -1392,6 +1392,10 @@ msgstr ""
 msgid "Black out a camera with the EMP or the jammer."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pln_breaker.gd
+msgid "Blackout: the bank is on emergency lighting"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Blow the bay's roller door with a charge"
 msgstr ""
@@ -5585,6 +5589,10 @@ msgstr ""
 msgid "Open the boardroom's box for the cabinet key"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pmp_valve.gd
+msgid "Open the flood valve"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Open the safe or the loaded truck yourself."
 msgstr ""
@@ -6223,6 +6231,10 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "Rear-lane cellar hatch"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/srv_reboot.gd
+msgid "Reboot the camera server"
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -7137,6 +7149,10 @@ msgstr ""
 msgid "Switch on the floor polisher and hold on"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/ctl_lasers.gd
+msgid "Switch the vault laser off"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "System default"
 msgstr ""
@@ -7805,6 +7821,10 @@ msgstr ""
 msgid "The camera on the pole recorded your face as you walked in. Mask up out of sight ({mask}), then take the tapes from the recorder by the office panel."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/srv_reboot.gd
+msgid "The camera server is rebooting"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The camera's off. The guard isn't. Let him see you: his \"?\" fills, then he WARNS you and it turns red. Get out of his sight before the warning fills."
 msgstr ""
@@ -7999,6 +8019,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The garage takes a staff card. Mine's right here. I shouldn't have said that."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/pmp_valve.gd
+msgid "The gate hall is flooded"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -8532,6 +8556,10 @@ msgstr ""
 msgid "The vault key card"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/ctl_lasers.gd
+msgid "The vault laser is switched off"
+msgstr ""
+
 #: scripts/levels/grand_bank/vault_thermal_lock.gd
 msgid "The vault's thermal lock: a thermal drill burns through it"
 msgstr ""
@@ -8861,6 +8889,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Training said to check every corner."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/pln_breaker.gd
+msgid "Trip the breaker"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
