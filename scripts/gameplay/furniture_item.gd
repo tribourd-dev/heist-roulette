@@ -46,6 +46,16 @@ func describe() -> String:
 	return display_name()
 
 
+## A chair clatters, a cone thuds light, a parcel thumps like a bag (#444).
+func impact_kind() -> String:
+	match furniture:
+		"cone":
+			return "soft"
+		"parcel":
+			return "bag"
+	return "wood"
+
+
 func body_mass() -> float:
 	return float(_def().mass)
 

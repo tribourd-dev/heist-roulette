@@ -3,7 +3,8 @@ extends Node
 ## Looping sounds and ambience (#71, audio spec "Tools", "Level", "Police"):
 ## the drill and the laptop while someone uses them, a burning thermal charge,
 ## live laser grids, active cameras, the van's engine once the alarm is up, police sirens that close
-## in as the police timer falls, and a room tone per target.
+## in as the police timer falls, a room tone per target, and (#444) the
+## Founder's Statue wobbling, the gold cart rolling and loose things scraping.
 ##
 ## Every peer works these out for itself from synced state (players'
 ## `using_tool`, the roll-up doors' `burn_left`, the cameras, the heist's state,
@@ -23,7 +24,7 @@ const TICK := 0.25
 const FADE := 0.6
 ## Tools whose use loops while the hold runs: tool id -> sound.
 const TOOL_LOOPS := {"drill": "drill", "laptop": "laptop"}
-## sound -> [max distance in metres (0 = flat), volume dB, bus].
+## sound -> [max distance in metres (0 = flat), volume dB, bus, optional fade-in s (else FADE)].
 const SOUNDS := {
 	"drill": [25.0, 0.0, "Loops"],  # i18n-ignore
 	"laptop": [8.0, 0.0, "Loops"],  # i18n-ignore
@@ -34,16 +35,34 @@ const SOUNDS := {
 	"van_ride": [0.0, -3.0, "Ambience"],  # i18n-ignore (the ride's engine rumble, #400)
 	"sirens": [0.0, 0.0, "Ambience"],  # i18n-ignore
 	"room": [0.0, -6.0, "Ambience"],  # i18n-ignore
+	"statue_wobble": [20.0, 0.0, "Loops"],  # i18n-ignore (#444)
+	"cart_roll": [18.0, 0.0, "Loops"],  # i18n-ignore (#444)
+	"scrape": [10.0, 0.0, "Loops", 0.12],  # i18n-ignore (#444: a bump is short, so it comes in fast)
 }
 ## Sirens: this quiet (dB) with the whole police timer left, rising to SIREN_NEAR_DB
 ## as it runs out, and SIREN_ASSAULT_DB once the police storm in.
 const SIREN_FAR_DB := -26.0
 const SIREN_NEAR_DB := -8.0
 const SIREN_ASSAULT_DB := -6.0
+## The statue's wobble rises from WOBBLE_START_DB to full over WOBBLE_RISE s
+## (the brief: "a hum that rises until it's steadied").
+const WOBBLE_START_DB := -12.0
+const WOBBLE_RISE := 2.0
+## The gold cart rolls (cart_roll) from ROLL_MIN m/s on the flat, at full volume
+## from ROLL_FULL (about the pair's pace), quieter (ROLL_QUIET_DB) at a crawl.
+const ROLL_MIN := 0.3
+const ROLL_FULL := 3.0
+const ROLL_QUIET_DB := -10.0
+## Faster than this (m/s) between two ticks, it was put somewhere (Play again, a teleport): no roll.
+const ROLL_JUMP := 8.0
+## At most this many scrapes at once, the nearest to the listener (a pile shoved together).
+const MAX_SCRAPES := 3
 
 var _t := 0.0
 var _loops := {}  # key -> {player, node (Node3D or null), sound, target_db, db}
 var _last_tools := {}  # player name -> using_tool last seen (for the --log line)
+var _wobble_since := {}  # statue instance id -> when its wobble started (ms)
+var _last_flat := {}  # cart instance id -> [position, ms] at the last tick
 
 
 # --- Pure rules (unit-tested) -------------------------------------------------------
@@ -57,6 +76,18 @@ static func siren_db(state: int, time_left: float, total: float) -> float:
 		return -80.0
 	var near := 1.0 - clampf(time_left / maxf(total, 1.0), 0.0, 1.0)
 	return lerpf(SIREN_FAR_DB, SIREN_NEAR_DB, near)
+
+
+## The wobble's volume (dB) `t` seconds after it started.
+static func wobble_db(t: float) -> float:
+	return lerpf(WOBBLE_START_DB, 0.0, clampf(t / WOBBLE_RISE, 0.0, 1.0))
+
+
+## The cart's roll volume (dB) at `speed` m/s on the flat, or -80 below ROLL_MIN.
+static func roll_db(speed: float) -> float:
+	if speed < ROLL_MIN:
+		return -80.0
+	return lerpf(ROLL_QUIET_DB, 0.0, clampf((speed - ROLL_MIN) / (ROLL_FULL - ROLL_MIN), 0.0, 1.0))
 
 
 ## Placeholders for loops with no file yet: sound -> [the loop to use, pitch
@@ -98,9 +129,9 @@ func _process(delta: float) -> void:
 	if _t >= TICK:
 		_t = 0.0
 		_reconcile(_wanted())
-	var step := 80.0 * delta / FADE
 	for key in _loops.keys():
 		var l: Dictionary = _loops[key]
+		var step := 80.0 * delta / (float(l.fade) if l.db < l.target_db else FADE)
 		if l.node != null:
 			if not is_instance_valid(l.node) or not l.node.is_inside_tree():
 				l.target_db = -80.0  # freed, or a level being swapped out (Play again)
@@ -133,6 +164,8 @@ func _wanted() -> Dictionary:
 	if sirens > -80.0:
 		out["sirens"] = {"sound": "sirens", "node": null, "db": sirens}
 	if not active:
+		_last_flat.clear()  # a reading across Play again would be a jump, not a roll (QA)
+		_wobble_since.clear()
 		return out
 	var players: Array = heist.players_root.get_children() if heist.players_root else []
 	for p: Node in players:
@@ -152,7 +185,52 @@ func _wanted() -> Dictionary:
 		for c: Node in get_tree().get_nodes_in_group("security_cameras"):
 			if c is Node3D and c.get("jammed_left") != null and c.jammed_left <= 0.0:
 				out["cam:%d" % c.get_instance_id()] = {"sound": "camera_servo", "node": c, "db": 0.0}
+	_loose_loops(out)
 	return out
+
+
+## The statue's wobble, the cart's roll and scrapes (#444), from synced state:
+## FounderStatue.wobbling, where the cart is drawn, Carryable.sliding.
+func _loose_loops(out: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	var seen := {}
+	var scrapes: Array[Node3D] = []
+	for it: Node in get_tree().get_nodes_in_group("loose_items"):
+		if not it is Node3D or not it.is_inside_tree():
+			continue
+		var id := it.get_instance_id()
+		seen[id] = true
+		if it.get("wobbling") == true:
+			if not _wobble_since.has(id):
+				_wobble_since[id] = now
+			out["wobble:%d" % id] = {"sound": "statue_wobble", "node": it, "db": wobble_db((now - int(_wobble_since[id])) / 1000.0)}
+		else:
+			_wobble_since.erase(id)
+		if it is GoldCart:
+			var pos: Vector3 = (it as Node3D).global_position
+			var last: Array = _last_flat.get(id, [pos, now])
+			_last_flat[id] = [pos, now]
+			var dt := (now - int(last[1])) / 1000.0
+			var d: Vector3 = pos - (last[0] as Vector3)
+			# No reading over a long gap (a frame hitch, a pause): only from tick to tick.
+			var speed := Vector2(d.x, d.z).length() / dt if dt > 0.0 and dt <= TICK * 3.0 else 0.0
+			var db := roll_db(speed)
+			if db > -80.0 and speed < ROLL_JUMP and absf(d.y) < 0.5:  # not riding the hoist, not put back by a rule
+				out["roll:%d" % id] = {"sound": "cart_roll", "node": it, "db": db}
+		elif it.get("sliding") == true and int(it.get("carried_by")) == 0:
+			scrapes.append(it)
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if scrapes.size() > MAX_SCRAPES and cam != null:
+		var at := cam.global_position
+		scrapes.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+	for it: Node3D in scrapes.slice(0, MAX_SCRAPES):
+		out["scrape:%d" % it.get_instance_id()] = {"sound": "scrape", "node": it, "db": 0.0}
+	for id in _last_flat.keys():
+		if not seen.has(id):
+			_last_flat.erase(id)
+	for id in _wobble_since.keys():
+		if not seen.has(id):
+			_wobble_since.erase(id)
 
 
 var _scan_cache: Array = []
@@ -222,7 +300,7 @@ func _reconcile(want: Dictionary) -> void:
 			if w.has("at"):
 				node = null  # a fixed spot (a laser grid's centre)
 		player.play()
-		_loops[key] = {"player": player, "node": node, "sound": w.sound, "target_db": target, "db": -80.0}
+		_loops[key] = {"player": player, "node": node, "sound": w.sound, "target_db": target, "db": -80.0, "fade": cfg[3] if cfg.size() > 3 else FADE}
 		if Network.dev_log_positions:  # --log: real-run checks
 			print("[loops] %s %s %s" % [key, f.get_file(), "flat" if cfg[0] == 0.0 else "%.0f m" % cfg[0]])  # i18n-ignore
 

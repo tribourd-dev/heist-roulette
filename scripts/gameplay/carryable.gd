@@ -14,7 +14,9 @@ extends Area3D
 ## - A throw that reaches a person bonks them (bonk.gd, #335) and drops.
 ## - It comes to rest out of reach (a shelf top, a gap): it goes to the nearest
 ##   walkable point (Reach), so a throw never soft-locks the heist.
-## - Landing hard makes a noise by speed and mass (impact_radius).
+## - Landing hard makes a noise by speed and mass (impact_radius), and a thud
+##   everyone hears by what it is (impact_kind; Sfx.impact, #444). Shoved
+##   along the floor it scrapes (`sliding`, synced; Loops plays the scrape).
 ## - At its level spot, or put somewhere by a rule (a reset, a lift, the van),
 ##   its body is parked: frozen, led by the item, until something moves it.
 ##
@@ -47,6 +49,16 @@ const NOISE_MIN := 2.0
 const NOISE_MAX := 10.0
 ## How fast a client's tumble catches up with the synced one (1/s).
 const SLERP_RATE := 14.0
+## Sliding (#444): on the floor and moving along it at least this fast (m/s),
+## and up or down no faster than SLIDE_MAX_VY.
+const SLIDE_SPEED := 0.7
+const SLIDE_MAX_VY := 0.5
+## Once sliding it stays so this long (s) after the slide stops: a short bump
+## still scrapes audibly (QA).
+const SLIDE_HOLD := 0.4
+## Just let go of (G, a knock-out): its landing makes no thud for this long
+## (ms), the drop already has its sound (bag_dropped).
+const DROP_HUSH_MS := 700
 
 var heist   # heist.gd, set by the level builder
 var home := Vector3.ZERO
@@ -58,6 +70,8 @@ var flying := false
 ## Where the host has it (clients interpolate it), and how it lies.
 var net_pos := Vector3.ZERO
 var tumble := Quaternion.IDENTITY
+## Host-decided: being shoved along the floor (the scrape loop, #444).
+var sliding := false
 ## How it stands where the level put it (furniture is turned; Play again turns it back).
 var home_tumble := Quaternion.IDENTITY
 
@@ -74,6 +88,9 @@ var _written := Vector3.INF  # host: where the body last put it (anything else m
 var _phys_carried := false  # host
 var _settle_pending := false  # host: it moved since it last came to rest
 var _last_body_pos := Vector3.ZERO  # host: the body last tick (the bonk's swept segment)
+var _hush_until_ms := -1  # host: no landing thud before this (just let go of)
+var _touched := false  # host: thrown, it has touched something since (a skid scrapes)
+var _slide_left := 0.0  # host: seconds `sliding` stays on (SLIDE_HOLD)
 
 var _interp := NetInterp.new()  # clients
 var _sync: MultiplayerSynchronizer
@@ -98,13 +115,16 @@ func _ready() -> void:
 	sphere.radius = 0.4
 	shape.shape = sphere
 	add_child(shape)
+	add_to_group("loose_items")  # Loops: the statue's wobble, the cart's roll, scrapes (#444)
 
 	_build_visual()
 	var props: Array[String] = [".:position", ".:carried_by", ".:flying"]
 	if physical():
-		props = [".:net_pos", ".:tumble", ".:carried_by", ".:flying"]
+		props = [".:net_pos", ".:tumble", ".:carried_by", ".:flying", ".:sliding"]
 	props.append_array(extra_sync())
 	_sync = NetUtil.add_sync(self, props, NetUtil.MOVE_EVERY)
+	if physical():  # almost never changes: sent only when it does (QA, #444)
+		_sync.replication_config.property_set_replication_mode(NodePath(".:sliding"), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
 	var sync := _sync
 	if physical():
 		sync.synchronized.connect(_on_synced)
@@ -116,6 +136,8 @@ func reset() -> void:
 	last_touch = 0
 	carried_by = 0
 	flying = false
+	sliding = false
+	_slide_left = 0.0
 	position = home
 	net_pos = home
 	tumble = home_tumble
@@ -138,6 +160,7 @@ func launch(from: Vector3, velocity: Vector3, by := 0) -> void:
 		last_touch = by
 	_bonked = false
 	_flight_t = 0.0
+	_touched = false
 	var b := _host_body()
 	if b == null:
 		# Not physical (the Founder's Statue): it just comes down where it is.
@@ -220,6 +243,27 @@ func needs_reach() -> bool:
 ## Walking into it shoves it even at its level spot (furniture); otherwise only once it's loose.
 func shove_at_home() -> bool:
 	return false
+
+
+## Which thud it makes landing hard (#444): "soft" (a tool, a cone, anything
+## up to ItemBody.MASS_LIGHT), "bag", "wood" (a knocked prop), or "" for none
+## (the gold cart, the statue: they have their own sounds).
+func impact_kind() -> String:
+	return impact_kind_for(self)
+
+
+## Pure (on a node's tool_id / prop / mass): the default impact_kind.
+static func impact_kind_for(it: Node) -> String:
+	if it.get("tool_id") != null:
+		return "soft"
+	if it.get("prop") != null:
+		return "wood"
+	return "soft" if ItemBody.mass_for(it) <= ItemBody.MASS_LIGHT else "bag"
+
+
+## Pure: sliding along the floor at velocity `v` with something under it.
+static func is_sliding(v: Vector3, touching: bool) -> bool:
+	return touching and Vector2(v.x, v.z).length() >= SLIDE_SPEED and absf(v.y) <= SLIDE_MAX_VY
 
 
 ## Its mass (kg) for ItemBody; 0 = by kind (ItemBody.mass_for).
@@ -308,12 +352,15 @@ func _host_step(b: ItemBody, delta: float) -> void:
 			b.collision_layer = 0  # on someone's back: it bumps into nothing
 			tumble = Quaternion.IDENTITY
 			last_touch = carried_by
+		sliding = false
+		_slide_left = 0.0
 		b.global_position = global_position
 		_written = global_position
 		return
 	if _phys_carried:
 		# Just let go where a rule put it (G, a knock-out, a disconnect): it settles there.
 		_phys_carried = false
+		_hush_until_ms = Time.get_ticks_msec() + DROP_HUSH_MS
 		b.collision_layer = PhysBody.LAYER
 		b.global_transform = Transform3D(Basis.IDENTITY, global_position)
 		b.wake()
@@ -327,16 +374,28 @@ func _host_step(b: ItemBody, delta: float) -> void:
 		if not b.parked:
 			b.park()
 		flying = false
+		sliding = false
+		_slide_left = 0.0
 		_written = global_position
 		_settle_pending = false
 		return
 	if b.freeze:
+		sliding = false
+		_slide_left = 0.0
 		return  # parked or asleep: nothing moves
 	var now := b.global_position
 	global_position = now
 	tumble = b.global_basis.get_rotation_quaternion()
 	_written = now
 	var v := b.linear_velocity
+	var touching := b.get_contact_count() > 0
+	if touching:
+		_touched = true
+	if (not flying or _touched) and impact_kind() != "" and is_sliding(v, touching):
+		_slide_left = SLIDE_HOLD
+	else:
+		_slide_left = maxf(0.0, _slide_left - delta)
+	sliding = _slide_left > 0.0
 	if v.length() > PhysBody.REST_SPEED:
 		_settle_pending = true
 	if thrown_by != 0 and not _bonked and v.length() > BONK_SPEED and heist != null \
@@ -386,6 +445,7 @@ func _settled(b: ItemBody) -> void:
 ## Host: the body hit something hard: a noise by speed and mass, unless a
 ## customer moved it last (like their footsteps, nobody's business).
 func _on_impact(speed: float, at: Vector3) -> void:
+	_thud(speed, at)
 	if heist == null or not heist.has_method("make_noise") or body == null:
 		return
 	if heist.has_method("is_active") and not heist.is_active():
@@ -394,6 +454,17 @@ func _on_impact(speed: float, at: Vector3) -> void:
 	if r <= 0.0 or _quiet():
 		return
 	heist.make_noise(at, r, false)  # walls muffle it
+
+
+## Host: the thud everyone hears (#444), unless it was just let go of (the
+## drop has its own) or it makes none. Soft under NOISE_SPEED.
+func _thud(speed: float, at: Vector3) -> void:
+	var kind := impact_kind()
+	if kind == "" or Time.get_ticks_msec() < _hush_until_ms or not is_inside_tree():
+		return
+	var sfx := get_tree().get_first_node_in_group("sfx")
+	if sfx != null and sfx.has_method("impact"):
+		sfx.impact(kind, at, speed < NOISE_SPEED)
 
 
 func _quiet() -> bool:
