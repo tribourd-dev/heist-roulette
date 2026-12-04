@@ -1047,6 +1047,10 @@ msgstr ""
 msgid "ANVIL & SONS ▼12"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/sdr_desk.gd
+msgid "APPOINTMENTS"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "ARCHIVES"
 msgstr ""
@@ -1466,8 +1470,16 @@ msgstr ""
 msgid "Bonk Bonk"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/sdr_desk.gd
+msgid "Book a box viewing (the vault clerk will walk you down)"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Book a box viewing at the appointment desk"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/sdr_desk.gd
+msgid "Booked: find the vault clerk in the deposit hall downstairs"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -7928,6 +7940,14 @@ msgstr ""
 msgid "The alarm went off."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/sdr_desk.gd
+msgid "The appointment desk: customers only"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/sdr_desk.gd
+msgid "The appointment desk: the vault clerk isn't at work"
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/bay_delivery.gd
 msgid "The armoured car is unloading: the hoist gates are open"
 msgstr ""
@@ -8786,6 +8806,14 @@ msgstr ""
 msgid "The vault"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/sdr_desk.gd
+msgid "The vault clerk hit the panic button!"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/sdr_desk.gd
+msgid "The vault clerk is walking a customer to the day gate"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "The vault door"
 msgstr ""
@@ -8824,6 +8852,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The vice-presidents' offices, executive floor, north-east: two of the three desks have a sticky note with a digit."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/sdr_desk.gd
+msgid "The viewing is booked and the day gate is open"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
