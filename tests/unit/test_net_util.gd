@@ -52,3 +52,32 @@ func test_traffic_line_offline() -> void:
 	var line := NetUtil.traffic_line(multiplayer, [])
 	assert_string_starts_with(line, "[net] ")
 	assert_string_contains(line, "stale=0")
+
+
+
+## A real server and client (#569): the round trip shows while the client is
+## connected, and once it has left the line asks ENet for nothing it lacks.
+func test_traffic_line_rtt_and_a_peer_that_left() -> void:
+	var port := PortForTests.get_port() + 7
+	var server := ENetMultiplayerPeer.new()
+	assert_eq(server.create_server(port, 4), OK)
+	var client := ENetMultiplayerPeer.new()
+	assert_eq(client.create_client("127.0.0.1", port), OK)
+	for i in 200:
+		server.poll()
+		client.poll()
+		var up := server.host.get_peers().any(func(q: ENetPacketPeer) -> bool:
+			return q.get_state() == ENetPacketPeer.STATE_CONNECTED)
+		if up and client.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+			break
+		await wait_physics_frames(1)
+	var api := SceneMultiplayer.new()
+	api.multiplayer_peer = server
+	server.poll()
+	assert_string_contains(NetUtil.traffic_line(api, []), "rtt=", "a connected client's round trip")
+	client.close()
+	server.poll()
+	var line := NetUtil.traffic_line(api, [])
+	assert_string_contains(line, "sent=", "still an ENet line once the client left")
+	api.multiplayer_peer = null
+	server.close()
