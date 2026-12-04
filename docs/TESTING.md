@@ -22,7 +22,9 @@ Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=re
 
 ### Unit-test shards (#437)
 
-`tools/test.sh` imports once, then splits the test files into `TEST_JOBS` shards (default half the cores, at most 6; CI sets 4) and runs each in its own headless Godot:
+`tools/test.sh` imports once, then splits the test files into `TEST_JOBS` shards (default half the cores, at most 9; CI sets 4) and runs each in its own headless Godot:
+
+**How `tools/check.sh` stays quick (2026-12-04: ~13.7 min → ~6 min on 16 threads).** It imports once (then sets `HR_IMPORTED=1`, which only it may set, so its stages skip their own ~10 s import). The asset check batches its Git LFS check into one `git cat-file`; lint runs `gdlint` in parallel chunks. The session check runs its sections in lanes, each lane with its own port (`check_port 1..4`) and its own user data (`.smoke/session/data_laneN`): 4 lanes on 8+ cores, one below (CI), `SESSION_LANES` to pick; every section must end with a `DONE` line or it fails. On 12+ cores the smoke test, session check and quick playtests run side by side (logs in `.smoke/check/`), else one after another (`CHECK_SERIAL=1` forces that). After adding or slowing tests, rebalance the shards with `TEST_TIMINGS_UPDATE=1 tools/test.sh`.
 
 - **Balanced by measured time**: `tests/test_timings.tsv` lists each file's seconds (a GUT pre-run hook, `tests/timing_hook.gd`, records them). A file not in the table is estimated from its size. Each file goes, longest first, to the least-loaded shard. Refresh the table after big test changes: `TEST_TIMINGS_UPDATE=1 tools/test.sh` (times from a parallel run are a little inflated, which is fine for balancing).
 - **Isolated**: each shard has its own `HR_TEST_PORT` (`check_port` +4..+9: clear of the smoke test's +0, the session check's +1..+3 and the playtests' +10 up, and of other worktrees) and its own user data dir (`APPDATA` on Windows, `XDG_DATA_HOME` on Linux), so `user://` saves can't collide. A file always runs whole in one shard, so `before_all` and file-level state work as before.
