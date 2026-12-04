@@ -58,6 +58,9 @@ var keyholder: Node3D
 ## The tier this level was built for (Hard adds a guard), so clients can tell
 ## when the host changed it.
 var built_difficulty := Difficulty.DEFAULT
+## Built in full (build()), or only the street and the van for the ride
+## (build_ride(), #555: the brake builds the target).
+var full := false
 ## Layout variant (#81): the seed this level was built from. Odd seeds mirror
 ## the target left to right; choice() picks the rest. Seed 0 = the original
 ## layout (dev runs and tests).
@@ -150,8 +153,7 @@ func build() -> void:
 	nm.agent_height = 1.75
 	_nav.navigation_mesh = nm
 	add_child(_nav)
-	built_seed = int(heist.get("layout_seed")) if heist != null and heist.get("layout_seed") != null else 0
-	mirrored = built_seed % 2 == 1
+	_read_seed()
 	# The street, van and green zone are symmetric; the ground and its holes
 	# (a basement's stairs, #259) mirror with the layout like everything else.
 	_build_street()
@@ -168,7 +170,32 @@ func build() -> void:
 	# Draw calls (#259 architecture kit): merge the static visual-only meshes.
 	if Arch.batching_enabled():
 		_batch_visuals()
+	full = true
 	build_ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## The ride's level (#555): only the street, the dispatch van and its door, and
+## the green zone, a few milliseconds. Nothing of the target and no navmesh
+## bake: the ride hides the level and stands the crew on its own cargo floor,
+## and the brake builds the target (TargetLoad). Everything a level answers
+## from its seed (brief, ways_in, jobs, choice, the Grand Bank's routes) still
+## works on it.
+func build_ride() -> void:
+	var t0 := Time.get_ticks_usec()
+	_nav = NavigationRegion3D.new()
+	_nav.name = "Nav"
+	add_child(_nav)
+	_read_seed()
+	_build_street()
+	built_difficulty = Difficulty.of(heist)
+	full = false
+	bake_ms = 0.0
+	build_ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+func _read_seed() -> void:
+	built_seed = int(heist.get("layout_seed")) if heist != null and heist.get("layout_seed") != null else 0
+	mirrored = built_seed % 2 == 1
 
 
 ## Leaving the tree (Play again, a job-board switch): the map's answers can

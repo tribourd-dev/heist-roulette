@@ -59,7 +59,6 @@ func _run() -> void:
 
 
 func _play(index: int, route: Dictionary) -> bool:
-	var lvl := _lvl()
 	_heist.restart_heist()
 	await _frames(10)
 	var board: RouteBoard = _heist.get_node("RouteBoard")
@@ -67,6 +66,7 @@ func _play(index: int, route: Dictionary) -> bool:
 	board.lock(index)
 	_heist.start_heist()
 	await _frames(5)
+	var lvl := _lvl()  # after the start: on the ride the target isn't built yet (#555)
 	_heist.unmasked_ids = PackedInt32Array()  # masked: free to act
 	_heist.cameras_on = false
 	_p = _heist.get_player(1)

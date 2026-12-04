@@ -47,17 +47,18 @@ func _other() -> Node3D:
 
 
 func _physics_process(delta: float) -> void:
-	if _heist == null or not is_instance_valid(_heist) or _cart() == null:
+	if _heist == null or not is_instance_valid(_heist):
 		return
 	_t += delta
-	if _t >= 1.0 and _cart().carried_by != 0:
+	if _t >= 1.0 and _cart() != null and _cart().carried_by != 0:
 		_t = 0.0
 		var c := _cart()
 		print("[cart-run] cart at (%.1f, %.1f) carried_by=%d helper=%d lurch=%s" % [c.global_position.x, c.global_position.z,
 			c.carried_by, c.helper, c.lurch_left > 0.0])
 	if multiplayer.is_server() and _heist.is_staging() and _other() != null and not _started:
 		_heist.start_heist()  # both of us in staging first: a late joiner would only spectate
-	if not _started and _heist.is_active() and _me() != null and _other() != null:
+	# The cart is in the target, built once the heist starts (#555: not on the ride).
+	if not _started and _heist.is_active() and _me() != null and _other() != null and _cart() != null:
 		_started = true
 		if multiplayer.is_server():
 			_host_script()
