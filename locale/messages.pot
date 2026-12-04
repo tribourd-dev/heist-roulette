@@ -22,6 +22,7 @@ msgstr ""
 msgid "%d of %d have voted"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/lever_room.gd
 #: scripts/ui/hud_mode.gd
 #: scripts/ui/lineup_screen.gd
 #, c-format
@@ -4761,6 +4762,10 @@ msgstr ""
 msgid "Lumière Jewellers"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/can_bell.gd
+msgid "Lunch is served!"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Lying down on company time. Great."
 msgstr ""
@@ -5906,6 +5911,10 @@ msgstr ""
 msgid "Play again"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/lng_anthem.gd
+msgid "Play the Founder's anthem"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_gags.gd
 msgid "Play the grand piano"
 msgstr ""
@@ -6297,6 +6306,10 @@ msgstr ""
 msgid "Ring the canteen's lunch bell"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/can_bell.gd
+msgid "Ring the lunch bell"
+msgstr ""
+
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "Rip out the phone (loud)"
 msgstr ""
@@ -6391,6 +6404,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
 msgid "SELL!"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/trd_rush.gd
+msgid "SELL! Every eye is on the trading floor"
 msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
@@ -7633,6 +7650,10 @@ msgstr ""
 msgid "The Founder's Statue: left behind, dented once"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/lng_anthem.gd
+msgid "The Founder's anthem: all rise!"
+msgstr ""
+
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "The Founder's ledger"
 msgstr ""
@@ -7990,6 +8011,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The grand hall: the chandelier's winch is on the mezzanine. Both hall guards come running to the crash."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/hal_crash.gd
+msgid "The hall guards are gawping at the chandelier"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
