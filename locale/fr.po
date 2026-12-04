@@ -8134,18 +8134,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "Ace left the laptop by the office panel."
-#~ msgstr "Ace a laissé l'ordinateur portable près du panneau du bureau."
-
-#~ msgid "Keep away from the crew and the guard."
-#~ msgstr "Restez loin de l'équipe et du garde."
-
-#~ msgid "Now get the alarm tripped: let the camera on the pole see you."
-#~ msgstr "Maintenant, déclenchez l'alarme : laissez la caméra sur le poteau vous voir."
-
-#~ msgid "Stand in front of the camera by the roller door."
-#~ msgstr "Placez-vous devant la caméra près du rideau métallique."
-
-#~ msgid "The crew turns the camera off. Once they've moved on, sneak in and turn it back ON with the laptop."
-#~ msgstr "L'équipe coupe la caméra. Une fois qu'ils sont passés, faufilez-vous et RALLUMEZ-la avec le portable."
