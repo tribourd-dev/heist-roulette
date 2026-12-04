@@ -715,8 +715,8 @@ func carrying_heavy(peer: int) -> bool:
 		return true  # a body over the shoulder (#410)
 	if HandTruck.of_peer(level, peer) != null:
 		return true  # wheeling the hand truck (#259): no sprint or jump
-	if GoldCart.helping(self, peer) != null:
-		return true  # on the other side of the gold cart (#339)
+	if GoldCart.helping(self, peer) != null or BullionCart.helping(level, peer) != null:
+		return true  # on the other side of the gold cart (#339) or the bullion cart (#506)
 	var bag = carried_bag(peer)
 	return bag != null and not bag.light
 
@@ -727,12 +727,16 @@ func carry_speed(peer: int, normal: float) -> float:
 	var cart := GoldCart.helping(self, peer)
 	if cart != null:
 		return cart.carry_speed(normal)  # the helper goes at the cart's pace (#339)
+	var bullion := BullionCart.helping(level, peer)
+	if bullion != null:
+		return bullion.pace_for(bullion.pushed_by)  # the bullion cart's other side (#506)
 	var bag = carried_bag(peer)
 	if bag != null and bag.has_method("carry_speed"):
 		return bag.carry_speed(normal)  # the Founder's Statue (founder_statue.gd)
 	var dragging := _hostages != null and _hostages.dragging(peer) != ""
-	if HandTruck.of_peer(level, peer) != null and not dragging and (bag == null or HandTruck.is_drum(bag)):
-		return HandTruck.SPEED  # the truck rolls a drum (or nothing), not other loot or a hostage
+	var truck := HandTruck.of_peer(level, peer)
+	if truck != null and not dragging and (bag == null or HandTruck.is_drum(bag)):
+		return truck.pace_for(peer)  # the truck rolls a drum (or nothing), not other loot or a hostage
 	return HandTruck.DRUM_SPEED if HandTruck.is_drum(bag) else normal
 
 
@@ -826,7 +830,7 @@ func hands_full(peer: int) -> bool:
 func _hands_full(peer: int) -> bool:
 	return carried_item(peer) != null or (_hostages != null and _hostages.dragging(peer) != "") \
 		or (_limp_bodies != null and _limp_bodies.carried_by(peer) != null) \
-		or GoldCart.helping(self, peer) != null  # both hands on the cart (#339)
+		or GoldCart.helping(self, peer) != null or BullionCart.helping(level, peer) != null  # both hands on a cart (#339, #506)
 
 
 func get_civilians() -> Array:
@@ -1363,6 +1367,8 @@ func request_drop() -> void:
 		HandTruck.of_peer(level, sender).let_go("dropped")  # G with empty hands (#259)
 	elif GoldCart.helping(self, sender) != null:
 		GoldCart.helping(self, sender).release_helper(sender)  # G: let go of the cart's other side (#339)
+	elif BullionCart.helping(level, sender) != null:
+		BullionCart.helping(level, sender).release_helper(sender)  # G: and the bullion cart's (#506)
 
 
 ## What `peer` can take from `target` with the T key: {prompt, time} or {}.
