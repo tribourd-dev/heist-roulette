@@ -64,13 +64,15 @@ static func card_for(role: String, objective_id: String, colorblind := false) ->
 
 
 ## Lines for the HUD's secret corner: your objective, or the saboteur's tasks.
-static func secret_lines(role: String, objective_id: String, task_lines: PackedStringArray) -> PackedStringArray:
+## `informant` (the saboteur's own machine, Informant: #517): {missions: [ids],
+## done: [ids], called: bool, sting: bool}. Empty before the missions arrive.
+static func secret_lines(role: String, objective_id: String, task_lines: PackedStringArray,
+		informant := {}) -> PackedStringArray:
 	var lines := PackedStringArray()
 	if role == "saboteur":
-		lines.append(I18n.t("SABOTAGE — only you can see this"))
-		lines.append(I18n.t("You win if the crew is caught, SWAT seals the building, or the van leaves short of the score."))
-		lines.append("• " + Glyphs.fill(I18n.t("After the alarm: hold {interact} on the van's hood to stall it (once).")))
-		lines.append("• " + Glyphs.fill(I18n.t("After the alarm: hold {interact} on a pay phone to tip off the police (twice).")))
+		lines.append(I18n.t("INFORMANT — only you can see this"))
+		lines.append(I18n.t("Get the evidence, call it in, and be on the van when it leaves."))
+		lines.append_array(informant_lines(informant))
 		for t in task_lines:
 			lines.append("• " + t)
 		return lines
@@ -116,6 +118,43 @@ func _ready() -> void:
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(_objective)
 	hide()
+
+
+## What an informant mission asks (Informant.POOL), translated. Pure.
+static func mission_text(id: String) -> String:
+	match id:
+		"tag_bag":
+			return I18n.t("Slip a tracker into a loot bag (hold {take} on it) and see that bag secured.")
+		"witness_job":
+			return I18n.t("Be there, in sight, when the vault or safe opens.")
+		"hands_on":
+			return I18n.t("Use two different van tools on the job yourself.")
+		"face_time":
+			return I18n.t("Get up close to every crew member while casing.")
+		"insider":
+			return I18n.t("Hold up, grab, lead or tie a member of staff, or make one open up.")
+	return id
+
+
+## The informant's progress (Pure): each mission with ✓ once done, then the
+## call once both are, then the sting; the stall once they've called.
+static func informant_lines(inf: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	var missions: Array = inf.get("missions", [])
+	var done: Array = inf.get("done", [])
+	for m in missions:
+		out.append(("✓ " if m in done else "• ") + Glyphs.fill(mission_text(m)))
+	if missions.is_empty() or done.size() < missions.size():
+		return out
+	var called: bool = inf.get("called", false)
+	out.append(("✓ " if called else "• ") + I18n.t("Call your contact from a pay phone."))
+	if called:
+		if inf.get("sting", false):
+			out.append("✓ " + I18n.t("The sting is in place."))
+		else:
+			out.append("… " + I18n.t("The sting is setting up: keep the van here."))
+		out.append("• " + Glyphs.fill(I18n.t("Hold {interact} on the van's hood to stall it (once).")))
+	return out
 
 
 ## Pure (tested): where the band goes on a `screen` (logical size) for text

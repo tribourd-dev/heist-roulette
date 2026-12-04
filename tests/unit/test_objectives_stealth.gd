@@ -49,8 +49,9 @@ func test_every_target_offers_them_training_doesnt() -> void:
 		assert_true("brawler" in lvl.objective_ids() and "line_cutter" in lvl.objective_ids(), id)
 		lvl.free()
 	var tasks := SabotageTasks.for_level("bank")
-	assert_true("Make sure the pay phone stays connected." in tasks)
-	assert_false("Make sure the pay phone stays connected." in SabotageTasks.for_level("training"))
+	var phone_line := "Keep a pay phone working: you'll need it. Repair a cut line when nobody's looking."
+	assert_true(phone_line in tasks, "the informant needs a phone (#517)")
+	assert_false(phone_line in SabotageTasks.for_level("training"))
 	assert_eq(SabotageTasks.for_level("nowhere").size(), 0)
 
 

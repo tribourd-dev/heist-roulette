@@ -258,3 +258,34 @@ func test_play_again_takes_the_sting_down() -> void:
 	heist.reset_state()
 	assert_false(heist.get_sting().in_place())
 	assert_false(heist.get_informant().called())
+
+
+# --- The ending's line (#517) ------------------------------------------------------------
+
+func test_the_endings_line() -> void:
+	assert_eq(I18n.show(Sting.result_line("saboteur", false, B, true, true)), "Pulled over three blocks from the bank: the informant wins.")
+	assert_eq(I18n.show(Sting.result_line("crew", false, B, true, false)), "The informant was left behind: the crew wins.")
+	assert_eq(Sting.result_line("crew", false, B, false, true), "", "an ordinary crew win")
+	assert_eq(I18n.show(Sting.result_line("none", true, B, false, false)), "The bank wins.")
+	assert_eq(Sting.result_line("none", false, B, false, true), "", "a short getaway says so already")
+	assert_eq(Sting.result_line("none", true, -1, false, false), "", "no saboteur: as before")
+
+
+func test_the_sting_line_reaches_the_results() -> void:
+	roles.saboteur = B
+	_sting_in_place()
+	heist.cash = heist.score_line()
+	_board([HOST, A, B])
+	heist.request_interact("van")
+	assert_string_contains(I18n.show(heist.result_text), "Pulled over three blocks")
+
+
+func test_the_informant_is_told_the_sting_is_in_place() -> void:
+	roles.saboteur = HOST
+	var inf: Informant = heist.get_informant()
+	inf.deal(HOST, RandomNumberGenerator.new())
+	heist.get_sting().start()
+	heist.get_sting().tick(Sting.STING_SETUP - 1.0)
+	assert_false(inf.my_sting)
+	heist.get_sting().tick(1.0)
+	assert_true(inf.my_sting, "their corner says so")

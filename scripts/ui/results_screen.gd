@@ -593,7 +593,7 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 			who += " “%s”" % I18n.t(awards[p.id])  # the crew award, like a nickname
 		var line := "%s — %s" % [who, I18n.show(p.status)]
 		if p.id == saboteur:
-			line += " · SABOTEUR"
+			line += " · " + I18n.t("INFORMANT")
 		elif objectives.has(p.id):
 			line += " · " + Objectives.get_def(objectives[p.id]).get("text", "?")
 			if completed.has(p.id):
@@ -624,9 +624,9 @@ static func format_reveal(reveal: Dictionary, players: Array) -> PackedStringArr
 	if saboteur == -1:
 		lines.append(I18n.t("There was no saboteur this time."))
 	elif reveal.get("saboteur_left", false):
-		lines.append(I18n.t("The saboteur (%s) left the game.") % PlayerScript.name_for(saboteur))
+		lines.append(I18n.t("The informant (%s) left the game.") % PlayerScript.name_for(saboteur))
 	else:
-		lines.append(I18n.t("The saboteur was: %s") % PlayerScript.name_for(saboteur))
+		lines.append(I18n.t("%s was the informant.") % PlayerScript.name_for(saboteur))
 	return lines
 
 
@@ -648,7 +648,7 @@ static func title_for(winner: String, colorblind := false) -> Dictionary:
 		"crew":
 			return {"text": "CREW WINS", "color": Palette.good(colorblind)}
 		"saboteur":
-			return {"text": "SABOTEUR WINS", "color": Palette.danger(colorblind)}
+			return {"text": "THE INFORMANT WINS", "color": Palette.danger(colorblind)}
 	return {}
 
 

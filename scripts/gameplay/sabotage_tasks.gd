@@ -1,20 +1,19 @@
 class_name SabotageTasks
 extends RefCounted
-## Suggested sabotage tasks shown to the saboteur, per level (saboteur spec).
-## Pure data. Nothing tracks them: the saboteur wins if the crew doesn't get
-## out with the score (heist.gd decide_winner). The levers that work after the
-## alarm (stall the van, tip off the police) are listed by RoleCard.secret_lines.
-## Each task is deniable: a crew member could plausibly do the same by accident.
+## Suggested sabotage tasks shown to the informant, per level (the Informant
+## spec, "What happens to today's levers", #517). Pure data. Nothing tracks
+## them: the informant wins by their evidence missions, the call and the sting
+## (heist.gd decide_winner), all listed by RoleCard.secret_lines. These are
+## the deniable ways to blend in, slow the crew and be on the van when it
+## leaves. Lines that only helped the bank (trip the alarm, give the police
+## time) are gone: the bank's win is nobody's.
 
 const BY_LEVEL := {
 	"bank": [
-		"Get the alarm tripped: be seen by a guard or a camera.",
 		"Turn the security cameras back on after someone disables them.",
 		"Get an innocent crew member tied up.",
-		"After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people.",
 		"Make sure the drill never reaches the vault.",
 		"Leave a tool somewhere the crew won't find it.",
-		"Untie a hostage in the hostage area: the police get their time back.",
 		"Swap in a lemon: hold T on a tool on the rack (the sticker stays where it was).",
 		"Rig a bag with confetti: hold T on a loot bag; whoever throws it is in for a surprise.",
 	],
@@ -28,65 +27,48 @@ const BY_LEVEL := {
 		"Open the wrong truck first.",
 		"Make sure the spreader stays in the van.",
 		"Leave the gate chained (force it instead: it's loud).",
-		"Grab the driver: it trips the alarm.",
 		"Drill a truck lock: it's loud.",
-		"Untie a hostage in the hostage area: the police get their time back.",
-		"Be the last one to the van: every second you stall is a second the police get.",
+		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"casino": [
 		"Trip the count room lasers.",
-		"Let the pit boss see you acting (or grab him: it trips the alarm).",
 		"Waste the EMP: throw it where it does nothing.",
 		"Make sure the keycard cloner never gets a card.",
 		"Force a keycard door open: it's loud.",
-		"Untie a hostage in the hostage area: the police get their time back.",
-		"Be the last one to the van: every second you stall is a second the police get.",
+		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"chemical": [
 		"Set the thermal charge where a camera can see the glow.",
 		"Make sure the hand truck stays on the loading bay.",
 		"Drop a drum somewhere awkward: up the stairs is best.",
-		"Force the front office door: its alarm goes off at once.",
 		"Let the watchman see you acting: he goes straight for the phone.",
-		"Be the last one to the van: every second you stall is a second the police get.",
+		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"museum": [
-		"Smash the marked painting's case: the alarm goes off and the painting's ruined.",
 		"Step into the sculpture hall's lasers while the cameras are on.",
-		"Grab the registrar: it trips the alarm.",
 		"Make sure the keycard cloner never gets the curator's badge.",
 		"Kick the skylight in instead of cutting it: it's loud.",
-		"Untie a hostage in the hostage area: the police get their time back.",
-		"Be the last one to the van: every second you stall is a second the police get.",
+		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"marina": [
-		"Smash a trophy case: the alarm goes off at once.",
-		"Grab the yacht's owner: it trips the alarm.",
 		"Make sure the keycard cloner never gets a member's card.",
 		"Kick the boathouse skylight in instead of cutting it: it's loud.",
 		"Step into the owner's suite lasers while the cameras are on.",
-		"Untie a hostage in the hostage area: the police get their time back.",
-		"Be the last one to the van: every second you stall is a second the police get.",
+		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"mansion": [
 		"Trip the safe room lasers.",
 		"Make sure the keycard cloner never gets the valet's card.",
 		"Force the garage door: it's loud.",
-		"Smash a display case: the alarm goes off at once.",
-		"Grab the collector: it trips the alarm.",
 		"Make sure the drill never reaches the safe room.",
-		"Untie a hostage in the hostage area: the police get their time back.",
-		"Be the last one to the van: every second you stall is a second the police get.",
+		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 	"jewelry": [
-		"Smash a display case: the alarm goes off at once.",
 		"Make sure the bolt cutters never reach the gate (force it instead: it's loud).",
 		"Make sure the glass cutter stays at the van.",
-		"Grab the manager: it trips the alarm.",
 		"Make sure the drill never reaches the safe.",
 		"Get an innocent crew member tied up.",
-		"Be the last one to the van: every second you stall is a second the police get.",
-		"Untie a hostage in the hostage area: the police get their time back.",
+		"Be the last one to the van: every second you stall brings the sting closer.",
 	],
 }
 
@@ -97,16 +79,15 @@ const SHOWN := 4
 
 ## On every real target (#193): takedowns, bodies, the pay phone.
 const EVERY_TARGET := [
-	"Untie a guard: he calls it in.",
+	"Keep a pay phone working: you'll need it. Repair a cut line when nobody's looking.",
+	"Stay close to the van when it's time to go: the sting needs you aboard.",
+	"Point the crew at someone else when they get suspicious.",
+	"Don't get tied up: a tied informant stays behind.",
 	"Leave a body where a guard will find it.",
-	"Make sure the pay phone stays connected.",
-	"Fire a warning shot while the crew is sneaking.",
-	"Keep the job undone: without it the crew needs the whole score line in cash.",
-	"Drop loot somewhere silly. Every bag short of the score line is yours.",
+	"Keep the job undone: a crew still working is a crew still here when the sting lands.",
+	"Drop loot somewhere silly: a slow crew gives the sting time.",
 	"Waste the taser's charges.",
 	"Make sure the security tapes stay behind.",
-	"Let the negotiator's deadline run out.",
-	"Leave the phone on a hostage.",
 ]
 
 

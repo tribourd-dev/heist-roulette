@@ -177,6 +177,13 @@ func set_secret(lines: PackedStringArray, color: Color, held := false) -> void:
 	_update_secret()
 
 
+## New text for the secret corner, keeping whether it's shown or hidden (the
+## informant's progress, #517: never pops a hidden corner open).
+func update_secret_lines(lines: PackedStringArray) -> void:
+	_secret.text = "\n".join(lines)
+	_update_secret()
+
+
 func reveal_secret() -> void:
 	_secret_held = false
 	_update_secret()

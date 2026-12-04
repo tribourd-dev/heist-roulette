@@ -93,6 +93,7 @@ const COUNTS := {
 	"bag_rigged": [["rigs", "by"]],
 	"bag_burst": [["bursts", "by"], ["rigs_popped", "rigged_by"]],
 	"van_stalled": [["stalls", "by"]],
+	"phone_repaired": [["phone_fixes", "by"]],  # the Informant (#517)
 	# The Grand Bank's set pieces (stage 4, #354).
 	"door_jammed": [["door_jams", "by"]],
 	"door_flung": [["flings", "by"], ["flung", "id"]],
@@ -119,7 +120,7 @@ const COUNTS := {
 	"laundry_hid": [["laundry", "by"]],
 }
 ## Counters only the saboteur can earn: no award may read them.
-const SABOTEUR_ONLY: Array[String] = ["stalls", "swaps", "rigs", "rigs_popped"]
+const SABOTEUR_ONLY: Array[String] = ["stalls", "florist_calls", "swaps", "rigs", "rigs_popped"]
 ## Counters that mean a player did something (for Bystander and Ghost).
 const ACTIVE: Array[String] = ["thrown", "grabbed", "secured", "took", "rescues", "takedowns", "tased", "shots",
 	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks",
@@ -239,6 +240,8 @@ static func record(f: Dictionary, kind: String, data: Dictionary, t: float) -> v
 			var by := int(data.get("by", 0))
 			if data.get("kind", "") != "statue":  # the statue gets its own line (#342)
 				f.carried[by] = int(f.carried.get(by, 0)) + int(data.get("value", 0))
+		"phone_call":  # the informant's call or a call home (#517)
+			_bump(f, int(data.get("by", 0)), "florist_calls" if data.get("kind", "") == "contact" else "home_calls")
 		"bag_taken":
 			if f.took_from.is_empty() and int(data.get("from", 0)) != 0:
 				f.took_from = [int(data.get("by", 0)), int(data.get("from", 0))]
@@ -422,6 +425,9 @@ static func candidates(f: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 
 	# The saboteur's tricks (the reel travels with the reveal).
 	_counted(out, f, names, "stalls", 9.0, I18n.pack("%s stalled the van."), I18n.pack("%s stalled the van %s times."))
+	_counted(out, f, names, "florist_calls", 9.5, I18n.pack("%s called the florist."), "")
+	_counted(out, f, names, "home_calls", 5.0, I18n.pack("%s called their mum, as promised."), "")
+	_counted(out, f, names, "phone_fixes", 5.5, I18n.pack("%s fixed the pay phone."), I18n.pack("%s fixed the pay phone %s times."))
 
 	# The ending.
 	if not escaped.is_empty():

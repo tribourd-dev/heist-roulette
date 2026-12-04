@@ -1937,6 +1937,10 @@ func _end(new_state: int, text: String, no_winner := false) -> void:
 	var aboard: bool = sab != -1 and sab in escaped_ids and not _is_held(sab)
 	var winner := "none" if no_winner else decide_winner({"state": new_state, "saboteur": sab, "escaped_ids": escaped_ids,
 		"haul_ok": ok, "sting_in_place": _sting != null and _sting.in_place(), "informant_aboard": aboard})
+	var sting_line := "" if no_winner else Sting.result_line(winner, new_state == State.FAILED, sab,
+		_sting != null and _sting.in_place(), aboard)
+	if sting_line != "":
+		result_text += "\n" + sting_line  # the Informant's ending (#517)
 	print("[heist] END (%s, winner %s, haul %s): %s" % [State.keys()[new_state], winner, "ok" if ok else "short", I18n.show(text)])  # unpacked (a packed line printed raw)
 	heist_ended.emit({"state": new_state, "result_text": text, "escaped_ids": escaped_ids, "winner": winner, "haul_ok": ok})
 

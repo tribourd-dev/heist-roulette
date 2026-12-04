@@ -168,6 +168,16 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
+msgid "%s called the florist."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s called their mum, as promised."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
 msgid "%s carried $%s to the van."
 msgstr ""
 
@@ -257,6 +267,16 @@ msgstr ""
 #: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s fixed the laptop with a slap."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s fixed the pay phone %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s fixed the pay phone."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -689,6 +709,11 @@ msgstr ""
 msgid "%s walked off with the security tapes."
 msgstr ""
 
+#: scripts/ui/results_screen.gd
+#, c-format
+msgid "%s was the informant."
+msgstr ""
+
 #: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s went flat on their face."
@@ -1094,18 +1119,6 @@ msgstr ""
 msgid "Advanced training: you start UNMASKED, like a customer. Start the heist at the van."
 msgstr ""
 
-#: scripts/ui/role_card.gd
-msgid "After the alarm: hold {interact} on a pay phone to tip off the police (twice)."
-msgstr ""
-
-#: scripts/ui/role_card.gd
-msgid "After the alarm: hold {interact} on the van's hood to stall it (once)."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "After the alarm: slow the crew down. Drop loot, lead guards to teammates, untie the wrong people."
-msgstr ""
-
 #: scripts/talk/talk_lines.gd
 msgid "Afternoon."
 msgstr ""
@@ -1355,7 +1368,7 @@ msgid "Be my guest."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
-msgid "Be the last one to the van: every second you stall is a second the police get."
+msgid "Be the last one to the van: every second you stall brings the sting closer."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -1364,6 +1377,10 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Be the one who sets off the alarm."
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "Be there, in sight, when the vault or safe opens."
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -1687,6 +1704,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Call the news chopper from the helipad"
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "Call your contact from a pay phone."
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -2420,6 +2441,10 @@ msgstr ""
 msgid "Don't care who you are."
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Don't get tied up: a tied informant stays behind."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Don't hurt me!"
 msgstr ""
@@ -2595,7 +2620,7 @@ msgid "Drop a drum somewhere awkward: up the stairs is best."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
-msgid "Drop loot somewhere silly. Every bag short of the score line is yours."
+msgid "Drop loot somewhere silly: a slow crew gives the sting time."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -2918,10 +2943,6 @@ msgstr ""
 msgid "Fire a warning shot"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Fire a warning shot while the crew is sneaking."
-msgstr ""
-
 #: scripts/gameplay/objectives.gd
 msgid "Fire a warning shot."
 msgstr ""
@@ -3001,10 +3022,6 @@ msgstr ""
 #: scripts/gameplay/obstacles/keycard_door.gd
 #: scripts/levels/grand_bank/gb_door.gd
 msgid "Force the door (loud)"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Force the front office door: its alarm goes off at once."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -3196,12 +3213,16 @@ msgstr ""
 msgid "Get noticed by a civilian, but never reported."
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Get the alarm tripped: be seen by a guard or a camera."
+#: scripts/ui/role_card.gd
+msgid "Get the evidence, call it in, and be on the van when it leaves."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Get two bags away"
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "Get up close to every crew member while casing."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -3330,14 +3351,6 @@ msgstr ""
 msgid "Grab the %s"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Grab the collector: it trips the alarm."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Grab the driver: it trips the alarm."
-msgstr ""
-
 #: scripts/gameplay/loot_bag.gd
 msgid "Grab the job"
 msgstr ""
@@ -3345,10 +3358,6 @@ msgstr ""
 #: scripts/gameplay/loot_bag.gd
 #, c-format
 msgid "Grab the job: %s"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Grab the manager: it trips the alarm."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -3363,16 +3372,8 @@ msgstr ""
 msgid "Grab the registered parcel in the mail room"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Grab the registrar: it trips the alarm."
-msgstr ""
-
 #: scripts/levels/grand_bank/floor_polisher.gd
 msgid "Grab the runaway polisher"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Grab the yacht's owner: it trips the alarm."
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -3865,8 +3866,16 @@ msgstr ""
 msgid "Hold up 3 people."
 msgstr ""
 
+#: scripts/ui/role_card.gd
+msgid "Hold up, grab, lead or tie a member of staff, or make one open up."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Hold {interact} on the van to start the heist"
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "Hold {interact} on the van's hood to stall it (once)."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -4240,6 +4249,14 @@ msgstr ""
 msgid "I've told you three times now!"
 msgstr ""
 
+#: scripts/ui/results_screen.gd
+msgid "INFORMANT"
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "INFORMANT — only you can see this"
+msgstr ""
+
 #: scripts/ui/replay_view.gd
 msgid "INSTANT REPLAY"
 msgstr ""
@@ -4500,6 +4517,10 @@ msgstr ""
 msgid "Just take what you want!"
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Keep a pay phone working: you'll need it. Repair a cut line when nobody's looking."
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Keep a torch handy."
 msgstr ""
@@ -4513,7 +4534,7 @@ msgid "Keep holding them — the knot is being pulled tight"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
-msgid "Keep the job undone: without it the crew needs the whole score line in cash."
+msgid "Keep the job undone: a crew still working is a crew still here when the sting lands."
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/csh_diary.gd
@@ -4658,10 +4679,6 @@ msgstr ""
 msgid "Leave the gate chained (force it instead: it's loud)."
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Leave the phone on a hostage."
-msgstr ""
-
 #: scripts/ui/settings_menu.gd
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr ""
@@ -4672,14 +4689,6 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/hal_crash.gd
 msgid "Let the chandelier's winch go"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Let the negotiator's deadline run out."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Let the pit boss see you acting (or grab him: it trips the alarm)."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -4968,10 +4977,6 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Make sure the keycard cloner never gets the valet's card."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Make sure the pay phone stays connected."
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -6134,6 +6139,10 @@ msgstr ""
 msgid "Point properly, I can't read minds."
 msgstr ""
 
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Point the crew at someone else when they get suspicious."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Police"
 msgstr ""
@@ -6242,6 +6251,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_lever.gd
 msgid "Pull the lever"
+msgstr ""
+
+#: scripts/gameplay/sting.gd
+msgid "Pulled over three blocks from the bank: the informant wins."
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -6555,15 +6568,7 @@ msgid "Running out to the alley"
 msgstr ""
 
 #: scripts/ui/role_card.gd
-msgid "SABOTAGE — only you can see this"
-msgstr ""
-
-#: scripts/ui/role_card.gd
 msgid "SABOTEUR"
-msgstr ""
-
-#: scripts/ui/results_screen.gd
-msgid "SABOTEUR WINS"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -6982,6 +6987,10 @@ msgstr ""
 msgid "Slip a tracker in (only you see this)"
 msgstr ""
 
+#: scripts/ui/role_card.gd
+msgid "Slip a tracker into a loot bag (hold {take} on it) and see that bag secured."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Slip into the cafe cellar from the street"
 msgstr ""
@@ -7006,14 +7015,6 @@ msgstr ""
 msgid "Smash a display case."
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Smash a display case: the alarm goes off at once."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Smash a trophy case: the alarm goes off at once."
-msgstr ""
-
 #: scripts/levels/chemical_level.gd
 msgid "Smash and run"
 msgstr ""
@@ -7028,10 +7029,6 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/glass_door.gd
 msgid "Smash the glass (loud)"
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Smash the marked painting's case: the alarm goes off and the painting's ruined."
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -7189,6 +7186,10 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 msgid "Start heist"
+msgstr ""
+
+#: scripts/gameplay/sabotage_tasks.gd
+msgid "Stay close to the van when it's time to go: the sting needs you aboard."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -7360,6 +7361,10 @@ msgstr ""
 
 #: scripts/levels/marina_level.gd
 msgid "THE GOLDEN PARACHUTE — the owner's yacht, stern-to; the safe's below deck"
+msgstr ""
+
+#: scripts/ui/results_screen.gd
+msgid "THE INFORMANT WINS"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -7958,6 +7963,10 @@ msgstr ""
 msgid "The armoury, first floor, east: the cabinet's vault key hangs in the guards' key cabinet."
 msgstr ""
 
+#: scripts/gameplay/sting.gd
+msgid "The bank wins."
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "The batch-tagged drum"
 msgstr ""
@@ -8291,6 +8300,15 @@ msgstr ""
 msgid "The house always wins. Tonight it's short-staffed."
 msgstr ""
 
+#: scripts/ui/results_screen.gd
+#, c-format
+msgid "The informant (%s) left the game."
+msgstr ""
+
+#: scripts/gameplay/sting.gd
+msgid "The informant was left behind: the crew wins."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The inside man opens the office for you on a real job. Start the heist at the van."
 msgstr ""
@@ -8589,16 +8607,6 @@ msgstr ""
 msgid "The rover is on ice"
 msgstr ""
 
-#: scripts/ui/results_screen.gd
-#, c-format
-msgid "The saboteur (%s) left the game."
-msgstr ""
-
-#: scripts/ui/results_screen.gd
-#, c-format
-msgid "The saboteur was: %s"
-msgstr ""
-
 #: scripts/gameplay/tutorial.gd
 msgid "The saboteur wins. On a real job you win if the crew is caught, sealed in by SWAT, or drives off without the score. Now try it with friends!"
 msgstr ""
@@ -8678,6 +8686,14 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "The statue? It's by the front door. Please don't touch it."
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "The sting is in place."
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "The sting is setting up: keep the van here."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -9329,14 +9345,6 @@ msgstr ""
 msgid "Untie"
 msgstr ""
 
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Untie a guard: he calls it in."
-msgstr ""
-
-#: scripts/gameplay/sabotage_tasks.gd
-msgid "Untie a hostage in the hostage area: the police get their time back."
-msgstr ""
-
 #: scripts/gameplay/objectives.gd
 msgid "Untie a hostage."
 msgstr ""
@@ -9372,6 +9380,10 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Use a smoke grenade."
+msgstr ""
+
+#: scripts/ui/role_card.gd
+msgid "Use two different van tools on the job yourself."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_lever.gd
@@ -9875,10 +9887,6 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "You want to help? Bucket's over there."
-msgstr ""
-
-#: scripts/ui/role_card.gd
-msgid "You win if the crew is caught, SWAT seals the building, or the van leaves short of the score."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
