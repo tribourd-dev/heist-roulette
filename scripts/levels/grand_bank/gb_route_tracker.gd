@@ -14,7 +14,7 @@ extends Node
 ## Clients rebuild the route's steps from the layout (GBVaultRoutes is pure).
 
 const NetUtil := preload("res://scripts/net_util.gd")
-const CHECK_HZ := 4.0
+const CHECK_HZ := 8.0  # 8 a second: with the sync and the line, a client sees a step within 0.5 s (A7, #579)
 const ROUTE_BONUS := 1000
 
 var lvl: GrandBankLevel
