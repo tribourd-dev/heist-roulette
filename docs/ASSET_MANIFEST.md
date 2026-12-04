@@ -684,6 +684,7 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Lost property tray on a stand, with a "LOST PROPERTY" tag (#504) | `roles/sec_lost_property.gd` (cylinders and boxes) | A council-office wire tray on a chrome stand, about 0.95 m high; reads as "things handed in" from across the security lobby |
 | The stores' pegboard: tool outlines, one hook, a "SIGN TOOLS OUT" header and a "BORROWED - DEREK" luggage tag (#507) | `roles/str_cutters.gd` | Freestanding pegboard on legs, 1.2 m wide; a painted bolt-cutter outline under the hook, so an empty hook reads as "missing" |
 | Builders' dust sheet under the kit (#505) | `roles/ren_kit.gd` | A paint-spattered dust sheet, 2.2 x 1.3 m, flat on the floor |
+| Pigeon Court's skip in the lane, full of old curtains (#496) | `roles/pgc_skip.gd` (a yellow open box of five slabs, 2 x 1 x 1.2 m inside) | A builder's skip, yellow, with a hire company's made-up name stencilled on (no real firm); old curtains and a lampshade inside; a soft "flump" when a bag lands in it (~2 m audible at most) |
 ## Grand Bank vault routes: KEY and CODE rooms (#471-#484; code-built placeholder boxes and labels today)
 
 | Asset | Where | Acceptance criteria |
