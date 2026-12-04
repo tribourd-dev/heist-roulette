@@ -1015,7 +1015,7 @@ msgid "A thin wall: a thermal drill would get through"
 msgstr ""
 
 #: scripts/levels/grand_bank/tube_network.gd
-msgid "A tube station: light loot only"
+msgid "A tube station: light loot and small tools only"
 msgstr ""
 
 #: scripts/gameplay/safe_ear.gd
@@ -10779,6 +10779,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
 msgid "the vault level"
+msgstr ""
+
+#: scripts/levels/grand_bank/tube_network.gd
+msgid "the vault lobby"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd
