@@ -92,8 +92,17 @@ static func attach(b: ToonBody, pick_seed: int, extras := {}) -> ToonKitSkin:
 	var s := ToonKitSkin.new()
 	s.name = "ToonKitSkin"
 	s.body = b
+	k.wardrobe_role = (b as ToonNpc).role if b is ToonNpc else "crew"
+	k.pose_from_body = true
 	s.kit = k
 	s._app = appearance_for(pick_seed, extras)
+	if b is ToonNpc:
+		# Keep unmasked bank faces readable across the full set of seeded presets.
+		s._app.sliders.eye_size = clampf(s._app.sliders.eye_size, 0.062, 0.084)
+		s._app.sliders.eye_bulge = clampf(s._app.sliders.eye_bulge, 0.37, 0.54)
+		s._app.sliders.lid_droop = minf(s._app.sliders.lid_droop, 0.48)
+		if not extras.has("headwear_color"):
+			s._app.colors.headwear = "#" + b.body_color().darkened(0.42).to_html(false)
 	s._phase = float(pick_seed % 628) * 0.01
 	s._stagger = absi(pick_seed) % 6
 	s.add_child(k)
@@ -191,7 +200,10 @@ func _sync_look() -> void:
 		return
 	_look_key = key
 	_app.colors.body = "#" + body.body_color().to_html(false)
-	_app.colors.gloves = "#" + body.body_color().lightened(0.55).to_html(false)
+	if body is ToonNpc and (body as ToonNpc).role in ["staff", "civilian"]:
+		_app.colors.gloves = _app.colors.skin
+	else:
+		_app.colors.gloves = "#" + body.body_color().darkened(0.42).to_html(false)
 	kit.apply(_app, body.belt_color())
 	if masked:
 		kit.set_masked(true, mask_look if not mask_look.is_empty() else ToonKit.DEFAULT_MASK)
@@ -235,6 +247,7 @@ func _process(delta: float) -> void:
 		sk.set_bone_pose_position(i, _rest[p] + node.position - _home[p])
 		sk.set_bone_pose_rotation(i, Quaternion.from_euler(node.rotation))
 		sk.set_bone_pose_scale(i, node.scale)
+	kit.pose_limbs()
 	if d2 < FACE_RANGE * FACE_RANGE:
 		_step_face(dt, cam)
 

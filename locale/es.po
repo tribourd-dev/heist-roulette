@@ -1000,6 +1000,9 @@ msgstr ""
 msgid "Bartender"
 msgstr ""
 
+msgid "Baseball cap"
+msgstr ""
+
 msgid "Basement"
 msgstr ""
 
@@ -1472,6 +1475,9 @@ msgstr ""
 msgid "Cool head"
 msgstr ""
 
+msgid "Copper Owl"
+msgstr ""
+
 #, c-format
 msgid "Could not host (error %d)"
 msgstr "No se pudo alojar (error %d)"
@@ -1519,6 +1525,9 @@ msgstr "Creando una sala de Steam..."
 #, c-format
 msgid "Crew %d"
 msgstr "Miembro %d"
+
+msgid "Crew neck"
+msgstr ""
 
 msgid "Crew photo"
 msgstr ""
@@ -1615,6 +1624,9 @@ msgstr ""
 msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
 msgstr ""
 
+msgid "Denim"
+msgstr ""
+
 msgid "Deposit or withdrawal? I'll need some ID for a withdrawal."
 msgstr ""
 
@@ -1685,6 +1697,9 @@ msgid "Do you like my art? I don't, but it's terribly expensive."
 msgstr ""
 
 msgid "Do you think it's safe in here? I always think something's about to happen."
+msgstr ""
+
+msgid "Domino Jester"
 msgstr ""
 
 msgid "Don't care who you are."
@@ -3114,6 +3129,9 @@ msgstr "TRABAJO"
 msgid "JOB: %s"
 msgstr "GOLPE: %s"
 
+msgid "Jacket"
+msgstr ""
+
 msgid "Jailbird"
 msgstr ""
 
@@ -3165,6 +3183,9 @@ msgid "Keys? Oh. You're not a guest, are you?"
 msgstr ""
 
 msgid "Keys? What keys? I don't have keys."
+msgstr ""
+
+msgid "Khaki"
 msgstr ""
 
 msgid "Kick the boathouse skylight in instead of cutting it: it's loud."
@@ -3659,6 +3680,9 @@ msgstr ""
 msgid "Next, please!"
 msgstr ""
 
+msgid "Night Courier"
+msgstr ""
+
 msgid "NightGuardA"
 msgstr ""
 
@@ -3995,6 +4019,9 @@ msgid "Out cold. Someone on every job carries a phone and will call the police: 
 msgstr ""
 
 msgid "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do."
+msgstr ""
+
+msgid "Outfit"
 msgstr ""
 
 msgid "Outfits"
@@ -4739,6 +4766,9 @@ msgstr ""
 
 #, c-format
 msgid "Shove the \"%s\" off the roof"
+msgstr ""
+
+msgid "Show the selected mask"
 msgstr ""
 
 msgid "Shuffle"
@@ -6008,6 +6038,9 @@ msgstr ""
 msgid "Time-locked: sealed for the night"
 msgstr ""
 
+msgid "Tin Grin"
+msgstr ""
+
 msgid "To everyone nearby:"
 msgstr ""
 
@@ -6042,6 +6075,9 @@ msgstr ""
 msgid "Tool skins"
 msgstr "Aspectos de herramientas"
 
+msgid "Top"
+msgstr ""
+
 msgid "Top hat"
 msgstr ""
 
@@ -6070,13 +6106,13 @@ msgstr "Activa los láseres de la sala de recuento."
 msgid "Trip the safe room lasers."
 msgstr ""
 
+msgid "Trousers"
+msgstr ""
+
 msgid "Trucker"
 msgstr ""
 
 msgid "Try it on"
-msgstr ""
-
-msgid "Try your Locker mask on this face"
 msgstr ""
 
 msgid "Tube Exchange"
@@ -6676,9 +6712,6 @@ msgstr "Tu versión del juego no coincide con la del anfitrión"
 msgid "Your mate said something else. Which is it?"
 msgstr ""
 
-msgid "Your outfit colour and your mask come from the Locker."
-msgstr ""
-
 msgid "Your paperwork is looking very thin."
 msgstr ""
 
@@ -6693,6 +6726,9 @@ msgid "Your secret objective is bottom left"
 msgstr ""
 
 msgid "Your walk is heard 1.5 m away instead of 3 m"
+msgstr ""
+
+msgid "Zip hoodie"
 msgstr ""
 
 msgid "Zzz"

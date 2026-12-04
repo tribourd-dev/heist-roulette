@@ -16,10 +16,15 @@ const MAX_METAL := 0.45
 
 
 static func apply(mesh_node: MeshInstance3D, look: Dictionary) -> bool:
-	var id: String = look.get("model", "")
-	if id == "" or not ItemModels.has_model(id):
-		return false
-	var model := ItemModels.make(id, material_for(look))
+	var model: Node3D
+	var design: String = look.get("design", "")
+	if not design.is_empty():
+		model = preload("res://scripts/gameplay/heist_mask_art.gd").make(design)
+	else:
+		var id: String = look.get("model", "")
+		if id.is_empty() or not ItemModels.has_model(id):
+			return false
+		model = ItemModels.make(id, material_for(look))
 	if model == null:
 		return false
 	model.name = "MaskModel"

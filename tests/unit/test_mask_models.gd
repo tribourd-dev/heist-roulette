@@ -8,11 +8,14 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 
 func test_every_locker_mask_has_a_model() -> void:
 	var ids := Unlocks.ids_of("mask")
-	assert_eq(ids.size(), 9)
+	assert_eq(ids.size(), 13)
 	for id in ids:
 		var look: Dictionary = Unlocks.get_def(id).look
-		assert_eq(look.get("model", ""), id, "%s names its model" % id)
-		assert_true(ItemModels.has_model(id), "%s model loads" % id)
+		if look.has("design"):
+			assert_true(id in load("res://scripts/autoload/profile.gd").STARTERS, "%s starts unlocked" % id)
+		else:
+			assert_eq(look.get("model", ""), id, "%s names its model" % id)
+			assert_true(ItemModels.has_model(id), "%s model loads" % id)
 		assert_true(look.has("shape"), "%s keeps a fallback shape" % id)
 
 
@@ -100,3 +103,31 @@ func test_the_capsule_mask_is_centred_for_a_model() -> void:
 	p.public_profile = {"rank": 5, "mask": "mask_skull", "outfit": "outfit_charcoal"}
 	p.call("_apply_cosmetics")
 	assert_almost_eq(p.get_node("Head/Mask").position.z, PlayerScript.MASK_MODEL_Z, 0.001, "full-head model on the head")
+
+
+func test_new_masks_clear_the_collar_at_customization_limits() -> void:
+	var kit := ToonKit.create()
+	add_child_autofree(kit)
+	var spec: Dictionary = ToonKitSpec.DATA
+	for id in Unlocks.ids_of("mask"):
+		var look: Dictionary = Unlocks.get_def(id).look
+		if not look.has("design"):
+			continue
+		kit.set_masked(true, look)
+		for head in spec.options.head:
+			for torso in spec.options.torso:
+				for limit in [0, 1]:
+					var sliders := {}
+					for slider in ["head_size", "head_width", "head_height"]:
+						sliders[slider] = spec.sliders[slider][limit]
+					kit.apply({"options": {"head": head, "torso": torso, "headwear": "parcel_cap",
+						"accessories": ["glasses", "moustache"]}, "sliders": sliders}, Color.GOLD, true)
+					var box: AABB = kit._mask_in_head() * kit._mask_box
+					assert_gt(kit.resolved.derived.head_y + box.position.y, spec.options.torso[torso].y1,
+						"%s chin clears the %s collar on %s" % [id, torso, head])
+					assert_true(kit.mesh("head__" + head).visible)
+					assert_true(kit._ears[0].visible)
+					assert_not_null(kit._mask.get_node_or_null("MaskModel/RetentionBand"))
+					assert_false(kit._baseball_cap.visible)
+					assert_false(kit.mesh("acc__glasses").visible)
+					assert_false(kit.mesh("acc__moustache").visible)

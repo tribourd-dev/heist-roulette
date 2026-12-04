@@ -663,3 +663,11 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | `lock`, `unlock`, `check` | State badges on a chip's corner | Same format, readable at 12 px |
 | `crown` | Status bar (you host) | Same format |
 
+
+## Face-plate masks and toon wardrobe (Codex, 2026-12-03; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| Copper Owl, Night Courier, Tin Grin, Domino Jester masks | `heist_mask_art.gd` builds them from spheres and boxes | A face plate per mask (front of the head only, with a strap), original designs as named, under 3k triangles each, on the shared palette; must fit every toon head preset without hiding ears |
+| Tops: jacket, crew neck, zip hoodie; trousers: charcoal, denim, khaki | `toon_wardrobe.gd` generates them on the torso shapes | Skinned to the toon kit torso, every torso shape, readable silhouettes at 20 m |
+| Baseball cap | `toon_wardrobe.gd` (replaces the kit's parcel cap) | On `socket_headwear`, tinted by the headwear colour |

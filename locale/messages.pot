@@ -1307,6 +1307,10 @@ msgstr ""
 msgid "Bartender"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Baseball cap"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "Basement"
 msgstr ""
@@ -1772,6 +1776,7 @@ msgid "Character"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
+#: scripts/ui/character_screen.gd
 msgid "Charcoal"
 msgstr ""
 
@@ -1940,6 +1945,10 @@ msgstr ""
 msgid "Cool head"
 msgstr ""
 
+#: scripts/gameplay/unlocks.gd
+msgid "Copper Owl"
+msgstr ""
+
 #: scripts/ui/main_menu.gd
 #, c-format
 msgid "Could not host (error %d)"
@@ -2001,6 +2010,10 @@ msgstr ""
 #: scripts/autoload/network.gd
 #, c-format
 msgid "Crew %d"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Crew neck"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -2131,6 +2144,10 @@ msgstr ""
 msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow."
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Denim"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Deposit or withdrawal? I'll need some ID for a withdrawal."
 msgstr ""
@@ -2225,6 +2242,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Do you think it's safe in here? I always think something's about to happen."
+msgstr ""
+
+#: scripts/gameplay/unlocks.gd
+msgid "Domino Jester"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -4132,6 +4153,10 @@ msgstr ""
 msgid "JOB: %s"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Jacket"
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Jailbird"
 msgstr ""
@@ -4200,6 +4225,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Keys? What keys? I don't have keys."
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Khaki"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -4857,6 +4886,10 @@ msgstr ""
 msgid "Next, please!"
 msgstr ""
 
+#: scripts/gameplay/unlocks.gd
+msgid "Night Courier"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "NightGuardA"
 msgstr ""
@@ -5305,6 +5338,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do."
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Outfit"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -6298,6 +6335,10 @@ msgstr ""
 #: scripts/levels/grand_bank/roof_sign.gd
 #, c-format
 msgid "Shove the \"%s\" off the roof"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Show the selected mask"
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -7986,6 +8027,10 @@ msgstr ""
 msgid "Time-locked: sealed for the night"
 msgstr ""
 
+#: scripts/gameplay/unlocks.gd
+msgid "Tin Grin"
+msgstr ""
+
 #: scripts/talk/talk_input.gd
 msgid "To everyone nearby:"
 msgstr ""
@@ -8031,6 +8076,10 @@ msgstr ""
 msgid "Tool skins"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Top"
+msgstr ""
+
 #: scripts/gameplay/award_rewards.gd
 msgid "Top hat"
 msgstr ""
@@ -8068,6 +8117,10 @@ msgstr ""
 msgid "Trip the safe room lasers."
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Trousers"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 #: scripts/npc/npc_lines.gd
 msgid "Trucker"
@@ -8075,10 +8128,6 @@ msgstr ""
 
 #: scripts/ui/character_screen.gd
 msgid "Try it on"
-msgstr ""
-
-#: scripts/ui/character_screen.gd
-msgid "Try your Locker mask on this face"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -8883,10 +8932,6 @@ msgstr ""
 msgid "Your mate said something else. Which is it?"
 msgstr ""
 
-#: scripts/ui/character_screen.gd
-msgid "Your outfit colour and your mask come from the Locker."
-msgstr ""
-
 #: scripts/talk/talk_lines.gd
 msgid "Your paperwork is looking very thin."
 msgstr ""
@@ -8906,6 +8951,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Your walk is heard 1.5 m away instead of 3 m"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Zip hoodie"
 msgstr ""
 
 #: scripts/gameplay/guard.gd
