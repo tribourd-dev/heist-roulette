@@ -1703,6 +1703,10 @@ msgstr ""
 msgid "Call the news chopper from the helipad"
 msgstr ""
 
+#: scripts/gameplay/objectives.gd
+msgid "Call your mum from a pay phone: you promised."
+msgstr ""
+
 #: scripts/gameplay/crowd_read.gd
 msgid "Calm — sees a crime, goes and tells a guard"
 msgstr ""
@@ -4922,6 +4926,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Maintenance says the power's been flickering all week."
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Make a call"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
