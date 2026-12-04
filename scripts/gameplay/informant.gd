@@ -221,6 +221,25 @@ func _complete(id: String) -> void:
 	_tell()
 
 
+## Host: mission `id` can't be done any more: deal a new one in its place, so
+## the call never stays locked for good (#519 review). The informant is told.
+func _swap(id: String) -> void:
+	var i := _missions.find(id)
+	if i < 0 or id in _done:
+		return
+	var left: Array[String] = []
+	for m in POOL:
+		if not m in _missions and m != "face_time" and m != "witness_job":
+			left.append(m)  # never one that may be gone too
+	if left.is_empty():
+		_complete(id)
+		return
+	_missions[i] = left[randi() % left.size()]
+	if Network.dev_log_positions:
+		print("[informant] %d: %s can't be done any more, now %s" % [_saboteur, id, _missions[i]])
+	_tell()
+
+
 func _pending(id: String) -> bool:
 	return id in _missions and not id in _done and heist != null and heist.is_active()
 
@@ -268,6 +287,10 @@ func _receive(missions_now: Array, done_now: Array, tagged: bool, called_now := 
 	my_done = done_now.duplicate()
 	my_tagged = tagged
 	my_called = called_now
+	if not tagged and heist != null:
+		for b in heist.get_bags():  # Play again or a new deal: no tracker in any bag (#519 review)
+			if is_instance_valid(b) and b.has_meta(TAGGED_HERE):
+				b.remove_meta(TAGGED_HERE)
 	missions_changed.emit()
 
 
@@ -286,6 +309,10 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	if _pending("witness_job") and kind in JOB_EVENTS:
 		if _witnessed(_job_place(kind, data, by)):
 			_complete("witness_job")
+		else:
+			_swap("witness_job")  # the job's done and nobody saw it: that one's gone (#519 review)
+	if _pending("face_time") and kind == "alarm_raised":
+		_swap("face_time")  # face time is for casing: the alarm ends it (#519 review)
 	if _pending("hands_on") and by == _saboteur:
 		var t := tool_for(kind, data, heist.carried_tool(by))
 		if t != "" and not t in _tools_used:

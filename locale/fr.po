@@ -6585,9 +6585,6 @@ msgstr ""
 msgid "The van left without anyone in it."
 msgstr "Le fourgon est parti sans personne."
 
-msgid "The van left without the crew."
-msgstr "Le fourgon est parti sans l'équipe."
-
 msgid "The van, out front: everyone aboard and it leaves. That's the job."
 msgstr ""
 
@@ -6658,8 +6655,8 @@ msgstr ""
 msgid "There goes my high score."
 msgstr ""
 
-msgid "There was no saboteur this time."
-msgstr "Il n'y avait pas de saboteur cette fois."
+msgid "There was no informant this time."
+msgstr ""
 
 msgid "There's no need for that tone in a lobby."
 msgstr ""
@@ -7385,7 +7382,7 @@ msgstr ""
 msgid "Yes?"
 msgstr ""
 
-msgid "You are CREW — make the score and get out. A saboteur? Maybe not."
+msgid "You are CREW — make the score and get out. An informant? Maybe not."
 msgstr ""
 
 msgid "You are the INFORMANT — get the evidence, call it in, ride the van."

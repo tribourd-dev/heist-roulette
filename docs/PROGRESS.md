@@ -2,6 +2,12 @@
 
 > What's been done, newest first, with where it was verified. The milestone plan is `docs/ROADMAP.md`; the backlog is `docs/audit/`.
 
+## 2026-12-04
+
+| Change | PR | Verified by |
+|---|---|---|
+| **The Informant, the scripted run and the phone check** (#519, informant plan task 8): `--dev-informant-run` plays the whole loop on the bank with 2 bots, the host the informant: face time and two tools by hand, a bot cuts the phone, the informant splices it and calls, the florist van parks at 25 s, the sting, the spark plug, and the van leaves with the informant aboard (`winner=saboteur`); then the crew ties the informant and leaves (`winner=crew`, "left behind"); then SWAT (`winner=none`, "The bank wins."). A joined client sees the florist van and the "(spliced)" sign. `--dev-route-run` now also checks the pay phone: a navmesh path from the van, each leg swept by a player capsule. `--dev-assault-run` loses its stall step (a stall needs the informant's call now). | this PR | `--dev-informant-run`: `done: 3/3 (saboteur, crew, none)` host-only and with a joined client (`client: done van=true sign=true`); `[phone] ... reachable` on all 8 targets, seeds 0 and 1 (the depot's once in by the front gate: its phone is on the guard booth inside the fence); `test_network.gd` |
+
 ## 2026-12-03
 
 | Change | PR | Verified by |

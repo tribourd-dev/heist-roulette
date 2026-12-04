@@ -40,7 +40,7 @@ func test_saboteur_win_unmasks_saboteur() -> void:
 func test_no_saboteur() -> void:
 	var lines := ResultsScreen.format_reveal(_reveal("none", -1), _players("escaped"))
 	assert_eq(lines[2], "Crew 3 — escaped · Escape without the alarm ever going off.")
-	assert_eq(lines[-1], "There was no saboteur this time.")
+	assert_eq(lines[-1], "There was no informant this time.")
 	for line in lines:
 		assert_false("SABOTEUR" in line, "no saboteur tag: %s" % line)
 
