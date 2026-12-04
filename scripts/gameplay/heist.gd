@@ -210,6 +210,7 @@ var _safe_ear: SafeEar
 var _police: Police
 var _job: Job
 var _levers: SaboteurLevers
+var _informant: Informant  # the saboteur's evidence missions (#514)
 var _ride: Ride  # the ride to the job (#400)
 ## Host: sender -> {target, t, pos}: when and where each player started holding
 ## E, and T for a take (K15, HoldGate).
@@ -335,6 +336,11 @@ func get_levers() -> SaboteurLevers:
 	return _levers
 
 
+## The informant's evidence missions (#514).
+func get_informant() -> Informant:
+	return _informant
+
+
 ## Can `item` be thrown (Q)? Not a Blue Ember drum (#259) nor the Founder's
 ## Statue: those are carried. The HUD's carry line asks too (#342).
 static func throwable(item) -> bool:
@@ -410,11 +416,20 @@ func is_unmasked(peer: int) -> bool:
 func spot_factor(p: Node3D) -> float:
 	if not is_unmasked(p.name.to_int()):
 		return _nights.masked_factor(p) if _nights != null else 1.0  # a mask in a fire drill's crowd
+	if ManualItem.reading_by(self, p.name.to_int()):
+		return TRESPASS_RATE  # a customer reading Heisting for Dummies draws attention anywhere (#470)
 	if _nights != null and _nights.blends_in(p):
 		return 0.0  # a fire drill: one of the crowd, wherever they walk
 	if level != null and level.is_restricted(p.global_position):
 		return TRESPASS_RATE * (Perks.SMOOTH_TALKER if Perks.has(p, "perk_smooth_talker") else 1.0)
 	return 0.0
+
+
+## How far guards see now (guard.gd): x1.2 for a minute after one found Heisting
+## for Dummies (ManualWatch, #470).
+func guard_view_boost() -> float:
+	var w := ManualWatch.of(self)
+	return w.boost() if w != null else 1.0
 
 
 ## Casing: is unmasked `peer` standing somewhere staff-only (drawing attention)?
@@ -1344,6 +1359,10 @@ func get_take(target: String, peer: int) -> Dictionary:
 		var drag := _hostages.get_drag(target, peer)  # T on a tied civilian or player: drag them
 		if not drag.is_empty():
 			return drag
+	if _informant != null and target.begins_with("item:"):
+		var tag := _informant.get_offer(target, peer)  # the informant's tracker (#514): only they see it
+		if not tag.is_empty():
+			return tag
 	if _slapstick != null and target.begins_with("item:"):
 		return _slapstick.get_offer(target, peer)  # the saboteur's tricks (#341): nobody else sees one
 	if not is_active() or not target.begins_with("player:"):
@@ -1383,6 +1402,8 @@ func request_take_target(target: String) -> void:
 		if p != null and at != null and _flat_dist(p.global_position, at) <= INTERACT_RANGE:
 			_hostages.start_drag(sender, target)
 		return
+	if target.begins_with("item:") and _informant != null and _informant.use(target, sender):
+		return  # the tracker (#514): re-checks the role, the hold and the range
 	if target.begins_with("item:") and _slapstick != null:
 		_slapstick.use(target, sender)  # re-checks the role, the hold and the range
 		return
@@ -1714,6 +1735,8 @@ func reset_state() -> void:
 		_shouts.reset()
 	if _slapstick:
 		_slapstick.reset()
+	if _informant:
+		_informant.reset()
 	if _bonk:
 		_bonk.reset()
 	if _weapons:
@@ -2224,6 +2247,7 @@ func _load_level(id: String) -> void:
 	_cameras = level.cameras
 	_bags = level.bags
 	_items = _bags + _tools + level.prop_items  # prop_items: knocked-over props to throw (#335)
+	ManualItem.place(self)  # vault routes (#469): Heisting for Dummies on the rack, on a level with routes
 	_vault_door = level.obstacles.get("vault")
 	_office_door = level.obstacles.get("office_door")
 	_panel = level.obstacles.get("panel")
@@ -2386,6 +2410,10 @@ func _build_shared() -> void:
 	_levers.name = "SaboteurLevers"
 	_levers.heist = self
 	add_child(_levers)
+	_informant = Informant.new()  # the saboteur's evidence missions (#514)
+	_informant.name = "Informant"
+	_informant.heist = self
+	add_child(_informant)
 	# Bank nights: one event on the bank's map per heist, from the layout seed.
 	_nights = BankNights.new()
 	_nights.name = "BankNights"

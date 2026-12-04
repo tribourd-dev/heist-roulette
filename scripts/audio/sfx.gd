@@ -118,6 +118,8 @@ const EVENTS := {
 	"lemon_squeak": {"sound": "cutter_squeak", "at": "by"},
 	"lemon_drill_stuck": {"sound": "", "at": ""},  # DrillHeat's own loop already screams
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
+	# A repaired line (#512): a splice twist / a rewire clunk to come (ASSET_MANIFEST); silent until then.
+	"phone_repaired": {"sound": "", "at": ""},
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},
 	# Tools with personality: placeholders from the existing clips (ASSET_MANIFEST).
@@ -191,9 +193,14 @@ const EVENTS := {
 	"lever_pulled": {"sound": "", "at": ""},
 	"lever_ended": {"sound": "", "at": ""},
 	"errand_ended": {"sound": "", "at": ""},
+	# Vault routes, KEY and CODE rooms (#475): the ATM spits out the engineer's card.
+	"atm_card": {"sound": "tool_pickup", "at": "by"},
 	"route_voted": {"sound": "", "at": ""},
 	"route_chosen": {"sound": "", "at": ""},
 	"route_step_done": {"sound": "", "at": ""},
+	"manual_read": {"sound": "", "at": ""},
+	"manual_shut": {"sound": "", "at": ""},
+	"manual_confiscated": {"sound": "", "at": ""},
 	# Stage 3 (#353): the Clink and the pigeons. Silent until their own sounds
 	# (docs/ASSET_MANIFEST.md: a cell door's clang, a flock taking off); the
 	# pigeons' noise already brings the guards.
@@ -238,6 +245,8 @@ const EVENTS := {
 	"ledger_read": {"sound": "tool_pickup", "at": "by"},
 	"freezer_friend": {"sound": "door_unlock", "at": "by"},
 	"freezer_guard": {"sound": "door_unlock", "at": "by"},
+	"freezer_banged_out": {"sound": "", "at": ""},  # vault routes (#491): the rover bangs out (its sound: ASSET_MANIFEST)
+	"freezer_lure": {"sound": "", "at": ""},  # the thrown thing's own landing is the sound
 	"sign_edited": {"sound": "door_break", "at": "by"},
 	"sell_bell": {"sound": "alarm_bell", "at": ""},
 	"stampede_bowled": {"sound": "takedown_thud", "at": ""},

@@ -342,7 +342,9 @@ func test_pay_phone_offers_the_tip_only_to_the_saboteur_and_a_cut_line_kills_it(
 	assert_eq(heist.time_left, 45.0, "the call went through")
 	assert_false(phone.open, "the line stays connected")
 	phone.open = true  # someone cut the line
-	assert_eq(phone.get_interaction(phone.interact_id, HOST), {}, "a cut line: no more tips")
+	phone.how = "cut"
+	assert_eq(phone.get_interaction(phone.interact_id, HOST).get("prompt", ""), "Splice the line",
+		"a cut line: no more tips, only the repair anyone can do (#512)")
 
 
 func test_play_again_resets_the_levers() -> void:
