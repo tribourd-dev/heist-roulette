@@ -99,6 +99,14 @@ func test_playback_slows_around_the_moment() -> void:
 	assert_between(secs, 5.0, 12.0, "a few seconds of slow motion, not a minute (%.1f s)" % secs)
 
 
+## The whoosh plays where the slowing starts (#444): before it, real time; at it, slower.
+func test_the_whoosh_marks_where_it_slows() -> void:
+	var at := MomentReplay.slow_from(25)
+	assert_eq(MomentReplay.play_speed(at - 0.5, 25), MomentReplay.RATE, "real time just before")
+	assert_lt(MomentReplay.play_speed(at + 1.0, 25), MomentReplay.RATE, "slowing just after")
+	assert_eq(MomentReplay.slow_from(3), 0.0, "a moment near the start whooshes as it opens")
+
+
 func test_the_payload_is_bounded() -> void:
 	var frames: Array = []
 	for i in MomentReplay.ring_size():
@@ -144,12 +152,21 @@ func test_the_replay_plays_slowly_to_the_end_and_can_be_watched_again() -> void:
 	assert_true(r.replay_button().visible)
 	await wait_seconds(1.0)
 	assert_between(v.frame(), 1.0, float(clip.ents[0].p.size() - 2), "moving, not done in a second")
+	var slow := MomentReplay.slow_from(int(clip.get("event", 0)))
+	assert_eq(v.whooshed(), v.frame() >= slow, "the whoosh waits for the slowing (#444)")
+	var waited := 0.0
+	while v.frame() < slow + 0.5 and waited < 6.0:
+		await wait_seconds(0.1)
+		waited += 0.1
+	assert_true(v.whooshed(), "the whoosh as it slows")
 	var row: Control = r.replay_button().get_parent()
 	assert_false((v.get_child(0) as Control).get_global_rect().intersects(row.get_global_rect()), "clear of the buttons")
 	v.tuck()
 	assert_false(v.is_open())
+	assert_false(v.whoosh_playing(), "closing stops the whoosh")
 	r.replay_button().pressed.emit()
 	assert_true(v.is_playing())
+	assert_eq(v.whooshed(), MomentReplay.slow_from(int(clip.get("event", 0))) <= 0.0, "watched again: the whoosh again")
 	assert_almost_eq(v.frame(), 0.0, 0.5, "from the start")
 	r.clear_reveal()
 	assert_false(v.has_clip())

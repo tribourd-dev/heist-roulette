@@ -143,3 +143,25 @@ func test_slips_squeak_once_and_in_the_right_place() -> void:
 	assert_eq(SfxScript.event_entry("slipped", {"guard": "GuardHall", "on": "wet"}), {"sound": "slip", "at": "guard"})
 	assert_eq(SfxScript.event_entry("guard_bonked", {"by": 1, "id": 2, "guard": "G"}).at, "guard", "the bonk is on the guard")
 	assert_eq(SfxScript.RANGES.get("statue_crash"), 40.0, "the crash carries to the van")
+
+
+## The second gag batch (#444): lemon tools, the rigged bag, the ride, a dropped bag,
+## and the results screen's tick, shutter and slow-mo whoosh have their own clips.
+func test_more_gags_have_their_own_sounds() -> void:
+	var own := {
+		"lemon_snapped": "lemon_snap", "laptop_bluescreen": "laptop_bluescreen",
+		"laptop_smacked": "laptop_smack", "lemon_squeak": "cutter_squeak",
+		"bag_burst": "confetti_pop", "bag_dropped": "bag_drop",
+		"van_braking": "van_brake", "van_arrived": "van_doors_open",
+	}
+	for kind: String in own:
+		assert_eq(SfxScript.entry_for(kind).sound, own[kind], kind)
+	assert_eq(SfxScript.event_entry("bag_dropped", {"by": 1, "kind": "vault"}), {"sound": "bag_drop", "at": "by"}, "a dropped bag thuds where it's dropped")
+	assert_eq(SfxScript.event_entry("bag_dropped", {"by": 1, "kind": "gold_cart"}), {}, "the cart rolls on")
+	assert_eq(SfxScript.event_entry("bag_dropped", {"by": 1, "kind": "statue"}), {}, "the statue has its own sounds")
+	assert_eq(ResultsScreen.REEL_TICK, "ui_tick")
+	assert_eq(CrewPhotoView.SHUTTER, "photo_shutter")
+	assert_eq(ReplayView.WHOOSH, "slowmo_whoosh")
+	for s: String in own.values() + ["ui_tick", "photo_shutter", "slowmo_whoosh"]:
+		var stream = load("res://assets/audio/shared/sfx_%s.ogg" % s)
+		assert_true(stream is AudioStream and stream.get_length() > 0.03, s + " ships and imports")
