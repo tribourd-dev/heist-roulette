@@ -67,8 +67,16 @@ func _build_visual() -> void:
 	var size: Vector3 = d.size
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = d.color
-	var mi := MeshInstance3D.new()
-	mi.name = "Mesh"
+	if furniture == "cone" or furniture == "parcel":
+		var mi := MeshInstance3D.new()  # only these are one mesh (a chair is parts: no "Mesh" left over, #553)
+		mi.name = "Mesh"
+		_one_mesh(mi, size, mat)
+		return
+	# A chair: a seat, a back and four legs, inside its box (centred on the item).
+	_chair(size, mat)
+
+
+func _one_mesh(mi: MeshInstance3D, size: Vector3, mat: StandardMaterial3D) -> void:
 	if furniture == "cone":
 		var cone := CylinderMesh.new()
 		cone.top_radius = 0.03
@@ -84,8 +92,9 @@ func _build_visual() -> void:
 		box.material = mat
 		mi.mesh = box
 		add_child(mi)
-		return
-	# A chair: a seat, a back and four legs, inside its box (centred on the item).
+
+
+func _chair(size: Vector3, mat: StandardMaterial3D) -> void:
 	var seat_y := -size.y / 2.0 + size.y * 0.5
 	_part(Vector3(0, seat_y, 0), Vector3(size.x, 0.06, size.z), mat)
 	_part(Vector3(0, seat_y + size.y * 0.25, size.z / 2.0 - 0.03), Vector3(size.x, size.y * 0.5, 0.05), mat)
