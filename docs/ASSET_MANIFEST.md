@@ -403,8 +403,8 @@ The depot (`scripts/levels/depot_level.gd`) is built from boxes. Replacing a pie
 | Asset | Where | Size | Notes |
 |---|---|---|---|
 | `sfx_photo_shutter` | The crew photo pops up on the results screen (`crew_photo_view.gd`, `SHUTTER`) | ≤ 0.4 s | A chunky film-camera shutter click with a little flash-whine; -16 LUFS like the rest. **Generated (#444, 2026-12-03; `docs/audio-credits.md`); needs a listen in a playtest.** |
-| Photo props | `crew_photo_view.gd` `_prop()`: cash bills and a stack, cuffs, rope, a phone, a lineup placard, soot puffs, a stand-in Founder's Statue (gold capsule) | small | Optional: cartoon versions in the toon kit's style. The real statue model could replace the stand-in |
-| Photo backdrops | `crew_photo_view.gd` `BACKDROPS`, `_height_chart()`: a flat gold wall (clean), a smoky wall (loud), a police height chart (busted) | 960x540 | Optional: painted backdrops (a getaway van at sunset, a smoky bank front, a precinct lineup wall) |
+| Photo props | `photo_stage.gd` `_prop()` (the crew photo and the Lineup's mugshots): cash bills and a stack, cuffs, rope, a phone, a lineup placard, soot puffs, a stand-in Founder's Statue (gold capsule) | small | Optional: cartoon versions in the toon kit's style. The real statue model could replace the stand-in |
+| Photo backdrops | `photo_stage.gd` `BACKDROPS`, `_height_chart()` (the busted one is also the Lineup ballot's wall): a flat gold wall (clean), a smoky wall (loud), a police height chart (busted) | 960x540 | Optional: painted backdrops (a getaway van at sunset, a smoky bank front, a precinct lineup wall) |
 
 ## The slow-mo replay (#426; no assets yet)
 

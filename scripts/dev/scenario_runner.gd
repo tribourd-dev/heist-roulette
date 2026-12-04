@@ -274,6 +274,24 @@ func click_control(b: Control, label: String) -> void:
 	await frames(2)
 
 
+## Left-click the game window at `at` (canvas coordinates; a real mouse event), logged as `label`.
+func click_at(at: Vector2, label: String) -> void:
+	var vp := get_tree().root
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	vp.push_input(move, true)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = at
+		ev.global_position = at
+		vp.push_input(ev, true)
+	inputs.append({"t": _now(), "click": label})
+	await frames(2)
+
+
 func _find_button(n: Node, text: String) -> Button:
 	if n is Button and n.is_visible_in_tree() and n.text == text:
 		return n

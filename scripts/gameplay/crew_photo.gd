@@ -50,6 +50,7 @@ static func build_for(level: Node, outcome: Dictionary, reveal: Dictionary, reel
 			"cuffed": level.has_method("is_cuffed") and level.is_cuffed(id),
 			"tied": restraints != null and restraints.has_method("is_tied") and restraints.is_tied(id),
 			"outfit": str(prof.get("outfit", "")), "mask": str(prof.get("mask", "")),
+			"look": prof.get("toon_look") if prof.get("toon_look") is Dictionary else {},  # their saved face (#423)
 		})
 	var facts: Dictionary = reel.facts() if reel != null and reel.has_method("facts") else {}
 	var winner := str(reveal.get("winner", "none"))
@@ -101,8 +102,26 @@ static func build(f: Dictionary, ctx: Dictionary) -> Dictionary:
 		if info.escaped:
 			nth += 1
 		crew.append({"id": id, "name": BlooperReel.short_name(str(p.get("name", ""))), "pose": pick.pose,
-			"props": pick.props, "singed": pick.singed, "outfit": str(p.get("outfit", "")), "mask": str(p.get("mask", ""))})
+			"props": pick.props, "singed": pick.singed, "outfit": str(p.get("outfit", "")), "mask": str(p.get("mask", "")),
+			"look": p.get("look", {}) if p.get("look") is Dictionary else {}})
 	return {"mood": mood, "caption": caption_for(mood, crew, statue_by != 0, int(ctx.get("left", 0))), "crew": crew}
+
+
+## The Lineup's mugshot line-up (#376 + #424): the vote's suspects
+## ([{id, name, outfit?, mask?}]) against the height chart, each holding a
+## placard with their name, in id order like the photo. No saboteur on the
+## phone, no cuffs: nothing that gives the vote away. -> {mood, crew}
+static func lineup_photo(suspects: Array) -> Dictionary:
+	var sorted: Array = suspects.duplicate()
+	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.id) < int(b.id))
+	var poses: Array = ESCAPED_POSES[BUSTED]
+	var crew: Array = []
+	for i in sorted.size():
+		var p: Dictionary = sorted[i]
+		crew.append({"id": int(p.id), "name": BlooperReel.short_name(str(p.get("name", ""))), "pose": poses[i % poses.size()],
+			"props": ["placard"], "singed": false, "outfit": str(p.get("outfit", "")), "mask": str(p.get("mask", "")),
+			"look": p.get("look", {}) if p.get("look") is Dictionary else {}})
+	return {"mood": BUSTED, "crew": crew}
 
 
 static func mood_for(success: bool, loud: bool) -> String:
