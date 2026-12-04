@@ -19,6 +19,7 @@ func _files(dir: String, ext: String) -> Array[String]:
 func test_every_scene_instantiates() -> void:
 	var scenes := _files("res://scenes", ".tscn")
 	assert_gt(scenes.size(), 5, "found the scenes")
+	var kept: Array[Node] = []
 	for path in scenes:
 		var packed := load(path) as PackedScene
 		assert_not_null(packed, "loads: " + path)
@@ -32,9 +33,19 @@ func test_every_scene_instantiates() -> void:
 			assert_not_null(inst, path)
 			inst.free()
 			continue
+		var orphans_before: Array = Node.get_orphan_node_ids()
 		var node := packed.instantiate()
-		add_child_autofree(node)
+		add_child(node)
+		kept.append(node)
 		assert_true(node.is_inside_tree(), "in the tree: " + path)
+		var left := Node.get_orphan_node_ids().filter(func(id: int) -> bool: return not id in orphans_before)
+		assert_eq(left.size(), 0, "builds no nodes it never uses: " + path)
+	# Freed the way the game frees a scene (at the end of a frame), not all at
+	# once in the middle of one: a crash (signal 11) came from GUT's immediate
+	# free of every kept scene under load (#553).
+	for node in kept:
+		node.queue_free()
+	await wait_physics_frames(3)
 
 
 func test_every_script_compiles() -> void:
