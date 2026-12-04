@@ -12,6 +12,16 @@ class FakePlayer extends Node3D:
 		global_position = pos
 
 
+class FakeRoles extends Node:
+	var sab := 0
+
+	func _ready() -> void:
+		add_to_group("roles")
+
+	func saboteur_id() -> int:
+		return sab
+
+
 var heist
 var me: Node3D
 var phone: PayPhone
@@ -176,3 +186,21 @@ func test_play_again_forgets_the_repair() -> void:
 	assert_eq(phone.repaired, "")
 	assert_eq(phone.repairs, 0)
 	assert_eq(phone.how, "")
+
+
+func test_a_dead_line_carries_no_tip() -> void:
+	var levers: SaboteurLevers = heist.get_levers()
+	var roles := FakeRoles.new()
+	roles.sab = _id()
+	add_child_autofree(roles)
+	_cut()
+	heist.raise_alarm("test")
+	assert_true(levers.is_saboteur(_id()))
+	heist.time_left = 60.0
+	var tips := levers.tips_used
+	assert_eq(phone.get_interaction("phone", _id()).prompt, "Splice the line", "the saboteur can repair too")
+	phone.request_interact("phone")
+	assert_true(phone.works(), "the saboteur's hold repaired it")
+	assert_eq(levers.tips_used, tips, "no tip through a dead line (#512 review)")
+	assert_almost_eq(heist.time_left, 60.0, 0.5, "the police aren't any closer")
+

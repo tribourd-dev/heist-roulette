@@ -133,12 +133,12 @@ func _offer(peer: int) -> Dictionary:
 
 
 func _use(peer: int) -> void:
+	if open:
+		_repair(peer)  # first: a dead line carries no tip, whoever holds it (#512 review)
+		return
 	var levers = heist.get_levers() if heist.has_method("get_levers") else null
 	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
 		levers.tip(peer)  # the line stays connected: that's the point (tip() re-checks)
-		return
-	if open:
-		_repair(peer)
 		return
 	var quiet: bool = heist.carried_tool(peer) == "bolt_cutters"
 	print("[heist] phone line %s" % ("cut" if quiet else "ripped out"))
