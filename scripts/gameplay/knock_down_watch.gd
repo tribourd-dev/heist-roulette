@@ -87,13 +87,16 @@ func is_down(c: Node3D) -> bool:
 
 ## Host: knock `character` down for `seconds`, pushed by `push` (a velocity).
 ## `by`: the player behind it (0: nobody); `from`: where the hit came from (a
-## guard looks there once up). False if refused (immune, can't fall, already limp).
-func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from := Vector3.INF, now := -1.0) -> bool:
+## guard looks there once up). `slip`: their own doing (a sprint onto a spill,
+## #337): quiet, as the trip it replaced (no noise, no witnesses), and the
+## get-up immunity doesn't stop it (SlipTrip's own cooldown does). False if
+## refused (immune, can't fall, already limp).
+func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from := Vector3.INF, now := -1.0, slip := false) -> bool:
 	if not multiplayer.is_server() or heist == null or character == null or seconds <= 0.0 or not is_instance_valid(character):
 		return false
 	if now < 0.0:
 		now = _now()
-	if KnockDowns.immune(float(_up_at.get(character, -INF)), now) or not KnockDowns.can_fall(_state_of(character)):
+	if (not slip and KnockDowns.immune(float(_up_at.get(character, -INF)), now)) or not KnockDowns.can_fall(_state_of(character)):
 		return false
 	var limp: LimpBodies = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
 	if limp == null:
@@ -106,17 +109,19 @@ func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from 
 	_down[character] = true
 	var at: Vector3 = character.global_position
 	var whence := from if from != Vector3.INF else at - Vector3(push.x, 0, push.z)
-	limp.when_up(character, func(point: Vector3) -> void: _got_up(character, point, whence))
+	limp.when_up(character, func(point: Vector3) -> void: _got_up(character, point, whence, slip))
 	var peer := limp.player_id(character)
 	if peer != 0:
 		var pn = heist.get_punches() if heist.has_method("get_punches") else null
 		if pn != null:
 			pn.interrupt(peer)  # whatever they were doing stops (a grab, a hold)
 		heist.drop_item_of(peer)
-	heist.make_noise(at, KnockDowns.NOISE)
-	_witnesses(at, by)
-	print("[knock] %s down %.1f s" % [character.name, seconds])
-	heist.heist_event.emit("knocked_down", {"who": str(character.name), "by": by, "seconds": seconds})
+	if not slip:
+		heist.make_noise(at, KnockDowns.NOISE)
+		_witnesses(at, by)
+	print("[knock] %s down %.1f s%s" % [character.name, seconds, " (slipped)" if slip else ""])
+	if not slip:  # a slip has its own event and sound ("tripped"): no knock-down thud
+		heist.heist_event.emit("knocked_down", {"who": str(character.name), "by": by, "seconds": seconds})
 	return true
 
 
@@ -142,11 +147,12 @@ func reset() -> void:
 	_down.clear()
 
 
-func _got_up(c: Node3D, _point: Vector3, from: Vector3) -> void:
+func _got_up(c: Node3D, _point: Vector3, from: Vector3, slip := false) -> void:
 	_down.erase(c)
 	if not is_instance_valid(c):
 		return
-	_up_at[c] = _now()
+	if not slip:
+		_up_at[c] = _now()  # a slip buys no immunity: it'd be a shield on demand
 	if c.has_method("wake_from_knock_down"):
 		c.wake_from_knock_down(from)
 	print("[knock] %s up" % c.name)

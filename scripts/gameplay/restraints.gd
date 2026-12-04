@@ -11,7 +11,11 @@ extends Node
 ## - grab:  anyone -> a free player. After GRAB_TIME the target is held for as long
 ##          as the grabber keeps holding E and stays within HOLD_BREAK_RANGE.
 ## - tie:   a *second* player -> a held player. After TIE_TIME the target is tied
-##          (the grab ends, and their bag is dropped).
+##          (the grab ends, and their bag is dropped). A player lying limp
+##          (knocked out, knocked down, slipped) is tied straight from the
+##          floor in LIMP_TIE_TIME, by anyone: no grab first (a downed player
+##          isn't grabbed: E ties them, T picks them up, LimpBodies).
+##          Their knock-out holds while they're being tied (Punches).
 ## - untie: one player -> a tied player. After UNTIE_TIME they're free.
 ## - struggle: the held player taps Space (request_struggle_tap). STRUGGLE_TAPS
 ##          taps break free, but only while nobody is mid-tie. It decays when idle.
@@ -26,6 +30,7 @@ const GRAB_TIME := 0.5
 const GRAB_RANGE := 2.0
 const HOLD_BREAK_RANGE := 2.5
 const TIE_TIME := 4.0
+const LIMP_TIE_TIME := 2.5  # a limp player can't fight it
 const UNTIE_TIME := 5.0
 const ACTION_RANGE := 3.0  # tie/untie: how close you must stay
 const STRUGGLE_TAPS := 12
@@ -103,15 +108,33 @@ static func can_act(action: String, actor: int, target: int, s: Dictionary) -> b
 	var caught: PackedInt32Array = s.caught_ids
 	var nabbed: Array = s.get("nabbed_ids", [])  # in a guard's grip (GuardCatch)
 	# The actor must be free and not busy holding someone.
-	if held.has(actor) or actor in tied or actor in caught or actor in held.values() or actor in nabbed:
+	if held.has(actor) or actor in tied or actor in caught or actor in held.values() or actor in nabbed \
+			or actor in s.get("limp_ids", []):  # lying on the floor themselves
 		return false
 	match action:
 		"grab":
-			return not (target in tied or target in caught or held.has(target) or target in s.cooldown_ids or target in nabbed)
+			# Not someone lying limp (knocked out, knocked down, slipped): them you
+			# tie from the floor (E) or pick up and carry (LimpBodies, T).
+			return not (target in tied or target in caught or held.has(target) or target in s.cooldown_ids or target in nabbed
+				or target in s.get("limp_ids", []))
 		"tie":
-			return held.has(target) and held[target] != actor and not target in tied
+			var limp: bool = target in s.get("limp_ids", []) and not held.has(target)
+			return ((held.has(target) and held[target] != actor) or limp) and not target in tied
 		"untie":
 			return target in tied
+	return false
+
+
+## How long tying `target` takes: quicker if they lie limp (no grab, no fight). Pure.
+static func tie_time(target: int, s: Dictionary) -> float:
+	return LIMP_TIE_TIME if target in s.get("limp_ids", []) and not s.held_by.has(target) else TIE_TIME
+
+
+## Is someone tying `target` right now (synced: every peer)?
+func being_tied(target: int) -> bool:
+	for a in actions.values():
+		if a[0] == "tie" and int(a[1]) == target:
+			return true
 	return false
 
 
@@ -131,7 +154,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	var id := target.substr(7).to_int()
 	var s := _snapshot()
 	if can_act("tie", peer, id, s):
-		return {"prompt": "Tie up", "time": TIE_TIME, "hold_action": "tie"}
+		return {"prompt": "Tie up", "time": tie_time(id, s), "hold_action": "tie"}
 	if can_act("untie", peer, id, s):
 		return {"prompt": "Untie", "time": UNTIE_TIME, "hold_action": "untie"}
 	if can_act("grab", peer, id, s):
@@ -205,7 +228,7 @@ func _host_step(delta: float) -> void:
 			_active.erase(actor)
 			continue
 		s = _snapshot()
-		var duration := _duration(a.kind)
+		var duration := float(a.get("dur", _duration(a.kind)))
 		progress[actor] = [a.kind, a.target, clampf(a.t / duration, 0.0, 1.0) if duration > 0.0 else 1.0]
 	actions = progress
 
@@ -225,7 +248,7 @@ func _step_action(actor: int, a: Dictionary, delta: float, s: Dictionary) -> boo
 	if not can_act(a.kind, actor, target, s) or _dist(actor, target) > reach:
 		return false
 	a.t += delta
-	if a.t < _duration(a.kind):
+	if a.t < float(a.get("dur", _duration(a.kind))):
 		return true
 
 	match a.kind:
@@ -265,7 +288,9 @@ func _start_action(actor: int, kind: String, target: int) -> void:
 	var reach := GRAB_RANGE if kind == "grab" else ACTION_RANGE
 	if _dist(actor, target) > reach:
 		return
-	_active[actor] = {"kind": kind, "target": target, "t": 0.0}
+	var s := _snapshot()
+	_active[actor] = {"kind": kind, "target": target, "t": 0.0,
+		"dur": tie_time(target, s) if kind == "tie" else _duration(kind)}
 
 
 func _end_action(actor: int) -> void:
@@ -353,7 +378,21 @@ func _snapshot() -> Dictionary:
 		"cooldown_ids": PackedInt32Array(_cooldown.keys()),
 		"nabbed_ids": lvl.get_guard_catch().grabs.keys() if lvl != null and lvl.has_method("get_guard_catch") and lvl.get_guard_catch() != null else [],
 		"active": lvl != null and lvl.is_active(),
+		"limp_ids": _limp_ids(lvl),
 	}
+
+
+## Players lying limp right now (every peer: the bodies are synced).
+func _limp_ids(lvl: Node) -> Array:
+	var out: Array = []
+	var limp = lvl.get_limp_bodies() if lvl != null and lvl.has_method("get_limp_bodies") else null
+	if limp == null:
+		return out
+	for b in limp.all():
+		var id: int = limp.player_id(limp.character_for(b))
+		if id != 0:
+			out.append(id)
+	return out
 
 
 ## Guard-caught, or in a guard's grip (GuardCatch): either way, hands busy.

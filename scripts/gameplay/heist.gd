@@ -402,6 +402,8 @@ func is_cuffed(id: int) -> bool:
 func can_act(peer: int) -> bool:
 	if _punches != null and (_punches.is_staggered(peer) or _punches.is_knocked_out(peer)):
 		return false  # punched (#332)
+	if _knock_downs != null and _knock_downs.is_down(get_player(peer)):
+		return false  # knocked flat, or slipped (#416, #337)
 	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer) and not is_unmasked(peer) and not is_nabbed(peer)
 
 
