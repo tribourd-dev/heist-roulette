@@ -7,7 +7,7 @@ extends Label
 ## Every peer reads the synced GBRouteTracker, REFRESH_HZ times a second.
 ## hud.gd adds it with one line.
 
-const REFRESH_HZ := 4.0
+const REFRESH_HZ := 10.0  # A7 (#579): with the tracker and the sync, within 0.5 s
 const NEXT_TEXT := "Next: %s"
 const TOP := 10.0 + HudMode.HEIGHT + 6.0
 const HALF_W := 360.0
