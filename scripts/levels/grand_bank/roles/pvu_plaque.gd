@@ -25,3 +25,8 @@ static func build(lvl: GrandBankLevel) -> void:
 		s.dud = true
 		s.after_text = I18n.t("The Founder's motto: 'Never trust a lock with no numbers'")
 	GBRoomSpot.tag(s, I18n.t("THE FOUNDER"), 0.45, 22)
+
+
+## The scripted route run (--dev-vault-route-run): read the plaque.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "pvu_plaque", "PVU")

@@ -81,6 +81,26 @@ static func add(lvl: GrandBankLevel, spot: GBRoomSpot, id: String, node_name: St
 	return spot
 
 
+## The scripted route run (--dev-vault-route-run, dev_vault_route_run.gd): walk
+## the host's player up to obstacle `oid` (on its floor, a step towards its
+## room's spot) and use it, as the host. A room script's drive() calls this.
+static func drive_use(run, oid: String, code := "") -> void:
+	var lvl: GrandBankLevel = run._lvl()
+	var ob: Node3D = lvl.obstacles.get(oid)
+	if ob == null:
+		return
+	var at := lvl.to_local(ob.global_position)
+	at.y = Storey.y(Storey.of(at.y))
+	if code != "":
+		var spot := GBRoomRoles.spot(lvl, code)
+		var d := Vector3(spot.x - at.x, 0, spot.z - at.z)
+		at = spot if d.length() <= 3.0 else at + d.normalized() * 0.9
+	run.teleport(at)
+	await run._frames(2)
+	ob.call("request_interact", oid)
+	await run._frames(2)
+
+
 ## A floating placeholder label over `spot` (already translated), for the art
 ## pass to replace (docs/ASSET_MANIFEST.md).
 static func tag(spot: Node3D, text: String, height := 0.6, size := 28) -> Label3D:

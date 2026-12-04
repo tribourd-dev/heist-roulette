@@ -24,3 +24,8 @@ static func build(lvl: GrandBankLevel) -> void:
 		s.dud = true
 		s.after_text = I18n.t("Manual for a dial. Tonight's vault doesn't have one.")
 	GBRoomSpot.tag(s, I18n.t("CATALOGUE"), 0.85, 22)
+
+
+## The scripted route run (--dev-vault-route-run): look the manual up.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "rdg_catalogue", "RDG")

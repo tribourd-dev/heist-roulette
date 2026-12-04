@@ -23,3 +23,8 @@ static func build(lvl: GrandBankLevel) -> void:
 		term.keyring = lvl.keyring
 		term.note_id = "timelock_code"
 		term.note_text = I18n.t("Key in the override code: open the gate")
+
+
+## The scripted route run (--dev-vault-route-run): read the diary.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "csh_diary", "CSH")

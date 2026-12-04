@@ -39,3 +39,12 @@ static func build(lvl: GrandBankLevel) -> void:
 		else:
 			s.dud = true
 			s.after_text = I18n.t("Wrong vault, wrong night")
+
+
+## The scripted route run (--dev-vault-route-run): search the drawers until the step's digit is noted.
+static func drive(run, step: Dictionary) -> void:
+	var lvl: GrandBankLevel = run._lvl()
+	for i in DRAWERS.size():
+		if lvl.keyring.has_note(str(step.done.get("id", "digit_1"))):
+			return
+		await GBRoomSpot.drive_use(run, "vpo_drawer_%d" % (i + 1), "VPO")
