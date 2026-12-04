@@ -34,6 +34,12 @@ const EVENTS := {
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
 	"bag_dropped": {"sound": "bag_drop", "at": "by"},  # a soft thud (#444), see drop_entry(); the blooper reel counts them
 	"bag_secured": {"sound": "bag_secure", "at": "by"},
+	# The news chopper (#502): a bag on its hook is secured like one in the van; the
+	# flare hisses like smoke. No rotor sound yet (docs/ASSET_MANIFEST.md): silent.
+	"bag_secured_elsewhere": {"sound": "bag_secure", "at": "by"},
+	"flare_lit": {"sound": "smoke_hiss", "at": "by"},
+	"chopper_arrived": {"sound": "", "at": ""},
+	"chopper_left": {"sound": "", "at": ""},
 	# The armoured car backs into the bay (#497): its own engine and doors play in
 	# bay_delivery.gd; the event is for the HUD and the log, silent here.
 	"delivery_docked": {"sound": "", "at": ""},
@@ -120,7 +126,7 @@ const EVENTS := {
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	# A repaired line (#512): a splice twist / a rewire clunk to come (ASSET_MANIFEST); silent until then.
 	"phone_repaired": {"sound": "", "at": ""},
-	"phone_call": {"sound": "phone_dial", "at": "by"},  # a call home (#513): coin and dial, heard nearby
+	"phone_call": {"sound": "phone_dial", "at": "by"},  # a call home (#513) or the informant's (#515): coin and dial, quiet (6 m), never a name
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},
 	# Tools with personality: placeholders from the existing clips (ASSET_MANIFEST).

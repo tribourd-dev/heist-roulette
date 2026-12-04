@@ -18,6 +18,8 @@ const CameraScript := preload("res://scripts/gameplay/security_camera.gd")
 const LootScript := preload("res://scripts/gameplay/loot_bag.gd")
 const CivilianScript := preload("res://scripts/gameplay/civilian.gd")
 const PropItemScript := preload("res://scripts/gameplay/prop_item.gd")
+## The florist van's x on the street (sting_spot): a lane beside the getaway van.
+const STING_X := 8.5
 
 const WALL_H := 3.5
 const WALL_T := 0.3
@@ -486,6 +488,13 @@ func surface_at(point: Vector3) -> String:
 ## None by default (training).
 func jobs() -> Array[Dictionary]:
 	return []
+
+
+## Where the informant's florist van parks (the sting, #515): in sight of the
+## getaway van, on the street, clear of anything solid (test_sting.gd checks
+## every target). The street is shared and never mirrored.
+func sting_spot() -> Transform3D:
+	return Transform3D(Basis.IDENTITY, Vector3(STING_X, 0, DispatchVan.REAR_Z))
 
 
 ## Where officers come in during the police assault (#226): floor points, already

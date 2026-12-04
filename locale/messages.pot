@@ -3065,6 +3065,10 @@ msgstr ""
 msgid "Freeze? Like in the films?"
 msgstr ""
 
+#: scripts/gameplay/sting.gd
+msgid "Fresh flowers, fast"
+msgstr ""
+
 #: scripts/gameplay/takedowns.gd
 msgid "Frisk him"
 msgstr ""
@@ -3640,6 +3644,10 @@ msgstr ""
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
 
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Hang up"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Harbourmaster"
 msgstr ""
@@ -3930,6 +3938,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Holo"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/hel_chopper.gd
+msgid "Hook the bag on the chopper's winch"
 msgstr ""
 
 #: scripts/autoload/network.gd
@@ -4715,6 +4727,10 @@ msgstr ""
 
 #: scripts/levels/job_listings.gd
 msgid "Light loot, loud glass. The cases don't judge."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/hel_chopper.gd
+msgid "Light the flare for the news chopper"
 msgstr ""
 
 #: scripts/gameplay/challenges.gd
@@ -5849,6 +5865,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_pest_control.gd
 msgid "PEST CONTROL — KEEP OUT"
+msgstr ""
+
+#: scripts/gameplay/sting.gd
+msgid "PETAL PUSHERS\n"
 msgstr ""
 
 #: scripts/ui/job_picker.gd
@@ -8102,6 +8122,14 @@ msgstr ""
 msgid "The checkpoint, lower ground floor: the guard at the day gate carries its key. Persuade him to part with it."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/hel_chopper.gd
+msgid "The chopper's winch is full"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/hel_chopper.gd
+msgid "The chopper's winch: bags only, when it's here"
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "The client list"
 msgstr ""
@@ -8475,6 +8503,18 @@ msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "The misprinted banknote sheet"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/hel_chopper.gd
+msgid "The news chopper has been and gone"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/hel_chopper.gd
+msgid "The news chopper is on its way"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/hel_chopper.gd
+msgid "The news chopper is over the roof: its winch takes bags"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -9076,6 +9116,10 @@ msgstr ""
 
 #: scripts/talk/talk_input.gd
 msgid "Too far away: nobody heard you."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/hel_chopper.gd
+msgid "Too late for a chopper: the police are almost here"
 msgstr ""
 
 #: scripts/levels/grand_bank/false_alarm_desk.gd

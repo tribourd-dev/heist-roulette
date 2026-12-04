@@ -238,6 +238,14 @@ const POLICE_ENTRIES: Array[Vector3] = [Vector3(-19.5, 0, -3.5), Vector3(20, 0, 
 const HELIPAD_ENTRY := Vector3(14, 11.1, -38)
 
 
+## The florist van (the sting, #515): double-parked along the road's middle
+## lane beside the getaway van, clear of the parked cars, the lamps and the
+## crossing's kerbs (gb_street.gd); mirrored with the street.
+func sting_spot() -> Transform3D:
+	var yaw := -PI / 2.0 if mirrored else PI / 2.0  # its length along the road, away from the van
+	return Transform3D(Basis(Vector3.UP, yaw), _m(Vector3(6.0, 0, 12.9)))
+
+
 func police_entries() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for p in POLICE_ENTRIES:
