@@ -113,7 +113,7 @@ func test_take_is_host_timed_too() -> void:
 	assert_true(heist.hold_ok(CLIENT, "player:7", 1.0, true))
 	var src: String = (HeistScript as Script).source_code
 	assert_eq(src.find("func request_take("), -1, "the untimed request_take(from) is gone")
-	var body := src.substr(src.find("func request_take_target("), 1200)
+	var body := src.substr(src.find("func request_take_target("), 1600)
 	assert_eq(body.count("hold_ok("), 3, "take, drag and a body pick-up (#410) all check the T hold")
 
 

@@ -52,3 +52,12 @@ func test_every_target_offers_them_training_doesnt() -> void:
 	assert_true("Make sure the pay phone stays connected." in tasks)
 	assert_false("Make sure the pay phone stays connected." in SabotageTasks.for_level("training"))
 	assert_eq(SabotageTasks.for_level("nowhere").size(), 0)
+
+
+func test_line_cutter_lost_when_the_line_is_repaired_and_used() -> void:
+	assert_false(_ok("line_cutter", 2, [["phone_cut", {"by": 2, "loud": false}], ["phone_repaired", {"by": 3, "how": "spliced"}],
+		["police_called", {"civilian": "C", "on": 0}]]), "the repaired line carried the call (#512)")
+	assert_true(_ok("line_cutter", 2, [["phone_cut", {"by": 2, "loud": false}], ["phone_repaired", {"by": 3, "how": "spliced"}],
+		["phone_cut", {"by": 3, "loud": true}], ["police_called", {"civilian": "C", "on": 0}]]), "cut again before the call")
+	assert_true(_ok("line_cutter", 2, [["phone_cut", {"by": 2, "loud": false}], ["phone_repaired", {"by": 3, "how": "spliced"}]]),
+		"repaired but nobody called")

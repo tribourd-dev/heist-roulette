@@ -15,13 +15,20 @@ class FakePlayer extends Node3D:
 
 var heist
 var me: Node3D
+## A world of its own (#542): the shared world's navigation map still answered
+## with earlier tests' levels, and a body woke where it lay (CI on #535).
+var _vp: SubViewport
 
 
 func before_each() -> void:
+	_vp = SubViewport.new()
+	_vp.own_world_3d = true
+	_vp.world_3d = World3D.new()
+	add_child_autofree(_vp)
 	heist = HeistScript.new()
-	add_child_autofree(heist)
+	_vp.add_child(heist)
 	heist.players_root = Node3D.new()
-	add_child_autofree(heist.players_root)
+	_vp.add_child(heist.players_root)
 	me = FakePlayer.new()
 	me.name = str(multiplayer.get_unique_id())
 	heist.players_root.add_child(me)
@@ -225,8 +232,8 @@ func test_wakes_on_the_navmesh_near_where_it_lies() -> void:
 	nm.vertices = PackedVector3Array([Vector3(195, 0, 195), Vector3(205, 0, 195), Vector3(205, 0, 205), Vector3(195, 0, 205)])
 	nm.add_polygon(PackedInt32Array([0, 1, 2, 3]))
 	region.navigation_mesh = nm
-	add_child_autofree(region)
-	await wait_physics_frames(3)
+	_vp.add_child(region)
+	await NavSettle.settle(region)
 	var in_wall := Vector3(206.5, 0, 200)  # inside a wall's thickness, past the walkable edge
 	var p := LimpBodies.wake_point(heist.level, in_wall)
 	assert_almost_eq(p.x, 205.0, 0.1, "on the walkable edge")
@@ -238,7 +245,7 @@ func test_wakes_on_the_navmesh_near_where_it_lies() -> void:
 	box.size = Vector3(0.3, 3, 4)
 	shape.shape = box
 	wall.add_child(shape)
-	add_child_autofree(wall)
+	_vp.add_child(wall)
 	wall.global_position = Vector3(205.8, 1.5, 200)
 	await wait_physics_frames(2)
 	assert_eq(LimpBodies.wake_point(heist.level, in_wall + Vector3(0.6, 0, 0)), in_wall + Vector3(0.6, 0, 0),

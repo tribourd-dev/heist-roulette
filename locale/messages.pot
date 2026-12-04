@@ -1283,6 +1283,10 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/str_cutters.gd
+msgid "BORROWED - DEREK"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "BRANCH MANAGER"
 msgstr ""
@@ -1701,6 +1705,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Call the news chopper from the helipad"
+msgstr ""
+
+#: scripts/gameplay/objectives.gd
+msgid "Call your mum from a pay phone: you promised."
 msgstr ""
 
 #: scripts/gameplay/crowd_read.gd
@@ -3492,6 +3500,10 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/lok_lockers.gd
+msgid "Gym socks"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "H"
 msgstr ""
@@ -4586,6 +4598,10 @@ msgstr ""
 msgid "LOCKER"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/sec_lost_property.gd
+msgid "LOST PROPERTY"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Ladder"
 msgstr ""
@@ -4774,6 +4790,16 @@ msgstr ""
 msgid "Locker"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/lok_lockers.gd
+#, c-format
+msgid "Locker %d: empty now"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/lok_lockers.gd
+#, c-format
+msgid "Locker %d: the rota said this one"
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Lockpicks"
 msgstr ""
@@ -4916,6 +4942,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Maintenance says the power's been flickering all week."
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Make a call"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -5137,6 +5167,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Move along, please."
+msgstr ""
+
+#: scripts/gameplay/informant.gd
+msgid "Move the tracker here (only you see this)"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd
@@ -5486,6 +5520,10 @@ msgstr ""
 msgid "ORDERS: CONTROL ROOM, 2 COFFEES"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/atm_card.gd
+msgid "OUT OF ORDER"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "OW! Who threw a—"
 msgstr ""
@@ -5690,6 +5728,11 @@ msgstr ""
 msgid "Open a truck with nothing in it."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/lok_lockers.gd
+#, c-format
+msgid "Open locker %d"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Open mic"
 msgstr ""
@@ -5802,6 +5845,14 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/pay_phone.gd
 msgid "PAY PHONE"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "PAY PHONE (spliced)"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "PAY PHONE (taped together)"
 msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_pest_control.gd
@@ -6303,6 +6354,10 @@ msgstr ""
 msgid "ROOF — comms gear and two padlocked hatches"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/brk_rota.gd
+msgid "ROTA"
+msgstr ""
+
 #: scripts/levels/grand_bank/sell_bell.gd
 msgid "RUBBER CHICKEN CO ▲42"
 msgstr ""
@@ -6366,6 +6421,10 @@ msgstr ""
 msgid "Read the rota in the staff break room"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/brk_rota.gd
+msgid "Read the staff rota"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Reading room"
 msgstr ""
@@ -6417,6 +6476,10 @@ msgstr ""
 
 #: scripts/ui/pause_menu.gd
 msgid "Resume"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Rewire the phone"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -6645,6 +6708,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "STORES"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/str_cutters.gd
+msgid "STORES - SIGN TOOLS OUT"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -6938,6 +7005,10 @@ msgstr ""
 msgid "Skylight"
 msgstr ""
 
+#: scripts/gameplay/informant.gd
+msgid "Slip a tracker in (only you see this)"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Slip into the cafe cellar from the street"
 msgstr ""
@@ -7105,6 +7176,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Spiritually."
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Splice the line"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -7907,6 +7982,10 @@ msgstr ""
 msgid "The alarm went off."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/bay_delivery.gd
+msgid "The armoured car is unloading: the hoist gates are open"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_ways_in.gd
 msgid "The armoured-car bay"
 msgstr ""
@@ -8611,6 +8690,10 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "The sign now says: %s"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/brk_rota.gd
+msgid "The spare badge's locker number is in your notebook"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
