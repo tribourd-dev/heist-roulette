@@ -33,6 +33,12 @@ const EVENTS := {
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
 	"bag_dropped": {"sound": "bag_drop", "at": "by"},  # a soft thud (#444), see drop_entry(); the blooper reel counts them
 	"bag_secured": {"sound": "bag_secure", "at": "by"},
+	# The news chopper (#502): a bag on its hook is secured like one in the van; the
+	# flare hisses like smoke. No rotor sound yet (docs/ASSET_MANIFEST.md): silent.
+	"bag_secured_elsewhere": {"sound": "bag_secure", "at": "by"},
+	"flare_lit": {"sound": "smoke_hiss", "at": "by"},
+	"chopper_arrived": {"sound": "", "at": ""},
+	"chopper_left": {"sound": "", "at": ""},
 	# The armoured car backs into the bay (#497): its own engine and doors play in
 	# bay_delivery.gd; the event is for the HUD and the log, silent here.
 	"delivery_docked": {"sound": "", "at": ""},
