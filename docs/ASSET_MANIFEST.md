@@ -697,6 +697,9 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Staff rota sheet | `roles/brk_rota.gd` (`brk_rota`, pinned on the noticeboard) | A printed shift rota, 0.45 x 0.6 m, readable as a table from 2 m |
 | ATM "OUT OF ORDER" sign and the engineer's card | `roles/atm_card.gd` (a label today) | A taped paper sign on the ATM screen; a card ejected from the card slot (small mesh + a chunky dispense sound) |
 | Plant room key hook | `roles/plt_key.gd` (`plt_key`) | A key on a labelled hook board, 0.3 x 0.35 m |
+| Loan application forms | `roles/loa_loan.gd` (`loa_loan`, on the first loan desk) | A stack of forms and a rubber "APPROVED" stamp, 0.4 x 0.32 m; a stamp thunk when approved |
+| Registered parcel and the counting room's pigeonhole | `roles/mai_parcel.gd` (`mai_parcel`, `cnt_pigeonhole`) | A brown-paper parcel with a red REGISTERED label and a visible delivery time; a wall pigeonhole unit, 0.6 m wide |
+| The boardroom's ceremonial box | `roles/brd_box.gd` (`brd_box`) | A velvet-lined presentation box with a big ribbon, 0.45 x 0.3 m; a music-box chime when opened (~6 m) |
 ## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
 
 | Asset | Where | Acceptance criteria |

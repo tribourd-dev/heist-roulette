@@ -673,6 +673,9 @@ msgstr ""
 msgid "A camera got %s's face on tape."
 msgstr ""
 
+msgid "A ceremonial ribbon. Very ceremonial."
+msgstr ""
+
 msgid "A civilian alerted security!"
 msgstr "¡Un civil ha alertado a seguridad!"
 
@@ -904,6 +907,9 @@ msgid "An untied guard raised the alarm!"
 msgstr ""
 
 msgid "Any lower and I'd be in the basement."
+msgstr ""
+
+msgid "Approved! Show the slip at the deposit grille"
 msgstr ""
 
 msgid "Archives"
@@ -1241,6 +1247,9 @@ msgstr ""
 
 msgid "CAUGHT — hold E to free"
 msgstr "ATRAPADO — mantén E para liberar"
+
+msgid "CEREMONIAL"
+msgstr ""
 
 msgid "CHAMPAGNE"
 msgstr ""
@@ -2028,6 +2037,9 @@ msgstr "Efectos"
 msgid "Eject the tape — press {interact} when the needle is in the gold"
 msgstr ""
 
+msgid "Empty but for the ribbon"
+msgstr ""
+
 msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
 msgstr ""
 
@@ -2528,6 +2540,9 @@ msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while 
 msgstr ""
 
 msgid "Grab the other side"
+msgstr ""
+
+msgid "Grab the registered parcel"
 msgstr ""
 
 msgid "Grab the registered parcel in the mail room"
@@ -3449,6 +3464,9 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
+msgid "LOANS"
+msgstr ""
+
 msgid "LOCKER"
 msgstr "TAQUILLA"
 
@@ -4289,6 +4307,9 @@ msgstr "Micro abierto"
 msgid "Open the boardroom's box for the cabinet key"
 msgstr ""
 
+msgid "Open the ceremonial box"
+msgstr ""
+
 msgid "Open the flood valve"
 msgstr ""
 
@@ -4744,6 +4765,10 @@ msgstr ""
 #, c-format
 msgid "RANK UP → %d!"
 msgstr "¡SUBES DE RANGO → %d!"
+
+#, c-format
+msgid "REGISTERED POST %s"
+msgstr ""
 
 msgid "RENOVATION: half the deposit hall — plasterboard through to the counting room"
 msgstr ""
@@ -5712,6 +5737,9 @@ msgstr ""
 
 msgid "Talk"
 msgstr "Hablar"
+
+msgid "Talk the loan officer into approving a loan (keep your mask off)"
+msgstr ""
 
 msgid "Talk to the teller."
 msgstr ""

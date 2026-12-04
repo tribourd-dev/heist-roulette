@@ -859,6 +859,10 @@ msgstr ""
 msgid "A camera got %s's face on tape."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/brd_box.gd
+msgid "A ceremonial ribbon. Very ceremonial."
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "A civilian alerted security!"
 msgstr ""
@@ -1173,6 +1177,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Any lower and I'd be in the basement."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/loa_loan.gd
+msgid "Approved! Show the slip at the deposit grille"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -1631,6 +1639,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "CAUGHT — hold E to free"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/brd_box.gd
+msgid "CEREMONIAL"
 msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_founders_day.gd
@@ -2687,6 +2699,10 @@ msgstr ""
 msgid "Eject the tape — press {interact} when the needle is in the gold"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/brd_box.gd
+msgid "Empty but for the ribbon"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
 msgstr ""
@@ -3358,6 +3374,10 @@ msgstr ""
 
 #: scripts/gameplay/gold_cart.gd
 msgid "Grab the other side"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/mai_parcel.gd
+msgid "Grab the registered parcel"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -4586,6 +4606,10 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/loa_loan.gd
+msgid "LOANS"
+msgstr ""
+
 #: scripts/ui/locker.gd
 msgid "LOCKER"
 msgstr ""
@@ -5704,6 +5728,10 @@ msgstr ""
 msgid "Open the boardroom's box for the cabinet key"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/brd_box.gd
+msgid "Open the ceremonial box"
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/pmp_valve.gd
 msgid "Open the flood valve"
 msgstr ""
@@ -6307,6 +6335,11 @@ msgstr ""
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "RANK UP → %d!"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/mai_parcel.gd
+#, c-format
+msgid "REGISTERED POST %s"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
@@ -7607,6 +7640,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Talk"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/loa_loan.gd
+msgid "Talk the loan officer into approving a loan (keep your mask off)"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
