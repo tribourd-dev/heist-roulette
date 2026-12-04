@@ -82,18 +82,17 @@ func test_a_swapped_level_is_never_answered_for_by_the_freed_one() -> void:
 	gut.p("frames with iteration > 0 but not the new level: %d" % stale_frames)
 
 
-func test_guards_dont_snap_to_a_freed_floor() -> void:
+func test_guards_snap_to_the_new_floor_only() -> void:
 	_swap("bank")
 	assert_true(await _wait_ready(Vector3(0, 0, 3)))
 	_swap("jewelry")
 	var g: Node3D = heist.get_guards()[0]
-	var far := Vector3(0, 0, 3) + Vector3(0.3, 0, 0.3)
-	var mine := _mine()
-	var snapped: Vector3 = g._snap(far)
-	if snapped != far:  # it snapped: then the floor must be this level's
-		assert_true(mine.has(NavigationServer3D.map_get_closest_point_owner(map, snapped)))
-	else:
-		pass_test("not ready yet: the point is kept as it is")
+	var at := Vector3(0.3, 0.6, 3.3)
+	assert_eq(g._snap(at), at, "the frame of the swap: not snapped to the freed bank's floor")
+	assert_true(await _wait_ready(at))
+	var snapped: Vector3 = g._snap(at)
+	assert_ne(snapped, at, "ready: snapped to the floor")
+	assert_true(_mine().has(NavigationServer3D.map_get_closest_point_owner(map, snapped)), "the jewelry store's floor")
 
 
 func test_reach_waits_for_the_new_level() -> void:
@@ -101,5 +100,45 @@ func test_reach_waits_for_the_new_level() -> void:
 	assert_true(await _wait_ready(Vector3(0, 0, 3)))
 	_swap("jewelry")
 	var rest := Vector3(0.2, 0.5, 3.1)
+	assert_eq(Reach.nearest(heist.level, rest), rest, "the frame of the swap: no answer from the freed bank")
+	assert_true(await _wait_ready(rest))
 	var p := Reach.nearest(heist.level, rest)
-	assert_eq(p, rest, "the frame of the swap: no answer from the freed bank")
+	assert_ne(p, rest, "ready: the nearest floor")
+	assert_true(_mine().has(NavigationServer3D.map_get_closest_point_owner(map, p)))
+
+
+func test_a_swap_before_the_last_level_was_ready() -> void:
+	var p := Vector3(0, 0, 3)
+	_swap("bank")
+	await get_tree().physics_frame  # its iteration in flight
+	_swap("jewelry")
+	for i in 240:
+		if NavReady.ready(map, p):
+			assert_true(_mine().has(NavigationServer3D.map_get_closest_point_owner(map, p)), "frame %d: the jewelry store's" % i)
+			return
+		await get_tree().physics_frame
+	fail_test("the jewelry store's navmesh never arrived")
+
+
+func test_forget_makes_the_same_iteration_unready() -> void:
+	var p := Vector3(0, 0, 3)
+	_swap("bank")
+	assert_true(await _wait_ready(p))
+	assert_true(NavReady.ready(map, p), "cached")
+	NavReady.forget(map)  # as a level leaving does
+	assert_false(NavReady.ready(map, p), "the iteration a level left on is never ready, owner or not")
+
+
+func test_a_guard_walks_straight_while_the_map_isnt_ready() -> void:
+	_swap("bank")
+	assert_true(await _wait_ready(Vector3(0, 0, 3)))
+	_swap("jewelry")
+	var g: Node3D = heist.get_guards()[0]
+	g.process_mode = Node.PROCESS_MODE_INHERIT
+	g.set_physics_process(false)
+	var from := g.global_position
+	var goal := from + Vector3(4, 0, 0)
+	g._move_to(goal, 1.0, 0.1)  # the frame of the swap: not ready
+	var v: Vector3 = g.velocity
+	v.y = 0.0
+	assert_gt(v.normalized().dot(Vector3(1, 0, 0)), 0.99, "straight for the goal, not along a freed level's path")

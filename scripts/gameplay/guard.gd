@@ -1416,8 +1416,11 @@ func _move_to(goal: Vector3, speed: float, delta: float) -> void:
 	# the agent catches up (else at the 0.1 m edge we'd flip back and forth).
 	var agent_next := _agent.get_next_path_position()  # also (re)computes the path
 	var path := _agent.get_current_navigation_path()
-	if not proxied:
-		var ready := NavReady.ready(_agent.get_navigation_map(), global_position)
+	var ready := NavReady.ready(_agent.get_navigation_map(), global_position)
+	if not ready:  # the map may still answer with the last level's paths (#550): straight there
+		agent_next = global_position
+		path = PackedVector3Array()
+	elif not proxied:
 		var proxy := reach_proxy(path, _agent.is_target_reachable(), _agent.get_final_position(), goal, global_position, ready)
 		if proxy != Vector3.INF:
 			_unreachable_goal = goal

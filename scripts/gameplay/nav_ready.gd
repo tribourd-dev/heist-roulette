@@ -9,7 +9,9 @@ extends RefCounted
 ## updates at once). Ready means: the floor nearest `probe` belongs to a region
 ## that is on the map now. Once true it holds until the map's iteration moves or
 ## a level leaves the tree (Level._exit_tree forgets its map), so callers can ask
-## every frame.
+## every frame. One probe stands for the whole map: a level's regions (the Grand
+## Bank's 56 zones) were seen to arrive in one iteration; if some ever came an
+## iteration later, paths across them would be missing for that iteration.
 
 ## map RID -> the iteration id it was last found ready on.
 static var _ready_on: Dictionary = {}
