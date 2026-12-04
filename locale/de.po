@@ -3581,6 +3581,9 @@ msgstr ""
 msgid "Lumière Jewellers"
 msgstr "Lumière Jewellers"
 
+msgid "Lunch is served!"
+msgstr ""
+
 msgid "Lying down on company time. Great."
 msgstr ""
 
@@ -4442,6 +4445,9 @@ msgstr "Spielen"
 msgid "Play again"
 msgstr "Nochmal spielen"
 
+msgid "Play the Founder's anthem"
+msgstr ""
+
 msgid "Play the grand piano"
 msgstr ""
 
@@ -4738,6 +4744,9 @@ msgstr ""
 msgid "Ring the canteen's lunch bell"
 msgstr ""
 
+msgid "Ring the lunch bell"
+msgstr ""
+
 msgid "Rip out the phone (loud)"
 msgstr ""
 
@@ -4806,6 +4815,9 @@ msgid "SELL SELL SELL!"
 msgstr ""
 
 msgid "SELL!"
+msgstr ""
+
+msgid "SELL! Every eye is on the trading floor"
 msgstr ""
 
 msgid "SELL! SELL! SELL!"
@@ -5734,6 +5746,9 @@ msgstr ""
 msgid "The Founder's Statue: left behind, dented once"
 msgstr ""
 
+msgid "The Founder's anthem: all rise!"
+msgstr ""
+
 msgid "The Founder's ledger"
 msgstr ""
 
@@ -6003,6 +6018,9 @@ msgid "The grand hall, ground floor: in through the revolving door, masks in you
 msgstr ""
 
 msgid "The grand hall: the chandelier's winch is on the mezzanine. Both hall guards come running to the crash."
+msgstr ""
+
+msgid "The hall guards are gawping at the chandelier"
 msgstr ""
 
 msgid "The harbour charts"

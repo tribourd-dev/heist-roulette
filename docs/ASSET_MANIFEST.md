@@ -671,3 +671,12 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | Copper Owl, Night Courier, Tin Grin, Domino Jester masks | `heist_mask_art.gd` builds them from spheres and boxes | A face plate per mask (front of the head only, with a strap), original designs as named, under 3k triangles each, on the shared palette; must fit every toon head preset without hiding ears |
 | Tops: jacket, crew neck, zip hoodie; trousers: charcoal, denim, khaki | `toon_wardrobe.gd` generates them on the torso shapes | Skinned to the toon kit torso, every torso shape, readable silhouettes at 20 m |
 | Baseball cap | `toon_wardrobe.gd` (replaces the kit's parcel cap) | On `socket_headwear`, tinted by the headwear colour |
+
+## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| The canteen's lunch bell on its post | `roles/can_bell.gd` (two boxes) | A brass hand bell on a wall bracket or post, readable as "ring me" at 6 m; under 1k triangles |
+| Sheet music on the grand piano's stand | `roles/lng_anthem.gd` (two boxes) | A music stand with an open score titled for the Founder; reads apart from the piano at 4 m |
+| Sound: the lunch bell | `can_bell.gd` (no sound yet; the lever's 15 m noise is silent) | A loud brass hand bell, 1.5 s, heard across the canteen |
+| Sound: the Founder's anthem on piano | `lng_anthem.gd` (no sound yet) | An original pompous anthem, about 40 s, loopable to the lever's window |
