@@ -30,11 +30,14 @@ const C_RAIL := Level.C_STEEL
 ## stairs in the silhouette's stone (travertine once GBSurfaces finishes it),
 ## service stairs in steel (steel treads), each with a nosing in its trim colour.
 ## They share those materials with the shell, so they add no batch of their own.
+const FLOOR_FINISH_H := 0.02
 const PUBLIC_STAIR := GBSilhouette.C_STONE
 const SERVICE_STAIR := Level.C_STEEL
 const STEP_RISE := 0.15
 ## Skirting, door casings, landing rail caps and nosings: one colour above
 ## ground, one below.
+const WALL_PANEL_TONES := {"public": Color("#38615a"), "exec": Color("#72453c"), "office": Color("#516570"),
+	"archive": Color("#72624c"), "plant": Color("#47606a"), "works": Color("#62685d"), "service": Color("#586763")}
 const PUBLIC_TRIM := Color(0.45, 0.38, 0.29)
 const SERVICE_TRIM := Color(0.27, 0.30, 0.32)
 
@@ -295,6 +298,12 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 				# Stop short of junctions so perpendicular or angled finishes
 				# don't overlap. Two profiles give each wall a visible footing.
 				var inset := Vector2(p.x + 0.035, p.y - 0.035)
+				for gap: Vector2 in gaps:
+					if is_equal_approx(p.x, gap.y):
+						inset.x = p.x + 0.108
+					if is_equal_approx(p.y, gap.x):
+						inset.y = p.y - 0.108
+				_finish_wall_bays(lvl, trim_parts, run, inset, k)
 				_wall_profile(trim, run, inset, base + 0.11, 0.22, T + 0.088)
 				_wall_profile(trim, run, inset, base + 0.245, 0.05, T + 0.126)
 			counts[kind] += 1
@@ -313,8 +322,8 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 					# Casing sits on the wall around the opening. It leaves the
 					# door swing, threshold and whole clear span available.
 					for jamb in [Vector2(d.span.x - 0.105, d.span.x), Vector2(d.span.y, d.span.y + 0.105)]:
-						_wall_profile(trim, run, jamb, base + head / 2.0, head, T + 0.082)
-					_wall_profile(trim, run, d.span + Vector2(-0.105, 0.105), base + head + 0.06, 0.12, T + 0.082)
+						_casing_faces(trim, run, jamb, base + head / 2.0, head)
+					_casing_faces(trim, run, d.span + Vector2(-0.105, 0.105), base + head + 0.06, 0.12)
 			elif kind in ["railing", "parapet"] and opts.get("low_rail", false):
 				_edge_box(lvl, body, run.along, run.line, d.span, base, GrandBankRooms.LOW_RAIL_H, thick, C_RAIL)
 				counts.railing += 1
@@ -346,6 +355,59 @@ static func _storey_walls(lvl: Level, body: StaticBody3D, k: int) -> void:
 	for mesh in Arch.emit(lvl, "WallJoinery", trim_parts, false):
 		mesh.set_meta("storey", k)
 		mesh.set_meta("no_batch", true)  # already one mesh: merging it would spread its areas onto a batch
+
+
+## Shallow wall panels follow the occupied side of each bay. The short returns
+## leave the stone visible at corners and keep trim outside door reveals.
+static func _finish_wall_bays(lvl: Level, parts: Dictionary, run: Dictionary, span: Vector2, k: int) -> void:
+	var width := span.y - span.x
+	if width < 0.55:
+		return
+	var bays := maxi(1, roundi(width / 1.55))
+	var tangent := Vector3.RIGHT if run.along == "x" else Vector3.BACK
+	var grid := GrandBankRooms.grid(k)
+	var rooms := GrandBankRooms.rooms()
+	for bay in bays:
+		var pos := _pt(run, span.x + width * (bay + 0.5) / bays)
+		for side in [-1.0, 1.0]:
+			var normal: Vector3 = tangent.cross(Vector3.UP) * side
+			var cell := Vector2i((pos + Vector2(normal.x, normal.z) * 0.3).floor())
+			var index: int = grid.get(cell, -1)
+			if index < 0:
+				continue
+			var mood := GBPolish.mood_of(rooms[index])
+			if mood.is_empty():
+				continue
+			var formal := mood in ["public", "exec"]
+			var field := Arch.part(lvl, parts, Arch.mat(WALL_PANEL_TONES[mood], 0.82))
+			var cap := Arch.part(lvl, parts, trim_material(k >= 0))
+			var origin := Vector3(pos.x, Storey.y(k), pos.y) + normal * (T * 0.5 + 0.018)
+			var half := tangent * (width / bays * 0.5 - 0.014)
+			var top := 1.07 if formal else 0.88
+			var low := origin + Vector3.UP * 0.27
+			var high := origin + Vector3.UP * top
+			field.quad(low - half, low + half, high + half, high - half, normal)
+			var lip := high + normal * 0.012
+			cap.quad(lip - half, lip + half, lip + half + Vector3.UP * 0.045, lip - half + Vector3.UP * 0.045, normal)
+			if formal:
+				var inner := half * 0.83
+				var inset := Arch.part(lvl, parts, Arch.mat((WALL_PANEL_TONES[mood] as Color).darkened(0.17), 0.86))
+				var lower := low + Vector3.UP * 0.085 + normal * 0.007
+				var upper := high - Vector3.UP * 0.085 + normal * 0.007
+				inset.quad(lower - inner, lower + inner, upper + inner, upper - inner, normal)
+
+
+## The casing is two surface moldings. A single box through the wall had
+## inside faces coplanar with the stone reveals, causing shimmer at a glance.
+static func _casing_faces(buf: Arch.Buf, run: Dictionary, span: Vector2, y: float, height: float) -> void:
+	var centre := (span.x + span.y) / 2.0
+	var length := span.y - span.x
+	for side: float in [-1.0, 1.0]:
+		var offset := side * (T / 2.0 + 0.022)
+		if run.along == "x":
+			buf.box(Vector3(centre, y, run.line + offset), Vector3(length, height, 0.038))
+		else:
+			buf.box(Vector3(run.line + offset, y, centre), Vector3(0.038, height, length))
 
 
 static func _wall_profile(buf: Arch.Buf, run: Dictionary, span: Vector2, y: float, height: float, depth: float) -> void:
@@ -463,11 +525,11 @@ static func _storey_floors(lvl: Level, k: int) -> void:
 	for r in GrandBankRooms.rooms_on(k):
 		if r.kind in [GrandBankRooms.VOID, GrandBankRooms.SHAFT] or (r.kind == GrandBankRooms.WELL and k != 0):
 			continue
-		var color: Color = GrandBankRooms.DISTRICT_COLOR.get(r.district, Level.C_FLOOR)
+		var color := GBSurfaces.floor_color(r.district, r.surface)
 		for rect: Rect2 in _clipped(r.rects, g):
 			for part in Level.cut_rects(rect, holes):
 				var c := part.get_center()
-				lvl._floor(Vector3(c.x, Storey.y(k) + 0.01, c.y), Vector3(part.size.x, 0.02, part.size.y), color, r.surface)
+				lvl._floor(Vector3(c.x, Storey.y(k) + FLOOR_FINISH_H / 2.0, c.y), Vector3(part.size.x, FLOOR_FINISH_H, part.size.y), color, r.surface)
 				counts.floor += 1
 
 

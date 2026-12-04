@@ -29,7 +29,7 @@ extends RefCounted
 const MOODS := {
 	"public": {"fit": "pendant", "every": 4.0, "light": Color(1.0, 0.82, 0.58), "energy": 1.1, "range": 5.0,
 		"wall": ["picture", "sconce", "picture_tall", "sconce"], "corner": ["plant_tall", "umbrella_stand", "plant_tall", "bust"]},
-	"exec": {"fit": "lantern", "every": 4.5, "light": Color(1.0, 0.76, 0.5), "energy": 0.9, "range": 5.0,
+	"exec": {"fit": "lantern", "every": 4.5, "light": Color(1.0, 0.81, 0.62), "energy": 1.06, "range": 5.2,
 		"wall": ["picture_tall", "sconce", "picture", "sconce"], "corner": ["plant_tall", "floor_lamp", "bust", "plant_tall"]},
 	"office": {"fit": "troffer", "every": 3.2, "light": Color(0.88, 0.95, 1.0), "energy": 1.0, "range": 5.0,
 		"wall": ["poster", "chart", "extinguisher", "poster", "hooks"], "corner": ["plant_tall", "water_cooler", "coat_stand", "box_stack", "photocopier"]},
@@ -37,7 +37,7 @@ const MOODS := {
 		"wall": ["switch_box", "poster", "extinguisher", "conduit"], "corner": ["box_stack", "drum", "tool_chest", "box_stack"]},
 	"archive": {"fit": "bulkhead", "every": 4.0, "light": Color(1.0, 0.7, 0.4), "energy": 1.0, "range": 5.0,
 		"wall": ["poster", "extinguisher", "switch_box"], "corner": ["box_stack", "safe_box", "box_stack"]},
-	"plant": {"fit": "bulkhead", "every": 4.0, "light": Color(0.62, 0.78, 1.0), "energy": 0.8, "range": 5.0,
+	"plant": {"fit": "bulkhead", "every": 4.0, "light": Color(0.68, 0.85, 0.95), "energy": 0.92, "range": 5.0,
 		"wall": ["conduit", "switch_box", "extinguisher", "conduit"], "corner": ["drum", "tool_chest", "drum"]},
 	"works": {"fit": "bulkhead", "every": 4.0, "light": Color(1.0, 0.9, 0.7), "energy": 1.0, "range": 5.0,
 		"wall": ["poster", "switch_box"], "corner": ["drum", "box_stack", "tool_chest"]},
@@ -49,6 +49,16 @@ const ROOM_MOOD := {"SDR": "public", "SDH": "public", "PVT": "exec", "MGR": "exe
 	"REN": "works", "COR": "service", "WCO": "service", "ECO": "service", "BAY": "service", "PLS": "service",
 	"MAI": "service", "CAN": "office", "LAU": "service", "STR": "service", "CLD": "plant", "TSH": "plant",
 	"CEL": "archive", "COI": "archive", "CNT": "office", "RDG": "archive", "SRV": "service"}
+## Functional wall props in the rooms where players can identify them.
+const ROOM_WALLS := {
+	"SEC": ["key_rack", "poster", "extinguisher"],
+	"MAI": ["dispatch_board", "switch_box", "extinguisher"],
+	"TUB": ["dispatch_board", "chart", "switch_box"],
+	"CNT": ["dispatch_board", "chart", "extinguisher"],
+	"PLT": ["pressure_manifold", "conduit", "switch_box"],
+	"PMP": ["pressure_manifold", "switch_box", "extinguisher"],
+	"LAU": ["pressure_manifold", "hooks", "poster"],
+}
 ## Rooms left alone: the hall and the teller line (GBGrandHall dresses them),
 ## stairwells, shafts, the toilets and closets, and the vault level's D12 (stage 6).
 const SKIP: Array[String] = ["HAL", "TLR", "STA", "STB", "CHU", "HST", "RIS", "LFT", "PIT", "JAN", "WC", "NPS", "STO", "CLK"]
@@ -97,7 +107,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	var corners := _corners(lvl, areas, clutter_rows(runs, taken))
 	var islands := GBPolishRooms.build(lvl, areas, runs, taken)
 	var t2 := Time.get_ticks_usec()
-	var fits := _fittings(lvl, areas)
+	var fits := _fittings(lvl, areas, taken)
 	var walls := _wall_dressing(lvl, areas, runs, taken)
 	var curved := GBCurvedWalls.build(lvl, areas, taken)  # #431: the curved and angled walls, the same way
 	var rugs := _rugs(lvl, areas)
@@ -142,7 +152,7 @@ static func place(lvl: Level, areas: Dictionary, k: int, district: String, kind:
 
 ## Fittings on a grid over every dressed room's rects, clear of the holes in the
 ## slab above; one light per fitting group (about every 8 m). Returns [fittings, lights].
-static func _fittings(lvl: GrandBankLevel, areas: Dictionary) -> Array:
+static func _fittings(lvl: GrandBankLevel, areas: Dictionary, taken: Taken) -> Array:
 	var fits := 0
 	var lights := 0
 	for room in GrandBankRooms.rooms():
@@ -152,6 +162,7 @@ static func _fittings(lvl: GrandBankLevel, areas: Dictionary) -> Array:
 		var m: Dictionary = MOODS[mood]
 		var k: int = room.k
 		var top := Storey.y(k) + Level.WALL_H
+		var room_grid := GrandBankRooms.grid(k)
 		var holes := GrandBankRooms.holes_on(k + 1)
 		for rect: Rect2 in room.rects:
 			var every: float = m.every
@@ -160,9 +171,13 @@ static func _fittings(lvl: GrandBankLevel, areas: Dictionary) -> Array:
 			for i in nx:
 				for j in nz:
 					var p := Vector2(rect.position.x + rect.size.x * (i + 0.5) / nx, rect.position.y + rect.size.y * (j + 0.5) / nz)
-					if holes.any(func(h: Rect2) -> bool: return h.grow(0.4).has_point(p)) or not GrandBankRooms.in_outline(p.x, p.y) and k <= 2:
+					var turned := rect.size.x < rect.size.y
+					var footprint: Vector3 = GBPolishKit.KINDS[m.fit].size
+					var extent := Vector2(footprint.z, footprint.x) if turned else Vector2(footprint.x, footprint.z)
+					var flat := Rect2(p - extent / 2.0, extent)
+					if not room_covers(flat, room, room_grid, holes) or not reserve_overhead(taken, flat, top, footprint.y):
 						continue
-					var yaw := 0.0 if rect.size.x >= rect.size.y else PI / 2.0
+					var yaw := PI / 2.0 if turned else 0.0
 					place(lvl, areas, k, room.district, m.fit, Vector3(p.x, top, p.y), yaw, i + j)
 					fits += 1
 			# Lights: one per 8 m cell of the rect, under the ceiling.
@@ -171,14 +186,14 @@ static func _fittings(lvl: GrandBankLevel, areas: Dictionary) -> Array:
 			for i in lx:
 				for j in lz:
 					var p := Vector2(rect.position.x + rect.size.x * (i + 0.5) / lx, rect.position.y + rect.size.y * (j + 0.5) / lz)
-					if not GrandBankRooms.in_outline(p.x, p.y) and k <= 2:
+					if not room_covers(Rect2(p - Vector2.ONE * 0.15, Vector2.ONE * 0.3), room, room_grid, holes):
 						continue
 					var light := OmniLight3D.new()
 					light.name = "MoodLight"
 					light.position = lvl._m(Vector3(p.x, top - 0.6, p.y))
 					light.light_color = m.light
 					light.light_energy = m.energy
-					light.light_specular = 0.35
+					light.light_specular = 0.22
 					light.omni_range = m.range
 					light.omni_attenuation = 1.4  # falls off before the floor under the slab
 					light.shadow_enabled = false
@@ -186,6 +201,27 @@ static func _fittings(lvl: GrandBankLevel, areas: Dictionary) -> Array:
 					lvl.add_child(light, true)
 					lights += 1
 	return [fits, lights]
+
+
+## Reserve the hanging volume before emitting a fitting, pipe or sign.
+static func reserve_overhead(taken: Taken, plan: Rect2, top: float, height: float) -> bool:
+	var box := AABB(Vector3(plan.position.x, top - height, plan.position.y), Vector3(plan.size.x, height, plan.size.y))
+	if not taken.clear_of(box):
+		return false
+	taken.add(box)
+	return true
+
+
+## Check all corners against the room and keep the finish or fitting clear of cutouts.
+static func room_covers(footprint: Rect2, room: Dictionary, grid: Dictionary, holes: Array[Rect2]) -> bool:
+	var rooms := GrandBankRooms.rooms()
+	for at in [footprint.position, footprint.position + Vector2(footprint.size.x, 0),
+			footprint.position + Vector2(0, footprint.size.y), footprint.end]:
+		var cell := Vector2i(floori(at.x), floori(at.y))
+		var index: int = grid.get(cell, -1)
+		if index < 0 or rooms[index].code != room.code:
+			return false
+	return not holes.any(func(hole: Rect2) -> bool: return hole.intersects(footprint.grow(0.08)))
 
 
 # --- Walls --------------------------------------------------------------------------------------
@@ -418,7 +454,7 @@ static func _wall_dressing(lvl: GrandBankLevel, areas: Dictionary, runs: Array[D
 		var inward: Vector3 = r.inward
 		var yaw := atan2(inward.x, inward.z)
 		var length: float = float(r.t1) - float(r.t0)
-		var kinds: Array = MOODS[r.mood].wall
+		var kinds: Array = ROOM_WALLS.get(r.code, MOODS[r.mood].wall)
 		# Radiators on outer walls, low; then the mood's kinds at eye height.
 		if r.outer and not r.mood in ["plant"]:
 			var n := floori((length - WALL_END * 2.0) / RADIATOR_EVERY) + 1
@@ -465,15 +501,33 @@ static func _rugs(lvl: GrandBankLevel, areas: Dictionary) -> int:
 		var size := Vector2(minf(best.size.x - 2.4, 6.0), minf(best.size.y - 2.4, 4.5))
 		if size.x < 1.5 or size.y < 1.2:
 			continue
+		var rect := Rect2(c - size / 2.0, size)
+		if not room_covers(rect, room, GrandBankRooms.grid(room.k), GrandBankRooms.holes_on(room.k)):
+			continue
 		var accent: String = GBFurniture.ACCENT.get(room.district, "red")
-		var y := Storey.y(room.k) + 0.004
+		var y := Storey.y(room.k) + GBShell.FLOOR_FINISH_H + 0.004
 		var parts: Dictionary = areas.get_or_add("%d:%s" % [room.k, room.district], {})
-		Arch.part(lvl, parts, GBFurniture.material(accent)).box(Vector3(c.x, y + 0.003, c.y), Vector3(size.x, 0.006, size.y))
-		Arch.part(lvl, parts, GBFurniture.material("ochre" if accent != "ochre" else "red")).box(Vector3(c.x, y + 0.008, c.y), Vector3(size.x - 0.3, 0.004, size.y - 0.3))
-		Arch.part(lvl, parts, GBFurniture.material(accent)).box(Vector3(c.x, y + 0.012, c.y), Vector3(size.x - 0.5, 0.004, size.y - 0.5))
-		Arch.part(lvl, parts, GBFurniture.material("brass")).box(Vector3(c.x, y + 0.016, c.y), Vector3(minf(1.2, size.x - 1.5), 0.004, minf(0.8, size.y - 1.2)))
+		var cloth := Arch.part(lvl, parts, Arch.mat(GBFurniture.material(accent).albedo_color.darkened(0.14), 0.96))
+		var braid := Arch.part(lvl, parts, Arch.mat(Color("#cba665"), 0.88))
+		var field := rect.grow(-0.16)
+		floor_strip(cloth, rect, rect.grow(-0.045), y)
+		floor_strip(braid, rect.grow(-0.045), field, y)
+		floor_quad(cloth, field, y)
 		count += 1
 	return count
+
+
+## Adjacent quads instead of stacked boxes keep the border free of depth fights.
+static func floor_strip(buf: Arch.Buf, outer: Rect2, inner: Rect2, y: float) -> void:
+	for piece in Level.cut_rects(outer, [inner]):
+		floor_quad(buf, piece, y)
+
+
+static func floor_quad(buf: Arch.Buf, rect: Rect2, y: float) -> void:
+	var lo := rect.position
+	var hi := rect.end
+	buf.quad(Vector3(lo.x, y, lo.y), Vector3(hi.x, y, lo.y),
+		Vector3(hi.x, y, hi.y), Vector3(lo.x, y, hi.y), Vector3.UP)
 
 
 # --- Corner clutter -------------------------------------------------------------------------------

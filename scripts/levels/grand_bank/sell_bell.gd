@@ -62,6 +62,8 @@ var _tickers: Array[Label3D] = []
 var _bowled := {}  # host: victim key -> true, this rush
 var _tick_t := 0.0
 var _tick_i := 0
+var _bell_shell: Node3D
+var _clapper: Node3D
 
 
 func _ready() -> void:
@@ -77,16 +79,29 @@ func reset() -> void:
 
 func build_look() -> void:
 	var brass := Color(0.78, 0.6, 0.22)
-	# The bell: a bracket off the wall, the bell (a stack of boxes narrowing up), the clapper's rope.
-	var bell := [
-		[BELL_AT + Vector3(0.12, 0.55, 0), Vector3(0.24, 0.08, 0.5)],
-		[BELL_AT + Vector3(-0.15, 0.3, 0), Vector3(0.36, 0.14, 0.36)],
-		[BELL_AT + Vector3(-0.15, 0.12, 0), Vector3(0.5, 0.22, 0.5)],
-		[BELL_AT + Vector3(-0.15, -0.08, 0), Vector3(0.64, 0.18, 0.64)],
-		[BELL_AT + Vector3(-0.15, -0.2, 0), Vector3(0.72, 0.06, 0.72)],
-	]
-	boxes("SellBell", bell, brass, false, 40.0)
-	boxes("SellBellRope", [[BELL_AT + Vector3(-0.15, -0.75, 0), Vector3(0.04, 1.0, 0.04)]], Color(0.85, 0.2, 0.15), false, 40.0)
+	boxes("BellBracket", [[BELL_AT + Vector3(0.12, 0.55, 0), Vector3(0.24, 0.08, 0.5)]], brass)
+	var pivot := BELL_AT + Vector3(-0.15, 0.46, 0)
+	_bell_shell = Node3D.new()
+	_bell_shell.position = m(pivot)
+	add_child(_bell_shell)
+	var shell := Arch.buf(lvl)
+	for step in [[-0.60, 0.34, 0.27, 0.115], [-0.485, 0.27, 0.14, 0.27], [-0.215, 0.14, 0.09, 0.19]]:
+		shell.cylinder(Vector3(0, step[0], 0), step[1], step[2], step[3], 28, false, false)
+	# A rolled mouth and independent striker are visible from the trading floor.
+	shell.cylinder(Vector3(0, -0.62, 0), 0.35, 0.35, 0.027, 28, false, false)
+	var bell := MeshInstance3D.new()
+	bell.mesh = shell.to_mesh(Arch.mat(brass, 0.36, 0.65))
+	_bell_shell.add_child(bell)
+	_clapper = Node3D.new()
+	_clapper.position = m(pivot)
+	add_child(_clapper)
+	var striker := Arch.buf(lvl)
+	striker.cylinder(Vector3(0, -0.65, 0), 0.027, 0.027, 0.59, 10)
+	striker.cylinder(Vector3(0, -0.70, 0), 0.074, 0.068, 0.092, 14, true, true)
+	striker.cylinder(Vector3(0, -1.24, 0), 0.014, 0.014, 0.57, 8)
+	var clang := MeshInstance3D.new()
+	clang.mesh = striker.to_mesh(Arch.mat(Color("#7b453e"), 0.6, 0.28))
+	_clapper.add_child(clang)
 	target_body("sell_bell", "SellBellGrip", BELL_AT + Vector3(-0.2, -0.6, 0), Vector3(0.6, 1.4, 0.8))
 	label("SellBellSign", tr("SELL!"), BELL_AT + Vector3(-0.1, 0.8, 0), 64, Color(1.0, 0.3, 0.2), 30.0)
 	for t: Array in TICKERS:
@@ -204,6 +219,11 @@ func _process(delta: float) -> void:
 	if heist == null:
 		return
 	var t := rush_t(rang_at, heist.heist_seconds)
+	if is_instance_valid(_bell_shell):
+		var age := float(heist.heist_seconds) - rang_at
+		var swing := exp(-3.1 * age) if rang_at >= 0.0 and age >= 0.0 and age < 2.1 else 0.0
+		_clapper.rotation.z = sin(age * 13.0 + 0.85) * swing * 0.52
+		_bell_shell.rotation.z = sin(age * 13.0 - 0.45) * swing * 0.16
 	for i in _runners.size():
 		var p: Variant = runner_pos(i, t) if t >= 0.0 else null
 		var r := _runners[i]

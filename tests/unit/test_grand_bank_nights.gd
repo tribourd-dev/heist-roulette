@@ -101,10 +101,18 @@ func test_armoured_car_opens_the_bay_at_minute_three() -> void:
 	assert_eq(nights.night.fire_at, GBNightArmouredCar.ROLLER_AT)
 	_run_to_on()
 	assert_true(lvl.obstacles["roller_door"].open, "the roller door is up")
+	var delivery := nights.night as GBNightArmouredCar
+	delivery.show(3.0)
+	assert_gt(absf(delivery._latches[0].rotation.z), 1.0, "cargo latch releases")
+	assert_gt(absf(delivery._cargo_doors[0].rotation.y), 1.4, "rear doors swing open")
+	assert_gt(delivery._ramp.rotation.x, 0.0, "ramp lowers after the doors")
 	heist.heist_seconds += GBNightArmouredCar.ROLLER_OPEN + 1.0
 	nights.night.tick(GBNightArmouredCar.ROLLER_OPEN + 1.0)
 	nights.night.tick(0.1)
 	assert_false(lvl.obstacles["roller_door"].open, "and down again")
+	delivery.show(3.0)
+	assert_almost_eq(delivery._cargo_doors[0].rotation.y, 0.0, 0.001)
+	assert_almost_eq(delivery._ramp.rotation.x, -PI / 2.0, 0.001)
 
 
 func test_fire_drill_at_minute_five_for_ninety_seconds() -> void:

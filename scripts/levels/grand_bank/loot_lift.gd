@@ -56,6 +56,12 @@ var moving := false
 var inside := PackedStringArray()
 
 var _platform: StaticBody3D
+var _sheave: Node3D
+var _deck: MeshInstance3D
+var _arrival := 0.0
+var _last_moving := false
+var _latches: Array[Node3D] = []
+var _lamps: Array[StandardMaterial3D] = []
 ## Host: what rides along this trip (bags and the cart), and their offsets.
 var _riders: Array = []
 
@@ -89,6 +95,7 @@ func _ready() -> void:
 		tag.position.y = 2.2
 		_platform.add_child(tag)
 		add_child(_platform)
+		_build_drive(mi)
 	_place_car()
 	NetUtil.add_sync(self, [".:car_y", ".:target", ".:moving", ".:inside"])
 
@@ -99,6 +106,8 @@ func reset() -> void:
 	moving = false
 	inside = PackedStringArray()
 	_riders.clear()
+	_arrival = 0.0
+	_last_moving = false
 	_place_car()
 
 
@@ -290,8 +299,86 @@ func _arrive() -> void:
 	heist.heist_event.emit("lift_arrived", {"lift": lift_name, "at": target})
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_place_car()
+	if not physical or not is_instance_valid(_sheave):
+		return
+	if _last_moving and not moving:
+		_arrival = 0.65
+	_last_moving = moving
+	_arrival = maxf(0.0, _arrival - delta)
+	var phase := (0.65 - _arrival) * 20.0
+	_sheave.rotation.z = car_y / 0.14 + sin(phase) * _arrival * 0.26
+	_deck.position.y = -0.075 - absf(sin(phase)) * _arrival * 0.019
+	var here := at_stop()
+	for i in _latches.size():
+		var ready := i == here and not moving
+		_latches[i].rotation.z = move_toward(_latches[i].rotation.z, -0.85 if ready else 0.0, delta * 4.0)
+		var tint := Color("#99d692") if ready else Color("#d49754")
+		_lamps[i].albedo_color = tint
+		_lamps[i].emission = tint
+
+
+
+## Display-only machinery, kept beside the load footprint and access path.
+func _build_drive(deck: MeshInstance3D) -> void:
+	_deck = deck
+	var host := Node3D.new()
+	host.position = Vector3(0.55, 0, -0.69)
+	_platform.add_child(host)
+	_hoist_mesh(host, _drive_box(Vector3(0.11, 2.05, 0.11)), Vector3(0, 1.025, 0), Color("#344344"))
+	_sheave = Node3D.new()
+	_sheave.position = Vector3(0, 1.91, 0.075)
+	host.add_child(_sheave)
+	var hub := CylinderMesh.new()
+	hub.top_radius = 0.16
+	hub.bottom_radius = 0.16
+	hub.height = 0.065
+	var wheel := _hoist_mesh(_sheave, hub, Vector3.ZERO, Color("#8b6440"))
+	wheel.rotation.x = PI / 2.0
+	for i in 4:
+		var angle := i * PI / 2.0
+		var spoke := _hoist_mesh(_sheave, _drive_box(Vector3(0.065, 0.027, 0.015)),
+			Vector3(cos(angle), sin(angle), 0) * 0.107 + Vector3.BACK * 0.039, Color("#ead1a6"))
+		spoke.rotation.z = angle
+	# Keep the car's collision floor exactly where the physics expects it.
+	var edge := _drive_box(Vector3(size.x, 0.065, 0.035))
+	_hoist_mesh(deck, edge, Vector3(0, 0.014, size.y / 2.0 + 0.02), Color("#b78748"))
+
+
+func add_landing_indicator(panel: Node3D, normal: Vector3) -> void:
+	var mount := Node3D.new()
+	mount.position = Vector3.UP * 0.39 + normal * 0.115
+	mount.rotation.y = atan2(normal.x, normal.z)
+	panel.add_child(mount)
+	_hoist_mesh(mount, _drive_box(Vector3(0.19, 0.26, 0.075)), Vector3.ZERO, Color("#343d40"))
+	var latch := Node3D.new()
+	latch.position = Vector3(0, 0.015, 0.051)
+	mount.add_child(latch)
+	_latches.append(latch)
+	_hoist_mesh(latch, _drive_box(Vector3(0.035, 0.126, 0.023)), Vector3(0, 0.036, 0), Color("#bd8b56"))
+	var lamp := _hoist_mesh(mount, _drive_box(Vector3(0.088, 0.037, 0.02)), Vector3(0, -0.074, 0.055), Color("#d49754"))
+	var material := lamp.material_override as StandardMaterial3D
+	material.emission_enabled = true
+	material.emission_energy_multiplier = 0.62
+	_lamps.append(material)
+
+
+func _drive_box(dimensions: Vector3) -> BoxMesh:
+	var box := BoxMesh.new()
+	box.size = dimensions
+	return box
+
+
+func _hoist_mesh(parent: Node3D, shape: PrimitiveMesh, at: Vector3, tint: Color) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = shape
+	mesh.position = at
+	mesh.material_override = StandardMaterial3D.new()
+	mesh.material_override.albedo_color = tint
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mesh)
+	return mesh
 
 
 func _place_car() -> void:

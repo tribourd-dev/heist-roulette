@@ -49,7 +49,7 @@ const HOIST := Vector3(17, 0, -39)
 const DUMBWAITER := Vector3(-19.5, 0, -43.5)
 ## The wall clocks (placeholder faces): one per district the crew passes.
 const CLOCK_FACES: Array[Vector3] = [
-	Vector3(0, 3.0, -19.6), Vector3(-6, ONE + 2.6, -23.7), Vector3(4, B1 + 2.6, -36.3), Vector3(-6, B1 + 2.6, -47.7),
+	Vector3(0, 3.0, -19.6), Vector3(-4, ONE + 2.89, -23.54), Vector3(4, B1 + 2.6, -36.3), Vector3(-6, B1 + 2.6, -47.7),
 	Vector3(4, B2 + 2.6, -47.7), Vector3(-6, B2 + 2.6, -36.3), Vector3(0, B2 + 2.6, -31.7), Vector3(0, ONE + 2.6, -47.7),
 	Vector3(20, B1 + 2.6, -23.7), Vector3(-17, 2.6, -47.7),
 ]
@@ -171,6 +171,7 @@ static func _time_lock(lvl: GrandBankLevel) -> void:
 	var mc := MasterClock.new()
 	mc.clock = lvl.clock
 	lvl._add_scripted_obstacle(mc, "master_clock", "MasterClock", Vector3(-4, ONE + 1.7, -23.75), Vector3(1.6, 1.6, 0.2), C_GOLD)
+	mc.build_face(lvl)
 
 
 # --- Layer 4: the man-trap ----------------------------------------------------------------
@@ -325,6 +326,7 @@ static func _lifts(lvl: GrandBankLevel) -> void:
 	hoist.label = I18n.t("hoist")
 	lvl.add_child(hoist, true)
 	lvl.hoist = hoist
+	_hoist_grilles(lvl)
 	var hoist_panels := [[0, "hoist_panel_b2", Vector3(15.75, B2 + 1.1, -37.0), Vector3(0.2, 0.5, 0.4)],
 		[1, "hoist_panel_b1", Vector3(17.0, B1 + 1.1, -37.75), Vector3(0.4, 0.5, 0.2)],
 		[2, "hoist_panel_g", Vector3(17.0, 1.1, -37.75), Vector3(0.4, 0.5, 0.2)]]
@@ -333,6 +335,7 @@ static func _lifts(lvl: GrandBankLevel) -> void:
 		panel.lift = hoist
 		panel.stop = p[0]
 		lvl._add_scripted_obstacle(panel, p[1], "HoistPanel", p[2], p[3], C_PANEL)
+		hoist.add_landing_indicator(panel, _dir(lvl, Vector3.LEFT) if panel.stop == 0 else Vector3.BACK)
 	var dw := LootLift.new()
 	dw.name = "Dumbwaiter"
 	dw.heist = lvl.heist
@@ -355,6 +358,19 @@ static func _lifts(lvl: GrandBankLevel) -> void:
 		panel.lift = dw
 		panel.stop = i
 		lvl._add_scripted_obstacle(panel, "dumbwaiter_%d" % i, "DumbwaiterPanel", Vector3(-18.9, dw.stops[i] + 1.1, -43.5), Vector3(0.1, 0.5, 0.6), C_PANEL)
+
+
+## Keep the existing swinging gates and give the shaft a view through them.
+static func _hoist_grilles(lvl: GrandBankLevel) -> void:
+	var grille := Arch.buf(lvl)
+	for y: float in [-1.15, -0.34, 0.42, 1.15]:
+		grille.box(Vector3(0, y, 0), Vector3(0.11, 0.069, 1.77))
+	for i in 9:
+		grille.box(Vector3(0, 0, (i - 4) * 0.214), Vector3(0.067, 2.36, 0.045))
+	var frame := grille.to_mesh(Arch.mat(Color("#404a47"), 0.53, 0.36))
+	for id: String in ["hoist_gate", "hoist_gate_b1"]:
+		var gate := lvl.obstacles[id] as Node3D
+		(gate.get_node("Mesh") as MeshInstance3D).mesh = frame
 
 
 # --- The keys --------------------------------------------------------------------------------

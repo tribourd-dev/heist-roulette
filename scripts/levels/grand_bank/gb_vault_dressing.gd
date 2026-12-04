@@ -46,7 +46,7 @@ static func build(lvl: GrandBankLevel) -> void:
 	var steel := GBFurniture.material("steel")
 	var dark := GBFurniture.material("dark")
 	var jade := Arch.mat(GBLandmarks.JADE, 0.48)
-	var gold := Arch.mat(GOLD, 0.28, 0.85, 0.12)
+	var gold := Arch.mat(GOLD, 0.41, 0.78, 0.12)
 	_walls(Arch.part(lvl, parts, jade), Arch.part(lvl, parts, brass))
 	_drawers(Arch.part(lvl, parts, steel), Arch.part(lvl, parts, dark), Arch.part(lvl, parts, brass))
 	_cage_bars(Arch.part(lvl, parts, steel), Arch.part(lvl, parts, brass))
@@ -55,12 +55,14 @@ static func build(lvl: GrandBankLevel) -> void:
 	_floor(Arch.part(lvl, parts, jade), Arch.part(lvl, parts, brass))
 	_coffers(Arch.part(lvl, parts, dark), Arch.part(lvl, parts, brass))
 	_lamps(Arch.part(lvl, parts, brass), Arch.part(lvl, parts, Arch.mat(Color(1.0, 0.72, 0.38), 0.5, 0.0, 0.18)))
+	_rotunda_sconces(lvl, parts)
 	_plinths(Arch.part(lvl, parts, steel), Arch.part(lvl, parts, brass), Arch.part(lvl, parts, dark))
 	_door_surround(Arch.part(lvl, parts, Arch.mat(Color(0.5, 0.52, 0.56), 0.35, 0.7)), Arch.part(lvl, parts, dark), Arch.part(lvl, parts, brass))
 	for mi in Arch.emit(lvl, "VaultDress", parts, false):  # i18n-ignore (node names)
 		mi.set_meta("storey", -2)
 	_lights(lvl)
 	_door_face(lvl)
+	_controls(lvl)
 	_crest(lvl)
 	_gate_bars(lvl)
 	_slot_plate(lvl)
@@ -241,25 +243,137 @@ static func _door_face(lvl: GrandBankLevel) -> void:
 	var mesh_node := door.get_node("Mesh") as MeshInstance3D
 	var parts := {}
 	var steel := Arch.part(lvl, parts, Arch.mat(Color(0.6, 0.62, 0.66), 0.3, 0.7))
-	var brass := Arch.part(lvl, parts, GBFurniture.material("brass"))
+	var brass_mat := GBFurniture.material("brass")
+	var brass := Arch.part(lvl, parts, brass_mat)
 	var dark := Arch.part(lvl, parts, GBFurniture.material("dark"))
-	# Local to the door's centre: its faces are at z ±0.2; +z is the vault side.
+	var handwheel_parts := {}
+	var handwheel := Arch.part(lvl, handwheel_parts, brass_mat)
+	# Local to the swinging leaf. Both wheel faces turn on the same axle.
 	for face: float in [1.0, -1.0]:
 		var z := 0.2 * face
 		_disc(steel, Vector3(0, 0, z + 0.03 * face), 1.25, 0.03, face)
 		_disc(brass, Vector3(0, 0, z + 0.065 * face), 1.08, 0.008, face, 0.98)
-		_disc(brass, Vector3(0, 0, z + 0.065 * face), 0.45, 0.008, face, 0.36)
-		_disc(dark, Vector3(0, 0, z + 0.07 * face), 0.12, 0.05, face)
-		for i in 6:  # the handwheel's spokes
-			var a := TAU * i / 6.0
-			var tip := Vector3(cos(a), sin(a), 0) * 0.4
-			brass.box(tip / 2.0 + Vector3(0, 0, z + 0.09 * face), Vector3(0.05 + absf(tip.x), 0.05 + absf(tip.y), 0.04))
-		if face > 0.0:
-			for i in 8:  # the locking bolts round the rim, on the vault side
-				var a := TAU * i / 8.0
-				steel.box(Vector3(cos(a) * 1.15, sin(a) * 1.15, z + 0.1), Vector3(0.16, 0.16, 0.1))
+		_disc(dark, Vector3(0, 0, z + 0.068 * face), 0.13, 0.028, face)
+		_disc(handwheel, Vector3(0, 0, z + 0.119 * face), 0.46, 0.035, face, 0.383)
+		_disc(handwheel, Vector3(0, 0, z + 0.14 * face), 0.11, 0.028, face)
+		for i in 6:
+			var angle := TAU * i / 6.0
+			var along := Vector3(cos(angle), sin(angle), 0)
+			handwheel.box(along * 0.245 + Vector3(0, 0, z + 0.112 * face), Vector3(0.32, 0.049, 0.043), Basis(Vector3.BACK, angle))
+		for i in 12:
+			var angle := TAU * i / 12.0
+			var at := Vector3(cos(angle) * 1.16, sin(angle) * 1.16, z + 0.071 * face)
+			steel.box(at, Vector3(0.072, 0.072, 0.05), Basis(Vector3.BACK, angle))
 	for mi in Arch.emit(lvl, "VaultDoorFace", parts, false, mesh_node):  # i18n-ignore (node names)
 		mi.set_meta("no_batch", true)
+	var axle := Node3D.new()
+	axle.name = "VaultWheelAxle"
+	mesh_node.add_child(axle)
+	Arch.emit(lvl, "VaultHandwheel", handwheel_parts, false, axle)
+	door.wheel_visual = axle
+
+
+static func _controls(lvl: GrandBankLevel) -> void:
+	var door := lvl.vault_door
+	var leaf := door.get_node("Mesh") as MeshInstance3D
+	var brass := GBFurniture.material("brass")
+	var steel := GBFurniture.material("steel")
+	for side: float in [-1.0, 1.0]:
+		for y: float in [-0.63, 0.63]:
+			var bolt := MeshInstance3D.new()
+			var block := BoxMesh.new()
+			block.size = Vector3(0.28, 0.10, 0.075)
+			block.material = brass
+			bolt.mesh = block
+			bolt.position = Vector3(side * 1.28, y, -0.255)
+			leaf.add_child(bolt)
+			door.face_bolts.append(bolt)
+	for id: String in ["vault_wheel_w", "vault_wheel_e"]:
+		var handle := lvl.obstacles.get(id) as Node3D
+		var visual := handle.get_node("Mesh") as MeshInstance3D
+		var grip := Arch.buf(lvl)
+		for y: float in [-0.085, 0.085]:
+			grip.box(Vector3(0, y, -0.028), Vector3(0.085, 0.047, 0.21))
+		grip.cylinder(Vector3(0, -0.104, -0.126), 0.034, 0.034, 0.208, 14)
+		visual.mesh = grip.to_mesh(brass)
+	var housings := {
+		"vault_dial": Vector3(0.4, 0.4, 0.2), "vault_thermal": Vector3(0.5, 0.6, 0.25),
+		"vault_key_w": Vector3(0.25, 0.3, 0.15), "vault_key_e": Vector3(0.25, 0.3, 0.15),
+		"mantrap_panel": Vector3(0.8, 0.6, 0.2),
+	}
+	for id: String in housings:
+		var target := lvl.obstacles.get(id) as Node3D
+		if target == null:
+			continue
+		var size: Vector3 = housings[id]
+		var parts := {}
+		var bezel := Arch.part(lvl, parts, brass)
+		var plate := Arch.part(lvl, parts, steel)
+		var black := Arch.part(lvl, parts, GBFurniture.material("dark"))
+		var z := -size.z / 2.0
+		bezel.box(Vector3(0, 0, z - 0.013), Vector3(size.x, size.y, 0.03))
+		plate.box(Vector3(0, 0, z - 0.036), Vector3(size.x - 0.038, size.y - 0.038, 0.026))
+		for side: float in [-1.0, 1.0]:
+			bezel.box(Vector3(side * (size.x / 2.0 - 0.034), size.y / 2.0 - 0.034, z - 0.055), Vector3(0.018, 0.018, 0.014))
+		match id:
+			"vault_dial":
+				_disc(black, Vector3(0, 0, z - 0.065), 0.112, 0.025, -1)
+				_disc(bezel, Vector3(0, 0, z - 0.092), 0.086, 0.016, -1, 0.072)
+				for tick in 12:
+					var angle := TAU * tick / 12
+					bezel.box(Vector3(cos(angle) * 0.12, sin(angle) * 0.12, z - 0.085),
+						Vector3(0.021, 0.009, 0.011), Basis(Vector3.BACK, angle))
+			"vault_thermal":
+				_disc(bezel, Vector3(0, -0.018, z - 0.07), 0.132, 0.025, -1, 0.096)
+				for y: float in [-0.18, 0.16, 0.20]:
+					black.box(Vector3(0, y, z - 0.071), Vector3(0.30, 0.021, 0.035))
+			"mantrap_panel":
+				black.box(Vector3(-0.14, 0.06, z - 0.062), Vector3(0.38, 0.23, 0.048))
+				var display := Arch.part(lvl, parts, Arch.mat(Color("#95c4a2"), 0.45, 0.0, 0.24))
+				for y: float in [-0.055, 0.025, 0.10]:
+					display.box(Vector3(-0.14, y + 0.055, z - 0.089), Vector3(0.26, 0.014, 0.018))
+				for x: float in [0.12, 0.22, 0.32]:
+					bezel.box(Vector3(x, -0.045, z - 0.066), Vector3(0.053, 0.078, 0.045))
+			_:
+				_disc(black, Vector3(0, 0, z - 0.063), 0.070, 0.028, -1)
+				bezel.box(Vector3(0, -0.024, z - 0.095), Vector3(0.021, 0.06, 0.012))
+		Arch.emit(lvl, "VaultControlFace", parts, false, target)
+		if id != "mantrap_panel":
+			var lens := MeshInstance3D.new()
+			var lens_mesh := BoxMesh.new()
+			lens_mesh.size = Vector3(0.037, 0.018, 0.012)
+			lens.mesh = lens_mesh
+			lens.position = Vector3(0, size.y / 2.0 - 0.038, z - 0.057)
+			var lamp_material := StandardMaterial3D.new()
+			lamp_material.emission_enabled = true
+			lamp_material.emission_energy_multiplier = 0.38
+			lens.material_override = lamp_material
+			lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			target.add_child(lens)
+			door.lock_lamps.append(lens)
+
+
+## Tall opal fixtures frame the approach from the rotunda, clear of the locks.
+static func _rotunda_sconces(lvl: GrandBankLevel, parts: Dictionary) -> void:
+	var steel := Arch.part(lvl, parts, GBFurniture.material("dark"))
+	var brass := Arch.part(lvl, parts, GBFurniture.material("brass"))
+	var opal := Arch.part(lvl, parts, Arch.mat(Color("#ffdbad"), 0.44, 0.0, 0.38))
+	for side: float in [-1.0, 1.0]:
+		var at := Vector3(side * 3.02, B2 + 2.06, -24.2)
+		steel.box(at, Vector3(0.27, 1.15, 0.14))
+		opal.box(at + Vector3.FORWARD * 0.083, Vector3(0.175, 0.91, 0.14))
+		for dy: float in [-0.485, 0.485]:
+			brass.box(at + Vector3(0, dy, -0.095), Vector3(0.29, 0.09, 0.18))
+		for dx: float in [-0.081, 0.081]:
+			brass.box(at + Vector3(dx, 0, -0.16), Vector3(0.022, 0.93, 0.032))
+		var lamp := OmniLight3D.new()
+		lamp.name = "RotundaSconce"
+		lamp.position = lvl._m(at + Vector3.FORWARD * 0.36)
+		lamp.light_color = LIGHT
+		lamp.light_energy = 1.35
+		lamp.omni_range = 3.15
+		lamp.set_meta("tour_light", true)
+		lvl.add_child(lamp, true)
 
 
 ## The cage's gate drawn as bars too, under its own mesh node (which hides
@@ -513,7 +627,8 @@ static func _lights(lvl: GrandBankLevel) -> void:
 	var s := SpotLight3D.new()
 	s.name = "VaultGoldSpot"
 	s.light_color = Color(1.0, 0.85, 0.55)
-	s.light_energy = 3.0
+	s.light_energy = 2.05
+	s.light_specular = 0.35
 	s.spot_range = 7.0
 	s.spot_angle = 50.0
 	lvl.add_child(s, true)

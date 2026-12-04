@@ -77,7 +77,7 @@ const ITEMS := [
 	[0, "CAN", "canteen_table", -25.0, -38.6, 0], [0, "CAN", "canteen_table", -25.0, -41.6, 0],
 	[0, "CAN", "vending", -16.6, -37.2, -90], [0, "CAN", "noticeboard", -18.5, -36.15, 180],
 	# --- D5: the cash office, the lockers, the manager, the break room, the server room ---
-	[0, "CSH", "desk", -4.2, -30.95, 180], [0, "CSH", "desk", -7.6, -30.95, 180], [0, "CSH", "desk", 4.2, -30.95, 180],
+	[0, "CSH", "desk", -4.2, -30.95, 180], [0, "CSH", "desk", -7.6, -30.95, 180], [0, "CSH", "cash_workbench", 4.2, -30.95, 180],
 	[0, "CSH", "desk", 7.6, -30.95, 180], [0, "CSH", "filing_row", -5.5, -24.48, 180], [0, "CSH", "filing_row", 5.5, -24.48, 180],
 	[0, "LOK", "lockers", -6.6, -47.6, 0], [0, "LOK", "lockers", -4.4, -47.6, 0], [0, "LOK", "lockers", 4.4, -47.6, 0],
 	[0, "LOK", "lockers", 6.6, -47.6, 0], [0, "LOK", "lockers", -6.6, -40.4, 180], [0, "LOK", "bench", -4.0, -44.0, 0],
@@ -291,6 +291,7 @@ static func paint_bands(lvl: Level) -> int:
 						lines[i][key] = []
 					lines[i][key].append(box)
 		var areas := {}
+		var covered := {}
 		for room in GrandBankRooms.rooms_on(k):
 			if room.kind != GrandBankRooms.ROOM or room.code in BAND_SKIP or not BANDS.has(room.district):
 				continue
@@ -300,14 +301,14 @@ static func paint_bands(lvl: Level) -> int:
 			var parts: Dictionary = areas[key]
 			var band: Array = BANDS[room.district]
 			for rect: Rect2 in room.rects:
-				count += _band_rect(lvl, parts, lines, rect, base, band[0], band[1])
+				count += _band_rect(lvl, parts, lines, rect, base, band[0], band[1], covered)
 		for key: String in areas:
 			for mi in Arch.emit(lvl, "Band", areas[key], false):  # i18n-ignore (node names)
 				mi.set_meta("storey", k)
 	return count
 
 
-static func _band_rect(lvl: Level, parts: Dictionary, lines: Array, rect: Rect2, base: float, band: Color, rail: Color) -> int:
+static func _band_rect(lvl: Level, parts: Dictionary, lines: Array, rect: Rect2, base: float, band: Color, rail: Color, covered: Dictionary) -> int:
 	var count := 0
 	var top := base + Level.WALL_H
 	var spans := [[base, base + DADO_H, band, 0.006], [base + DADO_H - 0.03, base + DADO_H + 0.05, rail, 0.02],
@@ -341,9 +342,22 @@ static func _band_rect(lvl: Level, parts: Dictionary, lines: Array, rect: Rect2,
 			for span: Array in spans:
 				var y0 := maxf(maxf(b.position.y, base), float(span[0]))
 				var y1 := minf(minf(b.end.y, top), float(span[1]))
-				if y1 - y0 > 0.02:
-					_strip(Arch.part(lvl, parts, Arch.mat(span[2], 0.7)), s, [t0, t1], face, y0, y1, span[3])
+				if y1 - y0 <= 0.02:
+					continue
+				# Adjacent wall boxes can share a casing return or lintel face.
+				# Paint the union once so those strips don't fight for depth.
+				var key := Vector3i(roundi((face + float(span[3]) * (inward.x + inward.z)) * 10000.0),
+					0 if along_x else 1, roundi(inward.x + inward.z))
+				var origin := start.x if along_x else start.z
+				var panel := Rect2(origin + t0, y0, t1 - t0, y1 - y0)
+				var previous: Array[Rect2] = covered.get(key, [] as Array[Rect2])
+				var material := Arch.part(lvl, parts, Arch.mat(span[2], 0.7))
+				for piece in Level.cut_rects(panel, previous):
+					_strip(material, s, [piece.position.x - origin, piece.end.x - origin],
+						face, piece.position.y, piece.end.y, span[3])
+					previous.append(piece)
 					count += 1
+				covered[key] = previous
 	return count
 
 

@@ -20,6 +20,10 @@ const GUARD := "GuardLane"
 const DOORWAY := AABB(Vector3(20.5, -0.5, -38.6), Vector3(3.0, 2.5, 2.7))
 
 var bags: Array = []
+var _cargo_doors: Array[Node3D] = []
+var _latches: Array[Node3D] = []
+var _ramp: Node3D
+var _unload_pose := 0.0
 
 
 func id() -> String:
@@ -35,6 +39,9 @@ func duration() -> float:
 
 
 func setup() -> void:
+	_cargo_doors.clear()
+	_latches.clear()
+	_unload_pose = 0.0
 	var car := solid("ArmouredCar", CAR_AT, CAR_SIZE, GREEN)
 	_model(car)
 	bags.clear()
@@ -99,13 +106,19 @@ const SIDE_TEXT := "PROSPEROUS & UNASSAILABLE\nARMOURED TRANSIT"
 
 ## The car's look over its collision box (placeholder primitives; ASSET_MANIFEST
 ## `prop_armoured_car`), in the body's own space: the cab at -z (the lane end),
-## the armoured box behind it with its back doors open towards the bags (+z).
+## the cargo compartment behind it, facing the bags (+z).
 func _model(car: StaticBody3D) -> void:
 	for c in car.get_children():
 		if c is MeshInstance3D:
 			(c as MeshInstance3D).mesh = null  # the plain box: the model stands in its place
 	mesh(car, _box(Vector3(2.2, 0.3, 5.3)), Vector3(0, -0.72, 0), TYRE)  # chassis
-	mesh(car, _box(Vector3(2.3, 1.72, 3.7)), Vector3(0, 0.24, 0.9), GREEN)  # the armoured box
+	mesh(car, _box(Vector3(2.25, 0.15, 3.7)), Vector3(0, -0.55, 0.9), PLATE)
+	mesh(car, _box(Vector3(2.25, 1.65, 0.12)), Vector3(0, 0.26, -0.89), PLATE)
+	for side: float in [-1.0, 1.0]:
+		mesh(car, _box(Vector3(0.125, 1.72, 3.7)), Vector3(side * 1.087, 0.24, 0.9), GREEN)
+		# The rear tyres sit under raised covers inside the cargo box.
+		mesh(car, _box(Vector3(0.38, 0.39, 1.03)), Vector3(side * 0.918, -0.30, 1.75), PLATE)
+		mesh(car, _box(Vector3(0.38, 0.032, 1.03)), Vector3(side * 0.918, -0.09, 1.75), STEEL)
 	mesh(car, _box(Vector3(2.24, 0.08, 3.74)), Vector3(0, 1.12, 0.9), PLATE)  # its roof plate
 	mesh(car, _box(Vector3(2.2, 1.3, 1.72)), Vector3(0, 0.03, -1.86), GREEN)  # the cab
 	mesh(car, _box(Vector3(2.0, 0.52, 0.04)), Vector3(0, 0.36, -2.73), GLASS)  # windscreen
@@ -148,8 +161,25 @@ func _model(car: StaticBody3D) -> void:
 			tyre.rotation.z = PI / 2.0
 			var hub := mesh(car, _disc(0.22, 0.36), Vector3(side * 1.03, -0.62, wz), STEEL)
 			hub.rotation.z = PI / 2.0
-		# The back doors, swung open flat against the sides.
-		mesh(car, _box(Vector3(0.06, 1.6, 1.05)), Vector3(side * 1.2, 0.2, 2.75 + 0.55), PLATE)
+		var hinge := Node3D.new()
+		hinge.position = Vector3(side * 1.145, 0.24, 2.79)
+		car.add_child(hinge)
+		_cargo_doors.append(hinge)
+		mesh(hinge, _box(Vector3(1.12, 1.63, 0.086)), Vector3(-side * 0.56, 0, 0), GREEN)
+		for y: float in [-0.55, 0.55]:
+			mesh(hinge, _box(Vector3(0.21, 0.085, 0.10)), Vector3(-side * 0.16, y, 0.045), STEEL)
+		var latch := Node3D.new()
+		latch.position = Vector3(-side * 0.88, -0.06, 0.08)
+		hinge.add_child(latch)
+		mesh(latch, _box(Vector3(0.075, 0.34, 0.055)), Vector3(0, 0.15, 0), STEEL)
+		_latches.append(latch)
+	_ramp = Node3D.new()
+	_ramp.position = Vector3(0, -0.50, 2.80)
+	car.add_child(_ramp)
+	mesh(_ramp, _box(Vector3(1.88, 0.064, 0.65)), Vector3(0, 0, 0.325), PLATE)
+	for step in 4:
+		mesh(_ramp, _box(Vector3(1.74, 0.018, 0.023)), Vector3(0, 0.04, 0.10 + step * 0.13), STEEL)
+	_apply_cargo_pose()
 	# The front: grille, headlamps, bumpers; the open back's dark inside.
 	mesh(car, _box(Vector3(1.5, 0.42, 0.05)), Vector3(0, -0.32, -2.74), TYRE)
 	for k in 7:
@@ -158,8 +188,23 @@ func _model(car: StaticBody3D) -> void:
 		mesh(car, _box(Vector3(0.26, 0.18, 0.05)), Vector3(hx, -0.3, -2.75), Color(1.0, 0.95, 0.8), 1.5)
 	mesh(car, _box(Vector3(2.4, 0.16, 0.22)), Vector3(0, -0.66, -2.82), STEEL)
 	mesh(car, _box(Vector3(2.4, 0.16, 0.22)), Vector3(0, -0.66, 2.82), STEEL)
-	mesh(car, _box(Vector3(1.9, 1.5, 0.04)), Vector3(0, 0.25, 2.76), TYRE)
 	mesh(car, _box(Vector3(0.6, 0.12, 0.12)), Vector3(0, 1.2, -1.2), Color(1.0, 0.6, 0.1), 0.8)  # the roof beacon
+
+
+func show(delta: float) -> void:
+	_unload_pose = move_toward(_unload_pose, 1.0 if is_on() else 0.0, delta / 2.4)
+	_apply_cargo_pose()
+
+
+func _apply_cargo_pose() -> void:
+	for i in _cargo_doors.size():
+		if not is_instance_valid(_cargo_doors[i]):
+			continue
+		var side := -1.0 if i == 0 else 1.0
+		_latches[i].rotation.z = side * smoothstep(0.0, 0.23, _unload_pose) * 1.15
+		_cargo_doors[i].rotation.y = side * smoothstep(0.20, 0.74, _unload_pose) * 1.54
+	if is_instance_valid(_ramp):
+		_ramp.rotation.x = lerpf(-PI / 2.0, 0.60, smoothstep(0.69, 1.0, _unload_pose))
 
 
 static func _disc(r: float, h: float) -> CylinderMesh:

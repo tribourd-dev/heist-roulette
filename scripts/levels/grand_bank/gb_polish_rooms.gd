@@ -126,7 +126,7 @@ static func build(lvl: GrandBankLevel, areas: Dictionary, runs: Array[Dictionary
 		(bodies[bkey] as StaticBody3D).add_child(cs)
 		if row[1] in TAPED:
 			_tape(lvl, areas, k, row[6], box)
-	_overheads(lvl, areas)
+	_overheads(lvl, areas, taken)
 	# The president's own desk (GBLoot's PresidentDesk, 1.8 x 0.9 m, its collider
 	# unchanged) dressed as a partners' desk: leather top, green lamps, inkstand.
 	GBPolish.place(lvl, areas, 2, "D9", "president_dress", PRESIDENT_DESK, 0.0)
@@ -322,16 +322,13 @@ static func _tape(lvl: GrandBankLevel, areas: Dictionary, k: int, district: Stri
 	var parts: Dictionary = areas.get_or_add("%d:%s" % [k, district], {})
 	var tape := Arch.part(lvl, parts, Arch.mat(Color(0.95, 0.78, 0.12), 0.7))
 	var r := Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(0.35)
-	var y := Storey.y(k) + 0.006
-	tape.box(Vector3(r.get_center().x, y, r.position.y), Vector3(r.size.x, 0.006, 0.06))
-	tape.box(Vector3(r.get_center().x, y, r.end.y), Vector3(r.size.x, 0.006, 0.06))
-	tape.box(Vector3(r.position.x, y, r.get_center().y), Vector3(0.06, 0.006, r.size.y))
-	tape.box(Vector3(r.end.x, y, r.get_center().y), Vector3(0.06, 0.006, r.size.y))
+	var y := Storey.y(k) + GBShell.FLOOR_FINISH_H + 0.003
+	GBPolish.floor_strip(tape, r, r.grow(-0.045), y)
 
 
 ## Quote boards over the trading floor, pipe runs under service ceilings, the
 ## canteen's menu board. All overhead or on a wall: visual only.
-static func _overheads(lvl: GrandBankLevel, areas: Dictionary) -> void:
+static func _overheads(lvl: GrandBankLevel, areas: Dictionary, taken: GBPolish.Taken) -> void:
 	for room in GrandBankRooms.rooms():
 		var mood := GBPolish.mood_of(room)
 		if mood == "":
@@ -345,10 +342,20 @@ static func _overheads(lvl: GrandBankLevel, areas: Dictionary) -> void:
 			if minf(rect.size.x, rect.size.y) < 3.0 or holes.any(func(h: Rect2) -> bool: return h.grow(0.5).intersects(rect.grow(-1.0))):
 				continue
 			if room.code == "TRD" and rect.get_area() > 60.0:
-				GBPolish.place(lvl, areas, k, room.district, "quote_board", Vector3(c.x, top, c.y), 0.0 if along_x else PI / 2.0)
+				_hang_overhead(lvl, areas, taken, room, holes, "quote_board", Vector3(c.x, top, c.y), along_x)
 			if mood in ["service", "archive", "plant", "works"] and maxf(rect.size.x, rect.size.y) >= 7.0 and minf(rect.size.x, rect.size.y) >= 3.0:
 				var off := (minf(rect.size.x, rect.size.y) / 2.0 - 0.8)
 				var p := Vector3(c.x, top, c.y - off) if along_x else Vector3(c.x - off, top, c.y)
-				GBPolish.place(lvl, areas, k, room.district, "pipe_run", p, 0.0 if along_x else PI / 2.0)
+				_hang_overhead(lvl, areas, taken, room, holes, "pipe_run", p, along_x)
 			if room.code == "CAN" and rect == room.rects[0]:
 				GBPolish.place(lvl, areas, k, room.district, "menu_board", Vector3(rect.end.x - 0.17, Storey.y(k), c.y + 3.0), -PI / 2.0)
+
+
+static func _hang_overhead(lvl: Level, areas: Dictionary, taken: GBPolish.Taken, room: Dictionary,
+		holes: Array[Rect2], kind: String, at: Vector3, along_x: bool) -> void:
+	var size: Vector3 = GBPolishKit.KINDS[kind].size
+	var extent := Vector2(size.x, size.z) if along_x else Vector2(size.z, size.x)
+	var footprint := Rect2(Vector2(at.x, at.z) - extent / 2.0, extent)
+	if GBPolish.room_covers(footprint, room, GrandBankRooms.grid(room.k), holes) \
+			and GBPolish.reserve_overhead(taken, footprint, at.y, size.y):
+		GBPolish.place(lvl, areas, room.k, room.district, kind, at, 0.0 if along_x else PI / 2.0)

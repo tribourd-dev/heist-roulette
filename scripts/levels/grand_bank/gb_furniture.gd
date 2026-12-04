@@ -17,6 +17,7 @@ extends RefCounted
 ## (Arch's rule: nothing a player could walk into without a collider).
 const KINDS := {
 	"desk": {"size": Vector3(1.6, 0.78, 1.4), "solid": true},
+	"cash_workbench": {"size": Vector3(1.6, 0.78, 1.4), "solid": true},
 	"desk_pair": {"size": Vector3(1.6, 0.78, 2.6), "solid": true},
 	"loan_desk": {"size": Vector3(1.6, 0.78, 1.5), "solid": true},
 	"exec_desk": {"size": Vector3(2.0, 0.8, 1.6), "solid": true},
@@ -154,6 +155,12 @@ static func pieces(kind: String, accent := "blue") -> Array:
 	match kind:
 		"desk":
 			_desk(o, Vector3(0, 0, -0.3), accent)
+		"cash_workbench":
+			_p(o, Vector3(0, 0.735, -0.3), Vector3(1.6, 0.05, 0.8), "oak")
+			for side: float in [-1.0, 1.0]:
+				_p(o, Vector3(side * 0.65, 0.365, -0.3), Vector3(0.17, 0.73, 0.72), "oak")
+				_p(o, Vector3(side * 0.52, 0.798, -0.3), Vector3(0.29, 0.076, 0.21), "green", true)
+				_p(o, Vector3(side * 0.52, 0.799, -0.3), Vector3(0.056, 0.079, 0.214), "paper", true)
 		"desk_pair":
 			_desk(o, Vector3(0, 0, -0.5), accent, true)
 			_desk(o, Vector3(0, 0, 0.5), accent, true, true)
@@ -423,9 +430,6 @@ static func pieces(kind: String, accent := "blue") -> Array:
 			_p(o, Vector3(0, 1.7, 0), Vector3(1.95, 0.04, 0.04), "brass")
 			for i in 6:
 				_p(o, Vector3(-0.75 + i * 0.3, 1.15, 0), Vector3(0.12, 1.05, 0.42), ["dark", "blue", "hessian", "dark", "plum", "green"][i])
-		"washer":
-			_p(o, Vector3(0, 0.45, 0), Vector3(0.65, 0.9, 0.65), "enamel")
-			_p(o, Vector3(0, 0.5, 0.33), Vector3(0.38, 0.38, 0.01), "dark")
 		"monitor_wall":
 			_p(o, Vector3(0, 0.75, -0.02), Vector3(4.8, 1.5, 0.08), "dark")
 			for row in 3:

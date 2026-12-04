@@ -16,12 +16,33 @@ extends RefCounted
 const DIRECTORY := "res://assets/textures/grand_bank/"
 ## Metres one texture repeat covers, per finish.
 const SCALES := {"ashlar": 3.2, "travertine": 2.6, "setts": 2.4, "terrazzo": 3.0, "coffer": 2.4, "tread": 0.65,
-	"patina": 2.0, "lead": 1.6}
+	"patina": 2.0, "lead": 1.6, "walnut": 0.86, "woven_carpet": 0.47, "sealed_concrete": 2.7}
 ## Every picture finish (a texture and its _normal map in DIRECTORY).
 const FINISHES: Array[String] = ["ashlar", "travertine", "setts", "terrazzo", "coffer", "tread"]
 ## Tinted finishes: [albedo picture, normal map, normal strength]; they keep
 ## their flat colour (lightened a little) over the picture's grain.
 const TINTED := {"patina": ["terrazzo", "coffer", 0.3], "lead": ["terrazzo", "coffer", 0.45]}
+
+const DRY_FINISHES := {
+	"walnut": 0.65,
+	"woven_carpet": 0.96,
+	"sealed_concrete": 0.83,
+}
+const FLOOR_FINISH := {"carpet": "woven_carpet", "concrete": "sealed_concrete"}
+const CARPET_TINT := Color("#7b747f")
+const CONCRETE_TINT := Color("#969796")
+
+
+## Keep each district recognizable while separating pile, stone and concrete.
+static func floor_color(district: String, surface: String) -> Color:
+	var base: Color = GrandBankRooms.DISTRICT_COLOR.get(district, Level.C_FLOOR)
+	match surface:
+		"carpet":
+			return base.lerp(CARPET_TINT, 0.47)
+		"concrete":
+			return base.lerp(CONCRETE_TINT, 0.75)
+	return base
+
 
 ## How long the last apply() took (ms), and how many meshes it re-skinned.
 static var last_ms := 0.0
@@ -69,6 +90,8 @@ static func finish(color: Color) -> String:
 		return "travertine"
 	if color.is_equal_approx(Level.C_GROUND):
 		return "setts"
+	if color.is_equal_approx(GBStreet.C_PAVE):
+		return "sealed_concrete"
 	if color.is_equal_approx(Level.C_STEEL):
 		return "tread"
 	if color.is_equal_approx(Level.C_CEILING):
@@ -77,8 +100,13 @@ static func finish(color: Color) -> String:
 		return "patina"
 	if color.is_equal_approx(GBSilhouette.C_LEAD):
 		return "lead"
-	for tint: Color in GrandBankRooms.DISTRICT_COLOR.values():
-		if color.is_equal_approx(tint):
+	if color.is_equal_approx(GBLandmarks.WALNUT) or color.is_equal_approx(Color(0.62, 0.45, 0.28)):
+		return "walnut"
+	for district: String in GrandBankRooms.DISTRICT_COLOR:
+		for surface: String in FLOOR_FINISH:
+			if color.is_equal_approx(floor_color(district, surface)):
+				return FLOOR_FINISH[surface]
+		if color.is_equal_approx(GrandBankRooms.DISTRICT_COLOR[district]):
 			return "terrazzo"
 	return ""
 
@@ -86,6 +114,11 @@ static func finish(color: Color) -> String:
 ## A textured copy of `flat` for finish `kind`.
 static func _material(flat: StandardMaterial3D, kind: String) -> StandardMaterial3D:
 	var textured := flat.duplicate() as StandardMaterial3D
+	if DRY_FINISHES.has(kind):
+		textured.albedo_texture = load(DIRECTORY + kind + ".jpg")
+		textured.albedo_color = flat.albedo_color.lightened(0.32)
+		textured.roughness = DRY_FINISHES[kind]
+		return textured
 	textured.normal_enabled = true
 	if TINTED.has(kind):
 		var t: Array = TINTED[kind]
@@ -98,8 +131,8 @@ static func _material(flat: StandardMaterial3D, kind: String) -> StandardMateria
 	textured.albedo_color = flat.albedo_color.lightened(0.42) if kind == "terrazzo" else Color.WHITE
 	textured.albedo_texture = load(DIRECTORY + kind + ".jpg")
 	textured.normal_texture = load(DIRECTORY + kind + "_normal.png")
-	textured.normal_scale = 0.68
-	textured.roughness = 0.42 if kind in ["terrazzo", "travertine"] else 0.78
+	textured.normal_scale = 0.48 if kind in ["ashlar", "coffer"] else 0.61
+	textured.roughness = 0.54 if kind in ["terrazzo", "travertine"] else 0.84
 	return textured
 
 
