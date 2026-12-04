@@ -40,3 +40,10 @@ static func build(lvl: GrandBankLevel) -> void:
 		var tag := GBLandmarks.add_sign(lvl, BORROWED_TEXT, back + Vector3(0, HOOK_H - 0.05, 0.04), 0.0015, Color(0.75, 0.12, 0.1))
 		tag.name = "BorrowedTag"
 		tag.rotation.y = 0.0
+
+
+## --dev-vault-route-run (the STR step): take the cutters, or stand by the empty hook.
+static func drive(run, _step: Dictionary) -> void:
+	if await GBSiteTool.take_for_run(run, "StoresCutters") == null:
+		run.teleport(GBRoomRoles.spot(run._lvl(), "STR"))
+		await run._frames(2)

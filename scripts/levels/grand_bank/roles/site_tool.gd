@@ -16,9 +16,11 @@ func pickup_time() -> float:
 
 
 ## Put tool `tool_id` on floor point `at` (unmirrored), `surface` m up (a
-## shelf, a tray), named `node_name`. Returns it.
-static func place(lvl: Level, tool_id: String, node_name: String, at: Vector3, surface := 0.0, take := PICKUP_TIME) -> GBSiteTool:
-	var t := GBSiteTool.new()
+## shelf, a tray), named `node_name`; `t`: a subclass instance to place instead. Returns it.
+static func place(lvl: Level, tool_id: String, node_name: String, at: Vector3, surface := 0.0, take := PICKUP_TIME,
+		t: GBSiteTool = null) -> GBSiteTool:
+	if t == null:
+		t = GBSiteTool.new()
 	t.name = node_name
 	t.tool_id = tool_id
 	t.heist = lvl.heist
@@ -32,3 +34,19 @@ static func place(lvl: Level, tool_id: String, node_name: String, at: Vector3, s
 	for c in t.find_children("*", "VisualInstance3D", true, false):
 		c.set_meta("gb_vis", true)
 	return t
+
+
+## --dev-vault-route-run: the driving player walks to site tool `node_name`
+## and takes it (host). Returns it, or null.
+static func take_for_run(run, node_name: String) -> GBSiteTool:
+	var lvl: Level = run._lvl()
+	for t in lvl.site_tools:
+		if is_instance_valid(t) and str(t.name) == node_name:
+			run.teleport(lvl.to_local(t.global_position) + Vector3(0, -0.2, 0.8))
+			await run._frames(2)
+			if t.carried_by == 0:
+				lvl.heist.drop_item_of(run._p.name.to_int())  # one hand: put down what they hold
+				t.carried_by = run._p.name.to_int()
+				lvl.heist.heist_event.emit("tool_picked", {"by": t.carried_by, "tool": t.tool_id})
+			return t
+	return null

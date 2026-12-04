@@ -31,3 +31,12 @@ static func build(lvl: GrandBankLevel) -> void:
 	sheet.box(mid + Vector3(0, 0.01, 0), Vector3(2.2, 0.01, 1.3))
 	for mi in Arch.emit(lvl, "BuildersDustSheet", parts, false):  # i18n-ignore (node names)
 		mi.set_meta("storey", int(k[1]))
+
+
+## --dev-vault-route-run (the REN step): fetch the builders' drill from tonight's wing.
+static func drive(run, _step: Dictionary) -> void:
+	await GBSiteTool.take_for_run(run, "BuildersDrill")
+	# The step is done by standing in REN (GBVaultRoutes' "zone"), even when
+	# tonight's renovation is another wing.
+	run.teleport(GBRoomRoles.spot(run._lvl(), "REN"))
+	await run._frames(2)

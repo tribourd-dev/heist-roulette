@@ -42,3 +42,8 @@ static func build(lvl: GrandBankLevel) -> void:
 		mi.set_meta("storey", 0)
 	var tag := GBLandmarks.add_sign(lvl, SIGN_TEXT, at + Vector3(0, TRAY_H + 0.5, 0), 0.003, Color(0.95, 0.9, 0.7), true)
 	tag.name = "LostPropertySign"
+
+
+## --dev-vault-route-run (a SEC step): take what's on the tray.
+static func drive(run, _step: Dictionary) -> void:
+	await GBSiteTool.take_for_run(run, "LostProperty")
