@@ -10,10 +10,18 @@ var heist: Node
 
 
 func before_each() -> void:
+	# A world of its own: the shared world's navigation map can still answer
+	# with an earlier test's level (another layout of the bank, its office door
+	# elsewhere), and the guard walked into that wall. Its own World3D has only
+	# this level on its map.
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.world_3d = World3D.new()
+	add_child_autofree(vp)
 	heist = HeistScript.new()
-	add_child_autofree(heist)
+	vp.add_child(heist)
 	heist.players_root = Node3D.new()
-	add_child_autofree(heist.players_root)
+	vp.add_child(heist.players_root)
 	heist.reset_state()
 	heist.start_heist()
 	for g in heist.get_guards():
