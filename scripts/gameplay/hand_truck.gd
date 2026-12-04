@@ -69,6 +69,12 @@ static func of_peer(level: Node, peer: int) -> HandTruck:
 	return t if t is HandTruck and t.pushed_by == peer else null
 
 
+## How fast `peer`, wheeling it, goes (heist.carry_speed): SPEED here; the
+## Grand Bank's bullion cart slows with its load (BullionCart.pace_for).
+func pace_for(_peer: int) -> float:
+	return SPEED
+
+
 ## A carried drum (LootBag kind "drum"): the crawl. Pure.
 static func is_drum(item) -> bool:
 	return item != null and item.get("kind") == "drum"

@@ -685,6 +685,7 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The stores' pegboard: tool outlines, one hook, a "SIGN TOOLS OUT" header and a "BORROWED - DEREK" luggage tag (#507) | `roles/str_cutters.gd` | Freestanding pegboard on legs, 1.2 m wide; a painted bolt-cutter outline under the hook, so an empty hook reads as "missing" |
 | Builders' dust sheet under the kit (#505) | `roles/ren_kit.gd` | A paint-spattered dust sheet, 2.2 x 1.3 m, flat on the floor |
 | Pigeon Court's skip in the lane, full of old curtains (#496) | `roles/pgc_skip.gd` (a yellow open box of five slabs, 2 x 1 x 1.2 m inside) | A builder's skip, yellow, with a hire company's made-up name stencilled on (no real firm); old curtains and a lampshade inside; a soft "flump" when a bag lands in it (~2 m audible at most) |
+| The pallet jack and its clatter (#506) | `roles/pls_jack.gd` (two forks, a pump box, a handle; `sfx_jack_clatter`: today the clatter plays the placeholder door-force sound) | A hand pallet jack, warehouse yellow, forks 1.1 m, a tiller handle with a lever; held like a long tool (the forks behind). A rattly steel clatter every 2 s while it rolls, readable at 6 m, loud enough that a player hears why a guard turned |
 ## Grand Bank vault routes: KEY and CODE rooms (#471-#484; code-built placeholder boxes and labels today)
 
 | Asset | Where | Acceptance criteria |

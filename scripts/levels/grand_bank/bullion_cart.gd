@@ -7,7 +7,12 @@ extends HandTruck
 ##   cart (up to CAPACITY); take one off like any loot on the floor;
 ## - it goes through the man-trap alone (ManTrap counts it as an occupant:
 ##   someone must be on the far side) and rides the cash hoist (LootLift);
-## - wheeled into the van's green zone, everything on it is secured.
+## - wheeled into the van's green zone, everything on it is secured;
+## - loaded, it's heavy (#506): alone you slow from SPEED (an empty bed) to
+##   CRAWL (a full one). A second pair of hands (`helper`: hold E on the cart
+##   while someone wheels it) brings it back to SPEED; so does the pallet jack
+##   (GBPlsJack, in your hand while you wheel it) part of the way, to JACK_SHARE
+##   of SPEED alone, with a clatter of CLATTER_RADIUS every CLATTER_EVERY s.
 ## Host-authoritative; `cargo` (bag names) is synced so every peer draws the
 ## bars on the bed as the cart rolls.
 
@@ -17,19 +22,149 @@ const LOAD_TIME := 0.5
 const BED_Y := 0.75
 ## The loot kinds it carries (BullionCart.takes).
 const CARGO_KINDS: Array[String] = ["gold", "vault", "count", "coin", "drawer", "safe"]
+## One pusher with a full bed (m/s): a crawl, a little better than a bar by hand.
+const CRAWL := 1.3
+## The pallet jack alone: this share of the pair's pace (spec 3c, PLS: 50%).
+const JACK_SHARE := 0.5
+## The jack's clatter while the cart moves: a noise this big, this often.
+const CLATTER_RADIUS := 6.0
+const CLATTER_EVERY := 2.0
+## Moving, for the clatter: faster than this (m/s), averaged over WINDOW s (a
+## client pusher's place reaches the host once a frame, not every physics tick).
+const MOVING := 0.3
+const WINDOW := 0.25
+## The tool id of the pallet jack (GBPlsJack).
+const JACK_ID := "pallet_jack"
+## The second pair of hands: hold E this long within JOIN_RANGE of the cart;
+## farther than LET_GO_DIST from it and they've let go.
+const JOIN_TIME := 0.5
+const JOIN_RANGE := 2.6
+const LET_GO_DIST := 3.2
 
 # Synced
 var cargo := PackedStringArray()
+var helper := 0
+
+## Host: the clatter's countdown, and where the cart was last tick.
+var _clatter_left := 0.0
+var _was := Vector3.INF
+var _moving := false
+var _win_t := 0.0
+var _win_d := 0.0
 
 
 func _ready() -> void:
 	super._ready()
-	NetUtil.add_sync(self, [".:cargo"])
+	NetUtil.add_sync(self, [".:cargo", ".:helper"])
 
 
 func reset() -> void:
 	super.reset()
 	cargo = PackedStringArray()
+	helper = 0
+	_clatter_left = 0.0
+	_was = Vector3.INF
+	_moving = false
+	_win_t = 0.0
+	_win_d = 0.0
+
+
+# --- Heavy (#506) ------------------------------------------------------------------------
+
+## The pusher's pace with `bars` on the bed, a second pair of hands (`helped`)
+## or the pallet jack in hand (`jack`). Pure.
+static func pace(bars: int, helped: bool, jack: bool) -> float:
+	if helped:
+		return SPEED
+	var alone := lerpf(SPEED, CRAWL, clampf(float(bars) / CAPACITY, 0.0, 1.0))
+	return maxf(alone, SPEED * JACK_SHARE) if jack else alone
+
+
+## How fast `peer` (the pusher) goes: heist.carry_speed asks (every peer).
+func pace_for(peer: int) -> float:
+	return pace(cargo.size(), helper != 0, has_jack(peer))
+
+
+## Is E on `target` meant for the cart? Its own id; or, jack in hand, a bar on
+## its bed (a loaded bed covers most of the cart, and a full hand can't pick
+## the bar up anyway).
+func _is_me(target: String, peer: int) -> bool:
+	if target == interact_id:
+		return true
+	return pushed_by == 0 and target.begins_with("item:") and target.trim_prefix("item:") in cargo and has_jack(peer)
+
+
+## Is `peer` holding the pallet jack?
+func has_jack(peer: int) -> bool:
+	var item = heist.carried_item(peer) if heist != null and peer != 0 else null
+	return item != null and item.get("tool_id") == JACK_ID
+
+
+## The bullion cart `peer` has the other side of in `level`, or null (heist.gd: speed, G, hands).
+static func helping(level: Node, peer: int) -> BullionCart:
+	if level == null or peer == 0 or level.get("obstacles") == null:
+		return null
+	var c = level.get("obstacles").get("hand_truck")
+	return c if c is BullionCart and c.helper == peer and c.pushed_by != 0 else null
+
+
+func _can_join(peer: int) -> bool:
+	if pushed_by == 0 or helper != 0 or peer == pushed_by or heist == null or not heist.is_active():
+		return false
+	if not heist.can_act(peer) or heist.hands_full(peer):
+		return false
+	var p: Node3D = heist.get_player(peer)
+	return p != null and Storey.near(p.global_position, global_position, JOIN_RANGE)
+
+
+## Host: `peer` takes the other side. True if they did.
+func join(peer: int) -> bool:
+	if not multiplayer.is_server() or not _can_join(peer):
+		return false
+	helper = peer
+	heist.heist_event.emit("cart_joined", {"by": peer, "carrier": pushed_by})
+	return true
+
+
+## Host: the helper lets go (G, caught, too far, the cart parked).
+func release_helper(peer: int, why := "let go") -> void:  # i18n-ignore (event reason)
+	if helper == 0 or peer != helper:
+		return
+	helper = 0
+	heist.heist_event.emit("cart_let_go", {"by": peer, "why": why})
+
+
+func _helper_step() -> void:
+	if helper == 0:
+		return
+	var h: Node3D = heist.get_player(helper)
+	if pushed_by == 0:
+		release_helper(helper, "parked")  # i18n-ignore (event reason)
+	elif h == null or not heist.can_act(helper) or heist.carried_item(helper) != null:
+		release_helper(helper, "cant_hold")  # i18n-ignore (event reason)
+	elif not Storey.near(h.global_position, global_position, LET_GO_DIST):
+		release_helper(helper, "too_far")  # i18n-ignore (event reason)
+
+
+## Host: the pallet jack clatters while the cart rolls (one noise as it starts, then every CLATTER_EVERY).
+func _clatter_step(delta: float) -> void:
+	var at := global_position
+	if _was != Vector3.INF:
+		_win_d += Vector2(at.x - _was.x, at.z - _was.z).length()
+	_was = at
+	_win_t += delta
+	if _win_t >= WINDOW:
+		_moving = _win_d / _win_t > MOVING
+		_win_t = 0.0
+		_win_d = 0.0
+	if pushed_by == 0 or not has_jack(pushed_by) or not _moving:
+		_clatter_left = 0.0  # it clatters again as soon as it rolls
+		return
+	_clatter_left -= delta
+	if _clatter_left <= 0.0:
+		_clatter_left = CLATTER_EVERY
+		heist.make_noise(at, CLATTER_RADIUS)
+		heist.heist_event.emit("jack_clatter", {"by": pushed_by})
 
 
 ## The loaded bags (host and every peer, from `cargo`).
@@ -45,8 +180,15 @@ func loaded() -> Array:
 
 
 func get_interaction(target: String, peer: int) -> Dictionary:
-	if target != interact_id or heist == null or not heist.is_active() or not heist.can_act(peer):
+	if heist == null or not _is_me(target, peer) or not heist.is_active() or not heist.can_act(peer):
 		return {}
+	if pushed_by != 0:
+		if not _can_join(peer):
+			return {}
+		return {"prompt": "Grab the other side", "time": JOIN_TIME, "hint": "Two of you push it at full pace"}
+	if has_jack(peer):
+		return {"prompt": "Wheel the bullion cart with the pallet jack", "time": GRAB_TIME,
+			"hint": "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"}
 	var bag = heist.carried_bag(peer)
 	if bag != null and pushed_by == 0:
 		if bag.light:
@@ -62,6 +204,8 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	if o.get("info_only", false):  # a tool in hand
 		return {"prompt": "Hands full: put it on the cart, or wheel it empty-handed", "time": 0.0, "info_only": true}
 	o.merge({"prompt": "Wheel the bullion cart"}, true)
+	if not cargo.is_empty():
+		o.merge({"hint": "Loaded, it's heavy: a second pair of hands or the pallet jack"}, true)
 	return o
 
 
@@ -70,6 +214,10 @@ func request_interact(target: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
+	if pushed_by != 0 and sender != pushed_by:
+		if heist.hold_ok(sender, target, JOIN_TIME):
+			join(sender)
+		return
 	var bag = heist.carried_bag(sender) if heist else null
 	if bag == null or pushed_by != 0:
 		super.request_interact(target)
@@ -117,7 +265,11 @@ func _place_cargo() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	if heist == null or not multiplayer.is_server() or cargo.is_empty():
+	if heist == null or not multiplayer.is_server():
+		return
+	_helper_step()
+	_clatter_step(delta)
+	if cargo.is_empty():
 		return
 	# Taken off (picked up, blown off): no longer on the bed.
 	var keep := PackedStringArray()

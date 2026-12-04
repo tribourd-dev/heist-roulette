@@ -19,6 +19,10 @@ extends RefCounted
 ##   ($15,000); the master clock on the mezzanine wound with E opens the time
 ##   lock now (8 s, real hold), and the player walks through it to the
 ##   man-trap. Goal: through the gate on foot.
+## - grand_cart (#506): the heavy bullion cart and the pallet jack. Six bars
+##   put on the cart (set-up), the jack taken in the pallet store (hold E),
+##   the cart wheeled with it (hold E) at half the pair's pace, clattering;
+##   the jack dropped (G) and the full cart pushed alone: a crawl, quiet.
 ##
 ## Coordinates are seed 0's (playtest.sh runs --seed=0).
 
@@ -30,6 +34,7 @@ const ONE := 3.7
 const DEFS := {
 	"grand_quiet": {"timeout": 300.0, "about": "Head Office, quiet (guards, cameras and customers on hold): the job board, the brief's vault, time-lock and renovation lines, in unmasked by reception and the marble stair, mask up, Box 404 from the deposit hall to the van, leave (goal: a win, the job done, no alarm)"},  # i18n-ignore
 	"grand_loud": {"timeout": 200.0, "about": "Head Office, loud (guards, cameras and customers on hold): force a door in the security wing, the alarm rings with the police 180 s out (the Grand Bank's pacing), hold E at the false-alarm desk within 40 s: called off, the police timer stopped"},  # i18n-ignore
+	"grand_cart": {"timeout": 150.0, "about": "Head Office (guards, cameras and customers on hold): six bars on the bullion cart, the pallet jack from the pallet store (hold E), the cart wheeled with it at half the pair's pace with its clatter, then pushed alone without it: a crawl (#506)"},  # i18n-ignore
 	"grand_solo": {"timeout": 240.0, "about": "Head Office, solo (guards, cameras and customers on hold): the brief's score line is the solo line, wind the master clock (hold E 8 s), the time lock opens 90 s later, walk through it to the man-trap"},  # i18n-ignore
 }
 
@@ -42,6 +47,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _loud(r)
 		"grand_solo":
 			await _solo(r)
+		"grand_cart":
+			await _cart(r)
 
 
 ## Menu -> host -> the Head Office from the job board -> the ride to it.
@@ -151,3 +158,61 @@ static func _solo(r: ScenarioRunner) -> void:
 	await Scenarios.place(r, _m(r, Vector3(1.2, B2 + 0.1, -43)), false)
 	var through := await r.walk_to(_m(r, Vector3(0, B2, -38.2)), [_m(r, Vector3(0, B2, -41.2))], 0.6, 10.0)
 	r.check("walked through the time-lock gate to the man-trap", true, through and r.player().global_position.z > -39.5)
+
+
+static func _cart(r: ScenarioRunner) -> void:
+	if not await to_head_office(r):
+		return
+	var h := r.heist()
+	_hold_everyone(r)
+	await Scenarios.mask_up(r)
+	var me := r.player()
+	var id := me.name.to_int()
+	var lvl: GrandBankLevel = h.level
+	var cart: BullionCart = lvl.cart
+	for i in BullionCart.CAPACITY:  # set-up: the bars on the bed (loading is the machines test's)
+		var bar = lvl.find_child("GoldBar%d" % (i + 1), true, false)
+		bar.locked = false
+		cart.load_bag(bar, id)
+	r.check("six bars on the cart", BullionCart.CAPACITY, cart.cargo.size())
+	var clatters := [0]
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "jack_clatter":
+			clatters[0] += 1)
+	# The pallet store: take the jack.
+	var jack: Node3D = lvl.find_child(GBPlsJack.NODE_NAME, true, false)
+	await Scenarios.place(r, jack.global_position + Vector3(0, 0.1, 1.0), false)
+	await r.aim_at(jack.global_position)
+	var took := await r.hold("interact", func() -> bool: return h.carried_item(id) == jack, 3.0)
+	r.check("took the pallet jack (hold E)", true, took)
+	# Down to the vault: wheel the cart with it.
+	await Scenarios.place(r, cart.global_position + Vector3(-1.0, 0.1, 0), false)
+	await r.aim_at(cart.global_position + Vector3(0, 0.65, 0))  # the bars on the bed: with the jack, that's the cart
+	var wheeled := await r.hold("interact", func() -> bool: return cart.pushed_by == id, 3.0)
+	r.check("wheeling the loaded cart with the jack (hold E)", true, wheeled)
+	var with_jack := await _pace(r, Vector3(6.0, 0, 0))
+	r.note("with the jack: %.2f m/s (pair %.1f), %d clatter(s)" % [with_jack, HandTruck.SPEED, clatters[0]])
+	r.check("with the jack: about half the pair's pace", true, absf(with_jack - HandTruck.SPEED * BullionCart.JACK_SHARE) < 0.35)
+	r.check("the jack clatters as it rolls", true, clatters[0] >= 1)
+	# Drop the jack (G drops what's in the hand first) and push the full cart alone.
+	await r.tap("drop")
+	await r.wait(0.4)
+	r.check("dropped the jack (G), still wheeling", true, h.carried_item(id) == null and cart.pushed_by == id)
+	clatters[0] = 0
+	var alone := await _pace(r, Vector3(-4.0, 0, 0))
+	r.note("alone with six bars: %.2f m/s (crawl %.1f)" % [alone, BullionCart.CRAWL])
+	r.check("alone with a full bed: a crawl", true, absf(alone - BullionCart.CRAWL) < 0.3)
+	r.check("no jack: no clatter", 0, clatters[0])
+
+
+## Walk the player toward `by` from where they stand for 3 s; their average pace
+## over it (m/s, game time: physics frames, not the wall clock).
+static func _pace(r: ScenarioRunner, by: Vector3) -> float:
+	var me := r.player()
+	var goal := me.global_position + by
+	await r.walk_to(goal, [], 0.3, 0.6)  # get going (and turned round)
+	var a := me.global_position
+	var f0 := Engine.get_physics_frames()
+	await r.walk_to(goal, [], 0.3, 3.0)
+	var secs := (Engine.get_physics_frames() - f0) * r.get_physics_process_delta_time()
+	return Vector2(me.global_position.x - a.x, me.global_position.z - a.z).length() / maxf(secs, 0.001)

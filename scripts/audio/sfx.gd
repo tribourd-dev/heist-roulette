@@ -111,6 +111,8 @@ const EVENTS := {
 	"prop_knocked": {"sound": "prop_knock", "at": "prop"},
 	"cart_joined": {"sound": "bag_pickup", "at": "by"},  # the gold cart (#339)
 	"cart_lurched": {"sound": "door_force", "at": "by"},  # sfx_cart_lurch in ASSET_MANIFEST
+	"jack_clatter": {"sound": "door_force", "at": "by"},  # the pallet jack (#506): sfx_jack_clatter in ASSET_MANIFEST
+	"cart_let_go": {"sound": "", "at": ""},  # the bullion cart's helper lets go (#506): silent
 	# The saboteur's slapstick (#341): the swap and the rig are silent (deniable).
 	"lemon_swapped": {"sound": "", "at": ""},
 	"bag_rigged": {"sound": "", "at": ""},

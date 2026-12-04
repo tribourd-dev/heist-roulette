@@ -3584,6 +3584,9 @@ msgstr ""
 msgid "Load coin sacks on the hoist's counterweight"
 msgstr ""
 
+msgid "Loaded, it's heavy: a second pair of hands or the pallet jack"
+msgstr ""
+
 msgid "Loading bay"
 msgstr ""
 
@@ -4469,6 +4472,9 @@ msgstr ""
 msgid "Pack mule"
 msgstr ""
 
+msgid "Pallet jack"
+msgstr ""
+
 msgid "Pallet store"
 msgstr ""
 
@@ -5306,6 +5312,9 @@ msgid "Slipped!"
 msgstr ""
 
 msgid "Slippery little... I just had these trousers pressed!"
+msgstr ""
+
+msgid "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"
 msgstr ""
 
 msgid "Smash a display case."
@@ -7016,6 +7025,9 @@ msgstr ""
 msgid "Two bags secured, by chopper or by van. More is better, but two is the plan."
 msgstr ""
 
+msgid "Two of you push it at full pace"
+msgstr ""
+
 msgid "Two stories? That's two forms. Neither approved."
 msgstr ""
 
@@ -7344,6 +7356,9 @@ msgid "What phone?"
 msgstr ""
 
 msgid "Wheel the bullion cart"
+msgstr ""
+
+msgid "Wheel the bullion cart with the pallet jack"
 msgstr ""
 
 msgid "Wheel the hand truck"
