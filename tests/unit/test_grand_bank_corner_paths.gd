@@ -24,13 +24,14 @@ func before_all() -> void:
 	add_child(heist.players_root)
 	heist._swap_level("grand_bank")
 	lvl = heist.level
-	map = lvl.get_world_3d().navigation_map
-	for i in 240:  # until the map has synced the baked regions (as test_dispatch_van.gd)
-		await get_tree().physics_frame
+	# The level's own map: the shared one can answer with an earlier test's
+	# freed level (after test_bank.gd it did, every time).
+	map = await NavSettle.own_map(lvl)
+	for i in 240:  # until the map has the baked regions (as test_dispatch_van.gd)
 		if NavigationServer3D.map_get_iteration_id(map) > 0 \
 				and NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, -10)).distance_to(Vector3(0, 0, -10)) < 1.0:
 			break
-	await NavSettle.settle(heist.level)  # "> 0" can still be an older map (#437)
+		await get_tree().physics_frame
 
 
 func after_all() -> void:
@@ -40,6 +41,7 @@ func after_all() -> void:
 	remove_child(heist)
 	heist.free()
 	players.free()
+	NavigationServer3D.free_rid(map)
 	await wait_physics_frames(2)
 
 

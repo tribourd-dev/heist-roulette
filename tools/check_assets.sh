@@ -11,19 +11,20 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$REPO_ROOT"
 
 TYPES="models textures materials audio music fonts ui vfx"
-# The file types each folder accepts (a function, not an associative array:
-# macOS still ships bash 3.2).
+# The file types each folder accepts, into $allowed (a function, not an
+# associative array: macOS still ships bash 3.2; no subshell: each costs ~50 ms
+# on Windows, and there are hundreds of files).
 exts_for() {
 	case "$1" in
-		models) echo "glb" ;;
-		textures) echo "png jpg webp" ;;
-		materials) echo "tres" ;;
-		audio) echo "ogg wav" ;;
-		music) echo "ogg" ;;
-		fonts) echo "ttf otf woff2" ;;
-		ui) echo "png svg" ;;
-		vfx) echo "tres tscn png" ;;
-		*) echo "" ;;
+		models) allowed="glb" ;;
+		textures) allowed="png jpg webp" ;;
+		materials) allowed="tres" ;;
+		audio) allowed="ogg wav" ;;
+		music) allowed="ogg" ;;
+		fonts) allowed="ttf otf woff2" ;;
+		ui) allowed="png svg" ;;
+		vfx) allowed="tres tscn png" ;;
+		*) allowed="" ;;
 	esac
 }
 LFS_EXTS="glb png jpg webp ogg wav ttf otf woff2"
@@ -33,16 +34,43 @@ name_re='^[a-z0-9]+(_[a-z0-9]+)*\.[a-z0-9]+(\.import|\.uid)?$'
 
 problems=0
 fail() { echo "  $1"; problems=$((problems + 1)); }
+binaries=""
+
+# Reads `git ls-files --stage` lines; prints each path whose blob isn't an LFS
+# pointer. Pointers are ~130 bytes, so a blob over 1 KiB isn't one; small blobs
+# are read (one `git cat-file --batch`) and must start with the LFS header.
+lfs_misses() {
+	awk -F'	' '{ split($1, a, " "); print a[2] "	" $2 }' > "$tmp_stage" || return 1
+	cut -f1 "$tmp_stage" | git cat-file --batch-check='%(objectname) %(objectsize)' > "$tmp_sizes" || return 1
+	: > "$tmp_small"
+	paste "$tmp_stage" "$tmp_sizes" | awk -F'	' '{ split($3, b, " "); if (b[2] + 0 > 1024) print $2; else print b[1] "	" $2 > "'"$tmp_small"'" }' || return 1
+	[[ -s "$tmp_small" ]] || return 0
+	# --batch prints "<sha> blob <size>", then the content and a newline per object,
+	# or "<name> missing". Headers are found by shape and size, the content's
+	# lines are skipped by count (no regex intervals: old mawk lacks them).
+	cut -f1 "$tmp_small" | git cat-file --batch | LC_ALL=C awk -v list="$tmp_small" '
+		BEGIN { while ((getline l < list) > 0) { split(l, p, "	"); paths[p[1]] = (p[1] in paths) ? paths[p[1]] "\n" p[2] : p[2] } }
+		skip > 0 { skip -= length($0) + 1; next }
+		NF == 2 && $2 == "missing" { if ($1 in paths) print paths[$1]; next }
+		NF == 3 && $2 == "blob" && ($1 in paths) {
+			sha = $1; size = $3 + 0; first = ""
+			if (size > 0) { getline first; skip = size - length(first) - 1 }
+			if (first !~ /^version https:\/\/git-lfs/ && !seen[sha]++) print paths[sha]
+		}'
+}
+tmp_stage="$(mktemp)"; tmp_sizes="$(mktemp)"; tmp_small="$(mktemp)"; tmp_bins="$(mktemp)"
+tmp_idx="$(mktemp)"; tmp_miss="$(mktemp)"
+trap 'rm -f "$tmp_stage" "$tmp_sizes" "$tmp_small" "$tmp_bins" "$tmp_idx" "$tmp_miss"' EXIT
 
 # Tracked files plus new, not-yet-ignored ones, so it also works before `git add`.
 files="$( (git ls-files assets; git ls-files --others --exclude-standard assets) | sort -u)"
 
 while IFS= read -r f; do
 	[[ -z "$f" ]] && continue
-	base="$(basename "$f")"
+	base="${f##*/}"
 	[[ "$base" == ".gitkeep" ]] && continue
 	IFS=/ read -r _ type scope rest <<<"$f"
-	allowed="$(exts_for "$type")"
+	exts_for "$type"
 	if [[ -z "$allowed" ]]; then
 		fail "$f: unknown type folder '$type' (use: $TYPES)"; continue
 	fi
@@ -62,15 +90,24 @@ while IFS= read -r f; do
 	if [[ " $allowed " != *" $ext "* ]]; then
 		fail "$f: .$ext doesn't belong in $type/ (allowed: $allowed)"; continue
 	fi
-	# Binaries: the committed blob must be an LFS pointer, not the file itself.
+	# Binaries: checked below, all at once.
 	if [[ "$base" != *.import && "$base" != *.uid && " $LFS_EXTS " == *" $ext "* ]]; then
-		if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
-			if ! git cat-file -p ":$f" 2>/dev/null | head -c 64 | grep -q "version https://git-lfs"; then
-				fail "$f: committed without Git LFS (run 'git lfs install', then 'git rm --cached \"$f\" && git add \"$f\"')"
-			fi
-		fi
+		binaries+="$f"$'
+'
 	fi
 done <<<"$files"
+
+# Binaries in the index must be LFS pointers (a small text blob starting
+# "version https://git-lfs"), not the file itself. One git call for all of them;
+# files not yet added aren't in the index and are skipped, as before.
+printf '%s' "$binaries" > "$tmp_bins"
+# The check itself must not fail quietly (a broken awk would pass everything).
+if ! git ls-files --stage -- assets 		| awk -F'	' -v list="$tmp_bins" 'BEGIN { while ((getline l < list) > 0) want[l] = 1 } $2 in want' > "$tmp_idx" 		|| ! lfs_misses < "$tmp_idx" > "$tmp_miss"; then
+	fail "the Git LFS check itself failed (git or awk error above)"
+fi
+while IFS= read -r f; do
+	[[ -n "$f" ]] && fail "$f: committed without Git LFS (run 'git lfs install', then 'git rm --cached \"$f\" && git add \"$f\"')"
+done < "$tmp_miss"
 
 if [[ $problems -gt 0 ]]; then
 	echo "ASSET CHECK FAILED: $problems problem(s) (conventions: docs/ROADMAP.md §4)"
