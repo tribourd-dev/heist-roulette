@@ -414,12 +414,42 @@ func _update_static(cam_pos: Vector3) -> void:
 
 func _update_moving(cam_pos: Vector3) -> void:
 	for e in _moving:
-		var n: Node3D = e[1]
-		if not is_instance_valid(n) or not is_instance_valid(e[0]):
-			continue
-		var at := area_of(n.position if n.get_parent() == get_parent() else _to_level(n.global_position), mirrored)
-		_apply(e, at == "" or _visible_now.has(at))
+		if is_instance_valid(e[1]) and is_instance_valid(e[0]):
+			_apply(e, _moving_shown(e, _visible_now))
 	_torch_shadows(cam_pos)
+
+
+func _moving_shown(e: Array, visible: Dictionary) -> bool:
+	var n: Node3D = e[1]
+	var at := area_of(n.position if n.get_parent() == get_parent() else _to_level(n.global_position), mirrored)
+	return at == "" or visible.has(at)
+
+
+## A second camera at `pos` (level-local) this frame, the manual's polaroids
+## (#571, ManualPhotos): also show what it would see, on top of what the main
+## camera sees (showing more never hides anything from the main view). Call
+## show_main() once it has drawn.
+func show_also(pos: Vector3) -> void:
+	var k := camera_storey(pos.y)
+	var a := area_at(k, -pos.x if mirrored else pos.x, pos.z)
+	if a == "":
+		return
+	var extra := visible_for(a, k)
+	for e in _static:
+		if not e[3] and shows(e[1], extra):
+			_apply(e, true)
+	for e in _moving:
+		if not e[3] and is_instance_valid(e[1]) and is_instance_valid(e[0]) and _moving_shown(e, extra):
+			_apply(e, true)
+
+
+## Back to what the main camera sees, after show_also().
+func show_main() -> void:
+	for e in _static:
+		_apply(e, shows(e[1], _visible_now))
+	for e in _moving:
+		if is_instance_valid(e[1]) and is_instance_valid(e[0]):
+			_apply(e, _moving_shown(e, _visible_now))
 
 
 ## Only the TORCH_SHADOWS guards nearest the camera (within TORCH_SHADOW_RANGE)
