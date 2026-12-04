@@ -3636,6 +3636,10 @@ msgstr ""
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
 
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Hang up"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Harbourmaster"
 msgstr ""

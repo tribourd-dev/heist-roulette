@@ -31,6 +31,9 @@ signal missions_changed
 const POOL: Array[String] = ["tag_bag", "witness_job", "hands_on", "face_time", "insider"]
 const MISSIONS_PER_HEIST := 2
 const CALL_HOLD := 4.0
+## After the call the caller's phone says "Hang up" this long (ms): a second hold
+## started before their machine hears the call went through never rips it out.
+const HANG_UP_MS := 3000
 const TAG_HOLD := 2.0
 const TAG_RANGE := 2.6  # SlapstickSabotage.RANGE
 const WITNESS_RANGE := 6.0
@@ -64,6 +67,7 @@ var _tools_used: Array[String] = []
 var _face: Dictionary = {}  # peer -> seconds near them while casing
 var _tagged := false
 var _called := false
+var _called_at := -1  # Time.get_ticks_msec() of the call
 var _staff_nodes: Array = []  # the level's Tellers (teller, manager), for a quiet lead
 
 # --- The saboteur's own machine (the host too, for itself) --------------------------------
@@ -92,6 +96,7 @@ func reset() -> void:
 	_face.clear()
 	_tagged = false
 	_called = false
+	_called_at = -1
 	for b in heist.get_bags() if heist != null else []:
 		if is_instance_valid(b) and b.has_meta(TAGGED):
 			b.remove_meta(TAGGED)
@@ -176,6 +181,12 @@ func can_call(peer: int) -> bool:
 	return peer == multiplayer.get_unique_id() and not my_missions.is_empty() 		and my_done.size() >= my_missions.size() and not my_called
 
 
+## Host: did `peer` just make the call (HANG_UP_MS)? The phone offers them
+## nothing to hold meanwhile.
+func just_called(peer: int) -> bool:
+	return _called and peer == _saboteur and Time.get_ticks_msec() - _called_at < HANG_UP_MS
+
+
 ## Host: has the informant made their call this heist?
 func called() -> bool:
 	return _called
@@ -188,6 +199,7 @@ func make_call(peer: int) -> void:
 	if not can_call(peer):
 		return
 	_called = true
+	_called_at = Time.get_ticks_msec()
 	if Network.dev_log_positions:
 		print("[informant] %d called their contact" % peer)
 	var sting = heist.get_sting() if heist != null and heist.has_method("get_sting") else null

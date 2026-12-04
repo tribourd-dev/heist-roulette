@@ -2735,6 +2735,9 @@ msgstr ""
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
 
+msgid "Hang up"
+msgstr ""
+
 msgid "Harbourmaster"
 msgstr ""
 
