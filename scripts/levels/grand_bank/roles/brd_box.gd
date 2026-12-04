@@ -24,3 +24,8 @@ static func build(lvl: GrandBankLevel) -> void:
 	else:
 		s.after_text = I18n.t("A ceremonial ribbon. Very ceremonial.")
 	GBRoomSpot.tag(s, I18n.t("CEREMONIAL"), 0.4, 18)
+
+
+## The scripted route run (--dev-vault-route-run): open the box.
+static func drive(run, _step: Dictionary) -> void:
+	await GBRoomSpot.drive_use(run, "brd_box", "BRD")

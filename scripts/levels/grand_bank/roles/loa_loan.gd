@@ -55,3 +55,17 @@ static func build(lvl: GrandBankLevel) -> void:
 	s.key_id = "appointment_slip"
 	s.after_text = I18n.t("Approved! Show the slip at the deposit grille")
 	GBRoomSpot.tag(s, I18n.t("LOANS"), 0.45, 20)
+
+
+## The scripted route run (--dev-vault-route-run): mask off, the loan officer
+## at his desk, the chat, mask back on.
+static func drive(run, _step: Dictionary) -> void:
+	var lvl: GrandBankLevel = run._lvl()
+	var heist: Node = lvl.heist
+	var desk: Node3D = lvl.obstacles.get("loa_loan")
+	for c in lvl.civilians:
+		if is_instance_valid(c) and str(c.name) == OFFICER and desk != null:
+			c.global_position = Vector3(desk.global_position.x, c.global_position.y, desk.global_position.z) + lvl._m(Vector3(2.0, 0, 0))
+	heist.unmasked_ids = PackedInt32Array([1])
+	await GBRoomSpot.drive_use(run, "loa_loan", "LOA")
+	heist.unmasked_ids = PackedInt32Array()

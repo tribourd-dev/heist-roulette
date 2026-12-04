@@ -106,3 +106,16 @@ static func build(lvl: GrandBankLevel) -> void:
 	hole.keyring = lvl.keyring
 	hole.parcel = p
 	lvl._add_scripted_obstacle(hole, "cnt_pigeonhole", "CNTPigeonhole", PIGEONHOLE, PIGEONHOLE_SIZE, Color(0.5, 0.4, 0.3))
+
+
+## The scripted route run (--dev-vault-route-run): wait for the post (the bank
+## clock pushed on to it: assisted) and grab the parcel, or the pigeonhole if
+## it's been sorted.
+static func drive(run, _step: Dictionary) -> void:
+	var lvl: GrandBankLevel = run._lvl()
+	if lvl.clock != null and lvl.clock.bank_time() < POST_AT:
+		lvl.clock.offset += POST_AT + 2.0 - lvl.clock.bank_time()
+	if Parcel.sorted_at(lvl.clock.bank_time() if lvl.clock != null else 0.0):
+		await GBRoomSpot.drive_use(run, "cnt_pigeonhole", "CNT")
+	else:
+		await GBRoomSpot.drive_use(run, "mai_parcel", "MAI")
