@@ -2012,6 +2012,17 @@ func _secure(bag) -> void:
 		_job.mark_done(carrier)  # the job's item (#227)
 
 
+## Host: secure `bag` somewhere other than the van (the Grand Bank's news
+## chopper, vault routes #502): as the van would, carried by `by`, plus a
+## style bonus of `bonus` times its value.
+func secure_elsewhere(bag, by: int, bonus: float) -> void:
+	bag.carried_by = by
+	_secure(bag)
+	var extra := roundi(float(bag.value) * bonus)
+	cash += extra
+	heist_event.emit("bag_secured_elsewhere", {"by": by, "bag": str(bag.name), "bonus": extra})
+
+
 func _sender() -> int:
 	if Network.bot_sender != 0:
 		return Network.bot_sender  # a tutorial bot acting (#152)
@@ -2285,6 +2296,9 @@ func _load_level(id: String) -> void:
 	_guards = level.guards
 	_cameras = level.cameras
 	_bags = level.bags
+	# Tools found on site (vault routes: GBSiteTool) count as tools, after the van's own.
+	_tools = _tools.filter(func(t) -> bool: return is_instance_valid(t) and not t.has_meta("site_tool"))
+	_tools.append_array(level.site_tools)
 	_items = _bags + _tools + level.prop_items  # prop_items: knocked-over props to throw (#335)
 	ManualItem.place(self)  # vault routes (#469): Heisting for Dummies on the rack, on a level with routes
 	_vault_door = level.obstacles.get("vault")
