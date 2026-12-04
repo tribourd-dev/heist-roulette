@@ -33,7 +33,7 @@ var _acc := 0.0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pip_row = HBoxContainer.new()
 	_pip_row.name = "Pips"
@@ -57,10 +57,6 @@ func _ready() -> void:
 		_pips.append(pip)
 	_panel = PanelContainer.new()
 	_panel.name = "Board"
-	_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	_panel.offset_left = -PANEL_W - 24.0
-	_panel.offset_right = -24.0
-	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	_rows = VBoxContainer.new()
@@ -77,22 +73,22 @@ func _process(delta: float) -> void:
 	refresh()
 
 
-## Read the synced state and redraw (tests call it).
-func refresh() -> void:
+## Read the synced state and redraw (tests call it; `open` forces the full board).
+func refresh(open := false) -> void:
 	var heist := get_tree().get_first_node_in_group("heist") if is_inside_tree() else null
 	var st := state_of(heist)
 	var on := not st.is_empty()
 	_pip_row.visible = on
-	_panel.visible = on and InputMap.has_action("prep_board") and Input.is_action_pressed("prep_board")
+	_panel.visible = on and (open or (InputMap.has_action("prep_board") and Input.is_action_pressed("prep_board")))
 	if not on:
 		return
-	_place()
 	var states := pip_states(st)
 	for i in 6:
 		_pips[i].color = {"grey": GREY, "gold": GOLD, "passed": GREEN}[states[i]]
 		(_pips[i].get_child(0) as Label).text = "✓" if states[i] == "passed" else str(i + 1)
 	if _panel.visible:
 		_fill(rows(st))
+	_place()
 
 
 ## Is it showing (the pips)? For tests.
@@ -116,8 +112,13 @@ func _place() -> void:
 		var chips: Control = hud.stat_chips()
 		top = chips.offset_bottom + 6.0
 	var w := 6.0 * PIP + 5.0 * PIP_GAP
-	_pip_row.position = Vector2(size.x - 16.0 - w, top)
+	var screen := size if size.x > 0.0 else get_viewport_rect().size
+	_pip_row.position = Vector2(screen.x - 16.0 - w, top)
 	_pip_row.size = Vector2(w, PIP)
+	# The full board: centre right, PANEL_W wide.
+	_panel.size = Vector2(PANEL_W, 0.0)
+	_panel.reset_size()
+	_panel.position = Vector2(screen.x - PANEL_W - 24.0, maxf(top + PIP + 12.0, (screen.y - _panel.size.y) / 2.0))
 
 
 func _fill(list: Array[Dictionary]) -> void:
