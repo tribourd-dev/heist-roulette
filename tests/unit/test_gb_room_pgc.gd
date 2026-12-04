@@ -71,6 +71,11 @@ func test_soft_landing() -> void:
 func test_skip_near_van() -> void:
 	assert_lt(GBPgcSkip.SKIP.distance_to(GBWaysIn.VAN), 4.5)
 	var c := GBPgcSkip.skip_box(lvl).get_center()
+	# The spec's "half secured" (a short carry to the van) against the issue's
+	# 4.5 m from the van's spot: the carry is what's left between them.
+	var zone: AABB = HeistScript.VAN_ZONE
+	gut.p("skip centre to the green zone: %.2f m" % Vector2(c.x, c.z).distance_to(Vector2(clampf(c.x, zone.position.x, zone.end.x), clampf(c.z, zone.position.z, zone.end.z))))
+	assert_false(zone.intersects(GBPgcSkip.skip_box(lvl)), "the skip isn't in the green zone")
 	assert_lt(Vector2(c.x, c.z).distance_to(Vector2(lvl._m(GBWaysIn.VAN).x, lvl._m(GBWaysIn.VAN).z)), 4.5)
 
 
@@ -85,10 +90,44 @@ func test_missed_item_reachable() -> void:
 
 
 func test_a_bag_put_down_in_the_court_stays_there() -> void:
-	assert_false(GBPgcSkip.catches(Vector3(-16, 0.3, -21), -0.5), "walking pace: not the chute's")
-	assert_true(GBPgcSkip.catches(Vector3(-16, 1.5, -21), -8.0), "falling from a balcony: caught")
-	assert_false(GBPgcSkip.catches(Vector3(-16, 3.0, -21), -8.0), "still above the catch")
-	assert_false(GBPgcSkip.catches(Vector3(-10, 1.0, -21), -8.0), "outside the court")
+	assert_false(GBPgcSkip.catches(Vector3(-16, 0.3, -21), -0.5, 5.3), "walking pace: not the chute's")
+	assert_true(GBPgcSkip.catches(Vector3(-16, 1.5, -21), -8.0, 5.3), "falling from a balcony: caught")
+	assert_false(GBPgcSkip.catches(Vector3(-16, 3.0, -21), -8.0, 5.3), "still above the catch")
+	assert_false(GBPgcSkip.catches(Vector3(-10, 1.0, -21), -8.0, 5.3), "outside the court")
+	assert_false(GBPgcSkip.catches(Vector3(-16, 1.0, -21), -8.0, 1.6), "thrown in from the ground floor: not caught")
+
+
+func test_a_throw_from_the_ground_floor_isnt_a_shortcut() -> void:
+	# Through the loans hall's door into the court, and from the court floor itself.
+	for from in [Vector3(-19.4, 1.6, -21.0), Vector3(-17.5, 1.6, -21.0)]:
+		var bag := _bag()
+		await _throw(bag, from, Vector3(HeistScript.THROW_SPEED, HeistScript.THROW_LIFT, 0.0))
+		assert_false(GBPgcSkip.skip_box(lvl).grow(0.01).has_point(bag.global_position), "%s: it stays in the court" % from)
+		bag.reset()
+
+
+func test_bags_in_the_skip_dont_share_a_slot_and_can_be_picked_up() -> void:
+	var bags: Array = []
+	for b in heist.get_bags():
+		if b.carried_by == 0 and b.physical() and bags.size() < 8:
+			bags.append(b)
+	for b in bags:
+		await _throw(b, DROP_1, Vector3(1.0, 0.0, 0.0))
+	for i in bags.size():
+		assert_true((GBPgcSkip.skip_box(lvl).grow(0.01).expand(GBPgcSkip.skip_box(lvl).get_center() + Vector3(0, 2.0, 0))).has_point(bags[i].global_position), "%d in the skip" % i)
+		assert_true(bags[i].is_pickable(), "%d can be picked up" % i)
+		for j in range(i + 1, bags.size()):
+			assert_gt(bags[i].global_position.distance_to(bags[j].global_position), 0.3, "%d and %d apart" % [i, j])
+	for b in bags:
+		b.reset()
+
+
+func test_not_before_the_heist() -> void:
+	heist.reset_state()  # staging
+	var bag := _bag()
+	await _throw(bag, DROP_1, Vector3(1.0, 0.0, 0.0))
+	assert_false(GBPgcSkip.skip_box(lvl).grow(0.01).has_point(bag.global_position), "the chute works during the heist")
+	bag.reset()
 
 
 func test_mirrored_placement() -> void:
