@@ -7,8 +7,12 @@ extends ChainedGate
 ## for them. Masked, it's a chained grille like any other (bolt cutters quietly,
 ## or forced, loud). The appointment was free before stage 6, and the planner
 ## picked this way in on 17 layouts of 20.
+##
+## An approved loan application from the loans hall (key `appointment_slip`,
+## vault routes #476) gets you seen at once: SLIP_TIME instead.
 
 const APPOINTMENT_TIME := 12.0
+const SLIP_TIME := 3.0
 const APPOINTMENT_TEXT := "Ask the clerk for your box (she signs you in and opens the grille)"
 
 
@@ -57,8 +61,15 @@ func clerk_at_work() -> bool:
 
 func _offer(peer: int) -> Dictionary:
 	if heist.has_method("is_unmasked") and heist.is_unmasked(peer):
-		return {"prompt": APPOINTMENT_TEXT, "time": APPOINTMENT_TIME}
+		return {"prompt": APPOINTMENT_TEXT, "time": appointment_time()}
 	return super._offer(peer)
+
+
+## How long the appointment takes: quicker with the crew's approved loan slip.
+func appointment_time() -> float:
+	var lvl: Node = heist.level if heist != null else null
+	var ring = lvl.get("keyring") if lvl != null else null
+	return SLIP_TIME if ring is GBKeyring and ring.has_key("appointment_slip") else APPOINTMENT_TIME
 
 
 func _use(peer: int) -> void:

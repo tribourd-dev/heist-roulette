@@ -673,6 +673,9 @@ msgstr ""
 msgid "A camera got %s's face on tape."
 msgstr ""
 
+msgid "A ceremonial ribbon. Very ceremonial."
+msgstr ""
+
 msgid "A civilian alerted security!"
 msgstr "¡Un civil ha alertado a seguridad!"
 
@@ -894,6 +897,9 @@ msgstr ""
 msgid "Alright, alright. Happy now?"
 msgstr ""
 
+msgid "An empty hook marked OVERRIDE"
+msgstr ""
+
 msgid "An inspection? Nobody told me! Is my hair okay?"
 msgstr ""
 
@@ -904,6 +910,9 @@ msgid "An untied guard raised the alarm!"
 msgstr ""
 
 msgid "Any lower and I'd be in the basement."
+msgstr ""
+
+msgid "Approved! Show the slip at the deposit grille"
 msgstr ""
 
 msgid "Archives"
@@ -1120,6 +1129,9 @@ msgstr ""
 msgid "Book a box viewing at the appointment desk"
 msgstr ""
 
+msgid "Borrow Mr Fennimore's bowler hat (don't wake him)"
+msgstr ""
+
 msgid "Borrow the builders' drill upstairs"
 msgstr ""
 
@@ -1241,6 +1253,9 @@ msgstr ""
 
 msgid "CAUGHT — hold E to free"
 msgstr "ATRAPADO — mantén E para liberar"
+
+msgid "CEREMONIAL"
+msgstr ""
 
 msgid "CHAMPAGNE"
 msgstr ""
@@ -1685,9 +1700,6 @@ msgstr ""
 msgid "Customer4"
 msgstr ""
 
-msgid "Customer5"
-msgstr ""
-
 msgid "Customer6"
 msgstr ""
 
@@ -2026,6 +2038,9 @@ msgid "Effects"
 msgstr "Efectos"
 
 msgid "Eject the tape — press {interact} when the needle is in the gold"
+msgstr ""
+
+msgid "Empty but for the ribbon"
 msgstr ""
 
 msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
@@ -2528,6 +2543,9 @@ msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while 
 msgstr ""
 
 msgid "Grab the other side"
+msgstr ""
+
+msgid "Grab the registered parcel"
 msgstr ""
 
 msgid "Grab the registered parcel in the mail room"
@@ -3227,6 +3245,10 @@ msgstr ""
 msgid "Inside. I've aged inside."
 msgstr ""
 
+#, c-format
+msgid "Inspection at %s"
+msgstr ""
+
 msgid "Interface size"
 msgstr "Tamaño de la interfaz"
 
@@ -3395,6 +3417,9 @@ msgstr ""
 msgid "Just take what you want!"
 msgstr "¡Llevaos lo que queráis!"
 
+msgid "KEYS"
+msgstr ""
+
 msgid "Keep a pay phone working: you'll need it. Repair a cut line when nobody's looking."
 msgstr ""
 
@@ -3449,8 +3474,14 @@ msgstr ""
 msgid "LOADING DOORS — padlocked, no key on site. The lock is the weak point"
 msgstr ""
 
+msgid "LOANS"
+msgstr ""
+
 msgid "LOCKER"
 msgstr "TAQUILLA"
+
+msgid "LOOKOUT"
+msgstr ""
 
 msgid "LOST PROPERTY"
 msgstr ""
@@ -3617,6 +3648,14 @@ msgid "Look up the vault's maker in the card catalogue"
 msgstr ""
 
 msgid "Lookout"
+msgstr ""
+
+#, c-format
+msgid "Lookout: police in %d s!"
+msgstr ""
+
+#, c-format
+msgid "Lookout: the armoured car is coming, the bay door opens in %d s"
 msgstr ""
 
 msgid "Loot"
@@ -3868,7 +3907,13 @@ msgstr ""
 msgid "Move the tracker here (only you see this)"
 msgstr ""
 
+msgid "Mr Fennimore is awake. Keep your hands to yourself."
+msgstr ""
+
 msgid "Mr Fennimore's bowler hat"
+msgstr ""
+
+msgid "MrFennimore"
 msgstr ""
 
 msgid "Mule ears"
@@ -4290,6 +4335,9 @@ msgid "Open mic"
 msgstr "Micro abierto"
 
 msgid "Open the boardroom's box for the cabinet key"
+msgstr ""
+
+msgid "Open the ceremonial box"
 msgstr ""
 
 msgid "Open the flood valve"
@@ -4755,6 +4803,10 @@ msgstr ""
 msgid "RANK UP → %d!"
 msgstr "¡SUBES DE RANGO → %d!"
 
+#, c-format
+msgid "REGISTERED POST %s"
+msgstr ""
+
 msgid "RENOVATION: half the deposit hall — plasterboard through to the counting room"
 msgstr ""
 
@@ -4814,6 +4866,9 @@ msgstr "Leer el tablón de despacho"
 
 msgid "Read the dispatch board."
 msgstr "Lee el tablón de despacho."
+
+msgid "Read the president's diary"
+msgstr ""
 
 msgid "Read the president's diary upstairs"
 msgstr ""
@@ -4947,6 +5002,9 @@ msgid "SCORE LINE: the job, or a share of the loot, sized up when you get there.
 msgstr ""
 
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
+msgstr ""
+
+msgid "SEAL"
 msgstr ""
 
 msgid "SECURITY"
@@ -5383,6 +5441,15 @@ msgstr ""
 msgid "Staff lockers"
 msgstr ""
 
+msgid "Stamp an inspection order with the company seal"
+msgstr ""
+
+msgid "Stamp what? You need the president's diary note"
+msgstr ""
+
+msgid "Stamped: the inspection order is on your keyring"
+msgstr ""
+
 msgid "Stand at the phone and hold {interact} until the call goes through."
 msgstr ""
 
@@ -5701,6 +5768,9 @@ msgstr ""
 msgid "Take the long way round the sculpture hall's lasers: a slow crew gives the sting time."
 msgstr ""
 
+msgid "Take the override key from the key cabinet"
+msgstr ""
+
 msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
 msgstr ""
 
@@ -5728,6 +5798,9 @@ msgstr ""
 
 msgid "Talk"
 msgstr "Hablar"
+
+msgid "Talk the loan officer into approving a loan (keep your mask off)"
+msgstr ""
 
 msgid "Talk to the teller."
 msgstr ""
@@ -6274,6 +6347,10 @@ msgstr "El trabajo: %s"
 #, c-format
 msgid "The job: %s %s"
 msgstr "El trabajo: %s %s"
+
+#, c-format
+msgid "The key resets in %d s"
+msgstr ""
 
 msgid "The key's on my lanyard. Nobody else has one."
 msgstr ""
@@ -6924,6 +7001,10 @@ msgstr ""
 msgid "Turn the key"
 msgstr ""
 
+#, c-format
+msgid "Turn the override key: both doors open for %d s"
+msgstr ""
+
 msgid "Turn the tube dial"
 msgstr ""
 
@@ -7103,6 +7184,10 @@ msgid "Van paint"
 msgstr "Pintura de furgoneta"
 
 msgid "Vase"
+msgstr ""
+
+#, c-format
+msgid "Vault inspection at %s: it's in your notebook"
 msgstr ""
 
 msgid "Vault lobby"
