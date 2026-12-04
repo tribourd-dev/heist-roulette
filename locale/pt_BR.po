@@ -4156,6 +4156,9 @@ msgstr ""
 msgid "Not with that attitude."
 msgstr ""
 
+msgid "Not with the cart: let go of it first"
+msgstr ""
+
 msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
 msgstr ""
 
@@ -5298,6 +5301,9 @@ msgid "Skull"
 msgstr "Caveira"
 
 msgid "Skylight"
+msgstr ""
+
+msgid "Slide down the rope to the hall"
 msgstr ""
 
 msgid "Slip a tracker in (only you see this)"
@@ -6860,6 +6866,9 @@ msgid "Tiara"
 msgstr ""
 
 msgid "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold."
+msgstr ""
+
+msgid "Tie the rope off on the rail"
 msgstr ""
 
 msgid "Tie them up"

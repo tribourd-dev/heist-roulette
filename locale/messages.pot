@@ -5528,6 +5528,10 @@ msgstr ""
 msgid "Not with that attitude."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/gal_rope.gd
+msgid "Not with the cart: let go of it first"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
 msgstr ""
@@ -7053,6 +7057,10 @@ msgstr ""
 #: scripts/levels/chemical_level.gd
 #: scripts/levels/mansion_level.gd
 msgid "Skylight"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/gal_rope.gd
+msgid "Slide down the rope to the hall"
 msgstr ""
 
 #: scripts/gameplay/informant.gd
@@ -9133,6 +9141,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/gal_rope.gd
+msgid "Tie the rope off on the rail"
 msgstr ""
 
 #: scripts/gameplay/hostages.gd
