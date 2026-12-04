@@ -137,3 +137,28 @@ func test_an_alarm_doesnt_take_the_lessons_mission_away() -> void:
 	tut._on_event("alarm_raised", {"by": _id()})
 	await wait_process_frames(3)
 	assert_eq(heist.get_informant().missions(), ["face_time"] as Array[String], "...and the lesson gives it back")
+
+
+func test_the_reveal_says_so_when_the_informant_didnt_win() -> void:
+	_goto("sab_phone")
+	tut._part2_winner = "none"
+	tut._on_event("ended", {"state": 3, "winner": "none"})
+	assert_eq(tut.current().id, "reveal_2")
+	assert_string_starts_with(I18n.show(tut.prompt_text), "No win this time")
+
+
+func test_the_reveal_cheers_the_informants_win() -> void:
+	_goto("sab_ride")
+	tut._part2_winner = "saboteur"
+	_goto("reveal_2")
+	assert_string_starts_with(I18n.show(tut.prompt_text), "The informant wins")
+
+
+func test_coop_ride_has_loot_in_the_van() -> void:
+	Network.bot_ids.clear()  # co-op: no bots to carry a bag out
+	if heist.level == null or heist.level.bags.is_empty():
+		pass_test("no level loaded in this unit setup")
+		return
+	heist.cash = 0
+	_goto("sab_ride")
+	assert_gt(heist.cash, 0, "the van won't leave empty: a bag is already aboard")

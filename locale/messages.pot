@@ -2809,7 +2809,7 @@ msgid "Everything's alarmed. Even me."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Evidence in hand: now call it in. But someone cut the pay phone's line! Find the phone and splice it."
+msgid "Evidence in hand: now call it in. But someone cut the pay phone's line! Find the phone and repair it."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -5319,6 +5319,10 @@ msgstr ""
 msgid "No way, are you famous? I'm filming this!"
 msgstr ""
 
+#: scripts/gameplay/tutorial.gd
+msgid "No win this time: the sting needs the call made, the florist van parked and you on the van. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "No."
 msgstr ""
@@ -6530,10 +6534,6 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone, and who goes near a pay phone."
-msgstr ""
-
-#: scripts/gameplay/tutorial.gd
-msgid "Rook, Ace and Mouse are waiting on the street by the van. Stand among them."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -8111,6 +8111,10 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 msgid "The crew cleaned the place out."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "The crew is on the street by the van. Stand among them."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd

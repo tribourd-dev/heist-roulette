@@ -76,8 +76,8 @@ const PART2: Array[Dictionary] = [
 	{"id": "sab_start", "prompt": "Part 2: this time YOU are the saboteur, the INFORMANT. You win only by getting evidence, calling it in and riding the van into the sting. Start the heist at the van.",
 		"hint": "Hold {interact} on the van's open back.", "done": "started"},
 	{"id": "sab_mission", "prompt": "Your evidence missions are in the corner ({toggle_secret}). Today there's one: FACE TIME. Stand close to the crew for a few seconds.",
-		"hint": "Rook, Ace and Mouse are waiting on the street by the van. Stand among them.", "done": "check:missions_done"},
-	{"id": "sab_phone", "prompt": "Evidence in hand: now call it in. But someone cut the pay phone's line! Find the phone and splice it.",
+		"hint": "The crew is on the street by the van. Stand among them.", "done": "check:missions_done"},
+	{"id": "sab_phone", "prompt": "Evidence in hand: now call it in. But someone cut the pay phone's line! Find the phone and repair it.",
 		"hint": "The pay phone hangs on a wall inside the warehouse: its sign says LINE CUT. Hold {interact} on it.", "done": "event:phone_repaired"},
 	{"id": "sab_call", "prompt": "Make the call: hold {interact} on the phone. It reads just like anyone else's call, so nobody sees who you rang. The receiver stays warm for a while, though.",
 		"hint": "Stand at the phone and hold {interact} until the call goes through.", "done": "event:phone_call"},
@@ -170,8 +170,14 @@ func _ready() -> void:
 	if multiplayer.is_server() and heist != null:
 		heist.heist_event.connect(_on_event)
 		heist.heist_started.connect(func() -> void: _on_event("started", {}))
-		heist.heist_ended.connect(func(outcome: Dictionary) -> void: _on_event("ended", outcome))
+		heist.heist_ended.connect(func(outcome: Dictionary) -> void:
+			_part2_winner = str(outcome.get("winner", ""))
+			_on_event("ended", outcome))
 		_setup_part(Network.tutorial_part if Network.tutorial_part in [3, 4] else 1)
+
+
+## Host: who won part 2's heist ("saboteur" is the lesson's ending), for reveal_2's text.
+var _part2_winner := "saboteur"
 
 
 ## The steps of the current part.
@@ -211,6 +217,7 @@ func is_solo() -> bool:
 func _setup_part(p: int) -> void:
 	part = p
 	finished = false
+	_part2_winner = "saboteur"  # part 1's ending isn't part 2's
 	offer_advanced = false
 	# The score line (saboteur win plan) is taught in parts 1-2: the practice
 	# warehouse shows it like a real target. Part 3 is about masks and tapes.
@@ -355,6 +362,8 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	if kind == "started" and part == 3:
 		_unmask_everyone()  # Advanced training: casing (#232)
 		heist.office_door_open = true  # the lesson is masks and tapes, not lockpicks
+	if kind == "started" and part == 2 and step > _index_of("sab_start"):
+		_reenter.call_deferred()  # skipped ahead in staging: the missions, the cut, the call need a heist (#518 review)
 	if kind == "started" and part == 1:
 		_unmask_everyone()  # a real heist starts with casing, so the first lesson does too
 		var rec = heist.get_tape_recorder()
@@ -447,6 +456,9 @@ func _interject(text: String, seconds: float) -> void:
 func step_prompt() -> String:
 	var s := current()
 	var text: String = s.get("prompt", "")
+	if s.get("id", "") == "reveal_2" and _part2_winner != "saboteur":
+		# The van left before the sting landed, or without the informant (#518 review).
+		return I18n.pack("No win this time: the sting needs the call made, the florist van parked and you on the van. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!")
 	if s.get("args", "") == "score_line":
 		return I18n.pack(text, [heist.money(heist.score_line())])
 	return text
@@ -808,6 +820,8 @@ func _on_enter(id: String) -> void:
 			var st: Sting = heist.get_sting()
 			if st != null:
 				st.skip_to(Sting.STING_SETUP)
+			if Network.bot_ids.is_empty() and heist.cash <= 0:
+				_secure_a_bag()  # co-op: the van won't leave empty, and the lesson isn't the vault (#518 review)
 	if Network.bot_ids.is_empty():
 		return
 	match id:
@@ -891,6 +905,14 @@ func _one_mission() -> void:
 		inf.set_missions(["face_time"])
 
 
+## Part 2: the heist started after the steps were skipped ahead: set the current
+## step up again once Roles and the Informant have dealt.
+func _reenter() -> void:
+	await get_tree().process_frame
+	if part == 2 and not finished:
+		_enter(step)
+
+
 ## Part 2: a skipped mission counts as done, as the next prompt says.
 func _evidence_in_hand() -> void:
 	var inf: Informant = heist.get_informant()
@@ -911,6 +933,14 @@ func _cut_the_phone() -> void:
 static func informant_of(tut: Node) -> int:
 	var roles := tut.get_tree().get_first_node_in_group("roles")
 	return roles.saboteur_id() if roles != null else tut.multiplayer.get_unique_id()
+
+
+## Part 2 in co-op: a bag already in the van, as if the crew brought it out.
+func _secure_a_bag() -> void:
+	for b in heist.level.bags:
+		if b.is_pickable() and not b.get("secured"):
+			heist._secure(b)
+			return
 
 
 ## Part 2: the crew got a bag into the van and waits in the green zone (the van
