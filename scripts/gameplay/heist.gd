@@ -422,7 +422,7 @@ func spot_factor(p: Node3D) -> float:
 ## How far guards see now (guard.gd): x1.2 for a minute after one found Heisting
 ## for Dummies (ManualWatch, #470).
 func guard_view_boost() -> float:
-	var w := get_node_or_null("ManualWatch")
+	var w := ManualWatch.of(self)
 	return w.boost() if w != null else 1.0
 
 

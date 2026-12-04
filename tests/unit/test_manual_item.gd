@@ -31,7 +31,7 @@ func before_all() -> void:
 	for n in heist.get_guards() + heist.get_civilians() + heist._cameras:
 		n.process_mode = Node.PROCESS_MODE_DISABLED  # the tests step what they need
 	m = ManualItem.of(heist)
-	watch = heist.get_node("ManualWatch")
+	watch = ManualWatch.of(heist)
 	watch.process_mode = Node.PROCESS_MODE_DISABLED
 	heist.heist_event.connect(func(kind: String, data: Dictionary) -> void: events.append([kind, data]))
 
@@ -163,6 +163,9 @@ func test_not_on_branch_office() -> void:
 	heist._swap_level("grand_bank")
 	lvl = heist.level
 	m = ManualItem.of(heist)
+	watch = ManualWatch.of(heist)
+	watch.process_mode = Node.PROCESS_MODE_DISABLED
+	assert_eq(m.get_parent(), heist.level, "the book is the level's (its sync waits for a client's build)")
 	assert_not_null(m)
 	for n in heist.get_guards() + heist.get_civilians() + heist._cameras:
 		n.process_mode = Node.PROCESS_MODE_DISABLED

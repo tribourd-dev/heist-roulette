@@ -10,7 +10,7 @@ extends Node
 ## never one in the van.
 ##
 ## Host-authoritative; `toes_left` and `banner_left` are synced for the HUD.
-## A child of heist.gd, made with the manual (ManualItem.place).
+## A child of the level, made with the manual (ManualItem.place).
 
 const NetUtil := preload("res://scripts/net_util.gd")
 const STEP_HZ := 4.0
@@ -35,13 +35,19 @@ var _pick := 0.0
 var _acc := 0.0
 
 
+## The level's watch (made with its manual), or null.
+static func of(h: Node) -> ManualWatch:
+	var lvl = h.get("level") if h != null else null
+	return lvl.get_node_or_null("ManualWatch") as ManualWatch if lvl != null and is_instance_valid(lvl) else null
+
+
 static func ensure(h: Node) -> ManualWatch:
-	var w := h.get_node_or_null("ManualWatch") as ManualWatch
+	var w := of(h)
 	if w == null:
 		w = ManualWatch.new()
 		w.name = "ManualWatch"
 		w.heist = h
-		h.add_child(w)
+		h.level.add_child(w)  # in the level: its sync waits until a client has built it
 	return w
 
 

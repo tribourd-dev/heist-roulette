@@ -133,11 +133,11 @@ static func want_read(h: Node, peer: int, on: bool) -> void:
 ## heist.gd's one line on every level load: the rack's manual on a level with
 ## routes, none elsewhere. Every peer builds the same node.
 static func place(h: Node) -> void:
-	ManualWatch.ensure(h)  # guards and the manual (#470)
 	var old := of(h)
 	if old != null:
 		h._items.erase(old)
-		old.get_parent().remove_child(old)
+		if old.get_parent() != null:
+			old.get_parent().remove_child(old)
 		old.queue_free()
 	if h.has_meta(META):
 		h.remove_meta(META)
@@ -148,9 +148,20 @@ static func place(h: Node) -> void:
 	m.name = "Manual"
 	m.heist = h
 	m.position = h.rack_slot(h.VAN_TOOLS.size())
-	h.add_child(m)
+	lvl.add_child(m)  # in the level: its sync waits until a client has built it (heist._level_syncs)
 	h._items.append(m)
+	ManualWatch.ensure(h)  # guards and the manual (#470)
+	for n: Node in [m, ManualWatch.of(h)]:
+		_hide_syncs(n)
 	h.set_meta(META, m)
+
+
+## Made after heist.gd hid the level's synchronizers: hide these too, until each
+## client says it has built the level (heist._level_built shows them per peer).
+static func _hide_syncs(n: Node) -> void:
+	for c in n.get_children():
+		if c is MultiplayerSynchronizer:
+			(c as MultiplayerSynchronizer).public_visibility = false
 
 
 # --- Host -----------------------------------------------------------------------------------
