@@ -1283,6 +1283,10 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/str_cutters.gd
+msgid "BORROWED - DEREK"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "BRANCH MANAGER"
 msgstr ""
@@ -4590,6 +4594,10 @@ msgstr ""
 msgid "LOCKER"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/sec_lost_property.gd
+msgid "LOST PROPERTY"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Ladder"
 msgstr ""
@@ -6692,6 +6700,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "STORES"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/str_cutters.gd
+msgid "STORES - SIGN TOOLS OUT"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
