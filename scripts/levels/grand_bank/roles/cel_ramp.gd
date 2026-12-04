@@ -122,6 +122,22 @@ static func _dress(lvl: Level) -> void:
 		mi.set_meta("storey", -1)
 
 
+## --dev-vault-route-run (GBVaultRoutes' CEL steps): into the cellar; for the
+## ramp, prise the hatch open at its mouth and come out at the tunnel's foot.
+static func drive(run, step: Dictionary) -> void:
+	var lvl: Level = run._lvl()
+	run.teleport(lvl._m(MOUTH + Vector3(1.2, 0, 0)))
+	await run._frames(3)
+	if str(step.get("id", "")) != "qp_ramp":
+		return
+	var hatch = lvl.obstacles.get("barrel_hatch")
+	if hatch != null and not hatch.open:
+		hatch.request_interact("barrel_hatch")
+		await run._frames(3)
+	run.teleport(lvl._m(FOOT + Vector3(2.0, 0, 0)))
+	await run._frames(3)
+
+
 ## The hatch over the ramp's mouth: a VentGrate with its own words.
 class BarrelHatch extends VentGrate:
 	func _offer(_peer: int) -> Dictionary:
