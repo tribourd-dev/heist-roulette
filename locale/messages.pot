@@ -3436,6 +3436,10 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/lok_lockers.gd
+msgid "Gym socks"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "H"
 msgstr ""
@@ -4698,6 +4702,16 @@ msgstr ""
 msgid "Locker"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/lok_lockers.gd
+#, c-format
+msgid "Locker %d: empty now"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/lok_lockers.gd
+#, c-format
+msgid "Locker %d: the rota said this one"
+msgstr ""
+
 #: scripts/gameplay/tools.gd
 msgid "Lockpicks"
 msgstr ""
@@ -5402,6 +5416,10 @@ msgstr ""
 msgid "ON THE FLOOR"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/atm_card.gd
+msgid "OUT OF ORDER"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "OW! Who threw a—"
 msgstr ""
@@ -5604,6 +5622,11 @@ msgstr ""
 
 #: scripts/gameplay/objectives.gd
 msgid "Open a truck with nothing in it."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/lok_lockers.gd
+#, c-format
+msgid "Open locker %d"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -6199,6 +6222,10 @@ msgstr ""
 msgid "ROOF — comms gear and two padlocked hatches"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/brk_rota.gd
+msgid "ROTA"
+msgstr ""
+
 #: scripts/levels/grand_bank/sell_bell.gd
 msgid "RUBBER CHICKEN CO ▲42"
 msgstr ""
@@ -6260,6 +6287,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Read the rota in the staff break room"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/brk_rota.gd
+msgid "Read the staff rota"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
@@ -8471,6 +8502,10 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "The sign now says: %s"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/brk_rota.gd
+msgid "The spare badge's locker number is in your notebook"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
