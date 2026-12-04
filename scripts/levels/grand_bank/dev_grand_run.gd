@@ -106,8 +106,7 @@ func _say(id: int, text: String) -> void:
 func _run() -> void:
 	for i in 10:
 		await get_tree().physics_frame
-	_lvl = _heist.level as GrandBankLevel
-	if _lvl == null:
+	if _heist.level_id != "grand_bank":
 		print("[grand-run] done: not the Grand Bank (use --level=grand_bank)")
 		return
 	ids = [1]
@@ -121,10 +120,11 @@ func _run() -> void:
 		ids.append(id)
 	for i in 10:
 		await get_tree().physics_frame
+	_heist.casing_enabled = true  # bare faces as customers, masks on at the first gate (a real run's rules)
+	_heist.start_heist()  # builds the target first: on the ride only the van is built (#555)
+	_lvl = _heist.level as GrandBankLevel
 	for n in _heist.get_civilians() + _heist._cameras:
 		n.process_mode = Node.PROCESS_MODE_DISABLED  # the guards walk their rounds (#429); staff and cameras stay parked
-	_heist.casing_enabled = true  # bare faces as customers, masks on at the first gate (a real run's rules)
-	_heist.start_heist()
 	while not _heist.is_active():
 		await get_tree().physics_frame
 	for id in ids:

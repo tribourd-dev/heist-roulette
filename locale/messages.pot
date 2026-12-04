@@ -3369,6 +3369,7 @@ msgid "Grab the mannequin (keep holding {interact}). Mouse will tie it up while 
 msgstr ""
 
 #: scripts/gameplay/gold_cart.gd
+#: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Grab the other side"
 msgstr ""
 
@@ -4737,6 +4738,10 @@ msgstr ""
 msgid "Load coin sacks on the hoist's counterweight"
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Loaded, it's heavy: a second pair of hands or the pallet jack"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "Loading bay"
 msgstr ""
@@ -5892,6 +5897,10 @@ msgstr ""
 msgid "Pack mule"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/pls_jack.gd
+msgid "Pallet jack"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Pallet store"
 msgstr ""
@@ -6254,6 +6263,11 @@ msgstr ""
 msgid "Pulled over three blocks from the bank: the informant wins."
 msgstr ""
 
+#: scripts/gameplay/target_load.gd
+#, c-format
+msgid "Pulling up at %s"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Pulling up at the job…"
 msgstr ""
@@ -6571,6 +6585,10 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "SCORE LINE: the job, or a share of the loot, sized up when you get there."
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -6998,6 +7016,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Slippery little... I just had these trousers pressed!"
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -8202,6 +8224,10 @@ msgstr ""
 msgid "The driver hit the panic button!"
 msgstr ""
 
+#: scripts/gameplay/target_load.gd
+msgid "The driver is parking. Badly."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "The driver panicked and flooded the engine! The van can leave in %d s"
@@ -9267,6 +9293,10 @@ msgstr ""
 msgid "Two bags secured, by chopper or by van. More is better, but two is the plan."
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Two of you push it at full pace"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Two stories? That's two forms. Neither approved."
 msgstr ""
@@ -9702,6 +9732,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/bullion_cart.gd
 msgid "Wheel the bullion cart"
+msgstr ""
+
+#: scripts/levels/grand_bank/bullion_cart.gd
+msgid "Wheel the bullion cart with the pallet jack"
 msgstr ""
 
 #: scripts/gameplay/hand_truck.gd

@@ -76,6 +76,8 @@ func setup_index(level: Node, i: int) -> void:
 	if old:
 		old.free()
 	current = level.jobs()[i]
+	if level.get("full") == false:
+		return  # the ride's van-only level (#555): the brief's line only; the brake's build places it
 	match current.kind:
 		"item":
 			bag = _spawn_bag(level, current.pos)

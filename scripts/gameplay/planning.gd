@@ -60,10 +60,18 @@ func enabled() -> bool:
 	return heist != null and (heist.level_id != "training" or heist.get("training_extras") == true)  # Field training (#280)
 
 
+## Targets with no office door for an inside man. Every target has a pay phone
+## and a tape recorder. The ride's van-only level (#555) has none of them built
+## yet, so the board asks this; test_target_load.gd checks it against full builds.
+const NO_OFFICE_DOOR: Array[String] = ["grand_bank", "depot", "chemical"]
+
+
 ## Can `id` be hired here? (The depot has no office door for an inside man.)
 func available(id: String) -> bool:
 	if not enabled() or not HIRES.has(id) or heist.level == null:
 		return false
+	if heist.level.get("full") == false:
+		return id != "inside_man" or not str(heist.level_id) in NO_OFFICE_DOOR
 	match id:
 		"inside_man":
 			return heist.level.obstacles.has("office_door")
