@@ -2571,6 +2571,10 @@ msgstr ""
 msgid "Guard! Guard! Something's happening!"
 msgstr ""
 
+#, c-format
+msgid "Guard, %s: %s"
+msgstr ""
+
 msgid "GuardBay"
 msgstr ""
 
@@ -3179,6 +3183,9 @@ msgstr ""
 msgid "I've decided I'm a night person."
 msgstr ""
 
+msgid "I've got eyes on someone!"
+msgstr ""
+
 msgid "I've got my eye on you. And my mop."
 msgstr ""
 
@@ -3551,6 +3558,9 @@ msgid "Listening…"
 msgstr ""
 
 msgid "Load coin sacks on the hoist's counterweight"
+msgstr ""
+
+msgid "Load the coin sack onto the counterweight"
 msgstr ""
 
 msgid "Loading bay"
@@ -5337,6 +5347,9 @@ msgstr "Subtítulos de sonidos"
 msgid "Soup of the day is soup."
 msgstr ""
 
+msgid "Spare radio"
+msgstr ""
+
 msgid "Speak up, speak up. Are you lost?"
 msgstr ""
 
@@ -6212,6 +6225,13 @@ msgstr ""
 
 msgid "The high-roller's marker"
 msgstr "El pagaré del gran apostador"
+
+#, c-format
+msgid "The hoist's counterweight: %d of %d coin sacks"
+msgstr ""
+
+msgid "The hoist's counterweight: loaded, it runs twice as fast"
+msgstr ""
 
 msgid "The host ended the game."
 msgstr "El anfitrión ha terminado la partida."
@@ -7659,6 +7679,9 @@ msgstr ""
 msgid "chair"
 msgstr ""
 
+msgid "checking a noise"
+msgstr ""
+
 msgid "civilian"
 msgstr "civil"
 
@@ -7783,6 +7806,9 @@ msgstr ""
 #, c-format
 msgid "loot ($%s)"
 msgstr "botín ($%s)"
+
+msgid "lost them, searching the area"
+msgstr ""
 
 msgid "loud and goofy"
 msgstr ""
@@ -8081,6 +8107,9 @@ msgstr ""
 msgid "the server room, first floor"
 msgstr ""
 
+msgid "the street"
+msgstr ""
+
 msgid "the study"
 msgstr ""
 
@@ -8127,6 +8156,9 @@ msgid "vault clerk"
 msgstr ""
 
 msgid "vault door"
+msgstr ""
+
+msgid "warning someone off"
 msgstr ""
 
 msgid "when the vault inspection is"
