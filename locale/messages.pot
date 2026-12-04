@@ -1239,6 +1239,10 @@ msgstr ""
 msgid "BANANA PEEL HLDGS ▼9"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/cel_ramp.gd
+msgid "BARREL RAMP"
+msgstr ""
+
 #: scripts/levels/museum_level.gd
 msgid "BASEMENT — a chained loading bay and the strongroom"
 msgstr ""
@@ -6084,6 +6088,10 @@ msgstr ""
 #: scripts/ui/character_screen.gd
 #, c-format
 msgid "Preview only: %s"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/cel_ramp.gd
+msgid "Prise open the barrel hatch"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
