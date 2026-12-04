@@ -3453,6 +3453,11 @@ msgstr ""
 msgid "Guard! Guard! Something's happening!"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/arm_locker.gd
+#, c-format
+msgid "Guard, %s: %s"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "GuardBay"
 msgstr ""
@@ -4263,6 +4268,10 @@ msgstr ""
 msgid "I've decided I'm a night person."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/arm_locker.gd
+msgid "I've got eyes on someone!"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "I've got my eye on you. And my mop."
 msgstr ""
@@ -4778,6 +4787,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Load coin sacks on the hoist's counterweight"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/coi_counterweight.gd
+msgid "Load the coin sack onto the counterweight"
 msgstr ""
 
 #: scripts/levels/grand_bank/bullion_cart.gd
@@ -7223,6 +7236,10 @@ msgstr ""
 msgid "Soup of the day is soup."
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/arm_locker.gd
+msgid "Spare radio"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Speak up, speak up. Are you lost?"
 msgstr ""
@@ -8421,6 +8438,15 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "The high-roller's marker"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/coi_counterweight.gd
+#, c-format
+msgid "The hoist's counterweight: %d of %d coin sacks"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/coi_counterweight.gd
+msgid "The hoist's counterweight: loaded, it runs twice as fast"
 msgstr ""
 
 #: scripts/autoload/network.gd
@@ -10395,6 +10421,10 @@ msgstr ""
 msgid "chair"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/arm_locker.gd
+msgid "checking a noise"
+msgstr ""
+
 #: scripts/gameplay/civilian.gd
 msgid "civilian"
 msgstr ""
@@ -10559,6 +10589,10 @@ msgstr ""
 #: scripts/gameplay/loot_bag.gd
 #, c-format
 msgid "loot ($%s)"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/arm_locker.gd
+msgid "lost them, searching the area"
 msgstr ""
 
 #: scripts/gameplay/route_board.gd
@@ -10963,6 +10997,10 @@ msgstr ""
 msgid "the server room, first floor"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/arm_locker.gd
+msgid "the street"
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "the study"
 msgstr ""
@@ -11027,6 +11065,10 @@ msgstr ""
 #: scripts/levels/grand_bank/gb_layers.gd
 #: scripts/levels/grand_bank/gb_vault_door.gd
 msgid "vault door"
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/arm_locker.gd
+msgid "warning someone off"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd
