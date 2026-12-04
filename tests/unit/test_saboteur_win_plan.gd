@@ -1,7 +1,7 @@
 extends GutTest
-## The saboteur win plan: the score line (an empty-handed getaway is the
-## saboteur's win), the van's quorum, the saboteur's levers once the alarm rings
-## (stall the van, tip off the police), and the chance of no saboteur at all.
+## The saboteur win plan: the score line (an empty-handed getaway wins nobody
+## anything since the Informant, #516), the van's quorum, the saboteur's stall
+## once they've called their contact, and the chance of no saboteur at all.
 ## Uses the real bank with stand-in Roles and Restraints, like test_end_conditions.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -85,6 +85,11 @@ func _to_assault() -> void:
 	assert_eq(heist.state, S.ASSAULT)
 
 
+## The informant (whoever the saboteur is) has called their contact (#515).
+func _call() -> void:
+	heist.get_informant()._called = true
+
+
 func _ended() -> Dictionary:
 	return get_signal_parameters(heist, "heist_ended")[0]
 
@@ -125,11 +130,11 @@ func test_decide_winner_needs_the_haul() -> void:
 	var w := func(haul: bool, saboteur: int) -> String:
 		return HeistScript.decide_winner({"state": S.ESCAPED, "saboteur": saboteur, "escaped_ids": [HOST, A], "haul_ok": haul})
 	assert_eq(w.call(true, B), "crew")
-	assert_eq(w.call(false, B), "saboteur", "out, but short: the saboteur's win")
+	assert_eq(w.call(false, B), "none", "out, but short: nobody wins (#516)")
 	assert_eq(w.call(false, -1), "none", "no saboteur: nobody to beat")
 
 
-func test_waiting_at_the_van_and_leaving_with_nothing_is_a_saboteur_win() -> void:
+func test_waiting_at_the_van_and_leaving_with_nothing_wins_nobody() -> void:
 	roles.saboteur = B
 	_to_assault()
 	_p(HOST).global_position = IN_ZONE
@@ -139,7 +144,7 @@ func test_waiting_at_the_van_and_leaving_with_nothing_is_a_saboteur_win() -> voi
 	watch_signals(heist)
 	heist.request_interact("van")
 	assert_eq(heist.state, S.ESCAPED, "they did get out...")
-	assert_eq(_ended().winner, "saboteur", "...with nothing: the saboteur wins")
+	assert_eq(_ended().winner, "none", "...with nothing: nobody wins, no sting was set (#516)")
 	assert_false(_ended().haul_ok)
 	assert_string_contains(I18n.show(heist.result_text), "Got away short")
 
@@ -167,7 +172,7 @@ func test_leaving_with_the_score_line_in_cash_is_a_crew_win() -> void:
 	assert_eq(_ended().winner, "crew")
 
 
-func test_leaving_a_dollar_short_is_a_saboteur_win() -> void:
+func test_leaving_a_dollar_short_wins_nobody() -> void:
 	roles.saboteur = B
 	heist.cash = heist.score_line() - 500
 	_p(HOST).global_position = IN_ZONE
@@ -176,7 +181,7 @@ func test_leaving_a_dollar_short_is_a_saboteur_win() -> void:
 	watch_signals(heist)
 	heist.request_interact("van")
 	assert_eq(heist.state, S.ESCAPED)
-	assert_eq(_ended().winner, "saboteur")
+	assert_eq(_ended().winner, "none")
 
 
 func test_short_getaway_pays_your_cut_but_is_no_win() -> void:
@@ -224,14 +229,24 @@ func test_practice_warehouse_keeps_the_old_rules() -> void:
 
 # --- Lever: stall the van ------------------------------------------------------------------
 
-func test_hood_offers_nothing_before_the_alarm() -> void:
+func test_hood_offers_nothing_before_the_call() -> void:
 	roles.saboteur = HOST
-	assert_eq(heist.get_levers().get_interaction("van_hood", HOST), {})
+	heist.raise_alarm("test")
+	assert_eq(heist.get_levers().get_interaction("van_hood", HOST), {}, "the alarm alone opens nothing (#516)")
+	heist.get_levers().stall(HOST)
+	assert_false(heist.get_levers().stalled(), "nor does the host's check")
+
+
+func test_the_call_opens_the_stall_while_casing() -> void:
+	roles.saboteur = HOST
+	assert_false(heist.is_alarm())
+	_call()
+	assert_string_contains(heist.get_levers().get_interaction("van_hood", HOST).get("prompt", ""), "spark plug")
 
 
 func test_only_the_saboteur_can_stall_the_van() -> void:
 	roles.saboteur = HOST
-	heist.raise_alarm("test")
+	_call()
 	var levers: SaboteurLevers = heist.get_levers()
 	assert_string_contains(levers.get_interaction("van_hood", HOST).get("prompt", ""), "spark plug")
 	assert_eq(levers.get_interaction("van_hood", A), {}, "crew see nothing to do at the hood")
@@ -240,6 +255,7 @@ func test_only_the_saboteur_can_stall_the_van() -> void:
 func test_stall_blocks_the_van_then_wears_off() -> void:
 	roles.saboteur = HOST
 	_to_assault()
+	_call()
 	heist.get_job().done = true  # the score is made: only the stall stops them
 	var levers: SaboteurLevers = heist.get_levers()
 	_p(HOST).global_position = AT_HOOD
@@ -260,7 +276,7 @@ func test_stall_blocks_the_van_then_wears_off() -> void:
 
 func test_stall_works_once_and_crew_can_kick_it_back() -> void:
 	roles.saboteur = HOST
-	heist.raise_alarm("test")
+	_call()
 	var levers: SaboteurLevers = heist.get_levers()
 	levers.stall(HOST)
 	assert_eq(levers.get_interaction("van_hood", A).get("prompt", ""), "Kick the engine back to life")
@@ -273,90 +289,30 @@ func test_stall_works_once_and_crew_can_kick_it_back() -> void:
 
 func test_stall_from_too_far_does_nothing() -> void:
 	roles.saboteur = HOST
-	heist.raise_alarm("test")
+	_call()
 	_p(HOST).global_position = Vector3(0, 0.1, 30)
 	heist.get_levers().request_interact("van_hood")
 	assert_false(heist.get_levers().stalled())
 
 
-# --- Lever: call in a tip ---------------------------------------------------------------------
-
-func test_tip_target_is_the_crew_member_furthest_from_the_van() -> void:
-	var ps := [{"id": HOST, "pos": Vector3(0, 0, 5)}, {"id": A, "pos": Vector3(0, 0, -30)}, {"id": B, "pos": Vector3(0, 0, -50)}]
-	assert_eq(SaboteurLevers.tip_target(ps, Vector3(0, 0, 12), B), A, "never the tipper")
-	assert_eq(SaboteurLevers.tip_target([], Vector3.ZERO, B), 0)
-
-
-func test_tip_during_the_alarm_speeds_up_the_police() -> void:
-	roles.saboteur = HOST
-	heist.raise_alarm("test")
-	heist.time_left = 60.0
-	heist.get_levers().tip(HOST)
-	assert_eq(heist.time_left, 45.0)
-	assert_eq(SaboteurLevers.cut_police_time(12.0), 5.0, "never below the floor")
-	assert_eq(SaboteurLevers.cut_police_time(3.0), 3.0, "never adds time")
-
-
-func test_tip_during_the_assault_sends_the_police_after_someone() -> void:
-	roles.saboteur = HOST
-	_to_assault()
-	_p(A).global_position = Vector3(8, 0.1, -12)
-	_p(B).global_position = IN_ZONE
-	watch_signals(heist)
-	heist.get_levers().tip(HOST)
-	assert_eq(heist.get_levers().tipped_id, A, "the one deepest inside")
-	assert_eq(heist.get_police().recent_sighting(), _p(A).global_position, "officers head there")
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["tip_off", {"by": HOST, "on": A}])
-	assert_gt(heist.get_levers().banner_lines().size(), 0, "the crew hears about it")
-
-
-func test_tips_are_limited_and_saboteur_only() -> void:
-	roles.saboteur = HOST
-	heist.raise_alarm("test")
-	var levers: SaboteurLevers = heist.get_levers()
-	assert_false(levers.can_tip(A), "crew can't")
-	assert_true(levers.can_tip(HOST))
-	levers.tip(HOST)
-	assert_false(levers.can_tip(HOST), "cooldown")
-	levers._physics_process(SaboteurLevers.TIP_COOLDOWN + 0.1)
-	levers.tip(HOST)
-	assert_eq(levers.tips_used, SaboteurLevers.TIPS_MAX)
-	levers._physics_process(SaboteurLevers.TIP_COOLDOWN + 0.1)
-	assert_false(levers.can_tip(HOST), "out of tips")
-
-
-func test_no_tip_before_the_alarm() -> void:
-	roles.saboteur = HOST
-	assert_false(heist.get_levers().can_tip(HOST))
-
-
-func test_pay_phone_offers_the_tip_only_to_the_saboteur_and_a_cut_line_kills_it() -> void:
-	roles.saboteur = HOST
-	heist.raise_alarm("test")
-	var phone = heist.get_pay_phone()
-	assert_not_null(phone, "the bank has a pay phone")
-	assert_eq(phone.get_interaction(phone.interact_id, HOST).get("prompt", ""), "Call in a tip on the crew")
-	assert_ne(phone.get_interaction(phone.interact_id, A).get("prompt", ""), "Call in a tip on the crew")
-	heist.time_left = 60.0
-	phone._use(HOST)
-	assert_eq(heist.time_left, 45.0, "the call went through")
-	assert_false(phone.open, "the line stays connected")
-	phone.open = true  # someone cut the line
-	phone.how = "cut"
-	assert_eq(phone.get_interaction(phone.interact_id, HOST).get("prompt", ""), "Splice the line",
-		"a cut line: no more tips, only the repair anyone can do (#512)")
-
-
 func test_play_again_resets_the_levers() -> void:
 	roles.saboteur = HOST
-	heist.raise_alarm("test")
+	_call()
 	heist.get_levers().stall(HOST)
-	heist.get_levers().tip(HOST)
 	heist.reset_state()
 	var levers: SaboteurLevers = heist.get_levers()
 	assert_false(levers.stalled())
 	assert_false(levers.stall_used)
-	assert_eq(levers.tips_used, 0)
+
+
+func test_the_tip_lever_is_retired() -> void:
+	roles.saboteur = HOST
+	_call()
+	var phone = heist.get_pay_phone()
+	assert_false(heist.get_levers().has_method("tip"))
+	assert_false(heist.get_levers().has_method("can_tip"))
+	assert_eq(phone.get_interaction(phone.interact_id, HOST).get("prompt", ""), "Rip out the phone (loud)",
+		"the saboteur's phone is the crew's phone")
 
 
 # --- Doubt: maybe no saboteur -------------------------------------------------------------------
@@ -448,18 +404,6 @@ func test_van_need() -> void:
 	assert_eq(HeistScript.van_need(3, false), 3)
 	assert_eq(HeistScript.van_need(1, false), 1)
 	assert_eq(HeistScript.van_need(0, false), 1)
-
-
-func test_saboteur_on_cooldown_never_cuts_the_line_by_mistake() -> void:
-	roles.saboteur = HOST
-	heist.raise_alarm("test")
-	var phone = heist.get_pay_phone()
-	heist.get_levers().tip(HOST)
-	var offer: Dictionary = phone.get_interaction(phone.interact_id, HOST)
-	assert_true(offer.get("info_only", false), "the next tip isn't ready: nothing to hold")
-	phone._use(HOST)
-	assert_false(phone.open, "the line wasn't ripped out")
-	assert_eq(heist.get_levers().tips_used, 1)
 
 
 func test_score_line_is_zero_outside_real_heists() -> void:

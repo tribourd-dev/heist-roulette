@@ -81,8 +81,8 @@ func test_decide_winner() -> void:
 	assert_eq(w.call(S.FAILED, -1, []), "none")
 	assert_eq(w.call(S.ESCAPED, B, [HOST, B]), "crew", "a non-saboteur got away")
 	assert_eq(w.call(S.ESCAPED, B, [HOST]), "crew")
-	assert_eq(w.call(S.FAILED, B, []), "saboteur", "police / everyone down")
-	assert_eq(w.call(S.FAILED, B, [B]), "saboteur", "the van left with only the saboteur")
+	assert_eq(w.call(S.FAILED, B, []), "none", "police / everyone down: the bank wins (#516)")
+	assert_eq(w.call(S.ESCAPED, B, [B]), "none", "the van left with only the saboteur, no sting")
 
 
 # --- Free / visible / catchable ------------------------------------------------------
@@ -108,14 +108,14 @@ func test_tied_player_is_still_visible_but_not_catchable() -> void:
 
 # --- End conditions -------------------------------------------------------------------
 
-func test_saboteur_wins_when_every_non_saboteur_is_down() -> void:
+func test_the_bank_wins_when_every_non_saboteur_is_down() -> void:
 	roles.saboteur = B
 	watch_signals(heist)
 	restraints.tied = [HOST]
 	heist.cuff(A)
 	heist._physics_process(0.016)
 	assert_eq(heist.state, S.FAILED)
-	assert_eq(get_signal_parameters(heist, "heist_ended")[0].winner, "saboteur")
+	assert_eq(get_signal_parameters(heist, "heist_ended")[0].winner, "none", "the bank wins, not the saboteur (#516)")
 
 
 func test_crew_keeps_going_while_one_non_saboteur_is_free() -> void:
@@ -141,15 +141,15 @@ func test_saboteur_who_left_counts_as_no_saboteur() -> void:
 	assert_eq(get_signal_parameters(heist, "heist_ended")[0].winner, "none")
 
 
-func test_police_timeout_with_saboteur_is_saboteur_win() -> void:
+func test_police_timeout_with_saboteur_is_the_banks_win() -> void:
 	roles.saboteur = A
 	watch_signals(heist)
 	heist.raise_alarm("test")
 	heist.time_left = 0.0
 	heist._physics_process(0.016)  # the police storm in (#226)...
 	heist.assault_left = 0.0
-	heist._physics_process(0.016)  # ...and seal the building: the saboteur's win
-	assert_eq(get_signal_parameters(heist, "heist_ended")[0].winner, "saboteur")
+	heist._physics_process(0.016)  # ...and seal the building: the bank wins (#516)
+	assert_eq(get_signal_parameters(heist, "heist_ended")[0].winner, "none")
 
 
 # --- Van and panel ----------------------------------------------------------------------

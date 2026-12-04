@@ -25,7 +25,6 @@ const EVENTS := {
 	# crew can tell where. Placeholders until a stall/restart sound exists.
 	"van_stalled": {"sound": "drill_jam", "at": "by"},
 	"van_restarted": {"sound": "drill_restart", "at": "by"},
-	"tip_off": {"sound": "phone_dial", "at": "by"},
 	"officers_arrived": {"sound": "door_break", "at": "officer"},
 	# The ride (#400): the van brakes with a squeal and a jingle of tools, and its
 	# roller door goes up at the job (#444). Everyone's in the van: heard flat.

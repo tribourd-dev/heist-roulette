@@ -21,8 +21,7 @@ extends Obstacle
 ## still offers the cut). A call dials quietly (6 m) and leaves the receiver
 ## warm for WARM_TIME s (the label says so): a clue, not proof.
 ##
-## Once the alarm rings, the saboteur can call in a tip from a working phone
-## (SaboteurLevers): cutting the line early takes that lever away too.
+## The old tip lever (the saboteur calling the police on the crew) is retired (#516).
 
 const CUT_TIME := 1.0
 const RIP_TIME := 2.5
@@ -135,14 +134,6 @@ func _offer(peer: int) -> Dictionary:
 	var inf = _informant()
 	if inf != null and heist.carried_tool(peer) != "bolt_cutters" and inf.can_call(peer):
 		return {"prompt": "Make a call", "time": Informant.CALL_HOLD}  # the informant's call reads like call_home's
-	var levers = heist.get_levers() if heist.has_method("get_levers") else null
-	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
-		# After the alarm the saboteur's phone is for tips only: never a cut by
-		# mistake when the next tip isn't ready (the cooldown is synced).
-		if levers.can_tip(peer):
-			return {"prompt": tr("Call in a tip on the crew"), "time": levers.TIP_HOLD}
-		return {"prompt": tr("No tip right now (%d left; one every %d s)") % [levers.TIPS_MAX - levers.tips_used,
-			int(levers.TIP_COOLDOWN)], "time": 0.0, "info_only": true}
 	if heist.carried_tool(peer) != "bolt_cutters" and has_call_home(peer):
 		return {"prompt": "Make a call", "time": CALL_HOME_HOLD}  # the informant's call (task 4) reads the same
 	if heist.carried_tool(peer) == "bolt_cutters":
@@ -152,16 +143,12 @@ func _offer(peer: int) -> Dictionary:
 
 func _use(peer: int) -> void:
 	if open:
-		_repair(peer)  # first: a dead line carries no tip, whoever holds it (#512 review)
+		_repair(peer)  # first: a dead line carries no call, whoever holds it (#512 review)
 		return
 	var inf = _informant()
 	if inf != null and heist.carried_tool(peer) != "bolt_cutters" and inf.can_call(peer):
 		inf.make_call(peer)  # the sting's clock starts (sting.gd)
 		warm_left = WARM_TIME
-		return
-	var levers = heist.get_levers() if heist.has_method("get_levers") else null
-	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
-		levers.tip(peer)  # the line stays connected: that's the point (tip() re-checks)
 		return
 	if heist.carried_tool(peer) != "bolt_cutters" and has_call_home(peer):
 		heist.heist_event.emit("phone_call", {"by": peer, "kind": "home", "loud": false})
@@ -178,6 +165,11 @@ func _use(peer: int) -> void:
 
 func _informant():
 	return heist.get_informant() if heist != null and heist.has_method("get_informant") else null
+
+
+## Is the receiver still warm from a player's call? (Its label says so.)
+func phone_warm() -> bool:
+	return warm_left > 0.0
 
 
 ## Does `peer` have the call_home objective? The host asks the deal; a client
@@ -221,8 +213,7 @@ func _process(delta: float) -> void:
 	if _tape:
 		_tape.visible = repaired != "" and not open
 	if _label:
-		var levers = heist.get_levers() if heist != null and heist.has_method("get_levers") else null
-		var warm: bool = not open and (warm_left > 0.0 or (levers != null and levers.phone_warm()))
+		var warm: bool = not open and phone_warm()
 		_label.text = tr("LINE CUT") if open else label_text(repaired)
 		if warm:
 			_label.text += "\n" + tr("(the receiver's still warm)")

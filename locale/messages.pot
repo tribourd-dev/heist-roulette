@@ -1686,10 +1686,6 @@ msgstr ""
 msgid "Cafe cellar"
 msgstr ""
 
-#: scripts/gameplay/obstacles/pay_phone.gd
-msgid "Call in a tip on the crew"
-msgstr ""
-
 #: scripts/levels/grand_bank/false_alarm_desk.gd
 msgid "Call off the alarm: \"Sorry, wrong button\""
 msgstr ""
@@ -5335,11 +5331,6 @@ msgstr ""
 msgid "No saboteur"
 msgstr ""
 
-#: scripts/gameplay/obstacles/pay_phone.gd
-#, c-format
-msgid "No tip right now (%d left; one every %d s)"
-msgstr ""
-
 #: scripts/talk/talk_lines.gd
 msgid "No way, are you famous? I'm filming this!"
 msgstr ""
@@ -7091,15 +7082,6 @@ msgstr ""
 
 #: scripts/gameplay/takedowns.gd
 msgid "Someone here carries a phone"
-msgstr ""
-
-#: scripts/gameplay/saboteur_levers.gd
-msgid "Someone on the inside called the police: they're coming faster!"
-msgstr ""
-
-#: scripts/gameplay/saboteur_levers.gd
-#, c-format
-msgid "Someone on the inside tipped off the police: they know where %s is!"
 msgstr ""
 
 #: scripts/levels/grand_bank/walk_in_freezer.gd
