@@ -8,6 +8,18 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const WalkRun := preload("res://scripts/gameplay/dev_walk_run.gd")
 
 
+## The level's own navigation map, once it has this level (#542: the shared
+## one still answered with earlier tests' levels, and no storey joined another).
+func _map(lvl: GrandBankLevel) -> RID:
+	var map: RID = await NavSettle.own_map(lvl)
+	var probe := lvl.to_global(lvl._m(GrandBankRooms.VAN_POINT))
+	for i in 300:
+		if NavigationServer3D.map_get_iteration_id(map) > 0 				and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 1.5:
+			break
+		await get_tree().physics_frame
+	return map
+
+
 func _build(layout_seed: int) -> GrandBankLevel:
 	var h: Node = HeistScript.new()
 	h.layout_seed = layout_seed
@@ -148,8 +160,7 @@ func test_stair_treads_meet_landings_and_flights_have_headroom() -> void:
 
 func test_a_guard_walks_through_every_door() -> void:
 	var lvl := _build(0)
-	await wait_physics_frames(30)
-	var map := lvl.get_world_3d().navigation_map
+	var map: RID = await _map(lvl)
 	var crossed := 0
 	var checked := 0
 	for d: Array in GrandBankRooms.DOORS:
@@ -174,6 +185,7 @@ func test_a_guard_walks_through_every_door() -> void:
 		else:
 			assert_true(false, "door %s: a guard goes %.1f m round instead of through" % [d, r.metres])
 	assert_gt(checked, 100, "the walkable doors")
+	NavigationServer3D.free_rid(map)
 	assert_eq(crossed, checked)
 
 
@@ -198,8 +210,7 @@ func test_not_in_the_demo() -> void:
 func test_every_storey_joins_every_other_both_ways_round() -> void:
 	for layout_seed in [0, 1]:
 		var lvl := _build(layout_seed)
-		await wait_physics_frames(30)
-		var map := lvl.get_world_3d().navigation_map
+		var map: RID = await _map(lvl)
 		var keys: Array = GrandBankRooms.STOREY_POINTS.keys()
 		for i in keys.size():
 			for j in range(i + 1, keys.size()):
@@ -212,3 +223,4 @@ func test_every_storey_joins_every_other_both_ways_round() -> void:
 		assert_true(roof.ok, "seed %d: a guard paths from the roof to the lower lobby" % layout_seed)
 		lvl.get_parent().queue_free()
 		await wait_physics_frames(2)
+		NavigationServer3D.free_rid(map)
