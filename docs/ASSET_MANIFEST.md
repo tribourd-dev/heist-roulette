@@ -694,3 +694,6 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The pump room's flood valve | `roles/pmp_valve.gd` (two boxes) | A red wheel valve on a fat pipe, "DO NOT OPEN" stencil |
 | Flood water in the gate hall | five SlipTrip puddle discs | A shallow water sheet over the gate hall floor, ripples, readable as slippery |
 | Sounds: the server relay click, the breaker thunk and emergency hum, pipes groaning and water | levers are silent today (their noise is gameplay only) | Click 0.3 s; thunk 0.5 s plus a 60 s hum loop; pipes 2 s plus running water loop |
+| The cafe's order board and the coffee tray | `roles/caf_decaf.gd` (a board on a post, a shelf; the tray a box and two cups) | A chalk order board ("CONTROL ROOM: 2 COFFEES"); a tray with two mugs readable at 5 m in a player's hand |
+| The donut box and its shelf | `roles/gbr_donuts.gd` (a pink box) | A pink bakery box, lid ajar, donuts visible; under 1k triangles |
+| Sound: the rover banging out of the freezer | `walk_in_freezer.gd` (`freezer_banged_out`, no sound yet) | A door kicked open and a shiver-grumble, 1.5 s |
