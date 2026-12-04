@@ -67,10 +67,19 @@ func _dev_ping() -> void:
 		await get_tree().create_timer(0.5).timeout
 		heist = _heist()
 	await get_tree().create_timer(Network.dev_ping_after).timeout
-	var me: Node3D = heist.get_player(multiplayer.get_unique_id())
-	if me != null:
+	# The host refuses a ping its copy of our body can't see from; on a loaded
+	# machine that copy can lag the first seconds, so try again until our own
+	# ping comes back (a few times at most).
+	var my_id := multiplayer.get_unique_id()
+	for _attempt in 6:
+		var me: Node3D = heist.get_player(my_id)
+		if me == null or not is_instance_valid(me):
+			return
 		print("[ping] dev: pinging ahead")
 		ping_from(me.global_position + Vector3(0, 1.2, 0), -me.global_basis.z + Vector3(0, -0.3, 0))  # the floor ahead
+		await get_tree().create_timer(1.5).timeout
+		if live.any(func(p: Dictionary) -> bool: return p.peer == my_id):
+			return
 
 
 # --- Pure rules (unit-tested) -------------------------------------------------------

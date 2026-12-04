@@ -193,6 +193,10 @@ static func _build_graph() -> void:
 			_link(_vlinks, a, below)
 			if r.district in COLUMNS and below.ends_with(":" + str(r.district)):
 				_link(_columns, a, below)
+	# A crawl between storeys (the barrel ramp, #500) joins its two ends like a hole.
+	for l: Dictionary in GrandBankRooms.LINKS:
+		if l.kind == "crawl":
+			_link(_vlinks, area_at(int(l.a[0]), float(l.a[1]), float(l.a[2])), area_at(int(l.b[0]), float(l.b[1]), float(l.b[2])))
 
 
 ## Every area in `a`'s column (the atrium, a court), `a` included. Pure.

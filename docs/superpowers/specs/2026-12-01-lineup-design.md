@@ -58,6 +58,7 @@
   - host: `start(voters, saboteur)`, `vote(peer, pick)` (an RPC), the timer, and an early end;
   - pure rules: `verdict(ballots, saboteur)`, `right_guessers()`.
 - `scripts/ui/lineup_screen.gd`: the countdown, one button per suspect plus "No saboteur", and how many have voted. Built in code; gamepad focus.
+  - *2026-12-03:* the ballot is a mugshot line-up: the suspects stand against the police height chart with name placards (the crew photo's stage, `scripts/ui/photo_stage.gd`, posed by `CrewPhoto.lineup_photo()`: placards only, nothing that hints at the saboteur). Click a suspect to vote for them (an arrow marks the pick); the name buttons stay for gamepad and keyboard.
 - `Roles._on_heist_ended`:
   - if a Lineup applies, start it and build the reveal and payouts when it ends;
   - the reveal carries `lineup` {ballots, verdict};

@@ -396,6 +396,7 @@ const DOORS := [
 	[-1, 16.0, -28.0, 1.8, "z"], [-1, 16.0, -44.0, 1.8, "z"], [-1, -4.0, -38.0, 1.8, "z"], [-1, 12.0, -46.0, 1.8, "z"],  # +
 	[-1, 18.0, -39.0, 1.8, "z", {"shaft": true}],  # + the hoist's middle stop
 	[-1, -20.0, -36.0, 1.8, "x"],  # + the cold store, from the stores
+	[-1, -24.0, -4.0, 1.2, "z", {"vent": true, "link": true}],  # + the barrel ramp's mouth (vault routes #500, GBCelRamp)
 	# B2
 	[-2, 0.0, -40.0, 3.0, "x"], [-2, 0.0, -36.0, 1.8, "x"], [-2, 0.0, -32.0, 1.8, "x"], [-2, 0.0, -24.0, 3.0, "x"],
 	[-2, -8.0, -34.0, 1.8, "z"], [-2, -12.0, -34.0, 1.8, "z"], [-2, 8.0, -38.0, 1.8, "z"],
@@ -406,6 +407,7 @@ const DOORS := [
 	[-1, 23.5, -24.0, 1.8, "x", {"no_nav": true}],  # + stage 6: the stud wall from the deposit hall to the counting room (GBVariants, StudWall)
 	[-2, -5.0, -32.0, 1.8, "x", {"no_nav": true}],  # + the control booth into the rotunda (stage 2: the booth is on the inside, so its back door is a way round the man-trap once opened from inside)
 	[-2, -8.0, -14.0, 2.0, "z", {"drill": true}],  # + the spur's thick wall into the vault (the drill, from the tunnel)
+	[-2, -24.0, -15.2, 1.2, "z", {"vent": true, "link": true}],  # + the barrel ramp's foot, in the tunnel (#500)
 ]
 
 
@@ -511,7 +513,7 @@ const LADDERS := [
 ## The links between storeys (spec section 3, "the 20 links"): {id, kind, a,
 ## b, way}. a and b are [k, x, z] points in the rooms they join (outside the
 ## block at any storey is the street, "OUT"); way "both" or "down" (a to b
-## only). Kinds: stair, ladder, drop, chute, bags (loot only: the dumbwaiter
+## only). Kinds: stair, ladder, drop, chute, crawl (the barrel ramp), bags (loot only: the dumbwaiter
 ## and the mail chute, whose machines are stage 2's). For the room graph and the
 ## "every storey joins the next in four places" test; GBLinks builds them.
 const LINKS := [
@@ -567,6 +569,8 @@ const LINKS := [
 	{"id": "lantern_brd", "kind": "drop", "a": [3, -16, -10], "b": [2, -16, -10], "way": "down"},
 	{"id": "lantern_lng", "kind": "drop", "a": [3, 0, -28], "b": [2, 0, -28], "way": "down"},
 	{"id": "pavilion_window", "kind": "drop", "a": [1, 0, 2], "b": [0, 0, 3.8], "way": "down"},
+	# Vault routes (#500): the barrel ramp, a crouch-only crawl from the cafe cellar to the old tunnel (GBCelRamp).
+	{"id": "barrel_ramp", "kind": "crawl", "a": [-1, -23, -4], "b": [-2, -22, -15.2], "way": "both"},
 ]
 
 ## The vault, the van and the measuring points (the walk run).
