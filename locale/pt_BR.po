@@ -987,6 +987,9 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+msgid "BORROWED - DEREK"
+msgstr ""
+
 msgid "BRANCH MANAGER"
 msgstr ""
 
@@ -2950,6 +2953,9 @@ msgstr ""
 msgid "Holo"
 msgstr "Holo"
 
+msgid "Hook the bag on the chopper's winch"
+msgstr ""
+
 msgid "Host"
 msgstr "Anfitrião"
 
@@ -3449,6 +3455,9 @@ msgstr ""
 msgid "LOCKER"
 msgstr "ARMÁRIO"
 
+msgid "LOST PROPERTY"
+msgstr ""
+
 msgid "Ladder"
 msgstr ""
 
@@ -3518,6 +3527,9 @@ msgid "Light loot goes in your pocket, not on the cart"
 msgstr ""
 
 msgid "Light loot, loud glass. The cases don't judge."
+msgstr ""
+
+msgid "Light the flare for the news chopper"
 msgstr ""
 
 msgid "Lights Off, Job Done"
@@ -5000,6 +5012,9 @@ msgstr "FURTIVO"
 msgid "STORES"
 msgstr ""
 
+msgid "STORES - SIGN TOOLS OUT"
+msgstr ""
+
 msgid "STUDY — keyed lock, a wall safe inside"
 msgstr ""
 
@@ -5938,6 +5953,9 @@ msgstr ""
 msgid "The alarm went off."
 msgstr ""
 
+msgid "The armoured car is unloading: the hoist gates are open"
+msgstr ""
+
 msgid "The armoured-car bay"
 msgstr ""
 
@@ -6032,6 +6050,12 @@ msgid "The charge is burning through the lock…"
 msgstr ""
 
 msgid "The checkpoint, lower ground floor: the guard at the day gate carries its key. Persuade him to part with it."
+msgstr ""
+
+msgid "The chopper's winch is full"
+msgstr ""
+
+msgid "The chopper's winch: bags only, when it's here"
 msgstr ""
 
 msgid "The client list"
@@ -6326,6 +6350,15 @@ msgid "The mezzanine skylight"
 msgstr ""
 
 msgid "The misprinted banknote sheet"
+msgstr ""
+
+msgid "The news chopper has been and gone"
+msgstr ""
+
+msgid "The news chopper is on its way"
+msgstr ""
+
+msgid "The news chopper is over the roof: its winch takes bags"
 msgstr ""
 
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
@@ -6776,6 +6809,9 @@ msgid "To the %s:"
 msgstr ""
 
 msgid "Too far away: nobody heard you."
+msgstr ""
+
+msgid "Too late for a chopper: the police are almost here"
 msgstr ""
 
 msgid "Too late to call it a false alarm"
