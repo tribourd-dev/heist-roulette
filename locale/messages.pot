@@ -3065,6 +3065,10 @@ msgstr ""
 msgid "Freeze? Like in the films?"
 msgstr ""
 
+#: scripts/gameplay/sting.gd
+msgid "Fresh flowers, fast"
+msgstr ""
+
 #: scripts/gameplay/takedowns.gd
 msgid "Frisk him"
 msgstr ""
@@ -3638,6 +3642,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Hang on, is that a knot? Hang on!"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Hang up"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -5857,6 +5865,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_pest_control.gd
 msgid "PEST CONTROL — KEEP OUT"
+msgstr ""
+
+#: scripts/gameplay/sting.gd
+msgid "PETAL PUSHERS\n"
 msgstr ""
 
 #: scripts/ui/job_picker.gd

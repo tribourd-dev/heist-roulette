@@ -211,6 +211,7 @@ var _police: Police
 var _job: Job
 var _levers: SaboteurLevers
 var _informant: Informant  # the saboteur's evidence missions (#514)
+var _sting: Sting  # the informant's call brings it (#515)
 var _ride: Ride  # the ride to the job (#400)
 ## Host: sender -> {target, t, pos}: when and where each player started holding
 ## E, and T for a take (K15, HoldGate).
@@ -339,6 +340,11 @@ func get_levers() -> SaboteurLevers:
 ## The informant's evidence missions (#514).
 func get_informant() -> Informant:
 	return _informant
+
+
+## The sting the informant's call starts (sting.gd, #515).
+func get_sting() -> Sting:
+	return _sting
 
 
 ## Can `item` be thrown (Q)? Not a Blue Ember drum (#259) nor the Founder's
@@ -1737,6 +1743,8 @@ func reset_state() -> void:
 		_slapstick.reset()
 	if _informant:
 		_informant.reset()
+	if _sting:
+		_sting.reset()
 	if _bonk:
 		_bonk.reset()
 	if _weapons:
@@ -2428,6 +2436,10 @@ func _build_shared() -> void:
 	_informant.name = "Informant"
 	_informant.heist = self
 	add_child(_informant)
+	_sting = Sting.new()
+	_sting.name = "Sting"
+	_sting.heist = self
+	add_child(_sting)
 	# Bank nights: one event on the bank's map per heist, from the layout seed.
 	_nights = BankNights.new()
 	_nights.name = "BankNights"

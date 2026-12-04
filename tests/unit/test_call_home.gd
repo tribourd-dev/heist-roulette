@@ -88,7 +88,7 @@ func test_make_a_call_on_a_working_phone() -> void:
 	assert_almost_eq(float(offer.time), PayPhone.CALL_HOME_HOLD, 0.001)
 	watch_signals(heist)
 	phone.request_interact("phone")
-	assert_signal_emitted_with_parameters(heist, "heist_event", ["phone_call", {"by": _id(), "kind": "home"}])
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["phone_call", {"by": _id(), "kind": "home", "loud": false}])
 	assert_true(phone.works(), "a call doesn't cut the line")
 	var f := ObjectiveTracker.new_facts()
 	ObjectiveTracker.record(f, "phone_call", {"by": _id(), "kind": "home"})
