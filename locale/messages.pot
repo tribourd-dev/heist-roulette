@@ -645,16 +645,6 @@ msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
-msgid "%s tipped off the police %s times."
-msgstr ""
-
-#: scripts/gameplay/blooper_reel.gd
-#, c-format
-msgid "%s tipped off the police."
-msgstr ""
-
-#: scripts/gameplay/blooper_reel.gd
-#, c-format
 msgid "%s took a loot bag off %s."
 msgstr ""
 

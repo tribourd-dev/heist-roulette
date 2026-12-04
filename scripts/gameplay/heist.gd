@@ -1902,8 +1902,11 @@ func _escape() -> void:
 	var saboteur := _saboteur()
 	if escaped.is_empty():
 		_end(State.FAILED, I18n.pack("The van left without anyone in it."))
-	elif saboteur != -1 and Array(escaped) == [saboteur]:
+	elif saboteur != -1 and Array(escaped) == [saboteur] and not (_sting != null and _sting.in_place() and not _is_held(saboteur)):
 		_end(State.FAILED, I18n.pack("The van left without the crew."))
+	elif saboteur != -1 and Array(escaped) == [saboteur]:
+		# The informant drove off alone into the sting (#516 review): their win.
+		_end(State.ESCAPED, I18n.pack("The van left without the crew."))
 	elif not haul_ok():
 		# Out, but short (saboteur win plan): no job and under the score line.
 		_end(State.ESCAPED, I18n.pack("Got away short! No job done, and $%s of the $%s score line. That's not a score.",

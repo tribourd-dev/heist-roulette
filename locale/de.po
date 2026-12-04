@@ -509,14 +509,6 @@ msgid "%s tied up %s people."
 msgstr ""
 
 #, c-format
-msgid "%s tipped off the police %s times."
-msgstr ""
-
-#, c-format
-msgid "%s tipped off the police."
-msgstr ""
-
-#, c-format
 msgid "%s took a loot bag off %s."
 msgstr ""
 

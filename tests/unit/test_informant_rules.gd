@@ -212,6 +212,37 @@ func test_informant_held_when_the_van_leaves_the_crew_wins() -> void:
 	assert_eq(_ended().winner, "crew", "held down in the van: not aboard and free")
 
 
+func test_the_informant_alone_in_the_van_with_the_sting_in_place_wins() -> void:
+	roles.saboteur = B
+	_sting_in_place()
+	restraints.tied = [HOST]  # one of the crew down, the other still free inside
+	_p(A).global_position = Vector3(0, 0.1, 30)
+	heist.get_job().done = true
+	_board([B])
+	watch_signals(heist)
+	heist._escape()
+	assert_eq(heist.escaped_ids, PackedInt32Array([B]))
+	assert_eq(_ended().winner, "saboteur", "pulled over with only the informant aboard (#516 review)")
+
+
+func test_the_informant_alone_with_no_sting_is_nobodys_win() -> void:
+	roles.saboteur = B
+	_board([B])
+	watch_signals(heist)
+	heist._escape()
+	assert_eq(heist.state, S.FAILED)
+	assert_eq(_ended().winner, "none")
+
+
+func test_only_the_saboteur_can_stall_even_by_a_direct_call() -> void:
+	roles.saboteur = B
+	_call()
+	heist.get_levers().stall(A)
+	assert_false(heist.get_levers().stalled(), "the host re-checks the role")
+	heist.get_levers().stall(B)
+	assert_true(heist.get_levers().stalled())
+
+
 func test_short_with_no_sting_wins_nobody() -> void:
 	roles.saboteur = B
 	_to_assault()
