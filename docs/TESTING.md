@@ -18,7 +18,7 @@ It must print `CHECK PASSED` before every PR. CI runs the same script. In order:
 
 Voice (not in `check.sh`): `tools/voice_check.sh` runs host, player and a mid-heist spectator over ENet with `--voice-test` (a test tone instead of the microphone) and checks who hears whom, 3D playback and the latency log. It can't judge Steam Voice itself: real latency and clarity need two machines on Steam (protocol below).
 
-Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`.
+Run one test file: `"$G" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`. It reads `.gutconfig.json`, whose pre-run hook (`tests/timing_hook.gd`) makes navigation synchronous (`tests/nav_sync.gd`, #542): a map answers with exactly the levels in the tree a physics step after a build, never a freed one. A run with `-gconfig=` needs `-gpre_run_script=res://tests/timing_hook.gd` (as `tools/test.sh` passes). The editor's GUT panel reads `.gut_editor_config.json` instead: set its pre-run hook to the same script there, or `test_nav_sync.gd` fails. **Rule:** after building or freeing a level, wait a physics frame or two (`await wait_physics_frames(2)`, or `NavSettle.settle`) before asking the map anything: in the frame of a build it still answers with what was there before.
 
 ### Unit-test shards (#437)
 

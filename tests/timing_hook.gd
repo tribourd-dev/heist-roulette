@@ -1,6 +1,7 @@
 extends GutHookScript
-## GUT pre-run hook (tools/test.sh): records how long each test file takes, so
-## the shards can be balanced by measured time (tests/test_timings.tsv).
+## GUT pre-run hook (tools/test.sh, .gutconfig.json): makes navigation
+## synchronous for every test (NavSync, #542), and records how long each test
+## file takes, so the shards can be balanced by measured time (tests/test_timings.tsv).
 ## Writes "res://path<TAB>seconds" lines to the file in HR_TEST_TIMINGS. A
 ## file's time runs from its start to the next file's start, so before_all,
 ## after_all and the frames between files count too. Inner classes add up.
@@ -12,6 +13,7 @@ var _times: Dictionary = {}
 
 
 func run() -> void:
+	NavSync.apply(gut.get_tree().root)
 	_out_path = OS.get_environment("HR_TEST_TIMINGS")
 	if _out_path == "":
 		return
