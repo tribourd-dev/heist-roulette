@@ -7088,6 +7088,10 @@ msgstr ""
 msgid "Slide down the rope to the hall"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_vault_routes.gd
+msgid "Slide the bridge rope down to the hall"
+msgstr ""
+
 #: scripts/gameplay/informant.gd
 msgid "Slip a tracker in (only you see this)"
 msgstr ""
@@ -8362,6 +8366,10 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "The engine's stalled! %d s (or kick it at the hood)"
+msgstr ""
+
+#: scripts/levels/grand_bank/gb_vault_routes.gd
+msgid "The executive gallery's bridge, top floor: tie the rope off on the rail and slide to the grand hall, by the door."
 msgstr ""
 
 #: scripts/levels/depot_level.gd

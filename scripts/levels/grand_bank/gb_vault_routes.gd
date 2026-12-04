@@ -207,6 +207,10 @@ const LOUD := [
 		"long": "Pigeon Court: bags dropped from the balconies land in the skip by the van's back door."}],
 	[{"id": "ci_loot", "short": "Get two bags away", "room": "HEL", "layer": 7, "done": {"kind": "loot", "count": 2},
 		"long": "Two bags secured, by chopper or by van. More is better, but two is the plan."}],
+	# GAL (#501, #564): the quick way back down from the top of the bank.
+	[{"id": "ci_rope", "short": "Slide the bridge rope down to the hall", "room": "GAL", "layer": 7, "optional": true,
+		"done": {"kind": "event", "id": "rope_slid"},
+		"long": "The executive gallery's bridge, top floor: tie the rope off on the rail and slide to the grand hall, by the door."}],
 	[VAN],
 ]
 
