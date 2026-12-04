@@ -149,6 +149,31 @@ const DATA := {
 			},
 			"beanie": {
 				"rim": 0.14
+			},
+			"top_hat": {
+				"rim": 0.64,
+				"award": "escape_artist"
+			},
+			"convict_cap": {
+				"rim": 0.5,
+				"award": "jailbird"
+			},
+			"traffic_cone": {
+				"rim": 0.62,
+				"award": "loudest"
+			},
+			"butter_hat": {
+				"rim": 0.64,
+				"award": "butterfingers"
+			},
+			"sweatband": {
+				"rim": 0.3,
+				"award": "muscle",
+				"hair": 1
+			},
+			"ghost_hood": {
+				"rim": 0.17,
+				"award": "ghost"
 			}
 		},
 		"hair": {
@@ -156,10 +181,22 @@ const DATA := {
 			"tuft": {}
 		},
 		"accessories": {
-			"glasses": {},
-			"moustache": {},
+			"glasses": {
+				"face": 1
+			},
+			"moustache": {
+				"face": 1
+			},
 			"badge": {},
-			"satchel": {}
+			"satchel": {},
+			"mule_ears": {
+				"face": 1,
+				"award": "pack_mule"
+			},
+			"halo": {
+				"face": 1,
+				"award": "helpful"
+			}
 		}
 	},
 	"sliders": {
@@ -409,7 +446,10 @@ const DATA := {
 		"satchel": "#8a5a33",
 		"satchel_flap": "#6f4526",
 		"paper": "#f4eedc",
-		"board": "#8b5a3c"
+		"board": "#8b5a3c",
+		"cone": "#f0641e",
+		"butter": "#f7d955",
+		"sheet": "#f1efe6"
 	},
 	"derived_colors": {
 		"gloves_trim": [

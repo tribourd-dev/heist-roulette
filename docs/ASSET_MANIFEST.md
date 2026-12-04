@@ -6,6 +6,21 @@
 > - **Style and budgets:** `docs/art/style-guide.md`, `docs/art/reference.md`, the art and audio direction specs in `docs/superpowers/specs/`.
 > - **Enforcement:** `tools/check_assets.sh` (folders, names, LFS) and `tests/unit/test_asset_budgets.gd` (triangle budgets by prefix).
 
+## Earned cosmetics: the eight award items (#443)
+
+Placeholders built in code by `tools/blender/build_toon_kit.py` (option meshes inside `char_toon_kit.glb`, flat colours, no textures). Final art replaces the generator behind the same option ids, rigid on the same socket bone, readable at 10 m. Hats are built round the head centre for the 0.3 m base head and must keep their rim height (`rim` in the kit's `SPEC`) so the hat-over-eyes rule still holds.
+
+| Id (award) | Placeholder today | Bone | Final art wanted |
+|---|---|---|---|
+| `headwear__top_hat` (Escape Artist) | Dark rounded cylinder on a brim, a ribbon in the player's headwear colour | `socket_headwear` | A slightly battered stage magician's hat; the ribbon stays tintable |
+| `headwear__convict_cap` (Jailbird) | Four stacked black and white discs | `socket_headwear` | A soft striped prison pillbox cap |
+| `headwear__traffic_cone` (Loudest) | Orange cone, square foot, one white band | `socket_headwear` | A scuffed road cone with a reflective band |
+| `headwear__butter_hat` (Butterfingers) | Yellow block half in a white wrapper, a pat on top | `socket_headwear` | A stick of butter, wrapper peeled back, a little melted |
+| `headwear__sweatband` (The Muscle) | A band in the headwear colour with two knot tails | `socket_headwear` | A towelling sweatband, tintable, knot at the back; hair shows over it |
+| `headwear__ghost_hood` (Ghost) | White dome and back shell with two dark eyes | `socket_headwear` | A bedsheet ghost pushed back as a hood: scalloped hem, eye holes |
+| `acc__mule_ears` (Pack Mule) | Two long brown ellipsoids with darker insides | `socket_head_top` | Floppy mule ears on a hairband |
+| `acc__halo` (Suspiciously Helpful) | A gold ring floating over the head | `socket_head_top` | A slightly wonky tin halo on a wire |
+
 ## Import requirements (every 3D asset)
 
 | Requirement | Value |

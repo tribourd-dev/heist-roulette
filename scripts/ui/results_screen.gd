@@ -323,6 +323,15 @@ func set_unlocks(lines: PackedStringArray, bonus_cash := 0, bonus_xp := 0) -> vo
 		_payout = with_bonus(_payout, bonus_cash, bonus_xp)  # the bank and rank lines count the bonus
 
 
+var _award_line := ""
+
+
+## Earned cosmetics (#443): the one line saying which kit item our crew award
+## just unlocked (AwardLocker; "" for none). It goes under the payout.
+func set_award_unlock(line: String) -> void:
+	_award_line = line
+
+
 ## Pure (#277): a payout summary with challenge money and XP added after it was made.
 static func with_bonus(p: Dictionary, cash: int, xp: int) -> Dictionary:
 	var q := p.duplicate(true)
@@ -350,6 +359,7 @@ func clear_reveal() -> void:
 	_reveal = {}
 	_payout = {}
 	_unlocks = PackedStringArray()
+	_award_line = ""
 	_set_reel(PackedStringArray())
 	_photo.clear()
 	_photo_btn.hide()
@@ -376,6 +386,8 @@ func update_body(result_text: String, players: Array) -> void:
 		side = outcome + "\n\n" + "\n".join(format_payout(_payout))
 		if not _unlocks.is_empty():
 			side += "\n\n" + "\n".join(_unlocks)
+		if _award_line != "":  # the kit item our crew award just unlocked (#443)
+			side += ("\n\n" if _unlocks.is_empty() else "\n") + _award_line
 	if body == _body.text and side == _side.text:
 		return  # called every frame while shown: lay out only on a change
 	_body.text = body

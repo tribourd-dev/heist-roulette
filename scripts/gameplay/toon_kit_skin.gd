@@ -115,6 +115,8 @@ static func appearance_for(pick_seed: int, extras := {}) -> Dictionary:
 			if slot in ["accessories", "mask"]:
 				continue
 			var ids: Array = spec.options[slot].keys() if spec.options[slot] is Dictionary else spec.options[slot]
+			if slot in AwardRewards.SLOTS:
+				ids = AwardRewards.free_ids(slot)  # nobody wears a hat they'd have to earn (#443)
 			app.options[slot] = ids[rng.randi() % ids.size()]
 		var acc: Array = []
 		for a: String in ["glasses", "moustache"]:

@@ -13,10 +13,9 @@ extends Node3D
 
 const SCENE_PATH := "res://assets/models/shared/char_toon_kit.glb"
 const SIDES := [["l", -1.0], ["r", 1.0]]
-const FACE_ONLY: Array[String] = ["glasses", "moustache"]
 ## Meshes too small to cast a shadow worth drawing (each would be one more draw call).
 const NO_SHADOW: Array[String] = ["eye_", "pupil_", "lid_", "brow__", "mouth", "teeth__", "nose__", "buckle__",
-	"acc__glasses", "acc__moustache", "acc__badge"]
+	"acc__glasses", "acc__moustache", "acc__badge", "acc__halo"]
 ## Mask fit (#423): how much bigger than the head a locker mask is made, across
 ## (x) and front to back / top to bottom. A generated mask is a whole head, so it
 ## takes the head's place (the head is hidden under it) at about the head's size.
@@ -256,10 +255,10 @@ static func resolve(app: Dictionary, masked := false) -> Dictionary:
 			vis.append("teeth__" + o.teeth)
 		if not bare:
 			vis.append("headwear__" + o.headwear)
-		elif o.hair != "none":
+		if (bare or hat.get("hair", 0)) and o.hair != "none":  # a sweatband leaves the hair out (#443)
 			vis.append("hair__" + o.hair)
 	for acc: String in o.accessories:
-		if face or not (acc in FACE_ONLY):
+		if face or not opts.accessories[acc].get("face", 0):  # a mask hides what the face or head wears
 			vis.append("acc__" + acc)
 	var colors := {}
 	for ck: String in a.colors:

@@ -718,6 +718,11 @@ msgstr ""
 msgid "%s · %d m"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+#, c-format
+msgid "%s — earned (%s × %d)"
+msgstr ""
+
 #: scripts/gameplay/moment_replay.gd
 #, c-format
 msgid "%s's bag burst into confetti."
@@ -1180,6 +1185,10 @@ msgstr ""
 msgid "Audio"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+msgid "Awards"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_landmarks.gd
 msgid "B1  CASH SERVICES"
@@ -1440,6 +1449,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "But I'll miss everything from there!"
+msgstr ""
+
+#: scripts/gameplay/award_rewards.gd
+msgid "Butter hat"
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -1917,6 +1930,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Controller"
+msgstr ""
+
+#: scripts/gameplay/award_rewards.gd
+msgid "Convict cap"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -2400,6 +2417,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "EXECUTIVE LOUNGE"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Each crew award on the results screen unlocks one of these, the first time you win it."
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -2920,6 +2941,10 @@ msgstr ""
 msgid "Ghost"
 msgstr ""
 
+#: scripts/gameplay/award_rewards.gd
+msgid "Ghost hood"
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "Give me a second..."
 msgstr ""
@@ -3241,6 +3266,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
 msgid "Hack the time-lock controller: open the gate"
+msgstr ""
+
+#: scripts/gameplay/award_rewards.gd
+msgid "Halo"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -4736,6 +4765,10 @@ msgstr ""
 msgid "Move along, please."
 msgstr ""
 
+#: scripts/gameplay/award_rewards.gd
+msgid "Mule ears"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Music"
 msgstr ""
@@ -4821,6 +4854,11 @@ msgstr ""
 
 #: scripts/gameplay/crowd_read.gd
 msgid "Nervous — screams if they see a crime: a guard in sight raises the alarm"
+msgstr ""
+
+#: scripts/gameplay/award_rewards.gd
+#, c-format
+msgid "New for your character: %s (%s)"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -5675,6 +5713,11 @@ msgstr ""
 msgid "Press {take} — %s"
 msgstr ""
 
+#: scripts/ui/character_screen.gd
+#, c-format
+msgid "Preview only: %s"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Privacy"
 msgstr ""
@@ -6131,6 +6174,11 @@ msgstr ""
 #: scripts/ui/crew_photo_view.gd
 #, c-format
 msgid "Saved to %s"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+#, c-format
+msgid "Saved without the locked items: %s"
 msgstr ""
 
 #: scripts/talk/talk_input.gd
@@ -6646,6 +6694,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Swap the laptop for the drill and crack the mock vault."
+msgstr ""
+
+#: scripts/gameplay/award_rewards.gd
+msgid "Sweatband"
 msgstr ""
 
 #: scripts/levels/grand_bank/man_trap.gd
@@ -8026,6 +8078,10 @@ msgstr ""
 msgid "Tool skins"
 msgstr ""
 
+#: scripts/gameplay/award_rewards.gd
+msgid "Top hat"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 #, c-format
 msgid "Total: $%s   ·   +%d XP"
@@ -8037,6 +8093,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "Trading floor"
+msgstr ""
+
+#: scripts/gameplay/award_rewards.gd
+msgid "Traffic cone"
 msgstr ""
 
 #: scripts/ui/pause_menu.gd
@@ -8058,6 +8118,10 @@ msgstr ""
 #: scripts/levels/depot_level.gd
 #: scripts/npc/npc_lines.gd
 msgid "Trucker"
+msgstr ""
+
+#: scripts/ui/character_screen.gd
+msgid "Try it on"
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -8603,6 +8667,11 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Why is everyone lying down? Is this a drill?"
+msgstr ""
+
+#: scripts/gameplay/award_rewards.gd
+#, c-format
+msgid "Win %s"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
