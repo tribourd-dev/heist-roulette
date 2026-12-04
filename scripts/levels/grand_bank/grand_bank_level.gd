@@ -146,6 +146,7 @@ func build_target() -> void:
 	GBExtras.build(self)
 	set_pieces = GBSetPieces.build(self)  # stage 4: the set pieces and the smaller gags
 	room_roles = GBRoomRoles.build(self)  # vault routes: every major room's contribution (roles/)
+	route_tracker = GBRouteTracker.build(self)  # vault routes (#467): the chosen route is the main objective
 	GBVariants.build(self)  # stage 6: the renovation, the open shortcuts, the spur, the dial, cameras down
 	# Tonight's bank night (stage 6: bank_nights.gd, scripts/levels/grand_bank/nights/).
 	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
@@ -178,6 +179,8 @@ var population: GBPopulation
 var errands: GBErrands
 ## Vault routes (#461, #464): the room roles' node (the layers the crew is past).
 var room_roles: GBRoomRoles
+## Vault routes (#467): the chosen route's progress (GBRouteTracker).
+var route_tracker: GBRouteTracker
 ## Stage 4's set pieces (GBSetPieces).
 var set_pieces: GBSetPieces
 ## Stage 3: the Clink (GBClink) and Pigeon Court's pigeons (GBPigeons).
@@ -366,7 +369,7 @@ func objective_ids() -> Array[String]:
 ## obstacles start over.
 func reset_target() -> void:
 	var manager: Node = population.manager if population != null else null
-	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons, set_pieces, errands, room_roles]:
+	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons, set_pieces, errands, room_roles, route_tracker]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 

@@ -57,6 +57,7 @@ const MAX_RANK := 50
 ##   short of it pays SHORT_SHARE of your cut and isn't a win (saboteur win plan).
 ##   alarm_rang: bool (default true): false = a quiet job (QUIET_BONUS).
 ##   heist_seconds: float (default FULL_PAY_TIME): how long the heist ran.
+##   route_bonus: int ($, default 0): the Grand Bank route followed by the book ("Stuck to the plan").
 ##   job_bonus, full_pay_time, max_payout: a level's own (Level.pacing(): the Grand Bank), else JOB_BONUS,
 ##   FULL_PAY_TIME and MAX_PAYOUT (never over MAX_ANY_PAYOUT).
 ## Returns {lines: [[label, amount], ...], total: int, xp: int, won: bool}.
@@ -102,6 +103,8 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 		won = ctx.get("state", -1) == STATE_ESCAPED and escaped and ctx.get("haul_ok", true)
 		if won and ctx.get("job_exists", false) and ctx.get("job_done", false):
 			lines.append([I18n.pack("The job: %s", [str(ctx.get("job_name", ""))]), _pro_rata(float(ctx.get("job_bonus", JOB_BONUS)) * float(ctx.get("payout_mult", 1.0)), scale)])
+		if won and int(ctx.get("route_bonus", 0)) > 0:  # the Grand Bank's chosen route, every step by the book (#467)
+			lines.append([I18n.pack("Stuck to the plan"), _pro_rata(float(ctx.route_bonus), scale)])
 		var obj: String = ctx.get("objective_id", "")
 		if obj != "" and ctx.get("objective_done", false):
 			lines.append(["Objective: " + Objectives.get_def(obj).get("text", obj), _pro_rata(Objectives.get_def(obj).get("payout", 0), scale)])
