@@ -5716,6 +5716,14 @@ msgstr ""
 msgid "PAY PHONE"
 msgstr ""
 
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "PAY PHONE (spliced)"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "PAY PHONE (taped together)"
+msgstr ""
+
 #: scripts/levels/grand_bank/nights/gb_night_pest_control.gd
 msgid "PEST CONTROL — KEEP OUT"
 msgstr ""
@@ -6313,6 +6321,10 @@ msgstr ""
 
 #: scripts/ui/pause_menu.gd
 msgid "Resume"
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Rewire the phone"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -7001,6 +7013,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Spiritually."
+msgstr ""
+
+#: scripts/gameplay/obstacles/pay_phone.gd
+msgid "Splice the line"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd

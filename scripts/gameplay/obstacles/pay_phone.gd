@@ -6,8 +6,14 @@ extends Obstacle
 ## with the police already on their way (HEAD_START seconds off the timer).
 ##
 ## The crew can cut the line first: quietly with bolt cutters, or by ripping
-## the handset out, which guards within NOISE_RADIUS hear. `open` means "cut";
-## a cut phone stays on the wall, dead, until Play again.
+## the handset out, which guards within NOISE_RADIUS hear. `open` means "dead";
+## `how` says which ("cut" or "ripped").
+##
+## Anyone can repair a dead phone (#512, the Informant spec's "Phone lines"):
+## splice a cut line (SPLICE_TIME, quiet) or rewire a ripped-out phone
+## (REWIRE_TIME, a REWIRE_NOISE m noise at the end). It works again, for
+## civilians too, and its label shows the repair for the rest of the heist:
+## a clue, never a name. Lines can be cut and repaired any number of times.
 ##
 ## Once the alarm rings, the saboteur can call in a tip from a working phone
 ## (SaboteurLevers): cutting the line early takes that lever away too.
@@ -18,9 +24,19 @@ const NOISE_RADIUS := 8.0
 const CALL_TIME := 4.0
 const HEAD_START := 20.0
 const CALLED_ALARM_TEXT := "A civilian called the police!"
+const SPLICE_TIME := 5.0
+const REWIRE_TIME := 10.0
+const REWIRE_NOISE := 3.0
+
+# Synced (with Obstacle's `open` and `how`)
+## The last repair: "" (never), "spliced" or "taped". Kept while it's cut again.
+var repaired := ""
+## How many times it was repaired this heist.
+var repairs := 0
 
 var _label: Label3D
 var _cord: MeshInstance3D
+var _tape: MeshInstance3D
 
 
 func _ready() -> void:
@@ -37,6 +53,17 @@ func _ready() -> void:
 	_cord.mesh = m
 	_cord.position = Vector3(0, -0.6, 0)  # dangling under it
 	add_child(_cord)
+	_tape = MeshInstance3D.new()  # placeholder: a bit of tape on a repaired cord
+	var tm := BoxMesh.new()
+	tm.size = Vector3(0.07, 0.08, 0.07)
+	_tape.mesh = tm
+	var tape_mat := StandardMaterial3D.new()
+	tape_mat.albedo_color = Color(0.85, 0.75, 0.3)
+	_tape.material_override = tape_mat
+	_tape.position = Vector3(0, -0.45, 0)
+	_tape.visible = false
+	add_child(_tape)
+	NetUtil.add_sync(self, [".:repaired", ".:repairs"])
 	_place_label()
 
 
@@ -64,9 +91,31 @@ func label() -> Label3D:
 	return _label
 
 
-## Working: nobody has cut it.
+## Working: nobody has cut it (or it was repaired since).
 func works() -> bool:
 	return not open
+
+
+func reset() -> void:
+	super()
+	repaired = ""
+	repairs = 0
+
+
+## A dead phone offers its repair to anyone (Obstacle offers nothing once open).
+func get_interaction(target: String, peer: int) -> Dictionary:
+	if not open:
+		return super(target, peer)
+	if target != interact_id or heist == null or not heist.is_active() or not heist.can_act(peer):
+		return {}
+	return repair_offer(how)
+
+
+## What repairing a phone killed `dead_how` takes. Pure.
+static func repair_offer(dead_how: String) -> Dictionary:
+	if dead_how == "ripped":
+		return {"prompt": "Rewire the phone", "time": REWIRE_TIME}
+	return {"prompt": "Splice the line", "time": SPLICE_TIME}
 
 
 func _offer(peer: int) -> Dictionary:
@@ -88,12 +137,29 @@ func _use(peer: int) -> void:
 	if levers != null and heist.is_alarm() and levers.is_saboteur(peer):
 		levers.tip(peer)  # the line stays connected: that's the point (tip() re-checks)
 		return
+	if open:
+		_repair(peer)
+		return
 	var quiet: bool = heist.carried_tool(peer) == "bolt_cutters"
 	print("[heist] phone line %s" % ("cut" if quiet else "ripped out"))
 	if not quiet:
 		heist.make_noise(global_position, NOISE_RADIUS)
 	heist.heist_event.emit("phone_cut", {"by": peer, "loud": not quiet})
 	_open()
+	how = "cut" if quiet else "ripped"
+
+
+## Host: `peer` held the repair long enough (request_interact checked it).
+func _repair(peer: int) -> void:
+	var rewired := how == "ripped"
+	if rewired:
+		heist.make_noise(global_position, REWIRE_NOISE)
+	open = false
+	repaired = "taped" if rewired else "spliced"
+	repairs += 1
+	how = ""
+	print("[heist] phone %s" % ("rewired" if rewired else "spliced"))
+	heist.heist_event.emit("phone_repaired", {"by": peer, "how": repaired})
 
 
 ## Host: `civ` finished a call.
@@ -108,10 +174,22 @@ func _process(_delta: float) -> void:
 	collision_layer = 1
 	if _cord:
 		_cord.visible = open
+	if _tape:
+		_tape.visible = repaired != "" and not open
 	if _label:
 		var levers = heist.get_levers() if heist != null and heist.has_method("get_levers") else null
 		var warm: bool = not open and levers != null and levers.phone_warm()
-		_label.text = tr("LINE CUT") if open else tr("PAY PHONE")
+		_label.text = tr("LINE CUT") if open else label_text(repaired)
 		if warm:
 			_label.text += "\n" + tr("(the receiver's still warm)")
 		_label.modulate = Color(0.7, 0.7, 0.7) if open else (Color(1, 0.6, 0.3) if warm else Color(0.9, 0.9, 1.0))
+
+
+## The working phone's sign: shows the last repair. Pure (translated).
+static func label_text(repair: String) -> String:
+	match repair:
+		"spliced":
+			return I18n.t("PAY PHONE (spliced)")
+		"taped":
+			return I18n.t("PAY PHONE (taped together)")
+	return I18n.t("PAY PHONE")

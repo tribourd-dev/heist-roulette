@@ -115,6 +115,8 @@ const EVENTS := {
 	"lemon_squeak": {"sound": "cutter_squeak", "at": "by"},
 	"lemon_drill_stuck": {"sound": "", "at": ""},  # DrillHeat's own loop already screams
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
+	# A repaired line (#512): a splice twist / a rewire clunk to come (ASSET_MANIFEST); silent until then.
+	"phone_repaired": {"sound": "", "at": ""},
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},
 	# Tools with personality: placeholders from the existing clips (ASSET_MANIFEST).
