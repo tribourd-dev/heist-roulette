@@ -39,4 +39,5 @@ func test_types_and_tasks() -> void:
 	assert_eq(Objectives.get_def("crowd_control").type, Objectives.Type.LOYAL)
 	assert_eq(Objectives.get_def("zapper").type, Objectives.Type.LOYAL)
 	assert_eq(Objectives.get_def("trigger_happy").type, Objectives.Type.CHAOS)
-	assert_true("Fire a warning shot while the crew is sneaking." in SabotageTasks.for_level("casino"))
+	# #517: the informant's side tasks no longer include ones that only help the bank (a loud shot).
+	assert_false("Fire a warning shot while the crew is sneaking." in SabotageTasks.for_level("casino"))
