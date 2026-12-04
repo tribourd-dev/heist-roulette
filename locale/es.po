@@ -7144,7 +7144,7 @@ msgstr "Blanco"
 msgid "Who are you surrendering to? ...Oh. Oh no."
 msgstr ""
 
-msgid "Who was the saboteur? Ballots stay secret until the reveal."
+msgid "Who was the saboteur? Point them out. Ballots stay secret until the reveal."
 msgstr ""
 
 msgid "Who wrapped you up like a birthday present?"
