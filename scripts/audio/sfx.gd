@@ -188,6 +188,8 @@ const EVENTS := {
 	"lever_pulled": {"sound": "", "at": ""},
 	"lever_ended": {"sound": "", "at": ""},
 	"errand_ended": {"sound": "", "at": ""},
+	# Vault routes, KEY and CODE rooms (#475): the ATM spits out the engineer's card.
+	"atm_card": {"sound": "tool_pickup", "at": "by"},
 	"route_voted": {"sound": "", "at": ""},
 	"route_chosen": {"sound": "", "at": ""},
 	"route_step_done": {"sound": "", "at": ""},

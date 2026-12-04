@@ -2628,6 +2628,9 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
+msgid "Gym socks"
+msgstr ""
+
 msgid "H"
 msgstr ""
 
@@ -3584,6 +3587,14 @@ msgstr ""
 msgid "Locker"
 msgstr "Armário"
 
+#, c-format
+msgid "Locker %d: empty now"
+msgstr ""
+
+#, c-format
+msgid "Locker %d: the rota said this one"
+msgstr ""
+
 msgid "Lockpicks"
 msgstr "Gazuas"
 
@@ -4119,6 +4130,9 @@ msgstr ""
 msgid "ORDERS: CONTROL ROOM, 2 COFFEES"
 msgstr ""
 
+msgid "OUT OF ORDER"
+msgstr ""
+
 msgid "OW! Who threw a—"
 msgstr ""
 
@@ -4271,6 +4285,10 @@ msgstr "Abra uma porta ou portão trancado sem fazer barulho."
 
 msgid "Open a truck with nothing in it."
 msgstr "Abra um caminhão vazio."
+
+#, c-format
+msgid "Open locker %d"
+msgstr ""
 
 msgid "Open mic"
 msgstr "Microfone aberto"
@@ -4734,6 +4752,9 @@ msgstr ""
 msgid "ROOF — comms gear and two padlocked hatches"
 msgstr ""
 
+msgid "ROTA"
+msgstr ""
+
 msgid "RUBBER CHICKEN CO ▲42"
 msgstr ""
 
@@ -4780,6 +4801,9 @@ msgid "Read the president's diary upstairs"
 msgstr ""
 
 msgid "Read the rota in the staff break room"
+msgstr ""
+
+msgid "Read the staff rota"
 msgstr ""
 
 msgid "Reading room"
@@ -6447,6 +6471,9 @@ msgstr ""
 
 #, c-format
 msgid "The sign now says: %s"
+msgstr ""
+
+msgid "The spare badge's locker number is in your notebook"
 msgstr ""
 
 msgid "The spur"

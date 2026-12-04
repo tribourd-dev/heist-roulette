@@ -683,6 +683,10 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The Founder's brass plaque | `roles/pvu_plaque.gd` (`pvu_plaque`) | 0.7 x 0.45 m engraved brass plate under a portrait; legible "THE FOUNDER" at 3 m |
 | Card catalogue cabinet | `roles/rdg_catalogue.gd` (`rdg_catalogue`) | 1.2 x 1.2 x 0.7 m oak cabinet of small index drawers, library style |
 | Cash officer's desk diary | `roles/csh_diary.gd` (`csh_diary`) | A red leather desk diary lying open on a desk, 0.35 x 0.28 m |
+| Staff locker doors (x12), numbered 1-12 | `roles/lok_lockers.gd` (`lok_locker_1..12`, on GBDressing's locker banks) | Hinged steel locker doors with a number plate each, 0.6 x 1.8 m; an opening animation; a metal clang (~4 m audible); a pair of gym socks inside the 11 without the badge |
+| Staff rota sheet | `roles/brk_rota.gd` (`brk_rota`, pinned on the noticeboard) | A printed shift rota, 0.45 x 0.6 m, readable as a table from 2 m |
+| ATM "OUT OF ORDER" sign and the engineer's card | `roles/atm_card.gd` (a label today) | A taped paper sign on the ATM screen; a card ejected from the card slot (small mesh + a chunky dispense sound) |
+| Plant room key hook | `roles/plt_key.gd` (`plt_key`) | A key on a labelled hook board, 0.3 x 0.35 m |
 ## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
 
 | Asset | Where | Acceptance criteria |
