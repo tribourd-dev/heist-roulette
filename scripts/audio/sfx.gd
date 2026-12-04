@@ -33,6 +33,9 @@ const EVENTS := {
 	"bag_grabbed": {"sound": "bag_pickup", "at": "by"},
 	"bag_dropped": {"sound": "bag_drop", "at": "by"},  # a soft thud (#444), see drop_entry(); the blooper reel counts them
 	"bag_secured": {"sound": "bag_secure", "at": "by"},
+	# The armoured car backs into the bay (#497): its own engine and doors play in
+	# bay_delivery.gd; the event is for the HUD and the log, silent here.
+	"delivery_docked": {"sound": "", "at": ""},
 	"bag_taken": {"sound": "bag_handover", "at": "by"},
 	"bag_thrown": {"sound": "bag_throw", "at": "by"},
 	"camera_jammed": {"sound": "camera_jam", "at": "camera"},

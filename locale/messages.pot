@@ -1273,6 +1273,10 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/str_cutters.gd
+msgid "BORROWED - DEREK"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "BRANCH MANAGER"
 msgstr ""
@@ -4584,6 +4588,10 @@ msgstr ""
 msgid "LOCKER"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/sec_lost_property.gd
+msgid "LOST PROPERTY"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Ladder"
 msgstr ""
@@ -6687,6 +6695,10 @@ msgstr ""
 msgid "STORES"
 msgstr ""
 
+#: scripts/levels/grand_bank/roles/str_cutters.gd
+msgid "STORES - SIGN TOOLS OUT"
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "STUDY — keyed lock, a wall safe inside"
 msgstr ""
@@ -7944,6 +7956,10 @@ msgstr ""
 
 #: scripts/gameplay/moment_replay.gd
 msgid "The alarm went off."
+msgstr ""
+
+#: scripts/levels/grand_bank/roles/bay_delivery.gd
+msgid "The armoured car is unloading: the hoist gates are open"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_ways_in.gd

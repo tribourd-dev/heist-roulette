@@ -976,6 +976,9 @@ msgstr ""
 msgid "BOATHOUSE — sails in the loft, a skylight, kayaks stacked out back"
 msgstr ""
 
+msgid "BORROWED - DEREK"
+msgstr ""
+
 msgid "BRANCH MANAGER"
 msgstr ""
 
@@ -3447,6 +3450,9 @@ msgstr ""
 msgid "LOCKER"
 msgstr "ARMÁRIO"
 
+msgid "LOST PROPERTY"
+msgstr ""
+
 msgid "Ladder"
 msgstr ""
 
@@ -5025,6 +5031,9 @@ msgstr "FURTIVO"
 msgid "STORES"
 msgstr ""
 
+msgid "STORES - SIGN TOOLS OUT"
+msgstr ""
+
 msgid "STUDY — keyed lock, a wall safe inside"
 msgstr ""
 
@@ -5964,6 +5973,9 @@ msgid "The alarm went off straight away."
 msgstr ""
 
 msgid "The alarm went off."
+msgstr ""
+
+msgid "The armoured car is unloading: the hoist gates are open"
 msgstr ""
 
 msgid "The armoured-car bay"
