@@ -41,6 +41,10 @@ msgid "%s  [%s]"
 msgstr ""
 
 #, c-format
+msgid "%s %s"
+msgstr ""
+
+#, c-format
 msgid "%s (%d charges)"
 msgstr ""
 
@@ -663,6 +667,10 @@ msgstr ""
 msgid "02  EXECUTIVE"
 msgstr ""
 
+#, c-format
+msgid "<- %s"
+msgstr ""
+
 msgid "A bag burst into confetti."
 msgstr ""
 
@@ -855,6 +863,9 @@ msgstr ""
 msgid "Achievements"
 msgstr ""
 
+msgid "Across the road. The tunnel smells. Sorry."
+msgstr ""
+
 msgid "Advanced training"
 msgstr "Entraînement avancé"
 
@@ -940,6 +951,9 @@ msgid "Armoury"
 msgstr ""
 
 msgid "As I have already stated..."
+msgstr ""
+
+msgid "Ask nicely. Then ask less nicely."
 msgstr ""
 
 msgid "Ask someone else."
@@ -1066,6 +1080,9 @@ msgstr ""
 msgid "Bearer bonds"
 msgstr "Titres au porteur"
 
+msgid "Before he sorts the post! He's quick."
+msgstr ""
+
 msgid "Better Luck Next Time"
 msgstr "Ce sera pour la prochaine fois"
 
@@ -1077,6 +1094,9 @@ msgstr ""
 
 msgid "Big Spender"
 msgstr "Gros dépensier"
+
+msgid "Big lever on the roof. Then it's dark."
+msgstr ""
 
 msgid "Black"
 msgstr "Noir"
@@ -1464,6 +1484,9 @@ msgstr ""
 msgid "Chat with the %s"
 msgstr ""
 
+msgid "Check the diary for the time. Be early."
+msgstr ""
+
 msgid "Checkpoint"
 msgstr ""
 
@@ -1523,6 +1546,12 @@ msgstr ""
 msgid "Clown"
 msgstr "Clown"
 
+msgid "Code's in the desk diary, back page."
+msgstr ""
+
+msgid "Coin sacks on the weight. Physics!"
+msgstr ""
+
 msgid "Coin store"
 msgstr ""
 
@@ -1580,6 +1609,9 @@ msgstr ""
 msgid "Consolation (over in %s s)"
 msgstr ""
 
+msgid "Contents"
+msgstr ""
+
 msgid "Control booth"
 msgstr ""
 
@@ -1621,6 +1653,9 @@ msgstr "Impossible de rejoindre cette partie (elle est peut-être terminée)"
 msgid "Couldn't save"
 msgstr ""
 
+msgid "Count of three. Agree what 'three' means."
+msgstr ""
+
 msgid "Count to a hundred."
 msgstr ""
 
@@ -1631,6 +1666,9 @@ msgid "Counting room"
 msgstr ""
 
 msgid "Crack and Run"
+msgstr ""
+
+msgid "Crack it, then ALL heave together."
 msgstr ""
 
 msgid "Crack the dial and heave the wheel together"
@@ -1651,6 +1689,9 @@ msgstr ""
 msgid "Crawl the cart hatch while the lasers are dark"
 msgstr ""
 
+msgid "Crawl! Before the lasers come back."
+msgstr ""
+
 msgid "Creating a Steam lobby..."
 msgstr "Création d'un salon Steam..."
 
@@ -1662,6 +1703,9 @@ msgid "Crew neck"
 msgstr ""
 
 msgid "Crew photo"
+msgstr ""
+
+msgid "Crouch the whole way. Barrels roll."
 msgstr ""
 
 msgid "Crowd Control"
@@ -1768,7 +1812,13 @@ msgstr ""
 msgid "Desert Chemical Supply"
 msgstr ""
 
+msgid "Desk, or his pocket if he's in. Sorry, sir."
+msgstr ""
+
 msgid "Dial in the combination"
+msgstr ""
+
+msgid "Diary's in the top drawer. Ignore the doodles."
 msgstr ""
 
 msgid "Did they fix the camera by the back?"
@@ -1904,6 +1954,9 @@ msgstr ""
 msgid "Drill deposit box %d (loud)"
 msgstr ""
 
+msgid "Drill from the tunnel side. Bring snacks."
+msgstr ""
+
 msgid "Drill open a vault or a safe."
 msgstr "Percez un coffre-fort ou une chambre forte."
 
@@ -1946,6 +1999,12 @@ msgstr ""
 msgid "Drill through the wall"
 msgstr ""
 
+msgid "Drill through. Loud is fine tonight."
+msgstr ""
+
+msgid "Drill, then ALL heave together."
+msgstr ""
+
 msgid "Drilling… watch the heat"
 msgstr ""
 
@@ -1978,6 +2037,9 @@ msgid "Drop loot somewhere silly: a slow crew gives the sting time."
 msgstr ""
 
 msgid "Drop the bags down Pigeon Court"
+msgstr ""
+
+msgid "Drop the bags down the court. Someone catch!"
 msgstr ""
 
 msgid "Drop the grand hall's chandelier"
@@ -2035,6 +2097,9 @@ msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin.
 msgstr ""
 
 msgid "Empty: the sticky note is in your notebook"
+msgstr ""
+
+msgid "Engine running. Do NOT let Rook drive."
 msgstr ""
 
 msgid "Enjoy your visit. Quietly."
@@ -2097,6 +2162,9 @@ msgid "Everybody stay down! Nobody's a hero today. Especially me."
 msgstr ""
 
 msgid "Everyone in the van"
+msgstr ""
+
+msgid "Everyone loves lunch. Ring it and hide."
 msgstr ""
 
 msgid "Everyone on the floor will panic. Loudly"
@@ -2465,6 +2533,15 @@ msgstr "Or"
 msgid "Gold drill"
 msgstr "Perceuse dorée"
 
+msgid "Gold goes up, you go up. Meet in the bay."
+msgstr ""
+
+msgid "Gold is heavy. Use the cart. Knees!"
+msgstr ""
+
+msgid "Gold rides, you walk. Meet it upstairs."
+msgstr ""
+
 msgid "Gold trim"
 msgstr "Liseré doré"
 
@@ -2796,6 +2873,9 @@ msgstr ""
 msgid "Heavy Lifter"
 msgstr "Gros bras"
 
+msgid "Heavy. Two hands. Builders won't miss it."
+msgstr ""
+
 msgid "Heist finished"
 msgstr "Braquage terminé"
 
@@ -2956,6 +3036,9 @@ msgstr ""
 
 msgid "Holo"
 msgstr "Holo"
+
+msgid "Hook by the door. Easiest key all night."
+msgstr ""
 
 msgid "Hook the bag on the chopper's winch"
 msgstr ""
@@ -3374,6 +3457,9 @@ msgstr ""
 msgid "Jailbird"
 msgstr ""
 
+msgid "Jam it with anything. A shoe works."
+msgstr ""
+
 msgid "Jam the man-trap's panel open"
 msgstr ""
 
@@ -3415,16 +3501,25 @@ msgstr ""
 msgid "Keep a torch handy."
 msgstr ""
 
+msgid "Keep going. It ends. Eventually."
+msgstr ""
+
 msgid "Keep holding them — the knot is being pulled tight"
 msgstr ""
 
 msgid "Keep the job undone: a crew still working is a crew still here when the sting lands."
 msgstr ""
 
+msgid "Key cabinet, left of the rifles. Don't touch the rifles."
+msgstr ""
+
 msgid "Key in the override code: open the gate"
 msgstr ""
 
 msgid "Key the code into the time-lock controller"
+msgstr ""
+
+msgid "Key's on the wall. Leave the coins."
 msgstr ""
 
 msgid "Keycard cloner"
@@ -3475,6 +3570,9 @@ msgstr ""
 msgid "Ladder"
 msgstr ""
 
+msgid "Ladder's rusty. Don't look down."
+msgstr ""
+
 msgid "Landing"
 msgstr ""
 
@@ -3483,6 +3581,9 @@ msgstr "Langue"
 
 msgid "Laptop"
 msgstr "Ordinateur portable"
+
+msgid "Lasers off. Tell everyone. Loudly. Quietly."
+msgstr ""
 
 msgid "Latched from outside! Bang on the door and wait"
 msgstr ""
@@ -3524,6 +3625,9 @@ msgstr ""
 
 msgid "Left stick move · right stick look · A jump · X use · B drop · Y throw"
 msgstr "Stick gauche déplacer · stick droit regarder · A sauter · X utiliser · B lâcher · Y lancer"
+
+msgid "Left, right, left. Or right, left, right."
+msgstr ""
 
 msgid "Let go of the polisher"
 msgstr ""
@@ -3803,6 +3907,9 @@ msgstr ""
 msgid "Masks"
 msgstr "Masques"
 
+msgid "Masks OFF for this one. Look boring."
+msgstr ""
+
 msgid "Masks, tapes and takedowns, about 5 minutes"
 msgstr "Masques, bandes et neutralisations, environ 5 minutes"
 
@@ -3840,6 +3947,9 @@ msgid "Mind the floor, I've just mopped it. Twice."
 msgstr ""
 
 msgid "Mind the floor. I just mopped it."
+msgstr ""
+
+msgid "Mind the heat. Then heave the wheel."
 msgstr ""
 
 msgid "Mind the oil."
@@ -4070,6 +4180,9 @@ msgstr ""
 msgid "Nobody tripped the alarm."
 msgstr ""
 
+msgid "Nobody under it. Probably nobody."
+msgstr ""
+
 msgid "Nobody's falling for that now"
 msgstr ""
 
@@ -4146,6 +4259,9 @@ msgid "Not with the cart: let go of it first"
 msgstr ""
 
 msgid "Noticed! STAFF ONLY on the banner, an arc round your crosshair, a \"?\" filling up. Unmasked, they're slower to notice, but stay and they still call it in. Get out of sight, then hold {mask} to mask up."
+msgstr ""
+
+msgid "Now GET IN THE VAN. Don't wave at the cameras."
 msgstr ""
 
 msgid "OFFICE — keyed lock"
@@ -4253,7 +4369,13 @@ msgstr ""
 msgid "One Mississippi… two Mississippi…"
 msgstr ""
 
+msgid "One at a time!! Outer door shuts first."
+msgstr ""
+
 msgid "One at a time: no tool needed"
+msgstr ""
+
+msgid "One digit per desk. Write them down!"
 msgstr ""
 
 msgid "One does try to keep standards."
@@ -4478,6 +4600,9 @@ msgstr ""
 
 msgid "Pass It On"
 msgstr "Fais passer"
+
+msgid "Pass it through the bars. Don't drop it on toes."
+msgstr ""
 
 msgid "Pass the gold out through the bars"
 msgstr ""
@@ -4962,6 +5087,9 @@ msgstr ""
 msgid "Rook was the saboteur: he turned the camera back on and tied up Ace. Anyone can be the saboteur, and some heists have none at all. Watch who's alone, and who goes near a pay phone."
 msgstr ""
 
+msgid "Rota's on the fridge. Don't eat the yoghurt."
+msgstr ""
+
 msgid "Rules are rules."
 msgstr ""
 
@@ -5219,6 +5347,9 @@ msgstr ""
 msgid "Settings"
 msgstr "Paramètres"
 
+msgid "She likes compliments. Not about the vault."
+msgstr ""
+
 msgid "Shh!"
 msgstr ""
 
@@ -5307,6 +5438,9 @@ msgstr ""
 msgid "Slippery little... I just had these trousers pressed!"
 msgstr ""
 
+msgid "Slow and quiet. Hot. Don't lick it."
+msgstr ""
+
 msgid "Slower and louder than two of you, faster than one. G drops the jack, G again lets go"
 msgstr ""
 
@@ -5328,6 +5462,9 @@ msgstr ""
 msgid "Smash-and-grab"
 msgstr ""
 
+msgid "Smile. Customers smile. Probably."
+msgstr ""
+
 msgid "Smoke grenade"
 msgstr "Fumigène"
 
@@ -5335,6 +5472,9 @@ msgid "Smooth talker"
 msgstr ""
 
 msgid "Snacks? Now you're speaking my language."
+msgstr ""
+
+msgid "Snip snip. Gold!"
 msgstr ""
 
 msgid "Soft soles"
@@ -5439,6 +5579,9 @@ msgstr ""
 msgid "Stamped: the inspection order is on your keyring"
 msgstr ""
 
+msgid "Stand BACK. Further. Further than that."
+msgstr ""
+
 msgid "Stand at the phone and hold {interact} until the call goes through."
 msgstr ""
 
@@ -5493,6 +5636,10 @@ msgstr "Steam : désactivé — %s"
 msgid "Steam: ready"
 msgstr "Steam : prêt"
 
+#, c-format
+msgid "Step %d"
+msgstr ""
+
 msgid "Steward"
 msgstr ""
 
@@ -5512,6 +5659,9 @@ msgid "Stores"
 msgstr ""
 
 msgid "Storm the yacht"
+msgstr ""
+
+msgid "Street hatch by Penny's. Mind your head."
 msgstr ""
 
 msgid "Stuck to the plan"
@@ -5908,6 +6058,9 @@ msgstr ""
 msgid "The Clink"
 msgstr ""
 
+msgid "The Complete Fictional Guide"
+msgstr ""
+
 msgid "The Crew and one (1) statue, moments before the bank noticed."
 msgstr ""
 
@@ -5927,6 +6080,9 @@ msgid "The Crew, moments before the champagne."
 msgstr ""
 
 msgid "The Crew, moments before their mugshots."
+msgstr ""
+
+msgid "The End"
 msgstr ""
 
 msgid "The Foreman"
@@ -6008,6 +6164,9 @@ msgstr ""
 msgid "The Quiet Professional"
 msgstr ""
 
+msgid "The ROTA says which locker. Read it first!!"
+msgstr ""
+
 msgid "The Smooth Talk"
 msgstr ""
 
@@ -6065,6 +6224,9 @@ msgid "The boardroom, executive floor, west: the cabinet's vault key sits in the
 msgstr ""
 
 msgid "The bond plate"
+msgstr ""
+
+msgid "The box CHIMES. Grab it and walk away fast."
 msgstr ""
 
 msgid "The branch manager pressed the panic button under his desk!"
@@ -6504,6 +6666,9 @@ msgstr "Le chef de salle a appuyé sur le bouton d'alarme !"
 msgid "The plant deck, on the roof: a minute of emergency lighting. The cameras and the lasers go dark; a guard comes up."
 msgstr ""
 
+msgid "The plaque has a digit. Nobody reads plaques."
+msgstr ""
+
 msgid "The police are storming the building!"
 msgstr "La police donne l'assaut !"
 
@@ -6722,6 +6887,9 @@ msgstr "La carte d'accès du coffre"
 msgid "The vault laser is switched off"
 msgstr ""
 
+msgid "The vault maker's manual. Not this one."
+msgstr ""
+
 msgid "The vault's thermal lock: a thermal drill burns through it"
 msgstr ""
 
@@ -6861,6 +7029,9 @@ msgstr "Lancez un sac là où il ne sera pas mis à l'abri."
 msgid "Throw the breaker on the plant deck"
 msgstr ""
 
+msgid "Thump it. Harder. It owes you."
+msgstr ""
+
 msgid "Thump the ATM"
 msgstr ""
 
@@ -6963,6 +7134,9 @@ msgstr ""
 msgid "Top hat"
 msgstr ""
 
+msgid "Top shelf in the stores. Big red handles."
+msgstr ""
+
 #, c-format
 msgid "Total: $%s   ·   +%d XP"
 msgstr "Total : $%s   ·   +%d XP"
@@ -7049,6 +7223,9 @@ msgstr ""
 msgid "Two bags secured, by chopper or by van. More is better, but two is the plan."
 msgstr ""
 
+msgid "Two bags. TWO. Then leave."
+msgstr ""
+
 msgid "Two of you push it at full pace"
 msgstr ""
 
@@ -7067,6 +7244,9 @@ msgstr "Vous le ligotez…"
 #, c-format
 msgid "Tying up %s…"
 msgstr "Vous ligotez %s…"
+
+msgid "Type the code slowly. No laptop needed!"
+msgstr ""
 
 msgid "UNLOCKED"
 msgstr ""
@@ -7263,6 +7443,9 @@ msgstr ""
 msgid "WORK IN\nPROGRESS"
 msgstr ""
 
+msgid "Wait for the window. Then GO."
+msgstr ""
+
 msgid "Wait, come back, I have questions!"
 msgstr ""
 
@@ -7288,6 +7471,9 @@ msgid "Waiting. Story of my life."
 msgstr ""
 
 msgid "Walk back out through the roller door, then hold {mask}."
+msgstr ""
+
+msgid "Walk him ALL the way down. He wanders."
 msgstr ""
 
 msgid "Walk in the front door as customers"
@@ -7335,6 +7521,9 @@ msgstr ""
 msgid "Watchman"
 msgstr ""
 
+msgid "Wave at the camera! Smile for the news."
+msgstr ""
+
 msgid "Way in"
 msgstr ""
 
@@ -7362,6 +7551,9 @@ msgid "Well. Finally, someone with taste."
 msgstr ""
 
 msgid "Well. You clearly understand quality."
+msgstr ""
+
+msgid "Wellies recommended."
 msgstr ""
 
 msgid "What are they doing?"
@@ -7585,6 +7777,9 @@ msgstr ""
 msgid "You've been standing there a while, friend."
 msgstr ""
 
+msgid "You've got this. Probably."
+msgstr ""
+
 #, c-format
 msgid "You: \"%s\""
 msgstr ""
@@ -7669,6 +7864,10 @@ msgstr ""
 msgid "Zzz"
 msgstr ""
 
+#, c-format
+msgid "[%s]"
+msgstr ""
+
 msgid "[Alarm blaring]"
 msgstr "[L'alarme hurle]"
 
@@ -7700,6 +7899,14 @@ msgid "[Vault door grinds open]"
 msgstr "[La porte de la chambre forte s'ouvre en grinçant]"
 
 msgid "[Whoosh]"
+msgstr ""
+
+#, c-format
+msgid "[bgcolor=#fff06688]%s[/bgcolor]"
+msgstr ""
+
+#, c-format
+msgid "[s]%s[/s]"
 msgstr ""
 
 msgid "[{skip}] Skip this step"
@@ -7998,6 +8205,9 @@ msgstr ""
 msgid "president"
 msgstr ""
 
+msgid "property of THE CREW. hands off!"
+msgstr ""
+
 #, c-format
 msgid "rank %d · %s"
 msgstr "rang %d · %s"
@@ -8030,6 +8240,9 @@ msgid "secretary"
 msgstr ""
 
 msgid "side door"
+msgstr ""
+
+msgid "skipped. never mind."
 msgstr ""
 
 msgid "slip gate"
@@ -8287,6 +8500,9 @@ msgid "{fire} punch"
 msgstr ""
 
 msgid "{interact} use"
+msgstr ""
+
+msgid "{line_next}: turn the page"
 msgstr ""
 
 msgid "{pause} pause"

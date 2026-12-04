@@ -84,6 +84,8 @@ func begin() -> bool:
 
 func cleanup() -> void:
 	fire_at = -1.0
+	if not is_instance_valid(level):
+		return  # Play again during the ride: no target built yet (#569)
 	var door = level.obstacles.get("roller_door")
 	if door != null:
 		door.set_meta("night_open", false)

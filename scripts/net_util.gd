@@ -72,8 +72,13 @@ static func traffic_line(mp: MultiplayerAPI, npcs: Array) -> String:
 		return line + " (not ENet)"
 	line += " sent=%dB/s recv=%dB/s" % [enet.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA),
 		enet.host.pop_statistic(ENetConnection.HOST_TOTAL_RECEIVED_DATA)]
-	for id in mp.get_peers():
-		var p := enet.get_peer(id)
-		if p != null:
-			line += " rtt%d=%dms" % [id, p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)]
+	# ENet's own connected peers, not mp.get_peers(): a peer that has just left can
+	# still be listed there while ENet has dropped it, and get_peer(id) then logs an
+	# engine error (#569: session check G failed on it). No ids here, just the times.
+	var rtts: PackedStringArray = []
+	for p: ENetPacketPeer in enet.host.get_peers():
+		if p.get_state() == ENetPacketPeer.STATE_CONNECTED:
+			rtts.append("%dms" % p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+	if not rtts.is_empty():
+		line += " rtt=" + ",".join(rtts)
 	return line
