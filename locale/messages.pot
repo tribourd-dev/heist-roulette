@@ -6242,6 +6242,11 @@ msgstr ""
 msgid "Pulled over three blocks from the bank: the informant wins."
 msgstr ""
 
+#: scripts/gameplay/target_load.gd
+#, c-format
+msgid "Pulling up at %s"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 msgid "Pulling up at the job…"
 msgstr ""
@@ -6559,6 +6564,10 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+msgid "SCORE LINE: the job, or a share of the loot, sized up when you get there."
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -8180,6 +8189,10 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "The driver hit the panic button!"
+msgstr ""
+
+#: scripts/gameplay/target_load.gd
+msgid "The driver is parking. Badly."
 msgstr ""
 
 #: scripts/gameplay/heist.gd

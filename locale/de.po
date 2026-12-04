@@ -4694,6 +4694,10 @@ msgstr ""
 msgid "Pulled over three blocks from the bank: the informant wins."
 msgstr ""
 
+#, c-format
+msgid "Pulling up at %s"
+msgstr ""
+
 msgid "Pulling up at the job…"
 msgstr ""
 
@@ -4931,6 +4935,9 @@ msgstr ""
 
 #, c-format
 msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
+msgstr ""
+
+msgid "SCORE LINE: the job, or a share of the loot, sized up when you get there."
 msgstr ""
 
 msgid "SCULPTURE HALL — lasers, wired to the cameras"
@@ -6144,6 +6151,9 @@ msgstr ""
 
 msgid "The driver hit the panic button!"
 msgstr "Der Fahrer hat den Panikknopf gedrückt!"
+
+msgid "The driver is parking. Badly."
+msgstr ""
 
 #, c-format
 msgid "The driver panicked and flooded the engine! The van can leave in %d s"

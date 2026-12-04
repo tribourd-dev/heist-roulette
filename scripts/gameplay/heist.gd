@@ -221,6 +221,9 @@ var _take_starts := {}
 var _move_watch: Node
 ## Host: peer -> the level id they last confirmed building (_level_built).
 var _built_peers := {}
+## Score lines by build key (#555): the ride's van-only level has no loot to
+## count, so its brief shows the line from the last full build of that layout.
+var _score_lines := {}
 ## Set by the game for real sessions (#207): one random surprise per heist.
 var surprises_enabled := false
 ## Client: the level we last told the host we have built.
@@ -305,12 +308,22 @@ func score_line() -> int:
 	var fixed := Pacing.score_line(level_pacing(), get_players().size())  # the Grand Bank's fixed line
 	if fixed >= 0:
 		return fixed
+	if level != null and is_instance_valid(level) and not level.full:
+		return int(_score_lines.get(_full_build(), 0))  # the ride's level has no loot to count (#555)
 	var values: Array = []
 	for b in _bags:
 		# Not the job's item, nor a bonus: the Founder's Statue, a bank night's extras (never required).
 		if is_instance_valid(b) and not b.get("job") and not b.get("bonus") and not b.has_meta("bonus"):
 			values.append(b.value)
 	return score_line_for(values)
+
+
+## The ride's brief (#555): a target whose score line comes from its loot, on
+## the van-only level, before this layout has been built once.
+func _score_line_on_arrival() -> bool:
+	if level == null or not is_instance_valid(level) or level.full or not real_heist():
+		return false
+	return Pacing.score_line(level_pacing(), get_players().size()) < 0 and not _score_lines.has(_full_build())
 
 
 ## Does the haul count? The job done, or the score line's worth secured.
@@ -1000,12 +1013,14 @@ func arrive_at_target() -> void:
 
 ## Host: connected players still loading the job (no body yet, or not done
 ## building the target): the radio says so before anyone leaves without them.
-func crew_loading() -> int:
+## `only`: count just these peers (the brake's crew, #555: someone who joins at
+## the black catches up once the heist starts, like a mid-heist joiner).
+func crew_loading(only := PackedInt32Array()) -> int:
 	if not multiplayer.is_server():
 		return 0
 	var n := 0
 	for peer in multiplayer.get_peers():
-		if Network.is_bot(peer):
+		if Network.is_bot(peer) or (not only.is_empty() and not peer in only):
 			continue
 		if get_player(peer) == null or _built_peers.get(peer, "") != _current_build():
 			n += 1
@@ -1681,6 +1696,8 @@ func crew() -> int:
 func start_heist() -> void:
 	if not multiplayer.is_server() or state != State.STAGING:
 		return
+	if level != null and not level.full:
+		_swap_level(level_id, Build.FULL)  # started without the brake (--start-heist, dev runs): build it now (#555)
 	state = State.CASING
 	unmasked_ids = PackedInt32Array()
 	if casing_enabled and level_id != "training":
@@ -1802,7 +1819,9 @@ func restart_heist(new_seed := -1) -> void:
 	restarting.emit()
 	if new_seed >= 0 and new_seed != layout_seed:
 		layout_seed = new_seed
-		_swap_level(level_id)  # a new layout for the next heist (#81)
+		# A new layout for the next heist (#81); back on the ride, the van only (#555).
+		var ride_on := _ride != null and _ride.enabled()
+		_swap_level(level_id, Build.FULL if TargetLoad.wants_full_for(ride_on, Network.is_online(), true, false) else Build.RIDE)
 	reset_state()
 	_move_watch.grace_all()  # the respawn jump isn't a teleport (#255)
 	_respawn_players.rpc()
@@ -2093,12 +2112,14 @@ func _process(delta: float) -> void:
 	if not multiplayer.is_server() and (level_id != level.level_id() or difficulty != level.built_difficulty \
 			or layout_seed != level.built_seed or (_nights != null and _nights.stale())):
 		_swap_level(level_id)  # the host switched targets or tiers (or we joined after it did)
+	elif level.full != TargetLoad.wants_full(self):
+		_swap_level(level_id)  # the brake's black builds the target; back on the ride, the van only (#555)
 	# Ack every rebuild: a new layout (Play again) or tier rebuilds the same
 	# target, and the host hides the new level's synchronizers until we ack it.
-	var built := build_key(level.level_id(), level.built_seed, level.built_difficulty)
+	var built := stage_key(build_key(level.level_id(), level.built_seed, level.built_difficulty), level.full)
 	if not multiplayer.is_server() and _online() and _acked_level != built and (_nights == null or _nights.synced()):
 		_acked_level = built
-		_level_built.rpc_id(1, level.level_id(), level.built_seed, level.built_difficulty)
+		_level_built.rpc_id(1, level.level_id(), level.built_seed, level.built_difficulty, level.full)
 		# Our copy of the level hid its synchronizers too (built offline, or by
 		# _load_level). On a client that also blocks RPCs to the host on those
 		# nodes ("a peer that cannot see this node"): no client could use the
@@ -2123,6 +2144,8 @@ func brief() -> Array[String]:
 	lines.append_array(level.ways_in())  # big maps (#259)
 	if score_line() > 0:
 		lines.push_front(I18n.pack("SCORE LINE: the job, or $%s secured. Less is a loss.", [money(score_line())]))
+	elif _score_line_on_arrival():
+		lines.push_front(I18n.pack("SCORE LINE: the job, or a share of the loot, sized up when you get there."))
 	if _job != null and _job.brief_line() != "":
 		lines.push_front(_job.brief_line())  # the job (#227) comes first, then the score line
 	if _planning != null:
@@ -2227,22 +2250,35 @@ func set_level(id: String) -> void:
 	print("[heist] next job: %s" % level.display_name())
 
 
-func _swap_level(id: String) -> void:
+## How _load_level builds (#555): as TargetLoad says for now, the target in
+## full, or the ride's van-only level.
+enum Build { AUTO, FULL, RIDE }
+
+
+func _swap_level(id: String, how := Build.AUTO) -> void:
 	if level != null:
 		remove_child(level)  # now, so the new level can take the same node names
 		level.queue_free()
-	_load_level(id)
+	_load_level(id, how)
 
 
 ## Client -> host: "I've built level `id`". Until then the host keeps the level's
 ## synchronizers hidden from that peer, so it never gets updates for nodes it
 ## doesn't have yet (joining, or right after a job-board switch).
 @rpc("any_peer", "call_remote", "reliable")
-func _level_built(id: String, built_seed := 0, tier := "") -> void:
-	if not multiplayer.is_server() or build_key(id, built_seed, tier) != _current_build():
-		return  # stale (an older layout or tier): they'll ack again once they've caught up
+func _level_built(id: String, built_seed := 0, tier := "", full := true) -> void:
+	if not multiplayer.is_server():
+		return
 	var peer := multiplayer.get_remote_sender_id()
-	_built_peers[peer] = _current_build()
+	# Kept even if we haven't caught up: at the brake a client can finish the
+	# target before the host does (#555); _load_level shows it then.
+	_built_peers[peer] = stage_key(build_key(id, built_seed, tier), full)
+	if _built_peers[peer] == _current_build():
+		_show_level_to(peer)  # else stale (an older layout or tier): they'll ack again once they've caught up
+
+
+## Host: `peer` has built what we have; its synchronizers and replays start.
+func _show_level_to(peer: int) -> void:
 	if _limp_bodies:
 		_limp_bodies.replay_to(peer)  # bodies lying about (#409): built there before their syncs show
 	for sync in _level_syncs():
@@ -2251,9 +2287,19 @@ func _level_built(id: String, built_seed := 0, tier := "") -> void:
 		_police.replay_to(peer)  # an assault already under way (#226)
 
 
+## The full target's build key for what's loaded (the ride's level too).
+func _full_build() -> String:
+	return build_key(level_id, layout_seed, difficulty)
+
+
 ## Host: what's built here now (a client's ack must match it).
 func _current_build() -> String:
-	return build_key(level_id, layout_seed, difficulty)
+	return stage_key(build_key(level_id, layout_seed, difficulty), level == null or not is_instance_valid(level) or level.full)
+
+
+## A build key for the ride's van-only level, or the full target's. Pure.
+static func stage_key(key: String, full: bool) -> String:
+	return key if full else key + "/ride"
 
 
 ## What a client has built, for its ack: target, layout and tier. Pure.
@@ -2278,15 +2324,21 @@ func _online() -> bool:
 
 
 ## Builds `id` (see Levels) as the Level child and points the rules at it.
-func _load_level(id: String) -> void:
+func _load_level(id: String, how := Build.AUTO) -> void:
 	level_id = id if Levels.has(id) else Levels.DEFAULT
 	level = Levels.create(level_id)
 	level.name = level_id
 	level.heist = self
+	_painted = ""  # the new level's van wants the paint too (the same target rebuilt: the brake, #555)
 	add_child(level)
 	if _nights:
 		_nights.plan(level_id, layout_seed)  # before the build: the bank builds tonight's night in
-	level.build()
+	if how == Build.FULL or (how == Build.AUTO and TargetLoad.wants_full(self)):
+		level.build()
+		if Network.is_online():
+			print("[ride] built %s in %d ms" % [level_id, roundi(level.build_ms)])
+	else:
+		level.build_ride()  # riding: the brake builds the target (#555)
 	if _move_watch:
 		_move_watch.grace_all()  # a new level: everyone moves (#255)
 	if _job:
@@ -2306,6 +2358,8 @@ func _load_level(id: String) -> void:
 	_panel = level.obstacles.get("panel")
 	_van_door = level.van_door
 	_teller = level.keyholder
+	if level.full:
+		_score_lines[_current_build()] = score_line()  # for the ride's brief next time (#555)
 	var brief_lines := PackedStringArray([tr("THE JOB")])
 	for b in brief():
 		brief_lines.append(I18n.show(b))
@@ -2316,6 +2370,18 @@ func _load_level(id: String) -> void:
 	if level_id in Levels.available():
 		_job_label.text += "\n" + tr("(the host picks the job here)")
 	fit_brief_board(_job_label, JOB_LABEL_SIZE)  # a long name (the Head Office) wraps and shrinks
+	if multiplayer.is_server() and _online():
+		_reshow_acked()
+
+
+## Host, after a build (#555): a client whose latest ack is what we've just
+## built (the full target acked before we built it, or a job board flipped back
+## and forth faster than it could follow) sees it now.
+func _reshow_acked() -> void:
+	for peer: int in _built_peers.keys():
+		if _built_peers[peer] != _current_build():
+			continue
+		_show_level_to(peer)  # its latest ack: it has exactly this build
 
 
 ## What every target shares in the van: the tool rack with the van tools, the
