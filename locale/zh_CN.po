@@ -2309,6 +2309,9 @@ msgstr ""
 msgid "Freeze? Like in the films?"
 msgstr ""
 
+msgid "Fresh flowers, fast"
+msgstr ""
+
 msgid "Frisk him"
 msgstr "搜他的身"
 
@@ -2736,6 +2739,9 @@ msgid "Handshake %d/%d — press {interact} when the needle is in the gold"
 msgstr ""
 
 msgid "Hang on, is that a knot? Hang on!"
+msgstr ""
+
+msgid "Hang up"
 msgstr ""
 
 msgid "Harbourmaster"
@@ -4398,6 +4404,9 @@ msgid "PAY PHONE (taped together)"
 msgstr ""
 
 msgid "PEST CONTROL — KEEP OUT"
+msgstr ""
+
+msgid "PETAL PUSHERS\n"
 msgstr ""
 
 msgid "PICK THE JOB"
