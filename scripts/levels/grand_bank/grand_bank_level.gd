@@ -145,7 +145,7 @@ func build_target() -> void:
 	_build_clink()
 	GBExtras.build(self)
 	set_pieces = GBSetPieces.build(self)  # stage 4: the set pieces and the smaller gags
-	GBRoomRoles.build(self)  # vault routes: every major room's contribution (roles/)
+	room_roles = GBRoomRoles.build(self)  # vault routes: every major room's contribution (roles/)
 	GBVariants.build(self)  # stage 6: the renovation, the open shortcuts, the spur, the dial, cameras down
 	# Tonight's bank night (stage 6: bank_nights.gd, scripts/levels/grand_bank/nights/).
 	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
@@ -176,6 +176,8 @@ func build_target() -> void:
 var population: GBPopulation
 ## Vault routes (#463): where levers send guards and staff (GBErrands).
 var errands: GBErrands
+## Vault routes (#461, #464): the room roles' node (the layers the crew is past).
+var room_roles: GBRoomRoles
 ## Stage 4's set pieces (GBSetPieces).
 var set_pieces: GBSetPieces
 ## Stage 3: the Clink (GBClink) and Pigeon Court's pigeons (GBPigeons).
@@ -323,6 +325,18 @@ func layer_routes() -> Array[Dictionary]:
 	return GBVariants.routes_open(GBRoutes.layer_routes(), variants)
 
 
+var _vault_routes: Array[Dictionary] = []
+var _vault_routes_seed := -1
+
+
+## The van route board's three routes (GBVaultRoutes), once per layout.
+func vault_routes() -> Array[Dictionary]:
+	if _vault_routes.is_empty() or _vault_routes_seed != built_seed:
+		_vault_routes = GBVaultRoutes.routes(self)
+		_vault_routes_seed = built_seed
+	return _vault_routes
+
+
 func jobs() -> Array[Dictionary]:
 	return GBRoutes.jobs(self)
 
@@ -352,7 +366,7 @@ func objective_ids() -> Array[String]:
 ## obstacles start over.
 func reset_target() -> void:
 	var manager: Node = population.manager if population != null else null
-	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons, set_pieces, errands]:
+	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons, set_pieces, errands, room_roles]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 

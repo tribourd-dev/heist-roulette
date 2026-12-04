@@ -808,6 +808,13 @@ func layer_routes() -> Array[Dictionary]:
 	return []
 
 
+## The routes into the vault the van's route board offers (vault routes, #465:
+## the Grand Bank's three, GBVaultRoutes): {id, style, name, steps}. Empty: no
+## route board and no Heisting for Dummies on this level.
+func vault_routes() -> Array[Dictionary]:
+	return []
+
+
 ## The level's pacing (Grand Bank, spec section 4): overrides of the police
 ## timer and the assault clock per tier ({"police": {tier: s}, "assault":
 ## {tier: s}}), "wave_interval" (s), "max_officers", a fixed "score_line"

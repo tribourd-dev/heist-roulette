@@ -50,7 +50,8 @@ DATA_FILES = ["scripts/gameplay/sabotage_tasks.gd", "scripts/gameplay/achievemen
               "scripts/levels/bank_level.gd", "scripts/levels/jewelry_level.gd", "scripts/levels/casino_level.gd",
               "scripts/levels/depot_level.gd", "scripts/levels/training_level.gd", "scripts/levels/chemical_level.gd",
               "scripts/levels/museum_level.gd", "scripts/levels/mansion_level.gd",
-              "scripts/levels/marina_level.gd", "scripts/levels/grand_bank/grand_bank_level.gd"]
+              "scripts/levels/marina_level.gd", "scripts/levels/grand_bank/grand_bank_level.gd",
+              "scripts/levels/grand_bank/gb_vault_routes.gd"]
 # The NPC line table (pre-recorded talk lines): every line is a caption, but the
 # actor's direction (a tone: the string before a list of takes, or a line marked
 # i18n-ignore) isn't player-facing.
