@@ -33,7 +33,7 @@ const DEFS := {
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and trip (stumble, the view tips, the lockpicks drop close by); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
 	"lemon_tools": {"timeout": 130.0, "about": "Bank, guards on hold (a lemon tool each run): the lemon laptop has its sticker, blue-screens at the panel, LMB smacks it back and the hack finishes; then the lemon lockpicks snap on the third missed pin at the office door and a spare set is back on the van rack 30 s later"},  # i18n-ignore
 	"slapstick": {"timeout": 90.0, "about": "Bank, guards on hold, the host is the saboteur (slapstick sabotage): hold T on the drill at the rack: it's the lemon now and the sticker stays on the laptop; hold T on a loot bag to rig it, pick it up, throw it: it bursts into confetti a short way off"},  # i18n-ignore
-	"lineup": {"timeout": 90.0, "about": "Bank, the host plus two stand-in bots, one bot forced to be the saboteur (the Lineup): the heist ends, the Lineup opens before the reveal, the host clicks the saboteur's name, the vote ends (the bots don't vote: time runs out), and the reveal shows the ballot and the verdict and the payout the right-guess line"},  # i18n-ignore
+	"lineup": {"timeout": 90.0, "about": "Bank, the host plus two stand-in bots, one bot forced to be the saboteur (the Lineup): the heist ends, the Lineup opens before the reveal, the host clicks the saboteur's mugshot in the line-up, the vote ends (the bots don't vote: time runs out), and the reveal shows the ballot and the verdict and the payout the right-guess line"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
 	"body_motion": {"timeout": 120.0, "about": "Bank (the jiggle): a stand-in crew member moved like a remote copy (snapshots at the send rate) walks up the staff stairs and sprints down (no landing squash), jumps (one landing squash, not flat), walks and stops three times (a little jiggle); then every guard and civilian watched for 12 s (a little jiggle at most)"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
@@ -2004,9 +2004,13 @@ static func _lineup(r: ScenarioRunner) -> void:
 	r.check("no reveal yet", 0, reveals.size(), reveals.is_empty())
 	await r.wait(0.5)
 	await r.shot("lineup")
-	var who := PlayerScript.name_for(4243)
-	var clicked := await r.click_button(who)
-	r.check("clicked the saboteur's name on the ballot", true, clicked)
+	# The ballot is a mugshot line-up (#424): point at the saboteur by clicking them.
+	var ballot: LineupScreen = lu.get_node_or_null("LineupScreen")
+	var at := ballot.point_of(4243) if ballot != null else Vector2(-1, -1)
+	r.check("the saboteur stands in the line-up", true, at.x >= 0.0)
+	if ballot != null and at.x >= 0.0:
+		await r.click_at(ballot.picture().get_global_rect().position + at, "mugshot 4243")
+	r.check("clicked the saboteur's mugshot: the ballot closes (I'm the only voter)", true, not lu.active)
 	var revealed := await r.wait_for(func() -> bool: return not reveals.is_empty(), Lineup.LINEUP_TIME + 3.0)
 	r.check("the reveal comes after the vote", true, revealed)
 	if not revealed:

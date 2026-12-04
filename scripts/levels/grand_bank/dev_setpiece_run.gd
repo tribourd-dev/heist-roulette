@@ -441,8 +441,13 @@ func _levers() -> String:
 		return "no levers"
 	var bad: Array[String] = []
 	var walkers := {}
+	var carried: String = await _carry_levers()
+	if carried != "":
+		bad.append(carried)
 	for l in levers:
-		if not l.pull(_id):
+		if l.active():
+			pass  # already running: carried there
+		elif not l.pull(_id):
 			bad.append(l.lever_id)
 			continue
 		for p in _lvl.guards + _lvl.civilians:
@@ -457,6 +462,42 @@ func _levers() -> String:
 		if d > 0.5:
 			moved += 1
 		_log("%s on an errand (%s): moved %.1f m" % [p.name, _lvl.errands.errand_of(p), d])
+	var we := get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment if get_tree().current_scene != null else null
+	var jammed := _lvl.cameras.filter(func(c: Node) -> bool: return c.is_jammed()).size()
+	var laser = _lvl.get_node_or_null("CartHatchLaser")
+	_log("cameras jammed %d/%d, cart hatch laser lit %s, ambient light %s, hazards %d" % [jammed, _lvl.cameras.size(),
+		laser.lit() if laser != null else "-", "%.2f" % we.environment.ambient_light_energy if we != null else "-", _sp.hazards().size()])
 	_log("%d/%d levers pulled, %d people on errands, %d walking" % [levers.size() - bad.size(), levers.size(), walkers.size(), moved])
 	var pulled := _events.count("lever_pulled")
 	return "" if bad.is_empty() and pulled == levers.size() and moved > 0 else "refused %s, %d pulled, %d walking" % [bad, pulled, moved]
+
+
+## The two carried levers, the way a player works them: the decaf (the order
+## swapped at the cafe's board in its window, the tray carried up to the
+## control room's desk) and the donuts (the box carried to the break room's
+## table). "" if both run, else what went wrong.
+func _carry_levers() -> String:
+	var decaf := _lvl.get_node_or_null("CafDecaf") as GBLever
+	var donuts := _lvl.get_node_or_null("GbrDonuts") as GBLever
+	if decaf == null or donuts == null:
+		return "no decaf or donuts"
+	_lvl.clock.elapsed = maxf(_lvl.clock.elapsed, 250.0)  # the control room's order is up (240-300)
+	await _put(Vector3(-22.0, 0, -4.8))
+	var swap: Dictionary = decaf.get_interaction("caf_order", _id)
+	decaf._use("caf_order", _id)
+	var tray: Node3D = decaf.get("tray")
+	_log("the order board: \"%s\"; swapped %s; the tray pickable %s" % [swap.get("prompt", ""), decaf.get("swapped"), tray.is_pickable()])
+	tray.carried_by = _id
+	await _put(Vector3(24.5, 3.7, -18.4))
+	var desk: Dictionary = decaf.get_interaction("caf_desk", _id)
+	decaf._use("caf_desk", _id)
+	_log("the monitor desk: \"%s\"; dozing %s; cameras watched %s" % [desk.get("prompt", ""), decaf.active(), _lvl.cameras_watched()])
+	var box: Node3D = donuts.get("box")
+	box.carried_by = _id
+	await _put(Vector3(17.5, 3.7, -43.2))
+	var table: Dictionary = donuts.get_interaction("gbr_table", _id)
+	donuts._use("gbr_table", _id)
+	_log("the break room table: \"%s\"; donut time %s" % [table.get("prompt", ""), donuts.active()])
+	if not decaf.active() or _lvl.cameras_watched() or not donuts.active():
+		return "carried: decaf %s, donuts %s" % [decaf.active(), donuts.active()]
+	return ""

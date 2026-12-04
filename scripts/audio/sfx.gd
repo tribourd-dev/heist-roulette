@@ -191,6 +191,9 @@ const EVENTS := {
 	"route_voted": {"sound": "", "at": ""},
 	"route_chosen": {"sound": "", "at": ""},
 	"route_step_done": {"sound": "", "at": ""},
+	"manual_read": {"sound": "", "at": ""},
+	"manual_shut": {"sound": "", "at": ""},
+	"manual_confiscated": {"sound": "", "at": ""},
 	# Stage 3 (#353): the Clink and the pigeons. Silent until their own sounds
 	# (docs/ASSET_MANIFEST.md: a cell door's clang, a flock taking off); the
 	# pigeons' noise already brings the guards.
@@ -235,6 +238,8 @@ const EVENTS := {
 	"ledger_read": {"sound": "tool_pickup", "at": "by"},
 	"freezer_friend": {"sound": "door_unlock", "at": "by"},
 	"freezer_guard": {"sound": "door_unlock", "at": "by"},
+	"freezer_banged_out": {"sound": "", "at": ""},  # vault routes (#491): the rover bangs out (its sound: ASSET_MANIFEST)
+	"freezer_lure": {"sound": "", "at": ""},  # the thrown thing's own landing is the sound
 	"sign_edited": {"sound": "door_break", "at": "by"},
 	"sell_bell": {"sound": "alarm_bell", "at": ""},
 	"stampede_bowled": {"sound": "takedown_thud", "at": ""},

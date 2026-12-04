@@ -5,7 +5,7 @@
 # times (tests/test_timings.tsv; file size for files not in it) and each shard
 # runs in its own headless Godot with its own HR_TEST_PORT and its own user data
 # dir (APPDATA / XDG_DATA_HOME), so ports and user:// saves can't collide.
-#   TEST_JOBS=N              shards (default: half the cores, 1..6); 1 = one process, as before
+#   TEST_JOBS=N              shards (default: half the cores, 1..9); 1 = one process, as before
 #   TEST_TIMINGS_UPDATE=1    rewrite tests/test_timings.tsv from this run
 # Exits non-zero if any shard fails, a test script fails to parse, no tests ran
 # (GUT itself exits 0 then), or the number of tests run isn't the number of
@@ -21,7 +21,7 @@ OUT="$REPO_ROOT/.smoke/unit"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 TIMINGS="$REPO_ROOT/tests/test_timings.tsv"
-MAX_JOBS=6  # this checkout's port block has room for 6: check_port 4..9
+MAX_JOBS=9  # this checkout's port block has room for 9: check_port 1..9
 
 # Godot wants native paths on Windows (C:/...), plain ones elsewhere.
 native_path() {
@@ -82,7 +82,9 @@ if [[ -n "${HR_TEST_PORT:-}" ]]; then
 elif (( jobs == 1 )); then
 	port_of() { check_port 2; }  # as before
 else
-	port_of() { check_port $(( 4 + $1 )); }  # clear of smoke (+0), session (+1..+3), playtests (+10 up)
+	# Clear of smoke (+0) and the playtests (+10 up). The session check's lanes use
+	# +1..+4 too, but check.sh runs its stages one after another.
+	port_of() { check_port $(( 1 + $1 )); }
 fi
 
 pids=()

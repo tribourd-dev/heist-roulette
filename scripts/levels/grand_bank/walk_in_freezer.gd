@@ -6,6 +6,8 @@ extends GBSetPiece
 ## latch it (SHUT_TIME), and unlatch it again.
 ## - Shut a guard in: he's out of the run (out cold, for the rules), and he
 ##   thumps on the door (THUMP_NOISE every THUMP_EVERY s) while it's latched.
+##   After GUARD_TIME he bangs it open himself and, cross, searches the cold
+##   store (vault routes #491, cold storage: roles/cld_cold.gd lures him in).
 ## - Shut a friend in: they shiver, their view frosts over, and someone has to
 ##   come and let them out. Nobody is shut in for good: after ESCAPE_TIME the
 ##   latch rattles loose by itself.
@@ -26,6 +28,13 @@ const OPEN_TIME := 0.6
 const THUMP_NOISE := 4.0
 const THUMP_EVERY := 4.0
 const ESCAPE_TIME := 45.0
+## A guard shut in bangs the door open after this long (s), then investigates
+## the cold store (vault routes #491; the spec's cold storage, section 3b).
+const GUARD_TIME := 120.0
+## Where he looks round once he's out (unmirrored floor point): the cold store.
+const SEARCH_AT := Vector3(-20.0, B1, -42.0)
+## How long he has to come round and start looking (s), before giving up.
+const ANGRY_WAIT := 10.0
 const OUT_COLD := 100000.0
 ## A guard let out comes round this long after the door opens (s): he was out
 ## of the run only while it stayed latched (QA, gb-grand: latch and unlatch
@@ -43,6 +52,8 @@ var _swing := 1.0                # every peer: 0 shut .. 1 open (propped)
 var _latched_for := 0.0          # host
 var _thump_t := 0.0              # host
 var _frozen_guards: Array = []   # host: guards shut in this time
+var _angry: Array = []           # host: guards who banged out, to start searching once they're up
+var _angry_t := 0.0              # host
 var _frost: ColorRect
 
 
@@ -55,6 +66,7 @@ func reset() -> void:
 	latched = false
 	_latched_for = 0.0
 	_frozen_guards.clear()
+	_angry.clear()
 
 
 func build_look() -> void:
@@ -189,7 +201,10 @@ func _use(_target: String, peer: int) -> void:
 # --- Host: thumping, the latch rattling loose --------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	if not multiplayer.is_server() or not latched or heist == null or not heist.is_active():
+	if not multiplayer.is_server() or heist == null or not heist.is_active():
+		return
+	_step_angry(delta)
+	if not latched:
 		return
 	_latched_for += delta
 	_thump_t -= delta
@@ -204,6 +219,34 @@ func _physics_process(delta: float) -> void:
 		latched = false
 		_thaw()
 		print("[setpiece] the freezer's latch rattled loose")
+	elif not _frozen_guards.is_empty() and _latched_for >= GUARD_TIME:
+		bang_out()
+
+
+## Host: a guard shut in GUARD_TIME bangs the door open; once he's up, he
+## searches the cold store.
+func bang_out() -> void:
+	latched = false
+	_angry = _frozen_guards.duplicate()
+	_angry_t = ANGRY_WAIT
+	for g in _angry:
+		if is_instance_valid(g):
+			print("[setpiece] %s banged the freezer open" % g.name)
+			heist.heist_event.emit("freezer_banged_out", {"guard": str(g.name)})
+	_thaw()
+
+
+## Host: the guards who banged out start searching as soon as they're up.
+func _step_angry(delta: float) -> void:
+	if _angry.is_empty():
+		return
+	_angry_t -= delta
+	for g in _angry.duplicate():
+		if not is_instance_valid(g) or _angry_t <= 0.0:
+			_angry.erase(g)
+		elif not g.is_out():
+			g.investigate(lvl.to_global(lvl._m(SEARCH_AT)))
+			_angry.erase(g)
 
 
 ## Host: the door's open again: whoever was shut in comes round, shivering.

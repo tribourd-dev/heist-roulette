@@ -89,18 +89,21 @@ func test_spots_are_reachable() -> void:
 	for s in [0, 1, 2, 7]:
 		var heist = _build(s)
 		var lvl: GrandBankLevel = heist.level
-		var map: RID = lvl.get_world_3d().navigation_map
+		# The level's own map: the shared one can still answer with the last
+		# seed's freed layout (seed 7 got a floor 3 m off, on CI).
+		var map: RID = await NavSettle.own_map(lvl)
 		for i in 300:
-			await get_tree().physics_frame
 			var probe := lvl.to_global(lvl._m(Vector3(0, 0, -10)))
-			if NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 1.0:
+			if NavigationServer3D.map_get_iteration_id(map) > 0 					and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 1.0:
 				break
+			await get_tree().physics_frame
 		for code: String in GBRoomRoles.ROWS:
 			var at := lvl.to_global(GBRoomRoles.spot(lvl, code))
 			var q := NavigationServer3D.map_get_closest_point(map, at)
 			var flat := Vector2(q.x - at.x, q.z - at.z).length()
 			assert_true(flat <= 0.6 and absf(q.y - at.y) < 1.0, "seed %d %s: %s is %.2f m from the navmesh (%s)" % [s, code, at, flat, q])
 		await _free(heist)
+		NavigationServer3D.free_rid(map)
 
 
 func _build(layout_seed: int):
