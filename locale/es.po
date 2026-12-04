@@ -814,6 +814,9 @@ msgstr "ALARMA"
 msgid "ANVIL & SONS ▼12"
 msgstr ""
 
+msgid "APPOINTMENTS"
+msgstr ""
+
 msgid "ARCHIVES"
 msgstr ""
 
@@ -1126,7 +1129,13 @@ msgstr "Una cizalla la abre sin ruido"
 msgid "Bonk Bonk"
 msgstr ""
 
+msgid "Book a box viewing (the vault clerk will walk you down)"
+msgstr ""
+
 msgid "Book a box viewing at the appointment desk"
+msgstr ""
+
+msgid "Booked: find the vault clerk in the deposit hall downstairs"
 msgstr ""
 
 msgid "Borrow Mr Fennimore's bowler hat (don't wake him)"
@@ -6048,6 +6057,12 @@ msgstr ""
 msgid "The alarm went off."
 msgstr ""
 
+msgid "The appointment desk: customers only"
+msgstr ""
+
+msgid "The appointment desk: the vault clerk isn't at work"
+msgstr ""
+
 msgid "The armoured car is unloading: the hoist gates are open"
 msgstr ""
 
@@ -6702,6 +6717,12 @@ msgstr ""
 msgid "The vault"
 msgstr ""
 
+msgid "The vault clerk hit the panic button!"
+msgstr ""
+
+msgid "The vault clerk is walking a customer to the day gate"
+msgstr ""
+
 msgid "The vault door"
 msgstr ""
 
@@ -6730,6 +6751,9 @@ msgid "The vault, at the back: the clerk's key opens the bullion cage. The gold 
 msgstr ""
 
 msgid "The vice-presidents' offices, executive floor, north-east: two of the three desks have a sticky note with a digit."
+msgstr ""
+
+msgid "The viewing is booked and the day gate is open"
 msgstr ""
 
 msgid "The vintage car keys"
