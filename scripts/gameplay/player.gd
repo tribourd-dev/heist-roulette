@@ -848,7 +848,9 @@ func _physics_process(delta: float) -> void:
 	# Heisting for Dummies (#469): hold aim with the manual to read it (the host decides).
 	if controls_active:
 		ManualItem.want_read(_heist, id, Input.is_action_pressed("aim"))
-	var reading := ManualItem.reading_by(_heist, id)  # both hands on the book: slow, no sprint, no actions
+		MapItem.want_read(_heist, id, Input.is_action_pressed("aim"))  # the bank's map, the same way (#575)
+	# Both hands on the book or the map: slow, no sprint, no actions.
+	var reading := ManualItem.reading_by(_heist, id) or MapItem.reading_by(_heist, id)
 	var sprinting := controls_active and not carrying and not aiming and not reading and not staggered and Input.is_action_pressed("sprint") and input != Vector2.ZERO
 	if sprinting:
 		crouching = false
