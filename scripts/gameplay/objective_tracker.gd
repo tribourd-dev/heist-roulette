@@ -23,7 +23,7 @@ const HANDLED := [
 	"card_shark", "dispatcher", "loudmouth", "butterfingers", "smoke_show", "freed_hostage", "hands_full",
 	"getaway_driver", "lights_out", "crowd_pleaser", "wrong_truck",
 	"silent_pro", "line_cutter", "brawler", "crowd_control", "zapper", "trigger_happy",
-	"tape_thief", "movie_star", "deal_maker", "pickpocket",
+	"tape_thief", "movie_star", "deal_maker", "pickpocket", "call_home",
 ]
 
 ## Which tool a heist event shows someone used (for tool_master).
@@ -76,7 +76,7 @@ static func new_facts() -> Dictionary:
 		"safe": [], "cloned": [], "card_door": [], "dispatch": [], "thrown": [], "smoke": [], "untied": [],
 		"silent": {}, "brute": [], "line_cut": [], "line_back": false, "called": false, "held_up": {}, "zapped": [], "shots": [],
 		"took": [], "drove": 0, "blackout": [], "noticed": [], "reported_on": [], "empty_truck": [],
-		"tapes": 0, "taped": [], "deals": [], "phones": [],
+		"tapes": 0, "taped": [], "deals": [], "phones": [], "called_home": [],
 	}
 
 
@@ -158,6 +158,9 @@ static func record(f: Dictionary, kind: String, d: Dictionary) -> void:
 			f.line_back = false
 			if not f.called:
 				f.line_cut.append(d.get("by", 0))
+		"phone_call":
+			if d.get("kind", "") == "home" and not d.get("by", 0) in f.called_home:
+				f.called_home.append(d.get("by", 0))
 		"phone_repaired":
 			f.line_back = true  # the line works again (#512)
 		"police_called":
@@ -287,6 +290,8 @@ static func evaluate(objective: String, peer: int, f: Dictionary, outcome: Dicti
 			return peer in f.deals
 		"pickpocket":
 			return peer in f.phones
+		"call_home":
+			return peer in f.get("called_home", [])
 		"tape_thief":
 			return f.tapes == peer
 		"movie_star":

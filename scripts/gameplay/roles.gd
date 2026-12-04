@@ -37,6 +37,10 @@ var _left: Array[int] = []
 ## between heists), so our own client can offer the saboteur's levers
 ## (saboteur_levers.gd). Never anyone else's: the host re-checks every lever.
 var my_role := ""
+## Every peer: our OWN crew objective ("" for the saboteur, a spectator, or
+## between heists), so our own client can offer what it needs (the pay phone's
+## "Make a call" for call_home, #513). Never anyone else's.
+var my_objective := ""
 
 
 var _lineup: Lineup  # the vote before the reveal (#376)
@@ -58,7 +62,9 @@ func _ready() -> void:
 	Network.session_ended.connect(_clear)
 	Network.session_ended.connect(_lineup.reset_local)  # no ballot left over the menu
 	Network.session_ended.connect(func() -> void: my_role = "")
+	Network.session_ended.connect(func() -> void: my_objective = "")
 	reveal_received.connect(func(_r: Dictionary) -> void: my_role = "")
+	reveal_received.connect(func(_r: Dictionary) -> void: my_objective = "")
 
 
 # --- Host-only API ---------------------------------------------------------------
@@ -304,6 +310,11 @@ func _send_role(peer: int, payload: Dictionary) -> void:
 		_receive_role.rpc_id(peer, payload)
 
 
+## Host: `peer`'s crew objective in the heist in progress, or "".
+func objective_of(peer: int) -> String:
+	return str(_deal.get("objectives", {}).get(peer, ""))
+
+
 ## The saboteur of the heist in progress (host), or -1.
 func current_saboteur() -> int:
 	return _deal.get("saboteur", -1)
@@ -335,6 +346,7 @@ func _level_id() -> String:
 @rpc("authority", "call_remote", "reliable")
 func _receive_role(payload: Dictionary) -> void:
 	my_role = str(payload.role)
+	my_objective = str(payload.get("objective_id", ""))
 	if Network.dev_log_positions:
 		print("[roles] my role: %s %s" % [payload.role, payload.objective_id])
 	role_received.emit(payload.role, payload.objective_id, payload.task_lines)
