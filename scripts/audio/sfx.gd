@@ -273,6 +273,9 @@ const EVENTS := {
 	"grille_appointment": {"sound": "door_unlock", "at": "by"},
 	"counterweight_loaded": {"sound": "", "at": ""},  # the coin store (#503): clanks in ASSET_MANIFEST
 	"hoist_fast": {"sound": "", "at": ""},
+	"viewing_booked": {"sound": "", "at": ""},  # the SDR desk (#499): the gate opening is keyholder_opened
+	"viewing_escort": {"sound": "", "at": ""},
+	"viewing_off": {"sound": "", "at": ""},
 	"rope_tied": {"sound": "", "at": ""},  # the bridge rope (#501): placeholders, ASSET_MANIFEST
 	"rope_slid": {"sound": "", "at": ""},
 	"wall_kicked": {"sound": "door_break", "at": "by"},
