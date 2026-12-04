@@ -77,6 +77,9 @@ var dev_grand_run := 0
 ## routes (or route 1-3) step by step (host); -1 all three, 0 off.
 var dev_vault_route_run := 0
 var dev_stealth_run := false
+## --dev-informant-run (#519): the Informant's loop by script on the bank (dev_informant_run.gd):
+## missions, the call, the sting, the stall, and its three endings. Forces the host as saboteur.
+var dev_informant_run := false
 ## --one-more-thing (host): the bank's Founder's Statue encounter, playable at
 ## once (dev_statue_run.gd). --dev-statue-run: both peers play it by script.
 var dev_one_more_thing := false
@@ -340,7 +343,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "knock_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "vault_route_run": 0, "talk_brain": "scripted", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false, "customize_tab": "", "dev_award": ""}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "knock_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "vault_route_run": 0, "talk_brain": "scripted", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false, "customize_tab": "", "dev_award": "", "informant_run": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -371,6 +374,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 		elif arg == "--dev-heist-run":
 			result.heist_run = true
 			result.start_heist = true
+		elif arg == "--dev-informant-run":
+			result.informant_run = true
 		elif arg == "--dev-stealth-run":
 			result.stealth_run = true
 			result.start_heist = true
@@ -593,6 +598,9 @@ func apply_dev_args() -> void:
 	dev_talk_host = args.talk_host
 	dev_orders_host = args.orders_host
 	dev_saboteur = args.saboteur
+	dev_informant_run = args.informant_run
+	if dev_informant_run and dev_saboteur == NOT_FORCED:
+		dev_saboteur = 1  # the host is the informant
 	dev_net_delay_ms = args.net_delay
 	dev_open_mic = args.open_mic
 	dev_voice_test = args.voice_test and OS.is_debug_build()

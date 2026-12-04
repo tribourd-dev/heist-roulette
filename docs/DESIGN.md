@@ -375,7 +375,7 @@ The depot becomes a big map (`scripts/levels/depot_level.gd`; ASCII plan at the 
 
 - Spec: `docs/superpowers/specs/2026-11-29-tutorial-heist-design.md`. `scripts/gameplay/tutorial.gd` runs a host step machine over the `training` warehouse.
   - **Part 1** (11 steps): you're crew and the bot Rook is the saboteur.
-  - **Part 2** (5 steps): you're the saboteur. The practice warehouse has no assault, so there the police arriving still wins; the last steps say how a real job differs (stall the van, tip off the cops, keep the crew short of the score). Part 1's reveal says some heists have no saboteur at all.
+  - **Part 2** (5 steps): you're the saboteur. The practice warehouse has no assault, so there the police arriving still wins; the last steps say how a real job differs. (Being rewritten for the informant's loop, missions, the call and the sting, in #518; the old lines still name the retired tip.) Part 1's reveal says some heists have no saboteur at all.
   - Steps finish on heist events made by a player (not a bot, unless the step is about the bot helping) or on checks. A hint shows after 20 s, and "[F2] skip" after 60 s.
   - An alarm that trips too early in part 1 is called off. A heist that ends early jumps to the reveal, so it never gets stuck.
 - **Bots** (solo only): Rook, Ace and Mouse are host-local fake peers (`Network.bot_ids`) with real player bodies.
@@ -398,7 +398,7 @@ Spec: `docs/superpowers/specs/2026-11-29-progression-economy-design.md`. Progres
   - The crew split the secured cash; anyone left behind gets half. A getaway short of the score line pays a quarter.
   - **Quiet job:** crew who win a heist where the alarm never rang get +25 % of their cut.
   - A completed objective pays its bonus.
-  - The saboteur gets a fixed $6k for a win or $1.5k for a loss.
+  - The saboteur gets a fixed $6k for a win (the sting, #516) or $1.5k for a loss: anything else, the bank's win (SWAT, everyone caught) included. Open question in the Informant spec: whether the bank's win should pay the informant less.
   - Everyone gets $500 for finishing, and $0 for leaving early.
   - **A heist under 2 minutes** pays everything but your cut pro rata (the $500, the objective, the job bonus, the saboteur's pay, the finishing and win XP): a 25 s smash-and-grab or a quick bust isn't worth farming.
   - One heist pays at most $25k.
