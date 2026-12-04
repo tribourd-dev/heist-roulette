@@ -11,10 +11,11 @@ extends Node
 ## --shot taken a few seconds in catches the moment mid-action.
 ##
 ## IDs: door, tubes, polisher, conveyor, vault, chandelier, roulette, clock,
-## freezer, sign, gags, bell (the trading floor's SELL! bell, #430).
+## freezer, sign, gags, bell (the trading floor's SELL! bell, #430), levers (the
+## vault routes' lever rooms, #485-#495: every one pulled).
 
 const IDS: Array[String] = ["door", "tubes", "polisher", "conveyor", "vault", "chandelier", "roulette", "clock",
-	"freezer", "sign", "gags", "bell"]
+	"freezer", "sign", "gags", "bell", "levers"]
 
 var _heist: Node
 var _lvl: GrandBankLevel
@@ -426,3 +427,41 @@ func _bell() -> String:
 		punches.staggered.has(_id) if punches != null else "?", g.name if g != null else "-", looked, again.get("prompt", "")])
 	var ok: bool = _had("sell_bell") and bowled and bool(again.get("info_only", false))
 	return "" if ok else "events %s, guard looked %s, again %s" % [_events, looked, again]
+
+
+## Vault routes (#485-#495): pull every lever room's lever in turn (the effect,
+## as a hold of E or the set piece's event would), then check each one runs:
+## its public banner, the people its errand sends walking off, its window.
+func _levers() -> String:
+	var levers: Array[GBLever] = []
+	for l in get_tree().get_nodes_in_group("gb_levers"):
+		if l is GBLever and _lvl.is_ancestor_of(l):
+			levers.append(l)
+	if levers.is_empty():
+		return "no levers"
+	var bad: Array[String] = []
+	var walkers := {}
+	for l in levers:
+		if not l.pull(_id):
+			bad.append(l.lever_id)
+			continue
+		for p in _lvl.guards + _lvl.civilians:
+			if is_instance_valid(p) and _lvl.errands.on_errand(p) and not walkers.has(p):
+				walkers[p] = p.global_position
+		_log("%s pulled: running %s, %d s" % [l.lever_id, l.active(), int(l.seconds_left())])
+	_log("banner: %s" % " | ".join(_lvl.banner_lines(_id)))
+	await _wait(4.0)
+	var moved := 0
+	for p: Node3D in walkers:
+		var d: float = p.global_position.distance_to(walkers[p])
+		if d > 0.5:
+			moved += 1
+		_log("%s on an errand (%s): moved %.1f m" % [p.name, _lvl.errands.errand_of(p), d])
+	var we := get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment if get_tree().current_scene != null else null
+	var jammed := _lvl.cameras.filter(func(c: Node) -> bool: return c.is_jammed()).size()
+	var laser = _lvl.get_node_or_null("CartHatchLaser")
+	_log("cameras jammed %d/%d, cart hatch laser lit %s, ambient light %s, hazards %d" % [jammed, _lvl.cameras.size(),
+		laser.lit() if laser != null else "-", "%.2f" % we.environment.ambient_light_energy if we != null else "-", _sp.hazards().size()])
+	_log("%d/%d levers pulled, %d people on errands, %d walking" % [levers.size() - bad.size(), levers.size(), walkers.size(), moved])
+	var pulled := _events.count("lever_pulled")
+	return "" if bad.is_empty() and pulled == levers.size() and moved > 0 else "refused %s, %d pulled, %d walking" % [bad, pulled, moved]

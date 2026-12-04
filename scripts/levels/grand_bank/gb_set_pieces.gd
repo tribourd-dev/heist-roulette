@@ -113,7 +113,11 @@ func masks_noise(point: Vector3, radius: float) -> bool:
 
 ## Every peer (SlipTrip): wet floors and anything else that trips a sprinter.
 func hazards() -> Array[Dictionary]:
-	return polisher.hazards() if polisher != null else ([] as Array[Dictionary])
+	var out: Array[Dictionary] = polisher.hazards().duplicate() if polisher != null else ([] as Array[Dictionary])
+	for p in pieces:
+		if p is GBLever and (p as GBLever).active():
+			out.append_array((p as GBLever).hazards())  # vault routes (#463): a lever's spill (the flood)
+	return out
 
 
 ## Every peer (guard.can_spot): how far guards recognise `p`, as a factor of

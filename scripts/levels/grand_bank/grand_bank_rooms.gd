@@ -269,6 +269,24 @@ static func rooms_on(k: int) -> Array[Dictionary]:
 	return out
 
 
+## Is there a room `code` on storey `k`? (GBRoomRoles' rows.) Pure.
+static func has_room(code: String, k: int) -> bool:
+	for r in rooms_on(k):
+		if r.code == code:
+			return true
+	return false
+
+
+## Is `point` (unmirrored; only x and z matter) inside room `code`'s rects on storey `k`? Pure.
+static func contains(code: String, k: int, point: Vector3) -> bool:
+	for r in rooms_on(k):
+		if r.code == code:
+			for rect: Rect2 in r.rects:
+				if rect.has_point(Vector2(point.x, point.z)):
+					return true
+	return false
+
+
 ## Door gaps: [k, x, z, width, along] or [k, x, z, width, along, options].
 ## `along` "x": the wall runs along x (the door is in a wall at that z); "z":
 ## the wall runs along z. From the spec's door tables; the ones it leaves out

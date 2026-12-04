@@ -180,6 +180,17 @@ const EVENTS := {
 	"door_opened_remotely": {"sound": "", "at": ""},
 	"key_taken": {"sound": "tool_pickup", "at": "by"},
 	"key_frisked": {"sound": "", "at": ""},
+	# Vault routes (#462, #463): the crew's notebook, key passes, levers and errands.
+	# Levers make their own noise (heist.make_noise); a room's own sound comes with its
+	# script (docs/ASSET_MANIFEST.md).
+	"note_taken": {"sound": "tool_pickup", "at": "by"},
+	"key_used": {"sound": "door_unlock", "at": "by"},
+	"lever_pulled": {"sound": "", "at": ""},
+	"lever_ended": {"sound": "", "at": ""},
+	"errand_ended": {"sound": "", "at": ""},
+	"route_voted": {"sound": "", "at": ""},
+	"route_chosen": {"sound": "", "at": ""},
+	"route_step_done": {"sound": "", "at": ""},
 	# Stage 3 (#353): the Clink and the pigeons. Silent until their own sounds
 	# (docs/ASSET_MANIFEST.md: a cell door's clang, a flock taking off); the
 	# pigeons' noise already brings the guards.

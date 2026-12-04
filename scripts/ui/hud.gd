@@ -86,6 +86,8 @@ func _ready() -> void:
 	resized.connect(_place_stats)
 
 	add_child(DetectionIndicatorScript.new())
+	add_child(PrepBoard.new())  # vault routes (#464): the Grand Bank's six layer pips and the hold-B board
+	add_child(RouteLine.new())  # vault routes (#467): "Next: ..." under the mode badge
 
 	_banner = _make_label(20)
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)

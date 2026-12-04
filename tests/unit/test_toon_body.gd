@@ -141,6 +141,172 @@ func test_juice_returns_to_rest() -> void:
 	assert_almost_eq(b.juice(), 0.0, 0.01, "settled within 0.5 s")
 
 
+## The jiggle (2026-12-03): the squash went on top of the eased torso scale and
+## compounded, so a landing at 144 fps squashed a body to half its height. The
+## lowest torso height after a landing, at a frame rate.
+func _landing_low(fps: float) -> float:
+	var b := _built()
+	var dt := 1.0 / fps
+	for i in int(fps):  # a second in the air
+		b.apply_state({"airborne": true}, dt)
+	var low := 9.0
+	for i in int(fps):  # landed, a second
+		b.apply_state({}, dt)
+		low = minf(low, b.part("body").scale.y)
+	return low
+
+
+func test_a_landing_squashes_the_same_at_any_frame_rate() -> void:
+	var at60 := _landing_low(60.0)
+	assert_between(at60, 0.82, 0.92, "a landing: a squash you see, not a flattening")
+	for fps: float in [30.0, 144.0, 240.0]:
+		assert_almost_eq(_landing_low(fps), at60, 0.015, "the same squash at %d fps" % fps)
+
+
+func test_a_stop_is_a_little_jiggle_at_any_frame_rate() -> void:
+	for fps: float in [60.0, 144.0, 240.0]:
+		var b := _built()
+		var dt := 1.0 / fps
+		for i in int(fps):
+			b.apply_state({"speed": 1.6}, dt)
+		var low := 9.0
+		for i in int(fps):
+			b.apply_state({"speed": 0.0}, dt)
+			low = minf(low, b.part("body").scale.y)
+		assert_gt(low, 0.92, "stopping at %d fps: a few per cent (was 25 %% at 144 fps)" % fps)
+
+
+func test_a_speed_hovering_round_the_walk_threshold_does_not_bounce() -> void:
+	var b := _built()
+	for i in 60:
+		b.apply_state({}, 1.0 / 60.0)
+	var kicks := 0
+	var was := false
+	for i in 240:  # four seconds, the speed flickering over and under WALK_AT
+		var spd := 0.5 if (i / 6) % 2 == 0 else 0.1  # over WALK_AT, under MOVE_OFF
+		b.apply_state({"speed": spd}, 1.0 / 60.0)
+		var on := b.juice() != 0.0
+		if on and not was:
+			kicks += 1
+		was = on
+	assert_lte(kicks, 1, "at most the first start squashes (was one per crossing)")
+
+
+func test_a_start_after_a_rest_stretches_and_a_short_walk_does_not_squash() -> void:
+	var b := _built()
+	for i in 60:  # a second at rest
+		b.apply_state({}, 1.0 / 60.0)
+	var low := 0.0
+	for i in 6:
+		b.apply_state({"speed": 1.6}, 1.0 / 60.0)
+		low = minf(low, b.juice())
+	assert_lt(low, -0.02, "setting off after a rest: a stretch")
+	for i in 30:  # let it settle, still walking (0.6 s in all)
+		b.apply_state({"speed": 1.6}, 1.0 / 60.0)
+	var c := _built()
+	for i in 60:
+		c.apply_state({}, 1.0 / 60.0)
+	for i in 60:
+		c.apply_state({"speed": 1.6}, 1.0 / 60.0)
+	for i in 60:
+		c.apply_state({}, 1.0 / 60.0)
+	# A walk shorter than GAIT_SETTLE, then a stop: no squash for the stop.
+	for i in int(ToonBody.GAIT_SETTLE * 60.0) - 3:
+		c.apply_state({"speed": 1.6}, 1.0 / 60.0)
+	for i in 60:
+		c.apply_state({}, 1.0 / 60.0)
+	var peak := 0.0
+	for i in 30:
+		c.apply_state({}, 1.0 / 60.0)
+		peak = maxf(peak, c.juice())
+	assert_eq(peak, 0.0, "settled again")
+	var d := _built()
+	for i in 60:
+		d.apply_state({}, 1.0 / 60.0)
+	for i in int(ToonBody.GAIT_SETTLE * 60.0) + 30:
+		d.apply_state({"speed": 1.6}, 1.0 / 60.0)
+	for i in 6:
+		d.apply_state({}, 1.0 / 60.0)
+	var stop_peak := 0.0
+	for i in 10:
+		d.apply_state({}, 1.0 / 60.0)
+		stop_peak = maxf(stop_peak, d.juice())
+	assert_gt(stop_peak, 0.02, "a stop after a real walk still jiggles a little")
+
+
+func test_a_short_walk_then_a_stop_is_no_squash() -> void:
+	var b := _built()
+	for i in 60:
+		b.apply_state({}, 1.0 / 60.0)
+	for i in 12:  # 0.2 s walk (shorter than GAIT_SETTLE)
+		b.apply_state({"speed": 1.6}, 1.0 / 60.0)
+	for i in 60:  # the start's stretch settles meanwhile? No: watch only the stop
+		b.apply_state({}, 1.0 / 60.0)
+		if i > 30:
+			assert_almost_eq(b.juice(), 0.0, 0.002, "no squash for a stop that follows a short walk")
+
+
+func test_hits_and_the_mask_still_kick() -> void:
+	var b := _built()
+	for i in 30:
+		b.apply_state({}, 1.0 / 60.0)
+	var peak := 0.0
+	for i in 6:
+		b.apply_state({"staggered": true}, 1.0 / 60.0)
+		peak = maxf(peak, b.juice())
+	assert_gt(peak, 0.08, "a hit squashes")
+	var m := _built()
+	for i in 30:
+		m.apply_state({}, 1.0 / 60.0)
+	var low := 0.0
+	for i in 6:
+		m.apply_state({"masked": true}, 1.0 / 60.0)
+		low = minf(low, m.juice())
+	assert_lt(low, -0.03, "masking up pops")
+
+
+func test_odd_frame_times_and_bad_numbers_settle() -> void:
+	var b := _built()
+	b.kick_juice(0.35)
+	b.apply_state({}, 0.0)
+	assert_true(is_finite(b.juice()), "a zero frame")
+	b.apply_state({}, 5.0)
+	assert_lte(absf(b.juice()), ToonBody.JUICE_MAX, "a 5 s hitch: capped")
+	b._juice_v = NAN
+	b.apply_state({}, 1.0 / 60.0)
+	assert_true(is_finite(b.juice()), "a NaN spring recovers")
+	b.kick_juice(0.35)
+	var peak := 0.0
+	for i in 10:
+		b.apply_state({}, 1.0 / 60.0)
+		peak = maxf(peak, b.juice())
+	assert_gt(peak, 0.05, "and squashes again after it")
+	assert_true(b.part("body").scale.is_finite(), "the torso stays finite")
+
+
+func test_a_hop_shorter_than_air_min_is_no_landing() -> void:
+	var b := _built()
+	for i in 30:
+		b.apply_state({}, 1.0 / 60.0)
+	for i in int(ToonBody.AIR_MIN * 60.0) - 2:
+		b.apply_state({"airborne": true}, 1.0 / 60.0)
+	var peak := 0.0
+	for i in 30:
+		b.apply_state({}, 1.0 / 60.0)
+		peak = maxf(peak, absf(b.juice()))
+	assert_eq(peak, 0.0, "a stair's blip of 'airborne' doesn't squash")
+
+
+func test_the_squash_is_capped() -> void:
+	var b := _built()
+	for i in 10:
+		b.kick_juice(1.0)
+	for i in 30:
+		b.apply_state({}, 1.0 / 144.0)
+		assert_lte(absf(b.juice()), ToonBody.JUICE_MAX + 0.0001)
+	assert_gte(b.part("body").scale.y, (1.0 - ToonBody.JUICE_MAX) * 0.96, "never flatter than the cap (less the idle's breathing)")
+
+
 func test_stars_while_knocked_out_or_staggered() -> void:
 	var b := _built()
 	b.apply_state({"knocked_out": true}, 0.016)

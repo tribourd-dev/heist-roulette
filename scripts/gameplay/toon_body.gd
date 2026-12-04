@@ -24,6 +24,22 @@ const PUNCH_TIME := 0.35
 const WALK_AT := 0.4
 const RUN_AT := 4.2
 const EASE := 12.0
+## Squash-and-stretch (the jiggle, 2026-12-03). A body counts as moving from
+## MOVE_ON m/s and stops below MOVE_OFF, and a start or a stop squashes only
+## after the last one has held GAIT_SETTLE s, so a speed hovering round the
+## walk threshold (a guard looking about, a remote copy's measured speed) no
+## longer bounces the body. A landing needs AIR_MIN s in the air first (a
+## standing jump is 0.6 s, a remote copy's jump onto a counter about 0.25 s; a
+## stair's start or end looks like 0.15 s at most).
+const MOVE_ON := WALK_AT
+const MOVE_OFF := 0.25
+const GAIT_SETTLE := 0.35
+const AIR_MIN := 0.2
+## The squash never goes past this either way (a quarter of the height; a thrown
+## limp body's landing, #412, peaks just under it).
+const JUICE_MAX := 0.25
+## The spring is stepped at most this long at a time, the same at any frame rate.
+const JUICE_STEP := 1.0 / 120.0
 const SKIN := Color(0.96, 0.78, 0.62)
 ## The locker mask on the ball head: scale, and the offset forward and up.
 const MASK_SCALE := 0.62
@@ -52,6 +68,15 @@ var _stars: Node3D
 var _juice := 0.0
 var _juice_v := 0.0
 var _was := {}  # last frame's state bits, to spot landings, starts, stops, hits
+## The torso's eased scale before the squash goes on top: the squash used to be
+## multiplied into the eased scale itself, so it compounded frame after frame and
+## grew with the frame rate (a landing at 157 fps squashed a body to half its
+## height: the jiggle, 2026-12-03).
+var _body_scale := Vector3.ONE
+var _moving := false  # walking, with hysteresis (MOVE_ON / MOVE_OFF)
+var _gait_held := 0.0  # seconds _moving has kept its value
+## Landings squashed so far (the body_motion scenario counts them).
+var landings := 0
 ## Seconds left of a spoken line (#383, talk to anyone): the toon kit's mouth
 ## moves meanwhile, whatever the pose. Local and purely visual.
 var speaking_left := 0.0
@@ -290,6 +315,12 @@ static func _punch_reach(t: float) -> float:
 	return 0.0
 
 
+## The torso's scale factor for a squash `j` (+ wider and lower, - taller),
+## volume kept roughly.
+static func squash_scale(j: float) -> Vector3:
+	return Vector3(1.0 + j * 0.5, 1.0 - j, 1.0 + j * 0.5)
+
+
 ## Kicks the squash spring: + squash (landing, a hit), - stretch (setting off).
 func kick_juice(amount: float) -> void:
 	_juice_v += amount * 14.0
@@ -299,24 +330,39 @@ func kick_juice(amount: float) -> void:
 ## mask-up from the state, and runs a damped spring that settles in ~0.4 s.
 func _step_juice(s: Dictionary, delta: float) -> void:
 	var air: bool = s.get("airborne", false)
-	var moving: bool = s.get("speed", 0.0) >= WALK_AT
+	var spd: float = s.get("speed", 0.0)
 	var hit: bool = s.get("staggered", false) or s.get("knocked_out", false)
 	var masked: bool = s.get("masked", false)
+	var was_moving := _moving
+	_moving = spd >= (MOVE_OFF if _moving else MOVE_ON)
+	var settled := _gait_held >= GAIT_SETTLE
+	_gait_held = 0.0 if _moving != was_moving else _gait_held + delta
 	if not _was.is_empty():
-		if _was.air and not air:
+		if not air and _was.air and _was.air_t >= AIR_MIN:
 			kick_juice(0.35)  # landing
-		if not _was.moving and moving:
-			kick_juice(-0.15)  # setting off
-		elif _was.moving and not moving:
-			kick_juice(0.12)  # stopping: a little jiggle
+			landings += 1
+		if _moving != was_moving and settled:
+			kick_juice(-0.15 if _moving else 0.12)  # setting off: a stretch; stopping: a little jiggle
 		if hit and not _was.hit:
 			kick_juice(0.4)
 		if masked and not _was.masked:
 			kick_juice(-0.2)  # mask on: a pop
-	_was = {"air": air, "moving": moving, "hit": hit, "masked": masked}
-	# Damped spring toward 0 (stiffness 300, damping 26: settles fast, one wobble).
-	_juice_v += (-300.0 * _juice - 26.0 * _juice_v) * delta
-	_juice += _juice_v * delta
+	var air_t: float = (_was.get("air_t", 0.0) + delta) if air else 0.0
+	_was = {"air": air, "air_t": air_t, "hit": hit, "masked": masked}
+	# Damped spring toward 0 (stiffness 300, damping 26: settles fast, one wobble),
+	# in small steps so it rings the same at 30 fps as at 240.
+	if not (is_finite(_juice) and is_finite(_juice_v)):
+		_juice = 0.0  # a bad sample would leave the squash NaN for good
+		_juice_v = 0.0
+	var left := minf(delta, 0.25)
+	while left > 0.0:
+		var h := minf(left, JUICE_STEP)
+		left -= h
+		_juice_v += (-300.0 * _juice - 26.0 * _juice_v) * h
+		_juice += _juice_v * h
+	if absf(_juice) > JUICE_MAX:
+		_juice = signf(_juice) * JUICE_MAX
+		_juice_v = 0.0
 	if absf(_juice) < 0.001 and absf(_juice_v) < 0.01:
 		_juice = 0.0
 		_juice_v = 0.0
@@ -552,6 +598,8 @@ func apply_state(s: Dictionary, delta: float) -> void:
 	elif _pose in ["walk", "run", "crouch_walk"]:
 		t = _gait_t
 	var tg := pose_targets(_pose, t)
+	if not _body_scale.is_finite():
+		_body_scale = Vector3.ONE
 	var k := 1.0 - exp(-EASE * delta)
 	if _pose == "punch":
 		k = 1.0 - exp(-40.0 * delta)  # snappy
@@ -567,7 +615,8 @@ func apply_state(s: Dictionary, delta: float) -> void:
 		node.position = node.position.lerp(g.pos, k)
 		node.rotation = Vector3(lerp_angle(node.rotation.x, g.rot.x, k), lerp_angle(node.rotation.y, g.rot.y, k),
 			lerp_angle(node.rotation.z, g.rot.z, k))
-		node.scale = node.scale.lerp(g.scale, k)
-	if _juice != 0.0:  # squash-and-stretch on top of the pose, volume kept roughly
-		var body: Node3D = _parts["body"]
-		body.scale *= Vector3(1.0 + _juice * 0.5, 1.0 - _juice, 1.0 + _juice * 0.5)
+		if n == "body":
+			_body_scale = _body_scale.lerp(g.scale, k)
+			node.scale = _body_scale * squash_scale(_juice)  # the squash on top, never compounded
+		else:
+			node.scale = node.scale.lerp(g.scale, k)

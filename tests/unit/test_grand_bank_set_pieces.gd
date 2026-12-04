@@ -33,7 +33,7 @@ func test_every_piece_is_built_and_mirrors() -> void:
 		assert_not_null(sp, "the set pieces on seed %d" % seed_value)
 		if sp == null:
 			continue
-		assert_eq(sp.pieces.size(), 10, "door, tubes, polisher, conveyor, chandelier, roulette, freezer, sign, gags, the SELL! bell (#430)")
+		assert_eq(sp.pieces.filter(func(p: GBSetPiece) -> bool: return not p is GBLever).size(), 10, "(the vault routes' levers aside) door, tubes, polisher, conveyor, chandelier, roulette, freezer, sign, gags, the SELL! bell (#430)")
 		for p in sp.pieces:
 			assert_true(p.is_in_group("interaction_providers"), "%s offers E" % p.name)
 		var sign := -1.0 if seed_value % 2 == 1 else 1.0

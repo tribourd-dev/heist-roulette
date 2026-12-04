@@ -141,9 +141,12 @@ func build_target() -> void:
 		if not c in bags:
 			GBLoot.cull(c, DRAW_RANGE)
 	population = GBPopulation.build(self)
+	errands = GBErrands.build(self)  # vault routes (#463): levers send guards and staff away
 	_build_clink()
 	GBExtras.build(self)
 	set_pieces = GBSetPieces.build(self)  # stage 4: the set pieces and the smaller gags
+	room_roles = GBRoomRoles.build(self)  # vault routes: every major room's contribution (roles/)
+	route_tracker = GBRouteTracker.build(self)  # vault routes (#467): the chosen route is the main objective
 	GBVariants.build(self)  # stage 6: the renovation, the open shortcuts, the spur, the dial, cameras down
 	# Tonight's bank night (stage 6: bank_nights.gd, scripts/levels/grand_bank/nights/).
 	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
@@ -172,6 +175,12 @@ func build_target() -> void:
 
 ## Stage 3's people (GBPopulation).
 var population: GBPopulation
+## Vault routes (#463): where levers send guards and staff (GBErrands).
+var errands: GBErrands
+## Vault routes (#461, #464): the room roles' node (the layers the crew is past).
+var room_roles: GBRoomRoles
+## Vault routes (#467): the chosen route's progress (GBRouteTracker).
+var route_tracker: GBRouteTracker
 ## Stage 4's set pieces (GBSetPieces).
 var set_pieces: GBSetPieces
 ## Stage 3: the Clink (GBClink) and Pigeon Court's pigeons (GBPigeons).
@@ -206,9 +215,11 @@ func _build_clink() -> void:
 	add_child(sign, true)
 
 
-## Lines for the HUD banner (heist.banner_extras): the Clink's.
+## Lines for the HUD banner (heist.banner_extras): the Clink's, and the levers running.
 func banner_lines(peer: int) -> PackedStringArray:
-	return clink.banner_lines(peer) if clink != null else PackedStringArray()
+	var out: PackedStringArray = clink.banner_lines(peer) if clink != null else PackedStringArray()
+	out.append_array(GBLeverRoom.banners(self))  # vault routes (#485): a running lever's public line
+	return out
 
 
 ## Hard's extra guards are in GBPopulation's roster.
@@ -319,6 +330,18 @@ func layer_routes() -> Array[Dictionary]:
 	return GBVariants.routes_open(GBRoutes.layer_routes(), variants)
 
 
+var _vault_routes: Array[Dictionary] = []
+var _vault_routes_seed := -1
+
+
+## The van route board's three routes (GBVaultRoutes), once per layout.
+func vault_routes() -> Array[Dictionary]:
+	if _vault_routes.is_empty() or _vault_routes_seed != built_seed:
+		_vault_routes = GBVaultRoutes.routes(self)
+		_vault_routes_seed = built_seed
+	return _vault_routes
+
+
 func jobs() -> Array[Dictionary]:
 	return GBRoutes.jobs(self)
 
@@ -348,7 +371,7 @@ func objective_ids() -> Array[String]:
 ## obstacles start over.
 func reset_target() -> void:
 	var manager: Node = population.manager if population != null else null
-	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons, set_pieces]:
+	for n: Node in [clock, keyring, man_trap, hoist, dumbwaiter, keyholder, manager, clink, pigeons, set_pieces, errands, room_roles, route_tracker]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 

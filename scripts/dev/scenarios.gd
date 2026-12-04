@@ -35,6 +35,7 @@ const DEFS := {
 	"slapstick": {"timeout": 90.0, "about": "Bank, guards on hold, the host is the saboteur (slapstick sabotage): hold T on the drill at the rack: it's the lemon now and the sticker stays on the laptop; hold T on a loot bag to rig it, pick it up, throw it: it bursts into confetti a short way off"},  # i18n-ignore
 	"lineup": {"timeout": 90.0, "about": "Bank, the host plus two stand-in bots, one bot forced to be the saboteur (the Lineup): the heist ends, the Lineup opens before the reveal, the host clicks the saboteur's name, the vote ends (the bots don't vote: time runs out), and the reveal shows the ballot and the verdict and the payout the right-guess line"},  # i18n-ignore
 	"hot_drill": {"timeout": 150.0, "about": "Bank, guards on hold (tools with personality): hold E with the drill on the vault door: the heat meter, the drill's loop, ease off and it cools; hold through the red and it jumps out of your hands; then the manager's safe by ear, three clicks in the gold"},  # i18n-ignore
+	"body_motion": {"timeout": 120.0, "about": "Bank (the jiggle): a stand-in crew member moved like a remote copy (snapshots at the send rate) walks up the staff stairs and sprints down (no landing squash), jumps (one landing squash, not flat), walks and stops three times (a little jiggle); then every guard and civilian watched for 12 s (a little jiggle at most)"},  # i18n-ignore
 	"punch": {"timeout": 90.0, "about": "Bank (#332), masked with empty hands: LMB at nothing (a whiff), at a customer (knocked out, a bonk and stars), at a guard (knocked out, guards nearby come to look)"},  # i18n-ignore
 	"limp_guard": {"timeout": 120.0, "about": "Bank, guards on hold but the hall guard (#409): punch him out (LMB): a limp body lies where he fell; walk into it (it's shoved), punch it (it flies), then he comes round and gets up where the body lay, and moves again"},  # i18n-ignore
 	"knock_downs": {"timeout": 150.0, "about": "Bank (#416): pick up a cafe chair (hold E) and throw it (Q) at the hall guard's back: he's knocked flat (limp, not out), gets up within 3.5 s and goes to look where it came from, and the clatter is loud; then punch a customer out, carry her (T) and throw her at a second customer: she goes down and gets up"},  # i18n-ignore
@@ -187,6 +188,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _skill_beats(r)
 		"punch":
 			await _punch(r)
+		"body_motion":
+			await _body_motion(r)
 		"talk_lobby":
 			await _talk_lobby(r)
 		"talk_orders":
@@ -1473,6 +1476,11 @@ static func _ping(r: ScenarioRunner) -> void:
 	await r.shot("ping_offscreen")
 	var faded := await r.wait_for(func() -> bool: return pings.live.is_empty(), Pings.LIFE_S + 1.0)
 	r.check("the ping fades within 8 s", true, faded)
+
+
+## The jiggle (2026-12-03): body_motion_scenario.gd.
+static func _body_motion(r: ScenarioRunner) -> void:
+	await BodyMotionScenario.run(r)
 
 
 ## Punching (#332) through real input: LMB with empty hands, masked.

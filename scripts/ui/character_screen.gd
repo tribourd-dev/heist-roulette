@@ -4,7 +4,7 @@ extends ColorRect
 ## toon character kit. A live preview you can turn, the three presets and a
 ## shuffle, every option, slider and colour of the kit, and buttons that play
 ## the test beats on the face you made. Saves a bounded appearance to the local
-## profile (`toon_look`); the outfit colour and the mask still come from the
+## profile (`toon_look`), alongside equipped cosmetics shared with the
 ## Locker. Built in code like the other menu screens.
 ##
 ## Earned cosmetics (#443): the hats and accessories a crew award unlocks
@@ -31,6 +31,9 @@ const BELT := Color(1.0, 0.78, 0.25)
 var kit: ToonKit
 var _app := {}
 var _masked := false
+var _equipment := {}
+var _equipment_picks := {}
+var _mask_toggle: CheckButton
 var _status: Label
 var _controls := {}  # "options/torso" etc -> Control, to refresh after a preset
 var _filling := false
@@ -65,7 +68,7 @@ static func tab_names() -> Array[String]:
 ## it while it is locked ("Butter hat — Win Butterfingers"). Pure.
 static func option_label(d: Dictionary, slot: String, id: String) -> String:
 	if AwardRewards.award_for_item(slot, id) == "":
-		return label_for(id)
+		return option_name(id)
 	if AwardRewards.is_earned(d, slot, id):
 		return AwardRewards.item_name(id)
 	return "%s — %s" % [AwardRewards.item_name(id), AwardRewards.how_to_earn(slot, id)]  # i18n-ignore (both translated)
@@ -88,7 +91,7 @@ func _ready() -> void:
 	color = Color(0.03, 0.03, 0.04, 0.97)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_app = saved_look(Profile.data).duplicate(true)
+	_load_saved()
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
@@ -162,8 +165,9 @@ func _build_preview() -> Control:
 		btn.pressed.connect(_play.bind(BEAT_IDS[i]))
 		beats.add_child(btn)
 	var mask := CheckButton.new()
+	_mask_toggle = mask
 	mask.text = "Mask"
-	mask.tooltip_text = "Try your Locker mask on this face"
+	mask.tooltip_text = "Show the selected mask"
 	mask.toggled.connect(func(on: bool) -> void:
 		_masked = on
 		_show())
@@ -202,13 +206,13 @@ func _show() -> void:
 	if kit == null:
 		return
 	var shown := _app.duplicate(true)
-	var outfit := Unlocks.get_def(Profile.data.get("equipped", {}).get("outfit", ""))
+	var outfit := Unlocks.get_def(_equipment.get("outfit", ""))
 	var body: Color = outfit.look.color if not outfit.is_empty() else Color(0.2, 0.2, 0.22)
 	shown.colors.body = "#" + body.to_html(false)
-	shown.colors.gloves = "#" + body.lightened(0.55).to_html(false)
+	shown.colors.gloves = "#" + body.darkened(0.42).to_html(false)
 	kit.apply(shown, BELT)
 	if _masked:
-		var mask := Unlocks.get_def(Profile.data.get("equipped", {}).get("mask", ""))
+		var mask := Unlocks.get_def(_equipment.get("mask", ""))
 		kit.set_masked(true, mask.look if not mask.is_empty() else ToonKit.DEFAULT_MASK)
 	if not kit.anim.is_playing():
 		kit.play("idle")
@@ -253,6 +257,12 @@ func _build_editor() -> Control:
 		var list := _tab(tabs, tab_names()[ti])
 		for slot: String in t[0]:
 			list.add_child(_option_row(slot, spec.options[slot].keys()))
+		if ti == 0:
+			list.add_child(_cosmetic_row("outfit"))
+			list.add_child(_option_row("top", ToonKit.TOP_STYLES))
+			list.add_child(_option_row("trousers", ToonKit.TROUSER_STYLES))
+		if ti == 1:
+			list.add_child(_cosmetic_row("mask"))
 		for s: String in spec.sliders:
 			for prefix: String in t[1]:
 				if s.begins_with(prefix) and not s in placed:
@@ -272,11 +282,6 @@ func _build_editor() -> Control:
 		if c in OUTFIT_COLORS:
 			continue
 		extras.add_child(_color_row(c))
-	var note := Label.new()
-	note.text = "Your outfit colour and your mask come from the Locker."
-	note.modulate = UiTheme.TEXT_DIM
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	extras.add_child(note)
 	_build_awards(_tab(tabs, tab_names()[5]))
 
 	var foot := HBoxContainer.new()
@@ -290,7 +295,7 @@ func _build_editor() -> Control:
 	reset.text = "Undo changes"
 	reset.tooltip_text = "Back to the character you last saved"
 	reset.pressed.connect(func() -> void:
-		_app = saved_look(Profile.data).duplicate(true)
+		_load_saved()
 		_fill_controls()
 		_show()
 		_say(""))
@@ -386,17 +391,52 @@ func _row(title: String, control: Control) -> HBoxContainer:
 	return row
 
 
+func _load_saved() -> void:
+	_app = saved_look(Profile.data).duplicate(true)
+	_equipment = Profile.data.equipped.duplicate()
+
+
+func _cosmetic_row(kind: String) -> Control:
+	var pick := OptionButton.new()
+	for id in Unlocks.ids_of(kind):
+		if id in Profile.data.owned:
+			pick.add_item(tr(Unlocks.get_def(id).name))
+			pick.set_item_metadata(pick.item_count - 1, id)
+	pick.item_selected.connect(func(index: int) -> void:
+		_equipment[kind] = pick.get_item_metadata(index)
+		if kind == "mask":
+			_masked = true
+			_mask_toggle.set_pressed_no_signal(true)
+		_changed())
+	_equipment_picks[kind] = pick
+	return _row(tr("Mask") if kind == "mask" else tr("Outfit"), pick)
+
+
+## The list name for a kit option id: the wardrobe's own names, else label_for(). Pure.
+static func option_name(id: String) -> String:
+	match id:
+		"parcel_cap": return I18n.t("Baseball cap")
+		"jacket": return I18n.t("Jacket")
+		"crew_neck": return I18n.t("Crew neck")
+		"zip_hoodie": return I18n.t("Zip hoodie")
+		"charcoal": return I18n.t("Charcoal")
+		"denim": return I18n.t("Denim")
+		"khaki": return I18n.t("Khaki")
+	return label_for(id)
+
+
 func _option_row(slot: String, ids: Array) -> Control:
 	var pick := OptionButton.new()
 	for id: String in ids:
-		pick.add_item(label_for(id))
+		pick.add_item(option_name(id))
 		pick.set_item_metadata(pick.item_count - 1, id)
 	pick.item_selected.connect(func(i: int) -> void:
 		if not _filling:
 			_app.options[slot] = pick.get_item_metadata(i)
 			_changed())
 	_controls["options/" + slot] = pick
-	return _row(label_for(slot), pick)
+	var title := tr("Top") if slot == "top" else (tr("Trousers") if slot == "trousers" else label_for(slot))
+	return _row(title, pick)
 
 
 func _slider_row(id: String, bounds: Array) -> Control:
@@ -451,6 +491,12 @@ func _mark_preset() -> void:
 
 func _fill_controls() -> void:
 	_mark_preset()
+	for kind in _equipment_picks:
+		var pick: OptionButton = _equipment_picks[kind]
+		for i in pick.item_count:
+			if pick.get_item_metadata(i) == _equipment.get(kind):
+				pick.select(i)
+				break
 	_filling = true
 	for key: String in _controls:
 		var group := key.get_slice("/", 0)
@@ -498,6 +544,8 @@ func _shuffle() -> void:
 	# appearance_for() remixes every part for seeds past the presets.
 	var n := ToonKitSkin.PRESETS.size()
 	_app = ToonKitSkin.appearance_for((randi() % 100000) * (n + 3) + n + randi() % 3).duplicate(true)
+	_app.options.top = ToonKit.TOP_STYLES.pick_random()
+	_app.options.trousers = ToonKit.TROUSER_STYLES.pick_random()
 	_fill_controls()
 	_show()
 	_say(I18n.t("Not saved yet"))
@@ -506,17 +554,25 @@ func _shuffle() -> void:
 ## Saves the look. Reward items that aren't earned yet are taken off first (#443):
 ## the preview and the lists then show what was really saved.
 func _save() -> void:
+	var before := Profile.data.duplicate(true)
 	var locked := AwardRewards.locked_in(_app, Profile.data)
 	var look := AwardRewards.strip_locked(ToonKit.sanitize(_app), Profile.data)
 	Profile.data["toon_look"] = look
+	for kind: String in _equipment_picks:
+		var id: String = _equipment.get(kind, "")
+		if id in Profile.data.owned and Unlocks.get_def(id).get("kind") == kind:
+			Profile.data.equipped[kind] = id
 	var ok := Profile.save_profile()
+	if not ok:
+		Profile.data = before
+		_say(I18n.t("Couldn't save"))
+		return
+	Profile.changed.emit()
 	if not locked.is_empty():
 		_app = look.duplicate(true)
 		_fill_controls()
 		_show()
-	if not ok:
-		_say(I18n.t("Couldn't save"))
-	elif locked.is_empty():
+	if locked.is_empty():
 		_say(I18n.t("Saved"))
 	else:
 		_say(I18n.t("Saved without the locked items: %s") % AwardRewards.how_to_earn(locked[0][0], locked[0][1]))

@@ -663,3 +663,34 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | `lock`, `unlock`, `check` | State badges on a chip's corner | Same format, readable at 12 px |
 | `crown` | Status bar (you host) | Same format |
 
+
+## Face-plate masks and toon wardrobe (Codex, 2026-12-03; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| Copper Owl, Night Courier, Tin Grin, Domino Jester masks | `heist_mask_art.gd` builds them from spheres and boxes | A face plate per mask (front of the head only, with a strap), original designs as named, under 3k triangles each, on the shared palette; must fit every toon head preset without hiding ears |
+| Tops: jacket, crew neck, zip hoodie; trousers: charcoal, denim, khaki | `toon_wardrobe.gd` generates them on the torso shapes | Skinned to the toon kit torso, every torso shape, readable silhouettes at 20 m |
+| Baseball cap | `toon_wardrobe.gd` (replaces the kit's parcel cap) | On `socket_headwear`, tinted by the headwear colour |
+
+## Grand Bank vault routes: KEY and CODE rooms (#471-#484; code-built placeholder boxes and labels today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| VP desk drawer pedestal (x3) | `roles/vpo_digits.gd` (`vpo_drawer_1..3`) | A three-drawer pedestal beside a desk, 0.45 x 0.6 x 0.5 m; a top drawer that reads as openable; a drawer-squeak sound (short, wooden, ~3 m audible) |
+| The Founder's brass plaque | `roles/pvu_plaque.gd` (`pvu_plaque`) | 0.7 x 0.45 m engraved brass plate under a portrait; legible "THE FOUNDER" at 3 m |
+| Card catalogue cabinet | `roles/rdg_catalogue.gd` (`rdg_catalogue`) | 1.2 x 1.2 x 0.7 m oak cabinet of small index drawers, library style |
+| Cash officer's desk diary | `roles/csh_diary.gd` (`csh_diary`) | A red leather desk diary lying open on a desk, 0.35 x 0.28 m |
+## Grand Bank vault routes: lever rooms (#485-#495; code-built placeholders today)
+
+| Asset | Where | Acceptance criteria |
+|---|---|---|
+| The canteen's lunch bell on its post | `roles/can_bell.gd` (two boxes) | A brass hand bell on a wall bracket or post, readable as "ring me" at 6 m; under 1k triangles |
+| Sheet music on the grand piano's stand | `roles/lng_anthem.gd` (two boxes) | A music stand with an open score titled for the Founder; reads apart from the piano at 4 m |
+| Sound: the lunch bell | `can_bell.gd` (no sound yet; the lever's 15 m noise is silent) | A loud brass hand bell, 1.5 s, heard across the canteen |
+| Sound: the Founder's anthem on piano | `lng_anthem.gd` (no sound yet) | An original pompous anthem, about 40 s, loopable to the lever's window |
+| The server room's reboot console | `roles/srv_reboot.gd` (two boxes) | A rack console with a big guarded red switch; reads as "reboot" at 4 m |
+| The control room's vault laser switch | `roles/ctl_lasers.gd` (a plate and a lamp) | A key switch on a labelled plate with a red/green lamp, visible from the operator's desk |
+| The roof's breaker cabinet | `roles/pln_breaker.gd` (two boxes) | A weathered breaker cabinet with a big throw handle; readable at 8 m on the roof |
+| The pump room's flood valve | `roles/pmp_valve.gd` (two boxes) | A red wheel valve on a fat pipe, "DO NOT OPEN" stencil |
+| Flood water in the gate hall | five SlipTrip puddle discs | A shallow water sheet over the gate hall floor, ripples, readable as slippery |
+| Sounds: the server relay click, the breaker thunk and emergency hum, pipes groaning and water | levers are silent today (their noise is gameplay only) | Click 0.3 s; thunk 0.5 s plus a 60 s hum loop; pipes 2 s plus running water loop |
