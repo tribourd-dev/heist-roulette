@@ -186,6 +186,21 @@ func test_the_photo_pops_up_and_never_covers_the_buttons() -> void:
 		assert_true(Rect2(Vector2.ZERO, Vector2(s)).encloses(card.get_global_rect()), "%s: on screen" % s)
 
 
+func test_a_bigger_font_still_never_covers_the_buttons() -> void:
+	# A taller buttons row than the layout guessed (a big font, another
+	# language's glyphs): the picture shrinks, the card stays clear.
+	var photo := CrewPhoto.build({"carried": {MO: 100}}, _ctx())
+	var r := await _results_at(Vector2i(1280, 720), photo)
+	var big := Theme.new()
+	big.default_font_size = 40
+	r.crew_photo().theme = big
+	r.crew_photo().place(r.crew_photo()._area)
+	await wait_process_frames(2)
+	var card: Control = r.crew_photo().get_child(1)
+	var row: Control = r.photo_button().get_parent()
+	assert_false(card.get_global_rect().intersects(row.get_global_rect()), "card %s clear of the buttons %s" % [card.get_global_rect(), row.get_global_rect()])
+
+
 func test_the_button_brings_it_back_and_a_new_heist_clears_it() -> void:
 	var r := await _results_at(Vector2i(1280, 720), CrewPhoto.build({}, _ctx()))
 	var view := r.crew_photo()
