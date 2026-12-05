@@ -1,6 +1,6 @@
 extends GutTest
 ## The High Street Branch's shell (#595), on the built level: every door gap is
-## open, rooms are walled from each other and the street, the atrium has a
+## open (or holds its vault layer's door, #600), rooms are walled from each other and the street, the atrium has a
 ## railing (not a wall), the roof a parapet, and the coal tunnel is a crawl.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -52,6 +52,10 @@ func test_edge_kinds() -> void:
 func test_every_door_is_open() -> void:
 	for d: Array in HSRooms.DOORS:
 		var k := int(d[0])
+		var gate := HSLayers.gate_at(k, d[1], d[2])
+		if gate != "":  # a layer's door fills this gap (test_high_street_layers.gd)
+			assert_true(lvl.obstacles.has(gate), "storey %d: the %s-%s gap holds %s" % [k, d[1], d[2], gate])
+			continue
 		var at := HSShell.door_centre(d)
 		var step := Vector2(0.6, 0) if HSShell.door_span(d)[2] else Vector2(0, 0.6)
 		var a := _at(at.x - step.x, k, at.y - step.y, 1.0)

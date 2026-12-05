@@ -1,0 +1,150 @@
+extends GutTest
+## The High Street Branch's vault layers (#600-#603): each answer opens its
+## gate, and nothing else does. Layer 1 (#600), the staff side: the tellers'
+## gate (the head teller), the staff door (the badge), the side door
+## (lockpicks), the glass door (from inside only).
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+
+var heist
+var lvl: HighStreetLevel
+var me: Node3D
+
+
+func before_all() -> void:
+	heist = HeistScript.new()
+	add_child(heist)
+	var players := Node3D.new()
+	add_child(players)
+	heist.players_root = players
+	me = Node3D.new()
+	me.name = str(multiplayer.get_unique_id())
+	players.add_child(me)
+	heist._swap_level("high_street")
+	lvl = heist.level
+
+
+func after_all() -> void:
+	var players: Node = heist.players_root
+	remove_child(heist)
+	heist.free()
+	players.free()
+	await wait_physics_frames(2)
+
+
+func before_each() -> void:
+	heist.reset_state()
+	heist.start_heist()
+	lvl.keyring.keys = PackedStringArray()
+	me.global_position = Vector3(40, 0, 40)
+	_hold("")
+
+
+func _id() -> int:
+	return me.name.to_int()
+
+
+func _hold(tool_id: String) -> void:
+	for t in heist.get_tools():
+		if t.carried_by == _id():
+			t.carried_by = 0
+	for t in heist.get_tools():
+		if t.tool_id == tool_id:
+			t.carried_by = _id()
+			return
+
+
+func _o(id: String) -> Node:
+	return lvl.obstacles[id]
+
+
+func _offer(id: String) -> Dictionary:
+	return _o(id).get_interaction(id, _id())
+
+
+## Stand 1 m outside door `id` (on the side away from its inside).
+func _outside(id: String) -> void:
+	var d: GBDoor = _o(id)
+	me.global_position = d.global_position - d.inside * 1.0 + Vector3(0, -1.2, 0)
+
+
+func _inside(id: String) -> void:
+	var d: GBDoor = _o(id)
+	me.global_position = d.global_position + d.inside * 1.0 + Vector3(0, -1.2, 0)
+
+
+func _nothing_opens(id: String, why: String) -> void:
+	_outside(id)
+	for tool_id in ["", "lockpicks", "keycard_cloner", "drill"]:
+		_hold(tool_id)
+		var o := _offer(id)
+		assert_true(o.get("info_only", false), "%s with %s: nothing to do (%s)" % [id, tool_id if tool_id != "" else "empty hands", why])
+	_hold("")
+
+
+func test_four_doors_on_the_staff_side() -> void:
+	for s: Array in HSLayers.STAFF_SIDE:
+		assert_true(lvl.obstacles.has(s[0]), "%s placed" % s[0])
+		var d: GBDoor = _o(s[0])
+		assert_false(d.open, "%s starts shut" % s[0])
+		assert_false(d.force, "%s can't be forced" % s[0])
+
+
+func test_tellers_gate_only_the_head_teller() -> void:
+	_nothing_opens("teller_gate", "only the head teller")
+	lvl.keyring.give("badge")
+	_outside("teller_gate")
+	assert_true(_offer("teller_gate").get("info_only", false), "the badge doesn't open it")
+	var t: Teller = lvl.keyholder
+	assert_eq(t.opens, _o("teller_gate"), "the head teller opens it")
+	_o("teller_gate").open_by_keyholder(_id())
+	assert_true(_o("teller_gate").open)
+
+
+func test_staff_door_only_the_badge() -> void:
+	_nothing_opens("staff_door", "only the badge")
+	lvl.keyring.give("badge")
+	_outside("staff_door")
+	assert_eq(_offer("staff_door").prompt, I18n.t("Unlock it with %s") % GBKeyring.name_of("badge"))
+	_o("staff_door").request_interact("staff_door")
+	assert_true(_o("staff_door").open)
+	assert_eq(_o("staff_door").how, "key")
+
+
+func test_side_door_only_lockpicks() -> void:
+	_outside("side_door")
+	assert_true(_offer("side_door").get("info_only", false), "empty hands: locked")
+	lvl.keyring.give("badge")
+	assert_true(_offer("side_door").get("info_only", false), "the badge doesn't open it")
+	_hold("lockpicks")
+	assert_eq(_offer("side_door").prompt, "Pick the lock")
+	_o("side_door").request_interact("side_door")
+	assert_true(_o("side_door").open)
+	assert_eq(_o("side_door").how, "picked")
+
+
+func test_glass_door_from_inside_only() -> void:
+	_nothing_opens("glass_door", "it opens from inside")
+	lvl.keyring.give("badge")
+	_outside("glass_door")
+	assert_true(_offer("glass_door").get("info_only", false), "the badge doesn't open it")
+	_inside("glass_door")
+	assert_eq(_offer("glass_door").prompt, PushBarDoor.PUSH_TEXT)
+	_o("glass_door").request_interact("glass_door")
+	assert_true(_o("glass_door").open)
+
+
+func test_the_badge_hangs_in_the_lockers() -> void:
+	var hook: Node3D = _o("badge_hook")
+	var at := lvl._m(HSLayers.BADGE_HOOK)
+	assert_eq(HSRooms.room_at(0, HSLayers.BADGE_HOOK.x, HSLayers.BADGE_HOOK.z), "LOK", "in the lockers")
+	assert_almost_eq(hook.position.x, at.x, 0.01)
+	me.global_position = hook.global_position + Vector3(0.6, -1.4, 0)
+	hook.request_interact("badge_hook")
+	assert_true(lvl.keyring.has_key("badge"), "taken: the crew has the badge")
+
+
+func test_every_door_pushes_open_from_inside() -> void:
+	for s: Array in HSLayers.STAFF_SIDE:
+		_inside(s[0])
+		assert_eq(_offer(s[0]).prompt, PushBarDoor.PUSH_TEXT, "%s from inside" % s[0])

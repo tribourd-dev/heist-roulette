@@ -2,9 +2,9 @@ class_name HSWaysIn
 extends RefCounted
 ## The High Street Branch's ways in (#597; Level.approaches()): seven paths from
 ## the street to the vault, through the room table's own doors (HSRooms.DOORS,
-## so a moved door moves its path) and the links' flights (HSLinks). The
-## vault's layers are open gaps until stage 2 (#600-#603) adds their gates;
-## only the yard's gate is an obstacle today. Pure.
+## so a moved door moves its path) and the links' flights (HSLinks), with the
+## vault layers' gates each passes (HSLayers; layer 1 #600, the rest to come)
+## and the yard's gate. Pure.
 
 const B1 := -3.7
 const B2 := -7.4
@@ -146,10 +146,10 @@ static func approaches() -> Array[Dictionary]:
 	roof.append_array(tail())
 
 	return [
-		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": [], "path": front},
+		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": ["teller_gate"], "path": front},
 		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": [], "path": deposit},
 		{"id": "cafe", "name": "The café's cellar and the coal tunnel", "kind": "quiet", "gates": [], "path": cafe},
-		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": [], "path": staff},
+		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": ["side_door"], "path": staff},
 		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": [], "path": roof},
 		{"id": "dock", "name": "Up the alley to the loading dock", "kind": "loud", "gates": [], "path": dock},
 		{"id": "yard_gate", "name": "The yard gate off the back lane", "kind": "loud", "gates": ["yard_gate"], "path": gate},
