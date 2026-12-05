@@ -11,6 +11,8 @@ const REFRESH_HZ := 10.0  # A7 (#579): with the tracker and the sync, within 0.5
 const NEXT_TEXT := "Next: %s"
 const TOP := 10.0 + HudMode.HEIGHT + 6.0
 const HALF_W := 360.0
+## Its height on screen (hud.gd puts the banner under it).
+const HEIGHT := 30.0
 
 var _acc := 0.0
 
@@ -20,7 +22,7 @@ func _ready() -> void:
 	offset_left = -HALF_W
 	offset_right = HALF_W
 	offset_top = TOP
-	offset_bottom = TOP + 30.0
+	offset_bottom = TOP + HEIGHT
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_font_size_override("font_size", 20)

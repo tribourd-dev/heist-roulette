@@ -71,6 +71,24 @@ func test_stats_sit_beside_the_banner_only_when_there_is_room() -> void:
 	assert_gte(HudScript.stats_top(853.0), HudScript.BANNER_TOP + 3 * HudScript.BANNER_LINE, "ui_scale 1.5: below the 3-line banner")
 
 
+func test_the_banner_sits_under_the_route_line() -> void:
+	assert_eq(HudScript.banner_top(false), HudScript.BANNER_TOP, "no route: where it always was")
+	assert_gte(HudScript.banner_top(true), RouteLine.TOP + RouteLine.HEIGHT, "a route: under its line, not over it")
+	assert_gte(HudScript.stats_top(853.0, true), HudScript.banner_top(true) + 3 * HudScript.BANNER_LINE, "narrow: still below the banner")
+	var hud = HudScript.new()
+	add_child(hud)
+	var line: RouteLine = null
+	for c in hud.get_children():
+		if c is RouteLine:
+			line = c
+	assert_eq(hud.banner_label().offset_top, HudScript.BANNER_TOP)
+	line.show()
+	assert_eq(hud.banner_label().offset_top, HudScript.banner_top(true), "the route line shows: the banner moves down")
+	line.hide()
+	assert_eq(hud.banner_label().offset_top, HudScript.BANNER_TOP, "and back up when it goes")
+	hud.free()
+
+
 func test_banner_is_at_most_two_lines() -> void:
 	var none: Array[String] = []
 	var demand: Array[String] = ["NEGOTIATOR: release a hostage out the front (20 s), or they move in early"]
