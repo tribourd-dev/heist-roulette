@@ -29,6 +29,15 @@ extends RefCounted
 ## (GBTerminal, first floor) opens it for good; so does the drill (loud). From
 ## inside, the release lever.
 ##
+## Layer 4 (#603), the vault door between the gate hall and the vault (B2): the
+## Grand Bank's GBVaultDoor. Unlock it, then turn its wheel (two handles: two
+## of you quickly, one alone slowly and loudly). It unlocks to the combination
+## dial (VaultDial: by ear, each digit of the combination the crew has noted
+## sets a tumbler, all three and it's dialled straight in; the digits are on the
+## manager's desk, in tonight's room upstairs (HSRoomRoles' digit_room) and in
+## the records), to the branch manager walked down from his office (a Teller
+## keyholder), or to the thermal lock beside it, drilled. From inside, a lever.
+##
 ## Every door pushes open from inside (PushBarDoor): no one is shut in. None can
 ## be forced. The crew's keys and notes are a GBKeyring on the level; the ids
 ## are HSRoomRoles' (#607). Placed unmirrored from the room table's doors and
@@ -58,7 +67,26 @@ const DEPOSIT_CLERK := Vector3(-14, -3.7, -16.5)
 const DOOR_GATES := [
 	[0, "HAL", "TLR", "teller_gate"], [0, "STE", "ANT", "staff_door"], [0, "LNE", "LOK", "side_door"], [0, "HAL", "ANT", "glass_door"],
 	[-2, "SST2", "VLB", "lobby_door"], [-2, "VLB", "GTH", "timelock_gate"],
+	[-2, "GTH", "VLT", "vault_door"],
 ]
+## Layer 4: the dial, the thermal lock and the wheel's two handles, on the gate
+## hall's side of the vault door (x -6, z -29 to -27); the manager's office chair.
+const DIAL := Vector3(-5.75, -7.4 + 1.2, -30.2)
+const THERMAL := Vector3(-5.75, -7.4 + 1.2, -25.8)
+const WHEELS: Array[Vector3] = [Vector3(-5.6, -7.4 + 1.3, -29.2), Vector3(-5.6, -7.4 + 1.3, -26.8)]
+const MANAGER := Vector3(-7, 3.7, -30)
+const C_GOLD := Color(0.8, 0.65, 0.2)
+## Where each digit of the combination is: [note, room, the spot (a desk, a
+## drawer; its centre)]. digit_2's room is tonight's (HSRoomRoles.DIGIT_ROOMS).
+const DIGIT_SPOTS := {
+	"digit_1": Vector3(-9, 3.7 + 0.5, -31),  # the manager's desk
+	"digit_3": Vector3(-17, 3.7 + 0.5, -31),  # the records' card index
+}
+const DIGIT_2_SPOTS := {
+	"MTG": Vector3(1, 3.7 + 0.5, -30),  # the meeting room's minutes
+	"LNG": Vector3(17, 3.7 + 0.5, -10),  # the lounge's guest book
+	"CNT1": Vector3(19.5, 3.7 + 0.5, -30),  # the canteen's notice board
+}
 ## Layer 3: the security console (first floor, the security room), the cash
 ## office's safe book (ground floor) and the wall clocks (centre of the face).
 const CONSOLE := Vector3(8, 3.7 + 0.6, -32.6)
@@ -80,6 +108,7 @@ static func build(lvl: HighStreetLevel) -> void:
 	_staff_side(lvl)
 	_checkpoint(lvl)
 	_time_lock(lvl)
+	_vault_door(lvl)
 
 
 ## The id of the layer gate in the door between rooms `a` and `b` on storey k,
@@ -211,3 +240,52 @@ static func _time_lock(lvl: HighStreetLevel) -> void:
 	book.action_text = I18n.t("Read the cash office's safe book")
 	book.after_text = I18n.t("The safe book: the override code's noted")
 	lvl._add_scripted_obstacle(book, "safe_book", "SafeBook", SAFE_BOOK, Vector3(0.8, 1.0, 0.5), Color(0.5, 0.2, 0.2))
+
+
+# --- Layer 4: the vault door --------------------------------------------------------------
+
+static func _vault_door(lvl: HighStreetLevel) -> void:
+	var spot := door_at("GTH", "VLT", -2)
+	var at: Vector3 = spot[0]
+	var door := GBVaultDoor.new()
+	door.lock = "dial"  # the manager knows it (GBVaultDoor.open_by_keyholder); the thermal lock stands beside it
+	var inn := inward(-2, at, spot[1], "VLT")
+	door.inside = Vector3(-inn.x, 0, inn.z) if lvl.mirrored else inn
+	var size := Vector3(spot[2], 2.6, 0.4) if spot[1] == "x" else Vector3(0.4, 2.6, spot[2])
+	lvl._add_scripted_obstacle(door, "vault_door", "VaultDoor", at + Vector3(0, 1.3, 0), size, Color(0.5, 0.52, 0.55))
+	for i in WHEELS.size():
+		var w := VaultWheel.new()
+		w.door = door
+		lvl._add_scripted_obstacle(w, ["vault_wheel_w", "vault_wheel_e"][i], "VaultWheel", WHEELS[i], Vector3(0.3, 0.3, 0.3), C_STEEL)
+		door.handles.append(w)
+	var dial := VaultDial.new()
+	dial.door = door
+	dial.lock_name = "vault door"
+	lvl._add_scripted_obstacle(dial, "vault_dial", "VaultDial", DIAL, Vector3(0.2, 0.4, 0.4), C_GOLD)
+	var tl := VaultThermalLock.new()
+	tl.door = door
+	lvl._add_scripted_obstacle(tl, "vault_thermal", "VaultThermalLock", THERMAL, Vector3(0.25, 0.6, 0.5), Color(0.6, 0.3, 0.2))
+	# The branch manager, in his office upstairs: walk him down and he opens it.
+	var t: Teller = load("res://scripts/gameplay/teller.gd").new()
+	t.name = "BranchManager"
+	t.heist = lvl.heist
+	t.interact_id = "branch_manager"
+	t.role_name = "branch manager"
+	t.open_time = 6.0
+	t.alarm_text = "The branch manager pressed the panic button under his desk!"
+	t.color = Color(0.25, 0.25, 0.3)
+	t.opens = door
+	t.opens.lock_name = "vault door"
+	t.position = lvl._m(MANAGER)
+	lvl.add_child(t, true)
+	# The combination's digits: the manager's desk, the records and tonight's room.
+	var spots := DIGIT_SPOTS.duplicate()
+	var tonight: String = HSRoomRoles.DIGIT_ROOMS[HSRoomRoles.choices_for_seed(lvl.built_seed).digit_room]
+	spots["digit_2"] = DIGIT_2_SPOTS[tonight]
+	for note: String in spots:
+		var n := HSNoteSpot.new()
+		n.keyring = lvl.keyring
+		n.note_id = note
+		n.action_text = I18n.t("Search it: a digit of the combination?")
+		n.after_text = I18n.t("Searched: the digit's noted")
+		lvl._add_scripted_obstacle(n, note + "_spot", "DigitSpot", spots[note], Vector3(1.2, 1.0, 0.6), Color(0.4, 0.3, 0.22))
