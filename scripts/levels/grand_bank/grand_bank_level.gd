@@ -363,6 +363,78 @@ func vault_routes() -> Array[Dictionary]:
 	return _vault_routes
 
 
+# --- The route framework's level interface (Level, #606) ---------------------------
+
+func room_table() -> Script:
+	return GrandBankRooms
+
+
+## The map item's title (#575).
+const MAP_TITLE_TEXT := "THE GRAND BANK"
+
+
+func map_title() -> String:
+	return tr(MAP_TITLE_TEXT)
+
+
+func floor_name(k: int) -> String:
+	return tr(GBLandmarks.LEVELS[k + 2]) if k + 2 >= 0 and k + 2 < GBLandmarks.LEVELS.size() else ""
+
+
+func map_style(kind: String) -> String:
+	match kind:
+		GrandBankRooms.OPEN, GrandBankRooms.BALCONY:
+			return "open"
+		GrandBankRooms.VOID, GrandBankRooms.SHAFT:
+			return "void"
+		GrandBankRooms.WELL:
+			return "well"
+	return "room"
+
+
+func vault_layers() -> Dictionary:
+	return GBRoomRoles.LAYER_NAMES
+
+
+func layer_answers(layer: int) -> Array[String]:
+	return GBRoomRoles.answers_for(layer)
+
+
+func answer_name(id: String) -> String:
+	if GBKeyring.NAMES.has(id):
+		return GBKeyring.name_of(id)
+	if GBKeyring.NOTES.has(id):
+		return GBKeyring.note_name(id)
+	if GBRoomRoles.LEVER_NAMES.has(id):
+		return I18n.t(GBRoomRoles.LEVER_NAMES[id].name)
+	if id == BullionCart.JACK_ID:
+		return I18n.t(GBPlsJack.NAME_TEXT)
+	return ""
+
+
+func has_route_state() -> bool:
+	return keyring != null
+
+
+func held_answers() -> Dictionary:
+	return {"keys": Array(keyring.keys) if keyring != null else [], "notes": Array(keyring.notes) if keyring != null else []}
+
+
+func layers_passed() -> Array[int]:
+	var out: Array[int] = []
+	if room_roles != null:
+		out.assign(Array(room_roles.passed))
+	return out
+
+
+func role_spot(code: String) -> Vector3:
+	return GBRoomRoles.spot(self, code) if GBRoomRoles.ROWS.has(code) else Vector3.INF
+
+
+func send_errand(who: Node3D, to: Vector3, wait: float, why: String) -> bool:
+	return errands != null and errands.send_one(who, to, wait, why)
+
+
 func jobs() -> Array[Dictionary]:
 	return GBRoutes.jobs(self)
 

@@ -558,7 +558,8 @@ func _polaroid(code: String, status: String, angle: float) -> Control:
 		card.add_child(dark)
 		if _level != null and ManualPhotos.can_take():
 			_pending[card] = code  # developing: _develop() puts it in
-	var room := ManualPhotos.room_of(code)
+	var table := ManualPhotos.table_of(_level)
+	var room := ManualPhotos.room_of(code, table) if table != null else {}
 	var name := tr(String(room.get("name", code)))
 	var cap_px := 13
 	while cap_px > 8 and hand().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, cap_px).x > POLAROID.x - 10:
