@@ -230,3 +230,19 @@ func test_overheads_kit_fits_its_footprints() -> void:
 				assert_lte(absf(v.x), s.x / 2.0 + 0.01, "%s: x %.3f outside its footprint" % [kind, v.x])
 				assert_lte(absf(v.z), s.z / 2.0 + 0.01, "%s: z %.3f outside its footprint" % [kind, v.z])
 				assert_true(v.y <= 0.01 and v.y >= -s.y - 0.01, "%s: y %.3f outside its hang" % [kind, v.y])
+
+
+## The modelled props (#619 finish): every palette key a prop's kit mesh uses is in
+## HSDressing.PROPS_PALETTE, and each prop stays inside its footprint (the fern's fronds
+## may reach 0.25 m past it; the desk's monitor and lamp stand up to a metre above its top).
+func test_modelled_props_fit_their_footprints() -> void:
+	HSDressing._read_kit()
+	for kind: String in HSDressing.PROPS:
+		assert_true(HSDressing._kit.has(kind), "%s is in the props kit" % kind)
+		var s: Vector3 = HSDressing.PROPS[kind].size
+		for key: String in HSDressing._kit.get(kind, {}):
+			assert_true(HSDressing.PROPS_PALETTE.has(key), "%s: palette key %s" % [kind, key])
+			for v: Vector3 in HSDressing._kit[kind][key]:
+				assert_lte(absf(v.x), s.x / 2.0 + 0.25, "%s: x %.3f outside its footprint" % [kind, v.x])
+				assert_lte(absf(v.z), s.z / 2.0 + 0.25, "%s: z %.3f outside its footprint" % [kind, v.z])
+				assert_true(v.y >= -0.02 and v.y <= s.y + 1.0, "%s: y %.3f outside its height" % [kind, v.y])

@@ -827,3 +827,11 @@ Built headless in Blender (`tools/blender/build_hs_overheads.py`, `D:/blender/bl
 | What | Where | Needed |
 |---|---|---|
 | Pendants and lanterns (public and executive rooms), vents, bulkheads, sprinkler heads, cable trays, a pipe run, a hanging green board (no text) | `hs_overheads.glb` | A modelled finish per kind (the art bible's look), a textured shade or lens, and any wording on the board as a WorldSign |
+
+### High Street room props, modelled (#619 finish)
+
+Rebuilt headless by `tools/blender/build_hs_room_props.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for three Workbench stills): `assets/models/high_street/hs_room_props.glb` (five props, 33 meshes, about 10,500 faces as built), source `art/high_street/hs_room_props.blend`. Every box is bevelled; footprints unchanged. Palette and emission keys are in `HSDressing.PROPS_PALETTE` (the lit screen and the desk lamp's bulb glow).
+
+| What | Where | Needed |
+|---|---|---|
+| Records shelves (labelled box files in four colours), desks with drawer pedestals, a lit monitor, a keyboard and a desk lamp, filing cabinets (teal drawers, brass pulls), the fern (curved fronds in a terracotta pot), the notice board (wood frame, cork, pinned sheets) | `hs_room_props.glb` | The art bible's finish once it lands (textured wood and metal, labels as WorldSign or a texture, the screen's content) |
