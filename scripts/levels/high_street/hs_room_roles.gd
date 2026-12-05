@@ -54,7 +54,7 @@ const LAYER_TOOLS := {
 ## Keys (synced on the keyring), notes and levers (a window of seconds) this
 ## level hands out, by what players call them.
 const KEYS := {
-	"staff_badge": {"name": "a staff badge"},
+	"staff_badge": {"name": "a staff badge"},  # HSLayers' key_id too (2.1, #653)
 	"day_gate_key": {"name": "the day-gate key"},
 	"cage_key": {"name": "the counting room's cage key"},
 }
