@@ -790,3 +790,14 @@ Built by `tools/blender/build_hs_street.py` (`D:/blender/blender.exe -b --python
 | Street lamp: fluted iron standard, collar, glass lantern, cap (4.6 m) | `models/high_street/hs_street_lamp.glb` | 252 | Four on the pavement against the frontage (x -30, -14, 2, 17; z 0.25) | A cast-iron finish with a base plate; a glass texture if the lantern needs one |
 | Flagpole: steel pole with a brass collar, finial and bracket, a green cloth flag (9 m to the finial) | `models/high_street/hs_flagpole.glb` | 128 | On the pavement in front of the hall (x -10, z 0.25): the one roof-level cue the street sees above the parapet (the atrium's lantern is hidden behind it) | A printed bank flag (WorldSign or a texture, not baked text); cloth folds |
 | Interior room lights (no mesh): warm omni lights on an 8 m grid under the public rooms | none (`hs_lighting.gd`) | - | Hall, loans, café, mezzanine, deposit hall and stair | None: code lights only |
+
+## High Street room dressing (#619, 2026-12-05; Blender placeholder kit in place)
+
+Built in Blender, headless (`tools/blender/build_hs_dressing_kit.py`, `D:/blender/blender.exe -b --python ...`), from `tools/blender/hs_kit_pieces.json` (dumped from the Grand Bank's `GBPolishKit` and `GBFurniture` by `tools/blender/dump_kit_pieces.gd`): `assets/models/high_street/hs_dressing_kit.glb` (112 kinds, one mesh per kind and palette key, the Branch Office's green accent), source `art/high_street/hs_dressing_kit.blend`. Flat palette colours, no textures, no UVs. Placement: `scripts/levels/high_street/hs_dressing.gd` (falls back to the Grand Bank's code boxes if the `.glb` is missing).
+
+| What | Where (placeholder) | Needed |
+|---|---|---|
+| The rooms' furniture (desks, count tables, lounge sets, cabinets, drums, plants, server cabinets, ...) | `hs_dressing_kit.glb`, one placeholder block per kind, footprints as the Grand Bank's | Modelled furniture per kind, the same names and footprints (the collision boxes stay as they are) |
+| Stair signs (UP TO / DOWN TO, the floor's name) | WorldSign boards, as the Grand Bank's | None (text is translated; the board is the sign) |
+
+Triangle guide: the kit is a whole kit, not one model (`tests/unit/test_asset_budgets.gd`, `hs_dressing_`).

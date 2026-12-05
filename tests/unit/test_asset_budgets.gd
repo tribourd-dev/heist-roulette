@@ -6,7 +6,7 @@ extends GutTest
 
 ## Name prefix -> guide triangles. Models without a known prefix use DEFAULT.
 const BUDGETS := {"char_": 3000, "mask_": 600, "tool_": 800, "loot_": 400, "prop_": 300,
-	"kit_": 1500, "big_": 5000}
+	"kit_": 1500, "big_": 5000, "hs_dressing_": 25000}  # the High Street kit (#619): 112 kinds in one file, about 19k triangles
 const DEFAULT := 5000
 
 

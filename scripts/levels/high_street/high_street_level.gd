@@ -61,6 +61,9 @@ var news_van: HSNewsVan
 var nav_regions: Array[NavigationRegion3D] = []
 ## The guards (#614), then the staff, customers and cameras (#615, #616).
 var population: HSPopulation
+## The room dressing's stats (HSDressing.build, #619): per room the targets and
+## what was placed, and the placements themselves ("placed").
+var dressing: Dictionary = {}
 
 
 func level_id() -> String:
@@ -95,6 +98,7 @@ func build_target() -> void:
 		nights.build_into(self)
 	HSRouteProps.build(self)  # 3.4-3.6 (#611-#613): the routes' own things (the staff rota, ...)
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
+	dressing = HSDressing.build(self)  # 5.3 (#619): the rooms' furniture to the Grand Bank's counts, a sign on every stair
 	population = HSPopulation.build(self)  # 4.1 (#614): the guards and their rounds
 
 

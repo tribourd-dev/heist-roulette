@@ -2548,6 +2548,11 @@ msgstr ""
 msgid "DONUT FUTURES ▲7"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
+#, c-format
+msgid "DOWN TO %s"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "DRUMS — Blue Ember catalyst, caged on the warehouse floor. Heavy: there's a hand truck"
 msgstr ""
@@ -10431,6 +10436,11 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "UNLOCKED"
+msgstr ""
+
+#: scripts/levels/high_street/hs_dressing.gd
+#, c-format
+msgid "UP TO %s"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
