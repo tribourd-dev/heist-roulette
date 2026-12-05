@@ -80,6 +80,7 @@ func build_target() -> void:
 	HSOutdoors.build(self)  # 1.4 (#597): the neighbours' walls, the yard's fence and gate, the alley
 	HSLayers.build(self)  # 2.1-2.4 (#600-#603): the vault's four layers
 	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
+	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
 
 
 ## The navmesh per zone (#598): the storeys and the stairs, joined at doors and
@@ -148,3 +149,71 @@ func _build_floors() -> void:
 					var c := part.get_center()
 					_floor(Vector3(c.x, y + 0.01, c.y), Vector3(part.size.x, 0.02, part.size.y), color, "tile" if r.access == HSRooms.PUBLIC else "concrete")
 			i += 1
+
+
+# --- The routes (stage 3: #606 the framework, #607 the tables, #608 here) ------------------
+
+## Which vault layers the crew has got past.
+var layer_watch: HSLayerWatch
+## The chosen route's progress: the crew's main objective.
+var route_tracker: GBRouteTracker
+
+var _vault_routes: Array[Dictionary] = []
+var _vault_routes_seed := -1
+
+
+## After HSLayers (which puts the crew's keyring on the level).
+func _build_routes() -> void:
+	if keyring == null:
+		keyring = GBKeyring.new()
+		keyring.name = "Keyring"
+		keyring.heist = heist
+		add_child(keyring, true)
+	layer_watch = HSLayerWatch.build(self)
+	route_tracker = GBRouteTracker.build(self)
+
+
+## Every peer, on Play again (heist.reset_state).
+func reset_target() -> void:
+	for n: Node in [keyring, layer_watch, route_tracker]:
+		if n != null and n.has_method("reset"):
+			n.reset()
+
+
+## The van route board's three routes (HSVaultRoutes), once per layout.
+func vault_routes() -> Array[Dictionary]:
+	if _vault_routes.is_empty() or _vault_routes_seed != built_seed:
+		_vault_routes = HSVaultRoutes.routes_for_seed(built_seed)
+		_vault_routes_seed = built_seed
+	return _vault_routes
+
+
+func vault_layers() -> Dictionary:
+	return HSRoomRoles.LAYER_NAMES
+
+
+func layer_answers(layer: int) -> Array[String]:
+	return HSRoomRoles.answers_for(layer)
+
+
+func answer_name(id: String) -> String:
+	return HSRoomRoles.name_of(id)
+
+
+func has_route_state() -> bool:
+	return keyring != null
+
+
+func held_answers() -> Dictionary:
+	return {"keys": Array(keyring.keys) if keyring != null else [], "notes": Array(keyring.notes) if keyring != null else []}
+
+
+func layers_passed() -> Array[int]:
+	var out: Array[int] = []
+	if layer_watch != null:
+		out.assign(Array(layer_watch.passed))
+	return out
+
+
+func room_code_at(at: Vector3) -> String:
+	return HSRooms.room_at(Storey.of(at.y), -at.x if mirrored else at.x, at.z)
