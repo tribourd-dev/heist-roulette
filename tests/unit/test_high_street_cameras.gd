@@ -13,8 +13,15 @@ const WATCHED := [
 	["the tellers' line", Vector3(-10, 1.2, -15)],
 	["the staff corridor", Vector3(-10, 1.2, -20)],
 	["the vault stair's head", Vector3(6.5, 1.2, -21.4)],
+	# Down the first flight (z -22 on G to z -30 on B1), head height above its slope.
+	["the vault stair, a metre down", Vector3(6.5, 0.7375, -23.0)],
+	["the vault stair, two metres down", Vector3(6.5, 0.275, -24.0)],
+	["the vault stair, three metres down", Vector3(6.5, -0.1875, -25.0)],
 	["the vault stair's foot", Vector3(6.5, -3.7 + 1.2, -30.5)],
 ]
+## Points a camera is in range of but mustn't see, through a wall: the break
+## room (beside the cash office) and the meeting room (beside the office corridor).
+const UNSEEN := [Vector3(-10, 1.2, -28), Vector3(1, 3.7 + 1.2, -28)]
 ## Sweep samples either side of a camera's centre.
 const STEPS := 16
 
@@ -40,11 +47,14 @@ func test_the_staff_side_and_the_vault_stair_on_camera() -> void:
 					by = str(c.name)
 					break
 			assert_ne(by, "", "seed %d: %s on camera" % [s, w[0]])
-		# And through the walls nobody sees: the vault and the break room are off camera.
-		for q: Vector3 in [Vector3(-14, -7.4 + 1.2, -26), Vector3(-10, 1.2, -28)]:
+		# And through the walls nobody sees, though a camera is in range.
+		for q: Vector3 in UNSEEN:
 			var off := lvl.to_global(lvl._m(q))
+			var near := INF
 			for c in lvl.cameras:
+				near = minf(near, c.global_position.distance_to(off))
 				assert_false(_sweep_sees(c, off), "seed %d: %s doesn't see %s" % [s, c.name, q])
+			assert_lt(near, CameraScript.RANGE, "seed %d: %s in a camera's range (the wall is what hides it)" % [s, q])
 		await _free(heist)
 
 
@@ -73,8 +83,13 @@ func test_the_operator_watches_the_cameras() -> void:
 	lvl.population.operator.surrendered = true
 	assert_false(lvl.cameras_watched(), "held up: nobody calls it in")
 	lvl.population.operator.surrendered = false
+	lvl.population.operator.tied = true
+	assert_false(lvl.cameras_watched(), "tied: nobody calls it in")
+	lvl.population.operator.tied = false
 	lvl.population.operator.retire()
 	assert_false(lvl.cameras_watched(), "off duty: nobody at the console")
+	heist.reset_state()
+	assert_true(lvl.cameras_watched(), "Play again: back at his console")
 	await _free(heist)
 
 
