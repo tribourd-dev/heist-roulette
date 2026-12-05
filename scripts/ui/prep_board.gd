@@ -93,7 +93,7 @@ func refresh(open := false) -> void:
 		(_pips[i].get_child(0) as Label).text = "✓" if states[i] == "passed" else str(i + 1)
 	if _panel.visible:
 		_fill(rows(st))
-	_place(states.size())
+	_place(mini(states.size(), MAX_PIPS))
 
 
 ## Is it showing (the pips)? For tests.

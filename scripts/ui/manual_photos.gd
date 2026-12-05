@@ -44,6 +44,8 @@ func photo(level: Node3D, code: String) -> Texture2D:
 	_follow(level)
 	if _cache.has(code):
 		return _cache[code]
+	if table_of(level) == null:
+		return null  # a level without a room plan: nothing to photograph
 	if not code in _queue and room_of(code, table_of(level)).size() > 0:
 		_queue.append(code)
 	return null
@@ -93,6 +95,8 @@ func _process(_delta: float) -> void:
 ## room's corner, read back into an image. No point-light shadows and a short
 ## far plane: it's a polaroid.
 func _take(lvl: Node3D, code: String) -> void:
+	if table_of(lvl) == null:
+		return
 	var p := pose(room_of(code, table_of(lvl)), bool(lvl.get("mirrored")))
 	if p.is_empty():
 		return

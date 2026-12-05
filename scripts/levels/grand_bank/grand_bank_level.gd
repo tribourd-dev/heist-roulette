@@ -428,7 +428,7 @@ func layers_passed() -> Array[int]:
 
 
 func role_spot(code: String) -> Vector3:
-	return GBRoomRoles.spot(self, code)
+	return GBRoomRoles.spot(self, code) if GBRoomRoles.ROWS.has(code) else Vector3.INF
 
 
 func send_errand(who: Node3D, to: Vector3, wait: float, why: String) -> bool:

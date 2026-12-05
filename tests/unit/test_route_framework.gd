@@ -128,3 +128,10 @@ func test_the_tracker_reads_any_level() -> void:
 	out = GBRouteTracker.evaluate(steps, {"keys": l.held_answers().keys, "passed": l.layers_passed()},
 		PackedInt32Array(), PackedInt32Array())
 	assert_eq(Array(out.done), [0, 1], "both steps by the book")
+
+
+func test_an_unknown_room_has_no_tray_spot() -> void:
+	var g := GrandBankLevel.new()
+	autofree(g)
+	assert_eq(g.role_spot("NOPE"), Vector3.INF, "an unknown room: no spot (the tray falls back to the rack)")
+	assert_ne(g.role_spot("SEC"), Vector3.INF, "the security room's tray")
