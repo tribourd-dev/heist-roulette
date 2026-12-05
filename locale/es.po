@@ -6081,6 +6081,13 @@ msgstr "NIVEL: %s\n(anfitrión: mantén E)"
 msgid "TONIGHT: Founder's Day — a reception round the statue; the top floor's empty, the statue has an audience"
 msgstr ""
 
+msgid "TONIGHT: a birthday party in the café next door — a crowd, and balloons go bang"
+msgstr ""
+
+#, c-format
+msgid "TONIGHT: a delivery in the yard — $%s on the cart, and its guard"
+msgstr ""
+
 msgid "TONIGHT: a fire drill at minute 5 — the building empties, bare faces walk anywhere, masks stand out"
 msgstr ""
 
