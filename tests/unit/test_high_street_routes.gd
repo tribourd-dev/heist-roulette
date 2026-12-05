@@ -103,3 +103,8 @@ func test_the_route_run_drives_every_step() -> void:
 				if str(step.done.kind) == "escaped":
 					continue
 				assert_has(HSDevVaultRouteRun.DRIVEN, str(step.id), "seed %d %s: %s has a driver" % [layout_seed, route.id, step.id])
+	# And DRIVEN is what _drive's match really has (a label per id).
+	var src := FileAccess.get_file_as_string("res://scripts/levels/high_street/hs_dev_vault_route_run.gd")
+	var drive := src.substr(src.find("static func _drive("))
+	for id: String in HSDevVaultRouteRun.DRIVEN:
+		assert_true(drive.contains('		"%s"' % id) or drive.contains(', "%s"' % id), "_drive has a branch for %s" % id)

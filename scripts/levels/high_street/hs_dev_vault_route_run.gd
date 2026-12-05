@@ -14,10 +14,15 @@ extends RefCounted
 ## burn, the news van's drive). The walking between is a teleport. Assisted,
 ## and said so: the manager kept beside the crew down the stairs (a teleport
 ## would lose him), the bank clock wound on to tonight's window, bags secured
-## for the getaway. The guards stand still, the cameras are off and the host
-## is `dev_unseen`: the run checks the routes, not the stealth.
+## for the getaway, van tools put in hand. The guards and the civilians stand
+## still (restored after), the cameras are off and the host is `dev_unseen`:
+## the run checks the routes, not the stealth. A step whose gate or door didn't
+## open fails there (`_fail`), never walked through; an alarm on a quiet route
+## fails the route.
 
 const STEP_WAIT := 25.0
+## How long the news van may take to drive up and park.
+const VAN_WAIT := 60.0
 const B2 := -7.4
 
 ## The step ids `_drive` has a driver for (test_high_street_routes.gd holds
@@ -29,6 +34,12 @@ const DRIVEN: Array[String] = ["cu_front", "cu_rota", "cu_teller", "cu_badge", "
 
 ## Every route, unmasked? (The Customer stays a customer until the vault.)
 const UNMASKED := {"customer": true}
+## Routes that must end with no alarm (The Fire Drill is loud).
+const QUIET := ["customer", "night_shift"]
+
+## This step's failure, set by a driver ("" = none) and its assisted notes.
+static var _fail := ""
+static var _assists: PackedStringArray = []
 
 
 static func run(r: Node) -> void:
@@ -54,8 +65,11 @@ static func _play(r: Node, index: int, route: Dictionary) -> bool:
 	h.start_heist()
 	await _frames(r, 5)
 	var lvl: HighStreetLevel = h.level
-	for g in h._guards:
-		g.process_mode = Node.PROCESS_MODE_DISABLED
+	var parked: Dictionary = {}  # node -> its process mode, given back after
+	for n: Node in h._guards + lvl.civilians:
+		if is_instance_valid(n):
+			parked[n] = n.process_mode
+			n.process_mode = Node.PROCESS_MODE_DISABLED
 	h.cameras_on = false
 	r._p = h.get_player(1)
 	r._p.set_meta("dev_unseen", true)
@@ -71,12 +85,21 @@ static func _play(r: Node, index: int, route: Dictionary) -> bool:
 			print("%s %s (already)" % [head, "ok" if k in tracker.done else "FAIL skipped"])
 			all_ok = all_ok and k in tracker.done
 			continue
+		_fail = ""
+		_assists = PackedStringArray()
 		var how: String = await _drive(r, lvl, step)
+		if how != "":
+			_assists.append(how)
+		how = "; ".join(_assists)
+		if _fail != "":
+			print("%s FAIL %s" % [head, _fail])
+			all_ok = false
+			continue
 		var t := 0.0
 		while t < STEP_WAIT and not (k in tracker.done or k in tracker.skipped):
 			tracker.check()
 			await _frames(r, 6)
-			t += 0.1
+			t += 6.0 / Engine.physics_ticks_per_second
 		if k in tracker.done:
 			print("%s ok%s" % [head, "" if how == "" else " (%s)" % how])
 		elif k in tracker.skipped:
@@ -85,9 +108,15 @@ static func _play(r: Node, index: int, route: Dictionary) -> bool:
 		else:
 			print("%s FAIL not done after %d s (%s)" % [head, int(STEP_WAIT), how if how != "" else step.done.kind])
 			all_ok = false
+	if h.alarm_rang and route.id in QUIET:
+		print("[vault-route] seed %d route %d %s FAIL the alarm rang on a quiet route" % [lvl.built_seed, index + 1, route.id])
+		all_ok = false
 	if h.carried_item(1) != null:
 		h.drop_item_of(1)
 	r._p.remove_meta("dev_unseen")
+	for n: Node in parked:
+		if is_instance_valid(n):
+			n.process_mode = parked[n]
 	return all_ok
 
 
@@ -123,8 +152,9 @@ static func _use(r: Node, lvl: HighStreetLevel, id: String, off := Vector3(0, 0,
 	await _frames(r, 2)
 
 
-## Hold van tool `tool_id` (the rack's, put in the host's hand).
-static func _hold(r: Node, tool_id: String) -> void:
+## Hold van tool `tool_id` (the rack's, put in the host's hand: assisted, no
+## trip to the van). False, and the step failed, if there's none.
+static func _hold(r: Node, tool_id: String) -> bool:
 	var h: Node = r._heist
 	if h.carried_item(1) != null:
 		h.drop_item_of(1)
@@ -132,7 +162,18 @@ static func _hold(r: Node, tool_id: String) -> void:
 		if t.tool_id == tool_id and not t.has_meta("site_tool") and t.carried_by == 0:
 			t.carried_by = 1
 			h.heist_event.emit("tool_picked", {"by": 1, "tool": tool_id})
-			return
+			_assists.append("assisted: the %s put in hand" % tool_id)
+			return true
+	_fail = "no %s on the van's rack" % tool_id
+	return false
+
+
+## Into room `code` past a gate or door, only if `open` (else the step fails).
+static func _through(r: Node, lvl: HighStreetLevel, code: String, open: bool, what: String) -> void:
+	if not open:
+		_fail = "%s didn't open" % what
+		return
+	await _room(r, lvl, code)
 
 
 ## +1, or -1 on a mirrored layout (x offsets).
@@ -177,7 +218,8 @@ static func _trusted_open(r: Node, lvl: HighStreetLevel, who: String, lock: Node
 	t.request_interact(t.interact_id)
 	await _frames(r, 2)
 	if t.escorted_by != 1:
-		return "%s didn't come along" % who
+		_fail = "%s didn't come along" % who
+		return ""
 	var stand := lock.global_position + Vector3(_sx(lvl) * 0.8, -1.0, 0.9)
 	if walk_with:
 		# Floors apart: the host and the keyholder moved down together (a
@@ -192,6 +234,7 @@ static func _trusted_open(r: Node, lvl: HighStreetLevel, who: String, lock: Node
 	while not done.call() and Time.get_ticks_msec() - t0 < 20000:
 		await _frames(r, 1)
 	if not done.call():
+		_fail = "%s didn't open it" % who
 		print("[vault-route] %s didn't open it: %.1f m from the lock, the host %.1f m, escorted_by=%d opening=%.2f" % [who,
 			t.global_position.distance_to(lock.global_position), r._p.global_position.distance_to(lock.global_position),
 			t.escorted_by, t.opening])
@@ -230,7 +273,8 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 		"cu_viewing":
 			await _room(r, lvl, "HAL")
 			await _use(r, lvl, "deposit_desk", Vector3(0, 0, 1.2))
-			await _room(r, lvl, "VLB")
+			await _frames(r, 30)
+			await _through(r, lvl, "VLB", o.day_gate.open, "the day gate (the viewing)")
 		"cu_code":
 			await _room(r, lvl, "COR")
 			await _use(r, lvl, "safe_book")
@@ -239,10 +283,17 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 		"cu_manager":
 			var door: GBVaultDoor = o.vault_door
 			var how := await _trusted_open(r, lvl, "BranchManager", o.vault_dial, func() -> bool: return door.unlocked, true)
+			if _fail != "":
+				return how
 			h.unmasked_ids = PackedInt32Array()  # in the vault: masks on, for good
 			await _wheel(r, lvl)
+			if not door.open:
+				_fail = "the vault door's wheel didn't swing it"
 			return how
 		"cu_cage":
+			if not o.vault_door.open:
+				_fail = "the vault door is shut: no way to the cage"
+				return ""
 			await _use(r, lvl, "cage_key_hook")
 			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		"ns_hatch":
@@ -257,12 +308,16 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _use(r, lvl, "timelock_schedule")
 		"ns_slip":
 			var gate: TimeLockGate = o.timelock_gate
-			lvl.clock.elapsed = maxf(lvl.clock.elapsed, BankClock.next_window(lvl.clock.schedule, lvl.clock.elapsed) + 0.5)
+			var wait := lvl.clock.seconds_to_window()
+			if is_inf(wait):
+				_fail = "no time-lock window left before night"
+				return ""
+			lvl.clock.elapsed += wait + 0.5
 			var t0 := Time.get_ticks_msec()
 			while not gate.open and Time.get_ticks_msec() - t0 < 5000:
 				await _frames(r, 1)
-			await _room(r, lvl, "GTH")
-			return "assisted: the clock wound on to tonight's window"
+			await _through(r, lvl, "GTH", gate.open, "the time-lock gate in its window")
+			return "assisted: the clock wound on %d s to tonight's window" % int(wait)
 		"ns_digit_desk":
 			await _use(r, lvl, "digit_1_spot")
 		"ns_digit_mtg", "ns_digit_lng", "ns_digit_cnt":
@@ -271,7 +326,7 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _use(r, lvl, "digit_3_spot")
 			await _use(r, lvl, "vault_dial", Vector3(0.8, 0, 0), 1.2)
 			await _wheel(r, lvl)
-			await _room(r, lvl, "VLT")
+			await _through(r, lvl, "VLT", o.vault_door.open, "the vault door (dialled)")
 		"ns_cutters_boi", "ns_cutters_cst":
 			for t in lvl.site_tools:
 				if is_instance_valid(t) and str(t.name) == "SiteCutters":
@@ -280,10 +335,12 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 						h.drop_item_of(1)
 					t.carried_by = 1
 					h.heist_event.emit("tool_picked", {"by": 1, "tool": t.tool_id})
+					_assists.append("assisted: the cutters picked up")
 			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		"fd_gate":
 			var gate: RollUpDoor = o.yard_gate
-			_hold(r, "thermal_charge")
+			if not _hold(r, "thermal_charge"):
+				return ""
 			await _go(r, gate.global_position + Vector3(0, -1.2, -1.0))
 			gate.request_interact("yard_gate")
 			var t0 := Time.get_ticks_msec()
@@ -293,32 +350,37 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _go(r, lvl.fire_alarm.spot() + Vector3(0, -1.4, 0.8))
 			lvl.fire_alarm.request_interact("fire_alarm")
 		"fd_jam":
-			_hold(r, "jammer")
+			if not _hold(r, "jammer"):
+				return ""
 			var gate: Node3D = o.day_gate
 			await _go(r, gate.global_position - (gate.get("inside") as Vector3) + Vector3(0, -1.2, 0))
 			gate.request_interact("day_gate")
-			await _room(r, lvl, "VLB")
+			await _frames(r, 10)
+			await _through(r, lvl, "VLB", gate.open, "the day gate (jammed)")
 		"fd_timelock":
-			_hold(r, "drill")
+			if not _hold(r, "drill"):
+				return ""
 			var gate: TimeLockGate = o.timelock_gate
 			await _go(r, gate.global_position - (gate.get("inside") as Vector3) + Vector3(0, -1.2, 0))
 			await _drill(r, gate, "timelock_gate", func() -> bool: return gate.open)
-			await _room(r, lvl, "GTH")
+			await _through(r, lvl, "GTH", gate.open, "the time-lock gate (drilled)")
 		"fd_door":
-			_hold(r, "drill")
+			if not _hold(r, "drill"):
+				return ""
 			var tl: Node3D = o.vault_thermal
 			var door: GBVaultDoor = o.vault_door
 			await _go(r, tl.global_position + Vector3(_sx(lvl) * 0.8, -1.2, 0))
 			await _drill(r, tl, "vault_thermal", func() -> bool: return door.unlocked)
 			await _wheel(r, lvl)
-			await _room(r, lvl, "VLT")
+			await _through(r, lvl, "VLT", door.open, "the vault door (drilled)")
 		"fd_cage":
-			_hold(r, "bolt_cutters")
+			if not _hold(r, "bolt_cutters"):
+				return ""
 			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		"fd_news":
 			var van := lvl.news_van
 			var t0 := Time.get_ticks_msec()
-			while van.stage != HSNewsVan.Stage.PARKED and Time.get_ticks_msec() - t0 < 30000:
+			while van.stage != HSNewsVan.Stage.PARKED and Time.get_ticks_msec() - t0 < VAN_WAIT * 1000.0:
 				await _frames(r, 1)
 			var bag: Node3D = lvl.find_child("VaultCash2", true, false)
 			if h.carried_item(1) != null:
