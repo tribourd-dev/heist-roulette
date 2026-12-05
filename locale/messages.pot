@@ -7451,6 +7451,10 @@ msgstr ""
 msgid "Search the desk drawer"
 msgstr ""
 
+#: scripts/levels/high_street/hs_route_props.gd
+msgid "Search the files under T"
+msgstr ""
+
 #: scripts/levels/high_street/hs_layers.gd
 msgid "Searched: the digit's noted"
 msgstr ""
@@ -9813,6 +9817,10 @@ msgstr ""
 
 #: scripts/levels/high_street/hs_layers.gd
 msgid "The time lock's override: it wants a code"
+msgstr ""
+
+#: scripts/levels/high_street/hs_route_props.gd
+msgid "The time lock's schedule: tonight's windows are noted"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd

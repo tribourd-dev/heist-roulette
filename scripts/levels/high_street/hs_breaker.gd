@@ -1,0 +1,34 @@
+class_name HSBreaker
+extends "res://scripts/levels/grand_bank/roles/pln_breaker.gd".PlnBreaker
+## High Street's plant-room breaker, on the roof (The Night Shift, #612): the
+## Grand Bank's breaker (PlnBreaker: hold E 3 s, every camera dark and the
+## building on emergency lighting for 60 s, once a heist, a thunk heard 10 m
+## off) under High Street's lever id, checked by the nearest guard on duty.
+## Placed by HSRouteProps; Play again resets it (HighStreetLevel.reset_target).
+
+
+func _init() -> void:
+	super._init()
+	lever_id = "plt_breaker"
+	checker = ""
+
+
+func build_look() -> void:
+	boxes("BreakerBox", [[Vector3(0, 0.9, 0), Vector3(0.9, 1.8, 0.4)]], Color(0.45, 0.47, 0.45), false, 30.0)  # i18n-ignore (node names)
+	boxes("BreakerHandle", [[Vector3(0.25, 1.2, 0.26), Vector3(0.08, 0.35, 0.08)]], Color(0.85, 0.15, 0.1), false, 30.0)  # i18n-ignore (node names)
+	target_body("plt_breaker", "Breaker", Vector3(0, 1.1, 0.25), Vector3(0.9, 0.8, 0.3))  # i18n-ignore (node names)
+
+
+## Put a breaker on High Street at unmirrored floor point `at` (GBLever.add
+## without the Grand Bank's set pieces).
+static func place(lvl: HighStreetLevel, at: Vector3) -> HSBreaker:
+	var b := HSBreaker.new()
+	b.name = "PlantBreaker"
+	b.heist = lvl.heist
+	b.lvl = lvl
+	b.mirrored = lvl.mirrored
+	b.clock = lvl.clock
+	b.position = lvl._m(at)
+	b.build_look()
+	lvl.add_child(b, true)
+	return b

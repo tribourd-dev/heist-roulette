@@ -5580,6 +5580,9 @@ msgstr ""
 msgid "Search the desk drawer"
 msgstr ""
 
+msgid "Search the files under T"
+msgstr ""
+
 msgid "Searched: the digit's noted"
 msgstr ""
 
@@ -7347,6 +7350,9 @@ msgid "The time lock's box: a thermal charge would blow it"
 msgstr ""
 
 msgid "The time lock's override: it wants a code"
+msgstr ""
+
+msgid "The time lock's schedule: tonight's windows are noted"
 msgstr ""
 
 msgid "The time lock? Very modern. I don't understand it either."
