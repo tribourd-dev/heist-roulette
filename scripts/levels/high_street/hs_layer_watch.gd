@@ -11,15 +11,20 @@ extends Node
 
 const NetUtil := preload("res://scripts/net_util.gd")
 const PASS_HZ := 4.0
+## The bullion cage's obstacle id (built in stage 2, #604): open, the crew is past layer 5.
+const CAGE_GATE := "bullion_cage"
 
 ## Where the crew stands once it is past each layer: [storey, room code]. The
-## staff side (1) is the tellers' line and the staff rooms behind it; the
-## checkpoint (2) is behind you in the coal store (the tunnel's end) or on the
-## vault level; the time lock (3) in the gate hall or the box room beyond it;
-## the vault door (4) in the vault.
+## staff side (1) is the tellers' line, the staff corridor and the rooms past
+## it on the way to the vault (not the break room or the lockers: a route's own
+## layer-1 errands are there, and walking in to do them mustn't skip them); the
+## checkpoint (2) is behind you in the coal store (the tunnel's end) or in the
+## vault lobby (not the staff stair's landing beside it: its door is stage 2's,
+## #601); the time lock (3) in the gate hall or the box room beyond it; the
+## vault door (4) in the vault; the cage (5) once its gate is open (CAGE_GATE).
 const LAYER_BEYOND := {
-	1: [[0, "TLR"], [0, "COR"], [0, "LOK"], [0, "BRK"], [0, "CSH"], [0, "ANT"], [0, "STE"]],
-	2: [[-1, "CST"], [-2, "VLB"], [-2, "SST2"]],
+	1: [[0, "TLR"], [0, "COR"], [0, "CSH"], [0, "ANT"], [0, "STE"]],
+	2: [[-1, "CST"], [-2, "VLB"]],
 	3: [[-2, "GTH"], [-2, "BOX"]],
 	4: [[-2, "VLT"]],
 }
@@ -62,7 +67,11 @@ func _physics_process(delta: float) -> void:
 	var at: Array[Vector3] = []
 	for p in heist.get_players():
 		at.append(lvl.to_local((p as Node3D).global_position))
-	record(passed_layers(lvl.mirrored, at))
+	var layers := passed_layers(lvl.mirrored, at)
+	var cage = lvl.obstacles.get(CAGE_GATE)
+	if is_instance_valid(cage) and cage.get("open") == true:
+		layers.assign([1, 2, 3, 4, 5])
+	record(layers)
 
 
 ## Host: add `layers` to the passed set (each once, in order).

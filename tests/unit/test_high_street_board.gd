@@ -134,3 +134,36 @@ func test_layers_nest_and_mirror() -> void:
 	assert_eq(HSLayerWatch.passed_layers(false, [gth] as Array[Vector3]), [1, 2, 3] as Array[int])
 	assert_eq(HSLayerWatch.passed_layers(true, [Vector3(-gth.x, gth.y, gth.z)] as Array[Vector3]), [1, 2, 3] as Array[int])
 	assert_eq(HSLayerWatch.passed_layers(false, [HSRoomRoles.centre("HAL")] as Array[Vector3]), [] as Array[int], "the hall is public")
+
+
+func test_the_break_room_and_lockers_dont_skip_the_customers_errands() -> void:
+	heist.get_node("RouteBoard").lock(0)
+	heist.start_heist()
+	var t := lvl.route_tracker
+	_stand(HSRoomRoles.centre("HAL") + Vector3(0, 0.1, 0))
+	_stand(HSRoomRoles.centre("BRK") + Vector3(0, 0.1, 0))
+	_stand(HSRoomRoles.centre("LOK") + Vector3(0, 0.1, 0))
+	assert_eq(lvl.layer_watch.passed.size(), 0, "the break room and the lockers: not past the staff side")
+	assert_false(1 in t.skipped or 2 in t.skipped, "the rota and the badge: still to do")
+
+
+func test_an_open_cage_passes_layer_five() -> void:
+	heist.get_node("RouteBoard").lock(1)
+	heist.start_heist()
+	var cage := Node.new()
+	var script := GDScript.new()
+	script.source_code = "extends Node\nvar open := true\n"
+	script.reload()
+	cage.set_script(script)
+	add_child(cage)
+	lvl.obstacles[HSLayerWatch.CAGE_GATE] = cage
+	_stand(HSRoomRoles.centre("HAL") + Vector3(0, 0.1, 0))
+	assert_eq(Array(lvl.layer_watch.passed), [1, 2, 3, 4, 5], "the cage open: past every layer")
+	var cutters := -1
+	var r: Dictionary = lvl.route_tracker.route()
+	for i in r.steps.size():
+		if str(r.steps[i].id).begins_with("ns_cutters"):
+			cutters = i
+	assert_true(cutters in lvl.route_tracker.done, "the cutters step done by the open cage")
+	lvl.obstacles.erase(HSLayerWatch.CAGE_GATE)
+	cage.free()
