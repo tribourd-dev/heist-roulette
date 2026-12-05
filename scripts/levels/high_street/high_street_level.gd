@@ -217,3 +217,39 @@ func layers_passed() -> Array[int]:
 
 func room_code_at(at: Vector3) -> String:
 	return HSRooms.room_at(Storey.of(at.y), -at.x if mirrored else at.x, at.z)
+
+
+# --- The map item and the manual (#609) ----------------------------------------------------
+
+## The map's title and its storeys' names, -2 (B2) to 2 (the roof).
+const MAP_TITLE_TEXT := "HIGH STREET"
+const FLOOR_NAMES: Array[String] = ["B2  THE VAULT", "B1  CASH SERVICES", "G  THE HALL", "01  OFFICES", "R  ROOF"]
+
+
+func room_table() -> Script:
+	return HSRooms
+
+
+func map_title() -> String:
+	return tr(MAP_TITLE_TEXT)
+
+
+func floor_name(k: int) -> String:
+	var i := k - HSRooms.LOWEST
+	return tr(FLOOR_NAMES[i]) if i >= 0 and i < FLOOR_NAMES.size() else ""
+
+
+func map_style(kind: String) -> String:
+	match kind:
+		HSRooms.OPEN, HSRooms.OUTDOOR:
+			return "open"
+		HSRooms.VOID:
+			return "void"
+	return "room"
+
+
+## The lost-property tray: the security room, where the tapes are.
+func role_spot(code: String) -> Vector3:
+	var c := HSRoomRoles.centre(code)
+	return c if c == Vector3.INF else _m(c)
+
