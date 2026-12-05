@@ -8,7 +8,7 @@ extends Level
 ##
 ## In construction (Levels.IN_CONSTRUCTION: only with --level=high_street).
 ## Stage 1.1 (#594): the room table (HSRooms) and a floor for every room on
-## every storey. Stage 1.2 (#595): the shell (HSShell). Stage 1.3 (#596): the links (HSLinks). The shell's walls (#595), the stairs and links (#596), the ways
+## every storey. Stage 1.2 (#595): the shell (HSShell). Stage 1.3 (#596): the links (HSLinks). Stage 1.4 (#597): outdoors and the ways in (HSOutdoors, HSWaysIn). The shell's walls (#595), the stairs and links (#596), the ways
 ## in (#597) and the navmesh zones (#598) build on it.
 
 const BRIEF: Array[String] = [
@@ -42,6 +42,12 @@ func build_target() -> void:
 	_build_floors()
 	HSShell.build(self)  # 1.2 (#595): every wall, railing and parapet from the table
 	HSLinks.build(self)  # 1.3 (#596): the stairs, the hatch, the shafts, the fire escape
+	HSOutdoors.build(self)  # 1.4 (#597): the neighbours' walls, the yard's fence and gate, the alley
+
+
+## The seven ways in (#597), street to vault (HSWaysIn).
+func approaches() -> Array[Dictionary]:
+	return HSWaysIn.approaches()
 
 
 ## The flights down from the ground floor (the staff, vault, deposit and cellar

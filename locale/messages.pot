@@ -4983,6 +4983,10 @@ msgstr ""
 msgid "Loans"
 msgstr ""
 
+#: scripts/levels/high_street/hs_ways_in.gd
+msgid "Loans and the deposit stair"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Loans hall"
 msgstr ""
@@ -8414,6 +8418,10 @@ msgstr ""
 msgid "The armoury, first floor, east: the cabinet's vault key hangs in the guards' key cabinet."
 msgstr ""
 
+#: scripts/levels/high_street/hs_ways_in.gd
+msgid "The back lane's staff door"
+msgstr ""
+
 #: scripts/gameplay/sting.gd
 msgid "The bank wins."
 msgstr ""
@@ -8468,6 +8476,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_ways_in.gd
 msgid "The cafe's cellar"
+msgstr ""
+
+#: scripts/levels/high_street/hs_ways_in.gd
+msgid "The café's cellar and the coal tunnel"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -8686,6 +8698,10 @@ msgstr ""
 msgid "The fire escape"
 msgstr ""
 
+#: scripts/levels/high_street/hs_ways_in.gd
+msgid "The fire escape and the roof"
+msgstr ""
+
 #: scripts/levels/job_listings.gd
 msgid "The five-minute quick job. A big vault and a very nervous teller."
 msgstr ""
@@ -8696,6 +8712,10 @@ msgstr ""
 
 #: scripts/levels/mansion_level.gd
 msgid "The forged provenance papers"
+msgstr ""
+
+#: scripts/levels/high_street/hs_ways_in.gd
+msgid "The front door and the tellers' gate"
 msgstr ""
 
 #: scripts/gameplay/obstacles/alarmed_door.gd
@@ -9380,6 +9400,10 @@ msgstr ""
 msgid "The yacht's owner hit the panic button!"
 msgstr ""
 
+#: scripts/levels/high_street/hs_ways_in.gd
+msgid "The yard gate off the back lane"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "The yard guard's key ring"
 msgstr ""
@@ -9923,6 +9947,10 @@ msgstr ""
 
 #: scripts/gameplay/hostages.gd
 msgid "Untying…"
+msgstr ""
+
+#: scripts/levels/high_street/hs_ways_in.gd
+msgid "Up the alley to the loading dock"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
