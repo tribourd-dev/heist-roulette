@@ -4,7 +4,7 @@ extends Node
 ## 4): ten on Normal with a crew of four, each round on the navmesh (#598), the
 ## rounds together covering every route's rooms (HSVaultRoutes): the hall, the
 ## staff side, the antechamber at the vault stair's head, the checkpoint at its
-## foot (carrying the day-gate key for a frisk, 2.2), the offices upstairs, the
+## foot (HSLayers', 2.2: the day-gate key on him), the offices upstairs, the
 ## security room, the deposit hall, the vault level, the yard and the roof.
 ## Staff, customers (#615) and cameras (#616) join this node later.
 ##
@@ -18,7 +18,7 @@ extends Node
 ## | G, the hall | GuardHall | the hall's floor, round the grand stair's foot, a look into loans |
 ## | G, the staff side | GuardStaff | tellers' line, staff corridor, lockers, break room, cash office |
 ## | G, the antechamber | GuardAnte | stands at the vault stair's head |
-## | B1, the checkpoint | CheckpointGuard | stands at the vault stair's foot; the day-gate key |
+## | B1, the checkpoint | CheckpointGuard | HSLayers' (2.2): stands his post with the day-gate key |
 ## | 1, the offices | GuardOffices (crew 3) | mezzanine, the staff door, the office corridor, the records, the manager's office, the meeting room, the canteen, the lounge |
 ## | 1, security | GuardSecurity | stands at the console |
 ## | B1, deposits | GuardDeposit | the deposit hall, the service corridor, the archive, the counting room |
@@ -40,14 +40,16 @@ const ONE := 3.7
 const ROOF := 7.4
 
 ## Guards: {name, route (unmirrored floor points), crew (on duty with at least
-## that many players, 1 by default), hard (Hard only), carries (a key on him),
-## stand (he mostly stands at his post)}.
+## that many players, 1 by default), hard (Hard only), stand (he keeps to a
+## couple of metres at his post)}. The checkpoint guard is HSLayers' (2.2, with
+## the day-gate key on him): LAYER_GUARDS counts him.
+## The guards the vault's layers build themselves (HSLayers), on duty for every crew: [name, post].
+const LAYER_GUARDS := [["CheckpointGuard", HSLayers.CHECKPOINT_GUARD]]
 const GUARDS := [
 	{"name": "GuardHall", "route": [Vector3(-18, 0, -3), Vector3(9, 0, -3), Vector3(16, 0, -6), Vector3(16, 0, -14), Vector3(7, 0, -15), Vector3(-2, 0, -5)]},
 	{"name": "GuardStaff", "route": [Vector3(-18, 0, -15), Vector3(-10, 0, -20), Vector3(-18, 0, -28), Vector3(-10, 0, -28),
 		Vector3(-2, 0, -28), Vector3(-2, 0, -20)]},
 	{"name": "GuardAnte", "route": [Vector3(5.5, 0, -20), Vector3(3.5, 0, -20)], "stand": true},
-	{"name": "CheckpointGuard", "route": [Vector3(4, B1, -27), Vector3(4, B1, -25)], "carries": "day_gate_key", "stand": true},
 	{"name": "GuardOffices", "crew": 3, "route": [Vector3(-19, ONE, -16), Vector3(-6, ONE, -16), Vector3(-6, ONE, -20), Vector3(-17, ONE, -20), Vector3(-17, ONE, -28), Vector3(-17, ONE, -20),
 		Vector3(-7, ONE, -28), Vector3(-7, ONE, -20), Vector3(1, ONE, -20), Vector3(1, ONE, -28), Vector3(1, ONE, -20), Vector3(19.5, ONE, -20), Vector3(19.5, ONE, -28), Vector3(19.5, ONE, -20), Vector3(17, ONE, -20), Vector3(17, ONE, -9), Vector3(5, ONE, -2), Vector3(-19, ONE, -2)]},
 	{"name": "GuardSecurity", "route": [Vector3(8, ONE, -28), Vector3(10, ONE, -28)], "stand": true},
@@ -80,11 +82,6 @@ static func build(level: Level) -> HSPopulation:
 		var route: Array[Vector3] = []
 		route.assign(g.route)
 		level._add_guard(g.name, route)
-		var guard: Node3D = level.guards[-1]
-		# The key on him only once the level can frisk him (2.2 adds frisked
-		# and the day gate); before that, Frisk would take nothing, forever.
-		if g.has("carries") and level.has_method("frisked"):
-			guard.set_meta("carries", g.carries)
 		pop.crew_min[g.name] = int(g.get("crew", 1))
 	level.add_child(pop, true)
 	return pop
@@ -115,7 +112,7 @@ func apply_crew(crew: int) -> void:
 
 ## How many guards are on duty for a tier and crew. Pure.
 static func planned_guards(tier: String, crew: int) -> int:
-	var n := 0
+	var n := LAYER_GUARDS.size()
 	for g: Dictionary in GUARDS:
 		if g.get("hard", false) and tier != "hard":
 			continue

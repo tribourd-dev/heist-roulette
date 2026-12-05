@@ -5,7 +5,7 @@ extends GutTest
 ## guarded rooms (none unguarded); every storey has a round; crew-size scaling
 ## sends the roof, the yard and the offices home for small crews (on the
 ## host's heist start too); every room is on the navmesh from a round; Hard
-## builds eleven; the checkpoint guard's key waits for a level that can frisk.
+## builds eleven; the checkpoint guard is HSLayers' (one of him, his key on him).
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 ## How close (m) a walked path must end to its waypoint.
@@ -73,8 +73,11 @@ func test_rounds_on_the_navmesh() -> void:
 				break
 			await get_tree().physics_frame
 		assert_eq(lvl.guards.size(), 10, "seed %d: ten guards built" % s)
-		assert_eq(str(lvl.guards[3].name), "CheckpointGuard")
-		assert_eq(lvl.guards[3].get_meta("carries", ""), "day_gate_key" if lvl.has_method("frisked") else "", "the checkpoint guard's key only once he can be frisked")
+		var names: Array[String] = []
+		for g in lvl.guards:
+			names.append(str(g.name))
+		assert_eq(names.count("CheckpointGuard"), 1, "one checkpoint guard (HSLayers')")
+		assert_eq(lvl.guards[names.find("CheckpointGuard")].get_meta("carries", ""), "day_gate_key", "his key, for a frisk")
 		for g: Dictionary in HSPopulation.GUARDS:
 			if g.get("hard", false):
 				continue
@@ -143,10 +146,13 @@ func test_crew_of_two_sends_three_home() -> void:
 ## straight leg to the next one sampled every metre on the same storey.
 func _rooms_on_rounds(crew: int) -> Dictionary:
 	var out := {}
+	var rounds: Array = []
 	for g: Dictionary in HSPopulation.GUARDS:
-		if g.get("hard", false) or int(g.get("crew", 1)) > crew:
-			continue
-		var pts: Array = g.route
+		if not (g.get("hard", false) or int(g.get("crew", 1)) > crew):
+			rounds.append(g.route)
+	for lg: Array in HSPopulation.LAYER_GUARDS:
+		rounds.append(lg[1])
+	for pts: Array in rounds:
 		for i in pts.size():
 			var a: Vector3 = pts[i]
 			var b: Vector3 = pts[(i + 1) % pts.size()]
