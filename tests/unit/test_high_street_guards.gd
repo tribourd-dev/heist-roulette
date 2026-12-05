@@ -3,8 +3,9 @@ extends GutTest
 ## point stands on the navmesh and each leg of every round is walkable, on
 ## layouts 0 and 1 (mirrored); every route into the vault passes through
 ## guarded rooms (none unguarded); every storey has a round; crew-size scaling
-## sends the roof, the yard and the offices home for small crews; the
-## checkpoint guard carries the day-gate key.
+## sends the roof, the yard and the offices home for small crews (on the
+## host's heist start too); every room is on the navmesh from a round; Hard
+## builds eleven; the checkpoint guard's key waits for a level that can frisk.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 ## How close (m) a walked path must end to its waypoint.
@@ -30,14 +31,35 @@ func test_every_storey_has_a_round() -> void:
 
 
 func test_no_route_unguarded() -> void:
-	var guarded := _rooms_on_rounds()
-	for s in [0, 1, 2, 7]:
-		for r: Dictionary in HSVaultRoutes.routes_for_seed(s):
-			var n := 0
-			for st: Dictionary in r.steps:
-				if st.room in guarded:
-					n += 1
-			assert_gte(n, GUARDED_STEPS, "seed %d %s: %d of its steps in guarded rooms" % [s, r.id, n])
+	# Four players: at least GUARDED_STEPS of every route's steps in guarded
+	# rooms; two (fewer guards, by design): at least one.
+	for crew: int in [4, 2]:
+		var guarded := _rooms_on_rounds(crew)
+		for s in [0, 1, 2, 7]:
+			for r: Dictionary in HSVaultRoutes.routes_for_seed(s):
+				var n := 0
+				for st: Dictionary in r.steps:
+					if st.room in guarded:
+						n += 1
+				assert_gte(n, GUARDED_STEPS if crew >= 4 else 1, "crew %d seed %d %s: %d of its steps in guarded rooms" % [crew, s, r.id, n])
+
+
+## The rooms no round walks through, by design (HSPopulation's doc): behind
+## the vault's layers, the café next door and its cellar and coal tunnel, and
+## the stairs (rounds cross them between storeys).
+const UNPATROLLED := ["CST", "GTH", "VLT", "BOX", "CAF", "CAK", "CST1", "CEL", "TUN", "STE", "SS1", "SST", "SST2", "BLK", "DST"]
+## Rooms no guard walks to: the crawl-only coal tunnel and the coal store at its end.
+const CRAWL_ONLY := ["TUN", "CST"]
+## Stair rooms: their centres are on the flight; the landings are the rooms beside them.
+const STAIRS := ["STE", "SS1", "SST", "SST2", "BLK", "DST"]
+
+
+func test_every_room_on_a_round_or_by_design() -> void:
+	var guarded := _rooms_on_rounds(4)
+	for r: Dictionary in HSRooms.ROOMS:
+		if r.kind == HSRooms.VOID or r.code in UNPATROLLED:
+			continue
+		assert_true(guarded.has(r.code), "%s (%s) on a round" % [r.code, r.name])
 
 
 func test_rounds_on_the_navmesh() -> void:
@@ -52,7 +74,7 @@ func test_rounds_on_the_navmesh() -> void:
 			await get_tree().physics_frame
 		assert_eq(lvl.guards.size(), 10, "seed %d: ten guards built" % s)
 		assert_eq(str(lvl.guards[3].name), "CheckpointGuard")
-		assert_eq(lvl.guards[3].get_meta("carries", ""), "day_gate_key", "the checkpoint guard's key, for a frisk")
+		assert_eq(lvl.guards[3].get_meta("carries", ""), "day_gate_key" if lvl.has_method("frisked") else "", "the checkpoint guard's key only once he can be frisked")
 		for g: Dictionary in HSPopulation.GUARDS:
 			if g.get("hard", false):
 				continue
@@ -65,8 +87,40 @@ func test_rounds_on_the_navmesh() -> void:
 				var path := NavigationServer3D.map_get_path(map, a, b, true)
 				var end: Vector3 = path[-1] if path.size() > 0 else a
 				assert_lt(end.distance_to(b), REACH, "seed %d %s leg %d: walkable (ends at %s)" % [s, g.name, i, end])
+		# Every room a guard could be sent to (an alarm, a noise): reachable
+		# from the hall guard's post.
+		var hall := lvl.to_global(lvl._m(HSPopulation.GUARDS[0].route[0]))
+		for r: Dictionary in HSRooms.ROOMS:
+			if r.kind == HSRooms.VOID or r.code in CRAWL_ONLY or r.code in STAIRS:
+				continue
+			var cg := lvl.to_global(lvl._m(HSRoomRoles.centre(r.code)))
+			var near := NavigationServer3D.map_get_closest_point(map, cg)
+			var path := NavigationServer3D.map_get_path(map, hall, near, true)
+			var end: Vector3 = path[-1] if path.size() > 0 else hall
+			assert_lt(end.distance_to(near), REACH, "seed %d %s reachable by a guard (ends at %s)" % [s, r.code, end])
 		await _free(heist)
 		NavigationServer3D.free_rid(map)
+
+
+func test_hard_builds_eleven() -> void:
+	var heist = _build(1, "hard")
+	var lvl: HighStreetLevel = heist.level
+	assert_eq(lvl.guards.size(), 11)
+	assert_eq(str(lvl.guards[-1].name), "GuardHall2")
+	await _free(heist)
+
+
+func test_the_host_applies_the_crew_at_the_start() -> void:
+	var heist = _build(0)
+	var lvl: HighStreetLevel = heist.level
+	heist.crew_size = 3
+	heist.heist_started.emit()
+	var off: Array[String] = []
+	for g in lvl.guards:
+		if g.off_duty:
+			off.append(str(g.name))
+	assert_eq(off, ["GuardRoof"] as Array[String], "three players: the roof stays home")
+	await _free(heist)
 
 
 func test_crew_of_two_sends_three_home() -> void:
@@ -87,10 +141,10 @@ func test_crew_of_two_sends_three_home() -> void:
 
 ## The rooms the rounds stand in: each waypoint's room, and the rooms along the
 ## straight leg to the next one sampled every metre on the same storey.
-func _rooms_on_rounds() -> Dictionary:
+func _rooms_on_rounds(crew: int) -> Dictionary:
 	var out := {}
 	for g: Dictionary in HSPopulation.GUARDS:
-		if g.get("hard", false):
+		if g.get("hard", false) or int(g.get("crew", 1)) > crew:
 			continue
 		var pts: Array = g.route
 		for i in pts.size():
@@ -107,9 +161,10 @@ func _rooms_on_rounds() -> Dictionary:
 	return out
 
 
-func _build(layout_seed: int):
+func _build(layout_seed: int, tier := "normal"):
 	var heist = HeistScript.new()
 	heist.layout_seed = layout_seed
+	heist.difficulty = tier
 	add_child(heist)
 	var players := Node3D.new()
 	add_child(players)
