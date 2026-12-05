@@ -642,14 +642,21 @@ The same within noise (this run was capped at 60 Hz). About 15 more nodes per NP
 
 ## High Street: a full crew and the clock (#624), 2026-12-05
 
-**Host cost, 4 players.** Host plus 3 `--join --bot` clients walking, headless, `--perf=20` on the host, two runs each, alternating, same machine:
+**Host cost, 4 players.** Measured after the hall (#618) and the lighting (#620) were merged. The host plus 3 `--join --bot` clients walking, headless, `--perf=20` on the host, two runs each, alternating, same machine:
 
 | Target | Process ms avg | Physics ms avg | Nodes | Memory |
 |---|---|---|---|---|
-| High Street (seed 0) | 3.10 / 3.31 | 4.81 / 4.79 | 2586 | 225.5 MB |
-| Grand Bank (seed 0) | 5.94 / 5.32 | 4.22 / 4.64 | 6591 | 367 MB |
+| High Street (seed 0) | 3.19 / 3.17 | 4.15 / 4.50 | 2748 | 226.8 MB |
+| Grand Bank (seed 0) | 5.10 / 5.78 | 4.32 / 4.43 | 6591 | 367.7 MB |
 
-Windowed 1280x720 (`tools/bench.sh` now includes High Street): High Street 59 fps, 1495 draw calls, 286 MB; Grand Bank 58 fps, 1607 draw calls, 470 MB (60 Hz cap). High Street costs the host less than the Grand Bank on every count but physics, which is within noise.
+Windowed 1280x720 (`tools/bench.sh`'s window run, which now includes High Street; 60 Hz cap), three runs of High Street and two of the Grand Bank:
+
+| Target | fps | 1% low | Draw calls | Nodes | Memory |
+|---|---|---|---|---|---|
+| High Street | 57-59 | 32-36 | 1644-1645 | 5058 | 290 MB |
+| Grand Bank | 59 | 32-44 | 1607 | 8059 | 472 MB |
+
+High Street costs the host less than the Grand Bank on every count. In the window it draws about the same number of calls (38 more) and holds the same frame rate. The 1% lows swing by run on both maps.
 
 **Heist time.** `--dev-grand-run --level=high_street` (`HSDevCrewRun`), crew 3, every route on seeds 0, 1, 2 and 7.
 - Steps are walked at the player's speed on the navmesh: crept on The Night Shift, and through the coal tunnel's hatch at a crouch.
@@ -660,8 +667,8 @@ Windowed 1280x720 (`tools/bench.sh` now includes High Street): High Street 59 fp
 
 | Route | Vault reached | Score line ($19,000) met | Grab-and-go (line + the walk home) | Greedy (everything) | Take |
 |---|---|---|---|---|---|
-| The Customer | 2:51-2:52 | 4:02-4:04 | 4:05-4:07 | 7:19-8:06 | $69,100-71,200 |
-| The Night Shift | 7:17-11:14 | 8:28-12:25 | 8:31-12:28 | 11:45-16:27 | $69,100-71,200 |
-| The Fire Drill | 3:43-3:45 | 4:32-4:33 | 4:36 | 8:10-8:42 | $69,600-71,700 |
+| The Customer | 2:52-2:57 | 4:02-4:08 | 4:05-4:11 | 7:18-8:08 | $69,100-71,200 |
+| The Night Shift | 7:18-11:13 | 8:28-12:25 | 8:31-12:27 | 11:44-16:24 | $69,100-71,200 |
+| The Fire Drill | 3:43-3:44 | 4:31-4:32 | 4:34-4:35 | 8:07-8:39 | $69,600-71,700 |
 
-Greedy takes about 1.3-2× as long as grab-and-go, so the choice between them is real. But the ideal crew finishes grab-and-go on The Customer and The Fire Drill in under 5 minutes, half #621's 10-minute target; only The Night Shift reaches it. Guards, staff, mistakes and talking will add time. The human playtest (#625) should measure how much before #621 retunes anything.
+Greedy takes about 1.3-2× as long as grab-and-go, so the choice between them is real. But the ideal crew finishes grab-and-go on The Customer and The Fire Drill in under 5 minutes. That's half the spec's 9-10-minute run and #621's 10-minute grab-and-go; only The Night Shift reaches it. Guards, staff, mistakes and talking will add time. The human playtest (#625) should measure how much before #621 retunes anything.
