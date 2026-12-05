@@ -1497,6 +1497,9 @@ msgstr ""
 msgid "Cash office"
 msgstr ""
 
+msgid "Cash officer"
+msgstr ""
+
 msgid "Cash, junk or a bell"
 msgstr ""
 
@@ -1504,6 +1507,9 @@ msgid "Cash, junk, a dye pack or a bell"
 msgstr ""
 
 msgid "CashOfficer"
+msgstr ""
+
+msgid "Cashier"
 msgstr ""
 
 msgid "Casing: staff-only rooms draw half the usual suspicion"
@@ -1572,6 +1578,9 @@ msgid "Checkpoint"
 msgstr ""
 
 msgid "CheckpointGuard"
+msgstr ""
+
+msgid "Chef"
 msgstr ""
 
 msgid "Chip plates"
@@ -1921,6 +1930,9 @@ msgid "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow.
 msgstr ""
 
 msgid "Denim"
+msgstr ""
+
+msgid "Deposit clerk"
 msgstr ""
 
 msgid "Deposit hall"
@@ -2288,6 +2300,9 @@ msgid "Every clock in the bank jumps: the time lock opens 90 s later"
 msgstr ""
 
 msgid "Every guard is on their toes"
+msgstr ""
+
+msgid "Every note counted twice. Then once more, because I lost count."
 msgstr ""
 
 msgid "Everybody on the floor!"
@@ -3326,6 +3341,9 @@ msgstr ""
 msgid "I just clean here."
 msgstr ""
 
+msgid "I just count it. I'm not allowed to like it."
+msgstr ""
+
 msgid "I just drive it. I don't ask what's in it."
 msgstr ""
 
@@ -3757,6 +3775,9 @@ msgid "Kick through the stud wall (loud)"
 msgstr ""
 
 msgid "Kitchen loading door"
+msgstr ""
+
+msgid "Kitchen's staff only. The cellar too. Especially the cellar."
 msgstr ""
 
 msgid "Knock on wood."
@@ -4337,6 +4358,9 @@ msgstr ""
 msgid "Next, please!"
 msgstr ""
 
+msgid "Next, please! Unless you're here for the vault. Then definitely not next."
+msgstr ""
+
 #, c-format
 msgid "Next: %s"
 msgstr ""
@@ -4660,6 +4684,9 @@ msgstr ""
 msgid "One… two… you'll never get away with this."
 msgstr ""
 
+msgid "Only I can walk you down to the vault. And I won't."
+msgstr ""
+
 msgid "Only the teller can open that vault."
 msgstr ""
 
@@ -4767,6 +4794,9 @@ msgstr ""
 
 msgid "Overachiever"
 msgstr "Streber"
+
+msgid "Override codes? Never heard of them. Please stop looking at my desk."
+msgstr ""
 
 msgid "Override the man-trap's panel: both doors open for a minute"
 msgstr ""
@@ -5029,6 +5059,9 @@ msgid "Please don't tap the glass."
 msgstr ""
 
 msgid "Please don't— I mean, yes! Hands! Up!"
+msgstr ""
+
+msgid "Please sign here. And here. And there."
 msgstr ""
 
 msgid "Please, let me go!"
@@ -6665,6 +6698,9 @@ msgstr ""
 msgid "The cash hoist, from the bullion passage up to the armoured-car bay: the gold rides, you walk it to the van."
 msgstr ""
 
+msgid "The cash office is staff only. Even the cash isn't allowed out."
+msgstr ""
+
 msgid "The cash office, ground floor, behind the staff corridor: the safe book's back page has the time lock's override."
 msgstr ""
 
@@ -6875,6 +6911,9 @@ msgid "The harbour charts"
 msgstr ""
 
 msgid "The head of security's lanyard"
+msgstr ""
+
+msgid "The head teller has the gate key. I have a pen on a chain."
 msgstr ""
 
 msgid "The head teller hit the panic button!"
@@ -7298,6 +7337,9 @@ msgstr ""
 msgid "The time lock's override: it wants a code"
 msgstr ""
 
+msgid "The time lock? Very modern. I don't understand it either."
+msgstr ""
+
 msgid "The time-lock tape"
 msgstr ""
 
@@ -7580,6 +7622,9 @@ msgstr ""
 
 #, c-format
 msgid "To the %s:"
+msgstr ""
+
+msgid "Today's special is whatever the bank staff didn't finish."
 msgstr ""
 
 msgid "Too far away: nobody heard you."
@@ -7905,6 +7950,9 @@ msgstr ""
 msgid "Vice-presidents' offices"
 msgstr ""
 
+msgid "Viewings by appointment only. You look like you have an appointment."
+msgstr ""
+
 msgid "Voice"
 msgstr "Stimme"
 
@@ -8042,6 +8090,9 @@ msgstr ""
 
 msgid "Welcome to Heist Roulette"
 msgstr "Willkommen bei Heist Roulette"
+
+msgid "Welcome to High Street! Our vault has never been robbed. Recently."
+msgstr ""
 
 msgid "Welcome to the bank. Do you have an appointment?"
 msgstr ""
@@ -8295,6 +8346,9 @@ msgstr ""
 msgid "You: \"%s\""
 msgstr ""
 
+msgid "Your box is downstairs, past the checkpoint. I'll have to walk you."
+msgstr ""
+
 msgid "Your buddy said different. Mind if I check your bag?"
 msgstr ""
 
@@ -8495,6 +8549,9 @@ msgstr "Käfig"
 msgid "cash officer"
 msgstr ""
 
+msgid "cashier"
+msgstr ""
+
 msgid "caught"
 msgstr "gefasst"
 
@@ -8505,6 +8562,9 @@ msgid "chair"
 msgstr ""
 
 msgid "checking a noise"
+msgstr ""
+
+msgid "chef"
 msgstr ""
 
 msgid "civilian"
@@ -8523,9 +8583,6 @@ msgid "commodore's office"
 msgstr ""
 
 msgid "cone"
-msgstr ""
-
-msgid "cook"
 msgstr ""
 
 msgid "count room"

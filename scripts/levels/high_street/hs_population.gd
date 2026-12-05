@@ -41,8 +41,8 @@ extends Node
 ## cash officer; the branch manager at his desk upstairs; the deposit clerk in
 ## the deposit hall; the barista and the cook in the café. Twelve customers:
 ## five in the hall, two at loans, three in the café, one on the mezzanine, one
-## downstairs at a deposit appointment. Customers (and the ground floor's staff)
-## leave by the front, or the café's door, when the alarm goes. The keyholders'
+## downstairs at a deposit appointment. Customers (and the café's staff) leave
+## by the front, or the café's door, when the alarm goes; the bank's staff stay. The keyholders'
 ## walks past the checkpoint (the clerk, 2.2) and to the vault door (the
 ## manager, 2.4) are those stages': they turn STAFF's "keyholder" entries into
 ## a Teller (as HSLayers does for the head teller).
@@ -79,12 +79,12 @@ const GUARDS := [
 ## Staff: {name, role, at, wander (unmirrored), keyholder (the gate a later
 ## stage makes them walk you through)}.
 const STAFF := [
-	{"name": "Teller2", "role": "teller", "at": Vector3(-14, 0, -16), "wander": [Vector3(-6, 0, -16)]},
+	{"name": "Teller2", "role": "cashier", "at": Vector3(-14, 0, -16), "wander": [Vector3(-6, 0, -16)]},
 	{"name": "CashOfficer", "role": "cash officer", "at": Vector3(-2, 0, -30), "wander": [Vector3(-4, 0, -25)]},  # i18n-ignore (role names: _role_texts)
 	{"name": "BranchManager", "role": "branch manager", "at": Vector3(-7, ONE, -31), "wander": [Vector3(-9, ONE, -25)], "keyholder": "vault door (2.4)"},  # i18n-ignore (role names: _role_texts)
 	{"name": "DepositClerk", "role": "deposit clerk", "at": Vector3(8, B1, -6), "wander": [Vector3(0, B1, -6)], "keyholder": "checkpoint (2.2)"},  # i18n-ignore (role names: _role_texts)
 	{"name": "Barista", "role": "barista", "at": Vector3(-26, 0, -12), "wander": [Vector3(-29, 0, -12)]},
-	{"name": "Cook", "role": "cook", "at": Vector3(-27, 0, -20), "wander": [Vector3(-27, 0, -27)]},
+	{"name": "Cook", "role": "chef", "at": Vector3(-27, 0, -20), "wander": [Vector3(-27, 0, -27)]},
 ]
 ## Customers: {name, at, wander}.
 const CUSTOMERS := [
@@ -135,8 +135,9 @@ static func build(level: Level) -> HSPopulation:
 	return pop
 
 
-## One of the staff or a customer, at their post; they leave by the nearest
-## door in the alarm (customers always, staff on the ground floor).
+## One of the staff or a customer, at their post. In the alarm customers leave
+## by the nearest door, and so do the café's staff (their own door); the bank's
+## staff stay put (the staff side's doors open for players, not for them).
 func _civilian(s: Dictionary, is_staff: bool) -> void:
 	var wander: Array[Vector3] = []
 	wander.assign(s.wander)
@@ -144,7 +145,7 @@ func _civilian(s: Dictionary, is_staff: bool) -> void:
 	lvl._add_civilian(s.name, s.at, wander, STAFF_COLOR if is_staff else tint, is_staff)
 	var c: Civilian = lvl.civilians[-1]
 	c.role_name = str(s.get("role", "customer"))
-	if not is_staff or is_zero_approx(s.at.y):
+	if not is_staff or exit_for(s.at) == CAFE_EXIT:
 		c.exit_point = lvl._m(exit_for(s.at))
 		c.evacuates = true
 
@@ -191,4 +192,4 @@ static func planned_guards(tier: String, crew: int) -> int:
 
 ## For the extractor: the role names the staff go by (Civilian.role_name).
 func _role_texts() -> Array[String]:
-	return [tr("teller"), tr("cash officer"), tr("branch manager"), tr("deposit clerk"), tr("barista"), tr("cook"), tr("customer")]
+	return [tr("cashier"), tr("cash officer"), tr("branch manager"), tr("deposit clerk"), tr("barista"), tr("chef"), tr("customer")]

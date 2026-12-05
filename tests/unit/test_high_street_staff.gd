@@ -2,8 +2,8 @@ extends GutTest
 ## High Street's staff and customers (#615): each at their post (the room the
 ## spec puts them in, on the navmesh, layouts 0 and 1 mirrored, every wander
 ## point reachable from the post); twelve customers; who leaves by which door
-## in the alarm (the café's own door for the café, the front for the rest, the
-## staff upstairs and downstairs stay).
+## in the alarm (the café's own door for the café, the front for the rest; the
+## bank's staff stay).
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const REACH := 0.6
@@ -21,7 +21,7 @@ func test_twelve_customers_and_the_staff_list() -> void:
 	var roles: Array[String] = []
 	for s: Dictionary in HSPopulation.STAFF:
 		roles.append(s.role)
-	for r in ["teller", "cash officer", "branch manager", "deposit clerk", "barista", "cook"]:
+	for r in ["cashier", "cash officer", "branch manager", "deposit clerk", "barista", "chef"]:
 		assert_true(r in roles, "%s on the staff" % r)
 
 
@@ -45,7 +45,10 @@ func test_who_leaves_by_which_door() -> void:
 		assert_true(by_name.has(n), "%s built" % n)
 	assert_true(by_name.Customer11.evacuates, "a customer upstairs leaves too")
 	assert_false(by_name.BranchManager.evacuates, "the manager stays at his desk")
-	assert_true(by_name.Barista.evacuates)
+	for n in ["Teller2", "CashOfficer", "DepositClerk"]:
+		assert_false(by_name[n].evacuates, "%s stays: the staff side's doors open for players only" % n)
+	assert_true(by_name.Barista.evacuates, "the café's staff leave by the café's door")
+	assert_true(by_name.Cook.evacuates)
 	assert_almost_eq(by_name.Customer8.exit_point.x, 27.0, 0.01, "mirrored: the café's door on the other side")
 	assert_eq(by_name.DepositClerk.role_name, "deposit clerk")
 	await _free(heist)
@@ -66,7 +69,7 @@ func test_posts_on_the_navmesh() -> void:
 			var q := NavigationServer3D.map_get_closest_point(map, a)
 			assert_lt(q.distance_to(a), REACH, "seed %d %s: post on the navmesh (nearest %s)" % [s, p.name, q])
 			var exit := lvl.to_global(lvl._m(HSPopulation.exit_for(p.at)))
-			for b: Vector3 in p.wander + ([HSPopulation.exit_for(p.at)] if not p in HSPopulation.STAFF or is_zero_approx(p.at.y) else []):
+			for b: Vector3 in p.wander + ([HSPopulation.exit_for(p.at)] if not p in HSPopulation.STAFF or HSPopulation.exit_for(p.at) == HSPopulation.CAFE_EXIT else []):
 				var bg := lvl.to_global(lvl._m(b))
 				var path := NavigationServer3D.map_get_path(map, a, bg, true)
 				var end: Vector3 = path[-1] if path.size() > 0 else a
