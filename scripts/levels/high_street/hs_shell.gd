@@ -20,7 +20,7 @@ static func build(lvl: Level) -> void:
 	for k in range(HSRooms.LOWEST, HSRooms.HIGHEST + 1):
 		var gaps := door_gaps(k)
 		for e: Array in edges(k, gaps):
-			_place(lvl, k, e)
+			_place(lvl, k, e, gaps)
 	for r: Dictionary in HSRooms.rooms():
 		if r.kind == HSRooms.CRAWL:
 			for rect: Rect2 in r.rects:
@@ -48,9 +48,10 @@ static func ceilings(lvl: Level) -> void:
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## The voids on the storey above k (the rects with no floor there). Pure.
+## The voids on the storey above k (the rects with no floor there: the atrium,
+## the light-well, the stair openings and hatches). Pure.
 static func voids_over(k: int) -> Array[Rect2]:
-	var out: Array[Rect2] = []
+	var out: Array[Rect2] = HSLinks.holes_on(k + 1)
 	for r: Dictionary in HSRooms.rooms_on(k + 1):
 		if r.kind == HSRooms.VOID:
 			for rect: Rect2 in r.rects:
@@ -155,12 +156,21 @@ static func edges(k: int, gaps: Dictionary) -> Array:
 	return out
 
 
-static func _place(lvl: Level, k: int, e: Array) -> void:
+static func _place(lvl: Level, k: int, e: Array, gaps: Dictionary = {}) -> void:
 	var y := Storey.y(k)
 	var kind: String = e[0]
 	var line := float(e[2])
 	var a := float(e[3])
 	var b := float(e[4])
+	if kind == "wall":  # a wall box overhangs its run by half its thickness: not into a door's gap
+		var t := Level.WALL_T / 2.0
+		var key := "h:%d:%d" if e[1] == "h" else "v:%d:%d"
+		var before := key % ([int(a) - 1, int(line)] if e[1] == "h" else [int(line), int(a) - 1])
+		var after := key % ([int(b), int(line)] if e[1] == "h" else [int(line), int(b)])
+		if gaps.has(before):
+			a += t
+		if gaps.has(after):
+			b -= t
 	var from := Vector3(a, y, line) if e[1] == "h" else Vector3(line, y, a)
 	var to := Vector3(b, y, line) if e[1] == "h" else Vector3(line, y, b)
 	match kind:

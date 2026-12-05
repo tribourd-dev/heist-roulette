@@ -1,0 +1,96 @@
+extends GutTest
+## The High Street Branch's links between storeys (#596): every flight, the
+## crawl, the hatch and the fire escape is walkable (an ApproachCheck capsule
+## sweep along a path through it, on the built level, layouts 0 and 1), the
+## flights aren't too steep, and the dumbwaiter's shaft is too narrow for a player.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+const B1 := -3.7
+const B2 := -7.4
+const ONE := 3.7
+const ROOF := 7.4
+
+## The links, as paths (unmirrored; ApproachCheck's marks).
+const PATHS := {
+	"grand stair (hall to the mezzanine)": [Vector3(0, 0, -8.5), Vector3(-5, 0, -8.5), Vector3(-16, ONE, -8.5), Vector3(-19, ONE, -8.5)],
+	"staff stair (B2 to the roof)": [Vector3(13, B2, -26.5), Vector3(13, B2, -33), Vector3(15, B2, -33), Vector3(15, B2, -32),
+		Vector3(15, B1, -24), Vector3(15, B1, -23), Vector3(13, B1, -23), Vector3(13, B1, -24),
+		Vector3(13, 0, -32), Vector3(13, 0, -33), Vector3(15, 0, -33), Vector3(15, 0, -32),
+		Vector3(15, ONE, -24), Vector3(15, ONE, -23), Vector3(13, ONE, -23), Vector3(13, ONE, -24),
+		Vector3(13, ROOF, -32), Vector3(13, ROOF, -33), Vector3(14.6, ROOF, -33), Vector3(14.6, ROOF, -24)],
+	"vault stair (antechamber, checkpoint, vault lobby)": [Vector3(7, 0, -19), Vector3(6.5, 0, -21.4), Vector3(6.5, 0, -22), Vector3(6.5, B1, -30),
+		Vector3(6.5, B1, -31), Vector3(8.6, B1, -31), Vector3(8.6, B1, -23.2), Vector3(10.5, B1, -23.2), Vector3(10.5, B1, -24),
+		Vector3(10.5, B2, -32), Vector3(10.5, B2, -34), Vector3(6, B2, -28)],
+	"deposit stair (loans to B1)": [Vector3(18.5, 0, -2), Vector3(18.5, 0, -4), Vector3(18.5, B1, -12), Vector3(18.5, B1, -14), Vector3(13, B1, -10)],
+	"café back stair (kitchen to the storeroom)": [Vector3(-30.4, 0, -15), Vector3(-30.4, 0, -16), Vector3(-30.4, ONE, -24), Vector3(-30.4, ONE, -28)],
+	"the night shift (cellar, tunnel, hatch)": [Vector3(-23.2, 0, -15), Vector3(-23.2, 0, -16), Vector3(-23.2, B1, -24),
+		Vector3(-23.2, B1, -25), Vector3(-27.5, B1, -30), Vector3(-27.5, B1, -33.4), [Vector3(-27.5, B1, -36.5), "crouch"],
+		[Vector3(1.4, B1, -36.5), "crouch"], [Vector3(2.6, B1, -36.5), "crouch"], Vector3(4, B1, -35.5), Vector3(8.7, B1, -35.5),
+		Vector3(8.7, B1, -36.3), [Vector3(8.7, B1 + 0.3, -36.7), "drop"], [Vector3(8.7, B1 + 0.3, -37.2), "drop"],
+		[Vector3(8.7, B2, -37.2), "climb"], Vector3(8.7, B2, -35)],
+	"fire escape (yard to the roof)": [Vector3(26, 0, -33), Vector3(23, 0, -33), Vector3(23, 0, -32), Vector3(23, ROOF, -18), Vector3(23, ROOF, -17), Vector3(20, ROOF, -17)],
+}
+
+var heist
+var lvl: Level
+
+
+func _load(seed: int) -> void:
+	if heist != null:
+		_unload()
+		await wait_physics_frames(2)
+	heist = HeistScript.new()
+	add_child(heist)
+	var players := Node3D.new()
+	add_child(players)
+	heist.players_root = players
+	heist.layout_seed = seed
+	heist._swap_level("high_street")
+	lvl = heist.level
+	await wait_physics_frames(3)
+
+
+func _unload() -> void:
+	var players: Node = heist.players_root
+	remove_child(heist)
+	heist.free()
+	players.free()
+	heist = null
+
+
+func after_all() -> void:
+	if heist != null:
+		_unload()
+	await wait_physics_frames(2)
+
+
+func test_stairs_not_too_steep() -> void:
+	for s: Dictionary in HSLinks.STAIRS:
+		assert_lte(Level.stairs_deg(s.low, s.high), Level.MAX_STAIRS_DEG, "%s: walkable" % s.id)
+
+
+func test_openings_cut_their_floor() -> void:
+	# The staff stair's flights open the floor above their top part only.
+	assert_eq(HSLinks.holes_on(0).size(), 4, "the ground opens for the staff, vault, deposit and cellar stairs")
+	var h := HSLinks.stair_hole(HSLinks.STAIRS[2])  # B1 up to G, top at z -32
+	assert_almost_eq(h.position.x, 12.0, 0.01)
+	assert_almost_eq(h.end.x, 14.0, 0.01)
+	assert_almost_eq(h.position.y, -32.0, 0.01, "open to the top")
+	assert_gt(h.end.y, -27.5, "where a head would meet the floor")
+	assert_lt(h.end.y, -25.5, "not all the way down: the landing stays")
+	assert_eq(HSLinks.stair_rails(HSLinks.STAIRS[0]).size(), 0, "the grand stair rises through the atrium: no opening")
+
+
+func test_dumbwaiter_is_loot_only() -> void:
+	for sh: Array in HSLinks.SHAFTS:
+		var r: Rect2 = sh[1]
+		assert_lt(maxf(r.size.x, r.size.y), 0.8, "narrower than a player")
+
+
+func test_links_walkable_both_layouts() -> void:
+	for seed in [0, 1]:
+		await _load(seed)
+		assert_eq(lvl.mirrored, seed == 1, "layout %d" % seed)
+		for name: String in PATHS:
+			var leg := ApproachCheck.blocked_leg(lvl, {"path": PATHS[name]})
+			assert_eq(leg, -1, "layout %d, %s: clear (blocked at leg %d)" % [seed, name, leg])
