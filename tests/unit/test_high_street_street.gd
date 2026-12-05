@@ -103,13 +103,48 @@ func test_the_kits_are_in_the_repo() -> void:
 	assert_false(HSStreet.has_kit("hs_no_such_kit"), "a missing kit is not there")
 
 
+func test_the_lamp_hangs_two_lanterns_between_head_and_fascia() -> void:
+	# #685: the twin-lantern standard. Its glow hangs over a player's head and under the fascia.
+	assert_gt(HSStreet.LANTERN_Y, 2.3, "the glow hangs over a player's head")
+	assert_lt(HSStreet.LAMP_TOP, HSStreet.FASCIA_Y, "the whole lamp is under the fascia")
+	var pts := HSStreet.lantern_points()
+	assert_eq(pts.size(), HSStreet.LAMP_XS.size() * 2, "two lanterns a lamp")
+	for p in pts:
+		assert_almost_eq(p.y, HSStreet.LANTERN_Y, 0.001)
+		assert_almost_eq(p.z, HSStreet.LAMP_Z, 0.001, "along the frontage, not over the kerb")
+	assert_almost_eq(pts[1].x - pts[0].x, HSStreet.LAMP_ARM_X * 2.0, 0.001, "an arm each side of the column")
+
+
+func test_the_lamp_kit_glows_and_fits() -> void:
+	# The kit itself: lit glass above the bloom threshold (the art bible's 1.2), and the size the level expects.
+	var lamp := (load(HSStreet.model_path(HSStreet.LAMP)) as PackedScene).instantiate() as Node3D
+	var box := AABB()
+	var glow := 0.0
+	var surfaces := 0
+	for mi: MeshInstance3D in lamp.find_children("*", "MeshInstance3D", true, false):
+		box = box.merge(mi.transform * mi.get_aabb()) if surfaces > 0 else mi.transform * mi.get_aabb()
+		for i in mi.mesh.get_surface_count():
+			surfaces += 1
+			var mat := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if mat != null and mat.emission_enabled:
+				glow = maxf(glow, mat.emission_energy_multiplier)
+				assert_not_null(mat.emission_texture, "the glass's painted glow came through the import")
+	assert_gt(glow, 1.2, "the lanterns bloom")
+	assert_almost_eq(box.end.y, HSStreet.LAMP_TOP, 0.02, "the kit's height")
+	assert_almost_eq(box.position.y, 0.0, 0.01, "it stands on the pavement")
+	assert_almost_eq(box.size.x / 2.0, HSStreet.LAMP_ARM_X + 0.26, 0.03, "the lanterns hang where the lights are")
+	assert_lt(box.end.z + HSStreet.LAMP_Z, 0.55, "short of the kerb strip")
+	assert_lt(surfaces, 8, "a material per part, not per face")
+	lamp.free()
+
+
 func test_the_greybox_is_local_and_visible() -> void:
 	var lvl_stub := HighStreetLevel.new()
 	var g := HSStreet._greybox(lvl_stub, HSStreet.LAMP, HSStreet.C_IRON)
-	assert_gte(g.get_child_count(), 2, "a column and a lantern")
+	assert_eq(g.get_child_count(), 3, "a column and two lanterns")
 	for mi in g.get_children():
 		assert_true(mi is MeshInstance3D)
-		assert_eq((mi as MeshInstance3D).position.x, 0.0, "centred on the lamp's own axis")
+		assert_lte(absf((mi as MeshInstance3D).position.x), HSStreet.LAMP_ARM_X + 0.001, "about the lamp's own axis")
 	g.free()
 	lvl_stub.free()
 
@@ -141,7 +176,7 @@ func test_the_rig_is_shadowless_and_under_the_ceiling() -> void:
 		if kind == "StreetLamp":
 			lamps += 1
 	assert_gt(rooms, 20, "room lights placed")
-	assert_eq(lamps, HSStreet.LAMP_XS.size(), "one under each lantern")
+	assert_eq(lamps, HSStreet.LAMP_XS.size() * 2, "one in each lantern")
 	assert_lt(rooms, 60, "within the budget")
 
 
