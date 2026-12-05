@@ -1,8 +1,6 @@
-"""High Street street-front kit (#620): the visual assets of the bank's street front, built headless (the lamp: build_hs_lamp.py).
+"""High Street street-front kit (#620): the visual assets of the bank's street front, built headless (the lamp: build_hs_lamp.py; the fascia and the awning: build_hs_front.py).
 
 ## What it builds (one asset per run; the Godot level places them)
-- hs_fascia_bay: one 4 m bay of the bank's brass fascia on green-marble pilasters (stacked along the hall's front).
-- hs_cafe_awning: the café's red-and-cream canvas awning over its front door, with a scalloped valance.
 - hs_loading_canopy: the yard's corrugated loading canopy over the staff stair's door, cantilevered from the wall.
 
 ## Coordinates
@@ -11,7 +9,7 @@ and converted here to Blender (x, -z, y). The glTF exporter (Y-up) then writes G
 GLB drops into the level with no transform. Size in metres.
 
 ## Run (background, the user's own preferences; never --factory-startup with a preferences save)
-  D:/blender/blender.exe -b --python tools/blender/build_hs_street.py -- hs_cafe_awning
+  D:/blender/blender.exe -b --python tools/blender/build_hs_street.py -- hs_loading_canopy
   add `--preview --preview-dir=DIR` to render a Workbench PNG of the kit into DIR (not the repo)
 
 Writes `assets/models/high_street/<asset>.glb` and `art/high_street/<asset>.blend`. Uses bpy.data only (no
@@ -149,39 +147,6 @@ BAY_W = 4.0  # the fascia's bay, along x (the level places them end to end)
 LAMP_H = 4.6  # the lantern cap's top; the Grand Bank's standard, as HSStreet places it
 
 
-def fascia_bay(kit):
-	# Brass board proud of the wall (z 0..0.35) between two marble pilasters, a plain cornice above.
-	kit.box("brass", (-2.0, 0.1, 0.0), (2.0, 0.7, 0.3))
-	kit.box("marble", (-2.0, 0.0, 0.0), (-1.8, 0.8, 0.4))
-	kit.box("marble", (1.8, 0.0, 0.0), (2.0, 0.8, 0.4))
-	kit.box("brass", (-2.04, 0.7, 0.0), (2.04, 0.8, 0.42))  # cornice
-	kit.box("brass", (-2.04, 0.0, 0.0), (2.04, 0.1, 0.36))  # plinth moulding
-	# Two fluting grooves on the board: thin inset strips, so the bay reads as carved rather than flat.
-	for x in (-0.9, 0.9):
-		kit.box("marble", (x - 0.02, 0.18, 0.3), (x + 0.02, 0.62, 0.34))
-
-
-AWNING_X = 2.1  # half the awning's width: 4.2 m, the café door's 2 m and a metre each side
-AWNING_OUT = 1.3  # how far it projects towards the street
-STRIPE = 0.42
-
-
-def cafe_awning(kit):
-	# The sloping canopy, striped red and cream across x, from the wall (y 3.0) to the front edge (y 2.5).
-	n = int(round(2 * AWNING_X / STRIPE))
-	w = 2 * AWNING_X / n
-	for i in range(n):
-		x0 = -AWNING_X + i * w
-		x1 = x0 + w
-		mat = "red" if i % 2 == 0 else "cream"
-		kit.poly(mat, [(x0, 3.0, 0.0), (x1, 3.0, 0.0), (x1, 2.5, AWNING_OUT), (x0, 2.5, AWNING_OUT)], hint=(0, 1, 0.6))
-		# Scalloped valance hanging from the front edge: a band, with a point under each stripe.
-		kit.poly(mat, [(x0, 2.5, AWNING_OUT), (x1, 2.5, AWNING_OUT), (x1, 2.22, AWNING_OUT), (x0, 2.22, AWNING_OUT)], hint=(0, 0, 1))
-		kit.poly(mat, [(x0, 2.22, AWNING_OUT), (x1, 2.22, AWNING_OUT), ((x0 + x1) / 2.0, 2.05, AWNING_OUT)], hint=(0, 0, 1))
-	# The brass rail along the wall that the canopy hangs from.
-	kit.box("brass", (-AWNING_X - 0.02, 2.95, 0.0), (AWNING_X + 0.02, 3.04, 0.05))
-
-
 CANOPY_W = 3.2  # across z: a bay's width beside the door
 CANOPY_OUT = 2.3  # out from the yard wall, along x (the level's yard is east of the wall)
 
@@ -212,8 +177,6 @@ def flagpole(kit):
 
 
 ASSETS = {
-	"hs_fascia_bay": fascia_bay,
-	"hs_cafe_awning": cafe_awning,
 	"hs_loading_canopy": loading_canopy,
 	"hs_flagpole": flagpole,
 }

@@ -4,47 +4,54 @@ extends RefCounted
 ## fascia over the hall's frontage, the café's red-and-cream awning over its door,
 ## the yard's corrugated loading canopy over the staff stair's door, and the
 ## street's lamp standards on the pavement. Every piece is a Blender kit
-## (tools/blender/build_hs_street.py and build_hs_lamp.py ->
+## (tools/blender/build_hs_front.py, build_hs_lamp.py and build_hs_street.py ->
 ## assets/models/high_street/*.glb); a missing file falls back to a code
 ## greybox, so a fresh checkout never breaks.
 ##
 ## Visual only, like HSOutdoors' kerb: no collider, no navmesh edge, nothing
-## under a player's reach (the awning and canopy hang above 2.3 m; the lamps
+## under a player's reach (the awning and canopy hang above 2 m, over a standing player's 1.8 m; the lamps
 ## stand against the frontage, off the kerb). Positions are unmirrored; every
 ## point goes through Level._m(), and the yaw of an asymmetric piece (the
 ## canopy, which projects into the yard) flips with the layout.
 
 const DIR := "res://assets/models/high_street/"
 const FASCIA := "hs_fascia_bay"
+const FASCIA_NAME := "hs_fascia_bay_name"
 const AWNING := "hs_cafe_awning"
 const CANOPY := "hs_loading_canopy"
 const LAMP := "hs_street_lamp"
 const FLAGPOLE := "hs_flagpole"
-## The flagpole on the pavement in front of the hall (x -10, between two lamps): its top is
-## 9 m up, above the hall's parapet (7.4 m), so it shows from the kerb. It stands off the roof,
-## clear of the atrium lantern's box and GuardRoof's walkable points.
-const FLAG_X := -10.0
+## The flagpole on the pavement in front of the hall: its top is 9 m up, above the hall's parapet
+## (7.4 m), so it shows from the kerb. It stands off the roof, clear of the atrium lantern's box and
+## GuardRoof's walkable points, on the seam between two fascia bays, so it runs up through their
+## shared console and not through the middle of a cornice.
+const FLAG_X := -9.25
 const FLAG_TOP := 9.0
 
-## The fascia's bay (4 m, the kit's width) and its height above the ground.
-const BAY_W := 4.0
+## The fascia's bay (the kit's width, tools/blender/build_hs_front.py) and its height above the
+## ground. Eight bays are the hall's whole frontage (x -22..12), with a seam over the middle of the
+## front door (x -5), so the door sits under a console, between two matching bays.
+const BAY_W := 4.25
 const FASCIA_Y := 3.2
-## The fascia runs along the hall's frontage (z = 0), from x -22 in whole bays.
 const FASCIA_FROM := -22.0
 const FASCIA_BAYS := 8
+## The bays that carry the bank's name in brass capitals (the others carry its crest): one each
+## side of the door, a lamp under each. The door's own two bays are left for the name board (#690).
+const FASCIA_NAME_BAYS: Array[int] = [1, 6]
 
 ## The café's front door (HSRooms DOORS: CAF to the street at (-27, 0)): the awning's centre,
-## and its half-width (the kit's 4.2 m, a metre past the 2 m door on each side).
+## and its half-width (the kit's 4.6 m, 1.3 m past the 2 m door on each side).
 const AWNING_AT := Vector3(-27.0, 0.0, 0.0)
-const AWNING_HALF_W := 2.1
+const AWNING_HALF_W := 2.3
 ## The yard's loading canopy: the staff stair's door into the yard (HSRooms DOORS: STE to YRD
 ## at (22, -26)); its kit projects east from the wall, so it turns with the layout.
 const CANOPY_AT := Vector3(22.0, 0.0, -26.0)
 
 ## The lamp standards, on the pavement against the frontage (z 0.25, between the wall and the
-## kerb strip at z 0.5), clear of the café door's awning and the hall's front door (x -6.5..-3.5).
+## kerb strip at z 0.5), clear of the café door's awning (its end is at x -29.3) and the hall's
+## front door (x -6.5..-3.5). The middle two stand under the middle of a name bay of the fascia.
 const LAMP_Z := 0.25
-const LAMP_XS: Array[float] = [-30.0, -14.0, 2.0, 17.0]
+const LAMP_XS: Array[float] = [-31.0, -15.625, 5.625, 17.0]
 ## The lamp (#685, tools/blender/build_hs_lamp.py): a twin-lantern standard, 3.17 m to its spike
 ## (under the fascia). Its two lanterns hang LAMP_ARM_X each side of the column, along the
 ## frontage; their glass's middle is at LANTERN_Y (the kit's ARM_X and LANTERN_Y), over a player's head.
@@ -91,8 +98,9 @@ static func build(lvl: Level) -> void:
 	var root := Node3D.new()
 	root.name = "StreetFront"  # i18n-ignore (node names)
 	lvl.add_child(root, true)
-	for c in fascia_centres():
-		_place(lvl, root, FASCIA, c, false, C_BRASS)
+	var bays := fascia_centres()
+	for i in bays.size():
+		_place(lvl, root, FASCIA_NAME if FASCIA_NAME_BAYS.has(i) else FASCIA, bays[i], false, C_BRASS)
 	_place(lvl, root, AWNING, AWNING_AT, false, C_RED)
 	_place(lvl, root, CANOPY, CANOPY_AT, true, C_STEEL)
 	for x in LAMP_XS:
@@ -123,10 +131,10 @@ static func _place(lvl: Level, root: Node3D, piece: String, at: Vector3, turn: b
 static func _greybox(lvl: Level, piece: String, colour: Color) -> Node3D:
 	var n := Node3D.new()
 	match piece:
-		FASCIA:
-			_block(lvl, n, Vector3(0, 0.4, 0.17), Vector3(BAY_W, 0.8, 0.34), colour)
+		FASCIA, FASCIA_NAME:
+			_block(lvl, n, Vector3(0, 0.75, 0.3), Vector3(BAY_W, 1.5, 0.6), colour)
 		AWNING:
-			_block(lvl, n, Vector3(0, 2.75, 0.65), Vector3(4.2, 0.5, 1.3), C_RED)
+			_block(lvl, n, Vector3(0, 2.9, 0.75), Vector3(AWNING_HALF_W * 2.0, 0.5, 1.5), C_RED)
 		CANOPY:
 			_block(lvl, n, Vector3(1.15, 2.85, 0.0), Vector3(2.3, 0.15, 3.2), colour)
 		FLAGPOLE:
