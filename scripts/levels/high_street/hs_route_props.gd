@@ -6,8 +6,10 @@ extends RefCounted
 ## customer runs unmasked (Obstacle.casual: the badge hook, the safe book, the
 ## security console); the head teller who lets the new starter on the rota
 ## through her gate, and the branch manager who walks a badge-wearer from head
-## office down to the vault (Teller.trusts). Every position is unmirrored;
-## Level._add_scripted_obstacle mirrors it.
+## office down to the vault (Teller.trusts). The Night Shift's (#612): the time
+## lock's schedule in the archive, the plant room's breaker on the roof and
+## tonight's bolt cutters, in the boiler room or the coal store. Every position
+## is unmirrored; Level._add_scripted_obstacle mirrors it.
 
 ## The staff rota, left on a café table by the bank's staff on their break (CAF,
 ## the east wall, clear of the walk to the kitchen): who's new this week.
@@ -19,6 +21,19 @@ const TRUSTING := {
 	"HeadTeller": {"trusts": "staff_rota", "prompt": "Tell the head teller you're the new starter on the rota"},
 	"BranchManager": {"trusts": "staff_badge", "prompt": "Show the branch manager your badge: head office sent you"},
 }
+## The time lock's schedule, filed under T in the archive (ARC, B1, the north
+## wall's cabinets): when tonight's windows open (The Night Shift's prep step).
+const SCHEDULE := Vector3(-14, -3.7 + 0.5, -33.4)
+## The breaker cabinet in the plant room (PLT, on the roof), on its north wall.
+const BREAKER := Vector3(19.5, 7.4, -33.7)
+## Tonight's bolt cutters (HSRoomRoles.CUTTER_ROOMS, choice "cutters"): on the
+## boiler room's pipe rack, or behind the coal at the tunnel's end (clear of
+## the coal store's hatch at x 8.7).
+const CUTTERS := {
+	"BOI": Vector3(24, -3.7, -33.3),
+	"CST": Vector3(5.5, -3.7, -37.3),
+}
+const CUTTERS_SURFACE := {"BOI": 0.9, "CST": 0.0}
 const C_PAPER := Color(0.92, 0.9, 0.8)
 
 
@@ -39,3 +54,17 @@ static func build(lvl: HighStreetLevel) -> void:
 			c.trusts = TRUSTING[str(c.name)].trusts
 			c.trust_text = TRUSTING[str(c.name)].prompt
 			c.keyring = lvl.keyring
+	var sched := HSNoteSpot.new()
+	sched.keyring = lvl.keyring
+	sched.note_id = "timelock_window"
+	sched.action_text = I18n.t("Search the files under T")
+	sched.after_text = I18n.t("The time lock's schedule: tonight's windows are noted")
+	lvl._add_scripted_obstacle(sched, "timelock_schedule", "TimeLockSchedule", SCHEDULE, Vector3(1.2, 1.0, 0.6), Color(0.4, 0.42, 0.45))
+	lvl.breaker = HSBreaker.place(lvl, BREAKER)
+	var room := cutters_room(lvl.built_seed)
+	GBSiteTool.place(lvl, "bolt_cutters", "SiteCutters", CUTTERS[room], CUTTERS_SURFACE[room])
+
+
+## The room with tonight's bolt cutters for layout seed `seed` ("BOI" or "CST").
+static func cutters_room(seed: int) -> String:
+	return HSRoomRoles.CUTTER_ROOMS[HSRoomRoles.choices_for_seed(seed).cutters]

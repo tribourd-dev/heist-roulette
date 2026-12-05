@@ -51,6 +51,8 @@ var keyring: GBKeyring
 var clock: BankClock
 ## The dumbwaiter (HSLoot): bags from the vault up to the archive.
 var dumbwaiter: LootLift
+## The plant room's breaker (HSRouteProps): the cameras dark a minute.
+var breaker: HSBreaker
 
 ## The navmesh's regions (HSNav.bake), one per zone with floor in it.
 var nav_regions: Array[NavigationRegion3D] = []
@@ -197,7 +199,7 @@ func _build_routes() -> void:
 
 ## Every peer, on Play again (heist.reset_state).
 func reset_target() -> void:
-	for n: Node in [keyring, layer_watch, route_tracker]:
+	for n: Node in [keyring, layer_watch, route_tracker, breaker]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 
