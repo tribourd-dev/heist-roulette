@@ -1,6 +1,6 @@
 # A puzzle of its own for every tool (design)
 
-> Date: 2026-12-04 · Status: draft for approval · Issue #627, epic #640 (tasks #628-#639) · Changes the tool paragraphs of `docs/DESIGN.md` §5 and closes `docs/KNOWN_ISSUES.md` K6. Build plan: [`../plans/2026-12-04-tool-puzzles.md`](../plans/2026-12-04-tool-puzzles.md).
+> Date: 2026-12-04 · Status: approved by the owner 2026-12-04, with the proposed answers below · Issue #627, epic #640 (tasks #628-#639) · Changes the tool paragraphs of `docs/DESIGN.md` §5 and closes `docs/KNOWN_ISSUES.md` K6. Build plan: [`../plans/2026-12-04-tool-puzzles.md`](../plans/2026-12-04-tool-puzzles.md).
 
 ## Why
 
@@ -245,10 +245,13 @@ For humans (playtest items in #639: labelled for humans, not simulated or ticked
 - Did anyone read the sticky note out to a teammate?
 - Easier timing, Hold instead and the gamepad: anything unplayable?
 
-## Open questions
+## Decisions (approved 2026-12-04)
 
-- **2D panel or in-world?** Proposed: the 2D panel over the middle of the screen, the world live around it. Working on the prop in 3D looks better but is much slower to build and harder to read.
-- **Frisking:** give it a puzzle (a quick pat-down: click the lumpy pockets) or keep it a quick hold? Proposed: keep the hold; it's already fast and done to a person, not a tool.
-- **The sticky note on every target?** Proposed: yes, on every target with a panel or terminal; it's the puzzle's co-op beat. It could instead appear only on harder difficulties.
-- **Hold instead:** is 1.5 times the old hold the right price for skipping a puzzle?
-- **Awards:** should puzzle fumbles count towards the crew award `butterfingers` (`blooper_reel.gd`; today it counts other fumbles)?
+The owner approved the spec with the proposed answers:
+
+- **2D panel**, over the middle of the screen with the world live around it (not in-world 3D).
+- **Frisking** stays a quick hold.
+- **The sticky note** goes on every target with a panel or terminal, on every difficulty: the bank and the Grand Bank first (#630), the others in a follow-up.
+- **Hold instead** costs 1.5 times the old hold.
+
+Still open (decide during #638, no blocker): should puzzle fumbles count towards the crew award `butterfingers` (`blooper_reel.gd`)?
