@@ -104,6 +104,20 @@ func frisked(npc: Node3D, by: int) -> void:
 		npc.key_taken = true  # synced: no more "Frisk him" on anyone's screen
 
 
+## Rendering peers: merge the static meshes, finish them in the Branch Office's
+## green and brass (HSSurfaces, #617: it reads the batches' arrays, so before
+## they're dropped), then drop the arrays.
+func _batch_visuals() -> void:
+	Arch.batch_static(self)
+	apply_surface_finishes()
+	Arch.drop_arrays(self)
+
+
+## The surface finishes on the batches (HSSurfaces). Visual only.
+func apply_surface_finishes() -> void:
+	HSSurfaces.apply(self)
+
+
 func pacing() -> Dictionary:
 	return PACING
 
