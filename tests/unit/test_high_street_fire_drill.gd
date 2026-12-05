@@ -113,6 +113,12 @@ func _burn_the_yard_gate() -> void:
 	_look()
 
 
+## The bank clock on past the news van's arrival, and it pulls up.
+func _arrive(van: HSNewsVan) -> void:
+	lvl.clock.elapsed = maxf(lvl.clock.elapsed, van.due) + 0.5
+	van._physics_process(0.1)
+
+
 func _ring_the_bell() -> void:
 	var f := lvl.fire_alarm
 	me.global_position = f.spot() + Vector3(0, -1.4, 0.8)
@@ -153,8 +159,12 @@ func test_the_fire_alarm() -> void:
 	f.request_interact("fire_alarm")
 	assert_true(f.active(), "the bell rings")
 	for id: String in HSFireAlarm.STAFF_SIDE_DOORS:
-		assert_true(_o(id).open, "%s left open as the staff file out" % id)
+		assert_true(_o(id).open, "%s propped open as the staff file out" % id)
 		assert_eq(_o(id).how, "fire_alarm")
+	for i in int(HSFireAlarm.WINDOW / 0.5) + 2:
+		_o("staff_door")._physics_process(0.5)
+	assert_false(_o("staff_door").open, "the drill over: it swings shut")
+	assert_eq(f.checker_guard(), null, "the only guard is the checkpoint's: he stays at his post")
 	assert_eq(f._routes.size(), people, "everyone walking about files out")
 	assert_eq(lvl.news_van.stage, HSNewsVan.Stage.COMING, "the news van's on its way")
 	assert_true(f.get_interaction("fire_alarm", _id()).get("info_only", false), "once a heist")
@@ -179,8 +189,7 @@ func test_the_news_van_takes_one_bag() -> void:
 	me.global_position = van.global_position + Vector3(0, -1.0, -1.8)
 	assert_eq(van.get_interaction("news_van", _id()), {}, "nothing to offer")
 	van.call_van(_id())
-	for i in int(HSNewsVan.ARRIVE / 0.5) + 2:
-		van._physics_process(0.5)
+	_arrive(van)
 	assert_eq(van.stage, HSNewsVan.Stage.PARKED, "it pulls up")
 	van._process(0.0)
 	assert_true(van.visible, "parked: seen")
@@ -247,8 +256,7 @@ func test_the_fire_drill_end_to_end() -> void:
 	assert_true(5 in t.done, "the cage open")
 
 	var van := lvl.news_van
-	for i in int(HSNewsVan.ARRIVE / 0.5) + 2:
-		van._physics_process(0.5)
+	_arrive(van)
 	assert_eq(van.stage, HSNewsVan.Stage.PARKED, "the news van's out front")
 	lvl.bags[0].carried_by = _id()
 	me.global_position = van.global_position + Vector3(0, -1.0, -1.8)
@@ -263,3 +271,73 @@ func test_the_fire_drill_end_to_end() -> void:
 	assert_eq(t.done.size(), n, "every step done")
 	assert_eq(t.skipped.size(), 0, "none skipped")
 	assert_true(t.followed_all(), "stuck to the plan")
+
+
+func test_the_yard_gate_step_any_way_it_opens() -> void:
+	for way in ["drill", "hand"]:
+		heist.reset_state()
+		heist.get_node("RouteBoard").lock(2)
+		heist.start_heist()
+		var gate: RollUpDoor = _o("yard_gate")
+		if way == "drill":
+			_hold("drill")
+			me.global_position = gate.global_position + Vector3(0, -1.2, -1.0)
+			gate.request_interact("yard_gate")
+			_hold("")
+		else:
+			me.global_position = gate.global_position + Vector3(0, -1.2, 1.0)
+			gate.request_interact("yard_gate")
+		assert_true(gate.open, "%s: open" % way)
+		_look()
+		assert_true(0 in lvl.route_tracker.done, "%s: the route's first step done" % way)
+
+
+func test_the_news_van_comes_in_the_alarm_too() -> void:
+	heist.start_heist()
+	heist.raise_alarm("test")
+	var van := lvl.news_van
+	van._physics_process(0.1)
+	assert_eq(van.stage, HSNewsVan.Stage.COMING, "a robbery: even better television")
+	_arrive(van)
+	assert_eq(van.stage, HSNewsVan.Stage.PARKED)
+
+
+func test_the_news_van_waits_for_a_clear_kerb() -> void:
+	heist.start_heist()
+	var van := lvl.news_van
+	van.call_van(_id())
+	me.global_position = van.global_position + Vector3(0, -1.0, 0)
+	_arrive(van)
+	assert_eq(van.stage, HSNewsVan.Stage.COMING, "someone stands where it parks: it waits")
+	me.global_position = Vector3(40, 0, 40)
+	van._physics_process(0.1)
+	assert_eq(van.stage, HSNewsVan.Stage.PARKED, "clear: it pulls up")
+
+
+func test_no_viewing_with_the_clerk_out_on_the_street() -> void:
+	heist.start_heist()
+	var desk: HSDepositDesk = _o("deposit_desk")
+	heist.unmasked_ids = PackedInt32Array([_id()])
+	me.global_position = desk.global_position + Vector3(0, -0.5, 1.2)
+	assert_false(desk.get_interaction("deposit_desk", _id()).is_empty(), "at her desk: a viewing")
+	var clerk: Node3D = null
+	for c in lvl.civilians:
+		if str(c.name) == HSDepositDesk.CLERK:
+			clerk = c
+	var home := clerk.global_position
+	clerk.global_position = lvl.to_global(Vector3(-10, 0, 4))
+	assert_eq(desk.get_interaction("deposit_desk", _id()), {}, "she's out on the street: nobody to book you in")
+	clerk.global_position = home
+
+
+## Last: the mirrored layout (seed 1) puts everything where it belongs too.
+func test_zz_mirrored() -> void:
+	heist.layout_seed = 1
+	heist._swap_level("high_street")
+	lvl = heist.level
+	assert_true(lvl.mirrored)
+	assert_eq(lvl.room_code_at(lvl.to_local(lvl.fire_alarm.global_position)), "MEZ", "the call point")
+	assert_eq(lvl.room_code_at(lvl.to_local(lvl.breaker.global_position)), "PLT", "the breaker")
+	assert_eq(lvl.room_code_at(lvl.to_local(_o("timelock_schedule").global_position)), "ARC", "the schedule")
+	assert_gt(lvl.to_local(lvl.news_van.global_position).z, 2.0, "the news van on the street")
+	assert_eq((_o("yard_gate") as RollUpDoor).inside, Vector3(0, 0, 1), "the yard gate's yard side")

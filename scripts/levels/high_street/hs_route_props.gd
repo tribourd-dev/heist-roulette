@@ -72,6 +72,7 @@ static func build(lvl: HighStreetLevel) -> void:
 	var room := cutters_room(lvl.built_seed)
 	GBSiteTool.place(lvl, "bolt_cutters", "SiteCutters", CUTTERS[room], CUTTERS_SURFACE[room])
 	lvl.news_van = HSNewsVan.new()
+	lvl.news_van.clock = lvl.clock
 	lvl._add_scripted_obstacle(lvl.news_van, "news_van", "NewsVan", NEWS_VAN, HSNewsVan.SIZE, Color(0.85, 0.85, 0.9))
 	lvl.fire_alarm = HSFireAlarm.place(lvl, FIRE_ALARM)
 	lvl.fire_alarm.news = lvl.news_van

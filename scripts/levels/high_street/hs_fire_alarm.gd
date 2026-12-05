@@ -3,11 +3,13 @@ extends GBLever
 ## The mezzanine's fire-alarm call point (The Fire Drill, #613): break the
 ## glass (hold E 1 s) and the bell rings: every customer and member of staff
 ## walking about files out to the street (NightFireDrill's assembly points) for
-## WINDOW s, then back in; the staff side's four doors are left standing open
-## behind them, for good; and the news van comes to cover it (HSNewsVan). Once
-## a heist, and only while the crew is still sneaking (GBLever: in the alarm
-## "Nobody's falling for that now"). The bell is heard 14 m off, and the
-## nearest guard on duty comes to look at the call point afterwards.
+## WINDOW s, then back in; the staff side's four doors stand propped open for
+## that minute (then swing shut, never on anyone in the doorway; GBDoor's staff
+## swing); and the news van comes to cover it (HSNewsVan). Once a heist, and
+## only while the crew is still sneaking (GBLever: in the alarm "Nobody's
+## falling for that now"). The bell is heard 14 m off, and afterwards the
+## nearest guard on duty, never the checkpoint's (he stands his post), comes
+## to look at the call point.
 ##
 ## Host-authoritative (GBLever's synced window). Placed by HSRouteProps; Play
 ## again resets it (HighStreetLevel.reset_target) and sends everyone back.
@@ -43,8 +45,10 @@ func build_look() -> void:
 func _apply(by: int) -> void:
 	for id: String in STAFF_SIDE_DOORS:
 		var d = lvl.obstacles.get(id)
-		if is_instance_valid(d) and d.has_method("open_by"):
-			d.open_by("fire_alarm", by)
+		if is_instance_valid(d) and d is GBDoor and not d.open:
+			d.how = "fire_alarm"
+			d.open = true
+			d._staff_left = window  # propped open for the drill, then shut behind the last one out
 	_routes.clear()
 	var i := 0
 	for c in lvl.civilians:
@@ -62,6 +66,11 @@ func _apply(by: int) -> void:
 
 func _end() -> void:
 	_send_home()
+
+
+## The nearest guard on duty, never the checkpoint's: a fire drill doesn't empty layer 2.
+func checker_guard() -> Node3D:
+	return HSBreaker.nearest_but_the_post(lvl, spot())
 
 
 func reset() -> void:

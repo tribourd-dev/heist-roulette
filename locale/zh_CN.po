@@ -7477,7 +7477,7 @@ msgstr ""
 msgid "The yard guard's key ring"
 msgstr ""
 
-msgid "The yard, east: a thermal charge on the gate's lock. Very loud, very fast, very much tonight's theme."
+msgid "The yard, east: a thermal charge on the gate's lock: very bright, very fast, very much tonight's theme. (The drill works too. Loudly.)"
 msgstr ""
 
 msgid "The yard, east: bags out over the loading dock, everyone in the van, and it leaves. That's the job."

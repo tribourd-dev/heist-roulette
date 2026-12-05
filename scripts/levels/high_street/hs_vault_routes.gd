@@ -103,8 +103,8 @@ const NIGHT_SHIFT := [
 
 const FIRE_DRILL := [
 	[{"id": "fd_gate", "short": "Thermal charge on the yard gate", "room": "YRD", "layer": 0,
-		"done": {"kind": "event", "id": "rollup_burned", "data": {"door": "yard_gate"}},
-		"long": "The yard, east: a thermal charge on the gate's lock. Very loud, very fast, very much tonight's theme."}],
+		"done": {"kind": "gate", "id": "yard_gate"},
+		"long": "The yard, east: a thermal charge on the gate's lock: very bright, very fast, very much tonight's theme. (The drill works too. Loudly.)"}],
 	[{"id": "fd_alarm", "short": "Pull the fire alarm on the mezzanine", "room": "MEZ", "layer": 2, "prep": true, "skips": [1],
 		"done": {"kind": "lever", "id": "fire_alarm"},
 		"long": "The mezzanine, first floor: break the glass. The staff file out to the street, and the staff side stands open."}],

@@ -9988,7 +9988,7 @@ msgid "The yard guard's key ring"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The yard, east: a thermal charge on the gate's lock. Very loud, very fast, very much tonight's theme."
+msgid "The yard, east: a thermal charge on the gate's lock: very bright, very fast, very much tonight's theme. (The drill works too. Loudly.)"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd

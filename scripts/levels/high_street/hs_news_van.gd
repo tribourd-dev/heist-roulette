@@ -1,14 +1,15 @@
 class_name HSNewsVan
 extends Obstacle
 ## The news van out front (The Fire Drill, #613): the fire alarm calls it
-## (HSFireAlarm) and ARRIVE s later it pulls up on the street to cover the
-## drill. Parked, its crew takes one bag for the footage: hold E HAND_TIME s
+## (HSFireAlarm), and so does the bank's alarm (the news covers a robbery as
+## happily as a drill); ARRIVE s later (the bank clock) it pulls up on the
+## street, once the kerb is clear of anyone standing there. Parked, its crew takes one bag for the footage: hold E HAND_TIME s
 ## with a bag in hand and it's secured as at the crew's van, plus a +10% style
 ## bonus (heist.secure_elsewhere), and the news van drives off with it (event
 ## "news_bag"). Only seen, and only solid, while it's parked. Play again sends
 ## it home.
 ##
-## Host-authoritative: `stage` and `left` are synced; every peer draws it from them.
+## Host-authoritative: `stage` is synced; every peer draws it from it.
 
 const ARRIVE := 20.0
 const BONUS := 0.1
@@ -21,21 +22,25 @@ enum Stage { IDLE, COMING, PARKED, GONE }
 const HAND_TEXT := "Hand the news crew a bag (live television!)"
 const IDLE_TEXT := "The news van: they'd love footage of a bag"
 
+## The bank clock (HighStreetLevel.clock): when it's due.
+var clock: BankClock
+
 # Synced
 var stage := Stage.IDLE
-var left := 0.0
+## Host: when it pulls up (bank-clock seconds).
+var due := 0.0
 
 
 func _ready() -> void:
 	super()
-	NetUtil.add_sync(self, [".:stage", ".:left"])
+	NetUtil.add_sync(self, [".:stage"])
 	_show(false)
 
 
 func reset() -> void:
 	super()
 	stage = Stage.IDLE
-	left = 0.0
+	due = 0.0
 
 
 func _offer(peer: int) -> Dictionary:
@@ -55,7 +60,7 @@ func call_van(by: int) -> bool:
 	if stage != Stage.IDLE:
 		return false
 	stage = Stage.COMING
-	left = ARRIVE
+	due = _now() + ARRIVE
 	print("[news] the fire alarm: a news van is on its way (%d s)" % int(ARRIVE))
 	heist.heist_event.emit("news_van_called", {"by": by})
 	return true
@@ -72,16 +77,36 @@ func take_bag(bag: Node, by: int) -> bool:
 	return true
 
 
+func _now() -> float:
+	return clock.elapsed if clock != null else _t
+
+
+var _t := 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server() or heist == null or not heist.is_active():
 		return
-	if stage == Stage.COMING:
-		left -= delta
-		if left <= 0.0:
-			left = 0.0
-			stage = Stage.PARKED
-			print("[news] the news van pulls up out front")
-			heist.heist_event.emit("news_van_arrived", {})
+	_t += delta
+	if stage == Stage.IDLE and heist.is_alarm():
+		call_van(0)  # the alarm: a robbery's even better television
+	if stage == Stage.COMING and _now() >= due and not _kerb_taken():
+		stage = Stage.PARKED
+		print("[news] the news van pulls up out front")
+		heist.heist_event.emit("news_van_arrived", {})
+
+
+## Is anyone (a player, a civilian, a guard, an officer) standing where it parks?
+func _kerb_taken() -> bool:
+	var half := HSNewsVan.SIZE / 2.0 + Vector3(0.4, 0, 0.4)
+	var lvl := get_parent()
+	var who: Array = heist.get_players() + (lvl.get("civilians") as Array) + (lvl.get("guards") as Array)
+	for n in who:
+		if is_instance_valid(n) and n is Node3D:
+			var d: Vector3 = (n as Node3D).global_position - global_position
+			if absf(d.x) < half.x and absf(d.z) < half.z:
+				return true
+	return false
 
 
 ## Every peer: seen and solid only while parked.
