@@ -14,7 +14,7 @@ func after_each() -> void:
 func test_launch_board_is_the_bank_and_the_rest_stay_loadable() -> void:
 	assert_false(Demo.is_demo())
 	assert_eq(Levels.available(), Levels.LAUNCH, "the launch job board (owner: the banks first, the rest post launch)")
-	assert_eq(Levels.available(), ["grand_bank", "bank"] as Array[String], "the Head Office and the Branch Office (stage 6)")
+	assert_eq(Levels.available(), ["grand_bank", "high_street", "bank"] as Array[String], "the Head Office, High Street (#624) and the Branch Office")
 	assert_true(Levels.has("jewelry"), "post-launch targets still load for --level and the dev runs")
 
 

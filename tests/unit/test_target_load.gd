@@ -135,6 +135,19 @@ func test_start_heist_builds_the_target_first() -> void:
 	heist.reset_state()
 
 
+## A target with no job (High Street, #624 review) says so in its score line.
+func test_the_score_line_names_the_job_only_where_there_is_one() -> void:
+	for id: String in ["bank", "high_street"]:
+		heist._swap_level(id, heist.Build.FULL)
+		var line := ""
+		for l in heist.brief():
+			if I18n.show(l).contains("SCORE LINE"):
+				line = I18n.show(l)
+		assert_ne(line, "", "%s: a score line" % id)
+		assert_eq(line.contains("the job"), not heist.level.jobs().is_empty(), "%s: %s" % [id, line])
+	heist._swap_level("bank", heist.Build.FULL)
+
+
 func _without_score_line(lines: Array) -> Array:
 	return lines.filter(func(l) -> bool: return not str(l).contains("SCORE LINE"))
 

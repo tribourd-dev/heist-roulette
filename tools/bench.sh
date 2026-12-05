@@ -14,9 +14,9 @@ mkdir -p "$ROOT/.smoke"
 : > "$OUT"
 ARGS=(--host --start-heist --seed=0 --saboteur=none --start-at=0,40 --perf=10 --quit-after=14)
 port=7930
-for lv in bank jewelry casino depot training grand_bank; do
-	# The Grand Bank (spec 2026-12-01 section 8, from stage 1): its ground ends at z 20, so park nearer.
-	EXTRA=(); [[ $lv == grand_bank ]] && EXTRA=(--start-at=0,10)
+for lv in bank jewelry casino depot training grand_bank high_street; do
+	# The Grand Bank (spec 2026-12-01 section 8, from stage 1) and High Street (#624): their ground ends at z 20, so park nearer.
+	EXTRA=(); [[ $lv == grand_bank || $lv == high_street ]] && EXTRA=(--start-at=0,10)
 	"$G" --headless --path "$ROOT" -- "${ARGS[@]}" "${EXTRA[@]}" --level=$lv --port=$port --profile=bench 2>&1 | grep "\[perf\]" | sed "s/^/headless $lv: /" | tee -a "$OUT"
 	port=$((port + 1))
 done
@@ -28,5 +28,8 @@ if [ "${1:-}" != "--no-window" ]; then
 	port=$((port + 1))
 	# The Grand Bank's hall with its people (district visibility, NPC bodies).
 	"$G" --path "$ROOT" --resolution 1280x720 -- --host --start-heist --seed=0 --saboteur=none --start-at=0,-3 --perf=10 --quit-after=14 --level=grand_bank --port=$port --profile=bench 2>&1 | grep "\[perf\]" | sed "s/^/window grand_bank: /" | tee -a "$OUT"
+	port=$((port + 1))
+	# High Street's hall (#624).
+	"$G" --path "$ROOT" --resolution 1280x720 -- --host --start-heist --seed=0 --saboteur=none --start-at=0,-3 --perf=10 --quit-after=14 --level=high_street --port=$port --profile=bench 2>&1 | grep "\[perf\]" | sed "s/^/window high_street: /" | tee -a "$OUT"
 fi
 echo "bench: wrote $OUT"

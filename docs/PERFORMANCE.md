@@ -639,3 +639,36 @@ Bank, seed 0, windowed 1280x720, the host standing in the hall at (0, -1) with t
 
 The same within noise (this run was capped at 60 Hz). About 15 more nodes per NPC; no skeletons or animation players any more.
 
+
+## High Street: a full crew and the clock (#624), 2026-12-05
+
+**Host cost, 4 players.** Measured after the hall (#618) and the lighting (#620) were merged. The host plus 3 `--join --bot` clients walking, headless, `--perf=20` on the host, two runs each, alternating, same machine:
+
+| Target | Process ms avg | Physics ms avg | Nodes | Memory |
+|---|---|---|---|---|
+| High Street (seed 0) | 3.19 / 3.17 | 4.15 / 4.50 | 2748 | 226.8 MB |
+| Grand Bank (seed 0) | 5.10 / 5.78 | 4.32 / 4.43 | 6591 | 367.7 MB |
+
+Windowed 1280x720 (`tools/bench.sh`'s window run, which now includes High Street; 60 Hz cap), three runs of High Street and two of the Grand Bank:
+
+| Target | fps | 1% low | Draw calls | Nodes | Memory |
+|---|---|---|---|---|---|
+| High Street | 57-59 | 32-36 | 1644-1645 | 5058 | 290 MB |
+| Grand Bank | 59 | 32-44 | 1607 | 8059 | 472 MB |
+
+High Street costs the host less than the Grand Bank on every count. In the window it draws about the same number of calls (38 more) and holds the same frame rate. The 1% lows swing by run on both maps.
+
+**Heist time.** `--dev-grand-run --level=high_street` (`HSDevCrewRun`), crew 3, every route on seeds 0, 1, 2 and 7.
+- Steps are walked at the player's speed on the navmesh: crept on The Night Shift, and through the coal tunnel's hatch at a crouch.
+- Tools are fetched from the van's rack, the trusted escort is walked, and the crew waits at the gate for the time lock's window.
+- Then the crew carries the loot at carrying speed.
+- Guards, civilians and cameras are parked, and the deposit-box lockpicks are shared, so these are **lower bounds**: a perfect crew that knows the route and never hides.
+- Every route printed `off-mesh 0`: every walk followed a navmesh path.
+
+| Route | Vault reached | Score line ($19,000) met | Grab-and-go (line + the walk home) | Greedy (everything) | Take |
+|---|---|---|---|---|---|
+| The Customer | 2:53-2:58 | 4:03-4:10 | 4:06-4:12 | 7:19-8:09 | $69,100-71,200 |
+| The Night Shift | 7:19-11:14 | 8:30-12:25 | 8:33-12:27 | 11:45-16:24 | $69,100-71,200 |
+| The Fire Drill | 3:44-3:45 | 4:32-4:34 | 4:36-4:37 | 8:08-8:41 | $69,600-71,700 |
+
+Greedy takes about 1.3-2× as long as grab-and-go, so the choice between them is real. But the ideal crew finishes grab-and-go on The Customer and The Fire Drill in under 5 minutes. That's half the spec's 9-10-minute run and #621's 10-minute grab-and-go; only The Night Shift reaches it. Guards, staff, mistakes and talking will add time. The human playtest (#625) should measure how much before #621 retunes anything.

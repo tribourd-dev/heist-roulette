@@ -105,9 +105,9 @@ func test_cut_span_leaves_the_door_gap() -> void:
 func test_the_headline_job_on_the_launch_board() -> void:
 	assert_true(Levels.has("grand_bank"))
 	assert_eq(Levels.ORDER[0], "grand_bank", "the headline job comes first (stage 6, #356)")
-	assert_eq(Levels.available().slice(0, 2), ["grand_bank", "bank"] as Array[String], "the Head Office, then the Branch Office")
+	assert_eq(Levels.available().slice(0, 3), ["grand_bank", "high_street", "bank"] as Array[String], "the Head Office, High Street, then the Branch Office")
 	assert_true(Levels.ALL.has("grand_bank"), "a finished target: every target's rules apply")
-	assert_false(Levels.IN_CONSTRUCTION.has("grand_bank"), "out of construction (the High Street Branch is in, #586)")
+	assert_false(Levels.IN_CONSTRUCTION.has("grand_bank"), "out of construction")
 	var lvl := Levels.create("grand_bank")
 	assert_eq(lvl.level_id(), "grand_bank")
 	lvl.free()

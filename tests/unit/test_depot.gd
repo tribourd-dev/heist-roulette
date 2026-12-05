@@ -48,7 +48,7 @@ func _stand_at(o: Node3D) -> void:
 
 
 func test_registered_fourth() -> void:
-	assert_eq(Levels.ORDER[4], "depot")
+	assert_eq(Levels.ORDER[5], "depot")
 	assert_eq(heist.level.display_name(), "Ironclad Depot")
 	assert_gt(SabotageTasks.for_level("depot").size(), 5)
 

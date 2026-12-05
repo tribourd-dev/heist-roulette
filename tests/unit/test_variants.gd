@@ -41,11 +41,16 @@ const OWN_CHOICES := {"chemical": [["guards", 2], ["loot", 2], ["dock", 2]],
 	"depot": [["guards", 2], ["jackpot", 3], ["fence", 2], ["vault", 2], ["post", 3]],
 	# The Head Office (stage 6): every choice() it makes (GBLayers, GBLoot, GBPopulation, GBVariants).
 	"grand_bank": [["vault_lock", 3], ["timelock", 3], ["cash", 4], ["second_key", 3], ["lane_guard", 3], ["shift_change", 2],
-		["president", 2], ["reno", 3], ["shortcuts", 20], ["tunnel", 2], ["tubes", 2], ["cams_down", 6], ["shift", 2]]}
+		["president", 2], ["reno", 3], ["shortcuts", 20], ["tunnel", 2], ["tubes", 2], ["cams_down", 6], ["shift", 2]],
+	# The High Street Branch (#624): its picks are HSRoomRoles.choices_for_seed's (see _choices).
+	"high_street": []}
 
 
 func _choices() -> Array:
 	var out := []
+	if heist.level_id == "high_street":
+		var ch := HSRoomRoles.choices_for_seed(heist.level.built_seed)
+		return [ch.digit_room, ch.cutters]
 	for pair in OWN_CHOICES.get(heist.level_id, [["guards", 2], ["loot", 2], ["cases", 3], ["cage", 2], ["jackpot", 3]]):
 		out.append(heist.level.choice(pair[0], pair[1]))
 	return out

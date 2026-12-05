@@ -31,13 +31,16 @@ func _run() -> void:
 	var total := 0
 	# The Grand Bank (--level=grand_bank, #352): just its own jobs, all six; its
 	# coordinates are its own, so it stays out of the small maps' tour (LEVELS).
-	var levels: Array = [_heist.level_id] if _heist.level_id == "grand_bank" or Levels.IN_CONSTRUCTION.has(_heist.level_id) else LEVELS
+	var levels: Array = [_heist.level_id] if _heist.level_id in ["grand_bank", "high_street"] or Levels.IN_CONSTRUCTION.has(_heist.level_id) else LEVELS
 	for level_id: String in levels:
 		var count: int = _heist.level.jobs().size() if level_id == _heist.level_id else 4
 		for i in count:
 			total += 1
 			if await _one(level_id, i):
 				ok += 1
+	if total == 0:
+		print("[dev-job] done: FAILED, no jobs on %s" % _heist.level_id)
+		return
 	print("[dev-job] done: %d/%d jobs completed" % [ok, total])
 
 

@@ -5440,6 +5440,10 @@ msgid "SAFE — in the back office, keyed door"
 msgstr ""
 
 #, c-format
+msgid "SCORE LINE: $%s secured. Less is a loss."
+msgstr ""
+
+#, c-format
 msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
 msgstr ""
 
@@ -7357,6 +7361,9 @@ msgid "The teller hit the panic button!"
 msgstr "O caixa apertou o botão de pânico!"
 
 msgid "The tellers' line, ground floor: tell the head teller you're the new starter on the rota, unmasked, and she walks you through the staff gate herself."
+msgstr ""
+
+msgid "The ten-minute job. A four-layer vault, three ways down to it, and a café next door that knows the staff."
 msgstr ""
 
 msgid "The tiara"
