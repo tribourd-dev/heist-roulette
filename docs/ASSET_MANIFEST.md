@@ -801,3 +801,13 @@ Built in Blender, headless (`tools/blender/build_hs_dressing_kit.py`, `D:/blende
 | Stair signs (UP TO / DOWN TO, the floor's name) | WorldSign boards, as the Grand Bank's | None (text is translated; the board is the sign) |
 
 Triangle guide: the kit is a whole kit, not one model (`tests/unit/test_asset_budgets.gd`, `hs_dressing_`).
+
+### Density pass (#619, 2026-12-05; placeholder props built in Blender)
+
+Built headless by `tools/blender/build_hs_room_props.py` (source `art/high_street/hs_room_props.blend`, export `assets/models/high_street/hs_room_props.glb`, about 800 triangles, five props: `records_shelf`, `desk_drawers`, `filing_cabinet`, `plant_fern`, `notice_board`). Placed by `HSDressing` in the rooms that use them (`PROPS_IN`); the notice board on the offices' walls.
+
+| What | Where (placeholder) | Needed |
+|---|---|---|
+| Records shelves, desks with drawers, filing cabinets, the fern | `hs_room_props.glb` (blocky, flat colours) | Modelled props with the same names and footprints |
+| Wall pieces (pictures, posters, sconces, extinguishers, switch boxes) and corner pieces | the Grand Bank's code boxes (GBPolishKit), as the Grand Bank has them | Final wall art (not solid) |
+| Room name plates | WorldSign boards with the room's name | None (text is translated) |

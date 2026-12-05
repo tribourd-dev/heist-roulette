@@ -10,12 +10,11 @@ const FEEDBACK := ["Civilian", "Guard", "Teller", "Manager", "Customer", "Police
 	"Founder", "Statue", "Party", "Cake", "Sabot", "Hood", "Tape", "Voice", "Bubble", "Tool", "Jack", "Manual"]
 ## The bar's patch (GBPolishRooms: no floor patch about 4 x 4 m with nothing on it, outside a walkway).
 const PATCH := 4.0
-## The most of the floor cells (share) left bare: 0.49 on layout 0 when this landed (74 of 152). The kit has
-## no ceiling or wall dressing yet (overheads and pictures are what the Grand Bank adds on top of its
-## islands), so the big public rooms (DEP) read bare from the floor alone. Lower it as dressing lands.
-const MAX_BARE_SHARE := 0.5
+## The most of the floor cells (share) left bare: 0.16 on layout 0 (24 of 152) after the density pass (0.49 before it). The rest
+## is the Grand Bank's overheads (ceiling pieces), not in the kit yet.
+const MAX_BARE_SHARE := 0.2
 ## Rooms that fall short of the Grand Bank's island count, and why (see the PR's notes).
-const SHORT := {"CNT1": "the offices' round runs through the canteen", "PLT": "the roof round and the breaker take the plant room"}
+const SHORT := {"PLT": "the roof round and the breaker take the plant room"}
 
 var heist
 var lvl: HighStreetLevel
@@ -102,7 +101,8 @@ func test_ways_in_and_stairs_stay_clear() -> void:
 	var keep: Dictionary = lvl.dressing.keep
 	for p: Dictionary in lvl.dressing.placed:
 		var fp: Rect2 = p.fp
-		for seg: Array in segs.get(int(p.k), []):
+		# Wall pieces (and boards) stand on the wall, not on the floor the ways in cross: only the floor pieces keep the walks.
+		for seg: Array in (segs.get(int(p.k), []) if HSDressing._solid(p.kind) else []):
 			var a: Vector2 = seg[0]
 			var b: Vector2 = seg[1]
 			for i in range(0, 21):
@@ -158,3 +158,20 @@ func test_the_blender_kit_is_used() -> void:
 	assert_gt(HSDressing._kit.size(), 0, "kinds read from the kit")
 	for p: Dictionary in lvl.dressing.placed:
 		assert_true(HSDressing._kit.has(p.kind), "%s is a kit kind" % p.kind)
+
+
+## The density pass: the props kit's pieces in the rooms that use them, the mood's
+## wall pieces along the walls, and a name plate on (nearly) every dressed room.
+func test_density_props_walls_and_plates() -> void:
+	assert_true(HSDressing.uses_props(), "the room props kit is in assets/models/high_street")
+	_build(0)
+	var records := 0
+	var decor := 0
+	for p: Dictionary in lvl.dressing.placed:
+		if p.room == "ARC" and p.kind == "records_shelf":
+			records += 1
+		if p.get("decor", false):
+			decor += 1
+	assert_gte(records, 3, "the archive's records shelves")
+	assert_gte(decor, 40, "wall pieces along the walls: %d" % decor)
+	assert_gte(int(lvl.dressing.plates), 15, "name plates on the dressed rooms: %d" % int(lvl.dressing.plates))
