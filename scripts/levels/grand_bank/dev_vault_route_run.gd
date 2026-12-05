@@ -44,6 +44,9 @@ func _lvl() -> GrandBankLevel:
 
 func _run() -> void:
 	await _frames(30)
+	if _heist.level is HighStreetLevel:
+		await HSDevVaultRouteRun.run(self)  # High Street's three routes (#610)
+		return
 	if not _heist.level is GrandBankLevel:
 		print("[dev-vault-route] not the Grand Bank: nothing to run (use --level=grand_bank)")
 		return
