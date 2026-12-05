@@ -21,6 +21,12 @@ const FLOOR_COLOR := {
 }
 
 
+## Where officers come in during the assault (#605): the café's front, the alley,
+## the back lane and the yard (behind its gate), each at least 12 m from the
+## van's green zone; mirrored.
+const POLICE_ENTRIES: Array[Vector3] = [Vector3(-27, 0, 2.5), Vector3(25, 0, -6), Vector3(-20, 0, -36), Vector3(28, 0, -28)]
+
+
 ## The crew's keys and notes (HSLayers: the staff badge, ...).
 var keyring: GBKeyring
 ## The bank-day clock (HSLayers, layer 3): the time lock's windows.
@@ -73,6 +79,13 @@ func frisked(npc: Node3D, by: int) -> void:
 		heist.heist_event.emit("key_frisked", {"by": by, "key": key, "from": str(npc.name)})
 	if "key_taken" in npc:
 		npc.key_taken = true  # synced: no more "Frisk him" on anyone's screen
+
+
+func police_entries() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for p in POLICE_ENTRIES:
+		out.append(_m(p))
+	return out
 
 
 ## The seven ways in (#597), street to vault (HSWaysIn).
