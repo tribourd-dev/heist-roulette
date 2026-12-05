@@ -1,0 +1,126 @@
+extends GutTest
+## High Street's guards (#614; spec section 1: ten on Normal): every patrol
+## point stands on the navmesh and each leg of every round is walkable, on
+## layouts 0 and 1 (mirrored); every route into the vault passes through
+## guarded rooms (none unguarded); every storey has a round; crew-size scaling
+## sends the roof, the yard and the offices home for small crews; the
+## checkpoint guard carries the day-gate key.
+
+const HeistScript := preload("res://scripts/gameplay/heist.gd")
+## How close (m) a walked path must end to its waypoint.
+const REACH := 0.6
+## The fewest of a route's steps that must be in a room some round walks through.
+const GUARDED_STEPS := 3
+
+
+func test_ten_on_normal_and_scaling() -> void:
+	assert_eq(HSPopulation.planned_guards("normal", 4), 10, "ten guards for four players (spec)")
+	assert_eq(HSPopulation.planned_guards("normal", 3), 9, "three: the roof stays home")
+	assert_eq(HSPopulation.planned_guards("normal", 2), 7, "two: the yard and the offices too")
+	assert_eq(HSPopulation.planned_guards("hard", 4), 11, "Hard: a second hall guard")
+
+
+func test_every_storey_has_a_round() -> void:
+	var storeys := {}
+	for g: Dictionary in HSPopulation.GUARDS:
+		for p: Vector3 in g.route:
+			storeys[Storey.of(p.y)] = true
+	for k in range(HSRooms.LOWEST, HSRooms.HIGHEST + 1):
+		assert_true(storeys.has(k), "storey %d has a guard" % k)
+
+
+func test_no_route_unguarded() -> void:
+	var guarded := _rooms_on_rounds()
+	for s in [0, 1, 2, 7]:
+		for r: Dictionary in HSVaultRoutes.routes_for_seed(s):
+			var n := 0
+			for st: Dictionary in r.steps:
+				if st.room in guarded:
+					n += 1
+			assert_gte(n, GUARDED_STEPS, "seed %d %s: %d of its steps in guarded rooms" % [s, r.id, n])
+
+
+func test_rounds_on_the_navmesh() -> void:
+	for s in [0, 1]:
+		var heist = _build(s)
+		var lvl: HighStreetLevel = heist.level
+		var map: RID = await NavSettle.own_map(lvl)
+		var probe := lvl.to_global(lvl._m(Vector3(-10, 0, 12)))
+		for i in 300:
+			if NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_closest_point(map, probe).distance_to(probe) < 1.0:
+				break
+			await get_tree().physics_frame
+		assert_eq(lvl.guards.size(), 10, "seed %d: ten guards built" % s)
+		assert_eq(str(lvl.guards[3].name), "CheckpointGuard")
+		assert_eq(lvl.guards[3].get_meta("carries", ""), "day_gate_key", "the checkpoint guard's key, for a frisk")
+		for g: Dictionary in HSPopulation.GUARDS:
+			if g.get("hard", false):
+				continue
+			var pts: Array = g.route
+			for i in pts.size():
+				var a := lvl.to_global(lvl._m(pts[i]))
+				var q := NavigationServer3D.map_get_closest_point(map, a)
+				assert_lt(q.distance_to(a), REACH, "seed %d %s point %d %s: on the navmesh (nearest %s)" % [s, g.name, i, pts[i], q])
+				var b := lvl.to_global(lvl._m(pts[(i + 1) % pts.size()]))
+				var path := NavigationServer3D.map_get_path(map, a, b, true)
+				var end: Vector3 = path[-1] if path.size() > 0 else a
+				assert_lt(end.distance_to(b), REACH, "seed %d %s leg %d: walkable (ends at %s)" % [s, g.name, i, end])
+		await _free(heist)
+		NavigationServer3D.free_rid(map)
+
+
+func test_crew_of_two_sends_three_home() -> void:
+	var heist = _build(0)
+	var lvl: HighStreetLevel = heist.level
+	lvl.population.apply_crew(2)
+	var off: Array[String] = []
+	for g in lvl.guards:
+		if g.off_duty:
+			off.append(str(g.name))
+	off.sort()
+	assert_eq(off, ["GuardOffices", "GuardRoof", "GuardYard"] as Array[String])
+	lvl.population.apply_crew(4)
+	for g in lvl.guards:
+		assert_false(g.off_duty, "%s back for a crew of four" % g.name)
+	await _free(heist)
+
+
+## The rooms the rounds stand in: each waypoint's room, and the rooms along the
+## straight leg to the next one sampled every metre on the same storey.
+func _rooms_on_rounds() -> Dictionary:
+	var out := {}
+	for g: Dictionary in HSPopulation.GUARDS:
+		if g.get("hard", false):
+			continue
+		var pts: Array = g.route
+		for i in pts.size():
+			var a: Vector3 = pts[i]
+			var b: Vector3 = pts[(i + 1) % pts.size()]
+			out[HSRooms.room_at(Storey.of(a.y), a.x, a.z)] = true
+			if Storey.of(a.y) != Storey.of(b.y):
+				continue
+			var n := int(a.distance_to(b))
+			for t in n:
+				var p := a.lerp(b, float(t) / maxf(1.0, n))
+				out[HSRooms.room_at(Storey.of(p.y), p.x, p.z)] = true
+	out.erase("")
+	return out
+
+
+func _build(layout_seed: int):
+	var heist = HeistScript.new()
+	heist.layout_seed = layout_seed
+	add_child(heist)
+	var players := Node3D.new()
+	add_child(players)
+	heist.players_root = players
+	heist._swap_level("high_street")
+	return heist
+
+
+func _free(heist) -> void:
+	var players: Node = heist.players_root
+	remove_child(heist)
+	heist.free()
+	players.free()
+	await wait_physics_frames(2)
