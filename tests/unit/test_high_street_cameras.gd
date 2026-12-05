@@ -65,6 +65,10 @@ func test_the_security_room_has_the_panel_and_the_tapes() -> void:
 	var panel: Node3D = lvl.obstacles["panel"]
 	var at := lvl.to_local(panel.global_position)
 	assert_eq(HSRooms.room_at(Storey.of(at.y - 1.3), at.x, at.z), "SEC", "the panel in the security room")
+	if lvl.obstacles.has("security_console"):
+		var console: Node3D = lvl.obstacles["security_console"]
+		assert_gt(Vector2(panel.global_position.x - console.global_position.x, panel.global_position.z - console.global_position.z).length(), 1.5,
+			"the panel clear of the time lock's console (2.3)")
 	var tapes := 0
 	for o in lvl.obstacles.values():
 		if is_instance_valid(o) and o.get_script() == load("res://scripts/gameplay/obstacles/tape_recorder.gd"):

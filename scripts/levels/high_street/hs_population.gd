@@ -126,7 +126,7 @@ const CAMERAS := [
 	["CamCheckpoint", Vector3(2.5, B1 + 3.0, -33.5), Vector3(6.5, B1, -30)],
 ]
 ## The security room's camera panel and tape recorder (unmirrored centres).
-const PANEL_AT := Vector3(8, ONE + 1.3, -33.75)
+const PANEL_AT := Vector3(5.5, ONE + 1.3, -33.75)  # beside HSLayers' security console (2.3, at x 8)
 const TAPES_AT := Vector3(11.4, ONE + 0.6, -31)
 ## The guard at the console (GUARDS).
 const OPERATOR := "GuardSecurity"
