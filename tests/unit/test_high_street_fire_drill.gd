@@ -334,6 +334,23 @@ func test_no_viewing_with_the_clerk_out_on_the_street() -> void:
 
 
 ## Last: the mirrored layout (seed 1) puts everything where it belongs too.
+## Play again: a fresh bank. The news van home, the clock back to 4:45, the
+## branch manager back at his desk (#613 review).
+func test_play_again_resets_the_van_the_clock_and_the_manager() -> void:
+	heist.start_heist()
+	var van := lvl.news_van
+	van.call_van(_id())
+	_arrive(van)
+	lvl.clock.elapsed = 300.0
+	var manager: Node3D = lvl.get_node("BranchManager")
+	var home := manager.position
+	manager.position += Vector3(3, 0, 3)
+	lvl.reset_target()
+	assert_eq(van.stage, HSNewsVan.Stage.IDLE, "the van's not out front")
+	assert_eq(lvl.clock.elapsed, 0.0, "the clock's back to the start")
+	assert_eq(manager.position, home, "the manager's at his desk")
+
+
 func test_zz_mirrored() -> void:
 	heist.layout_seed = 1
 	heist._swap_level("high_street")

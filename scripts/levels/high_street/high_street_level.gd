@@ -202,7 +202,10 @@ func _build_routes() -> void:
 
 ## Every peer, on Play again (heist.reset_state).
 func reset_target() -> void:
-	for n: Node in [keyring, layer_watch, route_tracker, breaker, fire_alarm]:
+	# The clock, the dumbwaiter and the branch manager too (the head teller is
+	# the level's keyholder, heist.gd's): Play again is a fresh bank (#613 review).
+	var manager := get_node_or_null("BranchManager")
+	for n: Node in [keyring, layer_watch, route_tracker, breaker, fire_alarm, news_van, clock, dumbwaiter, manager]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 
