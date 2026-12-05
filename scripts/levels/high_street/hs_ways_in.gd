@@ -145,7 +145,7 @@ static func approaches() -> Array[Dictionary]:
 	roof.append_array(staff_down_from_g())
 	roof.append_array(tail())
 
-	return [
+	var ways: Array[Dictionary] = [
 		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": ["teller_gate", "day_gate"], "path": front},
 		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": ["day_gate"], "path": deposit},
 		{"id": "cafe", "name": "The café's cellar and the coal tunnel", "kind": "quiet", "gates": [], "path": cafe},
@@ -154,3 +154,6 @@ static func approaches() -> Array[Dictionary]:
 		{"id": "dock", "name": "Up the alley to the loading dock", "kind": "loud", "gates": ["lobby_door"], "path": dock},
 		{"id": "yard_gate", "name": "The yard gate off the back lane", "kind": "loud", "gates": ["yard_gate", "lobby_door"], "path": gate},
 	]
+	for a in ways:  # every way ends through the time lock (layer 3, #602)
+		a.gates.append("timelock_gate")
+	return ways

@@ -21,6 +21,14 @@ extends RefCounted
 ## vault lobby is a day gate too (the key or the jammer), so the stair isn't a
 ## way round.
 ##
+## Layer 3 (#602), the time-lock gate between the vault lobby and the gate hall
+## (B2): the Grand Bank's TimeLockGate on a BankClock of the level's own. It
+## opens by itself in tonight's windows (every wall clock shows the next: the
+## vault lobby's, the checkpoint's, the hall's); the override code (a note in
+## the cash office's safe book) keyed in at the security room's console
+## (GBTerminal, first floor) opens it for good; so does the drill (loud). From
+## inside, the release lever.
+##
 ## Every door pushes open from inside (PushBarDoor): no one is shut in. None can
 ## be forced. The crew's keys and notes are a GBKeyring on the level; the ids
 ## are HSRoomRoles' (#607). Placed unmirrored from the room table's doors and
@@ -49,8 +57,15 @@ const DEPOSIT_CLERK := Vector3(-14, -3.7, -16.5)
 ## Every gate in a doorway of the room table: [storey, room a, room b, id].
 const DOOR_GATES := [
 	[0, "HAL", "TLR", "teller_gate"], [0, "STE", "ANT", "staff_door"], [0, "LNE", "LOK", "side_door"], [0, "HAL", "ANT", "glass_door"],
-	[-2, "SST2", "VLB", "lobby_door"],
+	[-2, "SST2", "VLB", "lobby_door"], [-2, "VLB", "GTH", "timelock_gate"],
 ]
+## Layer 3: the security console (first floor, the security room), the cash
+## office's safe book (ground floor) and the wall clocks (centre of the face).
+const CONSOLE := Vector3(8, 3.7 + 0.6, -32.6)
+const SAFE_BOOK := Vector3(-2, 0.5, -33.4)
+const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.6, -11.75)]
+const C_STEEL := Color(0.35, 0.38, 0.42)
+const C_PANEL := Color(0.25, 0.3, 0.35)
 ## The head teller waits by the tellers' line, on the hall's side.
 const HEAD_TELLER := Vector3(1, 0, -10)
 ## The staff badge's hook, on the lockers' west wall.
@@ -64,6 +79,7 @@ static func build(lvl: HighStreetLevel) -> void:
 	lvl.add_child(lvl.keyring, true)
 	_staff_side(lvl)
 	_checkpoint(lvl)
+	_time_lock(lvl)
 
 
 ## The id of the layer gate in the door between rooms `a` and `b` on storey k,
@@ -156,3 +172,42 @@ static func _day_gate(lvl: HighStreetLevel, id: String, n: String, at: Vector3, 
 	var size := Vector3(width, DOOR_H, 0.15) if along == "x" else Vector3(0.15, DOOR_H, width)
 	lvl._add_scripted_obstacle(d, id, n, at + Vector3(0, DOOR_H / 2.0, 0), size, Color(0.35, 0.38, 0.42))
 	return d
+
+
+# --- Layer 3: the time lock ---------------------------------------------------------------
+
+static func _time_lock(lvl: HighStreetLevel) -> void:
+	lvl.clock = BankClock.new()
+	lvl.clock.name = "BankClock"
+	lvl.clock.heist = lvl.heist
+	lvl.clock.schedule = lvl.choice("timelock", BankClock.SCHEDULES.size())
+	lvl.add_child(lvl.clock, true)
+	for at in CLOCK_FACES:
+		var c := WorldSign.on_wall(lvl, "WallClock", BankClock.face(0.0), lvl._m(at), Storey.y(Storey.of(at.y)), 1.2, 40,
+			Color(0.1, 0.1, 0.12), Color(0.96, 0.94, 0.86))
+		lvl.clock.faces.append(c)
+	var spot := door_at("VLB", "GTH", -2)
+	var at: Vector3 = spot[0]
+	var gate := TimeLockGate.new()
+	gate.clock = lvl.clock
+	var inn := inward(-2, at, spot[1], "GTH")
+	gate.inside = Vector3(-inn.x, 0, inn.z) if lvl.mirrored else inn
+	var size := Vector3(spot[2], DOOR_H, 0.2) if spot[1] == "x" else Vector3(0.2, DOOR_H, spot[2])
+	lvl._add_scripted_obstacle(gate, "timelock_gate", "TimeLockGate", at + Vector3(0, DOOR_H / 2.0, 0), size, C_STEEL)
+	# The security room's console: key the override code in and the gate opens for good.
+	var term := GBTerminal.new()
+	term.tools = []
+	term.target = gate
+	term.method = "force"
+	term.keyring = lvl.keyring
+	term.note_id = "override_code"
+	term.note_text = I18n.t("Key in the override code: open the time lock")
+	term.needs_text = I18n.t("The time lock's override: it wants a code")
+	lvl._add_scripted_obstacle(term, "security_console", "SecurityConsole", CONSOLE, Vector3(1.6, 1.2, 0.7), C_PANEL)
+	# The cash office's safe book, with the override code in it.
+	var book := HSNoteSpot.new()
+	book.keyring = lvl.keyring
+	book.note_id = "override_code"
+	book.action_text = I18n.t("Read the cash office's safe book")
+	book.after_text = I18n.t("The safe book: the override code's noted")
+	lvl._add_scripted_obstacle(book, "safe_book", "SafeBook", SAFE_BOOK, Vector3(0.8, 1.0, 0.5), Color(0.5, 0.2, 0.2))

@@ -3615,6 +3615,9 @@ msgstr ""
 msgid "Key in the override code: open the gate"
 msgstr ""
 
+msgid "Key in the override code: open the time lock"
+msgstr ""
+
 msgid "Key the code into the time-lock controller"
 msgstr ""
 
@@ -5108,6 +5111,9 @@ msgid "Read the Founder's plaque"
 msgstr ""
 
 msgid "Read the Founder's plaque for a digit"
+msgstr ""
+
+msgid "Read the cash office's safe book"
 msgstr ""
 
 msgid "Read the cash officer's desk diary"
@@ -7023,6 +7029,9 @@ msgstr "O manifesto de rota"
 msgid "The rover is on ice"
 msgstr ""
 
+msgid "The safe book: the override code's noted"
+msgstr ""
+
 msgid "The safe room? Only I can open it, and I'm very ticklish about it."
 msgstr ""
 
@@ -7124,6 +7133,9 @@ msgid "The time lock"
 msgstr ""
 
 msgid "The time lock's box: a thermal charge would blow it"
+msgstr ""
+
+msgid "The time lock's override: it wants a code"
 msgstr ""
 
 msgid "The time-lock tape"
