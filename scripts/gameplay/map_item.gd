@@ -10,7 +10,7 @@ extends "res://scripts/gameplay/carryable.gd"
 ## (player.gd). Bonked, punched, caught or tased, it folds and drops.
 ##
 ## Unlike the manual it's no secret: tourists carry maps, so guards ignore it.
-## Only on a level with a room plan (GrandBankLevel). 0.3 kg, no value.
+## Only on a level with a room plan (Level.room_table(), #606). 0.3 kg, no value.
 ##
 ## Host-authoritative: `reading` is synced and only the host sets it.
 
@@ -131,7 +131,7 @@ static func place(h: Node) -> void:
 	if h.has_meta(META):
 		h.remove_meta(META)
 	var lvl = h.get("level")
-	if not lvl is GrandBankLevel:
+	if not lvl is Level or (lvl as Level).room_table() == null:
 		return
 	var m := MapItem.new()
 	m.name = "BankMap"

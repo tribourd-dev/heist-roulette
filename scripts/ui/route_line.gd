@@ -50,7 +50,7 @@ static func line_for(heist: Node) -> String:
 	if heist == null or not heist.is_active():
 		return ""
 	var lvl = heist.get("level")
-	var tracker = lvl.get_node_or_null("RouteTracker") if lvl is GrandBankLevel else null
+	var tracker = lvl.get_node_or_null("RouteTracker") if lvl is Level else null
 	if tracker == null:
 		return ""
 	var step: Dictionary = tracker.current_step()
