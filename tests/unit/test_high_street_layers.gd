@@ -36,6 +36,9 @@ func before_each() -> void:
 	heist.reset_state()
 	heist.start_heist()
 	lvl.keyring.keys = PackedStringArray()
+	lvl.keyring.notes = PackedStringArray()
+	lvl.clock.elapsed = 0.0
+	lvl.clock.wound_at = -1.0
 	me.global_position = Vector3(40, 0, 40)
 	_hold("")
 
@@ -64,13 +67,13 @@ func _offer(id: String) -> Dictionary:
 
 ## Stand 1 m outside door `id` (on the side away from its inside).
 func _outside(id: String) -> void:
-	var d: GBDoor = _o(id)
-	me.global_position = d.global_position - d.inside * 1.0 + Vector3(0, -1.2, 0)
+	var d: Node3D = _o(id)
+	me.global_position = d.global_position - (d.get("inside") as Vector3) * 1.0 + Vector3(0, -1.2, 0)
 
 
 func _inside(id: String) -> void:
-	var d: GBDoor = _o(id)
-	me.global_position = d.global_position + d.inside * 1.0 + Vector3(0, -1.2, 0)
+	var d: Node3D = _o(id)
+	me.global_position = d.global_position + (d.get("inside") as Vector3) * 1.0 + Vector3(0, -1.2, 0)
 
 
 func _nothing_opens(id: String, why: String) -> void:
@@ -225,3 +228,70 @@ func _nothing_but_jammer(id: String) -> void:
 	_hold("")
 	lvl.keyring.give("staff_badge")
 	assert_true(_offer(id).get("info_only", false), "%s: the staff badge doesn't open it" % id)
+
+
+# --- Layer 3: the time lock (#602) -----------------------------------------------------------
+
+func test_time_lock_shut_without_an_answer() -> void:
+	_outside("timelock_gate")
+	for tool_id in ["", "lockpicks", "keycard_cloner", "jammer"]:
+		_hold(tool_id)
+		assert_true(_offer("timelock_gate").get("info_only", false), "time-locked with %s" % (tool_id if tool_id != "" else "empty hands"))
+	_hold("")
+
+
+func test_time_lock_opens_in_its_window() -> void:
+	var gate: TimeLockGate = _o("timelock_gate")
+	var clock: BankClock = lvl.clock
+	assert_eq(gate.clock, clock, "on the level's bank clock")
+	assert_eq(clock.faces.size(), HSLayers.CLOCK_FACES.size(), "every wall clock shows it")
+	var first := BankClock.next_window(clock.schedule, 0.0)
+	assert_lt(first, BankClock.NIGHT, "tonight has a window")
+	clock.elapsed = first + 1.0
+	gate._physics_process(0.016)
+	assert_true(gate.open, "the window: it opens by itself")
+	assert_eq(gate.how, "window")
+
+
+func test_time_lock_override_code_at_the_console() -> void:
+	var term: GBTerminal = _o("security_console")
+	assert_eq(HSRooms.room_at(1, HSLayers.CONSOLE.x, HSLayers.CONSOLE.z), "SEC", "the console is in the security room")
+	assert_eq(HSRooms.room_at(0, HSLayers.SAFE_BOOK.x, HSLayers.SAFE_BOOK.z), "CSH", "the code is in the cash office")
+	me.global_position = term.global_position + Vector3(0, -0.6, 1.2)
+	assert_true(term.get_interaction("security_console", _id()).get("info_only", false), "no code: nothing to key in")
+	var book: HSNoteSpot = _o("safe_book")
+	me.global_position = book.global_position + Vector3(0, -0.5, 1.0)
+	book.request_interact("safe_book")
+	assert_true(lvl.keyring.has_note("override_code"), "read the safe book: the crew has the code")
+	me.global_position = term.global_position + Vector3(0, -0.6, 1.2)
+	assert_false(term.get_interaction("security_console", _id()).get("info_only", false), "the code: key it in")
+	term.request_interact("security_console")
+	assert_true(_o("timelock_gate").open, "keyed in: the time lock opens")
+	assert_eq(_o("timelock_gate").how, "code")
+	lvl.keyring.notes = PackedStringArray()
+
+
+func test_time_lock_drill() -> void:
+	var heat: DrillHeat = heist.get_drill_heat()
+	var gate: TimeLockGate = _o("timelock_gate")
+	_outside("timelock_gate")
+	_hold("drill")
+	for cycle in 20:
+		if gate.open or not heat.is_target("timelock_gate"):
+			break
+		gate.request_action_start("drill:timelock_gate", 0)
+		for i in 40:
+			heat.host_step(0.05)
+		gate.request_action_end()
+		for i in 12:
+			heat.host_step(0.05)
+	assert_true(gate.open, "drilled through")
+	assert_eq(gate.how, "drill")
+	_hold("")
+
+
+func test_time_lock_inside_release() -> void:
+	_inside("timelock_gate")
+	assert_eq(_offer("timelock_gate").prompt, "Pull the inside release")
+	_o("timelock_gate").request_interact("timelock_gate")
+	assert_true(_o("timelock_gate").open, "no one is shut in the gate hall")

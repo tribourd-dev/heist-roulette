@@ -23,6 +23,8 @@ const FLOOR_COLOR := {
 
 ## The crew's keys and notes (HSLayers: the staff badge, ...).
 var keyring: GBKeyring
+## The bank-day clock (HSLayers, layer 3): the time lock's windows.
+var clock: BankClock
 
 ## The navmesh's regions (HSNav.bake), one per zone with floor in it.
 var nav_regions: Array[NavigationRegion3D] = []

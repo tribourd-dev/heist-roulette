@@ -45,6 +45,7 @@ const NOTES := {
 	"dial_manual": {"name": "the vault maker's manual"},
 	"locker_no": {"name": "the badge locker's number"},
 	"timelock_code": {"name": "the time-lock override code"},
+	"override_code": {"name": "the time lock's override code"},  # the High Street Branch's (HSRoomRoles, #607)
 	"inspection_time": {"name": "when the vault inspection is"},
 }
 

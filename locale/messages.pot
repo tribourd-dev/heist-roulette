@@ -4815,6 +4815,10 @@ msgstr ""
 msgid "Key in the override code: open the gate"
 msgstr ""
 
+#: scripts/levels/high_street/hs_layers.gd
+msgid "Key in the override code: open the time lock"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Key the code into the time-lock controller"
 msgstr ""
@@ -6801,6 +6805,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Read the Founder's plaque for a digit"
+msgstr ""
+
+#: scripts/levels/high_street/hs_layers.gd
+msgid "Read the cash office's safe book"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/csh_diary.gd
@@ -9362,6 +9370,10 @@ msgstr ""
 msgid "The rover is on ice"
 msgstr ""
 
+#: scripts/levels/high_street/hs_layers.gd
+msgid "The safe book: the override code's noted"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "The safe room? Only I can open it, and I'm very ticklish about it."
 msgstr ""
@@ -9498,6 +9510,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/timelock_charge.gd
 msgid "The time lock's box: a thermal charge would blow it"
+msgstr ""
+
+#: scripts/levels/high_street/hs_layers.gd
+msgid "The time lock's override: it wants a code"
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
@@ -11721,6 +11737,7 @@ msgstr ""
 msgid "the teller aisle"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_keyring.gd
 #: scripts/levels/high_street/hs_room_roles.gd
 msgid "the time lock's override code"
 msgstr ""
