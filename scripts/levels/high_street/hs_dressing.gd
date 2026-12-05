@@ -532,13 +532,21 @@ static func _collide(lvl: HighStreetLevel, bodies: Dictionary, row: Dictionary) 
 
 ## The room props' palette (the Blender colours of build_hs_room_props.py): the
 ## props take their own materials, not the Grand Bank's.
+## Each key: [colour, roughness, metallic, emission (0 = none; a lit screen or bulb)]. The
+## same keys and numbers as PALETTE in build_hs_room_props.py: change both together.
 const PROPS_PALETTE := {
-	"carcass": [Color(0.19, 0.27, 0.23), 0.6, 0.0], "brass": [Color(0.62, 0.45, 0.16), 0.35, 0.8],
-	"box": [Color(0.78, 0.70, 0.52), 0.8, 0.0], "box_red": [Color(0.55, 0.16, 0.12), 0.7, 0.0],
-	"steel": [Color(0.55, 0.57, 0.58), 0.4, 0.7], "screen": [Color(0.05, 0.07, 0.08), 0.2, 0.0],
-	"desk": [Color(0.52, 0.38, 0.24), 0.55, 0.0], "pot": [Color(0.66, 0.36, 0.24), 0.6, 0.0],
-	"leaf": [Color(0.14, 0.42, 0.20), 0.7, 0.0], "cork": [Color(0.62, 0.48, 0.32), 0.9, 0.0],
-	"paper": [Color(0.92, 0.91, 0.84), 0.9, 0.0], "pin": [Color(0.80, 0.12, 0.10), 0.5, 0.0],
+	"wood": [Color(0.66, 0.34, 0.14), 0.45, 0.0, 0.0], "wood_dark": [Color(0.36, 0.16, 0.07), 0.5, 0.0, 0.0],
+	"steel": [Color(0.62, 0.66, 0.70), 0.35, 0.8, 0.0], "brass": [Color(0.92, 0.62, 0.14), 0.25, 0.9, 0.0],
+	"teal": [Color(0.04, 0.58, 0.55), 0.45, 0.0, 0.0],
+	"box_buff": [Color(0.93, 0.76, 0.42), 0.8, 0.0, 0.0], "box_red": [Color(0.86, 0.14, 0.09), 0.7, 0.0, 0.0],
+	"box_blue": [Color(0.08, 0.30, 0.88), 0.7, 0.0, 0.0], "box_green": [Color(0.12, 0.70, 0.24), 0.7, 0.0, 0.0],
+	"paper": [Color(0.98, 0.97, 0.90), 0.9, 0.0, 0.0], "ink": [Color(0.10, 0.14, 0.46), 0.9, 0.0, 0.0],
+	"screen_frame": [Color(0.05, 0.05, 0.06), 0.3, 0.0, 0.0], "glow": [Color(0.35, 0.95, 1.0), 0.2, 0.0, 6.0],
+	"lamp_shade": [Color(1.0, 0.50, 0.12), 0.6, 0.0, 0.0], "glow_warm": [Color(1.0, 0.85, 0.45), 0.2, 0.0, 8.0],
+	"key": [Color(0.92, 0.92, 0.94), 0.4, 0.0, 0.0], "pot": [Color(0.90, 0.38, 0.18), 0.5, 0.0, 0.0],
+	"soil": [Color(0.20, 0.12, 0.06), 0.95, 0.0, 0.0], "leaf": [Color(0.05, 0.64, 0.22), 0.5, 0.0, 0.0],
+	"leaf_dark": [Color(0.02, 0.40, 0.14), 0.5, 0.0, 0.0], "cork": [Color(0.78, 0.56, 0.30), 0.9, 0.0, 0.0],
+	"pin_red": [Color(0.95, 0.10, 0.10), 0.4, 0.0, 0.0], "pin_blue": [Color(0.10, 0.40, 1.00), 0.4, 0.0, 0.0],
 }
 
 
@@ -546,7 +554,7 @@ const PROPS_PALETTE := {
 static func _material(kind: String, mat: String) -> Material:
 	if PROPS.has(kind):
 		var p: Array = PROPS_PALETTE[mat]
-		return Arch.mat(p[0], p[1], p[2])
+		return Arch.mat(p[0], p[1], p[2], p[3])
 	return GBPolishKit.material(mat)
 
 
