@@ -53,6 +53,9 @@ var clock: BankClock
 var dumbwaiter: LootLift
 ## The plant room's breaker (HSRouteProps): the cameras dark a minute.
 var breaker: HSBreaker
+## The mezzanine's fire alarm and the news van it calls (HSRouteProps, #613).
+var fire_alarm: HSFireAlarm
+var news_van: HSNewsVan
 
 ## The navmesh's regions (HSNav.bake), one per zone with floor in it.
 var nav_regions: Array[NavigationRegion3D] = []
@@ -199,7 +202,10 @@ func _build_routes() -> void:
 
 ## Every peer, on Play again (heist.reset_state).
 func reset_target() -> void:
-	for n: Node in [keyring, layer_watch, route_tracker, breaker]:
+	# The clock, the dumbwaiter and the branch manager too (the head teller is
+	# the level's keyholder, heist.gd's): Play again is a fresh bank (#613 review).
+	var manager := get_node_or_null("BranchManager")
+	for n: Node in [keyring, layer_watch, route_tracker, breaker, fire_alarm, news_van, clock, dumbwaiter, manager]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 

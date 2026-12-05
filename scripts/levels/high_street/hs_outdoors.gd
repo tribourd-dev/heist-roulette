@@ -3,8 +3,10 @@ extends RefCounted
 ## The High Street Branch's outdoors (#597; spec section 2): the neighbours'
 ## blank walls that close the map (west past the café's side passage, east, the
 ## back lane's far side, the shopfronts across the street), the van's kerb, the
-## yard's fence with its gate onto the back lane (yard_gate, shut: the Fire
-## Drill's charge is #613) and the gap from the alley, and the alley's fence.
+## yard's fence with its gate onto the back lane (yard_gate, a padlocked
+## RollUpDoor: the Fire Drill's thermal charge or the drill from the lane,
+## unlatched by hand from the yard; #613) and the gap from the alley, and the
+## alley's fence.
 ## The ways in themselves are HighStreetLevel.approaches() (HSWaysIn). Pure
 ## placement plus tables.
 
@@ -45,7 +47,9 @@ static func build(lvl: Level) -> void:
 	for f: Array in FENCES:
 		_wall(lvl, "Fence", f[0], f[1], FENCE_H, FENCE_T, C_FENCE)  # i18n-ignore (a node name)
 	var g := YARD_GATE
-	lvl._add_obstacle("yard_gate", "YardGate", Vector3(g.get_center().x, FENCE_H / 2.0, g.position.y),
+	var gate := RollUpDoor.new()
+	gate.inside = Vector3(0, 0, 1)  # the yard is south of the lane (z only: a mirror keeps it)
+	lvl._add_scripted_obstacle(gate, "yard_gate", "YardGate", Vector3(g.get_center().x, FENCE_H / 2.0, g.position.y),
 		Vector3(g.size.x, FENCE_H, 0.15), C_FENCE.lightened(0.15))
 	# The kerb: a visual strip (a 0.12 m step would trip the van's ramp checks).
 	var k := KERB

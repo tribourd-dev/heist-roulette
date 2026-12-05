@@ -751,3 +751,16 @@ The in-heist HUD shows state as icons instead of sentences (`scripts/ui/hud_icon
 | The unfolded plan's paper and lettering | `scripts/ui/map_view.gd` (drawn rects, the fallback font) | A cream paper texture with a printed border and compass rose; a clear sans for room names; the YOU ARE HERE arrow as a red pin |
 | Sound: unfolding and folding a map | `map_read` / `map_shut` events (silent today) | A paper rustle, 0.4 s, heard only by the reader |
 
+
+## High Street vault routes: the Night Shift and the Fire Drill (#612, #613, 2026-12-05; code-built placeholders today)
+
+Built in Blender (the owner's rule for this map, #586), not generated.
+
+| What | Where (placeholder) | Needed |
+|---|---|---|
+| The staff rota on a café table | `hs_route_props.gd` (a pale box, 0.8 m) | A small café table with a printed rota sheet and a coffee cup on it; reads as "someone left this here" |
+| The time lock's schedule in the archive's cabinets | `hs_route_props.gd` (a grey box) | A filing cabinet, drawer T half open |
+| The plant room's breaker cabinet | `hs_breaker.gd` (the Grand Bank breaker's grey box and red handle) | As the Grand Bank's breaker (shared model is fine) |
+| The fire alarm's call point | `hs_fire_alarm.gd` (a red box with a glass pane) | A red "break glass" call point (made-up wording, no real standard's marks) |
+| The news van | `hs_news_van.gd` (a 5 x 2.6 x 2.2 m white box, seen only while parked) | A TV-news van with a made-up station logo and a roof dish; its side door open with a camera operator |
+| The news van's engine and doors | none (`news_van_arrived` is silent) | A short pull-up and door-slide sound |

@@ -1650,6 +1650,10 @@ msgstr ""
 msgid "Break the glass. Act surprised."
 msgstr ""
 
+#: scripts/levels/high_street/hs_fire_alarm.gd
+msgid "Break the glass: the fire alarm"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "Bucket"
 msgstr ""
@@ -3954,6 +3958,10 @@ msgstr ""
 
 #: scripts/gameplay/award_rewards.gd
 msgid "Halo"
+msgstr ""
+
+#: scripts/levels/high_street/hs_news_van.gd
+msgid "Hand the news crew a bag (live television!)"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -9505,6 +9513,10 @@ msgstr ""
 msgid "The news chopper is over the roof: its winch takes bags"
 msgstr ""
 
+#: scripts/levels/high_street/hs_news_van.gd
+msgid "The news van: they'd love footage of a bag"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr ""
@@ -9976,7 +9988,7 @@ msgid "The yard guard's key ring"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The yard, east: a thermal charge on the gate's lock. Very loud, very fast, very much tonight's theme."
+msgid "The yard, east: a thermal charge on the gate's lock: very bright, very fast, very much tonight's theme. (The drill works too. Loudly.)"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
