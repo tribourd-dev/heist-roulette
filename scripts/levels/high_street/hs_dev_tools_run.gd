@@ -27,16 +27,16 @@ static func run(r: DevToolsRun) -> void:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
 	var side: Vector3 = HSLayers.door_at("LNE", "LOK")[0]
 	await r._use_tool("lockpicks", "side_door", r._lp(side + Vector3(0, 0.1, -1.0)))
-	r._say("1 staff side: lockpicks -> side door: open=%s (%s)" % [o.side_door.open, o.side_door.how])
+	print("[dev-tools] " + "1 staff side: lockpicks -> side door: open=%s (%s)" % [o.side_door.open, o.side_door.how])
 	await r._use_tool("jammer", "day_gate", r._lp(HSLayers.DAY_GATE + Vector3(0, 0.1, 1.0)))
-	r._say("2 checkpoint: jammer -> day gate: open=%s (%s)" % [o.day_gate.open, o.day_gate.how])
+	print("[dev-tools] " + "2 checkpoint: jammer -> day gate: open=%s (%s)" % [o.day_gate.open, o.day_gate.how])
 	if h.carried_item(1) != null:
 		h.request_drop()
 	await r._teleport(r._lp(Vector3(HSLayers.SAFE_BOOK.x, 0.1, HSLayers.SAFE_BOOK.z + 1.0)))
 	r._interact("safe_book")
 	await r._teleport(r._lp(Vector3(HSLayers.CONSOLE.x, ONE + 0.1, HSLayers.CONSOLE.z + 1.0)))
 	r._interact("security_console")
-	r._say("3 time lock: code noted=%s, keyed in: gate open=%s (%s)" % [lvl.keyring.has_note("override_code"), o.timelock_gate.open,
+	print("[dev-tools] " + "3 time lock: code noted=%s, keyed in: gate open=%s (%s)" % [lvl.keyring.has_note("override_code"), o.timelock_gate.open,
 		o.timelock_gate.how])
 	for note in ["digit_1", "digit_2", "digit_3"]:
 		var spot: Node3D = o[note + "_spot"]
@@ -52,10 +52,10 @@ static func run(r: DevToolsRun) -> void:
 	while not door.open and Time.get_ticks_msec() - t0 < 20000:
 		await r.get_tree().physics_frame
 	o.vault_wheel_w.request_action_end()
-	r._say("4 vault door: %d digits, dialled in: unlocked=%s; the wheel alone: open=%s in %.1f s" % [lvl.keyring.notes.size() - 1,
+	print("[dev-tools] " + "4 vault door: %d digits, dialled in: unlocked=%s; the wheel alone: open=%s in %.1f s" % [lvl.keyring.notes.size() - 1,
 		unlocked, door.open, (Time.get_ticks_msec() - t0) / 1000.0])
 	await r._use_tool("bolt_cutters", "bullion_cage", r._lp(HSLoot.CAGE_GATE + Vector3(1.0, 0.1, 0)))
-	r._say("5 cage: bolt cutters: open=%s" % o.bullion_cage.open)
+	print("[dev-tools] " + "5 cage: bolt cutters: open=%s" % o.bullion_cage.open)
 	if h.carried_item(1) != null:
 		h.request_drop()
 	# A bag of cash up the dumbwaiter to the archive.
@@ -68,7 +68,7 @@ static func run(r: DevToolsRun) -> void:
 	r._interact("dumbwaiter_0")  # empty-handed: send it up
 	while dw.moving or dw.at_stop() != 1:
 		await r.get_tree().physics_frame
-	r._say("6 the dumbwaiter at %s: the bag at y %.1f" % [dw.stop_names[dw.at_stop()], bag.global_position.y])
+	print("[dev-tools] " + "6 the dumbwaiter at %s: the bag at y %.1f" % [dw.stop_names[dw.at_stop()], bag.global_position.y])
 	await r._teleport(bag.global_position + Vector3(r._sx() * 0.6, -0.15, 0))
 	h.request_interact("item:" + bag.name)
 	await r._teleport(VAN)
@@ -80,5 +80,5 @@ static func run(r: DevToolsRun) -> void:
 	await r._teleport(VAN)
 	await r._wait(0.3)
 	var secured: int = h.get_bags().filter(func(b) -> bool: return b.secured).size()
-	r._say("done: four layers open (side door=%s day gate=%s time lock=%s vault=%s), cage=%s; secured=%d take=$%d state=%s" % [
+	print("[dev-tools] " + "done: four layers open (side door=%s day gate=%s time lock=%s vault=%s), cage=%s; secured=%d take=$%d state=%s" % [
 		o.side_door.open, o.day_gate.open, o.timelock_gate.open, door.open, o.bullion_cage.open, secured, h.cash, r._state()])
