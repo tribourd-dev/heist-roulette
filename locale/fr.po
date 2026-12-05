@@ -2784,6 +2784,9 @@ msgstr ""
 msgid "Guard, %s: %s"
 msgstr ""
 
+msgid "GuardAnte"
+msgstr ""
+
 msgid "GuardBay"
 msgstr ""
 
@@ -2811,7 +2814,13 @@ msgstr ""
 msgid "GuardLane"
 msgstr ""
 
+msgid "GuardOffices"
+msgstr ""
+
 msgid "GuardOperator"
+msgstr ""
+
+msgid "GuardRoof"
 msgstr ""
 
 msgid "GuardRotunda"
@@ -2820,10 +2829,22 @@ msgstr ""
 msgid "GuardRover"
 msgstr ""
 
+msgid "GuardSecurity"
+msgstr ""
+
+msgid "GuardStaff"
+msgstr ""
+
 msgid "GuardTea"
 msgstr ""
 
+msgid "GuardVault"
+msgstr ""
+
 msgid "GuardWing"
+msgstr ""
+
+msgid "GuardYard"
 msgstr ""
 
 msgid "Guards' break room"
