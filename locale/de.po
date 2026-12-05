@@ -3743,6 +3743,9 @@ msgstr ""
 msgid "Loans"
 msgstr ""
 
+msgid "Loans and the deposit stair"
+msgstr ""
+
 msgid "Loans hall"
 msgstr ""
 
@@ -6313,6 +6316,9 @@ msgstr ""
 msgid "The armoury, first floor, east: the cabinet's vault key hangs in the guards' key cabinet."
 msgstr ""
 
+msgid "The back lane's staff door"
+msgstr ""
+
 msgid "The bank wins."
 msgstr ""
 
@@ -6353,6 +6359,9 @@ msgid "The cafe cellar, lower ground floor, under Penny's: in by the street hatc
 msgstr ""
 
 msgid "The cafe's cellar"
+msgstr ""
+
+msgid "The café's cellar and the coal tunnel"
 msgstr ""
 
 msgid "The cage ledger"
@@ -6519,6 +6528,9 @@ msgstr ""
 msgid "The fire escape"
 msgstr ""
 
+msgid "The fire escape and the roof"
+msgstr ""
+
 msgid "The five-minute quick job. A big vault and a very nervous teller."
 msgstr ""
 
@@ -6526,6 +6538,9 @@ msgid "The floor? In this suit? No."
 msgstr ""
 
 msgid "The forged provenance papers"
+msgstr ""
+
+msgid "The front door and the tellers' gate"
 msgstr ""
 
 msgid "The front office door alarm went off!"
@@ -7041,6 +7056,9 @@ msgstr ""
 msgid "The yacht's owner hit the panic button!"
 msgstr ""
 
+msgid "The yard gate off the back lane"
+msgstr ""
+
 msgid "The yard guard's key ring"
 msgstr ""
 
@@ -7448,6 +7466,9 @@ msgstr "Losbinden braucht eine Person, 5 Sekunden."
 
 msgid "Untying…"
 msgstr "Du bindest los…"
+
+msgid "Up the alley to the loading dock"
+msgstr ""
 
 msgid "Upstairs on a borrowed badge"
 msgstr ""

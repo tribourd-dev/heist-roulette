@@ -1,0 +1,152 @@
+class_name HSWaysIn
+extends RefCounted
+## The High Street Branch's ways in (#597; Level.approaches()): seven paths from
+## the street to the vault, through the room table's own doors (HSRooms.DOORS,
+## so a moved door moves its path) and the links' flights (HSLinks). The
+## vault's layers are open gaps until stage 2 (#600-#603) adds their gates;
+## only the yard's gate is an obstacle today. Pure.
+
+const B1 := -3.7
+const B2 := -7.4
+const ONE := 3.7
+const ROOF := 7.4
+
+
+## Two points either side of the door between rooms `a` and `b` on storey k,
+## 0.8 m off its centre, `a`'s side first. Pure.
+static func through(k: int, a: String, b: String) -> Array:
+	for d: Array in HSRooms.DOORS:
+		if int(d[0]) != k or not ((d[1] == a and d[2] == b) or (d[1] == b and d[2] == a)):
+			continue
+		var c := HSShell.door_centre(d)
+		var perp := Vector2(1, 0) if HSShell.door_span(d)[2] else Vector2(0, 1)
+		var p := c - perp * 0.8
+		var q := c + perp * 0.8
+		if HSRooms.room_at(k, p.x, p.y) != a:
+			var t := p
+			p = q
+			q = t
+		var y := Storey.y(k)
+		return [Vector3(p.x, y, p.y), Vector3(q.x, y, q.y)]
+	push_error("HSWaysIn: no door %s-%s on storey %d" % [a, b, k])
+	return []
+
+
+## From the vault lobby's floor to the vault: the time-lock gate, the gate
+## hall, the vault door.
+static func tail() -> Array:
+	var p: Array = []
+	p.append_array(through(-2, "VLB", "GTH"))
+	p.append_array(through(-2, "GTH", "VLT"))
+	p.append(Vector3(-14, B2, -26))
+	return p
+
+
+## From the antechamber (just in from the staff corridor) down the vault stair
+## to the checkpoint, across it, and down to the vault lobby.
+static func vault_stair() -> Array:
+	return [Vector3(6.5, 0, -21.4), Vector3(6.5, 0, -22), Vector3(6.5, B1, -30), Vector3(6.5, B1, -31),
+		Vector3(8.6, B1, -31), Vector3(8.6, B1, -23.4), Vector3(10.5, B1, -23.4)] + checkpoint_down()
+
+
+## From the top of the checkpoint's flight down to the vault lobby.
+static func checkpoint_down() -> Array:
+	return [Vector3(10.5, B1, -24), Vector3(10.5, B2, -32), Vector3(10.5, B2, -33)]
+
+
+## Down the staff stair from the ground floor's landing to the vault lobby's door.
+static func staff_down_from_g() -> Array:
+	var p: Array = [Vector3(13, 0, -33.3), Vector3(13, 0, -32), Vector3(13, B1, -24), Vector3(13, B1, -23),
+		Vector3(15, B1, -23), Vector3(15, B1, -24), Vector3(15, B2, -32), Vector3(15, B2, -33), Vector3(13, B2, -33),
+		Vector3(13, B2, -26.5)]
+	p.append(through(-2, "SST2", "VLB")[1])
+	return p
+
+
+## The front door into the hall, round the grand stair's foot.
+static func front_door() -> Array:
+	var p: Array = [Vector3(-5.5, 0, 4)]
+	p.append_array(through(0, "", "HAL"))
+	return p
+
+
+## Up the alley from the street and through its gap into the yard.
+static func alley_to_yard() -> Array:
+	return [Vector3(25, 0, 4), Vector3(25, 0, -13), Vector3(25, 0, -15)]
+
+
+static func approaches() -> Array[Dictionary]:
+	var front := front_door()
+	front.append_array([Vector3(-3.5, 0, -5), Vector3(-3.5, 0, -11.2)])
+	front.append_array(through(0, "HAL", "TLR"))
+	front.append_array(through(0, "TLR", "COR"))
+	front.append_array(through(0, "COR", "ANT"))
+	front.append_array(vault_stair())
+	front.append_array(tail())
+
+	var deposit := front_door()
+	deposit.append_array(through(0, "HAL", "LOA"))
+	deposit.append_array([Vector3(14, 0, -2.5), Vector3(18.5, 0, -2.5), Vector3(18.5, 0, -4), Vector3(18.5, B1, -12), Vector3(18.5, B1, -14),
+		Vector3(14, B1, -13)])
+	deposit.append_array(through(-1, "DST", "DEP"))
+	deposit.append_array(through(-1, "DEP", "SVC"))
+	deposit.append_array(through(-1, "SVC", "CHK"))
+	deposit.append(Vector3(10.5, B1, -23.4))
+	deposit.append_array(checkpoint_down())
+	deposit.append_array(tail())
+
+	var cafe: Array = [Vector3(-27, 0, 4)]
+	cafe.append_array(through(0, "", "CAF"))
+	cafe.append_array(through(0, "CAF", "CAK"))
+	cafe.append_array([Vector3(-23.2, 0, -15), Vector3(-23.2, 0, -16), Vector3(-23.2, B1, -24), Vector3(-23.2, B1, -25)])
+	var hatch := through(-1, "CEL", "TUN")
+	cafe.append_array([Vector3(hatch[0].x, B1, -30), hatch[0], [hatch[1], "crouch"]])
+	var out := through(-1, "TUN", "CST")
+	cafe.append_array([[Vector3(hatch[1].x, B1, out[0].z), "crouch"], [out[0], "crouch"], [out[1], "crouch"],
+		Vector3(4, B1, -35.5), Vector3(8.7, B1, -35.5), Vector3(8.7, B1, -36.3), [Vector3(8.7, B1 + 0.3, -36.7), "drop"],
+		[Vector3(8.7, B1 + 0.3, -37.2), "drop"], [Vector3(8.7, B2, -37.2), "climb"], Vector3(8.7, B2, -35)])
+	cafe.append_array(tail())
+
+	var staff: Array = [Vector3(-34, 0, 4), Vector3(-34, 0, -36)]
+	var back := through(0, "LNE", "LOK")
+	staff.append(Vector3(back[0].x, 0, -36))
+	staff.append_array(back)
+	staff.append_array(through(0, "LOK", "COR"))
+	staff.append_array(through(0, "COR", "ANT"))
+	staff.append_array(vault_stair())
+	staff.append_array(tail())
+
+	var dock := alley_to_yard()
+	var bay := through(0, "YRD", "STE")  # the loading dock, yard side first
+	dock.append(Vector3(25, 0, bay[0].z))
+	dock.append_array(bay)
+	dock.append(Vector3(17, 0, -33.3))
+	dock.append_array(staff_down_from_g())
+	dock.append_array(tail())
+
+	var gate: Array = [Vector3(-34, 0, 4), Vector3(-34, 0, -36), Vector3(28, 0, -36), Vector3(28, 0, -32), Vector3(25, 0, bay[0].z)]
+	gate.append_array(bay)
+	gate.append(Vector3(17, 0, -33.3))
+	gate.append_array(staff_down_from_g())
+	gate.append_array(tail())
+
+	var roof := alley_to_yard()
+	roof.append_array([Vector3(25, 0, -33), Vector3(23, 0, -33), Vector3(23, 0, -32), Vector3(23, ROOF, -18),
+		Vector3(23, ROOF, -17), Vector3(20, ROOF, -17)])
+	var bulkhead := through(2, "ROF", "BLK")
+	roof.append(Vector3(bulkhead[0].x, ROOF, bulkhead[0].z + 1.0))
+	roof.append_array(bulkhead)
+	roof.append_array([Vector3(bulkhead[1].x, ROOF, -33), Vector3(13, ROOF, -33), Vector3(13, ROOF, -32), Vector3(13, ONE, -24),
+		Vector3(13, ONE, -23), Vector3(15, ONE, -23), Vector3(15, ONE, -24), Vector3(15, 0, -32), Vector3(15, 0, -33.3)])
+	roof.append_array(staff_down_from_g())
+	roof.append_array(tail())
+
+	return [
+		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": [], "path": front},
+		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": [], "path": deposit},
+		{"id": "cafe", "name": "The café's cellar and the coal tunnel", "kind": "quiet", "gates": [], "path": cafe},
+		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": [], "path": staff},
+		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": [], "path": roof},
+		{"id": "dock", "name": "Up the alley to the loading dock", "kind": "loud", "gates": [], "path": dock},
+		{"id": "yard_gate", "name": "The yard gate off the back lane", "kind": "loud", "gates": ["yard_gate"], "path": gate},
+	]
