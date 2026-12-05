@@ -25,6 +25,7 @@ const BANNER_TOP := 52.0
 const BANNER_LINE := 30.0
 
 var _banner: Label
+var _route_line: RouteLine
 var _brief: BriefPanel
 var _crosshair: ColorRect
 var _prompt: HudPrompt
@@ -89,19 +90,21 @@ func _ready() -> void:
 	add_child(ManualView.new())  # vault routes (#469, #571): Heisting for Dummies, while you read it (under the arcs)
 	add_child(DetectionIndicatorScript.new())
 	add_child(PrepBoard.new())  # vault routes (#464): the Grand Bank's six layer pips and the hold-B board
-	add_child(RouteLine.new())  # vault routes (#467): "Next: ..." under the mode badge
+	_route_line = RouteLine.new()
+	add_child(_route_line)  # vault routes (#467): "Next: ..." under the mode badge
 
 	_banner = _make_label(20)
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.offset_left = -BANNER_HALF
 	_banner.offset_right = BANNER_HALF
-	_banner.offset_top = BANNER_TOP
+	_banner.offset_top = banner_top(false)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Wrapped and clamped to the screen (first impression): never off an edge.
 	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(_banner)
 	resized.connect(_fit_banner)
+	_route_line.visibility_changed.connect(_place_banner)
 	_fit_banner()
 
 	# The full brief by the van in staging (first impression), right of the view.
@@ -243,7 +246,7 @@ static func status_room(width: float, badge_w: float) -> float:
 
 
 func _place_stats() -> void:
-	var top := stats_top(size.x)
+	var top := stats_top(size.x, _route_line != null and _route_line.visible)
 	_status_bar.max_x = status_room(size.x, _mode.badge_width() if _mode.visible else 0.0)
 	_chips.offset_top = top
 	_chips.offset_bottom = top + HudStatChips.BAR_H + HudStatChips.GAP + HudStatChips.CHIP + 4.0
@@ -279,6 +282,17 @@ static func banner_half(width: float) -> float:
 	return minf(BANNER_HALF, width / 2.0 - 16.0)
 
 
+## Pure (tested): the banner's top edge: under the route line while it shows
+## (they used to share a line, the route line drawn over the banner's text).
+static func banner_top(route_shown: bool) -> float:
+	return BANNER_TOP + (RouteLine.HEIGHT if route_shown else 0.0)
+
+
+func _place_banner() -> void:
+	_banner.offset_top = banner_top(_route_line.visible)
+	_place_stats()
+
+
 func _fit_banner() -> void:
 	var half := banner_half(get_viewport_rect().size.x)
 	_banner.offset_left = -half
@@ -303,8 +317,8 @@ func banner_label() -> Label:
 
 ## Pure (tested): the stats block's top edge for a screen `width` wide. Beside
 ## the banner when there's room; below it on narrow screens (big UI scale).
-static func stats_top(width: float) -> float:
-	return 12.0 if width / 2.0 - BANNER_HALF >= STATS_WIDTH + 20.0 else BANNER_TOP + 3.0 * BANNER_LINE + 8.0
+static func stats_top(width: float, route_shown := false) -> float:
+	return 12.0 if width / 2.0 - BANNER_HALF >= STATS_WIDTH + 20.0 else banner_top(route_shown) + 3.0 * BANNER_LINE + 8.0
 
 
 ## Pure (tested): the progress bar's top edge (pixels below the centre) for a
