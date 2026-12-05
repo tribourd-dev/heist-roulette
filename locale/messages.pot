@@ -3710,6 +3710,10 @@ msgstr ""
 msgid "Guard, %s: %s"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "GuardAnte"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "GuardBay"
 msgstr ""
@@ -3719,6 +3723,7 @@ msgid "GuardBooth"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "GuardDeposit"
 msgstr ""
 
@@ -3735,10 +3740,12 @@ msgid "GuardFront"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "GuardHall"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "GuardHall2"
 msgstr ""
 
@@ -3746,8 +3753,16 @@ msgstr ""
 msgid "GuardLane"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "GuardOffices"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "GuardOperator"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "GuardRoof"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
@@ -3758,12 +3773,28 @@ msgstr ""
 msgid "GuardRover"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "GuardSecurity"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "GuardStaff"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "GuardTea"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "GuardVault"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "GuardWing"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "GuardYard"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd

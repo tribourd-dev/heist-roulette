@@ -54,6 +54,8 @@ var dumbwaiter: LootLift
 
 ## The navmesh's regions (HSNav.bake), one per zone with floor in it.
 var nav_regions: Array[NavigationRegion3D] = []
+## The guards (#614), then the staff, customers and cameras (#615, #616).
+var population: HSPopulation
 
 
 func level_id() -> String:
@@ -85,6 +87,7 @@ func build_target() -> void:
 	if nights != null:
 		nights.build_into(self)
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
+	population = HSPopulation.build(self)  # 4.1 (#614): the guards and their rounds
 
 
 ## The navmesh per zone (#598): the storeys and the stairs, joined at doors and
