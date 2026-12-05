@@ -34,6 +34,10 @@ var _base_env: Environment
 var _we: WorldEnvironment
 var _profile: ArtProfile  # the level's art profile in use (null = the base look)
 var _profile_quality := ""
+var _fog_owner := ""  # who set the environment's fog: "ride", "profile" or "" (none)
+var _base_shadow_blur := 1.0  # the sun's own shadow edge, size and haze energy (no profile)
+var _base_sun_angular := 0.0
+var _base_sun_haze := 1.0
 var _heist: Node
 var _blend := 0.0  # 0 = day, 1 = lockdown
 var _time := 0.0
@@ -44,6 +48,10 @@ var _beacons := {}  # alarm OmniLight3D -> its SpotLight3D sweep
 func _ready() -> void:
 	add_to_group("quality_listeners")  # graphics quality (Phase 9): sun shadows
 	_sun = get_node_or_null(sun_path) as DirectionalLight3D
+	if _sun != null:
+		_base_shadow_blur = _sun.shadow_blur
+		_base_sun_angular = _sun.light_angular_distance
+		_base_sun_haze = _sun.light_volumetric_fog_energy
 	apply_quality(Settings.quality_preset(Settings.get_value("graphics_quality")))
 	_we = get_node_or_null(environment_path) as WorldEnvironment
 	_base_env = _we.environment if _we else null
@@ -116,16 +124,27 @@ func apply(p: Dictionary) -> void:
 		_env.ambient_light_color = p.ambient_color
 		_env.background_color = p.background
 		var fog: bool = p.get("fog", false)
-		if _env.fog_enabled != fog:
-			_env.fog_enabled = fog
+		# Who owns the fog: the ride (#400), else the level's art profile (#694), else nobody.
+		var owner := "ride" if fog else ("profile" if _profile != null and _profile.has_fog(_profile_quality) else "")
+		if owner != _fog_owner:
+			_fog_owner = owner
+			_env.fog_enabled = owner != ""
 			if fog:  # the ride (#400): the street's far end melts into the sky
 				_env.fog_mode = Environment.FOG_MODE_DEPTH
 				_env.fog_depth_begin = RIDE_FOG_BEGIN
 				_env.fog_depth_end = RIDE_FOG_END
+				_env.fog_depth_curve = 1.0
 				_env.fog_density = 1.0
+				_env.fog_light_energy = 1.0
+				_env.fog_sun_scatter = 0.0
 				_env.fog_sky_affect = 1.0
 		if fog:
 			_env.fog_light_color = p.fog_color
+		elif owner == "profile":
+			# Warm indoors, cool on the street, by where the camera is; dimmed with the room.
+			var cam := get_viewport().get_camera_3d()
+			var indoors := _profile.indoors_at(cam.global_position) if cam != null else 0.0
+			_profile.apply_fog(_env, indoors, p.ambient_energy)
 	var pulse := sin(_time * TAU * POLICE_PULSE_HZ) * 0.5 + 0.5
 	for i in _police.size():
 		# Alternate red and blue between the two cars.
@@ -174,8 +193,14 @@ func _select_art_profile() -> void:
 	_profile = prof
 	_profile_quality = quality
 	_env = prof.make_environment(_base_env, quality) if prof != null and _base_env != null else _base_env
+	_fog_owner = ""  # a fresh environment: apply() sets its fog again
 	if _we != null and _env != null:
 		_we.environment = _env
+	if _sun != null:  # the sun's shadow edge (#694): the profile's, or the sun's own
+		var shadow: Dictionary = prof.sun_shadow(quality) if prof != null else {"blur": _base_shadow_blur, "angular": _base_sun_angular}
+		_sun.shadow_blur = shadow.blur
+		_sun.light_angular_distance = shadow.angular
+		_sun.light_volumetric_fog_energy = prof.volumetric_sun_energy if prof != null else _base_sun_haze
 
 
 ## Settings > graphics quality (Phase 9): the sun's shadows on or off.

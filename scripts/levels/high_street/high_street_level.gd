@@ -110,6 +110,7 @@ func build_target() -> void:
 	HSHall.build(self)  # 5.2 (#618): the atrium's lantern, the grand stair, the tellers' counter, the glass door
 	walls = HSWalls.build(self)  # #684: every wall face in its room's painted sheet, pilasters, lamps, door casings
 	signage = HSSignage.build(self)  # #690: the name board, the blade sign, the Open signs
+	HSAtmosphere.build(self)  # 5.5 (#694): the haze, the light shafts through the lantern, the vignette
 	# Tonight's bank night (#623: a delivery, a power cut, a party), before the navmesh bakes.
 	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
 	if nights != null:
