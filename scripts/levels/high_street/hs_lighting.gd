@@ -7,7 +7,7 @@ extends RefCounted
 ## - **the public rooms**: a warm omni light per 8 m cell of every public room
 ##   (the Grand Bank's density, GBPolish), under the ceiling, skipped where a
 ##   slab above is open (the atrium, a stair well). No shadows (cost);
-## - **the street lamps**: one warm light under each lantern (HSStreet);
+## - **the street lamps**: one warm light in each lantern (two a lamp, HSStreet.lantern_points);
 ## - **the café's awning** spill, and the **yard's floodlight** over the loading canopy.
 ## Every light is a child of the level, so the power cut (NightPowerCut) dims
 ## them with the rest, and Lighting's day and lockdown still drive the sun and
@@ -22,9 +22,12 @@ const ROOM_DROP := 0.6
 ## One light per this many metres of a room's side (GBPolish's cell).
 const CELL := 8.0
 
-const LAMP_COLOUR := Color(1.0, 0.85, 0.6)
-const LAMP_RANGE := 10.0
-const LAMP_ENERGY := 1.6
+## One light per lantern (two a lamp, #685): half a lamp's light each, a shorter reach, and
+## a step off the wall so the pool falls on the pavement and not only on the frontage.
+const LAMP_COLOUR := Color(1.0, 0.82, 0.56)
+const LAMP_RANGE := 8.0
+const LAMP_ENERGY := 1.0
+const LAMP_OUT := 0.35
 
 const AWNING_COLOUR := Color(1.0, 0.8, 0.6)
 const AWNING_RANGE := 4.0
@@ -68,8 +71,8 @@ static func build(lvl: Level) -> void:
 	root.name = "Lighting"  # i18n-ignore (node names)
 	lvl.add_child(root, true)
 	_rooms(lvl, root)
-	for x in HSStreet.LAMP_XS:
-		_light(lvl, root, "StreetLamp", Vector3(x, HSStreet.LANTERN_Y, HSStreet.LAMP_Z + 0.35), LAMP_COLOUR, LAMP_RANGE, LAMP_ENERGY, 0)
+	for at in HSStreet.lantern_points():
+		_light(lvl, root, "StreetLamp", at + Vector3(0, 0, LAMP_OUT), LAMP_COLOUR, LAMP_RANGE, LAMP_ENERGY, 0)
 	_light(lvl, root, "AwningSpill", HSStreet.AWNING_AT + Vector3(0, 2.2, 0.8), AWNING_COLOUR, AWNING_RANGE, AWNING_ENERGY, 0)
 	_yard_floodlight(lvl, root)
 

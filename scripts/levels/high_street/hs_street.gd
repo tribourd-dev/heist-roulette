@@ -4,8 +4,9 @@ extends RefCounted
 ## fascia over the hall's frontage, the café's red-and-cream awning over its door,
 ## the yard's corrugated loading canopy over the staff stair's door, and the
 ## street's lamp standards on the pavement. Every piece is a Blender kit
-## (tools/blender/build_hs_street.py -> assets/models/high_street/*.glb); a
-## missing file falls back to a code greybox, so a fresh checkout never breaks.
+## (tools/blender/build_hs_street.py and build_hs_lamp.py ->
+## assets/models/high_street/*.glb); a missing file falls back to a code
+## greybox, so a fresh checkout never breaks.
 ##
 ## Visual only, like HSOutdoors' kerb: no collider, no navmesh edge, nothing
 ## under a player's reach (the awning and canopy hang above 2.3 m; the lamps
@@ -44,8 +45,12 @@ const CANOPY_AT := Vector3(22.0, 0.0, -26.0)
 ## kerb strip at z 0.5), clear of the café door's awning and the hall's front door (x -6.5..-3.5).
 const LAMP_Z := 0.25
 const LAMP_XS: Array[float] = [-30.0, -14.0, 2.0, 17.0]
-## The lantern's glow height (the kit's glass sits at 3.92..4.34 m).
-const LANTERN_Y := 4.13
+## The lamp (#685, tools/blender/build_hs_lamp.py): a twin-lantern standard, 3.17 m to its spike
+## (under the fascia). Its two lanterns hang LAMP_ARM_X each side of the column, along the
+## frontage; their glass's middle is at LANTERN_Y (the kit's ARM_X and LANTERN_Y), over a player's head.
+const LAMP_TOP := 3.17
+const LAMP_ARM_X := 0.55
+const LANTERN_Y := 2.58
 
 ## The greybox colours (only when the kit is missing): iron, brass, red, cream, marble.
 const C_IRON := Color(0.12, 0.13, 0.13)
@@ -70,6 +75,15 @@ static func model_path(piece: String) -> String:
 
 static func has_kit(piece: String) -> bool:
 	return ResourceLoader.exists(model_path(piece))
+
+
+## The lanterns' glass centres (unmirrored): two per lamp, where HSLighting hangs a light each. Pure.
+static func lantern_points() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for x in LAMP_XS:
+		for side: float in [-1.0, 1.0]:
+			out.append(Vector3(x + side * LAMP_ARM_X, LANTERN_Y, LAMP_Z))
+	return out
 
 
 ## Places the street front on `lvl` (HighStreetLevel.build_target, after the outdoors).
@@ -119,8 +133,9 @@ static func _greybox(lvl: Level, piece: String, colour: Color) -> Node3D:
 			_block(lvl, n, Vector3(0, FLAG_TOP / 2.0, 0), Vector3(0.14, FLAG_TOP, 0.14), colour)
 			_block(lvl, n, Vector3(0.7, 8.4, 0), Vector3(1.4, 0.9, 0.02), Color(0.3, 0.44, 0.37))
 		LAMP:
-			_block(lvl, n, Vector3(0, 2.3, 0), Vector3(0.2, 4.6, 0.2), colour)
-			_block(lvl, n, Vector3(0, LANTERN_Y, 0), Vector3(0.36, 0.4, 0.36), Color(1.0, 0.85, 0.55))
+			_block(lvl, n, Vector3(0, LAMP_TOP / 2.0, 0), Vector3(0.2, LAMP_TOP, 0.2), colour)
+			for side: float in [-1.0, 1.0]:
+				_block(lvl, n, Vector3(side * LAMP_ARM_X, LANTERN_Y, 0), Vector3(0.36, 0.34, 0.36), Color(1.0, 0.85, 0.55))
 	return n
 
 

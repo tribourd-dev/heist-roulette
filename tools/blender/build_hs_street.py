@@ -1,10 +1,9 @@
-"""High Street street-front kit (#620): the four visual assets of the bank's street front, built headless.
+"""High Street street-front kit (#620): the visual assets of the bank's street front, built headless (the lamp: build_hs_lamp.py).
 
 ## What it builds (one asset per run; the Godot level places them)
 - hs_fascia_bay: one 4 m bay of the bank's brass fascia on green-marble pilasters (stacked along the hall's front).
 - hs_cafe_awning: the café's red-and-cream canvas awning over its front door, with a scalloped valance.
 - hs_loading_canopy: the yard's corrugated loading canopy over the staff stair's door, cantilevered from the wall.
-- hs_street_lamp: a fluted iron lamp standard, 4.6 m to the lantern cap, with a warm glass lantern.
 
 ## Coordinates
 Every point is given in **Godot** space (x right, y up, z towards the street, origin on the ground at the wall line)
@@ -200,21 +199,6 @@ def loading_canopy(kit):
 		kit.box("iron", (0.0, 2.35, z - 0.06), (0.9, 2.42, z + 0.06))
 
 
-def street_lamp(kit):
-	# Fluted iron column on a plinth, a collar, a lantern with a warm glass globe and a cap.
-	kit.cylinder("iron", (0.0, 0.0), 0.22, 0.2, 0.0, 0.5, n=10)  # plinth
-	kit.cylinder("iron", (0.0, 0.0), 0.12, 0.07, 0.5, 4.1, n=10)  # column
-	kit.cylinder("iron", (0.0, 0.0), 0.11, 0.14, 4.1, 4.22, n=10)  # collar
-	kit.cylinder("glass", (0.0, 0.0), 0.2, 0.2, 3.92, 4.34, n=10)  # the glass
-	kit.cylinder("iron", (0.0, 0.0), 0.17, 0.17, 3.9, 3.92, n=10)  # lower rim
-	kit.cylinder("iron", (0.0, 0.0), 0.17, 0.17, 4.34, 4.36, n=10)  # upper rim
-	kit.cylinder("iron", (0.0, 0.0), 0.3, 0.05, 4.36, LAMP_H, n=10)  # cap
-
-
-# The pole's top (m): above the hall's roof parapet (7.4 m), seen from the kerb.
-FLAG_TOP = 9.0
-
-
 def flagpole(kit):
 	# A steel pole on the pavement, a brass collar and finial, a bracket near the top and a green flag.
 	kit.cylinder("steel", (0.0, 0.0), 0.12, 0.07, 0.0, FLAG_TOP - 0.2, n=10)
@@ -231,7 +215,6 @@ ASSETS = {
 	"hs_fascia_bay": fascia_bay,
 	"hs_cafe_awning": cafe_awning,
 	"hs_loading_canopy": loading_canopy,
-	"hs_street_lamp": street_lamp,
 	"hs_flagpole": flagpole,
 }
 
