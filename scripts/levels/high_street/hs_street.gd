@@ -68,6 +68,14 @@ static func model_path(piece: String) -> String:
 	return DIR + piece + ".glb"
 
 
+## A/B art test (#685): HS_LAMP_MODEL=sonnet places hs_street_lamp_sonnet.glb when it exists.
+static func lamp_piece() -> String:
+	var variant := OS.get_environment("HS_LAMP_MODEL")
+	if variant != "" and has_kit(LAMP + "_" + variant):
+		return LAMP + "_" + variant
+	return LAMP
+
+
 static func has_kit(piece: String) -> bool:
 	return ResourceLoader.exists(model_path(piece))
 
@@ -81,8 +89,9 @@ static func build(lvl: Level) -> void:
 		_place(lvl, root, FASCIA, c, false, C_BRASS)
 	_place(lvl, root, AWNING, AWNING_AT, false, C_RED)
 	_place(lvl, root, CANOPY, CANOPY_AT, true, C_STEEL)
+	var lamp := lamp_piece()
 	for x in LAMP_XS:
-		_place(lvl, root, LAMP, Vector3(x, 0.0, LAMP_Z), false, C_IRON)
+		_place(lvl, root, lamp, Vector3(x, 0.0, LAMP_Z), false, C_IRON)
 	_place(lvl, root, FLAGPOLE, Vector3(FLAG_X, 0.0, LAMP_Z), false, C_IRON)
 
 
@@ -118,7 +127,7 @@ static func _greybox(lvl: Level, piece: String, colour: Color) -> Node3D:
 		FLAGPOLE:
 			_block(lvl, n, Vector3(0, FLAG_TOP / 2.0, 0), Vector3(0.14, FLAG_TOP, 0.14), colour)
 			_block(lvl, n, Vector3(0.7, 8.4, 0), Vector3(1.4, 0.9, 0.02), Color(0.3, 0.44, 0.37))
-		LAMP:
+		LAMP, "hs_street_lamp_sonnet":
 			_block(lvl, n, Vector3(0, 2.3, 0), Vector3(0.2, 4.6, 0.2), colour)
 			_block(lvl, n, Vector3(0, LANTERN_Y, 0), Vector3(0.36, 0.4, 0.36), Color(1.0, 0.85, 0.55))
 	return n
