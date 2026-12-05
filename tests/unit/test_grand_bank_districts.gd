@@ -128,11 +128,11 @@ func test_cameras_hide_what_they_cant_see() -> void:
 	assert_false(vis_dial.is_empty())
 	d.update_for(Vector3(0, 1.7, -10))  # the hall
 	assert_eq(d.camera_area(), "0:D2")
-	assert_eq((vis_dial[0] as GeometryInstance3D).layers, 0, "from the hall the vault door is hidden")
+	assert_true(GBDistricts.is_hidden(vis_dial[0] as GeometryInstance3D), "from the hall the vault door is hidden")
 	var hidden_hall := d.hidden_count()
 	d.update_for(Vector3(0, -7.4 + 1.7, -20))  # in the vault
 	assert_eq(d.camera_area(), "-2:D12")
-	assert_ne((vis_dial[0] as GeometryInstance3D).layers, 0, "from the vault it's drawn")
+	assert_false(GBDistricts.is_hidden(vis_dial[0] as GeometryInstance3D), "from the vault it's drawn")
 	assert_gt(d.hidden_count(), 0)
 	d.update_for(Vector3(0, 1.7, -10))
 	assert_eq(d.hidden_count(), hidden_hall, "back in the hall: the same set")
@@ -162,8 +162,24 @@ func test_bags_go_by_where_they_lie() -> void:
 	var was := bag.position
 	bag.position = Vector3(0, -7.4 + 0.25, -16)  # into the vault
 	d.update_for(Vector3(0, 1.7, -10))
-	assert_eq(mesh.layers, 0, "a bag in the vault is hidden from the hall")
+	assert_true(GBDistricts.is_hidden(mesh), "a bag in the vault is hidden from the hall")
 	bag.position = Vector3(0, 0.25, -10)  # carried up into the hall
 	d.update_for(Vector3(0, 1.7, -10))
-	assert_ne(mesh.layers, 0, "and drawn once it's in the hall")
+	assert_false(GBDistricts.is_hidden(mesh), "and drawn once it's in the hall")
+	assert_ne(mesh.layers, 0, "never hidden by its layers (#584)")
 	bag.position = was
+
+
+## #584: district culling hides geometry by its visibility range, never its render
+## layers (layers at 0 left the renderer's light pairs dangling: a crash after a
+## few Play agains). Every tracked mesh keeps its layers whatever is hidden.
+func test_hidden_geometry_keeps_its_layers() -> void:
+	var d: GBDistricts = lvl.districts
+	d.update_for(lvl.to_global(lvl._m(Vector3(0, 1.6, -10))))
+	var hidden := 0
+	for e: Array in d._static:
+		if e[0] is GeometryInstance3D and is_instance_valid(e[0]):
+			assert_ne((e[0] as GeometryInstance3D).layers, 0, "%s keeps its layers" % (e[0] as Node).name)
+			if GBDistricts.is_hidden(e[0]):
+				hidden += 1
+	assert_gt(hidden, 0, "and something is hidden from the hall")
