@@ -164,7 +164,10 @@ func test_the_fire_alarm() -> void:
 	for i in int(HSFireAlarm.WINDOW / 0.5) + 2:
 		_o("staff_door")._physics_process(0.5)
 	assert_false(_o("staff_door").open, "the drill over: it swings shut")
-	assert_eq(f.checker_guard(), null, "the only guard is the checkpoint's: he stays at his post")
+	var checker := f.checker_guard()
+	assert_not_null(checker, "a guard on his rounds (#614) goes to see who rang it")
+	if checker != null:
+		assert_ne(str(checker.name), "CheckpointGuard", "never the checkpoint's: he stays at his post")
 	assert_eq(f._routes.size(), people, "everyone walking about files out")
 	assert_eq(lvl.news_van.stage, HSNewsVan.Stage.COMING, "the news van's on its way")
 	assert_true(f.get_interaction("fire_alarm", _id()).get("info_only", false), "once a heist")
