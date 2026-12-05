@@ -100,10 +100,17 @@ const CHAT_STAFF := {
 	"collector": ["Everything in this house is priceless. I checked.", "The safe room? Only I can open it, and I'm very ticklish about it.", "Do you like my art? I don't, but it's terribly expensive."],
 	"trucker": ["Tea break. Fifteen minutes. I've timed it to the second.", "The turnstile wants my card. Every single time. Like it's never met me.", "Don't tell the dispatcher I'm out here. He thinks I'm checking the tyres."],
 	"cook": ["Soup of the day is soup.", "Drivers eat first. Then the guards. Then me, if there's anything left.", "Mind the floor, I've just mopped it. Twice."],
+	# High Street (#615)
+	"cashier": ["Next, please! Unless you're here for the vault. Then definitely not next.", "I just count it. I'm not allowed to like it.", "The head teller has the gate key. I have a pen on a chain."],
+	"cash officer": ["The cash office is staff only. Even the cash isn't allowed out.", "Override codes? Never heard of them. Please stop looking at my desk.", "Every note counted twice. Then once more, because I lost count."],
+	"branch manager": ["Welcome to High Street! Our vault has never been robbed. Recently.", "Only I can walk you down to the vault. And I won't.", "The time lock? Very modern. I don't understand it either."],
+	"deposit clerk": ["Viewings by appointment only. You look like you have an appointment.", "Your box is downstairs, past the checkpoint. I'll have to walk you.", "Please sign here. And here. And there."],
+	"chef": ["Today's special is whatever the bank staff didn't finish.", "Kitchen's staff only. The cellar too. Especially the cellar.", "Soup of the day is soup."],
 	"watchman": ["Shh, it's the good bit. The detective's about to work it out.", "Deliveries after six go round the side. Or tomorrow. Preferably tomorrow.", "Twelve years on this gate. Nothing ever happens. Ever."],
 }
 ## Caption names for staff the barks don't name (translated where shown).
-const SPEAKERS := {"dealer": "Dealer", "clerk": "Clerk", "mechanic": "Mechanic", "watchman": "Watchman", "valet": "Valet", "waiter": "Waiter", "collector": "Collector", "trucker": "Trucker", "cook": "Cook"}
+const SPEAKERS := {"dealer": "Dealer", "clerk": "Clerk", "mechanic": "Mechanic", "watchman": "Watchman", "valet": "Valet", "waiter": "Waiter", "collector": "Collector", "trucker": "Trucker", "cook": "Cook",
+	"cashier": "Cashier", "cash officer": "Cash officer", "branch manager": "Branch manager", "deposit clerk": "Deposit clerk", "chef": "Chef"}
 ## Anyone you chat with who lets something slip (only with its facts).
 const CHAT_INTEL: Array = [
 	["Between you and me? The shift changes over soon. Don't tell anyone I said that.", "?shift_change"],

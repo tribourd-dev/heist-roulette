@@ -1415,6 +1415,7 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Barista"
 msgstr ""
 
@@ -1621,6 +1622,7 @@ msgid "Bracing the drill…"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
+#: scripts/npc/npc_lines.gd
 msgid "Branch manager"
 msgstr ""
 
@@ -1971,12 +1973,24 @@ msgstr ""
 msgid "Cash office"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Cash officer"
+msgstr ""
+
 #: scripts/levels/high_street/hs_deposit_box.gd
 msgid "Cash, junk or a bell"
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
 msgid "Cash, junk, a dye pack or a bell"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "CashOfficer"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Cashier"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -2071,6 +2085,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "CheckpointGuard"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Chef"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -2250,6 +2268,7 @@ msgid "Convict cap"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
+#: scripts/levels/high_street/hs_population.gd
 #: scripts/npc/npc_lines.gd
 msgid "Cook"
 msgstr ""
@@ -2402,23 +2421,56 @@ msgid "Curator"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer1"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer10"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer11"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer12"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer2"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer3"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer4"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer5"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer6"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer7"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer8"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer9"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -2514,6 +2566,10 @@ msgstr ""
 
 #: scripts/ui/character_screen.gd
 msgid "Denim"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Deposit clerk"
 msgstr ""
 
 #: scripts/levels/high_street/hs_rooms.gd
@@ -3004,6 +3060,10 @@ msgstr ""
 
 #: scripts/gameplay/manual_watch.gd
 msgid "Every guard is on their toes"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Every note counted twice. Then once more, because I lost count."
 msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
@@ -4396,6 +4456,10 @@ msgid "I just clean here."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
+msgid "I just count it. I'm not allowed to like it."
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
 msgid "I just drive it. I don't ask what's in it."
 msgstr ""
 
@@ -4972,6 +5036,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "Kitchen loading door"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Kitchen's staff only. The cellar too. Especially the cellar."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -5744,6 +5812,10 @@ msgstr ""
 msgid "Next, please!"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Next, please! Unless you're here for the vault. Then definitely not next."
+msgstr ""
+
 #: scripts/ui/route_line.gd
 #, c-format
 msgid "Next: %s"
@@ -6174,6 +6246,10 @@ msgstr ""
 msgid "One… two… you'll never get away with this."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Only I can walk you down to the vault. And I won't."
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Only the teller can open that vault."
 msgstr ""
@@ -6315,6 +6391,10 @@ msgstr ""
 
 #: scripts/gameplay/achievements.gd
 msgid "Overachiever"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Override codes? Never heard of them. Please stop looking at my desk."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
@@ -6667,6 +6747,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Please don't— I mean, yes! Hands! Up!"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Please sign here. And here. And there."
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -8390,6 +8474,10 @@ msgstr ""
 msgid "Teller aisle"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "Teller2"
+msgstr ""
+
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Tellers' line"
 msgstr ""
@@ -8854,6 +8942,10 @@ msgstr ""
 msgid "The cash hoist, from the bullion passage up to the armoured-car bay: the gold rides, you walk it to the van."
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "The cash office is staff only. Even the cash isn't allowed out."
+msgstr ""
+
 #: scripts/levels/high_street/hs_vault_routes.gd
 msgid "The cash office, ground floor, behind the staff corridor: the safe book's back page has the time lock's override."
 msgstr ""
@@ -9132,6 +9224,10 @@ msgstr ""
 
 #: scripts/levels/mansion_level.gd
 msgid "The head of security's lanyard"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "The head teller has the gate key. I have a pen on a chain."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
@@ -9695,6 +9791,10 @@ msgstr ""
 msgid "The time lock's override: it wants a code"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "The time lock? Very modern. I don't understand it either."
+msgstr ""
+
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "The time-lock tape"
 msgstr ""
@@ -10073,6 +10173,10 @@ msgstr ""
 #: scripts/talk/talk_input.gd
 #, c-format
 msgid "To the %s:"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Today's special is whatever the bank staff didn't finish."
 msgstr ""
 
 #: scripts/talk/talk_input.gd
@@ -10510,6 +10614,10 @@ msgstr ""
 msgid "Vice-presidents' offices"
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Viewings by appointment only. You look like you have an appointment."
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Voice"
 msgstr ""
@@ -10696,6 +10804,10 @@ msgstr ""
 
 #: scripts/ui/main_menu.gd
 msgid "Welcome to Heist Roulette"
+msgstr ""
+
+#: scripts/npc/npc_lines.gd
+msgid "Welcome to High Street! Our vault has never been robbed. Recently."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -11039,6 +11151,10 @@ msgstr ""
 msgid "You: \"%s\""
 msgstr ""
 
+#: scripts/npc/npc_lines.gd
+msgid "Your box is downstairs, past the checkpoint. I'll have to walk you."
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Your buddy said different. Mind if I check your bag?"
 msgstr ""
@@ -11267,6 +11383,7 @@ msgid "archivist"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "barista"
 msgstr ""
 
@@ -11292,6 +11409,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
 #: scripts/levels/high_street/hs_layers.gd
+#: scripts/npc/npc_lines.gd
 msgid "branch manager"
 msgstr ""
 
@@ -11301,6 +11419,15 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "cage"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+#: scripts/npc/npc_lines.gd
+msgid "cash officer"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "cashier"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -11317,6 +11444,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/arm_locker.gd
 msgid "checking a noise"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "chef"
 msgstr ""
 
 #: scripts/gameplay/civilian.gd
@@ -11356,6 +11487,7 @@ msgid "curator's office"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "customer"
 msgstr ""
 
@@ -11369,6 +11501,11 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "default"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+#: scripts/npc/npc_lines.gd
+msgid "deposit clerk"
 msgstr ""
 
 #: scripts/levels/bank_level.gd

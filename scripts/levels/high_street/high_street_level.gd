@@ -274,3 +274,7 @@ func role_spot(code: String) -> Vector3:
 	var c := HSRoomRoles.centre(code)
 	return c if c == Vector3.INF else _m(c)
 
+
+## Is anyone watching the cameras? (The operator in the security room: HSPopulation, #616.)
+func cameras_watched() -> bool:
+	return population == null or population.cameras_watched()
