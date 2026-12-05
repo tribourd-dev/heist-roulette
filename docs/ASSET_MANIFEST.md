@@ -764,3 +764,16 @@ Built in Blender (the owner's rule for this map, #586), not generated.
 | The fire alarm's call point | `hs_fire_alarm.gd` (a red box with a glass pane) | A red "break glass" call point (made-up wording, no real standard's marks) |
 | The news van | `hs_news_van.gd` (a 5 x 2.6 x 2.2 m white box, seen only while parked) | A TV-news van with a made-up station logo and a roof dish; its side door open with a camera operator |
 | The news van's engine and doors | none (`news_van_arrived` is silent) | A short pull-up and door-slide sound |
+
+## High Street 5.2: the hall (#618; built in Blender, 2026-12-05)
+
+Built headless in Blender 5.3 from `tools/blender/build_high_street_hall.py` (bpy.data only; `blender -b --python … -- --preview=PNG` renders a check still); the source is `art/high_street/hs_hall.blend`. The Branch Office's green marble and brass, flat PBR colours (no textures, no UVs needed). Placed by `HSHall` (`scripts/levels/high_street/hs_hall.gd`), which keeps the greybox (the ramp's steel, the door's box) if a file is missing; every pane is its own `Glass…` node, kept out of the shadow pass.
+
+| Asset | Tris | Origin | Where | Still wanted |
+|---|---|---|---|---|
+| `models/high_street/hs_atrium_lantern.glb` | 1,038 | the atrium's hole centre, roof level | the glass lantern over the atrium (22 × 10 m, 3 m rise), curb, iron rafters and purlins, brass cresting and finials | glazing bars with a texture; a little dirt on the glass |
+| `models/high_street/hs_grand_stair.glb` | 4,620 | the flight's low end, on the floor, runs along -Z | 22 marble treads, a green runner with brass rods, marble stringers, cast-iron balusters, brass handrails, newel lamps | turned balusters with more sides once the budget allows; a carpet texture |
+| `models/high_street/hs_tellers_counter.glb` | 470 | its back on the wall, on the floor; the hall at +Z | ten 2 m teller windows: marble counter with brass panels, mahogany top, glass screen, speaking grille, deal tray, brass grille band, number plate | numbers on the plates; a teller's lamp in each booth |
+| `models/high_street/hs_tellers_pier.glb` | 60 | as the counter (1 m wide, scaled in x) | marble piers at the runs' ends and either side of the staff gate | |
+| `models/high_street/hs_glass_door.glb` | 180 | the door box's centre | the antechamber's two glass leaves in brass with push bars (the door's swinging mesh) | |
+| `models/high_street/hs_glass_door_surround.glb` | 314 | the gap's centre, on the floor | marble pilasters, the brass transom bar, the sunburst fanlight, the head on both faces | a "VAULT" plaque over the door (WorldSign, #620) |

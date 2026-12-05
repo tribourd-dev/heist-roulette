@@ -87,6 +87,7 @@ func build_target() -> void:
 	HSOutdoors.build(self)  # 1.4 (#597): the neighbours' walls, the yard's fence and gate, the alley
 	HSLayers.build(self)  # 2.1-2.4 (#600-#603): the vault's four layers
 	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
+	HSHall.build(self)  # 5.2 (#618): the atrium's lantern, the grand stair, the tellers' counter, the glass door
 	# Tonight's bank night (#623: a delivery, a power cut, a party), before the navmesh bakes.
 	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
 	if nights != null:
@@ -160,6 +161,8 @@ func _build_floors() -> void:
 		var y := Storey.y(k)
 		var color: Color = FLOOR_COLOR.get(r.access, C_FLOOR)
 		var holes: Array[Rect2] = HSLinks.holes_on(k)
+		if k == HSRooms.HIGHEST:
+			holes.append_array(HSHall.roof_holes())  # the atrium's lantern (#618) stands in it
 		var cut: Array[AABB] = []
 		for h in holes:
 			cut.append(AABB(Vector3(h.position.x, y, h.position.y), Vector3(h.size.x, 0.0, h.size.y)))

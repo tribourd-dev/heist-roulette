@@ -80,7 +80,7 @@ const GUARDS := [
 		Vector3(13, B2, -33)]},
 	{"name": "GuardYard", "crew": 3, "route": [Vector3(27, 0, -30), Vector3(26, 0, -36), Vector3(27, 0, -30), Vector3(27, 0, -17), Vector3(25, 0, -5), Vector3(27, 0, -17)]},
 	{"name": "GuardRoof", "crew": 4, "route": [Vector3(-15, ROOF, -28), Vector3(5, ROOF, -28), Vector3(18, ROOF, -22), Vector3(19, ROOF, -30), Vector3(18, ROOF, -22),
-		Vector3(10, ROOF, -6), Vector3(-15, ROOF, -6)]},
+		Vector3(10, ROOF, -2), Vector3(-15, ROOF, -2)]},  # south of the atrium's lantern (#618)
 	{"name": "GuardHall2", "hard": true, "route": [Vector3(7, 0, -15), Vector3(-2, 0, -5), Vector3(-18, 0, -3), Vector3(9, 0, -3)]},
 ]
 
@@ -96,7 +96,7 @@ const CUSTOMERS := [
 	{"name": "Customer1", "at": Vector3(-12, 0, -4), "wander": [Vector3(-4, 0, -8)]},
 	{"name": "Customer2", "at": Vector3(0, 0, -6), "wander": [Vector3(6, 0, -9)]},
 	{"name": "Customer3", "at": Vector3(-18, 0, -8), "wander": [Vector3(-13, 0, -7)]},
-	{"name": "Customer4", "at": Vector3(-8, 0, -11), "wander": [Vector3(-14, 0, -11)]},
+	{"name": "Customer4", "at": Vector3(-18.5, 0, -10.4), "wander": [Vector3(-21, 0, -10.4)]},  # at the tellers' counter, past the grand stair (#618)
 	{"name": "Customer5", "at": Vector3(-6, 0, -3), "wander": [Vector3(4, 0, -3)]},
 	{"name": "Customer6", "at": Vector3(16, 0, -14), "wander": [Vector3(14, 0, -8)]},
 	{"name": "Customer7", "at": Vector3(19, 0, -4), "wander": [Vector3(15, 0, -10)]},
