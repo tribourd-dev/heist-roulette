@@ -1,7 +1,7 @@
 class_name ManualNotes
 extends RefCounted
 ## The notes somebody scribbled in the margins of Heisting for Dummies (#571):
-## one tip per vault-route step (GBVaultRoutes ids), in the previous owner's
+## one tip per vault-route step (GBVaultRoutes and HSVaultRoutes ids), in the previous owner's
 ## handwriting, plus the reader's own marks on the current, done and skipped
 ## steps. ManualView writes them beside each step. A data table: extract.py
 ## collects every line for translation.
@@ -9,6 +9,38 @@ extends RefCounted
 ## Step id -> the margin note. Short: two lines of handwriting beside a polaroid.
 const NOTES := {
 	"van": "Engine running. Do NOT let Rook drive.",
+	# High Street (#609): HSVaultRoutes' steps.
+	"cu_front": "Queue like you mean it. Nobody suspects a queue.",
+	"cu_rota": "The fridge. Behind the takeaway menus.",
+	"cu_badge": "Locker number's on the ROTA. Not guessing again.",
+	"cu_teller": "Badge out, chin up. She waves colleagues through.",
+	"cu_viewing": "Book it as Mr. Smith. Everyone is Mr. Smith.",
+	"cu_code": "Back page of the safe book. Copy it neatly!",
+	"cu_console": "Security room, first floor. Type, don't mash.",
+	"cu_manager": "He thinks we're head office. KEEP it that way.",
+	"cu_cage": "Key by the counting machine. Don't count it.",
+	"cu_out": "Yard, dock, van. Wave at nobody.",
+	"ns_hatch": "Smells of coffee and coal. Mostly coal.",
+	"ns_tunnel": "Crouch. Crawl. Don't sneeze.",
+	"ns_breaker": "One minute of dark cameras. Not two. ONE.",
+	"ns_window": "Filed under T. For Time. Or Tuesday.",
+	"ns_slip": "Watch the clocks. Go when it opens. GO.",
+	"ns_digit_desk": "Sticky note. Of course it's a sticky note.",
+	"ns_digit_mtg": "Whiteboard, bottom corner, under 'synergy'.",
+	"ns_digit_lng": "Under the decanter. Don't drink the decanter.",
+	"ns_digit_cnt": "Birthday list. Happy birthday, Doreen!",
+	"ns_dial": "Records have the last digit. Dial ALL three.",
+	"ns_cutters_boi": "Pipe rack, boiler room. Warm handles.",
+	"ns_cutters_cst": "Behind the coal. Wash hands after.",
+	"ns_out": "Bags up the dumbwaiter, you up the lane.",
+	"fd_gate": "Stand BACK from the charge. Further. More.",
+	"fd_alarm": "Break the glass. Act surprised.",
+	"fd_jam": "Jammer on the panel. The gate sulks, then gives.",
+	"fd_timelock": "Loud. Very loud. Earplugs in the van.",
+	"fd_door": "Drill or charge. Not both. NOT both.",
+	"fd_cage": "Cutters through the cage. Bag the shiny stuff.",
+	"fd_news": "Smile for the news van. Then give them a bag.",
+	"fd_out": "Fire escape, alley, van. Don't stop for selfies.",
 	"st_front": "Smile. Customers smile. Probably.",
 	"st_rota": "Rota's on the fridge. Don't eat the yoghurt.",
 	"st_diary": "Diary's in the top drawer. Ignore the doodles.",

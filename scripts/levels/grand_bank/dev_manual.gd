@@ -33,8 +33,9 @@ func _frames(n: int) -> void:
 
 func _run() -> void:
 	await _frames(30)
-	if not _heist.level is GrandBankLevel:
-		print("[manual] not the Grand Bank: no manual (use --level=grand_bank)")
+	var lvl := _heist.level as Level
+	if lvl == null or lvl.vault_routes().is_empty() or lvl.get_node_or_null("RouteTracker") == null:
+		print("[manual] no vault routes here: no manual (use --level=grand_bank or high_street)")
 		return
 	_heist.restart_heist()
 	await _frames(10)
@@ -43,8 +44,8 @@ func _run() -> void:
 	board.lock(0)
 	_heist.start_heist()
 	await _frames(10)
-	var lvl := _heist.level as GrandBankLevel
-	var tracker := lvl.route_tracker
+	lvl = _heist.level as Level
+	var tracker: GBRouteTracker = lvl.get_node("RouteTracker")
 	tracker.check()
 	var n: int = tracker.route().steps.size() if not tracker.route().is_empty() else 0
 	for i in mini(_done, n):

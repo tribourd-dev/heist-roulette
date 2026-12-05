@@ -290,6 +290,12 @@ static func chapter_for(layer: int) -> String:
 	return ManualItem.CHAPTERS[clampi(layer, 0, 7) + 1]
 
 
+## A step's chapter: its own "chapter" if it has one (a level whose layers
+## aren't the Grand Bank's, #609), else its layer's. Pure.
+static func chapter_of(step: Dictionary) -> int:
+	return int(step.get("chapter", step.layer))
+
+
 ## The whole route as BBCode, one numbered line a step (dev_vault_route_run prints it). Pure.
 static func page_text(route: Dictionary, done: PackedInt32Array, skipped: PackedInt32Array, current: int) -> String:
 	var lines: Array[String] = ["[b]%s[/b]" % I18n.t(ManualItem.CHAPTERS[0])]
@@ -298,7 +304,7 @@ static func page_text(route: Dictionary, done: PackedInt32Array, skipped: Packed
 		return "\n".join(lines)
 	var steps: Array = route.steps
 	var at: int = clampi(current, 0, steps.size() - 1)
-	lines.append("[i]%s[/i] — %s" % [I18n.t(route.name), I18n.t(chapter_for(int(steps[at].layer)))])  # i18n-ignore (markup round translated parts)
+	lines.append("[i]%s[/i] — %s" % [I18n.t(route.name), I18n.t(chapter_for(chapter_of(steps[at])))])  # i18n-ignore (markup round translated parts)
 	lines.append("")
 	for i in steps.size():
 		var line := "%d. %s" % [i + 1, I18n.t(steps[i].long)]
@@ -491,7 +497,7 @@ func _steps_page(p: BookPage, idx: Array[int]) -> void:
 		var text_x := POLAROID.x + 14.0 if p.left else 0.0
 		var col_w := inner_w - POLAROID.x - 14.0
 		var box := _column(p, top, height - 8.0, text_x, col_w)
-		var chapter := I18n.t(chapter_for(int(s.layer))) if k == 0 or int(steps[i - 1].layer) != int(s.layer) else ""
+		var chapter := I18n.t(chapter_for(chapter_of(s))) if k == 0 or chapter_of(steps[i - 1]) != chapter_of(s) else ""
 		var long := I18n.t(s.long)
 		var note := I18n.t(ManualNotes.SKIPPED) if status == "skipped" else ManualNotes.note_for(String(s.id))
 		var px := fit_sizes(chapter, long, note, col_w, height - 8.0)
