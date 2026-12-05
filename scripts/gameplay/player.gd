@@ -78,6 +78,9 @@ var _hold_watch: HoldWatch
 var _guard_last := {}  # guard -> his position last frame (who's walking at us, #379)
 var _hold_target := ""
 var _pick := {}  # lockpicking state for SkillChecks.pick_step (#228); {} = fresh
+## Free to work a tool puzzle (#628): not grabbed, tied, cuffed, knocked or staggered.
+var puzzle_free := true
+var _puzzle_panel: PuzzlePanel
 var _knot_t := -1.0  # seconds of needle at a tie's knot (#279); < 0 = not at one
 var _knot_sent := false  # pressed at this knot already (waiting for the host)
 var _knot_carry := false  # pressed at the knot: the tie goes on without E held
@@ -260,7 +263,8 @@ func _add_profile_sync() -> void:
 func _publish_profile() -> void:
 	public_profile = {"rank": Profile.rank(), "mask": Profile.data.equipped.get("mask", "mask_plain"),
 		"outfit": Profile.data.equipped.get("outfit", "outfit_charcoal"),
-		"perk": Profile.data.equipped.get("perk", "")}  # gear perks (#231) are public
+		"perk": Profile.data.equipped.get("perk", ""),  # gear perks (#231) are public
+		"hold_instead": bool(Settings.get_value("puzzle_hold_instead"))}  # so the host times it (#628)
 	# The Character screen's look (#423), bounded on arrival. Nobody saved one yet:
 	# nothing is sent and the others see the character picked from our peer id.
 	if ToonKitSkin.enabled and Profile.data.get("toon_look") is Dictionary:
@@ -776,6 +780,8 @@ static func line_key_index(keycode: int) -> int:
 
 
 func _on_setting_changed(key: String) -> void:
+	if key == "puzzle_hold_instead" and is_multiplayer_authority():
+		_publish_profile()
 	if key == "fov":
 		_camera.fov = Settings.get_value("fov")
 
@@ -820,6 +826,7 @@ func _physics_process(delta: float) -> void:
 	var holding: bool = _heist != null and _heist.carried_item(id) != null
 	var mouse_captured := _mouse_captured()
 	var controls_active := mouse_captured and may_move and free
+	puzzle_free = may_move and free and not staggered  # an open tool puzzle closes otherwise (#628)
 	# Cuffed: a slow waddle, nothing else (guard-catch).
 	var waddle := mouse_captured and may_move and caught and not (held or tied or nabbed)
 
@@ -1118,6 +1125,14 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		_pick = {}
 		_unlatch("interact")
 		return
+	if ToolPuzzles.is_puzzle(info):
+		if Settings.get_value("puzzle_hold_instead"):
+			info = ToolPuzzles.as_hold(info)  # the plain hold, slower (#628)
+		else:
+			_hold = 0.0
+			_pick = {}
+			_puzzle_offer(provider, target, info)
+			return
 	# A press, not a hold, in toggle mode (#94) and for instant offers (the job board).
 	var press: bool = _toggle_mode() or float(info.get("time", 0.0)) <= 0.0
 	interact_prompt = Glyphs.fill((tr("Press {interact} — %s") if press else tr("Hold {interact} — %s")) % tr(info.prompt))
@@ -1190,6 +1205,25 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		_hold = 0.0
 		_need_release = true
 		_unlatch("interact")
+
+
+## A tool puzzle on offer (#628): a press opens its panel (PuzzlePanel).
+func _puzzle_offer(provider: Node, target: String, info: Dictionary) -> void:
+	interact_prompt = Glyphs.fill(tr("Press {interact} — %s") % tr(info.prompt))
+	if info.has("hint"):
+		interact_prompt += "\n" + tr(info.hint)
+	if _puzzle_panel == null:
+		_puzzle_panel = PuzzlePanel.new()
+		_puzzle_panel.name = "PuzzlePanel"
+		_puzzle_panel.player = self
+		add_child(_puzzle_panel)
+	if Input.is_action_just_pressed("interact") and not _puzzle_panel.just_closed():
+		_puzzle_panel.open(provider, target, info, _layout_seed())
+
+
+## The open tool puzzle's panel (#628), or null.
+func puzzle_panel() -> PuzzlePanel:
+	return _puzzle_panel
 
 
 ## The line under the prompt at a gauge stop (#228, #279): which stop, and to press in the gold.

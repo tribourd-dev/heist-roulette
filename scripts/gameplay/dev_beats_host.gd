@@ -4,7 +4,8 @@ extends Node
 ## the guards stand still and every free civilian is held by a stand-in crew
 ## member, so the client can reach the panel, the tapes and a hostage to tie
 ## without being caught, through the real network path (HoldGate, the knot's
-## RPC). Host only; prints "[dev-beats] ready" once set.
+## RPC). The pay phone's line is cut, for the client to splice through the
+## wires puzzle (#628). Host only; prints "[dev-beats] ready" once set.
 
 const STAND_IN := 4242  # a crew member who isn't there: "someone else holds them"
 
@@ -30,4 +31,8 @@ func _physics_process(_delta: float) -> void:
 			c.set_held(STAND_IN)
 	if not _ready_said:
 		_ready_said = true
+		var phone = _heist.get_pay_phone()
+		if phone != null:
+			phone.open = true  # cut (bolt cutters' job): the client splices it (#628)
+			phone.how = "cut"
 		print("[dev-beats] ready: guards still, civilians held")

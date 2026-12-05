@@ -196,6 +196,7 @@ var _slip_trip: SlipTrip  # slip and trip (#337)
 var _lemons: LemonTools  # a lemon tool each run (#336)
 var _shouts: ShoutNoise  # shouting draws guards (#340)
 var _slapstick: SlapstickSabotage  # the saboteur's slapstick tricks (#341)
+var _puzzles: PuzzleHost  # tool puzzles: opening, steps, mistakes (#628)
 var _bonk: Bonk  # thrown things hit people (#335)
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
@@ -820,6 +821,10 @@ func get_slip_trip() -> SlipTrip:
 	return _slip_trip
 
 
+func get_puzzles() -> PuzzleHost:
+	return _puzzles
+
+
 func get_lemons() -> LemonTools:
 	return _lemons
 
@@ -1255,6 +1260,27 @@ func _record_start(table: Dictionary, target: String) -> void:
 		_lemons.on_hold_start(sender, target)  # a lemon blue-screens or squeaks (#336)
 
 
+## Host: may `sender` have what `info` offers on `target` now? The hold's time
+## through HoldGate (hold_ok); a tool puzzle (#628) played as one needs its
+## minimum open there (PuzzleHost.solve_ok); "Hold instead" is the slower hold.
+func interact_ok(sender: int, target: String, info: Dictionary) -> bool:
+	if _puzzles == null or not ToolPuzzles.is_puzzle(info):
+		return hold_ok(sender, target, float(info.get("time", 0.0)))
+	if _puzzles.hold_instead(sender):
+		return hold_ok(sender, target, ToolPuzzles.hold_time(info, true))
+	if not move_ok(sender):
+		return false
+	if sender == multiplayer.get_unique_id() or Network.is_bot(sender):
+		_puzzles.forget(sender)  # the host's own panel, dev runs, bots: untimed, as holds are
+		return true
+	return _puzzles.solve_ok(sender, target)
+
+
+## Where an interaction target is (host), or null.
+func target_position(target: String):
+	return _target_position(target)
+
+
 ## Host: did `sender` really hold E (or T, `take`) on `target` for `time`
 ## seconds, recently, from about where they stand now? The host and tutorial
 ## bots act through the host and aren't timed (K15, HoldGate). A passing check
@@ -1271,6 +1297,8 @@ func hold_ok(sender: int, target: String, time: float, take := false) -> bool:
 
 func _forget_starts(peer: int) -> void:
 	_hold_starts.erase(peer)
+	if _puzzles:
+		_puzzles.forget(peer)
 	_take_starts.erase(peer)
 	_move_watch.forget(peer)
 
@@ -1324,8 +1352,8 @@ func request_interact(target: String) -> void:
 		return
 	if target.begins_with("player:") and not Storey.same(p.global_position, target_pos):
 		return  # a floor apart: no freeing anyone through it (the Grand Bank's Clink, #353)
-	if not hold_ok(sender, target, float(info.get("time", 0.0))):
-		return  # the hold wasn't really held (K15)
+	if not interact_ok(sender, target, info):
+		return  # the hold wasn't really held (K15), or the puzzle was too quick (#628)
 
 	if target == "job_board":
 		if sender == multiplayer.get_unique_id():
@@ -1738,6 +1766,8 @@ func reset_state() -> void:
 	time_left = police_time()
 	assault_left = 0.0
 	_hold_starts.clear()  # a hold from the last heist counts for nothing (K15)
+	if _puzzles:
+		_puzzles.reset()  # puzzle progress lasts until Play again (#628)
 	_take_starts.clear()
 	if _move_watch:
 		_move_watch.reset()
@@ -2458,6 +2488,10 @@ func _build_shared() -> void:
 	_slapstick.name = "SlapstickSabotage"
 	_slapstick.heist = self
 	add_child(_slapstick)
+	_puzzles = PuzzleHost.new()  # tool puzzles (#628)
+	_puzzles.name = "PuzzleHost"
+	_puzzles.heist = self
+	add_child(_puzzles)
 	_bonk = Bonk.new()  # bonk and tumble (#335)
 	_bonk.name = "Bonk"
 	_bonk.heist = self

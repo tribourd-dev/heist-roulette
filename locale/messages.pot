@@ -2793,6 +2793,10 @@ msgstr ""
 msgid "Drag a tied hostage out the front to buy time"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Drag each wire to its partner"
+msgstr ""
+
 #: scripts/gameplay/hostages.gd
 msgid "Drag them"
 msgstr ""
@@ -4263,6 +4267,10 @@ msgstr ""
 #: scripts/audio/barks.gd
 #: scripts/talk/talk_lines.gd
 msgid "Hm?"
+msgstr ""
+
+#: scripts/ui/settings_menu.gd
+msgid "Hold instead of tool puzzles (slower)"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -11058,6 +11066,10 @@ msgstr ""
 msgid "Work a bar out through the bars"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/puzzle_panel.gd
+msgid "Working…"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "World Tour"
 msgstr ""
@@ -12244,6 +12256,10 @@ msgstr ""
 
 #: scripts/ui/hud_declutter.gd
 msgid "{fire} punch"
+msgstr ""
+
+#: scripts/ui/tool_puzzles/puzzle_panel.gd
+msgid "{interact} or Esc: step away"
 msgstr ""
 
 #: scripts/ui/hud_declutter.gd

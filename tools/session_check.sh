@@ -11,7 +11,8 @@
 #      agree where each comes to rest (within 0.3 m).
 #   E. Skill beats by a client under 150 ms lag (#279): the `skill_beats`
 #      scenario played on a joined client (laptop handshakes, the tapes' eject,
-#      a knot pulled and a knot slipped) against a --dev-beats-host host. Also
+#      a knot pulled and a knot slipped, then the cut pay phone spliced through
+#      the wires puzzle, #628) against a --dev-beats-host host. Also
 #      guards the fix that let clients use scripted obstacles (the tapes) at all.
 #   F. Punching between players under 150 ms lag (#332): the host masks up and
 #      punches a client twice: the client staggers, is knocked out, gets up, and
@@ -191,11 +192,11 @@ sec_d3() {
 
 # --- E. Skill beats played by a client, under lag -----------------------------------------
 sec_e() {
-	run_with_timeout 120 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --host --dev-beats-host \
-		--start-heist-in=6 --seed=0 --saboteur=none --net-delay=150 --profile=session_beats_host --quit-after=75 > "$out/e_host.log" 2>&1 &
+	run_with_timeout 140 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --host --dev-beats-host \
+		--start-heist-in=6 --seed=0 --saboteur=none --net-delay=150 --profile=session_beats_host --quit-after=95 > "$out/e_host.log" 2>&1 &
 	host_pid=$!
 	sleep 1.5
-	run_with_timeout 110 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --join --scenario=skill_beats \
+	run_with_timeout 130 "$GODOT_BIN" --headless --path "$REPO_ROOT" -- --port="$port" --join --scenario=skill_beats \
 		--report="$out/e_client.json" --net-delay=150 --profile=session_beats_client > "$out/e_client.log" 2>&1
 	# Let the host quit by itself: in Git Bash killing the timeout wrapper leaves
 	# Godot running, holding the port for the next section.
@@ -206,6 +207,7 @@ sec_e() {
 		fail "E: the client's skill beats failed (see e_client.log)"
 	fi
 	grep -q "\[heist\] the knot slipped" "$out/e_host.log" && pass "E: the host owned the slipped knot (a yelp)" || fail "E: no slipped knot on the host"
+	grep -q "\[heist\] phone spliced" "$out/e_host.log" && pass "E: the client spliced the phone through the wires puzzle (the host accepted it)" || fail "E: no splice on the host"
 	no_errors "$out/e_host.log" "$out/e_client.log" && pass "E: no script errors" || fail "E: script errors"
 }
 

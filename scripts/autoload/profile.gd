@@ -99,6 +99,9 @@ static func migrate(d: Dictionary) -> Dictionary:
 		out.achievements = []
 	if typeof(out.get("achievement_progress", {})) != TYPE_DICTIONARY:
 		out.achievement_progress = {}
+	# Tool puzzles met (#628): their first-time help line shows once.
+	var seen = out.get("puzzles_seen", [])
+	out.puzzles_seen = seen.filter(func(x) -> bool: return x is String) if seen is Array else []
 	out.version = maxi(int(out.get("version", 0)), VERSION)
 	out.xp = int(out.xp)
 	out.cash = int(out.cash)

@@ -155,6 +155,7 @@ func _accessibility_tab() -> Control:
 	_check(g, "Colour-blind colours", "colorblind")
 	_check(g, "Press once instead of holding (E / T)", "hold_to_toggle")
 	_check(g, "Easier timing (lock pins, hacks, knots)", "easy_timing")
+	_check(g, "Hold instead of tool puzzles (slower)", "puzzle_hold_instead")
 	_check(g, "Sound captions", "captions")
 	return g
 

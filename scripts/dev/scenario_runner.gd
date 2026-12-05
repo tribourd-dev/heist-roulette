@@ -292,6 +292,63 @@ func click_at(at: Vector2, label: String) -> void:
 	await frames(2)
 
 
+## A left-button drag from `from` to `to` (canvas coordinates; real mouse
+## events, moved in steps), logged as `label` (the tool puzzles, #628).
+func drag(from: Vector2, to: Vector2, label: String) -> void:
+	var vp := get_tree().root
+	var move := InputEventMouseMotion.new()
+	move.position = from
+	move.global_position = from
+	vp.push_input(move, true)
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = from
+	down.global_position = from
+	vp.push_input(down, true)
+	await frames(1)
+	for i in 6:
+		var at := from.lerp(to, float(i + 1) / 6.0)
+		var m := InputEventMouseMotion.new()
+		m.position = at
+		m.global_position = at
+		m.relative = (to - from) / 6.0
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		vp.push_input(m, true)
+		await frames(1)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = to
+	up.global_position = to
+	vp.push_input(up, true)
+	inputs.append({"t": _now(), "drag": label})
+	await frames(2)
+
+
+## A gamepad: the left stick pushed one way and let go (`axis`, -1 or 1).
+func joy_flick(axis: JoyAxis, value: float) -> void:
+	for v in [value, 0.0]:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = axis
+		ev.axis_value = v
+		Input.parse_input_event(ev)
+		await frames(2)
+	inputs.append({"t": _now(), "joy_axis": axis, "value": value})
+
+
+## A gamepad button pressed and released.
+func joy_button(button: JoyButton) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		ev.pressure = 1.0 if pressed else 0.0
+		Input.parse_input_event(ev)
+		await frames(2)
+	inputs.append({"t": _now(), "joy_button": button})
+
+
 func _find_button(n: Node, text: String) -> Button:
 	if n is Button and n.is_visible_in_tree() and n.text == text:
 		return n
