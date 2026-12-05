@@ -71,8 +71,8 @@ func request_interact(target: String) -> void:
 		return
 	if not _in_range(p.global_position):
 		return
-	if not heist.hold_ok(sender, target, float(info.get("time", 0.0))):
-		return  # the hold wasn't really held (K15)
+	if not heist.interact_ok(sender, target, info):
+		return  # the hold wasn't really held (K15), or the puzzle was too quick (#628)
 	_use(sender)
 
 

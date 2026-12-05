@@ -2092,6 +2092,9 @@ msgstr ""
 msgid "Drag a tied hostage out the front to buy time"
 msgstr ""
 
+msgid "Drag each wire to its partner"
+msgstr ""
+
 msgid "Drag them"
 msgstr "Wegziehen"
 
@@ -3185,6 +3188,9 @@ msgstr ""
 
 msgid "Hm?"
 msgstr "Hm?"
+
+msgid "Hold instead of tool puzzles (slower)"
+msgstr ""
 
 msgid "Hold still! Where did I put the... I had cuffs this morning!"
 msgstr ""
@@ -8262,6 +8268,9 @@ msgstr ""
 msgid "Work a bar out through the bars"
 msgstr ""
 
+msgid "Working…"
+msgstr ""
+
 msgid "World Tour"
 msgstr "Weltreise"
 
@@ -9133,6 +9142,9 @@ msgid "{drop} drop"
 msgstr ""
 
 msgid "{fire} punch"
+msgstr ""
+
+msgid "{interact} or Esc: step away"
 msgstr ""
 
 msgid "{interact} use"

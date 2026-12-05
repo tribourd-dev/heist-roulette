@@ -131,6 +131,7 @@ const EVENTS := {
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	# A repaired line (#512): a splice twist / a rewire clunk to come (ASSET_MANIFEST); silent until then.
 	"phone_repaired": {"sound": "", "at": ""},
+	"wire_spark": {"sound": "camera_zap", "at": "by"},  # a wrong wire while splicing (#628); its own zap to come (ASSET_MANIFEST)
 	"phone_call": {"sound": "phone_dial", "at": "by"},  # a call home (#513) or the informant's (#515): coin and dial, quiet (6 m), never a name
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
 	"safe_drilled": {"sound": "drill_done", "at": "by"},

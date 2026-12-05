@@ -1,0 +1,83 @@
+class_name ToolPuzzles
+extends RefCounted
+## Tool puzzles (#627 spec, #628): what every puzzle shares, as pure functions.
+## An interaction offer with a `"puzzle"` key ("wires", ...) opens the puzzle
+## panel (PuzzlePanel) on a press instead of a hold. The player's machine plays
+## it; the host only enforces time and place (HoldGate) and owns every cost.
+##
+## - MIN: the least time (s) the host accepts for the whole puzzle, counted
+##   as the time the player has had it open at that target, over every
+##   opening (reopening never resets it, nor gives the slack again; a solve
+##   clears it). A player who stopped with 3 of 4 wires in has most of it
+##   behind them already.
+## - CONTINUOUS: puzzles whose progress is a gesture: kept KEEP_CONTINUOUS s
+##   after closing, then reset (later tasks).
+## - "Hold instead" (a Settings key, public in the player's profile): the puzzle
+##   is the plain hold it replaced, HOLD_INSTEAD times as long.
+## Layouts are seeded by (puzzle, target, layout seed): the same on every peer.
+
+const MIN := {"wires": 2.5}
+const CONTINUOUS: Array[String] = []
+const KEEP_CONTINUOUS := 10.0
+const HOLD_INSTEAD := 1.5
+## The host accepts at most this many mistake reports a second from one player.
+const MISTAKES_PER_SECOND := 2
+## The first time a player meets each puzzle, one line of help under the title.
+const WIRES_HELP_TEXT := "Drag each wire to its partner"
+const HELP := {"wires": WIRES_HELP_TEXT}
+
+
+## Does this offer open a puzzle?
+static func is_puzzle(info: Dictionary) -> bool:
+	return MIN.has(str(info.get("puzzle", "")))
+
+
+## The offer as the plain hold it replaced, HOLD_INSTEAD times as long. Pure.
+static func as_hold(info: Dictionary) -> Dictionary:
+	var out := info.duplicate()
+	out.erase("puzzle")
+	out.time = float(info.get("time", 0.0)) * HOLD_INSTEAD
+	return out
+
+
+## What the host passes to HoldGate for a plain offer (its hold time) or a
+## "Hold instead" player's (HOLD_INSTEAD times it). Puzzles played as puzzles
+## are checked by solve_ok instead.
+static func hold_time(info: Dictionary, hold_instead: bool) -> float:
+	var time := float(info.get("time", 0.0))
+	return time * HOLD_INSTEAD if hold_instead and is_puzzle(info) else time
+
+
+## How much longer a puzzle must stay open after `spent` s already.
+static func need(puzzle: String, spent: float) -> float:
+	return maxf(0.0, float(MIN.get(puzzle, 0.0)) - spent)
+
+
+## Host: has a puzzle been open long enough, `spent` s over every opening
+## (HoldGate's slack for jitter, once)? Pure.
+static func solve_ok(puzzle: String, spent: float) -> bool:
+	return spent >= HoldGate.required(float(MIN.get(puzzle, 0.0)))
+
+
+## Rate limit (host): `times` are the accepted reports' times; true (and
+## `now` recorded) if one more is allowed in the last second.
+static func mistake_ok(times: Array, now: float) -> bool:
+	while not times.is_empty() and now - float(times[0]) >= 1.0:
+		times.pop_front()
+	if times.size() >= MISTAKES_PER_SECOND:
+		return false
+	times.append(now)
+	return true
+
+
+## A generator for one puzzle at one target on one night: the same everywhere.
+static func rng(puzzle: String, target: String, layout_seed: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("%s|%s|%d" % [puzzle, target, layout_seed])
+	return r
+
+
+## Has the player met this puzzle before (Profile "puzzles_seen")? Pure.
+static func seen(profile: Dictionary, puzzle: String) -> bool:
+	var s = profile.get("puzzles_seen", [])
+	return s is Array and puzzle in s

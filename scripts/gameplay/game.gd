@@ -117,6 +117,7 @@ func _apply_mouse() -> void:
 func _set_paused(paused: bool) -> void:
 	if paused:
 		_picker.close()  # alt-tab: one menu at a time
+		get_tree().call_group("puzzle_panels", "close", "paused")  # a tool puzzle steps away (#628)
 	_pause.visible = paused
 	_apply_mouse()
 

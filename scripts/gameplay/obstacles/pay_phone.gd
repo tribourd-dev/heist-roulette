@@ -127,7 +127,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 static func repair_offer(dead_how: String) -> Dictionary:
 	if dead_how == "ripped":
 		return {"prompt": "Rewire the phone", "time": REWIRE_TIME}
-	return {"prompt": "Splice the line", "time": SPLICE_TIME}
+	return {"prompt": "Splice the line", "time": SPLICE_TIME, "puzzle": "wires"}  # wire matching (#628)
 
 
 func _offer(peer: int) -> Dictionary:
@@ -196,6 +196,14 @@ func _repair(peer: int) -> void:
 	how = ""
 	print("[heist] phone %s" % ("rewired" if rewired else "spliced"))
 	heist.heist_event.emit("phone_repaired", {"by": peer, "how": repaired})
+
+
+## Host: a fumble in a repair's puzzle (#628, PuzzleHost checked it): a wrong
+## wire sparks, a small noise at the phone. Never the alarm.
+func puzzle_mistake(peer: int, puzzle: String, kind: String) -> void:
+	if puzzle == "wires" and kind == "spark":
+		heist.make_noise(global_position, PuzzleWires.SPARK_NOISE)
+		heist.heist_event.emit("wire_spark", {"by": peer})
 
 
 ## Host: `civ` finished a call.

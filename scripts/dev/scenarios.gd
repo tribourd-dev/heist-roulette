@@ -28,7 +28,8 @@ const DEFS := {
 	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
 	"talk_text": {"timeout": 60.0, "about": "Bank (#383): face the Teller, tap the talk key (Y): a text box; W does not walk while typing; Enter sends to the Teller (direct); Esc cancels; Shift+Y sends to everyone nearby (group)"},  # i18n-ignore
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
-	"skill_beats": {"timeout": 120.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes)"},  # i18n-ignore
+	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
+	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and slip (a ragdoll for 1.5 s, the lockpicks drop close by, up where you land); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
 	"lemon_tools": {"timeout": 130.0, "about": "Bank, guards on hold (a lemon tool each run): the lemon laptop has its sticker, blue-screens at the panel, LMB smacks it back and the hack finishes; then the lemon lockpicks snap on the third missed pin at the office door and a spare set is back on the van rack 30 s later"},  # i18n-ignore
@@ -186,6 +187,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _holdup_lines(r)
 		"skill_beats":
 			await _skill_beats(r)
+		"puzzle_wires":
+			await _puzzle_wires(r)
 		"punch":
 			await _punch(r)
 		"body_motion":
@@ -2093,10 +2096,182 @@ static func _skill_beats(r: ScenarioRunner) -> void:
 		var hit := i == 0
 		var tied := await tie_with_knot(r, civ, hit, "beat_knot" if hit else "")
 		r.check("customer tied through the knot (%s)" % ("pulled in the gold" if hit else "missed: it slipped"), true, tied)
+	await _splice_phone(r, true)  # the wires puzzle (#628), a spark first
 	if client:
 		return  # heist events fire on the host: its log shows the yelp ("[heist] the knot slipped")
 	r.check("the slipped knot made the hostage yelp", true, "hostage_yelped" in events)
 	r.check("no yelp from the knot pulled in the gold", 1, events.count("hostage_yelped"))
+
+
+## Where to stand to work the pay phone: a step out from its wall (its sign faces out).
+static func phone_front(phone: PayPhone) -> Vector3:
+	var lp := phone.label().position
+	var out := phone.global_basis * Vector3(lp.x, 0, lp.z)
+	out = out.normalized() if out.length() > 0.01 else Vector3(-signf(phone.global_position.x), 0, 0)
+	return Vector3(phone.global_position.x, phone.global_position.y - 1.2, phone.global_position.z) + out * 1.05
+
+
+## The wires view's ends in canvas coordinates.
+static func _stub_at(v: WiresView, i: int) -> Vector2:
+	return v.get_global_rect().position + v.stub_pos(i)
+
+
+static func _slot_at(v: WiresView, j: int) -> Vector2:
+	return v.get_global_rect().position + v.slot_pos(j)
+
+
+## The cut pay phone spliced through the wires puzzle (#628) with mouse drags;
+## a client waits for the host (--dev-beats-host) to cut it. With `fumble`, the
+## first drag is a wrong wire. True once the line works again.
+static func _splice_phone(r: ScenarioRunner, fumble: bool) -> bool:
+	var client := not r.multiplayer.is_server()
+	var h := r.heist()
+	var phone: PayPhone = h.get_pay_phone()
+	if not r.check("the bank has a pay phone", true, phone != null):
+		return false
+	if client:
+		if not r.check("the host cut the line", true, await r.wait_for(func() -> bool: return not phone.works(), 10.0)):
+			return false
+	else:
+		phone.open = true  # set-up: the line is cut (bolt cutters' job)
+		phone.how = "cut"
+	await place(r, phone_front(phone), client)
+	await r.aim_at(phone.global_position)
+	await r.frames(3)
+	var me := r.player()
+	r.check("the prompt offers the splice as a press", true, "Splice the line" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the wires puzzle", true, panel != null and panel.is_open()):
+		return false
+	await r.frames(3)
+	var v: WiresView = panel.view()
+	r.shot("puzzle_wires_open")
+	if fumble:
+		var wrong := (PuzzleWires.partner_slot(v.state, 0) + 1) % PuzzleWires.PAIRS
+		await r.drag(_stub_at(v, 0), _slot_at(v, wrong), "wire 0 -> wrong")
+		r.check("a wrong wire sparked and sprang back", [1, 0], [int(v.state.mistakes), PuzzleWires.steps(v.state)])
+		await r.wait(PuzzleWires.SPARK_LOCK + 0.15)
+	for i in PuzzleWires.PAIRS:
+		await r.drag(_stub_at(v, i), _slot_at(v, PuzzleWires.partner_slot(v.state, i)), "wire %d" % i)
+	r.check("every wire in", PuzzleWires.PAIRS, PuzzleWires.steps(v.state))
+	var fixed := await r.wait_for(func() -> bool: return phone.works() and not panel.is_open(), 6.0)
+	r.check("the line is spliced (the host accepted the solve)", true, fixed and phone.repaired == "spliced")
+	r.check("the panel closed itself, the mouse back in the game", [false, "solved"], [panel.is_open(), panel.last_close])
+	return fixed
+
+
+## The average process time a frame (ms) over `seconds`.
+static func _process_ms(r: ScenarioRunner, seconds: float) -> float:
+	var total := 0.0
+	var n := 0
+	var t := 0.0
+	while t < seconds:
+		await r.get_tree().process_frame
+		t += r.get_process_delta_time()
+		total += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		n += 1
+	return total / maxf(1.0, n)
+
+
+## The wires puzzle on the bank's pay phone (#628), solo: mouse, a spark, Esc
+## and reopening, the pad, and a movement key closing it.
+static func _puzzle_wires(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	var phone: PayPhone = h.get_pay_phone()
+	phone.open = true  # set-up: the line is cut
+	phone.how = "cut"
+	var sparks := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "wire_spark":
+			sparks[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	await place(r, phone_front(phone), false)
+	await r.aim_at(phone.global_position)
+	await r.frames(3)
+	r.note("aiming at %s: %s" % [me.aim_target, str(me.interact_prompt).replace("\n", " / ")])
+	# Open: on the frame after the press.
+	r.press("interact")
+	var frames := 0
+	while frames < 10 and (me.puzzle_panel() == null or not me.puzzle_panel().is_open()):
+		await r.get_tree().physics_frame
+		frames += 1
+	r.release("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the wires puzzle", true, panel != null and panel.is_open()):
+		return
+	r.check("within two physics steps of the press (%d)" % frames, true, frames <= 2)
+	await r.frames(3)
+	r.check("the mouse is freed while it's open", false, me._mouse_captured())
+	r.shot("puzzle_wires_open")
+	var vp := r.get_viewport().get_visible_rect().size
+	var box := panel._box.get_global_rect()
+	r.check("the panel leaves the world showing either side (at most 45 % wide)", true, box.size.x <= vp.x * 0.45 and box.position.x > 0)
+	var v: WiresView = panel.view()
+	var wrong := (PuzzleWires.partner_slot(v.state, 0) + 1) % PuzzleWires.PAIRS
+	await r.drag(_stub_at(v, 0), _slot_at(v, wrong), "wire 0 -> wrong")
+	r.check("a wrong wire sparks and springs back", [1, 0], [int(v.state.mistakes), PuzzleWires.steps(v.state)])
+	await r.wait(0.2)
+	r.check("the host made the spark's small noise (no alarm)", [1, true, false], [sparks[0], PuzzleWires.SPARK_NOISE in noises, h.is_alarm()])
+	await r.wait(PuzzleWires.SPARK_LOCK)
+	await r.drag(_stub_at(v, 0), _slot_at(v, PuzzleWires.partner_slot(v.state, 0)), "wire 0")
+	r.check("the right wire clicks in", 1, PuzzleWires.steps(v.state))
+	await r.key(KEY_ESCAPE)
+	r.check("Esc closed it (not the pause menu), the mouse back", [false, "esc", true],
+		[panel.is_open(), panel.last_close, me._mouse_captured()])
+	await r.wait(0.4)
+	await r.tap("interact")
+	v = panel.view()
+	if not r.check("E reopened it with the wire still in", [true, 1], [panel.is_open(), PuzzleWires.steps(v.state) if v != null else -1]):
+		return
+	for i in range(1, PuzzleWires.PAIRS):
+		await r.drag(_stub_at(v, i), _slot_at(v, PuzzleWires.partner_slot(v.state, i)), "wire %d" % i)
+	var fixed := await r.wait_for(func() -> bool: return phone.works() and not panel.is_open(), 6.0)
+	r.check("spliced", [true, "spliced", "solved"], [fixed, phone.repaired, panel.last_close])
+	# The pad: cut again, the stick snaps between ends, A picks.
+	phone.open = true
+	phone.how = "cut"
+	await r.wait(0.5)
+	await r.aim_at(phone.global_position)
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)  # interact
+	v = panel.view()
+	if not r.check("the pad's X opened it", true, panel.is_open() and v != null):
+		return
+	for i in PuzzleWires.PAIRS:
+		while v._pad_row != i:
+			await r.joy_flick(JOY_AXIS_LEFT_Y, 1.0)
+		await r.joy_button(JOY_BUTTON_A)
+		var slot := PuzzleWires.partner_slot(v.state, i)
+		while v._pad_row != slot:
+			await r.joy_flick(JOY_AXIS_LEFT_Y, 1.0)
+		await r.joy_button(JOY_BUTTON_A)
+	fixed = await r.wait_for(func() -> bool: return phone.works() and not panel.is_open(), 6.0)
+	r.check("spliced with the pad (stick and A), no sparks", [true, 1], [fixed, sparks[0]])
+	# A movement key closes it. First what an open panel costs a frame (process
+	# time, the same spot closed and open; windowed runs only mean much).
+	phone.open = true
+	phone.how = "cut"
+	await r.wait(0.5)
+	await r.aim_at(phone.global_position)
+	var closed_ms := await _process_ms(r, 2.0)
+	await r.tap("interact")
+	r.check("open again", true, panel.is_open())
+	var open_ms := await _process_ms(r, 2.0)
+	r.note("process time a frame: %.3f ms closed, %.3f ms with the panel open" % [closed_ms, open_ms])
+	if DisplayServer.get_name() != "headless":
+		r.check("an open panel costs under 0.5 ms a frame", true, open_ms - closed_ms < 0.5)
+	await r.key(KEY_W)
+	r.check("a movement key closed it", [false, "move"], [panel.is_open(), panel.last_close])
 
 
 ## Talk to anyone (#383), the client's half (the host runs --dev-talk-host).

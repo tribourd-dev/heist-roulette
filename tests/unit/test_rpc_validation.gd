@@ -52,7 +52,7 @@ func test_every_client_timed_provider_checks_the_hold() -> void:
 		var at := src.find("func request_interact(")
 		assert_gt(at, -1, path)
 		var body := src.substr(at, 1600)
-		assert_string_contains(body, "hold_ok(", "%s request_interact checks the host-timed hold" % path)
+		assert_true(body.contains("hold_ok(") or body.contains("interact_ok("), "%s request_interact checks the host-timed hold" % path)
 
 
 func test_struggle_taps_are_capped() -> void:
