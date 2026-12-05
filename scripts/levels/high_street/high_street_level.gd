@@ -8,7 +8,7 @@ extends Level
 ##
 ## In construction (Levels.IN_CONSTRUCTION: only with --level=high_street).
 ## Stage 1.1 (#594): the room table (HSRooms) and a floor for every room on
-## every storey. Stage 1.2 (#595): the shell (HSShell). The shell's walls (#595), the stairs and links (#596), the ways
+## every storey. Stage 1.2 (#595): the shell (HSShell). Stage 1.3 (#596): the links (HSLinks). The shell's walls (#595), the stairs and links (#596), the ways
 ## in (#597) and the navmesh zones (#598) build on it.
 
 const BRIEF: Array[String] = [
@@ -41,6 +41,13 @@ func ground() -> AABB:
 func build_target() -> void:
 	_build_floors()
 	HSShell.build(self)  # 1.2 (#595): every wall, railing and parapet from the table
+	HSLinks.build(self)  # 1.3 (#596): the stairs, the hatch, the shafts, the fire escape
+
+
+## The flights down from the ground floor (the staff, vault, deposit and cellar
+## stairs) open the street's ground.
+func ground_holes() -> Array[Rect2]:
+	return HSLinks.holes_on(0)
 
 
 ## A floor for every room on every storey (the ground floor stands on the
@@ -53,13 +60,20 @@ func _build_floors() -> void:
 		var k := int(r.k)
 		var y := Storey.y(k)
 		var color: Color = FLOOR_COLOR.get(r.access, C_FLOOR)
+		var holes: Array[Rect2] = HSLinks.holes_on(k)
+		var cut: Array[AABB] = []
+		for h in holes:
+			cut.append(AABB(Vector3(h.position.x, y, h.position.y), Vector3(h.size.x, 0.0, h.size.y)))
 		var i := 0
 		for rect: Rect2 in r.rects:
-			var c := rect.get_center()
-			if k != 0 and kind != HSRooms.OUTDOOR:
-				_slab("%sFloor%d" % [r.code, i], AABB(Vector3(rect.position.x, y, rect.position.y), Vector3(rect.size.x, 0.0, rect.size.y)))
-			elif k == 2:
-				_slab("%sFloor%d" % [r.code, i], AABB(Vector3(rect.position.x, y, rect.position.y), Vector3(rect.size.x, 0.0, rect.size.y)))
+			if (k != 0 and kind != HSRooms.OUTDOOR) or k == 2:
+				var mine: Array[AABB] = []
+				for h in cut:
+					if rect.intersects(Rect2(h.position.x, h.position.z, h.size.x, h.size.z)):
+						mine.append(h)
+				_slab("%sFloor%d" % [r.code, i], AABB(Vector3(rect.position.x, y, rect.position.y), Vector3(rect.size.x, 0.0, rect.size.y)), mine)
 			if kind != HSRooms.OUTDOOR:
-				_floor(Vector3(c.x, y + 0.01, c.y), Vector3(rect.size.x, 0.02, rect.size.y), color, "tile" if r.access == HSRooms.PUBLIC else "concrete")
+				for part in cut_rects(rect, holes):
+					var c := part.get_center()
+					_floor(Vector3(c.x, y + 0.01, c.y), Vector3(part.size.x, 0.02, part.size.y), color, "tile" if r.access == HSRooms.PUBLIC else "concrete")
 			i += 1
