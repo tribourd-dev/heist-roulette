@@ -273,6 +273,7 @@ const EVENTS := {
 	# Stage 6 (#356): the deposit appointment, the renovation's stud wall and the
 	# Head Office's nights. Placeholders from the existing set.
 	"grille_appointment": {"sound": "door_unlock", "at": "by"},
+	"deposit_viewing": {"sound": "door_unlock", "at": "by"},  # High Street: the clerk lets a booked viewing through the day gate (#601)
 	"counterweight_loaded": {"sound": "", "at": ""},  # the coin store (#503): clanks in ASSET_MANIFEST
 	"hoist_fast": {"sound": "", "at": ""},
 	"viewing_booked": {"sound": "", "at": ""},  # the SDR desk (#499): the gate opening is keyholder_opened

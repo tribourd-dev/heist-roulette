@@ -146,11 +146,11 @@ static func approaches() -> Array[Dictionary]:
 	roof.append_array(tail())
 
 	return [
-		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": ["teller_gate"], "path": front},
-		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": [], "path": deposit},
+		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": ["teller_gate", "day_gate"], "path": front},
+		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": ["day_gate"], "path": deposit},
 		{"id": "cafe", "name": "The café's cellar and the coal tunnel", "kind": "quiet", "gates": [], "path": cafe},
-		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": ["side_door"], "path": staff},
-		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": [], "path": roof},
-		{"id": "dock", "name": "Up the alley to the loading dock", "kind": "loud", "gates": [], "path": dock},
-		{"id": "yard_gate", "name": "The yard gate off the back lane", "kind": "loud", "gates": ["yard_gate"], "path": gate},
+		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": ["side_door", "day_gate"], "path": staff},
+		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": ["lobby_door"], "path": roof},
+		{"id": "dock", "name": "Up the alley to the loading dock", "kind": "loud", "gates": ["lobby_door"], "path": dock},
+		{"id": "yard_gate", "name": "The yard gate off the back lane", "kind": "loud", "gates": ["yard_gate", "lobby_door"], "path": gate},
 	]

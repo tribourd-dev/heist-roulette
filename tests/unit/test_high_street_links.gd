@@ -91,6 +91,12 @@ func test_links_walkable_both_layouts() -> void:
 	for seed in [0, 1]:
 		await _load(seed)
 		assert_eq(lvl.mirrored, seed == 1, "layout %d" % seed)
+		# The vault's gates open (this checks the links, not the layers: test_high_street_layers.gd).
+		var gates: Array = ["day_gate"]
+		for g: Array in HSLayers.DOOR_GATES:
+			gates.append(g[3])
+		ApproachCheck.open_gates(lvl, {"gates": gates})
+		await wait_physics_frames(2)
 		for name: String in PATHS:
 			var leg := ApproachCheck.blocked_leg(lvl, {"path": PATHS[name]})
 			assert_eq(leg, -1, "layout %d, %s: clear (blocked at leg %d)" % [seed, name, leg])

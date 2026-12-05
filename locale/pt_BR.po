@@ -1176,6 +1176,9 @@ msgstr ""
 msgid "Book a box viewing at the appointment desk"
 msgstr ""
 
+msgid "Book a deposit viewing (the clerk lets you through the checkpoint)"
+msgstr ""
+
 msgid "Book a deposit viewing downstairs"
 msgstr ""
 
@@ -3551,6 +3554,9 @@ msgid "Jam it with anything. A shoe works."
 msgstr ""
 
 msgid "Jam the checkpoint"
+msgstr ""
+
+msgid "Jam the gate's lock (loud)"
 msgstr ""
 
 msgid "Jam the man-trap's panel open"
