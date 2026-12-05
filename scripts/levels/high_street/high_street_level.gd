@@ -25,6 +25,8 @@ const FLOOR_COLOR := {
 var keyring: GBKeyring
 ## The bank-day clock (HSLayers, layer 3): the time lock's windows.
 var clock: BankClock
+## The dumbwaiter (HSLoot): bags from the vault up to the archive.
+var dumbwaiter: LootLift
 
 ## The navmesh's regions (HSNav.bake), one per zone with floor in it.
 var nav_regions: Array[NavigationRegion3D] = []
@@ -52,7 +54,8 @@ func build_target() -> void:
 	HSShell.build(self)  # 1.2 (#595): every wall, railing and parapet from the table
 	HSLinks.build(self)  # 1.3 (#596): the stairs, the hatch, the shafts, the fire escape
 	HSOutdoors.build(self)  # 1.4 (#597): the neighbours' walls, the yard's fence and gate, the alley
-	HSLayers.build(self)  # 2.x (#600-#603): the vault's layers (layer 1: the staff side)
+	HSLayers.build(self)  # 2.1-2.4 (#600-#603): the vault's four layers
+	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
 
 
 ## The navmesh per zone (#598): the storeys and the stairs, joined at doors and

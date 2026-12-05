@@ -1574,6 +1574,7 @@ msgid "Bought %s."
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
+#: scripts/levels/high_street/hs_deposit_box.gd
 #, c-format
 msgid "Box %d"
 msgstr ""
@@ -1935,6 +1936,10 @@ msgstr ""
 #: scripts/levels/grand_bank/gb_room_roles.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Cash office"
+msgstr ""
+
+#: scripts/levels/high_street/hs_deposit_box.gd
+msgid "Cash, junk or a bell"
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
@@ -2680,6 +2685,7 @@ msgid "Drag to turn"
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
+#: scripts/levels/high_street/hs_deposit_box.gd
 #, c-format
 msgid "Drill deposit box %d (loud)"
 msgstr ""
@@ -6369,6 +6375,7 @@ msgid "Photo Finish"
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
+#: scripts/levels/high_street/hs_deposit_box.gd
 #, c-format
 msgid "Pick deposit box %d"
 msgstr ""
@@ -10175,6 +10182,7 @@ msgstr ""
 msgid "Unlock it first"
 msgstr ""
 
+#: scripts/levels/grand_bank/bullion_cage.gd
 #: scripts/levels/grand_bank/gb_door.gd
 #, c-format
 msgid "Unlock it with %s"
@@ -11201,6 +11209,7 @@ msgid "driver"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
+#: scripts/levels/high_street/hs_loot.gd
 msgid "dumbwaiter"
 msgstr ""
 
@@ -11291,6 +11300,7 @@ msgid "loan officer"
 msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
+#: scripts/levels/high_street/hs_deposit_box.gd
 msgid "lockpicks or a drill"
 msgstr ""
 
@@ -11531,6 +11541,10 @@ msgstr ""
 msgid "the anthem"
 msgstr ""
 
+#: scripts/levels/high_street/hs_loot.gd
+msgid "the archive"
+msgstr ""
+
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "the archives"
 msgstr ""
@@ -11597,6 +11611,7 @@ msgstr ""
 msgid "the counting room"
 msgstr ""
 
+#: scripts/levels/grand_bank/gb_keyring.gd
 #: scripts/levels/high_street/hs_room_roles.gd
 msgid "the counting room's cage key"
 msgstr ""
@@ -11762,6 +11777,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/tube_network.gd
 msgid "the trading floor"
+msgstr ""
+
+#: scripts/levels/high_street/hs_loot.gd
+msgid "the vault"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd

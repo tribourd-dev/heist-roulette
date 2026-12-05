@@ -1470,6 +1470,9 @@ msgstr ""
 msgid "Cash office"
 msgstr ""
 
+msgid "Cash, junk or a bell"
+msgstr ""
+
 msgid "Cash, junk, a dye pack or a bell"
 msgstr ""
 
@@ -8633,6 +8636,9 @@ msgstr ""
 msgid "the anthem"
 msgstr ""
 
+msgid "the archive"
+msgstr ""
+
 msgid "the archives"
 msgstr ""
 
@@ -8803,6 +8809,9 @@ msgid "the time-lock override code"
 msgstr ""
 
 msgid "the trading floor"
+msgstr ""
+
+msgid "the vault"
 msgstr ""
 
 msgid "the vault clerk's cage key"
