@@ -120,3 +120,15 @@ Each was checked on GitHub for existence, licence and last activity. Installed m
 
 - A vendored addon or skill: delete its folder and revert its commit. Nothing outside the folder depends on the `.claude/` skills.
 - GodotSteam or Sentry: both are optional at runtime (`SteamService` and `Telemetry` degrade gracefully). Removal is covered by `test_steam_service.gd` and `test_telemetry.gd`.
+
+## Blender integration (2026-12-04, owner: every visual asset from Blender)
+
+| Dependency | Version | Licence | Install | Notes |
+|---|---|---|---|---|
+| Blender | 3.0+ (tested 5.3.0) | GPL-3.0 (the tool; our assets are ours) | blender.org, by hand | outside the repo |
+| uv | 0.13.13 | MIT / Apache-2.0 | `pip install --user uv==0.13.13` (setup script) | runs the MCP server via `uvx` |
+| blender-mcp (server) | 2.0.0 | MIT | `uvx blender-mcp==2.0.0`, registered at user scope | telemetry off (`DISABLE_TELEMETRY`) |
+| MCP for Blender add-on | commit 69efd711, SHA-256 pinned | MIT | `tools/setup_blender.sh` (hash-checked) | localhost only; runs Python sent by the agent; update check off; telemetry opt-in, off |
+| blender-skills | 1.3.0 (904f095) | MIT | copied into `.claude/skills/` | 94 Markdown skills; scanned 2026-12-04: no network, shell or override instructions |
+
+Reviewed: licences, pins, what each runs. No paid services: the add-on's optional third-party generators and asset sites stay off without the owner's approval. See `docs/BLENDER_SETUP.md`.
