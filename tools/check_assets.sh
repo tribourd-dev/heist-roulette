@@ -109,6 +109,12 @@ while IFS= read -r f; do
 	[[ -n "$f" ]] && fail "$f: committed without Git LFS (run 'git lfs install', then 'git rm --cached \"$f\" && git add \"$f\"')"
 done < "$tmp_miss"
 
+# The Godot AI editor add-on is a local developer tool (docs/GODOT_AI_SETUP.md). Enabling it in the
+# editor writes lines into project.godot that would break CI and everyone without the add-on.
+if grep -qE 'godot_ai|_mcp_game_helper' project.godot; then
+	fail "project.godot mentions godot_ai / _mcp_game_helper: the Godot AI plugin was enabled in the editor. Undo it before committing: git checkout project.godot (docs/GODOT_AI_SETUP.md)"
+fi
+
 if [[ $problems -gt 0 ]]; then
 	echo "ASSET CHECK FAILED: $problems problem(s) (conventions: docs/ROADMAP.md §4)"
 	exit 1

@@ -32,3 +32,6 @@ Thumbs.db
 
 # Toon character kit build output (rebuilt by tools/blender/run.sh)
 art/toon_kit/
+
+# Godot AI editor add-on (tools/setup_godot_ai.sh), a developer tool, never committed or shipped
+/addons/godot_ai/

@@ -132,3 +132,14 @@ Each was checked on GitHub for existence, licence and last activity. Installed m
 | blender-skills | 1.3.0 (904f095) | MIT | copied into `.claude/skills/` | 94 Markdown skills; scanned 2026-12-04: no network, shell or override instructions |
 
 Reviewed: licences, pins, what each runs. No paid services: the add-on's optional third-party generators and asset sites stay off without the owner's approval. See `docs/BLENDER_SETUP.md`.
+
+## Godot AI (2026-12-05, owner: "download godot-ai"; developer tool only)
+
+| Dependency | Version | Licence | Install | Notes |
+|---|---|---|---|---|
+| Godot AI editor add-on (`hi-godot/godot-ai`) | v4.5.0 (tag commit `9804f2fd`, released 2026-12-04), `godot-ai-v4-plugin.zip` SHA-256 `742ab937469db709c05637f64afdf2824b5c7e2eaccc7e09b1cc157ccb178a8e` | MIT | `tools/setup_godot_ai.sh` (hash-checked) into `addons/godot_ai/`, **git-ignored**, excluded from every export preset, `tools/check_pack.sh` fails if it is in a pack | Not enabled by the script. Needs Godot 4.7+ (we run 4.7.2: it loads clean). **It can run arbitrary editor operations**: create, edit and delete scenes, nodes, scripts and files, edit project settings and autoloads, compile and run GDScript in the editor and in the running game, press play, type input into the game. |
+| `godot-ai` server (PyPI) | 4.5.0, wheel SHA-256 `fb34e3288e50262c7f1eb0c404dce1c5a0463a2ab2a7a5b5f37d80571947f940` | MIT | `uvx` (uv 0.13.13, as for Blender) with `--isolated --no-build --exclude-newer 2026-11-29T00:00:00Z`; every transitive dependency is `==` pinned in its metadata | Runs on 127.0.0.1 (HTTP 8000, WebSocket 9500, token-authenticated), registered at user scope as `godot-ai` |
+
+Vetted 2026-12-05: active (pushed daily, ~3.9k stars, signed releases); the only outbound traffic is (a) anonymous telemetry to a Cloud Run endpoint, **off** here (`GODOT_AI_DISABLE_TELEMETRY=true` user variable, in the MCP `env`, and `--disable-telemetry`), (b) a read-only GitHub API call for the latest release on editor start, which cannot be switched off (it only shows an Update button in the dock: never press it, re-running the script restores the pin), (c) PyPI by uvx. It reads `netsh`/`lsof`/`ps` to find its own server's port and stops only exactly-identified processes of its own. No install scripts piped into a shell. See `docs/GODOT_AI_SETUP.md`.
+
+Removal: `tools/setup_godot_ai.sh --remove`, then `git checkout project.godot` if you had enabled the plugin.

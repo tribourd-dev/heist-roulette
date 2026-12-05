@@ -20,7 +20,7 @@ data = open(sys.argv[1], "rb").read()
 # File paths as stored in the pack directory.
 paths = set(m.decode("utf-8", "ignore").replace("res://", "") for m in
 	re.findall(rb"(?:res://)?(?:[\w.\-]+/)+[\w.\-]+\.(?:gdc|gd|tscn|scn|tres|res|import|po|png|ogg|wav|md|json|cfg|env|txt)", data))
-bad_dirs = ("tests/", "tools/", ".claude/", ".smoke/", "addons/gut/gut", "build/")
+bad_dirs = ("tests/", "tools/", ".claude/", ".smoke/", "addons/gut/gut", "addons/godot_ai", "build/")
 # Text inside shipped files that merely names a file (not a file in the pack):
 # best-tts's voice_levels.json says which of its own tests generated it.
 mentions = {"tests/test_calibrate_voices.gd"}
