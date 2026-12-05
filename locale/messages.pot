@@ -1374,6 +1374,10 @@ msgstr ""
 msgid "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Bags up the dumbwaiter, out by the back lane"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 #: scripts/levels/marina_level.gd
 msgid "Balcony"
@@ -1514,6 +1518,14 @@ msgstr ""
 msgid "Bolt cutters cut the line quietly"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Bolt cutters from the boiler room"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Bolt cutters from the coal store"
+msgstr ""
+
 #: scripts/gameplay/obstacles/chained_gate.gd
 #: scripts/gameplay/obstacles/hatch.gd
 #: scripts/levels/grand_bank/bullion_cage.gd
@@ -1530,6 +1542,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Book a box viewing at the appointment desk"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Book a deposit viewing downstairs"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/sdr_desk.gd
@@ -2204,7 +2220,12 @@ msgstr ""
 msgid "Copper Owl"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Copy the digit on the manager's desk"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
+#: scripts/levels/high_street/hs_vault_routes.gd
 msgid "Copy the override code in the cash office"
 msgstr ""
 
@@ -2282,6 +2303,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Crawl the cart hatch while the lasers are dark"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Crawl the old coal tunnel past the checkpoint"
 msgstr ""
 
 #: scripts/ui/manual_notes.gd
@@ -2469,6 +2494,10 @@ msgstr ""
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 #: scripts/levels/grand_bank/vault_dial.gd
 msgid "Dial in the combination"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Dial the vault with the records' last digit"
 msgstr ""
 
 #: scripts/ui/manual_notes.gd
@@ -2684,10 +2713,12 @@ msgid "Drill the thermal lock, quietly"
 msgstr ""
 
 #: scripts/levels/grand_bank/timelock_gate.gd
+#: scripts/levels/high_street/hs_vault_routes.gd
 msgid "Drill the time-lock gate"
 msgstr ""
 
 #: scripts/gameplay/drill_heat.gd
+#: scripts/levels/high_street/hs_vault_routes.gd
 msgid "Drill the vault door"
 msgstr ""
 
@@ -3065,6 +3096,22 @@ msgstr ""
 msgid "Find the phone on a hostage."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Find the second digit in the canteen"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Find the second digit in the lounge"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Find the second digit in the meeting room"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Find the time lock's window in the archive"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Find the vault maker's manual in the catalogue"
 msgstr ""
@@ -3387,6 +3434,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Give me a second..."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Give the news van out front a bag"
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -4463,6 +4514,10 @@ msgstr ""
 msgid "If you're selling something, I'm not buying."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "In by the café cellar's hatch"
+msgstr ""
+
 #: scripts/gameplay/achievements.gd
 msgid "Inside Job"
 msgstr ""
@@ -4473,6 +4528,10 @@ msgstr ""
 
 #: scripts/gameplay/planning.gd
 msgid "Inside man"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Inside the vault: bolt cutters through the bullion cage, and bag everything that isn't nailed down."
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -4670,6 +4729,10 @@ msgstr ""
 msgid "Jam it with anything. A shoe works."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Jam the checkpoint"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Jam the man-trap's panel open"
 msgstr ""
@@ -4746,6 +4809,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "Key the code into the time-lock controller"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Key the override in at the security console"
 msgstr ""
 
 #: scripts/ui/manual_notes.gd
@@ -5071,6 +5138,10 @@ msgstr ""
 #: scripts/gameplay/pings.gd
 #: scripts/levels/museum_level.gd
 msgid "Loot"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Loot through the cage"
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -6017,6 +6088,10 @@ msgstr ""
 msgid "Open the boardroom's box for the cabinet key"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Open the cage with the counting room's key"
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/brd_box.gd
 msgid "Open the ceremonial box"
 msgstr ""
@@ -6054,6 +6129,10 @@ msgstr ""
 msgid "Or hold both doors open from its panel"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Out by the alley to the van"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Out cold, one person can tie them. Miss the knot and they yelp."
 msgstr ""
@@ -6062,8 +6141,16 @@ msgstr ""
 msgid "Out cold. Someone on every job carries a phone and will call the police: frisk the mannequin (hold {takedown})."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Out front, the news van covers the fire drill. Hand the crew a bag: it drives off with it. Live television!"
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Out through the yard to the van"
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -6555,6 +6642,10 @@ msgstr ""
 msgid "Pull the GPS tracker"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Pull the fire alarm on the mezzanine"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_door.gd
 #: scripts/levels/grand_bank/timelock_gate.gd
 msgid "Pull the inside release"
@@ -6734,6 +6825,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/brk_rota.gd
 msgid "Read the staff rota"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Read the staff rota in the break room"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
@@ -7349,6 +7444,7 @@ msgid "Slip through during the vault inspection"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
+#: scripts/levels/high_street/hs_vault_routes.gd
 msgid "Slip through the time lock in its window"
 msgstr ""
 
@@ -8030,6 +8126,10 @@ msgstr ""
 msgid "Take the security tapes."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Take the spare badge from the lockers"
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Take their %s"
@@ -8247,8 +8347,16 @@ msgstr ""
 msgid "The Crew, moments before their mugshots."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The Customer"
+msgstr ""
+
 #: scripts/ui/manual_view.gd
 msgid "The End"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The Fire Drill"
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -8340,6 +8448,10 @@ msgstr ""
 msgid "The Negotiator"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The Night Shift"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_landmarks.gd
 msgid "The Prosperous & Unassailable Bank"
 msgstr ""
@@ -8394,12 +8506,20 @@ msgstr ""
 msgid "The alarm went off."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The alley, east: down the fire escape and round to the van. Everyone aboard, and it leaves."
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/sdr_desk.gd
 msgid "The appointment desk: customers only"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/sdr_desk.gd
 msgid "The appointment desk: the vault clerk isn't at work"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The archive, B1, north-west: the time lock's schedule is filed under T. It opens for a minute at a time nobody remembers."
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/bay_delivery.gd
@@ -8422,6 +8542,10 @@ msgstr ""
 msgid "The back lane's staff door"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The back lane: the café's coal hatch drops into its cellar, B1. Nobody watches a café's cellar."
+msgstr ""
+
 #: scripts/gameplay/sting.gd
 msgid "The bank wins."
 msgstr ""
@@ -8442,6 +8566,10 @@ msgstr ""
 msgid "The boardroom, executive floor, west: the cabinet's vault key sits in the ceremonial box. It chimes."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The boiler room, B1, under the yard: the bolt cutters on the pipe rack. Then the cage, quietly."
+msgstr ""
+
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "The bond plate"
 msgstr ""
@@ -8458,11 +8586,16 @@ msgstr ""
 msgid "The branch manager's office, first floor: he knows the combination. Walk him all the way down and let him dial."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The break room, ground floor, behind the tellers: the rota on the fridge says whose locker has the spare badge."
+msgstr ""
+
 #: scripts/audio/barks.gd
 msgid "The building is surrounded!"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_room_roles.gd
 msgid "The bullion cage"
 msgstr ""
 
@@ -8530,6 +8663,10 @@ msgstr ""
 msgid "The cash hoist, from the bullion passage up to the armoured-car bay: the gold rides, you walk it to the van."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The cash office, ground floor, behind the staff corridor: the safe book's back page has the time lock's override."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The cash office, ground floor, behind the tellers: the cash officer's desk diary has the time lock's override code."
 msgstr ""
@@ -8540,6 +8677,14 @@ msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
 msgid "The charge is burning through the lock…"
+msgstr ""
+
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "The checkpoint"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The checkpoint, B1, at the vault stair's foot: a jammer on its panel and the gate gives up."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -8556,6 +8701,10 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "The client list"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The coal store, B1, at the tunnel's end: the bolt cutters behind the coal. Then the cage, quietly."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -8580,6 +8729,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "The count room? Never heard of it."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The counting room, B1: the cage key hangs by the counting machine. The bullion's behind that cage."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -8650,6 +8803,10 @@ msgstr ""
 msgid "The day gate"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The deposit hall, B1: book a viewing, unmasked, and the clerk walks you past the checkpoint like royalty."
+msgstr ""
+
 #: scripts/gameplay/skill_checks.gd
 #, c-format
 msgid "The drill jammed! Re-engage it (%d s before it costs time)"
@@ -8681,6 +8838,10 @@ msgstr ""
 msgid "The driver's keys"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The dumbwaiter takes the bags up; the back lane takes you round to the van. Everyone aboard, and it leaves."
+msgstr ""
+
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "The engine's stalled! %d s (or kick it at the hood)"
@@ -8688,6 +8849,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The executive gallery's bridge, top floor: tie the rope off on the rail and slide to the grand hall, by the door."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The executive lounge, first floor, over loans: the second digit's under the decanter."
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -8734,6 +8899,14 @@ msgstr ""
 msgid "The gate hall is flooded"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The gate hall, B2: the drill on the time lock. It's loud. Everyone already knows you're here."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The gate hall, B2: watch the lobby's clocks, and when the window opens, walk through. Don't dawdle."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The gate hall, vault level: any wall clock tells you when the time lock opens. Be there when it does."
 msgstr ""
@@ -8752,6 +8925,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/hal_crash.gd
 msgid "The hall guards are gawping at the chandelier"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The hall, ground floor: in through the revolving door, masks in your pockets. Queue. Smile. Look up: every floor is in sight."
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -8952,6 +9129,14 @@ msgstr ""
 msgid "The manager's ledger"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The manager's office, first floor: he opens the vault door for head office. Today, you're head office."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The manager's office, first floor: the first digit of the combination, on a sticky note. Of course."
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "The manager's very busy, but I'll try."
 msgstr ""
@@ -8976,8 +9161,16 @@ msgstr ""
 msgid "The master key"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The meeting room, first floor: the second digit's on the whiteboard, in last quarter's minutes."
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "The mezzanine skylight"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The mezzanine, first floor: break the glass. The staff file out to the street, and the staff side stands open."
 msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
@@ -9006,6 +9199,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The old bullion tunnel, vault level: it goes under the staff line and the day gate to the lower lobby."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The old coal tunnel, B1, under the back lane: crawl east to the coal store, behind the checkpoint and the staff side both."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -9046,6 +9243,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The plant deck, on the roof: a minute of emergency lighting. The cameras and the lasers go dark; a guard comes up."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The plant room, on the roof: the breaker puts the cameras dark for a minute. Up the staff stair, quietly."
 msgstr ""
 
 #: scripts/ui/manual_notes.gd
@@ -9094,6 +9295,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The reading room, lower ground floor: the card catalogue finds the vault door's manual. One fewer tumbler to find."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The records room has the last digit (first floor, under the skylight); then the vault door, B2: dial all three."
 msgstr ""
 
 #: scripts/levels/museum_level.gd
@@ -9168,6 +9373,10 @@ msgstr ""
 msgid "The security control room, first floor: the cart hatch's laser switch. The operator sees whoever flips it."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The security room, first floor, behind the staff door: key the code in at the console and the time-lock gate opens."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The server room, first floor, north: the controller takes the code and opens the time-lock gate downstairs. No laptop."
 msgstr ""
@@ -9197,6 +9406,10 @@ msgstr ""
 msgid "The staff break room, first floor, behind the mezzanine: the rota names the locker with a spare badge in it."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The staff canteen, first floor, north-east: the second digit's on the birthday list."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_ways_in.gd
 msgid "The staff entrance"
 msgstr ""
@@ -9211,6 +9424,14 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The staff lockers, ground floor, back of the core: open the right locker (the rota says which) and take the badge."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The staff lockers, ground floor, north-west corner: the rota's locker, the badge on its hook."
+msgstr ""
+
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "The staff side"
 msgstr ""
 
 #: scripts/gameplay/moment_replay.gd
@@ -9253,11 +9474,16 @@ msgstr ""
 msgid "The teller hit the panic button!"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The tellers' line, ground floor: show the head teller the badge and she lets a colleague through the staff gate."
+msgstr ""
+
 #: scripts/levels/jewelry_level.gd
 msgid "The tiara"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_room_roles.gd
 msgid "The time lock"
 msgstr ""
 
@@ -9320,7 +9546,12 @@ msgid "The vault clerk is walking a customer to the day gate"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_room_roles.gd
 msgid "The vault door"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The vault door, B2: the drill on the thermal lock, or a thermal charge if you brought one."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_door.gd
@@ -9408,6 +9639,14 @@ msgstr ""
 msgid "The yard guard's key ring"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The yard, east: a thermal charge on the gate's lock. Very loud, very fast, very much tonight's theme."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The yard, east: bags out over the loading dock, everyone in the van, and it leaves. That's the job."
+msgstr ""
+
 #: scripts/gameplay/tutorial.gd
 msgid "The yellow STAFF ONLY floor is right of the roller door as you walk in."
 msgstr ""
@@ -9442,6 +9681,10 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "Thermal charge"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Thermal charge on the yard gate"
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -9530,6 +9773,10 @@ msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
 msgid "Throw a bag where it won't get secured."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Throw the breaker in the plant room"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -10141,6 +10388,7 @@ msgid "Walk him ALL the way down. He wanders."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
+#: scripts/levels/high_street/hs_vault_routes.gd
 msgid "Walk in the front door as customers"
 msgstr ""
 
@@ -10149,7 +10397,12 @@ msgid "Walk into the van by its open back: three signs on the left-hand wall. Ea
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
+#: scripts/levels/high_street/hs_vault_routes.gd
 msgid "Walk the head teller to the staff gate"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Walk the manager down to the vault"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -10739,6 +10992,7 @@ msgid "[{skip}] Start Advanced training now"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd
+#: scripts/levels/high_street/hs_room_roles.gd
 msgid "a digit of the combination"
 msgstr ""
 
@@ -10775,6 +11029,7 @@ msgid "a single sock"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd
+#: scripts/levels/high_street/hs_room_roles.gd
 msgid "a staff badge"
 msgstr ""
 
@@ -11259,6 +11514,10 @@ msgstr ""
 msgid "the breaker"
 msgstr ""
 
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "the breaker: cameras dark"
+msgstr ""
+
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "the bullion cage, in the vault"
 msgstr ""
@@ -11301,6 +11560,10 @@ msgstr ""
 msgid "the counting room"
 msgstr ""
 
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "the counting room's cage key"
+msgstr ""
+
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "the counting room, downstairs"
 msgstr ""
@@ -11310,6 +11573,7 @@ msgid "the cuff keys"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd
+#: scripts/levels/high_street/hs_room_roles.gd
 msgid "the day-gate key"
 msgstr ""
 
@@ -11323,6 +11587,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd
 msgid "the engineer's maintenance card"
+msgstr ""
+
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "the fire drill"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
@@ -11386,6 +11654,10 @@ msgstr ""
 msgid "the office or staff door starts unlocked"
 msgstr ""
 
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "the override, keyed in"
+msgstr ""
+
 #: scripts/gameplay/planning.gd
 msgid "the pay phone starts cut"
 msgstr ""
@@ -11422,6 +11694,10 @@ msgstr ""
 msgid "the server room, first floor"
 msgstr ""
 
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "the staff rota"
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/arm_locker.gd
 msgid "the street"
 msgstr ""
@@ -11432,6 +11708,14 @@ msgstr ""
 
 #: scripts/levels/grand_bank/tube_network.gd
 msgid "the teller aisle"
+msgstr ""
+
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "the time lock's override code"
+msgstr ""
+
+#: scripts/levels/high_street/hs_room_roles.gd
+msgid "the time lock's window"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd
