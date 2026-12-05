@@ -8,7 +8,7 @@ extends Level
 ##
 ## In construction (Levels.IN_CONSTRUCTION: only with --level=high_street).
 ## Stage 1.1 (#594): the room table (HSRooms) and a floor for every room on
-## every storey. The shell's walls (#595), the stairs and links (#596), the ways
+## every storey. Stage 1.2 (#595): the shell (HSShell). The shell's walls (#595), the stairs and links (#596), the ways
 ## in (#597) and the navmesh zones (#598) build on it.
 
 const BRIEF: Array[String] = [
@@ -40,6 +40,7 @@ func ground() -> AABB:
 
 func build_target() -> void:
 	_build_floors()
+	HSShell.build(self)  # 1.2 (#595): every wall, railing and parapet from the table
 
 
 ## A floor for every room on every storey (the ground floor stands on the
