@@ -19,8 +19,10 @@ const ALL := {
 ## Targets being built in stages: reachable only with --level=ID, never on the
 ## job board, and not in ALL (so the tests that hold every finished target to
 ## its rules leave them alone until they ship). Empty since the Grand Bank
-## shipped (stage 6, #356).
-const IN_CONSTRUCTION := {}
+## shipped (stage 6, #356). The High Street Branch (epic #586) is being built.
+const IN_CONSTRUCTION := {
+	"high_street": preload("res://scripts/levels/high_street/high_street_level.gd"),
+}
 ## The board's order: the headline job first (the Head Office, stage 6), then
 ## the Branch Office (the small bank: the five-minute quick job), then the rest.
 const ORDER: Array[String] = ["grand_bank", "bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina"]

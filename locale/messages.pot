@@ -1161,6 +1161,10 @@ msgstr ""
 msgid "All Aboard"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Alley"
+msgstr ""
+
 #: scripts/gameplay/blooper_reel.gd
 msgid "Along for the Ride"
 msgstr ""
@@ -1193,12 +1197,20 @@ msgstr ""
 msgid "An untied guard raised the alarm!"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Antechamber"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Any lower and I'd be in the basement."
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/loa_loan.gd
 msgid "Approved! Show the slip at the deposit grille"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Archive"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
@@ -1253,6 +1265,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Ask the teller. She's got the only key."
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Atrium"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -1344,6 +1360,10 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "Back gate to the cases"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Back lane"
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -1478,6 +1498,10 @@ msgstr ""
 msgid "Body"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Boiler room"
+msgstr ""
+
 #: scripts/gameplay/crowd_read.gd
 msgid "Bold — notices fast, runs to report fast"
 msgstr ""
@@ -1552,6 +1576,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Branch manager's office"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Break room"
 msgstr ""
 
 #: scripts/gameplay/objectives.gd
@@ -1727,6 +1755,22 @@ msgstr ""
 msgid "Cafe cellar"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Café"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Café cellar"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Café kitchen"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Café storeroom"
+msgstr ""
+
 #: scripts/levels/grand_bank/false_alarm_desk.gd
 msgid "Call off the alarm: \"Sorry, wrong button\""
 msgstr ""
@@ -1869,6 +1913,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Cash office"
 msgstr ""
 
@@ -1962,6 +2007,7 @@ msgid "Check the diary for the time. Be early."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Checkpoint"
 msgstr ""
 
@@ -2039,6 +2085,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Clown"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Coal store"
 msgstr ""
 
 #: scripts/ui/manual_notes.gd
@@ -2198,6 +2248,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Counting room"
 msgstr ""
 
@@ -2390,8 +2441,20 @@ msgstr ""
 msgid "Denim"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Deposit hall"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Deposit or withdrawal? I'll need some ID for a withdrawal."
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Deposit stair"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Deposit-box room"
 msgstr ""
 
 #: scripts/levels/chemical_architecture.gd
@@ -2928,6 +2991,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Executive lounge"
 msgstr ""
 
@@ -3268,6 +3332,7 @@ msgid "Garden and balcony"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Gate hall"
 msgstr ""
 
@@ -3634,6 +3699,10 @@ msgstr ""
 
 #: scripts/gameplay/manual_item.gd
 msgid "HEISTING FOR DUMMIES"
+msgstr ""
+
+#: scripts/levels/high_street/high_street_level.gd
+msgid "HIGH STREET — the branch with the vault two floors down"
 msgstr ""
 
 #: scripts/gameplay/planning.gd
@@ -4854,6 +4923,10 @@ msgstr ""
 msgid "Light the flare for the news chopper"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Light-well"
+msgstr ""
+
 #: scripts/gameplay/challenges.gd
 msgid "Lights Off, Job Done"
 msgstr ""
@@ -4904,6 +4977,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
 msgid "LoanOfficer"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Loans"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
@@ -5168,6 +5245,10 @@ msgstr ""
 msgid "Manager"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Manager's office"
+msgstr ""
+
 #: scripts/levels/training_level.gd
 msgid "Mannequin"
 msgstr ""
@@ -5224,6 +5305,10 @@ msgstr ""
 msgid "Medium"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Meeting room"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Member"
 msgstr ""
@@ -5237,6 +5322,7 @@ msgid "Memorised it? Good."
 msgstr ""
 
 #: scripts/levels/chemical_level.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Mezzanine"
 msgstr ""
 
@@ -5706,6 +5792,10 @@ msgstr ""
 msgid "Of course! Please take a number and fill in this form."
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Office corridor"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Oh dear. I'm calling security, just to be safe."
 msgstr ""
@@ -5788,6 +5878,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Old building. Old wires. Old me."
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Old coal tunnel"
 msgstr ""
 
 #: scripts/gameplay/unlocks.gd
@@ -6270,6 +6364,7 @@ msgid "Plant deck"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Plant room"
 msgstr ""
 
@@ -6647,6 +6742,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/srv_reboot.gd
 msgid "Reboot the camera server"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Records"
 msgstr ""
 
 #: scripts/ui/main_menu.gd
@@ -7056,6 +7155,10 @@ msgstr ""
 msgid "Security lobby"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Security room"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "Security wing"
 msgstr ""
@@ -7103,6 +7206,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Server room"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Service corridor"
 msgstr ""
 
 #: scripts/gameplay/obstacles/roll_up_door.gd
@@ -7421,9 +7528,26 @@ msgstr ""
 msgid "Staff break room"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Staff canteen"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Staff corridor"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Staff lockers"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Staff stair"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Stair bulkhead"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/cmp_seal.gd
@@ -7972,6 +8096,10 @@ msgstr ""
 msgid "Teller aisle"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Tellers' line"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "Terrace"
 msgstr ""
@@ -8218,6 +8346,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "The Prosperous & Unassailable Bank: Head Office"
+msgstr ""
+
+#: scripts/levels/high_street/high_street_level.gd
+msgid "The Prosperous & Unassailable Bank: High Street"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -8592,6 +8724,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The grand hall: the chandelier's winch is on the mezzanine. Both hall guards come running to the crash."
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "The hall"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/hal_crash.gd
@@ -9151,6 +9287,7 @@ msgid "The van, out front: everyone aboard and it leaves. That's the job."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "The vault"
 msgstr ""
 
@@ -9852,6 +9989,7 @@ msgid "Vault inspection at %s: it's in your notebook"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_rooms.gd
 msgid "Vault lobby"
 msgstr ""
 
@@ -10275,6 +10413,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "YOUR PAYOUT"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Yard"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd

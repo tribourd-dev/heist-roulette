@@ -1,0 +1,188 @@
+class_name HSRooms
+extends RefCounted
+## The High Street Branch's room table (#594; spec
+## docs/superpowers/specs/2026-12-04-high-street-branch-design.md, section 2):
+## every room of every storey as rects on a 1 m grid (level space, unmirrored:
+## x across, z north is -z, the street south at z > 0), its kind, and the door
+## gaps between rooms. The shell (#595), the links (#596), the navmesh (#598)
+## and the map item all read this; nothing else places a wall.
+##
+## Storeys: -2 the vault level, -1 cash services, 0 ground, 1 first floor, 2
+## the roof (Storey.y). The bank is x -22..22, z -34..0; the café next door
+## x -32..-22; the yard (x 22..32, z -34..-14), the alley (x 22..28,
+## z -14..0) and the back lane (z -38..-34) are outdoors. Below ground the
+## coal tunnel runs under the back lane and the boiler room under the yard.
+##
+## Pure data and rules (unit-tested without a scene).
+
+const LOWEST := -2
+const HIGHEST := 2
+## The bank's own block and everything the plans cover (the café, the yard, the lane).
+const BLOCK := Rect2(-22, -34, 44, 34)
+const PLAN := Rect2(-32, -38, 64, 38)
+
+## Room kinds: a room with walls round it; open (one space with its
+## neighbours, no wall between: the hall's bay); void (no floor here: the
+## atrium); outdoor (no walls of its own); crawl (a low tunnel, crouch).
+const ROOM := "room"
+const OPEN := "open"
+const VOID := "void"
+const OUTDOOR := "outdoor"
+const CRAWL := "crawl"
+
+## Who may be there: public, staff (trespass unmasked) or vault.
+const PUBLIC := "public"
+const STAFF := "staff"
+const VAULT := "vault"
+
+## Every room: code, name (a plan label, shown by the map item), storey, rects,
+## kind, access. Names are translated where shown.
+const ROOMS: Array[Dictionary] = [
+	# --- Ground (0) ------------------------------------------------------------------------
+	{"code": "HAL", "name": "The hall", "k": 0, "rects": [Rect2(-22, -12, 34, 12), Rect2(2, -18, 10, 6)], "kind": ROOM, "access": PUBLIC},
+	{"code": "TLR", "name": "Tellers' line", "k": 0, "rects": [Rect2(-22, -18, 24, 6)], "kind": ROOM, "access": STAFF},
+	{"code": "LOA", "name": "Loans", "k": 0, "rects": [Rect2(12, -18, 10, 18)], "kind": ROOM, "access": PUBLIC},
+	{"code": "COR", "name": "Staff corridor", "k": 0, "rects": [Rect2(-22, -22, 24, 4)], "kind": ROOM, "access": STAFF},
+	{"code": "LOK", "name": "Staff lockers", "k": 0, "rects": [Rect2(-22, -34, 8, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "BRK", "name": "Break room", "k": 0, "rects": [Rect2(-14, -34, 8, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "CSH", "name": "Cash office", "k": 0, "rects": [Rect2(-6, -34, 8, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "ANT", "name": "Antechamber", "k": 0, "rects": [Rect2(2, -34, 10, 16)], "kind": ROOM, "access": STAFF},
+	{"code": "STE", "name": "Staff stair", "k": 0, "rects": [Rect2(12, -34, 10, 16)], "kind": ROOM, "access": STAFF},
+	{"code": "CAF", "name": "Café", "k": 0, "rects": [Rect2(-32, -14, 10, 14)], "kind": ROOM, "access": PUBLIC},
+	{"code": "CAK", "name": "Café kitchen", "k": 0, "rects": [Rect2(-32, -34, 10, 20)], "kind": ROOM, "access": STAFF},
+	{"code": "YRD", "name": "Yard", "k": 0, "rects": [Rect2(22, -34, 10, 20)], "kind": OUTDOOR, "access": STAFF},
+	{"code": "ALY", "name": "Alley", "k": 0, "rects": [Rect2(22, -14, 6, 14)], "kind": OUTDOOR, "access": PUBLIC},
+	{"code": "LNE", "name": "Back lane", "k": 0, "rects": [Rect2(-32, -38, 64, 4)], "kind": OUTDOOR, "access": PUBLIC},
+	# --- First floor (1) -----------------------------------------------------------------------
+	{"code": "MEZ", "name": "Mezzanine", "k": 1, "rects": [Rect2(-22, -18, 34, 4), Rect2(-22, -4, 34, 4), Rect2(-22, -14, 6, 10),
+		Rect2(6, -14, 6, 10)], "kind": ROOM, "access": PUBLIC},
+	{"code": "ATR", "name": "Atrium", "k": 1, "rects": [Rect2(-16, -14, 22, 10)], "kind": VOID, "access": PUBLIC},
+	{"code": "COR1", "name": "Office corridor", "k": 1, "rects": [Rect2(-22, -22, 28, 4), Rect2(10, -22, 12, 4)], "kind": ROOM, "access": STAFF},
+	{"code": "LWL", "name": "Light-well", "k": 1, "rects": [Rect2(6, -22, 4, 4)], "kind": VOID, "access": STAFF},
+	{"code": "REC", "name": "Records", "k": 1, "rects": [Rect2(-22, -34, 10, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "MGR", "name": "Manager's office", "k": 1, "rects": [Rect2(-12, -34, 10, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "MTG", "name": "Meeting room", "k": 1, "rects": [Rect2(-2, -34, 6, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "SEC", "name": "Security room", "k": 1, "rects": [Rect2(4, -34, 8, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "CNT1", "name": "Staff canteen", "k": 1, "rects": [Rect2(12, -34, 10, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "LNG", "name": "Executive lounge", "k": 1, "rects": [Rect2(12, -18, 10, 18)], "kind": ROOM, "access": STAFF},
+	{"code": "CST1", "name": "Café storeroom", "k": 1, "rects": [Rect2(-32, -34, 10, 34)], "kind": ROOM, "access": STAFF},
+	# --- B1, cash services (-1) ----------------------------------------------------------------
+	{"code": "DEP", "name": "Deposit hall", "k": -1, "rects": [Rect2(-22, -18, 34, 16)], "kind": ROOM, "access": PUBLIC},
+	{"code": "DST", "name": "Deposit stair", "k": -1, "rects": [Rect2(12, -18, 10, 16)], "kind": ROOM, "access": PUBLIC},
+	{"code": "SVC", "name": "Service corridor", "k": -1, "rects": [Rect2(-22, -22, 34, 4)], "kind": ROOM, "access": STAFF},
+	{"code": "ARC", "name": "Archive", "k": -1, "rects": [Rect2(-22, -34, 16, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "CNT", "name": "Counting room", "k": -1, "rects": [Rect2(-6, -34, 8, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "CHK", "name": "Checkpoint", "k": -1, "rects": [Rect2(2, -34, 10, 12)], "kind": ROOM, "access": VAULT},
+	{"code": "SST", "name": "Staff stair", "k": -1, "rects": [Rect2(12, -34, 4, 16)], "kind": ROOM, "access": STAFF},
+	{"code": "BOI", "name": "Boiler room", "k": -1, "rects": [Rect2(16, -34, 16, 16)], "kind": ROOM, "access": STAFF},
+	{"code": "CEL", "name": "Café cellar", "k": -1, "rects": [Rect2(-32, -34, 10, 20)], "kind": ROOM, "access": STAFF},
+	{"code": "TUN", "name": "Old coal tunnel", "k": -1, "rects": [Rect2(-32, -38, 34, 4)], "kind": CRAWL, "access": STAFF},
+	{"code": "CST", "name": "Coal store", "k": -1, "rects": [Rect2(2, -38, 10, 4)], "kind": ROOM, "access": VAULT},
+	# --- B2, the vault level (-2) --------------------------------------------------------------
+	{"code": "VLB", "name": "Vault lobby", "k": -2, "rects": [Rect2(2, -38, 10, 16)], "kind": ROOM, "access": VAULT},
+	{"code": "GTH", "name": "Gate hall", "k": -2, "rects": [Rect2(-6, -34, 8, 12)], "kind": ROOM, "access": VAULT},
+	{"code": "VLT", "name": "The vault", "k": -2, "rects": [Rect2(-22, -34, 16, 16)], "kind": ROOM, "access": VAULT},
+	{"code": "BOX", "name": "Deposit-box room", "k": -2, "rects": [Rect2(-22, -18, 16, 8)], "kind": ROOM, "access": VAULT},
+	{"code": "SST2", "name": "Staff stair", "k": -2, "rects": [Rect2(12, -34, 4, 16)], "kind": ROOM, "access": STAFF},
+	# --- The roof (2) --------------------------------------------------------------------------
+	{"code": "ROF", "name": "Roof", "k": 2, "rects": [Rect2(-22, -34, 34, 34), Rect2(12, -26, 10, 26)], "kind": OUTDOOR, "access": STAFF},
+	{"code": "PLT", "name": "Plant room", "k": 2, "rects": [Rect2(14, -34, 8, 8)], "kind": ROOM, "access": STAFF},
+	{"code": "BLK", "name": "Stair bulkhead", "k": 2, "rects": [Rect2(12, -34, 2, 8)], "kind": ROOM, "access": STAFF},
+]
+
+## Rooms reached only by a stair or a ladder (#596), no door on their storey.
+const STAIR_ONLY: Array[String] = ["CST1"]
+
+## Door gaps: [storey, room a, room b ("" = the street / outside), centre (x, z) on
+## their shared edge, width (m)]. Gates and locked doors are obstacles in later
+## stages; here every one is a gap in the wall.
+const DOORS: Array = [
+	# Ground
+	[0, "HAL", "", Vector2(-5, 0), 3.0],  # the front door
+	[0, "CAF", "", Vector2(-27, 0), 2.0],  # the café's front door
+	[0, "CAF", "CAK", Vector2(-27, -14), 1.6],
+	[0, "CAK", "LNE", Vector2(-27, -34), 1.6],  # the café's back door
+	[0, "HAL", "TLR", Vector2(-4, -12), 1.2],  # the tellers' staff gate (layer 1)
+	[0, "TLR", "COR", Vector2(-10, -18), 1.4],
+	[0, "COR", "LOK", Vector2(-18, -22), 1.2],
+	[0, "COR", "BRK", Vector2(-10, -22), 1.2],
+	[0, "COR", "CSH", Vector2(-2, -22), 1.2],
+	[0, "COR", "ANT", Vector2(2, -20), 1.4],
+	[0, "HAL", "ANT", Vector2(7, -18), 2.0],  # the antechamber's glass door: the vault stair in sight
+	[0, "ANT", "STE", Vector2(12, -26), 1.4],
+	[0, "HAL", "LOA", Vector2(12, -6), 3.0],
+	[0, "LOA", "ALY", Vector2(22, -8), 1.4],  # the alley's side door
+	[0, "STE", "YRD", Vector2(22, -26), 2.4],  # the loading dock
+	[0, "LOK", "LNE", Vector2(-18, -34), 1.4],  # the staff back door
+	# First floor
+	[1, "MEZ", "COR1", Vector2(-6, -18), 1.4],  # the staff door
+	[1, "COR1", "REC", Vector2(-17, -22), 1.2],
+	[1, "COR1", "MGR", Vector2(-7, -22), 1.2],
+	[1, "COR1", "MTG", Vector2(1, -22), 1.2],
+	[1, "COR1", "SEC", Vector2(11, -22), 1.0],
+	[1, "COR1", "CNT1", Vector2(17, -22), 1.4],
+	[1, "MEZ", "LNG", Vector2(12, -9), 2.0],
+	[1, "LNG", "COR1", Vector2(16, -18), 1.4],
+	# B1
+	[-1, "SVC", "DEP", Vector2(-10, -18), 1.6],
+	[-1, "SVC", "ARC", Vector2(-14, -22), 1.2],
+	[-1, "SVC", "CNT", Vector2(-2, -22), 1.2],
+	[-1, "SVC", "CHK", Vector2(7, -22), 2.0],
+	[-1, "SVC", "SST", Vector2(12, -20), 1.4],
+	[-1, "DEP", "DST", Vector2(12, -10), 3.0],
+	[-1, "SST", "BOI", Vector2(16, -26), 1.4],
+	[-1, "CEL", "TUN", Vector2(-27, -34), 1.2],  # the cellar's hatch into the old tunnel
+	[-1, "TUN", "CST", Vector2(2, -36), 1.2],
+	# B2
+	[-2, "VLB", "GTH", Vector2(2, -28), 1.6],  # the time-lock gate (layer 3)
+	[-2, "GTH", "VLT", Vector2(-6, -28), 2.0],  # the vault door (layer 4)
+	[-2, "VLT", "BOX", Vector2(-14, -18), 1.6],
+	[-2, "VLB", "SST2", Vector2(12, -26), 1.4],
+	# Roof
+	[2, "ROF", "PLT", Vector2(18, -26), 1.4],
+	[2, "ROF", "BLK", Vector2(13, -26), 1.2],
+]
+
+
+static func rooms() -> Array[Dictionary]:
+	return ROOMS
+
+
+static func rooms_on(k: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for r: Dictionary in ROOMS:
+		if int(r.k) == k:
+			out.append(r)
+	return out
+
+
+static func room(code: String) -> Dictionary:
+	for r: Dictionary in ROOMS:
+		if r.code == code:
+			return r
+	return {}
+
+
+## The room at (x, z) on storey k (unmirrored), or "" (outside every room).
+static func room_at(k: int, x: float, z: float) -> String:
+	for r: Dictionary in rooms_on(k):
+		for rect: Rect2 in r.rects:
+			if rect.has_point(Vector2(x, z)):
+				return r.code
+	return ""
+
+
+## Do rooms `a` and `b` (b "" = outside) share the edge through `at`? The door
+## sits on it: one side in `a`, the other in `b`, 0.5 m either way.
+static func door_on_edge(k: int, a: String, b: String, at: Vector2) -> bool:
+	for d: Vector2 in [Vector2(0.5, 0), Vector2(0, 0.5)]:
+		var p := room_at(k, at.x + d.x, at.y + d.y)
+		var q := room_at(k, at.x - d.x, at.y - d.y)
+		if (p == a and q == b) or (p == b and q == a):
+			return true
+	return false
+
+
+## The doors of storey k touching room `code`.
+static func doors_of(k: int, code: String) -> Array:
+	return DOORS.filter(func(d: Array) -> bool: return int(d[0]) == k and (d[1] == code or d[2] == code))
