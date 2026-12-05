@@ -819,3 +819,11 @@ Built headless by `tools/blender/build_hs_room_props.py` (source `art/high_stree
 | Records shelves, desks with drawers, filing cabinets, the fern | `hs_room_props.glb` (blocky, flat colours) | Modelled props with the same names and footprints |
 | Wall pieces (pictures, posters, sconces, extinguishers, switch boxes) and corner pieces | the Grand Bank's code boxes (GBPolishKit), as the Grand Bank has them | Final wall art (not solid) |
 | Room name plates | WorldSign boards with the room's name | None (text is translated) |
+
+### High Street ceiling pieces (#619 overheads)
+
+Built headless in Blender (`tools/blender/build_hs_overheads.py`, `D:/blender/blender.exe -b --python ...`): `assets/models/high_street/hs_overheads.glb` (eight kinds, one mesh per kind and palette key, `ovh__<kind>__<key>`), source `art/high_street/hs_overheads.blend`. About 2,000 faces (1,980 as built; the glTF is triangulated on export). Placed by `HSOverheads` (`scripts/levels/high_street/hs_overheads.gd`), hung from the ceiling's underside (3.5 m), lowest point at 3.0 m or higher; visual only, no collider. Flat palette colours, bevelled boxes, no UVs.
+
+| What | Where | Needed |
+|---|---|---|
+| Pendants and lanterns (public and executive rooms), vents, bulkheads, sprinkler heads, cable trays, a pipe run, a hanging green board (no text) | `hs_overheads.glb` | A modelled finish per kind (the art bible's look), a textured shade or lens, and any wording on the board as a WorldSign |

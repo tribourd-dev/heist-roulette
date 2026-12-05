@@ -175,3 +175,58 @@ func test_density_props_walls_and_plates() -> void:
 	assert_gte(records, 3, "the archive's records shelves")
 	assert_gte(decor, 40, "wall pieces along the walls: %d" % decor)
 	assert_gte(int(lvl.dressing.plates), 15, "name plates on the dressed rooms: %d" % int(lvl.dressing.plates))
+
+
+## The overheads (#619): every ceiling piece hangs from the ceiling's underside and its lowest
+## point stays at FLOOR_CLEAR (3.0 m) or higher above its floor, so no head walks under it.
+func test_overheads_hang_above_head_height() -> void:
+	assert_true(HSOverheads.uses_kit(), "the overheads kit is in assets/models/high_street")
+	_build(0)
+	var placed: Array[Dictionary] = lvl.overheads.placed
+	assert_gt(placed.size(), 60, "overheads placed on layout 0: %d" % placed.size())
+	for p: Dictionary in placed:
+		var k := int(p.k)
+		assert_eq(p.y, Storey.y(k) + Level.WALL_H, "%s in %s hangs from the ceiling" % [p.kind, p.room])
+		var lowest: float = float(p.y) - float(p.drop)
+		assert_gte(lowest, Storey.y(k) + HSOverheads.FLOOR_CLEAR,
+			"%s in %s: lowest point %.2f m above its floor" % [p.kind, p.room, lowest - Storey.y(k)])
+		assert_lt(Storey.y(k) + 1.8, lowest, "%s in %s: a 1.8 m head walks under it" % [p.kind, p.room])
+
+
+## No overhead hangs over a way in, a door, a stair, an interactable's reach or a light-well:
+## the keep-clear rects the floor dressing keeps, and the slab's holes above the room.
+func test_overheads_clear_of_routes_doors_stairs_and_holes() -> void:
+	_build(0)
+	var keep: Dictionary = lvl.dressing.keep
+	var segs := HSDressing._segments()
+	for p: Dictionary in lvl.overheads.placed:
+		var k := int(p.k)
+		var fp: Rect2 = p.fp
+		for kr: Rect2 in keep.get(k, []):
+			assert_false(fp.intersects(kr), "%s in %s vs keep %s" % [p.kind, p.room, kr])
+		for r: Rect2 in lvl.holes_at(Storey.y(k) + Storey.HEIGHT):
+			assert_false(fp.intersects(r), "%s in %s over a hole %s" % [p.kind, p.room, r])
+		for seg: Array in segs.get(k, []):
+			var a: Vector2 = seg[0]
+			var b: Vector2 = seg[1]
+			for i in range(0, 21):
+				var at := a.lerp(b, i / 20.0)
+				if fp.has_point(at):
+					assert_gt(float(p.y) - float(p.drop), Storey.y(k) + 1.8, "%s over a way in at %s" % [p.kind, at])
+
+
+## The kit's meshes fit their footprints (each kind's triangles inside its size, to 1 cm),
+## and every palette key the kit uses is in HSOverheads.PALETTE.
+func test_overheads_kit_fits_its_footprints() -> void:
+	HSOverheads._read_kit()
+	assert_gt(HSOverheads._kit.size(), 0, "kinds read from the overheads kit")
+	for kind: String in HSOverheads._kit:
+		assert_true(HSOverheads.KINDS.has(kind), "%s is a known overhead kind" % kind)
+		var s: Vector3 = HSOverheads.KINDS[kind].size
+		for key: String in HSOverheads._kit[kind]:
+			assert_true(HSOverheads.PALETTE.has(key), "%s: palette key %s" % [kind, key])
+			var tri: PackedVector3Array = HSOverheads._kit[kind][key]
+			for v: Vector3 in tri:
+				assert_lte(absf(v.x), s.x / 2.0 + 0.01, "%s: x %.3f outside its footprint" % [kind, v.x])
+				assert_lte(absf(v.z), s.z / 2.0 + 0.01, "%s: z %.3f outside its footprint" % [kind, v.z])
+				assert_true(v.y <= 0.01 and v.y >= -s.y - 0.01, "%s: y %.3f outside its hang" % [kind, v.y])
