@@ -92,3 +92,14 @@ func test_names() -> void:
 	assert_eq(HSRoomRoles.answers_for(1).has("staff_badge"), true)
 	assert_eq(HSRoomRoles.centre("HAL").y, 0.0)
 	assert_almost_eq(HSRoomRoles.centre("VLT").y, Storey.y(-2), 0.001)
+
+
+## --dev-vault-route-run (#610): a driver for every step of every route, on
+## the seeds the bot runs use and a spread of others.
+func test_the_route_run_drives_every_step() -> void:
+	for layout_seed: int in [0, 1, 2, 7] + range(3, 40, 3):
+		for route: Dictionary in HSVaultRoutes.routes_for_seed(layout_seed):
+			for step: Dictionary in route.steps:
+				if str(step.done.kind) == "escaped":
+					continue
+				assert_has(HSDevVaultRouteRun.DRIVEN, str(step.id), "seed %d %s: %s has a driver" % [layout_seed, route.id, step.id])
