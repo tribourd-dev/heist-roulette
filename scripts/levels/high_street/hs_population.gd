@@ -6,7 +6,8 @@ extends Node
 ## staff side, the antechamber at the vault stair's head, the checkpoint at its
 ## foot (HSLayers', 2.2: the day-gate key on him), the offices upstairs, the
 ## security room, the deposit hall, the vault level, the yard and the roof.
-## Staff, customers (#615) and cameras (#616) join this node later.
+## The staff and twelve customers stand at their posts (#615); cameras (#616)
+## join this node later.
 ##
 ## Fewer players, fewer guards (as on the Grand Bank): with three, the roof
 ## stays home; with one or two, the yard and the office round too. Hard adds a
@@ -31,8 +32,18 @@ extends Node
 ## the lobby), the café next door (not the bank's: its kitchen, storeroom and
 ## cellar, the coal tunnel's end), and the stairs (rounds cross them). A guard
 ## can still walk to any room but the tunnel and the coal store at its far end
-## (an alarm, a noise): they're on the navmesh from a round. Small crews get fewer guards and so thinner cover
-## (a crew of two: one or two of a route's steps in guarded rooms, not three).
+## (an alarm, a noise): they're on the navmesh from a round. Small crews get
+## fewer guards and so thinner cover (a crew of two: one or two of a route's
+## steps in guarded rooms, not three).
+##
+## Staff and customers (#615; every tier, every crew): the head teller (the
+## tellers' gate, 2.1), the deposit clerk (the deposit desk, 2.2) and the
+## branch manager (the vault door, 2.4) are HSLayers' keyholders; here a
+## cashier on the line, the cash officer, the barista and the chef in the café.
+## Twelve customers: five in the hall, two at loans, three in the café, one on
+## the mezzanine, one downstairs at a deposit appointment. Customers and the
+## café's staff leave by the front, or the café's door, when the alarm goes;
+## the bank's staff stay.
 
 const B1 := -3.7
 const B2 := -7.4
@@ -63,6 +74,34 @@ const GUARDS := [
 	{"name": "GuardHall2", "hard": true, "route": [Vector3(7, 0, -15), Vector3(-2, 0, -5), Vector3(-18, 0, -3), Vector3(9, 0, -3)]},
 ]
 
+## Staff: {name, role, at, wander (unmirrored)}.
+const STAFF := [
+	{"name": "Teller2", "role": "cashier", "at": Vector3(-14, 0, -16), "wander": [Vector3(-6, 0, -16)]},
+	{"name": "CashOfficer", "role": "cash officer", "at": Vector3(-2, 0, -30), "wander": [Vector3(-4, 0, -25)]},  # i18n-ignore (role names: _role_texts)
+	{"name": "Barista", "role": "barista", "at": Vector3(-26, 0, -12), "wander": [Vector3(-29, 0, -12)]},
+	{"name": "Cook", "role": "chef", "at": Vector3(-27, 0, -20), "wander": [Vector3(-27, 0, -27)]},
+]
+## Customers: {name, at, wander}.
+const CUSTOMERS := [
+	{"name": "Customer1", "at": Vector3(-12, 0, -4), "wander": [Vector3(-4, 0, -8)]},
+	{"name": "Customer2", "at": Vector3(0, 0, -6), "wander": [Vector3(6, 0, -9)]},
+	{"name": "Customer3", "at": Vector3(-18, 0, -8), "wander": [Vector3(-13, 0, -7)]},
+	{"name": "Customer4", "at": Vector3(-8, 0, -11), "wander": [Vector3(-14, 0, -11)]},
+	{"name": "Customer5", "at": Vector3(-6, 0, -3), "wander": [Vector3(4, 0, -3)]},
+	{"name": "Customer6", "at": Vector3(16, 0, -14), "wander": [Vector3(14, 0, -8)]},
+	{"name": "Customer7", "at": Vector3(19, 0, -4), "wander": [Vector3(15, 0, -10)]},
+	{"name": "Customer8", "at": Vector3(-28, 0, -6), "wander": [Vector3(-25, 0, -4)]},
+	{"name": "Customer9", "at": Vector3(-25, 0, -9), "wander": [Vector3(-29, 0, -9)]},
+	{"name": "Customer10", "at": Vector3(-30, 0, -3), "wander": [Vector3(-27, 0, -2)]},
+	{"name": "Customer11", "at": Vector3(-10, ONE, -16), "wander": [Vector3(4, ONE, -16)]},
+	{"name": "Customer12", "at": Vector3(-10, B1, -10), "wander": [Vector3(-2, B1, -14)]},
+]
+## Where people leave by when the alarm goes: the front door; the café's door
+## for anyone in the café (HSWaysIn).
+const EXIT := Vector3(-5.5, 0, 4)
+const CAFE_EXIT := Vector3(-27, 0, 4)
+const STAFF_COLOR := Color(0.25, 0.4, 0.32)
+
 var lvl: Level
 var heist: Node
 ## Guard name -> the fewest players he's on duty for.
@@ -83,8 +122,37 @@ static func build(level: Level) -> HSPopulation:
 		route.assign(g.route)
 		level._add_guard(g.name, route)
 		pop.crew_min[g.name] = int(g.get("crew", 1))
+	for st: Dictionary in STAFF:
+		pop._civilian(st, true)
+	for c: Dictionary in CUSTOMERS:
+		pop._civilian(c, false)
+	# The deposit clerk is HSLayers' (2.2: the deposit desk's keyholder); she goes by her job.
+	for c in level.civilians:
+		if str(c.name) == HSDepositDesk.CLERK:
+			c.role_name = "deposit clerk"  # i18n-ignore (_role_texts)
 	level.add_child(pop, true)
 	return pop
+
+
+## One of the staff or a customer, at their post. In the alarm customers leave
+## by the nearest door, and so do the café's staff (their own door); the bank's
+## staff stay put (the staff side's doors open for players, not for them).
+func _civilian(s: Dictionary, is_staff: bool) -> void:
+	var wander: Array[Vector3] = []
+	wander.assign(s.wander)
+	var tint := Color(0.5, 0.42, 0.35).lerp(Color(0.35, 0.45, 0.55), float(hash(s.name) % 7) / 6.0)
+	lvl._add_civilian(s.name, s.at, wander, STAFF_COLOR if is_staff else tint, is_staff)
+	var c: Civilian = lvl.civilians[-1]
+	c.role_name = str(s.get("role", "customer"))
+	if not is_staff or exit_for(s.at) == CAFE_EXIT:
+		c.exit_point = lvl._m(exit_for(s.at))
+		c.evacuates = true
+
+
+## The door someone at `at` (unmirrored) leaves by. Pure.
+static func exit_for(at: Vector3) -> Vector3:
+	var room := HSRooms.room_at(Storey.of(at.y), at.x, at.z)
+	return CAFE_EXIT if room in ["CAF", "CAK"] else EXIT
 
 
 func _ready() -> void:
@@ -119,3 +187,8 @@ static func planned_guards(tier: String, crew: int) -> int:
 		if int(g.get("crew", 1)) <= crew:
 			n += 1
 	return n
+
+
+## For the extractor: the role names the staff go by (Civilian.role_name).
+func _role_texts() -> Array[String]:
+	return [tr("cashier"), tr("cash officer"), tr("deposit clerk"), tr("barista"), tr("chef"), tr("customer")]
