@@ -7214,8 +7214,16 @@ msgstr ""
 msgid "SculptureLasers"
 msgstr ""
 
+#: scripts/levels/high_street/hs_layers.gd
+msgid "Search it: a digit of the combination?"
+msgstr ""
+
 #: scripts/levels/grand_bank/roles/vpo_digits.gd
 msgid "Search the desk drawer"
+msgstr ""
+
+#: scripts/levels/high_street/hs_layers.gd
+msgid "Searched: the digit's noted"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
@@ -8595,6 +8603,7 @@ msgid "The box CHIMES. Grab it and walk away fast."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_layers.gd
 msgid "The branch manager pressed the panic button under his desk!"
 msgstr ""
 
@@ -11095,6 +11104,7 @@ msgid "box of donuts"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_layers.gd
 msgid "branch manager"
 msgstr ""
 
@@ -11801,6 +11811,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
 #: scripts/levels/grand_bank/gb_vault_door.gd
+#: scripts/levels/high_street/hs_layers.gd
 msgid "vault door"
 msgstr ""
 

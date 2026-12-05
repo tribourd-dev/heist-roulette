@@ -5415,7 +5415,13 @@ msgstr ""
 msgid "SculptureLasers"
 msgstr ""
 
+msgid "Search it: a digit of the combination?"
+msgstr ""
+
 msgid "Search the desk drawer"
+msgstr ""
+
+msgid "Searched: the digit's noted"
 msgstr ""
 
 msgid "Seascape"

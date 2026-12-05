@@ -154,6 +154,6 @@ static func approaches() -> Array[Dictionary]:
 		{"id": "dock", "name": "Up the alley to the loading dock", "kind": "loud", "gates": ["lobby_door"], "path": dock},
 		{"id": "yard_gate", "name": "The yard gate off the back lane", "kind": "loud", "gates": ["yard_gate", "lobby_door"], "path": gate},
 	]
-	for a in ways:  # every way ends through the time lock (layer 3, #602)
-		a.gates.append("timelock_gate")
+	for a in ways:  # every way ends through the time lock and the vault door (layers 3 and 4)
+		a.gates.append_array(["timelock_gate", "vault_door"])
 	return ways

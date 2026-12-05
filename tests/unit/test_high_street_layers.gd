@@ -39,6 +39,7 @@ func before_each() -> void:
 	lvl.keyring.notes = PackedStringArray()
 	lvl.clock.elapsed = 0.0
 	lvl.clock.wound_at = -1.0
+	heist.get_drill_heat().jobs.clear()
 	me.global_position = Vector3(40, 0, 40)
 	_hold("")
 
@@ -295,3 +296,83 @@ func test_time_lock_inside_release() -> void:
 	assert_eq(_offer("timelock_gate").prompt, "Pull the inside release")
 	_o("timelock_gate").request_interact("timelock_gate")
 	assert_true(_o("timelock_gate").open, "no one is shut in the gate hall")
+
+
+# --- Layer 4: the vault door (#603) ----------------------------------------------------------
+
+func test_vault_door_locked_without_an_answer() -> void:
+	var door: GBVaultDoor = _o("vault_door")
+	_outside("vault_door")
+	for tool_id in ["", "lockpicks", "keycard_cloner", "jammer"]:
+		_hold(tool_id)
+		assert_true(_offer("vault_door").get("info_only", false), "locked with %s" % (tool_id if tool_id != "" else "empty hands"))
+	_hold("")
+	assert_false(door.unlocked)
+
+
+func test_digits_help_the_dial() -> void:
+	assert_eq(VaultDial.tumblers_needed(PackedStringArray()), 3, "no digits: three tumblers by ear")
+	var found := PackedStringArray()
+	for note in ["digit_1", "digit_2", "digit_3"]:
+		var spot: HSNoteSpot = _o(note + "_spot")
+		me.global_position = spot.global_position + Vector3(0, -0.5, 1.0)
+		spot.request_interact(note + "_spot")
+		assert_true(lvl.keyring.has_note(note), "%s found" % note)
+		found.append(note)
+		assert_eq(VaultDial.tumblers_needed(found), 3 - found.size(), "each digit sets a tumbler")
+	var dial: VaultDial = _o("vault_dial")
+	me.global_position = dial.global_position + Vector3(0.8, -1.2, 0)
+	dial.request_interact("vault_dial")
+	assert_true(_o("vault_door").unlocked, "all three: dialled straight in")
+
+
+func test_digit_spots_in_their_rooms() -> void:
+	assert_eq(HSRooms.room_at(1, HSLayers.DIGIT_SPOTS.digit_1.x, HSLayers.DIGIT_SPOTS.digit_1.z), "MGR", "the manager's desk")
+	assert_eq(HSRooms.room_at(1, HSLayers.DIGIT_SPOTS.digit_3.x, HSLayers.DIGIT_SPOTS.digit_3.z), "REC", "the records")
+	var tonight: String = HSRoomRoles.DIGIT_ROOMS[HSRoomRoles.choices_for_seed(lvl.built_seed).digit_room]
+	var at: Vector3 = HSLayers.DIGIT_2_SPOTS[tonight]
+	assert_eq(HSRooms.room_at(1, at.x, at.z), tonight, "digit 2 in tonight's room")
+	assert_almost_eq(_o("digit_2_spot").position.z, at.z, 0.01)
+
+
+func test_vault_door_branch_manager() -> void:
+	var t: Teller = null
+	for c in lvl.get_children():
+		if str(c.name) == "BranchManager":
+			t = c
+	assert_not_null(t, "the branch manager is in")
+	assert_eq(HSRooms.room_at(1, HSLayers.MANAGER.x, HSLayers.MANAGER.z), "MGR", "in his office")
+	assert_eq(t.opens, _o("vault_door"))
+	_o("vault_door").open_by_keyholder(_id())
+	assert_true(_o("vault_door").unlocked, "walked down: he unlocks it")
+
+
+func test_vault_door_thermal_lock() -> void:
+	var heat: DrillHeat = heist.get_drill_heat()
+	var tl: VaultThermalLock = _o("vault_thermal")
+	me.global_position = tl.global_position + Vector3(0.8, -1.2, 0)
+	_hold("drill")
+	for cycle in 40:
+		if _o("vault_door").unlocked or not heat.is_target("vault_thermal"):
+			break
+		tl.request_action_start("drill:vault_thermal", 0)
+		for i in 40:
+			heat.host_step(0.05)
+		tl.request_action_end()
+		for i in 12:
+			heat.host_step(0.05)
+	assert_true(_o("vault_door").unlocked, "drilled through the thermal lock")
+	_hold("")
+
+
+func test_vault_door_wheel_then_inside_lever() -> void:
+	var door: GBVaultDoor = _o("vault_door")
+	door.unlock("test", _id())
+	_outside("vault_door")
+	assert_eq(_offer("vault_door").prompt, "Unlocked: turn the wheel (two handles)")
+	assert_eq(door.handles.size(), 2)
+	assert_gt((door.handles[0] as Node3D).global_position.distance_to((door.handles[1] as Node3D).global_position), 2.0, "the handles stand apart")
+	_inside("vault_door")
+	assert_eq(_offer("vault_door").prompt, "Pull the inside release")
+	door.request_interact("vault_door")
+	assert_true(door.open, "no one is shut in the vault")
