@@ -57,7 +57,7 @@ func test_every_door_is_open() -> void:
 		var a := _at(at.x - step.x, k, at.y - step.y, 1.0)
 		var b := _at(at.x + step.x, k, at.y + step.y, 1.0)
 		assert_false(_blocked(a, b), "storey %d: the %s-%s door at %s is open" % [k, d[1], d[2], at])
-		assert_eq(int(HSShell.door_span(d)[1]), maxi(1, roundi(float(d[4]))), "its width in cells")
+		assert_eq(int(HSShell.door_span(d)[1]), maxi(2, ceili(float(d[4]) - 0.05)), "its width in cells, 2 at least (a guard's path)")
 
 
 func test_rooms_are_walled() -> void:

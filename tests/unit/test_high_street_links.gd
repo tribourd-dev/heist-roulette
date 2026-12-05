@@ -13,11 +13,11 @@ const ROOF := 7.4
 ## The links, as paths (unmirrored; ApproachCheck's marks).
 const PATHS := {
 	"grand stair (hall to the mezzanine)": [Vector3(0, 0, -8.5), Vector3(-5, 0, -8.5), Vector3(-16, ONE, -8.5), Vector3(-19, ONE, -8.5)],
-	"staff stair (B2 to the roof)": [Vector3(13, B2, -26.5), Vector3(13, B2, -33), Vector3(15, B2, -33), Vector3(15, B2, -32),
-		Vector3(15, B1, -24), Vector3(15, B1, -23), Vector3(13, B1, -23), Vector3(13, B1, -24),
-		Vector3(13, 0, -32), Vector3(13, 0, -33), Vector3(15, 0, -33), Vector3(15, 0, -32),
-		Vector3(15, ONE, -24), Vector3(15, ONE, -23), Vector3(13, ONE, -23), Vector3(13, ONE, -24),
-		Vector3(13, ROOF, -32), Vector3(13, ROOF, -33), Vector3(14.6, ROOF, -33), Vector3(14.6, ROOF, -24)],
+	"staff stair (B2 to the roof)": [Vector3(13.25, B2, -26), Vector3(13.25, B2, -33), Vector3(15.75, B2, -33), Vector3(15.75, B2, -32),
+		Vector3(15.75, B1, -24), Vector3(15.75, B1, -23), Vector3(13.25, B1, -23), Vector3(13.25, B1, -24),
+		Vector3(13.25, 0, -32), Vector3(13.25, 0, -33), Vector3(15.75, 0, -33), Vector3(15.75, 0, -32),
+		Vector3(15.75, ONE, -24), Vector3(15.75, ONE, -23), Vector3(13.25, ONE, -23), Vector3(13.25, ONE, -24),
+		Vector3(13.25, ROOF, -32), Vector3(13.25, ROOF, -33), Vector3(15.75, ROOF, -33), Vector3(15.75, ROOF, -24)],
 	"vault stair (antechamber, checkpoint, vault lobby)": [Vector3(7, 0, -19), Vector3(6.5, 0, -21.4), Vector3(6.5, 0, -22), Vector3(6.5, B1, -30),
 		Vector3(6.5, B1, -31), Vector3(8.6, B1, -31), Vector3(8.6, B1, -23.2), Vector3(10.5, B1, -23.2), Vector3(10.5, B1, -24),
 		Vector3(10.5, B2, -32), Vector3(10.5, B2, -34), Vector3(6, B2, -28)],
@@ -74,7 +74,7 @@ func test_openings_cut_their_floor() -> void:
 	assert_eq(HSLinks.holes_on(0).size(), 4, "the ground opens for the staff, vault, deposit and cellar stairs")
 	var h := HSLinks.stair_hole(HSLinks.STAIRS[2])  # B1 up to G, top at z -32
 	assert_almost_eq(h.position.x, 12.0, 0.01)
-	assert_almost_eq(h.end.x, 14.0, 0.01)
+	assert_almost_eq(h.end.x, 14.5, 0.01)
 	assert_almost_eq(h.position.y, -32.0, 0.01, "open to the top")
 	assert_gt(h.end.y, -27.5, "where a head would meet the floor")
 	assert_lt(h.end.y, -25.5, "not all the way down: the landing stays")

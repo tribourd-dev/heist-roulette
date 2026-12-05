@@ -10,6 +10,9 @@ const B1 := -3.7
 const B2 := -7.4
 const ONE := 3.7
 const ROOF := 7.4
+## The staff stair's two lanes (HSLinks: the west flights rise south, the east north).
+const LANE_W := 13.25
+const LANE_E := 15.75
 
 
 ## Two points either side of the door between rooms `a` and `b` on storey k,
@@ -56,9 +59,9 @@ static func checkpoint_down() -> Array:
 
 ## Down the staff stair from the ground floor's landing to the vault lobby's door.
 static func staff_down_from_g() -> Array:
-	var p: Array = [Vector3(13, 0, -33.3), Vector3(13, 0, -32), Vector3(13, B1, -24), Vector3(13, B1, -23),
-		Vector3(15, B1, -23), Vector3(15, B1, -24), Vector3(15, B2, -32), Vector3(15, B2, -33), Vector3(13, B2, -33),
-		Vector3(13, B2, -26.5)]
+	var p: Array = [Vector3(LANE_W, 0, -33.3), Vector3(LANE_W, 0, -32), Vector3(LANE_W, B1, -24), Vector3(LANE_W, B1, -23),
+		Vector3(LANE_E, B1, -23), Vector3(LANE_E, B1, -24), Vector3(LANE_E, B2, -32), Vector3(LANE_E, B2, -33),
+		Vector3(LANE_W, B2, -33), Vector3(LANE_W, B2, -26)]
 	p.append(through(-2, "SST2", "VLB")[1])
 	return p
 
@@ -136,8 +139,9 @@ static func approaches() -> Array[Dictionary]:
 	var bulkhead := through(2, "ROF", "BLK")
 	roof.append(Vector3(bulkhead[0].x, ROOF, bulkhead[0].z + 1.0))
 	roof.append_array(bulkhead)
-	roof.append_array([Vector3(bulkhead[1].x, ROOF, -33), Vector3(13, ROOF, -33), Vector3(13, ROOF, -32), Vector3(13, ONE, -24),
-		Vector3(13, ONE, -23), Vector3(15, ONE, -23), Vector3(15, ONE, -24), Vector3(15, 0, -32), Vector3(15, 0, -33.3)])
+	roof.append_array([Vector3(LANE_E, ROOF, bulkhead[1].z - 1.0), Vector3(LANE_E, ROOF, -33), Vector3(LANE_W, ROOF, -33),
+		Vector3(LANE_W, ROOF, -32), Vector3(LANE_W, ONE, -24), Vector3(LANE_W, ONE, -23), Vector3(LANE_E, ONE, -23),
+		Vector3(LANE_E, ONE, -24), Vector3(LANE_E, 0, -32), Vector3(LANE_E, 0, -33.3)])
 	roof.append_array(staff_down_from_g())
 	roof.append_array(tail())
 

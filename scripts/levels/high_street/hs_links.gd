@@ -19,15 +19,19 @@ const ROOF := 7.4
 const HEAD := 2.5
 
 ## Straight flights, `low` up to `high` (unmirrored), `w` wide. `hole` false:
-## the flight opens into no floor (the atrium, the yard).
+## the flight opens into no floor (the atrium, the yard); `margin`: how much
+## wider than the flight its opening is on each side (0.1 m unless given).
 const STAIRS := [
 	# The grand stair: up through the atrium from the hall to the mezzanine's west walk.
 	{"id": "GrandStair", "low": Vector3(-5, 0, -8.5), "high": Vector3(-16, ONE, -8.5), "w": 3.0, "hole": false},
-	# The staff stair, B2 to the roof: one flight a storey, switching sides (x 12-14, 14-16).
-	{"id": "StaffStairB2", "low": Vector3(15, B2, -32), "high": Vector3(15, B1, -24), "w": 1.8},
-	{"id": "StaffStairB1", "low": Vector3(13, B1, -24), "high": Vector3(13, 0, -32), "w": 1.8},
-	{"id": "StaffStairG", "low": Vector3(15, 0, -32), "high": Vector3(15, ONE, -24), "w": 1.8},
-	{"id": "StaffStair1", "low": Vector3(13, ONE, -24), "high": Vector3(13, ROOF, -32), "w": 1.8},
+	# The staff stair, B2 to the roof: one flight a storey, switching sides (2.5 m
+	# lanes, x 12-14.5 and 14.5-17). The railing and the wall over each opening's
+	# edges stand 0.35 m off the flight, so a guard's navmesh keeps its headroom
+	# to the top (#598).
+	{"id": "StaffStairB2", "low": Vector3(15.75, B2, -32), "high": Vector3(15.75, B1, -24), "w": 1.8, "margin": 0.35},
+	{"id": "StaffStairB1", "low": Vector3(13.25, B1, -24), "high": Vector3(13.25, 0, -32), "w": 1.8, "margin": 0.35},
+	{"id": "StaffStairG", "low": Vector3(15.75, 0, -32), "high": Vector3(15.75, ONE, -24), "w": 1.8, "margin": 0.35},
+	{"id": "StaffStair1", "low": Vector3(13.25, ONE, -24), "high": Vector3(13.25, ROOF, -32), "w": 1.8, "margin": 0.35},
 	# The vault stair: from the antechamber (in sight through its glass door) down
 	# into the checkpoint, then from the checkpoint down to the vault lobby.
 	{"id": "VaultStairG", "low": Vector3(6.5, B1, -30), "high": Vector3(6.5, 0, -22), "w": 2.4},
@@ -89,7 +93,7 @@ static func stair_hole(s: Dictionary) -> Rect2:
 	var start := maxf(0.0, (rise - HEAD) * run.length() / rise - 0.3)
 	var a := Vector2(low.x, low.z) + dir * start
 	var b := Vector2(high.x, high.z)
-	var side := Vector2(-dir.y, dir.x) * (float(s.w) / 2.0 + 0.1)
+	var side := Vector2(-dir.y, dir.x) * (float(s.w) / 2.0 + float(s.get("margin", 0.1)))
 	var r := Rect2(a - side, Vector2.ZERO)
 	for p: Vector2 in [a + side, b - side, b + side]:
 		r = r.expand(p)
