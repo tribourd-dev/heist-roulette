@@ -12,6 +12,9 @@ extends RefCounted
 ## Runs of edges merge into one wall each. Pure placement: HighStreetLevel calls
 ## build(); everything mirrors through the level's helpers.
 
+## The narrowest door gap, in 1 m cells (#598): 2 m leaves a guard's 1 m path.
+const MIN_DOOR_CELLS := 2
+
 ## The coal tunnel is a crawl: its ceiling this far over its floor (m).
 const CRAWL_H := 1.3
 
@@ -84,15 +87,21 @@ static func _kind(code: String) -> String:
 
 
 ## The cells a door opens along its edge: [first cell, count, along_z]. A door
-## of width w opens round(w) cells (at least one), centred on its point as near
-## as the 1 m grid allows. Pure.
+## of width w opens w cells rounded up, and at least MIN_DOOR_CELLS (a guard's
+## navmesh keeps 0.5 m off each jamb: a 1 m gap has no path through it),
+## centred on its point as near as the 1 m grid allows. Pure.
 static func door_span(d: Array) -> Array:
 	var k := int(d[0])
 	var at: Vector2 = d[3]
-	var n := maxi(1, roundi(float(d[4])))
+	var n := door_cells(float(d[4]))
 	var on_z_line := absf(at.y - roundf(at.y)) < 0.01 and HSRooms.room_at(k, at.x, at.y - 0.5) != HSRooms.room_at(k, at.x, at.y + 0.5)
 	var along := at.x if on_z_line else at.y
 	return [roundi(along - n / 2.0), n, not on_z_line]
+
+
+## How many 1 m cells a door `w` wide opens. Pure.
+static func door_cells(w: float) -> int:
+	return maxi(MIN_DOOR_CELLS, ceili(w - 0.05))
 
 
 ## The edge cells a door opens, as keys "h:x:z" (an edge along x at line z) or

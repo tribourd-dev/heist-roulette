@@ -63,8 +63,8 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "MGR", "name": "Manager's office", "k": 1, "rects": [Rect2(-12, -34, 10, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "MTG", "name": "Meeting room", "k": 1, "rects": [Rect2(-2, -34, 6, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "SEC", "name": "Security room", "k": 1, "rects": [Rect2(4, -34, 8, 12)], "kind": ROOM, "access": STAFF},
-	{"code": "SS1", "name": "Staff stair", "k": 1, "rects": [Rect2(12, -34, 4, 12)], "kind": ROOM, "access": STAFF},
-	{"code": "CNT1", "name": "Staff canteen", "k": 1, "rects": [Rect2(16, -34, 6, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "SS1", "name": "Staff stair", "k": 1, "rects": [Rect2(12, -34, 5, 12)], "kind": ROOM, "access": STAFF},
+	{"code": "CNT1", "name": "Staff canteen", "k": 1, "rects": [Rect2(17, -34, 5, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "LNG", "name": "Executive lounge", "k": 1, "rects": [Rect2(12, -18, 10, 18)], "kind": ROOM, "access": STAFF},
 	{"code": "CST1", "name": "Café storeroom", "k": 1, "rects": [Rect2(-32, -34, 10, 34)], "kind": ROOM, "access": STAFF},
 	# --- B1, cash services (-1) ----------------------------------------------------------------
@@ -74,8 +74,8 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "ARC", "name": "Archive", "k": -1, "rects": [Rect2(-22, -34, 16, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "CNT", "name": "Counting room", "k": -1, "rects": [Rect2(-6, -34, 8, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "CHK", "name": "Checkpoint", "k": -1, "rects": [Rect2(2, -34, 10, 12)], "kind": ROOM, "access": VAULT},
-	{"code": "SST", "name": "Staff stair", "k": -1, "rects": [Rect2(12, -34, 4, 16)], "kind": ROOM, "access": STAFF},
-	{"code": "BOI", "name": "Boiler room", "k": -1, "rects": [Rect2(16, -34, 16, 16)], "kind": ROOM, "access": STAFF},
+	{"code": "SST", "name": "Staff stair", "k": -1, "rects": [Rect2(12, -34, 5, 16)], "kind": ROOM, "access": STAFF},
+	{"code": "BOI", "name": "Boiler room", "k": -1, "rects": [Rect2(17, -34, 15, 16)], "kind": ROOM, "access": STAFF},
 	{"code": "CEL", "name": "Café cellar", "k": -1, "rects": [Rect2(-32, -34, 10, 20)], "kind": ROOM, "access": STAFF},
 	{"code": "TUN", "name": "Old coal tunnel", "k": -1, "rects": [Rect2(-32, -38, 34, 4)], "kind": CRAWL, "access": STAFF},
 	{"code": "CST", "name": "Coal store", "k": -1, "rects": [Rect2(2, -38, 10, 4)], "kind": ROOM, "access": VAULT},
@@ -84,11 +84,11 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "GTH", "name": "Gate hall", "k": -2, "rects": [Rect2(-6, -34, 8, 12)], "kind": ROOM, "access": VAULT},
 	{"code": "VLT", "name": "The vault", "k": -2, "rects": [Rect2(-22, -34, 16, 16)], "kind": ROOM, "access": VAULT},
 	{"code": "BOX", "name": "Deposit-box room", "k": -2, "rects": [Rect2(-22, -18, 16, 8)], "kind": ROOM, "access": VAULT},
-	{"code": "SST2", "name": "Staff stair", "k": -2, "rects": [Rect2(12, -34, 4, 16)], "kind": ROOM, "access": STAFF},
+	{"code": "SST2", "name": "Staff stair", "k": -2, "rects": [Rect2(12, -34, 5, 16)], "kind": ROOM, "access": STAFF},
 	# --- The roof (2) --------------------------------------------------------------------------
 	{"code": "ROF", "name": "Roof", "k": 2, "rects": [Rect2(-22, -34, 34, 34), Rect2(12, -26, 10, 26)], "kind": OUTDOOR, "access": STAFF},
-	{"code": "PLT", "name": "Plant room", "k": 2, "rects": [Rect2(16, -34, 6, 8)], "kind": ROOM, "access": STAFF},
-	{"code": "BLK", "name": "Stair bulkhead", "k": 2, "rects": [Rect2(12, -34, 4, 8)], "kind": ROOM, "access": STAFF},
+	{"code": "PLT", "name": "Plant room", "k": 2, "rects": [Rect2(17, -34, 5, 8)], "kind": ROOM, "access": STAFF},
+	{"code": "BLK", "name": "Stair bulkhead", "k": 2, "rects": [Rect2(12, -34, 5, 8)], "kind": ROOM, "access": STAFF},
 ]
 
 ## Rooms reached only by a stair or a ladder (#596), no door on their storey.
@@ -133,7 +133,7 @@ const DOORS: Array = [
 	[-1, "SVC", "CHK", Vector2(9, -22), 1.6],  # east of the vault stair's flight overhead
 	[-1, "SVC", "SST", Vector2(12, -20), 1.4],
 	[-1, "DEP", "DST", Vector2(12, -10), 3.0],
-	[-1, "SST", "BOI", Vector2(16, -21), 1.4],  # by the landing, clear of the flight's opening
+	[-1, "SST", "BOI", Vector2(17, -21), 1.4],  # by the landing, clear of the flight's opening
 	[-1, "CEL", "TUN", Vector2(-27, -34), 1.2],  # the cellar's hatch into the old tunnel
 	[-1, "TUN", "CST", Vector2(2, -36), 1.2],
 	# B2
@@ -143,7 +143,7 @@ const DOORS: Array = [
 	[-2, "VLB", "SST2", Vector2(12, -26), 1.4],
 	# Roof
 	[2, "ROF", "PLT", Vector2(18, -26), 1.4],
-	[2, "ROF", "BLK", Vector2(14.5, -26), 1.2],
+	[2, "ROF", "BLK", Vector2(16, -26), 1.2],
 	[2, "ROF", "", Vector2(22, -17), 2.0],  # the fire escape's landing, through the parapet
 ]
 
