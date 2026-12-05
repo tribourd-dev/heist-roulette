@@ -105,6 +105,7 @@ const ROWS := {
 	"MGR": {"roles": [ROLE_CODE, ROLE_KEY], "layers": [4], "gives": ["digit_1", "manager"], "choice": []},  # a digit on the desk; the manager himself
 	"MTG": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_2"], "choice": ["digit_room", 0]},  # the second digit, some nights
 	"SEC": {"roles": [ROLE_POWER], "layers": [3], "gives": ["sec_override"], "choice": []},  # the console: the override keyed in; the tapes
+	"SS1": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
 	"CNT1": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_2"], "choice": ["digit_room", 2]},  # the second digit, some nights
 	"LNG": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_2"], "choice": ["digit_room", 1]},  # the second digit, some nights
 	"CST1": {"roles": [ROLE_NONE], "layers": [], "gives": [], "choice": []},  # the café's storeroom
