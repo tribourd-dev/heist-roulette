@@ -7766,7 +7766,7 @@ msgstr ""
 msgid "THE GOLDEN PARACHUTE — the owner's yacht, stern-to; the safe's below deck"
 msgstr ""
 
-#: scripts/ui/map_view.gd
+#: scripts/levels/grand_bank/grand_bank_level.gd
 msgid "THE GRAND BANK"
 msgstr ""
 

@@ -3,7 +3,7 @@ extends Node
 ## Guards and Heisting for Dummies (vault routes, #470; spec section 6): a calm
 ## guard who sees the manual lying loose within SEE_RANGE walks over, picks it
 ## up (PICK_TIME), and hands it in at the security lobby's lost-property tray
-## (GBRoomRoles.spot "SEC"), where the crew can take it back. The banner says
+## (Level.role_spot "SEC"), where the crew can take it back. The banner says
 ## "A guard found a copy of Heisting for Dummies!" and every guard is on their
 ## toes for TOES_TIME: view range x TOES_BOOST (heist.guard_view_boost). Not in
 ## the alarm (they're chasing people, not books), never a book someone holds,
@@ -140,13 +140,14 @@ func confiscate(g: Node3D) -> void:
 		return
 	m.reading = false
 	var lvl = heist.level
-	var tray: Vector3 = lvl.to_global(GBRoomRoles.spot(lvl, "SEC")) if lvl is GrandBankLevel else m.home
+	var spot: Vector3 = lvl.role_spot("SEC") if lvl is Level else Vector3.INF
+	var tray: Vector3 = lvl.to_global(spot) if spot != Vector3.INF else m.home
 	m.global_position = tray + Vector3(0, m.REST_HEIGHT, 0)
 	fetcher = null
 	_pick = 0.0
 	toes_left = TOES_TIME
 	banner_left = BANNER_TIME
-	if lvl is GrandBankLevel and lvl.errands != null:
-		lvl.errands.send_one(g, lvl.to_local(tray), 4.0, "lost property")  # he hands it in (i18n-ignore: a log tag)
+	if lvl is Level:
+		(lvl as Level).send_errand(g, lvl.to_local(tray), 4.0, "lost property")  # he hands it in (i18n-ignore: a log tag)
 	print("[manual] %s confiscated Heisting for Dummies: on the lost-property tray" % g.name)
 	heist.heist_event.emit("manual_confiscated", {"guard": str(g.name)})

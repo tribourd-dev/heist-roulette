@@ -1,7 +1,8 @@
 class_name PrepBoard
 extends Control
-## The prep board on the HUD (vault routes, #464; spec section 4), Grand Bank
-## only, from casing on: six pips under the stat chips, one per vault layer:
+## The prep board on the HUD (vault routes, #464; spec section 4), on a level
+## with vault layers (Level.vault_layers(): the Grand Bank's six, #606), from
+## casing on: a pip under the stat chips per vault layer:
 ## grey with no answer in hand, gold with at least one, green with a tick once
 ## the crew is past it. Hold `prep_board` (B; rebindable) for the full board:
 ## each layer's name, the answers the crew holds now by name ("a staff badge",
@@ -9,9 +10,9 @@ extends Control
 ## the answers still out there: it rewards errands, it doesn't spoil the search.
 ##
 ## "An answer in hand": the keyring holds a key or a note that answers the
-## layer (GBRoomRoles.answers_for), a crew member carries a tool that does, or
+## layer (Level.layer_answers), a crew member carries a tool that does, or
 ## a lever for it is in its window. Every peer computes it from synced state
-## (the keyring, the tools, the levers, GBRoomRoles.passed), REFRESH_HZ times a
+## (Level.held_answers, the tools, the levers, Level.layers_passed), REFRESH_HZ times a
 ## second. Built in code; hud.gd adds it with one line.
 
 const REFRESH_HZ := 4.0
@@ -24,6 +25,7 @@ const GREEN := Color(0.3, 0.78, 0.38)
 const TITLE_TEXT := "THE VAULT, LAYER BY LAYER"
 const NOTHING_TEXT := "nothing yet"
 const PASSED_TEXT := "passed"
+const MAX_PIPS := 8  # pips built; a level shows as many as it has layers
 
 var _pips: Array[ColorRect] = []
 var _pip_row: HBoxContainer
@@ -40,7 +42,7 @@ func _ready() -> void:
 	_pip_row.add_theme_constant_override("separation", int(PIP_GAP))
 	_pip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_pip_row)
-	for i in 6:
+	for i in MAX_PIPS:
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(PIP, PIP)
 		pip.color = GREY
@@ -83,12 +85,15 @@ func refresh(open := false) -> void:
 	if not on:
 		return
 	var states := pip_states(st)
-	for i in 6:
+	for i in MAX_PIPS:
+		_pips[i].visible = i < states.size()
+		if i >= states.size():
+			continue
 		_pips[i].color = {"grey": GREY, "gold": GOLD, "passed": GREEN}[states[i]]
 		(_pips[i].get_child(0) as Label).text = "✓" if states[i] == "passed" else str(i + 1)
 	if _panel.visible:
 		_fill(rows(st))
-	_place()
+	_place(states.size())
 
 
 ## Is it showing (the pips)? For tests.
@@ -105,13 +110,13 @@ func board_text() -> String:
 
 
 ## Under the HUD's stat chips (top right).
-func _place() -> void:
+func _place(n := 6) -> void:
 	var hud := get_parent()
 	var top := 120.0
 	if hud != null and hud.has_method("stat_chips"):
 		var chips: Control = hud.stat_chips()
 		top = chips.offset_bottom + 6.0
-	var w := 6.0 * PIP + 5.0 * PIP_GAP
+	var w := n * PIP + (n - 1) * PIP_GAP
 	var screen := size if size.x > 0.0 else get_viewport_rect().size
 	_pip_row.position = Vector2(screen.x - 16.0 - w, top)
 	_pip_row.size = Vector2(w, PIP)
@@ -141,15 +146,18 @@ func _fill(list: Array[Dictionary]) -> void:
 
 # --- Pure (tested) --------------------------------------------------------------------------
 
-## The board's state from synced nodes, or {} when there's no board (not the
-## Grand Bank, not casing or later): {keys, notes, tools, levers: {id: s}, passed}.
+## The board's state from synced nodes, or {} when there's no board (a level
+## without vault layers, not casing or later): {keys, notes, tools, levers:
+## {id: s}, passed, layers: {layer: {name}}, answers: {layer: [ids]}}.
+## `layers` and `answers` come from the level (#606); without them the pure
+## functions below fall back to the Grand Bank's table.
 static func state_of(heist: Node) -> Dictionary:
 	if heist == null or not heist.is_active():
 		return {}
 	var lvl = heist.get("level")
-	if not lvl is GrandBankLevel or (lvl as GrandBankLevel).keyring == null:
+	if not lvl is Level or not (lvl as Level).has_route_state() or (lvl as Level).vault_layers().is_empty():
 		return {}
-	var g := lvl as GrandBankLevel
+	var g := lvl as Level
 	var tools: Array[String] = []
 	for p in heist.get_players():
 		var t: String = heist.carried_tool(p.name.to_int())
@@ -159,19 +167,30 @@ static func state_of(heist: Node) -> Dictionary:
 	for n in g.get_tree().get_nodes_in_group("gb_levers") if g.is_inside_tree() else []:
 		if n is GBLever and (n as GBLever).active():
 			levers[(n as GBLever).lever_id] = (n as GBLever).seconds_left()
-	var passed: Array[int] = []
-	if g.room_roles != null:
-		passed.assign(Array(g.room_roles.passed))
-	var st := {"keys": Array(g.keyring.keys), "notes": Array(g.keyring.notes), "tools": tools, "levers": levers, "passed": passed}
+	var held := g.held_answers()
+	var layers := g.vault_layers()
+	var answers := {}
+	for layer: int in layers:
+		answers[layer] = g.layer_answers(layer)
+	var st := {"keys": held.get("keys", []), "notes": held.get("notes", []), "tools": tools, "levers": levers,
+		"passed": g.layers_passed(), "layers": layers, "answers": answers, "level": g}
 	if g.has_meta("inspection_at"):
 		st["inspection_at"] = float(g.get_meta("inspection_at"))  # the president's diary (roles/scy_diary.gd, #479)
 	return st
 
 
-## "grey", "gold" or "passed" for layers 1-6.
+## The layer numbers on the board, in order (the Grand Bank's 1-6 by default).
+static func layers_of(st: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	out.assign(st.get("layers", GBRoomRoles.LAYER_NAMES).keys())
+	out.sort()
+	return out
+
+
+## "grey", "gold" or "passed" for each layer.
 static func pip_states(st: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	for layer in range(1, 7):
+	for layer in layers_of(st):
 		if layer in st.get("passed", []):
 			out.append("passed")
 		elif not held(st, layer).is_empty():
@@ -185,7 +204,8 @@ static func pip_states(st: Dictionary) -> Array[String]:
 static func held(st: Dictionary, layer: int) -> Array[String]:
 	var out: Array[String] = []
 	var have: Array = st.get("keys", []) + st.get("notes", []) + st.get("tools", []) + st.get("levers", {}).keys()
-	for id: String in GBRoomRoles.answers_for(layer):
+	var ids: Array = st.answers.get(layer, []) if st.has("answers") else GBRoomRoles.answers_for(layer)
+	for id: String in ids:
 		if id in have and not id in out:
 			out.append(id)
 	return out
@@ -195,36 +215,42 @@ static func held(st: Dictionary, layer: int) -> Array[String]:
 static func rows(st: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var levers: Dictionary = st.get("levers", {})
-	for layer in range(1, 7):
+	var names: Dictionary = st.get("layers", GBRoomRoles.LAYER_NAMES)
+	for layer in layers_of(st):
 		var answers: Array[String] = []
 		for id in held(st, layer):
-			var text := answer_name(id)
+			var text := answer_name(id, st.get("level"))
 			if levers.has(id):
 				text = I18n.t("%s: %d s") % [text, int(levers[id])]
 			elif id == "inspection_time" and st.has("inspection_at"):
 				text = I18n.t("Inspection at %s") % BankClock.face(float(st.inspection_at))
 			if not text in answers:
 				answers.append(text)
-		out.append({"layer": layer, "name": I18n.t(GBRoomRoles.LAYER_NAMES[layer].name), "answers": answers,
+		out.append({"layer": layer, "name": I18n.t(names[layer].name), "answers": answers,
 			"passed": layer in st.get("passed", [])})
 	return out
 
 
-## What players call an answer id (a key, a note, a lever or a tool).
-static func answer_name(id: String) -> String:
+## What players call an answer id (a key, a note, a lever or a tool): the
+## level's own name for it (Level.answer_name; the Grand Bank's by default),
+## else a van tool's.
+static func answer_name(id: String, lvl: Variant = null) -> String:
+	var own: String = (lvl as Level).answer_name(id) if lvl is Level else _grand_bank_name(id)
+	if own != "":
+		return own
+	if Tools.DEFS.has(id):
+		return I18n.t(Tools.DEFS[id].name)
+	return id
+
+
+static func _grand_bank_name(id: String) -> String:
 	if GBKeyring.NAMES.has(id):
 		return GBKeyring.name_of(id)
 	if GBKeyring.NOTES.has(id):
 		return GBKeyring.note_name(id)
 	if GBRoomRoles.LEVER_NAMES.has(id):
 		return I18n.t(GBRoomRoles.LEVER_NAMES[id].name)
-	if Tools.DEFS.has(id):
-		return I18n.t(Tools.DEFS[id].name)
 	if id == BullionCart.JACK_ID:
 		return I18n.t(GBPlsJack.NAME_TEXT)
-	return id
+	return ""
 
-
-## Layers someone at any of `crew_positions` (level space) is past (GBRoomRoles).
-static func passed_layers(lvl: GrandBankLevel, crew_positions: Array[Vector3]) -> Array[int]:
-	return GBRoomRoles.passed_layers(lvl.mirrored, crew_positions)

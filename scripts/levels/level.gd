@@ -860,6 +860,94 @@ func vault_routes() -> Array[Dictionary]:
 	return []
 
 
+# --- The route framework's level interface (#606) ----------------------------------
+# The route board, the route tracker, the prep board, Heisting for Dummies and
+# the map item ask these instead of a level class. The defaults mean "none":
+# no map, no layers. The Grand Bank (GrandBankLevel) answered them first; the
+# High Street Branch is the second.
+
+## The level's room table: a script with static rooms(), rooms_on(k) and
+## room_at(k, x, z) and the constants PLAN (Rect2), LOWEST and HIGHEST
+## (storeys), as GrandBankRooms. null: no room plan (no map item, no photos,
+## no rooms for route steps).
+func room_table() -> Script:
+	return null
+
+
+## The map item's title (translated): the level's name by default.
+func map_title() -> String:
+	return display_name().to_upper()
+
+
+## The map's name for storey `k` (translated), "" when it has none.
+func floor_name(_k: int) -> String:
+	return ""
+
+
+## How the map draws a room of `kind`: "room", "open" (open floor), "void" (a
+## hole, unnamed) or "well" (a hole with its name on it).
+func map_style(kind: String) -> String:
+	match kind:
+		"open":
+			return "open"
+		"void":
+			return "void"
+	return "room"
+
+
+## The vault's layers in order: {layer (1..n): {"name": untranslated}}. Empty:
+## no layers (no prep board).
+func vault_layers() -> Dictionary:
+	return {}
+
+
+## The ids (keys, notes, tools, levers) that get the crew past `layer`.
+func layer_answers(_layer: int) -> Array[String]:
+	return []
+
+
+## What players call one of this level's answer ids (translated), "" when the
+## id isn't the level's own (a van tool: the caller names it).
+func answer_name(_id: String) -> String:
+	return ""
+
+
+## Does the level keep route state (keys and notes found, layers passed)?
+## False: no prep board, no tracker facts from it.
+func has_route_state() -> bool:
+	return false
+
+
+## The keys and the notes the crew holds: {keys, notes}, Arrays of ids. Synced.
+func held_answers() -> Dictionary:
+	return {"keys": [], "notes": []}
+
+
+## The layers some crew member has got past. Synced.
+func layers_passed() -> Array[int]:
+	return []
+
+
+## The code of the room at a level-local point ("" outside every room).
+func room_code_at(at: Vector3) -> String:
+	var t: Variant = room_table()
+	if t == null:
+		return ""
+	return t.room_at(Storey.of(at.y), -at.x if mirrored else at.x, at.z)
+
+
+## A level-local floor point in the room with role code `code` (the
+## lost-property tray), or Vector3.INF when the level has none.
+func role_spot(_code: String) -> Vector3:
+	return Vector3.INF
+
+
+## Host: send a member of staff `who` to a level-local point on an errand
+## (the Grand Bank's GBErrands). False when the level has no errands.
+func send_errand(_who: Node3D, _to: Vector3, _wait: float, _why: String) -> bool:
+	return false
+
+
 ## The level's pacing (Grand Bank, spec section 4): overrides of the police
 ## timer and the assault clock per tier ({"police": {tier: s}, "assault":
 ## {tier: s}}), "wave_interval" (s), "max_officers", a fixed "score_line"

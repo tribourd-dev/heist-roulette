@@ -12,12 +12,16 @@ extends Node
 ##
 ## Host-authoritative. Synced: `route_id`, `done`, `skipped`, `current`.
 ## Clients rebuild the route's steps from the layout (GBVaultRoutes is pure).
+##
+## Level-agnostic (#606): it asks the Level interface (vault_routes(),
+## room_code_at(), held_answers(), layers_passed()), so any level with vault
+## routes builds one (the Grand Bank, the High Street Branch).
 
 const NetUtil := preload("res://scripts/net_util.gd")
 const CHECK_HZ := 8.0  # 8 a second: with the sync and the line, a client sees a step within 0.5 s (A7, #579)
 const ROUTE_BONUS := 1000
 
-var lvl: GrandBankLevel
+var lvl: Level
 var heist: Node
 
 # Synced
@@ -32,7 +36,7 @@ var _events: Array[Dictionary] = []
 var _acc := 0.0
 
 
-static func build(level: GrandBankLevel) -> GBRouteTracker:
+static func build(level: Level) -> GBRouteTracker:
 	var t := GBRouteTracker.new()
 	t.name = "RouteTracker"
 	t.lvl = level
@@ -90,7 +94,7 @@ func bonus() -> int:
 ## The bonus on the heist node's level (Roles' payout context), 0 elsewhere.
 static func bonus_for(h: Node) -> int:
 	var l = h.get("level") if h != null else null
-	var t = l.get_node_or_null("RouteTracker") if l is GrandBankLevel else null
+	var t = l.get_node_or_null("RouteTracker") if l is Level else null
 	return t.bonus() if t != null else 0
 
 
@@ -236,17 +240,17 @@ func facts() -> Dictionary:
 			open_gates.append(id)
 	var rooms: Array[String] = []
 	for p in heist.get_players():
-		var at := lvl.to_local((p as Node3D).global_position)
-		var code := GrandBankRooms.room_at(Storey.of(at.y), -at.x if lvl.mirrored else at.x, at.z)
+		var code := lvl.room_code_at(lvl.to_local((p as Node3D).global_position))
 		if not code in rooms:
 			rooms.append(code)
+	var held := lvl.held_answers()
 	return {
-		"keys": Array(lvl.keyring.keys) if lvl.keyring != null else [],
-		"notes": Array(lvl.keyring.notes) if lvl.keyring != null else [],
+		"keys": held.get("keys", []),
+		"notes": held.get("notes", []),
 		"events": _events,
 		"open_gates": open_gates,
 		"crew_rooms": rooms,
-		"passed": Array(lvl.room_roles.passed) if lvl.room_roles != null else [],
+		"passed": lvl.layers_passed(),
 		"secured": int(heist.get("_secured_count")),
 		"escaped": heist.state == heist.State.ESCAPED,
 		"levers": _levers.keys(),

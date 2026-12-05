@@ -44,7 +44,7 @@ func photo(level: Node3D, code: String) -> Texture2D:
 	_follow(level)
 	if _cache.has(code):
 		return _cache[code]
-	if not code in _queue and room_of(code).size() > 0:
+	if not code in _queue and room_of(code, table_of(level)).size() > 0:
 		_queue.append(code)
 	return null
 
@@ -93,7 +93,7 @@ func _process(_delta: float) -> void:
 ## room's corner, read back into an image. No point-light shadows and a short
 ## far plane: it's a polaroid.
 func _take(lvl: Node3D, code: String) -> void:
-	var p := pose(room_of(code), bool(lvl.get("mirrored")))
+	var p := pose(room_of(code, table_of(lvl)), bool(lvl.get("mirrored")))
 	if p.is_empty():
 		return
 	_busy = true
@@ -130,10 +130,16 @@ func _take(lvl: Node3D, code: String) -> void:
 	_busy = false
 
 
-## The Grand Bank room with this code: {code, name, k, rect (its biggest)}, or
-## {} when the code names no room. Pure.
-static func room_of(code: String) -> Dictionary:
-	for r: Dictionary in GrandBankRooms.rooms():
+## The room table of `level` (Level.room_table(), #606), or null.
+static func table_of(level: Node) -> Script:
+	return (level as Level).room_table() if level is Level else null
+
+
+## The room with this code in `table` (the Grand Bank's by default): {code,
+## name, k, rect (its biggest)}, or {} when the code names no room. Pure.
+static func room_of(code: String, table: Script = null) -> Dictionary:
+	var t: Variant = table if table != null else GrandBankRooms
+	for r: Dictionary in t.rooms():
 		if r.code != code:
 			continue
 		var big: Rect2 = r.rects[0]

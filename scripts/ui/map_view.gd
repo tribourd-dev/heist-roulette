@@ -3,14 +3,14 @@ extends Control
 ## The bank's map, unfolded in your hands (#575): a paper floor plan on the
 ## right of the reader's screen, only while they read it (MapItem.reading).
 ## It shows the floor the reader stands on (Storey.of): every room of
-## GrandBankRooms outlined and named (names wrap, then shrink, then fall back
+## the level's room table (Level.room_table(), #606: GrandBankRooms on the
+## Grand Bank) outlined and named (names wrap, then shrink, then fall back
 ## to the room's code), open areas lighter, voids and shafts hatched, YOU ARE
 ## HERE as an arrow with the reader's facing, and the rest of the crew on that
 ## floor as dots. North (-z) is up; a mirrored layout draws mirrored, as built.
 ## It redraws every frame while open (the arrow moves); the plan itself is
 ## cheap (about 40 rects a floor). Built in code; hud.gd adds it with one line.
 
-const TITLE_TEXT := "THE GRAND BANK"
 const HERE_TEXT := "YOU ARE HERE"
 ## How much of the screen the sheet may take.
 const SCREEN_W := 0.5
@@ -41,7 +41,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	_heist = get_tree().get_first_node_in_group("heist") if is_inside_tree() else null
 	_me = multiplayer.get_unique_id() if multiplayer.has_multiplayer_peer() else 0
-	var on := _heist != null and MapItem.reading_by(_heist, _me) and _heist.get("level") is GrandBankLevel
+	var lvl = _heist.get("level") if _heist != null else null
+	var on := lvl is Level and (lvl as Level).room_table() != null and MapItem.reading_by(_heist, _me)
 	visible = on
 	if on:
 		queue_redraw()
@@ -49,10 +50,11 @@ func _process(_delta: float) -> void:
 
 ## The sheet's rect on a `screen` this size (the viewport's by default; the
 ## HUD's own size isn't the screen's). The plan keeps its shape.
-func sheet_rect(screen := Vector2.ZERO) -> Rect2:
+func sheet_rect(screen := Vector2.ZERO, table: Script = null) -> Rect2:
 	if screen == Vector2.ZERO:
 		screen = get_viewport_rect().size
-	var plan := GrandBankRooms.PLAN.size
+	var tab: Variant = _table(table)
+	var plan: Vector2 = (tab.PLAN as Rect2).size
 	var max_size := screen * Vector2(SCREEN_W, SCREEN_H)
 	var inner := max_size - Vector2(PAD * 2.0, PAD * 2.0 + TITLE_H)
 	var s := minf(inner.x / plan.x, inner.y / plan.y)
@@ -61,8 +63,9 @@ func sheet_rect(screen := Vector2.ZERO) -> Rect2:
 
 
 ## Plan point (level x, z) -> screen, inside `sheet`. Pure.
-static func to_screen(p: Vector2, sheet: Rect2) -> Vector2:
-	var plan := GrandBankRooms.PLAN
+static func to_screen(p: Vector2, sheet: Rect2, table: Script = null) -> Vector2:
+	var tab: Variant = _table(table)
+	var plan: Rect2 = tab.PLAN
 	var s := (sheet.size.x - PAD * 2.0) / plan.size.x
 	return sheet.position + Vector2(PAD, PAD + TITLE_H) + (p - plan.position) * s
 
@@ -73,8 +76,14 @@ static func plan_rect(r: Rect2, mirrored: bool) -> Rect2:
 
 
 ## The floor `y` stands on, as the map shows it.
-static func floor_of(y: float) -> int:
-	return clampi(Storey.of(y), GrandBankRooms.LOWEST, GrandBankRooms.HIGHEST)
+static func floor_of(y: float, table: Script = null) -> int:
+	var t: Variant = _table(table)
+	return clampi(Storey.of(y), t.LOWEST, t.HIGHEST)
+
+
+## The room table to draw: `table`, or the Grand Bank's.
+static func _table(table: Script) -> Script:
+	return table if table != null else GrandBankRooms
 
 
 ## How a room's name fits a box `w` x `h` (pixels): [lines, font size], or
@@ -97,38 +106,39 @@ static func fit_name(font: Font, name: String, code: String, w: float, h: float)
 func _draw() -> void:
 	if _heist == null:
 		return
-	var lvl := _heist.get("level") as GrandBankLevel
+	var lvl := _heist.get("level") as Level
 	var me: Node3D = _heist.get_player(_me) if _me != 0 else null
-	if lvl == null or me == null:
+	if lvl == null or me == null or lvl.room_table() == null:
 		return
+	var t: Variant = lvl.room_table()
 	var font := ThemeDB.fallback_font
-	var sheet := sheet_rect()
+	var sheet := sheet_rect(Vector2.ZERO, t)
 	draw_rect(sheet.grow(3.0), PAPER_EDGE)
 	draw_rect(sheet, PAPER)
-	var k := floor_of(me.global_position.y)
-	var floor_name: String = tr(GBLandmarks.LEVELS[k + 2]) if k + 2 < GBLandmarks.LEVELS.size() else ""
-	draw_string(font, sheet.position + Vector2(PAD, PAD + 18.0), tr(TITLE_TEXT) + "  ·  " + floor_name,
+	var k := floor_of(me.global_position.y, t)
+	var floor_name := lvl.floor_name(k)
+	draw_string(font, sheet.position + Vector2(PAD, PAD + 18.0), lvl.map_title() + "  ·  " + floor_name,
 		HORIZONTAL_ALIGNMENT_LEFT, sheet.size.x - PAD * 2.0, 18, INK)
-	var s := (sheet.size.x - PAD * 2.0) / GrandBankRooms.PLAN.size.x
+	var s := (sheet.size.x - PAD * 2.0) / (t.PLAN as Rect2).size.x
 	# Rooms first (fills and outlines), then their names on top.
 	var names: Array = []
-	for room: Dictionary in GrandBankRooms.rooms_on(k):
-		var kind: String = room.kind
+	for room: Dictionary in t.rooms_on(k):
+		var style := lvl.map_style(room.kind)
 		var fill := ROOM_FILL
-		if kind == GrandBankRooms.OPEN or kind == GrandBankRooms.BALCONY:
+		if style == "open":
 			fill = OPEN_FILL
-		elif kind in [GrandBankRooms.VOID, GrandBankRooms.SHAFT, GrandBankRooms.WELL]:
+		elif style == "void" or style == "well":
 			fill = VOID_FILL
 		var biggest := Rect2()
 		for r: Rect2 in room.rects:
 			var pr := plan_rect(r, lvl.mirrored)
-			var a := to_screen(pr.position, sheet)
+			var a := to_screen(pr.position, sheet, t)
 			var box := Rect2(a, pr.size * s)
 			draw_rect(box, fill)
 			draw_rect(box, INK_DIM, false, 1.0)
 			if pr.get_area() > biggest.get_area():
 				biggest = box
-		if kind != GrandBankRooms.VOID and kind != GrandBankRooms.SHAFT and biggest.get_area() > 0.0:
+		if style != "void" and biggest.get_area() > 0.0:
 			names.append([room, biggest])
 	for n: Array in names:
 		var room: Dictionary = n[0]
@@ -145,16 +155,16 @@ func _draw() -> void:
 	var players_root: Node = _heist.get("players_root")
 	if players_root != null:
 		for p in players_root.get_children():
-			if p is Node3D and p != me and floor_of((p as Node3D).global_position.y) == k:
+			if p is Node3D and p != me and floor_of((p as Node3D).global_position.y, t) == k:
 				var g := (p as Node3D).global_position
-				draw_circle(to_screen(Vector2(g.x, g.z), sheet), 5.0, CREW)
-	_draw_here(font, me, sheet)
+				draw_circle(to_screen(Vector2(g.x, g.z), sheet, t), 5.0, CREW)
+	_draw_here(font, me, sheet, t)
 
 
 ## YOU ARE HERE: an arrow along the reader's facing (they look down -z, turned by yaw).
-func _draw_here(font: Font, me: Node3D, sheet: Rect2) -> void:
+func _draw_here(font: Font, me: Node3D, sheet: Rect2, table: Script) -> void:
 	var g := me.global_position
-	var c := to_screen(Vector2(g.x, g.z), sheet)
+	var c := to_screen(Vector2(g.x, g.z), sheet, table)
 	var yaw := me.global_rotation.y
 	var fwd := Vector2(-sin(yaw), -cos(yaw))
 	var side := Vector2(-fwd.y, fwd.x)
