@@ -295,6 +295,8 @@ static func shows(tags: PackedStringArray, visible: Dictionary) -> bool:
 
 # --- Every peer with a camera: hiding what can't be seen ----------------------------------
 
+## A hidden visual's visibility range starts this far away: never drawn (#584).
+const HIDDEN_FROM := 1.0e6
 var mirrored := false
 ## Static things: [GeometryInstance3D or Light3D, its tags, its own layers, shown].
 var _static: Array = []
@@ -378,6 +380,14 @@ func _level_box(v: VisualInstance3D) -> AABB:
 
 
 ## How many visuals are hidden right now (tests, the perf notes).
+## Is `v` hidden by district culling now (its visibility range, or a light's
+## or other visual's layers)? Pure but for the node.
+static func is_hidden(v: VisualInstance3D) -> bool:
+	if v is GeometryInstance3D and (v as GeometryInstance3D).visibility_range_begin >= HIDDEN_FROM:
+		return true
+	return v.layers == 0
+
+
 func hidden_count() -> int:
 	var n := 0
 	for e in _static:
@@ -484,6 +494,15 @@ func _apply(e: Array, show: bool) -> void:
 			e[1].drawn = show
 	elif e[0] is Light3D:
 		(e[0] as Light3D).visible = show
+	elif e[0] is GeometryInstance3D:
+		# Hidden by its visibility range, not its render layers (#584): the renderer
+		# filters light pairs by layer mask, so geometry that changed while its layers
+		# were 0 stayed paired; every light then errored when freed ("indexing did not
+		# unpair geometries from light", ~1,000 a Play again) and the next swap crashed.
+		var gi := e[0] as GeometryInstance3D
+		if not gi.has_meta("gb_begin"):
+			gi.set_meta("gb_begin", gi.visibility_range_begin)
+		gi.visibility_range_begin = float(gi.get_meta("gb_begin")) if show else HIDDEN_FROM
 	else:
 		(e[0] as VisualInstance3D).layers = e[2] if show else 0
 
