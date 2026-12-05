@@ -989,6 +989,9 @@ msgstr ""
 msgid "B2  BULLION"
 msgstr ""
 
+msgid "B2  THE VAULT"
+msgstr ""
+
 msgid "BANANA PEEL HLDGS ▼9"
 msgstr ""
 
@@ -1046,13 +1049,22 @@ msgstr ""
 msgid "Back lane"
 msgstr ""
 
+msgid "Back page of the safe book. Copy it neatly!"
+msgstr ""
+
 msgid "Back to the character you last saved"
+msgstr ""
+
+msgid "Badge out, chin up. She waves colleagues through."
 msgstr ""
 
 msgid "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming."
 msgstr ""
 
 msgid "Bags up the dumbwaiter, out by the back lane"
+msgstr ""
+
+msgid "Bags up the dumbwaiter, you up the lane."
 msgstr ""
 
 msgid "Balcony"
@@ -1101,6 +1113,9 @@ msgstr "Títulos ao portador"
 msgid "Before he sorts the post! He's quick."
 msgstr ""
 
+msgid "Behind the coal. Wash hands after."
+msgstr ""
+
 msgid "Better Luck Next Time"
 msgstr "Mais sorte na próxima"
 
@@ -1114,6 +1129,9 @@ msgid "Big Spender"
 msgstr "Gastador"
 
 msgid "Big lever on the roof. Then it's dark."
+msgstr ""
+
+msgid "Birthday list. Happy birthday, Doreen!"
 msgstr ""
 
 msgid "Black"
@@ -1182,6 +1200,9 @@ msgstr ""
 msgid "Book a deposit viewing downstairs"
 msgstr ""
 
+msgid "Book it as Mr. Smith. Everyone is Mr. Smith."
+msgstr ""
+
 msgid "Booked: find the vault clerk in the deposit hall downstairs"
 msgstr ""
 
@@ -1225,6 +1246,9 @@ msgstr "Abra algo do jeito barulhento."
 
 msgid "Break the door open (loud)"
 msgstr "Arrombar a porta (barulhento)"
+
+msgid "Break the glass. Act surprised."
+msgstr ""
 
 msgid "Bucket"
 msgstr ""
@@ -1768,6 +1792,9 @@ msgstr ""
 msgid "Crouch the whole way. Barrels roll."
 msgstr ""
 
+msgid "Crouch. Crawl. Don't sneeze."
+msgstr ""
+
 msgid "Crowd Control"
 msgstr "Controle de multidão"
 
@@ -1823,6 +1850,9 @@ msgid "Cut the skylight"
 msgstr ""
 
 msgid "Cut the yard gate"
+msgstr ""
+
+msgid "Cutters through the cage. Bag the shiny stuff."
 msgstr ""
 
 #, c-format
@@ -2031,6 +2061,9 @@ msgstr ""
 
 msgid "Drill open a vault or a safe."
 msgstr "Abra um cofre ou uma caixa-forte com a furadeira."
+
+msgid "Drill or charge. Not both. NOT both."
+msgstr ""
 
 msgid "Drill out the padlock (loud)"
 msgstr ""
@@ -2326,6 +2359,9 @@ msgstr ""
 msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact})."
 msgstr ""
 
+msgid "Filed under T. For Time. Or Tuesday."
+msgstr ""
+
 msgid "Finally."
 msgstr ""
 
@@ -2375,6 +2411,9 @@ msgid "Fire a warning shot."
 msgstr ""
 
 msgid "Fire door"
+msgstr ""
+
+msgid "Fire escape, alley, van. Don't stop for selfies."
 msgstr ""
 
 msgid "Firing…"
@@ -2498,6 +2537,9 @@ msgid "Fullscreen"
 msgstr "Tela cheia"
 
 msgid "G  GRAND HALL"
+msgstr ""
+
+msgid "G  THE HALL"
 msgstr ""
 
 msgid "G lets go. It won't take stairs"
@@ -2823,6 +2865,9 @@ msgstr "HEIST ROULETTE"
 msgid "HEISTING FOR DUMMIES"
 msgstr ""
 
+msgid "HIGH STREET"
+msgstr ""
+
 msgid "HIGH STREET — the branch with the vault two floors down"
 msgstr ""
 
@@ -2931,6 +2976,9 @@ msgid "Have you tried the free pens?"
 msgstr ""
 
 msgid "He carries a key"
+msgstr ""
+
+msgid "He thinks we're head office. KEEP it that way."
 msgstr ""
 
 msgid "He was right about the soup."
@@ -3568,6 +3616,9 @@ msgstr ""
 msgid "Jam this camera"
 msgstr "Bloquear esta câmera"
 
+msgid "Jammer on the panel. The gate sulks, then gives."
+msgstr ""
+
 #, c-format
 msgid "Jammer recharging (%d s)"
 msgstr "Bloqueador recarregando (%d s)"
@@ -3610,6 +3661,9 @@ msgid "Keep holding them — the knot is being pulled tight"
 msgstr ""
 
 msgid "Keep the job undone: a crew still working is a crew still here when the sting lands."
+msgstr ""
+
+msgid "Key by the counting machine. Don't count it."
 msgstr ""
 
 msgid "Key cabinet, left of the rifles. Don't touch the rifles."
@@ -3830,6 +3884,9 @@ msgstr ""
 msgid "Locker %d: the rota said this one"
 msgstr ""
 
+msgid "Locker number's on the ROTA. Not guessing again."
+msgstr ""
+
 msgid "Lockpicks"
 msgstr "Gazuas"
 
@@ -3879,6 +3936,9 @@ msgstr "Perca como sabotador."
 
 msgid "Lost connection to the host."
 msgstr "Conexão com o anfitrião perdida."
+
+msgid "Loud. Very loud. Earplugs in the van."
+msgstr ""
 
 msgid "Loudest"
 msgstr ""
@@ -4516,6 +4576,9 @@ msgstr ""
 msgid "One does try to keep standards."
 msgstr ""
 
+msgid "One minute of dark cameras. Not two. ONE."
+msgstr ""
+
 msgid "One moment, I'll ring the manager."
 msgstr ""
 
@@ -4840,6 +4903,9 @@ msgstr ""
 msgid "Pin %d/%d — press {interact} when the needle is in the gold"
 msgstr "Pino %d/%d — aperte {interact} quando a agulha estiver no dourado"
 
+msgid "Pipe rack, boiler room. Warm handles."
+msgstr ""
+
 msgid "Pistol"
 msgstr ""
 
@@ -5051,6 +5117,9 @@ msgstr ""
 msgid "Put your ear to the dial"
 msgstr ""
 
+msgid "Queue like you mean it. Nobody suspects a queue."
+msgstr ""
+
 msgid "Quick hands"
 msgstr ""
 
@@ -5156,6 +5225,9 @@ msgid "Reboot the camera server"
 msgstr ""
 
 msgid "Records"
+msgstr ""
+
+msgid "Records have the last digit. Dial ALL three."
 msgstr ""
 
 msgid "Refresh friends' games"
@@ -5469,6 +5541,9 @@ msgstr ""
 msgid "Security room"
 msgstr ""
 
+msgid "Security room, first floor. Type, don't mash."
+msgstr ""
+
 msgid "Security wing"
 msgstr ""
 
@@ -5639,6 +5714,12 @@ msgstr ""
 msgid "Smash-and-grab"
 msgstr ""
 
+msgid "Smells of coffee and coal. Mostly coal."
+msgstr ""
+
+msgid "Smile for the news van. Then give them a bag."
+msgstr ""
+
 msgid "Smile. Customers smile. Probably."
 msgstr ""
 
@@ -5768,6 +5849,9 @@ msgstr ""
 msgid "Stamped: the inspection order is on your keyring"
 msgstr ""
 
+msgid "Stand BACK from the charge. Further. More."
+msgstr ""
+
 msgid "Stand BACK. Further. Further than that."
 msgstr ""
 
@@ -5834,6 +5918,9 @@ msgstr ""
 
 msgid "Stick sensitivity"
 msgstr "Sensibilidade do analógico"
+
+msgid "Sticky note. Of course it's a sticky note."
+msgstr ""
 
 msgid "Still don't know. Still mopping."
 msgstr ""
@@ -6679,6 +6766,9 @@ msgid "The floor? In this suit? No."
 msgstr ""
 
 msgid "The forged provenance papers"
+msgstr ""
+
+msgid "The fridge. Behind the takeaway menus."
 msgstr ""
 
 msgid "The front door and the tellers' gate"
@@ -7611,6 +7701,9 @@ msgstr ""
 msgid "Under the boardwalk"
 msgstr ""
 
+msgid "Under the decanter. Don't drink the decanter."
+msgstr ""
+
 msgid "Undo changes"
 msgstr ""
 
@@ -7857,6 +7950,9 @@ msgstr ""
 msgid "Watch again"
 msgstr ""
 
+msgid "Watch the clocks. Go when it opens. GO."
+msgstr ""
+
 msgid "Watches"
 msgstr ""
 
@@ -7939,6 +8035,9 @@ msgstr ""
 
 msgid "White"
 msgstr "Branco"
+
+msgid "Whiteboard, bottom corner, under 'synergy'."
+msgstr ""
 
 msgid "Who are you surrendering to? ...Oh. Oh no."
 msgstr ""
@@ -8041,6 +8140,9 @@ msgid "YOUR PAYOUT"
 msgstr "SEU PAGAMENTO"
 
 msgid "Yard"
+msgstr ""
+
+msgid "Yard, dock, van. Wave at nobody."
 msgstr ""
 
 msgid "Yeah?"

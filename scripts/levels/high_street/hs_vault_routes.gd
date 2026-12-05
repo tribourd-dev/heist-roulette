@@ -18,6 +18,10 @@ extends RefCounted
 const MIN_STEPS := 7
 const MAX_STEPS := 10
 const SHORT_MAX := 48
+## Heisting for Dummies' chapters are the Grand Bank's six layers
+## (ManualItem.CHAPTERS); High Street's vault door and cage read the Grand
+## Bank's door and gold chapters (a step's "chapter", #609).
+const CHAPTER := {4: 5, 5: 6}
 
 ## The three routes' names and styles, in card order.
 const STYLES := [
@@ -146,7 +150,10 @@ static func build_steps(template: Array, ch: Dictionary) -> Array[Dictionary]:
 	for slot: Array in template:
 		for cand: Dictionary in slot:
 			if HSRoomRoles.available_on(cand.room, ch):
-				steps.append(cand.duplicate(true))
+				var s: Dictionary = cand.duplicate(true)
+				if CHAPTER.has(int(s.layer)):
+					s["chapter"] = CHAPTER[int(s.layer)]
+				steps.append(s)
 				break
 	return steps
 
