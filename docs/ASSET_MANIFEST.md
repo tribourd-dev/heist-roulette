@@ -637,6 +637,7 @@ Built in code (`gb_dressing.gd`, `gb_furniture.gd`), no asset files: GBFurniture
 | `fx_pest_haze`, `prop_pest_tent_sign` | translucent green sheets; "PEST CONTROL — KEEP OUT" labels | the east wing's ground floor (pest control) | a fog volume and tent tape |
 | `prop_reno_board`, `prop_tarp`, `prop_stud_wall`, `prop_rubble` | plywood box, blue tarp boxes, a pale wall panel with a sign, brick-coloured boxes | the renovation hole, the control room's skylight, the deposit hall's south wall, the spur's mouth | plywood sheet, tarp with ropes, plasterboard on studs, a collapsed tunnel |
 | `amb_room_grand_bank.ogg` | the small bank's room tone (`Loops.ROOM_STAND_INS`) | the Head Office | a bigger, echoing marble-hall tone **Delivered 2026-12-04** (generated). |
+| `amb_room_high_street.ogg` | the small bank's room tone (`Loops.ROOM_STAND_INS`, #624) | the High Street Branch | a mid-sized high-street banking hall: air conditioning, a far-off till, street traffic through the glass |
 
 ## Grand Bank polish pass (gb-polish, 2026-12-02; code-built placeholders today)
 

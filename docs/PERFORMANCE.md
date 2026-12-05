@@ -639,3 +639,24 @@ Bank, seed 0, windowed 1280x720, the host standing in the hall at (0, -1) with t
 
 The same within noise (this run was capped at 60 Hz). About 15 more nodes per NPC; no skeletons or animation players any more.
 
+
+## High Street: a full crew and the clock (#624), 2026-12-05
+
+**Host cost, 4 players.** Host plus 3 `--join --bot` clients walking, headless, `--perf=20` on the host, two runs each, alternating, same machine:
+
+| Target | Process ms avg | Physics ms avg | Nodes | Memory |
+|---|---|---|---|---|
+| High Street (seed 0) | 3.10 / 3.31 | 4.81 / 4.79 | 2586 | 225.5 MB |
+| Grand Bank (seed 0) | 5.94 / 5.32 | 4.22 / 4.64 | 6591 | 367 MB |
+
+Windowed 1280x720 (`tools/bench.sh` now includes High Street): High Street 59 fps, 1495 draw calls, 286 MB; Grand Bank 58 fps, 1607 draw calls, 470 MB (60 Hz cap). High Street costs the host less than the Grand Bank on every count but physics, which is within noise.
+
+**Heist time.** `--dev-grand-run --level=high_street` (`HSDevCrewRun`), crew 3, every route on seeds 0, 1, 2 and 7. Steps are walked at the player's speed (crept on The Night Shift), tools fetched from the van's rack, the trusted escort walked, a timed gate waited out; then the crew carries at carrying speed. Guards, civilians and cameras are parked, so these are **lower bounds**: a perfect crew that knows the route and never hides.
+
+| Route | Vault reached | Score line ($19,000) met | Grab-and-go (line + the walk home) | Greedy (everything) | Take |
+|---|---|---|---|---|---|
+| The Customer | 2:50-2:51 | 4:01-4:03 | 4:03-4:05 | 7:17-8:03 | $69,100-71,200 |
+| The Night Shift | 7:07-9:20 | 8:19-10:31 | 8:21-10:33 | 11:58-14:32 | $69,100-71,200 |
+| The Fire Drill | 3:41-3:42 | 4:30-4:31 | 4:33-4:34 | 8:07-8:39 | $69,600-71,700 |
+
+Greedy takes about 1.4-2× as long as grab-and-go on every route, so the choice between them is real. But an ideal crew is well under #621's 10-minute grab-and-go target on two routes of three. How much guards, staff, mistakes and talking add is for the human playtest (#625) to measure before #621 retunes anything.

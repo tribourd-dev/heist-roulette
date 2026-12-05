@@ -236,6 +236,10 @@ func test_parse_grand_run_crew_and_level() -> void:
 	assert_eq(Network.parse_dev_args(PackedStringArray(["--dev-grand-run=9"])).grand_run, 4, "at most four")
 	assert_eq(Network.parse_dev_args(PackedStringArray(["--level=bank", "--dev-grand-run"])).level, "bank", "--level still wins")
 	assert_eq(Network.parse_dev_args(PackedStringArray([])).grand_run, 0)
+	# High Street's timed crew run (#624): --level after the flag still wins too.
+	assert_eq(Network.parse_dev_args(PackedStringArray(["--dev-grand-run", "--level=high_street"])).level, "high_street")
+	var hs := Network.parse_dev_args(PackedStringArray(["--level=high_street", "--dev-grand-run", "--dev-vault-route-run=2"]))
+	assert_eq([hs.level, hs.grand_run, hs.vault_route_run], ["high_street", 3, 2], "one route of the three")
 
 
 func test_parse_walk_run() -> void:

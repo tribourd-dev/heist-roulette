@@ -9,6 +9,7 @@ extends RefCounted
 ## the lowest to the highest walkable one (the level scripts' own headers).
 const LISTINGS := {
 	"grand_bank": {"text": "The headline job. Five storeys, a vault six layers down, and a bank clock ticking towards closing time.", "storeys": 6},
+	"high_street": {"text": "The ten-minute job. A four-layer vault, three ways down to it, and a café next door that knows the staff.", "storeys": 5},
 	"bank": {"text": "The five-minute quick job. A big vault and a very nervous teller.", "storeys": 4},
 	"jewelry": {"text": "Light loot, loud glass. The cases don't judge.", "storeys": 4},
 	"casino": {"text": "The house always wins. Tonight it's short-staffed.", "storeys": 4},

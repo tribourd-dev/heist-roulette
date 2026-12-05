@@ -5,6 +5,7 @@ extends RefCounted
 
 const ALL := {
 	"grand_bank": preload("res://scripts/levels/grand_bank/grand_bank_level.gd"),
+	"high_street": preload("res://scripts/levels/high_street/high_street_level.gd"),
 	"bank": preload("res://scripts/levels/bank_level.gd"),
 	"jewelry": preload("res://scripts/levels/jewelry_level.gd"),
 	"casino": preload("res://scripts/levels/casino_level.gd"),
@@ -18,14 +19,13 @@ const ALL := {
 }
 ## Targets being built in stages: reachable only with --level=ID, never on the
 ## job board, and not in ALL (so the tests that hold every finished target to
-## its rules leave them alone until they ship). Empty since the Grand Bank
-## shipped (stage 6, #356). The High Street Branch (epic #586) is being built.
-const IN_CONSTRUCTION := {
-	"high_street": preload("res://scripts/levels/high_street/high_street_level.gd"),
-}
-## The board's order: the headline job first (the Head Office, stage 6), then
+## its rules leave them alone until they ship). Empty since the High Street
+## Branch shipped (epic #586, #624).
+const IN_CONSTRUCTION := {}
+## The board's order: the headline job first (the Head Office, stage 6), the
+## High Street Branch between the two banks (#624: the ten-minute job), then
 ## the Branch Office (the small bank: the five-minute quick job), then the rest.
-const ORDER: Array[String] = ["grand_bank", "bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina"]
+const ORDER: Array[String] = ["grand_bank", "high_street", "bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina"]
 ## A session opens on the Branch Office: the five-minute first heist, the demo's
 ## map, and the one every scripted dev run and scenario is written for. The
 ## Head Office is one pick away on the ride's job board (stage 6's decision).
@@ -36,7 +36,7 @@ const DEFAULT := "bank"
 ## board offers these; the other targets stay built and tested (--level=, the
 ## dev runs, the route and job checks) for after launch. `--all-levels` (dev)
 ## puts them all back on the board.
-const LAUNCH: Array[String] = ["grand_bank", "bank"]
+const LAUNCH: Array[String] = ["grand_bank", "high_street", "bank"]
 ## Every target on the job board (dev: `--all-levels`; tests and scenarios set it).
 static var all_levels := false
 

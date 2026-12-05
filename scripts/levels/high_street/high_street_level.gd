@@ -6,7 +6,7 @@ extends Level
 ## four-layer vault and three routes in. Spec:
 ## docs/superpowers/specs/2026-12-04-high-street-branch-design.md; epic #586.
 ##
-## In construction (Levels.IN_CONSTRUCTION: only with --level=high_street).
+## On the launch board between the two banks since #624 (Levels.LAUNCH).
 ## Stage 1.1 (#594): the room table (HSRooms) and a floor for every room on
 ## every storey. Stage 1.2 (#595): the shell (HSShell). Stage 1.3 (#596): the links (HSLinks). Stage 1.4 (#597): outdoors and the ways in (HSOutdoors, HSWaysIn). Stage 1.5 (#598): the navmesh per zone (HSNav). Stage 2 (#600-#605): the vault's layers and the loot (HSLayers). The shell's walls (#595), the stairs and links (#596), the ways
 ## in (#597) and the navmesh zones (#598) build on it.

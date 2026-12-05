@@ -192,9 +192,12 @@ func _on_session_started() -> void:
 			preload("res://scripts/gameplay/dev_route_run.gd").start(self, _heist)  # big maps (#259)
 		if Network.dev_walk_run:
 			preload("res://scripts/gameplay/dev_walk_run.gd").start(self, _heist)  # Grand Bank stage 0
-		if Network.dev_grand_run > 0:
+		var hs_crew_run := Network.dev_grand_run > 0 and start_level == "high_street"
+		if hs_crew_run:  # High Street's timed crew run (#624); --dev-vault-route-run=N picks one route
+			preload("res://scripts/levels/high_street/dev_hs_crew_run.gd").start(self, _heist, Network.dev_grand_run, maxi(0, Network.dev_vault_route_run))
+		elif Network.dev_grand_run > 0:
 			preload("res://scripts/levels/grand_bank/dev_grand_run.gd").start(self, _heist, Network.dev_grand_run)  # stage 6
-		if Network.dev_vault_route_run != 0:
+		if Network.dev_vault_route_run != 0 and not hs_crew_run:
 			preload("res://scripts/levels/grand_bank/dev_vault_route_run.gd").start(self, _heist, Network.dev_vault_route_run)  # vault routes (#468)
 		if Network.dev_manual >= 0:
 			preload("res://scripts/levels/grand_bank/dev_manual.gd").start(self, _heist, Network.dev_manual)  # the book (#571)

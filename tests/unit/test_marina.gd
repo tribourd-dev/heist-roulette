@@ -40,7 +40,7 @@ func _seed_for(moored: int, gangway: int, safe: int) -> int:
 
 func test_registered_on_the_job_board() -> void:
 	assert_true(Levels.has("marina"))
-	assert_eq(Levels.ORDER[8], "marina")
+	assert_eq(Levels.ORDER[9], "marina")
 	assert_false("marina" in Demo.LEVELS, "not in the demo")
 
 

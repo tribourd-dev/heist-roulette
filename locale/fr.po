@@ -7359,6 +7359,9 @@ msgstr "Le guichetier a appuyé sur le bouton d'alarme !"
 msgid "The tellers' line, ground floor: tell the head teller you're the new starter on the rota, unmasked, and she walks you through the staff gate herself."
 msgstr ""
 
+msgid "The ten-minute job. A four-layer vault, three ways down to it, and a café next door that knows the staff."
+msgstr ""
+
 msgid "The tiara"
 msgstr "Le diadème"
 

@@ -63,7 +63,7 @@ func enabled() -> bool:
 ## Targets with no office door for an inside man. Every target has a pay phone
 ## and a tape recorder. The ride's van-only level (#555) has none of them built
 ## yet, so the board asks this; test_target_load.gd checks it against full builds.
-const NO_OFFICE_DOOR: Array[String] = ["grand_bank", "depot", "chemical"]
+const NO_OFFICE_DOOR: Array[String] = ["grand_bank", "high_street", "depot", "chemical"]
 
 
 ## Can `id` be hired here? (The depot has no office door for an inside man.)

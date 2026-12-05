@@ -95,8 +95,9 @@ static func roll_db(speed: float) -> float:
 ## loop_van_ride.ogg existed (2026-12-04); kept for a checkout without it.
 const STAND_INS := {"van_ride": ["van_idle", 0.72]}  # i18n-ignore
 ## A target whose room tone isn't made yet borrows another's: the Head Office
-## the small bank's (the Head Office had its own from 2026-12-04, amb_room_grand_bank.ogg).
-const ROOM_STAND_INS := {"grand_bank": "bank"}  # i18n-ignore
+## the small bank's (the Head Office had its own from 2026-12-04, amb_room_grand_bank.ogg);
+## High Street the small bank's until amb_room_high_street.ogg is made (ASSET_MANIFEST, #624).
+const ROOM_STAND_INS := {"grand_bank": "bank", "high_street": "bank"}  # i18n-ignore
 
 
 ## The file for a loop sound ("room" takes the level id), or "" if none exists.

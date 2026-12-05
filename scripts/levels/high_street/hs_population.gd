@@ -140,6 +140,11 @@ var operator: Node3D
 
 
 ## Every peer, the same way: the guards for this tier.
+## The hall's pay phone (#624), on its west wall by the café: a customer who
+## sees too much runs for it (#186), and the phone tap's line (Planning).
+const PAY_PHONE := Vector3(-21.85, 1.3, -7.0)
+
+
 static func build(level: Level) -> HSPopulation:
 	var pop := HSPopulation.new()
 	pop.name = "Population"
@@ -165,6 +170,7 @@ static func build(level: Level) -> HSPopulation:
 		level._add_camera(cam[0], cam[1], yaw_to(cam[1], cam[2]))
 	level._add_obstacle("panel", "SecurityPanel", PANEL_AT, Vector3(1.4, 0.9, 0.2), Color(0.1, 0.55, 0.6))
 	level._add_tape_recorder(TAPES_AT, Vector3(0.6, 1.2, 1.0))
+	level._add_pay_phone(PAY_PHONE, false)  # #624: every target has one (a civilian's call, the phone tap)
 	for g in level.guards:
 		if str(g.name) == OPERATOR:
 			pop.operator = g

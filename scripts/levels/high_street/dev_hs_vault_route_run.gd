@@ -40,6 +40,13 @@ const QUIET := ["customer", "night_shift"]
 ## This step's failure, set by a driver ("" = none) and its assisted notes.
 static var _fail := ""
 static var _assists: PackedStringArray = []
+## The timed crew run (#624, dev_hs_crew_run.gd) walks instead of teleporting:
+## `walker.call(at)` takes the host there at a player's speed, `companion` (a
+## keyholder) walking along beside; and it waits for the time lock's window
+## rather than winding the clock (`timed`).
+static var walker := Callable()
+static var companion: Node3D = null
+static var timed := false
 
 
 static func run(r: Node) -> void:
@@ -131,6 +138,9 @@ static func _wait(r: Node, seconds: float) -> void:
 
 ## The host's player to a world point (feet), standing still.
 static func _go(r: Node, at: Vector3) -> void:
+	if walker.is_valid():
+		await walker.call(at)
+		return
 	r._p.global_position = at + Vector3(0, 0.15, 0)
 	if r._p is CharacterBody3D:
 		(r._p as CharacterBody3D).velocity = Vector3.ZERO
@@ -160,6 +170,13 @@ static func _hold(r: Node, tool_id: String) -> bool:
 		h.drop_item_of(1)
 	for t in h.get_tools():
 		if t.tool_id == tool_id and not t.has_meta("site_tool") and t.carried_by == 0:
+			if walker.is_valid():  # the timed run: there and back to the van's rack for it
+				var back: Vector3 = r._p.global_position
+				await _go(r, t.global_position + Vector3(0, -1.0, 0.8))
+				t.carried_by = 1
+				h.heist_event.emit("tool_picked", {"by": 1, "tool": tool_id})
+				await _go(r, back)
+				return true
 			t.carried_by = 1
 			h.heist_event.emit("tool_picked", {"by": 1, "tool": tool_id})
 			_assists.append("assisted: the %s put in hand" % tool_id)
@@ -221,7 +238,11 @@ static func _trusted_open(r: Node, lvl: HighStreetLevel, who: String, lock: Node
 		_fail = "%s didn't come along" % who
 		return ""
 	var stand := lock.global_position + Vector3(_sx(lvl) * 0.8, -1.0, 0.9)
-	if walk_with:
+	if walk_with and walker.is_valid():
+		companion = t  # the timed run: he walks down beside the crew
+		await _go(r, stand)
+		companion = null
+	elif walk_with:
 		# Floors apart: the host and the keyholder moved down together (a
 		# teleport alone is past her trail and she'd let go).
 		r._p.global_position = stand + Vector3(0, 0.15, 0)
@@ -239,7 +260,7 @@ static func _trusted_open(r: Node, lvl: HighStreetLevel, who: String, lock: Node
 			t.global_position.distance_to(lock.global_position), r._p.global_position.distance_to(lock.global_position),
 			t.escorted_by, t.opening])
 	t.request_action_end()
-	return "assisted: walked him down the stairs" if walk_with else ""
+	return "assisted: walked him down the stairs" if walk_with and not walker.is_valid() else ""
 
 
 ## Walk the host's player to `to` (same floor) at a walk, a step a physics frame.
@@ -312,6 +333,12 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			if is_inf(wait):
 				_fail = "no time-lock window left before night"
 				return ""
+			if timed:  # the crew waits for it, in heist time
+				var until: float = r._heist.heist_seconds + wait + 5.0
+				while not gate.open and r._heist.heist_seconds < until:
+					await _frames(r, 1)
+				await _through(r, lvl, "GTH", gate.open, "the time-lock gate in its window")
+				return "waited %d s for tonight's window" % int(wait)
 			lvl.clock.elapsed += wait + 0.5
 			var t0 := Time.get_ticks_msec()
 			while not gate.open and Time.get_ticks_msec() - t0 < 5000:
@@ -339,7 +366,7 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		"fd_gate":
 			var gate: RollUpDoor = o.yard_gate
-			if not _hold(r, "thermal_charge"):
+			if not await _hold(r, "thermal_charge"):
 				return ""
 			await _go(r, gate.global_position + Vector3(0, -1.2, -1.0))
 			gate.request_interact("yard_gate")
@@ -350,7 +377,7 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _go(r, lvl.fire_alarm.spot() + Vector3(0, -1.4, 0.8))
 			lvl.fire_alarm.request_interact("fire_alarm")
 		"fd_jam":
-			if not _hold(r, "jammer"):
+			if not await _hold(r, "jammer"):
 				return ""
 			var gate: Node3D = o.day_gate
 			await _go(r, gate.global_position - (gate.get("inside") as Vector3) + Vector3(0, -1.2, 0))
@@ -358,14 +385,14 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _frames(r, 10)
 			await _through(r, lvl, "VLB", gate.open, "the day gate (jammed)")
 		"fd_timelock":
-			if not _hold(r, "drill"):
+			if not await _hold(r, "drill"):
 				return ""
 			var gate: TimeLockGate = o.timelock_gate
 			await _go(r, gate.global_position - (gate.get("inside") as Vector3) + Vector3(0, -1.2, 0))
 			await _drill(r, gate, "timelock_gate", func() -> bool: return gate.open)
 			await _through(r, lvl, "GTH", gate.open, "the time-lock gate (drilled)")
 		"fd_door":
-			if not _hold(r, "drill"):
+			if not await _hold(r, "drill"):
 				return ""
 			var tl: Node3D = o.vault_thermal
 			var door: GBVaultDoor = o.vault_door
@@ -374,7 +401,7 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _wheel(r, lvl)
 			await _through(r, lvl, "VLT", door.open, "the vault door (drilled)")
 		"fd_cage":
-			if not _hold(r, "bolt_cutters"):
+			if not await _hold(r, "bolt_cutters"):
 				return ""
 			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		"fd_news":

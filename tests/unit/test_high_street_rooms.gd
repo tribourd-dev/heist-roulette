@@ -69,8 +69,9 @@ func test_the_vault_is_four_layers_down() -> void:
 
 
 func test_level_loads() -> void:
-	assert_true(Levels.IN_CONSTRUCTION.has("high_street"), "in construction: only with --level")
-	assert_false(Levels.ALL.has("high_street"))
+	assert_false(Levels.IN_CONSTRUCTION.has("high_street"), "out of construction (#624)")
+	assert_true(Levels.ALL.has("high_street"), "a finished target: every target's rules apply")
+	assert_true("high_street" in Levels.LAUNCH, "on the launch board, between the two banks")
 	var heist = HeistScript.new()
 	add_child(heist)
 	var players := Node3D.new()
