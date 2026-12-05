@@ -64,6 +64,8 @@ var population: HSPopulation
 ## The room dressing's stats (HSDressing.build, #619): per room the targets and
 ## what was placed, and the placements themselves ("placed").
 var dressing: Dictionary = {}
+## The ceiling pieces (HSOverheads.build, #619): "placed" (the rows), "rooms" and "kinds" counts.
+var overheads: Dictionary = {}
 
 
 func level_id() -> String:
@@ -138,6 +140,7 @@ func apply_surface_finishes() -> void:
 func _add_ceiling() -> void:
 	super._add_ceiling()
 	HSLighting.build(self)
+	overheads = HSOverheads.build(self)  # 5.3 (#619): the ceiling pieces, clear of every head-height route
 
 
 func pacing() -> Dictionary:
