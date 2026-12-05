@@ -59,6 +59,17 @@ func _bake_navigation() -> void:
 	nav_regions = HSNav.bake(self)
 
 
+## Host (Takedowns): `npc` was frisked by `by`: the key he carries (the
+## checkpoint guard's day-gate key, #601) goes on the crew's keyring.
+func frisked(npc: Node3D, by: int) -> void:
+	var key := str(npc.get_meta("carries", ""))
+	if key != "" and keyring != null:
+		keyring.give(key, by)
+		heist.heist_event.emit("key_frisked", {"by": by, "key": key, "from": str(npc.name)})
+	if "key_taken" in npc:
+		npc.key_taken = true  # synced: no more "Frisk him" on anyone's screen
+
+
 ## The seven ways in (#597), street to vault (HSWaysIn).
 func approaches() -> Array[Dictionary]:
 	return HSWaysIn.approaches()

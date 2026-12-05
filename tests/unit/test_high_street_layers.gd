@@ -92,7 +92,7 @@ func test_four_doors_on_the_staff_side() -> void:
 
 func test_tellers_gate_only_the_head_teller() -> void:
 	_nothing_opens("teller_gate", "only the head teller")
-	lvl.keyring.give("badge")
+	lvl.keyring.give("staff_badge")
 	_outside("teller_gate")
 	assert_true(_offer("teller_gate").get("info_only", false), "the badge doesn't open it")
 	var t: Teller = lvl.keyholder
@@ -103,9 +103,9 @@ func test_tellers_gate_only_the_head_teller() -> void:
 
 func test_staff_door_only_the_badge() -> void:
 	_nothing_opens("staff_door", "only the badge")
-	lvl.keyring.give("badge")
+	lvl.keyring.give("staff_badge")
 	_outside("staff_door")
-	assert_eq(_offer("staff_door").prompt, I18n.t("Unlock it with %s") % GBKeyring.name_of("badge"))
+	assert_eq(_offer("staff_door").prompt, I18n.t("Unlock it with %s") % GBKeyring.name_of("staff_badge"))
 	_o("staff_door").request_interact("staff_door")
 	assert_true(_o("staff_door").open)
 	assert_eq(_o("staff_door").how, "key")
@@ -114,7 +114,7 @@ func test_staff_door_only_the_badge() -> void:
 func test_side_door_only_lockpicks() -> void:
 	_outside("side_door")
 	assert_true(_offer("side_door").get("info_only", false), "empty hands: locked")
-	lvl.keyring.give("badge")
+	lvl.keyring.give("staff_badge")
 	assert_true(_offer("side_door").get("info_only", false), "the badge doesn't open it")
 	_hold("lockpicks")
 	assert_eq(_offer("side_door").prompt, "Pick the lock")
@@ -125,7 +125,7 @@ func test_side_door_only_lockpicks() -> void:
 
 func test_glass_door_from_inside_only() -> void:
 	_nothing_opens("glass_door", "it opens from inside")
-	lvl.keyring.give("badge")
+	lvl.keyring.give("staff_badge")
 	_outside("glass_door")
 	assert_true(_offer("glass_door").get("info_only", false), "the badge doesn't open it")
 	_inside("glass_door")
@@ -141,10 +141,87 @@ func test_the_badge_hangs_in_the_lockers() -> void:
 	assert_almost_eq(hook.position.x, at.x, 0.01)
 	me.global_position = hook.global_position + Vector3(0.6, -1.4, 0)
 	hook.request_interact("badge_hook")
-	assert_true(lvl.keyring.has_key("badge"), "taken: the crew has the badge")
+	assert_true(lvl.keyring.has_key("staff_badge"), "taken: the crew has the badge")
 
 
 func test_every_door_pushes_open_from_inside() -> void:
 	for s: Array in HSLayers.STAFF_SIDE:
 		_inside(s[0])
 		assert_eq(_offer(s[0]).prompt, PushBarDoor.PUSH_TEXT, "%s from inside" % s[0])
+
+
+# --- Layer 2: the checkpoint (#601) ---------------------------------------------------------
+
+func test_day_gate_frisked_key() -> void:
+	_nothing_but_jammer("day_gate")
+	var guard: Node3D = null
+	for g in lvl.guards:
+		if str(g.name) == "CheckpointGuard":
+			guard = g
+	assert_not_null(guard, "the checkpoint guard stands his post")
+	assert_eq(str(guard.get_meta("carries", "")), "day_gate_key", "with the day-gate key on him")
+	assert_eq(HSRooms.room_at(-1, HSLayers.CHECKPOINT_GUARD[0].x, HSLayers.CHECKPOINT_GUARD[0].z), "CHK")
+	lvl.frisked(guard, _id())
+	assert_true(lvl.keyring.has_key("day_gate_key"), "frisked: the crew has his key")
+	_outside("day_gate")
+	assert_eq(_offer("day_gate").prompt, I18n.t("Unlock it with %s") % GBKeyring.name_of("day_gate_key"))
+	_o("day_gate").request_interact("day_gate")
+	assert_true(_o("day_gate").open)
+	assert_eq(_o("day_gate").how, "key")
+
+
+func test_day_gate_booked_viewing() -> void:
+	var desk: HSDepositDesk = _o("deposit_desk")
+	assert_eq(desk.gate, _o("day_gate"), "the desk's clerk opens the checkpoint's gate")
+	me.global_position = desk.global_position + Vector3(0, -0.5, 1.2)
+	assert_eq(desk.get_interaction("deposit_desk", _id()), {}, "masked: nothing to book")
+	heist.unmasked_ids = PackedInt32Array([_id()])
+	assert_eq(desk.get_interaction("deposit_desk", _id()).prompt, HSDepositDesk.BOOK_TEXT, "a customer books a viewing")
+	desk.request_interact("deposit_desk")
+	assert_true(_o("day_gate").open, "the clerk lets you through")
+	assert_eq(_o("day_gate").how, "appointment")
+	heist.unmasked_ids = PackedInt32Array()
+
+
+func test_no_viewing_with_the_clerk_tied_or_in_an_alarm() -> void:
+	var desk: HSDepositDesk = _o("deposit_desk")
+	heist.unmasked_ids = PackedInt32Array([_id()])
+	me.global_position = desk.global_position + Vector3(0, -0.5, 1.2)
+	heist.raise_alarm("test")
+	assert_eq(desk.get_interaction("deposit_desk", _id()), {}, "an alarm: no appointments")
+	heist.unmasked_ids = PackedInt32Array()
+
+
+func test_day_gate_jammer() -> void:
+	_outside("day_gate")
+	_hold("jammer")
+	assert_eq(_offer("day_gate").prompt, HSDayGate.JAM_TEXT)
+	_o("day_gate").request_interact("day_gate")
+	assert_true(_o("day_gate").open)
+	assert_eq(_o("day_gate").how, "jammed")
+
+
+func test_lobby_door_key_or_jammer() -> void:
+	_nothing_but_jammer("lobby_door")
+	lvl.keyring.give("day_gate_key")
+	_outside("lobby_door")
+	_o("lobby_door").request_interact("lobby_door")
+	assert_true(_o("lobby_door").open, "the day-gate key opens the staff stair's door too")
+
+
+func test_layer_two_gates_push_open_from_below() -> void:
+	for id in ["day_gate", "lobby_door"]:
+		_inside(id)
+		assert_eq(_offer(id).prompt, PushBarDoor.PUSH_TEXT, "%s from the vault's side" % id)
+
+
+## Nothing but the jammer opens `id` from outside (lockpicks, a card, a drill,
+## the staff badge: info only).
+func _nothing_but_jammer(id: String) -> void:
+	_outside(id)
+	for tool_id in ["", "lockpicks", "keycard_cloner", "drill"]:
+		_hold(tool_id)
+		assert_true(_offer(id).get("info_only", false), "%s with %s: locked" % [id, tool_id if tool_id != "" else "empty hands"])
+	_hold("")
+	lvl.keyring.give("staff_badge")
+	assert_true(_offer(id).get("info_only", false), "%s: the staff badge doesn't open it" % id)

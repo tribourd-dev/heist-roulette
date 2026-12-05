@@ -24,6 +24,7 @@ const NetUtil := preload("res://scripts/net_util.gd")
 const NAMES := {
 	"day_gate_key": {"name": "the day-gate key"},
 	"badge": {"name": "a staff badge"},
+	"staff_badge": {"name": "a staff badge"},  # the High Street Branch's (HSRoomRoles, #607)
 	"president_key": {"name": "the president's vault key"},
 	"cabinet_key": {"name": "the cabinet's vault key"},
 	"clerk_key": {"name": "the vault clerk's cage key"},
