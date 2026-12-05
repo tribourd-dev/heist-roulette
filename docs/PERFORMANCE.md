@@ -667,8 +667,8 @@ High Street costs the host less than the Grand Bank on every count. In the windo
 
 | Route | Vault reached | Score line ($19,000) met | Grab-and-go (line + the walk home) | Greedy (everything) | Take |
 |---|---|---|---|---|---|
-| The Customer | 2:52-2:57 | 4:02-4:08 | 4:05-4:11 | 7:18-8:08 | $69,100-71,200 |
-| The Night Shift | 7:18-11:13 | 8:28-12:25 | 8:31-12:27 | 11:44-16:24 | $69,100-71,200 |
-| The Fire Drill | 3:43-3:44 | 4:31-4:32 | 4:34-4:35 | 8:07-8:39 | $69,600-71,700 |
+| The Customer | 2:53-2:58 | 4:03-4:10 | 4:06-4:12 | 7:19-8:09 | $69,100-71,200 |
+| The Night Shift | 7:19-11:14 | 8:30-12:25 | 8:33-12:27 | 11:45-16:24 | $69,100-71,200 |
+| The Fire Drill | 3:44-3:45 | 4:32-4:34 | 4:36-4:37 | 8:08-8:41 | $69,600-71,700 |
 
 Greedy takes about 1.3-2× as long as grab-and-go, so the choice between them is real. But the ideal crew finishes grab-and-go on The Customer and The Fire Drill in under 5 minutes. That's half the spec's 9-10-minute run and #621's 10-minute grab-and-go; only The Night Shift reaches it. Guards, staff, mistakes and talking will add time. The human playtest (#625) should measure how much before #621 retunes anything.
