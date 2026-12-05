@@ -1630,10 +1630,6 @@ msgstr ""
 msgid "Branch manager's office"
 msgstr ""
 
-#: scripts/levels/high_street/hs_population.gd
-msgid "BranchManager"
-msgstr ""
-
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Break room"
 msgstr ""
@@ -11413,7 +11409,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
 #: scripts/levels/high_street/hs_layers.gd
-#: scripts/levels/high_street/hs_population.gd
+#: scripts/npc/npc_lines.gd
 msgid "branch manager"
 msgstr ""
 

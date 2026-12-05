@@ -1238,9 +1238,6 @@ msgstr ""
 msgid "Branch manager's office"
 msgstr ""
 
-msgid "BranchManager"
-msgstr ""
-
 msgid "Break room"
 msgstr ""
 

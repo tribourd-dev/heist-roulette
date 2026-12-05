@@ -9,7 +9,7 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const REACH := 0.6
 ## Where each one works (HSRooms codes).
 const POSTS := {
-	"Teller2": "TLR", "CashOfficer": "CSH", "BranchManager": "MGR", "DepositClerk": "DEP", "Barista": "CAF", "Cook": "CAK",
+	"Teller2": "TLR", "CashOfficer": "CSH", "DepositClerk": "DEP", "Barista": "CAF", "Cook": "CAK",
 	"Customer1": "HAL", "Customer2": "HAL", "Customer3": "HAL", "Customer4": "HAL", "Customer5": "HAL",
 	"Customer6": "LOA", "Customer7": "LOA", "Customer8": "CAF", "Customer9": "CAF", "Customer10": "CAF",
 	"Customer11": "MEZ", "Customer12": "DEP",
@@ -21,7 +21,7 @@ func test_twelve_customers_and_the_staff_list() -> void:
 	var roles: Array[String] = []
 	for s: Dictionary in HSPopulation.STAFF:
 		roles.append(s.role)
-	for r in ["cashier", "cash officer", "branch manager", "barista", "chef"]:
+	for r in ["cashier", "cash officer", "barista", "chef"]:
 		assert_true(r in roles, "%s on the staff" % r)
 
 
@@ -45,7 +45,6 @@ func test_who_leaves_by_which_door() -> void:
 		assert_true(by_name.has(n), "%s built" % n)
 	assert_eq(lvl.civilians.filter(func(c: Node) -> bool: return str(c.name) == "DepositClerk").size(), 1, "one deposit clerk (HSLayers')")
 	assert_true(by_name.Customer11.evacuates, "a customer upstairs leaves too")
-	assert_false(by_name.BranchManager.evacuates, "the manager stays at his desk")
 	for n in ["Teller2", "CashOfficer", "DepositClerk"]:
 		assert_false(by_name[n].evacuates, "%s stays: the staff side's doors open for players only" % n)
 	assert_true(by_name.Barista.evacuates, "the café's staff leave by the café's door")

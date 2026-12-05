@@ -37,14 +37,13 @@ extends Node
 ## steps in guarded rooms, not three).
 ##
 ## Staff and customers (#615; every tier, every crew): the head teller (the
-## tellers' gate, 2.1) and the deposit clerk (the deposit desk, 2.2) are
-## HSLayers' keyholders; here a cashier on the line, the cash officer, the
-## branch manager at his desk upstairs, the barista and the chef in the café.
+## tellers' gate, 2.1), the deposit clerk (the deposit desk, 2.2) and the
+## branch manager (the vault door, 2.4) are HSLayers' keyholders; here a
+## cashier on the line, the cash officer, the barista and the chef in the café.
 ## Twelve customers: five in the hall, two at loans, three in the café, one on
 ## the mezzanine, one downstairs at a deposit appointment. Customers and the
 ## café's staff leave by the front, or the café's door, when the alarm goes;
-## the bank's staff stay. The manager's walk to the vault door is 2.4's: it
-## turns his STAFF entry ("keyholder") into a Teller.
+## the bank's staff stay.
 
 const B1 := -3.7
 const B2 := -7.4
@@ -75,12 +74,10 @@ const GUARDS := [
 	{"name": "GuardHall2", "hard": true, "route": [Vector3(7, 0, -15), Vector3(-2, 0, -5), Vector3(-18, 0, -3), Vector3(9, 0, -3)]},
 ]
 
-## Staff: {name, role, at, wander (unmirrored), keyholder (the gate a later
-## stage makes them walk you through)}.
+## Staff: {name, role, at, wander (unmirrored)}.
 const STAFF := [
 	{"name": "Teller2", "role": "cashier", "at": Vector3(-14, 0, -16), "wander": [Vector3(-6, 0, -16)]},
 	{"name": "CashOfficer", "role": "cash officer", "at": Vector3(-2, 0, -30), "wander": [Vector3(-4, 0, -25)]},  # i18n-ignore (role names: _role_texts)
-	{"name": "BranchManager", "role": "branch manager", "at": Vector3(-7, ONE, -31), "wander": [Vector3(-9, ONE, -25)], "keyholder": "vault door (2.4)"},  # i18n-ignore (role names: _role_texts)
 	{"name": "Barista", "role": "barista", "at": Vector3(-26, 0, -12), "wander": [Vector3(-29, 0, -12)]},
 	{"name": "Cook", "role": "chef", "at": Vector3(-27, 0, -20), "wander": [Vector3(-27, 0, -27)]},
 ]
@@ -194,4 +191,4 @@ static func planned_guards(tier: String, crew: int) -> int:
 
 ## For the extractor: the role names the staff go by (Civilian.role_name).
 func _role_texts() -> Array[String]:
-	return [tr("cashier"), tr("cash officer"), tr("branch manager"), tr("deposit clerk"), tr("barista"), tr("chef"), tr("customer")]
+	return [tr("cashier"), tr("cash officer"), tr("deposit clerk"), tr("barista"), tr("chef"), tr("customer")]
