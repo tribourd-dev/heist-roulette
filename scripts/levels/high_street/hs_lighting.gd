@@ -69,7 +69,7 @@ static func build(lvl: Level) -> void:
 	lvl.add_child(root, true)
 	_rooms(lvl, root)
 	for x in HSStreet.LAMP_XS:
-		_light(lvl, root, "StreetLamp", Vector3(x, HSStreet.LANTERN_Y, HSStreet.LAMP_Z + 0.35), LAMP_COLOUR, LAMP_RANGE, LAMP_ENERGY, 0)
+		_light(lvl, root, "StreetLamp", Vector3(x, HSStreet.lantern_y(), HSStreet.LAMP_Z + 0.35), LAMP_COLOUR, LAMP_RANGE, LAMP_ENERGY, 0)
 	_light(lvl, root, "AwningSpill", HSStreet.AWNING_AT + Vector3(0, 2.2, 0.8), AWNING_COLOUR, AWNING_RANGE, AWNING_ENERGY, 0)
 	_yard_floodlight(lvl, root)
 

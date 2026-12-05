@@ -103,6 +103,23 @@ func test_the_kits_are_in_the_repo() -> void:
 	assert_false(HSStreet.has_kit("hs_no_such_kit"), "a missing kit is not there")
 
 
+func test_the_lamp_candidate_is_opt_in() -> void:
+	# #685's A/B candidates: today's lamp unless HS_LAMP_VARIANT names a candidate whose kit is there.
+	var was := OS.get_environment(HSStreet.LAMP_VARIANT_ENV)
+	OS.set_environment(HSStreet.LAMP_VARIANT_ENV, "")
+	assert_eq(HSStreet.lamp_piece(), HSStreet.LAMP, "today's lamp by default")
+	assert_eq(HSStreet.lantern_y(), HSStreet.LANTERN_Y)
+	OS.set_environment(HSStreet.LAMP_VARIANT_ENV, "no_such_model")
+	assert_eq(HSStreet.lamp_piece(), HSStreet.LAMP, "an unknown candidate falls back")
+	for variant: String in HSStreet.LAMP_VARIANT_Y:
+		OS.set_environment(HSStreet.LAMP_VARIANT_ENV, variant)
+		assert_true(HSStreet.has_kit(HSStreet.LAMP + "_" + variant), "%s's kit is imported" % variant)
+		assert_eq(HSStreet.lamp_piece(), HSStreet.LAMP + "_" + variant)
+		assert_gt(HSStreet.lantern_y(), 2.3, "the glow hangs over a player's head")
+		assert_lt(HSStreet.lantern_y(), HSStreet.FASCIA_Y, "and under the fascia")
+	OS.set_environment(HSStreet.LAMP_VARIANT_ENV, was)
+
+
 func test_the_greybox_is_local_and_visible() -> void:
 	var lvl_stub := HighStreetLevel.new()
 	var g := HSStreet._greybox(lvl_stub, HSStreet.LAMP, HSStreet.C_IRON)

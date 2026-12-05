@@ -46,6 +46,11 @@ const LAMP_Z := 0.25
 const LAMP_XS: Array[float] = [-30.0, -14.0, 2.0, 17.0]
 ## The lantern's glow height (the kit's glass sits at 3.92..4.34 m).
 const LANTERN_Y := 4.13
+## The A/B candidates for #685 (a rebuilt lamp at the art bar): HS_LAMP_VARIANT=fable in the
+## environment swaps the lamp for hs_street_lamp_<variant>.glb when that kit is there. Unset, or
+## a missing kit: today's lamp. Each candidate's glow height (its glass's middle) is listed here.
+const LAMP_VARIANT_ENV := "HS_LAMP_VARIANT"
+const LAMP_VARIANT_Y := {"fable": 2.58}
 
 ## The greybox colours (only when the kit is missing): iron, brass, red, cream, marble.
 const C_IRON := Color(0.12, 0.13, 0.13)
@@ -72,6 +77,20 @@ static func has_kit(piece: String) -> bool:
 	return ResourceLoader.exists(model_path(piece))
 
 
+## The lamp's kit: today's, or the A/B candidate named by HS_LAMP_VARIANT when its kit exists.
+static func lamp_piece() -> String:
+	var variant := OS.get_environment(LAMP_VARIANT_ENV)
+	if LAMP_VARIANT_Y.has(variant) and has_kit(LAMP + "_" + variant):
+		return LAMP + "_" + variant
+	return LAMP
+
+
+## The height of the lamp's glow (HSLighting hangs its light there).
+static func lantern_y() -> float:
+	var piece := lamp_piece()
+	return LANTERN_Y if piece == LAMP else float(LAMP_VARIANT_Y[piece.trim_prefix(LAMP + "_")])
+
+
 ## Places the street front on `lvl` (HighStreetLevel.build_target, after the outdoors).
 static func build(lvl: Level) -> void:
 	var root := Node3D.new()
@@ -82,7 +101,7 @@ static func build(lvl: Level) -> void:
 	_place(lvl, root, AWNING, AWNING_AT, false, C_RED)
 	_place(lvl, root, CANOPY, CANOPY_AT, true, C_STEEL)
 	for x in LAMP_XS:
-		_place(lvl, root, LAMP, Vector3(x, 0.0, LAMP_Z), false, C_IRON)
+		_place(lvl, root, lamp_piece(), Vector3(x, 0.0, LAMP_Z), false, C_IRON)
 	_place(lvl, root, FLAGPOLE, Vector3(FLAG_X, 0.0, LAMP_Z), false, C_IRON)
 
 
