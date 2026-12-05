@@ -21,6 +21,30 @@ const FLOOR_COLOR := {
 }
 
 
+## The level's pacing (#622): between the Branch Office's (the defaults: police
+## 120/90/70 s, assault 75/60/45 s, a wave every 20 s, the score line a quarter
+## of the loot, a $1,500 job bonus, full pay from 120 s, a $25,000 cap) and the
+## Grand Bank's (GrandBankLevel.PACING) on every key; the score line fixed per
+## crew size, between the bank's $12,000 and the Grand Bank's $15-25,000, on a
+## take of about $69,000 (HSLoot).
+const PACING := {
+	"police": {"easy": 180.0, "normal": 135.0, "hard": 105.0},
+	"assault": {"easy": 110.0, "normal": 90.0, "hard": 70.0},
+	"wave_interval": 25.0,
+	"max_officers": 6,
+	"score_line": {1: 13000, 2: 16000, 3: 19000},
+	"job_bonus": 2500,
+	"full_pay_time": 240.0,
+	"max_payout": 37500,
+}
+
+
+## Where officers come in during the assault (#605): the café's front, the alley,
+## the back lane and the yard (behind its gate), each at least 12 m from the
+## van's green zone; mirrored.
+const POLICE_ENTRIES: Array[Vector3] = [Vector3(-27, 0, 2.5), Vector3(25, 0, -6), Vector3(-20, 0, -36), Vector3(28, 0, -28)]
+
+
 ## The crew's keys and notes (HSLayers: the staff badge, ...).
 var keyring: GBKeyring
 ## The bank-day clock (HSLayers, layer 3): the time lock's windows.
@@ -74,6 +98,17 @@ func frisked(npc: Node3D, by: int) -> void:
 		heist.heist_event.emit("key_frisked", {"by": by, "key": key, "from": str(npc.name)})
 	if "key_taken" in npc:
 		npc.key_taken = true  # synced: no more "Frisk him" on anyone's screen
+
+
+func pacing() -> Dictionary:
+	return PACING
+
+
+func police_entries() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for p in POLICE_ENTRIES:
+		out.append(_m(p))
+	return out
 
 
 ## The seven ways in (#597), street to vault (HSWaysIn).

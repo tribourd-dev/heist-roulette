@@ -165,3 +165,42 @@ func test_loot_total() -> void:
 	for r in HSLoot.rolls(lvl.built_seed):
 		boxes += int(r.value)
 	assert_eq(total, 8 * HSLoot.CASH_VALUE + 4 * HSLoot.GOLD_VALUE + boxes, "vault cash + gold + the boxes' cash")
+
+
+func test_dumbwaiter_refuses_gold() -> void:
+	var dw: LootLift = lvl.dumbwaiter
+	dw.car_y = dw.stops[0]
+	dw.moving = false
+	var panel: Node3D = lvl.obstacles["dumbwaiter_0"]
+	var bar: Node3D = _bags("GoldBar")[0]
+	me.global_position = panel.global_position + Vector3(0, -1.1, 0.8)
+	bar.locked = false
+	bar.carried_by = _id()
+	assert_eq(panel.get_interaction("dumbwaiter_0", _id()).prompt, "A gold bar is too heavy for the dumbwaiter")
+	bar.carried_by = 0
+
+
+# --- #605: out to the van, and the police --------------------------------------------------------
+
+func test_loot_carried_to_the_van_is_secured() -> void:
+	var bag: Node3D = _bags("VaultCash")[1]
+	var before: int = heist.cash
+	bag.carried_by = _id()
+	me.global_position = Vector3(0, 0.1, 5.0)
+	heist._physics_process(0.016)
+	assert_true(bag.secured, "at the van: secured")
+	assert_eq(heist.cash, before + HSLoot.CASH_VALUE)
+
+
+func test_police_entries() -> void:
+	var entries: Array[Vector3] = lvl.police_entries()
+	assert_eq(entries.size(), 4, "the café's front, the alley, the back lane, the yard")
+	var space := lvl.get_world_3d().direct_space_state
+	for p in entries:
+		var zone: AABB = HeistScript.VAN_ZONE
+		var flat := Vector2(p.x - clampf(p.x, zone.position.x, zone.end.x), p.z - clampf(p.z, zone.position.z, zone.end.z)).length()
+		assert_gte(flat, 12.0, "%s at least 12 m from the van" % p)
+		var q := PhysicsRayQueryParameters3D.create(lvl.to_global(p) + Vector3(0, 1.0, 0), lvl.to_global(p) - Vector3(0, 1.0, 0), 1)
+		assert_false(space.intersect_ray(q).is_empty(), "%s on the ground" % p)
+		var unm: Vector3 = lvl._m(p)
+		assert_eq(HSRooms.room_at(0, unm.x, unm.z) in ["", "ALY", "LNE", "YRD"], true, "%s outdoors" % p)
