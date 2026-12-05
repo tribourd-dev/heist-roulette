@@ -150,13 +150,8 @@ func test_the_break_room_and_lockers_dont_skip_the_customers_errands() -> void:
 func test_an_open_cage_passes_layer_five() -> void:
 	heist.get_node("RouteBoard").lock(1)
 	heist.start_heist()
-	var cage := Node.new()
-	var script := GDScript.new()
-	script.source_code = "extends Node\nvar open := true\n"
-	script.reload()
-	cage.set_script(script)
-	add_child(cage)
-	lvl.obstacles[HSLayerWatch.CAGE_GATE] = cage
+	var cage: Node3D = lvl.obstacles[HSLayerWatch.CAGE_GATE]  # HSLoot's (2.5, #604)
+	cage.open = true
 	_stand(HSRoomRoles.centre("HAL") + Vector3(0, 0.1, 0))
 	assert_eq(Array(lvl.layer_watch.passed), [1, 2, 3, 4, 5], "the cage open: past every layer")
 	var cutters := -1
@@ -165,5 +160,5 @@ func test_an_open_cage_passes_layer_five() -> void:
 		if str(r.steps[i].id).begins_with("ns_cutters"):
 			cutters = i
 	assert_true(cutters in lvl.route_tracker.done, "the cutters step done by the open cage")
-	lvl.obstacles.erase(HSLayerWatch.CAGE_GATE)
-	cage.free()
+	heist.reset_state()
+	assert_false(cage.open, "Play again: the cage shut")
