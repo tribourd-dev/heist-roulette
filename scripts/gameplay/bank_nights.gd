@@ -32,6 +32,9 @@ const IDS: Array[String] = ["delivery", "power_cut", "party", "fire_drill"]
 ## Its fire drill keeps the id "fire_drill", so the crowd rules below apply.
 const GB_IDS: Array[String] = ["armoured_car", "fire_drill", "founders_day", "night_shift", "audit", "mail_day", "president_in", "pest_control"]
 const GB_SALT := "grand-bank-night"
+## The High Street Branch's three (#623; scripts/levels/high_street/nights/).
+const HS_IDS: Array[String] = ["delivery", "power_cut", "party"]
+const HS_SALT := "high-street-night"
 ## Mixed into the seed's hash. Chosen so the first varied layout (seeds 2 and
 ## 3, which many tests and scenarios use) is the power cut: it moves nobody.
 const SALT := "bank-night-f"
@@ -84,7 +87,7 @@ static func pick(level_id: String, layout_seed: int, forced := "") -> String:
 	if k == 0:
 		return ""
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s:%d" % [SALT if level_id == "bank" else GB_SALT, k])
+	rng.seed = hash("%s:%d" % [{"bank": SALT, "high_street": HS_SALT}.get(level_id, GB_SALT), k])
 	return ids[rng.randi_range(0, ids.size() - 1)]
 
 
@@ -95,10 +98,21 @@ static func ids_for(level_id: String) -> Array[String]:
 			return IDS
 		"grand_bank":
 			return GB_IDS
+		"high_street":
+			return HS_IDS
 	return []
 
 
 static func make(id: String, level_id := "bank") -> BankNight:
+	if level_id == "high_street":
+		match id:
+			"delivery":
+				return HSNightDelivery.new()
+			"power_cut":
+				return NightPowerCut.new()
+			"party":
+				return HSNightParty.new()
+		return null
 	if level_id == "grand_bank":
 		match id:
 			"armoured_car":
@@ -137,7 +151,7 @@ static func prefix_for(level_id: String, layout_seed: int) -> String:
 ## Does a bank night stand in for the mid-heist surprise here? On the bank,
 ## on every layout but the original and its mirror, or whenever one is on.
 func replaces_surprises() -> bool:
-	return night != null or (heist != null and heist.level_id in ["bank", "grand_bank"] and heist.layout_seed >= 2)
+	return night != null or (heist != null and heist.level_id in ["bank", "grand_bank", "high_street"] and heist.layout_seed >= 2)
 
 
 # --- Building (every peer) ----------------------------------------------------------------

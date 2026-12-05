@@ -3788,6 +3788,7 @@ msgid "HANDS UP"
 msgstr ""
 
 #: scripts/gameplay/nights/night_party.gd
+#: scripts/levels/high_street/nights/hs_night_party.gd
 msgid "HAPPY BIRTHDAY"
 msgstr ""
 
@@ -8113,6 +8114,15 @@ msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_founders_day.gd
 msgid "TONIGHT: Founder's Day — a reception round the statue; the top floor's empty, the statue has an audience"
+msgstr ""
+
+#: scripts/levels/high_street/nights/hs_night_party.gd
+msgid "TONIGHT: a birthday party in the café next door — a crowd, and balloons go bang"
+msgstr ""
+
+#: scripts/levels/high_street/nights/hs_night_delivery.gd
+#, c-format
+msgid "TONIGHT: a delivery in the yard — $%s on the cart, and its guard"
 msgstr ""
 
 #: scripts/levels/grand_bank/nights/gb_night_fire_drill.gd

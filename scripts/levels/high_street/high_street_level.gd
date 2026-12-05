@@ -80,6 +80,10 @@ func build_target() -> void:
 	HSOutdoors.build(self)  # 1.4 (#597): the neighbours' walls, the yard's fence and gate, the alley
 	HSLayers.build(self)  # 2.1-2.4 (#600-#603): the vault's four layers
 	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
+	# Tonight's bank night (#623: a delivery, a power cut, a party), before the navmesh bakes.
+	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
+	if nights != null:
+		nights.build_into(self)
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
 
 
