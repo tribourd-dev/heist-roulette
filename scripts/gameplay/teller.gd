@@ -31,6 +31,7 @@ const CATCH_UP_MAX := 7.5
 const VAULT_RANGE := 2.5
 const OPEN_TIME := 20.0
 const ALARM_TEXT := "The teller hit the panic button!"
+const TRUST_TIME := 1.0
 
 # --- Set by the level before _ready (defaults: the bank's teller) ------------------
 ## Interact target and what players call her ("Grab the teller").
@@ -45,6 +46,14 @@ var vault_lock_name := "vault"
 var color := Color(0.85, 0.85, 0.9)  # bank-uniform grey-white
 
 # --- Synced (host -> everyone) ---------------------------------------------------
+## A keyholder who trusts a crew member (High Street's Customer, #611): an
+## unmasked one whose crew holds `trusts` on `keyring` (GBKeyring: a key or a
+## note) asks her along with `trust_text` (hold E TRUST_TIME) and she comes
+## with no panic button, as if she complied. "": she trusts nobody.
+var trusts := ""
+var keyring: Node
+var trust_text := ""
+
 ## Peer escorting her, or 0.
 var escorted_by := 0
 ## Synced (#383): told to get down or put her hands up (spoken orders): "down",
@@ -129,17 +138,46 @@ func reset() -> void:
 # --- Interaction provider -----------------------------------------------------------
 
 func get_interaction(target: String, peer: int) -> Dictionary:
-	if target != interact_id or heist == null or not heist.is_active() or not heist.can_act(peer):
+	if target != interact_id or heist == null or not heist.is_active():
+		return {}
+	if trusted(peer):
+		return {"prompt": tr(trust_text), "time": TRUST_TIME}
+	if not heist.can_act(peer):
 		return {}
 	if escorted_by != 0 or (grabbing_by != 0 and grabbing_by != peer):
 		return {}
 	return {"prompt": tr("Grab the %s") % tr(role_name), "time": GRAB_TIME, "hold_action": "grab"}
 
 
-## The teller has no one-shot interactions (see hold_action).
+## Would she trust `peer` and come along (`trusts`)? Every peer.
+func trusted(peer: int) -> bool:
+	if trusts == "" or keyring == null or escorted_by != 0 or grabbing_by != 0 or heist.is_alarm():
+		return false
+	if not heist.is_unmasked(peer) or not heist.can_act_unmasked(peer):
+		return false
+	return keyring.has_key(trusts) or keyring.has_note(trusts)
+
+
+## The one one-shot interaction: a trusted crew member asks her along (a grab
+## is a hold_action).
 @rpc("any_peer", "call_local", "reliable")
-func request_interact(_target: String) -> void:
-	pass
+func request_interact(target: String) -> void:
+	if not multiplayer.is_server() or target != interact_id:
+		return
+	var peer := _sender()
+	var p: Node3D = heist.get_player(peer) if heist != null else null
+	if p == null or not trusted(peer) or not Storey.near(p.global_position, global_position, GRAB_RANGE + 1.0):
+		return
+	if not heist.hold_ok(peer, target, TRUST_TIME):
+		return
+	_release()
+	cowering = ""
+	cower_left = 0.0
+	_compliant = true
+	escorted_by = peer
+	_gunpoint = false
+	print("[heist] the %s trusts %d and comes along" % [role_name, peer])
+	heist.heist_event.emit("keyholder_trusts", {"by": peer, "who": str(name)})
 
 
 @rpc("any_peer", "call_local", "reliable")

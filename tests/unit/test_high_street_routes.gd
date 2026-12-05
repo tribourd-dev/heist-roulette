@@ -83,7 +83,7 @@ func test_the_tracker_reads_high_street_steps() -> void:
 	var steps: Array = HSVaultRoutes.routes_for_seed(0)[0].steps
 	var out := GBRouteTracker.evaluate(steps, {"crew_rooms": ["HAL"], "notes": ["staff_rota"]}, PackedInt32Array(), PackedInt32Array())
 	assert_eq(Array(out.done), [0, 1], "in the hall, the rota read")
-	assert_eq(out.current, 2, "next: the badge")
+	assert_eq(out.current, 2, "next: the head teller")
 
 
 func test_names() -> void:

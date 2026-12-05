@@ -400,11 +400,17 @@ func is_cuffed(id: int) -> bool:
 ## not tied up, not held by a teammate. (player.gd blocks these locally too, but
 ## the host can't trust a client.)
 func can_act(peer: int) -> bool:
+	return can_act_unmasked(peer) and not is_unmasked(peer)
+
+
+## can_act without the mask: what an unmasked customer may still do (High
+## Street's social errands, Obstacle.casual and a trusting keyholder, #611).
+func can_act_unmasked(peer: int) -> bool:
 	if _punches != null and (_punches.is_staggered(peer) or _punches.is_knocked_out(peer)):
 		return false  # punched (#332)
 	if _knock_downs != null and _knock_downs.is_down(get_player(peer)):
 		return false  # knocked flat, or slipped (#416, #337)
-	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer) and not is_unmasked(peer) and not is_nabbed(peer)
+	return not is_cuffed(peer) and not _is_tied(peer) and not _is_held(peer) and not is_nabbed(peer)
 
 
 ## In a guard's grip, cuffs closing (GuardCatch)?
