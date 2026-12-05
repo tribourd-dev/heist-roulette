@@ -1415,6 +1415,7 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Barista"
 msgstr ""
 
@@ -1626,6 +1627,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Branch manager's office"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "BranchManager"
 msgstr ""
 
 #: scripts/levels/high_street/hs_rooms.gd
@@ -1979,6 +1984,10 @@ msgstr ""
 msgid "Cash, junk, a dye pack or a bell"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "CashOfficer"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Casing: staff-only rooms draw half the usual suspicion"
 msgstr ""
@@ -2250,6 +2259,7 @@ msgid "Convict cap"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
+#: scripts/levels/high_street/hs_population.gd
 #: scripts/npc/npc_lines.gd
 msgid "Cook"
 msgstr ""
@@ -2402,23 +2412,56 @@ msgid "Curator"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer1"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer10"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer11"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer12"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer2"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer3"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer4"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer5"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "Customer6"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer7"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer8"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "Customer9"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -2530,6 +2573,10 @@ msgstr ""
 
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Deposit-box room"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "DepositClerk"
 msgstr ""
 
 #: scripts/levels/chemical_architecture.gd
@@ -8390,6 +8437,10 @@ msgstr ""
 msgid "Teller aisle"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "Teller2"
+msgstr ""
+
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Tellers' line"
 msgstr ""
@@ -11267,6 +11318,7 @@ msgid "archivist"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "barista"
 msgstr ""
 
@@ -11292,6 +11344,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
 #: scripts/levels/high_street/hs_layers.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "branch manager"
 msgstr ""
 
@@ -11301,6 +11354,10 @@ msgstr ""
 
 #: scripts/levels/casino_level.gd
 msgid "cage"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "cash officer"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -11343,6 +11400,10 @@ msgstr ""
 msgid "cone"
 msgstr ""
 
+#: scripts/levels/high_street/hs_population.gd
+msgid "cook"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "count room"
 msgstr ""
@@ -11356,6 +11417,7 @@ msgid "curator's office"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "customer"
 msgstr ""
 
@@ -11369,6 +11431,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "default"
+msgstr ""
+
+#: scripts/levels/high_street/hs_population.gd
+msgid "deposit clerk"
 msgstr ""
 
 #: scripts/levels/bank_level.gd
@@ -11696,6 +11762,7 @@ msgstr ""
 
 #: scripts/gameplay/teller.gd
 #: scripts/levels/grand_bank/gb_population.gd
+#: scripts/levels/high_street/hs_population.gd
 msgid "teller"
 msgstr ""
 

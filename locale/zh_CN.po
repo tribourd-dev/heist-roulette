@@ -1238,6 +1238,9 @@ msgstr ""
 msgid "Branch manager's office"
 msgstr ""
 
+msgid "BranchManager"
+msgstr ""
+
 msgid "Break room"
 msgstr ""
 
@@ -1498,6 +1501,9 @@ msgid "Cash, junk or a bell"
 msgstr ""
 
 msgid "Cash, junk, a dye pack or a bell"
+msgstr ""
+
+msgid "CashOfficer"
 msgstr ""
 
 msgid "Casing: staff-only rooms draw half the usual suspicion"
@@ -1813,6 +1819,15 @@ msgstr ""
 msgid "Customer1"
 msgstr ""
 
+msgid "Customer10"
+msgstr ""
+
+msgid "Customer11"
+msgstr ""
+
+msgid "Customer12"
+msgstr ""
+
 msgid "Customer2"
 msgstr ""
 
@@ -1822,7 +1837,19 @@ msgstr ""
 msgid "Customer4"
 msgstr ""
 
+msgid "Customer5"
+msgstr ""
+
 msgid "Customer6"
+msgstr ""
+
+msgid "Customer7"
+msgstr ""
+
+msgid "Customer8"
+msgstr ""
+
+msgid "Customer9"
 msgstr ""
 
 msgid "Cut the bullion cage open"
@@ -1906,6 +1933,9 @@ msgid "Deposit stair"
 msgstr ""
 
 msgid "Deposit-box room"
+msgstr ""
+
+msgid "DepositClerk"
 msgstr ""
 
 msgid "Desert Chemical Supply"
@@ -6284,6 +6314,9 @@ msgstr "柜员"
 msgid "Teller aisle"
 msgstr ""
 
+msgid "Teller2"
+msgstr ""
+
 msgid "Tellers' line"
 msgstr ""
 
@@ -8459,6 +8492,9 @@ msgstr "被捕"
 msgid "cage"
 msgstr "铁笼"
 
+msgid "cash officer"
+msgstr ""
+
 msgid "caught"
 msgstr "被抓"
 
@@ -8489,6 +8525,9 @@ msgstr ""
 msgid "cone"
 msgstr ""
 
+msgid "cook"
+msgstr ""
+
 msgid "count room"
 msgstr "点钞室"
 
@@ -8508,6 +8547,9 @@ msgid "day gate or the vault door"
 msgstr ""
 
 msgid "default"
+msgstr ""
+
+msgid "deposit clerk"
 msgstr ""
 
 msgid "dock door"
