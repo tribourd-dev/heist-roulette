@@ -21,7 +21,7 @@ func test_twelve_customers_and_the_staff_list() -> void:
 	var roles: Array[String] = []
 	for s: Dictionary in HSPopulation.STAFF:
 		roles.append(s.role)
-	for r in ["cashier", "cash officer", "branch manager", "deposit clerk", "barista", "chef"]:
+	for r in ["cashier", "cash officer", "branch manager", "barista", "chef"]:
 		assert_true(r in roles, "%s on the staff" % r)
 
 
@@ -43,6 +43,7 @@ func test_who_leaves_by_which_door() -> void:
 		by_name[str(c.name)] = c
 	for n: String in POSTS:
 		assert_true(by_name.has(n), "%s built" % n)
+	assert_eq(lvl.civilians.filter(func(c: Node) -> bool: return str(c.name) == "DepositClerk").size(), 1, "one deposit clerk (HSLayers')")
 	assert_true(by_name.Customer11.evacuates, "a customer upstairs leaves too")
 	assert_false(by_name.BranchManager.evacuates, "the manager stays at his desk")
 	for n in ["Teller2", "CashOfficer", "DepositClerk"]:

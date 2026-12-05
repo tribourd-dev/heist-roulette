@@ -36,16 +36,15 @@ extends Node
 ## fewer guards and so thinner cover (a crew of two: one or two of a route's
 ## steps in guarded rooms, not three).
 ##
-## Staff and customers (#615; every tier, every crew): the head teller is the
-## tellers' gate's keyholder (HSLayers, 2.1); a second teller on the line; the
-## cash officer; the branch manager at his desk upstairs; the deposit clerk in
-## the deposit hall; the barista and the cook in the café. Twelve customers:
-## five in the hall, two at loans, three in the café, one on the mezzanine, one
-## downstairs at a deposit appointment. Customers (and the café's staff) leave
-## by the front, or the café's door, when the alarm goes; the bank's staff stay. The keyholders'
-## walks past the checkpoint (the clerk, 2.2) and to the vault door (the
-## manager, 2.4) are those stages': they turn STAFF's "keyholder" entries into
-## a Teller (as HSLayers does for the head teller).
+## Staff and customers (#615; every tier, every crew): the head teller (the
+## tellers' gate, 2.1) and the deposit clerk (the deposit desk, 2.2) are
+## HSLayers' keyholders; here a cashier on the line, the cash officer, the
+## branch manager at his desk upstairs, the barista and the chef in the café.
+## Twelve customers: five in the hall, two at loans, three in the café, one on
+## the mezzanine, one downstairs at a deposit appointment. Customers and the
+## café's staff leave by the front, or the café's door, when the alarm goes;
+## the bank's staff stay. The manager's walk to the vault door is 2.4's: it
+## turns his STAFF entry ("keyholder") into a Teller.
 
 const B1 := -3.7
 const B2 := -7.4
@@ -82,7 +81,6 @@ const STAFF := [
 	{"name": "Teller2", "role": "cashier", "at": Vector3(-14, 0, -16), "wander": [Vector3(-6, 0, -16)]},
 	{"name": "CashOfficer", "role": "cash officer", "at": Vector3(-2, 0, -30), "wander": [Vector3(-4, 0, -25)]},  # i18n-ignore (role names: _role_texts)
 	{"name": "BranchManager", "role": "branch manager", "at": Vector3(-7, ONE, -31), "wander": [Vector3(-9, ONE, -25)], "keyholder": "vault door (2.4)"},  # i18n-ignore (role names: _role_texts)
-	{"name": "DepositClerk", "role": "deposit clerk", "at": Vector3(8, B1, -6), "wander": [Vector3(0, B1, -6)], "keyholder": "checkpoint (2.2)"},  # i18n-ignore (role names: _role_texts)
 	{"name": "Barista", "role": "barista", "at": Vector3(-26, 0, -12), "wander": [Vector3(-29, 0, -12)]},
 	{"name": "Cook", "role": "chef", "at": Vector3(-27, 0, -20), "wander": [Vector3(-27, 0, -27)]},
 ]
@@ -131,6 +129,10 @@ static func build(level: Level) -> HSPopulation:
 		pop._civilian(st, true)
 	for c: Dictionary in CUSTOMERS:
 		pop._civilian(c, false)
+	# The deposit clerk is HSLayers' (2.2: the deposit desk's keyholder); she goes by her job.
+	for c in level.civilians:
+		if str(c.name) == HSDepositDesk.CLERK:
+			c.role_name = "deposit clerk"  # i18n-ignore (_role_texts)
 	level.add_child(pop, true)
 	return pop
 

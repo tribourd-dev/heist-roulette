@@ -1947,9 +1947,6 @@ msgstr ""
 msgid "Deposit-box room"
 msgstr ""
 
-msgid "DepositClerk"
-msgstr ""
-
 msgid "Desert Chemical Supply"
 msgstr ""
 
