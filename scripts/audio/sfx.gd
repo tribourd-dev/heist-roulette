@@ -40,6 +40,9 @@ const EVENTS := {
 	"flare_lit": {"sound": "smoke_hiss", "at": "by"},
 	"chopper_arrived": {"sound": "", "at": ""},
 	"chopper_left": {"sound": "", "at": ""},
+	"news_van_called": {"sound": "", "at": ""},  # High Street (#613): the fire bell already rang (night_fire_bell)
+	"news_van_arrived": {"sound": "", "at": ""},  # its engine: ASSET_MANIFEST
+	"news_bag": {"sound": "", "at": ""},  # the bag itself is bag_secured_elsewhere
 	# The armoured car backs into the bay (#497): its own engine and doors play in
 	# bay_delivery.gd; the event is for the HUD and the log, silent here.
 	"delivery_docked": {"sound": "", "at": ""},

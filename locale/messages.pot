@@ -1650,6 +1650,10 @@ msgstr ""
 msgid "Break the glass. Act surprised."
 msgstr ""
 
+#: scripts/levels/high_street/hs_fire_alarm.gd
+msgid "Break the glass: the fire alarm"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "Bucket"
 msgstr ""
@@ -3954,6 +3958,10 @@ msgstr ""
 
 #: scripts/gameplay/award_rewards.gd
 msgid "Halo"
+msgstr ""
+
+#: scripts/levels/high_street/hs_news_van.gd
+msgid "Hand the news crew a bag (live television!)"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -9503,6 +9511,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/hel_chopper.gd
 msgid "The news chopper is over the roof: its winch takes bags"
+msgstr ""
+
+#: scripts/levels/high_street/hs_news_van.gd
+msgid "The news van: they'd love footage of a bag"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd

@@ -8,8 +8,10 @@ extends RefCounted
 ## through her gate, and the branch manager who walks a badge-wearer from head
 ## office down to the vault (Teller.trusts). The Night Shift's (#612): the time
 ## lock's schedule in the archive, the plant room's breaker on the roof and
-## tonight's bolt cutters, in the boiler room or the coal store. Every position
-## is unmirrored; Level._add_scripted_obstacle mirrors it.
+## tonight's bolt cutters, in the boiler room or the coal store. The Fire
+## Drill's (#613): the mezzanine's fire-alarm call point (HSFireAlarm) and the
+## news van it calls to the street (HSNewsVan). Every position is unmirrored;
+## Level._add_scripted_obstacle mirrors it.
 
 ## The staff rota, left on a café table by the bank's staff on their break (CAF,
 ## the east wall, clear of the walk to the kitchen): who's new this week.
@@ -34,6 +36,12 @@ const CUTTERS := {
 	"CST": Vector3(5.5, -3.7, -37.3),
 }
 const CUTTERS_SURFACE := {"BOI": 0.9, "CST": 0.0}
+## The fire alarm's call point on the mezzanine's back wall (MEZ, first floor),
+## clear of the staff door at x -6.
+const FIRE_ALARM := Vector3(-2, 3.7, -17.7)
+## Where the news van parks (its box's centre): the street, west of the crew's
+## van and clear of the pavement's crowd and the ways in along it.
+const NEWS_VAN := Vector3(-17, HSNewsVan.SIZE.y / 2.0, 9.5)
 const C_PAPER := Color(0.92, 0.9, 0.8)
 
 
@@ -63,6 +71,10 @@ static func build(lvl: HighStreetLevel) -> void:
 	lvl.breaker = HSBreaker.place(lvl, BREAKER)
 	var room := cutters_room(lvl.built_seed)
 	GBSiteTool.place(lvl, "bolt_cutters", "SiteCutters", CUTTERS[room], CUTTERS_SURFACE[room])
+	lvl.news_van = HSNewsVan.new()
+	lvl._add_scripted_obstacle(lvl.news_van, "news_van", "NewsVan", NEWS_VAN, HSNewsVan.SIZE, Color(0.85, 0.85, 0.9))
+	lvl.fire_alarm = HSFireAlarm.place(lvl, FIRE_ALARM)
+	lvl.fire_alarm.news = lvl.news_van
 
 
 ## The room with tonight's bolt cutters for layout seed `seed` ("BOI" or "CST").

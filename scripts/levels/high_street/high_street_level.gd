@@ -53,6 +53,9 @@ var clock: BankClock
 var dumbwaiter: LootLift
 ## The plant room's breaker (HSRouteProps): the cameras dark a minute.
 var breaker: HSBreaker
+## The mezzanine's fire alarm and the news van it calls (HSRouteProps, #613).
+var fire_alarm: HSFireAlarm
+var news_van: HSNewsVan
 
 ## The navmesh's regions (HSNav.bake), one per zone with floor in it.
 var nav_regions: Array[NavigationRegion3D] = []
@@ -199,7 +202,7 @@ func _build_routes() -> void:
 
 ## Every peer, on Play again (heist.reset_state).
 func reset_target() -> void:
-	for n: Node in [keyring, layer_watch, route_tracker, breaker]:
+	for n: Node in [keyring, layer_watch, route_tracker, breaker, fire_alarm]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 
