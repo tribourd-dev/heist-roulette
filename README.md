@@ -159,6 +159,7 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--report=PATH` | Where `--scenario` writes its JSON report (default `user://reports/NAME.json`) |
 | `--debug-overlay` | Start with the F3 developer overlay on: frame times, memory, NPC states (stuck flags), heist state, seed, recent errors. Debug builds only |
 | `--perf=SECONDS` | Sample frame, process and physics times for that long and print average / p95 / worst (see `docs/qa/performance.md`) |
+| `--perf-after=SECONDS` | With `--perf`: start sampling that long after launch instead of the probe's 2 s warm-up (past the ride's brake, where the target builds in one long frame; #581) |
 | `--tutorial` | Host the solo tutorial: the practice warehouse with 3 bots (Rook, Ace, Mouse) |
 | `--dev-tutorial-run` | Play both tutorial parts headless and print each step (implies `--tutorial`) |
 | `--tutorial-part=N` | Start the tutorial at part N: `3` = Advanced training (masks, tapes, takedowns; #232), `4` = Field training (planning, punches, phones, the knot, weapons, the negotiator, the police; #280). Implies `--tutorial`; with `--dev-tutorial-run` it plays that part |

@@ -19,10 +19,12 @@ const SLOW_MS := 25.0
 var _slow: Array[String] = []
 
 
-static func start(parent: Node, secs: float) -> void:
+static func start(parent: Node, secs: float, after := 0.0) -> void:
 	var p := PerfProbe.new()
 	p.name = "PerfProbe"
 	p.seconds = secs
+	if after > 0.0:
+		p._warmup = after  # --perf-after (#581)
 	parent.add_child(p)
 
 

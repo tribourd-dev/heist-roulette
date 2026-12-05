@@ -91,7 +91,7 @@ func _ready() -> void:
 	_hud.add_child(PingMarker.new())
 	Network.apply_dev_args()
 	if Network.dev_perf > 0.0:
-		PerfProbe.start(self, Network.dev_perf)  # (#97)
+		PerfProbe.start(self, Network.dev_perf, Network.dev_perf_after)  # (#97; --perf-after #581)
 	# Developer-only tools (Phase 3): never in a release export.
 	if OS.is_debug_build():
 		DebugOverlay.install(self, _heist, Network.dev_debug_overlay)
