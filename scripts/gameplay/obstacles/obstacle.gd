@@ -26,6 +26,9 @@ var how := ""
 ## Open from the start of every heist (a level's variant: the Grand Bank's
 ## shortcuts left open, #356). Play again opens it again.
 var starts_open := false
+## An unmasked player may use it too: an errand a customer can run without
+## giving anything away (High Street's Customer, #611: a rota, a badge on a hook).
+var casual := false
 
 
 func _ready() -> void:
@@ -49,7 +52,9 @@ func is_open() -> bool:
 # --- Interaction provider -------------------------------------------------------------
 
 func get_interaction(target: String, peer: int) -> Dictionary:
-	if target != interact_id or open or heist == null or not heist.is_active() or not heist.can_act(peer):
+	if target != interact_id or open or heist == null or not heist.is_active():
+		return {}
+	if not heist.can_act(peer) and not (casual and heist.can_act_unmasked(peer)):
 		return {}
 	# Bank nights: nothing electric works in a power cut.
 	return heist.powered(_offer(peer)) if heist.has_method("powered") else _offer(peer)

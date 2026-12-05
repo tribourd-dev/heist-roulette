@@ -277,6 +277,7 @@ const EVENTS := {
 	"counterweight_loaded": {"sound": "", "at": ""},  # the coin store (#503): clanks in ASSET_MANIFEST
 	"hoist_fast": {"sound": "", "at": ""},
 	"viewing_booked": {"sound": "", "at": ""},  # the SDR desk (#499): the gate opening is keyholder_opened
+	"keyholder_trusts": {"sound": "", "at": ""},  # High Street (#611): a keyholder trusts a customer; the opening is keyholder_opened
 	"viewing_escort": {"sound": "", "at": ""},
 	"viewing_off": {"sound": "", "at": ""},
 	"rope_tied": {"sound": "", "at": ""},  # the bridge rope (#501): placeholders, ASSET_MANIFEST

@@ -67,7 +67,7 @@ const NOTES := {
 	"digit_3": {"name": "a digit of the combination"},
 }
 const LEVERS := {
-	"sec_override": {"name": "the override, keyed in"},
+	"security_console": {"name": "the override, keyed in"},
 	"plt_breaker": {"name": "the breaker: cameras dark"},
 	"fire_alarm": {"name": "the fire drill"},
 }
@@ -86,12 +86,12 @@ const ROWS := {
 	"TLR": {"roles": [ROLE_KEY], "layers": [1], "gives": ["teller_gate"], "choice": []},  # the head teller opens the staff gate
 	"LOA": {"roles": [ROLE_LURE], "layers": [1], "gives": [], "choice": []},  # the loans officer's queue: a distraction
 	"COR": {"roles": [ROLE_ROUTE], "layers": [1], "gives": [], "choice": []},  # the staff corridor behind the tellers
-	"LOK": {"roles": [ROLE_KEY], "layers": [1], "gives": ["staff_badge"], "choice": []},  # the badge in the rota's locker
-	"BRK": {"roles": [ROLE_CODE], "layers": [1], "gives": ["staff_rota"], "choice": []},  # the rota names the locker
+	"LOK": {"roles": [ROLE_KEY], "layers": [1, 4], "gives": ["staff_badge"], "choice": []},  # the spare badge: the staff door, and the manager trusts it
+	"BRK": {"roles": [], "layers": [], "gives": [], "choice": []},  # the break room
 	"CSH": {"roles": [ROLE_CODE], "layers": [3], "gives": ["override_code"], "choice": []},  # the override code in the cash office's safe book
 	"ANT": {"roles": [ROLE_ROUTE], "layers": [2], "gives": [], "choice": []},  # the vault stair down, behind glass
 	"STE": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
-	"CAF": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the café next door
+	"CAF": {"roles": [ROLE_ROUTE, ROLE_CODE], "layers": [LAYER_IN, 1], "gives": ["staff_rota"], "choice": []},  # the café next door; the staff rota on a table
 	"CAK": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the café kitchen, the cellar stair
 	"YRD": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, LAYER_OUT], "gives": [], "choice": []},  # the yard gate, the loading dock
 	"ALY": {"roles": [ROLE_ROUTE], "layers": [LAYER_OUT], "gives": [], "choice": []},  # the alley, the fire escape
@@ -104,7 +104,7 @@ const ROWS := {
 	"REC": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_3"], "choice": []},  # the third digit in the records
 	"MGR": {"roles": [ROLE_CODE, ROLE_KEY], "layers": [4], "gives": ["digit_1", "manager"], "choice": []},  # a digit on the desk; the manager himself
 	"MTG": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_2"], "choice": ["digit_room", 0]},  # the second digit, some nights
-	"SEC": {"roles": [ROLE_POWER], "layers": [3], "gives": ["sec_override"], "choice": []},  # the console: the override keyed in; the tapes
+	"SEC": {"roles": [ROLE_POWER], "layers": [3], "gives": ["security_console"], "choice": []},  # the console: the override keyed in; the tapes
 	"SS1": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
 	"CNT1": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_2"], "choice": ["digit_room", 2]},  # the second digit, some nights
 	"LNG": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_2"], "choice": ["digit_room", 1]},  # the second digit, some nights
