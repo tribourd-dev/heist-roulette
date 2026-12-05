@@ -124,6 +124,7 @@ func test_the_breaker_blinds_every_camera() -> void:
 	assert_eq(b.get_interaction("plt_breaker", _id()).prompt, HSBreaker.TRIP_TEXT)
 	b.request_interact("plt_breaker")
 	assert_true(b.active(), "tripped: the power's off")
+	assert_gt(lvl.cameras.size(), 0, "the bank's cameras (#616) are there to blind")
 	for c in lvl.cameras:
 		assert_gt(c.jammed_left, 0.0, "%s dark" % c.name)
 	assert_true(b.get_interaction("plt_breaker", _id()).get("info_only", false), "once a heist")
