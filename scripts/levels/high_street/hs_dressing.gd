@@ -37,6 +37,32 @@ const SIGN_HEIGHT := 1.9
 const KIT := "res://assets/models/high_street/hs_dressing_kit.glb"
 ## The upholstery accent the Grand Bank furniture kinds take here (the Branch Office's green).
 const ACCENT := "green"
+## The room props kit (tools/blender/build_hs_room_props.py, #619's density pass):
+## the bigger pieces the rooms are dressed with. Size: the placement footprint
+## (x along, height, depth); solid: a collider.
+const PROPS_KIT := "res://assets/models/high_street/hs_room_props.glb"
+const PROPS := {
+	"records_shelf": {"size": Vector3(1.2, 2.3, 0.4), "solid": true},
+	"desk_drawers": {"size": Vector3(1.6, 0.78, 0.8), "solid": true},
+	"filing_cabinet": {"size": Vector3(0.5, 1.3, 0.6), "solid": true},
+	"plant_fern": {"size": Vector3(0.6, 1.4, 0.6), "solid": true},
+	"notice_board": {"size": Vector3(1.2, 1.0, 0.06), "solid": false},
+}
+## Props put in a room before the Grand Bank's list (the room's use, not the GB's room).
+const PROPS_IN := {
+	"ARC": ["records_shelf", "records_shelf", "records_shelf"], "REC": ["records_shelf", "records_shelf", "filing_cabinet"],
+	"CNT": ["records_shelf", "filing_cabinet"], "CSH": ["desk_drawers", "filing_cabinet"],
+	"MGR": ["desk_drawers", "plant_fern"], "MTG": ["desk_drawers", "desk_drawers"],
+	"LOA": ["desk_drawers", "plant_fern"],
+	"LOK": ["filing_cabinet", "filing_cabinet"], "CAK": ["filing_cabinet"], "LNG": ["plant_fern"],
+	"CAF": ["plant_fern"], "DEP": ["plant_fern", "desk_drawers"], "BRK": ["plant_fern"], "CNT1": ["plant_fern"],
+}
+## The notice board goes on the walls of the offices and back rooms.
+const BOARD_ROOMS := ["REC", "CSH", "MGR", "MTG", "SEC", "LOA", "CNT", "CAK", "BOI", "CEL"]
+## Stair signs' type size (the old 32 was too small to read on the stairs).
+const STAIR_FONT := 54
+## Room name plates' type size.
+const PLATE_FONT := 40
 ## The stair the hall keeps (#618): no sign from this module.
 const HALL_STAIR := "GrandStair"
 ## High Street room code -> [the Grand Bank room whose islands and cabinets it
@@ -64,19 +90,41 @@ static func uses_kit() -> bool:
 
 
 ## The kinds the kit can place: the polish kit's and the stage 5 furniture's (the
-## kit holds both, so every dressed piece is Blender-built).
+## kit holds both, so every dressed piece is Blender-built), and the room props
+## kit's (PROPS, when its file is in the build).
 static func kind_ok(kind: String) -> bool:
+	if PROPS.has(kind):
+		return uses_props()
 	return GBPolishKit.KINDS.has(kind) or GBFurniture.KINDS.has(kind)
+
+
+## Whether the room props kit (PROPS) is in the build.
+static func uses_props() -> bool:
+	return ResourceLoader.exists(PROPS_KIT)
 
 
 ## A kind's box size (its footprint's height and depth, unturned).
 static func _size(kind: String) -> Vector3:
+	if PROPS.has(kind):
+		return PROPS[kind].size
 	return GBPolishKit.KINDS[kind].size if GBPolishKit.KINDS.has(kind) else GBFurniture.KINDS[kind].size
 
 
-## A kind's footprint turned by `yaw` degrees (GBPolishKit's or GBFurniture's).
+## A kind's footprint turned by `yaw` degrees (GBPolishKit's, GBFurniture's or the props').
 static func _footprint(kind: String, yaw: float) -> Vector3:
+	if PROPS.has(kind):
+		var s: Vector3 = PROPS[kind].size
+		return Vector3(s.z, s.y, s.x) if absi(roundi(yaw / 90.0)) % 2 == 1 else s
 	return GBPolishKit.footprint(kind, yaw) if GBPolishKit.KINDS.has(kind) else GBFurniture.footprint(kind, yaw)
+
+
+## Whether a kind is a solid (it gets a collider): floor pieces yes, wall pieces no.
+static func _solid(kind: String) -> bool:
+	if PROPS.has(kind):
+		return PROPS[kind].solid
+	if GBPolishKit.KINDS.has(kind):
+		return GBPolishKit.KINDS[kind].get("solid", false)
+	return GBFurniture.KINDS[kind].get("solid", false)
 
 
 ## Plans every dressed room. `keep`: storey -> Array[Rect2] nothing may stand in
@@ -102,7 +150,8 @@ static func plan(keep: Dictionary, segs: Dictionary) -> Array[Dictionary]:
 		var keeps: Array = keep.get(k, [])
 		var walks: Array = segs.get(k, [])
 		var taken: Array = solids.get(k, [])
-		var islands: Array = GBPolishRooms.ROOM_ISLANDS.get(gb, GBPolishRooms.MOOD_ISLANDS.get(mood, []))
+		var islands: Array = PROPS_IN.get(code, []).duplicate()
+		islands.append_array(GBPolishRooms.ROOM_ISLANDS.get(gb, GBPolishRooms.MOOD_ISLANDS.get(mood, [])))
 		for kind: String in islands:
 			if not kind_ok(kind):
 				continue
@@ -134,6 +183,22 @@ static func plan(keep: Dictionary, segs: Dictionary) -> Array[Dictionary]:
 			taken.append(at.fp)
 			at.merge({"k": k, "room": code, "wall": true, "filler": false, "y": Storey.y(k)})
 			out.append(at)
+		# The mood's corner pieces in the room's corners (floor pieces, as the islands).
+		var corners := _corner_points(interior)
+		for kind: String in GBPolish.MOODS.get(mood, {}).get("corner", []):
+			if not kind_ok(kind):
+				continue
+			var at := _fit_island(kind, interior, corners, FILL_CLEAR, keeps, walks, taken)
+			if at.is_empty():
+				continue
+			taken.append(at.fp)
+			at.merge({"k": k, "room": code, "wall": false, "filler": false, "decor": false, "corner": true, "y": Storey.y(k)})
+			out.append(at)
+		# The mood's wall pieces along every wall (and a notice board in the offices), not solid.
+		var wall_kinds: Array = GBPolish.MOODS.get(mood, {}).get("wall", []).duplicate()
+		if code in BOARD_ROOMS:
+			wall_kinds.append("notice_board")
+		out.append_array(_wall_pieces(code, k, rects, wall_kinds, keeps))
 		solids[k] = taken
 	return out
 
@@ -218,6 +283,65 @@ static func _fit_cabinet(kind: String, rects: Array[Rect2], keeps: Array, walks:
 	return {}
 
 
+## Candidate centres for corner pieces: a little in from each interior corner.
+static func _corner_points(interior: Array[Rect2]) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for ir in interior:
+		for p: Vector2 in [ir.position, Vector2(ir.end.x, ir.position.y), Vector2(ir.position.x, ir.end.y), ir.end]:
+			out.append(p + Vector2(signf(ir.get_center().x - p.x), signf(ir.get_center().y - p.y)) * 0.5)
+	return out
+
+
+## Wall pieces (GBPolish's kinds for the mood, in turn) every WALL_EVERY metres
+## along each wall of the room's rects, between the corners, clear of doors and
+## stairs (keep). Each piece's origin is on its wall's face at the floor, turned
+## to face the room. Not solid: no collider. Returns the placements.
+static func _wall_pieces(code: String, k: int, rects: Array[Rect2], kinds: Array, keeps: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if kinds.is_empty():
+		return out
+	var turn := 0
+	for r in rects:
+		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			var across_x := absf(d.x) > 0.5  # the wall runs along z
+			var lo := r.position.y if across_x else r.position.x
+			var hi := r.end.y if across_x else r.end.x
+			var length := hi - lo
+			var n := floori((length - 2.0 * GBPolish.WALL_END) / GBPolish.WALL_EVERY) + 1
+			var yaw := rad_to_deg(atan2(d.x, d.y))
+			for i in maxi(0, n):
+				var kind: String = kinds[(turn + i) % kinds.size()]
+				if not kind_ok(kind):
+					continue
+				var t := lo + length * (i + 0.5) / maxf(1.0, float(n))
+				var fp3 := _footprint(kind, yaw)
+				var along := fp3.z if across_x else fp3.x
+				var depth := fp3.x if across_x else fp3.z
+				var at: Vector2
+				var fp: Rect2
+				if across_x:
+					var wx := r.position.x if d.x > 0.0 else r.end.x
+					at = Vector2(wx, t)
+					fp = Rect2(wx if d.x > 0.0 else wx - depth, t - along / 2.0, depth, along)
+				else:
+					var wz := r.position.y if d.y > 0.0 else r.end.y
+					at = Vector2(t, wz)
+					fp = Rect2(t - along / 2.0, wz if d.y > 0.0 else wz - depth, along, depth)
+				if _blocked_by_keep(fp.grow(0.3), keeps):
+					continue
+				out.append({"kind": kind, "at": at, "yaw": yaw, "fp": fp, "k": k, "room": code, "wall": false,
+					"filler": false, "decor": true, "y": Storey.y(k)})
+		turn += 1
+	return out
+
+
+static func _blocked_by_keep(fp: Rect2, keeps: Array) -> bool:
+	for kr: Rect2 in keeps:
+		if fp.intersects(kr):
+			return true
+	return false
+
+
 static func _inside_any(fp: Rect2, rects: Array[Rect2]) -> bool:
 	for r in rects:
 		if r.encloses(fp):
@@ -261,21 +385,25 @@ static func build(lvl: HighStreetLevel) -> Dictionary:
 		for kind: String in GBPolishRooms.ROOM_ISLANDS.get(gb, GBPolishRooms.MOOD_ISLANDS.get(mood, [])):
 			if kind_ok(kind):
 				target += 1
-		stats.rooms[code] = {"target": target, "islands": 0, "cabinets": 0}
+		stats.rooms[code] = {"target": target, "islands": 0, "cabinets": 0, "decor": 0}
 	for row: Dictionary in placed:
 		_place(lvl, parts, row)
 		_collide(lvl, bodies, row)
 		var room_stats: Dictionary = stats.rooms[row.room]
 		if row.wall:
 			room_stats["cabinets"] = int(room_stats.cabinets) + 1
+		elif row.get("decor", false):
+			room_stats["decor"] = int(room_stats.decor) + 1
 		else:
 			room_stats["islands"] = int(room_stats.islands) + 1
-		stats.solids += 1
+		if _solid(row.kind):
+			stats.solids += 1
 	for area: String in parts:
 		var k := int(area.get_slice(":", 0))
 		for mi in Arch.emit(lvl, "Dressing", parts[area], false):  # i18n-ignore (node names)
 			mi.set_meta("storey", k)
 	stats.signs = _signs(lvl)
+	stats.plates = _plates(lvl, keep)
 	return stats
 
 
@@ -376,13 +504,15 @@ static func _place(lvl: HighStreetLevel, parts: Dictionary, row: Dictionary) -> 
 	var turn := Transform3D(xf.basis, Vector3.ZERO)
 	var local := _local(row.kind, lvl.mirrored)
 	for mat: String in local:
-		var b := Arch.part(lvl, parts[area], GBPolishKit.material(mat))
+		var b := Arch.part(lvl, parts[area], _material(row.kind, mat))
 		b.verts.append_array(xf * (local[mat][0] as PackedVector3Array))
 		b.norms.append_array(turn * (local[mat][1] as PackedVector3Array))
 
 
 ## One box collider per placed piece, under the navmesh (guards path round it).
 static func _collide(lvl: HighStreetLevel, bodies: Dictionary, row: Dictionary) -> void:
+	if not _solid(row.kind):
+		return  # a wall piece or a board: no collider
 	var key := "%d%s" % [row.k, row.room]
 	if not bodies.has(key):
 		var body := StaticBody3D.new()
@@ -398,6 +528,26 @@ static func _collide(lvl: HighStreetLevel, bodies: Dictionary, row: Dictionary) 
 	cs.shape = sh
 	cs.position = lvl._m(Vector3(fp.get_center().x, row.y + h / 2.0, fp.get_center().y))
 	(bodies[key] as StaticBody3D).add_child(cs)
+
+
+## The room props' palette (the Blender colours of build_hs_room_props.py): the
+## props take their own materials, not the Grand Bank's.
+const PROPS_PALETTE := {
+	"carcass": [Color(0.19, 0.27, 0.23), 0.6, 0.0], "brass": [Color(0.62, 0.45, 0.16), 0.35, 0.8],
+	"box": [Color(0.78, 0.70, 0.52), 0.8, 0.0], "box_red": [Color(0.55, 0.16, 0.12), 0.7, 0.0],
+	"steel": [Color(0.55, 0.57, 0.58), 0.4, 0.7], "screen": [Color(0.05, 0.07, 0.08), 0.2, 0.0],
+	"desk": [Color(0.52, 0.38, 0.24), 0.55, 0.0], "pot": [Color(0.66, 0.36, 0.24), 0.6, 0.0],
+	"leaf": [Color(0.14, 0.42, 0.20), 0.7, 0.0], "cork": [Color(0.62, 0.48, 0.32), 0.9, 0.0],
+	"paper": [Color(0.92, 0.91, 0.84), 0.9, 0.0], "pin": [Color(0.80, 0.12, 0.10), 0.5, 0.0],
+}
+
+
+## The material of palette key `mat` on a piece of `kind` (a props piece: PROPS_PALETTE).
+static func _material(kind: String, mat: String) -> Material:
+	if PROPS.has(kind):
+		var p: Array = PROPS_PALETTE[mat]
+		return Arch.mat(p[0], p[1], p[2])
+	return GBPolishKit.material(mat)
 
 
 ## The kit's local meshes for `kind` by palette key ({key: [verts, normals]}),
@@ -429,12 +579,17 @@ static func _read_kit() -> void:
 	if _kit_read:
 		return
 	_kit_read = true
-	if not uses_kit():
-		return
-	var root: Node = (load(KIT) as PackedScene).instantiate()
+	for path: String in [KIT, PROPS_KIT]:
+		if ResourceLoader.exists(path):
+			_read_file(path)
+
+
+## Reads one kit file's triangles into _kit (kit__<kind>__<key> meshes).
+static func _read_file(path: String) -> void:
+	var root: Node = (load(path) as PackedScene).instantiate()
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var bits := mi.name.split("__")
-		if bits.size() != 3 or bits[0] != "kit" or mi.mesh == null:
+		if bits.size() != 3 or not (bits[0] in ["kit", "prop"]) or mi.mesh == null:
 			continue
 		var tris := PackedVector3Array()
 		for s in mi.mesh.get_surface_count():
@@ -468,7 +623,73 @@ static func _signs(lvl: HighStreetLevel) -> int:
 		var kh := Storey.of(high.y)
 		var foot := Vector3(low.x, Storey.y(kl) + SIGN_HEIGHT, low.z) - run * SIGN_END + side
 		var head := Vector3(high.x, Storey.y(kh) + SIGN_HEIGHT, high.z) + run * SIGN_END + side
-		WorldSign.on_wall(lvl, "Sign%sFoot" % id, I18n.t("UP TO %s") % lvl.floor_name(kh), lvl._m(foot), Storey.y(kl))
-		WorldSign.on_wall(lvl, "Sign%sHead" % id, I18n.t("DOWN TO %s") % lvl.floor_name(kl), lvl._m(head), Storey.y(kh))
+		WorldSign.on_wall(lvl, "Sign%sFoot" % id, I18n.t("UP TO %s") % lvl.floor_name(kh), lvl._m(foot), Storey.y(kl), 1.2, STAIR_FONT)
+		WorldSign.on_wall(lvl, "Sign%sHead" % id, I18n.t("DOWN TO %s") % lvl.floor_name(kl), lvl._m(head), Storey.y(kh), 1.2, STAIR_FONT)
 		n += 2
 	return n
+
+
+## One name plate per dressed room, on the first wall of its first rect that has
+## no door or stair by it (WorldSign on the wall, the room's name). Returns the count.
+static func _plates(lvl: HighStreetLevel, keep: Dictionary) -> int:
+	var n := 0
+	for code: String in ROOMS:
+		var room: Dictionary = HSRooms.room(code)
+		if room.is_empty() or _plate_text(code) == "":
+			continue
+		var k := int(room.k)
+		var keeps: Array = keep.get(k, [])
+		var r := _plate_rect(room.rects, keeps)
+		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			var mid: Vector2
+			var at: Vector2
+			if absf(d.x) > 0.5:
+				var wx := r.position.x if d.x > 0.0 else r.end.x
+				mid = Vector2(wx, r.get_center().y)
+				at = mid + d * 0.05
+			else:
+				var wz := r.position.y if d.y > 0.0 else r.end.y
+				mid = Vector2(r.get_center().x, wz)
+				at = mid + d * 0.05
+			if _blocked_by_keep(Rect2(mid - Vector2.ONE * 0.6, Vector2.ONE * 1.2), keeps):
+				continue
+			WorldSign.on_wall(lvl, "Plate_%s" % code, _plate_text(code), lvl._m(Vector3(at.x, Storey.y(k) + 2.3, at.y)),
+				Storey.y(k), 1.2, PLATE_FONT)
+			n += 1
+			break
+	return n
+
+
+## The first of the room's rects with a wall free of doors and stairs (else its first rect).
+static func _plate_rect(rects: Array, keeps: Array) -> Rect2:
+	for r: Rect2 in rects:
+		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			var wall_mid := Vector2(r.position.x if d.x > 0.0 else r.end.x, r.get_center().y) if absf(d.x) > 0.5 \
+				else Vector2(r.get_center().x, r.position.y if d.y > 0.0 else r.end.y)
+			if not _blocked_by_keep(Rect2(wall_mid - Vector2.ONE * 0.6, Vector2.ONE * 1.2), keeps):
+				return r
+	return rects[0]
+
+
+## A dressed room's name on its plate (the translated strings are literals, for the extractor).
+static func _plate_text(code: String) -> String:
+	match code:
+		"CAF": return I18n.t("Café")
+		"CAK": return I18n.t("Café kitchen")
+		"LOA": return I18n.t("Loans")
+		"LOK": return I18n.t("Staff lockers")
+		"BRK": return I18n.t("Break room")
+		"CSH": return I18n.t("Cash office")
+		"REC": return I18n.t("Records")
+		"MGR": return I18n.t("Manager's office")
+		"MTG": return I18n.t("Meeting room")
+		"SEC": return I18n.t("Security room")
+		"CNT1": return I18n.t("Staff canteen")
+		"LNG": return I18n.t("Executive lounge")
+		"DEP": return I18n.t("Deposit hall")
+		"ARC": return I18n.t("Archive")
+		"CNT": return I18n.t("Counting room")
+		"CEL": return I18n.t("Café cellar")
+		"BOI": return I18n.t("Boiler room")
+		"PLT": return I18n.t("Plant room")
+	return ""

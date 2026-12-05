@@ -1209,6 +1209,7 @@ msgstr ""
 msgid "Approved! Show the slip at the deposit grille"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Archive"
 msgstr ""
@@ -1532,6 +1533,7 @@ msgstr ""
 msgid "Body"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Boiler room"
 msgstr ""
@@ -1634,6 +1636,7 @@ msgstr ""
 msgid "Branch manager's office"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Break room"
 msgstr ""
@@ -1819,14 +1822,17 @@ msgstr ""
 msgid "Cafe cellar"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Café"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Café cellar"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Café kitchen"
 msgstr ""
@@ -1977,7 +1983,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
-#: scripts/levels/high_street/hs_rooms.gd
+#: scripts/levels/high_street/hs_dressing.gd
 msgid "Cash office"
 msgstr ""
 
@@ -2338,7 +2344,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
-#: scripts/levels/high_street/hs_rooms.gd
+#: scripts/levels/high_street/hs_dressing.gd
 msgid "Counting room"
 msgstr ""
 
@@ -2585,6 +2591,7 @@ msgstr ""
 msgid "Deposit clerk"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Deposit hall"
 msgstr ""
@@ -3150,7 +3157,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
-#: scripts/levels/high_street/hs_rooms.gd
+#: scripts/levels/high_street/hs_dressing.gd
 msgid "Executive lounge"
 msgstr ""
 
@@ -5254,6 +5261,7 @@ msgstr ""
 msgid "LoanOfficer"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Loans"
 msgstr ""
@@ -5536,6 +5544,7 @@ msgstr ""
 msgid "Manager"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Manager's office"
 msgstr ""
@@ -5596,6 +5605,7 @@ msgstr ""
 msgid "Medium"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Meeting room"
 msgstr ""
@@ -6692,6 +6702,7 @@ msgid "Plant deck"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Plant room"
 msgstr ""
@@ -7097,6 +7108,7 @@ msgstr ""
 msgid "Reboot the camera server"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Records"
 msgstr ""
@@ -7524,6 +7536,7 @@ msgstr ""
 msgid "Security lobby"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Security room"
 msgstr ""
@@ -7918,6 +7931,7 @@ msgstr ""
 msgid "Staff break room"
 msgstr ""
 
+#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Staff canteen"
 msgstr ""
@@ -7928,7 +7942,7 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
-#: scripts/levels/high_street/hs_rooms.gd
+#: scripts/levels/high_street/hs_dressing.gd
 msgid "Staff lockers"
 msgstr ""
 
