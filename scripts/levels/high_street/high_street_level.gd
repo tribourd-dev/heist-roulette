@@ -8,7 +8,7 @@ extends Level
 ##
 ## In construction (Levels.IN_CONSTRUCTION: only with --level=high_street).
 ## Stage 1.1 (#594): the room table (HSRooms) and a floor for every room on
-## every storey. Stage 1.2 (#595): the shell (HSShell). Stage 1.3 (#596): the links (HSLinks). Stage 1.4 (#597): outdoors and the ways in (HSOutdoors, HSWaysIn). Stage 1.5 (#598): the navmesh per zone (HSNav). The shell's walls (#595), the stairs and links (#596), the ways
+## every storey. Stage 1.2 (#595): the shell (HSShell). Stage 1.3 (#596): the links (HSLinks). Stage 1.4 (#597): outdoors and the ways in (HSOutdoors, HSWaysIn). Stage 1.5 (#598): the navmesh per zone (HSNav). Stage 2 (#600-#605): the vault's layers and the loot (HSLayers). The shell's walls (#595), the stairs and links (#596), the ways
 ## in (#597) and the navmesh zones (#598) build on it.
 
 const BRIEF: Array[String] = [
@@ -20,6 +20,9 @@ const FLOOR_COLOR := {
 	HSRooms.VAULT: Color(0.48, 0.40, 0.33),
 }
 
+
+## The crew's keys and notes (HSLayers: the staff badge, ...).
+var keyring: GBKeyring
 
 ## The navmesh's regions (HSNav.bake), one per zone with floor in it.
 var nav_regions: Array[NavigationRegion3D] = []
@@ -47,6 +50,7 @@ func build_target() -> void:
 	HSShell.build(self)  # 1.2 (#595): every wall, railing and parapet from the table
 	HSLinks.build(self)  # 1.3 (#596): the stairs, the hatch, the shafts, the fire escape
 	HSOutdoors.build(self)  # 1.4 (#597): the neighbours' walls, the yard's fence and gate, the alley
+	HSLayers.build(self)  # 2.x (#600-#603): the vault's layers (layer 1: the staff side)
 
 
 ## The navmesh per zone (#598): the storeys and the stairs, joined at doors and

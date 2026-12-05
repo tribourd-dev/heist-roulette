@@ -8940,6 +8940,7 @@ msgid "The head of security's lanyard"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
+#: scripts/levels/high_street/hs_layers.gd
 msgid "The head teller hit the panic button!"
 msgstr ""
 
@@ -11219,6 +11220,7 @@ msgid "hazmat cage"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
+#: scripts/levels/high_street/hs_layers.gd
 msgid "head teller"
 msgstr ""
 
@@ -11475,6 +11477,7 @@ msgid "teller"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
+#: scripts/levels/high_street/hs_layers.gd
 msgid "teller gate"
 msgstr ""
 
