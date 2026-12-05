@@ -2,6 +2,12 @@
 
 > What's been done, newest first, with where it was verified. The milestone plan is `docs/ROADMAP.md`; the backlog is `docs/audit/`.
 
+## 2026-12-05
+
+| Change | PR | Verified by |
+|---|---|---|
+| **High Street 5.2: the hall** (#618): the hall as the landmark, built in Blender (`tools/blender/build_high_street_hall.py`, six GLBs in `assets/models/high_street/`, source `art/high_street/hs_hall.blend`) and placed by `HSHall`: a glass lantern over the atrium (the roof slab cut, the lantern solid on the navmesh), the grand stair in cream marble with a green runner, iron balusters, brass handrails and newel lamps (sloped rails and newel posts solid), ten brass-and-marble teller windows along the tellers' wall with piers at the gate, and the antechamber's glass door in brass with a sunburst fanlight (the vault stair in sight through it). The roof guard walks round the lantern; one customer moved off the stair's rail. | this PR | `test_high_street_hall.gd` 4/4 and every High Street test 137/137; `test_assets*` 6/6; `--dev-route-run` on seeds 0, 1 and 7; lint, i18n and asset checks; windowed shots on seeds 0 and 1 |
+
 ## 2026-12-04
 
 | Change | PR | Verified by |
