@@ -1253,6 +1253,9 @@ msgstr "撞开门（很吵）"
 msgid "Break the glass. Act surprised."
 msgstr ""
 
+msgid "Break the glass: the fire alarm"
+msgstr ""
+
 msgid "Bucket"
 msgstr ""
 
@@ -2957,6 +2960,9 @@ msgid "Hack the time-lock controller: open the gate"
 msgstr ""
 
 msgid "Halo"
+msgstr ""
+
+msgid "Hand the news crew a bag (live television!)"
 msgstr ""
 
 msgid "Hands behind your back!"
@@ -7117,6 +7123,9 @@ msgstr ""
 msgid "The news chopper is over the roof: its winch takes bags"
 msgstr ""
 
+msgid "The news van: they'd love footage of a bag"
+msgstr ""
+
 msgid "The office is staff-only: walk in like a customer, then mask up inside, away from the camera. The recorder is next to the panel."
 msgstr "办公室仅限员工：像顾客一样走进去，然后在里面、避开摄像头的地方戴上面具。录像机就在面板旁边。"
 
@@ -7468,7 +7477,7 @@ msgstr ""
 msgid "The yard guard's key ring"
 msgstr ""
 
-msgid "The yard, east: a thermal charge on the gate's lock. Very loud, very fast, very much tonight's theme."
+msgid "The yard, east: a thermal charge on the gate's lock: very bright, very fast, very much tonight's theme. (The drill works too. Loudly.)"
 msgstr ""
 
 msgid "The yard, east: bags out over the loading dock, everyone in the van, and it leaves. That's the job."

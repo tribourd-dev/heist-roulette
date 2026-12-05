@@ -8,6 +8,9 @@ extends Obstacle
 ## alarm; masked, there's nothing to book. The desk itself stays.
 
 const BOOK_TIME := 8.0
+## How far from the desk the clerk can be and still book you in (m): out on the
+## street for the fire drill (#613), she can't.
+const AT_DESK := 4.0
 const BOOK_TEXT := "Book a deposit viewing (the clerk lets you through the checkpoint)"
 ## The clerk's node (HSLayers places her).
 const CLERK := "DepositClerk"  # i18n-ignore (a node name)
@@ -40,7 +43,7 @@ func clerk_at_work() -> bool:
 		return false
 	for c in lvl.civilians:
 		if is_instance_valid(c) and str(c.name) == CLERK:
-			return c.cstate in [c.CState.IDLE, c.CState.WITNESS] and not c.is_restrained() and not c.is_out()
+			return c.cstate in [c.CState.IDLE, c.CState.WITNESS] and not c.is_restrained() and not c.is_out() 				and Storey.near(c.global_position, global_position, AT_DESK)
 	return false
 
 

@@ -60,6 +60,8 @@
 | K52 | **Thrown things now make noise on landing** (impact noise by speed and mass, up to 10 m through walls muffled). A bag thrown across the hall can draw a guard where it didn't before; consumables, drills and bonks are unchanged. Not balance-tested | `Carryable.impact_radius` | Medium: tune `NOISE_K` after a stealth playtest |
 | K53 | **The gold cart can't be pushed past loose bags, it passes through them** (it collides with the world only), and it keeps the stairs rule. Furniture exists in the bank only; the Grand Bank's props topple physically but it has no loose furniture yet | `gold_cart.gd`, `bank_level.gd _build_furniture` | Low |
 | K54 | **10 orphan "Mesh" nodes per bank build** (one per Prop) show in GUT's orphan count and as leaked RIDs at exit; seen in GUT runs on this branch; whether it predates Part 2 is not checked (the count matches the props, whose box mesh the model replaces). Harmless but noisy | `obstacle_dress.gd` / `Level._add_prop` | Low: free the replaced box mesh |
+| K55 | **High Street's tellers stay at their counter in the fire drill** (#613). The alarm files the customers and the free staff out to the street, but a teller behind the counter (the head teller included) keeps her post, so the hall still has eyes on it. | Code reading (independent review of #613); `HSFireAlarm` | Low (the route still works) |
+| K56 | **High Street's news van has no navigation obstacle** (#613). Parked out front it blocks the kerb by collision only; walkers path through its spot and slide round it. | Code reading (independent review of #613) | Low |
 
 ## Technical
 
