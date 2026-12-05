@@ -1,5 +1,7 @@
 # Art style guide (one page)
 
+> **Superseded in part (2026-12-05):** the look now comes from `docs/art/ART_BIBLE.md`. The flat, muted "environments stay muted" rules no longer apply to High Street; the readability rules still do.
+
 The short version of the art spec (`docs/superpowers/specs/2026-11-29-art-direction-design.md`). If this page and the spec disagree, the spec wins.
 
 ## The look
