@@ -36,3 +36,14 @@ Host headless, `--level=grand_bank --seed=0 --saboteur=none`, three `--join --bo
 The cost grew a little with each batch of rooms (one run per commit, process ms avg): #523 5.85, #524 5.95, #531 6.07, #548-era 6.45, #548 6.40, #561 6.50, #562 6.78. Not one feature.
 
 What it isn't: switching off every vault-routes script node (53: rooms, levers, errands, tracker, boards, the manual) gave no consistent saving (noise about +/-0.4 ms on a busy machine), and sending the 97 new synchronizers at 1 Hz when idle gave no measurable gain; both experiments were reverted. The likely cause is content: about +480 nodes, +32 static bodies, +86 collision shapes. Frame budget is fine (60 fps is 16.7 ms), but the criterion isn't met; #581 follows it up.
+
+### Re-measured 2026-12-05 (#581)
+
+Same set-up, now repeatable with `--perf-after=16` instead of the local warm-up hook: host headless `--level=grand_bank --seed=0 --saboteur=none --start-heist-in=8 --perf=30 --perf-after=16`, three `--join --bot` clients, nothing else running. Seven runs each, alternated:
+
+| Build | process ms avg, per run | median | physics ms avg |
+|---|---|---|---|
+| main (2a526dd0) | 6.90, 6.70, 6.64, 7.16, 6.85, 6.98, 6.95 | 6.90 | 4.82-4.94 (one run 6.24, a noisy p95) |
+| main + #581's three trims (the breaker looks once, Pigeon Court follows only nearby bags, room spots stop ticking) | 7.84, 6.93, 6.90, 7.04, 6.90, 6.74, 6.85 | 6.90 | 4.82-4.92 (two runs 5.7-6.0, one-off spikes) |
+
+The trims make no measurable difference, so they were not merged (rule 1: no change without evidence it's better). A14 stays **not met**: about +1.1 ms over the pre-vault-routes 5.8 ms, spread over the content (nodes, bodies, shapes) rather than any one script. At 6.9 ms of a 16.7 ms frame the host has plenty of budget.
