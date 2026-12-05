@@ -78,11 +78,12 @@ func test_a7_a8_the_tracker_and_the_line_follow_the_customer() -> void:
 	lvl.keyring.give_note("staff_rota")
 	lvl.keyring.give("staff_badge")
 	t.check()
-	assert_eq(t.current, 3, "the rota and the badge")
-	assert_eq(RouteLine.line_for(heist), "Next: Walk the head teller to the staff gate")
+	assert_eq(t.current, 2, "the rota and the badge: next, the head teller")
+	assert_true(3 in t.done, "the badge, early")
+	assert_eq(RouteLine.line_for(heist), "Next: Be the new starter: the head teller lets you in")
 	_stand(HSRoomRoles.centre("COR") + Vector3(0, 0.1, 0))
 	assert_eq(Array(lvl.layer_watch.passed), [1], "the staff corridor: past the staff side")
-	assert_true(3 in t.done, "the teller's step done by being past it")
+	assert_true(2 in t.skipped, "past the staff side without the head teller: her step skipped, not done")
 
 
 func test_a8_a_layer_passed_another_way_skips_its_steps() -> void:
@@ -91,7 +92,8 @@ func test_a8_a_layer_passed_another_way_skips_its_steps() -> void:
 	var t := lvl.route_tracker
 	_stand(HSRoomRoles.centre("VLB") + Vector3(0, 0.1, 0))
 	assert_eq(Array(lvl.layer_watch.passed), [1, 2], "the vault lobby: past the staff side and the checkpoint")
-	assert_true(1 in t.skipped and 2 in t.skipped, "the rota and the badge: skipped, not done")
+	assert_true(1 in t.skipped and 2 in t.skipped, "the rota and the head teller: skipped, not done")
+	assert_false(3 in t.skipped, "the badge is for the manager (layer 4): not skipped yet")
 	assert_false(t.followed_all())
 
 
@@ -109,10 +111,11 @@ func test_a13_the_prep_board_has_high_streets_five_pips() -> void:
 	lvl.layer_watch.record([] as Array[int])
 	board.refresh()
 	assert_true(board.showing())
-	assert_eq(PrepBoard.pip_states(PrepBoard.state_of(heist)), ["gold", "grey", "grey", "grey", "grey"] as Array[String])
+	assert_eq(PrepBoard.pip_states(PrepBoard.state_of(heist)), ["gold", "grey", "grey", "gold", "grey"] as Array[String], "the badge: the staff door and the manager")
 	board.refresh(true)
 	var text := board.board_text()
 	assert_string_contains(text, "1 The staff side: a staff badge")
+	assert_string_contains(text, "4 The vault door: a staff badge")
 	assert_string_contains(text, "5 The bullion cage: nothing yet")
 	hud.free()
 

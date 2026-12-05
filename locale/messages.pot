@@ -1439,6 +1439,10 @@ msgstr ""
 msgid "Be the last one to the van: every second you stall brings the sting closer."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Be the new starter: the head teller lets you in"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Be the one who drives off in the van."
 msgstr ""
@@ -7024,6 +7028,10 @@ msgstr ""
 msgid "Read the Founder's plaque for a digit"
 msgstr ""
 
+#: scripts/levels/high_street/hs_route_props.gd
+msgid "Read the bank's staff rota"
+msgstr ""
+
 #: scripts/levels/high_street/hs_layers.gd
 msgid "Read the cash office's safe book"
 msgstr ""
@@ -7061,7 +7069,7 @@ msgid "Read the staff rota"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
-msgid "Read the staff rota in the break room"
+msgid "Read the staff rota in the café next door"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
@@ -7624,6 +7632,14 @@ msgstr ""
 #: scripts/levels/grand_bank/roof_sign.gd
 #, c-format
 msgid "Shove the \"%s\" off the roof"
+msgstr ""
+
+#: scripts/levels/high_street/hs_route_props.gd
+msgid "Show the branch manager your badge: head office sent you"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Show the manager the badge: off to the vault"
 msgstr ""
 
 #: scripts/ui/character_screen.gd
@@ -8461,6 +8477,10 @@ msgstr ""
 msgid "Team Player"
 msgstr ""
 
+#: scripts/levels/high_street/hs_route_props.gd
+msgid "Tell the head teller you're the new starter on the rota"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Tell you what, I didn't see you."
 msgstr ""
@@ -8865,10 +8885,6 @@ msgstr ""
 msgid "The branch manager's office, first floor: he knows the combination. Walk him all the way down and let him dial."
 msgstr ""
 
-#: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The break room, ground floor, behind the tellers: the rota on the fridge says whose locker has the spare badge."
-msgstr ""
-
 #: scripts/audio/barks.gd
 msgid "The building is surrounded!"
 msgstr ""
@@ -8892,6 +8908,10 @@ msgstr ""
 
 #: scripts/levels/high_street/hs_ways_in.gd
 msgid "The café's cellar and the coal tunnel"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The café, next door: the bank's staff take their breaks here, and someone's left the rota on a table. There's a new starter at the tellers' this week. Now there is."
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -8946,12 +8966,12 @@ msgstr ""
 msgid "The cash office is staff only. Even the cash isn't allowed out."
 msgstr ""
 
-#: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The cash office, ground floor, behind the staff corridor: the safe book's back page has the time lock's override."
-msgstr ""
-
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The cash office, ground floor, behind the tellers: the cash officer's desk diary has the time lock's override code."
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The cash office, ground floor, off the staff corridor: the safe book's back page has the time lock's override. Read it like you belong."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -9422,7 +9442,7 @@ msgid "The manager's ledger"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The manager's office, first floor: he opens the vault door for head office. Today, you're head office."
+msgid "The manager's office, first floor: show him the badge and he opens the vault door for head office. Today, you're head office. Masks on once you're in."
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
@@ -9670,7 +9690,7 @@ msgid "The security control room, first floor: the cart hatch's laser switch. Th
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The security room, first floor, behind the staff door: key the code in at the console and the time-lock gate opens."
+msgid "The security room, first floor, off the staff corridor: key the code in at the console, unmasked (you work here now), and the time-lock gate opens."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -9723,7 +9743,11 @@ msgid "The staff lockers, ground floor, back of the core: open the right locker 
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The staff lockers, ground floor, north-west corner: the rota's locker, the badge on its hook."
+msgid "The staff lockers, ground floor, north-west corner, off the staff corridor: the spare badge on its hook. Head office's people wear one."
+msgstr ""
+
+#: scripts/levels/high_street/hs_route_props.gd
+msgid "The staff rota: there's a new starter at the tellers' this week"
 msgstr ""
 
 #: scripts/levels/high_street/hs_room_roles.gd
@@ -9771,7 +9795,7 @@ msgid "The teller hit the panic button!"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The tellers' line, ground floor: show the head teller the badge and she lets a colleague through the staff gate."
+msgid "The tellers' line, ground floor: tell the head teller you're the new starter on the rota, unmasked, and she walks you through the staff gate herself."
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -10714,12 +10738,7 @@ msgid "Walk into the van by its open back: three signs on the left-hand wall. Ea
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
-#: scripts/levels/high_street/hs_vault_routes.gd
 msgid "Walk the head teller to the staff gate"
-msgstr ""
-
-#: scripts/levels/high_street/hs_vault_routes.gd
-msgid "Walk the manager down to the vault"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd

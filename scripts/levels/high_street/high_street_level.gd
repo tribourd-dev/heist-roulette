@@ -86,6 +86,7 @@ func build_target() -> void:
 	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
 	if nights != null:
 		nights.build_into(self)
+	HSRouteProps.build(self)  # 3.4-3.6 (#611-#613): the routes' own things (the staff rota, ...)
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
 	population = HSPopulation.build(self)  # 4.1 (#614): the guards and their rounds
 
