@@ -189,6 +189,10 @@ var dev_tutorial_run := false
 var tutorial_part := 1
 ## From --perf: seconds to sample performance for (#97), or 0.
 var dev_perf := 0.0
+## From --perf-after: seconds to wait before --perf starts sampling (#581: past
+## the ride's brake, where the target builds in one long frame), or 0 for the
+## probe's own 2 s warm-up.
+var dev_perf_after := 0.0
 ## --scenario=NAME: an input-driven end-to-end scenario (scripts/dev/scenarios.gd).
 var dev_scenario := ""
 ## --report=PATH: where the scenario writes its JSON report.
@@ -347,7 +351,7 @@ static func host_end_message(reason: String) -> String:
 ## Parses the dev flags above from a list of user args (pure; unit-tested).
 static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 	var result := {"host": false, "join": "", "bot": false, "log": false, "shot": "", "shot_at": 4.0, "quit_after": 0.0,
-		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "knock_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "vault_route_run": 0, "manual": -1, "route_vote": -1, "talk_brain": "scripted", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false, "customize_tab": "", "dev_award": "", "informant_run": false}
+		"port": DEFAULT_PORT, "start_at": null, "heist_run": false, "start_heist": false, "restraint_run": false, "saboteur": NOT_FORCED, "net_delay": 0.0, "tools_run": false, "assault_run": false, "job_run": false, "route_run": false, "stealth_run": false, "level": "", "start_heist_in": 0.0, "restart_after": 0.0, "ping_after": 0.0, "challenge": "", "punch_after": 0.0, "limp": 0, "loose": 0, "carry": false, "knock_after": 0.0, "beats_host": false, "profile": "", "steam": false, "join_lobby": 0, "difficulty": "", "night": "", "seed": -1, "telemetry": false, "crash_test": false, "native_crash_test": false, "tutorial": false, "tutorial_run": false, "tutorial_part": 1, "demo": false, "all_levels": false, "perf": 0.0, "perf_after": 0.0, "crouch": false, "scenario": "", "report": "", "debug_overlay": false, "open_mic": false, "voice_test": false, "one_more_thing": false, "statue_run": false, "walk_run": false, "bean_bodies": false, "customize": false, "cart_run": false, "ride_run": false, "lemon": "", "voice_shout": false, "lineup_vote": "", "end_heist_after": 0.0, "setpiece_run": "", "grand_run": 0, "vault_route_run": 0, "manual": -1, "route_vote": -1, "talk_brain": "scripted", "talk_lobby": false, "talk_host": false, "stt_file": "", "talk_voices": false, "orders_host": false, "customize_tab": "", "dev_award": "", "informant_run": false}
 	for arg in args:
 		if arg == "--host":
 			result.host = true
@@ -446,6 +450,8 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 			result.report = arg.get_slice("=", 1)
 		elif arg.begins_with("--perf="):
 			result.perf = maxf(0.0, arg.get_slice("=", 1).to_float())
+		elif arg.begins_with("--perf-after="):
+			result.perf_after = maxf(0.0, arg.get_slice("=", 1).to_float())
 		elif arg == "--tutorial":
 			result.tutorial = true
 			result.host = true
@@ -595,6 +601,7 @@ func apply_dev_args() -> void:
 	dev_tutorial_run = args.tutorial_run
 	tutorial_part = args.tutorial_part
 	dev_perf = args.perf
+	dev_perf_after = args.perf_after
 	dev_start_heist = args.start_heist
 	dev_start_heist_in = args.start_heist_in
 	dev_restart_after = args.restart_after
