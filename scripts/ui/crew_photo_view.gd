@@ -224,6 +224,15 @@ func _place() -> void:
 	_pic.custom_minimum_size = Vector2(w, h)
 	_card.reset_size()
 	_card.size = _card.get_combined_minimum_size()
+	# The buttons row's real height (a bigger font, another language) may be
+	# more than `extra` guessed: take the difference off the picture, so the
+	# card never reaches the results' buttons.
+	var over := _card.size.y - area.size.y
+	if over > 0.0:
+		h = maxf(60.0, h - ceilf(over))
+		_pic.custom_minimum_size = Vector2(h * aspect, h)
+		_card.reset_size()
+		_card.size = _card.get_combined_minimum_size()
 	_card.position = area.position + (area.size - _card.size) / 2.0
 	_card.pivot_offset = _card.size / 2.0
 
