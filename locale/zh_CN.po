@@ -7283,6 +7283,9 @@ msgstr ""
 msgid "The staff lockers, ground floor, north-west corner: the rota's locker, the badge on its hook."
 msgstr ""
 
+msgid "The staff rota: the spare badge is in the lockers"
+msgstr ""
+
 msgid "The staff side"
 msgstr ""
 

@@ -49,7 +49,7 @@ const CUSTOMER := [
 		"done": {"kind": "note", "id": "override_code"},
 		"long": "The cash office, ground floor, behind the staff corridor: the safe book's back page has the time lock's override."}],
 	[{"id": "cu_console", "short": "Key the override in at the security console", "room": "SEC", "layer": 3,
-		"done": {"kind": "lever", "id": "sec_override"},
+		"done": {"kind": "gate", "id": "timelock_gate"},
 		"long": "The security room, first floor, behind the staff door: key the code in at the console and the time-lock gate opens."}],
 	[{"id": "cu_manager", "short": "Walk the manager down to the vault", "room": "MGR", "layer": 4,
 		"done": {"kind": "layer", "layer": 4},

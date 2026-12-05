@@ -7057,6 +7057,7 @@ msgid "Read the rota in the staff break room"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/brk_rota.gd
+#: scripts/levels/high_street/hs_route_props.gd
 msgid "Read the staff rota"
 msgstr ""
 
@@ -9724,6 +9725,10 @@ msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
 msgid "The staff lockers, ground floor, north-west corner: the rota's locker, the badge on its hook."
+msgstr ""
+
+#: scripts/levels/high_street/hs_route_props.gd
+msgid "The staff rota: the spare badge is in the lockers"
 msgstr ""
 
 #: scripts/levels/high_street/hs_room_roles.gd
