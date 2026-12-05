@@ -14,6 +14,6 @@ You own `scripts/levels/*.gd` (built in code: `_wall_x/_wall_z/_box/_add_obstacl
 - Game state is host-authoritative; each player owns their own movement. New features go in their own script, hooked into `heist.gd` / `game.gd` minimally.
 - Player-facing text goes through `tr()` / `I18n` (`docs/localisation.md`); run `python3 tools/i18n/extract.py` after adding text.
 - Keep it a fictional game abstraction (meters, timers, prompts), never real-world criminal procedure.
-- Don't create visual assets (an artist and the ComfyUI workflow handle those). Placeholder boxes and labels are fine.
+- Visual assets are built in Blender with the blender-skills pack, zero exceptions (CLAUDE.md rule 4, `docs/BLENDER_SETUP.md`): start from `blender-director`. Placeholder boxes and labels are fine while a feature is built.
 - "Works" means verified: a GUT test, plus a real run (`--log`, `--shot=PATH`, `--perf=S`, or a `--dev-*-run`). Never call a feature done because it compiles. Never use `godot --check-only`.
 - Load only the skills listed for you, and only when the task needs them.

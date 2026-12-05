@@ -9,7 +9,7 @@ This is an existing, substantially built game: improve it, don't restart it.
 1. **Preserve working systems.** Inspect before changing. Rewrite only with evidence that the replacement is better; keep a rollback path (`baseline-2026-11-29` tag; small PRs).
 2. **Fun first:** enjoyment, originality, responsiveness and replayability beat feature count. Comedic caper; fictional abstractions, never real-world criminal procedure.
 3. **Verified or it isn't done:** a test **and** a real run (`docs/TESTING.md`). Never claim a result you didn't observe, and say what a test couldn't cover.
-4. **No visual asset generation** (ComfyUI handles that, outside this repo). Placeholders are fine; record what's needed in `docs/ASSET_MANIFEST.md`.
+4. **Every visual asset is built in Blender with the blender-skills pack, zero exceptions** (owner, 2026-12-04; replaces "ComfyUI, outside the repo"). Run `tools/setup_blender.sh` once per machine, start from the `blender-director` skill, export with `godot-export` to `assets/`, record it in `docs/ASSET_MANIFEST.md` (`docs/BLENDER_SETUP.md`). Placeholders are fine while a feature is built.
 5. **Dependencies:** check the licence, maintenance, Godot 4.7.2 compatibility, install scripts and permissions first; pin versions; no paid services without approval (`docs/DEPENDENCIES.md`).
 6. **Ask only** for irreversible decisions, external permissions, costs or a major change of creative direction. Otherwise work independently in reversible steps.
 

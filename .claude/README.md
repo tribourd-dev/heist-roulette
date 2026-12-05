@@ -49,3 +49,7 @@ Considered and **not** taken:
 ## Godot MCP (optional, per person)
 
 We recommend `godot-mcp-runtime` (MIT) for screenshots, input simulation and profiling against a running game. It's a per-user install: it is **not** in this repo's config. It temporarily adds an autoload to `project.godot`: never commit that, and stop it before running `tools/check.sh`. Install with `claude mcp add godot --scope local -e GODOT_PATH=<godot.exe> -- npx -y godot-mcp-runtime@4.0.1` and **restart Claude Code**. Nothing in the repo needs it: the in-repo scenario harness (`--scenario`, `tools/playtest.sh`) drives the game with real input on CI. Full evaluation: `docs/DEPENDENCIES.md`.
+
+## Blender skills (2026-12-04)
+
+The `arjun988/blender-skills` pack (94 skills, MIT, `BLENDER_SKILLS_LICENSE`) lives in `.claude/skills/` beside the project's own skills. Every visual asset is built with it (CLAUDE.md rule 4): start from `blender-director`; setup in `docs/BLENDER_SETUP.md` (`tools/setup_blender.sh`).

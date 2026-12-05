@@ -1,6 +1,6 @@
 # Asset manifest
 
-> What art and audio the game needs, where the placeholder lives today, and what a delivered asset must meet. Assets are produced outside this repo (the ComfyUI workflow and the art/audio team). Claude does **not** generate visual assets.
+> What art and audio the game needs, where the placeholder lives today, and what a delivered asset must meet. Since 2026-12-04 every **visual** asset is built in Blender with the blender-skills pack, zero exceptions (CLAUDE.md rule 4, `docs/BLENDER_SETUP.md`); audio is still made outside this repo. Earlier entries below came from the ComfyUI pipeline.
 >
 > - **Master list:** issue #117 (every model, animation, VFX, sound, music and UI asset for 1.0, ticked as it lands).
 > - **Style and budgets:** `docs/art/style-guide.md`, `docs/art/reference.md`, the art and audio direction specs in `docs/superpowers/specs/`.
