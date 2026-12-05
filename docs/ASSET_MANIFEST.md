@@ -777,3 +777,16 @@ Built headless in Blender 5.3 from `tools/blender/build_high_street_hall.py` (bp
 | `models/high_street/hs_tellers_pier.glb` | 60 | as the counter (1 m wide, scaled in x) | marble piers at the runs' ends and either side of the staff gate | |
 | `models/high_street/hs_glass_door.glb` | 180 | the door box's centre | the antechamber's two glass leaves in brass with push bars (the door's swinging mesh) | |
 | `models/high_street/hs_glass_door_surround.glb` | 314 | the gap's centre, on the floor | marble pilasters, the brass transom bar, the sunburst fanlight, the head on both faces | a "VAULT" plaque over the door (WorldSign, #620) |
+
+## High Street street front and lighting (#620, 2026-12-05; Blender kits built headless)
+
+Built by `tools/blender/build_hs_street.py` (`D:/blender/blender.exe -b --python ... -- <name>`), sources in `art/high_street/*.blend`, placed by `scripts/levels/high_street/hs_street.gd` (a code greybox if a kit is missing) and lit by `hs_lighting.gd`. Visual only: no collider, no navmesh edge. Triangle counts are the exported GLBs' (measured with Blender's glTF import).
+
+| Asset | File | Tris | Where | Still needed (for the art pass) |
+|---|---|---|---|---|
+| Fascia bay: a 4 m brass board on green-marble pilasters, two fluting grooves | `models/high_street/hs_fascia_bay.glb` | 84 | `StreetFront`, eight bays along the hall's frontage (x -22..10, z 0) | The bank's name in carved brass lettering (text through `WorldSign`, not in the mesh); a real moulding profile |
+| Café awning: red-and-cream striped canvas, scalloped valance, brass rail | `models/high_street/hs_cafe_awning.glb` | 62 | Over the café's front door (-27, 0) | Canvas folds and a printed café name on the valance (WorldSign); a worn-fabric texture |
+| Loading canopy: corrugated steel plate on two wall brackets | `models/high_street/hs_loading_canopy.glb` | 158 | Over the staff stair's door into the yard (22, -26); mirrors with the layout | Rust and a painted dock number; a rubber dock bumper and bay paint on the yard's ground (flush decals) |
+| Street lamp: fluted iron standard, collar, glass lantern, cap (4.6 m) | `models/high_street/hs_street_lamp.glb` | 252 | Four on the pavement against the frontage (x -30, -14, 2, 17; z 0.25) | A cast-iron finish with a base plate; a glass texture if the lantern needs one |
+| Flagpole: steel pole with a brass collar, finial and bracket, a green cloth flag (9 m to the finial) | `models/high_street/hs_flagpole.glb` | 128 | On the pavement in front of the hall (x -10, z 0.25): the one roof-level cue the street sees above the parapet (the atrium's lantern is hidden behind it) | A printed bank flag (WorldSign or a texture, not baked text); cloth folds |
+| Interior room lights (no mesh): warm omni lights on an 8 m grid under the public rooms | none (`hs_lighting.gd`) | - | Hall, loans, café, mezzanine, deposit hall and stair | None: code lights only |
