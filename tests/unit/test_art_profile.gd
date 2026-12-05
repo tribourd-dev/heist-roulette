@@ -115,7 +115,7 @@ func test_the_fog_is_warm_inside_cool_outside_and_dims_with_the_room() -> void:
 	var inside: Dictionary = p.fog_params(1.0, 1.0)
 	assert_gt(outside.colour.b, outside.colour.r, "the street's air is cool")
 	assert_gt(inside.colour.r, inside.colour.b, "the branch's is warm")
-	assert_gt(outside.begin, 10.0, "nothing near the player is fogged")
+	assert_gt(outside.begin, 8.0, "nothing near the player is fogged")
 	assert_gt(inside.begin, 3.0)
 	assert_lt(inside.density, outside.density, "rooms stay clearer than the street's far end")
 	assert_lt(outside.density, 1.0, "the far end fades, it doesn't vanish")

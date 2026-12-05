@@ -36,8 +36,8 @@ extends Resource
 @export var fog_enabled := false
 ## Outdoors (the street): cool, starts far, so the street's far end fades.
 @export var fog_outdoor_colour := Color(0.62, 0.68, 0.88)
-@export var fog_outdoor_begin := 14.0
-@export var fog_outdoor_end := 120.0
+@export var fog_outdoor_begin := 10.0
+@export var fog_outdoor_end := 90.0
 @export var fog_outdoor_density := 0.6
 ## Indoors: a warm haze, starts nearer and stays thinner (rooms are short).
 @export var fog_indoor_colour := Color(1.0, 0.86, 0.62)
@@ -80,10 +80,10 @@ static func high_street() -> ArtProfile:
 	p.grading_enabled = true
 	# The atmosphere (#694): the air has depth, the sun falls through the lantern.
 	p.fog_enabled = true
-	p.shadow_blur = 2.2
-	p.sun_angular_distance = 0.6
+	p.shadow_blur = 1.6
+	p.sun_angular_distance = 0.25
 	p.volumetric_enabled = true
-	p.vignette = 0.34
+	p.vignette = 0.3
 	p.shafts = 1.0
 	return p
 

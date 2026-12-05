@@ -145,6 +145,8 @@ func apply(p: Dictionary) -> void:
 			var cam := get_viewport().get_camera_3d()
 			var indoors := _profile.indoors_at(cam.global_position) if cam != null else 0.0
 			_profile.apply_fog(_env, indoors, p.ambient_energy)
+			# With fog on the engine reads the clear colour as sRGB; without, as it is. Keep the sky as it was.
+			_env.background_color = p.background.linear_to_srgb()
 	var pulse := sin(_time * TAU * POLICE_PULSE_HZ) * 0.5 + 0.5
 	for i in _police.size():
 		# Alternate red and blue between the two cars.

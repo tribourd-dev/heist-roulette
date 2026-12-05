@@ -31,9 +31,9 @@ const SHAFT_WITH_HAZE := 0.7
 ## The haze boxes (unmirrored): [name, box, density]. The hall and the atrium up into
 ## the lantern, the loans bay, the café.
 const HAZE: Array = [
-	["HallHaze", AABB(Vector3(-22, 0, -18), Vector3(34, 11.2, 18)), 0.022],
-	["LoansHaze", AABB(Vector3(12, 0, -18), Vector3(10, 3.5, 18)), 0.016],
-	["CafeHaze", AABB(Vector3(-32, 0, -14), Vector3(10, 3.5, 14)), 0.02],
+	["HallHaze", AABB(Vector3(-22, 0, -18), Vector3(34, 11.2, 18)), 0.009],
+	["LoansHaze", AABB(Vector3(12, 0, -18), Vector3(10, 3.5, 18)), 0.0065],
+	["CafeHaze", AABB(Vector3(-32, 0, -14), Vector3(10, 3.5, 14)), 0.008],
 ]
 const HAZE_ALBEDO := Color(1.0, 0.9, 0.72)
 
@@ -54,9 +54,11 @@ uniform float floor_y = 0.0;
 uniform vec2 shear = vec2(0.42, 0.73);  // towards the sun: xz per metre of height
 uniform vec3 colour : source_color = vec3(1.0, 0.86, 0.58);
 uniform float strength = 1.0;
-uniform float density = 0.05;
-uniform float bay = 1.1;
-uniform float bar_shadow = 0.4;
+uniform float density = 0.04;
+uniform float bay = 1.1;  // the rafters, along x
+uniform float purlin_bays = 6.0;  // the purlins and the ridge split the hole this many times along z
+uniform float bar_shadow = 0.6;
+uniform float bay_vary = 0.45;
 uniform float edge_soft = 0.6;
 varying vec3 wpos;
 
@@ -83,11 +85,19 @@ float lit(vec3 ro, vec3 rd, vec3 lo, vec3 hi, float far, float jitter) {
 	float sum = 0.0;
 	for (int i = 0; i < 8; i++) {
 		vec3 p = ro + rd * mix(tn, tf, (float(i) + jitter) / 8.0);
-		float s = fract((p.x - hole.x) / bay);
+		float b = (p.x - hole.x) / bay;
+		float s = fract(b);
 		float bar = smoothstep(0.0, 0.2, s) * smoothstep(1.0, 0.8, s);
+		// Some bays are brighter than others: the beam reads as rays, not as a slab.
+		bar *= 1.0 - bay_vary * fract(sin(floor(b) * 12.9898) * 43758.5453);
+		float c = (p.z - hole.y) / (hole.w - hole.y) * purlin_bays;
+		float t = fract(c);
+		float slab = smoothstep(0.0, 0.22, t) * smoothstep(1.0, 0.78, t);
+		slab *= 1.0 - bay_vary * fract(sin((floor(c) + 7.0) * 78.233) * 43758.5453);
+		bar = mix(1.0 - bar_shadow, 1.0, bar) * mix(1.0 - bar_shadow, 1.0, slab);
 		vec2 e = min(p.xz - lo.xz, hi.xz - p.xz);
 		float edge = smoothstep(0.0, edge_soft, min(e.x, e.y));
-		sum += edge * mix(1.0 - bar_shadow, 1.0, bar);
+		sum += edge * bar;
 	}
 	return (tf - tn) * sum / 8.0;
 }
