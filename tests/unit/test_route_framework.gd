@@ -75,7 +75,7 @@ func test_the_grand_bank_answers_with_its_own_tables() -> void:
 	assert_eq(g.map_title(), "THE GRAND BANK")
 	assert_eq(g.floor_name(-2), GBLandmarks.LEVELS[0])
 	assert_eq(PrepBoard.answer_name("badge", g), GBKeyring.name_of("badge"))
-	assert_eq(PrepBoard.answer_name("drill", g), "Drill", "a van tool: the board names it")
+	assert_eq(PrepBoard.answer_name("drill", g), I18n.t(Tools.DEFS.drill.name), "a van tool: the board names it")
 	assert_false(g.has_route_state(), "no keyring until it's built")
 
 
