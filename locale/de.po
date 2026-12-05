@@ -1914,6 +1914,10 @@ msgstr "DISPOSITION — das Büro weiß, welcher"
 msgid "DONUT FUTURES ▲7"
 msgstr ""
 
+#, c-format
+msgid "DOWN TO %s"
+msgstr ""
+
 msgid "DRUMS — Blue Ember catalyst, caged on the warehouse floor. Heavy: there's a hand truck"
 msgstr ""
 
@@ -7808,6 +7812,10 @@ msgid "Type the code slowly. No laptop needed!"
 msgstr ""
 
 msgid "UNLOCKED"
+msgstr ""
+
+#, c-format
+msgid "UP TO %s"
 msgstr ""
 
 msgid "UPSTAIRS — the control room, a catwalk over the bays, a guard tower"
