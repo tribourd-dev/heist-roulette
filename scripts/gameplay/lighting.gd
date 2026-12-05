@@ -29,7 +29,11 @@ const RIDE_FOG_END := 150.0
 @export var environment_path := NodePath("../WorldEnvironment")
 
 var _sun: DirectionalLight3D
-var _env: Environment
+var _env: Environment  # the environment in use: the base, or a level's art profile copy
+var _base_env: Environment
+var _we: WorldEnvironment
+var _profile: ArtProfile  # the level's art profile in use (null = the base look)
+var _profile_quality := ""
 var _heist: Node
 var _blend := 0.0  # 0 = day, 1 = lockdown
 var _time := 0.0
@@ -41,8 +45,9 @@ func _ready() -> void:
 	add_to_group("quality_listeners")  # graphics quality (Phase 9): sun shadows
 	_sun = get_node_or_null(sun_path) as DirectionalLight3D
 	apply_quality(Settings.quality_preset(Settings.get_value("graphics_quality")))
-	var we := get_node_or_null(environment_path) as WorldEnvironment
-	_env = we.environment if we else null
+	_we = get_node_or_null(environment_path) as WorldEnvironment
+	_base_env = _we.environment if _we else null
+	_env = _base_env
 	for i in POLICE_SPOTS.size():
 		var l := OmniLight3D.new()
 		l.name = "PoliceLight%d" % i  # i18n-ignore
@@ -92,6 +97,7 @@ func _process(delta: float) -> void:
 		police = 1.0 - _heist.time_left / _heist.police_time()
 	elif _heist.state == HeistScript.State.FAILED or _heist.state == HeistScript.State.ASSAULT:
 		police = 1.0  # they're here
+	_select_art_profile()
 	var p := params(_blend, Palette.enabled(), police)
 	var nights = _heist.get_nights() if _heist.has_method("get_nights") else null
 	if nights != null:
@@ -154,6 +160,22 @@ func _update_beacons(p: Dictionary) -> void:
 		s.light_color = p.beacon_color
 		s.light_energy = p.beacon_energy
 		s.rotation = Vector3(-0.35, _time * TAU * BEACON_TURNS, 0)
+
+
+## The level's art profile (#679/#680): the world gets a copy of the base environment
+## with the profile on it, and goes back to the base when the level has none. Only
+## levels with art_profile() change; the rest keep today's environment exactly.
+func _select_art_profile() -> void:
+	var lvl = _heist.get("level") if _heist != null and is_instance_valid(_heist) else null
+	var prof: ArtProfile = lvl.art_profile() if lvl != null and lvl.has_method("art_profile") else null
+	var quality := str(Settings.get_value("graphics_quality"))
+	if prof == _profile and quality == _profile_quality:
+		return
+	_profile = prof
+	_profile_quality = quality
+	_env = prof.make_environment(_base_env, quality) if prof != null and _base_env != null else _base_env
+	if _we != null and _env != null:
+		_we.environment = _env
 
 
 ## Settings > graphics quality (Phase 9): the sun's shadows on or off.

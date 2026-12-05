@@ -72,6 +72,16 @@ func level_id() -> String:
 	return "high_street"
 
 
+## The High Street look (#679/#680), read by Lighting; made once per level.
+var _art_profile: ArtProfile
+
+
+func art_profile() -> ArtProfile:
+	if _art_profile == null:
+		_art_profile = ArtProfile.high_street()
+	return _art_profile
+
+
 func display_name() -> String:
 	return I18n.pack("The Prosperous & Unassailable Bank: High Street")  # translated where shown
 
