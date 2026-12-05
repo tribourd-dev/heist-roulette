@@ -896,6 +896,9 @@ msgstr ""
 msgid "All Aboard"
 msgstr ""
 
+msgid "Alley"
+msgstr ""
+
 msgid "Along for the Ride"
 msgstr ""
 
@@ -920,10 +923,16 @@ msgstr ""
 msgid "An untied guard raised the alarm!"
 msgstr ""
 
+msgid "Antechamber"
+msgstr ""
+
 msgid "Any lower and I'd be in the basement."
 msgstr ""
 
 msgid "Approved! Show the slip at the deposit grille"
+msgstr ""
+
+msgid "Archive"
 msgstr ""
 
 msgid "Archives"
@@ -963,6 +972,9 @@ msgid "Ask the clerk for your box (she signs you in and opens the grille)"
 msgstr ""
 
 msgid "Ask the teller. She's got the only key."
+msgstr ""
+
+msgid "Atrium"
 msgstr ""
 
 msgid "Audio"
@@ -1029,6 +1041,9 @@ msgid "Back"
 msgstr "Volver"
 
 msgid "Back gate to the cases"
+msgstr ""
+
+msgid "Back lane"
 msgstr ""
 
 msgid "Back to the character you last saved"
@@ -1128,6 +1143,9 @@ msgstr ""
 msgid "Body"
 msgstr ""
 
+msgid "Boiler room"
+msgstr ""
+
 msgid "Bold — notices fast, runs to report fast"
 msgstr ""
 
@@ -1182,6 +1200,9 @@ msgid "Branch manager"
 msgstr ""
 
 msgid "Branch manager's office"
+msgstr ""
+
+msgid "Break room"
 msgstr ""
 
 msgid "Break something open the loud way."
@@ -1311,6 +1332,18 @@ msgid "CURRENT JOB"
 msgstr ""
 
 msgid "Cafe cellar"
+msgstr ""
+
+msgid "Café"
+msgstr ""
+
+msgid "Café cellar"
+msgstr ""
+
+msgid "Café kitchen"
+msgstr ""
+
+msgid "Café storeroom"
 msgstr ""
 
 msgid "Call off the alarm: \"Sorry, wrong button\""
@@ -1545,6 +1578,9 @@ msgstr ""
 
 msgid "Clown"
 msgstr "Payaso"
+
+msgid "Coal store"
+msgstr ""
 
 msgid "Code's in the desk diary, back page."
 msgstr ""
@@ -1806,7 +1842,16 @@ msgstr ""
 msgid "Denim"
 msgstr ""
 
+msgid "Deposit hall"
+msgstr ""
+
 msgid "Deposit or withdrawal? I'll need some ID for a withdrawal."
+msgstr ""
+
+msgid "Deposit stair"
+msgstr ""
+
+msgid "Deposit-box room"
 msgstr ""
 
 msgid "Desert Chemical Supply"
@@ -2736,6 +2781,9 @@ msgstr "HEIST ROULETTE"
 msgid "HEISTING FOR DUMMIES"
 msgstr ""
 
+msgid "HIGH STREET — the branch with the vault two floors down"
+msgstr ""
+
 msgid "HIRED HELP (host: hold E) — paid from the take"
 msgstr ""
 
@@ -3650,6 +3698,9 @@ msgstr ""
 msgid "Light the flare for the news chopper"
 msgstr ""
 
+msgid "Light-well"
+msgstr ""
+
 msgid "Lights Off, Job Done"
 msgstr ""
 
@@ -3687,6 +3738,9 @@ msgid "Loading dock"
 msgstr ""
 
 msgid "LoanOfficer"
+msgstr ""
+
+msgid "Loans"
 msgstr ""
 
 msgid "Loans hall"
@@ -3886,6 +3940,9 @@ msgstr ""
 msgid "Manager"
 msgstr "Encargado"
 
+msgid "Manager's office"
+msgstr ""
+
 msgid "Mannequin"
 msgstr ""
 
@@ -3926,6 +3983,9 @@ msgid "Mechanic"
 msgstr ""
 
 msgid "Medium"
+msgstr ""
+
+msgid "Meeting room"
 msgstr ""
 
 msgid "Member"
@@ -4291,6 +4351,9 @@ msgstr ""
 msgid "Of course! Please take a number and fill in this form."
 msgstr ""
 
+msgid "Office corridor"
+msgstr ""
+
 msgid "Oh dear. I'm calling security, just to be safe."
 msgstr ""
 
@@ -4352,6 +4415,9 @@ msgid "Okay. Should I count?"
 msgstr ""
 
 msgid "Old building. Old wires. Old me."
+msgstr ""
+
+msgid "Old coal tunnel"
 msgstr ""
 
 msgid "Olive"
@@ -5002,6 +5068,9 @@ msgstr ""
 msgid "Reboot the camera server"
 msgstr ""
 
+msgid "Records"
+msgstr ""
+
 msgid "Refresh friends' games"
 msgstr "Actualizar partidas de amigos"
 
@@ -5304,6 +5373,9 @@ msgstr ""
 msgid "Security lobby"
 msgstr ""
 
+msgid "Security room"
+msgstr ""
+
 msgid "Security wing"
 msgstr ""
 
@@ -5339,6 +5411,9 @@ msgid "Send the gold up the hoist to the car bay"
 msgstr ""
 
 msgid "Server room"
+msgstr ""
+
+msgid "Service corridor"
 msgstr ""
 
 msgid "Set the thermal charge on the lock"
@@ -5576,7 +5651,19 @@ msgstr ""
 msgid "Staff break room"
 msgstr ""
 
+msgid "Staff canteen"
+msgstr ""
+
+msgid "Staff corridor"
+msgstr ""
+
 msgid "Staff lockers"
+msgstr ""
+
+msgid "Staff stair"
+msgstr ""
+
+msgid "Stair bulkhead"
 msgstr ""
 
 msgid "Stamp an inspection order with the company seal"
@@ -5986,6 +6073,9 @@ msgstr "Cajero"
 msgid "Teller aisle"
 msgstr ""
 
+msgid "Tellers' line"
+msgstr ""
+
 msgid "Terrace"
 msgstr ""
 
@@ -6171,6 +6261,9 @@ msgid "The Prosperous & Unassailable Bank: Branch Office"
 msgstr ""
 
 msgid "The Prosperous & Unassailable Bank: Head Office"
+msgstr ""
+
+msgid "The Prosperous & Unassailable Bank: High Street"
 msgstr ""
 
 msgid "The Quiet Professional"
@@ -6454,6 +6547,9 @@ msgid "The grand hall, ground floor: in through the revolving door, masks in you
 msgstr ""
 
 msgid "The grand hall: the chandelier's winch is on the mezzanine. Both hall guards come running to the crash."
+msgstr ""
+
+msgid "The hall"
 msgstr ""
 
 msgid "The hall guards are gawping at the chandelier"
@@ -7712,6 +7808,9 @@ msgstr "TU OBJETIVO (LEAL)"
 
 msgid "YOUR PAYOUT"
 msgstr "TU PAGO"
+
+msgid "Yard"
+msgstr ""
 
 msgid "Yeah?"
 msgstr ""

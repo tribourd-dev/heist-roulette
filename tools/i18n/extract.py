@@ -51,6 +51,7 @@ DATA_FILES = ["scripts/gameplay/sabotage_tasks.gd", "scripts/gameplay/achievemen
               "scripts/levels/depot_level.gd", "scripts/levels/training_level.gd", "scripts/levels/chemical_level.gd",
               "scripts/levels/museum_level.gd", "scripts/levels/mansion_level.gd",
               "scripts/levels/marina_level.gd", "scripts/levels/grand_bank/grand_bank_level.gd",
+              "scripts/levels/high_street/high_street_level.gd",
               "scripts/levels/grand_bank/gb_vault_routes.gd", "scripts/gameplay/manual_item.gd",
               "scripts/ui/manual_notes.gd"]
 # The NPC line table (pre-recorded talk lines): every line is a caption, but the

@@ -10,7 +10,7 @@ const LeversScript := preload("res://scripts/gameplay/saboteur_levers.gd")
 const WALKWAY := 0.4 + 0.4
 ## The finished targets, the tutorial's warehouse and the Grand Bank (in construction).
 const TARGETS: Array[String] = ["bank", "jewelry", "casino", "depot", "chemical", "museum", "mansion", "marina",
-	"training", "grand_bank"]
+	"training", "grand_bank", "high_street"]
 
 
 func _build(id: String, layout_seed: int) -> Node:
