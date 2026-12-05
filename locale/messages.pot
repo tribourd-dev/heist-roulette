@@ -2070,7 +2070,6 @@ msgid "Checkpoint"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
-#: scripts/levels/high_street/hs_population.gd
 msgid "CheckpointGuard"
 msgstr ""
 
