@@ -7275,6 +7275,11 @@ msgstr ""
 
 #: scripts/gameplay/heist.gd
 #, c-format
+msgid "SCORE LINE: $%s secured. Less is a loss."
+msgstr ""
+
+#: scripts/gameplay/heist.gd
+#, c-format
 msgid "SCORE LINE: the job, or $%s secured. Less is a loss."
 msgstr ""
 

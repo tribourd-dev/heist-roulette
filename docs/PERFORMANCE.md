@@ -651,12 +651,17 @@ The same within noise (this run was capped at 60 Hz). About 15 more nodes per NP
 
 Windowed 1280x720 (`tools/bench.sh` now includes High Street): High Street 59 fps, 1495 draw calls, 286 MB; Grand Bank 58 fps, 1607 draw calls, 470 MB (60 Hz cap). High Street costs the host less than the Grand Bank on every count but physics, which is within noise.
 
-**Heist time.** `--dev-grand-run --level=high_street` (`HSDevCrewRun`), crew 3, every route on seeds 0, 1, 2 and 7. Steps are walked at the player's speed (crept on The Night Shift), tools fetched from the van's rack, the trusted escort walked, a timed gate waited out; then the crew carries at carrying speed. Guards, civilians and cameras are parked, so these are **lower bounds**: a perfect crew that knows the route and never hides.
+**Heist time.** `--dev-grand-run --level=high_street` (`HSDevCrewRun`), crew 3, every route on seeds 0, 1, 2 and 7.
+- Steps are walked at the player's speed on the navmesh: crept on The Night Shift, and through the coal tunnel's hatch at a crouch.
+- Tools are fetched from the van's rack, the trusted escort is walked, and the crew waits at the gate for the time lock's window.
+- Then the crew carries the loot at carrying speed.
+- Guards, civilians and cameras are parked, and the deposit-box lockpicks are shared, so these are **lower bounds**: a perfect crew that knows the route and never hides.
+- Every route printed `off-mesh 0`: every walk followed a navmesh path.
 
 | Route | Vault reached | Score line ($19,000) met | Grab-and-go (line + the walk home) | Greedy (everything) | Take |
 |---|---|---|---|---|---|
-| The Customer | 2:50-2:51 | 4:01-4:03 | 4:03-4:05 | 7:17-8:03 | $69,100-71,200 |
-| The Night Shift | 7:07-9:20 | 8:19-10:31 | 8:21-10:33 | 11:58-14:32 | $69,100-71,200 |
-| The Fire Drill | 3:41-3:42 | 4:30-4:31 | 4:33-4:34 | 8:07-8:39 | $69,600-71,700 |
+| The Customer | 2:51-2:52 | 4:02-4:04 | 4:05-4:07 | 7:19-8:06 | $69,100-71,200 |
+| The Night Shift | 7:17-11:14 | 8:28-12:25 | 8:31-12:28 | 11:45-16:27 | $69,100-71,200 |
+| The Fire Drill | 3:43-3:45 | 4:32-4:33 | 4:36 | 8:10-8:42 | $69,600-71,700 |
 
-Greedy takes about 1.4-2× as long as grab-and-go on every route, so the choice between them is real. But an ideal crew is well under #621's 10-minute grab-and-go target on two routes of three. How much guards, staff, mistakes and talking add is for the human playtest (#625) to measure before #621 retunes anything.
+Greedy takes about 1.3-2× as long as grab-and-go, so the choice between them is real. But the ideal crew finishes grab-and-go on The Customer and The Fire Drill in under 5 minutes, half #621's 10-minute target; only The Night Shift reaches it. Guards, staff, mistakes and talking will add time. The human playtest (#625) should measure how much before #621 retunes anything.

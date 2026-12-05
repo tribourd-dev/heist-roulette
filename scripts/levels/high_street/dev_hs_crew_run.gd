@@ -22,12 +22,16 @@ extends Node
 ##
 ## Assisted, and said so: the guards and civilians stand still and the cameras are off (the routes'
 ## stealth isn't measured: a careful crew is slower), the dumbwaiter isn't
-## used (stairs only). Prints "[hs-run] ..." lines and, per route,
+## used (stairs only), and the deposit boxes are picked without fetching the
+## lockpicks (the crew is taken to share the rack's set). The old coal tunnel
+## and coal store aren't on the navmesh (crawl height): walks into or out of
+## them go through the cellar's hatch and along the tunnel at CROUCH_SPEED
+## (`tunnel_legs`); any other walk the navmesh can't find is counted and
+## printed ("off-mesh N"), and N > 0 means that route's times aren't real. Prints "[hs-run] ..." lines and, per route,
 ## "[hs-run] done: seed S route R <id> crew N: vault at M:SS, line $L met at
 ## M:SS, grab-and-go M:SS, greedy M:SS take $T (trips K)". Quits when headless.
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
-const DevWalkRun := preload("res://scripts/gameplay/dev_walk_run.gd")
 const Drive := preload("res://scripts/levels/high_street/dev_hs_vault_route_run.gd")
 const GoldBarScript := preload("res://scripts/levels/grand_bank/gold_bar.gd")
 const BOTS: Array[int] = [9101, 9102, 9103]
@@ -35,6 +39,16 @@ const BOT_NAMES := {9101: "Rook", 9102: "Ace", 9103: "Mouse"}
 ## Where the crew stands to load the van (inside heist.gd's VAN_ZONE).
 const VAN_POINT := Vector3(0, 0, 5.2)
 const STEP_WAIT := 25.0
+## Wall-clock cap on the loot phase, so a stuck run still ends (ms).
+const LOOT_CAP_MS := 20 * 60 * 1000
+## How far a walk's end may be off the navmesh, on the same floor (m).
+const OFF_MESH_OK := 6.0
+## The crawl-only rooms (hs_rooms.gd CRAWL; test_high_street_nav CRAWL_ONLY).
+const CRAWL_ROOMS: Array[String] = ["TUN", "CST"]
+## The tunnel's line and the cellar's hatch into it (hs_rooms.gd LINKS, B1;
+## unmirrored plan x/z).
+const TUNNEL_Z := -36.0
+const HATCH := Vector2(-27, -34)
 
 var _heist: Node
 var _p: Node3D
@@ -48,6 +62,11 @@ var _line_met_at := -1.0
 var _grab_out := -1.0
 ## The quiet route is crept (Player.CROUCH_SPEED) on the way in.
 var _sneak := false
+## Deposit boxes being picked now (a crew member with nothing to claim waits
+## for their bags rather than going home).
+var _picking := 0
+## Walks the navmesh couldn't find this route (walked straight: not real).
+var _offmesh := 0
 
 
 static func start(parent: Node, heist: Node, crew_size: int, route: int) -> void:
@@ -140,13 +159,23 @@ func _play(index: int, route: Dictionary) -> void:
 	_trips = 0
 	_line_met_at = -1.0
 	_grab_out = -1.0
+	_picking = 0
+	_offmesh = 0
 	_sneak = route.id == "night_shift"
 	for id in ids:
 		var b := _body(id)
 		b.set_physics_process(false)  # the run moves them (their own physics would push back off every pillar)
 		b.set_meta("dev_unseen", true)
-		b.global_position = lvl.to_global(Vector3(-1.5 + ids.find(id), 0.05, 5.2))
+		b.global_position = lvl.to_global(VAN_POINT + Vector3(0, 0.05, 0))  # on the navmesh (x -1.5 beside it isn't joined)
 	h.unmasked_ids = PackedInt32Array([1]) if Drive.UNMASKED.get(route.id, false) else PackedInt32Array()
+	# The fresh bank's navmesh syncs a frame or two later (until then every
+	# query answers the origin): wait for it before the first walk.
+	var map := lvl.get_world_3d().navigation_map
+	var hall := lvl.to_global(lvl._m(HSRoomRoles.centre("HAL")))
+	for i in 120:
+		if NavigationServer3D.map_get_closest_point(map, hall).distance_to(hall) < 1.0:
+			break
+		await get_tree().physics_frame
 	var tracker := lvl.route_tracker
 	tracker.check()
 	var head := "seed %d route %d %s" % [lvl.built_seed, index + 1, route.id]
@@ -164,7 +193,7 @@ func _play(index: int, route: Dictionary) -> void:
 		if how != "":
 			Drive._assists.append(how)
 		var t0 := _now()
-		while Drive._fail == "" and _now() - t0 < STEP_WAIT and not (k in tracker.done or k in tracker.skipped):
+		while Drive._fail == "" and _now() - t0 < STEP_WAIT and h.is_active() and not (k in tracker.done or k in tracker.skipped):
 			tracker.check()
 			await get_tree().physics_frame
 		var done: bool = k in tracker.done
@@ -195,15 +224,20 @@ func _play(index: int, route: Dictionary) -> void:
 	_busy = ids.size()
 	for id in ids:
 		_member(id)
-	while _busy > 0:
+	var t_wall := Time.get_ticks_msec()
+	while _busy > 0 and Time.get_ticks_msec() - t_wall < LOOT_CAP_MS:
 		await get_tree().physics_frame
+	if _busy > 0:
+		print("[hs-run] done: %s FAILED in the loot (%d of the crew never got home)" % [head, _busy])
+		_release(lvl)
+		return
 	var all_out := _now()
 	_say("everything's out: take $%d" % h.cash)
 	await Drive._go(self, Vector3(1.2, -0.05, DispatchVan.REAR_Z + 4.93))  # the van radio (heist.gd VAN_RADIO)
 	h.request_interact("van_radio")
-	print("[hs-run] done: %s crew %d: vault at %s, line $%d met at %s, grab-and-go %s, greedy %s take $%d (trips %d, alarm=%s)" % [
+	print("[hs-run] done: %s crew %d: vault at %s, line $%d met at %s, grab-and-go %s, greedy %s take $%d (trips %d, alarm=%s, off-mesh %d)" % [
 		head, ids.size(), clock(vault_at), h.score_line(), clock(_line_met_at) if _line_met_at >= 0.0 else "never",
-		clock(_grab_out) if _grab_out >= 0.0 else "never", clock(all_out), h.cash, _trips, h.alarm_rang])
+		clock(_grab_out) if _grab_out >= 0.0 else "never", clock(all_out), h.cash, _trips, h.alarm_rang, _offmesh])
 	_release(lvl)
 
 
@@ -222,9 +256,12 @@ func _release(lvl: HighStreetLevel) -> void:
 
 func _member(id: int) -> void:
 	var lvl: HighStreetLevel = _heist.level
-	while true:
+	while _heist.is_active():
 		var piece := _claim(id)
 		if piece == null:
+			if _picking > 0:  # a box still being picked may drop a bag
+				await get_tree().physics_frame
+				continue
 			break
 		if piece is HSDepositBox:
 			await _pick_box(id, piece as HSDepositBox)
@@ -273,13 +310,15 @@ func _claim(id: int) -> Node3D:
 ## Pick a deposit box (every one: nobody knows which hold cash); a cash one's
 ## bag drops out for whoever's next to carry.
 func _pick_box(id: int, box: HSDepositBox) -> void:
+	_picking += 1
 	await _walk(id, box.global_position + Vector3(0, -1.0, 0.7), PlayerScript.WALK_SPEED)
 	var until := _now() + DepositRoulette.PICK_TIME
-	while _now() < until:
+	while _now() < until and _heist.is_active():
 		await get_tree().physics_frame
 	box.open_with(id, "lockpicks")
 	if box.bag != null:
 		_claimed.erase(box.bag)  # it's on the floor now: whoever's next fetches it
+	_picking -= 1
 
 
 ## The longest walk back to the van for the others when the line's met (the
@@ -291,8 +330,12 @@ func _slowest_home(except: int) -> float:
 	for id in ids:
 		if id == except:
 			continue
-		var r := DevWalkRun.path_between(map, _body(id).global_position, VAN_POINT)
-		worst = maxf(worst, float(r.metres) / PlayerScript.WALK_SPEED)
+		var secs := 0.0
+		for leg: Dictionary in _legs(map, _body(id).global_position, VAN_POINT, PlayerScript.WALK_SPEED, false):
+			var pts: Array[Vector3] = leg.pts
+			for i in range(1, pts.size()):
+				secs += pts[i - 1].distance_to(pts[i]) / float(leg.speed)
+		worst = maxf(worst, secs)
 	return worst
 
 
@@ -318,30 +361,132 @@ func _host_walk(at: Vector3) -> void:
 func _walk(id: int, to: Vector3, speed: float) -> void:
 	var body := _body(id)
 	var lvl: Level = _heist.level
-	var r := DevWalkRun.path_between(lvl.get_world_3d().navigation_map, body.global_position, to)
-	var path: Array[Vector3] = []
-	for q in (r.path as PackedVector3Array):
-		path.append(q)
-	if path.is_empty():
-		path.append(body.global_position)
-	path.append(to)
+	var legs := _legs(lvl.get_world_3d().navigation_map, body.global_position, to, speed, true)
 	# A keyholder walking along is moved with the crew (her own follow would
 	# fight it), then handed back her trail where they stopped.
 	var comp: Teller = Drive.companion as Teller
 	if comp != null:
 		comp.process_mode = Node.PROCESS_MODE_DISABLED
 	var pos := body.global_position
-	for i in range(1, path.size()):
-		var b: Vector3 = path[i]
-		while pos.distance_to(b) > 0.02:
-			await get_tree().physics_frame
-			pos = pos.move_toward(b, speed * get_physics_process_delta_time())
-			body.global_position = pos + Vector3(0, 0.05, 0)
-			if comp != null:
-				comp.global_position = pos + Vector3(0.9, 0.05, 0)
+	for leg: Dictionary in legs:
+		var path: Array[Vector3] = leg.pts
+		for i in range(1, path.size()):
+			var b: Vector3 = path[i]
+			while pos.distance_to(b) > 0.02:
+				await get_tree().physics_frame
+				pos = pos.move_toward(b, float(leg.speed) * get_physics_process_delta_time())
+				body.global_position = pos + Vector3(0, 0.05, 0)
+				if comp != null:
+					comp.global_position = pos + Vector3(0.9, 0.05, 0)
 	if comp != null:
 		comp._trail = [pos]
 		comp.process_mode = Node.PROCESS_MODE_INHERIT
 	if body is CharacterBody3D:
 		(body as CharacterBody3D).velocity = Vector3.ZERO
 	_heist._move_watch.grace_all()
+
+
+## The legs of a walk from `from` to `to` ([{pts, speed}], each leg's first
+## point where the last ended): along the navmesh at `speed`, except into and
+## out of the crawl-only tunnel, which goes through the cellar's hatch at
+## CROUCH_SPEED. `count`: a navmesh miss adds to the route's off-mesh count.
+func _legs(map: RID, from: Vector3, to: Vector3, speed: float, count: bool) -> Array[Dictionary]:
+	var lvl: Level = _heist.level
+	var out: Array[Dictionary] = []
+	var crawl := tunnel_legs(lvl, from, to)
+	if crawl.is_empty():
+		out.append({"pts": _nav(map, from, to, count), "speed": speed})
+		return out
+	var head: Array[Vector3] = crawl.head
+	var tail: Array[Vector3] = crawl.tail
+	var tun: Array[Vector3] = crawl.tunnel
+	var at := from
+	if not head.is_empty():
+		out.append({"pts": _nav(map, from, head[0], count), "speed": speed})
+		at = head[0]
+	var mid: Array[Vector3] = [at]
+	mid.append_array(tun)
+	out.append({"pts": mid, "speed": PlayerScript.CROUCH_SPEED})
+	if not tail.is_empty():
+		out.append({"pts": _nav(map, tun[tun.size() - 1], to, count), "speed": speed})
+	return out
+
+
+## A navmesh path from `from` to `to` (both ends included). The ends may be a
+## little off the mesh (the van's spot on the street, a deposit box against the
+## wall): walked straight, on the same floor, within OFF_MESH_OK m. A path
+## that doesn't join, or an end a floor away or further, is walked straight
+## and counted when `count` (the route's times aren't real).
+func _nav(map: RID, from: Vector3, to: Vector3, count: bool) -> Array[Vector3]:
+	var a := NavigationServer3D.map_get_closest_point(map, from)
+	var b := NavigationServer3D.map_get_closest_point(map, to)
+	var mesh := NavigationServer3D.map_get_path(map, a, b, true)
+	var path: Array[Vector3] = [from]
+	var joined := not mesh.is_empty() and mesh[mesh.size() - 1].distance_to(b) < 1.0
+	if joined and _near(from, a) and _near(to, b):
+		for q in mesh:
+			path.append(q)
+	elif count:
+		_offmesh += 1
+		var sn := Vector3.ONE * 0.1
+		print("[hs-run] off-mesh: no navmesh path %s -> %s (walked straight; mesh %s -> %s, path ends %s)" % [from.snapped(sn),
+			to.snapped(sn), a.snapped(sn), b.snapped(sn), (mesh[mesh.size() - 1] if not mesh.is_empty() else a).snapped(sn)])
+	path.append(to)
+	return path
+
+
+## Is navmesh point `m` a short, same-floor step from `p`?
+static func _near(p: Vector3, m: Vector3) -> bool:
+	return absf(p.y - m.y) < 1.2 and Vector2(p.x - m.x, p.z - m.z).length() < OFF_MESH_OK
+
+
+## The crawl part of a walk on `lvl` from `from` to `to` that starts or ends
+## in the old coal tunnel or the coal store (crawl height, off the navmesh), or
+## {} if neither does. Returns {head: [the cellar point to walk to first] or
+## [], tunnel: [points crawled, through the hatch, ending at `to` when it's in
+## the tunnel], tail: [] or [the cellar point to walk on from]}. Pure.
+static func tunnel_legs(lvl: Level, from: Vector3, to: Vector3) -> Dictionary:
+	var a := _in_crawl(lvl, from)
+	var b := _in_crawl(lvl, to)
+	if not a and not b:
+		return {}
+	var y := Storey.y(-1)
+	var outside := _w(lvl, Vector3(HATCH.x, y, HATCH.y + 1.0))  # the cellar side
+	var hatch := _w(lvl, Vector3(HATCH.x, y, HATCH.y))
+	var inside := _w(lvl, Vector3(HATCH.x, y, TUNNEL_Z))
+	var tun: Array[Vector3] = []
+	var head: Array[Vector3] = []
+	var tail: Array[Vector3] = []
+	if a:
+		tun.append(_w(lvl, Vector3(_plan_x(lvl, from), y, TUNNEL_Z)))
+	else:
+		head.append(outside)
+		tun.append_array([hatch, inside])
+	if b:
+		tun.append(_w(lvl, Vector3(_plan_x(lvl, to), y, TUNNEL_Z)))
+		tun.append(to)
+	else:
+		tun.append_array([inside, hatch, outside])
+		tail.append(outside)
+	return {"head": head, "tunnel": tun, "tail": tail}
+
+
+static func _in_crawl(lvl: Level, p: Vector3) -> bool:
+	var l := lvl.to_local(p)
+	return Storey.of(l.y) == -1 and HSRooms.room_at(-1, _plan_x(lvl, p), l.z) in CRAWL_ROOMS
+
+
+static func _plan_x(lvl: Level, p: Vector3) -> float:
+	var x := lvl.to_local(p).x
+	return -x if lvl.mirrored else x
+
+
+static func _w(lvl: Level, plan: Vector3) -> Vector3:
+	return lvl.to_global(lvl._m(plan))
+
+
+func _exit_tree() -> void:
+	# The route drivers' hooks are static: never leave them pointing here.
+	Drive.walker = Callable()
+	Drive.timed = false
+	Drive.companion = null

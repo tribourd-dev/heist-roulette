@@ -78,10 +78,11 @@ const EVERY_TARGET := [
 ]
 
 
-## The task lines for a level id, or an empty list for an unknown level.
+## The task lines for a level id, or an empty list for an unknown level. A
+## real target without lines of its own (the two big banks) gets EVERY_TARGET's.
 static func for_level(level_id: String) -> PackedStringArray:
 	var out := PackedStringArray(BY_LEVEL.get(level_id, []))
-	if level_id != "training" and BY_LEVEL.has(level_id):
+	if level_id != "training" and (BY_LEVEL.has(level_id) or level_id in Levels.ALL):
 		out.append_array(PackedStringArray(EVERY_TARGET))
 	return out
 

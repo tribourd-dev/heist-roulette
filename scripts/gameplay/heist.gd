@@ -2193,7 +2193,9 @@ func _process(delta: float) -> void:
 func brief() -> Array[String]:
 	var lines: Array[String] = level.brief().duplicate()
 	lines.append_array(level.ways_in())  # big maps (#259)
-	if score_line() > 0:
+	if score_line() > 0 and level.jobs().is_empty():
+		lines.push_front(I18n.pack("SCORE LINE: $%s secured. Less is a loss.", [money(score_line())]))  # no job here (High Street)
+	elif score_line() > 0:
 		lines.push_front(I18n.pack("SCORE LINE: the job, or $%s secured. Less is a loss.", [money(score_line())]))
 	elif _score_line_on_arrival():
 		lines.push_front(I18n.pack("SCORE LINE: the job, or a share of the loot, sized up when you get there."))

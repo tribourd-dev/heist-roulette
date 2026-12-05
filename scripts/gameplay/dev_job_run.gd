@@ -38,6 +38,9 @@ func _run() -> void:
 			total += 1
 			if await _one(level_id, i):
 				ok += 1
+	if total == 0:
+		print("[dev-job] done: FAILED, no jobs on %s" % _heist.level_id)
+		return
 	print("[dev-job] done: %d/%d jobs completed" % [ok, total])
 
 

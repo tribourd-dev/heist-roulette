@@ -249,6 +249,8 @@ static func _trusted_open(r: Node, lvl: HighStreetLevel, who: String, lock: Node
 		t.global_position = stand + Vector3(_sx(lvl) * 0.9, 0, 0)
 		t._trail = [stand]
 		r._heist._move_watch.grace_all()
+	elif walker.is_valid():
+		await _go(r, stand)  # the timed run: on the navmesh; she follows, on her own feet
 	else:
 		await _walk(r, stand)  # she follows, on her own feet
 	var t0 := Time.get_ticks_msec()
@@ -333,12 +335,20 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			if is_inf(wait):
 				_fail = "no time-lock window left before night"
 				return ""
-			if timed:  # the crew waits for it, in heist time
+			if timed:  # the crew waits at the gate for it, in heist time
+				await _room(r, lvl, "VLB")
+				wait = lvl.clock.seconds_to_window()
+				if is_inf(wait):
+					_fail = "tonight's last time-lock window shut on the way to the gate"
+					return ""
 				var until: float = r._heist.heist_seconds + wait + 5.0
-				while not gate.open and r._heist.heist_seconds < until:
+				var t_wall := Time.get_ticks_msec()
+				while not gate.open and r._heist.heist_seconds < until and r._heist.is_active() 						and Time.get_ticks_msec() - t_wall < 600000:
 					await _frames(r, 1)
 				await _through(r, lvl, "GTH", gate.open, "the time-lock gate in its window")
-				return "waited %d s for tonight's window" % int(wait)
+				if _fail == "" and not gate.open:
+					_fail = "the time-lock gate shut before the crew was through"
+				return "waited %d s at the gate for tonight's window" % maxi(0, int(wait))
 			lvl.clock.elapsed += wait + 0.5
 			var t0 := Time.get_ticks_msec()
 			while not gate.open and Time.get_ticks_msec() - t0 < 5000:
