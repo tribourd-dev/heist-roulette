@@ -41,8 +41,11 @@ const WIND_DELAY := 90.0
 enum Phase { OPEN, CLOSING, NIGHT }
 
 var heist: Node
-## Which schedule (SCHEDULES index), from the layout.
+## Which schedule (an index into `schedules`), from the layout.
 var schedule := 0
+## The level's schedule table: SCHEDULES, or the level's own (High Street's
+## HSLayers.TIME_LOCKS, #621). Same size, so a layout's choice means the same.
+var schedules: Array = SCHEDULES
 ## The wall clocks in every district (WorldSign faces showing the time).
 var faces: Array[Node3D] = []
 var _face_t := 0.0
@@ -76,11 +79,11 @@ static func phase_at(t: float) -> Phase:
 	return Phase.OPEN
 
 
-## Is schedule `s`'s window open at bank-time `t`? Never at night.
-static func scheduled_open(s: int, t: float) -> bool:
+## Is schedule `s`'s window open at bank-time `t` (in `table`)? Never at night.
+static func scheduled_open(s: int, t: float, table: Array = SCHEDULES) -> bool:
 	if t >= NIGHT or t < 0.0:
 		return false
-	var sch: Dictionary = SCHEDULES[clampi(s, 0, SCHEDULES.size() - 1)]
+	var sch: Dictionary = table[clampi(s, 0, table.size() - 1)]
 	var first: float = sch.first
 	if t < first:
 		return false
@@ -91,8 +94,8 @@ static func scheduled_open(s: int, t: float) -> bool:
 
 
 ## Bank-time seconds until schedule `s` next opens after `t` (INF: not before night).
-static func next_window(s: int, t: float) -> float:
-	var sch: Dictionary = SCHEDULES[clampi(s, 0, SCHEDULES.size() - 1)]
+static func next_window(s: int, t: float, table: Array = SCHEDULES) -> float:
+	var sch: Dictionary = table[clampi(s, 0, table.size() - 1)]
 	var start: float = sch.first
 	while start < NIGHT:
 		if start + sch.length > t:
@@ -134,7 +137,7 @@ func phase() -> Phase:
 func window_open() -> bool:
 	if wound_open(wound_at, elapsed):
 		return true
-	return scheduled_open(schedule, bank_time())
+	return scheduled_open(schedule, bank_time(), schedules)
 
 
 ## Is the wound window open `now` (heist seconds), the clock wound at `at` (-1:
@@ -147,7 +150,7 @@ static func wound_open(at: float, now: float) -> bool:
 func seconds_to_window() -> float:
 	if window_open():
 		return 0.0
-	var next := next_window(schedule, bank_time())
+	var next := next_window(schedule, bank_time(), schedules)
 	if wound_at >= 0.0 and elapsed - wound_at < WIND_DELAY:
 		next = minf(next, WIND_DELAY - (elapsed - wound_at))  # the works catching up
 	return next

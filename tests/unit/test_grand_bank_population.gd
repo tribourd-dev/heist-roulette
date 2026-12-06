@@ -534,9 +534,9 @@ func test_what_is_restricted() -> void:
 func test_the_grand_runs_careful_eyes() -> void:
 	# The run waits for a guard who'd see the way on: his cone (widened a
 	# little), his range, his storey and his line of sight, like Guard.can_spot.
-	var run = load("res://scripts/levels/grand_bank/dev_grand_run.gd").new()
-	run._heist = heist
-	run._lvl = lvl
+	var run := DevCarefulCrew.new()  # the Grand Bank run's careful walker (shared since #621)
+	run.heist = heist
+	run.lvl = lvl
 	var g := _guard("GuardHall")
 	g.global_position = Vector3(0, 0, -10)
 	g.rotation = Vector3.ZERO  # facing north (-z)

@@ -55,6 +55,8 @@ static var _assists: PackedStringArray = []
 ## keyholder) walking along beside; and it waits for the time lock's window
 ## rather than winding the clock (`timed`).
 static var walker := Callable()
+## The timed crew run's wait (#621): one careful tick of waiting about.
+static var lurker := Callable()
 static var companion: Node3D = null
 static var timed := false
 
@@ -419,7 +421,10 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 				var until: float = r._heist.heist_seconds + wait + 5.0
 				var t_wall := Time.get_ticks_msec()
 				while not gate.open and r._heist.heist_seconds < until and r._heist.is_active() 						and Time.get_ticks_msec() - t_wall < 600000:
-					await _frames(r, 1)
+					if lurker.is_valid():
+						await lurker.call()  # waiting about, carefully (the crew run's guards walk, #621)
+					else:
+						await _frames(r, 1)
 				await _through(r, lvl, "GTH", gate.open, "the time-lock gate in its window")
 				if _fail == "" and not gate.open:
 					_fail = "the time-lock gate shut before the crew was through"

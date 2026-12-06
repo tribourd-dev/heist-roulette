@@ -20,16 +20,23 @@ extends Node
 ##    member's walk back to the van). Greedy goes on until nothing's left.
 ## 3. The van: everyone in, the radio, away.
 ##
-## Assisted, and said so: the guards and civilians stand still and the cameras are off (the routes'
-## stealth isn't measured: a careful crew is slower), the dumbwaiter isn't
-## used (stairs only), and the deposit boxes are picked without fetching the
+## The guards walk their rounds (#621): every walk goes through DevCarefulCrew
+## (the Grand Bank run's careful crew: cover, back-offs, coins, takedowns), and
+## so do a deposit box's pick and the time lock's wait; a step's own short work
+## (a drill, a wheel, a panel) is done where it stands. On the way in only the
+## host walks (the bots come along on his spot) and only he is watched for
+## close calls; in the loot everyone is.
+##
+## Assisted, and said so: the civilians stand still and the cameras are off,
+## the dumbwaiter isn't used (stairs only), and the deposit boxes are picked without fetching the
 ## lockpicks (the crew is taken to share the rack's set). The rooms under the
 ## café freezer's hatch (the wine cellar, the coal workings, the old tunnel and
 ## the coal store, #823) aren't on the navmesh: walks there go down the ladder and on at CROUCH_SPEED
 ## (`tunnel_legs`); any other walk the navmesh can't find is counted and
 ## printed ("off-mesh N"), and N > 0 means that route's times aren't real. Prints "[hs-run] ..." lines and, per route,
 ## "[hs-run] done: seed S route R <id> crew N: vault at M:SS, line $L met at
-## M:SS, grab-and-go M:SS, greedy M:SS take $T (trips K)". Quits when headless.
+## M:SS, grab-and-go M:SS, greedy M:SS take $T (trips K, alarm, off-mesh; hid,
+## coins, takedowns, slipped past, close calls)". Quits when headless.
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const Drive := preload("res://scripts/levels/high_street/dev_hs_vault_route_run.gd")
@@ -74,6 +81,13 @@ var _sneak := false
 var _picking := 0
 ## Walks the navmesh couldn't find this route (walked straight: not real).
 var _offmesh := 0
+## The careful walker (#621): guards walk their rounds, the crew waits them out.
+var _careful: DevCarefulCrew
+## A keyholder walking beside the host (moved with him a frame at a time).
+var _following: Teller
+## Which route this is (each _play adds one): a loot member from a route cut
+## short stops instead of working the next one.
+var _gen := 0
 
 
 static func start(parent: Node, heist: Node, crew_size: int, route: int) -> void:
@@ -139,6 +153,7 @@ func _run() -> void:
 	for i in which:
 		await _play(i, routes[i])
 	Drive.walker = Callable()
+	Drive.lurker = Callable()
 	Drive.timed = false
 	if DisplayServer.get_name() == "headless":
 		await get_tree().create_timer(1.0).timeout
@@ -157,10 +172,23 @@ func _play(index: int, route: Dictionary) -> void:
 	for i in 5:
 		await get_tree().physics_frame
 	var lvl: HighStreetLevel = h.level
-	for n: Node in h._guards + lvl.civilians:
+	for n: Node in lvl.civilians:
 		if is_instance_valid(n):
 			n.process_mode = Node.PROCESS_MODE_DISABLED
 	h.cameras_on = false
+	# The guards walk their rounds (#621): the crew walks carefully, as the
+	# Grand Bank's run does (DevCarefulCrew), and counts its close calls.
+	_gen += 1  # a stale member of the last route stops at its next look (_member)
+	if _careful != null:
+		_careful.watching = false  # kept, not freed: a stale walk may still be awaiting it
+	_careful = DevCarefulCrew.new()
+	_careful.name = "Careful"
+	add_child(_careful)
+	_careful.setup(h, lvl, ids, "hs-run", func(id: int, text: String) -> void: _say("%s %s" % [BOT_NAMES.get(id, "Host"), text]), {})
+	var host_only: Array[int] = [1]
+	_careful.ids = host_only  # on the way in only the host walks (the bots ride along on his spot)
+	_careful.watching = true
+	Drive.lurker = func() -> void: await _careful.lurk(1)
 	_p = _body(1)
 	_claimed.clear()
 	_trips = 0
@@ -174,7 +202,7 @@ func _play(index: int, route: Dictionary) -> void:
 		b.set_physics_process(false)  # the run moves them (their own physics would push back off every pillar)
 		b.set_meta("dev_unseen", true)
 		b.global_position = lvl.to_global(VAN_POINT + Vector3(0, 0.05, 0))  # on the navmesh (x -1.5 beside it isn't joined)
-	h.unmasked_ids = PackedInt32Array([1]) if Drive.UNMASKED.get(route.id, false) else PackedInt32Array()
+	h.unmasked_ids = PackedInt32Array(ids) if Drive.UNMASKED.get(route.id, false) else PackedInt32Array()  # the whole crew are customers
 	# The fresh bank's navmesh syncs a frame or two later (until then every
 	# query answers the origin): wait for it before the first walk.
 	var map := lvl.get_world_3d().navigation_map
@@ -228,6 +256,7 @@ func _play(index: int, route: Dictionary) -> void:
 		await Drive._use(self, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		if h.carried_item(1) != null:
 			h.drop_item_of(1)
+	_careful.ids = ids  # the loot: everyone walks, everyone's watched
 	_busy = ids.size()
 	for id in ids:
 		_member(id)
@@ -242,13 +271,19 @@ func _play(index: int, route: Dictionary) -> void:
 	_say("everything's out: take $%d" % h.cash)
 	await Drive._go(self, Vector3(1.2, -0.05, DispatchVan.REAR_Z + 4.93))  # the van radio (heist.gd VAN_RADIO)
 	h.request_interact("van_radio")
-	print("[hs-run] done: %s crew %d: vault at %s, line $%d met at %s, grab-and-go %s, greedy %s take $%d (trips %d, alarm=%s, off-mesh %d)" % [
+	var hid := 0.0
+	for id in ids:
+		hid += float(_careful.hidden.get(id, 0.0))
+	print("[hs-run] done: %s crew %d: vault at %s, line $%d met at %s, grab-and-go %s, greedy %s take $%d (trips %d, alarm=%s, off-mesh %d; hid %d s each, coins %d, takedowns %d, slipped past %d, close calls %d)" % [
 		head, ids.size(), clock(vault_at), h.score_line(), clock(_line_met_at) if _line_met_at >= 0.0 else "never",
-		clock(_grab_out) if _grab_out >= 0.0 else "never", clock(all_out), h.cash, _trips, h.alarm_rang, _offmesh])
+		clock(_grab_out) if _grab_out >= 0.0 else "never", clock(all_out), h.cash, _trips, h.alarm_rang, _offmesh,
+		int(hid / maxf(1.0, ids.size())), _careful.distractions, _careful.takedowns, _careful.slips, _careful.close_calls])
 	_release(lvl)
 
 
 func _release(lvl: HighStreetLevel) -> void:
+	if _careful != null:
+		_careful.watching = false
 	for n: Node in _heist._guards + lvl.civilians:
 		if is_instance_valid(n):
 			n.process_mode = Node.PROCESS_MODE_INHERIT
@@ -263,7 +298,8 @@ func _release(lvl: HighStreetLevel) -> void:
 
 func _member(id: int) -> void:
 	var lvl: HighStreetLevel = _heist.level
-	while _heist.is_active():
+	var gen := _gen
+	while _heist.is_active() and gen == _gen:
 		var piece := _claim(id)
 		if piece == null:
 			if _picking > 0:  # a box still being picked may drop a bag
@@ -287,6 +323,8 @@ func _member(id: int) -> void:
 			if _line_met_at < 0.0 and _heist.cash >= _heist.score_line():
 				_line_met_at = _now()
 				_grab_out = _now() + _slowest_home(id)
+	if gen != _gen:
+		return  # a route cut short: this one's done, the new one isn't ours
 	await _walk(id, VAN_POINT, PlayerScript.WALK_SPEED)
 	_busy -= 1
 
@@ -317,11 +355,12 @@ func _claim(id: int) -> Node3D:
 ## Pick a deposit box (every one: nobody knows which hold cash); a cash one's
 ## bag drops out for whoever's next to carry.
 func _pick_box(id: int, box: HSDepositBox) -> void:
+	var gen := _gen
 	_picking += 1
 	await _walk(id, box.global_position + Vector3(0, -1.0, 0.7), PlayerScript.WALK_SPEED)
-	var until := _now() + DepositRoulette.PICK_TIME
-	while _now() < until and _heist.is_active():
-		await get_tree().physics_frame
+	await _careful.hold(id, DepositRoulette.PICK_TIME)  # picked carefully: the work stops while a guard could see
+	if gen != _gen:
+		return
 	box.open_with(id, "lockpicks")
 	if box.bag != null:
 		_claimed.erase(box.bag)  # it's on the floor now: whoever's next fetches it
@@ -372,25 +411,25 @@ func _walk(id: int, to: Vector3, speed: float) -> void:
 	# A keyholder walking along is moved with the crew (her own follow would
 	# fight it), then handed back her trail where they stopped.
 	var comp: Teller = Drive.companion as Teller
-	if comp != null:
+	if comp != null and id == 1:
 		comp.process_mode = Node.PROCESS_MODE_DISABLED
-	var pos := body.global_position
+		_following = comp
 	for leg: Dictionary in legs:
-		var path: Array[Vector3] = leg.pts
-		for i in range(1, path.size()):
-			var b: Vector3 = path[i]
-			while pos.distance_to(b) > 0.02:
-				await get_tree().physics_frame
-				pos = pos.move_toward(b, float(leg.speed) * get_physics_process_delta_time())
-				body.global_position = pos + Vector3(0, 0.05, 0)
-				if comp != null:
-					comp.global_position = pos + Vector3(0.9, 0.05, 0)
-	if comp != null:
-		comp._trail = [pos]
+		var pts: Array = (leg.pts as Array).slice(1)
+		var low := _sneak or float(leg.speed) <= PlayerScript.CROUCH_SPEED
+		await _careful.walk(id, pts, float(leg.speed), false, true, low)
+	if comp != null and id == 1:
+		_following = null
+		comp._trail = [body.global_position]
 		comp.process_mode = Node.PROCESS_MODE_INHERIT
 	if body is CharacterBody3D:
 		(body as CharacterBody3D).velocity = Vector3.ZERO
 	_heist._move_watch.grace_all()
+
+
+func _physics_process(_delta: float) -> void:
+	if _following != null and is_instance_valid(_following) and _p != null:
+		_following.global_position = _p.global_position + Vector3(0.9, 0.05, 0)
 
 
 ## The legs of a walk from `from` to `to` ([{pts, speed}], each leg's first
@@ -513,5 +552,6 @@ static func _w(lvl: Level, plan: Vector3) -> Vector3:
 func _exit_tree() -> void:
 	# The route drivers' hooks are static: never leave them pointing here.
 	Drive.walker = Callable()
+	Drive.lurker = Callable()
 	Drive.timed = false
 	Drive.companion = null
