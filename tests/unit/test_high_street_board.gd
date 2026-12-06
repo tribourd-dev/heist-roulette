@@ -72,9 +72,11 @@ func test_a7_a8_the_tracker_and_the_line_follow_the_customer() -> void:
 	var t := lvl.route_tracker
 	t.check()
 	assert_eq(t.route_id, "customer")
-	assert_eq(RouteLine.line_for(heist), "Next: Walk in the front door as customers")
+	# The walk's order (#827): the café's rota first, then in by the front door.
+	assert_eq(RouteLine.line_for(heist), "Next: Read the staff rota in the café next door")
 	_stand(HSRoomRoles.centre("HAL") + Vector3(0, 0.1, 0))
-	assert_eq(t.current, 1, "in the hall: the first step done")
+	assert_true(1 in t.done, "in the hall: the front door's step done")
+	assert_eq(t.current, 0, "the rota still to read")
 	lvl.keyring.give_note("staff_rota")
 	lvl.keyring.give("staff_badge")
 	t.check()
@@ -92,7 +94,7 @@ func test_a8_a_layer_passed_another_way_skips_its_steps() -> void:
 	var t := lvl.route_tracker
 	_stand(HSRoomRoles.centre("VLB") + Vector3(0, 0.1, 0))
 	assert_eq(Array(lvl.layer_watch.passed), [1, 2], "the vault lobby: past the staff side and the checkpoint")
-	assert_true(1 in t.skipped and 2 in t.skipped, "the rota and the head teller: skipped, not done")
+	assert_true(0 in t.skipped and 2 in t.skipped, "the rota and the head teller: skipped, not done")
 	assert_false(3 in t.skipped, "the badge is for the manager (layer 4): not skipped yet")
 	assert_false(t.followed_all())
 

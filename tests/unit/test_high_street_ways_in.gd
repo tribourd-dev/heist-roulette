@@ -50,7 +50,11 @@ func test_the_ways_in() -> void:
 		assert_eq(HSRooms.room_at(-2, last.x, last.z), "VLT", "%s ends in the vault" % a.id)
 		var first := ApproachCheck.point_of(a.path[0])
 		assert_eq(HSRooms.room_at(0, first.x, first.z), "", "%s starts outside" % a.id)
-	assert_eq(kinds.keys().size(), 3, "quiet, social and loud")
+	# #827: the dock and the yard gate were labelled loud but need no noise (the dock has no door, the
+	# gate's charge burns silent): truthful for now, until pass 2 puts locks on them.
+	assert_eq(kinds.keys().size(), 2, "quiet and social")
+	assert_eq((aps.filter(func(a: Dictionary) -> bool: return a.id in ["dock", "yard_gate"]) as Array).map(
+		func(a: Dictionary) -> String: return a.kind), ["quiet", "quiet"], "the dock and the yard gate need no noise")
 
 
 func test_through_orders_the_sides() -> void:

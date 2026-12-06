@@ -98,4 +98,5 @@ func test_built_hall_on_both_layouts() -> void:
 			var mesh := (lvl.obstacles["glass_door"] as Node).get_node("Mesh") as MeshInstance3D
 			assert_null(mesh.mesh, "layout %d: the door's box mesh goes" % seed)
 			assert_not_null(mesh.get_node_or_null("GlassLeaves"), "layout %d: the glass leaves swing with the door" % seed)
-			assert_eq(HSHall.last_counts.get("windows", 0), 10, "layout %d: ten teller windows" % seed)
+			# Nine since the staff gate moved a metre east, clear of the stair's newel (#827).
+			assert_eq(HSHall.last_counts.get("windows", 0), 9, "layout %d: nine teller windows" % seed)
