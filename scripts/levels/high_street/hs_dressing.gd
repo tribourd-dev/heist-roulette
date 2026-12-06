@@ -76,6 +76,13 @@ const PROPS_IN := {
 	"LOK": ["filing_cabinet", "filing_cabinet"], "LNG": ["plant_fern"],
 	"CAF": ["plant_fern"], "DEP": ["plant_fern", "desk_drawers"], "BRK": ["plant_fern"], "CNT1": ["plant_fern"],
 }
+## Props that belong against a wall, their backs to it and facing the room (a shelf or a cabinet standing
+## in the middle of a floor shows its back): placed as the cabinets are, or as an island where no wall has room.
+const PROPS_WALL := ["records_shelf", "filing_cabinet"]
+## The wall props tall enough to hide a room's name plate (PLATE_HEIGHT, the middle of a wall): never under one.
+const PROPS_TALL := ["records_shelf"]
+## Props that belong in a corner (a potted fern in the middle of a floor is in the way): a corner first, else an island.
+const PROPS_CORNER := ["plant_fern"]
 ## The notice board goes on the walls of the offices and back rooms.
 const BOARD_ROOMS := ["REC", "CSH", "MGR", "MTG", "SEC", "LOA", "CNT", "BOI"]
 ## Stair signs' type size (the old 32 was too small to read on the stairs).
@@ -174,11 +181,19 @@ static func plan(keep: Dictionary, segs: Dictionary) -> Array[Dictionary]:
 		for kind: String in islands:
 			if not kind_ok(kind):
 				continue
-			var at := _fit_island(kind, interior, cands, CLEAR, keeps, walks, taken)
+			var at := {}
+			var on_wall := false
+			if kind in PROPS_WALL:
+				at = _fit_cabinet(kind, rects, keeps, walks, taken + _under_plates(rects) if kind in PROPS_TALL else taken)
+				on_wall = not at.is_empty()
+			elif kind in PROPS_CORNER:
+				at = _fit_island(kind, interior, _corner_points(interior), FILL_CLEAR, keeps, walks, taken)
+			if at.is_empty():
+				at = _fit_island(kind, interior, cands, CLEAR, keeps, walks, taken)
 			if at.is_empty():
 				continue
 			taken.append(at.fp)
-			at.merge({"k": k, "room": code, "wall": false, "filler": false, "y": Storey.y(k)})
+			at.merge({"k": k, "room": code, "wall": on_wall, "filler": false, "y": Storey.y(k)})
 			out.append(at)
 		var fillers := 0
 		for kind: String in GBPolishRooms.FILLER.get(mood, []):
@@ -301,6 +316,16 @@ static func _fit_cabinet(kind: String, rects: Array[Rect2], keeps: Array, walks:
 				var step_out := d * (WALL_GAP - FIT_GAP)  # off the wall's face
 				return {"kind": kind, "at": c + step_out, "yaw": yaw, "fp": Rect2(fp.position + step_out, fp.size)}
 	return {}
+
+
+## The floor under the middle of each wall of `rects`, where a room's name plate hangs (_plates).
+static func _under_plates(rects: Array[Rect2]) -> Array:
+	var out: Array = []
+	for r in rects:
+		var c := r.get_center()
+		for mid: Vector2 in [Vector2(r.position.x, c.y), Vector2(r.end.x, c.y), Vector2(c.x, r.position.y), Vector2(c.x, r.end.y)]:
+			out.append(Rect2(mid - Vector2.ONE * 0.7, Vector2.ONE * 1.4))
+	return out
 
 
 ## Candidate centres for corner pieces: a little in from each interior corner.

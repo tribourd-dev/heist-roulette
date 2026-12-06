@@ -68,7 +68,7 @@ const COLLIDER_ONLY: Array[String] = ["TellersCounterSolid", "TellersScreenSolid
 	"BinYardFence", "Dressing*"]
 ## Top nodes that are neither props nor shell: people, lights, air, merged batches (their pieces are noted one by one).
 const IGNORED: Array[String] = ["Nav", "NavZone*", "Population", "WallDressing", "Lighting", "Atmosphere*", "LightShafts", "DustMotes",
-	"Dressing", "DressingArt", "RailingArt", "CafeBackArt", "CafeBackShadows", "CellarArt*", "DepositHall", "DepositHallArt*", "YardArt", "Overheads", "Van", "VanDoor",
+	"Dressing", "DressingArt", "RailingArt", "CafeBackArt", "CafeBackShadows", "CellarArt*", "DepositHall", "DepositHallArt*", "YardArt", "Overheads", "OverheadsArt*", "Van", "VanDoor",
 	"HallFloorInlay", "MineDust", "*Light", "MineLamp?"]
 ## Top nodes whose children are each a prop.
 const GROUPS: Array[String] = ["StreetFront", "Signage"]
@@ -110,6 +110,10 @@ const ALLOWED: Array = [
 	["StaffDoor", "door", "a door stands in its doorway"],
 	["LobbyDoor", "door", "a door stands in its doorway"],
 	["TimeLockGate", "door", "a gate stands in its doorway"],
+	["side_door", "door", "a door stands in its doorway (its painted leaves, HSVaultArt)"],
+	["staff_door", "door", "a door stands in its doorway (its painted leaves, HSVaultArt)"],
+	["lobby_door", "door", "a door stands in its doorway (its painted grille, HSVaultArt)"],
+	["timelock_gate", "door", "a gate stands in its doorway (its painted bars, HSVaultArt)"],
 	["VaultDoor", "door", "the vault door stands in its doorway"],
 	["CellarBoards", "door", "the boards shut the cellar's doorway"],
 	["CellarBoards", "ceiling", "the boards reach the doorway's head"],

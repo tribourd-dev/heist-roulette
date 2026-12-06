@@ -33,11 +33,18 @@ extends RefCounted
 ## board (#790, three looks, hung at eye height instead of standing on the floor)
 ## and nine office and back-room kinds (#735, #736, #738 to #741, #745, #756, #757).
 ## The floor lamp's shade and a few of the server cabinet's pilot lamps are "lamp".
+##
+## Round 8 adds a fourth file (tools/blender/build_hs_public_props_4.py): the four
+## kinds that were still the room props kit's flat-coloured boxes (#706 desk, #705
+## fern, #731 filing cabinet, #719 records shelf), the parcel cage (#761), the
+## serving counter (#758) and six ceiling pieces (ovh_<kind>, #779 to #784), which
+## HSOverheads places from here instead of its own kit when the kind is in the build.
 
 const KIT := "res://assets/models/high_street/hs_public_props.glb"
 ## Every file read for kinds (those in the build): the props, their second file (the first has a triangle guide,
 ## test_asset_budgets), and the railings' and stair flights' pieces (HSRailings, #727, #751).
 const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_public_props_2.glb", "res://assets/models/high_street/hs_public_props_3.glb",
+	"res://assets/models/high_street/hs_public_props_4.glb",
 	"res://assets/models/high_street/hs_public_props_5.glb",
 	"res://assets/models/high_street/hs_cafe_back.glb",  # the café's kitchen, freezer and bin yard (HSCafeBackArt)
 	"res://assets/models/high_street/hs_railings.glb",
@@ -214,8 +221,8 @@ static func dress(body: Node3D, kind: String, turn := Basis.IDENTITY, mirrored :
 	return mi
 
 
-## One mesh per room and key from what place() gathered, under `lvl`. Returns the nodes.
-static func emit(lvl: Level) -> Array[MeshInstance3D]:
+## One mesh per room and key from what place() gathered, under `lvl`, named `named`. Returns the nodes.
+static func emit(lvl: Level, named := "DressingArt") -> Array[MeshInstance3D]:
 	var made: Array[MeshInstance3D] = []
 	for area: String in _pending:
 		for key: String in _pending[area]:
@@ -231,7 +238,7 @@ static func emit(lvl: Level) -> Array[MeshInstance3D]:
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 			mesh.surface_set_material(0, material(key))
 			var mi := MeshInstance3D.new()
-			mi.name = "DressingArt"
+			mi.name = named
 			mi.mesh = mesh
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # as the dressing kit's (Arch.emit, no shadow)
 			mi.set_meta("storey", int(area.get_slice(":", 0)))

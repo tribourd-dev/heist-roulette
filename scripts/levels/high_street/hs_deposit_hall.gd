@@ -110,7 +110,7 @@ static func _box(out: Array[Dictionary], n: String, room: String, group: String,
 
 ## A floor kind of the art bar at `x, z`, facing `yaw` (deg; +z is its front), its footprint's box.
 static func _art(out: Array[Dictionary], n: String, room: String, kind: String, x: float, z: float, yaw: float) -> void:
-	var fp := GBPolishKit.footprint(kind, yaw)
+	var fp := HSDressing._footprint(kind, yaw)  # the props' kinds too (the filing cabinet is HSDressing.PROPS')
 	var c := Vector3(x, F + fp.y / 2.0, z)
 	out.append({"name": n, "room": room, "group": n, "box": AABB(c - fp / 2.0, fp), "mat": "", "solid": true,
 		"art": kind, "origin": Vector3(x, F, z), "yaw": yaw, "floor": false, "wall": false})
