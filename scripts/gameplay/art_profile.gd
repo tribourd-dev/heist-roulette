@@ -3,9 +3,12 @@ extends Resource
 ## A map's rendering look (#679/#680): tonemapping, glow, ambient occlusion,
 ## colour grading. A level opts in with `art_profile() -> ArtProfile`; Lighting
 ## then gives the world a copy of the main environment with this profile on it.
-## Levels without a profile keep today's environment exactly. Fog and the sun,
-## ambient and background colours stay with Lighting (it drives them per frame).
-## Quality (Settings graphics_quality) gates the costly effects via quality_preset.
+## Levels without a profile keep today's environment exactly. The sun, ambient and
+## background colours stay with Lighting (it drives them per frame).
+## The atmosphere (#694) is opt-in too: depth fog that is warm indoors and cool on
+## the street, a softer sun shadow, volumetric haze, a vignette and light shafts
+## (the last two are drawn by the level's own atmosphere node, e.g. HSAtmosphere).
+## Quality (Settings graphics_quality) gates the costly effects: see allowed().
 
 @export var tonemap_mode: Environment.ToneMapper = Environment.TONE_MAPPER_ACES
 @export var tonemap_exposure := 1.0
@@ -28,6 +31,45 @@ extends Resource
 @export var grade_contrast := 1.1
 @export var grade_saturation := 1.3
 
+# --- Atmosphere (#694): all off by default ---------------------------------------------------
+## Depth fog: nothing near the player, the far end of a view melts into the air.
+@export var fog_enabled := false
+## Outdoors (the street): cool, starts far, so the street's far end fades.
+@export var fog_outdoor_colour := Color(0.62, 0.68, 0.88)
+@export var fog_outdoor_begin := 10.0
+@export var fog_outdoor_end := 90.0
+@export var fog_outdoor_density := 0.6
+## Indoors: a warm haze, starts nearer and stays thinner (rooms are short).
+@export var fog_indoor_colour := Color(1.0, 0.86, 0.62)
+@export var fog_indoor_begin := 5.0
+@export var fog_indoor_end := 60.0
+@export var fog_indoor_density := 0.18
+@export var fog_curve := 1.4
+@export var fog_sun_scatter := 0.12
+## "Indoors" is inside this box (world space; the level's atmosphere sets it),
+## easing to outdoors over indoor_margin metres outside it. No size = always outdoors.
+@export var indoor_bounds := AABB()
+@export var indoor_margin := 4.0
+
+## The sun's shadow edge (DirectionalLight3D.shadow_blur; 1 = the engine's default).
+@export var shadow_blur := 1.0
+## The sun's size in degrees: above 0 its shadows soften with distance (costlier; High only).
+@export var sun_angular_distance := 0.0
+
+## Volumetric fog (High only): no density of its own; the level's FogVolumes add the haze.
+@export var volumetric_enabled := false
+@export var volumetric_albedo := Color(1.0, 0.93, 0.8)
+@export var volumetric_length := 48.0
+@export var volumetric_anisotropy := 0.55
+@export var volumetric_ambient_inject := 0.4
+## How much the sun lights the haze (the beams through a roof light).
+@export var volumetric_sun_energy := 1.0
+
+## The vignette's strength at the corners (0 = none), drawn by the level's atmosphere.
+@export var vignette := 0.0
+## Light shafts (the level's atmosphere draws them where the sun falls through a roof).
+@export var shafts := 0.0
+
 
 ## The High Street look: a warm, saturated, glowing branch with contact shadows.
 static func high_street() -> ArtProfile:
@@ -36,17 +78,91 @@ static func high_street() -> ArtProfile:
 	p.glow_enabled = true
 	p.ssao_enabled = true
 	p.grading_enabled = true
+	# The atmosphere (#694): the air has depth, the sun falls through the lantern.
+	p.fog_enabled = true
+	p.shadow_blur = 1.6
+	p.sun_angular_distance = 0.25
+	p.volumetric_enabled = true
+	p.vignette = 0.3
+	p.shafts = 1.0
 	return p
 
 
 ## Which of the profile's effects a graphics quality allows (Settings preset ids). Pure.
+## Depth fog is nearly free and stays on every tier. Low keeps the cheap look; Medium
+## adds the soft shadow edge, the vignette and the shafts; High adds the volumetric
+## haze and the sun's contact-hardening shadows.
 static func allowed(quality: String) -> Dictionary:
 	match quality:
 		"low":
-			return {"glow": false, "ssao": false, "ssil": false}
+			return {"glow": false, "ssao": false, "ssil": false, "fog": true, "soft_shadows": false,
+				"sun_size": false, "vignette": false, "shafts": false, "volumetric": false}
 		"medium":
-			return {"glow": true, "ssao": true, "ssil": false}
-	return {"glow": true, "ssao": true, "ssil": true}
+			return {"glow": true, "ssao": true, "ssil": false, "fog": true, "soft_shadows": true,
+				"sun_size": false, "vignette": true, "shafts": true, "volumetric": false}
+	return {"glow": true, "ssao": true, "ssil": true, "fog": true, "soft_shadows": true,
+		"sun_size": true, "vignette": true, "shafts": true, "volumetric": true}
+
+
+## 0 (outdoors) to 1 (indoors) for a world point: 1 inside indoor_bounds, easing to 0
+## indoor_margin metres outside it. Pure.
+func indoors_at(at: Vector3) -> float:
+	if not indoor_bounds.has_volume():
+		return 0.0
+	var lo := indoor_bounds.position
+	var hi := indoor_bounds.end
+	var d := Vector3(maxf(maxf(lo.x - at.x, at.x - hi.x), 0.0), maxf(maxf(lo.y - at.y, at.y - hi.y), 0.0),
+		maxf(maxf(lo.z - at.z, at.z - hi.z), 0.0)).length()
+	return 1.0 - smoothstep(0.0, maxf(indoor_margin, 0.01), d)
+
+
+## The depth fog for a camera `indoors` (0..1) with the world lit at `light` (1 = day;
+## the lockdown and a power cut dim the fog with the room, so it never glows in the dark). Pure.
+func fog_params(indoors: float, light: float) -> Dictionary:
+	var t := clampf(indoors, 0.0, 1.0)
+	return {
+		"colour": fog_outdoor_colour.lerp(fog_indoor_colour, t),
+		"begin": lerpf(fog_outdoor_begin, fog_indoor_begin, t),
+		"end": lerpf(fog_outdoor_end, fog_indoor_end, t),
+		"density": lerpf(fog_outdoor_density, fog_indoor_density, t),
+		"energy": clampf(light, 0.0, 1.0),
+	}
+
+
+## Whether this profile's depth fog is on for the quality.
+func has_fog(quality: String) -> bool:
+	return fog_enabled and allowed(quality).fog
+
+
+## Puts fog_params on `env` (Lighting, every frame the profile's fog is in use).
+func apply_fog(env: Environment, indoors: float, light: float) -> void:
+	var f := fog_params(indoors, light)
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = f.colour
+	env.fog_light_energy = f.energy
+	env.fog_depth_begin = f.begin
+	env.fog_depth_end = f.end
+	env.fog_depth_curve = fog_curve
+	env.fog_density = f.density
+	env.fog_sun_scatter = fog_sun_scatter
+	env.fog_sky_affect = 0.0  # the sky keeps Lighting's colour (day, lockdown)
+
+
+## The sun's shadow settings for the quality: {"blur", "angular"}. Pure.
+func sun_shadow(quality: String) -> Dictionary:
+	var ok := allowed(quality)
+	return {"blur": shadow_blur if ok.soft_shadows else 1.0, "angular": sun_angular_distance if ok.sun_size else 0.0}
+
+
+## The vignette's strength for the quality (0 = none). Pure.
+func vignette_for(quality: String) -> float:
+	return vignette if allowed(quality).vignette else 0.0
+
+
+## The light shafts' strength for the quality (0 = none). Pure.
+func shafts_for(quality: String) -> float:
+	return shafts if allowed(quality).shafts else 0.0
 
 
 ## A copy of `base` with this profile on it, for the quality. The base is not changed.
@@ -68,4 +184,14 @@ func make_environment(base: Environment, quality: String) -> Environment:
 	env.adjustment_brightness = grade_brightness
 	env.adjustment_contrast = grade_contrast
 	env.adjustment_saturation = grade_saturation
+	if has_fog(quality):
+		apply_fog(env, 0.0, 1.0)
+	env.volumetric_fog_enabled = volumetric_enabled and ok.volumetric
+	if env.volumetric_fog_enabled:
+		env.volumetric_fog_density = 0.0  # the level's FogVolumes are the haze
+		env.volumetric_fog_albedo = volumetric_albedo
+		env.volumetric_fog_length = volumetric_length
+		env.volumetric_fog_anisotropy = volumetric_anisotropy
+		env.volumetric_fog_ambient_inject = volumetric_ambient_inject
+		env.volumetric_fog_sky_affect = 0.0
 	return env
