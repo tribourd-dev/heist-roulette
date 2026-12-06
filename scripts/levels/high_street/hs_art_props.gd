@@ -24,8 +24,9 @@ extends RefCounted
 ## and what hides or swings it are untouched.
 
 const KIT := "res://assets/models/high_street/hs_public_props.glb"
-## Every file read for kinds: the props, and the railings' and stair flights' pieces (HSRailings, #727, #751).
-const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_railings.glb"]
+## Every file read for kinds (those in the build): the props, their second file (the first has a triangle guide,
+## test_asset_budgets), and the railings' and stair flights' pieces (HSRailings, #727, #751).
+const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_public_props_2.glb", "res://assets/models/high_street/hs_railings.glb"]
 const TEXTURES := "res://assets/textures/high_street/"
 const ATLAS := "hs_props_paint"
 const ORM := "hs_props_paint_orm"
