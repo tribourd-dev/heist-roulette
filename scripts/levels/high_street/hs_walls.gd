@@ -65,8 +65,8 @@ const PIER_MIN := 7.0
 const PIER_CLEAR := 0.7
 ## A run shorter than this share of its pattern takes the sheet's plain column.
 const SHORT := 0.6
-## Doorways that keep their own surround (the hall's glass door, HSHall) or stay rough (the tunnel's hatches).
-const NO_CASING: Array = [["HAL", "ANT"]]
+## Doorways that keep their own surround (the hall's glass door, HSHall; the vault door, HSVaultDoorArt) or stay rough (the tunnel's hatches).
+const NO_CASING: Array = [["HAL", "ANT"], ["GTH", "VLT"]]
 ## Walls with something built along them (the tellers' counter): no pilasters or lamps. [storey, room, "h"/"v", line].
 const PLAIN_WALLS: Array = [[0, "HAL", "h", -12]]
 ## Roughness per sheet (the glazed faces shine).
