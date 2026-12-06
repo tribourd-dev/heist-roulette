@@ -68,6 +68,8 @@ var dressing: Dictionary = {}
 var walls: Dictionary = {}
 ## The signs placed (HSSignage.build, #690): "signs", "labels", "lights".
 var signage: Dictionary = {}
+## The railings and plain flights dressed (#727, #751): HSRailings.build's counts.
+var railings: Dictionary = {}
 ## The ceiling pieces (HSOverheads.build, #619): "placed" (the rows), "rooms" and "kinds" counts.
 var overheads: Dictionary = {}
 
@@ -109,6 +111,7 @@ func build_target() -> void:
 	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
 	HSHall.build(self)  # 5.2 (#618): the atrium's lantern, the grand stair, the tellers' counter, the glass door
 	HSFloorInlay.build(self)  # #815: the compass roundel set in the hall floor, before the front door
+	railings = HSRailings.build(self)  # #727, #751: balustrades for the railings' slabs, treads and stringers for the ramps
 	walls = HSWalls.build(self)  # #684: every wall face in its room's painted sheet, pilasters, lamps, door casings
 	signage = HSSignage.build(self)  # #690: the name board, the blade sign, the Open signs
 	HSAtmosphere.build(self)  # 5.5 (#694): the haze, the light shafts through the lantern, the vignette

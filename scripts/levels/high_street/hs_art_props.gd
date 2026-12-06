@@ -24,6 +24,9 @@ extends RefCounted
 ## and what hides or swings it are untouched.
 
 const KIT := "res://assets/models/high_street/hs_public_props.glb"
+## Every file read for kinds (those in the build): the props, their second file (the first has a triangle guide,
+## test_asset_budgets), and the railings' and stair flights' pieces (HSRailings, #727, #751).
+const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_public_props_2.glb", "res://assets/models/high_street/hs_railings.glb"]
 const TEXTURES := "res://assets/textures/high_street/"
 const ATLAS := "hs_props_paint"
 const ORM := "hs_props_paint_orm"
@@ -218,14 +221,21 @@ static func _texture(file: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
-## Reads the kit once: kit__<kind>__<key> meshes, as imported, to triangle corners.
+## Reads the kits once: kit__<kind>__<key> meshes, as imported, to triangle corners.
 static func _read_kit() -> void:
 	if _kit_read:
 		return
 	_kit_read = true
-	if not available():
+	if not ResourceLoader.exists(TEXTURES + ATLAS + ".png"):
 		return
-	var packed := load(KIT) as PackedScene
+	for path: String in KITS:
+		if ResourceLoader.exists(path):
+			_read_file(path)
+
+
+## One kit file's kit__<kind>__<key> meshes into _kit.
+static func _read_file(path: String) -> void:
+	var packed := load(path) as PackedScene
 	if packed == null:
 		return
 	var root: Node = packed.instantiate()
