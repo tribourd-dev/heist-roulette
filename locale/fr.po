@@ -1167,6 +1167,9 @@ msgstr ""
 msgid "Boiler room"
 msgstr ""
 
+msgid "Boing!"
+msgstr ""
+
 msgid "Bold — notices fast, runs to report fast"
 msgstr ""
 
@@ -5240,6 +5243,9 @@ msgstr ""
 
 #, c-format
 msgid "Push the gold cart ($%s)"
+msgstr ""
+
+msgid "Push the stiff pin up until it trembles, then let go"
 msgstr ""
 
 msgid "Push to talk (V)"
