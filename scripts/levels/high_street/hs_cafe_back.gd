@@ -41,11 +41,11 @@ const C_BIN := Color(0.2, 0.32, 0.22)
 ## The boxes of frozen peas stacked on the hatch: [kind, centre (plan; y the
 ## box's centre), yaw (deg)]. Four over the leaf, one on top: every one must go.
 const HATCH_BOXES := [
-	["freezer_box", Vector3(-23.82, 0.2, -25.47), 0.0],
-	["freezer_box", Vector3(-23.18, 0.2, -25.47), 0.0],
-	["freezer_box", Vector3(-23.82, 0.2, -24.93), 0.0],
-	["freezer_box", Vector3(-23.18, 0.2, -24.93), 0.0],
-	["freezer_box", Vector3(-23.5, 0.6, -25.2), 90.0],
+	["freezer_box", Vector3(-23.82, 0.2, -25.43), 0.0],
+	["freezer_box", Vector3(-23.18, 0.2, -25.43), 0.0],
+	["freezer_box", Vector3(-23.82, 0.2, -24.89), 0.0],
+	["freezer_box", Vector3(-23.18, 0.2, -24.89), 0.0],
+	["freezer_box", Vector3(-23.5, 0.6, -25.16), 90.0],
 ]
 ## The cellar's movables: the wine rack in front of the boards (its face out),
 ## and two loose barrels beside it.
@@ -59,10 +59,10 @@ const CELLAR_MOVABLES := [
 ## centre's height; the floor is 0 (ground) or B1 (the cellar).
 const KITCHEN := [
 	# The cooking line on the west wall, under its extractor hood.
-	["KitchenRange", Vector3(-31.55, 0.45, -19.0), Vector3(0.8, 0.9, 1.2), C_STEEL, true],
-	["KitchenFryer", Vector3(-31.55, 0.45, -17.8), Vector3(0.8, 0.9, 0.6), C_STEEL, true],
-	["KitchenLineCounter", Vector3(-31.55, 0.45, -20.65), Vector3(0.8, 0.9, 1.3), C_STEEL, true],
-	["KitchenHobTop", Vector3(-31.55, 0.92, -19.0), Vector3(0.7, 0.04, 1.1), C_DARK, false],
+	["KitchenRange", Vector3(-31.44, 0.45, -19.0), Vector3(0.8, 0.9, 1.2), C_STEEL, true],
+	["KitchenFryer", Vector3(-31.44, 0.45, -17.8), Vector3(0.8, 0.9, 0.6), C_STEEL, true],
+	["KitchenLineCounter", Vector3(-31.44, 0.45, -20.65), Vector3(0.8, 0.9, 1.3), C_STEEL, true],
+	["KitchenHobTop", Vector3(-31.44, 0.92, -19.0), Vector3(0.7, 0.04, 1.1), C_DARK, false],
 	["ExtractorHood", Vector3(-31.5, 2.35, -19.1), Vector3(0.9, 0.5, 3.5), C_STEEL, false],
 	# The prep island in the middle, the pans rack hung over it.
 	["PrepIsland", Vector3(-27.5, 0.45, -18.5), Vector3(2.0, 0.9, 1.0), C_STEEL, true],
@@ -75,9 +75,9 @@ const KITCHEN := [
 	["SinkBasin1", Vector3(-22.45, 0.9, -20.0), Vector3(0.5, 0.04, 0.5), C_DARK, false],
 	["SinkBasin2", Vector3(-22.45, 0.9, -19.0), Vector3(0.5, 0.04, 0.5), C_DARK, false],
 	# The upright fridge by the café's wall; the serving pass on it, west of the swing door.
-	["KitchenFridge", Vector3(-22.5, 1.0, -15.25), Vector3(0.8, 2.0, 0.9), C_ENAMEL, true],
-	["ServingPass", Vector3(-30.2, 0.5, -14.4), Vector3(1.6, 1.0, 0.6), C_STEEL, true],
-	["PassHeatLamp", Vector3(-30.2, 1.75, -14.35), Vector3(1.4, 0.08, 0.3), C_DARK, false],
+	["KitchenFridge", Vector3(-22.56, 1.0, -15.25), Vector3(0.8, 2.0, 0.9), C_ENAMEL, true],
+	["ServingPass", Vector3(-30.2, 0.5, -14.47), Vector3(1.6, 1.0, 0.6), C_STEEL, true],
+	["PassHeatLamp", Vector3(-30.2, 1.75, -14.42), Vector3(1.4, 0.08, 0.3), C_DARK, false],
 	# The swing door to the café, pinned open against the kitchen side of the wall.
 	["KitchenSwingDoor", Vector3(-25.45, 1.05, -14.22), Vector3(1.0, 2.1, 0.06), C_WOOD, false],
 	# The back passage: dry-store shelving, empty crates by the back door.
@@ -85,8 +85,8 @@ const KITCHEN := [
 	["EmptyCrates", Vector3(-26.0, 0.3, -25.45), Vector3(0.6, 0.6, 0.5), C_WOOD, true],
 ]
 const FREEZER := [
-	["FreezerShelvingEast", Vector3(-22.4, 0.9, -23.35), Vector3(0.45, 1.8, 1.5), C_STEEL, true],
-	["FreezerShelvingWest", Vector3(-24.6, 0.9, -25.25), Vector3(0.45, 1.8, 1.2), C_STEEL, true],
+	["FreezerShelvingEast", Vector3(-22.55, 0.9, -23.35), Vector3(0.45, 1.8, 1.5), C_STEEL, true],
+	["FreezerShelvingWest", Vector3(-24.46, 0.9, -25.08), Vector3(0.45, 1.8, 1.2), C_STEEL, true],
 	# The heavy insulated door, swung open into the kitchen on its east hinge.
 	["FreezerDoor", Vector3(-23.0, 1.05, -21.2), Vector3(0.14, 2.1, 1.6), C_ENAMEL, true],
 	["FreezerFrostNorth", Vector3(-23.5, 3.2, -25.82), Vector3(2.8, 0.5, 0.04), C_FROST, false],
@@ -242,9 +242,9 @@ static func _light(lvl: Level, n: String, at: Vector3, colour: Color, range_m: f
 
 static func _signs(lvl: Level) -> void:
 	# On the freezer's door frame, kitchen side (facing +z: the mirror keeps it).
-	WorldSign.flat(lvl, "FreezerSign", I18n.t("WALK-IN FREEZER\nShut the door!"), lvl._m(Vector3(-22.5, 2.3, -21.85)), 0.0, 28,
-		Color(0.1, 0.2, 0.45), Color(0.9, 0.93, 0.96))
-	WorldSign.flat(lvl, "KitchenSign", I18n.t("STAFF ONLY\nKitchen"), lvl._m(Vector3(-28.6, 2.2, -13.85)), 0.0, 26)
+	WorldSign.flat(lvl, "FreezerSign", I18n.t("WALK-IN FREEZER\nShut the door!"), lvl._m(Vector3(-22.49, 2.3, -21.85)), 0.0, 28,
+		Color(0.1, 0.2, 0.45), Color(0.9, 0.93, 0.96), 0.002)  # a small notice: the wall there is 0.85 m between the casing and the bank's wall
+	WorldSign.flat(lvl, "KitchenSign", I18n.t("STAFF ONLY\nKitchen"), lvl._m(Vector3(-28.7, 2.2, -13.85)), 0.0, 26)
 
 
 ## Is plan point (x, z) on the hatch's leaf? Pure (tests).

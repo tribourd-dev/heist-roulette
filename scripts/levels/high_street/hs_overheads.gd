@@ -20,6 +20,9 @@ const MARGIN := 0.6
 const GAP := 0.3
 ## The base's light panels (Level.LIGHT_SIZE): the overheads keep this gap from them.
 const PANEL_GAP := 0.15
+## The street's ground is a 0.5 m slab (Level.ground), 0.3 m thicker than a storey's floor: under it (storey
+## -1) the ceiling's underside is that much lower. Hung from WALL_H there, every piece was buried in the slab.
+const UNDER_GROUND := 0.3
 ## The kit: one mesh per kind and palette key, named ovh__<kind>__<key>.
 const KIT := "res://assets/models/high_street/hs_overheads.glb"
 
@@ -93,7 +96,7 @@ static func plan(rooms: Array, keep: Dictionary, holes: Dictionary, panels: Dict
 		var k := int(room.k)
 		if not taken.has(k):
 			taken[k] = []
-		var y := Storey.y(k) + Level.WALL_H
+		var y := ceiling(k)
 		for spec: Array in MOOD_KINDS.get(room.mood, []):
 			var kind: String = spec[0]
 			var pitch: float = spec[1]
@@ -108,6 +111,11 @@ static func plan(rooms: Array, keep: Dictionary, holes: Dictionary, panels: Dict
 					out.append({"k": k, "room": room.code, "kind": kind, "at": at, "yaw": yaw, "fp": fp, "y": y,
 						"drop": KINDS[kind].size.y})
 	return out
+
+
+## The ceiling's underside over storey `k` (m): WALL_H over its floor, UNDER_GROUND less under the street. Pure.
+static func ceiling(k: int) -> float:
+	return Storey.y(k) + Level.WALL_H - (UNDER_GROUND if k == -1 else 0.0)
 
 
 ## The grid of pitch-spaced points over `area`, half a pitch in from its edges.
@@ -190,10 +198,15 @@ static func _place(lvl: HighStreetLevel, parts: Dictionary, row: Dictionary) -> 
 	var xf := Transform3D(Basis(Vector3.UP, -yaw if lvl.mirrored else yaw), lvl._m(origin))
 	var turn := Transform3D(xf.basis, Vector3.ZERO)
 	var local := _local(row.kind, lvl.mirrored)
+	var noted := PackedVector3Array()  # for the clip audit (tools/hs_clip_audit.gd)
 	for key: String in local:
 		var b := Arch.part(lvl, parts[area], _material(key))
 		b.verts.append_array(xf * (local[key][0] as PackedVector3Array))
 		b.norms.append_array(turn * (local[key][1] as PackedVector3Array))
+		if HSArtProps.audit != null:
+			noted.append_array(xf * (local[key][0] as PackedVector3Array))
+	if HSArtProps.audit != null:
+		(HSArtProps.audit as Array).append({"kind": row.kind, "area": area, "tris": noted})
 
 
 ## The material of palette key `key`.

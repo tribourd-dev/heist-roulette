@@ -31,6 +31,9 @@ const FLAGPOLE := "hs_flagpole"
 ## flood lamp's head and the flagpole's trim. The fascia, awning, canopy and lamp posts keep theirs.
 const SMALL_SHADOW_SIDE := 2.0
 const FLAG_X := -9.25
+## Out from the frontage (m): in front of the fascia's cornice (it projects 0.74 m), so the pole runs up past
+## it and not through it.
+const FLAG_Z := 0.85
 const FLAG_TOP := 9.0
 
 ## The fascia's bay (the kit's width, tools/blender/build_hs_front.py) and its height above the
@@ -123,7 +126,7 @@ static func build(lvl: Level) -> void:
 	for x in LAMP_XS:
 		_place(lvl, root, LAMP, Vector3(x, 0.0, LAMP_Z), false, C_IRON)
 	if not HSYardArt.has(HSYardArt.FLAGPOLE):  # #798: HSYardArt lays the art-bar pole; this is the stand-in without it
-		_place(lvl, root, FLAGPOLE, Vector3(FLAG_X, 0.0, LAMP_Z), false, C_IRON)
+		_place(lvl, root, FLAGPOLE, Vector3(FLAG_X, 0.0, FLAG_Z), false, C_IRON)
 	ArtProfile.trim_small_shadows(root, SMALL_SHADOW_SIDE)
 
 

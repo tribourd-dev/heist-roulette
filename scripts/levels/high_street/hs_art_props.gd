@@ -38,6 +38,7 @@ const KIT := "res://assets/models/high_street/hs_public_props.glb"
 ## Every file read for kinds (those in the build): the props, their second file (the first has a triangle guide,
 ## test_asset_budgets), and the railings' and stair flights' pieces (HSRailings, #727, #751).
 const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_public_props_2.glb", "res://assets/models/high_street/hs_public_props_3.glb",
+	"res://assets/models/high_street/hs_public_props_5.glb",
 	"res://assets/models/high_street/hs_cafe_back.glb",  # the café's kitchen, freezer and bin yard (HSCafeBackArt)
 	"res://assets/models/high_street/hs_railings.glb",
 	"res://assets/models/high_street/hs_cellar_mine.glb"]
@@ -68,6 +69,9 @@ static var _kit_read := false
 static var _materials: Dictionary = {}
 ## What place() has gathered since the last emit(): "storey:room" -> {key: {"v", "n", "uv"}}.
 static var _pending: Dictionary = {}
+## The clip audit's notes (tools/hs_clip_audit.gd): while this is an Array, every piece placed or dressed is
+## appended to it ({kind, area, tris: its triangles' corners in level space} or {kind, node}). Null in play.
+static var audit: Variant = null
 
 
 ## Whether the kit and its atlas are in the build.
@@ -104,6 +108,8 @@ static func place(area: String, kind: String, xf: Transform3D, mirrored: bool) -
 	if not _pending.has(area):
 		_pending[area] = {}
 	var turn := xf.basis
+	if audit != null:
+		note(kind, area, xf, mirrored)
 	for key: String in _kit[kind]:
 		if not _pending[area].has(key):
 			_pending[area][key] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array()}
@@ -127,6 +133,15 @@ static func place(area: String, kind: String, xf: Transform3D, mirrored: bool) -
 				out_n.append(turn * q)
 				out_uv.append(uv[t + c])
 		_pending[area][key] = {"v": out_v, "n": out_n, "uv": out_uv}
+
+
+## Notes `kind` at `xf` for the clip audit (every key's triangles, as place() lays them).
+static func note(kind: String, area: String, xf: Transform3D, mirrored: bool) -> void:
+	var tris := PackedVector3Array()
+	for key: String in _kit[kind]:
+		for p: Vector3 in (_kit[kind][key].v as PackedVector3Array):
+			tris.append(xf * (Vector3(-p.x, p.y, p.z) if mirrored else p))
+	(audit as Array).append({"kind": kind, "area": area, "tris": tris})
 
 
 ## How many looks `kind` has in the kit: itself, then <kind>_v1, _v2...
@@ -194,6 +209,8 @@ static func dress(body: Node3D, kind: String, turn := Basis.IDENTITY, mirrored :
 	var size: Vector3 = (mi.mesh as BoxMesh).size
 	mi.mesh = mesh_of(kind, Transform3D(turn, Vector3(0, -size.y / 2.0, 0)), mirrored)
 	mi.set_meta("no_batch", true)
+	if audit != null:
+		(audit as Array).append({"kind": kind, "node": mi})
 	return mi
 
 

@@ -32,7 +32,7 @@ const NAME_AT := Vector3(-3.0, 3.0, -12.0 + Level.WALL_T / 2.0 + 0.14)
 ## The blade sign: on the bank's front (z 0), east of the front door, its arm under the fascia.
 const BLADE_AT := Vector3(-2.4, 2.95, Level.WALL_T / 2.0 + 0.03)
 ## The Open signs: west of the bank's front door and east of the café's, at eye level.
-const OPEN_AT: Array[Vector3] = [Vector3(-7.3, 1.8, Level.WALL_T / 2.0 + 0.03), Vector3(-25.2, 1.8, Level.WALL_T / 2.0 + 0.03)]
+const OPEN_AT: Array[Vector3] = [Vector3(-7.8, 1.8, Level.WALL_T / 2.0 + 0.03), Vector3(-25.2, 1.8, Level.WALL_T / 2.0 + 0.03)]
 
 const GOLD := Color(1.0, 0.84, 0.42)
 const INK := Color(0.02, 0.12, 0.1)
