@@ -170,8 +170,11 @@ static func approaches() -> Array[Dictionary]:
 			"gates": [HSCafeBack.HATCH_ID, HSCafeBack.BOARDS_ID], "path": cafe},
 		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": ["side_door", "day_gate"], "path": staff},
 		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": ["lobby_door"], "path": roof},
-		{"id": "dock", "name": "Up the alley to the loading dock", "kind": "loud", "gates": ["lobby_door"], "path": dock},
-		{"id": "yard_gate", "name": "The yard gate off the back lane", "kind": "loud", "gates": ["yard_gate", "lobby_door"], "path": gate},
+		# Both quiet (#827): the dock has no door, the alley no gate, and the yard gate's thermal charge burns
+		# silent (bright: RollUpDoor). Pass 2 may lock the dock; then this says what it takes.
+		{"id": "dock", "name": "Up the alley to the open loading dock", "kind": "quiet", "gates": ["lobby_door"], "path": dock},
+		{"id": "yard_gate", "name": "The yard gate off the back lane: a thermal charge", "kind": "quiet",
+			"gates": ["yard_gate", "lobby_door"], "path": gate},
 	]
 	for a in ways:  # every way ends through the time lock and the vault door (layers 3 and 4)
 		a.gates.append_array(["timelock_gate", "vault_door"])

@@ -330,7 +330,8 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _room(r, lvl, "HAL")
 			await _use(r, lvl, "deposit_desk", Vector3(0, 0, 1.2))
 			await _frames(r, 30)
-			await _through(r, lvl, "VLB", o.day_gate.open, "the day gate (the viewing)")
+			if not o.day_gate.open:  # #827: the step is the gate opening; the crew goes down later, with the manager
+				_fail = "the day gate (the viewing) didn't open"
 		"cu_code":
 			await _room(r, lvl, "COR")
 			await _use(r, lvl, "safe_book")
@@ -345,13 +346,14 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _wheel(r, lvl)
 			if not door.open:
 				_fail = "the vault door's wheel didn't swing it"
+			elif lvl.keyring.has_key("cage_key"):  # #827: the key came from the counting room on the way down
+				await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 			return how
 		"cu_cage":
-			if not o.vault_door.open:
-				_fail = "the vault door is shut: no way to the cage"
-				return ""
+			# #827: the counting room's key on the way to the viewing; the cage itself once the vault is open.
 			await _use(r, lvl, "cage_key_hook")
-			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
+			if o.vault_door.open:
+				await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		"ns_hatch":
 			# The freezer: every box off the hatch by hand (top one first), then heave it open and climb down.
 			var hatch: HSFreezerHatch = o[HSCafeBack.HATCH_ID]
