@@ -123,8 +123,8 @@ const CAMERAS := [
 	["CamYard", Vector3(31.5, 3.0, -14.5), Vector3(26, 0, -28)],
 	["CamMezzanine", Vector3(11.5, ONE + 3.0, -17.5), Vector3(-10, ONE, -16)],
 	["CamOffices", Vector3(5.5, ONE + 3.0, -21.5), Vector3(-12, ONE, -20)],
-	["CamDeposit", Vector3(11.5, B1 + 3.0, -6.5), Vector3(-4, B1, -12)],  # the hall's south-east corner (#836)
-	["CamCheckpoint", Vector3(2.5, B1 + 3.0, -33.5), Vector3(6.5, B1, -30)],
+	["CamDeposit", Vector3(11.5, B1 + 2.78, -6.5), Vector3(-4, B1, -12)],  # the hall's south-east corner (#836)
+	["CamCheckpoint", Vector3(2.5, B1 + 2.78, -33.5), Vector3(6.5, B1, -30)],
 ]
 ## The security room's camera panel and tape recorder (unmirrored centres).
 const PANEL_AT := Vector3(5.5, ONE + 1.3, -33.75)  # beside HSLayers' security console (2.3, at x 8)
@@ -143,7 +143,7 @@ var operator: Node3D
 ## Every peer, the same way: the guards for this tier.
 ## The hall's pay phone (#624), on its west wall by the café: a customer who
 ## sees too much runs for it (#186), and the phone tap's line (Planning).
-const PAY_PHONE := Vector3(-21.85, 1.3, -7.0)
+const PAY_PHONE := Vector3(-21.68, 1.3, -7.0)
 
 
 static func build(level: Level) -> HSPopulation:

@@ -109,8 +109,10 @@ func test_ways_in_and_stairs_stay_clear() -> void:
 				var at := a.lerp(b, i / 20.0)
 				assert_false(fp.grow(HSDressing.WALK).has_point(at),
 					"%s %s at %s: a way in passes it" % [p.room, p.kind, at])
+		# (A cabinet's room is found against its wall's line, then it steps out of the wall: FIT_GAP.)
+		var slack := HSDressing.WALL_GAP - HSDressing.FIT_GAP if p.wall else 0.0
 		for kr: Rect2 in keep.get(int(p.k), []):
-			assert_false(fp.intersects(kr), "%s %s %s vs keep %s: in a door, stair or reach" % [p.room, p.kind, fp, kr])
+			assert_false(fp.intersects(kr.grow(-slack)), "%s %s %s vs keep %s: in a door, stair or reach" % [p.room, p.kind, fp, kr])
 
 
 ## A sign at the foot and the head of every stair but the hall's (#618), each on a wall or a post.
@@ -188,9 +190,10 @@ func test_overheads_hang_above_head_height() -> void:
 	assert_gt(placed.size(), 60, "overheads placed on layout 0: %d" % placed.size())
 	for p: Dictionary in placed:
 		var k := int(p.k)
-		assert_eq(p.y, Storey.y(k) + Level.WALL_H, "%s in %s hangs from the ceiling" % [p.kind, p.room])
+		assert_eq(p.y, HSOverheads.ceiling(k), "%s in %s hangs from the ceiling" % [p.kind, p.room])
 		var lowest: float = float(p.y) - float(p.drop)
-		assert_gte(lowest, Storey.y(k) + HSOverheads.FLOOR_CLEAR,
+		# under the street's thicker slab (storey -1) the ceiling, and so every piece, is UNDER_GROUND lower
+		assert_gte(lowest, HSOverheads.ceiling(k) - Level.WALL_H + HSOverheads.FLOOR_CLEAR,
 			"%s in %s: lowest point %.2f m above its floor" % [p.kind, p.room, lowest - Storey.y(k)])
 		assert_lt(Storey.y(k) + 1.8, lowest, "%s in %s: a 1.8 m head walks under it" % [p.kind, p.room])
 

@@ -54,7 +54,7 @@ const EXTRAS := [
 	["kitchen_trolley", "CAK", Vector2(-22.45, -17.05)],  # against the east wall, between the fridge and the sinks
 	["kitchen_mop_corner", "CAK", Vector2(-31.57, -22.2)],  # against the west wall, between the line counter and the dry store
 	["kitchen_sacks", "CAK", Vector2(-25.45, -23.6)],  # against the freezer's wall in the back passage
-	["bin_yard_bags", "BIN", Vector2(-22.5, -29.45)],  # against the bank's wall, between the bins and the drum
+	["bin_yard_bags", "BIN", Vector2(-22.57, -29.45)],  # against the bank's wall, between the bins and the drum
 	["bin_yard_pallets", "BIN", Vector2(-24.4, -26.68)],  # leaning on the freezer's back wall
 	["bin_yard_stack", "BIN", Vector2(-31.6, -30.6)],  # by the fence
 	["kitchen_back_door", "BIN", Vector2(-27.45, -26.27)],  # open flat on the yard's side of the wall, hinged at the doorway (x -28.2)

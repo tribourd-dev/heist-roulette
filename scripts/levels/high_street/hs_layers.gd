@@ -73,7 +73,7 @@ const DOOR_GATES := [
 ## Layer 4: the dial, the thermal lock and the wheel's two handles, on the gate
 ## hall's side of the vault door (x -6, z -29 to -27); the manager's office chair.
 const DIAL := Vector3(-5.75, -7.4 + 1.2, -30.2)
-const THERMAL := Vector3(-5.75, -7.4 + 1.2, -25.8)
+const THERMAL := Vector3(-5.71, -7.4 + 1.2, -25.8)
 const WHEELS: Array[Vector3] = [Vector3(-5.6, -7.4 + 1.3, -29.2), Vector3(-5.6, -7.4 + 1.3, -26.8)]
 const MANAGER := Vector3(-7, 3.7, -30)
 const C_GOLD := Color(0.8, 0.65, 0.2)
@@ -92,7 +92,8 @@ const DIGIT_2_SPOTS := {
 ## office's safe book (ground floor) and the wall clocks (centre of the face).
 const CONSOLE := Vector3(8, 3.7 + 0.6, -32.6)
 const SAFE_BOOK := Vector3(-2, 0.5, -33.4)
-const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.6, -11.75),
+## (The hall's hangs over the tellers' screens, 2.42 m: its two-line face is 0.58 m tall.)
+const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.8, -11.75),
 	Vector3(8, -3.7 + 2.6, -17.75)]  # the deposit hall's, over the clerk's desk (#836)
 const C_STEEL := Color(0.35, 0.38, 0.42)
 const C_PANEL := Color(0.25, 0.3, 0.35)
