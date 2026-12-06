@@ -6,7 +6,12 @@ extends GutTest
 ## moving a collider.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-const KINDS := ["lounge_set", "plant_tall", "cafe_set", "leather_chair", "display_plinth", "bust", "vending", "umbrella_stand"]
+const KINDS := ["lounge_set", "plant_tall", "cafe_set", "leather_chair", "display_plinth", "bust", "vending", "umbrella_stand",
+	# round 4: the offices and back rooms (#722 to #724, #730, #732 to #734)
+	"drinks_cabinet", "trophy_case", "count_table", "box_stack", "cash_trolley", "coat_stand", "money_pallet"]
+## The two scripted obstacles drawn from the kit (#718, #726): kind -> [interact id, its collider's size, how far
+## above the collider the model may rise (the lamp on the desk)].
+const OBSTACLES := {"deposit_desk": ["deposit_desk", Vector3(2.4, 1.0, 0.8), 0.5], "teller_gate": ["teller_gate", Vector3(2.0, 2.4, 0.15), 0.0]}
 ## The art bar's guide for one prop; the lounge set is two sofas and a table.
 const GUIDE := {"lounge_set": 2200}
 const GUIDE_DEFAULT := 1500
@@ -30,7 +35,7 @@ func _art_meshes(lvl: Level) -> Array[MeshInstance3D]:
 	return out
 
 
-func test_the_kit_holds_the_eight_kinds_inside_their_footprints() -> void:
+func test_the_kit_holds_the_kinds_inside_their_footprints() -> void:
 	if not HSArtProps.available():
 		pass_test("no kit in this checkout (LFS): the dressing kit's boxes stand in")
 		return
@@ -61,6 +66,65 @@ func test_the_kit_holds_the_eight_kinds_inside_their_footprints() -> void:
 			assert_eq(off_sheet, 0, "%s/%s: UVs on the sheet" % [kind, key])
 		assert_lt(lowest, 0.02, "%s stands on the floor (origin at its foot)" % kind)
 	assert_true(HSArtProps._kit["vending"].has(HSArtProps.GLOW), "the vending machine has a lit front")
+
+
+## #718 and #726: the desk and the gate keep their scripts, ids and colliders; only the box's mesh is swapped,
+## on the node that hides and swings, and the model stays inside the collider (the desk's lamp above it).
+func test_the_desk_and_the_gate_are_dressed_on_their_own_boxes() -> void:
+	if not HSArtProps.available():
+		pass_test("no kit in this checkout")
+		return
+	for seed_value in [0, 1]:
+		var lvl := _level(seed_value)
+		for kind: String in OBSTACLES:
+			var id: String = OBSTACLES[kind][0]
+			var want: Vector3 = OBSTACLES[kind][1]
+			var above: float = OBSTACLES[kind][2]
+			var body := lvl.obstacles.get(id) as StaticBody3D
+			assert_not_null(body, "%s is built (seed %d)" % [id, seed_value])
+			if body == null:
+				continue
+			assert_eq(str(body.get("interact_id")), id)
+			var shape: CollisionShape3D = null
+			for c in body.get_children():
+				if c is CollisionShape3D:
+					shape = c
+			var size: Vector3 = (shape.shape as BoxShape3D).size
+			var turned := size.x < size.z
+			assert_almost_eq(Vector3(size.z, size.y, size.x) if turned else size, want, Vector3.ONE * 0.001, "%s: its collider as it was" % id)
+			var mi := body.get_node_or_null("Mesh") as MeshInstance3D
+			assert_not_null(mi, "%s keeps its Mesh node (what hides and swings)" % id)
+			assert_true(mi.mesh is ArrayMesh, "%s is drawn from the kit, not a box" % id)
+			assert_eq(mi.get_parent(), body)
+			assert_eq(mi.position, Vector3.ZERO, "%s: on its box" % id)
+			var tris := 0
+			for s in mi.mesh.get_surface_count():
+				tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+				assert_same(mi.mesh.surface_get_material(s), HSArtProps.material(HSArtProps.PAINT), "%s: the one painted material" % id)
+			assert_eq(tris, HSArtProps.triangles(kind), "%s: the whole kind, once" % id)
+			assert_lte(tris, GUIDE_DEFAULT, "%s: %d triangles, within the guide" % [id, tris])
+			var box: AABB = mi.mesh.get_aabb()
+			var tol := Vector3.ONE * 0.005
+			assert_true(AABB(-size / 2.0 - tol, size + tol * 2.0 + Vector3(0, above, 0)).encloses(box), "%s: inside its collider (%s in %s)" % [id, box, size])
+			assert_lt(box.position.y, -size.y / 2.0 + 0.02, "%s stands on the floor" % id)
+	# the gate swings on the box's hinge: its free edge (the latch plate) is at the far end from it
+	var gate := _level(0).obstacles["teller_gate"] as Node3D
+	var gate_box: AABB = (gate.get_node("Mesh") as MeshInstance3D).mesh.get_aabb()
+	assert_gt(gate_box.size.x, 1.9, "the gate fills its doorway (along x on layout 0)")
+
+
+func test_without_the_kind_the_box_stays() -> void:
+	var body := StaticBody3D.new()
+	add_child_autofree(body)
+	var mi := MeshInstance3D.new()
+	mi.name = "Mesh"
+	var box := BoxMesh.new()
+	box.size = Vector3(1, 1, 1)
+	mi.mesh = box
+	body.add_child(mi)
+	assert_null(HSArtProps.dress(body, "no_such_kind"))
+	assert_same(mi.mesh, box, "the box is still drawn")
+	assert_null(HSArtProps.mesh_of("no_such_kind"))
 
 
 func test_one_painted_material_and_a_lit_panel() -> void:

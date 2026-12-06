@@ -155,6 +155,10 @@ static func _staff_side(lvl: HighStreetLevel) -> void:
 			d.key_id = "staff_badge"
 		var size := Vector3(width, DOOR_H, 0.15) if along == "x" else Vector3(0.15, DOOR_H, width)
 		lvl._add_scripted_obstacle(d, s[0], s[1], at + Vector3(0, DOOR_H / 2.0, 0), size, C_GLASS if s[4] == "none" else C_DOOR)
+		if s[0] == "teller_gate":
+			# #726: the kit's walnut gate on the box's own node. Its hinge is the box's (-x, or -z turned), and
+			# it is the same on both faces, so it is never mirrored.
+			HSArtProps.dress(d, "teller_gate", Basis.IDENTITY if along == "x" else Basis(Vector3.UP, -PI / 2.0))
 	# The head teller: walk her to her gate and she opens it (teller.gd; grabbing
 	# her trips the alarm, as on the bank).
 	var t: Teller = load("res://scripts/gameplay/teller.gd").new()
@@ -192,6 +196,7 @@ static func _checkpoint(lvl: HighStreetLevel) -> void:
 	var desk := HSDepositDesk.new()
 	desk.gate = gate
 	lvl._add_scripted_obstacle(desk, "deposit_desk", "DepositDesk", DEPOSIT_DESK + Vector3(0, 0.5, 0), Vector3(2.4, 1.0, 0.8), C_DOOR)
+	HSArtProps.dress(desk, "deposit_desk", Basis.IDENTITY, lvl.mirrored)  # #718: its front (+z) faces the customers
 
 
 static func _day_gate(lvl: HighStreetLevel, id: String, n: String, at: Vector3, along: String, width: float, inn: Vector3) -> HSDayGate:

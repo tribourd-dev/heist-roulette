@@ -55,6 +55,11 @@ SWATCH = {
 	"iron_green": (19, "#17483C", "#1F5A4A", 0.5, 0.2, "enamel"),
 	"cloth_coral": (20, "#E0705A", "#EC866C", 0.8, 0.0, "velvet"),
 	"cloth_cream": (21, "#E6D6AE", "#F0E4C4", 0.8, 0.0, "velvet"),
+	# the back rooms (round 4): appended, so the cells above are painted as they were
+	"cardboard": (22, "#B88A52", "#C99A60", 0.85, 0.0, "plain"),
+	"cash": (23, "#4F9A60", "#69B074", 0.7, 0.0, "plain"),
+	"glass_pale": (24, "#BFE3DC", "#D8F2EC", 0.12, 0.0, "enamel"),
+	"amber": (25, "#C9772A", "#E0933A", 0.2, 0.0, "enamel"),
 }
 
 
