@@ -27,6 +27,9 @@ const FLAGPOLE := "hs_flagpole"
 ## (7.4 m), so it shows from the kerb. It stands off the roof, clear of the atrium lantern's box and
 ## GuardRoof's walkable points, on the seam between two fascia bays, so it runs up through their
 ## shared console and not through the middle of a cornice.
+## Street pieces with no side this long (metres) leave the sun's shadow passes (#813): the
+## flood lamp's head and the flagpole's trim. The fascia, awning, canopy and lamp posts keep theirs.
+const SMALL_SHADOW_SIDE := 2.0
 const FLAG_X := -9.25
 const FLAG_TOP := 9.0
 
@@ -120,6 +123,7 @@ static func build(lvl: Level) -> void:
 	for x in LAMP_XS:
 		_place(lvl, root, LAMP, Vector3(x, 0.0, LAMP_Z), false, C_IRON)
 	_place(lvl, root, FLAGPOLE, Vector3(FLAG_X, 0.0, LAMP_Z), false, C_IRON)
+	ArtProfile.trim_small_shadows(root, SMALL_SHADOW_SIDE)
 
 
 ## The canopy's posts stand in the yard, so each is solid: a plain collider, on the level (not on

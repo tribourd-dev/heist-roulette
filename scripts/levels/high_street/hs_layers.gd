@@ -253,6 +253,9 @@ static func _vault_door(lvl: HighStreetLevel) -> void:
 	door.inside = Vector3(-inn.x, 0, inn.z) if lvl.mirrored else inn
 	var size := Vector3(spot[2], 2.6, 0.4) if spot[1] == "x" else Vector3(0.4, 2.6, spot[2])
 	lvl._add_scripted_obstacle(door, "vault_door", "VaultDoor", at + Vector3(0, 1.3, 0), size, Color(0.5, 0.52, 0.55))
+	# ObstacleDress maps the interact id "vault" (the Grand Bank draws its own vault under
+	# "vault_door"), so dress this door by hand: the model fills the doorway (#810).
+	ObstacleDress.attach_model(door, "vault_door", true, lvl.mirrored)
 	for i in WHEELS.size():
 		var w := VaultWheel.new()
 		w.door = door

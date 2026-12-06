@@ -195,3 +195,19 @@ func make_environment(base: Environment, quality: String) -> Environment:
 		env.volumetric_fog_ambient_inject = volumetric_ambient_inject
 		env.volumetric_fog_sky_affect = 0.0
 	return env
+
+
+## Stops the small pieces under `root` casting sun shadows (#813): a mesh whose longest
+## side (in world scale) is under `max_side` metres keeps its look but leaves the sun's
+## shadow passes, which draw every caster again for each cascade. Big silhouettes (walls,
+## fascia, canopy, lamp posts) are left alone. Returns how many meshes were switched off.
+static func trim_small_shadows(root: Node, max_side: float) -> int:
+	var n := 0
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var box := mi.get_aabb().size * mi.global_transform.basis.get_scale().abs()
+		if maxf(box.x, maxf(box.y, box.z)) < max_side:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n += 1
+	return n
