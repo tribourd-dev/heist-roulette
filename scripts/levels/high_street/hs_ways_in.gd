@@ -110,6 +110,7 @@ static func approaches() -> Array[Dictionary]:
 	deposit.append_array([Vector3(14, 0, -2.5), Vector3(18.5, 0, -2.5), Vector3(18.5, 0, -4), Vector3(18.5, B1, -12), Vector3(18.5, B1, -14),
 		Vector3(14, B1, -13)])
 	deposit.append_array(through(-1, "DST", "DEP"))
+	deposit.append(Vector3(-9.6, B1, -10.5))  # down the deposit hall's aisle to the strongroom's grille, then the staff door (#836)
 	deposit.append_array(through(-1, "DEP", "SVC"))
 	deposit.append_array(through(-1, "SVC", "CHK"))
 	deposit.append(Vector3(10.5, B1, -23.4))

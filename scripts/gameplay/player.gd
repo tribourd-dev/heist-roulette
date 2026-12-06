@@ -173,6 +173,8 @@ func _ready() -> void:
 			print("[spawn] %d at (%.2f, %.2f)" % [name.to_int(), position.x, position.z])
 		if Network.dev_start_at != null:
 			global_position = Network.dev_start_at
+			if not is_nan(Network.dev_start_yaw):
+				rotation.y = deg_to_rad(Network.dev_start_yaw)
 		crouching = Network.dev_crouch
 	else:
 		_camera.current = false
