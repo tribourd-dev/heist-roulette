@@ -52,6 +52,10 @@ func test_parse_port() -> void:
 func test_parse_start_at() -> void:
 	assert_eq(Network.parse_dev_args(PackedStringArray(["--start-at=3.5,-2"])).start_at, Vector3(3.5, 0.1, -2))
 	assert_eq(Network.parse_dev_args(PackedStringArray(["--start-at=3.5,3.7,-2"])).start_at, Vector3(3.5, 3.8, -2), "X,Y,Z: upstairs")
+	var faced := Network.parse_dev_args(PackedStringArray(["--start-at=3.5,-3.7,-2,90"]))
+	assert_eq(faced.start_at, Vector3(3.5, -3.6, -2), "X,Y,Z,YAW: the place")
+	assert_eq(float(faced.start_yaw), 90.0, "X,Y,Z,YAW: the facing")
+	assert_false(Network.parse_dev_args(PackedStringArray(["--start-at=3.5,3.7,-2"])).has("start_yaw"), "no yaw: as spawned")
 
 
 func test_parse_heist_run() -> void:

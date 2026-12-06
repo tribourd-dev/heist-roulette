@@ -1106,7 +1106,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {}
 		# Lockpicks open it quietly; anyone can break it, but guards hear that (#44).
 		if carried_tool(peer) == "lockpicks":
-			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME, "pins": SkillChecks.PINS, "beat": "pick"}  # timing pins (#228)
+			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME, "puzzle": "pins", "tool": "lockpicks"}  # springy pins (#629)
 		return {"prompt": "Break the door open (loud)", "time": DOOR_BREAK_TIME,
 			"hint": "Needs lockpicks to open quietly"}
 	if target == "panel":

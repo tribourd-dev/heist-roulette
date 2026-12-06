@@ -113,6 +113,7 @@ const ROWS := {
 	"CFU": {"roles": [ROLE_NONE], "layers": [], "gives": [], "choice": []},  # the café's shut upper storey: no way in (#823)
 	# --- B1, cash services (-1) ---
 	"DEP": {"roles": [ROLE_KEY], "layers": [2], "gives": ["appointment"], "choice": []},  # the clerk walks a booked viewing past the checkpoint
+	"SDR": {"roles": [ROLE_NONE], "layers": [], "gives": [], "choice": []},  # the strongroom: the public boxes on show (#836)
 	"DST": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the deposit stair
 	"SVC": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the service corridor
 	"ARC": {"roles": [ROLE_CODE], "layers": [3], "gives": ["timelock_window"], "choice": []},  # the time lock's schedule, filed

@@ -84,7 +84,10 @@ const ROOMS: Array[Dictionary] = [
 	# The café's upper storey: shut (no stair since #823), over the café and its kitchen only.
 	{"code": "CFU", "name": "Café upstairs (shut)", "k": 1, "rects": [Rect2(-32, -26, 10, 26)], "kind": SEALED, "access": STAFF},
 	# --- B1, cash services (-1) ----------------------------------------------------------------
-	{"code": "DEP", "name": "Deposit hall", "k": -1, "rects": [Rect2(-22, -18, 34, 16)], "kind": ROOM, "access": PUBLIC},
+	# The deposit hall (#836): 24 x 12 m, zoned (HSDepositHall); the strongroom of public boxes through its grille
+	# at the aisle's west end. South of both (z -6..-2) is foundation, no room.
+	{"code": "DEP", "name": "Deposit hall", "k": -1, "rects": [Rect2(-12, -18, 24, 12)], "kind": ROOM, "access": PUBLIC},
+	{"code": "SDR", "name": "Strongroom", "k": -1, "rects": [Rect2(-22, -18, 10, 12)], "kind": ROOM, "access": VAULT},
 	{"code": "DST", "name": "Deposit stair", "k": -1, "rects": [Rect2(12, -18, 10, 16)], "kind": ROOM, "access": PUBLIC},
 	{"code": "SVC", "name": "Service corridor", "k": -1, "rects": [Rect2(-22, -22, 34, 4)], "kind": ROOM, "access": STAFF},
 	{"code": "ARC", "name": "Archive", "k": -1, "rects": [Rect2(-22, -34, 16, 12)], "kind": ROOM, "access": STAFF},
@@ -158,6 +161,7 @@ const DOORS: Array = [
 	[-1, "SVC", "CHK", Vector2(9, -22), 1.6],  # east of the vault stair's flight overhead
 	[-1, "SVC", "SST", Vector2(12, -20), 1.4],
 	[-1, "DEP", "DST", Vector2(12, -10), 3.0],
+	[-1, "DEP", "SDR", Vector2(-12, -10.5), 3.0],  # the strongroom's barred grille, parked open (HSDepositHall)
 	[-1, "SST", "BOI", Vector2(17, -21), 1.4],  # by the landing, clear of the flight's opening
 	[-1, "CEL", "MIN", Vector2(-28, -26), 1.6],  # the boarded-up doorway behind the wine rack (HSCellarBoards)
 	[-1, "MIN", "TUN", Vector2(-25, -34), 1.6],  # the workings narrow into the old tunnel

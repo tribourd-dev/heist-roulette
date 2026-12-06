@@ -180,7 +180,7 @@ func test_play_again_clears_it() -> void:
 
 func test_the_player_reports_misses_and_smacks() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/gameplay/player.gd")
-	assert_string_contains(src, "_report_pick_miss()")
+	assert_false("_report_pick_miss" in src, "misses come only through the pins puzzle's host check (#629)")
 	assert_string_contains(src, "_smack_laptop()")
 
 

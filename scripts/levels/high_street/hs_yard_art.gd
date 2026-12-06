@@ -77,7 +77,7 @@ static func build(lvl: Level) -> Dictionary:
 		_shadow_only(ramp)
 		counts.escape = 1
 	if has(FLAGPOLE):
-		HSArtProps.place("%d:street" % k, FLAGPOLE, Transform3D(Basis.IDENTITY, lvl._m(Vector3(HSStreet.FLAG_X, 0.0, HSStreet.LAMP_Z))), false)
+		HSArtProps.place("%d:street" % k, FLAGPOLE, Transform3D(Basis.IDENTITY, lvl._m(Vector3(HSStreet.FLAG_X, 0.0, HSStreet.FLAG_Z))), false)
 		counts.flagpole = 1
 	for mi in HSArtProps.emit(lvl):
 		mi.name = "YardArt"  # i18n-ignore (a node name)

@@ -5,7 +5,7 @@ extends PushBarDoor
 ##
 ## From the `inside` side anyone pushes it open (PushBarDoor): no gate shuts
 ## anyone in. From outside, its answers, whichever the level switched on:
-## - lockpicks (`picks`): quiet, with timing pins (#228);
+## - lockpicks (`picks`): quiet, a springy-pin puzzle (#629);
 ## - a cloned key card (`card_outside`, KeycardDoor): quiet;
 ## - a key on the crew's keyring (`key_id`, GBKeyring): quiet;
 ## - a keyholder walked here (open_by_keyholder: the branch manager, the head
@@ -53,7 +53,7 @@ func _offer(peer: int) -> Dictionary:
 	if card_outside and item != null and item.get("tool_id") == "keycard_cloner" and item.card:
 		return {"prompt": "Swipe the cloned card", "time": SWIPE_TIME}
 	if picks and heist.carried_tool(peer) == "lockpicks":
-		return {"prompt": "Pick the lock", "time": PICK_TIME, "pins": SkillChecks.PINS, "beat": "pick", "tool": "lockpicks"}
+		return {"prompt": "Pick the lock", "time": PICK_TIME, "puzzle": "pins", "tool": "lockpicks"}  # springy pins (#629)
 	if force:
 		return {"prompt": "Force the door (loud)", "time": FORCE_TIME, "hint": _hint()}
 	return {"prompt": _hint(), "time": 0.0, "info_only": true}

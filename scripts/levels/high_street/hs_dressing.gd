@@ -21,16 +21,27 @@ const FILL_CLEAR := 0.5
 ## Keep-clear around a door's centre and around a stair's footprint (m).
 const DOOR_CLEAR := 1.6
 const STAIR_CLEAR := 1.5
+## A wide flight's keep-clear reaches this far past its sides (m): its opening's railing and a hand's room.
+const STAIR_SIDE := 0.6
 ## Keep-clear around an interactable (its reach, GBPolishRooms.REACH plus a half metre).
 const REACH := 1.6
-## A cabinet's back off its room's edge (m): the wall's face (a wall straddles the edge, half its
-## thickness inside the room) and 2 cm, so nothing stands in the wall.
-const WALL_GAP := Level.WALL_T / 2.0 + 0.02
+## A cabinet's back off its wall's line (m): the wall is centred on the room's line, so half its thickness,
+## and a hair for its painted skin. (At 0.05 every cabinet stood 0.1 m inside its wall.)
+const WALL_GAP := Level.WALL_T / 2.0 + 0.03
+## The gap a cabinet's spot is still chosen with (the old one), so the clip fix moves each cabinet 0.13 m out
+## of its wall and no room's layout changes: the room it needs is looked for first, then it steps out.
+const FIT_GAP := 0.05
 ## The grid pitch for island candidates (m) and the most fillers a room takes.
 const PITCH := 2.0
 const MAX_FILLERS := 8
 ## A stair's sign hangs this far outside its flight's side and beyond its ends (m).
 const SIGN_SIDE := 0.3
+## Flights whose signs hang another way: the fire escape runs along the building's wall, 0.3 m outside its
+## side is that wall's middle (the sign was buried in it, and its head's post stood in the roof's gap).
+const SIGN_SIDES := {"FireEscape": 0.0}
+## A flight whose head's sign stands somewhere of its own (plan x, z): the fire escape's, on the roof beside
+## the parapet's gap and not in it.
+const SIGN_HEADS := {"FireEscape": Vector2(21.5, -18.5)}
 const SIGN_END := 0.6
 ## The sign's board height above its floor (m, eye level).
 const SIGN_HEIGHT := 1.9
@@ -38,7 +49,9 @@ const SIGN_HEIGHT := 1.9
 const SIGN_SHARE := 0.9
 const SIGN_STACK := 0.46
 ## A room name plate's height above its floor (m).
-const PLATE_HEIGHT := 2.3
+const PLATE_HEIGHT := 2.42
+## How far from a wall's middle a plate may hang when a lamp of the wall kit has the middle (m, in turn).
+const PLATE_SLIDES: Array[float] = [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, 3.0, -3.0]
 ## The kit: one mesh per kind and palette key, named kit__<kind>__<key>.
 const KIT := "res://assets/models/high_street/hs_dressing_kit.glb"
 ## The upholstery accent the Grand Bank furniture kinds take here (the Branch Office's green).
@@ -86,7 +99,7 @@ const ROOMS := {
 	"CAF": ["CAF", "public"], "LOA": ["LOA", "public"], "LOK": ["MAI", "service"],
 	"BRK": ["BRK", "service"], "CSH": ["CSH", "office"], "REC": ["ARC", "archive"], "MGR": ["MGR", "exec"],
 	"MTG": ["CTL", "office"], "SEC": ["SRV", "office"], "CNT1": ["CAN", "service"], "LNG": ["LNG", "exec"],
-	"DEP": ["DIN", "public"], "ARC": ["ARC", "archive"], "CNT": ["CNT", "archive"],
+	"ARC": ["ARC", "archive"], "CNT": ["CNT", "archive"],  # the deposit hall is HSDepositHall's (#836)
 	"BOI": ["REN", "works"], "PLT": ["PMP", "plant"],
 }
 
@@ -290,17 +303,18 @@ static func _fit_cabinet(kind: String, rects: Array[Rect2], keeps: Array, walks:
 			if span_hi < span_lo:
 				continue
 			var mid := (span_lo + span_hi) / 2.0
-			for step: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0, 2.5, -2.5, 3.0, -3.0, 3.5, -3.5, 4.0, -4.0]:
+			for step: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0, 2.5, -2.5, 3.0, -3.0]:
 				var t := clampf(mid + step, span_lo, span_hi)
 				var c: Vector2
 				if absf(d.x) > 0.5:
-					c = Vector2(base.x + d.x * (depth / 2.0 + WALL_GAP), t)
+					c = Vector2(base.x + d.x * (depth / 2.0 + FIT_GAP), t)
 				else:
-					c = Vector2(t, base.y + d.y * (depth / 2.0 + WALL_GAP))
+					c = Vector2(t, base.y + d.y * (depth / 2.0 + FIT_GAP))
 				var fp := Rect2(c.x - fp3.x / 2.0, c.y - fp3.z / 2.0, fp3.x, fp3.z)
 				if not r.encloses(fp) or not _free(fp, CLEAR * 0.5, keeps, walks, taken):
 					continue
-				return {"kind": kind, "at": c, "yaw": yaw, "fp": fp}
+				var step_out := d * (WALL_GAP - FIT_GAP)  # off the wall's face
+				return {"kind": kind, "at": c + step_out, "yaw": yaw, "fp": Rect2(fp.position + step_out, fp.size)}
 	return {}
 
 
@@ -348,6 +362,9 @@ static func _wall_pieces(code: String, k: int, rects: Array[Rect2], kinds: Array
 				var fp3 := _footprint(kind, yaw)
 				var along := fp3.z if across_x else fp3.x
 				var depth := fp3.x if across_x else fp3.z
+				var end := along / 2.0 + Level.WALL_T / 2.0 + 0.02  # its ends inside the room, not through a cross wall
+				if length > 2.0 * end:
+					t = clampf(t, lo + end, hi - end)
 				var at: Vector2
 				var fp: Rect2
 				if across_x:
@@ -495,7 +512,7 @@ static func _keep(lvl: HighStreetLevel) -> Dictionary:
 	for s: Dictionary in HSLinks.STAIRS:
 		var low: Vector3 = s.low
 		var high: Vector3 = s.high
-		var r := Rect2(Vector2(low.x, low.z), Vector2.ZERO).expand(Vector2(high.x, high.z)).grow(STAIR_CLEAR)
+		var r := Rect2(Vector2(low.x, low.z), Vector2.ZERO).expand(Vector2(high.x, high.z)).grow(maxf(STAIR_CLEAR, float(s.w) / 2.0 + STAIR_SIDE))
 		for k in [Storey.of(low.y), Storey.of(high.y)]:
 			if not out.has(k):
 				out[k] = []
@@ -545,10 +562,15 @@ static func _place(lvl: HighStreetLevel, parts: Dictionary, row: Dictionary) -> 
 		return
 	var turn := Transform3D(xf.basis, Vector3.ZERO)
 	var local := _local(row.kind, lvl.mirrored)
+	var noted := PackedVector3Array()  # for the clip audit (tools/hs_clip_audit.gd)
 	for mat: String in local:
 		var b := Arch.part(lvl, parts[area], _material(row.kind, mat))
 		b.verts.append_array(xf * (local[mat][0] as PackedVector3Array))
 		b.norms.append_array(turn * (local[mat][1] as PackedVector3Array))
+		if HSArtProps.audit != null:
+			noted.append_array(xf * (local[mat][0] as PackedVector3Array))
+	if HSArtProps.audit != null:
+		(HSArtProps.audit as Array).append({"kind": row.kind, "area": area, "tris": noted})
 
 
 ## One box collider per placed piece, under the navmesh (guards path round it).
@@ -669,12 +691,14 @@ static func _signs(lvl: HighStreetLevel) -> int:
 		var low: Vector3 = s.low
 		var high: Vector3 = s.high
 		var run := Vector3(high.x - low.x, 0.0, high.z - low.z).normalized()
-		var side := Vector3(-run.z, 0.0, run.x) * (float(s.w) / 2.0 + SIGN_SIDE)
+		var side := Vector3(-run.z, 0.0, run.x) * (float(s.w) / 2.0 + float(SIGN_SIDES.get(id, SIGN_SIDE)))
 		var kl := Storey.of(low.y)
 		var kh := Storey.of(high.y)
 		var foot := Vector3(low.x, Storey.y(kl) + SIGN_HEIGHT, low.z) - run * SIGN_END + side
 		var head := Vector3(high.x, Storey.y(kh) + SIGN_HEIGHT, high.z) + run * SIGN_END + side
 		foot = _sign_spot(spots, foot, true)
+		if SIGN_HEADS.has(id):
+			head = Vector3(SIGN_HEADS[id].x, head.y, SIGN_HEADS[id].y)
 		head = _sign_spot(spots, head, false)
 		WorldSign.on_wall(lvl, "Sign%sFoot" % id, stair_sign(id, true), lvl._m(foot), Storey.y(kl), 1.2, STAIR_FONT)
 		WorldSign.on_wall(lvl, "Sign%sHead" % id, stair_sign(id, false), lvl._m(head), Storey.y(kh), 1.2, STAIR_FONT)
@@ -730,19 +754,14 @@ static func _plates(lvl: HighStreetLevel, keep: Dictionary) -> int:
 		var r := _plate_rect(room.rects, keeps)
 		var fallback: Array = []
 		var done := false
-		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-			var mid: Vector2
-			var at: Vector2
-			if absf(d.x) > 0.5:
-				var wx := r.position.x if d.x > 0.0 else r.end.x
-				mid = Vector2(wx, r.get_center().y)
-				at = mid + d * 0.05
-			else:
-				var wz := r.position.y if d.y > 0.0 else r.end.y
-				mid = Vector2(r.get_center().x, wz)
-				at = mid + d * 0.05
+		for spot: Array in _plate_spots(r):
+			var d: Vector2 = spot[0]
+			var mid: Vector2 = spot[1]
+			var at := mid + d * 0.05
 			if _blocked_by_keep(Rect2(mid - Vector2.ONE * 0.6, Vector2.ONE * 1.2), keeps):
 				continue
+			if HSWallHang.trim_at(mid, Storey.y(k), 0.6, d) or (spot[2] and HSWallHang.hung_at(mid, Storey.y(k), 0.75)):
+				continue  # a lamp or a pilaster of the wall kit stands where the plate would hang (or, off the middle, a wall piece)
 			# Flat on this wall's face, facing the room. It used to look for the nearest collider from a point
 			# inside the wall, and where two wall boxes met it found the joint: a plate edge-on to the room.
 			var face := HSWallHang._face(Vector3(mid.x, Storey.y(k) + PLATE_HEIGHT, mid.y), d)
@@ -763,6 +782,22 @@ static func _plates(lvl: HighStreetLevel, keep: Dictionary) -> int:
 				Storey.y(k), 1.2, PLATE_FONT)
 			n += 1
 	return n
+
+
+## Where a room's plate may hang on rect `r`'s walls, in turn ([the wall's inward normal, the spot on its
+## line, whether it is off the wall's middle]): each wall's middle first, then a step or two along a wall, clear of the wall kit's lamps.
+static func _plate_spots(r: Rect2) -> Array:
+	var out: Array = []
+	for slide: float in PLATE_SLIDES:
+		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			var along := absf(d.x) > 0.5
+			if absf(slide) > (r.size.y if along else r.size.x) / 2.0 - 0.9:
+				continue  # past the wall's end
+			if along:
+				out.append([d, Vector2(r.position.x if d.x > 0.0 else r.end.x, r.get_center().y + slide), slide != 0.0])
+			else:
+				out.append([d, Vector2(r.get_center().x + slide, r.position.y if d.y > 0.0 else r.end.y), slide != 0.0])
+	return out
 
 
 ## The first of the room's rects with a wall free of doors and stairs (else its first rect).

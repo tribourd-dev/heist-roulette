@@ -15,6 +15,8 @@ extends GBLever
 ## again resets it (HighStreetLevel.reset_target) and sends everyone back.
 
 const BREAK_TEXT := "Break the glass: the fire alarm"
+## Its look: the painted props' call point (#725, hs_public_props_5.glb) when that file is in the build.
+const LOOK := "fire_alarm"
 const WINDOW := 60.0
 ## The staff side's doors (HSLayers.STAFF_SIDE): propped open as the staff file out.
 const STAFF_SIDE_DOORS: Array[String] = ["teller_gate", "staff_door", "side_door", "glass_door"]
@@ -36,6 +38,14 @@ func _init() -> void:
 
 
 func build_look() -> void:
+	if HSArtProps.available() and HSArtProps.has(LOOK):  # #725: the kit's call point; the target is as it was
+		var mi := MeshInstance3D.new()
+		mi.name = "CallPoint"  # i18n-ignore (node names)
+		mi.mesh = HSArtProps.mesh_of(LOOK, Transform3D.IDENTITY, mirrored)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		target_body("fire_alarm", "CallPointTarget", Vector3(0, 1.4, 0.15), Vector3(0.5, 0.5, 0.3))  # i18n-ignore (node names)
+		return
 	# A red call point with its glass, on the wall (placeholder boxes).
 	boxes("CallPoint", [[Vector3(0, 1.4, 0), Vector3(0.3, 0.3, 0.1)]], Color(0.85, 0.1, 0.1), false, 30.0)  # i18n-ignore (node names)
 	boxes("CallPointGlass", [[Vector3(0, 1.4, 0.06), Vector3(0.2, 0.2, 0.02)]], Color(0.9, 0.95, 1.0), true, 30.0)  # i18n-ignore (node names)

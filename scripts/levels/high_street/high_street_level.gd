@@ -64,6 +64,8 @@ var population: HSPopulation
 ## The room dressing's stats (HSDressing.build, #619): per room the targets and
 ## what was placed, and the placements themselves ("placed").
 var dressing: Dictionary = {}
+## The deposit hall's stats (HSDepositHall.build, #836): "placed" (the plan), "solids", "art", "signs".
+var deposit_hall: Dictionary = {}
 ## The wall dressing's stats (HSWalls.build, #684): "placed" (the plan), "pieces", "meshes", "triangles".
 var walls: Dictionary = {}
 ## The signs placed (HSSignage.build, #690): "signs", "labels", "lights".
@@ -114,6 +116,7 @@ func build_target() -> void:
 	HSStreet.build(self)  # 5.4 (#620): the fascia, the café's awning, the loading canopy, the street lamps
 	HSLayers.build(self)  # 2.1-2.4 (#600-#603): the vault's four layers
 	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
+	HSVaultArt.build(self)  # #749, #750, #767 to #769, #771, #773, #720, #721, #746: the doors, gates, hooks, console and boxes in their art
 	HSHall.build(self)  # 5.2 (#618): the atrium's lantern, the grand stair, the tellers' counter, the glass door
 	HSFloorInlay.build(self)  # #815: the compass roundel set in the hall floor, before the front door
 	railings = HSRailings.build(self)  # #727, #751: balustrades for the railings' slabs, treads and stringers for the ramps
@@ -130,6 +133,7 @@ func build_target() -> void:
 	HSCafeBackArt.build(self, cafe_back)  # the kitchen, the freezer and the bin yard in their art (hs_cafe_back.glb)
 	HSMine.build(self)  # #823: the forgotten coal workings and the old tunnel, dressed
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
+	deposit_hall = HSDepositHall.build(self)  # #836: the deposit hall zoned, the strongroom's boxes
 	cellar_art = HSCellarArt.build(self, cafe_back)  # #823's art: the old cellar and the coal workings drawn from their kit
 	dressing = HSDressing.build(self)  # 5.3 (#619): the rooms' furniture to the Grand Bank's counts, a sign on every stair
 	population = HSPopulation.build(self)  # 4.1 (#614): the guards and their rounds

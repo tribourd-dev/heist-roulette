@@ -1534,6 +1534,10 @@ msgstr ""
 msgid "Boiler room"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/pins_view.gd
+msgid "Boing!"
+msgstr ""
+
 #: scripts/gameplay/crowd_read.gd
 msgid "Bold — notices fast, runs to report fast"
 msgstr ""
@@ -2608,6 +2612,7 @@ msgstr ""
 msgid "Deposit clerk"
 msgstr ""
 
+#: scripts/levels/high_street/hs_deposit_hall.gd
 #: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Deposit hall"
@@ -2965,6 +2970,10 @@ msgstr ""
 
 #: scripts/gameplay/tools.gd
 msgid "EMP"
+msgstr ""
+
+#: scripts/levels/high_street/hs_deposit_hall.gd
+msgid "ENQUIRIES AND VIEWINGS"
 msgstr ""
 
 #: scripts/ui/job_picker.gd
@@ -7006,6 +7015,10 @@ msgstr ""
 msgid "Push the gold cart ($%s)"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Push the stiff pin up until it trembles, then let go"
+msgstr ""
+
 #: scripts/ui/settings_menu.gd
 msgid "Push to talk (V)"
 msgstr ""
@@ -7330,6 +7343,10 @@ msgstr ""
 msgid "Running out to the alley"
 msgstr ""
 
+#: scripts/levels/high_street/hs_deposit_hall.gd
+msgid "SAFE DEPOSIT"
+msgstr ""
+
 #: scripts/levels/mansion_level.gd
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
@@ -7482,6 +7499,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/str_cutters.gd
 msgid "STORES - SIGN TOOLS OUT"
+msgstr ""
+
+#: scripts/levels/high_street/hs_deposit_hall.gd
+msgid "STRONGROOM"
 msgstr ""
 
 #: scripts/levels/mansion_level.gd
@@ -8188,6 +8209,10 @@ msgstr ""
 
 #: scripts/ui/manual_notes.gd
 msgid "Street hatch by Penny's. Mind your head."
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Strongroom"
 msgstr ""
 
 #: scripts/gameplay/progression.gd
@@ -10757,6 +10782,10 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "VAULT — thermal-locked door; what cuts it runs hot"
+msgstr ""
+
+#: scripts/levels/high_street/hs_deposit_hall.gd
+msgid "VIEWING ROOMS"
 msgstr ""
 
 #: scripts/levels/casino_level.gd

@@ -6,6 +6,11 @@ extends "res://scripts/levels/grand_bank/roles/pln_breaker.gd".PlnBreaker
 ## off) under High Street's lever id, checked by the nearest guard on duty
 ## other than the checkpoint's (he stands his post).
 ## Placed by HSRouteProps; Play again resets it (HighStreetLevel.reset_target).
+## Its look is the painted props' cabinet (#748, hs_public_props_5.glb) when that
+## file is in the build, else the two boxes.
+
+## The kit's kind (HSArtProps).
+const LOOK := "breaker"
 
 
 func _init() -> void:
@@ -15,6 +20,14 @@ func _init() -> void:
 
 
 func build_look() -> void:
+	if HSArtProps.available() and HSArtProps.has(LOOK):  # #748: the kit's cabinet, its handle part of it; the target is as it was
+		var mi := MeshInstance3D.new()
+		mi.name = "BreakerBox"  # i18n-ignore (node names)
+		mi.mesh = HSArtProps.mesh_of(LOOK, Transform3D.IDENTITY, mirrored)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		target_body("plt_breaker", "Breaker", Vector3(0, 1.1, 0.25), Vector3(0.9, 0.8, 0.3))  # i18n-ignore (node names)
+		return
 	boxes("BreakerBox", [[Vector3(0, 0.9, 0), Vector3(0.9, 1.8, 0.4)]], Color(0.45, 0.47, 0.45), false, 30.0)  # i18n-ignore (node names)
 	boxes("BreakerHandle", [[Vector3(0.25, 1.2, 0.26), Vector3(0.08, 0.35, 0.08)]], Color(0.85, 0.15, 0.1), false, 30.0)  # i18n-ignore (node names)
 	target_body("plt_breaker", "Breaker", Vector3(0, 1.1, 0.25), Vector3(0.9, 0.8, 0.3))  # i18n-ignore (node names)

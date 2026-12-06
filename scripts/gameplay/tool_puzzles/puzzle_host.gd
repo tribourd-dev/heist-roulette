@@ -159,14 +159,28 @@ func mistake_for(sender: int, target: String, kind: String) -> bool:
 	if not ToolPuzzles.mistake_ok(_mistakes.get_or_add(sender, []), _now()):
 		return false
 	var found := _offer(target, sender)
-	if found.is_empty() or not found.provider.has_method("puzzle_mistake"):
+	if found.is_empty():
 		return false
-	found.provider.puzzle_mistake(sender, str(o.puzzle), kind)
+	if str(o.puzzle) == "pins" and kind == "boing":
+		_pin_boing(sender)  # the same on every door, whoever offers it (#629)
+	elif found.provider.has_method("puzzle_mistake"):
+		found.provider.puzzle_mistake(sender, str(o.puzzle), kind)
+	else:
+		return false
 	_tick(sender)
 	var at = _prop_position(found.provider, target)
 	if at != null and is_inside_tree():
 		show_fx.rpc(kind, at)
 	return true
+
+
+## Host: a lockpick pin pushed too far (#629): no noise, but it counts as a
+## missed pin for a lemon set (it snaps on the third, #336).
+func _pin_boing(peer: int) -> void:
+	heist.heist_event.emit("pin_boing", {"by": peer})
+	var lemons = heist.get_lemons() if heist.has_method("get_lemons") else null
+	if lemons != null:
+		lemons.miss(peer)
 
 
 ## Host: `sender` closed the panel on `target`.

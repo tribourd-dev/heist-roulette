@@ -28,7 +28,7 @@ const TRUSTING := {
 ## wall's cabinets): when tonight's windows open (The Night Shift's prep step).
 const SCHEDULE := Vector3(-14, -3.7 + 0.5, -33.4)
 ## The breaker cabinet in the plant room (PLT, on the roof), on its north wall.
-const BREAKER := Vector3(19.5, 7.4, -33.7)
+const BREAKER := Vector3(19.5, 7.4, -33.63)
 ## Tonight's bolt cutters (HSRoomRoles.CUTTER_ROOMS, choice "cutters"): on the
 ## boiler room's pipe rack, or behind the coal at the tunnel's end (clear of
 ## the coal store's hatch at x 8.7).
@@ -36,10 +36,12 @@ const CUTTERS := {
 	"BOI": Vector3(24, -3.7, -33.3),
 	"CST": Vector3(5.5, -3.7, -37.3),
 }
-const CUTTERS_SURFACE := {"BOI": 0.9, "CST": 0.0}
+## (The boiler room has no rack to lie on: on its floor by the wall. A site tool's model starts 0.03 m under
+## the height given.)
+const CUTTERS_SURFACE := {"BOI": 0.03, "CST": 0.0}
 ## The fire alarm's call point on the mezzanine's back wall (MEZ, first floor),
 ## clear of the staff door at x -6.
-const FIRE_ALARM := Vector3(-2, 3.7, -17.7)
+const FIRE_ALARM := Vector3(-2, 3.7, -17.79)
 ## Where the news van parks (its box's centre): the street, west of the crew's
 ## van and clear of the pavement's crowd and the ways in along it.
 const NEWS_VAN := Vector3(-17, HSNewsVan.SIZE.y / 2.0, 9.5)

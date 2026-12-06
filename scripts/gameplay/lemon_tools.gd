@@ -140,14 +140,8 @@ func _tool(id: String) -> Node3D:
 	return null
 
 
-## Any peer -> host: I missed a pin with the picks.
-@rpc("any_peer", "call_local", "reliable")
-func request_miss() -> void:
-	if multiplayer.is_server():
-		miss(_sender())
-
-
-## Host: `peer` missed a lock pin.
+## Host: `peer` pushed a lock pin too far (PuzzleHost, #629: it checked there is
+## an open pins puzzle and rate-limited the reports).
 func miss(peer: int) -> void:
 	if lemon != "lockpicks" or heist.carried_tool(peer) != "lockpicks" or not heist.can_act(peer):
 		return
