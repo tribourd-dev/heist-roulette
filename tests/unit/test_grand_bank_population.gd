@@ -531,12 +531,40 @@ func test_what_is_restricted() -> void:
 
 # --- --dev-grand-run's careful eyes (#429) ------------------------------------------------------
 
+## #621: a leg the body can't make headway on (a back-off left its straight
+## line crossing a stair's edge) replans on the navmesh, MAX_REPLANS deep, then
+## is given up, counted; nothing hangs.
+func test_a_stuck_leg_replans_then_skips() -> void:
+	var run := DevCarefulCrew.new()
+	add_child(run)
+	run.heist = heist
+	run.lvl = lvl
+	run.say = func(_id: int, _text: String) -> void: pass
+	run.stall_steps = 5
+	var body := CharacterBody3D.new()
+	body.name = "77"
+	heist.players_root.add_child(body)
+	var from := Vector3(40, 0, 40)
+	var to := Vector3(40, 0, 46)
+	body.global_position = from
+	var pin := func() -> void: body.global_position = from  # a wall it can't pass
+	get_tree().physics_frame.connect(pin)
+	await run.walk(77, [to], 2.0, false, true)
+	get_tree().physics_frame.disconnect(pin)
+	assert_gte(run.replans, DevCarefulCrew.MAX_REPLANS, "replanned, as deep as allowed (once per stuck point)")
+	assert_gte(run.skipped, 1, "then the leg given up")
+	assert_eq(run._replanning.get(77, 0), 0, "no replan left marked")
+	heist.players_root.remove_child(body)
+	body.free()
+	run.free()
+
+
 func test_the_grand_runs_careful_eyes() -> void:
 	# The run waits for a guard who'd see the way on: his cone (widened a
 	# little), his range, his storey and his line of sight, like Guard.can_spot.
-	var run = load("res://scripts/levels/grand_bank/dev_grand_run.gd").new()
-	run._heist = heist
-	run._lvl = lvl
+	var run := DevCarefulCrew.new()  # the Grand Bank run's careful walker (shared since #621)
+	run.heist = heist
+	run.lvl = lvl
 	var g := _guard("GuardHall")
 	g.global_position = Vector3(0, 0, -10)
 	g.rotation = Vector3.ZERO  # facing north (-z)

@@ -14,7 +14,7 @@ So this is the Branch Office's building, grown up: the same bones a player alrea
 | Storeys | B1, G, 1, roof | **B2, B1, G, 1, roof** | B2, B1, G, 1, 2, roof |
 | Indoor floor | ~1,700 m2 | **~4,500 m2** | ~10,500 m2 |
 | Vault depth | 1-2 gates | **4 layers** | 6 layers |
-| Target run | ~5 min | **~9-10 min** | ~15 min |
+| Target run | ~5 min | **~9-10 min** (the average over its routes) | ~15 min |
 | Routes into the vault | none (free-form) | **3, picked at the van** | 3, picked at the van |
 | Guards / civilians / cameras | 6 / 8 / 8 | **10 / 12 / 11** | 15 / 15 / 15 |
 
@@ -94,7 +94,7 @@ Reused as is: the Grand Bank's surface materials and textures (GBSurfaces), the 
 
 ## 8. Acceptance
 
-- A run takes 9-10 minutes for a crew of 3 bots on Normal, on seeds 0, 1, 2 and 7.
+- A run takes 9-10 minutes for a crew of 3 bots on Normal, on seeds 0, 1, 2 and 7, read as the average over the three routes. The routes stay distinct (owner's decision, #621, `docs/DECISIONS.md` 2026-12-06): The Customer quick, The Night Shift slow, The Fire Drill in between.
 - `--dev-vault-route-run` prints `done: 3/3` on those seeds; every layer has two answers on seeds 0-19.
 - The vault stair is visible from the hall; every storey has a sign at every stair; a new player reaches the vault lobby with the map item in under 3 minutes (playtest).
 - Host frame cost with four players under the Grand Bank's; no floating text; `extract.py --check` passes.
