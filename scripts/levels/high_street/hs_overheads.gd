@@ -11,6 +11,8 @@ extends RefCounted
 ## mood (the Grand Bank's fitting spacing), clear of every door, stair, reach,
 ## light-well and the base's own light panels. Pure planning (plan) and the
 ## scene build (build); both in unmirrored plan coordinates, placed with _m.
+## A kind the painted props have (HSArtProps' ovh_<kind>, #779 to #784) is drawn
+## from there, in the same place and box; this kit's piece is its stand-in.
 
 ## The lowest a piece may hang above its floor (m): a head is 1.8 m and walks under it.
 const FLOOR_CLEAR := 3.0
@@ -20,6 +22,8 @@ const MARGIN := 0.6
 const GAP := 0.3
 ## The base's light panels (Level.LIGHT_SIZE): the overheads keep this gap from them.
 const PANEL_GAP := 0.15
+## A kind's name among the painted props (HSArtProps): ART + kind.
+const ART := "ovh_"
 ## The kit: one mesh per kind and palette key, named ovh__<kind>__<key>.
 const KIT := "res://assets/models/high_street/hs_overheads.glb"
 
@@ -176,6 +180,7 @@ static func build(lvl: HighStreetLevel) -> Dictionary:
 		var k := int(area.get_slice(":", 0))
 		for mi in Arch.emit(lvl, "Overheads", parts[area], false):  # i18n-ignore (node names)
 			mi.set_meta("storey", k)
+	HSArtProps.emit(lvl, "OverheadsArt")  # i18n-ignore (node names)
 	stats.placed = placed
 	return stats
 
@@ -188,6 +193,9 @@ static func _place(lvl: HighStreetLevel, parts: Dictionary, row: Dictionary) -> 
 	var yaw := deg_to_rad(row.yaw)
 	var origin := Vector3(row.at.x, row.y, row.at.y)
 	var xf := Transform3D(Basis(Vector3.UP, -yaw if lvl.mirrored else yaw), lvl._m(origin))
+	if HSArtProps.has(ART + row.kind):  # the painted piece: same place, same box
+		HSArtProps.place(area, ART + row.kind, xf, lvl.mirrored)
+		return
 	var turn := Transform3D(xf.basis, Vector3.ZERO)
 	var local := _local(row.kind, lvl.mirrored)
 	for key: String in local:
