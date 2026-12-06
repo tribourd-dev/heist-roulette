@@ -152,17 +152,19 @@ func test_the_dressing_draws_them_without_moving_anything() -> void:
 		return
 	for seed_value in [0, 1]:
 		var lvl := _level(seed_value)
-		var rooms := {}
-		var vending_rooms := {}
+		var want_meshes := {}  # "storey:room:key": a mesh per room and material (the paint, a lit panel, pictures, lit globes)
 		var placed := 0
 		var want_tris := 0
 		for p: Dictionary in lvl.dressing.placed:
+			if not HSArtProps.has(p.kind):
+				continue
+			if p.get("decor", false) and is_nan(HSWallHang.offset(p)):
+				continue  # a wall piece left out (HSWallHang: no wall, a pilaster, a cabinet in front)
 			if p.kind in KINDS:
 				placed += 1
-				want_tris += HSArtProps.triangles(p.kind)
-				rooms["%d:%s" % [p.k, p.room]] = true
-				if p.kind == "vending":
-					vending_rooms["%d:%s" % [p.k, p.room]] = true
+			want_tris += HSArtProps.triangles(p.kind)  # a kind's looks have the same triangles
+			for key: String in HSArtProps._kit[p.kind]:
+				want_meshes["%d:%s:%s" % [p.k, p.room, key]] = true
 		assert_gt(placed, 10, "the kinds are placed (seed %d): %d" % [seed_value, placed])
 		var got_tris := 0
 		var meshes := _art_meshes(lvl)
@@ -171,8 +173,7 @@ func test_the_dressing_draws_them_without_moving_anything() -> void:
 			assert_true(mi.has_meta("storey"), "tagged with its storey")
 			assert_eq(mi.get_child_count(), 0, "no collider of its own")
 			got_tris += (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
-		assert_eq(meshes.size(), rooms.size() + vending_rooms.size(),
-			"one mesh per room, one more per room with a vending machine (seed %d)" % seed_value)
+		assert_eq(meshes.size(), want_meshes.size(), "one mesh per room and material (seed %d)" % seed_value)
 		assert_eq(got_tris, want_tris, "every placement drawn once (seed %d)" % seed_value)
 		assert_true(HSArtProps._pending.is_empty(), "nothing left over")
 
