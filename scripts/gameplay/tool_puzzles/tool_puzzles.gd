@@ -16,7 +16,7 @@ extends RefCounted
 ##   is the plain hold it replaced, HOLD_INSTEAD times as long.
 ## Layouts are seeded by (puzzle, target, layout seed): the same on every peer.
 
-const MIN := {"wires": 2.5, "pins": 2.0}
+const MIN := {"wires": 2.5, "pins": 2.0, "password": 1.5}
 const CONTINUOUS: Array[String] = []
 const KEEP_CONTINUOUS := 10.0
 const HOLD_INSTEAD := 1.5
@@ -25,7 +25,8 @@ const MISTAKES_PER_SECOND := 2
 ## The first time a player meets each puzzle, one line of help under the title.
 const WIRES_HELP_TEXT := "Drag each wire to its partner"
 const PINS_HELP_TEXT := "Push the stiff pin up until it trembles, then let go"
-const HELP := {"wires": WIRES_HELP_TEXT, "pins": PINS_HELP_TEXT}
+const PASSWORD_HELP_TEXT := "Guess the 3 symbols: a tick is in place, a dot is elsewhere. Look for a sticky note!"
+const HELP := {"wires": WIRES_HELP_TEXT, "pins": PINS_HELP_TEXT, "password": PASSWORD_HELP_TEXT}
 
 
 ## Does this offer open a puzzle?
@@ -74,8 +75,13 @@ static func mistake_ok(times: Array, now: float) -> bool:
 
 
 ## Seconds the panel takes no input after a mistake in `puzzle`.
-static func lock_after(puzzle: String) -> float:
-	return PuzzlePins.MISS_COST if puzzle == "pins" else PuzzleWires.SPARK_LOCK
+static func lock_after(puzzle: String, easy := false) -> float:
+	match puzzle:
+		"pins":
+			return PuzzlePins.MISS_COST
+		"password":
+			return 0.0 if easy else PuzzlePassword.WRONG_LOCK  # Easier: no lockout (#630)
+	return PuzzleWires.SPARK_LOCK
 
 
 ## A generator for one puzzle at one target on one night: the same everywhere.

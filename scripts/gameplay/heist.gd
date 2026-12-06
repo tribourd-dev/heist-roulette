@@ -1117,8 +1117,8 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		if _lemons != null and _lemons.bluescreen:
 			return _lemons.panel_offer()  # the lemon laptop (#336): smack it first
 		var prompt := tr("Disable security cameras") if cameras_on else tr("Turn security cameras back on")
-		# Handshakes (#279): the hack stops twice for a well-timed press, like lock pins.
-		return powered({"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop", "pins": SkillChecks.HACK_STOPS, "beat": "hack"})
+		# The password puzzle (#630; a sticky note nearby gives it away).
+		return powered({"prompt": prompt, "time": PANEL_HACK_TIME, "tool": "laptop", "puzzle": "password"})
 	if target == "van" or target == "van_radio":  # the crew radio in the cargo is the van's too (#395)
 		if cash <= 0 and not is_assault() and not job_done():  # overtime, or the job done: a way out (#226, #227)
 			# Otherwise the saboteur could end the heist in the first second.
@@ -1272,8 +1272,12 @@ func interact_ok(sender: int, target: String, info: Dictionary) -> bool:
 		return false
 	if sender == multiplayer.get_unique_id() or Network.is_bot(sender):
 		_puzzles.forget(sender)  # the host's own panel, dev runs, bots: untimed, as holds are
+		_puzzles.tell_solved(sender, target)
 		return true
-	return _puzzles.solve_ok(sender, target)
+	if not _puzzles.solve_ok(sender, target):
+		return false
+	_puzzles.tell_solved(sender, target)  # its panel closes, even if the target offers the puzzle again
+	return true
 
 
 ## Where an interaction target is (host), or null.

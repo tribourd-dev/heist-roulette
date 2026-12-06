@@ -120,11 +120,11 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 #### Laptop: the password (#630)
 
 - The password is 3 **different** symbols from a set of 5 cartoon icons (a cat, a cactus, a rubber duck, a donut, a sock), seeded per target. No repeats.
-- Pick 3 and press Enter. A symbol in the right place **locks in** green and stays for the next guess; one in the password but elsewhere shows yellow; one not in it is greyed out of the picker. A wrong guess beeps and locks the keyboard for 0.5 s.
+- Pick 3: the third sends the guess (built in #630; no Enter key, so the pad needs no Start, which pauses). A symbol in the right place **locks in** green and stays for the next guess; one in the password but elsewhere shows yellow; one not in it is greyed out of the picker. A wrong guess beeps and locks the keyboard for 0.5 s.
 - With locking and greying, a good guesser needs about 3 guesses; a solver run over every possible password measures the worst case, which must be at most 4. A practised player is done in about 4-6 s. That's the one puzzle allowed past 1.5 times its hold, because of the note:
-- **The sticky note:** a sticky note near the terminal shows the password (placed by the level from the seed, on a real surface, readable as a sign, #576). With it, the laptop takes 1.5 s, and reading it out over voice is the intended co-op moment. The note comes first on the bank and the Grand Bank; other targets get theirs later (a follow-up task), and the puzzle works without one.
+- **The sticky note:** a sticky note near the terminal shows the password (placed from the seed on a wall within 3 m of the terminal, in its own room, found by rays from the terminal: `StickyNotes`, #630; a `WorldSign`, #574; the password as the symbols' names, so it translates and reads out). With it, the laptop takes 1.5 s, and reading it out over voice is the intended co-op moment. The note comes first on the bank and the Grand Bank; other targets get theirs later (a follow-up task), and the puzzle works without one.
 - Easier: green and yellow also show a tick and a dot; no lockout.
-- Pad: the stick picks a symbol, A adds it, B removes, Start enters.
+- Pad: the stick picks a symbol, A adds it, B takes the last one back.
 - Replaces `"beat": "hack"` on security panels and Grand Bank terminals. The lemon's blue-screen comes first, as now.
 
 #### Glass cutter: trace the circle (#631)
