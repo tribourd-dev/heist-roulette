@@ -2,8 +2,9 @@ extends GutTest
 ## The High Street crew run's pure parts (#624): the walk into and out of the
 ## rooms under the café freezer's hatch (#823: the ladder, the wine cellar, the
 ## coal workings, the crawl-only tunnel) goes by the freezer and the workings'
-## mouth, mirrored too; the clock; and every target on the launch board deals
-## the saboteur tasks.
+## mouth, mirrored too; the clock; every target on the launch board deals the
+## saboteur tasks; and the careful walker (#621) is shared, with High Street's
+## guards skipping its crew.
 
 const Crew := preload("res://scripts/levels/high_street/dev_hs_crew_run.gd")
 
@@ -65,3 +66,22 @@ func test_every_launch_target_deals_saboteur_tasks() -> void:
 		assert_gte(SabotageTasks.for_level(id).size(), SabotageTasks.SHOWN, "%s: enough tasks to deal" % id)
 		assert_eq(SabotageTasks.pick(id, 3).size(), SabotageTasks.SHOWN, id)
 	assert_true(SabotageTasks.for_level("nowhere").is_empty(), "an unknown level: none")
+
+
+## The timed run's bots keep out of sight by their own rules (#621): High
+## Street's guards skip them as the Grand Bank's do; everyone else is seen.
+func test_guards_skip_only_the_dev_runs_crew() -> void:
+	var lvl := HighStreetLevel.new()
+	var p := Node3D.new()
+	assert_eq(lvl.spot_reach(p), 1.0, "a player")
+	p.set_meta("dev_unseen", true)
+	assert_eq(lvl.spot_reach(p), 0.0, "the dev run's crew")
+	p.free()
+	lvl.free()
+
+
+func test_the_careful_walker_is_shared() -> void:
+	var gb: String = (load("res://scripts/levels/grand_bank/dev_grand_run.gd") as GDScript).source_code
+	var hs: String = (load("res://scripts/levels/high_street/dev_hs_crew_run.gd") as GDScript).source_code
+	assert_true(gb.contains("DevCarefulCrew.new()") and hs.contains("DevCarefulCrew.new()"), "both runs walk with DevCarefulCrew")
+	assert_false(gb.contains("func _ambush("), "no second copy left in the Grand Bank's run")

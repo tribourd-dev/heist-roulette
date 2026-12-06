@@ -411,6 +411,7 @@ static func build(lvl: HighStreetLevel) -> Dictionary:
 	HSArtProps.emit(lvl)
 	stats.signs = _signs(lvl)
 	stats.plates = _plates(lvl, keep)
+	stats.wayfinding = HSWayfinding.build(lvl)  # #827: signs at the decision points, on the walls found above
 	return stats
 
 
@@ -631,7 +632,7 @@ static func _read_file(path: String) -> void:
 
 
 ## A sign at the foot and the head of every stair (but the hall's grand stair):
-## the flight's way out, by floor name. Returns the number of signs.
+## where that flight really comes out (stair_sign). Returns the number of signs.
 static func _signs(lvl: HighStreetLevel) -> int:
 	var n := 0
 	var spots: Array[Vector3] = []
@@ -649,10 +650,34 @@ static func _signs(lvl: HighStreetLevel) -> int:
 		var head := Vector3(high.x, Storey.y(kh) + SIGN_HEIGHT, high.z) + run * SIGN_END + side
 		foot = _sign_spot(spots, foot, true)
 		head = _sign_spot(spots, head, false)
-		WorldSign.on_wall(lvl, "Sign%sFoot" % id, I18n.t("UP TO %s") % lvl.floor_name(kh), lvl._m(foot), Storey.y(kl), 1.2, STAIR_FONT)
-		WorldSign.on_wall(lvl, "Sign%sHead" % id, I18n.t("DOWN TO %s") % lvl.floor_name(kl), lvl._m(head), Storey.y(kh), 1.2, STAIR_FONT)
+		WorldSign.on_wall(lvl, "Sign%sFoot" % id, stair_sign(id, true), lvl._m(foot), Storey.y(kl), 1.2, STAIR_FONT)
+		WorldSign.on_wall(lvl, "Sign%sHead" % id, stair_sign(id, false), lvl._m(head), Storey.y(kh), 1.2, STAIR_FONT)
 		n += 2
 	return n
+
+
+## What flight `id`'s sign says at its foot (`up`) or its head: the storey and the room it comes out in
+## (#827: every sign used to give the storey's name, so the fire escape's top said the hall, not the yard).
+## One line each: a landing's two boards share a post SIGN_STACK apart. Translated; "" for no such flight.
+static func stair_sign(id: String, up: bool) -> String:
+	match id:
+		"StaffStairB2":
+			return I18n.t("UP TO B1  CASH SERVICES") if up else I18n.t("DOWN TO B2  VAULT LOBBY")
+		"StaffStairB1":
+			return I18n.t("UP TO G  LOADING DOCK") if up else I18n.t("DOWN TO B1  CASH SERVICES")
+		"StaffStairG":
+			return I18n.t("UP TO 01  OFFICES") if up else I18n.t("DOWN TO G  LOADING DOCK")
+		"StaffStair1":
+			return I18n.t("UP TO THE ROOF") if up else I18n.t("DOWN TO 01  OFFICES")
+		"VaultStairG":
+			return I18n.t("UP TO G  ANTECHAMBER") if up else I18n.t("DOWN TO B1  CHECKPOINT")
+		"VaultStairB1":
+			return I18n.t("UP TO B1  CHECKPOINT") if up else I18n.t("DOWN TO B2  THE VAULT")
+		"DepositStair":
+			return I18n.t("UP TO G  LOANS") if up else I18n.t("DOWN TO B1  DEPOSIT HALL")
+		"FireEscape":
+			return I18n.t("UP TO THE ROOF") if up else I18n.t("DOWN TO THE YARD")
+	return ""
 
 
 ## Where a stair sign planned at `at` goes. A switchback's landing gets two signs within a hand of each other

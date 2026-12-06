@@ -210,11 +210,23 @@ static func _day_gate(lvl: HighStreetLevel, id: String, n: String, at: Vector3, 
 
 # --- Layer 3: the time lock ---------------------------------------------------------------
 
+## High Street's time-lock schedules: the Grand Bank's (BankClock.SCHEDULES),
+## but the one-window night opens at minute 4 for 2 minutes, not at minute 6
+## for 90 s (#621): on a 9-10 minute map, a crew at the gate by minute 3
+## waited 2.5 minutes for it (seed 7), the run's one outlier.
+const TIME_LOCKS := [
+	{"first": 240.0, "every": 240.0, "length": 45.0},
+	{"first": 180.0, "every": 180.0, "length": 30.0},
+	{"first": 240.0, "every": 0.0, "length": 120.0},
+]
+
+
 static func _time_lock(lvl: HighStreetLevel) -> void:
 	lvl.clock = BankClock.new()
 	lvl.clock.name = "BankClock"
 	lvl.clock.heist = lvl.heist
-	lvl.clock.schedule = lvl.choice("timelock", BankClock.SCHEDULES.size())
+	lvl.clock.schedules = TIME_LOCKS
+	lvl.clock.schedule = lvl.choice("timelock", TIME_LOCKS.size())
 	lvl.add_child(lvl.clock, true)
 	for at in CLOCK_FACES:
 		var c := WorldSign.on_wall(lvl, "WallClock", BankClock.face(0.0), lvl._m(at), Storey.y(Storey.of(at.y)), 1.2, 40,

@@ -55,6 +55,8 @@ static var _assists: PackedStringArray = []
 ## keyholder) walking along beside; and it waits for the time lock's window
 ## rather than winding the clock (`timed`).
 static var walker := Callable()
+## The timed crew run's wait (#621): one careful tick of waiting about.
+static var lurker := Callable()
 static var companion: Node3D = null
 static var timed := false
 
@@ -330,7 +332,8 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _room(r, lvl, "HAL")
 			await _use(r, lvl, "deposit_desk", Vector3(0, 0, 1.2))
 			await _frames(r, 30)
-			await _through(r, lvl, "VLB", o.day_gate.open, "the day gate (the viewing)")
+			if not o.day_gate.open:  # #827: the step is the gate opening; the crew goes down later, with the manager
+				_fail = "the day gate (the viewing) didn't open"
 		"cu_code":
 			await _room(r, lvl, "COR")
 			await _use(r, lvl, "safe_book")
@@ -345,13 +348,14 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _wheel(r, lvl)
 			if not door.open:
 				_fail = "the vault door's wheel didn't swing it"
+			elif lvl.keyring.has_key("cage_key"):  # #827: the key came from the counting room on the way down
+				await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 			return how
 		"cu_cage":
-			if not o.vault_door.open:
-				_fail = "the vault door is shut: no way to the cage"
-				return ""
+			# #827: the counting room's key on the way to the viewing; the cage itself once the vault is open.
 			await _use(r, lvl, "cage_key_hook")
-			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
+			if o.vault_door.open:
+				await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		"ns_hatch":
 			# The freezer: every box off the hatch by hand (top one first), then heave it open and climb down.
 			var hatch: HSFreezerHatch = o[HSCafeBack.HATCH_ID]
@@ -417,7 +421,10 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 				var until: float = r._heist.heist_seconds + wait + 5.0
 				var t_wall := Time.get_ticks_msec()
 				while not gate.open and r._heist.heist_seconds < until and r._heist.is_active() 						and Time.get_ticks_msec() - t_wall < 600000:
-					await _frames(r, 1)
+					if lurker.is_valid():
+						await lurker.call()  # waiting about, carefully (the crew run's guards walk, #621)
+					else:
+						await _frames(r, 1)
 				await _through(r, lvl, "GTH", gate.open, "the time-lock gate in its window")
 				if _fail == "" and not gate.open:
 					_fail = "the time-lock gate shut before the crew was through"

@@ -131,17 +131,20 @@ const ROWS := {
 	"BOX": {"roles": [ROLE_VAULT], "layers": [], "gives": [], "choice": []},  # the deposit boxes
 	"SST2": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
 	# --- The roof (2) ---
-	"ROF": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the skylight over the records
+	"ROF": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the roof: up the fire escape, in by the stair bulkhead (no skylight)
 	"PLT": {"roles": [ROLE_POWER], "layers": [3], "gives": ["plt_breaker"], "choice": []},  # the breaker: the cameras dark a minute
 	"BLK": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the stair bulkhead
 }
 
 
 ## Tonight's choices for a layout seed: {digit_room: 0-2, cutters: 0-1}.
-## Deterministic, the same on every peer. Pure.
+## Deterministic, the same on every peer. An odd seed is its even twin
+## mirrored, so the twins make the same choices (#827), as their deposit boxes
+## do (HSLoot.rolls). Pure.
 static func choices_for_seed(layout_seed: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("high_street_roles:%d" % layout_seed)
+	@warning_ignore("integer_division")
+	rng.seed = hash("high_street_roles:%d" % (layout_seed / 2))
 	return {"digit_room": rng.randi_range(0, DIGIT_ROOMS.size() - 1), "cutters": rng.randi_range(0, CUTTER_ROOMS.size() - 1)}
 
 

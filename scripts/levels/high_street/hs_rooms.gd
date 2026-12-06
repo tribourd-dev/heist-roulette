@@ -68,8 +68,12 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "MEZ", "name": "Mezzanine", "k": 1, "rects": [Rect2(-22, -18, 34, 4), Rect2(-22, -4, 34, 4), Rect2(-22, -14, 6, 10),
 		Rect2(6, -14, 6, 10)], "kind": ROOM, "access": PUBLIC},
 	{"code": "ATR", "name": "Atrium", "k": 1, "rects": [Rect2(-16, -14, 22, 10)], "kind": VOID, "access": PUBLIC},
-	{"code": "COR1", "name": "Office corridor", "k": 1, "rects": [Rect2(-22, -22, 28, 4), Rect2(10, -22, 12, 4)], "kind": ROOM, "access": STAFF},
-	{"code": "LWL", "name": "Light-well", "k": 1, "rects": [Rect2(6, -22, 4, 4)], "kind": VOID, "access": STAFF},
+	# The corridor runs unbroken (#827): a railed gallery (x 6-10, z -20..-18) passes the light-well on its
+	# hall side; the well used to cut it in two (the manager's office to the security room was 57 m round,
+	# by the mezzanine and the lounge).
+	{"code": "COR1", "name": "Office corridor", "k": 1, "rects": [Rect2(-22, -22, 28, 4), Rect2(10, -22, 12, 4), Rect2(6, -20, 4, 2)],
+		"kind": ROOM, "access": STAFF},
+	{"code": "LWL", "name": "Light-well", "k": 1, "rects": [Rect2(6, -22, 4, 2)], "kind": VOID, "access": STAFF},
 	{"code": "REC", "name": "Records", "k": 1, "rects": [Rect2(-22, -34, 10, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "MGR", "name": "Manager's office", "k": 1, "rects": [Rect2(-12, -34, 10, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "MTG", "name": "Meeting room", "k": 1, "rects": [Rect2(-2, -34, 6, 12)], "kind": ROOM, "access": STAFF},
@@ -121,7 +125,10 @@ const DOORS: Array = [
 	[0, "CAF", "CAK", Vector2(-27, -14), 1.6],  # the kitchen's swing door
 	[0, "CAK", "FRZ", Vector2(-24, -22), 1.2],  # the freezer's heavy door (HSCafeBack)
 	[0, "CAK", "BIN", Vector2(-29, -26), 1.6],  # the café's back door, out to the bin yard and the lane
-	[0, "HAL", "TLR", Vector2(-4, -12), 1.2],  # the tellers' staff gate (layer 1)
+	# The tellers' staff gate (layer 1), x -4..-2: a metre east of where it was, clear of the grand stair's
+	# newel (x -4.9..-4.4), which left a guard's path from the gate into the hall 0.4 m wide (#827: on
+	# seed 1 it didn't join at all, and the gate to the stair foot was 42 m round by the staff side).
+	[0, "HAL", "TLR", Vector2(-3, -12), 1.2],
 	[0, "TLR", "COR", Vector2(-10, -18), 1.4],
 	[0, "COR", "LOK", Vector2(-18, -22), 1.2],
 	[0, "COR", "BRK", Vector2(-10, -22), 1.2],

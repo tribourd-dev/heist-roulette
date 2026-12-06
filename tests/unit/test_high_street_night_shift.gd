@@ -148,31 +148,39 @@ func test_the_night_shift_end_to_end() -> void:
 	assert_true(1 in t.done, "through the tunnel to the coal store")
 	assert_eq(Array(lvl.layer_watch.passed), [1, 2], "behind the staff side and the checkpoint")
 
+	# The walk's order (#827): up the staff stair for the archive, the first floor's digits and the
+	# roof's breaker, then all the way down for the time lock and the vault.
+	var at := func(id: String) -> int:
+		for i in n:
+			if t.route().steps[i].id == id:
+				return i
+		return -1
+	_use("timelock_schedule")
+	assert_true(at.call("ns_window") in t.done, "the time lock's window noted")
+	for note in ["digit_1", "digit_2", "digit_3"]:
+		_use(note + "_spot")
+		assert_true(lvl.keyring.has_note(note), "%s found" % note)
+	assert_true(at.call("ns_digit_desk") in t.done and 4 in t.done, "the desk's digit and tonight's second one")
 	var b := lvl.breaker
 	me.global_position = b.spot() + Vector3(0, -1.1, 0.8)
 	b.request_interact("plt_breaker")
 	_look()
-	assert_true(2 in t.done, "the breaker thrown")
-	_use("timelock_schedule")
-	assert_true(3 in t.done, "the time lock's window noted")
+	assert_true(at.call("ns_breaker") in t.done, "the breaker thrown")
+	assert_eq(Array(t.skipped), [], "nothing skipped upstairs")
 
 	var gate: TimeLockGate = _o("timelock_gate")
-	lvl.clock.elapsed = BankClock.next_window(lvl.clock.schedule, 0.0) + 1.0
+	lvl.clock.elapsed = BankClock.next_window(lvl.clock.schedule, 0.0, lvl.clock.schedules) + 1.0
 	gate._physics_process(0.016)
 	assert_true(gate.open, "the window: the time lock opens by itself")
 	_stand_in("GTH")
-	assert_true(4 in t.done, "slipped through in the window")
+	assert_true(at.call("ns_slip") in t.done, "slipped through in the window")
 
-	for note in ["digit_1", "digit_2", "digit_3"]:
-		_use(note + "_spot")
-		assert_true(lvl.keyring.has_note(note), "%s found" % note)
-	assert_true(5 in t.done and 6 in t.done, "the desk's digit and tonight's second one")
 	var dial: VaultDial = _o("vault_dial")
 	me.global_position = dial.global_position + Vector3(0.8, -1.2, 0)
 	dial.request_interact("vault_dial")
 	assert_true(_o("vault_door").unlocked, "all three: dialled straight in")
 	_stand_in("VLT")
-	assert_true(7 in t.done, "in the vault")
+	assert_true(at.call("ns_dial") in t.done, "in the vault")
 
 	var cutters := _site_cutters()
 	cutters.carried_by = _id()

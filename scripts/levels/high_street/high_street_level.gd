@@ -332,6 +332,14 @@ func role_spot(code: String) -> Vector3:
 	return c if c == Vector3.INF else _m(c)
 
 
+## Every peer (guard.can_spot): how far guards recognise `p`, as a factor of
+## their view. The timed crew run's bots (--dev-grand-run, "dev_unseen") keep
+## out of sight by their own rules and count their close calls (#621), as on
+## the Grand Bank (gb_set_pieces.gd).
+func spot_reach(p: Node3D) -> float:
+	return 0.0 if p.has_meta("dev_unseen") else 1.0
+
+
 ## Is anyone watching the cameras? (The operator in the security room: HSPopulation, #616.)
 func cameras_watched() -> bool:
 	return population == null or population.cameras_watched()

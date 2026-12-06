@@ -28,7 +28,7 @@ const OPEN_TEXT := "OPEN"
 
 ## The name board: on the hall's side of the tellers' wall (z -12), on the beam over the staff gate (HSWalls' head,
 ## 0.135 m proud of the wall), facing the front door across the hall.
-const NAME_AT := Vector3(-4.0, 3.0, -12.0 + Level.WALL_T / 2.0 + 0.14)
+const NAME_AT := Vector3(-3.0, 3.0, -12.0 + Level.WALL_T / 2.0 + 0.14)
 ## The blade sign: on the bank's front (z 0), east of the front door, its arm under the fascia.
 const BLADE_AT := Vector3(-2.4, 2.95, Level.WALL_T / 2.0 + 0.03)
 ## The Open signs: west of the bank's front door and east of the café's, at eye level.

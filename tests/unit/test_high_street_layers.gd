@@ -246,12 +246,23 @@ func test_time_lock_opens_in_its_window() -> void:
 	var clock: BankClock = lvl.clock
 	assert_eq(gate.clock, clock, "on the level's bank clock")
 	assert_eq(clock.faces.size(), HSLayers.CLOCK_FACES.size(), "every wall clock shows it")
-	var first := BankClock.next_window(clock.schedule, 0.0)
+	var first := BankClock.next_window(clock.schedule, 0.0, clock.schedules)
 	assert_lt(first, BankClock.NIGHT, "tonight has a window")
 	clock.elapsed = first + 1.0
 	gate._physics_process(0.016)
 	assert_true(gate.open, "the window: it opens by itself")
 	assert_eq(gate.how, "window")
+
+
+## #621: High Street's own schedules; the one-window night opens at minute 4
+## for 2 minutes, so a crew at the gate by minute 3 waits about a minute.
+func test_time_lock_schedules_are_high_streets() -> void:
+	assert_eq(lvl.clock.schedules, HSLayers.TIME_LOCKS, "the level's own table")
+	assert_eq(HSLayers.TIME_LOCKS.size(), BankClock.SCHEDULES.size(), "a layout's choice means the same")
+	assert_eq(BankClock.next_window(2, 216.0, HSLayers.TIME_LOCKS), 24.0, "seed 7's crew: 24 s, not 144")
+	assert_true(BankClock.scheduled_open(2, 359.0, HSLayers.TIME_LOCKS), "open for 2 minutes")
+	assert_false(BankClock.scheduled_open(2, 361.0, HSLayers.TIME_LOCKS), "then shut for the night")
+	assert_eq(BankClock.next_window(2, 216.0), 144.0, "the Grand Bank's table is unchanged")
 
 
 func test_time_lock_override_code_at_the_console() -> void:

@@ -16,8 +16,9 @@ extends RefCounted
 ## The staff rota, left on a café table by the bank's staff on their break (CAF,
 ## the east wall, clear of the walk to the kitchen): who's new this week.
 const STAFF_ROTA := Vector3(-23, 0.4, -2.5)
-## What a customer may do unmasked on the way (Obstacle.casual).
-const CASUAL: Array[String] = ["staff_rota", "badge_hook", "safe_book", "security_console"]
+## What a customer may do unmasked on the way (Obstacle.casual). The counting room's cage key too
+## (#827): The Customer pockets it on the way to the viewing, not on a trip back up from the vault.
+const CASUAL: Array[String] = ["staff_rota", "badge_hook", "safe_book", "security_console", "cage_key_hook"]
 ## The keyholders who trust a customer, and what they trust (Teller.trusts).
 const TRUSTING := {
 	"HeadTeller": {"trusts": "staff_rota", "prompt": "Tell the head teller you're the new starter on the rota"},

@@ -154,11 +154,20 @@ func test_a_window_doesnt_key_in_the_override() -> void:
 	heist.get_node("RouteBoard").lock(0)
 	heist.start_heist()
 	var gate: TimeLockGate = _o("timelock_gate")
-	lvl.clock.elapsed = BankClock.next_window(lvl.clock.schedule, 0.0) + 1.0
+	lvl.clock.elapsed = BankClock.next_window(lvl.clock.schedule, 0.0, lvl.clock.schedules) + 1.0
 	gate._physics_process(0.016)
 	assert_true(gate.open, "the window: the time lock opens by itself")
 	_look()
-	assert_false(6 in lvl.route_tracker.done, "but nobody keyed the override in")
+	assert_false(_step("cu_console") in lvl.route_tracker.done, "but nobody keyed the override in")
+
+
+## Where step `id` is in the chosen route (the order is the walk's, #827).
+func _step(id: String) -> int:
+	var steps: Array = lvl.route_tracker.route().steps
+	for i in steps.size():
+		if steps[i].id == id:
+			return i
+	return -1
 
 
 func test_the_customer_end_to_end() -> void:
@@ -170,14 +179,15 @@ func test_the_customer_end_to_end() -> void:
 	assert_eq(t.route_id, "customer")
 	assert_eq(t.route().steps.size(), 10, "the Customer's ten steps")
 
-	_stand_in("HAL")
-	assert_true(0 in t.done, "in by the front door")
+	# The walk's order (#827): the café, the hall, the staff side; B1 for the cage key and the
+	# viewing; the first floor for the console and the manager; down to the vault with him.
 	_stand_in("CAF")
 	_use("staff_rota", Vector3(0, -0.4, 1.0))
-	assert_true(1 in t.done, "the rota read in the café")
+	assert_true(_step("cu_rota") in t.done, "the rota read in the café")
+	_stand_in("HAL")
+	assert_true(_step("cu_front") in t.done, "in by the front door")
 	_no_skips("the rota")
 
-	_stand_in("HAL")
 	var teller := _teller("HeadTeller")
 	me.global_position = teller.global_position + Vector3(0, 0, 1.2)
 	teller.request_interact("head_teller")
@@ -185,34 +195,36 @@ func test_the_customer_end_to_end() -> void:
 	_keyholder_opens(teller, _o("teller_gate"))
 	assert_true(_o("teller_gate").open, "she opens her gate")
 	assert_false(heist.is_alarm(), "no panic button: she trusts you")
-	assert_true(2 in t.done, "the head teller let you through")
+	assert_true(_step("cu_teller") in t.done, "the head teller let you through")
 	teller.request_action_end()
 	_stand_in("TLR")
 	_stand_in("COR")
 	_stand_in("LOK")
 	_use("badge_hook", Vector3(1.0, -1.2, 0))
-	assert_true(3 in t.done, "the spare badge taken")
+	assert_true(_step("cu_badge") in t.done, "the spare badge taken")
 	_no_skips("the staff side")
+	for room in ["COR", "CSH"]:
+		_stand_in(room)
+	_use("safe_book")
+	assert_true(_step("cu_code") in t.done, "the override code read, like you belong")
 
-	for room in ["COR", "TLR", "HAL", "DEP"]:
+	for room in ["COR", "ANT", "STE", "SST", "SVC", "CNT"]:
+		_stand_in(room)
+	_use("cage_key_hook")
+	assert_true(_step("cu_cage") in t.done, "the cage key pocketed on the way")
+	for room in ["SVC", "DEP"]:
 		_stand_in(room)
 	_use("deposit_desk", Vector3(0, -0.5, 1.2))
 	assert_true(_o("day_gate").open, "booked: the clerk opens the day gate")
-	_stand_in("CHK")
-	_stand_in("VLB")
-	assert_true(4 in t.done, "past the checkpoint")
+	assert_true(_step("cu_viewing") in t.done, "the viewing: the checkpoint's gate open for later")
 	_no_skips("the viewing")
 
-	for room in ["CHK", "DEP", "HAL", "TLR", "COR", "CSH"]:
-		_stand_in(room)
-	_use("safe_book")
-	assert_true(5 in t.done, "the override code read, like you belong")
-	for room in ["COR", "TLR", "HAL", "MEZ", "COR1", "SEC"]:
+	for room in ["SVC", "SST", "SS1", "COR1", "SEC"]:
 		_stand_in(room)
 	_use("security_console", Vector3(0, -0.6, 1.2))
 	assert_true(_o("security_console").open, "keyed in")
 	assert_true(_o("timelock_gate").open, "the time lock opens")
-	assert_true(6 in t.done, "the console step: the override keyed in")
+	assert_true(_step("cu_console") in t.done, "the console step: the override keyed in")
 	_no_skips("the console")
 
 	_stand_in("COR1")
@@ -221,19 +233,17 @@ func test_the_customer_end_to_end() -> void:
 	me.global_position = manager.global_position + Vector3(0, 0, 1.2)
 	manager.request_interact("branch_manager")
 	assert_eq(manager.escorted_by, _id(), "head office's badge: he comes along")
-	for room in ["COR1", "MEZ", "HAL", "DEP", "CHK", "VLB", "GTH"]:
+	for room in ["COR1", "SS1", "STE", "ANT", "CHK", "VLB", "GTH"]:
 		_stand_in(room)
 	_keyholder_opens(manager, _o("vault_door"))
 	assert_true(_o("vault_door").unlocked, "he unlocks the vault door")
 	assert_false(heist.is_alarm(), "no panic button under his desk either")
-	assert_true(7 in t.done, "the manager's step")
+	assert_true(_step("cu_manager") in t.done, "the manager's step")
 	manager.request_action_end()
 	heist.unmasked_ids = PackedInt32Array()  # in the vault: masks on, for good
 	_stand_in("VLT")
 	_no_skips("the vault door")
 
-	_use("cage_key_hook")
-	assert_true(8 in t.done, "the cage key taken")
 	var cage: BullionCage = _o("bullion_cage")
 	me.global_position = cage.global_position + Vector3(1.0, -1.2, 0)
 	cage.request_interact("bullion_cage")
@@ -243,7 +253,7 @@ func test_the_customer_end_to_end() -> void:
 	me.global_position = heist.to_global(Vector3(0, 0, 5.8))
 	heist._escape()
 	_look()
-	assert_true(9 in t.done, "the van left")
+	assert_true(_step("cu_out") in t.done, "the van left")
 	assert_eq(t.done.size(), 10, "all ten steps done")
 	assert_eq(t.skipped.size(), 0, "none skipped")
 	assert_true(t.followed_all(), "stuck to the plan")
