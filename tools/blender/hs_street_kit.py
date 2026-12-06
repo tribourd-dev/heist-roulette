@@ -426,7 +426,7 @@ def export(scene, name, obj, tris, palette=None):
 	print("SAVED", out_blend)
 
 
-def render_previews(scene, prefix, views, size=(720, 960), wall_z=-0.25, wall="#B9CDB4", sun_energy=2.6, world_energy=0.55, half=6.0, height=6.0, floor_y=0.0):
+def render_previews(scene, prefix, views, size=(720, 960), wall_z=-0.25, wall="#B9CDB4", sun_energy=2.6, world_energy=0.55, half=6.0, height=6.0, floor_y=0.0, wall_x=None):
 	"""EEVEE stills after the export and the save (the camera, sun and backdrop never reach the GLB):
 	a pavement and the frontage's wall behind, the street's dusk for a sky. views: (camera, target, lens)
 	in game space."""
@@ -446,11 +446,15 @@ def render_previews(scene, prefix, views, size=(720, 960), wall_z=-0.25, wall="#
 	sun_data.energy = sun_energy
 	sun_data.color = srgb("#FFE6C2")[:3]
 	sun = bpy.data.objects.new("PreviewSun", sun_data)
-	sun.rotation_euler = (math.radians(52.0), 0.0, math.radians(35.0))
+	sun.rotation_euler = (math.radians(52.0), 0.0, math.radians(35.0 if wall_x is None else 125.0))
 	scene.collection.objects.link(sun)
 	back = bmesh.new()
 	for quad in ([(-half, floor_y, wall_z), (half, floor_y, wall_z), (half, floor_y, 8), (-half, floor_y, 8)], [(-half, floor_y, wall_z), (half, floor_y, wall_z), (half, floor_y + height, wall_z), (-half, floor_y + height, wall_z)]):
 		back.faces.new([back.verts.new(g2b(p)) for p in quad])
+	if wall_x is not None:  # a wall across x instead (the yard's: the piece stands out along +x)
+		back.clear()
+		for quad in ([(wall_x, floor_y, -half), (wall_x, floor_y, half), (12, floor_y, half), (12, floor_y, -half)], [(wall_x, floor_y, -half), (wall_x, floor_y, half), (wall_x, floor_y + height, half), (wall_x, floor_y + height, -half)]):
+			back.faces.new([back.verts.new(g2b(p)) for p in quad])
 	bmesh.ops.recalc_face_normals(back, faces=back.faces[:])
 	mesh = bpy.data.meshes.new("PreviewBackdrop")
 	back.to_mesh(mesh)
