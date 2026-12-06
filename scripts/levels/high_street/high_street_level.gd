@@ -124,6 +124,7 @@ func build_target() -> void:
 		nights.build_into(self)
 	HSRouteProps.build(self)  # 3.4-3.6 (#611-#613): the routes' own things (the staff rota, ...)
 	cafe_back = HSCafeBack.build(self)  # #823: the kitchen, the freezer's hatch under its boxes, the wine cellar's boards
+	HSCafeBackArt.build(self, cafe_back)  # the kitchen, the freezer and the bin yard in their art (hs_cafe_back.glb)
 	HSMine.build(self)  # #823: the forgotten coal workings and the old tunnel, dressed
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
 	dressing = HSDressing.build(self)  # 5.3 (#619): the rooms' furniture to the Grand Bank's counts, a sign on every stair

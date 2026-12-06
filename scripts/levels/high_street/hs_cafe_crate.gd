@@ -56,6 +56,11 @@ func _build_visual() -> void:
 	mat.albedo_color = d.color
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
+	var art := HSCafeBackArt.crate_mesh(furniture, size)  # the art pass: a kit kind named as the furniture
+	if art != null:
+		mi.mesh = art
+		add_child(mi)
+		return
 	match furniture:
 		"barrel":
 			var c := CylinderMesh.new()
