@@ -31,6 +31,10 @@ const HEIGHT := 2.0
 ## into the doorway.)
 const BESIDE := 0.3
 ## How much further from its door a board may hang to clear the wall kit's lamps and pilasters (m, in turn).
+## Boards that hang at a height of their own (m, their middle): the deposit hall's staff door has 1.2 m of
+## wall to its west (the strongroom's) and the hall's own sconce over the bust to its east (HSDepositHall,
+## 2.04 m up), so its board hangs under that lamp.
+const HEIGHTS := {"deposit_staff": 1.6}
 const FURTHER: Array[float] = [0.0, 0.3, 0.6, 0.9, 1.2, 1.5]
 const FONT := 34
 ## The board's size per font pixel (m): 12 cm letters. At WorldSign's 0.005 the two-line boards were 2.5 m
@@ -83,7 +87,7 @@ static func spot(row: Array) -> Array:
 			if is_nan(face):
 				continue
 			var at := [mid + normal * (face + HSWallHang.SKIN), normal]
-			if not HSWallHang.trim_at(mid, Storey.y(k), half + 0.15):
+			if not HSWallHang.trim_at(mid, Storey.y(k), half + 0.15) and not HSWallHang.hung_at(mid, Storey.y(k), half + 0.1):
 				return at
 			if lit.is_empty():
 				lit = at
@@ -110,7 +114,7 @@ static func build(lvl: Level) -> int:
 		var d: Vector2 = at[1]
 		var yaw := atan2(d.x, d.y)
 		var staff: bool = row[5]
-		WorldSign.flat(lvl, "Wayfind_%s" % row[0], text_of(row[0]), lvl._m(Vector3(p.x, Storey.y(int(row[1])) + HEIGHT, p.y)),
+		WorldSign.flat(lvl, "Wayfind_%s" % row[0], text_of(row[0]), lvl._m(Vector3(p.x, Storey.y(int(row[1])) + float(HEIGHTS.get(row[0], HEIGHT)), p.y)),
 			-yaw if lvl.mirrored else yaw, FONT, C_STAFF_INK if staff else C_INK, C_STAFF_PAINT if staff else C_PAINT, PIXEL)
 		n += 1
 	return n

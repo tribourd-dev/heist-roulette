@@ -91,22 +91,25 @@ const CELLAR_EXTRAS := [
 	["dim_bulb", Vector3(-27.45, CEIL, -22.5), 0.0, Vector3.ONE],
 	["hatch_collar", Vector3(-23.5, CEIL, -25.2), 0.0, Vector3(1, 2.2, 1)],  # its linings up through the ground's thickness
 	["cellar_arch", Vector3(-28.0, B1, -26.0), 0.0, Vector3.ONE],
-	["bottle_cluster", Vector3(-24.9, B1, -19.45), 0.0, Vector3.ONE],
-	["bottle_cluster", Vector3(-22.55, B1, -19.6), 140.0, Vector3.ONE],
+	["bottle_cluster", Vector3(-24.9, B1, -19.53), 0.0, Vector3.ONE],
+	["bottle_cluster", Vector3(-22.72, B1, -19.6), 140.0, Vector3.ONE],
 	["damp_patch", Vector3(-24.6, B1, -22.6), 0.0, Vector3.ONE],
 	["damp_patch", Vector3(-28.9, B1, -22.1), 70.0, Vector3.ONE],
 	# so the room doesn't read empty (the middle stays clear: the rack needs room to be dragged)
-	["wine_crate", Vector3(-24.03, B1 + 0.6, -19.52), -17.0, Vector3(0.9, 0.9, 0.9)],  # a second crate on CellarCrate
-	["bottle_cluster", Vector3(-29.55, B1, -22.1), 60.0, Vector3.ONE],  # between the west racks
-	["bottle_cluster", Vector3(-24.75, B1, -25.6), 250.0, Vector3.ONE],  # by the ladder's foot
+	["wine_crate", Vector3(-24.03, B1 + 0.69, -19.52), -17.0, Vector3(0.9, 0.9, 0.9)],  # a second crate on CellarCrate
+	["bottle_cluster", Vector3(-29.3, B1, -22.3), 60.0, Vector3.ONE],  # between the west racks
+	["bottle_cluster", Vector3(-24.75, B1, -25.3), 250.0, Vector3.ONE],  # by the ladder's foot
 	["broken_bottles", Vector3(-22.75, B1, -23.4), 80.0, Vector3.ONE],  # fallen from the east rack
 	["cobweb_sheet", Vector3(-27.45, CEIL - 0.22, -20.4), 0.0, Vector3(1.6, 1.2, 1)],  # slung between two joists
 	["cobweb_sheet", Vector3(-24.9, CEIL - 0.22, -23.4), 0.0, Vector3(1.5, 1.0, 1)],
 ]
 ## The cellar's corners that wear a cobweb: [corner (plan x, z), yaw]. The kit's walls run out along +x and +z.
-const WEB_CORNERS := [[Vector2(-30, -19), 90.0], [Vector2(-22, -19), 180.0], [Vector2(-30, -26), 0.0], [Vector2(-22, -26), -90.0]]
+## (Not the south-east one: the hatch's collar fills it.)
+const WEB_CORNERS := [[Vector2(-30, -19), 90.0], [Vector2(-22, -19), 180.0], [Vector2(-30, -26), 0.0]]
 ## HSLinks' freezer hatch ladder: the foot of its line under the hatch.
 const LADDER_AT := Vector3(-23.5, B1, -25.79)
+## The ladder's height against its model's: its top under the shut hatch's leaf (0.12 m thick), not in it.
+const LADDER_FIT := 0.965
 
 ## HSMine.PIECES' one-off boxes in their art: node name -> [kind, yaw, fit the box's size].
 const MINE_SWAPS := {
@@ -131,14 +134,16 @@ const MINE_COVERED := [["CoalCartLoad", "coal_cart"], ["GalleryRubble2", "galler
 ## the caved-in gallery's far end, over the fall.
 const MINE_EXTRAS := [
 	["bank_footing", Vector3(-31.82, B1, -30.0), 90.0],
-	["timber_stack", Vector3(-22.55, B1, -33.0), 0.0],
-	["mine_bucket", Vector3(-23.5, B1, -27.7), 200.0],
+	["timber_stack", Vector3(-22.82, B1, -33.0), 0.0],
+	["mine_bucket", Vector3(-23.5, B1, -28.1), 200.0],
 	["coal_spill", Vector3(-26.4, B1, -31.9), 65.0],  # shaken off the tub, either side of the rail
 	["coal_spill", Vector3(-23.5, B1, -29.1), 20.0],
 ]
 ## A chamber cap's foot over the floor, and the height its props are modelled to: the sets stand under CEIL.
 const MINE_CAP_Y := 2.88
 const MINE_POST_H := 3.13
+## The length a chamber cap is modelled to (m): it is fitted between the chamber's walls.
+const MINE_CAP_LEN := 6.8
 ## The rail's modelled run (m) and a crawl cap's depth under its box's middle.
 const TRACK_RUN := 6.6
 ## Dim fills (no shadow) so the way through never crushes to black: the workings' energy, range, colour;
@@ -280,7 +285,7 @@ static func _cellar(lvl: Level, cafe_back: Dictionary, counts: Dictionary) -> vo
 			_put(CELLAR, lvl, "cobweb_corner", at, w[1], Vector3.ONE, counts)
 	if has("hatch_ladder"):
 		_strip_ladder(lvl)
-		_put(CELLAR, lvl, "hatch_ladder", LADDER_AT, 0.0, Vector3.ONE, counts)
+		_put(CELLAR, lvl, "hatch_ladder", LADDER_AT, 0.0, Vector3(1, LADDER_FIT, 1), counts)
 	var boards := cafe_back.get("boards") as Node3D
 	if boards != null:
 		_boards(lvl, boards, counts)
@@ -334,8 +339,9 @@ static func _mine(lvl: Level, counts: Dictionary) -> void:
 		for beam in _named(lvl, "MineCapBeam"):
 			var at := _plan(lvl, beam)
 			var along_x := _box_of(beam).x >= _box_of(beam).z
+			var length := maxf(_box_of(beam).x, _box_of(beam).z)
 			_free(beam)
-			_put(MINE, lvl, "mine_cap", Vector3(at.x, B1 + MINE_CAP_Y, at.z), 0.0 if along_x else 90.0, Vector3.ONE, counts)
+			_put(MINE, lvl, "mine_cap", Vector3(at.x, B1 + MINE_CAP_Y, at.z), 0.0 if along_x else 90.0, Vector3(length / MINE_CAP_LEN, 1, 1), counts)
 	if has("tunnel_post") and has("tunnel_cap"):
 		for body in _named(lvl._nav, "TunnelPost"):
 			var at := _plan(lvl, body)

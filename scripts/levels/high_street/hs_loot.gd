@@ -34,6 +34,8 @@ const GOLD_VALUE := 6000
 const BOX_ROWS: Array[float] = [0.95, 1.45]
 const BOX_COLS: Array[float] = [-20.0, -19.5, -19.0, -18.5, -18.0, -17.5]
 const BOX_FACE_Z := -10.3
+## A deposit box's cash bag against the usual light bag (so it and its tag fit inside the box).
+const BOX_BAG_SCALE := 0.72
 ## The counting room's cage key, on its hook.
 const CAGE_KEY := Vector3(-5.7, B1 + 1.4, -28)
 ## The dumbwaiter: its shaft (HSLinks.SHAFTS), where bags come out and its panels.
@@ -98,7 +100,10 @@ static func _boxes(lvl: HighStreetLevel) -> void:
 			var face := Vector3(x, B2 + row, BOX_FACE_Z)
 			box.drop_at = lvl.to_global(lvl._m(Vector3(x, B2 + 0.25, BOX_FACE_Z - 0.7)))
 			if roll.what == "cash":
-				box.bag = lvl._add_loot("DepositCash%d" % n, face + Vector3(0, 0.11, 0.0), int(roll.value), "petty", true, true)
+				# Inside its box, behind the door: the light bag and its "$" tag are 0.63 m tall together and a box is
+				# 0.5, so a box's bag is a small one (it stays that size once out).
+				box.bag = lvl._add_loot("DepositCash%d" % n, face + Vector3(0, -0.06, 0.03), int(roll.value), "petty", true, true)
+				box.bag.scale = Vector3.ONE * BOX_BAG_SCALE
 			lvl._add_scripted_obstacle(box, "hs_box_%d" % n, "DepositBox", face, Vector3(0.44, 0.44, 0.25), Color(0.55, 0.5, 0.35))
 
 

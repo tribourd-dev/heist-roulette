@@ -54,7 +54,7 @@ const HOIST_ID := "coal_hoist"
 ## Each stop's panel (plan x/z off the shaft's centre): on the bank's wall in the workings, a metre north;
 ## on a post in the bin yard. Both clear of the name plates on the other side of that wall (the archive's,
 ## the lockers': HSDressing keeps a reach round every interactable).
-const PANEL_AT: Array[Vector2] = [Vector2(0.75, -1.0), Vector2(-1.3, 0.0)]
+const PANEL_AT: Array[Vector2] = [Vector2(0.8, -1.0), Vector2(-1.3, 0.0)]
 
 const C_CONCRETE := Color(0.5, 0.5, 0.48)
 const C_VAULT_FLOOR := Color(0.48, 0.40, 0.33)

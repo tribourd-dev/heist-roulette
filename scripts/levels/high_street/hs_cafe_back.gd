@@ -50,7 +50,7 @@ const HATCH_BOXES := [
 ## The cellar's movables: the wine rack in front of the boards (its face out),
 ## and two loose barrels beside it.
 const CELLAR_MOVABLES := [
-	["wine_rack", Vector3(-28.0, B1 + 0.8, -25.55), 0.0],
+	["wine_rack", Vector3(-28.0, B1 + 0.8, -25.5), 0.0],
 	["barrel", Vector3(-29.45, B1 + 0.45, -25.4), 0.0],
 	["barrel", Vector3(-26.5, B1 + 0.45, -25.35), 0.0],
 ]
@@ -94,12 +94,12 @@ const FREEZER := [
 	["FreezerLamp", Vector3(-23.5, 3.42, -23.2), Vector3(0.4, 0.06, 0.4), C_FROST, false],
 ]
 const CELLAR := [
-	["WineRackWest1", Vector3(-29.75, B1 + 1.0, -23.4), Vector3(0.4, 2.0, 2.0), C_OLD_WOOD, true],
-	["WineRackWest2", Vector3(-29.75, B1 + 1.0, -20.8), Vector3(0.4, 2.0, 2.0), C_OLD_WOOD, true],
-	["WineRackEast", Vector3(-22.25, B1 + 1.0, -21.5), Vector3(0.4, 2.0, 2.6), C_OLD_WOOD, true],
-	["CellarBarrel1", Vector3(-28.6, B1 + 0.45, -19.45), Vector3(0.7, 0.9, 0.7), C_WOOD, true],
-	["CellarBarrel2", Vector3(-27.8, B1 + 0.45, -19.45), Vector3(0.7, 0.9, 0.7), C_WOOD, true],
-	["CellarBarrel3", Vector3(-28.2, B1 + 1.25, -19.45), Vector3(0.7, 0.7, 0.7), C_WOOD, true],
+	["WineRackWest1", Vector3(-29.65, B1 + 1.0, -23.4), Vector3(0.4, 2.0, 2.0), C_OLD_WOOD, true],
+	["WineRackWest2", Vector3(-29.65, B1 + 1.0, -20.8), Vector3(0.4, 2.0, 2.0), C_OLD_WOOD, true],
+	["WineRackEast", Vector3(-22.35, B1 + 1.0, -21.5), Vector3(0.4, 2.0, 2.6), C_OLD_WOOD, true],
+	["CellarBarrel1", Vector3(-28.6, B1 + 0.45, -19.52), Vector3(0.7, 0.9, 0.7), C_WOOD, true],
+	["CellarBarrel2", Vector3(-27.8, B1 + 0.45, -19.52), Vector3(0.7, 0.9, 0.7), C_WOOD, true],
+	["CellarBarrel3", Vector3(-28.2, B1 + 1.25, -19.52), Vector3(0.7, 0.7, 0.7), C_WOOD, true],
 	["CellarBarrelToppled", Vector3(-25.6, B1 + 0.3, -20.4), Vector3(0.9, 0.6, 0.6), C_WOOD, true],
 	["CellarCrate", Vector3(-24.0, B1 + 0.3, -19.5), Vector3(0.6, 0.6, 0.6), C_OLD_WOOD, true],
 	["BrokenBottles", Vector3(-26.6, B1 + 0.02, -21.6), Vector3(0.6, 0.04, 0.4), Color(0.12, 0.22, 0.12), false],

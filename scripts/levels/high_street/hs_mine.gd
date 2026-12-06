@@ -36,7 +36,7 @@ const LAMP_ENERGY := 0.55
 ## Timber sets in the chamber (x 7 m across, posts on its west and east walls,
 ## a cap beam across): their z lines.
 const CHAMBER_SETS: Array[float] = [-27.5, -32.5]
-const CHAMBER_X := Vector2(-28.75, -22.25)
+const CHAMBER_X := Vector2(-28.7, -22.3)  # each post stands with its side on its wall face
 ## Timber sets along the tunnel: their x lines (posts on the north and south walls, a cap beam over).
 const TUNNEL_SETS: Array[float] = [-26.0, -22.5, -19.0]
 const TUNNEL_Z := Vector2(-37.75, -34.25)
@@ -57,15 +57,15 @@ const PIECES := [
 	["GalleryPostRight", Vector3(-29.1, B1 + 1.6, -29.15), Vector3(0.2, 3.2, 0.2), C_TIMBER, true],
 	["GalleryLintel", Vector3(-29.1, B1 + 3.25, -30.0), Vector3(0.24, 0.2, 2.0), C_TIMBER, false],
 	# Coal heaps in the chamber's corners, the pick and the helmet left by the cart.
-	["CoalHeapNE", Vector3(-22.9, B1 + 0.25, -26.9), Vector3(1.2, 0.5, 1.2), C_COAL, true],
-	["CoalHeapSW", Vector3(-28.3, B1 + 0.2, -33.3), Vector3(1.2, 0.4, 1.2), C_COAL, true],
+	["CoalHeapNE", Vector3(-23.25, B1 + 0.25, -26.95), Vector3(1.2, 0.5, 1.2), C_COAL, true],
+	["CoalHeapSW", Vector3(-27.55, B1 + 0.2, -32.85), Vector3(1.2, 0.4, 1.2), C_COAL, true],
 	["Pickaxe", Vector3(-23.9, B1 + 0.5, -30.5), Vector3(0.06, 1.0, 0.4), C_TIMBER, false],  # i18n-ignore (node name)
 	["MinerHelmet", Vector3(-23.6, B1 + 0.08, -31.4), Vector3(0.3, 0.16, 0.34), Color(0.5, 0.44, 0.2), false],
 	# The tunnel's uneven sides: rock lumps against its walls (solid, never past 0.7 m in).
 	# (#830: the tunnel stops at the incline's head, x -18; its lumps past there went with it.)
 	["TunnelLumpN1", Vector3(-21.3, B1 + 0.6, -37.5), Vector3(2.0, 1.2, 0.7), C_ROCK, true],
 	["TunnelLumpS1", Vector3(-19.9, B1 + 0.6, -34.45), Vector3(1.2, 1.2, 0.6), C_ROCK, true],
-	["TunnelLumpN3", Vector3(-26.45, B1 + 0.6, -37.55), Vector3(0.7, 1.2, 0.6), C_ROCK, true],
+	["TunnelLumpN3", Vector3(-26.5, B1 + 0.6, -37.55), Vector3(0.62, 1.2, 0.6), C_ROCK, true],
 	["TunnelCoalSpill", Vector3(-21.0, B1 + 0.01, -35.2), Vector3(2.0, 0.02, 0.9), C_COAL, false],
 ]
 ## The lamps: [name, centre (plan), flickers].
