@@ -54,14 +54,14 @@ const DOOR_JAMB := 0.12
 const STAIR_FOOT := 0.12
 const STAIR_HEAD := 1.9
 const STAIR_SIDE := 0.08
-## Rooms other work is rebuilding (2026-12-06: the deposit hall, the coal workings and tunnel, the cellar):
-## their findings are listed apart and the test does not fail on them.
-const IN_FLUX: Array[String] = ["DEP", "MIN", "TUN", "CEL"]
+## Rooms other work is rebuilding: their findings are listed apart and the test does not fail on them.
+## (None now: the deposit hall, the coal workings, the tunnel and the cellar came out on 2026-12-06.)
+const IN_FLUX: Array[String] = []
 
 ## The shell's bodies by node name (digits dropped): walls, slabs, railings, stairs. Not props.
 const STRUCTURE: Array[String] = ["Wall", "Railing", "Ground", "Parapet", "Fence", "Neighbour", "CafeRoof", "BinYardFence",
 	"FireEscapeLanding", "AtriumLanternSolid", "GrandStair*", "StaffStair*", "VaultStair*", "DepositStair*", "FireEscape*",
-	"*Floor", "*Ceiling", "Dressing*", "TellersCounterSolid", "TellersScreenSolid", "CanopyPosts", "@*"]
+	"*Floor", "*Ceiling", "VaultUnderside", "MineIncline*", "Dressing*", "TellersCounterSolid", "TellersScreenSolid", "CanopyPosts", "@*"]
 ## Shell bodies that are only the collider of something drawn as a prop or as TRIM (the tellers' counter, the
 ## canopy's posts, the lantern, the fences' art): that is what is tested, not its box.
 const COLLIDER_ONLY: Array[String] = ["TellersCounterSolid", "TellersScreenSolid", "CanopyPosts", "AtriumLanternSolid", "Fence",
@@ -115,6 +115,47 @@ const ALLOWED: Array = [
 	["lobby_door", "door", "a door stands in its doorway (its painted grille, HSVaultArt)"],
 	["timelock_gate", "door", "a gate stands in its doorway (its painted bars, HSVaultArt)"],
 	["VaultDoor", "door", "the vault door stands in its doorway"],
+	# The cellar's boarded doorway and the workings' portals: masonry and timber built into their wall's
+	# opening, up to the slab; the boards are nailed across the arch, under the joist over it.
+	["cellar_arch", "door", "the arch is the doorway's own surround"],
+	["cellar_arch", "wall", "the arch is built into its wall's opening"],
+	["cellar_arch", "ceiling", "the arch's masonry runs up into the slab"],
+	["cellar_arch", "cellar_boards", "the boards are nailed across the arch"],
+	["cellar_arch", "cellar_joist", "the joist bears on the arch's head"],
+	["cellar_boards", "door", "the boards shut the cellar's doorway"],
+	["cellar_boards", "ceiling", "the boards reach the doorway's head"],
+	["cellar_boards", "cellar_joist", "the top board is nailed to the joist over the doorway"],
+	["tunnel_mouth", "door", "the mouth's packing frames its doorway"],
+	["tunnel_mouth", "wall", "the mouth's packing is built into its wall's opening"],
+	["tunnel_mouth", "ceiling", "the mouth's packing runs up into the slab"],
+	["tunnel_mouth", "floor", "the mouth's packing meets the tunnel's low roof"],
+	["gallery_set", "wall", "the gallery's timber set frames its mouth, in the wall's opening"],
+	["mine_track", "door", "the rail runs on through the doorway into the tunnel"],
+	["mine_track", "coal_cart", "the cart stands on its rails"],
+	# The hatch's collar lines the hole through the ground's thickness, between the two trimmer joists, in the
+	# corner against the freezer's wall; the ladder hooks over its rim, under the leaf.
+	["hatch_collar", "ceiling", "the collar lines the hatch's hole through the slab"],
+	["hatch_collar", "wall", "the hatch is cut against the cellar's wall"],
+	["hatch_collar", "cellar_joist", "the collar is framed by its two trimmer joists"],
+	["cobweb_corner", "cellar_joist", "a cobweb clings to the joist it hangs from"],
+	["*_bulb", "float", "the bulbs hang from the cellar's ceiling panel (HSCellarArt.CEIL, 5 cm under the slab)"],
+	# Loose fill and rough rock: heaps, spills and rubble are modelled 2-4 cm into the floor so no edge
+	# floats, the cave-in chokes the gallery wall to wall and the bank's footing is poured across it.
+	["coal_spill", "floor", "loose coal is bedded in the floor"],
+	["coal_spill", "mine_track", "loose coal lies over the rail"],
+	["coal_spill", "tunnel_lump", "loose coal lies against the rock"],
+	["tunnel_lump", "floor", "a rock bulge is bedded in the floor"],
+	["mine_bucket", "floor", "bedded in the coal floor (3 cm)"],
+	["miner_helmet", "floor", "bedded in the coal floor (3 cm)"],
+	["gallery_rubble", "floor", "the fall is bedded in the floor"],
+	["gallery_rubble", "wall", "the fall chokes the gallery wall to wall"],
+	["gallery_rubble", "bank_footing", "the footing is poured over the fall"],
+	["bank_footing", "wall", "the bank's foundation wall runs across the gallery, into its sides"],
+	["bank_footing", "floor", "the footing goes down into the floor"],
+	["mine_cap", "mine_notice", "the notice is nailed to the cap"],
+	["tunnel_post", "tunnel_cap", "a cap is notched onto its posts"],
+	["DepositCash", "deposit_box", "a cash bag waits inside its box, behind the door, until the box opens (HSDepositBox)"],
+	["DepositCash", "DepositBox", "a cash bag waits inside its box, behind the door, until the box opens (HSDepositBox)"],
 	["CellarBoards", "door", "the boards shut the cellar's doorway"],
 	["CellarBoards", "ceiling", "the boards reach the doorway's head"],
 	["CellarWineRack", "door", "the wine rack hides the boarded doorway (HSCafeBack)"],
@@ -127,8 +168,6 @@ const ALLOWED: Array = [
 	["freezer_door", "wall", "a door swung open: its hinge edge is in the doorway's reveal"],
 	["*door", "float", "a door's leaf clears its floor"],
 	["freezer_hatch", "floor", "the hatch's leaf and rim sit in its floor opening"],
-	# Left to the cellar's owner (CEL is in flux): the ladder's top stands 0.1 m into the shut hatch's leaf, from below.
-	["freezer_hatch", "hatch_ladder", "the cellar ladder's top is under the hatch's leaf (HSCellarArt, in flux)"],
 	["stair_sign", "stair_sign", "a landing's two boards share one post (HSDressing._sign_spot)"],
 	# The freezer's frost lies on its lining; the vault cage's bars run into its walls and each other.
 	["freezer_frost_*", "freezer_panel", "the frost lies on the freezer's lining"],
@@ -148,6 +187,10 @@ const FLOAT := "float"
 
 
 ## Start noting pieces: call before the level is built.
+## Whether the level being read is mirrored (run()).
+static var _flip := false
+
+
 static func begin() -> void:
 	HSArtProps.audit = []
 
@@ -157,9 +200,11 @@ static func end() -> void:
 	HSArtProps.audit = null
 
 
-## The audit of built level `lvl` (layout 0: unmirrored). Returns {props, trim, solids, findings}; a finding
-## is {type, room, k, a, b, depth, at, flux}.
+## The audit of built level `lvl`. Returns {props, trim, solids, findings}; a finding is {type, room, k, a, b,
+## depth, at, flux}. A mirrored layout is read back into plan space (x flipped), so its rooms, doors and
+## flights are the tables' and its findings' places compare with layout 0's.
 static func run(lvl: HighStreetLevel) -> Dictionary:
+	_flip = lvl.mirrored
 	var props := collect(lvl)
 	var solids := structure(lvl)
 	var found: Array[Dictionary] = []
@@ -214,7 +259,7 @@ static func collect(lvl: HighStreetLevel) -> Array[Dictionary]:
 		var tris := PackedVector3Array()
 		for i: int in (piece.i as PackedInt32Array):
 			tris.append((p.xf as Transform3D) * v[i])
-		_add(out, "wall_" + str(p.piece), tris, true)
+		_add(out, "wall_" + str(p.piece), tris, true, "", true)  # (the plan is in plan space already)
 	var inv := lvl.global_transform.affine_inverse()
 	var tops: Array[Node] = []
 	for c in lvl.get_children():
@@ -246,9 +291,17 @@ static func collect(lvl: HighStreetLevel) -> Array[Dictionary]:
 	return out
 
 
-static func _add(out: Array[Dictionary], kind: String, tris: PackedVector3Array, trim: bool, node := "") -> void:
+static func _add(out: Array[Dictionary], kind: String, tris: PackedVector3Array, trim: bool, node := "", planned := false) -> void:
 	if tris.size() < 3:
 		return
+	if _flip and not planned:  # back into plan space, the triangles still wound the same way
+		for i in range(0, tris.size() - 2, 3):
+			var a := tris[i]
+			var b := tris[i + 1]
+			var c3 := tris[i + 2]
+			tris[i] = Vector3(-a.x, a.y, a.z)
+			tris[i + 1] = Vector3(-c3.x, c3.y, c3.z)
+			tris[i + 2] = Vector3(-b.x, b.y, b.z)
 	var box := AABB(tris[0], Vector3.ZERO)
 	for p in tris:
 		box = box.expand(p)
@@ -275,6 +328,8 @@ static func structure(lvl: HighStreetLevel) -> Array[Dictionary]:
 			var box := xf * AABB(-size / 2.0, size)
 			if box.get_volume() > size.x * size.y * size.z * 1.02 + 0.0001:
 				continue  # turned (a flight's ramp): the STAIRS table speaks for it
+			if _flip:
+				box.position.x = -box.end.x
 			out.append({"kind": base, "box": box})
 	return out
 

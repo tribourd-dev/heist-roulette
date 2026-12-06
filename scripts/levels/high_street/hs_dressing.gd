@@ -529,6 +529,13 @@ static func _keep(lvl: HighStreetLevel) -> Dictionary:
 			_keep_point(out, _point(p))
 	for who: Dictionary in HSPopulation.STAFF + HSPopulation.CUSTOMERS:
 		_keep_point(out, who.at)
+	# The security room's camera panel hangs on its wall after the dressing (HSPopulation): standing room in
+	# front of it, so no plant or cabinet stands between a player and the screens.
+	var panel := HSPopulation.PANEL_AT
+	var pk := Storey.of(panel.y)
+	if not out.has(pk):
+		out[pk] = []
+	out[pk].append(Rect2(panel.x - 0.9, panel.z - 0.3, 1.8, 1.6))
 	var inv := lvl.global_transform.affine_inverse()
 	for n in lvl.find_children("*", "Node3D", true, false):
 		if not n.has_meta("interact_id"):
