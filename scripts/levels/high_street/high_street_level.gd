@@ -74,6 +74,8 @@ var railings: Dictionary = {}
 var overheads: Dictionary = {}
 ## The café's back (HSCafeBack.build, #823): "hatch", "boards", "crates".
 var cafe_back: Dictionary = {}
+## The cellar's and the coal workings' art (HSCellarArt.build): its counts.
+var cellar_art: Dictionary = {}
 
 
 func level_id() -> String:
@@ -104,6 +106,7 @@ func ground() -> AABB:
 
 
 func build_target() -> void:
+	HSCellarArt.register()  # #823's art: the cellar kit's materials, before anything draws its kinds
 	_build_floors()
 	HSShell.build(self)  # 1.2 (#595): every wall, railing and parapet from the table
 	HSLinks.build(self)  # 1.3 (#596): the stairs, the hatch, the shafts, the fire escape
@@ -127,6 +130,7 @@ func build_target() -> void:
 	HSCafeBackArt.build(self, cafe_back)  # the kitchen, the freezer and the bin yard in their art (hs_cafe_back.glb)
 	HSMine.build(self)  # #823: the forgotten coal workings and the old tunnel, dressed
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
+	cellar_art = HSCellarArt.build(self, cafe_back)  # #823's art: the old cellar and the coal workings drawn from their kit
 	dressing = HSDressing.build(self)  # 5.3 (#619): the rooms' furniture to the Grand Bank's counts, a sign on every stair
 	population = HSPopulation.build(self)  # 4.1 (#614): the guards and their rounds
 
@@ -201,7 +205,7 @@ func _build_floors() -> void:
 			continue
 		var k := int(r.k)
 		var y := Storey.y(k)
-		var color: Color = FLOOR_COLOR.get(r.access, C_FLOOR)
+		var color: Color = HSSurfaces.floor_color(r.code, FLOOR_COLOR.get(r.access, C_FLOOR))
 		var holes: Array[Rect2] = HSLinks.holes_on(k)
 		if k == HSRooms.HIGHEST:
 			holes.append_array(HSHall.roof_holes())  # the atrium's lantern (#618) stands in it
