@@ -69,7 +69,7 @@ Dev flags go after `--`, e.g. `"$(godot_bin)" --headless --path . -- --host --lo
 | `--bot` | Your player walks forward in a circle by itself |
 | `--crouch` | Your player starts crouched (stealth movement checks, screenshots) |
 | `--log` | Print every player's position, the heist state and level, the guards' positions and a `[net]` traffic line (bytes sent/received a second, stale NPCs) once a second |
-| `--start-at=X,Z` | Spawn your player at X,Z (`X,Y,Z`: on a floor at height Y, e.g. a roof or basement) |
+| `--start-at=X,Z` | Spawn your player at X,Z (`X,Y,Z`: on a floor at height Y, e.g. a roof or basement; `X,Y,Z,YAW`: facing YAW degrees, 0 = north, 90 = west) |
 | `--shot=PATH` | Save a screenshot after ~4 s (needs a window, not `--headless`) |
 | `--shot-at=SECONDS` | Take the `--shot` screenshot after SECONDS instead of 4 |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |

@@ -2222,6 +2222,9 @@ msgstr ""
 msgid "EMP"
 msgstr "IEM"
 
+msgid "ENQUIRIES AND VIEWINGS"
+msgstr ""
+
 msgid "ESCAPED BEFORE"
 msgstr ""
 
@@ -5483,6 +5486,9 @@ msgstr ""
 msgid "Running out to the alley"
 msgstr ""
 
+msgid "SAFE DEPOSIT"
+msgstr ""
+
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
@@ -5595,6 +5601,9 @@ msgid "STORES"
 msgstr ""
 
 msgid "STORES - SIGN TOOLS OUT"
+msgstr ""
+
+msgid "STRONGROOM"
 msgstr ""
 
 msgid "STUDY — keyed lock, a wall safe inside"
@@ -6120,6 +6129,9 @@ msgid "Storm the yacht"
 msgstr ""
 
 msgid "Street hatch by Penny's. Mind your head."
+msgstr ""
+
+msgid "Strongroom"
 msgstr ""
 
 msgid "Stuck to the plan"
@@ -8044,6 +8056,9 @@ msgid "VAULT — a mock one (it still needs the drill)"
 msgstr "CHAMBRE FORTE — factice (il faut quand même la perceuse)"
 
 msgid "VAULT — thermal-locked door; what cuts it runs hot"
+msgstr ""
+
+msgid "VIEWING ROOMS"
 msgstr ""
 
 msgid "Valet"

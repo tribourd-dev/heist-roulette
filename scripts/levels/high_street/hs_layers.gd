@@ -61,8 +61,9 @@ const DAY_GATE := Vector3(10.55, -3.7, -23.85)
 const DAY_GATE_W := 2.62
 ## The checkpoint guard's post (B1, beside the flight) and the deposit clerk's desk.
 const CHECKPOINT_GUARD: Array[Vector3] = [Vector3(3.5, -3.7, -24.5), Vector3(3.5, -3.7, -30.5)]
-const DEPOSIT_DESK := Vector3(-14, -3.7, -15)
-const DEPOSIT_CLERK := Vector3(-14, -3.7, -16.5)
+## The desk stands at the hall's reception, by the deposit stair's door (#836: HSDepositHall), its front (+z) to the queue lane.
+const DEPOSIT_DESK := Vector3(8, -3.7, -15.4)
+const DEPOSIT_CLERK := Vector3(8, -3.7, -16.8)
 ## Every gate in a doorway of the room table: [storey, room a, room b, id].
 const DOOR_GATES := [
 	[0, "HAL", "TLR", "teller_gate"], [0, "STE", "ANT", "staff_door"], [0, "LNE", "LOK", "side_door"], [0, "HAL", "ANT", "glass_door"],
@@ -91,7 +92,8 @@ const DIGIT_2_SPOTS := {
 ## office's safe book (ground floor) and the wall clocks (centre of the face).
 const CONSOLE := Vector3(8, 3.7 + 0.6, -32.6)
 const SAFE_BOOK := Vector3(-2, 0.5, -33.4)
-const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.6, -11.75)]
+const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.6, -11.75),
+	Vector3(8, -3.7 + 2.6, -17.75)]  # the deposit hall's, over the clerk's desk (#836)
 const C_STEEL := Color(0.35, 0.38, 0.42)
 const C_PANEL := Color(0.25, 0.3, 0.35)
 ## The head teller waits by the tellers' line, on the hall's side.

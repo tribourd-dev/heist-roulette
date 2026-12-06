@@ -123,7 +123,7 @@ const CAMERAS := [
 	["CamYard", Vector3(31.5, 3.0, -14.5), Vector3(26, 0, -28)],
 	["CamMezzanine", Vector3(11.5, ONE + 3.0, -17.5), Vector3(-10, ONE, -16)],
 	["CamOffices", Vector3(5.5, ONE + 3.0, -21.5), Vector3(-12, ONE, -20)],
-	["CamDeposit", Vector3(11.5, B1 + 3.0, -2.5), Vector3(-4, B1, -12)],
+	["CamDeposit", Vector3(11.5, B1 + 3.0, -6.5), Vector3(-4, B1, -12)],  # the hall's south-east corner (#836)
 	["CamCheckpoint", Vector3(2.5, B1 + 3.0, -33.5), Vector3(6.5, B1, -30)],
 ]
 ## The security room's camera panel and tape recorder (unmirrored centres).

@@ -70,7 +70,7 @@ const SHORT := 0.6
 ## Doorways that keep their own surround (the hall's glass door, HSHall; the vault door, HSVaultDoorArt) or stay rough (the tunnel's hatches).
 const NO_CASING: Array = [["HAL", "ANT"], ["GTH", "VLT"], ["CEL", "MIN"]]
 ## Walls with something built along them (the tellers' counter): no pilasters or lamps. [storey, room, "h"/"v", line].
-const PLAIN_WALLS: Array = [[0, "HAL", "h", -12]]
+const PLAIN_WALLS: Array = [[0, "HAL", "h", -12], [-1, "DEP", "h", -18], [-1, "DEP", "h", -6]]  # #836: the deposit hall's furnished long walls
 ## Roughness per sheet (the glazed faces shine).
 const ROUGHNESS := {"hs_wall_public": 0.55, "hs_wall_bank_ground": 0.5, "hs_wall_vault": 0.42, "hs_wall_works": 0.5}
 ## How much of each sheet's painted value the material keeps (default DEFAULT_VALUE). The sheets are painted at
