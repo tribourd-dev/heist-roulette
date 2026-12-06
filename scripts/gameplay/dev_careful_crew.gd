@@ -77,8 +77,9 @@ func walk(id: int, points: Array, speed: float, _carry := false, mirrored_alread
 		var wait_from := -1.0  # heist time this wait began (-1: walking)
 		var clear_since := -1.0
 		var i := 0
-		var best := INF  # the closest this leg has come to `to`
-		var stalled := 0  # steps taken since `best` last improved by STALL_GAIN
+		var stalled := 0  # steps in a row the body didn't travel
+		var stepped_from := Vector3.INF  # where the last step started (INF: none yet)
+		var stepped := 0.0  # how far it should have gone
 		while true:
 			i += 1
 			if not heist.is_active():
@@ -123,11 +124,13 @@ func walk(id: int, points: Array, speed: float, _carry := false, mirrored_alread
 				elif _now() - clear_since >= CLEAR_S:
 					wait_from = -1.0
 			var step := minf(d.length(), speed * dt)
-			if d.length() < best - STALL_GAIN:
-				best = d.length()
-				stalled = 0
-			else:
-				stalled += 1
+			if stepped_from != Vector3.INF and stepped > 0.001:
+				# Did the last step happen? A floor's edge or a wall pushes the body
+				# back each frame; backing off from a guard and coming on again is travel.
+				if me.global_position.distance_to(stepped_from) < stepped * STALL_TRAVEL:
+					stalled += 1
+				else:
+					stalled = 0
 			if stalled > stall_steps:
 				var depth: int = _replanning.get(id, 0)
 				if depth < MAX_REPLANS:
@@ -146,6 +149,8 @@ func walk(id: int, points: Array, speed: float, _carry := false, mirrored_alread
 				skipped += 1
 				me.global_position = to
 				break
+			stepped_from = me.global_position
+			stepped = step
 			me.global_position += dir * step
 			me.velocity = Vector3.ZERO
 			_note_trail(id)
@@ -156,12 +161,12 @@ func walk(id: int, points: Array, speed: float, _carry := false, mirrored_alread
 	me.set("crouching", low)
 
 
-## A leg that gets no STALL_GAIN closer than its best in STALL_STEPS steps of
-## walking is stuck (steps re-walking ground lost to back-offs count too: a
-## replan then is harmless, the navmesh's path to the same point): it replans on the navmesh, at most
-## MAX_REPLANS deep, then skips the leg (both counted).
+## A leg whose steps don't happen (the body ends each one less than
+## STALL_TRAVEL of the way, pushed back) STALL_STEPS times in a row is stuck:
+## it replans on the navmesh, at most MAX_REPLANS deep, then skips the leg
+## (both counted). Waiting or backing off from a guard isn't being stuck.
 const STALL_STEPS := 600
-const STALL_GAIN := 0.5
+const STALL_TRAVEL := 0.25
 const MAX_REPLANS := 2
 var stall_steps := STALL_STEPS  # (a test shortens it)
 var _replanning := {}  # id -> how many replanned walks deep

@@ -254,15 +254,16 @@ func test_time_lock_opens_in_its_window() -> void:
 	assert_eq(gate.how, "window")
 
 
-## #621: High Street's own schedules; the one-window night opens at minute 4
-## for 2 minutes, so a crew at the gate by minute 3 waits about a minute.
+## #621: High Street's own schedules; the one-window night opens at 5:30 for
+## 2.5 minutes, round when the Night Shift reaches the gate (about 6:20-7:15).
 func test_time_lock_schedules_are_high_streets() -> void:
 	assert_eq(lvl.clock.schedules, HSLayers.TIME_LOCKS, "the level's own table")
 	assert_eq(HSLayers.TIME_LOCKS.size(), BankClock.SCHEDULES.size(), "a layout's choice means the same")
-	assert_eq(BankClock.next_window(2, 216.0, HSLayers.TIME_LOCKS), 24.0, "seed 7's crew: 24 s, not 144")
-	assert_true(BankClock.scheduled_open(2, 359.0, HSLayers.TIME_LOCKS), "open for 2 minutes")
-	assert_false(BankClock.scheduled_open(2, 361.0, HSLayers.TIME_LOCKS), "then shut for the night")
-	assert_eq(BankClock.next_window(2, 216.0), 144.0, "the Grand Bank's table is unchanged")
+	for t in [383.0, 435.0]:  # seed 7 and seed 0's arrivals
+		assert_true(BankClock.scheduled_open(2, t, HSLayers.TIME_LOCKS), "open when the Night Shift arrives (%d s)" % t)
+	assert_false(BankClock.scheduled_open(2, 329.0, HSLayers.TIME_LOCKS), "not before 5:30")
+	assert_false(BankClock.scheduled_open(2, 481.0, HSLayers.TIME_LOCKS), "shut for the night after 8:00")
+	assert_false(BankClock.scheduled_open(2, 383.0 + 70.0), "the Grand Bank's table is unchanged (its 90 s window at 6:00)")
 
 
 func test_time_lock_override_code_at_the_console() -> void:
