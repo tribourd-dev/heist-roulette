@@ -74,6 +74,8 @@ static func build(lvl: HighStreetLevel) -> void:
 	lvl.news_van = HSNewsVan.new()
 	lvl.news_van.clock = lvl.clock
 	lvl._add_scripted_obstacle(lvl.news_van, "news_van", "NewsVan", NEWS_VAN, HSNewsVan.SIZE, Color(0.85, 0.85, 0.9))
+	if HSYardArt.has(HSYardArt.NEWS_VAN):
+		HSArtProps.dress(lvl.news_van, HSYardArt.NEWS_VAN, Basis.IDENTITY, lvl.mirrored)  # #801
 	lvl.fire_alarm = HSFireAlarm.place(lvl, FIRE_ALARM)
 	lvl.fire_alarm.news = lvl.news_van
 

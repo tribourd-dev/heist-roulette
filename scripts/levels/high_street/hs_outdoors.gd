@@ -51,6 +51,8 @@ static func build(lvl: Level) -> void:
 	gate.inside = Vector3(0, 0, 1)  # the yard is south of the lane (z only: a mirror keeps it)
 	lvl._add_scripted_obstacle(gate, "yard_gate", "YardGate", Vector3(g.get_center().x, FENCE_H / 2.0, g.position.y),
 		Vector3(g.size.x, FENCE_H, 0.15), C_FENCE.lightened(0.15))
+	if HSYardArt.has(HSYardArt.GATE):
+		HSArtProps.dress(gate, HSYardArt.GATE, Basis.IDENTITY, lvl.mirrored)  # #805: the shutter; -z is the lane
 	# The kerb: a visual strip (a 0.12 m step would trip the van's ramp checks).
 	var k := KERB
 	lvl._visual_box(lvl, Vector3(k.get_center().x, 0.03, k.get_center().y), Vector3(k.size.x, 0.06, k.size.y), C_KERB)
