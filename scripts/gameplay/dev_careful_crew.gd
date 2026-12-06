@@ -128,15 +128,23 @@ func walk(id: int, points: Array, speed: float, _carry := false, mirrored_alread
 				stalled = 0
 			else:
 				stalled += 1
-			if stalled > STALL_STEPS and not replanning:
-				# A back-off left the straight line to `to` crossing a floor's edge or
-				# a wall the body can't pass (High Street's stairs, #621): walk the
-				# navmesh's path from here instead.
-				var path := NavigationServer3D.map_get_path(lvl.get_world_3d().navigation_map, me.global_position, to, true)
-				_say(id, "replans a stuck leg to %s (%d points)" % [to, path.size()])
-				replanning = true
-				await walk(id, Array(path) + [to], speed, _carry, true, low)
-				replanning = false
+			if stalled > stall_steps:
+				var depth: int = _replanning.get(id, 0)
+				if depth < MAX_REPLANS:
+					# A back-off left the straight line to `to` crossing a floor's edge or
+					# a wall the body can't pass (High Street's stairs, #621): walk the
+					# navmesh's path from here instead.
+					var path := NavigationServer3D.map_get_path(lvl.get_world_3d().navigation_map, me.global_position, to, true)
+					_say(id, "replans a stuck leg to %s (%d points)" % [to, path.size()])
+					replans += 1
+					_replanning[id] = depth + 1
+					await walk(id, Array(path) + [to], speed, _carry, true, low)
+					_replanning[id] = depth
+					break
+				# Still stuck on the navmesh's own path: give the leg up (counted).
+				_say(id, "skips a stuck leg to %s, at %s" % [to, me.global_position])
+				skipped += 1
+				me.global_position = to
 				break
 			me.global_position += dir * step
 			me.velocity = Vector3.ZERO
@@ -148,11 +156,17 @@ func walk(id: int, points: Array, speed: float, _carry := false, mirrored_alread
 	me.set("crouching", low)
 
 
-## A leg's walk that gets no STALL_GAIN closer in STALL_STEPS steps is stuck.
+## A leg that gets no STALL_GAIN closer than its best in STALL_STEPS steps of
+## walking is stuck (steps re-walking ground lost to back-offs count too: a
+## replan then is harmless, the navmesh's path to the same point): it replans on the navmesh, at most
+## MAX_REPLANS deep, then skips the leg (both counted).
 const STALL_STEPS := 600
 const STALL_GAIN := 0.5
-## Walking a replanned leg (no replanning inside it).
-var replanning := false
+const MAX_REPLANS := 2
+var stall_steps := STALL_STEPS  # (a test shortens it)
+var _replanning := {}  # id -> how many replanned walks deep
+var replans := 0
+var skipped := 0
 
 
 # --- Careful (#429): the guards are awake -------------------------------------------------------
@@ -439,7 +453,7 @@ func _ambush(id: int) -> bool:
 			var by: Vector3 = g.global_position + (me.global_position - g.global_position).normalized() * 0.7
 			by.y = me.global_position.y
 			var dy := absf(g.global_position.y - me.global_position.y)
-			if attempt > 0 and dy > 0.5:
+			if attempt > 0 and dy > 0.5 and dy < Storey.HEIGHT * 1.2:
 				# The knot didn't take: a body taken down on a stair slides down it,
 				# as far as the storey below (High Street's vault stair, #621). Kneel
 				# by him at his height.

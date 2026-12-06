@@ -274,10 +274,10 @@ func _play(index: int, route: Dictionary) -> void:
 	var hid := 0.0
 	for id in ids:
 		hid += float(_careful.hidden.get(id, 0.0))
-	print("[hs-run] done: %s crew %d: vault at %s, line $%d met at %s, grab-and-go %s, greedy %s take $%d (trips %d, alarm=%s, off-mesh %d; hid %d s each, coins %d, takedowns %d, slipped past %d, close calls %d)" % [
+	print("[hs-run] done: %s crew %d: vault at %s, line $%d met at %s, grab-and-go %s, greedy %s take $%d (trips %d, alarm=%s, off-mesh %d; hid %d s each, coins %d, takedowns %d, slipped past %d, close calls %d, replanned legs %d, skipped legs %d)" % [
 		head, ids.size(), clock(vault_at), h.score_line(), clock(_line_met_at) if _line_met_at >= 0.0 else "never",
 		clock(_grab_out) if _grab_out >= 0.0 else "never", clock(all_out), h.cash, _trips, h.alarm_rang, _offmesh,
-		int(hid / maxf(1.0, ids.size())), _careful.distractions, _careful.takedowns, _careful.slips, _careful.close_calls])
+		int(hid / maxf(1.0, ids.size())), _careful.distractions, _careful.takedowns, _careful.slips, _careful.close_calls, _careful.replans, _careful.skipped])
 	_release(lvl)
 
 
