@@ -871,6 +871,31 @@ The signs' wording is not modelled: `HSSignage` prints it with translatable labe
 | The signs' lettering | `Label3D` in the default font | A display typeface (a font file, `assets/fonts/`), or raised brass letters per language |
 | Floors darker than the walls (art bible) | the terrazzo is the Grand Bank's, lighter than the jade | High Street's own floor sheets |
 
+## High Street railings and plain stair flights (#727, #751, 2026-12-06; built in Blender, the props' sheet)
+
+Built headless by `tools/blender/build_hs_railings.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py`. One file, `assets/models/high_street/hs_railings.glb` (source `art/high_street/hs_railings.blend`), 2,712 triangles, objects `kit__<piece>__paint` on the props' swatch sheet `hs_props_paint.png` (read only: this script does not repaint it). They are pieces, not props: `HSRailings` lays them along every `Level._add_railing` run and every plain flight of `HSLinks.STAIRS` on High Street and merges them per storey; `HSArtProps` reads the file beside `hs_public_props.glb`. The shared builders and their colliders are untouched (other maps keep the steel boxes); without the file the boxes stay.
+
+| Piece | What | Triangles | Fits |
+|---|---|---|---|
+| `rail_span` (#727) | 1 m of the run between two posts, scaled along its length to a bay of at most 2.2 m: a green marble kerb with a brass fillet, an iron bottom rail, a brass handrail on an iron core | 52 | the slab: 0.12 m across, `Level.EDGE_H` (1.25 m) to the handrail's top |
+| `rail_baluster` (#727) | A cast-iron baluster with a turned foot and a brass knop, one every 0.22 m or so | 108 | between the bottom rail and the handrail |
+| `rail_post` (#727) | A newel post at every end, corner and bay: a marble plinth, a square iron shaft with a brass band, a brass cap and ball | 308 | 0.17 m square, the ball 8 cm over the handrail |
+| `stair_grand` (#751) | Twenty cream marble treads with rounded nosings carrying a brass strip, cream risers, a plaster soffit; 1 m wide, scaled to the flight | 242 | a flight of 8 m run and 3.7 m rise, the steps straddling the ramp's top |
+| `stair_runner` (#751) | A jade runner with cream borders, a brass rod at the back of every tread; scaled to 0.62 of the flight's width | 1,304 | on `stair_grand` |
+| `stringer_grand` (#751) | A green marble stringer under a brass cap, one each side | 28 | 0.09 m thick, just outside the flight, inside its opening's margin |
+| `stair_service` (#751) | Steel treads with a black rubber nosing and an amber safety line, green iron risers, a steel soffit | 282 | as `stair_grand` |
+| `stringer_service` (#751) | A green iron plate with a steel flange and a line of rivets | 388 | 0.05 m thick |
+
+Where: the grand finish on the deposit stair and both vault flights; the service finish on the four staff flights, the cellar stair and the café's back stair. The grand stair keeps its own model (`hs_grand_stair.glb`) and the fire escape is its own prop (#809, still greybox). On seed 0 the level draws 42 runs (4 of them buried in a wall and skipped), 111 posts, 763 balusters and 9 flights as 24 meshes, 133,050 triangles, one material.
+
+Still needed:
+
+| Need | Stand-in today | Wanted |
+|---|---|---|
+| A balustrade down the open side of a flight | none: the flights have no side collider, and a rail a player walks through would lie | A solid sloped rail (a collider, so a gameplay change) with this kit's handrail on it |
+| Shadows from the balusters | none (as the rest of the dressing) | A cheap shadow proxy per run if the atrium wants it |
+| The fire escape's flight and landing | the shared steel ramp; the landing's rails are this kit's | Its own iron stair (#809) |
+
 ## High Street vault door set (#763 to #766, 2026-12-06; built in Blender)
 
 Built headless by `tools/blender/build_hs_vault_door.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py`. One file, `assets/models/high_street/hs_vault_door.glb` (source `art/high_street/hs_vault_door.blend`), objects `vault__<piece>__<key>` (`paint`: the props' swatch sheet `hs_props_paint.png`, read only; `detail`: this set's own picture; `lamp`: a lens the game tints), 6,284 triangles in the file. High Street only: the other maps keep `models/shared/big_vault_door.glb`. `HSVaultDoorArt` places them over the obstacles `HSLayers` builds; every piece fits the collider it dresses (checked by the build and by `test_high_street_vault_door_art`).
