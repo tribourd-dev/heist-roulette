@@ -144,6 +144,8 @@ func open(provider: Node, target_id: String, info: Dictionary, layout_seed: int)
 	_spent_before = float(kept.get("spent", 0.0))
 	_solving = -1.0
 	var easy: bool = Settings.get_value("easy_timing")
+	if _puzzle == "pins":
+		state = PuzzlePins.settle(state, easy)  # nothing half-pushed, tonight's band
 	_view = make_view(_puzzle)
 	_view.setup(state, easy)
 	_view.mistake.connect(_on_mistake)
@@ -210,6 +212,8 @@ static func make_state(puzzle: String, target_id: String, layout_seed: int) -> D
 	match puzzle:
 		"wires":
 			return PuzzleWires.make(target_id, layout_seed)
+		"pins":
+			return PuzzlePins.make(target_id, layout_seed)
 	return {}
 
 
@@ -217,6 +221,8 @@ static func make_view(puzzle: String) -> Control:
 	match puzzle:
 		"wires":
 			return WiresView.new()
+		"pins":
+			return PinsView.new()
 	return null
 
 
@@ -224,6 +230,8 @@ static func steps_of(puzzle: String, state: Dictionary) -> int:
 	match puzzle:
 		"wires":
 			return PuzzleWires.steps(state)
+		"pins":
+			return PuzzlePins.steps(state)
 	return 0
 
 
@@ -231,6 +239,8 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 	match puzzle:
 		"wires":
 			return PuzzleWires.solved(state)
+		"pins":
+			return PuzzlePins.solved(state)
 	return false
 
 
@@ -312,7 +322,7 @@ func _on_mistake(kind: String) -> void:
 	var heist = player.get("_heist") if player != null else null
 	if heist != null and heist.get_puzzles() != null:
 		heist.get_puzzles().request_mistake.rpc_id(1, _target, kind)
-	_lock = PuzzleWires.SPARK_LOCK
+	_lock = ToolPuzzles.lock_after(_puzzle)
 	_shake = 1.0
 
 
@@ -335,6 +345,10 @@ func _input(event: InputEvent) -> void:
 	var dirs := {"ui_up": Vector2i(0, -1), "ui_down": Vector2i(0, 1), "ui_left": Vector2i(-1, 0), "ui_right": Vector2i(1, 0)}
 	if event is InputEventJoypadMotion:
 		var m := event as InputEventJoypadMotion
+		if m.axis == JOY_AXIS_TRIGGER_RIGHT and _view.has_method("pad_axis"):
+			_view.pad_axis(m.axis_value)  # the lockpicks: how far it's pulled is how high (#629)
+			get_viewport().set_input_as_handled()
+			return
 		if m.axis == JOY_AXIS_LEFT_X or m.axis == JOY_AXIS_LEFT_Y:
 			var k := "x" if m.axis == JOY_AXIS_LEFT_X else "y"
 			var on := absf(m.axis_value) > 0.6

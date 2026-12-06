@@ -16,7 +16,7 @@ extends RefCounted
 ##   is the plain hold it replaced, HOLD_INSTEAD times as long.
 ## Layouts are seeded by (puzzle, target, layout seed): the same on every peer.
 
-const MIN := {"wires": 2.5}
+const MIN := {"wires": 2.5, "pins": 2.0}
 const CONTINUOUS: Array[String] = []
 const KEEP_CONTINUOUS := 10.0
 const HOLD_INSTEAD := 1.5
@@ -24,7 +24,8 @@ const HOLD_INSTEAD := 1.5
 const MISTAKES_PER_SECOND := 2
 ## The first time a player meets each puzzle, one line of help under the title.
 const WIRES_HELP_TEXT := "Drag each wire to its partner"
-const HELP := {"wires": WIRES_HELP_TEXT}
+const PINS_HELP_TEXT := "Push the stiff pin up until it trembles, then let go"
+const HELP := {"wires": WIRES_HELP_TEXT, "pins": PINS_HELP_TEXT}
 
 
 ## Does this offer open a puzzle?
@@ -36,6 +37,8 @@ static func is_puzzle(info: Dictionary) -> bool:
 static func as_hold(info: Dictionary) -> Dictionary:
 	var out := info.duplicate()
 	out.erase("puzzle")
+	out.erase("pins")  # no gauge either: just the hold (the lockpicks' old pins, #629)
+	out.erase("beat")
 	out.time = float(info.get("time", 0.0)) * HOLD_INSTEAD
 	return out
 
@@ -68,6 +71,11 @@ static func mistake_ok(times: Array, now: float) -> bool:
 		return false
 	times.append(now)
 	return true
+
+
+## Seconds the panel takes no input after a mistake in `puzzle`.
+static func lock_after(puzzle: String) -> float:
+	return PuzzlePins.MISS_COST if puzzle == "pins" else PuzzleWires.SPARK_LOCK
 
 
 ## A generator for one puzzle at one target on one night: the same everywhere.

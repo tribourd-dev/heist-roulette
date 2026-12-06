@@ -164,12 +164,13 @@ func test_jams_follow_the_layout_seed() -> void:
 	assert_true(any_differs, "other layouts differ")
 
 
-func test_the_office_door_has_pins() -> void:
+func test_the_office_door_is_the_pins_puzzle() -> void:
 	for t in heist.get_tools():
 		if t.tool_id == "lockpicks":
 			t.carried_by = multiplayer.get_unique_id()
 	var offer: Dictionary = heist.get_interaction("office_door", multiplayer.get_unique_id())
-	assert_eq(offer.get("pins", 0), SC.PINS)
+	assert_eq(offer.get("puzzle"), "pins", "the springy pins, not the gold gauge (#629)")
+	assert_false(offer.has("pins"))
 
 
 func test_restart_forgets_jams() -> void:

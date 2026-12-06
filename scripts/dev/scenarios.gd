@@ -29,6 +29,7 @@ const DEFS := {
 	"talk_text": {"timeout": 60.0, "about": "Bank (#383): face the Teller, tap the talk key (Y): a text box; W does not walk while typing; Enter sends to the Teller (direct); Esc cancels; Shift+Y sends to everyone nearby (group)"},  # i18n-ignore
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
+	"puzzle_pins": {"timeout": 120.0, "about": "Bank, guards on hold (#629): lockpicks at the office door; E opens the pins puzzle (no hold); a loose pin goes nowhere; one pin set; the next pushed too far: boing (no noise), the set pin pops out; Esc keeps the rest; E reopens and the pins are pushed home: the door opens. Shut it again: picked with the pad (stick and right trigger)"},  # i18n-ignore
 	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and slip (a ragdoll for 1.5 s, the lockpicks drop close by, up where you land); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
@@ -189,6 +190,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _skill_beats(r)
 		"puzzle_wires":
 			await _puzzle_wires(r)
+		"puzzle_pins":
+			await _puzzle_pins(r)
 		"punch":
 			await _punch(r)
 		"body_motion":
@@ -330,6 +333,12 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 ## `abort`: stop early (let go) when it says so, e.g. a hold arrow (#380).
 static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_label := "", abort := Callable()) -> bool:
 	r.press("interact")
+	await r.frames(3)
+	var me0 := r.player()
+	var panel: PuzzlePanel = me0.puzzle_panel() if me0 != null else null
+	if panel != null and panel.is_open() and panel.view() is PinsView:
+		r.release("interact")  # the lockpicks are a puzzle now (#629): push the pins
+		return await solve_pins(r, panel, done, max_s, 0, shot_label, abort)
 	var t := 0.0
 	var presses := 0
 	while t < max_s and not done.call():
@@ -358,6 +367,44 @@ static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_labe
 	r.release("interact")
 	await r.frames(2)
 	r.note("lockpick presses at pins: %d" % presses)
+	return done.call()
+
+
+## The lockpicks' pins (#629) with mouse drags, like a player who knows the
+## feel: drag the binding pin up to its height and let go. `overshoots` pins
+## pushed too far first (each a *boing*). Stops early when `abort` says so
+## (closes the panel: the set pins stay set). True once `done`.
+static func solve_pins(r: ScenarioRunner, panel: PuzzlePanel, done: Callable, max_s: float, overshoots := 0,
+		shot_label := "", abort := Callable()) -> bool:
+	var t0 := Time.get_ticks_msec()
+	var drags := 0
+	while not done.call() and (Time.get_ticks_msec() - t0) / 1000.0 < max_s:
+		if abort.is_valid() and abort.call():
+			if panel.is_open():
+				await r.tap("interact")
+			break
+		var v: PinsView = panel.view() if panel.is_open() else null
+		if v == null:
+			await r.frames(2)
+			continue
+		var pin := PuzzlePins.binding(v.state)
+		if pin < 0:
+			await r.frames(2)  # all set: the host is checking the time spent
+			continue
+		if shot_label != "":
+			await r.shot(shot_label)
+			shot_label = ""
+		var to := float(v.state.heights[pin])
+		if overshoots > 0:
+			to = minf(1.0, to + float(v.state.band) + 0.1)
+			overshoots -= 1
+		var at := v.get_global_rect().position
+		await r.drag(at + v.grab_point(pin), at + Vector2(v.grab_point(pin).x, v.aim_y(pin, to)), "pin %d -> %.2f" % [pin, to])
+		drags += 1
+		if is_instance_valid(v) and (v.locked or v.state.last == "boing"):
+			await r.wait(PuzzlePins.MISS_COST + 0.1)
+	r.note("lockpick pins pushed: %d" % drags)
+	await r.frames(2)
 	return done.call()
 
 
@@ -1873,27 +1920,20 @@ static func _lemon_tools(r: ScenarioRunner) -> void:
 	h.heist_event.connect(func(k: String, _d: Dictionary) -> void:
 		if k == "lemon_snapped":
 			snaps.append(k))
-	r.press("interact")
-	var misses := 0
-	var t := 0.0
-	while t < 20.0 and snaps.is_empty():
-		await r.get_tree().physics_frame
-		t += r.get_physics_process_delta_time()
-		var g: Dictionary = me.interact_gauge
-		if g.is_empty():
-			continue
-		var w: float = g.hi - g.lo
-		if g.needle < g.lo - w or g.needle > g.hi + w:  # well outside the gold: a miss
-			r.release("interact")
-			await r.get_tree().process_frame
-			await r.get_tree().physics_frame
-			r.press("interact")
-			misses += 1
-			for i in 10:
-				await r.get_tree().physics_frame
-	r.release("interact")
-	r.note("missed pins pressed: %d" % misses)
-	r.check("the lemon picks snap on the third miss", 3, misses, snaps.size() == 1 and misses == 3)
+	# The pins (#629): push each binding pin too far, *boing*, three times.
+	var boings := [0]
+	h.heist_event.connect(func(k: String, _d: Dictionary) -> void:
+		if k == "pin_boing":
+			boings[0] += 1)
+	await r.tap("interact")
+	var pp: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the lockpicks' pins", true, pp != null and pp.is_open() and pp.view() is PinsView):
+		return
+	await solve_pins(r, pp, func() -> bool: return not snaps.is_empty() or not pp.is_open(), 20.0, 3)
+	var misses: int = boings[0]
+	r.note("pins pushed too far: %d" % misses)
+	r.check("the lemon picks snap on the third pin pushed too far", 3, misses, snaps.size() == 1 and misses == 3)
+	r.check("the snap closed the pins panel", false, pp.is_open())
 	r.check("snapped out of your hands", "", h.carried_tool(id), h.carried_tool(id) == "")
 	r.check("the office door is still shut (another answer: a spare, or break it)", false, h.office_door_open)
 	r.check("gone from the floor", false, picks.visible)
@@ -2272,6 +2312,95 @@ static func _puzzle_wires(r: ScenarioRunner) -> void:
 		r.check("an open panel costs under 0.5 ms a frame", true, open_ms - closed_ms < 0.5)
 	await r.key(KEY_W)
 	r.check("a movement key closed it", [false, "move"], [panel.is_open(), panel.last_close])
+
+
+## The lockpicks' pins at the bank's office door (#629), solo: mouse pushes, a
+## loose pin, a *boing* that pops a set pin, Esc and reopening, then the pad.
+static func _puzzle_pins(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	if not await take_tool(r, "lockpicks"):
+		return
+	var boings := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "pin_boing":
+			boings[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	await place(r, _mx(r, TO_OFFICE_DOOR[-1]) + Vector3(0, 0.1, 0), false)
+	var door_aim := _mx(r, Vector3(-8, 1.3, -10.9))
+	await r.aim_at(door_aim)
+	await r.frames(3)
+	r.check("the prompt offers the pick as a press", true, "Pick the lock" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the pins puzzle", true, panel != null and panel.is_open() and panel.view() is PinsView):
+		return
+	await r.frames(3)
+	r.shot("puzzle_pins_open")
+	var v: PinsView = panel.view()
+	var at := v.get_global_rect().position
+	var first := PuzzlePins.binding(v.state)
+	var loose := (first + 1) % PuzzlePins.PINS
+	await r.drag(at + v.grab_point(loose), at + Vector2(v.grab_point(loose).x, v.aim_y(loose, float(v.state.heights[loose]))), "loose pin %d" % loose)
+	r.check("a loose pin goes nowhere", [0, 0], [PuzzlePins.steps(v.state), boings[0]])
+	await r.drag(at + v.grab_point(first), at + Vector2(v.grab_point(first).x, v.aim_y(first, float(v.state.heights[first]))), "pin %d" % first)
+	r.check("the binding pin, let go at its height, sets", 1, PuzzlePins.steps(v.state))
+	var second := PuzzlePins.binding(v.state)
+	await r.drag(at + v.grab_point(second), at + Vector2(v.grab_point(second).x, v.aim_y(second, 1.0)), "pin %d too far" % second)
+	r.check("pushed too far: boing, and the set pin pops out", [0, 1, "boing"], [PuzzlePins.steps(v.state), int(v.state.mistakes), v.state.last])
+	await r.wait(0.2)
+	r.check("the host heard of the boing; no noise, no alarm", [1, [], false], [boings[0], noises, h.is_alarm()])
+	await r.wait(PuzzlePins.MISS_COST)
+	await r.drag(at + v.grab_point(first), at + Vector2(v.grab_point(first).x, v.aim_y(first, float(v.state.heights[first]))), "pin %d again" % first)
+	r.check("set again", 1, PuzzlePins.steps(v.state))
+	await r.key(KEY_ESCAPE)
+	r.check("Esc closed it, the mouse back", [false, "esc", true], [panel.is_open(), panel.last_close, me._mouse_captured()])
+	await r.wait(0.4)
+	await r.tap("interact")
+	v = panel.view()
+	if not r.check("E reopened it with the pin still set", [true, 1], [panel.is_open(), PuzzlePins.steps(v.state) if v != null else -1]):
+		return
+	var picked := await solve_pins(r, panel, func() -> bool: return h.office_door_open, 10.0)
+	r.check("the door is picked open (the host accepted the solve)", [true, "solved", false], [picked, panel.last_close, h.is_alarm()])
+	# The pad: the door shut again; the stick picks a pin, the right trigger pushes it.
+	h.office_door_open = false
+	await r.wait(0.8)
+	await place(r, _mx(r, TO_OFFICE_DOOR[-1]) + Vector3(0, 0.1, 0), false)
+	await r.aim_at(door_aim)
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)  # interact
+	v = panel.view()
+	if not r.check("the pad's X opened it", true, panel.is_open() and v is PinsView):
+		return
+	for k in PuzzlePins.PINS:
+		var pin := PuzzlePins.binding(v.state)
+		while v._pad_pin != pin:
+			await r.joy_flick(JOY_AXIS_LEFT_X, 1.0)
+		var hgt := float(v.state.heights[pin])
+		for f in 5:  # pulled smoothly up to its height, then eased off
+			await _trigger(hgt * float(f + 1) / 5.0)
+		await _trigger(0.0)
+		await r.frames(2)
+	picked = await r.wait_for(func() -> bool: return h.office_door_open, 6.0)
+	r.check("picked with the pad (stick and trigger), no boing", [true, 1], [picked, boings[0]])
+
+
+## The right trigger at `value` (a pad event, like the runner's joy helpers).
+static func _trigger(value: float) -> void:
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = JOY_AXIS_TRIGGER_RIGHT
+	ev.axis_value = value
+	Input.parse_input_event(ev)
+	await Engine.get_main_loop().process_frame
+	await Engine.get_main_loop().process_frame
 
 
 ## Talk to anyone (#383), the client's half (the host runs --dev-talk-host).
