@@ -141,7 +141,7 @@ func test_cells_are_one_per_eight_metres() -> void:
 
 
 func test_the_kits_are_in_the_repo() -> void:
-	for piece in [HSStreet.FASCIA, HSStreet.FASCIA_NAME, HSStreet.AWNING, HSStreet.CANOPY, HSStreet.LAMP]:
+	for piece in [HSStreet.FASCIA, HSStreet.FASCIA_NAME, HSStreet.AWNING, HSStreet.CANOPY, HSStreet.FLOOD, HSStreet.LAMP]:
 		assert_true(HSStreet.has_kit(piece), "%s.glb is imported" % piece)
 	assert_false(HSStreet.has_kit("hs_no_such_kit"), "a missing kit is not there")
 
@@ -198,7 +198,7 @@ func test_the_street_front_is_visual_only() -> void:
 	await _load(0)
 	var front := lvl.get_node_or_null("StreetFront")
 	assert_not_null(front, "the street front is built")
-	assert_eq(front.get_child_count(), HSStreet.FASCIA_BAYS + 2 + HSStreet.LAMP_XS.size() + 1, "bays, awning, canopy, lamps and the flagpole")
+	assert_eq(front.get_child_count(), HSStreet.FASCIA_BAYS + 3 + HSStreet.LAMP_XS.size() + 1, "bays, awning, canopy, floodlight, lamps and the flagpole")
 	assert_eq(front.find_children("*", "CollisionObject3D", true, false).size(), 0, "no collider on the street front")
 
 
@@ -221,6 +221,71 @@ func test_the_rig_is_shadowless_and_under_the_ceiling() -> void:
 	assert_gt(rooms, 20, "room lights placed")
 	assert_eq(lamps, HSStreet.LAMP_XS.size() * 2, "one in each lantern")
 	assert_lt(rooms, 60, "within the budget")
+
+
+func test_the_canopy_stands_clear_of_the_fire_escape() -> void:
+	# #691: the flight climbs along the yard wall over the dock door; the canopy and the floodlight keep off it.
+	var flight: Dictionary = {}
+	for st: Dictionary in HSLinks.STAIRS:
+		if st.id == "FireEscape":
+			flight = st
+	assert_false(flight.is_empty(), "the fire escape is a stair of the level")
+	var flight_out := (flight.low as Vector3).x + float(flight.w) / 2.0 - HSStreet.CANOPY_AT.x
+	assert_gt(HSStreet.CANOPY_IN, flight_out, "the canopy starts beyond the flight's outer edge")
+	assert_gt(HSStreet.CANOPY_POST_X - HSStreet.CANOPY_POST.x / 2.0, flight_out, "and so do its posts")
+	var door_half := 2.4 / 2.0  # HSRooms.DOORS: the loading dock
+	assert_gt(HSStreet.CANOPY_POST_Z - HSStreet.CANOPY_POST.z / 2.0, door_half + 0.15, "the posts stand either side of the door's way")
+	assert_lt(HSStreet.CANOPY_AT.x + HSStreet.CANOPY_OUT, 32.0 - 4.0, "the canopy leaves the yard's east side open")
+	for piece: String in [HSStreet.CANOPY, HSStreet.FLOOD]:
+		var node := (load(HSStreet.model_path(piece)) as PackedScene).instantiate() as Node3D
+		var box := AABB()
+		var first := true
+		var glow := 0.0
+		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			box = mi.transform * mi.get_aabb() if first else box.merge(mi.transform * mi.get_aabb())
+			first = false
+			for i in mi.mesh.get_surface_count():
+				var mat := mi.mesh.surface_get_material(i) as BaseMaterial3D
+				if mat != null and mat.emission_enabled:
+					glow = maxf(glow, mat.emission_energy_multiplier)
+		assert_gte(box.position.x, HSStreet.CANOPY_IN - 0.01, "%s keeps off the flight" % piece)
+		assert_lte(box.end.x, HSStreet.CANOPY_OUT + 0.01, "%s stays inside the canopy's reach" % piece)
+		assert_almost_eq(box.position.z + box.end.z, 0.0, 0.02, "%s is the same both sides of the door (a mirrored layout turns it)" % piece)
+		assert_lte(box.end.z, HSStreet.CANOPY_HALF_W + 0.11, "%s is as wide as the level expects" % piece)
+		assert_gt(glow, 1.2, "%s has a lit part that blooms" % piece)
+		if piece == HSStreet.FLOOD:
+			assert_true(box.grow(0.05).has_point(HSLighting.YARD_HEAD), "the spot sits in the fixture")
+			assert_gt(box.position.y, 3.0, "the floodlight is up on the canopy")
+		node.free()
+
+
+func test_the_canopy_posts_are_solid_and_the_floodlight_looks_into_the_yard() -> void:
+	for seed in [0, 1]:
+		await _load(seed)
+		var posts := lvl.get_node_or_null("CanopyPosts") as StaticBody3D
+		assert_not_null(posts, "the posts have a body (layout %d)" % seed)
+		assert_eq(posts.get_child_count(), 2, "one shape a post")
+		var want := HSStreet.canopy_post_points()
+		for i in posts.get_child_count():
+			var shape := posts.get_child(i) as CollisionShape3D
+			assert_almost_eq(shape.position.x, lvl._m(want[i]).x, 0.001, "post %d under its kit's post" % i)
+			assert_almost_eq(shape.position.z, want[i].z, 0.001)
+			assert_almost_eq(shape.position.y, HSStreet.CANOPY_POST.y / 2.0, 0.001, "standing on the yard")
+		var spot: SpotLight3D = null
+		var dock := 0
+		for l: Light3D in lvl.get_node("Lighting").find_children("*", "Light3D", false, false):
+			if str(l.get_meta("light_kind", "")) == "YardFloodlight":
+				spot = l as SpotLight3D
+			if str(l.get_meta("light_kind", "")) == "DockLight":
+				dock += 1
+		assert_not_null(spot, "the floodlight's spot")
+		assert_eq(dock, 1, "one light under the canopy")
+		var out_sign := -1.0 if lvl.mirrored else 1.0
+		assert_gt(spot.position.x * out_sign, absf(HSStreet.CANOPY_AT.x) + HSStreet.CANOPY_POST_X, "out on the canopy's yard side")
+		var aim := -spot.basis.z
+		assert_gt(aim.x * out_sign, 0.5, "looking out into the yard")
+		assert_lt(aim.y, -0.4, "and down")
+		assert_false(spot.shadow_enabled)
 
 
 func test_the_canopy_turns_with_the_layout() -> void:

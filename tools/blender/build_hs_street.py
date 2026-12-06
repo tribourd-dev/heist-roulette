@@ -1,7 +1,7 @@
-"""High Street street-front kit (#620): the visual assets of the bank's street front, built headless (the lamp: build_hs_lamp.py; the fascia and the awning: build_hs_front.py).
+"""High Street street-front kit (#620): the visual assets of the bank's street front, built headless (the lamp: build_hs_lamp.py; the fascia and the awning: build_hs_front.py; the yard's canopy and floodlight: build_hs_yard.py).
 
 ## What it builds (one asset per run; the Godot level places them)
-- hs_loading_canopy: the yard's corrugated loading canopy over the staff stair's door, cantilevered from the wall.
+- hs_flagpole: the steel flagpole on the pavement in front of the hall, 9 m to its finial, with a green cloth flag.
 
 ## Coordinates
 Every point is given in **Godot** space (x right, y up, z towards the street, origin on the ground at the wall line)
@@ -9,7 +9,7 @@ and converted here to Blender (x, -z, y). The glTF exporter (Y-up) then writes G
 GLB drops into the level with no transform. Size in metres.
 
 ## Run (background, the user's own preferences; never --factory-startup with a preferences save)
-  D:/blender/blender.exe -b --python tools/blender/build_hs_street.py -- hs_loading_canopy
+  D:/blender/blender.exe -b --python tools/blender/build_hs_street.py -- hs_flagpole
   add `--preview --preview-dir=DIR` to render a Workbench PNG of the kit into DIR (not the repo)
 
 Writes `assets/models/high_street/<asset>.glb` and `art/high_street/<asset>.blend`. Uses bpy.data only (no
@@ -147,23 +147,6 @@ BAY_W = 4.0  # the fascia's bay, along x (the level places them end to end)
 LAMP_H = 4.6  # the lantern cap's top; the Grand Bank's standard, as HSStreet places it
 
 
-CANOPY_W = 3.2  # across z: a bay's width beside the door
-CANOPY_OUT = 2.3  # out from the yard wall, along x (the level's yard is east of the wall)
-
-
-def loading_canopy(kit):
-	# A corrugated roof plate sloping out from the wall (y 3.0 -> 2.7), with ribs across its fall.
-	hw = CANOPY_W / 2.0
-	kit.poly("steel", [(0.0, 3.0, -hw), (0.0, 3.0, hw), (CANOPY_OUT, 2.7, hw), (CANOPY_OUT, 2.7, -hw)], hint=(0.4, 1, 0))
-	for i in range(9):
-		z = -hw + 0.08 + i * (CANOPY_W - 0.16) / 8.0
-		kit.box("steel", (0.0, 3.0, z - 0.035), (CANOPY_OUT, 3.08, z + 0.035))
-	# Two wall brackets, flush to the wall, from the canopy's underside down to a shelf.
-	for z in (-hw + 0.1, hw - 0.1):
-		kit.box("iron", (0.0, 2.35, z - 0.06), (0.1, 3.0, z + 0.06))
-		kit.box("iron", (0.0, 2.35, z - 0.06), (0.9, 2.42, z + 0.06))
-
-
 def flagpole(kit):
 	# A steel pole on the pavement, a brass collar and finial, a bracket near the top and a green flag.
 	kit.cylinder("steel", (0.0, 0.0), 0.12, 0.07, 0.0, FLAG_TOP - 0.2, n=10)
@@ -177,7 +160,6 @@ def flagpole(kit):
 
 
 ASSETS = {
-	"hs_loading_canopy": loading_canopy,
 	"hs_flagpole": flagpole,
 }
 

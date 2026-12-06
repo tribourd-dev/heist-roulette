@@ -33,10 +33,18 @@ const AWNING_COLOUR := Color(1.0, 0.8, 0.6)
 const AWNING_RANGE := 4.0
 const AWNING_ENERGY := 0.5
 
+## The yard's floodlight (#691): the spot sits between the fixture's two heads (the kit's
+## HEAD_AT, tools/blender/build_hs_yard.py), out from the canopy's origin, and looks out into the
+## yard and down, as the heads do. A small warm light under the canopy stands for its bulkhead lamps.
 const YARD_COLOUR := Color(1.0, 0.95, 0.85)
-const YARD_RANGE := 9.0
-const YARD_ENERGY := 2.2
-const YARD_ANGLE := 60.0
+const YARD_RANGE := 13.0
+const YARD_ENERGY := 2.6
+const YARD_ANGLE := 52.0
+const YARD_HEAD := Vector3(4.62, 3.86, 0.0)
+const YARD_AIM := Vector3(0.79, -0.62, 0.0)
+const DOCK_AT := Vector3(3.2, 2.75, 0.0)
+const DOCK_RANGE := 4.5
+const DOCK_ENERGY := 0.7
 
 
 ## The light centres for one room rect: a grid of CELL metres (at least one per side). Pure.
@@ -95,8 +103,9 @@ static func _rooms(lvl: Level, root: Node3D) -> void:
 static func _yard_floodlight(lvl: Level, root: Node3D) -> void:
 	var spot := SpotLight3D.new()
 	spot.set_meta("light_kind", "YardFloodlight")
-	spot.position = lvl._m(HSStreet.CANOPY_AT + Vector3(1.2, 3.0, 0.0))
-	spot.rotation.x = -PI / 2.0  # straight down over the dock
+	spot.position = lvl._m(HSStreet.CANOPY_AT + YARD_HEAD)
+	var aim := YARD_AIM * Vector3(-1.0 if lvl.mirrored else 1.0, 1.0, 1.0)  # out into the yard, whichever side it is
+	spot.basis = Basis.looking_at(aim.normalized(), Vector3.UP)
 	spot.light_color = YARD_COLOUR
 	spot.spot_range = YARD_RANGE
 	spot.light_energy = YARD_ENERGY
@@ -104,6 +113,7 @@ static func _yard_floodlight(lvl: Level, root: Node3D) -> void:
 	spot.shadow_enabled = false
 	spot.set_meta("storey", 0)
 	root.add_child(spot, true)
+	_light(lvl, root, "DockLight", HSStreet.CANOPY_AT + DOCK_AT, AWNING_COLOUR, DOCK_RANGE, DOCK_ENERGY, 0)
 
 
 ## One omni light at `at` (unmirrored), on `root`.
