@@ -47,7 +47,10 @@ func test_finishes_apply_and_leave_colliders_and_navmesh_alone() -> void:
 			continue
 		found[m.albedo_texture.resource_path.get_file().get_basename()] = true
 		assert_eq(mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV].size(), mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size(), "UVs on every vertex")
-	for f in ["coffer", "tread", "setts"]:
+	# The last plain steel slabs were the bullion cage's sides: with the painted props' bars (#769) no steel
+	# box is left to take the tread.
+	var slabs := not (HSArtProps.available() and HSArtProps.has(HSVaultArt.BARS))
+	for f in (["coffer", "tread", "setts"] if slabs else ["coffer", "setts"]):
 		assert_true(found.has(f), "%s is on the level" % f)
 	for f in ["hs_floor_terrazzo", "hs_floor_concrete", "hs_floor_terrazzo_vault"]:
 		assert_true(own.has(f), "%s: High Street's own painted floor (#815)" % f)

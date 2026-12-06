@@ -38,6 +38,7 @@ const KIT := "res://assets/models/high_street/hs_public_props.glb"
 ## Every file read for kinds (those in the build): the props, their second file (the first has a triangle guide,
 ## test_asset_budgets), and the railings' and stair flights' pieces (HSRailings, #727, #751).
 const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_public_props_2.glb", "res://assets/models/high_street/hs_public_props_3.glb",
+	"res://assets/models/high_street/hs_public_props_5.glb",
 	"res://assets/models/high_street/hs_cafe_back.glb",  # the café's kitchen, freezer and bin yard (HSCafeBackArt)
 	"res://assets/models/high_street/hs_railings.glb",
 	"res://assets/models/high_street/hs_cellar_mine.glb"]
