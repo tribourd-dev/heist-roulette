@@ -13,8 +13,7 @@ extends StaticBody3D
 ## out of reach. The cargo floor is a visual plate 8 cm high (steps at walking
 ## height stay visual, arch.gd), so players, guards and the navmesh walk in on
 ## the street. heist.gd puts the tool rack's cabinet, the tools, the brief board,
-## the job board and the tier sign inside; planning.gd the hired-help signs;
-## saboteur_levers.gd the hood at the front.
+## the job board and the tier sign inside; saboteur_levers.gd the hood at the front.
 ##
 ## Draw calls: every untextured piece is one vertex-coloured mesh ("Trim"), the
 ## jade paint another ("Body", recoloured by paint()), the lamps a third; each

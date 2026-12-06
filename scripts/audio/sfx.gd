@@ -155,7 +155,6 @@ const EVENTS := {
 	"takedown": {"sound": "takedown_thud", "at": "by"},
 	"push_bar_opened": {"sound": "door_unlock", "at": "by"},  # a shortcut opened from inside (Grand Bank, #351)
 	"punched": {"sound": "", "at": "by"},  # #332: by result, see punch_entry()
-	"hire_changed": {"sound": "", "at": ""},  # #280: the sign's own click is enough
 	"demand_made": {"sound": "phone_ring", "at": ""},
 	"demand_failed": {"sound": "", "at": ""},
 	"hostage_released": {"sound": "untie", "at": "by"},

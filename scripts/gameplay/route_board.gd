@@ -15,7 +15,7 @@ extends Node
 ##
 ## Host-authoritative; `votes` (peer -> card) and `chosen` (-1 until locked)
 ## are synced, so a late joiner sees the chosen card (spectators never vote).
-## An interaction provider; a child of heist.gd beside Planning.
+## An interaction provider; a child of heist.gd.
 
 signal route_chosen(index: int)
 
@@ -24,8 +24,8 @@ const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const LOCK_TIME := 1.0
 const REFRESH_HZ := 4.0
 ## Where the cards hang (heist space): across the cargo, just inside the open
-## rear, facing the rear (read walking in). The cargo's walls are taken: the
-## hired-help board, the radio and the tool rack (docs/DECISIONS.md).
+## rear, facing the rear (read walking in). The cargo's walls hold the radio and
+## the tool rack (docs/DECISIONS.md).
 const CARD_Z := DispatchVan.REAR_Z + 0.55
 const CARD_Y := 2.25
 const CARD_SIZE := Vector2(1.22, 0.8)

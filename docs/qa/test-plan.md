@@ -178,9 +178,7 @@ Format: **ID** — steps → expected. Unless a case says otherwise, run it as b
 - **MOB-01** — Get spotted by each customer in turn: one of them calls on the spot ("CALLING…") instead of running to the phone, even with the line cut.
 - **MOB-02** — Tie that customer up and walk away for 12 s: they sneak a call. Stay close: they don't.
 - **MOB-03** — F on a tied customer: "Frisk them", 1 s → "TIED · PHONE TAKEN" or "TIED · FRISKED". A frisked carrier never calls.
-- **PLN-01** — In staging, the host holds E on the signs on the van's east side: "[x] Inside man (15%)" etc. A client gets "The host hires help here". The brief lists the hires.
-- **PLN-02** — Start with all three hired: the office door is open, the phone says "LINE CUT", the recorder says "TAPES TAKEN". Escape: the results show "Hired help" taking 30% of each cut.
-- **PLN-03** — Switch target at the job board: the hires are cleared. The depot has no inside man; the training warehouse has no board.
+- **PLN-01** — (#831) The van's cargo has no hired help signs; the results show no "Hired help" line.
 - **SUR-01** — A real heist (no dev flags): somewhere between 45 s and 2 min in, while sneaking, a banner line announces one surprise with a countdown: a patrol car (alarm now = half the police time), a shift change (guards slower to notice), or a power flicker (cameras dark 15 s).
 - **SUR-02** — Trip the alarm first: no surprise. Dev runs and the tutorial never get one.
 

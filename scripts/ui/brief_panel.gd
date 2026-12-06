@@ -1,7 +1,7 @@
 class_name BriefPanel
 extends Panel
 ## The full job brief (first impression): during staging, while you stand by the
-## van, the whole brief (the job, the target, every way in, hired help) sits on
+## van, the whole brief (the job, the target, every way in) sits on
 ## the right of the view, wrapped. The banner keeps only three short lines.
 ## Laid out to the safe area: under the banner, clear of the crosshair's prompt
 ## (K1), and its text shrinks (down to MIN_FONT) before it would run off the

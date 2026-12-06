@@ -85,18 +85,13 @@ func test_the_van_shows_the_same_brief_on_the_ride() -> void:
 	heist.layout_seed = 0
 
 
-## The planning board's table (Planning.NO_OFFICE_DOOR) matches what the targets build.
-func test_the_planning_table_matches_the_targets() -> void:
+## Every target has a pay phone (the informant's call, the crew's cut) and a
+## tape recorder (the tapes).
+func test_every_target_has_a_pay_phone_and_tapes() -> void:
 	for id: String in Levels.ORDER:
 		heist._swap_level(id, heist.Build.FULL)
-		assert_eq(heist.level.obstacles.has("office_door"), not id in Planning.NO_OFFICE_DOOR, "%s: an office door" % id)
 		assert_not_null(heist.get_pay_phone(), "%s: a pay phone" % id)
 		assert_not_null(heist.get_tape_recorder(), "%s: a tape recorder" % id)
-		var planning: Planning = heist.get_node("Planning")
-		var on_full := [planning.available("inside_man"), planning.available("phone_tap"), planning.available("cleaner")]
-		heist._swap_level(id, heist.Build.RIDE)
-		var on_ride := [planning.available("inside_man"), planning.available("phone_tap"), planning.available("cleaner")]
-		assert_eq(on_ride, on_full, "%s: the same hires on the ride" % id)
 
 
 ## The score line comes from the loot: unknown on the first ride, then kept

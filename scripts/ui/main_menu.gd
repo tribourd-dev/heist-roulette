@@ -90,7 +90,7 @@ func _build_ui() -> void:
 	# Field training (#280): Part 4, the rest of the kit.
 	var field_btn := Button.new()
 	field_btn.text = "Field training"
-	field_btn.tooltip_text = "Planning, punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
+	field_btn.tooltip_text = "Punches, phones, the knot, weapons, spoken orders, the negotiator and the police, about 5 minutes"
 	field_btn.pressed.connect(start_field_training)
 	box.add_child(field_btn)
 

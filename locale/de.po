@@ -1475,10 +1475,6 @@ msgstr ""
 msgid "Canapé? They're mostly air."
 msgstr ""
 
-#, c-format
-msgid "Cancel the %s"
-msgstr ""
-
 msgid "Canopy"
 msgstr ""
 
@@ -1630,9 +1626,6 @@ msgstr ""
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
 msgstr "Saubere Flucht! Die Crew entkommt mit $%s."
-
-msgid "Cleaner"
-msgstr ""
 
 msgid "Clerk"
 msgstr ""
@@ -2292,7 +2285,7 @@ msgstr ""
 msgid "Empty but for the ribbon"
 msgstr ""
 
-msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
+msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, limp as a noodle, but everyone hears it.)"
 msgstr ""
 
 msgid "Empty: the sticky note is in your notebook"
@@ -2453,7 +2446,7 @@ msgstr ""
 msgid "Field training complete! Leave from the pause menu, or play again."
 msgstr ""
 
-msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact})."
+msgid "Field training: the rough stuff, done nicely. Start the heist at the van."
 msgstr ""
 
 msgid "Finally."
@@ -2980,13 +2973,6 @@ msgstr ""
 msgid "HIGH STREET — the branch with the vault two floors down"
 msgstr ""
 
-msgid "HIRED HELP (host: hold E) — paid from the take"
-msgstr ""
-
-#, c-format
-msgid "HIRED: %s — %s"
-msgstr ""
-
 msgid "HOLD ON"
 msgstr ""
 
@@ -3214,13 +3200,6 @@ msgstr ""
 #, c-format
 msgid "Hint: %s"
 msgstr "Tipp: %s"
-
-#, c-format
-msgid "Hire the %s (%d%% of the take)"
-msgstr ""
-
-msgid "Hired help"
-msgstr ""
 
 msgid "Hm. Thanks. Nobody notices the floors."
 msgstr ""
@@ -3571,9 +3550,6 @@ msgid "Inside Job"
 msgstr "Insiderjob"
 
 msgid "Inside job: the teller"
-msgstr ""
-
-msgid "Inside man"
 msgstr ""
 
 msgid "Inside the vault: bolt cutters through the bullion cage, and bag everything that isn't nailed down."
@@ -5004,9 +4980,6 @@ msgstr ""
 msgid "Perks"
 msgstr ""
 
-msgid "Phone tap"
-msgstr ""
-
 msgid "Phone. Slide it over."
 msgstr ""
 
@@ -5083,9 +5056,6 @@ msgstr ""
 
 msgid "Plain"
 msgstr "Schlicht"
-
-msgid "Planning, punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
-msgstr ""
 
 msgid "Plant deck"
 msgstr ""
@@ -5263,6 +5233,9 @@ msgstr ""
 msgid "Pump room"
 msgstr ""
 
+msgid "Punches, phones, the knot, weapons, spoken orders, the negotiator and the police, about 5 minutes"
+msgstr ""
+
 msgid "Push the bar"
 msgstr ""
 
@@ -5397,6 +5370,9 @@ msgid "Read the staff rota in the café next door"
 msgstr ""
 
 msgid "Reading room"
+msgstr ""
+
+msgid "Real jobs start in the van on the way there: the host picks tonight's target on the job board: the bank's Head Office or its High Street branch. There the crew votes a way into the vault on the route board, {prep_board} shows the prep board, and Heisting for Dummies hangs on the rack if you're stuck. Dress up your crew member on the Character screen."
 msgstr ""
 
 msgid "Rear-lane cellar hatch"
@@ -6412,7 +6388,7 @@ msgstr ""
 msgid "Take the override key from the key cabinet"
 msgstr ""
 
-msgid "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys."
+msgid "Take the pistol from the rack in the van and hold up the training guard. Aim ({aim}), then TELL him: tap {talk_to_npc}, type \"hands up!\" and press Enter (hold {talk_to_npc} to say it out loud). Holding {takedown} works too. Nobody gets hurt: the taser and a warning shot are on the same keys."
 msgstr ""
 
 msgid "Take the president's vault key"
@@ -6527,7 +6503,7 @@ msgstr ""
 msgid "That's exactly what someone up to something would say."
 msgstr ""
 
-msgid "That's field training: the planning board, punches, phones, the knot, weapons, the negotiator and the police. Good luck out there."
+msgid "That's field training: punches, phones, the knot, weapons, orders, the negotiator and the police. Good luck out there."
 msgstr ""
 
 msgid "That's it, I'm calling my lawyer!"
@@ -7052,9 +7028,6 @@ msgstr ""
 msgid "The host ended the game."
 msgstr "Der Host hat das Spiel beendet."
 
-msgid "The host hires help here"
-msgstr ""
-
 msgid "The host picks the job"
 msgstr ""
 
@@ -7076,9 +7049,6 @@ msgid "The informant was left behind: the crew wins."
 msgstr ""
 
 msgid "The informant wins. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!"
-msgstr ""
-
-msgid "The inside man opens the office for you on a real job. Start the heist at the van."
 msgstr ""
 
 msgid "The janitor's over by the statue. Mind the wet floor."
@@ -7249,7 +7219,7 @@ msgstr "Das Panel ist an der Rückwand des Büros."
 msgid "The pay phone hangs on a wall inside the warehouse: its sign says LINE CUT. Hold {interact} on it."
 msgstr ""
 
-msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}."
+msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m. With no gun out, {talk_to_npc} just talks: anyone on a job will chat back."
 msgstr ""
 
 msgid "The pit boss hit the panic button!"
@@ -8191,9 +8161,6 @@ msgstr ""
 msgid "Walk in the front door as customers"
 msgstr ""
 
-msgid "Walk into the van by its open back: three signs on the left-hand wall. Each hire costs a share of the take."
-msgstr ""
-
 msgid "Walk the head teller to the staff gate"
 msgstr ""
 
@@ -8920,9 +8887,6 @@ msgstr ""
 msgid "no saboteur"
 msgstr ""
 
-msgid "nothing goes on the security tapes"
-msgstr ""
-
 msgid "nothing yet"
 msgstr ""
 
@@ -9181,16 +9145,10 @@ msgstr ""
 msgid "the marked display case"
 msgstr "die markierte Vitrine"
 
-msgid "the office or staff door starts unlocked"
-msgstr ""
-
 msgid "the old coal workings"
 msgstr ""
 
 msgid "the override, keyed in"
-msgstr ""
-
-msgid "the pay phone starts cut"
 msgstr ""
 
 msgid "the plant room's maintenance key"

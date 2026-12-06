@@ -86,6 +86,7 @@ const PART2: Array[Dictionary] = [
 	{"id": "sab_ride", "prompt": "The sting is set. (On a real job the florist van parks 25 s after your call and the sting is ready at 75 s.) Get in the van with the crew and leave: they'll be pulled over three blocks away.",
 		"hint": "The crew is waiting in the green zone behind the van. Hold {interact} on the van's open back.", "done": "ended"},
 	{"id": "reveal_2", "prompt": "The informant wins. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!", "hint": "", "done": "wait:10"},
+	{"id": "reveal_jobs", "prompt": "Real jobs start in the van on the way there: the host picks tonight's target on the job board: the bank's Head Office or its High Street branch. There the crew votes a way into the vault on the route board, {prep_board} shows the prep board, and Heisting for Dummies hangs on the rack if you're stuck. Dress up your crew member on the Character screen.", "hint": "", "done": "wait:12"},
 ]
 ## Advanced training (#232): its own entry in the main menu, no bots.
 const PART3: Array[Dictionary] = [
@@ -100,26 +101,24 @@ const PART3: Array[Dictionary] = [
 ]
 
 ## Field training (#280): its own entry in the main menu, no bots. One short
-## step each for what the other parts don't teach. The planning board, the
-## negotiator and the police assault are on for this part (heist.training_extras).
+## step each for what the other parts don't teach. The negotiator and the
+## police assault are on for this part (heist.training_extras).
 const PART4: Array[Dictionary] = [
-	{"id": "f4_plan", "prompt": "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact}).",
-		"hint": "Walk into the van by its open back: three signs on the left-hand wall. Each hire costs a share of the take.", "done": "event:hire_changed"},
-	{"id": "f4_start", "prompt": "The inside man opens the office for you on a real job. Start the heist at the van.",
+	{"id": "f4_start", "prompt": "Field training: the rough stuff, done nicely. Start the heist at the van.",
 		"hint": "Hold {interact} on the van's open back.", "done": "started"},
-	{"id": "f4_punch", "prompt": "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)",
+	{"id": "f4_punch", "prompt": "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, limp as a noodle, but everyone hears it.)",
 		"hint": "The mannequin stands by the whiteboard, left as you walk in.", "done": "check:mannequin_out"},
 	{"id": "f4_frisk", "prompt": "Out cold. Someone on every job carries a phone and will call the police: frisk the mannequin (hold {takedown}).",
 		"hint": "Look at the mannequin on the floor and hold {takedown}.", "done": "event:frisked"},
 	{"id": "f4_tie", "prompt": "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold.",
 		"hint": "Out cold, one person can tie them. Miss the knot and they yelp.", "done": "event:hostage_tied"},
-	{"id": "f4_weapons", "prompt": "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys.",
-		"hint": "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}.", "done": "event:held_up"},
+	{"id": "f4_weapons", "prompt": "Take the pistol from the rack in the van and hold up the training guard. Aim ({aim}), then TELL him: tap {talk_to_npc}, type \"hands up!\" and press Enter (hold {talk_to_npc} to say it out loud). Holding {takedown} works too. Nobody gets hurt: the taser and a warning shot are on the same keys.",
+		"hint": "The pistol hangs on the rack inside the van. Aim at the guard within 8 m. With no gun out, {talk_to_npc} just talks: anyone on a job will chat back.", "done": "event:held_up"},
 	{"id": "f4_hostage", "prompt": "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time.",
 		"hint": "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}.", "done": "event:hostage_released"},
 	{"id": "f4_assault", "prompt": "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave.",
 		"hint": "The van is out front. Hold {interact} on its open back.", "done": "ended"},
-	{"id": "f4_done", "prompt": "That's field training: the planning board, punches, phones, the knot, weapons, the negotiator and the police. Good luck out there.",
+	{"id": "f4_done", "prompt": "That's field training: punches, phones, the knot, weapons, orders, the negotiator and the police. Good luck out there.",
 		"hint": "", "done": "wait:8"},
 ]
 
@@ -192,6 +191,15 @@ func steps() -> Array[Dictionary]:
 func current() -> Dictionary:
 	var s := steps()
 	return s[step] if step < s.size() else {}
+
+
+## The part's first reveal step (part 2 has two: the informant, then real jobs).
+func _first_reveal() -> int:
+	var s := steps()
+	for i in s.size():
+		if str(s[i].id).begins_with("reveal"):
+			return i
+	return s.size() - 1
 
 
 func _index_of(id: String) -> int:
@@ -356,9 +364,6 @@ func _on_event(kind: String, data: Dictionary) -> void:
 		offer_advanced = false  # played again instead: the offer's over (it's in the main menu)
 	if not multiplayer.is_server() or finished:
 		return
-	if kind == "started" and part == 4 and current().get("id", "") in ["f4_plan", "f4_start"]:
-		_enter(_index_of("f4_punch"))  # the board is staging only: started without hiring, move on (#280)
-		return
 	if kind == "started" and part == 3:
 		_unmask_everyone()  # Advanced training: casing (#232)
 		heist.office_door_open = true  # the lesson is masks and tapes, not lockpicks
@@ -394,7 +399,7 @@ func _on_event(kind: String, data: Dictionary) -> void:
 		_restart_advanced.call_deferred()
 		return
 	# Part 2 (#518): an alarm would bring the police before the sting is set: call it off.
-	if kind == "alarm_raised" and part == 2 and current().get("id", "") != "reveal_2":
+	if kind == "alarm_raised" and part == 2 and not str(current().get("id", "")).begins_with("reveal"):
 		_calm_alarm()
 		if current().get("id", "") == "sab_mission":
 			_one_mission.call_deferred()  # the alarm swapped face time away (#519): the lesson's mission again
@@ -402,10 +407,8 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	# The heist ended before its step (escaped early, or everyone got caught):
 	# go to the part's reveal instead of getting stuck.
 	if kind == "ended" and current().get("done", "") != "ended" and not current().get("id", "").begins_with("reveal"):
-		_enter(steps().size() - 1)
+		_enter(_first_reveal())
 		return
-	if kind == "hire_changed" and not data.get("hired", false):
-		return  # a cancel isn't a hire (#280 review)
 	var done: String = current().get("done", "")
 	if done == kind or (done.begins_with("event:") and kind in done.substr(6).split("|")):
 		if done.begins_with("event:") and not current().get("any", false) and Network.is_bot(int(data.get("by", 0))):
@@ -771,10 +774,6 @@ func _on_enter(id: String) -> void:
 					m.frisked = false
 				if not (m.is_out() or m.is_restrained()):
 					m.knock_out(Takedowns.OUT_TIME)  # the punch was skipped: as the prompt says
-		"f4_plan":
-			var pl = heist.get_planning()
-			if pl != null:
-				pl.hires = PackedStringArray()  # a fresh course: nobody hired yet
 		"f4_hostage":
 			var mh := _mannequin()
 			if mh != null and mh.cstate != Civilian.CState.TIED:

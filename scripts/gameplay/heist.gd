@@ -201,7 +201,6 @@ var _bonk: Bonk  # thrown things hit people (#335)
 var _weapons: Weapons
 var _holdup_lines: HoldupLines
 var _negotiation: Negotiation
-var _planning: Planning
 var _surprises: Surprises
 var _nights: BankNights  # tonight's event on the bank (bank_nights.gd)
 var _footsteps: Footsteps
@@ -525,10 +524,6 @@ func banner_extras(peer: int) -> PackedStringArray:
 
 func get_negotiation() -> Negotiation:
 	return _negotiation
-
-
-func get_planning() -> Planning:
-	return _planning
 
 
 func get_surprises() -> Surprises:
@@ -1193,7 +1188,7 @@ static func staging_banner(is_host: bool, job_line: String, ways: int, at_van :=
 
 
 ## The full brief for the HUD's brief panel: a heading with the tier, then
-## every brief() line unpacked (the target, the ways in, hired help) but the
+## every brief() line unpacked (the target, the ways in) but the
 ## main job's, which the banner above it already shows.
 func brief_panel_lines() -> PackedStringArray:
 	var out := PackedStringArray([tr("THE JOB") + "   ·   " + tr(Difficulty.get_tier(difficulty).name)])
@@ -2208,8 +2203,6 @@ func brief() -> Array[String]:
 		lines.push_front(I18n.pack("SCORE LINE: the job, or a share of the loot, sized up when you get there."))
 	if _job != null and _job.brief_line() != "":
 		lines.push_front(_job.brief_line())  # the job (#227) comes first, then the score line
-	if _planning != null:
-		lines.append_array(_planning.brief_lines())  # hired help (#206)
 	return lines
 
 
@@ -2520,11 +2513,6 @@ func _build_shared() -> void:
 	_negotiation.name = "Negotiation"
 	_negotiation.heist = self
 	add_child(_negotiation)
-	# The planning board (#206): hired help, on the van's east side.
-	_planning = Planning.new()
-	_planning.name = "Planning"
-	_planning.heist = self
-	add_child(_planning)
 	RouteBoard.attach(self)  # vault routes (#466): the van's three routes into the vault (Grand Bank)
 	# Drill jams and lockpick pins (#228).
 	_skill = SkillChecks.new()

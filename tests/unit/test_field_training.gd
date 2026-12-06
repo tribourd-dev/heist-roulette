@@ -1,8 +1,8 @@
 extends GutTest
 ## Field training (#280): Part 4 of the practice warehouse, from the main menu
 ## or --tutorial-part=4. One short step each for what the other parts don't
-## teach: the planning board, punching, frisking for a phone, the knot,
-## weapons, the negotiator and the police assault.
+## teach: punching, frisking for a phone, the knot, weapons (a hold-up said
+## out loud, #831), the negotiator and the police assault.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const MainMenuScript := preload("res://scripts/ui/main_menu.gd")
@@ -52,30 +52,24 @@ func test_part_four_steps() -> void:
 		assert_ne(s.prompt, "", s.id)
 		var d: String = s.done
 		assert_true(d.begins_with("event:") or d.begins_with("check:") or d.begins_with("wait:") or d in ["started", "ended"], s.id)
-	assert_eq(ids, ["f4_plan", "f4_start", "f4_punch", "f4_frisk", "f4_tie", "f4_weapons", "f4_hostage", "f4_assault", "f4_done"])
+	assert_eq(ids, ["f4_start", "f4_punch", "f4_frisk", "f4_tie", "f4_weapons", "f4_hostage", "f4_assault", "f4_done"])
 
 
 func test_starts_part_four_in_the_warehouse_without_bots() -> void:
 	assert_eq(tut.part, 4)
-	assert_eq(tut.current().id, "f4_plan")
+	assert_eq(tut.current().id, "f4_start")
 	assert_eq(heist.level_id, "training")
 	assert_true(Network.bot_ids.is_empty(), "no bots: the lessons are yours")
 	assert_string_contains(tut.heading(), "FIELD TRAINING")
 
 
 func test_the_extras_are_on_for_this_lesson_only() -> void:
-	assert_true(heist.get_planning().enabled(), "the planning board")
 	assert_true(heist.get_negotiation().enabled(), "the negotiator")
 	assert_true(heist.assault_enabled(), "the police assault")
 	Network.tutorial_part = 1
 	tut._setup_part(1)
-	assert_false(heist.get_planning().enabled(), "not in the other parts")
+	assert_false(heist.get_negotiation().enabled(), "not in the other parts")
 	assert_false(heist.assault_enabled())
-
-
-func test_hiring_help_finishes_the_planning_step() -> void:
-	heist.get_planning().toggle("inside_man")
-	assert_eq(tut.current().id, "f4_start")
 
 
 func test_start_then_punch_the_mannequin() -> void:
@@ -140,7 +134,7 @@ func test_ending_early_restarts_part_four() -> void:
 	heist._end(HeistScript.State.FAILED, I18n.pack("busted"))
 	await wait_process_frames(2)
 	assert_false(tut.finished)
-	assert_eq(tut.current().id, "f4_plan", "back to the start of the course")
+	assert_eq(tut.current().id, "f4_start", "back to the start of the course")
 
 
 func test_skipping_through_part_four_finishes() -> void:
@@ -218,19 +212,25 @@ func test_leaving_clears_the_extras() -> void:
 	assert_false(heist.training_extras, "a later game on the warehouse is plain practice")
 
 
-func test_a_restart_clears_the_hire_and_cancelling_doesnt_count() -> void:
-	var pl = heist.get_planning()
-	pl.toggle("inside_man")
+## #831: the hired help board is gone, and the course doesn't mention it.
+func test_no_hiring_in_field_training() -> void:
+	assert_eq(tut.current().id, "f4_start", "the course starts at the van")
+	for s in Tutorial.PART4:
+		for key in ["prompt", "hint"]:
+			var text: String = s.get(key, "")
+			assert_false("hire" in text.to_lower() or "planning board" in text.to_lower(), "%s: %s" % [s.id, text])
+
+
+## #831: the hold-up step teaches saying it (talk to anyone, #383) as well as the key.
+func test_the_hold_up_can_be_said_out_loud() -> void:
+	var s: Dictionary = Tutorial.PART4[tut._index_of("f4_weapons")]
+	assert_string_contains(s.prompt, "{talk_to_npc}")
+	assert_string_contains(s.prompt, "hands up")
+	assert_eq(s.done, "event:held_up", "a spoken hold-up emits the same event as the key's")
 	heist.start_heist()
-	tut._restart_advanced()
-	assert_false(pl.is_hired("inside_man"), "the course starts over with nobody hired")
-	assert_eq(tut.current().id, "f4_plan")
-	pl.toggle("inside_man")
-	pl.toggle("inside_man")  # hire then cancel: the last one was a cancel
-	assert_eq(tut.current().id, "f4_start", "the hire counted; the cancel after it doesn't move anything back")
-	tut._restart_advanced()
-	heist.heist_event.emit("hire_changed", {"by": 1, "id": "inside_man", "hired": false})
-	assert_eq(tut.current().id, "f4_plan", "a cancel alone isn't a hire")
+	_goto("f4_weapons")
+	heist.heist_event.emit("held_up", {"by": _id(), "target": "guard:GuardCardboard"})
+	assert_eq(tut.current().id, "f4_hostage")
 
 
 func test_the_mannequin_is_only_punchable_in_field_training() -> void:

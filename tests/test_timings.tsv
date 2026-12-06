@@ -141,7 +141,6 @@ res://tests/unit/test_perf_probe.gd	1.990
 res://tests/unit/test_perks.gd	2.049
 res://tests/unit/test_physical_items.gd	27.964
 res://tests/unit/test_pings.gd	0.473
-res://tests/unit/test_planning.gd	2.446
 res://tests/unit/test_player_lockout.gd	0.118
 res://tests/unit/test_player_routing.gd	1.055
 res://tests/unit/test_police.gd	4.762

@@ -33,7 +33,6 @@ const TAPE_SHARE := 0.5
 const QUIET_BONUS := 0.25
 const SHORT_SHARE := 0.5
 const FULL_PAY_TIME := 120.0
-## Planning (#206): hired help is paid out of every cut (ctx "hired_share").
 const MAX_PAYOUT := 25000
 ## The most any level may raise its cap to (Level.pacing() "max_payout": the
 ## Head Office's 15-minute job, stage 6): what a profile accepts from a host.
@@ -95,9 +94,6 @@ static func payout(peer: int, ctx: Dictionary) -> Dictionary:
 				# Quiet: a win with no alarm ever, and your face not on the tapes.
 				if escaped and not short and not ctx.get("alarm_rang", true) and not ctx.get("taped", false):
 					lines.append([I18n.pack("Quiet job: nobody heard a thing"), int(take * QUIET_BONUS) / ROUND_TO * ROUND_TO])
-				var hired := float(ctx.get("hired_share", 0.0))
-				if hired > 0.0:
-					lines.append([I18n.pack("Hired help"), -(int(take * hired) / ROUND_TO * ROUND_TO)])
 				if ctx.get("taped", false):
 					lines.append([I18n.pack("Your face is on the security tapes"), -(int(take * TAPE_SHARE) / ROUND_TO * ROUND_TO)])
 		won = ctx.get("state", -1) == STATE_ESCAPED and escaped and ctx.get("haul_ok", true)

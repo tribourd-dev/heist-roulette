@@ -134,7 +134,8 @@ func _run() -> void:
 	_heist.request_interact("van")
 	await _until("reveal_2", 8.0)
 	print("[dev-tutorial] part 2 ended: winner=%s" % winner[0])
-	await _wait_for(func() -> bool: return _tut.finished, 15.0)
+	await _until("reveal_jobs", 14.0)
+	await _wait_for(func() -> bool: return _tut.finished, 16.0)
 	print("[dev-tutorial] done: finished=%s" % _tut.finished)
 	# Straight on to Advanced training, as the end of the tutorial offers.
 	print("[dev-tutorial] advanced training offered=%s" % _tut.offer_advanced)
@@ -163,13 +164,10 @@ func _run_advanced(label := "done") -> void:
 	print("[dev-tutorial] %s: finished=%s" % [label, _tut.finished])
 
 
-## Field training (#280): hire, punch, frisk, tie, hold up, release a hostage,
-## then the assault and the van. A step that doesn't come prints STUCK and the
-## run ends "finished=false".
+## Field training (#280): punch, frisk, tie, hold up (said out loud, #831),
+## release a hostage, then the assault and the van. A step that doesn't come
+## prints STUCK and the run ends "finished=false".
 func _run_field() -> void:
-	await _until("f4_plan")
-	_heist.get_planning().toggle("inside_man")
-	print("[dev-tutorial] hired: %s" % _heist.get_planning().is_hired("inside_man"))
 	await _until("f4_start")
 	await _go(Vector3(0, 0.1, 5.4))
 	_heist.request_interact("van")
@@ -180,6 +178,9 @@ func _run_field() -> void:
 	_heist.get_punches().punch(_id(), m.global_position - _me.global_position)
 	await _until("f4_frisk")
 	print("[dev-tutorial] mannequin out=%s phone=%s" % [m.is_out(), m.has_phone])
+	await _wait(1.0)  # the punch knocks it limp (#409): let it land, then step up to it
+	await _go(m.global_position + Vector3(0, 0.1, 0.9))
+	_face(m.global_position)
 	var tds: Takedowns = _heist.get_takedowns()
 	tds.request_action_start("civ:" + m.name)
 	await _until("f4_tie", 4.0)
@@ -195,10 +196,12 @@ func _run_field() -> void:
 	var guard: Node3D = _heist.get_guards()[0]
 	await _go(_in_front_of(guard, 4.0))
 	_face(guard.global_position)
-	var w = _heist.get_weapons()
-	w.request_action_start("guard:" + guard.name)
+	# The hold-up said out loud (#383, #831): aiming down the sights, typed, as TalkInput sends it.
+	_me.set("aiming", true)
+	var talk: TalkNet = _heist.get_node("TalkNet")
+	talk.say("hands up!", guard.get_path(), TalkNet.MODE_DIRECT)
 	await _until("f4_hostage", 4.0)
-	w.request_action_end()
+	_me.set("aiming", false)
 	_heist.request_drop()  # the pistol: one free hand for the drag
 	await _go(m.global_position + Vector3(0.8, 0.1, 0))
 	_heist.request_take_target("civ:" + m.name)

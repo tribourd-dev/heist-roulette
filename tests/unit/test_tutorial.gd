@@ -44,7 +44,19 @@ func test_every_step_has_a_prompt_and_a_way_to_finish() -> void:
 			var d: String = s.done
 			assert_true(d.begins_with("event:") or d.begins_with("check:") or d.begins_with("wait:") or d in ["started", "ended"], s.id)
 	assert_eq(Tutorial.PART1.size(), 14)
-	assert_eq(Tutorial.PART2.size(), 7)
+	assert_eq(Tutorial.PART2.size(), 8)
+
+
+## #831: every {key} a step names is a real input action (or one of the
+## glyphs' extras), so a renamed or removed control shows up here.
+func test_every_key_in_the_steps_is_a_real_control() -> void:
+	var re := RegEx.create_from_string("[{]([a-z_]+)[}]")
+	for list in [Tutorial.PART1, Tutorial.PART2, Tutorial.PART3, Tutorial.PART4]:
+		for s in list:
+			for key in ["prompt", "hint"]:
+				for m in re.search_all(str(s.get(key, ""))):
+					var action := m.get_string(1)
+					assert_true(InputMap.has_action(action) or Glyphs.EXTRA.has(action), "%s: {%s}" % [s.id, action])
 
 
 func test_starts_part_one_in_the_warehouse_with_bots() -> void:
