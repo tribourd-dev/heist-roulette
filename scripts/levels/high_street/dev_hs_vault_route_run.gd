@@ -65,6 +65,8 @@ static var _assists: PackedStringArray = []
 ## keyholder) walking along beside; and it waits for the time lock's window
 ## rather than winding the clock (`timed`).
 static var walker := Callable()
+## The timed crew run's wait (#621): one careful tick of waiting about.
+static var lurker := Callable()
 static var companion: Node3D = null
 static var timed := false
 

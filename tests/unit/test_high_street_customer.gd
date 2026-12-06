@@ -154,7 +154,7 @@ func test_a_window_doesnt_key_in_the_override() -> void:
 	heist.get_node("RouteBoard").lock(0)
 	heist.start_heist()
 	var gate: TimeLockGate = _o("timelock_gate")
-	lvl.clock.elapsed = BankClock.next_window(lvl.clock.schedule, 0.0) + 1.0
+	lvl.clock.elapsed = BankClock.next_window(lvl.clock.schedule, 0.0, lvl.clock.schedules) + 1.0
 	gate._physics_process(0.016)
 	assert_true(gate.open, "the window: the time lock opens by itself")
 	_look()

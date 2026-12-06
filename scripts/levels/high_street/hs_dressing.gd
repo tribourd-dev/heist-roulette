@@ -78,7 +78,7 @@ const ROOMS := {
 	"CAF": ["CAF", "public"], "LOA": ["LOA", "public"], "LOK": ["MAI", "service"],
 	"BRK": ["BRK", "service"], "CSH": ["CSH", "office"], "REC": ["ARC", "archive"], "MGR": ["MGR", "exec"],
 	"MTG": ["CTL", "office"], "SEC": ["SRV", "office"], "CNT1": ["CAN", "service"], "LNG": ["LNG", "exec"],
-	"DEP": ["DIN", "public"], "ARC": ["ARC", "archive"], "CNT": ["CNT", "archive"],
+	"ARC": ["ARC", "archive"], "CNT": ["CNT", "archive"],  # the deposit hall is HSDepositHall's (#836)
 	"BOI": ["REN", "works"], "PLT": ["PMP", "plant"],
 }
 

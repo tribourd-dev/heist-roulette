@@ -1106,7 +1106,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {}
 		# Lockpicks open it quietly; anyone can break it, but guards hear that (#44).
 		if carried_tool(peer) == "lockpicks":
-			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME, "pins": SkillChecks.PINS, "beat": "pick"}  # timing pins (#228)
+			return {"prompt": "Pick the lock", "time": DOOR_PICK_TIME, "puzzle": "pins", "tool": "lockpicks"}  # springy pins (#629)
 		return {"prompt": "Break the door open (loud)", "time": DOOR_BREAK_TIME,
 			"hint": "Needs lockpicks to open quietly"}
 	if target == "panel":
@@ -1758,6 +1758,9 @@ func start_heist() -> void:
 	if _lemons:
 		_lemons.choose()  # tonight's lemon, before anyone can pick a tool up (#336)
 	heist_started.emit()
+	for id: String in Network.dev_open:  # --dev-open (#830): opened from the start, for screenshots
+		if level != null and level.obstacles.has(id) and level.obstacles[id].get("open") != null:
+			level.obstacles[id].open = true
 
 
 ## Back to a fresh heist in STAGING: everything reset, guards and cameras idle.

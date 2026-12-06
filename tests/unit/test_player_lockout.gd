@@ -32,6 +32,9 @@ func before_each() -> void:
 	player = PLAYER_SCENE.instantiate()
 	player.name = str(multiplayer.get_unique_id())  # we are its authority
 	add_child_autofree(player)
+	# Park it far from the origin, where colliders left in the shared physics
+	# space by earlier test files (a late-freed floor or wall) can't block it (#693).
+	player.global_position = Vector3(40000.0, 5.0, 40000.0)
 	Network.dev_bot = true
 
 

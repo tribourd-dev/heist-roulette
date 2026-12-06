@@ -174,7 +174,9 @@ func test_density_props_walls_and_plates() -> void:
 			decor += 1
 	assert_gte(records, 3, "the archive's records shelves")
 	assert_gte(decor, 40, "wall pieces along the walls: %d" % decor)
-	assert_gte(int(lvl.dressing.plates), 15, "name plates on the dressed rooms: %d" % int(lvl.dressing.plates))
+	# The deposit hall's plate is HSDepositHall's now (#836: Plate_DEP), not the dressing's.
+	assert_gte(int(lvl.dressing.plates), 14, "name plates on the dressed rooms: %d" % int(lvl.dressing.plates))
+	assert_not_null(lvl.find_child("Plate_DEP", true, false), "and the deposit hall's own")
 
 
 ## The overheads (#619): every ceiling piece hangs from the ceiling's underside and its lowest

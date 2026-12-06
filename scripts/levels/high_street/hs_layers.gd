@@ -61,8 +61,9 @@ const DAY_GATE := Vector3(10.55, -3.7, -23.85)
 const DAY_GATE_W := 2.62
 ## The checkpoint guard's post (B1, beside the flight) and the deposit clerk's desk.
 const CHECKPOINT_GUARD: Array[Vector3] = [Vector3(3.5, -3.7, -24.5), Vector3(3.5, -3.7, -30.5)]
-const DEPOSIT_DESK := Vector3(-14, -3.7, -15)
-const DEPOSIT_CLERK := Vector3(-14, -3.7, -16.5)
+## The desk stands at the hall's reception, by the deposit stair's door (#836: HSDepositHall), its front (+z) to the queue lane.
+const DEPOSIT_DESK := Vector3(8, -3.7, -15.4)
+const DEPOSIT_CLERK := Vector3(8, -3.7, -16.8)
 ## Every gate in a doorway of the room table: [storey, room a, room b, id].
 const DOOR_GATES := [
 	[0, "HAL", "TLR", "teller_gate"], [0, "STE", "ANT", "staff_door"], [0, "LNE", "LOK", "side_door"], [0, "HAL", "ANT", "glass_door"],
@@ -91,7 +92,8 @@ const DIGIT_2_SPOTS := {
 ## office's safe book (ground floor) and the wall clocks (centre of the face).
 const CONSOLE := Vector3(8, 3.7 + 0.6, -32.6)
 const SAFE_BOOK := Vector3(-2, 0.5, -33.4)
-const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.6, -11.75)]
+const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.6, -11.75),
+	Vector3(8, -3.7 + 2.6, -17.75)]  # the deposit hall's, over the clerk's desk (#836)
 const C_STEEL := Color(0.35, 0.38, 0.42)
 const C_PANEL := Color(0.25, 0.3, 0.35)
 ## The head teller waits by the tellers' line, on the hall's side.
@@ -210,11 +212,24 @@ static func _day_gate(lvl: HighStreetLevel, id: String, n: String, at: Vector3, 
 
 # --- Layer 3: the time lock ---------------------------------------------------------------
 
+## High Street's time-lock schedules: the Grand Bank's (BankClock.SCHEDULES),
+## but the one-window night opens at 5:30 for 2.5 minutes, not at minute 6 for
+## 90 s (#621). The Night Shift slips the gate after the digits and the breaker
+## (#829's walking order), at about 6:20-7:15 by the bot runs; one window round
+## then keeps a crew on pace with neither a long wait nor a shut gate.
+const TIME_LOCKS := [
+	{"first": 240.0, "every": 240.0, "length": 45.0},
+	{"first": 180.0, "every": 180.0, "length": 30.0},
+	{"first": 330.0, "every": 0.0, "length": 150.0},
+]
+
+
 static func _time_lock(lvl: HighStreetLevel) -> void:
 	lvl.clock = BankClock.new()
 	lvl.clock.name = "BankClock"
 	lvl.clock.heist = lvl.heist
-	lvl.clock.schedule = lvl.choice("timelock", BankClock.SCHEDULES.size())
+	lvl.clock.schedules = TIME_LOCKS
+	lvl.clock.schedule = lvl.choice("timelock", TIME_LOCKS.size())
 	lvl.add_child(lvl.clock, true)
 	for at in CLOCK_FACES:
 		var c := WorldSign.on_wall(lvl, "WallClock", BankClock.face(0.0), lvl._m(at), Storey.y(Storey.of(at.y)), 1.2, 40,

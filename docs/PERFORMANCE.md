@@ -684,3 +684,30 @@ High Street costs the host less than the Grand Bank on every count. In the windo
 | The Fire Drill | 3:44-3:45 | 4:32-4:34 | 4:36-4:37 | 8:08-8:41 | $69,600-71,700 |
 
 Greedy takes about 1.3-2× as long as grab-and-go, so the choice between them is real. But the ideal crew finishes grab-and-go on The Customer and The Fire Drill in under 5 minutes. That's half the spec's 9-10-minute run and #621's 10-minute grab-and-go; only The Night Shift reaches it. Guards, staff, mistakes and talking will add time. The human playtest (#625) should measure how much before #621 retunes anything.
+
+## High Street with the guards walking (#621), 2026-12-06
+
+`--dev-grand-run --level=high_street`, crew 3, the guards on their rounds, on main after #826 (the café back) and #829 (routes in walking order).
+- The crew walks as the Grand Bank's does: `DevCarefulCrew`, shared since #621, with cover, back-offs, coins and takedowns. A leg whose steps don't happen 600 times in a row (the body pushed back by a floor's edge or a wall) walks the navmesh's path instead, at most 2 replans deep, then the leg is skipped; the done line counts both. Waiting for or backing off from a guard doesn't count.
+- Civilians and cameras are parked; the lockpicks are shared.
+- Run with `--fixed-fps 60`, which makes each run deterministic per layout. Each route had its own process, seeds 0, 1, 2 and 7.
+- High Street's own time-lock table (`HSLayers.TIME_LOCKS`): the one-window night opens at 5:30 for 2.5 minutes.
+- All 12 routes completed with no alarm, no script errors, off-mesh 0, no leg replanned or skipped.
+
+| Route | Vault reached | Score line met | Grab-and-go | Greedy | Hid (s each) | Takedowns | Close calls |
+|---|---|---|---|---|---|---|---|
+| The Customer | 2:23 | 4:25-4:57 | 4:30-5:07 | 9:30-12:00 | 91-204 | 3-4 | 0-1 |
+| The Night Shift | 11:18-12:46 | 12:38-14:02 | 12:48-14:05 | 16:24-19:58 | 67-136 | 4-6 | 0 |
+| The Fire Drill | 6:19-8:13 | 7:07-9:49 | 7:10-9:52 | 10:47-17:55 | 33-280 | 3-5 | 0-1 |
+
+Grab-and-go averaged over the three routes: 8:18 (seed 0), 9:32 (1), 8:47 (2), 9:15 (7); 8:58 over all four. The owner's call (`docs/DECISIONS.md`, 2026-12-06): the spec's 9-10 minutes is that average, and the routes keep their own pace.
+
+The time lock:
+- Seed 7's outlier was the time lock's single window, not a guard. Before #829 the crew reached the gate by minute 3:36 and waited 148 s for the window at minute 6.
+- #829 moved the Night Shift's gate after the digits and the breaker, so crews now arrive at about 6:20-7:15. A window at minute 4 (this PR's first trim) had shut by then.
+- The window at 5:30-8:00 means seed 7 waits 0 s. Seeds 0-2 (the 4-minute schedule) wait 92-105 s for the window at minute 8.
+
+Greedy takes 1.6-2.4× as long as grab-and-go on The Customer and 1.3-1.8× on the others.
+
+Refactor check: the Grand Bank's `--dev-grand-run` (seed 0, `--fixed-fps 60`) prints the same lines before and after the careful walker moved into `DevCarefulCrew`: 12:45, $90,000, 10 takedowns, 3 close calls.
+

@@ -1183,6 +1183,9 @@ msgstr ""
 msgid "Boiler room"
 msgstr ""
 
+msgid "Boing!"
+msgstr ""
+
 msgid "Bold — notices fast, runs to report fast"
 msgstr ""
 
@@ -2243,6 +2246,9 @@ msgstr ""
 
 msgid "EMP"
 msgstr "PEM"
+
+msgid "ENQUIRIES AND VIEWINGS"
+msgstr ""
 
 msgid "ESCAPED BEFORE"
 msgstr ""
@@ -5255,6 +5261,9 @@ msgstr ""
 msgid "Push the gold cart ($%s)"
 msgstr ""
 
+msgid "Push the stiff pin up until it trembles, then let go"
+msgstr ""
+
 msgid "Push to talk (V)"
 msgstr "Apertar para falar (V)"
 
@@ -5493,6 +5502,9 @@ msgstr ""
 msgid "Running out to the alley"
 msgstr ""
 
+msgid "SAFE DEPOSIT"
+msgstr ""
+
 msgid "SAFE ROOM — the collector's prize, behind a steel door upstairs"
 msgstr ""
 
@@ -5605,6 +5617,9 @@ msgid "STORES"
 msgstr ""
 
 msgid "STORES - SIGN TOOLS OUT"
+msgstr ""
+
+msgid "STRONGROOM"
 msgstr ""
 
 msgid "STUDY — keyed lock, a wall safe inside"
@@ -6124,6 +6139,9 @@ msgid "Storm the yacht"
 msgstr ""
 
 msgid "Street hatch by Penny's. Mind your head."
+msgstr ""
+
+msgid "Strongroom"
 msgstr ""
 
 msgid "Stuck to the plan"
@@ -8033,6 +8051,9 @@ msgid "VAULT — a mock one (it still needs the drill)"
 msgstr "COFRE — de mentira (ainda precisa da furadeira)"
 
 msgid "VAULT — thermal-locked door; what cuts it runs hot"
+msgstr ""
+
+msgid "VIEWING ROOMS"
 msgstr ""
 
 msgid "Valet"

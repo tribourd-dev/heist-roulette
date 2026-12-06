@@ -32,11 +32,17 @@ const TEXTURES := "res://assets/textures/high_street/"
 ## Half a wall's thickness: a face stands this far off its grid line.
 const T := Level.WALL_T / 2.0
 ## Rooms dressed as back-of-house whatever their access.
-const WORKS: Array[String] = ["CAK", "FRZ", "BOI", "CEL", "PLT", "BLK"]
+const WORKS: Array[String] = ["CAK", "FRZ", "BOI", "PLT", "BLK"]
 ## The café's rooms: their outside faces are the café's (CFU: its shut upper storey, #823).
 const CAFE: Array[String] = ["CAF", "CAK", "FRZ", "CFU"]
-## Rooms left rough, no sheet (the forgotten coal workings, #823, and the mine under the vault, #830; the art pass dresses them).
-const ROUGH: Array[String] = ["MIN", "INC", "DRF", "UVL"]
+## Rooms left rough, no sheet (none since #823's art pass gave the coal workings their own, OLD).
+const ROUGH: Array[String] = []
+## The old rooms under the café and their own styles (#823's art): the wine cellar's brick, the coal
+## workings' rock and seam, the old tunnel's (a crawl: the foot of the same sheet). Their pieces are in
+## the cellar and mine kit (OLD_KIT), not the walls'. The mine under the vault (#830: the incline's
+## landing, the drift and the working under the vault) wears the workings' rock too.
+const OLD := {"CEL": "cellar", "MIN": "mine", "TUN": "tunnel", "INC": "mine", "DRF": "mine", "UVL": "mine"}
+const OLD_KIT := "res://assets/models/high_street/hs_cellar_mine.glb"
 ## Style -> [seg piece, corner piece, sheet, the pattern's period along the wall (m), the bay piece or ""].
 const STYLES := {
 	"public": ["seg_interior", "corner_interior", "hs_wall_public", 1.0, "bay_panel"],
@@ -49,6 +55,9 @@ const STYLES := {
 	"cafe_upper": ["seg_facade_upper", "corner_facade_upper", "hs_wall_cafe_upper", 2.0, "bay_window"],
 	"roof": ["seg_facade_upper", "corner_facade_upper", "hs_wall_bank_upper", 0.0, ""],
 	"parapet": ["seg_parapet", "corner_parapet", "hs_wall_bank_parapet", 1.0, ""],
+	"cellar": ["seg_cellar", "", "hs_wall_cellar", 1.0, ""],
+	"mine": ["seg_mine", "", "hs_wall_mine", 1.0, ""],
+	"tunnel": ["seg_tunnel", "", "hs_wall_mine", 1.0, ""],
 }
 const TRIM := "hs_wall_trim"
 const GLOW := "glow"
@@ -70,9 +79,10 @@ const SHORT := 0.6
 ## Doorways that keep their own surround (the hall's glass door, HSHall; the vault door, HSVaultDoorArt) or stay rough (the tunnel's hatches).
 const NO_CASING: Array = [["HAL", "ANT"], ["GTH", "VLT"], ["CEL", "MIN"], ["DRF", "UVL"]]
 ## Walls with something built along them (the tellers' counter): no pilasters or lamps. [storey, room, "h"/"v", line].
-const PLAIN_WALLS: Array = [[0, "HAL", "h", -12]]
+const PLAIN_WALLS: Array = [[0, "HAL", "h", -12], [-1, "DEP", "h", -18], [-1, "DEP", "h", -6]]  # #836: the deposit hall's furnished long walls
 ## Roughness per sheet (the glazed faces shine).
-const ROUGHNESS := {"hs_wall_public": 0.55, "hs_wall_bank_ground": 0.5, "hs_wall_vault": 0.42, "hs_wall_works": 0.5}
+const ROUGHNESS := {"hs_wall_public": 0.55, "hs_wall_bank_ground": 0.5, "hs_wall_vault": 0.42, "hs_wall_works": 0.5,
+	"hs_wall_cellar": 0.85, "hs_wall_mine": 0.88}
 ## How much of each sheet's painted value the material keeps (default DEFAULT_VALUE). The sheets are painted at
 ## the art bible's palette; the High Street profile (exposure 1.1, saturation 1.3) and the sun on the street
 ## lift them, so the faces in full sun keep the least.
@@ -105,6 +115,8 @@ static func style(k: int, here: String, there: String, kind := "wall") -> String
 			return "roof"
 		var building := "cafe" if there in CAFE else "bank"
 		return building + ("_ground" if k == 0 else "_upper")
+	if kind == "wall" and OLD.has(here):
+		return OLD[here] if ResourceLoader.exists(OLD_KIT) else ("works" if here == "CEL" else "")
 	if here_kind != HSRooms.ROOM or kind != "wall" or here in ROUGH:
 		return ""
 	if here in WORKS:
@@ -493,7 +505,14 @@ static func _read_kit() -> void:
 	_kit_read = true
 	if not uses_kit():
 		return
-	var packed := load(KIT) as PackedScene
+	_read_file(KIT)
+	if ResourceLoader.exists(OLD_KIT):
+		_read_file(OLD_KIT)
+
+
+## One file's wall__<piece> meshes into _kit.
+static func _read_file(path: String) -> void:
+	var packed := load(path) as PackedScene
 	if packed == null:
 		return
 	var root: Node = packed.instantiate()

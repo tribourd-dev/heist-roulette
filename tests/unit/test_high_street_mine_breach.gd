@@ -382,7 +382,7 @@ func test_the_rim_and_rubble_touch_nothing_once_through() -> void:
 	await wait_physics_frames(3)
 	var space: PhysicsDirectSpaceState3D = lvl.get_world_3d().direct_space_state
 	for p: Array in HSMineBreach.pieces():
-		if not str(p[0]) in ["BreachRim", "BreachRubble", "MineRailChamberA", "MineRailChamberB", "CoalTrail"]:
+		if not str(p[0]) in ["BreachRim", "BreachRubble", "ChamberRailA", "ChamberRailB", "CoalTrail"]:
 			continue
 		var s: Vector3 = p[2]
 		var box := BoxShape3D.new()

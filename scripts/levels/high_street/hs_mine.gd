@@ -72,12 +72,12 @@ const PIECES := [
 const LAMPS := [
 	["MineLamp1", Vector3(-28.55, B1 + 2.4, -28.8), false],
 	["MineLamp2", Vector3(-22.45, B1 + 2.4, -31.2), true],
-	["MineLamp3", Vector3(-22.0, B1 + 1.05, -34.4), false],
+	["MineLamp3", Vector3(-22.0, B1 + 1.05, -34.45), false],
 	# Down the inclines (#830): the landing gallery, the drift, the chamber under the vault.
-	["MineLamp4", Vector3(-9.0, B2 + 2.4, -37.6), true],
-	["MineLamp5", Vector3(2.4, B3 + 2.4, -37.6), false],
-	["MineLamp6", Vector3(-6.0, B3 + 2.2, -26.3), false],
-	["MineLamp7", Vector3(-14.7, B3 + 2.2, -28.0), true],
+	["MineLamp4", Vector3(-9.0, B2 + 2.4, -37.55), true],
+	["MineLamp5", Vector3(2.4, B3 + 2.4, -37.55), false],
+	["MineLamp6", Vector3(-6.0, B3 + 2.2, -26.45), false],
+	["MineLamp7", Vector3(-14.55, B3 + 2.2, -28.0), true],
 ]
 ## The warning notice: nailed to the chamber's first timber, facing the boards.
 const NOTICE_AT := Vector3(-25.5, B1 + 2.7, -27.36)

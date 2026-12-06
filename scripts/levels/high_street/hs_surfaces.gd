@@ -30,10 +30,21 @@ const OWN := {
 	"terrazzo": ["res://assets/textures/high_street/hs_floor_terrazzo.png", 4.0, 0.5, Color(0.29, 0.26, 0.22)],
 	"sealed_concrete": ["res://assets/textures/high_street/hs_floor_concrete.png", 4.0, 0.6, Color(0.23, 0.25, 0.27)],
 	"terrazzo_vault": ["res://assets/textures/high_street/hs_floor_terrazzo_vault.png", 4.0, 0.5, Color(0.31, 0.21, 0.16)],
+	"flagstone": ["res://assets/textures/high_street/hs_floor_flagstone.png", 4.0, 0.85, Color(0.3, 0.28, 0.25)],
+	"coal_floor": ["res://assets/textures/high_street/hs_floor_coal.png", 4.0, 0.9, Color(0.13, 0.13, 0.14)],
+	"cellar_boards": ["res://assets/textures/high_street/hs_ceiling_cellar.png", 4.0, 0.85, Color(0.25, 0.19, 0.13)],
+	"coal_roof": ["res://assets/textures/high_street/hs_ceiling_mine.png", 4.0, 0.9, Color(0.17, 0.16, 0.15)],
 }
+## The old rooms under the café (#823's art: the wine cellar, the coal workings, the old tunnel, and since #830 the mine on down under the vault): room ->
+## [floor finish, ceiling finish]. Their slabs are built in MARK's flat colours, which finish() reads back.
+const OLD_ROOMS := {"CEL": ["flagstone", "cellar_boards"], "MIN": ["coal_floor", "coal_roof"], "TUN": ["coal_floor", "coal_roof"],
+	"INC": ["coal_floor", "coal_roof"], "DRF": ["coal_floor", "coal_roof"], "UVL": ["coal_floor", "coal_roof"]}  # the mine under the vault (#830)
+const MARK := {"flagstone": Color(0.3, 0.28, 0.25), "coal_floor": Color(0.13, 0.13, 0.14), "cellar_boards": Color(0.25, 0.19, 0.13),
+	"coal_roof": Color(0.17, 0.16, 0.15)}
 ## The floors' extras: kind -> [how much of the sheet's painted value the material keeps, normal strength (the
 ## sheet's "_normal" twin; 0 = none)]. The other sheets keep DEFAULT_VALUE and carry no normal map.
-const FLOORS := {"terrazzo": [0.93, 0.5], "sealed_concrete": [0.9, 0.6], "terrazzo_vault": [0.95, 0.5]}
+const FLOORS := {"terrazzo": [0.93, 0.5], "sealed_concrete": [0.9, 0.6], "terrazzo_vault": [0.95, 0.5],
+	"flagstone": [1.0, 0.8], "coal_floor": [1.0, 0.9], "cellar_boards": [1.0, 0.7], "coal_roof": [1.0, 0.9]}
 ## A polished floor mirrors the lamps as a soft sheen, not a white blot (StandardMaterial3D's default is 0.5).
 const FLOOR_SPECULAR := 0.3
 const DEFAULT_VALUE := 0.72
@@ -60,7 +71,20 @@ static func finish(color: Color) -> String:
 		return "terrazzo"
 	if color.is_equal_approx(HighStreetLevel.FLOOR_COLOR[HSRooms.VAULT]):
 		return "terrazzo_vault"
+	for kind: String in MARK:
+		if color.is_equal_approx(MARK[kind]):
+			return kind
 	return ""
+
+
+## The flat colour room `code`'s floor is built in: its own finish's (OLD_ROOMS), or `usual`. Pure.
+static func floor_color(code: String, usual: Color) -> Color:
+	return MARK[OLD_ROOMS[code][0]] if OLD_ROOMS.has(code) else usual
+
+
+## The flat colour room `code`'s ceiling is built in. Pure.
+static func ceiling_color(code: String) -> Color:
+	return MARK[OLD_ROOMS[code][1]] if OLD_ROOMS.has(code) else Level.C_CEILING
 
 
 ## Re-skins every finishable batch under `level`.

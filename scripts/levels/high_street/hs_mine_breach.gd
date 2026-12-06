@@ -70,11 +70,13 @@ const PIECES := [
 	# The bank's footing under the gate hall's wall crosses the drift where it turns: squeeze round it.
 	["BankFooting", Vector3(1.825, B3 + 1.7, -31.5), Vector3(2.05, 3.4, 2.0), C_CONCRETE, true],
 	# A pier of the bank's, poured straight across the old rail in the chamber (the rail stops either side).
-	["BankPier", Vector3(-4.0, B3 + 1.35, -27.5), Vector3(0.8, 2.7, 0.8), C_CONCRETE, true],
-	["MineRailChamberA", Vector3(-9.525, B3 + 0.03, -27.7), Vector3(10.15, 0.06, 0.06), C_RUST, false],
-	["MineRailChamberB", Vector3(-9.525, B3 + 0.03, -27.0), Vector3(10.15, 0.06, 0.06), C_RUST, false],
-	["MineRailChamberA", Vector3(-2.475, B3 + 0.03, -27.7), Vector3(2.15, 0.06, 0.06), C_RUST, false],
-	["MineRailChamberB", Vector3(-2.475, B3 + 0.03, -27.0), Vector3(2.15, 0.06, 0.06), C_RUST, false],
+	# The kit's bank_pier's proportions: long across the rail.
+	["BankPier", Vector3(-4.0, B3 + 1.35, -27.5), Vector3(1.1, 2.7, 2.0), C_CONCRETE, true],
+	# The rail (gauge 0.7, as the workings'): not "MineRail*", which HSCellarArt reads as the workings' pair.
+	["ChamberRailA", Vector3(-9.6, B3 + 0.03, -27.6), Vector3(10.0, 0.06, 0.06), C_RUST, false],
+	["ChamberRailB", Vector3(-9.6, B3 + 0.03, -26.9), Vector3(10.0, 0.06, 0.06), C_RUST, false],
+	["ChamberRailA", Vector3(-2.4, B3 + 0.03, -27.6), Vector3(2.0, 0.06, 0.06), C_RUST, false],
+	["ChamberRailB", Vector3(-2.4, B3 + 0.03, -26.9), Vector3(2.0, 0.06, 0.06), C_RUST, false],
 	# Coal dust trodden along the drift (off the incline's foot, west of the footing), and a heap where the
 	# old working stopped.
 	["CoalTrail", Vector3(1.4, B3 + 0.012, -36.0), Vector3(2.6, 0.01, 1.2), C_COAL, false],
