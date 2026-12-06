@@ -186,9 +186,13 @@ func test_overheads_hang_above_head_height() -> void:
 	assert_gt(placed.size(), 60, "overheads placed on layout 0: %d" % placed.size())
 	for p: Dictionary in placed:
 		var k := int(p.k)
-		assert_eq(p.y, Storey.y(k) + Level.WALL_H, "%s in %s hangs from the ceiling" % [p.kind, p.room])
+		# The basement's ceiling is the underside of the street's ground, a thicker slab than a floor's:
+		# its pieces hang from there (not inside the slab), so that much lower.
+		var full := Storey.y(k) + Level.WALL_H
+		var top := minf(full, lvl.ground().position.y) if k == -1 else full
+		assert_eq(p.y, top, "%s in %s hangs from the ceiling" % [p.kind, p.room])
 		var lowest: float = float(p.y) - float(p.drop)
-		assert_gte(lowest, Storey.y(k) + HSOverheads.FLOOR_CLEAR,
+		assert_gte(lowest, Storey.y(k) + HSOverheads.FLOOR_CLEAR - (full - top),
 			"%s in %s: lowest point %.2f m above its floor" % [p.kind, p.room, lowest - Storey.y(k)])
 		assert_lt(Storey.y(k) + 1.8, lowest, "%s in %s: a 1.8 m head walks under it" % [p.kind, p.room])
 

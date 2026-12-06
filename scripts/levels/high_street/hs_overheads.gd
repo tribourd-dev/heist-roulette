@@ -14,7 +14,8 @@ extends RefCounted
 ## A kind the painted props have (HSArtProps' ovh_<kind>, #779 to #784) is drawn
 ## from there, in the same place and box; this kit's piece is its stand-in.
 
-## The lowest a piece may hang above its floor (m): a head is 1.8 m and walks under it.
+## The lowest a piece may hang above its floor (m): a head is 1.8 m and walks under it. (Under the
+## street's thicker ground slab the basement's ceiling is 0.3 m lower, and so are its pieces.)
 const FLOOR_CLEAR := 3.0
 ## Pieces keep this far off every wall (m).
 const MARGIN := 0.6
@@ -97,7 +98,7 @@ static func plan(rooms: Array, keep: Dictionary, holes: Dictionary, panels: Dict
 		var k := int(room.k)
 		if not taken.has(k):
 			taken[k] = []
-		var y := Storey.y(k) + Level.WALL_H
+		var y: float = room.get("top", Storey.y(k) + Level.WALL_H)  # the ceiling's underside
 		for spec: Array in MOOD_KINDS.get(room.mood, []):
 			var kind: String = spec[0]
 			var pitch: float = spec[1]
@@ -157,7 +158,10 @@ static func build(lvl: HighStreetLevel) -> Dictionary:
 		var room: Dictionary = HSRooms.room(code)
 		if room.is_empty():
 			continue
-		rooms.append({"code": code, "k": room.k, "rects": room.rects, "mood": HSDressing.ROOMS[code][1]})
+		var top := Storey.y(int(room.k)) + Level.WALL_H
+		if int(room.k) == -1:  # the street's ground is a thicker slab than a floor: its underside is the basement's ceiling
+			top = minf(top, lvl.ground().position.y)
+		rooms.append({"code": code, "k": room.k, "rects": room.rects, "mood": HSDressing.ROOMS[code][1], "top": top})
 		holes[int(room.k)] = lvl.holes_at(Storey.y(int(room.k)) + Storey.HEIGHT)
 	var panels := {}
 	var half := Vector2(Level.LIGHT_SIZE.x, Level.LIGHT_SIZE.z) / 2.0

@@ -170,7 +170,8 @@ func test_shelves_and_cabinets_stand_against_walls_and_ferns_in_corners() -> voi
 				var gap := INF
 				for r in rects:
 					gap = minf(gap, minf(minf(fp.position.x - r.position.x, r.end.x - fp.end.x), minf(fp.position.y - r.position.y, r.end.y - fp.end.y)))
-				assert_between(gap, 0.0, 0.3, "seed %d: %s in %s has its back to the wall" % [seed_value, p.kind, p.room])
+				# A wall straddles the room's edge: its face is half its thickness inside (no clipping into it).
+				assert_between(gap, Level.WALL_T / 2.0, 0.3, "seed %d: %s in %s has its back to the wall, not in it" % [seed_value, p.kind, p.room])
 				if p.kind in HSDressing.PROPS_TALL:
 					for spot: Rect2 in HSDressing._under_plates(rects):
 						assert_false(spot.intersects(fp), "seed %d: a shelf in %s is not under the room's plate" % [seed_value, p.room])

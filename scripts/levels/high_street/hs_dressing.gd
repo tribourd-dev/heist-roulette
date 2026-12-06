@@ -23,8 +23,9 @@ const DOOR_CLEAR := 1.6
 const STAIR_CLEAR := 1.5
 ## Keep-clear around an interactable (its reach, GBPolishRooms.REACH plus a half metre).
 const REACH := 1.6
-## A cabinet's back off its wall (m).
-const WALL_GAP := 0.05
+## A cabinet's back off its room's edge (m): the wall's face (a wall straddles the edge, half its
+## thickness inside the room) and 2 cm, so nothing stands in the wall.
+const WALL_GAP := Level.WALL_T / 2.0 + 0.02
 ## The grid pitch for island candidates (m) and the most fillers a room takes.
 const PITCH := 2.0
 const MAX_FILLERS := 8
@@ -289,7 +290,7 @@ static func _fit_cabinet(kind: String, rects: Array[Rect2], keeps: Array, walks:
 			if span_hi < span_lo:
 				continue
 			var mid := (span_lo + span_hi) / 2.0
-			for step: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0, 2.5, -2.5, 3.0, -3.0]:
+			for step: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0, 2.5, -2.5, 3.0, -3.0, 3.5, -3.5, 4.0, -4.0]:
 				var t := clampf(mid + step, span_lo, span_hi)
 				var c: Vector2
 				if absf(d.x) > 0.5:
