@@ -52,7 +52,7 @@ func test_mirror_twins_make_the_same_choices() -> void:
 ## skip them), the storeys the steps' rooms cross stay down (the review's 10 and
 ## 20 storey changes came from doubling back), and the texts promise only what's built.
 func test_routes_walk_the_building_in_order() -> void:
-	var most := {"customer": 4, "night_shift": 9, "fire_drill": 6}
+	var most := {"customer": 4, "night_shift": 6, "fire_drill": 6}
 	var compass := RegEx.create_from_string("(?i)\\b(north|south|east|west)")
 	for s in range(0, 20):
 		for r: Dictionary in HSVaultRoutes.routes_for_seed(s):

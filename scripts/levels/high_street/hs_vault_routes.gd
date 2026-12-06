@@ -73,48 +73,35 @@ const CUSTOMER := [
 		"long": "The yard: bags up the staff stair, out over the loading dock and up the alley to the van. Everyone in, and it leaves. That's the job."}],
 ]
 
-## In under the café, along the old tunnel to the coal store and down its hatch
-## to the vault lobby; up the staff stair for the archive's window, the first
-## floor's digits and the roof's breaker; all the way down again to slip the
-## time lock, dial the vault and cut the cage; out by the yard.
+## In under the café and down the forgotten coal mine, which runs under the
+## vault (#830): the freezer's hatch, the cellar's boards, the crawl and the
+## inclines to the old working under the vault; drill up through its floor
+## (no door, no dial, no time lock: the bank never knew the mine was there),
+## cut the cage; bags down the hole and back up the mine, up the old coal
+## shaft's hoist to the café's bin yard, and away round the back lane.
 const NIGHT_SHIFT := [
 	[{"id": "ns_hatch", "short": "Shift the freezer's boxes, down its hatch", "room": "CEL", "layer": 0, "done": {"kind": "zone", "room": "CEL"},
-		"long": "The café's walk-in freezer, behind its kitchen: someone stacked the frozen peas on the floor hatch. Shift every box off it, heave it open and climb down into the old wine cellar, B1. Nobody's been down there in years."}],
-	[{"id": "ns_tunnel", "short": "Find the boarded door, crawl the old mine", "room": "TUN", "layer": 2, "skips": [1],
-		"done": {"kind": "zone", "room": "CST"},
-		"long": "The wine cellar, B1: feel that draught behind the wine rack? Drag it aside and pull the boards off. Behind them, the forgotten coal workings, and the old tunnel under the back lane to the coal store, behind the checkpoint and the staff side both. Crouch where the roof comes down."}],
-	[{"id": "ns_window", "short": "Find the time lock's window in the archive", "room": "ARC", "layer": 3, "prep": true,
-		"done": {"kind": "note", "id": "timelock_window"},
-		"long": "The archive, B1: down the coal store's hatch to the vault lobby, push its door open to the staff stair and climb one flight. The time lock's schedule is filed under T. It opens for a minute at a time nobody remembers."}],
-	[{"id": "ns_digit_desk", "short": "Copy the digit on the manager's desk", "room": "MGR", "layer": 4, "prep": true,
-		"done": {"kind": "note", "id": "digit_1"},
-		"long": "The manager's office, first floor, up the staff stair: the first digit of the combination, on a sticky note. Of course. Next door, the records room has the last one."}],
-	[{"id": "ns_digit_mtg", "short": "Find the second digit in the meeting room", "room": "MTG", "layer": 4, "prep": true,
-		"done": {"kind": "note", "id": "digit_2"},
-		"long": "The meeting room, first floor, along the office corridor: the second digit's on the whiteboard, in last quarter's minutes."},
-		{"id": "ns_digit_lng", "short": "Find the second digit in the lounge", "room": "LNG", "layer": 4, "prep": true,
-		"done": {"kind": "note", "id": "digit_2"},
-		"long": "The executive lounge, first floor, over loans: the second digit's under the decanter."},
-		{"id": "ns_digit_cnt", "short": "Find the second digit in the canteen", "room": "CNT1", "layer": 4, "prep": true,
-		"done": {"kind": "note", "id": "digit_2"},
-		"long": "The staff canteen, first floor, by the staff stair: the second digit's on the birthday list."}],
-	[{"id": "ns_breaker", "short": "Throw the breaker in the plant room", "room": "PLT", "layer": 3, "prep": true,
-		"done": {"kind": "lever", "id": "plt_breaker"},
-		"long": "The plant room, on the roof, at the top of the staff stair: last thing upstairs, the breaker puts the cameras dark for a minute. Then all the way down, quietly."}],
-	[{"id": "ns_slip", "short": "Slip through the time lock in its window", "room": "GTH", "layer": 3,
-		"done": {"kind": "layer", "layer": 3},
-		"long": "The gate hall, B2: down the staff stair, through the lobby door you left open, and watch the lobby's clocks. When the window opens, walk through. Don't dawdle."}],
-	[{"id": "ns_dial", "short": "Dial the vault door: all three digits", "room": "VLT", "layer": 4,
-		"done": {"kind": "layer", "layer": 4},
-		"long": "The vault door, B2, across the gate hall: the manager's digit, tonight's second and the records' last. Dial all three."}],
-	[{"id": "ns_cutters_boi", "short": "Bolt cutters from the boiler room", "room": "BOI", "layer": 5, "prep": true,
+		"long": "The café's walk-in freezer, behind its kitchen: someone stacked the frozen peas on the floor hatch. Shift every box off it, heave it open and climb down into the old wine cellar, B1. Bring the van's drill: it rides in a pocket down the ladder, and you'll want it under the vault."}],
+	[{"id": "ns_boards", "short": "Pull the boards off behind the wine rack", "room": "CEL", "layer": 0,
+		"done": {"kind": "gate", "id": "cellar_boards"},
+		"long": "The wine cellar, B1: feel that draught behind the wine rack? Drag it aside and pull the boards off. Behind them, the old coal workings: a builder walled the mine up when the bank went up on top of it, and everyone forgot it was there."}],
+	[{"id": "ns_tunnel", "short": "Crawl the old mine down under the vault", "room": "UVL", "layer": 0,
+		"done": {"kind": "zone", "room": "UVL"},
+		"long": "Through the forgotten coal workings, crouch along the old tunnel and go down two inclines older than the bank. Squeeze round the bank's footing in the drift, and you're in an old working right under the vault. Its floor is your roof."}],
+	[{"id": "ns_drill", "short": "Drill up through the vault's floor", "room": "UVL", "layer": 4, "skips": [1, 2, 3],
+		"done": {"kind": "gate", "id": "vault_floor"},
+		"long": "Under the vault, B3: climb the crates under the red cross and drill. It's a whole floor: half a minute of drilling, and the drill runs hot. Upstairs they can hear it, so ease off before it bucks and let a friend brace it. Once it's through, climb the rope ladder into the vault. No door, no dial, no time lock."}],
+	[{"id": "ns_cutters_drf", "short": "Bolt cutters from the old drift", "room": "DRF", "layer": 5, "prep": true,
 		"done": {"kind": "gate", "id": "bullion_cage"},
-		"long": "The boiler room, B1, off the staff stair's landing: the bolt cutters on the pipe rack. Take them on the way up to the archive; then, in the vault, the cage, quietly."},
-		{"id": "ns_cutters_cst", "short": "Bolt cutters from the coal store", "room": "CST", "layer": 5, "prep": true,
+		"long": "The old drift, B3, at the foot of the bank's footing: the builders left their bolt cutters down here. Take them on the way past; then, in the vault, the cage, quietly."},
+		{"id": "ns_cutters_van", "short": "Bring the van's bolt cutters for the cage", "room": "VLT", "layer": 5, "prep": true,
 		"done": {"kind": "gate", "id": "bullion_cage"},
-		"long": "The coal store, B1, where the tunnel comes out: the bolt cutters behind the coal. Take them on the way in; then, in the vault, the cage, quietly."}],
-	[{"id": "ns_out", "short": "Up the staff stair, out by the yard and alley", "room": "ALY", "layer": 7, "done": {"kind": "escaped"},
-		"long": "Bags up the staff stair (arms full? the dumbwaiter lifts them to the archive, B1), out over the loading dock, through the yard and up the alley to the van. Everyone aboard, and it leaves."}],
+		"long": "No cutters left down the mine tonight: bring the van's, and let somebody else carry the drill. In the vault, the cage, quietly."}],
+	[{"id": "ns_hoist", "short": "Bags up the old coal shaft to the bin yard", "room": "MIN", "layer": 7,
+		"done": {"kind": "event", "id": "lift_sent", "data": {"lift": "coal_hoist"}},
+		"long": "Drop the bags down the hole onto the crates (nobody climbs with full hands), then carry them back up the inclines and the crawl to the coal workings. The old coal shaft's hoist lifts one bag at a time to the café's bin yard. Gold's too heavy for it: carry gold out through the bank, or leave it."}],
+	[{"id": "ns_out", "short": "Out through the bin yard to the van", "room": "BIN", "layer": 7, "done": {"kind": "escaped"},
+		"long": "Up the freezer's ladder and out the kitchen's back door to the bin yard. Take the bags off the hoist, then go along the back lane and round to the van. Everyone aboard, and it leaves."}],
 ]
 
 ## In by the yard gate and the loading dock, up to the mezzanine for the

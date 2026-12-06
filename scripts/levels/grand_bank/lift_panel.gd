@@ -23,6 +23,8 @@ func _offer(peer: int) -> Dictionary:
 	var bag = heist.carried_bag(peer)
 	if here and bag != null:
 		if bag.get("kind") == "gold" and not lift.physical:
+			if lift.lift_name != "dumbwaiter":  # High Street's old coal hoist (#830)
+				return {"prompt": I18n.t("A gold bar is too heavy for the %s") % lift.label, "time": 0.0, "info_only": true}
 			return {"prompt": "A gold bar is too heavy for the dumbwaiter", "time": 0.0, "info_only": true}
 		if bag.get("bonus"):  # the Founder's Statue
 			return {"prompt": "Not that: carry it out yourself", "time": 0.0, "info_only": true}

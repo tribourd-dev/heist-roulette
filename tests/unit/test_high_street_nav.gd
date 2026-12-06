@@ -5,9 +5,9 @@ extends GutTest
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 ## Off the guards' navmesh: under the café freezer's hatch (a ladder, #823) the wine
-## cellar, the coal workings, the crouch-only coal tunnel and the coal store behind
-## it; and the café's shut upper storey (no way in).
-const CRAWL_ONLY := ["CEL", "MIN", "TUN", "CST", "CFU"]
+## cellar, the coal workings, the crouch-only coal tunnel and the mine on down
+## under the vault (#830); and the café's shut upper storey (no way in).
+const CRAWL_ONLY := ["CEL", "MIN", "TUN", "INC", "DRF", "UVL", "CFU"]
 ## Where the walks start: the street in front of the bank.
 const HUB := Vector3(-10, 0, 12)
 

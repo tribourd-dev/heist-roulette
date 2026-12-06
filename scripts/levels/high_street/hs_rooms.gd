@@ -7,18 +7,23 @@ extends RefCounted
 ## gaps between rooms. The shell (#595), the links (#596), the navmesh (#598)
 ## and the map item all read this; nothing else places a wall.
 ##
-## Storeys: -2 the vault level, -1 cash services, 0 ground, 1 first floor, 2
-## the roof (Storey.y). The bank is x -22..22, z -34..0; the café next door
+## Storeys: -3 the old mine's deepest workings (no bank down there: the mine
+## is older than the bank, #830), -2 the vault level, -1 cash services, 0
+## ground, 1 first floor, 2 the roof (Storey.y). The bank is x -22..22, z -34..0; the café next door
 ## x -32..-22 (the café, its kitchen and walk-in freezer, the bin yard behind
 ## them); the yard (x 22..32, z -34..-14), the alley (x 22..28, z -14..0), the
 ## café's bin yard and the back lane (z -38..-34) are outdoors. Below ground
 ## (#823) the café's old wine cellar lies under its kitchen, the forgotten coal
 ## workings under its bin yard, the coal tunnel under the back lane and the
-## boiler room under the yard.
+## boiler room under the yard. The mine runs on under the vault (#830): from
+## the tunnel an old incline drops to a landing gallery beside the vault
+## level, a second to the drift on B3, which turns in under the gate hall to
+## the old working right under the vault's floor. The galleries keep their own
+## lines: none lines up with a room above.
 ##
 ## Pure data and rules (unit-tested without a scene).
 
-const LOWEST := -2
+const LOWEST := -3
 const HIGHEST := 2
 ## The bank's own block and everything the plans cover (the café, the yard, the lane).
 const BLOCK := Rect2(-22, -34, 44, 34)
@@ -97,17 +102,26 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "BOI", "name": "Boiler room", "k": -1, "rects": [Rect2(17, -34, 15, 16)], "kind": ROOM, "access": STAFF},
 	# Down the freezer's hatch (#823): the café's old wine cellar, forgotten, and
 	# behind its boarded-up doorway the forgotten coal workings (a chamber under
-	# the bin yard and a caved-in side gallery, a dead end), into the coal tunnel.
+	# the bin yard and a caved-in side gallery, a dead end), into the coal tunnel:
+	# a crawl under the back lane to the head of the old incline (#830; it no
+	# longer runs on to a coal store over the vault lobby: the store and its hatch are gone).
 	{"code": "CEL", "name": "Old wine cellar", "k": -1, "rects": [Rect2(-30, -26, 8, 7)], "kind": ROOM, "access": STAFF},
 	{"code": "MIN", "name": "Old coal workings", "k": -1, "rects": [Rect2(-29, -34, 7, 8), Rect2(-32, -31, 3, 2)], "kind": ROOM, "access": STAFF},
-	{"code": "TUN", "name": "Old coal tunnel", "k": -1, "rects": [Rect2(-32, -38, 34, 4)], "kind": CRAWL, "access": STAFF},
-	{"code": "CST", "name": "Coal store", "k": -1, "rects": [Rect2(2, -38, 10, 4)], "kind": ROOM, "access": VAULT},
+	{"code": "TUN", "name": "Old coal tunnel", "k": -1, "rects": [Rect2(-27, -38, 14, 4)], "kind": CRAWL, "access": STAFF},
 	# --- B2, the vault level (-2) --------------------------------------------------------------
 	{"code": "VLB", "name": "Vault lobby", "k": -2, "rects": [Rect2(2, -38, 10, 16)], "kind": ROOM, "access": VAULT},
 	{"code": "GTH", "name": "Gate hall", "k": -2, "rects": [Rect2(-6, -34, 8, 12)], "kind": ROOM, "access": VAULT},
 	{"code": "VLT", "name": "The vault", "k": -2, "rects": [Rect2(-22, -34, 16, 16)], "kind": ROOM, "access": VAULT},
 	{"code": "BOX", "name": "Deposit-box room", "k": -2, "rects": [Rect2(-22, -18, 16, 8)], "kind": ROOM, "access": VAULT},
 	{"code": "SST2", "name": "Staff stair", "k": -2, "rects": [Rect2(12, -34, 5, 16)], "kind": ROOM, "access": STAFF},
+	# The mine's landing gallery (#830): the incline from the tunnel comes down here, beside the vault and
+	# the gate hall (a wall between, no door), and the next incline goes on down to B3.
+	{"code": "INC", "name": "Old incline", "k": -2, "rects": [Rect2(-19, -38, 17, 4)], "kind": ROOM, "access": STAFF},
+	# --- B3, the old mine's deepest workings (-3; #830) ----------------------------------------
+	# The drift at the incline's foot, under the back lane, turning in under the gate hall; and the old
+	# working it leads to, which happens to lie right under the vault: the vault's floor is its roof.
+	{"code": "DRF", "name": "Old drift", "k": -3, "rects": [Rect2(-9, -38, 12, 4), Rect2(-1, -34, 4, 6)], "kind": ROOM, "access": STAFF},
+	{"code": "UVL", "name": "Under the vault", "k": -3, "rects": [Rect2(-15, -32, 14, 6)], "kind": ROOM, "access": STAFF},
 	# --- The roof (2) --------------------------------------------------------------------------
 	{"code": "ROF", "name": "Roof", "k": 2, "rects": [Rect2(-22, -34, 34, 34), Rect2(12, -26, 10, 26)], "kind": OUTDOOR, "access": STAFF},
 	{"code": "PLT", "name": "Plant room", "k": 2, "rects": [Rect2(17, -34, 5, 8)], "kind": ROOM, "access": STAFF},
@@ -115,8 +129,8 @@ const ROOMS: Array[Dictionary] = [
 ]
 
 ## Rooms reached only by a stair or a ladder (#596), no door on their storey
-## (none since the café's storeroom went with its stair, #823).
-const STAIR_ONLY: Array[String] = []
+## (#830: the old mine's landing gallery, between its two inclines; HSMineBreach).
+const STAIR_ONLY: Array[String] = ["INC"]
 
 ## Door gaps: [storey, room a, room b ("" = the street / outside), centre (x, z) on
 ## their shared edge, width (m)]. Gates and locked doors are obstacles in later
@@ -165,12 +179,13 @@ const DOORS: Array = [
 	[-1, "SST", "BOI", Vector2(17, -21), 1.4],  # by the landing, clear of the flight's opening
 	[-1, "CEL", "MIN", Vector2(-28, -26), 1.6],  # the boarded-up doorway behind the wine rack (HSCellarBoards)
 	[-1, "MIN", "TUN", Vector2(-25, -34), 1.6],  # the workings narrow into the old tunnel
-	[-1, "TUN", "CST", Vector2(2, -36), 1.2],
 	# B2
 	[-2, "VLB", "GTH", Vector2(2, -28), 1.6],  # the time-lock gate (layer 3)
 	[-2, "GTH", "VLT", Vector2(-6, -28), 2.0],  # the vault door (layer 4)
 	[-2, "VLT", "BOX", Vector2(-14, -18), 1.6],
 	[-2, "VLB", "SST2", Vector2(12, -26), 1.4],
+	# B3 (#830)
+	[-3, "DRF", "UVL", Vector2(-1, -30), 2.0],  # the drift opens into the old working under the vault
 	# Roof
 	[2, "ROF", "PLT", Vector2(18, -26), 1.4],
 	[2, "ROF", "BLK", Vector2(16, -26), 1.2],

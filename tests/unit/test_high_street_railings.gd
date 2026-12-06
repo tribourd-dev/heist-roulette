@@ -156,7 +156,8 @@ func test_railings_and_flights_are_redrawn_and_no_collider_changes() -> void:
 			box = mi.get_aabb() if box.size == Vector3.ZERO else box.merge(mi.get_aabb())
 		assert_lt(int(c.triangles), 200000, "layout %d: %d triangles" % [seed_value, int(c.triangles)])
 		# inside the plan: nothing strays (a mirrored layout mirrors the plan)
-		assert_between(box.position.y, Storey.y(HSRooms.LOWEST) - 0.01, Storey.y(HSRooms.LOWEST) + 0.5, "from the lowest floor")
+		var railed := Storey.y(-2)  # the vault level: the old mine under it (#830) has no railings
+		assert_between(box.position.y, railed - 0.01, railed + 0.5, "from the lowest railed floor")
 		assert_lt(box.end.y, Storey.y(HSRooms.HIGHEST) + Level.EDGE_H + 0.2, "to the roof's railing")
 		assert_true(absf(box.position.x) <= 32.2 and absf(box.end.x) <= 32.2, "inside the plan across")
 		gut.p("layout %d: %s" % [seed_value, c])

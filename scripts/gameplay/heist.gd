@@ -1758,6 +1758,9 @@ func start_heist() -> void:
 	if _lemons:
 		_lemons.choose()  # tonight's lemon, before anyone can pick a tool up (#336)
 	heist_started.emit()
+	for id: String in Network.dev_open:  # --dev-open (#830): opened from the start, for screenshots
+		if level != null and level.obstacles.has(id) and level.obstacles[id].get("open") != null:
+			level.obstacles[id].open = true
 
 
 ## Back to a fresh heist in STAGING: everything reset, guards and cameras idle.

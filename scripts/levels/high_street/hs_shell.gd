@@ -55,7 +55,7 @@ static func ceilings(lvl: Level) -> void:
 		for rect: Rect2 in r.rects:
 			for part in Level.cut_rects(rect, holes):
 				var c := part.get_center()
-				var m := lvl._visual_box(lvl, Vector3(c.x, Storey.y(k) + Level.WALL_H + 0.05, c.y), Vector3(part.size.x, 0.1, part.size.y), Level.C_CEILING)
+				var m := lvl._visual_box(lvl, Vector3(c.x, Storey.y(k) + Level.WALL_H + 0.05, c.y), Vector3(part.size.x, 0.1, part.size.y), HSSurfaces.ceiling_color(r.code))  # the old rooms' own (#830)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

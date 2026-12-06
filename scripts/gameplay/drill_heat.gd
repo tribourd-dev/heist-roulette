@@ -23,6 +23,10 @@ extends Node
 ## is synced so every peer can draw the meter, the sparks and the shake.
 ## Scripted actors (dev runs, the tutorial's bots) have no screen to watch the
 ## meter on: they drill straight through with a plain request_interact.
+##
+## A target may set its own job length (`drill_work`, seconds: High Street's
+## vault floor, #830) and its own reach (its `_in_range`, as Obstacle's: the
+## same 4.5 m on the same floor unless it says otherwise).
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -71,7 +75,7 @@ func reset() -> void:
 ## One tick of a job. `p` seconds drilled, `h` heat, `red_t` seconds spent
 ## drilling in the red. Returns {p, h, red_t, jumped, done}.
 ## `stuck`: a lemon drill stuck at full heat doesn't cool (#336).
-static func step(p: float, h: float, red_t: float, drilling: bool, braced: bool, delta: float, stuck := false) -> Dictionary:
+static func step(p: float, h: float, red_t: float, drilling: bool, braced: bool, delta: float, stuck := false, work := WORK) -> Dictionary:
 	var out := {"p": p, "h": h, "red_t": red_t, "jumped": false, "done": false}
 	if not drilling:
 		out.h = h if stuck else maxf(0.0, h - COOL_RATE * delta)
@@ -79,7 +83,7 @@ static func step(p: float, h: float, red_t: float, drilling: bool, braced: bool,
 		return out
 	out.p = p + delta
 	out.h = minf(1.0, h + HEAT_RATE * (BRACE_FACTOR if braced else 1.0) * delta)
-	if out.p >= WORK:
+	if out.p >= work:
 		out.done = true
 		return out
 	if out.h >= RED:
@@ -137,6 +141,13 @@ func is_target(target: String) -> bool:
 	return o is DrillWall and not o.open
 
 
+## Seconds of drilling `target` takes: its own `drill_work`, else WORK.
+func work_of(target: String) -> float:
+	var o = heist.level.obstacles.get(target) if heist != null and heist.level != null else null
+	var w = o.get("drill_work") if o != null else null
+	return float(w) if w != null and float(w) > 0.0 else WORK
+
+
 ## What holding E on `target` offers `peer` ({} = not a drill job, or done).
 func offer(target: String, peer: int) -> Dictionary:
 	if not is_target(target):
@@ -149,7 +160,7 @@ func offer(target: String, peer: int) -> Dictionary:
 		if vault:
 			return {"prompt": "Needs a thermal drill", "time": 0.0, "info_only": true}
 		return {"prompt": "A thin wall: a thermal drill would get through", "time": 0.0, "info_only": true}
-	var out := {"prompt": "Drill through the wall", "time": WORK, "hold_action": "drill:" + target, "tool": "drill",
+	var out := {"prompt": "Drill through the wall", "time": work_of(target), "hold_action": "drill:" + target, "tool": "drill",
 		"hint": "It runs hot: ease off before it bucks"}
 	if vault:
 		out.merge({"prompt": "Drill the vault door"}, true)
@@ -165,7 +176,7 @@ func hold_status(peer: int) -> Dictionary:
 		if not drilling and int(j.get("brace", 0)) != peer:
 			continue
 		var h := float(j.get("h", 0.0))
-		var out := {"prompt": "Bracing the drill…", "progress": clampf(float(j.get("p", 0.0)) / WORK, 0.0, 1.0),
+		var out := {"prompt": "Bracing the drill…", "progress": clampf(float(j.get("p", 0.0)) / work_of(target), 0.0, 1.0),
 			"gauge": {"needle": h, "lo": RED, "hi": 1.0, "hot": true}}
 		if drilling:
 			out.merge({"prompt": "Drilling… watch the heat", "tool": "drill"}, true)
@@ -248,6 +259,9 @@ func _can_reach(peer: int, target: String) -> bool:
 	var p: Node3D = heist.get_player(peer)
 	if p == null or not heist.can_act(peer) or not heist.move_ok(peer):
 		return false
+	var o = heist.level.obstacles.get(target)
+	if o != null and o.has_method("_in_range"):
+		return o._in_range(p.global_position)  # Obstacle's: the same RANGE on the same floor, unless the target says
 	return Storey.near(p.global_position, _target_pos(target), RANGE)
 
 
@@ -286,7 +300,7 @@ func host_step(delta: float) -> void:
 		running = true
 		var lemons = heist.get_lemons() if heist.has_method("get_lemons") else null
 		var stuck: bool = lemons != null and lemons.drill_stuck(target, float(st.h), delta, drilling)
-		var r := step(st.p, st.h, st.red_t, drilling, int(st.brace) != 0, delta, stuck)
+		var r := step(st.p, st.h, st.red_t, drilling, int(st.brace) != 0, delta, stuck, work_of(target))
 		st.p = r.p
 		st.h = r.h
 		st.red_t = r.red_t
@@ -315,7 +329,7 @@ func _jump(target: String, st: Dictionary) -> void:
 	var p: Node3D = heist.get_player(by)
 	var item = heist.carried_item(by)
 	var at := _target_pos(target)
-	print("[heist] the drill jumped off %s (%.1f s of %.1f kept)" % [target, st.p, WORK])
+	print("[heist] the drill jumped off %s (%.1f s of %.1f kept)" % [target, st.p, work_of(target)])
 	if p != null and item != null:
 		var away := p.global_position - at
 		away.y = 0.0

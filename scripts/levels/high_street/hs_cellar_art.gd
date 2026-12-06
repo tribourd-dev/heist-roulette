@@ -11,8 +11,10 @@ extends RefCounted
 ## electric, nothing of the bank's), the boarded doorway is where a builder
 ## walled them off and forgot, and where the bank meets them its structure
 ## intrudes: a concrete foundation wall across the caved-in gallery
-## (`bank_footing`); the kit also holds a brick pier set down on the rail and
-## the vault's underside for the chamber the tunnel is to reach (not placed yet).
+## (`bank_footing`). The mine under the vault (#830: the incline's landing,
+## the drift and the old working under the vault, on B2 and B3) is drawn by
+## HSMineBreachArt from the kinds made for it, after the workings; its lamps and
+## fills are this script's, on their own storeys.
 ##
 ## Visual only. Every greybox body keeps its collider, its name, its place on
 ## the navmesh's parse and its script; only its flat box mesh goes, and only
@@ -59,6 +61,8 @@ const MINE := "-1:mine"
 const TUNNEL := "-1:tunnel"
 ## The rooms that get the ceiling panel (the tunnel has its own low roof, HSShell's).
 const CEILED: Array[String] = ["CEL", "MIN"]
+## The mine under the vault's galleries with a roof of their own (#830).
+const DEEP_CEILED: Array[String] = ["INC", "DRF"]
 
 ## HSCafeBack.CELLAR's boxes in their art: node name -> [kind, yaw (deg), fit the box's size].
 ## A piece stands on the foot of its box.
@@ -142,6 +146,8 @@ const TRACK_RUN := 6.6
 const FILL_COLOUR := Color(1.0, 0.77, 0.52)
 const FILL_EVERY := 11.0
 const MINE_FILL := [8.0, 0.45]
+## The mine under the vault's rooms (#830), lit as the workings are.
+const DEEP_ROOMS: Array[String] = ["INC", "DRF", "UVL"]
 const TUNNEL_FILL := [7.0, 0.35]
 
 ## Tests: leave the greybox as its builders made it.
@@ -212,6 +218,8 @@ static func build(lvl: Level, cafe_back: Dictionary) -> Dictionary:
 	_ceilings(lvl, counts)
 	_cellar(lvl, cafe_back, counts)
 	_mine(lvl, counts)
+	if lvl is HighStreetLevel:
+		HSMineBreachArt.build(lvl as HighStreetLevel, counts)
 	for mi in HSArtProps.emit(lvl):
 		mi.name = "CellarArt"  # i18n-ignore (a node name)
 		mi.set_meta("no_batch", true)
@@ -234,6 +242,20 @@ static func _ceilings(lvl: Level, counts: Dictionary) -> void:
 				m.name = "%sOldCeiling" % code
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.set_meta("storey", -1)
+				counts.ceilings += 1
+	# The mine under the vault's galleries (#830): the shell's ceiling there is flush with the slab over it
+	# (both faces at the wall's top), so their own roof hangs a few centimetres under it. The chamber's
+	# roof is the vault's underside (HSMineBreach).
+	for code in DEEP_CEILED:
+		var room := HSRooms.room(code)
+		var k := int(room.k)
+		for rect: Rect2 in room.rects:
+			for part in Level.cut_rects(rect, HSShell.voids_over(k)):
+				var c := part.get_center()
+				var m := lvl._visual_box(lvl, Vector3(c.x, Storey.y(k) + Level.WALL_H - 0.04, c.y), Vector3(part.size.x, 0.04, part.size.y), HSSurfaces.ceiling_color(code))
+				m.name = "%sOldCeiling" % code
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				m.set_meta("storey", k)
 				counts.ceilings += 1
 
 
@@ -355,7 +377,7 @@ static func _mine(lvl: Level, counts: Dictionary) -> void:
 				continue  # the lamp's light: kept
 			var at := _plan(lvl, cage)
 			_free(cage)
-			_put(_area(at), lvl, "mine_lamp", at, wall_yaw(at.x, at.z), Vector3.ONE, counts)
+			_put(_area(at), lvl, "mine_lamp", at, wall_yaw(at.x, at.z, storey_of(at.y)), Vector3.ONE, counts)
 	if has("tunnel_mouth"):
 		for d: Array in HSRooms.doors_of(-1, "TUN"):
 			if d[1] == "MIN" or d[2] == "MIN":
@@ -365,9 +387,9 @@ static func _mine(lvl: Level, counts: Dictionary) -> void:
 
 
 ## The yaw (deg) that turns a piece modelled with its wall at -z to the nearest wall of the room cell
-## that plan point (x, z) on the cellar's storey is in. 0 outside any room. Pure.
-static func wall_yaw(x: float, z: float) -> float:
-	var code := HSRooms.room_at(-1, x, z)
+## that plan point (x, z) on storey `k` (the cellar's unless asked) is in. 0 outside any room. Pure.
+static func wall_yaw(x: float, z: float, k := -1) -> float:
+	var code := HSRooms.room_at(k, x, z)
 	if code == "":
 		return 0.0
 	var best := INF
@@ -383,7 +405,13 @@ static func wall_yaw(x: float, z: float) -> float:
 	return yaw
 
 
-## The fill lights' places (plan): the workings' middle, then along every cell of the tunnel. Pure.
+## The storey a piece at height `y` stands on: its floor's, for anything from the floor to the ceiling. Pure.
+static func storey_of(y: float) -> int:
+	return floori((y + 0.5) / Storey.HEIGHT)
+
+
+## The fill lights' places (plan): the workings' middle, then along every cell of the tunnel, then the
+## middle of every cell of the mine under the vault (#830; DEEP_ROOMS). Pure.
 static func fill_points() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var chamber: Rect2 = HSRooms.room("MIN").rects[0]
@@ -396,15 +424,20 @@ static func fill_points() -> Array[Vector3]:
 			var t := (float(i) + 0.5) / n
 			var c := rect.get_center()
 			out.append(Vector3(rect.position.x + run * t, B1 + 0.9, c.y) if along_x else Vector3(c.x, B1 + 0.9, rect.position.y + run * t))
+	for code: String in DEEP_ROOMS:
+		var room := HSRooms.room(code)
+		for rect: Rect2 in room.rects:
+			out.append(Vector3(rect.get_center().x, Storey.y(int(room.k)) + 2.2, rect.get_center().y))
 	return out
 
 
 static func _fills(lvl: Level, counts: Dictionary) -> void:
 	var points := fill_points()
 	for i in points.size():
-		var spec: Array = MINE_FILL if i == 0 else TUNNEL_FILL
+		var k := storey_of(points[i].y)
+		var spec: Array = TUNNEL_FILL if i > 0 and k == -1 else MINE_FILL
 		var l := OmniLight3D.new()
-		l.name = "MineFill" if i == 0 else "TunnelFill%d" % i
+		l.name = "MineFill" if i == 0 else ("TunnelFill%d" % i if k == -1 else "DeepFill%d" % i)
 		l.position = lvl._m(points[i])
 		l.light_color = FILL_COLOUR
 		l.omni_range = spec[0]
@@ -412,7 +445,7 @@ static func _fills(lvl: Level, counts: Dictionary) -> void:
 		l.light_energy = spec[1]
 		l.light_specular = 0.2
 		l.shadow_enabled = false
-		l.set_meta("storey", -1)
+		l.set_meta("storey", k)
 		lvl.add_child(l, true)
 		counts.fills += 1
 
@@ -450,8 +483,12 @@ static func _put(area: String, lvl: Level, kind: String, at: Vector3, yaw: float
 	counts.placed += 1
 
 
-## The mesh a plan point's piece is merged into: the tunnel's or the workings'.
+## The mesh a plan point's piece is merged into: the tunnel's or the workings', or on a deeper storey
+## (the mine under the vault, #830) that storey's.
 static func _area(at: Vector3) -> String:
+	var k := storey_of(at.y)
+	if k < -1:
+		return "%d:mine" % k
 	return TUNNEL if HSRooms.room_at(-1, at.x, at.z) == "TUN" else MINE
 
 

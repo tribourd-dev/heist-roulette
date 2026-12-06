@@ -39,8 +39,9 @@ const CAFE: Array[String] = ["CAF", "CAK", "FRZ", "CFU"]
 const ROUGH: Array[String] = []
 ## The old rooms under the café and their own styles (#823's art): the wine cellar's brick, the coal
 ## workings' rock and seam, the old tunnel's (a crawl: the foot of the same sheet). Their pieces are in
-## the cellar and mine kit (OLD_KIT), not the walls'.
-const OLD := {"CEL": "cellar", "MIN": "mine", "TUN": "tunnel"}
+## the cellar and mine kit (OLD_KIT), not the walls'. The mine under the vault (#830: the incline's
+## landing, the drift and the working under the vault) wears the workings' rock too.
+const OLD := {"CEL": "cellar", "MIN": "mine", "TUN": "tunnel", "INC": "mine", "DRF": "mine", "UVL": "mine"}
 const OLD_KIT := "res://assets/models/high_street/hs_cellar_mine.glb"
 ## Style -> [seg piece, corner piece, sheet, the pattern's period along the wall (m), the bay piece or ""].
 const STYLES := {
@@ -76,7 +77,7 @@ const PIER_CLEAR := 0.7
 ## A run shorter than this share of its pattern takes the sheet's plain column.
 const SHORT := 0.6
 ## Doorways that keep their own surround (the hall's glass door, HSHall; the vault door, HSVaultDoorArt) or stay rough (the tunnel's hatches).
-const NO_CASING: Array = [["HAL", "ANT"], ["GTH", "VLT"], ["CEL", "MIN"]]
+const NO_CASING: Array = [["HAL", "ANT"], ["GTH", "VLT"], ["CEL", "MIN"], ["DRF", "UVL"]]
 ## Walls with something built along them (the tellers' counter): no pilasters or lamps. [storey, room, "h"/"v", line].
 const PLAIN_WALLS: Array = [[0, "HAL", "h", -12], [-1, "DEP", "h", -18], [-1, "DEP", "h", -6]]  # #836: the deposit hall's furnished long walls
 ## Roughness per sheet (the glazed faces shine).

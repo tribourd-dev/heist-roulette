@@ -29,9 +29,19 @@ const B2 := -7.4
 ## The step ids `_drive` has a driver for (test_high_street_routes.gd holds
 ## every route on every seed to it; an "escaped" step is driven by its kind).
 const DRIVEN: Array[String] = ["cu_front", "cu_rota", "cu_teller", "cu_badge", "cu_viewing", "cu_code",
-	"cu_console", "cu_manager", "cu_cage", "ns_hatch", "ns_tunnel", "ns_breaker", "ns_window", "ns_slip",
-	"ns_digit_desk", "ns_digit_mtg", "ns_digit_lng", "ns_digit_cnt", "ns_dial", "ns_cutters_boi",
-	"ns_cutters_cst", "fd_gate", "fd_alarm", "fd_jam", "fd_timelock", "fd_door", "fd_cage", "fd_news"]
+	"cu_console", "cu_manager", "cu_cage", "ns_hatch", "ns_boards", "ns_tunnel", "ns_drill", "ns_cutters_drf",
+	"ns_cutters_van", "ns_hoist", "ns_out", "fd_gate", "fd_alarm", "fd_jam", "fd_timelock", "fd_door", "fd_cage",
+	"fd_news"]
+## The mine under the vault (#830, plan space): where the driller stands on the
+## crate platform, and where the host stands on the vault's floor beside the hole.
+const PLATFORM_TOP := Vector3(-11.0, -11.1 + HSMineBreach.PLATFORM_H, -29.0)
+const BESIDE_HOLE := Vector3(-13.0, B2, -29.0)
+## Down the mine (plan space, the inclines' ramps stepped round): the workings, the crawl, the
+## landing gallery between the inclines, the drift by the footing, the chamber under the vault.
+const MINE_WAY: Array[Vector3] = [Vector3(-25.5, -3.7, -30.0), Vector3(-22.0, -3.7, -36.0), Vector3(-9.0, B2, -36.0),
+	Vector3(1.5, -11.1, -35.5), Vector3(0.5, -11.1, -29.5), Vector3(-8.0, -11.1, -29.0)]
+## How long the coal hoist may take to come up (s).
+const HOIST_WAIT := 30.0
 
 ## The café's back (#823, plan space): where the host stands in the freezer to
 ## lift the boxes and heave the hatch, where the boxes go down in the kitchen's
@@ -195,6 +205,35 @@ static func _hold(r: Node, tool_id: String) -> bool:
 			return true
 	_fail = "no %s on the van's rack" % tool_id
 	return false
+
+
+## #830: fetch van tool `tool_id` for real: over to the van's rack, picked up
+## through the heist like any carryable, and back to where the host stood
+## (the walk both ways a teleport). Falls back to `_hold` (said so) if the
+## pick-up is refused.
+static func _fetch(r: Node, tool_id: String) -> bool:
+	var h: Node = r._heist
+	for t in h.get_tools():
+		if t.tool_id == tool_id and not t.has_meta("site_tool") and t.carried_by == 0:
+			var back: Vector3 = r._p.global_position
+			await _go(r, t.global_position + Vector3(0, -1.0, 0.8))
+			var ok := await _take(r, t)
+			await _go(r, back)
+			if ok:
+				_assists.append("the walk to the van for the %s teleported" % tool_id)
+				return true
+			break
+	return await _hold(r, tool_id)
+
+
+## Pick up `t` (a tool or bag in reach) through the heist's own interaction; true if it's in hand.
+static func _take(r: Node, t: Node3D) -> bool:
+	var h: Node = r._heist
+	if h.carried_item(1) != null:
+		h.drop_item_of(1)
+	h.request_interact("item:" + t.name)
+	await _frames(r, 2)
+	return int(t.get("carried_by")) == 1
 
 
 ## Into room `code` past a gate or door, only if `open` (else the step fails).
@@ -378,8 +417,8 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _go(r, _at(lvl, LADDER_FOOT))  # down the ladder: the climb is a teleport
 			await _room(r, lvl, "CEL")
 			return "the climb down the ladder teleported"
-		"ns_tunnel":
-			# The cellar: the rack off the boarded doorway, the boards off, through the workings.
+		"ns_boards":
+			# The cellar: the rack off the boarded doorway, the boards off, into the workings.
 			var boards: HSCellarBoards = o[HSCafeBack.BOARDS_ID]
 			var stand := Vector3(HSCafeBack.BOARDS_AT.x, B1, -24.4)
 			if not boards.open:
@@ -397,63 +436,55 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 				boards.request_interact(HSCafeBack.BOARDS_ID)
 				await _frames(r, 3)
 			await _through(r, lvl, "MIN", boards.open, "the cellar's boarded doorway")
-			if _fail != "":
+		"ns_tunnel":
+			# The van's drill comes along (a pocket down the ladder), through the crawl and down the inclines.
+			if not await _fetch(r, "drill"):
 				return ""
-			await _room(r, lvl, "TUN")
-			await _room(r, lvl, "CST")
-		"ns_breaker":
-			await _go(r, lvl.breaker.spot() + Vector3(0, -1.1, 0.8))
-			lvl.breaker.request_interact("plt_breaker")
-		"ns_window":
-			await _use(r, lvl, "timelock_schedule")
-		"ns_slip":
-			var gate: TimeLockGate = o.timelock_gate
-			var wait := lvl.clock.seconds_to_window()
-			if is_inf(wait):
-				_fail = "no time-lock window left before night"
-				return ""
-			if timed:  # the crew waits at the gate for it, in heist time
-				await _room(r, lvl, "VLB")
-				wait = lvl.clock.seconds_to_window()
-				if is_inf(wait):
-					_fail = "tonight's last time-lock window shut on the way to the gate"
+			for p: Vector3 in MINE_WAY:
+				await _go(r, _at(lvl, p))
+			if h.carried_item(1) == null or str(h.carried_item(1).get("tool_id")) != "drill":
+				_fail = "the drill didn't come along"
+		"ns_drill":
+			var plug: HSVaultFloor = o[HSVaultFloor.ID]
+			var held = h.carried_item(1)
+			if held == null or str(held.get("tool_id")) != "drill":
+				if not await _hold(r, "drill"):
 					return ""
-				var until: float = r._heist.heist_seconds + wait + 5.0
-				var t_wall := Time.get_ticks_msec()
-				while not gate.open and r._heist.heist_seconds < until and r._heist.is_active() 						and Time.get_ticks_msec() - t_wall < 600000:
-					if lurker.is_valid():
-						await lurker.call()  # waiting about, carefully (the crew run's guards walk, #621)
-					else:
-						await _frames(r, 1)
-				await _through(r, lvl, "GTH", gate.open, "the time-lock gate in its window")
-				if _fail == "" and not gate.open:
-					_fail = "the time-lock gate shut before the crew was through"
-				return "waited %d s at the gate for tonight's window" % maxi(0, int(wait))
-			lvl.clock.elapsed += wait + 0.5
+			await _go(r, _at(lvl, PLATFORM_TOP))
+			if not plug.in_reach(r._p.global_position):
+				_fail = "the platform's top isn't under the mark (%s)" % r._p.global_position
+				return ""
 			var t0 := Time.get_ticks_msec()
-			while not gate.open and Time.get_ticks_msec() - t0 < 5000:
-				await _frames(r, 1)
-			await _through(r, lvl, "GTH", gate.open, "the time-lock gate in its window")
-			return "assisted: the clock wound on %d s to tonight's window" % int(wait)
-		"ns_digit_desk":
-			await _use(r, lvl, "digit_1_spot")
-		"ns_digit_mtg", "ns_digit_lng", "ns_digit_cnt":
-			await _use(r, lvl, "digit_2_spot")
-		"ns_dial":
-			await _use(r, lvl, "digit_3_spot")
-			await _use(r, lvl, "vault_dial", Vector3(0.8, 0, 0), 1.2)
-			await _wheel(r, lvl)
-			await _through(r, lvl, "VLT", o.vault_door.open, "the vault door (dialled)")
-		"ns_cutters_boi", "ns_cutters_cst":
+			await _drill(r, plug, HSVaultFloor.ID, func() -> bool: return plug.open)
+			print("[vault-route] the vault floor took %.1f s of drilling bursts; rumble %.2f" % [
+				(Time.get_ticks_msec() - t0) / 1000.0, plug.rumble])
+			if not plug.open:
+				_fail = "the vault's floor didn't go through"
+				return ""
+			if not plug.ladder.box.has_volume():
+				_fail = "no rope ladder up through the hole"
+				return ""
+			await _go(r, _at(lvl, BESIDE_HOLE))  # up the rope ladder: the climb is a teleport
+			await _through(r, lvl, "VLT", plug.open, "the hole in the vault's floor")
+			return "the climb up the rope ladder teleported"
+		"ns_cutters_drf":
+			var got := false
 			for t in lvl.site_tools:
 				if is_instance_valid(t) and str(t.name) == "SiteCutters":
-					await _go(r, t.global_position + Vector3(0, -0.2, 0.8))
-					if h.carried_item(1) != null:
-						h.drop_item_of(1)
-					t.carried_by = 1
-					h.heist_event.emit("tool_picked", {"by": 1, "tool": t.tool_id})
-					_assists.append("assisted: the cutters picked up")
+					await _go(r, t.global_position + Vector3(0, -0.2, -0.8))  # on the drift's side, clear of the footing
+					got = await _take(r, t)
+			if not got:
+				_fail = "no bolt cutters picked up in the old drift"
+				return ""
 			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
+		"ns_cutters_van":
+			if not await _hold(r, "bolt_cutters"):
+				return ""
+			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
+		"ns_hoist":
+			return await _hoist_a_bag(r, lvl)
+		"ns_out":
+			return await _bag_out_of_the_yard(r, lvl)
 		"fd_gate":
 			var gate: RollUpDoor = o.yard_gate
 			if not await _hold(r, "thermal_charge"):
@@ -530,3 +561,100 @@ static func _escape(r: Node) -> String:
 	await _go(r, Vector3(1.2, -0.05, DispatchVan.REAR_Z + 4.93))  # by the van radio (heist.gd VAN_RADIO)
 	h.request_interact("van_radio")
 	return how
+
+
+## The Night Shift's loot out (#830): a cash bag from the vault dropped down the
+## hole (it must land on the crate platform below), picked up again, carried
+## back up the inclines and the crawl to the workings and put in the old coal
+## shaft's hoist, which is sent up to the bin yard. Real pick-ups, drops and
+## panel presses; the walking is a teleport.
+static func _hoist_a_bag(r: Node, lvl: HighStreetLevel) -> String:
+	var h: Node = r._heist
+	var plug: HSVaultFloor = lvl.obstacles[HSVaultFloor.ID]
+	var bag: Node3D = null
+	var best := INF
+	for b in h.get_bags():
+		if not is_instance_valid(b) or b.secured or b.get("locked") or b.get("bonus") or b.get("kind") == "gold":
+			continue
+		var p := lvl.to_local((b as Node3D).global_position)
+		if HSRooms.room_at(-2, -p.x if lvl.mirrored else p.x, p.z) != "VLT":
+			continue
+		var d := (b as Node3D).global_position.distance_to(plug.top_point())
+		if d < best:
+			best = d
+			bag = b
+	if bag == null:
+		_fail = "no cash in the vault to take"
+		return ""
+	if h.carried_item(1) != null:
+		h.drop_item_of(1)  # the drill (or the cutters) stays in the vault
+	await _go(r, bag.global_position + Vector3(_sx(lvl) * 0.6, -0.15, 0))
+	h.request_interact("item:" + bag.name)
+	await _frames(r, 2)
+	if int(bag.get("carried_by")) != 1:
+		_fail = "couldn't pick up %s" % bag.name
+		return ""
+	await _go(r, _at(lvl, BESIDE_HOLE))
+	h.drop_item_of(1, plug.top_point() + Vector3(0, 0.3, 0))  # let go over the hole
+	await _frames(r, 10)
+	var landed := lvl.to_local(bag.global_position).y
+	print("[vault-route] %s dropped down the hole: landed at y %.2f (the platform's top is %.2f)" % [bag.name, landed,
+		-11.1 + HSMineBreach.PLATFORM_H])
+	if landed > B2 - 1.0:
+		_fail = "the bag didn't go down the hole (y %.2f)" % landed
+		return ""
+	await _go(r, _at(lvl, PLATFORM_TOP))  # down the rope ladder: a teleport
+	await _go(r, bag.global_position + Vector3(_sx(lvl) * 0.5, -0.25, 0))
+	h.request_interact("item:" + bag.name)
+	await _frames(r, 2)
+	if int(bag.get("carried_by")) != 1:
+		_fail = "couldn't pick %s up off the platform" % bag.name
+		return ""
+	for i in range(MINE_WAY.size() - 1, -1, -1):
+		await _go(r, _at(lvl, MINE_WAY[i]))  # back up the mine with it (crouched through the crawl)
+	var panel: Node3D = lvl.obstacles[HSMineBreach.HOIST_ID + "_0"]
+	var hoist: LootLift = lvl.coal_hoist
+	await _use(r, lvl, HSMineBreach.HOIST_ID + "_0", Vector3(-0.6, 0, 0.9), 1.1)
+	await _wait(r, 1.0)
+	if not str(bag.name) in hoist.inside:
+		_fail = "the bag didn't go in the coal hoist (carried_by %d)" % int(bag.get("carried_by"))
+		return ""
+	panel.request_interact(HSMineBreach.HOIST_ID + "_0")
+	await _wait(r, 1.0)
+	if not hoist.moving and hoist.at_stop() != 1:
+		_fail = "the coal hoist didn't go"
+	r.set_meta("hs_hoisted_bag", bag)
+	return "the walks up and down the mine teleported"
+
+
+## Up the freezer's ladder, out to the bin yard: the bag off the hoist when it
+## comes up, carried round the back lane to the van (secured there), then away.
+static func _bag_out_of_the_yard(r: Node, lvl: HighStreetLevel) -> String:
+	var h: Node = r._heist
+	var hoist: LootLift = lvl.coal_hoist
+	var bag: Node3D = r.get_meta("hs_hoisted_bag", null)
+	r.remove_meta("hs_hoisted_bag")
+	await _room(r, lvl, "BIN")
+	var t0 := Time.get_ticks_msec()
+	while (hoist.moving or hoist.at_stop() != 1) and Time.get_ticks_msec() - t0 < HOIST_WAIT * 1000.0:
+		await _frames(r, 6)
+	if bag == null or hoist.at_stop() != 1:
+		_fail = "the coal hoist never came up to the bin yard"
+		return ""
+	if bag.get("locked"):
+		_fail = "the bag is still locked in the hoist"
+		return ""
+	await _go(r, bag.global_position + Vector3(_sx(lvl) * 0.6, -0.2, 0))
+	h.request_interact("item:" + bag.name)
+	await _frames(r, 2)
+	if int(bag.get("carried_by")) != 1:
+		_fail = "couldn't take %s off the hoist" % bag.name
+		return ""
+	await _go(r, Vector3(1.2, -0.05, DispatchVan.REAR_Z + 4.93))  # round the back lane to the van
+	await _frames(r, 10)
+	print("[vault-route] %s off the coal hoist: secured=%s" % [bag.name, bag.get("secured")])
+	if not bag.get("secured"):
+		_fail = "the hoisted bag wasn't secured at the van"
+		return ""
+	var how := await _escape(r)
+	return "the walk to the van teleported" + ("" if how == "" else "; " + how)

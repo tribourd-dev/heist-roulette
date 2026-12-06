@@ -85,8 +85,8 @@ func test_atrium_railing() -> void:
 
 
 func test_the_coal_tunnel_is_a_crawl() -> void:
-	assert_true(_blocked(_at(-12, -1, -36, 0.4), _at(-12, -1, -36, 1.6)), "a low ceiling: crouch only")
-	assert_false(_blocked(_at(-14, -1, -36, 0.5), _at(-10, -1, -36, 0.5)), "clear along it at crouch height")
+	assert_true(_blocked(_at(-21, -1, -36, 0.4), _at(-21, -1, -36, 1.6)), "a low ceiling: crouch only")
+	assert_false(_blocked(_at(-24, -1, -36, 0.5), _at(-19, -1, -36, 0.5)), "clear along it at crouch height (#830: x -27..-13, then the incline)")
 
 
 func test_roof_parapet() -> void:

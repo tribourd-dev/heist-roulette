@@ -27,16 +27,26 @@ func test_every_storey_has_a_round() -> void:
 		for p: Vector3 in g.route:
 			storeys[Storey.of(p.y)] = true
 	for k in range(HSRooms.LOWEST, HSRooms.HIGHEST + 1):
+		if k in MINE_ONLY_STOREYS:
+			continue
 		assert_true(storeys.has(k), "storey %d has a guard" % k)
+
+
+## Storeys that are only the forgotten mine (#830: B3, nobody knows it's there).
+const MINE_ONLY_STOREYS := [-3]
 
 
 func test_no_route_unguarded() -> void:
 	# Four players: at least GUARDED_STEPS of every route's steps in guarded
-	# rooms; two (fewer guards, by design): at least one.
+	# rooms; two (fewer guards, by design): at least one. The Night Shift
+	# (#830) goes under the guards, down the forgotten mine: its danger is the
+	# drill, heard on the rounds upstairs (HSVaultFloor), so it is held to that.
 	for crew: int in [4, 2]:
 		var guarded := _rooms_on_rounds(crew)
 		for s in [0, 1, 2, 7]:
 			for r: Dictionary in HSVaultRoutes.routes_for_seed(s):
+				if r.id == "night_shift":
+					continue
 				var n := 0
 				for st: Dictionary in r.steps:
 					if st.room in guarded:
@@ -44,13 +54,32 @@ func test_no_route_unguarded() -> void:
 				assert_gte(n, GUARDED_STEPS if crew >= 4 else 1, "crew %d seed %d %s: %d of its steps in guarded rooms" % [crew, s, r.id, n])
 
 
+func test_the_drill_under_the_vault_reaches_the_rounds() -> void:
+	var c := HSMineBreach.BREACH.get_center()
+	var top := Vector3(c.x, Storey.y(-2), c.y)
+	for crew: int in [4, 2]:
+		var hum := 0
+		var red := 0
+		for g: Dictionary in HSPopulation.GUARDS:
+			if g.get("crew", 0) > crew:
+				continue
+			for p: Vector3 in g.route:
+				if Storey.hears(top, p, HSVaultFloor.ABOVE_HUM_RADIUS):
+					hum += 1
+				if Storey.hears(top, p, HSVaultFloor.ABOVE_RED_RADIUS):
+					red += 1
+		assert_gt(hum, 0, "crew %d: a round hears the drill running" % crew)
+		assert_gt(red, hum, "crew %d: more hear it bucking" % crew)
+
+
 ## The rooms no round walks through, by design (HSPopulation's doc): behind
-## the vault's layers, the café next door and its cellar and coal tunnel, and
-## the stairs (rounds cross them between storeys).
-const UNPATROLLED := ["CST", "GTH", "VLT", "BOX", "CAF", "CAK", "FRZ", "BIN", "CFU", "CEL", "MIN", "TUN", "STE", "SS1", "SST", "SST2", "BLK", "DST"]
-## Rooms no guard walks to: under the café freezer's hatch (a ladder, #823) and the
-## crawl-only coal tunnel and the coal store at its end; the café's shut upper storey.
-const CRAWL_ONLY := ["CEL", "MIN", "TUN", "CST", "CFU"]
+## the vault's layers, the café next door and its cellar, the forgotten mine
+## (#830) and the stairs (rounds cross them between storeys).
+const UNPATROLLED := ["GTH", "VLT", "BOX", "CAF", "CAK", "FRZ", "BIN", "CFU", "CEL", "MIN", "TUN", "INC", "DRF", "UVL", "STE", "SS1",
+	"SST", "SST2", "BLK", "DST"]
+## Rooms no guard walks to: under the café freezer's hatch (a ladder, #823), the
+## crawl-only coal tunnel and the mine on down under the vault (#830); the café's shut upper storey.
+const CRAWL_ONLY := ["CEL", "MIN", "TUN", "INC", "DRF", "UVL", "CFU"]
 ## Stair rooms: their centres are on the flight; the landings are the rooms beside them.
 const STAIRS := ["STE", "SS1", "SST", "SST2", "BLK", "DST"]
 
