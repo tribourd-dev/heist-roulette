@@ -26,7 +26,7 @@ const CLEAR := 0.28
 ## The height a piece's wall is looked for at, above its floor (m).
 const EYE := 1.6
 ## The lowest point of each wall kind (m above the floor); DEFAULT_FOOT for the rest.
-const FOOT := {"extinguisher": 0.45, "sconce": 2.04, "conduit": 3.07}
+const FOOT := {"extinguisher": 0.45, "sconce": 2.04, "conduit": 3.07, "notice_board": 1.16}
 const DEFAULT_FOOT := 1.1
 ## The wall kit's pieces a wall piece must not cross.
 const KIT_PIECES: Array[String] = ["pilaster", "sconce_body"]

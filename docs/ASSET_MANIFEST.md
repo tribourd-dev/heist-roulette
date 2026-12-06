@@ -820,7 +820,7 @@ Built headless by `tools/blender/build_hs_room_props.py` (source `art/high_stree
 | What | Where (placeholder) | Needed |
 |---|---|---|
 | Records shelves, desks with drawers, filing cabinets, the fern | `hs_room_props.glb` (blocky, flat colours) | Modelled props with the same names and footprints |
-| Wall pieces (pictures, posters, sconces, extinguishers, switch boxes, conduits, charts) | **Done 2026-12-06** (`hs_public_props_2.glb`, see below); the notice board and the corner pieces are still the Grand Bank's code boxes | The notice board; corner pieces |
+| Wall pieces (pictures, posters, sconces, extinguishers, switch boxes, conduits, charts) | **Done 2026-12-06** (`hs_public_props_2.glb`, see below); the notice board too (`hs_public_props_3.glb`) | None |
 | Room name plates | WorldSign boards with the room's name | None (text is translated) |
 
 ### High Street ceiling pieces (#619 overheads)
@@ -924,6 +924,32 @@ The door as placed (leaf, wheel, four bars, surround, three lamps) is 5,172 tria
 | A scorched plate once the thermal lock is drilled | the lock's model hides, as its box did; its wall plate stays | A burnt-through variant |
 | Door sounds | as before (`sfx_vault_wheel_clank`, `sfx_vault_door_swing`) | - |
 
+## High Street notice board and nine office and back-room props (#790, #735, #736, #738 to #741, #745, #756, #757, 2026-12-06; built in Blender, the same two sheets)
+
+Built headless by `tools/blender/build_hs_public_props_3.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py`. A third props file, `assets/models/high_street/hs_public_props_3.glb` (source `art/high_street/hs_public_props_3.blend`), 12,457 triangles: the first two share a triangle guide (`test_asset_budgets`) and are not grown. Objects `kit__<kind>__<key>`: `paint` on the props' swatch sheet `hs_props_paint.png`, `art` on the pictures' sheet `hs_wall_art.png` (both read only: no texture is added or repainted), `lamp` a lit shade or pilot lamp (the wall lamps' glow material). Drawn by `HSArtProps` in place of the stand-ins; the footprints are `GBPolishKit`'s (the colliders `HSDressing` plans), not solid and no shadow for the board, as before.
+
+| Kind | What | Triangles | Fits |
+|---|---|---|---|
+| `notice_board` (#790) | A cork board in a moulded walnut frame under a brass plate, brass corner studs; pinned to it two or three prints from the pictures' sheet (posters, a chart, a warning plate), typed sheets with ink lines and coloured notes, each on its own pin. 3 looks (walnut, dark walnut, walnut; different layouts) | 586 each | 1.2 x 1.0 hung 1.16 m up (the stand-in stood on the floor), 5 cm deep |
+| `globe_stand` (#741) | A jade globe with cream and amber lands and ice caps, tilted 23 degrees in a brass meridian with a finial, on a turned walnut column with a brass collar and three sprung legs on brass ball feet | 888 | 0.65 x 1.15 x 0.65 (its collider) |
+| `floor_lamp` (#740) | A brass standard lamp: a stepped foot, a stem with a walnut grip and beads, a lit drum shade in brass rims on a spider, a finial, a pull chain with a coral bead | 632 | 0.45 x 1.7 x 0.45 |
+| `photocopier` (#735) | A cream copier on a rubber plinth: two paper drawers with steel pulls, a dark platen under a lid with a grip, a green sloped panel with a screen and three buttons, an out tray with copies, side vents, a ream on top and a typed note taped to its front | 894 | 1.0 x 1.05 x 0.7 |
+| `server_cab` (#745) | The branch's computer: a green steel cabinet on rubber feet, a steel door frame over a dark rack with two tape reels and a brass head, two rows of pilot lamps (four lit), five toggles and a dial, three vented drawers with pulls and lamps; side louvres, three cables over its top | 1,615 | 0.7 x 2.0 x 1.0 |
+| `workbench` (#738) | A walnut top on a steel frame with a shelf: a green vice with a brass bar, a tool rail with a saw, a spanner and three screwdrivers, a coral tool box, a jade oil can, a mug, a drawing under a brass weight; a green drawer unit, three tins and a crate under it | 1,462 | 2.0 x 1.1 x 0.8 |
+| `safe_box` (#736) | A squat green safe on brass ball feet: a brass-trimmed door with a cream dial and ticks, a three-spoke handle with coral knobs, two hinges, rivets, a maker's plate | 896 | 0.7 x 0.9 x 0.6 |
+| `coin_sacks` (#739) | Three cream sacks tied in coral with the mint's brass seal, one thrown across them tied in jade, one tipped over with its mouth open on brass, spilling brass and silver coins | 1,370 | 1.1 x 0.75 x 0.9 |
+| `tool_chest` (#756) | A coral roller cabinet on four castors: five drawers with steel pulls, a brass lock, a push bar, a steel top with a rubber mat, a hammer, a tin, a roll of tape, a mug and a spanner | 1,352 | 1.0 x 1.0 x 0.5 |
+| `canteen_set` (#757) | A cream-topped table with a steel edge on two trestle legs and a stretcher, four tube chairs (two coral, two jade), a tray with a plate, a sandwich and a mug, two sauce bottles, a napkin box, salt and pepper, a bowl | 1,590 | 1.8 x 0.95 x 1.9 |
+
+Still needed:
+
+| Need | Stand-in today | Wanted |
+|---|---|---|
+| The props kit's four other kinds: desk with drawers (#706), fern (#705), filing cabinet (#731), records shelf (#719) | `hs_room_props.glb` (bevelled, flat colours, no UVs); six of each are placed and the orange desk is the weakest thing left in the offices | Art-bar builds on the sheet, as these |
+| Serving counter (#758), crates (#759), pallet stack (#760), parcel cage (#761) | the dressing kit's flat pieces (one or two of each placed) | The same |
+| Coat hooks (#795), meeting table (#742), pair of desks (#744), supervisor desk (#743), sorting table (#762) | in the dressing kit, but `HSDressing` places none of them on High Street (seed 0's plan) | Nothing until a room lists them; the issues could be closed as not on the map |
+| Light from the floor lamp | the shade glows (emissive); the room's light is the level's | A small light if the lounge wants it |
+
 ## High Street wall pieces, drum and water cooler (#785 to #789, #791, #792, #794, #755, #737, 2026-12-06; built in Blender, the props' sheet and a sheet of pictures)
 
 Built headless by `tools/blender/build_hs_public_props_2.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py`. A second props file, `assets/models/high_street/hs_public_props_2.glb` (source `art/high_street/hs_public_props_2.blend`), 7,310 triangles: `hs_public_props.glb` has its own triangle guide (`test_asset_budgets`) and is not grown. Objects `kit__<kind>__<key>`: `paint` on the props' swatch sheet `hs_props_paint.png` (read only: this script does not repaint it), `art` on the new `assets/textures/high_street/hs_wall_art.png` (1024 x 1024, painted from shapes by `tools/blender/hs_wall_art.py`; no lettering, a poster's words are bars), `lamp` the sconce's globe (the wall lamps' glow material, no picture). A kind with more than one look has variants `kit__<kind>_v1__...`; `HSArtProps.variant` picks one by where the piece stands.
@@ -947,7 +973,7 @@ Still needed:
 
 | Need | Stand-in today | Wanted |
 |---|---|---|
-| The notice board and the remaining placeholder kinds of the dressing kit | the dressing kit's flat pieces; the board now shows on its wall, as the rest | Their own art-bar builds |
+| The notice board and the remaining placeholder kinds of the dressing kit | **The board and nine kinds done 2026-12-06** (`hs_public_props_3.glb`, see above); the rest are listed there | Their own art-bar builds |
 | Light from the dressing's sconces | the globe glows (emissive); the room's light is the level's | A small light per sconce if the offices want it |
 | A sconce matching the wall kit's in the public rooms | the wall kit's own lamps (#684); the dressing's sconce is left out there | One design for both, if the two are ever seen together |
 
