@@ -213,13 +213,14 @@ static func _day_gate(lvl: HighStreetLevel, id: String, n: String, at: Vector3, 
 # --- Layer 3: the time lock ---------------------------------------------------------------
 
 ## High Street's time-lock schedules: the Grand Bank's (BankClock.SCHEDULES),
-## but the one-window night opens at minute 4 for 2 minutes, not at minute 6
-## for 90 s (#621): on a 9-10 minute map, a crew at the gate by minute 3
-## waited 2.5 minutes for it (seed 7), the run's one outlier.
+## but the one-window night opens at 5:30 for 2.5 minutes, not at minute 6 for
+## 90 s (#621). The Night Shift slips the gate after the digits and the breaker
+## (#829's walking order), at about 6:20-7:15 by the bot runs; one window round
+## then keeps a crew on pace with neither a long wait nor a shut gate.
 const TIME_LOCKS := [
 	{"first": 240.0, "every": 240.0, "length": 45.0},
 	{"first": 180.0, "every": 180.0, "length": 30.0},
-	{"first": 240.0, "every": 0.0, "length": 120.0},
+	{"first": 330.0, "every": 0.0, "length": 150.0},
 ]
 
 

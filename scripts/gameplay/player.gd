@@ -556,13 +556,6 @@ func _update_hold_watch(holding: bool) -> void:
 		_hold_watch.set_cues(cues)
 
 
-## A missed lock pin (#336): the host counts them for a lemon set of picks.
-func _report_pick_miss() -> void:
-	var lemons = _heist.get_lemons() if _heist != null and _heist.has_method("get_lemons") else null
-	if lemons != null and lemons.lemon == "lockpicks":
-		lemons.request_miss.rpc_id(1)
-
-
 ## LMB with a blue-screened lemon laptop in hand smacks it (#336). True if it did.
 func _smack_laptop() -> bool:
 	var lemons = _heist.get_lemons() if _heist != null and _heist.has_method("get_lemons") else null
@@ -962,7 +955,8 @@ func _physics_process(delta: float) -> void:
 	if knocked != _was_knocked:
 		_was_knocked = knocked
 		print("[punch] me: %s" % ("knocked out" if knocked else "up again"))  # seen on this peer, not just the host
-	_update_hold_watch(not (staggered or knocked) and (_hold > 0.0 or not _active_hold.is_empty()))  # arrows while we hold (#379)
+	var puzzling := _puzzle_panel != null and _puzzle_panel.is_open()  # a tool puzzle is a hold too (#629)
+	_update_hold_watch(not (staggered or knocked) and (_hold > 0.0 or not _active_hold.is_empty() or puzzling))  # arrows while we hold (#379)
 	if staggered or knocked:
 		_punch_queued = false
 		_update_interaction(delta, false)
@@ -1167,11 +1161,8 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		var easy: bool = Settings.get_value("easy_timing")
 		var at_pin_before: bool = SkillChecks.pick_step(_pick, false, false, 0.0, info.time, pins, target, _layout_seed(), easy).gauge.size() > 0
 		var held_before: float = _pick.get("hold", 0.0)
-		var pins_before: int = _pick.get("pins_set", 0)
 		var paused := e_down and _hold_paused()  # a guard warning nearby: the hold waits, the needle doesn't (#379)
 		_pick = SkillChecks.pick_step(_pick, e_down, pressed, delta, info.time, pins, target, _layout_seed(), easy, paused)
-		if pressed and at_pin_before and _pick.pins_set == pins_before and info.get("beat", "pick") == "pick":
-			_report_pick_miss()  # a lemon set snaps on the third (#336)
 		if held_before <= 0.0 and _pick.hold > 0.0:
 			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
 		_hold = _pick.hold

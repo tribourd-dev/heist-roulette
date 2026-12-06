@@ -1534,6 +1534,10 @@ msgstr ""
 msgid "Boiler room"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/pins_view.gd
+msgid "Boing!"
+msgstr ""
+
 #: scripts/gameplay/crowd_read.gd
 msgid "Bold — notices fast, runs to report fast"
 msgstr ""
@@ -7009,6 +7013,10 @@ msgstr ""
 #: scripts/gameplay/gold_cart.gd
 #, c-format
 msgid "Push the gold cart ($%s)"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Push the stiff pin up until it trembles, then let go"
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
