@@ -26,9 +26,16 @@ const SIGNS := [
 ]
 ## The board's middle above its floor (m): under the room plates (2.3 m), over a head.
 const HEIGHT := 2.0
-## From the door's edge to the board's middle, along the wall (m).
-const BESIDE := 0.85
+## From the door's edge to the board's near end, along the wall (m): clear of the door's casing. (It was
+## 0.85 m to the board's middle, and a board is up to 2.5 m long: the long ones hung across the casing and
+## into the doorway.)
+const BESIDE := 0.3
+## How much further from its door a board may hang to clear the wall kit's lamps and pilasters (m, in turn).
+const FURTHER: Array[float] = [0.0, 0.3, 0.6, 0.9, 1.2, 1.5]
 const FONT := 34
+## The board's size per font pixel (m): 12 cm letters. At WorldSign's 0.005 the two-line boards were 2.5 m
+## long, longer than the clear wall between a door's casing and the next lamp.
+const PIXEL := 0.0035
 const C_PAINT := Color(0.92, 0.88, 0.76)
 const C_INK := Color(0.12, 0.1, 0.08)
 const C_STAFF_PAINT := Color(0.62, 0.12, 0.1)
@@ -65,14 +72,30 @@ static func spot(row: Array) -> Array:
 	var normal := Vector2(along.y, along.x)  # across the wall
 	if HSRooms.room_at(k, c.x + normal.x * 0.5, c.y + normal.y * 0.5) != row[4]:
 		normal = -normal
-	for sgn: float in [1.0, -1.0]:
-		var mid := c + along * sgn * (float(span[1]) / 2.0 + BESIDE)
-		if HSRooms.room_at(k, mid.x + normal.x * 0.5, mid.y + normal.y * 0.5) != row[4]:
-			continue  # past the room's corner
-		var face := HSWallHang._face(Vector3(mid.x, Storey.y(k) + HEIGHT, mid.y), normal)
-		if not is_nan(face):
-			return [mid + normal * (face + HSWallHang.SKIN), normal]
-	return []
+	var half := board_width(row[0]) / 2.0
+	var lit: Array = []  # a side with a wall, but one of the wall kit's lamps or pilasters where the board would hang
+	for further: float in FURTHER:  # beside the door first, then along the wall to the first clear stretch
+		for sgn: float in [1.0, -1.0]:
+			var mid := c + along * sgn * (float(span[1]) / 2.0 + BESIDE + half + further)
+			if HSRooms.room_at(k, mid.x + normal.x * 0.5, mid.y + normal.y * 0.5) != row[4]:
+				continue  # past the room's corner
+			var face := HSWallHang._face(Vector3(mid.x, Storey.y(k) + HEIGHT, mid.y), normal)
+			if is_nan(face):
+				continue
+			var at := [mid + normal * (face + HSWallHang.SKIN), normal]
+			if not HSWallHang.trim_at(mid, Storey.y(k), half + 0.15):
+				return at
+			if lit.is_empty():
+				lit = at
+	return lit
+
+
+## How long sign `sign_name`'s board is (m), as WorldSign fits it to its longest line. Pure.
+static func board_width(sign_name: String) -> float:
+	var longest := 1
+	for line in text_of(sign_name).split("\n"):
+		longest = maxi(longest, line.length())
+	return longest * FONT * PIXEL * WorldSign.CHAR_W + WorldSign.MARGIN * 2.0
 
 
 ## Hangs every sign on `lvl` (after HSWallHang.begin). Returns how many hang.
@@ -88,6 +111,6 @@ static func build(lvl: Level) -> int:
 		var yaw := atan2(d.x, d.y)
 		var staff: bool = row[5]
 		WorldSign.flat(lvl, "Wayfind_%s" % row[0], text_of(row[0]), lvl._m(Vector3(p.x, Storey.y(int(row[1])) + HEIGHT, p.y)),
-			-yaw if lvl.mirrored else yaw, FONT, C_STAFF_INK if staff else C_INK, C_STAFF_PAINT if staff else C_PAINT)
+			-yaw if lvl.mirrored else yaw, FONT, C_STAFF_INK if staff else C_INK, C_STAFF_PAINT if staff else C_PAINT, PIXEL)
 		n += 1
 	return n

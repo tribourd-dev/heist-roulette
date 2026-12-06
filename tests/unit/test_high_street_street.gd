@@ -110,7 +110,7 @@ func test_the_flagpole_shows_over_the_parapet_from_the_pavement() -> void:
 	assert_gt(HSStreet.FLAG_TOP, 7.4 + 1.0, "above the hall's parapet (its roof is at 7.4 m)")
 	assert_gt(HSStreet.FLAG_X, -22.0, "on the hall's frontage, not the café's")
 	assert_lt(HSStreet.FLAG_X, 12.0, "on the hall's frontage")
-	assert_eq(HSStreet.LAMP_Z, 0.25, "on the pavement (z > 0), off the roof")
+	assert_gt(HSStreet.FLAG_Z, 0.74 + 0.06, "on the pavement, in front of the fascia's cornice: the pole runs up past it, not through it")
 	for d: Array in HSRooms.DOORS:
 		if d[0] == 0 and (d[2] as String) == "" and absf((d[3] as Vector2).y) < 0.01:
 			var half := float(d[4]) / 2.0

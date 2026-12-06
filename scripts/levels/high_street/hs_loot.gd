@@ -98,7 +98,7 @@ static func _boxes(lvl: HighStreetLevel) -> void:
 			var face := Vector3(x, B2 + row, BOX_FACE_Z)
 			box.drop_at = lvl.to_global(lvl._m(Vector3(x, B2 + 0.25, BOX_FACE_Z - 0.7)))
 			if roll.what == "cash":
-				box.bag = lvl._add_loot("DepositCash%d" % n, face + Vector3(0, -0.25, 0.1), int(roll.value), "petty", true, true)
+				box.bag = lvl._add_loot("DepositCash%d" % n, face + Vector3(0, 0.11, 0.0), int(roll.value), "petty", true, true)
 			lvl._add_scripted_obstacle(box, "hs_box_%d" % n, "DepositBox", face, Vector3(0.44, 0.44, 0.25), Color(0.55, 0.5, 0.35))
 
 
@@ -124,5 +124,9 @@ static func _dumbwaiter(lvl: HighStreetLevel) -> void:
 		var panel := LiftPanel.new()
 		panel.lift = dw
 		panel.stop = i
-		lvl._add_scripted_obstacle(panel, "dumbwaiter_%d" % i, "DumbwaiterPanel", Vector3(DUMBWAITER.x, dw.stops[i] + 1.1, DUMBWAITER.y + 0.75),
+		if i == 0:  # the vault has no wall north of the shaft (the corridor's is a storey up): on its east wall, under the shaft
+			lvl._add_scripted_obstacle(panel, "dumbwaiter_%d" % i, "DumbwaiterPanel", Vector3(DUMBWAITER.x + 0.29, dw.stops[i] + 1.1, DUMBWAITER.y),
+				Vector3(0.1, 0.5, 0.6), C_PANEL)
+			continue
+		lvl._add_scripted_obstacle(panel, "dumbwaiter_%d" % i, "DumbwaiterPanel", Vector3(DUMBWAITER.x, dw.stops[i] + 1.1, DUMBWAITER.y + 0.71),
 			Vector3(0.6, 0.5, 0.1), C_PANEL)
