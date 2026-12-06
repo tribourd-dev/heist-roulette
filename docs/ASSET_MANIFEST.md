@@ -838,3 +838,25 @@ Rebuilt headless by `tools/blender/build_hs_room_props.py` (`D:/blender/blender.
 | What | Where | Needed |
 |---|---|---|
 | Records shelves (labelled box files in four colours), desks with drawer pedestals, a lit monitor, a keyboard and a desk lamp, filing cabinets (teal drawers, brass pulls), the fern (curved fronds in a terracotta pot), the notice board (wood frame, cork, pinned sheets) | `hs_room_props.glb` | The art bible's finish once it lands (textured wood and metal, labels as WorldSign or a texture, the screen's content) |
+
+## High Street walls and signage (#684, #690, 2026-12-05; built in Blender, painted sheets)
+
+Built headless (`D:/blender/blender.exe -b --python tools/blender/<script>.py`, `-- --preview=PREFIX` for stills). The sheets are painted in Blender's Python by `tools/blender/hs_paint.py` (flat palette colours broken into brushed blotches, bevels and contact shadows painted in, patterns from distance fields; no photographs).
+
+| Asset | Built by | Files | Triangles | Placed by |
+|---|---|---|---|---|
+| The wall kit: 17 pieces (the interior profile, a raised wainscot panel, mitred outside corners, the street face's ground and upper storeys and parapet, a window dressing, the hall's pilaster, the façade's pier, a door casing's jamb, beam and keystone, a brass wall lamp and its globe) | `build_hs_walls.py` (+ `hs_wall_sheets.py`) | `assets/models/high_street/hs_walls.glb`, source `art/high_street/hs_walls.blend` | 850 in the kit; 60,630 on the level in 107 meshes (one per room and sheet) | `HSWalls` (`scripts/levels/high_street/hs_walls.gd`) |
+| The wall sheets, 1024 x 1024 (4 m of wall each): public (jade plaster, panelled wainscot, brass rails, cream frieze), staff (slate over a boarded dado), works (glazed brick), vault (riveted plate), the bank's ground storey (jade faience on granite) and upper storey (ashlar, lit windows, with a glow map), the parapet (1024 x 256), the café's ground and upper storeys (red brick, with a glow map), the uprights' trim sheet (512 x 1024) | `hs_wall_sheets.py` | `assets/textures/high_street/hs_wall_*.png` (14 files) | n/a | `HSWalls.material` |
+| The bare wall's cream stone and the neighbours' dusk-plum brick (both tile both ways, box-projected) | `hs_wall_sheets.py` | `hs_wall_stone.png`, `hs_wall_brick_plum.png` | n/a | `HSSurfaces` (`OWN`) |
+| The branch's name board (enamel face, brass frame and bosses, three lit picture lamps) | `build_hs_signage.py` | `hs_name_board.glb`, source `art/high_street/hs_signage.blend`, face `assets/textures/high_street/hs_sign_enamel.png` | 3,410 | `HSSignage` |
+| The blade sign (wall plate, iron arm, scroll and tie rod, a two-sided board on hangers, a lantern) | `build_hs_signage.py` | `hs_blade_sign.glb` | 3,144 | `HSSignage` |
+| The Open sign (an iron lightbox, a lit opal face, a glowing tube) | `build_hs_signage.py` | `hs_open_sign.glb` | 1,824 (two placed) | `HSSignage` |
+
+The signs' wording is not modelled: `HSSignage` prints it with translatable labels ("HIGH STREET SAVINGS", the fascia's name).
+
+| What | Where | Needed |
+|---|---|---|
+| Real windows and shopfronts on the neighbours' walls | the plum brick is one flat sheet | A neighbours' kit (shopfronts across the street, doors on the back lane) |
+| The signs' lettering | `Label3D` in the default font | A display typeface (a font file, `assets/fonts/`), or raised brass letters per language |
+| Floors darker than the walls (art bible) | the terrazzo is the Grand Bank's, lighter than the jade | High Street's own floor sheets |
+
