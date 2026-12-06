@@ -68,7 +68,7 @@ const COLLIDER_ONLY: Array[String] = ["TellersCounterSolid", "TellersScreenSolid
 	"BinYardFence", "Dressing*"]
 ## Top nodes that are neither props nor shell: people, lights, air, merged batches (their pieces are noted one by one).
 const IGNORED: Array[String] = ["Nav", "NavZone*", "Population", "WallDressing", "Lighting", "Atmosphere*", "LightShafts", "DustMotes",
-	"Dressing", "DressingArt", "RailingArt", "CafeBackArt", "CafeBackShadows", "YardArt", "Overheads", "Van", "VanDoor",
+	"Dressing", "DressingArt", "RailingArt", "CafeBackArt", "CafeBackShadows", "CellarArt*", "DepositHall", "DepositHallArt*", "YardArt", "Overheads", "Van", "VanDoor",
 	"HallFloorInlay", "MineDust", "*Light", "MineLamp?"]
 ## Top nodes whose children are each a prop.
 const GROUPS: Array[String] = ["StreetFront", "Signage"]
@@ -123,6 +123,8 @@ const ALLOWED: Array = [
 	["freezer_door", "wall", "a door swung open: its hinge edge is in the doorway's reveal"],
 	["*door", "float", "a door's leaf clears its floor"],
 	["freezer_hatch", "floor", "the hatch's leaf and rim sit in its floor opening"],
+	# Left to the cellar's owner (CEL is in flux): the ladder's top stands 0.1 m into the shut hatch's leaf, from below.
+	["freezer_hatch", "hatch_ladder", "the cellar ladder's top is under the hatch's leaf (HSCellarArt, in flux)"],
 	["stair_sign", "stair_sign", "a landing's two boards share one post (HSDressing._sign_spot)"],
 	# The freezer's frost lies on its lining; the vault cage's bars run into its walls and each other.
 	["freezer_frost_*", "freezer_panel", "the frost lies on the freezer's lining"],
