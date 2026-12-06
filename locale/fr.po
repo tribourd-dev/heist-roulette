@@ -1232,6 +1232,9 @@ msgstr ""
 msgid "Box 404"
 msgstr ""
 
+msgid "Boxes on the hatch: shift them off first"
+msgstr ""
+
 msgid "Brace the drill (it heats slower)"
 msgstr ""
 
@@ -1385,13 +1388,13 @@ msgstr ""
 msgid "Café"
 msgstr ""
 
-msgid "Café cellar"
+msgid "Café bin yard"
 msgstr ""
 
 msgid "Café kitchen"
 msgstr ""
 
-msgid "Café storeroom"
+msgid "Café upstairs (shut)"
 msgstr ""
 
 msgid "Call off the alarm: \"Sorry, wrong button\""
@@ -1791,9 +1794,6 @@ msgstr ""
 msgid "Crawl the cart hatch while the lasers are dark"
 msgstr ""
 
-msgid "Crawl the old coal tunnel past the checkpoint"
-msgstr ""
-
 msgid "Crawl! Before the lasers come back."
 msgstr ""
 
@@ -1811,9 +1811,6 @@ msgid "Crew photo"
 msgstr ""
 
 msgid "Crouch the whole way. Barrels roll."
-msgstr ""
-
-msgid "Crouch. Crawl. Don't sneeze."
 msgstr ""
 
 msgid "Crowd Control"
@@ -2423,6 +2420,9 @@ msgstr ""
 msgid "Find a digit on the vice-presidents' desks"
 msgstr ""
 
+msgid "Find the boarded door, crawl the old mine"
+msgstr ""
+
 msgid "Find the phone on a hostage."
 msgstr ""
 
@@ -2503,6 +2503,9 @@ msgstr ""
 
 msgid "Flower power"
 msgstr "Flower power"
+
+msgid "Follow the draught. Mind the cart. Don't sneeze."
+msgstr ""
 
 msgid "Follow the old tunnel under the bank"
 msgstr ""
@@ -3081,6 +3084,9 @@ msgstr ""
 msgid "Heads up: there's a patrol car doing the rounds later."
 msgstr ""
 
+msgid "Heave the hatch open"
+msgstr ""
+
 #, c-format
 msgid "Heave up a drum of Blue Ember ($%s)"
 msgstr ""
@@ -3534,9 +3540,6 @@ msgstr ""
 msgid "If you're selling something, I'm not buying."
 msgstr ""
 
-msgid "In by the café cellar's hatch"
-msgstr ""
-
 msgid "Inside Job"
 msgstr "Coup monté"
 
@@ -3735,6 +3738,9 @@ msgstr ""
 
 msgid "Just take what you want!"
 msgstr "Prenez ce que vous voulez !"
+
+msgid "KEEP OUT\nWORKINGS CLOSED 1931\nBY ORDER"
+msgstr ""
 
 msgid "KEYS"
 msgstr ""
@@ -4646,6 +4652,12 @@ msgstr ""
 msgid "Old coal tunnel"
 msgstr ""
 
+msgid "Old coal workings"
+msgstr ""
+
+msgid "Old wine cellar"
+msgstr ""
+
 msgid "Olive"
 msgstr "Olive"
 
@@ -4935,6 +4947,9 @@ msgstr ""
 msgid "Payout cap"
 msgstr "Plafond de gain"
 
+msgid "Peas first. ALL the peas. Then the ladder."
+msgstr ""
+
 msgid "Penny's Cafe"
 msgstr ""
 
@@ -5174,6 +5189,9 @@ msgstr ""
 
 msgid "Pull the GPS tracker"
 msgstr "Arracher le traceur GPS"
+
+msgid "Pull the boards off"
+msgstr ""
 
 msgid "Pull the fire alarm on the mezzanine"
 msgstr ""
@@ -5505,6 +5523,9 @@ msgstr ""
 msgid "STAFF ONLY"
 msgstr "PERSONNEL"
 
+msgid "STAFF ONLY\nKitchen"
+msgstr ""
+
 msgid "STAFF ROOM"
 msgstr ""
 
@@ -5733,6 +5754,13 @@ msgstr ""
 msgid "Shift change: the staff turnstile"
 msgstr ""
 
+#, c-format
+msgid "Shift the %s"
+msgstr ""
+
+msgid "Shift the freezer's boxes, down its hatch"
+msgstr ""
+
 msgid "Shift's long, coffee's short."
 msgstr ""
 
@@ -5837,9 +5865,6 @@ msgid "Smash the glass (loud)"
 msgstr ""
 
 msgid "Smash-and-grab"
-msgstr ""
-
-msgid "Smells of coffee and coal. Mostly coal."
 msgstr ""
 
 msgid "Smile for the news van. Then give them a bag."
@@ -6652,9 +6677,6 @@ msgstr ""
 msgid "The back lane's staff door"
 msgstr ""
 
-msgid "The back lane: the café's coal hatch drops into its cellar, B1. Nobody watches a café's cellar."
-msgstr ""
-
 msgid "The bank wins."
 msgstr ""
 
@@ -6700,7 +6722,10 @@ msgstr ""
 msgid "The cafe's cellar"
 msgstr ""
 
-msgid "The café's cellar and the coal tunnel"
+msgid "The café freezer's hatch, the wine cellar and the old mine"
+msgstr ""
+
+msgid "The café's walk-in freezer, behind its kitchen: someone stacked the frozen peas on the floor hatch. Shift every box off it, heave it open and climb down into the old wine cellar, B1. Nobody's been down there in years."
 msgstr ""
 
 msgid "The café, next door: the bank's staff take their breaks here, and someone's left the rota on a table. There's a new starter at the tellers' this week. Now there is."
@@ -7161,9 +7186,6 @@ msgstr ""
 msgid "The old bullion tunnel, vault level: it goes under the staff line and the day gate to the lower lobby."
 msgstr ""
 
-msgid "The old coal tunnel, B1, under the back lane: crawl east to the coal store, behind the checkpoint and the staff side both."
-msgstr ""
-
 msgid "The old subway kiosk across the street: down the stairs and into the bank's forgotten bullion tunnel."
 msgstr ""
 
@@ -7491,6 +7513,9 @@ msgstr "Toute l'équipe a été arrêtée ou ligotée."
 msgid "The whole thing took %s."
 msgstr ""
 
+msgid "The wine cellar, B1: feel that draught behind the wine rack? Drag it aside and pull the boards off. Behind them, the forgotten coal workings, and the old tunnel east under the back lane to the coal store, behind the checkpoint and the staff side both. Crouch where the roof comes down."
+msgstr ""
+
 msgid "The wing under renovation, first floor, north-west: the builders left a heavy drill on site."
 msgstr ""
 
@@ -7519,6 +7544,9 @@ msgid "There goes my high score."
 msgstr ""
 
 msgid "There was no informant this time."
+msgstr ""
+
+msgid "There's a draught behind them"
 msgstr ""
 
 msgid "There's no need for that tone in a lobby."
@@ -8035,6 +8063,9 @@ msgstr ""
 msgid "WALK-IN FREEZER"
 msgstr ""
 
+msgid "WALK-IN FREEZER\nShut the door!"
+msgstr ""
+
 msgid "WAYS IN"
 msgstr ""
 
@@ -8090,6 +8121,9 @@ msgid "Walk the manager down to the vault dial"
 msgstr ""
 
 msgid "Walk with me."
+msgstr ""
+
+msgid "Walk-in freezer"
 msgstr ""
 
 msgid "Walking. Slowly. On principle."
@@ -8582,6 +8616,9 @@ msgstr ""
 msgid "barista"
 msgstr ""
 
+msgid "barrel"
+msgstr ""
+
 msgid "basement pump room"
 msgstr ""
 
@@ -8595,6 +8632,9 @@ msgid "boathouse loft"
 msgstr ""
 
 msgid "box of donuts"
+msgstr ""
+
+msgid "box of frozen peas"
 msgstr ""
 
 msgid "branch manager"
@@ -9146,6 +9186,9 @@ msgid "when the vault inspection is"
 msgstr ""
 
 msgid "wine cellar"
+msgstr ""
+
+msgid "wine rack"
 msgstr ""
 
 msgid "workshop door"

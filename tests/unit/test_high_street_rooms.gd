@@ -12,7 +12,7 @@ func test_rooms_are_well_formed() -> void:
 		codes[r.code] = true
 		assert_between(int(r.k), HSRooms.LOWEST, HSRooms.HIGHEST, "%s: a storey" % r.code)
 		assert_gt((r.rects as Array).size(), 0, "%s: at least one rect" % r.code)
-		assert_true(r.kind in [HSRooms.ROOM, HSRooms.OPEN, HSRooms.VOID, HSRooms.OUTDOOR, HSRooms.CRAWL], "%s: a kind" % r.code)
+		assert_true(r.kind in [HSRooms.ROOM, HSRooms.OPEN, HSRooms.VOID, HSRooms.OUTDOOR, HSRooms.CRAWL, HSRooms.SEALED], "%s: a kind" % r.code)
 		assert_true(r.access in [HSRooms.PUBLIC, HSRooms.STAFF, HSRooms.VAULT], "%s: an access" % r.code)
 		assert_ne(String(r.name), "", "%s: a name for the map" % r.code)
 		for rect: Rect2 in r.rects:
@@ -51,7 +51,7 @@ func test_doors_sit_on_their_rooms_edge() -> void:
 
 func test_every_walled_room_has_a_way_in() -> void:
 	for r: Dictionary in HSRooms.rooms():
-		if r.kind in [HSRooms.VOID, HSRooms.OUTDOOR] or r.code in HSRooms.STAIR_ONLY:
+		if r.kind in [HSRooms.VOID, HSRooms.OUTDOOR, HSRooms.SEALED] or r.code in HSRooms.STAIR_ONLY:
 			continue
 		assert_gt(HSRooms.doors_of(int(r.k), r.code).size(), 0, "%s has a door" % r.code)
 

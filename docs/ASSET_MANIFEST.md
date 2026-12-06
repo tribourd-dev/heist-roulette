@@ -1049,3 +1049,94 @@ Built headless by `tools/blender/build_hs_public_props.py` (`D:/blender/blender.
 |---|---|---|
 | The other 100-odd dressing kinds (desks, cabinets, count tables, ...) | `hs_dressing_kit.glb`, placeholder blocks | The same treatment, kind by kind (they can join this sheet) |
 | Knock-over versions | none | These eight are fixed dressing; a throwable umbrella or cushion would be a separate prop |
+
+## Café kitchen, freezer and the forgotten mine: art needed (#823, 2026-12-06; greybox placeholders today)
+
+The café's back rooms, rebuilt for layout and gameplay (#823): a smaller working kitchen, a walk-in freezer with a floor hatch under a stack of boxes, an old abandoned wine cellar under them with a boarded-up doorway hidden behind a wine rack, and the forgotten coal workings and old tunnel beyond. Everything is a named greybox box today, built in code: `scripts/levels/high_street/hs_cafe_back.gd` (tables `KITCHEN`, `FREEZER`, `CELLAR`, `BIN_YARD`, `HATCH_BOXES`, `CELLAR_MOVABLES`), `hs_cafe_crate.gd` (the movables), `hs_freezer_hatch.gd`, `hs_cellar_boards.gd` and `hs_mine.gd` (`PIECES`, `LAMPS`, the timber sets). Positions are plan space (unmirrored metres: `x` across, `z` north is negative, `y` the piece's centre height; the ground floor is 0, the cellar and the mine B1 = -3.7). A model must fit the box it replaces (same footprint and height; a **solid** piece keeps its box as the collider and the navmesh's obstacle) and stay out of the walk lines below. Odd layout seeds mirror x.
+
+**Rooms** (HSRooms): kitchen `CAK` x -32..-22, z -22..-14, plus its back passage x -32..-25, z -26..-22; walk-in freezer `FRZ` x -25..-22, z -26..-22; bin yard `BIN` (open air) x -32..-22, z -34..-26; wine cellar `CEL` (B1) x -30..-22, z -26..-19; coal workings `MIN` (B1) x -29..-22, z -34..-26, plus the caved-in side gallery x -32..-29, z -31..-29; the old tunnel `TUN` (B1, a crawl: 1.3 m ceiling) x -32..2, z -38..-34. **Walk lines to keep clear:** the café door (-27, -14) to the freezer door (-24, -22); the freezer from its door to the hatch (x -24..-23); the cellar from the ladder's foot (-23.5, -24.4) west to the boards (-28, -24.4); the workings from the boards (-28, -26.8) by (-27, -30) to the tunnel's mouth (-25, -34); the tunnel along z -36.
+
+### Kitchen kit
+
+| Node / kind | What it should be | Size (x, y, z m) | Position rule |
+|---|---|---|---|
+| `KitchenRange` (solid) | A six-burner range with an oven below, steel, knobs | 0.8 x 0.9 x 1.2 | Against the kitchen's west wall, centre (-31.55, 0.45, -19.0) |
+| `KitchenHobTop` | The range's black cast-iron hob top (pan supports) | 0.7 x 0.04 x 1.1 | On the range, y 0.92 |
+| `KitchenFryer` (solid) | A twin-basket deep fryer | 0.8 x 0.9 x 0.6 | West wall, (-31.55, 0.45, -17.8), south of the range |
+| `KitchenLineCounter` (solid) | A steel counter with a chopping board, north of the range | 0.8 x 0.9 x 1.3 | West wall, (-31.55, 0.45, -20.65) |
+| `ExtractorHood` | A steel canopy hood with filters and a duct up into the ceiling | 0.9 x 0.5 x 3.5 | Over the cooking line, (-31.5, 2.35, -19.1); bottom edge 2.1 m |
+| `PrepIsland` (solid) | A steel prep table with an undershelf of pots and a cutting board | 2.0 x 0.9 x 1.0 | Mid-kitchen, (-27.5, 0.45, -18.5) |
+| `PansRack`, `PanHanging1..3` | A ceiling pot rack with hanging pans and a ladle | rack 1.8 x 0.06 x 0.5; pans about 0.3 across | Over the island, y 2.3 (pans hang down to 1.85) |
+| `SinkRun`, `SinkBasin1..2` (solid run) | A double-bowl steel sink run with a pre-rinse spray arm and a drainer | 0.7 x 0.9 x 2.4 | Against the east (bank) wall, (-22.45, 0.45, -19.5) |
+| `KitchenFridge` (solid) | An upright two-door steel fridge | 0.8 x 2.0 x 0.9 | East wall by the café's wall, (-22.5, 1.0, -15.25) |
+| `ServingPass`, `PassHeatLamp` (solid pass) | The serving pass to the café: a counter with a heat-lamp gantry and a ticket rail (the wall above may later get a pass window) | counter 1.6 x 1.0 x 0.6; lamp 1.4 x 0.08 x 0.3 | Kitchen side of the café's wall, (-30.2, 0.5, -14.4); lamp y 1.75 |
+| `KitchenSwingDoor` | The café-kitchen swing door with a porthole, pinned open flat against the wall | 1.0 x 2.1 x 0.06 | (-25.45, 1.05, -14.22), beside the doorway x -28..-26 |
+| `DryStoreShelving` (solid) | Wire shelving with sacks of flour, tins and jars | 0.5 x 1.8 x 1.6 | Back passage, west wall, (-31.7, 0.9, -24.0) |
+| `EmptyCrates` (solid) | A stack of empty vegetable crates | 0.6 x 0.6 x 0.5 | Back passage by the freezer's wall, (-26.0, 0.3, -25.45) |
+| `KitchenSign` | "STAFF ONLY / Kitchen" plate (translated text, WorldSign) | board | Café side of the café-kitchen wall, (-28.6, 2.2, -13.85) |
+
+### Walk-in freezer
+
+| Node / kind | What it should be | Size | Position rule |
+|---|---|---|---|
+| `FreezerDoor` (solid) | A heavy insulated cold-room door: white steel, a big lever latch, a heater strip; swung open on its east hinge into the kitchen | 0.14 x 2.1 x 1.6 | (-23.0, 1.05, -21.2): hinge at (-23, -22), the leaf along x -23 |
+| `FreezerStripCurtain` (to add with the art) | A hanging PVC strip curtain in the doorway | 2.0 x 2.1, strips 0.3 wide | The doorway x -25..-23 on z -22.05; see-through, no collision |
+| `FreezerShelvingEast`, `FreezerShelvingWest` (solid) | Steel cold-room shelving with frosted boxes and bags | 0.45 x 1.8 x 1.5 and 0.45 x 1.8 x 1.2 | East wall (-22.4, 0.9, -23.35); west wall behind the hatch (-24.6, 0.9, -25.25) |
+| `FreezerFrostNorth`, `FreezerFrostFloor` | Frost: rime on the back wall and the ceiling's edge, a frosted patch of floor | 2.8 x 0.5 x 0.04; 0.6 x 0.02 x 1.6 | The back (north) wall at y 3.2; the floor by the west wall |
+| `FreezerLamp` + `FreezerLight` | A caged bulkhead lamp; cold blue light (an OmniLight, colour (0.62, 0.8, 1.0)) | 0.4 x 0.06 x 0.4 | Ceiling, (-23.5, 3.42, -23.2) |
+| `FreezerHatch` (interactable `freezer_hatch`) | A steel floor hatch, chequer plate, a recessed ring pull; its leaf swings up 105 degrees on its east hinge, clear of the back wall (code animates the leaf) | 1.4 x 0.12 x 1.4 | In the floor, centre (-23.5, -0.06, -25.2); the hole x -24.2..-22.8, z -25.9..-24.5 |
+| `freezer_box` (HSCafeCrate, movable, x5) | Frosted cardboard boxes of frozen peas, a cartoon pea on the side | 0.6 x 0.4 x 0.5 | Stacked on the hatch: four on the leaf, one across the top (`HATCH_BOXES`); then wherever the crew puts them |
+| `FreezerSign` | "WALK-IN FREEZER / Shut the door!" plate (translated) | board | Kitchen side of the freezer's wall, (-22.5, 2.3, -21.85) |
+| `FreezerHatchLadder` | A steel ladder down the hatch (rungs are code boxes today) | 1.2 wide, B1 to 0.7 | Against the north wall under the hatch, x -24.1..-22.9 |
+
+### The old wine cellar
+
+| Node / kind | What it should be | Size | Position rule |
+|---|---|---|---|
+| `WineRackWest1`, `WineRackWest2`, `WineRackEast` (solid) | Old timber wine racks: diamond bins, dusty bottles, gaps | 0.4 x 2.0 x 2.0 (east 2.6 long) | West wall (x -29.75, z -23.4 and -20.8); east wall (-22.25, -21.5) |
+| `wine_rack` (HSCafeCrate, movable) | A free-standing wine rack with bottles in it that hides the boarded doorway | 1.5 x 1.6 x 0.45 (its physics box is capped at 1.6) | In front of the boards, (-28.0, B1 + 0.8, -25.55) |
+| `barrel` (HSCafeCrate, movable, x2) | Hooped oak wine barrels | 0.6 x 0.9 x 0.6 | Either side of the rack, (-29.45, -25.4) and (-26.5, -25.35) |
+| `CellarBarrel1..3` (solid) | A stack of barrels: two on the floor, one on top | 0.7 x 0.9 x 0.7; top 0.7 | South wall, x -28.6..-27.8, z -19.45 |
+| `CellarBarrelToppled` (solid) | A barrel on its side, a dried stain | 0.9 x 0.6 x 0.6 | (-25.6, B1 + 0.3, -20.4) |
+| `CellarCrate` (solid) | A stencilled wooden wine crate | 0.6 cube | (-24.0, B1 + 0.3, -19.5) |
+| `BrokenBottles` | Broken green bottles and a dried puddle | 0.6 x 0.04 x 0.4 | Floor, (-26.6, B1, -21.6) |
+| `DeadBulb`, `DeadBulbCord` | One bare dead bulb on a cord, a cobweb on it | bulb 0.1; cord 0.4 | From the ceiling at (-26.0, B1 + 3.05, -22.5) |
+| `CellarCobweb0..2` | Cobwebs in the corners (see-through) | 0.7 x 0.6 | Corners, y B1 + 3.0 |
+| `CellarBoards` (interactable `cellar_boards`) | Old planks nailed across a doorway in the brick, no casing: at a glance it reads as wall behind a rack | 2.0 x 3.5 x 0.24 | The CEL-MIN doorway, centre (-28, B1 + 1.75, -26) |
+| `LooseBoards` | The planks pulled off, lying on the floor, bent nails | 3 planks 1.9 x 0.04 x 0.22 | In front of the doorway, cellar side (shown once open) |
+| `Cobweb` (a tell) | A cobweb across the top of the boarded gap, swaying in the draught (code sways it) | 0.8 x 0.5 | The top of the boards, cellar face |
+| `CoalDustTrail`, `ScrapeMarks1..2` (tells) | Coal dust blown out under the rack; pale scrape arcs where the rack was dragged before | 1.1 x 2.0; strips 1.6 x 0.04 | Floor in front of the boards, (-28.0, -24.9); z -24.55 and -24.25 |
+| `CellarGloom`, `CellarHatchSpill` | Light: a very dim warm fill, and the freezer's cold light falling through the hatch | lights | (-26.5, B1 + 2.6, -22.5); under the hatch |
+
+### The forgotten coal workings and the old tunnel
+
+| Node / kind | What it should be | Size | Position rule |
+|---|---|---|---|
+| `MinePost`, `MineCapBeam` (posts solid) | Timber sets: two props and a cap beam (lintel), split and sagging | posts 0.22 x 3.2; cap 6.8 long | The chamber at z -27.5 and -32.5, posts against the west (x -28.75) and east (x -22.25) walls |
+| `TunnelPost`, `TunnelCapBeam` (posts solid) | Low timber sets in the crawl | posts 0.18 x 1.3; cap across 3.7 | Along the tunnel at x -29, -23, -20, -15.5, -11, -6.5, -2; posts on z -37.75 and -34.25 |
+| `MineRailWest`, `MineRailEast`, `MineSleeper` | A short run of rusted narrow-gauge rail on rotten sleepers | rails 6.6 m; gauge 0.7 | Down the chamber on x -25, z -33.8..-27.2 |
+| `CoalCart`, `CoalCartLoad` (cart solid) | A rusted coal tub on the rails, half full of coal | 0.9 x 0.8 x 1.3 | On the rails, (-25.0, B1 + 0.55, -29.6) |
+| `GalleryRubble1..3` (1 and 2 solid), `GalleryBrokenTimber`, `GalleryPostLeft/Right`, `GalleryLintel` | The collapsed side gallery: a timber-framed mouth, a broken prop askew, a rubble pile choking its far end | rubble up to 1.2 x 1.4 x 2.0 | The side gallery x -32..-29, z -31..-29 (a dead end) |
+| `CoalHeapNE`, `CoalHeapSW` (solid) | Coal heaps | 1.2 x 0.5 x 1.2 | Chamber corners (-22.9, -26.9) and (-28.3, -33.3) |
+| `Pickaxe`, `MinerHelmet` | A pick leaning on the wall and an old miner's helmet with its lamp | pick 1.0 tall; helmet 0.3 | By the cart, (-23.9, -30.5) and (-23.6, -31.4) |
+| `TunnelLumpN1..3`, `TunnelLumpS1..2` (solid) | Rock bulges that make the tunnel's width uneven | up to 2.4 x 1.2 x 0.7 | Against the tunnel's walls, never more than 0.7 m in (the crawl line z -36 keeps 2.6 m) |
+| `TunnelCoalSpill` | Spilt coal on the tunnel's floor | 2.0 x 0.02 x 0.9 | (-21.0, -35.2) |
+| `MineLamp1..5` (+ `Cage`) | Old caged miners' lamps on the timbers, dim warm light; 2 and 4 flicker (code) | cage 0.16 x 0.24 | Chamber walls at y B1 + 2.4; the tunnel at y B1 + 1.05 |
+| `MineNoticeBoard`, `MineNotice` | A boarded, weathered notice: "KEEP OUT / WORKINGS CLOSED 1931 / BY ORDER" (translated text, WorldSign) | 1.3 x 0.75 | Hung from the first cap beam facing the boards, (-25.5, B1 + 2.7, -27.36) |
+| `MineDust` | Drifting coal-dust motes (CPU particles today) | box 6.4 x 2.8 x 7.2 | The chamber |
+| Mine walls | Rough rock with coal seams (the shell's walls stay bare greybox there: `HSWalls.ROUGH`) | per wall | MIN's and TUN's faces |
+
+### Bin yard
+
+| Node / kind | What it should be | Size | Position rule |
+|---|---|---|---|
+| `BinYardFence` (solid) | A brick or close-boarded wall to the café's side passage | 0.12 x 2.4 x 8 | x -32, z -34..-26 |
+| `WheelieBin1..3` (solid) | Wheelie bins, two green and one grey | 0.7 x 1.1 x 0.75 | Against the bank's wall, x -22.6, z -32.6 / -31.7 / -30.8 |
+| `GreaseDrum` (solid) | A used-cooking-oil drum | 0.6 x 0.9 x 0.6 | (-23.0, 0.45, -27.9) |
+| `BinYardCrates` (solid) | Stacked empty crates and flattened boxes | 0.8 x 1.0 x 0.8 | (-31.3, 0.5, -27.0) |
+
+| Sound | Today | Needed |
+|---|---|---|
+| The freezer's hatch heaved open (`freezer_hatch_opened`) | the shared `gate_force` | A heavy hatch on a cold hinge, a thump as it lands open |
+| The cellar's boards pulled off (`cellar_boards_pulled`) | the shared `door_force` | Planks squealing off old nails, a clatter on the floor |
+| The mine | silence | A low draught loop, a drip, the flickering lamps' buzz |

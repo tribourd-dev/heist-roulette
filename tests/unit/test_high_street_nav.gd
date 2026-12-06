@@ -4,8 +4,10 @@ extends GutTest
 ## layouts 0, 1, 2 and 7. Rooms reached only by crawling are guards-free.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-## Crouch-only: the coal tunnel, and the coal store behind it (its only door).
-const CRAWL_ONLY := ["TUN", "CST"]
+## Off the guards' navmesh: under the café freezer's hatch (a ladder, #823) the wine
+## cellar, the coal workings, the crouch-only coal tunnel and the coal store behind
+## it; and the café's shut upper storey (no way in).
+const CRAWL_ONLY := ["CEL", "MIN", "TUN", "CST", "CFU"]
 ## Where the walks start: the street in front of the bank.
 const HUB := Vector3(-10, 0, 12)
 

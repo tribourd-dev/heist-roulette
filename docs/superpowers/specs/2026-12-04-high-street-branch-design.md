@@ -35,9 +35,9 @@ z  0  +--door---+--------- front door ---- revolving door -----+---------+
                                [statue]           [VAN]
 ```
 
-- **Ground (G):** the hall (double height, the mezzanine round it upstairs), the tellers' line with its staff gate, loans, the café next door (front, kitchen, cellar stair), behind the tellers the staff corridor (lockers, break room, cash office), the antechamber at the back with the vault stair down, the yard and loading dock to the east, the alley.
+- **Ground (G):** the hall (double height, the mezzanine round it upstairs), the tellers' line with its staff gate, loans, the café next door (front, a small working kitchen, the walk-in freezer with its floor hatch, the bin yard out the back; #823), behind the tellers the staff corridor (lockers, break room, cash office), the antechamber at the back with the vault stair down, the yard and loading dock to the east, the alley.
 - **First floor (1):** the mezzanine (public) over the hall; behind a staff door the manager's office, the records room, the security room (the tapes and the camera console), the meeting room; the light-well down to the antechamber.
-- **B1, cash services:** the deposit hall (public by appointment), the counting room, the archive, the boiler room under the yard, the old coal tunnel from the café cellar, the checkpoint at the vault stair's foot.
+- **B1, cash services:** the deposit hall (public by appointment), the counting room, the archive, the boiler room under the yard, the café's old wine cellar under the freezer, the forgotten coal workings behind its boarded doorway and the old coal tunnel from them (#823), the checkpoint at the vault stair's foot.
 - **B2, the vault level:** the vault lobby, the time-lock gate, the vault door, the vault (loot), the bullion cage, the deposit-box room.
 - **Roof:** the skylight over the records room, the plant room, the alley fire escape down to the yard.
 
@@ -59,10 +59,19 @@ Inside: cash on shelves, the bullion cage (bolt cutters or the counting room's k
 Each 7-10 steps, prep on at least three storeys, two routes sharing at most 40 % of their steps.
 
 - **The Customer (social):** walk in as customers -> read the staff rota in the break room -> the badge from the lockers -> the head teller opens the staff gate -> book a deposit viewing, the clerk walks you past the checkpoint -> the override code from the cash office -> key it in at the security console -> walk the manager to the vault -> the cage with the counting room's key -> out by the yard.
-- **The Night Shift (quiet):** in by the café cellar's hatch -> crawl the old coal tunnel under the checkpoint -> the breaker in the plant room (cameras dark a minute) -> slip the time lock in its window -> two digits from the manager's desk and the records -> dial the vault -> bolt cutters from the boiler room -> bags up the dumbwaiter -> out by the back lane.
+- **The Night Shift (quiet):** in through the café kitchen to the walk-in freezer, shift the boxes off its floor hatch, down the ladder into the old wine cellar -> find the boarded doorway behind the wine rack (follow the draught) and pull the boards off -> through the forgotten coal workings and crawl the old coal tunnel under the checkpoint -> the breaker in the plant room (cameras dark a minute) -> slip the time lock in its window -> two digits from the manager's desk and the records -> dial the vault -> bolt cutters from the boiler room -> bags up the dumbwaiter -> out by the back lane.
 - **The Fire Drill (loud):** thermal charge on the yard gate -> pull the fire alarm (the staff file out to the street) -> jam the checkpoint -> drill the time-lock gate -> drill the vault door -> loot through the cage -> the news van out front takes a bag -> out by the alley.
 
 Heisting for Dummies, the map item, the prep board and the route line work here as on the Grand Bank.
+
+### The café's back, rebuilt (#823, 2026-12-06)
+
+The owner: the café's back had stairs up and down instead of a hatch, didn't look like a kitchen and was too big. Now (greybox; `hs_cafe_back.gd`, `hs_mine.gd`; art list in `docs/ASSET_MANIFEST.md`):
+
+- **G:** the kitchen `CAK` is 10 x 8 m (x -32..-22, z -22..-14) plus a 7 x 4 m back passage, laid out as a working kitchen: the cooking line (range, fryer, hood) on the west wall, a prep island, the sink run on the bank's wall, a fridge, the serving pass and a pinned-open swing door to the café (-27, -14). The walk-in freezer `FRZ` (3 x 4 m, x -25..-22, z -26..-22; staff only, cold blue light, a heavy door at (-24, -22)) is at the back. The kitchen's back door (-29, -26) opens on the café's bin yard `BIN` (the freed space, open air, x -32..-22, z -34..-26), which is the route's way out to the lane.
+- **The hatch:** a 1.4 m steel hatch in the freezer's floor (x -24.2..-22.8, z -25.9..-24.5) under five boxes of frozen peas. The boxes are `HSCafeCrate` furniture (the shared carry and physics: pick one up, put it down, a stacked box falls when the one under it goes). `HSFreezerHatch` (a `Hatch`) offers only "Boxes on the hatch" while any loose item rests on its leaf; clear, it heaves open (a hold, a noise, `freezer_hatch_opened`). A ladder goes down to B1. No softlock: the boxes don't collide with players or NPCs (layer 64), so nothing can be wedged against a way, the hatch never closes again once open, and Play again puts the boxes back and shuts it (host-authoritative `open`, synced like every obstacle).
+- **B1:** the old wine cellar `CEL` (8 x 7 m under the kitchen's back, x -30..-22, z -26..-19): racks, barrels (one toppled), broken bottles, cobwebs, one dead bulb. In its north wall a boarded-up doorway (-28, -26) hides behind a free-standing wine rack and two barrels (the same movable furniture). `HSCellarBoards` offers nothing while they stand in front; moved, it offers "Pull the boards off" (one step, a noise, `cellar_boards_pulled`). Tells: a cobweb swaying in the draught, coal dust and scrape marks on the floor in front. Behind: the forgotten coal workings `MIN` (x -29..-22, z -34..-26; timber sets, a rusted cart on a short rail, a collapsed dead-end side gallery, dim lamps (two flicker), dust, a "KEEP OUT / WORKINGS CLOSED 1931" notice), whose mouth (-25, -34) leads into the old tunnel `TUN`, unchanged.
+- **Storey 1:** the café's upper storey (`CFU`, was `CST1`) is a sealed shell: walls and a roof, no stair, no way in. Its street front keeps its dressing.
 
 ## 5. Art: up to the Grand Bank's standard, its own look
 

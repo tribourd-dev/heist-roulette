@@ -84,6 +84,9 @@ const EVENTS := {
 	"gate_cut": {"sound": "bolt_cut", "at": "by"},
 	# Big maps (#259).
 	"vent_opened": {"sound": "vent_unscrew", "at": "by"},
+	# High Street's café back (#823): stand-ins until their own sounds (docs/ASSET_MANIFEST.md).
+	"freezer_hatch_opened": {"sound": "gate_force", "at": "by"},  # a heavy hatch heaved up on a cold hinge
+	"cellar_boards_pulled": {"sound": "door_force", "at": "by"},  # old planks squealing off their nails
 	# Warnings before an alarm (playtest 2026-11-29): the guard's shout is its line;
 	# cameras beep.
 	"guard_warning": {"sound": "", "at": ""},

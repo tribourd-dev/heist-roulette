@@ -22,12 +22,13 @@ const PATHS := {
 		Vector3(6.5, B1, -31), Vector3(8.6, B1, -31), Vector3(8.6, B1, -23.2), Vector3(10.5, B1, -23.2), Vector3(10.5, B1, -24),
 		Vector3(10.5, B2, -32), Vector3(10.5, B2, -34), Vector3(6, B2, -28)],
 	"deposit stair (loans to B1)": [Vector3(18.5, 0, -2), Vector3(18.5, 0, -4), Vector3(18.5, B1, -12), Vector3(18.5, B1, -14), Vector3(13, B1, -10)],
-	"café back stair (kitchen to the storeroom)": [Vector3(-30.4, 0, -15), Vector3(-30.4, 0, -16), Vector3(-30.4, ONE, -24), Vector3(-30.4, ONE, -28)],
-	"the night shift (cellar, tunnel, hatch)": [Vector3(-23.2, 0, -15), Vector3(-23.2, 0, -16), Vector3(-23.2, B1, -24),
-		Vector3(-23.2, B1, -25), Vector3(-27.5, B1, -30), Vector3(-27.5, B1, -33.4), [Vector3(-27.5, B1, -36.5), "crouch"],
-		[Vector3(1.4, B1, -36.5), "crouch"], [Vector3(2.6, B1, -36.5), "crouch"], Vector3(4, B1, -35.5), Vector3(8.7, B1, -35.5),
-		Vector3(8.7, B1, -36.3), [Vector3(8.7, B1 + 0.3, -36.7), "drop"], [Vector3(8.7, B1 + 0.3, -37.2), "drop"],
-		[Vector3(8.7, B2, -37.2), "climb"], Vector3(8.7, B2, -35)],
+	"the night shift (freezer hatch, wine cellar, boards, workings, tunnel, hatch)": [Vector3(-24, 0, -16), Vector3(-24, 0, -21.2),
+		Vector3(-24, 0, -22.8), Vector3(-23.5, 0, -23.9), [Vector3(-23.5, 0.3, -24.8), "drop"], [Vector3(-23.5, 0.3, -25.3), "drop"],
+		[Vector3(-23.5, B1, -25.3), "climb"], Vector3(-23.5, B1, -24.4), Vector3(-28, B1, -24.4), Vector3(-28, B1, -25.2),
+		Vector3(-28, B1, -26.8), Vector3(-27, B1, -30), Vector3(-25, B1, -32), Vector3(-25, B1, -33.2), [Vector3(-25, B1, -34.8), "crouch"],
+		[Vector3(-25, B1, -36.5), "crouch"], [Vector3(1.4, B1, -36.5), "crouch"], [Vector3(2.6, B1, -36.5), "crouch"],
+		Vector3(4, B1, -35.5), Vector3(8.7, B1, -35.5), Vector3(8.7, B1, -36.3), [Vector3(8.7, B1 + 0.3, -36.7), "drop"],
+		[Vector3(8.7, B1 + 0.3, -37.2), "drop"], [Vector3(8.7, B2, -37.2), "climb"], Vector3(8.7, B2, -35)],
 	"fire escape (yard to the roof)": [Vector3(26, 0, -33), Vector3(23, 0, -33), Vector3(23, 0, -32), Vector3(23, ROOF, -18), Vector3(23, ROOF, -17), Vector3(20, ROOF, -17)],
 }
 
@@ -71,7 +72,7 @@ func test_stairs_not_too_steep() -> void:
 
 func test_openings_cut_their_floor() -> void:
 	# The staff stair's flights open the floor above their top part only.
-	assert_eq(HSLinks.holes_on(0).size(), 4, "the ground opens for the staff, vault, deposit and cellar stairs")
+	assert_eq(HSLinks.holes_on(0).size(), 4, "the ground opens for the staff, vault and deposit stairs and the freezer's hatch")
 	var h := HSLinks.stair_hole(HSLinks.STAIRS[2])  # B1 up to G, top at z -32
 	assert_almost_eq(h.position.x, 12.0, 0.01)
 	assert_almost_eq(h.end.x, 14.5, 0.01)
@@ -92,7 +93,7 @@ func test_links_walkable_both_layouts() -> void:
 		await _load(seed)
 		assert_eq(lvl.mirrored, seed == 1, "layout %d" % seed)
 		# The vault's gates open (this checks the links, not the layers: test_high_street_layers.gd).
-		var gates: Array = ["day_gate"]
+		var gates: Array = ["day_gate", HSCafeBack.HATCH_ID, HSCafeBack.BOARDS_ID]
 		for g: Array in HSLayers.DOOR_GATES:
 			gates.append(g[3])
 		ApproachCheck.open_gates(lvl, {"gates": gates})

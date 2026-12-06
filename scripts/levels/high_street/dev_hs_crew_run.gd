@@ -23,9 +23,9 @@ extends Node
 ## Assisted, and said so: the guards and civilians stand still and the cameras are off (the routes'
 ## stealth isn't measured: a careful crew is slower), the dumbwaiter isn't
 ## used (stairs only), and the deposit boxes are picked without fetching the
-## lockpicks (the crew is taken to share the rack's set). The old coal tunnel
-## and coal store aren't on the navmesh (crawl height): walks into or out of
-## them go through the cellar's hatch and along the tunnel at CROUCH_SPEED
+## lockpicks (the crew is taken to share the rack's set). The rooms under the
+## café freezer's hatch (the wine cellar, the coal workings, the old tunnel and
+## the coal store, #823) aren't on the navmesh: walks there go down the ladder and on at CROUCH_SPEED
 ## (`tunnel_legs`); any other walk the navmesh can't find is counted and
 ## printed ("off-mesh N"), and N > 0 means that route's times aren't real. Prints "[hs-run] ..." lines and, per route,
 ## "[hs-run] done: seed S route R <id> crew N: vault at M:SS, line $L met at
@@ -43,12 +43,19 @@ const STEP_WAIT := 25.0
 const LOOT_CAP_MS := 20 * 60 * 1000
 ## How far a walk's end may be off the navmesh, on the same floor (m).
 const OFF_MESH_OK := 6.0
-## The crawl-only rooms (hs_rooms.gd CRAWL; test_high_street_nav CRAWL_ONLY).
-const CRAWL_ROOMS: Array[String] = ["TUN", "CST"]
-## The tunnel's line and the cellar's hatch into it (hs_rooms.gd LINKS, B1;
+## The rooms under the café freezer's hatch, off the navmesh (#823: a ladder
+## down, then a crawl; test_high_street_nav OFF_MESH).
+const CRAWL_ROOMS: Array[String] = ["CEL", "MIN", "TUN", "CST"]
+## The tunnel's line and the workings' mouth into it (HSRooms' MIN-TUN door, B1;
 ## unmirrored plan x/z).
 const TUNNEL_Z := -36.0
-const HATCH := Vector2(-27, -34)
+const HATCH := Vector2(-25, -34)
+## The way down (plan space): the freezer by its hatch (on the navmesh), the
+## ladder's foot, the cellar by its boards, the workings, their mouth, the tunnel.
+const CHAIN: Array[Vector3] = [Vector3(-23.5, 0, -23.5), Vector3(-23.5, -3.7, -24.4), Vector3(-28, -3.7, -24.4),
+	Vector3(-27, -3.7, -30), Vector3(-25, -3.7, -34), Vector3(-25, -3.7, TUNNEL_Z)]
+## Where each room under the hatch joins CHAIN.
+const CHAIN_AT := {"CEL": 1, "MIN": 3, "TUN": 5, "CST": 5}
 
 var _heist: Node
 var _p: Node3D
@@ -388,7 +395,7 @@ func _walk(id: int, to: Vector3, speed: float) -> void:
 
 ## The legs of a walk from `from` to `to` ([{pts, speed}], each leg's first
 ## point where the last ended): along the navmesh at `speed`, except into and
-## out of the crawl-only tunnel, which goes through the cellar's hatch at
+## out of the rooms under the café freezer's hatch, which go down its ladder at
 ## CROUCH_SPEED. `count`: a navmesh miss adds to the route's off-mesh count.
 func _legs(map: RID, from: Vector3, to: Vector3, speed: float, count: bool) -> Array[Dictionary]:
 	var lvl: Level = _heist.level
@@ -440,40 +447,58 @@ static func _near(p: Vector3, m: Vector3) -> bool:
 	return absf(p.y - m.y) < 1.2 and Vector2(p.x - m.x, p.z - m.z).length() < OFF_MESH_OK
 
 
-## The crawl part of a walk on `lvl` from `from` to `to` that starts or ends
-## in the old coal tunnel or the coal store (crawl height, off the navmesh), or
-## {} if neither does. Returns {head: [the cellar point to walk to first] or
-## [], tunnel: [points crawled, through the hatch, ending at `to` when it's in
-## the tunnel], tail: [] or [the cellar point to walk on from]}. Pure.
+## The off-mesh part of a walk on `lvl` from `from` to `to` that starts or ends
+## under the café freezer's hatch (#823: the wine cellar, the coal workings,
+## the old tunnel and the coal store: a ladder and a crawl, off the navmesh), or
+## {} if neither does. Returns {head: [the freezer point to walk to first] or
+## [], tunnel: [points walked or crawled along CHAIN, ending at `to` when it's
+## under the hatch], tail: [] or [the freezer point to walk on from]}. Pure.
 static func tunnel_legs(lvl: Level, from: Vector3, to: Vector3) -> Dictionary:
-	var a := _in_crawl(lvl, from)
-	var b := _in_crawl(lvl, to)
-	if not a and not b:
+	var ia := _attach(lvl, from)
+	var ib := _attach(lvl, to)
+	if ia < 0 and ib < 0:
 		return {}
-	var y := Storey.y(-1)
-	var outside := _w(lvl, Vector3(HATCH.x, y, HATCH.y + 1.0))  # the cellar side
-	var hatch := _w(lvl, Vector3(HATCH.x, y, HATCH.y))
-	var inside := _w(lvl, Vector3(HATCH.x, y, TUNNEL_Z))
 	var tun: Array[Vector3] = []
 	var head: Array[Vector3] = []
 	var tail: Array[Vector3] = []
-	if a:
-		tun.append(_w(lvl, Vector3(_plan_x(lvl, from), y, TUNNEL_Z)))
+	if ia < 0:
+		head.append(_w(lvl, CHAIN[0]))
 	else:
-		head.append(outside)
-		tun.append_array([hatch, inside])
-	if b:
-		tun.append(_w(lvl, Vector3(_plan_x(lvl, to), y, TUNNEL_Z)))
+		tun.append(_entry(lvl, from, ia))
+	if ia >= 0 and ia == ib:
+		tun.append(_entry(lvl, to, ib))
+	else:
+		var s := maxi(ia, 0)
+		var e := maxi(ib, 0)
+		var step := 1 if e >= s else -1
+		for i in range(s, e + step, step):
+			tun.append(_w(lvl, CHAIN[i]))
+	if ib >= 0:
+		if ia != ib:
+			tun.append(_entry(lvl, to, ib))
 		tun.append(to)
 	else:
-		tun.append_array([inside, hatch, outside])
-		tail.append(outside)
+		tail.append(_w(lvl, CHAIN[0]))
 	return {"head": head, "tunnel": tun, "tail": tail}
 
 
-static func _in_crawl(lvl: Level, p: Vector3) -> bool:
+## Where `p` joins CHAIN: its room's index there, or -1 when it isn't under the hatch.
+static func _attach(lvl: Level, p: Vector3) -> int:
 	var l := lvl.to_local(p)
-	return Storey.of(l.y) == -1 and HSRooms.room_at(-1, _plan_x(lvl, p), l.z) in CRAWL_ROOMS
+	if Storey.of(l.y) != -1:
+		return -1
+	return int(CHAIN_AT.get(HSRooms.room_at(-1, _plan_x(lvl, p), l.z), -1))
+
+
+## The point on CHAIN's index `i` nearest `p`: in the tunnel, on its line under `p`.
+static func _entry(lvl: Level, p: Vector3, i: int) -> Vector3:
+	if i == CHAIN.size() - 1:
+		return _w(lvl, Vector3(_plan_x(lvl, p), Storey.y(-1), TUNNEL_Z))
+	return _w(lvl, CHAIN[i])
+
+
+static func _in_crawl(lvl: Level, p: Vector3) -> bool:
+	return _attach(lvl, p) >= 0
 
 
 static func _plan_x(lvl: Level, p: Vector3) -> float:

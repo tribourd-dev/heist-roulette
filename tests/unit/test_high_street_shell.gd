@@ -56,6 +56,9 @@ func test_every_door_is_open() -> void:
 		if gate != "":  # a layer's door fills this gap (test_high_street_layers.gd)
 			assert_true(lvl.obstacles.has(gate), "storey %d: the %s-%s gap holds %s" % [k, d[1], d[2], gate])
 			continue
+		if d[1] == "CEL" and d[2] == "MIN":  # boarded up (#823): HSCellarBoards fills it (test_high_street_cafe_back.gd)
+			assert_true(lvl.obstacles.has(HSCafeBack.BOARDS_ID), "the cellar's doorway holds its boards")
+			continue
 		var at := HSShell.door_centre(d)
 		var step := Vector2(0.6, 0) if HSShell.door_span(d)[2] else Vector2(0, 0.6)
 		var a := _at(at.x - step.x, k, at.y - step.y, 1.0)

@@ -38,16 +38,18 @@ const STAIRS := [
 	{"id": "VaultStairB1", "low": Vector3(10.5, B2, -32), "high": Vector3(10.5, B1, -24), "w": 2.2},
 	# The deposit stair: loans down to the deposit stair hall (public, by appointment).
 	{"id": "DepositStair", "low": Vector3(18.5, B1, -12), "high": Vector3(18.5, 0, -4), "w": 3.0},
-	# The café: the cellar stair down from the kitchen, the back stair up to the storeroom.
-	{"id": "CellarStair", "low": Vector3(-23.2, B1, -24), "high": Vector3(-23.2, 0, -16), "w": 2.0},
-	{"id": "CafeBackStair", "low": Vector3(-30.4, 0, -16), "high": Vector3(-30.4, ONE, -24), "w": 1.8},
+	# (The café's cellar stair and back stair went in #823: the freezer's hatch and its ladder instead.)
 	# The fire escape: up the building's east wall from the yard to the roof.
 	{"id": "FireEscape", "low": Vector3(23, 0, -32), "high": Vector3(23, ROOF, -18), "w": 1.4, "hole": false},
 ]
 
 ## Climb volumes (Ladder, GBLinks.add_ladder): the coal store's hatch down to
-## the vault lobby, and the opening it climbs through.
+## the vault lobby, and the café freezer's floor hatch down to the old wine
+## cellar (#823: its leaf is HSFreezerHatch, boxes on it), and the opening each
+## climbs through.
 const LADDERS := [
+	{"id": "FreezerHatchLadder", "rect": Rect2(-24.1, -25.85, 1.2, 1.0), "y0": B1, "y1": 0.7, "wall": "n",
+		"hole": Rect2(-24.2, -25.9, 1.4, 1.4), "k": 0},
 	{"id": "CoalHatchLadder", "rect": Rect2(8.1, -37.85, 1.2, 1.0), "y0": B2, "y1": B1 + 0.7, "wall": "n",
 		"hole": Rect2(8, -37.9, 1.4, 1.4), "k": -1},
 ]
