@@ -108,6 +108,7 @@ func build_target() -> void:
 	HSLayers.build(self)  # 2.1-2.4 (#600-#603): the vault's four layers
 	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
 	HSHall.build(self)  # 5.2 (#618): the atrium's lantern, the grand stair, the tellers' counter, the glass door
+	HSFloorInlay.build(self)  # #815: the compass roundel set in the hall floor, before the front door
 	walls = HSWalls.build(self)  # #684: every wall face in its room's painted sheet, pilasters, lamps, door casings
 	signage = HSSignage.build(self)  # #690: the name board, the blade sign, the Open signs
 	HSAtmosphere.build(self)  # 5.5 (#694): the haze, the light shafts through the lantern, the vignette

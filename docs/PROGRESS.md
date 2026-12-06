@@ -2,6 +2,12 @@
 
 > What's been done, newest first, with where it was verified. The milestone plan is `docs/ROADMAP.md`; the backlog is `docs/audit/`.
 
+## 2026-12-06
+
+| Change | PR | Verified by |
+|---|---|---|
+| **High Street floors at the art bar** (#815): the floors were the Grand Bank's terrazzo and concrete re-tinted, flat and lighter than the walls. Each floor kind now wears its own tiling sheet painted in Blender with `hs_paint` (`tools/blender/build_hs_floors.py`, `hs_floor_sheets.py`): warm umber terrazzo in a 2 m chequer with brass divider strips and a jade-and-brass stud at each crossing (hall, café, loans, deposit hall, mezzanine); sealed cool-grey concrete in 2 m slabs with trowel sweeps, saw-cut joints, stains and hairline cracks (staff rooms); a redder terrazzo in 1 m panels with brass strips (the vault level). A faint normal map each (strips and joints only), polished but with the specular held down so lamps leave a sheen, not a white blot. In the hall, a 4.4 m compass roundel in brass, jade, oxblood and cream set before the front door (`HSFloorInlay`, `hs_floor_medallion.glb`, 144 triangles, no collider). Visual only: `HSSurfaces` swaps materials on the same batches; no collider, navmesh or transform changes. Only High Street changes. | #815 | `test_high_street_finishes` 4/4 (each floor kind on its own sheet, none left on the Grand Bank's, colliders and navmesh untouched, floors darker than walls and not black), `test_high_street_floor_inlay` 2/2 (in the hall clear of the stair, mirrored, no collider or shadow); all `test_high_street_*` and `test_art_profile`; `--dev-route-run --level=high_street` 7/7 on seeds 0, 1, 7; lint, asset check, i18n check; windowed fps before → after hall 57 → 57, café 58 → 58, street front 54 → 55 (`--perf=10`, 1024x576); before/after shots read (`r3_before_*`, `r3_after_*`: hall, hall floor, café, corridor, lounge, vault, deposit hall, loans, mezzanine, kitchen). Not covered: the Low and Medium quality settings' look; Steam Deck. |
+
 ## 2026-12-05
 
 | Change | PR | Verified by |

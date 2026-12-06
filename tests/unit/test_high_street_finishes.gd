@@ -1,7 +1,7 @@
 extends GutTest
-## The High Street Branch's finishes (#617): the Grand Bank's textures in the
-## Branch Office's green, by flat colour; they re-skin the batches and change
-## no collider or navmesh.
+## The High Street Branch's finishes (#617): the Grand Bank's textures and High
+## Street's own painted sheets (walls #684, floors #815), by flat colour; they
+## re-skin the batches and change no collider or navmesh.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 
@@ -22,7 +22,7 @@ func test_finish_by_colour() -> void:
 	assert_eq(HSSurfaces.finish(Level.C_STEEL), "tread")
 	assert_eq(HSSurfaces.finish(Level.C_GROUND), "setts")
 	assert_eq(HSSurfaces.finish(HighStreetLevel.FLOOR_COLOR[HSRooms.PUBLIC]), "terrazzo")
-	assert_eq(HSSurfaces.finish(HighStreetLevel.FLOOR_COLOR[HSRooms.VAULT]), "terrazzo")
+	assert_eq(HSSurfaces.finish(HighStreetLevel.FLOOR_COLOR[HSRooms.VAULT]), "terrazzo_vault", "the vault level's own, warmer terrazzo")
 	assert_eq(HSSurfaces.finish(HighStreetLevel.FLOOR_COLOR[HSRooms.STAFF]), "sealed_concrete")
 	assert_eq(HSSurfaces.finish(HSOutdoors.C_NEIGHBOUR), "plum_brick")
 	assert_eq(HSSurfaces.finish(Color(0.8, 0.65, 0.2)), "", "brass, gold, props: their own colours")
@@ -47,8 +47,11 @@ func test_finishes_apply_and_leave_colliders_and_navmesh_alone() -> void:
 			continue
 		found[m.albedo_texture.resource_path.get_file().get_basename()] = true
 		assert_eq(mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV].size(), mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size(), "UVs on every vertex")
-	for f in ["terrazzo", "coffer", "tread", "setts", "sealed_concrete"]:
+	for f in ["coffer", "tread", "setts"]:
 		assert_true(found.has(f), "%s is on the level" % f)
+	for f in ["hs_floor_terrazzo", "hs_floor_concrete", "hs_floor_terrazzo_vault"]:
+		assert_true(own.has(f), "%s: High Street's own painted floor (#815)" % f)
+	assert_false(found.has("terrazzo") or found.has("sealed_concrete"), "no floor still wears the Grand Bank's sheet")
 	assert_true(own.has("hs_wall_stone"), "bare walls carry High Street's cream stone")
 	assert_true(own.has("hs_wall_brick_plum"), "the neighbours' walls carry the street's plum brick")
 	assert_eq(_colliders(lvl), before, "no collider moved, resized or appeared")
@@ -67,3 +70,31 @@ func _nav_polys(lvl: Level) -> int:
 	for r in lvl.nav_regions:
 		n += (r as NavigationRegion3D).navigation_mesh.get_polygon_count()
 	return n
+
+
+## The art bible (#815): floors are darker than walls. The sheets' own flat colours (what a build without the
+## pictures shows) sit under the walls', and no floor is crushed to black.
+func test_floors_are_darker_than_walls_and_not_black() -> void:
+	var wall := float((HSSurfaces.OWN["stone"][3] as Color).get_luminance())
+	for kind: String in HSSurfaces.FLOORS:
+		assert_true(HSSurfaces.OWN.has(kind), "%s has a sheet" % kind)
+		var c: Color = HSSurfaces.OWN[kind][3]
+		assert_lt(c.get_luminance(), wall, "%s is darker than the walls" % kind)
+		assert_gt(c.get_luminance(), 0.12, "%s isn't crushed to black" % kind)
+		assert_between(float(HSSurfaces.FLOORS[kind][0]), 0.5, 1.2, "%s keeps most of its painted value" % kind)
+
+
+func test_a_floor_material_wears_its_sheet_and_normal() -> void:
+	var flat := StandardMaterial3D.new()
+	flat.albedo_color = HighStreetLevel.FLOOR_COLOR[HSRooms.PUBLIC]
+	var m := HSSurfaces.own_material(flat, "terrazzo")
+	if not ResourceLoader.exists(HSSurfaces.OWN["terrazzo"][0]):
+		assert_eq(m.albedo_color, HSSurfaces.OWN["terrazzo"][3], "without the picture: the bible's flat colour")
+		return
+	assert_eq(m.albedo_texture.resource_path, HSSurfaces.OWN["terrazzo"][0])
+	assert_true(m.normal_enabled, "the strips' faint relief")
+	assert_lt(m.roughness, 0.6, "polished: it catches the lamps")
+	assert_eq(flat.albedo_texture, null, "the flat material is left alone")
+	var wall := HSSurfaces.own_material(flat, "stone")
+	assert_almost_eq(wall.albedo_color.r, HSSurfaces.DEFAULT_VALUE, 0.001, "the wall sheets keep their value")
+	assert_false(wall.normal_enabled)
