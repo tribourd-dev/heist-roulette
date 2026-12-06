@@ -27,13 +27,13 @@ extends Node
 ## | G, outside | GuardYard (crew 3) | the yard, a look down the back lane, the alley |
 ## | roof | GuardRoof (crew 4) | the roof round the skylight, into the plant room |
 ##
-## Not on any round, by design: the rooms behind the vault's layers (the coal
-## store, the gate hall, the vault, the box room: the vault level's guard keeps
-## the lobby), the café next door (not the bank's: its kitchen, its walk-in
+## Not on any round, by design: the rooms behind the vault's layers (the gate
+## hall, the vault, the box room: the vault level's guard keeps the lobby; he hears a drill under the vault, #830),
+## the café next door (not the bank's: its kitchen, its walk-in
 ## freezer, and under the freezer's hatch the old wine cellar and the coal
 ## workings, #823), and the stairs (rounds cross them). A guard can still walk
 ## to any room (an alarm, a noise) but those under the hatch (a ladder: the
-## cellar, the workings, the tunnel, the coal store). Small crews get
+## cellar, the workings and the old mine under the vault, #830). Small crews get
 ## fewer guards and so thinner cover (a crew of two: one or two of a route's
 ## steps in guarded rooms, not three).
 ##

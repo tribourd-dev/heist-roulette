@@ -25,7 +25,7 @@ extends Node
 ## used (stairs only), and the deposit boxes are picked without fetching the
 ## lockpicks (the crew is taken to share the rack's set). The rooms under the
 ## café freezer's hatch (the wine cellar, the coal workings, the old tunnel and
-## the coal store, #823) aren't on the navmesh: walks there go down the ladder and on at CROUCH_SPEED
+## the mine on down under the vault, #823 and #830) aren't on the navmesh: walks there go down the ladder and on at CROUCH_SPEED
 ## (`tunnel_legs`); any other walk the navmesh can't find is counted and
 ## printed ("off-mesh N"), and N > 0 means that route's times aren't real. Prints "[hs-run] ..." lines and, per route,
 ## "[hs-run] done: seed S route R <id> crew N: vault at M:SS, line $L met at
@@ -44,18 +44,29 @@ const LOOT_CAP_MS := 20 * 60 * 1000
 ## How far a walk's end may be off the navmesh, on the same floor (m).
 const OFF_MESH_OK := 6.0
 ## The rooms under the café freezer's hatch, off the navmesh (#823: a ladder
-## down, then a crawl; test_high_street_nav OFF_MESH).
-const CRAWL_ROOMS: Array[String] = ["CEL", "MIN", "TUN", "CST"]
+## down, then a crawl; #830: on down the old mine under the vault;
+## test_high_street_nav OFF_MESH).
+const CRAWL_ROOMS: Array[String] = ["CEL", "MIN", "TUN", "INC", "DRF", "UVL"]
 ## The tunnel's line and the workings' mouth into it (HSRooms' MIN-TUN door, B1;
 ## unmirrored plan x/z).
 const TUNNEL_Z := -36.0
 const HATCH := Vector2(-25, -34)
 ## The way down (plan space): the freezer by its hatch (on the navmesh), the
-## ladder's foot, the cellar by its boards, the workings, their mouth, the tunnel.
+## ladder's foot, the cellar by its boards, the workings, their mouth, the
+## tunnel (TUNNEL_I); then the mine (#830): the first incline's top, the landing
+## gallery, the second incline down to the drift, round the bank's footing, into
+## the chamber under the vault, up the crates (PLATFORM_I) and, once the vault's
+## floor is through, up the rope ladder into the vault (VAULT_I).
 const CHAIN: Array[Vector3] = [Vector3(-23.5, 0, -23.5), Vector3(-23.5, -3.7, -24.4), Vector3(-28, -3.7, -24.4),
-	Vector3(-27, -3.7, -30), Vector3(-25, -3.7, -34), Vector3(-25, -3.7, TUNNEL_Z)]
-## Where each room under the hatch joins CHAIN.
-const CHAIN_AT := {"CEL": 1, "MIN": 3, "TUN": 5, "CST": 5}
+	Vector3(-27, -3.7, -30), Vector3(-25, -3.7, -34), Vector3(-25, -3.7, TUNNEL_Z),
+	Vector3(-18, -3.7, TUNNEL_Z), Vector3(-10, -7.4, TUNNEL_Z), Vector3(-8, -7.4, TUNNEL_Z), Vector3(0, -11.1, TUNNEL_Z),
+	Vector3(1, -11.1, -35), Vector3(0, -11.1, -33.2), Vector3(0, -11.1, -30), Vector3(-8.2, -11.1, -29),
+	Vector3(-11, -10.4, -29), Vector3(-13, -7.4, -29)]
+const TUNNEL_I := 5
+const PLATFORM_I := 14
+const VAULT_I := 15
+## Where each room under the hatch joins CHAIN, and the vault (only once its floor is through: `breach`).
+const CHAIN_AT := {"CEL": 1, "MIN": 3, "TUN": TUNNEL_I, "INC": 7, "DRF": 11, "UVL": 13}
 
 var _heist: Node
 var _p: Node3D
@@ -400,7 +411,8 @@ func _walk(id: int, to: Vector3, speed: float) -> void:
 func _legs(map: RID, from: Vector3, to: Vector3, speed: float, count: bool) -> Array[Dictionary]:
 	var lvl: Level = _heist.level
 	var out: Array[Dictionary] = []
-	var crawl := tunnel_legs(lvl, from, to)
+	var plug = lvl.get("vault_floor")
+	var crawl := tunnel_legs(lvl, from, to, is_instance_valid(plug) and plug.open)
 	if crawl.is_empty():
 		out.append({"pts": _nav(map, from, to, count), "speed": speed})
 		return out
@@ -449,14 +461,16 @@ static func _near(p: Vector3, m: Vector3) -> bool:
 
 ## The off-mesh part of a walk on `lvl` from `from` to `to` that starts or ends
 ## under the café freezer's hatch (#823: the wine cellar, the coal workings,
-## the old tunnel and the coal store: a ladder and a crawl, off the navmesh), or
+## the old tunnel and the mine under the vault: a ladder, a crawl and two inclines, off the navmesh), or
 ## {} if neither does. Returns {head: [the freezer point to walk to first] or
 ## [], tunnel: [points walked or crawled along CHAIN, ending at `to` when it's
 ## under the hatch], tail: [] or [the freezer point to walk on from]}. Pure.
-static func tunnel_legs(lvl: Level, from: Vector3, to: Vector3) -> Dictionary:
-	var ia := _attach(lvl, from)
-	var ib := _attach(lvl, to)
-	if ia < 0 and ib < 0:
+## #830: the mine runs on down under the vault; with `breach` (the vault's floor
+## is through) the vault joins it too, up the rope ladder.
+static func tunnel_legs(lvl: Level, from: Vector3, to: Vector3, breach := false) -> Dictionary:
+	var ia := _attach(lvl, from, breach)
+	var ib := _attach(lvl, to, breach)
+	if (ia < 0 and ib < 0) or (ia == VAULT_I and ib == VAULT_I):
 		return {}
 	var tun: Array[Vector3] = []
 	var head: Array[Vector3] = []
@@ -483,16 +497,20 @@ static func tunnel_legs(lvl: Level, from: Vector3, to: Vector3) -> Dictionary:
 
 
 ## Where `p` joins CHAIN: its room's index there, or -1 when it isn't under the hatch.
-static func _attach(lvl: Level, p: Vector3) -> int:
+static func _attach(lvl: Level, p: Vector3, breach := false) -> int:
 	var l := lvl.to_local(p)
-	if Storey.of(l.y) != -1:
+	var k := Storey.of(l.y)
+	if k > -1:
 		return -1
-	return int(CHAIN_AT.get(HSRooms.room_at(-1, _plan_x(lvl, p), l.z), -1))
+	var code := HSRooms.room_at(k, _plan_x(lvl, p), l.z)
+	if breach and code == "VLT":
+		return VAULT_I
+	return int(CHAIN_AT.get(code, -1))
 
 
 ## The point on CHAIN's index `i` nearest `p`: in the tunnel, on its line under `p`.
 static func _entry(lvl: Level, p: Vector3, i: int) -> Vector3:
-	if i == CHAIN.size() - 1:
+	if i == TUNNEL_I:
 		return _w(lvl, Vector3(_plan_x(lvl, p), Storey.y(-1), TUNNEL_Z))
 	return _w(lvl, CHAIN[i])
 

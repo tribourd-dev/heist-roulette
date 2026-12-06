@@ -75,7 +75,7 @@ const LEVERS := {
 ## Where tonight's second digit is (choice "digit_room") and the bolt cutters
 ## (choice "cutters").
 const DIGIT_ROOMS: Array[String] = ["MTG", "LNG", "CNT1"]
-const CUTTER_ROOMS: Array[String] = ["BOI", "CST"]
+const CUTTER_ROOMS: Array[String] = ["BOI", "DRF"]
 
 ## One row per room: {roles, layers (what it answers), gives (ids), choice
 ## ([choice, index] when tonight decides whether it gives)}, with why it's there
@@ -120,16 +120,19 @@ const ROWS := {
 	"CHK": {"roles": [ROLE_KEY], "layers": [2], "gives": ["day_gate_key"], "choice": []},  # the checkpoint guard's key, frisked
 	"SST": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
 	"BOI": {"roles": [ROLE_TOOL], "layers": [5], "gives": ["bolt_cutters"], "choice": ["cutters", 0]},  # bolt cutters, some nights
-	"CEL": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, 2], "gives": [], "choice": []},  # the old wine cellar: the boarded doorway behind its rack (#823)
-	"MIN": {"roles": [ROLE_ROUTE], "layers": [2], "gives": [], "choice": []},  # the forgotten coal workings, the old tunnel's mouth
-	"TUN": {"roles": [ROLE_ROUTE], "layers": [2], "gives": [], "choice": []},  # the old coal tunnel, under the checkpoint
-	"CST": {"roles": [ROLE_TOOL, ROLE_ROUTE], "layers": [2, 5], "gives": ["bolt_cutters"], "choice": ["cutters", 1]},  # the coal store; bolt cutters some nights
+	"CEL": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the old wine cellar: the boarded doorway behind its rack (#823)
+	"MIN": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, LAYER_OUT], "gives": [], "choice": []},  # the forgotten coal workings; the old coal shaft up to the bin yard (#830)
+	"TUN": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the old coal tunnel, a crawl to the incline (#830)
 	# --- B2, the vault level (-2) ---
 	"VLB": {"roles": [ROLE_ROUTE], "layers": [3], "gives": [], "choice": []},  # the vault lobby, the wall clocks
 	"GTH": {"roles": [ROLE_VAULT], "layers": [3], "gives": [], "choice": []},  # the time-lock gate
 	"VLT": {"roles": [ROLE_VAULT], "layers": [4, 5], "gives": [], "choice": []},  # the vault door, the cash, the cage
 	"BOX": {"roles": [ROLE_VAULT], "layers": [], "gives": [], "choice": []},  # the deposit boxes
 	"SST2": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
+	"INC": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the old incline's landing gallery, beside the vault (#830)
+	# --- B3, the old mine (-3; #830) ---
+	"DRF": {"roles": [ROLE_ROUTE, ROLE_TOOL], "layers": [5], "gives": ["bolt_cutters"], "choice": ["cutters", 1]},  # the old drift: the bank's builders poured a footing across it and left their bolt cutters, some nights
+	"UVL": {"roles": [ROLE_ROUTE, ROLE_VAULT], "layers": [2, 3, 4], "gives": [], "choice": []},  # under the vault: drill up through its floor (the van's drill)
 	# --- The roof (2) ---
 	"ROF": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the roof: up the fire escape, in by the stair bulkhead (no skylight)
 	"PLT": {"roles": [ROLE_POWER], "layers": [3], "gives": ["plt_breaker"], "choice": []},  # the breaker: the cameras dark a minute

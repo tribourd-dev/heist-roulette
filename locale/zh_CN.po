@@ -700,6 +700,9 @@ msgstr ""
 msgid "A cloned keycard opens it quietly"
 msgstr "克隆的门卡可以悄悄打开"
 
+msgid "A coal mine nobody told the builders about."
+msgstr ""
+
 msgid "A complaint? Let's keep our voices down, shall we."
 msgstr ""
 
@@ -717,6 +720,10 @@ msgstr ""
 
 msgid "A glass cutter opens it quietly"
 msgstr "玻璃切割器可以悄悄打开"
+
+#, c-format
+msgid "A gold bar is too heavy for the %s"
+msgstr ""
 
 msgid "A gold bar is too heavy for the dumbwaiter"
 msgstr ""
@@ -740,6 +747,9 @@ msgid "A guard found someone tied up like a parcel and called it in!"
 msgstr ""
 
 msgid "A guard found the crew's hostages and called it in!"
+msgstr ""
+
+msgid "A guard heard drilling under the vault floor!"
 msgstr ""
 
 msgid "A guard spotted the burning lock!"
@@ -801,6 +811,9 @@ msgid "A tube station: light loot and small tools only"
 msgstr ""
 
 msgid "A tumbler! Press {interact} when the needle is in the gold"
+msgstr ""
+
+msgid "A whole floor: slow, hot and heard upstairs"
 msgstr ""
 
 msgid "AAAAH!"
@@ -995,6 +1008,9 @@ msgstr ""
 msgid "B2  THE VAULT"
 msgstr ""
 
+msgid "B3  THE OLD MINE"
+msgstr ""
+
 msgid "BANANA PEEL HLDGS ▼9"
 msgstr ""
 
@@ -1061,7 +1077,10 @@ msgstr ""
 msgid "Bags are in the vault. Loot slows you down; {drop} drops it if a guard is coming."
 msgstr ""
 
-msgid "Bags up the staff stair (arms full? the dumbwaiter lifts them to the archive, B1), out over the loading dock, through the yard and up the alley to the van. Everyone aboard, and it leaves."
+msgid "Bags down the hole, up the coal shaft. No gold!"
+msgstr ""
+
+msgid "Bags up the old coal shaft to the bin yard"
 msgstr ""
 
 msgid "Balcony"
@@ -1113,9 +1132,6 @@ msgstr "无记名债券"
 msgid "Before he sorts the post! He's quick."
 msgstr ""
 
-msgid "Behind the coal. Wash hands after."
-msgstr ""
-
 msgid "Better Luck Next Time"
 msgstr "下次好运"
 
@@ -1131,7 +1147,7 @@ msgstr "挥金如土"
 msgid "Big lever on the roof. Then it's dark."
 msgstr ""
 
-msgid "Birthday list. Happy birthday, Doreen!"
+msgid "Bin yard, back lane, van. Tiptoe with the bags."
 msgstr ""
 
 msgid "Black"
@@ -1176,10 +1192,7 @@ msgstr "断线钳"
 msgid "Bolt cutters cut the line quietly"
 msgstr ""
 
-msgid "Bolt cutters from the boiler room"
-msgstr ""
-
-msgid "Bolt cutters from the coal store"
+msgid "Bolt cutters from the old drift"
 msgstr ""
 
 msgid "Bolt cutters open it quietly"
@@ -1256,10 +1269,16 @@ msgstr ""
 msgid "Break the glass: the fire alarm"
 msgstr ""
 
+msgid "Bring the van's bolt cutters for the cage"
+msgstr ""
+
 msgid "Bucket"
 msgstr ""
 
 msgid "Build your crew member: body, face, hat and colours"
+msgstr ""
+
+msgid "Builders' cutters by the footing. Thanks, lads."
 msgstr ""
 
 msgid "Bullion passage"
@@ -1639,9 +1658,6 @@ msgstr ""
 msgid "Clown"
 msgstr "小丑"
 
-msgid "Coal store"
-msgstr ""
-
 msgid "Code's in the desk diary, back page."
 msgstr ""
 
@@ -1726,9 +1742,6 @@ msgstr ""
 msgid "Copper Owl"
 msgstr ""
 
-msgid "Copy the digit on the manager's desk"
-msgstr ""
-
 msgid "Copy the override code in the cash office"
 msgstr ""
 
@@ -1786,6 +1799,9 @@ msgid "Crawl the barrel ramp into the old tunnel"
 msgstr ""
 
 msgid "Crawl the cart hatch while the lasers are dark"
+msgstr ""
+
+msgid "Crawl the old mine down under the vault"
 msgstr ""
 
 msgid "Crawl! Before the lasers come back."
@@ -1975,9 +1991,6 @@ msgid "Desk, or his pocket if he's in. Sorry, sir."
 msgstr ""
 
 msgid "Dial in the combination"
-msgstr ""
-
-msgid "Dial the vault door: all three digits"
 msgstr ""
 
 msgid "Diary's in the top drawer. Ignore the doodles."
@@ -2170,7 +2183,13 @@ msgstr ""
 msgid "Drill through. Loud is fine tonight."
 msgstr ""
 
+msgid "Drill up through the vault's floor"
+msgstr ""
+
 msgid "Drill, then ALL heave together."
+msgstr ""
+
+msgid "Drilling… they can hear it upstairs!"
 msgstr ""
 
 msgid "Drilling… watch the heat"
@@ -2208,6 +2227,9 @@ msgid "Drop the bags down Pigeon Court"
 msgstr ""
 
 msgid "Drop the bags down the court. Someone catch!"
+msgstr ""
+
+msgid "Drop the bags down the hole onto the crates (nobody climbs with full hands), then carry them back up the inclines and the crawl to the coal workings. The old coal shaft's hoist lifts one bag at a time to the café's bin yard. Gold's too heavy for it: carry gold out through the bank, or leave it."
 msgstr ""
 
 msgid "Drop the grand hall's chandelier"
@@ -2428,31 +2450,13 @@ msgstr ""
 msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact})."
 msgstr ""
 
-msgid "Filed under T. For Time. Or Tuesday."
-msgstr ""
-
 msgid "Finally."
 msgstr ""
 
 msgid "Find a digit on the vice-presidents' desks"
 msgstr ""
 
-msgid "Find the boarded door, crawl the old mine"
-msgstr ""
-
 msgid "Find the phone on a hostage."
-msgstr ""
-
-msgid "Find the second digit in the canteen"
-msgstr ""
-
-msgid "Find the second digit in the lounge"
-msgstr ""
-
-msgid "Find the second digit in the meeting room"
-msgstr ""
-
-msgid "Find the time lock's window in the archive"
 msgstr ""
 
 msgid "Find the vault maker's manual in the catalogue"
@@ -2517,9 +2521,6 @@ msgstr ""
 
 msgid "Flower power"
 msgstr "花之力"
-
-msgid "Follow the draught. Mind the cart. Don't sneeze."
-msgstr ""
 
 msgid "Follow the old tunnel under the bank"
 msgstr ""
@@ -4428,6 +4429,9 @@ msgstr "一个都不能少"
 msgid "No Sirens"
 msgstr ""
 
+msgid "No cutters left down the mine tonight: bring the van's, and let somebody else carry the drill. In the vault, the cage, quietly."
+msgstr ""
+
 msgid "No friends hosting right now"
 msgstr "现在没有好友在开房间"
 
@@ -4675,6 +4679,15 @@ msgstr ""
 msgid "Old coal workings"
 msgstr ""
 
+msgid "Old drift"
+msgstr ""
+
+msgid "Old incline"
+msgstr ""
+
+msgid "Old mine, older than the bank. Mind your head."
+msgstr ""
+
 msgid "Old wine cellar"
 msgstr ""
 
@@ -4706,9 +4719,6 @@ msgid "One digit per desk. Write them down!"
 msgstr ""
 
 msgid "One does try to keep standards."
-msgstr ""
-
-msgid "One minute of dark cameras. Not two. ONE."
 msgstr ""
 
 msgid "One moment, I'll ring the manager."
@@ -4825,6 +4835,9 @@ msgid "Out the front door with the evacuees"
 msgstr ""
 
 msgid "Out the front with the evacuees. Don't stop for selfies."
+msgstr ""
+
+msgid "Out through the bin yard to the van"
 msgstr ""
 
 msgid "Out through the yard to the van"
@@ -5044,9 +5057,6 @@ msgstr ""
 msgid "Pin %d/%d — press {interact} when the needle is in the gold"
 msgstr "锁销 %d/%d — 指针进入金色区域时按 {interact}"
 
-msgid "Pipe rack, boiler room. Warm handles."
-msgstr ""
-
 msgid "Pistol"
 msgstr ""
 
@@ -5213,6 +5223,9 @@ msgstr "拔掉 GPS 定位器"
 msgid "Pull the boards off"
 msgstr ""
 
+msgid "Pull the boards off behind the wine rack"
+msgstr ""
+
 msgid "Pull the fire alarm on the mezzanine"
 msgstr ""
 
@@ -5375,9 +5388,6 @@ msgid "Reboot the camera server"
 msgstr ""
 
 msgid "Records"
-msgstr ""
-
-msgid "Records have the last digit. Dial ALL three."
 msgstr ""
 
 msgid "Refresh friends' games"
@@ -6019,9 +6029,6 @@ msgstr ""
 msgid "Stair bulkhead"
 msgstr ""
 
-msgid "Stairs, dock, yard, alley. Tiptoe with the bags."
-msgstr ""
-
 msgid "Stamp an inspection order with the company seal"
 msgstr ""
 
@@ -6100,9 +6107,6 @@ msgstr ""
 
 msgid "Stick sensitivity"
 msgstr "摇杆灵敏度"
-
-msgid "Sticky note. Of course it's a sticky note."
-msgstr ""
 
 msgid "Still don't know. Still mopping."
 msgstr ""
@@ -6691,9 +6695,6 @@ msgstr ""
 msgid "The appointment desk: the vault clerk isn't at work"
 msgstr ""
 
-msgid "The archive, B1: down the coal store's hatch to the vault lobby, push its door open to the staff stair and climb one flight. The time lock's schedule is filed under T. It opens for a minute at a time nobody remembers."
-msgstr ""
-
 msgid "The armoured car is unloading: the hoist gates are open"
 msgstr ""
 
@@ -6724,9 +6725,6 @@ msgstr ""
 msgid "The boardroom, executive floor, west: the cabinet's vault key sits in the ceremonial box. It chimes."
 msgstr ""
 
-msgid "The boiler room, B1, off the staff stair's landing: the bolt cutters on the pipe rack. Take them on the way up to the archive; then, in the vault, the cage, quietly."
-msgstr ""
-
 msgid "The bond plate"
 msgstr ""
 
@@ -6754,10 +6752,10 @@ msgstr ""
 msgid "The cafe's cellar"
 msgstr ""
 
-msgid "The café freezer's hatch, the wine cellar and the old mine"
+msgid "The café freezer's hatch, the forgotten mine and up through the vault's floor"
 msgstr ""
 
-msgid "The café's walk-in freezer, behind its kitchen: someone stacked the frozen peas on the floor hatch. Shift every box off it, heave it open and climb down into the old wine cellar, B1. Nobody's been down there in years."
+msgid "The café's walk-in freezer, behind its kitchen: someone stacked the frozen peas on the floor hatch. Shift every box off it, heave it open and climb down into the old wine cellar, B1. Bring the van's drill: it rides in a pocket down the ladder, and you'll want it under the vault."
 msgstr ""
 
 msgid "The café, next door to the bank: its staff take their breaks here, and someone's left the rota on a table. There's a new starter at the tellers' this week. Now there is."
@@ -6831,9 +6829,6 @@ msgstr ""
 
 msgid "The client list"
 msgstr "客户名单"
-
-msgid "The coal store, B1, where the tunnel comes out: the bolt cutters behind the coal. Take them on the way in; then, in the vault, the cage, quietly."
-msgstr ""
 
 msgid "The coin store, lower ground floor, east: three coin sacks on the counterweight cage and the hoist runs twice as fast."
 msgstr ""
@@ -6942,9 +6937,6 @@ msgstr ""
 msgid "The executive gallery's bridge, top floor: tie the rope off on the rail and slide to the grand hall, by the door."
 msgstr ""
 
-msgid "The executive lounge, first floor, over loans: the second digit's under the decanter."
-msgstr ""
-
 msgid "The fence's weak stretch"
 msgstr ""
 
@@ -6979,9 +6971,6 @@ msgid "The garage takes a staff card. Mine's right here. I shouldn't have said t
 msgstr ""
 
 msgid "The gate hall is flooded"
-msgstr ""
-
-msgid "The gate hall, B2: down the staff stair, through the lobby door you left open, and watch the lobby's clocks. When the window opens, walk through. Don't dawdle."
 msgstr ""
 
 msgid "The gate hall, B2: the drill on the time lock. It's loud. Everyone already knows you're here."
@@ -7161,9 +7150,6 @@ msgstr "经理的账本"
 msgid "The manager's office, along the office corridor from security: show him the badge and he walks you down through the open gates and opens the vault door for head office. Today, you're head office. Masks on once you're in."
 msgstr ""
 
-msgid "The manager's office, first floor, up the staff stair: the first digit of the combination, on a sticky note. Of course. Next door, the records room has the last one."
-msgstr ""
-
 msgid "The manager's very busy, but I'll try."
 msgstr ""
 
@@ -7180,9 +7166,6 @@ msgid "The marked painting"
 msgstr ""
 
 msgid "The master key"
-msgstr ""
-
-msgid "The meeting room, first floor, along the office corridor: the second digit's on the whiteboard, in last quarter's minutes."
 msgstr ""
 
 msgid "The mezzanine skylight"
@@ -7215,6 +7198,9 @@ msgstr ""
 msgid "The old bullion tunnel, vault level: it goes under the staff line and the day gate to the lower lobby."
 msgstr ""
 
+msgid "The old drift, B3, at the foot of the bank's footing: the builders left their bolt cutters down here. Take them on the way past; then, in the vault, the cage, quietly."
+msgstr ""
+
 msgid "The old subway kiosk across the street: down the stairs and into the bank's forgotten bullion tunnel."
 msgstr ""
 
@@ -7243,9 +7229,6 @@ msgid "The pit boss hit the panic button!"
 msgstr "赌场主管按下了紧急按钮！"
 
 msgid "The plant deck, on the roof: a minute of emergency lighting. The cameras and the lasers go dark; a guard comes up."
-msgstr ""
-
-msgid "The plant room, on the roof, at the top of the staff stair: last thing upstairs, the breaker puts the cameras dark for a minute. Then all the way down, quietly."
 msgstr ""
 
 msgid "The plaque has a digit. Nobody reads plaques."
@@ -7366,9 +7349,6 @@ msgstr ""
 msgid "The staff break room, first floor, behind the mezzanine: the rota names the locker with a spare badge in it."
 msgstr ""
 
-msgid "The staff canteen, first floor, by the staff stair: the second digit's on the birthday list."
-msgstr ""
-
 msgid "The staff entrance"
 msgstr ""
 
@@ -7487,9 +7467,6 @@ msgstr ""
 msgid "The vault door"
 msgstr ""
 
-msgid "The vault door, B2, across the gate hall: the manager's digit, tonight's second and the records' last. Dial all three."
-msgstr ""
-
 msgid "The vault door, B2: the drill on the thermal lock, or a thermal charge if you brought one."
 msgstr ""
 
@@ -7511,7 +7488,13 @@ msgstr ""
 msgid "The vault maker's manual. Not this one."
 msgstr ""
 
+msgid "The vault's floor, overhead: climb on the crates to reach it"
+msgstr ""
+
 msgid "The vault's thermal lock: a thermal drill burns through it"
+msgstr ""
+
+msgid "The vault's underside: a thermal drill would get through. Slowly"
 msgstr ""
 
 msgid "The vault, at the back: bolt cutters through the cage's padlock. Bring your own if the stores had none."
@@ -7542,7 +7525,7 @@ msgstr "整个团伙都被抓住或绑起来了。"
 msgid "The whole thing took %s."
 msgstr ""
 
-msgid "The wine cellar, B1: feel that draught behind the wine rack? Drag it aside and pull the boards off. Behind them, the forgotten coal workings, and the old tunnel under the back lane to the coal store, behind the checkpoint and the staff side both. Crouch where the roof comes down."
+msgid "The wine cellar, B1: feel that draught behind the wine rack? Drag it aside and pull the boards off. Behind them, the old coal workings: a builder walled the mine up when the bank went up on top of it, and everyone forgot it was there."
 msgstr ""
 
 msgid "The wing under renovation, first floor, north-west: the builders left a heavy drill on site."
@@ -7567,6 +7550,9 @@ msgid "The yard: bags up the staff stair, out over the loading dock and up the a
 msgstr ""
 
 msgid "The yellow STAFF ONLY floor is right of the roller door as you walk in."
+msgstr ""
+
+msgid "Their floor, our ceiling. Ease off when it shouts."
 msgstr ""
 
 msgid "There goes my high score."
@@ -7656,6 +7642,9 @@ msgstr ""
 msgid "Through the cafe"
 msgstr ""
 
+msgid "Through the forgotten coal workings, crouch along the old tunnel and go down two inclines older than the bank. Squeeze round the bank's footing in the drift, and you're in an old working right under the vault. Its floor is your roof."
+msgstr ""
+
 msgid "Through the tailor's"
 msgstr ""
 
@@ -7664,9 +7653,6 @@ msgstr "扔出一袋赃物。"
 
 msgid "Throw a bag where it won't get secured."
 msgstr "把一袋赃物扔到无法存放的地方。"
-
-msgid "Throw the breaker in the plant room"
-msgstr ""
 
 msgid "Throw the breaker on the plant deck"
 msgstr ""
@@ -7941,7 +7927,10 @@ msgstr ""
 msgid "Under the boardwalk"
 msgstr ""
 
-msgid "Under the decanter. Don't drink the decanter."
+msgid "Under the vault"
+msgstr ""
+
+msgid "Under the vault, B3: climb the crates under the red cross and drill. It's a whole floor: half a minute of drilling, and the drill runs hot. Upstairs they can hear it, so ease off before it bucks and let a friend brace it. Once it's through, climb the rope ladder into the vault. No door, no dial, no time lock."
 msgstr ""
 
 msgid "Undo changes"
@@ -8010,7 +7999,7 @@ msgstr "正在松绑…"
 msgid "Up the alley to the open loading dock"
 msgstr ""
 
-msgid "Up the staff stair, out by the yard and alley"
+msgid "Up the freezer's ladder and out the kitchen's back door to the bin yard. Take the bags off the hoist, then go along the back lane and round to the van. Everyone aboard, and it leaves."
 msgstr ""
 
 msgid "Up the vault stair, through the antechamber's glass door and out the front with the evacuated staff. Everyone in the van, and it leaves."
@@ -8057,6 +8046,9 @@ msgstr ""
 
 msgid "Van paint"
 msgstr "货车涂装"
+
+msgid "Van's cutters. Somebody ELSE carries the drill."
+msgstr ""
 
 msgid "Vase"
 msgstr ""
@@ -8208,9 +8200,6 @@ msgstr ""
 msgid "Watch again"
 msgstr ""
 
-msgid "Watch the clocks. Go when it opens. GO."
-msgstr ""
-
 msgid "Watches"
 msgstr ""
 
@@ -8296,9 +8285,6 @@ msgstr ""
 
 msgid "White"
 msgstr "白色"
-
-msgid "Whiteboard, bottom corner, under 'synergy'."
-msgstr ""
 
 msgid "Who are you surrendering to? ...Oh. Oh no."
 msgstr ""
@@ -8731,6 +8717,9 @@ msgstr ""
 msgid "civilian"
 msgstr "平民"
 
+msgid "coal hoist"
+msgstr ""
+
 msgid "coffee tray"
 msgstr ""
 
@@ -9041,6 +9030,9 @@ msgstr ""
 msgid "the basement strongroom"
 msgstr ""
 
+msgid "the bin yard"
+msgstr ""
+
 msgid "the breaker"
 msgstr ""
 
@@ -9145,6 +9137,9 @@ msgid "the marked display case"
 msgstr "做了标记的展柜"
 
 msgid "the office or staff door starts unlocked"
+msgstr ""
+
+msgid "the old coal workings"
 msgstr ""
 
 msgid "the override, keyed in"

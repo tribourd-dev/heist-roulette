@@ -1,10 +1,12 @@
 class_name HSLinks
 extends RefCounted
 ## The High Street Branch's links between storeys (#596; spec section 3): the
-## straight flights (STAIRS), the coal store's hatch with its ladder (LADDERS),
-## the dumbwaiter's shaft (SHAFTS, loot only: its machine is #604) and the
-## fire escape's landing on the roof. The coal tunnel's crawl is the shell's
-## (HSShell, a CRAWL room). Each flight opens the floor over its top part (so
+## straight flights (STAIRS), the freezer's hatch with its ladder (LADDERS),
+## the dumbwaiter's and the old coal shaft's shafts (SHAFTS, loot only: their
+## machines are HSLoot's, #604, and HSMineBreach's, #830) and the fire escape's
+## landing on the roof. The coal tunnel's crawl is the shell's (HSShell, a
+## CRAWL room); the mine's inclines and the breach in the vault's floor are
+## HSMineBreach's (#830), their openings in holes_on too. Each flight opens the floor over its top part (so
 ## heads clear it) and rails that opening's long sides and low end; the floors
 ## (HighStreetLevel._build_floors, ground_holes) and the ceilings
 ## (HSShell.voids_over) leave holes_on(k) open. Pure tables plus build().
@@ -43,21 +45,20 @@ const STAIRS := [
 	{"id": "FireEscape", "low": Vector3(23, 0, -32), "high": Vector3(23, ROOF, -18), "w": 1.4, "hole": false},
 ]
 
-## Climb volumes (Ladder, GBLinks.add_ladder): the coal store's hatch down to
-## the vault lobby, and the café freezer's floor hatch down to the old wine
-## cellar (#823: its leaf is HSFreezerHatch, boxes on it), and the opening each
-## climbs through.
+## Climb volumes (Ladder, GBLinks.add_ladder): the café freezer's floor hatch
+## down to the old wine cellar (#823: its leaf is HSFreezerHatch, boxes on it),
+## and the opening it climbs through. (The coal store's hatch down to the vault
+## lobby went in #830: the mine runs under the vault now.)
 const LADDERS := [
 	{"id": "FreezerHatchLadder", "rect": Rect2(-24.1, -25.85, 1.2, 1.0), "y0": B1, "y1": 0.7, "wall": "n",
 		"hole": Rect2(-24.2, -25.9, 1.4, 1.4), "k": 0},
-	{"id": "CoalHatchLadder", "rect": Rect2(8.1, -37.85, 1.2, 1.0), "y0": B2, "y1": B1 + 0.7, "wall": "n",
-		"hole": Rect2(8, -37.9, 1.4, 1.4), "k": -1},
 ]
 
 ## Loot-only shafts: [storey whose floor it opens, the opening]. Too narrow for a
 ## player (0.8 m across): railed all round.
 const SHAFTS := [
 	[-1, Rect2(-6.85, -22.85, 0.7, 0.7)],  # the dumbwaiter, the vault (B2) up to the archive (B1)
+	[0, HSMineBreach.HOIST_HOLE],  # the old coal shaft, the workings (B1) up to the café's bin yard (#830)
 ]
 
 ## The fire escape's landing at roof level, through the parapet's gap.
@@ -144,4 +145,5 @@ static func holes_on(k: int) -> Array[Rect2]:
 	for sh: Array in SHAFTS:
 		if int(sh[0]) == k:
 			out.append(sh[1])
+	out.append_array(HSMineBreach.holes_on(k))
 	return out

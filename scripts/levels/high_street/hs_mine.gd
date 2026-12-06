@@ -3,7 +3,9 @@ extends RefCounted
 ## The forgotten coal workings behind the wine cellar's boards (#823): the
 ## workings' chamber under the café's bin yard (HSRooms MIN, with its caved-in
 ## side gallery, a dead end) and the old coal tunnel under the back lane (TUN,
-## a crawl) to the coal store. Abandoned and forgotten: timber sets propping the
+## a crawl) to the head of the old incline down under the vault (#830: the
+## inclines, the galleries below and the way up into the vault are
+## HSMineBreach's; the lamps down there are this file's). Abandoned and forgotten: timber sets propping the
 ## roof, a short run of rail with a rusted coal cart on it, a rubble pile where
 ## the gallery fell in, coal heaps, a pick and a helmet left behind, a boarded
 ## "keep out" notice, and old lamps on the timbers, dim, two of them still
@@ -18,6 +20,8 @@ extends RefCounted
 ## boards to the tunnel's mouth.
 
 const B1 := -3.7
+const B2 := -7.4
+const B3 := -11.1
 ## The crawl's ceiling (HSShell.CRAWL_H): the tunnel's timbers stand under it.
 const CRAWL_H := 1.3
 const C_TIMBER := Color(0.33, 0.24, 0.15)
@@ -34,7 +38,7 @@ const LAMP_ENERGY := 0.55
 const CHAMBER_SETS: Array[float] = [-27.5, -32.5]
 const CHAMBER_X := Vector2(-28.75, -22.25)
 ## Timber sets along the tunnel: their x lines (posts on the north and south walls, a cap beam over).
-const TUNNEL_SETS: Array[float] = [-29.0, -23.0, -20.0, -15.5, -11.0, -6.5, -2.0]
+const TUNNEL_SETS: Array[float] = [-26.0, -22.5, -19.0]
 const TUNNEL_Z := Vector2(-37.75, -34.25)
 
 ## The rest: [node name, centre (plan), size, colour, solid].
@@ -58,11 +62,10 @@ const PIECES := [
 	["Pickaxe", Vector3(-23.9, B1 + 0.5, -30.5), Vector3(0.06, 1.0, 0.4), C_TIMBER, false],  # i18n-ignore (node name)
 	["MinerHelmet", Vector3(-23.6, B1 + 0.08, -31.4), Vector3(0.3, 0.16, 0.34), Color(0.5, 0.44, 0.2), false],
 	# The tunnel's uneven sides: rock lumps against its walls (solid, never past 0.7 m in).
-	["TunnelLumpN1", Vector3(-17.5, B1 + 0.6, -37.6), Vector3(2.2, 1.2, 0.7), C_ROCK, true],
-	["TunnelLumpS1", Vector3(-13.0, B1 + 0.6, -34.35), Vector3(1.6, 1.2, 0.6), C_ROCK, true],
-	["TunnelLumpN2", Vector3(-8.5, B1 + 0.6, -37.65), Vector3(1.8, 1.2, 0.6), C_ROCK, true],
-	["TunnelLumpS2", Vector3(-4.0, B1 + 0.6, -34.4), Vector3(2.4, 1.2, 0.7), C_ROCK, true],
-	["TunnelLumpN3", Vector3(-26.8, B1 + 0.6, -37.65), Vector3(1.4, 1.2, 0.6), C_ROCK, true],
+	# (#830: the tunnel stops at the incline's head, x -18; its lumps past there went with it.)
+	["TunnelLumpN1", Vector3(-21.3, B1 + 0.6, -37.5), Vector3(2.0, 1.2, 0.7), C_ROCK, true],
+	["TunnelLumpS1", Vector3(-19.9, B1 + 0.6, -34.45), Vector3(1.2, 1.2, 0.6), C_ROCK, true],
+	["TunnelLumpN3", Vector3(-26.45, B1 + 0.6, -37.55), Vector3(0.7, 1.2, 0.6), C_ROCK, true],
 	["TunnelCoalSpill", Vector3(-21.0, B1 + 0.01, -35.2), Vector3(2.0, 0.02, 0.9), C_COAL, false],
 ]
 ## The lamps: [name, centre (plan), flickers].
@@ -70,8 +73,11 @@ const LAMPS := [
 	["MineLamp1", Vector3(-28.55, B1 + 2.4, -28.8), false],
 	["MineLamp2", Vector3(-22.45, B1 + 2.4, -31.2), true],
 	["MineLamp3", Vector3(-22.0, B1 + 1.05, -34.4), false],
-	["MineLamp4", Vector3(-11.0, B1 + 1.05, -37.6), true],
-	["MineLamp5", Vector3(-1.0, B1 + 1.05, -34.4), false],
+	# Down the inclines (#830): the landing gallery, the drift, the chamber under the vault.
+	["MineLamp4", Vector3(-9.0, B2 + 2.4, -37.6), true],
+	["MineLamp5", Vector3(2.4, B3 + 2.4, -37.6), false],
+	["MineLamp6", Vector3(-6.0, B3 + 2.2, -26.3), false],
+	["MineLamp7", Vector3(-14.7, B3 + 2.2, -28.0), true],
 ]
 ## The warning notice: nailed to the chamber's first timber, facing the boards.
 const NOTICE_AT := Vector3(-25.5, B1 + 2.7, -27.36)
@@ -126,7 +132,7 @@ static func _lamp(lvl: Level, n: String, at: Vector3, flickers: bool) -> void:
 	light.light_energy = LAMP_ENERGY
 	light.base_energy = LAMP_ENERGY
 	light.shadow_enabled = false
-	light.set_meta("storey", -1)
+	light.set_meta("storey", Storey.of(at.y - 1.0))
 	light.set_meta("light_kind", "MineLamp")
 	lvl.add_child(light, true)
 

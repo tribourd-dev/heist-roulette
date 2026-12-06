@@ -18,13 +18,14 @@ const CAGE_GATE := "bullion_cage"
 ## staff side (1) is the tellers' line, the staff corridor and the rooms past
 ## it on the way to the vault (not the break room or the lockers: a route's own
 ## layer-1 errands are there, and walking in to do them mustn't skip them); the
-## checkpoint (2) is behind you in the coal store (the tunnel's end) or in the
-## vault lobby (not the staff stair's landing beside it: its door is stage 2's,
-## #601); the time lock (3) in the gate hall or the box room beyond it; the
+## checkpoint (2) is behind you in the vault lobby (not the staff stair's
+## landing beside it: its door is stage 2's, #601; the old coal store went in
+## #830, and the mine under the vault passes no layer until you're in the
+## vault, which passes them all); the time lock (3) in the gate hall or the box room beyond it; the
 ## vault door (4) in the vault; the cage (5) once its gate is open (CAGE_GATE).
 const LAYER_BEYOND := {
 	1: [[0, "TLR"], [0, "COR"], [0, "CSH"], [0, "ANT"], [0, "STE"]],
-	2: [[-1, "CST"], [-2, "VLB"]],
+	2: [[-2, "VLB"]],
 	3: [[-2, "GTH"], [-2, "BOX"]],
 	4: [[-2, "VLT"]],
 }

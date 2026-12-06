@@ -74,6 +74,10 @@ var railings: Dictionary = {}
 var overheads: Dictionary = {}
 ## The café's back (HSCafeBack.build, #823): "hatch", "boards", "crates".
 var cafe_back: Dictionary = {}
+## The mine under the vault (HSMineBreach, #830): the vault's floor to drill up through, and the old
+## coal shaft's hoist up to the bin yard.
+var vault_floor: HSVaultFloor
+var coal_hoist: LootLift
 
 
 func level_id() -> String:
@@ -125,6 +129,9 @@ func build_target() -> void:
 	HSRouteProps.build(self)  # 3.4-3.6 (#611-#613): the routes' own things (the staff rota, ...)
 	cafe_back = HSCafeBack.build(self)  # #823: the kitchen, the freezer's hatch under its boxes, the wine cellar's boards
 	HSMine.build(self)  # #823: the forgotten coal workings and the old tunnel, dressed
+	var breach := HSMineBreach.build(self)  # #830: down under the vault, the floor to drill, the coal hoist
+	vault_floor = breach.floor
+	coal_hoist = breach.hoist
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
 	dressing = HSDressing.build(self)  # 5.3 (#619): the rooms' furniture to the Grand Bank's counts, a sign on every stair
 	population = HSPopulation.build(self)  # 4.1 (#614): the guards and their rounds
@@ -249,7 +256,7 @@ func reset_target() -> void:
 	# The clock, the dumbwaiter and the branch manager too (the head teller is
 	# the level's keyholder, heist.gd's): Play again is a fresh bank (#613 review).
 	var manager := get_node_or_null("BranchManager")
-	for n: Node in [keyring, layer_watch, route_tracker, breaker, fire_alarm, news_van, clock, dumbwaiter, manager]:
+	for n: Node in [keyring, layer_watch, route_tracker, breaker, fire_alarm, news_van, clock, dumbwaiter, coal_hoist, manager]:
 		if n != null and n.has_method("reset"):
 			n.reset()
 
@@ -295,9 +302,9 @@ func room_code_at(at: Vector3) -> String:
 
 # --- The map item and the manual (#609) ----------------------------------------------------
 
-## The map's title and its storeys' names, -2 (B2) to 2 (the roof).
+## The map's title and its storeys' names, -3 (B3, the old mine, #830) to 2 (the roof).
 const MAP_TITLE_TEXT := "HIGH STREET"
-const FLOOR_NAMES: Array[String] = ["B2  THE VAULT", "B1  CASH SERVICES", "G  THE HALL", "01  OFFICES", "R  ROOF"]
+const FLOOR_NAMES: Array[String] = ["B3  THE OLD MINE", "B2  THE VAULT", "B1  CASH SERVICES", "G  THE HALL", "01  OFFICES", "R  ROOF"]
 
 
 func room_table() -> Script:

@@ -120,13 +120,12 @@ static func approaches() -> Array[Dictionary]:
 	cafe.append_array(through(0, "", "CAF"))
 	cafe.append_array(through(0, "CAF", "CAK"))
 	cafe.append_array(cafe_down())
+	# #830: the mine runs under the vault; drill up through its floor (HSVaultFloor) and climb in.
 	var mouth := through(-1, "MIN", "TUN")
-	cafe.append_array([mouth[0], [mouth[1], "crouch"]])
-	var out := through(-1, "TUN", "CST")
-	cafe.append_array([[Vector3(mouth[1].x, B1, out[0].z), "crouch"], [out[0], "crouch"], [out[1], "crouch"],
-		Vector3(4, B1, -35.5), Vector3(8.7, B1, -35.5), Vector3(8.7, B1, -36.3), [Vector3(8.7, B1 + 0.3, -36.7), "drop"],
-		[Vector3(8.7, B1 + 0.3, -37.2), "drop"], [Vector3(8.7, B2, -37.2), "climb"], Vector3(8.7, B2, -35)])
-	cafe.append_array(tail())
+	cafe.append(mouth[0])
+	cafe.append_array(HSMineBreach.walk_down(mouth[1]))
+	cafe.append_array(HSMineBreach.climb_up())
+	cafe.append(Vector3(-14, B2, -26))
 
 	var staff: Array = [Vector3(-34, 0, 4), Vector3(-34, 0, -36)]
 	var back := through(0, "LNE", "LOK")
@@ -166,8 +165,8 @@ static func approaches() -> Array[Dictionary]:
 	var ways: Array[Dictionary] = [
 		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": ["teller_gate", "day_gate"], "path": front},
 		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": ["day_gate"], "path": deposit},
-		{"id": "cafe", "name": "The café freezer's hatch, the wine cellar and the old mine", "kind": "quiet",
-			"gates": [HSCafeBack.HATCH_ID, HSCafeBack.BOARDS_ID], "path": cafe},
+		{"id": "cafe", "name": "The café freezer's hatch, the forgotten mine and up through the vault's floor", "kind": "quiet",
+			"gates": [HSCafeBack.HATCH_ID, HSCafeBack.BOARDS_ID, HSVaultFloor.ID], "path": cafe},
 		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": ["side_door", "day_gate"], "path": staff},
 		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": ["lobby_door"], "path": roof},
 		# Both quiet (#827): the dock has no door, the alley no gate, and the yard gate's thermal charge burns
@@ -176,6 +175,7 @@ static func approaches() -> Array[Dictionary]:
 		{"id": "yard_gate", "name": "The yard gate off the back lane: a thermal charge", "kind": "quiet",
 			"gates": ["yard_gate", "lobby_door"], "path": gate},
 	]
-	for a in ways:  # every way ends through the time lock and the vault door (layers 3 and 4)
-		a.gates.append_array(["timelock_gate", "vault_door"])
+	for a in ways:  # every way but the mine ends through the time lock and the vault door (layers 3 and 4)
+		if a.id != "cafe":  # #830: the mine comes up through the vault's floor instead
+			a.gates.append_array(["timelock_gate", "vault_door"])
 	return ways

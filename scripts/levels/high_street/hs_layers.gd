@@ -16,8 +16,8 @@ extends RefCounted
 ## (HSDayGate) across the top of the checkpoint's flight down to the vault
 ## lobby opens to the day-gate key (frisked off the checkpoint guard), to a
 ## booked deposit viewing (HSDepositDesk: the clerk lets you through) or to a
-## jammer on its lock (loud); the old coal tunnel runs under the checkpoint to
-## the coal store's hatch (HSLinks), round it. The staff stair's door into the
+## jammer on its lock (loud); the forgotten coal mine (#830) runs on under the
+## vault itself, round every layer to the vault's floor (HSMineBreach). The staff stair's door into the
 ## vault lobby is a day gate too (the key or the jammer), so the stair isn't a
 ## way round.
 ##
