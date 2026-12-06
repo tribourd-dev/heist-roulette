@@ -91,6 +91,13 @@ const CELLAR_EXTRAS := [
 	["bottle_cluster", Vector3(-22.55, B1, -19.6), 140.0, Vector3.ONE],
 	["damp_patch", Vector3(-24.6, B1, -22.6), 0.0, Vector3.ONE],
 	["damp_patch", Vector3(-28.9, B1, -22.1), 70.0, Vector3.ONE],
+	# so the room doesn't read empty (the middle stays clear: the rack needs room to be dragged)
+	["wine_crate", Vector3(-24.03, B1 + 0.6, -19.52), -17.0, Vector3(0.9, 0.9, 0.9)],  # a second crate on CellarCrate
+	["bottle_cluster", Vector3(-29.55, B1, -22.1), 60.0, Vector3.ONE],  # between the west racks
+	["bottle_cluster", Vector3(-24.75, B1, -25.6), 250.0, Vector3.ONE],  # by the ladder's foot
+	["broken_bottles", Vector3(-22.75, B1, -23.4), 80.0, Vector3.ONE],  # fallen from the east rack
+	["cobweb_sheet", Vector3(-27.45, CEIL - 0.22, -20.4), 0.0, Vector3(1.6, 1.2, 1)],  # slung between two joists
+	["cobweb_sheet", Vector3(-24.9, CEIL - 0.22, -23.4), 0.0, Vector3(1.5, 1.0, 1)],
 ]
 ## The cellar's corners that wear a cobweb: [corner (plan x, z), yaw]. The kit's walls run out along +x and +z.
 const WEB_CORNERS := [[Vector2(-30, -19), 90.0], [Vector2(-22, -19), 180.0], [Vector2(-30, -26), 0.0], [Vector2(-22, -26), -90.0]]
@@ -122,6 +129,8 @@ const MINE_EXTRAS := [
 	["bank_footing", Vector3(-31.82, B1, -30.0), 90.0],
 	["timber_stack", Vector3(-22.55, B1, -33.0), 0.0],
 	["mine_bucket", Vector3(-23.5, B1, -27.7), 200.0],
+	["coal_spill", Vector3(-26.4, B1, -31.9), 65.0],  # shaken off the tub, either side of the rail
+	["coal_spill", Vector3(-23.5, B1, -29.1), 20.0],
 ]
 ## A chamber cap's foot over the floor, and the height its props are modelled to: the sets stand under CEIL.
 const MINE_CAP_Y := 2.88
