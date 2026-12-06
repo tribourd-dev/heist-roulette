@@ -856,6 +856,10 @@ msgstr ""
 msgid "<- %s"
 msgstr ""
 
+#: scripts/levels/high_street/hs_signage.gd
+msgid "A BRANCH OF THE PROSPEROUS & UNASSAILABLE BANK"
+msgstr ""
+
 #: scripts/gameplay/moment_replay.gd
 msgid "A bag burst into confetti."
 msgstr ""
@@ -3935,8 +3939,16 @@ msgstr ""
 msgid "HEISTING FOR DUMMIES"
 msgstr ""
 
+#: scripts/levels/high_street/hs_signage.gd
+msgid "HIGH ST.\nSAVINGS"
+msgstr ""
+
 #: scripts/levels/high_street/high_street_level.gd
 msgid "HIGH STREET"
+msgstr ""
+
+#: scripts/levels/high_street/hs_signage.gd
+msgid "HIGH STREET SAVINGS"
 msgstr ""
 
 #: scripts/levels/high_street/high_street_level.gd
@@ -6083,6 +6095,10 @@ msgstr ""
 
 #: scripts/gameplay/civilian.gd
 msgid "ON THE FLOOR"
+msgstr ""
+
+#: scripts/levels/high_street/hs_signage.gd
+msgid "OPEN"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/caf_decaf.gd

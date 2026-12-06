@@ -64,6 +64,10 @@ var population: HSPopulation
 ## The room dressing's stats (HSDressing.build, #619): per room the targets and
 ## what was placed, and the placements themselves ("placed").
 var dressing: Dictionary = {}
+## The wall dressing's stats (HSWalls.build, #684): "placed" (the plan), "pieces", "meshes", "triangles".
+var walls: Dictionary = {}
+## The signs placed (HSSignage.build, #690): "signs", "labels", "lights".
+var signage: Dictionary = {}
 ## The ceiling pieces (HSOverheads.build, #619): "placed" (the rows), "rooms" and "kinds" counts.
 var overheads: Dictionary = {}
 
@@ -104,6 +108,8 @@ func build_target() -> void:
 	HSLayers.build(self)  # 2.1-2.4 (#600-#603): the vault's four layers
 	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
 	HSHall.build(self)  # 5.2 (#618): the atrium's lantern, the grand stair, the tellers' counter, the glass door
+	walls = HSWalls.build(self)  # #684: every wall face in its room's painted sheet, pilasters, lamps, door casings
+	signage = HSSignage.build(self)  # #690: the name board, the blade sign, the Open signs
 	# Tonight's bank night (#623: a delivery, a power cut, a party), before the navmesh bakes.
 	var nights = heist.get_nights() if heist != null and heist.has_method("get_nights") else null
 	if nights != null:

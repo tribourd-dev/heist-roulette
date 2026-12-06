@@ -671,6 +671,9 @@ msgstr ""
 msgid "<- %s"
 msgstr ""
 
+msgid "A BRANCH OF THE PROSPEROUS & UNASSAILABLE BANK"
+msgstr ""
+
 msgid "A bag burst into confetti."
 msgstr ""
 
@@ -2938,7 +2941,13 @@ msgstr "HEIST ROULETTE"
 msgid "HEISTING FOR DUMMIES"
 msgstr ""
 
+msgid "HIGH ST.\nSAVINGS"
+msgstr ""
+
 msgid "HIGH STREET"
+msgstr ""
+
+msgid "HIGH STREET SAVINGS"
 msgstr ""
 
 msgid "HIGH STREET — the branch with the vault two floors down"
@@ -4548,6 +4557,9 @@ msgid "OFFICE — keyed lock, the camera panel inside"
 msgstr "ESCRITÓRIO — fechadura com chave, o painel das câmeras lá dentro"
 
 msgid "ON THE FLOOR"
+msgstr ""
+
+msgid "OPEN"
 msgstr ""
 
 msgid "ORDERS:\nCONTROL ROOM\n2 COFFEES"

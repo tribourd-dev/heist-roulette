@@ -8,19 +8,23 @@ extends RefCounted
 ##
 ## | Flat colour | Finish |
 ## |---|---|
-## | walls (Level.C_WALL) | sage-green marble: the mottled tinted finish in WALL_TINT |
+## | walls (Level.C_WALL) | cream stone, High Street's own sheet (#684): what shows of a bare wall once HSWalls has dressed its faces (door reveals, wall tops, the parapet's back) |
 ## | public floors (HighStreetLevel.FLOOR_COLOR, public) | terrazzo, green |
 ## | staff floors | sealed concrete |
 ## | vault floors | terrazzo, warm |
 ## | ceilings, steel (stairs, railings), the street | coffers, treads, setts |
-## | the neighbours' walls | ashlar (their own cream stone) |
+## | the neighbours' walls | dusk-plum brick, High Street's own sheet (#684, the art bible's street colour) |
 ##
 ## Visual only: like GBSurfaces it swaps meshes and materials, never a
 ## collider, the navmesh or a transform, and runs where the level batches (a
-## window). No new art: every picture is the Grand Bank's (ASSET_MANIFEST).
+## window). The pictures are the Grand Bank's, but the two OWN sheets, painted in
+## Blender (tools/blender/hs_wall_sheets.py; ASSET_MANIFEST).
 
-## The walls' tint under the mottled finish: the Branch Office's green, lightened.
-const WALL_TINT := Color(0.66, 0.74, 0.64)
+## High Street's own finishes: kind -> [texture, metres per repeat, roughness, the flat colour without the file].
+const OWN := {
+	"stone": ["res://assets/textures/high_street/hs_wall_stone.png", 4.0, 0.8, Color(0.89, 0.82, 0.66)],
+	"plum_brick": ["res://assets/textures/high_street/hs_wall_brick_plum.png", 4.0, 0.85, Color(0.49, 0.36, 0.45)],
+}
 
 static var last_ms := 0.0
 static var last_count := 0
@@ -29,9 +33,9 @@ static var last_count := 0
 ## The finish for a flat colour on High Street, or "" for none. Pure.
 static func finish(color: Color) -> String:
 	if color.is_equal_approx(Level.C_WALL):
-		return "patina"
+		return "stone"
 	if color.is_equal_approx(HSOutdoors.C_NEIGHBOUR):
-		return "ashlar"
+		return "plum_brick"
 	if color.is_equal_approx(Level.C_GROUND):
 		return "setts"
 	if color.is_equal_approx(Level.C_STEEL):
@@ -62,12 +66,9 @@ static func apply(level: Level) -> void:
 			continue
 		var key := mat.get_instance_id()
 		if not cache.has(key):
-			var flat := mat
-			if kind == "patina":
-				flat = mat.duplicate() as StandardMaterial3D
-				flat.albedo_color = WALL_TINT
-			cache[key] = GBSurfaces._material(flat, kind)
-		var mesh := GBSurfaces._reprojected(level, instance, float(GBSurfaces.SCALES.get(kind, 2.6)))
+			cache[key] = own_material(mat, kind) if OWN.has(kind) else GBSurfaces._material(mat, kind)
+		var scale := float(OWN[kind][1]) if OWN.has(kind) else float(GBSurfaces.SCALES.get(kind, 2.6))
+		var mesh := GBSurfaces._reprojected(level, instance, scale)
 		if mesh == null:
 			continue
 		mesh.surface_set_material(0, cache[key])
@@ -75,3 +76,16 @@ static func apply(level: Level) -> void:
 		count += 1
 	last_count = count
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## A copy of `flat` in one of High Street's own sheets (its flat colour if the picture isn't in the build).
+static func own_material(flat: StandardMaterial3D, kind: String) -> StandardMaterial3D:
+	var o: Array = OWN[kind]
+	var m := flat.duplicate() as StandardMaterial3D
+	m.roughness = float(o[2])
+	if ResourceLoader.exists(o[0]):
+		m.albedo_color = Color(0.72, 0.72, 0.72)  # the sheet's value under the High Street profile's lift (as HSWalls.VALUE)
+		m.albedo_texture = load(o[0])
+	else:
+		m.albedo_color = o[3]
+	return m
