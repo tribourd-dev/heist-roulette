@@ -871,3 +871,28 @@ The signs' wording is not modelled: `HSSignage` prints it with translatable labe
 | The signs' lettering | `Label3D` in the default font | A display typeface (a font file, `assets/fonts/`), or raised brass letters per language |
 | Floors darker than the walls (art bible) | the terrazzo is the Grand Bank's, lighter than the jade | High Street's own floor sheets |
 
+## High Street public-room props (#707 to #713, #717, 2026-12-06; built in Blender, one painted sheet)
+
+Built headless by `tools/blender/build_hs_public_props.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py` (rounded boxes, lathes, tubes and blades with area-weighted normals; every face takes a swatch of the sheet). One file, `assets/models/high_street/hs_public_props.glb` (source `art/high_street/hs_public_props.blend`), one mesh per kind (`kit__<kind>__paint`, and `kit__vending__glow`), 8,880 triangles. They replace the placeholder blocks of the same kinds in `hs_dressing_kit.glb` (which stay as the stand-in when this file is missing); `HSDressing` places and collides them as before and `HSArtProps` draws them, one mesh per room.
+
+| Kind | What | Triangles | Footprint (m) |
+|---|---|---|---|
+| `lounge_set` (#707) | Two facing sofas (oxblood leather and plum velvet: rolled arms, seat and back cushions, a scatter cushion each, brass ball feet) over a walnut coffee table with a brass tray, a jade teapot and cups, a paper and a little plant | 1,946 | 2.0 x 0.9 x 2.2 |
+| `plant_tall` (#708) | A palm in a jade glazed pot with a brass band: a ringed trunk and three tiers of fronds | 1,108 | 0.6 x 1.6 x 0.6 |
+| `cafe_set` (#709) | A marble-topped bistro table on a jade pedestal with a brass collar, a cup, a pot and a menu, and two bentwood chairs with coral seats | 1,286 | 1.8 x 0.78 x 0.9 |
+| `leather_chair` (#710) | A club armchair in oxblood leather: rolled arms with brass studs, a jade cushion, brass ball feet | 1,244 | 0.85 x 1.0 x 0.85 |
+| `display_plinth` (#711) | A green marble plinth with brass bands, a cream panel and a brass plate; on a jade cushion on top, the branch's brass piggy bank | 668 | 0.7 x 1.3 x 0.7 |
+| `bust` (#712) | A founder's bust in cream marble (a moustache, a brass monocle) on a green marble pedestal with brass bands and a plate | 1,004 | 0.5 x 1.75 x 0.5 |
+| `vending` (#713) | A chunky coral-enamel machine with a cream top and header, side grilles, a coin panel and a tray; its brass-framed front is a lit picture | 888 + 6 | 0.9 x 1.9 x 0.8 |
+| `umbrella_stand` (#717) | A brass stand with a jade ceramic band and three furled umbrellas (coral, plum, jade) with walnut crook handles | 730 | 0.36 x 0.95 x 0.36 |
+
+| Texture | What |
+|---|---|
+| `assets/textures/high_street/hs_props_paint.png` | The swatch sheet: 8 x 4 swatches (leathers, cloth, walnut, brass, marble, jade, enamel, leaf greens), each a painted gradient from shade to light |
+| `assets/textures/high_street/hs_props_paint_orm.png` | Its roughness (green) and metal (blue) picture |
+| `assets/textures/high_street/hs_vending_panel.png` | The vending machine's lit front: shelves of bottles and cans, a header with a cup, a small screen (no wording) |
+
+| What | Where | Needed |
+|---|---|---|
+| The other 100-odd dressing kinds (desks, cabinets, count tables, ...) | `hs_dressing_kit.glb`, placeholder blocks | The same treatment, kind by kind (they can join this sheet) |
+| Knock-over versions | none | These eight are fixed dressing; a throwable umbrella or cushion would be a separate prop |

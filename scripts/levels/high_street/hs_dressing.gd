@@ -402,6 +402,7 @@ static func build(lvl: HighStreetLevel) -> Dictionary:
 		var k := int(area.get_slice(":", 0))
 		for mi in Arch.emit(lvl, "Dressing", parts[area], false):  # i18n-ignore (node names)
 			mi.set_meta("storey", k)
+	HSArtProps.emit(lvl)
 	stats.signs = _signs(lvl)
 	stats.plates = _plates(lvl, keep)
 	return stats
@@ -501,6 +502,9 @@ static func _place(lvl: HighStreetLevel, parts: Dictionary, row: Dictionary) -> 
 	var yaw := deg_to_rad(row.yaw)
 	var origin := Vector3(row.at.x, row.y, row.at.y)
 	var xf := Transform3D(Basis(Vector3.UP, -yaw if lvl.mirrored else yaw), lvl._m(origin))
+	if HSArtProps.has(row.kind):  # the painted public-room props (#707): their own kit, same place and collider
+		HSArtProps.place(area, row.kind, xf, lvl.mirrored)
+		return
 	var turn := Transform3D(xf.basis, Vector3.ZERO)
 	var local := _local(row.kind, lvl.mirrored)
 	for mat: String in local:

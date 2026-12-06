@@ -1,0 +1,201 @@
+class_name HSArtProps
+extends RefCounted
+## High Street's painted public-room props (#707 lounge set, #708 tall palm,
+## #709 café table set, #710 leather armchair, #711 display plinth, #712 marble
+## bust, #713 vending machine, #717 umbrella stand): the art-bar builds of eight
+## dressing kinds, from tools/blender/build_hs_public_props.py
+## (assets/models/high_street/hs_public_props.glb).
+##
+## HSDressing plans and collides them exactly as before (same kinds, footprints
+## and origins); where this kit has a kind, its mesh is drawn instead of the
+## dressing kit's flat boxes. Unlike those, these meshes carry normals and UVs:
+## every kind is painted from ONE swatch atlas (hs_props_paint.png, with a small
+## roughness / metallic picture), so a room's props are one mesh and one draw,
+## plus one for a vending machine's lit front (hs_vending_panel.png, emissive).
+## Visual only: no collider, nothing on the navmesh, no shadow (as the rest of
+## the dressing). Without the kit (a checkout without LFS) the old boxes stand in.
+
+const KIT := "res://assets/models/high_street/hs_public_props.glb"
+const TEXTURES := "res://assets/textures/high_street/"
+const ATLAS := "hs_props_paint"
+const ORM := "hs_props_paint_orm"
+const PANEL := "hs_vending_panel"
+## The kit's mesh keys (kit__<kind>__<key>): the painted body, and a lit panel.
+const PAINT := "paint"
+const GLOW := "glow"
+## How much of the atlas's painted value the material keeps: a notch above the public walls' (HSWalls.VALUE,
+## 0.72), as the art bible asks of props; higher and the profile's exposure bleaches the leather and the jade.
+const VALUE := 0.8
+## The lit panel: its picture dimmed as a surface (PANEL_VALUE) and added as light (PANEL_GLOW), so the shelves read
+## and only the whites reach the profile's bloom threshold (1.2).
+const PANEL_VALUE := 0.3
+const PANEL_GLOW := 1.05
+
+## kind -> {key: {"v": PackedVector3Array, "n": PackedVector3Array, "uv": PackedVector2Array}}, triangle corners.
+static var _kit: Dictionary = {}
+static var _kit_read := false
+static var _materials: Dictionary = {}
+## What place() has gathered since the last emit(): "storey:room" -> {key: {"v", "n", "uv"}}.
+static var _pending: Dictionary = {}
+
+
+## Whether the kit and its atlas are in the build.
+static func available() -> bool:
+	return ResourceLoader.exists(KIT) and ResourceLoader.exists(TEXTURES + ATLAS + ".png")
+
+
+## Whether `kind` is drawn from this kit.
+static func has(kind: String) -> bool:
+	_read_kit()
+	return _kit.has(kind)
+
+
+## The kinds in the kit.
+static func kinds() -> Array:
+	_read_kit()
+	return _kit.keys()
+
+
+## A kind's triangle count (all its keys).
+static func triangles(kind: String) -> int:
+	_read_kit()
+	var n := 0
+	for key: String in _kit.get(kind, {}):
+		n += (_kit[kind][key].v as PackedVector3Array).size() / 3
+	return n
+
+
+## Adds `kind` at `xf` (level space, already mirrored) to room `area` ("storey:room"). On a mirrored
+## layout the piece itself is mirrored in x, as the dressing kit's are (Arch.Buf).
+static func place(area: String, kind: String, xf: Transform3D, mirrored: bool) -> void:
+	_read_kit()
+	if not _pending.has(area):
+		_pending[area] = {}
+	var turn := xf.basis
+	for key: String in _kit[kind]:
+		if not _pending[area].has(key):
+			_pending[area][key] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array()}
+		var src: Dictionary = _kit[kind][key]
+		var v: PackedVector3Array = src.v
+		var n: PackedVector3Array = src.n
+		var uv: PackedVector2Array = src.uv
+		# typed locals, put back below: a packed array taken out of a Dictionary is a copy
+		var out_v: PackedVector3Array = _pending[area][key].v
+		var out_n: PackedVector3Array = _pending[area][key].n
+		var out_uv: PackedVector2Array = _pending[area][key].uv
+		for t in range(0, v.size(), 3):
+			# a mirrored triangle is wound the other way: swap two corners
+			for c: int in ([0, 2, 1] if mirrored else [0, 1, 2]):
+				var p := v[t + c]
+				var q := n[t + c]
+				if mirrored:
+					p.x = -p.x
+					q.x = -q.x
+				out_v.append(xf * p)
+				out_n.append(turn * q)
+				out_uv.append(uv[t + c])
+		_pending[area][key] = {"v": out_v, "n": out_n, "uv": out_uv}
+
+
+## One mesh per room and key from what place() gathered, under `lvl`. Returns the nodes.
+static func emit(lvl: Level) -> Array[MeshInstance3D]:
+	var made: Array[MeshInstance3D] = []
+	for area: String in _pending:
+		for key: String in _pending[area]:
+			var part: Dictionary = _pending[area][key]
+			if (part.v as PackedVector3Array).is_empty():
+				continue
+			var arrays := []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = part.v
+			arrays[Mesh.ARRAY_NORMAL] = part.n
+			arrays[Mesh.ARRAY_TEX_UV] = part.uv
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			mesh.surface_set_material(0, material(key))
+			var mi := MeshInstance3D.new()
+			mi.name = "DressingArt"
+			mi.mesh = mesh
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # as the dressing kit's (Arch.emit, no shadow)
+			mi.set_meta("storey", int(area.get_slice(":", 0)))
+			lvl.add_child(mi, true)
+			made.append(mi)
+	_pending = {}
+	return made
+
+
+## The material for a key, made once: the painted atlas, or the lit panel.
+static func material(key: String) -> StandardMaterial3D:
+	if _materials.has(key):
+		return _materials[key]
+	var m := StandardMaterial3D.new()
+	if key == GLOW:
+		var panel := _texture(PANEL)
+		m.albedo_texture = panel
+		m.albedo_color = Color(PANEL_VALUE, PANEL_VALUE, PANEL_VALUE)
+		m.roughness = 0.25
+		m.emission_enabled = true
+		m.emission_texture = panel
+		m.emission = Color.BLACK  # the picture alone
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		m.emission_energy_multiplier = PANEL_GLOW
+	else:
+		m.albedo_texture = _texture(ATLAS)
+		m.albedo_color = Color(VALUE, VALUE, VALUE)
+		var orm := _texture(ORM)
+		if orm != null:
+			m.roughness = 1.0
+			m.roughness_texture = orm
+			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+			m.metallic = 1.0
+			m.metallic_texture = orm
+			m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+		else:
+			m.roughness = 0.55
+	_materials[key] = m
+	return m
+
+
+static func _texture(file: String) -> Texture2D:
+	var path := TEXTURES + file + ".png"
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+## Reads the kit once: kit__<kind>__<key> meshes, as imported, to triangle corners.
+static func _read_kit() -> void:
+	if _kit_read:
+		return
+	_kit_read = true
+	if not available():
+		return
+	var packed := load(KIT) as PackedScene
+	if packed == null:
+		return
+	var root: Node = packed.instantiate()
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var bits := mi.name.split("__")
+		if bits.size() != 3 or bits[0] != "kit" or mi.mesh == null:
+			continue
+		var out_v := PackedVector3Array()
+		var out_n := PackedVector3Array()
+		var out_uv := PackedVector2Array()
+		for s in mi.mesh.get_surface_count():
+			var arrays: Array = mi.mesh.surface_get_arrays(s)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			if arrays[Mesh.ARRAY_NORMAL] == null or arrays[Mesh.ARRAY_TEX_UV] == null:
+				continue
+			var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var index = arrays[Mesh.ARRAY_INDEX]
+			var count: int = verts.size() if index == null else (index as PackedInt32Array).size()
+			for i in count:
+				var at: int = i if index == null else (index as PackedInt32Array)[i]
+				out_v.append(verts[at])
+				out_n.append(norms[at])
+				out_uv.append(uvs[at])
+		if out_v.is_empty():
+			continue
+		if not _kit.has(bits[1]):
+			_kit[bits[1]] = {}
+		_kit[bits[1]][bits[2]] = {"v": out_v, "n": out_n, "uv": out_uv}
+	root.free()
