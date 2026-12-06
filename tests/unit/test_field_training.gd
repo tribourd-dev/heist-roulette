@@ -1,8 +1,8 @@
 extends GutTest
 ## Field training (#280): Part 4 of the practice warehouse, from the main menu
 ## or --tutorial-part=4. One short step each for what the other parts don't
-## teach: punching, frisking for a phone, the knot, weapons (a hold-up said
-## out loud, #831), the negotiator and the police assault.
+## teach: punching, frisking for a phone, the knot, weapons, the negotiator
+## and the police assault.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const MainMenuScript := preload("res://scripts/ui/main_menu.gd")
@@ -221,16 +221,14 @@ func test_no_hiring_in_field_training() -> void:
 			assert_false("hire" in text.to_lower() or "planning board" in text.to_lower(), "%s: %s" % [s.id, text])
 
 
-## #831: the hold-up step teaches saying it (talk to anyone, #383) as well as the key.
-func test_the_hold_up_can_be_said_out_loud() -> void:
+## #831: the hold-up step's hint names the talk key (talk to anyone, #383) for
+## chatting, not for the hold-up: typing drops the aim (TalkInput frees the mouse).
+func test_the_hold_up_step_mentions_talking_but_holds_up_with_the_key() -> void:
 	var s: Dictionary = Tutorial.PART4[tut._index_of("f4_weapons")]
-	assert_string_contains(s.prompt, "{talk_to_npc}")
-	assert_string_contains(s.prompt, "hands up")
-	assert_eq(s.done, "event:held_up", "a spoken hold-up emits the same event as the key's")
-	heist.start_heist()
-	_goto("f4_weapons")
-	heist.heist_event.emit("held_up", {"by": _id(), "target": "guard:GuardCardboard"})
-	assert_eq(tut.current().id, "f4_hostage")
+	assert_string_contains(s.prompt, "{takedown}")
+	assert_false("{talk_to_npc}" in str(s.prompt), "not a typed hold-up")
+	assert_string_contains(s.hint, "{talk_to_npc}")
+	assert_eq(s.done, "event:held_up")
 
 
 func test_the_mannequin_is_only_punchable_in_field_training() -> void:

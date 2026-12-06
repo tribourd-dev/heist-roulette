@@ -164,9 +164,9 @@ func _run_advanced(label := "done") -> void:
 	print("[dev-tutorial] %s: finished=%s" % [label, _tut.finished])
 
 
-## Field training (#280): punch, frisk, tie, hold up (said out loud, #831),
-## release a hostage, then the assault and the van. A step that doesn't come
-## prints STUCK and the run ends "finished=false".
+## Field training (#280): punch, frisk, tie, hold up, release a hostage, then
+## the assault and the van. A step that doesn't come prints STUCK and the run
+## ends "finished=false".
 func _run_field() -> void:
 	await _until("f4_start")
 	await _go(Vector3(0, 0.1, 5.4))
@@ -196,12 +196,10 @@ func _run_field() -> void:
 	var guard: Node3D = _heist.get_guards()[0]
 	await _go(_in_front_of(guard, 4.0))
 	_face(guard.global_position)
-	# The hold-up said out loud (#383, #831): aiming down the sights, typed, as TalkInput sends it.
-	_me.set("aiming", true)
-	var talk: TalkNet = _heist.get_node("TalkNet")
-	talk.say("hands up!", guard.get_path(), TalkNet.MODE_DIRECT)
+	var w = _heist.get_weapons()
+	w.request_action_start("guard:" + guard.name)
 	await _until("f4_hostage", 4.0)
-	_me.set("aiming", false)
+	w.request_action_end()
 	_heist.request_drop()  # the pistol: one free hand for the drag
 	await _go(m.global_position + Vector3(0.8, 0.1, 0))
 	_heist.request_take_target("civ:" + m.name)

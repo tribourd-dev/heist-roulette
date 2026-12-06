@@ -86,7 +86,7 @@ const PART2: Array[Dictionary] = [
 	{"id": "sab_ride", "prompt": "The sting is set. (On a real job the florist van parks 25 s after your call and the sting is ready at 75 s.) Get in the van with the crew and leave: they'll be pulled over three blocks away.",
 		"hint": "The crew is waiting in the green zone behind the van. Hold {interact} on the van's open back.", "done": "ended"},
 	{"id": "reveal_2", "prompt": "The informant wins. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!", "hint": "", "done": "wait:10"},
-	{"id": "reveal_jobs", "prompt": "Real jobs start in the van on the way there: the host picks tonight's target on the job board: the bank's Head Office or its High Street branch. There the crew votes a way into the vault on the route board, {prep_board} shows the prep board, and Heisting for Dummies hangs on the rack if you're stuck. Dress up your crew member on the Character screen.", "hint": "", "done": "wait:12"},
+	{"id": "reveal_jobs", "prompt": "Real jobs start in the van on the way there: the host picks tonight's target on the job board: the bank's Head Office or its High Street branch. There the crew votes a way into the vault on the route board, hold {prep_board} for the prep board, and Heisting for Dummies hangs on the rack if you're stuck. Dress up your crew member on the Character screen.", "hint": "", "done": "wait:12"},
 ]
 ## Advanced training (#232): its own entry in the main menu, no bots.
 const PART3: Array[Dictionary] = [
@@ -112,13 +112,13 @@ const PART4: Array[Dictionary] = [
 		"hint": "Look at the mannequin on the floor and hold {takedown}.", "done": "event:frisked"},
 	{"id": "f4_tie", "prompt": "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold.",
 		"hint": "Out cold, one person can tie them. Miss the knot and they yelp.", "done": "event:hostage_tied"},
-	{"id": "f4_weapons", "prompt": "Take the pistol from the rack in the van and hold up the training guard. Aim ({aim}), then TELL him: tap {talk_to_npc}, type \"hands up!\" and press Enter (hold {talk_to_npc} to say it out loud). Holding {takedown} works too. Nobody gets hurt: the taser and a warning shot are on the same keys.",
-		"hint": "The pistol hangs on the rack inside the van. Aim at the guard within 8 m. With no gun out, {talk_to_npc} just talks: anyone on a job will chat back.", "done": "event:held_up"},
+	{"id": "f4_weapons", "prompt": "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys.",
+		"hint": "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}. Put the gun away and {talk_to_npc} just talks: anyone on a job will chat back.", "done": "event:held_up"},
 	{"id": "f4_hostage", "prompt": "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time.",
 		"hint": "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}.", "done": "event:hostage_released"},
 	{"id": "f4_assault", "prompt": "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave.",
 		"hint": "The van is out front. Hold {interact} on its open back.", "done": "ended"},
-	{"id": "f4_done", "prompt": "That's field training: punches, phones, the knot, weapons, orders, the negotiator and the police. Good luck out there.",
+	{"id": "f4_done", "prompt": "That's field training: punches, phones, the knot, weapons, the negotiator and the police. Good luck out there.",
 		"hint": "", "done": "wait:8"},
 ]
 
@@ -230,7 +230,7 @@ func _setup_part(p: int) -> void:
 	# The score line (saboteur win plan) is taught in parts 1-2: the practice
 	# warehouse shows it like a real target. Part 3 is about masks and tapes.
 	heist.practice_score_line = p != 3 and p != 4
-	heist.training_extras = p == 4  # Field training (#280): planning, negotiator, assault
+	heist.training_extras = p == 4  # Field training (#280): negotiator, assault
 	var roles := get_tree().get_first_node_in_group("roles")
 	if p == 3 or p == 4:
 		# Advanced training (#232): the warehouse as drawn, no bots, no saboteur.
@@ -287,8 +287,8 @@ func _enter(i: int) -> void:
 
 func _advance() -> void:
 	print("[tutorial] done: %s" % current().get("id", "?"))
-	if step + 1 < steps().size():
-		_enter(step + 1)
+	if step + 1 < steps().size() and not (Demo.is_demo() and steps()[step + 1].id == "reveal_jobs"):
+		_enter(step + 1)  # the demo has only the Branch Office: no card about jobs it can't pick (#831 review)
 		return
 	part_finished.emit(part)
 	_part_done.rpc(part)
@@ -308,6 +308,18 @@ func _advance() -> void:
 		offer_advanced = true  # the natural next step, right here (not only in the main menu)
 		prompt_text = I18n.pack("Tutorial complete! Next up: Advanced training, about 5 minutes of tapes and takedowns. Or leave from the pause menu.")
 		print("[tutorial] finished: advanced training offered")
+
+
+## Host, part 2: Play again was pressed during the closing cards. The part
+## counts as done (its reward), but nothing is offered mid-heist.
+func _finish_quietly() -> void:
+	print("[tutorial] done: %s (play again)" % current().get("id", "?"))
+	part_finished.emit(part)
+	_part_done.rpc(part)
+	finished = true
+	heist.practice_score_line = false
+	prompt_text = I18n.pack("Tutorial complete! Advanced training is in the main menu.")
+	print("[tutorial] finished: playing again")
 
 
 ## Every player: a part is finished. Saved to the profile, rewarded once (#153).
@@ -367,6 +379,9 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	if kind == "started" and part == 3:
 		_unmask_everyone()  # Advanced training: casing (#232)
 		heist.office_door_open = true  # the lesson is masks and tapes, not lockpicks
+	if kind == "started" and part == 2 and str(current().get("id", "")).begins_with("reveal"):
+		_finish_quietly()  # Play again during the closing cards: the lesson's done, no offer mid-heist (#831 review)
+		return
 	if kind == "started" and part == 2 and step > _index_of("sab_start"):
 		_reenter.call_deferred()  # skipped ahead in staging: the missions, the cut, the call need a heist (#518 review)
 	if kind == "started" and part == 1:

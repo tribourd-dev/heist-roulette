@@ -48,7 +48,7 @@ var _shown := ""
 var _acc := 0.0
 
 
-## heist.gd's one line: a route board beside the planning board.
+## heist.gd's one line: a route board in the van.
 static func attach(h: Node) -> RouteBoard:
 	var b := RouteBoard.new()
 	b.name = "RouteBoard"

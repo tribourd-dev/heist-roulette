@@ -142,7 +142,7 @@ var operator: Node3D
 
 ## Every peer, the same way: the guards for this tier.
 ## The hall's pay phone (#624), on its west wall by the café: a customer who
-## sees too much runs for it (#186), and the phone tap's line (Planning).
+## sees too much runs for it (#186).
 const PAY_PHONE := Vector3(-21.68, 1.3, -7.0)
 
 

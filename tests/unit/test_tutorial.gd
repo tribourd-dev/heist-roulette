@@ -57,6 +57,8 @@ func test_every_key_in_the_steps_is_a_real_control() -> void:
 				for m in re.search_all(str(s.get(key, ""))):
 					var action := m.get_string(1)
 					assert_true(InputMap.has_action(action) or Glyphs.EXTRA.has(action), "%s: {%s}" % [s.id, action])
+				for pad in [false, true]:
+					assert_false("?" in Glyphs.fill_with(str(s.get(key, "")).replace("?", ""), pad), "%s %s: a key with no name (pad=%s)" % [s.id, key, pad])
 
 
 func test_starts_part_one_in_the_warehouse_with_bots() -> void:
