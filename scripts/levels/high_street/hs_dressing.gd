@@ -59,11 +59,11 @@ const PROPS_IN := {
 	"CNT": ["records_shelf", "filing_cabinet"], "CSH": ["desk_drawers", "filing_cabinet"],
 	"MGR": ["desk_drawers", "plant_fern"], "MTG": ["desk_drawers", "desk_drawers"],
 	"LOA": ["desk_drawers", "plant_fern"],
-	"LOK": ["filing_cabinet", "filing_cabinet"], "CAK": ["filing_cabinet"], "LNG": ["plant_fern"],
+	"LOK": ["filing_cabinet", "filing_cabinet"], "LNG": ["plant_fern"],
 	"CAF": ["plant_fern"], "DEP": ["plant_fern", "desk_drawers"], "BRK": ["plant_fern"], "CNT1": ["plant_fern"],
 }
 ## The notice board goes on the walls of the offices and back rooms.
-const BOARD_ROOMS := ["REC", "CSH", "MGR", "MTG", "SEC", "LOA", "CNT", "CAK", "BOI", "CEL"]
+const BOARD_ROOMS := ["REC", "CSH", "MGR", "MTG", "SEC", "LOA", "CNT", "BOI"]
 ## Stair signs' type size (the old 32 was too small to read on the stairs).
 const STAIR_FONT := 54
 ## Room name plates' type size.
@@ -75,10 +75,10 @@ const HALL_STAIR := "GrandStair"
 ## not listed (the hall, the teller line, corridors, stair rooms, the vault and
 ## its approaches, the roof, outdoors) stay bare.
 const ROOMS := {
-	"CAF": ["CAF", "public"], "CAK": ["CAN", "service"], "LOA": ["LOA", "public"], "LOK": ["MAI", "service"],
+	"CAF": ["CAF", "public"], "LOA": ["LOA", "public"], "LOK": ["MAI", "service"],
 	"BRK": ["BRK", "service"], "CSH": ["CSH", "office"], "REC": ["ARC", "archive"], "MGR": ["MGR", "exec"],
 	"MTG": ["CTL", "office"], "SEC": ["SRV", "office"], "CNT1": ["CAN", "service"], "LNG": ["LNG", "exec"],
-	"DEP": ["DIN", "public"], "ARC": ["ARC", "archive"], "CNT": ["CNT", "archive"], "CEL": ["CLD", "service"],
+	"DEP": ["DIN", "public"], "ARC": ["ARC", "archive"], "CNT": ["CNT", "archive"],
 	"BOI": ["REN", "works"], "PLT": ["PMP", "plant"],
 }
 
@@ -729,7 +729,6 @@ static func _plate_rect(rects: Array, keeps: Array) -> Rect2:
 static func _plate_text(code: String) -> String:
 	match code:
 		"CAF": return I18n.t("Café")
-		"CAK": return I18n.t("Café kitchen")
 		"LOA": return I18n.t("Loans")
 		"LOK": return I18n.t("Staff lockers")
 		"BRK": return I18n.t("Break room")
@@ -743,7 +742,6 @@ static func _plate_text(code: String) -> String:
 		"DEP": return I18n.t("Deposit hall")
 		"ARC": return I18n.t("Archive")
 		"CNT": return I18n.t("Counting room")
-		"CEL": return I18n.t("Café cellar")
 		"BOI": return I18n.t("Boiler room")
 		"PLT": return I18n.t("Plant room")
 	return ""

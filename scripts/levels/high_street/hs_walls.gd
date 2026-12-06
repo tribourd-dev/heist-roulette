@@ -32,9 +32,11 @@ const TEXTURES := "res://assets/textures/high_street/"
 ## Half a wall's thickness: a face stands this far off its grid line.
 const T := Level.WALL_T / 2.0
 ## Rooms dressed as back-of-house whatever their access.
-const WORKS: Array[String] = ["CAK", "CST1", "BOI", "CEL", "PLT", "BLK"]
-## The café's rooms: their outside faces are the café's.
-const CAFE: Array[String] = ["CAF", "CAK", "CST1"]
+const WORKS: Array[String] = ["CAK", "FRZ", "BOI", "CEL", "PLT", "BLK"]
+## The café's rooms: their outside faces are the café's (CFU: its shut upper storey, #823).
+const CAFE: Array[String] = ["CAF", "CAK", "FRZ", "CFU"]
+## Rooms left rough, no sheet (the forgotten coal workings, #823; the art pass dresses them).
+const ROUGH: Array[String] = ["MIN"]
 ## Style -> [seg piece, corner piece, sheet, the pattern's period along the wall (m), the bay piece or ""].
 const STYLES := {
 	"public": ["seg_interior", "corner_interior", "hs_wall_public", 1.0, "bay_panel"],
@@ -66,7 +68,7 @@ const PIER_CLEAR := 0.7
 ## A run shorter than this share of its pattern takes the sheet's plain column.
 const SHORT := 0.6
 ## Doorways that keep their own surround (the hall's glass door, HSHall; the vault door, HSVaultDoorArt) or stay rough (the tunnel's hatches).
-const NO_CASING: Array = [["HAL", "ANT"], ["GTH", "VLT"]]
+const NO_CASING: Array = [["HAL", "ANT"], ["GTH", "VLT"], ["CEL", "MIN"]]
 ## Walls with something built along them (the tellers' counter): no pilasters or lamps. [storey, room, "h"/"v", line].
 const PLAIN_WALLS: Array = [[0, "HAL", "h", -12]]
 ## Roughness per sheet (the glazed faces shine).
@@ -103,7 +105,7 @@ static func style(k: int, here: String, there: String, kind := "wall") -> String
 			return "roof"
 		var building := "cafe" if there in CAFE else "bank"
 		return building + ("_ground" if k == 0 else "_upper")
-	if here_kind != HSRooms.ROOM or kind != "wall":
+	if here_kind != HSRooms.ROOM or kind != "wall" or here in ROUGH:
 		return ""
 	if here in WORKS:
 		return "works"

@@ -72,6 +72,8 @@ var signage: Dictionary = {}
 var railings: Dictionary = {}
 ## The ceiling pieces (HSOverheads.build, #619): "placed" (the rows), "rooms" and "kinds" counts.
 var overheads: Dictionary = {}
+## The café's back (HSCafeBack.build, #823): "hatch", "boards", "crates".
+var cafe_back: Dictionary = {}
 
 
 func level_id() -> String:
@@ -121,6 +123,8 @@ func build_target() -> void:
 	if nights != null:
 		nights.build_into(self)
 	HSRouteProps.build(self)  # 3.4-3.6 (#611-#613): the routes' own things (the staff rota, ...)
+	cafe_back = HSCafeBack.build(self)  # #823: the kitchen, the freezer's hatch under its boxes, the wine cellar's boards
+	HSMine.build(self)  # #823: the forgotten coal workings and the old tunnel, dressed
 	_build_routes()  # 3.3 (#608): the keyring, the layers passed and the route tracker
 	dressing = HSDressing.build(self)  # 5.3 (#619): the rooms' furniture to the Grand Bank's counts, a sign on every stair
 	population = HSPopulation.build(self)  # 4.1 (#614): the guards and their rounds
@@ -313,7 +317,7 @@ func map_style(kind: String) -> String:
 	match kind:
 		HSRooms.OPEN, HSRooms.OUTDOOR:
 			return "open"
-		HSRooms.VOID:
+		HSRooms.VOID, HSRooms.SEALED:  # the café's shut upper storey: hatched, no way in (#823)
 			return "void"
 	return "room"
 

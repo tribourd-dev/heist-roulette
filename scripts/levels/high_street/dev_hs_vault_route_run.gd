@@ -23,6 +23,7 @@ extends RefCounted
 const STEP_WAIT := 25.0
 ## How long the news van may take to drive up and park.
 const VAN_WAIT := 60.0
+const B1 := -3.7
 const B2 := -7.4
 
 ## The step ids `_drive` has a driver for (test_high_street_routes.gd holds
@@ -31,6 +32,15 @@ const DRIVEN: Array[String] = ["cu_front", "cu_rota", "cu_teller", "cu_badge", "
 	"cu_console", "cu_manager", "cu_cage", "ns_hatch", "ns_tunnel", "ns_breaker", "ns_window", "ns_slip",
 	"ns_digit_desk", "ns_digit_mtg", "ns_digit_lng", "ns_digit_cnt", "ns_dial", "ns_cutters_boi",
 	"ns_cutters_cst", "fd_gate", "fd_alarm", "fd_jam", "fd_timelock", "fd_door", "fd_cage", "fd_news"]
+
+## The café's back (#823, plan space): where the host stands in the freezer to
+## lift the boxes and heave the hatch, where the boxes go down in the kitchen's
+## back passage, the ladder's foot in the wine cellar, and where the rack goes.
+const FREEZER_STAND := Vector3(-23.5, 0, -23.5)
+const KITCHEN_DROPS: Array[Vector3] = [Vector3(-27.5, 0, -23.0), Vector3(-28.4, 0, -23.8), Vector3(-27.3, 0, -24.7),
+	Vector3(-28.8, 0, -25.2), Vector3(-29.6, 0, -22.6)]
+const LADDER_FOOT := Vector3(-23.5, -3.7, -24.4)
+const CELLAR_DROPS: Array[Vector3] = [Vector3(-26.5, -3.7, -22.2), Vector3(-25.0, -3.7, -22.6), Vector3(-27.6, -3.7, -21.6)]
 
 ## Every route, unmasked? (The Customer stays a customer until the vault.)
 const UNMASKED := {"customer": true}
@@ -193,6 +203,29 @@ static func _through(r: Node, lvl: HighStreetLevel, code: String, open: bool, wh
 	await _room(r, lvl, code)
 
 
+## Plan point `p` (unmirrored) as a world point on `lvl`.
+static func _at(lvl: Level, p: Vector3) -> Vector3:
+	return lvl.to_global(lvl._m(p))
+
+
+## Pick `it` up (standing at plan `stand`), carry it to plan `drop` and put it
+## down there (#823: the freezer's boxes, the cellar's rack). Real pick-up and
+## drop through the heist; the walk between is `_go`'s.
+static func _shift(r: Node, lvl: HighStreetLevel, it: Node3D, stand: Vector3, drop: Vector3) -> void:
+	var h: Node = r._heist
+	if h.carried_item(1) != null:
+		h.drop_item_of(1)
+	await _go(r, _at(lvl, stand))
+	h.request_interact("item:" + it.name)
+	await _frames(r, 2)
+	if int(it.get("carried_by")) != 1:
+		_fail = "couldn't pick up %s" % it.name
+		return
+	await _go(r, _at(lvl, drop))
+	h.drop_item_of(1, _at(lvl, drop))
+	await _frames(r, 6)
+
+
 ## +1, or -1 on a mirrored layout (x offsets).
 static func _sx(lvl: Level) -> float:
 	return -1.0 if lvl.mirrored else 1.0
@@ -320,8 +353,48 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			await _use(r, lvl, "cage_key_hook")
 			await _use(r, lvl, "bullion_cage", Vector3(1.0, 0, 0), 1.2)
 		"ns_hatch":
+			# The freezer: every box off the hatch by hand (top one first), then heave it open and climb down.
+			var hatch: HSFreezerHatch = o[HSCafeBack.HATCH_ID]
+			await _room(r, lvl, "CAK")
+			var boxes: Array = hatch.boxes.duplicate()
+			boxes.reverse()
+			for i in boxes.size():
+				await _shift(r, lvl, boxes[i], FREEZER_STAND, KITCHEN_DROPS[i % KITCHEN_DROPS.size()])
+				if _fail != "":
+					return ""
+			await _go(r, _at(lvl, FREEZER_STAND))
+			if hatch.blocked() > 0:
+				_fail = "%d thing(s) still on the freezer's hatch" % hatch.blocked()
+				return ""
+			hatch.request_interact(HSCafeBack.HATCH_ID)
+			await _frames(r, 3)
+			if not hatch.open:
+				_fail = "the freezer's hatch didn't open"
+				return ""
+			await _go(r, _at(lvl, LADDER_FOOT))  # down the ladder: the climb is a teleport
 			await _room(r, lvl, "CEL")
+			return "the climb down the ladder teleported"
 		"ns_tunnel":
+			# The cellar: the rack off the boarded doorway, the boards off, through the workings.
+			var boards: HSCellarBoards = o[HSCafeBack.BOARDS_ID]
+			var stand := Vector3(HSCafeBack.BOARDS_AT.x, B1, -24.4)
+			if not boards.open:
+				for i in boards.movables.size():
+					var it: Node3D = boards.movables[i]
+					var p := lvl.to_local(it.global_position)
+					if HSCafeBack.BOARDS_FRONT.has_point(Vector2(-p.x if lvl.mirrored else p.x, p.z)):
+						await _shift(r, lvl, it, stand, CELLAR_DROPS[i % CELLAR_DROPS.size()])
+						if _fail != "":
+							return ""
+				await _go(r, _at(lvl, stand))
+				if boards.get_interaction(HSCafeBack.BOARDS_ID, 1).is_empty():
+					_fail = "the boards offer nothing (%d thing(s) in front)" % boards.blocked()
+					return ""
+				boards.request_interact(HSCafeBack.BOARDS_ID)
+				await _frames(r, 3)
+			await _through(r, lvl, "MIN", boards.open, "the cellar's boarded doorway")
+			if _fail != "":
+				return ""
 			await _room(r, lvl, "TUN")
 			await _room(r, lvl, "CST")
 		"ns_breaker":

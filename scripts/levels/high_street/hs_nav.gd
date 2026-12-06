@@ -14,8 +14,6 @@ const STAIR_ZONES := [
 	{"rect": Rect2(12, -34, 5, 13.5), "from_k": -2, "to_k": 2},
 	{"rect": Rect2(4, -34, 8, 13.5), "from_k": -2, "to_k": 0},  # the vault stair: antechamber, checkpoint, lobby
 	{"rect": Rect2(16, -14, 5, 12), "from_k": -1, "to_k": 0},  # the deposit stair
-	{"rect": Rect2(-25, -25.5, 3, 11), "from_k": -1, "to_k": 0},  # the café's cellar stair
-	{"rect": Rect2(-32, -25.5, 3.5, 11), "from_k": 0, "to_k": 1},  # the café's back stair
 	{"rect": Rect2(-18, -10.5, 15, 4), "from_k": 0, "to_k": 1},  # the grand stair
 	{"rect": Rect2(22, -34, 3, 20), "from_k": 0, "to_k": 2},  # the fire escape and its landing
 ]

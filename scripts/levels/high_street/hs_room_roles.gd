@@ -92,10 +92,12 @@ const ROWS := {
 	"ANT": {"roles": [ROLE_ROUTE], "layers": [2], "gives": [], "choice": []},  # the vault stair down, behind glass
 	"STE": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
 	"CAF": {"roles": [ROLE_ROUTE, ROLE_CODE], "layers": [LAYER_IN, 1], "gives": ["staff_rota"], "choice": []},  # the café next door; the staff rota on a table
-	"CAK": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the café kitchen, the cellar stair
+	"CAK": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the café kitchen, through to its freezer
+	"FRZ": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the walk-in freezer: boxes off the floor hatch, down its ladder (#823)
+	"BIN": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, LAYER_OUT], "gives": [], "choice": []},  # the café's bin yard: its back door off the lane
 	"YRD": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, LAYER_OUT], "gives": [], "choice": []},  # the yard gate, the loading dock
 	"ALY": {"roles": [ROLE_ROUTE], "layers": [LAYER_OUT], "gives": [], "choice": []},  # the alley, the fire escape
-	"LNE": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, LAYER_OUT], "gives": [], "choice": []},  # the back lane, the café's hatch
+	"LNE": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, LAYER_OUT], "gives": [], "choice": []},  # the back lane, by the café's bin yard
 	# --- First floor (1) ---
 	"MEZ": {"roles": [ROLE_LURE], "layers": [1], "gives": ["fire_alarm"], "choice": []},  # the fire alarm's call point
 	"ATR": {"roles": [ROLE_NONE], "layers": [], "gives": [], "choice": []},  # the hall's void
@@ -108,7 +110,7 @@ const ROWS := {
 	"SS1": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
 	"CNT1": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_2"], "choice": ["digit_room", 2]},  # the second digit, some nights
 	"LNG": {"roles": [ROLE_CODE], "layers": [4], "gives": ["digit_2"], "choice": ["digit_room", 1]},  # the second digit, some nights
-	"CST1": {"roles": [ROLE_NONE], "layers": [], "gives": [], "choice": []},  # the café's storeroom
+	"CFU": {"roles": [ROLE_NONE], "layers": [], "gives": [], "choice": []},  # the café's shut upper storey: no way in (#823)
 	# --- B1, cash services (-1) ---
 	"DEP": {"roles": [ROLE_KEY], "layers": [2], "gives": ["appointment"], "choice": []},  # the clerk walks a booked viewing past the checkpoint
 	"DST": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the deposit stair
@@ -118,7 +120,8 @@ const ROWS := {
 	"CHK": {"roles": [ROLE_KEY], "layers": [2], "gives": ["day_gate_key"], "choice": []},  # the checkpoint guard's key, frisked
 	"SST": {"roles": [ROLE_ROUTE], "layers": [], "gives": [], "choice": []},  # the staff stair
 	"BOI": {"roles": [ROLE_TOOL], "layers": [5], "gives": ["bolt_cutters"], "choice": ["cutters", 0]},  # bolt cutters, some nights
-	"CEL": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, 2], "gives": [], "choice": []},  # the café cellar's hatch, the coal tunnel's mouth
+	"CEL": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, 2], "gives": [], "choice": []},  # the old wine cellar: the boarded doorway behind its rack (#823)
+	"MIN": {"roles": [ROLE_ROUTE], "layers": [2], "gives": [], "choice": []},  # the forgotten coal workings, the old tunnel's mouth
 	"TUN": {"roles": [ROLE_ROUTE], "layers": [2], "gives": [], "choice": []},  # the old coal tunnel, under the checkpoint
 	"CST": {"roles": [ROLE_TOOL, ROLE_ROUTE], "layers": [2, 5], "gives": ["bolt_cutters"], "choice": ["cutters", 1]},  # the coal store; bolt cutters some nights
 	# --- B2, the vault level (-2) ---

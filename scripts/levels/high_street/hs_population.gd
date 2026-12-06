@@ -29,10 +29,11 @@ extends Node
 ##
 ## Not on any round, by design: the rooms behind the vault's layers (the coal
 ## store, the gate hall, the vault, the box room: the vault level's guard keeps
-## the lobby), the café next door (not the bank's: its kitchen, storeroom and
-## cellar, the coal tunnel's end), and the stairs (rounds cross them). A guard
-## can still walk to any room but the tunnel and the coal store at its far end
-## (an alarm, a noise): they're on the navmesh from a round. Small crews get
+## the lobby), the café next door (not the bank's: its kitchen, its walk-in
+## freezer, and under the freezer's hatch the old wine cellar and the coal
+## workings, #823), and the stairs (rounds cross them). A guard can still walk
+## to any room (an alarm, a noise) but those under the hatch (a ladder: the
+## cellar, the workings, the tunnel, the coal store). Small crews get
 ## fewer guards and so thinner cover (a crew of two: one or two of a route's
 ## steps in guarded rooms, not three).
 ##
@@ -89,7 +90,7 @@ const STAFF := [
 	{"name": "Teller2", "role": "cashier", "at": Vector3(-14, 0, -16), "wander": [Vector3(-6, 0, -16)]},
 	{"name": "CashOfficer", "role": "cash officer", "at": Vector3(-2, 0, -30), "wander": [Vector3(-4, 0, -25)]},  # i18n-ignore (role names: _role_texts)
 	{"name": "Barista", "role": "barista", "at": Vector3(-26, 0, -12), "wander": [Vector3(-29, 0, -12)]},
-	{"name": "Cook", "role": "chef", "at": Vector3(-27, 0, -20), "wander": [Vector3(-27, 0, -27)]},
+	{"name": "Cook", "role": "chef", "at": Vector3(-29.5, 0, -19), "wander": [Vector3(-28.5, 0, -24)]},  # the cooking line, the back passage (#823)
 ]
 ## Customers: {name, at, wander}.
 const CUSTOMERS := [

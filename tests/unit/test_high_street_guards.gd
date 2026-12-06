@@ -47,9 +47,10 @@ func test_no_route_unguarded() -> void:
 ## The rooms no round walks through, by design (HSPopulation's doc): behind
 ## the vault's layers, the café next door and its cellar and coal tunnel, and
 ## the stairs (rounds cross them between storeys).
-const UNPATROLLED := ["CST", "GTH", "VLT", "BOX", "CAF", "CAK", "CST1", "CEL", "TUN", "STE", "SS1", "SST", "SST2", "BLK", "DST"]
-## Rooms no guard walks to: the crawl-only coal tunnel and the coal store at its end.
-const CRAWL_ONLY := ["TUN", "CST"]
+const UNPATROLLED := ["CST", "GTH", "VLT", "BOX", "CAF", "CAK", "FRZ", "BIN", "CFU", "CEL", "MIN", "TUN", "STE", "SS1", "SST", "SST2", "BLK", "DST"]
+## Rooms no guard walks to: under the café freezer's hatch (a ladder, #823) and the
+## crawl-only coal tunnel and the coal store at its end; the café's shut upper storey.
+const CRAWL_ONLY := ["CEL", "MIN", "TUN", "CST", "CFU"]
 ## Stair rooms: their centres are on the flight; the landings are the rooms beside them.
 const STAIRS := ["STE", "SS1", "SST", "SST2", "BLK", "DST"]
 

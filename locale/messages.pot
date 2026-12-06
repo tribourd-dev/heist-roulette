@@ -1623,6 +1623,10 @@ msgstr ""
 msgid "Box 404"
 msgstr ""
 
+#: scripts/levels/high_street/hs_freezer_hatch.gd
+msgid "Boxes on the hatch: shift them off first"
+msgstr ""
+
 #: scripts/gameplay/drill_heat.gd
 msgid "Brace the drill (it heats slower)"
 msgstr ""
@@ -1831,18 +1835,16 @@ msgstr ""
 msgid "Café"
 msgstr ""
 
-#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
-msgid "Café cellar"
+msgid "Café bin yard"
 msgstr ""
 
-#: scripts/levels/high_street/hs_dressing.gd
 #: scripts/levels/high_street/hs_rooms.gd
 msgid "Café kitchen"
 msgstr ""
 
 #: scripts/levels/high_street/hs_rooms.gd
-msgid "Café storeroom"
+msgid "Café upstairs (shut)"
 msgstr ""
 
 #: scripts/levels/grand_bank/false_alarm_desk.gd
@@ -2384,10 +2386,6 @@ msgstr ""
 msgid "Crawl the cart hatch while the lasers are dark"
 msgstr ""
 
-#: scripts/levels/high_street/hs_vault_routes.gd
-msgid "Crawl the old coal tunnel past the checkpoint"
-msgstr ""
-
 #: scripts/ui/manual_notes.gd
 msgid "Crawl! Before the lasers come back."
 msgstr ""
@@ -2411,10 +2409,6 @@ msgstr ""
 
 #: scripts/ui/manual_notes.gd
 msgid "Crouch the whole way. Barrels roll."
-msgstr ""
-
-#: scripts/ui/manual_notes.gd
-msgid "Crouch. Crawl. Don't sneeze."
 msgstr ""
 
 #: scripts/gameplay/achievements.gd
@@ -3239,6 +3233,10 @@ msgstr ""
 msgid "Find a digit on the vice-presidents' desks"
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Find the boarded door, crawl the old mine"
+msgstr ""
+
 #: scripts/gameplay/objectives.gd
 msgid "Find the phone on a hostage."
 msgstr ""
@@ -3345,6 +3343,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Flower power"
+msgstr ""
+
+#: scripts/ui/manual_notes.gd
+msgid "Follow the draught. Mind the cart. Don't sneeze."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -4126,6 +4128,10 @@ msgstr ""
 msgid "Heads up: there's a patrol car doing the rounds later."
 msgstr ""
 
+#: scripts/levels/high_street/hs_freezer_hatch.gd
+msgid "Heave the hatch open"
+msgstr ""
+
 #: scripts/gameplay/loot_bag.gd
 #, c-format
 msgid "Heave up a drum of Blue Ember ($%s)"
@@ -4729,10 +4735,6 @@ msgstr ""
 msgid "If you're selling something, I'm not buying."
 msgstr ""
 
-#: scripts/levels/high_street/hs_vault_routes.gd
-msgid "In by the café cellar's hatch"
-msgstr ""
-
 #: scripts/gameplay/achievements.gd
 msgid "Inside Job"
 msgstr ""
@@ -4996,6 +4998,10 @@ msgstr ""
 
 #: scripts/audio/barks.gd
 msgid "Just take what you want!"
+msgstr ""
+
+#: scripts/levels/high_street/hs_mine.gd
+msgid "KEEP OUT\nWORKINGS CLOSED 1931\nBY ORDER"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/gbr_cabinet.gd
@@ -6213,6 +6219,14 @@ msgstr ""
 msgid "Old coal tunnel"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Old coal workings"
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Old wine cellar"
+msgstr ""
+
 #: scripts/gameplay/unlocks.gd
 msgid "Olive"
 msgstr ""
@@ -6598,6 +6612,10 @@ msgstr ""
 msgid "Payout cap"
 msgstr ""
 
+#: scripts/ui/manual_notes.gd
+msgid "Peas first. ALL the peas. Then the ladder."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Penny's Cafe"
 msgstr ""
@@ -6916,6 +6934,10 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "Pull the GPS tracker"
+msgstr ""
+
+#: scripts/levels/high_street/hs_cellar_boards.gd
+msgid "Pull the boards off"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
@@ -7363,6 +7385,10 @@ msgstr ""
 msgid "STAFF ONLY"
 msgstr ""
 
+#: scripts/levels/high_street/hs_cafe_back.gd
+msgid "STAFF ONLY\nKitchen"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "STAFF ROOM"
 msgstr ""
@@ -7668,6 +7694,15 @@ msgstr ""
 msgid "Shift change: the staff turnstile"
 msgstr ""
 
+#: scripts/levels/high_street/hs_cafe_crate.gd
+#, c-format
+msgid "Shift the %s"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "Shift the freezer's boxes, down its hatch"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Shift's long, coffee's short."
 msgstr ""
@@ -7810,10 +7845,6 @@ msgstr ""
 
 #: scripts/levels/jewelry_level.gd
 msgid "Smash-and-grab"
-msgstr ""
-
-#: scripts/ui/manual_notes.gd
-msgid "Smells of coffee and coal. Mostly coal."
 msgstr ""
 
 #: scripts/ui/manual_notes.gd
@@ -8900,10 +8931,6 @@ msgstr ""
 msgid "The back lane's staff door"
 msgstr ""
 
-#: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The back lane: the café's coal hatch drops into its cellar, B1. Nobody watches a café's cellar."
-msgstr ""
-
 #: scripts/gameplay/sting.gd
 msgid "The bank wins."
 msgstr ""
@@ -8967,7 +8994,11 @@ msgid "The cafe's cellar"
 msgstr ""
 
 #: scripts/levels/high_street/hs_ways_in.gd
-msgid "The café's cellar and the coal tunnel"
+msgid "The café freezer's hatch, the wine cellar and the old mine"
+msgstr ""
+
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The café's walk-in freezer, behind its kitchen: someone stacked the frozen peas on the floor hatch. Shift every box off it, heave it open and climb down into the old wine cellar, B1. Nobody's been down there in years."
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
@@ -9577,10 +9608,6 @@ msgstr ""
 msgid "The old bullion tunnel, vault level: it goes under the staff line and the day gate to the lower lobby."
 msgstr ""
 
-#: scripts/levels/high_street/hs_vault_routes.gd
-msgid "The old coal tunnel, B1, under the back lane: crawl east to the coal store, behind the checkpoint and the staff side both."
-msgstr ""
-
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The old subway kiosk across the street: down the stairs and into the bank's forgotten bullion tunnel."
 msgstr ""
@@ -10019,6 +10046,10 @@ msgstr ""
 msgid "The whole thing took %s."
 msgstr ""
 
+#: scripts/levels/high_street/hs_vault_routes.gd
+msgid "The wine cellar, B1: feel that draught behind the wine rack? Drag it aside and pull the boards off. Behind them, the forgotten coal workings, and the old tunnel east under the back lane to the coal store, behind the checkpoint and the staff side both. Crouch where the roof comes down."
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 msgid "The wing under renovation, first floor, north-west: the builders left a heavy drill on site."
 msgstr ""
@@ -10057,6 +10088,10 @@ msgstr ""
 
 #: scripts/ui/results_screen.gd
 msgid "There was no informant this time."
+msgstr ""
+
+#: scripts/levels/high_street/hs_cellar_boards.gd
+msgid "There's a draught behind them"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -10748,6 +10783,10 @@ msgstr ""
 msgid "WALK-IN FREEZER"
 msgstr ""
 
+#: scripts/levels/high_street/hs_cafe_back.gd
+msgid "WALK-IN FREEZER\nShut the door!"
+msgstr ""
+
 #: scripts/levels/level.gd
 msgid "WAYS IN"
 msgstr ""
@@ -10824,6 +10863,10 @@ msgstr ""
 
 #: scripts/gameplay/holdup_lines.gd
 msgid "Walk with me."
+msgstr ""
+
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Walk-in freezer"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -11487,6 +11530,10 @@ msgstr ""
 msgid "barista"
 msgstr ""
 
+#: scripts/levels/high_street/hs_cafe_crate.gd
+msgid "barrel"
+msgstr ""
+
 #: scripts/levels/chemical_level.gd
 msgid "basement pump room"
 msgstr ""
@@ -11505,6 +11552,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/gbr_donuts.gd
 msgid "box of donuts"
+msgstr ""
+
+#: scripts/levels/high_street/hs_cafe_crate.gd
+msgid "box of frozen peas"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_population.gd
@@ -12260,6 +12311,10 @@ msgstr ""
 
 #: scripts/levels/mansion_level.gd
 msgid "wine cellar"
+msgstr ""
+
+#: scripts/levels/high_street/hs_cafe_crate.gd
+msgid "wine rack"
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd

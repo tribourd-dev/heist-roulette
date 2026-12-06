@@ -48,7 +48,12 @@ func test_styles_by_room() -> void:
 	assert_eq(HSWalls.style(0, "", "CAF"), "cafe_ground", "the café's own brick")
 	assert_eq(HSWalls.style(0, "YRD", "STE"), "bank_ground", "the yard's side is a street face too")
 	assert_eq(HSWalls.style(-1, "", "DEP"), "", "underground: nobody sees it")
-	assert_eq(HSWalls.style(-1, "TUN", "CEL"), "", "the crawl tunnel stays rough")
+	assert_eq(HSWalls.style(-1, "TUN", "MIN"), "", "the crawl tunnel stays rough")
+	assert_eq(HSWalls.style(-1, "MIN", "CEL"), "", "the forgotten coal workings stay rough (#823)")
+	assert_eq(HSWalls.style(-1, "CEL", "MIN"), "works", "the wine cellar: old brick")
+	assert_eq(HSWalls.style(0, "FRZ", "CAK"), "works", "the walk-in freezer")
+	assert_eq(HSWalls.style(0, "BIN", "CAK"), "cafe_ground", "the bin yard sees the café's back")
+	assert_eq(HSWalls.style(1, "", "CFU"), "cafe_upper", "the café's shut upper storey keeps its street front")
 	assert_eq(HSWalls.style(2, "ROF", "PLT"), "roof")
 	assert_eq(HSWalls.style(2, "", "ROF", "parapet"), "parapet")
 	for s: String in HSWalls.STYLES:
@@ -72,7 +77,7 @@ func test_runs_cover_every_room_and_stop_at_corners_and_doors() -> void:
 					var g1 := g0 + float(span[1])
 					assert_true(float(r.b) <= g0 + 0.001 or float(r.a) >= g1 - 0.001, "run %s clear of door %s" % [r, d])
 	for room: Dictionary in HSRooms.rooms():
-		if room.kind == HSRooms.ROOM:
+		if room.kind == HSRooms.ROOM and not room.code in HSWalls.ROUGH:  # the coal workings stay rough (#823)
 			assert_true(rooms.has(room.code), "%s has dressed walls" % room.code)
 	# The hall's long south wall: a door end and corners, trimmed by half a wall at an inside corner.
 	var hall: Array = HSWalls.runs(0).filter(func(r: Dictionary) -> bool: return r.room == "HAL" and r.o == "h" and int(r.line) == 0)

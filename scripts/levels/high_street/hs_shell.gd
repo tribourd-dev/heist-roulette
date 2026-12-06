@@ -8,6 +8,7 @@ extends RefCounted
 ## - a room and a void (the atrium, the light-well): a railing;
 ## - the roof and the outside: a parapet;
 ## - outdoors and outdoors, or the outside: nothing.
+## A sealed block (the café's shut upper storey) is walled like a room.
 ## Plus the old coal tunnel's low ceiling (crouch only) and the café's roof.
 ## Runs of edges merge into one wall each. Pure placement: HighStreetLevel calls
 ## build(); everything mirrors through the level's helpers.
@@ -31,8 +32,15 @@ static func build(lvl: Level) -> void:
 				lvl._box(lvl._nav, "%sCeiling" % r.code, Vector3(c.x, Storey.y(int(r.k)) + CRAWL_H + 0.1, c.y),
 					Vector3(rect.size.x, 0.2, rect.size.y), Level.C_CEILING)
 	ceilings(lvl)
-	# The café's roof (it stands two storeys, like the bank, with no plant on it).
-	lvl._slab("CafeRoof", AABB(Vector3(-32, Storey.y(2), -34), Vector3(10, 0, 34)))
+	# The café's roof (it stands two storeys, like the bank, with no plant on it),
+	# over its shut upper storey: the bin yard behind is open to the sky (#823).
+	var cafe := cafe_roof()
+	lvl._slab("CafeRoof", AABB(Vector3(cafe.position.x, Storey.y(2), cafe.position.y), Vector3(cafe.size.x, 0, cafe.size.y)))
+
+
+## The café's roof: over its upper storey's footprint (the sealed block). Pure.
+static func cafe_roof() -> Rect2:
+	return (HSRooms.room("CFU").rects as Array)[0]
 
 
 ## A visual ceiling over every walled room (no collision: the storey above's
@@ -69,8 +77,8 @@ static func edge_kind(k: int, a: String, b: String) -> String:
 		return ""
 	var ka := _kind(a)
 	var kb := _kind(b)
-	var solid_a := ka == HSRooms.ROOM or ka == HSRooms.CRAWL
-	var solid_b := kb == HSRooms.ROOM or kb == HSRooms.CRAWL
+	var solid_a := ka == HSRooms.ROOM or ka == HSRooms.CRAWL or ka == HSRooms.SEALED
+	var solid_b := kb == HSRooms.ROOM or kb == HSRooms.CRAWL or kb == HSRooms.SEALED
 	if (ka == HSRooms.VOID and solid_b) or (kb == HSRooms.VOID and solid_a):
 		return "railing"
 	if (ka == HSRooms.VOID or kb == HSRooms.VOID):

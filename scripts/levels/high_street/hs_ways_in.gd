@@ -35,6 +35,24 @@ static func through(k: int, a: String, b: String) -> Array:
 	return []
 
 
+## From the café's kitchen (just through its swing door) to the coal workings
+## (#823): into the walk-in freezer, down its floor hatch's ladder (a drop onto
+## the rungs, the climb down) into the wine cellar, through the boarded
+## doorway (open) into the workings, past the coal cart to the tunnel's mouth.
+static func cafe_down() -> Array:
+	var p: Array = []
+	var frz := through(0, "CAK", "FRZ")
+	p.append_array([Vector3(frz[0].x, 0, -16), frz[0], frz[1]])
+	var h := HSCafeBack.HATCH.get_center()
+	p.append_array([Vector3(h.x, 0, -23.9), [Vector3(h.x, 0.3, -24.8), "drop"], [Vector3(h.x, 0.3, -25.3), "drop"],
+		[Vector3(h.x, B1, -25.3), "climb"], Vector3(h.x, B1, -24.4)])
+	var boards := through(-1, "CEL", "MIN")
+	p.append_array([Vector3(boards[0].x, B1, -24.4), boards[0], boards[1], Vector3(-27.0, B1, -30.0)])
+	var mouth := through(-1, "MIN", "TUN")
+	p.append(Vector3(mouth[0].x, B1, -32.0))
+	return p
+
+
 ## From the vault lobby's floor to the vault: the time-lock gate, the gate
 ## hall, the vault door.
 static func tail() -> Array:
@@ -101,11 +119,11 @@ static func approaches() -> Array[Dictionary]:
 	var cafe: Array = [Vector3(-27, 0, 4)]
 	cafe.append_array(through(0, "", "CAF"))
 	cafe.append_array(through(0, "CAF", "CAK"))
-	cafe.append_array([Vector3(-23.2, 0, -15), Vector3(-23.2, 0, -16), Vector3(-23.2, B1, -24), Vector3(-23.2, B1, -25)])
-	var hatch := through(-1, "CEL", "TUN")
-	cafe.append_array([Vector3(hatch[0].x, B1, -30), hatch[0], [hatch[1], "crouch"]])
+	cafe.append_array(cafe_down())
+	var mouth := through(-1, "MIN", "TUN")
+	cafe.append_array([mouth[0], [mouth[1], "crouch"]])
 	var out := through(-1, "TUN", "CST")
-	cafe.append_array([[Vector3(hatch[1].x, B1, out[0].z), "crouch"], [out[0], "crouch"], [out[1], "crouch"],
+	cafe.append_array([[Vector3(mouth[1].x, B1, out[0].z), "crouch"], [out[0], "crouch"], [out[1], "crouch"],
 		Vector3(4, B1, -35.5), Vector3(8.7, B1, -35.5), Vector3(8.7, B1, -36.3), [Vector3(8.7, B1 + 0.3, -36.7), "drop"],
 		[Vector3(8.7, B1 + 0.3, -37.2), "drop"], [Vector3(8.7, B2, -37.2), "climb"], Vector3(8.7, B2, -35)])
 	cafe.append_array(tail())
@@ -148,7 +166,8 @@ static func approaches() -> Array[Dictionary]:
 	var ways: Array[Dictionary] = [
 		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": ["teller_gate", "day_gate"], "path": front},
 		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": ["day_gate"], "path": deposit},
-		{"id": "cafe", "name": "The café's cellar and the coal tunnel", "kind": "quiet", "gates": [], "path": cafe},
+		{"id": "cafe", "name": "The café freezer's hatch, the wine cellar and the old mine", "kind": "quiet",
+			"gates": [HSCafeBack.HATCH_ID, HSCafeBack.BOARDS_ID], "path": cafe},
 		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": ["side_door", "day_gate"], "path": staff},
 		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": ["lobby_door"], "path": roof},
 		{"id": "dock", "name": "Up the alley to the loading dock", "kind": "loud", "gates": ["lobby_door"], "path": dock},

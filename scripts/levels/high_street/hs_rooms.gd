@@ -9,9 +9,12 @@ extends RefCounted
 ##
 ## Storeys: -2 the vault level, -1 cash services, 0 ground, 1 first floor, 2
 ## the roof (Storey.y). The bank is x -22..22, z -34..0; the café next door
-## x -32..-22; the yard (x 22..32, z -34..-14), the alley (x 22..28,
-## z -14..0) and the back lane (z -38..-34) are outdoors. Below ground the
-## coal tunnel runs under the back lane and the boiler room under the yard.
+## x -32..-22 (the café, its kitchen and walk-in freezer, the bin yard behind
+## them); the yard (x 22..32, z -34..-14), the alley (x 22..28, z -14..0), the
+## café's bin yard and the back lane (z -38..-34) are outdoors. Below ground
+## (#823) the café's old wine cellar lies under its kitchen, the forgotten coal
+## workings under its bin yard, the coal tunnel under the back lane and the
+## boiler room under the yard.
 ##
 ## Pure data and rules (unit-tested without a scene).
 
@@ -23,12 +26,15 @@ const PLAN := Rect2(-32, -38, 64, 38)
 
 ## Room kinds: a room with walls round it; open (one space with its
 ## neighbours, no wall between: the hall's bay); void (no floor here: the
-## atrium); outdoor (no walls of its own); crawl (a low tunnel, crouch).
+## atrium); outdoor (no walls of its own); crawl (a low tunnel, crouch);
+## sealed (a shut block: walls round it, a floor, no door, nobody inside: the
+## café's upper storey keeps its street front, #823).
 const ROOM := "room"
 const OPEN := "open"
 const VOID := "void"
 const OUTDOOR := "outdoor"
 const CRAWL := "crawl"
+const SEALED := "sealed"
 
 ## Who may be there: public, staff (trespass unmasked) or vault.
 const PUBLIC := "public"
@@ -49,7 +55,12 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "ANT", "name": "Antechamber", "k": 0, "rects": [Rect2(2, -34, 10, 16)], "kind": ROOM, "access": STAFF},
 	{"code": "STE", "name": "Staff stair", "k": 0, "rects": [Rect2(12, -34, 10, 16)], "kind": ROOM, "access": STAFF},
 	{"code": "CAF", "name": "Café", "k": 0, "rects": [Rect2(-32, -14, 10, 14)], "kind": ROOM, "access": PUBLIC},
-	{"code": "CAK", "name": "Café kitchen", "k": 0, "rects": [Rect2(-32, -34, 10, 20)], "kind": ROOM, "access": STAFF},
+	# The café's back (#823): a working kitchen behind the café with a back
+	# passage, the walk-in freezer at its back (the floor hatch down to the wine
+	# cellar), and the bin yard behind, open to the back lane.
+	{"code": "CAK", "name": "Café kitchen", "k": 0, "rects": [Rect2(-32, -22, 10, 8), Rect2(-32, -26, 7, 4)], "kind": ROOM, "access": STAFF},
+	{"code": "FRZ", "name": "Walk-in freezer", "k": 0, "rects": [Rect2(-25, -26, 3, 4)], "kind": ROOM, "access": STAFF},
+	{"code": "BIN", "name": "Café bin yard", "k": 0, "rects": [Rect2(-32, -34, 10, 8)], "kind": OUTDOOR, "access": PUBLIC},
 	{"code": "YRD", "name": "Yard", "k": 0, "rects": [Rect2(22, -34, 10, 20)], "kind": OUTDOOR, "access": STAFF},
 	{"code": "ALY", "name": "Alley", "k": 0, "rects": [Rect2(22, -14, 6, 14)], "kind": OUTDOOR, "access": PUBLIC},
 	{"code": "LNE", "name": "Back lane", "k": 0, "rects": [Rect2(-32, -38, 64, 4)], "kind": OUTDOOR, "access": PUBLIC},
@@ -66,7 +77,8 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "SS1", "name": "Staff stair", "k": 1, "rects": [Rect2(12, -34, 5, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "CNT1", "name": "Staff canteen", "k": 1, "rects": [Rect2(17, -34, 5, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "LNG", "name": "Executive lounge", "k": 1, "rects": [Rect2(12, -18, 10, 18)], "kind": ROOM, "access": STAFF},
-	{"code": "CST1", "name": "Café storeroom", "k": 1, "rects": [Rect2(-32, -34, 10, 34)], "kind": ROOM, "access": STAFF},
+	# The café's upper storey: shut (no stair since #823), over the café and its kitchen only.
+	{"code": "CFU", "name": "Café upstairs (shut)", "k": 1, "rects": [Rect2(-32, -26, 10, 26)], "kind": SEALED, "access": STAFF},
 	# --- B1, cash services (-1) ----------------------------------------------------------------
 	{"code": "DEP", "name": "Deposit hall", "k": -1, "rects": [Rect2(-22, -18, 34, 16)], "kind": ROOM, "access": PUBLIC},
 	{"code": "DST", "name": "Deposit stair", "k": -1, "rects": [Rect2(12, -18, 10, 16)], "kind": ROOM, "access": PUBLIC},
@@ -76,7 +88,11 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "CHK", "name": "Checkpoint", "k": -1, "rects": [Rect2(2, -34, 10, 12)], "kind": ROOM, "access": VAULT},
 	{"code": "SST", "name": "Staff stair", "k": -1, "rects": [Rect2(12, -34, 5, 16)], "kind": ROOM, "access": STAFF},
 	{"code": "BOI", "name": "Boiler room", "k": -1, "rects": [Rect2(17, -34, 15, 16)], "kind": ROOM, "access": STAFF},
-	{"code": "CEL", "name": "Café cellar", "k": -1, "rects": [Rect2(-32, -34, 10, 20)], "kind": ROOM, "access": STAFF},
+	# Down the freezer's hatch (#823): the café's old wine cellar, forgotten, and
+	# behind its boarded-up doorway the forgotten coal workings (a chamber under
+	# the bin yard and a caved-in side gallery, a dead end), into the coal tunnel.
+	{"code": "CEL", "name": "Old wine cellar", "k": -1, "rects": [Rect2(-30, -26, 8, 7)], "kind": ROOM, "access": STAFF},
+	{"code": "MIN", "name": "Old coal workings", "k": -1, "rects": [Rect2(-29, -34, 7, 8), Rect2(-32, -31, 3, 2)], "kind": ROOM, "access": STAFF},
 	{"code": "TUN", "name": "Old coal tunnel", "k": -1, "rects": [Rect2(-32, -38, 34, 4)], "kind": CRAWL, "access": STAFF},
 	{"code": "CST", "name": "Coal store", "k": -1, "rects": [Rect2(2, -38, 10, 4)], "kind": ROOM, "access": VAULT},
 	# --- B2, the vault level (-2) --------------------------------------------------------------
@@ -91,8 +107,9 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "BLK", "name": "Stair bulkhead", "k": 2, "rects": [Rect2(12, -34, 5, 8)], "kind": ROOM, "access": STAFF},
 ]
 
-## Rooms reached only by a stair or a ladder (#596), no door on their storey.
-const STAIR_ONLY: Array[String] = ["CST1"]
+## Rooms reached only by a stair or a ladder (#596), no door on their storey
+## (none since the café's storeroom went with its stair, #823).
+const STAIR_ONLY: Array[String] = []
 
 ## Door gaps: [storey, room a, room b ("" = the street / outside), centre (x, z) on
 ## their shared edge, width (m)]. Gates and locked doors are obstacles in later
@@ -101,8 +118,9 @@ const DOORS: Array = [
 	# Ground
 	[0, "HAL", "", Vector2(-5, 0), 3.0],  # the front door
 	[0, "CAF", "", Vector2(-27, 0), 2.0],  # the café's front door
-	[0, "CAF", "CAK", Vector2(-27, -14), 1.6],
-	[0, "CAK", "LNE", Vector2(-27, -34), 1.6],  # the café's back door
+	[0, "CAF", "CAK", Vector2(-27, -14), 1.6],  # the kitchen's swing door
+	[0, "CAK", "FRZ", Vector2(-24, -22), 1.2],  # the freezer's heavy door (HSCafeBack)
+	[0, "CAK", "BIN", Vector2(-29, -26), 1.6],  # the café's back door, out to the bin yard and the lane
 	[0, "HAL", "TLR", Vector2(-4, -12), 1.2],  # the tellers' staff gate (layer 1)
 	[0, "TLR", "COR", Vector2(-10, -18), 1.4],
 	[0, "COR", "LOK", Vector2(-18, -22), 1.2],
@@ -134,7 +152,8 @@ const DOORS: Array = [
 	[-1, "SVC", "SST", Vector2(12, -20), 1.4],
 	[-1, "DEP", "DST", Vector2(12, -10), 3.0],
 	[-1, "SST", "BOI", Vector2(17, -21), 1.4],  # by the landing, clear of the flight's opening
-	[-1, "CEL", "TUN", Vector2(-27, -34), 1.2],  # the cellar's hatch into the old tunnel
+	[-1, "CEL", "MIN", Vector2(-28, -26), 1.6],  # the boarded-up doorway behind the wine rack (HSCellarBoards)
+	[-1, "MIN", "TUN", Vector2(-25, -34), 1.6],  # the workings narrow into the old tunnel
 	[-1, "TUN", "CST", Vector2(2, -36), 1.2],
 	# B2
 	[-2, "VLB", "GTH", Vector2(2, -28), 1.6],  # the time-lock gate (layer 3)

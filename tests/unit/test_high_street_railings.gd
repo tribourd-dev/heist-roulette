@@ -7,8 +7,7 @@ extends GutTest
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const PIECES := ["rail_span", "rail_baluster", "rail_post", "stair_grand", "stair_service", "stair_runner", "stringer_grand", "stringer_service"]
-const PLAIN := ["StaffStairB2", "StaffStairB1", "StaffStairG", "StaffStair1", "VaultStairG", "VaultStairB1", "DepositStair", "CellarStair",
-	"CafeBackStair"]
+const PLAIN := ["StaffStairB2", "StaffStairB1", "StaffStairG", "StaffStair1", "VaultStairG", "VaultStairB1", "DepositStair"]
 
 
 func after_each() -> void:
@@ -73,7 +72,7 @@ func test_which_flights_are_plain_and_their_finish() -> void:
 	assert_eq(HSRailings.finish("DepositStair"), "grand", "the public stair: marble and a runner")
 	assert_eq(HSRailings.finish("VaultStairG"), "grand")
 	assert_eq(HSRailings.finish("StaffStairG"), "service", "a staff stair: steel treads")
-	assert_eq(HSRailings.finish("CellarStair"), "service")
+	assert_eq(HSRailings.finish("StaffStairB1"), "service")
 
 
 func test_the_pieces_are_in_the_kit_on_the_sheet() -> void:

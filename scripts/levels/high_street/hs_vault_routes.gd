@@ -62,11 +62,11 @@ const CUSTOMER := [
 ]
 
 const NIGHT_SHIFT := [
-	[{"id": "ns_hatch", "short": "In by the café cellar's hatch", "room": "CEL", "layer": 0, "done": {"kind": "zone", "room": "CEL"},
-		"long": "The back lane: the café's coal hatch drops into its cellar, B1. Nobody watches a café's cellar."}],
-	[{"id": "ns_tunnel", "short": "Crawl the old coal tunnel past the checkpoint", "room": "TUN", "layer": 2, "skips": [1],
+	[{"id": "ns_hatch", "short": "Shift the freezer's boxes, down its hatch", "room": "CEL", "layer": 0, "done": {"kind": "zone", "room": "CEL"},
+		"long": "The café's walk-in freezer, behind its kitchen: someone stacked the frozen peas on the floor hatch. Shift every box off it, heave it open and climb down into the old wine cellar, B1. Nobody's been down there in years."}],
+	[{"id": "ns_tunnel", "short": "Find the boarded door, crawl the old mine", "room": "TUN", "layer": 2, "skips": [1],
 		"done": {"kind": "zone", "room": "CST"},
-		"long": "The old coal tunnel, B1, under the back lane: crawl east to the coal store, behind the checkpoint and the staff side both."}],
+		"long": "The wine cellar, B1: feel that draught behind the wine rack? Drag it aside and pull the boards off. Behind them, the forgotten coal workings, and the old tunnel east under the back lane to the coal store, behind the checkpoint and the staff side both. Crouch where the roof comes down."}],
 	[{"id": "ns_breaker", "short": "Throw the breaker in the plant room", "room": "PLT", "layer": 3, "prep": true,
 		"done": {"kind": "lever", "id": "plt_breaker"},
 		"long": "The plant room, on the roof: the breaker puts the cameras dark for a minute. Up the staff stair, quietly."}],
