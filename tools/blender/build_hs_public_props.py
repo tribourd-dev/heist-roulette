@@ -36,6 +36,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+import hs_back_room_props as back  # noqa: E402
 import hs_paint  # noqa: E402
 import hs_props_kit as kit  # noqa: E402
 from hs_paint import Sheet, smooth, srgb  # noqa: E402
@@ -51,6 +52,9 @@ SIZES = {
 	"leather_chair": (0.85, 1.0, 0.85), "display_plinth": (0.7, 1.3, 0.7), "bust": (0.5, 1.75, 0.5),
 	"vending": (0.9, 1.9, 0.8), "umbrella_stand": (0.36, 0.95, 0.36),
 }
+SIZES.update(back.SIZES)  # the office and back-room props, and the two scripted obstacles
+# What may rise above its box: the things standing on the clerk's desk (its collider is the counter).
+ABOVE = {"deposit_desk": back.DESK_TOPPING}
 
 # The lit panel's regions (u0, v0, u1, v1) on hs_vending_panel.png.
 PANEL_DISPLAY = (0.0, 0.0, 1.0, 0.70)
@@ -393,15 +397,15 @@ def image_material(name: str, image, emission: float = 0.0) -> bpy.types.Materia
 	return mat
 
 
-def check_fits(k: Kit, kind: str) -> None:
+def check_fits(k: Kit, kind: str) -> bool:
 	lo, hi = k.bounds()
 	sx, sy, sz = SIZES[kind]
+	sy += ABOVE.get(kind, 0.0)
 	tol = 0.002
 	ok = lo[0] >= -sx / 2 - tol and hi[0] <= sx / 2 + tol and lo[1] >= -tol and hi[1] <= sy + tol and lo[2] >= -sz / 2 - tol and hi[2] <= sz / 2 + tol
 	print("[hs-public-props] %-15s x %.3f..%.3f  y %.3f..%.3f  z %.3f..%.3f  %s" % (k.name, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2],
 		"fits" if ok else "OUTSIDE %s" % (SIZES[kind],)))
-	if not ok:
-		raise SystemExit("%s leaves its footprint" % k.name)
+	return ok
 
 
 def main() -> None:
@@ -424,11 +428,13 @@ def main() -> None:
 	body, panel = vending()
 	kinds = {"lounge_set": lounge_set(), "plant_tall": plant_tall(), "cafe_set": cafe_set(), "leather_chair": leather_chair(),
 		"display_plinth": display_plinth(), "bust": bust(), "vending": body, "umbrella_stand": umbrella_stand()}
+	for kind in back.ORDER:
+		kinds[kind] = back.BUILDERS[kind]()
 	tris = {}
 	objects = {}
-	for kind, k in kinds.items():
-		check_fits(k, kind)
-	check_fits(panel, "vending")
+	outside = [kind for kind, k in list(kinds.items()) + [("vending", panel)] if not check_fits(k, kind)]
+	if outside:
+		raise SystemExit("outside their footprints: %s" % ", ".join(outside))
 	for kind, k in list(kinds.items()) + [("vending_glow", panel)]:
 		key = "paint" if kind != "vending_glow" else "glow"
 		name = "kit__%s__%s" % ("vending" if kind == "vending_glow" else kind, key)
@@ -451,12 +457,20 @@ def main() -> None:
 		os.remove(str(BLEND) + "1")  # Blender's backup of the last save: not a source
 	print("[hs-public-props] %d kinds, %d triangles -> %s" % (len(kinds), sum(tris.values()), GLB))
 	if preview:
-		render_previews(scene, objects, preview)
+		rows = next((a.split("=", 1)[1] for a in argv if a.startswith("--preview-rows=")), "public,back").split(",")
+		if "public" in rows:
+			render_previews(scene, objects, preview, PUBLIC_ORDER)
+		if "back" in rows:
+			for kind in PUBLIC_ORDER + ["vending_glow"]:
+				objects[kind].location = Vector((0.0, 40.0, 0.0))
+			render_previews(scene, objects, preview + "_back", back.ORDER)
 
 
-def render_previews(scene, objects: dict, prefix: str) -> None:
-	"""Workbench stills (textured, studio light): the set in a row, then each kind closer."""
-	order = ["leather_chair", "lounge_set", "cafe_set", "plant_tall", "display_plinth", "bust", "vending", "umbrella_stand"]
+PUBLIC_ORDER = ["leather_chair", "lounge_set", "cafe_set", "plant_tall", "display_plinth", "bust", "vending", "umbrella_stand"]
+
+
+def render_previews(scene, objects: dict, prefix: str, order: list) -> None:
+	"""Workbench stills (textured, studio light): the kinds of `order` in a row, then each closer."""
 	x = 0.0
 	spots = {}
 	for kind in order:
@@ -467,6 +481,9 @@ def render_previews(scene, objects: dict, prefix: str) -> None:
 		if kind == "vending":
 			objects["vending_glow"].location = Vector((x, 0.0, 0.0))
 		x += w / 2.0 + 0.5
+	for old in ("PreviewFloor", "PreviewCam"):
+		if old in bpy.data.objects:
+			bpy.data.objects.remove(bpy.data.objects[old], do_unlink=True)
 	floor_mesh = bpy.data.meshes.new("PreviewFloor")
 	floor_mesh.from_pydata([(-2, -6, 0), (x + 2, -6, 0), (x + 2, 6, 0), (-2, 6, 0)], [], [(0, 1, 2, 3)])
 	floor_mat = bpy.data.materials.new("PreviewFloor")
@@ -499,7 +516,7 @@ def render_previews(scene, objects: dict, prefix: str) -> None:
 		scene.render.filepath = path
 		bpy.ops.render.render(write_still=True)
 
-	shoot(prefix + "_all.png", Vector((x / 2.0, 0.0, 0.7)), 12.5, (1920, 760), 12.0, 14.0)
+	shoot(prefix + "_all.png", Vector((x / 2.0, 0.0, 0.7)), max(12.5, x * 0.95), (1920, 760), 12.0, 14.0)
 	for kind in order:
 		h = SIZES[kind][1]
 		reach = max(SIZES[kind][0], SIZES[kind][2], h)

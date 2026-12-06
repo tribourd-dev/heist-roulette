@@ -14,6 +14,14 @@ extends RefCounted
 ## plus one for a vending machine's lit front (hs_vending_panel.png, emissive).
 ## Visual only: no collider, nothing on the navmesh, no shadow (as the rest of
 ## the dressing). Without the kit (a checkout without LFS) the old boxes stand in.
+##
+## Round 4 adds the office and back-room kinds from tools/blender/hs_back_room_props.py
+## (#722 drinks cabinet, #723 trophy case, #724 counting table, #730 archive box
+## stack, #732 cash trolley, #733 coat stand, #734 money pallet), drawn the same
+## way, and two scripted obstacles that were boxes drawn in code: the deposit
+## hall clerk's desk (#718) and the tellers' gate (#726). dress() swaps such an
+## obstacle's box mesh for the kit's, on the same node: its collider, its script
+## and what hides or swings it are untouched.
 
 const KIT := "res://assets/models/high_street/hs_public_props.glb"
 const TEXTURES := "res://assets/textures/high_street/"
@@ -95,6 +103,55 @@ static func place(area: String, kind: String, xf: Transform3D, mirrored: bool) -
 				out_n.append(turn * q)
 				out_uv.append(uv[t + c])
 		_pending[area][key] = {"v": out_v, "n": out_n, "uv": out_uv}
+
+
+## `kind` as a mesh of its own (a surface per key), moved by `xf` and mirrored in x first if asked.
+## Null without the kind.
+static func mesh_of(kind: String, xf := Transform3D.IDENTITY, mirrored := false) -> ArrayMesh:
+	_read_kit()
+	if not _kit.has(kind):
+		return null
+	var mesh := ArrayMesh.new()
+	for key: String in _kit[kind]:
+		var src: Dictionary = _kit[kind][key]
+		var v: PackedVector3Array = src.v
+		var n: PackedVector3Array = src.n
+		var uv: PackedVector2Array = src.uv
+		var out_v := PackedVector3Array()
+		var out_n := PackedVector3Array()
+		var out_uv := PackedVector2Array()
+		for t in range(0, v.size(), 3):
+			for c: int in ([0, 2, 1] if mirrored else [0, 1, 2]):
+				var p := v[t + c]
+				var q := n[t + c]
+				if mirrored:
+					p.x = -p.x
+					q.x = -q.x
+				out_v.append(xf * p)
+				out_n.append(xf.basis * q)
+				out_uv.append(uv[t + c])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = out_v
+		arrays[Mesh.ARRAY_NORMAL] = out_n
+		arrays[Mesh.ARRAY_TEX_UV] = out_uv
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, material(key))
+	return mesh
+
+
+## Draws `kind` in place of a scripted obstacle's box (Level._add_scripted_obstacle's "Mesh"): the same node
+## gets the kit's mesh, standing on the box's bottom and turned by `turn`, so whatever hid or swung the box
+## (Obstacle, DoorSwing) hides and swings this. The collider is not touched. Returns the node, or null (and
+## the box stays) without the kind.
+static func dress(body: Node3D, kind: String, turn := Basis.IDENTITY, mirrored := false) -> MeshInstance3D:
+	var mi := ObstacleDress.box_mesh_of(body)
+	if mi == null or not has(kind):
+		return null
+	var size: Vector3 = (mi.mesh as BoxMesh).size
+	mi.mesh = mesh_of(kind, Transform3D(turn, Vector3(0, -size.y / 2.0, 0)), mirrored)
+	mi.set_meta("no_batch", true)
+	return mi
 
 
 ## One mesh per room and key from what place() gathered, under `lvl`. Returns the nodes.

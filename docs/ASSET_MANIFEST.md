@@ -899,6 +899,29 @@ The door as placed (leaf, wheel, four bars, surround, three lamps) is 5,172 tria
 | A scorched plate once the thermal lock is drilled | the lock's model hides, as its box did; its wall plate stays | A burnt-through variant |
 | Door sounds | as before (`sfx_vault_wheel_clank`, `sfx_vault_door_swing`) | - |
 
+## High Street office and back-room props (#722 to #724, #730, #732 to #734, #718, #726, 2026-12-06; built in Blender, the same sheet)
+
+Built headless by `tools/blender/build_hs_public_props.py` from `tools/blender/hs_back_room_props.py` (one function per piece, on `hs_props_kit.py`; `-- --preview=PREFIX --preview-rows=back` for Workbench stills of this row). They share the public-room props' file (`assets/models/high_street/hs_public_props.glb`, now 17 kinds and 19,616 triangles; source `art/high_street/hs_public_props.blend`) and their painted sheet, `hs_props_paint.png`, with four swatches appended (cardboard, banknote green, pale glass, amber); the cells that were there are painted as they were. One material, so a room's props are still one draw. `HSDressing` places the seven dressing kinds (same kinds, footprints and colliders as `GBPolishKit.KINDS`); `HSArtProps.dress` draws the last two on their obstacles' own boxes.
+
+| Kind | What | Triangles | Footprint |
+|---|---|---|---|
+| `drinks_cabinet` (#722) | A walnut cocktail cabinet on brass feet: panelled doors, a green marble top with a tray of tumblers, an ice bucket and bottles, a mirrored back with a shelf of more, a brass cornice | 1,484 | 1.3 x 1.7 x 0.5 |
+| `trophy_case` (#723) | A walnut base with four drawers; above it a plum velvet back, brass posts, glass cheeks and a glass shelf: a big two-handled cup, a shield, a silver bowl, three cups and a rosette | 1,358 | 1.4 x 1.9 x 0.5 |
+| `count_table` (#724) | A baize top in a walnut rim on steel legs: two note counters, banded stacks of notes, a tray of rolled coins; coin sacks on the shelf underneath | 1,488 | 2.0 x 1.0 x 1.0 |
+| `box_stack` (#730) | Three archive boxes a little askew: lipped lids, hand holes, labels with a coral stripe; the top lid ajar on a sheaf of papers | 420 | 0.7 x 0.95 x 0.5 |
+| `cash_trolley` (#732) | Two steel decks on four posts and rubber castors, a brass push handle, bricks of notes and a jade cash box above, coin sacks below | 1,286 | 1.1 x 1.15 x 0.65 |
+| `coat_stand` (#733) | A turned walnut post on a weighted base, brass hooks and a finial; a cream mackintosh, a plum scarf and a bowler | 1,000 | 0.5 x 1.85 x 0.5 |
+| `money_pallet` (#734) | A wooden pallet of banded bricks of notes three layers deep, strapped, with a coral tally tag; the top layer a brick short | 1,352 | 1.2 x 1.05 x 1.0 |
+| `deposit_desk` (#718) | The deposit hall clerk's desk: a walnut counter with three panels in brass rules and a foot rail on the customers' side, a kneehole and drawers on the clerk's, a green marble top; a banker's lamp, the open register, a bell, a pen stand | 1,328 | the obstacle's collider, 2.4 x 1.0 x 0.8 (the lamp rises 0.38 above it) |
+| `teller_gate` (#726) | The tellers' gate: a wide walnut gate, the same on both faces: panelled lower halves with a brass kick plate, frosted panes behind a brass grille, a middle post, a push plate and pull on its free edge, hinge knuckles | 1,020 | the obstacle's collider, 2.0 x 2.4 x 0.15 |
+
+| What | Where | Needed |
+|---|---|---|
+| The coat stand in a room | The office mood lists it third among its corner pieces and no room of the current plan reaches it: it is in the kit, unplaced | A placement (a level-design change), if it is wanted |
+| The note counters' screens, the labels' writing | flat swatches, no lettering | A small picture, as the vault's details have, if they are ever read up close |
+| The mirror in the drinks cabinet | a pale glass swatch | A reflection is not worth a probe here |
+| Sounds (the gate's swing, the desk's bell) | as before (the shared door sounds; no bell) | A `sfx_desk_bell` if booking a viewing gets a sound |
+
 ## High Street public-room props (#707 to #713, #717, 2026-12-06; built in Blender, one painted sheet)
 
 Built headless by `tools/blender/build_hs_public_props.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py` (rounded boxes, lathes, tubes and blades with area-weighted normals; every face takes a swatch of the sheet). One file, `assets/models/high_street/hs_public_props.glb` (source `art/high_street/hs_public_props.blend`), one mesh per kind (`kit__<kind>__paint`, and `kit__vending__glow`), 8,880 triangles. They replace the placeholder blocks of the same kinds in `hs_dressing_kit.glb` (which stay as the stand-in when this file is missing); `HSDressing` places and collides them as before and `HSArtProps` draws them, one mesh per room.
