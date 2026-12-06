@@ -839,6 +839,17 @@ Rebuilt headless by `tools/blender/build_hs_room_props.py` (`D:/blender/blender.
 |---|---|---|
 | Records shelves (labelled box files in four colours), desks with drawer pedestals, a lit monitor, a keyboard and a desk lamp, filing cabinets (teal drawers, brass pulls), the fern (curved fronds in a terracotta pot), the notice board (wood frame, cork, pinned sheets) | `hs_room_props.glb` | The art bible's finish once it lands (textured wood and metal, labels as WorldSign or a texture, the screen's content) |
 
+## High Street floors (#815, 2026-12-06; painted in Blender)
+
+Built headless by `D:/blender/blender.exe -b --python tools/blender/build_hs_floors.py` (`HS_FLOOR_PREVIEW=<folder>` also writes each sheet tiled 2 x 2 as a seam check). The designs are in `tools/blender/hs_floor_sheets.py`, painted with `hs_paint.py` as the walls are (no photographs). Every sheet is 4 m square and tiles both ways; `HSSurfaces` box-projects it in level space, so the 2 m brass grid lands on the rooms' plan grid.
+
+| Asset | Files | Size / triangles | Used by | Still wanted |
+|---|---|---|---|---|
+| Public terrazzo: warm umber (the bible's `#4A4238` on screen), a 2 m chequer a shade apart, chips in cream, jade, plum and ochre, brass divider strips, a brass diamond with a jade stone at each crossing | `assets/textures/high_street/hs_floor_terrazzo.png`, `hs_floor_terrazzo_normal.png` | 1024 x 1024, normal 512 x 512 | `HSSurfaces.OWN["terrazzo"]`: hall, café, loans, deposit hall and stair, mezzanine | A border course along the walls (needs the rooms' outlines, not a tile) |
+| Staff concrete: sealed cool grey (`#3A3F46`), 2 m slabs, trowel sweeps, aggregate speckle, saw-cut joints, stains, a worn path, hairline cracks | `hs_floor_concrete.png`, `hs_floor_concrete_normal.png` | 1024 x 1024, normal 512 x 512 | `HSSurfaces.OWN["sealed_concrete"]`: every staff room and corridor | Lino or carpet for the offices and the executive lounge |
+| Vault terrazzo: a deeper, redder umber, 1 m panels, chips in brass ochre, cream and oxblood, brass strips, brass studs (every other one with an oxblood stone) | `hs_floor_terrazzo_vault.png`, `hs_floor_terrazzo_vault_normal.png` | 1024 x 1024, normal 512 x 512 | `HSSurfaces.OWN["terrazzo_vault"]`: the vault level and the checkpoint | Nothing for the bar |
+| The hall's inlay: a 4.4 m roundel, brass rim, a jade band of cream lozenges, a cream terrazzo field, a sixteen-point compass star in brass, oxblood and jade, a brass boss | `assets/models/high_street/hs_floor_medallion.glb` (geometry and UVs; source `art/high_street/hs_floors.blend`), `assets/textures/high_street/hs_floor_medallion.png` | 144 triangles (a 48-sided disc 6 mm proud with a chamfered lip); 1024 x 1024 | `HSFloorInlay` (`scripts/levels/high_street/hs_floor_inlay.gd`): the hall floor before the front door, no collider, no shadow | The bank's monogram in the boss once the bank has one |
+
 ## High Street walls and signage (#684, #690, 2026-12-05; built in Blender, painted sheets)
 
 Built headless (`D:/blender/blender.exe -b --python tools/blender/<script>.py`, `-- --preview=PREFIX` for stills). The sheets are painted in Blender's Python by `tools/blender/hs_paint.py` (flat palette colours broken into brushed blotches, bevels and contact shadows painted in, patterns from distance fields; no photographs).
