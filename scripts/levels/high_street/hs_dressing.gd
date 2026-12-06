@@ -33,6 +33,11 @@ const SIGN_SIDE := 0.3
 const SIGN_END := 0.6
 ## The sign's board height above its floor (m, eye level).
 const SIGN_HEIGHT := 1.9
+## Two stair signs planned closer than this share a post (m), one board this far above or below the other.
+const SIGN_SHARE := 0.9
+const SIGN_STACK := 0.46
+## A room name plate's height above its floor (m).
+const PLATE_HEIGHT := 2.3
 ## The kit: one mesh per kind and palette key, named kit__<kind>__<key>.
 const KIT := "res://assets/models/high_street/hs_dressing_kit.glb"
 ## The upholstery accent the Grand Bank furniture kinds take here (the Branch Office's green).
@@ -629,6 +634,7 @@ static func _read_file(path: String) -> void:
 ## the flight's way out, by floor name. Returns the number of signs.
 static func _signs(lvl: HighStreetLevel) -> int:
 	var n := 0
+	var spots: Array[Vector3] = []
 	for s: Dictionary in HSLinks.STAIRS:
 		var id: String = s.id
 		if id == HALL_STAIR:
@@ -641,10 +647,23 @@ static func _signs(lvl: HighStreetLevel) -> int:
 		var kh := Storey.of(high.y)
 		var foot := Vector3(low.x, Storey.y(kl) + SIGN_HEIGHT, low.z) - run * SIGN_END + side
 		var head := Vector3(high.x, Storey.y(kh) + SIGN_HEIGHT, high.z) + run * SIGN_END + side
+		foot = _sign_spot(spots, foot, true)
+		head = _sign_spot(spots, head, false)
 		WorldSign.on_wall(lvl, "Sign%sFoot" % id, I18n.t("UP TO %s") % lvl.floor_name(kh), lvl._m(foot), Storey.y(kl), 1.2, STAIR_FONT)
 		WorldSign.on_wall(lvl, "Sign%sHead" % id, I18n.t("DOWN TO %s") % lvl.floor_name(kl), lvl._m(head), Storey.y(kh), 1.2, STAIR_FONT)
 		n += 2
 	return n
+
+
+## Where a stair sign planned at `at` goes. A switchback's landing gets two signs within a hand of each other
+## (the flight below's head, the flight above's foot): the second shares the first's spot, so they are one
+## post with two boards, the way up over the way down, instead of two boards through each other.
+static func _sign_spot(spots: Array[Vector3], at: Vector3, up: bool) -> Vector3:
+	for other: Vector3 in spots:
+		if absf(other.y - at.y) < 1.0 and Vector2(other.x - at.x, other.z - at.z).length() < SIGN_SHARE:
+			return Vector3(other.x, other.y + (SIGN_STACK if up else -SIGN_STACK), other.z)
+	spots.append(at)
+	return at
 
 
 ## One name plate per dressed room, on the first wall of its first rect that has
@@ -658,6 +677,8 @@ static func _plates(lvl: HighStreetLevel, keep: Dictionary) -> int:
 		var k := int(room.k)
 		var keeps: Array = keep.get(k, [])
 		var r := _plate_rect(room.rects, keeps)
+		var fallback: Array = []
+		var done := false
 		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 			var mid: Vector2
 			var at: Vector2
@@ -671,10 +692,25 @@ static func _plates(lvl: HighStreetLevel, keep: Dictionary) -> int:
 				at = mid + d * 0.05
 			if _blocked_by_keep(Rect2(mid - Vector2.ONE * 0.6, Vector2.ONE * 1.2), keeps):
 				continue
-			WorldSign.on_wall(lvl, "Plate_%s" % code, _plate_text(code), lvl._m(Vector3(at.x, Storey.y(k) + 2.3, at.y)),
+			# Flat on this wall's face, facing the room. It used to look for the nearest collider from a point
+			# inside the wall, and where two wall boxes met it found the joint: a plate edge-on to the room.
+			var face := HSWallHang._face(Vector3(mid.x, Storey.y(k) + PLATE_HEIGHT, mid.y), d)
+			if is_nan(face):
+				if fallback.is_empty():
+					fallback = [at]
+				continue
+			var on := mid + d * (face + HSWallHang.SKIN)
+			var yaw := atan2(d.x, d.y)
+			WorldSign.flat(lvl, "Plate_%s" % code, _plate_text(code), lvl._m(Vector3(on.x, Storey.y(k) + PLATE_HEIGHT, on.y)),
+				-yaw if lvl.mirrored else yaw, PLATE_FONT)
+			n += 1
+			done = true
+			break
+		if not done and not fallback.is_empty():  # no wall on a free side (an open room): the old way, a post if need be
+			var spot: Vector2 = fallback[0]
+			WorldSign.on_wall(lvl, "Plate_%s" % code, _plate_text(code), lvl._m(Vector3(spot.x, Storey.y(k) + PLATE_HEIGHT, spot.y)),
 				Storey.y(k), 1.2, PLATE_FONT)
 			n += 1
-			break
 	return n
 
 

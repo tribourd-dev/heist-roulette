@@ -28,11 +28,17 @@ extends RefCounted
 ## (#737). Two more keys: "art", a picture from the wall pieces' own sheet
 ## (hs_wall_art.png), and "lamp", a sconce's lit globe. A kind with several looks
 ## (kit__<kind>_v1__...) gets one by where it stands (variant()).
+##
+## Round 6 adds a third file (tools/blender/build_hs_public_props_3.py): the notice
+## board (#790, three looks, hung at eye height instead of standing on the floor)
+## and nine office and back-room kinds (#735, #736, #738 to #741, #745, #756, #757).
+## The floor lamp's shade and a few of the server cabinet's pilot lamps are "lamp".
 
 const KIT := "res://assets/models/high_street/hs_public_props.glb"
 ## Every file read for kinds (those in the build): the props, their second file (the first has a triangle guide,
 ## test_asset_budgets), and the railings' and stair flights' pieces (HSRailings, #727, #751).
-const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_public_props_2.glb", "res://assets/models/high_street/hs_railings.glb"]
+const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_public_props_2.glb", "res://assets/models/high_street/hs_public_props_3.glb",
+	"res://assets/models/high_street/hs_railings.glb"]
 const TEXTURES := "res://assets/textures/high_street/"
 const ATLAS := "hs_props_paint"
 const ORM := "hs_props_paint_orm"
