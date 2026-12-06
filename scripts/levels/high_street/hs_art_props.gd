@@ -266,6 +266,10 @@ static func _texture(file: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
+## The street and yard props' file (HSYardArt, tools/blender/build_hs_street_props.py): read with KITS.
+const STREET_KIT := "res://assets/models/high_street/hs_street_props.glb"
+
+
 ## Reads the kits once: kit__<kind>__<key> meshes, as imported, to triangle corners.
 static func _read_kit() -> void:
 	if _kit_read:
@@ -276,6 +280,8 @@ static func _read_kit() -> void:
 	for path: String in KITS:
 		if ResourceLoader.exists(path):
 			_read_file(path)
+	if ResourceLoader.exists(STREET_KIT):
+		_read_file(STREET_KIT)
 
 
 ## One kit file's kit__<kind>__<key> meshes into _kit.

@@ -198,7 +198,8 @@ func test_the_street_front_is_visual_only() -> void:
 	await _load(0)
 	var front := lvl.get_node_or_null("StreetFront")
 	assert_not_null(front, "the street front is built")
-	assert_eq(front.get_child_count(), HSStreet.FASCIA_BAYS + 3 + HSStreet.LAMP_XS.size() + 1, "bays, awning, canopy, floodlight, lamps and the flagpole")
+	var pole := 0 if HSYardArt.has(HSYardArt.FLAGPOLE) else 1  # #798: the art-bar pole is HSYardArt's merged mesh; this one is its stand-in
+	assert_eq(front.get_child_count(), HSStreet.FASCIA_BAYS + 3 + HSStreet.LAMP_XS.size() + pole, "bays, awning, canopy, floodlight, lamps and the stand-in flagpole")
 	assert_eq(front.find_children("*", "CollisionObject3D", true, false).size(), 0, "no collider on the street front")
 
 

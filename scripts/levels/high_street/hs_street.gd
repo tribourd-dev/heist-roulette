@@ -122,7 +122,8 @@ static func build(lvl: Level) -> void:
 	_canopy_posts(lvl)
 	for x in LAMP_XS:
 		_place(lvl, root, LAMP, Vector3(x, 0.0, LAMP_Z), false, C_IRON)
-	_place(lvl, root, FLAGPOLE, Vector3(FLAG_X, 0.0, LAMP_Z), false, C_IRON)
+	if not HSYardArt.has(HSYardArt.FLAGPOLE):  # #798: HSYardArt lays the art-bar pole; this is the stand-in without it
+		_place(lvl, root, FLAGPOLE, Vector3(FLAG_X, 0.0, LAMP_Z), false, C_IRON)
 	ArtProfile.trim_small_shadows(root, SMALL_SHADOW_SIDE)
 
 

@@ -771,7 +771,7 @@ Built in Blender (the owner's rule for this map, #586), not generated.
 | The time lock's schedule in the archive's cabinets | `hs_route_props.gd` (a grey box) | A filing cabinet, drawer T half open |
 | The plant room's breaker cabinet | `hs_breaker.gd` (the Grand Bank breaker's grey box and red handle) | As the Grand Bank's breaker (shared model is fine) |
 | The fire alarm's call point | `hs_fire_alarm.gd` (a red box with a glass pane) | A red "break glass" call point (made-up wording, no real standard's marks) |
-| The news van | `hs_news_van.gd` (a 5 x 2.6 x 2.2 m white box, seen only while parked) | A TV-news van with a made-up station logo and a roof dish; its side door open with a camera operator |
+| The news van | **Done 2026-12-06** (`hs_street_props.glb`'s `news_van`, #801): a cream van with a roundel and a roof dish, seen only while parked | Its side door open with a camera operator |
 | The news van's engine and doors | none (`news_van_arrived` is silent) | A short pull-up and door-slide sound |
 
 ## High Street 5.2: the hall (#618; built in Blender, 2026-12-05)
@@ -799,7 +799,7 @@ Built by `tools/blender/build_hs_street.py` (`D:/blender/blender.exe -b --python
 | Loading canopy (#691, the art bar): a cantilevered shelter clear of the fire escape's flight: two bottle-green posts on concrete feet (a red band, brass collars), tapered beams on curved iron braces with a brass ring, three purlins, a corrugated teal roof with a gutter, two caged bulkhead lamps, and a lit box sign on the gutter: a crate under an arrow (no lettering) | `models/high_street/hs_loading_canopy.glb` (`tools/blender/build_hs_yard.py -- --asset=hs_loading_canopy`) | 4,354 | By the staff stair's door into the yard (22, -26), 1.76 to 4.7 m out from the wall; turns with the layout; each post has a collider (`CanopyPosts`) | Nothing for the bar. Later: rust on the roof, bay paint on the yard's ground (flush decals) |
 | Yard floodlight (#691): a mast off the canopy's front purlin with a cross-arm and two hooded, finned floodlight heads with lit lenses and guard bars, aimed out and down | `models/high_street/hs_yard_floodlight.glb` (`... --asset=hs_yard_floodlight`) | 1,828 | On the canopy (the same origin); `HSLighting`'s spot sits between the heads | Nothing for the bar |
 | Street lamp (#685, the art bar): a bottle-green iron standard on an octagonal plinth (brass band, a jade plaque with the bank's crest), a vase, a fluted shaft, two brass swan-neck arms and two hanging four-sided lanterns (jade roof, brass frame, frosted glass with a painted glow: a 32x48 image embedded in the GLB). 3.17 m, under the fascia; 5 materials | `models/high_street/hs_street_lamp.glb` (`tools/blender/build_hs_lamp.py` on the shared `hs_street_kit.py`, `art/high_street/hs_street_lamp.blend`) | 4,952 | Four on the pavement against the frontage (x -31, -15.6, 5.6, 17; z 0.25); a light in each lantern (`HSStreet.lantern_points`) | Nothing for the bar. Later: a wear pass on the plinth's corners |
-| Flagpole: steel pole with a brass collar, finial and bracket, a green cloth flag (9 m to the finial) | `models/high_street/hs_flagpole.glb` | 128 | On the pavement in front of the hall (x -9.25, z 0.25, up a seam of the fascia): the one roof-level cue the street sees above the parapet (the atrium's lantern is hidden behind it) | A printed bank flag (WorldSign or a texture, not baked text); cloth folds |
+| Flagpole (the stand-in since 2026-12-06: `hs_street_props.glb`'s `flagpole` is drawn, #798): steel pole with a brass collar, finial and bracket, a green cloth flag (9 m to the finial) | `models/high_street/hs_flagpole.glb` | 128 | On the pavement in front of the hall (x -9.25, z 0.25, up a seam of the fascia): the one roof-level cue the street sees above the parapet (the atrium's lantern is hidden behind it) | A printed bank flag (WorldSign or a texture, not baked text); cloth folds |
 | Interior room lights (no mesh): warm omni lights on an 8 m grid under the public rooms | none (`hs_lighting.gd`) | - | Hall, loans, café, mezzanine, deposit hall and stair | None: code lights only |
 
 ## High Street room dressing (#619, 2026-12-05; Blender placeholder kit in place)
@@ -894,7 +894,31 @@ Still needed:
 |---|---|---|
 | A balustrade down the open side of a flight | none: the flights have no side collider, and a rail a player walks through would lie | A solid sloped rail (a collider, so a gameplay change) with this kit's handrail on it |
 | Shadows from the balusters | none (as the rest of the dressing) | A cheap shadow proxy per run if the atrium wants it |
-| The fire escape's flight and landing | the shared steel ramp; the landing's rails are this kit's | Its own iron stair (#809) |
+| The fire escape's flight and landing | **The flight done 2026-12-06** (`hs_street_props.glb`'s `fire_escape`, #809); the landing's rails are this kit's | A grated landing |
+
+## High Street street and yard props (#798, #801, #805 to #809, 2026-12-06; built in Blender, the props' sheet)
+
+Built headless by `tools/blender/build_hs_street_props.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py`. One file, `assets/models/high_street/hs_street_props.glb` (source `art/high_street/hs_street_props.blend`), 6,004 triangles, every mesh `kit__<kind>__paint` on the props' swatch sheet `hs_props_paint.png` (read only: no texture is added or repainted), so one material. Read by `HSArtProps` (`STREET_KIT`), laid by `HSYardArt` (`scripts/levels/high_street/hs_yard_art.gd`): the fence, the fire escape and the flagpole are merged into three meshes with no shadow (the fence's slabs and the flight's ramp stay as shadow casters only); the gate, the vans and the cart are their own bodies' meshes, swapped. Colliders, ids and behaviour are their builders'.
+
+| Kind | What | Triangles | Fits |
+|---|---|---|---|
+| `yard_fence` + `yard_fence_post` (#806) | A 2 m bay: a concrete kerb, a corrugated bottle-green sheet between two steel rails, a row of steel spikes, a green post with a brass cap; a closing post a run. 14 bays and 5 closing posts round the yard and down the alley | 188 a bay, 56 a post | 2.4 m high, 0.12 thick (the fence's collider) |
+| `yard_gate` (#805) | A roll-up shutter between two green guides under its roller's housing (coral end caps, a brass plate): ribbed steel slats, an amber and black bar at its foot, a padlocked hasp low on the lane's side (where the thermal charge burns), a brass lift handle on the yard's side | 512 | 4.0 x 2.4 x 0.15 (its collider); hidden when it is open, as the box was |
+| `fire_escape` (#809) | An iron stair up the east wall: 40 open steel treads with an amber nosing between two green stringers, five beams out of the wall under its upper half, a brass hand rail on the wall | 1,224 | The flight's 14 m run, 7.4 m rise, 1.4 m width; a tread's top is the ramp's height at its middle |
+| `flagpole` (#798) | A cream pole on a stepped green base with brass collars and a brass ball, a halyard on its cleat, the bank's flag (jade, a cream band) caught mid-wave | 380 | 9 m to the ball (as `hs_flagpole.glb`, which stays as the stand-in) |
+| `news_van` (#801) | A cream van with a coral band and a jade skirt, the station's roundel (no lettering), a dark edit-suite window, a sliding door, a roof rack with a dish on its mast, a whip aerial, an equipment case, a ladder up the back | 1,586 | 5.0 x 2.6 x 2.2 (its collider) |
+| `courier_van` (#807) | A squat green strong-box van with a cream band and the firm's brass seal, a barred window, double doors under a hasp and padlock, an amber beacon, a roof vent | 1,410 | 3.0 x 2.1 x 1.8 (its collider) |
+| `cash_cart` (#808) | A flat steel trolley on four castors with an amber edge; a shelf under it with two strong boxes and banded notes; a push bar | 648 | 1.3 x 0.6 x 0.8: its deck is the collider's top (the bags lie on it); the push bar rises 0.37 m over it at one end |
+
+Still needed:
+
+| Need | Stand-in today | Wanted |
+|---|---|---|
+| The crew's dispatch van (#802) | the shared van model, every map's | Its own pass, with the other maps |
+| The news van's crew, its open side door | none | A camera operator at the door (a character, not a prop) |
+| Lettering on the vans and the flag's emblem | bands and roundels, no text | `WorldSign` text or a printed sheet, translatable |
+| Lit lamps on the vans (head lamps, the courier's beacon) | painted lenses | A glow key if the nights want them lit |
+| The fire escape's landing | the roof slab and this map's railings | A grated landing to match |
 
 ## High Street vault door set (#763 to #766, 2026-12-06; built in Blender)
 
