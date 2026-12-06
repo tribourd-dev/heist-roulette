@@ -276,6 +276,59 @@ class Kit:
 		self._finish(faces, key, False)
 		self._finish([cap], face_key or key, False)
 
+	def sheet(self, grid, keys, thick, smooth=True):
+		"""A sheet of cloth with a thickness: grid[i][j] are its top points (i across, j along), keys[i] the
+		material of column i. Closed all round, so it shows from above and from below."""
+		bm = self.bm
+		ni, nj = len(grid), len(grid[0])
+		top = [[bm.verts.new(g2b(p)) for p in col] for col in grid]
+		bot = [[bm.verts.new(g2b((p[0], p[1] - thick, p[2]))) for p in col] for col in grid]
+		for i in range(ni - 1):
+			faces = []
+			for j in range(nj - 1):
+				faces.append(bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1])))
+				faces.append(bm.faces.new((bot[i][j], bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j])))
+			for j in (0, nj - 1):
+				faces.append(bm.faces.new((top[i][j], top[i + 1][j], bot[i + 1][j], bot[i][j])))
+			self._finish(faces, keys[i], smooth)
+		for i, key in ((0, keys[0]), (ni - 1, keys[-1])):
+			self._finish([bm.faces.new((top[i][j], top[i][j + 1], bot[i][j + 1], bot[i][j])) for j in range(nj - 1)], key, smooth)
+
+	def text(self, key, body, c, cap, depth, max_w=0.0, bold=0.0, right=(1, 0, 0), up=(0, 1, 0)):
+		"""Raised lettering centred on c, `cap` tall capitals standing `depth` proud along right x up, in
+		Blender's own font. max_w squeezes a line that would run wider. Returns the line's width."""
+		curve = bpy.data.curves.new("hs_text", "FONT")
+		curve.body = body
+		curve.align_x = "CENTER"
+		curve.size = 1.0
+		curve.space_character = 1.12
+		curve.resolution_u = 2
+		curve.offset = bold
+		curve.extrude = 0.5
+		obj = bpy.data.objects.new("hs_text", curve)
+		mesh = obj.to_mesh()  # a curve's own mesh: no scene, no dependency graph
+		xs = [v.co.x for v in mesh.vertices]
+		ys = [v.co.y for v in mesh.vertices]
+		k = cap / (max(ys) - min(ys))
+		kx = k
+		width = (max(xs) - min(xs)) * k
+		if max_w > 0.0 and width > max_w:
+			kx = k * max_w / width
+			width = max_w
+		mx, my = (max(xs) + min(xs)) / 2.0, (max(ys) + min(ys)) / 2.0
+		o, r, u = Vector(c), Vector(right).normalized(), Vector(up).normalized()
+		n = r.cross(u)
+		bm = self.bm
+		old_v, old_f = set(bm.verts), set(bm.faces)
+		bm.from_mesh(mesh)
+		for v in [v for v in bm.verts if v not in old_v]:
+			v.co = g2b(o + r * ((v.co.x - mx) * kx) + u * ((v.co.y - my) * k) + n * ((v.co.z + 0.5) * depth))
+		self._finish([f for f in bm.faces if f not in old_f], key, False)
+		obj.to_mesh_clear()
+		bpy.data.objects.remove(obj)
+		bpy.data.curves.remove(curve)
+		return width
+
 	def crest(self, c, w, normal=(0, 0, 1), right=(1, 0, 0), up=(0, 1, 0), field="jade", metal="brass", depth=None):
 		"""The bank's crest, proud of a face at c: a brass shield with an enamel field, a coin over a
 		chevron (High Street Savings: fictional, no real mark). w is the shield's width; it is 1.2 w tall."""
@@ -294,6 +347,11 @@ class Kit:
 		t = 0.085 * w
 		chev = [(-0.27 * w, -0.14 * w), (0.0, -0.36 * w), (0.27 * w, -0.14 * w), (0.27 * w, -0.14 * w + t * 1.5), (0.0, -0.36 * w + t * 1.5), (-0.27 * w, -0.14 * w + t * 1.5)]
 		self.prism(metal, chev, d * 0.4, origin=top, right=right, up=up, bevel=d * 0.15)
+
+	def scale(self, k):
+		"""Scales everything built so far about the origin (a piece drawn small, then made chunky)."""
+		for v in self.bm.verts:
+			v.co *= k
 
 	def to_object(self, scene):
 		bm = self.bm
@@ -368,7 +426,7 @@ def export(scene, name, obj, tris, palette=None):
 	print("SAVED", out_blend)
 
 
-def render_previews(scene, prefix, views, size=(720, 960), wall_z=-0.25, wall="#B9CDB4", sun_energy=2.6, world_energy=0.55, half=6.0, height=6.0):
+def render_previews(scene, prefix, views, size=(720, 960), wall_z=-0.25, wall="#B9CDB4", sun_energy=2.6, world_energy=0.55, half=6.0, height=6.0, floor_y=0.0):
 	"""EEVEE stills after the export and the save (the camera, sun and backdrop never reach the GLB):
 	a pavement and the frontage's wall behind, the street's dusk for a sky. views: (camera, target, lens)
 	in game space."""
@@ -391,7 +449,7 @@ def render_previews(scene, prefix, views, size=(720, 960), wall_z=-0.25, wall="#
 	sun.rotation_euler = (math.radians(52.0), 0.0, math.radians(35.0))
 	scene.collection.objects.link(sun)
 	back = bmesh.new()
-	for quad in ([(-half, 0, wall_z), (half, 0, wall_z), (half, 0, 8), (-half, 0, 8)], [(-half, 0, wall_z), (half, 0, wall_z), (half, height, wall_z), (-half, height, wall_z)]):
+	for quad in ([(-half, floor_y, wall_z), (half, floor_y, wall_z), (half, floor_y, 8), (-half, floor_y, 8)], [(-half, floor_y, wall_z), (half, floor_y, wall_z), (half, floor_y + height, wall_z), (-half, floor_y + height, wall_z)]):
 		back.faces.new([back.verts.new(g2b(p)) for p in quad])
 	bmesh.ops.recalc_face_normals(back, faces=back.faces[:])
 	mesh = bpy.data.meshes.new("PreviewBackdrop")

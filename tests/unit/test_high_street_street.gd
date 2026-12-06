@@ -52,6 +52,47 @@ func test_the_fascia_runs_the_frontage() -> void:
 		assert_gt(c.y, 3.0, "above the ground floor's doors")
 
 
+func test_the_fascia_frames_the_front_door() -> void:
+	# #686: eight bays are the hall's whole frontage, a seam (a console) over the middle of the door.
+	assert_almost_eq(HSStreet.FASCIA_FROM + HSStreet.BAY_W * HSStreet.FASCIA_BAYS, 12.0, 0.001, "to the hall's east wall")
+	var door_x := -5.0  # HSRooms.DOORS: the hall's front door
+	var seam := (door_x - HSStreet.FASCIA_FROM) / HSStreet.BAY_W
+	assert_almost_eq(seam, roundf(seam), 0.001, "a seam over the door's middle")
+	for i in HSStreet.FASCIA_NAME_BAYS:
+		var c := HSStreet.fascia_centres()[i]
+		assert_gt(absf(c.x - door_x), HSStreet.BAY_W, "the name is not on the door's own bays (the name board's, #690)")
+		assert_true(HSStreet.LAMP_XS.any(func(x: float) -> bool: return absf(x - c.x) < 0.01), "a lamp under the name at x %s" % c.x)
+	assert_almost_eq(fposmod(HSStreet.FLAG_X - HSStreet.FASCIA_FROM, HSStreet.BAY_W), 0.0, 0.001, "the flagpole runs up a seam")
+
+
+func test_the_front_kits_glow_and_hang_clear() -> void:
+	# The kits themselves: the size the level expects, nothing under a player's head, lit parts above the bloom threshold.
+	var expect := {
+		HSStreet.FASCIA: {"w": HSStreet.BAY_W, "low": 0.0, "out": 0.8},
+		HSStreet.FASCIA_NAME: {"w": HSStreet.BAY_W, "low": 0.0, "out": 0.8},
+		HSStreet.AWNING: {"w": HSStreet.AWNING_HALF_W * 2.0, "low": 2.0, "out": 1.7},
+	}
+	for piece: String in expect:
+		var node := (load(HSStreet.model_path(piece)) as PackedScene).instantiate() as Node3D
+		var box := AABB()
+		var first := true
+		var glow := 0.0
+		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			box = mi.transform * mi.get_aabb() if first else box.merge(mi.transform * mi.get_aabb())
+			first = false
+			for i in mi.mesh.get_surface_count():
+				var mat := mi.mesh.surface_get_material(i) as BaseMaterial3D
+				if mat != null and mat.emission_enabled:
+					glow = maxf(glow, mat.emission_energy_multiplier)
+		var e: Dictionary = expect[piece]
+		assert_almost_eq(box.size.x, float(e.w), 0.3, "%s is as wide as the level places it" % piece)
+		assert_gte(box.position.y, float(e.low) - 0.001, "%s hangs clear of a player's head" % piece)
+		assert_lt(box.end.z, float(e.out), "%s stays over the pavement" % piece)
+		assert_gt(box.position.z, -0.01, "%s stands proud of the wall, not in it" % piece)
+		assert_gt(glow, 1.2, "%s has a lit part that blooms" % piece)
+		node.free()
+
+
 func test_the_lamps_keep_off_the_doors_and_the_kerb() -> void:
 	for x in HSStreet.LAMP_XS:
 		assert_lt(HSStreet.LAMP_Z, 0.5, "on the pavement, short of the kerb strip")
@@ -82,6 +123,8 @@ func test_the_awning_is_over_the_cafe_door() -> void:
 	assert_eq(HSStreet.AWNING_AT.z, door.y, "on the frontage")
 	var door_half := 2.0 / 2.0  # HSRooms.DOORS: the café's front door is 2 m wide
 	assert_gt(HSStreet.AWNING_HALF_W, door_half + 0.5, "a metre or more past each side of the door")
+	for x in HSStreet.LAMP_XS:
+		assert_gt(absf(x - door.x), HSStreet.AWNING_HALF_W + HSStreet.LAMP_ARM_X + 0.5, "the lamp at x %s hangs clear of the awning's end" % x)
 
 
 func test_the_rig_lights_are_budgeted() -> void:
@@ -98,7 +141,7 @@ func test_cells_are_one_per_eight_metres() -> void:
 
 
 func test_the_kits_are_in_the_repo() -> void:
-	for piece in [HSStreet.FASCIA, HSStreet.AWNING, HSStreet.CANOPY, HSStreet.LAMP]:
+	for piece in [HSStreet.FASCIA, HSStreet.FASCIA_NAME, HSStreet.AWNING, HSStreet.CANOPY, HSStreet.LAMP]:
 		assert_true(HSStreet.has_kit(piece), "%s.glb is imported" % piece)
 	assert_false(HSStreet.has_kit("hs_no_such_kit"), "a missing kit is not there")
 
