@@ -131,7 +131,7 @@ func test_build_is_visual_only_on_both_layouts() -> void:
 			assert_eq(mi.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		# Every dressed mesh hugs the building: inside the plan's box (mirrored or not), grown by the deepest piece.
 		var box := AABB(Vector3(HSRooms.PLAN.position.x - 0.5, Storey.y(HSRooms.LOWEST) - 0.1, HSRooms.PLAN.position.y - 0.5),
-			Vector3(HSRooms.PLAN.size.x + 1.0, Storey.HEIGHT * 5 + 2.0, HSRooms.PLAN.size.y + 1.0))
+			Vector3(HSRooms.PLAN.size.x + 1.0, Storey.HEIGHT * (HSRooms.HIGHEST - HSRooms.LOWEST + 1) + 2.0, HSRooms.PLAN.size.y + 1.0))
 		for mi: MeshInstance3D in root.get_children():
 			var a := mi.get_aabb()
 			assert_true(box.encloses(a), "%s stays on the building (%s)" % [mi.name, a])

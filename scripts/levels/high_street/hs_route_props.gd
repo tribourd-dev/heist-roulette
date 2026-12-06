@@ -8,7 +8,8 @@ extends RefCounted
 ## through her gate, and the branch manager who walks a badge-wearer from head
 ## office down to the vault (Teller.trusts). The Night Shift's (#612): the time
 ## lock's schedule in the archive, the plant room's breaker on the roof and
-## tonight's bolt cutters, in the boiler room or the coal store. The Fire
+## tonight's bolt cutters, in the boiler room or the old drift under the
+## bank (#830). The Fire
 ## Drill's (#613): the mezzanine's fire-alarm call point (HSFireAlarm) and the
 ## news van it calls to the street (HSNewsVan). Every position is unmirrored;
 ## Level._add_scripted_obstacle mirrors it.
@@ -30,15 +31,15 @@ const SCHEDULE := Vector3(-14, -3.7 + 0.5, -33.4)
 ## The breaker cabinet in the plant room (PLT, on the roof), on its north wall.
 const BREAKER := Vector3(19.5, 7.4, -33.63)
 ## Tonight's bolt cutters (HSRoomRoles.CUTTER_ROOMS, choice "cutters"): on the
-## boiler room's pipe rack, or behind the coal at the tunnel's end (clear of
-## the coal store's hatch at x 8.7).
+## boiler room's pipe rack, or in the old drift at the foot of the footing the
+## bank's builders poured across it, where they left them (#830).
 const CUTTERS := {
 	"BOI": Vector3(24, -3.7, -33.3),
-	"CST": Vector3(5.5, -3.7, -37.3),
+	"DRF": Vector3(2.4, -11.1, -33.0),
 }
 ## (The boiler room has no rack to lie on: on its floor by the wall. A site tool's model starts 0.03 m under
 ## the height given.)
-const CUTTERS_SURFACE := {"BOI": 0.03, "CST": 0.0}
+const CUTTERS_SURFACE := {"BOI": 0.03, "DRF": 0.03}
 ## The fire alarm's call point on the mezzanine's back wall (MEZ, first floor),
 ## clear of the staff door at x -6.
 const FIRE_ALARM := Vector3(-2, 3.7, -17.79)
@@ -83,6 +84,6 @@ static func build(lvl: HighStreetLevel) -> void:
 	lvl.fire_alarm.news = lvl.news_van
 
 
-## The room with tonight's bolt cutters for layout seed `seed` ("BOI" or "CST").
+## The room with tonight's bolt cutters for layout seed `seed` ("BOI" or "DRF").
 static func cutters_room(seed: int) -> String:
 	return HSRoomRoles.CUTTER_ROOMS[HSRoomRoles.choices_for_seed(seed).cutters]

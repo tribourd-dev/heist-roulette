@@ -116,7 +116,8 @@ Add after `--` on the command line, or in each run instance's arguments:
 | `--bot` | Your player walks forward in a circle by itself |
 | `--crouch` | Your player starts crouched (stealth movement checks, screenshots) |
 | `--log` | Print every player's position, the heist state and level, the guards' positions and a `[net]` traffic line (bytes sent/received a second, stale NPCs) once a second |
-| `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall); `X,Y,Z` spawns on a floor at height Y (a mezzanine, a roof, a basement); `X,Y,Z,YAW` also faces YAW degrees (0 = north, 90 = west), for screenshots |
+| `--start-at=X,Z` | Spawn your player at X,Z (e.g. `0,-2` = in the hall); `X,Y,Z` spawns on a floor at height Y (a mezzanine, a roof, a basement); `X,Y,Z,YAW` also faces YAW degrees (0 = north, 90 = west), and `X,Y,Z,YAW,PITCH` looks up PITCH degrees (negative: down), for screenshots |
+| `--dev-open=ID[,ID...]` | (host) Open these obstacles as the heist starts (e.g. `vault_floor`), for screenshots of a level's opened state |
 | `--shot=PATH` | Save a PNG screenshot after 4 s |
 | `--shot-at=SECONDS` | Take that screenshot after SECONDS instead (e.g. once clients have joined) |
 | `--dev-heist-run` | (host) Teleport through a scripted successful heist and print the results (implies `--start-heist`) |

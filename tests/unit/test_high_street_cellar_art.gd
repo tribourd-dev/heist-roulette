@@ -4,7 +4,10 @@ extends GutTest
 ## materials; the rooms take their own wall, floor and ceiling finishes; the art
 ## replaces box meshes only (every collider, body, light and script the greybox
 ## made is still there, on both layouts); and with the art off the greybox
-## stands as before.
+## stands as before. The mine under the vault (#830, HSMineBreachArt): its fixed
+## stand-ins fitted with their kinds inside their own boxes, the hole's pieces
+## still shown and hidden with the hole, its lamps turned to their own storey's
+## walls, its art on its own storeys.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 ## The art bar's guide for one prop (triangles); the tub, the rail and the mouth's packing are the big ones.
@@ -49,6 +52,9 @@ func _kinds_named() -> Array[String]:
 	for table: Dictionary in [HSCellarArt.CELLAR_SWAPS, HSCellarArt.MINE_SWAPS]:
 		for n: String in table:
 			out.append(table[n][0])
+	for f: Array in HSMineBreachArt.FITTED:
+		out.append(f[1])
+	out.append_array(["drill_target", "rope_ladder", "breach_rubble"])
 	for e: Array in HSCellarArt.CELLAR_EXTRAS + HSCellarArt.MINE_EXTRAS:
 		out.append(e[0])
 	for c: Array in HSCellarArt.CELLAR_COVERED + HSCellarArt.MINE_COVERED:
@@ -124,22 +130,28 @@ func test_the_art_replaces_meshes_and_nothing_else() -> void:
 		var counts: Dictionary = lvl.cellar_art
 		assert_gt(int(counts.swapped), 20, "seed %d: the boxes are swapped" % seed_value)
 		assert_gt(int(counts.placed), 60, "seed %d: the pieces are placed" % seed_value)
-		assert_lte(int(counts.meshes), 9, "seed %d: at most a mesh per room and material" % seed_value)
+		assert_lte(int(counts.meshes), 15, "seed %d: at most a mesh per area (cellar, workings, tunnel, B2, B3) and material" % seed_value)
 		for n: String in ["CoalCart", "WineRackWest1", "GalleryRubble1", "TunnelLumpN1"]:
 			var body := lvl._nav.get_node_or_null(n)
 			assert_not_null(body, "seed %d: %s is still a body" % [seed_value, n])
 			for c in body.get_children():
 				assert_false(c is MeshInstance3D, "seed %d: %s has lost its box mesh" % [seed_value, n])
 		for mi: MeshInstance3D in lvl.find_children("CellarArt*", "MeshInstance3D", false, false):
-			assert_eq(int(mi.get_meta("storey")), -1, "the art is on the cellar's storey")
+			var k := int(mi.get_meta("storey"))
+			assert_true(k in [-1, -2, -3], "the art is on the cellar's storey or the mine's under it")
 			var box := mi.get_aabb()
 			var x0 := -box.end.x if lvl.mirrored else box.position.x
 			var x1 := -box.position.x if lvl.mirrored else box.end.x
-			assert_gt(x0, -32.3, "seed %d: inside the old rooms (west)" % seed_value)
-			assert_lt(x1, 2.3, "seed %d: inside the old rooms (east)" % seed_value)
-			assert_gt(box.position.z, -38.3, "seed %d: inside the old rooms (north)" % seed_value)
-			assert_lt(box.end.z, -18.7, "seed %d: inside the old rooms (south)" % seed_value)
-			assert_lt(box.end.y, HSCafeBack.B1 + Level.WALL_H + 0.25, "seed %d: under the freezer's floor" % seed_value)
+			# the cellar's and the workings' block on B1; the mine under the vault's (#830) on B2 and B3
+			var bound := Rect2(-32.3, -38.3, 15.3, 19.6) if k == -1 else Rect2(-19.3, -38.3, 22.6, 12.6)
+			if k == -1:
+				bound = bound.merge(Rect2(-27.3, -38.3, 14.6, 4.6))  # the crawl runs on east to x -13
+			assert_gt(x0, bound.position.x, "seed %d storey %d: inside its rooms (west)" % [seed_value, k])
+			assert_lt(x1, bound.end.x, "seed %d storey %d: inside its rooms (east)" % [seed_value, k])
+			assert_gt(box.position.z, bound.position.y, "seed %d storey %d: inside its rooms (north)" % [seed_value, k])
+			assert_lt(box.end.z, bound.end.y, "seed %d storey %d: inside its rooms (south)" % [seed_value, k])
+			assert_gt(box.position.y, Storey.y(k) - 0.1, "seed %d storey %d: on its floor" % [seed_value, k])
+			assert_lt(box.end.y, Storey.y(k) + Level.WALL_H + 0.25, "seed %d storey %d: under the floor above" % [seed_value, k])
 		lvl.heist.free()
 
 
@@ -165,7 +177,10 @@ func test_the_boarded_doorway_keeps_its_nodes() -> void:
 func test_the_workings_pieces_turn_to_their_nearest_wall() -> void:
 	# the kit's wall is at -z: 0 on a north wall, 180 on a south one, 90 on a west one, -90 on an east one
 	assert_eq(HSCellarArt.wall_yaw(-17.5, -37.6), 0.0, "a lump on the tunnel's north wall")
-	assert_eq(HSCellarArt.wall_yaw(-13.0, -34.35), 180.0, "a lump on the tunnel's south wall")
+	assert_eq(HSCellarArt.wall_yaw(-19.9, -34.45), 180.0, "a lump on the tunnel's south wall")
+	assert_eq(HSCellarArt.wall_yaw(-6.0, -26.3, -3), 180.0, "a lamp on the chamber under the vault's south wall (#830)")
+	assert_eq(HSCellarArt.wall_yaw(-14.7, -28.0, -3), 90.0, "a lamp on its west wall")
+	assert_eq(HSCellarArt.wall_yaw(-9.0, -37.6, -2), 0.0, "a lamp on the incline's landing's north wall")
 	assert_eq(HSCellarArt.wall_yaw(-28.55, -28.8), 90.0, "a lamp on the chamber's west wall")
 	assert_eq(HSCellarArt.wall_yaw(-22.45, -31.2), -90.0, "a lamp on the chamber's east wall")
 	assert_eq(HSCellarArt.wall_yaw(200.0, 200.0), 0.0, "nowhere: as modelled")
@@ -178,6 +193,90 @@ func test_the_fill_lights_follow_the_tunnels_cells() -> void:
 	for rect: Rect2 in HSRooms.room("TUN").rects:
 		along += maxf(rect.size.x, rect.size.y)
 	assert_gte(points.size() - 1, int(along / (HSCellarArt.FILL_EVERY * 1.5)), "the tunnel is lit along its whole run")
-	for i in range(1, points.size()):
+	var deep := 0
+	for code: String in HSCellarArt.DEEP_ROOMS:
+		deep += HSRooms.room(code).rects.size()
+	for i in range(1, points.size() - deep):
 		assert_eq(HSRooms.room_at(-1, points[i].x, points[i].z), "TUN", "fill %d is in the tunnel" % i)
 		assert_lt(points[i].y, HSCafeBack.B1 + HSMine.CRAWL_H, "fill %d is under the crawl's roof" % i)
+	# then one in every cell of the mine under the vault (#830), on its own storey
+	var deep_rooms: Array[String] = []
+	for i in range(points.size() - deep, points.size()):
+		var k := HSCellarArt.storey_of(points[i].y)
+		var code := HSRooms.room_at(k, points[i].x, points[i].z)
+		assert_true(code in HSCellarArt.DEEP_ROOMS, "fill %d is in the mine under the vault (%s, storey %d)" % [i, code, k])
+		deep_rooms.append(code)
+	for code: String in HSCellarArt.DEEP_ROOMS:
+		assert_true(code in deep_rooms, "%s is lit" % code)
+
+
+func test_the_mine_under_the_vault_wears_its_kinds() -> void:
+	if not _has_kit():
+		pending("no cellar kit in this checkout (LFS)")
+		return
+	for seed_value: int in [0, 1]:
+		var lvl := _level(seed_value)
+		# the fixed stand-ins keep their bodies, lose their boxes
+		for n: String in ["CratePlatform", "BankPier", "BankFooting", "CoalHeapChamber"]:
+			var body := lvl._nav.get_node_or_null(n)
+			assert_not_null(body, "seed %d: %s is still a body" % [seed_value, n])
+			for c in body.get_children():
+				assert_false(c is MeshInstance3D, "seed %d: %s has lost its box mesh" % [seed_value, n])
+		assert_eq(HSCellarArt._named(lvl, "ChamberRail").size(), 0, "seed %d: the chamber's rail is the kit's track" % seed_value)
+		assert_eq(HSCellarArt._named(lvl, "CoalTrail").size(), 0, "seed %d: the trails are the kit's" % seed_value)
+		# the hole's pieces still show with the hole, and only then
+		var plug: HSVaultFloor = lvl.vault_floor
+		var kit_shown := 0
+		for n in plug.shown_open:
+			assert_true(is_instance_valid(n), "seed %d: every shown piece is still there" % seed_value)
+			assert_false(n.visible, "seed %d: %s hidden while the floor holds" % [seed_value, n.name])
+			if (n as MeshInstance3D).mesh is ArrayMesh:
+				kit_shown += 1
+		assert_eq(kit_shown, 2, "seed %d: the rope ladder and the rubble on the crates are the kit's" % seed_value)
+		var mark := plug.get_node("Mesh/DrillTarget") as MeshInstance3D
+		assert_true(mark != null and mark.mesh is ArrayMesh, "seed %d: the drill's mark is the kit's, under the plug" % seed_value)
+		plug.open = true
+		plug._process(0.016)
+		for n in plug.shown_open:
+			assert_true(n.visible, "seed %d: %s shown once it's through" % [seed_value, n.name])
+		lvl.heist.free()
+
+
+func test_the_fitted_kinds_stay_in_their_boxes() -> void:
+	if not _has_kit():
+		pending("no cellar kit in this checkout (LFS)")
+		return
+	# Every fixed stand-in's kind, fitted as HSMineBreachArt fits it, fills its own box and no more: the
+	# box is what the clipping check (test_high_street_mine_breach.gd) holds to the walls and the rest.
+	for p: Array in HSMineBreach.pieces():
+		var kind := HSMineBreachArt._kind_of(str(p[0]))
+		if kind == "" or kind == "mine_track":
+			continue
+		var size: Vector3 = p[2]
+		var b := HSMineBreachArt.bounds(kind)
+		assert_true(b.has_volume() or b.size.y < 0.01, "%s: the kit has %s" % [p[0], kind])
+		var yaw := 90.0 if size.x > size.z and kind in ["coal_trail"] else 0.0
+		var want := Vector3(size.z, size.y, size.x) if yaw > 45.0 else size
+		var s := Vector3(want.x / b.size.x, want.y / b.size.y if size.y >= 0.05 else 1.0, want.z / b.size.z)
+		var drawn := Vector3(b.size.x * s.x, b.size.y * s.y, b.size.z * s.z)
+		assert_almost_eq(drawn.x, want.x, 0.01, "%s: as wide as its box" % p[0])
+		assert_almost_eq(drawn.z, want.z, 0.01, "%s: as deep as its box" % p[0])
+		if size.y >= 0.05:
+			assert_almost_eq(drawn.y, want.y, 0.01, "%s: as tall as its box" % p[0])
+
+
+func test_every_lamp_meets_its_wall() -> void:
+	# The kit's lamp hangs on a bracket 0.32 m deep from its wall (-z): each lamp's place is that far off
+	# the nearest wall's face on its own storey, give or take 2 cm, so it neither floats nor sinks in.
+	var depth := -HSMineBreachArt.bounds("mine_lamp").position.z if HSCellarArt.available() else 0.3175
+	for l: Array in HSMine.LAMPS:
+		var at: Vector3 = l[1]
+		var k := HSCellarArt.storey_of(at.y)
+		var code := HSRooms.room_at(k, at.x, at.z)
+		assert_ne(code, "", "%s is in a room (storey %d)" % [l[0], k])
+		var best := INF
+		for rect: Rect2 in HSRooms.room(code).rects:
+			if rect.grow(0.01).has_point(Vector2(at.x, at.z)):
+				best = minf(best, minf(minf(at.z - rect.position.y, rect.end.y - at.z), minf(at.x - rect.position.x, rect.end.x - at.x)))
+		var gap := best - Level.WALL_T / 2.0 - depth
+		assert_between(gap, -0.02, 0.02, "%s: its bracket meets its wall (gap %.3f m)" % [l[0], gap])

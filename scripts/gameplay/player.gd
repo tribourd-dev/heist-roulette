@@ -175,6 +175,8 @@ func _ready() -> void:
 			global_position = Network.dev_start_at
 			if not is_nan(Network.dev_start_yaw):
 				rotation.y = deg_to_rad(Network.dev_start_yaw)
+			if not is_nan(Network.dev_start_pitch):
+				_head.rotation.x = clampf(deg_to_rad(Network.dev_start_pitch), -MAX_PITCH, MAX_PITCH)
 		crouching = Network.dev_crouch
 	else:
 		_camera.current = false

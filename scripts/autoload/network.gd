@@ -59,6 +59,10 @@ var dev_log_positions := false
 var dev_start_at = null
 ## The facing (degrees, yaw: 0 looks north, -z; 90 west) from --start-at's fourth number, or NAN.
 var dev_start_yaw := NAN
+## The camera's pitch (degrees, + looks up) from --start-at's fifth number, or NAN.
+var dev_start_pitch := NAN
+## Obstacle ids --dev-open opens as the heist starts (host).
+var dev_open: Array[String] = []
 var dev_heist_run := false
 var dev_restraint_run := false
 var dev_tools_run := false
@@ -381,8 +385,15 @@ static func parse_dev_args(args: PackedStringArray) -> Dictionary:
 				result.start_at = Vector3(xz[0].to_float(), xz[1].to_float() + 0.1, xz[2].to_float())
 				if xz.size() >= 4:  # X,Y,Z,YAW (#836): facing that way (screenshots from a chosen angle)
 					result["start_yaw"] = xz[3].to_float()
+				if xz.size() >= 5:  # X,Y,Z,YAW,PITCH (#830): looking up (+) or down (-) that far
+					result["start_pitch"] = xz[4].to_float()
 			else:
 				result.start_at = Vector3(xz[0].to_float(), 0.1, xz[1].to_float())
+		elif arg.begins_with("--dev-open="):  # (host) these obstacles open as the heist starts (#830: screenshots)
+			var ids: Array[String] = []
+			for id in arg.get_slice("=", 1).split(",", false):
+				ids.append(id.strip_edges())
+			result["dev_open"] = ids
 		elif arg == "--dev-heist-run":
 			result.heist_run = true
 			result.start_heist = true
@@ -577,6 +588,8 @@ func apply_dev_args() -> void:
 	dev_log_positions = args.log
 	dev_start_at = args.start_at
 	dev_start_yaw = float(args.get("start_yaw", NAN))
+	dev_start_pitch = float(args.get("start_pitch", NAN))
+	dev_open.assign(args.get("dev_open", []))
 	dev_heist_run = args.heist_run
 	dev_restraint_run = args.restraint_run
 	dev_tools_run = args.tools_run
