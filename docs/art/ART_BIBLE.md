@@ -31,6 +31,7 @@ Contrast rules: every room has one dominant colour and one accent; floors are da
 - **Fill:** the ambient, cool (`#A8B8D8`), low energy, so shadows keep their colour.
 - **Room light:** a warm omni per 8 m cell (`hs_lighting.gd`), no shadows.
 - **Signage and lamps:** emissive, warm, bloom only above the HDR threshold (1.2), so lit walls don't glow.
+- **Atmosphere** (`ArtProfile`, `hs_atmosphere.gd`): the air is felt, never seen first. A thin warm haze indoors (nothing nearer than 5 m), a cool one down the street (from 10 m), light shafts and motes under the lantern, a gentle plum vignette. If a guard, a loot bag or the wall's colour is harder to read with it on, it is too strong.
 - **Exposure target:** the hall at about 0.5 on the average luma of a 1280x720 frame, with highlights not clipped on the brass.
 - **Lockdown** (the alarm) keeps the existing dimming and beacons from `lighting.gd`; nothing flashes above 3 Hz.
 

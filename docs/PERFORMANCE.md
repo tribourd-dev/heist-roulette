@@ -640,6 +640,18 @@ Bank, seed 0, windowed 1280x720, the host standing in the hall at (0, -1) with t
 The same within noise (this run was capped at 60 Hz). About 15 more nodes per NPC; no skeletons or animation players any more.
 
 
+## High Street atmosphere (#694), 2026-12-05
+
+Windowed 1024x576 on the second monitor (60 Hz cap), host alone, seed 0, `--perf=12` after 6 s, standing at the hall (6, -6), the street front (-6, 17) and the café (-28, -4). No other art agent was running. "Before" is the same build with the atmosphere switched off (measured the same minute), after the walls (#684), signs (#690) and street pieces (#685, #686, #691) landed.
+
+| Where | Before (High) | After, High | After, Medium | After, Low |
+|---|---|---|---|---|
+| Hall | 58 fps, 1% low 43 | 58, 1% low 48 | 58, 1% low 55 | 58, 1% low 38 |
+| Street front | 54, 1% low 46 | 54, 1% low 46 | 54, 1% low 47 | 59, 1% low 40 |
+| Café | 58, 1% low 58 | 58, 1% low 37 | 59, 1% low 47 | 59, 1% low 32 |
+
+The atmosphere costs nothing measurable under the cap (frame time 17.25 to 17.29 ms in the hall, 18.39 to 18.57 ms on the street); video memory rises 11 MB on High (the fog volume). The 1% lows swing by run, as before. **The street front is at 54 fps with or without this pass**: 2838 draw calls there against 1948 in the hall. Low, which turns the sun's shadows off, draws 1471 and holds 59, so the cheapest fix is on the shadow side: stop the small street pieces (lamp standards, fascia bays, awning trim) casting sun shadows, or shorten the sun's shadow distance on this map. Not done here (the street's pieces belong to #685/#686/#691).
+
 ## High Street: a full crew and the clock (#624), 2026-12-05
 
 **Host cost, 4 players.** Measured after the hall (#618) and the lighting (#620) were merged. The host plus 3 `--join --bot` clients walking, headless, `--perf=20` on the host, two runs each, alternating, same machine:

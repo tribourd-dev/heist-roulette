@@ -43,7 +43,7 @@ extends Resource
 @export var fog_indoor_colour := Color(1.0, 0.86, 0.62)
 @export var fog_indoor_begin := 5.0
 @export var fog_indoor_end := 60.0
-@export var fog_indoor_density := 0.3
+@export var fog_indoor_density := 0.18
 @export var fog_curve := 1.4
 @export var fog_sun_scatter := 0.12
 ## "Indoors" is inside this box (world space; the level's atmosphere sets it),

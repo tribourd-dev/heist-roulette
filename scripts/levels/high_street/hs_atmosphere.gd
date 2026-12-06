@@ -28,10 +28,10 @@ const SHAFT_COLOUR := Color(1.0, 0.86, 0.58)
 ## With the volumetric haze on (High) the sun already lights the air: the drawn shafts ease off.
 const SHAFT_WITH_HAZE := 0.7
 
-## The haze boxes (unmirrored): [name, box, density]. The hall and the atrium up into
-## the lantern, the loans bay, the café.
+## The haze boxes (unmirrored): [name, box, density]. The hall and the atrium up to the roof (the
+## lantern itself stays clear: fully sunlit haze there washes its frame out), the loans bay, the café.
 const HAZE: Array = [
-	["HallHaze", AABB(Vector3(-22, 0, -18), Vector3(34, 11.2, 18)), 0.009],
+	["HallHaze", AABB(Vector3(-22, 0, -18), Vector3(34, 7.4, 18)), 0.006],
 	["LoansHaze", AABB(Vector3(12, 0, -18), Vector3(10, 3.5, 18)), 0.0065],
 	["CafeHaze", AABB(Vector3(-32, 0, -14), Vector3(10, 3.5, 14)), 0.008],
 ]
@@ -360,7 +360,7 @@ func _build_vignette() -> void:
 
 func _ready() -> void:
 	add_to_group("quality_listeners")  # Settings > graphics quality
-	_sun = get_tree().root.find_child("Sun", true, false) as DirectionalLight3D
+	_sun = get_tree().root.find_child("Sun", true, false) as DirectionalLight3D  # i18n-ignore
 	if _sun != null:
 		var dir := -_sun.global_transform.basis.z.normalized()
 		if not dir.is_equal_approx(_sun_dir):
