@@ -820,7 +820,7 @@ Built headless by `tools/blender/build_hs_room_props.py` (source `art/high_stree
 | What | Where (placeholder) | Needed |
 |---|---|---|
 | Records shelves, desks with drawers, filing cabinets, the fern | `hs_room_props.glb` (blocky, flat colours) | Modelled props with the same names and footprints |
-| Wall pieces (pictures, posters, sconces, extinguishers, switch boxes) and corner pieces | the Grand Bank's code boxes (GBPolishKit), as the Grand Bank has them | Final wall art (not solid) |
+| Wall pieces (pictures, posters, sconces, extinguishers, switch boxes, conduits, charts) | **Done 2026-12-06** (`hs_public_props_2.glb`, see below); the notice board and the corner pieces are still the Grand Bank's code boxes | The notice board; corner pieces |
 | Room name plates | WorldSign boards with the room's name | None (text is translated) |
 
 ### High Street ceiling pieces (#619 overheads)
@@ -923,6 +923,33 @@ The door as placed (leaf, wheel, four bars, surround, three lamps) is 5,172 tria
 | The dial's turn while it is cracked | the knob and face are still | A turning knob driven by `SafeEar` (a gameplay hook, not art) |
 | A scorched plate once the thermal lock is drilled | the lock's model hides, as its box did; its wall plate stays | A burnt-through variant |
 | Door sounds | as before (`sfx_vault_wheel_clank`, `sfx_vault_door_swing`) | - |
+
+## High Street wall pieces, drum and water cooler (#785 to #789, #791, #792, #794, #755, #737, 2026-12-06; built in Blender, the props' sheet and a sheet of pictures)
+
+Built headless by `tools/blender/build_hs_public_props_2.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py`. A second props file, `assets/models/high_street/hs_public_props_2.glb` (source `art/high_street/hs_public_props_2.blend`), 7,310 triangles: `hs_public_props.glb` has its own triangle guide (`test_asset_budgets`) and is not grown. Objects `kit__<kind>__<key>`: `paint` on the props' swatch sheet `hs_props_paint.png` (read only: this script does not repaint it), `art` on the new `assets/textures/high_street/hs_wall_art.png` (1024 x 1024, painted from shapes by `tools/blender/hs_wall_art.py`; no lettering, a poster's words are bars), `lamp` the sconce's globe (the wall lamps' glow material, no picture). A kind with more than one look has variants `kit__<kind>_v1__...`; `HSArtProps.variant` picks one by where the piece stands.
+
+A wall piece's origin is on the floor at the wall's face (z = 0 the plaster, +z the room). `HSWallHang` finds that face for each planned piece (the plan puts it on the grid line, inside the wall) and does not draw a piece with no wall behind it, across a pilaster or wall lamp of the wall kit, behind a tall piece of furniture, or (the sconce) in a room whose walls carry the kit's own lamps. Not solid, no shadow, as before.
+
+| Kind | What | Triangles | Looks | Fits |
+|---|---|---|---|---|
+| `poster` (#789) | A print in a hanger: a rail top and bottom (walnut or steel), brass clips | 190 | 4: a piggy bank under a coin, a brass key, a holiday sun, the employee of the month | 0.6 x 0.8 at 1.1 m, 3 cm deep |
+| `extinguisher` (#788) | A coral extinguisher on a steel bracket and shelf: a brass head with a lever and a gauge, a rubber hose clipped down its side, a cream band; its flame sign above | 710 | 1 | 0.24 wide, 0.45 to 1.4 m, 0.2 deep |
+| `switch_box` (#791) | A green iron cabinet: a raised door on brass hinges with a warning plate and three lamps, a lever with a coral knob, a steel conduit up the wall on two saddles | 820 | 1 | 0.5 wide, 1.1 to 3.2 m, 0.14 deep |
+| `sconce` (#787) | A brass wall light: an oval back plate, a swan-neck arm with a bead, a cup, a lit globe | 368 | 1 | 0.3 wide, 2.04 to 2.4 m, 0.24 deep |
+| `picture` (#785) | An oil painting in a deep moulding with a gilt slip, corner bosses and a brass plate | 174 | 3: a sunset sail, the branch on its hill, a still life with a stack of coins (frames gilt, walnut, dark walnut) | 0.9 x 0.7 at 1.25 m, 6 cm deep |
+| `picture_tall` (#786) | A portrait in the same moulding | 174 | 3: the founder (top hat, moustache, monocle), the dowager (pearls, lorgnette), the prize pig | 0.7 x 1.0 at 1.25 m, 6 cm deep |
+| `conduit` (#792) | Three pipes (steel, green, steel) on four strapped brackets, couplings, a junction box, a coral hand wheel | 1,050 | 1 | 4.0 long, 3.07 to 3.37 m, 0.13 deep |
+| `chart` (#794) | A board in a steel frame, a pen tray with two pens and a rubber | 246 | 2: a rising line over bars, a pie and bars with a sticky note | 1.2 x 0.8 at 1.15 m, 8 cm deep |
+| `drum` (#755) | A steel drum with rolling hoops, a sunk lid with two brass bungs, a band and a label | 562 | 2: green with a cream band, coral with an amber band | 0.6 x 0.9 x 0.6 (its collider) |
+| `water_cooler` (#737) | A cream cooler: a bottle upside down in a steel collar, a coral and a jade tap over a drip tray, a slatted vent, a tube of paper cups | 942 | 1 | 0.4 x 1.35 x 0.4 (its collider) |
+
+Still needed:
+
+| Need | Stand-in today | Wanted |
+|---|---|---|
+| The notice board and the remaining placeholder kinds of the dressing kit | the dressing kit's flat pieces; the board now shows on its wall, as the rest | Their own art-bar builds |
+| Light from the dressing's sconces | the globe glows (emissive); the room's light is the level's | A small light per sconce if the offices want it |
+| A sconce matching the wall kit's in the public rooms | the wall kit's own lamps (#684); the dressing's sconce is left out there | One design for both, if the two are ever seen together |
 
 ## High Street office and back-room props (#722 to #724, #730, #732 to #734, #718, #726, 2026-12-06; built in Blender, the same sheet)
 

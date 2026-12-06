@@ -386,6 +386,7 @@ static func build(lvl: HighStreetLevel) -> Dictionary:
 			if kind_ok(kind):
 				target += 1
 		stats.rooms[code] = {"target": target, "islands": 0, "cabinets": 0, "decor": 0}
+	HSWallHang.begin(lvl, placed, lvl.walls.get("placed", []))  # the wall pieces' walls (they were planned inside them)
 	for row: Dictionary in placed:
 		_place(lvl, parts, row)
 		_collide(lvl, bodies, row)
@@ -501,6 +502,11 @@ static func _place(lvl: HighStreetLevel, parts: Dictionary, row: Dictionary) -> 
 		parts[area] = {}
 	var yaw := deg_to_rad(row.yaw)
 	var origin := Vector3(row.at.x, row.y, row.at.y)
+	if row.get("decor", false):  # a wall piece: out to its wall's face, or not drawn (HSWallHang)
+		var out := HSWallHang.offset(row)
+		if is_nan(out):
+			return
+		origin += Vector3(sin(yaw), 0.0, cos(yaw)) * out
 	var xf := Transform3D(Basis(Vector3.UP, -yaw if lvl.mirrored else yaw), lvl._m(origin))
 	if HSArtProps.has(row.kind):  # the painted public-room props (#707): their own kit, same place and collider
 		HSArtProps.place(area, row.kind, xf, lvl.mirrored)

@@ -22,6 +22,12 @@ extends RefCounted
 ## hall clerk's desk (#718) and the tellers' gate (#726). dress() swaps such an
 ## obstacle's box mesh for the kit's, on the same node: its collider, its script
 ## and what hides or swings it are untouched.
+##
+## Round 5 adds a second file (tools/blender/build_hs_public_props_2.py): the wall
+## pieces (#785 to #789, #791, #792, #794), the drum (#755) and the water cooler
+## (#737). Two more keys: "art", a picture from the wall pieces' own sheet
+## (hs_wall_art.png), and "lamp", a sconce's lit globe. A kind with several looks
+## (kit__<kind>_v1__...) gets one by where it stands (variant()).
 
 const KIT := "res://assets/models/high_street/hs_public_props.glb"
 ## Every file read for kinds (those in the build): the props, their second file (the first has a triangle guide,
@@ -34,6 +40,12 @@ const PANEL := "hs_vending_panel"
 ## The kit's mesh keys (kit__<kind>__<key>): the painted body, and a lit panel.
 const PAINT := "paint"
 const GLOW := "glow"
+## Round 5's keys (hs_public_props_2.glb): a picture from the wall pieces' own sheet, and a lit lamp globe.
+const ART := "art"
+const LAMP := "lamp"
+const ART_SHEET := "hs_wall_art"
+## The pictures' painted value: prints and oils hang a notch under the props (they face the lamps flat on).
+const ART_VALUE := 0.68
 ## How much of the atlas's painted value the material keeps: a notch above the public walls' (HSWalls.VALUE,
 ## 0.72), as the art bible asks of props; higher and the profile's exposure bleaches the leather and the jade.
 const VALUE := 0.8
@@ -80,6 +92,7 @@ static func triangles(kind: String) -> int:
 ## layout the piece itself is mirrored in x, as the dressing kit's are (Arch.Buf).
 static func place(area: String, kind: String, xf: Transform3D, mirrored: bool) -> void:
 	_read_kit()
+	kind = variant(kind, xf.origin)
 	if not _pending.has(area):
 		_pending[area] = {}
 	var turn := xf.basis
@@ -106,6 +119,25 @@ static func place(area: String, kind: String, xf: Transform3D, mirrored: bool) -
 				out_n.append(turn * q)
 				out_uv.append(uv[t + c])
 		_pending[area][key] = {"v": out_v, "n": out_n, "uv": out_uv}
+
+
+## How many looks `kind` has in the kit: itself, then <kind>_v1, _v2...
+static func variants(kind: String) -> int:
+	_read_kit()
+	var n := 1
+	while _kit.has("%s_v%d" % [kind, n]):
+		n += 1
+	return n
+
+
+## The look of `kind` that stands at `at`: always the same one for a place, so every peer and every
+## rebuild of a layout hangs the same picture on the same nail.
+static func variant(kind: String, at: Vector3) -> String:
+	var n := variants(kind)
+	if n <= 1:
+		return kind
+	var pick := posmod((roundi(at.x * 3.0) * 73856093) ^ (roundi(at.z * 3.0) * 19349663) ^ (roundi(at.y) * 83492791), n)
+	return kind if pick == 0 else "%s_v%d" % [kind, pick]
 
 
 ## `kind` as a mesh of its own (a surface per key), moved by `xf` and mirrored in x first if asked.
@@ -188,8 +220,15 @@ static func emit(lvl: Level) -> Array[MeshInstance3D]:
 static func material(key: String) -> StandardMaterial3D:
 	if _materials.has(key):
 		return _materials[key]
+	if key == LAMP:  # the walls' own lamp glow, so a sconce is lit as the wall kit's lamps are
+		_materials[key] = HSWalls.material(HSWalls.GLOW)
+		return _materials[key]
 	var m := StandardMaterial3D.new()
-	if key == GLOW:
+	if key == ART:
+		m.albedo_texture = _texture(ART_SHEET)
+		m.albedo_color = Color(ART_VALUE, ART_VALUE, ART_VALUE)
+		m.roughness = 0.62
+	elif key == GLOW:
 		var panel := _texture(PANEL)
 		m.albedo_texture = panel
 		m.albedo_color = Color(PANEL_VALUE, PANEL_VALUE, PANEL_VALUE)
