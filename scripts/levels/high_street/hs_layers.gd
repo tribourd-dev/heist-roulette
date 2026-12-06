@@ -253,14 +253,13 @@ static func _vault_door(lvl: HighStreetLevel) -> void:
 	door.inside = Vector3(-inn.x, 0, inn.z) if lvl.mirrored else inn
 	var size := Vector3(spot[2], 2.6, 0.4) if spot[1] == "x" else Vector3(0.4, 2.6, spot[2])
 	lvl._add_scripted_obstacle(door, "vault_door", "VaultDoor", at + Vector3(0, 1.3, 0), size, Color(0.5, 0.52, 0.55))
-	# ObstacleDress maps the interact id "vault" (the Grand Bank draws its own vault under
-	# "vault_door"), so dress this door by hand: the model fills the doorway (#810).
-	ObstacleDress.attach_model(door, "vault_door", true, lvl.mirrored)
+	var handles: Array = []
 	for i in WHEELS.size():
 		var w := VaultWheel.new()
 		w.door = door
 		lvl._add_scripted_obstacle(w, ["vault_wheel_w", "vault_wheel_e"][i], "VaultWheel", WHEELS[i], Vector3(0.3, 0.3, 0.3), C_STEEL)
 		door.handles.append(w)
+		handles.append(w)
 	var dial := VaultDial.new()
 	dial.door = door
 	dial.lock_name = "vault door"
@@ -268,6 +267,11 @@ static func _vault_door(lvl: HighStreetLevel) -> void:
 	var tl := VaultThermalLock.new()
 	tl.door = door
 	lvl._add_scripted_obstacle(tl, "vault_thermal", "VaultThermalLock", THERMAL, Vector3(0.25, 0.6, 0.5), Color(0.6, 0.3, 0.2))
+	# The look (#763-#766): High Street's own door, handles, dial and thermal lock over these boxes. Without
+	# that file, the shared vault door's model fills the doorway as before (#810; ObstacleDress maps the
+	# interact id "vault", and the Grand Bank draws its own under "vault_door", so it is dressed by hand).
+	if HSVaultDoorArt.build(lvl, door, at, -inn, handles, dial, tl) == null:
+		ObstacleDress.attach_model(door, "vault_door", true, lvl.mirrored)
 	# The branch manager, in his office upstairs: walk him down and he opens it.
 	var t: Teller = load("res://scripts/gameplay/teller.gd").new()
 	t.name = "BranchManager"

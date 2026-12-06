@@ -871,6 +871,34 @@ The signs' wording is not modelled: `HSSignage` prints it with translatable labe
 | The signs' lettering | `Label3D` in the default font | A display typeface (a font file, `assets/fonts/`), or raised brass letters per language |
 | Floors darker than the walls (art bible) | the terrazzo is the Grand Bank's, lighter than the jade | High Street's own floor sheets |
 
+## High Street vault door set (#763 to #766, 2026-12-06; built in Blender)
+
+Built headless by `tools/blender/build_hs_vault_door.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py`. One file, `assets/models/high_street/hs_vault_door.glb` (source `art/high_street/hs_vault_door.blend`), objects `vault__<piece>__<key>` (`paint`: the props' swatch sheet `hs_props_paint.png`, read only; `detail`: this set's own picture; `lamp`: a lens the game tints), 6,284 triangles in the file. High Street only: the other maps keep `models/shared/big_vault_door.glb`. `HSVaultDoorArt` places them over the obstacles `HSLayers` builds; every piece fits the collider it dresses (checked by the build and by `test_high_street_vault_door_art`).
+
+| Piece | What | Triangles | Fits |
+|---|---|---|---|
+| `leaf` (#763) | The swinging door: a steel slab recessed in the surround, a jade plate in a brass rule, a round steel boss with a brass ring and twelve bolts, a jade dish, the bars' brass keeps, strap hinges, rivets, hazard stripes; on its back the inside release (a coral lever under a PULL label) | 2,350 | the door's collider, 2.0 x 2.6 x 0.4 |
+| `wheel` (#763) | The door's five-spoke brass wheel with knobbed spokes, about its hub (`GBVaultDoor.wheel_visual` turns it) | 540 | the collider's front |
+| `bolt_p`, `bolt_n` (#763) | A steel locking bar per side, placed twice (`GBVaultDoor.face_bolts` draws them 0.245 m as the wheel finishes) | 88 each | the doorway |
+| `surround` (#763) | The fixed frame: cream marble jambs on jade plinths with jade panels and the handles' brass roses, a head with a brass arch, the VAULT plate, three lamp housings, a keystone and a brass cornice, the hinge barrels, the locks' steel wall plates and brass conduits; a plain band with brass rules on the vault's side | 1,810 | no collider; leaves the 2 m doorway clear |
+| `handle` (#764) | A wheel handle: a four-spoke brass handwheel on a steel axle with a coral crank knob (the game turns the pair with the wheel) | 366 | 0.3 m cube |
+| `dial` (#765) | The combination dial: a brass case, a black bezel, a cream face numbered 0 to 90 with a hundred ticks, a knurled brass knob with a jade cap, a coral pointer | 402 | 0.4 x 0.4 x 0.2 |
+| `thermal` (#766) | The thermal lock: a steel case, cooling fins, the drill's target (a coral plug in a brass collar), a heat gauge in the red, a HEAT label, hazard stripes | 600 | 0.5 x 0.6 x 0.25 |
+| `lamp` | A warning lamp's lens: three over the door, one on each lock (`GBVaultDoor.lock_lamps`: amber locked, green unlocked) | 40 | - |
+
+The door as placed (leaf, wheel, four bars, surround, three lamps) is 5,172 triangles: about the `big_` guide (5,000).
+
+| Texture | What |
+|---|---|
+| `assets/textures/high_street/hs_vault_details.png` | 1024 x 512. Left half: the dial's face, the VAULT plate, hazard stripes, the heat gauge, the HEAT and PULL labels (a 5 x 7 pixel face drawn by the script). Right half: each of them mirrored in place, which a mirrored layout reads so the letters still read |
+
+| What | Where | Needed |
+|---|---|---|
+| The plate's and labels' lettering | a pixel face painted into the picture, English only | A display typeface, or a word-free plate, when the signs get theirs |
+| The dial's turn while it is cracked | the knob and face are still | A turning knob driven by `SafeEar` (a gameplay hook, not art) |
+| A scorched plate once the thermal lock is drilled | the lock's model hides, as its box did; its wall plate stays | A burnt-through variant |
+| Door sounds | as before (`sfx_vault_wheel_clank`, `sfx_vault_door_swing`) | - |
+
 ## High Street public-room props (#707 to #713, #717, 2026-12-06; built in Blender, one painted sheet)
 
 Built headless by `tools/blender/build_hs_public_props.py` (`D:/blender/blender.exe -b --python ...`, `-- --preview=PREFIX` for Workbench stills) on `tools/blender/hs_props_kit.py` (rounded boxes, lathes, tubes and blades with area-weighted normals; every face takes a swatch of the sheet). One file, `assets/models/high_street/hs_public_props.glb` (source `art/high_street/hs_public_props.blend`), one mesh per kind (`kit__<kind>__paint`, and `kit__vending__glow`), 8,880 triangles. They replace the placeholder blocks of the same kinds in `hs_dressing_kit.glb` (which stay as the stand-in when this file is missing); `HSDressing` places and collides them as before and `HSArtProps` draws them, one mesh per room.

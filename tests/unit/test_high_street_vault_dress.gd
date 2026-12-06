@@ -1,5 +1,5 @@
 extends GutTest
-## The High Street vault door wears the vault door model, not the grey code box (#810),
+## The High Street vault door wears a model, not the grey code box (#810): its own (#763, HSVaultDoorArt), or the shared one without that file;
 ## and ArtProfile.trim_small_shadows leaves big pieces casting sun shadows (#813).
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
@@ -35,7 +35,14 @@ func test_the_vault_door_gets_the_model_on_both_layouts() -> void:
 		await _load(seed)
 		var door: Node = lvl.obstacles["vault_door"]
 		var dress := door.get_node_or_null("Dress") as ObstacleDress
-		assert_not_null(dress, "seed %d: the vault door is dressed" % seed)
+		if HSVaultDoorArt.available():
+			# High Street's own door (#763) takes the shared model's place; test_high_street_vault_door_art covers it.
+			assert_null(dress, "seed %d: High Street's own door, not the shared model" % seed)
+			assert_not_null(door.get_node_or_null("Mesh/Model"), "seed %d: the vault door is dressed" % seed)
+			assert_null((door.get_node("Mesh") as MeshInstance3D).mesh, "the grey box mesh is gone")
+			await after_each()
+			continue
+		assert_not_null(dress, "seed %d: the vault door is dressed (the shared model stands in)" % seed)
 		if dress != null:
 			assert_eq(dress.model_id, "vault_door")
 			assert_true(dress.fill, "the model fills the doorway")
