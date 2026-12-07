@@ -132,6 +132,9 @@ const PANEL_AT := Vector3(5.5, ONE + 1.3, -33.75)  # beside HSLayers' security c
 const TAPES_AT := Vector3(11.4, ONE + 0.6, -31)
 ## The guard at the console (GUARDS).
 const OPERATOR := "GuardSecurity"
+## Guards and staff on their rounds swing HSDoors' doors open within this of them (the Grand Bank's GBPopulation), every STEP_EVERY.
+const DOOR_REACH := 1.6
+const STEP_EVERY := 0.2
 
 var lvl: Level
 var heist: Node
@@ -139,6 +142,9 @@ var heist: Node
 var crew_min := {}
 ## The camera operator (OPERATOR).
 var operator: Node3D
+## HSDoors' doors (#847), swung open for the staff on their rounds.
+var _doors: Array[Node3D] = []
+var _t := 0.0
 
 
 ## Every peer, the same way: the guards for this tier.
@@ -176,6 +182,9 @@ static func build(level: Level) -> HSPopulation:
 	for g in level.guards:
 		if str(g.name) == OPERATOR:
 			pop.operator = g
+	for id: String in HSDoors.ids():
+		if level.obstacles.has(id):
+			pop._doors.append(level.obstacles[id])
 	level.add_child(pop, true)
 	return pop
 
@@ -222,6 +231,39 @@ func apply_crew(crew: int) -> void:
 			g.retire()
 		elif g.off_duty:
 			g.reset()
+
+
+func _physics_process(delta: float) -> void:
+	if heist == null or not multiplayer.is_server() or not heist.is_active():
+		return
+	_t -= delta
+	if _t > 0.0:
+		return
+	_t = STEP_EVERY
+	staff_doors()
+
+
+## Host: guards and staff on their rounds swing a door of HSDoors' open as they
+## reach it; it swings shut behind them (GBDoor.open_for_staff). Tests call it.
+func staff_doors() -> void:
+	for d in _doors:
+		if not is_instance_valid(d) or d.open:
+			continue
+		for n in _walkers():
+			if Storey.near(n.global_position, d.global_position, DOOR_REACH):
+				d.open_for_staff()
+				break
+
+
+func _walkers() -> Array:
+	var out: Array = []
+	for g in lvl.guards:
+		if is_instance_valid(g) and not g.is_out() and not g.sleeping and not g.surrendered and not g.off_duty:
+			out.append(g)
+	for c in lvl.civilians:
+		if is_instance_valid(c) and c.staff and not c.is_released() and not c.is_restrained() and not c.is_out() and not c.sleeping:
+			out.append(c)
+	return out
 
 
 ## Is anyone watching the cameras? The operator, unless he's down, tied, held

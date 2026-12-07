@@ -15,6 +15,8 @@ extends RefCounted
 
 ## The narrowest door gap, in 1 m cells (#598): 2 m leaves a guard's 1 m path.
 const MIN_DOOR_CELLS := 2
+## A room beside a void that is walled off from it, not railed (#847: the security room is shut off from the light-well).
+const WALLED_VOIDS := [["SEC", "LWL"]]
 
 ## The coal tunnel is a crawl: its ceiling this far over its floor (m).
 const CRAWL_H := 1.3
@@ -79,6 +81,8 @@ static func edge_kind(k: int, a: String, b: String) -> String:
 	var kb := _kind(b)
 	var solid_a := ka == HSRooms.ROOM or ka == HSRooms.CRAWL or ka == HSRooms.SEALED
 	var solid_b := kb == HSRooms.ROOM or kb == HSRooms.CRAWL or kb == HSRooms.SEALED
+	if [a, b] in WALLED_VOIDS or [b, a] in WALLED_VOIDS:
+		return "wall"
 	if (ka == HSRooms.VOID and solid_b) or (kb == HSRooms.VOID and solid_a):
 		return "railing"
 	if (ka == HSRooms.VOID or kb == HSRooms.VOID):

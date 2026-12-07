@@ -494,6 +494,12 @@ static func _drive(r: Node, lvl: HighStreetLevel, step: Dictionary) -> String:
 			var t0 := Time.get_ticks_msec()
 			while not gate.open and Time.get_ticks_msec() - t0 < 15000:
 				await _frames(r, 1)
+			# #847: then in over the dock: its door opens to force only (HSDoors), loud.
+			var dock: GBDoor = lvl.obstacles.get("hs_dock_door")
+			if dock != null and not dock.open:
+				await _go(r, dock.global_position - (dock.inside as Vector3) * 0.9 + Vector3(0, -1.2, 0))
+				dock.request_interact("hs_dock_door")
+				print("[vault-route] the dock door: %s" % (dock.how if dock.open else "still shut"))
 		"fd_alarm":
 			await _go(r, lvl.fire_alarm.spot() + Vector3(0, -1.4, 0.8))
 			lvl.fire_alarm.request_interact("fire_alarm")

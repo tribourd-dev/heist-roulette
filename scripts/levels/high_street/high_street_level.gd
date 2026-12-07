@@ -120,6 +120,7 @@ func build_target() -> void:
 	HSStreet.build(self)  # 5.4 (#620): the fascia, the café's awning, the loading canopy, the street lamps
 	HSLayers.build(self)  # 2.1-2.4 (#600-#603): the vault's four layers
 	HSLoot.build(self)  # 2.5 (#604): the vault's cash, the cage, the deposit boxes, the dumbwaiter
+	HSDoors.build(self)  # #847: the thresholds at the back and upstairs (the dock, the alley, the offices, the lounge, security, the deposit staff door)
 	HSVaultArt.build(self)  # #749, #750, #767 to #769, #771, #773, #720, #721, #746: the doors, gates, hooks, console and boxes in their art
 	HSHall.build(self)  # 5.2 (#618): the atrium's lantern, the grand stair, the tellers' counter, the glass door
 	HSFloorInlay.build(self)  # #815: the compass roundel set in the hall floor, before the front door

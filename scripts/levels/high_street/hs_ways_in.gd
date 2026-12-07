@@ -111,7 +111,7 @@ static func approaches() -> Array[Dictionary]:
 		Vector3(14, B1, -13)])
 	deposit.append_array(through(-1, "DST", "DEP"))
 	deposit.append(Vector3(-9.6, B1, -10.5))  # down the deposit hall's aisle to the strongroom's grille, then the staff door (#836)
-	deposit.append_array(through(-1, "DEP", "SVC"))
+	deposit.append_array(through(-1, "DEP", "SVC"))  # the staff door: the clerk lets a booked viewing through (HSDoors)
 	deposit.append_array(through(-1, "SVC", "CHK"))
 	deposit.append(Vector3(10.5, B1, -23.4))
 	deposit.append_array(checkpoint_down())
@@ -165,16 +165,17 @@ static func approaches() -> Array[Dictionary]:
 
 	var ways: Array[Dictionary] = [
 		{"id": "front", "name": "The front door and the tellers' gate", "kind": "social", "gates": ["teller_gate", "day_gate"], "path": front},
-		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": ["day_gate"], "path": deposit},
+		{"id": "deposit", "name": "Loans and the deposit stair", "kind": "social", "gates": ["day_gate", "hs_deposit_door"], "path": deposit},
 		{"id": "cafe", "name": "The café freezer's hatch, the forgotten mine and up through the vault's floor", "kind": "quiet",
 			"gates": [HSCafeBack.HATCH_ID, HSCafeBack.BOARDS_ID, HSVaultFloor.ID], "path": cafe},
 		{"id": "staff_door", "name": "The back lane's staff door", "kind": "quiet", "gates": ["side_door", "day_gate"], "path": staff},
-		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": ["lobby_door"], "path": roof},
-		# Both quiet (#827): the dock has no door, the alley no gate, and the yard gate's thermal charge burns
-		# silent (bright: RollUpDoor). Pass 2 may lock the dock; then this says what it takes.
-		{"id": "dock", "name": "Up the alley to the open loading dock", "kind": "quiet", "gates": ["lobby_door"], "path": dock},
-		{"id": "yard_gate", "name": "The yard gate off the back lane: a thermal charge", "kind": "quiet",
-			"gates": ["yard_gate", "lobby_door"], "path": gate},
+		{"id": "roof", "name": "The fire escape and the roof", "kind": "quiet", "gates": ["hs_alley_gate", "lobby_door"], "path": roof},
+		# #847: the loading dock's door opens to force only (HSDoors), so both ways in through it are loud; the
+		# alley's gate picks quietly, so the roof stays quiet.
+		{"id": "dock", "name": "Up the alley and force the loading dock's door", "kind": "loud",
+			"gates": ["hs_alley_gate", "hs_dock_door", "lobby_door"], "path": dock},
+		{"id": "yard_gate", "name": "The yard gate off the back lane, then force the loading dock's door", "kind": "loud",
+			"gates": ["yard_gate", "hs_dock_door", "lobby_door"], "path": gate},
 	]
 	for a in ways:  # every way but the mine ends through the time lock and the vault door (layers 3 and 4)
 		if a.id != "cafe":  # #830: the mine comes up through the vault's floor instead

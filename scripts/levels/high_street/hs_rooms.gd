@@ -159,7 +159,7 @@ const DOORS: Array = [
 	[0, "ANT", "STE", Vector2(12, -24), 1.4],  # north of the staff stair's opening
 	[0, "HAL", "LOA", Vector2(12, -6), 3.0],
 	[0, "LOA", "ALY", Vector2(22, -8), 1.4],  # the alley's side door
-	[0, "STE", "YRD", Vector2(22, -26), 2.4],  # the loading dock
+	[0, "STE", "YRD", Vector2(22, -26), 2.0],  # the loading dock: its door (HSDoors, #847) is a staff door's width
 	[0, "LOK", "LNE", Vector2(-18, -34), 1.4],  # the staff back door
 	# First floor
 	[1, "MEZ", "COR1", Vector2(-6, -18), 1.4],  # the staff door
