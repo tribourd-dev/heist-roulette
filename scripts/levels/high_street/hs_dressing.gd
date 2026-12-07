@@ -68,13 +68,10 @@ const PROPS := {
 	"notice_board": {"size": Vector3(1.2, 1.0, 0.06), "solid": false},
 }
 ## Props put in a room before the Grand Bank's list (the room's use, not the GB's room).
+## (The ten rooms HSRoomLayouts places by hand take neither this nor the Grand Bank's lists, #855.)
 const PROPS_IN := {
-	"ARC": ["records_shelf", "records_shelf", "records_shelf"], "REC": ["records_shelf", "records_shelf", "filing_cabinet"],
-	"CNT": ["records_shelf", "filing_cabinet"], "CSH": ["desk_drawers", "filing_cabinet"],
-	"MGR": ["desk_drawers", "plant_fern"], "MTG": ["desk_drawers", "desk_drawers"],
-	"LOA": ["desk_drawers", "plant_fern"],
-	"LOK": ["filing_cabinet", "filing_cabinet"], "LNG": ["plant_fern"],
-	"CAF": ["plant_fern"], "DEP": ["plant_fern", "desk_drawers"], "BRK": ["plant_fern"], "CNT1": ["plant_fern"],
+	"ARC": ["records_shelf", "records_shelf", "records_shelf"], "CNT": ["records_shelf", "filing_cabinet"],
+	"LNG": ["plant_fern"], "DEP": ["plant_fern", "desk_drawers"], "BRK": ["plant_fern"],
 }
 ## Props that belong against a wall, their backs to it and facing the room (a shelf or a cabinet standing
 ## in the middle of a floor shows its back): placed as the cabinets are, or as an island where no wall has room.
@@ -176,6 +173,22 @@ static func plan(keep: Dictionary, segs: Dictionary) -> Array[Dictionary]:
 		var keeps: Array = keep.get(k, [])
 		var walks: Array = segs.get(k, [])
 		var taken: Array = solids.get(k, [])
+		if HSRoomLayouts.has(code):  # #855: the room's own layout, placed by hand, instead of the grid's islands
+			for row: Dictionary in HSRoomLayouts.rows(code):
+				if not kind_ok(row.kind):
+					continue
+				if _solid(row.kind):
+					taken.append(row.fp)
+				out.append(row)
+			# Its wall pieces slide to where its tall pieces leave the wall bare; its own notice boards (HSRoomLayouts).
+			var tall: Array = []
+			for row: Dictionary in out:
+				if row.room == code:  # (its own notice boards: as tall as the wall, nothing hangs on them)
+					tall.append([row.fp, Level.WALL_H if row.get("decor", false) else height(row) + float(row.y) - Storey.y(k)])
+			out.append_array(_wall_pieces(code, k, rects, _wall_kinds(code, mood).filter(func(w: String) -> bool:
+				return w != "notice_board"), keeps, tall))
+			solids[k] = taken
+			continue
 		var islands: Array = PROPS_IN.get(code, []).duplicate()
 		islands.append_array(GBPolishRooms.ROOM_ISLANDS.get(gb, GBPolishRooms.MOOD_ISLANDS.get(mood, [])))
 		for kind: String in islands:
@@ -187,7 +200,9 @@ static func plan(keep: Dictionary, segs: Dictionary) -> Array[Dictionary]:
 				at = _fit_cabinet(kind, rects, keeps, walks, taken + _under_plates(rects) if kind in PROPS_TALL else taken)
 				on_wall = not at.is_empty()
 			elif kind in PROPS_CORNER:
-				at = _fit_island(kind, interior, _corner_points(interior), FILL_CLEAR, keeps, walks, taken)
+				at = _fit_corner(kind, rects, keeps, walks, taken)
+				if at.is_empty():
+					at = _fit_island(kind, interior, _corner_points(interior), FILL_CLEAR, keeps, walks, taken)
 			if at.is_empty():
 				at = _fit_island(kind, interior, cands, CLEAR, keeps, walks, taken)
 			if at.is_empty():
@@ -222,19 +237,63 @@ static func plan(keep: Dictionary, segs: Dictionary) -> Array[Dictionary]:
 		for kind: String in GBPolish.MOODS.get(mood, {}).get("corner", []):
 			if not kind_ok(kind):
 				continue
-			var at := _fit_island(kind, interior, corners, FILL_CLEAR, keeps, walks, taken)
+			var at := _fit_corner(kind, rects, keeps, walks, taken)
+			if at.is_empty():
+				at = _fit_island(kind, interior, corners, FILL_CLEAR, keeps, walks, taken)
 			if at.is_empty():
 				continue
 			taken.append(at.fp)
 			at.merge({"k": k, "room": code, "wall": false, "filler": false, "decor": false, "corner": true, "y": Storey.y(k)})
 			out.append(at)
-		# The mood's wall pieces along every wall (and a notice board in the offices), not solid.
-		var wall_kinds: Array = GBPolish.MOODS.get(mood, {}).get("wall", []).duplicate()
-		if code in BOARD_ROOMS:
-			wall_kinds.append("notice_board")
-		out.append_array(_wall_pieces(code, k, rects, wall_kinds, keeps))
+		out.append_array(_wall_pieces(code, k, rects, _wall_kinds(code, mood), keeps))
 		solids[k] = taken
 	return out
+
+
+## The nearest point to `t` along wall `d` of rect `r` (lo..hi) where a wall piece of `kind` would show: no
+## piece of `tall` ([plan rect, height]) taller than the piece's foot (HSWallHang.FOOT) within 0.2 m of it (they
+## would hide it: HSWallHang). Tries every 0.25 m out to 2 m either side; NAN if none.
+static func _bare_along(t: float, lo: float, hi: float, kind: String, yaw: float, r: Rect2, d: Vector2, tall: Array) -> float:
+	var fp3 := _footprint(kind, yaw)
+	var across_x := absf(d.x) > 0.5
+	var along := fp3.z if across_x else fp3.x
+	var depth := fp3.x if across_x else fp3.z
+	var foot := float(HSWallHang.FOOT.get(kind, HSWallHang.DEFAULT_FOOT))
+	var end := along / 2.0 + Level.WALL_T / 2.0 + 0.02
+	var only: Array[Rect2] = [r]
+	var plates := _under_plates(only)
+	for step in 17:
+		var u := t + 0.25 * ceili(step / 2.0) * (1.0 if step % 2 == 1 else -1.0)
+		if u < lo + end or u > hi - end:
+			continue
+		var fp: Rect2
+		if across_x:
+			var wx := r.position.x if d.x > 0.0 else r.end.x
+			fp = Rect2(wx if d.x > 0.0 else wx - depth, u - along / 2.0, depth, along)
+		else:
+			var wz := r.position.y if d.y > 0.0 else r.end.y
+			fp = Rect2(u - along / 2.0, wz if d.y > 0.0 else wz - depth, along, depth)
+		var hidden := step > 0 and plates.any(func(p: Rect2) -> bool: return p.intersects(fp))  # the room's plate
+		for tp: Array in tall:
+			if float(tp[1]) > foot + 0.05 and fp.grow(0.2).intersects(tp[0]):
+				hidden = true
+				break
+		if not hidden:
+			return u
+	return NAN
+
+
+## The mood's wall pieces along every wall (and a notice board in the offices), not solid.
+static func _wall_kinds(code: String, mood: String) -> Array:
+	var wall_kinds: Array = GBPolish.MOODS.get(mood, {}).get("wall", []).duplicate()
+	if code in BOARD_ROOMS:
+		wall_kinds.append("notice_board")
+	return wall_kinds
+
+
+## A placement's height (m): its kind's, times its scale (a hand-placed row may be scaled, HSRoomLayouts).
+static func height(row: Dictionary) -> float:
+	return _size(row.kind).y * float(row.get("scale", 1.0))
 
 
 ## The usable floor of a room: each rect inside its walls by WALK.
@@ -329,6 +388,24 @@ static func _under_plates(rects: Array[Rect2]) -> Array:
 
 
 ## Candidate centres for corner pieces: a little in from each interior corner.
+## A corner piece's footprint off both walls past WALL_GAP (m): a fern's leaves spread past its footprint.
+const CORNER_SKIN := 0.12
+## A corner piece (a plant, a lamp, a bust) in a corner of the room's rects, its sides WALL_GAP off both walls,
+## as a real one stands (#855: on the walk-inset corners they stood 1.4 m out, alone in the floor). {} if no
+## corner is free; the caller then tries the inset corners.
+static func _fit_corner(kind: String, rects: Array[Rect2], keeps: Array, walks: Array, taken: Array) -> Dictionary:
+	var fp3 := _footprint(kind, 0.0)
+	for r in rects:
+		var inner := r.grow(-WALL_GAP - CORNER_SKIN)
+		for p: Vector2 in [inner.position, Vector2(inner.end.x, inner.position.y), Vector2(inner.position.x, inner.end.y), inner.end]:
+			var into := Vector2(signf(inner.get_center().x - p.x), signf(inner.get_center().y - p.y))
+			var c := p + into * Vector2(fp3.x, fp3.z) / 2.0
+			var fp := Rect2(c.x - fp3.x / 2.0, c.y - fp3.z / 2.0, fp3.x, fp3.z)
+			if _free(fp, FILL_CLEAR, keeps, walks, taken):
+				return {"kind": kind, "at": c, "yaw": 0.0, "fp": fp}
+	return {}
+
+
 static func _corner_points(interior: Array[Rect2]) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for ir in interior:
@@ -341,7 +418,7 @@ static func _corner_points(interior: Array[Rect2]) -> Array[Vector2]:
 ## along each wall of the room's rects, between the corners, clear of doors and
 ## stairs (keep). Each piece's origin is on its wall's face at the floor, turned
 ## to face the room. Not solid: no collider. Returns the placements.
-static func _wall_pieces(code: String, k: int, rects: Array[Rect2], kinds: Array, keeps: Array) -> Array[Dictionary]:
+static func _wall_pieces(code: String, k: int, rects: Array[Rect2], kinds: Array, keeps: Array, tall: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if kinds.is_empty():
 		return out
@@ -359,6 +436,10 @@ static func _wall_pieces(code: String, k: int, rects: Array[Rect2], kinds: Array
 				if not kind_ok(kind):
 					continue
 				var t := lo + length * (i + 0.5) / maxf(1.0, float(n))
+				if not tall.is_empty():  # #855: slid along to the nearest stretch of wall its room's tall pieces leave bare
+					t = _bare_along(t, lo, hi, kind, yaw, r, d, tall)
+					if is_nan(t):
+						continue
 				var fp3 := _footprint(kind, yaw)
 				var along := fp3.z if across_x else fp3.x
 				var depth := fp3.x if across_x else fp3.z
@@ -499,9 +580,9 @@ static func _point(p: Variant) -> Vector3:
 	return (p as Array)[0] if p is Array else p
 
 
-## Keep-clear rects per storey: doors, stair footprints (both ends) and the
-## interactables' reach (unmirrored, from the level's own nodes).
-static func _keep(lvl: HighStreetLevel) -> Dictionary:
+## The keep-clear rects that are the building's own, per storey: every door's square, every stair's
+## footprint (both ends) and the atrium's roof hole. Pure (HSRoomLayouts' rows are held to these, #855).
+static func fixed_keep() -> Dictionary:
 	var out := {}
 	for d: Array in HSRooms.DOORS:
 		var k := int(d[0])
@@ -523,6 +604,13 @@ static func _keep(lvl: HighStreetLevel) -> Dictionary:
 			if not out.has(k):
 				out[k] = []
 			out[k].append(hole.grow(HSHall.LANTERN_CURB))
+	return out
+
+
+## Keep-clear rects per storey: doors, stair footprints (both ends) and the
+## interactables' reach (unmirrored, from the level's own nodes).
+static func _keep(lvl: HighStreetLevel) -> Dictionary:
+	var out := fixed_keep()
 	# Where the people stand and turn (a guard's round point, a staff or customer's spot): nothing on it.
 	for g: Dictionary in HSPopulation.GUARDS:
 		for p: Variant in g.route:
@@ -563,11 +651,12 @@ static func _place(lvl: HighStreetLevel, parts: Dictionary, row: Dictionary) -> 
 		if is_nan(out):
 			return
 		origin += Vector3(sin(yaw), 0.0, cos(yaw)) * out
-	var xf := Transform3D(Basis(Vector3.UP, -yaw if lvl.mirrored else yaw), lvl._m(origin))
+	var turn_b := Basis(Vector3.UP, -yaw if lvl.mirrored else yaw)
+	var xf := Transform3D(turn_b.scaled(Vector3.ONE * float(row.get("scale", 1.0))), lvl._m(origin))
 	if HSArtProps.has(row.kind):  # the painted public-room props (#707): their own kit, same place and collider
 		HSArtProps.place(area, row.kind, xf, lvl.mirrored)
 		return
-	var turn := Transform3D(xf.basis, Vector3.ZERO)
+	var turn := Transform3D(turn_b, Vector3.ZERO)
 	var local := _local(row.kind, lvl.mirrored)
 	var noted := PackedVector3Array()  # for the clip audit (tools/hs_clip_audit.gd)
 	for mat: String in local:
@@ -592,7 +681,7 @@ static func _collide(lvl: HighStreetLevel, bodies: Dictionary, row: Dictionary) 
 		lvl._nav.add_child(body, true)
 		bodies[key] = body
 	var fp: Rect2 = row.fp
-	var h: float = _size(row.kind).y
+	var h := height(row)
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
 	sh.size = Vector3(fp.size.x, h, fp.size.y)

@@ -62,6 +62,7 @@
 | K54 | **10 orphan "Mesh" nodes per bank build** (one per Prop) show in GUT's orphan count and as leaked RIDs at exit; seen in GUT runs on this branch; whether it predates Part 2 is not checked (the count matches the props, whose box mesh the model replaces). Harmless but noisy | `obstacle_dress.gd` / `Level._add_prop` | Low: free the replaced box mesh |
 | K55 | **High Street's tellers stay at their counter in the fire drill** (#613). The alarm files the customers and the free staff out to the street, but a teller behind the counter (the head teller included) keeps her post, so the hall still has eyes on it. | Code reading (independent review of #613); `HSFireAlarm` | Low (the route still works) |
 | K56 | **High Street's news van has no navigation obstacle** (#613). Parked out front it blocks the kerb by collision only; walkers path through its spot and slide round it. | Code reading (independent review of #613) | Low |
+| K57 | **High Street's party night clips** (seen by #855's audit of layout 6, whose night is the party): the birthday banner stands through two balloons and the cake, one balloon through the party table, and four balloons hang over the café floor touching nothing (0.5-0.7 m up, `[hs-clip] … float`). `hs_night_party.gd`'s fixed spots; the café's furniture is not involved. | `tools/hs_clip_audit.gd` on layout 6 with its night: 8 findings, all party pieces; `test_high_street_clipping` audits layouts 4 and 6 on a plain night | Low: cosmetic, only on the layouts whose night is the party |
 
 ## Technical
 

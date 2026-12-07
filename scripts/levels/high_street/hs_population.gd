@@ -74,7 +74,7 @@ const GUARDS := [
 		Vector3(-2, 0, -28), Vector3(-2, 0, -20)]},
 	{"name": "GuardAnte", "route": [Vector3(5.5, 0, -20), Vector3(3.5, 0, -20)], "stand": true},
 	{"name": "GuardOffices", "crew": 3, "route": [Vector3(-19, ONE, -16), Vector3(-6, ONE, -16), Vector3(-6, ONE, -20), Vector3(-17, ONE, -20), Vector3(-17, ONE, -28), Vector3(-17, ONE, -20),
-		Vector3(-7, ONE, -28), Vector3(-7, ONE, -20), Vector3(1, ONE, -20), Vector3(1, ONE, -28), Vector3(1, ONE, -20), Vector3(19.5, ONE, -20), Vector3(19.5, ONE, -28), Vector3(19.5, ONE, -20), Vector3(17, ONE, -20), Vector3(17, ONE, -9), Vector3(5, ONE, -2), Vector3(-19, ONE, -2)]},
+		Vector3(-7, ONE, -28), Vector3(-7, ONE, -20), Vector3(1, ONE, -20), Vector3(1, ONE, -25.5), Vector3(1, ONE, -20), Vector3(19.5, ONE, -20), Vector3(20, ONE, -26.6), Vector3(19.5, ONE, -20), Vector3(17, ONE, -20), Vector3(17, ONE, -9), Vector3(5, ONE, -2), Vector3(-19, ONE, -2)]},
 	{"name": "GuardSecurity", "route": [Vector3(8, ONE, -28), Vector3(10, ONE, -28)], "stand": true},
 	{"name": "GuardDeposit", "route": [Vector3(-15, B1, -10), Vector3(6, B1, -10), Vector3(6, B1, -20), Vector3(-15, B1, -20),
 		Vector3(-14, B1, -28), Vector3(-15, B1, -20), Vector3(-2, B1, -20), Vector3(-2, B1, -28), Vector3(-2, B1, -20)]},
@@ -90,7 +90,7 @@ const GUARDS := [
 const STAFF := [
 	{"name": "Teller2", "role": "cashier", "at": Vector3(-14, 0, -16), "wander": [Vector3(-6, 0, -16)]},
 	{"name": "CashOfficer", "role": "cash officer", "at": Vector3(-2, 0, -30), "wander": [Vector3(-4, 0, -25)]},  # i18n-ignore (role names: _role_texts)
-	{"name": "Barista", "role": "barista", "at": Vector3(-26, 0, -12), "wander": [Vector3(-29, 0, -12)]},
+	{"name": "Barista", "role": "barista", "at": Vector3(-30.4, 0, -10.5), "wander": [Vector3(-30.4, 0, -12.6)]},  # behind the counter (#855)
 	{"name": "Cook", "role": "chef", "at": Vector3(-29.5, 0, -19), "wander": [Vector3(-28.5, 0, -24)]},  # the cooking line, the back passage (#823)
 ]
 ## Customers: {name, at, wander}.
@@ -103,7 +103,7 @@ const CUSTOMERS := [
 	{"name": "Customer6", "at": Vector3(16, 0, -14), "wander": [Vector3(14, 0, -8)]},
 	{"name": "Customer7", "at": Vector3(19, 0, -4), "wander": [Vector3(15, 0, -10)]},
 	{"name": "Customer8", "at": Vector3(-28, 0, -6), "wander": [Vector3(-25, 0, -4)]},
-	{"name": "Customer9", "at": Vector3(-25, 0, -9), "wander": [Vector3(-29, 0, -9)]},
+	{"name": "Customer9", "at": Vector3(-25, 0, -9), "wander": [Vector3(-28.1, 0, -9.6)]},  # to the counter (#855)
 	{"name": "Customer10", "at": Vector3(-30, 0, -3), "wander": [Vector3(-27, 0, -2)]},
 	{"name": "Customer11", "at": Vector3(-10, ONE, -16), "wander": [Vector3(4, ONE, -16)]},
 	{"name": "Customer12", "at": Vector3(-10, B1, -10), "wander": [Vector3(-2, B1, -14)]},

@@ -104,7 +104,8 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "CNT", "name": "Counting room", "k": -1, "rects": [Rect2(-6, -34, 8, 12)], "kind": ROOM, "access": STAFF},
 	{"code": "CHK", "name": "Checkpoint", "k": -1, "rects": [Rect2(2, -34, 10, 12)], "kind": ROOM, "access": VAULT},
 	{"code": "SST", "name": "Staff stair", "k": -1, "rects": [Rect2(12, -34, 5, 16)], "kind": ROOM, "access": STAFF},
-	{"code": "BOI", "name": "Boiler room", "k": -1, "rects": [Rect2(17, -34, 15, 16)], "kind": ROOM, "access": STAFF},
+	# The boiler room under the yard (#855: 11 x 16 m, was 15 x 16 with eight small things in it; east of x 28 is earth).
+	{"code": "BOI", "name": "Boiler room", "k": -1, "rects": [Rect2(17, -34, 11, 16)], "kind": ROOM, "access": STAFF},
 	# Down the freezer's hatch (#823): the café's old wine cellar, forgotten, and
 	# behind its boarded-up doorway the forgotten coal workings (a chamber under
 	# the bin yard and a caved-in side gallery, a dead end), into the coal tunnel:

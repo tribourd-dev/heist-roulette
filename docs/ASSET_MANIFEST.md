@@ -1244,3 +1244,13 @@ Layout pass 2 moved the tellers' counter to z -14 and turned the grand stair to 
 | `HallColumn` x6 (collider `HallColumnSolid`) | Square stone columns with a moulded base and capital, carrying the mezzanine's walks | 0.5 x 3.5 x 0.5 | `HSHall.COLUMNS`: (-16.25, -3.75), (-10.5, -3.75), (0.5, -3.75), (6.25, -3.75), (6.25, -9), (6.25, -14.25) |
 | `DoorTransom` x7 | A fixed panel over a staff door's leaves: the casing's wood or the wall's paint, a small vent grille optional | the doorway's width (1.6 m at the security room) x 0.31 x 0.2 | In the wall's thickness, from 2.42 to 2.73 m, under HSWalls' doorway head (`HSDoors.transoms()`) |
 | (no node: the light-well's side of the security room's wall) | The wall `HSShell.WALLED_VOIDS` adds between the security room and the light-well shows its plain greybox face to the gallery | 4 m x 3.5 m | HSWalls paints room faces only; the void's face needs the corridor's sheet |
+
+## High Street idle rooms, furnished by hand (#855, 2026-12-07; existing kit pieces)
+
+`HSRoomLayouts` furnishes ten rooms from kinds already in `hs_dressing_kit.glb` and the public props kits; nothing new was modelled. What the pass had to work round:
+
+| What | Where (stand-in) | Needed |
+|---|---|---|
+| A boiler that fits the boiler room under the yard (B1: 3.2 m to the ceiling, the overheads hang to 2.7 m) | the kit's `boiler` (3.55 m tall) placed at 0.73 scale, 2.6 m | A boiler about 1.8 x 2.5 x 1.8 m (a cast-iron sectional boiler with its flue and gauges), the same name, or `boiler_low` |
+| The staff rota as a clipboard on the café table | a paper-coloured box 0.45 x 0.1 x 0.35 (`StaffRota`, `HSRouteProps.STAFF_ROTA_SIZE`) | A clipboard with a rota sheet, at that size |
+| The meeting room's board table | two `meeting_table`s end to end (each a table with four chairs) | One 3.2 m board table with eight chairs, if the seam shows |

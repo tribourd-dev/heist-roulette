@@ -54,7 +54,7 @@ static func begin(lvl: Level, placed: Array[Dictionary], kit_plan: Array) -> voi
 			_trim.append([(piece.xf as Transform3D).origin, piece.piece == "sconce_body"])
 	for row: Dictionary in placed:
 		if not row.get("decor", false) and row.has("fp"):
-			_tall.append([row.fp, float(row.y), float(row.y) + HSDressing._size(row.kind).y])
+			_tall.append([row.fp, float(row.y), float(row.y) + HSDressing.height(row)])
 		elif row.has("fp") and row.kind != "conduit":  # (a conduit runs over a plate's head)
 			_hung.append([row.fp, float(row.y)])
 	# The security room's camera panel (HSPopulation, built after the dressing) hangs on its wall: nothing behind it.
