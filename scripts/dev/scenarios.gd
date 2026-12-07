@@ -7,8 +7,10 @@ extends RefCounted
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 
-## From outside the back door to the office door, round the west desk.
-const TO_OFFICE_DOOR: Array[Vector3] = [Vector3(0, 0, -1.5), Vector3(-4.5, 0, -1.5), Vector3(-4.5, 0, -7.6), Vector3(-8, 0, -8.4), Vector3(-8, 0, -10.3)]  # into the door's recess (#384)
+## From the front door to the office door: up the hall's east side to the
+## counter, west along its front, round its end and into the office door's
+## recess (#384). #843: not straight across the hall, which the janitor watches.
+const TO_OFFICE_DOOR: Array[Vector3] = [Vector3(0, 0, -1.5), Vector3(0, 0, -5.6), Vector3(-4.5, 0, -5.6), Vector3(-4.5, 0, -7.6), Vector3(-8, 0, -8.4), Vector3(-8, 0, -10.3)]
 
 const DEFS := {
 	"new_game": {"timeout": 20.0, "about": "Main menu -> Host game -> spawned at the van in staging"},  # i18n-ignore
@@ -574,6 +576,30 @@ static func wait_clear(r: ScenarioRunner, points: Array, max_s: float, spot_dist
 	return await r.wait_for(func() -> bool: return route_clear(r, points, spot_dist), max_s)
 
 
+static func _xz(v: Vector3) -> String:
+	return "(%.1f, %.1f)" % [v.x, v.z]
+
+
+## #843: the first free civilian who can see a crook at one of `points` (or
+## anywhere along the legs between them) right now, and what: a tool in hand
+## there would be witnessed. "" if nobody.
+static func _civilian_watching(r: ScenarioRunner, points: Array) -> String:
+	var spots: Array[Vector3] = []
+	for i in points.size():
+		spots.append(points[i])
+		if i + 1 < points.size():
+			var leg: Vector3 = points[i + 1] - points[i]
+			for k in range(1, int(leg.length())):
+				spots.append(points[i] + leg * (float(k) / leg.length()))
+	for c: Civilian in r.heist().get_civilians():
+		if c.cstate != Civilian.CState.IDLE and c.cstate != Civilian.CState.WITNESS:
+			continue  # held, tied, out cold or already running: no fresh witness
+		for p in spots:
+			if c.can_see_point(p + Vector3(0, 1.2, 0)):
+				return "%s (sees %s)" % [c.name, _xz(p)]
+	return ""
+
+
 # --- Scenarios -------------------------------------------------------------------
 
 ## A way-in run (#385): way_in_<id>, way_in_<id>_calm with the guards on hold, or
@@ -918,7 +944,15 @@ static func _bank_stealth(r: ScenarioRunner) -> void:
 	# recess hides the picker from anyone more than a few metres off, so the hall
 	# only needs to be clear along the way there and around the door.
 	await r.walk_to(Vector3(-4.5, 0, 0.6), [Vector3(-3.5, 0, 4.0)], 0.4)
-	r.check("hall clear to run for the office door", true, await wait_clear(r, route, 120.0, 6.0))
+	# #843: and until no customer or lobby post can see the way there right now
+	# (lockpicks in view is a report). A customer can still turn our way mid-run.
+	var walk: Array = [Vector3(-4.5, 0, 0.6), Vector3(-0.3, 0, 0.8)] + route
+	var hall_clear := await r.wait_for(func() -> bool:
+		return route_clear(r, route, 6.0) and _civilian_watching(r, walk) == "", 120.0)
+	var watcher := _civilian_watching(r, walk)
+	if watcher != "":
+		r.note("still in view of %s after the wait" % watcher)
+	r.check("hall clear to run for the office door", true, hall_clear)
 	await r.walk_to(route[-1], [Vector3(-0.3, 0, 0.8)] + route.slice(0, -1), 0.4, 14.0, true)
 	await r.aim_at(door_aim)
 	# Play it quietly (#380): an arrow while picking means a guard is walking at
