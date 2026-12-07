@@ -35,6 +35,9 @@ const LINES := {
 			"Whoa-whoa-whoa... which way is the floor?"],
 		"bonked": ["OW! Who threw a—", "I see stars. And a pension.", "That's assault on a hero!",
 			"Right on the hat! I just got this hat!"],
+		# Bonked twice in a row and knocked flat (#417).
+		"flattened": ["TWICE?! Who raised you?!", "I'm down! Officially down! Put it in the report!",
+			"Stop throwing the bank at me!"],
 	},
 	"civilian": {
 		"witness": ["Oh my god!", "Is that a robbery?!", "What are they doing?"],
@@ -105,8 +108,20 @@ static func event_bark(kind: String) -> Array:
 		"nabbed": return ["guard", "nabbing"]
 		"wriggled_free": return ["guard", "shaken"]
 		"guard_bonked", "guard_staggered": return ["guard", "bonked"]
+		"guard_flattened": return ["guard", "flattened"]  # a double bonk (#417)
+		"civilian_flattened": return ["civilian", "scream"]
 		"officers_arrived": return ["police", "assault"]
 	return []
+
+
+## Pure: who in a heist event's data barks: the first of civilian, guard, id,
+## by, officer that's given, skipping an empty name (a guard that's gone, #417).
+static func speaker_of(data: Dictionary) -> Variant:
+	for k in ["civilian", "guard", "id", "by", "officer"]:
+		var v = data.get(k, null)
+		if v != null and not (v is String and (v as String).is_empty()):
+			return v
+	return null
 
 
 ## Caption text, e.g. "Guard: Hey!" (translated).
@@ -139,7 +154,7 @@ func _on_heist_event(kind: String, data: Dictionary) -> void:
 		return
 	var speaker: String = b[0]
 	var pos := Vector3.INF
-	var who = data.get("civilian", data.get("id", data.get("by", data.get("officer", null))))
+	var who = speaker_of(data)
 	var node: Node3D = null
 	if typeof(who) == TYPE_INT:
 		node = _heist.get_player(who)

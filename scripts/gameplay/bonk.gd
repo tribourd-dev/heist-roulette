@@ -24,6 +24,9 @@ const RADIUS := 1.0
 const CHEST := 1.0
 ## Seconds before the same person reacts to another bonk.
 const COOLDOWN := 2.0
+## A double bonk's knock-down (#417): pushed away from the thrower this fast (m/s), and up.
+const DOUBLE_PUSH := 2.0
+const DOUBLE_LIFT := 0.6
 ## A bonked guard: dizzy this long, shoved this far back.
 const STAGGER_TIME := 1.0
 const STAGGER_SHOVE := 0.4
@@ -39,6 +42,7 @@ const FLOP_ANGLE := 0.6
 var heist: Node
 
 var _last := {}  # host: victim key -> when (s) their last bonk counted
+var _chain := {}  # key -> the last bonk that could start a double bonk (#417); a flatten clears it
 ## Host: the person the last hit() reached (null before any), for Carryable.struck (#413).
 var last_victim: Node3D
 
@@ -163,6 +167,10 @@ func _react(who: Node3D, kind: String, item: Node3D, by: int, now: float) -> voi
 		print("[bonk] %s hit %s again: shrugged off (cooldown)" % [by, who.name])
 		return
 	_last[key] = now
+	if _double(who, kind, what, by, origin, float(_chain.get(key, -INF)), now):
+		_chain.erase(key)  # flattened: the next double needs two fresh bonks (QA, #417)
+		return
+	_chain[key] = now
 	heist.make_noise(who.global_position, NOISE_RADIUS, false)
 	match kind:
 		"guard":
@@ -184,6 +192,29 @@ func _react(who: Node3D, kind: String, item: Node3D, by: int, now: float) -> voi
 			heist.heist_event.emit("teammate_bonked", {"by": by, "id": id, "what": what, "dropped": dropped})
 
 
+## A second bonk within KnockDowns.BONK_WINDOW (#417): knocked flat for
+## KnockDowns.SHORT instead of the usual reaction, bounced away from the
+## thrower. KnockDownWatch's rules hold (immunity after getting up, nobody tied,
+## held or limp falls); refused, the bonk does its usual thing. True if down.
+func _double(who: Node3D, kind: String, what: String, by: int, origin: Vector3, before: float, now: float) -> bool:
+	var seconds := KnockDowns.from_bonks(before, now)
+	var kd = heist.get_knock_downs() if seconds > 0.0 and heist.has_method("get_knock_downs") else null
+	if kd == null:
+		return false
+	var away: Vector3 = who.global_position - origin
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.05 else Vector3.ZERO
+	if not kd.knock_down(who, away * DOUBLE_PUSH + Vector3.UP * DOUBLE_LIFT, seconds, by, origin, -1.0, false, "bonks"):
+		return false
+	print("[bonk] %s flattened by %d's second thrown %s" % [who.name, by, what])
+	match kind:
+		"guard": heist.heist_event.emit("guard_flattened", {"by": by, "guard": str(who.name), "what": what})
+		"civilian": heist.heist_event.emit("civilian_flattened", {"by": by, "civilian": str(who.name), "what": what})
+		_: heist.heist_event.emit("teammate_flattened", {"by": by, "id": who.name.to_int(), "what": what})
+	return true
+
+
 ## Host: forget every cooldown (a new heist).
 func reset() -> void:
 	_last.clear()
+	_chain.clear()

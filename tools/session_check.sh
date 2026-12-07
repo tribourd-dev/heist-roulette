@@ -23,6 +23,10 @@
 #   D4. Knock-downs (#416): the host knocks a client flat as a thrown chair would
 #      (--dev-knock-after): both machines log the body in the same place, the
 #      client gets up where it lay, not knocked out, no MoveGuard violation.
+#   D5. Sprint collisions (#417): the host and a client sprint at each other
+#      down the street (--dev-sprint-at on both): the host logs both down for
+#      1.5 s, both machines have the client's body in the same place, the client
+#      gets up where it lay, no MoveGuard violation.
 #   G. The ride (#400) under 150 ms lag: a client joins the moving van, the
 #      host picks the job and calls the driver; the client rides in the cargo,
 #      feels the brake, arrives in the cargo at the target, and Play again puts
@@ -297,6 +301,39 @@ sec_d4() {
 	no_errors "$out/d4_host.log" "$out/d4_client.log" && pass "D4: no script errors" || fail "D4: script errors"
 }
 
+# --- D5. Two players sprint into each other (#417) ------------------------------------------
+sec_d5() {
+	run "$out/d5_host.log" --host "${LVL[@]}" --start-heist-in=6 --saboteur=none --dev-sprint-at=2 --start-at=16,12 --log --quit-after=22 &
+	host_pid=$!
+	sleep 1.5
+	run "$out/d5_client.log" --join --start-at=26,12 --dev-sprint-at=2 --log --quit-after=20
+	wait "$host_pid"
+	pc="$(client_id "$out/d5_client.log")"
+	if [[ -n "$pc" ]] && grep -q "\[knock\] sprint collision: " "$out/d5_host.log" 			&& grep -q "\[knock\] 1 down 1.5 s (sprint)" "$out/d5_host.log" && grep -q "\[knock\] $pc down 1.5 s (sprint)" "$out/d5_host.log"; then
+		pass "D5: the host and client sprinted into each other and both went down for 1.5 s"
+	else
+		fail "D5: no sprint collision with both down (client ${pc:-?}; see d5_host.log)"
+	fi
+	hr="$(last_rest "$out/d5_host.log" "$pc")"; cr="$(last_rest "$out/d5_client.log" "$pc")"
+	if [[ -n "$hr" && -n "$cr" ]] && awk -v a="$hr" -v b="$cr" 'BEGIN { split(a, p, ", "); split(b, q, ", "); d = sqrt((p[1]-q[1])^2 + (p[3]-q[3])^2); exit !(d <= 0.5) }'; then
+		pass "D5: host and client have the client's body in the same place ($hr / $cr)"
+	else
+		fail "D5: the client's body differs between host and client (host: ${hr:-none}, client: ${cr:-none})"
+	fi
+	woke="$(grep -oE "\[limp\] $pc woke at \(-?[0-9.]+, -?[0-9.]+\)" "$out/d5_client.log" | tail -n 1 | grep -oE '\(.*\)' | tr -d '()')"
+	if [[ -n "$woke" && -n "$cr" ]] && awk -v a="$cr" -v b="$woke" 'BEGIN { split(a, p, ", "); split(b, q, ", "); d = sqrt((p[1]-q[1])^2 + (p[3]-q[2])^2); exit !(d <= 1.0) }'; then
+		pass "D5: the client got up where it lay ($woke)"
+	else
+		fail "D5: the client didn't get up within 1 m of its body (${woke:-never})"
+	fi
+	if [[ -n "$pc" ]] && ! grep -q "\[move-guard\] peer $pc moved" "$out/d5_host.log"; then
+		pass "D5: no MoveGuard violation"
+	else
+		fail "D5: MoveGuard flagged the client"
+	fi
+	no_errors "$out/d5_host.log" "$out/d5_client.log" && pass "D5: no script errors" || fail "D5: script errors"
+}
+
 # --- G. The ride to the job, host and client, under lag (#400) ----------------------------
 sec_g() {
 	run "$out/g_host.log" --host "${LVL[@]}" --dev-ride-run --net-delay=150 --quit-after=24 &
@@ -375,9 +412,9 @@ if [[ -z "$lanes" ]]; then
 	if (( $(cpu_count) >= 8 )); then lanes=4; else lanes=1; fi
 fi
 case "$lanes" in
-	1) LANES=("a b c d d3 e f d2 d4 g h") ;;
-	2) LANES=("e a b d h" "c d3 f d2 d4 g") ;;
-	*) LANES=("e" "c d2 d3 h" "g b d" "f d4 a") ;;
+	1) LANES=("a b c d d3 e f d2 d4 d5 g h") ;;
+	2) LANES=("e a b d d5 h" "c d3 f d2 d4 g") ;;
+	*) LANES=("e" "c d2 d3 h" "g b d d5" "f d4 a") ;;
 esac
 native_path() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s
 ' "$1"; fi; }
@@ -397,7 +434,7 @@ done
 for pid in "${lane_pids[@]}"; do
 	wait "$pid" || fail "a lane exited with an error (see .smoke/session/_*.txt)"
 done
-for sec in a b c d d3 e f d2 d4 g h; do  # the results in the usual order
+for sec in a b c d d3 e f d2 d4 d5 g h; do  # the results in the usual order
 	grep -v '^DONE ' "$out/_$sec.txt" 2>/dev/null
 	grep -q '^FAIL ' "$out/_$sec.txt" 2>/dev/null && failed=1
 	grep -q "^DONE $sec\$" "$out/_$sec.txt" 2>/dev/null || fail "$sec: the section didn't run to its end"
