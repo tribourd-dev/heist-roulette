@@ -145,6 +145,7 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 - Easier: a higher speed limit.
 - Pad: pull and release the right trigger.
 - Chained gates and every bolt-cutter obstacle except the pay phone (which has the tangle).
+- As built (#632): every `ChainedGate` (gates, hatches, the bullion cages). A squeeze bites at a seeded point (85-95 % shut) and only after the handles were opened past a quarter; the limit is seeded (1.6-2.0 handle travels a second, smoothed over 0.1 s of real time; 1.6 times that made easier). The lemon cutters squeak on the first squeeze of each opening (`PuzzleHost` calls `LemonTools.on_hold_start` at the first bite or squeak reported, not when the panel opens).
 
 #### Security tapes: the right tape (#634)
 

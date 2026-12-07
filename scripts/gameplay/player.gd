@@ -1039,7 +1039,7 @@ func _physics_process(delta: float) -> void:
 ## Looks at whatever is under the crosshair and handles "hold E".
 func _update_interaction(delta: float, controls_active: bool) -> void:
 	_hold_tool = ""  # set again below only while a normal hold with a "tool" offer runs
-	if _puzzle_panel != null and _puzzle_panel.is_open() and _puzzle_panel.tool() in ["laptop", "glass_cutter"]:
+	if _puzzle_panel != null and _puzzle_panel.is_open() and _puzzle_panel.tool() in ["laptop", "glass_cutter", "bolt_cutters"]:
 		_hold_tool = _puzzle_panel.tool()  # the laptop's loop plays while typing the password (#630); the cutter moves (#631)
 	aim_target = ""
 	interact_prompt = ""

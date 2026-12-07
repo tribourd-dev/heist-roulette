@@ -32,6 +32,7 @@ const DEFS := {
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's password at the panel (#630), the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
 	"puzzle_password": {"timeout": 120.0, "about": "Bank, guards on hold (#630): a sticky note near the security panel shows tonight's password; E with the laptop opens the password puzzle; a wrong guess beeps (keys locked 0.5 s, no noise); the rest worked out from the marks: cameras off. Back on by typing the note's password in one go; off again with the pad (stick and A)"},  # i18n-ignore
+	"puzzle_pump": {"timeout": 150.0, "about": "Jewellers, guards, staff and cameras on hold (#632): bolt cutters at the back gate; E opens the pump (no hold); one snap shut squeaks (a 6 m noise, no alarm, the gate still chained); one steady squeeze bites; Esc, E again within 10 s keeps the bite; three more steady squeezes cut the chain. Then the cellar hatch's padlock with the pad's right trigger, pulled smoothly four times"},  # i18n-ignore
 	"puzzle_circle": {"timeout": 150.0, "about": "Jewellers, guards and cameras on hold (#631): the glass cutter at a display case; E opens the circle (no hold); the wheel dragged off the line fills the crack meter: a crack (an 8 m noise; never the alarm, the glass holds, the cut lost); half traced, Esc, E again within 10 s: the half kept; round the rest, click the suction cup: the case opens quietly. The next case with the pad (left stick round, right trigger down, A pops)"},  # i18n-ignore
 	"puzzle_pins": {"timeout": 120.0, "about": "Bank, guards on hold (#629): lockpicks at the office door; E opens the pins puzzle (no hold); a loose pin goes nowhere; one pin set; the next pushed too far: boing (no noise), the set pin pops out; Esc keeps the rest; E reopens and the pins are pushed home: the door opens. Shut it again: picked with the pad (stick and right trigger)"},  # i18n-ignore
 	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
@@ -198,6 +199,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _puzzle_pins(r)
 		"puzzle_circle":
 			await _puzzle_circle(r)
+		"puzzle_pump":
+			await _puzzle_pump(r)
 		"puzzle_password":
 			await _puzzle_password(r)
 		"punch":
@@ -1077,8 +1080,9 @@ static func _jewelry_heist(r: ScenarioRunner) -> void:
 		return
 	await r.walk_to(Vector3(0, 0, 1.3), [Vector3(0, 0, 3)], 0.35)
 	await r.aim_at(obstacles.gate.global_position)
-	var cut := await r.hold("interact", func() -> bool: return obstacles.gate.open, 6.0)
-	r.check("gate chain cut (hold E with bolt cutters)", true, cut)
+	await r.tap("interact")  # the cutters' pump (#632)
+	var cut := await solve_pump(r, r.player().puzzle_panel(), func() -> bool: return obstacles.gate.open, 6.0)
+	r.check("gate chain cut (E with bolt cutters, the handles pumped)", true, cut)
 	await r.tap("drop")
 	# Loud balance: the alarm floods the van's engine (ENGINE_WARMUP) and the
 	# guards jog. A solo smash-and-grab plans for it: a pistol stashed by the
@@ -2689,6 +2693,178 @@ static func solve_circle(r: ScenarioRunner, panel: PuzzlePanel, done: Callable, 
 		return false
 	await r.click_at(at + v.cup_pos(), "suction cup")
 	return await r.wait_for(done, max_s)
+
+
+## The bolt cutters' pump in an open `panel` (#632) with real mouse events:
+## steady squeezes at 85 % of the limit until it's cut; true once `done`
+## holds (the host took it). The jewellers' run and the ways in use it.
+static func solve_pump(r: ScenarioRunner, panel: PuzzlePanel, done: Callable, max_s: float) -> bool:
+	if panel == null or not await r.wait_for(func() -> bool: return panel.is_open() and panel.view() is PumpView, 2.0):
+		return false
+	await r.frames(2)
+	var v: PumpView = panel.view()
+	var t0 := Time.get_ticks_msec()
+	while is_instance_valid(v) and panel.is_open() and not PuzzlePump.solved(v.state) and Time.get_ticks_msec() - t0 < 8000:
+		await _squeeze(r, v, 0.85)
+	return await r.wait_for(done, max_s)
+
+
+## One squeeze of the cutters in `v` with the mouse: press on the handles,
+## down at `pace` of the limit (by the real clock) past the bite point, let go.
+static func _squeeze(r: ScenarioRunner, v: PumpView, pace: float) -> void:
+	var vp := r.get_tree().root
+	var at := v.get_global_rect().position
+	var g := at + v.grab_point()
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = g
+	down.global_position = g
+	vp.push_input(down, true)
+	var h0 := float(v.state.handle)
+	var h := h0
+	var speed := PuzzlePump.limit(v.state, false) * pace
+	var last := Time.get_ticks_usec()
+	var y := g.y
+	while h < 0.97 and is_instance_valid(v):
+		await r.frames(1)
+		if not is_instance_valid(v):
+			break  # cut: the host took it and the panel closed
+		var now := Time.get_ticks_usec()
+		h = minf(0.97, h + speed * (now - last) / 1000000.0)
+		last = now
+		y = v.y_for(h, g.y - at.y, h0) + at.y
+		var m := InputEventMouseMotion.new()
+		m.position = Vector2(g.x, y)
+		m.global_position = m.position
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		vp.push_input(m, true)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = Vector2(g.x, y)
+	up.global_position = up.position
+	vp.push_input(up, true)
+	r.inputs.append({"t": r._now(), "squeeze": pace})
+	await r.frames(3)  # let go: the handles spring open
+
+
+## Grab the cutters in `v` and slam them shut in one mouse event (a squeak at
+## any frame rate), then let go.
+static func _snap_shut(r: ScenarioRunner, v: PumpView) -> void:
+	var vp := r.get_tree().root
+	var at := v.get_global_rect().position
+	var g := at + v.grab_point()
+	var shut := Vector2(g.x, v.y_for(1.0, g.y - at.y, float(v.state.handle)) + at.y)
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = g
+	down.global_position = g
+	vp.push_input(down, true)
+	var m := InputEventMouseMotion.new()
+	m.position = shut
+	m.global_position = shut
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT
+	vp.push_input(m, true)
+	await r.frames(1)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = shut
+	up.global_position = shut
+	vp.push_input(up, true)
+	r.inputs.append({"t": r._now(), "snap": "shut"})
+	await r.frames(2)
+
+
+## The bolt cutters' pump at the jewellers' back gate (#632), solo: a squeak,
+## a bite kept over Esc, the rest; then the cellar hatch with the pad's trigger.
+static func _puzzle_pump(r: ScenarioRunner) -> void:
+	Levels.all_levels = true  # a post-launch target: on the board for this run
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not r.check("picked the jewellers", true, await pick_job(r, "jewelry", true)):
+		return
+	await r.frames(10)
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c: Node in h.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	h.cameras_on = false
+	var obstacles: Dictionary = h.level.obstacles
+	var gate: Node3D = obstacles.get("gate")
+	if not r.check("the jewellers' gate", true, gate != null):
+		return
+	if not await take_tool(r, "bolt_cutters"):
+		return
+	var squeaks := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "cutter_squeak":
+			squeaks[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	await r.walk_to(Vector3(0, 0, 1.3), [Vector3(0, 0, 3)], 0.35)
+	await r.aim_at(gate.global_position)
+	await r.frames(3)
+	r.check("the prompt offers the cut as a press", true, "Cut the chain" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the pump", true, panel != null and panel.is_open() and panel.view() is PumpView):
+		return
+	await r.frames(3)
+	await r.shot("puzzle_pump_open")
+	var v: PumpView = panel.view()
+	var at := v.get_global_rect().position
+	noises.clear()  # footsteps on the way
+	await _snap_shut(r, v)
+	r.check("snapped shut: a squeak, no bite", [1, 0.0], [int(v.state.mistakes), float(v.state.bite)])
+	await r.wait(0.3)
+	r.check("the host's squeak: 6 m, no alarm, the gate still chained", [1, [PuzzlePump.SQUEAK_NOISE], false, false],
+		[squeaks[0], noises, h.is_alarm(), gate.open])
+	await r.wait(PuzzlePump.SQUEAK_LOCK)
+	await _squeeze(r, v, 0.85)
+	await r.shot("puzzle_pump_bite")
+	r.check("one steady squeeze bites", [1, 1], [PuzzlePump.steps(v.state), int(v.state.mistakes)])
+	await r.key(KEY_ESCAPE)
+	r.check("Esc closed it", [false, "esc"], [panel.is_open(), panel.last_close])
+	await r.wait(0.5)
+	await r.tap("interact")
+	v = panel.view()
+	if not r.check("E within 10 s: the bite is still there", [true, 1], [panel.is_open(), PuzzlePump.steps(v.state) if v != null else -1]):
+		return
+	var cut := await solve_pump(r, panel, func() -> bool: return gate.open, 6.0)
+	r.check("three more steady squeezes: the chain is cut, quietly", [true, "solved", 1, false], [cut, panel.last_close, squeaks[0], h.is_alarm()])
+	# The pad: the cellar hatch's padlock, the right trigger pulled smoothly.
+	var hatch: Node3D = obstacles.get("cellar_hatch")
+	if not r.check("the cellar hatch", true, hatch != null):
+		return
+	await r.wait(0.6)
+	await place(r, hatch.global_position + Vector3(0, 0.1, 1.4), false)
+	await r.aim_at(hatch.global_position)
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)  # interact
+	v = panel.view()
+	if not r.check("the pad's X opened it", true, panel.is_open() and v is PumpView):
+		return
+	var limit := PuzzlePump.limit(v.state, false)
+	for k in PuzzlePump.BITES:
+		var pull := 0.0
+		var last := Time.get_ticks_usec()
+		while pull < 0.97:
+			var now := Time.get_ticks_usec()
+			pull = minf(0.97, pull + limit * 0.8 * (now - last) / 1000000.0)
+			last = now
+			await _trigger(pull)
+		await _trigger(0.0)
+		await r.frames(2)
+	var padded := await r.wait_for(func() -> bool: return hatch.open, 4.0)
+	r.check("four smooth pulls of the trigger: the hatch's padlock cut, no squeak", [true, 1, false], [padded, squeaks[0], h.is_alarm()])
 
 
 ## The left stick at `v` (both axes, a pad event each), then a frame.

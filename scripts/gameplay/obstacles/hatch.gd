@@ -13,7 +13,7 @@ const SWING_TIME := 0.6
 
 func _offer(peer: int) -> Dictionary:
 	if heist.carried_tool(peer) == "bolt_cutters":
-		return {"prompt": "Cut the hatch's padlock", "time": CUT_TIME, "tool": "bolt_cutters"}
+		return {"prompt": "Cut the hatch's padlock", "time": CUT_TIME, "tool": "bolt_cutters", "puzzle": "pump"}
 	return {"prompt": "Force the hatch (loud)", "time": FORCE_TIME, "hint": "Bolt cutters open it quietly"}
 
 

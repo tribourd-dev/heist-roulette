@@ -109,8 +109,27 @@ func request_open(target: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_step(target: String, _steps: int) -> void:
-	if multiplayer.is_server() and _open.get(_sender(), {}).get("target", "") == target:
-		_tick(_sender())  # a pop on the worker's mark; never believed as progress
+	if multiplayer.is_server():
+		step_for(_sender(), target)
+
+
+## Host: `sender` reports a step at `target`: a pop on the worker's mark (never
+## believed as progress), and the pump's first squeeze for a lemon (#632).
+func step_for(sender: int, target: String) -> void:
+	if _open.get(sender, {}).get("target", "") != target:
+		return
+	_tick(sender)
+	_first_squeeze(sender, target)
+
+
+## Host: a pump's lemon squeaks on the first squeeze of each opening (a bite
+## or a squeak reported), not on opening the panel (#632 review).
+func _first_squeeze(sender: int, target: String) -> void:
+	var o: Dictionary = _open.get(sender, {})
+	if o.get("lemon_wait", false):
+		o.lemon_wait = false
+		if heist.get("_lemons") != null:
+			heist._lemons.on_hold_start(sender, target)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -189,8 +208,9 @@ func open_for(sender: int, target: String) -> bool:
 	if p == null or at == null or Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() > heist.INTERACT_RANGE + 1.0:
 		return false
 	_close(sender)  # one puzzle at a time: an earlier opening's time is banked
-	_open[sender] = {"target": target, "puzzle": str(found.info.puzzle), "t": _now(), "pos": p.global_position}
-	if heist.get("_lemons") != null:
+	_open[sender] = {"target": target, "puzzle": str(found.info.puzzle), "t": _now(), "pos": p.global_position,
+		"lemon_wait": str(found.info.puzzle) == "pump"}  # the pump's lemon waits for the first squeeze
+	if heist.get("_lemons") != null and str(found.info.puzzle) != "pump":
 		heist._lemons.on_hold_start(sender, target)  # a lemon blue-screens or squeaks (#336)
 	var w := working.duplicate()
 	w[sender] = {"target": target, "pos": at, "ticks": 0}
@@ -214,6 +234,7 @@ func mistake_for(sender: int, target: String, kind: String) -> bool:
 	var from: Vector3 = o.pos
 	if p == null or Vector2(p.global_position.x - from.x, p.global_position.z - from.z).length() > HoldGate.MOVE_LIMIT:
 		return false  # walked off with it "open": no noises on demand from across the room
+	_first_squeeze(sender, target)  # a squeak is a squeeze too
 	if str(o.puzzle) == "pins" and kind == "boing":
 		_pin_boing(sender)  # the same on every door, whoever offers it (#629)
 	elif str(o.puzzle) == "password" and kind == "beep":

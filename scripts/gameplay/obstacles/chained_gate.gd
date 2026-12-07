@@ -11,7 +11,7 @@ const NOISE_RADIUS := 12.0
 
 func _offer(peer: int) -> Dictionary:
 	if heist.carried_tool(peer) == "bolt_cutters":
-		return {"prompt": "Cut the chain", "time": CUT_TIME, "tool": "bolt_cutters"}
+		return {"prompt": "Cut the chain", "time": CUT_TIME, "tool": "bolt_cutters", "puzzle": "pump"}  # pump it (#632)
 	return {"prompt": "Force the gate (loud)", "time": FORCE_TIME, "hint": "Bolt cutters open it quietly"}
 
 
@@ -26,6 +26,15 @@ func _use(peer: int) -> void:
 		heist.heist_event.emit("gate_forced", {"by": peer, "gate": interact_id})
 		heist.make_noise(global_position, NOISE_RADIUS)
 	_open()
+
+
+## Host: a squeak while pumping the cutters (#632, PuzzleHost checked it): a
+## PuzzlePump.SQUEAK_NOISE m noise at the padlock. Never the alarm; quieter
+## than forcing it (NOISE_RADIUS). Hatches and bullion cages too.
+func puzzle_mistake(peer: int, puzzle: String, kind: String) -> void:
+	if puzzle == "pump" and kind == "squeak":
+		heist.make_noise(global_position, PuzzlePump.SQUEAK_NOISE)
+		heist.heist_event.emit("cutter_squeak", {"by": peer})
 
 
 ## Every peer: swing open on the hinge (#229) instead of vanishing. A chain-link

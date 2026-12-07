@@ -343,6 +343,9 @@ static func _open(r: ScenarioRunner, way: Dictionary, s: Dictionary) -> bool:
 	if str(info.get("puzzle", "")) == "circle":  # the glass cutter traces its circle now (#631)
 		await r.tap("interact")
 		return await Scenarios.solve_circle(r, me.puzzle_panel(), func() -> bool: return gate_open(h, s.gate), 8.0)
+	if str(info.get("puzzle", "")) == "pump":  # the bolt cutters pump their handles now (#632)
+		await r.tap("interact")
+		return await Scenarios.solve_pump(r, me.puzzle_panel(), func() -> bool: return gate_open(h, s.gate), 8.0)
 	await r.hold("interact", func() -> bool: return gate_open(h, s.gate), 8.0)
 	return gate_open(h, s.gate)
 
