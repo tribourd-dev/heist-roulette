@@ -7882,6 +7882,12 @@ msgstr "Vuelve a encender la cámara después de que alguien la apague."
 msgid "Turn the cameras off and win."
 msgstr ""
 
+msgid "Turn the dial left and listen"
+msgstr ""
+
+msgid "Turn the dial right and listen"
+msgstr ""
+
 msgid "Turn the key"
 msgstr ""
 

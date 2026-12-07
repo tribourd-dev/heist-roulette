@@ -90,7 +90,10 @@ func hold_status(peer: int) -> Dictionary:
 		var out := {"prompt": "Turning the dial… listen", "progress": clampf((caught + float(s.get("t", 0.0))) / TUMBLERS, 0.0, 1.0),
 			"dial": dial_dir(caught), "safe": id, "masked": bool(s.get("masked", false)), "set": caught}
 		if s.get("hand", false):  # by hand (#637): which way
-			out.prompt = "Turn the dial right (drag the mouse) and listen" if dial_dir(caught) > 0 else "Turn the dial left (drag the mouse) and listen"
+			if dial_dir(caught) > 0:  # the panel's arrow and the mouse or stick do the rest
+				out.merge({"prompt": "Turn the dial right and listen"}, true)
+			else:
+				out.merge({"prompt": "Turn the dial left and listen"}, true)
 		if s.get("masked", false):
 			out.merge({"prompt": "Too noisy! You lost the click"}, true)
 		elif s.get("phase", "turn") == "click":

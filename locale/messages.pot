@@ -10543,6 +10543,14 @@ msgstr ""
 msgid "Turn the cameras off and win."
 msgstr ""
 
+#: scripts/gameplay/safe_ear.gd
+msgid "Turn the dial left and listen"
+msgstr ""
+
+#: scripts/gameplay/safe_ear.gd
+msgid "Turn the dial right and listen"
+msgstr ""
+
 #: scripts/levels/grand_bank/vault_keyhole.gd
 msgid "Turn the key"
 msgstr ""

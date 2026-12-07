@@ -7882,6 +7882,12 @@ msgstr "有人关闭摄像头后，把它重新打开。"
 msgid "Turn the cameras off and win."
 msgstr ""
 
+msgid "Turn the dial left and listen"
+msgstr ""
+
+msgid "Turn the dial right and listen"
+msgstr ""
+
 msgid "Turn the key"
 msgstr ""
 

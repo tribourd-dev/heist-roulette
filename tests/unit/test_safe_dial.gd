@@ -211,3 +211,24 @@ func test_the_waveform_spikes_at_the_click() -> void:
 	assert_lt(quiet, 0.1)
 	assert_gt(loud, 0.7, "the click shows")
 	assert_true(p.clicking)
+
+
+func test_a_wiggle_reports_nothing() -> void:
+	var pf := _panel()
+	var p: SafeDialPanel = pf[0]
+	var fake: FakeSafe = pf[1]
+	p.update({"dial": 1})
+	for i in 20:
+		p.move(30.0 if i % 2 == 0 else -30.0)  # shaking the mouse left and right
+		p.move(-30.0 if i % 2 == 0 else 30.0)
+		p._process(0.05)
+	assert_eq(fake.turns, [], "the arrow's way, not any way")
+
+
+func test_hold_instead_leaves_the_dial_to_itself() -> void:
+	var was = Settings.get_value("puzzle_hold_instead")
+	Settings.set_value("puzzle_hold_instead", true)
+	assert_false(SafeDialPanel.wanted(), "Hold instead: no dial by hand")
+	Settings.set_value("puzzle_hold_instead", false)
+	assert_true(SafeDialPanel.wanted())
+	Settings.set_value("puzzle_hold_instead", was)

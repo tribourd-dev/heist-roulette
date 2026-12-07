@@ -1522,6 +1522,10 @@ func _dial_beat() -> void:
 		_dial_panel = SafeDialPanel.new()
 		_dial_panel.name = "SafeDialPanel"
 		add_child(_dial_panel)
+	if not SafeDialPanel.wanted():
+		if _dial_panel.is_open():
+			_dial_panel.close()
+		return  # Hold instead (#628): the dial turns itself, only the clicks to press (#637 review)
 	if not _dial_panel.is_open():
 		_dial_panel.open(provider)
 	_dial_panel.update(provider.hold_status(name.to_int()))

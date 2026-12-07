@@ -4,7 +4,7 @@ extends CanvasLayer
 ## docs/ASSET_MANIFEST.md), small, under the crosshair, while you listen at a
 ## safe (SafeEar). Like the knot's panel the mouse stays captured: its sideways
 ## motion (swallowed here, so the view holds still) turns the dial, as does the
-## right stick. Each tumbler turns one way (the arrow): turning it that way is
+## right stick (the look stick, as bound). Each tumbler turns one way (the arrow): turning it that way is
 ## reported to the host (Safe.request_dial_turn) a few times a second, and the
 ## host turns the dial while it hears so. A thin waveform strip under the dial
 ## shows what you'd hear: a spike at the click, a jagged mess when noise masks
@@ -28,7 +28,7 @@ var clicking := false
 
 var _open := false
 var _provider: Node
-var _moved := 0.0  # px towards `dir` since the last report
+var _moved := 0.0  # net px towards `dir` since the last report (a wiggle nets nothing, #637 review)
 var _send_t := 0.0
 var _rot := 0.0
 var _wave := PackedFloat32Array()
@@ -46,6 +46,12 @@ func _ready() -> void:
 	add_child(_draw_node)
 	_wave.resize(SAMPLES)
 	visible = false
+
+
+## Does this player turn the dial by hand? Not with "Hold instead" on (#628): then
+## the dial turns itself as before and only the clicks are pressed (#637 review).
+static func wanted() -> bool:
+	return not bool(Settings.get_value("puzzle_hold_instead"))
 
 
 func is_open() -> bool:
@@ -89,8 +95,7 @@ func sent() -> int:
 ## Motion of `px` (screen x) on the dial: mouse or stick.
 func move(px: float) -> void:
 	_rot += px / PX_PER_TURN * TAU
-	if signf(px) == float(dir):
-		_moved += absf(px)
+	_moved += px * float(dir)
 
 
 func _input(event: InputEvent) -> void:
@@ -104,7 +109,7 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not _open:
 		return
-	var stick := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var stick := Input.get_axis("look_left", "look_right")  # any pad, as bound (#637 review)
 	if absf(stick) >= STICK_ON:
 		move(stick * 400.0 * delta)
 	_send_t += delta
