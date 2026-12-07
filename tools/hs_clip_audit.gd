@@ -78,7 +78,9 @@ const TRIM_KINDS: Array[String] = ["rail_*", "stair_*", "stringer_*", "yard_fenc
 	# rubble at the rock's foot and the falls that lie against it, its timbering (sets, props, packs, trestle, guards,
 	# the shaft's collar), its roads and rails. What was left behind in it (tubs, lamps, tools, heaps) is props.
 	"ms_wall_*", "ms_roof_*", "ms_concrete_wall*", "ms_skirt_*", "ms_cavein", "ms_frame_*", "ms_post", "ms_stub_cap", "ms_lagging",
-	"ms_crib_*", "ms_trestle_*", "ms_handrail*", "ms_shaft_collar", "ms_incline_floor", "ms_track*", "ms_rope"]
+	"ms_crib_*", "ms_trestle_*", "ms_handrail*", "ms_shaft_collar", "ms_incline_floor", "ms_track*", "ms_rope",
+	# #872: the coal seam's strip along the linings (the rock's own), and the lamp standards by the trestle with their arms.
+	"ms_seam*", "ms_pole", "ms_lamp_arm"]
 ## The wall kit's pieces that stand proud of a wall (HSWalls): TRIM.
 const WALL_TRIM: Array[String] = ["pilaster", "pier", "sconce_body", "jamb", "head", "key"]
 
@@ -94,6 +96,10 @@ const ALLOWED: Array = [
 	["ms_footing", "floor", "the footing goes down into the floor"],
 	["ms_footing", "ms_wall_*", "the footing is poured against the rock: the lining's modules run a hand behind its edges"],
 	["ms_crushed_set", "ms_footing", "the crushed set's cap is cast into the footing that came down on it"],
+	# #872: the footing was poured down a hole in the drift's roof, whose rock closes round it; a lantern hangs on
+	# its standard's hook.
+	["ms_footing", "ms_roof_*", "the footing comes down through the drift's roof: the rock closes round it"],
+	["ms_lantern", "ms_lamp_arm", "the lantern's ring hangs on the arm's hook"],
 	# The street front (HSStreet, HSSignage) is built into the street wall: the fascia's and the awning's backs
 	# are set in it and over the piers and door casings under them, neighbouring bays share a console, the
 	# blade sign's bracket is let into the fascia, and the lamp standards are engaged in the plinth.

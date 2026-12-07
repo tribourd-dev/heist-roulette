@@ -509,7 +509,7 @@ func test_the_roof_hangs_heavy_but_never_into_a_set_or_a_head() -> void:
 	for f: Array in HSMineshaft.FRAMES:
 		if f[0] in ["ms_frame_a", "ms_frame_b"]:
 			var at: Vector3 = f[1]
-			assert_gt(HSMineshaft.stands_under(Rect2(at.x - 0.5, at.z - 0.5, 1.0, 1.0)), at.y + 2.7, "a set's head is under its bay")
+			assert_gt(HSMineshaft.stands_under(Rect2(at.x - 0.5, at.z - 0.5, 1.0, 1.0)), at.y + 2.6, "a set's head is under its bay")
 			sets += 1
 	assert_gt(sets, 3)
 	for at: Vector2 in HSMineshaft.SAGS:
@@ -518,3 +518,82 @@ func test_the_roof_hangs_heavy_but_never_into_a_set_or_a_head() -> void:
 			found = found or HSRooms.room_at(k, at.x, at.y) in ["MIN", "HED", "INC", "DRF", "UVL"]
 		assert_true(found, "the sagging bay at %s is in the mine" % at)
 		assert_ne(HSRooms.room_at(-1, at.x, at.y), "TUN", "never over the squeeze: its head room stays a crouch")
+
+
+func test_the_seam_is_one_band_from_the_pit_bottom_to_the_chamber() -> void:
+	# #872: the seam is its own strip along the foot of every rock lining: level along a gallery's floor, dipping
+	# with the road down the two inclines, so its height never steps between two rooms.
+	var level := 0
+	var dips := {}
+	for r: Dictionary in HSMineshaft.linings():
+		if r.fam == "concrete":
+			assert_eq(r.seam, "", "no coal in the bank's concrete")
+			continue
+		match r.seam:
+			"level":
+				level += 1
+				var y0: float = r.y0
+				assert_true(is_equal_approx(y0, HSMineshaft.B1) or is_equal_approx(y0, HSMineshaft.B2) or is_equal_approx(y0, HSMineshaft.B3),
+					"a level seam runs along a gallery's floor (y %.2f)" % y0)
+			"upper":
+				dips[r.seam] = int(dips.get(r.seam, 0)) + 1
+				assert_almost_eq(float(r.a), -18.0, 0.001, "the upper incline's sides, from its head")
+				assert_almost_eq(float(r.b), -10.0, 0.001, "to its foot")
+			"lower":
+				dips[r.seam] = int(dips.get(r.seam, 0)) + 1
+				assert_almost_eq(float(r.a), -8.0, 0.001, "the stope's sides, from the trestle's head")
+			_:
+				assert_eq(r.seam, "", "level, dipping or none")
+	assert_gt(level, 20, "the seam runs through the galleries")
+	assert_eq(dips, {"upper": 2, "lower": 2}, "and down both sides of both inclines")
+	assert_almost_eq(HSMineshaft.road_y(-18.0), HSMineshaft.B1, 0.001, "the dip leaves the pit bottom's level")
+	assert_almost_eq(HSMineshaft.road_y(-10.0), HSMineshaft.B2, 0.001, "and meets the landing's")
+	assert_almost_eq(HSMineshaft.deck_y(-8.0), HSMineshaft.B2, 0.001, "the second leaves the landing's")
+	assert_almost_eq(HSMineshaft.deck_y(0.0), HSMineshaft.B3, 0.001, "and meets the drift's")
+	if HSMineshaft.has(HSMineshaft.SEAM) and HSMineshaft.has(HSMineshaft.SEAM_THIN):
+		assert_lt(HSMineBreachArt.bounds(HSMineshaft.SEAM).end.z, float(HSMineshaft.DEPTH.deep), "the strip stands inside its lining")
+		assert_lt(HSMineBreachArt.bounds(HSMineshaft.SEAM_THIN).end.z, float(HSMineshaft.DEPTH.thin), "a thin one too")
+		for kind: String in HSMineshaft.WALLS.deep:
+			assert_lt(HSMineBreachArt.bounds(kind).end.z, HSMineBreachArt.bounds(HSMineshaft.SEAM).end.z, "%s: no rock stands in front of the seam" % kind)
+
+
+func test_the_timber_holds_the_roof() -> void:
+	# #872: every set stands on its road and its cap is tight under the rock (its boards between); every prop,
+	# stub cap and pack carries rock on its head: the roof, or (under the vault) what is left of the old one.
+	# Plan space: the same on every seed, mirrored or not.
+	for f: Array in HSMineshaft.FRAMES:
+		var at: Vector3 = f[1]
+		var road := HSMineshaft.road_y(at.x) if at.x < -10.0 else (HSMineshaft.B2 if at.x < -8.0 else HSMineshaft.B3)
+		assert_almost_eq(at.y, road, 0.001, "%s at %s stands on its road" % [f[0], at])
+		var head: float = at.y + float(HSMineshaft.SET_RISE[f[0]]) + HSMineshaft.BOARD
+		assert_almost_eq(HSMineshaft.roof_over(at), head, 0.03, "%s at %s: the rock sits on its cap" % [f[0], at])
+	var lips: Array = HSMineshaft.PROPS.filter(func(p: Array) -> bool: return p[0] == "ms_roof_lip")
+	var held := 0
+	for p: Array in HSMineshaft.PROPS:
+		var rise := 0.0
+		match p[0]:
+			"ms_post":
+				rise = 2.6
+			"ms_stub_cap":
+				rise = 2.56
+			"ms_crib_tall":
+				rise = 2.3
+			_:
+				continue
+		var at: Vector3 = p[1]
+		var head: float = at.y + rise * (p[3] as Vector3).y
+		var roof := HSMineshaft.roof_over(at)
+		if roof == INF:  # under the vault: a lip of the old roof, or the rock bench under the vault's footing
+			roof = -INF
+			for lip: Array in lips:
+				var l: Vector3 = lip[1]
+				if Vector2(l.x - at.x, l.z - at.z).length() < 1.3:
+					roof = maxf(roof, l.y - 0.45 * (lip[3] as Vector3).y)
+		assert_almost_eq(roof, head, 0.06, "%s at %s carries rock on its head" % [p[0], at])
+		held += 1
+	assert_gt(held, 10)
+	for g: Array in HSMineshaft.LAGGING:
+		var span := (g[1] as Vector3) - (g[0] as Vector3)
+		assert_lt(Vector2(span.x, span.z).length(), 4.0, "lagging runs from one set to the next, under 4 m")
+		for end: Vector3 in [g[0], g[1]]:
+			assert_true(HSMineshaft.FRAMES.any(func(f: Array) -> bool: return (f[1] as Vector3).is_equal_approx(end)), "and each end lies on a set's cap")

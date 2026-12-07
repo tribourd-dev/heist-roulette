@@ -30,6 +30,14 @@ extends RefCounted
 ## the kit is in the build: rock modules on every lining, roofs, sets, rails
 ## and the things left behind, gathered into HSCellarArt's meshes.
 ## Plan space, unmirrored; the level's helpers mirror.
+##
+## Third pass (#872). The coal seam is its own strip (SEAM) along the foot of
+## every rock lining, level in a gallery and dipping with the two inclines, so
+## it is one unbroken band from the pit bottom to the chamber. And the timber
+## holds the roof: a set's cap is tight under the rock (SET_RISE; roof_over()),
+## boards run from cap to cap (LAGGING), packs are wedged at the head, and under
+## the vault the sawn-off props carry what is left of the old roof while the
+## bank's slab bears on its own footing.
 
 const KIT := "res://assets/models/high_street/hs_mineshaft.glb"
 const TEXTURES := "res://assets/textures/high_street/"
@@ -74,10 +82,32 @@ const CUTS := [
 	["h", -38.0, 0.75, B3, "ms_wall_cut_b"],  # the trestle's foot
 	["h", -32.0, -8.35, B3, "ms_wall_bulge_cut"],  # under the vault
 ]
+## The coal seam (#872): its own piece, a strip 2 m long laid along the foot of every lining at one height
+## (the kit's SEAM over the piece's origin), standing proud of all the rock: on a deep lining, on a thin one.
+## Level in the galleries; down the two inclines it dips with the road (linings()' `seam`), so it is one band
+## from the pit bottom to the chamber under the vault.
+const SEAM := "ms_seam"
+const SEAM_THIN := "ms_seam_thin"
 const ROOFS: Array[String] = ["ms_roof_a", "ms_roof_b", "ms_roof_c", "ms_roof_d", "ms_roof_e"]
+## The bay that sits on a cap, a pack or a prop's head: one flat bed (#872: the timber holds the roof).
+const ROOF_SEATS: Array[String] = ["ms_roof_seat", "ms_roof_seat_b"]
+## A set's cap's top over its sill, by kind: where the roof's rock sits.
+const SET_RISE := {"ms_frame_a": 2.94, "ms_frame_b": 2.65, "ms_frame_low": 1.3, "ms_frame_low_broken": 1.3}
+## The lagging over the caps from one set to the next, and how thick its boards lie between cap and rock.
+const ROOF_LAGGING := "ms_roof_lagging"
+const BOARD := 0.045
+## Which sets it runs between: [the one set's sill (plan), the other's, its width against the model's 2.9 m].
+const LAGGING := [
+	[Vector3(MAIN_X, B1, -33.0), Vector3(MAIN_X, B1, -29.2), 1.0],
+	[Vector3(-21.4, B1, SQUEEZE_Z), Vector3(-20.0, B1, SQUEEZE_Z), 0.6],
+	[Vector3(-20.0, B1, SQUEEZE_Z), Vector3(-18.6, B1, SQUEEZE_Z), 0.6],
+	[Vector3(-16.5, B1 - 1.5 * FALL, -36.0), Vector3(-14.0, B1 - 4.0 * FALL, -36.0), 1.0],
+	[Vector3(-14.0, B1 - 4.0 * FALL, -36.0), Vector3(-11.5, B1 - 6.5 * FALL, -36.0), 1.0],
+	[Vector3(-11.5, B1 - 6.5 * FALL, -36.0), Vector3(-9.0, B2, -36.0), 1.0],
+]
 ## A bay that has come down onto its lagging, and the bays that have (plan x, z; only where the roof hangs full).
 const ROOF_SAG := "ms_roof_sag"
-const SAGS: Array[Vector2] = [Vector2(-26.7, -31.4), Vector2(-25.8, -37.3), Vector2(1.5, -35.7)]
+const SAGS: Array[Vector2] = [Vector2(-23.4, -32.2), Vector2(-25.8, -37.3), Vector2(1.5, -35.7)]
 ## How far a roof module hangs as modelled (m), and the least a bay hangs over something that stands under it.
 ## How far a thin lining's rubble lies out from its wall's face (the kit's ms_skirt_thin_*).
 const SKIRT_THIN_OUT := 0.32
@@ -160,20 +190,26 @@ const TRACK := [
 	["ms_track", Vector3(DRIFT_X, B3, -29.6), 0.0, 0.9],
 ]
 ## The roofs: [plan rect, the rock's height (plan y), how deep it hangs against the model's ROOF_HANG].
+## (#872: no bay hangs lower than the boards on the caps of the sets under it: the rock hangs heavy up into
+## the roof, between the beds, not down past the timber that holds it.)
 const ROOF := [
-	[Rect2(-29, -34, 7, 7.6), B1 + 3.42, 1.0],
-	[Rect2(-27, -38, 5, 4), B1 + 3.42, 1.0],
+	[Rect2(-29, -34, 7, 7.6), B1 + 3.42, 0.51],
+	[Rect2(-27, -38, 5, 4), B1 + 3.42, 0.51],
 	[Rect2(-32, -31, 3, 2), B1 + 2.96, 0.6],
-	[Rect2(-22, -38, 4, 4), B1 + 1.35, 0.21],
-	[Rect2(-10, -38, 10, 4), B2 + 3.46, 0.8],
+	[Rect2(-22, -38, 4, 4), B1 + 1.525, 0.21],
+	[Rect2(-10, -38, 10, 4), B2 + 3.46, 0.56],
 	[Rect2(-9, -38, 1, 4), B3 + 3.46, 0.3],
-	[Rect2(0, -38, 3, 4), B3 + 3.48, 1.0],
-	[Rect2(-1, -34, 4, 6), B3 + 3.48, 1.0],
+	[Rect2(0, -38, 3, 4), B3 + 3.14, 0.52],
+	[Rect2(-1, -34, 4, 6), B3 + 3.14, 0.52],
 ]
 ## What stands up through a roof (plan rects): the bank's footing in the drift.
 const ROOF_HOLES: Array[Rect2] = [Rect2(0.6, -32.7, 2.6, 2.4)]
 ## How high over the upper incline's road its roof runs.
 const INCLINE_ROOF := 3.28
+## The upper incline's roof in bays down the slope: [from x, to x, over a set]. A metre over each set sits on its
+## cap (and its boards); the bays between hang on the lagging.
+const INCLINE_BAYS := [[-18.0, -17.0, false], [-17.0, -16.0, true], [-16.0, -14.5, false], [-14.5, -13.5, true], [-13.5, -12.0, false],
+	[-12.0, -11.0, true], [-11.0, -10.0, false]]
 ## Solid things: [node name, centre (plan), size, yaw]. Boxes, unseen when the kit draws them.
 const SOLIDS := [
 	["MineRoofFall", Vector3(-20.0, B1 + 0.65, -35.0), Vector3(3.0, 1.3, 1.7), 0.0],
@@ -184,7 +220,7 @@ const SOLIDS := [
 	["MineCrib", Vector3(-27.75, B1 + 1.55, -32.75), Vector3(0.9, 3.1, 0.9), 0.0],
 	["MineCrib", Vector3(-22.8, B1 + 1.55, -33.5), Vector3(0.9, 3.1, 0.9), 0.0],
 	["MineCrib", Vector3(-7.8, B3 + 0.57, -34.9), Vector3(0.9, 1.14, 0.9), 0.0],
-	["MineCrib", Vector3(-2.0, B3 + 1.07, -31.2), Vector3(0.9, 2.14, 0.9), 0.0],
+	["MineCrib", Vector3(-2.0, B3 + 1.1, -31.2), Vector3(0.9, 2.2, 0.9), 0.0],
 	# the old set the bank's footing was poured onto, in the nook east of the rail (#870)
 	["MineCrush", Vector3(2.265, B3 + 0.6, -32.63), Vector3(0.8, 1.2, 0.25), 0.0],
 	["CoalHeapPit", Vector3(-23.3, B1 + 0.2, -27.35), Vector3(1.2, 0.4, 0.9), 0.0],
@@ -212,8 +248,8 @@ const PROPS := [
 	# the pit bottom
 	["ms_shaft_collar", Vector3(-23.0, B1, -29.5), 90.0, Vector3.ONE],
 	["ms_buffer", Vector3(MAIN_X, B1 + 0.022, -27.9), 0.0, Vector3.ONE],
-	["ms_post", Vector3(MAIN_X - 0.78, B1, -27.46), 0.0, Vector3(1, 0.62, 1)],  # the barrier the notice is nailed to
-	["ms_post", Vector3(MAIN_X + 0.78, B1, -27.46), 90.0, Vector3(1, 0.62, 1)],
+	["ms_pole", Vector3(MAIN_X - 0.78, B1, -27.46), 0.0, Vector3(1, 0.62, 1)],  # the barrier the notice is nailed to (plain posts: they hold a board, not the roof)
+	["ms_pole", Vector3(MAIN_X + 0.78, B1, -27.46), 90.0, Vector3(1, 0.62, 1)],
 	["ms_tub", Vector3(MAIN_X, B1, -28.9), 0.0, Vector3.ONE],
 	["ms_tub_tipped", Vector3(-24.3, B1 + 0.09, -31.9), 15.0, Vector3.ONE],
 	["ms_crib_tall", Vector3(-27.75, B1, -32.75), 0.0, Vector3(1, 1.35, 1)],
@@ -235,11 +271,15 @@ const PROPS := [
 	# the stope: the trestle's bents and lamp posts, the stockpile under its low end, the stall
 	["ms_trestle_bent", Vector3(-7.0, B3, TRACK_Z), 0.0, Vector3(1, 0.98, 1)],
 	["ms_trestle_bent", Vector3(-5.0, B3, TRACK_Z), 0.0, Vector3(1, 0.67, 1)],
-	["ms_post", Vector3(-6.3, B3, -35.36), 0.0, Vector3(1, 1.96, 1)],
-	["ms_post", Vector3(-2.6, B3, -35.36), 70.0, Vector3(1, 1.19, 1)],
+	["ms_trestle_bent_short", Vector3(-3.0, B3, TRACK_Z), 0.0, Vector3(1, 0.745, 1)],
+	# the lamp standards beside the trestle: plain poles with an arm, not roof props (#872)
+	["ms_pole", Vector3(-6.3, B3, -35.36), 0.0, Vector3(1, 1.96, 1)],
+	["ms_lamp_arm", Vector3(-6.3, B3 + 2.6 * 1.96, -35.36), 0.0, Vector3.ONE],
+	["ms_pole", Vector3(-2.6, B3, -35.36), 0.0, Vector3(1, 1.19, 1)],
+	["ms_lamp_arm", Vector3(-2.6, B3 + 2.6 * 1.19, -35.36), 0.0, Vector3.ONE],
 	["ms_coal_pile", Vector3(-4.05, B3, -36.42), 0.0, Vector3(0.9, 2.2, 1.15)],
 	["ms_coal_pile", Vector3(-2.2, B3, -36.42), 180.0, Vector3(0.9, 0.95, 1.15)],
-	["ms_crib_low", Vector3(-7.8, B3, -34.9), 0.0, Vector3.ONE],
+	["ms_chock_pile", Vector3(-7.8, B3, -34.9), 0.0, Vector3.ONE],  # a store of chocks, not a pack: it holds nothing up
 	["ms_tools", Vector3(-7.27, B3, -34.9), 90.0, Vector3.ONE],
 	["ms_safety_lamp", Vector3(-6.6, B3, -34.6), 0.0, Vector3.ONE],
 	["ms_coal_pile", Vector3(-5.4, B3, -34.85), 70.0, Vector3(0.55, 0.55, 0.55)],
@@ -248,19 +288,31 @@ const PROPS := [
 	["ms_coal_pile", Vector3(2.05, B3, -36.75), 200.0, Vector3(0.8, 0.8, 0.8)],
 	["ms_tub", Vector3(DRIFT_X, B3, -29.7), 0.0, Vector3.ONE],
 	["ms_buffer", Vector3(DRIFT_X, B3 + 0.022, -28.7), 0.0, Vector3.ONE],
-	["ms_lagging", Vector3(3.16, B3, -35.7), -90.0, Vector3.ONE],
-	["ms_crushed_set", Vector3(2.265, B3, -32.52), 180.0, Vector3(0.7, 1.0, 0.42)],  # flat against the footing: the cutters' spot (HSRouteProps) lies in front
-	["ms_roof_slab_a", Vector3(0.45, B3 + 2.63, -33.6), 0.0, Vector3.ONE],  # dropped onto the set's cap
+	["ms_crushed_set", Vector3(2.265, B3, -32.49), 180.0, Vector3(0.85, 1, 1)],  # a hand deep against the footing: the cutters' spot (HSRouteProps) lies in front
 	# under the vault: the props the bank's builders sawed off, the rock bulging between them, the rail's ends, a pack
+	# (#872: every one of them holds rock. The stub caps carry what is left of the old roof along the north and
+	# west walls (LIP_HANG under the vault's slab); the south wall's props and the pack by the doorway carry the rock
+	# bench the vault's footing was cast onto. The bank's slab bears on
+	# its own girders, padstones and footing, never on the timber.)
 	["ms_stub_cap", Vector3(-7.2, B3, -26.43), 180.0, Vector3(1, 0.88, 1)],
 	["ms_stub_cap", Vector3(-11.4, B3, -26.43), 180.0, Vector3(1, 0.88, 1)],
 	["ms_stub_cap", Vector3(-14.02, B3, -29.2), 90.0, Vector3(1, 0.88, 1)],
-	["ms_post", Vector3(-13.0, B3, -31.57), 0.0, Vector3(1, 0.8, 1)],
-	["ms_post", Vector3(-9.9, B3, -31.57), 50.0, Vector3(1, 0.8, 1)],
-	["ms_post", Vector3(-6.8, B3, -31.57), 110.0, Vector3(1, 0.8, 1)],
-	["ms_post", Vector3(-3.7, B3, -31.57), 20.0, Vector3(1, 0.8, 1)],
-	["ms_lagging", Vector3(-9.3, B3, -25.84), 180.0, Vector3(1, 0.9, 1)],
-	["ms_crib_tall", Vector3(-2.0, B3, -31.2), 0.0, Vector3(1, 0.93, 1)],
+	["ms_roof_lip", Vector3(-7.2, B3 + CHAMBER_H, -26.075), 180.0, Vector3.ONE],
+	["ms_roof_lip", Vector3(-11.4, B3 + CHAMBER_H, -26.075), 180.0, Vector3.ONE],
+	["ms_roof_lip", Vector3(-14.925, B3 + CHAMBER_H, -29.2), 90.0, Vector3.ONE],
+	["ms_post", Vector3(-13.0, B3, -31.57), 0.0, Vector3(1, 0.7, 1)],
+	["ms_post", Vector3(-9.9, B3, -31.57), 50.0, Vector3(1, 0.7, 1)],
+	["ms_post", Vector3(-6.8, B3, -31.57), 110.0, Vector3(1, 0.7, 1)],
+	["ms_post", Vector3(-3.7, B3, -31.57), 20.0, Vector3(1, 0.7, 1)],
+	["ms_roof_lip", Vector3(-13.0, B3 + BULGE_H, -31.925), 0.0, Vector3(0.5, 0.84, 0.75)],
+	["ms_roof_lip", Vector3(-9.9, B3 + BULGE_H, -31.925), 0.0, Vector3(0.5, 0.84, 0.75)],
+	["ms_roof_lip", Vector3(-6.8, B3 + BULGE_H, -31.925), 0.0, Vector3(0.5, 0.84, 0.75)],
+	["ms_roof_lip", Vector3(-3.7, B3 + BULGE_H, -31.925), 0.0, Vector3(0.5, 0.84, 0.75)],
+	["ms_lagging", Vector3(-9.3, B3, -25.84), 180.0, Vector3(2.0, 0.9, 1)],  # behind the two props, from one to the other
+	# the pack by the doorway carries the end of the same rock bench the south wall's props do; the vault's
+	# corbels sit on the bench, not on the timber
+	["ms_crib_tall", Vector3(-2.0, B3, -31.2), 0.0, Vector3(1, 0.791, 1)],
+	["ms_roof_lip", Vector3(-2.0, B3 + BULGE_H, -31.925), 0.0, Vector3(0.5, 0.84, 1.6)],
 	# the pit bottom: a slab down on the last full set's tie
 	["ms_roof_slab_b", Vector3(-22.72, B1 + 2.475, -36.45), 90.0, Vector3.ONE],
 ]
@@ -274,12 +326,20 @@ const LAMPS := [
 	["MineLamp3", Vector3(-22.72, B1 + 2.275, -36.0), false],
 	["MineLamp4", Vector3(-14.02, B1 - 4.0 * FALL + 2.275, -36.0), true],
 	["MineLamp5", Vector3(-9.02, B2 + 2.275, -36.0), false],
-	["MineLamp6", Vector3(-6.3, B3 + 4.95, -35.12), false],
-	["MineLamp7", Vector3(-2.6, B3 + 2.95, -35.12), true],
+	["MineLamp6", Vector3(-6.3, B3 + 2.6 * 1.96 - 0.2, -35.12), false],
+	["MineLamp7", Vector3(-2.6, B3 + 2.6 * 1.19 - 0.2, -35.12), true],
 	["MineLamp8", Vector3(1.0, B3 + 2.295, -33.6), false],
 	["MineLamp9", Vector3(1.0, B3 + 2.295, -28.75), true],
 	["MineLamp10", Vector3(-7.2, B3 + 2.02, -26.93), false],
 	["MineLamp11", Vector3(-13.52, B3 + 2.02, -29.2), true],
+]
+## Low lights that throw no shadow (#872): [node name, where (plan), colour, energy, range]. One on the chamber's
+## west end, whose north wall no lantern reached; one each on two faces where the seam was worked back, so
+## the cut coal shines.
+const FILLS := [
+	["ChamberFillLight", Vector3(-12.4, B3 + 1.7, -27.9), LAMP_COLOUR, 0.55, 4.0],
+	["SeamGlowLight", Vector3(-27.6, B1 + 0.75, -31.75), Color(1.0, 0.82, 0.6), 0.42, 2.6],
+	["SeamGlowLight", Vector3(-9.0, B2 + 0.75, -36.7), Color(1.0, 0.82, 0.6), 0.42, 2.6],
 ]
 ## The lantern over the incline's road hangs a little short, for the headroom under it.
 const SQUAT_LAMP := "MineLamp4"
@@ -352,7 +412,8 @@ static func deck_y(x: float) -> float:
 
 ## Every lining: {o ("h": the wall runs along x at z = line; "v": along z at x = line), line, a, b (its run),
 ## sgn (the gallery's side of the line), fam (DEPTH's), y0, y1 (plan heights), off (the wall's face off the
-## line), skirt (rubble at its foot)}. Pure.
+## line), skirt (rubble at its foot), seam ("level": the seam's strip runs along its foot; "upper", "lower": it
+## dips with that incline's road; "": none)}. Pure.
 static func linings() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var pit := B1 + CAVERN_H
@@ -371,20 +432,20 @@ static func linings() -> Array[Dictionary]:
 	# The squeeze (TUN), and the rock over its two mouths.
 	_r(out, "h", -38, -22, -18, 1, "low", B1, crawl)
 	_r(out, "h", -34, -22.25, -18, -1, "low", B1, crawl)
-	_r(out, "v", -22, -38, -34, -1, "deep", crawl, pit, 0.0, false)
-	_r(out, "v", -18, -38, -34, 1, "deep", crawl, B1 + Level.WALL_H, 0.0, false)
+	_r(out, "v", -22, -38, -34, -1, "deep", crawl, pit, 0.0, false, "")
+	_r(out, "v", -18, -38, -34, 1, "deep", crawl, B1 + Level.WALL_H, 0.0, false, "")
 	# The incline (HED over INC): its sides from the landing's floor to the head's roof.
-	_r(out, "h", -38, -18, -10, 1, "deep", B2, B1 + Level.WALL_H, FACE, false)
-	_r(out, "h", -34, -18, -10, -1, "deep", B2, B1 + Level.WALL_H, FACE, false)
+	_r(out, "h", -38, -18, -10, 1, "deep", B2, B1 + Level.WALL_H, FACE, false, "upper")
+	_r(out, "h", -34, -18, -10, -1, "deep", B2, B1 + Level.WALL_H, FACE, false, "upper")
 	# The landing, then the stope the trestle goes down (INC over DRF), and the rock over the trestle's foot.
 	_r(out, "h", -38, -10, -8, 1, "deep", B2, B2 + Level.WALL_H)
 	_r(out, "h", -34, -10, -8, -1, "deep", B2, B2 + Level.WALL_H)
-	_r(out, "h", -38, -8, 0, 1, "deep", B3, B2 + Level.WALL_H, FACE, false)
-	_r(out, "h", -34, -8, -0.7, -1, "thin", B3, B2 + Level.WALL_H)
-	_r(out, "v", 0, -38, -34, -1, "deep", B2 - 0.2, B2 + Level.WALL_H, FACE, false)
-	_r(out, "h", -38, -9, -8, 1, "deep", B3, B3 + Level.WALL_H)
-	_r(out, "h", -34, -9, -8, -1, "thin", B3, B3 + Level.WALL_H)
-	_r(out, "v", -9, -38, -34, 1, "deep", B3, B3 + Level.WALL_H)
+	_r(out, "h", -38, -8, 0, 1, "deep", B3, B2 + Level.WALL_H, FACE, false, "lower")
+	_r(out, "h", -34, -8, -0.7, -1, "thin", B3, B2 + Level.WALL_H, FACE, true, "lower")
+	_r(out, "v", 0, -38, -34, -1, "deep", B2 - 0.2, B2 + Level.WALL_H, FACE, false, "")
+	_r(out, "h", -38, -9, -8, 1, "deep", B3, B3 + Level.WALL_H, FACE, true, "")  # under the landing: the seam has dipped past overhead
+	_r(out, "h", -34, -9, -8, -1, "thin", B3, B3 + Level.WALL_H, FACE, true, "")
+	_r(out, "v", -9, -38, -34, 1, "deep", B3, B3 + Level.WALL_H, FACE, true, "")
 	# The drift (DRF): the trestle's foot, the turn south, the way round the bank's footing.
 	_r(out, "h", -38, 0, 3, 1, "deep", B3, B3 + Level.WALL_H)
 	_r(out, "v", 3, -38, -32.5, -1, "thin", B3, B3 + Level.WALL_H)
@@ -408,9 +469,9 @@ static func linings() -> Array[Dictionary]:
 
 
 static func _r(out: Array[Dictionary], o: String, line: float, a: float, b: float, sgn: int, fam: String, y0: float, y1: float,
-		off := FACE, skirt := true) -> void:
+		off := FACE, skirt := true, seam := "level") -> void:
 	out.append({"o": o, "line": line, "a": a, "b": b, "sgn": sgn, "fam": fam, "y0": y0, "y1": y1, "off": off,
-		"skirt": skirt and fam in ["deep", "thin", "bulge"]})
+		"skirt": skirt and fam in ["deep", "thin", "bulge"], "seam": seam if fam != "concrete" else ""})
 
 
 ## A lining's box (plan): from its wall's face out by its family's depth. Pure.
@@ -444,6 +505,8 @@ static func build(lvl: Level) -> void:
 		_light(lvl, l[0], (l[1] as Vector3) + Vector3(0, -0.3, 0), LAMP_COLOUR, LAMP_ENERGY, LAMP_RANGE, l[2])
 	for c: Array in COLD_LIGHTS:
 		_light(lvl, c[0], c[1], COLD_COLOUR, c[2], c[3], false)
+	for f: Array in FILLS:
+		_light(lvl, f[0], f[1], f[2], f[3], f[4], false)
 
 
 ## A box body under the navmesh's parse: unseen, or (`seen`) a plain box.
@@ -525,6 +588,8 @@ static func dress(lvl: Level, counts: Dictionary) -> void:
 	_trestle(lvl, counts)
 	for f: Array in FRAMES:
 		_put(lvl, f[0], f[1], f[2], Vector3.ONE, counts)
+	for g: Array in LAGGING:
+		_span(lvl, ROOF_LAGGING, (g[0] as Vector3) + Vector3(0, float(SET_RISE[_set_at(g[0])]), 0), (g[1] as Vector3) + Vector3(0, float(SET_RISE[_set_at(g[1])]), 0), g[2], counts)
 	for t: Array in TRACK:
 		_put(lvl, t[0], t[1], t[2], Vector3(1, 1, t[3]), counts)
 	for p: Array in PROPS:
@@ -532,6 +597,38 @@ static func dress(lvl: Level, counts: Dictionary) -> void:
 	for l: Array in LAMPS:
 		_put(lvl, "ms_lantern", l[1], 0.0, Vector3(1, 0.7, 1) if l[0] == SQUAT_LAMP else Vector3.ONE, counts)
 	_put(lvl, FOOTING, FOOTING_AT, 0.0, Vector3.ONE, counts)
+
+
+## The kind of the set whose sill is at `at` (FRAMES'). Pure.
+static func _set_at(at: Vector3) -> String:
+	for f: Array in FRAMES:
+		if (f[1] as Vector3).is_equal_approx(at):
+			return f[0]
+	return "ms_frame_a"
+
+
+## Gathers `kind` (2 m long along its x) spanning plan point a to b: sheared, so its ends stand plumb over both
+## and what lies across it stays level; `wide` scales it across.
+static func _span(lvl: Level, kind: String, a: Vector3, b: Vector3, wide: float, counts: Dictionary) -> void:
+	var run := b - a
+	var flat := Vector3(run.x, 0, run.z).normalized()
+	_lay(lvl, kind, Basis(run / MOD, Vector3.UP, flat.cross(Vector3.UP) * wide), (a + b) / 2.0, counts)
+
+
+## The seam's strip along lining `r` between `a0` and `a1` along it, its foot at plan height y0 at a0 and y1 at
+## a1 (level, or dipping with an incline's road).
+static func _seam(lvl: Level, r: Dictionary, a0: float, a1: float, y0: float, y1: float, counts: Dictionary) -> void:
+	var across: float = float(r.line) + int(r.sgn) * float(r.off)
+	var kind := SEAM_THIN if r.fam == "thin" else SEAM
+	var from := Vector3(a0, y0, across) if r.o == "h" else Vector3(across, y0, a0)
+	var to := Vector3(a1, y1, across) if r.o == "h" else Vector3(across, y1, a1)
+	# the strip's rock stands out towards its +z: the gallery's side
+	var out: Vector3 = Vector3(0, 0, float(r.sgn)) if r.o == "h" else Vector3(float(r.sgn), 0, 0)
+	var run := to - from
+	var flat := Vector3(run.x, 0, run.z).normalized()
+	if flat.cross(Vector3.UP).dot(out) < 0.0:
+		run = -run
+	_lay(lvl, kind, Basis(run / MOD, Vector3.UP, out), (from + to) / 2.0, counts)
 
 
 ## The kind a lining's module is: `pick` into `kinds`, moved on until it is neither the module before it
@@ -588,12 +685,18 @@ static func _rock(lvl: Level, r: Dictionary, counts: Dictionary) -> void:
 				kind = CONCRETE_RUN[i % CONCRETE_RUN.size()] if n > 1 else "ms_concrete_wall_b"
 			elif tier == 0 and cut_at(r, along, w) != "":
 				kind = cut_at(r, along, w)
+			elif tier == 0 and r.seam == "level":
+				_seam(lvl, r, along - w / 2.0, along + w / 2.0, y, y, counts)
 			if not (along_x and _buried(x - w / 2.0, x + w / 2.0, y, y + h)):
 				_put(lvl, kind, Vector3(x, y, z), yaw, Vector3(w / MOD, 1.0 if fam == "bulge" else h / model, 1.0), counts)
 			beside[tier] = kind
 			below = kind
 			y += h
 			tier += 1
+		if r.seam == "upper":
+			_seam(lvl, r, along - w / 2.0, along + w / 2.0, road_y(along - w / 2.0), road_y(along + w / 2.0), counts)
+		elif r.seam == "lower":
+			_seam(lvl, r, along - w / 2.0, along + w / 2.0, deck_y(along - w / 2.0), deck_y(along + w / 2.0), counts)
 		if r.skirt and (fam != "thin" or skirt_clear(r, along - w / 2.0, along + w / 2.0)):
 			var skirt := "ms_skirt_thin_" if fam == "thin" else "ms_skirt_"
 			_put(lvl, skirt + ("a" if posmod(i + roundi(across), 2) == 0 else "b"), Vector3(x, r.y0, z), yaw, Vector3(w / MOD, 1, 1), counts)
@@ -653,9 +756,7 @@ static func _buried(x0: float, x1: float, y0: float, y1: float) -> bool:
 static func stands_under(bay: Rect2) -> float:
 	var top := -INF
 	for f: Array in FRAMES:
-		var rise := 2.8 if f[0] == "ms_frame_a" else (2.75 if f[0] == "ms_frame_b" else 0.0)
-		if rise == 0.0:
-			continue
+		var rise: float = float(SET_RISE[f[0]]) + BOARD
 		var at: Vector3 = f[1]
 		var across_x: bool = is_zero_approx(f[2])
 		var foot := Rect2(at.x - 1.7, at.z - 0.25, 3.4, 0.5) if across_x else Rect2(at.x - 0.25, at.z - 1.7, 0.5, 3.4)
@@ -679,6 +780,37 @@ static func stands_under(bay: Rect2) -> float:
 	return top
 
 
+## How far a bay of a roof at plan height y hangs: `sag` of a module's full depth, but no lower than the head of
+## what stands under it. Pure.
+static func bay_hang(y: float, sag: float, bay: Rect2) -> float:
+	return minf(sag * ROOF_HANG, maxf(ROOF_MIN, y - stands_under(bay)))
+
+
+## The lowest the rock roof hangs over plan point `at` (plan y; INF where the mine has no rock roof of its own:
+## the chamber under the vault, the bank's footing). Over a set, a pack or a prop that is the rock sitting on
+## its head. Pure.
+static func roof_over(at: Vector3) -> float:
+	if at.x > -18.0 and at.x < -10.0 and at.z > -38.0 and at.z < -34.0:
+		return road_y(at.x) + float(SET_RISE.ms_frame_a) + BOARD
+	var best := INF
+	for r: Array in ROOF:
+		var y: float = r[1]
+		if y < at.y or y > at.y + 2.0 * 3.7:
+			continue
+		for part in Level.cut_rects(r[0], ROOF_HOLES):
+			if not part.has_point(Vector2(at.x, at.z)):
+				continue
+			var nx := maxi(1, roundi(part.size.x / ROOF_X))
+			var nz := maxi(1, roundi(part.size.y / ROOF_Z))
+			var w := part.size.x / nx
+			var d := part.size.y / nz
+			var i := clampi(floori((at.x - part.position.x) / w), 0, nx - 1)
+			var j := clampi(floori((at.z - part.position.y) / d), 0, nz - 1)
+			var bay := Rect2(part.position.x + i * w, part.position.y + j * d, w, d)
+			best = minf(best, y - bay_hang(y, r[2], bay))
+	return best
+
+
 ## A flat roof over `rect` at plan height y, hanging `sag` of a module's full depth: modules tiled both ways,
 ## turned about, no two neighbours the same; a bay over a set, a pack or a prop hangs no lower than its head
 ## (so the rock hangs heavy between the caps and sits on them), and a bay at SAGS has come down onto its lagging.
@@ -695,8 +827,11 @@ static func _roof(lvl: Level, rect: Rect2, y: float, sag: float, counts: Diction
 				var bay := Rect2(at.x - w / 2.0, at.z - d / 2.0, w, d)
 				var pick := posmod(i * 2 + j * 3 + roundi(part.position.x), 10)
 				var kind := varied(ROOFS, pick, laid.get(Vector2i(i - 1, j), ""), laid.get(Vector2i(i, j - 1), ""))
-				var hang := minf(sag * ROOF_HANG, maxf(ROOF_MIN, y - stands_under(bay)))
-				if sag >= 0.9 and hang >= ROOF_HANG * 0.9:
+				var head := stands_under(bay)
+				var hang := bay_hang(y, sag, bay)
+				if y - head <= sag * ROOF_HANG + 0.02:
+					kind = ROOF_SEATS[(i + j) % ROOF_SEATS.size()]  # it sits on what stands under it
+				else:
 					for s in SAGS:
 						if bay.has_point(s):
 							kind = ROOF_SAG
@@ -715,12 +850,18 @@ static func _incline(lvl: Level, counts: Dictionary) -> void:
 		_lay(lvl, "ms_track", rail, Vector3(x, road_y(x), TRACK_Z), counts)
 		if i == 1 or i == 2:
 			_lay(lvl, "ms_rope", along, Vector3(x, road_y(x), TRACK_Z), counts)
-		for j in 3:
-			var pick := posmod(i * 3 + j * 2, 10)
-			var turn := Basis(Vector3.UP, PI) if pick >= 5 else Basis.IDENTITY
-			# over the sets' ridges down the middle the rock sits on them; it hangs lower either side
-			_lay(lvl, ROOFS[pick % ROOFS.size()], tilt * turn * Basis.from_scale(Vector3(STRETCH, 0.6 if j == 1 else 0.78, (4.0 / 3.0) / ROOF_Z)),
-				Vector3(x, road_y(x) + INCLINE_ROOF, -38.0 + (j + 0.5) * 4.0 / 3.0), counts)
+	# the roof: a bay over each set sits on its cap's boards; the bays between hang no lower than the lagging
+	var n := 0
+	for bay: Array in INCLINE_BAYS:
+		var x: float = (float(bay[0]) + float(bay[1])) / 2.0
+		var hang: float = INCLINE_ROOF - float(SET_RISE.ms_frame_a) - BOARD
+		for j in 2:
+			var pick := posmod(n * 3 + j * 2, 10)
+			var kind: String = ROOF_SEATS[(n + j) % ROOF_SEATS.size()] if bay[2] else ROOFS[pick % ROOFS.size()]
+			var turn := Basis(Vector3.UP, PI / 2.0 + (PI if pick >= 5 else 0.0))
+			_lay(lvl, kind, tilt * turn * Basis.from_scale(Vector3(2.0 / ROOF_X, hang / ROOF_HANG, (float(bay[1]) - float(bay[0])) * STRETCH / ROOF_Z)),
+				Vector3(x, road_y(x) + INCLINE_ROOF, -38.0 + (j + 0.5) * 2.0), counts)
+		n += 1
 
 
 ## The trestle: its deck and rail along the slope, the guard down its open side.

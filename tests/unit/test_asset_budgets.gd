@@ -7,7 +7,7 @@ extends GutTest
 ## Name prefix -> guide triangles. Models without a known prefix use DEFAULT.
 const BUDGETS := {"char_": 3000, "mask_": 600, "tool_": 800, "loot_": 400, "prop_": 300,
 	"kit_": 1500, "big_": 5000, "hs_dressing_": 25000, "hs_room_props": 3000, "hs_public_props": 24000,
-	"hs_mineshaft": 45000}  # the mineshaft's kit (#863, #870): 74 kinds in one file, about 40k triangles. The second pass spent them on depth: walls of separate boulders, roofs of hanging blocks, the seam's cleat, the footing's form marks. hs_public_props: #619, 112 kinds in one file, about 19k triangles
+	"hs_mineshaft": 45000}  # the mineshaft's kit (#863, #870, #872): 83 kinds in one file, about 38k triangles. The second pass spent them on depth: walls of separate boulders, roofs of hanging blocks, the seam's cleat, the footing's form marks. hs_public_props: #619, 112 kinds in one file, about 19k triangles
 const DEFAULT := 5000
 
 
