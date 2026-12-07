@@ -114,7 +114,7 @@ func test_tied_characters_never_go_limp() -> void:
 	var g := _guard()
 	g.knock_out(45.0)
 	g.set_tied(true)
-	assert_null(_limp().body_for(g), "tied: back to the tied pose, dragged as today")
+	assert_null(_limp().body_for(g), "tied: back to the tied pose (a held body only once picked up)")
 	assert_eq(g.npc_body.get_parent(), g)
 	g.set_tied(false)
 	var c := _civ()
@@ -282,10 +282,36 @@ func test_picking_up_a_body_fills_your_hands_and_slows_you() -> void:
 	assert_true(heist.hands_full(_id()), "hands full")
 	assert_true(heist.carrying_heavy(_id()), "carry speed")
 	await wait_physics_frames(2)
-	assert_true(b.freeze, "frozen on the carrier's back")
-	assert_gt(b.global_position.y, 1.0, "over the shoulder")
-	assert_lt(Vector2(b.global_position.x - me.global_position.x, b.global_position.z - me.global_position.z).length(), 0.6)
+	assert_true(b.freeze, "frozen in the carrier's arms")
+	var rel: Vector3 = me.global_basis.inverse() * (b.global_position - me.global_position)
+	assert_between(-rel.z, 0.3, 1.0, "in front of you (the pick-up spec)")
+	assert_between(rel.y, 0.6, 1.4, "at chest height")
+	assert_almost_eq(rel.x, 0.0, 0.05, "straight ahead")
+	assert_eq(b.collision_layer & (1 | Prop.LAYER), 0, "not on a layer players collide with: it can't block your walking")
 	assert_eq(heist.get_take("guard:" + g.name, _id()), {}, "nobody picks up a carried body")
+
+
+## Held in front, never through a wall: facing one, the body's pulled back to
+## your side, and waking in your arms there gets up on your side (QA, #853).
+func test_carried_against_a_wall_it_stays_on_your_side() -> void:
+	var g: Node3D = await _resting_guard()
+	var b := _limp().body_for(g)
+	_limp().pick_up(_id(), b)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4, 3, 0.3)
+	shape.shape = box
+	wall.add_child(shape)
+	heist.add_child(wall)
+	var face_z := me.global_position.z - 0.55  # you face -z; the wall's near face is 0.55 m ahead
+	wall.global_position = Vector3(me.global_position.x, me.global_position.y + 1.5, face_z - 0.15)
+	await wait_physics_frames(3)
+	assert_gt(b.global_position.z, face_z + LimpBody.RADIUS - 0.01, "the whole body on your side of the wall")
+	var woke := _limp().wake(g)
+	assert_gt(woke.z, face_z, "gets up on your side, not in the next room")
+	assert_false(heist.hands_full(_id()), "put down first")
+	wall.queue_free()
 
 
 func test_g_puts_it_down_in_front_of_you() -> void:

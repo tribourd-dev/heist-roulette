@@ -132,12 +132,12 @@ func _left_behind() -> void:
 	await _grab_drawer()
 	_heist.cash = maxi(_heist.cash, _heist.score_line())  # the rest of the haul skipped: a crew win needs the line
 	_say("2b the haul: cash=$%d of $%d" % [_heist.cash, _heist.score_line()])
-	# The crew catches on: Rook grabs the informant, Ace ties them, in the van zone.
+	# The crew catches on: Rook knocks the informant out, Ace ties them, in the van zone.
 	var r: Node = get_tree().get_first_node_in_group("restraints")
 	await _teleport(Vector3(1.5, 0.1, 5.5))
 	_bots_beside(_me.global_position)
-	r._start_action(911, "grab", 1)
-	await _wait(RestraintsScript.GRAB_TIME + 0.4)
+	_heist.get_punches()._hit_crew(911, 1, {"result": "ko", "seconds": 3.0})  # down first (the pick-up spec)
+	await _wait(0.3)
 	r._start_action(912, "tie", 1)
 	await _wait(RestraintsScript.TIE_TIME + 0.4)
 	_say("2c the crew tied the informant: tied=%s" % r.is_tied(1))

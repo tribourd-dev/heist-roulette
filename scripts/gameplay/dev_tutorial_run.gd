@@ -92,7 +92,7 @@ func _run() -> void:
 	await _photo("5_body")
 	await _go(dummy.global_position + Vector3(0.8, 0.1, 0))
 	_heist.request_take_target("civ:" + dummy.name)
-	print("[dev-tutorial] dragging=%s" % _heist.get_hostages().dragging(_id()))
+	print("[dev-tutorial] carrying=%s" % _heist.carrying(_id()))
 	await _drag_to(Vector3(-11, 0.1, -2.0), dummy)  # back to its corner, out of his range
 	await _until("untie", 12.0)
 	print("[dev-tutorial] body hidden at (%.1f, %.1f)" % [dummy.global_position.x, dummy.global_position.z])
@@ -203,7 +203,7 @@ func _run_field() -> void:
 	_heist.request_drop()  # the pistol: one free hand for the drag
 	await _go(m.global_position + Vector3(0.8, 0.1, 0))
 	_heist.request_take_target("civ:" + m.name)
-	print("[dev-tutorial] dragging=%s" % _heist.get_hostages().dragging(_id()))
+	print("[dev-tutorial] carrying=%s" % _heist.carrying(_id()))
 	for p in [Vector3(-4, 0.1, -2.0), Vector3(0, 0.1, -1.0), Vector3(0, 0.1, 3.0)]:
 		await _drag_to(p, m)
 	_heist.request_drop()  # let go out on the street

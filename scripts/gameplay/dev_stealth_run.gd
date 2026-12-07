@@ -51,13 +51,14 @@ func _run() -> void:
 	_say("3a tied: %s" % g.tied)
 	_heist.request_take_target(target)
 	var start: Vector3 = g.global_position
-	var dragging := hostages.dragging(1)
+	var dragging: String = _heist.carrying(1)  # picked up (the pick-up spec)
 	var away: Vector3 = (Vector3(0, 0, -5) - _me.global_position) * Vector3(1, 0, 1)
 	away = away.normalized() * 0.1  # towards the middle of the hall: no walls in the way
 	for i in 30:  # a slow walk, so he keeps up
 		await _teleport(_me.global_position + away)
 	_heist.request_drop()
-	_say("3 dragged %s: %.1f m, alarm=%s" % [dragging, _flat(start, g.global_position), _heist.is_alarm()])
+	await _wait(LimpBodies.WAKE_WAIT + 0.5)  # put down: he gets up where he lies, still tied
+	_say("3 carried %s: %.1f m, tied=%s, alarm=%s" % [dragging, _flat(start, g.global_position), g.tied, _heist.is_alarm()])
 
 	var phone = _heist.get_pay_phone()
 	var p: Vector3 = phone.global_position
@@ -160,13 +161,14 @@ func _run_grand_bank() -> void:
 	_say("3a tied: %s" % g.tied)
 	_heist.request_take_target(target)
 	var start: Vector3 = g.global_position
-	var dragging := hostages.dragging(1)
+	var dragging: String = _heist.carrying(1)  # picked up (the pick-up spec)
 	var away: Vector3 = (Vector3(0, 0, -10) - _me.global_position) * Vector3(1, 0, 1)
 	away = away.normalized() * 0.1
 	for i in 30:
 		await _teleport(_me.global_position + away)
 	_heist.request_drop()
-	_say("3 dragged %s: %.1f m, alarm=%s" % [dragging, _flat(start, g.global_position), _heist.is_alarm()])
+	await _wait(LimpBodies.WAKE_WAIT + 0.5)  # put down: he gets up where he lies, still tied
+	_say("3 carried %s: %.1f m, tied=%s, alarm=%s" % [dragging, _flat(start, g.global_position), g.tied, _heist.is_alarm()])
 	var phone = _heist.get_pay_phone()
 	var p: Vector3 = phone.global_position
 	await _use_tool("bolt_cutters", "phone", Vector3(p.x + (1.2 if not lvl.mirrored else -1.2), 0.1, p.z))

@@ -1,6 +1,8 @@
 extends GutTest
-## Hostages (#55): grab, tie, untie and drag civilians; the hostage area that buys
-## police time; dragging tied players. Rules: docs/superpowers/specs/2026-11-28-levels-hostages-design.md
+## Hostages (#55): grab, tie and untie civilians; the hostage area that buys
+## police time; picking up tied civilians and players (the pick-up spec,
+## docs/superpowers/specs/2026-12-06-pick-up-design.md).
+## Rules: docs/superpowers/specs/2026-11-28-levels-hostages-design.md
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const B := 4242  # a second crew member (a stand-in)
@@ -132,29 +134,69 @@ func test_untie_civilian_runs_or_flees() -> void:
 	assert_eq(civ.cstate, Civilian.CState.PANIC)
 
 
-# --- Dragging --------------------------------------------------------------------------
+# --- Picking up (the pick-up spec) -------------------------------------------------------
 
-func test_drag_uses_hand_slot() -> void:
+## LimpBodies steps: the carried body follows its carrier and the character its body.
+func _carry_step(seconds := 0.1) -> void:
+	var lb: LimpBodies = heist.get_limp_bodies()
+	var t := 0.0
+	while t < seconds:
+		for b in lb.all():
+			b._physics_process(0.05)
+		lb._physics_process(0.05)
+		t += 0.05
+
+
+func test_pick_up_uses_hand_slot() -> void:
 	_tie_civ()
-	assert_eq(heist.get_take(_target(), _id()).prompt, "Drag them")
+	assert_eq(heist.get_take(_target(), _id()).prompt, "Pick them up")
 	heist.get_tools()[0].carried_by = _id()
 	assert_eq(heist.get_take(_target(), _id()), {}, "hands full")
 	heist.get_tools()[0].carried_by = 0
 	heist.request_take_target(_target())
-	assert_eq(hostages.dragging(_id()), _target())
-	assert_true(heist.carrying_heavy(_id()), "carry speed while dragging")
-	assert_eq(heist.get_interaction("item:" + heist.get_tools()[1].name, _id()), {}, "can't pick up while dragging")
+	assert_eq(heist.carrying(_id()), _target())
+	assert_true(heist.carrying_heavy(_id()), "carry speed while carrying")
+	assert_eq(heist.get_interaction("item:" + heist.get_tools()[1].name, _id()), {}, "can't pick up while carrying")
+	assert_eq(hostages.get_interaction(_target(), B), {}, "nobody unties them out of your arms")
 	heist.request_drop()
-	assert_eq(hostages.dragging(_id()), "", "G puts them down")
+	assert_eq(heist.carrying(_id()), "", "G puts them down")
 
 
-func test_dragged_civilian_follows() -> void:
+func test_carried_civilian_is_held_in_front_and_comes_along() -> void:
+	_tie_civ()
+	me.rotation = Vector3.ZERO
+	heist.request_take_target(_target())
+	_carry_step()
+	var body: LimpBody = heist.get_limp_bodies().body_for(civ)
+	assert_not_null(body)
+	var rel: Vector3 = me.global_basis.inverse() * (body.global_position - me.global_position)
+	assert_between(-rel.z, 0.3, 1.0, "in front of you")
+	assert_between(rel.y, 0.6, 1.4, "at chest height")
+	me.global_position += Vector3(4, 0, 0)
+	_carry_step()
+	var gap := Vector2(civ.global_position.x - me.global_position.x, civ.global_position.z - me.global_position.z).length()
+	assert_lt(gap, 1.0, "comes along in your arms")
+	assert_eq(civ.cstate, Civilian.CState.TIED, "still tied")
+
+
+func test_a_tied_civilian_put_down_gets_up_still_tied() -> void:
 	_tie_civ()
 	heist.request_take_target(_target())
-	me.global_position += Vector3(4, 0, 0)
-	_step(2.0)
-	var gap := Vector2(civ.global_position.x - me.global_position.x, civ.global_position.z - me.global_position.z).length()
-	assert_lt(gap, 2.0, "keeps up")
+	_carry_step()
+	heist.request_drop()
+	_carry_step(LimpBodies.WAKE_WAIT + 0.5)
+	assert_null(heist.get_limp_bodies().body_for(civ), "up where they lie")
+	assert_eq(civ.cstate, Civilian.CState.TIED)
+
+
+func test_untied_in_your_arms_they_drop() -> void:
+	_tie_civ()
+	heist.request_take_target(_target())
+	_carry_step()
+	civ.set_tied(false)
+	_carry_step()
+	assert_eq(heist.carrying(_id()), "", "free: out of your arms")
+	assert_null(heist.get_limp_bodies().body_for(civ))
 
 
 ## T1: a follow step from outside the physics frame moves exactly the step,
@@ -168,19 +210,6 @@ func test_civilian_follow_moves_exactly_one_step() -> void:
 	var before := civ.global_position
 	civ.follow(leader, dt)
 	var moved := civ.global_position - before
-	assert_almost_eq(Vector2(moved.x, moved.z).length(), Vector2(expected.x, expected.z).length(), 0.05)
-
-
-func test_guard_follow_moves_exactly_one_step() -> void:
-	var g: Node3D = heist._guards[0]
-	g.process_mode = Node.PROCESS_MODE_INHERIT  # follow() only slides when it can process
-	g.global_position = Vector3(0, 0, -5)
-	var leader := Vector3(6, 0, -5)
-	var expected := Hostages.follow_step(g.global_position, leader, 0.25)
-	var before := g.global_position
-	g.follow(leader, 0.25)
-	var moved := g.global_position - before
-	g.process_mode = Node.PROCESS_MODE_DISABLED
 	assert_almost_eq(Vector2(moved.x, moved.z).length(), Vector2(expected.x, expected.z).length(), 0.05)
 
 
@@ -199,7 +228,7 @@ func test_civilian_follow_in_the_physics_frame() -> void:
 	assert_almost_eq(Vector2(moved.x, moved.z).length(), Vector2(expected.x, expected.z).length(), 0.02)
 
 
-func test_only_tied_people_can_be_dragged() -> void:
+func test_only_tied_or_downed_people_can_be_picked_up() -> void:
 	assert_eq(heist.get_take(_target(), _id()), {})
 	assert_eq(heist.get_take("player:%d" % B, _id()), {}, "a free teammate with nothing in hand")
 
@@ -267,19 +296,12 @@ func test_reset_clears_everything() -> void:
 	_tie_civ()
 	heist.request_take_target(_target())
 	heist.reset_state()
-	assert_eq(hostages.dragging(_id()), "")
+	assert_eq(heist.carrying(_id()), "")
 	assert_eq(hostages.hostage_bonus, 0.0)
 	assert_eq(civ.cstate, Civilian.CState.IDLE)
 
 
 # --- Tied players ------------------------------------------------------------------------
-
-func test_tied_player_follows_dragged_by() -> void:
-	var p := Hostages.follow_step(Vector3(0, 0, 0), Vector3(5, 0, 0), 1.0)
-	assert_gt(p.x, 0.0, "moves toward the dragger")
-	assert_lt(p.x, 5.0 - Hostages.FOLLOW_DISTANCE + 0.01, "stays behind them")
-	assert_eq(Hostages.follow_step(Vector3(0, 0, 0), Vector3(1, 0, 0), 1.0), Vector3.ZERO, "already close")
-
 
 func _real_restraints() -> Node:
 	var r = preload("res://scripts/gameplay/restraints.gd").new()
@@ -288,30 +310,27 @@ func _real_restraints() -> Node:
 	return r
 
 
-func test_tied_player_drag_and_no_time() -> void:
+func test_tied_player_picked_up_and_no_time() -> void:
 	var r := _real_restraints()
 	r.tied_ids = PackedInt32Array([B])
 	other.global_position = me.global_position + Vector3(1, 0, 0)
 	heist.request_take_target("player:%d" % B)
-	assert_eq(hostages.dragger_of_player(B), _id())
+	assert_eq(heist.carrying(_id()), "player:%d" % B)
+	r._host_step(0.05)
+	assert_eq(r.grabber_of(B), _id(), "carried counts as held")
 	heist.raise_alarm("test")
 	var start: float = heist.time_left
 	var c: Vector3 = heist.level.hostage_area().get_center()
-	other.global_position = Vector3(c.x, 0.1, c.z)
 	me.global_position = Vector3(c.x + 1, 0.1, c.z)
+	_carry_step()
 	hostages._host_step(0.0)
 	assert_eq(heist.time_left, start, "tied players add no time")
-	assert_eq(hostages.dragger_of_player(B), _id(), "still dragging")
+	assert_eq(heist.carrying(_id()), "player:%d" % B, "still carrying")
 
 
-func test_dragged_player_left_far_behind_is_let_go() -> void:
-	var r := _real_restraints()
-	r.tied_ids = PackedInt32Array([B])
-	other.global_position = me.global_position + Vector3(1, 0, 0)
-	heist.request_take_target("player:%d" % B)
-	me.global_position += Vector3(20, 0, 0)
-	hostages._host_step(0.1)
-	assert_eq(hostages.dragger_of_player(B), 0)
+func test_nobody_grabs_a_standing_teammate() -> void:
+	_real_restraints()
+	assert_eq(heist.get_take("player:%d" % B, _id()), {}, "standing, untied, empty-handed: nothing")
 
 
 # --- Fixes from the code review --------------------------------------------------------
@@ -393,20 +412,22 @@ func test_manager_prompt_uses_his_name() -> void:
 	assert_eq(m.hold_status(_id()).prompt, "Grabbing the manager…")
 
 
-func test_drag_target_disconnect_frees_hand() -> void:
+func test_carried_one_gone_frees_hand() -> void:
 	_tie_civ()
 	heist.request_take_target(_target())
 	civ.free()
-	hostages._host_step(0.1)
-	assert_eq(hostages.dragging(_id()), "")
+	_carry_step()
+	assert_eq(heist.carrying(_id()), "")
 
 
-func test_dragger_disconnect_releases() -> void:
+func test_carrier_gone_drops_them() -> void:
 	_tie_civ()
 	heist.request_take_target(_target())
+	var id := _id()
 	me.free()
-	hostages._host_step(0.1)
-	assert_true(hostages.drags.is_empty())
+	_carry_step()
+	assert_eq(heist.carrying(id), "")
+	assert_eq(heist.get_limp_bodies().carrier_of(_target()), 0)
 
 
 # --- The knot (#279) -------------------------------------------------------------------

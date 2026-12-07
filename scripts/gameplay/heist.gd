@@ -726,10 +726,8 @@ func carried_bag(peer: int):
 
 ## True if `peer` carries loot that slows them down (not light jewelry).
 func carrying_heavy(peer: int) -> bool:
-	if _hostages != null and _hostages.dragging(peer) != "":
-		return true  # dragging a hostage: carry speed, no sprint or jump
 	if _limp_bodies != null and _limp_bodies.carried_by(peer) != null:
-		return true  # a body over the shoulder (#410)
+		return true  # someone in your arms (#410, the pick-up spec)
 	if HandTruck.of_peer(level, peer) != null:
 		return true  # wheeling the hand truck (#259): no sprint or jump
 	if GoldCart.helping(self, peer) != null or BullionCart.helping(level, peer) != null:
@@ -758,7 +756,7 @@ func _carry_speed_with(peer: int, normal: float, truck: HandTruck) -> float:
 	var bag = carried_bag(peer)
 	if bag != null and bag.has_method("carry_speed"):
 		return bag.carry_speed(normal)  # the Founder's Statue (founder_statue.gd), a gold bar
-	var dragging := _hostages != null and _hostages.dragging(peer) != ""
+	var dragging := carrying(peer) != ""
 	if truck != null and not dragging and (bag == null or HandTruck.is_drum(bag)):
 		return truck.pace_for(peer)  # the truck rolls a drum (or nothing), not other loot or a hostage
 	return HandTruck.DRUM_SPEED if HandTruck.is_drum(bag) else normal
@@ -782,8 +780,10 @@ func is_acting(peer: int) -> bool:
 		return true  # taking someone down
 	if _weapons != null and _weapons.actions.has(peer):
 		return true  # holding someone up, tasing, firing
-	if _hostages != null and (_hostages.actions.has(peer) or _hostages.dragging(peer) != ""):
-		return true  # grabbing, tying, untying or dragging a civilian
+	if _hostages != null and _hostages.actions.has(peer):
+		return true  # grabbing, tying or untying a civilian
+	if carrying(peer) != "":
+		return true  # someone in your arms
 	return _teller != null and (_teller.escorted_by == peer or _teller.grabbing_by == peer)
 
 
@@ -803,6 +803,12 @@ func get_knock_downs() -> KnockDownWatch:
 ## Knocked-out bodies (#409): LimpBodies, or null before the level is built.
 func get_limp_bodies() -> LimpBodies:
 	return _limp_bodies
+
+
+## Who `peer` carries in their arms, as an aim target ("civ:<name>",
+## "guard:<name>", "player:<id>"), or "" (LimpBodies; the pick-up spec).
+func carrying(peer: int) -> String:
+	return _limp_bodies.carrying(peer) if _limp_bodies != null else ""
 
 
 ## Where body `b` (a character from get_bodies()) lies: its LimpBody while it's
@@ -849,14 +855,14 @@ func get_hostages() -> Hostages:
 	return _hostages
 
 
-## Dragging someone (#55) fills your one free hand too.
-## Public (#339): punches, takedowns and drags ask too.
+## Carrying someone (the pick-up spec) fills your hands too.
+## Public (#339): punches, takedowns and pick-ups ask too.
 func hands_full(peer: int) -> bool:
 	return _hands_full(peer)
 
 
 func _hands_full(peer: int) -> bool:
-	return carried_item(peer) != null or (_hostages != null and _hostages.dragging(peer) != "") \
+	return carried_item(peer) != null \
 		or (_limp_bodies != null and _limp_bodies.carried_by(peer) != null) \
 		or GoldCart.helping(self, peer) != null or BullionCart.helping(level, peer) != null  # both hands on a cart (#339, #506)
 
@@ -1407,11 +1413,8 @@ func request_drop() -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if _hostages.dragging(sender) != "":
-		_hostages.stop_drag(sender)  # G puts a dragged hostage down
-		return
 	if _limp_bodies != null and _limp_bodies.carried_by(sender) != null:
-		_limp_bodies.drop(sender)  # G puts a carried body down (#410)
+		_limp_bodies.drop(sender)  # G puts whoever you carry down (#410)
 		return
 	var item = carried_item(sender)
 	var p := get_player(sender)
@@ -1429,17 +1432,17 @@ func request_drop() -> void:
 
 
 ## What `peer` can take from `target` with the T key: {prompt, time} or {}.
-## Hold-to-take a teammate's loot: a hand-off or a theft (it's a separate key
-## because E on a player is grab/tie). You must be free and empty-handed; they
-## must be carrying and not guard-caught (being held is fine).
+## Pick up anyone down or tied (LimpBodies, the pick-up spec), or
+## hold-to-take a teammate's loot: a hand-off or a theft (it's a separate key
+## because E on a player is tie/untie). You must be free and empty-handed; they
+## must be carrying and not guard-caught (being carried is fine).
 func get_take(target: String, peer: int) -> Dictionary:
-	var limp := _limp_bodies.body_for_target(target) if _limp_bodies != null and is_active() else null
-	if limp != null:
-		return _limp_bodies.offer(peer, limp)  # a limp body: over the shoulder, not dragged (#410)
-	if _hostages != null:
-		var drag := _hostages.get_drag(target, peer)  # T on a tied civilian or player: drag them
-		if not drag.is_empty():
-			return drag
+	if _limp_bodies != null and is_active():
+		if _limp_bodies.body_for_target(target) != null:
+			return _limp_bodies.offer_target(peer, target)  # someone limp: into your arms (#410)
+		var pick := _limp_bodies.offer_target(peer, target)  # someone tied: the same
+		if not pick.is_empty():
+			return pick
 	if _informant != null and target.begins_with("item:"):
 		var tag := _informant.get_offer(target, peer)  # the informant's tracker (#514): only they see it
 		if not tag.is_empty():
@@ -1459,30 +1462,24 @@ func get_take(target: String, peer: int) -> Dictionary:
 	return {"prompt": tr("Take their %s") % item.describe(), "time": TAKE_TIME}
 
 
-## Hold T on `target` (what player.gd sends): drag a tied civilian or player
-## (#55), or take what a teammate holds.
+## Hold T on `target` (what player.gd sends): pick up someone down or tied
+## (the pick-up spec), or take what a teammate holds.
 @rpc("any_peer", "call_local", "reliable")
 func request_take_target(target: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	var limp := _limp_bodies.body_for_target(target) if _limp_bodies != null else null
-	if limp != null:
-		var pick := _limp_bodies.offer(sender, limp)
+	var pick: Dictionary = _limp_bodies.offer_target(sender, target) if _limp_bodies != null else {}
+	if not pick.is_empty():
 		var me := get_player(sender)
-		if not pick.is_empty() and me != null and hold_ok(sender, target, float(pick.time), true) \
-				and _flat_dist(me.global_position, limp.global_position) <= INTERACT_RANGE + 1.0:
-			_limp_bodies.pick_up(sender, limp)  # (#410)
+		var limp := _limp_bodies.body_for_target(target)
+		var at = limp.global_position if limp != null else _target_position(target)
+		if me != null and at != null and hold_ok(sender, target, float(pick.time), true) \
+				and _flat_dist(me.global_position, at) <= INTERACT_RANGE + 1.0:
+			_limp_bodies.pick_up_target(sender, target)  # (#410)
 		return
-	var drag := _hostages.get_drag(target, sender)
-	if not drag.is_empty():
-		if not hold_ok(sender, target, float(drag.get("time", 0.0)), true):
-			return  # the T hold wasn't really held (K15)
-		var p := get_player(sender)
-		var at = _target_position(target)
-		if p != null and at != null and _flat_dist(p.global_position, at) <= INTERACT_RANGE:
-			_hostages.start_drag(sender, target)
-		return
+	if _limp_bodies != null and _limp_bodies.body_for_target(target) != null:
+		return  # a body nobody may pick up right now
 	if target.begins_with("item:") and _informant != null and _informant.use(target, sender):
 		return  # the tracker (#514): re-checks the role, the hold and the range
 	if target.begins_with("item:") and _slapstick != null:

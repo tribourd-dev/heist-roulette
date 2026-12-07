@@ -831,23 +831,6 @@ func take_cover(seconds: float) -> void:
 	cover_left = maxf(cover_left, seconds)
 
 
-## Host: dragged by a crew member (Hostages): follow `leader`.
-func follow(leader: Vector3, delta: float) -> void:
-	var step := Hostages.follow_step(global_position, leader, delta)
-	if step == Vector3.ZERO:
-		return
-	if is_inside_tree() and can_process() and delta > 0.0:
-		# move_and_slide() moves velocity × the engine's frame time, not `delta`:
-		# scale so it moves exactly `step` (T1, as in teller.gd and civilian.gd).
-		var frame := get_physics_process_delta_time() if Engine.is_in_physics_frame() else get_process_delta_time()
-		velocity = step / maxf(frame, 0.0001)
-		move_and_slide()
-		velocity = Vector3.ZERO
-		Storey.settle(self, delta)  # dragged over an edge: down to the floor
-	else:
-		global_position += step
-
-
 func is_investigating() -> bool:
 	return _investigate_point != null
 

@@ -68,10 +68,10 @@ func test_restraint_prompt_on_another_player() -> void:
 	other.global_position = Vector3(0, 0.1, 1.8)  # 1.2 m in front of me
 	await wait_physics_frames(2)
 	me._update_interaction(0.016, true)
-	assert_eq(me.interact_prompt, "Hold E — Grab")
+	assert_false("Grab" in me.interact_prompt, "no grab of a standing teammate (the pick-up spec)")
 
 
-func test_carrying_teammate_offers_grab_on_e_and_take_on_t() -> void:
+func test_carrying_teammate_offers_take_on_t() -> void:
 	var me := _bank_with_player(Vector3(0, 0.1, 3.0))
 	var other: CharacterBody3D = load("res://scenes/player.tscn").instantiate()
 	other.name = "777"
@@ -81,7 +81,7 @@ func test_carrying_teammate_offers_grab_on_e_and_take_on_t() -> void:
 	heist._bags[0].carried_by = 777  # they carry a $2,500 bag
 	await wait_physics_frames(2)
 	me._update_interaction(0.016, true)
-	assert_eq(me.interact_prompt, "Hold E — Grab")
+	assert_false("Grab" in me.interact_prompt, "no grab (the pick-up spec)")
 	assert_eq(me._take_prompt, "Hold T — Take their loot ($2,500)")
 
 

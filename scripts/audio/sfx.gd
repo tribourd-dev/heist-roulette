@@ -66,6 +66,7 @@ const EVENTS := {
 	"emp_hit_camera": {"sound": "camera_zap", "at": "camera"},
 	"emp_used": {"sound": "emp_blast", "at": "by"},
 	"freed": {"sound": "cuffs_off", "at": "id"},
+	"untied_self": {"sound": "cuffs_off", "at": "id"},  # worked the ropes loose (the pick-up spec)
 	# Guards grab, then cuff (guard-catch): a tackle thud, a wriggle that sends
 	# him into the furniture, a bonk. A rescue is heard as whatever did it.
 	"nabbed": {"sound": "takedown_thud", "at": "id"},

@@ -62,7 +62,7 @@ const PART1: Array[Dictionary] = [
 		"hint": "Look at Ace and hold {take}.", "done": "event:bag_taken"},
 	{"id": "tie", "prompt": "Grab the mannequin (keep holding {interact}). Mouse will tie it up while you hold it.",
 		"hint": "Tying takes two people unless they're cowering in an alarm.", "done": "event:hostage_tied", "any": true},
-	{"id": "body", "prompt": "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Drag it ({take}) out of his sight before his warning fills.",
+	{"id": "body", "prompt": "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Pick it up ({take}) and carry it out of his sight before his warning fills.",
 		"hint": "Out of his sight AND away from where he saw it: real guards walk over and search there. Here, its corner by the whiteboard will do.", "done": "check:body_hidden"},
 	{"id": "untie", "prompt": "Ace got tied up while nobody was looking! Hold {interact} on Ace to untie him.",
 		"hint": "Untying takes one person, 5 seconds.", "done": "check:ace_free"},
@@ -114,7 +114,7 @@ const PART4: Array[Dictionary] = [
 		"hint": "Out cold, one person can tie them. Miss the knot and they yelp.", "done": "event:hostage_tied"},
 	{"id": "f4_weapons", "prompt": "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys.",
 		"hint": "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}. Put the gun away and {talk_to_npc} just talks: anyone on a job will chat back.", "done": "event:held_up"},
-	{"id": "f4_hostage", "prompt": "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time.",
+	{"id": "f4_hostage", "prompt": "Alarm! The police negotiator wants a hostage: pick up the tied mannequin ({take}), carry it out through the roller door onto the street and put it down ({drop}). A released hostage buys time.",
 		"hint": "Look at the mannequin, hold {take}, walk out past the roller door, then press {drop}.", "done": "event:hostage_released"},
 	{"id": "f4_assault", "prompt": "Time's up: the police storm in! Officers don't fall for a punch. Taser one, or get to the van and leave.",
 		"hint": "The van is out front. Hold {interact} on its open back.", "done": "ended"},
@@ -136,7 +136,7 @@ var game: Node
 var _t := 0.0
 var _busy := false  # host: a bot script is running
 ## Host: a guard warned during this step (sightline), and the mannequin was
-## dragged by a player during this step (body).
+## picked up by a player during this step (body).
 var _warned_seen := false
 ## Host, sightline step: every guard has been warning-free at some point this
 ## step (a warning left over from before the step doesn't count).
@@ -500,7 +500,7 @@ static func warning_beaten(warned: bool, guards: Array, alarm: bool) -> bool:
 	return true
 
 
-## Pure: the body lesson is learned. A player dragged the body during the step,
+## Pure: the body lesson is learned. A player picked up the body during the step,
 ## no guard can see it from anywhere on his beat, and every guard has calmed down.
 static func body_hidden(dragged: bool, in_view: bool, guards: Array) -> bool:
 	return dragged and not in_view and warning_beaten(true, guards, false)
@@ -628,10 +628,10 @@ func _step_checks(done: String) -> bool:
 			var m := _mannequin()
 			if m == null or _guard_meters().is_empty():
 				return true  # nothing to hide, or nobody awake to find it: don't get stuck
-			var h = heist.get_hostages()
-			for dragger: int in h.drags:
-				if h.drags[dragger] == "civ:" + m.name and not Network.is_bot(dragger):
-					_body_dragged = true
+			var lb = heist.get_limp_bodies()
+			var carrier: int = lb.carrier_of("civ:" + m.name) if lb != null else 0
+			if carrier != 0 and not Network.is_bot(carrier):
+				_body_dragged = true  # picked up (the pick-up spec)
 			return body_hidden(_body_dragged, _body_in_view(m), _guard_meters()) and not heist.is_alarm()
 	return false
 
@@ -882,15 +882,16 @@ func _prop_up_the_mannequin() -> void:
 	m.global_position = BODY_SPOT
 
 
-## Nobody drags the mannequin into the next step (hands free for untying Ace).
+## Nobody carries the mannequin into the next step (hands free for untying Ace).
 func _let_go_of_the_mannequin() -> void:
 	var m := _mannequin()
-	var h = heist.get_hostages()
-	if m == null or h == null:
+	var lb = heist.get_limp_bodies()
+	if m == null or lb == null or lb.body_for(m) == null:
 		return
-	for dragger: int in h.drags.keys():
-		if h.drags[dragger] == "civ:" + m.name:
-			h.stop_drag(dragger)
+	var carrier: int = lb.carrier_of("civ:" + m.name)
+	if carrier != 0:
+		lb.drop(carrier)
+	lb.wake(m, false)  # on its feet (still tied) where it was
 
 
 func _ace_carries_a_bag() -> void:

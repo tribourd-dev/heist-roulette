@@ -58,15 +58,16 @@ func test_a_tied_hostage_left_outside_is_released() -> void:
 		["hostage_released", {"by": me.name.to_int(), "civilian": str(civ.name), "demanded": false}])
 
 
-func test_nobody_is_released_inside_or_while_dragged() -> void:
+func test_nobody_is_released_inside_or_while_carried() -> void:
 	civ.set_tied(true)
 	civ.global_position = Vector3(0, 0, -3)
 	neg.step(0.1)
 	assert_false(civ.is_released(), "inside")
 	civ.global_position = Vector3(0, 0, 2.5)
-	heist.get_hostages().drags = {me.name.to_int(): "civ:" + str(civ.name)}
+	heist.get_limp_bodies().pick_up_target(me.name.to_int(), "civ:" + str(civ.name))
+	assert_ne(heist.carrying(me.name.to_int()), "", "picked up")
 	neg.step(0.1)
-	assert_false(civ.is_released(), "still being dragged")
+	assert_false(civ.is_released(), "still in someone's arms")
 
 
 func test_no_releases_before_the_alarm() -> void:

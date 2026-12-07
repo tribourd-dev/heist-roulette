@@ -1,7 +1,7 @@
 class_name Hostages
 extends Node
-## Hostages (#55): grabbing, tying, untying and dragging civilians, dragging tied
-## players, and the hostage area that buys police time.
+## Hostages (#55): grabbing, tying and untying civilians (and tying out-cold
+## guards), and the hostage area that buys police time.
 ## Rules: docs/superpowers/specs/2026-11-28-levels-hostages-design.md
 ##
 ## E (interaction provider, host-timed holds like restraints.gd):
@@ -10,14 +10,14 @@ extends Node
 ## - a held civilian (someone else is holding them) or one cowering in the alarm:
 ##   "Tie them up" (3 s, one person).
 ## - a tied civilian: "Untie them" (3 s, anyone: a deniable sabotage).
-## T on a tied civilian or tied player: drag them (heist.get_take/request_take_target).
-##   It uses your hand slot and carry speed; G puts them down.
+## T on anyone tied or out cold picks them up (LimpBodies, the pick-up spec:
+##   docs/superpowers/specs/2026-12-06-pick-up-design.md); nothing is dragged.
 ## While the police are coming, each tied civilian in the level's hostage area
 ## adds BONUS seconds the first time (MAX_BONUS per heist); untying one that
 ## counted takes BONUS back off, once. Tied players add no time.
 ##
-## Created by heist.gd. Everything is decided on the host; drags and the bonus
-## are synced for the HUD and for dragged players (who move themselves).
+## Created by heist.gd. Everything is decided on the host; the bonus and the
+## actions are synced for the HUD.
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
@@ -38,8 +38,6 @@ const MAX_BONUS := 30.0
 var heist: Node
 
 # --- Synced (host -> everyone) ---------------------------------------------------
-## dragger peer id -> "civ:<name>" or "player:<id>"
-var drags := {}
 ## Seconds added to the police timer this heist.
 var hostage_bonus := 0.0
 ## actor peer id -> [kind, civilian name, progress 0..1, at the knot (#279)] (HUD)
@@ -55,11 +53,10 @@ var _penalized: Array[String] = []
 func _ready() -> void:
 	add_to_group("hostages")
 	add_to_group("interaction_providers")
-	NetUtil.add_sync(self, [".:drags", ".:hostage_bonus", ".:actions"])
+	NetUtil.add_sync(self, [".:hostage_bonus", ".:actions"])
 
 
 func reset() -> void:
-	drags = {}
 	actions = {}
 	hostage_bonus = 0.0
 	_active.clear()
@@ -69,20 +66,7 @@ func reset() -> void:
 
 # --- Queries (every peer) ---------------------------------------------------------------
 
-## What `peer` is dragging ("civ:<name>" / "player:<id>"), or "".
-func dragging(peer: int) -> String:
-	return drags.get(peer, "")
-
-
-## Who is dragging tied player `id`, or 0.
-func dragger_of_player(id: int) -> int:
-	for dragger in drags:
-		if drags[dragger] == "player:%d" % id:
-			return dragger
-	return 0
-
-
-## Where a dragged tied player moves this frame: toward `leader`, stopping
+## Where a held civilian moves this frame: toward `leader`, stopping
 ## FOLLOW_DISTANCE short. Returns the step to take (Vector3.ZERO when close). Pure.
 static func follow_step(pos: Vector3, leader: Vector3, delta: float) -> Vector3:
 	var to := Vector3(leader.x - pos.x, 0.0, leader.z - pos.z)
@@ -97,7 +81,7 @@ static func follow_step(pos: Vector3, leader: Vector3, delta: float) -> Vector3:
 func get_interaction(target: String, peer: int) -> Dictionary:
 	if heist != null and heist.is_active() and target.begins_with("guard:") and _free(peer):
 		var g := _guard(target.substr(6))
-		if g == null or drags.values().has(target):
+		if g == null or _carried(target):
 			return {}
 		if g.tied:
 			return {"prompt": "Untie them", "time": UNTIE_TIME, "hold_action": "untie_guard:" + g.name}
@@ -107,7 +91,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	if heist == null or not heist.is_active() or not target.begins_with("civ:") or not _free(peer):
 		return {}
 	var civ := _civ(target.substr(4))
-	if civ == null or _civ_dragger(civ) != 0:
+	if civ == null or _carried(target):
 		return {}
 	var cloner = heist.carried_item(peer)
 	if cloner != null and cloner.get("tool_id") == "keycard_cloner":
@@ -122,7 +106,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 			return {"prompt": "Untie them", "time": UNTIE_TIME, "hold_action": "untie_civ:" + civ.name}
 		Civilian.CState.HELD, Civilian.CState.PANIC, Civilian.CState.OUT:
 			return {"prompt": "Tie them up", "time": TIE_TIME, "hold_action": "tie_civ:" + civ.name}
-	if dragging(peer) != "":
+	if _carrying(peer):
 		return {}
 	return {"prompt": tr("Grab the %s") % tr(civ.role_name), "time": GRAB_TIME, "hold_action": "grab_civ:" + civ.name}
 
@@ -227,46 +211,6 @@ func request_action_end() -> void:
 		_end(_sender())
 
 
-# --- Dragging (T / G, via heist.gd) ----------------------------------------------------------
-
-## What T on `target` offers `peer`: {prompt, time} or {}.
-func get_drag(target: String, peer: int) -> Dictionary:
-	if heist == null or not heist.is_active() or not _free(peer):
-		return {}
-	if heist.hands_full(peer) or drags.values().has(target):  # incl. the gold cart's other side (#339)
-		return {}
-	if target.begins_with("civ:"):
-		var civ := _civ(target.substr(4))
-		if civ == null or not (civ.cstate == Civilian.CState.TIED or civ.cstate == Civilian.CState.OUT):
-			return {}
-	elif target.begins_with("guard:"):
-		var g := _guard(target.substr(6))
-		if g == null or not g.is_out():
-			return {}
-	elif target.begins_with("player:"):
-		var id := target.substr(7).to_int()
-		var r := _restraints()
-		if id == peer or r == null or not r.is_tied(id):
-			return {}
-	else:
-		return {}
-	return {"prompt": "Drag them", "time": 0.5}
-
-
-## Host: start dragging (already range-checked by heist.gd).
-func start_drag(peer: int, target: String) -> void:
-	if not get_drag(target, peer).is_empty():
-		drags[peer] = target
-		drags = drags.duplicate()  # reassign so the synchronizer sees the change
-
-
-## Host: put them down (G).
-func stop_drag(peer: int) -> void:
-	if drags.has(peer):
-		drags.erase(peer)
-		drags = drags.duplicate()
-
-
 # --- Host logic ---------------------------------------------------------------------------
 
 ## `auto_knot`: the knot pulls itself tight (dev runs and bots act through
@@ -332,15 +276,13 @@ func _physics_process(delta: float) -> void:
 
 func _host_step(delta: float) -> void:
 	if heist == null or not heist.is_active():
-		if not _active.is_empty() or not drags.is_empty():
+		if not _active.is_empty():
 			_active.clear()
-			drags = {}
 			_publish_actions()
 		return
 	for actor in _active.keys():
 		if not _step_action(actor, _active[actor], delta):
 			_end(actor)
-	_step_drags(delta)
 	_step_area()
 	_publish_actions()
 
@@ -372,8 +314,8 @@ func _step_action(actor: int, a: Dictionary, delta: float) -> bool:
 		"tie_civ":
 			var can_tie: bool = (civ.cstate == Civilian.CState.HELD and _holder_of(civ) != actor) \
 				or civ.cstate == Civilian.CState.PANIC or civ.cstate == Civilian.CState.OUT
-			if dist > ACTION_RANGE or not can_tie:
-				return false
+			if dist > ACTION_RANGE or not can_tie or _carried("civ:" + str(civ.name)):
+				return false  # out of reach, or picked up mid-tie
 			if _tie_tick(actor, a, delta):
 				var holder := _holder_of(civ)
 				if holder != 0:
@@ -383,7 +325,7 @@ func _step_action(actor: int, a: Dictionary, delta: float) -> bool:
 				return false
 			return true
 		"untie_civ":
-			if dist > ACTION_RANGE or civ.cstate != Civilian.CState.TIED:
+			if dist > ACTION_RANGE or civ.cstate != Civilian.CState.TIED or _carried("civ:" + str(civ.name)):
 				return false
 			a.t += delta
 			if a.t >= UNTIE_TIME:
@@ -400,40 +342,8 @@ func _untie(civ: Civilian, by: int) -> void:
 		_penalized.append(n)  # take back exactly what they bought, once
 		heist.time_left = maxf(0.0, heist.time_left - added)
 		heist.heist_event.emit("hostage_bonus", {"seconds": -added})
-	for dragger in drags.keys():
-		if drags[dragger] == "civ:" + n:
-			stop_drag(dragger)
 	civ.set_tied(false)
 	heist.heist_event.emit("hostage_untied", {"by": by, "civilian": n})
-
-
-func _step_drags(delta: float) -> void:
-	for dragger in drags.keys():
-		var p: Node3D = heist.get_player(dragger)
-		var target: String = drags[dragger]
-		if p == null or not _free(dragger):
-			stop_drag(dragger)
-			continue
-		if target.begins_with("civ:"):
-			var civ := _civ(target.substr(4))
-			if civ == null or not (civ.cstate == Civilian.CState.TIED or civ.cstate == Civilian.CState.OUT) \
-					or _flat(p.global_position, civ.global_position) > BREAK_RANGE + 2.0:
-				stop_drag(dragger)
-				continue
-			civ.follow(p.global_position, delta)
-		elif target.begins_with("guard:"):
-			var g := _guard(target.substr(6))
-			if g == null or not g.is_out() or _flat(p.global_position, g.global_position) > BREAK_RANGE + 2.0:
-				stop_drag(dragger)
-				continue
-			g.follow(p.global_position, delta)
-		else:
-			var id := target.substr(7).to_int()
-			var r := _restraints()
-			var them: Node3D = heist.get_player(id)
-			if them == null or r == null or not r.is_tied(id) \
-					or _flat(p.global_position, them.global_position) > BREAK_RANGE + 2.0:
-				stop_drag(dragger)  # gone, untied, or stuck far behind
 
 
 ## While the police are coming: tied civilians in the hostage area buy time.
@@ -490,7 +400,7 @@ func _step_guard_action(actor: int, a: Dictionary, delta: float) -> bool:
 	if g == null or p == null or not _free(actor) or _flat(p.global_position, g.global_position) > ACTION_RANGE:
 		return false
 	var ok: bool = (g.is_down() and not g.tied) if a.kind == "tie_guard" else g.tied
-	if not ok:
+	if not ok or _carried("guard:" + str(g.name)):  # picked up mid-tie (or untie): it stops
 		return false
 	if a.kind == "tie_guard":
 		if not _tie_tick(actor, a, delta):
@@ -514,11 +424,16 @@ func _holder_of(civ: Civilian) -> int:
 	return -1 if civ.cstate == Civilian.CState.HELD else 0
 
 
-func _civ_dragger(civ: Civilian) -> int:
-	for dragger in drags:
-		if drags[dragger] == "civ:" + civ.name:
-			return dragger
-	return 0
+## Is someone carrying whoever aim target `target` names (LimpBodies)?
+func _carried(target: String) -> bool:
+	var lb = heist.get_limp_bodies() if heist != null and heist.has_method("get_limp_bodies") else null
+	return lb != null and lb.carrier_of(target) != 0
+
+
+## Is `peer` carrying someone (LimpBodies)?
+func _carrying(peer: int) -> bool:
+	var lb = heist.get_limp_bodies() if heist != null and heist.has_method("get_limp_bodies") else null
+	return lb != null and lb.carried_by(peer) != null
 
 
 ## Can `peer` act: not caught, held or tied.

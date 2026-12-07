@@ -276,24 +276,24 @@ func test_body_step_props_the_tied_mannequin_in_view() -> void:
 	assert_almost_eq(m.global_position.x, Tutorial.BODY_SPOT.x, 0.01)
 	assert_true(m in heist.get_bodies(), "a guard who sees it warns")
 	tut._process(1.0)
-	assert_eq(tut.current().id, "body", "nobody dragged it yet")
+	assert_eq(tut.current().id, "body", "nobody picked it up yet")
 
 
-func test_body_step_done_once_dragged_out_of_sight() -> void:
+func test_body_step_done_once_carried_out_of_sight() -> void:
 	_started()
 	heist.unmasked_ids = PackedInt32Array()
 	_goto("body")
 	var m: Civilian = tut._mannequin()
 	me.global_position = m.global_position + Vector3(0.8, 0, 0)
 	heist.request_take_target("civ:" + m.name)
-	assert_eq(heist.get_hostages().dragging(_id()), "civ:" + m.name)
-	m.global_position = Vector3(-10, 0, -2.5)  # dragged back to its corner, out of his range
+	assert_eq(heist.carrying(_id()), "civ:" + m.name)
+	m.global_position = Vector3(-10, 0, -2.5)  # carried back to its corner, out of his range
 	me.global_position = Vector3(-11, 0.1, -2.0)
 	_guard().warning = 0.0
 	_guard().suspicion = 0.0
 	tut._process(1.0)
 	assert_eq(tut.current().id, "untie")
-	assert_eq(heist.get_hostages().dragging(_id()), "", "hands free for untying Ace")
+	assert_eq(heist.carrying(_id()), "", "hands free for untying Ace")
 
 
 # --- The score line ------------------------------------------------------------------------
