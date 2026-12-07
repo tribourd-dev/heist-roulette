@@ -35,6 +35,7 @@ const DEFS := {
 	"puzzle_pump": {"timeout": 150.0, "about": "Jewellers, guards, staff and cameras on hold (#632): bolt cutters at the back gate; E opens the pump (no hold); one snap shut squeaks (a 6 m noise, no alarm, the gate still chained); one steady squeeze bites; Esc, E again within 10 s keeps the bite; three more steady squeezes cut the chain. Then the cellar hatch's padlock with the pad's right trigger, pulled smoothly four times"},  # i18n-ignore
 	"puzzle_circle": {"timeout": 150.0, "about": "Jewellers, guards and cameras on hold (#631): the glass cutter at a display case; E opens the circle (no hold); the wheel dragged off the line fills the crack meter: a crack (an 8 m noise; never the alarm, the glass holds, the cut lost); half traced, Esc, E again within 10 s: the half kept; round the rest, click the suction cup: the case opens quietly. The next case with the pad (left stick round, right trigger down, A pops)"},  # i18n-ignore
 	"puzzle_pins": {"timeout": 120.0, "about": "Bank, guards on hold (#629): lockpicks at the office door; E opens the pins puzzle (no hold); a loose pin goes nowhere; one pin set; the next pushed too far: boing (no noise), the set pin pops out; Esc keeps the rest; E reopens and the pins are pushed home: the door opens. Shut it again: picked with the pad (stick and right trigger)"},  # i18n-ignore
+	"puzzle_phone": {"timeout": 150.0, "about": "Jewellers, guards, staff and cameras on hold (#633): bolt cutters at the pay phone; E opens the tangle (no hold); a wrong snip rings the phone (an 8 m noise, no alarm, still working) and that wire stays gone through Esc and E; the right snip cuts the line. Ripped out: the rewire, 6 wires dragged in, the handset let go short (a clatter, 3 m), then hung on its cradle: taped together, with the rewire's clunk. Cut again with the pad: a fresh tangle, the stick and A"},  # i18n-ignore
 	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and slip (a ragdoll for 1.5 s, the lockpicks drop close by, up where you land); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
@@ -201,6 +202,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _puzzle_circle(r)
 		"puzzle_pump":
 			await _puzzle_pump(r)
+		"puzzle_phone":
+			await _puzzle_phone(r)
 		"puzzle_password":
 			await _puzzle_password(r)
 		"punch":
@@ -2254,6 +2257,116 @@ static func phone_front(phone: PayPhone) -> Vector3:
 	var out := phone.global_basis * Vector3(lp.x, 0, lp.z)
 	out = out.normalized() if out.length() > 0.01 else Vector3(-signf(phone.global_position.x), 0, 0)
 	return Vector3(phone.global_position.x, phone.global_position.y - 1.2, phone.global_position.z) + out * 1.05
+
+
+## The pay phone's own puzzles (#633) at the jewellers, solo: the tangle with the
+## mouse (a ring, kept through Esc), the rewire (6 wires, a clatter, the
+## handset hung), and a fresh tangle after the repair with the pad.
+static func _puzzle_phone(r: ScenarioRunner) -> void:
+	Levels.all_levels = true  # a post-launch target: on the board for this run
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not r.check("picked the jewellers", true, await pick_job(r, "jewelry", true)):
+		return
+	await r.frames(10)
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c: Node in h.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	h.cameras_on = false
+	var phone: PayPhone = h.get_pay_phone()
+	if not r.check("the jewellers' pay phone", true, phone != null):
+		return
+	if not await take_tool(r, "bolt_cutters"):
+		return
+	var rings := [0]
+	var clatters := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "phone_ring":
+			rings[0] += 1
+		elif kind == "handset_clatter":
+			clatters[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	await place(r, phone_front(phone), false)
+	await r.aim_at(phone.global_position)
+	await r.frames(3)
+	r.check("the prompt offers the cut as a press", true, "Cut the phone line" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the tangle", true, panel != null and panel.is_open() and panel.view() is TangleView):
+		return
+	await r.frames(3)
+	await r.shot("puzzle_tangle_open")
+	var tv: TangleView = panel.view()
+	var at := tv.get_global_rect().position
+	var right := PuzzleTangle.answer(tv.state)
+	var wrong := (right + 1) % PuzzleTangle.WIRES
+	noises.clear()  # footsteps on the way
+	await r.click_at(at + tv.snip_pos(wrong), "snip %d (wrong)" % wrong)
+	await r.wait(0.3)
+	r.note("noises after the snip: %s" % str(noises))
+	r.check("a wrong snip: the phone rings (8 m), no alarm, still working", [1, true, false, true],
+		[rings[0], PayPhone.NOISE_RADIUS in noises, h.is_alarm(), phone.works()])
+	await r.key(KEY_ESCAPE)
+	await r.wait(0.4)
+	await r.tap("interact")
+	tv = panel.view()
+	if not r.check("E reopened it with that wire still gone", [true, true], [panel.is_open(), tv != null and bool(tv.state.snipped[wrong])]):
+		return
+	await r.frames(3)  # laid out
+	at = tv.get_global_rect().position
+	await r.click_at(at + tv.snip_pos(right), "snip %d (the phone's)" % right)
+	var cut := await r.wait_for(func() -> bool: return not phone.works() and not panel.is_open(), 6.0)
+	r.check("the right snip cut the line quietly", [true, "cut", "solved", 1], [cut, phone.how, panel.last_close, rings[0]])
+	# Ripped out: the rewire.
+	phone.how = "ripped"  # set-up: as if ripped out (the cutters in hand cut instead)
+	await r.wait(0.5)
+	await r.aim_at(phone.global_position)
+	await r.frames(3)
+	await r.tap("interact")
+	var rv: RewireView = panel.view() as RewireView
+	if not r.check("E opened the rewire", true, panel.is_open() and rv != null):
+		return
+	await r.frames(3)
+	at = rv.get_global_rect().position
+	for i in PuzzleRewire.PAIRS:
+		await r.drag(at + rv.stub_pos(i), at + rv.slot_pos(PuzzleWires.partner_slot(rv.state, i)), "wire %d" % i)
+	r.check("six wires in", true, PuzzleRewire.wired(rv.state))
+	await r.shot("puzzle_rewire_wired")
+	noises.clear()
+	var start := rv.handset_pos()
+	await r.drag(at + start, at + start.lerp(rv.cradle_pos(), 0.5), "handset, let go short")
+	await r.wait(0.3)
+	r.check("let go short: a clatter (3 m), still dangling", [1, true, false],
+		[clatters[0], PuzzleRewire.CLATTER_NOISE in noises, bool(rv.state.clipped)])
+	await r.wait(PuzzleRewire.CLATTER_LOCK + 0.6)  # the lock, and the swing back
+	await r.drag(at + rv.handset_pos(), at + rv.cradle_pos(), "handset onto the cradle")
+	var fixed := await r.wait_for(func() -> bool: return phone.works() and not panel.is_open(), 8.0)
+	r.check("hung up: taped together, with the rewire's clunk", [true, "taped", true],
+		[fixed, phone.repaired, PayPhone.REWIRE_NOISE in noises])
+	# Cut again with the pad: a fresh tangle (the repair rewired it).
+	await r.wait(0.5)
+	await r.aim_at(phone.global_position)
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)  # interact
+	tv = panel.view() as TangleView
+	if not r.check("the pad's X opened a fresh tangle", [true, false], [tv != null, tv != null and true in tv.state.snipped]):
+		return
+	await r.frames(3)
+	right = PuzzleTangle.answer(tv.state)
+	var guard := 0
+	while tv._pad_j != right and guard < 8:
+		await r.joy_flick(JOY_AXIS_LEFT_X, 1.0)
+		guard += 1
+	await r.joy_button(JOY_BUTTON_A)
+	cut = await r.wait_for(func() -> bool: return not phone.works() and not panel.is_open(), 6.0)
+	r.check("cut with the pad (stick and A), no ring", [true, 1], [cut, rings[0]])
 
 
 ## The wires view's ends in canvas coordinates.

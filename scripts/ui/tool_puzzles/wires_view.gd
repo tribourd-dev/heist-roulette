@@ -34,12 +34,17 @@ func pairs() -> int:
 	return int(state.get("pairs", 0))
 
 
+## The height the wires use (the rewire view keeps a strip under them, #633).
+func wires_height() -> float:
+	return size.y
+
+
 func stub_pos(i: int) -> Vector2:
-	return Vector2(size.x * 0.16, size.y * (i + 0.5) / float(maxi(pairs(), 1)))
+	return Vector2(size.x * 0.16, wires_height() * (i + 0.5) / float(maxi(pairs(), 1)))
 
 
 func slot_pos(j: int) -> Vector2:
-	return Vector2(size.x * 0.84, size.y * (j + 0.5) / float(maxi(pairs(), 1)))
+	return Vector2(size.x * 0.84, wires_height() * (j + 0.5) / float(maxi(pairs(), 1)))
 
 
 func _stub_at(p: Vector2) -> int:
@@ -147,8 +152,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.13, 0.16, 0.92))
-	draw_rect(Rect2(Vector2(size.x * 0.05, 4), Vector2(size.x * 0.06, size.y - 8)), Color(0.3, 0.3, 0.34))  # the wall box
-	draw_rect(Rect2(Vector2(size.x * 0.89, 4), Vector2(size.x * 0.06, size.y - 8)), Color(0.3, 0.3, 0.34))  # the phone's block
+	var h := wires_height()
+	draw_rect(Rect2(Vector2(size.x * 0.05, 4), Vector2(size.x * 0.06, h - 8)), Color(0.3, 0.3, 0.34))  # the wall box
+	draw_rect(Rect2(Vector2(size.x * 0.89, 4), Vector2(size.x * 0.06, h - 8)), Color(0.3, 0.3, 0.34))  # the phone's block
 	for i in pairs():
 		var c: Color = PuzzleWires.COLOURS[i]
 		var a := Vector2(size.x * 0.11, stub_pos(i).y)
@@ -168,7 +174,7 @@ func _draw() -> void:
 		_draw_end(slot_pos(j), w)
 		if easy and _drag >= 0 and w == _drag:
 			draw_arc(slot_pos(j), END_RADIUS + 8.0, 0.0, TAU, 24, Color(1, 1, 1, 0.9), 3.0)  # Easier: the right partner glows
-	if _pad_on:
+	if _pad_on and not PuzzleWires.solved(state):  # (the rewire's handset takes the pad after, #633)
 		var at := stub_pos(_pad_row) if _pad_side == 0 else slot_pos(_pad_row)
 		draw_arc(at, END_RADIUS + 12.0, 0.0, TAU, 24, Color(1, 0.9, 0.3), 3.0)
 	if _spark_t > 0.0 and _spark_at != Vector2.INF:

@@ -122,8 +122,9 @@ func step_for(sender: int, target: String) -> void:
 	_first_squeeze(sender, target)
 
 
-## Host: a pump's lemon squeaks on the first squeeze of each opening (a bite
-## or a squeak reported), not on opening the panel (#632 review).
+## Host: the cutters' lemon squeaks on the first squeeze of each opening (a
+## bite or a squeak reported; the phone's first snip, #633), not on opening the
+## panel (#632 review).
 func _first_squeeze(sender: int, target: String) -> void:
 	var o: Dictionary = _open.get(sender, {})
 	if o.get("lemon_wait", false):
@@ -209,8 +210,8 @@ func open_for(sender: int, target: String) -> bool:
 		return false
 	_close(sender)  # one puzzle at a time: an earlier opening's time is banked
 	_open[sender] = {"target": target, "puzzle": str(found.info.puzzle), "t": _now(), "pos": p.global_position,
-		"lemon_wait": str(found.info.puzzle) == "pump"}  # the pump's lemon waits for the first squeeze
-	if heist.get("_lemons") != null and str(found.info.puzzle) != "pump":
+		"lemon_wait": str(found.info.puzzle) in ToolPuzzles.LEMON_ON_STEP}  # the cutters' lemon waits for the first squeeze or snip
+	if heist.get("_lemons") != null and str(found.info.puzzle) not in ToolPuzzles.LEMON_ON_STEP:
 		heist._lemons.on_hold_start(sender, target)  # a lemon blue-screens or squeaks (#336)
 	var w := working.duplicate()
 	w[sender] = {"target": target, "pos": at, "ticks": 0}
@@ -234,7 +235,7 @@ func mistake_for(sender: int, target: String, kind: String) -> bool:
 	var from: Vector3 = o.pos
 	if p == null or Vector2(p.global_position.x - from.x, p.global_position.z - from.z).length() > HoldGate.MOVE_LIMIT:
 		return false  # walked off with it "open": no noises on demand from across the room
-	_first_squeeze(sender, target)  # a squeak is a squeeze too
+	_first_squeeze(sender, target)  # a squeak is a squeeze too, a wrong snip a snip
 	if str(o.puzzle) == "pins" and kind == "boing":
 		_pin_boing(sender)  # the same on every door, whoever offers it (#629)
 	elif str(o.puzzle) == "password" and kind == "beep":

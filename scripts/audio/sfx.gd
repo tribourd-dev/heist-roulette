@@ -135,6 +135,8 @@ const EVENTS := {
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	# A repaired line (#512): a splice twist / a rewire clunk to come (ASSET_MANIFEST); silent until then.
 	"phone_repaired": {"sound": "", "at": ""},
+	"phone_ring": {"sound": "phone_ring", "at": "by"},  # a wrong wire snipped in the phone's tangle (#633): one loud ring
+	"handset_clatter": {"sound": "tool_drop", "at": "by"},  # the handset dropped short of its cradle (#633); its own clatter to come (ASSET_MANIFEST)
 	"wire_spark": {"sound": "camera_zap", "at": "by"},  # a wrong wire while splicing (#628); its own zap to come (ASSET_MANIFEST)
 	"laptop_beep": {"sound": "mantrap_buzzer", "at": "by"},  # a wrong laptop password (#630): the man-trap buzzer until its own (ASSET_MANIFEST)
 	"glass_crack": {"sound": "lemon_snap", "at": "by"},  # a crack while tracing the glass cutter's circle (#631): a snap, not the alarmed smash; its own crack to come (ASSET_MANIFEST)

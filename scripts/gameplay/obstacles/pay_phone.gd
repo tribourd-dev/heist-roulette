@@ -120,14 +120,15 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return super(target, peer)
 	if target != interact_id or heist == null or not heist.is_active() or not heist.can_act(peer):
 		return {}
-	return repair_offer(how)
+	return repair_offer(how, repairs)
 
 
-## What repairing a phone killed `dead_how` takes. Pure.
-static func repair_offer(dead_how: String) -> Dictionary:
-	if dead_how == "ripped":
-		return {"prompt": "Rewire the phone", "time": REWIRE_TIME}
-	return {"prompt": "Splice the line", "time": SPLICE_TIME, "puzzle": "wires"}  # wire matching (#628)
+## What repairing a phone killed `dead_how` takes, after `rev` repairs (each
+## repair is fresh wiring: the puzzle starts over, #633). Pure.
+static func repair_offer(dead_how: String, rev := 0) -> Dictionary:
+	if dead_how == "ripped":  # more wires, then clip the handset (#633)
+		return {"prompt": "Rewire the phone", "time": REWIRE_TIME, "puzzle": "rewire", "rev": rev}
+	return {"prompt": "Splice the line", "time": SPLICE_TIME, "puzzle": "wires", "rev": rev}  # wire matching (#628)
 
 
 func _offer(peer: int) -> Dictionary:
@@ -139,7 +140,7 @@ func _offer(peer: int) -> Dictionary:
 	if heist.carried_tool(peer) != "bolt_cutters" and has_call_home(peer):
 		return {"prompt": "Make a call", "time": CALL_HOME_HOLD}  # the informant's call (task 4) reads the same
 	if heist.carried_tool(peer) == "bolt_cutters":
-		return {"prompt": "Cut the phone line", "time": CUT_TIME, "tool": "bolt_cutters"}
+		return {"prompt": "Cut the phone line", "time": CUT_TIME, "tool": "bolt_cutters", "puzzle": "tangle", "rev": repairs}  # follow the tangle (#633)
 	return {"prompt": "Rip out the phone (loud)", "time": RIP_TIME, "hint": "Bolt cutters cut the line quietly"}
 
 
@@ -198,12 +199,22 @@ func _repair(peer: int) -> void:
 	heist.heist_event.emit("phone_repaired", {"by": peer, "how": repaired})
 
 
-## Host: a fumble in a repair's puzzle (#628, PuzzleHost checked it): a wrong
-## wire sparks, a small noise at the phone. Never the alarm.
+## Host: a fumble in one of the phone's puzzles (PuzzleHost checked it). Never
+## the alarm by itself:
+## - a wrong wire while splicing or rewiring sparks, a small noise (#628);
+## - the handset dropped short of its cradle clatters, as small (#633);
+## - a wrong wire snipped in the tangle makes the phone ring once, as loud as
+##   ripping it out (NOISE_RADIUS, #633).
 func puzzle_mistake(peer: int, puzzle: String, kind: String) -> void:
-	if puzzle == "wires" and kind == "spark":
+	if puzzle in ["wires", "rewire"] and kind == "spark":
 		heist.make_noise(global_position, PuzzleWires.SPARK_NOISE)
 		heist.heist_event.emit("wire_spark", {"by": peer})
+	elif puzzle == "rewire" and kind == "clatter":
+		heist.make_noise(global_position, PuzzleRewire.CLATTER_NOISE)
+		heist.heist_event.emit("handset_clatter", {"by": peer})
+	elif puzzle == "tangle" and kind == "ring":
+		heist.make_noise(global_position, NOISE_RADIUS)
+		heist.heist_event.emit("phone_ring", {"by": peer})
 
 
 ## Host: `civ` finished a call.
