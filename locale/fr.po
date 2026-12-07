@@ -9374,9 +9374,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "The drill jammed! Re-engage it (%d s before it costs time)"
-#~ msgstr "La perceuse s'est bloquée ! Relancez-la (%d s avant de perdre du temps)"
-
-#~ msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
-#~ msgstr "La perceuse s'est bloquée ! Relancez-la (elle a refroidi : plus lente)"

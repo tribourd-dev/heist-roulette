@@ -9374,9 +9374,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "The drill jammed! Re-engage it (%d s before it costs time)"
-#~ msgstr "钻头卡住了！重新启动它（%d 秒内，否则会耽误时间）"
-
-#~ msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
-#~ msgstr "钻头卡住了！重新启动它（已经冷却：现在更慢）"

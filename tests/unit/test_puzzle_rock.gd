@@ -150,6 +150,37 @@ func test_the_pad_rocks_it_and_never_clanks() -> void:
 	assert_true(PuzzleRock.solved(w.state), "the D-pad and arrows too")
 
 
+func test_reopened_mid_swing_a_slow_swing_doesnt_clank() -> void:
+	var v := _view()
+	_button(v, true)
+	_drag(v, -RockView.SWING_PX, 8)
+	for i in 300:
+		v._process(0.03)  # 9 s on the first view's clock
+	_drag(v, RockView.SWING_PX * 0.5, 4)  # half way back, then Esc
+	var kept: Dictionary = v.state
+	var again := RockView.new()
+	again.setup(kept, false)
+	again.size = Vector2(400, 300)
+	add_child_autofree(again)
+	_button(again, true)
+	_drag(again, RockView.SWING_PX * 0.6, 8)
+	assert_eq([int(again.state.clanks), PuzzleRock.steps(again.state)], [0, 1], "a fresh clock: the swing counts")
+
+
+func test_once_free_the_view_takes_no_more() -> void:
+	var v := _view()
+	_button(v, true)
+	_drag(v, -RockView.SWING_PX, 8)
+	for i in 3:
+		_drag(v, RockView.SWING_PX * (1 if i % 2 == 0 else -1), 8)
+	var heard: Array = []
+	v.mistake.connect(func(k: String) -> void: heard.append(k))
+	var m := InputEventMouseMotion.new()
+	m.relative = Vector2(RockView.SWING_PX * 1.2, 0)
+	v._gui_input(m)
+	assert_eq([heard, PuzzleRock.steps(v.state)], [[], 3])
+
+
 func test_locked_it_doesnt_swing() -> void:
 	var v := _view()
 	v.locked = true
@@ -228,6 +259,24 @@ func test_a_clank_is_a_noise_the_bit_stays_stuck() -> void:
 	assert_eq(noises, [PuzzleRock.CLANK_NOISE])
 	assert_true(heist.get_skill_checks().is_jammed(truck.interact_id))
 	assert_false(truck.open)
+
+
+func test_clanks_at_most_once_a_second() -> void:
+	_host()
+	assert_true(puzzles.open_for(CLIENT, truck.interact_id))
+	truck.puzzle_mistake(CLIENT, "rock", "clank")
+	truck.puzzle_mistake(CLIENT, "rock", "clank")
+	assert_eq(noises, [PuzzleRock.CLANK_NOISE], "no guard lure on demand")
+
+
+func test_rocked_free_in_a_few_seconds_is_not_late() -> void:
+	_host()
+	var skill = heist.get_skill_checks()
+	for i in int(4.5 * 60):  # walk up, open, three swings, a clank: 4.5 s
+		skill._physics_process(1.0 / 60.0)
+	assert_false(skill.drill_use(truck.interact_id, CLIENT, ArmoredTruck.DRILL_TIME))
+	assert_false(bool(skill.drills[truck.interact_id].late), "a puzzle's worth of time is inside the window")
+	assert_gte(SkillChecks.JAM_WINDOW, 8.0)
 
 
 func test_a_forged_instant_rock_is_refused() -> void:

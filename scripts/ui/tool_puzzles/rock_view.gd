@@ -32,6 +32,7 @@ var _notch_t := 0.0
 func setup(s: Dictionary, easier: bool) -> void:
 	easy = easier
 	state = PuzzleRock.with_easy(s, easier)
+	state.left_end = -1000.0  # kept from an earlier opening, its time was on that view's clock (#637 review)
 	custom_minimum_size = Vector2(360, 260)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 

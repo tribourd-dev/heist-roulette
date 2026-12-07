@@ -408,8 +408,8 @@ func _process(delta: float) -> void:
 	if why != "":
 		close(why)
 		return
-	if offer.has("prompt"):
-		_title.text = tr(str(offer.prompt))  # a live prompt (the drill jam's countdown, #637)
+	if offer.get("live_title", false):
+		_title.text = tr(str(offer.prompt))  # a live prompt: the drill jam's countdown (#637)
 	var paused: bool = player.has_method("_hold_paused") and player._hold_paused()
 	if not paused:
 		_clock += delta  # a guard's warning nearby: the clock waits (#379)

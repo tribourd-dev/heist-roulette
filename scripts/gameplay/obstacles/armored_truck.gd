@@ -9,6 +9,10 @@ const SPREAD_TIME := 10.0
 const DRILL_TIME := 12.0
 const NOISE_RADIUS := 15.0
 
+## A jammed drill's clanks at most this often (ms).
+const CLANK_GAP_MS := 1000
+var _clank_ms := -100000
+
 ## Is this the truck with the shipment? (Set by the level from the variant.)
 var loaded := false
 ## What a keyholder's prompts call it ("bring them to the truck").
@@ -44,7 +48,9 @@ func _use(peer: int) -> void:
 ## Host: a clank while rocking a jammed drill free (#637, PuzzleHost checked
 ## it): PuzzleRock.CLANK_NOISE m at the lock; the bit stays stuck.
 func puzzle_mistake(peer: int, puzzle: String, kind: String) -> void:
-	if puzzle == "rock" and kind == "clank":
+	var now := Time.get_ticks_msec()
+	if puzzle == "rock" and kind == "clank" and now - _clank_ms >= CLANK_GAP_MS:  # not a guard lure on demand (#637 review)
+		_clank_ms = now
 		heist.make_noise(global_position, PuzzleRock.CLANK_NOISE)
 		heist.heist_event.emit("drill_clank", {"by": peer, "target": interact_id})
 

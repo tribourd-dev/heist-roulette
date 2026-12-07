@@ -107,11 +107,11 @@ static func lock_after(puzzle: String, easy := false) -> float:
 		"tapes":
 			return PuzzleTapes.WRONG_LOCK  # Easier too: the clip is the cost, and there are fewer tapes
 		"rewire":
-			return PuzzleRewire.CLATTER_LOCK
+			return PuzzleRewire.CLATTER_LOCK  # a spark locks as long (PuzzleWires.SPARK_LOCK)
 		"wave":
 			return 1.0  # the whine: the jammer goes to recharge and the panel closes anyway
 		"rock":
-			return 0.5  # a clank: let go of it a moment  # a spark locks as long (PuzzleWires.SPARK_LOCK)
+			return 0.5  # a clank: let go of it a moment
 	return PuzzleWires.SPARK_LOCK
 
 
