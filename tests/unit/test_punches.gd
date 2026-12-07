@@ -193,15 +193,13 @@ func test_spectators_unmasked_and_full_hands_cant_punch() -> void:
 	assert_false(pn.is_staggered(B))
 
 
-func test_stagger_breaks_a_grab() -> void:
+func test_stagger_breaks_a_tie() -> void:
 	var r = preload("res://scripts/gameplay/restraints.gd").new()
 	r.heist = heist
 	add_child_autofree(r)
-	r.held_by[_id() + 1000] = B  # B holds someone
-	r._active[B] = {"kind": "grab", "target": _id() + 1000, "t": 99.0}
+	r._active[B] = {"kind": "tie", "target": _id() + 1000, "t": 1.0}  # B is tying someone
 	_punch_at(other)
-	assert_false(r.held_by.has(_id() + 1000), "the grab broke")
-	assert_false(r._active.has(B))
+	assert_false(r._active.has(B), "the tie broke off")
 
 
 func test_npc_ko_makes_noise_and_witnesses_panic() -> void:

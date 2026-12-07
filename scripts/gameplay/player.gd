@@ -3,13 +3,13 @@ extends CharacterBody3D
 ## and view (it is the node's multiplayer authority); MultiplayerSynchronizer
 ## sends position, body yaw and head pitch to everyone else.
 ## Heist state (loot, being caught, the vault...) is host-authoritative in heist.gd,
-## and grab/tie state in restraints.gd: this script only *asks* the host to do things.
+## and tie state in restraints.gd: this script only *asks* the host to do things.
 ##
 ## "Hold E" goes to whichever interaction provider (group "interaction_providers",
 ## Restraints first, then the level) has something to offer for what's under the
 ## crosshair. Restraint actions ("hold_action") are timed on the host and last as
-## long as E is held. While held or tied you can only look around; while held,
-## Space struggles.
+## long as E is held. While carried or tied you can only look around: carried,
+## Jump wriggles free; tied, holding Jump works the ropes loose.
 
 const NetUtil := preload("res://scripts/net_util.gd")
 const WALK_SPEED := 4.5
@@ -88,7 +88,8 @@ var _knot_carry := false  # pressed at the knot: the tie goes on without E held
 var _need_release := false
 ## The restraint action this player started and is holding E for: {kind, target}.
 var _active_hold := {}
-# Hold T to take a teammate's loot (separate from E, which is grab/tie on players).
+var _loosen_sent := false  # we told the host we're holding Jump to work the ropes loose
+# Hold T to pick someone up or take a teammate's loot (separate from E, which is tie/untie on players).
 var _take_hold := 0.0
 var _take_target := ""
 var _take_need_release := false
@@ -413,7 +414,7 @@ static func pick_provider(answers: Array[Dictionary]) -> int:
 	return -1
 
 
-## Restraints first (grab/tie/untie a player beats the level's "free teammate"), then the rest.
+## Restraints first (tie/untie a player beats the level's "free teammate"), then the rest.
 static func order_providers(nodes: Array[Node]) -> Array[Node]:
 	var ordered: Array[Node] = []
 	for n in nodes:
@@ -449,7 +450,7 @@ func body_state() -> Dictionary:
 		"toon_look": public_profile.get("toon_look", {}),
 		# The cartoon body's poses (#332).
 		"holding": str(_heist.carried_tool(id)) if _heist != null and _heist.has_method("carried_tool") else "",
-		"dragged": _is_dragged(id),
+		"dragged": false,  # nobody is dragged any more (the pick-up spec): carried bodies are limp
 		"staggered": _punch_state("is_staggered", id),
 		"knocked_out": _punch_state("is_knocked_out", id) or _my_limp_body() != null,  # knocked flat too (#416)
 		"airborne": not is_on_floor(),
@@ -468,7 +469,7 @@ var _punch_cd := 0.0  # our copy of the host's punch cooldown
 var _was_knocked := false
 
 
-## Pure (#332): may a player punch? Empty hands (no bag, tool, drag or grab),
+## Pure (#332): may a player punch? Empty hands (no bag, tool, body or grab),
 ## no weapon (LMB fires it), free (not caught, tied, held or punched), masked.
 static func can_punch(hands_empty: bool, weapon: bool, free_now: bool, masked: bool) -> bool:
 	return hands_empty and not weapon and free_now and masked
@@ -479,18 +480,20 @@ static func punch_speed_cap(staggered: bool, speed: float) -> float:
 	return minf(speed, WALK_SPEED * 0.5) if staggered else speed
 
 
-## Hands free for a punch: nothing carried, nobody dragged or grabbed.
+## Hands free for a punch: nothing carried, nobody in your arms or grabbed.
 func _hands_empty() -> bool:
 	var id := name.to_int()
 	if _heist == null or _heist.carried_item(id) != null or GoldCart.helping(_heist, id) != null \
 			or BullionCart.helping(_heist.get("level"), id) != null:
 		return false
 	var hs = _heist.get_hostages() if _heist.has_method("get_hostages") else null
-	if hs != null and (hs.dragging(id) != "" or str(hs.actions.get(id, [""])[0]) == "grab_civ"):
+	if hs != null and str(hs.actions.get(id, [""])[0]) == "grab_civ":
 		return false
+	if _heist.has_method("carrying") and _heist.carrying(id) != "":
+		return false  # someone in your arms
 	if _heist.has_method("pushing_truck") and _heist.pushing_truck(id):
 		return false
-	return _restraints == null or not id in _restraints.held_by.values()
+	return true
 
 
 ## A press of LMB / RT (`pressed`, a just-pressed edge: no hold latches touched).
@@ -593,11 +596,6 @@ func _ko_tilt(delta: float, knocked: bool, tripped := false) -> void:
 
 func _publish_hint(on: bool) -> void:
 	punch_hint = on
-
-
-func _is_dragged(id: int) -> bool:
-	var h = _heist.get_hostages() if _heist != null and _heist.has_method("get_hostages") else null
-	return h != null and h.drags.values().has("player:%d" % id)
 
 
 ## Punches (#332) asked about `id`: false while there's no Punches node.
@@ -737,7 +735,7 @@ func _process(_delta: float) -> void:
 	_render_remote(Time.get_ticks_msec())
 	var id := name.to_int()
 	if _is_tied(id):
-		_label.text = "TIED — hold E to untie"
+		_label.text = tr("TIED — hold E to untie")
 		_label.modulate = Palette.danger(Palette.enabled())
 	elif _heist != null and _heist.is_cuffed(id):
 		_label.text = "CAUGHT — hold E to free"
@@ -746,7 +744,7 @@ func _process(_delta: float) -> void:
 		_label.text = tr("%s (NABBED! Help!)") % (display_name() + rank_tag())
 		_label.modulate = Palette.danger(Palette.enabled())
 	elif _is_held(id):
-		_label.text = tr("%s (grabbed)") % (display_name() + rank_tag())
+		_label.text = tr("%s (carried)") % (display_name() + rank_tag())
 		_label.modulate = Color(1, 0.7, 0.3)
 	else:
 		_label.text = display_name() + rank_tag()
@@ -815,6 +813,8 @@ func _physics_process(delta: float) -> void:
 	var caught: bool = _heist != null and _heist.is_cuffed(id)
 	var held := _is_held(id)
 	var tied := _is_tied(id)
+	if not tied:
+		_loosen_sent = false  # untied (anywhere: on the floor too), so a re-tie asks afresh
 	var nabbed: bool = _heist != null and _heist.has_method("is_nabbed") and _heist.is_nabbed(id)  # a guard's grip
 	var knocked := _punch_state("is_knocked_out", id) or _my_limp_body() != null  # punched (#332), or knocked flat (#416)
 	var staggered := _punch_state("is_staggered", id)  # punched (#332): wobbling, no actions
@@ -880,15 +880,6 @@ func _physics_process(delta: float) -> void:
 		accel = CARRY_ACCEL if dir.length_squared() > 0.01 else CARRY_DECEL
 	velocity.x = move_toward(velocity.x, dir.x * speed, accel * delta)
 	velocity.z = move_toward(velocity.z, dir.z * speed, accel * delta)
-	if tied:
-		# A tied player being dragged (#55) moves themselves after the dragger.
-		var hostages = _heist.get_hostages() if _heist != null else null
-		var dragger: int = hostages.dragger_of_player(id) if hostages != null else 0
-		var leader: Node3D = _heist.get_player(dragger) if dragger != 0 else null
-		if leader != null:
-			var step := Hostages.follow_step(global_position, leader.global_position, delta)
-			velocity.x = step.x / delta
-			velocity.z = step.z / delta
 
 	# Ladders (Grand Bank, #351): in a climb volume with no loot in hand (a tool
 	# rides in a pocket), forward climbs and back goes down; no falling.
@@ -965,12 +956,18 @@ func _physics_process(delta: float) -> void:
 		_update_interaction(delta, false)
 		interact_prompt = tr("Slipped!") if trip != null and trip.is_tripped(id) else tr("Seeing stars…")
 		if knocked and limp_body != null and limp_body.carried_by != 0:
-			# Carried off (#411): mash Jump to wriggle free.
-			interact_prompt = Glyphs.fill(tr("Carried off! Mash {jump} to wriggle free!"))
-			if mouse_captured and Input.is_action_just_pressed("jump"):
-				_heist.get_punches().request_wriggle.rpc_id(1)
-				if _feel != null:
-					_feel.shake(0.45)
+			if tied:
+				# Carried off, tied (the pick-up spec): no wriggling until the ropes are off.
+				_loosen_input(mouse_captured, true)
+			else:
+				# Carried off (#411): mash Jump to wriggle free.
+				interact_prompt = Glyphs.fill(tr("Carried off! Mash {jump} to wriggle free!"))
+				if mouse_captured and Input.is_action_just_pressed("jump"):
+					_heist.get_punches().request_wriggle.rpc_id(1)
+					if _feel != null:
+						_feel.shake(0.45)
+		elif tied and limp_body != null:
+			_loosen_input(mouse_captured, false)  # thrown or put down, tied: the ropes still
 		_publish_hint(false)
 		return
 	if reading:
@@ -988,11 +985,10 @@ func _physics_process(delta: float) -> void:
 		interact_prompt = _td_prompt if interact_prompt == "" else interact_prompt + "\n" + _td_prompt
 		if _td_progress > 0.0:
 			interact_progress = _td_progress
-	var dragging: bool = _heist != null and _heist.get_hostages() != null and _heist.get_hostages().dragging(id) != ""
 	var pushing: bool = _heist != null and _heist.pushing_truck(id)  # the hand truck (#259)
 	var limp = _heist.get_limp_bodies() if _heist != null and _heist.has_method("get_limp_bodies") else null
-	var shouldering: bool = limp != null and limp.carried_by(id) != null  # a body over the shoulder (#410)
-	if controls_active and not knotting() and (holding or dragging or pushing or shouldering) and Input.is_action_just_pressed("drop"):
+	var shouldering: bool = limp != null and limp.carried_by(id) != null  # someone in your arms (#410)
+	if controls_active and not knotting() and (holding or pushing or shouldering) and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
 	elif controls_active and not knotting() and (holding or shouldering) and Input.is_action_just_pressed("throw"):
 		_heist.request_throw.rpc_id(1)
@@ -1028,13 +1024,7 @@ func _physics_process(delta: float) -> void:
 		interact_progress = catch.struggle_of(id)
 		interact_gauge = {"needle": cuffs, "lo": 0.0, "hi": cuffs}
 	elif tied:
-		interact_prompt = tr("You're TIED UP — talk someone into untying you")
-		interact_progress = 0.0
-	elif held:
-		if mouse_captured and Input.is_action_just_pressed("jump"):
-			_restraints.request_struggle_tap.rpc_id(1)
-		interact_prompt = Glyphs.fill(tr("GRABBED — tap {jump} to struggle free"))
-		interact_progress = _restraints.struggle.get(id, 0.0)
+		_loosen_input(mouse_captured, false)
 
 
 ## Looks at whatever is under the crosshair and handles "hold E".
@@ -1528,7 +1518,20 @@ func knot_panel() -> KnotPanel:
 	return _knot_panel
 
 
-## HUD text and bar while holding E on a grab/tie/untie, from the host's synced progress.
+## Tied (the pick-up spec): hold Jump to work the ropes loose (the host times
+## it; progress is kept). `carried`: someone has you in their arms.
+func _loosen_input(mouse_captured: bool, carried: bool) -> void:
+	var want := mouse_captured and Input.is_action_pressed("jump")
+	if want != _loosen_sent and _restraints != null:
+		_loosen_sent = want
+		_restraints.request_loosen.rpc_id(1, want)
+	var text := tr("Carried off, TIED UP — hold {jump} to work the ropes loose") if carried \
+		else tr("You're TIED UP — hold {jump} to work the ropes loose, or talk someone into untying you")
+	interact_prompt = Glyphs.fill(text)
+	interact_progress = _restraints.loosened(name.to_int()) if _restraints != null and _restraints.has_method("loosened") else 0.0
+
+
+## HUD text and bar while holding E on a tie/untie, from the host's synced progress.
 func _show_active_hold() -> void:
 	var provider: Node = _active_hold.provider
 	if provider.has_method("hold_status"):  # e.g. the teller: the provider says what to show
@@ -1542,13 +1545,9 @@ func _show_active_hold() -> void:
 	var other = get_parent().get_node_or_null(str(target))
 	var who: String = other.display_name() if other != null else "them"
 	var entry: Array = _restraints.actions.get(name.to_int(), [])
-	if _active_hold.kind == "grab" and _restraints.grabber_of(target) == name.to_int():
-		interact_prompt = tr("Holding %s — release E to let go") % who
-		interact_progress = 0.0
-		return
 	if entry.is_empty():
 		interact_prompt = ""  # the host refused or finished it; release E
 		return
-	var verbs := {"grab": tr("Grabbing %s…"), "tie": tr("Tying up %s…"), "untie": tr("Untying %s…")}
+	var verbs := {"tie": tr("Tying up %s…"), "untie": tr("Untying %s…")}
 	interact_prompt = verbs.get(_active_hold.kind, "%s…") % who
 	interact_progress = entry[2]

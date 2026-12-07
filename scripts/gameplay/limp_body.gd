@@ -15,6 +15,9 @@ const HEIGHT := 1.6
 const MASS := 20.0
 ## The torso's centre in the ToonBody's "ko" pose: the toon hangs this far below the sack's centre.
 const TOON_CENTRE := 0.3
+## Carried: this far in front of the carrier's centre, and this high (m).
+const CARRY_AHEAD := 0.65
+const CARRY_UP := 1.0
 
 ## The character it stands in for (a guard, a civilian, a player).
 var character: Node3D
@@ -122,7 +125,23 @@ func _flop(delta: float) -> void:
 		torso.rotation = Vector3(-PI / 2.0, 0, 0)
 
 
-## Over the carrier's shoulder, crossways (its head end to one side).
+## Held in front of the carrier, crossways in their arms (its head end to one
+## side), at chest height: in the carrier's view (pick-up spec). Never through a
+## wall: against one it's pulled back towards the carrier (no waking up, or
+## peeking, on the far side).
 func carried_transform(carrier: Node3D) -> Transform3D:
 	var yaw := Basis(Vector3.UP, carrier.global_rotation.y)
-	return Transform3D(yaw * Basis(Vector3.UP, PI / 2.0), carrier.global_position + yaw.z * 0.3 + Vector3.UP * 1.45)
+	var chest := carrier.global_position + Vector3.UP * CARRY_UP
+	return Transform3D(yaw * Basis(Vector3.UP, PI / 2.0), chest - yaw.z * carry_ahead(carrier, chest, -yaw.z))
+
+
+## How far ahead it can be held from `chest` along `fwd`: CARRY_AHEAD, or short
+## of the first wall (layer 1) so the sack stays on the carrier's side.
+func carry_ahead(carrier: Node3D, chest: Vector3, fwd: Vector3) -> float:
+	if not carrier.is_inside_tree():
+		return CARRY_AHEAD
+	var q := PhysicsRayQueryParameters3D.create(chest, chest + fwd * (CARRY_AHEAD + RADIUS), 1)
+	var hit: Dictionary = carrier.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return CARRY_AHEAD
+	return clampf(chest.distance_to(hit.position) - RADIUS - 0.05, 0.0, CARRY_AHEAD)

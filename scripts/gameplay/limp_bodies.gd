@@ -11,15 +11,20 @@ extends Node
 ##   officers) where the character stood, toppling over (and along a punch).
 ## - While it's limp the character's brain is parked (its own is_limp() check)
 ##   and the host keeps the character at the floor under the body, so every
-##   rule that asks where the character is (bodies found, ties, drags, labels)
-##   gets the body's place. Dragged (T), it's the other way round: the body
-##   lies at the character's feet.
+##   rule that asks where the character is (bodies found, ties, labels)
+##   gets the body's place.
+## - Picking up (hold T, spec docs/superpowers/specs/2026-12-06-pick-up-design.md):
+##   anyone limp, or anyone tied (a civilian, a guard, a player), is carried in
+##   front of you. A tied person who isn't limp gets a *held* body for it: the
+##   same body, flagged `held` (no knock-out of its own). It never wakes while
+##   carried, except an NPC untied in your arms; put down or thrown, it gets up
+##   where it comes to rest, still tied. Players wriggle out (Punches.wriggle).
 ## - Once the character's own knock-out is over (or `seconds` ran out), it
 ##   wakes when the body has come to rest, or WAKE_WAIT s later at most, on the
 ##   navmesh nearest where the body lies (wake_point).
 ## - A player walking into a body shoves it; punches and the thermal charge's
 ##   blast push it.
-## Tied characters never go limp: tying one wakes the body first.
+## Tying a limp NPC wakes the body first (it's tied where it lay).
 
 const LimpBodyScript := preload("res://scripts/gameplay/limp_body.gd")
 
@@ -45,7 +50,7 @@ const PUNCH_LIFT := 2.0
 const THUD_SPEED := 3.0
 const THUD_MIN := 2.0
 const THUD_MAX := 6.0
-## Hold T this long on a limp body to put it over your shoulder (#410).
+## Hold T this long on someone limp or tied to pick them up (#410, pick-up spec).
 const PICKUP_TIME := 0.6
 ## A thrown body flies at this share of an item's throw (heavier).
 const THROW_SCALE := 0.6
@@ -57,7 +62,7 @@ const WAKE_REACH := 6.0
 var heist: Node
 
 var _bodies := {}  # character -> LimpBody (every peer)
-var _info := {}  # character -> {seconds, t, over_t, dragged} (host)
+var _info := {}  # character -> {seconds, t, over_t, held} (host)
 var _last_player_pos := {}  # player -> position last tick (host: shove speeds)
 
 
@@ -108,13 +113,19 @@ func _process(delta: float) -> void:
 	for b in all():
 		var c := character_for(b)
 		var p := b.global_position
-		print("[limp] %s body at (%.2f, %.2f, %.2f)%s" % [c.name if c != null else b.name, p.x, p.y, p.z, " rest" if b.asleep else ""])
+		var held := ""
+		var carrier: Node3D = heist.get_player(b.carried_by) if b.carried_by != 0 and heist != null else null
+		if carrier != null:  # in someone's arms: where, as this peer sees it (the pick-up spec)
+			var rel: Vector3 = carrier.global_basis.inverse() * (p - carrier.global_position)
+			held = " carried by %d ahead=%.2f up=%.2f" % [b.carried_by, -rel.z, rel.y]  # i18n-ignore (a --log line)
+		print("[limp] %s body at (%.2f, %.2f, %.2f)%s%s" % [c.name if c != null else b.name, p.x, p.y, p.z, " rest" if b.asleep else "", held])
 
 
 # --- Queries (every peer) -----------------------------------------------------------------
 
-func body_for(character: Node3D) -> LimpBody:
-	if character == null or not _bodies.has(character):
+## Untyped: the host's loops ask with keys whose character may have been freed.
+func body_for(character) -> LimpBody:
+	if character == null or not is_instance_valid(character) or not _bodies.has(character):
 		return null
 	var b = _bodies[character]
 	return b if is_instance_valid(b) and b.is_inside_tree() else null
@@ -163,7 +174,7 @@ func go_limp(character: Node3D, push := Vector3.ZERO, seconds := -1.0) -> LimpBo
 		var flat := Vector3(push.x, 0, push.z)
 		var dir := flat.normalized() if flat.length() > 0.05 else Basis(Vector3.UP, yaw).z
 		b.angular_velocity = Vector3.UP.cross(dir) * TOPPLE_SPIN
-		_info[character] = {"seconds": seconds, "t": 0.0, "over_t": 0.0, "dragged": false}
+		_info[character] = {"seconds": seconds, "t": 0.0, "over_t": 0.0, "held": false}
 		var at: Vector3 = character.global_position
 		print("[limp] %s limp at (%.1f, %.1f)" % [character.name, at.x, at.z])
 	elif _info.has(character):
@@ -187,6 +198,8 @@ func wake(character: Node3D, snap := true) -> Vector3:
 	if b == null:
 		_info.erase(character)
 		return character.global_position if character != null and is_instance_valid(character) else Vector3.ZERO
+	if b.carried_by != 0:
+		drop(b.carried_by)  # waking in someone's arms: put down on their side of any wall first
 	var rest := b.rest_point()
 	var point := wake_point(heist.level if heist != null else null, rest) if snap else rest
 	var then: Callable = _info.get(character, {}).get("then", Callable())
@@ -296,7 +309,7 @@ func body_for_target(target: String) -> LimpBody:
 	return null
 
 
-## The body `peer` carries over their shoulder, or null. Every peer (carried_by is synced).
+## The body `peer` carries in their arms, or null. Every peer (carried_by is synced).
 func carried_by(peer: int) -> LimpBody:
 	if peer == 0:
 		return null
@@ -331,7 +344,35 @@ func offer(peer: int, body: LimpBody) -> Dictionary:
 	return {"prompt": tr("Pick them up"), "time": PICKUP_TIME}
 
 
-## Host: `peer` puts `body` over their shoulder (range and hold already checked).
+## What holding T on aim target `target` offers `peer`: someone limp, or
+## someone tied ("civ:", "guard:", "player:"). {prompt, time} or {}.
+func offer_target(peer: int, target: String) -> Dictionary:
+	var b := body_for_target(target)
+	if b != null:
+		return offer(peer, b)
+	var c := character_for_target(target)
+	if c == null or not tied(c) or heist == null or not heist.is_active() or not heist.can_act(peer):
+		return {}
+	if heist.hands_full(peer) or c == heist.get_player(peer):
+		return {}
+	return {"prompt": tr("Pick them up"), "time": PICKUP_TIME}
+
+
+## Host: `peer` picks up whoever `target` names, limp or tied (hold and range
+## already checked). Returns whether they now carry them.
+func pick_up_target(peer: int, target: String) -> bool:
+	if offer_target(peer, target).is_empty():
+		return false
+	var b := body_for_target(target)
+	if b == null:
+		b = _held_body(character_for_target(target))
+	if b == null:
+		return false
+	pick_up(peer, b)
+	return b.carried_by == peer
+
+
+## Host: `peer` lifts `body` in front of them (range and hold already checked).
 func pick_up(peer: int, body: LimpBody) -> void:
 	if offer(peer, body).is_empty():
 		return
@@ -342,7 +383,80 @@ func pick_up(peer: int, body: LimpBody) -> void:
 	heist.heist_event.emit("body_picked_up", {"by": peer, "who": str(c.name) if c != null else ""})
 
 
-## Host: `peer` puts down what they carry (G): in front of them, on the floor.
+## Host: a held body for tied `character` (who isn't limp): no knock-out of its own.
+func _held_body(character: Node3D) -> LimpBody:
+	if character == null or not multiplayer.is_server() or heist == null or heist.get("level") == null:
+		return null
+	var yaw: float = character.global_rotation.y
+	var xf := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI / 2.0),
+		character.global_position + Vector3(0, LimpBody.HEIGHT / 2.0 + 0.02, 0))
+	_spawn.rpc(heist.get_path_to(character), xf)
+	var b := body_for(character)
+	if b != null:
+		_info[character] = {"seconds": 0.0, "t": 0.0, "over_t": 0.0, "held": true}
+	return b
+
+
+## What `peer` carries, as an aim target ("civ:<name>", "guard:<name>", "player:<id>"), or "".
+func carrying(peer: int) -> String:
+	var b := carried_by(peer)
+	return target_of(character_for(b)) if b != null else ""
+
+
+## Who carries the character `target` names, or 0.
+func carrier_of(target: String) -> int:
+	var c := character_for_target(target)
+	var b := body_for(c) if c != null else null
+	return b.carried_by if b != null else 0
+
+
+## The aim target that names `c`, or "".
+func target_of(c: Node3D) -> String:
+	if c == null:
+		return ""
+	var peer := player_id(c)
+	if peer != 0:
+		return "player:%d" % peer
+	return str(c.get_meta("interact_id")) if c.has_meta("interact_id") else ""
+
+
+## The character an aim target names ("civ:", "guard:", "player:", "limp:"), or null.
+func character_for_target(target: String) -> Node3D:
+	if heist == null:
+		return null
+	var b := body_for_target(target)
+	if b != null:
+		return character_for(b)
+	if target.begins_with("player:"):
+		return heist.get_player(target.substr(7).to_int()) if heist.has_method("get_player") else null
+	var n := target.get_slice(":", 1)
+	if target.begins_with("civ:") and heist.has_method("get_civilians"):
+		for civ in heist.get_civilians():
+			if is_instance_valid(civ) and str(civ.name) == n:
+				return civ
+	elif target.begins_with("guard:") and heist.has_method("get_guards"):
+		for g in heist.get_guards():
+			if is_instance_valid(g) and str(g.name) == n:
+				return g
+	return null
+
+
+## Tied up: a guard, a civilian or a player (every peer: all synced).
+func tied(c: Node3D) -> bool:
+	if c == null:
+		return false
+	if c.get("tied") == true:
+		return true
+	if c is Civilian:
+		return (c as Civilian).cstate == Civilian.CState.TIED
+	var peer := player_id(c)
+	if peer != 0 and is_inside_tree():
+		var r := get_tree().get_first_node_in_group("restraints")
+		return r != null and r.has_method("is_tied") and r.is_tied(peer)
+	return false
+
+
+## Host: `peer` puts down who they carry (G): in front of them, on the floor.
 func drop(peer: int) -> void:
 	var b := carried_by(peer)
 	if b == null:
@@ -357,7 +471,7 @@ func drop(peer: int) -> void:
 	print("[limp] %d put down a body" % peer)
 
 
-## Host: `peer` throws what they carry (Q), from their head along their view.
+## Host: `peer` throws who they carry (Q), from their head along their view.
 func throw(peer: int) -> void:
 	var b := carried_by(peer)
 	var p: Node3D = heist.get_player(peer)
@@ -493,8 +607,8 @@ func _physics_process(delta: float) -> void:
 		var info: Dictionary = _info.get(c, {})
 		if info.is_empty():
 			continue
-		if _restrained(c):
-			wake(c)  # tied (or grabbed): back to the tied pose, dragged as today
+		if not info.get("held", false) and _restrained(c):
+			wake(c)  # tied (or grabbed): back to the tied pose
 			continue
 		_step_body(c, b, info, delta)
 
@@ -522,32 +636,26 @@ func _shoves(delta: float) -> void:
 
 
 func _step_body(c: Node3D, b: LimpBody, info: Dictionary, delta: float) -> void:
-	var dragger := _dragger(c)
-	if dragger != null:
-		# Dragged (T): the body lies at the character's feet, head towards the dragger.
-		var to := dragger.global_position - c.global_position
-		to.y = 0.0
-		var yaw := atan2(to.x, to.z) if to.length() > 0.05 else c.global_rotation.y
-		b.hold(Transform3D(Basis(Vector3.UP, yaw), c.global_position + Vector3.UP * LimpBody.RADIUS))
-		info.dragged = true
+	var peer := player_id(c)
+	if peer != 0:
+		_grace(peer)  # their own machine keeps them at the body (player.gd): no teleport
 	else:
-		if info.dragged:
-			b.let_go()
-			info.dragged = false
-		var peer := player_id(c)
-		if peer != 0:
-			_grace(peer)  # their own machine keeps them at the body (player.gd): no teleport
-		else:
-			c.global_position = b.rest_point()  # where the rules look for it
+		c.global_position = b.rest_point()  # where the rules look for it
 	_step_carry(c, b, info, delta)
+	var held: bool = info.get("held", false)
+	if held and peer == 0 and not tied(c):
+		wake(c)  # an NPC untied in someone's arms is free
+		return
 	info.t += delta
 	var seconds: float = info.seconds
 	var over: bool = float(info.t) >= seconds if seconds >= 0.0 else not _out_cold(c)
+	if b.carried_by != 0 and (held or (peer != 0 and tied(c))):
+		over = false  # tied, or a player picked up tied: in your arms until they wriggle out or are put down
 	if not over:
 		info.over_t = 0.0
 		return
 	info.over_t += delta
-	if dragger == null and (b.at_rest() or info.over_t >= WAKE_WAIT):
+	if b.at_rest() or info.over_t >= WAKE_WAIT:
 		wake(c)
 
 
@@ -572,18 +680,6 @@ func _restrained(c: Node3D) -> bool:
 		var civ := c as Civilian
 		return civ.is_restrained() or civ.is_released()
 	return false
-
-
-## The player dragging `c` (T), or null.
-func _dragger(c: Node3D) -> Node3D:
-	var hs = heist.get_hostages() if heist.has_method("get_hostages") else null
-	if hs == null or not c.has_meta("interact_id"):
-		return null
-	var id: String = c.get_meta("interact_id")
-	for peer in hs.drags:
-		if hs.drags[peer] == id:
-			return heist.get_player(peer)
-	return null
 
 
 ## Host: a body landed hard: a thud guards hear (walls muffle it).

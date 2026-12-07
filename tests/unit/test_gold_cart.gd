@@ -233,7 +233,8 @@ func test_both_hands_on_the_cart() -> void:
 	assert_true(heist.hands_full(B))
 	assert_false(heist.get_punches().can_punch(B), "no punching")
 	assert_eq(heist.get_takedowns().get_takedown("civ:" + str(heist.get_civilians()[0].name), B), {}, "no takedowns")
-	assert_eq(heist.get_hostages().get_drag("civ:" + str(heist.get_civilians()[0].name), B), {}, "no dragging")
+	heist.get_civilians()[0].set_tied(true)
+	assert_eq(heist.get_take("civ:" + str(heist.get_civilians()[0].name), B), {}, "no picking anyone up")
 
 
 func test_one_lurch_per_steering_apart() -> void:

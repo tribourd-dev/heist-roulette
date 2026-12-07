@@ -241,20 +241,63 @@ func test_out_cold_civilian_can_be_tied_by_one() -> void:
 func test_t_on_a_knocked_out_guard_picks_him_up() -> void:
 	guard.knock_out(Takedowns.OUT_TIME)
 	_behind()
-	assert_eq(heist.get_take(_target(), _id()).prompt, "Pick them up", "limp (#410): over the shoulder, not dragged")
+	assert_eq(heist.get_take(_target(), _id()).prompt, "Pick them up", "limp (#410): into your arms")
 
 
-func test_drag_a_guard_out_of_sight() -> void:
+func test_carry_a_tied_guard_out_of_sight() -> void:
 	guard.knock_out(Takedowns.OUT_TIME)
-	guard.set_tied(true)  # tied: dragged as before (#410)
+	guard.set_tied(true)  # tied: up on his feet, tied (#409)
 	_behind()
-	assert_eq(heist.get_take(_target(), _id()).prompt, "Drag them")
+	assert_eq(heist.get_take(_target(), _id()).prompt, "Pick them up", "tied: the same pick-up (the pick-up spec)")
 	heist.request_take_target(_target())
-	assert_eq(heist.get_hostages().dragging(_id()), _target())
+	assert_eq(heist.carrying(_id()), _target())
 	me.global_position += Vector3(3, 0, 0)
-	for i in 20:
-		heist.get_hostages()._host_step(0.1)
-	assert_lt(Vector2(guard.global_position.x - me.global_position.x, guard.global_position.z - me.global_position.z).length(), 2.0)
+	var lb: LimpBodies = heist.get_limp_bodies()
+	for i in 4:
+		lb.body_for(guard)._physics_process(0.05)
+		lb._physics_process(0.05)
+	assert_lt(Vector2(guard.global_position.x - me.global_position.x, guard.global_position.z - me.global_position.z).length(), 1.0)
+	assert_true(guard.tied, "still tied in your arms")
+
+
+## The pick-up spec: a tie under way stops when someone picks him up mid-tie.
+func test_picked_up_mid_tie_the_tie_stops() -> void:
+	var mate := FakePlayer.new()
+	mate.name = "4243"
+	heist.players_root.add_child(mate)
+	guard.knock_out(Takedowns.OUT_TIME)
+	_behind()
+	mate.global_position = me.global_position + Vector3(0.5, 0, 0)
+	var hostages: Hostages = heist.get_hostages()
+	hostages._start(_id(), "tie_guard:" + guard.name, true)
+	hostages._host_step(0.1)
+	assert_true(heist.get_limp_bodies().pick_up_target(4243, _target()), "the other one picks him up")
+	var t := 0.0
+	while t < Hostages.TIE_TIME + 0.5:
+		hostages._host_step(0.1)
+		t += 0.1
+	assert_false(guard.tied, "no tie out of someone's arms")
+	assert_eq(heist.get_limp_bodies().carrier_of(_target()), 4243, "still in their arms")
+
+
+## The pick-up spec: a tied guard thrown gets up where he lands, still tied.
+func test_a_tied_guard_thrown_gets_up_still_tied() -> void:
+	guard.knock_out(Takedowns.OUT_TIME)
+	guard.set_tied(true)
+	_behind()
+	heist.request_take_target(_target())
+	assert_eq(heist.carrying(_id()), _target())
+	var lb: LimpBodies = heist.get_limp_bodies()
+	lb.throw(_id())
+	assert_eq(heist.carrying(_id()), "", "out of your arms")
+	var t := 0.0
+	while t < LimpBodies.WAKE_WAIT + LimpBodies.THROWN_FOR + 1.0 and lb.body_for(guard) != null:
+		var b := lb.body_for(guard)
+		b._physics_process(0.05)
+		lb._physics_process(0.05)
+		t += 0.05
+	assert_null(lb.body_for(guard), "up where he landed")
+	assert_true(guard.tied, "still tied")
 
 
 func test_taking_down_counts_as_acting() -> void:

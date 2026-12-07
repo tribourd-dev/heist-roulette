@@ -1,57 +1,46 @@
 extends Node
-## Grab, tie, untie and struggle between players. Host-authoritative, and works
-## in any level: it only asks the level (group "heist") whether the heist is
-## running, who is guard-caught, where players are, and to drop a tied player's bag.
+## Tie, untie and self-untie between players, and who is being carried.
+## Host-authoritative, and works in any level: it only asks the level (group
+## "heist") whether the heist is running, who is guard-caught, where players
+## are, who lies limp or is carried (LimpBodies), and to drop a tied player's bag.
+## Spec: docs/superpowers/specs/2026-12-06-pick-up-design.md
 ##
 ## Every action is timed on the host. A player's machine calls
 ## request_action_start(kind, target_id) when E goes down and request_action_end()
 ## when it's released. The host re-checks the rules and the range every tick and
 ## finishes the action when its time is up.
 ##
-## - grab:  anyone -> a free player. After GRAB_TIME the target is held for as long
-##          as the grabber keeps holding E and stays within HOLD_BREAK_RANGE.
-## - tie:   a *second* player -> a held player. After TIE_TIME the target is tied
-##          (the grab ends, and their bag is dropped). A player lying limp
-##          (knocked out, knocked down, slipped) is tied straight from the
-##          floor in LIMP_TIE_TIME, by anyone: no grab first (a downed player
-##          isn't grabbed: E ties them, T picks them up, LimpBodies).
-##          Their knock-out holds while they're being tied (Punches).
-## - untie: one player -> a tied player. After UNTIE_TIME they're free.
-## - struggle: the held player taps Space (request_struggle_tap). STRUGGLE_TAPS
-##          taps break free, but only while nobody is mid-tie. It decays when idle.
-##          Breaking free or being untied gives REGRAB_COOLDOWN seconds of immunity.
+## - tie:   anyone -> a player lying limp (knocked out, knocked down, slipped)
+##          who isn't being carried. After TIE_TIME they're tied (their bag is
+##          dropped). Their knock-out holds while they're being tied (Punches).
+##          A standing player can't be grabbed or tied: down them first.
+## - untie: another player -> a tied player. After UNTIE_TIME they're free.
+## - loosen: a tied player holds Jump (request_loosen) to work the ropes loose
+##          themselves: SELF_UNTIE_TIME in all, kept if they let go.
+##
+## Carrying (hold T on someone down or tied) is LimpBodies'; `held_by` mirrors
+## which players are carried, by whom, so every rule that asks is_held() still
+## works. A carried player wriggles free with Punches.wriggle (not while tied).
 ##
 ## Held/tied status is public (synced to everyone). Roles are not handled here.
-## Rules: docs/superpowers/specs/2026-11-28-saboteur-design.md
 
 const NetUtil := preload("res://scripts/net_util.gd")
 
-const GRAB_TIME := 0.5
-const GRAB_RANGE := 2.0
-const HOLD_BREAK_RANGE := 2.5
-const TIE_TIME := 4.0
-const LIMP_TIE_TIME := 2.5  # a limp player can't fight it
+const TIE_TIME := 2.5  # a limp player can't fight it
+const LIMP_TIE_TIME := TIE_TIME  # the old name (#416 callers)
 const UNTIE_TIME := 5.0
+const SELF_UNTIE_TIME := 20.0  # working the ropes loose alone takes a while
 const ACTION_RANGE := 3.0  # tie/untie: how close you must stay
-const STRUGGLE_TAPS := 12
-const STRUGGLE_DECAY := 0.15  # struggle bar lost per second when not tapping
-## Struggle taps the host counts (K15): a bucket refilling TAP_RATE a second,
-## holding up to TAP_BURST, so taps bunched up by lag still count but a script
-## can't send a hundred at once.
-const TAP_RATE := 15.0
-const TAP_BURST := 4.0
-var _tap_bucket := {}  # host: target -> [tokens, time (s)]
-const REGRAB_COOLDOWN := 3.0
 
 ## Host only: held/tied state of `id` changed.
 signal restraint_changed(id: int)
 
-# --- Synced (host -> everyone) ------------------------------------------------------
-## target peer id -> grabber peer id
+# --- Synced state (host writes, everyone reads) -----------------------------------------
+## carried player peer id -> carrier peer id (a mirror of LimpBodies)
 var held_by := {}
 var tied_ids := PackedInt32Array()
-## held target peer id -> struggle bar 0..1
-var struggle := {}
+## tied player peer id -> how far they've worked the ropes loose, 0..1
+var loosen := {}
 ## actor peer id -> [kind: String, target: int, progress 0..1], for HUD bars
 var actions := {}
 
@@ -60,7 +49,7 @@ var heist: Node
 
 # --- Host only ------------------------------------------------------------------------
 var _active := {}     # actor -> {kind, target, t}
-var _cooldown := {}   # target -> seconds left
+var _loosening := {}  # tied player -> holding Jump now
 var _was_running := false
 var _last_logged := ""
 
@@ -68,7 +57,7 @@ var _last_logged := ""
 func _ready() -> void:
 	add_to_group("restraints")
 	add_to_group("interaction_providers")
-	NetUtil.add_sync(self, [".:held_by", ".:tied_ids", ".:struggle", ".:actions"])
+	NetUtil.add_sync(self, [".:held_by", ".:tied_ids", ".:loosen", ".:actions"])
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	Network.session_started.connect(_on_session_started)
 
@@ -77,7 +66,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not Network.dev_log_positions:
 		return
-	var line := "held=%s tied=%s" % [held_by, tied_ids]  # i18n-ignore
+	var line := "carried=%s tied=%s" % [held_by, tied_ids]  # i18n-ignore
 	if line != _last_logged:
 		_last_logged = line
 		print("[restraints] me=%d %s" % [multiplayer.get_unique_id(), line])
@@ -85,6 +74,7 @@ func _process(_delta: float) -> void:
 
 # --- Queries (every peer) ----------------------------------------------------------------
 
+## Being carried by someone (LimpBodies).
 func is_held(id: int) -> bool:
 	return held_by.has(id)
 
@@ -93,13 +83,18 @@ func is_tied(id: int) -> bool:
 	return id in tied_ids
 
 
-## The peer holding `id`, or 0.
+## The peer carrying `id`, or 0.
 func grabber_of(id: int) -> int:
 	return held_by.get(id, 0)
 
 
-## Whether `actor` may start `action` ("grab", "tie", "untie") on `target`.
-## Pure: `s` = {held_by, tied_ids, caught_ids, cooldown_ids, active}.
+## How far tied `id` has worked the ropes loose, 0..1.
+func loosened(id: int) -> float:
+	return float(loosen.get(id, 0.0))
+
+
+## Whether `actor` may start `action` ("tie", "untie") on `target`.
+## Pure: `s` = {held_by, tied_ids, caught_ids, active, limp_ids, carrying_ids, nabbed_ids}.
 static func can_act(action: String, actor: int, target: int, s: Dictionary) -> bool:
 	if not s.active or actor == target:
 		return false
@@ -107,27 +102,23 @@ static func can_act(action: String, actor: int, target: int, s: Dictionary) -> b
 	var tied: PackedInt32Array = s.tied_ids
 	var caught: PackedInt32Array = s.caught_ids
 	var nabbed: Array = s.get("nabbed_ids", [])  # in a guard's grip (GuardCatch)
-	# The actor must be free and not busy holding someone.
-	if held.has(actor) or actor in tied or actor in caught or actor in held.values() or actor in nabbed \
-			or actor in s.get("limp_ids", []):  # lying on the floor themselves
+	# The actor must be free, on their feet and not carrying anyone.
+	if held.has(actor) or actor in tied or actor in caught or actor in nabbed \
+			or actor in s.get("limp_ids", []) or actor in s.get("carrying_ids", []):
 		return false
 	match action:
-		"grab":
-			# Not someone lying limp (knocked out, knocked down, slipped): them you
-			# tie from the floor (E) or pick up and carry (LimpBodies, T).
-			return not (target in tied or target in caught or held.has(target) or target in s.cooldown_ids or target in nabbed
-				or target in s.get("limp_ids", []))
 		"tie":
-			var limp: bool = target in s.get("limp_ids", []) and not held.has(target)
-			return ((held.has(target) and held[target] != actor) or limp) and not target in tied
+			# Only someone lying limp, and not while they're in someone's arms.
+			return target in s.get("limp_ids", []) and not held.has(target) and not target in tied \
+				and not target in caught
 		"untie":
 			return target in tied
 	return false
 
 
-## How long tying `target` takes: quicker if they lie limp (no grab, no fight). Pure.
-static func tie_time(target: int, s: Dictionary) -> float:
-	return LIMP_TIE_TIME if target in s.get("limp_ids", []) and not s.held_by.has(target) else TIE_TIME
+## How long tying `target` takes. Pure (kept for callers).
+static func tie_time(_target: int, _s: Dictionary) -> float:
+	return TIE_TIME
 
 
 ## Is someone tying `target` right now (synced: every peer)?
@@ -138,11 +129,9 @@ func being_tied(target: int) -> bool:
 	return false
 
 
-## One step of the struggle bar. Pure.
-static func struggle_step(value: float, tie_in_progress: bool, tapped: bool, delta: float) -> float:
-	if tapped:
-		return value if tie_in_progress else minf(1.0, value + 1.0 / STRUGGLE_TAPS)
-	return maxf(0.0, value - STRUGGLE_DECAY * delta)
+## One step of the self-untie: `value` 0..1, holding Jump or not. Pure.
+static func loosen_step(value: float, holding: bool, delta: float) -> float:
+	return minf(1.0, value + delta / SELF_UNTIE_TIME) if holding else value
 
 
 ## Interaction provider: what `peer` can do to `target` right now. Restraint
@@ -154,11 +143,9 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 	var id := target.substr(7).to_int()
 	var s := _snapshot()
 	if can_act("tie", peer, id, s):
-		return {"prompt": "Tie up", "time": tie_time(id, s), "hold_action": "tie"}
+		return {"prompt": "Tie up", "time": TIE_TIME, "hold_action": "tie"}
 	if can_act("untie", peer, id, s):
 		return {"prompt": "Untie", "time": UNTIE_TIME, "hold_action": "untie"}
-	if can_act("grab", peer, id, s):
-		return {"prompt": "Grab", "time": GRAB_TIME, "hold_action": "grab"}
 	return {}
 
 
@@ -183,10 +170,19 @@ func request_action_end() -> void:
 		_end_action(_sender())
 
 
+## A tied player starts (true) or stops (false) working the ropes loose.
 @rpc("any_peer", "call_local", "reliable")
-func request_struggle_tap() -> void:
+func request_loosen(on: bool) -> void:
 	if multiplayer.is_server():
-		_struggle_tap(_sender())
+		set_loosening(_sender(), on)
+
+
+## Host: `id` holds Jump to work their ropes loose (or lets go).
+func set_loosening(id: int, on: bool) -> void:
+	if on and is_tied(id):
+		_loosening[id] = true
+	else:
+		_loosening.erase(id)
 
 
 # --- Host logic ----------------------------------------------------------------------------
@@ -206,17 +202,11 @@ func _host_step(delta: float) -> void:
 		_active.clear()
 		actions = {}
 		if not held_by.is_empty():
-			for id in held_by.keys():
-				_release(id)
+			held_by = {}
 		return
 
-	for id in _cooldown.keys():
-		_cooldown[id] -= delta
-		if _cooldown[id] <= 0.0:
-			_cooldown.erase(id)
-
-	for id in struggle.keys():
-		struggle[id] = struggle_step(struggle[id], false, false, delta)
+	_mirror_carried(lvl)
+	_step_loosen(delta)
 
 	var s := _snapshot()
 	var progress := {}
@@ -228,41 +218,68 @@ func _host_step(delta: float) -> void:
 			_active.erase(actor)
 			continue
 		s = _snapshot()
-		var duration := float(a.get("dur", _duration(a.kind)))
-		progress[actor] = [a.kind, a.target, clampf(a.t / duration, 0.0, 1.0) if duration > 0.0 else 1.0]
-	actions = progress
+		progress[actor] = [a.kind, a.target, clampf(a.t / _duration(a.kind), 0.0, 1.0)]
+	if progress != actions:
+		actions = progress
+
+
+## Host: held_by = the players LimpBodies says are carried, and by whom.
+func _mirror_carried(lvl: Node) -> void:
+	var now := {}
+	var limp = lvl.get_limp_bodies() if lvl.has_method("get_limp_bodies") else null
+	if limp != null:
+		for b in limp.all():
+			var id: int = limp.player_id(limp.character_for(b))
+			if id != 0 and b.carried_by != 0:
+				now[id] = b.carried_by
+	if now == held_by:
+		return
+	var was := held_by
+	held_by = now
+	for id in was:
+		if not now.has(id):
+			restraint_changed.emit(id)
+	for id in now:
+		if not was.has(id):
+			restraint_changed.emit(id)
+
+
+## Host: tied players holding Jump work their ropes loose.
+func _step_loosen(delta: float) -> void:
+	var next := {}
+	for id in loosen:
+		if is_tied(id):
+			next[id] = loosen[id]
+	for id in _loosening.keys():
+		if not is_tied(id):
+			_loosening.erase(id)
+			continue
+		next[id] = loosen_step(float(next.get(id, 0.0)), true, delta)
+	var freed: Array = []
+	for id in next:
+		if float(next[id]) >= 1.0:
+			freed.append(id)
+	for id in freed:
+		next.erase(id)
+	if next != loosen:
+		loosen = next
+	for id in freed:
+		_untie(id, id)
 
 
 ## Advances one actor's action. Returns false when the action is over.
 func _step_action(actor: int, a: Dictionary, delta: float, s: Dictionary) -> bool:
 	var target: int = a.target
-	if a.kind == "grab" and held_by.get(target, 0) == actor:
-		# Holding: lasts while the grabber is free and close enough.
-		var grabber_free := not (is_tied(actor) or _is_caught(actor) or held_by.has(actor))
-		if not grabber_free or _dist(actor, target) > HOLD_BREAK_RANGE:
-			_release(target)
-			return false
-		return true
-
-	var reach := GRAB_RANGE if a.kind == "grab" else ACTION_RANGE
-	if not can_act(a.kind, actor, target, s) or _dist(actor, target) > reach:
+	if not can_act(a.kind, actor, target, s) or _dist(actor, target) > ACTION_RANGE:
 		return false
 	a.t += delta
-	if a.t < float(a.get("dur", _duration(a.kind))):
+	if a.t < _duration(a.kind):
 		return true
-
 	match a.kind:
-		"grab":
-			held_by[target] = actor
-			struggle[target] = 0.0
-			restraint_changed.emit(target)
-			return true  # keeps going as the hold
 		"tie":
-			var grabber: int = held_by.get(target, 0)
-			_release(target)
-			_active.erase(grabber)
 			tied_ids.append(target)
-			# Being tied drops whatever you hold (loot or, in M4, a tool).
+			tied_ids = tied_ids.duplicate()
+			# Being tied drops whatever you hold (loot or a tool).
 			if _level() and _level().has_method("drop_item_of"):
 				_level().drop_item_of(target)
 			elif _level() and _level().has_method("drop_bag_of"):
@@ -270,79 +287,61 @@ func _step_action(actor: int, a: Dictionary, delta: float, s: Dictionary) -> boo
 			print("[restraints] %d tied by %d" % [target, actor])
 			restraint_changed.emit(target)
 		"untie":
-			var i := tied_ids.find(target)
-			if i >= 0:
-				tied_ids.remove_at(i)
-			_cooldown[target] = REGRAB_COOLDOWN
-			print("[restraints] %d untied by %d" % [target, actor])
-			restraint_changed.emit(target)
+			_untie(target, actor)
 	return false
+
+
+## Host: `target` is free of their ropes (`by` themselves, or a teammate).
+func _untie(target: int, by: int) -> void:
+	var i := tied_ids.find(target)
+	if i < 0:
+		return
+	var t := tied_ids.duplicate()
+	t.remove_at(i)
+	tied_ids = t
+	_loosening.erase(target)
+	if loosen.has(target):
+		var l := loosen.duplicate()
+		l.erase(target)
+		loosen = l
+	if by == target:
+		print("[restraints] %d worked the ropes loose" % target)
+		var lvl := _level()
+		if lvl != null and lvl.has_signal("heist_event"):
+			lvl.heist_event.emit("untied_self", {"id": target})
+	else:
+		print("[restraints] %d untied by %d" % [target, by])
+	restraint_changed.emit(target)
 
 
 func _start_action(actor: int, kind: String, target: int) -> void:
 	_end_action(actor)
-	if not kind in ["grab", "tie", "untie"]:
+	if not kind in ["tie", "untie"]:
 		return
 	if not can_act(kind, actor, target, _snapshot()):
 		return
-	var reach := GRAB_RANGE if kind == "grab" else ACTION_RANGE
-	if _dist(actor, target) > reach:
+	if _dist(actor, target) > ACTION_RANGE:
 		return
-	var s := _snapshot()
-	_active[actor] = {"kind": kind, "target": target, "t": 0.0,
-		"dur": tie_time(target, s) if kind == "tie" else _duration(kind)}
+	_active[actor] = {"kind": kind, "target": target, "t": 0.0}
 
 
 func _end_action(actor: int) -> void:
-	if not _active.has(actor):
-		return
-	var a: Dictionary = _active[actor]
 	_active.erase(actor)
-	if a.kind == "grab" and held_by.get(a.target, 0) == actor:
-		_release(a.target)
-
-
-func _struggle_tap(target: int, now := -1.0) -> void:
-	if not held_by.has(target):
-		return
-	if now < 0.0:
-		now = Time.get_ticks_msec() / 1000.0
-	var b: Array = _tap_bucket.get(target, [TAP_BURST, now])
-	var tokens := minf(TAP_BURST, float(b[0]) + (now - float(b[1])) * TAP_RATE)
-	if tokens < 1.0:
-		_tap_bucket[target] = [tokens, now]
-		return  # faster than any human taps: a script (K15)
-	_tap_bucket[target] = [tokens - 1.0, now]
-	struggle[target] = struggle_step(struggle.get(target, 0.0), _tie_in_progress(target), true, 0.0)
-	if struggle[target] >= 0.999:
-		var grabber: int = held_by[target]
-		_release(target)
-		_active.erase(grabber)
-		_cooldown[target] = REGRAB_COOLDOWN
-		print("[restraints] %d broke free from %d" % [target, grabber])
-
-
-func _release(target: int) -> void:
-	if held_by.erase(target):
-		restraint_changed.emit(target)
-	struggle.erase(target)
 
 
 func _on_peer_disconnected(id: int) -> void:
 	if not multiplayer.is_server():
 		return
 	_end_action(id)
-	for target in held_by.keys():
-		if held_by[target] == id:
-			_release(target)
-	_release(id)
 	for actor in _active.keys():
 		if _active[actor].target == id:
 			_active.erase(actor)
 	var i := tied_ids.find(id)
 	if i >= 0:
-		tied_ids.remove_at(i)
-	_cooldown.erase(id)
+		var t := tied_ids.duplicate()
+		t.remove_at(i)
+		tied_ids = t
+	_loosening.erase(id)
 
 
 ## Host: nobody held, tied or mid-action.
@@ -352,20 +351,13 @@ func clear_all() -> void:
 	_clear_restraints()
 
 
-## Nobody held or tied, no cooldowns. Actions in progress are left alone: they
-## can only start while the heist is running, so they belong to the new heist.
+## Nobody held or tied. Actions in progress are left alone: they can only
+## start while the heist is running, so they belong to the new heist.
 func _clear_restraints() -> void:
-	_cooldown.clear()
 	held_by = {}
 	tied_ids = PackedInt32Array()
-	struggle = {}
-
-
-func _tie_in_progress(target: int) -> bool:
-	for a in _active.values():
-		if a.kind == "tie" and a.target == target:
-			return true
-	return false
+	loosen = {}
+	_loosening.clear()
 
 
 func _snapshot() -> Dictionary:
@@ -375,10 +367,10 @@ func _snapshot() -> Dictionary:
 		caught = lvl.cuffed_ids
 	return {
 		"held_by": held_by, "tied_ids": tied_ids, "caught_ids": caught,
-		"cooldown_ids": PackedInt32Array(_cooldown.keys()),
 		"nabbed_ids": lvl.get_guard_catch().grabs.keys() if lvl != null and lvl.has_method("get_guard_catch") and lvl.get_guard_catch() != null else [],
 		"active": lvl != null and lvl.is_active(),
 		"limp_ids": _limp_ids(lvl),
+		"carrying_ids": _carrying_ids(lvl),
 	}
 
 
@@ -395,10 +387,16 @@ func _limp_ids(lvl: Node) -> Array:
 	return out
 
 
-## Guard-caught, or in a guard's grip (GuardCatch): either way, hands busy.
-func _is_caught(id: int) -> bool:
-	var lvl := _level()
-	return lvl != null and (lvl.is_cuffed(id) or (lvl.has_method("is_nabbed") and lvl.is_nabbed(id)))
+## Players carrying someone right now: their hands are full.
+func _carrying_ids(lvl: Node) -> Array:
+	var out: Array = []
+	var limp = lvl.get_limp_bodies() if lvl != null and lvl.has_method("get_limp_bodies") else null
+	if limp == null:
+		return out
+	for b in limp.all():
+		if b.carried_by != 0:
+			out.append(b.carried_by)
+	return out
 
 
 func _dist(a: int, b: int) -> float:
@@ -417,8 +415,6 @@ func _dist(a: int, b: int) -> float:
 
 static func _duration(kind: String) -> float:
 	match kind:
-		"grab":
-			return GRAB_TIME
 		"tie":
 			return TIE_TIME
 		"untie":
@@ -432,9 +428,11 @@ func _on_session_started() -> void:
 
 
 ## --dev-restraint-run (host): once two clients have joined, runs the host-side
-## rules on real peers: host grabs client A, client B ties A, host unties A,
-## then host grabs A again and A struggles free. Then a guard grabs a client
-## (DevCatchRun.crew). Clients see it via --log.
+## rules on real peers (#853): the host knocks client A out, client B ties
+## A from the floor, B picks A up (in front: the offset is printed here and, with
+## --log, on every peer), A's wriggle is ignored while tied, A works the ropes
+## loose, A wriggles free.
+## Then a guard grabs a client (DevCatchRun.crew). Clients see it via --log.
 ## Spawn the clients close to the host, e.g. --start-at=-2,2.5 and --start-at=-1,2.5.
 func _dev_restraint_run() -> void:
 	var lvl := _level()
@@ -454,24 +452,40 @@ func _dev_restraint_run() -> void:
 		return
 	var a := ids[0]
 	var b := ids[1]
+	var pn = lvl.get_punches()
+	var limp = lvl.get_limp_bodies()
 	await get_tree().create_timer(1.0).timeout
-	_start_action(1, "grab", a)
-	await get_tree().create_timer(GRAB_TIME + 0.5).timeout
-	print("[dev-restraints] host grabbed %d: held=%s" % [a, is_held(a)])
+	pn._hit_crew(1, a, {"result": "ko", "seconds": 3.0})
+	await get_tree().create_timer(0.3).timeout
+	print("[dev-restraints] host knocked %d out: limp=%s" % [a, a in _limp_ids(lvl)])
 	_start_action(b, "tie", a)
 	await get_tree().create_timer(TIE_TIME + 0.5).timeout
-	print("[dev-restraints] %d tied %d: tied=%s held=%s" % [b, a, is_tied(a), is_held(a)])
-	_end_action(1)
-	_start_action(1, "untie", a)
-	await get_tree().create_timer(UNTIE_TIME + 0.5).timeout
-	print("[dev-restraints] host untied %d: tied=%s" % [a, is_tied(a)])
-	await get_tree().create_timer(REGRAB_COOLDOWN + 0.2).timeout
-	_start_action(1, "grab", a)
-	await get_tree().create_timer(GRAB_TIME + 0.5).timeout
+	print("[dev-restraints] %d tied %d: tied=%s" % [b, a, is_tied(a)])
+	var t0 := 0.0
+	while a in _limp_ids(lvl) and t0 < 15.0:  # up again, tied
+		await get_tree().create_timer(0.25).timeout
+		t0 += 0.25
+	limp.pick_up_target(b, "player:%d" % a)  # a client carries: its own machine owns where it stands
+	await get_tree().create_timer(1.5).timeout
+	var carrier: Node3D = lvl.get_player(b)
+	var body = limp.body_for(lvl.get_player(a))
+	if body != null and carrier != null:
+		var rel: Vector3 = carrier.global_basis.inverse() * (body.global_position - carrier.global_position)
+		print("[dev-restraints] %d picked up %d: carried=%s ahead=%.2f up=%.2f" % [b, a, is_held(a), -rel.z, rel.y])
+	else:
+		print("[dev-restraints] %d picked up %d: carried=%s (no body)" % [b, a, is_held(a)])
 	var now := Time.get_ticks_msec() / 1000.0
-	for i in STRUGGLE_TAPS:
-		_struggle_tap(a, now + i * 0.1)  # a human pace (K15 caps faster tapping)
-	print("[dev-restraints] %d struggled: held=%s" % [a, is_held(a)])
+	for i in 10:
+		pn.wriggle(a, now + i * 0.2)
+	print("[dev-restraints] %d wriggled while tied: carried=%s" % [a, is_held(a)])
+	set_loosening(a, true)
+	await get_tree().create_timer(SELF_UNTIE_TIME + 0.5).timeout
+	print("[dev-restraints] %d worked loose: tied=%s carried=%s" % [a, is_tied(a), is_held(a)])
+	now = Time.get_ticks_msec() / 1000.0
+	for i in pn.WRIGGLE_TAPS:
+		pn.wriggle(a, now + i * 0.2)  # a human pace (K15 caps faster tapping)
+	await get_tree().create_timer(0.5).timeout
+	print("[dev-restraints] %d wriggled free: carried=%s limp=%s" % [a, is_held(a), a in _limp_ids(lvl)])
 	# Guards grab, then cuff (GuardCatch): a guard grabs a client, who wriggles
 	# free, is grabbed again, and the other client bonks the guard.
 	await get_tree().create_timer(1.0).timeout

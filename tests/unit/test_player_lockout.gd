@@ -1,5 +1,5 @@
 extends GutTest
-## A held or tied player can't move: drives the real player scene with --bot
+## A carried or tied player can't move: drives the real player scene with --bot
 ## movement against a stand-in Restraints node.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
@@ -8,8 +8,8 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 class FakeRestraints extends Node:
 	var held := false
 	var tied := false
-	var struggle := {}
 	var actions := {}
+	var loosen_asks: Array = []
 
 	func is_held(_id: int) -> bool:
 		return held
@@ -19,6 +19,9 @@ class FakeRestraints extends Node:
 
 	func grabber_of(_id: int) -> int:
 		return 0
+
+	func loosened(_id: int) -> float:
+		return 0.25
 
 
 var fake: FakeRestraints
@@ -63,11 +66,12 @@ func test_tied_player_cannot_move() -> void:
 	assert_almost_eq(_moved_after(10), 0.0, 0.001)
 
 
-func test_held_player_sees_struggle_prompt() -> void:
-	fake.held = true
-	fake.struggle[player.name.to_int()] = 0.25
+## Tied (the pick-up spec): hold Jump to work the ropes loose; the bar is how far.
+func test_tied_player_sees_how_to_work_the_ropes_loose() -> void:
+	fake.tied = true
 	player._physics_process(1.0 / 60.0)
 	assert_string_contains(player.interact_prompt, "Space")
+	assert_string_contains(player.interact_prompt, "ropes loose")
 	assert_eq(player.interact_progress, 0.25)
 
 

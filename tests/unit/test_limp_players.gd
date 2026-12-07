@@ -111,6 +111,60 @@ func test_wriggles_faster_than_a_human_dont_count() -> void:
 	assert_true(pn.is_knocked_out(B))
 
 
+func _tie(who: int) -> Node:
+	var r = preload("res://scripts/gameplay/restraints.gd").new()
+	r.heist = heist
+	add_child_autofree(r)
+	r.tied_ids = PackedInt32Array([who])
+	return r
+
+
+## The pick-up spec: tied, no wriggling (they work the ropes loose first, Restraints).
+func test_a_tied_player_cant_wriggle() -> void:
+	_ko(B)
+	var r := _tie(B)
+	var b := _limp().body_for(other)
+	_limp().pick_up(_id(), b)
+	for i in Punches.WRIGGLE_TAPS * 2:
+		pn.wriggle(B, 200.0 + i * 0.2)
+	assert_eq(b.carried_by, _id(), "taps ignored while tied")
+	assert_eq(pn.wriggles_of(B), 0)
+	r.tied_ids = PackedInt32Array()
+	for i in Punches.WRIGGLE_TAPS:
+		pn.wriggle(B, 300.0 + i * 0.2)
+	assert_eq(b.carried_by, 0, "untied: 8 taps drop them")
+
+
+## The pick-up spec: awake in someone's arms (knock-out over), 8 taps and they're
+## out of your arms and on their feet.
+func test_awake_in_your_arms_wriggles_free_and_stands() -> void:
+	_ko(B)
+	_limp().pick_up(_id(), _limp().body_for(other))
+	pn.knocked_out = {}
+	var events: Array = []
+	heist.heist_event.connect(func(k: String, _d: Dictionary) -> void: events.append(k))
+	for i in Punches.WRIGGLE_TAPS:
+		pn.wriggle(B, 400.0 + i * 0.2)
+	assert_null(_limp().body_for(other), "on their feet")
+	assert_false(heist.hands_full(_id()))
+	assert_has(events, "wriggled_free")
+
+
+## Wriggles count per carry: put down, the tally starts again.
+func test_wriggles_start_again_after_being_put_down() -> void:
+	_ko(B)
+	var b := _limp().body_for(other)
+	_limp().pick_up(_id(), b)
+	for i in Punches.WRIGGLE_TAPS - 1:
+		pn.wriggle(B, 500.0 + i * 0.2)
+	_limp().drop(_id())
+	pn._host_step(0.01)
+	assert_eq(pn.wriggles_of(B), 0, "forgotten once put down")
+	_limp().pick_up(_id(), b)
+	pn.wriggle(B, 510.0)
+	assert_eq(b.carried_by, _id(), "one tap isn't an escape")
+
+
 func test_no_wriggling_on_the_floor() -> void:
 	_ko(B)
 	for i in 12:

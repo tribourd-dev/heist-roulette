@@ -188,12 +188,11 @@ func can_punch(peer: int) -> bool:
 	if heist.get_player(peer) == null or not heist.can_act(peer) or heist.hands_full(peer):
 		return false
 	var hs = heist.get_hostages()
-	if hs != null and (hs.dragging(peer) != "" or str(hs.actions.get(peer, [""])[0]) == "grab_civ"):
-		return false  # dragging, or a hand on a hostage
+	if hs != null and str(hs.actions.get(peer, [""])[0]) == "grab_civ":
+		return false  # a hand on a hostage
 	if heist.has_method("pushing_truck") and heist.pushing_truck(peer):
 		return false
-	var r := get_tree().get_first_node_in_group("restraints")
-	return r == null or not peer in r.held_by.values()
+	return true  # someone in your arms is hands_full
 
 
 func reset() -> void:
@@ -226,12 +225,25 @@ func _host_step(delta: float) -> void:
 			_immune.erase(k)
 	_count_down(staggered, false, delta)
 	_count_down(knocked_out, true, delta)
+	_forget_wriggles()
 	for i in range(_pending.size() - 1, -1, -1):
 		var p: Dictionary = _pending[i]
 		p.t -= delta
 		if p.t <= 0.0:
 			_pending.remove_at(i)
 			_land(p.peer, p.aim)
+
+
+## Host: wriggles count per carry: put down (or never carried), the tally starts
+## again, so 7 taps in one pair of arms don't make the next carry a 1-tap escape.
+func _forget_wriggles() -> void:
+	if _wriggles.is_empty():
+		return
+	var limp = heist.get_limp_bodies() if heist != null and heist.has_method("get_limp_bodies") else null
+	for k in _wriggles.keys():
+		var p: Node3D = heist.get_player(int(k)) if heist != null else null
+		if limp == null or p == null or not limp.carried_by_anyone(p):
+			_wriggles.erase(k)
 
 
 ## Pure (#411): a knock-out's seconds left after `delta`. It holds while the
@@ -346,13 +358,14 @@ func request_wriggle() -> void:
 		wriggle(_sender())
 
 
-## Host: one wriggle from `peer`, carried while knocked out. WRIGGLE_TAPS of them
-## (no faster than a human taps) end the knock-out: they drop off the carrier and
-## get up, with KO_IMMUNITY. `now` (s) for tests; -1 = the clock.
+## Host: one wriggle from `peer`, carried (knocked out, or awake in someone's
+## arms; never while tied: they work the ropes loose first, Restraints).
+## WRIGGLE_TAPS of them (no faster than a human taps) drop them off the carrier
+## and they get up (a knock-out ends, with KO_IMMUNITY). `now` (s) for tests; -1 = the clock.
 func wriggle(peer: int, now := -1.0) -> void:
 	var limp = heist.get_limp_bodies() if heist != null and heist.has_method("get_limp_bodies") else null
 	var p: Node3D = heist.get_player(peer) if heist != null else null
-	if not knocked_out.has(peer) or limp == null or p == null or not limp.carried_by_anyone(p):
+	if limp == null or p == null or not limp.carried_by_anyone(p) or limp.tied(p):
 		return
 	if now < 0.0:
 		now = Time.get_ticks_msec() / 1000.0
@@ -369,6 +382,11 @@ func wriggle(peer: int, now := -1.0) -> void:
 	var body = limp.body_for(p)
 	if body != null and body.carried_by != 0:
 		limp.drop(body.carried_by)
+	if not knocked_out.has(peer):
+		limp.wake(p)  # awake in their arms: straight back on their feet
+		_wriggles.erase(peer)
+		heist.heist_event.emit("wriggled_free", {"id": peer})
+		return
 	var k := knocked_out.duplicate()
 	k.erase(peer)
 	knocked_out = k

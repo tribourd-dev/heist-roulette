@@ -14,8 +14,8 @@ All of them share these properties:
 | `heist.request_interact(target)` | a target id | the offer for that sender; flat range ≤ `INTERACT_RANGE` + 1; **a host-timed hold** (`hold_ok`) |
 | `heist.request_hold_start(target)` / `request_take_start(target)` | the target an E / T hold began on (K15) | the sender has a body; target length ≤ 128; records sender, time and position (`HoldGate`) |
 | `heist.request_mask_up()` | — | heist active; sender is in `unmasked_ids` |
-| `heist.request_drop()` | — | the sender's own carried item or drag only |
-| `heist.request_take_target(target)` | a target | the `get_take` / drag offer; both bodies within `INTERACT_RANGE`; **host-timed T hold** (the untimed `request_take(from)` was removed) |
+| `heist.request_drop()` | — | the sender's own carried item or body only |
+| `heist.request_take_target(target)` | a target | the `get_take` offer (a bag, or a body to pick up, #853); both bodies within `INTERACT_RANGE`; **host-timed T hold** (the untimed `request_take(from)` was removed) |
 | `heist.request_throw()` | — | heist active; `can_act`; the sender's own carried item |
 | `crowd_read.request_interact(target)` (chat a customer up, NPC life #258) | a `civ:` target | the offer for that sender (casing, unmasked, within `NpcTalk.CHAT_RANGE`); **host-timed hold** (`hold_ok`); a per-NPC limit (`NpcTalk.CHAT_LIMIT` a minute) so nobody is pinned or farmed for intel |
 | `npc_talk.request_interact(target)` (chat a guard or staff up) | a `guard:` / staff target | the offer for that sender (casing, unmasked, in range, the guard awake and calm); **host-timed hold**; the same per-NPC limit |
@@ -29,10 +29,11 @@ All of them share these properties:
 | `takedowns / weapons .request_action_start(target)` | a target | `get_takedown` for that sender; **timed on the host**, re-checked every tick; cooldowns and charges on the host |
 | `holdup_lines.request_line(line, target)` (#267) | a line id, a target | `say_line`: heist active, `can_act`, `move_ok`, the pistol in hand, a known line, per-speaker cooldowns (1 s, crowd 6 s), the target in reach and sight (`Weapons.reachable`), the line in the host's own `available()` for that target. The client's `aiming` flag only adds 2 m of reach (an honest client could aim anyway) |
 | `… .request_action_end()` | — | ends only the sender's own action |
-| `restraints.request_struggle_tap()` | — | the sender is held; **a token bucket: 15 taps a second, bursts of 4** (K15) |
+| `restraints.request_loosen(on)` (#853) | a bool: holding Jump | only the sender's own ropes; ignored unless the sender is tied; the progress (20 s in all) is **timed on the host** |
+| `punches.request_wriggle()` (#411, #853) | — | the sender is carried and not tied; **a token bucket: 15 taps a second, bursts of 4** (K15); 8 taps per carry |
 | `restraints.request_interact` | — | does nothing |
 | `tutorial.request_skip()` | — | `can_skip` (shown after `SKIP_AFTER`) |
-| `punches.request_punch(aim)` (#332) | an aim direction | the sender has a body, is free (`can_act`: not caught, tied, held, unmasked, staggered or knocked out), hands empty (no item, drag or grab); one per 0.6 s per peer, refused requests too; a finite aim; after a 0.15 s wind-up the host sweeps from the sender's own position (1.6 m, line of sight) and resolves every effect itself. No lag compensation: a target that steps back during the wind-up is missed |
+| `punches.request_punch(aim)` (#332) | an aim direction | the sender has a body, is free (`can_act`: not caught, tied, held, unmasked, staggered or knocked out), hands empty (no item or body in your arms); one per 0.6 s per peer, refused requests too; a finite aim; after a 0.15 s wind-up the host sweeps from the sender's own position (1.6 m, line of sight) and resolves every effect itself. No lag compensation: a target that steps back during the wind-up is missed |
 | `hostages.request_knot(hit)` (#279) | a bool: "the needle was in the gold on my screen" | only the actor of a tie that's paused at its knot; one answer ends the knot either way. The host owns the pause, the progress and the cost (a slip: −1 s and a yelp); a missing press slips after 4.5 s. A modded client can always claim a hit: that only matches a perfect press, the tie still takes its full time (same trust as the lock pins, #228) |
 | `pings.request_ping(path, pos)` (#275) | a node path under the level (or ""), a point | the sender has a body (no spectators); one ping per 0.5 s per peer; the path stays inside the level (no `..` or absolute paths, ≤ 128 chars) and its node is near the point; the point within 60 m and in the sender's line of sight (standing or crouched eye); the host classifies the target itself |
 
@@ -45,12 +46,12 @@ How it works now:
 - The host (`HoldGate`, `heist.hold_ok`) only accepts the finished request when at least the hold's `time` has passed since that start, minus slack for jitter or a late start packet: a quarter of the hold, at least `HoldGate.SLACK` (0.35 s).
 - The start must be recent (within `MAX_AGE`, 30 s, past the hold), and the player must still be within `MOVE_LIMIT` (2 m) of where they started. So a hold can't be "charged" at spawn, or started across the map.
 - One start allows one use. Starts are cleared on Play again (`reset_state`) and when the player leaves.
-- "Hold T" (take a teammate's bag, drag a tied person) works the same way with its own table (`request_take_start`), so an E hold can't pay for a T action.
+- "Hold T" (take a teammate's bag, pick up someone down or tied) works the same way with its own table (`request_take_start`), so an E hold can't pay for a T action.
 - The host's own player and tutorial bots aren't timed: the host is the authority anyway, and the scripted dev runs rely on it.
 
 **Cost:** a start packet delayed by more than the slack can refuse an honest hold. The player simply holds again.
 
-**Limit:** very short holds are barely timed. With the 0.35 s minimum slack, picking up (0.35 s) is effectively instant, and the van alarm (0.75 s) or a drag (0.5 s) save well under half a second. That's accepted: skipping them gains nothing meaningful.
+**Limit:** very short holds are barely timed. With the 0.35 s minimum slack, picking up (0.35 s) is effectively instant, and the van alarm (0.75 s) save well under half a second. That's accepted: skipping them gains nothing meaningful.
 
 **Verified:**
 - `test_rpc_validation.gd`;

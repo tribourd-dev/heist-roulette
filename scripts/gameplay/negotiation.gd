@@ -123,9 +123,10 @@ func _tied_count() -> int:
 	return n
 
 
+## Someone has them in their arms (LimpBodies, the pick-up spec).
 func _dragged(civ: Civilian) -> bool:
-	var h = heist.get_hostages()
-	return h != null and h.drags.values().has("civ:" + str(civ.name))
+	var lb = heist.get_limp_bodies() if heist.has_method("get_limp_bodies") else null
+	return lb != null and lb.carrier_of("civ:" + str(civ.name)) != 0
 
 
 func _nearest_player(pos: Vector3) -> int:

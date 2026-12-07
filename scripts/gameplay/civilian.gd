@@ -109,7 +109,7 @@ var _phone_start := false
 var _on_mobile := false
 var _unwatched := 0.0
 
-## A training mannequin (#151): can be grabbed, tied and dragged, but never
+## A training mannequin (#151): can be grabbed, tied and picked up, but never
 ## notices, reports or panics.
 var inert := false
 ## Knocked flat by something thrown (#335, Bonk): on the floor for a moment.
@@ -465,7 +465,7 @@ func set_tied(tied: bool) -> void:
 		_let_go()
 
 
-## Host: walk toward `leader`, stopping FOLLOW_DISTANCE short (held or dragged).
+## Host: walk toward `leader`, stopping FOLLOW_DISTANCE short (held).
 func follow(leader: Vector3, delta: float) -> void:
 	var step := Hostages.follow_step(global_position, leader, delta)
 	if step == Vector3.ZERO:

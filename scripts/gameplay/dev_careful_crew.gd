@@ -475,9 +475,9 @@ func _ambush(id: int) -> bool:
 	return false
 
 
-## A tied guard dragged out of every other guard's sight: the nearest spot the
+## A tied guard carried out of every other guard's sight: the nearest spot the
 ## navmesh reaches (within STASH_M) that no point of any guard's round on that
-## storey can see. Dragging goes at carrying speed.
+## storey can see. Carrying goes at carrying speed.
 const STASH_M: Array[float] = [2.0, 3.5, 5.0, 7.0, 9.0, 12.0, 16.0, 20.0]
 const STASH_CLEAR := 6.0
 const ROUND_SAMPLE_M := 2.0
@@ -535,7 +535,7 @@ func _stash(id: int, g: Node3D, target: String) -> void:
 		_say(id, "leaves %s where he fell (nowhere out of sight nearby)" % g.name)
 		_stashed(g)
 		return
-	_act(id, func() -> void: heist.get_hostages().start_drag(id, target))
+	_act(id, func() -> void: heist.get_limp_bodies().pick_up_target(id, target))  # in his arms (the pick-up spec)
 	var path := NavigationServer3D.map_get_path(map, NavigationServer3D.map_get_closest_point(map, me.global_position), spot, true)
 	var dt := get_physics_process_delta_time()
 	for pt in path:
@@ -543,11 +543,15 @@ func _stash(id: int, g: Node3D, target: String) -> void:
 			me.global_position = me.global_position.move_toward(pt, PlayerScript.CARRY_SPEED * dt)
 			walked[id] = float(walked.get(id, 0.0)) + PlayerScript.CARRY_SPEED * dt
 			await get_tree().physics_frame
-	await _wait(0.6)  # he catches up
 	_act(id, func() -> void: heist.request_drop())
-	if g.global_position.distance_to(spot) > 1.5:
-		g.global_position = spot  # the drag's follow lags a step behind a body moved by hand
-	_say(id, "drags %s out of sight (%.1f m)" % [g.name, here.distance_to(spot)])
+	var lb: LimpBodies = heist.get_limp_bodies()
+	var t := 0.0
+	while lb.body_for(g) != null and t < LimpBodies.WAKE_WAIT + 1.0:  # put down: up where he lies, still tied
+		await _wait(0.25)
+		t += 0.25
+	if lb.body_for(g) == null and g.global_position.distance_to(spot) > 1.5:
+		g.global_position = spot  # a body moved by hand: put down short of the spot
+	_say(id, "carries %s out of sight (%.1f m)" % [g.name, here.distance_to(spot)])
 	_stashed(g)
 
 

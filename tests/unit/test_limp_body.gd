@@ -2,7 +2,7 @@ extends GutTest
 ## PhysBody and LimpBody (#409): a host-simulated sack that syncs one transform.
 ## Pushed, it flies the way it was pushed and settles on the floor; it only
 ## collides with the world, props and other bodies; at rest for 2 s it freezes
-## until something shoves it; carried, it sits on the carrier's back.
+## until something shoves it; carried, it's held in front of the carrier (the pick-up spec).
 
 const NetUtilScript := preload("res://scripts/net_util.gd")
 
@@ -79,7 +79,7 @@ func test_a_hard_landing_is_one_impact() -> void:
 		assert_gt(float(hits[0]), PhysBody.IMPACT_SPEED)
 
 
-func test_carried_it_rides_on_the_carriers_back_frozen() -> void:
+func test_carried_it_is_held_in_front_frozen() -> void:
 	var b := _spawn_body(Vector3(0, 0.4, 0))
 	var carrier := Node3D.new()
 	add_child_autofree(carrier)
@@ -91,8 +91,9 @@ func test_carried_it_rides_on_the_carriers_back_frozen() -> void:
 	b.set_carried(7)
 	await wait_physics_frames(2)
 	assert_true(b.freeze, "frozen while carried")
-	assert_almost_eq(Vector2(b.global_position.x, b.global_position.z), Vector2(3, 3.35), Vector2.ONE * 0.05, "on their back")
-	assert_gt(b.global_position.y, 1.0, "at shoulder height")
+	assert_almost_eq(Vector2(b.global_position.x, b.global_position.z), Vector2(3, 3 - LimpBody.CARRY_AHEAD),
+		Vector2.ONE * 0.05, "in front of them (they face -z)")
+	assert_between(b.global_position.y, 0.6, 1.4, "at chest height, in their arms")
 	b.set_carried(0)
 	assert_false(b.freeze, "put down: simulated again")
 

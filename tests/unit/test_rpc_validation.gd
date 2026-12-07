@@ -55,18 +55,7 @@ func test_every_client_timed_provider_checks_the_hold() -> void:
 		assert_true(body.contains("hold_ok(") or body.contains("interact_ok("), "%s request_interact checks the host-timed hold" % path)
 
 
-func test_struggle_taps_are_capped() -> void:
-	var r = preload("res://scripts/gameplay/restraints.gd").new()
-	add_child_autofree(r)
-	r.held_by[CLIENT] = 1
-	for i in r.STRUGGLE_TAPS * 2:
-		r._struggle_tap(CLIENT, 50.0)  # a script: every tap in the same instant
-	assert_true(r.held_by.has(CLIENT), "can't break free in one frame")
-	var t := 60.0
-	for i in r.STRUGGLE_TAPS + 1:
-		r._struggle_tap(CLIENT, t)
-		t += 0.1  # a fast human: 10 taps a second
-	assert_false(r.held_by.has(CLIENT), "honest tapping still breaks free")
+## The carried wriggle's tap cap: test_limp_players (the player grab's struggle is gone).
 
 
 func test_slack_scales_with_long_holds() -> void:
@@ -114,15 +103,6 @@ func test_take_is_host_timed_too() -> void:
 	var src: String = (HeistScript as Script).source_code
 	assert_eq(src.find("func request_take("), -1, "the untimed request_take(from) is gone")
 	var body := src.substr(src.find("func request_take_target("), 1600)
-	assert_eq(body.count("hold_ok("), 3, "take, drag and a body pick-up (#410) all check the T hold")
+	assert_eq(body.count("hold_ok("), 2, "a take and a pick-up (#410, the pick-up spec) both check the T hold")
 
 
-func test_lag_bunched_taps_still_count() -> void:
-	var r = preload("res://scripts/gameplay/restraints.gd").new()
-	add_child_autofree(r)
-	r.held_by[CLIENT] = 1
-	for i in int(r.TAP_BURST):
-		r._struggle_tap(CLIENT, 70.0)  # four honest taps arriving in one packet
-	assert_eq(r._tap_bucket[CLIENT][0], 0.0, "all four counted")
-	r._struggle_tap(CLIENT, 70.0)
-	assert_eq(r._tap_bucket[CLIENT][0], 0.0, "the fifth in the same instant isn't")

@@ -69,14 +69,14 @@ msgstr ""
 msgid "%s (card loaded)"
 msgstr ""
 
+#: scripts/gameplay/player.gd
+#, c-format
+msgid "%s (carried)"
+msgstr ""
+
 #: scripts/gameplay/tool_item.gd
 #, c-format
 msgid "%s (empty)"
-msgstr ""
-
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "%s (grabbed)"
 msgstr ""
 
 #: scripts/gameplay/tool_item.gd
@@ -1179,7 +1179,7 @@ msgid "Ah, the Restoration Society! I've read your newsletter."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Alarm! The police negotiator wants a hostage: drag the tied mannequin ({take}) out through the roller door onto the street and let go ({drop}). A released hostage buys time."
+msgid "Alarm! The police negotiator wants a hostage: pick up the tied mannequin ({take}), carry it out through the roller door onto the street and put it down ({drop}). A released hostage buys time."
 msgstr ""
 
 #: scripts/gameplay/challenges.gd
@@ -1995,6 +1995,10 @@ msgstr ""
 
 #: scripts/gameplay/player.gd
 msgid "Carried off! Mash {jump} to wriggle free!"
+msgstr ""
+
+#: scripts/gameplay/player.gd
+msgid "Carried off, TIED UP — hold {jump} to work the ropes loose"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
@@ -2860,10 +2864,6 @@ msgstr ""
 msgid "Drag each wire to its partner, then hang the handset on its cradle"
 msgstr ""
 
-#: scripts/gameplay/hostages.gd
-msgid "Drag them"
-msgstr ""
-
 #: scripts/ui/character_screen.gd
 msgid "Drag to turn"
 msgstr ""
@@ -3581,10 +3581,6 @@ msgstr ""
 msgid "GOTCHA! Somebody take a photo for the newsletter!"
 msgstr ""
 
-#: scripts/gameplay/player.gd
-msgid "GRABBED — tap {jump} to struggle free"
-msgstr ""
-
 #: scripts/levels/grand_bank/gb_dressing.gd
 msgid "GUARDS' MESS"
 msgstr ""
@@ -3756,10 +3752,6 @@ msgstr ""
 msgid "Got one! Employee of the month, here I come!"
 msgstr ""
 
-#: scripts/gameplay/restraints.gd
-msgid "Grab"
-msgstr ""
-
 #: scripts/gameplay/objectives.gd
 msgid "Grab both cash drawers in the office."
 msgstr ""
@@ -3808,11 +3800,6 @@ msgstr ""
 
 #: scripts/levels/grand_bank/floor_polisher.gd
 msgid "Grab the runaway polisher"
-msgstr ""
-
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Grabbing %s…"
 msgstr ""
 
 #: scripts/gameplay/teller.gd
@@ -4400,11 +4387,6 @@ msgstr ""
 #: scripts/gameplay/player.gd
 #, c-format
 msgid "Hold {take} — %s"
-msgstr ""
-
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Holding %s — release E to let go"
 msgstr ""
 
 #: scripts/levels/grand_bank/man_trap_override.gd
@@ -5782,7 +5764,7 @@ msgid "More jobs in the full game."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Drag it ({take}) out of his sight before his warning fills."
+msgid "Mouse \"tidied up\" by propping the tied mannequin in the middle of the floor, right where the guard looks. Mouse, no. Pick it up ({take}) and carry it out of his sight before his warning fills."
 msgstr ""
 
 #: scripts/ui/settings_menu.gd
@@ -11388,7 +11370,7 @@ msgid "You — open the vault."
 msgstr ""
 
 #: scripts/gameplay/player.gd
-msgid "You're TIED UP — talk someone into untying you"
+msgid "You're TIED UP — hold {jump} to work the ropes loose, or talk someone into untying you"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
