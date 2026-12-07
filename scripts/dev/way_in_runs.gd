@@ -338,6 +338,11 @@ static func _open(r: ScenarioRunner, way: Dictionary, s: Dictionary) -> bool:
 		"thermal_charge":
 			return await _charge(r, way, s, o)
 	await _aim_gate(r, o)
+	var me := r.player()
+	var info: Dictionary = o.get_interaction(str(o.get("interact_id")), me.name.to_int()) if o.has_method("get_interaction") else {}
+	if str(info.get("puzzle", "")) == "circle":  # the glass cutter traces its circle now (#631)
+		await r.tap("interact")
+		return await Scenarios.solve_circle(r, me.puzzle_panel(), func() -> bool: return gate_open(h, s.gate), 8.0)
 	await r.hold("interact", func() -> bool: return gate_open(h, s.gate), 8.0)
 	return gate_open(h, s.gate)
 

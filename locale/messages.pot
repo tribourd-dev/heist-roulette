@@ -4329,6 +4329,10 @@ msgstr ""
 msgid "Hold still! Where did I put the... I had cuffs this morning!"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Hold the button and trace the dotted circle, then pull the disc out"
+msgstr ""
+
 #: scripts/levels/grand_bank/man_trap_override.gd
 msgid "Hold the override: both doors open"
 msgstr ""

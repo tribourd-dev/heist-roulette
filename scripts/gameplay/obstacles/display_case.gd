@@ -11,7 +11,7 @@ const ALARM_TEXT := "A display case alarm went off!"
 
 func _offer(peer: int) -> Dictionary:
 	if heist.carried_tool(peer) == "glass_cutter":
-		return {"prompt": "Cut the glass", "time": CUT_TIME}
+		return {"prompt": "Cut the glass", "time": CUT_TIME, "tool": "glass_cutter", "puzzle": "circle"}  # trace it (#631)
 	return {"prompt": "Smash the case (alarm!)", "time": SMASH_TIME, "hint": "A glass cutter opens it quietly"}
 
 
@@ -27,6 +27,15 @@ func _use(peer: int) -> void:
 		if marked and heist.has_method("get_job") and heist.get_job():
 			heist.get_job().mark_lost()  # the Star cracked (#227)
 	_open()
+
+
+## Host: a crack while tracing the circle (#631, PuzzleHost checked it): a
+## loud crack (PuzzleCircle.CRACK_NOISE m) at the case. Never a smash, never
+## its alarm: the glass holds, the cut so far is lost.
+func puzzle_mistake(peer: int, puzzle: String, kind: String) -> void:
+	if puzzle == "circle" and kind == "crack":
+		heist.make_noise(global_position, PuzzleCircle.CRACK_NOISE)
+		heist.heist_event.emit("glass_crack", {"by": peer})
 
 
 ## The job's marked case (#227): the Star is in here. A gold label shows it.

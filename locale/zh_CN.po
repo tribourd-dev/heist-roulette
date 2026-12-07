@@ -3234,6 +3234,9 @@ msgstr ""
 msgid "Hold still! Where did I put the... I had cuffs this morning!"
 msgstr ""
 
+msgid "Hold the button and trace the dotted circle, then pull the disc out"
+msgstr ""
+
 msgid "Hold the override: both doors open"
 msgstr ""
 

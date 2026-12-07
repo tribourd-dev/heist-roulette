@@ -208,8 +208,12 @@ func mistake_for(sender: int, target: String, kind: String) -> bool:
 	if not ToolPuzzles.mistake_ok(_mistakes.get_or_add(sender, []), _now()):
 		return false
 	var found := _offer(target, sender)
-	if found.is_empty():
-		return false
+	if found.is_empty() or str(found.info.get("puzzle", "")) != str(o.puzzle):
+		return false  # the tool dropped, the target changed: no fumbles from it (#631 review)
+	var p = heist.get_player(sender)
+	var from: Vector3 = o.pos
+	if p == null or Vector2(p.global_position.x - from.x, p.global_position.z - from.z).length() > HoldGate.MOVE_LIMIT:
+		return false  # walked off with it "open": no noises on demand from across the room
 	if str(o.puzzle) == "pins" and kind == "boing":
 		_pin_boing(sender)  # the same on every door, whoever offers it (#629)
 	elif str(o.puzzle) == "password" and kind == "beep":
