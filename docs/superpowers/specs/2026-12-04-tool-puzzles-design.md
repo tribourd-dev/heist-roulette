@@ -173,6 +173,7 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 - The target stays locked once the panel opens; the host rechecks range on the solve, as now.
 - This makes jamming 1.5-2.5 s instead of 1 s, with the camera view held still. That's wanted: you jam a camera from out of its sight, and a moment's fiddling is the tool's character. The knobs start near the answer (seeded) so it stays short.
 - Easier: a wider tolerance, 7 s.
+- As built (#636): the knobs are 0-1; the tolerance is 0.05 on both (0.09 made easier) and each starts 0.12-0.25 off. The 4 s count the screen's open time (paused by a guard's warning) and are kept per camera through closing, winding back 0.2 s a second while shut, so stepping away doesn't buy a fresh try; a match still held when they run out may finish; a whined try is never restored. Hold instead is 3 s (`ToolPuzzles.HOLD_INSTEAD_LEAST`): 1.5 s would beat tuning with none of its risk. The whine is 15 s added to the item's recharge (from 0 when charged), which turns the offer into "recharging" and closes the screen. Minimum 1 s. On opening the host checks what the solve does, range from the eyes (8 m plus 1.5 m slack) and no wall between (`PuzzleHost` asks the provider's `puzzle_reach_ok` and `puzzle_position`). The arrow keys work every panel's puzzle instead of closing it (they are move keys too).
 
 #### Drill jam (#637, polish)
 

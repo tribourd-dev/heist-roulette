@@ -94,12 +94,7 @@ func request_interact(target: String) -> void:
 		peer = multiplayer.get_unique_id()
 	var lvl := _level()
 	var cam := _camera(target.substr(7))
-	var p: Node3D = lvl.get_player(peer) if lvl != null else null
-	if cam == null or p == null:
-		return
-	var eye := p.global_position + Vector3(0, 1.6, 0)
-	var cam_pos: Vector3 = cam.get_node("Head").global_position
-	if eye.distance_to(cam_pos) > RANGE + HOST_RANGE_SLACK or _wall_between(eye, cam_pos):
+	if not _in_reach(peer, cam):
 		return
 	if not lvl.interact_ok(peer, target, get_interaction(target, peer)):
 		return  # the wave wasn't really tuned (PuzzleHost), or the hold not held (K15)
@@ -114,9 +109,21 @@ func puzzle_position(target: String):
 	return cam.get_node("Head").global_position if cam != null else null
 
 
-## PuzzleHost: how far (flat) from the camera the jammer's screen may be opened.
-func puzzle_reach() -> float:
-	return RANGE + HOST_RANGE_SLACK
+## PuzzleHost: may `peer` open the jammer's screen on `target`? In range of the
+## camera from their eyes, with no wall between: the solve's own check.
+func puzzle_reach_ok(peer: int, target: String) -> bool:
+	return _in_reach(peer, _camera(target.substr(7)) if target.begins_with("camera:") else null)
+
+
+## Host: `peer`'s eyes within RANGE (plus slack) of `cam`, no wall between.
+func _in_reach(peer: int, cam: Node) -> bool:
+	var lvl := _level()
+	var p: Node3D = lvl.get_player(peer) if lvl != null else null
+	if cam == null or p == null:
+		return false
+	var eye := p.global_position + Vector3(0, 1.6, 0)
+	var cam_pos: Vector3 = cam.get_node("Head").global_position
+	return eye.distance_to(cam_pos) <= RANGE + HOST_RANGE_SLACK and not _wall_between(eye, cam_pos)
 
 
 ## Host: the feedback whine (PuzzleHost checked it): a PuzzleWave.WHINE_NOISE m

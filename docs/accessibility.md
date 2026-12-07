@@ -9,7 +9,7 @@ What Heist Roulette offers today (#93, #94), checked against the [Xbox Accessibi
 | Interface size 75–150 % | Accessibility | Scales every menu and the HUD (`ui_scale`, the window's content scale) |
 | Colour-blind colours | Accessibility | Red/green signals become Okabe-Ito sky blue / vermillion / yellow (`Palette`) |
 | Press once instead of holding | Accessibility | E and T actions start with one press and stop with the next (or when done / looking away) |
-| Easier timing | Accessibility | Every timing gauge (lock pins, the laptop's handshakes, a tie's knot): the gold zone 1.75× wider, the needle at 60 % speed (#279). The tool puzzles (#627) have their own easier rules, e.g. the security tapes' shelf shows 5 tapes instead of 8 (#634) |
+| Easier timing | Accessibility | Every timing gauge (lock pins, the laptop's handshakes, a tie's knot): the gold zone 1.75× wider, the needle at 60 % speed (#279). The tool puzzles (#627) have their own easier rules, e.g. the security tapes' shelf shows 5 tapes instead of 8 (#634), the jammer's knobs take a wider match and 7 s before the whine (#636) |
 | Sound captions | Accessibility (on by default) | `[Alarm blaring]`, `[Vault door grinds open]`, `[Handcuffs click]`, sirens, cameras, escape and bust |
 | Key rebinding | Controls | Every gameplay action, keyboard or mouse; gamepad bindings stay |
 | Full controller support | Controls | Every action on a gamepad / Steam Deck, stick sensitivity |

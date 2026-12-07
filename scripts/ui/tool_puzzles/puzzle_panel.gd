@@ -340,8 +340,10 @@ static func kept_state(kept: Dictionary, puzzle: String, now_ms: int, rev := 0) 
 	var state: Dictionary = kept.get("state", {})
 	if int(state.get("rev", 0)) != rev or str(kept.get("puzzle", puzzle)) != puzzle:
 		return {}  # repaired since, or another puzzle at the same target (the phone's tangle, then its splice)
-	if puzzle == "wave" and not state.is_empty() and PuzzleWave.over(state):
-		return {}  # the jammer whined (#636): its next charge is a fresh try
+	if puzzle == "wave" and not state.is_empty():
+		if PuzzleWave.over(state):
+			return {}  # the jammer whined (#636): its next charge is a fresh try
+		return PuzzleWave.rested(state, (now_ms - int(kept.get("closed_ms", now_ms))) / 1000.0)  # stepping away buys little time
 	if puzzle in ToolPuzzles.CONTINUOUS and not state.is_empty() and 			now_ms - int(kept.get("closed_ms", now_ms)) > int(ToolPuzzles.KEEP_CONTINUOUS * 1000.0):
 		return {}
 	return state
@@ -389,8 +391,10 @@ func _process(delta: float) -> void:
 	if why != "":
 		close(why)
 		return
-	if not (player.has_method("_hold_paused") and player._hold_paused()):
+	var paused: bool = player.has_method("_hold_paused") and player._hold_paused()
+	if not paused:
 		_clock += delta  # a guard's warning nearby: the clock waits (#379)
+	_view.set("paused", paused)  # and so does a view's own clock (the jammer's whine, #636)
 	_lock = maxf(0.0, _lock - delta)
 	_view.locked = _lock > 0.0
 	var state: Dictionary = _view.state
@@ -412,6 +416,13 @@ func _process(delta: float) -> void:
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 4.0)
 	_layout()
+
+
+func _is_ui_dir(event: InputEvent) -> bool:
+	for a in ["ui_up", "ui_down", "ui_left", "ui_right"]:
+		if event.is_action_pressed(a):
+			return true
+	return false
 
 
 func _layout() -> void:
@@ -440,7 +451,7 @@ func _input(event: InputEvent) -> void:
 		close("esc" if event.is_action_pressed("ui_cancel") else "interact")
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed:
+	if event is InputEventKey and event.pressed and not _is_ui_dir(event):  # the arrows are also move keys: they work the puzzle (#636 review)
 		for a in ["move_up", "move_down", "move_left", "move_right"]:
 			if event.is_action_pressed(a):
 				close("move")

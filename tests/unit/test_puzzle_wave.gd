@@ -97,10 +97,15 @@ func test_no_match_in_4_s_whines() -> void:
 
 func test_a_match_held_at_the_last_moment_still_counts() -> void:
 	var s := PuzzleWave.make("camera:Cam1", 1)
-	s = PuzzleWave.tick(s, PuzzleWave.WINDOW - 0.6)
+	s = PuzzleWave.tick(s, PuzzleWave.WINDOW - 0.2)
 	s = _tuned(s)
-	s = PuzzleWave.tick(s, 0.55)
-	assert_true(PuzzleWave.solved(s), "matched before the whine, held through it")
+	for i in 40:  # frame by frame through the end of the window
+		s = PuzzleWave.tick(s, 1.0 / 60.0)
+	assert_true(PuzzleWave.solved(s), "matched 0.2 s before the whine, held through it")
+	assert_false(bool(s.whined))
+	var lost := PuzzleWave.tick(_tuned(PuzzleWave.tick(PuzzleWave.make("camera:Cam1", 1), PuzzleWave.WINDOW - 0.2)), 0.3)
+	lost = PuzzleWave.turn(lost, "speed", float(lost.want.speed) + 0.2)
+	assert_eq(PuzzleWave.tick(lost, 0.02).last, "whine", "lost after the time ran out: the whine")
 
 
 func test_the_waves_line_up_only_when_tuned() -> void:
@@ -207,6 +212,42 @@ func test_the_view_whines_once() -> void:
 	assert_eq(heard, ["whine"])
 
 
+func test_a_guards_warning_holds_the_clock() -> void:
+	var v := _view()
+	v.paused = true
+	for i in 60:
+		v._process(0.1)
+	assert_eq(float(v.state.t), 0.0, "frozen for a guard: no whine")
+	v.paused = false
+	v._process(0.1)
+	assert_almost_eq(float(v.state.t), 0.1, 0.001)
+
+
+func test_the_stick_turns_one_knob_at_a_time() -> void:
+	var v := _view()
+	var sp := float(v.state.knob.speed)
+	v.pad_stick(Vector2(0.25, -0.9))  # up, with a little drift sideways
+	v._process(0.5)
+	assert_eq(float(v.state.knob.speed), sp, "the drift turns nothing")
+	assert_ne(float(v.state.knob.height), float(PuzzleWave.make("camera:Cam1", 4).knob.height))
+
+
+func test_the_arrow_keys_turn_the_knobs_not_close_it() -> void:
+	var panel := PuzzlePanel.new()
+	add_child_autofree(panel)
+	panel._open = true
+	panel._view = _view()
+	var was := float(panel._view.state.knob.speed)
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_RIGHT
+	ev.physical_keycode = KEY_RIGHT
+	ev.pressed = true
+	panel._input(ev)
+	assert_true(panel.is_open(), "an arrow isn't a step away")
+	assert_almost_eq(float(panel._view.state.knob.speed), clampf(was + WaveView.PAD_STEP, 0.0, 1.0), 0.001)
+	panel._open = false
+
+
 func test_locked_knobs_dont_turn() -> void:
 	var v := _view()
 	v.locked = true
@@ -215,12 +256,14 @@ func test_locked_knobs_dont_turn() -> void:
 	assert_eq(v.state.knob, was)
 
 
-func test_the_panel_keeps_the_clock_a_while() -> void:
-	var s := PuzzleWave.tick(PuzzleWave.make("camera:Cam1", 1), 2.0)
+func test_stepping_away_buys_little_time() -> void:
+	var s := PuzzleWave.tick(PuzzleWave.make("camera:Cam1", 1), 3.9)
 	var kept := {"state": s, "puzzle": "wave", "closed_ms": 1000}
-	assert_eq(PuzzlePanel.kept_state(kept, "wave", 3000), s, "closed and opened again: the whine's clock runs on")
-	assert_eq(PuzzlePanel.kept_state(kept, "wave", 1000 + int(ToolPuzzles.KEEP_CONTINUOUS * 1000.0) + 1), {}, "long after: fresh")
-	assert_lt(ToolPuzzles.KEEP_CONTINUOUS, PuzzleWave.WHINE_RECHARGE, "after a whine's recharge it's always fresh")
+	var back := PuzzlePanel.kept_state(kept, "wave", 1000 + 10000)
+	assert_eq(back.knob, s.knob, "the knobs where you left them")
+	assert_almost_eq(float(back.t), 3.9 - 10.0 * PuzzleWave.REST_RATE, 0.01, "10 s away: 2 s back, not a fresh 4")
+	assert_gt(PuzzleWave.WINDOW / PuzzleWave.REST_RATE, PuzzleWave.WHINE_RECHARGE, "a whole fresh try takes longer than a whine's recharge")
+	assert_eq(float(PuzzlePanel.kept_state(kept, "wave", 1000 + 60000).t), 0.0)
 	var whined := PuzzleWave.tick(s, PuzzleWave.WINDOW)
 	assert_eq(PuzzlePanel.kept_state({"state": whined, "puzzle": "wave", "closed_ms": 1000}, "wave", 1500), {},
 		"whined: fresh at once (another, charged jammer)")
@@ -288,11 +331,13 @@ func test_the_jammer_offers_the_wave() -> void:
 	_host()
 	var offer: Dictionary = jammer.get_interaction(_target(), CLIENT)
 	assert_eq(offer.get("puzzle"), "wave")
-	assert_almost_eq(float(ToolPuzzles.as_hold(offer).time), Jammer.USE_TIME * ToolPuzzles.HOLD_INSTEAD, 0.001, "Hold instead")
+	assert_almost_eq(float(ToolPuzzles.as_hold(offer).time), 3.0, 0.001, "Hold instead: longer than tuning, as it has no whine")
+	assert_almost_eq(ToolPuzzles.hold_time(offer, true), 3.0, 0.001, "and the host times that")
 	assert_eq(PuzzlePanel.make_state("wave", _target(), 3), PuzzleWave.make(_target(), 3))
-	assert_true(PuzzlePanel.make_view("wave") is WaveView)
+	var view := PuzzlePanel.make_view("wave")
+	assert_true(view is WaveView)
+	view.free()
 	assert_true(ToolPuzzles.HELP.has("wave"))
-	PuzzlePanel.make_view("wave").free()
 
 
 func test_opened_at_the_cameras_range_not_an_arms() -> void:
@@ -302,6 +347,9 @@ func test_opened_at_the_cameras_range_not_an_arms() -> void:
 	puzzles.close_for(CLIENT, _target())
 	_stand(Jammer.RANGE + Jammer.HOST_RANGE_SLACK + 1.0)
 	assert_false(puzzles.open_for(CLIENT, _target()), "too far")
+	_stand(2.0)
+	client.global_position.y -= 12.0  # the storey below, right under it
+	assert_false(puzzles.open_for(CLIENT, _target()), "not through the floor")
 	_stand(4.0)
 	item.carried_by = 0
 	assert_false(puzzles.open_for(CLIENT, _target()), "no jammer in hand")

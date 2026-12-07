@@ -21,6 +21,7 @@ const WHEEL_STEP := 0.02
 const PAD_STEP := 0.02
 ## A knob's turn a second with the stick all the way over.
 const STICK_RATE := 0.5
+const DEAD_ZONE := 0.35
 const CAMERA := Color(1.0, 0.42, 0.35)
 const MINE := Color(0.45, 0.8, 1.0)
 const SCREEN := Color(0.06, 0.1, 0.09)
@@ -28,6 +29,8 @@ const SCREEN := Color(0.06, 0.1, 0.09)
 var state := {}
 var easy := false
 var locked := false
+## A guard's warning nearby (the panel's): the whine's clock waits (#379).
+var paused := false
 
 var _drag := ""  # the knob being dragged
 var _stick := Vector2.ZERO
@@ -106,10 +109,12 @@ func _process(delta: float) -> void:
 	_whine_t = maxf(0.0, _whine_t - delta)
 	if state.is_empty():
 		return
-	if _stick.length() >= 0.25:
+	# A dead zone per axis: pushing up for height doesn't drift the speed.
+	if absf(_stick.x) >= DEAD_ZONE:
 		turn("speed", float(state.knob.speed) + _stick.x * STICK_RATE * delta)
+	if absf(_stick.y) >= DEAD_ZONE:
 		turn("height", float(state.knob.height) - _stick.y * STICK_RATE * delta)
-	if not PuzzleWave.over(state):
+	if not PuzzleWave.over(state) and not paused:
 		state = PuzzleWave.tick(state, delta, easy)
 		if state.last == "whine":
 			_whine_t = 0.6

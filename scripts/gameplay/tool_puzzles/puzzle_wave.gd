@@ -3,9 +3,12 @@ extends RefCounted
 ## The jammer: tune the wave (#636, spec #627). The camera's signal is a wave
 ## with a speed and a height; yours is drawn over it, and two knobs ("speed",
 ## "height", 0-1) set it. Both knobs within TOL of the camera's for HOLD s in a
-## row: jammed. No match within WINDOW s of having it open (over every opening,
-## as the panel keeps it, ToolPuzzles.CONTINUOUS): the feedback whine (`last`
-## "whine": the jammer's 3 m noise and 15 s more recharge, Jammer.puzzle_mistake).
+## row: jammed. No match within WINDOW s of having it open: the feedback whine
+## (`last` "whine": the jammer's 3 m noise and 15 s more recharge,
+## Jammer.puzzle_mistake); a match still being held when the time runs out may
+## finish, and whines only if it's lost. The clock is kept per camera through
+## closing the screen and only winds back slowly while it's shut (rested:
+## REST_RATE s a second), so stepping away doesn't buy a fresh try.
 ## The knobs start near the answer (seeded), so it stays short.
 ## Easier timing: TOL is EASY_TOL and the window EASY_WINDOW s.
 ## Pure: a state Dictionary in, a new one out; no nodes.
@@ -22,6 +25,8 @@ const START_MAX := 0.25
 ## The noise (m) and the extra recharge (s) of a whine (Jammer).
 const WHINE_NOISE := 3.0
 const WHINE_RECHARGE := 15.0
+## While the screen is shut, the clock winds back this many seconds a second.
+const REST_RATE := 0.2
 
 
 ## The wave on camera `target` ("camera:<name>") on the night `layout_seed`.
@@ -88,9 +93,17 @@ static func tick(s: Dictionary, dt: float, easy := false) -> Dictionary:
 			return out
 	else:
 		out.held = 0.0
-	if float(out.t) >= window(easy):
+	if float(out.t) >= window(easy) and not matched(s, easy):  # a match being held may finish
 		out.whined = true
 		out.last = "whine"
+	return out
+
+
+## The state after the screen was shut for `secs` s: the clock wound back a little.
+static func rested(s: Dictionary, secs: float) -> Dictionary:
+	var out := s.duplicate(true)
+	out.t = maxf(0.0, float(s.t) - maxf(0.0, secs) * REST_RATE)
+	out.held = 0.0
 	return out
 
 

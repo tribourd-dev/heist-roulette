@@ -12,18 +12,22 @@ extends RefCounted
 ##   behind them already.
 ## - CONTINUOUS: puzzles whose progress is a gesture: kept KEEP_CONTINUOUS s
 ##   after closing, then reset (the glass cutter's circle #631, the bolt
-##   cutters' pump #632, the jammer's wave and its clock #636).
+##   cutters' pump #632). The jammer's wave (#636) is kept, its clock wound
+##   back a little for the time it was shut (PuzzleWave.rested).
 ## - "Hold instead" (a Settings key, public in the player's profile): the puzzle
 ##   is the plain hold it replaced, HOLD_INSTEAD times as long.
 ## Layouts are seeded by (puzzle, target, layout seed): the same on every peer.
 
 const MIN := {"wires": 2.5, "pins": 2.0, "password": 1.5, "circle": 2.0, "pump": 1.5, "tangle": 0.8, "rewire": 5.0, "tapes": 1.2, "wave": 1.0}
-const CONTINUOUS: Array[String] = ["circle", "pump", "wave"]
+const CONTINUOUS: Array[String] = ["circle", "pump"]
 ## Puzzles whose lemon tool acts up at the first squeeze or snip, not on
 ## opening the panel (the bolt cutters: the pump #632, the phone's tangle #633).
 const LEMON_ON_STEP: Array[String] = ["pump", "tangle"]
 const KEEP_CONTINUOUS := 10.0
 const HOLD_INSTEAD := 1.5
+## ... but at least this long (s) where the puzzle is shorter than its risk is
+## worth (the jammer: a 1.5 s hold would beat tuning, whine and all; #636 review).
+const HOLD_INSTEAD_LEAST := {"wave": 3.0}
 ## The host accepts at most this many mistake reports a second from one player.
 const MISTAKES_PER_SECOND := 2
 ## The first time a player meets each puzzle, one line of help under the title.
@@ -51,7 +55,7 @@ static func as_hold(info: Dictionary) -> Dictionary:
 	out.erase("puzzle")
 	out.erase("pins")  # no gauge either: just the hold (the lockpicks' old pins, #629)
 	out.erase("beat")
-	out.time = float(info.get("time", 0.0)) * HOLD_INSTEAD
+	out.time = maxf(float(info.get("time", 0.0)) * HOLD_INSTEAD, float(HOLD_INSTEAD_LEAST.get(str(info.get("puzzle", "")), 0.0)))
 	return out
 
 
@@ -60,7 +64,7 @@ static func as_hold(info: Dictionary) -> Dictionary:
 ## are checked by solve_ok instead.
 static func hold_time(info: Dictionary, hold_instead: bool) -> float:
 	var time := float(info.get("time", 0.0))
-	return time * HOLD_INSTEAD if hold_instead and is_puzzle(info) else time
+	return float(as_hold(info).time) if hold_instead and is_puzzle(info) else time
 
 
 ## How much longer a puzzle must stay open after `spent` s already.
@@ -103,7 +107,7 @@ static func lock_after(puzzle: String, easy := false) -> float:
 		"rewire":
 			return PuzzleRewire.CLATTER_LOCK
 		"wave":
-			return 1.0  # the whine: the jammer goes to recharge and the panel closes anyway  # a spark locks as long (PuzzleWires.SPARK_LOCK)
+			return 1.0  # the whine: the jammer goes to recharge and the panel closes anyway
 	return PuzzleWires.SPARK_LOCK
 
 
