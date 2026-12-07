@@ -49,6 +49,7 @@ const EVENTS := {
 	"bag_taken": {"sound": "bag_handover", "at": "by"},
 	"bag_thrown": {"sound": "bag_throw", "at": "by"},
 	"camera_jammed": {"sound": "camera_jam", "at": "camera"},
+	"jammer_whine": {"sound": "camera_zap", "at": "by"},  # the jammer's feedback whine (#636): a zap until its own whine (ASSET_MANIFEST)
 	"cameras_enabled": {"sound": "cameras_on", "at": "by"},
 	"cameras_disabled": {"sound": "cameras_off", "at": "by"},
 	"case_cut": {"sound": "glass_cut", "at": "by"},

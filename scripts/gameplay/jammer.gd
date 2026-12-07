@@ -10,6 +10,12 @@ extends Node
 ## HALF_ANGLE of where you look, with no wall in between. player.gd asks every
 ## provider that has aim_target() when its own ray finds nothing.
 ##
+## Jamming is a tool puzzle (#636, PuzzleWave): a press on the aimed camera opens
+## the jammer's screen, two knobs to tune to the camera's wave. The target stays
+## locked while it's open (the offer doesn't ask where you look); the host
+## rechecks range and walls on the solve, as before. No match in time: a feedback
+## whine (a 3 m noise) and 15 s more recharge (puzzle_mistake).
+##
 ## An interaction provider in main.tscn, outside any level: it finds the level
 ## (group "heist") and the cameras (group "security_cameras").
 
@@ -76,7 +82,7 @@ func get_interaction(target: String, peer: int) -> Dictionary:
 		return {"prompt": tr("Jammer recharging (%d s)") % ceili(item.recharge_left), "info_only": true}
 	if cam.is_jammed():
 		return {"prompt": tr("Camera jammed (%d s)") % ceili(cam.jammed_left), "info_only": true}
-	return {"prompt": "Jam this camera", "time": USE_TIME}
+	return {"prompt": "Jam this camera", "time": USE_TIME, "puzzle": "wave"}
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -95,9 +101,39 @@ func request_interact(target: String) -> void:
 	var cam_pos: Vector3 = cam.get_node("Head").global_position
 	if eye.distance_to(cam_pos) > RANGE + HOST_RANGE_SLACK or _wall_between(eye, cam_pos):
 		return
-	if not lvl.hold_ok(peer, target, USE_TIME):
-		return  # the hold wasn't really held (K15)
+	if not lvl.interact_ok(peer, target, get_interaction(target, peer)):
+		return  # the wave wasn't really tuned (PuzzleHost), or the hold not held (K15)
 	_jam(peer, str(cam.name))
+
+
+# --- The tool puzzle (#636) ---------------------------------------------------------
+
+## PuzzleHost: where the puzzle's prop is (the camera), or null.
+func puzzle_position(target: String):
+	var cam := _camera(target.substr(7)) if target.begins_with("camera:") else null
+	return cam.get_node("Head").global_position if cam != null else null
+
+
+## PuzzleHost: how far (flat) from the camera the jammer's screen may be opened.
+func puzzle_reach() -> float:
+	return RANGE + HOST_RANGE_SLACK
+
+
+## Host: the feedback whine (PuzzleHost checked it): a PuzzleWave.WHINE_NOISE m
+## noise where the player stands, and the jammer recharges WHINE_RECHARGE s
+## longer. Its offer turns to "recharging", which closes the screen.
+func puzzle_mistake(peer: int, puzzle: String, kind: String) -> void:
+	var lvl := _level()
+	if puzzle != "wave" or kind != "whine" or lvl == null:
+		return
+	var item = lvl.carried_item(peer)
+	var p: Node3D = lvl.get_player(peer)
+	if item == null or p == null:
+		return
+	item.recharge_left = float(item.recharge_left) + PuzzleWave.WHINE_RECHARGE
+	lvl.make_noise(p.global_position, PuzzleWave.WHINE_NOISE)
+	print("[jammer] %d whined" % peer)
+	lvl.heist_event.emit("jammer_whine", {"by": peer})
 
 
 ## Host: `peer` jams camera `cam_name`, if they hold a charged jammer.

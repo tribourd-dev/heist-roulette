@@ -249,6 +249,8 @@ static func make_state(puzzle: String, target_id: String, layout_seed: int, rev 
 			return PuzzleRewire.make(target_id, layout_seed, rev)
 		"tapes":
 			return PuzzleTapes.make(target_id, layout_seed)
+		"wave":
+			return PuzzleWave.make(target_id, layout_seed)
 		"pins":
 			return PuzzlePins.make(target_id, layout_seed)
 		"password":
@@ -278,6 +280,8 @@ static func make_view(puzzle: String) -> Control:
 			return RewireView.new()
 		"tapes":
 			return TapesView.new()
+		"wave":
+			return WaveView.new()
 	return null
 
 
@@ -299,6 +303,8 @@ static func steps_of(puzzle: String, state: Dictionary) -> int:
 			return PuzzleRewire.steps(state)
 		"tapes":
 			return PuzzleTapes.steps(state)
+		"wave":
+			return PuzzleWave.steps(state)
 	return 0
 
 
@@ -320,6 +326,8 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 			return PuzzleRewire.solved(state)
 		"tapes":
 			return PuzzleTapes.solved(state)
+		"wave":
+			return PuzzleWave.solved(state)
 	return false
 
 
@@ -332,6 +340,8 @@ static func kept_state(kept: Dictionary, puzzle: String, now_ms: int, rev := 0) 
 	var state: Dictionary = kept.get("state", {})
 	if int(state.get("rev", 0)) != rev or str(kept.get("puzzle", puzzle)) != puzzle:
 		return {}  # repaired since, or another puzzle at the same target (the phone's tangle, then its splice)
+	if puzzle == "wave" and not state.is_empty() and PuzzleWave.over(state):
+		return {}  # the jammer whined (#636): its next charge is a fresh try
 	if puzzle in ToolPuzzles.CONTINUOUS and not state.is_empty() and 			now_ms - int(kept.get("closed_ms", now_ms)) > int(ToolPuzzles.KEEP_CONTINUOUS * 1000.0):
 		return {}
 	return state

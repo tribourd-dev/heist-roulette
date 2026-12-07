@@ -213,7 +213,9 @@ func open_for(sender: int, target: String) -> bool:
 		return false
 	var p = heist.get_player(sender)
 	var at = _prop_position(found.provider, target)
-	if p == null or at == null or Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() > heist.INTERACT_RANGE + 1.0:
+	# A provider may reach farther than an arm (the jammer's cameras, 8 m off, #636).
+	var reach: float = found.provider.puzzle_reach() if found.provider.has_method("puzzle_reach") else heist.INTERACT_RANGE + 1.0
+	if p == null or at == null or Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() > reach:
 		return false
 	_close(sender)  # one puzzle at a time: an earlier opening's time is banked
 	_open[sender] = {"target": target, "puzzle": str(found.info.puzzle), "t": _now(), "pos": p.global_position,
@@ -316,6 +318,8 @@ func _offer(target: String, peer: int) -> Dictionary:
 
 ## Where the puzzle's prop is: an obstacle is its own node; the heist knows the rest.
 func _prop_position(provider: Node, target: String):
+	if provider.has_method("puzzle_position"):
+		return provider.puzzle_position(target)  # the jammer: the camera it's aimed at (#636)
 	if provider is Node3D and provider != heist:
 		return (provider as Node3D).global_position
 	return heist.target_position(target)
