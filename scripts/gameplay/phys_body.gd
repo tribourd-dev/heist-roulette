@@ -57,6 +57,9 @@ var thrown_by := 0
 var sync_self := true
 ## Rolling resistance (1/s) once it's down and slow (0: none, a ball rolls on).
 var settle_drag := 4.0
+## Rocking in place counts as still (#866). Off for a body something steers
+## each tick (the gold cart pushed into a wall isn't at rest).
+var jitter_rest := true
 
 # Synced (host -> everyone)
 var net_position := Vector3.ZERO
@@ -122,7 +125,7 @@ func push(impulse: Vector3) -> void:
 	asleep = false
 	sleeping = false
 	_still_t = 0.0
-	_anchor_t = 0.0  # and the jitter watch starts over
+	restart_jitter_watch()  # and the jitter watch starts over
 	_skip_impact = true
 	# Straight onto the velocity, not apply_central_impulse(): a body spawned this
 	# tick isn't in Jolt's space yet and would take the impulse at mass 1.
@@ -151,7 +154,7 @@ func set_carried(peer: int) -> void:
 	thrown_by = 0
 	asleep = false
 	_still_t = 0.0
-	_anchor_t = 0.0  # and the jitter watch starts over
+	restart_jitter_watch()  # and the jitter watch starts over
 	if peer != 0:
 		freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		freeze = true
@@ -169,7 +172,7 @@ func hold(xf: Transform3D) -> void:
 		freeze = true
 		asleep = false
 		_still_t = 0.0
-		_anchor_t = 0.0  # and the jitter watch starts over
+		restart_jitter_watch()  # and the jitter watch starts over
 	global_transform = xf
 
 
@@ -182,10 +185,9 @@ func let_go() -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_still_t = 0.0
-	_anchor_t = 0.0  # and the jitter watch starts over
+	restart_jitter_watch()  # and the jitter watch starts over
 
 
-## Pure: has it been at rest long enough to freeze?
 ## Is `now` within a jitter (JITTER_DIST, JITTER_ANGLE) of `anchor`? Pure.
 static func within_jitter(anchor: Transform3D, now: Transform3D) -> bool:
 	if anchor.origin.distance_to(now.origin) > JITTER_DIST:
@@ -193,6 +195,13 @@ static func within_jitter(anchor: Transform3D, now: Transform3D) -> bool:
 	return anchor.basis.get_rotation_quaternion().angle_to(now.basis.get_rotation_quaternion()) <= JITTER_ANGLE
 
 
+## Host: the jitter watch starts over from here (woken, pushed, let go).
+func restart_jitter_watch() -> void:
+	_anchor = global_transform
+	_anchor_t = 0.0
+
+
+## Pure: has it been at rest long enough to freeze?
 static func is_asleep_after(rest_s: float) -> bool:
 	return rest_s >= FREEZE_AFTER
 
@@ -223,7 +232,7 @@ func _physics_process(delta: float) -> void:
 		linear_velocity = Vector3.ZERO
 		angular_velocity = Vector3.ZERO
 		_still_t = 0.0
-		_anchor_t = 0.0  # and the jitter watch starts over
+		restart_jitter_watch()  # and the jitter watch starts over
 		_publish()
 		return
 	var v := linear_velocity
@@ -240,7 +249,7 @@ func _physics_process(delta: float) -> void:
 			linear_velocity = Vector3(v.x * k, v.y, v.z * k)
 			angular_velocity *= k
 			v = linear_velocity
-		if within_jitter(_anchor, global_transform):
+		if jitter_rest and within_jitter(_anchor, global_transform):
 			_anchor_t += delta
 		else:
 			_anchor = global_transform

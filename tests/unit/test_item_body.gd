@@ -124,3 +124,33 @@ func test_a_body_sliding_on_is_not_at_rest() -> void:
 		b._physics_process(1.0 / 60.0)
 	assert_false(b.at_rest(), "1.2 m/s across the floor")
 	assert_false(b.freeze)
+
+
+## Review (#866): woken after a jitter sleep, the watch starts over (not still
+## from the first tick), and a body opted out (the steered gold cart) never
+## counts rocking as rest.
+func test_waking_restarts_the_jitter_watch() -> void:
+	var b := ItemBody.new()
+	b.gravity_scale = 0.0
+	add_child_autofree(b)
+	b.wake()
+	b._anchor_t = 5.0
+	b.wake()
+	assert_eq(b._anchor_t, 0.0)
+	assert_eq(b._anchor, b.global_transform)
+
+
+func test_a_steered_body_opts_out() -> void:
+	var b := PhysBody.new()
+	b.gravity_scale = 0.0
+	b.sync_self = false
+	b.jitter_rest = false
+	add_child_autofree(b)
+	b.freeze = false
+	for i in 120:
+		b.global_transform = Transform3D(Basis(), Vector3.ZERO)
+		b.linear_velocity = Vector3(1.0, 0, 0)  # pushed into a wall
+		b._physics_process(1.0 / 60.0)
+	assert_false(b.at_rest())
+	var src: String = load("res://scripts/gameplay/gold_cart.gd").source_code
+	assert_string_contains(src, "jitter_rest = false")
