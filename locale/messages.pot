@@ -3078,10 +3078,6 @@ msgstr ""
 msgid "Effects"
 msgstr ""
 
-#: scripts/gameplay/player.gd
-msgid "Eject the tape — press {interact} when the needle is in the gold"
-msgstr ""
-
 #: scripts/levels/grand_bank/roles/brd_box.gd
 msgid "Empty but for the ribbon"
 msgstr ""

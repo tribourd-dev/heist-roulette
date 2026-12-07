@@ -10,7 +10,7 @@
 #   D3. Loose things (#413): the host throws three bags; the host and a client
 #      agree where each comes to rest (within 0.3 m).
 #   E. Skill beats by a client under 150 ms lag (#279): the `skill_beats`
-#      scenario played on a joined client (laptop handshakes, the tapes' eject,
+#      scenario played on a joined client (the laptop's password, tonight's tape off the shelf (#634),
 #      a knot pulled and a knot slipped, then the cut pay phone spliced through
 #      the wires puzzle, #628) against a --dev-beats-host host. Also
 #      guards the fix that let clients use scripted obstacles (the tapes) at all.
@@ -202,7 +202,7 @@ sec_e() {
 	# Godot running, holding the port for the next section.
 	wait "$host_pid" 2>/dev/null
 	if grep -q '"status": "pass"' "$out/e_client.json" 2>/dev/null; then
-		pass "E: a client hacked the panel, ejected the tapes and tied two hostages (150 ms lag)"
+		pass "E: a client hacked the panel, took tonight's tape and tied two hostages (150 ms lag)"
 	else
 		fail "E: the client's skill beats failed (see e_client.log)"
 	fi

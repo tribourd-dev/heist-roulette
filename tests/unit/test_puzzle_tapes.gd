@@ -154,6 +154,15 @@ func test_the_view_ejects_with_the_mouse() -> void:
 	assert_true(PuzzleTapes.solved(v.state))
 
 
+func test_text_shrinks_to_fit_a_small_view() -> void:
+	var font := ThemeDB.fallback_font
+	var long := "Kanal 3 · 22:00 Uhr, wirklich"
+	var fs := TapesView.fit_size(font, long, 110.0, 20)
+	assert_lt(fs, 20)
+	assert_true(fs == 9 or font.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= 110.0)
+	assert_eq(TapesView.fit_size(font, "CH 3", 200.0, 14), 14, "short text keeps its size")
+
+
 func test_easier_view_has_five_and_the_pad_walks_them() -> void:
 	var v := _view(true)
 	assert_eq(v.shown().size(), PuzzleTapes.EASY_TAPES)

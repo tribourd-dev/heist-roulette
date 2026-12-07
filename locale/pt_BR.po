@@ -2304,9 +2304,6 @@ msgstr ""
 msgid "Effects"
 msgstr "Efeitos"
 
-msgid "Eject the tape — press {interact} when the needle is in the gold"
-msgstr ""
-
 msgid "Empty but for the ribbon"
 msgstr ""
 

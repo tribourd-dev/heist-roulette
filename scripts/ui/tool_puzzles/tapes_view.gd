@@ -120,6 +120,14 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## The largest font size up to `max_size` (down to 9) at which `text` fits in `width` px.
+static func fit_size(font: Font, text: String, width: float, max_size: int) -> int:
+	var fs := max_size
+	while fs > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width:
+		fs -= 1
+	return fs
+
+
 ## A label's text: "CH 3" and the time or the joke.
 static func label_lines(tape: Dictionary) -> Array:
 	var second: String = str(tape.time) if str(tape.joke) == "" else I18n.t(str(tape.joke))
@@ -136,7 +144,8 @@ func _draw() -> void:
 	draw_rect(disp, SCREEN)
 	_draw_symbol(disp.position + Vector2(18, disp.size.y / 2.0), int(state.ch), 10.0)
 	var tonight := tr("CH %d") % int(state.ch) + " · " + str(state.time)
-	draw_string(font, disp.position + Vector2(34, disp.size.y / 2.0 + 7), tonight, HORIZONTAL_ALIGNMENT_LEFT, disp.size.x - 38, 20, GLOW)
+	var fs := fit_size(font, tonight, disp.size.x - 40, 20)  # the clue is never cut off
+	draw_string(font, disp.position + Vector2(34, disp.size.y / 2.0 + fs * 0.35), tonight, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GLOW)
 	# The monitor: static, or the silly clip of a wrong tape.
 	var mon := Rect2(size.x * 0.5 + 4, 8, size.x * 0.5 - 12, TOP_H - 16)
 	draw_rect(mon, Color(0.22, 0.22, 0.25))
@@ -155,7 +164,7 @@ func _draw() -> void:
 		var i: int = list[k]
 		var rect := tape_rect(k)
 		if i == int(state.right) and PuzzleTapes.solved(state):
-			rect.position.y -= 30.0 * (1.0 - _out_t / 0.4)  # ejected: it slides out
+			rect.position.y -= 8.0 * (1.0 - _out_t / 0.4)  # ejected: it slides out (not over the deck)
 		var tape: Dictionary = state.tapes[i]
 		var crossed: bool = state.crossed[i]
 		draw_rect(rect, SPINE)
@@ -164,8 +173,11 @@ func _draw() -> void:
 		_draw_symbol(lab.position + Vector2(12, 14), int(tape.ch), 8.0)
 		var lines := label_lines(tape)
 		var ink := Color(0.1, 0.1, 0.12, 0.4 if crossed else 1.0)
-		draw_string(font, lab.position + Vector2(24, 19), str(lines[0]), HORIZONTAL_ALIGNMENT_LEFT, lab.size.x - 26, 14, ink)
-		draw_multiline_string(font, lab.position + Vector2(4, 40), str(lines[1]), HORIZONTAL_ALIGNMENT_CENTER, lab.size.x - 8, 13, 3, ink)
+		draw_string(font, lab.position + Vector2(24, 19), str(lines[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fit_size(font, str(lines[0]), lab.size.x - 28, 14), ink)
+		var js := 13
+		while js > 9 and font.get_multiline_string_size(str(lines[1]), HORIZONTAL_ALIGNMENT_CENTER, lab.size.x - 8, js).y > lab.size.y - 28:
+			js -= 1  # a long (translated) joke shrinks to fit its label
+		draw_multiline_string(font, lab.position + Vector2(4, 26 + js), str(lines[1]), HORIZONTAL_ALIGNMENT_CENTER, lab.size.x - 8, js, -1, ink)
 		if crossed:
 			draw_line(lab.position, lab.end, Color(0.85, 0.2, 0.2), 3.0)
 			draw_line(Vector2(lab.position.x, lab.end.y), Vector2(lab.end.x, lab.position.y), Color(0.85, 0.2, 0.2), 3.0)

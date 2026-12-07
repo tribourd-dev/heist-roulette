@@ -334,7 +334,6 @@ func test_the_tapes_offer_the_shelf() -> void:
 func test_each_stop_says_what_it_is() -> void:
 	var P := preload("res://scripts/gameplay/player.gd")
 	assert_string_contains(P.stop_prompt("hack", 0, 2), "Handshake 1/2")
-	assert_string_contains(P.stop_prompt("tapes", 0, 1), "Eject")
 	assert_string_contains(P.stop_prompt("pick", 2, 3), "Pin 3/3")
 
 
