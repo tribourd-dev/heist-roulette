@@ -406,6 +406,8 @@ static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_labe
 		var me := r.player()
 		if me == null:
 			break
+		if me.has_method("dial_panel") and me.dialing():
+			_turn_dial(r, me.dial_panel())  # the safe's dial turns by hand (#637)
 		var g: Dictionary = me.interact_gauge
 		if g.is_empty():
 			continue
@@ -425,6 +427,16 @@ static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_labe
 	await r.frames(2)
 	r.note("lockpick presses at pins: %d" % presses)
 	return done.call()
+
+
+## One frame of turning the safe's dial (#637) the way its arrow says: real
+## mouse motion (the panel swallows it; the view holds still).
+static func _turn_dial(r: ScenarioRunner, dial: SafeDialPanel) -> void:
+	if dial.clicking:
+		return
+	var m := InputEventMouseMotion.new()
+	m.relative = Vector2(6.0 * dial.dir, 0)
+	r.get_tree().root.push_input(m, true)
 
 
 ## The lockpicks' pins (#629) with mouse drags, like a player who knows the
@@ -3756,6 +3768,22 @@ static func _hot_drill(r: ScenarioRunner) -> void:
 	await r.aim_at(at)
 	await r.frames(3)
 	r.check("the safe offers the dial", true, me.interact_prompt.contains("ear to the dial"))
+	# By hand (#637): holding E with the mouse still, the dial doesn't turn.
+	var ear: SafeEar = h.get_safe_ear()
+	r.press("interact")
+	await r.wait(SafeEar.TURN_TIME + 0.5)
+	var still: Dictionary = ear.safes.get(safe.interact_id, {})
+	r.check("the dial's panel is up, and a still hand turns nothing", [true, true, "turn", 0.0],
+		[me.dialing(), bool(still.get("hand", false)), str(still.get("phase", "")), float(still.get("t", -1.0))])
+	r.check("the prompt says which way", true, "Turn the dial right" in str(me.interact_prompt))
+	var view_yaw: float = me.global_rotation.y
+	for i in 20:
+		_turn_dial(r, me.dial_panel())
+		await r.get_tree().physics_frame
+	r.check("dragging turns the dial, not the view", [true, true], [float(ear.safes.get(safe.interact_id, {}).get("t", 0.0)) > 0.0, is_equal_approx(me.global_rotation.y, view_yaw)])
+	await r.shot("safe_dial_turning")
+	r.release("interact")
+	await r.frames(3)
 	var open := await pick_lock(r, func() -> bool: return safe.open, 25.0, "safe_dial")
 	r.check("three clicks caught in the gold open the safe", true, open)
 	r.release("interact")

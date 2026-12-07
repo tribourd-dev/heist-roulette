@@ -83,6 +83,7 @@ var puzzle_free := true
 var _puzzle_panel: PuzzlePanel
 var _knot_t := -1.0  # >= 0 while at a tie's knot (#279); < 0 = not at one
 var _knot_panel: KnotPanel  # the knot's moves (#635)
+var _dial_panel: SafeDialPanel  # the safe's dial, turned by hand (#637)
 var _knot_sent := false  # pressed at this knot already (waiting for the host)
 var _knot_carry := false  # pressed at the knot: the tie goes on without E held
 var _need_release := false
@@ -832,7 +833,7 @@ func _physics_process(delta: float) -> void:
 	if controls_active or waddle or (knocked and mouse_captured):  # knocked out (#332): you can still look around
 		if (controls_active or waddle) and not knotting():  # the arrows and the stick tie the knot (#635)
 			input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down") if not knotting() else Vector2.ZERO
+		var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down") if not knotting() and not dialing() else Vector2.ZERO  # the right stick turns the safe's dial (#637)
 		if stick != Vector2.ZERO:
 			_look(Settings.stick_look(stick, Settings.get_value("stick_sensitivity"), Settings.get_value("invert_y"), delta))
 	if Network.dev_bot and may_move and free:
@@ -1049,10 +1050,14 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if _active_hold.is_empty() and knotting():
 		_knot_panel.close()  # the host ended the tie (out of reach, they broke free...)
 		_knot_t = -1.0
+	if dialing() and (not controls_active or not str(_active_hold.get("kind", "")).begins_with("listen:")):
+		_dial_panel.close()  # stopped listening at the safe
 	# A restraint action we started lasts while E is held; the host checks range and rules.
 	if not _active_hold.is_empty():
 		# At a tie's knot (#279) the host has paused it: letting go of E doesn't end
 		# it (pressing is how you pull it tight), and a press is a try.
+		if controls_active and str(_active_hold.kind).begins_with("listen:"):
+			_dial_beat()  # the safe's dial turns by hand (#637), the click on its waveform
 		var knot := _knot_status()
 		if controls_active and not knot.is_empty():
 			_knot_beat(knot)
@@ -1506,6 +1511,30 @@ func _rope_beat(st: Dictionary) -> void:
 		_knot_sent = true  # one try: the host's answer ends the knot either way
 		_knot_carry = true  # and the tie goes on without holding E
 		_active_hold.provider.request_knot.rpc_id(1, res == "tight")
+
+
+## Listening at a safe (#637): the dial's panel is up, fed the host's status.
+func _dial_beat() -> void:
+	var provider: Node = _active_hold.provider
+	if not is_instance_valid(provider) or not provider.has_method("hold_status"):
+		return
+	if _dial_panel == null:
+		_dial_panel = SafeDialPanel.new()
+		_dial_panel.name = "SafeDialPanel"
+		add_child(_dial_panel)
+	if not _dial_panel.is_open():
+		_dial_panel.open(provider)
+	_dial_panel.update(provider.hold_status(name.to_int()))
+
+
+## Is the safe's dial up (#637)? Mouse and right stick turn it, not the view.
+func dialing() -> bool:
+	return _dial_panel != null and _dial_panel.is_open()
+
+
+## The safe's dial (tests, scenarios), or null.
+func dial_panel() -> SafeDialPanel:
+	return _dial_panel
 
 
 ## Is the knot's panel up (#635)? The player stands still: its moves are the arrows.
