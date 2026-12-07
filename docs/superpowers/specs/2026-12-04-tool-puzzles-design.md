@@ -106,6 +106,7 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 - The right one: the line is dead. A wrong one: **the phone rings** once, loudly (today's `NOISE_RADIUS`, 8 m), that wire is gone, and you pick again. Snipped wrong wires stay gone for the rest of that attempt; the puzzle is fresh after a repair or Play again.
 - Easier: hovering a wire highlights it along its whole length.
 - Pad: the stick picks a snip point, A snips.
+- As built (#633): 4 wires as cubic curves with seeded control points; a layout is rolled again until no three wires bunch at one height, none graze without crossing, crossings are steep, and the phone's wire crosses at least one. The tangle's minimum is 0.8 s; the lemon cutters squeak at the first snip (`ToolPuzzles.LEMON_ON_STEP`). Every phone offer carries `"rev"` (its repairs): after a repair the tangle, the splice and the rewire are fresh wiring, and kept progress is forgotten. The rewire's handset must be let go within 7 % of the panel's width of the cradle (14 % made easier); its minimum is 5 s.
 
 #### Lockpicks: push the pins (#629)
 

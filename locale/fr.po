@@ -2121,6 +2121,9 @@ msgstr ""
 msgid "Drag each wire to its partner"
 msgstr ""
 
+msgid "Drag each wire to its partner, then hang the handset on its cradle"
+msgstr ""
+
 msgid "Drag them"
 msgstr "Le traîner"
 
@@ -2529,6 +2532,9 @@ msgstr ""
 
 msgid "Follow the orange arrows to the office door."
 msgstr "Suivez les flèches orange jusqu'à la porte du bureau."
+
+msgid "Follow the wire from the phone's socket down the tangle and snip its end"
+msgstr ""
 
 msgid "For you, I might skip a stamp. Might."
 msgstr ""
@@ -5304,6 +5310,9 @@ msgid "RENOVATION: the vice-presidents' offices — a tarp over the control room
 msgstr ""
 
 msgid "RING RING"
+msgstr ""
+
+msgid "RING!"
 msgstr ""
 
 msgid "ROOF — comms gear and two padlocked hatches"

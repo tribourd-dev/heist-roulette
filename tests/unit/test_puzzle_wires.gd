@@ -113,7 +113,7 @@ func test_hold_time() -> void:
 	var offer := PayPhone.repair_offer("cut")
 	assert_eq(offer.puzzle, "wires")
 	assert_almost_eq(ToolPuzzles.hold_time(offer, true), PayPhone.SPLICE_TIME * 1.5, 0.001, "Hold instead: 1.5 x the hold")
-	assert_almost_eq(ToolPuzzles.hold_time(PayPhone.repair_offer("ripped"), true), PayPhone.REWIRE_TIME, 0.001, "no puzzle yet: the hold")
+	assert_almost_eq(ToolPuzzles.hold_time(PayPhone.repair_offer("ripped"), true), PayPhone.REWIRE_TIME * 1.5, 0.001, "the rewire too (#633)")
 
 
 func test_as_hold() -> void:

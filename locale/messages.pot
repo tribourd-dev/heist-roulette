@@ -2831,6 +2831,10 @@ msgstr ""
 msgid "Drag each wire to its partner"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Drag each wire to its partner, then hang the handset on its cradle"
+msgstr ""
+
 #: scripts/gameplay/hostages.gd
 msgid "Drag them"
 msgstr ""
@@ -3380,6 +3384,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Follow the orange arrows to the office door."
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Follow the wire from the phone's socket down the tangle and snip its end"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -7092,6 +7100,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/deposit_roulette.gd
 msgid "RING RING"
+msgstr ""
+
+#: scripts/ui/tool_puzzles/tangle_view.gd
+msgid "RING!"
 msgstr ""
 
 #: scripts/levels/depot_level.gd

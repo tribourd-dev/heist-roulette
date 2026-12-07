@@ -163,10 +163,11 @@ func open(provider: Node, target_id: String, info: Dictionary, layout_seed: int)
 	_info = info.duplicate()
 	_puzzle = str(info.puzzle)
 	var kept: Dictionary = _progress.get(target_id, {})
-	var state := kept_state(kept, _puzzle, Time.get_ticks_msec())
+	var rev := int(info.get("rev", 0))
+	var state := kept_state(kept, _puzzle, Time.get_ticks_msec(), rev)
 	if state.is_empty():
-		state = make_state(_puzzle, target_id, layout_seed)
-	_spent_before = float(kept.get("spent", 0.0))
+		state = make_state(_puzzle, target_id, layout_seed, rev)
+	_spent_before = float(kept.get("spent", 0.0)) if not kept_state(kept, _puzzle, Time.get_ticks_msec(), rev).is_empty() else 0.0
 	_solving = -1.0
 	var easy: bool = Settings.get_value("easy_timing")
 	if _puzzle == "pins":
@@ -176,7 +177,7 @@ func open(provider: Node, target_id: String, info: Dictionary, layout_seed: int)
 	_view.mistake.connect(_on_mistake)
 	_slot.custom_minimum_size = Vector2(0, maxf(SLOT_MIN, _view.custom_minimum_size.y))  # each view its height
 	_slot.add_child(_view)
-	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)  # the whole width, whatever its least size (#633)
 	_sent_steps = steps_of(_puzzle, state)
 	_need = ToolPuzzles.need(_puzzle, _spent_before)
 	_clock = 0.0
@@ -217,7 +218,7 @@ func close(reason: String) -> void:
 		if reason == "solved":
 			_progress.erase(_target)
 		else:  # discrete steps stay, and the time spent; a gesture for KEEP_CONTINUOUS s (kept_state)
-			_progress[_target] = {"state": _view.state, "spent": _spent_before + _clock, "closed_ms": _closed_ms}
+			_progress[_target] = {"state": _view.state, "spent": _spent_before + _clock, "closed_ms": _closed_ms, "puzzle": _puzzle}
 		_view.queue_free()
 		_view = null
 	visible = false
@@ -234,11 +235,18 @@ func close(reason: String) -> void:
 			Network.dev_virtual_capture = true
 
 
-## A fresh rules state for `puzzle` at `target` tonight.
-static func make_state(puzzle: String, target_id: String, layout_seed: int) -> Dictionary:
+## A fresh rules state for `puzzle` at `target` tonight, after the target's
+## `rev`th repair (the phone, #633: each repair is fresh wiring).
+static func make_state(puzzle: String, target_id: String, layout_seed: int, rev := 0) -> Dictionary:
 	match puzzle:
 		"wires":
-			return PuzzleWires.make(target_id, layout_seed)
+			var w := PuzzleWires.make(target_id if rev == 0 else "%s#%d" % [target_id, rev], layout_seed)
+			w.rev = rev
+			return w
+		"tangle":
+			return PuzzleTangle.make(target_id, layout_seed, rev)
+		"rewire":
+			return PuzzleRewire.make(target_id, layout_seed, rev)
 		"pins":
 			return PuzzlePins.make(target_id, layout_seed)
 		"password":
@@ -262,6 +270,10 @@ static func make_view(puzzle: String) -> Control:
 			return CircleView.new()
 		"pump":
 			return PumpView.new()
+		"tangle":
+			return TangleView.new()
+		"rewire":
+			return RewireView.new()
 	return null
 
 
@@ -277,6 +289,10 @@ static func steps_of(puzzle: String, state: Dictionary) -> int:
 			return PuzzleCircle.steps(state)
 		"pump":
 			return PuzzlePump.steps(state)
+		"tangle":
+			return PuzzleTangle.steps(state)
+		"rewire":
+			return PuzzleRewire.steps(state)
 	return 0
 
 
@@ -292,14 +308,22 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 			return PuzzleCircle.solved(state)
 		"pump":
 			return PuzzlePump.solved(state)
+		"tangle":
+			return PuzzleTangle.solved(state)
+		"rewire":
+			return PuzzleRewire.solved(state)
 	return false
 
 
 ## What is kept of a puzzle at a target when it is opened again at `now_ms`:
 ## discrete steps always; a continuous gesture (a half-traced circle) only for
-## ToolPuzzles.KEEP_CONTINUOUS s after it was closed. {} = start fresh. Pure.
-static func kept_state(kept: Dictionary, puzzle: String, now_ms: int) -> Dictionary:
+## ToolPuzzles.KEEP_CONTINUOUS s after it was closed; nothing once the target
+## was repaired since (`rev`, the offer's: a phone cut, mended and cut again,
+## #633) or it was another puzzle there (`kept.puzzle`). {} = start fresh. Pure.
+static func kept_state(kept: Dictionary, puzzle: String, now_ms: int, rev := 0) -> Dictionary:
 	var state: Dictionary = kept.get("state", {})
+	if int(state.get("rev", 0)) != rev or str(kept.get("puzzle", puzzle)) != puzzle:
+		return {}  # repaired since, or another puzzle at the same target (the phone's tangle, then its splice)
 	if puzzle in ToolPuzzles.CONTINUOUS and not state.is_empty() and 			now_ms - int(kept.get("closed_ms", now_ms)) > int(ToolPuzzles.KEEP_CONTINUOUS * 1000.0):
 		return {}
 	return state
