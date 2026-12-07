@@ -46,7 +46,8 @@ func test_doors_sit_on_their_rooms_edge() -> void:
 		assert_true(d[1] == "" or not HSRooms.room(d[1]).is_empty(), "door's room %s exists" % d[1])
 		assert_true(d[2] == "" or not HSRooms.room(d[2]).is_empty(), "door's room %s exists" % d[2])
 		assert_true(HSRooms.door_on_edge(k, d[1], d[2], d[3]), "storey %d: the %s-%s door at %s is on their edge" % [k, d[1], d[2], d[3]])
-		assert_between(float(d[4]), 1.0, 3.2, "a door's width")
+		# (#863: the squeeze under the mine's roof fall is open the gallery's whole width, 4 m, at both ends)
+		assert_between(float(d[4]), 1.0, 4.0 if d[2] in ["TUN", "HED"] else 3.2, "a door's width")
 
 
 func test_every_walled_room_has_a_way_in() -> void:

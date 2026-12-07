@@ -81,18 +81,24 @@ const DEFS := {
 
 
 static func names() -> Array:
-	return DEFS.keys() + GrandScenarios.DEFS.keys()
+	return DEFS.keys() + GrandScenarios.DEFS.keys() + HSScenarios.DEFS.keys()
 
 
 static func has(n: String) -> bool:
-	return DEFS.has(n) or GrandScenarios.DEFS.has(n)
+	return DEFS.has(n) or GrandScenarios.DEFS.has(n) or HSScenarios.DEFS.has(n)
 
 
 static func timeout_of(n: String) -> float:
+	if HSScenarios.DEFS.has(n):
+		return HSScenarios.DEFS[n].timeout
 	return DEFS[n].timeout if DEFS.has(n) else GrandScenarios.DEFS[n].timeout
 
 
 static func run(n: String, r: ScenarioRunner) -> void:
+	if HSScenarios.DEFS.has(n):  # the High Street Branch's (hs_scenarios.gd, #863)
+		r.note(HSScenarios.DEFS[n].about)
+		await HSScenarios.run(n, r)
+		return
 	if GrandScenarios.DEFS.has(n):  # the Head Office's (grand_scenarios.gd, stage 6)
 		r.note(GrandScenarios.DEFS[n].about)
 		await GrandScenarios.run(n, r)

@@ -37,7 +37,7 @@ const BREAKER := Vector3(19.5, 7.4, -33.63)
 ## bank's builders poured across it, where they left them (#830).
 const CUTTERS := {
 	"BOI": Vector3(24, -3.7, -33.3),
-	"DRF": Vector3(2.4, -11.1, -33.0),
+	"DRF": Vector3(2.32, -11.1, -33.0),
 }
 ## (The boiler room has no rack to lie on: on its floor by the wall. A site tool's model starts 0.03 m under
 ## the height given.)

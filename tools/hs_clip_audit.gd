@@ -61,7 +61,7 @@ const IN_FLUX: Array[String] = []
 ## The shell's bodies by node name (digits dropped): walls, slabs, railings, stairs. Not props.
 const STRUCTURE: Array[String] = ["Wall", "Railing", "Ground", "Parapet", "Fence", "Neighbour", "CafeRoof", "BinYardFence",
 	"FireEscapeLanding", "AtriumLanternSolid", "GrandStair*", "StaffStair*", "VaultStair*", "DepositStair*", "FireEscape*",
-	"*Floor", "*Ceiling", "VaultUnderside", "MineIncline*", "Dressing*", "TellersCounterSolid", "TellersScreenSolid", "CanopyPosts", "@*"]
+	"*Floor", "*Ceiling", "VaultUnderside", "MineIncline*", "MineLining", "Dressing*", "TellersCounterSolid", "TellersScreenSolid", "CanopyPosts", "@*"]
 ## Shell bodies that are only the collider of something drawn as a prop or as TRIM (the tellers' counter, the
 ## canopy's posts, the lantern, the fences' art): that is what is tested, not its box.
 const COLLIDER_ONLY: Array[String] = ["TellersCounterSolid", "TellersScreenSolid", "CanopyPosts", "AtriumLanternSolid", "Fence",
@@ -69,16 +69,25 @@ const COLLIDER_ONLY: Array[String] = ["TellersCounterSolid", "TellersScreenSolid
 ## Top nodes that are neither props nor shell: people, lights, air, merged batches (their pieces are noted one by one).
 const IGNORED: Array[String] = ["Nav", "NavZone*", "Population", "WallDressing", "Lighting", "Atmosphere*", "LightShafts", "DustMotes",
 	"Dressing", "DressingArt", "RailingArt", "HallArt", "SecurityArt", "CafeBackArt", "CafeBackShadows", "CellarArt*", "DepositHall", "DepositHallArt*", "YardArt", "Overheads", "OverheadsArt*", "Van", "VanDoor",
-	"HallFloorInlay", "MineDust", "*Light", "MineLamp?"]
+	"HallFloorInlay", "MineDust", "*Light", "MineLamp*", "MineBacking"]
 ## Top nodes whose children are each a prop.
 const GROUPS: Array[String] = ["StreetFront", "Signage"]
 ## Art kinds that are the shell's own finish (HSRailings, HSYardArt, the freezer's lining): TRIM.
-const TRIM_KINDS: Array[String] = ["rail_*", "stair_*", "stringer_*", "yard_fence*", "fire_escape", "freezer_panel"]
+const TRIM_KINDS: Array[String] = ["rail_*", "stair_*", "stringer_*", "yard_fence*", "fire_escape", "freezer_panel",
+	# #863, the mineshaft's own shell (HSMineshaft): the rock on its linings, its roofs, the concrete poured down it, the
+	# rubble at the rock's foot and the falls that lie against it, its timbering (sets, props, packs, trestle, guards,
+	# the shaft's collar), its roads and rails. What was left behind in it (tubs, lamps, tools, heaps) is props.
+	"ms_wall_*", "ms_roof_*", "ms_concrete_wall", "ms_skirt_*", "ms_cavein", "ms_frame_*", "ms_post", "ms_stub_cap", "ms_lagging",
+	"ms_crib_*", "ms_trestle_*", "ms_handrail*", "ms_shaft_collar", "ms_incline_floor", "ms_track*", "ms_rope"]
 ## The wall kit's pieces that stand proud of a wall (HSWalls): TRIM.
 const WALL_TRIM: Array[String] = ["pilaster", "pier", "sconce_body", "jamb", "head", "key"]
 
 ## Pairs that overlap by design: [kind, kind or a finding's type ("wall", "door", ...), why]. Kinds are globs.
 const ALLOWED: Array = [
+	# The mineshaft (#863): what runs on the rail stands on it, and the rail is the road's own (TRIM).
+	["ms_tub", "ms_track*", "a tub stands on the rails, its wheels' flanges inside them"],
+	["ms_tub", "float", "a tub stands on the rails, not the floor"],
+	["ms_buffer", "ms_track*", "the buffer's baulks are crossed over the rail's end"],
 	# The street front (HSStreet, HSSignage) is built into the street wall: the fascia's and the awning's backs
 	# are set in it and over the piers and door casings under them, neighbouring bays share a console, the
 	# blade sign's bracket is let into the fascia, and the lamp standards are engaged in the plinth.
@@ -550,7 +559,10 @@ static func _in_the_way(props: Array[Dictionary]) -> Array[Dictionary]:
 			var hit := _into_box(p, way)
 			if not hit.is_empty() and float(hit.depth) > DEEP:
 				out.append(_finding("door", p, label, "door", hit.depth, hit.at))
-	for s: Dictionary in HSLinks.STAIRS:
+	var flights: Array = HSLinks.STAIRS.duplicate()
+	for inc: Array in HSMineBreach.INCLINES:  # #863: the mine's inclines are walked like any flight
+		flights.append({"id": inc[0], "low": inc[2], "high": inc[1], "w": inc[3]})
+	for s: Dictionary in flights:
 		var low: Vector3 = s.low
 		var high: Vector3 = s.high
 		var half := float(s.w) / 2.0 - STAIR_SIDE

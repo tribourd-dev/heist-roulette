@@ -31,7 +31,9 @@ const PATHS := {
 const NIGHT_SHIFT_HEAD := [Vector3(-24, 0, -16), Vector3(-24, 0, -21.2),
 	Vector3(-24, 0, -22.8), Vector3(-23.5, 0, -23.9), [Vector3(-23.5, 0.3, -24.8), "drop"], [Vector3(-23.5, 0.3, -25.3), "drop"],
 	[Vector3(-23.5, B1, -25.3), "climb"], Vector3(-23.5, B1, -24.4), Vector3(-28, B1, -24.4), Vector3(-28, B1, -25.2),
-	Vector3(-28, B1, -26.8), Vector3(-27, B1, -30), Vector3(-25, B1, -32), Vector3(-25, B1, -33.2)]
+	# (#863: west of the barrier, onto the haulage road, along it to the squeeze under the roof fall)
+	Vector3(-28, B1, -26.8), Vector3(-27.4, B1, -30.3), Vector3(HSMineshaft.MAIN_X, B1, -31.3), Vector3(HSMineshaft.MAIN_X, B1, -34.6),
+	[Vector3(-22.8, B1, HSMineshaft.SQUEEZE_Z), "crouch"]]
 
 var heist
 var lvl: Level
@@ -41,7 +43,7 @@ var lvl: Level
 func _paths() -> Dictionary:
 	var out := PATHS.duplicate()
 	var ns: Array = NIGHT_SHIFT_HEAD.duplicate()
-	ns.append_array(HSMineBreach.walk_down(Vector3(-25, B1, -34.8)))
+	ns.append_array(HSMineBreach.walk_down(Vector3(-21.2, B1, HSMineshaft.SQUEEZE_Z)))
 	ns.append_array(HSMineBreach.climb_up())
 	out["the night shift (freezer hatch, wine cellar, boards, workings, the mine, up through the vault's floor)"] = ns
 	return out

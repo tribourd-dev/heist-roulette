@@ -53,11 +53,11 @@ const OFF_MESH_OK := 6.0
 ## The rooms under the café freezer's hatch, off the navmesh (#823: a ladder
 ## down, then a crawl; #830: on down the old mine under the vault;
 ## test_high_street_nav OFF_MESH).
-const CRAWL_ROOMS: Array[String] = ["CEL", "MIN", "TUN", "INC", "DRF", "UVL"]
-## The tunnel's line and the workings' mouth into it (HSRooms' MIN-TUN door, B1;
-## unmirrored plan x/z).
-const TUNNEL_Z := -36.0
-const HATCH := Vector2(-25, -34)
+const CRAWL_ROOMS: Array[String] = ["CEL", "MIN", "TUN", "HED", "INC", "DRF", "UVL"]
+## The squeeze's line past the roof fall, and the haulage road's turn towards it in the workings (#863: the
+## road runs into the squeeze by HSRooms' MIN-TUN link; B1, unmirrored plan x/z).
+const TUNNEL_Z := -36.5
+const HATCH := Vector2(-25.5, -34.6)
 ## The way down (plan space): the freezer by its hatch (on the navmesh), the
 ## ladder's foot, the cellar by its boards, the workings, their mouth, the
 ## tunnel (TUNNEL_I); then the mine (#830): the first incline's top, the landing
@@ -65,7 +65,7 @@ const HATCH := Vector2(-25, -34)
 ## the chamber under the vault, up the crates (PLATFORM_I) and, once the vault's
 ## floor is through, up the rope ladder into the vault (VAULT_I).
 const CHAIN: Array[Vector3] = [Vector3(-23.5, 0, -23.5), Vector3(-23.5, -3.7, -24.4), Vector3(-28, -3.7, -24.4),
-	Vector3(-27, -3.7, -30), Vector3(-25, -3.7, -34), Vector3(-25, -3.7, TUNNEL_Z),
+	Vector3(-27.4, -3.7, -30.3), Vector3(HATCH.x, -3.7, HATCH.y), Vector3(-22.8, -3.7, TUNNEL_Z),
 	Vector3(-18, -3.7, TUNNEL_Z), Vector3(-10, -7.4, TUNNEL_Z), Vector3(-8, -7.4, TUNNEL_Z), Vector3(0, -11.1, TUNNEL_Z),
 	Vector3(1, -11.1, -35), Vector3(0, -11.1, -33.2), Vector3(0, -11.1, -30), Vector3(-8.2, -11.1, -29),
 	Vector3(-11, -10.4, -29), Vector3(-13, -7.4, -29)]
@@ -73,7 +73,7 @@ const TUNNEL_I := 5
 const PLATFORM_I := 14
 const VAULT_I := 15
 ## Where each room under the hatch joins CHAIN, and the vault (only once its floor is through: `breach`).
-const CHAIN_AT := {"CEL": 1, "MIN": 3, "TUN": TUNNEL_I, "INC": 7, "DRF": 11, "UVL": 13}
+const CHAIN_AT := {"CEL": 1, "MIN": 3, "TUN": TUNNEL_I, "HED": 6, "INC": 7, "DRF": 11, "UVL": 13}
 
 var _heist: Node
 var _p: Node3D

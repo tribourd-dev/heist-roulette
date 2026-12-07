@@ -38,8 +38,8 @@ const PLATFORM_TOP := Vector3(-11.0, -11.1 + HSMineBreach.PLATFORM_H, -29.0)
 const BESIDE_HOLE := Vector3(-13.0, B2, -29.0)
 ## Down the mine (plan space, the inclines' ramps stepped round): the workings, the crawl, the
 ## landing gallery between the inclines, the drift by the footing, the chamber under the vault.
-const MINE_WAY: Array[Vector3] = [Vector3(-25.5, -3.7, -30.0), Vector3(-22.0, -3.7, -36.0), Vector3(-9.0, B2, -36.0),
-	Vector3(1.5, -11.1, -35.5), Vector3(0.5, -11.1, -29.5), Vector3(-8.0, -11.1, -29.0)]
+const MINE_WAY: Array[Vector3] = [Vector3(-25.5, -3.7, -30.6), Vector3(-23.4, -3.7, -36.4), Vector3(-9.2, B2, -35.3),
+	Vector3(1.5, -11.1, -35.5), Vector3(0.1, -11.1, -29.8), Vector3(-8.0, -11.1, -29.0)]
 ## How long the coal hoist may take to come up (s).
 const HOIST_WAIT := 30.0
 

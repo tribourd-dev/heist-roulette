@@ -47,15 +47,14 @@ func _colliders(lvl: Level) -> Array[String]:
 
 func _kinds_named() -> Array[String]:
 	var out: Array[String] = ["cellar_joist", "cobweb_corner", "cobweb_sheet", "hatch_ladder", "cellar_boards", "loose_boards", "board_stubs",
-		"mine_post", "mine_cap", "tunnel_post", "tunnel_cap", "mine_lamp", "mine_notice", "mine_track", "tunnel_lump", "tunnel_mouth",
-		"wine_rack", "barrel"]
-	for table: Dictionary in [HSCellarArt.CELLAR_SWAPS, HSCellarArt.MINE_SWAPS]:
+		"mine_notice", "mine_track", "wine_rack", "barrel"]
+	for table: Dictionary in [HSCellarArt.CELLAR_SWAPS]:
 		for n: String in table:
 			out.append(table[n][0])
 	for f: Array in HSMineBreachArt.FITTED:
 		out.append(f[1])
 	out.append_array(["drill_target", "rope_ladder", "breach_rubble"])
-	for e: Array in HSCellarArt.CELLAR_EXTRAS + HSCellarArt.MINE_EXTRAS:
+	for e: Array in HSCellarArt.CELLAR_EXTRAS:
 		out.append(e[0])
 	for c: Array in HSCellarArt.CELLAR_COVERED + HSCellarArt.MINE_COVERED:
 		out.append(c[1])
@@ -121,7 +120,7 @@ func test_the_art_replaces_meshes_and_nothing_else() -> void:
 		var grey_colliders := _colliders(grey)
 		var grey_lights := grey.find_children("MineLamp*", "OmniLight3D", true, false).size()
 		assert_eq(int(grey.cellar_art.placed), 0, "greybox only: nothing placed")
-		assert_not_null(grey._nav.get_node_or_null("CoalCart").get_child(1), "greybox only: the cart keeps its box")
+		assert_not_null(grey._nav.get_node_or_null("CoalTub").get_child(1), "greybox only: the tub keeps its box")
 		grey.heist.free()
 		HSCellarArt.greybox_only = false
 		var lvl := _level(seed_value)
@@ -130,8 +129,9 @@ func test_the_art_replaces_meshes_and_nothing_else() -> void:
 		var counts: Dictionary = lvl.cellar_art
 		assert_gt(int(counts.swapped), 20, "seed %d: the boxes are swapped" % seed_value)
 		assert_gt(int(counts.placed), 60, "seed %d: the pieces are placed" % seed_value)
-		assert_lte(int(counts.meshes), 15, "seed %d: at most a mesh per area (cellar, workings, tunnel, B2, B3) and material" % seed_value)
-		for n: String in ["CoalCart", "WineRackWest1", "GalleryRubble1", "TunnelLumpN1"]:
+		# the cellar's and the chamber's areas, and the mineshaft's (#863: three lengths a storey), a mesh a material each
+		assert_lte(int(counts.meshes), 30, "seed %d: at most a mesh per area and material" % seed_value)
+		for n: String in ["CoalTub", "WineRackWest1", "MineRoofFall", "MineLining"]:
 			var body := lvl._nav.get_node_or_null(n)
 			assert_not_null(body, "seed %d: %s is still a body" % [seed_value, n])
 			for c in body.get_children():
@@ -142,16 +142,15 @@ func test_the_art_replaces_meshes_and_nothing_else() -> void:
 			var box := mi.get_aabb()
 			var x0 := -box.end.x if lvl.mirrored else box.position.x
 			var x1 := -box.position.x if lvl.mirrored else box.end.x
-			# the cellar's and the workings' block on B1; the mine under the vault's (#830) on B2 and B3
-			var bound := Rect2(-32.3, -38.3, 15.3, 19.6) if k == -1 else Rect2(-19.3, -38.3, 22.6, 12.6)
-			if k == -1:
-				bound = bound.merge(Rect2(-27.3, -38.3, 14.6, 4.6))  # the crawl runs on east to x -13
+			# #863: the cellar's block and the whole mine's, from the pit bottom to the drift's east wall and down
+			# to B3: the inclines' sides run through the storeys, so a mesh is held to the block, not to its storey
+			var bound := Rect2(-32.3, -38.3, 35.6, 19.6)
 			assert_gt(x0, bound.position.x, "seed %d storey %d: inside its rooms (west)" % [seed_value, k])
 			assert_lt(x1, bound.end.x, "seed %d storey %d: inside its rooms (east)" % [seed_value, k])
 			assert_gt(box.position.z, bound.position.y, "seed %d storey %d: inside its rooms (north)" % [seed_value, k])
 			assert_lt(box.end.z, bound.end.y, "seed %d storey %d: inside its rooms (south)" % [seed_value, k])
-			assert_gt(box.position.y, Storey.y(k) - 0.1, "seed %d storey %d: on its floor" % [seed_value, k])
-			assert_lt(box.end.y, Storey.y(k) + Level.WALL_H + 0.25, "seed %d storey %d: under the floor above" % [seed_value, k])
+			assert_gt(box.position.y, Storey.y(-3) - 0.3, "seed %d storey %d: over the mine's deepest floor (a tall prop's foot is let into it)" % [seed_value, k])
+			assert_lt(box.end.y, Storey.y(-1) + Level.WALL_H + 0.25, "seed %d storey %d: under the street" % [seed_value, k])
 		lvl.heist.free()
 
 
@@ -265,18 +264,21 @@ func test_the_fitted_kinds_stay_in_their_boxes() -> void:
 			assert_almost_eq(drawn.y, want.y, 0.01, "%s: as tall as its box" % p[0])
 
 
-func test_every_lamp_meets_its_wall() -> void:
-	# The kit's lamp hangs on a bracket 0.32 m deep from its wall (-z): each lamp's place is that far off
-	# the nearest wall's face on its own storey, give or take 2 cm, so it neither floats nor sinks in.
-	var depth := -HSMineBreachArt.bounds("mine_lamp").position.z if HSCellarArt.available() else 0.3175
-	for l: Array in HSMine.LAMPS:
+func test_every_lamp_hangs_in_the_mine_and_burns() -> void:
+	# #863: the lanterns hang from the sets and the props (HSMineshaft.LAMPS, the hook each hangs from), each
+	# in one of the mine's rooms, each with its light.
+	var lvl := _level(0)
+	for l: Array in HSMineshaft.LAMPS:
 		var at: Vector3 = l[1]
-		var k := HSCellarArt.storey_of(at.y)
-		var code := HSRooms.room_at(k, at.x, at.z)
-		assert_ne(code, "", "%s is in a room (storey %d)" % [l[0], k])
-		var best := INF
-		for rect: Rect2 in HSRooms.room(code).rects:
-			if rect.grow(0.01).has_point(Vector2(at.x, at.z)):
-				best = minf(best, minf(minf(at.z - rect.position.y, rect.end.y - at.z), minf(at.x - rect.position.x, rect.end.x - at.x)))
-		var gap := best - Level.WALL_T / 2.0 - depth
-		assert_between(gap, -0.02, 0.02, "%s: its bracket meets its wall (gap %.3f m)" % [l[0], gap])
+		var found := ""
+		for code: String in ["MIN", "TUN", "HED", "INC", "DRF", "UVL"]:
+			for rect: Rect2 in HSRooms.room(code).rects:
+				if rect.has_point(Vector2(at.x, at.z)) and at.y > Storey.y(int(HSRooms.room(code).k)) and at.y < Storey.y(int(HSRooms.room(code).k)) + 2.0 * Storey.HEIGHT:
+					found = code
+		assert_ne(found, "", "%s hangs in the mine" % l[0])
+		var light := lvl.get_node_or_null(str(l[0])) as OmniLight3D
+		assert_not_null(light, "%s burns" % l[0])
+		if light != null:
+			assert_almost_eq(lvl._m(light.position).y, at.y - 0.3, 0.01, "%s: its light is its lantern's glass" % l[0])
+	assert_eq(lvl.find_children("MineShaftLight*", "OmniLight3D", true, false).size(), 1, "one cold light: the daylight down the old winding shaft")
+	lvl.heist.free()

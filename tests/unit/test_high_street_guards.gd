@@ -75,11 +75,11 @@ func test_the_drill_under_the_vault_reaches_the_rounds() -> void:
 ## The rooms no round walks through, by design (HSPopulation's doc): behind
 ## the vault's layers, the café next door and its cellar, the forgotten mine
 ## (#830) and the stairs (rounds cross them between storeys).
-const UNPATROLLED := ["GTH", "VLT", "BOX", "CAF", "CAK", "FRZ", "BIN", "CFU", "CEL", "MIN", "TUN", "INC", "DRF", "UVL", "STE", "SS1",
+const UNPATROLLED := ["GTH", "VLT", "BOX", "CAF", "CAK", "FRZ", "BIN", "CFU", "CEL", "MIN", "TUN", "HED", "INC", "DRF", "UVL", "STE", "SS1",
 	"SST", "SST2", "BLK", "DST"]
 ## Rooms no guard walks to: under the café freezer's hatch (a ladder, #823), the
 ## crawl-only coal tunnel and the mine on down under the vault (#830); the café's shut upper storey.
-const CRAWL_ONLY := ["CEL", "MIN", "TUN", "INC", "DRF", "UVL", "CFU"]
+const CRAWL_ONLY := ["CEL", "MIN", "TUN", "HED", "INC", "DRF", "UVL", "CFU"]
 ## Stair rooms: their centres are on the flight; the landings are the rooms beside them.
 const STAIRS := ["STE", "SS1", "SST", "SST2", "BLK", "DST"]
 

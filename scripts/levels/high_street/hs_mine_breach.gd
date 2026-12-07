@@ -33,8 +33,10 @@ const B2 := -7.4
 const B3 := -11.1
 ## The two inclines: [id, high end (floor point), low end, width, the opening in the high storey's floor].
 const INCLINES := [
-	["MineInclineUpper", Vector3(-18, B1, -36), Vector3(-10, B2, -36), 3.6, Rect2(-18, -38, 5, 4)],
-	["MineInclineLower", Vector3(-8, B2, -36), Vector3(0, B3, -36), 3.6, Rect2(-8, -38, 6, 4)],
+	# #863: each opening is as long as its incline, so the road keeps its headroom all the way down; the
+	# lower one is a timber trestle 1.8 m wide down the north side of a stope, open to the stall below.
+	["MineInclineUpper", Vector3(-18, B1, -36), Vector3(-10, B2, -36), 3.6, Rect2(-18, -38, 8, 4)],
+	["MineInclineLower", Vector3(-8, B2, HSMineshaft.TRACK_Z), Vector3(0, B3, HSMineshaft.TRACK_Z), 1.8, Rect2(-8, -38, 8, 4)],
 ]
 ## The hole in the vault's floor (plan x/z), the mark's centre, and the vault's underside overhead.
 const BREACH := Rect2(-11.8, -29.8, 1.6, 1.6)
@@ -54,7 +56,7 @@ const HOIST_ID := "coal_hoist"
 ## Each stop's panel (plan x/z off the shaft's centre): on the bank's wall in the workings, a metre north;
 ## on a post in the bin yard. Both clear of the name plates on the other side of that wall (the archive's,
 ## the lockers': HSDressing keeps a reach round every interactable).
-const PANEL_AT: Array[Vector2] = [Vector2(0.8, -1.0), Vector2(-1.3, 0.0)]
+const PANEL_AT: Array[Vector2] = [Vector2(0.71, -1.0), Vector2(-1.3, 0.0)]  # (#863: on the foundation's concrete, 9 cm proud of the wall)
 
 const C_CONCRETE := Color(0.5, 0.5, 0.48)
 const C_VAULT_FLOOR := Color(0.48, 0.40, 0.33)
@@ -98,11 +100,12 @@ static func holes_on(k: int) -> Array[Rect2]:
 
 
 ## The walk (plan) from the tunnel's mouth to the platform's top: crouched through the crawl and down
-## the first incline, on down the second, round the footing, into the chamber, up the crates. Each item
+## the squeeze and down the first incline, on down the trestle, round the footing, into the chamber, up the crates. Each item
 ## a point or [point, "crouch" | "climb"] (ApproachCheck's). Pure.
 static func walk_down(mouth: Vector3) -> Array:
-	return [[mouth, "crouch"], [Vector3(mouth.x, B1, -36), "crouch"], [Vector3(-18.0, B1, -36), "crouch"],
-		[Vector3(-10.0, B2, -36), "crouch"], Vector3(-8.0, B2, -36), Vector3(0.0, B3, -36), Vector3(1.0, B3, -35),
+	var z := HSMineshaft.TRACK_Z
+	return [[mouth, "crouch"], [Vector3(-21.0, B1, HSMineshaft.SQUEEZE_Z), "crouch"], [Vector3(-18.6, B1, HSMineshaft.SQUEEZE_Z), "crouch"], [Vector3(-18.0, B1, z), "crouch"],
+		Vector3(-16.9, B1 - 1.1 * HSMineshaft.FALL, z), Vector3(-10.0, B2, z), Vector3(-8.0, B2, z), Vector3(0.0, B3, z), Vector3(1.0, B3, -35),
 		Vector3(0.0, B3, -33.2), Vector3(0.0, B3, -30), Vector3(-8.2, B3, -29),
 		[Vector3(-8.2, B3 + STEP_H + 0.05, -29), "climb"], [Vector3(-9.2, B3 + STEP_H, -29), "climb"], [Vector3(-9.2, B3 + PLATFORM_H + 0.1, -29), "climb"],
 		[Vector3(-10.4, B3 + PLATFORM_H + 0.1, -29), "climb"], Vector3(-11.0, B3 + PLATFORM_H, -29)]
@@ -118,7 +121,7 @@ static func climb_up() -> Array:
 ## Builds it all; returns {floor: HSVaultFloor, hoist: LootLift}.
 static func build(lvl: HighStreetLevel) -> Dictionary:
 	for inc: Array in INCLINES:
-		lvl._add_stairs(inc[0], inc[2], inc[1], inc[3])
+		lvl._add_stairs(inc[0], inc[2], inc[1], inc[3], not HSMineshaft.on())
 	_underside(lvl)
 	var plug := _plug(lvl)
 	_platform(lvl)

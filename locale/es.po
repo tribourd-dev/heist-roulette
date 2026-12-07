@@ -4710,6 +4710,9 @@ msgstr ""
 msgid "Old incline"
 msgstr ""
 
+msgid "Old incline head"
+msgstr ""
+
 msgid "Old mine, older than the bank. Mind your head."
 msgstr ""
 

@@ -37,7 +37,7 @@ const OWN := {
 }
 ## The old rooms under the café (#823's art: the wine cellar, the coal workings, the old tunnel, and since #830 the mine on down under the vault): room ->
 ## [floor finish, ceiling finish]. Their slabs are built in MARK's flat colours, which finish() reads back.
-const OLD_ROOMS := {"CEL": ["flagstone", "cellar_boards"], "MIN": ["coal_floor", "coal_roof"], "TUN": ["coal_floor", "coal_roof"],
+const OLD_ROOMS := {"CEL": ["flagstone", "cellar_boards"], "MIN": ["coal_floor", "coal_roof"], "TUN": ["coal_floor", "coal_roof"], "HED": ["coal_floor", "coal_roof"],
 	"INC": ["coal_floor", "coal_roof"], "DRF": ["coal_floor", "coal_roof"], "UVL": ["coal_floor", "coal_roof"]}  # the mine under the vault (#830)
 const MARK := {"flagstone": Color(0.3, 0.28, 0.25), "coal_floor": Color(0.13, 0.13, 0.14), "cellar_boards": Color(0.25, 0.19, 0.13),
 	"coal_roof": Color(0.17, 0.16, 0.15)}

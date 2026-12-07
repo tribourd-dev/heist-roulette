@@ -41,7 +41,7 @@ const ROUGH: Array[String] = []
 ## workings' rock and seam, the old tunnel's (a crawl: the foot of the same sheet). Their pieces are in
 ## the cellar and mine kit (OLD_KIT), not the walls'. The mine under the vault (#830: the incline's
 ## landing, the drift and the working under the vault) wears the workings' rock too.
-const OLD := {"CEL": "cellar", "MIN": "mine", "TUN": "tunnel", "INC": "mine", "DRF": "mine", "UVL": "mine"}
+const OLD := {"CEL": "cellar", "MIN": "mine", "TUN": "tunnel", "HED": "mine", "INC": "mine", "DRF": "mine", "UVL": "mine"}
 const OLD_KIT := "res://assets/models/high_street/hs_cellar_mine.glb"
 ## Style -> [seg piece, corner piece, sheet, the pattern's period along the wall (m), the bay piece or ""].
 const STYLES := {
@@ -116,6 +116,8 @@ static func style(k: int, here: String, there: String, kind := "wall") -> String
 		var building := "cafe" if there in CAFE else "bank"
 		return building + ("_ground" if k == 0 else "_upper")
 	if kind == "wall" and OLD.has(here):
+		if here != "CEL" and HSMineshaft.on():
+			return ""  # #863: the mine's own rock stands in front of its walls (HSMineshaft)
 		return OLD[here] if ResourceLoader.exists(OLD_KIT) else ("works" if here == "CEL" else "")
 	if kind == "wall" and [there, here] in HSShell.WALLED_VOIDS:
 		return "staff"  # a room walled off from a void (the security room, #847): the void's side is a staff wall too
