@@ -63,7 +63,7 @@ const TAPE_STOPS := 1  # the security tapes (#279)
 ## long the host waits for the press, what a slip costs, how far the yelp carries.
 const KNOT_MIN := 0.45
 const KNOT_MAX := 0.65
-const KNOT_WAIT := 4.0  # covers a full slow sweep with Easier timing, plus lag
+const KNOT_WAIT := 7.5  # covers the knot's slack filling with Easier timing (PuzzleKnot.EASY_FILL, #635), plus lag
 const KNOT_GRACE := 0.5  # on top of KNOT_WAIT on the host: the press has a network trip to make
 const KNOT_SLIP := 1.0
 const YELP_RADIUS := 7.0

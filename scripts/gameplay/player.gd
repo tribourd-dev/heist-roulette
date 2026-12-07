@@ -81,7 +81,8 @@ var _pick := {}  # lockpicking state for SkillChecks.pick_step (#228); {} = fres
 ## Free to work a tool puzzle (#628): not grabbed, tied, cuffed, knocked or staggered.
 var puzzle_free := true
 var _puzzle_panel: PuzzlePanel
-var _knot_t := -1.0  # seconds of needle at a tie's knot (#279); < 0 = not at one
+var _knot_t := -1.0  # >= 0 while at a tie's knot (#279); < 0 = not at one
+var _knot_panel: KnotPanel  # the knot's moves (#635)
 var _knot_sent := false  # pressed at this knot already (waiting for the host)
 var _knot_carry := false  # pressed at the knot: the tie goes on without E held
 var _need_release := false
@@ -829,9 +830,9 @@ func _physics_process(delta: float) -> void:
 
 	var input := Vector2.ZERO
 	if controls_active or waddle or (knocked and mouse_captured):  # knocked out (#332): you can still look around
-		if controls_active or waddle:
+		if (controls_active or waddle) and not knotting():  # the arrows and the stick tie the knot (#635)
 			input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down") if not knotting() else Vector2.ZERO
 		if stick != Vector2.ZERO:
 			_look(Settings.stick_look(stick, Settings.get_value("stick_sensitivity"), Settings.get_value("invert_y"), delta))
 	if Network.dev_bot and may_move and free:
@@ -1055,6 +1056,9 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if not controls_active:
 		holdup_lines = []  # paused, caught, grabbed: no list left on screen (#267)
 
+	if _active_hold.is_empty() and knotting():
+		_knot_panel.close()  # the host ended the tie (out of reach, they broke free...)
+		_knot_t = -1.0
 	# A restraint action we started lasts while E is held; the host checks range and rules.
 	if not _active_hold.is_empty():
 		# At a tie's knot (#279) the host has paused it: letting go of E doesn't end
@@ -1064,6 +1068,8 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 			_knot_beat(knot)
 			return
 		_knot_t = -1.0
+		if knotting():
+			_knot_panel.close()
 		# After pressing at the knot the tie carries on by itself (a tap is enough,
 		# as the prompt says), until it's done or the host ends it (out of reach).
 		var carry := _knot_carry and _hold_live()
@@ -1460,24 +1466,37 @@ func _knot_status() -> Dictionary:
 	return st if st.has("knot") else {}
 
 
-## At the knot: the needle sweeps from when we saw it; a press is judged here
-## (fair under lag) and sent to the host, which owns the progress and the cost.
+## At the knot (#635): over, under, through in tonight's order on the knot's
+## panel while the slack fills. Judged here (fair under lag) and sent to the
+## host, which owns the progress and the cost (a slip: the yelp).
 func _knot_beat(st: Dictionary) -> void:
-	var easy: bool = Settings.get_value("easy_timing")
-	var key: String = st.knot
 	if _knot_t < 0.0:
-		_knot_t = SkillChecks.needle_start(key, 0, _layout_seed())
+		_knot_t = 0.0
 		_knot_sent = false
+		if _knot_panel == null:
+			_knot_panel = KnotPanel.new()
+			_knot_panel.name = "KnotPanel"
+			add_child(_knot_panel)
+		_knot_panel.open(PuzzleKnot.make(str(st.knot), _layout_seed()), Settings.get_value("easy_timing"))
 	_knot_t += get_physics_process_delta_time()
-	var needle := SkillChecks.needle_at(_knot_t, easy)
-	var centre := SkillChecks.zone_centre(key, 0, _layout_seed())
 	interact_prompt = Glyphs.fill(tr(st.prompt))
 	interact_progress = st.get("progress", 0.0)
-	interact_gauge = SkillChecks.gauge(needle, centre, easy)
-	if Input.is_action_just_pressed("interact") and not _knot_sent:
+	interact_gauge = {}
+	var res := _knot_panel.result()
+	if res != "" and not _knot_sent:
 		_knot_sent = true  # one try: the host's answer ends the knot either way
-		_knot_carry = true  # and the tie goes on without holding E (a tap is enough)
-		_active_hold.provider.request_knot.rpc_id(1, SkillChecks.pin_hit(needle, centre, easy))
+		_knot_carry = true  # and the tie goes on without holding E
+		_active_hold.provider.request_knot.rpc_id(1, res == "tight")
+
+
+## Is the knot's panel up (#635)? The player stands still: its moves are the arrows.
+func knotting() -> bool:
+	return _knot_panel != null and _knot_panel.is_open()
+
+
+## The knot's panel (tests, scenarios), or null.
+func knot_panel() -> KnotPanel:
+	return _knot_panel
 
 
 ## HUD text and bar while holding E on a grab/tie/untie, from the host's synced progress.

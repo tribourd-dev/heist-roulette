@@ -298,27 +298,21 @@ static func take_down_and_tie(r: ScenarioRunner, g: Node3D, max_s := 60.0) -> bo
 	return await tie(r, g)
 
 
-## Hold E on the guard out cold and press at the knot (like tie_with_knot).
+## Hold E on the guard out cold and tie the knot (like tie_with_knot).
 static func tie(r: ScenarioRunner, g: Node3D) -> bool:
 	await r.aim_at(g.global_position + Vector3(0, 0.3, 0))
 	r.press("interact")
 	var t := 0.0
 	var pressed := false
-	while t < 10.0 and not g.tied and g.is_down():
+	while t < 12.0 and not g.tied and g.is_down():
 		await r.get_tree().physics_frame
 		t += r.get_physics_process_delta_time()
-		var gauge: Dictionary = r.player().interact_gauge
-		if pressed or gauge.is_empty():
+		var me := r.player()
+		if pressed or me == null or not me.knotting():
 			continue
-		if absf(gauge.needle - (gauge.lo + gauge.hi) / 2.0) < (gauge.hi - gauge.lo) * 0.25:
-			r.release("interact")
-			await r.get_tree().process_frame
-			await r.get_tree().physics_frame
-			r.press("interact")
-			pressed = true
-			for k in 3:
-				await r.get_tree().physics_frame
-			r.release("interact")  # a tap: the tie carries on by itself
+		pressed = true
+		await Scenarios.pull_knot(r, true)  # over, under, through (#635)
+		r.release("interact")  # the tie carries on by itself
 	r.release("interact")
 	await r.wait_for(func() -> bool: return g.tied or not g.is_down(), 4.0)
 	return r.check("tied %s up" % g.name, true, g.tied)

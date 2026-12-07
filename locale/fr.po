@@ -3680,6 +3680,9 @@ msgstr ""
 msgid "It sets off the alarm"
 msgstr ""
 
+msgid "It slipped!"
+msgstr ""
+
 msgid "It sometimes pays"
 msgstr ""
 
@@ -4871,6 +4874,9 @@ msgstr ""
 msgid "Outfits"
 msgstr "Tenues"
 
+msgid "Over"
+msgstr ""
+
 msgid "Over there where? By the plant?"
 msgstr ""
 
@@ -5231,9 +5237,6 @@ msgstr "Pseudo (test)"
 
 #, c-format
 msgid "Pull a spark plug (the van stalls for %d s)"
-msgstr ""
-
-msgid "Pull it tight — press {interact} when the needle is in the gold"
 msgstr ""
 
 msgid "Pull the GPS tracker"
@@ -7676,6 +7679,9 @@ msgstr ""
 msgid "Three armoured trucks, one full. Guess wisely."
 msgstr ""
 
+msgid "Through"
+msgstr ""
+
 msgid "Through the cafe"
 msgstr ""
 
@@ -7706,7 +7712,10 @@ msgstr ""
 msgid "Tiara"
 msgstr ""
 
-msgid "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold."
+msgid "Tie it up before it wakes (hold {interact}). Partway comes the knot: flick the mouse (or press the arrows) over, under and through as the arrows show."
+msgstr ""
+
+msgid "Tie the knot: flick the mouse over, under, through as shown"
 msgstr ""
 
 msgid "Tie the rope off on the rail"
@@ -7723,6 +7732,9 @@ msgstr "Ligotez 2 civils."
 
 msgid "Tie up 3 people in one heist."
 msgstr "Ligotez 3 personnes en un casse."
+
+msgid "Tight!"
+msgstr ""
 
 msgid "Till"
 msgstr ""
@@ -7962,6 +7974,9 @@ msgid "Umbrella"
 msgstr ""
 
 msgid "Undefeated."
+msgstr ""
+
+msgid "Under"
 msgstr ""
 
 msgid "Under the boardwalk"

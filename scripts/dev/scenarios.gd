@@ -3530,33 +3530,57 @@ static func place(r: ScenarioRunner, to: Vector3, client: bool) -> void:
 static func tie_with_knot(r: ScenarioRunner, civ: Civilian, hit: bool, shot_label: String) -> bool:
 	r.press("interact")
 	var t := 0.0
-	var pressed := false
-	while t < 12.0 and civ.cstate != Civilian.CState.TIED:
+	var tied_knot := false
+	while t < 15.0 and civ.cstate != Civilian.CState.TIED:
 		await r.get_tree().physics_frame
 		t += r.get_physics_process_delta_time()
-		var g: Dictionary = r.player().interact_gauge
-		if pressed or g.is_empty():
+		var me := r.player()
+		if tied_knot or me == null or not me.knotting():
 			continue
-		if shot_label != "":
-			await r.shot(shot_label)
-			shot_label = ""
-		var mid: float = (g.lo + g.hi) / 2.0
-		var inside: bool = absf(g.needle - mid) < (g.hi - g.lo) * 0.25
-		var outside: bool = g.needle < g.lo - 0.08 or g.needle > g.hi + 0.08
-		if (hit and inside) or (not hit and outside):
-			r.release("interact")
-			await r.get_tree().process_frame
-			await r.get_tree().physics_frame
-			r.press("interact")
-			pressed = true
-			if hit:
-				for k in 3:
-					await r.get_tree().physics_frame
-				r.release("interact")  # a tap: the tie carries on by itself
+		tied_knot = true
+		await pull_knot(r, hit, shot_label)
+		r.release("interact")  # the tie carries on by itself after the knot
 	r.release("interact")
 	await r.frames(2)
-	r.note("knot: pressed=%s hit=%s after %.1f s" % [pressed, hit, t])
+	r.note("knot: reached=%s hit=%s after %.1f s" % [tied_knot, hit, t])
 	return civ.cstate == Civilian.CState.TIED
+
+
+## The knot (#635) with real input, once its panel is up: `hit` flicks the
+## mouse over, under, through in the order shown (relative motion, as a
+## captured mouse sends it); otherwise three wrong arrow keys fill the slack.
+## Returns the panel's result ("tight", "slip").
+static func pull_knot(r: ScenarioRunner, hit: bool, shot_label := "") -> String:
+	var me := r.player()
+	var panel: KnotPanel = me.knot_panel() if me != null else null
+	if panel == null or not panel.is_open():
+		return ""
+	if shot_label != "":
+		await r.shot(shot_label)
+	var vp := r.get_tree().root
+	if hit:
+		for move: String in panel.state.seq:
+			var v := PuzzleKnot.vector_of(move) * (PuzzleKnot.FLICK_PX * 0.5)
+			for k in 3:  # a quick swipe, in three reports
+				var m := InputEventMouseMotion.new()
+				m.relative = v
+				m.position = Vector2(640, 360)
+				vp.push_input(m, true)
+				await r.get_tree().process_frame
+			r.inputs.append({"t": r._now(), "flick": move})
+			await r.wait(KnotPanel.FLICK_REST + 0.05)
+	else:
+		var keys := {"over": KEY_UP, "under": KEY_DOWN, "through": KEY_RIGHT}
+		for k in 3:
+			var want: String = panel.state.seq[int(panel.state.done)] if not PuzzleKnot.over(panel.state) else ""
+			for move: String in PuzzleKnot.MOVES:
+				if move != want:
+					await r.key(keys[move])
+					break
+	await r.frames(3)
+	var res := panel.result()
+	r.note("knot: %s (%d mistakes)" % [res, int(panel.state.mistakes)])
+	return res
 
 
 ## The Achievements screen (#277) from the main menu.

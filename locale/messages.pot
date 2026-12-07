@@ -4924,6 +4924,10 @@ msgstr ""
 msgid "It sets off the alarm"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/knot_panel.gd
+msgid "It slipped!"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_gags.gd
 msgid "It sometimes pays"
 msgstr ""
@@ -6513,6 +6517,10 @@ msgstr ""
 msgid "Outfits"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/knot_panel.gd
+msgid "Over"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Over there where? By the plant?"
 msgstr ""
@@ -6994,10 +7002,6 @@ msgstr ""
 #: scripts/gameplay/saboteur_levers.gd
 #, c-format
 msgid "Pull a spark plug (the van stalls for %d s)"
-msgstr ""
-
-#: scripts/gameplay/hostages.gd
-msgid "Pull it tight — press {interact} when the needle is in the gold"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -10265,6 +10269,10 @@ msgstr ""
 msgid "Three armoured trucks, one full. Guess wisely."
 msgstr ""
 
+#: scripts/ui/tool_puzzles/knot_panel.gd
+msgid "Through"
+msgstr ""
+
 #: scripts/levels/bank_level.gd
 msgid "Through the cafe"
 msgstr ""
@@ -10306,7 +10314,11 @@ msgid "Tiara"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Tie it up before it wakes (hold {interact}). Partway the knot needs a pull: press {interact} when the needle is in the gold."
+msgid "Tie it up before it wakes (hold {interact}). Partway comes the knot: flick the mouse (or press the arrows) over, under and through as the arrows show."
+msgstr ""
+
+#: scripts/gameplay/hostages.gd
+msgid "Tie the knot: flick the mouse over, under, through as shown"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/gal_rope.gd
@@ -10328,6 +10340,10 @@ msgstr ""
 #: scripts/gameplay/achievements.gd
 #: scripts/gameplay/challenges.gd
 msgid "Tie up 3 people in one heist."
+msgstr ""
+
+#: scripts/ui/tool_puzzles/knot_panel.gd
+msgid "Tight!"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -10649,6 +10665,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Undefeated."
+msgstr ""
+
+#: scripts/ui/tool_puzzles/knot_panel.gd
+msgid "Under"
 msgstr ""
 
 #: scripts/levels/marina_level.gd
