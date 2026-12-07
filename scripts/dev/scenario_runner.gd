@@ -421,12 +421,15 @@ func _now() -> float:
 
 func _on_heist_event(kind: String, data: Dictionary) -> void:
 	events.append({"t": _now(), "kind": kind, "data": str(data)})
-	if kind in ["alarm", "alarm_raised", "caught"]:
+	if kind in ["alarm", "alarm_raised", "caught", "witnessed"]:
 		var h := heist()
 		var me := player()
 		var where := "me (%.1f, %.1f)" % [me.global_position.x, me.global_position.z] if me != null else ""
 		for g in h.get_guards():
 			where += "; %s (%.1f, %.1f) yaw %d" % [g.name, g.global_position.x, g.global_position.z, int(rad_to_deg(g.global_rotation.y))]
+		for c in h.get_civilians():  # who saw it, and from where (#843)
+			if str(c.name) == str(data.get("civilian", "")):
+				where += "; %s (%.1f, %.1f) yaw %d" % [c.name, c.global_position.x, c.global_position.z, int(rad_to_deg(c.global_rotation.y))]
 		note("%s: %s" % [kind, where])
 
 

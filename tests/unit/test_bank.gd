@@ -272,6 +272,33 @@ func test_the_office_door_recess_is_public_up_to_the_door() -> void:
 	_free(lvl)
 
 
+func test_the_lobby_staff_dont_watch_the_front_door() -> void:
+	# #843: the concierge and the janitor (#383) never look away, and every way in
+	# on foot comes through the front door, so neither may see the doorway, the
+	# front wall's strip or a way up the hall's east side and round the counter
+	# (a tool carried there is witnessed). The janitor still watches the
+	# statue's plinth (the Founder's Statue encounter).
+	var spots := {"the doorway": Vector3(-0.3, 1.2, 0.5), "just inside": Vector3(0, 1.2, -0.3),
+		"the front wall west of the door": Vector3(-4.5, 1.2, 0.6), "the hall's east side": Vector3(0, 1.2, -3.5),
+		"the counter's front": Vector3(-2, 1.2, -5.6), "the counter's west end": Vector3(-4.5, 1.2, -7.6)}
+	for s in [0, 1]:
+		var lvl := _build(s)
+		await wait_physics_frames(2)
+		var staff := {}
+		for c in lvl.heist.get_civilians():
+			if str(c.name) in ["Concierge", "Janitor"]:
+				staff[str(c.name)] = c
+		assert_eq(staff.size(), 2, "seed %d: both lobby posts are there" % s)
+		for n in staff:
+			for spot: String in spots:
+				var p: Vector3 = spots[spot]
+				assert_false(staff[n].can_see_point(lvl._m(p)), "seed %d: the %s can't see %s" % [s, n.to_lower(), spot])
+		var plinth: Vector3 = lvl._m(FounderStatue.PLINTH_AT + Vector3(0, 1.2, 0))
+		assert_true(staff.Janitor.can_see_point(plinth), "seed %d: the janitor watches the statue" % s)
+		assert_false(staff.Concierge.can_see_point(plinth), "seed %d: the statue is behind the concierge" % s)
+		_free(lvl)
+
+
 func test_the_office_door_seals_its_recess() -> void:
 	# No slit beside the shut door: slanted rays from the hall past its edges stay out.
 	var lvl := _build(0)
