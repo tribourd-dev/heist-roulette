@@ -25,12 +25,10 @@ extends RefCounted
 ## The wine rack and the barrels that move (HSCafeCrate) are not touched here:
 ## the crate draws itself from the kit's `wine_rack` and `barrel`.
 ##
-## The workings' repeated pieces follow the greybox, not a table of their own:
-## a prop wherever HSMine stands a post, a cap wherever it lays a beam, the rail
-## along its rails, a rock bulge on every lump (turned to the nearest wall), a
-## lamp on every cage, the mouth's packing in every doorway from the workings
-## into the tunnel, a fill light every few metres of whatever cells the tunnel
-## has. When HSMine's tables or the tunnel's rects change, the art goes with them.
+## Since #863 the mine itself (its rock, timbering, rails, lamps and the things left
+## behind) is HSMineshaft's, from its own kit; it is gathered here (HSMineshaft.dress)
+## so the cellar's and the mine's pieces come out in one emit. What this script still
+## draws of the workings is the notice's board, their old ceiling and their fills.
 ##
 ## Three more HSArtProps keys, registered before anything is drawn (register()):
 ## "cellar" (this kit's own swatch atlas, hs_cellar_paint.png), "decal" (cobwebs,
@@ -62,7 +60,7 @@ const TUNNEL := "-1:tunnel"
 ## The rooms that get the ceiling panel (the tunnel has its own low roof, HSShell's).
 const CEILED: Array[String] = ["CEL", "MIN"]
 ## The mine under the vault's galleries with a roof of their own (#830).
-const DEEP_CEILED: Array[String] = ["INC", "DRF"]
+const DEEP_CEILED: Array[String] = ["HED", "INC", "DRF"]
 
 ## HSCafeBack.CELLAR's boxes in their art: node name -> [kind, yaw (deg), fit the box's size].
 ## A piece stands on the foot of its box.
@@ -111,54 +109,21 @@ const LADDER_AT := Vector3(-23.5, B1, -25.79)
 ## The ladder's height against its model's: its top under the shut hatch's leaf (0.12 m thick), not in it.
 const LADDER_FIT := 0.965
 
-## HSMine.PIECES' one-off boxes in their art: node name -> [kind, yaw, fit the box's size].
-const MINE_SWAPS := {
-	"CoalCart": ["coal_cart", 0.0, false],
-	"GalleryRubble1": ["gallery_rubble", 0.0, false],
-	"GalleryPostLeft": ["gallery_set", 0.0, false],
-	"CoalHeapNE": ["coal_heap", 0.0, true],
-	"CoalHeapSW": ["coal_heap", 160.0, true],
-	"Pickaxe": ["pickaxe", -70.0, false],  # i18n-ignore (node names)
-	"MinerHelmet": ["miner_helmet", 35.0, false],
-	"TunnelCoalSpill": ["coal_spill", 0.0, false],
-}
-## Where a swapped piece stands when it isn't the foot of its box: node name -> [plan point, scale].
-const MINE_AT := {
-	"GalleryRubble1": [Vector3(-30.5, B1, -30.0), Vector3.ONE],  # the gallery's middle
-	"GalleryPostLeft": [Vector3(-29.1, B1, -30.0), Vector3(1, 0.93, 1)],  # the mouth's sill; under the ceiling
-}
-const MINE_COVERED := [["CoalCartLoad", "coal_cart"], ["GalleryRubble2", "gallery_rubble"], ["GalleryRubble3", "gallery_rubble"],
-	["GalleryBrokenTimber", "gallery_set"], ["GalleryPostRight", "gallery_set"], ["GalleryLintel", "gallery_set"],
-	["MineNoticeBoard", "mine_notice"]]
-## The workings' own extras: [kind, where (plan), yaw]. The footing is the bank's foundation wall across
-## the caved-in gallery's far end, over the fall.
-const MINE_EXTRAS := [
-	["bank_footing", Vector3(-31.82, B1, -30.0), 90.0],
-	["timber_stack", Vector3(-22.82, B1, -33.0), 0.0],
-	["mine_bucket", Vector3(-23.5, B1, -28.1), 200.0],
-	["coal_spill", Vector3(-26.4, B1, -31.9), 65.0],  # shaken off the tub, either side of the rail
-	["coal_spill", Vector3(-23.5, B1, -29.1), 20.0],
-]
-## A chamber cap's foot over the floor, and the height its props are modelled to: the sets stand under CEIL.
+## The notice's stand-in box, and the kind that covers it.
+const MINE_COVERED := [["MineNoticeBoard", "mine_notice"]]
 ## The notice's kit board: its short bottom plank's half length and its height; it is stretched to pass the
 ## game's sign by this much all round.
 const NOTICE_HALF := 0.56
 const NOTICE_H := 0.75
 const NOTICE_MARGIN := 0.04
-const MINE_CAP_Y := 2.88
-const MINE_POST_H := 3.13
-## The length a chamber cap is modelled to (m): it is fitted between the chamber's walls.
-const MINE_CAP_LEN := 6.8
-## The rail's modelled run (m) and a crawl cap's depth under its box's middle.
-const TRACK_RUN := 6.6
 ## Dim fills (no shadow) so the way through never crushes to black: the workings' energy, range, colour;
 ## along the tunnel one about every FILL_EVERY metres.
 const FILL_COLOUR := Color(1.0, 0.77, 0.52)
 const FILL_EVERY := 11.0
-const MINE_FILL := [8.0, 0.45]
+const MINE_FILL := [8.0, 0.22]
 ## The mine under the vault's rooms (#830), lit as the workings are.
 const DEEP_ROOMS: Array[String] = ["INC", "DRF", "UVL"]
-const TUNNEL_FILL := [7.0, 0.35]
+const TUNNEL_FILL := [7.0, 0.18]
 
 ## Tests: leave the greybox as its builders made it.
 static var greybox_only := false
@@ -233,6 +198,8 @@ static func build(lvl: Level, cafe_back: Dictionary) -> Dictionary:
 	for mi in HSArtProps.emit(lvl):
 		mi.name = "CellarArt"  # i18n-ignore (a node name)
 		mi.set_meta("no_batch", true)
+		if HSMineshaft.LAMP_SHADOWS and mi.mesh.surface_get_material(0) == HSArtProps.material(HSMineshaft.PAINT):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON  # the mineshaft's rock and timber, under its lanterns (#863)
 		counts.meshes += 1
 		counts.triangles += (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
 	_fills(lvl, counts)
@@ -326,14 +293,9 @@ static func _boards(lvl: Level, boards: Node3D, counts: Dictionary) -> void:
 
 
 static func _mine(lvl: Level, counts: Dictionary) -> void:
-	for p: Array in HSMine.PIECES:
-		if MINE_SWAPS.has(p[0]):
-			_swap(lvl, _area(p[1]), p, MINE_SWAPS[p[0]], MINE_AT.get(p[0], []), counts)
 	for c: Array in MINE_COVERED:
 		if has(c[1]):
 			_strip(lvl, c[0])
-	for e: Array in MINE_EXTRAS:
-		_put(MINE, lvl, e[0], e[1], e[2], Vector3.ONE, counts)
 	# The notice's board, wide enough to back the game's own sign whatever its language (#856: the sign's
 	# cream board showed either side of it).
 	var sign := lvl.get_node_or_null("MineNotice") as WorldSign
@@ -341,66 +303,8 @@ static func _mine(lvl: Level, counts: Dictionary) -> void:
 	if sign != null:
 		fit = Vector3(maxf(1.0, (sign.size().x / 2.0 + NOTICE_MARGIN) / NOTICE_HALF), maxf(1.0, (sign.size().y + 2.0 * NOTICE_MARGIN) / NOTICE_H), 1.0)
 	_put(MINE, lvl, "mine_notice", HSMine.NOTICE_AT + Vector3(0, 0, -0.03), 0.0, fit, counts)
-	# The rest follows the greybox's own nodes, wherever HSMine puts them.
-	if has("mine_post") and has("mine_cap"):
-		for body in _named(lvl._nav, "MinePost"):
-			var at := _plan(lvl, body)
-			_strip_body(body)
-			_put(MINE, lvl, "mine_post", Vector3(at.x, B1, at.z), 180.0 if _odd(at) else 0.0, Vector3(1, MINE_CAP_Y / MINE_POST_H, 1), counts)
-		for beam in _named(lvl, "MineCapBeam"):
-			var at := _plan(lvl, beam)
-			var along_x := _box_of(beam).x >= _box_of(beam).z
-			var length := maxf(_box_of(beam).x, _box_of(beam).z)
-			_free(beam)
-			_put(MINE, lvl, "mine_cap", Vector3(at.x, B1 + MINE_CAP_Y, at.z), 0.0 if along_x else 90.0, Vector3(length / MINE_CAP_LEN, 1, 1), counts)
-	if has("tunnel_post") and has("tunnel_cap"):
-		for body in _named(lvl._nav, "TunnelPost"):
-			var at := _plan(lvl, body)
-			_strip_body(body)
-			_put(TUNNEL, lvl, "tunnel_post", Vector3(at.x, B1, at.z), 180.0 if _odd(at) else 0.0, Vector3.ONE, counts)
-		for beam in _named(lvl, "TunnelCapBeam"):
-			var at := _plan(lvl, beam)
-			var size := _box_of(beam)
-			_free(beam)
-			_put(TUNNEL, lvl, "tunnel_cap", Vector3(at.x, at.y - size.y / 2.0, at.z), 0.0 if size.z >= size.x else 90.0, Vector3.ONE, counts)
-	if has("mine_track"):
-		var rails := _named(lvl, "MineRail")
-		if rails.size() == 2:
-			var a := _plan(lvl, rails[0])
-			var b := _plan(lvl, rails[1])
-			var size := _box_of(rails[0])
-			var along_z := size.z >= size.x
-			var run := size.z if along_z else size.x
-			for r in rails:
-				_free(r)
-			for sleeper in _named(lvl, "MineSleeper"):
-				_free(sleeper)
-			_put(_area((a + b) / 2.0), lvl, "mine_track", Vector3((a.x + b.x) / 2.0, B1, (a.z + b.z) / 2.0), 0.0 if along_z else 90.0,
-				Vector3(1, 1, run / TRACK_RUN), counts)
-	if has("tunnel_lump"):
-		for body in _named(lvl._nav, "TunnelLump"):
-			var at := _plan(lvl, body)
-			var size := _collider(body)
-			var yaw := wall_yaw(at.x, at.z)
-			var m: Vector3 = MODELLED["tunnel_lump"]
-			var across := is_equal_approx(absf(yaw), 90.0)  # its wall is an x one: the box's x and z swap
-			_strip_body(body)
-			_put(_area(at), lvl, "tunnel_lump", Vector3(at.x, at.y - size.y / 2.0, at.z), yaw,
-				Vector3((size.z if across else size.x) / m.x, size.y / m.y, (size.x if across else size.z) / m.z), counts)
-			counts.swapped += 1
-	if has("mine_lamp"):
-		for cage in _named(lvl, "MineLamp"):
-			if not cage is MeshInstance3D:
-				continue  # the lamp's light: kept
-			var at := _plan(lvl, cage)
-			_free(cage)
-			_put(_area(at), lvl, "mine_lamp", at, wall_yaw(at.x, at.z, storey_of(at.y)), Vector3.ONE, counts)
-	if has("tunnel_mouth"):
-		for d: Array in HSRooms.doors_of(-1, "TUN"):
-			if d[1] == "MIN" or d[2] == "MIN":
-				var at: Vector2 = d[3]
-				var across := HSRooms.room_at(-1, at.x + 0.5, at.y) != HSRooms.room_at(-1, at.x - 0.5, at.y)  # the wall runs along z
-				_put(MINE, lvl, "tunnel_mouth", Vector3(at.x, B1, at.y), 90.0 if across else 0.0, Vector3.ONE, counts)
+	# The mine itself (#863): its rock, timbering, rails and lamps.
+	HSMineshaft.dress(lvl, counts)
 
 
 ## The yaw (deg) that turns a piece modelled with its wall at -z to the nearest wall of the room cell

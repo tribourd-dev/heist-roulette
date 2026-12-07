@@ -50,8 +50,8 @@ func test_styles_by_room() -> void:
 	assert_eq(HSWalls.style(-1, "", "DEP"), "", "underground: nobody sees it")
 	# The old rooms under the café have their own sheets (#823's art); without their kit, as before it.
 	var old_kit := ResourceLoader.exists(HSWalls.OLD_KIT)
-	assert_eq(HSWalls.style(-1, "TUN", "MIN"), "tunnel" if old_kit else "", "the crawl tunnel: the workings' rock to its low roof")
-	assert_eq(HSWalls.style(-1, "MIN", "CEL"), "mine" if old_kit else "", "the forgotten coal workings: rock and seam")
+	assert_eq(HSWalls.style(-1, "TUN", "MIN"), "tunnel" if old_kit and not HSMineshaft.on() else "", "the squeeze: the mineshaft's own rock stands in front (#863)")
+	assert_eq(HSWalls.style(-1, "MIN", "CEL"), "mine" if old_kit and not HSMineshaft.on() else "", "the forgotten coal workings: the same")
 	assert_eq(HSWalls.style(-1, "CEL", "MIN"), "cellar" if old_kit else "works", "the wine cellar: old brick")
 	assert_eq(HSWalls.style(0, "FRZ", "CAK"), "works", "the walk-in freezer")
 	assert_eq(HSWalls.style(0, "BIN", "CAK"), "cafe_ground", "the bin yard sees the café's back")
@@ -79,6 +79,9 @@ func test_runs_cover_every_room_and_stop_at_corners_and_doors() -> void:
 					var g1 := g0 + float(span[1])
 					assert_true(float(r.b) <= g0 + 0.001 or float(r.a) >= g1 - 0.001, "run %s clear of door %s" % [r, d])
 	for room: Dictionary in HSRooms.rooms():
+		# #863: the mine's rooms are walled by the mineshaft's own rock (HSMineshaft.linings, test_high_street_mine_breach)
+		if HSMineshaft.on() and room.code in ["MIN", "HED", "INC", "DRF", "UVL"]:
+			continue
 		if room.kind == HSRooms.ROOM and not room.code in HSWalls.ROUGH:  # the coal workings stay rough (#823)
 			assert_true(rooms.has(room.code), "%s has dressed walls" % room.code)
 	# The hall's long south wall: a door end and corners, trimmed by half a wall at an inside corner.

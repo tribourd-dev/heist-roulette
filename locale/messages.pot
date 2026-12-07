@@ -6299,6 +6299,10 @@ msgstr ""
 msgid "Old incline"
 msgstr ""
 
+#: scripts/levels/high_street/hs_rooms.gd
+msgid "Old incline head"
+msgstr ""
+
 #: scripts/ui/manual_notes.gd
 msgid "Old mine, older than the bank. Mind your head."
 msgstr ""

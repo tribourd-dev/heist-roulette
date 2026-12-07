@@ -95,7 +95,9 @@ func test_nothing_below_sticks_out_past_what_is_above() -> void:
 			for x in range(int(r.position.x), int(r.end.x)):
 				for z in range(int(r.position.y), int(r.end.y)):
 					var above := HSRooms.room_at(0, x + 0.5, z + 0.5)
-					assert_true(above in ["CAK", "FRZ", "BIN"], "%s (%d, %d): under the café's back, not %s" % [code, x, z, above])
+					# #863: the haulage road's north end runs out under the back lane, as the tunnel beyond it does
+					var ok := ["CAK", "FRZ", "BIN", "LNE"] if code == "MIN" and z < -34 else ["CAK", "FRZ", "BIN"]
+					assert_true(above in ok, "%s (%d, %d): under the café's back, not %s" % [code, x, z, above])
 	for x in range(-30, -22):
 		for z in range(-26, -19):
 			assert_true(HSRooms.room_at(0, x + 0.5, z + 0.5) in ["CAK", "FRZ"], "the cellar is under the kitchen")
@@ -103,7 +105,7 @@ func test_nothing_below_sticks_out_past_what_is_above() -> void:
 
 func test_the_boarded_doorway_leads_from_the_cellar_into_the_workings() -> void:
 	assert_true(HSRooms.door_on_edge(-1, "CEL", "MIN", HSCafeBack.BOARDS_AT), "the boards stand in the cellar's doorway")
-	assert_true(HSRooms.door_on_edge(-1, "MIN", "TUN", Vector2(-25, -34)), "the workings narrow into the tunnel")
+	assert_true(HSRooms.door_on_edge(-1, "MIN", "TUN", Vector2(-22, -36)), "the haulage road runs into the squeeze (#863)")
 	assert_eq(HSRooms.doors_of(-1, "CEL").size(), 1, "the boards are the cellar's only door")
 	var f := HSCafeBack.BOARDS_FRONT
 	assert_eq(HSRooms.room_at(-1, f.get_center().x, f.get_center().y), "CEL", "the strip in front is cellar floor")

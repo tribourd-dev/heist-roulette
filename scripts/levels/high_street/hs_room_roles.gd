@@ -124,6 +124,7 @@ const ROWS := {
 	"CEL": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the old wine cellar: the boarded doorway behind its rack (#823)
 	"MIN": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN, LAYER_OUT], "gives": [], "choice": []},  # the forgotten coal workings; the old coal shaft up to the bin yard (#830)
 	"TUN": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the old coal tunnel, a crawl to the incline (#830)
+	"HED": {"roles": [ROLE_ROUTE], "layers": [LAYER_IN], "gives": [], "choice": []},  # the incline's head, past the squeeze (#863)
 	# --- B2, the vault level (-2) ---
 	"VLB": {"roles": [ROLE_ROUTE], "layers": [3], "gives": [], "choice": []},  # the vault lobby, the wall clocks
 	"GTH": {"roles": [ROLE_VAULT], "layers": [3], "gives": [], "choice": []},  # the time-lock gate

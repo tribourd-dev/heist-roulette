@@ -91,6 +91,26 @@ The plan (plan metres, unmirrored; storey floors G 0, B1 -3.7, B2 -7.4, B3 -11.1
 - **The walk** from the boards to the platform measures 55.4 m along the ways-in path (18.6 m of it crouched: the crawl and the first incline under its lid), `test_the_walk_from_the_boards_to_the_crates`: through the workings to the mouth, the crawl, the two inclines (8.8 m each, 3.7 m down each), the landing between, the turn round the footing, 8 m across the chamber, up the crates. The mine needs no navmesh: no guard knows it's there.
 - **Removed:** the coal store `CST` over the vault lobby, its hatch and ladder (`CoalHatchLadder`) down to the vault lobby, the TUN-CST door and its cutters spot; the guards' and crew run's references to it. Nothing in the mine joins a bank room but the hole in the vault's floor.
 
+#### The mineshaft (#863, 2026-12-07)
+
+The owner: "i want the coal mine to be more like a mineshaft, it should look closer to the photos provided. you can add tight squeezes or whatever you see fit down there, but make it make sense". The mine keeps its story, its route and everything a heist touches; what changed is its shape and all of its dressing. `hs_mineshaft.gd` (`HSMineshaft`) owns it: the linings (a plain collider box off every wall of a mine room, the rock drawn inside it), the solid things, the lamps and the kit's placement; `hs_mine.gd` keeps the notice and the dust. Where the table above and this one differ, this one is the game.
+
+| Room | Code | Storey | Rect(s) (x, z, w, d) | What |
+|---|---|---|---|---|
+| Old coal workings (the pit bottom) | `MIN` | B1 | (-29, -34, 7, 8) + (-32, -31, 3, 2) + (-27, -38, 5, 4) | the cellar's doorway in the south wall; the old winding shaft's timber collar at (-23, -29.5) with cold daylight down it (the coal hoist runs in it, its panel on the bank's foundation concrete, which is the east wall); the haulage road from a buffer at z -27.9 north along x -25.5 and round to the east at z -36.4; a branch curving into a caved-in side gallery (west); a barrier with the KEEP OUT notice; a tub on the road, a tipped one by the shaft, two crib packs |
+| Old coal tunnel (the squeeze) | `TUN` | B1 | (-22, -38, 4, 4) | a crawl (1.3 m): a roof fall fills its south side (x -21.5..-18.5), leaving 1.45 m along the buckled rail under low sets, one snapped; a blue safety lamp left burning |
+| Old incline head | `HED` | B1 | (-18, -38, 8, 4) | new: the top of the first incline, its whole floor the incline's opening; a full-height shaft with A-frame sets every 2 m, rail and haulage rope down the road |
+| Old incline | `INC` | B2 | (-19, -38, 19, 4) | the incline's foot, a 2 m landing (x -10..-8) with a guard rail, then the head of the trestle; from x -8 the room is the top of the stope |
+| Old drift | `DRF` | B3 | as before | the stope: the second incline is a 1.8 m timber trestle (z -37.3..-35.5) down an open working two storeys high, a guard on its open side, lamp posts, the stockpile under its low end, a stall beside it; then the drift turns south past the bank's footing as before (the cutters at (2.32, -33)) |
+| Under the vault | `UVL` | B3 | as before | thin rock on its walls, the stubs of sawn-off props, a crib; the pier, the crates, the mark and round 9's roof as they were |
+
+- **Sizes:** a lined gallery is 2.6 m between the rock (4 m room, 0.15 m half-walls, 0.55 m linings) and 2.35 m under a square set's cap (2.94 m under an A-frame's ridge); the squeeze is 1.45 m wide and 1.3 m high; the trestle's deck is 1.8 m.
+- **The walk** from the boards to the crates is 55.7 m, 8.2 m of it crouched (`test_the_walk_from_the_boards_to_the_crates`); it was 55.4 m with 18.6 m crouched.
+- **Colliders** are the linings (`MineLining`), `HSMineshaft.SOLIDS` (tubs, cribs, the falls, the barrier, the posts by the road and the trestle, the stockpile) and the trestle's sloped guard; nothing drawn is finer than its box. The landing has no tub: it left no room to pass.
+- **Light:** eleven warm lanterns on the sets (four throw shadows), the cold daylight down the winding shaft, two blue safety lamps; the fills keep the road readable.
+- **Unchanged:** the Night Shift's seven steps and their ids, the tool spots, the drill job, the hole, the hoist (gold still too heavy), the guards never pathing into the mine, mirrored layouts.
+- **Checked on foot:** `--scenario=hs_mine_walk` (hosted on the level) plays the freezer's hatch, the ladder, the cellar, the whole mine, the rope ladder and a bag back to the hoist with real input.
+
 **The drill job** (`HSVaultFloor`, a `DrillWall`, id `vault_floor`): the game's own drill (DrillHeat: heat, red zone, jump-off, brace), reached only standing on the platform (`in_reach`: 1.7 m flat from the mark, feet within -0.3/+0.6 m of the platform's top; from the vault it's just floor). `WORK` 30 s of drilling (the thermal lock is 7.5). Heard upstairs (host only):
 
 | Constant | Value | Meaning |

@@ -112,8 +112,11 @@ const ROOMS: Array[Dictionary] = [
 	# a crawl under the back lane to the head of the old incline (#830; it no
 	# longer runs on to a coal store over the vault lobby: the store and its hatch are gone).
 	{"code": "CEL", "name": "Old wine cellar", "k": -1, "rects": [Rect2(-30, -26, 8, 7)], "kind": ROOM, "access": STAFF},
-	{"code": "MIN", "name": "Old coal workings", "k": -1, "rects": [Rect2(-29, -34, 7, 8), Rect2(-32, -31, 3, 2)], "kind": ROOM, "access": STAFF},
-	{"code": "TUN", "name": "Old coal tunnel", "k": -1, "rects": [Rect2(-27, -38, 14, 4)], "kind": CRAWL, "access": STAFF},
+	{"code": "MIN", "name": "Old coal workings", "k": -1, "rects": [Rect2(-29, -34, 7, 8), Rect2(-32, -31, 3, 2), Rect2(-27, -38, 5, 4)], "kind": ROOM, "access": STAFF},
+	# #863: the tunnel is the squeeze under the roof fall (a crawl, 4 m); the incline's head beyond it is a room
+	# of its own, its whole floor the incline's opening (HSMineBreach.INCLINES).
+	{"code": "TUN", "name": "Old coal tunnel", "k": -1, "rects": [Rect2(-22, -38, 4, 4)], "kind": CRAWL, "access": STAFF},
+	{"code": "HED", "name": "Old incline head", "k": -1, "rects": [Rect2(-18, -38, 8, 4)], "kind": ROOM, "access": STAFF},
 	# --- B2, the vault level (-2) --------------------------------------------------------------
 	{"code": "VLB", "name": "Vault lobby", "k": -2, "rects": [Rect2(2, -38, 10, 16)], "kind": ROOM, "access": VAULT},
 	{"code": "GTH", "name": "Gate hall", "k": -2, "rects": [Rect2(-6, -34, 8, 12)], "kind": ROOM, "access": VAULT},
@@ -122,7 +125,7 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "SST2", "name": "Staff stair", "k": -2, "rects": [Rect2(12, -34, 5, 16)], "kind": ROOM, "access": STAFF},
 	# The mine's landing gallery (#830): the incline from the tunnel comes down here, beside the vault and
 	# the gate hall (a wall between, no door), and the next incline goes on down to B3.
-	{"code": "INC", "name": "Old incline", "k": -2, "rects": [Rect2(-19, -38, 17, 4)], "kind": ROOM, "access": STAFF},
+	{"code": "INC", "name": "Old incline", "k": -2, "rects": [Rect2(-19, -38, 19, 4)], "kind": ROOM, "access": STAFF},
 	# --- B3, the old mine's deepest workings (-3; #830) ----------------------------------------
 	# The drift at the incline's foot, under the back lane, turning in under the gate hall; and the old
 	# working it leads to, which happens to lie right under the vault: the vault's floor is its roof.
@@ -183,7 +186,8 @@ const DOORS: Array = [
 	[-1, "DEP", "SDR", Vector2(-12, -10.5), 3.0],  # the strongroom's barred grille, parked open (HSDepositHall)
 	[-1, "SST", "BOI", Vector2(17, -21), 1.4],  # by the landing, clear of the flight's opening
 	[-1, "CEL", "MIN", Vector2(-28, -26), 1.6],  # the boarded-up doorway behind the wine rack (HSCellarBoards)
-	[-1, "MIN", "TUN", Vector2(-25, -34), 1.6],  # the workings narrow into the old tunnel
+	[-1, "MIN", "TUN", Vector2(-22, -36), 4.0],  # the haulage road runs into the squeeze under the roof fall (#863)
+	[-1, "TUN", "HED", Vector2(-18, -36), 4.0],  # and out of it at the incline's head
 	# B2
 	[-2, "VLB", "GTH", Vector2(2, -28), 1.6],  # the time-lock gate (layer 3)
 	[-2, "GTH", "VLT", Vector2(-6, -28), 2.0],  # the vault door (layer 4)

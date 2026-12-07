@@ -57,11 +57,14 @@ func test_under_the_vault_is_reached_down_the_freezer_hatch_and_the_mine() -> vo
 
 
 func test_the_mouth_is_the_workings_tunnel_link() -> void:
+	# #863: the mouth is the haulage road's turn in the workings, a few steps short of the link into the squeeze
 	var found := false
 	for l: Array in HSRooms.DOORS:
 		if l[1] == "MIN" and l[2] == "TUN":
-			found = l[3] == Crew.HATCH
-	assert_true(found, "Crew.HATCH matches HSRooms' MIN-TUN link")
+			found = (l[3] as Vector2).distance_to(Crew.HATCH) < 4.0
+	assert_true(found, "Crew.HATCH is by HSRooms' MIN-TUN link")
+	assert_eq(HSRooms.room_at(-1, Crew.HATCH.x, Crew.HATCH.y), "MIN", "in the workings")
+	assert_eq(Crew.CHAIN[Crew.TUNNEL_I - 1], Vector3(Crew.HATCH.x, Storey.y(-1), Crew.HATCH.y), "on the way down")
 	for code: String in Crew.CRAWL_ROOMS:
 		assert_false(HSRooms.room(code).is_empty(), code)
 		assert_true(Crew.CHAIN_AT.has(code), "%s joins the chain" % code)

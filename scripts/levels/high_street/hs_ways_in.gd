@@ -47,9 +47,9 @@ static func cafe_down() -> Array:
 	p.append_array([Vector3(h.x, 0, -23.9), [Vector3(h.x, 0.3, -24.8), "drop"], [Vector3(h.x, 0.3, -25.3), "drop"],
 		[Vector3(h.x, B1, -25.3), "climb"], Vector3(h.x, B1, -24.4)])
 	var boards := through(-1, "CEL", "MIN")
-	p.append_array([Vector3(boards[0].x, B1, -24.4), boards[0], boards[1], Vector3(-27.0, B1, -30.0)])
-	var mouth := through(-1, "MIN", "TUN")
-	p.append(Vector3(mouth[0].x, B1, -32.0))
+	# #863: west of the barrier and the first set, onto the haulage road, along it to the squeeze's mouth
+	p.append_array([Vector3(boards[0].x, B1, -24.4), boards[0], boards[1], Vector3(-27.4, B1, -30.3),
+		Vector3(HSMineshaft.MAIN_X, B1, -31.3), Vector3(HSMineshaft.MAIN_X, B1, -34.6)])
 	return p
 
 
@@ -122,9 +122,9 @@ static func approaches() -> Array[Dictionary]:
 	cafe.append_array(through(0, "CAF", "CAK"))
 	cafe.append_array(cafe_down())
 	# #830: the mine runs under the vault; drill up through its floor (HSVaultFloor) and climb in.
-	var mouth := through(-1, "MIN", "TUN")
-	cafe.append(mouth[0])
-	cafe.append_array(HSMineBreach.walk_down(mouth[1]))
+	# #863: ducking in under the rock over the squeeze, along the rail past the roof fall
+	cafe.append([Vector3(-22.8, B1, HSMineshaft.SQUEEZE_Z), "crouch"])
+	cafe.append_array(HSMineBreach.walk_down(Vector3(-21.2, B1, HSMineshaft.SQUEEZE_Z)))
 	cafe.append_array(HSMineBreach.climb_up())
 	cafe.append(Vector3(-14, B2, -26))
 

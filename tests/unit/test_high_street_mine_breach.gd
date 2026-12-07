@@ -9,7 +9,7 @@ extends GutTest
 ## gold) and the café's way in ending up through the floor.
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
-const MINE := ["TUN", "INC", "DRF", "UVL"]
+const MINE := ["TUN", "HED", "INC", "DRF", "UVL"]  # (#863: HED, the incline's head past the squeeze)
 
 var heist
 var lvl: HighStreetLevel
@@ -293,9 +293,11 @@ func test_the_coal_hoist_takes_cash_not_gold() -> void:
 
 func test_the_walk_from_the_boards_to_the_crates() -> void:
 	# The boards' doorway (-28, -26) to the platform's top, along the ways-in path (ApproachCheck's points).
-	var path: Array = [Vector3(-28, Storey.y(-1), -26.8), Vector3(-27, Storey.y(-1), -30), Vector3(-25, Storey.y(-1), -32),
-		Vector3(-25, Storey.y(-1), -33.2)]
-	path.append_array(HSMineBreach.walk_down(Vector3(-25, Storey.y(-1), -34.8)))
+	# (#863: west of the barrier, onto the haulage road, along it to the squeeze, the incline, the trestle.)
+	var b1 := Storey.y(-1)
+	var path: Array = [Vector3(-28, b1, -26.8), Vector3(-27.4, b1, -30.3), Vector3(HSMineshaft.MAIN_X, b1, -31.3),
+		Vector3(HSMineshaft.MAIN_X, b1, -34.6), [Vector3(-22.8, b1, HSMineshaft.SQUEEZE_Z), "crouch"]]
+	path.append_array(HSMineBreach.walk_down(Vector3(-21.2, b1, HSMineshaft.SQUEEZE_Z)))
 	var total := 0.0
 	var crawl := 0.0
 	for i in range(1, path.size()):
@@ -317,13 +319,52 @@ const CLIP := 0.02
 
 func _mine_pieces() -> Array:
 	var out: Array = HSMineBreach.pieces()
-	for p: Array in HSMine.PIECES:
-		if str(p[0]).begins_with("Tunnel"):
+	# #863: the mineshaft's solid things (the square ones: the tipped tub lies askew), but not the stockpile,
+	# which lies under the trestle by design (its own test below).
+	for p: Array in HSMineshaft.SOLIDS:
+		if float(p[3]) == 0.0 and p[0] != "CoalStockpile":
 			out.append([p[0], p[1], p[2]])
-	for x: float in HSMine.TUNNEL_SETS:
-		for z: float in [HSMine.TUNNEL_Z.x, HSMine.TUNNEL_Z.y]:
-			out.append(["TunnelPost", Vector3(x, Storey.y(-1) + 0.65, z), Vector3(0.18, 1.3, 0.18)])
 	return out
+
+
+func test_the_stockpile_lies_under_the_trestle() -> void:
+	var n := 0
+	for p: Array in HSMineshaft.SOLIDS:
+		if p[0] != "CoalStockpile":
+			continue
+		n += 1
+		var c: Vector3 = p[1]
+		var s: Vector3 = p[2]
+		assert_lt(c.y + s.y / 2.0, HSMineshaft.deck_y(c.x + s.x / 2.0) + 0.001, "the stockpile at x %.1f stays under the deck" % c.x)
+		assert_almost_eq(c.y - s.y / 2.0, Storey.y(-3), 0.001, "on the drift's floor")
+	assert_gt(n, 0)
+
+
+func test_the_galleries_are_lined_smooth() -> void:
+	# Every lining is a plain box off a wall of a mine room, inside that room, never thicker than the deep
+	# family's 0.55 m; along the haulage road the two sides stand 2.6 m apart (the sets' posts flush with them).
+	for r: Dictionary in HSMineshaft.linings():
+		var box := HSMineshaft.lining_box(r)
+		assert_gt(box.size.x, 0.0)
+		assert_gt(box.size.z, 0.0)
+		assert_gt(box.size.y, 1.0, "a lining is a wall's height")
+		assert_lte(minf(box.size.x, box.size.z), 0.55 + 0.001)
+		var mid := box.get_center()
+		var found := false
+		for k: int in [-1, -2, -3]:
+			found = found or HSRooms.room_at(k, mid.x, mid.z) in ["MIN", "TUN", "HED", "INC", "DRF", "UVL"]
+		assert_true(found, "the lining at (%.1f, %.1f) is in the mine" % [mid.x, mid.z])
+	var clear := (4.0 - Level.WALL_T) - 2.0 * float(HSMineshaft.DEPTH.deep)
+	assert_almost_eq(clear, 2.6, 0.001, "a 4 m room lined both sides is a 2.6 m gallery")
+	assert_almost_eq(2.0 * HSMineshaft.POST_X - HSMineshaft.POST_T, clear, 0.001, "and a set's posts stand flush with its linings")
+	# the squeeze: lining to fall, room for one at a crouch and no more
+	var fall: Array = []
+	for p: Array in HSMineshaft.SOLIDS:
+		if p[0] == "MineRoofFall":
+			fall = p
+	var gap: float = (float(fall[1].z) - float(fall[2].z) / 2.0) - (-38.0 + Level.WALL_T / 2.0 + float(HSMineshaft.DEPTH.low))
+	assert_between(gap, 1.2, 1.6, "the squeeze is %.2f m wide" % gap)
+	assert_eq(HSRooms.room("TUN").kind, HSRooms.CRAWL, "and a crawl high")
 
 
 func test_nothing_clips_into_the_walls_or_the_slab() -> void:

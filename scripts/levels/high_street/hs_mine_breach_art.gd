@@ -68,7 +68,7 @@ static func build(lvl: HighStreetLevel, counts: Dictionary) -> void:
 ## The chamber's clear plan between its walls' faces.
 static func chamber() -> Rect2:
 	var room: Rect2 = (HSRooms.room("UVL").rects as Array)[0]
-	return room.grow(-Level.WALL_T / 2.0)
+	return room.grow(-Level.WALL_T / 2.0 - (HSMineshaft.DEPTH.thin if HSMineshaft.on() else 0.0))  # (#863: inside the rock's lining)
 
 
 ## The roof's bays: [kind, centre (plan x/z), scale x, scale z], cut round the hole and the pier and short of the
