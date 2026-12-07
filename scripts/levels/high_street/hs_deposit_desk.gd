@@ -17,6 +17,8 @@ const CLERK := "DepositClerk"  # i18n-ignore (a node name)
 
 ## The checkpoint's day gate (HSDayGate).
 var gate: Node3D
+## The deposit hall's staff door too (HSDoors.CLERK_OPENS, #847): she lets you through both.
+var doors: Array[Node3D] = []
 
 
 ## A customer can't act on obstacles (masks off is casing); booking a viewing is
@@ -51,6 +53,9 @@ func _use(peer: int) -> void:
 	print("[heist] the deposit clerk lets %d through the day gate" % peer)
 	heist.heist_event.emit("deposit_viewing", {"by": peer})
 	gate.open_by("appointment", peer)
+	for d in doors:
+		if is_instance_valid(d) and not d.open:
+			d.open_by("appointment", peer)
 
 
 func _process(_delta: float) -> void:

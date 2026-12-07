@@ -62,7 +62,7 @@ func test_the_vault_is_four_layers_down() -> void:
 	assert_eq(HSRooms.room_at(-1, 7, -28), "CHK")
 	assert_eq(HSRooms.room_at(-2, 7, -28), "VLB")
 	assert_eq(HSRooms.room_at(-2, -14, -26), "VLT")
-	assert_true(HSRooms.door_on_edge(0, "HAL", "TLR", Vector2(-4, -12)), "layer 1: the tellers' staff gate")
+	assert_true(HSRooms.door_on_edge(0, "HAL", "TLR", Vector2(-3, -14)), "layer 1: the tellers' staff gate (#847: the counter under the mezzanine)")
 	assert_true(HSRooms.door_on_edge(-2, "VLB", "GTH", Vector2(2, -28)), "layer 3: the time-lock gate")
 	assert_true(HSRooms.door_on_edge(-2, "GTH", "VLT", Vector2(-6, -28)), "layer 4: the vault door")
 	assert_true(HSRooms.door_on_edge(0, "HAL", "ANT", Vector2(7, -18)), "the vault stair in sight from the hall")

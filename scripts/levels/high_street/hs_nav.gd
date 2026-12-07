@@ -14,7 +14,7 @@ const STAIR_ZONES := [
 	{"rect": Rect2(12, -34, 5, 13.5), "from_k": -2, "to_k": 2},
 	{"rect": Rect2(4, -34, 8, 13.5), "from_k": -2, "to_k": 0},  # the vault stair: antechamber, checkpoint, lobby
 	{"rect": Rect2(16, -14, 5, 12), "from_k": -1, "to_k": 0},  # the deposit stair
-	{"rect": Rect2(-18, -10.5, 15, 4), "from_k": 0, "to_k": 1},  # the grand stair
+	{"rect": Rect2(-21, -10, 15, 4), "from_k": 0, "to_k": 1},  # the grand stair (#847: up the hall's west side)
 	{"rect": Rect2(22, -34, 3, 20), "from_k": 0, "to_k": 2},  # the fire escape and its landing
 ]
 ## Each storey's own zone before the stairs are cut out of it.

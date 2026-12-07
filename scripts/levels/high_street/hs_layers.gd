@@ -93,12 +93,12 @@ const DIGIT_2_SPOTS := {
 const CONSOLE := Vector3(8, 3.7 + 0.6, -32.6)
 const SAFE_BOOK := Vector3(-2, 0.5, -33.4)
 ## (The hall's hangs over the tellers' screens, 2.42 m: its two-line face is 0.58 m tall.)
-const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.8, -11.75),
+const CLOCK_FACES: Array[Vector3] = [Vector3(7, -7.4 + 2.6, -37.75), Vector3(4, -3.7 + 2.6, -33.75), Vector3(-10, 2.8, -13.75),
 	Vector3(8, -3.7 + 2.6, -17.75)]  # the deposit hall's, over the clerk's desk (#836)
 const C_STEEL := Color(0.35, 0.38, 0.42)
 const C_PANEL := Color(0.25, 0.3, 0.35)
 ## The head teller waits by the tellers' line, on the hall's side.
-const HEAD_TELLER := Vector3(1, 0, -10)
+const HEAD_TELLER := Vector3(1, 0, -12)
 ## The staff badge's hook, on the lockers' west wall.
 const BADGE_HOOK := Vector3(-21.7, 1.4, -28)
 

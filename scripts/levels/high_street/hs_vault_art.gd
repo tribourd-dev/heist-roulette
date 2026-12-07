@@ -12,7 +12,8 @@ class_name HSVaultArt
 
 ## Obstacle id -> its kind: a door or a gate (built along x, the same on both faces).
 const DOORS := {"staff_door": "staff_door", "side_door": "side_door", "day_gate": "day_gate", "lobby_door": "lobby_door",
-	"timelock_gate": "timelock_gate", "bullion_cage": "bullion_cage"}
+	"timelock_gate": "timelock_gate", "bullion_cage": "bullion_cage", "hs_dock_door": "staff_door", "hs_alley_gate": "day_gate",
+	"hs_office_door": "staff_door", "hs_lounge_door": "staff_door", "hs_security_door": "staff_door", "hs_deposit_door": "staff_door"}  # HSDoors (#847)
 ## A door kind's width as built (m): a doorway of another width has it stretched to fit (the layout may move).
 const WIDTHS := {"staff_door": 2.0, "side_door": 2.0, "day_gate": 2.62, "lobby_door": 2.0, "timelock_gate": 2.0, "bullion_cage": 1.8}
 ## Obstacle id -> its kind: a piece whose front (+z) looks south into its room, its back to the north wall.

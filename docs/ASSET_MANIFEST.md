@@ -1225,3 +1225,14 @@ The deposit hall on B1 was rebuilt for size and zoning (#836): the hall `DEP` is
 | `FilingCabinet` (solid; a stand-in until #731's model lands) | A four-drawer filing cabinet | 0.5 x 1.3 x 0.6 | Behind the desk's west end, its back to the north wall, x 5.85 |
 | `RugAisle`, `RugQueue`, `RugWaiting`, `RugSeating`, `RugBooth1..3` (each with a `...Border`) | Rugs: a long red runner with a gold border down the aisle; green under the queue and the wall seating; blue under the lounge sets; small red ones in the booths | 1 cm thick; as their plan rects | Flat on the floor (+2 cm), never under a door's swing |
 | Signs (`SafeDepositBoard`, `ViewingRoomsBoard`, `EnquiriesBoard`, `StrongroomBoard`, `Plate_DEP`, `BoothNumber`) | Painted or brass lettering boards (translated text, WorldSign today) | per text | Flat on their walls: over the grille, over the booths, over the east bench, over the north boxes, on the north wall, on the booths' header |
+
+## High Street layout pass 2: the hall's new pieces and the doors' panels (#847, 2026-12-06; greybox placeholders today)
+
+Layout pass 2 moved the tellers' counter to z -14 and turned the grand stair to run along the hall's west side (`HSLinks.STAIRS` "GrandStair": its foot at (-8, 0, -8), its top at (-19, 3.7, -8)). Three new kinds of piece are plain boxes built in code; the doors themselves wear the art bar's existing `staff_door` and `day_gate` kinds (`HSVaultArt.DOORS`), so they need nothing new. Plan space: unmirrored metres, north is -z; odd seeds mirror x.
+
+| Node | What it should be | Size (x, y, z) | Position rule |
+|---|---|---|---|
+| `HallStairBase` (collider `StairBaseSolid`, under `_nav`) | The closed underside of the grand stair: panelled stone (the hall's cream, a brass-capped plinth, a small service door optional), a wedge that rises with the flight | 3.0 wide, from 0 at the foot to about 3.45 at the top, 11 long | Under the flight, 0.1 m below the model's underside everywhere (`HSHall.base_points()`); nothing may poke through the treads |
+| `HallColumn` x6 (collider `HallColumnSolid`) | Square stone columns with a moulded base and capital, carrying the mezzanine's walks | 0.5 x 3.5 x 0.5 | `HSHall.COLUMNS`: (-16.25, -3.75), (-10.5, -3.75), (0.5, -3.75), (6.25, -3.75), (6.25, -9), (6.25, -14.25) |
+| `DoorTransom` x7 | A fixed panel over a staff door's leaves: the casing's wood or the wall's paint, a small vent grille optional | the doorway's width (1.6 m at the security room) x 0.31 x 0.2 | In the wall's thickness, from 2.42 to 2.73 m, under HSWalls' doorway head (`HSDoors.transoms()`) |
+| (no node: the light-well's side of the security room's wall) | The wall `HSShell.WALLED_VOIDS` adds between the security room and the light-well shows its plain greybox face to the gallery | 4 m x 3.5 m | HSWalls paints room faces only; the void's face needs the corridor's sheet |

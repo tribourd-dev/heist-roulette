@@ -7564,10 +7564,10 @@ msgstr ""
 msgid "The yacht's owner hit the panic button!"
 msgstr ""
 
-msgid "The yard gate off the back lane: a thermal charge"
+msgid "The yard gate off the back lane, then force the loading dock's door"
 msgstr ""
 
-msgid "The yard gate, off the back lane: a thermal charge on its lock: very bright, very fast, very much tonight's theme. (The drill works too. Loudly.) Then in over the loading dock."
+msgid "The yard gate, off the back lane: a thermal charge on its lock: very bright, very fast, very much tonight's theme. (The drill works too. Loudly.) Then force the loading dock's door: it is that kind of night."
 msgstr ""
 
 msgid "The yard guard's key ring"
@@ -8023,7 +8023,7 @@ msgstr "Desamarrar exige uma pessoa, 5 segundos."
 msgid "Untying…"
 msgstr "Desamarrando…"
 
-msgid "Up the alley to the open loading dock"
+msgid "Up the alley and force the loading dock's door"
 msgstr ""
 
 msgid "Up the freezer's ladder and out the kitchen's back door to the bin yard. Take the bags off the hoist, then go along the back lane and round to the van. Everyone aboard, and it leaves."

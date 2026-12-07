@@ -30,7 +30,7 @@ z -34 +---------+-------------------------------------------+---------+   loadin
       | + cellar|  [manager stair]  security  | antechamber   | dock)   |    bay)
 z -20 +--door---+                              |  (to vault  |         |
       | CAFÉ    |      THE HALL (double height, atrium)      +--door---+
-      | front   |  tellers' line  |  grand stair  |  loans   | ALLEY   |
+      | front   |  tellers' line  | stair (west)  |  loans   | ALLEY   |
 z  0  +--door---+--------- front door ---- revolving door -----+---------+
                                [statue]           [VAN]
 ```
@@ -108,6 +108,26 @@ Full rumble while somebody drills: the alarm ("A guard heard drilling under the 
 **Loot out:** nobody climbs with full hands, so bags are dropped (or thrown) down the hole and land on the crates (the drop finds the floor below through the opening). Carried back up the inclines and the crawl (crouching with a bag is fine) to the workings, where the old coal shaft (`CoalHoist`, a non-physical `LootLift` like the dumbwaiter, one bag at a time, 8 s a storey) lifts them to the café's bin yard. Gold is too heavy for it ("A gold bar is too heavy for the coal hoist"): gold goes out through the bank or stays. Then out the bin yard's lane to the van.
 
 **What the route skips and still needs:** it goes under the checkpoint (2), the time lock (3) and the vault door (4), and takes no keyholder, code, window or digit. It still needs: the freezer's boxes and hatch, the cellar's boards, the van's drill carried down, 30 s of careful drilling under a guard's round, bolt cutters for the cage (the drift's some nights, else the van's), and every bag carried back up the mine one at a time. The Customer and the Fire Drill are unchanged.
+
+### Layout pass 2 (#847, 2026-12-06)
+
+- **The hall has an axis.** The tellers' counter stands at z -14, under the mezzanine's edge: the atrium (`ATR`) stops at the counter's wall, so nothing hangs over the queue, and the walk from the front door (x -5) to the tellers' gate (x -3) is open floor. The grand stair runs along the west side, its foot at (-8, -8), and lands on the mezzanine through a notch in its railing at (-19, -8); it is 3.5 m off the counter's front and 2.4 m off the door's axis. A closed stone base fills its underside and six columns carry the walks' corners (`HSHall.COLUMNS`). Every main path in the hall is at least 3 m clear (`test_high_street_layout_pass2.gd`).
+- **Thresholds at the back and upstairs** (`HSDoors`, all `GBDoor`s: they push open from inside and swing open for guards and staff on their rounds, `HSPopulation.staff_doors()`):
+
+| Door | Between | From outside |
+|---|---|---|
+| the dock door | the yard, the staff stair | force only (loud) |
+| the alley gate | the alley, the yard | lockpicks; force |
+| the office door | the mezzanine, the office corridor | the staff badge; lockpicks |
+| the lounge door | the mezzanine, the executive lounge | the staff badge; lockpicks |
+| the security room's door | the office corridor, the security room | the staff badge; lockpicks |
+| the deposit hall's staff door | the deposit hall, the service corridor | the staff badge; lockpicks; the clerk, for a booked viewing |
+
+  Unmasked, a customer may push a bar or use the badge at them and nothing else (The Customer's errands). The fire alarm props the upstairs and deposit doors open with the staff side's.
+- **The ways in, truthfully:** the dock ("up the alley and force the loading dock's door") and the yard gate ("then force the loading dock's door") are loud; the roof stays quiet (the alley gate picks quietly); the deposit way passes the staff door with the clerk.
+- **The security room is shut off from the light-well** by a wall (`HSShell.WALLED_VOIDS`); its only way in is its door on the office corridor.
+- **The Founder's Statue** is the bank's (`--one-more-thing` loads the bank on layout 0), so High Street has no place for it.
+- **Left for a later pass:** the rooms listed as idle or oversized (MTG, CAF, LOA, BOI, PLT, LOK, CSH, MGR, CNT1, REC) keep their size; the light-well's face of the security room's wall is plain greybox.
 
 ## 5. Art: up to the Grand Bank's standard, its own look
 

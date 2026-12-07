@@ -13,7 +13,7 @@ const ROOF := 7.4
 
 ## The links, as paths (unmirrored; ApproachCheck's marks).
 const PATHS := {
-	"grand stair (hall to the mezzanine)": [Vector3(0, 0, -8.5), Vector3(-5, 0, -8.5), Vector3(-16, ONE, -8.5), Vector3(-19, ONE, -8.5)],
+	"grand stair (hall to the mezzanine)": [Vector3(0, 0, -8), Vector3(-7.5, 0, -8), Vector3(-18.5, ONE, -8), Vector3(-20.5, ONE, -8)],  # #847: along the west side
 	"staff stair (B2 to the roof)": [Vector3(13.25, B2, -26), Vector3(13.25, B2, -33), Vector3(15.75, B2, -33), Vector3(15.75, B2, -32),
 		Vector3(15.75, B1, -24), Vector3(15.75, B1, -23), Vector3(13.25, B1, -23), Vector3(13.25, B1, -24),
 		Vector3(13.25, 0, -32), Vector3(13.25, 0, -33), Vector3(15.75, 0, -33), Vector3(15.75, 0, -32),

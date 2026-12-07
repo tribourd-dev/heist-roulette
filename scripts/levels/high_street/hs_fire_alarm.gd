@@ -19,7 +19,8 @@ const BREAK_TEXT := "Break the glass: the fire alarm"
 const LOOK := "fire_alarm"
 const WINDOW := 60.0
 ## The staff side's doors (HSLayers.STAFF_SIDE): propped open as the staff file out.
-const STAFF_SIDE_DOORS: Array[String] = ["teller_gate", "staff_door", "side_door", "glass_door"]
+const STAFF_SIDE_DOORS: Array[String] = ["teller_gate", "staff_door", "side_door", "glass_door", "hs_office_door", "hs_lounge_door",
+	"hs_security_door", "hs_deposit_door"]  # and upstairs and the deposit hall's (HSDoors, #847)
 
 var news: HSNewsVan
 ## Host: each civilian sent out, and the route to give back afterwards.
