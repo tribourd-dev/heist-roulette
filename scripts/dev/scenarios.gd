@@ -30,12 +30,13 @@ const DEFS := {
 	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
 	"talk_text": {"timeout": 60.0, "about": "Bank (#383): face the Teller, tap the talk key (Y): a text box; W does not walk while typing; Enter sends to the Teller (direct); Esc cancels; Shift+Y sends to everyone nearby (group)"},  # i18n-ignore
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
-	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's password at the panel (#630), the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
+	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's password at the panel (#630), tonight's tape off the shelf (#634), then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
 	"puzzle_password": {"timeout": 120.0, "about": "Bank, guards on hold (#630): a sticky note near the security panel shows tonight's password; E with the laptop opens the password puzzle; a wrong guess beeps (keys locked 0.5 s, no noise); the rest worked out from the marks: cameras off. Back on by typing the note's password in one go; off again with the pad (stick and A)"},  # i18n-ignore
 	"puzzle_pump": {"timeout": 150.0, "about": "Jewellers, guards, staff and cameras on hold (#632): bolt cutters at the back gate; E opens the pump (no hold); one snap shut squeaks (a 6 m noise, no alarm, the gate still chained); one steady squeeze bites; Esc, E again within 10 s keeps the bite; three more steady squeezes cut the chain. Then the cellar hatch's padlock with the pad's right trigger, pulled smoothly four times"},  # i18n-ignore
 	"puzzle_circle": {"timeout": 150.0, "about": "Jewellers, guards and cameras on hold (#631): the glass cutter at a display case; E opens the circle (no hold); the wheel dragged off the line fills the crack meter: a crack (an 8 m noise; never the alarm, the glass holds, the cut lost); half traced, Esc, E again within 10 s: the half kept; round the rest, click the suction cup: the case opens quietly. The next case with the pad (left stick round, right trigger down, A pops)"},  # i18n-ignore
 	"puzzle_pins": {"timeout": 120.0, "about": "Bank, guards on hold (#629): lockpicks at the office door; E opens the pins puzzle (no hold); a loose pin goes nowhere; one pin set; the next pushed too far: boing (no noise), the set pin pops out; Esc keeps the rest; E reopens and the pins are pushed home: the door opens. Shut it again: picked with the pad (stick and right trigger)"},  # i18n-ignore
 	"puzzle_phone": {"timeout": 150.0, "about": "Jewellers, guards, staff and cameras on hold (#633): bolt cutters at the pay phone; E opens the tangle (no hold); a wrong snip rings the phone (an 8 m noise, no alarm, still working) and that wire stays gone through Esc and E; the right snip cuts the line. Ripped out: the rewire, 6 wires dragged in, the handset let go short (a clatter, 3 m), then hung on its cradle: taped together, with the rewire's clunk. Cut again with the pad: a fresh tangle, the stick and A"},  # i18n-ignore
+	"puzzle_tapes": {"timeout": 120.0, "about": "Bank, guards and civilians on hold (#634): E at the tape recorder opens the shelf (no hold); a wrong tape plays its clip (no noise, no alarm, the panel locked a moment, still recording) and is crossed off, kept through Esc and E; tonight's tape (read off the display) stops the recording. Again with Easier timing (5 tapes) and the pad: the stick and A"},  # i18n-ignore
 	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and slip (a ragdoll for 1.5 s, the lockpicks drop close by, up where you land); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
@@ -204,6 +205,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _puzzle_pump(r)
 		"puzzle_phone":
 			await _puzzle_phone(r)
+		"puzzle_tapes":
+			await _puzzle_tapes(r)
 		"puzzle_password":
 			await _puzzle_password(r)
 		"punch":
@@ -345,6 +348,24 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 ## crosses the middle of the gold. Returns whether `done` became true.
 ## `shot_label`: a screenshot the first time the gauge is up (#279).
 ## `abort`: stop early (let go) when it says so, e.g. a hold arrow (#380).
+## Eject tonight's tape (#634) with a real click on its spine, read off the
+## view as a player reads the display; `wrong_first` ejects a wrong one first.
+static func solve_tapes(r: ScenarioRunner, panel: PuzzlePanel, done: Callable, max_s: float, wrong_first := false) -> bool:
+	var v: TapesView = panel.view() as TapesView
+	if v == null:
+		return false
+	await r.frames(3)  # laid out
+	var at := v.get_global_rect().position
+	if wrong_first:
+		for i in v.shown():
+			if int(i) != int(v.state.right):
+				await r.click_at(at + v.tape_center(int(i)), "tape %d (wrong)" % int(i))
+				break
+		await r.wait(PuzzleTapes.WRONG_LOCK + 0.1)
+	await r.click_at(at + v.tape_center(int(v.state.right)), "tape %d (tonight's)" % int(v.state.right))
+	return await r.wait_for(done, max_s)
+
+
 static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_label := "", abort := Callable()) -> bool:
 	r.press("interact")
 	await r.frames(3)
@@ -358,6 +379,11 @@ static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_labe
 		if shot_label != "":
 			await r.shot(shot_label)
 		return await solve_password(r, panel, done, max_s)
+	if panel != null and panel.is_open() and panel.view() is TapesView:
+		r.release("interact")  # the tapes are a puzzle now (#634): find tonight's
+		if shot_label != "":
+			await r.shot(shot_label)
+		return await solve_tapes(r, panel, done, max_s)
 	var t := 0.0
 	var presses := 0
 	while t < max_s and not done.call():
@@ -2228,7 +2254,7 @@ static func _skill_beats(r: ScenarioRunner) -> void:
 	await place(r, Vector3(at.x, at.y - 0.5, at.z + 1.3), client)
 	await r.aim_at(at)
 	var took := await pick_lock(r, func() -> bool: return not rec.recording(), 12.0, "beat_tapes")
-	r.check("tapes taken through the eject (press in the gold)", true, took)
+	r.check("tapes taken: tonight's tape off the shelf (#634)", true, took)
 	# Tying: two customers, each held by a stand-in crew member.
 	var civs: Array = h.get_civilians()
 	if not r.check("two civilians to tie", true, civs.size() >= 2):
@@ -2367,6 +2393,82 @@ static func _puzzle_phone(r: ScenarioRunner) -> void:
 	await r.joy_button(JOY_BUTTON_A)
 	cut = await r.wait_for(func() -> bool: return not phone.works() and not panel.is_open(), 6.0)
 	r.check("cut with the pad (stick and A), no ring", [true, 1], [cut, rings[0]])
+
+
+## The security tapes (#634) at the bank, solo: a wrong tape and its clip, kept
+## through Esc, tonight's tape; then Easier timing's short shelf with the pad.
+static func _puzzle_tapes(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c: Node in h.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	var rec: TapeRecorder = h.level.obstacles.get("tapes")
+	if not r.check("the bank has a tape recorder", true, rec != null):
+		return
+	var wrongs := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "tape_wrong":
+			wrongs[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	var at: Vector3 = rec.global_position
+	await place(r, Vector3(at.x, at.y - 0.5, at.z + 1.3), false)
+	await r.aim_at(at)
+	await r.frames(3)
+	r.check("the prompt offers the tapes as a press", true, "Take the security tapes" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the shelf", true, panel != null and panel.is_open() and panel.view() is TapesView):
+		return
+	var v: TapesView = panel.view()
+	await r.frames(3)
+	await r.shot("puzzle_tapes_open")
+	r.check("8 tapes on the shelf, one of them tonight's", [8, true], [v.shown().size(), int(v.state.right) in v.shown()])
+	var vat := v.get_global_rect().position
+	var wrong := (int(v.state.right) + 1) % PuzzleTapes.TAPES
+	noises.clear()
+	await r.click_at(vat + v.tape_center(wrong), "tape %d (wrong)" % wrong)
+	await r.wait(0.3)
+	await r.shot("puzzle_tapes_clip")
+	r.check("a wrong tape: its clip, crossed off, no noise, still recording", [1, true, [], true],
+		[wrongs[0], bool(v.state.crossed[wrong]), noises.duplicate(), rec.recording()])
+	r.check("the panel is locked a moment", true, v.locked)
+	await r.key(KEY_ESCAPE)
+	await r.wait(0.4)
+	await r.tap("interact")
+	v = panel.view()
+	if not r.check("E reopened it with that tape still crossed off", [true, true], [panel.is_open(), v != null and bool(v.state.crossed[wrong])]):
+		return
+	var took := await solve_tapes(r, panel, func() -> bool: return not rec.recording() and not panel.is_open(), 6.0)
+	r.check("tonight's tape stopped the recording", [true, "solved"], [took, panel.last_close])
+	# Easier timing and the pad: a short shelf.
+	Settings.set_value("easy_timing", true)
+	rec.open = false  # set-up: a fresh recorder
+	await r.wait(0.5)
+	await r.aim_at(at)
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)  # interact
+	v = panel.view() as TapesView
+	if not r.check("the pad's X opened a shelf of 5 (Easier)", [true, 5], [v != null, v.shown().size() if v != null else 0]):
+		Settings.set_value("easy_timing", false)
+		return
+	await r.frames(3)
+	var target := v.shown().find(int(v.state.right))
+	var guard := 0
+	while v._pad_k != target and guard < 10:
+		await r.joy_flick(JOY_AXIS_LEFT_X, 1.0 if v._pad_k < target else -1.0)
+		guard += 1
+	await r.joy_button(JOY_BUTTON_A)
+	took = await r.wait_for(func() -> bool: return not rec.recording() and not panel.is_open(), 6.0)
+	Settings.set_value("easy_timing", false)
+	r.check("ejected with the pad (stick and A)", true, took)
 
 
 ## The wires view's ends in canvas coordinates.

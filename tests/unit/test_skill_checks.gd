@@ -323,12 +323,12 @@ func test_the_panel_hack_is_the_password_puzzle() -> void:
 	assert_false(offer.has("pins"))
 
 
-func test_the_tapes_offer_an_eject() -> void:
+func test_the_tapes_offer_the_shelf() -> void:
 	var rec: Node = heist.level.obstacles.get("tapes")
 	assert_not_null(rec, "the bank has a tape recorder")
 	var offer: Dictionary = rec.get_interaction("tapes", multiplayer.get_unique_id())
-	assert_eq(offer.get("pins", 0), SC.TAPE_STOPS)
-	assert_eq(offer.get("beat", ""), "tapes")
+	assert_eq(offer.get("puzzle"), "tapes", "tonight's tape on the shelf, not the eject gauge (#634)")
+	assert_false(offer.has("pins") or offer.has("beat"))
 
 
 func test_each_stop_says_what_it_is() -> void:
