@@ -38,6 +38,7 @@ const DEFS := {
 	"puzzle_phone": {"timeout": 150.0, "about": "Jewellers, guards, staff and cameras on hold (#633): bolt cutters at the pay phone; E opens the tangle (no hold); a wrong snip rings the phone (an 8 m noise, no alarm, still working) and that wire stays gone through Esc and E; the right snip cuts the line. Ripped out: the rewire, 6 wires dragged in, the handset let go short (a clatter, 3 m), then hung on its cradle: taped together, with the rewire's clunk. Cut again with the pad: a fresh tangle, the stick and A"},  # i18n-ignore
 	"puzzle_tapes": {"timeout": 120.0, "about": "Bank, guards and civilians on hold (#634): E at the tape recorder opens the shelf (no hold); a wrong tape plays its clip (no noise, no alarm, the panel locked a moment, still recording) and is crossed off, kept through Esc and E; tonight's tape (read off the display) stops the recording. Again with Easier timing (5 tapes) and the pad: the stick and A"},  # i18n-ignore
 	"puzzle_jammer": {"timeout": 120.0, "about": "Bank, guards and civilians on hold, cameras off (#636): the jammer from the van, aimed at a camera 5 m off; E opens the jammer's screen (no hold, the target locked); the two knobs dragged onto the camera's wave and held: jammed. Recharged (set-up): left alone for 4 s, the feedback whine (a 3 m noise, 15 s more recharge, the screen closed). Recharged again: Easier timing and the pad: the D-pad for speed, the stick held for height"},  # i18n-ignore
+	"puzzle_rock": {"timeout": 150.0, "about": "Depot, guards and staff on hold, cameras off (#637): the drill on a truck's lock that jammed (set-up: at its jam); E opens the jam (no hold); a flick across clanks (a 6 m noise, nothing loosened); three steady swings by mouse drag free it and the drilling carries on. Jammed again: Easier timing and the pad (the stick side to side), two swings"},  # i18n-ignore
 	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and slip (a ragdoll for 1.5 s, the lockpicks drop close by, up where you land); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
@@ -216,6 +217,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _puzzle_tapes(r)
 		"puzzle_jammer":
 			await _puzzle_jammer(r)
+		"puzzle_rock":
+			await _puzzle_rock(r)
 		"puzzle_password":
 			await _puzzle_password(r)
 		"punch":
@@ -2610,6 +2613,128 @@ static func _jam_spot(r: ScenarioRunner, jammer: Jammer) -> Dictionary:
 				continue  # in a desk or a wall
 			return {"cam": cam, "at": floor_at + Vector3(0, 0.1, 0)}
 	return {}
+
+
+## The drill's jam (#637) at the Depot, solo: a clank, then rocked free by
+## mouse drags; jammed again, Easier with the pad.
+static func _puzzle_rock(r: ScenarioRunner) -> void:
+	Levels.all_levels = true  # a post-launch target: on the board for this run
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not r.check("picked the Depot", true, await pick_job(r, "depot", true)):
+		return
+	await r.frames(10)
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c: Node in h.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	h.cameras_on = false
+	if not await take_tool(r, "drill"):
+		return
+	var truck: ArmoredTruck = h.level.obstacles.get("truck:" + DepotLevel.TRUCK_NAMES[0])
+	var skill: SkillChecks = h.get_skill_checks()
+	var clanks := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "drill_clank":
+			clanks[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	var jam := func() -> void:  # set-up: the drill has run to its jam (12 s of drilling skipped)
+		var d: Dictionary = skill.drills.duplicate(true)
+		d[truck.interact_id] = {"jam_at": 0.5, "state": "jammed", "left": SkillChecks.JAM_WINDOW, "late": false, "since": 0.0}
+		skill.drills = d
+	jam.call()
+	await place(r, Vector3(truck.global_position.x, 0.1, truck.global_position.z + 1.6), false)
+	await r.aim_at(truck.global_position + Vector3(0, 0.8, 0))
+	await r.frames(3)
+	r.check("the prompt offers rocking it free as a press", true, "Rock it free" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the jam", true, panel != null and panel.is_open() and panel.view() is RockView):
+		return
+	var v: RockView = panel.view()
+	await r.frames(3)
+	await r.shot("puzzle_rock_open")
+	var at := v.get_global_rect().position + v.handle_at(float(v.state.pos))
+	at = await _rock_drag(r, at, -RockView.SWING_PX, 0.3, true)  # to the left end, steadily
+	noises.clear()
+	at = await _rock_drag(r, at, RockView.SWING_PX, 0.03, false)  # flung across
+	await r.wait(0.2)
+	r.check("a flick across: a clank (6 m), nothing loosened", [1, [PuzzleRock.CLANK_NOISE], 0], [clanks[0], noises.duplicate(), PuzzleRock.steps(v.state)])
+	await r.wait(ToolPuzzles.lock_after("rock") + 0.1)
+	for i in 3:
+		at = await _rock_drag(r, at, RockView.SWING_PX * (-1.0 if i % 2 == 0 else 1.0), 0.35, false)
+		if i == 1:
+			await r.shot("puzzle_rock_swing")
+	_rock_release(r, at)
+	var freed := await r.wait_for(func() -> bool: return skill.drills[truck.interact_id].state == "resume" and not panel.is_open(), 4.0)
+	r.check("three steady swings: free, the drilling carries on, the panel closed", [true, "solved", 1], [freed, panel.last_close, clanks[0]])
+	# Easier timing and the pad.
+	Settings.set_value("easy_timing", true)
+	jam.call()
+	await r.wait(0.5)
+	await r.aim_at(truck.global_position + Vector3(0, 0.8, 0))
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)
+	v = panel.view() as RockView
+	if not r.check("the pad's X opened a fresh jam (Easier: two notches)", [true, 2], [v != null, int(v.state.need) if v != null else 0]):
+		Settings.set_value("easy_timing", false)
+		return
+	for x in [-1.0, 1.0, -1.0]:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = JOY_AXIS_LEFT_X
+		ev.axis_value = x
+		Input.parse_input_event(ev)
+		await r.wait(0.45)
+	var rest := InputEventJoypadMotion.new()
+	rest.axis = JOY_AXIS_LEFT_X
+	rest.axis_value = 0.0
+	Input.parse_input_event(rest)
+	freed = await r.wait_for(func() -> bool: return skill.drills[truck.interact_id].state == "resume" and not panel.is_open(), 4.0)
+	Settings.set_value("easy_timing", false)
+	r.check("rocked free with the stick, no clank", [true, 1], [freed, clanks[0]])
+
+
+## Hold the button (pressing it first when `press`) and drag `dx` px sideways
+## over `secs` s in real mouse events; returns where the mouse ends up.
+static func _rock_drag(r: ScenarioRunner, from: Vector2, dx: float, secs: float, press: bool) -> Vector2:
+	var vp := r.get_tree().root
+	if press:
+		var down := InputEventMouseButton.new()
+		down.button_index = MOUSE_BUTTON_LEFT
+		down.pressed = true
+		down.position = from
+		down.global_position = from
+		vp.push_input(down, true)
+		await r.frames(1)
+	var n := maxi(2, int(secs * 60.0))
+	var at := from
+	for i in n:
+		var m := InputEventMouseMotion.new()
+		at = from + Vector2(dx * (i + 1) / n, 0)
+		m.position = at
+		m.global_position = at
+		m.relative = Vector2(dx / n, 0)
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		vp.push_input(m, true)
+		if secs >= 0.1:
+			await r.wait(secs / n)
+	await r.frames(1)
+	return at
+
+
+static func _rock_release(r: ScenarioRunner, at: Vector2) -> void:
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = at
+	up.global_position = at
+	r.get_tree().root.push_input(up, true)
 
 
 ## The wires view's ends in canvas coordinates.

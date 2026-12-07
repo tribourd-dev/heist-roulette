@@ -64,6 +64,7 @@ const EVENTS := {
 	"job_lost": {"sound": "glass_smash", "at": ""},
 	"drill_jammed": {"sound": "drill_jam", "at": "by"},
 	"drill_restarted": {"sound": "drill_restart", "at": "by"},
+	"drill_clank": {"sound": "prop_knock", "at": "by"},  # a jammed drill rocked too hard (#637): a knock until its own clank (ASSET_MANIFEST)
 	"emp_hit_camera": {"sound": "camera_zap", "at": "camera"},
 	"emp_used": {"sound": "emp_blast", "at": "by"},
 	"freed": {"sound": "cuffs_off", "at": "id"},

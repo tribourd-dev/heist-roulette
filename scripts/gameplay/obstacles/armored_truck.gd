@@ -41,6 +41,14 @@ func _use(peer: int) -> void:
 	_open()
 
 
+## Host: a clank while rocking a jammed drill free (#637, PuzzleHost checked
+## it): PuzzleRock.CLANK_NOISE m at the lock; the bit stays stuck.
+func puzzle_mistake(peer: int, puzzle: String, kind: String) -> void:
+	if puzzle == "rock" and kind == "clank":
+		heist.make_noise(global_position, PuzzleRock.CLANK_NOISE)
+		heist.heist_event.emit("drill_clank", {"by": peer, "target": interact_id})
+
+
 ## Host: the driver opened his truck for `by`.
 func open_by_keyholder(by: int) -> void:
 	if not multiplayer.is_server() or open or not heist.is_active():
