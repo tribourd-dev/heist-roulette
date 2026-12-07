@@ -3420,7 +3420,7 @@ msgid "Follow the old tunnel under the bank"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Follow the orange arrows to the office door."
+msgid "Follow the orange arrows to the office door. The lock is a little puzzle: push each stiff pin up until it trembles, then let go."
 msgstr ""
 
 #: scripts/gameplay/tool_puzzles/tool_puzzles.gd
@@ -4099,11 +4099,6 @@ msgstr ""
 msgid "Hands where I can see them."
 msgstr ""
 
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Handshake %d/%d — press {interact} when the needle is in the gold"
-msgstr ""
-
 #: scripts/npc/npc_lines.gd
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
@@ -4388,6 +4383,10 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "Hold {interact} on the van's open back."
+msgstr ""
+
+#: scripts/gameplay/player.gd
+msgid "Hold {interact} to pull the knot tight"
 msgstr ""
 
 #: scripts/gameplay/player.gd
@@ -6810,11 +6809,6 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Pigeon jade"
-msgstr ""
-
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Pin %d/%d — press {interact} when the needle is in the gold"
 msgstr ""
 
 #: scripts/gameplay/tools.gd
@@ -9726,7 +9720,7 @@ msgid "The owner's tender"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "The panel is on the office's back wall."
+msgid "The panel is on the office's back wall. It wants a 3-symbol password: a tick is in the right place, a dot is in the wrong one."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd

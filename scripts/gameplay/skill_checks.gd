@@ -12,20 +12,13 @@ extends Node
 ## extra seconds. A drill jams at most once per target per heist, and a jam
 ## never fails the heist.
 ##
-## Lockpick pins (the picker's own client, like every hold): the hold pauses
-## at PINS points; a needle sweeps a gauge and a press of interact while it's
-## inside the sweet spot sets the pin. A miss costs MISS_COST seconds of
-## progress. Once the pick has reached a pin, letting go of E pauses it rather
-## than starting over (pressing is how you set pins). The spots and the
-## needle's start vary with the layout seed. The rules are here (pick_step,
-## pure); player.gd runs them, the HUD draws the gauge.
+## The old gauge's pick, handshakes and eject (#228, #279) are gone: the tools
+## have their own puzzles now (#627, ToolPuzzles). The needle and gauge helpers
+## below stay for the safe by ear (SafeEar) and the cuffs' wriggle.
 ##
-## The same gauge, other holds (#279): the security panel's laptop stops at
-## HACK_STOPS handshakes and the tapes at TAPE_STOPS (an eject), through
-## pick_step and an offer's "pins" + "beat". Tying someone up has a knot
-## (hostages.gd, host-timed): partway the host pauses the tie, the needle
+## Tying someone up has a knot (hostages.gd, host-timed): partway the host pauses the tie, the needle
 ## sweeps and a press pulls it tight. A miss, or no press within KNOT_WAIT,
-## costs KNOT_SLIP seconds and the hostage yelps (noise). Like the pins, the
+## costs KNOT_SLIP seconds and the hostage yelps (noise). The
 ## press is judged where it's made (fair under lag); the host owns the pause,
 ## the progress and the cost, and never lets a tie or a hold skip its time.
 ##
@@ -48,18 +41,13 @@ const WINDOW_GRACE := 0.75
 ## (anything quicker is a stale or forged request, and is ignored).
 const HOLD_TOLERANCE := 0.5
 
-const PINS := 3
 const ZONE := 0.24          # the sweet spot's width, as a fraction of the gauge
 const NEEDLE_SPEED := 0.8   # full sweeps (0 -> 1) per second
-const MISS_COST := 0.6      # seconds of progress lost on a miss
 
 ## Easier timing (accessibility): the sweet spot this many times wider, the
 ## needle this many times as fast.
 const EASY_ZONE := 1.75
 const EASY_SPEED := 0.6
-
-const HACK_STOPS := 2  # the security panel's laptop (#279)
-const TAPE_STOPS := 1  # the security tapes (#279)
 
 ## Tying someone up (#279): where the knot comes (fraction of the tie), how
 ## long the host waits for the press, what a slip costs, how far the yelp carries.
@@ -136,53 +124,6 @@ static func pin_hit(needle: float, centre: float, easy := false) -> bool:
 static func knot_point(who: String, layout_seed := 0) -> float:
 	var h := absi(hash("knot:%s:%d" % [who, layout_seed]))
 	return lerpf(KNOT_MIN, KNOT_MAX, float(h % 1000) / 999.0)
-
-
-## The hold progress (0..1) at which pin `i` (0-based) stops the pick.
-static func pin_point(i: int) -> float:
-	return float(i + 1) / float(PINS + 1)
-
-
-## One frame of picking a lock (pure, player.gd runs it). `s` is
-## {hold, pins_set, pin_t, reached} (empty = fresh); `down` = E held, `pressed`
-## = E pressed this frame. Returns the new state plus `gauge` ({} or
-## {needle, lo, hi}) and `done` (the lock is picked). `easy`: Easier timing.
-## Also runs the panel's handshakes and the tapes' eject (#279).
-## `paused` (#379, a guard warning nearby): the hold doesn't advance, but a
-## pin's needle keeps sweeping (a frozen needle would make the gold free).
-static func pick_step(s: Dictionary, down: bool, pressed: bool, delta: float, time: float,
-		pins: int, target: String, layout_seed := 0, easy := false, paused := false) -> Dictionary:
-	var hold: float = s.get("hold", 0.0)
-	var pins_set: int = s.get("pins_set", 0)
-	var reached: bool = s.get("reached", false)
-	var out := {"hold": hold, "pins_set": pins_set, "pin_t": s.get("pin_t", -1.0), "reached": reached,
-		"gauge": {}, "done": false}
-	if pins_set < pins and hold > 0.0 and hold >= time * pin_point(pins_set):
-		# Stopped at a pin: the needle sweeps; a press is a try.
-		out.reached = true
-		var pin_t: float = out.pin_t
-		if pin_t < 0.0:
-			pin_t = needle_start(target, pins_set, layout_seed)
-		pin_t += delta
-		var needle := needle_at(pin_t, easy)
-		var centre := zone_centre(target, pins_set, layout_seed)
-		out.gauge = gauge(needle, centre, easy)
-		out.pin_t = pin_t
-		if pressed:
-			if pin_hit(needle, centre, easy):
-				out.pins_set = pins_set + 1
-			else:
-				out.hold = maxf(0.0, hold - MISS_COST)  # slipped: lose a little progress
-			out.pin_t = -1.0
-		return out
-	if down:
-		out.hold = hold + (0.0 if paused else delta)
-	elif not reached:
-		out.hold = 0.0  # let go before the first pin: start over, like any hold
-		out.pins_set = 0
-	# else: let go between pins: the pick waits where it is
-	out.done = out.hold >= time and out.pins_set >= pins
-	return out
 
 
 ## Host: one tick of tying someone up with a knot (#279). `knot` is "" (not

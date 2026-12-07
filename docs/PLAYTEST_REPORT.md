@@ -2,6 +2,21 @@
 
 > What has actually been observed in the running game, and by whom. Automated runs prove function, not fun. **No human playtest with real players has been recorded yet.**
 
+## Tool puzzles (#627-#638): pending: human
+
+**For humans** (#639): Claude does not run, simulate or tick these. A crew of 4 on the Branch Office and the Head Office.
+
+- Is each puzzle fun the first time, and still fine the tenth? (The pins, the password, the circle, the pump, the phone's wires, tangle and rewire, the tapes, the jammer's wave, the drill's rock, the knot, the safe's dial.)
+- Does each feel like its tool? Could you tell them apart with the art off?
+- Practised length: 3-10 s each? Any that drag or feel trivial?
+- Did you notice guards coming while in a puzzle? Did a cancel ever feel unfair?
+- Did mistakes' costs (noise, sparks, squeaks, the clank, the whine) make you laugh, or annoy you?
+- Easier timing, Hold instead and a gamepad: anything unplayable? Keyboard only?
+- The laptop's sticky note: did anyone read it out to a teammate?
+- The safe's dial: did turning by hand and listening for the click feel like cracking a safe? Was the waveform strip readable?
+
+Automated cover so far: GUT per puzzle and the `puzzle_*` scenarios (headless and windowed), by Claude; they prove function, not fun.
+
 ## The Informant (#511-#519): pending: human
 
 For humans to tick; an agent never ticks these. The loop runs by script (`--dev-informant-run`: `done: 3/3`); none of this has been played by people.

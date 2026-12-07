@@ -437,7 +437,7 @@ The spec's full kit list (section "Art and audio needed") lands at stage 5; thes
 | `prop_janitor_cart` | By the janitor's vent in the loans hall (`JanitorCart`) | 0.6 × 1.0 × 1.0 m | Hides the vent grate |
 | `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_vault_wheel_clank`, `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime`, `sfx_timelock_open`, `sfx_cage_bar_scrape` | The rules emit `mantrap_squeezed`, `lift_arrived`, the solo wheel's noise every 1.5 s, `vault_door_opened`, `clock_wound`, `bank_phase`, `timelock_opened`, `bar_through_bars` | — | Delivered 2026-12-04 (generated): `sfx_vault_wheel_clank` (`wheel_solo`), `sfx_vault_door_swing`, `sfx_clock_wind`, `sfx_clock_chime` (`bank_phase`, everywhere), `sfx_cage_bar_scrape`. Delivered 2026-12-04 (#444, generated, played at a `spot` in their events): `sfx_mantrap_buzzer`, `sfx_hoist_bell`, `sfx_timelock_open`. Before that: placeholders from the existing set (`Sfx.EVENTS`) or silent (the buzzer, the bell, the solo wheel, the phase change and the time lock opening have nothing yet) |
 
-## Tool puzzles: the panel, the wires, the pins, the password, the circle and the pump (#628-#632; drawn in code today)
+## Tool puzzles: the panel and every puzzle (#628-#637; drawn in code today)
 
 | Need | Placeholder today | Wanted |
 |---|---|---|
