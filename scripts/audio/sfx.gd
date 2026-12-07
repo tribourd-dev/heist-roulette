@@ -130,6 +130,7 @@ const EVENTS := {
 	"laptop_bluescreen": {"sound": "laptop_bluescreen", "at": "by"},
 	"laptop_smacked": {"sound": "laptop_smack", "at": "by"},
 	"lemon_squeak": {"sound": "cutter_squeak", "at": "by"},
+	"cutter_squeak": {"sound": "cutter_squeak", "at": "by"},  # bolt cutters squeezed too fast (#632)
 	"lemon_drill_stuck": {"sound": "", "at": ""},  # DrillHeat's own loop already screams
 	"phone_cut": {"sound": "phone_cut", "at": "by"},
 	# A repaired line (#512): a splice twist / a rewire clunk to come (ASSET_MANIFEST); silent until then.

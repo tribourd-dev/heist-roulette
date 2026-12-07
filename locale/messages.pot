@@ -2824,6 +2824,10 @@ msgid "Drag a tied hostage out the front to buy time"
 msgstr ""
 
 #: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Drag down to squeeze the handles, up to open them. Smooth and steady, or they squeak"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
 msgid "Drag each wire to its partner"
 msgstr ""
 

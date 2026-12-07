@@ -2115,6 +2115,9 @@ msgstr ""
 msgid "Drag a tied hostage out the front to buy time"
 msgstr ""
 
+msgid "Drag down to squeeze the handles, up to open them. Smooth and steady, or they squeak"
+msgstr ""
+
 msgid "Drag each wire to its partner"
 msgstr ""
 

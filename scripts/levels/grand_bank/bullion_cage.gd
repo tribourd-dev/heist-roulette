@@ -21,7 +21,7 @@ func _offer(peer: int) -> Dictionary:
 			return {"prompt": "Unlock the cage with the clerk's key", "time": KEY_TIME}
 		return {"prompt": I18n.t("Unlock it with %s") % GBKeyring.name_of(key_id), "time": KEY_TIME}
 	if heist.carried_tool(peer) == "bolt_cutters":
-		return {"prompt": "Cut the cage's padlock", "time": CUT_TIME, "tool": "bolt_cutters"}
+		return {"prompt": "Cut the cage's padlock", "time": CUT_TIME, "tool": "bolt_cutters", "puzzle": "pump"}
 	return {"prompt": "Force the cage (loud)", "time": FORCE_TIME, "hint": "Bolt cutters open it quietly"}
 
 

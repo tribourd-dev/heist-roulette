@@ -84,6 +84,7 @@ func _ready() -> void:
 	_help = Label.new()
 	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_help.modulate = Color(1, 1, 1, 0.8)
+	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long line wraps: the panel keeps its width (#632)
 	v.add_child(_help)
 	_slot = Control.new()
 	_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -244,6 +245,8 @@ static func make_state(puzzle: String, target_id: String, layout_seed: int) -> D
 			return PuzzlePassword.make(target_id, layout_seed)
 		"circle":
 			return PuzzleCircle.make(target_id, layout_seed)
+		"pump":
+			return PuzzlePump.make(target_id, layout_seed)
 	return {}
 
 
@@ -257,6 +260,8 @@ static func make_view(puzzle: String) -> Control:
 			return PasswordView.new()
 		"circle":
 			return CircleView.new()
+		"pump":
+			return PumpView.new()
 	return null
 
 
@@ -270,6 +275,8 @@ static func steps_of(puzzle: String, state: Dictionary) -> int:
 			return PuzzlePassword.steps(state)
 		"circle":
 			return PuzzleCircle.steps(state)
+		"pump":
+			return PuzzlePump.steps(state)
 	return 0
 
 
@@ -283,6 +290,8 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 			return PuzzlePassword.solved(state)
 		"circle":
 			return PuzzleCircle.solved(state)
+		"pump":
+			return PuzzlePump.solved(state)
 	return false
 
 
@@ -344,6 +353,8 @@ func _process(delta: float) -> void:
 	_view.locked = _lock > 0.0
 	var state: Dictionary = _view.state
 	var steps := steps_of(_puzzle, state)
+	if steps < _sent_steps:
+		_sent_steps = steps  # the pump's bite slipped: the next bite is news again (#632)
 	if steps > _sent_steps:
 		_sent_steps = steps
 		heist.get_puzzles().request_step.rpc_id(1, _target, steps)
