@@ -13,8 +13,9 @@ const PATCH := 4.0
 ## The most of the floor cells (share) left bare: 0.16 on layout 0 (24 of 152) after the density pass (0.49 before it). The rest
 ## is the Grand Bank's overheads (ceiling pieces), not in the kit yet.
 const MAX_BARE_SHARE := 0.2
-## Rooms that fall short of the Grand Bank's island count, and why (see the PR's notes).
-const SHORT := {"PLT": "the roof round and the breaker take the plant room"}
+## Rooms that fall short of the Grand Bank's island count, and why (see the PR's notes). (The plant room was
+## here; since #855 it is one of the hand-placed rooms, held to test_high_street_room_layouts instead.)
+const SHORT := {}
 
 var heist
 var lvl: HighStreetLevel
@@ -40,10 +41,13 @@ func _build(layout_seed: int) -> void:
 
 
 ## Each dressed room has the Grand Bank's island count for its room (every kit kind
-## of its list placed), except the rooms in SHORT.
+## of its list placed), except the rooms in SHORT and the rooms placed by hand (HSRoomLayouts, #855: their
+## pieces and density are test_high_street_room_layouts').
 func test_counts_follow_the_grand_bank() -> void:
 	_build(0)
 	for code: String in HSDressing.ROOMS:
+		if HSRoomLayouts.has(code):
+			continue
 		var s: Dictionary = lvl.dressing.rooms[code]
 		if SHORT.has(code):
 			assert_lt(int(s.islands), int(s.target), "%s: short, as SHORT says" % code)
@@ -94,12 +98,17 @@ func _touched(cell: Rect2, pieces: Array[Rect2]) -> bool:
 	return false
 
 
-## No piece stands within WALK of a way in, or on a door or a stair (per storey).
+## No piece stands within WALK of a way in, or on a door or a stair (per storey). The grid's rule; a piece
+## placed by hand (HSRoomLayouts, #855) is held to HSRoomLayouts.problems instead: the ways in by WALK, the
+## doors' and stairs' squares, the people's spots and walks by a body, standing room at each route's thing
+## (test_high_street_room_layouts). A loans desk stands within REACH of its customer, as it should.
 func test_ways_in_and_stairs_stay_clear() -> void:
 	_build(0)
 	var segs := HSDressing._segments()
 	var keep: Dictionary = lvl.dressing.keep
 	for p: Dictionary in lvl.dressing.placed:
+		if p.get("authored", false):
+			continue
 		var fp: Rect2 = p.fp
 		# Wall pieces (and boards) stand on the wall, not on the floor the ways in cross: only the floor pieces keep the walks.
 		for seg: Array in (segs.get(int(p.k), []) if HSDressing._solid(p.kind) else []):

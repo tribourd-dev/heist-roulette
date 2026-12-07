@@ -16,7 +16,9 @@ extends RefCounted
 
 ## The staff rota, left on a café table by the bank's staff on their break (CAF,
 ## the east wall, clear of the walk to the kitchen): who's new this week.
-const STAFF_ROTA := Vector3(-23, 0.4, -2.5)
+## (#855: on the café table by the window, the east wall's last: HSRoomLayouts; it was a 0.8 m box on the floor.)
+const STAFF_ROTA := Vector3(-22.63, 0.78 + 0.05, -1.2)
+const STAFF_ROTA_SIZE := Vector3(0.45, 0.1, 0.35)
 ## What a customer may do unmasked on the way (Obstacle.casual). The counting room's cage key too
 ## (#827): The Customer pockets it on the way to the viewing, not on a trip back up from the vault.
 const CASUAL: Array[String] = ["staff_rota", "badge_hook", "safe_book", "security_console", "cage_key_hook"]
@@ -56,7 +58,7 @@ static func build(lvl: HighStreetLevel) -> void:
 	rota.use_time = 2.0
 	rota.action_text = I18n.t("Read the bank's staff rota")
 	rota.after_text = I18n.t("The staff rota: there's a new starter at the tellers' this week")
-	lvl._add_scripted_obstacle(rota, "staff_rota", "StaffRota", STAFF_ROTA, Vector3(0.8, 0.8, 0.8), C_PAPER)
+	lvl._add_scripted_obstacle(rota, "staff_rota", "StaffRota", STAFF_ROTA, STAFF_ROTA_SIZE, C_PAPER)
 	for id: String in CASUAL:
 		var o = lvl.obstacles.get(id)
 		if is_instance_valid(o):

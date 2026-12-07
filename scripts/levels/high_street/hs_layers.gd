@@ -81,12 +81,12 @@ const C_GOLD := Color(0.8, 0.65, 0.2)
 ## drawer; its centre)]. digit_2's room is tonight's (HSRoomRoles.DIGIT_ROOMS).
 const DIGIT_SPOTS := {
 	"digit_1": Vector3(-9, 3.7 + 0.5, -31),  # the manager's desk
-	"digit_3": Vector3(-17, 3.7 + 0.5, -31),  # the records' card index
+	"digit_3": Vector3(-17, 3.7 + 0.5, -33.52),  # the records' card index, on the north wall between the filing rows (#855)
 }
 const DIGIT_2_SPOTS := {
-	"MTG": Vector3(1, 3.7 + 0.5, -30),  # the meeting room's minutes
+	"MTG": Vector3(1, 3.7 + 0.5, -33.52),  # the meeting room's minutes, in the credenza on the north wall (#855: not under the table)
 	"LNG": Vector3(17, 3.7 + 0.5, -10),  # the lounge's guest book
-	"CNT1": Vector3(19.5, 3.7 + 0.5, -30),  # the canteen's notice board
+	"CNT1": Vector3(18.2, 3.7 + 0.5, -33.52),  # the canteen's notice board's drawer, on the north wall by the kitchenette (#855)
 }
 ## Layer 3: the security console (first floor, the security room), the cash
 ## office's safe book (ground floor) and the wall clocks (centre of the face).

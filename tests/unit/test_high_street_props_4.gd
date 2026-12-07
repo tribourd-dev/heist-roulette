@@ -151,6 +151,11 @@ func test_the_dressing_places_the_floor_kinds() -> void:
 		assert_gte(int(seen.get(kind, 0)), 1, "%s is placed" % kind)
 
 
+## A fern's footprint this near two walls of its room's line (m) stands in their corner (the wall's half
+## thickness and a hand).
+const CORNER := 0.4
+
+
 ## The placement rule: a shelf or a cabinet stands against a wall with its back to it, never in the middle of
 ## a floor; a tall shelf never under a room's name plate; a fern stands in a corner.
 func test_shelves_and_cabinets_stand_against_walls_and_ferns_in_corners() -> void:
@@ -177,9 +182,17 @@ func test_shelves_and_cabinets_stand_against_walls_and_ferns_in_corners() -> voi
 						assert_false(spot.intersects(fp), "seed %d: a shelf in %s is not under the room's plate" % [seed_value, p.room])
 			elif p.kind in HSDressing.PROPS_CORNER:
 				ferns += 1
+				# In a corner: within CORNER of two walls of its room (#855: the grid's corner pieces stand in the real
+				# corners now, and the hand-placed rooms' ferns too), or on the grid's inset corner where none is free.
+				var fp: Rect2 = p.fp
+				var in_corner := false
+				for r in rects:
+					var dx := minf(fp.position.x - r.position.x, r.end.x - fp.end.x)
+					var dz := minf(fp.position.y - r.position.y, r.end.y - fp.end.y)
+					in_corner = in_corner or (r.grow(0.01).encloses(fp) and dx <= CORNER and dz <= CORNER)
 				for c in HSDressing._corner_points(HSDressing._interior(rects)):
-					if c.distance_to(p.at) < 0.01:
-						cornered += 1
-						break
+					in_corner = in_corner or c.distance_to(p.at) < 0.01
+				if in_corner:
+					cornered += 1
 		assert_gte(walled, 8, "seed %d: shelves and cabinets are placed" % seed_value)
 		assert_gte(cornered, ferns - 1, "seed %d: the ferns stand in corners (%d of %d)" % [seed_value, cornered, ferns])
