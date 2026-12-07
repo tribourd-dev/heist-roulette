@@ -176,6 +176,7 @@ func _body_made(b: ItemBody) -> void:
 	b.gravity_scale = 1.0
 	b.linear_damp = ROLL_DAMP
 	b.settle_drag = 3.0
+	b.jitter_rest = false  # steered each tick: pushed into a wall it isn't at rest (#866 review)
 	var mat := PhysicsMaterial.new()
 	mat.friction = ROLL_FRICTION
 	mat.bounce = 0.0

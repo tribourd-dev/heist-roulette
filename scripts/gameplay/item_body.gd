@@ -132,6 +132,7 @@ func park() -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_still_t = 0.0
+	restart_jitter_watch()
 
 
 ## Host: back to the simulation (no push).
@@ -141,6 +142,7 @@ func wake() -> void:
 	freeze = false
 	sleeping = false
 	_still_t = 0.0
+	restart_jitter_watch()  # not still from the first tick on what it had when it froze (#866 review)
 
 
 func push(impulse: Vector3) -> void:
