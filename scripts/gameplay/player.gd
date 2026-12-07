@@ -1228,8 +1228,6 @@ static func stop_prompt(beat: String, stops_set: int, stops: int) -> String:
 	match beat:
 		"hack":
 			return Glyphs.fill(I18n.t("Handshake %d/%d — press {interact} when the needle is in the gold")) % [stops_set + 1, stops]
-		"tapes":
-			return Glyphs.fill(I18n.t("Eject the tape — press {interact} when the needle is in the gold"))
 	return Glyphs.fill(I18n.t("Pin %d/%d — press {interact} when the needle is in the gold")) % [stops_set + 1, stops]
 
 

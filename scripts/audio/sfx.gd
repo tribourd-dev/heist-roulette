@@ -172,6 +172,7 @@ const EVENTS := {
 	"balloon_popped": {"sound": "prop_knock", "at": "balloon"},
 	"face_taped": {"sound": "", "at": ""},
 	"tapes_taken": {"sound": "tape_eject", "at": "by"},
+	"tape_wrong": {"sound": "prop_knock", "at": "by"},  # a wrong tape ejected (#634): a clunk unlike the real take's, no noise; its own silly clip sound to come (ASSET_MANIFEST)
 	"tased": {"sound": "taser_zap", "at": "by"},
 	"teller_grabbed": {"sound": "teller_gasp", "at": "by"},
 	"tool_dropped": {"sound": "tool_drop", "at": "by"},

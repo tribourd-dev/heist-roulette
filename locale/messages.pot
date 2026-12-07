@@ -996,6 +996,10 @@ msgstr ""
 msgid "A keyhole: it wants %s"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "A moth on the lens"
+msgstr ""
+
 #: scripts/levels/job_listings.gd
 msgid "A party on a hill. You're not on the list. The safe is."
 msgstr ""
@@ -1200,6 +1204,10 @@ msgstr ""
 
 #: scripts/talk/talk_lines.gd
 msgid "Alright, alright. Happy now?"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "An empty corridor. Riveting."
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/gbr_cabinet.gd
@@ -1803,6 +1811,11 @@ msgstr ""
 msgid "CAUGHT — hold E to free"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/tapes_view.gd
+#, c-format
+msgid "CH %d"
+msgstr ""
+
 #: scripts/ui/character_screen.gd
 msgid "CHARACTER"
 msgstr ""
@@ -2031,6 +2044,10 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Casing: staff-only rooms draw half the usual suspicion"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "Cat in the vault"
 msgstr ""
 
 #: scripts/levels/depot_level.gd
@@ -2604,6 +2621,10 @@ msgstr ""
 msgid "DYE PACK!"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "Dave's birthday"
+msgstr ""
+
 #: scripts/npc/npc_lines.gd
 msgid "Dealer"
 msgstr ""
@@ -2725,6 +2746,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Do I know you?"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "Do not watch"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -3053,10 +3078,6 @@ msgstr ""
 msgid "Effects"
 msgstr ""
 
-#: scripts/gameplay/player.gd
-msgid "Eject the tape — press {interact} when the needle is in the gold"
-msgstr ""
-
 #: scripts/levels/grand_bank/roles/brd_box.gd
 msgid "Empty but for the ribbon"
 msgstr ""
@@ -3298,6 +3319,10 @@ msgstr ""
 msgid "Find the vault maker's manual in the catalogue"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Find tonight's tape: the channel and time on the recorder's display"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "Fine! Fine. Don't touch the carpet."
 msgstr ""
@@ -3332,6 +3357,10 @@ msgstr ""
 
 #: scripts/levels/museum_level.gd
 msgid "Fire door"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "Fire drill (again)"
 msgstr ""
 
 #: scripts/gameplay/weapons.gd
@@ -5025,6 +5054,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/roles/gbr_cabinet.gd
 msgid "KEYS"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "Karaoke night"
 msgstr ""
 
 #: scripts/gameplay/sabotage_tasks.gd
@@ -9451,6 +9484,10 @@ msgstr ""
 msgid "The janitor's over by the statue. Mind the wet floor."
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "The janitor, dancing with a mop"
+msgstr ""
+
 #: scripts/gameplay/progression.gd
 #, c-format
 msgid "The job: %s"
@@ -11104,6 +11141,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "Who are you surrendering to? ...Oh. Oh no."
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_tapes.gd
+msgid "Who ate my lunch?"
 msgstr ""
 
 #: scripts/ui/lineup_screen.gd

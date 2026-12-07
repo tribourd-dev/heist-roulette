@@ -17,7 +17,7 @@ extends RefCounted
 ##   is the plain hold it replaced, HOLD_INSTEAD times as long.
 ## Layouts are seeded by (puzzle, target, layout seed): the same on every peer.
 
-const MIN := {"wires": 2.5, "pins": 2.0, "password": 1.5, "circle": 2.0, "pump": 1.5, "tangle": 0.8, "rewire": 5.0}
+const MIN := {"wires": 2.5, "pins": 2.0, "password": 1.5, "circle": 2.0, "pump": 1.5, "tangle": 0.8, "rewire": 5.0, "tapes": 1.2}
 const CONTINUOUS: Array[String] = ["circle", "pump"]
 ## Puzzles whose lemon tool acts up at the first squeeze or snip, not on
 ## opening the panel (the bolt cutters: the pump #632, the phone's tangle #633).
@@ -34,8 +34,9 @@ const CIRCLE_HELP_TEXT := "Hold the button and trace the dotted circle, then pul
 const PUMP_HELP_TEXT := "Drag down to squeeze the handles, up to open them. Smooth and steady, or they squeak"
 const TANGLE_HELP_TEXT := "Follow the wire from the phone's socket down the tangle and snip its end"
 const REWIRE_HELP_TEXT := "Drag each wire to its partner, then hang the handset on its cradle"
+const TAPES_HELP_TEXT := "Find tonight's tape: the channel and time on the recorder's display"
 const HELP := {"wires": WIRES_HELP_TEXT, "pins": PINS_HELP_TEXT, "password": PASSWORD_HELP_TEXT, "circle": CIRCLE_HELP_TEXT,
-	"pump": PUMP_HELP_TEXT, "tangle": TANGLE_HELP_TEXT, "rewire": REWIRE_HELP_TEXT}
+	"pump": PUMP_HELP_TEXT, "tangle": TANGLE_HELP_TEXT, "rewire": REWIRE_HELP_TEXT, "tapes": TAPES_HELP_TEXT}
 
 
 ## Does this offer open a puzzle?
@@ -96,6 +97,8 @@ static func lock_after(puzzle: String, easy := false) -> float:
 			return PuzzlePump.SQUEAK_LOCK
 		"tangle":
 			return PuzzleTangle.RING_LOCK
+		"tapes":
+			return PuzzleTapes.WRONG_LOCK  # Easier too: the clip is the cost, and there are fewer tapes
 		"rewire":
 			return PuzzleRewire.CLATTER_LOCK  # a spark locks as long (PuzzleWires.SPARK_LOCK)
 	return PuzzleWires.SPARK_LOCK

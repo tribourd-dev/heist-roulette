@@ -247,6 +247,8 @@ static func make_state(puzzle: String, target_id: String, layout_seed: int, rev 
 			return PuzzleTangle.make(target_id, layout_seed, rev)
 		"rewire":
 			return PuzzleRewire.make(target_id, layout_seed, rev)
+		"tapes":
+			return PuzzleTapes.make(target_id, layout_seed)
 		"pins":
 			return PuzzlePins.make(target_id, layout_seed)
 		"password":
@@ -274,6 +276,8 @@ static func make_view(puzzle: String) -> Control:
 			return TangleView.new()
 		"rewire":
 			return RewireView.new()
+		"tapes":
+			return TapesView.new()
 	return null
 
 
@@ -293,6 +297,8 @@ static func steps_of(puzzle: String, state: Dictionary) -> int:
 			return PuzzleTangle.steps(state)
 		"rewire":
 			return PuzzleRewire.steps(state)
+		"tapes":
+			return PuzzleTapes.steps(state)
 	return 0
 
 
@@ -312,6 +318,8 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 			return PuzzleTangle.solved(state)
 		"rewire":
 			return PuzzleRewire.solved(state)
+		"tapes":
+			return PuzzleTapes.solved(state)
 	return false
 
 

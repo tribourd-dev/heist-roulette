@@ -774,6 +774,9 @@ msgstr "Un separador hidráulico la abre sin ruido"
 msgid "A keyhole: it wants %s"
 msgstr ""
 
+msgid "A moth on the lens"
+msgstr ""
+
 msgid "A party on a hill. You're not on the list. The safe is."
 msgstr ""
 
@@ -925,6 +928,9 @@ msgid "Already working: give it a moment"
 msgstr ""
 
 msgid "Alright, alright. Happy now?"
+msgstr ""
+
+msgid "An empty corridor. Riveting."
 msgstr ""
 
 msgid "An empty hook marked OVERRIDE"
@@ -1365,6 +1371,10 @@ msgstr ""
 msgid "CAUGHT — hold E to free"
 msgstr "ATRAPADO — mantén E para liberar"
 
+#, c-format
+msgid "CH %d"
+msgstr ""
+
 msgid "CHARACTER"
 msgstr ""
 
@@ -1534,6 +1544,9 @@ msgid "Cashier"
 msgstr ""
 
 msgid "Casing: staff-only rooms draw half the usual suspicion"
+msgstr ""
+
+msgid "Cat in the vault"
 msgstr ""
 
 msgid "Catwalk"
@@ -1953,6 +1966,9 @@ msgstr ""
 msgid "DYE PACK!"
 msgstr ""
 
+msgid "Dave's birthday"
+msgstr ""
+
 msgid "Dealer"
 msgstr ""
 
@@ -2041,6 +2057,9 @@ msgid "Do I have to? I have to."
 msgstr ""
 
 msgid "Do I know you?"
+msgstr ""
+
+msgid "Do not watch"
 msgstr ""
 
 msgid "Do sign out on your way."
@@ -2285,9 +2304,6 @@ msgstr ""
 msgid "Effects"
 msgstr "Efectos"
 
-msgid "Eject the tape — press {interact} when the needle is in the gold"
-msgstr ""
-
 msgid "Empty but for the ribbon"
 msgstr ""
 
@@ -2467,6 +2483,9 @@ msgstr ""
 msgid "Find the vault maker's manual in the catalogue"
 msgstr ""
 
+msgid "Find tonight's tape: the channel and time on the recorder's display"
+msgstr ""
+
 msgid "Fine! Fine. Don't touch the carpet."
 msgstr ""
 
@@ -2492,6 +2511,9 @@ msgid "Fire a warning shot."
 msgstr ""
 
 msgid "Fire door"
+msgstr ""
+
+msgid "Fire drill (again)"
 msgstr ""
 
 msgid "Firing…"
@@ -3755,6 +3777,9 @@ msgid "KEEP OUT\nWORKINGS CLOSED 1931\nBY ORDER"
 msgstr ""
 
 msgid "KEYS"
+msgstr ""
+
+msgid "Karaoke night"
 msgstr ""
 
 msgid "Keep a pay phone working: you'll need it. Repair a cut line when nobody's looking."
@@ -7066,6 +7091,9 @@ msgstr ""
 msgid "The janitor's over by the statue. Mind the wet floor."
 msgstr ""
 
+msgid "The janitor, dancing with a mop"
+msgstr ""
+
 #, c-format
 msgid "The job: %s"
 msgstr "El trabajo: %s"
@@ -8299,6 +8327,9 @@ msgid "White"
 msgstr "Blanco"
 
 msgid "Who are you surrendering to? ...Oh. Oh no."
+msgstr ""
+
+msgid "Who ate my lunch?"
 msgstr ""
 
 msgid "Who was the saboteur? Point them out. Ballots stay secret until the reveal."

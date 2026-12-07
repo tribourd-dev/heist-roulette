@@ -155,6 +155,7 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 - Each label has a channel symbol as well as text.
 - Easier: the shelf has 5 tapes.
 - Replaces `"beat": "tapes"` (`tape_recorder.gd`).
+- As built (#634): 4 channels (the wires' shapes and colours), 6 hours. The shelf holds tonight's tape, 2 on the right channel at another hour, 2 at the right hour on another channel, and 3 jokes on any channel; Easier keeps tonight's, one of each near miss and two jokes. A wrong tape locks the panel 1 s (Easier too); minimum 1.2 s; `tape_wrong` makes no noise.
 
 #### Tying someone up: the knot (#635)
 
