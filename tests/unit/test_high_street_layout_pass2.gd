@@ -331,8 +331,9 @@ func test_transoms_over_the_staff_doors() -> void:
 		for p: MeshInstance3D in panels:
 			if absf(p.position.x - want.x) < 0.01 and absf(p.position.z - want.z) < 0.01:
 				found = true
-				var top := p.position.y + (p.mesh as BoxMesh).size.y / 2.0
-				var bottom := p.position.y - (p.mesh as BoxMesh).size.y / 2.0
+				var box := p.mesh.get_aabb()  # the stand-in's box, or the overpanel's art fitted to it (#856)
+				var top := p.position.y + box.end.y
+				var bottom := p.position.y + box.position.y
 				assert_gt(bottom, want.y + HSLayers.DOOR_H, "%s-%s: over the leaves" % [t[1], t[2]])
 				assert_lte(top, want.y + HSDoors.HEAD_BOTTOM + 0.001, "%s-%s: under the doorway's head" % [t[1], t[2]])
 		assert_true(found, "%s-%s: its transom, mirrored" % [t[1], t[2]])

@@ -117,6 +117,8 @@ static func style(k: int, here: String, there: String, kind := "wall") -> String
 		return building + ("_ground" if k == 0 else "_upper")
 	if kind == "wall" and OLD.has(here):
 		return OLD[here] if ResourceLoader.exists(OLD_KIT) else ("works" if here == "CEL" else "")
+	if kind == "wall" and [there, here] in HSShell.WALLED_VOIDS:
+		return "staff"  # a room walled off from a void (the security room, #847): the void's side is a staff wall too
 	if here_kind != HSRooms.ROOM or kind != "wall" or here in ROUGH:
 		return ""
 	if here in WORKS:

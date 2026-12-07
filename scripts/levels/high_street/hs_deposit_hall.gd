@@ -90,13 +90,14 @@ static func plan() -> Array[Dictionary]:
 static func signs() -> Array:
 	return [
 		["SafeDepositBoard", I18n.t("SAFE DEPOSIT"), Vector3(-12 + FACE, F + 2.95, -10.5), 90.0, 56],
-		["ViewingRoomsBoard", I18n.t("VIEWING ROOMS"), Vector3(-8.3, F + 2.8, -6 - FACE), 180.0, 44],
+		# stands on the booths' header (on the wall behind, the booths' numbers hid its middle from the aisle: #856)
+		["ViewingRoomsBoard", I18n.t("VIEWING ROOMS"), Vector3(-8.3, F + BOOTH_H + 0.175, BOOTH_FRONT + 0.05), 180.0, 44],
 		["EnquiriesBoard", I18n.t("ENQUIRIES AND VIEWINGS"), Vector3(12 - FACE, F + 2.85, -15.1), -90.0, 36],
 		["StrongroomBoard", I18n.t("STRONGROOM"), Vector3(-17, F + 2.65, -18 + FACE), 0.0, 48],
 		["Plate_DEP", I18n.t("Deposit hall"), Vector3(-1.0, F + 2.5, -18 + FACE), 0.0, HSDressing.PLATE_FONT],
-		["BoothNumber", "1", Vector3(-10.68, F + 2.3, BOOTH_FRONT - 0.05), 180.0, 40],
-		["BoothNumber", "2", Vector3(-8.33, F + 2.3, BOOTH_FRONT - 0.05), 180.0, 40],
-		["BoothNumber", "3", Vector3(-6.0, F + 2.3, BOOTH_FRONT - 0.05), 180.0, 40],
+		["BoothNumber", "1", Vector3(-10.68, F + BOOTH_H - 0.125, BOOTH_FRONT - 0.02), 180.0, 26],
+		["BoothNumber", "2", Vector3(-8.33, F + BOOTH_H - 0.125, BOOTH_FRONT - 0.02), 180.0, 26],
+		["BoothNumber", "3", Vector3(-6.0, F + BOOTH_H - 0.125, BOOTH_FRONT - 0.02), 180.0, 26],
 	]
 
 
@@ -196,7 +197,8 @@ static func _waiting(out: Array[Dictionary]) -> void:
 	_art(out, "LoungeWest", "DEP", "lounge_set", -5.0, z, 0.0)
 	_art(out, "LoungeEast", "DEP", "lounge_set", -1.0, z, 0.0)
 	_art(out, "FloorLampWaiting", "DEP", "floor_lamp", -3.0, -17.55, 0.0)
-	_art(out, "Bust", "DEP", "bust", -7.1, -17.55, 0.0)
+	# The bust stands on the south wall beside the display plinth (#856: under its old sconce it hid the staff door's notice, which hangs there).
+	_art(out, "Bust", "DEP", "bust", 5.9, -6 - FACE - GAP - 0.3, 180.0)
 	_art(out, "PlantWaiting", "DEP", "plant_tall", 1.4, -17.45, 0.0)
 	_wall_art(out, "PictureWest", "DEP", "picture", -5.0, -18 + FACE, 0.0, 1.25, 1.95)
 	_wall_art(out, "PictureEast", "DEP", "picture", -1.0, -18 + FACE, 0.0, 1.25, 1.95)
@@ -345,10 +347,11 @@ static func build(lvl: HighStreetLevel) -> Dictionary:
 			else:  # no kit (a checkout without LFS): its box stands in
 				_draw(lvl, parts, mats, box, "stand_in")
 			continue
-		if row.mat != "":
+		if row.mat != "" and not HSDepositArt.covers(row):  # #856: the kit draws the pillars, the booths, the banks...
 			_draw(lvl, parts, mats, box, row.mat)
 	for mi in Arch.emit(lvl, "DepositHallGreybox", parts, false, root):
 		mi.set_meta("storey", -1)
+	stats["kit"] = HSDepositArt.build(lvl)
 	for mi in HSArtProps.emit(lvl):  # the art pieces' own meshes, apart from the dressing's
 		mi.name = "DepositHallArt"
 	for s: Array in signs():

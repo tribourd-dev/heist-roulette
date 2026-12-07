@@ -46,6 +46,7 @@ const KIT := "res://assets/models/high_street/hs_public_props.glb"
 const KITS: Array[String] = [KIT, "res://assets/models/high_street/hs_public_props_2.glb", "res://assets/models/high_street/hs_public_props_3.glb",
 	"res://assets/models/high_street/hs_public_props_4.glb",
 	"res://assets/models/high_street/hs_public_props_5.glb",
+	"res://assets/models/high_street/hs_public_props_6.glb",  # round 9 (#856): the hall's columns, stair base and fascia, the transoms, the mine and the deposit hall
 	"res://assets/models/high_street/hs_cafe_back.glb",  # the café's kitchen, freezer and bin yard (HSCafeBackArt)
 	"res://assets/models/high_street/hs_railings.glb",
 	"res://assets/models/high_street/hs_cellar_mine.glb"]

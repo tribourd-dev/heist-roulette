@@ -232,7 +232,7 @@ func test_the_mine_under_the_vault_wears_its_kinds() -> void:
 			assert_false(n.visible, "seed %d: %s hidden while the floor holds" % [seed_value, n.name])
 			if (n as MeshInstance3D).mesh is ArrayMesh:
 				kit_shown += 1
-		assert_eq(kit_shown, 2, "seed %d: the rope ladder and the rubble on the crates are the kit's" % seed_value)
+		assert_eq(kit_shown, 5, "seed %d: the rope ladder, both rubbles, the hole's shaft and its rim are the kit's" % seed_value)
 		var mark := plug.get_node("Mesh/DrillTarget") as MeshInstance3D
 		assert_true(mark != null and mark.mesh is ArrayMesh, "seed %d: the drill's mark is the kit's, under the plug" % seed_value)
 		plug.open = true

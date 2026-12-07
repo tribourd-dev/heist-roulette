@@ -10,7 +10,11 @@ kit__<kind>__<key>, read by HSArtProps:
 	paint  the props' swatch sheet, hs_props_paint.png (read here, never repainted)
 	art    the pictures' sheet, hs_wall_art.png (read here: build_hs_public_props_2.py paints it)
 	lamp   a lit shade, globe or pilot lamp (the game's lamp glow; no picture)
+	cellar the old cellar and coal mine's swatch sheet, hs_cellar_paint.png (read here:
+	       build_hs_cellar_mine.py paints it); build its parts inside `with cellar_swatches():`
 """
+import ast
+import contextlib
 import math
 import os
 import re
@@ -23,12 +27,34 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+import hs_props_kit  # noqa: E402
 import hs_wall_art  # noqa: E402
 from hs_props_kit import B, Kit, rot  # noqa: E402
 
 TEX_DIR = ROOT / "assets/textures/high_street"
 MODELS = ROOT / "assets/models/high_street"
 SOURCES = ROOT / "art/high_street"
+
+
+def cellar_swatch_table() -> dict:
+	"""The cellar and mine kit's swatch table, read from build_hs_cellar_mine.py's source (that script builds
+	when imported): name -> (cell, base, alt, roughness, metallic, style)."""
+	tree = ast.parse((HERE / "build_hs_cellar_mine.py").read_text(encoding="utf-8"))
+	for node in tree.body:
+		if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "SWATCH" for t in node.targets):
+			return ast.literal_eval(node.value)
+	raise SystemExit("build_hs_cellar_mine.py has no SWATCH table")
+
+
+@contextlib.contextmanager
+def cellar_swatches():
+	"""Inside, a Kit's swatch names are the cellar and mine sheet's (for a Piece's `cellar` kit)."""
+	props = hs_props_kit.SWATCH
+	hs_props_kit.SWATCH = cellar_swatch_table()
+	try:
+		yield
+	finally:
+		hs_props_kit.SWATCH = props
 
 
 def turned(degrees: float, dx: float, dy: float) -> tuple:
@@ -45,9 +71,10 @@ class Piece:
 		self.paint = Kit(name)
 		self.art = Kit(name + "_art")
 		self.lamp = Kit(name + "_lamp")
+		self.cellar = Kit(name + "_cellar")
 
 	def kits(self) -> dict:
-		return {key: k for key, k in (("paint", self.paint), ("art", self.art), ("lamp", self.lamp)) if len(k.bm.faces) > 0}
+		return {key: k for key, k in (("paint", self.paint), ("art", self.art), ("lamp", self.lamp), ("cellar", self.cellar)) if len(k.bm.faces) > 0}
 
 	def picture(self, region: str, cx: float, cy: float, w: float, h: float, z: float, degrees: float = 0.0) -> None:
 		"""A flat picture from the art sheet, facing +z, w x h about (cx, cy), turned in its plane."""
@@ -170,6 +197,9 @@ def build(tag: str, stem: str, order: list, boxes: dict, builders: dict, variant
 			raise SystemExit("missing %s: build_hs_public_props.py and build_hs_public_props_2.py paint them" % path)
 		images[key] = bpy.data.images.load(str(path))
 	materials = {"paint": image_material("hs_props_paint", images["paint"]), "art": image_material("hs_wall_art", images["art"]), "lamp": lamp_material()}
+	cellar_sheet = TEX_DIR / "hs_cellar_paint.png"
+	if cellar_sheet.exists():  # only the files with mine pieces use it
+		materials["cellar"] = image_material("hs_cellar_paint", bpy.data.images.load(str(cellar_sheet)))
 
 	objects = {}
 	tris = {}
@@ -213,19 +243,18 @@ def render_previews(scene, objects: dict, boxes: dict, prefix: str, hung: tuple 
 	filling its picture. A hung kind is lifted under a ceiling and seen from below."""
 	x = 0.0
 	spots = {}
-	ceiling = 2.6
+	ceiling = max(2.6, max(b[4] for b in boxes.values()) + 0.2)  # over the tallest piece
 	for name, objs in objects.items():
 		kind = re.sub(r"_v\d+$", "", name)
 		b = boxes[kind]
 		w = b[3] - b[0]
 		up = ceiling if kind in hung else 0.0
-		x += w / 2.0
 		for obj in objs:
-			obj.location = Vector((x, -b[5] - (0.5 if kind in hung else 0.0), up))  # its back to the wall
-		spots[name] = (x, (b[1] + b[4]) / 2.0 + up, max(w, b[4] - b[1], b[5] - b[2]), b[5] + (0.5 if kind in hung else 0.0), kind in hung)
-		x += w / 2.0 + 0.3
+			obj.location = Vector((x - b[0], -b[5] - (0.5 if kind in hung else 0.0), up))  # its back to the wall
+		spots[name] = (x + w / 2.0, (b[1] + b[4]) / 2.0 + up, max(w, b[4] - b[1], b[5] - b[2]), b[5] + (0.5 if kind in hung else 0.0), kind in hung)
+		x += w + 0.3
 	back_mesh = bpy.data.meshes.new("PreviewWall")
-	back_mesh.from_pydata([(-1, 0.0, 0), (x + 1, 0.0, 0), (x + 1, 0.0, ceiling), (-1, 0.0, ceiling), (-1, -5, 0), (x + 1, -5, 0), (-1, -5, ceiling), (x + 1, -5, ceiling)], [],
+	back_mesh.from_pydata([(-1, 0.0, 0), (x + 1, 0.0, 0), (x + 1, 0.0, ceiling), (-1, 0.0, ceiling), (-1, -30, 0), (x + 1, -30, 0), (-1, -5, ceiling), (x + 1, -5, ceiling)], [],
 		[(0, 1, 2, 3), (4, 5, 1, 0), (6, 7, 2, 3)])
 	back_mat = bpy.data.materials.new("PreviewWall")
 	back_mat.diffuse_color = (0.33, 0.36, 0.52, 1.0)
@@ -264,4 +293,4 @@ def render_previews(scene, objects: dict, boxes: dict, prefix: str, hung: tuple 
 		if is_hung:
 			shoot("%s_%s.png" % (prefix, name), Vector((sx, -depth, sy)), reach * 1.3 + 0.2, (800, 800), 22.0, -26.0)
 		else:
-			shoot("%s_%s.png" % (prefix, name), Vector((sx, -depth * 0.5, sy)), min(reach, 2.4) * 1.75 + 0.35, (800, 800), 28.0, 16.0)
+			shoot("%s_%s.png" % (prefix, name), Vector((sx, -depth * 0.5, sy)), reach * (1.75 if reach <= 2.4 else 1.3) + 0.35, (800, 800), 28.0, 16.0)
