@@ -3257,6 +3257,10 @@ msgstr ""
 msgid "Eyes"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/wave_view.gd
+msgid "FEEDBACK!"
+msgstr ""
+
 #: scripts/levels/depot_level.gd
 msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
@@ -3978,6 +3982,10 @@ msgstr ""
 msgid "HEAD OFFICE — five storeys, the vault six layers down"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/wave_view.gd
+msgid "HEIGHT"
+msgstr ""
+
 #: scripts/ui/results_screen.gd
 msgid "HEIST COMPLETE"
 msgstr ""
@@ -4324,6 +4332,10 @@ msgstr ""
 
 #: scripts/ui/settings_menu.gd
 msgid "Hold instead of tool puzzles (slower)"
+msgstr ""
+
+#: scripts/ui/tool_puzzles/wave_view.gd
+msgid "Hold it…"
 msgstr ""
 
 #: scripts/audio/barks.gd
@@ -4957,6 +4969,10 @@ msgstr ""
 
 #: scripts/npc/npc_lines.gd
 msgid "It's you. You've been squinting at a fern for an hour."
+msgstr ""
+
+#: scripts/ui/tool_puzzles/wave_view.gd
+msgid "JAMMED"
 msgstr ""
 
 #: scripts/gameplay/loot_bag.gd
@@ -7447,6 +7463,10 @@ msgstr ""
 #: scripts/gameplay/game.gd
 #, c-format
 msgid "SPECTATING %s — click to switch · you can talk to other spectators"
+msgstr ""
+
+#: scripts/ui/tool_puzzles/wave_view.gd
+msgid "SPEED"
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -10518,6 +10538,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/tube_network.gd
 msgid "Turn the tube dial"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Turn the two knobs until your dotted wave sits on the camera's, and hold it there"
 msgstr ""
 
 #: scripts/levels/grand_bank/vault_wheel.gd

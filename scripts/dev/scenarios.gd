@@ -37,6 +37,7 @@ const DEFS := {
 	"puzzle_pins": {"timeout": 120.0, "about": "Bank, guards on hold (#629): lockpicks at the office door; E opens the pins puzzle (no hold); a loose pin goes nowhere; one pin set; the next pushed too far: boing (no noise), the set pin pops out; Esc keeps the rest; E reopens and the pins are pushed home: the door opens. Shut it again: picked with the pad (stick and right trigger)"},  # i18n-ignore
 	"puzzle_phone": {"timeout": 150.0, "about": "Jewellers, guards, staff and cameras on hold (#633): bolt cutters at the pay phone; E opens the tangle (no hold); a wrong snip rings the phone (an 8 m noise, no alarm, still working) and that wire stays gone through Esc and E; the right snip cuts the line. Ripped out: the rewire, 6 wires dragged in, the handset let go short (a clatter, 3 m), then hung on its cradle: taped together, with the rewire's clunk. Cut again with the pad: a fresh tangle, the stick and A"},  # i18n-ignore
 	"puzzle_tapes": {"timeout": 120.0, "about": "Bank, guards and civilians on hold (#634): E at the tape recorder opens the shelf (no hold); a wrong tape plays its clip (no noise, no alarm, the panel locked a moment, still recording) and is crossed off, kept through Esc and E; tonight's tape (read off the display) stops the recording. Again with Easier timing (5 tapes) and the pad: the stick and A"},  # i18n-ignore
+	"puzzle_jammer": {"timeout": 120.0, "about": "Bank, guards and civilians on hold, cameras off (#636): the jammer from the van, aimed at a camera 5 m off; E opens the jammer's screen (no hold, the target locked); the two knobs dragged onto the camera's wave and held: jammed. Recharged (set-up): left alone for 4 s, the feedback whine (a 3 m noise, 15 s more recharge, the screen closed). Recharged again: Easier timing and the pad: the D-pad for speed, the stick held for height"},  # i18n-ignore
 	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
 	"slip_trip": {"timeout": 70.0, "about": "Bank basement, guards on hold (slip and trip): sprint over the mop bucket's spill with the lockpicks and slip (a ragdoll for 1.5 s, the lockpicks drop close by, up where you land); sprint back too soon and nothing happens; walk over it safely; sprint again and trip"},  # i18n-ignore
@@ -213,6 +214,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _puzzle_phone(r)
 		"puzzle_tapes":
 			await _puzzle_tapes(r)
+		"puzzle_jammer":
+			await _puzzle_jammer(r)
 		"puzzle_password":
 			await _puzzle_password(r)
 		"punch":
@@ -2475,6 +2478,138 @@ static func _puzzle_tapes(r: ScenarioRunner) -> void:
 	took = await r.wait_for(func() -> bool: return not rec.recording() and not panel.is_open(), 6.0)
 	Settings.set_value("easy_timing", false)
 	r.check("ejected with the pad (stick and A)", true, took)
+
+
+## The jammer (#636) at the bank, solo: a camera tuned by dragging the knobs;
+## a whine left alone; then Easier timing with the pad.
+static func _puzzle_jammer(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c: Node in h.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	h.cameras_on = false  # nobody spotted while tuning: not what this run is about (the jam itself still counts)
+	if not await take_tool(r, "jammer"):
+		return
+	var jammer: Jammer = null
+	for p in r.get_tree().get_nodes_in_group("interaction_providers"):
+		if p is Jammer:
+			jammer = p
+	var spot := _jam_spot(r, jammer)
+	if not r.check("a camera with open floor 5 m in front", true, not spot.is_empty()):
+		return
+	var cam: Node3D = spot.cam
+	var head: Vector3 = cam.get_node("Head").global_position
+	var item = h.carried_item(me.name.to_int())
+	var whines := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "jammer_whine":
+			whines[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	await place(r, spot.at, false)
+	await r.aim_at(head)
+	await r.frames(3)
+	r.check("the prompt offers the jam as a press", true, "Jam this camera" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the jammer's screen", true, panel != null and panel.is_open() and panel.view() is WaveView):
+		return
+	var v: WaveView = panel.view()
+	await r.frames(3)
+	await r.shot("puzzle_jammer_open")
+	for k: String in PuzzleWave.KNOBS:
+		var from := v.get_global_rect().position + v.knob_center(k)
+		await r.drag(from, from + Vector2((float(v.state.want[k]) - float(v.state.knob[k])) * WaveView.KNOB_TRAVEL, 0), "knob %s" % k)
+	r.check("both knobs on the camera's wave", true, PuzzleWave.matched(v.state))
+	await r.shot("puzzle_jammer_matched")
+	var jammed := await r.wait_for(func() -> bool: return cam.is_jammed() and not panel.is_open(), 4.0)
+	r.check("held: the camera is jammed, the screen closed, no whine", [true, "solved", 0], [jammed, panel.last_close, whines[0]])
+	# Left alone: the whine.
+	item.recharge_left = 0.0  # set-up: charged again
+	cam.jammed_left = 0.0
+	await r.wait(0.4)  # past the panel's reopen gap
+	await r.aim_at(head)
+	await r.frames(3)
+	await r.tap("interact")
+	if not r.check("E opened it again", true, panel.is_open() and panel.view() is WaveView):
+		return
+	noises.clear()
+	var whined := await r.wait_for(func() -> bool: return whines[0] > 0 and not panel.is_open(), PuzzleWave.WINDOW + 1.5)
+	r.check("4 s untuned: the whine (3 m), 15 s more recharge, the screen closed, the camera not jammed",
+		[true, [PuzzleWave.WHINE_NOISE], true, false], [whined, noises.duplicate(), float(item.recharge_left) > PuzzleWave.WHINE_RECHARGE - 1.0, cam.is_jammed()])
+	await r.frames(3)
+	r.check("recharging: no screen to open", true, "recharging" in str(me.interact_prompt))
+	# Easier timing and the pad.
+	Settings.set_value("easy_timing", true)
+	item.recharge_left = 0.0
+	panel._progress.clear()  # set-up: the recharge's 15 s and more went by (a whine back within moments comes straight back, #638)
+	await r.wait(0.5)
+	await r.aim_at(head)
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)  # interact
+	v = panel.view() as WaveView
+	if not r.check("the pad's X opened a fresh screen (Easier)", [true, 0.0], [v != null, snappedf(float(v.state.t), 1.0) if v != null else -1.0]):
+		Settings.set_value("easy_timing", false)
+		return
+	await r.frames(3)
+	var guard := 0
+	while absf(float(v.state.knob.speed) - float(v.state.want.speed)) > PuzzleWave.EASY_TOL * 0.5 and guard < 30:
+		await r.joy_button(JOY_BUTTON_DPAD_RIGHT if float(v.state.knob.speed) < float(v.state.want.speed) else JOY_BUTTON_DPAD_LEFT)
+		guard += 1
+	guard = 0
+	while absf(float(v.state.knob.height) - float(v.state.want.height)) > PuzzleWave.EASY_TOL * 0.5 and guard < 120:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = JOY_AXIS_LEFT_Y
+		ev.axis_value = -0.4 if float(v.state.knob.height) < float(v.state.want.height) else 0.4  # up is higher
+		Input.parse_input_event(ev)
+		await r.frames(1)
+		guard += 1
+	var rest := InputEventJoypadMotion.new()
+	rest.axis = JOY_AXIS_LEFT_Y
+	rest.axis_value = 0.0
+	Input.parse_input_event(rest)
+	jammed = await r.wait_for(func() -> bool: return cam.is_jammed() and not panel.is_open(), 4.0)
+	Settings.set_value("easy_timing", false)
+	r.check("tuned with the pad (D-pad and stick): jammed", true, jammed)
+
+
+## A camera of the level with open floor `dist` m in front of it (flat), in the
+## jammer's sight: {"cam", "at"} or {}.
+static func _jam_spot(r: ScenarioRunner, jammer: Jammer) -> Dictionary:
+	var space := r.player().get_world_3d().direct_space_state
+	for dist in [5.0, 4.0, 6.0, 3.5]:
+		for cam: Node3D in r.get_tree().get_nodes_in_group("security_cameras"):
+			var head: Vector3 = cam.get_node("Head").global_position
+			var fwd := -(cam.get_node("Head") as Node3D).global_basis.z
+			fwd.y = 0.0
+			if fwd.length() < 0.1:
+				continue
+			var at: Vector3 = head + fwd.normalized() * dist
+			var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at - Vector3(0, 6, 0), 1))
+			if down.is_empty() or head.y - float(down.position.y) < 2.0:
+				continue
+			var floor_at: Vector3 = down.position
+			var eye := floor_at + Vector3(0, 1.6, 0)
+			if jammer._wall_between(eye, head) or Jammer.pick_target(eye, (head - eye).normalized(), jammer._camera_list(), jammer._wall_between) != str(cam.name):
+				continue
+			var body := PhysicsShapeQueryParameters3D.new()
+			var cap := CapsuleShape3D.new()
+			cap.radius = 0.4
+			cap.height = 1.6
+			body.shape = cap
+			body.transform = Transform3D(Basis(), floor_at + Vector3(0, 0.95, 0))
+			body.collision_mask = 1
+			if not space.intersect_shape(body, 1).is_empty():
+				continue  # in a desk or a wall
+			return {"cam": cam, "at": floor_at + Vector3(0, 0.1, 0)}
+	return {}
 
 
 ## The wires view's ends in canvas coordinates.

@@ -2436,6 +2436,9 @@ msgstr ""
 msgid "Eyes"
 msgstr ""
 
+msgid "FEEDBACK!"
+msgstr ""
+
 msgid "FENCE — a long perimeter, one weak stretch, a culvert under it"
 msgstr ""
 
@@ -2970,6 +2973,9 @@ msgstr ""
 msgid "HEAD OFFICE — five storeys, the vault six layers down"
 msgstr ""
 
+msgid "HEIGHT"
+msgstr ""
+
 msgid "HEIST COMPLETE"
 msgstr "行动成功"
 
@@ -3229,6 +3235,9 @@ msgid "Hm?"
 msgstr "嗯？"
 
 msgid "Hold instead of tool puzzles (slower)"
+msgstr ""
+
+msgid "Hold it…"
 msgstr ""
 
 msgid "Hold still! Where did I put the... I had cuffs this morning!"
@@ -3703,6 +3712,9 @@ msgid "It's supposed to be quiet. It's that kind of place."
 msgstr ""
 
 msgid "It's you. You've been squinting at a fern for an hour."
+msgstr ""
+
+msgid "JAMMED"
 msgstr ""
 
 msgid "JOB"
@@ -5569,6 +5581,9 @@ msgstr ""
 #, c-format
 msgid "SPECTATING %s — click to switch · you can talk to other spectators"
 msgstr "正在观战 %s——点击切换 · 你可以和其他观众交谈"
+
+msgid "SPEED"
+msgstr ""
 
 msgid "STAFF DOOR — keyed lock"
 msgstr "员工门——钥匙锁"
@@ -7863,6 +7878,9 @@ msgid "Turn the override key: both doors open for %d s"
 msgstr ""
 
 msgid "Turn the tube dial"
+msgstr ""
+
+msgid "Turn the two knobs until your dotted wave sits on the camera's, and hold it there"
 msgstr ""
 
 msgid "Turn the vault wheel"
