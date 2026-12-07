@@ -17,6 +17,9 @@ const WRONG := 1.0 / 3.0
 const EASY_WRONG := 1.0 / 6.0
 ## Pixels of mouse travel that make a flick (the panel's).
 const FLICK_PX := 40.0
+## "Hold instead" (#628, #638 review): no flicks, E held this long pulls the knot
+## tight (well inside the host's SkillChecks.ROPE_WAIT, lag included).
+const HOLD_INSTEAD := 3.0
 
 
 ## The knot on `key` (Hostages.knot_target: "knot:<who>") on the night `layout_seed`.
@@ -76,6 +79,12 @@ static func flick(s: Dictionary, move: String, easy := false) -> Dictionary:
 	out.slack = minf(1.0, float(s.slack) + (EASY_WRONG if easy else WRONG))
 	out.last = "slip" if float(out.slack) >= 1.0 else "wrong"
 	return out
+
+
+## "Hold instead": `held` s of E held so far, plus `dt` while `down` (a let-go
+## pauses it, as the knot's slack does not fill). Tight once at HOLD_INSTEAD.
+static func hold_step(held: float, down: bool, dt: float) -> float:
+	return held + (dt if down else 0.0)
 
 
 static func tight(s: Dictionary) -> bool:

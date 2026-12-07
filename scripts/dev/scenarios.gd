@@ -355,10 +355,12 @@ static func take_tool(r: ScenarioRunner, tool_id: String) -> bool:
 	return r.check("picked up %s (hold E)" % tool_id, true, ok)
 
 
-## Lockpicking (#228): hold E; at each pin the HUD gauge shows a needle and a
-## gold zone. Like a player watching it: let go, then press again as the needle
-## crosses the middle of the gold. Returns whether `done` became true.
-## `shot_label`: a screenshot the first time the gauge is up (#279).
+## Hold E on a tool's target until `done`: the puzzles it opens are solved
+## (the pins, the password, the tapes); the safe by ear's dial is turned by
+## hand and at each click, when the HUD gauge shows a needle and a gold zone,
+## it lets go and presses again as the needle crosses the middle of the gold.
+## Returns whether `done` became true. `shot_label`: a screenshot the first
+## time the gauge is up (#279).
 ## `abort`: stop early (let go) when it says so, e.g. a hold arrow (#380).
 ## Eject tonight's tape (#634) with a real click on its spine, read off the
 ## view as a player reads the display; `wrong_first` ejects a wrong one first.
@@ -3800,9 +3802,6 @@ static func _watch_using(r: ScenarioRunner, tool_id: String, seen: Array, max_s:
 			seen[0] = true
 
 
-## Hold E on a held civilian; at the knot let go and press again, in the gold
-## (`hit`: a tap, released straight away, as the prompt says) or clearly
-## outside it (held on), then wait until they're tied.
 ## Put the player at `to`: straight there on the host; a client glides at
 ## walking pace (through walls), so the host's MoveGuard sees an honest speed
 ## and the tool in hand stays in hand (#255).

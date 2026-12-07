@@ -3275,6 +3275,9 @@ msgstr ""
 msgid "Hold {interact} on the van's open back."
 msgstr ""
 
+msgid "Hold {interact} to pull the knot tight"
+msgstr ""
+
 #, c-format
 msgid "Hold {interact} — %s"
 msgstr ""
@@ -9372,9 +9375,3 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
-
-#~ msgid "Follow the orange arrows to the office door."
-#~ msgstr "Suivez les flèches orange jusqu'à la porte du bureau."
-
-#~ msgid "The panel is on the office's back wall."
-#~ msgstr "Le panneau est sur le mur du fond du bureau."

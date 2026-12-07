@@ -328,6 +328,32 @@ func test_boings_snap_a_lemon_set_on_the_third() -> void:
 	assert_eq(heist.carried_tool(CLIENT), "", "snapped out of their hands")
 
 
+## Review (#638): "Hold instead" has no pins to overshoot; each try with a
+## lemon set slips one, and the third snaps them.
+func test_hold_instead_tries_snap_a_lemon_set_on_the_third() -> void:
+	_host()
+	var lt: LemonTools = heist.get_lemons()
+	Network.dev_lemon = "lockpicks"
+	lt.choose()
+	Network.dev_lemon = ""
+	if lt.lemon != "lockpicks":
+		pending("no office door on this layout: lemon lockpicks not chosen")
+		return
+	for t in heist.get_tools():
+		t.carried_by = CLIENT if t.tool_id == "lockpicks" else 0
+	client.public_profile = {"hold_instead": true}
+	var snapped := []
+	heist.heist_event.connect(func(k: String, _d: Dictionary) -> void:
+		if k == "lemon_snapped":
+			snapped.append(k))
+	for i in 2:
+		lt.on_hold_start(CLIENT, "office_door")
+	assert_eq(snapped.size(), 0, "two tries: not yet")
+	lt.on_hold_start(CLIENT, "office_door")
+	assert_eq(snapped.size(), 1, "the third snaps them")
+	client.public_profile = {}
+
+
 func test_hold_instead_is_the_plain_hold_without_pins() -> void:
 	_host()
 	var held := ToolPuzzles.as_hold(_offer())

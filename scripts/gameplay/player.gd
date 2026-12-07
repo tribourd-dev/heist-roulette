@@ -49,7 +49,7 @@ var interact_prompt := ""
 ## van rack's tools show their name label only while aimed at (tool_item.gd).
 var aim_target := ""
 var interact_progress := 0.0
-## The lockpick gauge while stopped at a pin (#228): {needle, lo, hi} in 0..1, or {}.
+## The HUD gauge: the safe's click, the cuffs' wriggle, the drill's heat: {needle, lo, hi} in 0..1, or {}.
 var interact_gauge := {}
 
 ## Synced (owner -> everyone): where this player is. Everyone else renders
@@ -1450,6 +1450,9 @@ func _needle_beat(st: Dictionary) -> void:
 ## panel while the slack fills. Judged here (fair under lag) and sent to the
 ## host, which owns the progress and the cost (a slip: the yelp).
 func _rope_beat(st: Dictionary) -> void:
+	if Settings.get_value("puzzle_hold_instead"):
+		_rope_hold(st)  # no flicks: a longer hold (#638 review)
+		return
 	if _knot_t < 0.0:
 		_knot_t = 0.0
 		_knot_sent = false
@@ -1467,6 +1470,24 @@ func _rope_beat(st: Dictionary) -> void:
 		_knot_sent = true  # one try: the host's answer ends the knot either way
 		_knot_carry = true  # and the tie goes on without holding E
 		_active_hold.provider.request_knot.rpc_id(1, res == "tight")
+
+
+## A tie's knot with "Hold instead" on (#628, #638 review): hold E for
+## PuzzleKnot.HOLD_INSTEAD and it's pulled tight; no panel, no flicks.
+func _rope_hold(_st: Dictionary) -> void:
+	if _knot_t < 0.0:
+		_knot_t = 0.0
+		_knot_sent = false
+	if knotting():
+		_knot_panel.close()
+	_knot_t = PuzzleKnot.hold_step(_knot_t, _held("interact"), get_physics_process_delta_time())
+	interact_prompt = Glyphs.fill(tr("Hold {interact} to pull the knot tight"))
+	interact_progress = clampf(_knot_t / PuzzleKnot.HOLD_INSTEAD, 0.0, 1.0)
+	interact_gauge = {}
+	if _knot_t >= PuzzleKnot.HOLD_INSTEAD and not _knot_sent:
+		_knot_sent = true
+		_knot_carry = true
+		_active_hold.provider.request_knot.rpc_id(1, true)
 
 
 ## Listening at a safe (#637): the dial's panel is up, fed the host's status.

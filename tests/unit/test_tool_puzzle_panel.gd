@@ -342,3 +342,40 @@ func test_progress_is_forgotten_on_a_new_night() -> void:
 	p.open(phone, "phone", phone.get_interaction("phone", me.name.to_int()), heist.layout_seed + 1)
 	assert_eq(PuzzleWires.steps(p.view().state), 0)
 	p.close("esc")
+
+
+# --- Cross-puzzle review (#638) ------------------------------------------------------
+
+func test_reopening_is_no_way_round_the_mistake_cap() -> void:
+	puzzles.open_for(CLIENT, "phone")
+	puzzles.mistake_for(CLIENT, "phone", "spark")
+	puzzles.mistake_for(CLIENT, "phone", "spark")
+	puzzles.close_for(CLIENT, "phone")
+	puzzles.open_for(CLIENT, "phone")
+	assert_false(puzzles.mistake_for(CLIENT, "phone", "spark"), "still two a second")
+	assert_eq(sparks, 2)
+
+
+func test_a_caught_player_cant_open_or_solve() -> void:
+	assert_true(puzzles.open_for(CLIENT, "phone"))
+	_age(PayPhone.SPLICE_TIME + 1.0)
+	heist.cuffed_ids.append(CLIENT)
+	assert_false(puzzles.solve_ok(CLIENT, "phone"), "cuffed: no solve, even with the time in")
+	assert_false(puzzles.open_for(CLIENT, "phone"), "nor a new opening")
+	heist.cuffed_ids = PackedInt32Array()
+
+
+func test_the_host_drops_openings_gone_stale() -> void:
+	assert_true(puzzles.open_for(CLIENT, "phone"))
+	puzzles._sweep()
+	assert_true(puzzles.working.has(CLIENT), "still there to splice: kept")
+	phone.open = false  # someone else mended it
+	puzzles._sweep()
+	assert_false(puzzles.working.has(CLIENT), "no mark bobbing at a mended phone")
+	assert_true(puzzles._open.is_empty())
+	_cut_phone()
+	assert_true(puzzles.open_for(CLIENT, "phone"))
+	heist.cuffed_ids.append(CLIENT)
+	puzzles._sweep()
+	assert_false(puzzles.working.has(CLIENT), "caught: the opening ends")
+	heist.cuffed_ids = PackedInt32Array()

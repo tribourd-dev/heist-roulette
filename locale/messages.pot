@@ -4386,6 +4386,10 @@ msgid "Hold {interact} on the van's open back."
 msgstr ""
 
 #: scripts/gameplay/player.gd
+msgid "Hold {interact} to pull the knot tight"
+msgstr ""
+
+#: scripts/gameplay/player.gd
 #, c-format
 msgid "Hold {interact} — %s"
 msgstr ""

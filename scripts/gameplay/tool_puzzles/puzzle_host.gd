@@ -33,6 +33,9 @@ var working := {}
 var _open := {}  # host: peer -> {"target", "puzzle", "t", "pos" (the player's)}
 var _spent := {}  # host: "peer|target|puzzle|rev" -> seconds open over earlier openings (#633: the phone's three puzzles apart)
 var _mistakes := {}  # host: peer -> [times]
+## How often the host drops stale openings (s).
+const SWEEP_EVERY := 0.25
+var _sweep_t := 0.0
 var _marks := {}  # every peer: peer -> [mark node, ticks seen]
 ## The laptop's sticky notes (#630; every peer builds its own, the same).
 var sticky_notes: StickyNotes
@@ -88,7 +91,7 @@ func hold_instead(peer: int) -> bool:
 ## all, not walked off. A passing check ends the puzzle (its time is used up).
 func solve_ok(peer: int, target: String) -> bool:
 	var o: Dictionary = _open.get(peer, {})
-	if o.is_empty() or o.target != target:
+	if o.is_empty() or o.target != target or not _can_work(peer):
 		return false
 	if not ToolPuzzles.solve_ok(str(o.puzzle), spent(peer, target)):
 		return false
@@ -206,7 +209,7 @@ func _say(peer: int, target: String, mine: bool) -> void:
 
 ## Host: `sender` opened the puzzle on `target`. False if refused.
 func open_for(sender: int, target: String) -> bool:
-	if heist == null or target.length() > 128 or not heist.move_ok(sender):
+	if heist == null or target.length() > 128 or not heist.move_ok(sender) or not _can_work(sender):
 		return false
 	var found := _offer(target, sender)
 	if found.is_empty() or not ToolPuzzles.is_puzzle(found.info):
@@ -284,8 +287,7 @@ func _close(peer: int, bank := true) -> void:
 	var o: Dictionary = _open.get(peer, {})
 	if not o.is_empty() and bank:
 		_spent[o.key] = float(_spent.get(o.key, 0.0)) + _now() - float(o.t)
-	_open.erase(peer)
-	_mistakes.erase(peer)
+	_open.erase(peer)  # its mistakes stay counted: reopening is no way round the cap (#638 review)
 	if working.has(peer):
 		var w := working.duplicate()
 		w.erase(peer)
@@ -346,9 +348,33 @@ func show_fx(kind: String, at: Vector3) -> void:
 	t.tween_callback(flash.queue_free)
 
 
+## May `peer` work at a puzzle: not caught, tied, held, punched or knocked
+## flat (a client's panel closes then too; a modded one's might not, #638 review).
+func _can_work(peer: int) -> bool:
+	return not heist.has_method("can_act_unmasked") or heist.can_act_unmasked(peer)
+
+
+## Host, a few times a second: openings whose worker was caught, or whose
+## target no longer offers that puzzle (opened another way, the cameras back
+## on), end without banking their time; their marks go too (#638 review: a
+## solve sent just before the door was kicked in left a mark bobbing there).
+func _sweep() -> void:
+	for peer in _open.keys():
+		var o: Dictionary = _open[peer]
+		var found := _offer(str(o.target), peer)
+		if not _can_work(peer) or found.is_empty() or str(found.info.get("puzzle", "")) != str(o.puzzle):
+			_spent.erase(o.key)
+			_close(peer, false)
+
+
 ## Every peer: a placeholder at each prop someone is working on, bobbing, with
 ## a little pop per input (the held tool's "working" pose waits for rigs).
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if multiplayer.has_multiplayer_peer() and multiplayer.is_server() and not _open.is_empty() and heist != null:
+		_sweep_t -= delta
+		if _sweep_t <= 0.0:
+			_sweep_t = SWEEP_EVERY
+			_sweep()
 	for peer in _marks.keys():
 		if not working.has(peer):
 			(_marks[peer][0] as Node).queue_free()
