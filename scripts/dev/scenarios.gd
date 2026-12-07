@@ -2155,6 +2155,14 @@ static func _slapstick(r: ScenarioRunner) -> void:
 	await place(r, bag.global_position + Vector3(0, -0.9, 1.1), false)
 	await r.aim_at(bag.global_position)
 	await r.wait(0.3)
+	if "tracker" in str(me.get("_take_prompt")):
+		# Tonight's missions include the tracker (#514): T on a loose bag slips
+		# it in first, and T on the tagged bag is the confetti rig.
+		var tagged := await r.hold("take", func() -> bool: return bag.has_meta(Informant.TAGGED), Informant.TAG_HOLD + 2.0)
+		r.check("hold T: the tracker first (tonight's mission)", true, tagged)
+		await r.wait(0.5)
+		await r.aim_at(bag.global_position)
+		await r.wait(0.3)
 	var rigged := await r.hold("take", func() -> bool: return SlapstickSabotage.rigged(bag), SlapstickSabotage.RIG_HOLD + 2.0)
 	r.check("hold T: the bag is rigged", true, rigged)
 	var took := await r.hold("interact", func() -> bool: return bag.carried_by == id, 3.0)
