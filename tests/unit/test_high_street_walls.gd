@@ -171,7 +171,7 @@ func test_signage() -> void:
 	assert_eq(int(lvl.signage.labels), 6, "two lines on the board, both faces of the blade, an Open each")
 	assert_eq(root.find_children("*", "CollisionShape3D", true, false).size(), 0, "no collider")
 	var board := root.get_node("NameBoard") as Node3D
-	assert_almost_eq(board.position.z, -12.0 + Level.WALL_T / 2.0, 0.2, "on the tellers' wall, the hall's side")
+	assert_almost_eq(board.position.z, HSHall.COUNTER_WALL_Z + Level.WALL_T / 2.0, 0.2, "on the tellers' wall, the hall's side")
 	assert_gt(board.position.y - 0.53, HSHall.SCREEN_TOP, "its frame clears the counter's screens")
 	var blade := root.get_node("BladeSign") as Node3D
 	assert_gt(blade.position.y - 1.1, 1.8, "the blade's board hangs over head height")

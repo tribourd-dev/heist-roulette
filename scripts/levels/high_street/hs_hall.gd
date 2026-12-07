@@ -35,7 +35,7 @@ const ROOF_HOLE := Rect2(-16, -14, 22, 10)
 const LANTERN_CURB := 0.4
 const LANTERN_H := 3.8
 ## The tellers' line's wall (z, the hall's side) and the counter's depth and height.
-const COUNTER_WALL_Z := -12.0
+const COUNTER_WALL_Z := -14.0  # #847: under the mezzanine's north walk (it was -12, 2 m under the atrium)
 const COUNTER_DEPTH := 0.66
 const COUNTER_TOP := 1.06
 const SCREEN_TOP := 2.42
@@ -45,6 +45,23 @@ const WINDOW_W := 2.0
 const GATE_PIER_W := 0.6
 ## The grand stair's balustrades stand this far either side of its centre line.
 const RAIL_OFF := 1.61
+## The stair's closed base (#847): a solid stone plinth under the flight, so its underside (a flat green
+## sheet seen from the hall) is not seen and nobody walks into the low wedge under it. Its sides stand this
+## far either side of the centre line (inside the model's stringers, 1.66), from this far up the flight (the
+## model's underside meets the floor about a metre up it), its top this far under the model's underside
+## (which rises SLOPE per metre from UNDER_AT up the flight).
+const BASE_HALF := 1.5
+const BASE_FROM := 1.0
+const BASE_GAP := 0.1
+const UNDER_SLOPE := 0.336
+const UNDER_AT := 0.15
+const C_STONE := Color(0.84, 0.81, 0.74)
+## The columns under the mezzanine's walks where they overhang the hall (#847): plan centres, each just in
+## from the atrium's edge on the walk's side, so the walk reads as held up; none on the front door's axis
+## (x -5) or in the bay before the glass door. Floor to the hall's ceiling.
+const COLUMNS: Array[Vector2] = [Vector2(-16.25, -3.75), Vector2(-10.5, -3.75), Vector2(0.5, -3.75), Vector2(6.25, -3.75),
+	Vector2(6.25, -9.0), Vector2(6.25, -14.25)]
+const COLUMN_W := 0.5
 
 static var last_counts := {}
 
@@ -52,9 +69,11 @@ static var last_counts := {}
 static func build(lvl: HighStreetLevel) -> void:
 	_lantern(lvl)
 	var rails := _grand_stair(lvl)
+	var base := _stair_base(lvl)
+	var columns := _columns(lvl)
 	var windows := _counter(lvl)
 	_glass_door(lvl)
-	last_counts = {"rails": rails, "windows": windows}
+	last_counts = {"rails": rails, "windows": windows, "base": base != null, "columns": columns}
 
 
 ## The roof's hole over the atrium, for the roof slab (k 2). Pure.
@@ -151,6 +170,81 @@ static func _grand_stair(lvl: HighStreetLevel) -> int:
 			Vector3(0.44, 1.2, 0.44))
 		rails += 1
 	return rails
+
+
+## The stair's closed base, as plan points (unmirrored): the wedge under the flight from where the model's
+## underside leaves the floor to its top, [front left, front right, back left, back right, back top left,
+## back top right] (left/right: either side of the centre line). Pure.
+static func base_points() -> Array[Vector3]:
+	var s := _stair_spec()
+	var low: Vector3 = s.low
+	var high: Vector3 = s.high
+	var run := Vector2(high.x - low.x, high.z - low.z)
+	var dir := run.normalized()
+	var side := Vector2(-dir.y, dir.x) * BASE_HALF
+	var d0 := maxf(BASE_FROM, (UNDER_AT + BASE_GAP) / UNDER_SLOPE)
+	var top := UNDER_SLOPE * run.length() - UNDER_AT - BASE_GAP
+	var f := Vector2(low.x, low.z) + dir * d0
+	var b := Vector2(high.x, high.z)
+	var out: Array[Vector3] = []
+	for p: Vector2 in [f - side, f + side, b - side, b + side]:
+		out.append(Vector3(p.x, 0.0, p.y))
+	for p: Vector2 in [b - side, b + side]:
+		out.append(Vector3(p.x, top, p.y))
+	return out
+
+
+## The base: its collider on the navmesh's parent (the navmesh keeps off it), its look on the level (a prop
+## to the clip audit). Returns the look.
+static func _stair_base(lvl: HighStreetLevel) -> MeshInstance3D:
+	if _stair_spec().is_empty():
+		return null
+	var pts: Array[Vector3] = []
+	for p in base_points():
+		pts.append(lvl._m(p))
+	var body := StaticBody3D.new()
+	body.name = "StairBaseSolid"
+	var shape := CollisionShape3D.new()
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = PackedVector3Array(pts)
+	shape.shape = hull
+	body.add_child(shape)
+	lvl._nav.add_child(body, true)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The top (under the flight), the two sides, the back (under the landing). Both faces drawn: a mirror flips the winding.
+	for tri: Array in [[0, 1, 5], [0, 5, 4], [0, 2, 4], [1, 3, 5], [2, 3, 5], [2, 5, 4]]:
+		for i: int in tri:
+			st.add_vertex(pts[i])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = "HallStairBase"
+	mi.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = C_STONE
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat
+	lvl.add_child(mi, true)
+	return mi
+
+
+## The columns under the mezzanine's overhanging walks, floor to the hall's ceiling: a collider each on the
+## navmesh's parent, the look on the level (props to the clip audit). Returns how many.
+static func _columns(lvl: HighStreetLevel) -> int:
+	var h := Level.WALL_H
+	var size := Vector3(COLUMN_W, h, COLUMN_W)
+	for c: Vector2 in COLUMNS:
+		var at := lvl._m(Vector3(c.x, h / 2.0, c.y))
+		_solid(lvl, "HallColumnSolid", Transform3D(Basis.IDENTITY, at), size)
+		var mi := MeshInstance3D.new()
+		mi.name = "HallColumn"
+		var bm := BoxMesh.new()
+		bm.size = size
+		bm.material = lvl._mat(C_STONE)
+		mi.mesh = bm
+		mi.position = at
+		lvl.add_child(mi, true)
+	return COLUMNS.size()
 
 
 # --- The tellers' counter ----------------------------------------------------------------------

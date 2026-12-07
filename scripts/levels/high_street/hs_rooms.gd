@@ -50,8 +50,11 @@ const VAULT := "vault"
 ## kind, access. Names are translated where shown.
 const ROOMS: Array[Dictionary] = [
 	# --- Ground (0) ------------------------------------------------------------------------
-	{"code": "HAL", "name": "The hall", "k": 0, "rects": [Rect2(-22, -12, 34, 12), Rect2(2, -18, 10, 6)], "kind": ROOM, "access": PUBLIC},
-	{"code": "TLR", "name": "Tellers' line", "k": 0, "rects": [Rect2(-22, -18, 24, 6)], "kind": ROOM, "access": STAFF},
+	# The hall runs back to the tellers' counter at z -14 (#847): the counter's wall stands right under the
+	# mezzanine's north walk, so its railing is a clean balcony edge over the counter (the atrium used to
+	# overhang the tellers' line by 2 m), and the queue has 2 m more floor.
+	{"code": "HAL", "name": "The hall", "k": 0, "rects": [Rect2(-22, -14, 34, 14), Rect2(2, -18, 10, 4)], "kind": ROOM, "access": PUBLIC},
+	{"code": "TLR", "name": "Tellers' line", "k": 0, "rects": [Rect2(-22, -18, 24, 4)], "kind": ROOM, "access": STAFF},
 	{"code": "LOA", "name": "Loans", "k": 0, "rects": [Rect2(12, -18, 10, 18)], "kind": ROOM, "access": PUBLIC},
 	{"code": "COR", "name": "Staff corridor", "k": 0, "rects": [Rect2(-22, -22, 24, 4)], "kind": ROOM, "access": STAFF},
 	{"code": "LOK", "name": "Staff lockers", "k": 0, "rects": [Rect2(-22, -34, 8, 12)], "kind": ROOM, "access": STAFF},
@@ -70,9 +73,11 @@ const ROOMS: Array[Dictionary] = [
 	{"code": "ALY", "name": "Alley", "k": 0, "rects": [Rect2(22, -14, 6, 14)], "kind": OUTDOOR, "access": PUBLIC},
 	{"code": "LNE", "name": "Back lane", "k": 0, "rects": [Rect2(-32, -38, 64, 4)], "kind": OUTDOOR, "access": PUBLIC},
 	# --- First floor (1) -----------------------------------------------------------------------
-	{"code": "MEZ", "name": "Mezzanine", "k": 1, "rects": [Rect2(-22, -18, 34, 4), Rect2(-22, -4, 34, 4), Rect2(-22, -14, 6, 10),
-		Rect2(6, -14, 6, 10)], "kind": ROOM, "access": PUBLIC},
-	{"code": "ATR", "name": "Atrium", "k": 1, "rects": [Rect2(-16, -14, 22, 10)], "kind": VOID, "access": PUBLIC},
+	# The west walk has a notch (x -19..-16, z -10..-6) the grand stair rises through to its landing on the
+	# walk's outer half (#847: the stair runs up the hall's west side, off the front door's axis).
+	{"code": "MEZ", "name": "Mezzanine", "k": 1, "rects": [Rect2(-22, -18, 34, 4), Rect2(-22, -4, 34, 4), Rect2(-22, -14, 3, 10),
+		Rect2(-19, -14, 3, 4), Rect2(-19, -6, 3, 2), Rect2(6, -14, 6, 10)], "kind": ROOM, "access": PUBLIC},
+	{"code": "ATR", "name": "Atrium", "k": 1, "rects": [Rect2(-16, -14, 22, 10), Rect2(-19, -10, 3, 4)], "kind": VOID, "access": PUBLIC},
 	# The corridor runs unbroken (#827): a railed gallery (x 6-10, z -20..-18) passes the light-well on its
 	# hall side; the well used to cut it in two (the manager's office to the security room was 57 m round,
 	# by the mezzanine and the lounge).
@@ -142,10 +147,9 @@ const DOORS: Array = [
 	[0, "CAF", "CAK", Vector2(-27, -14), 1.6],  # the kitchen's swing door
 	[0, "CAK", "FRZ", Vector2(-24, -22), 1.2],  # the freezer's heavy door (HSCafeBack)
 	[0, "CAK", "BIN", Vector2(-29, -26), 1.6],  # the café's back door, out to the bin yard and the lane
-	# The tellers' staff gate (layer 1), x -4..-2: a metre east of where it was, clear of the grand stair's
-	# newel (x -4.9..-4.4), which left a guard's path from the gate into the hall 0.4 m wide (#827: on
-	# seed 1 it didn't join at all, and the gate to the stair foot was 42 m round by the staff side).
-	[0, "HAL", "TLR", Vector2(-3, -12), 1.2],
+	# The tellers' staff gate (layer 1), x -4..-2 (#827 moved it a metre east, clear of the grand stair's newel
+	# then; #847 moved the stair off the front door's axis and the counter back to z -14).
+	[0, "HAL", "TLR", Vector2(-3, -14), 1.2],
 	[0, "TLR", "COR", Vector2(-10, -18), 1.4],
 	[0, "COR", "LOK", Vector2(-18, -22), 1.2],
 	[0, "COR", "BRK", Vector2(-10, -22), 1.2],
@@ -165,7 +169,7 @@ const DOORS: Array = [
 	[1, "COR1", "SEC", Vector2(11, -22), 1.0],
 	[1, "COR1", "CNT1", Vector2(18, -22), 1.4],
 	[1, "COR1", "SS1", Vector2(14, -22), 1.4],
-	[1, "MEZ", "ATR", Vector2(-16, -8.5), 3.0],  # the grand stair's top, through the atrium's railing
+	[1, "MEZ", "ATR", Vector2(-19, -8), 3.2],  # the grand stair's top, through the railing round its notch (#847)
 	[1, "MEZ", "LNG", Vector2(12, -9), 2.0],
 	[1, "LNG", "COR1", Vector2(16, -18), 1.4],
 	# B1

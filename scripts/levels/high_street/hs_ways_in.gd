@@ -98,7 +98,7 @@ static func alley_to_yard() -> Array:
 
 static func approaches() -> Array[Dictionary]:
 	var front := front_door()
-	front.append_array([Vector3(-3.5, 0, -5), Vector3(-3.5, 0, -11.2)])
+	front.append_array([Vector3(-3.5, 0, -5), Vector3(-3.5, 0, -13.2)])
 	front.append_array(through(0, "HAL", "TLR"))
 	front.append_array(through(0, "TLR", "COR"))
 	front.append_array(through(0, "COR", "ANT"))

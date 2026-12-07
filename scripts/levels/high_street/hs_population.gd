@@ -16,7 +16,7 @@ extends Node
 ## Who (Normal, four players):
 ## | Where | Guard | Round |
 ## |---|---|---|
-## | G, the hall | GuardHall | the hall's floor, round the grand stair's foot, a look into loans |
+## | G, the hall | GuardHall | the hall's floor, the front of the counter, a look into loans |
 ## | G, the staff side | GuardStaff | tellers' line, staff corridor, lockers, break room, cash office |
 ## | G, the antechamber | GuardAnte | stands at the vault stair's head |
 ## | B1, the checkpoint | CheckpointGuard | HSLayers' (2.2): stands his post with the day-gate key |
@@ -68,7 +68,8 @@ const ROOF := 7.4
 ## The guards the vault's layers build themselves (HSLayers), on duty for every crew: [name, post].
 const LAYER_GUARDS := [["CheckpointGuard", HSLayers.CHECKPOINT_GUARD]]
 const GUARDS := [
-	{"name": "GuardHall", "route": [Vector3(-18, 0, -3), Vector3(9, 0, -3), Vector3(16, 0, -6), Vector3(16, 0, -14), Vector3(7, 0, -15), Vector3(-2, 0, -5)]},
+	{"name": "GuardHall", "route": [Vector3(-18, 0, -2.5), Vector3(9, 0, -2.5), Vector3(16, 0, -6), Vector3(16, 0, -14), Vector3(7, 0, -15), Vector3(-2, 0, -11.5),
+		Vector3(-16, 0, -11.5)]},  # #847: along the counter's front, round the grand stair's top by the pay phone
 	{"name": "GuardStaff", "route": [Vector3(-18, 0, -15), Vector3(-10, 0, -20), Vector3(-18, 0, -28), Vector3(-10, 0, -28),
 		Vector3(-2, 0, -28), Vector3(-2, 0, -20)]},
 	{"name": "GuardAnte", "route": [Vector3(5.5, 0, -20), Vector3(3.5, 0, -20)], "stand": true},
@@ -82,7 +83,7 @@ const GUARDS := [
 	{"name": "GuardYard", "crew": 3, "route": [Vector3(27, 0, -30), Vector3(26, 0, -36), Vector3(27, 0, -30), Vector3(27, 0, -17), Vector3(25, 0, -5), Vector3(27, 0, -17)]},
 	{"name": "GuardRoof", "crew": 4, "route": [Vector3(-15, ROOF, -28), Vector3(5, ROOF, -28), Vector3(18, ROOF, -22), Vector3(19, ROOF, -30), Vector3(18, ROOF, -22),
 		Vector3(10, ROOF, -2), Vector3(-15, ROOF, -2)]},  # south of the atrium's lantern (#618)
-	{"name": "GuardHall2", "hard": true, "route": [Vector3(7, 0, -15), Vector3(-2, 0, -5), Vector3(-18, 0, -3), Vector3(9, 0, -3)]},
+	{"name": "GuardHall2", "hard": true, "route": [Vector3(7, 0, -15), Vector3(-2, 0, -5), Vector3(-18, 0, -2.5), Vector3(9, 0, -2.5)]},
 ]
 
 ## Staff: {name, role, at, wander (unmirrored)}.
@@ -95,9 +96,9 @@ const STAFF := [
 ## Customers: {name, at, wander}.
 const CUSTOMERS := [
 	{"name": "Customer1", "at": Vector3(-12, 0, -4), "wander": [Vector3(-4, 0, -8)]},
-	{"name": "Customer2", "at": Vector3(0, 0, -6), "wander": [Vector3(6, 0, -9)]},
-	{"name": "Customer3", "at": Vector3(-18, 0, -8), "wander": [Vector3(-13, 0, -7)]},
-	{"name": "Customer4", "at": Vector3(-18.5, 0, -10.4), "wander": [Vector3(-21, 0, -10.4)]},  # at the tellers' counter, past the grand stair (#618)
+	{"name": "Customer2", "at": Vector3(0, 0, -6), "wander": [Vector3(4, 0, -9)]},
+	{"name": "Customer3", "at": Vector3(-12, 0, -12.2), "wander": [Vector3(-9, 0, -12.2)]},  # queueing at the counter (#847)
+	{"name": "Customer4", "at": Vector3(-18.5, 0, -12.4), "wander": [Vector3(-21, 0, -12.4)]},  # at the tellers' counter, past the grand stair (#618)
 	{"name": "Customer5", "at": Vector3(-6, 0, -3), "wander": [Vector3(4, 0, -3)]},
 	{"name": "Customer6", "at": Vector3(16, 0, -14), "wander": [Vector3(14, 0, -8)]},
 	{"name": "Customer7", "at": Vector3(19, 0, -4), "wander": [Vector3(15, 0, -10)]},
@@ -114,7 +115,7 @@ const CAFE_EXIT := Vector3(-27, 0, 4)
 const STAFF_COLOR := Color(0.25, 0.4, 0.32)
 ## Cameras: [name, where (unmirrored, on the wall near the ceiling), what it looks at].
 const CAMERAS := [
-	["CamTellers", Vector3(1.5, 3.0, -17.5), Vector3(-12, 0, -14)],
+	["CamTellers", Vector3(1.5, 3.0, -17.5), Vector3(-12, 0, -16)],
 	["CamCorridor", Vector3(1.5, 3.0, -21.5), Vector3(-12, 0, -20)],
 	["CamCashOffice", Vector3(1.5, 3.0, -22.5), Vector3(-4, 0, -32)],
 	["CamVaultStair", Vector3(6.5, 3.0, -18.6), Vector3(6.5, -1.5, -26)],

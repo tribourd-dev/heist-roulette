@@ -24,8 +24,9 @@ const HEAD := 2.5
 ## the flight opens into no floor (the atrium, the yard); `margin`: how much
 ## wider than the flight its opening is on each side (0.1 m unless given).
 const STAIRS := [
-	# The grand stair: up through the atrium from the hall to the mezzanine's west walk.
-	{"id": "GrandStair", "low": Vector3(-5, 0, -8.5), "high": Vector3(-16, ONE, -8.5), "w": 3.0, "hole": false},
+	# The grand stair: up the hall's west side through the atrium to the mezzanine's west walk (#847: its foot
+	# 2.4 m off the front door's axis, x -5, and 3.5 m clear of the tellers' counter; it used to rise from the axis).
+	{"id": "GrandStair", "low": Vector3(-8, 0, -8), "high": Vector3(-19, ONE, -8), "w": 3.0, "hole": false},
 	# The staff stair, B2 to the roof: one flight a storey, switching sides (2.5 m
 	# lanes, x 12-14.5 and 14.5-17). The railing and the wall over each opening's
 	# edges stand 0.35 m off the flight, so a guard's navmesh keeps its headroom
