@@ -11,7 +11,7 @@
 #      agree where each comes to rest (within 0.3 m).
 #   E. Skill beats by a client under 150 ms lag (#279): the `skill_beats`
 #      scenario played on a joined client (the laptop's password, tonight's tape off the shelf (#634),
-#      a knot pulled and a knot slipped, then the cut pay phone spliced through
+#      a knot tied by flicks and a knot slipped (#635), then the cut pay phone spliced through
 #      the wires puzzle, #628) against a --dev-beats-host host. Also
 #      guards the fix that let clients use scripted obstacles (the tapes) at all.
 #   F. Punching between players under 150 ms lag (#332): the host masks up and

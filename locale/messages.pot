@@ -10314,11 +10314,11 @@ msgid "Tiara"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Tie it up before it wakes (hold {interact}). Partway comes the knot: flick the mouse (or press the arrows) over, under and through as the arrows show."
+msgid "Tie it up before it wakes (hold {interact}). Partway comes the knot: flick the mouse (or press the arrows, or push the stick) over, under and through as the arrows show."
 msgstr ""
 
 #: scripts/gameplay/hostages.gd
-msgid "Tie the knot: flick the mouse over, under, through as shown"
+msgid "Tie the knot: flick over, under, through as shown"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/gal_rope.gd

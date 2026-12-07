@@ -7712,10 +7712,10 @@ msgstr ""
 msgid "Tiara"
 msgstr ""
 
-msgid "Tie it up before it wakes (hold {interact}). Partway comes the knot: flick the mouse (or press the arrows) over, under and through as the arrows show."
+msgid "Tie it up before it wakes (hold {interact}). Partway comes the knot: flick the mouse (or press the arrows, or push the stick) over, under and through as the arrows show."
 msgstr ""
 
-msgid "Tie the knot: flick the mouse over, under, through as shown"
+msgid "Tie the knot: flick over, under, through as shown"
 msgstr ""
 
 msgid "Tie the rope off on the rail"

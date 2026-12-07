@@ -141,8 +141,8 @@ func hold_status(peer: int) -> Dictionary:
 			return {"prompt": "Grabbing…", "progress": a[2]}
 		"tie_civ", "tie_guard":
 			if a.size() > 3 and a[3]:
-				return {"prompt": "Tie the knot: flick the mouse over, under, through as shown",
-					"progress": a[2], "knot": knot_target(a[1])}
+				return {"prompt": "Tie the knot: flick over, under, through as shown",
+					"progress": a[2], "knot": knot_target(a[1]), "rope": true}  # the knot's moves (#635), not a needle
 			return {"prompt": "Tying them up…", "progress": a[2]}
 		"untie_civ", "untie_guard":
 			return {"prompt": "Untying…", "progress": a[2]}

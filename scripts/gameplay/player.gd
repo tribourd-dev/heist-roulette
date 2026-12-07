@@ -843,7 +843,7 @@ func _physics_process(delta: float) -> void:
 	# Crouch (audit P1): a toggle; sprinting or jumping stands you up.
 	if not free:
 		crouching = false
-	elif controls_active and Input.is_action_just_pressed("crouch"):
+	elif controls_active and not knotting() and Input.is_action_just_pressed("crouch"):
 		crouching = not crouching
 	# Aim down sights (#267): hold RMB / LT with a weapon in hand.
 	var weapon := _weapon_in_hand()
@@ -901,7 +901,7 @@ func _physics_process(delta: float) -> void:
 	# Jump with a little forgiveness (Phase 5): a press up to JUMP_BUFFER early
 	# still counts on landing, and so does one up to COYOTE_TIME after stepping
 	# off an edge.
-	if controls_active and Input.is_action_just_pressed("jump"):
+	if controls_active and not knotting() and Input.is_action_just_pressed("jump"):
 		_jump_buffer = JUMP_BUFFER
 	else:
 		_jump_buffer = maxf(0.0, _jump_buffer - delta)
@@ -975,9 +975,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if reading:
 		controls_active = false  # reading: no interact, throw, fire or takedown (#469); walking stays
-	if controls_active and Input.is_action_just_pressed("fire") and _smack_laptop():
+	if controls_active and not knotting() and Input.is_action_just_pressed("fire") and _smack_laptop():
 		_punch_queued = false
-	_try_punch(controls_active and (_punch_queued or Input.is_action_just_pressed("fire")))
+	_try_punch(controls_active and not knotting() and (_punch_queued or Input.is_action_just_pressed("fire")))
 	_punch_queued = false
 	_update_interaction(delta, controls_active)
 	if _take_prompt != "":  # shown alongside any E prompt
@@ -992,9 +992,9 @@ func _physics_process(delta: float) -> void:
 	var pushing: bool = _heist != null and _heist.pushing_truck(id)  # the hand truck (#259)
 	var limp = _heist.get_limp_bodies() if _heist != null and _heist.has_method("get_limp_bodies") else null
 	var shouldering: bool = limp != null and limp.carried_by(id) != null  # a body over the shoulder (#410)
-	if controls_active and (holding or dragging or pushing or shouldering) and Input.is_action_just_pressed("drop"):
+	if controls_active and not knotting() and (holding or dragging or pushing or shouldering) and Input.is_action_just_pressed("drop"):
 		_heist.request_drop.rpc_id(1)
-	elif controls_active and (holding or shouldering) and Input.is_action_just_pressed("throw"):
+	elif controls_active and not knotting() and (holding or shouldering) and Input.is_action_just_pressed("throw"):
 		_heist.request_throw.rpc_id(1)
 
 	# Casing: unmasked, hold the mask key to put it on (one-way).
@@ -1466,10 +1466,39 @@ func _knot_status() -> Dictionary:
 	return st if st.has("knot") else {}
 
 
-## At the knot (#635): over, under, through in tonight's order on the knot's
+## At a paused hold's beat: a tie's knot (#635, `rope`) or the safe by ear's
+## click on the needle (SafeEar, #279's gauge).
+func _knot_beat(st: Dictionary) -> void:
+	if st.get("rope", false):
+		_rope_beat(st)
+	else:
+		_needle_beat(st)
+
+
+## The safe by ear's click: the needle sweeps from when we saw it; a press is
+## judged here (fair under lag) and sent to the host.
+func _needle_beat(st: Dictionary) -> void:
+	var easy: bool = Settings.get_value("easy_timing")
+	var key: String = st.knot
+	if _knot_t < 0.0:
+		_knot_t = SkillChecks.needle_start(key, 0, _layout_seed())
+		_knot_sent = false
+	_knot_t += get_physics_process_delta_time()
+	var needle := SkillChecks.needle_at(_knot_t, easy)
+	var centre := SkillChecks.zone_centre(key, 0, _layout_seed())
+	interact_prompt = Glyphs.fill(tr(st.prompt))
+	interact_progress = st.get("progress", 0.0)
+	interact_gauge = SkillChecks.gauge(needle, centre, easy)
+	if Input.is_action_just_pressed("interact") and not _knot_sent:
+		_knot_sent = true  # one try: the host's answer ends the beat either way
+		_knot_carry = true  # and the hold goes on without E held (a tap is enough)
+		_active_hold.provider.request_knot.rpc_id(1, SkillChecks.pin_hit(needle, centre, easy))
+
+
+## A tie's knot (#635): over, under, through in tonight's order on the knot's
 ## panel while the slack fills. Judged here (fair under lag) and sent to the
 ## host, which owns the progress and the cost (a slip: the yelp).
-func _knot_beat(st: Dictionary) -> void:
+func _rope_beat(st: Dictionary) -> void:
 	if _knot_t < 0.0:
 		_knot_t = 0.0
 		_knot_sent = false

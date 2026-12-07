@@ -110,7 +110,7 @@ const PART4: Array[Dictionary] = [
 		"hint": "The mannequin stands by the whiteboard, left as you walk in.", "done": "check:mannequin_out"},
 	{"id": "f4_frisk", "prompt": "Out cold. Someone on every job carries a phone and will call the police: frisk the mannequin (hold {takedown}).",
 		"hint": "Look at the mannequin on the floor and hold {takedown}.", "done": "event:frisked"},
-	{"id": "f4_tie", "prompt": "Tie it up before it wakes (hold {interact}). Partway comes the knot: flick the mouse (or press the arrows) over, under and through as the arrows show.",
+	{"id": "f4_tie", "prompt": "Tie it up before it wakes (hold {interact}). Partway comes the knot: flick the mouse (or press the arrows, or push the stick) over, under and through as the arrows show.",
 		"hint": "Out cold, one person can tie them. Miss the knot and they yelp.", "done": "event:hostage_tied"},
 	{"id": "f4_weapons", "prompt": "Take the pistol from the rack in the van. Aim with {aim}, then hold up the training guard ({takedown}). Nobody gets hurt: the taser and a warning shot are on the same keys.",
 		"hint": "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}. Put the gun away and {talk_to_npc} just talks: anyone on a job will chat back.", "done": "event:held_up"},

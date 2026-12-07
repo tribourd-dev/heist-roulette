@@ -30,7 +30,7 @@ const DEFS := {
 	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
 	"talk_text": {"timeout": 60.0, "about": "Bank (#383): face the Teller, tap the talk key (Y): a text box; W does not walk while typing; Enter sends to the Teller (direct); Esc cancels; Shift+Y sends to everyone nearby (group)"},  # i18n-ignore
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
-	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's password at the panel (#630), tonight's tape off the shelf (#634), then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
+	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's password at the panel (#630), tonight's tape off the shelf (#634), then tying two held customers: the knot tied over, under, through by mouse flicks (#635), then a slipped knot by wrong arrows (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
 	"puzzle_password": {"timeout": 120.0, "about": "Bank, guards on hold (#630): a sticky note near the security panel shows tonight's password; E with the laptop opens the password puzzle; a wrong guess beeps (keys locked 0.5 s, no noise); the rest worked out from the marks: cameras off. Back on by typing the note's password in one go; off again with the pad (stick and A)"},  # i18n-ignore
 	"puzzle_pump": {"timeout": 150.0, "about": "Jewellers, guards, staff and cameras on hold (#632): bolt cutters at the back gate; E opens the pump (no hold); one snap shut squeaks (a 6 m noise, no alarm, the gate still chained); one steady squeeze bites; Esc, E again within 10 s keeps the bite; three more steady squeezes cut the chain. Then the cellar hatch's padlock with the pad's right trigger, pulled smoothly four times"},  # i18n-ignore
 	"puzzle_circle": {"timeout": 150.0, "about": "Jewellers, guards and cameras on hold (#631): the glass cutter at a display case; E opens the circle (no hold); the wheel dragged off the line fills the crack meter: a crack (an 8 m noise; never the alarm, the glass holds, the cut lost); half traced, Esc, E again within 10 s: the half kept; round the rest, click the suction cup: the case opens quietly. The next case with the pad (left stick round, right trigger down, A pops)"},  # i18n-ignore
@@ -2269,12 +2269,12 @@ static func _skill_beats(r: ScenarioRunner) -> void:
 		await r.aim_at(civ.global_position + Vector3(0, 1.0, 0))
 		var hit := i == 0
 		var tied := await tie_with_knot(r, civ, hit, "beat_knot" if hit else "")
-		r.check("customer tied through the knot (%s)" % ("pulled in the gold" if hit else "missed: it slipped"), true, tied)
+		r.check("customer tied through the knot (%s)" % ("tied tight" if hit else "wrong moves: it slipped"), true, tied)
 	await _splice_phone(r, true)  # the wires puzzle (#628), a spark first
 	if client:
 		return  # heist events fire on the host: its log shows the yelp ("[heist] the knot slipped")
 	r.check("the slipped knot made the hostage yelp", true, "hostage_yelped" in events)
-	r.check("no yelp from the knot pulled in the gold", 1, events.count("hostage_yelped"))
+	r.check("no yelp from the knot tied tight", 1, events.count("hostage_yelped"))
 
 
 ## Where to stand to work the pay phone: a step out from its wall (its sign faces out).
@@ -3558,6 +3558,7 @@ static func pull_knot(r: ScenarioRunner, hit: bool, shot_label := "") -> String:
 	if shot_label != "":
 		await r.shot(shot_label)
 	var vp := r.get_tree().root
+	await r.wait(KnotPanel.OPEN_REST + 0.05)  # as a person would: see it, then move
 	if hit:
 		for move: String in panel.state.seq:
 			var v := PuzzleKnot.vector_of(move) * (PuzzleKnot.FLICK_PX * 0.5)
@@ -3568,7 +3569,7 @@ static func pull_knot(r: ScenarioRunner, hit: bool, shot_label := "") -> String:
 				vp.push_input(m, true)
 				await r.get_tree().process_frame
 			r.inputs.append({"t": r._now(), "flick": move})
-			await r.wait(KnotPanel.FLICK_REST + 0.05)
+			await r.wait(KnotPanel.RETURN_REST + 0.05)
 	else:
 		var keys := {"over": KEY_UP, "under": KEY_DOWN, "through": KEY_RIGHT}
 		for k in 3:

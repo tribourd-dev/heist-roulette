@@ -71,7 +71,8 @@ func test_easier_fills_slower_and_forgives_more() -> void:
 	assert_false(PuzzleKnot.slipped(s), "Easier: more than 4 s")
 	var w := PuzzleKnot.flick(PuzzleKnot.make("knot:A", 1), str(PuzzleKnot.make("knot:A", 1).seq[2]), true)
 	assert_almost_eq(float(w.slack), 1.0 / 6.0, 0.001)
-	assert_gte(SkillChecks.KNOT_WAIT, PuzzleKnot.EASY_FILL, "the host waits longer than Easier's slack takes")
+	assert_gte(SkillChecks.ROPE_WAIT, PuzzleKnot.EASY_FILL, "the host waits longer than Easier's slack takes")
+	assert_eq(SkillChecks.KNOT_WAIT, 4.0, "the safe by ear's click keeps its own wait")
 
 
 func test_unhurried_moves_tie_it_with_time_to_spare() -> void:
@@ -100,6 +101,7 @@ func _panel(easy := false) -> KnotPanel:
 	var p := KnotPanel.new()
 	add_child_autofree(p)
 	p.open(PuzzleKnot.make("knot:A", 2), easy)
+	p._rest = 0.0  # past the opening's settle
 	return p
 
 
@@ -115,7 +117,25 @@ func test_mouse_flicks_tie_it() -> void:
 	for m: String in p.state.seq:
 		_swipe(p, PuzzleKnot.vector_of(m) * (PuzzleKnot.FLICK_PX + 5.0))
 		p._rest = 0.0  # time passes between swipes
+		p._back = 0.0
 	assert_eq(p.result(), "tight")
+
+
+func test_the_hand_coming_back_is_no_move() -> void:
+	var p := _panel()
+	var first: String = p.state.seq[0]
+	_swipe(p, PuzzleKnot.vector_of(first) * (PuzzleKnot.FLICK_PX + 5.0))
+	p._rest = 0.0
+	_swipe(p, -PuzzleKnot.vector_of(first) * (PuzzleKnot.FLICK_PX + 20.0))  # straight back
+	assert_eq([int(p.state.done), int(p.state.mistakes)], [1, 0], "the return stroke isn't the opposite move")
+
+
+func test_aim_settling_as_it_opens_is_no_move() -> void:
+	var p := KnotPanel.new()
+	add_child_autofree(p)
+	p.open(PuzzleKnot.make("knot:A", 2), false)
+	_swipe(p, Vector2(0, -80))
+	assert_eq([int(p.state.done), int(p.state.mistakes)], [0, 0])
 
 
 func test_one_swipe_is_one_move_and_jitter_is_none() -> void:

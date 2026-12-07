@@ -17,6 +17,10 @@ const H := 150.0
 const FLICK_WINDOW := 0.15
 ## After a flick, motion is ignored this long (the same swipe isn't two).
 const FLICK_REST := 0.12
+## ... and motion back the other way this long (the hand coming home, #635 review).
+const RETURN_REST := 0.25
+## Motion is ignored this long after it opens (the aim still settling).
+const OPEN_REST := 0.2
 const ROPE := Color(0.85, 0.72, 0.45)
 
 var state := {}
@@ -26,6 +30,8 @@ var _open := false
 var _acc := Vector2.ZERO
 var _acc_t := 0.0
 var _rest := 0.0
+var _back := 0.0  # s left ignoring motion against `_last`
+var _last := Vector2.ZERO  # the last flick's direction
 var _stick_on := false
 var _shake := 0.0
 var _done_t := 0.0
@@ -52,8 +58,12 @@ func open(s: Dictionary, easier: bool) -> void:
 	_open = true
 	_acc = Vector2.ZERO
 	_acc_t = 0.0
-	_rest = 0.0
+	_rest = OPEN_REST
+	_back = 0.0
+	_last = Vector2.ZERO
 	_done_t = 0.0
+	# A stick already pushed (it also walks) has to come back to the middle first.
+	_stick_on = Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)).length() > 0.3
 	visible = true
 
 
@@ -79,6 +89,8 @@ func play(move: String) -> void:
 	if state.last in ["wrong", "slip"]:
 		_shake = 1.0
 	_rest = FLICK_REST
+	_back = RETURN_REST
+	_last = PuzzleKnot.vector_of(move)
 
 
 func _process(delta: float) -> void:
@@ -91,6 +103,7 @@ func _process(delta: float) -> void:
 	else:
 		_done_t += delta
 	_rest = maxf(0.0, _rest - delta)
+	_back = maxf(0.0, _back - delta)
 	_acc_t += delta
 	if _acc_t > FLICK_WINDOW:
 		_acc = Vector2.ZERO  # too slow to be a flick: start again
@@ -105,11 +118,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		get_viewport().set_input_as_handled()  # the view holds still while you tie
-		if _rest > 0.0:
-			return
+		var rel := (event as InputEventMouseMotion).relative
+		if _rest > 0.0 or (_back > 0.0 and rel.dot(_last) < 0.0):
+			return  # the same swipe, or the hand coming back from it
 		if _acc == Vector2.ZERO:
 			_acc_t = 0.0
-		_acc += (event as InputEventMouseMotion).relative
+		_acc += rel
 		if _acc.length() >= PuzzleKnot.FLICK_PX:
 			var m := PuzzleKnot.move_of(_acc)
 			_acc = Vector2.ZERO
