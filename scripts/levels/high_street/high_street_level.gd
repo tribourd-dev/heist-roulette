@@ -22,7 +22,7 @@ const FLOOR_COLOR := {
 
 
 ## The level's pacing (#622): between the Branch Office's (the defaults: police
-## 120/90/70 s, assault 75/60/45 s, a wave every 20 s, the score line a quarter
+## 140/110/70 s since #874, assault 75/60/45 s, a wave every 20 s, the score line a quarter
 ## of the loot, a $1,500 job bonus, full pay from 120 s, a $25,000 cap) and the
 ## Grand Bank's (GrandBankLevel.PACING) on every key; the score line fixed per
 ## crew size, between the bank's $12,000 and the Grand Bank's $15-25,000, on a

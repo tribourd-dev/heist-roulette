@@ -293,7 +293,7 @@ func test_loot_is_about_156k() -> void:
 
 
 func test_pacing_and_the_fixed_score_line() -> void:
-	assert_eq(heist.police_time(), 180.0, "Normal: twice the small maps' timer")
+	assert_eq(heist.police_time(), 180.0, "Normal: the Head Office's own, longer timer")
 	heist.difficulty = "hard"
 	assert_eq(heist.police_time(), 140.0)
 	heist.difficulty = "normal"

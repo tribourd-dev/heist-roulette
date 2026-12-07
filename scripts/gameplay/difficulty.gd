@@ -9,11 +9,17 @@ const DEFAULT := "normal"
 
 ## detect: guard/camera suspicion speed ×; police: seconds; assault: seconds of
 ## overtime and officers: per wave (#226); extra_guard: one more
-## patrol; witness: seconds to fill a civilian's meter; payout: take + job done ×.
+## patrol; witness: seconds to fill a civilian's meter; payout: take + job done ×;
+## alarm_delay: × a guard's wait before he hunts when the alarm rings (#874).
+## An easier bank (#874, 2026-12-07): the Informant is what makes a heist
+## interesting, so a sensible loyal crew should usually get away and the result
+## hang on the saboteur. Normal and Easy notice slower, witness slower and call
+## the police later; Hard is unchanged. A level's pacing can still override
+## "police" and "assault" (Pacing).
 const TABLE := {
-	"easy": {"name": "Easy", "detect": 0.7, "police": 120.0, "assault": 75.0, "officers": 2, "extra_guard": false, "witness": 2.0, "payout": 0.75},
-	"normal": {"name": "Normal", "detect": 1.0, "police": 90.0, "assault": 60.0, "officers": 2, "extra_guard": false, "witness": 1.5, "payout": 1.0},
-	"hard": {"name": "Hard", "detect": 1.35, "police": 70.0, "assault": 45.0, "officers": 3, "extra_guard": true, "witness": 1.0, "payout": 1.5},
+	"easy": {"name": "Easy", "alarm_delay": 1.0, "detect": 0.6, "police": 140.0, "assault": 75.0, "officers": 2, "extra_guard": false, "witness": 2.5, "payout": 0.75},
+	"normal": {"name": "Normal", "alarm_delay": 1.0, "detect": 0.75, "police": 110.0, "assault": 60.0, "officers": 2, "extra_guard": false, "witness": 2.0, "payout": 1.0},
+	"hard": {"name": "Hard", "alarm_delay": 0.0, "detect": 1.35, "police": 70.0, "assault": 45.0, "officers": 3, "extra_guard": true, "witness": 1.0, "payout": 1.5},
 }
 
 

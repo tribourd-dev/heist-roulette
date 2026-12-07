@@ -143,6 +143,83 @@ func test_the_chase_jogs_after_who_he_can_see_not_who_is_nearest() -> void:
 	assert_almost_eq(Vector2(g.velocity.x, g.velocity.z).length(), GuardScript.HUNT_SPEED, 0.05, "a hunting walk")
 
 
+## An easier bank (K5, #874): the alarm's reaction delay grows with distance,
+## is short up close and capped far away.
+func test_alarm_delay_grows_with_distance() -> void:
+	assert_eq(GuardScript.alarm_delay(0.0), GuardScript.ALARM_DELAY_BASE)
+	assert_almost_eq(GuardScript.alarm_delay(10.0), 2.5, 0.001)
+	assert_lt(GuardScript.alarm_delay(5.0), GuardScript.alarm_delay(15.0), "the nearer guard comes first")
+	assert_eq(GuardScript.alarm_delay(100.0), GuardScript.ALARM_DELAY_MAX, "capped")
+	assert_eq(GuardScript.alarm_delay(INF), GuardScript.ALARM_DELAY_MAX, "nobody to go for")
+
+
+## A guard who can't see anyone stands and takes the alarm in, then hunts; one
+## who sees someone jogs after them at once.
+func test_a_guard_waits_out_of_sight_but_not_in_sight() -> void:
+	var g: Node3D = null
+	for gg in heist.get_guards():
+		if gg.name == "GuardHall":
+			g = gg
+	g.process_mode = Node.PROCESS_MODE_INHERIT
+	g.set_physics_process(false)
+	g.global_position = Vector3(-8, 0, -7.5)
+	_p(HOST).global_position = Vector3(-8, 0.1, -12.5)  # 5 m, behind the shut office door
+	await wait_physics_frames(2)
+	assert_false(g._can_track(_p(HOST)))
+	heist.raise_alarm("test")
+	g._physics_process(0.02)  # the alarm's first step sets the wait
+	assert_true(g.alerted)
+	assert_almost_eq(g.alarm_wait, GuardScript.alarm_delay(5.0) - 0.02, 0.05, "about 1.5 s for 5 m")
+	g._chase(0.5, heist.get_catchable_players())
+	assert_eq(Vector2(g.velocity.x, g.velocity.z).length(), 0.0, "standing while he takes it in")
+	g._hear_alarm(2.0)  # counted down every step of the alarm, whatever he's doing
+	assert_eq(g.alarm_wait, 0.0)
+	g._chase(0.02, heist.get_catchable_players())
+	assert_almost_eq(Vector2(g.velocity.x, g.velocity.z).length(), GuardScript.HUNT_SPEED, 0.05, "then hunts")
+	# In sight: no wait at all.
+	g.alarm_wait = 3.0
+	_p(HOST).global_position = Vector3(-8, 0.1, -0.5)  # across the open hall
+	g._sight_left = 0.0
+	await wait_physics_frames(2)
+	g._chase(0.02, heist.get_catchable_players())
+	assert_eq(g.alarm_wait, 0.0, "seeing someone ends the wait")
+	assert_almost_eq(Vector2(g.velocity.x, g.velocity.z).length(), GuardScript.CHASE_SPEED, 0.05, "at a jog")
+	g.reset()
+	assert_eq(g.alarm_wait, 0.0, "reset clears it")
+
+
+## QA (#874): one wait per alarm. Getting up during it (out cold, tied,
+## tased) brings no new wait, and a new alarm brings a fresh one.
+func test_one_wait_per_alarm() -> void:
+	var g: Node3D = heist.get_guards()[0]
+	_p(HOST).global_position = g.global_position + Vector3(20, 0, 0)
+	heist.raise_alarm("test")
+	g._hear_alarm(0.02)
+	assert_almost_eq(g.alarm_wait, GuardScript.alarm_delay(20.0), 0.5, "set on the alarm's first step")
+	g._hear_alarm(10.0)
+	assert_eq(g.alarm_wait, 0.0, "waited out")
+	g.alerted = false  # what being out cold does to him each step
+	g._hear_alarm(0.02)
+	assert_eq(g.alarm_wait, 0.0, "up again: no new wait")
+	heist.cancel_alarm()
+	g._hear_alarm(0.02)
+	heist.raise_alarm("test")
+	g._hear_alarm(0.02)
+	assert_gt(g.alarm_wait, 0.0, "a new alarm: a new wait")
+
+
+## QA (#874): Hard is unchanged, so no wait there.
+func test_no_alarm_wait_on_hard() -> void:
+	assert_eq(Difficulty.value("hard", "alarm_delay"), 0.0)
+	assert_eq(Difficulty.value("normal", "alarm_delay"), 1.0)
+	heist.difficulty = "hard"
+	var g: Node3D = heist.get_guards()[0]
+	_p(HOST).global_position = g.global_position + Vector3(20, 0, 0)
+	heist.raise_alarm("test")
+	g._hear_alarm(0.02)
+	assert_eq(g.alarm_wait, 0.0)
+
+
 func _p(id: int) -> Node3D:
 	return players.get_node(str(id))
 

@@ -68,10 +68,15 @@ func test_guard_who_sees_a_downed_guard_raises_the_alarm() -> void:
 	assert_eq(heist.alarm_reason, guard.BODY_OUT_COLD_ALARM_TEXT)
 
 
+## Normal's sight speed (#874 made it slower than 1.0): times are scaled by it.
+func _slow() -> float:
+	return 1.0 / float(Difficulty.value("normal", "detect"))
+
+
 func test_tied_civilian_counts_too() -> void:
 	civ.global_position = guard.global_position + Vector3(0, 0, -4)
 	civ.cstate = Civilian.CState.TIED
-	_patrol(guard.BODY_TIME + guard.CONFIRM_TIME + 0.5)
+	_patrol((guard.BODY_TIME + guard.CONFIRM_TIME) * _slow() + 0.5)
 	assert_true(heist.is_alarm())
 	assert_eq(heist.alarm_reason, guard.BODY_TIED_ALARM_TEXT)
 
@@ -188,7 +193,7 @@ func test_he_walks_over_to_look() -> void:
 func test_a_body_doesnt_jump_start_spotting_the_crew() -> void:
 	other.global_position = guard.global_position + Vector3(0, 0, -4)
 	other.knock_out(45.0)
-	_patrol(guard.BODY_TIME + guard.CONFIRM_TIME * 0.8)
+	_patrol((guard.BODY_TIME + guard.CONFIRM_TIME * 0.8) * _slow())
 	assert_gt(guard._body_warn, 0.6)
 	var me: Node3D = heist.players_root.get_child(0)
 	me.global_position = guard.global_position + Vector3(0.5, 0, -3)

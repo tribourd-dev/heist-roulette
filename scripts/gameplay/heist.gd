@@ -65,7 +65,7 @@ const VAN_LEFT_X := -1.98
 ## start the job (host) and to leave, like its open back.
 const VAN_RADIO := Vector3(1.84, 1.39, DispatchVan.REAR_Z + 4.93)
 
-const POLICE_TIME := 90.0
+const POLICE_TIME := 110.0
 ## The score line (saboteur win plan): a getaway only counts for the crew with
 ## the job done or at least this share of the target's loot (not counting the
 ## job's own item) secured, rounded down to SCORE_ROUND.
