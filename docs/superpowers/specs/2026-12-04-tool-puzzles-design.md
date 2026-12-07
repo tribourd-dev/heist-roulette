@@ -134,7 +134,8 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 - Once the circle is closed, a suction cup appears: click it and the disc pops out.
 - Easier: double the tolerance, a slower meter.
 - Pad: circle the left stick; the trigger holds the wheel down.
-- Display cases (`display_case.gd`) and skylights (`skylight.gd`).
+- Display cases (`display_case.gd`), skylights (`skylight.gd`) and the glass doors and windows built on them (`glass_door.gd`).
+- As built (#631): off the line means more than 10 % of the radius (20 % made easier); the meter fills in about 0.6 s off it (1.25 s made easier) and drains slowly on it; a skylight's crack is heard in the room below, like its kick. The wheel bites at up to one turn in 2.6 s and skips (scores nothing) when rushed, which puts a practised cut, pop included, at about 3.2 s.
 
 #### Bolt cutters on a chain: pump (#632)
 

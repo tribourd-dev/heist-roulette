@@ -136,6 +136,7 @@ const EVENTS := {
 	"phone_repaired": {"sound": "", "at": ""},
 	"wire_spark": {"sound": "camera_zap", "at": "by"},  # a wrong wire while splicing (#628); its own zap to come (ASSET_MANIFEST)
 	"laptop_beep": {"sound": "mantrap_buzzer", "at": "by"},  # a wrong laptop password (#630): the man-trap buzzer until its own (ASSET_MANIFEST)
+	"glass_crack": {"sound": "lemon_snap", "at": "by"},  # a crack while tracing the glass cutter's circle (#631): a snap, not the alarmed smash; its own crack to come (ASSET_MANIFEST)
 	"pin_boing": {"sound": "confetti_pop", "at": "by"},  # a lockpick pin pushed too far (#629); its own boing to come (ASSET_MANIFEST)
 	"phone_call": {"sound": "phone_dial", "at": "by"},  # a call home (#513) or the informant's (#515): coin and dial, quiet (6 m), never a name
 	"police_called": {"sound": "phone_dial", "at": "civilian"},
