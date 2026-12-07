@@ -57,7 +57,7 @@ func test_level_prompt_reaches_player_through_routing() -> void:
 			t.carried_by = me.name.to_int()  # the panel needs the laptop (#43)
 	await wait_physics_frames(2)
 	me._update_interaction(0.016, true)
-	assert_eq(me.interact_prompt, "Hold E — Disable security cameras")
+	assert_eq(me.interact_prompt, "Press E — Disable security cameras", "the password puzzle opens on a press (#630)")
 
 
 func test_restraint_prompt_on_another_player() -> void:

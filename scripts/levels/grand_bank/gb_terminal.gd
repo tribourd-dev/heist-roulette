@@ -1,8 +1,8 @@
 class_name GBTerminal
 extends Obstacle
 ## A terminal, panel or controller a van tool works on the Grand Bank (stage 2,
-## #352), in the security panel's pattern (the laptop, with its two handshake
-## stops, #279): the checkpoint terminal (the day gate), the time-lock
+## #352), in the security panel's pattern (the laptop's password puzzle, #630,
+## with a sticky note nearby): the checkpoint terminal (the day gate), the time-lock
 ## controller in the server room (the time-lock gate) and the man-trap's panel
 ## (both doors held open; the jammer works there too).
 ##
@@ -45,7 +45,7 @@ func _offer(peer: int) -> Dictionary:
 		var lemons = heist.get_lemons() if heist.has_method("get_lemons") else null
 		if lemons != null and lemons.bluescreen:
 			return lemons.panel_offer()  # the lemon laptop (#336): smack it first
-		return {"prompt": action_text, "time": HACK_TIME, "tool": "laptop", "pins": SkillChecks.HACK_STOPS, "beat": "hack"}
+		return {"prompt": action_text, "time": HACK_TIME, "tool": "laptop", "puzzle": "password"}  # the password (#630)
 	return {"prompt": action_text, "time": JAM_TIME, "tool": t}
 
 

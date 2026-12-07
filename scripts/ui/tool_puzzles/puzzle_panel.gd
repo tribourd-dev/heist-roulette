@@ -20,6 +20,8 @@ extends CanvasLayer
 const WIDTH := 0.42
 const REOPEN_GAP_MS := 250
 const SHAKE := 8.0
+## The puzzle area's least height; a taller view (pins, password) gets its own.
+const SLOT_MIN := 260.0
 const RESEND := 1.0
 
 var player: Node
@@ -84,7 +86,7 @@ func _ready() -> void:
 	v.add_child(_help)
 	_slot = Control.new()
 	_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_slot.custom_minimum_size = Vector2(0, 260)
+	_slot.custom_minimum_size = Vector2(0, SLOT_MIN)
 	v.add_child(_slot)
 	_foot = Label.new()
 	_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -123,6 +125,27 @@ func progress(t: String) -> Dictionary:
 	return _progress.get(t, {}).get("state", {})
 
 
+## The host took our solve of `t` (PuzzleHost.solve_accepted): close, and
+## forget it even if we closed first (a kept solved state would send again).
+func accepted(t: String) -> void:
+	if _open and t == _target and _view != null and solved_state(_puzzle, _view.state):
+		close("solved")
+	_progress.erase(t)
+
+
+## Someone else's solve of `t` went through (PuzzleHost.solved_by_other):
+## what we had there is for a target that has changed (the cameras now off).
+func taken(t: String) -> void:
+	if _open and t == _target:
+		close("taken")
+	_progress.erase(t)
+
+
+## The tool the open puzzle is worked with ("" when closed): its sound loop plays (#630).
+func tool() -> String:
+	return str(_info.get("tool", "")) if _open else ""
+
+
 ## The host refused our opening of `target` (PuzzleHost.open_refused).
 func refused(t: String) -> void:
 	if _open and t == _target:
@@ -149,6 +172,7 @@ func open(provider: Node, target_id: String, info: Dictionary, layout_seed: int)
 	_view = make_view(_puzzle)
 	_view.setup(state, easy)
 	_view.mistake.connect(_on_mistake)
+	_slot.custom_minimum_size = Vector2(0, maxf(SLOT_MIN, _view.custom_minimum_size.y))  # each view its height
 	_slot.add_child(_view)
 	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_sent_steps = steps_of(_puzzle, state)
@@ -214,6 +238,8 @@ static func make_state(puzzle: String, target_id: String, layout_seed: int) -> D
 			return PuzzleWires.make(target_id, layout_seed)
 		"pins":
 			return PuzzlePins.make(target_id, layout_seed)
+		"password":
+			return PuzzlePassword.make(target_id, layout_seed)
 	return {}
 
 
@@ -223,6 +249,8 @@ static func make_view(puzzle: String) -> Control:
 			return WiresView.new()
 		"pins":
 			return PinsView.new()
+		"password":
+			return PasswordView.new()
 	return null
 
 
@@ -232,6 +260,8 @@ static func steps_of(puzzle: String, state: Dictionary) -> int:
 			return PuzzleWires.steps(state)
 		"pins":
 			return PuzzlePins.steps(state)
+		"password":
+			return PuzzlePassword.steps(state)
 	return 0
 
 
@@ -241,6 +271,8 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 			return PuzzleWires.solved(state)
 		"pins":
 			return PuzzlePins.solved(state)
+		"password":
+			return PuzzlePassword.solved(state)
 	return false
 
 
@@ -322,7 +354,7 @@ func _on_mistake(kind: String) -> void:
 	var heist = player.get("_heist") if player != null else null
 	if heist != null and heist.get_puzzles() != null:
 		heist.get_puzzles().request_mistake.rpc_id(1, _target, kind)
-	_lock = ToolPuzzles.lock_after(_puzzle)
+	_lock = ToolPuzzles.lock_after(_puzzle, bool(Settings.get_value("easy_timing")))
 	_shake = 1.0
 
 

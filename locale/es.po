@@ -2929,6 +2929,9 @@ msgstr ""
 msgid "Guards' break room"
 msgstr ""
 
+msgid "Guess the 3 symbols: a tick is in place, a dot is elsewhere. Look for a sticky note!"
+msgstr ""
+
 msgid "Guest"
 msgstr ""
 
@@ -4890,6 +4893,9 @@ msgid "P&U"
 msgstr ""
 
 msgid "PANIC ▲100"
+msgstr ""
+
+msgid "PASSWORD:"
 msgstr ""
 
 msgid "PAUSED"
@@ -8711,6 +8717,9 @@ msgstr ""
 msgid "busted"
 msgstr "detenido"
 
+msgid "cactus"
+msgstr ""
+
 msgid "cage"
 msgstr "jaula"
 
@@ -8718,6 +8727,9 @@ msgid "cash officer"
 msgstr ""
 
 msgid "cashier"
+msgstr ""
+
+msgid "cat"
 msgstr ""
 
 msgid "caught"
@@ -8783,6 +8795,9 @@ msgstr ""
 msgid "dock door"
 msgstr ""
 
+msgid "donut"
+msgstr ""
+
 msgid "door"
 msgstr "puerta"
 
@@ -8791,6 +8806,9 @@ msgstr ""
 
 msgid "driver"
 msgstr "conductor"
+
+msgid "duck"
+msgstr ""
 
 msgid "dumbwaiter"
 msgstr ""
@@ -8997,6 +9015,9 @@ msgid "slip gate"
 msgstr ""
 
 msgid "social"
+msgstr ""
+
+msgid "sock"
 msgstr ""
 
 msgid "staff door"

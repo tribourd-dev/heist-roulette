@@ -3921,6 +3921,10 @@ msgstr ""
 msgid "Guards' break room"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Guess the 3 symbols: a tick is in place, a dot is elsewhere. Look for a sticky note!"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "Guest"
 msgstr ""
@@ -6538,6 +6542,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/sell_bell.gd
 msgid "PANIC ▲100"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/sticky_notes.gd
+msgid "PASSWORD:"
 msgstr ""
 
 #: scripts/ui/pause_menu.gd
@@ -11660,6 +11668,10 @@ msgstr ""
 msgid "busted"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/puzzle_password.gd
+msgid "cactus"
+msgstr ""
+
 #: scripts/levels/casino_level.gd
 msgid "cage"
 msgstr ""
@@ -11671,6 +11683,10 @@ msgstr ""
 
 #: scripts/levels/high_street/hs_population.gd
 msgid "cashier"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_password.gd
+msgid "cat"
 msgstr ""
 
 #: scripts/ui/results_screen.gd
@@ -11759,6 +11775,10 @@ msgstr ""
 msgid "dock door"
 msgstr ""
 
+#: scripts/gameplay/tool_puzzles/puzzle_password.gd
+msgid "donut"
+msgstr ""
+
 #: scripts/gameplay/obstacles/keycard_door.gd
 msgid "door"
 msgstr ""
@@ -11769,6 +11789,10 @@ msgstr ""
 
 #: scripts/levels/depot_level.gd
 msgid "driver"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_password.gd
+msgid "duck"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_layers.gd
@@ -12049,6 +12073,10 @@ msgstr ""
 
 #: scripts/gameplay/route_board.gd
 msgid "social"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/puzzle_password.gd
+msgid "sock"
 msgstr ""
 
 #: scripts/levels/bank_level.gd

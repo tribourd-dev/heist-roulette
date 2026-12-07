@@ -34,10 +34,16 @@ var _open := {}  # host: peer -> {"target", "puzzle", "t", "pos" (the player's)}
 var _spent := {}  # host: "peer|target" -> seconds open over earlier openings
 var _mistakes := {}  # host: peer -> [times]
 var _marks := {}  # every peer: peer -> [mark node, ticks seen]
+## The laptop's sticky notes (#630; every peer builds its own, the same).
+var sticky_notes: StickyNotes
 
 
 func _ready() -> void:
 	NetUtil.add_sync(self, [".:working"])
+	sticky_notes = StickyNotes.new()  # the laptop's password on a wall nearby (#630)
+	sticky_notes.name = "StickyNotes"
+	sticky_notes.heist = heist
+	add_child(sticky_notes)
 
 
 func reset() -> void:
@@ -128,6 +134,49 @@ func open_refused(target: String) -> void:
 			panel.refused(target)
 
 
+## Host -> a client: your solve of `target` was accepted: close the panel
+## (the target may still offer the same puzzle, like the panel's cameras back
+## on, #630).
+@rpc("authority", "call_remote", "reliable")
+func solve_accepted(target: String) -> void:
+	for panel in get_tree().get_nodes_in_group("puzzle_panels"):
+		if panel.has_method("accepted"):
+			panel.accepted(target)
+
+
+## Host -> a client: someone else solved `target` (#630 review: two players
+## at the panel would switch the cameras off and straight back on).
+@rpc("authority", "call_remote", "reliable")
+func solved_by_other(target: String) -> void:
+	for panel in get_tree().get_nodes_in_group("puzzle_panels"):
+		if panel.has_method("taken"):
+			panel.taken(target)
+
+
+## Host: tell `peer` their solve of `target` went through, and end everyone
+## else's opening there (their time and progress were for what it was before).
+func tell_solved(peer: int, target: String) -> void:
+	_say(peer, target, true)
+	for other in _open.keys():
+		if other != peer and str(_open[other].target) == target:
+			_close(other, false)
+			_spent.erase("%d|%s" % [other, target])
+			_say(other, target, false)
+
+
+func _say(peer: int, target: String, mine: bool) -> void:
+	if peer == multiplayer.get_unique_id():
+		if mine:
+			solve_accepted(target)
+		else:
+			solved_by_other(target)
+	elif is_inside_tree() and peer in multiplayer.get_peers():
+		if mine:
+			solve_accepted.rpc_id(peer, target)
+		else:
+			solved_by_other.rpc_id(peer, target)
+
+
 ## Host: `sender` opened the puzzle on `target`. False if refused.
 func open_for(sender: int, target: String) -> bool:
 	if heist == null or target.length() > 128 or not heist.move_ok(sender):
@@ -163,6 +212,8 @@ func mistake_for(sender: int, target: String, kind: String) -> bool:
 		return false
 	if str(o.puzzle) == "pins" and kind == "boing":
 		_pin_boing(sender)  # the same on every door, whoever offers it (#629)
+	elif str(o.puzzle) == "password" and kind == "beep":
+		heist.heist_event.emit("laptop_beep", {"by": sender})  # a wrong password: a beep, no noise (#630)
 	elif found.provider.has_method("puzzle_mistake"):
 		found.provider.puzzle_mistake(sender, str(o.puzzle), kind)
 	else:

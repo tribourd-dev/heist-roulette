@@ -28,7 +28,8 @@ const DEFS := {
 	"heist_start_hud": {"timeout": 60.0, "about": "Bank heist start (#278): the role card shrinks into the objective corner on the first shot, used keys leave the status line, at most 4 text blocks 10 s in, Tab recalls the card"},  # i18n-ignore
 	"talk_text": {"timeout": 60.0, "about": "Bank (#383): face the Teller, tap the talk key (Y): a text box; W does not walk while typing; Enter sends to the Teller (direct); Esc cancels; Shift+Y sends to everyone nearby (group)"},  # i18n-ignore
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
-	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's two handshakes at the panel, the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
+	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's password at the panel (#630), the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
+	"puzzle_password": {"timeout": 120.0, "about": "Bank, guards on hold (#630): a sticky note near the security panel shows tonight's password; E with the laptop opens the password puzzle; a wrong guess beeps (keys locked 0.5 s, no noise); the rest worked out from the marks: cameras off. Back on by typing the note's password in one go; off again with the pad (stick and A)"},  # i18n-ignore
 	"puzzle_pins": {"timeout": 120.0, "about": "Bank, guards on hold (#629): lockpicks at the office door; E opens the pins puzzle (no hold); a loose pin goes nowhere; one pin set; the next pushed too far: boing (no noise), the set pin pops out; Esc keeps the rest; E reopens and the pins are pushed home: the door opens. Shut it again: picked with the pad (stick and right trigger)"},  # i18n-ignore
 	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
@@ -192,6 +193,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _puzzle_wires(r)
 		"puzzle_pins":
 			await _puzzle_pins(r)
+		"puzzle_password":
+			await _puzzle_password(r)
 		"punch":
 			await _punch(r)
 		"body_motion":
@@ -339,6 +342,11 @@ static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_labe
 	if panel != null and panel.is_open() and panel.view() is PinsView:
 		r.release("interact")  # the lockpicks are a puzzle now (#629): push the pins
 		return await solve_pins(r, panel, done, max_s, 0, shot_label, abort)
+	if panel != null and panel.is_open() and panel.view() is PasswordView:
+		r.release("interact")  # the laptop is a puzzle now (#630): guess the password
+		if shot_label != "":
+			await r.shot(shot_label)
+		return await solve_password(r, panel, done, max_s)
 	var t := 0.0
 	var presses := 0
 	while t < max_s and not done.call():
@@ -404,6 +412,62 @@ static func solve_pins(r: ScenarioRunner, panel: PuzzlePanel, done: Callable, ma
 		if is_instance_valid(v) and (v.locked or v.state.last == "boing"):
 			await r.wait(PuzzlePins.MISS_COST + 0.1)
 	r.note("lockpick pins pushed: %d" % drags)
+	await r.frames(2)
+	return done.call()
+
+
+## Every password the laptop could have (PuzzlePassword: 3 different symbols).
+static func _all_passwords() -> Array:
+	var out := []
+	var n := PuzzlePassword.SYMBOLS.size()
+	for a in n:
+		for b in n:
+			for c in n:
+				if a != b and b != c and a != c:
+					out.append([a, b, c])
+	return out
+
+
+## The laptop's password (#630) with mouse clicks, like a player who never
+## saw the note: each guess is the first password that fits everything shown
+## so far (the marks of every earlier guess). `wrong_first`: open with a guess
+## known to be wrong. Returns once `done` (or `max_s`); notes the guesses.
+static func solve_password(r: ScenarioRunner, panel: PuzzlePanel, done: Callable, max_s: float, wrong_first := false,
+		typed := [], guesses := [0]) -> bool:
+	var t0 := Time.get_ticks_msec()
+	while not done.call() and (Time.get_ticks_msec() - t0) / 1000.0 < max_s:
+		var v: PasswordView = panel.view() if panel.is_open() else null
+		if v == null:
+			await r.frames(2)
+			continue
+		if PuzzlePassword.solved(v.state):
+			await r.frames(2)  # the host is checking the time spent
+			continue
+		if v.locked:
+			await r.wait(0.1)
+			continue
+		var guess: Array = typed if not typed.is_empty() else []
+		if guess.is_empty():
+			for cand: Array in _all_passwords():
+				var fits := true
+				for g: Dictionary in v.state.guesses:
+					if PuzzlePassword.feedback(g.entry, cand) != g.marks:
+						fits = false
+						break
+				if wrong_first and fits and v.state.guesses.is_empty() and cand == v.state.password:
+					fits = false  # (a scripted fumble: not the right one first)
+				if fits:
+					guess = cand
+					break
+		typed = []
+		wrong_first = false
+		var at := v.get_global_rect().position
+		for i in PuzzlePassword.LENGTH:
+			if not v.state.locked[i]:
+				await r.click_at(at + v.key_pos(guess[i]), "key %s" % PuzzlePassword.SYMBOLS[guess[i]])
+		if is_instance_valid(v):
+			guesses[0] = v.state.guesses.size()
+	r.note("laptop password guesses: %d" % guesses[0])
 	await r.frames(2)
 	return done.call()
 
@@ -2103,13 +2167,13 @@ static func _skill_beats(r: ScenarioRunner) -> void:
 			g.process_mode = Node.PROCESS_MODE_DISABLED
 	if not await take_tool(r, "laptop"):
 		return
-	# The panel, on the office's north wall.
-	await place(r, Vector3(-8, 0.1, -20.4), client)
-	await r.aim_at(Vector3(-8, 1.3, -21.75))
+	# The panel, on the office's north wall (mirrored on odd seeds).
+	await place(r, _mx(r, Vector3(-8, 0.1, -20.4)), client)
+	await r.aim_at(_mx(r, Vector3(-8, 1.3, -21.75)))
 	var heard := [false]
 	_watch_using(r, "laptop", heard, 15.0)  # the laptop's loop runs during the hack
 	var hacked := await pick_lock(r, func() -> bool: return not h.cameras_on, 15.0, "beat_hack")
-	r.check("cameras off through the laptop's handshakes (hold E, press in the gold)", true, hacked)
+	r.check("cameras off through the laptop's password (#630)", true, hacked)
 	r.check("the laptop is in use during the hack (its sound loop)", true, heard[0])
 	await r.tap("drop")
 	# The tapes, upstairs by the monitors.
@@ -2391,6 +2455,82 @@ static func _puzzle_pins(r: ScenarioRunner) -> void:
 		await r.frames(2)
 	picked = await r.wait_for(func() -> bool: return h.office_door_open, 6.0)
 	r.check("picked with the pad (stick and trigger), no boing", [true, 1], [picked, boings[0]])
+
+
+## The laptop's password at the bank's security panel (#630), solo: the sticky
+## note, a wrong guess, deduction, the note's password in one go, then the pad.
+static func _puzzle_password(r: ScenarioRunner) -> void:
+	if not await host_from_menu(r):
+		return
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var h := r.heist()
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	if not await take_tool(r, "laptop"):
+		return
+	var beeps := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "laptop_beep":
+			beeps[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	var notes: StickyNotes = h.get_puzzles().sticky_notes
+	var note: WorldSign = notes.notes.get("panel")
+	var pw := PuzzlePassword.password("panel", h.layout_seed)
+	if not r.check("a sticky note by the panel", true, note != null):
+		return
+	var panel_at: Vector3 = h.level.obstacles.panel.global_position
+	var flat := Vector2(note.global_position.x - panel_at.x, note.global_position.z - panel_at.z).length()
+	r.check("it's near the panel (within 3 m) at about head height", true, flat <= StickyNotes.FAR + 0.3 and note.global_position.y > 1.0 and note.global_position.y < 2.0)
+	r.check("it shows tonight's password", true, PuzzlePassword.words("panel", h.layout_seed, TranslationServer.translate) in note.text)
+	r.note("the note says: %s" % note.text.replace("\n", " "))
+	await place(r, _mx(r, Vector3(-8, 0.1, -20.4)), false)
+	var aim := _mx(r, Vector3(-8, 1.3, -21.75))
+	await r.aim_at(note.global_position)
+	await r.shot("sticky_note")
+	await r.aim_at(aim)
+	await r.frames(3)
+	r.check("the prompt offers the hack as a press", true, "Disable security cameras" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the password puzzle", true, panel != null and panel.is_open() and panel.view() is PasswordView):
+		return
+	await r.frames(3)
+	r.shot("puzzle_password_open")
+	var guesses := [0]
+	var off := await solve_password(r, panel, func() -> bool: return not h.cameras_on, 20.0, true, [], guesses)
+	r.check("worked out from the marks: cameras off", [true, "solved"], [off, panel.last_close])
+	r.check("a wrong guess first, then at most 4 in all", true, guesses[0] >= 2 and guesses[0] <= 4)
+	r.check("each wrong guess beeped on the host; no noise, no alarm", [guesses[0] - 1, [], false], [beeps[0], noises, h.is_alarm()])
+	# Back on, with the note's password: one guess.
+	await r.wait(0.5)
+	await r.aim_at(aim)
+	await r.frames(3)
+	await r.tap("interact")
+	var t0 := Time.get_ticks_msec()
+	var one := [0]
+	var on := await solve_password(r, panel, func() -> bool: return h.cameras_on, 10.0, false, pw, one)
+	var took := (Time.get_ticks_msec() - t0) / 1000.0
+	r.note("with the note: %.2f s" % took)
+	r.check("the note's password in one go: cameras back on", [true, 1], [on, one[0]])
+	r.check("about the minimum with the note (under 3 s)", true, took < 3.0)
+	# The pad: the stick moves along the keys, A picks.
+	await r.wait(0.5)
+	await r.aim_at(aim)
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)  # interact
+	var v: PasswordView = panel.view()
+	if not r.check("the pad's X opened it", true, panel.is_open() and v != null):
+		return
+	for i in PuzzlePassword.LENGTH:
+		while v._pad_key != pw[i]:
+			await r.joy_flick(JOY_AXIS_LEFT_X, 1.0)
+		await r.joy_button(JOY_BUTTON_A)
+	var padded := await r.wait_for(func() -> bool: return not h.cameras_on, 6.0)
+	r.check("typed with the pad (stick and A): cameras off", true, padded)
 
 
 ## The right trigger at `value` (a pad event, like the runner's joy helpers).

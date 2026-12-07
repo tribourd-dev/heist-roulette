@@ -314,13 +314,13 @@ func test_easier_timing_reaches_pick_step() -> void:
 	assert_gt(easy.gauge.hi - easy.gauge.lo, normal.gauge.hi - normal.gauge.lo, "a wider gold zone")
 
 
-func test_the_panel_hack_has_handshakes() -> void:
+func test_the_panel_hack_is_the_password_puzzle() -> void:
 	for t in heist.get_tools():
 		if t.tool_id == "laptop":
 			t.carried_by = multiplayer.get_unique_id()
 	var offer: Dictionary = heist.get_interaction("panel", multiplayer.get_unique_id())
-	assert_eq(offer.get("pins", 0), SC.HACK_STOPS)
-	assert_eq(offer.get("beat", ""), "hack")
+	assert_eq(offer.get("puzzle"), "password", "the password, not the handshakes (#630)")
+	assert_false(offer.has("pins"))
 
 
 func test_the_tapes_offer_an_eject() -> void:
