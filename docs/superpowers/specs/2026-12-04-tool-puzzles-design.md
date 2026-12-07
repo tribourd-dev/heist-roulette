@@ -163,6 +163,7 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 - The hostage wriggles: a slack bar fills on its own over 4 s, and a wrong flick adds a third of it. A full bar is today's slip: the hostage yelps (`YELP_RADIUS`) and the tie loses `KNOT_SLIP`.
 - The host's `KNOT_WAIT` grows to fit (proposed 5 s).
 - Easier: the slack fills over 7 s and a wrong flick adds a sixth.
+- As built (#635): the mouse stays captured (the knot is a hold, not the tool puzzles' panel); its relative motion over 40 px within 0.15 s is a flick, and the view holds still. The host waits 7.5 s (`SkillChecks.ROPE_WAIT`), not 5 s, to cover Easier's 7 s of slack; the safe by ear keeps the needle and its own `KNOT_WAIT`.
 - Only tying people (`hostages.gd`). The Grand Bank's rope (`gal_rope.gd`, tying a rope to a rail, a plain 3 s hold) stays a hold: there's no one to wriggle.
 
 #### Jammer: tune the wave (#636)

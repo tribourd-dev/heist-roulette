@@ -63,7 +63,10 @@ const TAPE_STOPS := 1  # the security tapes (#279)
 ## long the host waits for the press, what a slip costs, how far the yelp carries.
 const KNOT_MIN := 0.45
 const KNOT_MAX := 0.65
-const KNOT_WAIT := 4.0  # covers a full slow sweep with Easier timing, plus lag
+const KNOT_WAIT := 4.0  # the safe by ear's click (SafeEar): a full slow sweep with Easier timing, plus lag
+## How long the host waits at a tie's knot (#635): the knot's slack filling with
+## Easier timing (PuzzleKnot.EASY_FILL), plus lag.
+const ROPE_WAIT := 7.5
 const KNOT_GRACE := 0.5  # on top of KNOT_WAIT on the host: the press has a network trip to make
 const KNOT_SLIP := 1.0
 const YELP_RADIUS := 7.0
@@ -186,7 +189,7 @@ static func pick_step(s: Dictionary, down: bool, pressed: bool, delta: float, ti
 static func tie_tick(t: float, knot: String, knot_t: float, delta: float, total: float, knot_at: float) -> Dictionary:
 	if knot == "waiting":
 		knot_t += delta
-		if knot_t > KNOT_WAIT + KNOT_GRACE:
+		if knot_t > ROPE_WAIT + KNOT_GRACE:
 			return {"t": maxf(0.0, t - KNOT_SLIP), "knot": "done", "knot_t": 0.0, "slipped": true}
 		return {"t": t, "knot": knot, "knot_t": knot_t, "slipped": false}
 	var nt := t + delta
