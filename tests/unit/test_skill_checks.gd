@@ -1,6 +1,7 @@
 extends GutTest
 ## Interactions with skill (#228, audit P6): drill jams (chance, re-engage
-## window, late penalty) and lockpick pins (needle, sweet spot, miss cost).
+## window, late penalty) and the needle gauge (sweet spot, Easier timing) the
+## safe by ear and the knots use; the lockpicks' old pins are a puzzle now (#627).
 
 const HeistScript := preload("res://scripts/gameplay/heist.gd")
 const SC := preload("res://scripts/gameplay/skill_checks.gd")
@@ -61,7 +62,7 @@ func test_needle_sweeps_back_and_forth() -> void:
 
 
 func test_sweet_spot() -> void:
-	for pin in SC.PINS:
+	for pin in 3:
 		var c := SC.zone_centre("office_door", pin)
 		assert_between(c - SC.ZONE / 2.0, 0.0, 1.0, "the whole spot is on the gauge")
 		assert_between(c + SC.ZONE / 2.0, 0.0, 1.0)
@@ -71,16 +72,9 @@ func test_sweet_spot() -> void:
 		assert_false(SC.pin_hit(c + SC.ZONE / 2.0 + 0.02, c), "just outside doesn't")
 
 
-func test_pins_are_spread_through_the_pick() -> void:
-	for i in SC.PINS:
-		assert_between(SC.pin_point(i), 0.1, 0.9)
-		if i > 0:
-			assert_gt(SC.pin_point(i), SC.pin_point(i - 1))
-
-
-func test_every_pin_is_reachable_in_one_sweep() -> void:
-	# A patient player can always hit it: the needle crosses the spot every sweep.
-	for pin in SC.PINS:
+func test_the_gold_is_reachable_in_one_sweep() -> void:
+	# A patient player can always hit it: the needle crosses the spot every sweep (the safe's clicks).
+	for pin in 3:
 		var c := SC.zone_centre("office_door", pin)
 		var hit := false
 		var t := 0.0
@@ -188,71 +182,6 @@ func test_bar_and_gauge_sit_under_every_prompt_line() -> void:
 
 # --- Review fixes ---
 
-## Run pick_step until the pick stops at a pin (holding E), returning the state.
-func _hold_to_pin(s: Dictionary, time := 3.0) -> Dictionary:
-	for i in 400:
-		s = SC.pick_step(s, true, false, 1.0 / 60.0, time, SC.PINS, "office_door", 7)
-		if not s.gauge.is_empty():
-			return s
-	return s
-
-
-## Wait at the pin until the needle is in the sweet spot, then press.
-func _press_in_zone(s: Dictionary, down: bool, time := 3.0) -> Dictionary:
-	for i in 400:
-		var g: Dictionary = s.gauge
-		if not g.is_empty() and g.needle >= g.lo + 0.01 and g.needle <= g.hi - 0.01:
-			return SC.pick_step(s, down, true, 1.0 / 60.0, time, SC.PINS, "office_door", 7)
-		s = SC.pick_step(s, down, false, 1.0 / 60.0, time, SC.PINS, "office_door", 7)
-	return s
-
-
-func test_tapping_at_a_pin_keeps_the_progress() -> void:
-	var s := _hold_to_pin({})
-	var at := float(s.hold)
-	s = SC.pick_step(s, false, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)  # let go to tap...
-	s = _press_in_zone(s, false)  # ...and tap in the gold (E released again straight after)
-	assert_eq(s.pins_set, 1, "pin set")
-	s = SC.pick_step(s, false, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
-	assert_almost_eq(float(s.hold), at, 0.05, "letting go after a pin pauses the pick, it doesn't start over")
-	assert_eq(s.pins_set, 1)
-
-
-func test_a_whole_pick_by_hold_and_tap() -> void:
-	var s := {}
-	var done := false
-	for pin in SC.PINS:
-		s = _hold_to_pin(s)
-		s = _press_in_zone(s, false)
-	for i in 400:
-		s = SC.pick_step(s, true, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
-		if s.done:
-			done = true
-			break
-	assert_true(done, "the lock opens")
-	assert_eq(s.pins_set, SC.PINS)
-
-
-func test_a_miss_costs_a_little_not_everything() -> void:
-	var s := _hold_to_pin({})
-	var at := float(s.hold)
-	# Press when the needle is clearly outside the spot.
-	for i in 400:
-		var g: Dictionary = s.gauge
-		if g.needle < g.lo - 0.05 or g.needle > g.hi + 0.05:
-			break
-		s = SC.pick_step(s, true, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
-	s = SC.pick_step(s, true, true, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
-	assert_eq(s.pins_set, 0)
-	assert_almost_eq(float(s.hold), at - SC.MISS_COST, 0.05, "lost MISS_COST seconds")
-
-
-func test_letting_go_before_the_first_pin_starts_over() -> void:
-	var s := SC.pick_step({}, true, false, 0.3, 3.0, SC.PINS, "office_door", 7)
-	s = SC.pick_step(s, false, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
-	assert_eq(s.hold, 0.0)
-
-
 func test_pick_timing_changes_with_the_layout() -> void:
 	var same := true
 	for s in [11, 12, 13, 14]:
@@ -307,13 +236,6 @@ func test_easier_timing_widens_the_spot_and_slows_the_needle() -> void:
 	assert_almost_eq(g.hi, 0.1 + SC.ZONE * SC.EASY_ZONE / 2.0, 0.001)
 
 
-func test_easier_timing_reaches_pick_step() -> void:
-	var s := _hold_to_pin({})
-	var normal := SC.pick_step(s, true, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7)
-	var easy := SC.pick_step(s, true, false, 1.0 / 60.0, 3.0, SC.PINS, "office_door", 7, true)
-	assert_gt(easy.gauge.hi - easy.gauge.lo, normal.gauge.hi - normal.gauge.lo, "a wider gold zone")
-
-
 func test_the_panel_hack_is_the_password_puzzle() -> void:
 	for t in heist.get_tools():
 		if t.tool_id == "laptop":
@@ -329,40 +251,6 @@ func test_the_tapes_offer_the_shelf() -> void:
 	var offer: Dictionary = rec.get_interaction("tapes", multiplayer.get_unique_id())
 	assert_eq(offer.get("puzzle"), "tapes", "tonight's tape on the shelf, not the eject gauge (#634)")
 	assert_false(offer.has("pins") or offer.has("beat"))
-
-
-func test_each_stop_says_what_it_is() -> void:
-	var P := preload("res://scripts/gameplay/player.gd")
-	assert_string_contains(P.stop_prompt("hack", 0, 2), "Handshake 1/2")
-	assert_string_contains(P.stop_prompt("pick", 2, 3), "Pin 3/3")
-
-
-func test_a_whole_hack_by_hold_and_tap_takes_longer_than_a_plain_hold() -> void:
-	var s := {}
-	var t := 0.0
-	var done := false
-	for i in 2000:
-		var g: Dictionary = s.get("gauge", {})
-		var pressed: bool = not g.is_empty() and g.needle >= g.lo + 0.01 and g.needle <= g.hi - 0.01
-		s = SC.pick_step(s, true, pressed, 1.0 / 60.0, 4.0, SC.HACK_STOPS, "panel", 3)
-		t += 1.0 / 60.0
-		if s.done:
-			done = true
-			break
-	assert_true(done, "the cameras go off")
-	assert_eq(s.pins_set, SC.HACK_STOPS)
-	assert_gte(t, 4.0, "never quicker than the hold itself (the host's HoldGate)")
-
-
-func test_the_tapes_have_one_eject() -> void:
-	assert_eq(SC.TAPE_STOPS, 1)
-	var s := {}
-	for i in 600:
-		s = SC.pick_step(s, true, false, 1.0 / 60.0, 2.5, SC.TAPE_STOPS, "tapes", 3)
-		if not s.gauge.is_empty():
-			break
-	assert_false(s.gauge.is_empty(), "the take stops for the eject")
-	assert_almost_eq(float(s.hold), 2.5 * SC.pin_point(0), 0.05, "halfway")
 
 
 func test_knot_point_is_partway_and_varies() -> void:

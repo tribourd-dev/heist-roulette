@@ -425,7 +425,7 @@ static func pick_lock(r: ScenarioRunner, done: Callable, max_s: float, shot_labe
 				await r.get_tree().physics_frame
 	r.release("interact")
 	await r.frames(2)
-	r.note("lockpick presses at pins: %d" % presses)
+	r.note("gauge presses (the safe's clicks): %d" % presses)
 	return done.call()
 
 

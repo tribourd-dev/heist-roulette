@@ -4099,11 +4099,6 @@ msgstr ""
 msgid "Hands where I can see them."
 msgstr ""
 
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Handshake %d/%d — press {interact} when the needle is in the gold"
-msgstr ""
-
 #: scripts/npc/npc_lines.gd
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
@@ -6810,11 +6805,6 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Pigeon jade"
-msgstr ""
-
-#: scripts/gameplay/player.gd
-#, c-format
-msgid "Pin %d/%d — press {interact} when the needle is in the gold"
 msgstr ""
 
 #: scripts/gameplay/tools.gd

@@ -3060,10 +3060,6 @@ msgstr "把手放在我看得见的地方！"
 msgid "Hands where I can see them."
 msgstr ""
 
-#, c-format
-msgid "Handshake %d/%d — press {interact} when the needle is in the gold"
-msgstr ""
-
 msgid "Hang on, is that a knot? Hang on!"
 msgstr ""
 
@@ -5093,10 +5089,6 @@ msgstr ""
 
 msgid "Pigeon jade"
 msgstr ""
-
-#, c-format
-msgid "Pin %d/%d — press {interact} when the needle is in the gold"
-msgstr "锁销 %d/%d — 指针进入金色区域时按 {interact}"
 
 msgid "Pistol"
 msgstr ""
