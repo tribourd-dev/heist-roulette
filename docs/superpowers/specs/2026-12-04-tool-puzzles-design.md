@@ -189,6 +189,7 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 - The dial turns with the mouse (drag sideways) instead of turning by itself; the direction to turn alternates per tumbler. The click still comes at a seeded point, and a press then catches it.
 - A thin waveform strip under the dial shows the click for players who can't hear it.
 - Noise still masks the click, exactly as now. Host-timed as now.
+- As built (#637): the click still comes after `TURN_TIME` of turning (not a seeded point: the dial's tests and dev runs time on it). The player's machine says "by hand" as the listening starts and reports turning ten times a second; the host turns the dial only within 0.3 s of a report of the tumbler's own direction (right, left, right), on its own step clock. Without "by hand" (scripted actors, dev runs, bots) the dial turns itself as before. The dial's panel sits at the bottom of the screen, under the HUD's needle gauge; the right stick turns it on a pad.
 
 ### Frisking
 
