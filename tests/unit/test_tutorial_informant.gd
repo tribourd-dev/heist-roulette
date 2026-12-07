@@ -46,7 +46,7 @@ func test_part_two_is_the_informants_loop() -> void:
 	var ids: Array[String] = []
 	for s in Tutorial.PART2:
 		ids.append(s.id)
-	assert_eq(ids, ["sab_start", "sab_mission", "sab_phone", "sab_call", "sab_van", "sab_ride", "reveal_2"])
+	assert_eq(ids, ["sab_start", "sab_mission", "sab_phone", "sab_call", "sab_van", "sab_ride", "reveal_2", "reveal_jobs"])
 	for s in Tutorial.PART2:
 		assert_false("tip off" in String(s.prompt), "the retired tip isn't taught: " + s.id)
 
@@ -145,6 +145,41 @@ func test_the_reveal_says_so_when_the_informant_didnt_win() -> void:
 	tut._on_event("ended", {"state": 3, "winner": "none"})
 	assert_eq(tut.current().id, "reveal_2")
 	assert_string_starts_with(I18n.show(tut.prompt_text), "No win this time")
+
+
+## #831: after the informant's reveal, a word on how real jobs start today.
+func test_real_jobs_follow_the_reveal() -> void:
+	_goto("reveal_2")
+	tut.skip_step()
+	assert_eq(tut.current().id, "reveal_jobs")
+	var text := I18n.show(tut.prompt_text)
+	for word in ["job board", "Head Office", "High Street", "route board", "hold {prep_board}", "Heisting for Dummies", "Character screen"]:
+		assert_string_contains(text, word)
+	tut.skip_step()
+	assert_true(tut.finished, "then the tutorial's done")
+	assert_true(tut.offer_advanced, "and Advanced training is offered")
+
+
+func test_the_demo_skips_the_real_jobs_card() -> void:
+	Demo.forced = true
+	_goto("reveal_2")
+	tut.skip_step()
+	Demo.forced = false
+	assert_true(tut.finished, "the demo has only the Branch Office: no card about the others")
+
+
+func test_play_again_during_the_reveals_ends_without_an_offer() -> void:
+	_goto("reveal_jobs")
+	tut._on_event("started", {})
+	assert_true(tut.finished)
+	assert_false(tut.offer_advanced, "no Advanced training offer in the middle of a heist")
+	assert_false(heist.practice_score_line, "free practice from here")
+
+
+func test_ending_early_shows_the_informant_reveal_first() -> void:
+	_goto("sab_call")
+	tut._on_event("ended", {"state": 3, "winner": "none"})
+	assert_eq(tut.current().id, "reveal_2", "not straight to the last step")
 
 
 func test_the_reveal_cheers_the_informants_win() -> void:

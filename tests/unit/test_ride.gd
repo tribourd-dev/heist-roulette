@@ -377,19 +377,6 @@ func test_a_stale_arrival_lets_go_and_reset_clears_the_brake() -> void:
 	assert_true(h.riding())
 
 
-func test_hires_are_settled_once_the_van_brakes() -> void:
-	var h := _build()
-	var ride: Ride = h.get_ride()
-	ride.set_process(false)
-	_player(h, 1, Ride.spawn_point(0))
-	var plan: Planning = h.get_node("Planning")
-	assert_false(plan.get_interaction("plan:cleaner", 1).is_empty(), "hiring on the ride")
-	ride.depart()
-	assert_true(plan.get_interaction("plan:cleaner", 1).is_empty(), "not once it brakes")
-	plan.toggle("cleaner")
-	assert_false(plan.is_hired("cleaner"))
-
-
 func test_a_joiner_takes_a_free_spot_in_the_cargo() -> void:
 	var h := _build()
 	_player(h, 1, Ride.spawn_point(0))
@@ -460,27 +447,15 @@ func test_no_dusk_behind_the_menu() -> void:
 	assert_false(Network.is_online(), "but the menu has no session, so Lighting leaves the day as it is")
 
 
-## The hired-help signs sit on a board in the cargo and their text fits it
-## (the bulkhead's rule), whatever the language does to its length.
-func test_the_hired_help_board_fits_its_text() -> void:
+## The hired-help board is gone (#831, owner's call): nothing in the cargo
+## offers hires, and the brief has no "HIRED:" lines.
+func test_no_hired_help_board_in_the_cargo() -> void:
 	var h := _build()
 	await wait_process_frames(2)
-	var plan: Node = h.get_node("Planning")
-	assert_true(plan.get_node("PlanBoard").visible, "the board shows on the ride")
-	var labels: Array = plan._labels.values()
-	labels.append(plan._header)
-	for label: Label3D in labels:
-		var size: Vector2 = Planning.HEADER_TEXT if label == plan._header else Planning.SIGN_TEXT
-		assert_true(label.autowrap_mode != TextServer.AUTOWRAP_OFF, "it wraps")
-		assert_lte(HeistScript.brief_board_height(label.text, label.font_size, label.pixel_size, size.x), size.y + 0.001,
-			"'%s' fits its %.2f m" % [label.text.get_slice("\n", 0), size.y])
-		assert_almost_eq(label.width * label.pixel_size, size.x, 0.01, "as wide as the board")
-	# A long translation shrinks rather than spills.
-	var sign: Label3D = labels[0]
-	plan._fit(sign, "x".repeat(400), Planning.SIGN_TEXT)
-	assert_lt(sign.pixel_size, HeistScript.BRIEF_PX, "shrunk")
-	var board_top := Planning.BOARD_Y + Planning.BOARD_SIZE.x / 2.0
-	assert_lt(plan._header.position.y + Planning.HEADER_TEXT.y / 2.0, board_top, "the header stays on the board")
+	assert_null(h.get_node_or_null("Planning"), "no planning board")
+	assert_false(h.has_method("get_planning"))
+	for line in h.brief():
+		assert_false(I18n.show(line).begins_with("HIRED"), "no hires in the brief")
 
 
 func test_the_arrival_reveal_frames_the_target_from_over_the_van() -> void:

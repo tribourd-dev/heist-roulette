@@ -37,7 +37,7 @@ func _use(peer: int) -> void:
 	_open()
 
 
-## Host: the hired cleaner dealt with it before the heist (planning, #206).
+## Host: taken without a fuss (the tutorial clears it so tapes stay Advanced training's lesson).
 func take_quietly() -> void:
 	_open()
 

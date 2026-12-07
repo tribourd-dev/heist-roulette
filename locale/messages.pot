@@ -1951,11 +1951,6 @@ msgstr ""
 msgid "Canapé? They're mostly air."
 msgstr ""
 
-#: scripts/gameplay/planning.gd
-#, c-format
-msgid "Cancel the %s"
-msgstr ""
-
 #: scripts/levels/chemical_level.gd
 msgid "Canopy"
 msgstr ""
@@ -2161,10 +2156,6 @@ msgstr ""
 #: scripts/gameplay/heist.gd
 #, c-format
 msgid "Clean getaway! The crew escaped with $%s."
-msgstr ""
-
-#: scripts/gameplay/planning.gd
-msgid "Cleaner"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd
@@ -3063,7 +3054,7 @@ msgid "Empty but for the ribbon"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, but everyone hears it.)"
+msgid "Empty hands and a mask: {fire} punches. Knock out the training mannequin. (Guards and customers drop like this too, limp as a noodle, but everyone hears it.)"
 msgstr ""
 
 #: scripts/levels/grand_bank/roles/vpo_digits.gd
@@ -3280,7 +3271,7 @@ msgid "Field training complete! Leave from the pause menu, or play again."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "Field training. Before a job, the host can hire help at the planning board, the signs on the left-hand wall inside the van (the tools are on the right). Hire the inside man (hold {interact})."
+msgid "Field training: the rough stuff, done nicely. Start the heist at the van."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -3991,15 +3982,6 @@ msgstr ""
 msgid "HIGH STREET — the branch with the vault two floors down"
 msgstr ""
 
-#: scripts/gameplay/planning.gd
-msgid "HIRED HELP (host: hold E) — paid from the take"
-msgstr ""
-
-#: scripts/gameplay/planning.gd
-#, c-format
-msgid "HIRED: %s — %s"
-msgstr ""
-
 #: scripts/gameplay/ride.gd
 msgid "HOLD ON"
 msgstr ""
@@ -4301,15 +4283,6 @@ msgstr ""
 #: scripts/gameplay/tutorial.gd
 #, c-format
 msgid "Hint: %s"
-msgstr ""
-
-#: scripts/gameplay/planning.gd
-#, c-format
-msgid "Hire the %s (%d%% of the take)"
-msgstr ""
-
-#: scripts/gameplay/progression.gd
-msgid "Hired help"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -4779,10 +4752,6 @@ msgstr ""
 
 #: scripts/levels/bank_level.gd
 msgid "Inside job: the teller"
-msgstr ""
-
-#: scripts/gameplay/planning.gd
-msgid "Inside man"
 msgstr ""
 
 #: scripts/levels/high_street/hs_vault_routes.gd
@@ -6690,10 +6659,6 @@ msgstr ""
 msgid "Perks"
 msgstr ""
 
-#: scripts/gameplay/planning.gd
-msgid "Phone tap"
-msgstr ""
-
 #: scripts/gameplay/holdup_lines.gd
 msgid "Phone. Slide it over."
 msgstr ""
@@ -6795,10 +6760,6 @@ msgstr ""
 
 #: scripts/gameplay/unlocks.gd
 msgid "Plain"
-msgstr ""
-
-#: scripts/ui/main_menu.gd
-msgid "Planning, punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
@@ -7036,6 +6997,10 @@ msgstr ""
 msgid "Pump room"
 msgstr ""
 
+#: scripts/ui/main_menu.gd
+msgid "Punches, phones, the knot, weapons, the negotiator and the police, about 5 minutes"
+msgstr ""
+
 #: scripts/gameplay/obstacles/push_bar_door.gd
 msgid "Push the bar"
 msgstr ""
@@ -7214,6 +7179,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Reading room"
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
+msgid "Real jobs start in the van on the way there: the host picks tonight's target on the job board: the bank's Head Office or its High Street branch. There the crew votes a way into the vault on the route board, hold {prep_board} for the prep board, and Heisting for Dummies hangs on the rack if you're stuck. Dress up your crew member on the Character screen."
 msgstr ""
 
 #: scripts/levels/jewelry_level.gd
@@ -8735,7 +8704,7 @@ msgid "That's exactly what someone up to something would say."
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "That's field training: the planning board, punches, phones, the knot, weapons, the negotiator and the police. Good luck out there."
+msgid "That's field training: punches, phones, the knot, weapons, the negotiator and the police. Good luck out there."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -9432,10 +9401,6 @@ msgstr ""
 msgid "The host ended the game."
 msgstr ""
 
-#: scripts/gameplay/planning.gd
-msgid "The host hires help here"
-msgstr ""
-
 #: scripts/gameplay/heist.gd
 msgid "The host picks the job"
 msgstr ""
@@ -9464,10 +9429,6 @@ msgstr ""
 
 #: scripts/gameplay/tutorial.gd
 msgid "The informant wins. On a real job the crew can stop you: keep the phones dead, watch who wanders off, tie up the informant and leave them behind. Now try it with friends!"
-msgstr ""
-
-#: scripts/gameplay/tutorial.gd
-msgid "The inside man opens the office for you on a real job. Start the heist at the van."
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -9694,7 +9655,7 @@ msgid "The pay phone hangs on a wall inside the warehouse: its sign says LINE CU
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
-msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}."
+msgid "The pistol hangs on the rack inside the van. Aim at the guard within 8 m and hold {takedown}. Put the gun away and {talk_to_npc} just talks: anyone on a job will chat back."
 msgstr ""
 
 #: scripts/levels/casino_level.gd
@@ -10525,6 +10486,10 @@ msgid "Tutorial"
 msgstr ""
 
 #: scripts/gameplay/tutorial.gd
+msgid "Tutorial complete! Advanced training is in the main menu."
+msgstr ""
+
+#: scripts/gameplay/tutorial.gd
 msgid "Tutorial complete! Next up: Advanced training, about 5 minutes of tapes and takedowns. Or leave from the pause menu."
 msgstr ""
 
@@ -10955,10 +10920,6 @@ msgstr ""
 #: scripts/levels/grand_bank/gb_vault_routes.gd
 #: scripts/levels/high_street/hs_vault_routes.gd
 msgid "Walk in the front door as customers"
-msgstr ""
-
-#: scripts/gameplay/tutorial.gd
-msgid "Walk into the van by its open back: three signs on the left-hand wall. Each hire costs a share of the take."
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_vault_routes.gd
@@ -11944,10 +11905,6 @@ msgstr ""
 msgid "no saboteur"
 msgstr ""
 
-#: scripts/gameplay/planning.gd
-msgid "nothing goes on the security tapes"
-msgstr ""
-
 #: scripts/ui/prep_board.gd
 msgid "nothing yet"
 msgstr ""
@@ -12301,20 +12258,12 @@ msgstr ""
 msgid "the marked display case"
 msgstr ""
 
-#: scripts/gameplay/planning.gd
-msgid "the office or staff door starts unlocked"
-msgstr ""
-
 #: scripts/levels/high_street/hs_mine_breach.gd
 msgid "the old coal workings"
 msgstr ""
 
 #: scripts/levels/high_street/hs_room_roles.gd
 msgid "the override, keyed in"
-msgstr ""
-
-#: scripts/gameplay/planning.gd
-msgid "the pay phone starts cut"
 msgstr ""
 
 #: scripts/levels/grand_bank/gb_keyring.gd

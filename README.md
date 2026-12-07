@@ -36,7 +36,7 @@ Click into the window, then:
 | Shift | Sprint (not while carrying loot) |
 | Space | Jump (not while carrying loot) |
 | **E (hold)** | Use: pick up a tool or loot, crack the vault (drill), work the security panel (laptop), open the office door (lockpicks, or break it loudly), jam a camera (jammer), grab and escort the teller (keep holding), grab, tie up or untie a civilian, take the security tapes, free a caught teammate, leave in the van |
-| **E (hold), staging, host** | At the van: start the heist, pick the next job and the difficulty, and hire help on the van's east side (inside man, phone tap, cleaner; each costs a share of the take) |
+| **E (hold), staging, host** | At the van: start the heist, pick the next job and the difficulty |
 | **G** | Drop what you're holding (a tool, loot or a dragged hostage: one hand) |
 | **Q** | Throw what you're holding where you're looking (it lands as a dropped bag; landing in the green zone doesn't secure it) |
 | **C** (R3) | Crouch / stand: slow, low and silent. Walking is heard by guards within 3 m and sprinting within 9 m once you're masked (walls muffle it); crouched you make no noise and guards spot you from only 60% as far |
