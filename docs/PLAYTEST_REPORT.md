@@ -17,6 +17,15 @@
 
 Automated cover so far: GUT per puzzle and the `puzzle_*` scenarios (headless and windowed), by Claude; they prove function, not fun.
 
+## An easier bank (#874): pending: human
+
+For humans to tick; an agent never ticks these. No bot can measure this change (K58): the crew bot is stuck in the hall on main, and the scripted stealth route doesn't react to being noticed.
+
+- [ ] On Normal, does a careful loyal crew usually get away? Does the bank now feel too easy?
+- [ ] With the slower "?" and witness meter, do players notice in time and back off?
+- [ ] When the alarm rings, do the guards arriving one after another feel recoverable, not toothless?
+- [ ] Do games now end more often on the Informant (caught red-handed or found out) than on the bank?
+
 ## The Informant (#511-#519): pending: human
 
 For humans to tick; an agent never ticks these. The loop runs by script (`--dev-informant-run`: `done: 3/3`); none of this has been played by people.

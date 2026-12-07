@@ -8,7 +8,9 @@ extends CharacterBody3D
 ##   SEARCH_TIME seconds before going back to its route. Halfway to the alarm
 ##   (CALL_AT), it calls guards within CALL_RADIUS over to look too.
 ## Alarm: chases the nearest free player it can see at a jog (CHASE_SPEED);
-##   seeing nobody, heads for the nearest at HUNT_SPEED. Reaching someone, he
+##   seeing nobody, heads for the nearest at HUNT_SPEED, but only after a
+##   moment to react (alarm_delay(), longer the further he is: K5, #874), so the
+##   guards arrive one after another. Reaching someone, he
 ##   lunges and grabs them (GuardCatch): GRABBING, he stands and cuffs them over
 ##   a few seconds while they wriggle and the crew can rescue them; wriggled
 ##   free or bonked, he's dizzy for a moment (pinwheeling, `dizzy`). With nobody
@@ -40,6 +42,14 @@ const CHASE_SPEED := 5.4
 const UNREACHABLE_HOLD := 1.0
 const UNREACHABLE_NEAR := 1.0
 const HUNT_SPEED := 4.0
+## An easier bank (K5, #874): when the alarm goes off, a guard who can't see
+## anyone waits ALARM_DELAY_BASE + ALARM_DELAY_PER_M s a metre from the nearest
+## player (at most ALARM_DELAY_MAX) before he heads for the crew, so the guards
+## arrive one after another instead of all within about 3 s. One who sees
+## someone chases at once. Scaled by the tier's "alarm_delay" (none on Hard).
+const ALARM_DELAY_BASE := 0.5
+const ALARM_DELAY_PER_M := 0.2
+const ALARM_DELAY_MAX := 5.0
 ## Seconds between a chasing guard's checks of whom he can see (pre-assault).
 const SIGHT_RECHECK := 0.15
 const VIEW_RANGE := 11.0
@@ -176,6 +186,10 @@ var _flop_t := INF  # every peer: seconds into going out cold (Bonk.flop_roll, #
 var _was_down := false  # every peer
 ## Host: seconds left taking cover from a warning shot (chasing guards stop).
 var cover_left := 0.0
+## Host: seconds left reacting to the alarm before he hunts (alarm_delay()).
+var alarm_wait := 0.0
+## Host: this alarm's wait has been set (cleared when the alarm ends).
+var _alarm_heard := false
 
 var _visuals: Array[Node3D] = []
 ## The cartoon body (ToonNpc, #333); the capsule meshes hide when it builds.
@@ -494,6 +508,8 @@ func reset() -> void:
 	dizzy = false
 	_dizzy_left = 0.0
 	cover_left = 0.0
+	alarm_wait = 0.0
+	_alarm_heard = false
 	position = _home
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -1018,6 +1034,7 @@ func _physics_process(delta: float) -> void:
 	if heist.level != null and global_position.y < heist.level.lowest_floor() - 10.0:
 		position = _home  # fell off the map (storeys)
 		velocity = Vector3.ZERO
+	_hear_alarm(delta)
 	if is_out():
 		_step_out(delta)
 		return
@@ -1315,6 +1332,12 @@ func _chase(delta: float, free_players: Array[Node3D]) -> void:
 	if target == null:
 		_pile_on(delta)  # nobody left running: help cuff a teammate's catch
 		return
+	if in_sight:
+		alarm_wait = 0.0  # someone in view: no more waiting
+	elif alarm_wait > 0.0:  # still taking in the alarm (_hear_alarm counts it down)
+		velocity = Vector3.ZERO
+		_face(target.global_position, delta)
+		return
 	if Storey.near(global_position, target.global_position, CATCH_RANGE) and _can_track(target) \
 			and heist.guard_grab(target.name.to_int(), self):
 		return  # in reach, nothing solid between (a vent's side, #259): grabbed
@@ -1375,6 +1398,41 @@ static func reach_proxy(path: PackedVector3Array, reachable: bool, final: Vector
 	if final.distance_to(goal) <= UNREACHABLE_NEAR:
 		return Vector3.INF
 	return final
+
+
+## Pure: seconds a guard `distance` metres from the nearest player waits when
+## the alarm goes off before he hunts (K5, #874).
+static func alarm_delay(distance: float) -> float:
+	if not is_finite(distance):
+		return ALARM_DELAY_MAX
+	return clampf(ALARM_DELAY_BASE + ALARM_DELAY_PER_M * maxf(0.0, distance), 0.0, ALARM_DELAY_MAX)
+
+
+## Host, every step: the alarm's reaction wait. Set once, on the step this
+## alarm starts (not when he gets up during it: knocked out, tied, tased or
+## held up, he wakes with no new wait), scaled by the tier ("alarm_delay": 0 on
+## Hard), and counted down on every step of the alarm whatever he's doing
+## (cover, pile-on, dizzy), so the waits never stack.
+func _hear_alarm(delta: float) -> void:
+	if not heist.is_alarm():
+		_alarm_heard = false
+		alarm_wait = 0.0
+		return
+	if not _alarm_heard:
+		_alarm_heard = true
+		alarm_wait = 0.0
+		if not police and not on_rail and not is_out():
+			alarm_wait = alarm_delay(_nearest_distance(heist.get_catchable_players())) 				* float(Difficulty.value(Difficulty.of(heist), "alarm_delay"))
+		return
+	alarm_wait = maxf(0.0, alarm_wait - delta)
+
+
+## The distance to the nearest of `players`, INF with none.
+func _nearest_distance(players: Array[Node3D]) -> float:
+	var best := INF
+	for p in players:
+		best = minf(best, global_position.distance_to(p.global_position))
+	return best
 
 
 ## Pure: how fast a chasing guard moves: a jog with someone in sight, a

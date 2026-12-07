@@ -62,15 +62,20 @@ func test_noticing_takes_a_moment() -> void:
 	assert_false(heist.is_alarm())
 
 
+## Normal's sight speed (#874 made it slower than 1.0): times below are scaled by it.
+func _slow() -> float:
+	return 1.0 / float(Difficulty.value("normal", "detect"))
+
+
 func test_a_full_meter_warns_first_then_alarms() -> void:
 	me.global_position = guard.global_position + Vector3(0, 0, -3)
-	_patrol(1.3)
+	_patrol(1.3 * _slow())
 	assert_eq(guard.suspicion, 1.0)
 	assert_gt(guard.warning, 0.0, "he warns")
 	assert_false(heist.is_alarm(), "not yet")
 	var bubble := guard.get_node_or_null("SpeechBubble") as Label3D
 	assert_not_null(bubble, "he shouts it (over his head, in the captions)")
-	_patrol(GuardScript.CONFIRM_TIME + 0.2)
+	_patrol(GuardScript.CONFIRM_TIME * _slow() + 0.2)
 	assert_true(heist.is_alarm(), "you stayed in sight: the alarm")
 
 
@@ -100,13 +105,13 @@ func test_cameras_warn_too() -> void:
 	_stand_in_front_of(cam)
 	assert_ne(cam._seen_player(), 0, "the test stands in the camera's view")
 	var t := 0.0
-	while t < 1.8:
+	while t < 1.8 * _slow():
 		cam._physics_process(0.1)
 		_stand_in_front_of(cam)  # it sweeps: keep in its cone
 		t += 0.1
 	assert_false(heist.is_alarm(), "a camera warns first")
 	assert_gt(cam.warning, 0.0, "red light, a beep")
-	while t < 1.8 + CameraScript.CONFIRM_TIME + 0.5 and not heist.is_alarm():
+	while t < (1.8 + CameraScript.CONFIRM_TIME) * _slow() + 0.5 and not heist.is_alarm():
 		cam._physics_process(0.1)
 		_stand_in_front_of(cam)
 		t += 0.1

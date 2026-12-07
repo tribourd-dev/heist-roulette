@@ -28,7 +28,7 @@ enum CState { IDLE, WITNESS, RUN, PANIC, HELD, TIED, OUT, CALL, RELEASED }
 
 const VIEW_RANGE := 9.0
 const VIEW_HALF_ANGLE := 35.0
-const WITNESS_TIME := 1.5
+const WITNESS_TIME := 2.0
 const DRAIN_RATE := 0.5   # meter per second, out of sight
 const WALK_SPEED := 1.6
 const RUN_SPEED := 4.0

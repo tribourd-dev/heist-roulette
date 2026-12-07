@@ -53,7 +53,8 @@ func _spotted_within(seconds: float, dist := 5.0) -> bool:
 
 func test_a_real_guard_spots_you_fast() -> void:
 	assert_false(_spotted_within(2.0), "a normal guard notices, then warns: no alarm in the first 2 s (playtest)")
-	assert_true(_spotted_within(4.0), "control: stay in view (6 s in all) and a normal guard raises it")
+	# Normal notices at 0.75x since #874: 4 s becomes about 5.3 s.
+	assert_true(_spotted_within(4.0 / float(Difficulty.value("normal", "detect"))), "control: stay in view and a normal guard raises it")
 
 
 func test_a_rail_guard_gives_you_time() -> void:
