@@ -265,8 +265,11 @@ func test_stepping_away_buys_little_time() -> void:
 	assert_gt(PuzzleWave.WINDOW / PuzzleWave.REST_RATE, PuzzleWave.WHINE_RECHARGE, "a whole fresh try takes longer than a whine's recharge")
 	assert_eq(float(PuzzlePanel.kept_state(kept, "wave", 1000 + 60000).t), 0.0)
 	var whined := PuzzleWave.tick(s, PuzzleWave.WINDOW)
-	assert_eq(PuzzlePanel.kept_state({"state": whined, "puzzle": "wave", "closed_ms": 1000}, "wave", 1500), {},
-		"whined: fresh at once (another, charged jammer)")
+	var again := PuzzlePanel.kept_state({"state": whined, "puzzle": "wave", "closed_ms": 1000}, "wave", 1500)
+	assert_false(PuzzleWave.over(again), "back at once: open again...")
+	assert_eq(PuzzleWave.tick(again, 0.016).last, "whine", "...at the brink: a refused whine comes straight back (#638 review)")
+	assert_eq(PuzzlePanel.kept_state({"state": whined, "puzzle": "wave", "closed_ms": 1000}, "wave", 1000 + 16000), {},
+		"whined and recharged since: a fresh try")
 
 
 # --- The host, with the bank's cameras ----------------------------------------------

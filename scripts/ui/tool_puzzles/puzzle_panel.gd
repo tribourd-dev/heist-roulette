@@ -341,9 +341,18 @@ static func kept_state(kept: Dictionary, puzzle: String, now_ms: int, rev := 0) 
 	if int(state.get("rev", 0)) != rev or str(kept.get("puzzle", puzzle)) != puzzle:
 		return {}  # repaired since, or another puzzle at the same target (the phone's tangle, then its splice)
 	if puzzle == "wave" and not state.is_empty():
+		var away := (now_ms - int(kept.get("closed_ms", now_ms))) / 1000.0
 		if PuzzleWave.over(state):
-			return {}  # the jammer whined (#636): its next charge is a fresh try
-		return PuzzleWave.rested(state, (now_ms - int(kept.get("closed_ms", now_ms))) / 1000.0)  # stepping away buys little time
+			if away > ToolPuzzles.KEEP_CONTINUOUS:
+				return {}  # whined or jammed (#636), and recharged since: the next charge is a fresh try
+			# Back within moments: the host may have refused that whine or jam (moved,
+			# its rate cap): at the brink again, so a whine comes straight back (#638 review).
+			var again := state.duplicate(true)
+			again.whined = false
+			again.done = false
+			again.held = 0.0
+			return again
+		return PuzzleWave.rested(state, away)  # stepping away buys little time
 	if puzzle in ToolPuzzles.CONTINUOUS and not state.is_empty() and 			now_ms - int(kept.get("closed_ms", now_ms)) > int(ToolPuzzles.KEEP_CONTINUOUS * 1000.0):
 		return {}
 	return state
