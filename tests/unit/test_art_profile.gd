@@ -125,3 +125,29 @@ func test_the_fog_is_warm_inside_cool_outside_and_dims_with_the_room() -> void:
 	assert_eq(env.fog_light_color, inside.colour)
 	assert_almost_eq(env.fog_light_energy, 0.35, 0.001)
 	assert_eq(env.fog_sky_affect, 0.0, "the sky keeps Lighting's colour")
+
+
+func test_underground_the_ambient_is_the_profiles_own_warm_dark() -> void:
+	# #870: unlit rock in the mine went blue under the sky's ambient light. Inside a level's
+	# under_bounds the ambient is the profile's own; outside, Lighting's, untouched.
+	var p := ArtProfileScript.high_street()
+	var sky := Color(0.75, 0.82, 0.95)
+	assert_eq(p.underground_at(Vector3(-8, -9, -8)), 0.0, "no boxes: the sky reaches everywhere")
+	assert_eq(p.ambient_at(Vector3(-8, -9, -8), sky, 1.0).colour, sky, "and the ambient is Lighting's")
+	var boxes: Array[AABB] = [AABB(Vector3(-10, -10, -10), Vector3(5, 3, 5)), AABB(Vector3(0, -10, -10), Vector3(5, 3, 5))]
+	p.under_bounds = boxes
+	p.under_margin = 1.0
+	assert_eq(p.underground_at(Vector3(-8, -9, -8)), 1.0, "in the first box")
+	assert_eq(p.underground_at(Vector3(2, -9, -8)), 1.0, "in the second")
+	assert_eq(p.underground_at(Vector3(-8, 1.7, -8)), 0.0, "the room over it is not underground")
+	var edge := p.underground_at(Vector3(-4.5, -9, -8))
+	assert_gt(edge, 0.0)
+	assert_lt(edge, 1.0, "half a metre outside a box it eases")
+	var amb: Dictionary = p.ambient_at(Vector3(-8, -9, -8), sky, 1.0)
+	assert_eq(amb.colour, p.under_ambient_colour)
+	assert_almost_eq(float(amb.energy), p.under_ambient_energy, 0.001)
+	assert_gt(amb.colour.r, amb.colour.b, "warm: red over blue, where the sky's is blue over red")
+	assert_lt(float(amb.energy), 1.0, "and darker than the day's")
+	var out: Dictionary = p.ambient_at(Vector3(-8, 1.7, -8), sky, 0.35)
+	assert_eq(out.colour, sky, "upstairs keeps the sky's")
+	assert_almost_eq(float(out.energy), 0.35, 0.001, "at whatever energy the lockdown has it")

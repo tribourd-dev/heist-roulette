@@ -1156,14 +1156,18 @@ The café's back rooms, rebuilt for layout and gameplay (#823): a smaller workin
 | `CoalDustTrail`, `ScrapeMarks1..2` (tells) | Coal dust blown out under the rack; pale scrape arcs where the rack was dragged before | 1.1 x 2.0; strips 1.6 x 0.04 | Floor in front of the boards, (-28.0, -24.9); z -24.55 and -24.25 |
 | `CellarGloom`, `CellarHatchSpill` | Light: a very dim warm fill, and the freezer's cold light falling through the hatch | lights | (-26.5, B1 + 2.6, -22.5); under the hatch |
 
-### The mineshaft (#863)
+### The mineshaft (#863, second pass #870)
 
-**Done 2026-12-07, in the game's own style, from `tools/blender/build_hs_mineshaft.py`** (`D:/blender/blender.exe -b --python ... -- [--preview=PREFIX] [--only=a,b]`): `assets/models/high_street/hs_mineshaft.glb` (52 kinds, 26,189 triangles), its sheet `hs_mineshaft_paint.png` (+ `_orm`), source `art/high_street/hs_mineshaft.blend`. Laid by `HSMineshaft` (`scripts/levels/high_street/hs_mineshaft.gd`); it replaces the workings' and the tunnel's rows in the table below (`mine_post`, `mine_cap`, `tunnel_*`, `mine_lamp`, the cart, the rubble), which are no longer placed. The notice board (`mine_notice`) stays.
+**Done 2026-12-07, in the game's own style, from `tools/blender/build_hs_mineshaft.py`** (`D:/blender/blender.exe -b --python ... -- [--preview=PREFIX] [--only=a,b]`): `assets/models/high_street/hs_mineshaft.glb` (74 kinds, 40,316 triangles), its sheet `hs_mineshaft_paint.png` (+ `_orm`), source `art/high_street/hs_mineshaft.blend`. Laid by `HSMineshaft` (`scripts/levels/high_street/hs_mineshaft.gd`); it replaces the workings' and the tunnel's rows in the table below (`mine_post`, `mine_cap`, `tunnel_*`, `mine_lamp`, the cart, the rubble), which are no longer placed, and since #870 the chamber's `bank_footing`.
 
 | Kinds | What |
 |---|---|
-| `ms_wall_a..d`, `_half`, `_low_a/b`, `_thin_a/b`, `_thin_half`, `_top_a/b`, `_top_thin` | Rock for a lining: faceted masses up to 0.5 m proud (0.13 m thin), the dark of the wall between them, a ledge, fallen pieces at the foot, one coal seam at 0.93-1.31 m between pale partings through every module |
-| `ms_roof_a..c`, `ms_skirt_a/b`, `ms_concrete_wall` | Roof masses hanging up to 0.6 m; rubble along a wall's foot; the bank's board-marked foundation concrete |
+| `ms_wall_a..f`, `ms_wall_cut_a/b` | Rock for a deep lining (2 m x 2.7 m, up to 0.5 m proud): separate faceted boulders in front of a dark back, a ledge, fallen pieces; the coal seam at 0.76-1.36 m between pale partings, black, glossy, with glints. `_cut_*`: the seam worked back (an undercut on a sprag, cut coal heaped under it) |
+| `ms_wall_bulge_a..c`, `ms_wall_bulge_cut` | The chamber under the vault's deep rock (2.05 m high, 0.55 m proud), between its props |
+| `ms_wall_thin_a..d`, `ms_wall_low_a..c`, `ms_wall_top_a..c`, `ms_wall_top_thin`, `_b` | Thin walls (0.13 m) as coursed, bedded blocks; the squeeze's low walls; the tops of a tall wall |
+| `ms_roof_a..e`, `ms_roof_sag`, `ms_roof_slab_a/b` | Roof blocks hanging up to 0.85 m, each a different depth; a bay come down onto its lagging boards; loose slabs to lie on a cap |
+| `ms_skirt_a/b`, `ms_skirt_thin_a/b` | Rubble along a wall's foot (0.5 m out; 0.3 m for a thin wall) |
+| `ms_concrete_wall`, `_b`, `_brick`, `ms_footing`, `ms_crushed_set` | The bank's foundation: shuttered concrete in three lifts (board marks, day joints, tie holes weeping rust, a damp tide, a bar end), a brick and timber length; the footing in the drift (2.05 x 3.4 x 2.0: twelve board courses, fins, bar ends, the grid mark `A8` stencilled on two faces, a red level line); an old set crushed against it |
 | `ms_frame_a`, `ms_frame_b`, `ms_frame_low`, `ms_frame_low_broken`, `ms_post`, `ms_stub_cap`, `ms_lagging`, `ms_crib_tall`, `ms_crib_low` | The timbering: A-frame and square sets (2.6 m clear), the squeeze's low sets (one snapped), props, the stubs the bank's builders sawed off, lagging boards, crib packs |
 | `ms_track`, `_1m`, `_curve`, `_buckled`, `ms_buffer`, `ms_rope`, `ms_incline_floor`, `ms_trestle_deck`, `ms_trestle_bent`, `_short`, `ms_handrail`, `_slope` | Narrow-gauge rail on sleepers, a buffer stop, the incline's haulage rope and road, the trestle and its guard |
 | `ms_shaft_collar`, `ms_tub`, `ms_tub_tipped`, `ms_coal_pile`, `ms_roof_fall`, `ms_cavein`, `ms_tools`, `ms_tally_board`, `ms_canary_cage`, `ms_lantern`, `ms_safety_lamp`, `ms_puddle` | The winding shaft's timber collar (a patch of cold daylight up it), coal tubs, heaps, the roof fall and the cave-in, a pick and shovel, the tally board, the canary's cage, lanterns, a blue-flamed safety lamp, puddles |
@@ -1178,6 +1182,8 @@ The café's back rooms, rebuilt for layout and gameplay (#823): a smaller workin
 | The squeeze | silent | Cloth scraping rock, a pebble or two falling as someone crawls through |
 | The roof fall and the cave-in | static | A dust trickle (particles) from the broken set now and then |
 | The winding shaft | a flat patch of cold light | A shaft of dusty daylight (a light cone with motes) and the hoist's chain swaying |
+| The footing's grid mark | block letters built from the kit's swatches (`A8`; a mirrored layout reads `8A`) | A painted stencil decal with worn edges, and a decal set for other builders' marks |
+| The seam's glint | pale facets in the coal | A sparkle that moves with the lantern (a small specular flake texture or shader) |
 
 ### The forgotten coal workings and the old tunnel
 

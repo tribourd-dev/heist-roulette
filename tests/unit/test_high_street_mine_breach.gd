@@ -441,3 +441,80 @@ func test_the_rim_and_rubble_touch_nothing_once_through() -> void:
 		assert_eq(names, [], "%s at %s touches %s" % [p[0], at, names])
 	heist.reset_state()
 	_plug()._process(0.0)
+
+
+func test_no_two_neighbouring_rock_modules_match() -> void:
+	# #870: a module is never the kind beside it or the kind under it, whatever the pick.
+	for fam: String in ["deep", "thin", "bulge", "low"]:
+		var kinds: Array = HSMineshaft.WALLS[fam]
+		assert_gt(kinds.size(), 2, "%s: enough kinds to tell three neighbours apart" % fam)
+		for pick in kinds.size() * 2:
+			for beside: String in kinds:
+				for below: String in kinds:
+					var kind := HSMineshaft.varied(kinds, pick, beside, below)
+					assert_true(kind != beside and kind != below, "%s: %s beside %s over %s" % [fam, kind, beside, below])
+	assert_eq(HSMineshaft.varied(["only"], 3, "only", ""), "only", "one kind: that one")
+	assert_gt(HSMineshaft.ROOFS.size(), 4, "and the roofs have five to turn about")
+
+
+func test_the_seam_is_worked_back_in_every_part_of_the_mine() -> void:
+	# #870: the worked-back spots (an undercut on a sprag, cut coal heaped under it) sit on a deep or a
+	# bulging lining's foot, one at least on each level, and nowhere else is a wall cut.
+	var levels := {}
+	for c: Array in HSMineshaft.CUTS:
+		var found := false
+		for r: Dictionary in HSMineshaft.linings():
+			if float(c[2]) > float(r.a) and float(c[2]) < float(r.b) and HSMineshaft.cut_at(r, float(c[2]), 2.0) == c[4]:
+				found = true
+				assert_true(r.fam in ["deep", "bulge"], "%s is cut into a deep wall" % c[4])
+		assert_true(found, "the cut at %s %.1f, %.1f has its lining" % [c[0], float(c[1]), float(c[2])])
+		levels[c[3]] = true
+	assert_eq(levels.size(), 3, "the pit bottom's level, the landing's and the deep one")
+	for r: Dictionary in HSMineshaft.linings():
+		if r.fam in ["thin", "concrete", "low"]:
+			assert_eq(HSMineshaft.cut_at(r, (float(r.a) + float(r.b)) / 2.0, 2.0), "", "a thin wall is never worked back")
+
+
+func test_the_chamber_under_the_vault_has_deep_rock_between_its_props() -> void:
+	# #870: UVL's walls were 0.15 m of rock (flat shelves). The south wall between its props and the west
+	# end now bulge 0.55 m, to under the corbel; the props stand clear of them and the rails keep their side.
+	var bulges: Array[AABB] = []
+	for r: Dictionary in HSMineshaft.linings():
+		if r.fam == "bulge":
+			bulges.append(HSMineshaft.lining_box(r))
+	assert_gte(bulges.size(), 4, "three bays of the south wall and the west end")
+	for box in bulges:
+		assert_eq(HSRooms.room_at(-3, box.get_center().x, box.get_center().z), "UVL")
+		assert_almost_eq(box.position.y, Storey.y(-3), 0.001)
+		assert_almost_eq(box.size.y, HSMineshaft.BULGE_H, 0.001, "to under the vault's corbel")
+		assert_lte(box.end.y, HSMineBreach.UNDERSIDE_Y)
+		for p: Array in HSMineshaft.PROPS:
+			if p[0] != "ms_post":
+				continue
+			var at: Vector3 = p[1]
+			var post := AABB(Vector3(at.x - 0.12, at.y, at.z - 0.12), Vector3(0.24, 2.0, 0.24))
+			var o := box.intersection(post)
+			assert_false(o.size.x > CLIP and o.size.y > CLIP and o.size.z > CLIP, "the prop at x %.1f stands clear of the rock" % at.x)
+		for t: Array in HSMineshaft.TRACK:
+			var at: Vector3 = t[1]
+			assert_false(box.grow(0.3).has_point(at + Vector3(0, 0.1, 0)), "the rails keep clear of the bulge")
+
+
+func test_the_roof_hangs_heavy_but_never_into_a_set_or_a_head() -> void:
+	# #870: the rock hangs to ROOF_HANG between the caps; over a set, a pack or a prop it stops at its head.
+	assert_gt(HSMineshaft.ROOF_HANG, 0.6, "a roof module hangs well down")
+	assert_lt(HSMineshaft.ROOF_MIN, 0.3)
+	assert_eq(HSMineshaft.stands_under(Rect2(60, 60, 2, 2)), -INF, "nothing stands out there")
+	var sets := 0
+	for f: Array in HSMineshaft.FRAMES:
+		if f[0] in ["ms_frame_a", "ms_frame_b"]:
+			var at: Vector3 = f[1]
+			assert_gt(HSMineshaft.stands_under(Rect2(at.x - 0.5, at.z - 0.5, 1.0, 1.0)), at.y + 2.7, "a set's head is under its bay")
+			sets += 1
+	assert_gt(sets, 3)
+	for at: Vector2 in HSMineshaft.SAGS:
+		var found := false
+		for k: int in [-1, -2, -3]:
+			found = found or HSRooms.room_at(k, at.x, at.y) in ["MIN", "HED", "INC", "DRF", "UVL"]
+		assert_true(found, "the sagging bay at %s is in the mine" % at)
+		assert_ne(HSRooms.room_at(-1, at.x, at.y), "TUN", "never over the squeeze: its head room stays a crouch")

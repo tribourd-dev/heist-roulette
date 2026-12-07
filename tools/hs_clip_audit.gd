@@ -77,7 +77,7 @@ const TRIM_KINDS: Array[String] = ["rail_*", "stair_*", "stringer_*", "yard_fenc
 	# #863, the mineshaft's own shell (HSMineshaft): the rock on its linings, its roofs, the concrete poured down it, the
 	# rubble at the rock's foot and the falls that lie against it, its timbering (sets, props, packs, trestle, guards,
 	# the shaft's collar), its roads and rails. What was left behind in it (tubs, lamps, tools, heaps) is props.
-	"ms_wall_*", "ms_roof_*", "ms_concrete_wall", "ms_skirt_*", "ms_cavein", "ms_frame_*", "ms_post", "ms_stub_cap", "ms_lagging",
+	"ms_wall_*", "ms_roof_*", "ms_concrete_wall*", "ms_skirt_*", "ms_cavein", "ms_frame_*", "ms_post", "ms_stub_cap", "ms_lagging",
 	"ms_crib_*", "ms_trestle_*", "ms_handrail*", "ms_shaft_collar", "ms_incline_floor", "ms_track*", "ms_rope"]
 ## The wall kit's pieces that stand proud of a wall (HSWalls): TRIM.
 const WALL_TRIM: Array[String] = ["pilaster", "pier", "sconce_body", "jamb", "head", "key"]
@@ -88,6 +88,12 @@ const ALLOWED: Array = [
 	["ms_tub", "ms_track*", "a tub stands on the rails, its wheels' flanges inside them"],
 	["ms_tub", "float", "a tub stands on the rails, not the floor"],
 	["ms_buffer", "ms_track*", "the buffer's baulks are crossed over the rail's end"],
+	# The bank's footing in the drift (#870: the mineshaft kit's, in HSMineBreach's BankFooting box, as bank_footing was):
+	# poured against the rock and onto an old set, whose sheared cap still sticks out of it.
+	["ms_footing", "wall", "the bank's footing is poured against the drift's wall"],
+	["ms_footing", "floor", "the footing goes down into the floor"],
+	["ms_footing", "ms_wall_*", "the footing is poured against the rock: the lining's modules run a hand behind its edges"],
+	["ms_crushed_set", "ms_footing", "the crushed set's cap is cast into the footing that came down on it"],
 	# The street front (HSStreet, HSSignage) is built into the street wall: the fascia's and the awning's backs
 	# are set in it and over the piers and door casings under them, neighbouring bays share a console, the
 	# blade sign's bracket is let into the fascia, and the lamp standards are engaged in the plinth.

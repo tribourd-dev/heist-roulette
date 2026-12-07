@@ -122,6 +122,13 @@ func apply(p: Dictionary) -> void:
 	if _env:
 		_env.ambient_light_energy = p.ambient_energy
 		_env.ambient_light_color = p.ambient_color
+		if _profile != null and not _profile.under_bounds.is_empty() and is_inside_tree():
+			# Underground (#870) the sky's ambient doesn't reach: the profile's own, by where the camera is.
+			var eye := get_viewport().get_camera_3d()
+			if eye != null:
+				var amb := _profile.ambient_at(eye.global_position, p.ambient_color, p.ambient_energy)
+				_env.ambient_light_energy = amb.energy
+				_env.ambient_light_color = amb.colour
 		_env.background_color = p.background
 		var fog: bool = p.get("fog", false)
 		# Who owns the fog: the ride (#400), else the level's art profile (#694), else nobody.

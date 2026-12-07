@@ -21,6 +21,11 @@ extends Node3D
 const SUN_DIR := Vector3(-0.321, -0.766, -0.557)
 ## The sun's day energy (Lighting.params at blend 0): the shafts are full at this.
 const SUN_DAY := 1.3
+## The old mine's boxes (under_bounds): the ease at their edges, how far they stop short of a wall the
+## bank is behind, and how far over a floor they reach (m).
+const UNDER_MARGIN := 0.5
+const UNDER_PULL := 0.2
+const UNDER_HEAD := 3.0
 
 ## The lantern's rafters stand this far apart (build_high_street_hall.py: 20 bays over 22 m).
 const RAFTER_BAY := 1.1
@@ -183,6 +188,8 @@ static func build(lvl: Level) -> HSAtmosphere:
 	a._lvl = lvl
 	a._profile = lvl.art_profile()
 	a._profile.indoor_bounds = indoor_bounds(lvl.mirrored)
+	a._profile.under_bounds = under_bounds(lvl.mirrored)
+	a._profile.under_margin = UNDER_MARGIN
 	a._build_haze()
 	a._build_shafts()
 	a._build_motes()
@@ -200,6 +207,27 @@ static func indoor_bounds(mirrored: bool) -> AABB:
 	var x1 := HSRooms.BLOCK.end.x  # the yard and the alley are outdoors
 	var lo := Vector3(-x1 if mirrored else x0, Storey.y(-2) - 1.0, HSRooms.BLOCK.position.y)
 	return AABB(lo, Vector3(x1 - x0, Storey.y(2) - 1.9 - lo.y, HSRooms.BLOCK.size.y))
+
+
+## The old mine's boxes (#870): where the sky's ambient light doesn't reach, so unlit rock falls to a
+## warm dark instead of the sky's blue (ArtProfile.ambient_at). Three, overlapping, in plan space: the
+## pit bottom; the road east of it (the squeeze, the incline, the landing and the stope: every storey
+## of that strip is the mine's); the drift and the chamber under the vault. Each stops UNDER_PULL short
+## of a wall the bank is behind and UNDER_HEAD over its floor, so with UNDER_MARGIN a camera in the
+## vault, the gate hall or the strongroom next door is never in it; the cellar's doorway is where it
+## eases in. Mirrored layouts flip x.
+static func under_bounds(mirrored: bool) -> Array[AABB]:
+	var b1 := Storey.y(-1)
+	var b3 := Storey.y(-3)
+	var p := UNDER_PULL
+	var out: Array[AABB] = []
+	# [min x, max x, min z, max z, floor, top]
+	for box: Array in [[-32.0 + p, -22.0 - p, -38.0 + p, -26.0 - 0.5, b1, b1 + UNDER_HEAD],
+			[-22.5, 0.5, -38.0 + p, -34.0 - p, b3, b1 + UNDER_HEAD],
+			[-15.0 + p, 3.0 - p, -38.0 + p, -26.0 - p, b3, b3 + UNDER_HEAD]]:
+		var x0: float = -box[1] if mirrored else box[0]
+		out.append(AABB(Vector3(x0, box[4] - 0.3, box[2]), Vector3(box[1] - box[0], box[5] - box[4] + 0.3, box[3] - box[2])))
+	return out
 
 
 ## The roof's hole as the shader wants it (min x, min z, max x, max z), mirrored with the layout.

@@ -153,6 +153,8 @@ static func _fixed(lvl: Level, counts: Dictionary) -> void:
 		var kind := _kind_of(str(p[0]))
 		if kind == "" or not HSCellarArt.has(kind):
 			continue
+		if str(p[0]) == "BankFooting" and HSMineshaft.has(HSMineshaft.FOOTING):
+			continue  # #870: the mineshaft's kit draws the footing on this box (HSMineshaft.dress); its body is stripped below
 		var centre: Vector3 = p[1]
 		var size: Vector3 = p[2]
 		if kind == "mine_track":
