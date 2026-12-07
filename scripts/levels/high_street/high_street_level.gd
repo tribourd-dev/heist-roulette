@@ -125,6 +125,7 @@ func build_target() -> void:
 	HSHall.build(self)  # 5.2 (#618): the atrium's lantern, the grand stair, the tellers' counter, the glass door
 	HSFloorInlay.build(self)  # #815: the compass roundel set in the hall floor, before the front door
 	railings = HSRailings.build(self)  # #727, #751: balustrades for the railings' slabs, treads and stringers for the ramps
+	HSHallArt.build(self)  # #856: the hall's columns, the stair's base and the balcony's fascia in the hall's green and gold
 	HSYardArt.build(self)  # #798, #806, #809: the yard's fence, the fire escape and the flagpole in their art
 	walls = HSWalls.build(self)  # #684: every wall face in its room's painted sheet, pilasters, lamps, door casings
 	signage = HSSignage.build(self)  # #690: the name board, the blade sign, the Open signs
@@ -145,6 +146,7 @@ func build_target() -> void:
 	cellar_art = HSCellarArt.build(self, cafe_back)  # #823's art: the old cellar and the coal workings drawn from their kit
 	dressing = HSDressing.build(self)  # 5.3 (#619): the rooms' furniture to the Grand Bank's counts, a sign on every stair
 	population = HSPopulation.build(self)  # 4.1 (#614): the guards and their rounds
+	HSSecurityArt.build(self)  # #856: the cameras' housings and brackets, the blind window on the security room's wall
 
 
 ## The navmesh per zone (#598): the storeys and the stairs, joined at doors and

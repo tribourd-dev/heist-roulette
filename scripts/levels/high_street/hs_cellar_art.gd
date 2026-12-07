@@ -140,6 +140,11 @@ const MINE_EXTRAS := [
 	["coal_spill", Vector3(-23.5, B1, -29.1), 20.0],
 ]
 ## A chamber cap's foot over the floor, and the height its props are modelled to: the sets stand under CEIL.
+## The notice's kit board: its short bottom plank's half length and its height; it is stretched to pass the
+## game's sign by this much all round.
+const NOTICE_HALF := 0.56
+const NOTICE_H := 0.75
+const NOTICE_MARGIN := 0.04
 const MINE_CAP_Y := 2.88
 const MINE_POST_H := 3.13
 ## The length a chamber cap is modelled to (m): it is fitted between the chamber's walls.
@@ -329,7 +334,13 @@ static func _mine(lvl: Level, counts: Dictionary) -> void:
 			_strip(lvl, c[0])
 	for e: Array in MINE_EXTRAS:
 		_put(MINE, lvl, e[0], e[1], e[2], Vector3.ONE, counts)
-	_put(MINE, lvl, "mine_notice", HSMine.NOTICE_AT + Vector3(0, 0, -0.03), 0.0, Vector3.ONE, counts)
+	# The notice's board, wide enough to back the game's own sign whatever its language (#856: the sign's
+	# cream board showed either side of it).
+	var sign := lvl.get_node_or_null("MineNotice") as WorldSign
+	var fit := Vector3.ONE
+	if sign != null:
+		fit = Vector3(maxf(1.0, (sign.size().x / 2.0 + NOTICE_MARGIN) / NOTICE_HALF), maxf(1.0, (sign.size().y + 2.0 * NOTICE_MARGIN) / NOTICE_H), 1.0)
+	_put(MINE, lvl, "mine_notice", HSMine.NOTICE_AT + Vector3(0, 0, -0.03), 0.0, fit, counts)
 	# The rest follows the greybox's own nodes, wherever HSMine puts them.
 	if has("mine_post") and has("mine_cap"):
 		for body in _named(lvl._nav, "MinePost"):

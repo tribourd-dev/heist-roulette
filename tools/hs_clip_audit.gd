@@ -68,7 +68,7 @@ const COLLIDER_ONLY: Array[String] = ["TellersCounterSolid", "TellersScreenSolid
 	"BinYardFence", "Dressing*"]
 ## Top nodes that are neither props nor shell: people, lights, air, merged batches (their pieces are noted one by one).
 const IGNORED: Array[String] = ["Nav", "NavZone*", "Population", "WallDressing", "Lighting", "Atmosphere*", "LightShafts", "DustMotes",
-	"Dressing", "DressingArt", "RailingArt", "CafeBackArt", "CafeBackShadows", "CellarArt*", "DepositHall", "DepositHallArt*", "YardArt", "Overheads", "OverheadsArt*", "Van", "VanDoor",
+	"Dressing", "DressingArt", "RailingArt", "HallArt", "SecurityArt", "CafeBackArt", "CafeBackShadows", "CellarArt*", "DepositHall", "DepositHallArt*", "YardArt", "Overheads", "OverheadsArt*", "Van", "VanDoor",
 	"HallFloorInlay", "MineDust", "*Light", "MineLamp?"]
 ## Top nodes whose children are each a prop.
 const GROUPS: Array[String] = ["StreetFront", "Signage"]
@@ -115,6 +115,8 @@ const ALLOWED: Array = [
 	["lobby_door", "door", "a door stands in its doorway (its painted grille, HSVaultArt)"],
 	["timelock_gate", "door", "a gate stands in its doorway (its painted bars, HSVaultArt)"],
 	["VaultDoor", "door", "the vault door stands in its doorway"],
+	["Cam*", "CamBracket", "a camera's housing hangs on its bracket's boss (HSSecurityArt)"],
+	["day_grille", "door", "the strongroom's folding gate is parked open in its doorway's reveal (HSDepositHall's DayGrille, in its art)"],
 	# The cellar's boarded doorway and the workings' portals: masonry and timber built into their wall's
 	# opening, up to the slab; the boards are nailed across the arch, under the joist over it.
 	["cellar_arch", "door", "the arch is the doorway's own surround"],

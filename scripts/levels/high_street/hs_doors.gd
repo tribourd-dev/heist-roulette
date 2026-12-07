@@ -135,6 +135,15 @@ static func transom_doors() -> Array:
 	return out
 
 
+## The transom's art (hs_public_props_6.glb): the jade overpanel with its three lights, the steel doors' louvred
+## one; modelled this wide and tall, stretched to each doorway.
+const TRANSOM := "door_transom"
+const TRANSOM_STEEL := "door_transom_steel"
+const STEEL_DOORS: Array[String] = ["hs_dock_door", "side_door"]
+const TRANSOM_W := 2.0
+const TRANSOM_H := 0.31
+
+
 ## Builds the transoms (visual only: walls stop players above head height anyway). Returns how many.
 static func transoms(lvl: HighStreetLevel) -> int:
 	var n := 0
@@ -150,6 +159,11 @@ static func transoms(lvl: HighStreetLevel) -> int:
 		box.size = Vector3(w, h, TRANSOM_T) if s[1] == "x" else Vector3(TRANSOM_T, h, w)
 		box.material = mat
 		mi.mesh = box
+		var kind := TRANSOM_STEEL if t[3] in STEEL_DOORS else TRANSOM
+		if HSArtProps.has(kind):  # the overpanel in the leaves' own paint (#856), fitted to the stand-in's box
+			var fit := Basis.from_scale(Vector3(w / TRANSOM_W, h / TRANSOM_H, 1.0))
+			mi.mesh = HSArtProps.mesh_of(kind, Transform3D((Basis.IDENTITY if s[1] == "x" else Basis(Vector3.UP, PI / 2.0)) * fit, Vector3(0, -h / 2.0, 0)))
+			mi.set_meta("no_batch", true)
 		mi.name = "DoorTransom"
 		mi.position = lvl._m((s[0] as Vector3) + Vector3(0, HSLayers.DOOR_H + TRANSOM_GAP + h / 2.0, 0))
 		lvl.add_child(mi, true)
