@@ -31,7 +31,7 @@ var heist: Node
 var working := {}
 
 var _open := {}  # host: peer -> {"target", "puzzle", "t", "pos" (the player's)}
-var _spent := {}  # host: "peer|target" -> seconds open over earlier openings
+var _spent := {}  # host: "peer|target|puzzle|rev" -> seconds open over earlier openings (#633: the phone's three puzzles apart)
 var _mistakes := {}  # host: peer -> [times]
 var _marks := {}  # every peer: peer -> [mark node, ticks seen]
 ## The laptop's sticky notes (#630; every peer builds its own, the same).
@@ -63,11 +63,18 @@ func forget(peer: int) -> void:
 
 ## Host: seconds `peer` has had `target`'s puzzle open, this opening included.
 func spent(peer: int, target: String) -> float:
-	var total := float(_spent.get("%d|%s" % [peer, target], 0.0))
 	var o: Dictionary = _open.get(peer, {})
 	if not o.is_empty() and o.target == target:
-		total += _now() - float(o.t)
+		return float(_spent.get(o.key, 0.0)) + _now() - float(o.t)
+	var total := 0.0
+	for k in _spent:
+		if str(k).begins_with("%d|%s|" % [peer, target]):
+			total += float(_spent[k])
 	return total
+
+
+static func _key(peer: int, target: String, puzzle: String, rev: int) -> String:
+	return "%d|%s|%s|%d" % [peer, target, puzzle, rev]
 
 
 ## Is `peer` playing puzzles as plain holds (public in their profile)?
@@ -91,7 +98,7 @@ func solve_ok(peer: int, target: String) -> bool:
 	var from: Vector3 = o.pos
 	if Vector2(p.global_position.x - from.x, p.global_position.z - from.z).length() > HoldGate.MOVE_LIMIT:
 		return false
-	_spent.erase("%d|%s" % [peer, target])
+	_spent.erase(o.key)
 	_close(peer, false)
 	return true
 
@@ -179,8 +186,8 @@ func tell_solved(peer: int, target: String) -> void:
 	_say(peer, target, true)
 	for other in _open.keys():
 		if other != peer and str(_open[other].target) == target:
+			_spent.erase(_open[other].key)
 			_close(other, false)
-			_spent.erase("%d|%s" % [other, target])
 			_say(other, target, false)
 
 
@@ -210,6 +217,7 @@ func open_for(sender: int, target: String) -> bool:
 		return false
 	_close(sender)  # one puzzle at a time: an earlier opening's time is banked
 	_open[sender] = {"target": target, "puzzle": str(found.info.puzzle), "t": _now(), "pos": p.global_position,
+		"key": _key(sender, target, str(found.info.puzzle), int(found.info.get("rev", 0))),
 		"lemon_wait": str(found.info.puzzle) in ToolPuzzles.LEMON_ON_STEP}  # the cutters' lemon waits for the first squeeze or snip
 	if heist.get("_lemons") != null and str(found.info.puzzle) not in ToolPuzzles.LEMON_ON_STEP:
 		heist._lemons.on_hold_start(sender, target)  # a lemon blue-screens or squeaks (#336)
@@ -270,8 +278,7 @@ func close_for(sender: int, target: String) -> void:
 func _close(peer: int, bank := true) -> void:
 	var o: Dictionary = _open.get(peer, {})
 	if not o.is_empty() and bank:
-		var k := "%d|%s" % [peer, o.target]
-		_spent[k] = float(_spent.get(k, 0.0)) + _now() - float(o.t)
+		_spent[o.key] = float(_spent.get(o.key, 0.0)) + _now() - float(o.t)
 	_open.erase(peer)
 	_mistakes.erase(peer)
 	if working.has(peer):

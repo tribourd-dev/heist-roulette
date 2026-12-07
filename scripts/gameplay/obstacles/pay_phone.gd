@@ -45,6 +45,7 @@ var repairs := 0
 ## Seconds the receiver stays warm after a player's call (host counts it down).
 var warm_left := 0.0
 
+var _rings := {}  # host: "peer|repairs" -> rings made (at most WIRES - 1 a tangle: no ringing on demand)
 var _label: Label3D
 var _cord: MeshInstance3D
 var _tape: MeshInstance3D
@@ -112,6 +113,7 @@ func reset() -> void:
 	repaired = ""
 	repairs = 0
 	warm_left = 0.0
+	_rings.clear()
 
 
 ## A dead phone offers its repair to anyone (Obstacle offers nothing once open).
@@ -213,6 +215,10 @@ func puzzle_mistake(peer: int, puzzle: String, kind: String) -> void:
 		heist.make_noise(global_position, PuzzleRewire.CLATTER_NOISE)
 		heist.heist_event.emit("handset_clatter", {"by": peer})
 	elif puzzle == "tangle" and kind == "ring":
+		var k := "%d|%d" % [peer, repairs]
+		if int(_rings.get(k, 0)) >= PuzzleTangle.WIRES - 1:
+			return  # every wrong wire is snipped already: a ring now is made up
+		_rings[k] = int(_rings.get(k, 0)) + 1
 		heist.make_noise(global_position, NOISE_RADIUS)
 		heist.heist_event.emit("phone_ring", {"by": peer})
 

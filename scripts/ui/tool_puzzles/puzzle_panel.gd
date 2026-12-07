@@ -167,7 +167,7 @@ func open(provider: Node, target_id: String, info: Dictionary, layout_seed: int)
 	var state := kept_state(kept, _puzzle, Time.get_ticks_msec(), rev)
 	if state.is_empty():
 		state = make_state(_puzzle, target_id, layout_seed, rev)
-	_spent_before = float(kept.get("spent", 0.0))
+	_spent_before = float(kept.get("spent", 0.0)) if not kept_state(kept, _puzzle, Time.get_ticks_msec(), rev).is_empty() else 0.0
 	_solving = -1.0
 	var easy: bool = Settings.get_value("easy_timing")
 	if _puzzle == "pins":
@@ -218,7 +218,7 @@ func close(reason: String) -> void:
 		if reason == "solved":
 			_progress.erase(_target)
 		else:  # discrete steps stay, and the time spent; a gesture for KEEP_CONTINUOUS s (kept_state)
-			_progress[_target] = {"state": _view.state, "spent": _spent_before + _clock, "closed_ms": _closed_ms}
+			_progress[_target] = {"state": _view.state, "spent": _spent_before + _clock, "closed_ms": _closed_ms, "puzzle": _puzzle}
 		_view.queue_free()
 		_view = null
 	visible = false
@@ -319,11 +319,11 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 ## discrete steps always; a continuous gesture (a half-traced circle) only for
 ## ToolPuzzles.KEEP_CONTINUOUS s after it was closed; nothing once the target
 ## was repaired since (`rev`, the offer's: a phone cut, mended and cut again,
-## #633). {} = start fresh. Pure.
+## #633) or it was another puzzle there (`kept.puzzle`). {} = start fresh. Pure.
 static func kept_state(kept: Dictionary, puzzle: String, now_ms: int, rev := 0) -> Dictionary:
 	var state: Dictionary = kept.get("state", {})
-	if int(state.get("rev", 0)) != rev:
-		return {}
+	if int(state.get("rev", 0)) != rev or str(kept.get("puzzle", puzzle)) != puzzle:
+		return {}  # repaired since, or another puzzle at the same target (the phone's tangle, then its splice)
 	if puzzle in ToolPuzzles.CONTINUOUS and not state.is_empty() and 			now_ms - int(kept.get("closed_ms", now_ms)) > int(ToolPuzzles.KEEP_CONTINUOUS * 1000.0):
 		return {}
 	return state

@@ -176,6 +176,25 @@ func test_progress_is_forgotten_after_a_repair() -> void:
 	var kept := {"state": s, "spent": 0.3, "closed_ms": 1000}
 	assert_eq(PuzzlePanel.kept_state(kept, "tangle", 2000, 0), s, "the same phone: snipped wires stay gone")
 	assert_eq(PuzzlePanel.kept_state(kept, "tangle", 2000, 1), {}, "repaired since: a fresh tangle")
+	kept.puzzle = "tangle"
+	assert_eq(PuzzlePanel.kept_state(kept, "tangle", 2000, 0), s)
+	assert_eq(PuzzlePanel.kept_state(kept, "wires", 2000, 0), {}, "the tangle's snips are no splice (#633 review)")
+	assert_eq(PuzzlePanel.kept_state(kept, "rewire", 2000, 0), {})
+
+
+func test_tangles_after_repairs_read_too() -> void:
+	for rev in range(1, 4):
+		for i in 60:
+			var s := PuzzleTangle.make("phone", i, rev)
+			assert_true(PuzzleTangle.readable(s) and PuzzleTangle.crossings(s, int(s.socket)) >= 1, "rev %d seed %d" % [rev, i])
+
+
+func test_hold_instead_on_the_phone() -> void:
+	_host()
+	var held := ToolPuzzles.as_hold(_offer())
+	assert_false(held.has("puzzle"))
+	assert_eq(held.get("tool"), "bolt_cutters", "still the cutters' cut")
+	assert_almost_eq(float(held.time), PayPhone.CUT_TIME * ToolPuzzles.HOLD_INSTEAD, 0.001)
 
 
 # --- The views ---------------------------------------------------------------------
@@ -367,6 +386,10 @@ func test_a_wrong_snip_rings_the_phone_never_the_alarm() -> void:
 	puzzles._mistakes.clear()
 	puzzles.mistake_for(CLIENT, "phone", "clatter")
 	assert_eq(noises.size(), 1, "the tangle has no handset to drop")
+	for i in 5:
+		puzzles._mistakes.clear()
+		puzzles.mistake_for(CLIENT, "phone", "ring")
+	assert_eq(noises.size(), PuzzleTangle.WIRES - 1, "at most a ring per wrong wire: no ringing on demand (#633 review)")
 
 
 func test_a_forged_instant_cut_is_refused() -> void:
@@ -392,6 +415,18 @@ func test_the_rewire_sparks_and_clatters_small() -> void:
 	assert_false(heist.is_alarm())
 	puzzles._open[CLIENT].t = Time.get_ticks_msec() / 1000.0 - 1.0
 	assert_false(heist.interact_ok(CLIENT, "phone", _offer()), "a rewire takes its minimum")
+
+
+func test_time_in_the_tangle_doesnt_count_for_the_repair() -> void:
+	_host()
+	assert_true(puzzles.open_for(CLIENT, "phone"))
+	puzzles._open[CLIENT].t = Time.get_ticks_msec() / 1000.0 - 20.0  # parked in the tangle
+	puzzles.close_for(CLIENT, "phone")
+	_phone().open = true
+	_phone().how = "ripped"
+	assert_true(puzzles.open_for(CLIENT, "phone"))
+	assert_lt(puzzles.spent(CLIENT, "phone"), 1.0, "the rewire's clock starts at nothing (#633 review)")
+	assert_false(heist.interact_ok(CLIENT, "phone", _offer()))
 
 
 func test_the_lemon_cutters_squeak_at_the_first_snip_not_on_opening() -> void:
