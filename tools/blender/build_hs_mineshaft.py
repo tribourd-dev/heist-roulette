@@ -1,4 +1,4 @@
-"""High Street's forgotten coal mine as a timber-framed mineshaft (#863, second pass #870): the
+"""High Street's forgotten coal mine as a timber-framed mineshaft (#863, second pass #870, third #872): the
 kit the galleries are built from. Faceted rock in modules (deep walls of boulders, walls worked
 back along the seam, the bulging walls of the chamber under the vault, coursed thin walls, low
 walls for the squeeze, tops for the tall stope, hanging roofs, a sagging bay on lagging, loose
@@ -22,8 +22,12 @@ wall's face, the rock standing out towards +z; a frame's is the middle of its si
 The rock is flat shaded on purpose: big facets, each one tone from the sheet, lit ledges
 pale and undercuts dark, so a wall reads as chunky stone, not a striped sheet. Modules
 run a little past their own ends into their neighbours, so any two stand side by side or stacked
-and a join is never a straight line. One coal seam (SEAM: a black, glossy band with glints) runs
-through every wall module at the same height, so it can be followed along a gallery.
+and a join is never a straight line. A boulder is one swatch, its tone from each face's tilt alone, and sliver faces are dropped (#872).
+The coal seam is its own piece (seam_strip: a clean prism of blue-black, shiny coal between two thin
+pale partings) that stands proud of every wall module at SEAM's height; HSMineshaft lays it along
+every gallery and shears it down the inclines, so it can be followed from end to end.
+The timber carries the roof (#872): a set's cap is wedged under the rock at CAP_TOP, its posts stand
+on foot blocks, roofs over a set are flat-bedded seats.
 
 Writes:
   assets/models/high_street/hs_mineshaft.glb
@@ -57,10 +61,10 @@ TEX_DIR = ROOT / "assets/textures/high_street"
 # shadow (WARM_SHADOW: the shared atlas sinks every swatch's foot to blue, which turned unlit rock blue).
 SWATCH = {
 	"rock": (0, "#3E3A36", "#4D4843", 0.9, 0.0, "rock"),
-	"rock_pale": (1, "#746F67", "#8B857B", 0.88, 0.0, "rock"),
+	"rock_pale": (1, "#5C564E", "#6C655B", 0.88, 0.0, "rock"),
 	"rock_dark": (2, "#1D1B19", "#292624", 0.92, 0.0, "rock"),
 	"rock_warm": (3, "#473E36", "#574C42", 0.9, 0.0, "rock"),
-	"coal": (4, "#0E0E10", "#1B1B1F", 0.2, 0.0, "coal"),
+	"coal": (4, "#30343F", "#484E60", 0.4, 0.7, "coal"),
 	"timber": (5, "#B8702E", "#D58C3C", 0.7, 0.0, "wood"),
 	"timber_dark": (6, "#7A4521", "#96582A", 0.75, 0.0, "wood"),
 	"timber_end": (7, "#DDA45C", "#F0C07C", 0.75, 0.0, "wood"),
@@ -86,12 +90,12 @@ SWATCH = {
 	"sack": (27, "#7A6648", "#917B58", 0.9, 0.0, "velvet"),
 	"rock_grey": (28, "#3A3938", "#484746", 0.9, 0.0, "rock"),
 	"rock_brown": (29, "#443A32", "#53483E", 0.9, 0.0, "rock"),
-	"coal_glint": (30, "#6E6F74", "#B4B6BC", 0.12, 0.0, "coal"),
+	"parting": (30, "#8F836B", "#A89C80", 0.85, 0.0, "plain"),
 	"damp": (31, "#262820", "#33362B", 0.3, 0.0, "plain"),
 }
 kit.SWATCH = SWATCH
 # The swatches that keep their own hue in the shadow, and how much of the shared atlas's cool shadow is left.
-WARM_SHADOW = ("rock", "rock_pale", "rock_dark", "rock_warm", "rock_grey", "rock_brown", "coal", "coal_glint", "concrete",
+WARM_SHADOW = ("rock", "rock_pale", "rock_dark", "rock_warm", "rock_grey", "rock_brown", "coal", "parting", "concrete",
 	"concrete_dark", "dirt", "soot", "damp", "plank_grey")
 COOL_LEFT = 0.1
 
@@ -150,39 +154,24 @@ def beam(k: Kit, a, b, w: float, d: float, sw: str, bevel: float = 0.02, grad=(0
 
 
 def facet(k: Kit, faces, rng, base: str = "rock", seam=None, tone: float = 0.0, roof: bool = False) -> None:
-	"""Paints rock faces one tone each: a ledge that looks up is pale, an undercut dark, the rest the
-	base, lit from above and a little from the front; `seam` (y0, y1) is a band of coal. `roof`: the
-	faces hang overhead and the lanterns are under them, so the ones that look down are the lit ones."""
+	"""Paints rock faces: every face of a mass the same rock, its tone from its own tilt (a ledge that looks
+	up a little paler, an undercut darker), lit from above and a little from the front. No face is picked
+	out pale or dark on its own (third pass, #872: single pale facets read as shards scattered over the
+	rock). `roof`: the faces hang overhead and the lanterns are under them, so the ones that look down
+	are the lit ones. `seam` is not used any more (the seam is its own piece, seam_strip)."""
 	light = B((0.25, -0.8, 0.3) if roof else (0.25, 0.85, 0.45)).normalized()
 	for f in faces:
 		if not f.is_valid:
 			continue
 		f.smooth = False
 		f.normal_update()
-		n = f.normal
-		up = n.z
-		cy = sum(v.co.z for v in f.verts) / len(f.verts)
-		sw = base
-		if seam is not None and seam[0] <= cy <= seam[1]:
-			sw = "coal"
-		elif roof:
-			if up > -0.25:
-				sw = "rock_dark" if up > 0.2 else base  # a block's side, up in the dark
-			elif up < -0.8 and rng.random() < 0.3:
-				sw = "rock_pale"  # a flat underside the lantern catches
-		elif up > 0.45:
-			sw = "rock_pale"
-		elif up < -0.3:
-			sw = "rock_dark"
-		lit = max(0.0, min(1.0, n.dot(light) * 0.5 + 0.5))
-		fv = 0.18 + 0.66 * lit + (rng.random() - 0.5) * 0.14 + tone
-		if sw == "coal":
-			fv = 0.25 + 0.6 * rng.random()
-			if rng.random() < 0.1:
-				sw = "coal_glint"
+		lit = max(0.0, min(1.0, f.normal.dot(light) * 0.5 + 0.5))
+		fv = 0.2 + 0.56 * lit + (rng.random() - 0.5) * 0.06 + tone
+		if base == "coal":
+			fv = 0.2 + 0.7 * rng.random()
 		fu = rng.random()
 		for i, loop in enumerate(f.loops):
-			loop[k.uv].uv = kit.swatch_uv(sw, fu + (i - 1) * 0.07, fv + (i % 2) * 0.05)
+			loop[k.uv].uv = kit.swatch_uv(base, fu + (i - 1) * 0.04, fv + (i % 2) * 0.03)
 
 
 # The coal seam: one band at this height through every wall module, so it runs on from piece to piece.
@@ -193,8 +182,13 @@ OVER = 0.15
 BASES = ("rock", "rock", "rock", "rock", "rock_warm", "rock_warm", "rock_grey", "rock_brown")
 
 
-def boulder(k: Kit, c, r, rng, lo, hi, base: str = "rock", seam=None, tone: float = 0.0, cull=None, detail: int = 2,
-		roof: bool = False, rough: float = 0.36) -> None:
+# Where the seam's strip runs across a wall module being built: (y0, y1, the furthest out its rock may stand
+# there). The rock is held back behind the strip, so nothing breaks the band.
+HOLD = None
+
+
+def boulder(k: Kit, c, r, rng, lo, hi, base: str = "rock", seam=None, tone: float = 0.0, cull=None, detail: int = 1,
+		roof: bool = False, rough: float = 0.3) -> None:
 	"""A faceted rock mass: a jittered icosphere scaled to radii r = (along x, up y, out z) about c (game
 	space), every corner held inside the box lo..hi (a held side is a flat broken face). `cull` (axis, sign,
 	at): faces wholly behind that plane are dropped (they're inside the wall)."""
@@ -207,6 +201,8 @@ def boulder(k: Kit, c, r, rng, lo, hi, base: str = "rock", seam=None, tone: floa
 		g = [c[0] + q.x * r[0], c[1] + q.z * r[1], c[2] + q.y * r[2]]
 		for a in range(3):
 			g[a] = max(lo[a], min(hi[a], g[a]))
+		if HOLD is not None and HOLD[0] < g[1] < HOLD[1]:
+			g[2] = min(g[2], HOLD[2])
 		game[v] = g
 		v.co = B(g)
 	faces = list({f for v in verts for f in v.link_faces})
@@ -215,12 +211,18 @@ def boulder(k: Kit, c, r, rng, lo, hi, base: str = "rock", seam=None, tone: floa
 		dead = [f for f in faces if all((game[v][axis] - at) * sign <= 0.0 for v in f.verts)]
 		faces = [f for f in faces if f not in dead]
 		bmesh.ops.delete(k.bm, geom=dead, context="FACES")
-	flat = [f for f in faces if f.calc_area() < 1e-7]  # squashed flat against a held side: nothing to draw
+	flat = [f for f in faces if f.calc_area() < 1e-5 or _sliver(f)]  # squashed against a held side: nothing to draw, or a splinter
 	if flat:
 		faces = [f for f in faces if f not in flat]
 		bmesh.ops.delete(k.bm, geom=flat, context="FACES")
 	bmesh.ops.recalc_face_normals(k.bm, faces=faces)
 	facet(k, faces, rng, base, seam, tone, roof)
+
+
+def _sliver(f) -> bool:
+	"""Whether a face is a splinter: far longer than it is wide (it catches the light as a bright shard)."""
+	longest = max(e.calc_length() for e in f.edges)
+	return f.calc_area() * 2.0 / max(1e-6, longest) < 0.012
 
 
 def block(k: Kit, lo, hi, rng, base: str = "rock", seam=None, tone: float = 0.0, cull=None, roof: bool = False) -> None:
@@ -231,53 +233,91 @@ def block(k: Kit, lo, hi, rng, base: str = "rock", seam=None, tone: float = 0.0,
 	boulder(k, c, r, rng, lo, hi, base, seam, tone, cull, 1, roof, 0.3)
 
 
+# How far out a seam's strip stands off a wall's face: just inside the lining (HSMineshaft.DEPTH) and proud of
+# all the rock, so nothing ever stands in front of it.
+SEAM_OUT = 0.52
+SEAM_OUT_THIN = 0.14
+PARTING = 0.055
+
+
+def seam_strip(k: Kit, x0: float, x1: float, out: float, rng, caps: bool = True) -> None:
+	"""The coal seam from x0 to x1 along a wall: one clean-edged band at SEAM's height standing `out` off the
+	wall's face. From the foot up: the dark underside back to the wall, the lower parting (a pale clay band,
+	one straight flat face), the coal (set back a finger, its cleat in facets each tilted its own way, so some
+	always catch a lantern), the upper parting, the rock's ledge back to the wall. The edges are straight and
+	the same at both ends: strips join end to end, level or laid down an incline."""
+	back = max(0.0, out - 0.3)
+	s0, s1 = SEAM
+	prof = [(s0 - PARTING - 0.12, back), (s0 - PARTING, out), (s0, out), (s0 + 0.012, out - 0.04),
+		(s1 - 0.012, out - 0.04), (s1, out), (s1 + PARTING, out), (s1 + PARTING + 0.14, max(0.0, out - 0.12))]
+	paint = [("rock_dark", 0.25), ("parting", 0.62), ("parting", 0.85), None, ("parting", 0.3), ("parting", 0.62), ("rock", 0.3)]
+
+	def face(pts, sw, fv, want, fu=None):
+		f = k.bm.faces.new([k.bm.verts.new(B(q)) for q in pts])
+		f.smooth = False
+		f.normal_update()
+		if f.normal.dot(B(want)) < 0:
+			bmesh.ops.reverse_faces(k.bm, faces=[f])
+		u = rng.random() if fu is None else fu
+		for loop in f.loops:
+			loop[k.uv].uv = kit.swatch_uv(sw, u, fv)
+
+	for j, row in enumerate(paint):
+		(ya, za), (yb, zb) = prof[j], prof[j + 1]
+		want = (0.0, -(zb - za), yb - ya)
+		if row is not None:
+			parts = max(1, int(round((x1 - x0) / 0.5))) if row[0] == "parting" else 1
+			for i in range(parts):
+				xa, xb = x0 + (x1 - x0) * i / parts, x0 + (x1 - x0) * (i + 1) / parts
+				face([(xa, ya, za), (xb, ya, za), (xb, yb, zb), (xa, yb, zb)], row[0], row[1] + (rng.random() - 0.5) * (0.3 if parts > 1 else 0.0), want)
+			continue
+		# the coal: a grid of facets, the inner corners pushed in and out
+		cols = max(2, int(round((x1 - x0) / 0.24)))
+		rows = 3
+		grid = []
+		for r in range(rows + 1):
+			line = []
+			for c in range(cols + 1):
+				edge = r in (0, rows) or c in (0, cols)
+				x = x0 + (x1 - x0) * c / cols + (0.0 if c in (0, cols) else (rng.random() - 0.5) * 0.09)
+				y = ya + (yb - ya) * r / rows + (0.0 if r in (0, rows) else (rng.random() - 0.5) * 0.08)
+				z = za + (0.0 if edge else (rng.random() - 0.5) * 0.07)
+				line.append((x, y, z))
+			grid.append(line)
+		for r in range(rows):
+			for c in range(cols):
+				a, b, c2, d = grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]
+				tris = ((a, b, c2), (a, c2, d)) if (r + c) % 2 else ((a, b, d), (b, c2, d))
+				for t in tris:
+					face(list(t), "coal", 0.2 + 0.7 * rng.random(), (0.0, 0.0, 1.0))
+	if caps:
+		for x, sx in ((x0, -1.0), (x1, 1.0)):
+			# the band's own end: the partings and the coal in section
+			for (ya, yb, sw, fv) in ((s0 - PARTING, s0, "parting", 0.55), (s0, s1, "coal", 0.4), (s1, s1 + PARTING, "parting", 0.55)):
+				face([(x, ya, 0.0), (x, ya, out - 0.001), (x, yb, out - 0.001), (x, yb, 0.0)], sw, fv, (sx, 0.0, 0.0))
+			face([(x, prof[0][0], back), (x, prof[1][0], out), (x, prof[1][0], 0.0), (x, prof[0][0], 0.0)], "rock_dark", 0.25, (sx, 0.0, 0.0))
+			face([(x, prof[6][0], out), (x, prof[7][0], prof[7][1]), (x, prof[7][0], 0.0), (x, prof[6][0], 0.0)], "rock", 0.4, (sx, 0.0, 0.0))
+
+
 def seam_band(k: Kit, w: float, dmax: float, rng, skip=None) -> None:
-	"""The coal seam across a module: a black band at SEAM's height between two thin pale partings, standing
-	proud of the rock, the same at both ends (so it joins the next module's), and on it the coal's own
-	cleat: squared glinting blocks, each its own depth. `skip` (x0, x1): no seam there (it was worked out)."""
-	n = max(2, int(round(w / 0.4)))
-	rows = []
-	for i in range(n + 1):
-		x = -w / 2 + w * i / n
-		inner = 0 < i < n
-		d = dmax * (0.86 - (rng.random() * 0.08 if inner else 0.0))
-		wob = (rng.random() - 0.5) * 0.05 if inner else 0.0
-		ys = (SEAM[0] - 0.09, SEAM[0] - 0.02, SEAM[0] + 0.04, SEAM[1] - 0.04, SEAM[1] + 0.02, SEAM[1] + 0.09)
-		ds = (0.0, d * 1.08, d * 0.97, d * 0.95, d * 1.08, 0.0)
-		rows.append([k.bm.verts.new(B((x, y + wob, min(dd, dmax)))) for y, dd in zip(ys, ds)])
-	paint = ("rock_dark", "rock_pale", "coal", "rock_pale", "rock")
-	for j in range(5):
-		faces = []
-		for i in range(n):
-			xm = -w / 2 + w * (i + 0.5) / n
-			if skip is not None and skip[0] < xm < skip[1]:
-				continue
-			a, b, c, d = rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]
-			faces.append(k.bm.faces.new([a, b, c] if (i + j) % 2 else [a, b, d]))
-			faces.append(k.bm.faces.new([a, c, d] if (i + j) % 2 else [b, c, d]))
-		bmesh.ops.recalc_face_normals(k.bm, faces=faces)
-		if sum(f.normal.y for f in faces) > 0 or (j in (0, 4) and sum(f.normal.z for f in faces) * (1 if j == 4 else -1) < 0):
-			bmesh.ops.reverse_faces(k.bm, faces=faces)
-		for f in faces:
-			f.smooth = False
-			f.normal_update()
-			lit = max(0.0, f.normal.z * 0.5 + 0.5)
-			fu = rng.random()
-			for n_, loop in enumerate(f.loops):
-				fv = 0.3 + 0.55 * rng.random() if paint[j] == "coal" else 0.5 + 0.4 * lit + (rng.random() - 0.5) * 0.15
-				loop[k.uv].uv = kit.swatch_uv(paint[j], fu + n_ * 0.05, fv)
-	# the cleat: blocks of coal standing out of the band, broken square
-	x = -w / 2 + 0.04
-	while x < w / 2 - 0.12:
-		bw = min(0.2 + 0.3 * rng.random(), w / 2 - 0.04 - x)
-		if skip is None or x + bw < skip[0] or x > skip[1]:
-			y0 = SEAM[0] + 0.05 + 0.1 * rng.random()
-			y1 = SEAM[1] - 0.05 - 0.1 * rng.random()
-			if rng.random() < 0.3:
-				y1 = y0 + (y1 - y0) * 0.55  # a half block: the band shows over it
-			d = dmax * (0.9 + 0.1 * rng.random())
-			block(k, (x, y0, dmax * 0.5), (x + bw, y1, d), rng, "coal", (-9.0, 9.0), 0.0, (2, 1, dmax * 0.52))
-		x += bw + 0.02 + 0.1 * rng.random()
+	"""The seam's strip inside a wall module that was worked back between x skip[0] and skip[1]: the two
+	lengths of it left standing either side of the cut."""
+	out = SEAM_OUT if dmax > 0.2 else SEAM_OUT_THIN
+	if skip is None:
+		seam_strip(k, -w / 2, w / 2, out, rng)
+		return
+	if skip[0] - 0.02 > -w / 2:
+		seam_strip(k, -w / 2, skip[0], out, rng)
+	if skip[1] + 0.02 < w / 2:
+		seam_strip(k, skip[1], w / 2, out, rng)
+
+
+def seam(kind: str, out: float) -> Piece:
+	"""A length of the seam, 2 m along x about the origin, at SEAM's height over the piece's origin (a wall's
+	foot, or the road's surface on an incline)."""
+	p = Piece(kind)
+	seam_strip(p.k(), -MOD / 2, MOD / 2, out, np.random.default_rng(int(out * 1000)))
+	return p
 
 
 def _back(k: Kit, lo, hi, z: float) -> None:
@@ -298,11 +338,14 @@ def rock_sheet(k: Kit, w: float, h: float, dmax: float, seed: int, seam=None, fo
 	depth and its own rock, with the dark of the wall showing in the gaps between them; one mass or two right
 	out to the lining; a ledge or two; the coal seam through all of it. The masses run OVER past the module's
 	ends and top, into its neighbours'. `cut` (x0, x1): the seam has been worked back there (cut_seam)."""
+	global HOLD
 	rng = np.random.default_rng(seed)
 	lo = (-w / 2 - OVER, y0, -0.2)
 	hi = (w / 2 + OVER, y0 + h + (OVER if foot else 0.0), dmax)
 	cull = (2, 1, 0.012)
 	_back(k, lo, hi, 0.012)
+	if seam is not None:
+		HOLD = (y0 + SEAM[0] - PARTING - 0.1, y0 + SEAM[1] + PARTING + 0.1, SEAM_OUT - 0.12)
 	courses = max(1, int(round(h / 0.9)))
 	ch = h / courses
 	for j in range(courses):
@@ -323,7 +366,7 @@ def rock_sheet(k: Kit, w: float, h: float, dmax: float, seed: int, seam=None, fo
 				else:
 					blo = (lo[0], y0 + SEAM[1] + 0.1, lo[2])
 					cy = max(cy, y0 + SEAM[1] + 0.35)
-			boulder(k, (cx, cy, 0.0), r, rng, blo, bhi, BASES[int(rng.random() * len(BASES))], seam, (rng.random() - 0.5) * 0.16, cull)
+			boulder(k, (cx, cy, 0.0), r, rng, blo, bhi, BASES[int(rng.random() * len(BASES))], None, (rng.random() - 0.5) * 0.16, cull)
 	# the masses that stand right out: a boulder the full depth, through a course and a half
 	tall = h > 1.9
 	for _ in range(1 if h > 1.2 else 0):
@@ -343,9 +386,9 @@ def rock_sheet(k: Kit, w: float, h: float, dmax: float, seed: int, seam=None, fo
 			cx = (rng.random() - 0.5) * (w - 0.3)
 			rr = 0.12 + 0.1 * rng.random()
 			boulder(k, (cx, y0 + rr * 0.5, dmax * 0.55), (rr * 1.3, rr, min(rr, dmax * 0.42)), rng, lo, hi, "rock_dark" if rng.random() < 0.4 else "rock", None, 0.0, None, 1)
-	if seam is not None:
-		seam_band(k, w, dmax, rng, cut)
+	HOLD = None
 	if cut is not None:
+		seam_band(k, w, dmax, rng, cut)
 		cut_seam(k, cut, dmax, rng)
 
 
@@ -362,6 +405,8 @@ def cut_seam(k: Kit, cut, dmax: float, rng) -> None:
 		bw = 0.22 + 0.2 * rng.random()
 		block(k, (x, y0, 0.0), (x + bw, y1, back + 0.05 + 0.1 * rng.random()), rng, "coal", (-9.0, 9.0), 0.0, (2, 1, 0.012))
 		x += bw
+	for yy in (y0 + 0.035, y1 - 0.035):
+		k.rbox(((x0 + x1) / 2, yy, 0.13), (x1 - x0 + 0.5, PARTING, 0.26), 0.004, "parting", grad=(0.45, 0.75))
 	# the sprag: a short prop under a lid, a wedge driven in over it
 	sx = x0 + (x1 - x0) * 0.62
 	sz = dmax * 0.62
@@ -380,11 +425,14 @@ def strata_sheet(k: Kit, w: float, h: float, dmax: float, seed: int, seam=None, 
 	broken at its corners and standing its own depth, black joints between them: bedded stone that reads
 	as chunky in a hand's depth, where round masses squashed that thin read as flat shelves. A few
 	blocks stand right out; the seam runs through as in every module."""
+	global HOLD
 	rng = np.random.default_rng(seed)
 	lo = (-w / 2 - OVER, y0, 0.0)
 	hi = (w / 2 + OVER, y0 + h + (OVER if foot else 0.0), dmax)
 	cull = (2, 1, 0.012)
 	_back(k, lo, hi, 0.012)
+	if seam is not None:
+		HOLD = (y0 + SEAM[0] - PARTING - 0.1, y0 + SEAM[1] + PARTING + 0.1, SEAM_OUT_THIN - 0.05)
 	y = y0
 	j = 0
 	top = y0 + h + (OVER if foot else 0.0)
@@ -413,11 +461,10 @@ def strata_sheet(k: Kit, w: float, h: float, dmax: float, seed: int, seam=None, 
 			cx = (rng.random() - 0.5) * (w - 0.3)
 			rr = 0.09 + 0.07 * rng.random()
 			boulder(k, (cx, y0 + rr * 0.5, dmax * 0.6), (rr * 1.4, rr, dmax * 0.4), rng, lo, hi, "rock_dark" if rng.random() < 0.4 else "rock", None, 0.0, None, 1)
-	if seam is not None:
-		seam_band(k, w, dmax, rng)
+	HOLD = None
 
 
-def rock_roof(k: Kit, seed: int, sag: float = ROOF_SAG, heavy: int = 1, boards: bool = False) -> None:
+def rock_roof(k: Kit, seed: int, sag: float = ROOF_SAG, heavy: int = 1, boards: bool = False, seat: bool = False) -> None:
 	"""A roof module: ROOF_X along x by ROOF_Z along z about the origin, rock hanging down from y = 0 by at
 	most `sag`, the dark of the roof between the blocks; they run OVER past its edges, into its neighbours'.
 	Squared blocks of varied depth, flat underneath (bedded rock that has parted along its beds), `heavy`
@@ -453,6 +500,8 @@ def rock_roof(k: Kit, seed: int, sag: float = ROOF_SAG, heavy: int = 1, boards: 
 			depth = sag * (0.4 + 0.42 * mid)
 		else:
 			depth = sag * ((0.82 + 0.18 * rng.random()) if n in deep else (0.22 + 0.4 * rng.random()))
+		if seat:
+			depth = sag * (0.985 + 0.015 * rng.random())  # one bed, flat: the rock that sits on a cap
 		g = 0.02 + 0.025 * rng.random()
 		block(k, (x0 + g, -depth, z0 + g), (x1 - g, 0.05, z1 - g), rng, BASES[int(rng.random() * len(BASES))], None,
 			-0.04 + (rng.random() - 0.5) * 0.16, cull, True)
@@ -555,7 +604,7 @@ def heap(k: Kit, c, rx: float, h: float, rz: float, sw: str, rng, sides: int = 9
 		f.normal_update()
 		lit = max(0.0, min(1.0, f.normal.z * 0.6 + 0.4 + (rng.random() - 0.5) * 0.3))
 		fu = rng.random()
-		name = sw if (sw != "rock" or rng.random() > 0.3) else "rock_pale"
+		name = sw
 		for i, loop in enumerate(f.loops):
 			loop[k.uv].uv = kit.swatch_uv(name, fu + i * 0.06, 0.15 + 0.75 * lit)
 
@@ -690,7 +739,8 @@ def concrete_wall(kind: str, seed: int, brick: bool) -> Piece:
 
 
 # A stencil's letters, 3 cells by 5 (rows from the top): only ones that read the same in a mirror, since a
-# mirrored layout mirrors the piece.
+# mirrored layout mirrors the piece; and a mark is a palindrome ("A8A"), since a mirror turns their order too
+# (#872: "A8" read "8A" on odd seeds).
 GLYPHS = {
 	"A": ("010", "101", "111", "101", "101"),
 	"8": ("111", "101", "111", "101", "111"),
@@ -746,10 +796,10 @@ def footing() -> Piece:
 			patch(sub, hx - 0.09, hx + 0.09, 0.02, 0.3 + 0.3 * rng.random(), half + 0.002, "damp", (0.25, 0.6))
 		_merge(k, sub, rot("y", turn))
 	# the grid mark and the level line
-	stencil(k, "A8", -0.42, 1.6, fz - 0.003, 0.24, "z-")
+	stencil(k, "A8A", -0.42, 1.6, fz - 0.003, 0.22, "z-")
 	patch(k, -0.95, 0.1, 1.2, 1.22, fz - 0.003, "paint_red", (0.15, 0.4), 1.0, "z-")
 	patch(k, -0.5, -0.36, 1.11, 1.2, fz - 0.0035, "paint_red", (0.15, 0.4), 0.05, "z-")
-	stencil(k, "A8", 0.1, 1.6, fx - 0.003, 0.22, "x-")
+	stencil(k, "A8A", 0.1, 1.6, fx - 0.003, 0.2, "x-")
 	patch(k, -0.6, 0.75, 1.2, 1.22, fx - 0.003, "paint_red", (0.15, 0.4), 1.0, "x-")
 	# bar ends out of its head, bent over, and what has run down from them
 	for x, bend in ((0.3, -0.07), (0.52, 0.05), (-0.75, 0.04)):
@@ -773,37 +823,65 @@ def _merge(k: Kit, sub: Kit, xf: Matrix) -> None:
 	sub.bm.free()
 
 
+def spikes(k: Kit, c, n: int, rng, up=(0.0, 1.0, 0.0), r: float = 0.07, ln: float = 0.2, sw: str = "timber_end") -> None:
+	"""A snapped timber's splinters: n long thin spikes standing off c towards game direction `up`, fanned."""
+	u = Vector(up).normalized()
+	side = u.cross(Vector((0.0, 0.0, 1.0)))
+	if side.length < 0.1:
+		side = u.cross(Vector((1.0, 0.0, 0.0)))
+	side.normalize()
+	fore = u.cross(side)
+	for i in range(n):
+		a = 6.283 * i / n + rng.random()
+		off = (side * math.cos(a) + fore * math.sin(a)) * r * (0.35 + 0.65 * rng.random())
+		tip = u * ln * (0.5 + 0.7 * rng.random()) + off * 0.9
+		a0 = Vector(c) + off
+		beam(k, tuple(a0), tuple(a0 + tip), 0.035, 0.02, sw, bevel=0.0, grad=(0.45, 1.0), hint=tuple(side))
+
+
 def crushed_set() -> Piece:
-	"""An old set the footing was poured straight onto: its cap sheared and driven down out of the
-	concrete, a prop burst under it, the roof rock that came with it jammed between, the concrete oozed
-	round the lot. About the foot of the concrete's face, which is behind it at -z; 1.1 m along x, 0.6 out."""
+	"""An old set the footing was poured straight onto (third pass, #872: built to its real size, a hand
+	deep, since the cutters lie on the floor in front of it). A broken timber set, flat against the
+	concrete: one post snapped at chest height, its top half folded over and still dogged to the cap; the
+	cap's split end sticking down out of the concrete over it; the other post driven down and burst, its lid
+	tipped; a lagging board cracked across them; roof rock jammed between, the concrete that ran out round the
+	lot set in a tongue. About the foot of the concrete's face, which is behind it at -z; 0.8 m along x,
+	0.25 out, 2.05 high."""
 	p = Piece("ms_crushed_set")
 	k = p.k()
 	rng = np.random.default_rng(57)
-	# the cap, out of the concrete and down
-	log(k, (0.38, 1.5, -0.02), (-0.34, 0.74, 0.4), 0.26)
-	for i in range(4):
-		k.lathe([(0.035, 0.0), (0.0, 0.22)], "timber_end", 3, c=(-0.36 - 0.02 * i, 0.72 + i * 0.03, 0.42 - i * 0.03), xf=rot("z", 120.0 - i * 25.0) @ rot("x", 40.0),
-			grad=(0.4, 1.0), cap_bottom=False, soft=False)
-	# the prop: its stump still standing, burst; its top half kicked out flat
-	log(k, (0.2, 0.02, 0.36), (0.14, 0.58, 0.3), 0.24)
-	for i in range(5):
-		a = i * 1.26
-		k.lathe([(0.03, 0.0), (0.0, 0.16 + 0.1 * rng.random())], "timber_end", 3, c=(0.14 + 0.07 * math.cos(a), 0.56, 0.3 + 0.07 * math.sin(a)),
-			xf=rot("z", 14.0 * math.cos(a)) @ rot("x", 14.0 * math.sin(a)), grad=(0.4, 1.0), cap_bottom=False, soft=False)
-	log(k, (-0.5, 0.13, 0.16), (0.42, 0.15, 0.5), 0.22, "timber_dark")
-	k.rbox((0.2, 0.05, 0.36), (0.38, 0.1, 0.34), 0.02, "timber_dark", grad=(0.1, 0.7))
+	# the post that snapped: its stump, long splinters up out of it
+	log(k, (-0.25, 0.0, 0.125), (-0.23, 1.2, 0.12), 0.22, ends=False)
+	k.rbox((-0.25, 0.04, 0.125), (0.3, 0.08, 0.24), 0.014, "timber_dark", grad=(0.1, 0.7))
+	spikes(k, (-0.23, 1.19, 0.12), 7, rng, (0.12, 1.0, 0.0), 0.08, 0.3)
+	strap(k, (-0.24, 0.62, 0.122), (0.25, 0.05, 0.245))
+	# its top half, folded over towards the cap it is still dogged to, splinters down out of its break
+	log(k, (-0.12, 1.3, 0.13), (0.2, 1.76, 0.12), 0.2, "timber_dark", ends=False)
+	spikes(k, (-0.12, 1.31, 0.13), 6, rng, (-0.55, -0.8, 0.0), 0.07, 0.26)
+	# the cap: sheared, its end out of the concrete and down, split along its grain
+	log(k, (0.2, 1.93, 0.0), (0.27, 1.82, 0.215), 0.22, hint=(1.0, 0.0, 0.0))
+	beam(k, (0.12, 1.9, 0.03), (0.02, 1.62, 0.2), 0.05, 0.12, "timber_end", bevel=0.004, grad=(0.4, 1.0), hint=(1.0, 0.0, 0.0))  # the split half, peeled
+	spikes(k, (0.265, 1.82, 0.2), 5, rng, (0.2, -0.9, 0.15), 0.07, 0.12)
+	dog(k, (0.2, 1.74, 0.2), (0.24, 1.9, 0.215))
+	# the other post: driven down and burst at its head, its lid tipped off
+	log(k, (0.25, 0.0, 0.12), (0.29, 0.66, 0.125), 0.22, ends=False)
+	k.rbox((0.26, 0.04, 0.125), (0.3, 0.08, 0.24), 0.014, "timber_dark", grad=(0.1, 0.7))
+	spikes(k, (0.29, 0.65, 0.125), 8, rng, (0.0, 1.0, 0.0), 0.1, 0.16)
+	k.rbox((0.2, 0.8, 0.125), (0.36, 0.045, 0.22), 0.008, "timber_end", xf=rot("z", 24.0), grad=(0.3, 0.9))
+	# a lagging board cracked across the two of them
+	beam(k, (-0.4, 0.86, 0.225), (-0.02, 0.98, 0.232), 0.15, 0.03, "plank_grey", bevel=0.005, grad=(0.2, 0.95), hint=(0.0, 0.0, 1.0))
+	beam(k, (-0.03, 0.99, 0.232), (0.1, 0.9, 0.225), 0.15, 0.03, "plank", bevel=0.005, grad=(0.2, 0.95), hint=(0.0, 0.0, 1.0))
 	# the rock that came down with it, jammed between the timber and the concrete
-	lo, hi = (-0.55, 0.0, 0.0), (0.55, 1.3, 0.58)
-	boulder(k, (-0.2, 0.3, 0.2), (0.34, 0.3, 0.26), rng, lo, hi, "rock", None, 0.04, None, 1)
-	boulder(k, (0.42, 0.22, 0.14), (0.2, 0.24, 0.16), rng, lo, hi, "rock_warm", None, 0.0, None, 1)
-	boulder(k, (-0.08, 0.72, 0.1), (0.24, 0.2, 0.14), rng, lo, hi, "rock_brown", None, 0.0, None, 1)
-	for _ in range(5):
-		r = 0.05 + 0.05 * rng.random()
-		lump(k, ((rng.random() - 0.5) * 0.9, r * 0.85, 0.1 + 0.4 * rng.random()), r, rng, "rock")
+	lo, hi = (-0.4, 0.0, 0.0), (0.4, 1.5, 0.24)
+	boulder(k, (0.0, 0.26, 0.1), (0.2, 0.28, 0.12), rng, lo, hi, "rock", None, 0.04, None, 1)
+	boulder(k, (0.02, 1.2, 0.08), (0.16, 0.16, 0.09), rng, lo, hi, "rock_brown", None, 0.0, None, 1)
+	boulder(k, (-0.05, 0.62, 0.07), (0.12, 0.12, 0.07), rng, lo, hi, "rock_warm", None, 0.0, None, 1)
+	for _ in range(4):
+		r = 0.035 + 0.03 * rng.random()
+		lump(k, ((rng.random() - 0.5) * 0.7, r * 0.85, 0.06 + 0.14 * rng.random()), r, rng, "rock")
 	# the concrete that ran out round it and set
-	heap(k, (0.3, 1.34, 0.0), 0.3, 0.2, 0.1, "concrete", rng, sides=7, rings=2, rough=0.3)
-	heap(k, (0.0, 0.0, 0.03), 0.55, 0.12, 0.12, "concrete_dark", rng, sides=8, rings=2, rough=0.3)
+	heap(k, (0.2, 1.98, 0.0), 0.26, 0.1, 0.1, "concrete", rng, sides=7, rings=2, rough=0.3)
+	heap(k, (0.0, 0.0, 0.03), 0.4, 0.1, 0.1, "concrete_dark", rng, sides=8, rings=2, rough=0.3)
 	return p
 
 
@@ -823,24 +901,44 @@ def skirt(kind: str, seed: int, out: float = 0.5, high: float = 0.2) -> Piece:
 
 # --- The timber --------------------------------------------------------------------------------------
 
+# A set's cap: its top this far over the sill (HSMineshaft.SET_RISE: the roof's rock sits on it).
+CAP_TOP = 2.94
+
+
+def wedges(k: Kit, xs, y: float, z: float = 0.0, along: str = "x") -> None:
+	"""Folding wedges driven between a cap's top (at y) and the rock: one at each x (or z), biting 5 cm up."""
+	for i, x in enumerate(xs):
+		c = (x, y + 0.025, z + (0.03 if i % 2 else -0.03)) if along == "x" else (z + (0.03 if i % 2 else -0.03), y + 0.025, x)
+		size = (0.24, 0.06, 0.18) if along == "x" else (0.18, 0.06, 0.24)
+		k.rbox(c, size, 0.01, "timber_end", xf=rot("z" if along == "x" else "x", 7.0 if i % 2 else -7.0), grad=(0.3, 0.9))
+
+
 def frame_a() -> Piece:
-	"""A gallery set, the A-frame: two plumb posts 2.6 m apart in the clear, two rafters up to a ridge
-	block, a collar tie the lantern hangs from. About the middle of its sill, across x."""
+	"""A gallery set (third pass, #872: built to carry the roof): two plumb posts 2.6 m apart in the clear,
+	each on a foot block and under a lid; a heavy cap bar across their heads, tight under the rock, wedges
+	driven over it; two long braces from the posts' shoulders up to a bolster under the cap's middle (the A
+	a gallery's sets make down its length); a collar tie between the braces the lantern hangs from. About
+	the middle of its sill, across x; CAP_TOP high."""
 	p = Piece("ms_frame_a")
 	k = p.k()
+	cap = CAP_TOP - 0.14
 	for sx in (-1, 1):
 		x = sx * POST_X
-		log(k, (x, -0.14, 0.0), (x - sx * 0.03, 2.12, 0.0), POST_T)
+		log(k, (x, -0.14, 0.0), (x - sx * 0.02, cap - 0.17, 0.0), POST_T)
 		k.rbox((x + sx * 0.02, 0.05, 0.0), (0.4, 0.1, 0.38), 0.02, "timber_dark", grad=(0.1, 0.7))  # the foot block
-		log(k, (x - sx * 0.02, 2.02, 0.0), (0.0 + sx * 0.02, 2.8, 0.0), 0.22, hint=(0.0, 0.0, 1.0))
-		# the wedge driven between the post's head and the rock, and the dog across the joint
-		k.rbox((x + sx * 0.17, 2.02, 0.0), (0.16, 0.1, 0.2), 0.012, "timber_end", xf=rot("z", sx * 12.0), grad=(0.3, 0.9))
-		dog(k, (x - sx * 0.08, 1.9, 0.135), (x - sx * 0.3, 2.3, 0.115))
+		k.rbox((x - sx * 0.02, cap - 0.155, 0.0), (0.38, 0.04, 0.32), 0.008, "timber_end", grad=(0.3, 0.9))  # the lid
+		# the brace, its foot on a cleat spiked to the post, its head against the bolster
+		log(k, (x - sx * 0.1, 1.98, 0.0), (sx * 0.14, cap - 0.2, 0.0), 0.2, hint=(0.0, 0.0, 1.0))
+		k.rbox((x - sx * 0.19, 1.84, 0.0), (0.14, 0.24, 0.24), 0.014, "timber_dark", xf=rot("z", sx * -8.0), grad=(0.2, 0.85))
+		dog(k, (x - sx * 0.08, 1.9, 0.135), (x - sx * 0.3, 2.2, 0.115))
+		dog(k, (x - sx * 0.03, cap - 0.36, 0.135), (x - sx * 0.03, cap + 0.02, 0.145))  # across the post and the cap
 		strap(k, (x, 1.15, 0.0), (POST_T + 0.03, 0.06, POST_T + 0.03))
-	k.rbox((0.0, 2.84, 0.0), (0.34, 0.2, 0.3), 0.03, "timber_dark", grad=(0.3, 0.9))  # the ridge block
-	log(k, (-0.82, 2.4, -0.02), (0.82, 2.4, -0.02), 0.15, "timber_dark")
+	log(k, (-POST_X - 0.26, cap, 0.0), (POST_X + 0.26, cap, 0.0), 0.28)
+	k.rbox((0.0, cap - 0.2, 0.0), (0.56, 0.12, 0.28), 0.02, "timber_dark", grad=(0.3, 0.9))  # the bolster
+	wedges(k, (-1.3, -0.5, 0.45, 1.25), CAP_TOP)
+	log(k, (-0.64, 2.4, -0.02), (0.64, 2.4, -0.02), 0.15, "timber_dark")
 	for sx in (-1, 1):
-		strap(k, (sx * 0.72, 2.4, -0.02), (0.05, 0.19, 0.19))
+		strap(k, (sx * 0.5, 2.4, -0.02), (0.05, 0.19, 0.19))
 	k.tube([(0.0, 2.33, -0.02), (0.0, 2.3, -0.02), (0.02, 2.275, -0.02)], 0.012, "iron", sides=4, grad=(0.3, 0.9))  # the lantern's hook
 	return p
 
@@ -860,6 +958,7 @@ def frame_b() -> Piece:
 	log(k, (-POST_X - 0.26, CAP_Y + 0.14, 0.0), (POST_X + 0.26, CAP_Y + 0.14, 0.0), 0.28)
 	for sx in (-1, 1):
 		k.rbox((sx * (POST_X + 0.16), CAP_Y + 0.32, 0.0), (0.2, 0.08, 0.24), 0.012, "timber_end", xf=rot("z", sx * 8.0), grad=(0.3, 0.9))
+	wedges(k, (-0.55, 0.5), CAP_Y + 0.28)
 	k.tube([(0.0, CAP_Y, 0.0), (0.0, CAP_Y - 0.03, 0.0), (0.02, CAP_Y - 0.055, 0.0)], 0.012, "iron", sides=4, grad=(0.3, 0.9))
 	return p
 
@@ -889,6 +988,7 @@ def frame_low(kind: str, broken: bool) -> Piece:
 		log(k, (-px - 0.2, 1.19, 0.0), (px + 0.2, 1.19, 0.0), 0.22)
 	for sx in (-1, 1):
 		k.rbox((sx * (px + 0.02), 1.085, 0.0), (0.3, 0.04, 0.26), 0.008, "timber_end", grad=(0.3, 0.9))  # the lid
+	wedges(k, (-0.6, 0.55), 1.3)
 	return p
 
 
@@ -955,6 +1055,93 @@ def crib(kind: str, h: float) -> Piece:
 				log(k, (-ln / 2, y, o), (ln / 2, y, o), t - 0.01, sw, hint=(0.0, 1.0, 0.0))
 			else:
 				log(k, (o, y, -ln / 2), (o, y, ln / 2), t - 0.01, sw, hint=(0.0, 1.0, 0.0))
+	if h > 2.0:  # a pack to the roof: wedges driven over its top course
+		wedges(k, (-0.3, 0.3), h - 0.02, 0.33)
+		wedges(k, (-0.28, 0.28), h - 0.02, -0.33)
+	return p
+
+
+def chock_pile() -> Piece:
+	"""A store of chocks left by the road: short squared timbers laid side by side in courses, a couple
+	tumbled off; 0.9 m square, 1.14 high. Not a pack: it holds nothing up. About its foot."""
+	p = Piece("ms_chock_pile")
+	k = p.k()
+	rng = np.random.default_rng(77)
+	t = 0.2
+	for i in range(5):
+		y = (i + 0.5) * t + 0.005
+		n = 4 if i < 4 else 2
+		for j in range(n):
+			o = -0.33 + j * 0.22 + (rng.random() - 0.5) * 0.02 + (0.1 if i == 4 else 0.0)
+			ln = 0.84 + (rng.random() - 0.5) * 0.08
+			sw = "timber" if (i + j) % 3 else "timber_dark"
+			if i % 2:
+				log(k, (-ln / 2, y, o), (ln / 2, y, o), t - 0.015, sw, hint=(0.0, 1.0, 0.0))
+			else:
+				log(k, (o, y, -ln / 2), (o, y, ln / 2), t - 0.015, sw, hint=(0.0, 1.0, 0.0))
+	log(k, (-0.38, 1.03, -0.2), (0.3, 1.06, -0.36), 0.17, "timber_dark", hint=(0.0, 1.0, 0.0))  # one left skew on top
+	return p
+
+
+def pole() -> Piece:
+	"""A plain lamp standard: a squared timber 2.6 m up from a foot block, its head sawn square (it carries a
+	lamp arm, not the roof). About its foot."""
+	p = Piece("ms_pole")
+	k = p.k()
+	log(k, (0.0, -0.1, 0.0), (0.0, 2.6, 0.0), 0.22)
+	k.rbox((0.0, 0.05, 0.0), (0.36, 0.1, 0.34), 0.02, "timber_dark", grad=(0.1, 0.7))
+	strap(k, (0.0, 1.3, 0.0), (0.25, 0.06, 0.25))
+	return p
+
+
+def lamp_arm() -> Piece:
+	"""A lamp standard's arm: 0.45 m out towards +z from the standard's head on a knee brace, a hook under
+	its end (0.24 out, 0.15 under the head). About the standard's head."""
+	p = Piece("ms_lamp_arm")
+	k = p.k()
+	log(k, (0.0, -0.08, -0.14), (0.0, -0.08, 0.42), 0.14, "timber_dark", hint=(0.0, 1.0, 0.0))
+	beam(k, (0.0, -0.52, 0.1), (0.0, -0.14, 0.36), 0.1, 0.07, "timber", bevel=0.01, hint=(1.0, 0.0, 0.0))
+	strap(k, (0.0, -0.08, 0.0), (0.26, 0.05, 0.16))
+	dog(k, (0.115, -0.3, 0.05), (0.08, -0.05, 0.08))
+	k.tube([(0.0, -0.15, 0.24), (0.0, -0.18, 0.24), (0.02, -0.2, 0.24)], 0.012, "iron", sides=4, grad=(0.3, 0.9))
+	return p
+
+
+def roof_lagging() -> Piece:
+	"""The lagging over a gallery's caps: boards from one set's cap to the next (2 m along x, scaled to the
+	sets' spacing; 2.9 m across z), lying on the caps' tops (y 0) with the roof's rock on them: seven rough
+	boards, one gone, one cracked and hanging. What carries the rock between two sets."""
+	p = Piece("ms_roof_lagging")
+	k = p.k()
+	rng = np.random.default_rng(19)
+	for i in range(7):
+		z = -1.32 + i * 0.44 + (rng.random() - 0.5) * 0.06
+		if i == 4:
+			continue
+		sw = "plank_grey" if i % 2 else "plank"
+		if i == 2:  # cracked: two halves, the long one hanging
+			beam(k, (-1.14, 0.02, z), (-0.2, 0.02, z), 0.2, 0.04, sw, bevel=0.006, grad=(0.2, 0.95), hint=(0.0, 1.0, 0.0))
+			beam(k, (-0.22, 0.01, z), (1.14, -0.09, z + 0.03), 0.2, 0.04, sw, bevel=0.006, grad=(0.2, 0.95), hint=(0.0, 1.0, 0.0))
+			continue
+		beam(k, (-1.14, 0.02, z), (1.14, 0.02, z + (rng.random() - 0.5) * 0.05), 0.2 + 0.04 * rng.random(), 0.04, sw, bevel=0.006,
+			grad=(0.2, 0.95), hint=(0.0, 1.0, 0.0))
+	return p
+
+
+def roof_lip() -> Piece:
+	"""What is left of an old roof along a wall where the rest was taken down (the chamber under the vault):
+	2 m along x, a ledge of bedded rock standing 0.7 m out of the wall's face (+z) and hanging 0.45 from y 0,
+	flat underneath: what a stub cap still holds."""
+	p = Piece("ms_roof_lip")
+	k = p.k()
+	rng = np.random.default_rng(91)
+	x = -MOD / 2 - OVER
+	while x < MOD / 2 + OVER - 0.1:
+		bw = min(0.5 + 0.5 * rng.random(), MOD / 2 + OVER - x)
+		out = 0.5 + 0.2 * rng.random()
+		block(k, (x + 0.02, -0.45, 0.0), (x + bw - 0.02, 0.0, out), rng, BASES[int(rng.random() * len(BASES))], None, (rng.random() - 0.5) * 0.12,
+			(2, 1, 0.012), True)
+		x += bw
 	return p
 
 
@@ -1438,6 +1625,10 @@ BUILDERS = {
 	"ms_roof_d": lambda: _roof("ms_roof_d", 21, 1),
 	"ms_roof_e": lambda: _roof("ms_roof_e", 27, 2),
 	"ms_roof_sag": lambda: _roof("ms_roof_sag", 33, 0, True),
+	"ms_roof_seat": lambda: _roof("ms_roof_seat", 39, 0, False, True),
+	"ms_roof_seat_b": lambda: _roof("ms_roof_seat_b", 43, 0, False, True),
+	"ms_seam": lambda: seam("ms_seam", SEAM_OUT),
+	"ms_seam_thin": lambda: seam("ms_seam_thin", SEAM_OUT_THIN),
 	"ms_roof_slab_a": lambda: roof_slab("ms_roof_slab_a", 5),
 	"ms_roof_slab_b": lambda: roof_slab("ms_roof_slab_b", 9),
 	"ms_concrete_wall": lambda: concrete_wall("ms_concrete_wall", 71, False),
@@ -1458,6 +1649,11 @@ BUILDERS = {
 	"ms_lagging": lagging,
 	"ms_crib_tall": lambda: crib("ms_crib_tall", 2.3),
 	"ms_crib_low": lambda: crib("ms_crib_low", 1.14),
+	"ms_chock_pile": chock_pile,
+	"ms_pole": pole,
+	"ms_lamp_arm": lamp_arm,
+	"ms_roof_lagging": roof_lagging,
+	"ms_roof_lip": roof_lip,
 	"ms_trestle_deck": trestle_deck,
 	"ms_trestle_bent": lambda: trestle_bent("ms_trestle_bent", 3.0),
 	"ms_trestle_bent_short": lambda: trestle_bent("ms_trestle_bent_short", 1.5),
@@ -1485,9 +1681,9 @@ BUILDERS = {
 }
 
 
-def _roof(kind: str, seed: int, heavy: int = 1, boards: bool = False) -> Piece:
+def _roof(kind: str, seed: int, heavy: int = 1, boards: bool = False, seat: bool = False) -> Piece:
 	p = Piece(kind)
-	rock_roof(p.k(), seed, ROOF_SAG, heavy, boards)
+	rock_roof(p.k(), seed, ROOF_SAG, heavy, boards, seat)
 	return p
 
 
@@ -1512,8 +1708,6 @@ def paint_atlas() -> tuple:
 			s.shade(np.where(m, (facets - 0.5) * 0.5, 0.0))
 			sheen = np.exp(-((lv - 0.9) / 0.06) ** 2) * (0.4 + 0.6 * facets)
 			s.shade(np.where(m, 0.22 * sheen, 0.0))
-			glint = hs_paint.vnoise(size, size, 260, 260, s._seed()) > 0.94
-			s.shade(np.where(m & glint, 0.6, 0.0))
 		elif style == "rock":
 			# brush strokes and a little grit only: the facets carry the form, not a painted pattern
 			stroke = hs_paint.fbm(size, size, 60, 9, s._seed(), 2)
