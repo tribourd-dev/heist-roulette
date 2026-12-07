@@ -2558,8 +2558,8 @@ msgstr "Flower power"
 msgid "Follow the old tunnel under the bank"
 msgstr ""
 
-msgid "Follow the orange arrows to the office door."
-msgstr "Suivez les flèches orange jusqu'à la porte du bureau."
+msgid "Follow the orange arrows to the office door. The lock is a little puzzle: push each stiff pin up until it trembles, then let go."
+msgstr ""
 
 msgid "Follow the wire from the phone's socket down the tangle and snip its end"
 msgstr ""
@@ -7264,8 +7264,8 @@ msgstr ""
 msgid "The owner's tender"
 msgstr ""
 
-msgid "The panel is on the office's back wall."
-msgstr "Le panneau est sur le mur du fond du bureau."
+msgid "The panel is on the office's back wall. It wants a 3-symbol password: a tick is in the right place, a dot is in the wrong one."
+msgstr ""
 
 msgid "The pay phone hangs on a wall inside the warehouse: its sign says LINE CUT. Hold {interact} on it."
 msgstr ""
@@ -9372,3 +9372,9 @@ msgstr ""
 
 msgid "…ninety-nine, a hundred. Then I'm calling it in."
 msgstr ""
+
+#~ msgid "Follow the orange arrows to the office door."
+#~ msgstr "Suivez les flèches orange jusqu'à la porte du bureau."
+
+#~ msgid "The panel is on the office's back wall."
+#~ msgstr "Le panneau est sur le mur du fond du bureau."
