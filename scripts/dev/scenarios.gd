@@ -32,6 +32,7 @@ const DEFS := {
 	"ping": {"timeout": 60.0, "about": "Bank (#275): stand by a guard, press the ping key (MMB) at him: a guard ping for the crew; turn round: the marker becomes an edge arrow; the pings fade within 8 s"},  # i18n-ignore
 	"skill_beats": {"timeout": 140.0, "about": "Bank (#279), guards on hold: the laptop's password at the panel (#630), the tapes' eject, then tying two held customers: the knot pulled in the gold, then a slipped knot (a yelp, the tie still finishes); then the cut pay phone spliced through the wires puzzle (#628)"},  # i18n-ignore
 	"puzzle_password": {"timeout": 120.0, "about": "Bank, guards on hold (#630): a sticky note near the security panel shows tonight's password; E with the laptop opens the password puzzle; a wrong guess beeps (keys locked 0.5 s, no noise); the rest worked out from the marks: cameras off. Back on by typing the note's password in one go; off again with the pad (stick and A)"},  # i18n-ignore
+	"puzzle_circle": {"timeout": 150.0, "about": "Jewellers, guards and cameras on hold (#631): the glass cutter at a display case; E opens the circle (no hold); the wheel dragged off the line fills the crack meter: a crack (an 8 m noise; never the alarm, the glass holds, the cut lost); half traced, Esc, E again within 10 s: the half kept; round the rest, click the suction cup: the case opens quietly. The next case with the pad (left stick round, right trigger down, A pops)"},  # i18n-ignore
 	"puzzle_pins": {"timeout": 120.0, "about": "Bank, guards on hold (#629): lockpicks at the office door; E opens the pins puzzle (no hold); a loose pin goes nowhere; one pin set; the next pushed too far: boing (no noise), the set pin pops out; Esc keeps the rest; E reopens and the pins are pushed home: the door opens. Shut it again: picked with the pad (stick and right trigger)"},  # i18n-ignore
 	"puzzle_wires": {"timeout": 120.0, "about": "Bank, guards on hold (#628): the pay phone's line is cut; E opens the wires puzzle (the mouse freed, the world around it); a wrong drag sparks (a small noise, no alarm); one right wire, Esc closes and keeps it; E reopens, the rest dragged in: spliced. Cut again: solved with the pad (stick and A); then a movement key closes it"},  # i18n-ignore
 	"guard_catch": {"timeout": 90.0, "about": "Bank, alarm, one guard (guard-catch): he grabs you (no instant cuffs: a NABBED prompt and the cuffs closing), Jump taps wriggle free and he pinwheels; he grabs again, nobody helps, the cuffs click and (solo) the heist is lost"},  # i18n-ignore
@@ -195,6 +196,8 @@ static func run(n: String, r: ScenarioRunner) -> void:
 			await _puzzle_wires(r)
 		"puzzle_pins":
 			await _puzzle_pins(r)
+		"puzzle_circle":
+			await _puzzle_circle(r)
 		"puzzle_password":
 			await _puzzle_password(r)
 		"punch":
@@ -2565,6 +2568,196 @@ static func _puzzle_password(r: ScenarioRunner) -> void:
 		await r.joy_button(JOY_BUTTON_A)
 	var padded := await r.wait_for(func() -> bool: return not h.cameras_on, 6.0)
 	r.check("typed with the pad (stick and A): cameras off", true, padded)
+
+
+## The glass cutter's circle at the jewellers' display cases (#631), solo: a
+## crack, half a circle kept over Esc, the rest and the cup; then the pad.
+static func _puzzle_circle(r: ScenarioRunner) -> void:
+	Levels.all_levels = true  # a post-launch target: on the board for this run
+	if not await host_from_menu(r):
+		return
+	var h := r.heist()
+	if not r.check("picked the jewellers", true, await pick_job(r, "jewelry", true)):
+		return
+	await r.frames(10)
+	if not await start_heist_at_van(r):
+		return
+	await mask_up(r)
+	var me := r.player()
+	for g: Node3D in h.level.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+	for c: Node in h.get_civilians():
+		c.process_mode = Node.PROCESS_MODE_DISABLED  # the staff would see a mask and run for the alarm
+	h.cameras_on = false  # every case is on camera: not what this run is about
+	var obstacles: Dictionary = h.level.obstacles
+	if obstacles.has("gate") and not obstacles.gate.open:
+		obstacles.gate._open()  # the chained gate is the bolt cutters' (#632), not this run's
+	if not await take_tool(r, "glass_cutter"):
+		return
+	var cracks := [0]
+	var cuts := [0]
+	var noises: Array = []
+	h.heist_event.connect(func(kind: String, _d: Dictionary) -> void:
+		if kind == "glass_crack":
+			cracks[0] += 1
+		elif kind == "case_cut":
+			cuts[0] += 1)
+	h.noise_made.connect(func(_p: Vector3, radius: float, _w: bool) -> void: noises.append(radius))
+	var case_node: Node3D = obstacles.get("case:0")
+	if not r.check("a display case", true, case_node != null):
+		return
+	await place(r, Vector3(case_node.global_position.x, 0.1, case_node.global_position.z + 1.2), false)
+	await r.aim_at(case_node.global_position + Vector3(0, 0.3, 0))
+	await r.frames(3)
+	r.check("the prompt offers the cut as a press", true, "Cut the glass" in str(me.interact_prompt) and "Press" in str(me.interact_prompt))
+	await r.tap("interact")
+	var panel: PuzzlePanel = me.puzzle_panel()
+	if not r.check("E opened the circle", true, panel != null and panel.is_open() and panel.view() is CircleView):
+		return
+	await r.frames(3)
+	await r.shot("puzzle_circle_open")
+	var v: CircleView = panel.view()
+	var at := v.get_global_rect().position
+	# A wobbly hand: down on the line, then off it into the glass until it cracks.
+	var a0: float = v.state.start
+	await _mouse_path(r, at, v, [PuzzleCircle.point_at(v.state, a0)], true, false)
+	var got_crack := await _wiggle_off(r, at, v, a0, 3.0)
+	r.check("off the line: the meter filled and the glass cracked", [true, 1, 0.0], [got_crack, int(v.state.mistakes), PuzzleCircle.coverage(v.state)])
+	await r.wait(0.3)
+	r.check("the host's crack: 8 m, no alarm, the case still shut", [1, [PuzzleCircle.CRACK_NOISE], false, false],
+		[cracks[0], noises, h.is_alarm(), case_node.open])
+	await r.wait(PuzzleCircle.CRACK_LOCK)
+	# Half way round, then step away and come back.
+	v = panel.view()
+	await _trace_arc(r, at, v, a0, PI, 0.8)
+	var half := PuzzleCircle.coverage(v.state)
+	await r.shot("puzzle_circle_half")
+	r.check("half the circle scored", true, half > 0.4 and half < 0.6)
+	await r.key(KEY_ESCAPE)
+	r.check("Esc closed it", [false, "esc"], [panel.is_open(), panel.last_close])
+	await r.wait(0.5)
+	await r.tap("interact")
+	v = panel.view()
+	if not r.check("E within 10 s: the half cut is still there", [true, true], [panel.is_open(), v != null and absf(PuzzleCircle.coverage(v.state) - half) < 0.01]):
+		return
+	at = v.get_global_rect().position
+	await _trace_arc(r, at, v, a0 + PI, PI + 0.2, 0.8)
+	r.check("round the rest: the cup appears", true, bool(v.state.cut))
+	await r.click_at(at + v.cup_pos(), "suction cup")
+	var opened := await r.wait_for(func() -> bool: return case_node.open, 4.0)
+	r.check("the cup pops the disc: the case opens quietly", [true, "solved", 1, false], [opened, panel.last_close, cuts[0], h.is_alarm()])
+	# The pad, at the next case: the left stick goes round, the right trigger holds it down.
+	var case2: Node3D = obstacles.get("case:2")
+	if not r.check("another display case", true, case2 != null):
+		return
+	await r.wait(0.6)
+	await place(r, Vector3(case2.global_position.x, 0.1, case2.global_position.z + 1.2), false)
+	await r.aim_at(case2.global_position + Vector3(0, 0.3, 0))
+	await r.frames(3)
+	await r.joy_button(JOY_BUTTON_X)  # interact
+	v = panel.view()
+	if not r.check("the pad's X opened it", true, panel.is_open() and v is CircleView):
+		return
+	var a: float = v.state.start
+	await _stick(Vector2(cos(a), sin(a)))
+	await _trigger(1.0)
+	var t0 := Time.get_ticks_msec()
+	while is_instance_valid(v) and panel.is_open() and not v.state.cut and Time.get_ticks_msec() - t0 < 8000:
+		var dt := r.get_process_delta_time()
+		a += PuzzleCircle.MAX_TURN * 0.8 * dt
+		await _stick(Vector2(cos(a), sin(a)))
+	await _trigger(0.0)
+	if not r.check("round with the stick", true, is_instance_valid(v) and bool(v.state.cut)):
+		return
+	await r.joy_button(JOY_BUTTON_A)
+	var padded := await r.wait_for(func() -> bool: return case2.open, 4.0)
+	r.check("A pops the disc: the second case open, no alarm", [true, false], [padded, h.is_alarm()])
+	r.check("no alarm all run", false, h.is_alarm())
+
+
+## Cut the glass cutter's circle in an open `panel` with real mouse events:
+## round once at 85 % of the wheel's top speed, then click the suction cup;
+## true once `done` holds (the host took it). The roof's way in uses it too.
+static func solve_circle(r: ScenarioRunner, panel: PuzzlePanel, done: Callable, max_s: float) -> bool:
+	if panel == null or not await r.wait_for(func() -> bool: return panel.is_open() and panel.view() is CircleView, 2.0):
+		return false
+	await r.frames(2)
+	var v: CircleView = panel.view()
+	var at := v.get_global_rect().position
+	await _trace_arc(r, at, v, float(v.state.start), TAU + 0.2, 0.85)
+	if not is_instance_valid(v) or not v.state.cut:
+		return false
+	await r.click_at(at + v.cup_pos(), "suction cup")
+	return await r.wait_for(done, max_s)
+
+
+## The left stick at `v` (both axes, a pad event each), then a frame.
+static func _stick(v: Vector2) -> void:
+	for axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = axis
+		ev.axis_value = v.x if axis == JOY_AXIS_LEFT_X else v.y
+		Input.parse_input_event(ev)
+	await Engine.get_main_loop().process_frame
+
+
+## Real mouse events along `points` (the circle's unit space in `v`, whose
+## panel is at `at` on screen), one a frame; `press`/`release` the left button.
+static func _mouse_path(r: ScenarioRunner, at: Vector2, v: CircleView, points: Array, press: bool, release: bool) -> void:
+	var vp := r.get_tree().root
+	for i in points.size():
+		var px: Vector2 = at + v.to_px(points[i])
+		var m := InputEventMouseMotion.new()
+		m.position = px
+		m.global_position = px
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT if (press or i > 0) else 0
+		vp.push_input(m, true)
+		if i == 0 and press:
+			var down := InputEventMouseButton.new()
+			down.button_index = MOUSE_BUTTON_LEFT
+			down.pressed = true
+			down.position = px
+			down.global_position = px
+			vp.push_input(down, true)
+		await r.frames(1)
+	if release:
+		var px: Vector2 = at + v.to_px(points[-1])
+		var up := InputEventMouseButton.new()
+		up.button_index = MOUSE_BUTTON_LEFT
+		up.pressed = false
+		up.position = px
+		up.global_position = px
+		vp.push_input(up, true)
+		await r.frames(1)
+	r.inputs.append({"t": r._now(), "mouse_path": points.size()})
+
+
+## Off the line (into the glass, a third of the way in) until it cracks.
+static func _wiggle_off(r: ScenarioRunner, at: Vector2, v: CircleView, a: float, max_s: float) -> bool:
+	var t0 := Time.get_ticks_msec()
+	var k := 0
+	while Time.get_ticks_msec() - t0 < max_s * 1000.0:
+		if v.state.last == "crack" or int(v.state.mistakes) > 0:
+			return true
+		k += 1
+		var p := PuzzleCircle.point_at(v.state, a + 0.01 * (k % 2)) * 0.65
+		await _mouse_path(r, at, v, [p], false, false)
+	return int(v.state.mistakes) > 0
+
+
+## Hold the wheel down on the line at `from` and go round `arc` radians at
+## `pace` of the wheel's top speed (by the real clock), then let go.
+static func _trace_arc(r: ScenarioRunner, at: Vector2, v: CircleView, from: float, arc: float, pace: float) -> void:
+	await _mouse_path(r, at, v, [PuzzleCircle.point_at(v.state, from)], true, false)
+	var done := 0.0
+	var last := Time.get_ticks_usec()
+	while done < arc and not v.state.cut:
+		await r.frames(1)
+		var now := Time.get_ticks_usec()
+		done = minf(arc, done + PuzzleCircle.MAX_TURN * pace * (now - last) / 1000000.0)
+		last = now
+		await _mouse_path(r, at, v, [PuzzleCircle.point_at(v.state, from + done)], false, false)
+	await _mouse_path(r, at, v, [PuzzleCircle.point_at(v.state, from + done)], false, true)
 
 
 ## The right trigger at `value` (a pad event, like the runner's joy helpers).

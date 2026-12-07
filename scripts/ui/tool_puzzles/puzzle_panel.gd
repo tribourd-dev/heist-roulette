@@ -48,6 +48,7 @@ var _closed_ms := -100000
 var _was_captured := false
 var _shake := 0.0
 var _pad_held := {}
+var _stick := Vector2.ZERO
 
 var _root: Control
 var _box: PanelContainer
@@ -161,7 +162,7 @@ func open(provider: Node, target_id: String, info: Dictionary, layout_seed: int)
 	_info = info.duplicate()
 	_puzzle = str(info.puzzle)
 	var kept: Dictionary = _progress.get(target_id, {})
-	var state: Dictionary = kept.get("state", {})
+	var state := kept_state(kept, _puzzle, Time.get_ticks_msec())
 	if state.is_empty():
 		state = make_state(_puzzle, target_id, layout_seed)
 	_spent_before = float(kept.get("spent", 0.0))
@@ -181,6 +182,7 @@ func open(provider: Node, target_id: String, info: Dictionary, layout_seed: int)
 	_lock = 0.0
 	_shake = 0.0
 	_pad_held = {}
+	_stick = Vector2.ZERO
 	_open_pos = (player as Node3D).global_position if player is Node3D else Vector3.ZERO
 	var heist = player.get("_heist") if player != null else null
 	_alarm_at_open = heist != null and heist.is_alarm()
@@ -213,8 +215,8 @@ func close(reason: String) -> void:
 	if _view != null:
 		if reason == "solved":
 			_progress.erase(_target)
-		else:  # discrete steps stay, and the time spent (continuous puzzles: later tasks)
-			_progress[_target] = {"state": _view.state, "spent": _spent_before + _clock}
+		else:  # discrete steps stay, and the time spent; a gesture for KEEP_CONTINUOUS s (kept_state)
+			_progress[_target] = {"state": _view.state, "spent": _spent_before + _clock, "closed_ms": _closed_ms}
 		_view.queue_free()
 		_view = null
 	visible = false
@@ -240,6 +242,8 @@ static func make_state(puzzle: String, target_id: String, layout_seed: int) -> D
 			return PuzzlePins.make(target_id, layout_seed)
 		"password":
 			return PuzzlePassword.make(target_id, layout_seed)
+		"circle":
+			return PuzzleCircle.make(target_id, layout_seed)
 	return {}
 
 
@@ -251,6 +255,8 @@ static func make_view(puzzle: String) -> Control:
 			return PinsView.new()
 		"password":
 			return PasswordView.new()
+		"circle":
+			return CircleView.new()
 	return null
 
 
@@ -262,6 +268,8 @@ static func steps_of(puzzle: String, state: Dictionary) -> int:
 			return PuzzlePins.steps(state)
 		"password":
 			return PuzzlePassword.steps(state)
+		"circle":
+			return PuzzleCircle.steps(state)
 	return 0
 
 
@@ -273,7 +281,19 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 			return PuzzlePins.solved(state)
 		"password":
 			return PuzzlePassword.solved(state)
+		"circle":
+			return PuzzleCircle.solved(state)
 	return false
+
+
+## What is kept of a puzzle at a target when it is opened again at `now_ms`:
+## discrete steps always; a continuous gesture (a half-traced circle) only for
+## ToolPuzzles.KEEP_CONTINUOUS s after it was closed. {} = start fresh. Pure.
+static func kept_state(kept: Dictionary, puzzle: String, now_ms: int) -> Dictionary:
+	var state: Dictionary = kept.get("state", {})
+	if puzzle in ToolPuzzles.CONTINUOUS and not state.is_empty() and 			now_ms - int(kept.get("closed_ms", now_ms)) > int(ToolPuzzles.KEEP_CONTINUOUS * 1000.0):
+		return {}
+	return state
 
 
 ## Why an open puzzle must close now, or "" (pure: the tests walk it).
@@ -379,6 +399,14 @@ func _input(event: InputEvent) -> void:
 		var m := event as InputEventJoypadMotion
 		if m.axis == JOY_AXIS_TRIGGER_RIGHT and _view.has_method("pad_axis"):
 			_view.pad_axis(m.axis_value)  # the lockpicks: how far it's pulled is how high (#629)
+			get_viewport().set_input_as_handled()
+			return
+		if (m.axis == JOY_AXIS_LEFT_X or m.axis == JOY_AXIS_LEFT_Y) and _view.has_method("pad_stick"):
+			if m.axis == JOY_AXIS_LEFT_X:  # the glass cutter: the stick goes round (#631)
+				_stick.x = m.axis_value
+			else:
+				_stick.y = m.axis_value
+			_view.pad_stick(_stick)
 			get_viewport().set_input_as_handled()
 			return
 		if m.axis == JOY_AXIS_LEFT_X or m.axis == JOY_AXIS_LEFT_Y:

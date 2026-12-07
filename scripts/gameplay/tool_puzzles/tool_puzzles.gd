@@ -11,13 +11,13 @@ extends RefCounted
 ##   clears it). A player who stopped with 3 of 4 wires in has most of it
 ##   behind them already.
 ## - CONTINUOUS: puzzles whose progress is a gesture: kept KEEP_CONTINUOUS s
-##   after closing, then reset (later tasks).
+##   after closing, then reset (the glass cutter's circle, #631).
 ## - "Hold instead" (a Settings key, public in the player's profile): the puzzle
 ##   is the plain hold it replaced, HOLD_INSTEAD times as long.
 ## Layouts are seeded by (puzzle, target, layout seed): the same on every peer.
 
-const MIN := {"wires": 2.5, "pins": 2.0, "password": 1.5}
-const CONTINUOUS: Array[String] = []
+const MIN := {"wires": 2.5, "pins": 2.0, "password": 1.5, "circle": 2.0}
+const CONTINUOUS: Array[String] = ["circle"]
 const KEEP_CONTINUOUS := 10.0
 const HOLD_INSTEAD := 1.5
 ## The host accepts at most this many mistake reports a second from one player.
@@ -26,7 +26,8 @@ const MISTAKES_PER_SECOND := 2
 const WIRES_HELP_TEXT := "Drag each wire to its partner"
 const PINS_HELP_TEXT := "Push the stiff pin up until it trembles, then let go"
 const PASSWORD_HELP_TEXT := "Guess the 3 symbols: a tick is in place, a dot is elsewhere. Look for a sticky note!"
-const HELP := {"wires": WIRES_HELP_TEXT, "pins": PINS_HELP_TEXT, "password": PASSWORD_HELP_TEXT}
+const CIRCLE_HELP_TEXT := "Hold the button and trace the dotted circle, then pull the disc out"
+const HELP := {"wires": WIRES_HELP_TEXT, "pins": PINS_HELP_TEXT, "password": PASSWORD_HELP_TEXT, "circle": CIRCLE_HELP_TEXT}
 
 
 ## Does this offer open a puzzle?
@@ -81,6 +82,8 @@ static func lock_after(puzzle: String, easy := false) -> float:
 			return PuzzlePins.MISS_COST
 		"password":
 			return 0.0 if easy else PuzzlePassword.WRONG_LOCK  # Easier: no lockout (#630)
+		"circle":
+			return PuzzleCircle.CRACK_LOCK
 	return PuzzleWires.SPARK_LOCK
 
 

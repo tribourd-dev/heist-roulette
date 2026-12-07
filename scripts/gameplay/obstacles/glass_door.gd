@@ -7,7 +7,7 @@ extends Skylight
 
 func _offer(peer: int) -> Dictionary:
 	if heist.carried_tool(peer) == "glass_cutter":
-		return {"prompt": "Cut the glass", "time": CUT_TIME}
+		return {"prompt": "Cut the glass", "time": CUT_TIME, "tool": "glass_cutter", "puzzle": "circle"}  # trace it (#631)
 	return {"prompt": "Smash the glass (loud)", "time": SMASH_TIME, "hint": "A glass cutter opens it quietly"}
 
 
@@ -16,5 +16,10 @@ func _use(peer: int) -> void:
 		heist.heist_event.emit("skylight_cut", {"by": peer, "skylight": interact_id})
 	else:
 		heist.heist_event.emit("skylight_smashed", {"by": peer, "skylight": interact_id})
-		heist.make_noise(global_position, NOISE_RADIUS)  # at the door, on its floor
+		heist.make_noise(_noise_at(), NOISE_RADIUS)
 	_open()
+
+
+## Standing up: heard at the door, on its own floor.
+func _noise_at() -> Vector3:
+	return global_position
