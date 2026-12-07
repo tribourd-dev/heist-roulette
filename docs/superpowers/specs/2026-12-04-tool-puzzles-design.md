@@ -182,11 +182,14 @@ Times: **hold** is today's hold; **practised** is the target for a player who kn
 - Easier: 2 swings, no clank.
 - Pad: the left stick side to side.
 
+- As built (#637): the only `SkillChecks` drill jams are the armoured trucks' locks (the vault's drill is `DrillHeat`, whose jump-off is unchanged). A swing is from beyond 85 % one side to beyond 85 % the other; one quicker than 0.15 s (timed from leaving the end, not from arriving at it) clanks and locks the panel 0.5 s. Minimum 1 s; Hold instead is the old 1 s hold times 1.5. The pad swings at most 3.5 swing-widths a second (a swing in 0.24 s), so it never clanks. The jam window is 8 s (was 5 s, sized for a 1 s hold). On the host a lock clanks at most once a second. Turning Easier on between openings frees a half-done jam at two swings (accepted, like a client claiming Easier).
+
 #### Safe by ear (#637, polish)
 
 - The dial turns with the mouse (drag sideways) instead of turning by itself; the direction to turn alternates per tumbler. The click still comes at a seeded point, and a press then catches it.
 - A thin waveform strip under the dial shows the click for players who can't hear it.
 - Noise still masks the click, exactly as now. Host-timed as now.
+- As built (#637): the click still comes after `TURN_TIME` of turning (not a seeded point: the dial's tests and dev runs time on it). The player's machine says "by hand" as the listening starts and reports turning ten times a second; the host turns the dial only within 0.3 s of a report of the tumbler's own direction (right, left, right), on its own step clock. Without "by hand" (scripted actors, dev runs, bots) the dial turns itself as before. The dial's panel sits at the bottom of the screen, under the HUD's needle gauge; the right stick turns it on a pad.
 
 ### Frisking
 

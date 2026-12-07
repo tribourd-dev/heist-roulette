@@ -6,7 +6,8 @@ extends Node
 ## for each drill target (the vault, the safe, the trucks' locks), whether that
 ## drill will jam (JAM_CHANCE) and how far in (JAM_MIN..JAM_MAX). Drilling
 ## then runs to the jam point and stops: "The drill jammed!". Anyone holding
-## the drill re-engages it (RE_ENGAGE_TIME). Within JAM_WINDOW seconds the
+## the drill re-engages it: rocks it free (#637, PuzzleRock; RE_ENGAGE_TIME is
+## the hold it replaced, for Hold instead and scripted actors). Within JAM_WINDOW seconds the
 ## rest of the drilling continues as normal; later, it costs LATE_PENALTY
 ## extra seconds. A drill jams at most once per target per heist, and a jam
 ## never fails the heist.
@@ -36,7 +37,8 @@ const NetUtil := preload("res://scripts/net_util.gd")
 const JAM_CHANCE := 0.35
 const JAM_MIN := 0.35
 const JAM_MAX := 0.75
-const JAM_WINDOW := 5.0
+## Long enough to walk up and rock it free (#637: three swings and the panel, not a 1 s hold).
+const JAM_WINDOW := 8.0
 const RE_ENGAGE_TIME := 1.0
 const LATE_PENALTY := 4.0
 ## Extra seconds the host allows on top of the shown window: the request only
@@ -236,9 +238,11 @@ func drill_offer(target: String, base: Dictionary) -> Dictionary:
 				out.time = full * st.jam_at
 				out.bar_to = st.jam_at  # the bar shows the whole job, not just this part
 		"jammed":
-			out.prompt = tr("The drill jammed! Re-engage it (%d s before it costs time)") % int(ceil(st.left)) if st.left > 0.0 \
-				else tr("The drill jammed! Re-engage it (it cooled down: slower now)")
+			out.prompt = tr("The drill jammed! Rock it free (%d s before it costs time)") % int(ceil(st.left)) if st.left > 0.0 \
+				else tr("The drill jammed! Rock it free (it cooled down: slower now)")
 			out.time = RE_ENGAGE_TIME
+			out.puzzle = "rock"  # swing it side to side (#637)
+			out.live_title = true  # the panel's title follows the countdown
 			out.erase("hint")
 		"resume":
 			out.time = resume_time(full, st.jam_at, st.late)

@@ -251,6 +251,8 @@ static func make_state(puzzle: String, target_id: String, layout_seed: int, rev 
 			return PuzzleTapes.make(target_id, layout_seed)
 		"wave":
 			return PuzzleWave.make(target_id, layout_seed)
+		"rock":
+			return PuzzleRock.make(target_id, layout_seed)
 		"pins":
 			return PuzzlePins.make(target_id, layout_seed)
 		"password":
@@ -282,6 +284,8 @@ static func make_view(puzzle: String) -> Control:
 			return TapesView.new()
 		"wave":
 			return WaveView.new()
+		"rock":
+			return RockView.new()
 	return null
 
 
@@ -305,6 +309,8 @@ static func steps_of(puzzle: String, state: Dictionary) -> int:
 			return PuzzleTapes.steps(state)
 		"wave":
 			return PuzzleWave.steps(state)
+		"rock":
+			return PuzzleRock.steps(state)
 	return 0
 
 
@@ -328,6 +334,8 @@ static func solved_state(puzzle: String, state: Dictionary) -> bool:
 			return PuzzleTapes.solved(state)
 		"wave":
 			return PuzzleWave.solved(state)
+		"rock":
+			return PuzzleRock.solved(state)
 	return false
 
 
@@ -400,6 +408,8 @@ func _process(delta: float) -> void:
 	if why != "":
 		close(why)
 		return
+	if offer.get("live_title", false):
+		_title.text = tr(str(offer.prompt))  # a live prompt: the drill jam's countdown (#637)
 	var paused: bool = player.has_method("_hold_paused") and player._hold_paused()
 	if not paused:
 		_clock += delta  # a guard's warning nearby: the clock waits (#379)

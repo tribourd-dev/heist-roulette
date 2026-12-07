@@ -1824,6 +1824,10 @@ msgstr ""
 msgid "CHECKPOINT"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/rock_view.gd
+msgid "CLANK! Easy does it"
+msgstr ""
+
 #: scripts/levels/marina_level.gd
 msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
 msgstr ""
@@ -4343,6 +4347,10 @@ msgid "Hold still! Where did I put the... I had cuffs this morning!"
 msgstr ""
 
 #: scripts/gameplay/tool_puzzles/tool_puzzles.gd
+msgid "Hold the button and swing the drill from side to side to work the bit loose. Not too hard!"
+msgstr ""
+
+#: scripts/gameplay/tool_puzzles/tool_puzzles.gd
 msgid "Hold the button and trace the dotted circle, then pull the disc out"
 msgstr ""
 
@@ -4902,6 +4910,10 @@ msgstr ""
 msgid "It fizzled out"
 msgstr ""
 
+#: scripts/ui/tool_puzzles/rock_view.gd
+msgid "It gives a little…"
+msgstr ""
+
 #: scripts/levels/grand_bank/deposit_roulette.gd
 msgid "It knows which boxes are worth it"
 msgstr ""
@@ -4944,6 +4956,10 @@ msgstr ""
 
 #: scripts/gameplay/drill_heat.gd
 msgid "It's bucking! Ease off!"
+msgstr ""
+
+#: scripts/ui/tool_puzzles/rock_view.gd
+msgid "It's free!"
 msgstr ""
 
 #: scripts/talk/talk_lines.gd
@@ -9304,11 +9320,11 @@ msgstr ""
 
 #: scripts/gameplay/skill_checks.gd
 #, c-format
-msgid "The drill jammed! Re-engage it (%d s before it costs time)"
+msgid "The drill jammed! Rock it free (%d s before it costs time)"
 msgstr ""
 
 #: scripts/gameplay/skill_checks.gd
-msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
+msgid "The drill jammed! Rock it free (it cooled down: slower now)"
 msgstr ""
 
 #: scripts/gameplay/heist.gd
@@ -10525,6 +10541,14 @@ msgstr ""
 
 #: scripts/gameplay/challenges.gd
 msgid "Turn the cameras off and win."
+msgstr ""
+
+#: scripts/gameplay/safe_ear.gd
+msgid "Turn the dial left and listen"
+msgstr ""
+
+#: scripts/gameplay/safe_ear.gd
+msgid "Turn the dial right and listen"
 msgstr ""
 
 #: scripts/levels/grand_bank/vault_keyhole.gd

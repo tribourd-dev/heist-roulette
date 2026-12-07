@@ -1381,6 +1381,9 @@ msgstr ""
 msgid "CHECKPOINT"
 msgstr ""
 
+msgid "CLANK! Easy does it"
+msgstr ""
+
 msgid "CLUBHOUSE — the bar's open to anyone; members only past the lounge"
 msgstr ""
 
@@ -3243,6 +3246,9 @@ msgstr ""
 msgid "Hold still! Where did I put the... I had cuffs this morning!"
 msgstr ""
 
+msgid "Hold the button and swing the drill from side to side to work the bit loose. Not too hard!"
+msgstr ""
+
 msgid "Hold the button and trace the dotted circle, then pull the disc out"
 msgstr ""
 
@@ -3663,6 +3669,9 @@ msgstr ""
 msgid "It fizzled out"
 msgstr ""
 
+msgid "It gives a little…"
+msgstr ""
+
 msgid "It knows which boxes are worth it"
 msgstr ""
 
@@ -3694,6 +3703,9 @@ msgid "It's a work phone. Enjoy the emails."
 msgstr ""
 
 msgid "It's bucking! Ease off!"
+msgstr ""
+
+msgid "It's free!"
 msgstr ""
 
 msgid "It's okay, I don't bite."
@@ -6954,11 +6966,11 @@ msgid "The deposit hall, B1, through the door off the service corridor: book a v
 msgstr ""
 
 #, c-format
-msgid "The drill jammed! Re-engage it (%d s before it costs time)"
-msgstr "La perceuse s'est bloquée ! Relancez-la (%d s avant de perdre du temps)"
+msgid "The drill jammed! Rock it free (%d s before it costs time)"
+msgstr ""
 
-msgid "The drill jammed! Re-engage it (it cooled down: slower now)"
-msgstr "La perceuse s'est bloquée ! Relancez-la (elle a refroidi : plus lente)"
+msgid "The drill jammed! Rock it free (it cooled down: slower now)"
+msgstr ""
 
 #, c-format
 msgid "The driver flooded the engine! %d s — hold the street"
@@ -7868,6 +7880,12 @@ msgid "Turn the camera back on after someone turns it off."
 msgstr "Rallumez la caméra après que quelqu'un l'a coupée."
 
 msgid "Turn the cameras off and win."
+msgstr ""
+
+msgid "Turn the dial left and listen"
+msgstr ""
+
+msgid "Turn the dial right and listen"
 msgstr ""
 
 msgid "Turn the key"

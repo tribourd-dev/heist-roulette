@@ -14,6 +14,15 @@ extends Node
 ## over and the dial won't turn again for MASK_TIME. So the rest of the crew
 ## has to tiptoe and shut up.
 ##
+## By hand (#637): a player's own machine says it turns the dial itself
+## (`by_hand`, sent as the listening starts): then the host only turns it while
+## they report turning it (`turn`, the mouse or the right stick, each tumbler the
+## other way: right, left, right) within TURN_GRACE s. The host still times the
+## turn (TURN_TIME of turning, never faster) and the click. Scripted actors (dev
+## runs, bots) never say so, and the dial turns by itself for them as before.
+## The dial panel (SafeDialPanel) shows the click on a waveform for players who
+## can't hear it.
+##
 ## Host-authoritative: the host runs the dial and decides what was heard;
 ## `safes` is synced for the prompts. Scripted actors (dev runs, tutorial bots)
 ## open it with a plain request_interact (Safe._use).
@@ -26,6 +35,8 @@ const NOISE_RANGE := 6.0     # a noise this close to the safe masks the click
 ## Noises quieter than this (heist.make_noise's radius) don't count: a walk.
 const MIN_NOISE := 3.5
 const MASK_TIME := 1.2       # seconds the dial is lost for after a noise
+## By hand: the dial keeps turning this long after the last report of turning it.
+const TURN_GRACE := 0.3
 
 var heist: Node
 
@@ -35,6 +46,7 @@ var safes := {}
 
 ## Host: safe id -> {set, by, phase, t, wait, masked}.
 var _state := {}
+var _clock := 0.0
 ## Host: carried things seen flying last tick (a landing is a noise).
 var _flying := {}
 
@@ -75,7 +87,13 @@ func hold_status(peer: int) -> Dictionary:
 		if int(s.get("by", 0)) != peer:
 			continue
 		var caught := int(s.get("set", 0))
-		var out := {"prompt": "Turning the dial… listen", "progress": clampf((caught + float(s.get("t", 0.0))) / TUMBLERS, 0.0, 1.0)}
+		var out := {"prompt": "Turning the dial… listen", "progress": clampf((caught + float(s.get("t", 0.0))) / TUMBLERS, 0.0, 1.0),
+			"dial": dial_dir(caught), "safe": id, "masked": bool(s.get("masked", false)), "set": caught}
+		if s.get("hand", false):  # by hand (#637): which way
+			if dial_dir(caught) > 0:  # the panel's arrow and the mouse or stick do the rest
+				out.merge({"prompt": "Turn the dial right and listen"}, true)
+			else:
+				out.merge({"prompt": "Turn the dial left and listen"}, true)
 		if s.get("masked", false):
 			out.merge({"prompt": "Too noisy! You lost the click"}, true)
 		elif s.get("phase", "turn") == "click":
@@ -102,7 +120,35 @@ func start(peer: int, kind: String) -> void:
 	st.by = peer
 	st.phase = "turn"
 	st.t = 0.0
+	st.hand = false
+	st.turned = -100.0
 	_publish()
+
+
+## Which way tumbler `set` turns: 1 right, -1 left. Pure.
+static func dial_dir(set_count: int) -> int:
+	return 1 if set_count % 2 == 0 else -1
+
+
+## Host: `peer`, listening, turns the dial by hand from now on (#637).
+func by_hand(peer: int) -> void:
+	for st: Dictionary in _state.values():
+		if int(st.by) == peer:
+			st.hand = true
+			_publish()
+
+
+## Host: `peer` reports turning the dial `dir` (1 right, -1 left). Only the
+## tumbler's own direction turns it.
+func turn(peer: int, dir: int) -> void:
+	for st: Dictionary in _state.values():
+		if int(st.by) == peer and dir == dial_dir(int(st.set)):
+			st.turned = _now()
+
+
+## Host: the dial's own clock, advanced by host_step (the turn's time is its time).
+func _now() -> float:
+	return _clock
 
 
 ## Host: `peer` took their ear away. Tumblers already caught stay caught.
@@ -126,6 +172,7 @@ func press(peer: int, hit: bool) -> void:
 			continue
 		st.phase = "turn"
 		st.t = 0.0
+		st.turned = -100.0  # the next tumbler turns from a fresh turn of the hand (its own way)
 		if not hit:
 			heist.heist_event.emit("safe_click_missed", {"by": peer, "safe": id})
 		else:
@@ -172,6 +219,7 @@ func _physics_process(delta: float) -> void:
 
 ## Host: one tick (public for tests).
 func host_step(delta: float) -> void:
+	_clock += delta
 	var listening := false
 	for id: String in _state.keys():
 		var st: Dictionary = _state[id]
@@ -188,6 +236,8 @@ func host_step(delta: float) -> void:
 			st.masked = float(st.masked) - delta
 			continue  # can't hear a thing
 		if st.phase == "turn":
+			if bool(st.get("hand", false)) and _now() - float(st.get("turned", -100.0)) > TURN_GRACE:
+				continue  # by hand, and the hand is still: the dial doesn't turn
 			st.t = float(st.t) + delta
 			if st.t >= TURN_TIME:
 				st.phase = "click"
@@ -244,6 +294,7 @@ func _publish() -> void:
 	for id: String in _state:
 		var st: Dictionary = _state[id]
 		out[id] = {"set": int(st.set), "by": int(st.by), "phase": str(st.phase),
-			"t": snappedf(float(st.t) / TURN_TIME, 0.1) if st.phase == "turn" else 0.0, "masked": float(st.masked) > 0.0}
+			"t": snappedf(float(st.t) / TURN_TIME, 0.1) if st.phase == "turn" else 0.0, "masked": float(st.masked) > 0.0,
+			"hand": bool(st.get("hand", false))}
 	if out != safes:
 		safes = out

@@ -64,6 +64,22 @@ func request_action_end() -> void:
 		ear.stop(_sender())
 
 
+## The listener turns the dial by hand (#637): sent once as the listening starts.
+@rpc("any_peer", "call_local", "reliable")
+func request_dial_by_hand() -> void:
+	var ear := _ear()
+	if multiplayer.is_server() and ear:
+		ear.by_hand(_sender())
+
+
+## The listener is turning the dial `dir` (1 right, -1 left), a few times a second.
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func request_dial_turn(dir: int) -> void:
+	var ear := _ear()
+	if multiplayer.is_server() and ear:
+		ear.turn(_sender(), dir)
+
+
 ## The listener pressed at a click (`hit`: in the gold on their screen).
 @rpc("any_peer", "call_local", "reliable")
 func request_knot(hit: bool) -> void:
