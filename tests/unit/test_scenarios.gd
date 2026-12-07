@@ -19,8 +19,8 @@ func test_every_scenario_has_a_body() -> void:
 			assert_string_contains(grand, '"%s":\n\t\t\tawait _' % n, "match arm for " + n)
 			continue
 		if HSScenarios.DEFS.has(n):  # the High Street Branch's (#863)
-			assert_string_contains(load("res://scripts/dev/hs_scenarios.gd").source_code, '"%s":
-			await _' % n, "match arm for " + n)
+			var hs: String = load("res://scripts/dev/hs_scenarios.gd").source_code
+			assert_string_contains(hs, '"%s":\n\t\t\tawait _' % n, "match arm for " + n)
 			continue
 		assert_string_contains(src,'"%s":\n\t\t\tawait _' % n, "match arm for " + n)
 
