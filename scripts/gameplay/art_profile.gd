@@ -51,6 +51,15 @@ extends Resource
 @export var indoor_bounds := AABB()
 @export var indoor_margin := 4.0
 
+## Underground (#870): where the sky's ambient light can't reach (a mine). With the camera inside
+## any of these boxes (world space; the level's atmosphere sets them), easing over under_margin
+## metres outside, the ambient light is this colour and energy instead of the sky's, whatever the
+## bank's lights are doing. None = the sky's ambient everywhere.
+@export var under_bounds: Array[AABB] = []
+@export var under_margin := 1.5
+@export var under_ambient_colour := Color(0.8, 0.75, 0.7)
+@export var under_ambient_energy := 0.8
+
 ## The sun's shadow edge (DirectionalLight3D.shadow_blur; 1 = the engine's default).
 @export var shadow_blur := 1.0
 ## The sun's size in degrees: above 0 its shadows soften with distance (costlier; High only).
@@ -114,6 +123,26 @@ func indoors_at(at: Vector3) -> float:
 	var d := Vector3(maxf(maxf(lo.x - at.x, at.x - hi.x), 0.0), maxf(maxf(lo.y - at.y, at.y - hi.y), 0.0),
 		maxf(maxf(lo.z - at.z, at.z - hi.z), 0.0)).length()
 	return 1.0 - smoothstep(0.0, maxf(indoor_margin, 0.01), d)
+
+
+## 0 (the sky's ambient reaches) to 1 (underground) for a world point: 1 inside any of
+## under_bounds, easing to 0 under_margin metres outside the nearest. Pure.
+func underground_at(at: Vector3) -> float:
+	var best := 0.0
+	for box in under_bounds:
+		var lo := box.position
+		var hi := box.end
+		var d := Vector3(maxf(maxf(lo.x - at.x, at.x - hi.x), 0.0), maxf(maxf(lo.y - at.y, at.y - hi.y), 0.0),
+			maxf(maxf(lo.z - at.z, at.z - hi.z), 0.0)).length()
+		best = maxf(best, 1.0 - smoothstep(0.0, maxf(under_margin, 0.01), d))
+	return best
+
+
+## The ambient light for a camera at `at`, given the sky's (Lighting's `colour` and `energy`):
+## {"colour", "energy"}. Underground it is the profile's own warm dark. Pure.
+func ambient_at(at: Vector3, colour: Color, energy: float) -> Dictionary:
+	var u := underground_at(at)
+	return {"colour": colour.lerp(under_ambient_colour, u), "energy": lerpf(energy, under_ambient_energy, u)}
 
 
 ## The depth fog for a camera `indoors` (0..1) with the world lit at `light` (1 = day;

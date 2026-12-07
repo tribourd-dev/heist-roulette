@@ -157,3 +157,29 @@ func test_a_mirrored_layout_moves_the_beam_and_the_haze() -> void:
 	assert_eq(lvl.art_profile().indoor_bounds, HSAtmosphere.indoor_bounds(true))
 	var cafe: FogVolume = a.haze[2]
 	assert_gt(cafe.position.x, 22.0, "the café's haze follows the café")
+
+
+func test_the_mine_is_underground_and_the_bank_is_not() -> void:
+	# #870: the sky's ambient light stops at the old workings (ArtProfile.ambient_at), and only there.
+	var b1 := Storey.y(-1)
+	var b2 := Storey.y(-2)
+	var b3 := Storey.y(-3)
+	var eye := 1.6
+	for mirrored: bool in [false, true]:
+		var p := ArtProfile.high_street()
+		p.under_bounds = HSAtmosphere.under_bounds(mirrored)
+		p.under_margin = HSAtmosphere.UNDER_MARGIN
+		assert_eq(p.under_bounds.size(), 3, "the pit, the road down, the drift and the chamber")
+		var s := -1.0 if mirrored else 1.0
+		for at: Vector3 in [Vector3(-27.5, b1 + eye, -27.2), Vector3(-25.0, b1 + eye, -36.0), Vector3(-23.0, b1 + 1.0, -36.5),
+				Vector3(-17.4, b1 + eye, -36.0), Vector3(-11.5, b2 + eye, -36.0), Vector3(0.4, b3 + eye, -34.9),
+				Vector3(-2.0, b3 + eye, -29.0), Vector3(-13.0, b3 + eye, -28.0)]:
+			assert_eq(p.underground_at(Vector3(at.x * s, at.y, at.z)), 1.0, "mirrored %s: %s is down the mine" % [mirrored, at])
+		for at: Vector3 in [Vector3(-2.0, b2 + eye, -29.0), Vector3(0.0, eye, -10.0), Vector3(0.0, eye, 6.0),
+				Vector3(-27.5, eye, -27.2), Vector3(-27.5, b1 + eye, -20.0)]:
+			assert_eq(p.underground_at(Vector3(at.x * s, at.y, at.z)), 0.0, "mirrored %s: %s keeps the sky's ambient" % [mirrored, at])
+	var here := HSAtmosphere.under_bounds(false)
+	var there := HSAtmosphere.under_bounds(true)
+	for i in here.size():
+		assert_almost_eq(there[i].position.x, -here[i].end.x, 0.001, "a mirrored layout flips the box")
+		assert_eq(there[i].size, here[i].size)
