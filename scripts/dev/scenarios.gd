@@ -2549,6 +2549,7 @@ static func _puzzle_jammer(r: ScenarioRunner) -> void:
 	# Easier timing and the pad.
 	Settings.set_value("easy_timing", true)
 	item.recharge_left = 0.0
+	panel._progress.clear()  # set-up: the recharge's 15 s and more went by (a whine back within moments comes straight back, #638)
 	await r.wait(0.5)
 	await r.aim_at(head)
 	await r.frames(3)
