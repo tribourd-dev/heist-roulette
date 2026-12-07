@@ -180,6 +180,8 @@ func on_hold_start(peer: int, target: String) -> void:
 		_blued_once = true
 		print("[lemon] the laptop blue-screened (%d)" % peer)
 		heist.heist_event.emit("laptop_bluescreen", {"by": peer})
+	elif lemon == "lockpicks" and held == "lockpicks" and _offer_tool(target, peer) == "lockpicks" 			and heist.get("_puzzles") != null and heist._puzzles.hold_instead(peer):
+		miss(peer)  # "Hold instead" has no pins to overshoot: each try slips one, the third snaps them (#638 review)
 	elif lemon == "bolt_cutters" and held == "bolt_cutters" and _offer_tool(target, peer) == "bolt_cutters":
 		var p: Node3D = heist.get_player(peer)
 		if p != null:

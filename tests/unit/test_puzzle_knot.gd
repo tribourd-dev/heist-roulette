@@ -176,3 +176,16 @@ func test_a_closed_panel_takes_nothing() -> void:
 	p.play(str(p.state.seq[0]))
 	assert_eq(int(p.state.done), 0)
 	assert_false(p.is_open())
+
+
+## Review (#638): "Hold instead" ties the knot with a longer hold, no flicks,
+## well inside the host's wait.
+func test_hold_instead_ties_it_by_holding() -> void:
+	var t := 0.0
+	for i in 60:
+		t = PuzzleKnot.hold_step(t, i % 2 == 0, 0.05)
+	assert_almost_eq(t, 1.5, 0.001, "only while E is held")
+	assert_lt(PuzzleKnot.HOLD_INSTEAD + 1.0, SkillChecks.ROPE_WAIT, "time to spare for lag")
+	assert_gt(PuzzleKnot.HOLD_INSTEAD, PuzzleKnot.FILL * 0.5, "not a shortcut")
+	var src: String = load("res://scripts/gameplay/player.gd").source_code
+	assert_string_contains(src, "_rope_hold(st)")

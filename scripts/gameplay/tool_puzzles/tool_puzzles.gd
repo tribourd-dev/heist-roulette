@@ -55,8 +55,6 @@ static func is_puzzle(info: Dictionary) -> bool:
 static func as_hold(info: Dictionary) -> Dictionary:
 	var out := info.duplicate()
 	out.erase("puzzle")
-	out.erase("pins")  # no gauge either: just the hold (the lockpicks' old pins, #629)
-	out.erase("beat")
 	out.time = maxf(float(info.get("time", 0.0)) * HOLD_INSTEAD, float(HOLD_INSTEAD_LEAST.get(str(info.get("puzzle", "")), 0.0)))
 	return out
 

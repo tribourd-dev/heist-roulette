@@ -49,7 +49,7 @@ var interact_prompt := ""
 ## van rack's tools show their name label only while aimed at (tool_item.gd).
 var aim_target := ""
 var interact_progress := 0.0
-## The lockpick gauge while stopped at a pin (#228): {needle, lo, hi} in 0..1, or {}.
+## The HUD gauge: the safe's click, the cuffs' wriggle, the drill's heat: {needle, lo, hi} in 0..1, or {}.
 var interact_gauge := {}
 
 ## Synced (owner -> everyone): where this player is. Everyone else renders
@@ -77,7 +77,6 @@ var hold_cues: Array = []
 var _hold_watch: HoldWatch
 var _guard_last := {}  # guard -> his position last frame (who's walking at us, #379)
 var _hold_target := ""
-var _pick := {}  # lockpicking state for SkillChecks.pick_step (#228); {} = fresh
 ## Free to work a tool puzzle (#628): not grabbed, tied, cuffed, knocked or staggered.
 var puzzle_free := true
 var _puzzle_panel: PuzzlePanel
@@ -1078,7 +1077,6 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 
 	if _heist == null or not controls_active:
 		_hold = 0.0
-		_pick = {}  # paused, grabbed...: the pick starts over, pins and all
 		return
 
 	var from := _head.global_position  # not the camera: it bobs (CameraFeel)
@@ -1112,7 +1110,6 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if idx < 0:
 		_hold = 0.0
 		_hold_target = ""
-		_pick = {}
 		_unlatch("interact")  # toggle mode: looking away lets go
 		if not e_down:
 			_need_release = false
@@ -1123,7 +1120,6 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 		# Just a hint (e.g. "Secure some loot first"): nothing to hold E for.
 		interact_prompt = tr(info.prompt)
 		_hold = 0.0
-		_pick = {}
 		_unlatch("interact")
 		return
 	if ToolPuzzles.is_puzzle(info):
@@ -1131,7 +1127,6 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 			info = ToolPuzzles.as_hold(info)  # the plain hold, slower (#628)
 		else:
 			_hold = 0.0
-			_pick = {}
 			_puzzle_offer(provider, target, info)
 			return
 	# A press, not a hold, in toggle mode (#94) and for instant offers (the job board).
@@ -1154,37 +1149,6 @@ func _update_interaction(delta: float, controls_active: bool) -> void:
 	if target != _hold_target:
 		_hold = 0.0
 		_hold_target = target
-		_pick = {}
-
-	# Lockpick pins (#228): the pick stops at each pin until a well-timed press sets it.
-	var pins: int = info.get("pins", 0)
-	if pins > 0:
-		if _need_release and e_down:
-			return  # just finished: let go first
-		_need_release = false
-		var pressed := Input.is_action_just_pressed("interact")
-		var easy: bool = Settings.get_value("easy_timing")
-		var at_pin_before: bool = SkillChecks.pick_step(_pick, false, false, 0.0, info.time, pins, target, _layout_seed(), easy).gauge.size() > 0
-		var held_before: float = _pick.get("hold", 0.0)
-		var paused := e_down and _hold_paused()  # a guard warning nearby: the hold waits, the needle doesn't (#379)
-		_pick = SkillChecks.pick_step(_pick, e_down, pressed, delta, info.time, pins, target, _layout_seed(), easy, paused)
-		if held_before <= 0.0 and _pick.hold > 0.0:
-			_heist.request_hold_start.rpc_id(1, target)  # the host times it (K15)
-		_hold = _pick.hold
-		_hold_tool = info.get("tool", "") if _hold > 0.0 else ""  # the laptop's loop plays through its handshakes
-		interact_gauge = _pick.gauge
-		if not _pick.gauge.is_empty():
-			interact_prompt += "\n" + stop_prompt(info.get("beat", "pick"), _pick.pins_set, pins)
-		if pressed and at_pin_before and _toggle_mode():
-			_latched["interact"] = true  # that press was a try at the pin, not letting go
-		interact_progress = clampf(_hold / info.time, 0.0, 1.0)
-		if _pick.done:
-			provider.request_interact.rpc_id(1, target)
-			_hold = 0.0
-			_pick = {}
-			_need_release = true
-			_unlatch("interact")
-		return
 
 	if not e_down:
 		_need_release = false
@@ -1222,14 +1186,6 @@ func _puzzle_offer(provider: Node, target: String, info: Dictionary) -> void:
 ## The open tool puzzle's panel (#628), or null.
 func puzzle_panel() -> PuzzlePanel:
 	return _puzzle_panel
-
-
-## The line under the prompt at a gauge stop (#228, #279): which stop, and to press in the gold.
-static func stop_prompt(beat: String, stops_set: int, stops: int) -> String:
-	match beat:
-		"hack":
-			return Glyphs.fill(I18n.t("Handshake %d/%d — press {interact} when the needle is in the gold")) % [stops_set + 1, stops]
-	return Glyphs.fill(I18n.t("Pin %d/%d — press {interact} when the needle is in the gold")) % [stops_set + 1, stops]
 
 
 ## The synced layout seed (lockpick timings vary with it).
@@ -1494,6 +1450,9 @@ func _needle_beat(st: Dictionary) -> void:
 ## panel while the slack fills. Judged here (fair under lag) and sent to the
 ## host, which owns the progress and the cost (a slip: the yelp).
 func _rope_beat(st: Dictionary) -> void:
+	if Settings.get_value("puzzle_hold_instead"):
+		_rope_hold(st)  # no flicks: a longer hold (#638 review)
+		return
 	if _knot_t < 0.0:
 		_knot_t = 0.0
 		_knot_sent = false
@@ -1511,6 +1470,24 @@ func _rope_beat(st: Dictionary) -> void:
 		_knot_sent = true  # one try: the host's answer ends the knot either way
 		_knot_carry = true  # and the tie goes on without holding E
 		_active_hold.provider.request_knot.rpc_id(1, res == "tight")
+
+
+## A tie's knot with "Hold instead" on (#628, #638 review): hold E for
+## PuzzleKnot.HOLD_INSTEAD and it's pulled tight; no panel, no flicks.
+func _rope_hold(_st: Dictionary) -> void:
+	if _knot_t < 0.0:
+		_knot_t = 0.0
+		_knot_sent = false
+	if knotting():
+		_knot_panel.close()
+	_knot_t = PuzzleKnot.hold_step(_knot_t, _held("interact"), get_physics_process_delta_time())
+	interact_prompt = Glyphs.fill(tr("Hold {interact} to pull the knot tight"))
+	interact_progress = clampf(_knot_t / PuzzleKnot.HOLD_INSTEAD, 0.0, 1.0)
+	interact_gauge = {}
+	if _knot_t >= PuzzleKnot.HOLD_INSTEAD and not _knot_sent:
+		_knot_sent = true
+		_knot_carry = true
+		_active_hold.provider.request_knot.rpc_id(1, true)
 
 
 ## Listening at a safe (#637): the dial's panel is up, fed the host's status.
