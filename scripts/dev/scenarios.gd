@@ -1990,12 +1990,12 @@ static func _limp_throw(r: ScenarioRunner) -> void:
 	g.global_position = me.global_position + Vector3(0, -0.1, -3.0)
 	g.rotation = Vector3.ZERO  # a still target: awake, he'd see the masked carrier and grab them first
 	await r.aim_at(g.global_position + Vector3(0, 1.0, 0))
-	var thrown_from := b.global_position
+	var thrown_from := me.global_position  # from the thrower: she's held 0.65 m in front since the pick-up (#859, #875)
 	await r.tap("throw")
 	var dizzy := await r.wait_for(func() -> bool: return g.dizzy, 2.0)
 	await r.wait_for(func() -> bool: return b.at_rest(), 5.0)
 	var flew := Vector2(b.global_position.x - thrown_from.x, b.global_position.z - thrown_from.z).length()
-	r.note("thrown: she flew %.2f m" % flew)
+	r.note("thrown: she landed %.2f m from the thrower" % flew)
 	r.check("thrown: she flew > 2 m", true, flew > 2.0)
 	r.check("the guard was bonked (dizzy) but not knocked out", true, dizzy and not g.is_down())
 	await r.shot("limp_thrown")
