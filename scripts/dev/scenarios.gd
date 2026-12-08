@@ -1267,7 +1267,11 @@ static func _crowd_read(r: ScenarioRunner) -> void:
 		if not c.staff and d < best:
 			best = d
 			civ = c
-	await r.walk_to(civ.global_position + (r.player().global_position - civ.global_position).normalized() * 2.5, [], 0.6, 6.0)
+	# Into the hall first, around the concierge's post by the door (#848: a
+	# customer can stroll on the far side of it).
+	var mid := Vector3(signf(civ.global_position.x) * 3.0, 0, -3.2)
+	await r.walk_to(mid, [], 0.6, 6.0)
+	await r.walk_to(civ.global_position + (mid - civ.global_position).normalized() * 2.0, [], 0.5, 6.0)
 	var read := ""
 	for i in 90:  # keep looking at them as they wander
 		await r.aim_at(civ.global_position + Vector3(0, 1.2, 0))
@@ -1715,8 +1719,8 @@ static func _punch(r: ScenarioRunner) -> void:
 	r.check("LMB at nothing: a whiff", true, whiffed)
 	await r.wait(Punches.COOLDOWN + 0.1)
 	# A customer, standing about, out of every other civilian's sight: a punch
-	# in view sends the witness running for a guard (#332), and since #383 the
-	# janitor's post looks over Customer1's spot, so his report would beat the
+	# in view sends the witness running for a guard (#332), and a lobby post
+	# can look over a customer's spot (#383), so his report would beat the
 	# guard punch below (#446).
 	var civ: Civilian = null
 	for c: Civilian in h.get_civilians():

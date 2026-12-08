@@ -66,6 +66,10 @@ const CONCIERGE_AT := Vector3(1.6, 0, -1.8)
 const CONCIERGE_YAW := -PI / 2.0
 const JANITOR_AT := Vector3(-9.0, 0, -5.0)
 const JANITOR_YAW := -2.251
+## Customer1's stroll (#848): up and down between the grand stair's foot (clear
+## of its underside) and the east desk, away from the front door's strip.
+const C1_AT := Vector3(7.3, 0, -2.3)
+const C1_TO := Vector3(7.0, 0, -3.9)
 
 const C_CARPET := Color(0.36, 0.22, 0.2)
 const C_CONCRETE := Color(0.4, 0.4, 0.4)
@@ -318,7 +322,11 @@ func build_target() -> void:
 
 	# Customers in the hall (#54), and one who wandered up to the mezzanine
 	# (before the second, so the phone carrier stays the hall's on layout 0).
-	_add_civilian("Customer1", Vector3(-4, 0, -2.5), [Vector3(-2, 0, -4.2), Vector3(4, 0, -2.6)], Color(0.55, 0.4, 0.3))
+	# Customer1 strolls to the east desk and back (#848), north-south, so
+	# whichever way he walks or stops, the front door and the hall's west
+	# (the way to the office door) sit outside his view; more than the chat
+	# range from the concierge, so a chat doesn't turn him towards the door.
+	_add_civilian("Customer1", C1_AT, [C1_TO], Color(0.55, 0.4, 0.3))
 	# The lobby's staff (#383, talk to anyone): the concierge by the front door,
 	# facing the counter's queue with the statue behind him, and the janitor
 	# mopping the hall's west side, facing the statue. Each stays at a post.
