@@ -1316,6 +1316,7 @@ static func _temperament_tells(r: ScenarioRunner) -> void:
 		c._wp = 0
 		c.global_position = spot
 		c.rotation.y = PI
+		c.home_yaw = PI  # a one-point route is a post: they turn back to its facing (#383, #883)
 	await r.wait(0.5)
 	await r.aim_at(Vector3(0, 1.0, -5.0))
 	var card := r.get_tree().root.find_child("RoleCard", true, false) as RoleCard
