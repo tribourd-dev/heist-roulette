@@ -50,6 +50,10 @@ const COUNTS := {
 	"guard_staggered": [["staggers", "by"]],
 	"civilian_bonked": [["tumbles", "by"]],
 	"teammate_bonked": [["team_bonks", "by"], ["bonked", "id"]],
+	# Double bonks (#417): a second bonk in 3 s knocks them flat.
+	"guard_flattened": [["flattens", "by"]],
+	"civilian_flattened": [["flattens", "by"]],
+	"teammate_flattened": [["team_bonks", "by"], ["bonked", "id"]],
 	"freed": [["freed", "id"], ["rescues", "by"]],
 	"takedown": [["takedowns", "by"]],
 	"tased": [["tased", "by"]],
@@ -123,7 +127,7 @@ const COUNTS := {
 const SABOTEUR_ONLY: Array[String] = ["stalls", "florist_calls", "swaps", "rigs", "rigs_popped"]
 ## Counters that mean a player did something (for Bystander and Ghost).
 const ACTIVE: Array[String] = ["thrown", "grabbed", "phone_fixes", "home_calls", "secured", "took", "rescues", "takedowns", "tased", "shots",
-	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks",
+	"holdups", "tied", "grabs", "doors", "forced", "cracked", "helped", "tapes", "tools", "bonks", "wriggles", "staggers", "tumbles", "team_bonks", "flattens",
 	"statue_steadies", "statue_clangs", "statue_crashes", "cart_helps", "tubes", "rides", "chandeliers", "boxes", "clocks",
 	"guards_frozen", "letters", "sell_bells"]
 
@@ -256,6 +260,9 @@ static func record(f: Dictionary, kind: String, data: Dictionary, t: float) -> v
 			if not sw.has(int(data.get("by", 0))):
 				sw[int(data.get("by", 0))] = str(data.get("what", ""))
 			f["stagger_what"] = sw
+		"knocked_down":  # two crewmates sprinting into each other (#417): the first pair
+			if data.get("cause", "") == "sprint" and f.get("sprint_crash", []).is_empty():
+				f["sprint_crash"] = [int(data.get("by", 0)), str(data.get("who", "")).to_int()]
 		"teammate_bonked":
 			if f.get("team_bonk", []).is_empty():
 				f["team_bonk"] = [int(data.get("by", 0)), int(data.get("id", 0)), bool(data.get("dropped", false))]
@@ -597,6 +604,11 @@ static func _bonk_lines(out: Array[Dictionary], f: Dictionary, names: Dictionary
 		_add(out, 6.5 + minf(2.0, 0.5 * (st[1] - 1)), st[0], I18n.pack("%s bonked guards %s times.", [names[st[0]], st[1]]))
 	_counted(out, f, names, "tumbles", 6.0, I18n.pack("%s knocked a customer flat with a throw."),
 		I18n.pack("%s knocked customers flat %s times."))
+	_counted(out, f, names, "flattens", 7.0, I18n.pack("%s bonked someone twice in a row and flattened them."),
+		I18n.pack("%s flattened people with double bonks %s times."))
+	var crash: Array = f.get("sprint_crash", [])
+	if crash.size() == 2 and names.has(crash[0]) and names.has(crash[1]) and crash[0] != crash[1]:
+		_add(out, 8.0, crash[0], I18n.pack("%s and %s ran into each other at full sprint.", [names[crash[0]], names[crash[1]]]))
 	var tb := _top(f, names, "team_bonks")
 	var pair: Array = f.get("team_bonk", [])
 	if tb[1] > 1:

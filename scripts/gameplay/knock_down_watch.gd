@@ -15,18 +15,36 @@ extends Node
 ## - A knocked-down player drops what they carried.
 ## Sources: the thermal charge's blast (blast()); a fast heavy thrown thing
 ## (Shoves.item_struck for every loose item, Part 2; a thrown body counts as
-## BODY_MASS, from LimpBodies) through object_hit().
+## BODY_MASS, from LimpBodies) through object_hit(); two players running into
+## each other, one sprinting (check_sprints(), #417); a second bonk within
+## KnockDowns.BONK_WINDOW (Bonk calls knock_down, #417).
 
 ## A thrown body counts as this heavy (kg): it knocks down at KnockDowns.BODY_SPEED.
 const BODY_MASS := 60.0
 ## A knock-down by an object sends them off along its flight this fast (m/s), and up.
 const HIT_SPEED := 3.0
 const HIT_LIFT := 1.0
+## A sprint collision (#417) bounces both back off each other this fast (m/s), and up.
+const BOUNCE_SPEED := 2.5
+const BOUNCE_LIFT := 0.8
+## Each player's velocity is measured over this long (s) from their synced place:
+## owner-synced positions arrive in steps (30 a second), so a short window can
+## catch an extra step and read a walk as a run (QA, #417).
+const SAMPLE := 0.2
+## A sample faster than this (m/s) is a teleport (a respawn, Play again), not a run.
+const MAX_RUN := 12.0
+## A measured speed is capped at the top speed of the gait the player's own
+## machine reports (QA, #417): a step of network jitter can't turn a walk into a
+## run. Player.WALK_SPEED and SPRINT_SPEED (+ a little); standing or in the air
+## barely counts.
+const GAIT_CAP := {Footsteps.GAIT_STILL: 0.5, Footsteps.GAIT_WALK: 4.5, Footsteps.GAIT_SPRINT: 7.5}
 
 var heist: Node
 
 var _up_at := {}  # character -> when they last got up from a knock-down (s, host clock)
 var _down := {}  # character -> true while knocked down (not a knock-out)
+var _samples := {}  # player -> [flat place, host time] at the last velocity sample (#417)
+var _vel := {}  # player -> flat velocity over the last SAMPLE s (#417)
 
 
 func _ready() -> void:
@@ -51,6 +69,90 @@ func _dev_knock() -> void:
 		if p != me:
 			var ok := object_hit(p, 8.0, 6.0, me_id, me.global_position + Vector3.UP if me != null else p.global_position + Vector3.BACK)
 			print("[knock] dev: knocked %s down: %s" % [p.name, ok])
+
+
+func _physics_process(_delta: float) -> void:
+	if heist == null or not multiplayer.is_server() or not heist.is_active():
+		return
+	check_sprints(_now())
+
+
+## Host, every physics step (#417): two free players closer than
+## KnockDowns.SPRINT_RANGE, closing faster than KnockDowns.SPRINT_CLOSING with
+## one of them sprinting (their own synced gait), both go down for
+## KnockDowns.SHORT, bounced off each other. Positions and gait are each
+## player's own synced values (net_position, gait), as Prop's bumps read them,
+## so the host judges what each player's machine did. Returns how many fell.
+func check_sprints(now: float) -> int:
+	var players: Array[Node3D] = heist.get_free_players()
+	for p in players:
+		var at := _flat_place(p)
+		var s: Array = _samples.get(p, [])
+		if s.is_empty():
+			_samples[p] = [at, now]
+			_vel[p] = Vector3.ZERO
+		elif now - float(s[1]) >= SAMPLE - 0.001:
+			var v: Vector3 = (at - (s[0] as Vector3)) / (now - float(s[1]))
+			_vel[p] = v.limit_length(gait_cap(p.get("gait"))) if v.length() <= MAX_RUN else Vector3.ZERO
+			_samples[p] = [at, now]
+	for gone in _samples.keys():
+		if not is_instance_valid(gone) or not (gone in players):
+			_samples.erase(gone)
+			_vel.erase(gone)
+	var fell := 0
+	for i in players.size():
+		for j in range(i + 1, players.size()):
+			fell += _sprint_pair(players[i], players[j], now)
+	return fell
+
+
+func _sprint_pair(a: Node3D, b: Node3D, now: float) -> int:
+	var pa := _flat_place(a)
+	var pb := _flat_place(b)
+	if not Storey.same(_place(a), _place(b)):
+		return 0
+	var rel := pb - pa
+	var dist := rel.length()
+	if dist >= KnockDowns.SPRINT_RANGE or dist < 0.001:
+		return 0
+	var closing := -((_vel.get(b, Vector3.ZERO) as Vector3) - (_vel.get(a, Vector3.ZERO) as Vector3)).dot(rel / dist)
+	var sprinting := int(a.get("gait") if a.get("gait") != null else 0) == Footsteps.GAIT_SPRINT 		or int(b.get("gait") if b.get("gait") != null else 0) == Footsteps.GAIT_SPRINT
+	var seconds := KnockDowns.from_sprint(closing, sprinting, dist)
+	if seconds <= 0.0:
+		return 0
+	if not (_can_knock(a, now) and _can_knock(b, now)):
+		return 0  # both or neither (QA, #417): an immune or limp one flattens nobody
+	var dir := rel / dist
+	var bounce := Vector3.UP * BOUNCE_LIFT
+	var fell := 0
+	print("[knock] sprint collision: %s and %s, closing at %.1f m/s" % [a.name, b.name, closing])
+	if knock_down(a, -dir * BOUNCE_SPEED + bounce, seconds, b.name.to_int(), _place(b), now, false, "sprint"):
+		fell += 1
+	if knock_down(b, dir * BOUNCE_SPEED + bounce, seconds, a.name.to_int(), _place(a), now, false, "sprint"):
+		fell += 1
+	return fell
+
+
+## Pure: the most a player moving with `gait` (Footsteps.GAIT_*, or null) counts as moving (m/s).
+static func gait_cap(gait: Variant) -> float:
+	return float(GAIT_CAP.get(int(gait) if gait != null else Footsteps.GAIT_SPRINT, GAIT_CAP[Footsteps.GAIT_SPRINT]))
+
+
+## Could `c` be knocked down at `now`: not in the get-up immunity, and free to
+## fall (not tied, cuffed, held or limp already)?
+func _can_knock(c: Node3D, now: float) -> bool:
+	return not KnockDowns.immune(float(_up_at.get(c, -INF)), now) and KnockDowns.can_fall(_state_of(c))
+
+
+## A player's own synced place (net_position) where there is one, else where it stands.
+func _place(p: Node3D) -> Vector3:
+	var n = p.get("net_position")
+	return n if n is Vector3 and (n as Vector3) != Vector3.ZERO else p.global_position
+
+
+func _flat_place(p: Node3D) -> Vector3:
+	var at := _place(p)
+	return Vector3(at.x, 0.0, at.z)
 
 
 ## Every loose thing's throw that hits someone (Part 2 relays them all).
@@ -91,7 +193,8 @@ func is_down(c: Node3D) -> bool:
 ## #337): quiet, as the trip it replaced (no noise, no witnesses), and the
 ## get-up immunity doesn't stop it (SlipTrip's own cooldown does). False if
 ## refused (immune, can't fall, already limp).
-func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from := Vector3.INF, now := -1.0, slip := false) -> bool:
+## `cause` names the hit in the event and log: "object", "blast", "sprint", "bonks".
+func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from := Vector3.INF, now := -1.0, slip := false, cause := "object") -> bool:
 	if not multiplayer.is_server() or heist == null or character == null or seconds <= 0.0 or not is_instance_valid(character):
 		return false
 	if now < 0.0:
@@ -119,9 +222,9 @@ func knock_down(character: Node3D, push: Vector3, seconds: float, by := 0, from 
 	if not slip:
 		heist.make_noise(at, KnockDowns.NOISE)
 		_witnesses(at, by)
-	print("[knock] %s down %.1f s%s" % [character.name, seconds, " (slipped)" if slip else ""])
+	print("[knock] %s down %.1f s%s" % [character.name, seconds, " (slipped)" if slip else " (%s)" % cause])
 	if not slip:  # a slip has its own event and sound ("tripped"): no knock-down thud
-		heist.heist_event.emit("knocked_down", {"who": str(character.name), "by": by, "seconds": seconds})
+		heist.heist_event.emit("knocked_down", {"who": str(character.name), "by": by, "seconds": seconds, "cause": cause})
 	return true
 
 
@@ -138,13 +241,15 @@ func blast(at: Vector3, range_m: float, speed := 5.0, lift := 4.0, by := 0) -> v
 		var away: Vector3 = c.global_position - at
 		away.y = 0.0
 		away = away.normalized() if away.length() > 0.05 else Vector3.BACK
-		knock_down(c, away * speed + Vector3.UP * lift, seconds, by, at)
+		knock_down(c, away * speed + Vector3.UP * lift, seconds, by, at, -1.0, false, "blast")
 
 
 ## Host: forget everyone's immunity (Play again).
 func reset() -> void:
 	_up_at.clear()
 	_down.clear()
+	_samples.clear()
+	_vel.clear()
 
 
 func _got_up(c: Node3D, _point: Vector3, from: Vector3, slip := false) -> void:

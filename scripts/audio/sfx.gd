@@ -84,6 +84,10 @@ const EVENTS := {
 	"guard_staggered": {"sound": "bonk", "at": "guard"},
 	"civilian_bonked": {"sound": "civilian_tumble", "at": "civilian"},
 	"teammate_bonked": {"sound": "bonk", "at": "id"},
+	# A double bonk (#417): the bonk, then knocked_down's thud.
+	"guard_flattened": {"sound": "bonk", "at": "guard"},
+	"civilian_flattened": {"sound": "bonk", "at": "civilian"},
+	"teammate_flattened": {"sound": "bonk", "at": "id"},
 	"gate_cut": {"sound": "bolt_cut", "at": "by"},
 	# Big maps (#259).
 	"vent_opened": {"sound": "vent_unscrew", "at": "by"},

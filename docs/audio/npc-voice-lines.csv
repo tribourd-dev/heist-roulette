@@ -506,6 +506,9 @@ guard_a,bark_cuffing,1,talk_guard_a_bark_cuffing_1.ogg,You're coming with me.,ba
 guard_a,bark_cuffing,2,talk_guard_a_bark_cuffing_2.ogg,Hands behind your back!,bark
 guard_a,bark_cuffing,3,talk_guard_a_bark_cuffing_3.ogg,Got one!,bark
 guard_a,bark_cuffing,4,talk_guard_a_bark_cuffing_4.ogg,Click! Twenty-two years and that's my first one!,bark
+guard_a,bark_flattened,1,talk_guard_a_bark_flattened_1.ogg,TWICE?! Who raised you?!,bark
+guard_a,bark_flattened,2,talk_guard_a_bark_flattened_2.ogg,I'm down! Officially down! Put it in the report!,bark
+guard_a,bark_flattened,3,talk_guard_a_bark_flattened_3.ogg,Stop throwing the bank at me!,bark
 guard_a,bark_nabbing,1,talk_guard_a_bark_nabbing_1.ogg,GOTCHA! Somebody take a photo for the newsletter!,bark
 guard_a,bark_nabbing,2,talk_guard_a_bark_nabbing_2.ogg,Hold still! Where did I put the... I had cuffs this morning!,bark
 guard_a,bark_nabbing,3,talk_guard_a_bark_nabbing_3.ogg,Ha! Wait till the pension office hears about this!,bark
@@ -528,6 +531,9 @@ guard_b,bark_cuffing,1,talk_guard_b_bark_cuffing_1.ogg,You're coming with me.,ba
 guard_b,bark_cuffing,2,talk_guard_b_bark_cuffing_2.ogg,Hands behind your back!,bark
 guard_b,bark_cuffing,3,talk_guard_b_bark_cuffing_3.ogg,Got one!,bark
 guard_b,bark_cuffing,4,talk_guard_b_bark_cuffing_4.ogg,Click! Twenty-two years and that's my first one!,bark
+guard_b,bark_flattened,1,talk_guard_b_bark_flattened_1.ogg,TWICE?! Who raised you?!,bark
+guard_b,bark_flattened,2,talk_guard_b_bark_flattened_2.ogg,I'm down! Officially down! Put it in the report!,bark
+guard_b,bark_flattened,3,talk_guard_b_bark_flattened_3.ogg,Stop throwing the bank at me!,bark
 guard_b,bark_nabbing,1,talk_guard_b_bark_nabbing_1.ogg,GOTCHA! Somebody take a photo for the newsletter!,bark
 guard_b,bark_nabbing,2,talk_guard_b_bark_nabbing_2.ogg,Hold still! Where did I put the... I had cuffs this morning!,bark
 guard_b,bark_nabbing,3,talk_guard_b_bark_nabbing_3.ogg,Ha! Wait till the pension office hears about this!,bark

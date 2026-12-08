@@ -231,3 +231,224 @@ func test_a_guard_knocked_flat_lets_go_of_whoever_he_held() -> void:
 	assert_true(_kd().knock_down(g, Vector3(2, 1, 0), KnockDowns.BLAST, 0, g.global_position + Vector3(-3, 0, 0)))
 	assert_eq(catch.holding(str(g.name)), 0, "knocked flat: he lets go")
 	assert_false(heist.is_nabbed(me.name.to_int()))
+
+
+# --- Sprint collisions and double bonks (#417) ---------------------------------------------
+
+class FakeRunner extends Node3D:
+	var gait := 0
+	var net_position := Vector3.ZERO
+
+	func respawn(pos: Vector3, _yaw := 0.0) -> void:
+		global_position = pos
+
+
+func _runner(id: int, at: Vector3, gait: int) -> FakeRunner:
+	var r := FakeRunner.new()
+	r.name = str(id)
+	heist.players_root.add_child(r)
+	r.global_position = at
+	r.net_position = at
+	r.gait = gait
+	return r
+
+
+## Moves both runners to `xa` and `xb` on x and has the watch look at `t`.
+func _step(a: FakeRunner, b: FakeRunner, xa: float, xb: float, t: float) -> int:
+	for p: Array in [[a, xa], [b, xb]]:
+		var r: FakeRunner = p[0]
+		r.net_position = Vector3(p[1], 0.1, 30)
+		r.global_position = r.net_position
+	return _kd().check_sprints(t)
+
+
+## Two runners heading at each other along x, closing at `closing` m/s, sampled
+## every 0.05 s from 3 m apart until they're 0.4 m apart; how many fell.
+func _run_at_each_other(a: FakeRunner, b: FakeRunner, closing: float, t0 := 100.0) -> int:
+	var fell := 0
+	var gap := 3.0
+	var t := t0
+	while gap > 0.4:
+		fell += _step(a, b, 40.0 - gap / 2.0, 40.0 + gap / 2.0, t)
+		gap -= closing * 0.05
+		t += 0.05
+	return fell
+
+
+func test_two_sprinters_collide_and_both_fall() -> void:
+	_setup()
+	var a := _runner(201, Vector3(38.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var b := _runner(202, Vector3(41.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	assert_eq(_run_at_each_other(a, b, 12.0), 2, "both go down")
+	assert_true(_kd().is_down(a))
+	assert_true(_kd().is_down(b))
+	assert_not_null(heist.get_limp_bodies().body_for(a), "limp")
+	assert_false(heist.get_punches().is_knocked_out(201), "a knock-down, not a crew knock-out")
+
+
+func test_one_sprinter_is_enough() -> void:
+	_setup()
+	var a := _runner(201, Vector3(38.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var b := _runner(202, Vector3(41.5, 0.1, 30), Footsteps.GAIT_WALK)
+	assert_eq(_run_at_each_other(a, b, 7.0 + 4.5), 2, "a sprinter into a walker coming the other way: both")
+
+
+func test_walking_into_someone_never_knocks_down() -> void:
+	_setup()
+	var a := _runner(201, Vector3(38.5, 0.1, 30), Footsteps.GAIT_WALK)
+	var b := _runner(202, Vector3(41.5, 0.1, 30), Footsteps.GAIT_WALK)
+	assert_eq(_run_at_each_other(a, b, 9.0), 0, "two walkers: nobody, however fast it looks")
+	var c := _runner(203, Vector3(20, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var d := _runner(204, Vector3(23, 0.1, 30), Footsteps.GAIT_STILL)
+	c.queue_free()
+	d.queue_free()
+	a.gait = Footsteps.GAIT_SPRINT
+	assert_eq(_run_at_each_other(a, b, 3.0, 200.0), 0, "a sprinter brushing past slowly: nobody")
+
+
+func test_no_chain_between_two_sprinters() -> void:
+	_setup()
+	var a := _runner(201, Vector3(38.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var b := _runner(202, Vector3(41.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var now := Time.get_ticks_msec() / 1000.0
+	_kd()._up_at[a] = now - 2.0  # both got up 2 s ago
+	_kd()._up_at[b] = now - 2.0
+	assert_eq(_run_at_each_other(a, b, 12.0, now), 0, "immune: no pinball")
+
+
+func test_a_teleport_is_not_a_sprint() -> void:
+	_setup()
+	var a := _runner(201, Vector3(10, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var b := _runner(202, Vector3(41, 0.1, 30), Footsteps.GAIT_SPRINT)
+	_step(a, b, 10.0, 41.0, 100.0)
+	assert_eq(_step(a, b, 39.8, 40.3, 100.2), 0, "Play again's respawn next to someone isn't a collision")
+
+
+func test_the_collision_is_loud_and_says_so() -> void:
+	_setup()
+	watch_signals(heist)
+	var a := _runner(201, Vector3(38.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var b := _runner(202, Vector3(41.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	_run_at_each_other(a, b, 12.0)
+	var params = get_signal_parameters(heist, "heist_event")
+	assert_eq(params[0], "knocked_down")
+	assert_eq(params[1].cause, "sprint")
+	assert_eq(params[1].seconds, KnockDowns.SHORT)
+
+
+func test_a_second_bonk_knocks_down() -> void:
+	_setup()
+	var c: Civilian = heist.level.find_child("Customer1", true, false)
+	c.global_position = Vector3(2, 0, -5)
+	var bag = heist.get_bags()[0]
+	var by := me.name.to_int()
+	var bonk: Bonk = heist._bonk
+	bonk._react(c, "civilian", bag, by, 50.0)
+	assert_false(_kd().is_down(c), "a first bonk only tumbles her")
+	watch_signals(heist)
+	bonk._react(c, "civilian", bag, by, 52.0)  # past the 2 s cooldown, inside the 3 s window
+	assert_true(_kd().is_down(c), "the second one knocks her flat")
+	assert_signal_emitted_with_parameters(heist, "heist_event", ["civilian_flattened", {"by": by, "civilian": str(c.name), "what": Bonk.what_of(bag)}])
+
+
+func test_a_bonk_after_the_window_only_bonks() -> void:
+	_setup()
+	var g := _guard()
+	var bag = heist.get_bags()[0]
+	var bonk: Bonk = heist._bonk
+	bonk._react(g, "guard", bag, me.name.to_int(), 50.0)
+	bonk._react(g, "guard", bag, me.name.to_int(), 53.5)
+	assert_false(_kd().is_down(g), "3.5 s later: just another stagger")
+
+
+func test_a_double_bonk_respects_immunity() -> void:
+	_setup()
+	var g := _guard()
+	var bag = heist.get_bags()[0]
+	var bonk: Bonk = heist._bonk
+	_kd()._up_at[g] = Time.get_ticks_msec() / 1000.0 - 1.0  # just got up
+	bonk._react(g, "guard", bag, me.name.to_int(), 50.0)
+	bonk._react(g, "guard", bag, me.name.to_int(), 52.0)
+	assert_false(_kd().is_down(g), "up 1 s ago: immune, a stagger instead")
+
+
+func test_a_flattened_guard_barks_his_own_lines() -> void:
+	assert_eq(Barks.event_bark("guard_flattened"), ["guard", "flattened"])
+	assert_eq(Barks.LINES.guard.flattened.size(), 3)
+	assert_eq(Barks.event_bark("civilian_flattened"), ["civilian", "scream"])
+
+
+func test_the_reel_credits_sprint_crashes_and_double_bonks() -> void:
+	var f := BlooperReel.new_facts()
+	BlooperReel.record(f, "knocked_down", {"who": "202", "by": 201, "seconds": 1.5, "cause": "sprint"}, 30.0)
+	BlooperReel.record(f, "knocked_down", {"who": "201", "by": 202, "seconds": 1.5, "cause": "sprint"}, 30.0)
+	BlooperReel.record(f, "guard_flattened", {"by": 202, "guard": "GuardHall", "what": "bag"}, 40.0)
+	var ctx := {"players": [{"id": 201, "name": "Rook"}, {"id": 202, "name": "Ace"}], "duration": 300.0}
+	var texts: Array[String] = []
+	for c: Dictionary in BlooperReel.candidates(f, ctx):
+		texts.append(I18n.show(str(c.text)))
+	var all := " | ".join(texts)
+	assert_string_contains(all, "Rook and Ace ran into each other at full sprint.")
+	assert_string_contains(all, "Ace bonked someone twice in a row and flattened them.")
+
+
+## QA (#417): both or neither. Someone in the get-up immunity, or lying limp,
+## doesn't flatten the other one.
+func test_an_immune_runner_flattens_nobody() -> void:
+	_setup()
+	var a := _runner(201, Vector3(38.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var b := _runner(202, Vector3(41.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var now := Time.get_ticks_msec() / 1000.0
+	_kd()._up_at[a] = now - 1.0  # only a just got up
+	assert_eq(_run_at_each_other(a, b, 12.0, now), 0, "a is immune, so b stays up too")
+	assert_false(_kd().is_down(b))
+
+
+func test_sprinting_into_someone_down_flattens_nobody() -> void:
+	_setup()
+	var a := _runner(201, Vector3(38.5, 0.1, 30), Footsteps.GAIT_SPRINT)
+	var b := _runner(202, Vector3(41.5, 0.1, 30), Footsteps.GAIT_STILL)
+	assert_true(_kd().knock_down(b, Vector3.ZERO, KnockDowns.OBJECT), "b is down already")
+	assert_eq(_run_at_each_other(a, b, 7.0), 0, "running into a body on the floor: nobody")
+	assert_false(_kd().is_down(a))
+
+
+## QA (#417): a walk read through 30 Hz steps mustn't look like a run.
+func test_a_stepped_walk_reads_as_a_walk() -> void:
+	_setup()
+	var a := _runner(201, Vector3(10, 0.1, 30), Footsteps.GAIT_WALK)
+	var b := _runner(202, Vector3(41, 0.1, 30), Footsteps.GAIT_STILL)
+	_kd().check_sprints(100.0)
+	# 4.5 m/s in 1/30 s steps; the host looks at 0.21 s, having seen 7 steps.
+	a.net_position = Vector3(10 + 4.5 * 7.0 / 30.0, 0.1, 30)
+	_kd().check_sprints(100.2)  # one step bunched in: it reads 5.25 m/s
+	assert_eq((_kd()._vel[a] as Vector3).length(), KnockDownWatch.gait_cap(Footsteps.GAIT_WALK), "capped at a walk")
+	assert_lt((_kd()._vel[a] as Vector3).length(), KnockDowns.SPRINT_CLOSING, "under the closing threshold")
+	assert_eq(KnockDownWatch.gait_cap(Footsteps.GAIT_SPRINT), 7.5)
+
+
+## QA (#417): after a flatten, it takes two fresh bonks to flatten them again.
+func test_a_flatten_needs_two_fresh_bonks() -> void:
+	_setup()
+	var g := _guard()
+	var bag = heist.get_bags()[0]
+	var bonk: Bonk = heist._bonk
+	var by := me.name.to_int()
+	bonk._react(g, "guard", bag, by, 50.0)
+	bonk._react(g, "guard", bag, by, 52.0)
+	assert_true(_kd().is_down(g), "flattened")
+	heist.get_limp_bodies().wake(g, false)  # up again...
+	_kd()._down.erase(g)
+	_kd()._up_at.erase(g)  # ...long enough ago to be past immunity
+	bonk._react(g, "guard", bag, by, 54.0)
+	assert_false(_kd().is_down(g), "one bonk after a flatten only staggers")
+	bonk._react(g, "guard", bag, by, 56.0)
+	assert_true(_kd().is_down(g), "the second fresh one flattens again")
+
+
+## QA (#417): an emptied guard name falls through to the next key.
+func test_a_bark_skips_an_empty_guard() -> void:
+	assert_eq(Barks.speaker_of({"guard": "", "id": 7}), 7, "wriggled free of a guard that's gone: the player")
+	assert_eq(Barks.speaker_of({"by": 3, "guard": "GuardHall", "what": "bag"}), "GuardHall", "a flattened guard barks himself")
+	assert_eq(Barks.speaker_of({"civilian": "Customer1", "by": 3}), "Customer1")
+	assert_null(Barks.speaker_of({}))

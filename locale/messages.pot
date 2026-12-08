@@ -84,6 +84,11 @@ msgstr ""
 msgid "%s (lemon)"
 msgstr ""
 
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s and %s ran into each other at full sprint."
+msgstr ""
+
 #: scripts/gameplay/founder_statue.gd
 #, c-format
 msgid "%s banged the statue into something"
@@ -148,6 +153,11 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s bonked guards %s times."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s bonked someone twice in a row and flattened them."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -282,6 +292,11 @@ msgstr ""
 #: scripts/gameplay/blooper_reel.gd
 #, c-format
 msgid "%s fixed the pay phone."
+msgstr ""
+
+#: scripts/gameplay/blooper_reel.gd
+#, c-format
+msgid "%s flattened people with double bonks %s times."
 msgstr ""
 
 #: scripts/gameplay/blooper_reel.gd
@@ -4670,6 +4685,10 @@ msgstr ""
 msgid "I'm down! I'm down! Don't look at me!"
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "I'm down! Officially down! Put it in the report!"
+msgstr ""
+
 #: scripts/talk/talk_lines.gd
 msgid "I'm fine! I meant to do that!"
 msgstr ""
@@ -8253,6 +8272,10 @@ msgstr ""
 msgid "Stop it, you'll make me drop the stamp."
 msgstr ""
 
+#: scripts/audio/barks.gd
+msgid "Stop throwing the bank at me!"
+msgstr ""
+
 #: scripts/levels/grand_bank/gb_dressing.gd
 #: scripts/levels/grand_bank/gb_room_roles.gd
 msgid "Stores"
@@ -8538,6 +8561,10 @@ msgstr ""
 
 #: scripts/levels/grand_bank/tube_network.gd
 msgid "TUBE STATION"
+msgstr ""
+
+#: scripts/audio/barks.gd
+msgid "TWICE?! Who raised you?!"
 msgstr ""
 
 #: scripts/npc/npc_lines.gd

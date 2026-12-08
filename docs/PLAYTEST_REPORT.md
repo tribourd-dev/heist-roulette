@@ -44,6 +44,15 @@ For humans to tick; an agent never ticks these.
 - [ ] Is a thrown chair too strong against guards, given that it's loud?
 - [ ] Does the blast knocking your own crew flat feel fair?
 
+## Sprint collisions and double bonks (#417): pending: human
+
+For humans to tick; an agent never ticks these. Checked by script only (session check D5, unit tests).
+
+- [ ] Do two crewmates crashing into each other read as funny, or as a punishment for sprinting?
+- [ ] Do players start sprinting into each other on purpose? Is that fun or griefing?
+- [ ] Is a double bonk (two throws within 3 s) a satisfying payoff, or too easy a way to drop a guard?
+- [ ] Is 1.5 s down about right?
+
 ## Knocked-out bodies (#409-#412): pending: human
 
 For humans to tick; an agent never ticks these.

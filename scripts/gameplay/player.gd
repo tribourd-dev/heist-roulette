@@ -580,6 +580,38 @@ func _my_limp_body() -> LimpBody:
 	return lb.body_for(self) if lb != null else null
 
 
+## --dev-sprint-at (#417, session check D5): once in a heist with someone
+## else, after Network.dev_sprint_at s, the flat direction to sprint in (at the
+## nearest other player) for up to DEV_SPRINT_FOR s, until you're knocked down
+## or held; Vector3.ZERO otherwise. Local: each peer drives its own player.
+const DEV_SPRINT_FOR := 4.0
+var _dev_sprint_t := 0.0
+var _dev_sprint_done := false
+func _dev_sprint_dir(delta: float, free: bool) -> Vector3:
+	if Network.dev_sprint_at <= 0.0 or _dev_sprint_done or _heist == null or not _heist.is_active():
+		return Vector3.ZERO
+	var others: Array[Node3D] = []
+	for p in _heist.get_players():
+		if p != self:
+			others.append(p)
+	if others.is_empty():
+		return Vector3.ZERO
+	_dev_sprint_t += delta
+	if _dev_sprint_t < Network.dev_sprint_at:
+		return Vector3.ZERO
+	if not free or _dev_sprint_t > Network.dev_sprint_at + DEV_SPRINT_FOR:
+		_dev_sprint_done = true  # knocked down (or never got there): once is the check
+		print("[dev-sprint] %s stops at (%.2f, %.2f)" % [name, global_position.x, global_position.z])
+		return Vector3.ZERO
+	var near: Node3D = null
+	for p in others:
+		if near == null or global_position.distance_to(p.global_position) < global_position.distance_to(near.global_position):
+			near = p
+	var d := near.global_position - global_position
+	d.y = 0.0
+	return d.normalized() if d.length() > 0.05 else -global_basis.z
+
+
 ## Knocked out and lying limp (#411): no moving yourself; the host owns the body.
 func is_limp() -> bool:
 	return _punch_state("is_knocked_out", name.to_int()) and _my_limp_body() != null
@@ -839,6 +871,10 @@ func _physics_process(delta: float) -> void:
 		_bot_time += delta
 		rotation.y = _bot_time * 0.8  # turn slowly while walking forward
 		input = Vector2(0, -1)
+	var dev_sprint := _dev_sprint_dir(delta, may_move and free)  # --dev-sprint-at (#417)
+	if dev_sprint != Vector3.ZERO:
+		rotation.y = atan2(-dev_sprint.x, -dev_sprint.z)
+		input = Vector2(0, -1)
 
 	# Crouch (audit P1): a toggle; sprinting or jumping stands you up.
 	if not free:
@@ -857,6 +893,7 @@ func _physics_process(delta: float) -> void:
 	# Both hands on the book or the map: slow, no sprint, no actions.
 	var reading := ManualItem.reading_by(_heist, id) or MapItem.reading_by(_heist, id)
 	var sprinting := controls_active and not carrying and not aiming and not reading and not staggered and Input.is_action_pressed("sprint") and input != Vector2.ZERO
+	sprinting = sprinting or (dev_sprint != Vector3.ZERO and not carrying)
 	if sprinting:
 		crouching = false
 	var speed := WALK_SPEED
