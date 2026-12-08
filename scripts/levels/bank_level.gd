@@ -66,9 +66,9 @@ const CONCIERGE_AT := Vector3(1.6, 0, -1.8)
 const CONCIERGE_YAW := -PI / 2.0
 const JANITOR_AT := Vector3(-9.0, 0, -5.0)
 const JANITOR_YAW := -2.251
-## Customer1's stroll (#848): from the hall's east side up to the east desk
-## (its form slot) and back, away from the front door's strip.
-const C1_AT := Vector3(6.4, 0, -1.2)
+## Customer1's stroll (#848): up and down between the grand stair's foot (clear
+## of its underside) and the east desk, away from the front door's strip.
+const C1_AT := Vector3(7.3, 0, -2.3)
 const C1_TO := Vector3(7.0, 0, -3.9)
 
 const C_CARPET := Color(0.36, 0.22, 0.2)

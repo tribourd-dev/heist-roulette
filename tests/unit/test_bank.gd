@@ -352,3 +352,21 @@ func test_the_bank_has_loose_furniture_on_the_navmesh() -> void:
 			assert_eq(space.intersect_shape(q, 1).size(), 0, "seed %d: %s isn't inside a wall" % [s, it.name])
 		assert_gte(found, 15, "seed %d: at least 15 pieces" % s)
 		_free(lvl)
+
+
+## #848: every civilian's spot and route point is on the navmesh (a point off it,
+## say under the grand stair, leaves him walking into a wall after one trip).
+func test_civilian_routes_are_on_the_navmesh() -> void:
+	for layout_seed in [0, 1]:
+		var lvl := _build(layout_seed)
+		lvl.heist.start_heist()
+		await wait_physics_frames(5)
+		var map: RID = lvl._nav.get_navigation_map()
+		for c: Civilian in lvl.heist.get_civilians():
+			var spots: Array[Vector3] = [c.global_position]
+			spots.append_array(c.wander)
+			for p in spots:
+				var near := NavigationServer3D.map_get_closest_point(map, p)
+				var off := Vector2(near.x - p.x, near.z - p.z).length()
+				assert_lt(off, 0.4, "seed %d: %s's point %s is on the navmesh (%.2f m off)" % [layout_seed, c.name, p, off])
+		_free(lvl)

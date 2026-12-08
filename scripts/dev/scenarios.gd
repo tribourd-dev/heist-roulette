@@ -1719,8 +1719,8 @@ static func _punch(r: ScenarioRunner) -> void:
 	r.check("LMB at nothing: a whiff", true, whiffed)
 	await r.wait(Punches.COOLDOWN + 0.1)
 	# A customer, standing about, out of every other civilian's sight: a punch
-	# in view sends the witness running for a guard (#332), and since #383 the
-	# janitor's post looks over Customer1's spot, so his report would beat the
+	# in view sends the witness running for a guard (#332), and a lobby post
+	# can look over a customer's spot (#383), so his report would beat the
 	# guard punch below (#446).
 	var civ: Civilian = null
 	for c: Civilian in h.get_civilians():
